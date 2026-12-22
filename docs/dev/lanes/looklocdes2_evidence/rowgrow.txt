@@ -1,0 +1,149 @@
+one-run                     (?<=id:)([^#]*)zone\1              same C b'zone ' + b'id: '* + b''
+       N 2058/4106/8202 x4.0  S2 2058/4106/8202 x4.0  S3 2058/4106/8202 x4.0 
+one-run                     (?<=ab)[a-z]*host=                 same C b'host= ' + b'ab '* + b''
+       N 2740/5472/10932 x4.0  S2 2740/5472/10932 x4.0  S3 2740/5472/10932 x4.0 
+no-reentry                  (?<=user=)(.*)host=\1              same C b'host=' + b'user='* + b''
+       N 2504309/10051589/40226006 x16.1  S2 2504309/10051589/40226006 x16.1  S3 2504309/10051589/40226006 x16.1 old growth
+no-reentry                  (?<=therein).*quux(\w)\1           same C b'quux ' + b'therein '* + b''
+       N 791781/3156453/12604389 x15.9  S2 791781/3156453/12604389 x15.9  S3 791781/3156453/12604389 x15.9 old growth
+no-reentry                  (?<=user=).*host=                  same C b'host=' + b'user='* + b''
+       N 2069/4119/8214 x4.0  S2 2069/4119/8214 x4.0  S3 2069/4119/8214 x4.0 
+landmark-free               (?<=foo)\w*                        same C b'foo ' + b'fo '* + b''
+       N 4792/9573/19128 x4.0  S2 4792/9573/19128 x4.0  S3 4792/9573/19128 x4.0 
+landmark-free               (?<=foo)\w*                        same C b'' + b'foo '* + b''
+       N 10751/21503/43007 x4.0  S2 10751/21503/43007 x4.0  S3 10751/21503/43007 x4.0 
+landmark-free               (?<=foo)(\w*)\1#?                  same C b'foo ' + b'fo '* + b''
+       N 4787/9568/19123 x4.0  S2 4787/9568/19123 x4.0  S3 4787/9568/19123 x4.0 
+landmark-free               (?<=foo)(\w*)\1#?                  same C b'' + b'foo '* + b''
+       N 7680/15360/30720 x4.0  S2 7680/15360/30720 x4.0  S3 7680/15360/30720 x4.0 
+landmark-free               (?<=ab)(\d*)\w*\1                  same C b'' + b'ab '* + b''
+       N 6819/13649/27299 x4.0  S2 6819/13649/27299 x4.0  S3 6819/13649/27299 x4.0 
+denied                      (?<=user=)(.*)host=\1              same C b'host=' + b'user='* + b''
+       N 3691/7381/14752 x4.0  S2 3691/7381/14752 x4.0  S3 3691/7381/14752 x4.0 
+no-rate                     (?<=user=)(.*)host=\1              same C b'host=' + b'user='* + b''
+       N 3692/7382/14753 x4.0  S2 3692/7382/14753 x4.0  S3 3692/7382/14753 x4.0 
+no-rate                     (?<=user=).*host=                  same C b'host=' + b'user='* + b''
+       N 2060/4110/8205 x4.0  S2 2060/4110/8205 x4.0  S3 2060/4110/8205 x4.0 
+no-landmark                 (?<=user=)(.*)h\1                  moves b'' + b'user='* + b''
+       N 2045/4095/8190 x4.0  S2 2054/4104/8199 x4.0  S3 2054/4104/8199 x4.0 
+no-landmark                 (?<=user=)(.*)h\1                  moves b'h ' + b'user='* + b''
+       N 1262572/5046667/20154760 x16.0  S2 1262568/5046663/20154756 x16.0  S3 1262568/5046663/20154756 x16.0 old growth
+no-landmark                 (?<=user=)(.*)h\1                  moves b'' + b'user='* + b' h'
+       N 1267074/5055679/20172781 x15.9  S2 1267078/5055683/20172785 x15.9  S3 1267078/5055683/20172785 x15.9 old growth
+no-landmark                 (?<=user=)([a-z=]*)h(\w)\2         moves b'' + b'user='* + b''
+       N 2045/4095/8190 x4.0  S2 2054/4104/8199 x4.0  S3 2054/4104/8199 x4.0 
+no-landmark                 (?<=user=)([a-z=]*)h(\w)\2         moves b'h ' + b'user='* + b''
+       N 1261343/5044208/20149844 x16.0  S2 1261339/5044204/20149840 x16.0  S3 1261339/5044204/20149840 x16.0 old growth
+no-landmark                 (?<=user=).*h                      moves b'' + b'user='* + b''
+       N 2046/4096/8191 x4.0  S2 2060/4110/8205 x4.0  S3 2060/4110/8205 x4.0 
+no-landmark                 (?<=user=).*h                      moves b'h ' + b'user='* + b''
+       N 2048/4098/8193 x4.0  S2 2062/4112/8207 x4.0  S3 2062/4112/8207 x4.0 
+no-landmark                 (?<=user=).*h                      moves b'h\n' + b'user='* + b''
+       N 2048/4098/8193 x4.0  S2 2062/4112/8207 x4.0  S3 2062/4112/8207 x4.0 
+no-landmark                 (?<=user=).*[hk]\d                 moves b'' + b'user='* + b''
+       N 2046/4096/8191 x4.0  S2 2060/4110/8205 x4.0  S3 2060/4110/8205 x4.0 
+no-landmark                 (?<=user=).*[hk]\d                 moves b'h1 ' + b'user='* + b''
+       N 2049/4099/8194 x4.0  S2 2063/4113/8208 x4.0  S3 2063/4113/8208 x4.0 
+no-landmark                 (?<=foobar)\d*x                    moves b'x ' + b'foobar '* + b''
+       N 2339/4683/9363 x4.0  S2 2063/4114/8209 x4.0  S3 2063/4114/8209 x4.0 
+no-landmark                 (?<=foobar)\d*x                    moves b'' + b'foobar1'* + b''
+       N 2044/4095/8190 x4.0  S2 2044/4095/8190 x4.0  S3 2044/4095/8190 x4.0 
+no-landmark                 (?<=user=)(.*)h                    moves b'' + b'user='* + b''
+       N 2045/4095/8190 x4.0  S2 2049/4099/8194 x4.0  S3 2049/4099/8194 x4.0 
+no-landmark                 (?<=user=)(.*)h                    moves b'h ' + b'user='* + b''
+       N 4095/8195/16385 x4.0  S2 2051/4101/8196 x4.0  S3 2051/4101/8196 x4.0 
+no-landmark                 (?<=(user=)).*h                    moves b'' + b'user='* + b''
+       N 2045/4095/8190 x4.0  S2 2049/4099/8194 x4.0  S3 2049/4099/8194 x4.0 
+no-landmark                 (?<=(user=)).*h                    moves b'h ' + b'user='* + b''
+       N 4095/8195/16385 x4.0  S2 2051/4101/8196 x4.0  S3 2051/4101/8196 x4.0 
+no-landmark                 (?<=user=)(\w*)-?.*\1#             moves b'' + b'user='* + b''
+       N 2045/4095/8190 x4.0  S2 2045/4095/8190 x4.0  S3 2045/4095/8190 x4.0 
+no-landmark                 (?<=user=)(\w*)-?.*\1#             moves b'#' + b'user='* + b''
+       N 9250390/37159705/148773844 x16.1  S2 9250396/37159711/148773850 x16.1  S3 9250396/37159711/148773850 x16.1 old growth
+no-restart                  (?<=(zq))bar                       same C b'bar ' + b'zqb '* + b''
+       N 3095/6167/12311 x4.0  S2 3095/6167/12311 x4.0  S3 3095/6167/12311 x4.0 
+no-restart                  (?<=(zq))bar                       same C b'' + b'bar '* + b''
+       N 2107/4173/8305 x3.9  S2 2107/4173/8305 x3.9  S3 2107/4173/8305 x3.9 
+no-restart                  (?<=(zq))bar.*bar                  same C b'bar bar ' + b'zqb '* + b''
+       N 5154/10274/20514 x4.0  S2 5154/10274/20514 x4.0  S3 5154/10274/20514 x4.0 
+no-restart                  (?<=(zq))bar.*bar                  same C b'' + b'zqbar '* + b''
+       N 8864/17730/35488 x4.0  S2 8864/17730/35488 x4.0  S3 8864/17730/35488 x4.0 
+no-restart                  (?<=z)ee*                          same C b'ze ' + b'z '* + b''
+       N 3081/6153/12297 x4.0  S2 3081/6153/12297 x4.0  S3 3081/6153/12297 x4.0 
+nothing-rarer               (?<=tee)qz                         same C b'qz ' + b'tee '* + b''
+       N 2052/4100/8196 x4.0  S2 2052/4100/8196 x4.0  S3 2052/4100/8196 x4.0 
+nothing-rarer               (?<=tee)qz                         same C b'' + b'teeq '* + b''
+       N 2044/4094/8189 x4.0  S2 2044/4094/8189 x4.0  S3 2044/4094/8189 x4.0 
+nothing-rarer               (?<=tee)qz(.*)qz\1                 same C b'qz ' + b'tee '* + b''
+       N 2052/4100/8196 x4.0  S2 2047/4095/8191 x4.0  S3 2052/4100/8196 x4.0 
+nothing-rarer               (?<=tee)qz(.*)qz\1                 same C b'' + b'teeqz '* + b''
+       N 180043/711024/2817355 x15.6  S2 180043/711030/2817355 x15.6  S3 180043/711024/2817355 x15.6 old growth
+nothing-rarer               (?<=user=)host=(.*)host=\1         same C b'host=' + b'user='* + b''
+       N 3690/7380/14751 x4.0  S2 5313/10643/21290 x4.0  S3 3690/7380/14751 x4.0 
+nothing-rarer               (?<=user=)host=(.*)host=\1         same C b'user=host= host= ' + b'user='* + b''
+       N 16005/31995/63936 x4.0  S2 17635/35265/70482 x4.0  S3 16005/31995/63936 x4.0 
+landmark-free               (?<=user=)h(.*)#\1                 same C b'#h ' + b'user='* + b''
+       N 5309/10639/21286 x4.0  S2 5309/10639/21286 x4.0  S3 5309/10639/21286 x4.0 
+landmark-free               (?<=user=)h(.*)#\1                 same C b'' + b'user=h'* + b''
+       N 2046/4092/8190 x4.0  S2 2046/4092/8190 x4.0  S3 2046/4092/8190 x4.0 
+holds                       ((?<=qz)e)\1                       moves b'e ' + b'qz'* + b''
+       N 2051/4099/8195 x4.0  S2 6141/12285/24573 x4.0  S3 6141/12285/24573 x4.0 
+holds                       ((?<=qz)e)\1                       moves b'' + b'qze '* + b''
+       N 4611/9219/18435 x4.0  S2 7167/14335/28671 x4.0  S3 7167/14335/28671 x4.0 
+holds                       (?<=qz)host(.*)\1                  moves b'host ' + b'qz'* + b''
+       N 2057/4105/8201 x4.0  S2 6136/12280/24568 x4.0  S3 6136/12280/24568 x4.0 
+holds                       (?<=qz)host(.*)\1                  moves b'' + b'qzh'* + b''
+       N 3405/6820/13645 x4.0  S2 4765/9546/19101 x4.0  S3 4765/9546/19101 x4.0 
+holds                       (?<=qz)host(.*)\1                  moves b'' + b'host '* + b''
+       N 4089/8189/16379 x4.0  S2 2044/4094/8189 x4.0  S3 2044/4094/8189 x4.0 
+holds                       (?<=qz)host(.*)host\1              moves b'host ' + b'qz'* + b''
+       N 2057/4105/8201 x4.0  S2 6136/12280/24568 x4.0  S3 6136/12280/24568 x4.0 
+holds                       (?<=qz)host(.*)host\1              moves b'qzhost host ' + b'qzh'* + b''
+       N 10251/20496/40971 x4.0  S2 11613/23224/46429 x4.0  S3 11613/23224/46429 x4.0 
+holds                       (?<=qz)host(.*)host\1              moves b'qzhost host ' + b'host '* + b''
+       N 217307/854857/3382497 x15.6  S2 217307/854857/3382497 x15.6  S3 217307/854857/3382497 x15.6 old growth
+landmark-free               (?<=qz)host[^;]*host(\w)\1         same C b'host ' + b'qz'* + b''
+       N 6136/12280/24568 x4.0  S2 6136/12280/24568 x4.0  S3 6136/12280/24568 x4.0 
+landmark-free               (?<=qz)host[^;]*host(\w)\1         same C b'qzhost ' + b'qzh'* + b''
+       N 11594/23205/46410 x4.0  S2 11594/23205/46410 x4.0  S3 11594/23205/46410 x4.0 
+landmark-free               (?<=qz)host[^;]*host(\w)\1         same C b'' + b'qzhost '* + b''
+       N 1107853/4447760/17793365 x16.1  S2 1107853/4447760/17793365 x16.1  S3 1107853/4447760/17793365 x16.1 old growth
+holds                       (?<=qz)host.*host                  moves b'host ' + b'qz'* + b''
+       N 2057/4105/8201 x4.0  S2 6136/12280/24568 x4.0  S3 6136/12280/24568 x4.0 
+holds                       (?<=qz)host.*host                  moves b'qzhost ' + b'qzh'* + b''
+       N 2747/5479/10939 x4.0  S2 2747/5479/10939 x4.0  S3 2747/5479/10939 x4.0 
+holds                       (?<=qz)host.*host                  moves b'' + b'qzhost\n'* + b''
+       N 5834/11694/23394 x4.0  S2 6416/12862/25732 x4.0  S3 6416/12862/25732 x4.0 
+holds                       (?<=qz)host[a-z ]*;\d*7            moves b'host ' + b'qz'* + b''
+       N 2053/4101/8197 x4.0  S2 6136/12280/24568 x4.0  S3 6136/12280/24568 x4.0 
+holds                       (?<=qz)host[a-z ]*;\d*7            moves b'' + b'qzhost '* + b''
+       N 2044/4095/8190 x4.0  S2 2056/4107/8202 x4.0  S3 2056/4107/8202 x4.0 
+holds                       (?<=qz)host[a-z ]*;\d*7            moves b'' + b'qzhost '* + b';'
+       N 4102/8204/16394 x4.0  S2 2057/4108/8203 x4.0  S3 2057/4108/8203 x4.0 
+holds                       (?<=user=)e(\w*)-?\1               moves b'e ' + b'user='* + b''
+       N 3680/7370/14741 x4.0  S2 5307/10637/21284 x4.0  S3 5307/10637/21284 x4.0 
+holds                       (?<=user=)e(\w*)-?\1               moves b'' + b'user=e'* + b''
+       N 15318/30663/61398 x4.0  S2 15999/32026/64127 x4.0  S3 15999/32026/64127 x4.0 
+nothing-rarer               (?<=a)a(\w)\1                      same C b'aab' + b'ab'* + b''
+       N 3081/6153/12297 x4.0  S2 3089/6161/12305 x4.0  S3 3081/6153/12297 x4.0 
+nothing-rarer               (?<=a)a(\w)\1                      same C b'' + b'a'* + b''
+       N 5457/10921/21841 x4.0  S2 11594/23205/46410 x4.0  S3 5457/10921/21841 x4.0 
+holds                       (?<=é)e(.*)\1                      moves b'e ' + b'\xc3\xa9 '* + b''
+       N 2050/4099/8194 x4.0  S2 4774/9555/19110 x4.0  S3 4774/9555/19110 x4.0 
+holds                       (?<=é)e(.*)\1                      moves b'' + b'\xc3\xa9e'* + b''
+       N 353426/4242/4242 x0.0  S2 353431/4244/4244 x0.0  S3 353431/4244/4244 x0.0 
+landmark-out                (?<=user=)(.*)host=\1              same C b'host=' + b'user='* + b''
+       N 3691/7381/14752 x4.0  S2 2504309/10051589/40226006 x16.1  S3 3691/7381/14752 x4.0 rev1-growth
+landmark-out                (?<=serial:)([^#]*)zone\1          same C b'zone ' + b'serial: '* + b''
+       N 2058/4106/8202 x4.0  S2 792550/3157990/12607462 x15.9  S3 2058/4106/8202 x4.0 rev1-growth
+landmark-out                (?<=Subject: ).*(Re): \1           same C b'Re: ' + b'Subject: '* + b''
+       N 2052/4104/8199 x4.0  S2 710200/2824102/11237962 x15.8  S3 2052/4104/8199 x4.0 rev1-growth
+landmark-out                (?<=therein).*quux                 same C b'quux ' + b'therein '* + b''
+       N 2059/4107/8203 x4.0  S2 2059/4107/8203 x4.0  S3 2059/4107/8203 x4.0 
+landmark-out                (?<=qx)a.{3}x                      same C b'x ' + b'qxa '* + b''
+       N 2051/4099/8195 x4.0  S2 2058/4106/8202 x4.0  S3 2051/4099/8195 x4.0 
+landmark-out                (?<=jk)b\w.*k                      same C b'jkbak ' + b'jkba'* + b''
+       N 4622/9230/18446 x4.0  S2 4636/9244/18460 x4.0  S3 4622/9230/18446 x4.0 
+landmark-out                (?<=user=)([a-z=]*)#{2}\1          same C b'## ' + b'user='* + b''
+       N 2050/4100/8195 x4.0  S2 846200/3373440/13454511 x15.9  S3 2050/4100/8195 x4.0 rev1-growth
+rows not as expected 0 new growth 0

@@ -1,0 +1,11 @@
+10
+b'((?:a+){0}b)(?<=(?1))x' adaptive -> adaptive-dense byte mode: adaptive searched [b'120'] [b'120'] english x1.01; csource x1.01; apache x1.01; synthlog x1.00; keyvalue x1.00; randprint x1.02
+b'((?>(a)|ab))c|(abc)' adaptive -> adaptive-dense byte mode: adaptive-dense searched [b'97', b'99'] [b'99', b'99'] english x1.07; csource x1.07; apache x1.06; synthlog x1.00; keyvalue x1.10; randprint x0.84
+b'(?>(?<*a)z)' adaptive -> adaptive-dense byte mode: adaptive-dense searched [b'97', b'122'] [b'122', b'122'] english x1.00; csource x1.00; apache x1.00; synthlog x1.00; keyvalue x1.00; randprint x1.00
+b'(?>(?<=a)b)' adaptive -> adaptive-dense byte mode: adaptive-dense searched [b'97', b'98'] [b'98', b'98'] english x1.00; csource x1.00; apache x1.00; synthlog x1.00; keyvalue x1.00; randprint x1.00
+b'(?>(?<=a)z)' adaptive -> adaptive-dense byte mode: adaptive-dense searched [b'97', b'122'] [b'122', b'122'] english x1.00; csource x1.00; apache x1.00; synthlog x1.00; keyvalue x1.00; randprint x1.00
+b'(?>ab|a)c' adaptive -> adaptive-dense byte mode: adaptive-dense searched [b'97', b'99'] [b'99', b'99'] english x1.07; csource x1.07; apache x1.06; synthlog x1.00; keyvalue x1.11; randprint x0.84
+b'(?>a|ab)c' adaptive -> adaptive-dense byte mode: adaptive-dense searched [b'97', b'99'] [b'99', b'99'] english x1.12; csource x1.08; apache x1.06; synthlog x1.00; keyvalue x1.12; randprint x0.87
+b'(?>a|ab)c+|abcd' adaptive -> adaptive-dense byte mode: adaptive-dense searched [b'97', b'99'] [b'99', b'99'] english x1.17; csource x1.24; apache x1.17; synthlog x4.75; keyvalue x1.02; randprint x1.66
+b'(?>a|ab)c|abcd' adaptive -> adaptive-dense byte mode: adaptive-dense searched [b'97', b'99'] [b'99', b'99'] english x1.15; csource x1.08; apache x1.06; synthlog x1.00; keyvalue x1.11; randprint x0.88
+b'-{2,}(?!\\b)\\b' adaptive -> adaptive-dense byte mode: adaptive searched [b'45'] [b'45'] english x1.12; csource x1.01; apache x1.00; synthlog x1.00; keyvalue x1.00; randprint x1.04

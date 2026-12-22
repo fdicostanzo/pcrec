@@ -34,3 +34,22 @@ Reported per population and arm: loses / even / gains (small ones apart), median
 with its share of the text. A TABLE HARMS A SCRIPT when more than a quarter of its 20 words lose and are not small.
 Between (a) and (b), per population: the better is the one with fewer losing cells AND the lower geometric mean by more than
 2%; otherwise "mixed". No overall winner is declared: the choice is the owner's.
+
+AMENDED 2026-12-21, after a first run of all arms (the comparison rule above is unchanged):
+- (b)'s lead bytes: the first (b) gave leads the flat rate plus one served unit. R-2 says "the same lead bytes" as (a), so
+  (b) now takes (a)'s lead rows unchanged. Both versions were run; tables_result.txt is the second.
+- Two populations added because the first run showed `(?i)москва` still searching 0xD0 under (b): the 20 Russian and the 20
+  Greek words again with (?i) (ruci, elci). They were chosen after seeing that cell, so they illustrate and do not test.
+- Arm (c), an observation: (b) with every lead byte above any two continuation bytes together.
+- The first run was also made on main alone (no unit 4, no K192 fix) by a tree-building mistake; step 0 of it is kept, since the
+  bench's pcrec had neither (tables_result_main_alone.txt).
+
+ADDED 2026-12-21 after ruling R-5, before any count on this text. REAL SENTENCES, the main evidence by script; the .mo
+populations above stay as a second, independent text. Text: Common Voice (CC0), scratch/langtext/cv: per language its
+sentence-collector file (French, which has none: every fr file whose name does not say "addresses", in name order).
+EVEN lines are the text, cut at 256 KiB at a character; ODD lines give the words. 40 words a language, seed 1221.
+- Scripts written with spaces: distinct maximal runs of letters and marks, 3 to 10 characters, drawn uniformly. They are not
+  filtered: a French or Turkish word may be all ASCII.
+- Thai, Lao, Khmer, Burmese, Chinese, Japanese: 2 to 6 characters (uniform) cut from a uniformly drawn run at a uniformly drawn
+  place, neither starting on a mark nor followed by one.
+HARMS: more than a quarter of the 40 lose and are not small. Same three arms, same (c) as an observation.

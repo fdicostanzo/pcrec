@@ -1,0 +1,399 @@
+mover	b'((?<=x(?(DEFINE)(?1)))a)'	english	5.530	0.505	11.8006	0.5543	48
+mover	b'((?<=x(?(DEFINE)(?1)))a)'	csource	4.196	0.427	10.3473	0.3635	215
+mover	b'((?<=x(?(DEFINE)(?1)))a)'	apache	2.687	0.565	8.7776	0.4050	77
+mover	b'((?<=x(?(DEFINE)(?1)))a)'	synthlog	1.356	0.037	7.3963	0.1198	0
+mover	b'((?<=x(?(DEFINE)(?1)))a)'	keyvalue	2.875	0.000	8.9611	0.0939	0
+mover	b'((?<=x(?(DEFINE)(?1)))a)'	random	0.391	0.389	6.4068	0.3273	6
+mover	b'((?<=x(?(DEFINE)(?1)))a)'	randprint	1.024	1.061	7.0703	0.6291	27
+mover	b'((?<=x(?(DEFINE)\\1))a)'	english	5.530	0.505	6.5675	0.4429	48
+mover	b'((?<=x(?(DEFINE)\\1))a)'	csource	4.196	0.427	6.3944	0.3368	215
+mover	b'((?<=x(?(DEFINE)\\1))a)'	apache	2.687	0.565	6.2487	0.3949	77
+mover	b'((?<=x(?(DEFINE)\\1))a)'	synthlog	1.356	0.037	6.1221	0.1197	0
+mover	b'((?<=x(?(DEFINE)\\1))a)'	keyvalue	2.875	0.000	6.2588	0.0938	0
+mover	b'((?<=x(?(DEFINE)\\1))a)'	random	0.391	0.389	6.0382	0.3242	6
+mover	b'((?<=x(?(DEFINE)\\1))a)'	randprint	1.024	1.061	6.1032	0.6156	27
+mover	b'((?<=x(?:\\1){0})a)'	english	5.530	0.505	6.5675	0.4429	48
+mover	b'((?<=x(?:\\1){0})a)'	csource	4.196	0.427	6.3944	0.3368	215
+mover	b'((?<=x(?:\\1){0})a)'	apache	2.687	0.565	6.2487	0.3949	77
+mover	b'((?<=x(?:\\1){0})a)'	synthlog	1.356	0.037	6.1221	0.1197	0
+mover	b'((?<=x(?:\\1){0})a)'	keyvalue	2.875	0.000	6.2588	0.0938	0
+mover	b'((?<=x(?:\\1){0})a)'	random	0.391	0.389	6.0382	0.3242	6
+mover	b'((?<=x(?:\\1){0})a)'	randprint	1.024	1.061	6.1032	0.6156	27
+mover	b'(?:(?<=xw)a|(?<=yw)b)cd'	english	3.354	0.505	1.5152	1.3654	0
+mover	b'(?:(?<=xw)a|(?<=yw)b)cd'	csource	2.943	0.427	1.3600	1.0001	0
+mover	b'(?:(?<=xw)a|(?<=yw)b)cd'	apache	1.837	0.565	0.9405	1.2248	0
+mover	b'(?:(?<=xw)a|(?<=yw)b)cd'	synthlog	4.272	0.037	1.8530	0.4197	0
+mover	b'(?:(?<=xw)a|(?<=yw)b)cd'	keyvalue	1.095	0.000	0.6674	0.1894	0
+mover	b'(?:(?<=xw)a|(?<=yw)b)cd'	random	0.395	0.389	0.3367	0.8750	0
+mover	b'(?:(?<=xw)a|(?<=yw)b)cd'	randprint	1.046	1.061	0.6313	1.8429	0
+mover	b'(?<*ab)c'	english	3.354	0.954	1.3539	0.5769	2
+mover	b'(?<*ab)c'	csource	2.943	0.882	1.2124	0.5382	7
+mover	b'(?<*ab)c'	apache	1.837	0.850	0.8476	0.5316	0
+mover	b'(?<*ab)c'	synthlog	4.272	0.160	1.6428	0.2029	0
+mover	b'(?<*ab)c'	keyvalue	1.095	1.553	0.6034	0.8110	0
+mover	b'(?<*ab)c'	random	0.395	0.368	0.3169	0.3142	0
+mover	b'(?<*ab)c'	randprint	1.046	1.054	0.5793	0.6128	1
+mover	b'(?<=(?:\\1+){0}x)(b)y'	english	0.954	0.505	0.5634	0.3756	0
+mover	b'(?<=(?:\\1+){0}x)(b)y'	csource	0.882	0.427	0.5309	0.3240	0
+mover	b'(?<=(?:\\1+){0}x)(b)y'	apache	0.850	0.565	0.5233	0.3941	0
+mover	b'(?<=(?:\\1+){0}x)(b)y'	synthlog	0.160	0.037	0.2014	0.1201	0
+mover	b'(?<=(?:\\1+){0}x)(b)y'	keyvalue	1.553	0.000	0.7954	0.0939	0
+mover	b'(?<=(?:\\1+){0}x)(b)y'	random	0.368	0.389	0.3105	0.3261	0
+mover	b'(?<=(?:\\1+){0}x)(b)y'	randprint	1.054	1.061	0.6018	0.6176	0
+mover	b'(?<=(?:a{0,2}){0}x)y'	english	0.505	0.505	0.4999	0.3654	0
+mover	b'(?<=(?:a{0,2}){0}x)y'	csource	0.427	0.427	0.4309	0.3164	7
+mover	b'(?<=(?:a{0,2}){0}x)y'	apache	0.565	0.565	0.5368	0.3877	38
+mover	b'(?<=(?:a{0,2}){0}x)y'	synthlog	0.037	0.037	0.1294	0.1194	0
+mover	b'(?<=(?:a{0,2}){0}x)y'	keyvalue	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=(?:a{0,2}){0}x)y'	random	0.389	0.389	0.4231	0.3193	2
+mover	b'(?<=(?:a{0,2}){0}x)y'	randprint	1.061	1.061	0.8882	0.6130	34
+mover	b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'	english	0.505	0.505	0.4999	0.3654	0
+mover	b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'	csource	0.427	0.427	0.4309	0.3164	7
+mover	b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'	apache	0.565	0.565	0.5368	0.3877	38
+mover	b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'	synthlog	0.037	0.037	0.1294	0.1194	0
+mover	b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'	keyvalue	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'	random	0.389	0.389	0.4231	0.3193	2
+mover	b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y'	randprint	1.061	1.061	0.8882	0.6130	34
+mover	b'(?<=(?:a{30000}b{35535}){0}x)y'	english	0.505	0.505	0.4999	0.3654	0
+mover	b'(?<=(?:a{30000}b{35535}){0}x)y'	csource	0.427	0.427	0.4309	0.3164	7
+mover	b'(?<=(?:a{30000}b{35535}){0}x)y'	apache	0.565	0.565	0.5368	0.3877	38
+mover	b'(?<=(?:a{30000}b{35535}){0}x)y'	synthlog	0.037	0.037	0.1294	0.1194	0
+mover	b'(?<=(?:a{30000}b{35535}){0}x)y'	keyvalue	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=(?:a{30000}b{35535}){0}x)y'	random	0.389	0.389	0.4231	0.3193	2
+mover	b'(?<=(?:a{30000}b{35535}){0}x)y'	randprint	1.061	1.061	0.8882	0.6130	34
+mover	b'(?<=(?:a{30000}b{35536}){0}x)y'	english	0.505	0.505	0.5000	0.3654	0
+mover	b'(?<=(?:a{30000}b{35536}){0}x)y'	csource	0.427	0.427	0.4309	0.3164	7
+mover	b'(?<=(?:a{30000}b{35536}){0}x)y'	apache	0.565	0.565	0.5368	0.3877	38
+mover	b'(?<=(?:a{30000}b{35536}){0}x)y'	synthlog	0.037	0.037	0.1294	0.1194	0
+mover	b'(?<=(?:a{30000}b{35536}){0}x)y'	keyvalue	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=(?:a{30000}b{35536}){0}x)y'	random	0.389	0.389	0.4231	0.3193	2
+mover	b'(?<=(?:a{30000}b{35536}){0}x)y'	randprint	1.061	1.061	0.8882	0.6130	34
+mover	b'(?<=.b)(?<=a.)cd'	english	3.354	0.954	1.3744	0.5689	0
+mover	b'(?<=.b)(?<=a.)cd'	csource	2.943	0.882	1.2363	0.5357	6
+mover	b'(?<=.b)(?<=a.)cd'	apache	1.837	0.850	0.8646	0.5312	0
+mover	b'(?<=.b)(?<=a.)cd'	synthlog	4.272	0.160	1.6821	0.2029	0
+mover	b'(?<=.b)(?<=a.)cd'	keyvalue	1.095	1.553	0.6144	0.8110	0
+mover	b'(?<=.b)(?<=a.)cd'	random	0.395	0.368	0.3208	0.3142	0
+mover	b'(?<=.b)(?<=a.)cd'	randprint	1.046	1.054	0.5895	0.6126	0
+mover	b'(?<=Content-Length: )\\d'	english	0.365	0.365	0.3918	0.2954	0
+mover	b'(?<=Content-Length: )\\d'	csource	0.595	0.595	0.5325	0.3873	0
+mover	b'(?<=Content-Length: )\\d'	apache	0.252	0.252	0.3068	0.2459	0
+mover	b'(?<=Content-Length: )\\d'	synthlog	0.332	0.332	0.3821	0.2999	0
+mover	b'(?<=Content-Length: )\\d'	keyvalue	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=Content-Length: )\\d'	random	0.404	0.404	0.4323	0.3325	0
+mover	b'(?<=Content-Length: )\\d'	randprint	1.066	1.066	0.8759	0.6147	0
+mover	b'(?<=\\x00\\xff)z'	english	0.000	0.000	0.0960	0.0956	0
+mover	b'(?<=\\x00\\xff)z'	csource	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=\\x00\\xff)z'	apache	0.000	0.000	0.0939	0.0939	0
+mover	b'(?<=\\x00\\xff)z'	synthlog	0.000	0.000	0.0939	0.0939	0
+mover	b'(?<=\\x00\\xff)z'	keyvalue	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=\\x00\\xff)z'	random	0.425	0.395	0.4475	0.3296	0
+mover	b'(?<=\\x00\\xff)z'	randprint	0.000	0.000	0.0942	0.0941	0
+mover	b'(?<=\\xc3\\xa9)x'	english	0.002	0.000	0.0977	0.0956	0
+mover	b'(?<=\\xc3\\xa9)x'	csource	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=\\xc3\\xa9)x'	apache	0.000	0.000	0.0939	0.0939	0
+mover	b'(?<=\\xc3\\xa9)x'	synthlog	0.000	0.000	0.0939	0.0939	0
+mover	b'(?<=\\xc3\\xa9)x'	keyvalue	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=\\xc3\\xa9)x'	random	0.378	0.405	0.4132	0.3359	0
+mover	b'(?<=\\xc3\\xa9)x'	randprint	0.000	0.000	0.0942	0.0941	0
+mover	b'(?<=\xc3\xa9)x'	english	0.002	0.000	0.0977	0.0956	0
+mover	b'(?<=\xc3\xa9)x'	csource	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=\xc3\xa9)x'	apache	0.000	0.000	0.0939	0.0939	0
+mover	b'(?<=\xc3\xa9)x'	synthlog	0.000	0.000	0.0939	0.0939	0
+mover	b'(?<=\xc3\xa9)x'	keyvalue	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=\xc3\xa9)x'	random	0.378	0.405	0.4132	0.3359	0
+mover	b'(?<=\xc3\xa9)x'	randprint	0.000	0.000	0.0942	0.0941	0
+mover	b'(?<=\xc3\xa9a)bc'	english	0.954	0.000	0.5498	0.0957	0
+mover	b'(?<=\xc3\xa9a)bc'	csource	0.882	0.000	0.5170	0.0939	0
+mover	b'(?<=\xc3\xa9a)bc'	apache	0.850	0.000	0.5142	0.0939	0
+mover	b'(?<=\xc3\xa9a)bc'	synthlog	0.160	0.000	0.1997	0.0939	0
+mover	b'(?<=\xc3\xa9a)bc'	keyvalue	1.553	0.000	0.7799	0.0939	0
+mover	b'(?<=\xc3\xa9a)bc'	random	0.368	0.405	0.3069	0.3318	0
+mover	b'(?<=\xc3\xa9a)bc'	randprint	1.054	0.000	0.5913	0.0942	0
+mover	b'(?<=ab)(?:cd|ce)'	english	3.354	0.954	1.3564	0.5783	0
+mover	b'(?<=ab)(?:cd|ce)'	csource	2.943	0.882	1.2136	0.5445	6
+mover	b'(?<=ab)(?:cd|ce)'	apache	1.837	0.850	0.8476	0.5397	0
+mover	b'(?<=ab)(?:cd|ce)'	synthlog	4.272	0.160	1.6429	0.2045	0
+mover	b'(?<=ab)(?:cd|ce)'	keyvalue	1.095	1.553	0.6034	0.8265	0
+mover	b'(?<=ab)(?:cd|ce)'	random	0.395	0.368	0.3169	0.3178	0
+mover	b'(?<=ab)(?:cd|ce)'	randprint	1.046	1.054	0.5793	0.6224	0
+mover	b'(?<=ab)(?<!b)c'	english	-1.000	-1.000	0.0000	0.0000	0
+mover	b'(?<=ab)(?<!b)c'	csource	-1.000	-1.000	0.0000	-0.0000	0
+mover	b'(?<=ab)(?<!b)c'	apache	-1.000	-1.000	0.0000	0.0000	0
+mover	b'(?<=ab)(?<!b)c'	synthlog	-1.000	-1.000	0.0000	0.0000	0
+mover	b'(?<=ab)(?<!b)c'	keyvalue	-1.000	-1.000	0.0000	0.0000	0
+mover	b'(?<=ab)(?<!b)c'	random	-1.000	-1.000	0.0000	0.0000	0
+mover	b'(?<=ab)(?<!b)c'	randprint	-1.000	-1.000	0.0000	0.0000	0
+mover	b'(?<=ab)(?<!xb)c'	english	3.354	0.954	1.3539	0.5768	2
+mover	b'(?<=ab)(?<!xb)c'	csource	2.943	0.882	1.2124	0.5382	7
+mover	b'(?<=ab)(?<!xb)c'	apache	1.837	0.850	0.8476	0.5316	0
+mover	b'(?<=ab)(?<!xb)c'	synthlog	4.272	0.160	1.6428	0.2029	0
+mover	b'(?<=ab)(?<!xb)c'	keyvalue	1.095	1.553	0.6034	0.8110	0
+mover	b'(?<=ab)(?<!xb)c'	random	0.395	0.368	0.3169	0.3142	0
+mover	b'(?<=ab)(?<!xb)c'	randprint	1.046	1.054	0.5793	0.6128	1
+mover	b'(?<=ab)(?<=b)c'	english	3.354	0.954	1.3540	0.5768	2
+mover	b'(?<=ab)(?<=b)c'	csource	2.943	0.882	1.2124	0.5382	7
+mover	b'(?<=ab)(?<=b)c'	apache	1.837	0.850	0.8476	0.5316	0
+mover	b'(?<=ab)(?<=b)c'	synthlog	4.272	0.160	1.6428	0.2029	0
+mover	b'(?<=ab)(?<=b)c'	keyvalue	1.095	1.553	0.6034	0.8110	0
+mover	b'(?<=ab)(?<=b)c'	random	0.395	0.368	0.3169	0.3142	0
+mover	b'(?<=ab)(?<=b)c'	randprint	1.046	1.054	0.5793	0.6128	1
+mover	b'(?<=ab)(?<=b)cd'	english	3.354	0.954	1.3744	0.5593	0
+mover	b'(?<=ab)(?<=b)cd'	csource	2.943	0.882	1.2363	0.5268	6
+mover	b'(?<=ab)(?<=b)cd'	apache	1.837	0.850	0.8646	0.5227	0
+mover	b'(?<=ab)(?<=b)cd'	synthlog	4.272	0.160	1.6821	0.2013	0
+mover	b'(?<=ab)(?<=b)cd'	keyvalue	1.095	1.553	0.6144	0.7954	0
+mover	b'(?<=ab)(?<=b)cd'	random	0.395	0.368	0.3208	0.3104	0
+mover	b'(?<=ab)(?<=b)cd'	randprint	1.046	1.054	0.5895	0.6013	0
+mover	b'(?<=ab)(?i:cdef)'	english	0.091	0.954	1.2839	0.5784	0
+mover	b'(?<=ab)(?i:cdef)'	csource	0.275	0.882	1.4415	0.5434	0
+mover	b'(?<=ab)(?i:cdef)'	apache	0.266	0.850	0.9146	0.5397	0
+mover	b'(?<=ab)(?i:cdef)'	synthlog	0.752	0.160	1.4113	0.2045	0
+mover	b'(?<=ab)(?i:cdef)'	keyvalue	0.000	1.553	0.7193	0.8265	0
+mover	b'(?<=ab)(?i:cdef)'	random	0.405	0.368	0.8600	0.3178	0
+mover	b'(?<=ab)(?i:cdef)'	randprint	1.045	1.054	1.7534	0.6224	0
+mover	b'(?<=ab)c'	english	3.354	0.954	1.3539	0.5769	2
+mover	b'(?<=ab)c'	csource	2.943	0.882	1.2124	0.5382	7
+mover	b'(?<=ab)c'	apache	1.837	0.850	0.8476	0.5316	0
+mover	b'(?<=ab)c'	synthlog	4.272	0.160	1.6428	0.2029	0
+mover	b'(?<=ab)c'	keyvalue	1.095	1.553	0.6034	0.8110	0
+mover	b'(?<=ab)c'	random	0.395	0.368	0.3169	0.3142	0
+mover	b'(?<=ab)c'	randprint	1.046	1.054	0.5793	0.6128	1
+mover	b'(?<=ab)c(?<=bc)'	english	3.354	0.954	1.3538	0.5769	2
+mover	b'(?<=ab)c(?<=bc)'	csource	2.943	0.882	1.2124	0.5382	7
+mover	b'(?<=ab)c(?<=bc)'	apache	1.837	0.850	0.8476	0.5316	0
+mover	b'(?<=ab)c(?<=bc)'	synthlog	4.272	0.160	1.6428	0.2029	0
+mover	b'(?<=ab)c(?<=bc)'	keyvalue	1.095	1.553	0.6034	0.8110	0
+mover	b'(?<=ab)c(?<=bc)'	random	0.395	0.368	0.3169	0.3142	0
+mover	b'(?<=ab)c(?<=bc)'	randprint	1.046	1.054	0.5793	0.6128	1
+mover	b'(?<=ab)c(?<=bc)d'	english	3.354	0.954	1.3744	0.5593	0
+mover	b'(?<=ab)c(?<=bc)d'	csource	2.943	0.882	1.2363	0.5268	6
+mover	b'(?<=ab)c(?<=bc)d'	apache	1.837	0.850	0.8646	0.5227	0
+mover	b'(?<=ab)c(?<=bc)d'	synthlog	4.272	0.160	1.6821	0.2013	0
+mover	b'(?<=ab)c(?<=bc)d'	keyvalue	1.095	1.553	0.6144	0.7954	0
+mover	b'(?<=ab)c(?<=bc)d'	random	0.395	0.368	0.3208	0.3105	0
+mover	b'(?<=ab)c(?<=bc)d'	randprint	1.046	1.054	0.5895	0.6013	0
+mover	b'(?<=ab)c+'	english	3.354	0.954	1.3574	0.5701	2
+mover	b'(?<=ab)c+'	csource	2.943	0.882	1.2131	0.5299	7
+mover	b'(?<=ab)c+'	apache	1.837	0.850	0.8476	0.5231	0
+mover	b'(?<=ab)c+'	synthlog	4.272	0.160	1.6428	0.2013	0
+mover	b'(?<=ab)c+'	keyvalue	1.095	1.553	0.6034	0.7954	0
+mover	b'(?<=ab)c+'	random	0.395	0.368	0.3169	0.3105	0
+mover	b'(?<=ab)c+'	randprint	1.046	1.054	0.5797	0.6025	1
+mover	b'(?<=ab)c\\b'	english	3.354	0.954	1.3560	0.5844	0
+mover	b'(?<=ab)c\\b'	csource	2.943	0.882	1.2129	0.5405	1
+mover	b'(?<=ab)c\\b'	apache	1.837	0.850	0.8476	0.5316	0
+mover	b'(?<=ab)c\\b'	synthlog	4.272	0.160	1.6428	0.2029	0
+mover	b'(?<=ab)c\\b'	keyvalue	1.095	1.553	0.6034	0.8110	0
+mover	b'(?<=ab)c\\b'	random	0.395	0.368	0.3169	0.3142	0
+mover	b'(?<=ab)c\\b'	randprint	1.046	1.054	0.5792	0.6218	0
+mover	b'(?<=ab)cd'	english	3.354	0.954	1.3744	0.5593	0
+mover	b'(?<=ab)cd'	csource	2.943	0.882	1.2363	0.5268	6
+mover	b'(?<=ab)cd'	apache	1.837	0.850	0.8646	0.5227	0
+mover	b'(?<=ab)cd'	synthlog	4.272	0.160	1.6821	0.2013	0
+mover	b'(?<=ab)cd'	keyvalue	1.095	1.553	0.6144	0.7954	0
+mover	b'(?<=ab)cd'	random	0.395	0.368	0.3208	0.3105	0
+mover	b'(?<=ab)cd'	randprint	1.046	1.054	0.5895	0.6013	0
+mover	b'(?<=ab)c{3}'	english	3.354	0.954	1.4079	0.5593	0
+mover	b'(?<=ab)c{3}'	csource	2.943	0.882	1.2647	0.5257	0
+mover	b'(?<=ab)c{3}'	apache	1.837	0.850	0.8824	0.5227	0
+mover	b'(?<=ab)c{3}'	synthlog	4.272	0.160	1.7248	0.2013	0
+mover	b'(?<=ab)c{3}'	keyvalue	1.095	1.553	0.6253	0.7954	0
+mover	b'(?<=ab)c{3}'	random	0.395	0.368	0.3248	0.3104	0
+mover	b'(?<=ab)c{3}'	randprint	1.046	1.054	0.5994	0.6014	0
+mover	b'(?<=ab)c|(?<=ca)b'	english	-1.000	0.954	7.8959	3.1072	11
+mover	b'(?<=ab)c|(?<=ca)b'	csource	-1.000	0.882	7.4780	2.7804	16
+mover	b'(?<=ab)c|(?<=ca)b'	apache	-1.000	0.850	6.9663	2.1778	1
+mover	b'(?<=ab)c|(?<=ca)b'	synthlog	-1.000	0.160	7.2213	2.9287	0
+mover	b'(?<=ab)c|(?<=ca)b'	keyvalue	-1.000	1.553	6.7524	2.8805	0
+mover	b'(?<=ab)c|(?<=ca)b'	random	-1.000	0.368	6.1727	0.8404	0
+mover	b'(?<=ab)c|(?<=ca)b'	randprint	-1.000	1.054	6.4508	1.8429	1
+mover	b'(?<=abc)(?<!c)d'	english	-1.000	-1.000	0.0000	0.0000	0
+mover	b'(?<=abc)(?<!c)d'	csource	-1.000	-1.000	0.0000	0.0000	0
+mover	b'(?<=abc)(?<!c)d'	apache	-1.000	-1.000	0.0000	-0.0000	0
+mover	b'(?<=abc)(?<!c)d'	synthlog	-1.000	-1.000	-0.0000	0.0000	0
+mover	b'(?<=abc)(?<!c)d'	keyvalue	-1.000	-1.000	-0.0000	0.0000	0
+mover	b'(?<=abc)(?<!c)d'	random	-1.000	-1.000	-0.0000	0.0000	0
+mover	b'(?<=abc)(?<!c)d'	randprint	-1.000	-1.000	-0.0000	0.0000	0
+mover	b'(?<=abc)\\d'	english	5.530	0.954	3.5970	0.5612	0
+mover	b'(?<=abc)\\d'	csource	4.196	0.882	2.7975	0.5283	0
+mover	b'(?<=abc)\\d'	apache	2.687	0.850	1.8791	0.5231	0
+mover	b'(?<=abc)\\d'	synthlog	1.356	0.160	1.0566	0.2013	0
+mover	b'(?<=abc)\\d'	keyvalue	2.875	1.553	1.9872	0.7954	0
+mover	b'(?<=abc)\\d'	random	0.391	0.368	0.4253	0.3105	0
+mover	b'(?<=abc)\\d'	randprint	1.024	1.054	0.8501	0.6015	0
+mover	b'(?<=abc)a'	english	5.530	0.954	3.5970	0.5592	0
+mover	b'(?<=abc)a'	csource	4.196	0.882	2.7975	0.5257	0
+mover	b'(?<=abc)a'	apache	2.687	0.850	1.8791	0.5227	0
+mover	b'(?<=abc)a'	synthlog	1.356	0.160	1.0566	0.2013	0
+mover	b'(?<=abc)a'	keyvalue	2.875	1.553	1.9872	0.7954	0
+mover	b'(?<=abc)a'	random	0.391	0.368	0.4254	0.3104	0
+mover	b'(?<=abc)a'	randprint	1.024	1.054	0.8501	0.6013	0
+mover	b'(?<=ab|b)a'	english	0.954	0.954	0.8700	0.6392	35
+mover	b'(?<=ab|b)a'	csource	0.882	0.882	0.7818	0.5616	298
+mover	b'(?<=ab|b)a'	apache	0.850	0.850	0.7875	0.5803	456
+mover	b'(?<=ab|b)a'	synthlog	0.160	0.160	0.2442	0.2036	18
+mover	b'(?<=ab|b)a'	keyvalue	1.553	1.553	1.1969	0.7954	0
+mover	b'(?<=ab|b)a'	random	0.368	0.368	0.4067	0.3130	5
+mover	b'(?<=ab|b)a'	randprint	1.054	1.054	0.8760	0.6122	22
+mover	b'(?<=ab|b)c'	english	0.954	0.954	0.8101	0.5639	2
+mover	b'(?<=ab|b)c'	csource	0.882	0.882	0.7562	0.5293	30
+mover	b'(?<=ab|b)c'	apache	0.850	0.850	0.7418	0.5227	0
+mover	b'(?<=ab|b)c'	synthlog	0.160	0.160	0.2423	0.2013	0
+mover	b'(?<=ab|b)c'	keyvalue	1.553	1.553	1.1969	0.7954	0
+mover	b'(?<=ab|b)c'	random	0.368	0.368	0.4078	0.3145	8
+mover	b'(?<=ab|b)c'	randprint	1.054	1.054	0.8794	0.6162	31
+mover	b'(?<=ab|xyz)c'	english	3.354	3.354	1.4601	1.5282	2
+mover	b'(?<=ab|xyz)c'	csource	2.943	2.943	1.3047	1.3637	7
+mover	b'(?<=ab|xyz)c'	apache	1.837	1.837	0.9038	0.9405	0
+mover	b'(?<=ab|xyz)c'	synthlog	4.272	4.272	1.7727	1.8582	0
+mover	b'(?<=ab|xyz)c'	keyvalue	1.095	1.095	0.6363	0.6582	0
+mover	b'(?<=ab|xyz)c'	random	0.395	0.395	0.3288	0.3367	0
+mover	b'(?<=ab|xyz)c'	randprint	1.046	1.046	0.6120	0.6400	1
+mover	b'(?<=foobar)\\d*x'	english	0.505	0.954	1.1826	0.5797	0
+mover	b'(?<=foobar)\\d*x'	csource	0.427	0.882	1.1986	0.5408	1
+mover	b'(?<=foobar)\\d*x'	apache	0.565	0.850	0.6353	0.5405	0
+mover	b'(?<=foobar)\\d*x'	synthlog	0.037	0.160	0.7238	0.2046	0
+mover	b'(?<=foobar)\\d*x'	keyvalue	0.000	1.553	0.0938	0.0938	0
+mover	b'(?<=foobar)\\d*x'	random	0.389	0.368	0.4214	0.3184	0
+mover	b'(?<=foobar)\\d*x'	randprint	1.061	1.054	0.8765	0.6226	0
+mover	b'(?<=item )done'	english	2.729	1.927	1.1902	0.9492	0
+mover	b'(?<=item )done'	csource	2.385	1.198	1.0673	0.6678	0
+mover	b'(?<=item )done'	apache	0.751	1.623	0.4742	0.8411	0
+mover	b'(?<=item )done'	synthlog	1.530	0.572	0.7736	0.4338	0
+mover	b'(?<=item )done'	keyvalue	3.023	0.000	1.2918	0.0939	0
+mover	b'(?<=item )done'	random	0.385	0.398	0.3205	0.3325	0
+mover	b'(?<=item )done'	randprint	1.068	1.038	0.6081	0.6180	0
+mover	b'(?<=nop)st'	english	4.640	2.016	1.8210	0.9595	0
+mover	b'(?<=nop)st'	csource	4.348	1.413	1.7312	0.7391	0
+mover	b'(?<=nop)st'	apache	2.531	1.896	1.1171	0.9214	0
+mover	b'(?<=nop)st'	synthlog	1.889	0.440	0.8960	0.3485	0
+mover	b'(?<=nop)st'	keyvalue	7.498	0.204	2.8039	0.2305	0
+mover	b'(?<=nop)st'	random	0.377	0.383	0.3115	0.3234	0
+mover	b'(?<=nop)st'	randprint	1.032	1.036	0.5842	0.6048	0
+mover	b'(?<=xy)\\w+'	english	0.505	0.505	0.5599	0.3705	0
+mover	b'(?<=xy)\\w+'	csource	0.427	0.427	0.4823	0.3207	4
+mover	b'(?<=xy)\\w+'	apache	0.565	0.565	0.6047	0.3927	12
+mover	b'(?<=xy)\\w+'	synthlog	0.037	0.037	0.1338	0.1197	0
+mover	b'(?<=xy)\\w+'	keyvalue	0.000	0.000	0.0939	0.0938	0
+mover	b'(?<=xy)\\w+'	random	0.389	0.389	0.4689	0.3222	0
+mover	b'(?<=xy)\\w+'	randprint	1.061	1.061	1.0245	0.6338	21
+mover	b'(?<=xy)abc+'	english	0.954	0.505	0.5613	0.3706	0
+mover	b'(?<=xy)abc+'	csource	0.882	0.427	0.5283	0.3197	0
+mover	b'(?<=xy)abc+'	apache	0.850	0.565	0.5231	0.3885	0
+mover	b'(?<=xy)abc+'	synthlog	0.160	0.037	0.2013	0.1197	0
+mover	b'(?<=xy)abc+'	keyvalue	1.553	0.000	0.7954	0.0938	0
+mover	b'(?<=xy)abc+'	random	0.368	0.389	0.3105	0.3221	0
+mover	b'(?<=xy)abc+'	randprint	1.054	1.061	0.6015	0.6067	0
+mover	b'(?m)(?<=\\n[ab])$[ab]+?'	english	-1.000	-1.000	0.0000	-0.0000	0
+mover	b'(?m)(?<=\\n[ab])$[ab]+?'	csource	-1.000	-1.000	-0.0000	-0.0000	0
+mover	b'(?m)(?<=\\n[ab])$[ab]+?'	apache	-1.000	-1.000	-0.0000	0.0000	0
+mover	b'(?m)(?<=\\n[ab])$[ab]+?'	synthlog	-1.000	-1.000	0.0000	-0.0000	0
+mover	b'(?m)(?<=\\n[ab])$[ab]+?'	keyvalue	-1.000	-1.000	0.0000	-0.0000	0
+mover	b'(?m)(?<=\\n[ab])$[ab]+?'	random	-1.000	-1.000	0.0000	0.0000	0
+mover	b'(?m)(?<=\\n[ab])$[ab]+?'	randprint	-1.000	-1.000	0.0000	0.0000	0
+mover	b'\\B(?<=bc)d'	english	0.954	0.954	0.8435	0.5688	0
+mover	b'\\B(?<=bc)d'	csource	0.882	0.882	0.7897	0.5357	7
+mover	b'\\B(?<=bc)d'	apache	0.850	0.850	0.7758	0.5312	0
+mover	b'\\B(?<=bc)d'	synthlog	0.160	0.160	0.2488	0.2029	0
+mover	b'\\B(?<=bc)d'	keyvalue	1.553	1.553	1.2591	0.8110	0
+mover	b'\\B(?<=bc)d'	random	0.368	0.368	0.4198	0.3142	0
+mover	b'\\B(?<=bc)d'	randprint	1.054	1.054	0.9116	0.6128	1
+mover	b'\\b(?<=bc)d'	english	-1.000	-1.000	0.0000	0.0000	0
+mover	b'\\b(?<=bc)d'	csource	-1.000	-1.000	0.0000	-0.0000	0
+mover	b'\\b(?<=bc)d'	apache	-1.000	-1.000	0.0000	-0.0000	0
+mover	b'\\b(?<=bc)d'	synthlog	-1.000	-1.000	0.0000	0.0000	0
+mover	b'\\b(?<=bc)d'	keyvalue	-1.000	-1.000	-0.0000	-0.0000	0
+mover	b'\\b(?<=bc)d'	random	-1.000	-1.000	-0.0000	0.0000	0
+mover	b'\\b(?<=bc)d'	randprint	-1.000	-1.000	0.0000	0.0000	0
+everyday	(?<=user=)\w+	english	2.192	0.064	1.8844	0.1326	0
+everyday	(?<=user=)\w+	csource	1.059	0.491	1.0224	0.3266	0
+everyday	(?<=user=)\w+	apache	0.541	0.256	0.5906	0.2183	0
+everyday	(?<=user=)\w+	synthlog	1.396	0.000	1.2529	0.0939	0
+everyday	(?<=user=)\w+	keyvalue	3.221	8.747	7.8742	8.8180	13103
+everyday	(?<=user=)\w+	random	0.361	0.386	0.4393	0.3252	0
+everyday	(?<=user=)\w+	randprint	1.049	1.070	0.9905	0.6192	0
+everyday	(?<=status=)failed	english	1.521	0.064	0.7729	0.1328	0
+everyday	(?<=status=)failed	csource	1.570	0.491	0.7840	0.3266	0
+everyday	(?<=status=)failed	apache	0.639	0.256	0.4448	0.2183	0
+everyday	(?<=status=)failed	synthlog	0.751	0.000	0.4767	0.0939	0
+everyday	(?<=status=)failed	keyvalue	0.701	8.747	1.1996	4.0888	2269
+everyday	(?<=status=)failed	random	0.380	0.386	0.3186	0.3253	0
+everyday	(?<=status=)failed	randprint	1.043	1.070	0.5994	0.6192	0
+everyday	(?<=item )done	english	2.729	1.927	1.1902	0.9492	0
+everyday	(?<=item )done	csource	2.385	1.198	1.0673	0.6678	0
+everyday	(?<=item )done	apache	0.751	1.623	0.4742	0.8411	0
+everyday	(?<=item )done	synthlog	1.530	0.572	0.7736	0.4338	0
+everyday	(?<=item )done	keyvalue	3.023	0.000	1.2918	0.0939	0
+everyday	(?<=item )done	random	0.385	0.398	0.3205	0.3325	0
+everyday	(?<=item )done	randprint	1.068	1.038	0.6081	0.6180	0
+everyday	(?<=id=)\d+	english	4.720	0.064	3.6751	0.1326	0
+everyday	(?<=id=)\d+	csource	3.316	0.491	2.6680	0.3266	0
+everyday	(?<=id=)\d+	apache	2.708	0.256	2.2462	0.2607	59
+everyday	(?<=id=)\d+	synthlog	2.277	0.000	1.9102	0.0939	0
+everyday	(?<=id=)\d+	keyvalue	3.873	8.747	7.5272	8.3812	13103
+everyday	(?<=id=)\d+	random	0.396	0.386	0.4747	0.3252	0
+everyday	(?<=id=)\d+	randprint	1.073	1.070	1.0091	0.6192	0
+everyday	(?<=ab)c	english	3.354	0.954	1.3539	0.5769	2
+everyday	(?<=ab)c	csource	2.943	0.882	1.2124	0.5382	7
+everyday	(?<=ab)c	apache	1.837	0.850	0.8476	0.5316	0
+everyday	(?<=ab)c	synthlog	4.272	0.160	1.6428	0.2029	0
+everyday	(?<=ab)c	keyvalue	1.095	1.553	0.6034	0.8110	0
+everyday	(?<=ab)c	random	0.395	0.368	0.3169	0.3142	0
+everyday	(?<=ab)c	randprint	1.046	1.054	0.5793	0.6128	1
+everyday	(?<=ab)(?i:cdef)	english	0.091	0.954	1.2839	0.5784	0
+everyday	(?<=ab)(?i:cdef)	csource	0.275	0.882	1.4415	0.5434	0
+everyday	(?<=ab)(?i:cdef)	apache	0.266	0.850	0.9146	0.5397	0
+everyday	(?<=ab)(?i:cdef)	synthlog	0.752	0.160	1.4113	0.2045	0
+everyday	(?<=ab)(?i:cdef)	keyvalue	0.000	1.553	0.7193	0.8265	0
+everyday	(?<=ab)(?i:cdef)	random	0.405	0.368	0.8600	0.3178	0
+everyday	(?<=ab)(?i:cdef)	randprint	1.045	1.054	1.7534	0.6224	0
+everyday	(?<=nop)st	english	4.640	2.016	1.8210	0.9595	0
+everyday	(?<=nop)st	csource	4.348	1.413	1.7312	0.7391	0
+everyday	(?<=nop)st	apache	2.531	1.896	1.1171	0.9214	0
+everyday	(?<=nop)st	synthlog	1.889	0.440	0.8960	0.3485	0
+everyday	(?<=nop)st	keyvalue	7.498	0.204	2.8039	0.2305	0
+everyday	(?<=nop)st	random	0.377	0.383	0.3115	0.3234	0
+everyday	(?<=nop)st	randprint	1.032	1.036	0.5842	0.6048	0
+everyday	(?<=key=)[a-z]+	english	0.393	0.064	0.4894	0.1332	0
+everyday	(?<=key=)[a-z]+	csource	0.463	0.491	0.5344	0.3315	0
+everyday	(?<=key=)[a-z]+	apache	0.586	0.256	0.6852	0.2208	0
+everyday	(?<=key=)[a-z]+	synthlog	2.784	0.000	2.2551	0.0939	0
+everyday	(?<=key=)[a-z]+	keyvalue	0.364	8.747	0.4505	3.4167	0
+everyday	(?<=key=)[a-z]+	random	0.391	0.386	0.4696	0.3291	0
+everyday	(?<=key=)[a-z]+	randprint	1.097	1.070	1.0272	0.6299	0
+everyday	(?<=Content-Length: )\d	english	0.365	0.365	0.3918	0.2954	0
+everyday	(?<=Content-Length: )\d	csource	0.595	0.595	0.5325	0.3873	0
+everyday	(?<=Content-Length: )\d	apache	0.252	0.252	0.3068	0.2459	0
+everyday	(?<=Content-Length: )\d	synthlog	0.332	0.332	0.3821	0.2999	0
+everyday	(?<=Content-Length: )\d	keyvalue	0.000	0.000	0.0939	0.0938	0
+everyday	(?<=Content-Length: )\d	random	0.404	0.404	0.4323	0.3325	0
+everyday	(?<=Content-Length: )\d	randprint	1.066	1.066	0.8759	0.6147	0
+everyday	(?<=level=)error	english	4.672	0.064	1.8560	0.1328	0
+everyday	(?<=level=)error	csource	3.621	0.491	1.4964	0.3266	0
+everyday	(?<=level=)error	apache	1.797	0.256	0.8593	0.2183	0
+everyday	(?<=level=)error	synthlog	3.226	0.000	1.3921	0.0939	0
+everyday	(?<=level=)error	keyvalue	3.724	8.747	2.5702	4.3273	3240
+everyday	(?<=level=)error	random	0.388	0.386	0.3220	0.3253	0
+everyday	(?<=level=)error	randprint	1.060	1.070	0.6059	0.6192	0
+everyday	(?<=host=)\w+	english	2.712	0.064	2.2412	0.1326	0
+everyday	(?<=host=)\w+	csource	2.235	0.491	1.8779	0.3266	0
+everyday	(?<=host=)\w+	apache	1.211	0.256	1.1182	0.2183	0
+everyday	(?<=host=)\w+	synthlog	1.980	0.000	1.6709	0.0939	0
+everyday	(?<=host=)\w+	keyvalue	1.716	8.747	6.1643	8.7370	13103
+everyday	(?<=host=)\w+	random	0.384	0.386	0.4627	0.3252	0
+everyday	(?<=host=)\w+	randprint	1.104	1.070	1.0335	0.6192	0
+everyday	(?<=price: )\d+	english	2.016	0.208	1.7072	0.2307	0
+everyday	(?<=price: )\d+	csource	1.413	0.220	1.2835	0.2413	0
+everyday	(?<=price: )\d+	apache	1.896	1.775	1.5278	0.9143	0
+everyday	(?<=price: )\d+	synthlog	0.440	1.507	0.5113	0.7922	0
+everyday	(?<=price: )\d+	keyvalue	0.204	0.000	0.3059	0.0938	0
+everyday	(?<=price: )\d+	random	0.383	0.394	0.4640	0.3318	0
+everyday	(?<=price: )\d+	randprint	1.036	1.035	0.9799	0.6134	0
+everyday	(?<=Mr\. )[A-Z]\w+	english	0.068	0.068	0.1660	0.1370	0
+everyday	(?<=Mr\. )[A-Z]\w+	csource	0.227	0.227	0.3198	0.2239	0
+everyday	(?<=Mr\. )[A-Z]\w+	apache	1.130	1.130	1.1193	0.6378	0
+everyday	(?<=Mr\. )[A-Z]\w+	synthlog	0.029	0.029	0.1258	0.1135	0
+everyday	(?<=Mr\. )[A-Z]\w+	keyvalue	0.000	0.000	0.0939	0.0939	0
+everyday	(?<=Mr\. )[A-Z]\w+	random	0.390	0.390	0.4893	0.3223	0
+everyday	(?<=Mr\. )[A-Z]\w+	randprint	1.103	1.103	1.0858	0.6195	0

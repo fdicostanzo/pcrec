@@ -1,0 +1,40 @@
+== S4 byte compiled 3193 verdict moves 0 movers 42
+  row of every compile {'one-run': 2933, 'no-restart': 105, 'nothing-rarer': 88, 'holds': 36, 'no-landmark': 6, 'landmark-free': 17, 'landmark-out': 8}
+  movers by (engine,row) {('vm', 'holds'): 4, ('dfa', 'holds'): 32, ('dfa', 'no-landmark'): 6}
+  dfa: re-enter before 17 after 34 lost [] scan moved 0
+  first memchr byte moves 29 engine moves 0
+== S4 u30 compiled 3205 verdict moves 0 movers 40
+  row of every compile {'one-run': 2940, 'no-restart': 110, 'nothing-rarer': 90, 'holds': 34, 'no-landmark': 6, 'landmark-free': 17, 'landmark-out': 8}
+  movers by (engine,row) {('vm', 'holds'): 4, ('dfa', 'holds'): 30, ('dfa', 'no-landmark'): 6}
+  dfa: re-enter before 18 after 32 lost [] scan moved 0
+  first memchr byte moves 26 engine moves 0
+== S4 uflat compiled 3205 verdict moves 0 movers 39
+  row of every compile {'one-run': 2940, 'no-restart': 110, 'nothing-rarer': 91, 'holds': 33, 'no-landmark': 6, 'landmark-free': 17, 'landmark-out': 8}
+  movers by (engine,row) {('vm', 'holds'): 4, ('dfa', 'holds'): 29, ('dfa', 'no-landmark'): 6}
+  dfa: re-enter before 17 after 31 lost [] scan moved 0
+  first memchr byte moves 25 engine moves 0
+== S4 utf8 compiled 3205 verdict moves 0 movers 0
+  row of every compile {'one-run': 2939, 'no-rate': 249, 'landmark-free': 17}
+  movers by (engine,row) {}
+  dfa: re-enter before 0 after 0 lost [] scan moved 0
+  first memchr byte moves 0 engine moves 0
+== S4 fpf compiled 2646 verdict moves 0 movers 6
+  row of every compile {'one-run': 2401, 'no-restart': 222, 'no-landmark': 6, 'landmark-free': 17}
+  movers by (engine,row) {('vm+pf', 'no-landmark'): 6}
+  dfa: re-enter before 0 after 0 lost [] scan moved 0
+  first memchr byte moves 4 engine moves 0
+== S4 vm compiled 3193 verdict moves 0 movers 0
+  row of every compile {'one-run': 2933, 'no-reentry': 260}
+  movers by (engine,row) {}
+  dfa: re-enter before 0 after 0 lost [] scan moved 0
+  first memchr byte moves 0 engine moves 0
+== S4 vmu8 compiled 3200 verdict moves 0 movers 0
+  row of every compile {'one-run': 2934, 'no-reentry': 266}
+  movers by (engine,row) {}
+  dfa: re-enter before 0 after 0 lost [] scan moved 0
+  first memchr byte moves 0 engine moves 0
+== S4 nohand compiled 3193 verdict moves 0 movers 0
+  row of every compile {'one-run': 2935, 'no-reentry': 258}
+  movers by (engine,row) {}
+  dfa: re-enter before 0 after 0 lost [] scan moved 0
+  first memchr byte moves 0 engine moves 0

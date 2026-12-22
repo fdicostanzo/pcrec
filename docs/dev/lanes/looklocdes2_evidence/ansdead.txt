@@ -1,0 +1,1 @@
+['byte', '/var/tmp/pcrec-pcrec/scratch/looklocdes2/S4/build/pcrec', 'byte'] movers 118 Counter({'ok-nohit': 80, 'ok': 38}) cells 1182763 growing 0 growing only-new 0

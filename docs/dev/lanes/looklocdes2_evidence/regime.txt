@@ -1,0 +1,223 @@
+
+(?<=é)e        searches none:65 a:C3 b:C3
+   english    none 3.0834  (a) x0.03  (b) x0.03
+   csource    none 2.4688  (a) x0.04  (b) x0.04
+   apache     none 1.5998  (a) x0.06  (b) x0.06
+   keyvalue   none 3.0048  (a) x0.03  (b) x0.03
+   randprint  none 0.5781  (a) x0.16  (b) x0.16
+   fr         none 4.0963  (a) x0.50  (b) x0.50
+   de         none 4.3935  (a) x0.23  (b) x0.23
+   ru         none 0.0941  (a) x1.00  (b) x1.00
+   ja         none 0.0941  (a) x1.00  (b) x1.00
+   th         none 0.0948  (a) x0.99  (b) x0.99
+   randutf8   none 0.0942  (a) x1.10  (b) x1.10
+   dense-65   none 17.5222  (a) x0.01  (b) x0.01
+   dense-C3   none 0.0942  (a) x276.00  (b) x276.00
+
+(?<=é)x        searches none:78 a:78 b:78
+   english    none 0.3604  (a) x1.00  (b) x1.00
+   csource    none 0.3112  (a) x1.00  (b) x1.00
+   apache     none 0.3771  (a) x1.00  (b) x1.00
+   keyvalue   none 0.0938  (a) x1.00  (b) x1.00
+   randprint  none 0.5855  (a) x1.00  (b) x1.00
+   fr         none 0.2991  (a) x1.00  (b) x1.00
+   de         none 0.1223  (a) x1.00  (b) x1.00
+   ru         none 0.0941  (a) x1.00  (b) x1.00
+   ja         none 0.0941  (a) x1.00  (b) x1.00
+   th         none 0.0941  (a) x1.00  (b) x1.00
+   randutf8   none 0.0942  (a) x1.00  (b) x1.00
+   dense-78   none 17.5222  (a) x1.00  (b) x1.00
+
+café           searches none:A9 a:66 b:66
+   english    none 0.0954  (a) x8.41  (b) x8.41
+   csource    none 0.0938  (a) x8.68  (b) x8.68
+   apache     none 0.0938  (a) x4.88  (b) x4.88
+   keyvalue   none 0.0938  (a) x5.16  (b) x5.16
+   randprint  none 0.0941  (a) x6.59  (b) x6.59
+   fr         none 0.7736  (a) x0.59  (b) x0.59
+   de         none 0.0944  (a) x7.23  (b) x7.23
+   ru         none 0.0944  (a) x1.00  (b) x1.00
+   ja         none 0.3426  (a) x0.27  (b) x0.27
+   th         none 0.1509  (a) x0.63  (b) x0.63
+   randutf8   none 0.8070  (a) x0.12  (b) x0.12
+   dense-A9   none 12.6809  (a) x0.01  (b) x0.01
+   dense-66   none 0.0945  (a) x206.62  (b) x206.62
+
+Straße         searches none:65 a:53 b:53
+   english    none 3.3428  (a) x0.05  (b) x0.05
+   csource    none 2.6722  (a) x0.13  (b) x0.13
+   apache     none 1.7230  (a) x0.18  (b) x0.18
+   keyvalue   none 3.2619  (a) x0.03  (b) x0.03
+   randprint  none 0.6094  (a) x1.00  (b) x1.00
+   fr         none 4.3159  (a) x0.03  (b) x0.03
+   de         none 4.7700  (a) x0.07  (b) x0.07
+   ru         none 0.0941  (a) x1.00  (b) x1.00
+   ja         none 0.0941  (a) x1.00  (b) x1.00
+   th         none 0.0948  (a) x0.99  (b) x0.99
+   randutf8   none 0.0942  (a) x1.00  (b) x1.00
+   dense-65   none 19.0214  (a) x0.00  (b) x0.00
+   dense-53   none 0.0945  (a) x196.02  (b) x196.02
+
+@é             searches none:A9 a:40 b:40
+   english    none 0.0954  (a) x1.00  (b) x1.00
+   csource    none 0.0938  (a) x1.01  (b) x1.01
+   apache     none 0.0938  (a) x1.07  (b) x1.07
+   keyvalue   none 0.0938  (a) x1.00  (b) x1.00
+   randprint  none 0.0941  (a) x6.33  (b) x6.33
+   fr         none 0.7736  (a) x0.12  (b) x0.12
+   de         none 0.0944  (a) x1.00  (b) x1.00
+   ru         none 0.0944  (a) x1.00  (b) x1.00
+   ja         none 0.3426  (a) x0.27  (b) x0.27
+   th         none 0.1509  (a) x0.62  (b) x0.62
+   randutf8   none 0.8070  (a) x0.12  (b) x0.12
+   dense-A9   none 12.6809  (a) x0.01  (b) x0.01
+   dense-40   none 0.0945  (a) x196.04  (b) x196.04
+
+日本語            searches none:9E a:9C b:9E
+   english    none 0.0955  (a) x1.10  (b) x1.00
+   csource    none 0.0938  (a) x1.00  (b) x1.00
+   apache     none 0.0939  (a) x1.00  (b) x1.00
+   keyvalue   none 0.0938  (a) x1.00  (b) x1.00
+   randprint  none 0.0941  (a) x1.00  (b) x1.00
+   fr         none 0.0941  (a) x1.00  (b) x1.00
+   de         none 0.0957  (a) x1.07  (b) x1.00
+   ru         none 0.1117  (a) x0.98  (b) x1.00
+   ja         none 0.1852  (a) x2.09  (b) x1.00
+   th         none 0.2974  (a) x0.59  (b) x1.00
+   randutf8   none 0.6102  (a) x0.96  (b) x1.00
+   dense-9E   none 12.6805  (a) x0.01  (b) x1.00
+   dense-9C   none 0.0943  (a) x138.05  (b) x1.00
+
+Москва         searches none:B0 a:BE b:B0
+   english    none 0.0955  (a) x1.00  (b) x1.00
+   csource    none 0.0938  (a) x1.00  (b) x1.00
+   apache     none 0.0939  (a) x1.00  (b) x1.00
+   keyvalue   none 0.0938  (a) x1.00  (b) x1.00
+   randprint  none 0.0941  (a) x1.00  (b) x1.00
+   fr         none 0.0949  (a) x0.99  (b) x1.00
+   de         none 0.0941  (a) x1.00  (b) x1.00
+   ru         none 1.4093  (a) x1.36  (b) x1.00
+   ja         none 0.3336  (a) x1.36  (b) x1.00
+   th         none 0.4060  (a) x0.23  (b) x1.00
+   randutf8   none 0.7973  (a) x0.66  (b) x1.00
+   dense-B0   none 12.3470  (a) x0.01  (b) x1.00
+   dense-BE   none 0.0943  (a) x138.05  (b) x1.00
+
+(?i)москва     searches none:D0 a:9A b:D0
+   english    none 0.0956  (a) x2.21  (b) x1.00
+   csource    none 0.0939  (a) x2.02  (b) x1.00
+   apache     none 0.0939  (a) x2.02  (b) x1.00
+   keyvalue   none 0.0939  (a) x2.02  (b) x1.00
+   randprint  none 0.0942  (a) x2.06  (b) x1.00
+   fr         none 0.0942  (a) x2.06  (b) x1.00
+   de         none 0.0942  (a) x2.06  (b) x1.00
+   ru         none 14.1584  (a) x0.09  (b) x1.00
+   ja         none 0.0942  (a) x13.88  (b) x1.00
+   th         none 0.0942  (a) x7.39  (b) x1.00
+   randutf8   none 0.1023  (a) x15.56  (b) x1.00
+   dense-D0   none 14.0141  (a) x0.01  (b) x1.00
+   dense-9A   none 0.0943  (a) x238.04  (b) x1.00
+
+ตลาด           searches none:94 a:B8 b:94
+   english    none 0.2463  (a) x0.39  (b) x1.00
+   csource    none 0.1314  (a) x0.71  (b) x1.00
+   apache     none 0.0939  (a) x1.00  (b) x1.00
+   keyvalue   none 0.0938  (a) x1.00  (b) x1.00
+   randprint  none 0.0941  (a) x1.00  (b) x1.00
+   fr         none 0.0941  (a) x1.00  (b) x1.00
+   de         none 0.0942  (a) x1.00  (b) x1.00
+   ru         none 0.1277  (a) x10.61  (b) x1.00
+   ja         none 0.2734  (a) x1.77  (b) x1.00
+   th         none 0.4982  (a) x19.78  (b) x1.00
+   randutf8   none 0.6478  (a) x0.78  (b) x1.00
+   dense-94   none 12.3470  (a) x0.01  (b) x1.00
+   dense-B8   none 0.0943  (a) x127.44  (b) x1.00
+
+x86_64         searches none:34 a:78 b:78
+   english    none 0.1094  (a) x3.38  (b) x3.38
+   csource    none 0.1311  (a) x2.44  (b) x2.44
+   apache     none 0.6623  (a) x0.64  (b) x0.64
+   keyvalue   none 0.9694  (a) x0.10  (b) x0.10
+   randprint  none 0.6121  (a) x0.99  (b) x0.99
+   fr         none 0.0941  (a) x3.26  (b) x3.26
+   de         none 0.0941  (a) x1.31  (b) x1.31
+   ru         none 0.0941  (a) x1.00  (b) x1.00
+   ja         none 0.0941  (a) x1.00  (b) x1.00
+   th         none 0.0941  (a) x1.00  (b) x1.00
+   randutf8   none 0.0942  (a) x1.00  (b) x1.00
+   dense-34   none 19.0214  (a) x0.00  (b) x0.00
+   dense-78   none 0.0945  (a) x196.03  (b) x196.03
+
+\bcat\b        searches none:74 a:63 b:63
+   english    none 3.1823  (a) x0.52  (b) x0.52
+   csource    none 2.6477  (a) x0.57  (b) x0.57
+   apache     none 1.5692  (a) x0.65  (b) x0.65
+   keyvalue   none 2.3032  (a) x0.31  (b) x0.31
+   randprint  none 0.6973  (a) x0.97  (b) x0.97
+   fr         none 2.6760  (a) x0.41  (b) x0.41
+   de         none 2.4858  (a) x0.54  (b) x0.54
+   ru         none 0.0941  (a) x1.00  (b) x1.00
+   ja         none 0.0941  (a) x1.00  (b) x1.00
+   th         none 0.0946  (a) x0.99  (b) x0.99
+   randutf8   none 0.0942  (a) x1.00  (b) x1.00
+   dense-74   none 24.0218  (a) x0.00  (b) x0.00
+   dense-63   none 0.0945  (a) x243.60  (b) x243.60
+
+status=failed  searches none:64 a:3D b:3D
+   english    none 1.1905  (a) x0.11  (b) x0.11
+   csource    none 1.0672  (a) x0.31  (b) x0.31
+   apache     none 0.4742  (a) x0.46  (b) x0.46
+   keyvalue   none 1.4043  (a) x2.41  (b) x2.41
+   randprint  none 0.6080  (a) x1.02  (b) x1.02
+   fr         none 1.1624  (a) x0.08  (b) x0.08
+   de         none 1.2487  (a) x0.08  (b) x0.08
+   ru         none 0.0941  (a) x1.00  (b) x1.00
+   ja         none 0.0941  (a) x1.00  (b) x1.00
+   th         none 0.0941  (a) x1.00  (b) x1.00
+   randutf8   none 0.0942  (a) x1.00  (b) x1.00
+   dense-64   none 18.5206  (a) x0.01  (b) x0.01
+   dense-3D   none 0.0945  (a) x201.21  (b) x201.21
+
+foo[a-z]+bar   searches none:6F a:62 b:62
+   english    none 1.7991  (a) x0.33  (b) x0.33
+   csource    none 1.3920  (a) x1.12  (b) x1.12
+   apache     none 1.5778  (a) x0.35  (b) x0.35
+   keyvalue   none 1.3163  (a) x0.65  (b) x0.65
+   randprint  none 0.6150  (a) x1.02  (b) x1.02
+   fr         none 1.9807  (a) x0.34  (b) x0.34
+   de         none 0.9492  (a) x1.11  (b) x1.11
+   ru         none 0.0942  (a) x1.00  (b) x1.00
+   ja         none 0.0943  (a) x1.00  (b) x1.00
+   th         none 0.0944  (a) x1.00  (b) x1.00
+   randutf8   none 0.0942  (a) x1.00  (b) x1.00
+   dense-6F   none 19.5218  (a) x0.00  (b) x0.00
+   dense-62   none 0.0946  (a) x206.45  (b) x206.45
+
+\d+ms          searches none:6D a:6D b:6D
+   english    none 1.5278  (a) x1.00  (b) x1.00
+   csource    none 1.0271  (a) x1.00  (b) x1.00
+   apache     none 1.3311  (a) x1.00  (b) x1.00
+   keyvalue   none 0.0939  (a) x1.00  (b) x1.00
+   randprint  none 1.0181  (a) x1.00  (b) x1.00
+   fr         none 2.0698  (a) x1.00  (b) x1.00
+   de         none 1.6319  (a) x1.00  (b) x1.00
+   ru         none 0.0942  (a) x1.00  (b) x1.00
+   ja         none 0.0942  (a) x1.00  (b) x1.00
+   th         none 0.0942  (a) x1.00  (b) x1.00
+   randutf8   none 0.0947  (a) x1.00  (b) x1.00
+   dense-6D   none 34.5222  (a) x1.00  (b) x1.00
+
+error          searches none:72 a:72 b:72
+   english    none 1.9180  (a) x1.00  (b) x1.00
+   csource    none 1.5393  (a) x1.00  (b) x1.00
+   apache     none 0.8775  (a) x1.00  (b) x1.00
+   keyvalue   none 1.8633  (a) x1.00  (b) x1.00
+   randprint  none 0.6165  (a) x1.00  (b) x1.00
+   fr         none 2.0828  (a) x1.00  (b) x1.00
+   de         none 2.1954  (a) x1.00  (b) x1.00
+   ru         none 0.0941  (a) x1.00  (b) x1.00
+   ja         none 0.0941  (a) x1.00  (b) x1.00
+   th         none 0.0953  (a) x1.00  (b) x1.00
+   randutf8   none 0.0942  (a) x1.00  (b) x1.00
+   dense-72   none 19.0216  (a) x1.00  (b) x1.00
+answers differ 0

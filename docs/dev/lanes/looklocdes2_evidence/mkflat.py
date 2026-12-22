@@ -1,4 +1,5 @@
-"""mkflat.py REPO OUTDIR: table (b): G1's total continuation mass spread evenly over the 64 continuation bytes, G2 with a strict step.
+"""mkflat.py REPO OUTDIR: table (b): (a) with G1's total continuation mass spread evenly over the 64 continuation bytes; its ASCII and lead rows are
+(a)'s own. Table (c), an observation only: (b) with each lead byte raised above any two continuation bytes together (a case pair is two).
 Integers only. Also re-derives (a) in integers as the control (must equal u8g2s30's 256 rows)."""
 import re,sys,os
 R,out=sys.argv[1:3]; BIG=10**12; SHARE=30
@@ -30,10 +31,10 @@ def ta_():
     for l,s in follow.items(): c[l]=max(c[l],max(n[x] for x in s))
     return base+[scale(x) for x in c[128:]]
 flat=rnd(cont*SHARE*BIG,64*100*len(A))
-def tb(step=0):
-    t=base+[0]*128
+def tb(pair=0):
+    t=ta_()
     for b in range(0x80,0xc0): t[b]=flat
-    for l in follow: t[l]=max(scale(n[l]),flat+step)
+    for l in follow: t[l]=max(t[l],pair)
     return t
 def write(name,t,desc):
     L=['analysis '+name,'    freq','        question '+desc,'        reader byte-rate (docs/spec/findings.md §4)','        analyzer mkflat.py','        encoding utf8','        serves byte-rate when utf8 via unigram']
@@ -41,10 +42,9 @@ def write(name,t,desc):
     open(out+'/'+name+'.rxt','w').write('\n'.join(L)+'\n')
 if __name__=='__main__':
     a=ta_(); ref=rows(R+'/docs/dev/lanes/u8bench_evidence/analyses/u8g2s30.rxt'); print('(a) in integers equals u8g2s30: %d of 256 rows'%sum(x==y for x,y in zip(a,ref)))
-    tot0=sum(tb()); step=-(-tot0//10**6)   # one ppm of the total, the served scale's unit
-    b=tb(step); os.makedirs(out,exist_ok=True)
-    write('u8flat',b,'every continuation byte at one rate (G1 total over 64), 30% of characters'); write('u8a',a,'the ruled table')
-    for nm,t in(('a',a),('b',b)):
+    b=tb(); c2=tb(2*flat+-(-3*10**12//10**6)); os.makedirs(out,exist_ok=True)
+    write('u8flat',b,'every continuation byte at one rate (G1 total over 64), 30% of characters'); write('u8a',a,'the ruled table'); write('u8pair',c2,'u8flat with lead bytes above any two continuation bytes')
+    for nm,t in(('a',a),('b',b),('c',c2)):
         s=sum(t); p=lambda x:1e6*t[x]/s
         print(nm,'sum',s,'non-ascii %.1f%%'%(100*sum(t[128:])/s),'cont min/max ppm %.0f %.0f'%(min(map(p,range(128,192))),max(map(p,range(128,192)))),'leads',sorted({round(p(l)) for l in follow}),'F0 %.0f'%p(0xf0),'C3 %.0f'%p(0xc3))
         c=max(t[128:192]); m=min(t[128:192])
