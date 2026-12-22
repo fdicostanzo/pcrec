@@ -10965,8 +10965,9 @@ static void vm_init(Vm *v, Ctx *cx, Ast *root, GenNames *g)
 }
 
 /* The fewest nodes the counted program can have, read from the slot totals: a
- * node owns at most one slot of a family, and a splice site, whatever the size
- * of its save block, is one node. `vm_plan` checks it against the
+ * node owns at most one slot of a family, a splice site, whatever the size of
+ * its save block, is one node, and a lookbehind's `low` slots are one for a
+ * varying branch, which is a node itself. `vm_plan` checks it against the
  * nodes emission charged. */
 static long long vm_node_floor(const Vm *v)
 {

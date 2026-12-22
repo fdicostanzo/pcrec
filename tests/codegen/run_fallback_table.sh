@@ -528,8 +528,10 @@ fseq seq-isl1000  trplain ok 'drop-prefilter@size > drop-handoff@size > drop-isl
 # T1 row 2 (the size term's trial catch), label `size`: a trial stopped by a size
 # limit. The VM-node limit is one (K196), so with the code cap raised until no
 # attempt passes 3x of it the same three trials are caught under the same label.
-# No witness is known for the label `other` on this row: the ladder runs on a VM
-# attempt alone, and each limit a smaller K can still pass there is a size limit.
+# The label `other` on this row has no cheap witness: the ladder runs on a VM
+# attempt alone, where the limits a smaller K can still pass are size limits, but
+# for the refusal of inlined calls with too many save slots (limits.md 8.1p5b),
+# which only raised limits reach.
 fseq seq-trial    trplain ok 'size-term-trial@size > size-term-trial@size > size-term-trial@size' \
                   "$W_TOWER" --engine=vm --max-emit-code-bytes=400000000
 fseq seq-early    trplain ok 'size-term-trial@size > size-term-trial@size > size-term-trial@size' \
