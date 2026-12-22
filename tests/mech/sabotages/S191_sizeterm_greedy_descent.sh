@@ -43,6 +43,8 @@
 # `tests/size/size_term.rxt` is expected to pass every cell under this plant
 # — including the block whose header says the answers "must not move ... at
 # every K", which is precisely the property the plant does not break.
+# RE-ANCHORED 2026-12-22 (lane ledgerbuild, K196): the comparison moved into
+# `size_term_fewer`; same plant, same detector.
 SAB_ID="S191-sizeterm-greedy-descent"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="sizeterm harness"
@@ -57,12 +59,10 @@ SAB_COUNT=1
 SAB_BEFORE='    int best = 0;
     for (int i = 1; i < n; i++)
         if (ok[i] && size_term_capacity_holds(fc, sc, i) &&
-            (nodes[i] < nodes[best] ||
-             (nodes[i] == nodes[best] && k[i] > k[best])))
+            size_term_fewer(k, ok, nodes, i, best))
             best = i;'
 SAB_AFTER='    int best = 0;
     for (int i = 1; i < n; i++)
         if (ok[i] && size_term_capacity_holds(fc, sc, i) &&
-            (nodes[i] < nodes[best] ||
-             (nodes[i] == nodes[best] && k[i] > k[best])))
+            size_term_fewer(k, ok, nodes, i, best))
             { best = i; break; }   /* SABOTAGE S191 */'

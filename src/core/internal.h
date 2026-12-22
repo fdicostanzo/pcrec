@@ -584,15 +584,6 @@ void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);
  * `StrBuf sb = {0}` locals that belong to no compile and have no pcrec_error to
  * fill, so an allocation failure there has nowhere to be reported and keeps the
  * abort. Attaching a Ctx is what upgrades a buffer from "abort" to "diagnose". */
-/* [ART-SIZE] `abort_over` is the SIZE TERM's early-abort bound (D84;
- * docs/design/artifact_size_term.md §2.2c), and it is a COST guard, never a
- * cap decision. Nonzero only during a LADDER attempt: the ladder is measuring
- * what K produces, and without a bound the worst rung writes tens of MB before
- * anyone learns it is the worst (measured: a 6-deep `{17}` tower emits 35.5 MB
- * at K=6 while K=1 answers in 42,619). When `len` passes it the attempt
- * `pcrec_ctx_fail`s, the driver records that K as out, and the next K starts with a
- * fresh arena. The DEFAULT and FINAL attempts leave it 0 and always run to
- * completion, because their figures are what a refusal quotes. */
 /* [EMIT-VERB] (D112, D108) THE COMMENT GATE'S THREE FIELDS — the RENDER-time
  * decision `-fno-comments` is. The walk still emits every comment EVENT it
  * always did (the emitters are unchanged in what they SAY); this buffer
@@ -630,7 +621,7 @@ typedef struct { size_t total, prose, tables; } PcrecEmitSize;
  * job_cleanup. `tests/core/scratch_builder_check.py` holds the line; its
  * allowlist names the heap builders still waiting on [ARENA-SCOPES]. */
 typedef struct {
-    char *p; size_t len, cap; Ctx *cx; size_t abort_over;
+    char *p; size_t len, cap; Ctx *cx;
     Arena *ar;
     bool     cmt_drop;
     unsigned cmt_depth;
@@ -4397,7 +4388,7 @@ typedef struct {
     /* [REQRUN-VM] Did this attempt EMIT a VM-side handoff row: the attempt
      * loop's (`handoff-attempts[-entry]`, `handoff-attempts-unbounded`) or the
      * hybrid prefilter's re-entry?
-     * Written by the emitter at the text it writes, or by `pcrec_size_floor`
+     * Written by the emitter at the text it writes, or by the size stop
      * for an attempt it stops before that text; the size-cap ladder's
      * `drop-handoff` row applies only where it is true. */
     bool   req_handoff_vm;
@@ -4505,8 +4496,8 @@ typedef struct {
      * only when Ctx.want_ir is set. Job-owned for vmsb's reason. */
     StrBuf irsb;
     /* [ART-SIZE] the VM emitter's two SCRATCH buffers, Job-owned for vmsb's
-     * reason and found the same way: r42's S3 fix armed `vmsb`'s early abort,
-     * so a size-term ladder trial now longjmps out from INSIDE the emission —
+     * reason and found the same way: r42's S3 fix gave `vmsb` an early stop,
+     * so an attempt stopped for its size longjmps out from INSIDE the emission —
      * and the union battery's LeakSanitizer axis caught the two function-local
      * StrBufs that were live at that moment (the span-loop's inline test text
      * and a class description in the listing), 2 x 256 B on the R1 witness.
@@ -5115,14 +5106,15 @@ struct Ctx {
     bool                 size_cap_refused;
     unsigned long long   size_cap_bytes;    /* what the artifact measured */
     unsigned long long   size_cap_limit;    /* what it exceeded */
-    /* K151 THE EARLY SIZE REFUSAL (`pcrec_size_floor`): the code-byte floor
-     * past which an attempt stops emitting, 0 on a compile that must run to
-     * its end, and whether this attempt stopped there. */
-    unsigned long long   size_floor_bound;
-    bool                 size_floor_refused;
-#ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_attempts) */
+    /* K151, K196 THE SIZE STOP: the lower bounds of code and of source past
+     * which an attempt stops emitting (0 only in the check build, which
+     * completes every attempt), and whether this attempt stopped, there or at
+     * the VM node limit. */
+    unsigned long long   size_stop_code, size_stop_total;
+    bool                 size_stopped;
+#ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_driver) */
     bool                 size_floor_asked, size_floor_handoff;
-    unsigned long long   size_floor_max;
+    unsigned long long   size_floor_max, size_floor_total_max;
 #endif
 
     /* [K53-SELRETRY] WHICH RUNG OF THE OPTIONAL-CONTRIBUTOR DROP LADDER THIS
@@ -5602,14 +5594,21 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
  * of the pattern's total cost, not of a byte in it. */
 void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
 
-/* K151 REFUSES EARLY when `code`, a LOWER BOUND on the bytes of code this
- * attempt's artifact would hold, is already past the bound, so a pattern the
- * emitted-code limit refuses never pays for the text it is refused for
- * (docs/spec/limits.md §3.3.1). `code` must be PROVABLY no more than what the
- * finished text would measure. An early refusal decides nothing a complete
- * one would not: when any attempt was cut short and the compile then
- * succeeds, `compile_driver` runs it again with every attempt complete. */
-void pcrec_size_floor(Ctx *cx, unsigned long long code);
+/* K151 REFUSES EARLY when `code` or `total`, LOWER BOUNDS on the bytes of code
+ * and of C source this attempt's artifact would hold, is past three times its
+ * limit, so a pattern a limit refuses never pays for the text it is refused
+ * for (docs/spec/limits.md §8.1). Each must be PROVABLY no more than what the
+ * finished text would measure. */
+void pcrec_size_floor(Ctx *cx, unsigned long long code, unsigned long long total);
+
+/* Would `pcrec_size_floor` refuse on this much code? For a pass that must
+ * reach the refusal without first building what it is about. */
+bool pcrec_size_past_stop(const Ctx *cx, unsigned long long code);
+
+/* Refuses this attempt for a VM program of at least `nodes` nodes, past
+ * `PCREC_MAX_VM_NODES`: a SIZE refusal, so the unroll ladder and the size rows
+ * answer it (docs/spec/limits.md §8.4). */
+void pcrec_size_stop_nodes(Ctx *cx, long long nodes) __attribute__((noreturn));
 
 /* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers/checkers.md §3.11, "The
  * ONE decline exit"; decisions.md D109 addendum, which quotes the owner's

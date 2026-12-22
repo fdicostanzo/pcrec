@@ -115,7 +115,7 @@ ALLOW = [
     ("src/core/arena.c", "pcrec_arena_alloc", "heap", "the arena's own blocks"),
     ("src/core/arena.c", "rec_take", "heap", "[ARENA-SCOPES] the registry's entry record: linked at once, released by its scope's close or the arena's teardown"),
     ("src/core/arena.c", "pcrec_scope_malloc", "heap", "[ARENA-SCOPES] a HEAP entry's block, stored into a record already linked (holding NULL until then)"),
-    ("src/core/compile.c", "compile_attempts", "heap", "the Job itself, freed by job_cleanup"),
+    ("src/core/compile.c", "compile_driver", "heap", "the Job itself, freed by job_cleanup"),
     ("src/core/compile.c", "part_forms_copy", "heap", "[ARENA-SCOPES] F4 [K163]: a part's forms string, stored into the walk's arena hold the moment it exists (no refusal between)"),
     # -- heap arrays the Job owns from birth (job_cleanup frees them) ----
     ("src/ir/nfa.c", "nst", "heap", "the Job's NFA state array, realloc'd in place"),

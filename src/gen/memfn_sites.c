@@ -429,7 +429,7 @@ void pcrec_memfn_sink_simd_close(void *u)
  * 27) exceed both caps, so a cap reader that forgets the subtraction refuses
  * every compile rather than only a near-cap one, and a VM artifact's two
  * blocks (its program's, spliced, and the file's) exceed 3 x
- * PCREC_MAX_EMIT_BYTES, the size-term ladder's scratch bound. */
+ * PCREC_MAX_EMIT_BYTES, the size stop's bound. */
 #ifndef PCREC_SIMD_WITNESS_PAD
 #define PCREC_SIMD_WITNESS_PAD 60000
 #endif

@@ -474,8 +474,7 @@ done <<< "$anchored"
 #     (compile.c) is the harness lever's one plain re-emission, a term of the
 #     attempt bound's own arithmetic. Neither is measured against a pattern
 #     or a subject.
-#     K151 adds two: COMPILE_AGAIN (compile.c) is a return code, and
-#     VM_RESTORE_MIN_CODE (emit_vm.c) is the shortest length of one emitted
+#     K151 adds one: VM_RESTORE_MIN_CODE (emit_vm.c) is the shortest length of one emitted
 #     line, a fact of the emitter that `vm_region` checks where it writes the
 #     line. The bound it feeds is the emitted-code limit's own row.
 #   A NINTH KIND — A TERM OF A COST MODEL BETWEEN ANSWER-IDENTICAL FORMS:
@@ -663,7 +662,6 @@ PCREC_PART_NEED_VALID_UPTO
 PCREC_PART_ROLE_MAX
 PCREC_COMP_MAXPARTS
 COMP_LEVER_ATTEMPTS
-COMPILE_AGAIN
 VM_RESTORE_MIN_CODE
 LMWALK_K_HIT_UNMEASURED
 KS_MEAS_MAX

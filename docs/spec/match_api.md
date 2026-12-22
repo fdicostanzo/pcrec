@@ -2347,7 +2347,9 @@ it; `rx_info.scan != NULL` is its run-time reading.
 rung dropped the prefilter, and then beside `RX_VM_PREFILTER "none"` (the only
 `"none"` it accompanies), reading `"size cap retry, hybrid N > CAP"`: the
 refused exact artifact's bytes (not a discarded intermediate retry's) and the
-cap it exceeded (`limits.md` §8; D135). The figure includes the
+cap it exceeded (`limits.md` §8; D135). Where the refused attempt was stopped
+before its text was complete `N` is a lower bound, and where `CAP` is the
+VM-node limit both count nodes (`limits.md` §8.1¶5). The figure includes the
 `<PREFIX>_MEMFN_*` stamp lines, which render before the size is measured.
 
 <a id="s6-3-5-p4"></a>[6.3.5¶4] **`<PREFIX>_VM_PREFILTER_LANG`** and **`_VM_PREFILTER_LANG_WHY`** — on exactly

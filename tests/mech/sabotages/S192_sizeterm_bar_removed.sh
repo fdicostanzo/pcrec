@@ -59,6 +59,8 @@
 # the bar ACCEPTS by a wide margin, so removing the bar leaves its K where it
 # was. `tests/size/size_term.rxt` is expected 0fail; the nested-N=8 subject's
 # stamped K in §3 is expected UNCHANGED.
+# RE-ANCHORED 2026-12-22 (lane ledgerbuild, K196): a stopped default has no
+# bytes to weigh a rung against, so the bar is not asked; same plant.
 SAB_ID="S192-sizeterm-bar-removed"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="sizeterm harness"
@@ -109,5 +111,5 @@ SAB_REACH_EXPECT="#define RX_UNROLL_K_WHY \"size-model\""
 SAB_REACH_POP="tests/codegen/run_size_term.sh|RESCUE=|1
 tests/codegen/run_size_term.sh|DPCREC_SIZE_TERM_THRESHOLD=20000|1"
 SAB_COUNT=1
-SAB_BEFORE='    if (best != 0 && total[best] * 100 <= total[0] * (size_t)bar) sel = best;'
+SAB_BEFORE='    if (best != 0 && (!ok[0] || total[best] * 100 <= total[0] * (size_t)bar)) sel = best;'
 SAB_AFTER='    if (best != 0) sel = best;   /* SABOTAGE S192 */'

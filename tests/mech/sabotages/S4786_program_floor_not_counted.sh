@@ -11,6 +11,5 @@ SAB_DESC='the program text written so far is not counted, so only the save lists
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4786."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    sb->floor += vm_code_floor_of(sb, r, &simd0);
-    pcrec_size_floor(sb->cx, sb->floor);'
-SAB_AFTER='    sb->floor += vm_code_floor_of(sb, r, &simd0);   /* SABOTAGE S4786 */'
+SAB_BEFORE='    pcrec_size_floor(sb->cx, sb->floor, sb->tfloor);'
+SAB_AFTER='    /* SABOTAGE S4786 */'

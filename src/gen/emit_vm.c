@@ -823,6 +823,7 @@ typedef struct {
      * the indices need the family totals the counting pass produces, but the
      * SIZE needs only the group set. */
     int      *spl_nw;
+    int       nspliced;      /* SPLICE sites the count pass found */
     int       nsplice;       /* SLOT_SPLICE_SAVE<n> slots assigned so far */
     int       nsplice_total; /* SLOT_SPLICE_SAVE<n> slots overall, this
                                * artifact's eighth slot family */
@@ -952,14 +953,11 @@ static const char *vm_bounds_text(Vm *v, const Ast *a)
 static int vm_label(Vm *v) { return v->nlabel++; }
 
 /* Charges one emitted node against `PCREC_MAX_VM_NODES`, failing the compile
- * with a "pattern too large" diagnostic when the program outgrows it. The
- * bound is on the program actually WRITTEN, counted as the emitter walks,
+ * with a size refusal when the program outgrows it. The bound is on the program actually WRITTEN, counted as the emitter walks,
  * never estimated from the AST beforehand. */
 static void vm_charge(Vm *v)
 {
-    if (++v->nodes > PCREC_MAX_VM_NODES)
-        pcrec_ctx_fail(v->cx, 0, "pattern too large (VM exceeds %d emitted nodes)",
-                 PCREC_MAX_VM_NODES);
+    if (++v->nodes > PCREC_MAX_VM_NODES) pcrec_size_stop_nodes(v->cx, v->nodes);
 }
 
 /* Slot layout in `slot_values` (§2.4: ONE flat array, so the restore loop is written
@@ -3182,24 +3180,25 @@ static long long vm_copied(long long was, long long now, int copies,
     return was + one * copies;
 }
 
+/* Where every slot counter stops: far past the node limit, and small enough
+ * that the families' sum, `RX_NSLOTS`, is an `int`. `vm_node_floor` and
+ * `vm_plan` refuse a program that reached it. */
+#define VM_SLOTS_MOST (INT_MAX / 16)
+
 /* Counts `copies` emitted copies of the repeated body `b` by walking it ONCE:
  * the emitter writes every copy from the same tree, so each copy adds what the
  * first one added. Walking every copy instead costs the product of the nested
  * counts, in time and in the island analysis' memory (K196).
  *
- * THE STOPS ARE COUNTS NO ARTIFACT REACHES, so a stopped counter never numbers
- * a slot. A node owns at most one slot of each family but the splice block, so
- * a family past `PCREC_MAX_VM_NODES` is a program past it; the splice block's
- * is the `int` slot number `vm_count_slots`'s call arm refuses at. The maxima
- * (`maxcopies`, `nrevcaps`) are the same for one copy and for many.
- *
- * A new counter `vm_count_slots` adds to gets a row here. `vm_plan` holds
- * every slot family's total to what the emitter then assigned. */
+ * The maxima (`maxcopies`, `nrevcaps`) are the same for one copy and for many.
+ * A new counter `vm_count_slots` adds to gets a row here; `vm_plan` holds every
+ * slot family's total to what the emitter then assigned. */
 static void vm_count_copies(Vm *v, const Ast *b, long long repl, int copies)
 {
     if (copies < 1) return;
     int *const fam[] = { &v->nguard, &v->nlow, &v->nlblow, &v->nmark, &v->nrev,
-                         &v->nctr, &v->nlookmark, &v->nlookpos, &v->nsplice };
+                         &v->nctr, &v->nlookmark, &v->nlookpos, &v->nsplice,
+                         &v->nspliced };
     long long *const sum[] = { &v->npush, &v->isl_est_sum, &v->isl_chain_sum };
     enum { NFAM = sizeof fam / sizeof *fam, NSUM = sizeof sum / sizeof *sum };
     int fam0[NFAM];
@@ -3208,9 +3207,7 @@ static void vm_count_copies(Vm *v, const Ast *b, long long repl, int copies)
     for (int i = 0; i < NSUM; i++) sum0[i] = *sum[i];
     vm_count_slots(v, b, repl, false);
     for (int i = 0; i < NFAM; i++)
-        *fam[i] = (int)vm_copied(fam0[i], *fam[i], copies,
-                                 fam[i] == &v->nsplice ? INT_MAX / 2
-                                                       : PCREC_MAX_VM_NODES + 1);
+        *fam[i] = (int)vm_copied(fam0[i], *fam[i], copies, VM_SLOTS_MOST);
     for (int i = 0; i < NSUM; i++)
         *sum[i] = vm_copied(sum0[i], *sum[i], copies, LLONG_MAX / 2);
 }
@@ -3526,10 +3523,9 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
             pcrec_ctx_fail(v->cx, 0, "internal error: subroutine call to group %d is "
                                "spliced but has no bound body",
                      a->u.call.target);
-        const int nw = vm_splice_nw(v, idx);
-        if (nw > INT_MAX / 2 - v->nsplice)   /* slot numbers are `int` */
-            pcrec_ctx_fail(v->cx, 0, "pattern too large: its inlined subroutine "
-                           "calls need more save slots than can be numbered");
+        int nw = vm_splice_nw(v, idx);
+        v->nspliced++;
+        if (nw > VM_SLOTS_MOST - v->nsplice) nw = VM_SLOTS_MOST - v->nsplice;
         v->nsplice += nw;
         if (++v->splice_depth > v->nregion)
             pcrec_ctx_fail(v->cx, 0, "internal error: a spliced subroutine call "
@@ -8166,6 +8162,15 @@ static void vm_publish_saves(Vm *v, Ast *a, void *u)
     a->u.call.nsave = v->rgn_emit[i] ? v->rgn_nw[i] : vm_splice_nw(v, i);
 }
 
+/* How many slots of the per-copy families the region between two snapshots
+ * owns: the length of the ranges `vm_build_region_saves` lists. */
+static int vm_snap_slots(const VmSnap *b, const VmSnap *a)
+{
+    return (a->guard - b->guard) + (a->low - b->low) + (a->lblow - b->lblow)
+         + (a->mark - b->mark) + 3 * (a->rev - b->rev) + (a->ctr - b->ctr)
+         + (a->lookmark - b->lookmark) + (a->lookpos - b->lookpos);
+}
+
 /* Appends slots `[lo, hi)` to the save set `w`; an empty range is legitimate. */
 static void vm_w_range(Vm *v, VmInts *w, int lo, int hi)
 {
@@ -8209,11 +8214,16 @@ static void vm_w_range(Vm *v, VmInts *w, int lo, int hi)
  *
  * COST: the lists ARE the emitted restores (`vm_region` writes one per
  * member), so an artifact that fits the emitted-code limit has short ones.
- * One that cannot fit is refused HERE, on the running sum, before the lists
- * are built (K151: a chain of n mutually linked targets restores ~n * n
- * slots). Targets in one cycle have one closure, so they share one list. */
-static void vm_build_region_saves(Vm *v, Ast *root,
-                                  const VmSnap *before, const VmSnap *after)
+ * One that cannot fit is only COUNTED from the region that takes the running
+ * sum past the size stop (K151: a chain of n mutually linked targets restores
+ * ~n * n slots), or from the first where the caller already knows it
+ * (`count_only`). RETURNS that sum: `vm_plan` refuses on it once the attempt's
+ * capacities, which need the counts, are published (K196). Targets in one
+ * cycle have one closure, so they share one list. */
+static unsigned long long vm_build_region_saves(Vm *v, Ast *root,
+                                                const VmSnap *before,
+                                                const VmSnap *after,
+                                                bool count_only)
 {
     const int nt = v->nregion;
     unsigned long long restores = 0;
@@ -8227,6 +8237,17 @@ static void vm_build_region_saves(Vm *v, Ast *root,
         } else {
             VmInts w = { NULL, 0, 0 };
             vm_reach(v, i);
+            int n = vm_reach_cap_slots(v);
+            for (int h = 0; h < v->reach_n; h++)
+                n += vm_snap_slots(&before[v->reach_q[h]], &after[v->reach_q[h]]);
+            v->rgn_nw[i] = n;
+            /* K151: every linked region is emitted once and writes one
+             * restore per member (`vm_region`, which holds the line to this
+             * minimum). */
+            if (pcrec_size_past_stop(v->cx, (restores + (unsigned long long)n)
+                                            * VM_RESTORE_MIN_CODE))
+                count_only = true;
+            if (count_only) { restores += (unsigned long long)n; continue; }
             vm_w_caps(v, &w);
             /* The seven per-copy families, from every LINKED region the walk
              * met. A SPLICED target had no region pass, so its ranges are
@@ -8261,15 +8282,15 @@ static void vm_build_region_saves(Vm *v, Ast *root,
              * start at 1 and no family's base reaches below
              * `2 * (ngroups + 1)`. */
             qsort(w.v, (size_t)w.n, sizeof *w.v, vm_int_cmp);
-            v->rgn_w[i]  = w.v;
-            v->rgn_nw[i] = w.n;
+            if (w.n != n)
+                pcrec_ctx_fail(v->cx, 0, "internal error: a region's save list "
+                               "was counted as %d slots and holds %d", n, w.n);
+            v->rgn_w[i] = w.v;
         }
-        /* K151: every linked region is emitted once and writes one restore
-         * per member (`vm_region`, which holds the line to this minimum). */
         restores += (unsigned long long)v->rgn_nw[i];
-        pcrec_size_floor(v->cx, restores * VM_RESTORE_MIN_CODE);
     }
     vm_walk_calls(v, root, vm_publish_saves, NULL);
+    return restores;
 }
 
 /* W of a SPLICED target `i` in slot indices, built when its first site is
@@ -10871,6 +10892,22 @@ static void vm_init(Vm *v, Ctx *cx, Ast *root, GenNames *g)
     }
 }
 
+/* The fewest nodes the counted program can have, read from the slot totals: a
+ * node owns at most one slot of a family, and a splice site, whatever the size
+ * of its save block, is one node. `vm_plan` checks it against the
+ * nodes emission charged. */
+static long long vm_node_floor(const Vm *v)
+{
+    const int fam[] = { v->nguard_total, v->nlow_total - v->nlblow_total,
+                        v->nlblow_total, v->nmark_total, v->nrev_total,
+                        v->nctr_total, v->nlookmark_total, v->nlookpos_total,
+                        v->nspliced };
+    long long most = 0;
+    for (size_t i = 0; i < sizeof fam / sizeof *fam; i++)
+        if (fam[i] > most) most = fam[i];
+    return most;
+}
+
 /* Counts the artifact's slots, emits its program into the scratch buffer, and
  * decides every capacity, budget and storage size the emission that follows is
  * written from — filling `pl`, and the running-total halves of `v` the
@@ -11030,8 +11067,11 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
      * `vm_count_slots` pass consumed (they are per EMITTED COPY, so the ranges
      * are the only place the region's own indices exist), and the callees'
      * sets by the closure walk. */
+    const long long node_floor = vm_node_floor(v);
+    unsigned long long restores = 0;
     if (v->has_calls) {
-        vm_build_region_saves(v, root, snap_before, snap_after);
+        restores = vm_build_region_saves(v, root, snap_before, snap_after,
+                                         node_floor > PCREC_MAX_VM_NODES);
         vm_memo_region_costs(v);
     }
 
@@ -11042,6 +11082,22 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
      * nothing (coding_guide §1.7 and §4's editing principle) while rewriting
      * text that sabotage rows sit on. */
     pl->caps = vm_plan_capacities(v, root);
+    /* [ART-SIZE] ...AND PUBLISHED BEFORE ANY SIZE STOP: the size term's
+     * capacity floor (`size_term_capacity_holds`, src/core/compile.c) holds
+     * every smaller K to what the default K declares, and the default's attempt
+     * may be the one that stops (K196). They are the two variables
+     * `pcrec_emit_info` prints, so the ladder and `rx_info` cannot disagree. */
+    job->vm_frame_capacity  = pl->caps.bt_frames;
+    job->vm_subject_ceiling = pl->caps.ceiling;
+    /* THE PRE-PASS' OWN SIZE STOPS, first for the limit the slot counts are
+     * proof against, before a byte of the program is written. */
+    if (node_floor > PCREC_MAX_VM_NODES) pcrec_size_stop_nodes(cx, node_floor);
+    pcrec_size_floor(cx, restores * VM_RESTORE_MIN_CODE, restores * VM_RESTORE_MIN_CODE);
+    if (nsplice_total >= VM_SLOTS_MOST) {   /* a stopped count, and few enough sites for the node limit */
+        pcrec_size_floor(cx, nsplice_total, nsplice_total);   /* a statement a slot */
+        pcrec_ctx_fail(cx, 0, "pattern too large: its inlined subroutine "
+                       "calls need more save slots than can be numbered");
+    }
     const long long bt_frames = pl->caps.bt_frames;
     const long long trail_frames = pl->caps.trail_frames;
     /* Always present (docs/spec/match_api.md §3.1 promises it unconditionally,
@@ -11099,7 +11155,7 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
          * each family must have come out at the size the count pass gave it
          * (an over-count is a slot nothing writes, an under-count a write into
          * the next family; review r4 F15). */
-        const struct { const char *name; int counted, emitted; } fam[] = {
+        const struct { const char *name; long long counted, emitted; } fam[] = {
             { "guard",             nguard_total,             v->nguard },
             { "low-water",         nlow_total - nlblow_total, v->nlow },
             { "lookbehind low",    nlblow_total,             v->nlblow },
@@ -11109,12 +11165,16 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
             { "lookaround mark",   nlookmark_total,          v->nlookmark },
             { "lookaround cursor", nlookpos_total,           v->nlookpos },
             { "splice save",       nsplice_total,            v->nsplice },
+            { "splice site",       v->nspliced,              v->nsplicesite },
         };
         for (size_t i = 0; i < sizeof fam / sizeof *fam; i++)
             if (fam[i].counted != fam[i].emitted)
                 pcrec_ctx_fail(v->cx, 0, "internal error: the %s slots were "
-                               "counted as %d and %d were emitted",
+                               "counted as %lld and %lld were emitted",
                                fam[i].name, fam[i].counted, fam[i].emitted);
+        if (node_floor > v->nodes)
+            pcrec_ctx_fail(v->cx, 0, "internal error: the slot counts promised "
+                           "%lld nodes and %lld were emitted", node_floor, v->nodes);
     }
 
     /* [DD-14.FB] The caller-buffer sizing surface, computed HERE — after the
@@ -14462,8 +14522,7 @@ static void vm_emit_iterator(Vm *v, const GenNames *g, const VmPlan *pl,
  *
  * THE INVARIANT A CALLER MUST NOT BREAK: it is LAST. The listing is rendered
  * here because the event stream is only complete once every phase above has
- * run, and `job->vm_emitted_nodes`/`vm_frame_capacity`/`vm_subject_ceiling`
- * are the ladder's inputs, so a phase that ran after this one could move a
+ * run, and `job->vm_emitted_nodes` is the ladder's input, so a phase that ran after this one could move a
  * number the ladder had already compared. */
 static void vm_emit_epilogue(Vm *v, const GenNames *g, const VmPlan *pl)
 {
@@ -14519,13 +14578,6 @@ static void vm_emit_epilogue(Vm *v, const GenNames *g, const VmPlan *pl)
      */
     job->vm_emitted_nodes = v->nlabel;
     job->vm_rungs = (unsigned)v->rungs;
-    /* [ART-SIZE] ...and the DECLARED CAPACITY this K produced, from the SAME
-     * two variables `pcrec_emit_info` was called with above rather than a
-     * second computation of them — so the ladder's capacity floor and the
-     * artifact's own `rx_info` can never disagree about what this attempt
-     * declared. See Job's own comment for what the ladder does with them. */
-    job->vm_frame_capacity  = (long long)bt_frames;
-    job->vm_subject_ceiling = (long long)ceiling;
 }
 
 /* Writes the complete VM-engine artifact for `root` into `job->csb` — and,
