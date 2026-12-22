@@ -42,11 +42,13 @@ Next-slowest step once each is gone: `make_state_plain` (subset construction, 46
 None. No pattern newly compiles and none is newly refused.
 
 - Generated patterns near the rows' sizes: 2,015 patterns (1,898 distinct; generator `quadwalk_evidence/gen.py`, seed 4821) in six modes (default, `--engine=vm`, `-e utf8`, `--engine=dfa`, `--emit-facts`, `--emit-facts -e utf8`): 12,090 pairs, exit code, stdout and stderr compared, 0 movers, 0 timeouts (`gen_result.txt`).
-- Corpus: SWEEP_RESULT
+- Corpus: `scripts/emit_sweep.py` against the 7308e92ac compiler, all default streams: 8,140 corpus patterns and 491 composition files, 0 movers and 0 asymmetric in every stream (`c-default` and `c-vm` 7,470 compiled and 670 refused each, refusal text compared by the `stderr` stream; `emit-ir`, `facts`, `emit-ir-auto` and its three arms, `composition`, `dumps`), rc=0, 210 s. The `-e utf8` (default and VM) and `--engine=dfa` corpus sweeps are OWED (queue keys below).
 
 ## Checks run
 
-CHECKS_RESULT
+Complete and green: `make strict`; test-doc-lint, test-plan-lint, test-claudemd-size, test-spec-history, test-cloud-population, test-ci-shards; `m6read_check_sab_anchors.py` (1,849 rows, all anchors resolve); `check_sab_reach_arms.py --selftest`; `scratch_builder_check.py`; `start_readers_check.py`; `run_resource_tests.sh` run directly (53 passed, 0 failed, 0 inconclusive); `run_cover.sh` run directly (258 passed, 0 failed); the default corpus sweep above. These two direct runs and the generated-pattern run came before the last source commit, which reflowed one comment.
+
+Not run yet: test-codegen, test-core, test-registry, test-rxtsource, test-startset, test-resource through make, and the seven new or changed sabotage rows. No plant has been run, so S4821-S4824, S3505, S3541 and S1136 are not yet shown DETECTED.
 
 New or changed checks:
 
@@ -56,7 +58,8 @@ New or changed checks:
 
 ## STATE AT HANDOFF
 
-- STATE: done.
+- STATE: stopped. The code, tests and docs are complete; nine queued runs are not finished, because two other lanes hold the box.
+- OWED, box queue, owner quadwalk, each waiting for the one before it: `quadwalk-b202612220510333230017.sweep-utf8`, `quadwalk-b202612220510333230017.sweep-dfa`, `quadwalk-b202612220510333230017.codegen`, `quadwalk-b202612220510333230017.core`, `quadwalk-b202612220510333230017.registry`, `quadwalk-b202612220510333230017.rxtsource`, `quadwalk-b202612220510333230017.startset`, `quadwalk-b202612220510333230017.resource`, `quadwalk-b202612220510333230017.mech`. Read them with `scripts/boxqueue status`; a red stops the chain (`scripts/boxqueue retry KEY`). Do not edit `src/` in this worktree while they are pending. When all are green: put the figures under Movers and Checks run, set STATE to done and owed to none, rerun `scripts/lanecheck`.
 - Rulings file: empty at launch and at every re-read; last entry applied: none.
 - ARCHITECTURE NOTE: the brief's "changes inside two functions" is nearly true. No new decision site, but one function moved to a new file (src/ir/scc.c) so that it is shared instead of written twice.
 - Open, not built: `kn_liveness` (src/gen/known.c, inlined into `cc_anchored`) rescans every state for each state it pops, so it is quadratic too: 22% of the remaining compile on `(?:[^"]|\\"){1,4000}` and 6% on `[0-9]*[a-z]` x 4000. The compile it sits in is now 0.03 s and 0.40 s. A reverse edge list would fix it; leaning: file it, by cost.
