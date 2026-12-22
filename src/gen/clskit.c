@@ -401,6 +401,8 @@ void pcrec_clskit_partition(Arena *a, const PcrecCpRange *iv, int n,
         }
     }
 
+    pcrec_walk_trace("clskit", n, pw.steps);    /* tests/resource section 1h */
+
     for (int j = n; j > 0; j = from[j]) out->nsec++;
     out->sec = pcrec_arena_alloc(a, sizeof *out->sec * (size_t)out->nsec);
     int s = out->nsec;

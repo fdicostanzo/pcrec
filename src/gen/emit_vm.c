@@ -1853,8 +1853,8 @@ static void vm_cls_respell(Vm *v)
  * `vm_cls_respell` re-spells — each one a call a kit matcher would be
  * inlined at. (`tabrd` records distinct (class, byte) PAIRS, so two span
  * loops on the same cursor expression are one record and two calls.) One
- * search of the body for all of them: one a class read it all for each (K212's
- * review of the readers). */
+ * search of the body counts them all; a search for each class read the body
+ * once a class. */
 static const int *vm_cls_reads(Vm *v)
 {
     int *reads = pcrec_arena_alloc(&v->cx->arena, (size_t)(v->ncls ? v->ncls : 1) * sizeof *reads);

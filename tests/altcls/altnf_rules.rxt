@@ -293,3 +293,20 @@ g 1 0 1
 n "cby"
 m "bcbcbxy" 2 7
 g 1 2 4
+
+# K211: two positions came to one grown class, and the first of them grows again (S5025)
+pattern 2yd|4yd|[24]yg|6y[dg]|[246]ya|[246]y[ce]|[13]xa|[13]x[ce]|1xb|3xb
+n "2yb"
+m "6ye" 0 3
+m "6yd" 0 3
+m "3xb" 0 3
+n "1xg"
+
+# K211: a class that another left behind when it grew on is come to again, and the other then grows twice (S5024)
+pattern 2yd|4yd|[24]yh|[68]y[dh]|[1357]xa|[1357]x[ce]|1xg|[357]xg|[13]xb|5xb|[135]xi|7x[bi]|[2468]y[ac]|[26]ye|[48]ye
+n "2yb"
+n "8yg"
+m "8yh" 0 3
+m "6ye" 0 3
+m "7xi" 0 3
+n "1xh"
