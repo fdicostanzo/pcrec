@@ -611,13 +611,26 @@ cnt() { awk -F'\t' -v k="$1" '$1 == k {print $2}' "$PLAN/counts.tsv"; }
 #            p1_patterns 340 -> 353     p2_patterns 448 -> 465
 #            p1_identity  76 -> 79      p2_identity 106 -> 111
 #            p1_lookaround 256 -> 266   p2_lookaround 312 -> 323
-exp_pop="tot_blocks=561 tot_beh=13249 tot_g=104 \
-qual_blocks=353 qual_beh=11378 qual_g=50 \
-q1_blocks=87 q1_cells=0 q2_blocks=87 q2_cells=754 \
-q3_blocks=0 q3_cells=0 q4_blocks=31 q4_cells=1106 \
+#
+# DELTA 7 (K193, lane subsetwide2, every literal re-read from one run of this
+# driver, 2026-12-22): `tests/assertions/step_memo.rxt` adds 8 blocks / 97
+# behavioural cells and no capture-slot cell. The two word-boundary blocks (16
+# cells each) and the `$` block (8) qualify: 3 patterns under each policy, all
+# three with a lookaround. The four lookaround blocks (12 cells each) are Q2's
+# and the `(?m:^)` block (9) is Q4's. The other counts did not move:
+#
+#            tot_blocks 561 -> 569      tot_beh 13249 -> 13346
+#            qual_blocks 353 -> 356     qual_beh 11378 -> 11418
+#            q2 87/754 -> 91/802        q4 31/1106 -> 32/1115
+#            p1_patterns 353 -> 356     p2_patterns 465 -> 468
+#            p1_lookaround 266 -> 269   p2_lookaround 323 -> 326
+exp_pop="tot_blocks=569 tot_beh=13346 tot_g=104 \
+qual_blocks=356 qual_beh=11418 qual_g=50 \
+q1_blocks=87 q1_cells=0 q2_blocks=91 q2_cells=802 \
+q3_blocks=0 q3_cells=0 q4_blocks=32 q4_cells=1115 \
 q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=3 q7_cells=11 \
-p1_patterns=353 p2_patterns=465 \
-p1_identity=79 p2_identity=111 p1_lookaround=266 p2_lookaround=323"
+p1_patterns=356 p2_patterns=468 \
+p1_identity=79 p2_identity=111 p1_lookaround=269 p2_lookaround=326"
 pop_bad=0
 for kv in $exp_pop; do
     k="${kv%%=*}"; want="${kv#*=}"; got="$(cnt "$k")"
@@ -627,7 +640,7 @@ for kv in $exp_pop; do
     fi
 done
 if [ "$pop_bad" -eq 0 ]; then
-    ok "§1 the population: 548 blocks / 13,144 behavioural cells re-counted on HEAD, 340 blocks / 11,273 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 87/754, Q3 0/0, Q4 31/1106, Q5 0/0, Q6 0/0, Q7 3/11) EXACT against design §6.3. No delta"
+    ok "§1 the population: 569 blocks / 13,346 behavioural cells re-counted on HEAD, 356 blocks / 11,418 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 91/802, Q3 0/0, Q4 32/1115, Q5 0/0, Q6 0/0, Q7 3/11) EXACT against the pin above. No delta"
 fi
 # THE IDENTITY ROWS, asserted rather than tolerated. `\A` and `\z` are
 # PRIMITIVES in §6.1, so an occurrence-level substitution of one of them is
@@ -794,13 +807,18 @@ report_policy() {
         ;;
     esac
 }
+pinned() { local kv; for kv in $exp_pop; do [ "${kv%%=*}" = "$1" ] && { echo "${kv#*=}"; return; }; done; echo "no-pin-$1"; }   # one copy of each literal: exp_pop's
+want_policy() {
+    case "$1" in
+        P1)   report_policy P1 "$(pinned p1_patterns)" "$(pinned p1_identity)" "$(pinned p1_lookaround)" ;;
+        P2)   report_policy P2 "$(pinned p2_patterns)" "$(pinned p2_identity)" "$(pinned p2_lookaround)" ;;
+        NONE) report_policy NONE "$(pinned p1_patterns)" "$(pinned p1_patterns)" 0 ;;
+    esac
+}
 case "$POLICY" in
-    all)  report_policy P1 353 79 266
-          report_policy P2 465 111 323
-          report_policy NONE 353 353 0 ;;
-    P1)   report_policy P1 353 79 266 ;;
-    P2)   report_policy P2 465 111 323 ;;
-    none) report_policy NONE 353 353 0 ;;
+    all)  want_policy P1; want_policy P2; want_policy NONE ;;
+    P1|P2) want_policy "$POLICY" ;;
+    none) want_policy NONE ;;
 esac
 
 # ---- the headline, stated once ------------------------------------------

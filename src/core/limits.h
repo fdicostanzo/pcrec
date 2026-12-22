@@ -127,6 +127,11 @@
  * by accident. Doubling it is the headroom; nothing a person writes is
  * near it.
  *
+ * IT BOUNDS WHAT IS STORED, NOT THE TIME (K200): computing a state's
+ * transitions is not charged, and a pattern exists that is charged 79,965
+ * elements and compiles for 57 s of CPU. The step memo (`step_target`,
+ * src/ir/dfa.c) is not charged either; its size follows what is stored.
+ *
  * WHAT IT COSTS AT THE CEILING, MEASURED at the boundary rather than
  * extrapolated from a rate: ~216 MB and 0.9 s for the worst refusal
  * (`a{65535}`), ~175 MB and 3.9 s for the most expensive compile that
