@@ -7,7 +7,7 @@ Lane earlyrefuse2 (opus), 2026-12-21, branch lane/earlyrefuse2 from lane/earlyre
 - F1 is fixed: both witnesses compile again and give the base compiler's bytes. Cause: when an attempt was stopped early, the retry table was told "no handoff rows" because the emitter had not reached them yet. That retry also restarts the unroll ladder, so the unroll factor that would have fitted was never tried.
 - The stop now asks the selection itself whether the artifact would carry those rows. It is the answer the emitter acts on, so the retry fires exactly where it would have fired without a stop.
 - Reading every retry row found one more hole of the same kind, with no witness: under `--size-cap=refuse`, the first run could pick an unroll factor that does not fit where the base picks one that does. Closed in the same way: with no measured default, a factor that fits counts.
-- The promise holds on 1,500 generated patterns against the base compiler, at the real stop and at the tightest one: 0 differences in acceptance, bytes or notes. The same generator run on a build without the F1 fix finds 26 differences in 600.
+- The promise holds on 13,500 generated patterns against the base compiler, at the real stop and at the tightest one: 0 differences in acceptance, bytes or notes. The same generator run on a build without the F1 fix finds 26 differences in 600.
 - F2 to F8 are done, F14's cheap half too; the rest is plan row [EARLY-REFUSE-CHECKS]. K194 is marked FIXED. No abi step.
 
 ## The retry rows (F1's question asked of each)
@@ -64,37 +64,34 @@ On this box, by this lane, on the final sources:
 - `make strict` clean; `test-plan-lint`, `test-doc-lint`, `test-spec-history`, `test-claudemd-size` green; summary drift 0.
 - run_size_term.sh 55 of 55; run_fallback_table.sh 190 of 190; run_compile_stack.sh 0 failed; run_recursion_diff.sh 11 of 11; the three changed recursion files 118 of 118; scratch_builder_check, cloud population, sabotage anchors green.
 - Premise check also over the corpus with `--unroll=2` at utf8, with `-fprefilter --no-captures`, and at the default engine: 0 broken.
-- Low-limit differential, base 0a1546290 against this branch (`earlyrefuse2_evidence/ladderdiff.py`, seed 274; limits 30,000 code and 60,000 total, stop at 3x and again at 1x): 1,500 patterns, 535 accepted by the base, 0 differences. An earlier run of the same seed was stopped by me after about 3,760 patterns, also with no difference printed. Patterns that ship after an early stop: 146 at 3x, 190 at 1x.
+- Low-limit differential, base 0a1546290 against this branch (`earlyrefuse2_evidence/ladderdiff.py`; limits 30,000 code and 60,000 total, stop at 3x and again at 1x): seed 274, 1,500 patterns, and seed 275, 12,000 patterns (4,368 accepted by the base): 0 differences in both. Patterns that ship after an early stop, seed 275: 1,455 at 3x, 1,833 at 1x. Its row counts:
 
 | row, taken after an early stop | 3x | 1x |
 |---|---|---|
-| size-term-trial | 5,026 | 6,488 |
-| drop-islands | 491 | 571 |
-| refuse | 465 | 533 |
-| drop-handoff | 233 | 288 |
-| prefilter-collapse | 48 | 70 |
-| drop-prefilter | 38 | 55 |
-| no-memory (the harness's 2.5 GB cap) | 6 | 6 |
+| size-term-trial | 42,393 | 55,393 |
+| drop-islands | 4,170 | 4,748 |
+| refuse | 3,849 | 4,425 |
+| drop-handoff | 2,125 | 2,470 |
+| prefilter-collapse | 427 | 657 |
+| drop-prefilter | 297 | 445 |
+| no-memory (the harness's 2.5 GB cap) | 74 | 74 |
 | decline-product, drop-compound, drop-end-mark, drop-landmark-walk | 0 | 0 |
 | sel1-collapse, sel1-drop, drop-anchored, drop-premul, decline-dfa-size | 0 | 0 |
 
   The last line's rows answer DFA failures. The four above it COULD follow a stop and were not reached, so for them the table's reading of the code is the only evidence.
 
 - Pins: rxtsource and startset regenerated, no loss. The D3 census too: no loss, compile counts +2, records +1.
-- Plants tried by hand, all caught: S148, S175, S4784, S4785, S4787 to S4794. The mech rows themselves were not run here.
-- NOT run here: `make test` as a whole, the mech matrix, REACH_ONLY, axes, sanitizers. A partial axes run on the three changed files shows no mismatch and stops at that script's whole-corpus floors.
+- Plants tried by hand, all caught: S148, S175, S4784, S4785, S4787 to S4794. The mech rows ran in the cloud (below).
+- NOT run here: `make test` as a whole, the full mech matrix, REACH_ONLY, axes, sanitizers. A partial axes run on the three changed files shows no mismatch and stops at that script's whole-corpus floors.
 
 ## Cloud runs
 
-Both on f608e1938 (what came after it is this report, the D3 pin and the evidence script). Verdicts go to main.
-
-- test: `cloud/main/test/earlyrefuse2`
-- mechrows: `cloud/main/mechrows/earlyrefuse2.rows.S148_..._S4794`, 22 rows: S148, S175, S647, S1894, S4777 to S4794
-
-`git ls-remote` shows both branches at f608e1938279a89894a90313ce1769d759063960.
+- mechrows on f608e1938, run 50953164379: GREEN. 22 rows: S148, S175, S647, S1894, S4777 to S4794.
+- test on f608e1938, run 50953007274: RED on shard 5 only, one check ([K37], a compiler call without a time bound, two sites in this lane's tests). Fixed (R-6): one call goes through `pcrec_run`; the other was bounded inside its function, which now takes the compiler's variable name. run_codegen_tests.sh here afterwards: 365 of 365.
+- test on the fixed commit c33603538, run 50958975206: GREEN. Only this report came after it.
 
 ## STATE AT HANDOFF
 
-- Rulings applied through R-5.
-- OWED: the two cloud verdicts, and box job `360-main-earlyrefuse2-ladder2`: the same differential, seed 275, 12,000 patterns. Expected `0 differences`; its log is `/var/tmp/pcrec-pcrec/scratch/earlyrefuse2/ladder.out`. That scratch directory must stay until it ends.
+- Rulings applied through R-6.
+- OWED: none.
 - For the manager: the second run costs a rescued pattern twice the compile time (the shipped F1 witness 0.9 s before, 1.6 s now). That is K196's subject.
