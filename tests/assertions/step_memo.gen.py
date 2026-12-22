@@ -4,9 +4,9 @@ HEAD='''# tests/assertions/step_memo.rxt -- K193 (lane subsetwide, 2026-12-22): 
 # pre-set once (src/ir/dfa.c step_target); each block below reaches one
 # pre-set over two bytes that differ only in what its memo key must hold: the
 # consumed byte's context (`\\b`, `(?m)^`), what a lookbehind has read, what a
-# lookahead still owes. The alternation of 40 words after it is what makes the
-# construction keep the pre-set: a small machine keeps none, which is why no
-# older `.rxt` row could see a key that left one out.
+# lookahead still owes. The alternation of 40 words after it makes the machine
+# wide, so the memo is past its first block and most transitions are answered
+# from it.
 #
 # Generated: python3 tests/lib/p2gen.py tests/assertions/step_memo.gen.py
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
@@ -26,8 +26,8 @@ BLOCKS = [
       p='[a\\n](?m:^)x|' + WORDS, f='assertions,modifiers', po=1, s=NL),
  dict(c='The `$` view of a wide machine (a build that closes no `$` view on a\nmachine that has one reads `$` as never true before a final newline).',
       p='(?:a|' + WORDS + ')$', f=A, po=1, s=['a', 'a\n', 'ab', 'kah00', 'kah00\n', 'kah00\n\n', 'xa\n', (1, 'xa')]),
- dict(c='What a lookbehind has read: `a` and `c` reach the same threads.',
-      p='[ac]b(?<=ab)x|' + WORDS, f=L, s=LB),
+ dict(c='What a lookbehind has read: `a`, `b` and `c` reach the same threads.',
+      p='[a-c]{2}(?<=ab)x|' + WORDS, f=L, s=LB),
  dict(c='The negative form, two bytes back.',
       p='[ac]b(?<!ab)x|' + WORDS, f=L, s=LB),
  dict(c='What a lookahead still owes: `x` owes one, `y` does not.',

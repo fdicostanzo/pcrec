@@ -564,9 +564,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   ruling: owner 2026-12-15 `flip-recovery-bar` applies: a losing regime is discussed with the owner before the condition narrows
 - [SUBSET-WIDE] STATE:started — subset construction make_state grows n^1.7 on wide literal alternations
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-22): BUILT on lane/subsetwide with K193 and K200: each distinct pre-set is closed once; 512 words 10.8 to 5.3 G instructions, 1,024 words 30.1 to 11.0 G; what is left there is [FACTS-POSMASS]
-  next: code review, landing, then close
-  refs: docs/dev/lanes/subsetwide_report.md; docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+  status (2026-12-22): BUILT on lane/subsetwide with K193: each distinct pre-set is closed once; 512 words 10.8 to 5.3 G instructions, 1,024 words 30.1 to 11.0 G; what is left there is [FACTS-POSMASS]. K200's charge on work was built and removed (review r289)
+  next: landing, then close. Kept from r289 for the next change here: CHECKS-3 (trace prints the step memo's asked, hits, kept), CHECKS-6 (`clo_walk` counts at one exit), COMPLEXITY-3 (auto repeats a refused DFA build on retry), BUDGET-5 (refusal wording, next abi event)
+  refs: docs/dev/lanes/subsetwide2_report.md; docs/dev/lanes/subsetwide_report.md; docs/dev/reviews/2026-12-22-r289-subsetwide-code.md; docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 
 ## Candidates ([OPTLOOP])
 - [FH-INTRIN] STATE:not-started — mf_form_hash alpha-renames _mm* intrinsics, so a SIMD form change can leave its hash unchanged

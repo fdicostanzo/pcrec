@@ -1,6 +1,6 @@
 # S4833 -- K193/K200 (lane subsetwide, 2026-12-22): step key drops phase.
 #
-# Drilled by hand on a scratch build: product_check's "phase crosses on a byte" fact lines, about 35 red.
+# Drilled by hand on a scratch build (lane subsetwide2): 35 sub-checks of core's product_check, its "phase crosses on a byte" fact lines.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4833
 SAB_ID="S4833-step-key-drops-phase"

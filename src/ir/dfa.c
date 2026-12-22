@@ -8,10 +8,12 @@
  * reverse scan must keep every thread alive to find the EARLIEST accepting
  * position (the match start), so priority pruning would be wrong there.
  *
- * `$` is handled by EOL-variant states (R1 S-C1/S-C2): every pre-set is
- * closed twice, once with EOL assertions blocked and once passable; when the
- * views differ, the EOL view is interned as its own state (`eolvar`) and the
- * generated code switches to it exactly at EOL positions.
+ * `$` is handled by EOL-variant states (R1 S-C1/S-C2): on a machine with a
+ * `$`, a pre-set is closed twice, once with EOL assertions blocked and once
+ * passable (one without closes it once; and each distinct pre-set of a
+ * transition once per build, `step_target`); when the views differ, the EOL
+ * view is interned as its own state (`eolvar`) and the generated code
+ * switches to it exactly at EOL positions.
  *
  * [M6.2 wave A] `\z` adds a THIRD view on the same machinery — `end_ok`,
  * true only at `pos == n`, where `$`/`\Z` are true at `n` AND before a final
@@ -953,14 +955,15 @@ static inline size_t hash_slot(uint64_t k, size_t cap)
  * An `IdTab` maps a tuple of ints to a dense id, interning it on first
  * sight, so tuple equality is one integer compare everywhere its readers
  * look. Its users are the open-loop contexts (`lctx`), the checker
- * product's payloads and its `gchk` tuples (checkers.md §3.2 items 3-4);
- * a new interned tuple (U2c's priming table is the next) is one more
- * `IdTab`, never a fourth hand-written table.
+ * product's payloads and its `gchk` tuples (checkers.md §3.2 items 3-4), and
+ * the step memo's keys (`StepMemo`); a new interned tuple is one more
+ * `IdTab`, never a hand-written table.
  *
- * Id 0 is RESERVED: it is the tuple `idtab_open` interns first (the empty
- * context, the empty payload, the start tuple). Ids are INSERTION ORDER;
- * the hash picks only a probe sequence, so no id, and no emitted byte,
- * depends on it. A CHARGED table's every new tuple (its length plus the
+ * Id 0 is RESERVED in a table opened by `idtab_open`: it is the tuple that
+ * interns first (the empty context, the empty payload, the start tuple). The
+ * step memo is not opened so, and its id 0 is an ordinary key. Ids are
+ * INSERTION ORDER; the hash picks only a probe sequence, so no id, and no
+ * emitted byte, depends on it. A CHARGED table's every new tuple (its length plus the
  * table's per-entry `hdr` cells) is charged through the ONE charge hook,
  * `subset_charge` (r153 CHARGE-UNTESTED), at the one place a tuple comes to
  * exist; `charged` is `Memo`'s flag, and an uncharged table (the open-loop
@@ -1044,6 +1047,23 @@ static void idtab_rehash(IdTab *t)
         t->tab[idtab_slot(t, idtab_at(t, id), idtab_len(t, id))] = id;
 }
 
+/* The id of tuple `v[0..len)`, or -1 if `t` does not hold it (a table that
+ * was never opened holds none). */
+static inline int idtab_find(const IdTab *t, const int *v, int len)
+{
+    return t->tabcap == 0 ? -1 : t->tab[idtab_slot(t, v, len)];
+}
+
+/* `t->pool`'s capacity once a new tuple of `len` cells is in it: doubled
+ * from 256. Asked before the insert by a table that must stay under a
+ * size (the step memo), so the size it tests is the one the insert allocates. */
+static size_t idtab_poolcap(const IdTab *t, int len)
+{
+    size_t need = t->pooln + (size_t)len, cap = t->poolcap ? t->poolcap : 256;
+    while (cap < need) cap *= 2;
+    return cap;
+}
+
 /* The id of tuple `v[0..len)`, interning (and charging) it if new. `v` must
  * not point into `t`'s own pool. */
 static int idtab_intern(IdTab *t, const int *v, int len)
@@ -1059,8 +1079,7 @@ static int idtab_intern(IdTab *t, const int *v, int len)
     }
     size_t need = t->pooln + (size_t)len;
     if (need > t->poolcap) {
-        size_t ncap = t->poolcap ? t->poolcap : 256;
-        while (ncap < need) ncap *= 2;
+        size_t ncap = idtab_poolcap(t, len);
         t->pool = arena_regrow(&t->cx->arena, t->pool, t->poolcap * sizeof(int),
                                ncap * sizeof(int));
         t->poolcap = ncap;
@@ -2210,7 +2229,8 @@ typedef struct {
     int   tgtcap;
     int  *key;
     int   keycap;
-    int   longest;   /* the longest tuple kept: a longer one is not looked up */
+    int   longest;   /* the longest tuple kept: a longer one is not looked up
+                      * (saves its hash) */
 } StepMemo;
 
 /* Per-COMPILE closure scratch. THREAD SCOPING (note §5 item 11, TS-3): this
@@ -2236,9 +2256,7 @@ typedef struct {
     Memo      tmemo, temit;
     /* the closure OUTPUT buffers, one per (position view, atom) */
     VBuf     *vb;
-    long long stepped;  /* K200 this build's work, `Dfa.stepped`/`.walked` */
-    long long walked;   /* until the build is whole (work_charge) */
-    long long charged0; /* `cx->subset_elems` when the build began */
+    long long walked;   /* `Dfa.walked`, until the build is whole */
     StepMemo  steps;    /* the pre-sets already closed (step_target) */
 } CloScratch;
 
@@ -2514,7 +2532,7 @@ static bool clo_accept(Clo *cl, int s, int pid)
  * `build_kinds`' `make`) and the build picks one once (`Mach.make`), so a
  * checker-free closure WALK carries no product test (r155 COST-1).
  *
- * `*walked` grows by the NFA states this walk visited (K200), counted in a
+ * `*walked` grows by the NFA states this walk visited (K193), counted in a
  * local and stored at the three exits. */
 static inline __attribute__((always_inline))
 void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
@@ -2818,20 +2836,6 @@ void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
 }
 
 
-/* K200 Brings this build's charge up to its WORK: whatever a build stores, it
- * is charged at least one element per PCREC_SUBSET_WORK_PER_ELEM units of
- * work. The lists `intern` keeps are charged there as before, so a build whose
- * work is in proportion to them is charged nothing here, and the budget bounds
- * the time of one that computes far more than it keeps. Charged on the ONE
- * count, so the machine memo's and the driver's save and restore of
- * `subset_elems` carry it. Called once per transition, after its closure. */
-static inline void work_charge(Ctx *cx, const Dfa *d, const CloScratch *sc)
-{
-    const long long owed = (sc->stepped + sc->walked) / PCREC_SUBSET_WORK_PER_ELEM -
-                           (cx->subset_elems - sc->charged0);
-    if (owed > 0) subset_charge(cx, d, owed);
-}
-
 /* ---- state interning ---- */
 
 /* [M6.2 wave B, one loop instead of two copies in wave C] EVERY class view
@@ -2978,6 +2982,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
         if (owner[u] == u) charge += up[u].pay ? 2LL * up[u].nlist
                                                : up[u].nlist;
     subset_charge(cx, d, charge);
+    d->stored += charge;
     if (d->n == d->cap) {
         int ncap = d->cap ? d->cap * 2 : 64;
         /* [M4.7b/K7] realloc into a TEMPORARY: on failure d->st still points at
@@ -3157,11 +3162,12 @@ static int view_edge(Prod *pr, const Nfa *nfa, const DView *v)
  *
  * TIMES THE CLASS AXIS ([M6.2] wave B, three-valued since wave C): each of
  * those position views is closed once per LIVE class-axis context, so the
- * worst case is nine closures and the pre-wave corpus is still two. The
+ * worst case is nine closures, and a machine with none of these has one. The
  * guards are what make that true and each is PROVABLE rather than prudent:
  *
- *  - `has_eol` off: `eol_ok` gates nothing (no N_EOL), so the second view
- *    equals the first in the same way (K193: half of every closure walked);
+ *  - `has_eol` off: `eol_ok` gates nothing (no N_EOL), so the second
+ *    position view equals the first at every pre-set (K193: it was half of
+ *    every closure walked);
  *  - `has_end` off: `end_ok` gates nothing (no absent-next row), so the
  *    third position view equals the second at every pre-set, element for
  *    element. Running it anyway costs a third of the subset construction's
@@ -3288,12 +3294,26 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                    cons_atom, sc);
 }
 
-/* The memo holds at most 1/STEP_MEMO_SHARE of the elements the budget has
- * been charged, so it can never be what a compile's memory goes to. The bound
- * is for the counted repeat, whose pre-sets are as long as the states they
- * become and never recur; an alternation's kept pre-sets are about a
- * hundredth of its states' elements. */
+/* Whether the step memo may keep one more tuple of `len` cells: its key pool
+ * may be as large as 1/STEP_MEMO_SHARE of the elements the machine's own
+ * states hold (`Dfa.stored`), so the element budget bounds the memo's memory
+ * with theirs. The bound is for the counted repeat, whose pre-sets are as
+ * long as the states they become and never recur; an alternation's kept
+ * pre-sets are about a hundredth of its states' elements. What is tested is
+ * the CAPACITY the insert would allocate, not the cells in use: the pool
+ * doubles and its outgrown copies stay in the arena. A pool of up to
+ * STEP_MEMO_FREE cells (256 KB) is always allowed: a machine of few small
+ * states can have a long closure to save (50 loops inside 100 nested ones:
+ * 53.7 G instructions without this, 4.4 G with it), and the transitions of
+ * every small machine go through the memo, so every corpus row tests its
+ * key. */
 #define STEP_MEMO_SHARE 16
+#define STEP_MEMO_FREE  65536
+static bool step_memo_room(const Dfa *d, const StepMemo *sm, int len)
+{
+    const long long cap = (long long)idtab_poolcap(&sm->keys, len);
+    return cap <= STEP_MEMO_FREE || cap <= d->stored / STEP_MEMO_SHARE;
+}
 
 /* The DFA state a TRANSITION enters: `make_state` for pre-set `pre` (with
  * payloads `prepay` or NULL), consumed-side tuple `gchk` and consumed atom
@@ -3312,7 +3332,9 @@ static int step_target(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
     StepMemo *sm = &sc->steps;
     /* A step's checker tuple is PENDING: `gchk` is then one sentinel for all
      * of them, and the tuple is the product's `pend` pairs. The key holds the
-     * pairs. */
+     * pairs. Two cells are there by construction and no test can miss them:
+     * `gchk` is one value for a whole build here, and `npre` only separates
+     * tuples of equal length that split differently into threads and pairs. */
     const int npend = gchk == GCHK_PENDING ? sc->pr->npend : 0;
     const int len = K_HDR + (prepay ? 2 : 1) * npre + npend;
     if (len > sm->keycap) {
@@ -3329,24 +3351,22 @@ static int step_target(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
         memcpy(key + K_HDR + npre, prepay, (size_t)npre * sizeof(int));
     if (npend)
         memcpy(key + len - npend, sc->pr->pend, (size_t)npend * sizeof(int));
-    if (len <= sm->longest) {
-        int id = sm->keys.tab[idtab_slot(&sm->keys, key, len)];
-        if (id >= 0) return sm->tgt[id];
+    int id = len <= sm->longest ? idtab_find(&sm->keys, key, len) : -1;
+    const int tgt = id >= 0 ? sm->tgt[id]
+        : make_state(cx, nfa, d, m, pre, prepay, npre, gchk, false, false,
+                     cons_atom, sc);
+    if (id < 0 && step_memo_room(d, sm, len)) {
+        id = idtab_intern(&sm->keys, key, len);
+        if (id >= sm->tgtcap) {
+            int ncap = sm->tgtcap ? sm->tgtcap * 2 : 64;
+            sm->tgt = arena_regrow(&cx->arena, sm->tgt,
+                                   (size_t)sm->tgtcap * sizeof(int),
+                                   (size_t)ncap * sizeof(int));
+            sm->tgtcap = ncap;
+        }
+        sm->tgt[id] = tgt;
+        if (len > sm->longest) sm->longest = len;
     }
-
-    const int tgt = make_state(cx, nfa, d, m, pre, prepay, npre, gchk, false,
-                               false, cons_atom, sc);
-    if ((long long)sm->keys.pooln + len > cx->subset_elems / STEP_MEMO_SHARE)
-        return tgt;
-    const int id = idtab_intern(&sm->keys, key, len);
-    if (id >= sm->tgtcap) {
-        int ncap = sm->tgtcap ? sm->tgtcap * 2 : 64;
-        sm->tgt = arena_regrow(&cx->arena, sm->tgt, (size_t)sm->tgtcap * sizeof(int),
-                               (size_t)ncap * sizeof(int));
-        sm->tgtcap = ncap;
-    }
-    sm->tgt[id] = tgt;
-    if (len > sm->longest) sm->longest = len;
     return tgt;
 }
 
@@ -3428,9 +3448,7 @@ static void island_cells(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m, int si,
             if (isl_consumes(d, &nfa->st[ns], wsi[ns], a))
                 pre[npre++] = nfa->st[ns].t1;
         }
-        sc->stepped += nsrc;
         int tgt = step_target(cx, nfa, d, m, pre, NULL, npre, 0, cu, sc);
-        work_charge(cx, d, sc);
         d->st[si].tr[d->ncls + a] = tgt;
     }
     d->st[si].tr[d->isl_na] = PCREC_DFA_DEAD;
@@ -3800,7 +3818,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     d->optional = optional;
     d->overflowed = false;
     d->prio_seen = 0;
-    d->stepped = d->walked = 0;
+    d->stored = d->walked = 0;
     /* [CHECKERS] U2c-3 the machine's own outputs, reset with the rest */
     d->facts = (PcrecDfaFacts){ .edge_read = NULL };
     d->nprime = 0;
@@ -3910,7 +3928,6 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     sc.emit.mark = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(uint32_t));
     sc.emit.n = nfa->n;
     sc.memo.ar = sc.ks.ar = &cx->arena;
-    sc.charged0 = cx->subset_elems;
     sc.steps.keys.cx = cx;
     sc.steps.keys.d = d;
     sc.ctxs.cx = cx;      /* opened on the first push (lctx_intern) */
@@ -4127,7 +4144,6 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                 subset_charge(cx, d, d->st[si].up[cu].nlist > 0
                                      ? d->st[si].up[cu].nlist : 1);
             int g;
-            sc.stepped += d->st[si].up[cu].nlist;
             int npre = bk->step(cx, nfa, &sc, &d->st[si], cu, b, &ps, &g);
             /* [M6.2 wave D] `gst_ok` is FALSE at every successor and there is
              * no case to consider: one transition means one byte consumed,
@@ -4138,12 +4154,10 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
              * against libpcre2 at every startpos this wave swept). */
             int tgt = step_target(cx, nfa, d, wm, ps.pre, ps.prepay, npre, g,
                                   cu, &sc);
-            work_charge(cx, d, &sc);
             d->st[si].tr[c] = tgt;
         }
         if (d->island) island_cells(cx, nfa, d, &m, si, wsi, ps.pre, &sc);
     }
-    d->stepped = sc.stepped;
     d->walked = sc.walked;
     /* [CHECKERS] U2c-3 THE MACHINE-FACT RECORD (checkers.md §3.10): one
      * fact of the checker list, one of the built accept column (which

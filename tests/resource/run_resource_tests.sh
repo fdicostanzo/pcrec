@@ -1321,37 +1321,44 @@ vlbgrow_case cg 12000
 echo
 
 # ---------------------------------------------------------------------------
-# Section 1f — K193 / [SUBSET-WIDE] / K200: THE WORK OF THE SUBSET CONSTRUCTION
+# Section 1f — K193 / [SUBSET-WIDE]: THE WORK OF THE SUBSET CONSTRUCTION
 #
 # COUNTS, NOT A CLOCK: `PCREC_DFA_BUILD_TRACE` prints, per machine, the states
-# it interned, the elements it was charged, the threads it stepped and the NFA
-# states its closures walked. Nothing here depends on the box or its load.
+# it interned, the elements it was charged and the NFA states its closures
+# walked. Nothing here depends on the box or its load.
 #
-#   walk   The closures may walk at most 3 NFA states per element charged. A
-#          wide alternation's machine steps to the same few pre-sets from
-#          almost every state, and closing each one again walked about 85 per
-#          element (K193: 15 s at 4,000 alternatives); asked once per pre-set
-#          (`step_target`, src/ir/dfa.c) it walks 2.0 to 2.2. `rep`, n copies
-#          of `a{1,2}`, never repeats a pre-set: it walks 2.5, and 5.0 when a
-#          `$` view is closed on a machine with no `$`.
-#   law    The charge covers the work (K200): stepped + walked is at most
-#          PCREC_SUBSET_WORK_PER_ELEM per element charged. `fan` (overlapping
-#          two-byte classes over 255 lead bytes) works far more than it stores,
-#          so the law is what sets its charge, and the charge must be the
-#          work's to within 1%: the check has a floor as well as a ceiling.
-#   budget `fan 4000 --engine=dfa` is refused by the ELEMENT budget. Charged by
-#          what it stores alone it ran 77 s and met the state cap instead.
+#   walk   The closures of the search machine may walk at most so many NFA
+#          states per element charged. A wide alternation's machine steps to
+#          the same few pre-sets from almost every state, and closing each one
+#          again walked about 85 per element (K193: 15 s at 4,000
+#          alternatives); asked once per pre-set (`step_target`,
+#          src/ir/dfa.c) it walks 2.0 to 2.2. `rep`, n copies of `a{1,2}`,
+#          never repeats a pre-set: it walks 2.5, and 5.0 when a `$` view is
+#          closed on a machine with no `$`. `nest` (50 loops inside 25 nested
+#          ones) has 51 states and long closures: 200, and over 5,000 when the
+#          step memo may only be as large as so small a machine's own lists.
+#   charge What the search machine is charged is PINNED at what it was before
+#          the memo (3a55181cf): the budgets count what is stored, so a cheaper
+#          or dearer walk may not move which patterns are refused.
+#   keep   Patterns that compile in 2 to 4 s and must keep their DFA. `bits`
+#          has 128 or 256 byte classes and states of thousands of threads,
+#          `chain` 256 classes; a charge on work, at 32 and at 64 units an
+#          element, took the DFA from them or refused them (review r289 F1).
+#   memory `rep 5500` meets the element budget inside K7's memory ceiling: no
+#          pre-set of it recurs and each is as long as its state, so a step
+#          memo with no size of its own doubles the compile (944 MB).
 #
 # FLOORS ([MECH-REACH]): each witness interns at least the states named on its
 # row, and walks at least one NFA state per state interned (and per two
 # elements stored), so a trace that lost its counts, or a pattern that stopped
 # reaching the construction, is red.
 # ---------------------------------------------------------------------------
-echo "== [K193/K200] THE WORK OF THE SUBSET CONSTRUCTION (counts) =="
-subset_pat() {   # $1 cls|words|rep|fan, $2 n
+echo "== [K193] THE WORK OF THE SUBSET CONSTRUCTION (counts) =="
+subset_pat() {   # $1 cls|words|rep|fan|nest|chain|bits7|bits8, $2 n
     python3 -I -c '
 import sys, random
 kind, n = sys.argv[1], int(sys.argv[2])
+h = lambda b: "\\x%02x" % b
 if kind == "cls":      # distinct overlapping opening classes: K193
     alts = ["[q%s]%d" % ("".join(c for k, c in enumerate("abcdefghijkl") if (i % 4095 + 1) >> k & 1), i) for i in range(n)]
     out = "(?:" + "|".join(alts) + "){2}z"
@@ -1363,46 +1370,63 @@ elif kind == "words":  # [SUBSET-WIDE]
     out = "(?:" + "|".join(s) + ")"
 elif kind == "rep":
     out = "a{1,2}" * n
-else:                  # fan: K200
-    r, h = random.Random(3), lambda b: "\\x%02x" % b
+elif kind == "nest":   # 50 nullable loops in a row inside n nested ones
+    out = "(?:" * n + "".join("(?:%c?)*" % (97 + i % 26) for i in range(50)) + ")*" * n + "X"
+elif kind == "chain":
+    r = random.Random(1)
+    cl = lambda lo, hi: "[%s]" % "".join(map(h, r.sample(range(lo, hi), 5)))
+    out = "(?:" + "|".join(cl(1, 256) + cl(128, 178) + "[%s-z]" % r.choice("abcde") for i in range(n)) + ")"
+elif kind[:4] == "bits":  # k classes, class j the bytes with bit j set: 2^k byte classes
+    out = "a{0,%d}b" % n + "".join("|[%s]%s" % ("".join(h(c) for c in range(1, 256) if c >> j & 1), "!#%&:;,="[j]) for j in range(int(kind[4:])))
+else:                  # fan
+    r = random.Random(3)
     out = "(?:" + "|".join("[%s%s]%s%s" % (h(1 + i % 255), h(1 + (i * 37 + i // 255) % 255), h(r.randint(1, 255)), h(r.randint(1, 255))) for i in range(n)) + "){2}z"
 sys.stdout.write(out)' "$1" "$2"
 }
-subset_run() {   # $1 kind, $2 n: the build trace and the diagnostics, on stdout
-    PCREC_DFA_BUILD_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "subset $1 $2" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --features all --engine=dfa -o "$WORKDIR/subset.c" --pattern "$(subset_pat "$1" "$2")" 2>&1   # [K37]: the wrapper IS the bound, on ONE line with the binary
+subset_run() {   # $1 kind, $2 n, $3.. flags: the build trace and the diagnostics, on stdout
+    local kind="$1" n="$2"; shift 2
+    PCREC_DFA_BUILD_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "subset $kind $n" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --features all "$@" -o "$WORKDIR/subset.c" --pattern "$(subset_pat "$kind" "$n")" 2>&1   # [K37]: the wrapper IS the bound, on ONE line with the binary
 }
-SUBSET_WPE="$("$TIMEOUT_BIN" 30 "$PCREC" --list-limits | awk -F'\t' '$1 == "PCREC_SUBSET_WORK_PER_ELEM" { print $2 }')"
-case "$SUBSET_WPE" in ''|*[!0-9]*) bad "[K200] --list-limits gives no number for PCREC_SUBSET_WORK_PER_ELEM (got '$SUBSET_WPE')"; SUBSET_WPE=1 ;; esac
-subset_case() {   # $1 kind, $2 n, $3 least states interned, $4 stored|work: what sets the charge
+subset_case() {   # $1 kind, $2 n, $3 least states interned, $4 most NFA states walked per element, $5 the charge
     local got
-    got="$(subset_run "$1" "$2" | awk -F'\t' -v wpe="$SUBSET_WPE" -v least="$3" -v by="$4" '
+    got="$(subset_run "$1" "$2" --engine=dfa | awk -F'\t' -v least="$3" -v most="$4" -v pin="$5" '
         /^DFABUILD\tsite=search\t/ && /\tbuilt$/ && !seen {
             seen = 1
             for (i = 3; i < NF; i++) { split($i, a, "="); v[a[1]] = a[2] }
-            c = v["charged"]; w = v["walked"]; t = v["stepped"] + w
-            r = sprintf("%d states, %d charged, %d stepped, %d walked", v["interned"], c, v["stepped"], w)
-            if (v["interned"] < least)      print "BAD under the floor of " least " states: " r
-            else if (w > 3 * c)             print "BAD the closures walk more than 3 NFA states per element: " r
-            else if (w < v["interned"] || (by == "stored" && 2 * w < c)) print "BAD too few states walked, the counter is not counting: " r
-            else if (t > wpe * (c + 1))     print "BAD more work than " wpe " per element charged: " r
-            else if (by == "work" && t * 1.01 < wpe * c) print "BAD charged for more than its work: " r
-            else if (by == "stored" && t * 1.05 > wpe * c) print "BAD the work sets this charge, not the stored elements: " r
+            c = v["charged"]; w = v["walked"]
+            r = sprintf("%d states, %d charged, %d walked", v["interned"], c, w)
+            if (v["interned"] < least) print "BAD under the floor of " least " states: " r
+            else if (w > most * c)     print "BAD the closures walk more than " most " NFA states per element: " r
+            else if (w < v["interned"] || 2 * w < c) print "BAD too few states walked, the counter is not counting: " r
+            else if (c != pin)         print "BAD the charge was " pin ": " r
             else print "OK " r }
         END { if (!seen) print "BAD no built search machine in the trace" }')"
     case $got in
-        OK*) ok "[K193/K200] $1 $2: ${got#OK }" ;;
-        *)   bad "[K193/K200] $1 $2: ${got#BAD }" ;;
+        OK*) ok "[K193] $1 $2: ${got#OK }" ;;
+        *)   bad "[K193] $1 $2: ${got#BAD }" ;;
     esac
 }
-subset_case cls   1000 1400 stored
-subset_case words  512 2300 stored
-subset_case rep   1000 2000 stored
-subset_case fan    300 1700 work
-SUBSET_LOG="$(subset_run fan 4000)"
+subset_case cls   1000 1400   3 2156916
+subset_case words  512 2300   3 950491
+subset_case rep   1000 2000   3 1501500
+subset_case fan    300 1700   3 652598
+subset_case nest    25   50 250 2600
+SUBSET_LOG="$(subset_run rep 5500 --engine=dfa)"
 case $SUBSET_LOG in
-    *"subset construction exceeds "*" state-set elements"*) ok "[K200] fan 4000 --engine=dfa is refused by the element budget" ;;
-    *) bad "[K200] fan 4000 --engine=dfa is not refused by the element budget: $(printf '%s' "$SUBSET_LOG" | grep -v '^DFABUILD' | head -1 | cut -c1-200)" ;;
+    *"subset construction exceeds "*" state-set elements"*) ok "[K193] rep 5500 --engine=dfa is refused by the element budget, under $K7_MEM" ;;
+    *) bad "[K193] rep 5500 --engine=dfa is not refused by the element budget: $(printf '%s' "$SUBSET_LOG" | grep -v '^DFABUILD' | tail -1 | cut -c1-200)" ;;
 esac
+subset_keeps() {   # $1 kind, $2 n, $3.. flags: a DFA artifact
+    local log
+    : > "$WORKDIR/subset.c"
+    log="$(subset_run "$@")"
+    if grep -q '^#define RX_ENGINE "dfa"' "$WORKDIR/subset.c"; then ok "[K200] $* keeps its DFA"
+    else bad "[K200] $* has no DFA artifact: $(printf '%s' "$log" | grep -v '^DFABUILD' | tail -1 | cut -c1-200)"; fi
+}
+subset_keeps chain 640
+subset_keeps bits8 3900
+subset_keeps bits7 5600
+subset_keeps bits8 5600 --engine=dfa
 
 echo
 

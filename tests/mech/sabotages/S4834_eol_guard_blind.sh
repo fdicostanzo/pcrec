@@ -1,6 +1,6 @@
 # S4834 -- K193/K200 (lane subsetwide, 2026-12-22): eol guard blind.
 #
-# Drilled by hand on a scratch build: 6 of the file's 97 cases, the `$` row.
+# Drilled by hand on a scratch build (lane subsetwide2): 6 cases of step_memo.rxt, the `$` block: lines 74, 75, 77, 78, 80, 81.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4834
 SAB_ID="S4834-eol-guard-blind"

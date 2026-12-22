@@ -107,7 +107,6 @@ PCREC_MAX_DFA_STATES_TABLE
 PCREC_MAX_TABLE_ENTRIES
 PCREC_MAX_SUBSET_ELEMS
 PCREC_MAX_AUTO_DFA_ELEMS
-PCREC_SUBSET_WORK_PER_ELEM
 PCREC_MAX_LOOKAROUND_DFA_CELLS
 PCREC_MAX_VM_NODES
 PCREC_MAX_VM_REPEAT_COPIES
@@ -183,8 +182,8 @@ RXT_FROM_NEST_MAX
 EOF
 )"
 
-if [ "$n" -eq 84 ] && [ "$NAMES" = "$EXPECT_NAMES" ]; then   # 84 at lane subsetwide (PCREC_SUBSET_WORK_PER_ELEM, K200); 83 at [CHECKERS] U3 step 3 (PCREC_MAX_LOOKAROUND_DFA_CELLS, the lookaround DFA's cells budget, D206); 82 at [COVER-CAP] stage 2 (PCREC_DEFAULT_WINDOW_SEARCH_WIDTH, cover_cap.md §11.2); 81 at [COVER-CAP] stage 1 (the span slice's subset budget retired with the slice, cover_cap.md §3.1); 82 at R-38 K38-2 (PCREC_MAX_REQ_RUN_EMIT retired, span_runs_sheet.md §4.3; restored to the count by lane k382m); 82 at the [RUN-POS-SET] catch-up merge (lane altcatch): both sides took 78 -> 80 with different rows, git kept the shared LA_* pair once; 84 at [UCP] U3 (PCREC_MAX_CHAR_STEP_SETS, PCREC_MAX_CHAR_STEP_ATOMS); 83 at review r4 ucpu3 RULES-9 (PCREC_UCP_NARROW_MAX_INTERVALS retired: every UCP set compiles, the knee routed nothing)
-    ok "[count] --list-limits reports all 84 named rows, exactly the manifest this script carries"
+if [ "$n" -eq 83 ] && [ "$NAMES" = "$EXPECT_NAMES" ]; then   # 83 at [CHECKERS] U3 step 3 (PCREC_MAX_LOOKAROUND_DFA_CELLS, the lookaround DFA's cells budget, D206); 82 at [COVER-CAP] stage 2 (PCREC_DEFAULT_WINDOW_SEARCH_WIDTH, cover_cap.md §11.2); 81 at [COVER-CAP] stage 1 (the span slice's subset budget retired with the slice, cover_cap.md §3.1); 82 at R-38 K38-2 (PCREC_MAX_REQ_RUN_EMIT retired, span_runs_sheet.md §4.3; restored to the count by lane k382m); 82 at the [RUN-POS-SET] catch-up merge (lane altcatch): both sides took 78 -> 80 with different rows, git kept the shared LA_* pair once; 84 at [UCP] U3 (PCREC_MAX_CHAR_STEP_SETS, PCREC_MAX_CHAR_STEP_ATOMS); 83 at review r4 ucpu3 RULES-9 (PCREC_UCP_NARROW_MAX_INTERVALS retired: every UCP set compiles, the knee routed nothing)
+    ok "[count] --list-limits reports all 83 named rows, exactly the manifest this script carries"
 else
     bad "[count] --list-limits reports $n row(s); manifest mismatch — a row was added, removed or renamed. Diff:"
     diff <(printf '%s\n' "$EXPECT_NAMES") <(printf '%s\n' "$NAMES") >&2 || true
@@ -378,8 +377,10 @@ done <<< "$anchored"
 #     `_DEFAULT`/`_NONE` budget pairs, which are 0/-1 request codes meaning
 #     "use the compiled-in default" / "no budget"; the real defaults are
 #     VM_DEFAULT_STEP_BUDGET / VM_DEFAULT_WORK_BUDGET, both IN the table
-#   A CACHE SIZE: STEP_MEMO_SHARE (dfa.c, the step memo's share of the charged
-#     elements; it moves compile time and memory, never an outcome)
+#   THE STEP MEMO'S SIZE (dfa.c): STEP_MEMO_SHARE, its share of the elements a
+#     machine's states hold, and STEP_MEMO_FREE, the size always allowed. They
+#     move compile time and memory; neither the machine nor what the element
+#     budgets are charged reads them, so no outcome does
 #   SCHEMA VERSIONS: PCREC_RXT_WAVE_BUILT (internal.h),
 #     PCREC_ARTIFACT_ABI (emit_dfa.c, [EMIT-VERB] rider, D112 item 2 — the
 #     emitted artifact's abi digit, one value shared by the two sites that
@@ -616,6 +617,7 @@ LC_STACK"
 
 NONLIMIT_ALLOWLIST="PREMUL_DEAD
 STEP_MEMO_SHARE
+STEP_MEMO_FREE
 REG_SEL_ANY
 PCREC_DFA_DEAD
 ISL_SET_NONE

@@ -8,7 +8,7 @@ could see.
 
 ## Files
 
-- **run_resource_tests.sh** — the [M4.7b] K7 pin, now TEN sections (this list itself was stale — missing 1b — until [SIZECAP-CPU]; 1c is [K67]'s; 1d is [DFA-MIN-FAST]'s minimization witnesses, 1 s of CPU each, reach proof S3664; 1e is [VLOOKBEHIND] stage 2's two compile-time growth witnesses, review r146, budget `VLBGROW_CPU` default 1 s; 1f is K193/K200's, the subset construction's work as COUNTS from `PCREC_DFA_BUILD_TRACE`, reach proofs S4827-S4829): 0. **[REVW.U** ...
+- **run_resource_tests.sh** — the [M4.7b] K7 pin, now TEN sections (this list itself was stale — missing 1b — until [SIZECAP-CPU]; 1c is [K67]'s; 1d is [DFA-MIN-FAST]'s minimization witnesses, 1 s of CPU each, reach proof S3664; 1e is [VLOOKBEHIND] stage 2's two compile-time growth witnesses, review r146, budget `VLBGROW_CPU` default 1 s; 1f is K193/K200's, the subset construction's work as COUNTS from `PCREC_DFA_BUILD_TRACE` and the patterns that must keep their DFA, reach proofs S4827, S4828, S4901-S4903): 0. **[REVW.U** ...
 
 ## Env
 

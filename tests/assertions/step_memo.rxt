@@ -4,9 +4,9 @@
 # pre-set once (src/ir/dfa.c step_target); each block below reaches one
 # pre-set over two bytes that differ only in what its memo key must hold: the
 # consumed byte's context (`\b`, `(?m)^`), what a lookbehind has read, what a
-# lookahead still owes. The alternation of 40 words after it is what makes the
-# construction keep the pre-set: a small machine keeps none, which is why no
-# older `.rxt` row could see a key that left one out.
+# lookahead still owes. The alternation of 40 words after it makes the machine
+# wide, so the memo is past its first block and most transitions are answered
+# from it.
 #
 # Generated: python3 tests/lib/p2gen.py tests/assertions/step_memo.gen.py
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
@@ -80,8 +80,8 @@ n "kah00\x0a\x0a"
 m "xa\x0a" 1 2
 ms 1 "xa" 1 2
 
-# What a lookbehind has read: `a` and `c` reach the same threads.
-pattern [ac]b(?<=ab)x|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39
+# What a lookbehind has read: `a`, `b` and `c` reach the same threads.
+pattern [a-c]{2}(?<=ab)x|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39
 features lookaround
 m "abx" 0 3
 n "cbx"
