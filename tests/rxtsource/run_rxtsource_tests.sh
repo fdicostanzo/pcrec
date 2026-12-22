@@ -1244,6 +1244,16 @@ python3 -I "$SCRIPT_DIR/esc_decode.py" "$WORKDIR/esckeys.tsv" \
     < "$PROJ_B12.raw" > "$PROJ_B12" 2> "$WORKDIR/esc_decode.err" ||
     fail "C1: leg B's pattern-esc rows could not be decoded for the A-vs-B diff:
 $(cat "$WORKDIR/esc_decode.err")"
+# K169: `\xHH` is one byte. No corpus block carries a high one, so the decoder
+# is asked directly.
+printf 'k\t1\n' > "$WORKDIR/k169.keys"
+k169=$(printf 'block\tk\t1\tn\td\t"\\\\xc3\\\\xa9a"\n' |
+    python3 -I "$SCRIPT_DIR/esc_decode.py" "$WORKDIR/k169.keys" | cut -f6 | od -An -tx1 | tr -d ' \n')
+if [ "$k169" = "c3a9610a" ]; then
+    pass "C1 esc_decode: a \\xHH high byte decodes to that one byte"
+else
+    fail "C1 esc_decode: \\xc3\\xa9a decoded to bytes $k169, want c3a9610a"
+fi
 # B vs C over leg C's own population: leg B's rows for a head-bearing
 # file (BODY_FILES' complement) are dropped, since leg C never reads one.
 awk -F'\t' 'NR == FNR { head[$0] = 1; next } !($2 in head)' \
