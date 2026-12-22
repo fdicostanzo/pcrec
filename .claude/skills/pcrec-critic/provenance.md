@@ -44,7 +44,7 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - SC-6: r96 k155code; r5 sp1g: saved three per-critic builds; r11 covs1f: a COMMON named a trace switch that never printed
 - SC-7: r96 k155code
 - SC-8: r274: 30-byte patterns reached the retry ladder; r274 F1 was found there in minutes
-- SC-10: r139; r200: one waited 2+ h on boxlock while a critic polled for it; r246; r269: 430 s at 2 jobs without the self-check; a foreground call with it was cut off at 580 s
+- SC-10 (the self-check runs in a pool since 2026-12-21, so r269's `--no-self-check` advice was dropped by the manager): r139; r200: one waited 2+ h on boxlock while a critic polled for it; r246; r269: 430 s at 2 jobs without the self-check; a foreground call with it was cut off at 580 s
 - SC-12: r250 F1: the `zero`/`rep` overrides were load-bearing only on such witnesses
 - SC-13: r232: ~3 min, 6,227 x 4 compiles x 2 encodings; r232 F1, F2
 - SC-14: r198 WITNESS-1; r231

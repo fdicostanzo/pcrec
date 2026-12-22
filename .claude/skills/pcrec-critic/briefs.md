@@ -16,7 +16,7 @@ Read by the coordinator before section 5. COMMON is one file, `R/COMMON.md`; `R`
 ## Denylist and frozen sources
 
 - **BR-9** State denied files as PATHS EXCLUDED from EVERY git diff and grep, not only in one example: a pathspec (`':!memfn/docs/journal.md'`), and for PLAIN grep an `--exclude=` per file, since `grep -r` ignores pathspecs.
-- **BR-10** To deny a plan.md row, locate it by a grep on its tag only (`grep -n '^- \[TAG\]'`); never print its neighbours.
+- **BR-10** To deny a plan.md row, locate it by a grep on its tag only (`grep -nE '^ *- \[TAG\]'`; nested rows are indented); never print its neighbours.
 - **BR-11** Remove denied files with `git -C <clone> rm` or `find <ABSOLUTE dir> ... -delete`; never `rm` over `$(ls glob)`.
 - **BR-12** A ruling whose ONLY record is in a denied ledger (a journal, a responses file): COMMON QUOTES it verbatim, with a ready plain-grep exclude string for that file. Critics read every ruling file via `git show <freeze>:path`, never the live tree.
 
@@ -34,7 +34,7 @@ Read by the coordinator before section 5. COMMON is one file, `R/COMMON.md`; `R`
 ## Findings files and delivery
 
 - **BR-21** Each critic writes scratch ONLY under its own `R/<lens>/`; nobody copies a revision a lens is denied into `R`. The coordinator's notes (process.md, planted checks, suspicions) live in `R/.coord/`, which the denylist names. Files under deliver/ and lanes are INPUTS, never written.
-- **BR-22** Design and arch mode: the coordinator PRE-CREATES each findings file with its headings and a `CRITIC COMPLETE` line the critic writes last, under its own `## End` heading (else an empty held section passes lanecheck). Critics APPEND to it (Edit, or a shell append), never overwrite it with Write. Code mode: the critic CREATES the file with its headings as its FIRST action; say it does not exist yet.
+- **BR-22** In every mode the coordinator PRE-CREATES each findings file with its headings; the critic's last act is a `CRITIC COMPLETE` line under its own `## End` heading (else an empty held section passes lanecheck). Critics APPEND to it (Edit, or a shell append), never overwrite it with Write.
 - **BR-23** Write findings as they come, one append each. Each has an id `<LENS>-n`; CONFIRMED (with a repro: input, command, observed vs expected) or SUSPECTED (what would confirm it); severity (answer / speed / size / maintenance / doc / design); effort; blast radius; file:line or §. A finding against a ruled D-row cites it and argues, or drops.
 - **BR-24** Findings go under `## Findings`, ABOVE `## PROBED-AND-HELD` (which carries case counts) and never under it. Final reply at most 150 words.
 - **BR-25** A failed final reply is EXPECTED for a nested agent and needs no escalation: the CRITIC COMPLETE line is the delivery.
