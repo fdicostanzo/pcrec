@@ -108,6 +108,7 @@ REPRO: n alternatives `[subset of a-j, z]` + the decimal i, inside `(?:..){2}z`,
 MECHANISM: `PCREC_MAX_SUBSET_ELEMS` and `PCREC_MAX_AUTO_DFA_ELEMS` share `subset_charge` (src/ir/dfa.c), which counts a state's elements when the state is stored. About 35 closure steps go into one charged element here, so the 48 M cap allows about 1,700 M steps, 15 s.
 
 CLASS: a budget on what is stored, read as a budget on work (K198 was the same class in altnf.c; K166 is the known memory leak of this same charge). Why K193 is slow inside its budget. A charge on the work moves which patterns fall back to the VM, so the limit's value must be measured again.
+**To measure (r283 F16, 2026-12-22):** the subset-element budget may leave work uncharged in the same way; seen once, confounded, not confirmed.
 
 ## K193 — OPEN (found by lane lmspine's whole-compiler probe, 2026-12-21; no plan row: a bug, D203) — alternatives that nothing factors compile quadratically, 15 s of CPU at 4,000
 
@@ -433,6 +434,7 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 **Witness:** N alternatives of distinct 4-byte characters, `-e utf8`: 0.61 / 3.38 / 24.2 s CPU at N=2000 / 4000 / 8000 (coordinator re-run 0.64 s to 3.65 s at 2000 to 4000, x5.7). `PCREC_MAX_ALTNF_WORK` does not bind at 24 s: the budget misses its own dominant term, the K35 shape (a population nobody counts).
 **SUSPECTED cause (not profiled):** the per-fold hash re-read at src/gen/altnf.c:401-403 inside the sweep at :421-430, and `anf_cls_union` over a growing interval list.
 **Owner ruling that applies:** growth-time-bound ("fix first" for superlinear compile steps); the fix waits for the owner's go. [GROWTH-SWEEP] gains a char-list alternation cell.
+**Second door (r283 F10, 2026-12-22):** the head of an alternation joining a growing class is uncharged and about cubic too (x7.8 per doubling in the owner alone, the critic's figure; whole compiles forced to the VM at 500 / 1,000 / 2,000 branches: 0.70 / 2.4 / 12.9 G instructions, the same before and after lane altbound). Named cause: `pcrec_cpset_add_set` scans from the start for each interval ([CPSET-ADD-QUAD]). A fix placed only in the fold misses it.
 
 ## K159 — FIXED (fix 1ffad2f2c on lane/k159fix, landed on main d912756d1 from lane/k159r81, 2026-11-22; found by the manager's growth sweep 2026-11-21, profiled by lane plusprof 2026-11-22; plan row [K159-PLUS-SUPERLINEAR]) — the width fact's frontier walk runs n+1 steps over an unbounded pattern: compile time is about quadratic in NFA states, so nested `+` compiles about x4.5 slower per level
 

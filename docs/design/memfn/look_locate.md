@@ -3,7 +3,7 @@
 STATUS: PROPOSED rev 5, 2026-12-22 (lane looklocdes5, opus), after reviews r275, r277, r278 and r280. The design steps are done. RM has landed (71e5379cc, r281); no other unit has a build go.
 ARCHITECTURE: `look_locate_arch.md` rev 3 (ACCEPTED); site names S1-S14 and findings F-1 are its own. Two departures: the price of a pair (PAIR, site S8; accepted by main at 2, 2026-12-22) and the needed byte's test (KEEP, site S8 and the start table's PRESENCE slot; accepted by main, r280).
 UNITS: RM (the answer-identical remodel; LANDED), KEEP (a needed byte's early test stays), PAIR (a pair of bytes priced as two searches), SPAN (the lookbehind span), TABLE (the rate table).
-OWNER ANSWERS IN: `table-order`, table (b) (D215 addendum 2); `dense-in-new-byte`, yes (D186 addendum 4). Neither is a build go. One question is written for all units and not yet asked: `pair-and-longer-compare`, at the end.
+OWNER ANSWERS IN: `table-order`, table (b) (D215 addendum 2); `dense-in-new-byte`, yes (D186 addendum 4). Neither is a build go. `pair-and-longer-compare`, yes to all three (D220).
 WAITS ON: KEEP on the owner (the K192 fix has landed). PAIR, SPAN and TABLE on KEEP and on the owner. No unit waits on another design round.
 TREE: **N** = main eeedb8a06 plus the `src`, `cli`, `lib`, `memfn` and test changes of lane/k192fix2 56e4670f8, which contains
 lane/u4merge bdb3c77eb. **M** is rev 1's older tree (no 56e4670f8). A number is from N unless it says M.
@@ -1093,7 +1093,7 @@ Main holds unit 4 and the K192 fix first. Each unit is its own go.
 What was asked was short in three places, and the record should have the right figures. On text of nothing but the new byte, either half is about **400 times** slower (rev 2 said 200 and 280, measured on text that was half that byte). On a real JSON file 7 of 8 everyday JSON lookbehinds run slower, the worst x47 (x46.9).
 How often, for what rev 2 did not give: lookbehinds under `-e utf8`, 61 of 343 slower, mean x0.48; the table, 27 of 1,280 words slower, mean x0.74. The owner was told about the 400 on 2026-12-21. For JSON the record says he was shown x12, on indented JSON; the x47 is a later count, and he has not been given it as an answer to anything.
 
-### Not yet asked: `pair-and-longer-compare`
+### `pair-and-longer-compare`: ANSWERED 2026-12-22, yes to all three (D220)
 
 For all units at once. Every figure in it was counted again on rev 5's build. Final text:
 
@@ -1118,7 +1118,7 @@ For all units at once. Every figure in it was counted again on rev 5's build. Fi
 > A caller can switch each change off, or supply their own rates.
 > **My leaning: yes to all three.**
 
-A yes to 3 is also the D186 exception for KEEP. Main asks for the exception to D212's hold beside it.
+A yes to 3 is also the D186 exception for KEEP. The exception to D212's hold is asked with the build go (`search-choice-go`).
 
 ## Instruments
 

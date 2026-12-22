@@ -81,16 +81,23 @@ shape() {   # relpath bytes  -- prints one finding per line
     if [ "$bytes" -gt "$SHAPE_TARGET" ] && [ "$(limit_for "$rel")" -gt 4096 ]; then
         echo "$bytes bytes, shape target $SHAPE_TARGET"
     fi
+    # ONE git call and no other fork per directory: five forks per file took the whole-tree run over 100 s
+    # at 8,000 files (2026-12-22)
+    local text ign nl=$'\n'
+    text=$(cat "$g")
+    # generated, git-ignored entries (__pycache__, build outputs) are not the guide's files
+    ign=$nl$(for f in "$root/$dir"/*; do printf '%s\0' "$dir/${f##*/}"; done |
+        git -C "$root" check-ignore -z --stdin 2>/dev/null | tr '\0' '\n')$nl
     for f in "$root/$dir"/*; do
         if [ -d "$f" ]; then kind=subdirectory; elif [ -f "$f" ]; then kind=file; else continue; fi
-        f=$(basename "$f")
+        f=${f##*/}
         case $f in CLAUDE.md|NOTES.md) continue ;; esac
-        # generated, git-ignored entries (__pycache__, build outputs) are not the guide's files
-        git -C "$root" check-ignore -q -- "$dir/$f" 2>/dev/null && continue
+        case $ign in *"$nl$dir/$f$nl"*) continue ;; esac
         # whole-token match: not preceded by a name character or '/', not
         # followed by one (a sentence-final '.' is allowed)
-        e=$(printf '%s' "$f" | sed 's/[][\.*^$+?(){}|]/\\&/g')
-        grep -qE -- "(^|[^A-Za-z0-9_./-])$e(\$|[^A-Za-z0-9_.-]|\.(\$|[^A-Za-z0-9_]))" "$g" || echo "$kind not named: $f"
+        case $text in *"$f"*) ;; *) echo "$kind not named: $f"; continue ;; esac
+        # (a quoted part of a bash regex is literal)
+        [[ $text =~ (^|[^A-Za-z0-9_./-])"$f"($|[^A-Za-z0-9_.-]|\.($|[^A-Za-z0-9_])) ]] || echo "$kind not named: $f"
     done
 }
 
