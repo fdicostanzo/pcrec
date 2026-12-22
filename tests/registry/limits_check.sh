@@ -107,6 +107,7 @@ PCREC_MAX_DFA_STATES_TABLE
 PCREC_MAX_TABLE_ENTRIES
 PCREC_MAX_SUBSET_ELEMS
 PCREC_MAX_AUTO_DFA_ELEMS
+PCREC_SUBSET_WORK_PER_ELEM
 PCREC_MAX_LOOKAROUND_DFA_CELLS
 PCREC_MAX_VM_NODES
 PCREC_MAX_VM_REPEAT_COPIES
@@ -377,6 +378,8 @@ done <<< "$anchored"
 #     `_DEFAULT`/`_NONE` budget pairs, which are 0/-1 request codes meaning
 #     "use the compiled-in default" / "no budget"; the real defaults are
 #     VM_DEFAULT_STEP_BUDGET / VM_DEFAULT_WORK_BUDGET, both IN the table
+#   A CACHE SIZE: STEP_MEMO_SHARE (dfa.c, the step memo's share of the charged
+#     elements; it moves compile time and memory, never an outcome)
 #   SCHEMA VERSIONS: PCREC_RXT_WAVE_BUILT (internal.h),
 #     PCREC_ARTIFACT_ABI (emit_dfa.c, [EMIT-VERB] rider, D112 item 2 — the
 #     emitted artifact's abi digit, one value shared by the two sites that
@@ -612,6 +615,7 @@ PCREC_LC_MAX_ALIGN_UNMEASURED
 LC_STACK"
 
 NONLIMIT_ALLOWLIST="PREMUL_DEAD
+STEP_MEMO_SHARE
 REG_SEL_ANY
 PCREC_DFA_DEAD
 ISL_SET_NONE

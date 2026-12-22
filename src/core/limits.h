@@ -167,6 +167,29 @@
  * is 2.2x the number for 1.5x the reach — because the cost is quadratic in
  * the repeat count, not linear.
  *
+ * [K200] PCREC_SUBSET_WORK_PER_ELEM: the same budget's bound on TIME. A
+ * machine that steps many byte classes over wide states does far more work
+ * than it stores (up to one thread test per class per element), and an
+ * element count read as a work bound let `fan 4000` (tests/resource Section
+ * 1f) run 77 s inside the 48 M cap. Each build is charged at least one element
+ * per 32 units of work, a unit being a thread stepped on a class or an NFA
+ * state a closure visited. MEASURED on the dev box (2026-12-22, lane
+ * subsetwide, `--engine=dfa`, CPU to the refusal at the 48 M cap, the widest
+ * shapes found):
+ *
+ *   units per element      16        32        64
+ *   fan 2000 / 4000 / 6000 0.5-0.9 s 1.0-1.4 s 1.8-2.4 s
+ *   K200's repro (4,000)   REFUSED   compiles  compiles
+ *
+ * 32 is the smallest power of two that refuses nothing the element count
+ * alone let compile among the shapes measured, and no pattern of the corpus
+ * or of pcrec-bench comes near the cap because of it (the largest total it
+ * sets there is 8.8 M). The two budgets above keep their values.
+ *
+ * The step memo (K193, src/ir/dfa.c) may hold a sixteenth of the charged
+ * elements, so the memory figures above grow by up to 16%: `a{0,9700}` 218
+ * MB before, 252 MB with it.
+ *
  * [M4.5b] PCREC_MAX_VM_NODES: The VM emitter's own size backstop, and the
  * reason it needs one separate from the NFA cap above: a bounded repeat
  * REPLICATES its body (docs/design/backtracking_vm/engine_m4.md §3.3's RULED reading — `X{m,n}`

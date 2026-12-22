@@ -81,7 +81,7 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 192 MiB cap; sabotage S4793. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197.
 
-## K200 — OPEN (found by lane altbound, 2026-12-22; no plan row: a bug, D203) — the DFA element budgets charge the states kept, not the work of computing them
+## K200 — FIXED (2026-12-22, lane/subsetwide: `work_charge`, src/ir/dfa.c; docs/dev/lanes/subsetwide_report.md. Found by lane altbound, 2026-12-22; no plan row: a bug, D203) — the DFA element budgets charge the states kept, not the work of computing them
 
 REPRO: n alternatives `[subset of a-j, z]` + the decimal i, inside `(?:..){2}z`, `--engine=dfa`: at n = 1,000 / 2,000 / 4,000 the charge is 2.5 / 9.9 / 39.2 M elements while the closure takes 89 / 350 / 1,392 M steps, 0.7 / 2.7 / 12.4 s of CPU (counted with a counter in a scratch build; docs/dev/lanes/altbound_report.md on lane/altbound).
 
@@ -89,13 +89,19 @@ MECHANISM: `PCREC_MAX_SUBSET_ELEMS` and `PCREC_MAX_AUTO_DFA_ELEMS` share `subset
 
 CLASS: a budget on what is stored, read as a budget on work (K198 was the same class in altnf.c; K166 is the known memory leak of this same charge). Why K193 is slow inside its budget. A charge on the work moves which patterns fall back to the VM, so the limit's value must be measured again.
 
-## K193 — OPEN (found by lane lmspine's whole-compiler probe, 2026-12-21; no plan row: a bug, D203) — alternatives that nothing factors compile quadratically, 15 s of CPU at 4,000
+**Fix:** a machine is charged at least one element per 32 units of work (threads stepped plus NFA states its closures visited, `PCREC_SUBSET_WORK_PER_ELEM`; limits.md §3.3.1¶3), on the same count, so the two budgets keep their values. The worst shape found (`fan`, 4,000 overlapping two-byte classes, `--engine=dfa`) ran 77 s inside the cap and is refused after 1.1 s; the repro above still compiles, in 1.3 s (K193's fix). A checker product already charged its stepping (r162); this is that row's general form.
+**Witness rows:** tests/resource Section 1f (`fan 300`, `fan 4000`); sabotage S4829.
+
+## K193 — FIXED (2026-12-22, lane/subsetwide: `step_target`, src/ir/dfa.c; docs/dev/lanes/subsetwide_report.md. Found by lane lmspine's whole-compiler probe, 2026-12-21; no plan row: a bug, D203) — alternatives that nothing factors compile quadratically, 15 s of CPU at 4,000
 
 REPRO: n alternatives opening with distinct overlapping classes (`[qa]0|[qb]1|[qab]2|...`) inside `(?:..){2}z`: 0.82 / 3.1 / 15.1 s at n = 1,000 / 2,000 / 4,000 and 31 / 76 / 283 MB (docs/dev/lanes/lmspine_evidence/sib.py on lane/lmspine).
 
 MECHANISM (profiled on the `(?:..)*z` form): the DFA subset construction (`make_state_plain`, `cont_push`), each state holding up to n positions. Bounded by the automatic DFA work budget, so it is slow, never unbounded.
 
 CLASS: the same cost as [SUBSET-WIDE] (wide literal alternations, about n^1.7); fix the two together, by cost, with a growth-section cell. `a?+` and `a{1,2}` repeated n times (3.0 s at 4,000) are not profiled and may be the same.
+
+**Fix:** most byte classes of most states step to the same few pre-sets, and each was closed again, over the pattern's whole width, twice (once for a `$` the pattern does not have). A transition's pre-set is now closed once per build, and the `$` view only where the machine has a `$`. 4,000 alternatives: 223 to 36 G instructions; the closures walk 2.2 NFA states per stored element where they walked about 85. No machine moves. What is left is quadratic because the ANSWER is: n states of up to n positions each, bounded by the element budget. `a{1,2}` repeated is that case (2.5 states walked per element; 1.4 times fewer instructions); `a?+` repeated was slow through the VM hybrid's prefilter, the same closures (2 to 4 times fewer).
+**Witness rows:** tests/resource Section 1f (counts, not a clock); sabotages S4827, S4828, S4830-S4834.
 
 ## K192 — FIXED (2026-12-21, lane/k192fix, merged 01ced3599: `req_gates_kept` / `emit_req_gates`, src/gen/emit_dfa.c; docs/dev/lanes/k192fix_report.md; review r273's corrections, lane k192fix2. Found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
 

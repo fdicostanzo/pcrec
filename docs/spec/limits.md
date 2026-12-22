@@ -111,6 +111,8 @@
 
 <a id="s3-3-1-p2"></a>[3.3.1¶2] `pcrec --list-limits` reproduces every number (§3.4a).
 
+<a id="s3-3-1-p3"></a>[3.3.1¶3] The element total bounds the construction's time as well as its memory: each machine is charged the state-set elements it stores, and at least one element per `PCREC_SUBSET_WORK_PER_ELEM` (32) units of work, a unit being one thread stepped on one byte class or one NFA state visited by a closure. So a pattern whose machine is small but slow to compute can cross `PCREC_MAX_SUBSET_ELEMS` or `PCREC_MAX_AUTO_DFA_ELEMS` (§3.3.4) with the same diagnostic. The weight has no override; raising the element budget raises the work it allows in proportion.
+
 <a id="s3-3-2"></a>
 #### 3.3.2 The raise-only overrides
 

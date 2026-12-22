@@ -3308,9 +3308,13 @@ static int step_target(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                        const int *pre, const int *prepay, int npre, int gchk,
                        int cons_atom, CloScratch *sc)
 {
-    enum { K_PHASE, K_ATOM, K_GCHK, K_HDR };
+    enum { K_PHASE, K_ATOM, K_NPRE, K_GCHK, K_HDR };
     StepMemo *sm = &sc->steps;
-    const int len = K_HDR + (prepay ? 2 : 1) * npre;
+    /* A step's checker tuple is PENDING: `gchk` is then one sentinel for all
+     * of them, and the tuple is the product's `pend` pairs. The key holds the
+     * pairs. */
+    const int npend = gchk == GCHK_PENDING ? sc->pr->npend : 0;
+    const int len = K_HDR + (prepay ? 2 : 1) * npre + npend;
     if (len > sm->keycap) {
         sm->keycap = len > 2 * sm->keycap ? len : 2 * sm->keycap;
         sm->key = pcrec_arena_alloc(&cx->arena, (size_t)sm->keycap * sizeof(int));
@@ -3318,10 +3322,13 @@ static int step_target(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
     int *key = sm->key;
     key[K_PHASE] = m->phase;
     key[K_ATOM] = cons_atom;
+    key[K_NPRE] = npre;
     key[K_GCHK] = gchk;
     if (npre) memcpy(key + K_HDR, pre, (size_t)npre * sizeof(int));
     if (npre && prepay)
         memcpy(key + K_HDR + npre, prepay, (size_t)npre * sizeof(int));
+    if (npend)
+        memcpy(key + len - npend, sc->pr->pend, (size_t)npend * sizeof(int));
     if (len <= sm->longest) {
         int id = sm->keys.tab[idtab_slot(&sm->keys, key, len)];
         if (id >= 0) return sm->tgt[id];
