@@ -11,6 +11,8 @@ trap 'rm -rf "$T"' EXIT
 export PCREC_TMPDIR="$T/tmproot"   # gestalt appends gestalt/log.tsv; keep fake rows out of the real log
 printf '#!/bin/sh\nexit 0\n' > "$T/uw.quiet"; chmod +x "$T/uw.quiet"
 export GESTALT_UPSTREAM_WATCH="$T/uw.quiet"   # never the real upstream_watch (it would call gh); the upstream cases below override it
+printf 'print("cloud_red: DONE rc=0")\n' > "$T/cr.quiet"
+export GESTALT_CLOUD_RED="$T/cr.quiet"   # never the real cloud_red (gh, ls-remote); its own cases below override it
 pass=0 fail=0
 ok()  { echo "PASS: $*"; pass=$((pass+1)); }
 bad() { echo "FAIL: $*"; fail=$((fail+1)); }
@@ -304,6 +306,53 @@ plant="$here/gestalt.plant.$$"; sed 's/groups.setdefault(key,/groups.setdefault(
 [ "$(cmp -s "$plant" "$here/gestalt"; echo $?)" = 1 ] || bad "pollers plant did not change the script"
 o=$(G2 GESTALT_PROC="$pd" PATH="$T/ghok:$PATH" "$TO" 20 bash "$plant" 2>&1 | kinds); rm -f "$plant"
 [ "$o" = pollers ] && ok "pollers: the plant without grouping goes red (fires on different loops)" || bad "pollers plant not caught: [$o]"
+# cloud-red: a fake gh answers the cloud-test.yml run list from a fixture; heads = what origin still has
+mkdir -p "$T/crgh"; printf '#!/bin/sh\ncase "$*" in *cloud-test.yml*) cat "%s/runs.json" ;; *) exit 1 ;; esac\n' "$T/crgh" > "$T/crgh/gh"; chmod +x "$T/crgh/gh"
+crfix() { # ROW...: "ID|owner/kind/name|status|conclusion|HH" (2026-12-21 HH:00Z); every branch stays on origin
+    local r id br st co hh sep=""; : > "$T/crgh/heads"
+    { printf '['; for r in "$@"; do IFS='|' read -r id br st co hh <<< "$r"
+        printf '%s{"databaseId":%s,"headBranch":"cloud/%s","status":"%s","conclusion":"%s","createdAt":"2026-12-21T%s:00:00Z"}' "$sep" "$id" "$br" "$st" "$co" "$hh"; sep=,
+        printf 'abc\trefs/heads/cloud/%s\n' "$br" >> "$T/crgh/heads"; done; printf ']'; } > "$T/crgh/runs.json"; }
+crnow=$(date -d '2026-12-21T12:00:00Z' +%s)
+cr() { # [SCRIPT]: cloud_red's output for owner main over the fixture
+    PATH="$T/crgh:$PATH" CLOUD_RED_NOW=$crnow CLOUD_RED_ACK="$T/crgh/ack" CLOUD_RED_HEADS="$T/crgh/heads" \
+        "$TO" 20 python3 -I "${1:-$here/cloud_red}" --owner main 2>&1 | grep -v '^cloud_red: DONE'; }
+RED1='11|main/test/aaa|completed|failure|07'
+rm -f "$T/crgh/ack"
+crfix "$RED1"
+[ "$(cr)" = "cloud-red: 1 failed cloud run(s), oldest 5h: test/aaa (11)" ] && ok "cloud-red: a failed run is named with count and age" || bad "cloud-red red: [$(cr)]"
+crfix "$RED1" '12|main/test/aaa-b|completed|success|08'
+[ -z "$(cr)" ] && ok "cloud-red: a later -b re-run of the same kind hides it" || bad "cloud-red superseded: [$(cr)]"
+crfix "$RED1" '12|main/test/aaa-merged|completed|success|08' '13|main/mech/aaa-b|completed|success|09' '14|kit/test/aaa|completed|failure|07'
+case $(cr) in "cloud-red: 1 failed"*"test/aaa (11)") ok "cloud-red: another lane name, another kind and another owner do not touch it" ;; *) bad "cloud-red not-superseded: [$(cr)]" ;; esac
+crfix "$RED1" '12|main/test/aaa|completed|success|08'
+[ -z "$(cr)" ] && ok "cloud-red: a later green run of the same branch hides it" || bad "cloud-red same branch: [$(cr)]"
+crfix '11|main/test/aaa|completed|cancelled|07' '12|main/test/bbb|completed|timed_out|08' '13|main/test/ccc|in_progress||09'
+[ "$(cr)" = "cloud-red: 2 failed cloud run(s), oldest 5h: test/bbb (12), test/aaa (11)" ] && ok "cloud-red: cancelled and timed out are red, newest first; a running one is not" || bad "cloud-red cancelled: [$(cr)]"
+crfix "$RED1"; : > "$T/crgh/heads"
+[ -z "$(cr)" ] && ok "cloud-red: a branch gone from origin is hidden" || bad "cloud-red gone: [$(cr)]"
+crfix "$RED1"
+CLOUD_RED_ACK="$T/crgh/ack" bash "$here/gestalt" --cloud-ack 11 "known flake" >/dev/null 2>&1; rc=$?
+[ "$rc" = 0 ] && grep -q "^11	[0-9]*	known flake$" "$T/crgh/ack" && [ -z "$(cr)" ] && ok "cloud-red: --cloud-ack records the run and hides it" || bad "cloud-red ack rc=$rc [$(cr)]"
+CLOUD_RED_ACK="$T/crgh/ack" bash "$here/gestalt" --cloud-ack 11 >/dev/null 2>&1; rc=$?
+[ "$rc" = 64 ] && [ "$(wc -l < "$T/crgh/ack")" = 1 ] && ok "cloud-red: an ack without a reason is refused" || bad "cloud-red ack without reason: rc=$rc"
+rm -f "$T/crgh/ack"
+o=$(PATH="$T/bin:$PATH" GESTALT_CLOUD_RED="$here/cloud_red" "$TO" 20 bash "$here/gestalt" 2>&1 | grep '^cloud-red:')
+[ "$o" = "cloud-red: unavailable (gh run list failed)" ] && ok "cloud-red: gh failing prints unavailable on the default output" || bad "cloud-red gh failing: [$o]"
+printf 'raise SystemExit(3)\n' > "$T/cr.dead"
+o=$(GESTALT_CLOUD_RED="$T/cr.dead" "$TO" 20 bash "$here/gestalt" 2>&1 | grep '^cloud-red:')
+[ "$o" = "cloud-red: unavailable (scripts/cloud_red failed)" ] && ok "cloud-red: a helper with no verdict prints unavailable" || bad "cloud-red dead helper: [$o]"
+# plants: each rule removed from a copy must change the answer the case above asserts
+crplant() { # LABEL SED ROW...
+    local label=$1 ed=$2 p="$here/cloud_red.plant.$$" a b; shift 2
+    crfix "$@"; a=$(cr); sed "$ed" "$here/cloud_red" > "$p"; b=$(cr "$p")
+    if cmp -s "$p" "$here/cloud_red"; then bad "cloud-red plant '$label' changed nothing"; elif [ "$a" != "$b" ]; then ok "cloud-red plant '$label' goes red"; else bad "cloud-red plant '$label' not caught: [$b]"; fi
+    rm -f "$p"; }
+crplant "no supersede rule" 's/return a != b and/return False and/' "$RED1" '12|main/test/aaa-b|completed|success|08'
+crplant "cancelled read as green" 's/("success", "skipped")/("success", "skipped", "cancelled")/' '11|main/test/aaa|completed|cancelled|07'
+printf '11\t0\tx\n' > "$T/crgh/ack"
+crplant "ack file ignored" 's/and x\[3\] not in done/and True/' "$RED1"
+rm -f "$T/crgh/ack"
 # the log line is written on a silent run too
 [ -s "$T/tmproot/gestalt/log.tsv" ] && ok "log.tsv written" || bad "log.tsv missing"
 echo "gestalt.test: $pass pass, $fail fail"

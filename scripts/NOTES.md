@@ -202,3 +202,10 @@ Transition window (QMON-5): the fix protects only worktrees that CONTAIN it. A l
 
 - The Checkers line of CLAUDE.md formerly read "one item at a level, item grep, `--work`, `--over-cap`; the profile table; docs/dev/doc_format.md" for `entry` + `doc_profiles.py`.
 - `check_claudemd_size.sh` (D209): besides the size caps (root 20 KB, hot-path guides 4 KB, other guides 12 KB) it checks guide SHAPE. For guides listed in its CONVERTED table a shape violation FAILS: no NOTES.md pointer when a NOTES.md exists in the directory; over the 6144-byte target; a file of the directory not named in the guide. For every other guide the same findings are WARNINGS (unconverted guides do not red the suite). A guide is added to CONVERTED in the commit that converts it. Self-test: tests/claudemd_size/run_claudemd_size.sh.
+
+## gestalt cloud-red (cloudalert, 2026-12-21)
+- The owner asked whether failed cloud runs show in gestalt; only main's CI did. `scripts/cloud_red` (its header has the rules) is the row.
+- `cloudrun --prune` deletes the branch of every finished run, red ones included, so a prune also clears the row: acknowledge or fix before pruning.
+- Only `cloud/<owner>/` for the gestalt `--owner` (main|kit|pred): a branch whose owner segment is a lane name shows to nobody.
+- Only the newest 200 runs of cloud-test.yml are read.
+- First run listed 57 old failures for main (19 days): none acknowledged or pruned yet.

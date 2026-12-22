@@ -1322,7 +1322,10 @@ stages never go to the cloud) and the cross-check while the cloud kinds are youn
 `make lint`); `axes` = `axes`; `san` = `ubsan` + `asan`; `mech` = the `mech` kind (the sabotage matrix, 20 shards of S-ids through the
 same `tests/mech/run_sabotage_matrix.sh`, each row still `git archive HEAD` of the pushed commit; per-row seconds in `units.tsv`;
 a shard is red unless the driver's `== mech run COMPLETE: N rows` trailer counts exactly its rows and the driver exited 0);
-`recidentity` = one shard, `make test-recursion-identity` (full-history checkout, so the pins resolve). `alloc` moved INTO
+`recidentity` = `make test-recursion-identity` (full-history checkout, so the pins resolve), FIVE shards, one per unit of the runner
+(`--list-units`: the four engine arms, and `linkage` with the elision control), picked by `RECURSION_IDENTITY_SHARD=K/N`, which refuses
+an N that is not the unit count; `tests/ci/cloud_recid_check.sh` is its population check ([CLOUD-WALL], 2026-12-21: one shard took
+48 m on run 50940288385 and passed its 60 m wall on run 50909159985; per unit 4-15 m in those two logs). `alloc` moved INTO
 `make test` as `test-alloc`: what it checks (every forced allocation failure in `pcrec_compile` is diagnosed, never an abort) does not
 depend on the compiler's opinion; `strict` and `lint` stay opt-in (R5-Q1: a newer gcc's opinion must not fail a stranger's `make test`)
 and run in the cloud `test` kind's extra shard only. INFRA vs RED: a shard whose test step passed and whose artifact upload failed

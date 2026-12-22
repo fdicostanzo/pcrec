@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # gestalt -- one-shot, read-only status of the box and its sessions, for the manager heartbeats.
 #   scripts/gestalt [--owner main|kit|pred] [--all]
+#   scripts/gestalt --cloud-ack RUN_ID REASON..   mark a failed cloud run dealt with (the only write beside the log), then exit
 # DEFAULT OUTPUT = only the lines whose THRESHOLD ROW holds (the table "ROWS" near the end; Frank 2026-11-10:
 # "only output items that pass threshold so that you're not considering noise"). When none holds it prints
 # NOTHING (not even the DONE line); exit 0 either way. `--all` prints every NON-EMPTY line (a row whose line is empty prints nothing), then the DONE line.
 # Threshold rows: load (load1 > nproc), session (a registered role with no live session), disk (a filesystem
 # >= 85%), context (the OWNER's own session > 80% of its compaction point; Frank 2026-11-12), ci (latest main run not success, or
-# gh unavailable; a cancelled-latest prints as completed/cancelled), queue (box idle while a ready job waits),
+# gh unavailable; a cancelled-latest prints as completed/cancelled), cloud-red (a failed cloud/<owner>/ run nobody has
+# dealt with, or gh unavailable), queue (box idle while a ready job waits),
 # idle-held (a hand `boxlock run` holder alive while load1 stayed < 1.5 across two readings >= 60 s apart),
 # docs (a pair-form tracker index over its soft cap, or the accessor unavailable: `scripts/entry --over-cap`, D192).
 # summary (a summary drifted, a FRESH.md entry past 21 days, or the summary lint RED: `scripts/summary_lint.py --drift`).
@@ -43,6 +45,8 @@
 #   git       main tree: branch, +ahead/-behind, modified/untracked counts (names if <= 3), HEAD sha + age;
 #             pcrec-bench as a compact suffix
 #   unread    monitor lines waiting for main, kit and pred (scripts/monread OWNER --peek: the cursor is NOT moved)
+#   cloud-red   the OWNER's failed cloud runs that are not superseded by a re-run (-b, -r2 ..), not gone from origin and not
+#             acknowledged: count, oldest age, KIND/NAME (run id); scripts/cloud_red (its header has the rules)
 #   cloud-slow  an in-progress cloud shard running past min(2x its kind's measured time, the midpoint of measured and its step limit) (no measured time, or measured >= the step limit: half the step limit; r178 ruling 2, r178b ruling 3): `cloud-slow: RUN shard K/N running Xm (measured Ym)`; scripts/cloud_slow; silent otherwise
 #   docs      pair-form tracker indexes over their soft cap (`scripts/entry --over-cap`, one line, `timeout 2`); empty = no line
 # --owner puts that owner's unread count first, marked `*`. Never kills, never takes the box lock, writes
@@ -52,6 +56,7 @@ main=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-d
 [ -d "$main/worktrees" ] || main=$(cd "$here/.." && pwd)
 owner=main
 all=0
+if [ "${1:-}" = --cloud-ack ]; then shift; exec python3 -I "$here/cloud_red" --ack "$@"; fi
 while [ $# -gt 0 ]; do
     case $1 in
         --owner) owner=${2:-main}; shift ;;
@@ -64,6 +69,8 @@ case $owner in main|kit|pred) ;; *) owner=main ;; esac
 trap '[ "$all" = 1 ] && echo "gestalt: DONE rc=0"; exit 0' EXIT
 TO=timeout
 now=$(date +%s)
+# cloud-red takes a gh call and an ls-remote (~3 s): started here, read at its section below
+exec 8< <($TO 35 python3 -I "${GESTALT_CLOUD_RED:-$here/cloud_red}" --owner "$owner" 2>/dev/null)
 
 fmt_age() { # seconds -> 45s / 12m / 3h
     local s=$1
@@ -292,6 +299,13 @@ if [ -n "$ci" ]; then
     L_ci="ci: ${1%/} $(fmt_age $((now - ts))) ago"
     case ${1%/} in completed/success|completed/skipped|in_progress*|queued*|waiting*|pending*) ci_bad=0 ;; *) ci_bad=1 ;; esac
 else L_ci="ci: unavailable"; ci_bad=1; fi
+
+# --- cloud-red: failed cloud runs of OUR branches that nobody has dealt with (scripts/cloud_red, started at the top). A crash
+# or a timeout leaves no trailer: `unavailable`, never green.
+L_cloudred=$(cat <&8); exec 8<&-
+if [ "$(printf '%s\n' "$L_cloudred" | tail -n 1)" = "cloud_red: DONE rc=0" ]; then
+    L_cloudred=$(printf '%s\n' "$L_cloudred" | grep -m1 '^cloud-red:')
+else L_cloudred="cloud-red: unavailable (scripts/cloud_red failed)"; fi
 
 # --- cloud-slow ([CLOUD-SLOW]): an in-progress cloud shard past min(2x measured, midpoint of measured and the step limit), else half the step limit (r178 ruling 2); scripts/cloud_slow
 L_cloudslow=$($TO 25 python3 -I "${GESTALT_CLOUD_SLOW:-$here/cloud_slow}" 2>/dev/null | head -1)
@@ -534,6 +548,7 @@ context      | [ -n "$ctxhot" ]                   | L_context
 subscription | false                              | L_subscription
 git          | false                              | L_git
 ci           | [ "$ci_bad" = 1 ]                  | L_ci
+cloud-red    | [ -n "$L_cloudred" ]               | L_cloudred
 cloud-slow   | [ -n "$L_cloudslow" ]              | L_cloudslow
 unread       | false                              | L_unread
 idle-held    | [ -n "$idleheld" ]                 | L_idleheld
