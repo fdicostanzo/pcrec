@@ -1,6 +1,6 @@
 # [LOOK-LOCATE] + [UTF8-RATE] search a span by its rarest byte, and a UTF-8 rate table: architecture note
 
-STATUS: DRAFT rev 3 (lane looklocarch3, sonnet, 2026-12-21), revised from reviews r268
+STATUS: ACCEPTED 2026-12-21 (the manager) at rev 3 (lane looklocarch3, sonnet), revised from reviews r268
 (docs/dev/reviews/2026-12-21-r268-looklocate.md) and r271 (docs/dev/reviews/2026-12-21-r271-looklocate2.md). No build go.
 FORM: full   (trigger: 8 existing decision sites change (S1-S5, S10, S11, S13); mechanisms added: a choice made once the engine and the machine are known, between two candidate runs; a second block in the default analysis)
 TREE: `T=2e72a94bc` (lane/looklocarch2 = this note plus main 7681e1bd0; its `src`, `cli`, `lib` and `memfn` are main's).
@@ -508,6 +508,9 @@ proposed row. (3) [LOOK-STARTSET], on its own trigger.
 11. The spec hunks: for the table, question 4's list; for the run, facts_listing.md §4.1.2 and match_api.md §6.3.7
     (`REQ_BYTE`, `REQ_RUN` and `REQ_HANDOFF` values move; e.g. `(?<=foobarbaz)x.{0,3}quux` 113 to 120 if made wide),
     and tuning.md for the two off switches.
+12. (S4) `emit_unanchored` (src/gen/emit_dfa.c) raises an internal error when a VM artifact's pre-scan keeps a re-entry
+    site at K < 0; its comment rests on the row being declined there (`req_k_reentry_sound`; that machine is never
+    primed). The wide run brings K < 0 to more patterns: the span unit shows the decline still covers each of them.
 
 ## Open questions for the owner
 
