@@ -116,8 +116,11 @@ bb377c05f267fe808bdba4cc33eab69a4131fcef	refs/heads/cloud/main/test/k192fix
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 - Last ruling applied: R-1 (2026-12-21): nothing of this lane's runs on the box from 01:00 to 03:00. No job is left queued on the box.
 - Everything is committed on lane/k192fix; nothing is merged. Cloud verdicts were not waited for.
 - For the merge: re-pin (A)/(B) in `tests/codegen/run_recursion_identity.sh` to the merge commit; K192's entry says "pending merge".
 - For the manager to decide: file the hybrid prefilter re-run as a new entry (Sibling sites).
+- Not run to the end: the identity gate's nocaptures setting (Checks). The brief did not ask for it; the landing's re-pin runs it anyway if the manager runs that gate.
 - Sabotage ids S4770-S4776 are unused.
