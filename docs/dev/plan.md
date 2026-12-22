@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
-  status (2026-12-22): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). pair-and-longer-compare: yes to all three (D220). KEEP, PAIR, SPAN, TABLE, in that order, wait on the build go (search-choice-go)
+  status (2026-12-22): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). pair-and-longer-compare: yes to all three (D220). BUILD GO for KEEP, PAIR, SPAN, TABLE, in that order (D221); KEEP building, lane keepbyte
   trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   Architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1.
@@ -60,7 +60,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-14): U3 step 4 (lookaround default flip) LANDED at merge 0ee804f35 (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
-  next: U7 (`A & B`, `A & ~B`): design rev 3 merged (docs/design/checkers/span_row.md; r266, r270, r272); the size question is settled (D219, no limit of its own; 8 of 13 programs of 4-6 filters stay refused); waits for the owner's build go. U4 needs re-sizing. Order: D212 add. 1
+  next: U7 (`A & B`, `A & ~B`): design rev 3 (docs/design/checkers/span_row.md); no size limit of its own (D219). BUILD GO for U7a to U7e (D222); U7a starts after lane subsetwide lands. U4 needs re-sizing. Order: D212 add. 1
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
   2026-12-07 record: U2e-2 complete; U2f CLOSED 34a4e4412 (tests/checkers_d27: 142,586 D27 cells, 0 wrong vs libpcre2 in both modes; found K177, K178, both fixed; review r187). Lever-only, default byte-identical. U3 steps 1-3d landed; step 4 (the flip) STARTED 2026-12-13, lane u3flip.
   NOTE (2026-12-05, r175 GENERAL-4): U3 prerequisites (the default flip): r161 rep 10's moved fallback artifact + its instructions:u figure; a size policy (product artifacts x3-x13 the VM's on heavy rows); the island refusal wording (D174); rev-end vs unanchored cost with a `-fno-rev-end` arm; LANDING-DELETE-OR-PROVE (CLOSED 2026-12-07, lane landproof: decline kept, theorem refuted on primed machines); r188 F7 the `pinned` assert (CLOSED 2026-12-07, lane pinproof: decline kept, premise refuted on primed machines, the assert reads the primed fact) and cover-entry settled first; a public deny + its spec section; the carried rows naming the flip. Record: docs/dev/reviews/2026-12-05-r175-u2e2b6.md
@@ -550,7 +550,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   ruling: owner 2026-12-15 utf8-table-form: "fixed table 30%. Since its almost a config change, perhaps we get bench to run the utf with a variety of fixed utf freq tables. I'm curious if there are unintended changes" (the pattern rule is not built)
 - [UTF8-LANG-TABLES] STATE:started — built-in byte-rate tables per language or script, chosen by name (`--analysis`)
   filed: 2026-12-21 owner ("if someone is using chinese, they need a different freq table. i believe it is an item to create special tables like that"); no earlier row was found
-  status (2026-12-21): GO (D215: public-domain text only, committed, deterministic counting); lane langtext collects the text and measures the tables; Common Voice (CC0) is the main source, Tatoeba's CC0 part covers few languages
+  status (2026-12-22): lane langtext2 delivered at fd91b8a7f (r276 answered), no sentence text stored (D215 add. 3). Built in: korean, russian, greek, tamil, thai, czech, and persian (D223); spanish, german, burmese stay out for now. Lands after TABLE
   trigger: the [UTF8-RATE] default has landed (it sets what a language table must beat) and the owner's word
   refs: [UTF8-RATE]; [BENCH-WITHDATA]; docs/spec/findings.md §6; docs/design/findings/design.md
   Settle first: which languages; text sources with a license that allows counts (Unicode's own data gives characters, not how often they are used); held-out text per language to judge each table; the default stays general.
@@ -2137,6 +2137,18 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   note (Frank 2026-11-09): UTF-8 needs its OWN rate data, never the byte table borrowed; a default is tricky because UTF-8 text is used in many different ways. Seen at R1's rate tie (`\Gcat\Kdog`: byte picks dog by rate, utf8 has no rate so the next decider picks cat; one rule, different data, no encoding branch).
   ruling (Frank 2026-11-09): the DEFAULT -e utf8 rate set is a labelled BEST GUESS built from (1) the ASCII half of the byte default table and (2) structural knowledge of the upper bytes: continuation bytes 0x80-0xBF, 2/3/4-byte lead bytes 0xC2-0xDF / 0xE0-0xEF / 0xF0-0xF4 increasingly rare, 0xC0 0xC1 0xF5-0xFF zero (never in valid UTF-8; exact under a UTF check). It is a declared default with its provenance stated (UNMEASURED label, no presumed precision), replacing today's NONE. LANGUAGE-SPECIFIC sets (letters, scripts) are a SEPARATE item, not this row. Still filed, not scheduled; supersedes the cpfreq-only framing above where they conflict. Effect to expect when built: utf8 rate ties among ASCII runs then break like the byte build's (`\Gcat\Kdog` both dog; K50 UNDECLARED row retires).
   ruling (Frank 2026-11-09, 2): NO TWO BYTES SHARE A FREQUENCY unless both are zero: every nonzero byte gets a distinct rate, so a rate tie between different bytes never reaches the next decider (a deterministic, declared order within the guess).
+- [JSON-RATE-TABLE] STATE:not-started — a built-in byte-rate table for JSON text, chosen by name (`--analysis`)
+  filed: 2026-12-22 owner, an OBSERVATION answering search-choice-go (D221): "One could use a json freq table"
+  status (2026-12-22): not designed, not counted. SPAN makes 6 of 8 JSON lookbehinds slower (x47 at worst): the default table rates `"` rare, and it is 12.8% of the JSON file measured
+  next: after SPAN lands: a source by D215's rules, counts, then the eight JSON lookbehinds with and without it
+  refs: src/findings/log.rxt and weblog.rxt (the two built-in tables today); [UTF8-LANG-TABLES]; docs/dev/lanes/looklocdes5_evidence/results5.txt; JSON structure mixed with a language's letters is the per-kind `include` question
+- [ANALYSIS-SPAN] STATE:not-started — an analysis that holds for one part of a pattern: pattern syntax plus an option flag
+  filed: 2026-12-22 owner, unscheduled: "I may have mentioned this. A pattern syntax and option flag that allows an analysis that is true for a span. (Illustrative:)  (?&persian)blah"
+  status (2026-12-22): an idea, not designed; no earlier record found. The spelling is illustrative: PCRE2 already reads `(?&name)` as a call to the group of that name
+  next: the owner's word
+  refs: [FIND-MIX] (rates of one mixed text); [UTF8-LANG-TABLES]; [JSON-RATE-TABLE]; docs/design/memfn/look_locate.md (the per-position score, 2026-12-21, notes only)
+  Meaning (owner, 2026-12-22): "Persian relates to the subject. The idea is so you can have json contain Persian subject." The analysis describes the subject's text at that part, inside a file of another kind.
+  To settle in a design: how a byte of the tagged part is compared with a byte outside it when one search runs over the whole file.
 - [FIND-MIX] STATE:not-started — WEIGHTED MIXTURE of findings data
   filed: 2026-09-28 Frank
   status (2026-09-28): not started; FILED by Frank 2026-09-28, eighty-fourth session, D125: filed, UNSCHEDULED; pairs with [FIND-UTF8-DEFAULT]

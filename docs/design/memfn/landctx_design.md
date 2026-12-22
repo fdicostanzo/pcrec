@@ -1461,7 +1461,7 @@ Each with a recommended answer. Q-1, Q-2, Q-3, Q-4, Q-7, Q-9 and Q-10 are main's
   |---|---|---|---|---|---|---|---|
   | (next) | the kit's below-candidate CORE bound and signed-offset index, one writer each (R-55 landctx rev 3, Q-7) | One question, one primitive | window_text.c `wf_lower` onto `kit_back_bound`; generic.c `at` onto window_text.c `wf_at`; `wf_pos_test`'s floor half named a non-member; [r253 PFX-5] the MEMBERSHIP family's three choosers over the leaf `kit_set_test` (window_text.c `wf_member_of`, generic.c `member_test`, ofsskip.c `set_at` = verify_chain's own) NAMED, unified only if their table sources (plan, pcrec's member hook, `table_ref`) take one shape | the next change that edits window_text.c or generic.c under a mapped architecture note | XS, byte identity (emit_sweep both bases) | 1 bound spelling, 1 index spelling | open |
 
-- Q-8 (main, to the OWNER) [r252 F17]: D198's revisit trigger FIRES on this design ("General form and unlocks").
+- Q-8 ANSWERED 2026-12-22 (D224: no, all 8 positions stay, hull included) (main, to the OWNER) [r252 F17]: D198's revisit trigger FIRES on this design ("General form and unlocks").
   Does the owner's N (a) ("if the span exceeds N positions, the hull is not needed") apply to (b)'s filter? The first
   form checks every stated position to MF_MAX_BACK, hull included (D212: no narrowing before the owner). Data for the
   question: the kit card's per-position-bits columns (0 / low / high) and hold-rate columns, and (b)1's verdict. No
