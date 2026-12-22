@@ -151,9 +151,25 @@ CLASS: K198's, K200's and K204's (work a limit does not see). FIX SHAPE, to be c
 - The automaton was built again for the body of every enclosing loop. A nest is now settled from the inside out: a body no build can settle (two ends, over 256 positions, a kind it cannot model) makes every body around it one too, because positions and pairs are only ever added (`P->hard`).
 - The continuation summary folded each inner loop again at every level. An item with no zero-width gate in it is its FIRST, which the walk already has.
 
-Same class, found on the way: `a+` before n DIFFERENT gates that can all be skipped (`(?:(?<=[xy])|)`...) cost n cubed, because every link copied the next one's gate list. The links share it now, and `PCREC_MAX_POSS_GATES` (4,096) bounds it. Past the bound the quantifier keeps its backtracking; an artifact within the default size limits holds about 1,800 gates, so only raised size limits reach it. n = 200 / 400 / 800, the pass alone: 178 / 1,557 / 12,698 M before.
+Same class, found on the way: `a+` before n DIFFERENT gates that can all be skipped (`(?:(?<=[xy])|)`...) cost n cubed, because every link copied the next one's gate list. The links share it now, and `PCREC_MAX_POSS_GATES` (4,096) bounds it. Past the bound the quantifier keeps its backtracking, an atomic group its cut. The DEFAULT size limits do not keep a pattern under it (corrected by r299 F4): gates in a `{0}` or DEFINE body are listed and never emitted, and 4,097 of them fit in 65,000 characters. There 380 loops kept their frames and the artifact was refused for size, and an atomic group sent the pattern to the VM. No answer moves. n = 200 / 400 / 800, the pass alone: 178 / 1,557 / 12,698 M before.
 
 Instructions, n = 30 / 60 / 120 / 240: 38 / 70 / 138 / 296 M, x1.84, x1.97, x2.14 per doubling (base 62eb9066f: 202 / 2,516 / 38,329 M at the first three). What is left in the pass is nodes times nesting depth, and PCREC_MAX_GROUP_DEPTH (250) bounds the depth.
+
+**Review r299, fixed by lane possquadfix.** The first fix made one shape 7 times slower and left the same defect (work done again for every loop around it) at three more sites of the file:
+- `gk_link` read the successors before asking whether there is a predecessor, so `\b` paid for the 240 positions behind it at every level. It returns first now.
+- A group's gate summary and a node's FIRST were folded once per loop around them; the fold of a caseless reference was the dear part of the second. Both are kept on the node now (`NodeRec`).
+- Joining two gate lists compared every pair, at every level between them. Equal gates are one cell now (`pg_intern`) and a join reads each list once.
+
+Whole-compile instructions, G, in a DEFINE under 240 levels:
+
+| body | n | 62eb9066f | 7de1957d7 | now |
+|---|---|---|---|---|
+| n `\b` and 120 two-byte branches | 4,000 / 8,000 / 16,000 | 4.15 / 7.96 / 15.6 | 31.0 / 61.9 / 123.6 | 1.23 / 2.34 / 4.56 |
+| n different lookbehinds | 1,000 / 2,000 / 4,000 | 7.63 / 19.3 / 64.7 | 5.46 / 20.3 / 78.7 | 0.12 / 0.15 / 0.21 |
+| n lookbehinds inside, n others after the nest | 500 / 1,000 / 2,000 | 119 / over 4.5 GB / - | 5.18 / 19.8 / 77.8 | 0.08 / 0.12 / 0.19 |
+| n caseless `\1`, utf8 with ucp | 1,000 / 2,000 / 4,000 | 54.0 / 107.9 / 215.8 | 27.0 / 54.1 / 108.1 | 0.14 / 0.27 / 0.52 |
+
+Checks: section 1h (seven growth cells, the limit's two sides), k206.rxt, tests/possessify sections 11 and 12; sabotage S5033-S5036, S5039, S5040.
 
 Checks: tests/resource section 1h, tests/possessify/k206.rxt, tests/possessify section 12; sabotage S4971, S4972, S4978, S4979.
 
@@ -446,10 +462,11 @@ CLASS: an uncharged per-state store (a sibling of K7's budget and of K165 / [REF
 The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 call targets. The header's "SCC-condensed" fixpoint claim and the "the parser bounds" premise (callgraph.c, postresolve.c) are false. CLASS: a whole-graph fixpoint over a call graph without its SCC condensation; fix shape: reverse topological order over the condensation, iterating only inside a nontrivial SCC (the same shape r124 rules for [VLOOKBEHIND] stage 2's followed column). Rides the growth sweep. Repro and numbers: docs/dev/reviews/2026-12-01-r124-vlb5/COMPLEXITY.md. Also (r127 PLAN): callgraph.c's opaque `minw` term, whose comment states the wrong safe direction (r127 COST-5).
 **Addendum (lane earlyrefuse, 2026-12-21): the cubic terms are gone.** The Warshall closure is deleted (the condensation answers cycle and order), and splice eligibility is one callees-first pass with its budget decided by one sort. 8,000 targets in one ring no longer build a matrix. Left OPEN for the fixpoint rounds inside one nontrivial component (`cg_loop`), quadratic at worst.
 
-## K165 — OPEN (found by review 2026-12-01 r124 vlb5, COMPLEXITY-4, by measurement; filed by the manager; no plan row: a bug, D203) — possessify's K93 call-site fixpoint is O(T*N) in time and arena memory
+## K165 — FIXED 2026-12-22 (memory: lane earlyrefuse; time: lane possquad, with K210) (found by review 2026-12-01 r124 vlb5, COMPLEXITY-4, by measurement; filed by the manager; no plan row: a bug, D203) — possessify's K93 call-site fixpoint is O(T*N) in time and arena memory
 
 1.78 GB of arena on a refused 60 KB pattern, all spent before the refusal. CLASS: work done before a size refusal (sibling of K151 and of [REFUSE-EARLY]); fix shape: a size bound checked before the fixpoint, or a fixpoint whose memory does not scale with T*N. For [GROWTH-SWEEP]. Repro and numbers: docs/dev/reviews/2026-12-01-r124-vlb5/COMPLEXITY.md.
 **Addendum (lane earlyrefuse, 2026-12-21): the MEMORY half is fixed.** The context-only walks built a continuation chain nothing reads; they build none now: a ring of 2,000 calls 382 MB to 7 MB (row in tests/thread/run_compile_stack.sh's MEMORY arm). Left OPEN for the TIME, still O(T*N): a ring of 4,000 calls (92 KB) takes 6 s and one of 8,000 28 s before its refusal. Fix shape: re-walk only the groups whose context grew, callers first.
+**Fixed: this is K210's defect under an older number.** One context walk and `cc_solve` replace the fixpoint (K210's entry). The ring `(a(?2)?)(a(?3)?)...(a(?1)?)`, whole compile: 1.24 / 4.65 / 17.98 G instructions at 500 / 1,000 / 2,000 calls before (62eb9066f), 0.16 / 0.32 / 0.63 G now; review r299 measured 70.7 G against 1.26 G at 4,000. Checks: K210's.
 
 ## K163 — FIXED at [ARENA-SCOPES] F4 (lane f4, 2026-11-27; CONFIRMED by the census C0(d), lane arenabuild: 54 lent uses over tests/compound/split.rxt, all at the copy, each stranding; found by review 2026-11-24 r100 arenaarch, finding C4, by reading; filed by lane arenaarch2 per r100's RULED section; no plan row: a bug, D203) — an out-of-memory inside a nested part compile's facts copy longjmps to the OUTER compile and strands the inner compile's Job, arena and memo
 

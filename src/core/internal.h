@@ -9809,9 +9809,8 @@ bool pcrec_ast_stamped_by(const Ast *a, const RegRow *row);  /* src/opt/atomic.c
  * RECOVERABLY FROM THE RIGHT, by setting Ast.u.rep.revbody to the body's reversed
  * AST. The emitter then owes it ONE body copy instead of `rmax` of them.
  *
- * Not monotone in possessify's sense and not a fixpoint: the verdict depends
- * only on the body's own shape and its nesting, so one walk decides every
- * quantifier. Returns how many it marked, for the census line.
+ * One walk decides every quantifier: the verdict depends only on the body's
+ * own shape and its nesting. Returns how many it marked, for the census line.
  *
  * Runs only for a VM artifact and only when the rung is allowed — same call
  * site and same reasoning as pcrec_possessify. */

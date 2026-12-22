@@ -385,7 +385,7 @@ bool pcrec_ast_stamped_by(const Ast *a, const RegRow *row)
  * it and the engine-selection assertion goes red.
  *
  * EMISSION-NEUTRAL ON THE VM PATH, and that is a checkable claim rather than a
- * hope: if the discharge fires, possessify's own fixpoint re-derives the
+ * hope: if the discharge fires, possessify's own walk re-derives the
  * identical verdict on the same quantifier and re-marks it, so the emitted VM
  * code is byte-identical whether or not the discharge ran. The discharge
  * changes ENGINE SELECTION and nothing else. THE ONE CARVE-OUT is

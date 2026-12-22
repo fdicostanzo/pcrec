@@ -110,19 +110,75 @@ g 3 -1 -1
 g 4 -1 -1
 g 5 -1 -1
 
-# A chain whose last link ends in the loop itself.
+# A chain whose last link ends in the loop itself. A `c` stands between the
+# groups, so nothing written beside the last call shows it the `a`.
 # pcre2-only
-pattern (?(DEFINE)(b(?2))(b(?3))(b(?4))(a+))(?1)a
+pattern (?(DEFINE)c(b(?2))c(b(?3))c(b(?4))c(a+))x(?1)a
 features recursion,conditionals
-m "bbbaa" 0 5
+m "xbbbaa" 0 6
 g 1 -1 -1
 g 2 -1 -1
 g 3 -1 -1
 g 4 -1 -1
-m "bbbaaa" 0 6
+m "xbbbaaa" 0 7
 g 1 -1 -1
 g 2 -1 -1
 g 3 -1 -1
 g 4 -1 -1
-n "bbba"
+n "xbbba"
+
+# ENCLOSING LOOP: what a loop around the site of group 2 starts again with
+# reaches group 1 through group 2's context.
+# pcre2-only
+pattern (a+)b((?1))d(?:a(?2)){2}e
+features recursion
+m "abadaaaae" 0 9
+g 1 0 1
+g 2 2 3
+m "abadaaaaae" 0 10
+g 1 0 1
+g 2 2 3
+n "abadaaae"
+
+# A group inside the called group: its context is the one around it.
+# pcre2-only
+pattern (a+)b(((?1)))d(?2)a
+features recursion
+m "abadaa" 0 6
+g 1 0 1
+g 2 2 3
+g 3 2 3
+m "abadaaa" 0 7
+g 1 0 1
+g 2 2 3
+g 3 2 3
+n "abada"
+
+# An atomic group beside the site: what it cuts off is restored after it.
+# pcre2-only
+pattern (a+)b((?1)|(?>x))d(?2)a
+features recursion,atomic-groups
+m "abadaa" 0 6
+g 1 0 1
+g 2 2 3
+m "abxdaa" 0 6
+g 1 0 1
+g 2 2 3
+n "abada"
+m "abadxa" 0 6
+g 1 0 1
+g 2 2 3
+
+# THE WHOLE PATTERN is called: the sites at its own end read `(?R)`'s context.
+# pcre2-only
+pattern (a+)b|c(?1)|d(?R)a
+features recursion
+m "dcaaa" 0 5
+g 1 -1 -1
+m "dcaa" 0 4
+g 1 -1 -1
+m "dca" 1 3
+g 1 -1 -1
+m "daba" 0 4
+g 1 -1 -1
 

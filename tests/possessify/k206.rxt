@@ -2,7 +2,9 @@
 # automaton reads the successors as one union (`gk_link`,
 # src/opt/possessify.c), so two successors that overlap EACH OTHER must still
 # be seen as a conflict. In each block `b` is followed by `a` and by `[ab]b`,
-# one iteration has two ends, and a possessive loop loses the match.
+# one iteration has two ends, and a possessive loop loses the match. The blocks
+# after them have a gate behind `a+` that lets the next `a` through: each one
+# loses the match when the pass drops that gate from the list it carries.
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
 # p2probe).
@@ -38,4 +40,70 @@ m "zxbabxbabd" 0 10
 g 1 0 1
 m "zxbad" 0 5
 g 1 0 1
+
+# The overlap is with what `a` had already: the back edge of `a+?` and its exit are two links.
+# pcre2-only
+pattern (z)(?:ba+?a)+c
+m "zbaaac" 0 6
+g 1 0 1
+m "zbaac" 0 5
+g 1 0 1
+m "zbaabaaac" 0 9
+g 1 0 1
+n "zbac"
+
+# The same with an alternation in the inner loop.
+# pcre2-only
+pattern (z)(?:b(?:a|c)+a)+c
+m "zbaac" 0 5
+g 1 0 1
+m "zbacac" 0 6
+g 1 0 1
+m "zbcabaac" 0 8
+g 1 0 1
+n "zbac"
+
+# A gate no left character changes, in front of the byte it lets through.
+# pcre2-only
+pattern (z)a+(?=a)a
+features assertions,lookaround
+m "zaaa" 0 4
+g 1 0 1
+m "zaa" 0 3
+g 1 0 1
+n "za"
+
+# The same as one branch of two.
+# pcre2-only
+pattern (z)a+(?:(?=a)|b)a
+features assertions,lookaround
+m "zaaa" 0 4
+g 1 0 1
+m "zaba" 0 4
+g 1 0 1
+m "zaa" 0 3
+g 1 0 1
+n "za"
+
+# Two gates with one set and different functions: both are in the list.
+# pcre2-only
+pattern (z)a+(?:\B|\b)a
+features assertions
+m "zaaa" 0 4
+g 1 0 1
+m "zaa" 0 3
+g 1 0 1
+n "za"
+
+# A list of two gates joined with a list of one.
+# pcre2-only
+pattern (z)a+(?:(\b|(?<=[bx]))|\B)a
+features assertions,lookaround
+m "zaaa" 0 4
+g 1 0 1
+g 2 -1 -1
+m "zaa" 0 3
+g 1 0 1
+g 2 -1 -1
+n "za"
 

@@ -227,6 +227,42 @@ static First fst_seq(First x, First rest)
 typedef struct PossCap PossCap;
 typedef struct FqFrame FqFrame;
 
+/* What the walk knows about ONE node once it has asked: a node inside d loops
+ * is asked about by each of them, and answers the first time only (K206's
+ * class, work repeated per enclosing loop). Both values are properties of the
+ * node and the walk's arms, never of the place that asks. */
+typedef struct {
+    First        first;       /* its FIRST read as a position (`first_eval`) */
+    bool         has_first;
+    struct PSum *sum;         /* its summary (`ps_node`), or NULL */
+} NodeRec;
+
+/* A map from a 64-bit key to a pointer: open addressing, arena-owned, at most
+ * half full. The caller decides what one key stands for. */
+typedef struct { uint64_t key; void *v; } KeyCell;
+typedef struct { KeyCell *t; size_t n, cap; } KeyMap;
+
+/* The value cell of `key` in `m`, added with a NULL value when new (and then
+ * to be filled by the caller). Valid until the next call. */
+static void **km_at(Arena *ar, KeyMap *m, uint64_t key)
+{
+    if (2 * (m->n + 1) > m->cap) {
+        const KeyMap old = *m;
+        m->cap = old.cap ? 2 * old.cap : 32;
+        m->n   = 0;
+        m->t   = pcrec_arena_alloc(ar, m->cap * sizeof *m->t);
+        for (size_t i = 0; i < old.cap; i++)
+            if (old.t[i].v) *km_at(ar, m, old.t[i].key) = old.t[i].v;
+    }
+    uint64_t h = key * UINT64_C(0x9E3779B97F4A7C15);
+    for (h ^= h >> 32;; h++) {
+        KeyCell *c = &m->t[h & (m->cap - 1)];
+        if (!c->v) { c->key = key; m->n++; }
+        else if (c->key != key) continue;
+        return &c->v;
+    }
+}
+
 typedef struct {
     Ctx     *cx;
     bool     arm_a;     /* A0 + A1; cleared by --harness=no-poss-ctx-follow */
@@ -240,7 +276,18 @@ typedef struct {
      * arena-owned, grown by doubling, empty between calls. */
     FqFrame *stk;
     int      sp, nstk;
+    KeyMap    node;     /* node address -> NodeRec */
+    long long steps;    /* nodes and group members FIRST read, for the trace */
 } Fq;
+
+/* The record of node `a`, made empty on the first call. */
+static NodeRec *node_rec(Fq *q, const Ast *a)
+{
+    Arena *ar = &q->cx->arena;
+    void **c = km_at(ar, &q->node, (uintptr_t)a);
+    if (!*c) *c = pcrec_arena_alloc(ar, sizeof(NodeRec));
+    return *c;
+}
 
 static First first_of(Fq *q, const Ast *a);
 
@@ -416,12 +463,21 @@ static PossCap *cap_build(Ctx *cx, const Ast *root)
  * fails. A group asked again while IN PROGRESS, or deeper than
  * PCREC_MAX_POSS_REF_DEPTH, answers WIDEN, and so does every reference that
  * names it: the sound direction. The depth bound now bounds the arena's
- * frames rather than the C stack. */
+ * frames rather than the C stack.
+ *
+ * A VALUE IS KEPT ON ITS NODE (`NodeRec`), so a nest reads each node a fixed
+ * number of times and not once per loop around it. Two values are safe to
+ * keep. A position reading is only ever asked with no group in progress, and
+ * by its first answer every group it names is resolved for good. A reference
+ * whose every member is resolved has its final value in either reading; one
+ * that widened may have met a group in progress, so it is not kept. A TEXT
+ * reading below a group in progress is not kept either: CAP(g) is. */
 enum { FK_REP, FK_CAT, FK_ALT, FK_BREF, FK_CAPG };
 
 struct FqFrame {
     const Ast *a;       /* REP: the node; CAT/ALT: the spine cursor; BREF: the
                            reference */
+    NodeRec   *rec;     /* where the node's value goes; NULL: not kept */
     First      acc;     /* CAT: the folded suffix; ALT/BREF/CAPG: the union */
     int        i;       /* BREF: next member of refs[]; CAPG: next A_CAP */
     int        g;       /* CAPG: the group being resolved */
@@ -444,6 +500,7 @@ static FqFrame *fq_push(Fq *q, unsigned kind, const Ast *a, bool text,
     }
     FqFrame *f = &q->stk[q->sp++];
     f->a = a;
+    f->rec = NULL;
     f->acc = acc;
     f->i = 0;
     f->g = 0;
@@ -751,12 +808,15 @@ static First first_eval(Fq *q, const Ast *a, bool text)
     const int base = q->sp;
     PossCap *F = q->cap;
     FqFrame *f;
+    NodeRec *rec;
     First v;
 
 descend:
     /* Enter `a` under the reading `text`: a leaf sets `v` and goes up; a
      * folding kind pushes its frame and descends into its first child. */
     for (;;) {
+        q->steps++;
+        rec = NULL;
         switch (a->k) {
         /* TRANSPARENT in both readings: FIRST is a property of the bytes a
          * node can BEGIN with, and a capture adds none; a cut removes whole
@@ -777,7 +837,8 @@ descend:
             a = a->l;
             continue;
         case A_REP:
-            fq_push(q, FK_REP, a, text, fst_empty(false));
+            if (!text && (rec = node_rec(q, a))->has_first) goto known;
+            fq_push(q, FK_REP, a, text, fst_empty(false))->rec = rec;
             a = a->l;
             continue;
         /* The spine is left-nested, so walking it from the top visits the
@@ -785,12 +846,14 @@ descend:
          * each step composes one item in front of the suffix already folded.
          * Iterative on the spine (see the recursion-discipline note above). */
         case A_CAT:
-            fq_push(q, FK_CAT, a, text, fst_empty(true));   /* empty suffix */
+            if (!text && (rec = node_rec(q, a))->has_first) goto known;
+            fq_push(q, FK_CAT, a, text, fst_empty(true))->rec = rec;   /* empty suffix */
             a = a->r;
             continue;
         /* Union of the branches; order-independent, so a plain spine walk. */
         case A_ALT:
-            fq_push(q, FK_ALT, a, text, fst_empty(false));
+            if (!text && (rec = node_rec(q, a))->has_first) goto known;
+            fq_push(q, FK_ALT, a, text, fst_empty(false))->rec = rec;
             a = a->r;
             continue;
         /* [CLS-TREE] S3 (D-1): above the encoding lowering, so never
@@ -812,7 +875,8 @@ descend:
              * of CAP(g)), nullable iff a member body is (`fst_leaf`'s A_BREF
              * arm says why that is sound). */
             if (a->k == A_BREF && q->arm_b && F) {
-                fq_push(q, FK_BREF, a, text, fst_empty(false));
+                if ((rec = node_rec(q, a))->has_first) goto known;
+                fq_push(q, FK_BREF, a, text, fst_empty(false))->rec = rec;
                 goto refs;
             }
             v = fst_leaf(q, a);
@@ -822,6 +886,9 @@ descend:
         pcrec_ctx_fail(q->cx, 0, "internal error: possessify: first_eval "
                        "met a node kind it does not list");
     }
+known:
+    v = rec->first;
+    goto up;
 
 refs:
     /* The reference on top resolves its next member: a value already known
@@ -832,6 +899,7 @@ refs:
     f = &q->stk[q->sp - 1];
     while (f->i < f->a->u.bref.nrefs) {
         int g = f->a->u.bref.refs[f->i];
+        q->steps++;
         if (g < 1 || g > F->ncap) goto widen;
         if (F->state[g] == CF_DONE) {
             fst_union(&f->acc, &F->val[g]);
@@ -850,8 +918,7 @@ refs:
     if (f->a->u.bref.caseless) bref_fold(q->cx, f->a->u.bref.ucp, f->acc.f);
     q->b_used = true;
     v = f->acc;
-    q->sp--;
-    goto up;
+    goto done;
 widen:
     /* A member in progress, past the depth bound, or out of range: the
      * reference widens (fst_leaf's answer), the members resolved before it
@@ -877,6 +944,13 @@ group:
     q->stk[q->sp - 1].i++;
     goto refs;
 
+done:
+    /* `v` is the value of the node the top frame stands for. */
+    f = &q->stk[--q->sp];
+    if (f->rec) {
+        f->rec->first = v;
+        f->rec->has_first = true;
+    }
 up:
     /* `v` is the value of the child the top frame is waiting on. */
     if (q->sp == base) return v;
@@ -884,13 +958,11 @@ up:
     switch (f->kind) {
     case FK_REP:
         v.nullable = v.nullable || f->a->u.rep.rmin == 0;
-        q->sp--;
-        goto up;
+        goto done;
     case FK_CAT:
         if (f->head) {
             v = fst_seq(v, f->acc);
-            q->sp--;
-            goto up;
+            goto done;
         }
         f->acc = fst_seq(v, f->acc);
         f->a = f->a->l;
@@ -899,8 +971,7 @@ up:
         fst_union(&f->acc, &v);
         if (f->head) {
             v = f->acc;
-            q->sp--;
-            goto up;
+            goto done;
         }
         f->a = f->a->l;
         break;
@@ -1033,9 +1104,11 @@ static int gk_newpos(Gk *g, const uint8_t *bytes, const Ast *cls)
  * adds their bytes to each follow-union and records a conflict when two
  * successors of one position overlap. The successors are read once, as one
  * union: a position's sets overlap iff two of `firsts` do or the union meets
- * what the position already had. */
+ * what the position already had. An item with no position (`\b`) links
+ * nothing and pays nothing (r299 F1). */
 static void gk_link(Gk *g, const uint8_t *lasts, const uint8_t *firsts)
 {
+    if (bs_next(lasts, 0) == 256) return;
     uint8_t u[32];
     bool any = false, overlap = false;
     bs_clear(u);
@@ -1380,10 +1453,11 @@ typedef struct {
     Ctx  *cx;
     Gk   *g;
     int   seen;        /* A_REP nodes walked */
-    int   gates;       /* gates walked (`ps_node`'s, the arm A leaves) */
+    int   gates;       /* gates walked (`pss_is_gate`) */
     int   nodes;       /* nodes the marking walk visited, and all the work: */
     long long steps;   /* visits, the context walk's too, nodes summarized
-                        * (`ps_node`) and gates read */
+                        * (`ps_fold`), gates and call-context edges read;
+                        * FIRST and the automaton count their own */
     int   possessive;  /* A_REP nodes possessive AFTER this call */
     /* [M6.4.2] THE SURVEY CHANNEL. When `fn` is non-NULL this walk does NOT
      * write `Ast.u.rep.possessive` at all — it reports every positive verdict
@@ -1409,6 +1483,9 @@ typedef struct {
      * run) and the one atomic-body END every atomic body shares. */
     struct PCont **stk;
     int            nstk, capstk;
+    KeyMap         gate;        /* hash -> the PGates that have it */
+    unsigned       mark;        /* the mark `ps_or` gave last, and the list */
+    const struct PGates *marked;    /*   whose gates carry it */
     struct PSum   *root_sum;
     struct PCont  *atomic_end;
     /* [ART-POSS-ARMS] the stamp's evidence: positive verdicts from rows 1-3
@@ -1443,26 +1520,32 @@ typedef struct {
  * Per Q only those gates are evaluated: O(distinct gates x |LAST|).
  *
  * THE LIST OF DISTINCT GATES IS BOUNDED (PCREC_MAX_POSS_GATES, K206's class):
- * a pattern can write any number of them, and every link and every quantifier
- * reads them all. Past the bound A1 widens, the sound direction, and rows 1-3
- * still answer; no artifact within the default size limits holds that many.
- * A link SHARES the next one's cells (copying them made a chain of n cost
- * n^3): a gate is its function and its set, so joining two lists never
- * changes a cell, only adds one.
+ * a pattern can write any number of them, and every quantifier reads them
+ * all. Past the bound A1 widens, the sound direction, and rows 1-3 still
+ * answer. The default size limits do not keep a pattern under it, because a
+ * gate in a `{0}` or DEFINE body is listed and never emitted; the limit's row
+ * (limits.def) says what a caller then sees. A link SHARES the next one's
+ * cells (copying them made a chain of n cost n^3): a gate is its function and
+ * its set, interned (`pg_intern`), so joining two lists only adds cells, and
+ * reads each list at most once (`ps_or`): PCREC_MAX_POSS_GATES per link and
+ * per node, however deep the nest.
  *
  * The same summary valued A0 IS the walk's FOLLOW (and its may_end), which
  * `pss_verdict` asserts at every verdict (R-5); under `--emit-ir` it is also
  * checked against the plain per-Q fold it replaces (`cont_fold`, R4SUM). */
-typedef struct {
+typedef struct PGate {
     const PcrecCpRange *iv;     /* the gate set C */
     int                 n;
     uint16_t            fn;     /* the gate's function (`ctxfn_cell`) */
     uint8_t             s[4][32];   /* S(P) for pmask 1..3 */
     bool                nar[4];     /* ctx_admits narrowed for that pmask */
+    unsigned            mark;   /* `ps_or`: in the list marked last iff this
+                                 * is `Pss.mark` */
+    struct PGate       *same;   /* the next gate with this one's hash */
 } PGate;
 
 typedef struct PGates {
-    const PGate         *g;
+    PGate               *g;
     const struct PGates *next;
     int                  len;   /* cells from here to the end */
 } PGates;
@@ -1511,37 +1594,61 @@ static bool iv_eq(const PcrecCpRange *a, int na, const PcrecCpRange *b, int nb)
     return na == nb && (na == 0 || memcmp(a, b, (size_t)na * sizeof *a) == 0);
 }
 
-/* Adds the gate `x` to `s`'s list unless an equal one is there. */
-static void pg_add(Pss *P, PSum *s, const PGate *x)
+/* The ONE cell of the gate `x`, a copy of it when the pattern had none equal
+ * so far: from here on equal gates are one pointer. Found by a hash of the
+ * function and the set (FNV over the interval bounds). */
+static PGate *pg_intern(Pss *P, const PGate *x)
 {
-    if (s->wide) return;
-    for (const PGates *y = s->g; y; y = y->next) {
-        P->steps++;
-        if (y->g == x ||
-            (y->g->fn == x->fn && iv_eq(y->g->iv, y->g->n, x->iv, x->n)))
-            return;
+    Arena *ar = &P->cx->arena;
+    uint64_t h = UINT64_C(0xCBF29CE484222325) ^ x->fn;
+    for (int i = 0; i < x->n; i++) {
+        h = (h ^ x->iv[i].lo) * UINT64_C(0x100000001B3);
+        h = (h ^ x->iv[i].hi) * UINT64_C(0x100000001B3);
     }
-    const int len = s->g ? s->g->len + 1 : 1;
-    if (len > PCREC_MAX_POSS_GATES) { s->wide = true; s->g = NULL; return; }
-    PGates *c = pcrec_arena_alloc(&P->cx->arena, sizeof *c);
-    c->g    = x;
-    c->next = s->g;
-    c->len  = len;
-    s->g = c;
+    void **c = km_at(ar, &P->gate, h);
+    for (PGate *y = *c; y; y = y->same)
+        if (y->fn == x->fn && iv_eq(y->iv, y->n, x->iv, x->n)) return y;
+    PGate *g = pcrec_arena_alloc(ar, sizeof *g);
+    *g = *x;
+    g->same = *c;
+    *c = g;
+    return g;
 }
 
 /* `d` |= `s`, the bytes and the gates: what is reached through either. The
- * longer list is kept and the shorter one's gates are added to it. */
+ * longer list is kept and the shorter one's gates are added to it, reading
+ * each list once: the kept list's gates are marked, and stay marked while it
+ * only grows, so an alternation of n gates is n steps and not n squared. */
 static void ps_or(Pss *P, PSum *d, const PSum *s)
 {
     bs_or(d->u, s->u);
     bs_or(d->gu, s->gu);
     bs_or(d->a0, s->a0);
-    if (s->wide) { d->wide = true; d->g = NULL; }
+    if (s->wide) d->wide = true;
+    if (d->wide) { d->g = NULL; return; }
     const PGates *a = d->g, *b = s->g;
     if (!a || (b && b->len > a->len)) { d->g = b; b = a; }
-    if (d->wide) { d->g = NULL; return; }
-    for (; b; b = b->next) pg_add(P, d, b->g);
+    if (!b || b == d->g) return;
+    if (P->marked != d->g) {
+        P->mark++;
+        for (const PGates *y = d->g; y; y = y->next, P->steps++)
+            y->g->mark = P->mark;
+    }
+    for (; b; b = b->next, P->steps++) {
+        if (b->g->mark == P->mark) continue;
+        if (d->g->len == PCREC_MAX_POSS_GATES) {
+            d->wide = true;
+            d->g = P->marked = NULL;
+            return;
+        }
+        PGates *c = pcrec_arena_alloc(&P->cx->arena, sizeof *c);
+        c->g    = b->g;
+        c->next = d->g;
+        c->len  = d->g->len + 1;
+        c->g->mark = P->mark;
+        d->g = c;
+    }
+    P->marked = d->g;
 }
 
 /* Adds the bytes `f` of an item that is not a gate to `s`. */
@@ -1569,22 +1676,48 @@ static void ps_gate(Pss *P, const Ast *a, PSum *r)
         memcpy(r->gu, x.s[3], 32);
         return;
     }
-    PGate *g = pcrec_arena_alloc(&P->cx->arena, sizeof *g);
-    *g = x;
-    pg_add(P, r, g);
+    PGates *c = pcrec_arena_alloc(&P->cx->arena, sizeof *c);
+    c->g   = pg_intern(P, &x);
+    c->len = 1;
+    r->g = c;
 }
 
-/* The summary of ONE item: `first_of`'s fold with every A_CTX recorded as a
+/* Is `a` a gate, an item A1 values by what stands on its left? The one test
+ * for the walk, which counts them (`Pss.gates`), and the summary, which lists
+ * them: an item counted as holding none is summarized by its FIRST alone. */
+static bool pss_is_gate(const Pss *P, const Ast *a)
+{
+    return a->k == A_CTX && P->fq.arm_a && ctx_valued(a);
+}
+
+static PSum ps_fold(Pss *P, const Ast *a);
+
+/* The summary of ONE item, folded once per walk: an item inside d groups is
+ * in the summary of each of them (`NodeRec`). A node with no child is its own
+ * fold and is not kept. */
+static PSum ps_node(Pss *P, const Ast *a)
+{
+    if (!a->l) return ps_fold(P, a);
+    NodeRec *rec = node_rec(&P->fq, a);
+    if (!rec->sum) {
+        PSum *s = pcrec_arena_alloc(&P->cx->arena, sizeof *s);
+        *s = ps_fold(P, a);
+        rec->sum = s;
+    }
+    return *rec->sum;
+}
+
+/* `ps_node`'s fold: `first_of`'s fold with every A_CTX recorded as a
  * gate instead of valued (when arm A is on; denied, `first_of`'s
  * widen goes into the bytes, so the summary is built either way). */
-static PSum ps_node(Pss *P, const Ast *a)
+static PSum ps_fold(Pss *P, const Ast *a)
 {
     PSum r;
     memset(&r, 0, sizeof r);
     P->steps++;
     switch (a->k) {
     case A_CTX:
-        if (P->fq.arm_a && ctx_valued(a)) {
+        if (pss_is_gate(P, a)) {
             ps_gate(P, a, &r);
         } else {
             First f = first_of(&P->fq, a);
@@ -1731,7 +1864,8 @@ static unsigned cls_polarity(const Ast *x, const PcrecCpRange *C, int n)
                 c = C[j].hi + 1;
             } else {
                 m |= 1u;
-                if (j == n || C[j].lo > hi) break;
+                if (j == n) return m;       /* the rest of `x` is outside C */
+                if (C[j].lo > hi) break;
                 c = C[j].lo;
             }
         }
@@ -1830,7 +1964,9 @@ static First item_first(Pss *P, const Ast *a, bool a0)
 
 /* The PLAIN per-Q fold of the continuation from `k` that `ps_chain`'s
  * summary replaces (R-4): linear in the chain, so asked only under
- * `--emit-ir`, as the summary's own check (R4SUM). */
+ * `--emit-ir`, as the summary's own check (R4SUM), where one fold per
+ * quantifier makes the listing quadratic in the pattern (r299 F13, accepted:
+ * a check that shared the summary's work would check less). */
 static First cont_fold(Pss *P, const PCont *k, bool a0)
 {
     First acc = fst_empty(true);
@@ -1957,6 +2093,7 @@ static void cc_solve(Pss *P)
             const uint8_t *x = cc_cell(val, v, &len);
             for (int b = 0; b < len; b++) acc[b] |= x[b];
             for (int e = eoff[v]; e < eoff[v + 1]; e++) {
+                P->steps++;
                 x = cc_cell(val, edst[e], &len);
                 for (int b = 0; b < len; b++) acc[b] |= x[b];
             }
@@ -2023,8 +2160,10 @@ static void cont_check(Pss *P, const PSum *ks, const PCont *k,
  * its caller computed and the continuation chain `k` after it. Factored out of
  * `pss_rep` at [M6.4.2] so the free discharge can ask the SAME question the
  * marking walk asks, from the same lines. `*by_a1` is set when only arm A1
- * made it positive (the stamp's evidence). It writes nothing but `P->hard`,
- * which it reads as the answer for the quantifiers inside the body. */
+ * made it positive (the stamp's evidence). It marks nothing and counts no
+ * verdict; what it leaves behind is `P->hard` (read on entry as the answer for
+ * the quantifiers inside the body), the position scratch `P->g`, the summaries
+ * kept on the chain and the nodes, and the step count. */
 static bool pss_verdict(Pss *P, const Ast *a, const First *body,
                         const uint8_t *follow, bool may_end,
                         const uint8_t *encl, PCont *k, bool *by_a1)
@@ -2319,7 +2458,7 @@ static void pss_walk(Pss *P, Ast *a, const uint8_t *follow, bool may_end,
         return;
     /* A leaf too; counted, so `pss_cat` knows which items hold a gate. */
     case A_CTX:
-        if (P->fq.arm_a && ctx_valued(a)) P->gates++;
+        if (pss_is_gate(P, a)) P->gates++;
         return;
     case A_CLASS: case A_EMPTY: case A_EOL:
     /* [M6.2 wave E] `\K` joins them with no caveat: this walk only HUNTS
@@ -2633,6 +2772,6 @@ void pcrec_possessify(Ctx *cx, Ast *root)
 
     cx->poss_total  = P.seen;
     cx->poss_marked = P.possessive;
-    pcrec_walk_trace("possess", P.nodes, P.steps + P.g->steps);
+    pcrec_walk_trace("possess", P.nodes, P.steps + P.g->steps + P.fq.steps);
     cx->poss_arms   = poss_arms_fired(cx, root, &P);
 }
