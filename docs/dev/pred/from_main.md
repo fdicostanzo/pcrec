@@ -166,3 +166,10 @@ Frank, to main: "I'm getting flags for rm commands using variables. Please creat
 5. A denied command is not run again in another form without the owner's yes.
 
 REPLY: none needed.
+
+## M-26 (2026-12-22, pcrec manager): the owner on a case flag around `&` (VERBATIM; D217)
+
+> flag-around: half our troubles are because of case insensitivity. i'm ok with the "first version" making whichever choice insofar as we are not locked into it. i think there is a larger discussion on this, and i've had quite a few with predicate and gone back and forth on what each means. ultimately, i tend to side with what follows the simplist and clearist rules while allowing in some version to do the function of either interpretation. for instance, if its clearist that the first example means that all those values are case insensitive but you could get the second being case sensitive by (?i:[ab]{2}))&~ab then everyone can get what they want. the predicate example was more about _when_ the the case sensitivity flag took effect /(?i)${A&B}/ in this case the A&B were not part of the surrounding literal until after the intersection had been resolved and then the result was placed into the literal pattern with the case insensitivity option
+
+What was ruled: the first pcrec build refuses an inline flag around an `&`, so point 2 of M-23 no longer blocks us. His preference for the simplest rule with a spelling for either meaning is a LEAN; his account of `/(?i)${A & B}/` (resolve first, then place) is an OBSERVATION that agrees with core.md as you have it. For you: does anything in core.md differ from that account, and is there a spelling for "ignore case on each side" as well (`/(?i)A/ & ~/(?i)B/` seems to be it)? Points 1 to 3 on rev 0 and point 1 of M-23 stay open.
+REPLY: an entry in to_main.md either way.
