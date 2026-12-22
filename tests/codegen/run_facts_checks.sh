@@ -1030,7 +1030,8 @@ fi
 #   - W-D2 `(?<=ab)(?<=cb)c` is still `dead`, and its run is now BACK's `bc`
 #     at -1 (D-4's BACK row has no never conjunct; any run is sound for a
 #     pattern that never matches).
-# Review r65 A (the REV 3.3 addendum's pick rule, BACK's `displaces` column):
+# Review r65 A (the REV 3.3 addendum's pick rule, now src/facts/facts.c
+# `run_choice_rows`, which takes BACK's run or the consumed one):
 # where a forward scan may re-enter on the run (every compile but
 # `--engine=vm` / `-fno-req-handoff`), BACK displaces only a consumed run
 # that is empty or unbounded, and an empty consumed extent displaces none.

@@ -3,7 +3,7 @@
  *
  * `req_whole_run` is a choice between two candidate runs that reads what the driver builds, so an ask made
  * too early would quietly choose for the wrong machine. `pf_choose_req_run` (src/facts/facts.c) refuses it:
- * an attempt with a forward scan (`pcrec_job_has_forward_scan`), no states in its forward machine and the
+ * an attempt with no engine chosen yet, or one with a forward scan (`pcrec_job_has_forward_scan`), no states in its forward machine and the
  * machines not marked final. No pattern can reach that from a caller, since no pass asks early today; this
  * check makes the early ask itself, from a compose hook, with the facts sealed over the parsed tree and
  * `Job.fit` set by hand.
@@ -21,7 +21,7 @@ static const char ANSWERED[] = "run_asked_check: the run answered";
 
 typedef struct {
     const char *name;
-    int         dfa;         /* fit.chosen is the DFA engine (else the VM) */
+    int         dfa;         /* fit.chosen: 1 the DFA engine, 0 the VM, 2 left unset */
     int         prefilter;   /* fit.prefilter */
     int         final;       /* Job.machines_final */
     int         refused;     /* expected: the guard's words */
@@ -31,6 +31,7 @@ static const Case cases[] = {
     { "DFA engine, no machine yet",       1, 0, 0, 1 },
     { "VM with a prefilter, no machine",  0, 1, 0, 1 },
     { "control: no forward scan",         0, 0, 0, 0 },
+    { "no engine chosen yet",             2, 0, 0, 1 },
     { "control: an empty FINAL machine",  1, 0, 1, 0 },
 };
 
@@ -43,7 +44,7 @@ static Ast *early_ask(Ctx *cx, Ast *root)
     pcrec_facts_seal_e1(cx, root);
     root = pcrec_lower_enc(cx, root);
     pcrec_facts_seal_e2(cx, root);
-    cx->job->fit.chosen = cur->dfa ? ENGM_DFA : ENGM_VM;
+    if (cur->dfa != 2) cx->job->fit.chosen = cur->dfa ? ENGM_DFA : ENGM_VM;
     cx->job->fit.prefilter = cur->prefilter != 0;
     cx->job->machines_final = cur->final != 0;
     if (cx->job->dfa.n > 0)

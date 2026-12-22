@@ -360,10 +360,10 @@ fi
 OUTRA="$WORKDIR/run_asked_check.out"
 "$TIMEOUT_BIN" 900 "$BINRA" | tee "$OUTRA"
 binra_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BINRA's
-if [ "$binra_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTRA")" -eq 4 ]; then
-    ok "run_asked_check: 4 sub-checks green"
+if [ "$binra_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTRA")" -eq 5 ]; then
+    ok "run_asked_check: 5 sub-checks green"
 else
-    bad "run_asked_check: rc $binra_rc, $(grep -c '^PASS' "$OUTRA") of 4 sub-checks green — see above"
+    bad "run_asked_check: rc $binra_rc, $(grep -c '^PASS' "$OUTRA") of 5 sub-checks green — see above"
 fi
 
 # ---------------------------------------------------------------------------

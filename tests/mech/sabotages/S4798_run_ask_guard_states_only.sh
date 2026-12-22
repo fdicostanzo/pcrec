@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/lookrm_report.md);
 SAB_REACH_POP='tests/codegen/run_dfa_stamps.sh|[\\]B[\\]b|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (pcrec_job_has_forward_scan(j) && j->dfa.n <= 0 && !j->machines_final)'
-SAB_AFTER='    if (pcrec_job_has_forward_scan(j) && j->dfa.n <= 0)   /* SABOTAGE S4798 */'
+SAB_BEFORE='        (pcrec_job_has_forward_scan(j) && j->dfa.n <= 0 && !j->machines_final))'
+SAB_AFTER='        (pcrec_job_has_forward_scan(j) && j->dfa.n <= 0))   /* SABOTAGE S4798 */'

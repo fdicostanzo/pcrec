@@ -397,14 +397,19 @@ static const struct RunChoiceRow {
  * (span_arms L1, D-9; facts_listing.md §4.1.3¶1), ahead of the rate rule.
  *
  * ASKED ONLY WHERE THE MACHINE IS KNOWN, and that is checked: an attempt with
- * a forward scan whose forward machine is not built yet refuses. A finished
- * machine can have NO states (a pattern that can match nothing, `^\B\b`), so
- * "not built" is no states before the driver marked the machines final. */
+ * no engine chosen yet, or with a forward scan whose forward machine is not
+ * built yet, refuses. A finished machine can have NO states (a pattern that
+ * can match nothing, `^\B\b`), so "not built" is no states before the driver
+ * marked the machines final. What passing proves is that the forward machine
+ * was BUILT once, not that it is final: the anchored and tagged machines may
+ * not exist yet, and `revend_choose_form` may later swap `Job.dfa`. No row
+ * reads the machine today; a row that does owes the swap argument. */
 static PfWhyCode pf_choose_req_run(Ctx *cx)
 {
     PatFacts *pf = &cx->job->pf;
     const Job *j = cx->job;
-    if (pcrec_job_has_forward_scan(j) && j->dfa.n <= 0 && !j->machines_final)
+    if (j->fit.chosen == 0 ||
+        (pcrec_job_has_forward_scan(j) && j->dfa.n <= 0 && !j->machines_final))
         pcrec_ctx_fail(cx, 0, "internal error: the necessary run was asked "
                        "before the forward machine it is chosen for was built");
     if (!pf->req_walked) pf_derive_req_walk(cx);

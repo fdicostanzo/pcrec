@@ -19,14 +19,14 @@ ONE organized record of what a pattern HAS (kind mask, nullability, necessary by
 - NODE-GRAIN CARVE-OUT ([RUN-POS-SET] r7 FIX-4): `desc.c` is a pure function over an unsealed subtree, read through ARM COMBINATORS (`desc.h`, its public surface, callable from `opt/`); it reads no sealed fact and must not include `facts_derive.h` (`run_facts_checks.sh` CARVE list). Callers walk; the module never does (one walk, no O(n^2) re-walk of a left spine).
 - NFA-GRAIN SURFACE: `nfa_width.h` declares `pcrec_width_walk` (kset.c defines it), a pure function over any NFA; a non-owner (the checker build, `src/opt/dfamemo.c`) includes it, never `facts_derive.h`; `run_facts_checks.sh` reads it as public beside `facts.h` (review r161).
 - What no check catches: a HAND RE-SPELLING (a consumer writing its own walk, calling no derivation, including no private header). Defence: helpers are `static` here and `tools/review/clone_candidates.py` at review time; a reviewer looks for it (design §4.2.3).
-- Sabotage anchors for walks here (S206/S207 widths, S263 startanch, S264 endwin, S268/S446/S451/S453/S456/S465/S466/S474/S805-S807/S1907/S1915-S1919/S1921-S1923 and S1910 req, S1908 the arm token, S1909 the part carrying the arms, S1905/S1906/S1920/S4640 desc, S1925-S1929 req (E2), S280 pin, S501/S502 startset, S611/S613 empty masks): keep them reaching their site when editing.
+- Sabotage rows anchor on the walks here (`grep -l 'src/facts/' tests/mech/sabotages/*`): keep them reaching their site when editing.
 
 ## Files
 
 - facts.def — THE TABLE of facts (also the OWNER-file list).
 - walk_arms.def — the req walk's RESTORED ARMS (span_arms §3.7, test-only): one row per arm (name, the walk facts it can change; `empty` E1, `zero` E2, `rep` R1, `tie` R1's tie rule, `look` L1); read into `ReqWalkParams.restored` at the one walk entry (`pf_derive_req_walk`) from `--harness=restore=` (build/pcrec-harness only), listed as `harness:<arm>` (facts_listing.md §4.1.3¶4a), inherited by derived facts through `pf_ask`.
 - facts.h — consumer header: value types (`ReqRun`, `ReqSet`, `PCREC_SANCH_*`, `PfBound` the offset bound with its state: K, span_arms RM-2, made by `pcrec_bound_of`), `PatFacts` (`Job.pf`), seals, accessors, renderers; no derivation; included by `core/internal.h`.
-- facts.c — the record: `req_whole_run`'s choice between the walk's two candidates (`run_choice_rows`), accessors, memo/deny/epoch, seals, `used` bit, renderers, force loop (one FAIL frame per forced ask, `pf_force_one`); the trace build's hull check on the cover's stretch.
+- facts.c — the record: `req_whole_run`'s choice between the walk's two candidates (`run_choice_rows`; it, and so `req_byte`, `req_landmark_maxoff`, `run_pin`, `landmark_ctx`, may be asked only once the engine is chosen and any forward machine is built: refused earlier), accessors, memo/deny/epoch, seals, `used` bit, renderers, force loop (one FAIL frame per forced ask, `pf_force_one`); the trace build's hull check on the cover's stretch.
 - nfa_width.h — the NFA-grain byte width walk's public declaration (`pcrec_width_walk`).
 - facts_derive.h — facts-private derivation declarations (`RbSet`, `RbRun`, `rb_has`).
 - kinds.c — E1 kind mask `pcrec_pattern_kinds` (`PF_KIND_*` bits; `pcrec_has_call` has no bit, D77).

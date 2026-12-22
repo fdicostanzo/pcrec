@@ -289,7 +289,8 @@ typedef struct {
     /* [LOOK-LOCATE] RM: `--harness=run-choice`, a trace that changes no byte:
      * the choice of the necessary run (src/facts/facts.c
      * `pf_choose_req_run`) prints `RUNCHOICE` and the name of the row that
-     * answered to stderr, once per ask, so a check can ask for each row by
+     * answered to stderr, once per derivation
+     * (the fact is memoised: once per attempt), so a check can ask for each row by
      * name. Off on every shipped compile. */
     unsigned run_choice : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,

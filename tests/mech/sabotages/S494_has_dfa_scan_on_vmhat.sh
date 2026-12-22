@@ -3,8 +3,10 @@
 # `pcrec_artifact_has_dfa_scan` RETURNS TRUE ON A VM-HAT ARTIFACT, the K64
 # shape: K65/K66's no-DFA pre-checks key on it and would elide their linear
 # no-match proofs. The plant puts the VM hat's verdict into a function that
-# has no VM-hat knowledge; `pcrec_emit_vm_start_seek`'s assertion then
-# refuses every mover's compile. Detectors (arm vmhat): the fixtures (every
+# has no VM-hat knowledge; the compile of a mover is then refused
+# with an internal error (today the splice-eligibility one, "a spliced
+# subroutine call nested ...", not `pcrec_emit_vm_start_seek`'s assertion;
+# review r281 F13). Detectors (arm vmhat): the fixtures (every
 # VM-hat block fails to compile) and [vm-movers].
 SAB_ID='S494-has-dfa-scan-on-vmhat'
 SAB_FILE='src/gen/emit_dfa.c'

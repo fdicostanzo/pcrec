@@ -24,6 +24,9 @@ on its own line before the tree is judged.
 
 WHAT IT CANNOT SEE: a hand-written first-match loop, and a test that always
 holds but is written another way than `return true;` (a FAIL here: spell it so).
+Also green (r281 F6, none in the tree): a second conjunct in the walk's test,
+designated rows whose index order is not textual, a deny through an alias macro.
+The self-test's five plants do not hold the population controls (r281 F7).
 Exit 0 green, 1 red.
 """
 import os
@@ -35,7 +38,7 @@ import list_files  # population pins (D209 item 4)
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', '..')
 WALK = 'PCREC_FIRST_ROW'
 DENY_RE = re.compile(r'\bPCREC_(?:NO|FORCE)_\w+|\bPCREC_XKEY\s*\(|\bPCREC_WALK_ARM\s*\(')
-TABLE_FLOOR = 16    # distinct tables at the check's birth (lane lookrm)
+TABLE_FLOOR = 17    # distinct tables at the check's birth (lane lookrm)
 OPEN, CLOSE = '([{', ')]}'
 
 
@@ -256,7 +259,11 @@ def check(raw):
     for p, tab, row, test in walks:
         try:
             home, body, rows = table(srcs, p, tab)
+            if any('#' in x for x in rows):
+                raise Unread('a preprocessor line inside the table')
             last = re.sub(r'^\[[^\]]*\]\s*=\s*', '', rows[-1])
+            if not last.startswith('{'):
+                raise Unread(f'the last row is not a brace initializer: {last[:40]}')
             d = DENY_RE.search(last)
             if d:
                 bad.append(f'{tab} ({home}): an option denies the last row ({d.group(0)})')
@@ -293,6 +300,9 @@ def main():
         return 1
     bad, seen, walks = check(raw)
     rc = 0
+    for b in bad:
+        print('FAIL: first_row: ' + b)
+        rc = 1
     plants = [
         ('a real test on a last row', 'pflw_rep can fail', 'src/core/compile.c',
          '{ "no-rep",   pflw_always,', '{ "no-rep",   pflw_rep,'),
@@ -314,9 +324,6 @@ def main():
             print(f'FAIL: first_row self-test: the plant "{name}" was not caught '
                   f'(want a line holding "{want}"; added {added or "none"})')
             rc = 1
-    for b in bad:
-        print('FAIL: first_row: ' + b)
-        rc = 1
     if rc == 0:
         print(f'PASS: first_row: {len(seen)} tables over {walks} {WALK} walks end in a row no option '
               f'denies and whose test always holds ({len(plants)} self-test plants red)')

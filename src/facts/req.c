@@ -280,7 +280,7 @@ static RbSet rb_intersect(RbSet l, RbSet r)
 /* ---- THE RUN ACCUMULATOR -------------------------------------------------
  *
  * Seven operations, of which only the two append helpers have a precondition
- * and both state it. Only the run choice reads the prior, through the rate
+ * and both state it. Only the run comparison reads the prior, through the rate
  * primitives, to break an equal-information tie (`rn_choice_rows`); WHICH
  * member of the run pcrec's own pick tests is decided once, by
  * `pcrec_req_pick` below, through `src/core/findings.c`. */
@@ -289,7 +289,7 @@ static RbSet rb_intersect(RbSet l, RbSet r)
  * position constructor's refusal), and from the walk parameters
  * `pcrec_req_walk`'s caller hands in (`ReqWalkParams`, span_arms §3.7) the
  * largest member set one position may have, the restored arms and the
- * byte-rate the run choice breaks ties by (`rn_choice_rows`). The rest
+ * byte-rate the run comparison breaks ties by (`rn_choice_rows`). The rest
  * is `rb_walk`'s
  * own: its per-level result storage, `slot[d]` two `RbVal`s for the children
  * of the walk at recursion depth `d`, so a value never sits in a C frame
@@ -299,7 +299,7 @@ typedef struct {
     Ctx *cx;
     int pos_set;     /* the domain: a position's largest member count */
     unsigned restored;
-    const uint32_t *rate;   /* the byte-rate, for the run choice's tie row */
+    const uint32_t *rate;   /* the byte-rate, for the run comparison's tie row */
     int depth, nslot;
     RbVal **slot;
     /* [RUN-POS-SET] stage 2p: the description's bounds and byte alphabet,
@@ -542,7 +542,7 @@ static const struct {
 /* THE RUN CHOICE's SIGN for `a` against `b`: > 0 keeps `a`, < 0 keeps `b`,
  * from the first row of `rn_choice_rows` that decides and that the walk does
  * not restore; none deciding, the replaced form (`rn_first`, the default):
- * `a`. The one comparator of the run choice, split out of `rn_better` so a
+ * `a`. The one comparator of the run comparison, split out of `rn_better` so a
  * caller that keeps more than the run beside each candidate (an extent kept
  * beside its run) asks the same choice, and the two cannot drift. */
 static int rn_cmp(const RbWalk *w, const RbRun *a, const RbRun *b)
@@ -554,7 +554,7 @@ static int rn_cmp(const RbWalk *w, const RbRun *a, const RbRun *b)
     return c;
 }
 
-/* The better of two runs by the run choice (`rn_cmp`): `a` unless it keeps `b`. */
+/* The better of two runs by the run comparison (`rn_cmp`): `a` unless it keeps `b`. */
 static RbRun rn_better(const RbWalk *w, RbRun a, RbRun b)
 {
     return rn_cmp(w, &a, &b) >= 0 ? a : b;
@@ -1669,7 +1669,7 @@ static void rb_walk_at(RbWalk *w, const Ast *a, RbVal *acc, RbVal *t)
  * offers a candidate (`RbCand`: a run built from the root's consumed runs
  * and its guards, with its CONSUMED EXTENT `[lo, hi)`, the positions every
  * match consumes), and the run is the best of the consumed `best` and every
- * candidate by the one run choice (`rn_cmp`), its extent kept beside it, but
+ * candidate by the one run comparison (`rn_cmp`), its extent kept beside it, but
  * only where the row's `displaces` cell lets the candidate displace the BEST
  * SO FAR at all (a run that would lose a re-entry the best so far keeps
  * never displaces it). The cell reads the RUNNING best where it clears the
@@ -1863,7 +1863,7 @@ static void rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set,
  * Both are the EMPTY answer where nothing is necessary, which disables every
  * check built on them and is always sound. Reads no option and asks for no
  * prior: the parameters `p` are its caller's reading of the fact-level deny,
- * the harness lever (span_arms §3.7) and the byte-rate the run choice's tie
+ * the harness lever (span_arms §3.7) and the byte-rate the run comparison's tie
  * rows read. */
 void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
                     RbSet *set, RbTops *top, PdDesc *pieces, bool *never)
