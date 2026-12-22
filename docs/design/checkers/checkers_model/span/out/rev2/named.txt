@@ -24,3 +24,6 @@ x${/a$/ & /a/}y                on 'xay'   WHOLE HOLDS SEARCHED (0, 3) FIND-ALL [
 /a$\n?/ & /(?s:.)+/            on 'a\n'   WHOLE HOLDS SEARCHED (0, 2) FIND-ALL [(0, 2)] | machine same | libpcre2 same
 /(?s:.)+/ & /a$\n/             on 'a\n'   WHOLE HOLDS SEARCHED (0, 2) FIND-ALL [(0, 2)] | machine same | libpcre2 same
 /a\z\n/ & /(?s:.)+/            on 'a\n'   WHOLE FAILS SEARCHED None FIND-ALL [] | machine same | libpcre2 same
+bare ~foo, longest first       on 'foobar' WHOLE HOLDS SEARCHED (0, 6) FIND-ALL [(0, 6), (6, 6)] | machine same | libpcre2 same
+bare ~foo, longest first       on 'foo'   WHOLE FAILS SEARCHED (0, 2) FIND-ALL [(0, 2), (2, 3), (3, 3)] | machine same | libpcre2 same
+bare ~foo, shortest first      on 'foobar' WHOLE HOLDS SEARCHED (0, 0) FIND-ALL [(0, 0), (0, 1), (1, 1), (1, 2), (2, 2), (2, 3), (3, 3), (3, 4), (4, 4), (4, 5), (5, 5), (5, 6), (6, 6)] | machine same | libpcre2 same

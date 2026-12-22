@@ -7,5 +7,5 @@ dated record resolves through docs/design/MOVES.tsv.
 ## Files
 
 - `checkers_arch.md`, `checkers.md` — [CHECKERS] arch note; design (+ `checkers_model/`); `../eng_compose_arch.md` — [ENG-COMPOSE] arch.
-- `span_row.md` — [CHECKERS] unit U7, the exact-span row (`A & B`, `A & ~B`): design rev 1 (after r266; census before U7a), units U7a-U7e (model: `checkers_model/span/`).
+- `span_row.md` — [CHECKERS] unit U7, the exact-span row (`A & B`, `A & ~B`): design rev 2 (after r266, r270; census before U7a), units U7a-U7e (model: `checkers_model/span/`).
 - `checkers_d27_extract.md` — checkers_d27_extract.md — the [CHECKERS] blinded author's extract

@@ -4,6 +4,7 @@
 set -u; D=$(cd "$(dirname "$0")" && pwd); O=$1; J=${2:-3}; mkdir -p "$O"; export PYTHONDONTWRITEBYTECODE=1
 python3 "$D/run_span.py" named > "$O/named.txt"
 for p in "" nodrop deadswap dead-in revnotest; do PLANT=$p python3 "$D/run_span.py" pins 2>&1 | grep -v '^ *File\|^Trace\|^  '; done > "$O/pins.txt"
+python3 "$D/run_span.py" flat > "$O/flat.txt" || exit 1
 { for f in core ctx anch loop nest nl call split; do python3 "$D/run_span.py" $f "$J"; done; } > "$O/families.txt"
 # every plant on the family that sees it best; oldloop runs libpcre2 too: DEF and MACH agree under it, only libpcre2 is red
 { for x in dead-in:ctx revnotest:ctx nodrop:ctx deadswap:ctx bodykey:ctx bodypol:ctx nodrop:core mixevery:anch mixno:anch dollarend:nl callthrough:call derivefirst:split; do

@@ -4,6 +4,7 @@ named  the programs the record names, with their ruled lines | core  HOST & [~]O
 ctx    `&` inside a program: around it, in loops, chained, nested | anch  operands and hosts holding `^` / `$`
 loop   loops whose body can be empty, counted ones included, in hosts, operands and around the `&` (r266 F16)
 nest   an `&` inside an operand (r266 F8) | nl  `$` and `\z` in operands over subjects holding newlines (r266 F1)
+flat   `A & (B & [~]C)` against `A & B & [~]C`, by the definition (r270 G11)
 call   subroutine calls in and into operands (r270 G1) | split  an outer `^` beside operands holding `^` (r270 G2)
 pins   built/minimized states of the pinned programs (r266 F17; from the round's READY critic)
 Prints cases, the mismatches of MACH and P2 against DEF, and the first witness of each. P2=0 skips libpcre2.
@@ -149,13 +150,22 @@ if __name__ == '__main__':
                  ("^x|${/^a/ & /./}b", alt(cat(BOL, X), cat(AND(cat(BOL, A), IN(ANY)), B)), "cab")]
         rows += [("/a$\\n/ & /(?s:.)+/", AND(cat(A, EOL, NL), IN(R(N3, 1))), "a\n"), ("/a$\\n?/ & /(?s:.)+/", AND(cat(A, EOL, R(NL, 0, 1)), IN(R(N3, 1))), "a\n"),
                  ("/(?s:.)+/ & /a$\\n/", AND(R(N3, 1), IN(cat(A, EOL, NL))), "a\n"), ("/a\\z\\n/ & /(?s:.)+/", AND(cat(A, END, NL), IN(R(N3, 1))), "a\n")]
-        M.SIGMA = "abcxy01237 \n"
+        F, W = cat(('c', 'f'), ('c', 'o'), ('c', 'o')), ('c', 'fobar')
+        rows += [("bare ~foo, longest first", AND(R(W), OUT(F)), "foobar"), ("bare ~foo, longest first", AND(R(W), OUT(F)), "foo"),
+                 ("bare ~foo, shortest first", AND(R(W, 0, None, False), OUT(F)), "foobar")]
+        M.SIGMA = "abcforxy01237 \n"
         for t, P, s in rows:
             d = M.DEF(P, s)
             print("%-30s on %-7r WHOLE %s SEARCHED %s FIND-ALL %s | machine %s | libpcre2 %s" %
                   (t, s, 'HOLDS' if d[0] else 'FAILS', d[1], d[2],
                    'same' if M.MACH(P, s) == d else 'DIFFERS', 'same' if M.P2(P, s) == d else 'DIFFERS'))
         sys.exit()
+    if name == 'flat':
+        s_ = small()[:20] + [R(A, 1), cat(A, R(ANY)), R(cat(AB, AB))]; n = bad = 0
+        for h, b, c, neg in itertools.product((R(AB, 1), R(AB, 1, None, False), alt(A, cat(A, B)), R(ANY)), s_, s_[::2], (False, True)):
+            p, q = AND(h, IN(AND(b, (neg, c)))), AND(h, IN(b), (neg, c))
+            for s in subjects(4): n += 1; bad += M.DEF(p, s) != M.DEF(q, s)
+        print('flat cases=%d differ=%d' % (n, bad)); sys.exit(bad != 0)
     if name == 'pins':
         for t, P in [('/^a|b/ & /./', AND(alt(cat(BOL, A), B), IN(ANY))), ('/a+/ & /(?:aa)*/', AND(R(A, 1), IN(R(cat(A, A))))), ('/a+/ & ~/a/', AND(R(A, 1), OUT(A))),
                      ('/${/a+/ & /(?:aa)*/}b/', cat(AND(R(A, 1), IN(R(cat(A, A)))), B)), ('/${/a+/ & ~/a/}b/', cat(AND(R(A, 1), OUT(A)), B))]:

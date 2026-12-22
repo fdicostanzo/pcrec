@@ -4,11 +4,12 @@ minimized counts, every mandatory machine against each limit, refusal by the anc
    python3 cells.py [-u] 'HOST' '[~]OPERAND'...      one program (-u: UTF-8)
    python3 cells.py stacks [JOBS]                    the committed filter stacks (out/rev1/stacks.txt)
    python3 cells.py census|check FILE                census_family.txt: the frozen census's size half | parse it only, no counts
+   python3 cells.py programs FILE                    census_programs.tsv: the frozen reach list, its tally and its printed answers
    python3 cells.py calib PCREC                      plain patterns: model vs `PCREC_DFA_BUILD_TRACE=1 PCREC`; red on a difference
 Not `\p{..}`: the owner set `\p{L}+` aside as sizing evidence (D213). Counts are the MODEL's; pcrec builds no `&` yet."""
 import multiprocessing as mp, os, re, subprocess, sys, time
 import spanmodel as M
-STATES, ENTRIES, LOOK = 32000, 2000000, 16384       # limits.def: PCREC_MAX_DFA_STATES_TABLE, _TABLE_ENTRIES, _LOOKAROUND_DFA_CELLS
+STATES, ENTRIES, LOOK, EMITTED = 32000, 2000000, 16384, 135000       # limits.def: PCREC_MAX_DFA_STATES_TABLE, _TABLE_ENTRIES, _LOOKAROUND_DFA_CELLS; EMITTED: span_row.md's census term
 CH = lambda bs: ''.join(map(chr, sorted(bs)))
 ALL = frozenset(range(256)); ASCII = frozenset(range(128)); NL = frozenset([10])
 DG = frozenset(b'0123456789'); WD = frozenset(b'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_'); SP = frozenset(b' \t\n\r\f\v')
@@ -16,18 +17,24 @@ R_ = lambda a, b: ('c', CH(range(a, b + 1)))
 T = R_(0x80, 0xBF)
 HIGH = [('cat', R_(0xC2, 0xDF), T), ('cat', R_(0xE0, 0xE0), R_(0xA0, 0xBF), T), ('cat', ('c', CH({*range(0xE1, 0xED), 0xEE, 0xEF})), T, T), ('cat', R_(0xED, 0xED), R_(0x80, 0x9F), T),
         ('cat', R_(0xF0, 0xF0), R_(0x90, 0xBF), T, T), ('cat', R_(0xF1, 0xF3), T, T, T), ('cat', R_(0xF4, 0xF4), R_(0x80, 0x8F), T, T)]
-def parse(s, u):
+def parse(s, u, ops=False):
     i = 0
     def neg(S): return ('alt', ('c', CH(ASCII - S)), *HIGH) if u else ('c', CH(ALL - S))      # every character outside the ASCII set S
     def alt():
         nonlocal i
-        xs = [cat()]
-        while i < len(s) and s[i] == '|': i += 1; xs.append(cat())
+        xs = [conj()]
+        while i < len(s) and s[i] == '|': i += 1; xs.append(conj())
         return xs[0] if len(xs) == 1 else ('alt',) + tuple(xs)
+    def conj():                          # the package's level (`ops` only): L & [~]F & .., looser than a sequence, tighter than `|`
+        nonlocal i
+        a = cat(); fs = []
+        while ops and i < len(s) and s[i] == '&':
+            i += 1; n = s[i:i+1] == '~'; i += n; fs.append((n, cat()))
+        return ('and', a, tuple(fs)) if fs else a
     def cat():
         nonlocal i
         xs = []
-        while i < len(s) and s[i] not in '|)': xs.append(post())
+        while i < len(s) and s[i] not in ('|)&' if ops else '|)'): xs.append(post())
         return ('e',) if not xs else xs[0] if len(xs) == 1 else ('cat',) + tuple(xs)
     def esc():
         nonlocal i
@@ -71,6 +78,28 @@ def leaves(a, out):
     if a and a[0] == 'c': out.add(a[1]); return
     for x in a:                          # every element: an `&` node's operand list is a tuple of (neg, operand) pairs
         if isinstance(x, tuple): leaves(x, out)
+def programs(path):
+    """census_programs.tsv: the tally, and every working program's package pattern against the document's printed SEARCHED answer."""
+    from collections import Counter
+    n = bad = 0; T = Counter()
+    for l in open(path, encoding='utf-8'):
+        if l.startswith('#'): continue
+        src, prog, where, verdict, row, pat, opt, subj, want = l.rstrip('\n').split('\t')
+        T[verdict, row] += 1
+        if verdict != 'works': continue
+        def fold(a): return ('c', CH({ord(y) for c in a[1] for y in ((c.lower(), c.upper()) if c < '\x80' else c)})) if a[0] == 'c' else tuple(fold(x) if isinstance(x, tuple) else x for x in a)
+        P = parse(pat, False, True); P = fold(P) if opt == 'i' else P
+        if subj == '-': M.prep(P); continue
+        M.SIGMA = CH({ord(c) for c in subj}); M._cc.clear(); n += 1
+        P = clip(P); d = M.DEF(P, subj); w = None if want == 'FAILS' else (int(want.split('@')[1]), int(want.split('@')[1]) + len(want.split('@')[0]))
+        ok = d[1] == w and M.MACH(P, subj) == d and M.P2(P, subj) == d
+        bad += not ok
+        if not ok: print('WRONG', src, pat, repr(subj), 'want', w, 'definition', d, 'machine', M.MACH(P, subj), 'libpcre2', M.P2(P, subj))
+    for k, v in sorted(T.items()): print('%-8s %-10s %d' % (*k, v))
+    print('%d programs; %d working ones run against the printed answer, %d wrong' % (sum(T.values()), n, bad)); return bad
+def clip(a):
+    """Every byte set cut down to the subject's bytes, so that its text can be written for python and libpcre2."""
+    return ('c', ''.join(c for c in M.SIGMA if c in a[1]) or '\x01') if a[0] == 'c' else tuple(clip(x) if isinstance(x, tuple) else x for x in a)
 def machine(m, cap):
     """(built, minimized) or None past `cap` built states."""
     return m.explore(cap)
@@ -90,13 +119,15 @@ def run(host, ops=(), u=False, cap=STATES):
     f, r, h = machine(M.Search(Q), cap), machine(M.Mach(Q, 'reverse'), cap), machine(M.Mach(Q, 'here'), cap)
     cells = None if not f or not r else (f[0] + r[0] + sum(ck) + sum(rk)) * k
     over = [n for n, m in (('search', f), ('reverse', r)) if m is None or m[0] * k > ENTRIES]
-    small = None if not f or not r else (f[1] + r[1] + (h[1] if h and h[0] <= 4096 else 0)) * k
-    return dict(classes=k, operands=ck, search=f, reverse=r, here=h, cells=cells, table=small, over=over, secs=round(time.time() - t, 1))
+    must = None if not f or not r else (f[1] + r[1]) * k           # the size ladder drops the match-here machine before it refuses
+    small = None if must is None else must + (h[1] * k if h and h[0] <= 4096 else 0)
+    if must and must > EMITTED: over.append('emitted cells')
+    return dict(classes=k, operands=ck, search=f, reverse=r, here=h, cells=cells, table=small, must=must, over=over, secs=round(time.time() - t, 1))
 def line(name, r):
     if 'refused' in r: return '%-58s refused by the anchor rule: %s' % (name, r['refused'])
     p = lambda m: 'past %d' % STATES if m is None else '%d/%d' % m
-    return '%-58s classes %-3d search %-13s reverse %-11s match-here %-11s built cells %-7s emitted cells %-7s %s' % (
-        name, r['classes'], p(r['search']), p(r['reverse']), p(r['here']), r['cells'] or '-', r['table'] or '-',
+    return '%-58s classes %-3d search %-13s reverse %-11s match-here %-11s built cells %-7s emitted cells %-7s mandatory %-7s %s' % (
+        name, r['classes'], p(r['search']), p(r['reverse']), p(r['here']), r['cells'] or '-', r['table'] or '-', r['must'] or '-',
         'REFUSED: ' + ', '.join(r['over']) if r['over'] else ('ok, over 16384' if r['cells'] > LOOK else 'ok'))
 A = r'(?s:.)'
 C = lambda s: A + '*(?:' + s + ')' + A + '*'
@@ -137,7 +168,8 @@ if __name__ == '__main__':
     if a[0] == 'check':
         F = list(family(a[1]))
         for n, h, o, u in F: [parse(x, u) for x in [h] + [y[y[0] == '~':] if y else y for y in o]]
-        print('%d programs parse, %d of them stacks of %s filters' % (len(F), sum(n[0].startswith('stack') for n in F), {len(o) for n, h, o, u in F if n.startswith('stack')}))
+        for g in ('three', 'many', 'report'): print('%-7s %2d programs parse, filters each %s' % (g, sum(f[0].startswith(g) for f in F), sorted({len(f[2]) for f in F if f[0].startswith(g)})))
+    elif a[0] == 'programs': sys.exit(programs(a[1]) != 0)
     elif a[0] in ('stacks', 'census'):
         T = STACKS if a[0] == 'stacks' else list(family(a.pop(1)))
         with mp.Pool(int(a[1]) if len(a) > 1 else 3) as pool:

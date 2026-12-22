@@ -46,14 +46,15 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
   `m1_*` r134's own model under its `PEEK_MODE` arms, `ctl_gfmin_*` the gfmodel-patch control, `bounds6_sep.out` the switch-plant counts; commands in
   checkers.md's REVISION 3 block); `out/rev4/` rev 4's (`premise_k1_*`, `rev4_k1_*` the predicate model's K1 runs,
   `rerun_rev3_m3_1.cmp` the byte-identity of rev 3's M3-1 re-run; commands in the REVISION 4 block).
-- `span/` — the exact-span row (`../span_row.md`; lanes u7design, u7rev, 2026-12-21). `run_all.sh OUTDIR [JOBS]` reproduces rev 1's evidence and
+- `span/` — the exact-span row (`../span_row.md`; lanes u7design, u7rev, u7rev2, 2026-12-21). `run_all.sh OUTDIR [JOBS]` reproduces rev 2's evidence and
   exits 1 on a mismatch or a silent plant.
   - `spanmodel.py`: the definition, the machine and the libpcre2 callout arm; `PLANT=` values in its source. The first two share an author: only libpcre2 is independent.
-  - `run_span.py named|pins|core|ctx|anch|loop|nest|nl [JOBS]` (`P2=0` skips libpcre2), `count_span.py` (state counts, small alphabet).
-  - `cells.py`: the same machine over pcrec's byte classes; `stacks`, `calib PCREC`, `check|census census_family.txt`. The census family is FROZEN and not yet run.
+  - `run_span.py named|pins|flat|core|ctx|anch|loop|nest|nl|call|split [JOBS]` (`P2=0` skips libpcre2), `count_span.py` (state counts, small alphabet).
+  - `cells.py`: the same machine over pcrec's byte classes; `stacks`, `calib PCREC`, `check|census census_family.txt` (FROZEN, not yet run), `programs census_programs.tsv` (the
+    census's reach list: verdict, refusal row, package pattern, printed answer).
   - `r266/`: review r266's instruments as their critics wrote them (paths in `extract.py`/`trial.py` became arguments): `my.py`/`my2.py` + `fuzz*.py`
     (a second machine; `my2.py` holds anchors as span members), `opt.py` (needs `studies/andspike`), the census trial, the C prototype (`proto_*`, diffs of nfa.c/dfa.c).
-  - `out/named.txt`, `out/runs.txt` rev 0's runs; `out/rev1/` rev 1's.
+  - `out/named.txt`, `out/runs.txt` rev 0's runs; `out/rev1/` rev 1's; `out/rev2/` rev 2's (current).
 - `restart_theory.md` — lane rstheory (2026-12-09): when a DFA scan restart (a NEXT row's skip and reseed, the entry
   handoff, 3d-B/3d-D) keeps the answer: the model (a state is its residual; `s0` = the empty-past search of the rest),
   the theorem (exact per subject: true and empty-past searches from the restart point end alike), the compile-time

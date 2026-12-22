@@ -1,32 +1,43 @@
-# The frozen size population of span_row.md's census ("The fail-fast census"). Frozen 2026-12-21 by lane u7rev. NOT RUN: only `cells.py check` (parse, no counts).
-# TAB-separated: group, encoding, left operand, then the filters ([~]PATTERN). `any*` = (?s:.)*  Group `stack` gets the verdict (20 lines, three filters each);
-# group `report` is reported only (JSONL field filters k = 2..8, UTF-8 lines). Mode: SEARCHED.
-stack	byte	\d+	[1-9]\d{0,3}	~\d*0	~19\d\d
-stack	byte	\d+	\d{4}	~0\d*	[12]\d*
-stack	byte	\d+	[1-9]?\d|1\d\d|2[0-4]\d|25[0-5]	~127	~10
-stack	byte	[a-z]+	[a-z]{3,12}	~admin|root|guest	[a-z]*[aeiou][a-z]*
-stack	byte	\w+	[A-Za-z_]\w*	\w{1,31}	~if|else|for|while|return|int|char|void
-stack	byte	[a-z0-9-]+	~-(?s:.)*	~(?s:.)*-	~(?s:.)*--(?s:.)*
-stack	byte	[a-z0-9.-]+	(?s:.)*\.(?:com|org|net)	~(?s:.)*\.\.(?s:.)*	(?s:.){4,63}
-stack	byte	[^/ ]+	(?s:.)*\.(?:jpg|png|gif)	~\.(?s:.)*	~(?s:.)*(?:tmp|bak)(?s:.)*
-stack	byte	[^" ]+	/api/(?s:.)*	~(?s:.)*/internal/(?s:.)*	~(?s:.)*\.\.(?s:.)*
-stack	byte	[0-9a-f]+	(?s:.){32}|(?s:.){40}	(?s:.)*[a-f](?s:.)*	~0(?s:.)*
-stack	byte	[!-~]+	(?s:.){12,64}	(?s:.)*\d(?s:.)*	(?s:.)*[^a-zA-Z0-9](?s:.)*
-stack	byte	[A-Z0-9]+	(?s:.){6,8}	(?s:.)*[A-Z](?s:.)*	~(?s:.)*[IOQ](?s:.)*
-stack	byte	.+	ERROR(?s:.)*	(?s:.)*timeout(?s:.)*	~(?s:.)*retry(?s:.)*
-stack	byte	.+	(?s:.)*GET(?s:.)*	(?s:.)* 5\d\d (?s:.)*	~(?s:.)*healthz(?s:.)*
-stack	byte	.+	(?s:.)*user=\w+(?s:.)*	(?s:.)*ip=[0-9.]+(?s:.)*	~(?s:.)*user=root(?s:.)*
-stack	byte	.+	\d\d\d\d-\d\d-\d\d (?s:.)*	(?s:.)*(?:WARN|ERROR)(?s:.)*	~(?s:.)*test(?s:.)*
-stack	byte	[^,\n]*	~	~ (?s:.)*	~(?s:.)* 
-stack	byte	[^,\n]+	(?s:.){1,20}	~(?s:.)*  (?s:.)*	(?s:.)*[A-Za-z](?s:.)*
-stack	byte	[^\n]+	#(?s:.)*	(?s:.)*TODO(?s:.)*	(?s:.){1,100}
-stack	byte	[^ ]+	(?s:.)*@(?s:.)*	~(?s:.)*@(?s:.)*@(?s:.)*	(?s:.)*\.[a-z]{2,6}
+# The frozen size population of span_row.md's census ("The fail-fast census"). Group `three` frozen 2026-12-21 by lane u7rev, group `many` by lane
+# u7rev2 the same day (r270 G10). NOT RUN: only `cells.py check` (parse, no counts). Known before the run: JSONL 4 (out/rev2/stacks.txt).
+# TAB-separated: group, encoding, left operand, then the filters ([~]PATTERN); JSONL rows give a number of field filters. Mode: SEARCHED.
+# `three`: 20 ordinary programs of three filters. `many`: 13 of four to six (ten written here, JSONL 4, 5, 6). `report`: no verdict.
+three	byte	\d+	[1-9]\d{0,3}	~\d*0	~19\d\d
+three	byte	\d+	\d{4}	~0\d*	[12]\d*
+three	byte	\d+	[1-9]?\d|1\d\d|2[0-4]\d|25[0-5]	~127	~10
+three	byte	[a-z]+	[a-z]{3,12}	~admin|root|guest	[a-z]*[aeiou][a-z]*
+three	byte	\w+	[A-Za-z_]\w*	\w{1,31}	~if|else|for|while|return|int|char|void
+three	byte	[a-z0-9-]+	~-(?s:.)*	~(?s:.)*-	~(?s:.)*--(?s:.)*
+three	byte	[a-z0-9.-]+	(?s:.)*\.(?:com|org|net)	~(?s:.)*\.\.(?s:.)*	(?s:.){4,63}
+three	byte	[^/ ]+	(?s:.)*\.(?:jpg|png|gif)	~\.(?s:.)*	~(?s:.)*(?:tmp|bak)(?s:.)*
+three	byte	[^" ]+	/api/(?s:.)*	~(?s:.)*/internal/(?s:.)*	~(?s:.)*\.\.(?s:.)*
+three	byte	[0-9a-f]+	(?s:.){32}|(?s:.){40}	(?s:.)*[a-f](?s:.)*	~0(?s:.)*
+three	byte	[!-~]+	(?s:.){12,64}	(?s:.)*\d(?s:.)*	(?s:.)*[^a-zA-Z0-9](?s:.)*
+three	byte	[A-Z0-9]+	(?s:.){6,8}	(?s:.)*[A-Z](?s:.)*	~(?s:.)*[IOQ](?s:.)*
+three	byte	.+	ERROR(?s:.)*	(?s:.)*timeout(?s:.)*	~(?s:.)*retry(?s:.)*
+three	byte	.+	(?s:.)*GET(?s:.)*	(?s:.)* 5\d\d (?s:.)*	~(?s:.)*healthz(?s:.)*
+three	byte	.+	(?s:.)*user=\w+(?s:.)*	(?s:.)*ip=[0-9.]+(?s:.)*	~(?s:.)*user=root(?s:.)*
+three	byte	.+	\d\d\d\d-\d\d-\d\d (?s:.)*	(?s:.)*(?:WARN|ERROR)(?s:.)*	~(?s:.)*test(?s:.)*
+three	byte	[^,\n]*	~	~ (?s:.)*	~(?s:.)* 
+three	byte	[^,\n]+	(?s:.){1,20}	~(?s:.)*  (?s:.)*	(?s:.)*[A-Za-z](?s:.)*
+three	byte	[^\n]+	#(?s:.)*	(?s:.)*TODO(?s:.)*	(?s:.){1,100}
+three	byte	[^ ]+	(?s:.)*@(?s:.)*	~(?s:.)*@(?s:.)*@(?s:.)*	(?s:.)*\.[a-z]{2,6}
+many	byte	[!-~]+	(?s:.){10,64}	(?s:.)*[A-Z](?s:.)*	(?s:.)*[a-z](?s:.)*	(?s:.)*\d(?s:.)*
+many	byte	[!-~]+	(?s:.){8,32}	(?s:.)*[A-Z](?s:.)*	(?s:.)*[a-z](?s:.)*	(?s:.)*\d(?s:.)*	(?s:.)*[^a-zA-Z0-9](?s:.)*	~(?s:.)*password(?s:.)*
+many	byte	.+	ERROR(?s:.)*	(?s:.)*timeout(?s:.)*	(?s:.)*db(?s:.)*	~(?s:.)*retry(?s:.)*
+many	byte	.+	\d\d\d\d-\d\d-\d\d (?s:.)*	(?s:.)*ERROR(?s:.)*	(?s:.)*payment(?s:.)*	~(?s:.)*test(?s:.)*	~(?s:.)*healthz(?s:.)*
+many	byte	.+	(?s:.)*GET(?s:.)*	(?s:.)* 5\d\d (?s:.)*	(?s:.)*api(?s:.)*	~(?s:.)*healthz(?s:.)*	~(?s:.)*bot(?s:.)*
+many	byte	.+	(?s:.)*user=\w+(?s:.)*	(?s:.)*ip=[0-9.]+(?s:.)*	(?s:.)*login(?s:.)*	(?s:.)*fail(?s:.)*	~(?s:.)*user=root(?s:.)*
+many	byte	.+	~#(?s:.)*	(?s:.)*TODO(?s:.)*	(?s:.)*\d(?s:.)*	(?s:.){1,100}
+many	byte	[^" ]+	https?://(?s:.)*	(?s:.)*\.(?:jpg|png|gif)	~(?s:.)*\.\.(?s:.)*	~(?s:.)*internal(?s:.)*	(?s:.){1,200}
+many	byte	[a-z0-9.-]+	(?s:.)*\.(?:com|org|net)	~-(?s:.)*	~(?s:.)*\.\.(?s:.)*	~(?s:.)*--(?s:.)*	(?s:.){4,63}
+many	byte	[a-z0-9_]+	[a-z](?s:.)*	(?s:.){3,30}	~(?s:.)*__(?s:.)*	~(?s:.)*_	~admin|root|guest	~(?s:.)*test(?s:.)*
+many	byte	JSONL	4
+many	byte	JSONL	5
+many	byte	JSONL	6
 report	utf8	[^,\n]+	(?s:.)*é(?s:.)*	~(?s:.)*è(?s:.)*	(?s:.){1,20}
 report	utf8	[^\n]+	(?s:.)*straße(?s:.)*	~(?s:.)*platz(?s:.)*	~\d(?s:.)*
 report	byte	JSONL	2
 report	byte	JSONL	3
-report	byte	JSONL	4
-report	byte	JSONL	5
-report	byte	JSONL	6
 report	byte	JSONL	7
 report	byte	JSONL	8
