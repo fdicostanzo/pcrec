@@ -17,15 +17,50 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K191 — deferred (found by lane flipref3x, 2026-12-18, r250 F6; the second time) — TOOLING DEFECT: `regen_pins.py` d3 re-pin overwrites every `d3_floor.tsv` row's provenance, dropping hand-written notes
+## K191 — FIXED (2026-12-21, branch lane/adm1221; found by lane flipref3x, 2026-12-18, r250 F6; seen twice) — TOOLING DEFECT: `regen_pins.py` d3 re-pin overwrote every `d3_floor.tsv` row's provenance, dropping hand-written notes
 
 REPRO (twice observed on main's pins; the mechanism read in the code, not re-run here): edit a `d3_floor.tsv` data row's last column to carry a note (the `[CHECKERS] U3 flip: 101 -> 89 ...` text on `byte/c-default`), then `scripts/boxlock run -- python3 -I scripts/regen_pins.py --only d3` after any corpus change that moves a count. The row comes back as `repin pinregen <describe> <date>` alone: the note is gone (first seen at the [CHECKERS] U3 flip's pin, again at unit 2d's, r250 F6; both needed a hand restore).
 
 MECHANISM: `tests/memfn/d3_floor.py` `floor_text` rebuilds each data row from the sweep with `provenance="repin %s" % a_note` and never reads the old row's provenance; `regen_pins.py`'s `d3_norm` (which ignores the last column when deciding "no change") then hides the loss from its per-pin report.
 
-CLASS: a regenerator that rewrites a hand-annotated file wholesale (house rule: learnings §3, a generated pin keeps what a human wrote). Fix shape: `floor_text` keeps the old provenance and appends or replaces only its own `repin ...` prefix; a unit test on a row with a note. Not fixed here (r250 ruling: do NOT fix the tool).
+CLASS: a regenerator that rewrites a hand-annotated file wholesale (house rule: learnings §3, a generated pin keeps what a human wrote). Fix shape: `floor_text` keeps the old provenance and appends or replaces only its own `repin ...` prefix; a unit test on a row with a note. Not fixed at the time (r250 ruling).
+
+FIX: `d3_floor.py` `provenance_after`: an unmoved row's provenance is kept byte for byte; a moved row gets the new stamp and then its hand note, marked `[RE-READ: written at <old counts>]` (a marked note keeps its first mark); `regen_pins.py` names each marked row in its report. A free stamp text (`--note`, `D3FLOOR_NOTE`) is closed by `[/repin]`, so it is never read back as a hand note. Check: `scripts/tests/regen_pins.py.test` (planted note, free stamp text, the report lines). It runs ONLY under `make testscripts`: neither `make test`, scripts/battery.sh nor CI names it, so a regression here is seen only when someone runs that target. As of 2026-12-21 `make testscripts` also stops before reaching it, on `scripts/tests/docs_subdir.test` (no script of that name, so the pattern rule has no prerequisite); run `make -C scripts tests/regen_pins.py.testreport`, or `-k`.
+
+SIBLINGS (same class, no shared writer, so reported and not fixed): four other regenerators of hand-annotated pins exist, `grep -nE 'def apply_rxtsource|def apply_manifests' scripts/regen_pins.py; grep -nE 'r\[3\] = ' tests/ci/*.py`. `tests/ci/cloud_plan.py --write`, the PRIMARY writer of `tests/ci/cloud_test_shards.tsv`, rewrites every row's `weight_source` with a generic string (`ci-measured <label>`, or `ESTIMATE (no measurement; previous table weight)`), dropping the hand reasons on unmeasured rows: the defect, at its largest site. `tests/ci/shard_rebalance.py` replaces a measured row's `weight_source`, hand `ESTIMATE ...` notes included (the same table): a second site with the defect. `apply_rxtsource` keeps earlier text behind `; before that:` but replaces the previous `# pinregen` lead-in, so words typed into a lead-in are lost: narrow. `apply_manifests` appends only: not affected.
 
 
+
+## K195 — OPEN (found by lane k192fix's sibling survey, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: a VM artifact with a DFA pre-scan runs that scan again after every failed attempt, quadratic in the subject
+
+REPRO (RUN on main 78630e9f0, `--features all --emit-main`, gcc -O2, `perf stat -e instructions:u`, whole process). Answers are the same with and without the pre-scan.
+
+| pattern | subject | default, 16 / 32 / 64 KiB | `-fno-prefilter` |
+|---|---|---|---|
+| `(?>a\|ab)*c` | `abab..abc` | 884 / 3,524 / 14,075 M | 4.3 / 6.4 / 10.6 M |
+| `(?>a*?)b` | `aa..ab` | 14.7 / 48.1 / 178.2 M | 3.8 / 5.4 / 8.5 M |
+
+MECHANISM (read in the emitted `rx_search_run`): after a failed attempt the loop steps one position and calls `rx_prefilter` from there. The pre-scan answers for the pattern WITHOUT its cut or lookaround, so it accepts again at once, but only after reading to that wider match's end (here the end of the text), forward and then in reverse. Cost: failed attempts x distance to that end.
+
+CLASS: a check that is only a filter is asked again with no memory of what it has already read. K192 is the same class at the scan's own re-entry (a kept hit bounds it); that memory does not help here, because the machine itself runs again. Reach: any VM pattern whose pre-scan accepts what the VM rejects (cuts, lookarounds, backreferences). The lane's survey flagged 12 corpus patterns; in some (`[^b]*+c`, `a+(?=(?<!a))`) the VM is quadratic by itself with or without the pre-scan, which is ordinary backtracking cost and not this bug.
+
+**Fix shape (class level):** the pre-scan is a filter, so skipping a call never moves an answer: bound the total it may read by the progress made (an accept already in hand stays valid as "a wider match may start here"; or stop asking after its re-runs have read more than the subject once, and go on attempt by attempt). Which one is a design choice to be measured on patterns where the re-run pays. With the fix: cells in the counted-loads growth check (tests/litscan/gate_growth.py on lane/k192fix). Until then `-fno-prefilter` avoids it.
+
+## K194 — OPEN (found by review r269 lmspine, GENFORM-1, 2026-12-21; no plan row: a bug, D203) — alternatives sharing ever longer prefixes cost gigabytes in `pcrec_altnf`, and the pattern is ACCEPTED
+
+REPRO (RUN, main): `ab|aab|aaab|...`, n alternatives. n = 50 / 100 / 200 peaks at 31 / 312 / 3,515 MB (x10 per doubling) on a pattern of 20 KB; rc 0.
+
+MECHANISM (the critic's heap profile; the code read, the attribution not re-run): `anf_heads_init` (src/opt/altnf.c) takes a new bucket table from the COMPILE arena on every merge pass, and factoring runs a pass per shared letter per list. The arena frees nothing before the compile ends.
+
+CLASS: scratch memory of a repeated pass taken from an arena that lives for the whole compile (coding guide: arena-backed builders). Sibling in the same file: K160 (time, not memory). Fix shape: one head map per compile that grows and is reused, or a scratch mark released after each pass; then grep the other passes under src/opt for a per-round `pcrec_arena_alloc(&cx->arena, ..)`. A growth-section cell with the fix.
+
+## K193 — OPEN (found by lane lmspine's whole-compiler probe, 2026-12-21; no plan row: a bug, D203) — alternatives that nothing factors compile quadratically, 15 s of CPU at 4,000
+
+REPRO: n alternatives opening with distinct overlapping classes (`[qa]0|[qb]1|[qab]2|...`) inside `(?:..){2}z`: 0.82 / 3.1 / 15.1 s at n = 1,000 / 2,000 / 4,000 and 31 / 76 / 283 MB (docs/dev/lanes/lmspine_evidence/sib.py on lane/lmspine).
+
+MECHANISM (profiled on the `(?:..)*z` form): the DFA subset construction (`make_state_plain`, `cont_push`), each state holding up to n positions. Bounded by the automatic DFA work budget, so it is slow, never unbounded.
+
+CLASS: the same cost as [SUBSET-WIDE] (wide literal alternations, about n^1.7); fix the two together, by cost, with a growth-section cell. `a?+` and `a{1,2}` repeated n times (3.0 s at 4,000) are not profiled and may be the same.
 
 ## K192 — FIXED (2026-12-21, branch lane/k192fix, pending merge: `req_gates_kept` / `emit_req_gates`, src/gen/emit_dfa.c; docs/dev/lanes/k192fix_report.md. Found by review r268 looklocate, COORD-1, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: the engine loop's re-entry repeats an unbounded `memchr` for a necessary byte on every run hit, a LIVE QUADRATIC inside one search, default flags
 
@@ -324,6 +359,7 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 **Repro:** `make && python3 -I tests/growth/run_growth.py --doubling --doubling-only spine/lit,spine/uni` (serial; REPORT lines name each step over x3.0).
 **Not diagnosed:** a walk quadratic in the spine length that a later size-keyed path replaces above n=4000 to 8000 (SUSPECTED, the drop at 8000 is the sign); no profile taken, no src/ read. The cost at the largest accepted n is small (a few seconds), so this is a measured superlinear step, not a limit failure.
 **Owner ruling that applies:** growth-time-bound ("fix first" for superlinear compile steps); the fix waits for the owner's go.
+**Addendum (lane lmspine, 2026-12-21; corrected by review r269 COMPLEX-2): most witnesses are linear after the K150 fix, `spine/uni` is not.** r269 re-ran it three times: x3.07 to x3.33 from 4000 to 8000, a REPORT line each time, and the same cost with the landmark walk switched off, so another pass owns that step. This issue stays OPEN for it. The quadratic walk was the landmark walk's per-candidate prefix copy. `spine/lit` at 500 to 128,000 reads x1.6 to x2.6 per doubling and `z_cls`, `cat_ncgrp` at most x2.96; r146's `(a)a` + `b`×n + `x` peaks at 9 / 11 / 15 / 23 / 39 MB at n = 1000 to 16000 (was 142 / 545 / 2,150 MB at 1000 to 4000).
 **Addendum (review 2026-12-02 r146, COMPLEXITY-3, pre-existing; filed by lane vlbfix):** the "not a limit failure" sentence is false for MEMORY. With a leading capture group the AUTO route's DFA attempt is quadratic in memory: `(a)a` + `b`×n + `x`, features all, default engine: n = 1000 / 2000 / 4000 → maxrss 142 / 545 / 2,150 MB (x3.8-3.9 per doubling); n = 8000 (an 8,005-byte pattern) and 16000 are killed by a 6 GB watchdog (peak 6.63 GB) at stage 1 and stage 2 alike; n = 32000 and 64000 compile (36, 65 MB: a budget declines the attempt). A limit failure, D203 class: an uncharged per-state store (sibling of K166). Repro and numbers: docs/dev/reviews/2026-12-02-r146-vlbcode.md (COMPLEXITY-3).
 
 ## K161 — OPEN (found by lane grow9's per-doubling report, 2026-11-23; filed by lane grow9fix; plan row [GROWTH-AXES] names the axes; not scheduled) — possessive and star depth nests cost x12 to x15 per doubling of depth, 27 to 45 s CPU at the shipped depth limit
@@ -368,7 +404,9 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 **Cause (survey):** `vm_build_region_saves` (src/gen/emit_vm.c about :8172) loops `for k < nstate` inside `for j < nt` inside `for i < nt`, with `pcrec_callgraph_reaches` per (i,j): O(targets^2 x slots) time and arena. The splice budgets (`PCREC_MAX_SPLICE_NODES` 512, `PCREC_MAX_SPLICE_TOTAL` 8,192) count splices, not this table, and the emit-size refusal fires only below N of about 200 (limits.md §3.3.1 promises "never exhaust memory").
 **Fix shape (class level):** the fix joins the general depth/size mechanism: a refusal ceiling checked BEFORE the table is built (targets x slots against a named limit, with a limits.md row), and a growth-sweep row for it ([GROWTH-SWEEP]). Compile MEMORY, not stack; no answer moves.
 
-## K150 — OPEN (found by lane growsurv, 2026-11-20, KR-D; filed by lane growfile; plan row [K150-LMCAT-QUADRATIC]; not scheduled) — the landmark walk rebuilds a fresh CAT spine per candidate: quadratic compile memory with no refusal
+## K150 — FIXED (2026-12-21, branch lane/lmspine: `lm_prefix_facts`, src/gen/lmwalk.c, folds each element once and the prefix spine is built once, for the chosen candidate; tests/thread/run_compile_stack.sh MEMORY arm; tests/growth `memory/lm_*` are limit pairs at the emitted-code limit; sabotages S4756, S4757; docs/dev/lanes/lmspine_report.md. Found by lane growsurv, 2026-11-20, KR-D; filed by lane growfile; plan row [K150-LMCAT-QUADRATIC]) — the landmark walk rebuilds a fresh CAT spine per candidate: quadratic compile memory with no refusal
+
+**Fixed:** `(?:a|b)` x 1,000 / 2,000 / 4,000 peaks at 16 / 32 / 90 MB (was 168 / 644 / 2,540) and x 5,000 at 129 MB (was 3.46 GB). The copied spine was one of two quadratic terms: every candidate also lowered its whole prefix to an NFA again. No new limit; no emitted byte moved; the emitted-code limit refuses from 7,744 elements, as before.
 
 **Witness:** `(?:a|b)` repeated N times (kind `cat_ncgrp`; also `[ab]` x N, `(?:a|b)(?:c|d)` x N): peak RSS 11 MB at N=1,000, 766 MB at 2,500, 3.46 GB at 5,000, over 4 GB at 4,000 for the other two shapes (growsurv probe log; not re-measured to a peak here: N=3,000 and N=5,000 compile under a 6 GB cap on main 6134c8e8a and on lane/k146land, no refusal). The emit-size cap fires only from about N=8,000, after the memory is spent.
 **Cause (survey):** `lm_cat` (src/gen/lmwalk.c:70), called per candidate from `lm_walk_pre` (lmwalk.c:309) through `pcrec_lmwalk_admits` (src/core/compile.c:556), builds a new left-nested CAT spine of the candidate's prefix: N^2/2 AST nodes.
@@ -382,7 +420,9 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 
 **Fixed (lane/k147fix):** with K147 (see its Fix). Measured at that lane's base e8a3d72b4 with the harness's driver: N=237 compiles at 442,216 B and N=238 dies, so growsurv's N=200 death (taken before K146 landed) no longer reproduced; after the fix 317,504 B at depth 250, DEPTH_FAMILIES row `litrep`. Its peak at base also ran through `ss_walk` (src/facts/startset.c) and `gk_build`/`pss_walk`, which the fix shrinks too.
 
-## K148 — OPEN (found by lane growsurv, 2026-11-20, KR-A; filed by lane growfile; plan row [LM-SPINE-DEPTH]; not scheduled) — a long run of zero-width assertions overflows the compile thread's stack in lm_maxw/lm_flatten, and limits.md says it cannot
+## K148 — FIXED (2026-12-21, branch lane/lmspine: `lm_flatten` and `lm_maxw`, src/gen/lmwalk.c, walk both spines with `PCREC_SPINE_EACH`; tests/thread/run_compile_stack.sh WIDTH rows w8-w10; tests/growth `spine/z_*` lost their `red`, `spine/z_mid` added; sabotages S4753-S4755; docs/dev/lanes/lmspine_report.md. Found by lane growsurv, 2026-11-20, KR-A; filed by lane growfile; plan row [LM-SPINE-DEPTH]) — a long run of zero-width assertions overflows the compile thread's stack in lm_maxw/lm_flatten, and limits.md says it cannot
+
+**Fixed:** the recursion is now only into an element that is itself a concatenation, so its depth is the group nesting. `lm_maxw` recursed on the alternation spine too (145 KB at 4,000 unfactorable alternatives, 40 KB now). The five families compile to the NFA-state limit (131,067 elements) on the budget thread at a constant 38 to 40 KB of stack. No emitted byte moved.
 
 **Witness:** `x` + `\b` x 30,000 + `y` (kind `z_b`), and `(?=a)` x 14,000 + `a` (kind `cat_look`): `pcrec_compile` dies with SIGSEGV (rc 139) on the budget stack; `(?=a)` x 9,000 compiles, x 12,000 dies (the survey's threshold: about 13,000). Re-checked 2026-11-20 on main 6134c8e8a AND on lane/k146land: both die, so the K146 fix does not touch it. gdb (survey): about 13,000 `lm_maxw` frames at 33 B each. On an 8 MB stack it passes to 100,000 `\b`. Also under `-e utf8`, `--no-captures`, `-i`, `--engine=dfa`.
 **Cause:** `lm_flatten` (src/gen/lmwalk.c:57) recurses on both children of the CAT spine and `lm_maxw` (lmwalk.c:80) on `l` along it; the frame is small but the depth is the spine LENGTH, which no cap bounds. `docs/spec/limits.md` §3.10¶1 ("a run of assertions of any length costs no stack per element") is therefore FALSE; the fix lane owns the spec hunk (not edited here). The plan row [LM-SPINE-DEPTH] said "unreachable today"; it is reachable on main.

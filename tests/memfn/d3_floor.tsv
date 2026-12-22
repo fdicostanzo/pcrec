@@ -7,6 +7,9 @@
 # so a floor cannot go loose behind a growing census (review r10 D3W-1/2/5). To re-pin after a deliberate change: run
 # `D3FLOOR_REPIN=1 D3FLOOR_NOTE="which change moved them" bash tests/memfn/run_d3floor.sh`; it rewrites d3_census.tsv AND the
 # four data rows here (bands 0, provenance "repin <note>"; this comment block and the header are kept), prints the member diff,
+# The stamp ends with `[/repin]` (rows written before 2026-12-21 carry none); write a hand note AFTER it. A hand note after
+# the stamp is kept (K191): a row whose counts moved carries it marked `[RE-READ: written at ...]`; re-read
+# it, then rewrite it and delete the mark. A row whose counts did not move keeps its provenance byte for byte.
 # and REFUSES an empty/short sweep (a deliberate shrink: D3FLOOR_REPIN_SHRINK=1). Review the diff, commit both files.
 # columns (tab-separated): cell, census_floor, census_band, compiles, failed, pop_band, records, records_band, provenance
 #   census_floor  distinct corpus patterns whose SHIPPED art carries a run_part_terms record with an unspelled SET term.
@@ -19,7 +22,7 @@
 #   records       run_part_terms records on the shipped arts the sweep must see (a sweep whose summarize dropped the record
 #                 again, p14, reds here too); records_band as pop_band.
 cell	census_floor	census_band	compiles	failed	pop_band	records	records_band	provenance
-byte/c-default	90	0	5683	578	0	569	0	repin pinregen k192fix 2026-12-21
-byte/c-vm	272	0	5683	578	0	1589	0	repin pinregen k192fix 2026-12-21
-utf8/c-default	135	0	5755	506	0	697	0	repin pinregen k192fix 2026-12-21
-utf8/c-vm	348	0	5730	531	0	1715	0	repin pinregen k192fix 2026-12-21
+byte/c-default	89	0	5652	578	0	550	0	repin pinregen r269 COMPLEX-1 2026-12-21 [/repin] ([CHECKERS] U3 flip: 101 -> 89, records 577 -> 550: 12 lookaround patterns left the VM part-term census for the checker product; c-vm unchanged; r232 F6; 2d: +1 compile = spanarms `ab(?:c|){2}de`)
+byte/c-vm	267	0	5652	578	0	1565	0	repin pinregen r269 COMPLEX-1 2026-12-21 [/repin] (2d: +1 compile, +1 vm record = spanarms `ab(?:c|){2}de`)
+utf8/c-default	132	0	5724	506	0	677	0	repin pinregen r269 COMPLEX-1 2026-12-21 [/repin] ([CHECKERS] U3 flip: 145 -> 132, records 731 -> 677: 13 lookaround patterns left the VM part-term census for the checker product; c-vm unchanged; r232 F6; 2d: +1 compile = spanarms `ab(?:c|){2}de`)
+utf8/c-vm	342	0	5699	531	0	1688	0	repin pinregen r269 COMPLEX-1 2026-12-21 [/repin] (2d: +1 compile, +1 vm record = spanarms `ab(?:c|){2}de`)

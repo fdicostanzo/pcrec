@@ -38,6 +38,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 **Rules.** Update the STATE tag and the `status` line in place when a step changes state; expand a milestone into substeps only when work on it begins. Process policy (lanes, boxes, closing a session) lives in decisions.md (D86), the root CLAUDE.md and the pcrec-manager skill, not here.
 
 ## Active
+- [DFA-WIDE-STATES] STATE:started — study: where a table DFA slows down (cache or other), and the options that shrink it or widen it
+  filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
+  status (2026-12-21): study asked for by the owner (D213), lane dfacost. Today's ceiling of 32,000 states is not raisable (16-bit table cell, src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured yet on speed or the cache cliff
+  next: part 1, cost per byte against the table bytes a walk really touches; part 2, the options on the same witnesses (lockstep machines, visited-order layout, hot/cold split, 8-bit cells, row dedupe, lazy states, 32-bit cells). Then the owner sets the `&` limit
+  refs: src/core/limits.def PCREC_MAX_DFA_STATES_TABLE; src/gen/emit_dfa.c; [DFA-MIN-FAST]; [CHECKERS] (lookaround products meet the cap); vm-fallback-regex-text (owner confirm 2026-12-01); owner 2026-12-12 (opinion: "we might need >16k states for complex patterns"): predicate-generated patterns (E-JSONL k-fold &, docs/dev/pred/graph_form_findings.md §6) and [ENG-TDFA] tag splits are the likely trigger; he clarified: "Meaning 32bit state" (a 32-bit state number; manager's lean: per machine, 16-bit kept below the ceiling); owner: wide states "should be considered among different options. The multi machines in parallel is precisely the pre compiled secret weapons were optimized for" (i.e. the building block lockstep-or-lazy, docs/dev/pred/building_blocks.md, main's); lane fixcap R7 counts the predicate population against both ceilings
+  NOTE (owner 2026-12-12, no action now): table cache layout. First pass over a table DFA misses on every new line; hits come only when later steps land near earlier ones (his framing: HP Dynamo/DynamoRIO, code laid out in executed order beat native). Manager's candidates (hand-reasoned, unmeasured): number states in TRACE order (structure: start state's likeliest exits first; or a training sample, gcc-PGO style) so a walk's rows share 64-byte lines (4 classes = 8-byte rows = 8 states per line); a hot/cold split of the state range (same permutation as the scan-edge sentinel renumbering); 8-bit cells under 256 states; default-plus-exceptions row compression. Matters only for large machines (capture census cells: median 16, p90 104, p99 1,803). First instrument when scheduled: distinct 64-byte lines touched per match from a state trace (deterministic, no timing window).
+  OBSERVATIONS (owner 2026-12-12, "No solutions there. Just observations"): (1) a known byte subrange (e.g. all bytes < 128) could drop or high-bit-test the rest, shrinking table data; (2) premultiplied cells are arbitrary offsets, so rows can sit anywhere ("jump around like a mad man"). Manager's links (hand-reasoned): (1) the byte-class table already compresses columns, so the gain is fewer classes and, under UTF-8, far fewer multibyte states; the knowledge could come from a caller option or a cheap vector high-bit pre-scan dispatching to an ASCII-only twin machine; (2) offset freedom is what makes trace-order layout, hot/cold placement and identical-row sharing free of renumbering, apart from the sentinel range the scan-edge test needs.
 - [DESIGN-DIRS] STATE:started — docs/design gets family subdirectories; a reference-rewriting move tool, pilot then batches
   filed: 2026-12-06 owner (design-dirs: "the directory is a bit too flat. We should at least start to put related docs into subdirectories."; design-map: "ok")
   status (2026-12-21): batch B1 complete: kit_notes + literal_scan moved too (8688d7872, decisions census --check in test-doc-lint); code-dir map code_map_2026-12-11.md
@@ -1107,6 +1114,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-20): not started. tests/memfn/arch_blind_check.py scans mech-row prose; a row's declared SAB_FAMILY / SAB_REACH token is a required literal but the detector has no rule for it, so each new row needs an allowlist row: 26 rows added to tests/memfn/c4_allowlist.tsv in 14 days, 23 of them for that one cause.
   trigger: fired; first step = a declared-token rule in arch_blind_check.py (class exemption by the row's own SAB_FAMILY/SAB_REACH field, not per-row allowlist), then retire the per-row allowlist entries it covers
   refs: tests/memfn/c4_allowlist.tsv; tests/memfn/arch_blind_check.py (FILE-LEVEL EXEMPTIONS)
+- [SUMLINT-ADDENDA] STATE:not-started — summary lint: compare every census row an `add. k` cite can mean
+  filed: 2026-12-21 manager (r267 CHECKS-3)
+  status (2026-12-21): filed; `add. k` reads only census id D<n>.a<k>, so a change in a twin, `#` or sub-addendum row is not reported
+  next: in scripts/summary_lint.py `Tree.addendum`, compare every doc_census row whose id (`a<k>`, `a<k>#*`, `a<k>.*`) or written label matches k
+  refs: docs/dev/reviews/2026-12-21-r267-adm1221.md
+  Not a regression (the replaced regex stopped at the next opener too). Cases seen: D162.a4/a5 both labelled "addendum 4"; D168 add. 3 misses its two "addendum 3 note" blocks; D147.a8.1..3, D155.a4.1, D166.a1.1, D123.a3a by id list.
 - [LEVER-RULE-CLOSED] STATE:not-started — the test lever rule holds by construction, not by inspection (r245 F19)
   filed: 2026-12-16 manager ([FLAG-DEMOTE] landing, review r245 F19 PLAN, flagfix3 residual)
   status (2026-12-16): not started. The rule is re-implemented in 5 places; 13 scripts still prefer an inherited PCREC_HARNESS (safe today: the mech matrix sets PCREC and PCREC_HARNESS together); 3 sites turn rc != 0 into a skip
@@ -1212,13 +1225,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next change to engine selection, or a bench cell where such a table loses; D212 add. 1's hold applies (a new speed choice)
   refs: [DFA-WIDE-STATES]; docs/spec/tuning.md §5.4; docs/dev/reviews/2026-12-21-r266-u7span.md F11
   First step when opened: a census first: which corpus and bench patterns have a final table over the first-level cache (32 KB) and over the second (1 MB per core on the dev box), and what the VM or the hybrid costs on them; then a rule on the FINAL table's bytes, not on the construction cell count
-- [DFA-WIDE-STATES] STATE:not-started — table DFAs above 32,000 states: a wider state number, its speed cost and the cache cliff
-  filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
-  status (2026-12-01): unscheduled. Today PCREC_MAX_DFA_STATES_TABLE (32000) is NOT raisable: the emitted cell is a 16-bit short (src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured on speed or the cache cliff.
-  next: when scheduled, a measurement lane first: ns/B vs table bytes (states x classes x cell width) on this box's L1/L2/L3 sizes; then the options (32-bit cell above 32000, a cell width chosen per artifact, hot-path state ordering, row dedupe)
-  refs: src/core/limits.def PCREC_MAX_DFA_STATES_TABLE; src/gen/emit_dfa.c; [DFA-MIN-FAST]; [CHECKERS] (lookaround products meet the cap); vm-fallback-regex-text (owner confirm 2026-12-01); owner 2026-12-12 (opinion: "we might need >16k states for complex patterns"): predicate-generated patterns (E-JSONL k-fold &, docs/dev/pred/graph_form_findings.md §6) and [ENG-TDFA] tag splits are the likely trigger; he clarified: "Meaning 32bit state" (a 32-bit state number; manager's lean: per machine, 16-bit kept below the ceiling); owner: wide states "should be considered among different options. The multi machines in parallel is precisely the pre compiled secret weapons were optimized for" (i.e. the building block lockstep-or-lazy, docs/dev/pred/building_blocks.md, main's); lane fixcap R7 counts the predicate population against both ceilings
-  NOTE (owner 2026-12-12, no action now): table cache layout. First pass over a table DFA misses on every new line; hits come only when later steps land near earlier ones (his framing: HP Dynamo/DynamoRIO, code laid out in executed order beat native). Manager's candidates (hand-reasoned, unmeasured): number states in TRACE order (structure: start state's likeliest exits first; or a training sample, gcc-PGO style) so a walk's rows share 64-byte lines (4 classes = 8-byte rows = 8 states per line); a hot/cold split of the state range (same permutation as the scan-edge sentinel renumbering); 8-bit cells under 256 states; default-plus-exceptions row compression. Matters only for large machines (capture census cells: median 16, p90 104, p99 1,803). First instrument when scheduled: distinct 64-byte lines touched per match from a state trace (deterministic, no timing window).
-  OBSERVATIONS (owner 2026-12-12, "No solutions there. Just observations"): (1) a known byte subrange (e.g. all bytes < 128) could drop or high-bit-test the rest, shrinking table data; (2) premultiplied cells are arbitrary offsets, so rows can sit anywhere ("jump around like a mad man"). Manager's links (hand-reasoned): (1) the byte-class table already compresses columns, so the gain is fewer classes and, under UTF-8, far fewer multibyte states; the knowledge could come from a caller option or a cheap vector high-bit pre-scan dispatching to an ASCII-only twin machine; (2) offset freedom is what makes trace-order layout, hot/cold placement and identical-row sharing free of renumbering, apart from the sentinel range the scan-edge test needs.
+- [LMWALK-CHECKS] STATE:not-started — stronger tests for the landmark walk's prefix facts, and one width function
+  filed: 2026-12-21 manager, from review r269 (CHECKS-3, CHECKS-5, CHECKS-6, GENFORM-2)
+  status (2026-12-21): not started. Two wrong folds pass every suite; a small quadratic copy passes the 192 MB cap
+  trigger: the next change to src/gen/lmwalk.c or to `pcrec_cwmax`
+  refs: docs/dev/reviews/2026-12-21-r269-lmspine.md; K148, K150; src/gen/lmwalk.c; src/opt/mrl.c
+  Work: trace assertions on `(?!ab)[a-z]+@x` (decision `g1`) and on a summed width; peaks compared at two sizes instead of one cap; an assertion that the MEMORY arm reaches the fold; then `lm_maxw` against `pcrec_cwmax` (they differ on unbounded zero-width repeats, calls and callouts, so a swap can move bytes).
 - [W7-SITE-TALLY] STATE:not-started — W7's stride-4 scope window has no distinct-failure-site count (period-4 aliasing)
   filed: 2026-11-25 manager (review r104 CHECKS-7, lane arenafix)
   status (2026-11-25): filed; SUSPECTED only: stride 4 on scope-window points could alias a period-4 allocation pattern, and nothing counts the distinct failure sites the strided run reaches
@@ -1336,7 +1348,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/design/vlookbehind.md §5.6; tests/codegen/enc_entry_list.c
 - [LOOK-LOCATE] STATE:not-started — a positive lookaround's fixed part as a LOCATE window span at its signed offset
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
-  status (2026-12-21): scheduled by the owner after [FLIP-LOSSES] unit 4, together with the [UTF8-RATE] table (D212 add. 5); architecture note in lane looklocarch; a reader of the lookaround item (docs/design/span_arms.md §5.3: the first member of D168's producer), not of U-G1
+  status (2026-12-21): after [FLIP-LOSSES] unit 4, with the [UTF8-RATE] table (D212 add. 5); architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); design in lane looklocdes, no build go; reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1
   trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   The item, placed at its negative offset, joins the one find-the-span choice set as a window span (Frank 2026-11-06: `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). The kit honours the span's verify flag (D172); no new kit mechanism.
@@ -2645,7 +2657,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [COVER-WALK-QUAD] STATE:not-started — cc_width/kn_walk in known.c quadratic on repeated .*a
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s
+  status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s; r269 (2026-12-21): `[0-9]*[a-z]` x 1000/2000/4000 0.19/0.70/2.58 s, `kn_step` under `pcrec_cover`
   next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
@@ -2733,6 +2745,14 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: tests/ci/cloud_test_shards.tsv (header); tests/ci/cloud_plan.py; [CLOUD-SUITE] (closed parent, plan_completed.md)
 
 ## Boonies
+- [ALT-REPEAT-FIND] STATE:not-started — recognise a bounded repeat written out as alternatives (`ab|aab|aaab` is `a{1,3}?b`)
+  filed: 2026-12-21 owner, a question on K194, verbatim: "I'm hesitant to create pattern specific optimizations but isn't this a{1,x}?b ? I'm wondering if there is a general analysis"
+  status (2026-12-21): not started. The equivalence RUN in python3 `re`: 157,456 cases, 0 differ (shortest first is lazy, longest first is greedy). Test corpus: 0 of 6,231 patterns hold a chain of 3 or more (a floor: literal lists only)
+  trigger: a census of real patterns (mined corpora, counts only) or a user pattern that has the shape; D212 add. 1's hold applies
+  refs: known_issues K194 (the memory bug, separate); docs/design/alt_normal_form.md; src/opt/altnf.c
+  THE FORM (owner 2026-12-21, his proposal: work "from the end ... back towards the front incrementally, it might be more useful in general patterns as a way to simplify them"): after prefix factoring, fold bottom-up with local rules on ADJACENT branches: `T|H{1,n}?T` -> `H{0,n}?T`; `H{1,n}T|T` -> `H{0,n}T`; `H H{0,n}?` -> `H{1,n+1}?`. H and T are equal subtrees (a structural hash), no captures; nullable H NOT tested. n = 1 is the common case: `color|colour` -> `colou??r`, `http|https` -> `https??`.
+  RUN 2026-12-21 (python3 `re`): each rule 551,040 cases, 0 differ, H with several ways to match included; a partial list folds too (`ab|aab|aaab|ac` -> `a(?:a{0,2}?b|c)`). The one-way-H condition belongs to PREFIX FACTORING only: factoring a many-way H by hand differs on 510 of 45,920 (`(?:ab|a)b|(?:ab|a)(?:ab|a)b` on `abab`).
+  Reach, test corpus, plain literal lists: 16 patterns with an optional middle, 365 with an optional end (many are test shapes like `a|ab`). Compiled size on the VM: `color|colour` 4,245 -> 3,369 bytes, `http://|https://` 4,281 -> 3,699; the DFA unchanged. Speed not measured. K194 is not fixed by this: the list is factored first, and that is where the memory goes.
 - [KIT-DENY-CLASS] STATE:not-started — class the kit's 15 caller-facing `--memfn=no-*` deny rows under D195's caller-effect rule
   filed: 2026-12-16 manager ([FLAG-DEMOTE] landing; design flag_demote_map.md 4.3, r241 F21)
   status (2026-12-16): not started; BOONIES weight. The kit (2026-12-15): ARV-10 is not in flight; when it opens it takes the lever channel, not an options row
@@ -2794,12 +2814,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next MF_SITE_ABI layout event
   refs: docs/dev/reviews/2026-11-03-r5-memfn-sp1g.md; [KN-CARRIERLESS] (a member with no carrier is the same smell)
   1g's own "the kit never reads the digest" check reached no reader until its fix; a census of members against readers would catch the general case.
-- [LM-SPINE-DEPTH] STATE:not-started — lm_flatten / lm_maxw recurse on the CAT spine: a compile crash on a long zero-width run (K148)
-  filed: 2026-11-01 manager (noted by lane p1build)
-  status (2026-11-20): REACHABLE on main (the earlier "unreachable today" is stale): `x` + `\b` x 30,000 + `y` and `(?=a)` x 12,000 + `a` die with SIGSEGV on the budget thread; filed as K148 by lane growfile; limits.md §3.10¶1 is false until it is fixed
-  next: a small lane: iterative spine descent in lm_flatten/lm_maxw (the house rule, coding.md), a limits.md §3.10 hunk, and the length family in [GROWTH-SWEEP]
-  refs: known_issues K148; docs/dev/lanes/growsurv_report.md C1; [LANDWALK]; docs/dev/guide/coding.md (iterative spine descent)
-  Against the house rule on recursion: descend the spine iteratively and recurse only into items hanging off it. The same fix applies to both.
 - [K154-ALT-1M-MEM] STATE:not-started — a 1,000,000-way literal alternation spends over 3 GB before any size refusal (K154)
   filed: 2026-11-21 lane grow2, from grow1's first full run (NEW-1)
   status (2026-11-21): filed; nothing built. 500,000 alternatives spend 2.8 GB then refuse; 1,000,000 are killed at the 3 GB watchdog
@@ -2821,11 +2835,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-21): filed; nothing built. group.star.last.lit starts giving up (exit 3) at depth 45 on 'abc'; stamped capacity 2048 resume / 3072 trail frames, .subject_ceiling 4; libpcre2 10.46 answers; four growth cells carry K157:MATCHER
   trigger: the next change to the VM's backtracking frames (resume-stack or trail sizing, per-iteration frame need of a nested `*`, or the stamped subject ceiling); the compatibility defect is the give-up where PCRE2 answers
   refs: known_issues K157; docs/dev/lanes/grow6_report.md; tests/growth/run_growth.py (K157_CELLS); docs/spec/limits.md §8a, match_api.md §4¶3
-- [K150-LMCAT-QUADRATIC] STATE:not-started — the landmark walk's lm_cat rebuilds a CAT spine per candidate: quadratic compile memory (K150)
-  filed: 2026-11-20 lane growfile, from growsurv KR-D
-  status (2026-11-20): filed; nothing built. `(?:a|b)` x 5,000 spends 3.46 GB with no refusal; the size cap fires only past about 8,000
-  next: build the candidate prefix once or walk the original spine, or bound the work with a named refusal; add a memory family to [GROWTH-SWEEP]
-  refs: known_issues K150; docs/dev/lanes/growsurv_report.md L1/C9; src/gen/lmwalk.c:70
 - [K151-CALLCHAIN-MEM] STATE:not-started — a call-target chain spends gigabytes in vm_build_region_saves before any refusal (K151)
   filed: 2026-11-20 lane growfile, from growsurv KR-E
   status (2026-11-20): filed; nothing built. `(?<g0>a(?&g1)?)...` at N=200 passes 2 GB; N=160 refuses by size

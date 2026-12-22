@@ -8,14 +8,29 @@
 # and this file must then FAIL. Also: an arm with no pinned floor FAILS (the
 # negative control for "an arm that cannot fail on its plumbing"), and the
 # patterns-file escape round-trip. Needs a built pcrec: PCREC=..., default
-# <repo>/build/pcrec; a missing binary is a FAIL, never a skip. ~30 s.
+# <repo>/build/pcrec; a missing binary is a FAIL, never a skip.
+#
+# [SWEEP-SELFTEST-PAR] the sweeps are independent, so all of them are QUEUED
+# first, run in a pool of at most POOL at once (POOL 6 x --jobs 4 = 24 worker
+# processes), and judged afterwards in file order. Each has its own directory
+# $T/s/NAME (out/, log, plant copy). A sweep that dies or times out fails the
+# test at once, by name. EMIT_SWEEP_TEST_SERIAL=1 runs the pool at 1 (the
+# control: the same PASS lines).
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 ES=$here/emit_sweep.py
 PCREC=${PCREC:-$here/../build/pcrec}
 T=$(mktemp -d "${TMPDIR:-/tmp}/emit_sweep.test.XXXXXX")
-trap 'rm -rf "$T"' EXIT
+S_NAME=() S_PID=() S_T0=()
+reap_all() {   # only our own still-running sweeps (each is a `timeout`, safekill takes its tree)
+    local p
+    for p in ${S_PID[@]+"${S_PID[@]}"}; do
+        [ -n "$p" ] && kill -0 "$p" 2>/dev/null && "$here/safekill" "$p" >/dev/null 2>&1
+    done
+}
+trap 'reap_all; rm -rf "$T"' EXIT
+trap 'exit 143' INT TERM
 pass=0 fail=0
 ok()  { echo "PASS: $*"; pass=$((pass+1)); }
 bad() { echo "FAIL: $*"; fail=$((fail+1)); }
@@ -32,58 +47,116 @@ for m in sorted({v[2] for v in es.DIFFER_PINS.values() if v[2] is not None}):
 PY
 n=$(grep -vc '^#' "$T/manifests.txt")
 [ "$n" -ge 15 ] && ok "manifest population $n patterns" || bad "manifest population only $n"
-sweep() { "$TIMEOUT_BIN" 300 python3 "$ES" --ref-bin "$PCREC" --bin "$PCREC" --no-self-check \
+
+# -- THE POOL --------------------------------------------------------------
+POOL=6 JOBS=4
+[ "${EMIT_SWEEP_TEST_SERIAL:-0}" = 1 ] && POOL=1
+Q_NAME=() Q_ARGS=()
+queue() {   # NAME KIND [ARG...]; KIND is msweep | csweep | tsweep
+    local name=$1; shift
+    mkdir -p "$T/s/$name"
+    Q_NAME+=("$name"); Q_ARGS+=("$(printf '%q ' "$@")")
+}
+# msweep: the manifest population, argv streams
+msweep() { exec "$TIMEOUT_BIN" 300 python3 "$ES" --ref-bin "$PCREC" --bin "$PCREC" --no-self-check \
     --no-corpus --patterns-file "$T/manifests.txt" --streams c-default,c-vm \
-    --out "$T/out" --jobs 4 "$@" > "$T/log" 2>&1; }
+    --out "$D/out" --jobs "$JOBS" "$@"; }
+# csweep: the composition stream, FULL population; runs $D/es_plant.py when the
+# sweep has one. PYTHONPATH: the plant is a COPY outside scripts/, so
+# emit_sweep's own sys.path inserts (SCRIPT_DIR, tests/memfn for target_text)
+# point nowhere.
+csweep() {
+    local script=$ES
+    [ -f "$D/es_plant.py" ] && script=$D/es_plant.py
+    PYTHONPATH="$here:$here/../tests/memfn:$here/../tests/lib" exec "$TIMEOUT_BIN" 300 python3 "$script" \
+        --ref-bin "$PCREC" --bin "$PCREC" --no-self-check \
+        --streams composition --no-differ-floor --tree "$here/.." --out "$D/out" --jobs "$JOBS" "$@"; }
+# tsweep: the tally streams over the hand-written witnesses
+tsweep() { exec "$TIMEOUT_BIN" 300 python3 "$ES" --ref-bin "$PCREC" --bin "$PCREC" --no-self-check \
+    --no-corpus --patterns-file "$T/irw.txt" --streams emit-ir-auto,stderr \
+    --out "$D/out" --jobs "$JOBS" "$@"; }
 
-sweep --arms start; rc=$?
-if [ "$rc" = 0 ]; then ok "arms start: clean on the manifest population"
-else bad "arms start rc=$rc: $(grep -- '<--' "$T/log" | head -5)"; fi
-grep -qE 'utf8 --harness=no-end-window +c-default differ=0/0' "$T/log" \
-    && ok "asserted zero read 0 (utf8 end-window lever)" || bad "asserted-zero row missing/nonzero"
-hits=$(awk -F'\t' 'NR>1 && $5>0 && $6>0' "$T/out/arms.tsv" | wc -l | tr -d ' ')
-[ "$hits" -ge 40 ] && ok "arms differing on both sides: $hits" || bad "only $hits arms differ on both sides"
+# died: a sweep that did not END as a sweep does (rc 0 or 1 with its DONE
+# trailer): a timeout, a signal, a crash, a traceback.
+died() {   # NAME RC
+    local log=$T/s/$1/log
+    case $2 in 0|1) ;; *) return 0 ;; esac
+    grep -q '^emit_sweep: DONE rc=' "$log" || return 0
+    grep -q '^emit_sweep: DONE rc=1 (uncaught exception' "$log"
+}
+run_queue() {
+    local next=0 live=0 n=${#Q_NAME[@]} i rc
+    while [ "$next" -lt "$n" ] || [ "$live" -gt 0 ]; do
+        while [ "$next" -lt "$n" ] && [ "$live" -lt "$POOL" ]; do
+            S_NAME[next]=${Q_NAME[next]}
+            D=$T/s/${Q_NAME[next]}
+            eval "${Q_ARGS[next]}" > "$D/log" 2>&1 &
+            S_PID[next]=$! S_T0[next]=$SECONDS
+            next=$((next+1)); live=$((live+1))
+        done
+        sleep 0.2
+        for i in "${!S_PID[@]}"; do
+            [ -n "${S_PID[i]}" ] || continue
+            kill -0 "${S_PID[i]}" 2>/dev/null && continue
+            wait "${S_PID[i]}"; rc=$?
+            S_PID[i]=''; live=$((live-1))
+            echo "$rc" > "$T/s/${S_NAME[i]}/rc"
+            echo "sweep ${S_NAME[i]}: $((SECONDS-S_T0[i])) s"
+            if died "${S_NAME[i]}" "$rc"; then
+                tail -n 15 "$T/s/${S_NAME[i]}/log" | sed 's/^/    /'
+                bad "sweep ${S_NAME[i]} died or timed out: rc=$rc (124 = its 300 s bound)"
+                echo "checks passed: $pass"; echo "checks failed: $fail"; exit 1
+            fi
+        done
+    done
+}
+# result NAME: that sweep's log in $log, its exit code in $rc
+result() { log=$T/s/$1/log; rc=$(cat "$T/s/$1/rc"); }
 
-sweep --extra-base='-e utf8' --extra=-fno-start-set; rc=$?
-[ "$rc" = 0 ] && ok "one arm via --extra (utf8 base, -fno-start-set)" || bad "--extra arm rc=$rc"
-sweep --extra=-fno-scan-edge; rc=$?
-[ "$rc" = 1 ] && grep -q 'NO DIFFER FLOOR PINNED' "$T/log" \
-    && ok "an unpinned --extra arm FAILS" || bad "unpinned arm rc=$rc (want 1, NO DIFFER FLOOR PINNED)"
+queue start msweep --arms start
+queue extra-utf8 msweep --extra-base='-e utf8' --extra=-fno-start-set
+queue unpinned msweep --extra=-fno-scan-edge
+# pins NAME-OF-TABLE: its producing and artifacts floors
+pins() { python3 - "$here" "$1" <<'PY'
+import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
+d = eval("es." + sys.argv[2])
+print(d["composition_producing_floor"], d["composition_artifacts_floor"])
+PY
+}
+# sed_plant NAME ARM WHICH CUR: that sweep's plant copy, one floor raised
+sed_plant() {
+    mkdir -p "$T/s/$1"; cp "$ES" "$T/s/$1/es_plant.py"
+    sed -i.bak "/(\"$2\",): {/,/}/ s/\"composition_$3_floor\": $4/\"composition_$3_floor\": $(($4+1))/" "$T/s/$1/es_plant.py"
+}
+# Queue order is longest first (simd and comments ran ~80 s each serially, the
+# others ~40 s); judging order is below and does not depend on it.
+# [COMPPIN] the two non-start-family arms carry their own composition entries
+# (simd is -fmemfn-simd=x86-64, comments is -fcomments).
+for arm in -fmemfn-simd=x86-64 -fcomments; do
+    queue "clean$arm" csweep "--extra=$arm"
+    set -- $(pins "COMPOSITION_EXTRA_PINS[(\"$arm\",)]")
+    for which in producing artifacts; do
+        cur=$1; [ "$which" = artifacts ] && cur=$2
+        sed_plant "plant$arm-$which" "$arm" "$which" "$cur"
+        queue "plant$arm-$which" csweep "--extra=$arm"
+    done
+done
 
 # [SWFIX] composition floors are PER ARM: an --extra arm is held to its own
 # COMPOSITION_EXTRA_PINS entry, never to the plain arm's (the `--engine=vm`
 # arm read 86 < 100, ref-vs-ref), and an arm with no entry says so. The
-# composition stream alone, FULL population (~13 s each), one binary.
-# PYTHONPATH: the plant is a COPY outside scripts/, so emit_sweep's own
-# sys.path inserts (SCRIPT_DIR, tests/memfn for target_text) point nowhere.
-csweep() { PYTHONPATH="$here:$here/../tests/memfn:$here/../tests/lib" "$TIMEOUT_BIN" 300 python3 "${ESX:-$ES}" --ref-bin "$PCREC" --bin "$PCREC" --no-self-check \
-    --streams composition --no-differ-floor --tree "$here/.." --out "$T/out" --jobs 4 "$@" > "$T/log" 2>&1; }
-csweep --extra=--engine=vm; rc=$?
-[ "$rc" = 0 ] && ok "composition floors: the --engine=vm arm is clean at its own floors" \
-    || bad "vm-arm composition rc=$rc: $(grep 'VIOLATION' "$T/log" | head -3)"
-csweep --extra=-fno-scan-edge; rc=$?
-[ "$rc" = 0 ] && grep -q 'COMPOSITION FLOORS: NOT APPLIED' "$T/log" \
-    && ok "an --extra arm with no composition entry says NOT APPLIED (and borrows nothing)" \
-    || bad "unlisted arm: rc=$rc, want 0 with 'COMPOSITION FLOORS: NOT APPLIED'"
+# composition stream alone, FULL population, one binary.
+queue vm-clean csweep --extra=--engine=vm
+queue unlisted csweep --extra=-fno-scan-edge
 # PLANTS: each declared floor raised by one must go red (a floor that cannot
 # fail is not a check). The plant is a sed'ed COPY of the script; the real
 # floor is AT the measured value, so +1 is the smallest red.
-cp "$ES" "$T/es_plant.py"
-vm_pin=$(python3 - "$here" <<'PY'
-import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
-d = es.COMPOSITION_EXTRA_PINS[("--engine=vm",)]
-print(d["composition_producing_floor"], d["composition_artifacts_floor"])
-PY
-)
-set -- $vm_pin
+set -- $(pins 'COMPOSITION_EXTRA_PINS[("--engine=vm",)]')
+vm_producing=$1 vm_artifacts=$2
 for which in producing artifacts; do
-    cur=$1; [ "$which" = artifacts ] && cur=$2
-    sed -i.bak "/(\"--engine=vm\",): {/,/}/ s/\"composition_${which}_floor\": $cur/\"composition_${which}_floor\": $((cur+1))/" "$T/es_plant.py"
-    ESX="$T/es_plant.py" csweep --extra=--engine=vm; rc=$?
-    [ "$rc" = 1 ] && grep -q "COMPOSITION ${which^^} FLOOR VIOLATION: $cur < $((cur+1))" "$T/log" \
-        && ok "plant: vm-arm $which composition floor $cur -> $((cur+1)) goes red" \
-        || bad "plant vm $which floor +1: rc=$rc (want 1 with a $which VIOLATION line)"
-    cp "$ES" "$T/es_plant.py"
+    cur=$vm_producing; [ "$which" = artifacts ] && cur=$vm_artifacts
+    sed_plant "vm-plant-$which" --engine=vm "$which" "$cur"
+    queue "vm-plant-$which" csweep --extra=--engine=vm
 done
 
 # [r198 PINS-3] the PLAIN arm and the `-e utf8` arm carry composition floors too
@@ -91,22 +164,13 @@ done
 # only its own entry, so these two sat 2/4 below measured with nothing able to
 # fail them. One plant per floor key per arm: clean at the pins, then each floor
 # raised by one (a python-appended assignment, not a sed) goes red.
+arm_table() { case $1 in plain) echo PINS ;; utf8) echo 'COMPOSITION_EXTRA_PINS[("-e", "utf8")]' ;; esac; }
 for armname in plain utf8; do
-    if [ "$armname" = plain ]; then arm_args=(); tbl='PINS'; else arm_args=(--extra-base="-e utf8"); tbl='COMPOSITION_EXTRA_PINS[("-e", "utf8")]'; fi
-    csweep "${arm_args[@]}"; rc=$?
-    [ "$rc" = 0 ] && ! grep -q 'COMPOSITION FLOORS: NOT APPLIED' "$T/log" \
-        && ok "composition floors: the $armname arm is clean at its floors APPLIED" \
-        || bad "$armname composition rc=$rc: $(grep 'VIOLATION\|NOT APPLIED' "$T/log" | head -3)"
-    arm_pin=$(python3 - "$here" "$tbl" <<'PY'
-import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
-d = eval("es." + sys.argv[2])
-print(d["composition_producing_floor"], d["composition_artifacts_floor"])
-PY
-)
-    set -- $arm_pin
+    if [ "$armname" = plain ]; then arm_args=(); else arm_args=(--extra-base="-e utf8"); fi
+    queue "$armname-clean" csweep ${arm_args[@]+"${arm_args[@]}"}
     for which in producing artifacts; do
-        cur=$1; [ "$which" = artifacts ] && cur=$2
-        python3 - "$ES" "$T/es_plant.py" "$tbl" "$which" <<'PY'
+        mkdir -p "$T/s/$armname-plant-$which"
+        python3 - "$ES" "$T/s/$armname-plant-$which/es_plant.py" "$(arm_table "$armname")" "$which" <<'PY'
 import sys
 src = open(sys.argv[1]).read()
 hook = 'if __name__ == "__main__":\n    completion_trailer()'
@@ -114,8 +178,71 @@ assert src.count(hook) == 1
 plant = '%s["composition_%s_floor"] += 1\n' % (sys.argv[3], sys.argv[4])
 open(sys.argv[2], "w").write(src.replace(hook, plant + hook))
 PY
-        ESX="$T/es_plant.py" csweep "${arm_args[@]}"; rc=$?
-        [ "$rc" = 1 ] && grep -q "COMPOSITION ${which^^} FLOOR VIOLATION: $cur < $((cur+1))" "$T/log" \
+        queue "$armname-plant-$which" csweep ${arm_args[@]+"${arm_args[@]}"}
+    done
+done
+
+# [DEC-FALLBACK] B0: the tally streams over hand-written witnesses (decoded
+# --list-source escapes). Each line below is the expected tag tally of one
+# stream, read from the compiler at B0's base, so an arm lost in the stream's
+# plumbing (design S-I3: `-fno-prefilter` dropped reads `yes` where
+# `no-fno-prefilter=1/1` is expected) or a stream that stopped comparing
+# refusals fails here. [DEC-VAR-ATTRIB] (abi 69): `a${v}b` lists
+# `no-variable` under every arm (it listed `no-engine-vm`, and the flag under
+# `-fno-prefilter`, before).
+cat > "$T/irw.txt" <<'W'
+(a)b
+(a)\\1
+(a*)*
+abc
+(?:ab){0,16000}
+^(?:(?:a|b)*a(?:a|b){20})?$
+a${v}b
+\\A*
+W
+queue tally tsweep
+
+run_queue
+
+result start
+if [ "$rc" = 0 ]; then ok "arms start: clean on the manifest population"
+else bad "arms start rc=$rc: $(grep -- '<--' "$log" | head -5)"; fi
+grep -qE 'utf8 --harness=no-end-window +c-default differ=0/0' "$log" \
+    && ok "asserted zero read 0 (utf8 end-window lever)" || bad "asserted-zero row missing/nonzero"
+hits=$(awk -F'\t' 'NR>1 && $5>0 && $6>0' "$T/s/start/out/arms.tsv" | wc -l | tr -d ' ')
+[ "$hits" -ge 40 ] && ok "arms differing on both sides: $hits" || bad "only $hits arms differ on both sides"
+
+result extra-utf8
+[ "$rc" = 0 ] && ok "one arm via --extra (utf8 base, -fno-start-set)" || bad "--extra arm rc=$rc"
+result unpinned
+[ "$rc" = 1 ] && grep -q 'NO DIFFER FLOOR PINNED' "$log" \
+    && ok "an unpinned --extra arm FAILS" || bad "unpinned arm rc=$rc (want 1, NO DIFFER FLOOR PINNED)"
+
+result vm-clean
+[ "$rc" = 0 ] && ok "composition floors: the --engine=vm arm is clean at its own floors" \
+    || bad "vm-arm composition rc=$rc: $(grep 'VIOLATION' "$log" | head -3)"
+result unlisted
+[ "$rc" = 0 ] && grep -q 'COMPOSITION FLOORS: NOT APPLIED' "$log" \
+    && ok "an --extra arm with no composition entry says NOT APPLIED (and borrows nothing)" \
+    || bad "unlisted arm: rc=$rc, want 0 with 'COMPOSITION FLOORS: NOT APPLIED'"
+for which in producing artifacts; do
+    cur=$vm_producing; [ "$which" = artifacts ] && cur=$vm_artifacts
+    result "vm-plant-$which"
+    [ "$rc" = 1 ] && grep -q "COMPOSITION ${which^^} FLOOR VIOLATION: $cur < $((cur+1))" "$log" \
+        && ok "plant: vm-arm $which composition floor $cur -> $((cur+1)) goes red" \
+        || bad "plant vm $which floor +1: rc=$rc (want 1 with a $which VIOLATION line)"
+done
+
+for armname in plain utf8; do
+    result "$armname-clean"
+    [ "$rc" = 0 ] && ! grep -q 'COMPOSITION FLOORS: NOT APPLIED' "$log" \
+        && ok "composition floors: the $armname arm is clean at its floors APPLIED" \
+        || bad "$armname composition rc=$rc: $(grep 'VIOLATION\|NOT APPLIED' "$log" | head -3)"
+    set -- $(pins "$(arm_table "$armname")")
+    for which in producing artifacts; do
+        cur=$1; [ "$which" = artifacts ] && cur=$2
+        result "$armname-plant-$which"
+        [ "$rc" = 1 ] && grep -q "COMPOSITION ${which^^} FLOOR VIOLATION: $cur < $((cur+1))" "$log" \
             && ok "plant: $armname-arm $which composition floor $cur -> $((cur+1)) goes red" \
             || bad "plant $armname $which floor +1: rc=$rc (want 1 with a $which VIOLATION line)"
     done
@@ -180,58 +307,28 @@ PY
 [ "$ctl" = "False True None True True" ] && ok "arm control keys on the level table (generic none, blanked x86-64-v3 still text, armv8-a free until a level)" \
     || bad "arm control expectations: got '$ctl', want 'False True None True True'"
 
-# [COMPPIN] the two non-start-family arms carry their own composition entries:
-# clean at their floors with the floors APPLIED (no NOT APPLIED line), and each
-# floor raised by one goes red. (A dropped FLAG is S981/S982's: the DIFFER
-# manifest does not differ.)
+# [COMPPIN] the two arms' own entries: clean at their floors with the floors
+# APPLIED (no NOT APPLIED line), and each floor raised by one goes red. (A
+# dropped FLAG is S981/S982's: the DIFFER manifest does not differ.)
 for arm in -fmemfn-simd=x86-64 -fcomments; do
-    csweep --extra=$arm; rc=$?
-    [ "$rc" = 0 ] && ! grep -q 'COMPOSITION FLOORS: NOT APPLIED' "$T/log" \
+    result "clean$arm"
+    [ "$rc" = 0 ] && ! grep -q 'COMPOSITION FLOORS: NOT APPLIED' "$log" \
         && ok "composition floors: the $arm arm is clean with its floors APPLIED" \
-        || bad "$arm composition rc=$rc: $(grep 'VIOLATION\|NOT APPLIED' "$T/log" | head -3)"
-    arm_pin=$(python3 - "$here" "$arm" <<'PY'
-import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
-d = es.COMPOSITION_EXTRA_PINS[(sys.argv[2],)]
-print(d["composition_producing_floor"], d["composition_artifacts_floor"])
-PY
-)
-    set -- $arm_pin
+        || bad "$arm composition rc=$rc: $(grep 'VIOLATION\|NOT APPLIED' "$log" | head -3)"
+    set -- $(pins "COMPOSITION_EXTRA_PINS[(\"$arm\",)]")
     for which in producing artifacts; do
         cur=$1; [ "$which" = artifacts ] && cur=$2
-        cp "$ES" "$T/es_plant.py"
-        sed -i.bak "/(\"$arm\",): {/,/}/ s/\"composition_${which}_floor\": $cur/\"composition_${which}_floor\": $((cur+1))/" "$T/es_plant.py"
-        ESX="$T/es_plant.py" csweep --extra=$arm; rc=$?
-        [ "$rc" = 1 ] && grep -q "COMPOSITION ${which^^} FLOOR VIOLATION: $cur < $((cur+1))" "$T/log" \
+        result "plant$arm-$which"
+        [ "$rc" = 1 ] && grep -q "COMPOSITION ${which^^} FLOOR VIOLATION: $cur < $((cur+1))" "$log" \
             && ok "plant: $arm $which composition floor $cur -> $((cur+1)) goes red" \
             || bad "plant $arm $which floor +1: rc=$rc (want 1 with a $which VIOLATION line)"
     done
 done
 
-# [DEC-FALLBACK] B0: the tally streams over hand-written witnesses (decoded
-# --list-source escapes). Each line below is the expected tag tally of one
-# stream, read from the compiler at B0's base, so an arm lost in the stream's
-# plumbing (design S-I3: `-fno-prefilter` dropped reads `yes` where
-# `no-fno-prefilter=1/1` is expected) or a stream that stopped comparing
-# refusals fails here. [DEC-VAR-ATTRIB] (abi 69): `a${v}b` lists
-# `no-variable` under every arm (it listed `no-engine-vm`, and the flag under
-# `-fno-prefilter`, before).
-cat > "$T/irw.txt" <<'W'
-(a)b
-(a)\\1
-(a*)*
-abc
-(?:ab){0,16000}
-^(?:(?:a|b)*a(?:a|b){20})?$
-a${v}b
-\\A*
-W
-sweep_t() { "$TIMEOUT_BIN" 300 python3 "$ES" --ref-bin "$PCREC" --bin "$PCREC" --no-self-check \
-    --no-corpus --patterns-file "$T/irw.txt" --streams emit-ir-auto,stderr \
-    --out "$T/out" --jobs 4 > "$T/log" 2>&1; }
-sweep_t; rc=$?
+result tally
 [ "$rc" = 0 ] && ok "tally streams run clean (one binary)" || bad "tally streams rc=$rc"
 while IFS='|' read -r stream want; do
-    got=$(awk -v s="-- stream: $stream --" '$0 == s {f=1; next} f && /tags/ {sub(/^ *tags \(side a \/ side b\): /, ""); print; exit}' "$T/log")
+    got=$(awk -v s="-- stream: $stream --" '$0 == s {f=1; next} f && /tags/ {sub(/^ *tags \(side a \/ side b\): /, ""); print; exit}' "$log")
     [ "$got" = "$want" ] && ok "$stream tags: $want" || bad "$stream tags: got '$got', want '$want'"
 done <<'E'
 emit-ir-auto|no-backreference=1/1 no-dfa-overflow=1/1 no-nullable-collapsed=1/1 no-nullable-exact=1/1 no-variable=1/1 refused=2/2 yes=1/1

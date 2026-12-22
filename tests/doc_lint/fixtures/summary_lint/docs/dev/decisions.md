@@ -20,6 +20,10 @@ Another body.
 
 Late addendum body.
 
+#### A sub-heading of the addendum
+
+Sub-heading body.
+
 ### D2 addendum 2 — 2026-12-04 — a second addendum, filed under D3
 
 Second addendum body.
