@@ -50,7 +50,7 @@ THE PRICE (review r287, ruled 2026-12-22: 512, and this is its last change). It 
 
 STILL REFUSED, only with the emitted-size limits lifted (`--engine=vm --max-emit-code-bytes=4000000 --max-emit-bytes=8000000`): the plain cascade from 29,500 rectangles (main: 60 G, 8 s), with 7 letters in front from 14,250 (93 G, 18 s), with 30 from 8,125 (217 G, 35 s), five widths beside 20,000 duplicates from 7,875 (160 G, 21 s). If the price ever has to move again, the cure to build instead is structural: skip a pass at a position where no two branches share a key, as a width is skipped today (r287 F8f).
 
-THE LIMIT IS PER CALL, not per compile: one call per alternation and attempt, and their times add up. Three alternations of 110 KB each: 12 calls, 4.2 s of merging in all (main 12.8 s), below the 10 s at which the calls of one attempt would have had to share it. One call that spends the limit on reads takes 2.5 to 3.4 s.
+THE LIMIT IS PER CALL, not per compile: one call per alternation and attempt, and their times add up. Three alternations of 110 KB each: 12 calls, 4.2 s of merging in all (main 12.8 s), below the 10 s at which the calls of one attempt would have had to share it. One call that spends the limit takes 2.5 to 3.4 s when it goes on hashed reads, and 7.5 s when it goes on counting a list of 316,000 branches (1.2 MB, size limits lifted; main's default limits refuse a pattern over 500,000 bytes before the merge). What is not charged comes on top (K203).
 
 GIVES UP EARLIER: a list whose adjacency work plus a 512th of its reads goes over 1,000,000. Its matcher is then larger, and slower than the one main emits: a trade, on built patterns only. None in the corpus or pcrec-bench.
 
@@ -118,9 +118,11 @@ CLASS: K198's and K200's (work a limit does not see). FIX SHAPE: the invariant w
 
 REPRO: 32 branches of 120 `\p{L}` with a blocker between every two, beside a cascade of 3,000 (67 KB of pattern), `-e utf8`: 25.6 s of compile on main 080fdb9b5; 14.8 s in one merge call on lane/altboundfix with half its limit charged (docs/dev/reviews/2026-12-22-r287-altboundfix-code.md, F5).
 
+REPRO 2, one-interval classes (lane altboundfix2): a cascade of 3,000 beside 300 branches of 1,500 letters that differ in the last one, a blocker between every two (500 KB, size limits lifted): 9.4 s in one merge call that ends at the limit, of which its reads explain about 2.5 s; main does not finish it in 120 s. So the length of the branches counts, not only their intervals.
+
 MECHANISM: the merge confirms that two branches are equal by walking their classes interval by interval, and that walk is counted as one read however many intervals it has.
 
-CLASS: K198's (work the limit does not see). FIX SHAPE: one node per equal class within a call, so equality is a pointer test; it refuses nothing, and it relies on nodes never being written in place (confirmed by r287's identity critic).
+CLASS: K198's (work the limit does not see). FIX SHAPE: one node per equal class within a call, so equality is a pointer test; it refuses nothing, and it relies on nodes never being written in place (confirmed by r287's identity critic). It takes REPRO 2 only a constant factor down, since each position is still visited.
 
 ## K202 — OPEN (found by review r286, FORM-2, 2026-12-22; no plan row: a bug, D203) — PERFORMANCE CLIFF: a line-anchored pattern whose body crosses lines reads the rest of the subject once per line, in one call
 
