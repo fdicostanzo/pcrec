@@ -1,0 +1,29 @@
+C-PERT population: 453 patterns x 8 arms (every 16)
+  default/byte	consulted-moved	76
+  default/byte	consulted-same	337
+  default/byte	refused-both	40
+  default/utf8	consulted-moved	130
+  default/utf8	consulted-same	292
+  default/utf8	refused-both	31
+  noreq-pf/byte	consulted-moved	37
+  noreq-pf/byte	consulted-same	157
+  noreq-pf/byte	quiet	219
+  noreq-pf/byte	refused-both	40
+  noreq-pf/utf8	consulted-moved	51
+  noreq-pf/utf8	consulted-same	169
+  noreq-pf/utf8	quiet	202
+  noreq-pf/utf8	refused-both	31
+  noreq-vm/byte	quiet	413
+  noreq-vm/byte	refused-both	40
+  noreq-vm/utf8	quiet	419
+  noreq-vm/utf8	refused-both	34
+  noreqbyte/byte	consulted-moved	49
+  noreqbyte/byte	consulted-same	208
+  noreqbyte/byte	quiet	156
+  noreqbyte/byte	refused-both	40
+  noreqbyte/utf8	consulted-moved	63
+  noreqbyte/utf8	consulted-same	220
+  noreqbyte/utf8	quiet	139
+  noreqbyte/utf8	refused-both	31
+PASS: C-PERT no artifact's bytes, refusal or stamp moves with data its stamp omits (3624 artifacts x 3 compiles; power floors held in all 8 arms)
+PASS: C-PERT F-5's 2 former witnesses ship from a retry and read CONSULTED: the stamp is the union over attempts (D167 add. 3)

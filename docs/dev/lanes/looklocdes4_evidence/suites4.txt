@@ -1,0 +1,72 @@
+Suites run by lane looklocdes4, 2026-12-22, 02:05 to 03:00. ctl = the prototype with KEEP off; G = KEEP's first form; PG = KEEP as the design has it (a PRESENCE row). 'fails' counts lines holding FAIL, some of which are PASS lines.
+G tests/codegen/run_prechecks.sh rc=1 21s fails=1
+G test-memfn-deleg rc=2 9s fails=20
+G test-memfn-rows rc=2 9s fails=2
+G test-memfn-stamps rc=0 35s fails=0
+G test-memfn-rank rc=0 25s fails=0
+DONE G t1
+ctl tests/codegen/run_prechecks.sh rc=0 21s fails=0
+ctl test-memfn-deleg rc=0 40s fails=0
+ctl test-memfn-rows rc=2 8s fails=2
+ctl test-memfn-stamps rc=0 38s fails=0
+ctl test-memfn-rank rc=0 21s fails=0
+DONE ctl t2
+G tests/codegen/run_facts_checks.sh rc=0 8s fails=0
+G tests/codegen/run_offset_skip.sh rc=0 1s fails=0
+G tests/codegen/run_landmark_walk.sh rc=0 2s fails=0
+G tests/startset/run_startset_checks.sh rc=0 62s fails=0
+G test-memfn-finder rc=2 86s fails=4
+G test-cand-oracle rc=2 11s fails=53
+G test-memfn-forms rc=0 0s fails=0
+G tests/codegen/run_encoding_checks.sh rc=1 57s fails=2
+DONE G t3
+G tests/codegen/run_dfa_stamps.sh rc=0 167s fails=0
+G test-fallback-table rc=2 53s fails=22
+G tests/registry/run_registry_tests.sh rc=0 112s fails=1
+DONE G t4
+ctl test-memfn-finder rc=2 75s fails=2
+ctl test-cand-oracle rc=0 12s fails=0
+ctl test-memfn-forms rc=0 1s fails=0
+ctl tests/codegen/run_encoding_checks.sh rc=0 60s fails=0
+ctl tests/codegen/run_dfa_stamps.sh rc=0 159s fails=0
+ctl tests/registry/run_registry_tests.sh rc=0 129s fails=1
+DONE ctl t2
+PG test-memfn-deleg rc=0 13s fails=0
+PG test-cand-oracle rc=2 12s fails=1
+PG test-memfn-finder rc=2 74s fails=4
+PG tests/codegen/run_prechecks.sh rc=1 22s fails=1
+PG tests/codegen/run_facts_checks.sh rc=0 11s fails=0
+PG test-memfn-rows rc=2 8s fails=2
+PG tests/codegen/run_encoding_checks.sh rc=1 60s fails=2
+DONE PG t5
+PG test-fallback-table rc=0 82s fails=0
+PG tests/registry/run_registry_tests.sh rc=0 129s fails=1
+PG tests/codegen/run_dfa_stamps.sh rc=0 176s fails=0
+DONE PG t5
+ctl test-fallback-table rc=0 82s fails=0
+ctl test-lookaround rc=124 420s fails=2
+DONE ctl t2
+PG tests/startset/run_startset_checks.sh rc=0 117s fails=0
+PG test-rxtsource rc=0 107s fails=0
+PG test-lookaround rc=124 420s fails=2
+PG tests/codegen/run_offset_skip.sh rc=0 1s fails=0
+PG tests/codegen/run_landmark_walk.sh rc=0 2s fails=0
+PG test-memfn-stamps rc=0 36s fails=0
+PG test-memfn-rank rc=0 24s fails=0
+DONE PG t6
+blinded listings d27_l1, d27_l3: rc=0 on PG and on ctl
+
+== red lines, PG
+run_encoding_checks: FAIL: DD12a(i) 6 pair(s) carry an encoding-keyed selection ([OPT-ENDWIN] clamp / [OPT-FREQPICK] member pick / [OPT-PRECHECK-ADMIT] dominance) that disagrees with its own stamp, or an END_WINDOW asymmetry that is not the utf8 decline: FINDING pat=[(?m)^a]: encoding-keyed selection incoherent with its stamp: REQ_HANDOFF byte "none" vs utf8 "0" with the same REQ_WHY and run -- an unexplained presence asymmetry
+run_encoding_checks: FAIL: DD12a(i) no pair reached the presence-order normalization — the witness ab(c)\1x no longer has a run beside a presence test; re-aim the floor
+run_prechecks: FAIL: [5.11] (?i:xqz).+e []: lead 101, REQ_RUN "58515a@2/dfdfdf", REQ_WHY "emitted"; expected lead -, REQ_RUN "58515a@2/dfdfdf", "emitted" (the rate decides, not the shape: e (84235) is commoner than the z/Z pair (548), so the run stays alone ([RUN-POS-SET] S2 re-aim from \d+, now a run position))
+test-cand-oracle: FAIL: [cand-oracle-coverage] rows with no witness: lone-test
+test-memfn-finder: FAIL: L: plain kit: 0 of ('pre-lead', 'pre-lead-run', 'pre-opt') render differently under an analysis object than under none (floor 1): the digest loop reaches no reader
+test-memfn-finder: FAIL: L: traced kit: 0 of ('pre-lead', 'pre-lead-run', 'pre-opt') render differently under an analysis object than under none (floor 1): the digest loop reaches no reader
+test-memfn-finder: FAIL: backstop hits 80, not HITS 79 (edit both together)
+test-memfn-rows: FAIL: backstop hits 80, not HITS 79 (edit both together)
+test-memfn-rows: FAIL: plant `kit_pick_takes(&best, p->mass`: its anchor is not in exactly one kit file
+== red lines, ctl
+test-memfn-finder: FAIL: backstop hits 80, not HITS 79 (edit both together)
+test-memfn-rows: FAIL: backstop hits 80, not HITS 79 (edit both together)
+test-memfn-rows: FAIL: plant `kit_pick_takes(&best, p->mass`: its anchor is not in exactly one kit file

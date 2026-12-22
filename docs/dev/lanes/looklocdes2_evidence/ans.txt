@@ -1,0 +1,21 @@
+['byte', '/var/tmp/pcrec-pcrec/scratch/looklocdes2/S3/build/pcrec', 'byte', '(?'] movers 44 Counter({'ok': 36, 'ok-nohit': 5, 'pcre2-refuses': 3}) cells 416069 growing 0 growing only-new 0
+['u30', '/var/tmp/pcrec-pcrec/scratch/looklocdes2/S3/build/pcrec', 'u30', '(?'] movers 42 Counter({'ok': 34, 'ok-nohit': 5, 'pcre2-refuses': 3}) cells 350772 growing 0 growing only-new 0
+['uflat', '/var/tmp/pcrec-pcrec/scratch/looklocdes2/S3/build/pcrec', 'uflat', '(?'] movers 41 Counter({'ok': 33, 'ok-nohit': 5, 'pcre2-refuses': 3}) cells 341915 growing 0 growing only-new 0
+['fpf', '/var/tmp/pcrec-pcrec/scratch/looklocdes2/S3/build/pcrec', 'fpf', '(?'] movers 6 Counter({'ok': 5, 'ok-nohit': 1}) cells 69683 growing 0 growing only-new 0
+['byte', '/var/tmp/pcrec-pcrec/scratch/looklocdes2/S3/build/pcrec', 'byte', 'CL'] movers 47 Counter({'ok': 46, 'ok-nohit': 1}) cells 549212 growing 0 growing only-new 0
+['uflat', '/var/tmp/pcrec-pcrec/scratch/looklocdes2/S3/build/pcrec', 'uflat', 'CL'] movers 95 Counter({'ok': 66, 'ok-nohit': 29}) cells 973700 growing 0 growing only-new 0
+['u30', '/var/tmp/pcrec-pcrec/scratch/looklocdes2/S3/build/pcrec', 'u30', 'CL'] movers 100 Counter({'ok': 70, 'ok-nohit': 30}) cells 1025684 growing 0 growing only-new 0
+   84 |         int got = rx_search(subj, n, pos, spans);
+      |                   ^~~~~~~~~
+In file included from /var/tmp/pcrec-pcrec/scratch/looklocdes2/N/tests/compound/loads_drv.c:19:
+  287 | int rx_search(const unsigned char *subject, size_t subject_length, size_t search_from, ptrdiff_t (*capture_spans)[2],
+      |     ^~~~~~~~~
+rx.c:(.text+0xc3b): undefined reference to `rx_callout_notone'
+rx.c:(.text+0x1b7f): undefined reference to `rx_callout_notone'
+rx.c:(.text+0x2845): undefined reference to `rx_callout_notone'
+collect2: error: ld returned 1 exit status
+['utf8', '/var/tmp/pcrec-pcrec/scratch/looklocdes2/N/build/pcrec', 'uflat'] movers 898 Counter({'ok': 737, 'ok-nohit': 153, 'pcre2-refuses': 5, 'nobuild': 2, 'timeout': 1}) cells 7209091 growing 3 growing only-new 1
+[b'(?<=\\1)(a{300})x', '10406 0', [(b'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax~', True, [30911, 61849, 123725], [841593, 2002791, 4325187]), (b'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax~', False, [30441, 61379, 123255], [822864, 1984062, 4306458])]]
+[b'^a(?=${v})bc$', 'nobuild', [('ERR', "Command '['gcc', '-O1', '-w', '-no-pie', '-fno-builtin', '-I/var/tmp/pcrec-pcrec")]]
+[b'a\\Kb(?C"notone")c', 'nobuild', [('ERR', "Command '['gcc', '-O1', '-w', '-no-pie', '-fno-builtin', '-I/var/tmp/pcrec-pcrec")]]
+ALLANS

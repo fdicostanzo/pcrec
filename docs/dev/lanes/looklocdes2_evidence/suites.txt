@@ -1,0 +1,239 @@
+# suites on scratch builds; N = baseline, S4 = SPAN rev 2, TBa/TBb = table (a)/(b); S3 (superseded build) left out. rc 124 = did not finish, no verdict; the later uncapped run of the same script stands.
+N rc=0 fails=0 codegen_run_facts_checks.sh
+N rc=0 fails=0 codegen_run_prechecks.sh
+N rc=124 fails=0 rxtsource_run_rxtsource_tests.sh
+N rc=0 fails=0 encseam_run_encseam_tests.sh
+N rc=124 fails=0 findings_run_findings_tests.sh
+N rc=0 fails=0 lookaround_d27_l1_check_listing.py_build_pcrec
+N rc=0 fails=0 lookaround_d27_l1_check_listing.py_build_pcrec_tests_lookaround_d27_l3
+N rc=0 fails=0 startset_run_startset_checks.sh
+N rc=124 fails=0 startset_run_vmhat_checks.sh
+N rc=124 fails=0 startset_run_dfahat_checks.sh
+TBa rc=0 fails=0 codegen_run_facts_checks.sh
+TBa rc=1 fails=9 codegen_run_prechecks.sh
+TBa rc=124 fails=0 rxtsource_run_rxtsource_tests.sh
+TBa rc=0 fails=0 encseam_run_encseam_tests.sh
+TBa rc=124 fails=3 findings_run_findings_tests.sh
+TBa rc=1 fails=1 lookaround_d27_l1_check_listing.py_build_pcrec
+TBa rc=1 fails=20 lookaround_d27_l1_check_listing.py_build_pcrec_tests_lookaround_d27_l3
+TBa rc=0 fails=0 startset_run_startset_checks.sh
+TBa rc=124 fails=0 startset_run_vmhat_checks.sh
+TBa rc=124 fails=0 startset_run_dfahat_checks.sh
+TBb rc=0 fails=0 codegen_run_facts_checks.sh
+TBb rc=1 fails=8 codegen_run_prechecks.sh
+TBb rc=124 fails=0 rxtsource_run_rxtsource_tests.sh
+TBb rc=0 fails=0 encseam_run_encseam_tests.sh
+TBb rc=124 fails=3 findings_run_findings_tests.sh
+TBb rc=1 fails=1 lookaround_d27_l1_check_listing.py_build_pcrec
+TBb rc=1 fails=20 lookaround_d27_l1_check_listing.py_build_pcrec_tests_lookaround_d27_l3
+TBb rc=0 fails=0 startset_run_startset_checks.sh
+TBb rc=124 fails=0 startset_run_vmhat_checks.sh
+TBb rc=124 fails=0 startset_run_dfahat_checks.sh
+N rc=0 fails=0 rxtsource_run_rxtsource_tests.sh
+N rc=0 fails=0 python3_-I_tests_lookaround_d27_l2_l2_check.py_--pcrec_build_pcrec
+N rc=0 fails=0 python3_-I_tests_lookaround_run_decline_pins.py
+N rc=0 fails=0 lookaround_run_product_emit.sh
+N rc=0 fails=0 registry_run_registry_tests.sh
+N rc=1 fails=1 codegen_run_codegen_tests.sh
+N rc=0 fails=0 codegen_run_offset_skip.sh
+N rc=0 fails=0 codegen_run_encoding_checks.sh
+N rc=0 fails=0 codegen_run_dfa_stamps.sh
+TBa rc=1 fails=1 rxtsource_run_rxtsource_tests.sh
+TBa rc=0 fails=0 python3_-I_tests_lookaround_d27_l2_l2_check.py_--pcrec_build_pcrec
+TBa rc=0 fails=0 python3_-I_tests_lookaround_run_decline_pins.py
+TBa rc=0 fails=0 lookaround_run_product_emit.sh
+TBa rc=0 fails=0 registry_run_registry_tests.sh
+TBa rc=1 fails=1 codegen_run_codegen_tests.sh
+TBa rc=0 fails=0 codegen_run_offset_skip.sh
+TBa rc=1 fails=11 codegen_run_encoding_checks.sh
+TBa rc=0 fails=0 codegen_run_dfa_stamps.sh
+N rc=0 fails=0 findings_run_findings_tests.sh
+N rc=0 fails=0 startset_run_vmhat_checks.sh
+N rc=0 fails=0 uprops_run_uprops_tests.sh
+TBa rc=1 fails=1566 findings_run_findings_tests.sh
+TBa rc=0 fails=0 startset_run_vmhat_checks.sh
+S4 rc=1 fails=2 codegen_run_facts_checks.sh
+S4 rc=1 fails=1 codegen_run_prechecks.sh
+S4 rc=0 fails=0 rxtsource_run_rxtsource_tests.sh
+S4 rc=0 fails=0 encseam_run_encseam_tests.sh
+S4 rc=0 fails=0 findings_run_findings_tests.sh
+S4 rc=1 fails=1 lookaround_d27_l1_check_listing.py_build_pcrec
+S4 rc=1 fails=24 lookaround_d27_l1_check_listing.py_build_pcrec_tests_lookaround_d27_l3
+S4 rc=0 fails=0 startset_run_startset_checks.sh
+S4 rc=0 fails=0 startset_run_vmhat_checks.sh
+S4 rc=0 fails=0 startset_run_dfahat_checks.sh
+S4 rc=0 fails=0 rxtsource_run_rxtsource_tests.sh
+S4 rc=0 fails=0 python3_-I_tests_lookaround_d27_l2_l2_check.py_--pcrec_build_pcrec
+S4 rc=0 fails=0 python3_-I_tests_lookaround_run_decline_pins.py
+S4 rc=0 fails=0 lookaround_run_product_emit.sh
+S4 rc=0 fails=0 registry_run_registry_tests.sh
+S4 rc=1 fails=2 codegen_run_codegen_tests.sh
+S4 rc=0 fails=0 codegen_run_offset_skip.sh
+S4 rc=0 fails=0 codegen_run_encoding_checks.sh
+
+# red lines (at most 40 a suite, 260 characters each)
+== N codegen_run_codegen_tests.sh.log 1
+FAIL: [SABANCHOR] scripts/m6read_check_sab_anchors.py's RUNNER PLANT pass printed no population ('runner plants checked: 0') -- the plant half did not run, so nothing about the runners' plants was read (its per-runner pins are the script's PLANT_PINS):
+== S4 codegen_run_codegen_tests.sh.log 2
+FAIL: [SABANCHOR] scripts/m6read_check_sab_anchors.py's RUNNER PLANT pass printed no population ('runner plants checked: 0') -- the plant half did not run, so nothing about the runners' plants was read (its per-runner pins are the script's PLANT_PINS):
+FAIL: [SABAFTER] a sabotage row's AFTER text names an identifier no source in the tree has (the plant would not compile: re-aim the AFTER at the renamed symbol, as S222 was):
+== S4 codegen_run_dfa_stamps.sh.log 1
+FAIL: [witness] '^\B\b' does not compile — the row cannot assert anything
+== S4 codegen_run_facts_checks.sh.log 2
+FAIL: [facts-look] the lookaround item's listing is wrong: '(?<=foobar)\d*x' req_whole_run value [666f6f626172], want [none]; '(?<=foobar)\d*x' req_whole_run why [rate:builtin-prior], want [];
+FAIL: [facts-landctx] FAIL: (?<=ab)c+ [-]: got [99=2:[97]![98]!;run=not:k-neg	], the fixture states [99=2:[97]![98]!	];FAIL: cd(?<=bcd) [-]: got [100=2:[98]![99]!;99=1:[98]!;run=not:k-neg	], the fixture states [100=2:[98]![99]!;99=1:[98]!;run=1:[98]!	];FAIL: (
+== S4 codegen_run_prechecks.sh.log 1
+FAIL: [5.12l] (?<=ab)(?i:cdef): the restart block does not re-ask the gate from scan_position, or does not move by the stamp's K -2:
+== S4 lookaround_d27_l1_check_listing.py_build_pcrec.log 1
+FAIL: A22 `(?<=nop)st` (byte) lists 6e6f707374 [rate:builtin-prior], recorded 7374 [rate:builtin-prior]: re-judge against `run contains 7374; sound in every match; not dead`, re-pin, and drop its limit if lifted
+== S4 lookaround_d27_l1_check_listing.py_build_pcrec_tests_lookaround_d27_l3.log 24
+FAIL: A06 `(?<=ab)cd` (byte, def) lists 61626364@-2 [rate:builtin-prior] set 99:0,100:1, recorded 6364@0 [rate:builtin-prior] set 99:0,100:1: re-judge against `run:6364:0`, re-pin, and drop its limit if lifted
+FAIL: A10 `(?<=é)x` (byte, def) lists c3a978@-2 [rate:builtin-prior] set 120:0, recorded none@0 [] set 120:0: re-judge against `nojoin`, re-pin, and drop its limit if lifted
+FAIL: A12 `(?<=é)x` (byte, def) lists c3a958/ffffdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against `nojoin`, re-pin, and drop its limit if lifted
+FAIL: A12 `(?<=é)x` (byte, vmpf) lists c3a958/ffffdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A14 `(?<=ab)(?<=b)cd` (byte, def) lists 61626364@-2 [rate:builtin-prior] set 99:0,100:1, recorded 6364@0 [rate:builtin-prior] set 99:0,100:1: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A15 `(?<=.b)(?<=a.)cd` (byte, def) lists 626364@-1 [rate:builtin-prior] set 99:0,100:1, recorded 6364@0 [rate:builtin-prior] set 99:0,100:1: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A33 `(?<=abc)\d` (byte, def) lists 616263[30-39]@-3 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A33 `(?<=abc)\d` (byte, vmpf) lists 616263[30-39]@-3 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A34 `(?<=\x00\xff)z` (byte, def) lists 00ff7a@-2 [rate:builtin-prior] set 122:0, recorded none@0 [] set 122:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A36 `(?<=ab)c{3}` (byte, def) lists 6162636363@-2 [rate:builtin-prior] set 99:0, recorded 636363@0 [rate:builtin-prior] set 99:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A39 `(?<=ab)(?:cd|ce)` (byte, def) lists 61626364/fffffffe@-2 [rate:builtin-prior] set 99:0, recorded none@0 [] set 99:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A43 `(?<=ab)c(?<=bc)d` (byte, def) lists 61626364@-2 [rate:builtin-prior] set 99:0,100:1, recorded 6364@0 [rate:builtin-prior] set 99:0,100:1: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A48 `(?<=ab)(?<!xb)c` (byte, def) lists 616263@-2 [rate:builtin-prior] set 99:0, recorded none@0 [] set 99:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A54 `(?<=xy)\w+` (byte, def) lists 7879[30-3941-5a5f61-7a]@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A54 `(?<=xy)\w+` (byte, vmpf) lists 7879[30-3941-5a5f61-7a]@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A68 `(?<=ab)c|(?<=ca)b` (byte, def) lists [6163][6162][6263]@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A68 `(?<=ab)c|(?<=ca)b` (byte, vmpf) lists [6163][6162][6263]@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A71 `(?<=ab)b` (byte, def) lists 414242/dfdfdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A71 `(?<=ab)b` (byte, vmpf) lists 414242/dfdfdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A76 `(?<=ab)c(?<=bc)` (byte, def) lists 616263@-2 [rate:builtin-prior] set 99:0, recorded none@0 [] set 99:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A77 `(?<=ab)ab` (byte, def) lists 41424142/dfdfdfdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A77 `(?<=ab)ab` (byte, vmpf) lists 41424142/dfdfdfdf@-2 [rate:builtin-prior] set none, recorded none@none [] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A81 `(?<=ab)cd` (byte, def) lists 61626364@-2 [rate:builtin-prior] set 99:0,100:1, recorded 6364@0 [rate:builtin-prior] set 99:0,100:1: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A83 `(?<=é)x` (byte, def) lists c3a978@-2 [rate:builtin-prior] set 120:0, recorded none@0 [] set 120:0: re-judge against ``, re-pin, and drop its limit if lifted
+== TBa codegen_run_codegen_tests.sh.log 1
+FAIL: [SABANCHOR] scripts/m6read_check_sab_anchors.py's RUNNER PLANT pass printed no population ('runner plants checked: 0') -- the plant half did not run, so nothing about the runners' plants was read (its per-runner pins are the script's PLANT_PINS):
+== TBa codegen_run_encoding_checks.sh.log 11
+FAIL: DD12a(i) 263 pair(s) carry an encoding-keyed selection ([OPT-ENDWIN] clamp / [OPT-FREQPICK] member pick / [OPT-PRECHECK-ADMIT] dominance) that disagrees with its own stamp, or an END_WINDOW asymmetry that is not the utf8 decline: FINDING pat=[a(b|c)+d]: 
+FAIL: DD12a(i) the prior-keyed prefilter-form bucket is EMPTY — [FINDINGS] B1's byte-keyed prior no longer moves any DFA prefilter form under utf8, or the bucket's stamps read stopped matching; every pair it existed for is now classified elsewhere
+FAIL: DD12a(i) region 'cover_pick' was never excised across the whole run — dead code, certifying nothing about it
+FAIL: DD12a(i) no pair reached the presence-order normalization — the witness ab(c)\1x no longer has a run beside a presence test; re-aim the floor
+FAIL: DD12a(i) only 1 pair(s) reached the one-sided-run arm, floor 2 — (?<=a)(b)\1x / (?i)(?<=ab)(b)\1x no longer state a run on one encoding only; re-aim the floor
+FAIL: DD12a(i) the run-pick-position admission's negative control failed (ran=0, admitted=0): the same-shape divergence WITHOUT a byte-only prior stamp must be refused — the admission stopped reading the byte-rate stamp, or has no pair to build the control fro
+FAIL: DD12a(i) only 0 pair(s) reached the prior-keyed run-pick-position admission, floor 2 — (?:cat|bat)s / (?:cat|bat)(?<=[cb]at|a{1,3}t)s no longer move only REQ_RUN's @ under the byte-only prior; re-aim the floor
+FAIL: DD12a(i) [K50] 1 manifest row(s) are STALE — reached this run (their pattern was among the compiled blocks) but not swept into the gate-refinement class. Either the pattern stopped diverging (which is [K50-NULLGATE] landing, or the gate silently ceasing 
+FAIL: DD12a(i) [K50] 4 pair(s) entered the gate-refinement class WITHOUT a manifest row — the named exclusion cannot grow silently. First: (frank)|fred
+FAIL: DD12a(i) [K50] the undeclared-form exception list does NOT match: of the manifest's 13 pattern(s), 6 were reached this run and this run diverged on 2. This list is EXACT over the REACHED subset, not a floor — a new member is a form change nobody has look
+FAIL: DD12a(i) 3 of 253 strict-identity pairs differ OUTSIDE the named encoding-owned regions — an encoding conditional reached the hot path (see dd12ai.out FINDING lines)
+== TBa codegen_run_prechecks.sh.log 9
+FAIL: [3.6] -e utf8: x(é|è)y: RX_REQ_BYTE is "120", expected "121"
+FAIL: [3.6r] -e utf8: x(é|è)y: RX_REQ_RUN is "78c3a879@0/fffffeff", expected "78c3a879@3/fffffeff"
+FAIL: [3.7c] -e utf8: RX_REQ_BYTE is "120", expected the rightmost member 101 — the prior is being read under an encoding it is not keyed to
+FAIL: [5.3] Q[0-9]+x (utf8): RX_REQ_WHY is "dominated", expected "emitted" (under utf8 the pick is the RIGHTMOST member (x), which is not the prefilter's byte — identity only)
+FAIL: [5.8] (x?)([a-z]+)+Z.@\1 [-e utf8]: rq_set is { 64 }, expected { 90 } (the same under utf8: the rightmost fallback picks @ (64), so Z (90) is the rest)
+FAIL: [5.11] (?i:elect).+= [-e utf8]: lead 61, REQ_RUN "454c454354@3/dfdfdfdfdf", REQ_WHY "emitted"; expected lead 61, REQ_RUN "454c454354@4/dfdfdfdfdf", "emitted" (NONE: a byte against a two-member pair, so the byte leads (S is not a pair under utf8: it folds
+FAIL: [5.11] é@ [-e utf8]: lead -, REQ_RUN "c3a940@2", REQ_WHY "dominated"; expected lead -, REQ_RUN "c3a940@2", "emitted" (NONE: a byte against an exact byte ties, and a tie keeps the run alone)
+FAIL: [5.11] 日本|日曜|日付 [-e utf8]: lead -, REQ_RUN "e697a5[e4e6][9b9cbb][989cac]@1", REQ_WHY "emitted"; expected lead -, REQ_RUN "e697a5[e4e6][9b9cbb][989cac]@2", "emitted" ((C) alt-shared: NONE scans the exact continuation byte 0xA5, not the lead-byte pair {E4,
+FAIL: [5.11] (?i:elect) [-e utf8]: lead -, REQ_RUN "454c454354@3/dfdfdfdfdf", REQ_WHY "emitted"; expected lead -, REQ_RUN "454c454354@4/dfdfdfdfdf", "emitted" ((C) all pairs tie, so the rightmost, as before)
+== TBa findings_run_findings_tests.sh.log 1566
+FAIL: §4 [utf8, DFA] RX_FINDINGS x1 "byte-rate=default:dfd200e9f5675d8f" / rx_info.findings "byte-rate=default:dfd200e9f5675d8f", expected "byte-rate=none" on both
+FAIL: §4 [utf8, VM] RX_FINDINGS x1 "byte-rate=default:dfd200e9f5675d8f" / rx_info.findings "byte-rate=default:dfd200e9f5675d8f", expected "byte-rate=none" on both
+FAIL: §6 [note] no 'declares no query' note, or a wrong stamp: pcrec: note: analysis 'byteonly' declares no query under -e utf8; every rate reader takes its no-information answer
+FAIL: §14 C-E1-1 none/byte: byte-rate digest 1822fb973b95a4da, findings_ref.py computes 7b8260b3c3259a41
+FAIL: §14 C-E1-1 none/utf8: byte-rate is ('authored', 'PRESENT', 'PRIOR_AUTHORED', 'default', '0', '-'), the table says ('prior-none', 'PRESENT', 'PRIOR_NONE', '-', '0', '-')
+FAIL: §14 C-E1-1 copy/byte: byte-rate digest 1822fb973b95a4da, findings_ref.py computes 7b8260b3c3259a41
+FAIL: §14 C-E1-1 copy/utf8: byte-rate is ('authored', 'PRESENT', 'PRIOR_AUTHORED', 'default', '0', '-'), the table says ('prior-none', 'PRESENT', 'PRIOR_NONE', '-', '0', '-')
+FAIL: §14 C-E1-1 mdef/utf8: byte-rate is ('authored', 'PRESENT', 'PRIOR_AUTHORED', 'default', '0', '-'), the table says ('prior-none', 'PRESENT', 'PRIOR_NONE', '-', '0', '-')
+FAIL: §14 C-E1-1 auth/utf8: byte-rate is ('authored', 'PRESENT', 'PRIOR_AUTHORED', 'default', '0', '-'), the table says ('prior-none', 'PRESENT', 'PRIOR_NONE', '-', '0', '-')
+FAIL: §14 C-E1-1 inc/byte: byte-rate digest 1822fb973b95a4da, findings_ref.py computes 7b8260b3c3259a41
+FAIL: §14 C-E1-1 l1none/byte: byte-rate digest 1822fb973b95a4da, findings_ref.py computes 7b8260b3c3259a41
+FAIL: §14 C-E1-1 reach: T-KIND row(s) ['prior-none'] never fired
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/absolute.rxt: .*\Z
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/absolute.rxt: \A\z
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/absolute.rxt: \z
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/d27/gstart.rxt: \Ga\Kb
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/d27/multiline.rxt: (?m)^[a-c]$
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/end_window.rxt: ^abc$
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/gpos.rxt: (\G)*
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/gpos.rxt: \G\z
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/gpos.rxt: x|\Gy
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/kreset.rxt: \Ka*
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/multiline.rxt: (?m)([^c]?)$
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/multiline.rxt: (?m)[^c]{0,4}$
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/multiline.rxt: (?m)^ERROR|WARN
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/multiline.rxt: (?m)a{0,4}$
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/multiline.rxt: \bx*
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/rev_end.rxt: \s*$
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/wordb_engattempt.rxt: ^\bfoo
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/assertions/wordb_vm.rxt: (a)\b(b)
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/atomic_groups/atomic_basic.rxt: (?>)
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/atomic_groups/d27/captures_under_cut.rxt: (a)*+
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/atomic_groups/d27/interactions.rxt: (?>\Ga|b)c
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/atomic_groups/d27/possessive_spellings.rxt: (?>a?)
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/backrefs/caseless.rxt: ^(\xff)\1$
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/backrefs/caseless_ucp.rxt: (?i)(\xe9\xe0)\1
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/backrefs/d27/dupnames.rxt: (?J)^(?<a>x)(?<a>y)\1$
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/backrefs/d27/interactions.rxt: (a)\B\1
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/backrefs/d27/numeric.rxt: ^(\1a)$
+FAIL: §15 C-PERT noreqbyte/byte refusal: tests/backrefs/d27/octal.rxt: \1(a)
+== TBa lookaround_d27_l1_check_listing.py_build_pcrec.log 1
+FAIL: A24k `(?=\x{e9})[\x{e0}-\x{ff}]e` (utf8) lists c3a965 [rate:builtin-prior], recorded c3a965 [rate:none(utf8)->rightmost]: re-judge against `run contains c3a965; sound in every match; not dead`, re-pin, and drop its limit if lifted
+== TBa lookaround_d27_l1_check_listing.py_build_pcrec_tests_lookaround_d27_l3.log 20
+FAIL: A10 `(?<=é)x` (utf8, vm) lists c3a978@-2 [rate:builtin-prior] set 120:0, recorded c3a978@-2 [rate:none(utf8)->rightmost] set 120:0: re-judge against `run:c3a978:-2`, re-pin, and drop its limit if lifted
+FAIL: A11 `(?<=日本)語` (utf8, def) lists e8aa9e@0 [rate:builtin-prior] set 158:2,170:1,232:0, recorded e8aa9e@0 [rate:none(utf8)->rightmost] set 158:2,170:1,232:0: re-judge against `nojoin`, re-pin, and drop its limit if lifted
+FAIL: A11 `(?<=日本)語` (utf8, vm) lists e697a5e69cace8aa9e@-6 [rate:builtin-prior] set 158:2,170:1,232:0, recorded e697a5e69cace8aa9e@-6 [rate:none(utf8)->rightmost] set 158:2,170:1,232:0: re-judge against `run:e697a5e69cace8aa9e:-6`, re-pin, and drop its limit 
+FAIL: A11 `(?<=日本)語` (utf8, vmpf) lists e8aa9e@0 [rate:builtin-prior] set 158:2,170:1,232:0, recorded e8aa9e@0 [rate:none(utf8)->rightmost] set 158:2,170:1,232:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A12 `(?<=é)x` (utf8, vm) lists c38958/ffdfdf@-2 [rate:builtin-prior] set none, recorded c38958/ffdfdf@-2 [rate:none(utf8)->rightmost] set none: re-judge against `K:-2`, re-pin, and drop its limit if lifted
+FAIL: A49 `(?<=a)\x{100}` (utf8, def) lists c480@0 [rate:builtin-prior] set 128:1,196:0, recorded c480@0 [rate:none(utf8)->rightmost] set 128:1,196:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A49 `(?<=a)\x{100}` (utf8, vm) lists 61c480@-1 [rate:builtin-prior] set 128:1,196:0, recorded 61c480@-1 [rate:none(utf8)->rightmost] set 128:1,196:0: re-judge against `run:61c480:-1`, re-pin, and drop its limit if lifted
+FAIL: A49 `(?<=a)\x{100}` (utf8, vmpf) lists c480@0 [rate:builtin-prior] set 128:1,196:0, recorded c480@0 [rate:none(utf8)->rightmost] set 128:1,196:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A49 `(?<=a)\x{100}` (utf8, dfa) lists c480@0 [rate:builtin-prior] set 128:1,196:0, recorded c480@0 [rate:none(utf8)->rightmost] set 128:1,196:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A55 `(?<=foo)bar` (utf8, def) lists 626172@0 [rate:builtin-prior] set 97:1,98:0,114:2, recorded 626172@0 [rate:none(utf8)->rightmost] set 97:1,98:0,114:2: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A55 `(?<=foo)bar` (utf8, vm) lists 666f6f626172@-3 [rate:builtin-prior] set 97:1,98:0,114:2, recorded 666f6f626172@-3 [rate:none(utf8)->rightmost] set 97:1,98:0,114:2: re-judge against `run:666f6f626172:-3`, re-pin, and drop its limit if lifted
+FAIL: A55 `(?<=foo)bar` (utf8, vmpf) lists 626172@0 [rate:builtin-prior] set 97:1,98:0,114:2, recorded 626172@0 [rate:none(utf8)->rightmost] set 97:1,98:0,114:2: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A56 `(?<=foo)bar` (utf8, def) lists 424152/dfdfdf@0 [rate:builtin-prior] set none, recorded 424152/dfdfdf@0 [rate:none(utf8)->rightmost] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A56 `(?<=foo)bar` (utf8, vm) lists 464f4f424152/dfdfdfdfdfdf@-3 [rate:builtin-prior] set none, recorded 464f4f424152/dfdfdfdfdfdf@-3 [rate:none(utf8)->rightmost] set none: re-judge against `K:-3`, re-pin, and drop its limit if lifted
+FAIL: A56 `(?<=foo)bar` (utf8, vmpf) lists 424152/dfdfdf@0 [rate:builtin-prior] set none, recorded 424152/dfdfdf@0 [rate:none(utf8)->rightmost] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: C24 `(?<=é)(?<=É)x` (utf8, vm) lists c38958/ffdfdf@-2 [rate:builtin-prior] set none, recorded c38958/ffdfdf@-2 [rate:none(utf8)->rightmost] set none: re-judge against `any`, re-pin, and drop its limit if lifted
+FAIL: A72 `(?<=éa)é` (utf8, def) lists c3a9@0 [rate:builtin-prior] set 169:1,195:0, recorded c3a9@0 [rate:none(utf8)->rightmost] set 169:1,195:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A72 `(?<=éa)é` (utf8, vm) lists c3a961c3a9@-3 [rate:builtin-prior] set 169:1,195:0, recorded c3a961c3a9@-3 [rate:none(utf8)->rightmost] set 169:1,195:0: re-judge against `join`, re-pin, and drop its limit if lifted
+FAIL: A72 `(?<=éa)é` (utf8, vmpf) lists c3a9@0 [rate:builtin-prior] set 169:1,195:0, recorded c3a9@0 [rate:none(utf8)->rightmost] set 169:1,195:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A83 `(?<=é)x` (utf8, vm) lists c3a978@-2 [rate:builtin-prior] set 120:0, recorded c3a978@-2 [rate:none(utf8)->rightmost] set 120:0: re-judge against `run:c3a978:-2`, re-pin, and drop its limit if lifted
+== TBa rxtsource_run_rxtsource_tests.sh.log 1
+FAIL: findings/B0/freq-two: ACCEPTED; it must be refused
+== TBb codegen_run_prechecks.sh.log 8
+FAIL: [3.6] -e utf8: x(é|è)y: RX_REQ_BYTE is "120", expected "121"
+FAIL: [3.6r] -e utf8: x(é|è)y: RX_REQ_RUN is "78c3a879@0/fffffeff", expected "78c3a879@3/fffffeff"
+FAIL: [3.7c] -e utf8: RX_REQ_BYTE is "120", expected the rightmost member 101 — the prior is being read under an encoding it is not keyed to
+FAIL: [5.3] Q[0-9]+x (utf8): RX_REQ_WHY is "dominated", expected "emitted" (under utf8 the pick is the RIGHTMOST member (x), which is not the prefilter's byte — identity only)
+FAIL: [5.8] (x?)([a-z]+)+Z.@\1 [-e utf8]: rq_set is { 64 }, expected { 90 } (the same under utf8: the rightmost fallback picks @ (64), so Z (90) is the rest)
+FAIL: [5.11] (?i:elect).+= [-e utf8]: lead 61, REQ_RUN "454c454354@3/dfdfdfdfdf", REQ_WHY "emitted"; expected lead 61, REQ_RUN "454c454354@4/dfdfdfdfdf", "emitted" (NONE: a byte against a two-member pair, so the byte leads (S is not a pair under utf8: it folds
+FAIL: [5.11] é@ [-e utf8]: lead -, REQ_RUN "c3a940@2", REQ_WHY "dominated"; expected lead -, REQ_RUN "c3a940@2", "emitted" (NONE: a byte against an exact byte ties, and a tie keeps the run alone)
+FAIL: [5.11] (?i:elect) [-e utf8]: lead -, REQ_RUN "454c454354@3/dfdfdfdfdf", REQ_WHY "emitted"; expected lead -, REQ_RUN "454c454354@4/dfdfdfdfdf", "emitted" ((C) all pairs tie, so the rightmost, as before)
+== TBb findings_run_findings_tests.sh.log 3
+FAIL: §4 [utf8, DFA] RX_FINDINGS x1 "byte-rate=default:6811cc0157aee659" / rx_info.findings "byte-rate=default:6811cc0157aee659", expected "byte-rate=none" on both
+FAIL: §4 [utf8, VM] RX_FINDINGS x1 "byte-rate=default:6811cc0157aee659" / rx_info.findings "byte-rate=default:6811cc0157aee659", expected "byte-rate=none" on both
+FAIL: §6 [note] no 'declares no query' note, or a wrong stamp: pcrec: note: analysis 'byteonly' declares no query under -e utf8; every rate reader takes its no-information answer
+== TBb lookaround_d27_l1_check_listing.py_build_pcrec.log 1
+FAIL: A24k `(?=\x{e9})[\x{e0}-\x{ff}]e` (utf8) lists c3a965 [rate:builtin-prior], recorded c3a965 [rate:none(utf8)->rightmost]: re-judge against `run contains c3a965; sound in every match; not dead`, re-pin, and drop its limit if lifted
+== TBb lookaround_d27_l1_check_listing.py_build_pcrec_tests_lookaround_d27_l3.log 20
+FAIL: A10 `(?<=é)x` (utf8, vm) lists c3a978@-2 [rate:builtin-prior] set 120:0, recorded c3a978@-2 [rate:none(utf8)->rightmost] set 120:0: re-judge against `run:c3a978:-2`, re-pin, and drop its limit if lifted
+FAIL: A11 `(?<=日本)語` (utf8, def) lists e8aa9e@0 [rate:builtin-prior] set 158:2,170:1,232:0, recorded e8aa9e@0 [rate:none(utf8)->rightmost] set 158:2,170:1,232:0: re-judge against `nojoin`, re-pin, and drop its limit if lifted
+FAIL: A11 `(?<=日本)語` (utf8, vm) lists e697a5e69cace8aa9e@-6 [rate:builtin-prior] set 158:2,170:1,232:0, recorded e697a5e69cace8aa9e@-6 [rate:none(utf8)->rightmost] set 158:2,170:1,232:0: re-judge against `run:e697a5e69cace8aa9e:-6`, re-pin, and drop its limit 
+FAIL: A11 `(?<=日本)語` (utf8, vmpf) lists e8aa9e@0 [rate:builtin-prior] set 158:2,170:1,232:0, recorded e8aa9e@0 [rate:none(utf8)->rightmost] set 158:2,170:1,232:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A12 `(?<=é)x` (utf8, vm) lists c38958/ffdfdf@-2 [rate:builtin-prior] set none, recorded c38958/ffdfdf@-2 [rate:none(utf8)->rightmost] set none: re-judge against `K:-2`, re-pin, and drop its limit if lifted
+FAIL: A49 `(?<=a)\x{100}` (utf8, def) lists c480@0 [rate:builtin-prior] set 128:1,196:0, recorded c480@0 [rate:none(utf8)->rightmost] set 128:1,196:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A49 `(?<=a)\x{100}` (utf8, vm) lists 61c480@-1 [rate:builtin-prior] set 128:1,196:0, recorded 61c480@-1 [rate:none(utf8)->rightmost] set 128:1,196:0: re-judge against `run:61c480:-1`, re-pin, and drop its limit if lifted
+FAIL: A49 `(?<=a)\x{100}` (utf8, vmpf) lists c480@0 [rate:builtin-prior] set 128:1,196:0, recorded c480@0 [rate:none(utf8)->rightmost] set 128:1,196:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A49 `(?<=a)\x{100}` (utf8, dfa) lists c480@0 [rate:builtin-prior] set 128:1,196:0, recorded c480@0 [rate:none(utf8)->rightmost] set 128:1,196:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A55 `(?<=foo)bar` (utf8, def) lists 626172@0 [rate:builtin-prior] set 97:1,98:0,114:2, recorded 626172@0 [rate:none(utf8)->rightmost] set 97:1,98:0,114:2: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A55 `(?<=foo)bar` (utf8, vm) lists 666f6f626172@-3 [rate:builtin-prior] set 97:1,98:0,114:2, recorded 666f6f626172@-3 [rate:none(utf8)->rightmost] set 97:1,98:0,114:2: re-judge against `run:666f6f626172:-3`, re-pin, and drop its limit if lifted
+FAIL: A55 `(?<=foo)bar` (utf8, vmpf) lists 626172@0 [rate:builtin-prior] set 97:1,98:0,114:2, recorded 626172@0 [rate:none(utf8)->rightmost] set 97:1,98:0,114:2: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A56 `(?<=foo)bar` (utf8, def) lists 424152/dfdfdf@0 [rate:builtin-prior] set none, recorded 424152/dfdfdf@0 [rate:none(utf8)->rightmost] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A56 `(?<=foo)bar` (utf8, vm) lists 464f4f424152/dfdfdfdfdfdf@-3 [rate:builtin-prior] set none, recorded 464f4f424152/dfdfdfdfdfdf@-3 [rate:none(utf8)->rightmost] set none: re-judge against `K:-3`, re-pin, and drop its limit if lifted
+FAIL: A56 `(?<=foo)bar` (utf8, vmpf) lists 424152/dfdfdf@0 [rate:builtin-prior] set none, recorded 424152/dfdfdf@0 [rate:none(utf8)->rightmost] set none: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: C24 `(?<=é)(?<=É)x` (utf8, vm) lists c38958/ffdfdf@-2 [rate:builtin-prior] set none, recorded c38958/ffdfdf@-2 [rate:none(utf8)->rightmost] set none: re-judge against `any`, re-pin, and drop its limit if lifted
+FAIL: A72 `(?<=éa)é` (utf8, def) lists c3a9@0 [rate:builtin-prior] set 169:1,195:0, recorded c3a9@0 [rate:none(utf8)->rightmost] set 169:1,195:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A72 `(?<=éa)é` (utf8, vm) lists c3a961c3a9@-3 [rate:builtin-prior] set 169:1,195:0, recorded c3a961c3a9@-3 [rate:none(utf8)->rightmost] set 169:1,195:0: re-judge against `join`, re-pin, and drop its limit if lifted
+FAIL: A72 `(?<=éa)é` (utf8, vmpf) lists c3a9@0 [rate:builtin-prior] set 169:1,195:0, recorded c3a9@0 [rate:none(utf8)->rightmost] set 169:1,195:0: re-judge against ``, re-pin, and drop its limit if lifted
+FAIL: A83 `(?<=é)x` (utf8, vm) lists c3a978@-2 [rate:builtin-prior] set 120:0, recorded c3a978@-2 [rate:none(utf8)->rightmost] set 120:0: re-judge against `run:c3a978:-2`, re-pin, and drop its limit if lifted

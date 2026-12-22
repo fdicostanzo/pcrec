@@ -1,0 +1,7 @@
+byte [] patterns 2799 compile 2799 | switch: differ 0 | default: verdict moves 0 C moves 118 []
+byte ['--engine=vm'] patterns 2799 compile 2799 | switch: differ 0 | default: verdict moves 0 C moves 0 []
+byte ['-fno-req-handoff'] patterns 2799 compile 2799 | switch: differ 0 | default: verdict moves 0 C moves 0 []
+utf8 [] patterns 2799 compile 2799 | switch: differ 0 | default: verdict moves 0 C moves 0 []
+utf8 ['--engine=vm'] patterns 2799 compile 2799 | switch: differ 0 | default: verdict moves 0 C moves 0 []
+utf8 ['-fno-req-handoff'] patterns 2799 compile 2799 | switch: differ 0 | default: verdict moves 0 C moves 0 []
+refused by the old guard 154 ['$(?!)a+^'

@@ -1,0 +1,6 @@
+(?<=therein)(?:[a-z ]|[a-z ][a-z ])*quux(\w)\1 N pcrec 0  libpcre2 -1  subject 325 bytes
+(?<=therein)(?:[a-z ]|[a-z ][a-z ])*quux(\w)\1 S2 rev 1 pcrec -2  libpcre2 -1  subject 325 bytes
+(?<=therein)(?:[a-z ]|[a-z ][a-z ])*quux(\w)\1 S4 rev 2 pcrec 0  libpcre2 -1  subject 325 bytes
+(?<=token=)(?:[a-z= ]|[a-z= ][a-z= ])*path(\w)\1 N pcrec 0  libpcre2 -1  subject 285 bytes
+(?<=token=)(?:[a-z= ]|[a-z= ][a-z= ])*path(\w)\1 S2 rev 1 pcrec -2  libpcre2 -1  subject 285 bytes
+(?<=token=)(?:[a-z= ]|[a-z= ][a-z= ])*path(\w)\1 S4 rev 2 pcrec 0  libpcre2 -1  subject 285 bytes
