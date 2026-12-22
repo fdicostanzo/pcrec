@@ -303,3 +303,5 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - BR-25: 2026-11-17 r43 predspec25: all six final replies were undeliverable; one critic relayed a stopped coordinator that had not stopped
 - BR-26: 2026-11-06 r2 vlb3: 38 minutes of results were invisible; 2026-11-05 r4 altnf2
 - BR-27: kit r212; r80 process; a colon: lanecheck reads `report:`, r81 k159fix; r3 vlb4: lanecheck passed an empty template; without `--dir` its pass record lands in the repo root, 2026-11-03 sp1a
+- SIM-46: r275 F1: "0 growing" held over every corpus mover, while a hand-made text took a linear VM search from 0.06 M to 637 M instructions
+- SD-26: r275 F6: two of five measured text classes were missing from the design's cost table, one of them with a median x128 loss

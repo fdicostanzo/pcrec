@@ -75,6 +75,7 @@ Machines:
 - **SIM-43** A unit check that simulates a machine is a second reader of the design: one lens drills its reading of EVERY view the emitter selects (START / END / EDGE and each POSITION view such as EOL; the brief names every view) at BOTH subject edges, with an anchored host (`\z`, `^`) each way and a checker-free control row each.
 - **SIM-44** A design PROVED ON A STUDY HARNESS (its own loop copies): one lens SPLICES the design's text into the REAL emitted artifact of each site class it claims and runs the oracle there, with an unspliced control. Census the REASONS of the battery's DECLINE lines: a parser limit that prints as a decline hides a whole size range.
 - **SIM-45** A rule KEYED BY NODE (a branch choice, a width group): drill it under an EXACT repeat (each copy chooses on its own) and at a MERGED description position (same-width branches sharing a byte position).
+- **SIM-46** Each row of a choice table: craft a subject on which the OLD choice ended the search early, and count loads at n, 2n, 4n under the new one; a census over the corpus sizes a population and clears no row of growth.
 
 ## census (grammar)
 

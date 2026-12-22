@@ -30,3 +30,4 @@ Read by the coordinator before re-running evidence or briefing. SKILL.md section
 - **SD-23** A design that renders a filter or check into emitted text: the kit ships a SPLICE helper and a two-sided guard-page find-all driver.
 - **SD-24** Re-check with `src/` unchanged since the previous round's review tree: REUSE that round's kit and trace compiler, repointed, and sanity-run one known row before briefing; if its tree was pruned, rebuild the tree once.
 - **SD-25** A subject that is a timing harness or writes measurement sets: HARN-4 to HARN-6.
+- **SD-26** Count the classes, regimes and arms in each evidence LOG against those in the document's table; one the document leaves out is a finding.
