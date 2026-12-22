@@ -429,8 +429,9 @@ typedef struct {
 /* [DD-13c] DOES THIS ARTIFACT CONTAIN A DFA SCAN AT ALL?
  *
  * [OPT-REVEND] L0: the PATH derivation's `body` field (locate_finish.md
- * §2.7), spelled ONCE here and read by src/core/compile.c's build gate, so the
- * four spellings of F-9 are one. A DFA-shaped body is emitted iff the DFA
+ * §2.7), spelled ONCE (`pcrec_job_has_forward_scan`, core/internal.h, which
+ * the layers under gen/ ask directly) and read here by src/core/compile.c's
+ * build gate, so the four spellings of F-9 are one. A DFA-shaped body is emitted iff the DFA
  * emitter writes the artifact or the VM gets a prefilter.
  *
  * THE CONDITION IS src/core/compile.c's BUILD CONDITION, ON PURPOSE: that file
@@ -446,7 +447,7 @@ typedef struct {
  * NULL. docs/spec/match_api.md §6.3 (a) states the iff this implements. */
 bool pcrec_artifact_has_dfa_scan(Ctx *cx)
 {
-    return cx->job->fit.chosen == ENGM_DFA || cx->job->fit.prefilter;
+    return pcrec_job_has_forward_scan(cx->job);
 }
 
 /* [OPT-4] `<PREFIX>_ENGINE_SEL`'s value, from `EngineFit.engine_sel`. ONE

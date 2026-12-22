@@ -286,6 +286,12 @@ typedef struct {
      * mfind-w32 helpers) instead of fn-memchr, an unpicked measuring
      * instrument (D197). Off on every shipped compile. */
     unsigned mfind : 1;
+    /* [LOOK-LOCATE] RM: `--harness=run-choice`, a trace that changes no byte:
+     * the choice of the necessary run (src/facts/facts.c
+     * `pf_choose_req_run`) prints `RUNCHOICE` and the name of the row that
+     * answered to stderr, once per ask, so a check can ask for each row by
+     * name. Off on every shipped compile. */
+    unsigned run_choice : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -5423,6 +5429,16 @@ static inline PcrecDenies pcrec_cx_denies(const Ctx *cx)
 }
 /* FLAG-ACCESS-END */
 
+/* Does this attempt carry a FORWARD SCAN: is the DFA the engine, or does the
+ * VM get a prefilter? The one spelling of the driver's build condition for
+ * the forward machine (`Job.dfa`), so where it is true the machine is built
+ * and where it is false it never will be. Meaningful once `Job.fit` is
+ * written. */
+static inline bool pcrec_job_has_forward_scan(const Job *j)
+{
+    return j->fit.chosen == ENGM_DFA || j->fit.prefilter;
+}
+
 /* [CHECKERS] U2e-2 R3: the compile's harness levers (NULL on every shipped
  * compile: `PcrecEmitIn.harness` is the harness entry's alone). */
 static inline const PcrecHarnessOptions *pcrec_harness_of(const Ctx *cx)
@@ -10203,7 +10219,7 @@ const char *pcrec_engine_sel_name(Ctx *cx);
 void pcrec_emit_dfa_scan_stamps(Ctx *cx, StrBuf *sb, const char *upper);
 
 /* [DD-13c] Does this artifact CONTAIN a DFA scan? src/core/compile.c's own
- * `fit.chosen == ENGM_DFA || fit.prefilter` condition, spelled once: it is what
+ * build condition, `pcrec_job_has_forward_scan` (above) on `cx->job`: it is what
  * makes `job->dfa`/`job->engine` exist, so it is the guard every reader of them
  * outside the DFA emitter must ask. True on a DFA artifact and on a VM HYBRID,
  * false on a non-hybrid VM artifact. */

@@ -349,6 +349,24 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# [LOOK-LOCATE] RM the necessary run is asked only where the machine is known
+# (src/facts/facts.c `pf_choose_req_run`'s guard); run_asked_check.c's header.
+# ---------------------------------------------------------------------------
+BINRA="$WORKDIR/run_asked_check"
+if ! unit_build "$BINRA" "$SCRIPT_DIR/run_asked_check.c"; then
+    echo "core: FAILED TO BUILD run_asked_check.c" >&2
+    exit 1
+fi
+OUTRA="$WORKDIR/run_asked_check.out"
+"$TIMEOUT_BIN" 900 "$BINRA" | tee "$OUTRA"
+binra_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BINRA's
+if [ "$binra_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTRA")" -eq 4 ]; then
+    ok "run_asked_check: 4 sub-checks green"
+else
+    bad "run_asked_check: rc $binra_rc, $(grep -c '^PASS' "$OUTRA") of 4 sub-checks green — see above"
+fi
+
+# ---------------------------------------------------------------------------
 # [VAR] M1 — the expansion grammar (src/core/varexp.c), checked below any
 # artifact and below any match. See varexp_check.c's own header for what is
 # and is NOT covered here: the grammar is, and the EVALUATOR is not, because

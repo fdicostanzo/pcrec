@@ -314,8 +314,6 @@ typedef struct {
     int ahead;
     /* span_arms L3 (D-11): TOP's BACK row's cap, `ReqWalkParams.lb_bytes` */
     long long lb_bytes;
-    /* review r65 A: `ReqWalkParams.fwd_reentry`, read by BACK's `displaces` */
-    bool fwd_reentry;
     /* l2fix R-3: `ReqWalkParams.handoff`, read by `rb_top_rg` only */
     bool handoff;
 } RbWalk;
@@ -1693,7 +1691,9 @@ typedef struct {
     /* may the candidate `c` displace `best`, the best run so far (the
      * consumed `best` or an earlier row's candidate), at all (before the run
      * choice compares them)? `set` is the root's necessary set, whose
-     * members are the byte landmarks where no run is stated */
+     * members are the byte landmarks where no run is stated. NULL on BACK's
+     * row: whether BACK may displace depends on the machine, so both answers
+     * are walked (`rb_top`) and the choice is `pf_choose_req_run`'s */
     bool (*displaces)(const RbWalk *w, const RbRun *best, const RbSet *set,
                       const RbCand *c);
     unsigned arm;   /* the restored arm (walk_arms.def) that passes it over */
@@ -1788,30 +1788,12 @@ static bool rb_set_bounded_landmark(const RbSet *s)
  * `a` sits at K 1), and for (2) a `best` that begins at no static bound,
  * against a candidate that keeps a consumed position. The landmark is `best`
  * where it states a run (an earlier row's candidate included), else a
- * necessary byte. Both rows' `displaces` cells read it. */
+ * necessary byte. Read for BACK's candidate as `RbTops.keeps` (negated), and
+ * by AHEAD's `displaces` cell. */
 static bool rb_top_landmark_free(const RbRun *best, const RbSet *set, const RbCand *c)
 {
     return (best->n == 0 && !rb_set_bounded_landmark(set))
         || (c->lo < c->hi && best->off >= PCREC_W_UNBOUNDED);
-}
-
-/* BACK's displacement condition (span_arms §14.4 L3, REV 3.3 addendum, review
- * r65 A): a forward scan declines its re-entry at K < 0
- * (`req_k_reentry_sound`, src/gen/emit_dfa.c) unless the forward machine is
- * PRIMED and its `s0-fresh` holds (U3 3d-B), which this stage cannot know
- * (the run choice is made before the machine is built), so the rule keeps
- * the landmark: a cost choice, never an answer; trigger to read the primed
- * half (D77): a primed fact-HOLDS bench cell whose BACK run was refused and
- * that loses for want of it. So on a compile that may
- * re-enter a forward scan (`fwd_reentry`) a BACK run that displaced the
- * LANDMARK the re-entry keeps traded that re-entry for a start-byte scan, up
- * to x10 slower than what it displaced. There BACK displaces only where no
- * such landmark exists (`rb_top_landmark_free`). Where no forward re-entry
- * exists the run choice decides. */
-static bool rb_top_back_displaces(const RbWalk *w, const RbRun *best, const RbSet *set,
-                                  const RbCand *c)
-{
-    return !w->fwd_reentry || rb_top_landmark_free(best, set, c);
 }
 
 /* AHEAD's displacement condition (span_arms §14.3 D-4, L2; review r131
@@ -1820,7 +1802,7 @@ static bool rb_top_back_displaces(const RbWalk *w, const RbRun *best, const RbSe
  * §14.4 L2 REENTRY-2), so it may displace; one at an UNBOUNDED K has no
  * `c - K` move on ANY route (neither the forward scan nor the VM attempt
  * loop), so it displaces only where no landmark exists to lose
- * (`rb_top_landmark_free`). No route flag is read: unlike BACK's loss, an
+ * (`rb_top_landmark_free`). No route is read: unlike BACK's loss, an
  * unbounded K's is not the forward scan's alone. "Bounded" is
  * `< PCREC_W_UNBOUNDED`, never `>= 0`: the unbounded value is positive. */
 static bool rb_top_ahead_displaces(const RbWalk *w, const RbRun *best, const RbSet *set,
@@ -1831,7 +1813,7 @@ static bool rb_top_ahead_displaces(const RbWalk *w, const RbRun *best, const RbS
 }
 
 static const RbTopRow rb_top_rows[] = {
-    { rb_top_back_when, rb_top_back, rb_top_back_displaces, PCREC_WALK_ARM(LOOK) },
+    { rb_top_back_when, rb_top_back, NULL, PCREC_WALK_ARM(LOOK) },
     { rb_top_ahead_when, rb_top_ahead, rb_top_ahead_displaces, PCREC_WALK_ARM(LOOK) },
 };
 
@@ -1846,23 +1828,32 @@ static const RbRun *rb_top_judged(const RbRuns *root, const RbRun *run)
     return rn_info(run) >= PCREC_MIN_REQ_RUN_BITS ? run : &root->best;
 }
 
-/* The run TOP chooses from the root's runs `root` and necessary set `set`,
- * with its consumed extent: the consumed `best` (extent `[0, n)`) unless a
- * candidate row displaces the best so far and wins the run choice; each
- * row's `displaces` cell reads that running best where it is stated
- * (`rb_top_judged`; review r140 MOVERS-1). */
-static RbCand rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set)
+/* `top->cand[which]` := the run TOP chooses from the root's runs `root` and
+ * necessary set `set`, with its consumed extent: the consumed `best` (extent
+ * `[0, n)`) unless a candidate row displaces the best so far and wins the run
+ * choice; each row's `displaces` cell reads that running best where it is
+ * stated (`rb_top_judged`; review r140 MOVERS-1). BACK's row has no cell:
+ * `which` says whether it may displace (RB_TOP_WIDE) or not, and
+ * `top->keeps` is what it would take, the same on both calls because BACK is
+ * the first row and so is judged against the consumed best. AHEAD is judged
+ * inside each call, so each candidate is whole. */
+static void rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set,
+                   int which, RbTops *top)
 {
     size_t i;
     RbCand best = { root->best, 0, root->best.n };
     RbCand cand;   /* outside the body: a macro argument */
     RB_ROW_EACH(i, w, rb_top_rows, rb_top_rows[i].when(w, root), {
+        const RbRun *judged = rb_top_judged(root, &best.run);
+        bool may = which == RB_TOP_WIDE;
         cand = rb_top_rows[i].cand(w, root);
-        if (rb_top_rows[i].displaces(w, rb_top_judged(root, &best.run), set, &cand) &&
-            rn_cmp(w, &best.run, &cand.run) < 0)
-            best = cand;
+        if (rb_top_rows[i].displaces)
+            may = rb_top_rows[i].displaces(w, judged, set, &cand);
+        else
+            top->keeps = !rb_top_landmark_free(judged, set, &cand);
+        if (may && rn_cmp(w, &best.run, &cand.run) < 0) best = cand;
     });
-    return best;
+    top->cand[which] = best;
 }
 
 /* THE WALK'S FACTS, from ONE walk: the whole necessary SET (with its threaded
@@ -1875,7 +1866,7 @@ static RbCand rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set)
  * the harness lever (span_arms §3.7) and the byte-rate the run choice's tie
  * rows read. */
 void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
-                    RbSet *set, RbCand *run, PdDesc *pieces, bool *never)
+                    RbSet *set, RbTops *top, PdDesc *pieces, bool *never)
 {
     RbWalk *w = pcrec_arena_alloc(&cx->arena, sizeof *w);
     w->cx = cx;
@@ -1886,12 +1877,13 @@ void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
     w->onebyte_max = p->onebyte_max;
     w->ahead = 0;
     w->lb_bytes = p->lb_bytes;
-    w->fwd_reentry = p->fwd_reentry;
     w->handoff = p->handoff;
     RbVal *v = pcrec_arena_alloc(&cx->arena, sizeof *v);
     rb_walk(w, root, v);
     *set = v->set;
-    *run = rb_top(w, &v->runs, &v->set);
+    top->keeps = false;
+    rb_top(w, &v->runs, &v->set, RB_TOP_CONSUMED, top);
+    rb_top(w, &v->runs, &v->set, RB_TOP_WIDE, top);
     *pieces = v->desc;
     *never = v->runs.never;
 }

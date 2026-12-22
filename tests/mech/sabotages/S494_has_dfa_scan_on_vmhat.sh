@@ -15,7 +15,7 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(ab)\
 SAB_REACH_EXPECT='REACH-VMHAT'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return cx->job->fit.chosen == ENGM_DFA || cx->job->fit.prefilter;'
+SAB_BEFORE='    return pcrec_job_has_forward_scan(cx->job);'
 # The vm-start-scan name reaches back here (cand_stamp_absent -> cand_path_of
 # -> this function), so an unguarded plant recursed until SIGSEGV: ~6.7 s of
 # apport per crash x ~3900 cases = ~94 min, past the 7200 s bound. The
@@ -28,4 +28,6 @@ SAB_AFTER='    static int s494_in;   /* SABOTAGE S494 */
         s494_vm = strcmp(pcrec_vm_start_scan_name(cx), "none") != 0;
         s494_in = 0;
     }
-    return cx->job->fit.chosen == ENGM_DFA || cx->job->fit.prefilter || s494_vm;'
+    return pcrec_job_has_forward_scan(cx->job) || s494_vm;'
+# RE-ANCHORED (lane lookrm, 2026-12-22, look_locate.md RM): the condition is `pcrec_job_has_forward_scan`
+# (core/internal.h) now; the plant stays in the gen/ predicate the emitters ask. Intent unchanged.
