@@ -45,7 +45,7 @@ No artifact byte. Newly accepted patterns only:
 
 ## Checks run
 
-The two rows of the whole change were read on the build before the last source change (see the growth note below); the `s4-*` jobs repeat them on the delivered one. Two frozen compilers over the same patterns; "bad" is newly refused, or a byte moved outside the quoted figures.
+The two rows of the whole change were read on the build before the last source change (see the growth note below); the `f-s4-*` jobs repeat them on the delivered one. Two frozen compilers over the same patterns; "bad" is newly refused, or a byte moved outside the quoted figures.
 
 | set | patterns | newly accepted | bad |
 |---|---|---|---|
@@ -55,7 +55,7 @@ The two rows of the whole change were read on the build before the last source c
 | whole change: corpus x 3 modes, lowered byte or node limits | 18,792 | 1 | 0 |
 | whole change: generated, lowered and raised limits, 11 modes | 2,350 | 79 | 0 |
 | whole change: generated at the default limits, 9 modes | 1,800 | 176 | 0 |
-| the last source change (the skipped rows): against the build above and the base | OWED (`s4-*`) | OWED | OWED |
+| the last source change (the skipped rows): against the build above and the base | `...f-s4-*` | OWED | OWED |
 
 - Newly accepted matchers, run: the generated sets were checked against libpcre2, or python `re` where 8-bit libpcre2 refuses the size. Python disagreed on 3 patterns. The 32-bit libpcre2 accepts those exact patterns and agrees with pcrec on all 240 subjects, so python is wrong there. It was then run on every kept matcher: 122 patterns that only python had judged, 4393 subjects equal, 0 different, 1861 where pcrec gave up by its error code, 604 where libpcre2 hit its match limit. 13 patterns are too large for every libpcre2 width and rest on python alone.
 - `run_size_term.sh` 61 passed, 0 failed; `run_compile_stack.sh` 98, 0; `run_fallback_table.sh` 190, 0; `limits_check.sh` 45, 0; `make strict` clean; doc, plan, spec-history, CLAUDE.md size and cloud population checks pass.
@@ -65,7 +65,17 @@ The two rows of the whole change were read on the build before the last source c
 ## STATE AT HANDOFF
 
 - Code, tests, rows, spec and K196's entry are committed. Main is merged at 522dc893d; altboundfix2, subsetwide2, posmass and keepbyte had not landed, so main has to be merged again and the cloud mech shards regenerated.
-- OWED, queued by owner ledgerbuild. On a snapshot of the delivered commit: `suites`, `maketest` (the full `make test`), `mechnew` (S4907 to S4913), `mechold` (the re-aimed rows, S164 and S177), `growth`, `reach` (every row's reach probe). On frozen binaries: `s4-corpus`, `s4-gen`, `s4-low`, `s4-ora`. The keys are in `ledgerbuild_deliver.txt`.
+- OWED, queued by owner ledgerbuild; none starts late enough to run past 20:00. The first six run on a snapshot of 2febe50cf (the delivered code; only this report and the deliver file changed after it), the rest on binaries frozen from it:
+  - `300-ledgerbuild-f-suites`: the touched test sections and `make strict`.
+  - `300-ledgerbuild-f-maketest`: the full `make test`.
+  - `300-ledgerbuild-f-mechnew`: rows S4907 to S4913.
+  - `300-ledgerbuild-f-mechold`: the re-aimed rows, S164 and S177.
+  - `300-ledgerbuild-f-growth`: the growth suite.
+  - `300-ledgerbuild-f-reach`: every row's reach probe.
+  - `300-ledgerbuild-f-s4-corpus`: corpus, 7 modes.
+  - `300-ledgerbuild-f-s4-gen`: the 9 generated modes.
+  - `300-ledgerbuild-f-s4-low`: the 11 lowered and raised modes, plus the delivered build against the one before the last source change.
+  - `300-ledgerbuild-f-s4-ora`: newly accepted matchers against the oracles.
 - Growth suite: two of its cells one past the VM-node limit, run through its driver (17,773 alternatives, 65,536 groups), are still refused "VM exceeds". They first took 7.1 and 10.8 s of CPU against the base's 0.8 and 1.4: after a stop at the node limit the driver retried without the handoff and without the prefilter, neither of which changes the node count. Those rows are now skipped after that stop on a program with no counted repeat (limits.md §8.4¶1c), and the times are 1.3 and 1.3 s.
 - The size-term row of the fallback table has no witness left for its label `other`: every limit a smaller `K` can pass on a VM attempt is a size limit now. The test says so.
 - The queue's age-based cleaner prints thousands of "Permission denied" lines into each job's lock log for read-only critic trees under the scratch root. Not this lane's; I touched nothing there.
