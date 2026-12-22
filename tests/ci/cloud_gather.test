@@ -44,6 +44,18 @@ run "" $T/green $T/v6; rc=$?
 bash "$G" record 2/3 0 /dev/null $T/rec/result.txt && grep -q '^shard=2/3$' $T/rec/result.txt && grep -q '^rc=0$' $T/rec/result.txt && grep -q '^cpu_flags=' $T/rec/result.txt && ok "record writes shard, rc, cpu_flags" || bad "record"
 printf 'a\nSKIP: x\nskipped y\nnot skipping\n' > $T/l.log
 bash "$G" record 1/3 1 $T/l.log $T/rec2/result.txt; grep -q '^skip_lines=2$' $T/rec2/result.txt && ok "record counts SKIP lines (2)" || bad "skip count: $(grep skip_lines $T/rec2/result.txt)"
+d=$T/skiplist; mkdir -p $d/cloud-shard-1of1; bash "$G" record 1/1 0 $T/l.log $d/cloud-shard-1of1/result.txt
+run "1/1" $d $T/v7; grep -q '^shard 1/1: SKIP-LINE: SKIP: x$' $T/v7 && grep -q '^shard 1/1: SKIP-LINE: skipped y$' $T/v7 && [ "$(head -1 $T/v7)" = "VERDICT GREEN" ] && ok "the verdict names the skipped lines" || bad "skip lines not named: $(grep -c SKIP $T/v7)"
+seq 1 45 | sed 's/^/SKIP row /' > $T/l2.log; d=$T/skipmany; mkdir -p $d/cloud-shard-1of1; bash "$G" record 1/1 0 $T/l2.log $d/cloud-shard-1of1/result.txt
+run "1/1" $d $T/v7b; [ "$(grep -c 'SKIP-LINE: SKIP row' $T/v7b)" = 40 ] && grep -q 'SKIP-LINE: (+5 more' $T/v7b && ok "a long skip list is cut and says how many" || bad "skip cut"
+# review r285: zero counts and passing checks do not push a real skip off the list; a NUL in the log does not blind it; the cut is at 200
+{ seq 1 45 | sed 's/$/ checks skipped: 0/'; seq 1 45 | sed 's/.*/PASS: a skipped row is named (&)/'; echo '12 passed, 0 skipped'; printf 'x\0y\n'; echo 'pool: 3 rows skipped'
+  echo 'SKIP: PC-3 libpcre2-8 absent'; printf 'SKIP: %0300d\n' 7; } > $T/l3.log
+d=$T/skipnoise; mkdir -p $d/cloud-shard-1of1; bash "$G" record 1/1 0 $T/l3.log $d/cloud-shard-1of1/result.txt; run "1/1" $d $T/v7c
+[ "$(grep 'SKIP-LINE' $T/v7c | cut -c1-60)" = "$(printf 'shard 1/1: SKIP-LINE: %s\n' 'SKIP: PC-3 libpcre2-8 absent' "SKIP: $(printf %032d 0)" 'pool: 3 rows skipped' | cut -c1-60)" ] \
+    && ok "a real SKIP is named behind 91 lines of noise, first; the noise is not listed" || bad "skip noise: $(grep -c SKIP-LINE $T/v7c) lines, first: $(grep -m1 SKIP-LINE $T/v7c)"
+grep -q '^skip_lines=94$' $d/cloud-shard-1of1/result.txt && ok "skip_lines still counts every line" || bad "skip_lines: $(grep skip_lines $d/cloud-shard-1of1/result.txt)"
+[ "$(awk '{ if (length($0) > m) m = length($0) } END { print m }' $d/cloud-shard-1of1/skips.txt)" = 200 ] && ok "a skip line is cut at 200 characters" || bad "skip line length"
 K=$(bash "$here/cloud_kinds.sh" kinds | head -1)
 [ "$(bash "$G" shards "$K")" = "$(bash "$here/cloud_kinds.sh" shards "$K")" ] && ok "shards KIND = the kinds table's list" || bad "shards KIND"
 bash "$G" shards nosuchkind 2>/dev/null; [ $? = 2 ] && ok "shards of an undeclared kind -> exit 2" || bad "shards nosuchkind"

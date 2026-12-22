@@ -47,3 +47,5 @@ re-measure before load-bearing use.
 - `dfa_cost/` — [DFA-WIDE-STATES]/D213 study (lane dfacost, 2026-12-21; study only): per-byte cost of table DFAs against table size and touched bytes, and nine table forms / five state orders / lockstep as prototypes; report docs/dev/lanes/dfacost_report.md.
 
 History (long narrative moved verbatim, not auto-injected): `docs/dev/history/claude_md/studies.md`.
+
+**Probes that include `core/internal.h` (K170):** each such `.c` here (lim2_census, lim2_m1, lim2_m2, n1budget, linktest_probe, pf_know) is a record of a measurement at the revision that last changed it (`git log -1 -- FILE`); compiler internals have moved since and it does not build. The recorded figures stand for that revision; re-port to re-run.

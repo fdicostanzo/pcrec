@@ -200,9 +200,10 @@ once in `scripts/tmpdir.sh`.
   hard-coded `/tmp/...` paths.
 - Lane scratch is `$PCREC_TMPDIR/scratch/<lane>/`.
 - PRUNE: the queue runner, at each job start, removes entries (the root's
-  children and `scratch/`'s children) older than `PCREC_TMP_PRUNE_DAYS`
-  (UNMEASURED default: 3 days) that hold no recent file and that no process
-  has as cwd or open. Nothing outside the root is touched. Self-test:
+  children and `scratch/`'s children) in which nothing changed (ctime) for
+  `PCREC_TMP_PRUNE_DAYS` (UNMEASURED default: 3 days), that hold no socket file
+  and that no process has as cwd, open or running. An entry it cannot check is
+  kept and said in one line. Nothing outside the root is touched. Self-test:
   `scripts/tests/tmpdir.sh.test`.
 - Claude Code's own task/output files (`/tmp/claude-<uid>`) are not ours.
 

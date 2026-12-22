@@ -2146,7 +2146,8 @@ def sweep_dumps(bin_a, bin_b, timeout, declared_rows=(), gone_rows=(), new_rows=
 def encode_escape(b):
     """decode_escape's inverse (the --list-source vocabulary), for writing a
     patterns file: \\t \\n \\r \\\\ literally, every other byte outside
-    printable ASCII as \\xNN."""
+    printable ASCII as \\xNN. A leading `#` or space is written as \\xNN too:
+    read_patterns_file would skip the line as a comment or a blank."""
     out = []
     for c in b:
         if c == 0x5C:
@@ -2161,22 +2162,33 @@ def encode_escape(b):
             out.append(chr(c))
         else:
             out.append(f"\\x{c:02x}")
+    if out and out[0] in ("#", " "):
+        out[0] = f"\\x{ord(out[0]):02x}"
     return "".join(out)
 
 
 def read_patterns_file(path):
     """One pattern per line in --list-source escapes; `#` lines and blank
-    lines skipped. An EMPTY file is an error, never an empty population."""
+    lines skipped, and the skipped count is SAID (a hand-written pattern that
+    starts `#` must be spelled \\x23). An EMPTY file is an error, never an empty
+    population."""
     rows = []
+    comments = blank = 0
     with open(path, encoding="utf-8", errors="surrogateescape") as fh:
         for line in fh:
             line = line.rstrip("\n")
-            if not line.strip() or line.startswith("#"):
+            if not line.strip():
+                blank += 1
+                continue
+            if line.startswith("#"):
+                comments += 1
                 continue
             rows.append((f"patterns-file:{os.path.basename(path)}", "pattern",
                          decode_escape(line)))
     if not rows:
         raise SystemExit(f"[emit_sweep] --patterns-file {path}: no patterns (K35)")
+    log(f"[emit_sweep] --patterns-file {path}: {len(rows)} patterns, "
+        f"{comments} `#` lines and {blank} blank lines skipped")
     return rows
 
 
@@ -3750,6 +3762,28 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                         'stderr-default': 158,
                                                         'stderr-vm': 1}}}}
 
+# The `--extra-base=--engine=dfa` arm's own reach floors: the default engine's
+# floors do not fit it, since a pattern with no DFA form refuses (measured
+# 4,818 on c-default, one binary, 8,140 patterns, 2026-12-22;
+# the same ~1% margin as PINS' reach floors). Outside the pasted literal above
+# on purpose: a re-paste of an --emit-pins measurement keeps it. Reach only.
+# c-vm is DROPPED here: it passes `--engine=vm --engine=dfa`, the last wins, so
+# it is c-default over again and compares no VM artifact (r285 TOOL-12). Under
+# this base emit-ir-vm compiles nothing (two --engine values) and the DELIVER
+# fixtures do not build, so run it without those two streams.
+VARIANT_PINS[("plain", "dfa")] = {"reach": {"c-default": 4770},
+                                  "tags": {}, "manifest": {}}
+# run options that name a reach-only cell above, and the streams it drops
+REACH_BASES = {("--engine=dfa",): ("dfa", ("c-vm",))}
+
+
+def reach_base_of(run_extra, streams):
+    """(own reach floors by stream, streams to run, streams dropped) for a run
+    at `run_extra`: ({}, streams, []) when it names no reach-only cell."""
+    base, drops = REACH_BASES.get(tuple(run_extra), (None, ()))
+    own = VARIANT_PINS[("plain", base)]["reach"] if base else {}
+    return own, [s for s in streams if s not in drops], [s for s in streams if s in drops]
+
 
 # ---------------------------------------------------------------------------
 # THE DATA MODE ([KNOW-SRC] K0, docs/design/measure_sets.md rev 3 §9.3):
@@ -4399,6 +4433,11 @@ def main():
     base_args = shlex.split(args.extra_base)
     flag_args = [a for e in args.extra for a in shlex.split(e)]
     run_extra = base_args + flag_args   # what streams 1-4 run at, BOTH sides
+    own_reach, streams, dropped = reach_base_of(run_extra, streams)
+    if dropped:
+        log(f"[emit_sweep] {','.join(dropped)} not run at {' '.join(run_extra)}: a duplicate of c-default there")
+    if not streams:
+        ap.error(f"--streams: nothing left to run at {' '.join(run_extra)}")
     full_population = not (args.no_corpus or args.limit or args.every > 1)
 
     tree = os.path.abspath(args.tree)
@@ -4659,6 +4698,8 @@ def main():
         fl, ident = stream_checks.get(name) or stream_check(name, identity_required_default)
         if cell and name in cell["reach"] and name not in stream_checks:
             fl = cell["reach"][name] if full_population else None
+        if name in own_reach:
+            fl = own_reach[name] if full_population else None
         ok, text = report_stream(s, floor=fl, identity_required=ident)
         print(text)
         run_ok = run_ok and ok

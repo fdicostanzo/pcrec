@@ -41,7 +41,10 @@ def decode_quoted(s):
             out.append(body[i]); i += 1; continue
         c = body[i + 1]
         if c == 'x':
-            out.append(chr(int(body[i + 2:i + 4], 16))); i += 4
+            # one BYTE (rxt_format.md section 1.5 para 3), not a character:
+            # a high byte goes out as itself through surrogateescape (K169)
+            out.append(bytes([int(body[i + 2:i + 4], 16)])
+                       .decode('utf-8', 'surrogateescape')); i += 4
         else:
             out.append(SIMPLE[c]); i += 2
     return ''.join(out)
