@@ -9476,6 +9476,18 @@ typedef struct {
 } PcrecRefineIn;
 int pcrec_refine_coarsest(Scope *sc, const PcrecRefineIn *in, int *block_of);
 
+/* The one strongly-connected-components primitive (src/ir/scc.c): fills
+ * `comp[]` (n cells) component by component, successors first, and
+ * `coff[0..count]` (n + 1 cells) with each component's start, over the CSR
+ * edges `eoff[0..n]`/`edst`; returns the count. */
+int pcrec_scc(Ctx *cx, int n, const int *eoff, const int *edst, int *comp, int *coff);
+
+/* The work record of one finished walk (src/core/compile.c): under
+ * `PCREC_WALK_TRACE` (stderr; unset or `0` writes nothing) one
+ * `WALKWORK <walk> n=<states> steps=<states expanded>` line. A count, so the
+ * growth witness that reads it (tests/resource) needs no clock. */
+void pcrec_walk_trace(const char *walk, int n, long long steps);
+
 
 /* ---- opt -- defined under src/opt/ ----------------------------------*/
 

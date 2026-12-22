@@ -584,11 +584,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-24): omission confirmed (lane b152attr); no test covers RX_DFA_SCAN values; draft row in the report; not built
   next: a small lane lists char-step on the locate axis (order 1, the others 2..5), re-pins registry expectations and registry.md §6 by grep, and adds a check that every RX_DFA_SCAN value is a row or a named non-choice (empty, attempt)
   refs: docs/dev/lanes/b152attr_report.md "char-step locate row"; src/gen/emit_dfa.c cand_rows[]; src/dump/axes_dump.c; tests/registry/axes_registry_check.sh; docs/spec/registry.md §6
-- [WIDTH-PATH-BOUND] STATE:not-started — the width walk is still quadratic on acyclic and late-cycle patterns (path form is O(n+edges))
-  filed: 2026-11-22 lane k159r81, from review r81 COMPLEXITY-1 (docs/dev/reviews/2026-11-22-r81-k159fix.md)
-  status (2026-11-22): filed; nothing built. `q(?:a|bc){N}` walk 0.089/0.333/1.338 s at N=2000/4000/8000 (x4 per doubling), same on BASE. The path form is TIGHTER where a live cycle cannot reach accept: an ANSWER CHANGE for the width fact
-  trigger: a measured pattern where the walk's share of compile time matters (D77); a [GROWTH-SWEEP] row with the walk >= ~10% of an accepted compile
-  refs: known_issues K159; src/facts/kset.c; [K159-PLUS-SUPERLINEAR]; [GROWTH-SWEEP]; review r81 COMPLEXITY-3 (unlocks: a shared memoized frontier sequence for the kset + width walks, an emitted-size pre-check before E3 facts)
 - [WATCHDOG-CPU-CLOCK] STATE:not-started — the growth CPU bound is sampled by a bash /proc poller that costs about 45% of a core per run
   filed: 2026-11-23 grow9fix, from review r89 CPU-7 / CPU-4 (docs/dev/reviews/2026-11-23-r89-grow9code.md)
   status (2026-11-23): filed; nothing built. watchdog -i 0.1 on `sleep 5` burned 1.29 s user + 0.95 s sys, nproc/2 runs at once; the CPU it reports for a gcc build is a peak sampled sum (true tree CPU 0.66 s vs 0.58 s read)
@@ -2669,11 +2664,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-01): measured, not designed: a x4096 1.4 s (n^1.5); (?<=a{16384})x 0.75 s (46 us/char); witness a x2048 0.56 s
   next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
-- [COVER-WALK-QUAD] STATE:not-started — cc_width/kn_walk in known.c quadratic on repeated .*a
-  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s; r269 (2026-12-21): `[0-9]*[a-z]` x 1000/2000/4000 0.19/0.70/2.58 s, `kn_step` under `pcrec_cover`
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
-  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
   status (2026-12-01): measured, not designed: [^\p{L}]{2,3} 0.2 s; 53 corpus classes rows 0.17-0.24 s; \p{L}{n} n^1.3
@@ -2701,11 +2691,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: by cost; a tests/resource compile-cost witness with the fix
   refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [CLASS-UTF8-FLOOR]
 
-- [KSET-QUAD] STATE:not-started — kset.c's wdrain/wclose quadratic on counted word alternations
-  filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
-  status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000; also non-merging (?:[^"]|\\")\{1,n\} (r128 COMPLEXITY-4)
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
-  refs: docs/dev/lanes/minfast_report.md; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
   filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
   status (2026-12-02): filed; today only `vlb2_gen.py` (outside `make test`) checks the shape and offset the d27 refusal cells promise in their `# tag` lines; the 7 DISPUTED cells of r146 are what that hid
