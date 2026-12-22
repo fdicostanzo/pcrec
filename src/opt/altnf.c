@@ -151,9 +151,10 @@ static bool anf_tick(AnfRun *r, long long n)
  * whole bound is 5 ms of reads, and a merge given up costs the rest of the
  * compile seconds. So the price is the TIME reads may take: 2 s in one
  * compile, which runs this pass up to five times (the size ladder's retries),
- * is 0.4 s a call, 64 reads of 6 ns for each of a million units. */
+ * is 0.4 s a call, 64 reads of 6 ns for each of a million units. A pass costs
+ * `ANF_PASS_READS` more than the reads it makes (clearing its buckets). */
 #define ANF_READS_PER_UNIT 64
-#define ANF_PASS_READS 3   /* what a merge pass costs beside its reads, in reads */
+#define ANF_PASS_READS     3
 
 /* Charges `n` reads; the remainder under a whole unit is carried. */
 static bool anf_tick_reads(AnfRun *r, long long n)
