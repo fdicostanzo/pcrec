@@ -2697,3 +2697,10 @@ passage it amends; a passage above carries a `[REV 3.3 ...]` marker pointing her
 14. **UNLOCKS filed (r55 J).** Two plan rows, not scheduled: `start_set` and the k-set walk read the item
     (`(?=a)[ab]c` lists `start_set {a,b}` where `{a}` is sound); and [NEVER-MATCH]'s trigger, fired by L1 (utf8
     `x(?=\x{100})y` lists `dead` with `never_matches no`).
+
+### 14.9 Note (2026-12-22, lane lookrm): BACK's displacement moved to the run choice
+
+Unit RM of `docs/design/memfn/look_locate.md` moved the decision, not the rule: where the text above says that BACK's
+`displaces` cell (`rb_top_back_displaces`) or the walk parameter `fwd_reentry` decides whether BACK may displace, the
+walk now returns both runs (`RbTops`, src/facts/facts_derive.h) and `run_choice_rows` in src/facts/facts.c takes one,
+asked only where the machine is known. AHEAD's cell stays in the walk. No artifact moved.

@@ -633,7 +633,7 @@ PfNever pcrec_never_matches(Ctx *cx)
     if (!j->machines_final)
         pcrec_ctx_fail(cx, 0, "internal error: the never_matches fact was "
                        "asked before the machines were final");
-    if (j->fit.chosen != ENGM_DFA && !j->fit.prefilter) return PF_NEVER_NO;
+    if (!pcrec_job_has_forward_scan(j)) return PF_NEVER_NO;
     bool none = j->engine == PCREC_ENG_ATTEMPT
               ? pcrec_dfa_accepts_nowhere(&j->dfa)
               : pcrec_dfa_pair_matches_nothing(&j->dfa, &j->rdfa);
