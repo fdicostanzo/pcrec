@@ -467,6 +467,26 @@ assert es.dumps_declared_delta(f, b"a\t1\tx\na\t2\ty\n",
     frozenset({(f, "a@1"), (f, "a@3")})) == []
 PY
 
+# the --engine=dfa base's own reach cell (r285 TOOL-12): its floor, the c-vm
+# stream it drops, and that no other run options reach it.
+python3 - "$here" <<'PY' && ok "reach base --engine=dfa: own floor, c-vm dropped" || bad "reach base lookup"
+import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
+S = ["c-default", "c-vm", "facts"]
+assert es.reach_base_of(["--engine=dfa"], S) == ({"c-default": 4770}, ["c-default", "facts"], ["c-vm"])
+for other in ([], ["-e", "utf8"], ["--engine=vm"], ["--engine=dfa", "-i"]):
+    assert es.reach_base_of(other, S) == ({}, S, []), other
+PY
+
+# cls_identity's population floors (r285 TOOL-7): a full run that cannot see
+# pcrec-bench is short, by name, although the total alone would pass.
+python3 - "$here" <<'PY' && ok "cls_identity: an absent bench population is below its floor" || bad "cls_identity population floors"
+import sys; sys.path.insert(0, sys.argv[1]); import cls_identity as c
+assert c.population_short(27274, {"bench": 1500}) == []
+short = c.population_short(25950, {"bench": 0})
+assert len(short) == 1 and short[0].startswith("bench population 0 "), short
+assert len(c.population_short(100, {"bench": 1500})) == 1
+PY
+
 # the selfcheck gate: declarations apply to the real comparison only, and a
 # variant's selfcheck-NAME label is a self-check too.
 python3 - "$here" <<'PY' && ok "dumps declarations: selfcheck gate" || bad "dumps declarations gate control"

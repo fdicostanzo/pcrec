@@ -3764,15 +3764,25 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
 
 # The `--extra-base=--engine=dfa` arm's own reach floors: the default engine's
 # floors do not fit it, since a pattern with no DFA form refuses (measured
-# 4,818 on both c-default and c-vm, one binary, 8,140 patterns, 2026-12-22;
+# 4,818 on c-default, one binary, 8,140 patterns, 2026-12-22;
 # the same ~1% margin as PINS' reach floors). Outside the pasted literal above
-# on purpose: a re-paste of an --emit-pins measurement keeps it. Reach only;
-# under this base emit-ir-vm compiles nothing (two --engine values) and the
-# DELIVER fixtures do not build, so run it without those two streams.
-VARIANT_PINS[("plain", "dfa")] = {"reach": {"c-default": 4770, "c-vm": 4770},
+# on purpose: a re-paste of an --emit-pins measurement keeps it. Reach only.
+# c-vm is DROPPED here: it passes `--engine=vm --engine=dfa`, the last wins, so
+# it is c-default over again and compares no VM artifact (r285 TOOL-12). Under
+# this base emit-ir-vm compiles nothing (two --engine values) and the DELIVER
+# fixtures do not build, so run it without those two streams.
+VARIANT_PINS[("plain", "dfa")] = {"reach": {"c-default": 4770},
                                   "tags": {}, "manifest": {}}
-# run options that name a reach-only cell above
-REACH_BASES = {("--engine=dfa",): "dfa"}
+# run options that name a reach-only cell above, and the streams it drops
+REACH_BASES = {("--engine=dfa",): ("dfa", ("c-vm",))}
+
+
+def reach_base_of(run_extra, streams):
+    """(own reach floors by stream, streams to run, streams dropped) for a run
+    at `run_extra`: ({}, streams, []) when it names no reach-only cell."""
+    base, drops = REACH_BASES.get(tuple(run_extra), (None, ()))
+    own = VARIANT_PINS[("plain", base)]["reach"] if base else {}
+    return own, [s for s in streams if s not in drops], [s for s in streams if s in drops]
 
 
 # ---------------------------------------------------------------------------
@@ -4423,6 +4433,11 @@ def main():
     base_args = shlex.split(args.extra_base)
     flag_args = [a for e in args.extra for a in shlex.split(e)]
     run_extra = base_args + flag_args   # what streams 1-4 run at, BOTH sides
+    own_reach, streams, dropped = reach_base_of(run_extra, streams)
+    if dropped:
+        log(f"[emit_sweep] {','.join(dropped)} not run at {' '.join(run_extra)}: a duplicate of c-default there")
+    if not streams:
+        ap.error(f"--streams: nothing left to run at {' '.join(run_extra)}")
     full_population = not (args.no_corpus or args.limit or args.every > 1)
 
     tree = os.path.abspath(args.tree)
@@ -4679,14 +4694,12 @@ def main():
                     fh.write(f"{name}\tdecline\t{key}\n")
                 for row in s.asymmetric:
                     fh.write(f"{name}\tasymmetric\t{row[0]}\n")
-    reach_base = REACH_BASES.get(tuple(run_extra))
     for name, s in res.items():
         fl, ident = stream_checks.get(name) or stream_check(name, identity_required_default)
         if cell and name in cell["reach"] and name not in stream_checks:
             fl = cell["reach"][name] if full_population else None
-        own = VARIANT_PINS[("plain", reach_base)]["reach"] if reach_base else {}
-        if name in own:
-            fl = own[name] if full_population else None
+        if name in own_reach:
+            fl = own_reach[name] if full_population else None
         ok, text = report_stream(s, floor=fl, identity_required=ident)
         print(text)
         run_ok = run_ok and ok
