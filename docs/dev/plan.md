@@ -2679,11 +2679,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-01): measured, not designed: [^\p{L}]{2,3} 0.2 s; 53 corpus classes rows 0.17-0.24 s; \p{L}{n} n^1.3
   next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
   refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
-- [CENSUS-BENCH-ROOT] STATE:not-started — cls_identity.py BENCH_ROOT is the Mac path: the census skips bench here
-  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-  status (2026-12-01): measured, not designed: bench = 1,424 triples, 93 of the 184 slow rows; make the root per box (CLAUDE.md MANDATE paths)
-  next: by cost (step 2, B1+B2, landed 8abd4fb73); a tests/resource compile-time witness with the fix
-  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 - [REFINE-BY-PRIM] STATE:not-started — refine_by onto the shared partition primitive (min_fast.md B3)
   filed: 2026-12-01 manager, ruling on review r128
   status (2026-12-01): designed as min_fast.md B3; split off by r128's ruling: needs the dedupe of repeated sets ([^a]{0,31000} +26% without it) and the island fix
@@ -2746,22 +2741,22 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   Reentrant and longjmp-safe, lets `under` propagate as the static walk assumes, and unifies the ladder's shrink test, the memo and the facts hook (forest-for-trees: the family's third member, so proposed, not built).
 - [SWEEP-HASH-PATTERNS] STATE:not-started — emit_sweep drops pattern lines starting with `#`: a population nobody counts
   filed: 2026-12-21 lane rowclose, split from [REQ-EMPTYCAT] (lane identfix 2026-11-09)
-  status (2026-12-21): open: a real pattern `#` is in no identity sweep
+  status (2026-12-22): lane toolrows: fixed: the writer escapes a leading `#` or space and the reader says how many lines it skipped; NOT built: the refusal on a differing skipped count (no file declares a count to differ from; needs a ruling)
   next: at the next emit_sweep change: the writer escapes a leading `#`, and emit_sweep refuses a file whose skipped count differs
   refs: scripts/emit_sweep.py; docs/dev/learnings.md §3; [REQ-EMPTYCAT] (closed parent, plan_completed.md)
 - [CLOUD-SKIP-VERDICT] STATE:not-started — cloud verdict names skipped rows and SIMD rows declare the CPU feature they need
   filed: 2026-12-21 lane rowclose, unmet [CLOUD-SUITE] requirement 1
-  status (2026-12-21): the verdict gives a skip_lines count and cpu_flags per shard; no row name and no per-row declaration
+  status (2026-12-22): lane toolrows: half done: the verdict names the skipped lines; open: the per-row CPU-feature declaration (needs a design: which rows, what field)
   next: list the SKIP lines in the verdict; declare the needed feature on SIMD-needing rows
   refs: tests/ci/cloud_gather.sh; [CLOUD-SUITE] (closed parent, plan_completed.md)
 - [CLOUD-PRUNE] STATE:not-started — cloud/ branches are deleted after their run, without a hand step
   filed: 2026-12-21 lane rowclose, unmet [CLOUD-SUITE] requirement 4
-  status (2026-12-21): --prune is manual and was found to time out (pre-push check per deleted branch); 548 cloud/ branches on origin today
+  status (2026-12-22): lane toolrows: half done: --prune pushes one delete per 100 branches; open: the call from the watcher path (it would delete on origin unattended: owner go), and only ledger branches are pruned
   next: make --prune delete without the per-branch hook run, and call it from the watcher path
   refs: scripts/cloudrun; scripts/hooks/pre-push; [CLOUD-SUITE] (closed parent, plan_completed.md)
 - [CLOUD-SUITE-BUDGET] STATE:not-started — the cloud full suite stays within 20 runners by default, override to 40
   filed: 2026-12-21 lane rowclose, unmet [CLOUD-SUITE] requirement 10
-  status (2026-12-21): each kind has its own max_parallel and --suite dispatches all (test, axes, ubsan, asan 20 each, mech 30); no override
+  status (2026-12-22): lane toolrows: not built: needs a ruling on how a suite-wide budget is split over the kinds and how an override reaches the workflow (today it gets only the branch name)
   next: a suite-wide budget in the kinds table or cloudrun, with a per-run override
   refs: tests/ci/cloud_kinds.tsv; scripts/cloudrun; [CLOUD-SUITE] (closed parent, plan_completed.md)
 - [CLOUD-WALL] STATE:not-started — cloud make test is ~20 min against the ~10 min casual target

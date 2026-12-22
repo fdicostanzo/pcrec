@@ -6872,3 +6872,12 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   status (2026-12-21): DONE: a pool of 6 sweeps; 999 s serial before; 207 s on a quieter box and 299 s under load after; same 38 PASS lines
   next: none
   refs: scripts/tests/emit_sweep.py.test (csweep); D48; docs/dev/lanes/sweeppar_report.md
+
+## Completed 2026-12-22 (lane toolrows)
+
+- [CENSUS-BENCH-ROOT] STATE:completed — cls_identity.py BENCH_ROOT is the Mac path: the census skips bench here
+  completed: 2026-12-22 lane toolrows
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-22): lane toolrows: DONE: the root is the sibling of the main checkout, per box; bench triples 0 -> 1,500 here. No tests/resource compile-time witness added (that is the cost work, not the path)
+  next: none
+  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
