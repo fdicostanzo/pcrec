@@ -144,6 +144,8 @@ Files: **D** = `lenses_design.md`, **C** = `lenses_code.md`, **A** = `arch_mode.
    - A REFUTED verdict quotes the exact call it ran; re-run yourself every REFUTED that rests on a crafted input. A plant claim records the plant compiler's exit code beside the byte verdict.
    - A SUSPECTED coverage claim (an unplanted decision point) is settled by a plant you build with the round's plant builder, not handed to a verifier. A plant is declared undetected only after EVERY net (suite, mech, memgate levers, alloc).
    - Re-run a critic's speed number on a second text and at n, 2n, 4n before drafting it as a constant.
+   - When a blocker's fix is a few lines, build it on a private tree and test it (answers, growth, movers) before drafting, so the disposition rests on a run (r277 F1, r278 F1).
+   - A design's growth cells cover each row AND each kind of scan it can reach (ordinary, attempt, VM, hybrid) (r277 F1).
 3. **Draft** `R/review.md` in the `docs/dev/reviews/` shape: subject; lenses as run (lens, model, question, why chosen); which lens caught what; findings by id with a PROPOSED disposition (FIX-NOW | PLAN | DOC | REJECTED | NOTED) and a one-line reason; PROBED-AND-HELD; by-id completeness; lessons for the guide. Consolidate overlapping findings, naming every lens that found each. Copy critic texts and `verify.md` beside it in `R/review/`.
 4. **Clean up.** Stop the verifier. If the round did make a worktree, remove it: `scripts/wtprune --apply --force --quiet-min 1 crit-<topic>` (the default 120-minute quiet gate keeps a fresh tree).
 
