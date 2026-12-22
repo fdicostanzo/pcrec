@@ -155,3 +155,7 @@ OWED, both dispatched on the merge commit, owner main:
 - cloud `mechrows`, name bool7b: S4927 to S4929, S4941 to S4954; the re-anchored S1154, S1676, S210, S3357, S3704, S465, S94; and S3789, S4414, S4926, which R-3's merge edits.
 
 **For U7c and U7d.** Row 14 and the `built` column hang on `PCREC_BOOL_BUILT`. S4951 (row 14 gone) must be re-aimed when it goes.
+
+## Landing note (main, 2026-12-22)
+
+S3709 called `lj_kids`, which this unit replaced by `lj_push_kids` (cloud test, shard 5, [SABAFTER]). Re-aimed; planted by hand: offsets 2 and 0 become 8 and 6, test-reject red.
