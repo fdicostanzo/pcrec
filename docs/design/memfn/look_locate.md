@@ -321,10 +321,11 @@ eight rows and a flag are not paid for). Here: 0, 0, 0, 0, 30.
 8. **Tests and NONE.** TABLE's test table and the command for the rest.
 9. **Regimes.** The verdict table below, with [L3-BYTE-LANDMARK-WIN]'s cell: `(?<=qz)(?:a.|.a)` on `qz`-dense text does
    the same work before and after (314.6 M), since row 11 keeps today's run.
-10. **Growth.** Loads counted at 2, 4 and 8 KiB over each moved pattern on four kinds of text, with and without a match at
-    the end. SPAN: 0 of 55, 53 and 6 grow. TABLE: 934 of 936 measured (2 need a callout or a
-    variable the driver lacks); 1 needed a re-read at a larger size, in TABLE's census. The instrument can fail: a forced-VM `(?<=qz)[a-z]*7x` reads 1.06, 4.22 and 16.8
-    million. The note's third pattern, `(?<=te)(?:z.|.z)`, keeps today's run and stays linear.
+10. **Growth.** Loads counted at 2, 4 and 8 KiB over each moved pattern on four kinds of text, with and without a
+    match at the end. SPAN: 0 of 55, 53 and 6 grow. TABLE: 934 of 936 measured (2 need a callout or a variable the
+    driver lacks); 1 needed a re-read at a larger size, in TABLE's census. The instrument can fail: a forced-VM
+    `(?<=qz)[a-z]*7x` reads 1.06, 4.22 and 16.8 million. The note's third pattern, `(?<=te)(?:z.|.z)`, keeps today's
+    run and stays linear.
 11. **Spec hunks.** Listed per unit.
 12. **The pre-scan's own guard** (`emit_unanchored`). A hybrid's machine is never primed, so row 8 keeps today's run on
     all 222 that reach it when the corpus is compiled with a forced prefilter. In that same sweep 23 hybrids do take a run at K < 0: 17 by row 3, as today, and 6 by row 7. All compile
