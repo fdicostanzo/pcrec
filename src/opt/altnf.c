@@ -146,7 +146,7 @@ static bool anf_tick(AnfRun *r, long long n)
 
 /* THE PRICE OF A READ. A merge pass takes one step per branch it reads, and a
  * bucket chain one per head it walks past; `ANF_READS_PER_UNIT` of them make
- * one unit. A read costs about what a unit does (4 to 6 ns against 4 to 5,
+ * one unit. A read costs about what a unit does (4 to 7 ns against 4 to 5,
  * measured 2026-12-22, docs/dev/lanes/altboundfix_report.md), but at par the
  * whole bound is 5 ms of reads, and a merge given up costs the rest of the
  * compile seconds. So the price is the TIME reads may take: 2 s in one
