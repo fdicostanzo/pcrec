@@ -4,7 +4,7 @@ STATUS: PROPOSED rev 5, 2026-12-22 (lane looklocdes5, opus), after reviews r275,
 ARCHITECTURE: `look_locate_arch.md` rev 3 (ACCEPTED); site names S1-S14 and findings F-1 are its own. Two departures: the price of a pair (PAIR, site S8; accepted by main at 2, 2026-12-22) and the needed byte's test (KEEP, site S8 and the start table's PRESENCE slot; accepted by main, r280).
 UNITS: RM (the answer-identical remodel; LANDED), KEEP (a needed byte's early test stays), PAIR (a pair of bytes priced as two searches), SPAN (the lookbehind span), TABLE (the rate table).
 OWNER ANSWERS IN: `table-order`, table (b) (D215 addendum 2); `dense-in-new-byte`, yes (D186 addendum 4). Neither is a build go. `pair-and-longer-compare`, yes to all three (D220).
-WAITS ON: KEEP on lane k195fix2's landing (the same part of the search). PAIR, SPAN and TABLE each on the unit before it.
+WAITS ON: KEEP building (lane keepbyte, 2026-12-22; it no longer waits for K195's fix, which did not land). PAIR, SPAN and TABLE each on the unit before it.
 TREE: **N** = main eeedb8a06 plus the `src`, `cli`, `lib`, `memfn` and test changes of lane/k192fix2 56e4670f8, which contains
 lane/u4merge bdb3c77eb. **M** is rev 1's older tree (no 56e4670f8). A number is from N unless it says M.
 Counts are `instructions:u`, gcc -O2, the dev box: signs, not times and not verdicts. "x0.5" is after over before; under 1 is faster.
