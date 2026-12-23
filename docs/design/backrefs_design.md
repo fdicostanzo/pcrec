@@ -1836,7 +1836,7 @@ That is `Ast.multiline`'s and `caseless`'s shape once more, one layer up: a
 scoped parser-state bool saved and restored at group boundaries. So
 `ParseMods` (`src/parse/parse_mods.h`) gains `bool dupnames`,
 `mod_modifiers.c`'s `case 'J'` (`src/parse/mod_modifiers.c:323-357`) sets and
-clears it instead of refusing, and the duplicate-name's refusal
+clears it instead of refusing, and the refusal of a repeated name
 (`src/parse/mod_named_groups.c:89-95`, `:131-135`) becomes conditional on the
 flag at the declaration site.
 
