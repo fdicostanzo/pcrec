@@ -155,7 +155,7 @@ while IFS= read -r pat; do
         -o "$d/on.c" --pattern "$pat" >/dev/null 2>&1 || { echo SKIP_REFUSED; continue; }
     grep -q '^#define ON_DFA_MATCH "unwrapped"' "$d/on.c" || { echo SKIP_NOTFORM; continue; }
     pcrec_run "$PCREC" -p off --no-captures --features all --harness=no-anchored-dfa \
-        -o "$d/off.c" --pattern "$pat" >/dev/null 2>&1 || { echo BAD_ASYMMETRIC; echo "BAD_ASYM: the denied build refused a pattern the default build compiled: $pat"; continue; }
+        -o "$d/off.c" --pattern "$pat" >/dev/null 2>"$d/off.err" || { off_rc=$?; echo BAD_ASYMMETRIC; echo "BAD_ASYM: rc $off_rc on $pat :: $(tr '\n' ' ' <"$d/off.err" | cut -c1-400)"; continue; }
     # `-Werror` on the generated C is the harness's own default and is part of
     # the claim: the anchored body is source SOMEBODY ELSE compiles.
     if ! gen_cc "anchored-diff $pat" $CC $GENCFLAGS -I"$d" \
@@ -228,7 +228,7 @@ echo "cells: $cells (pattern × subject × every position 0..n+1 × 4 anchored e
 
 [ "$n_asym" -eq 0 ] \
     && ok "the deny flag refuses no pattern the default build accepts — it selects a form, it does not change what compiles" \
-    || bad "$n_asym pattern(s) compiled by default and were REFUSED under --harness=no-anchored-dfa; a deny flag that changes the accepted language is not an axis"
+    || { bad "$n_asym pattern(s) compiled by default and were REFUSED under --harness=no-anchored-dfa; a deny flag that changes the accepted language is not an axis"; grep -a -m6 '^BAD_ASYM: ' "$WORKDIR/all.out" >&2; }
 
 # THE FLOOR. Without it a compiler that stopped selecting the form would make
 # every comparison above trivially equal, and this file would report a large
