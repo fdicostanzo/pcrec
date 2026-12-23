@@ -118,3 +118,5 @@ tilde	-	a&(?i)~b	6	'~' stands only at the very start of an operand of '&', befor
 10	--emit-facts	a\Kb&..	1	\K needs the VM engine, which cannot run '&'
 14	--emit-facts	a&b	1	'&' is not built yet
 10	--no-captures --callout 1:once	(?:a+&b)x(?C1)	9	callout at offset 9 is marked once but can fire again: the '&' at offset 5 can be backtracked into; a callout needs the VM engine, which cannot run '&'
+10	-	\d++&\d	3	this possessive quantifier needs the VM engine, which cannot run '&'
+10	-	(?:\d++)&(?:\d\z)	6	this possessive quantifier needs the VM engine, which cannot run '&'

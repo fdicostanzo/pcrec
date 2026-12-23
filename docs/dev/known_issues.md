@@ -146,11 +146,17 @@ REPRO: n alternatives of distinct 4-byte characters two code points apart, `-e u
 
 MECHANISM: `anf_cls_fold` (src/opt/altnf.c) makes a new class node per fold, and each union copies the whole interval list into the compile's arena; only the last is kept. CLASS: K197's (every step builds what only the end needs). FIX SHAPE, to be checked: a folded position keeps one growing set and publishes its node once, when the call ends; lane eqclass (K203) gives each class a record, so build on that. Its union work is also outside `PCREC_MAX_ALTNF_WORK`.
 
-## K210 — OPEN (found by review r294, F15, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a chain of n subroutine calls costs n squared in the first-set fold
+## K210 — FIXED 2026-12-22 (lane possquad) (found by review r294, F15, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a chain of n subroutine calls costs n squared in the first-set fold
 
 REPRO: `(?(DEFINE)(b(?2))(b(?3))...(zz|y))(?1)` with n groups: 0.28 / 1.14 / 4.62 s at n = 1,000 / 2,000 / 4,000 on main 522dc893d, 95 s at 16,000. Memory stays linear; no limit stops it earlier.
 
 MECHANISM: the first-set fold of src/opt/possessify.c (`first_eval`, `fst_leaf`), by profile. CLASS: K198's (work no limit sees). SIBLING: K206, the same pass.
+
+**Fixed (src/opt/possessify.c, lane possquad).** The mechanism above names where the time was spent, not why. The fold itself is linear. `pss_run` walked the whole pattern again until no call site's context grew, and a context moves one link of the chain per walk: n walks of n nodes. One walk now records what each site sees by itself and which contexts that depends on (`CcDep`, `cc_edge`); `cc_solve` settles them over the strongly connected components (`pcrec_scc`). Each rule is a union, so this is the same least solution, for mutual and self recursion too: a component's contexts all read each other and get one value.
+
+Instructions, n = 500 / 1,000 / 2,000 / 4,000: 162 / 314 / 628 / 1,281 M, x1.94 to x2.04 per doubling (base 62eb9066f: 1,181 / 4,388 / 16,926 M at the first three). The pass is 4% of that.
+
+Checks: tests/resource section 1i (steps, no clock), tests/recursion/k210.rxt, tests/possessify section 12; sabotage S4973-S4977, S4980, and S587 re-aimed.
 
 ## K209 — OPEN (found by review r294, F14, 2026-12-22; no plan row: a bug, D203) — STAMP: `subject_ceiling` 0 means both "no limit" and "less than one byte"
 
@@ -172,13 +178,40 @@ MECHANISM: `size_term_applies` (src/core/compile.c) asks whether a counter loop 
 
 FIX SHAPE, to be checked: ask "would some ladder K make a counter live", only after a refusal, and give the product refusal the size label. The capacities are not published at that point. After lane/attemptledger lands (same code).
 
-## K206 — OPEN (found by review r295, L4, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: the possessify pass wires the same follow pairs once per enclosing loop
+## K206 — FIXED 2026-12-22 (lane possquad) (found by review r295, L4, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: the possessify pass wires the same follow pairs once per enclosing loop
 
 REPRO: `'(z)' + '(?:a*'*n + 'b' + 'c?)*'*n + '\1'` with `--features all`, main 45f3ce76c: n = 30 / 60 / 120 (276 / 546 / 1,086 characters) costs 0.20 / 2.52 / 38.3 G instructions, x12 and x15 per doubling; the review measured 342 G, 20 s, at n = 240. No DFA is built and no limit sees the walk.
 
 MECHANISM: `gk_link` (src/opt/possessify.c) visits every (last, first) pair of a loop's body, and each enclosing nullable loop visits the pairs of the loops inside it again: depth times positions squared.
 
 CLASS: K198's, K200's and K204's (work a limit does not see). FIX SHAPE, to be checked: wire a pair once (what a second visit adds is only the conflict mark, which is monotone; read `fconflict`'s readers before relying on that), or keep each node's first set as one union and test against the union; charge what is left. SIBLINGS: `gk_link` has two callers, sequence and repeat; the sequence arm repeats the work through nullable parts.
+
+**Fixed (src/opt/possessify.c, lane possquad).** Three repeats, not one:
+- `gk_link` tested the successors pair by pair. It reads them once, as one union, with one flag for "two of them overlap". The only reader asks whether there is any conflict, so `fconflict[]` became one bool.
+- The automaton was built again for the body of every enclosing loop. A nest is now settled from the inside out: a body no build can settle (two ends, over 256 positions, a kind it cannot model) makes every body around it one too, because positions and pairs are only ever added (`P->hard`).
+- The continuation summary folded each inner loop again at every level. An item with no zero-width gate in it is its FIRST, which the walk already has.
+
+Same class, found on the way: `a+` before n DIFFERENT gates that can all be skipped (`(?:(?<=[xy])|)`...) cost n cubed, because every link copied the next one's gate list. The links share it now, and `PCREC_MAX_POSS_GATES` (4,096) bounds it. Past the bound the quantifier keeps its backtracking, an atomic group its cut. The DEFAULT size limits do not keep a pattern under it (corrected by r299 F4): gates in a `{0}` or DEFINE body are listed and never emitted, and 4,097 of them fit in 65,000 characters. There 380 loops kept their frames and the artifact was refused for size, and an atomic group sent the pattern to the VM. No answer moves. n = 200 / 400 / 800, the pass alone: 178 / 1,557 / 12,698 M before.
+
+Instructions, n = 30 / 60 / 120 / 240: 38 / 70 / 138 / 296 M, x1.84, x1.97, x2.14 per doubling (base 62eb9066f: 202 / 2,516 / 38,329 M at the first three). What is left in the pass is nodes times nesting depth, and PCREC_MAX_GROUP_DEPTH (250) bounds the depth.
+
+**Review r299, fixed by lane possquadfix.** The first fix made one shape 7 times slower and left the same defect (work done again for every loop around it) at three more sites of the file:
+- `gk_link` read the successors before asking whether there is a predecessor, so `\b` paid for the 240 positions behind it at every level. It returns first now.
+- A group's gate summary and a node's FIRST were folded once per loop around them; the fold of a caseless reference was the dear part of the second. Both are kept on the node now (`NodeRec`).
+- Joining two gate lists compared every pair, at every level between them. Equal gates are one cell now (`pg_intern`) and a join reads each list once.
+
+Whole-compile instructions, G, in a DEFINE under 240 levels:
+
+| body | n | 62eb9066f | 7de1957d7 | now |
+|---|---|---|---|---|
+| n `\b` and 120 two-byte branches | 4,000 / 8,000 / 16,000 | 4.15 / 7.96 / 15.6 | 31.0 / 61.9 / 123.6 | 1.23 / 2.34 / 4.56 |
+| n different lookbehinds | 1,000 / 2,000 / 4,000 | 7.63 / 19.3 / 64.7 | 5.46 / 20.3 / 78.7 | 0.12 / 0.15 / 0.21 |
+| n lookbehinds inside, n others after the nest | 500 / 1,000 / 2,000 | 119 / over 4.5 GB / - | 5.18 / 19.8 / 77.8 | 0.08 / 0.12 / 0.19 |
+| n caseless `\1`, utf8 with ucp | 1,000 / 2,000 / 4,000 | 54.0 / 107.9 / 215.8 | 27.0 / 54.1 / 108.1 | 0.14 / 0.27 / 0.52 |
+
+Checks: section 1i (seven growth cells, the limit's two sides), k206.rxt, tests/possessify sections 11 and 12; sabotage S5033-S5036, S5039, S5040.
+
+Checks: tests/resource section 1i, tests/possessify/k206.rxt, tests/possessify section 12; sabotage S4971, S4972, S4978, S4979.
 
 ## K204 — OPEN for what is left; the open-loop search is FIXED (lane/loopctx + loopctx2, review r295) (found by review r289, F6, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a DFA build scans every open loop at each loop state
 
@@ -517,10 +550,11 @@ CLASS: an uncharged per-state store (a sibling of K7's budget and of K165 / [REF
 The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 call targets. The header's "SCC-condensed" fixpoint claim and the "the parser bounds" premise (callgraph.c, postresolve.c) are false. CLASS: a whole-graph fixpoint over a call graph without its SCC condensation; fix shape: reverse topological order over the condensation, iterating only inside a nontrivial SCC (the same shape r124 rules for [VLOOKBEHIND] stage 2's followed column). Rides the growth sweep. Repro and numbers: docs/dev/reviews/2026-12-01-r124-vlb5/COMPLEXITY.md. Also (r127 PLAN): callgraph.c's opaque `minw` term, whose comment states the wrong safe direction (r127 COST-5).
 **Addendum (lane earlyrefuse, 2026-12-21): the cubic terms are gone.** The Warshall closure is deleted (the condensation answers cycle and order), and splice eligibility is one callees-first pass with its budget decided by one sort. 8,000 targets in one ring no longer build a matrix. Left OPEN for the fixpoint rounds inside one nontrivial component (`cg_loop`), quadratic at worst.
 
-## K165 — OPEN (found by review 2026-12-01 r124 vlb5, COMPLEXITY-4, by measurement; filed by the manager; no plan row: a bug, D203) — possessify's K93 call-site fixpoint is O(T*N) in time and arena memory
+## K165 — FIXED 2026-12-22 (memory: lane earlyrefuse; time: lane possquad, with K210) (found by review 2026-12-01 r124 vlb5, COMPLEXITY-4, by measurement; filed by the manager; no plan row: a bug, D203) — possessify's K93 call-site fixpoint is O(T*N) in time and arena memory
 
 1.78 GB of arena on a refused 60 KB pattern, all spent before the refusal. CLASS: work done before a size refusal (sibling of K151 and of [REFUSE-EARLY]); fix shape: a size bound checked before the fixpoint, or a fixpoint whose memory does not scale with T*N. For [GROWTH-SWEEP]. Repro and numbers: docs/dev/reviews/2026-12-01-r124-vlb5/COMPLEXITY.md.
 **Addendum (lane earlyrefuse, 2026-12-21): the MEMORY half is fixed.** The context-only walks built a continuation chain nothing reads; they build none now: a ring of 2,000 calls 382 MB to 7 MB (row in tests/thread/run_compile_stack.sh's MEMORY arm). Left OPEN for the TIME, still O(T*N): a ring of 4,000 calls (92 KB) takes 6 s and one of 8,000 28 s before its refusal. Fix shape: re-walk only the groups whose context grew, callers first.
+**Fixed: this is K210's defect under an older number.** One context walk and `cc_solve` replace the fixpoint (K210's entry). The ring `(a(?2)?)(a(?3)?)...(a(?1)?)`, whole compile: 1.24 / 4.65 / 17.98 G instructions at 500 / 1,000 / 2,000 calls before (62eb9066f), 0.16 / 0.32 / 0.63 G now; review r299 measured 70.7 G against 1.26 G at 4,000. Checks: K210's.
 
 ## K163 — FIXED at [ARENA-SCOPES] F4 (lane f4, 2026-11-27; CONFIRMED by the census C0(d), lane arenabuild: 54 lent uses over tests/compound/split.rxt, all at the copy, each stranding; found by review 2026-11-24 r100 arenaarch, finding C4, by reading; filed by lane arenaarch2 per r100's RULED section; no plan row: a bug, D203) — an out-of-memory inside a nested part compile's facts copy longjmps to the OUTER compile and strands the inner compile's Job, arena and memo
 
@@ -584,12 +618,14 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 **Addendum (lane lmspine, 2026-12-21; corrected by review r269 COMPLEX-2): most witnesses are linear after the K150 fix, `spine/uni` is not.** r269 re-ran it three times: x3.07 to x3.33 from 4000 to 8000, a REPORT line each time, and the same cost with the landmark walk switched off, so another pass owns that step. This issue stays OPEN for it. The quadratic walk was the landmark walk's per-candidate prefix copy. `spine/lit` at 500 to 128,000 reads x1.6 to x2.6 per doubling and `z_cls`, `cat_ncgrp` at most x2.96; r146's `(a)a` + `b`×n + `x` peaks at 9 / 11 / 15 / 23 / 39 MB at n = 1000 to 16000 (was 142 / 545 / 2,150 MB at 1000 to 4000).
 **Addendum (review 2026-12-02 r146, COMPLEXITY-3, pre-existing; filed by lane vlbfix):** the "not a limit failure" sentence is false for MEMORY. With a leading capture group the AUTO route's DFA attempt is quadratic in memory: `(a)a` + `b`×n + `x`, features all, default engine: n = 1000 / 2000 / 4000 → maxrss 142 / 545 / 2,150 MB (x3.8-3.9 per doubling); n = 8000 (an 8,005-byte pattern) and 16000 are killed by a 6 GB watchdog (peak 6.63 GB) at stage 1 and stage 2 alike; n = 32000 and 64000 compile (36, 65 MB: a budget declines the attempt). A limit failure, D203 class: an uncharged per-state store (sibling of K166). Repro and numbers: docs/dev/reviews/2026-12-02-r146-vlbcode.md (COMPLEXITY-3).
 
-## K161 — OPEN (found by lane grow9's per-doubling report, 2026-11-23; filed by lane grow9fix; plan row [GROWTH-AXES] names the axes; not scheduled) — possessive and star depth nests cost x12 to x15 per doubling of depth, 27 to 45 s CPU at the shipped depth limit
+## K161 — FIXED 2026-12-22 (lanes possquad and possquadfix, with K206) (found by lane grow9's per-doubling report, 2026-11-23; filed by lane grow9fix; plan row [GROWTH-AXES] names the axes; not scheduled) — possessive and star depth nests cost x12 to x15 per doubling of depth, 27 to 45 s CPU at the shipped depth limit
 
 **Witness:** the per-doubling report, dev box, gcc 15.2, 2026-11-23, K159 applied: `matrix/group.poss.last.lit` compile CPU, serial run, 0.004 / 0.017 / 0.178 / 2.554 / 26.1 s at depth 16 / 32 / 64 / 128 / 250 (x4.3, x10.5, x14.4 per doubling, x11.1 per doubling normalised for the x1.95 step to 250; the -j8 run read 0.007 / 0.029 / 0.328 / 5.18 / 45.2 s); `ncgroup`, `named`, `inline`, `atomic` `poss.last.lit` the same shape, and the `star` rows (`atomic.star.last.lit@250` 33.7 s at -j8). Alone at -j2 `group.poss.last.lit@250` costs 27.5 s CPU, 45 s at -j8 where the cores share caches. 31 of the serial report's 42 REPORT lines are `poss` and `star` axes.
 **Repro:** `make && python3 -I tests/growth/run_growth.py --doubling --doubling-only matrix/group.poss.last.lit` (serial; the 250 point alone takes 27 to 45 s CPU).
 **Not diagnosed:** the growth is about x2^3.7 per doubling of depth, a power far above the quadratic K159 walk; the cause is not profiled (SUSPECTED: a per-level pass that revisits the whole nest below it). The cell passes under the default CPU bound (300 s), so it is a measured superlinear step, not a red.
 **Owner ruling that applies:** growth-time-bound ("fix first" for superlinear compile steps); the fix waits for the owner's go.
+
+**Fixed (src/opt/possessify.c).** The cause was K206's: the pass folded the nest below a level again at every level around it. CPU seconds at depth 16 / 32 / 64 / 128 / 250 on the landing branch: `group.poss.last.lit` 0.004 / 0.005 / 0.008 / 0.011 / 0.023, `atomic.poss.last.lit` 0.027, `group.star.last.lit` 0.020 and `atomic.star.last.lit` 0.024 at 250; at most x2.2 per doubling. Checks: K206's.
 
 ## K160 — FIXED 2026-12-22 (lane cpset, reviews r292 and its fixes; found by review 2026-11-22 r81 k159fix, COMPLEXITY-2; plan row [K160-ALTNF-CUBIC]; what is left is memory, K211) — `pcrec_altnf`'s class fold is about cubic in the number of single-character alternatives and its work budget does not bind
 

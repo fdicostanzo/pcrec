@@ -506,7 +506,7 @@ fi
 #   wrong answer rather than as a missing optimisation.
 #
 #   BYTES, for the DISCHARGED possessive spellings only. §5.4's
-#   emission-neutrality: if the discharge fires, possessify's fixpoint
+#   emission-neutrality: if the discharge fires, possessify's walk
 #   re-derives the identical verdict on the same quantifier and re-marks it, so
 #   the VM artifact is byte-identical either way and the rewrite changes ENGINE
 #   SELECTION and nothing else. Compared under `--engine=vm` because that is

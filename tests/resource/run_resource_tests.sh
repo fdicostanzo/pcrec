@@ -1314,8 +1314,8 @@ walkwork_steps() {   # $1 walk, $2 pattern, $3 encoding (default byte) -> "n ste
     [ "$rc" = "${WALK_RC:-0}" ] || { echo "rc$rc 0"; return; }
     awk -F'\t' -v w="$1" '$1 == "WALKWORK" && $2 == w { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$wlog"
 }
-walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N, $6 steps allowed per state (default 3), $7 encoding
-    local n1 s1 n2 s2 per="${6:-3}"
+walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N, $6 steps allowed per state (default WALK_CAP, 3), $7 encoding
+    local n1 s1 n2 s2 per="${6:-${WALK_CAP:-3}}"
     read -r n1 s1 <<< "$(walkwork_steps "$1" "$4" "${7:-byte}")"
     read -r n2 s2 <<< "$(walkwork_steps "$1" "$5" "${7:-byte}")"
     case "$n1$n2" in
@@ -1374,6 +1374,106 @@ import sys
 sys.stdout.buffer.write(("(?:%s)(?C\"x,once\")c" % "|".join(chr(0x4e00 + 7 * i) + "q" for i in range(int(sys.argv[1])))).encode())' "$1"
 }
 WALK_RC=1 WALK_ARGS='--features all' walkwork_case cotry 'callout witness, subjects judged' 199 "$(callout_words 200)" "$(callout_words 400)" 2 utf8
+
+# Section 1i — K206, K210: THE POSSESSIFY PASS READS THE PATTERN ONCE
+#
+# The same counter and the same assertions, over src/opt/possessify.c: n is the
+# nodes the marking walk visits. A step is a node visited (by the context walk
+# too), a node or a group member the FIRST fold reads (`first_eval`), a node
+# built into a position automaton, a position a link reads, a node summarized,
+# a gate read off a list, or an edge `cc_solve` reads. Not counted: the code
+# points of a class or of a caseless fold.
+#
+# Each case is one way to do a node's work again for every loop or call around
+# it. A cap is the steps a node costs, MEASURED in the second column, rounded
+# up; the third is the same cell at N with the first named row planted (for `two
+# lists`, on 7de1957d7, before the fix).
+#
+#   nest       3.2    2,300  a body is built once per loop around it (S4971)
+#   atomic     3.6      600  the same through `(?>...)`, whose arm hands the
+#                            answer on (S4971)
+#   chain      6.4       33  one context walk per link of a chain of calls
+#                            (S4977), or every edge read once per component
+#   gates      4.8       92  a gate list is summed once per loop around it
+#                            (S5034)
+#   two lists  29-38  2,480  two lists are JOINED at every level: levels x
+#                            gates, never gates x gates (S5034, S5040)
+#   refs       4.0      127  FIRST is folded once per loop around it (S5035)
+#   no-width   70-73  1,238  an item with no position pays for the 240 behind
+#                            it (S5033); 50 levels of building it are 50 of
+#                            the 70
+#
+# THE LIMIT, PCREC_MAX_POSS_GATES (4,096): every quantifier reads every gate
+# after it, up to the limit. 32 quantifiers before N gates read them all at N =
+# 4,096 and none past it (S4978 removes the limit). Past it a loop must KEEP
+# its backtracking, and libpcre2 cannot be the oracle there (it refuses the
+# pattern, error 135), so the stamp is read: possessive at 4,096, not at 4,097
+# (S5039). The gates stand in a `{0}` group, which emits nothing, so this is
+# reached at the DEFAULT size limits.
+echo "== [K206]/[K210] POSSESSIFY WORK WITNESSES (steps, no clock) =="
+WALK_ARGS='--features all --engine=vm'
+possnest() { printf '(z)%sb%s\\1' "$(walkwork_rep '(?:a*' "$1")" "$(walkwork_rep 'c?)*' "$1")"; }
+possatom() { printf '(z)%sb%s\\1' "$(walkwork_rep '(?>(?:a*' "$1")" "$(walkwork_rep 'c?)*)' "$1")"; }
+posschain() { local i o="(?(DEFINE)"; for ((i = 2; i <= $1; i++)); do o="$o(b(?$i))"; done; printf '%s(zz|y))(?1)' "$o"; }
+possgates() {   # N lookbehinds of N different sets of two bytes of 0x80-0xFF and 0x01-0x5F (223 bytes: 24,753 pairs), so none holds a letter
+    local i d=1 a=0 b o="" c
+    for ((i = 0; i < $1; i++)); do
+        [ $((a + d)) -lt 223 ] || { d=$((d + 1)); a=0; }
+        b=$((a + d)); printf -v c '(?<=[\\x%02x\\x%02x])|' $((a < 95 ? a + 1 : a + 33)) $((b < 95 ? b + 1 : b + 33)); o="$o$c"; a=$((a + 1))
+    done
+    printf '%s' "${o%|}"
+}
+possgnest() { printf '(z)%s(?:%s)%s\\1' "$(walkwork_rep '(?:b+' "$1")" "$(possgates "$1")" "$(walkwork_rep ')?' "$1")"; }
+possglists() {   # 50 levels between two lists of N different gates
+    local g; g="$(possgates $((2 * $1)))"
+    printf '(z)%s(?:%s)?%s(?:%s)?' "$(walkwork_rep '(?:c*' 50)" "$(cut -d'|' -f1-"$1" <<< "$g")" "$(walkwork_rep ')?' 50)" "$(cut -d'|' -f$(($1 + 1))- <<< "$g")"
+}
+possrefs() { printf '(?i)(k)%s%s%s' "$(walkwork_rep '(?:' "$1")" "$(walkwork_rep '\1' "$1")" "$(walkwork_rep ')?' "$1")"; }
+possflat() {   # 50 levels around N `\b` and 120 two-byte branches
+    local i c o=""; for ((i = 1; i <= 120; i++)); do printf -v c '\\x%02x\\x%02x|' "$i" "$i"; o="$o$c"; done
+    printf '(z)%s%s(?:%s)%s' "$(walkwork_rep '(?:' 50)" "$(walkwork_rep '\b' "$1")" "${o%|}" "$(walkwork_rep ')?' 50)"
+}
+WALK_CAP=5
+walkwork_case possess 'nested (?:a*..c?)* x N' 100 "$(possnest 100)" "$(possnest 200)"
+walkwork_case possess 'nested (?:a*..c?)* x N, atomic' 50 "$(possatom 50)" "$(possatom 100)"
+walkwork_case possess 'N caseless references in N groups' 100 "$(possrefs 100)" "$(possrefs 200)"
+WALK_CAP=8
+walkwork_case possess 'chain of N calls' 16 "$(posschain 16)" "$(posschain 32)"
+walkwork_case possess 'N gates in N groups' 100 "$(possgnest 100)" "$(possgnest 200)"
+WALK_CAP=60
+walkwork_case possess 'two lists of N gates, 50 levels between' 100 "$(possglists 100)" "$(possglists 200)"
+WALK_CAP=90
+walkwork_case possess 'N zero-width items in 50 groups' 100 "$(possflat 100)" "$(possflat 200)"
+WALK_CAP=3
+read -r pgn1 pgs1 <<< "$(walkwork_steps possess "(z)(?:$(walkwork_rep '(a+)|' 32)y)(?:$(possgates 4096)){0}b")"
+read -r pgn2 pgs2 <<< "$(walkwork_steps possess "(z)(?:$(walkwork_rep '(a+)|' 32)y)(?:$(possgates 4200)){0}b")"
+case "${pgn1:-none}${pgn2:-none}${pgs1:-none}${pgs2:-none}" in
+    *[!0-9]*) bad "[WALKWORK] possess '32 x a+ before N gates': no possess record at N=4096 or 4200 (got '$pgn1', '$pgn2')" ;;
+    *) if [ "$pgn1" -lt 4096 ] || [ "$pgn2" -lt 4200 ] || [ "$pgs1" -lt $((32 * 4096)) ]; then
+           bad "[WALKWORK] possess '32 x a+ before N gates': $pgn1/$pgn2 nodes, $pgs1 steps: under N nodes or 32 x 4,096 steps, so the gates are not all different or not all read — the witness shrank"
+       elif [ "$pgs2" -gt $((8 * pgn2)) ]; then
+           bad "[WALKWORK] possess '32 x a+ before N gates': $pgs2 steps for $pgn2 nodes at 4,200 gates (over 8 per node) — PCREC_MAX_POSS_GATES does not bound the list"
+       elif [ "$pgs1" -gt $((50 * pgn1)) ]; then
+           bad "[WALKWORK] possess '32 x a+ before N gates': $pgs1 steps for $pgn1 nodes at 4,096 gates (over 50 per node) — a list is read more than once per quantifier"
+       else
+           ok "[WALKWORK] possess '32 x a+ before N gates': $pgs1 steps at 4,096 gates, $pgs2 at 4,200"
+       fi ;;
+esac
+posslimit_case() {   # $1 what stands before the gates, $2 how many, $3 the RX_VM_POSS_ARMS value wanted
+    local got
+    walkwork_steps possess "(z)a+$1(?:$(possgates "$2")){0}b" > /dev/null
+    got="$(sed -n 's/^#define RX_VM_POSS_ARMS \(0x[0-9a-f]*\)u$/\1/p' "$WORKDIR/walkwork.c")"
+    if [ "$got" = "$3" ]; then
+        ok "[K206] 'a+$1' before $2 gates: RX_VM_POSS_ARMS $got"
+    else
+        bad "[K206] 'a+$1' before $2 gates: RX_VM_POSS_ARMS '${got:-none}', wanted $3 — past PCREC_MAX_POSS_GATES (4,096) a loop keeps its backtracking, and up to it A1 values every gate"
+    fi
+}
+posslimit_case '' 4096 0x2
+posslimit_case '' 4097 0x0
+posslimit_case 'x?' 4096 0x2
+posslimit_case 'x?' 4097 0x0
+WALK_ARGS=
 
 # ---------------------------------------------------------------------------
 # Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses

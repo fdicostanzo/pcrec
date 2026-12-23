@@ -4991,8 +4991,7 @@ struct Ctx {
      * the emitter's own event stream instead of from a second walk. */
     bool                 want_ir;
     /* [ENG-BREP] the possessification pass's own census, set by
-     * pcrec_possessify on every call (SET, not accumulated, so the fixpoint's
-     * second round reports the final state rather than double-counting).
+     * pcrec_possessify on every call (SET, not accumulated).
      * `poss_total` counts A_REP nodes in the SOURCE tree, which is the only
      * quantifier population comparable with eng_brep_design.md §2.6's — the
      * emitter's rung marks count a replicated body's copies once EACH, so a
@@ -9842,13 +9841,12 @@ void pcrec_select_engine(Ctx *cx, Ast *root);        /* src/opt/select_engine.c 
  * frames, it MAKES the quantifier one that needs none, by setting Ast.u.rep.possessive
  * for src/gen/emit_vm.c to act on.
  *
- * Returns the number of quantifiers it newly marked, which is what makes it
- * MONOTONE and lets a caller drive it to a fixpoint: a second call over the
- * same tree marks nothing and returns 0.
+ * ONE CALL IS THE WHOLE PASS: no verdict reads a mark, so a second call over
+ * the same tree would mark nothing.
  *
  * Runs only for a VM artifact and only when the pass is allowed — see the call
  * site in pcrec_select_engine, which owns both conditions. */
-int  pcrec_possessify(Ctx *cx, Ast *root);           /* src/opt/possessify.c */
+void pcrec_possessify(Ctx *cx, Ast *root);           /* src/opt/possessify.c */
 
 /* §2.2's "X admits a unique iteration" — (U1) one-unambiguous, (U2)
  * prefix-free, and non-nullable, decided on the body's position (Glushkov)
@@ -9878,11 +9876,8 @@ bool  pcrec_uniq_iteration(void *scratch, const Ast *body, const char **why);
  * refutation of a simpler rule somebody believed), so the discharge asks
  * possessify rather than re-deriving anything.
  *
- * ONE PASS IS EXACT, not an approximation of the fixpoint `run_possessify`
- * drives: the fixpoint exists because `pcrec_possessify` reports how many
- * quantifiers it NEWLY marked and a caller wants that to reach zero, but the
- * verdict itself reads no `possessive` field anywhere (P9), so round two marks
- * nothing new and this survey sees exactly what the fixpoint would. */
+ * It sees exactly what the marking pass would: the verdict itself reads no
+ * `possessive` field anywhere (P9). */
 void  pcrec_poss_survey(Ctx *cx, Ast *root,
                         void (*fn)(void *user, Ast *rep), void *user);
 
@@ -10010,9 +10005,8 @@ bool pcrec_ast_stamped_by(const Ast *a, const RegRow *row);  /* src/opt/atomic.c
  * RECOVERABLY FROM THE RIGHT, by setting Ast.u.rep.revbody to the body's reversed
  * AST. The emitter then owes it ONE body copy instead of `rmax` of them.
  *
- * Not monotone in possessify's sense and not a fixpoint: the verdict depends
- * only on the body's own shape and its nesting, so one walk decides every
- * quantifier. Returns how many it marked, for the census line.
+ * One walk decides every quantifier: the verdict depends only on the body's
+ * own shape and its nesting. Returns how many it marked, for the census line.
  *
  * Runs only for a VM artifact and only when the rung is allowed — same call
  * site and same reasoning as pcrec_possessify. */

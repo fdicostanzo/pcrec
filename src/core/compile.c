@@ -792,7 +792,7 @@ static void revend_choose_form(Ctx *cx, Ast *root)
  * selector — src/opt/select_engine.c's existing fixpoint consumes the
  * result as an ordinary rung, exactly as it already consumes `forces_
  * captures`/`forces_registry`). `COMPILE_MAX_ATTEMPTS` bounds the loop from
- * day one, `SELECT_MAX_ROUNDS`'s own reasoning: `dfa_disabled` is consumed
+ * day one, though nothing should reach it: `dfa_disabled` is consumed
  * on the retry's FIRST pass through selection (it forces `ENGM_VM` and
  * drops the prefilter together, in one step — see select_engine.c's
  * `forces_dfa_overflow` and its prefilter-derivation comment), so there is

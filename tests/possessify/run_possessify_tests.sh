@@ -525,7 +525,7 @@ fi
 # first half: `(a+)b(?1)a` must DECLINE (the call site's follow `a` meets
 # FIRST(a+)), `(a+)b(?1)c` must STILL possessify (`b` and `c` are both
 # disjoint), and `^(b(?1)a|a+)$` must decline through a RECURSIVE site whose
-# follow only the fixpoint reaches. The answers themselves are
+# follow reaches it only through its own group's context. The answers themselves are
 # tests/recursion/k93.rxt's; the free discharge's half (atomic.c asks the same
 # walk) is the last check, which runs the `--harness=no-possessify` build because the
 # default build re-marks the loop and is right by accident.
@@ -804,6 +804,12 @@ cat >> "$r4_pop" <<'EOF'
 (?>\w+\b)\s+(?>\w+\b)
 (\w+)(?>\b)
 (?:(?>\w+\b)|x)+
+(z)a+(?=a)a
+(z)a+(?:(?=a)|b)a
+(z)a+(?:\B|\b)a
+(z)a+(?:(\b|(?<=[bx]))|\B)a
+b+(?:\B|(?<=x))b|(z)a+(?:(?<=x)|\B)a
+(z)(?:a[^\s\S])+\ba
 EOF
 r4_synth="$(wc -l < "$r4_pop" | tr -d ' ')"
 # every pattern of the two committed corpora (one per line, byte order), with
@@ -817,7 +823,7 @@ function flush() { if (p != "") print p "\t" o; p = ""; o = "" }
 /^flags /    { if ($2 ~ /i/) o = o " -i"; if ($2 ~ /u/) o = o " --ucp"; next }
 /^$/         { flush() }
 END          { flush() }
-' "$ROOT_DIR/tests/possessify/possessify.rxt" "$ROOT_DIR/tests/recursion/k93.rxt" >> "$r4_pop"
+' "$ROOT_DIR/tests/possessify/possessify.rxt" "$ROOT_DIR/tests/possessify/k206.rxt" "$ROOT_DIR/tests/recursion/k93.rxt" "$ROOT_DIR/tests/recursion/k210.rxt" >> "$r4_pop"
 LC_ALL=C sort -u -o "$r4_pop" "$r4_pop"
 r4_total="$(wc -l < "$r4_pop" | tr -d ' ')"
 if [ "$r4_total" -lt 150 ]; then
@@ -838,6 +844,58 @@ while IFS=$'\t' read -r r4p r4o; do
     done
 done < "$r4_pop"
 [ "$r4_bad" -eq 0 ] && ok "R4SUM/R-5: $r4_total patterns x 3 compiles (--emit-ir summary-vs-fold, plain, --engine=vm) exit 0 with no internal error"
+
+# ---------------------------------------------------------------------------
+# 12. K206, K210: WHAT THE BOUNDED WALK MUST NOT LOSE. Each plant below only
+#     DECLINES a loop it should mark, or moves the evidence for a mark, so no
+#     answer moves. The witness is the EXACT count of marked quantifiers (the
+#     listing's `possessify` row) and the exact RX_VM_POSS_ARMS stamp; "has a
+#     possessive loop" would pass while another loop keeps its mark. In order:
+#     (a) an ambiguous nest settles the loops around it and no other: `x+`
+#         beside one keeps its verdict (S4972);
+#     (b) a follow that a literal cuts off does not reach the call before it:
+#         `(?1)` in group 2 is followed by `c`, whatever follows group 2 (S4974);
+#     (c) only an automaton that FAILS settles the loops around it: the inner
+#         body here is nullable, which its enclosing loop does not inherit;
+#     (d) an ambiguous loop does not reach the atomic group before it;
+#     (e) what a group's body cuts off is restored after the group;
+#     (f) an atomic body does not see what follows its group;
+#     (g) a literal cuts off the match END too, as (b) for a lazy loop;
+#     (h) a body whose LAST class is empty ends no iteration and asks no gate;
+#     (i) arm B is needed for a mark that A1 alone made (`poss_arms_fired`).
+# ---------------------------------------------------------------------------
+n12=0; n12bad=0
+while IFS=' ' read -r want12 arms12 p12; do
+    n12=$((n12 + 1))
+    if ! gen k206 "$p12" --features all \
+       || ! pcrec_run "$PCREC" -p rx --features all --engine=vm --emit-ir --pattern "$p12" > "$WORKDIR/k206.ir" 2>/dev/null; then
+        bad "'$p12' did not compile"; n12bad=$((n12bad + 1)); continue
+    fi
+    got12="$(awk -F'\t' '$1 == "possessify" { print $2; exit }' "$WORKDIR/k206.ir")"
+    garm12="$(arms_of "$WORKDIR/k206.c")"
+    if [ "$got12" != "$want12" ] || [ "$garm12" != "$arms12" ]; then
+        bad "'$p12': $got12 quantifiers possessive with arms $garm12, wanted $want12 with $arms12: a neighbour's ambiguity, a follow that is cut off, or an arm's evidence went wrong"
+        n12bad=$((n12bad + 1))
+    fi
+done <<'EOF'
+1/3 0 (x+)y(?:a*a)*
+1/1 0 (a+)b((?1)c)d(?2)a
+2/3 0 (z)(?:(?:ab?)*c)+d
+1/3 0 (z)(?>b+)c(?:a*a)*
+2/2 0 (a+)b((?1)(x)?)c(?3)a
+1/1 0 (a+)b((?>(?1)))d(?2)a
+1/1 0 (a+?)b((?1)c)d(?2)
+1/1 2 (z)(?:a[^\s\S])+\ba
+1/1 6 (a|)x+\1\b
+EOF
+[ "$n12bad" -eq 0 ] && ok "the bounded walk loses nothing: the exact mark count and arm stamp on $n12 patterns"
+# (d) again for the SURVEY, which asks its own verdict of an atomic body: the
+# mark above survives a leak there, the discharge (and so the engine) does not.
+if pcrec_run "$PCREC" -p rx --features all -o "$WORKDIR/k206d.c" --pattern 'b++c(?:a*a)*' 2>/dev/null; then
+    eng12="$(engine_of "$WORKDIR/k206d.c")"
+    if [ "$eng12" = dfa ]; then ok "an ambiguous loop does not keep the atomic group before it: 'b++c(?:a*a)*' is discharged"
+    else bad "'b++c(?:a*a)*' runs on '$eng12', wanted dfa: an ambiguous loop's verdict reached the atomic group before it"; fi
+else bad "'b++c(?:a*a)*' did not compile"; fi
 
 echo
 echo "checks passed: $pass"
