@@ -1001,7 +1001,11 @@ fi
 # `(?<=foo)bar(?<=baz)`, `(?<=a[bc])(?<=.d)e`, `abc(?<=x[a-z]{2})`, `a(?=[a-z]{2}z)bcy`,
 # `\W{1,3}(?<=a|bc)b`, `[0-4]q(?<=[5-9]q)`): 0 matches in 488,281 to 19,173,961 subjects each.
 # Control: `(?<=foo)bar` matches under the same tool and alphabet. VERDICT: never-match confirmed.
-EMPTY_MANIFEST='\B\b
+# [CHECKERS] U7e: `^a+$&aa` is a page example of module bool-ops (tests/bool_ops/pages.rxt). This
+# census compiles without the block's `features` line, so `&` is a character here and nothing can
+# follow `$` with `&aa`. With the module on it matches (the corpus runs it).
+EMPTY_MANIFEST='^a+$&aa
+\B\b
 \b\B
 abcd(?:\b)+efgh
 \d\b\w
