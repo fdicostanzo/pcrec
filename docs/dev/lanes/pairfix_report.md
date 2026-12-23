@@ -87,8 +87,32 @@ Three kinds of site lost their last corpus witness. Each has a named one with a 
 
 ## Checks run
 
-@CHECKS@
+All on this branch, all green at the end.
+
+- **Compiler:** `make strict`; test-memfn-manifest (red once, see above; its check re-run green), -link, -stamps, -deleg, -arch, -forms, -targets, -guarded, -d27region, -d27frame, -rank, -finder, -reach, -g2, -g2n, -rows, -arms, -simdfloor.
+- **Suites:** test-cand-oracle, -registry, -codegen, -prefilter-collapse, -rxtsource, -doc-lint, -spec-history, -plan-lint, -cloud-population.
+- **Scripts:** run_prechecks, run_encoding_checks, run_dfa_stamps, run_offset_skip, run_landmark_walk, run_startset_checks, run_expansion_diff; the decider census.
+- **Identity** against main c59d0da86, `--memfn=no-pair-price`: byte and utf8, default and forced VM, with and without rates, three SIMD arms, no captures, the prefilter under the VM: 0 patterns move in 16 arms. `--emit-facts=byte,utf8`: 0 of 5,879.
+- **Answers** against libpcre2 at every start offset, in main's compiler, this one, and this one with the switch: 149 pattern and arm pairs, 0 differences.
+- **Timing script:** drill, count, dry run from another directory (no hash moved), and the run itself with made-up readings, to exercise the record. Nothing was timed.
+
+**Sabotage rows,** each run once from a commit, every one DETECTED, none by `codegen`:
+
+| row | plant | arm |
+|---|---|---|
+| S5236 (new) | the run choice is priced | memfnreach |
+| S5237 (new) | three members priced as two | memfnreach |
+| S5202 | the next-ranked position unpriced | memfnreach, memfnfinder |
+| S5204, S5206, S5207 (new anchors) | the window's stop; the estimate's switch; the kit's switch | memfnreach |
+| S5201, S5203, S5205 (unchanged) | the scan position; the lead; the estimate | memfnreach |
+| S4889 (new text) | a position ranked again on every ask | resource |
 
 ## STATE AT HANDOFF
 
-@STATE@
+- Branch `lane/pairfix`, main c59d0da86 merged. Main has moved since; the count files (`cloud_mech_shards.tsv`, `d3_census.tsv`, `d3_floor.tsv`, `run_rxtsource_tests.sh`, `manifest_s2_vm_forced.tsv`) will need `scripts/regen_pins.py` and the shard planner again at landing.
+- `pairfix_rulings.md` was empty at every read: no entry applied.
+- The cloud runs (test, axes, recidentity, growth, asan, mechrows) are dispatched at the final sha as the last act. Their verdicts are not read here.
+- **Not done:** the timing run (main starts it, in a cleared window). By the counts its verdict reads "8 GO; OWNER 2 named cells above x1.65": those are F3's two cells, `(ab|cd)e` on `e~` and `a[\18]b` on C source. A new commit that changes the C of a timed cell needs `--count` first.
+- **Not done:** the C9 and (b) figures are measured on this box for amd64 only; the arm64 floors are not touched.
+- Drift that is not all mine: `docs/summary/search_kit.md` is marked stale by `look_locate.md` (PAIR) and by main's `requests.md`; `captures_tdfa`, `checkers_lookaround` and `pred_mapping` by main's own changes. No summary was edited.
+- Ids left free: S5238 to S5240.
