@@ -11,6 +11,8 @@ T=$(mktemp -d "${TMPDIR:-/tmp}/wtprune.test.XXXXXX")
 sleeper=
 cleanup() { [ -n "$sleeper" ] && kill "$sleeper" 2>/dev/null; chmod -R u+w "$T" 2>/dev/null; rm -rf "$T"; }
 trap cleanup EXIT
+# gate 9 reads a FAKE queue, never the box's (this test may itself run as a job)
+export PCREC_BOXQUEUE_DIR=$T/queue
 pass=0 fail=0
 ok()  { echo "PASS: $*"; pass=$((pass+1)); }
 bad() { echo "FAIL: $*"; fail=$((fail+1)); }
@@ -114,6 +116,38 @@ out=$(run --apply --dir ../repo 2>&1); rc=$?
 [ $rc = 2 ] && [ -d "$R" ] && ok "path-like --dir refused (rc 2)" || bad "--dir ../repo rc=$rc"
 out=$(run --apply --dir outer); printf '%s\n' "$out" | grep -q '^SKIP *outer is a git worktree' && ok "--dir refuses a git worktree" || bad "--dir outer: $out"
 grep -q 'remove worktree done1' worktrees/.wtprune.log && ok "audit log line written" || bad "no audit line"
+
+# Gate 9: a worktree that a pending or running queue job names is kept.
+Q=$PCREC_BOXQUEUE_DIR; mkdir -p "$Q/pending" "$Q/running" "$Q/done" "$Q/failed" "$Q/.incoming"
+merged qfoo; merged qfoo2; age_all qfoo; age_all qfoo2
+out=$(run qfoo);                    expect qfoo REMOVE "$out"     # control: empty queue
+printf 'W=%s/worktrees/qfoo\n' "$R" > "$Q/pending/100-main-a"
+out=$(run qfoo);                    expect qfoo KEEP "$out"
+printf '%s\n' "$out" | grep -q 'qfoo .*queued job 100-main-a (pending)' && ok "pending job named in the reason" || bad "pending reason: $out"
+out=$(run qfoo2);                   expect qfoo2 REMOVE "$out"    # prefix: the job names qfoo, not qfoo2
+printf 'bash $P/worktrees/qfoo2/x.sh\n' > "$Q/pending/100-main-a"
+out=$(run qfoo);                    expect qfoo REMOVE "$out"     # ...nor does qfoo2 keep qfoo
+out=$(run qfoo2);                   expect qfoo2 KEEP "$out"
+printf 'ls worktrees/qfoo-cell worktrees/qfoo.old\n' > "$Q/pending/100-main-a"
+out=$(run qfoo);                    expect qfoo REMOVE "$out"
+rm "$Q/pending/100-main-a"
+mkdir "$Q/running/200-kit-b"; printf 'T=$P/worktrees/qfoo; make -C "$T"\n' > "$Q/running/200-kit-b/job"
+out=$(run qfoo);                    expect qfoo KEEP "$out"
+printf '%s\n' "$out" | grep -q 'qfoo .*queued job 200-kit-b (running)' && ok "running job named in the reason" || bad "running reason: $out"
+out=$(run --apply --force qfoo)
+printf '%s\n' "$out" | grep -q '^KEEP *qfoo .*200-kit-b' && [ -d worktrees/qfoo ] && ok "--force keeps a queued target and prints the job's name" || bad "force queued: $out"
+out=$(env -u PCREC_BOXQUEUE_DIR bash "$WT" -C "$R" qfoo 2>&1); expect qfoo REMOVE "$out"   # another queue: not this one
+mkdir -p worktrees/.boxqueue/pending; printf 'cd %s/worktrees/qfoo\n' "$R" > worktrees/.boxqueue/pending/300-main-c
+out=$(env -u PCREC_BOXQUEUE_DIR bash "$WT" -C "$R" qfoo 2>&1); expect qfoo KEEP "$out"    # the default queue, worktrees/.boxqueue
+rm worktrees/.boxqueue/pending/300-main-c
+mkdir "$Q/done/1-200-kit-b" "$Q/failed/2-200-kit-b"
+cp "$Q/running/200-kit-b/job" "$Q/done/1-200-kit-b/job"; mv "$Q/running/200-kit-b/job" "$Q/failed/2-200-kit-b/job"
+out=$(run qfoo);                    expect qfoo REMOVE "$out"     # finished jobs do not keep
+mkdir worktrees/qdir && touch -t 202001010000 worktrees/qdir
+printf 'D=%s/worktrees/qdir\n' "$R" > "$Q/pending/400-main-d"
+out=$(run --dir qdir);              expect qdir KEEP "$out"
+rm "$Q/pending/400-main-d"
+out=$(run --dir qdir);              expect qdir REMOVE "$out"
 
 # --force: named, apply-only, friendly path first, evidence saved, gates kept.
 fl() { ls "$R"/worktrees/.wtprune.force/ 2>/dev/null | grep -F -- "$1" | head -1; }

@@ -14,9 +14,10 @@ THIS TOOL, two parts:
                     every read row of product_check.c, its window half-width as a percent of its
                     midpoint, and the mech rows whose SAB_REACH_POP lands on it (matched by
                     searching the row's REACH_POP regex in the entry's source text and in its
-                    joined pattern). A population ratchet: exit 1 if fewer window rows or fewer
-                    reaching mech rows are read than the floors below (the parse broke), or if a
-                    row's window is wider than --max-halfwidth (default 100 = no limit).
+                    joined pattern). A population ratchet: exit 1 if fewer window rows, fewer window
+                    rows with a reaching mech row, or fewer distinct mech rows reaching a window
+                    are read than the floors below (the parse broke, or a row lost its witness),
+                    or if a row's window is wider than --max-halfwidth (default 100 = no limit).
   --margin ROW CLEAN_LOG PLANT_LOG
                     MEASURED (inputs need box builds): CLEAN_LOG and PLANT_LOG are the outputs of
                     `build/.../product_check counts` run on the clean tree and on the tree with
@@ -48,7 +49,10 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PC = os.path.join(HERE, "tests/core/product_check.c")
 SABDIR = os.path.join(HERE, "tests/mech/sabotages")
 FLOOR_WINDOWS = 7    # measured 2026-12-10 on main: 6 count + 1 read; the parse collapsing is the failure
-FLOOR_REACHING = 5
+# Window rows with a reaching mech row. Was 5 while S3909 and S3911 sat on two rows; the ruled re-aims 9b47aaa12
+# (S3909) and 8b4d5cd87 (S3911) put both on the 8-node row, so 4 rows. No mech row lost its witness.
+FLOOR_REACHING = 4
+FLOOR_MECH = 5       # distinct mech rows reaching a window row: S3866 S3904 S3909 S3911 S3912 (one losing its row is red)
 
 
 def parse_entries(src, array_re):
@@ -103,6 +107,18 @@ def unescape(s):
     return s.replace('\\\\', '\\').replace('\\"', '"')
 
 
+def read_bound(toks, defines):
+    """The ratio bound of a reads[] entry from its non-string tokens: a READ_RATIO* #define or a number.
+    None when neither (never a placeholder: a bound of -1 made --margin call every plant outside it)."""
+    words = re.findall(r"[A-Za-z_]\w*|\d+(?:\.\d+)?", toks)
+    for w in words:
+        if w in defines:
+            return float(defines[w])
+        if w[0].isdigit():
+            return float(w)
+    return None
+
+
 def rows_of_source():
     src = open(PC, errors="replace").read()
     counts = parse_entries(src, r"static const CountCase counts\[\]\s*=\s*\{")
@@ -121,11 +137,15 @@ def rows_of_source():
                     "pat": "".join(strs[:-1] if has_refuse else strs),
                     "refuse": strs[-1] if has_refuse else None})
     rd = []
+    defines = dict(re.findall(r"^#define\s+(READ_RATIO\w*)\s+([\d.]+)", src, re.M))
     for e in reads:
         strs = [unescape(s) for s in e["strs"]]
-        mx = re.findall(r"[\d.]+|READ_RATIO_MAX", e["toks"])
+        mx = read_bound(e["toks"], defines)
+        if mx is None:
+            print("count-window census: CANNOT READ: the ratio bound of read row %.46s" % (strs[0] if strs else "?"))
+            sys.exit(2)
         rd.append({"kind": "read", "pat": strs[0] if strs else "", "pat2": strs[1] if len(strs) > 1 else "",
-                   "max": 6.0 if "READ_RATIO_MAX" in e["toks"] else (float(mx[0]) if mx else -1),
+                   "max": mx,
                    "lo": -1, "hi": -1, "text": e["span"], "refuse": None})
     return out, rd
 
@@ -163,11 +183,13 @@ def list_mode(max_half):
     wins = window_rows(counts, reads)
     mrows = mech_rows()
     nreach = 0
+    mech = set()
     bad = 0
     print("kind\twindow\thalfwidth%\tpattern\treaching mech rows")
     for w in wins:
         rs = [fn[:-3] for fn, rx in mrows if reaches(rx, w)]
         nreach += bool(rs)
+        mech.update(rs)
         if w["kind"] == "count":
             mid = (w["lo"] + w["hi"]) / 2.0
             half = 100.0 * (w["hi"] - w["lo"]) / 2.0 / mid if mid else 0.0
@@ -179,9 +201,10 @@ def list_mode(max_half):
         print("%s\t%s\t%.2f\t%.50s\t%s" % (w["kind"], win, half, w["pat"].replace("\t", " "), " ".join(rs) or "-"))
     print("count-window census: %d window rows (%d count, %d read), %d with a reaching mech row, "
           "%d mech rows name product_check.c" % (len(wins), len(wins) - len(reads), len(reads), nreach, len(mrows)))
-    if len(wins) < FLOOR_WINDOWS or nreach < FLOOR_REACHING:
-        print("FLOOR: window rows %d (floor %d), reaching %d (floor %d): the parse broke"
-              % (len(wins), FLOOR_WINDOWS, nreach, FLOOR_REACHING))
+    if len(wins) < FLOOR_WINDOWS or nreach < FLOOR_REACHING or len(mech) < FLOOR_MECH:
+        print("FLOOR: window rows %d (floor %d), reaching %d (floor %d), mech rows on a window %d (floor %d): "
+              "the parse broke or a row lost its witness"
+              % (len(wins), FLOOR_WINDOWS, nreach, FLOOR_REACHING, len(mech), FLOOR_MECH))
         return 1
     if bad:
         print("WIDE WINDOWS: %d row(s) wider than +-%.1f%%" % (bad, max_half))
@@ -280,6 +303,9 @@ def selftest():
     ents = parse_entries('static const X xs[] = {\n { "a{2}" "b", NULL, 1, 2 },\n /* } */ { "c", "r", -1, -1 },\n};',
                          r"static const X xs\[\]\s*=\s*\{")
     chk("parse entries (braces in strings)", [(e["strs"]) for e in ents], [["a{2}", "b"], ["c", "r"]])
+    chk("read bound by define name", read_bound(", , READ_RATIO_PROBE_MAX ", {"READ_RATIO_PROBE_MAX": "5.0"}), 5.0)
+    chk("read bound literal", read_bound(", , 4.5 ", {}), 4.5)
+    chk("read bound unknown name", read_bound(", , OTHER_MAX ", {}), None)
     print("count-window selftest: %d failed" % bad)
     return bad != 0
 
