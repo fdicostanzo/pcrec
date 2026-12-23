@@ -168,9 +168,9 @@ MECHANISM: rule M's fold (src/opt/altnf.c) made a new class node each time and c
 
 CLASS: K197's (every step builds what only the end needs).
 
-**Fixed.** A folded position keeps one growing set (`AnfGrow`) and its node gets the list once, when the merge ends. The class is hashed, and gets its K203 record back, once at the end of each pass; a record whose list grows on is retired first, and a list that another position's record took over is copied. n = 4,000 / 8,000 / 16,000 with main's class builder: 13 / 19 / 30 MB. No emitted byte moves. The union work is still not charged to `PCREC_MAX_ALTNF_WORK`: a fold is a search and a move of the list's tail, not a copy.
+**Fixed.** A folded position keeps one growing set (`AnfGrow`) and its node gets the list once, when the merge ends. The class is hashed, and gets its K203 record back, once at the end of each pass; a record whose list grows on is retired first, and a list that another position's record took over is copied. n = 4,000 / 8,000 / 16,000 with main's class builder: 13 / 19 / 30 MB. No emitted byte moves, but for a list that ends within a fraction of a percent of the work limit: comparing a branch with a class that was widened in the same pass reads its list and is charged (`anf_same_at`; before, two records were compared for nothing), so such a list can reach `PCREC_MAX_ALTNF_WORK` a little earlier and keep less of the merge (review r303 FOLD-1: 1,002,861 units where 1,002,278 were spent, two different artifacts). The union work is still not charged to `PCREC_MAX_ALTNF_WORK`: a fold is a search and a move of the list's tail, not a copy.
 
-Checks: tests/resource section 1g (`letters`: hash work and copied intervals counted, and 16,000 under 128 MB); tests/altcls/altnf_rules.rxt, the two K211 blocks; sabotage S5022-S5025.
+Checks: tests/resource section 1g (`letters`: hash work and copied intervals counted, and 16,000 under 128 MB); tests/altcls/altnf_rules.rxt, the K211 blocks and the five-branch head; sabotage S5022-S5025, S5068, S5069.
 
 SIBLING, fixed: the head of an alternation (`anf_alt_head`) was united branch by branch and kept every partial union; it is now united in halves, n log n (4,000 branches: 547 to 373 MB, most of the rest emitted text; section 1g `heads`, S5028).
 

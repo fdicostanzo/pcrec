@@ -1733,8 +1733,9 @@ echo
 #            of every sweep, over 50 N^2 beside this cascade (S4983).
 #   bucket   again: the records a lookup walks past, about 7 (S4981: a chain).
 #   letters  K211. N one-letter branches two code points apart fold into one class
-#            of N intervals. `classeq`: each letter hashed and confirmed, the
-#            class hashed once, 3 N; N^2 when every fold hashes it (S5023).
+#            of N intervals. `classeq`: each letter hashed as it enters and
+#            the class once as the pass ends, 2 N (a new record is not
+#            confirmed); N^2 when every fold hashes it (S5023).
 #            `classfold`: the intervals the folds copied, N, which counts what
 #            anf_grow and anf_fold say they copy and nothing else. So the class
 #            is compiled at 16,000 under a memory ceiling too: 30 MB, and 1,443
@@ -1938,7 +1939,7 @@ for n in 2000 4000; do
     altnf_within dup $n branchcmp $((2 * n)) $((4 * n)) "a branch that a fold made equal to an earlier one is kept, and compared whole at every position (review r297 F2)"
 done
 altnf_walk letters 4000
-altnf_within letters 4000 classeq $((2 * 4000)) $((4 * 4000)) "a class is hashed at every fold that widens it, not once a pass (K211)"
+altnf_within letters 4000 classeq 4000 $((4 * 4000)) "a class is hashed at every fold that widens it, not once a pass (K211)"
 altnf_within letters 4000 classfold $((4000 - 1)) $((2 * 4000)) "a fold copies the list of the class it widens (K211)"
 altnf_walk heads 2000
 PICK=max altnf_within heads 2000 headjoin 2000 $((2 * 11 * 2000)) "an alternation's head keeps a copy of the growing class for each branch (K211)"

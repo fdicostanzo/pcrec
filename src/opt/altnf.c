@@ -73,9 +73,12 @@
  * unit (`anf_tick_reads`): the branches a pass reads, the pass itself, the
  * count of the whole list per width, the heads a bucket chain walks past, and
  * the positions compared of two branches whose keys are equal by accident, and
- * the intervals compared of two classes whose hashes are.
+ * the intervals compared of two classes whose hashes are, and the list of a
+ * class this pass has widened, when a later branch is compared with it
+ * (`anf_same_at`).
  * Past it the call starts no new fold or run and leaves the rest of its lists
- * as they are (a decline, never a refusal). NOT CHARGED: what is linear in a
+ * as they are (a decline, never a refusal). So a charge added here can move
+ * emitted bytes: a list that ends at the limit keeps less. NOT CHARGED: what is linear in a
  * list's text and done once per round of it (describing it, its tables by
  * branch and by width); the comparison that confirms a fold, or a pair the
  * reach test then refuses; the branches a span walk skips, or passes on row 2
