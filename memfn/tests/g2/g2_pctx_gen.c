@@ -32,7 +32,9 @@
  *   of a tested run, so the run part is no longer the site's only predicate
  *   and vrun, which serves a one-predicate site only, leaves it: the odd sites
  *   keep the older rows' shapes (P2, P3, the SIMD rung), the even ones have
- *   PL's. The id decides, so no draw moved.
+ *   PL's. The id decides, so no draw moved. The odd ones state `no-pair-price`
+ *   too (R-60): the price takes a single byte for a pair at the scan position,
+ *   and two sites left the SIMD rung with it.
  * w 1..8; per-position sets one member / a cube / wide / all 256; ctx_exact
  * random (moves no byte); omin 0 or negative on runs.
  *
@@ -498,9 +500,9 @@ static void site_base(mf_site *s, const csite *g)
     s->site_kind = g->required ? MF_SK_VM_ATTEMPT : MF_SK_DFA_SCAN;
     s->on_miss_leaves = (uint8_t)g_oml;
     int nolone = no_lone(g);
-    s->opts = !strcmp(g_deny, "pres-ctx") ? (nolone ? "no-pres-ctx,no-lone-byte" : "no-pres-ctx")
-            : !strcmp(g_deny, "pab") ? (nolone ? "no-precheck-assign-byte,no-lone-byte" : "no-precheck-assign-byte")
-            : nolone ? "no-lone-byte" : NULL;
+    s->opts = !strcmp(g_deny, "pres-ctx") ? (nolone ? "no-pres-ctx,no-lone-byte,no-pair-price" : "no-pres-ctx")
+            : !strcmp(g_deny, "pab") ? (nolone ? "no-precheck-assign-byte,no-lone-byte,no-pair-price" : "no-precheck-assign-byte")
+            : nolone ? "no-lone-byte,no-pair-price" : NULL;
     s->pres_proof = (mf_pres_proof){ -1, 0, 0, 1 };
 }
 
