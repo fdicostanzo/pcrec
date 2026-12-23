@@ -4570,9 +4570,11 @@ typedef struct {
     bool   lm_built;
     /* K233 WHICH TRANSITION-TABLE ENCODINGS THE SCAN'S MACHINES WERE WRITTEN
      * IN (`DFA_TR_*` bits, src/gen/emit_dfa.c), recorded by the two writers of
-     * such a table and compared with `<PREFIX>_DFA_TABLE`'s value at the
-     * artifact's end (`dfa_table_stamp_check`). */
+     * such a table and compared with the stamped `<PREFIX>_DFA_TABLE` value
+     * (`dfa_table_said`, NULL: not stamped) at the artifact's end
+     * (`dfa_table_stamp_check`). */
     unsigned dfa_tr_written;
+    const char *dfa_table_said;
     /* [CHECKERS] U2b the CHECKER BUILDS' scratch (checkers.md §3.3):
      * each checker of a product build is built here (`pcrec_build_min_dfa`,
      * src/opt/dfamemo.c) and copied out into the compile's arena as a

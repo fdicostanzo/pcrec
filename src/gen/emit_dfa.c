@@ -18799,8 +18799,8 @@ void pcrec_emit_main(Ctx *cx, const GenNames *g)
 static void dfa_table_stamp_check(Ctx *cx)
 {
     static const char *const form[] = { "none", "premultiplied", "indexed", "mixed" };
-    if (cx->job->comp_shell || !pcrec_artifact_has_dfa_scan(cx)) return;
-    const char *wrote = form[cx->job->dfa_tr_written], *said = dfa_table_name(cx);
+    const char *wrote = form[cx->job->dfa_tr_written], *said = cx->job->dfa_table_said;
+    if (cx->job->comp_shell || !said) return;   /* `said` is NULL: no DFA scan */
     if (strcmp(wrote, said))
         pcrec_ctx_fail(cx, 0, "internal error: the DFA_TABLE stamp says \"%s\" and the "
                        "scan's transition tables were written \"%s\"", said, wrote);
@@ -19012,7 +19012,8 @@ void pcrec_emit_dfa_scan_stamps(Ctx *cx, StrBuf *c, const char *upper)
     if (cx->job->comp_shell) pcrec_sb_puts(c, "compound");
     else                     dfa_prefilter_offsets(cx, c);
     pcrec_sb_puts(c, "\"\n");
-    pcrec_sb_stamp_str(c, upper, "DFA_TABLE", dfa_table_name(cx));
+    cx->job->dfa_table_said = dfa_table_name(cx);
+    pcrec_sb_stamp_str(c, upper, "DFA_TABLE", cx->job->dfa_table_said);
     /* [CC-DIFF] Beside `_DFA_TABLE` because it is about the same tables:
      * that one names their ENCODING, this one says how many of them the
      * uniform fold removed. A `"premultiplied"` artifact reading 2 here
