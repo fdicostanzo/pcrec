@@ -2174,7 +2174,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [K50-DD12AI-MANIFEST] STATE:not-started — DD12a(i) hot-loop shape identity: re-harvest the K50 manifest at full population
   filed: 2026-09-25 lane varfollow
   status (2026-10-12): a whole re-harvest at FULL population is OWED — ABSORBED [K50-HARVEST] (filed 2026-10-10, session 105, from lane revtri's class-(c) finding): main's DD12a(i) at full population (ENC_MAX_BLOCKS=0) does not match the manifest (87 strict texts vs 11 UNDECLARED…
-  next: starts on Frank's word; no row-specific trigger recorded
+  next: GO by the owner 2026-12-23 ("encoding-check: yes"): group every difference by cause, teach the check the rules, rebuild the list, no compiler change. Lane k50harvest, at the next free slot after K230's
   refs: docs/design/plan_row_bodies/K50-DD12AI-MANIFEST.md; docs/dev/lanes/silentred_report.md; tests/codegen/run_encoding_checks.sh; decisions D118; known_issues K35 K50
   CHARTER: `tests/codegen/run_encoding_checks.sh`'s DD12a(i) (the hot-loop shape identity, [M5.0]'s structural proof that no encoding conditional reaches the VM/DFA hot path) went dead the day D118 retired `--source` (a bare operand means a file), read PAIRS=0 while printing green, and was revived by lane varmvp's `span_match` rename. Owed: the re-harvest (K50_HARVEST) at full population, each new row dispositioned; decide whether the slice should rotate or carry a full-population tier (a population nobody counts, learnings §3 / K35). FULL TEXT (long-form charter and history, moved 2026-10-12): docs/design/plan_row_bodies/K50-DD12AI-MANIFEST.md.
 - [CAP-STAMP-BYTES] STATE:not-started — D84's emitted-size caps count STAMP lines

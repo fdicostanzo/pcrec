@@ -29489,3 +29489,8 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 ### 2026-12-23 15:11, session 163: `pair-losses` yes
 
 - D221 addendum 2. Both named losses go back to today's search position with an analysis of their own text (run). Found on the way: K230, `pcrec-analyze`'s default output is refused by the compiler.
+
+### 2026-12-23 15:14, session 163: `encoding-check` yes
+
+- The owner: "encoding-check: yes". [K50-DD12AI-MANIFEST] may start; lane k50harvest after K230's lane.
+- CORRECTION: I gave him `b\z` as the example of a legitimate byte/utf8 difference (the end window). He asked whether that is not a reverse DFA from the end. It is, under both encodings (`RX_DFA_SCAN "rev-end"`, `RX_END_WINDOW "none"`). The example came from a report of 2026-09-25, before [OPT-REVEND]. LESSON: compile the example before showing it.
