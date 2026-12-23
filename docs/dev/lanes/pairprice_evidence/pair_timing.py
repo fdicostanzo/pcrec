@@ -130,8 +130,10 @@ def main():
     print("re-reads and row 4 by count:", [key(c) for c, p in zip(C, pred) if row4(p)])
     if mode == "--dry-run": return
     if mode != "--run": sys.exit("unknown mode " + mode)
-    for f in glob.glob(HERE + "/timing_raw*.tsv"):
-        if re.search(r"(?m)^# VERDICT [1345678]", open(f, encoding="latin-1").read()): sys.exit("VOID: %s holds a verdict; a run with a verdict is never repeated" % f)
+    done = sorted(glob.glob(HERE + "/timing_raw*.tsv"))
+    if len(done) >= 3: sys.exit("VOID: three runs are recorded here; the unit goes to main with their null cells")
+    for f in done:
+        if re.search(r"(?m)^# VERDICT \d (?!none)", open(f, encoding="latin-1").read()): sys.exit("VOID: %s holds a verdict; a run with a verdict is never repeated" % f)
     raw = open(HERE + time.strftime("/timing_raw_%Y%m%dT%H%M%SZ.tsv", time.gmtime()), "x", encoding="latin-1")
     note = lambda s: (print(s, flush=True), raw.write("# " + s.replace("\n", "\n#   ") + "\n"), raw.flush())
     load = lambda when: note("load %s: %s; loadshame --present: %s" % (when, open("/proc/loadavg").read().strip(), subprocess.run([HERE + "/../../../../scripts/loadshame", "--present"], capture_output=True, text=True).stdout.strip() or "nothing"))
