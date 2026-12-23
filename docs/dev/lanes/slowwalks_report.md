@@ -24,7 +24,7 @@ The full families, with n, 2n and 4n, are in the four entries of docs/dev/known_
 2. K215. The possessify pass's key table moved to src/core/keymap.c as `PcrecKeyMap`; the discharge set is one.
 3. K216. A name's groups are kept once and every reference holds that one list. The readers know a list they have read by its address: the possessify FIRST fold, the group facts, the internal-reference marks, the composer's re-basing, the lookbehind width table (found by a sibling shape: 33.7 G at 2,000, now 0.4 G).
 4. K219. Profile and fix shape only. Its `first_eval` half was already gone at this base (K206, K210).
-5. Growth checks: tests/resource Section 1f, 11 counts under `PCREC_WALK_TRACE`, no clock. New records: `names`, `refread`, `lbedges`, `discharge`, `cfgset`, `reachwalk`, `clash`. Beside them, which clash is reported first ([K220]).
+5. Growth checks: tests/resource Section 1f, 10 counts under `PCREC_WALK_TRACE`, no clock. New records: `names`, `refread`, `lbedges`, `discharge`, `cfgset`, `reachwalk`, `clash`. Beside them, which clash is reported first ([K220]).
 
 SIBLINGS COUNTED: 19 sites that search a list per item or read one list per reference. Thirteen are fixed (`bref_mark` in part). Left: `vars_intern` and `st_intern` (0.94 G and 0.37 G at 4,000), `wm_bref` (the lookbehind shape above), and by reading only `rc_mark_kept` and the analysis bundles' two lists.
 
@@ -42,8 +42,9 @@ WHAT THE CHECKS DO NOT SEE: `vm_reach` and the other src/gen walks of K219; `bre
 | the 498 .rxt and .rxtin files of tests/ and examples/, byte and utf8 | 996 | 248 | 0 |
 
 - Memory: the corpus's ten largest x0.990 to x1.003. The entries' repro shapes x0.4 to x1.04. One extra family is over the x1.05 line: 4,000 named groups each called once, x1.04 to x1.06 (0.6 MB on 9.8 MB), the name index itself.
-- The new growth counts against the compiler before the fix, run to the end: 11 of 11 fail there. Two fail on their figures (`possess`: 258,516 steps at 500 and 1,017,016 at 1,000), nine because that compiler prints no such record; the sabotage rows are what shows those nine grow. The [K220] clash-order check passes on both, as it must.
-@@CHECKS@@
+- The new growth counts against the compiler before the fix, run to the end: 10 of 10 fail there. Two fail on their figures (`possess`, for one pattern 258,516 steps at 500 and 1,017,016 at 1,000), eight because that compiler prints no such record; the sabotage rows are what shows those eight grow. The [K220] clash-order check passes on both, as it must.
+- Sabotage, each run once through the matrix: S5111 to S5121 DETECTED, by the count each row names; S161 (its anchor moved), S1761 and S1763 (the reach walk they plant in was rewritten) DETECTED.
+- Suites, rc=0: test-core, test-alloc, test-resource, test-registry, test-rxtsource, test-possessify, test-recursion, test-backrefs, test-cpset-structure, test-doc-lint, test-spec-history, test-cloud-population, test-definitions, test-code, test-codegen, test-findings, test-claudemd-size, seven test-memfn sections that read the file-count pins (arch, forms, deleg, finder, rank, stamps, rows), and `make strict`. Two were red once and are green after a correction: test-core (the new file src/core/keymap.c moves eight rows of tests/lib/populations.tsv by one) and test-codegen (the clash check called the compiler without a bound).
 
 ## STATE AT HANDOFF
 
