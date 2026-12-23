@@ -520,7 +520,7 @@ fi
 # kept as a pointer into it is stale. The text moves at a doubling, so the sizes below are the ones where the compiler
 # before the fix failed (the two output forms emit texts of different length). MALLOC_PERTURB_ (glibc) overwrites freed
 # memory, so a stale name that does not crash prints as something the file never defines. A sanitizer build needs no
-# such size: there every append moves the text (src/core/sb.c, SB_POISON_EXACT), and any pattern here is a witness.
+# such size: there the text moves at almost every line (src/core/sb.c, SB_POISON_EXACT), and any pattern here is a witness.
 k221_bad=""
 for row in "- 95" "- 230" "- 240" "- 250" "F 49" "F 50" "F 113" "F 118" "F 124" "F 250" "F 260" "F 270"; do
     read -r form n <<<"$row"

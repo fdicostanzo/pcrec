@@ -31,7 +31,7 @@ __attribute__((noreturn)) static void sb_nomem(const StrBuf *sb)
 }
 
 #ifdef PCREC_ARENA_POISON
-enum { SB_POISON_EXACT = 64 * 1024 };   /* sb_grow: bytes of text that move per append */
+enum { SB_POISON_EXACT = 16 * 1024 };   /* sb_grow: shorter text moves on every append */
 #endif
 
 /* Ensures `sb` has room for `need` more bytes plus the NUL, doubling from 256
@@ -46,10 +46,15 @@ static void sb_grow(StrBuf *sb, size_t need)
     size_t cap = sb->cap ? sb->cap : 256;
     while (cap < sb->len + need + 1) cap *= 2;
 #ifdef PCREC_ARENA_POISON
-    /* K221: a sanitizer build moves heap text on EVERY append, up to a size that
-     * keeps the copying cheap, so a pointer into a builder's text held across an
-     * append is a report on any small pattern, not only where a doubling falls. */
-    if (!sb->ar && sb->len + need < SB_POISON_EXACT) cap = sb->len + need + 1;
+    /* K221: a sanitizer build moves heap text on EVERY append while it is short, then
+     * each time it has grown by 1/128, so a pointer into a builder's text held across
+     * appends is a report on an ordinary pattern, not only where a doubling falls. Not
+     * every append at every size: ASan keeps the freed copies (its quarantine), and at
+     * 64 KB that was 592 MB for one e-mail grammar, over pcrec_run's 512 MB guard. */
+    if (!sb->ar) {
+        const size_t len = sb->len + need;
+        cap = len + 1 + (len < SB_POISON_EXACT ? 0 : len / 128);
+    }
 #endif
     /* [M4.7b/K7] realloc into a TEMPORARY: on failure the old buffer is still
      * live and still owned by `sb`, so the error path's pcrec_sb_free reclaims it.
