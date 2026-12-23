@@ -2,7 +2,7 @@
 
 ## Summary
 
-K215, K216 and K220 are fixed. K219 is half done: what is left of it is in src/gen/emit_vm.c, outside this lane, and its fix shape was prototyped in a patch, not applied (lane vmreach built it and removed the patch). No artifact and no diagnostic moved.
+K215, K216 and K220 are fixed. K219 is half done: what is left of it is in src/gen/emit_vm.c, outside this lane, and its fix shape is prototyped in `slowwalks_vmreach.patch`, not applied. No artifact and no diagnostic moved.
 
 Whole compile, instructions, before (7e3ecda9b) and after:
 
