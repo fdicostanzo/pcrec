@@ -29511,3 +29511,7 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 ### 2026-12-23 15:25, session 163: r316 filed and ruled
 
 - No wrong answer over 850 programs and 34,850 cells. The pages: three sentences too wide, `.*x.*` does not mean "contains x" when the text holds a newline, the guide lacks precedence, and no check reads the pages. Lane bool7efix on lane/bool7e.
+
+### 2026-12-23 15:26, session 163: `dfa-as-code` no (D225)
+
+- The owner: "don't pursue encoding dfa. Betting on cpu branch prediction is not a safe bet."
