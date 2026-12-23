@@ -29470,3 +29470,44 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 28c9a6624: U7d (`A & B`, `A & ~B` compile to C and run, harness only; U7e makes them public), slow compiles K215, K216, K220 and K219 for chains, old compiler bugs K99, K180, K184, K227. Nine cloud runs green on the merged commit.
 - PAIR's cloud runs: the test run is red on one suite the lane had not run (test-memfn-simdfloor's population floors); recidentity is red on 15 patterns, every one in the lane's mover lists. Both go to its fix lane after r313.
 - Lane oom2 builds K226 and K228 (design accepted, R-1). Lane enctriage: no wrong answer in the full encoding sweep; the 700-odd form differences behind its old crash are [K50-DD12AI-MANIFEST], which starts on the owner's word (asked: encoding-check). LESSON: read a plan row's `next:` before starting its work; I started that lane and stopped it a minute later.
+
+### 2026-12-23 14:28, session 163: correction, and U7e starts
+
+- CORRECTION to the entry above: U7d is not "harness only". `pcrec --features all,bool-ops` compiles `A&B` and `A&~B` for any user on main today; the package is off by default and marked provisional. The ledger, the plan and the summary say so now.
+- Lane bool7e (D222): U7e, the pages and the provisional mark. The final spelling is asked of the owner before it lands (D214 item 2: "almost certain").
+
+### 2026-12-23 14:39, session 163: r313 on PAIR filed and ruled
+
+- No wrong answer; the switch gives main's C back over 6,411 patterns x 11 arms. F1: the price also chose WHICH run of bytes is stated, which bought nothing (277 drawn patterns, mean x1.005) and turned one pattern quadratic (12,000 to 49,000 instructions a byte at 4 to 16 KiB). Ruled out of that choice; the design sentence is struck. F2: in vector builds a pair is one search ([MEMFN-POSCOST], new note). Lane pairfix.
+- Asked of the owner (`pair-losses`): the two named cells above x1.65 by count.
+
+### 2026-12-23 15:09, session 163: the patch release 0.1.1-beta is built
+
+- lane/beta011 at 6f1ce316a, cut from v0.1.0-beta, never merged into main: one emitter site, 90 patterns, the version, the changelog. make test green (41 sections), no older corpus pattern moves, 4,983 random patterns clean; main re-ran the crash patterns on a fresh build: 0. Report and release text: docs/dev/lanes/beta011_*. Before it is offered to the owner: r315, one critic, which also asks what ELSE main has fixed since that would crash or answer wrongly in 0.1.1.
+- `pair-losses`: the owner is "inclined to agree" and asked why; explained (the built-in table says `8` is 0.75%, C source has 0.035%); not yet a yes.
+
+### 2026-12-23 15:11, session 163: `pair-losses` yes
+
+- D221 addendum 2. Both named losses go back to today's search position with an analysis of their own text (run). Found on the way: K230, `pcrec-analyze`'s default output is refused by the compiler.
+
+### 2026-12-23 15:14, session 163: `encoding-check` yes
+
+- The owner: "encoding-check: yes". [K50-DD12AI-MANIFEST] may start; lane k50harvest after K230's lane.
+- CORRECTION: I gave him `b\z` as the example of a legitimate byte/utf8 difference (the end window). He asked whether that is not a reverse DFA from the end. It is, under both encodings (`RX_DFA_SCAN "rev-end"`, `RX_END_WINDOW "none"`). The example came from a report of 2026-09-25, before [OPT-REVEND]. LESSON: compile the example before showing it.
+
+### 2026-12-23 15:17, session 163: U7e delivered; the analyzer fix starts
+
+- lane/bool7e dfb7b612c (accepted by main's reading and a run of the five guide examples): spec pages, a guide chapter, `--explain '&'` and `'~'`. Not landed: r316 (one critic, sized down), its cloud test, and the owner's last word on the spelling (`amp-tilde-final`).
+- Lane anafix (sonnet, S5241-S5243): K230 and a guide section on analyses.
+
+### 2026-12-23 15:20, session 163: `amp-tilde-final` yes
+
+- D214 addendum 1: `&` and `~` are final. U7e's landing waits only for r316 and its cloud test.
+
+### 2026-12-23 15:23, session 163: a byte-indexed DFA table buys nothing (the owner's question)
+
+- Asked: for very small patterns, skip the class lookup and index the table by state and byte? Measured on a stand-in loop with the emitted loop's shape (scratch, one core, `cycles:u`, best of 3, equal answers): 5 states, 4,096 bytes: 6.32 cycles a byte with classes, 6.33 without; 8-byte subjects 5.10 against 4.90. At 60 states 6.37 against 8.59, at 250 states 6.44 against 15.66 (512 bytes a state leaves the L1 cache). One instruction a byte goes, but the class load is not on the loop's dependency chain (state, table, state), as opt3_dfa_scan_measurement.md found for the other off-chain work. No row filed.
+
+### 2026-12-23 15:25, session 163: r316 filed and ruled
+
+- No wrong answer over 850 programs and 34,850 cells. The pages: three sentences too wide, `.*x.*` does not mean "contains x" when the text holds a newline, the guide lacks precedence, and no check reads the pages. Lane bool7efix on lane/bool7e.

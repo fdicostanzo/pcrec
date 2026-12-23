@@ -92,6 +92,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **EMIT-3** A zero-mover unit: cap probes at about 800 compiles and spend the rest READING the equivalence argument. A deletion of fields no kit `.c` reads: a few hundred identity probes, the budget to the check lens's plants.
 - **EMIT-4** A RULED loss or decline is re-measured against BASE, on its own population AND on the one BASE optimised; a with-vs-without census cannot see a regression vs BASE.
 - **EMIT-5** A bounded run in emitted C is probed with a subject of bound + 1, at every entry, under ASan (K224: a crash two months old).
+- **EMIT-6** A change to a shared ESTIMATE or price: list what each reader DECIDES with it (which position, which run, whether to search), and probe one flip per decision (r313 F1: only the first was argued for, the second went quadratic). Ask it again for each form that renders the search, vector forms included (r313 F2).
 
 ## trade audit
 
@@ -129,6 +130,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-29** Open the mech arm each new row's SAB_SUITES names and find the detecting script in it: a row whose detector no arm runs comes out UNDETECTED (r299 F5).
 - **CHECK-30** A new EDGE KIND or table cell needs a witness per edge: list the cells, plant each (r299 F6: one of three call-context cells had none).
 - **CHECK-31** A sweep that fails allocations lists each nested buffer or carrier it claims, plants each one separately, and its fixture fills each one: a plant in the shared primitive proves the primitive, not its callers (r312 F3).
+- **CHECK-32** An expected 0 kept in a table of FLOORS cannot fail: it needs the exact-zero form (r313 F4).
 
 ## house rules
 
