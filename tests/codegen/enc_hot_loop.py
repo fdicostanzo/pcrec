@@ -310,31 +310,75 @@ def shapes(lines):
 
 
 # WIDENS_UNDER_UTF8, from the PATTERN TEXT (independent of anything pcrec
-# computes): an unescaped dot, a negated class or shorthand, `\h`/`\v`, a
-# property: a set with members above 0x7F.
+# computes): does some item name a character above 0x7F? A dot, a negated class
+# or shorthand, `\h`/`\v`/`\R`/`\X`, a property; a code at or above 0x80; under
+# `(*UCP)` a word, digit or space item; under `(?i)` an `s` or a `k`, whose case
+# partners are U+017F and U+212A.
 WIDENING_ESCAPES = set('DSWHVNhvRXpP')
+UCP_ESCAPES = set('wdsbB')
+CODE_RE = re.compile(r'\\x\{([0-9A-Fa-f]+)\}|\\x([0-9A-Fa-f]{2})|\\o\{([0-7]+)\}|\\([0-3][0-7]{2})')
+FLAGS_RE = re.compile(r'\(\?\^?([a-zA-Z]*)(?:-([a-zA-Z]*))?([:)])')
 
 
 def widens_under_utf8(pat):
-    i, n, in_class = 0, len(pat), False
+    ucp = '(*UCP)' in pat
+    caseless, stack = False, []
+    i, n, in_class, prev = 0, len(pat), False, None
+
+    def folds(lo, hi):
+        return caseless and any(lo <= c <= hi for c in 'sSkK')
+
     while i < n:
         c = pat[i]
-        if c == '\\':
-            if pat[i + 1:i + 2] and pat[i + 1] in WIDENING_ESCAPES:
+        m = CODE_RE.match(pat, i)
+        if m:
+            code = next(int(g, b) for g, b in zip(m.groups(), (16, 16, 8, 8)) if g)
+            if code >= 0x80:
                 return True
-            i += 2
+            i, prev = m.end(), chr(code)
+            if folds(prev, prev):
+                return True
             continue
-        if not in_class:
-            if c == '[':
-                in_class = True
-                if pat[i + 1:i + 2] == '^':
-                    return True
-            elif c == '.':
+        if c == '\\':
+            e = pat[i + 1:i + 2]
+            if e and (e in WIDENING_ESCAPES or (ucp and e in UCP_ESCAPES)):
                 return True
-        elif c == ':' and pat[i + 1:i + 2] == '^':
+            i, prev = i + 2, None
+            continue
+        if in_class:
+            if c == ']':
+                in_class = False
+            elif c == ':' and pat[i - 1] == '[' and (ucp or pat[i + 1:i + 2] == '^'):
+                return True
+            elif c == '-' and prev and pat[i + 1:i + 2] not in ('', ']', '\\', '['):
+                if folds(prev, pat[i + 1]):
+                    return True
+            elif folds(c, c):
+                return True
+            prev = c
+        elif c == '[':
+            in_class, prev = True, None
+            if pat[i + 1:i + 2] == '^':
+                return True
+            if pat[i + 1:i + 2] == ']':
+                i += 1
+        elif c == '.':
             return True
-        elif c == ']':
-            in_class = False
+        elif c == '(':
+            m = FLAGS_RE.match(pat, i)
+            if m and m.group(3) == ')':
+                caseless = 'i' in m.group(1) or (caseless and 'i' not in (m.group(2) or ''))
+                i = m.end()
+                continue
+            stack.append(caseless)
+            if m:
+                caseless = 'i' in m.group(1) or (caseless and 'i' not in (m.group(2) or ''))
+                i = m.end()
+                continue
+        elif c == ')':
+            caseless = stack.pop() if stack else False
+        elif folds(c, c):
+            return True
         i += 1
     return False
 
