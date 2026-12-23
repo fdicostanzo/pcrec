@@ -1,0 +1,19 @@
+--- subject/tests/codegen/scan_set_check.py	2026-12-23 07:53:39.000000000 -0500
++++ verify/fixed_check.py	2026-12-23 08:06:33.425377620 -0500
+@@ -113,13 +113,14 @@
+                     continue
+             j, rest = i + 1, ln[w.end():]
+             while True:
+-                if re.search(r'is_(?:stop|dead)\(%s\)' % var, rest):
++                if re.search(r'is_dead\(%s\)' % var, rest):
+                     break
++                rest = re.sub(r'is_stop\(%s\)' % var, '', rest)   # true at the dead state too
+                 if re.search(r'\b%s\b' % var, rest) or j >= len(lines) or lines[j].startswith('}'):
+                     return n, 'line %d writes the state and no dead test follows: %s' % (i + 1, ln.strip())
+                 rest = lines[j]
+                 j += 1
+-                if rest.strip() == '} else {':      # the arm not taken
++                if rest.strip() == '} else {' and len(rest) - len(rest.lstrip()) < len(ln) - len(ln.lstrip()):
+                     end = rest[:len(rest) - len(rest.lstrip())] + '}'
+                     while j < len(lines) and lines[j] != end:
+                         j += 1
