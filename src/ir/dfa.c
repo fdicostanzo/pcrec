@@ -1449,6 +1449,13 @@ static void subset_charge(Ctx *cx, const Dfa *d, long long n)
         dfa_decline(cx, d, DK_K7, (DeclineArg){ max_subset_elems, 0, NULL });
 }
 
+/* `pcrec_subset_charge` (internal.h): the one charge, for a table that
+ * outlives its build. */
+void pcrec_subset_charge(Ctx *cx, const Dfa *d, long long n)
+{
+    subset_charge(cx, d, n);
+}
+
 /* ---- [CHECKERS] U2b the checker product's tables (checkers.md §3.2) ----
  *
  * A checker-bearing build (`Nfa.nchk > 0`) widens a thread from an NFA state

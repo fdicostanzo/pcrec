@@ -9549,6 +9549,10 @@ void pcrec_nfa_cap_decline(Ctx *cx, bool optional, long long limit)
  * `decline_kinds[]`, mandatory, never returns. */
 void pcrec_look_lb_decline(Ctx *cx, long long limit, long long lb)
     __attribute__((noreturn));
+/* Adds `n` to the attempt's element count (`Ctx.subset_elems`) for machine
+ * `d` and declines `d` over either element limit (src/ir/dfa.c): the cells of
+ * a checker's table, which stays to the attempt's end (src/opt/dfamemo.c). */
+void pcrec_subset_charge(Ctx *cx, const Dfa *d, long long n);
 /* Renders the attempt's recorded decline arrival (`Ctx.decline`) as its
  * row's WHY with `prefix` in place of "dfa overflowed: " into `buf`; ""
  * when none was recorded. */

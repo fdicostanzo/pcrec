@@ -366,12 +366,19 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
     free(bd->st);
     free(bd->tab);
     memset(bd, 0, sizeof *bd);
-    pcrec_build_min_dfa(cx, reverse ? &pcrec_bs_checker_reverse
-                                    : &pcrec_bs_checker_forward,
-                        bn, bd, bn->start);
+    const PcrecBuildSite *site = reverse ? &pcrec_bs_checker_reverse
+                                         : &pcrec_bs_checker_forward;
+    pcrec_build_min_dfa(cx, site, bn, bd, bn->start);
     if (bd->natoms != 1)
         pcrec_ctx_fail(cx, 0, "internal error: a checker machine with a "
                        "class axis");
+    /* Charge what stays: the table's cells. A dead cell interns no element,
+     * so without this a program with many sparse filters is bounded per
+     * machine and not in the sum (r309 F2). */
+    const char *outer = cx->build_site;
+    cx->build_site = site->name;
+    pcrec_subset_charge(cx, bd, (long long)bd->n * bd->ncls);
+    cx->build_site = outer;
     /* the copy, on the heap until the build's own memory is gone */
     Scope sc = pcrec_scope_open(&cx->arena);
     const size_t ntr = (size_t)(bd->n ? bd->n : 1) * (size_t)bd->ncls * sizeof(int);
