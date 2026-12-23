@@ -26,12 +26,23 @@ run_scan_edge_census.sh's header says why that is licensed). The run test is
 evaluated per byte as an expression over the emitted tables; a form it cannot
 evaluate (a kit matcher call) is a SKIP, counted and reported, never a pass.
 
+THE STATE WRITES (K224, with K176 and K185: the dead sentinel used as an
+index). One rule for every writer of a walk's state variable inside its loop,
+read off the text, so a writer added later is held to it without naming it:
+
+  a constant is not the dead cell;
+  anything else is followed by a test (`is_stop`/`is_dead`) before the state
+  is read again, or comes from a seed table that holds no dead cell.
+
+(The entry's write is outside the loop and is K176's, refused in the emitter.)
+
 MODES. `scan_set_check.py FILE...` prints one line per file; `--serve` reads
 one path per stdin line and answers one line each (the census sweep's
 coprocess, so the corpus pays one interpreter start). Answer line:
-    ok U B SKIPS MULTI WHY  (edges checked unbounded / bounded / skipped, how
+    ok U B SKIPS MULTI WHY WRITES  (edges checked unbounded / bounded / skipped, how
                         many of the checked ones count more than one class,
-                        and the skip reasons, comma-separated, or `-`)
+                        the skip reasons, comma-separated, or `-`, and the
+                        state writes checked)
     bad <reason>        (the first mismatch, with machine, head and bytes)
 """
 import re
@@ -39,7 +50,7 @@ import sys
 
 TABLE = re.compile(r'static const [a-z ]+? (\w+)\[(\d+)\] = \{')
 STEP = re.compile(r'static inline \w+ (\w+)_step\(')
-DEAD = re.compile(r'static inline int (\w+)_is_dead\(\w+ s\) \{ return s == (\d+); \}')
+DEAD = re.compile(r'static inline int (\w+)_is_dead\(\w+ s\) \{ return s (?:== (\d+)|< 0); \}')
 GUARD = re.compile(r'^\s*if \((\w+)_state == (\d+) && ([^&]+?) && (.+)\) \{$')
 PEEK = re.compile(r'subject\[[^\]]*\]')
 TABREF = re.compile(r'\b([A-Za-z_]\w*)\[b\]')
@@ -64,6 +75,55 @@ def run_set(test, tables):
         return {b for b in range(256) if eval(code, {'T': tables, 'b': b})}
     except Exception:
         return None
+
+
+DECL = re.compile(r'\w+_state \w+_state = ')
+WRITE = re.compile(r'\b([a-z]+_state) = ([^;]+);')
+
+
+def state_writes(lines, tables, dead):
+    """(writes checked, None) or (n, the first write that can leave the dead
+    cell in the state variable of a loop)."""
+    n, loop = 0, False
+    for i, ln in enumerate(lines):
+        if ln.startswith('}'):
+            loop = False
+        if 'for (;;) {' in ln:
+            loop = True
+        if not loop or DECL.search(ln):
+            continue
+        for w in WRITE.finditer(ln):
+            var, rhs = w.group(1), w.group(2)
+            if var.endswith('view_state'):
+                continue
+            pre = [p for p in dead if p.endswith('_' + var[:-6])]
+            if not pre:
+                continue
+            n += 1
+            sent = dead[pre[0]]
+            if re.fullmatch(r'-?\d+', rhs):
+                if int(rhs) == sent or int(rhs) < 0:
+                    return n, 'line %d stores the dead cell: %s' % (i + 1, ln.strip())
+                continue
+            seed = re.search(r'\b(\w+_seed_state)\[', rhs)
+            if seed and seed.group(1) in tables:
+                last = re.search(r': (-?\d+)$', rhs)
+                cells = tables[seed.group(1)] + ([int(last.group(1))] if last else [])
+                if sent not in cells and min(cells) >= 0:
+                    continue
+            j, rest = i + 1, ln[w.end():]
+            while True:
+                if re.search(r'is_(?:stop|dead)\(%s\)' % var, rest):
+                    break
+                if re.search(r'\b%s\b' % var, rest) or j >= len(lines) or lines[j].startswith('}'):
+                    return n, 'line %d writes the state and no dead test follows: %s' % (i + 1, ln.strip())
+                rest = lines[j]
+                j += 1
+                if rest.strip() == '} else {':      # the arm not taken
+                    end = rest[:len(rest) - len(rest.lstrip())] + '}'
+                    while j < len(lines) and lines[j] != end:
+                        j += 1
+    return n, None
 
 
 def check(path):
@@ -96,7 +156,7 @@ def check(path):
                 steps[m.group(1)] = ('const', int(k.group(1))) if k else ('other', body.strip())
         m = DEAD.search(ln)
         if m:
-            dead[m.group(1)] = int(m.group(2))
+            dead[m.group(1)] = int(m.group(2) or -1)
         if '[OPT-5] SCAN EDGE' in ln:
             pend = True
         m = GUARD.match(ln) if pend else None
@@ -143,7 +203,10 @@ def check(path):
             if len({cls[b] for b in sset}) > 1:
                 nm += 1
         i += 1
-    return 'ok %d %d %d %d %s' % (nu, nb, ns, nm, ','.join(sorted(set(why))) or '-')
+    nw, bad = state_writes(lines, tables, dead)
+    if bad:
+        return 'bad ' + bad
+    return 'ok %d %d %d %d %s %d' % (nu, nb, ns, nm, ','.join(sorted(set(why))) or '-', nw)
 
 
 if __name__ == '__main__':

@@ -13,7 +13,8 @@ dict(c=comment, p=pattern, f=features, fl=flags, e=encoding, eng=engine,
 po=1 for `# pcre2-only`, s=[subjects] or 'perr', mg=[subjects]). A subject is
 a str/bytes, or (startpos, subject). An `mg` subject's count is libpcre2's
 global iteration, asked of the probe one search at a time from each match's
-end; it is refused on an empty match (the NOTEMPTY retry is not modelled). A `perr` block asserts libpcre2 refuses it too
+end (after an empty match, first the non-empty match there, then the next
+position; refused under utf8, where that step is not one byte). A `perr` block asserts libpcre2 refuses it too
 (`ok=1`: libpcre2 accepts it, for pcrec's documented capability refusals).
 
 The probe is built on demand into build/p2gen/ (gitignored) with plain `gcc`
@@ -48,15 +49,20 @@ def esc(b):
 
 def mg_count(exe, opts, pb, sb):
     """libpcre2's global count over `sb` (rxt_format.md §1.7.1) for a pattern
-    whose matches are never empty: search on from each match's end."""
-    pos, n = 0, 0
+    from the start: search on from each match's end, and after an empty match
+    ask first for a non-empty one there (the module header)."""
+    pos, n, retry = 0, 0, ''
     while pos <= len(sb):
-        t = subprocess.run([exe, opts, pb.hex(), '%d:%s' % (pos, sb.hex())],
+        t = subprocess.run([exe, opts, pb.hex(), '%s%d:%s' % (retry, pos, sb.hex())],
                            capture_output=True, text=True).stdout.split('\n')[1].split()
         if t[0] != 'M':
-            break
-        assert int(t[2]) > int(t[1]), ('mg on an empty match', pb, sb)
-        n, pos = n + 1, int(t[2])
+            if not retry:
+                break
+            retry, pos = '', pos + 1
+            continue
+        empty = t[2] == t[1]
+        assert not (empty and 'u' in opts), ('mg on an empty match', pb, sb)
+        n, pos, retry = n + 1, int(t[2]), 'r' if empty else ''
     return n
 
 
