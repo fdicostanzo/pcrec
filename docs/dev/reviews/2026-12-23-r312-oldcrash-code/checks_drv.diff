@@ -1,0 +1,70 @@
+--- alloc_check.c
++++ checks_drv.c
+@@ -164,7 +164,7 @@
+  *                  be attributed from.
+  */
+ 
+-#include "../lib/nodump.h"   /* [CRASH-MARKERS] forked trial children may die by signal on purpose (K7) */
++#include "/var/tmp/pcrec-pcrec/scratch/crit-oldcrash/tree/subject/tests/lib/nodump.h"   /* [CRASH-MARKERS] forked trial children may die by signal on purpose (K7) */
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -200,7 +200,7 @@
+  * every call's `__FILE__`/`__LINE__` in order, so two runs of the same
+  * pattern can be diffed by the SITES of their allocations. `call_n` is the
+  * 1-based index into it. */
+-#define TRACE_CAP 4096
++#define TRACE_CAP 65536
+ static int trace_on = 0;
+ static const char *tr_file[TRACE_CAP];
+ static int tr_line[TRACE_CAP];
+@@ -1310,8 +1310,40 @@
+     free(out.h_src);
+     return out.c_src;
+ }
++
++static const char *const x_inc[] = { "/var/tmp/pcrec-pcrec/scratch/crit-oldcrash/checks/e1/INC", NULL };
++static RxtSource *x_src2;
++static char *x_facts(void) { pcrec_options o; pcrec_default_options(&o); return pcrec_emit_facts("a(b|c)+d", &o, NULL, NULL, 0, &w10_err); }
++static char *x_file(void) { return pcrec_find_list_file("/var/tmp/pcrec-pcrec/scratch/crit-oldcrash/checks/fx/T/t.rxt", x_inc, NULL, &w10_err); }
++static char *x_dec(void) { return pcrec_find_list_view("incd", x_inc, "decoded", &w10_err); }
++static char *x_name(void) { return pcrec_find_list_name("incd", x_inc, &w10_err); }
++static char *x_meas_c(void) { return pcrec_meas_list("zen4-grid3", NULL, NULL, &w10_err); }
++static char *x_meas_d(void) { return pcrec_meas_list("zen4-grid3", NULL, "decoded", &w10_err); }
++static char *x_rxt2(void) { return pcrec_rxt_source_tsv(x_src2); }
++static char *x_subst8(void)
++{
++    PcrecSubstOptions o = { "rx", "rx.h", PCREC_ENC_UTF8, true };
++    pcrec_output out = { 0 };
++    if (pcrec_subst_compile("\\U$1\\E", 6, &o, &out, &w10_err) != 0) return NULL;
++    free(out.h_src);
++    return out.c_src;
++}
++static char *x_ir(void) { pcrec_options o; pcrec_default_options(&o); return pcrec_emit_ir("a(b|c)+d", &o, NULL, &w10_err); }
++static char *x_verb(void) { return pcrec_syntax_explain("(*FAIL)", 0, &w10_dissent, &w10_err); }
++static char *x_cls(void) { return pcrec_syntax_explain("[[:alpha:]]", 0, &w10_dissent, &w10_err); }
+ typedef struct { const char *name; char *(*fn)(void); int has_err, arena; } W10Row;
+ static const W10Row w10_rows[] = {
++    { "X emit_ir",      x_ir,   1, 0 },
++    { "X explain verb", x_verb, 1, 0 },
++    { "X explain class", x_cls, 1, 0 },
++    { "X emit_facts parts",     x_facts,               1, 0 },
++    { "X find_list_file",       x_file,                1, 1 },
++    { "X find_list_view decoded include", x_dec,       1, 1 },
++    { "X find_list_name incd",  x_name,                1, 1 },
++    { "X meas_list set canonical", x_meas_c,           1, 1 },
++    { "X meas_list set decoded",   x_meas_d,           1, 1 },
++    { "X rxt_source_tsv rich",  x_rxt2,                0, 0 },
++    { "X subst utf8 region",    x_subst8,              1, 1 },
+     { "pcrec_limits_tsv (public)",      pcrec_limits_tsv,      0, 0 },
+     { "pcrec_cpu_targets_tsv (public)", pcrec_cpu_targets_tsv, 0, 0 },
+     { "pcrec_axes_tsv",         pcrec_axes_tsv,        0, 0 },
+@@ -1369,6 +1401,8 @@
+     close(fd);
+     w10_src = pcrec_rxt_source_parse(path, &w10_err);
+     unlink(path);
++    x_src2 = pcrec_rxt_source_parse("/var/tmp/pcrec-pcrec/scratch/crit-oldcrash/checks/fx/T/t.rxt", &w10_err);
++    if (!x_src2) bad("X rxt2 parse: %s", w10_err.msg);
+     if (!w10_src) { bad("W10: the .rxt fixture did not parse: %s", w10_err.msg); return; }
+     for (size_t i = 0; i < sizeof w10_rows / sizeof w10_rows[0]; i++) {
+         const W10Row *r = &w10_rows[i];
