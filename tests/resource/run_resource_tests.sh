@@ -1440,6 +1440,30 @@ if [ "$cfgn" = 41 ] && [ "$cfgs" -ge 41 ] && [ "$cfgs" -le 2000 ]; then
 else
     bad "[WALKWORK] cfgfrom: n=$cfgn steps=$cfgs, expected 41 configs in at most 2000 walks"
 fi
+# A FRAGMENT IS READ ONCE (K217). 12 levels of two fragments, each including
+# both of the next level's, under the entry and under each of 5 `lib` files:
+# 24 fragments; one read per chain was 8,190 per entry (100 MB, and x4 per two
+# levels). `fragread` counts files read (one record per file with `include`
+# lines), `reach` the graph's edges: 2 lines in each of the 6 entries and of 22
+# fragments, and the 5 `lib` lines. Restored: S5082 (read per chain), S5083
+# (edges added per chain).
+FRAGD="$WORKDIR/frag"; mkdir -p "$FRAGD"
+python3 -I -c '
+import sys
+d, L, K = sys.argv[1], 12, 5
+def w(name, text): open(d + "/" + name, "w").write(text)
+two = "include \"a%d.rxt\"\ninclude \"b%d.rxt\"\n"
+for i in range(L):
+    for x in "ab": w("%s%d.rxt" % (x, i), (two % (i + 1, i + 1) if i + 1 < L else "") + "\npattern a\n")
+for k in range(K): w("l%d.rxt" % k, two % (0, 0) + "\npattern a\nname l%d\n" % k)
+w("e.rxt", two % (0, 0) + "".join("lib \"l%d.rxt\"\n" % k for k in range(K)) + "target t = d\n\npattern a\nname d\n")' "$FRAGD"
+compose_build "$FRAGD/e.rxt" || :
+frag_got="$(awk -F'\t' '$1 == "WALKWORK" && ($2 == "fragread" || $2 == "reach") { sub(/^n=/, "", $3); r[$2]++; n[$2] += $3 } END { printf "%d files in %d reads, %d edges", n["fragread"], r["fragread"], n["reach"] }' "$WORKDIR/compose.log")"
+if [ "$frag_got" = "24 files in 6 reads, 61 edges" ]; then
+    ok "[WALKWORK] fragments: $frag_got, for 24 fragments under 6 entries"
+else
+    bad "[WALKWORK] fragments: $frag_got, expected 24 files in 6 reads, 61 edges"
+fi
 # The rules the resolution keeps, each against what it gave before the index:
 # the nesting limit of `config ... from`,
 # binding order and delivered slots, and the three refusals of a name.

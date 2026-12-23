@@ -8557,12 +8557,12 @@ typedef struct {
      * `pin` the `sha256 <hex64>` value as written (either case), or NULL
      * for an unpinned line; `written` the whole value as written, path and
      * pin, which is what `--list-source` reports (the row's `value` stays
-     * the path the resolver reads). `digest` is an `include` row's
-     * fragment's SHA-256 over the bytes its parse read (the reach graph's
-     * edge; NULL when the fragment was not read: a cycle). */
+     * the path the resolver reads). `file` is the source an `include` row
+     * names: a fragment, or the entry file itself on a line that includes it
+     * back. */
     const char *pin;
     const char *written;
-    const char *digest;
+    struct RxtSource *file;
 } RxtRow;
 
 /* [DD-13b.W23.4] THE FOUR `#section` RECORD TYPES (format_design §2.24).
@@ -8698,6 +8698,7 @@ size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
                        size_t val);
 
 typedef struct RxtSource RxtSource;
+typedef struct RxtFrags RxtFrags;
 struct RxtSource {
     const char *path;
     RxtRow     *rows;
@@ -8730,13 +8731,20 @@ struct RxtSource {
      * of them. Freed recursively by `pcrec_rxt_source_free`. */
     RxtSource **kids;
     size_t      nkids, kidcap;
-    /* [INLINE-C] stage 3 the `include` fragments this parse READ (one
-     * `RxtSource` per `include` row that was read, owned here and freed
-     * with this source), so a fragment's blocks, its digest and its own
-     * `include` rows all come from the one read whose digest the pin is
-     * checked against (inline_c.md §5.5: one read). */
-    RxtSource **frags;
-    size_t      nfrags, fragcap;
+    /* [INLINE-C] stage 3 the `include` fragments read for this file, each
+     * once (src/parse/rxt_source.c), so a fragment's blocks, its digest and
+     * its own `include` rows all come from the one read whose digest the pin
+     * is checked against (inline_c.md §5.5: one read). Owned here; NULL in a
+     * fragment and in a `lib` file sharing another file's set. */
+    RxtFrags    *frags;
+    bool         failed;       /* its own lines refused; a fragment only */
+    pcrec_error *refusal;      /* that refusal, when it refuses the entry */
+    const char  *real;         /* its real path, once in a reach graph */
+    const struct RxtReach *walked;   /* the reach graph holding its lines */
+    /* the walk in progress over the files: the one this was reached from and
+     * the next row to look at. One walk runs at a time. */
+    RxtSource   *up;
+    size_t       cur;
     /* [INLINE-C] stage 3 SHA-256 of this file's bytes exactly as the parse
      * read them, 64 lowercase hex digits; "" in buffer mode. */
     char        sha256[65];
@@ -8847,7 +8855,8 @@ typedef struct {
     const char *kind;        /* "include" | "lib" */
     const char *pin;         /* as written, or NULL: an unpinned line */
     const char *to, *to_real;
-    const char *digest;      /* NULL: the target was not read (a cycle) */
+    const char *digest;      /* NULL: the target's own lines refused */
+    const struct RxtSource *file;   /* an `include` line's file, or NULL */
 } RxtReachEdge;
 
 typedef struct RxtReach {
@@ -8874,9 +8883,8 @@ const RxtReachEdge *pcrec_rxt_reach_unpinned(const RxtReach *g,
  * length; 0 for the root itself. */
 size_t pcrec_rxt_reach_chain(const RxtReach *g, const char *real,
                              const RxtReachEdge **path, size_t max);
-/* The fragment `real` among the sources `src`'s parse read, or NULL. */
-const RxtSource *pcrec_rxt_frag_by_real(const RxtSource *src,
-                                        const char *real);
+/* The fragment `real` that `g`'s `include` lines reach, or NULL. */
+const RxtSource *pcrec_rxt_frag_by_real(const RxtReach *g, const char *real);
 
 typedef struct RxtDefs {
     const RxtDef *v;

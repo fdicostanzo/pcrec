@@ -3,7 +3,7 @@
 # FRAGMENT's own sub-parse, but the refusal no longer reaches the ENTRY's
 # parse.
 #
-# `src/parse/rxt_source.c`'s `fragment_check` drops the propagation arm:
+# `src/parse/rxt_source.c`'s `read_fragments` drops the propagation arm:
 # every fragment outcome, the fragment rule's refusal included, is treated
 # as leg B's [resolution] class. The entry then parses clean with a bundle
 # in its closure that no resolution stop will ever read — dead text, the
@@ -22,5 +22,7 @@ SAB_COUNT=1
 # arm this plant removes, reached.
 SAB_REACH='"$PCREC" --list-source "$TREE/tests/rxtsource/fixtures/analysis_in_fragment.rxtin"'
 SAB_REACH_EXPECT='analysis_frag_leaf.rxtfrag:3: '"'"'analysis'"'"' is a file-level line in an include fragment'
-SAB_BEFORE='    if (!refused) return 0;'
-SAB_AFTER='    return 0;   /* SABOTAGE S291: the fragment rule is swallowed */'
+SAB_BEFORE='            if (s->refusal) { *err = *s->refusal; rc = -1; break; }
+'
+SAB_AFTER='            /* SABOTAGE S291: the fragment rule is swallowed */
+'

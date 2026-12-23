@@ -877,6 +877,16 @@ refuse "an unpinned include line: the fragment's code is refused" \
     --allow-code=c -o "$R" --include-block "$P3/frag_code.rxt:1" "$P3/i_none.rxt"
 refuse "an include pin that does not match is refused" "sha256 pin mismatch" \
     --allow-code=c -o "$R" --include-block "$P3/frag_code.rxt:1" "$P3/i_bad.rxt"
+# A line that closes an include cycle names a file that was read, so its pin is
+# checked too (K217), as a `lib` line's is.
+printf 'include "cyc2.rxt"\n\npattern a\n' > "$P3/cyc1.rxt"
+printf 'include "cyc1.rxt" sha256 %s\n\npattern b\n' "$zero" > "$P3/cyc2.rxt"
+printf 'include "cyc1.rxt"\n\npattern z\n' > "$P3/i_cyc.rxt"
+refuse "a wrong pin on the line that closes an include cycle is refused" \
+    "include \"cyc1.rxt\": sha256 pin mismatch, the file hashes to $(sha256sum "$P3/cyc1.rxt" | cut -c1-64)" \
+    -o "$R" "$P3/i_cyc.rxt"
+printf 'include "cyc1.rxt"\n\npattern b\n' > "$P3/cyc2.rxt"
+yes_build "an include cycle with no pins still builds" "$P3/i_cyc.rxt"
 refuse "a stale include pin refuses a file-operand build too" "sha256 pin mismatch" \
     -o "$R" "$P3/i_bad.rxt"
 # The corpus's three-file chain with an unpinned middle (S-IC13's witness).
