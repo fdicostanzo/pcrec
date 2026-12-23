@@ -33,6 +33,8 @@ pcrec; outputs are the runs the report cites. Not built or run by `make`.
   movers. (3f ran against the live stage 1+2p build, ref the plain base.)
 - `altnf_rules_gen.py` — writes `tests/altcls/altnf_rules.rxt` from
   libpcre2 10.46 (stage 2b's answer witnesses).
+- `fold_dup_diff.py` — lane eqclassfix's differential: generated lists in which
+  a fold makes two branches equal, merge on and off, against libpcre2.
 - `p2b_work.py` — stage 2b's work census (sets `PCREC_MAX_ALTNF_WORK`).
 - `p2b_work.out` — the work census's run (census-only unbounded build):
   owner peak 831,549 (bench altwide s-4096); lowering peak 750.

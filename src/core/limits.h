@@ -127,6 +127,11 @@
  * by accident. Doubling it is the headroom; nothing a person writes is
  * near it.
  *
+ * IT BOUNDS WHAT IS STORED, NOT THE TIME (K200): computing a state's
+ * transitions is not charged, and a pattern exists that is charged 79,965
+ * elements and compiles for 57 s of CPU. The step memo (`step_target`,
+ * src/ir/dfa.c) is not charged either; its size follows what is stored.
+ *
  * WHAT IT COSTS AT THE CEILING, MEASURED at the boundary rather than
  * extrapolated from a rate: ~216 MB and 0.9 s for the worst refusal
  * (`a{65535}`), ~175 MB and 3.9 s for the most expensive compile that
@@ -247,9 +252,10 @@
  * limit) still reaches the node cap in 0.7 s; depth 18 and up now refuse
  * in ~0.1 s where depth 35 used to hang.
  *
- * The REAL fix is [ENG-BREP]'s counter-K rung, which stops replicating for
- * exactly these shapes. This is the interim guard that makes the failure
- * honest in the meantime.
+ * The product depends on the unroll factor: a repeat of 2 to 7 copies its
+ * body at K = 8 and does not at K = 1. So the count walk RECORDS the first
+ * product past the limit and stops multiplying, the plan refuses it as a SIZE
+ * refusal, and the unroll ladder answers it (K207, docs/spec/limits.md 8.4p1d).
  *
  * [ENG-BREP] PCREC_DEFAULT_UNROLL_K, the COUNTER rung's unroll factor (D47.2;
  * counter-K design note §4.1). One body copy per K iterations plus an

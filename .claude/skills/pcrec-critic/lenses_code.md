@@ -42,12 +42,16 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CPLX-1** For each new or changed loop nest, walk or fixpoint, state its bound (O(n), O(n log n), O(n^2), ...) in pattern length, NFA/DFA states, nodes, subject bytes or corpus size, from the code by file:line, never from intent. A superlinear bound is a FINDING unless the subject names a cap that binds first AND the time at that cap is measured.
 - **CPLX-2** Measure, never estimate: run the path at n, 2n, 4n (a nested-`+` or growth-sweep family reaches NFA-state sizes cheaply) and quote the ratio per doubling (x2 linear, x4 quadratic). One size cannot tell a constant from a slope; a loop that now re-asks a gate always gets three.
 - **CPLX-3** A loop whose only exit is a size bound (`j > n`) where a repeat or fixpoint test would end it sooner is a finding. A DFS that enters a shared node per reference with no visited mark is exponential in the DAG: name the memo or the cap.
-- **CPLX-4** On a C subject, also run the touched compile stage over the growth sweep's largest compiling cells and report CPU seconds.
+- **CPLX-4** On a C subject, also run the touched compile stage over the growth sweep's largest compiling cells and report CPU seconds. When a selection row asks the kit or runs a walk, also measure ONE everyday pattern's compile, BASE against SUBJECT: a repeated question is a constant that no growth sweep shows (r293 C1). When the subject adds a CHARGE to an existing budget, build the input that spends the budget by that charge alone and compare BASE's verdict (r297 F1).
 - **CPLX-5** Staff this lens on a RE-CHECK whose last round predates 2026-11-22, whatever earlier rounds ran: a walk reviewed only for answers is unreviewed for cost.
 - **CPLX-6** The design states a worst case and asks for a witness: the brief quotes that sentence as a sub-question. A fixpoint over a graph the user writes: can a nontrivial component ever reach a NON-refused verdict? If not, the iteration is dead work.
 - **CPLX-7** A memory arm with one cap shows only a floor on the regression it catches: ask for the smallest quadratic term that still passes.
 - **CPLX-8** A claim that a cost is NEW in the subject is tested with an attack built against BASE's algorithm too.
 - **CPLX-9** A fix that gives up earlier is measured on the WHOLE compile, not on the pass: giving up can cost more than finishing.
+- **CPLX-10** Vary the REPEAT around the unit as well as the unit's size: "linear in k" also needs how many times the step runs.
+- **CPLX-11** A function generalised from one item to k is measured on its OLD callers with many items pending, BASE against SUBJECT; a clean byte sweep says nothing about its speed.
+- **CPLX-12** A cap per unit where the user chooses the number of units: state the bound of the SUM, and build the input that keeps each unit just under its cap (r309 F2: 17 KB of pattern, 3.6 GB).
+- **CPLX-13** A cost that depends on the ORDER things are visited in is measured with the order they are DECLARED in changed too (helpers before, after, in between), not only the shape (r310: one graph, x0.30 or x1.87).
 
 ## contract
 
@@ -87,6 +91,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **EMIT-2** A row moves between tables: compare the gate INPUT each walk hands gate_check; plant the contract's opposite and require a refusal.
 - **EMIT-3** A zero-mover unit: cap probes at about 800 compiles and spend the rest READING the equivalence argument. A deletion of fields no kit `.c` reads: a few hundred identity probes, the budget to the check lens's plants.
 - **EMIT-4** A RULED loss or decline is re-measured against BASE, on its own population AND on the one BASE optimised; a with-vs-without census cannot see a regression vs BASE.
+- **EMIT-5** A bounded run in emitted C is probed with a subject of bound + 1, at every entry, under ASan (K224: a crash two months old).
 
 ## trade audit
 
@@ -112,7 +117,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-16** FILTER (reject-only) design: an under-checking plant returns a superset the end-to-end oracle cannot see (the engine re-verifies), so its checker is an EXACT kit-level comparison; COMMON says so. First name the family check's direction (one-sided or exact).
 - **CHECK-17** A generated answer file whose header says every subject shows a defect: run it through that defect's plant BLOCK BY BLOCK.
 - **CHECK-19** A NEW test section OR script: run every tree-wide test-enumerating audit read-only (the TT-9 san manifest, check_shards, the .PHONY and TEST_SECTIONS lists).
-- **CHECK-20** A witness that COUNTS WORK needs a floor beside its ceiling ("few steps" also describes a walk that stopped early) and, for a walk over a machine, a loop of period 2.
+- **CHECK-20** A witness that COUNTS WORK needs a floor beside its ceiling ("few steps" also describes a walk that stopped early) and, for a walk over a machine, a loop of period 2. A case for "take the best of several" has at least two to choose from (r310).
 - **CHECK-21** A fix that BOUNDS REPEATED WORK is measured on cells that were linear BEFORE it, and on the shapes it does not cure, not only on the repaired ones. A give-up budget is not a cost meter: list what it leaves uncharged before pricing work with it.
 - **CHECK-22** A change behind a SELECTION TABLE gets one generated family PER ROW of the table, with reach counted per row (r286 F1: a lost answer on `adaptive` rows was missed by 370,000 comparisons, mostly `clamped`).
 - **CHECK-23** A counter used as a PRICE is checked against a list of every forward read of the metered path and its charge site, repeats that stop short of their minimum included (r286 F2).
@@ -121,6 +126,8 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-26** A witness for "reads only its own X" has at least TWO members per X, or a skip for single members hides the pass (r287 F3).
 - **CHECK-27** A constant that turns one budget's unit into another is attacked on the shape with the largest ratio that still COMPILES, not only on refused shapes (r289 F1).
 - **CHECK-28** A sabotage header names the red LINES, and the critic compares them with the block the header credits (r289 F3).
+- **CHECK-29** Open the mech arm each new row's SAB_SUITES names and find the detecting script in it: a row whose detector no arm runs comes out UNDETECTED (r299 F5).
+- **CHECK-30** A new EDGE KIND or table cell needs a witness per edge: list the cells, plant each (r299 F6: one of three call-context cells had none).
 
 ## house rules
 

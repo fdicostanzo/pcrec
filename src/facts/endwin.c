@@ -121,7 +121,7 @@ static int ew_walk_marked(const Ast *a, const EndMark *em)
             return m;
         }
         case A_CAP:
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
         /* [CLS-TREE] S3: TRANSPARENT to its byte child, which is exactly
          * what sat in this slot before the kind existed, so the walk
          * continues as it did then. */
@@ -311,7 +311,10 @@ static void em_tails(const Ast *a, EmWalk *w)
             a = a->l;
             continue;
         case A_REP:
-            if (a->u.rep.rmax != 1) return;   /* the body re-enters at the mark */
+            /* The body re-enters at the mark. A tail admitted inside a repeat
+             * also breaks the numbering of loop heads that the DFA closure
+             * asserts (`lctx_top`, src/ir/dfa.c). */
+            if (a->u.rep.rmax != 1) return;
             a = a->l;
             continue;
         case A_EOL:
@@ -323,7 +326,7 @@ static void em_tails(const Ast *a, EmWalk *w)
         case A_CTX:
         case A_GSTART:
         case A_KRESET:
-        case A_LOOK:
+        case A_BOOL: case A_LOOK:
         case A_BREF:
         case A_VAR:
         case A_CALLOUT:

@@ -14,12 +14,8 @@ ALTCLS_MERGES 0'
 SAB_REACH_POP='tests/altcls/altnf_rules.rxt|^pattern \(a\)\(\?:ab\|\\1dd\|ad\)$|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    case A_BREF:
-    case A_VAR:
-    case A_CALL:
+SAB_BEFORE='    case KTEXT_ANY:
         return pcrec_ph_wall(0, false, 0, true);'
-SAB_AFTER='    case A_BREF:
-        return pcrec_ph_unit();   /* SABOTAGE S3357 */
-    case A_VAR:
-    case A_CALL:
+SAB_AFTER='    case KTEXT_ANY:
+        if (a->k == A_BREF) return pcrec_ph_unit();   /* SABOTAGE S3357 */
         return pcrec_ph_wall(0, false, 0, true);'

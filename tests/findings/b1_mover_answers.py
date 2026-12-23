@@ -42,7 +42,9 @@ CFG = {"auto": ["--features", "all"], "vm": ["--features", "all", "--engine=vm"]
        "auto-nocaps": ["--features", "all", "--no-captures"],
        "vm-caps": ["--features", "all", "--engine=vm"],
        "vm-nocaps": ["--features", "all", "--engine=vm", "--no-captures"]}
-BENCH = "/Users/fdicostanzo/pcrec-bench/bench/capability/patterns"
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from cls_identity import BENCH_ROOT  # noqa: E402  (the sibling checkout, per box)
+BENCH = os.path.join(BENCH_ROOT, "capability", "patterns")
 
 
 def esc(b):

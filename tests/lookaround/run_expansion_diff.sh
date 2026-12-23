@@ -611,13 +611,40 @@ cnt() { awk -F'\t' -v k="$1" '$1 == k {print $2}' "$PLAN/counts.tsv"; }
 #            p1_patterns 340 -> 353     p2_patterns 448 -> 465
 #            p1_identity  76 -> 79      p2_identity 106 -> 111
 #            p1_lookaround 256 -> 266   p2_lookaround 312 -> 323
-exp_pop="tot_blocks=561 tot_beh=13249 tot_g=104 \
-qual_blocks=353 qual_beh=11378 qual_g=50 \
-q1_blocks=87 q1_cells=0 q2_blocks=87 q2_cells=754 \
-q3_blocks=0 q3_cells=0 q4_blocks=31 q4_cells=1106 \
-q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=3 q7_cells=11 \
-p1_patterns=353 p2_patterns=465 \
-p1_identity=79 p2_identity=111 p1_lookaround=266 p2_lookaround=323"
+#
+# DELTA 7 (K193, lane subsetwide2, every literal re-read from one run of this
+# driver, 2026-12-22): `tests/assertions/step_memo.rxt` adds 8 blocks / 97
+# behavioural cells and no capture-slot cell. The two word-boundary blocks (16
+# cells each) and the `$` block (8) qualify: 3 patterns under each policy, all
+# three with a lookaround. The four lookaround blocks (12 cells each) are Q2's
+# and the `(?m:^)` block (9) is Q4's. The other counts did not move:
+#
+#            tot_blocks 561 -> 569      tot_beh 13249 -> 13346
+#            qual_blocks 353 -> 356     qual_beh 11378 -> 11418
+#            q2 87/754 -> 91/802        q4 31/1106 -> 32/1115
+#            p1_patterns 353 -> 356     p2_patterns 465 -> 468
+#            p1_lookaround 266 -> 269   p2_lookaround 323 -> 326
+#
+# DELTA 8 (K224, lane revend, every literal re-read from one run of this
+# driver, 2026-12-23): `tests/assertions/dead_edge.rxt` adds 90 blocks / 373
+# behavioural cells and no capture-slot cell: 60 blocks (261 cells) qualify, 23
+# (82) are Q2's, 4 (12) Q4's and 3 (18) Q7's. Of the 60 patterns 9 are identity
+# and 51 hold a lookaround. The other counts did not move:
+#
+#            tot_blocks 569 -> 659      tot_beh 13346 -> 13719
+#            qual_blocks 356 -> 416     qual_beh 11418 -> 11679
+#            q2 91/802 -> 114/884       q4 32/1115 -> 36/1127
+#            q7 3/11 -> 6/29
+#            p1_patterns 356 -> 416     p2_patterns 468 -> 532
+#            p1_identity 79 -> 88       p2_identity 111 -> 121
+#            p1_lookaround 269 -> 320   p2_lookaround 326 -> 380
+exp_pop="tot_blocks=659 tot_beh=13719 tot_g=104 \
+qual_blocks=416 qual_beh=11679 qual_g=50 \
+q1_blocks=87 q1_cells=0 q2_blocks=114 q2_cells=884 \
+q3_blocks=0 q3_cells=0 q4_blocks=36 q4_cells=1127 \
+q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=6 q7_cells=29 \
+p1_patterns=416 p2_patterns=532 \
+p1_identity=88 p2_identity=121 p1_lookaround=320 p2_lookaround=380"
 pop_bad=0
 for kv in $exp_pop; do
     k="${kv%%=*}"; want="${kv#*=}"; got="$(cnt "$k")"
@@ -627,7 +654,7 @@ for kv in $exp_pop; do
     fi
 done
 if [ "$pop_bad" -eq 0 ]; then
-    ok "§1 the population: 548 blocks / 13,144 behavioural cells re-counted on HEAD, 340 blocks / 11,273 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 87/754, Q3 0/0, Q4 31/1106, Q5 0/0, Q6 0/0, Q7 3/11) EXACT against design §6.3. No delta"
+    ok "§1 the population: 659 blocks / 13,719 behavioural cells re-counted on HEAD, 416 blocks / 11,679 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 114/884, Q3 0/0, Q4 36/1127, Q5 0/0, Q6 0/0, Q7 6/29) EXACT against the pin above. No delta"
 fi
 # THE IDENTITY ROWS, asserted rather than tolerated. `\A` and `\z` are
 # PRIMITIVES in §6.1, so an occurrence-level substitution of one of them is
@@ -794,13 +821,18 @@ report_policy() {
         ;;
     esac
 }
+pinned() { local kv; for kv in $exp_pop; do [ "${kv%%=*}" = "$1" ] && { echo "${kv#*=}"; return; }; done; echo "no-pin-$1"; }   # one copy of each literal: exp_pop's
+want_policy() {
+    case "$1" in
+        P1)   report_policy P1 "$(pinned p1_patterns)" "$(pinned p1_identity)" "$(pinned p1_lookaround)" ;;
+        P2)   report_policy P2 "$(pinned p2_patterns)" "$(pinned p2_identity)" "$(pinned p2_lookaround)" ;;
+        NONE) report_policy NONE "$(pinned p1_patterns)" "$(pinned p1_patterns)" 0 ;;
+    esac
+}
 case "$POLICY" in
-    all)  report_policy P1 353 79 266
-          report_policy P2 465 111 323
-          report_policy NONE 353 353 0 ;;
-    P1)   report_policy P1 353 79 266 ;;
-    P2)   report_policy P2 465 111 323 ;;
-    none) report_policy NONE 353 353 0 ;;
+    all)  want_policy P1; want_policy P2; want_policy NONE ;;
+    P1|P2) want_policy "$POLICY" ;;
+    none) want_policy NONE ;;
 esac
 
 # ---- the headline, stated once ------------------------------------------

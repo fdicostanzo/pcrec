@@ -23,7 +23,7 @@
 #                   reaches OWNER as CLOUD-DONE like any run, naming the rows.
 #   scripts/cloudrun --suite --owner O [--name N] [--ref REF] [--dry-run]
 #                   the cloud FULL SUITE for one commit: dispatches every kind whose `suite` column is 1 in the kinds table
-#                   (today test, axes, ubsan, asan, mech, recidentity; `bash tests/ci/cloud_kinds.sh suite-kinds`) as one
+#                   (today test, axes, ubsan, asan, mech, recidentity, growth; `bash tests/ci/cloud_kinds.sh suite-kinds`) as one
 #                   run each, all on the SAME resolved commit, branches cloud/O/KIND/N (N default suite-<7-char sha>), one
 #                   ledger row each, and exits; each kind's verdict arrives separately (CLOUD-DONE per kind). A kind that
 #                   cannot be dispatched (branch exists, push failed) is reported and the rest still go (exit 1). It
@@ -31,13 +31,17 @@
 #                   (timing, bench) stay local. Runner slots: each kind has its own max_parallel, so a full suite asks
 #                   for more than Actions' 40 concurrent jobs and GitHub queues the surplus.
 #   scripts/cloudrun --prune [--dry-run]    delete the remote cloud/ branches whose run has a verdict
-#                   (completed, any conclusion); a run still pending/absent keeps its branch
+#                   (completed, any conclusion); a run still pending/absent keeps its branch, and so does a branch
+#                   that is not at the ledger's commit (re-pushed: that commit has no verdict here). Deletions go in
+#                   one push per 100 branches (env PRUNE_BATCH; one pre-push gate run each); only a branch git reports
+#                   deleted is recorded, a refusal is named and exits 1. A branch the remote does not have is counted and
+#                   not recorded (wrong remote?); a remote that lists NO cloud/ branch while some wait is refused (exit 1)
 #   scripts/cloudrun --list                 the ledger, one line per run, with the branch's current state
 #   scripts/cloudrun --verdict BRANCH SHA   `GREEN|RED|INFRA|INFRA-RERUN|PENDING|NONE RUNID CONCLUSION URL` for the run of
 #                   that branch at that commit, from `gh run list` (what queuewatch and --prune ask). A failed run whose
 #                   every failed shard job passed its test step and failed only the artifact UPLOAD (GitHub 5xx;
 #                   tests/ci/cloud_infra.py) is INFRA, not RED: INFRA-RERUN on its first attempt (queuewatch reruns it
-#                   once, below), INFRA once the rerun was infrastructure too.
+#                   once, below), INFRA once the rerun was infrastructure too, NONE when that question got no answer.
 #   scripts/cloudrun --rerun-infra RUNID    `gh run rerun --failed` ONCE: only if the run's latest attempt is 1 and the
 #                   failure is INFRA-shaped; prints RERAN | NOT-RERUN (reason). queuewatch calls it on INFRA-RERUN, so the
 #                   rerun costs no model tokens and no watcher.
@@ -51,7 +55,7 @@
 #                   :: lines` per red shard; CACHE remembers fetched logs (a shard's log is fetched once)
 # Ledger: <box queue dir>/.cloudrun/ledger.tsv (env CLOUDRUN_LEDGER), TSV, append-only:
 #   `R epoch owner kind name branch sha` for a run, `P epoch branch` when pruned.
-# Env: CLOUDRUN_REMOTE (default origin). Pushing a cloud/ branch is the ONLY ref this ever writes;
+# Env: CLOUDRUN_REMOTE (default origin), PRUNE_BATCH. Pushing a cloud/ branch is the ONLY ref this ever writes;
 # it never pushes main or any other ref and never triggers ci.yml (ci.yml runs on PRs and main only).
 # Exit: 0 ok, 1 push/gh failed, 64 usage.
 set -u
@@ -60,9 +64,10 @@ root=$(git -C "$here" rev-parse --show-toplevel 2>/dev/null)
 remote=${CLOUDRUN_REMOTE:-origin}
 . "$here/../tests/lib/timeout_bin.sh" 2>/dev/null; TO=${TIMEOUT_BIN:-timeout}
 ledger=${CLOUDRUN_LEDGER:-}
+PRUNE_BATCH=${PRUNE_BATCH:-100}    # UNMEASURED: branches per delete push
 if [ -z "$ledger" ]; then q=$(bash "$here/boxqueue" path 2>/dev/null); ledger=${q:-${PCREC_TMPDIR:-/var/tmp/pcrec-$(id -un)}}/.cloudrun/ledger.tsv; fi
 usage() { sed -n '2,/^set -u/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 64; }
-die() { echo "cloudrun: $*" >&2; exit "${2:-64}"; }
+die() { echo "cloudrun: $1" >&2; exit "${2:-64}"; }
 
 verdict() { # verdict BRANCH SHA -> `GREEN|RED|INFRA|INFRA-RERUN|PENDING|NONE RUNID CONCLUSION URL`
     local out v rest cls
@@ -84,6 +89,8 @@ print("%s %s %s %s" % ("GREEN" if r["conclusion"] == "success" else "RED", r["da
         case $cls in
             "infra 1") v=INFRA-RERUN ;;
             "infra "*) v=INFRA ;;
+            "red "*|"ok "*) ;;
+            *) echo "NONE - infra-unreadable -"; return 1 ;;
         esac
     fi
     echo "$v $rest"
@@ -136,20 +143,49 @@ list)
     awk -F'\t' '$1 == "P" { p[$3] = 1 } $1 == "R" { r[++n] = $0 } END { for (i = 1; i <= n; i++) { split(r[i], f, "\t"); print f[2], f[3], f[4], f[5], f[6], substr(f[7], 1, 9), (f[6] in p) ? "pruned" : "kept" } }' "$ledger"; exit 0 ;;
 prune)
     [ -f "$ledger" ] || { echo "cloudrun: DONE rc=0 pruned 0 (no ledger)"; exit 0; }
-    n=0 kept=0 rc=0
+    case $PRUNE_BATCH in ''|0*|*[!0-9]*) die "PRUNE_BATCH must be a positive number (got '$PRUNE_BATCH')" ;; esac
+    n=0 kept=0 rc=0 away=0 moved=0 judged=()
     # the newest run row of each branch not yet pruned
     while IFS=$'\t' read -r _ _ _ _ _ br sha; do
         read -r v id concl _ < <(verdict "$br" "$sha")
         case $v in
-            GREEN|RED|INFRA)
-                if [ $dry = 1 ]; then echo "cloudrun: would delete $br ($v run $id $concl)"; n=$((n+1)); continue; fi
-                if "$TO" 60 git -C "$root" push -q "$remote" --delete "$br" 2>/dev/null; then
-                    printf 'P\t%s\t%s\n' "$(date +%s)" "$br" >> "$ledger"; n=$((n+1))
-                else echo "cloudrun: could not delete $br" >&2; rc=1; fi ;;
+            GREEN|RED|INFRA) judged+=("$br"$'\t'"$sha"$'\t'"$v run $id $concl") ;;
             *) kept=$((kept+1)) ;;
         esac
     done < <(awk -F'\t' '$1 == "P" { p[$3] = 1 } $1 == "R" { last[$6] = $0 } END { for (b in last) if (!(b in p)) print last[b] }' "$ledger")
-    echo "cloudrun: DONE rc=$rc pruned $n, kept $kept (no verdict yet)"; exit $rc ;;
+    if [ ${#judged[@]} -gt 0 ]; then
+        # what the remote has NOW, `sha<TAB>refs/heads/..`. An empty answer is not permission to call every branch gone.
+        have=$("$TO" 60 git -C "$root" ls-remote --heads "$remote" 'refs/heads/cloud/*') || die "cannot list the branches of $remote" 1
+        [ -n "$have" ] || die "$remote lists no cloud/ branch but ${#judged[@]} wait to be pruned: wrong remote? nothing deleted" 1
+        del=()    # git arguments, two per branch: the lease and the delete
+        for j in "${judged[@]}"; do
+            IFS=$'\t' read -r br sha what <<<"$j"
+            at=$(awk -v r="refs/heads/$br" '$2 == r { print $1 }' <<<"$have")
+            if [ -z "$at" ]; then away=$((away+1))
+            elif [ "$at" != "$sha" ]; then
+                moved=$((moved+1)); echo "cloudrun: keeping $br: it is at ${at:0:9}, the verdict is for ${sha:0:9}"
+            elif [ $dry = 1 ]; then
+                echo "cloudrun: would delete $br ($what)"; n=$((n+1))
+            else del+=("--force-with-lease=refs/heads/$br:$sha" ":refs/heads/$br"); fi
+        done
+        # ONE push per PRUNE_BATCH branches, so the pre-push gate runs once per batch and not once per branch. Full ref
+        # names (a tag of the same name makes the short one ambiguous); the lease makes git refuse a branch moved
+        # since the listing. git's own per-ref report says what went, also when the push as a whole failed.
+        i=0
+        while [ $i -lt ${#del[@]} ]; do
+            batch=("${del[@]:i:2*PRUNE_BATCH}"); i=$((i+2*PRUNE_BATCH)); went=0
+            # 600 s: the gate's own bound, as for a run's push below
+            out=$("$TO" 600 git -C "$root" push --porcelain "$remote" "${batch[@]}" 2>&1); prc=$?
+            while IFS= read -r br; do printf 'P\t%s\t%s\n' "$(date +%s)" "$br" >> "$ledger"; n=$((n+1)); went=$((went+1))
+            done < <(sed -n $'s|^-\t:refs/heads/\\(.*\\)\t\\[deleted\\]$|\\1|p' <<<"$out")
+            if [ $prc != 0 ] || [ $((2*went)) != ${#batch[@]} ]; then
+                # why: the first refused ref, else git's fatal line, else its last line (a red pre-push gate)
+                why=$(grep -m1 $'^!\t' <<<"$out" || grep -m1 '^fatal:' <<<"$out" || grep -v '^error: failed to push some refs' <<<"$out" | tail -n 1)
+                echo "cloudrun: could not delete $((${#batch[@]}/2 - went)) of $((${#batch[@]}/2)) branch(es) (rc $prc): ${why//$'\t'/ }" >&2; rc=1
+            fi
+        done
+    fi
+    echo "cloudrun: DONE rc=$rc pruned $n, kept $kept (no verdict yet), $moved moved (not at the ledger's commit), $away not on $remote (not recorded)"; exit $rc ;;
 esac
 
 if [ $mode = suite ]; then

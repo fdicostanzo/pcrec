@@ -1,0 +1,85 @@
+--- /var/tmp/pcrec-pcrec/scratch/crit-bool7c/trees/subject/src/ir/dfa.c	2026-12-22 15:29:31.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/crit-bool7c/plants/COORD-memosub/tree/src/ir/dfa.c	2026-12-22 16:28:59.246640893 -0500
+@@ -1403,6 +1403,7 @@
+     bool           spans;      /* [CHECKERS] U7c some checker is a span's */
+     IdTab          pay;        /* the payload table */
+     IdTab          gchk;       /* the `gchk` tuple table (SPARSE, below) */
++    IdTab edits; int *eres; int erescap;
+     /* scratch for one payload or tuple under construction */
+     int           *tmp;
+     int            tmpcap;
+@@ -1533,8 +1534,28 @@
+ /* The payload `pid` becomes after its obligations resolve: each checker
+  * stepped on byte `b` (or, `end`, at the END view, as if it died, §3.4),
+  * `dist` grown by `ages`. -1 = the thread dies. */
++static int pay_resolve0(Prod *pr, int pid, unsigned b, bool end, int ages);
++static int edit_find(Prod *pr, int pid, int op, int arg, bool *isnew)
++{
++    if (pr->edits.tabcap == 0) { int z[3] = { -1, -1, -1 }; idtab_open(&pr->edits, pr->cx, pr->d, false, 0, z, 3); }
++    int v[3] = { pid, op, arg }, was = pr->edits.n, id = idtab_intern(&pr->edits, v, 3);
++    *isnew = pr->edits.n > was;
++    if (id >= pr->erescap) {
++        int nc = pr->erescap ? pr->erescap * 2 : 256;
++        pr->eres = arena_regrow(&pr->cx->arena, pr->eres, (size_t)pr->erescap * sizeof(int), (size_t)nc * sizeof(int));
++        pr->erescap = nc;
++    }
++    return id;
++}
+ static int pay_resolve(Prod *pr, int pid, unsigned b, bool end, int ages)
+ {
++    if (pay_nobl(pr, pid) < 8) return pay_resolve0(pr, pid, b, end, ages);
++    bool nw; int e = edit_find(pr, pid, end ? 1 : 2 + ages, (int)b, &nw);
++    if (nw) { int r = pay_resolve0(pr, pid, b, end, ages); pr->eres[e] = r; }
++    return pr->eres[e];
++}
++static int pay_resolve0(Prod *pr, int pid, unsigned b, bool end, int ages)
++{
+     const int nobl = pay_nobl(pr, pid);
+     prod_tmp(pr, PAY_OBL + 2 * nobl + 2);
+     const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
+@@ -1572,8 +1593,16 @@
+  * view every obligation then resolved as if its checker died. One payload for
+  * the whole list. -1 = the thread dies. O(pending + k): the new members go in
+  * between the pending ones below `c` and the rest, all in checker order. */
++static int pay_add0(Prod *pr, int pid, int c, int k, bool end);
+ static int pay_add(Prod *pr, int pid, int c, int k, bool end)
+ {
++    if (pay_nobl(pr, pid) + k < 8) return pay_add0(pr, pid, c, k, end);
++    bool nw; int e = edit_find(pr, pid, end ? 5 : 4, c, &nw);
++    if (nw) { int r = pay_add0(pr, pid, c, k, end); pr->eres[e] = r; }
++    return pr->eres[e];
++}
++static int pay_add0(Prod *pr, int pid, int c, int k, bool end)
++{
+     const int nobl = pay_nobl(pr, pid);
+     prod_tmp(pr, PAY_OBL + 2 * (nobl + k));
+     const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
+@@ -1586,7 +1615,10 @@
+         n = resolve_into(pr, tmp, n, i, pr->nfa->chks[i].m->start, false);
+         if (n < 0) return -1;
+     }
+-    for (int i = below; i < nobl; i++) n = obl_insert(tmp, n, o[2 * i], o[2 * i + 1]);
++    int own = below;
++    for (; own < nobl && o[2 * own] < c + k; own++) n = obl_insert(tmp, n, o[2 * own], o[2 * own + 1]);
++    memcpy(tmp + 2 * n, o + 2 * own, (size_t)(nobl - own) * 2 * sizeof(int));
++    n += nobl - own;
+     int id = pay_make(pr, n, pay_dist(pr, pid));
+     return end ? pay_end(pr, id) : id;
+ }
+@@ -1598,8 +1630,16 @@
+  * checker does not, and dies (-1) on any other. An `&~` member may be missing
+  * (dropped when its checker died); an `&` member may not, since its checker's
+  * death ends the thread. O(pending + k). */
++static int pay_test0(Prod *pr, int pid, int c, int k);
+ static int pay_test(Prod *pr, int pid, int c, int k)
+ {
++    if (pay_nobl(pr, pid) + k < 8) return pay_test0(pr, pid, c, k);
++    bool nw; int e = edit_find(pr, pid, 6, c, &nw);
++    if (nw) { int r = pay_test0(pr, pid, c, k); pr->eres[e] = r; }
++    return pr->eres[e];
++}
++static int pay_test0(Prod *pr, int pid, int c, int k)
++{
+     const int nobl = pay_nobl(pr, pid);
+     prod_tmp(pr, PAY_OBL + 2 * nobl);
+     const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;

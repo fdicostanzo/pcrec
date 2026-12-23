@@ -180,7 +180,7 @@ static long long go_width(GoWalk *g, const Ast *a);
 static long long go_width_node(GoWalk *g, const Ast *a)
 {
     switch (a->k) {
-    case A_CAP: case A_ATOMIC: case A_WCLASS:
+    case A_CAP: case A_ATOMIC: case A_BOOL: case A_WCLASS:
         return go_width(g, a->l);
     case A_CAT: {
         long long t = 0;
@@ -229,7 +229,7 @@ static long long go_width(GoWalk *g, const Ast *a)
         return 0;
     case A_BREF: case A_VAR:
         return go_var;
-    case A_CAP: case A_ATOMIC: case A_WCLASS: case A_CAT: case A_ALT:
+    case A_CAP: case A_ATOMIC: case A_BOOL: case A_WCLASS: case A_CAT: case A_ALT:
     case A_REP: case A_CALL:
         break;
     }
@@ -330,6 +330,7 @@ static void go_note(GoWalk *g, const Ast *a)
     case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
     case A_VAR: case A_CALL:
         return;   /* a leaf with no pattern-level reason */
+    case A_BOOL:      /* `OPERANDS` */
     case A_WCLASS:
         return;   /* never a `NONE` arm: its byte child is walked (`BODY`) */
     case A_CAP: case A_ATOMIC: case A_LOOK: case A_REP: case A_ALT: case A_CAT:
@@ -362,6 +363,8 @@ static void go_body(GoWalk *g, const Ast *a, long long *so, long long *eo,
         if (!*path && a->u.rep.rmin == 0) *path = PF_GR_UNSET_PATH;
         return;
     }
+    case A_BOOL:
+        return;   /* `OPERANDS`, not `BODY`: `go_visit` places its operands */
     case A_WCLASS:
         /* a wide class's byte child spans the class's own bytes, so it sits
          * at the class's offsets; its width is the child's (`go_width`) */
@@ -409,6 +412,14 @@ static void go_visit(GoWalk *g, const Ast *a, long long so, long long eo,
             continue;
         case PCREC_LIVE_BODY:
             go_body(g, a, &so, &eo, &path, live);
+            a = a->l;
+            continue;
+        /* [CHECKERS] U7b a filter judges the text the left operand took, so
+         * its groups sit at no fixed offset, and a `& ~` one's are unset. */
+        case PCREC_LIVE_OPERANDS:
+            PCREC_FILTER_EACH(f, a)
+                go_visit(g, f->body, go_var, go_var,
+                         f->neg && !path ? PF_GR_UNSET_PATH : path, live);
             a = a->l;
             continue;
         case PCREC_LIVE_SPINE:

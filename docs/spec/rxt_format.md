@@ -144,7 +144,7 @@ token in its scope.
 
 <a id="s1-1-1-p1"></a>[1.1.1¶1] An `include "path"` or `lib "path"` line may end in `sha256 <hex64>`, §1.6¶7's spelling and case rule: the keyword, whitespace, then exactly 64 hexadecimal digits in either case, compared case-insensitively (`lib "net.rxt" sha256 9e37…`). It states the SHA-256 of the named file's bytes. Anything else after the path is refused by value shape. `--list-source` reports the line's value AS WRITTEN, pin included, and verifies nothing.
 
-<a id="s1-1-1-p2"></a>[1.1.1¶2] A pin is verified whenever the file is read for a build (a file-operand compile, `--list-callouts`, `--include-block`), whether or not the file holds code and whether or not `--allow-code` is given: the digest is computed over the same bytes the reader parses, and a mismatch refuses the build, naming the line, the path as written and the digest the file has (`lib "net.rxt": sha256 pin mismatch, the file hashes to <h>; re-inspect it, then update the pin`).
+<a id="s1-1-1-p2"></a>[1.1.1¶2] A pin is verified whenever the file is read for a build (a file-operand compile, `--list-callouts`, `--include-block`), whether or not the file holds code and whether or not `--allow-code` is given, a line that closes an `include` or `lib` cycle included: the digest is computed over the same bytes the reader parses, and a mismatch refuses the build, naming the line, the path as written and the digest the file has (`lib "net.rxt": sha256 pin mismatch, the file hashes to <h>; re-inspect it, then update the pin`).
 
 <a id="s1-1-1-p3"></a>[1.1.1¶3] What a pin buys is trust for REACHED code (`match_api.md` §11.9): embedded code in a file this file reaches through `include`/`lib` lines compiles only when EVERY chain of such lines from the local file to it, through any number of files, carries a pin on every line. A file reached by two chains, one of them unpinned, is refused whichever line comes first; the refusal names the first unpinned line of the first failing chain. A reached file with patterns and no code needs no pin.
 
@@ -227,7 +227,8 @@ this:
   `rx_info.name` (`docs/spec/match_api.md` §6).
 - <a id="s1-3-p11"></a>[1.3¶11] **`features` composes as a UNION** of the target's configs and the
   block's own line, unless the block wrote `features only`, in which case
-  the block's list stands alone. `flags`, `encoding`, `engine` and each
+  the block's list stands alone. The union is the two lists joined, so
+  `none` on either side is refused whenever both sides have a line. `flags`, `encoding`, `engine` and each
   `budget` field are more-specific-wins: the block's value beats the
   configs'. A config-only line (`tune`, `analysis`) composes across
   `from`/`with` by later-wins, and the `pcrec` lines of the composed configs
@@ -481,11 +482,23 @@ off.
   error, not a silent no-op.
 - <a id="s1-5-p5"></a>[1.5¶5] `features <list>` — enabled feature modules for the current block,
   block-scoped: a comma-separated list of module names exactly as
-  `--list-syntax`'s module column spells them, passed to pcrec as
-  `--features <list>`. The harness validates each distinct list once against
+  `--list-syntax`'s module column spells them, or `std1` or `all`
+  (`cli.md` §1.17), passed to pcrec as `--features <list>`. The harness validates each distinct list once against
   a trivially-valid pattern (`pcrec` refuses an unknown module name with
   exit 1, and a `perr` block would otherwise read the typo as its expected
   rejection).
+
+  **ON A BLOCK USED AS A DEFINITION** the line does not choose the modules
+  the definition is read under: the artifact's own list does, for every
+  definition in it. A line that disagrees with that list on a module only
+  its own name enables (`bool-ops`, `pattern_language.md` §7.13) is
+  REFUSED, naming the module, the definition and the definition's own line,
+  whichever of the two names the module, because with that module off its
+  operators are ordinary characters and the definition would match something
+  else in silence. The comparison is with the line alone, `features only`
+  included. A definition without a `features` line, or one that agrees on
+  such modules, composes normally; a module of any other kind that the
+  artifact's list leaves out refuses its construct by name.
 - <a id="s1-5-p6"></a>[1.5¶6] `perr` — asserts that the current pattern fails to compile. A `perr` block
   has no `m`/`n`/etc. lines; the pattern text is the entire test. **`pcrec`
   must exit exactly `1`** — `0` (accepted)

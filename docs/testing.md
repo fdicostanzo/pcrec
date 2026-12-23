@@ -200,9 +200,10 @@ once in `scripts/tmpdir.sh`.
   hard-coded `/tmp/...` paths.
 - Lane scratch is `$PCREC_TMPDIR/scratch/<lane>/`.
 - PRUNE: the queue runner, at each job start, removes entries (the root's
-  children and `scratch/`'s children) older than `PCREC_TMP_PRUNE_DAYS`
-  (UNMEASURED default: 3 days) that hold no recent file and that no process
-  has as cwd or open. Nothing outside the root is touched. Self-test:
+  children and `scratch/`'s children) in which nothing changed (ctime) for
+  `PCREC_TMP_PRUNE_DAYS` (UNMEASURED default: 3 days), that hold no socket file
+  and that no process has as cwd, open or running. An entry it cannot check is
+  kept and said in one line. Nothing outside the root is touched. Self-test:
   `scripts/tests/tmpdir.sh.test`.
 - Claude Code's own task/output files (`/tmp/claude-<uid>`) are not ours.
 
@@ -1314,7 +1315,7 @@ runs more than the kind's `reweight_margin` (UNMEASURED default 25 %) over the p
 
 **[CLOUD-SUITE] D (2026-11-11, lane `cloudmech`): the cloud FULL SUITE, `scripts/cloudrun --suite`.** `scripts/cloudrun --suite --owner O
 [--ref R]` dispatches every kind whose `suite` column is 1 in `tests/ci/cloud_kinds.tsv` (today `test`, `axes`, `ubsan`, `asan`, `mech`,
-`recidentity`) on ONE resolved commit, one run each, branches `cloud/O/KIND/suite-<sha7>`; each kind's verdict arrives as its own
+`recidentity`, and since 2026-12-22 `growth`) on ONE resolved commit, one run each, branches `cloud/O/KIND/suite-<sha7>`; each kind's verdict arrives as its own
 CLOUD-DONE. It is the replacement for the correctness stages of the local battery (`scripts/fullsuite_job.sh` -> `scripts/battery.sh`:
 test, strict, axes, san, alloc, lint, mech, recidentity), which is NOT deleted: it stays the local, box-bound run (timing and bench
 stages never go to the cloud) and the cross-check while the cloud kinds are young. Stage -> cloud mapping: `test` = the `test` kind
@@ -1343,6 +1344,13 @@ group below its cell-count floor (the committed `summary.txt`; re-pin deliberate
 run), 2 = a harness error (a unit raised; the findings row names promise, pattern and flags). It SKIPS loudly when libpcre2 is not
 10.46 (`lib.ORACLE_VERSION`), the version the cells were verified against. `summary.txt` also records how many P9 size-band VM
 answer cells were a give-up (allowed per subject; no floor until the extract states one).
+
+## `make test-span-check` ([CHECKERS] U7c, 2026-12-22) — OPT-IN
+
+The machines of 26,781 programs with `&` and `&~`, built in process (no such program compiles yet), against libpcre2 (each filter through a
+callout) and the design model's Python definition. Eleven families, one pinned count line each (`tests/bool_ops/span_counts.tsv`), then the
+same work one job at a time, whose lines must be equal. `JOBS` sets the workers (default: every core). About 3 minutes at 3 jobs. `make test` runs
+one program in 13 of it, inside `test-bool-ops`. Without libpcre2 it says SKIP. Run it after a change to the checker product in `src/ir/dfa.c`.
 
 ## The atomic landing gate ([M6.4.4], 2026-08-22) — OPT-IN, and its archived result
 
@@ -3035,6 +3043,10 @@ shapes, chosen by invocation count:
   Exit **124** = run timeout, **122** = memory kill, both checked EXACTLY
   (139 is a crash, 137 an external OOM-kill; calling either a timeout sends
   the reader hunting a slow box instead of a bug).
+  A run of the COMPILER has the same ceiling under its own name
+  (`PCRECRUNMEM`, 512m), and `make asan` and `make san` raise that one to 1g:
+  AddressSanitizer keeps up to 256 MB of freed blocks, so a compile of 66 MB
+  can take over 600 there.
 - **The cheap shape** for inner loops running hundreds+ of sub-millisecond
   executions, where watchdog's fixed per-invocation startup cost would
   multiply the loop's runtime: coreutils `timeout "$RUN_SECS"` with the

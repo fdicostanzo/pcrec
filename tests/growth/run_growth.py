@@ -658,7 +658,10 @@ def lib_mode(rn, cells, ladder):
                 n += 1
     ctl = os.path.join(rn.work, "control")
     env = dict(os.environ)
-    env.setdefault("ASAN_OPTIONS", "detect_leaks=1:allocator_may_return_null=1")
+    # intercept_strstr=0: ASan's strstr wrapper takes strlen of the whole rest of the text at EVERY call, so the emitter's
+    # linear find-next loops become (hits x text) here: matrix/lookbehind.plus.second.lit@15 (75 MB emitted) is 11 s without it
+    # and over 300 s CPU with it (2026-12-22), 5 s in a plain build.  `make asan` keeps the wrapper on
+    env.setdefault("ASAN_OPTIONS", "detect_leaks=1:allocator_may_return_null=1:intercept_strstr=0")
     # the driver's progress goes to a LOG that is readable while it runs (a
     # captured pipe showed nothing for 50 minutes on the first run)
     plog = os.path.join(rn.work, "lib-progress.log")        # this run's own work dir (r74 FIXES-1)

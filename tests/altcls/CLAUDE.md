@@ -59,8 +59,8 @@ here because it is worth reading before adding to any of the three:
 - **`altnf_rules.rxt`** — [RUN-POS-SET] stage 2b: the alternation owner's
   rules (M's adjacency rows, P, S, the re-run, the writes and head cases),
   every cell read from libpcre2 10.46 by
-  `docs/dev/lanes/altbuild_evidence/altnf_rules_gen.py` (all `# pcre2-only`).
-  Target of S1888-S1891; S1892/S1893 hit `run_altcls_tests.sh`'s counts.
+  `docs/dev/lanes/altbuild_evidence/altnf_rules_gen.py` (`# pcre2-only`, but
+  for the three r283 blocks and two of r297). Target of S1888-S1891, S4849-S4851 and S4935; S1892/S1893/S4900 hit `run_altcls_tests.sh`'s counts.
 - **`altnf_lookbehind.rxt`** (+ its SPEC `altnf_lookbehind.gen.py`,
   regenerate with `tests/lib/p2gen.py`) — [RUN-POS-SET] x [VLOOKBEHIND]:
   alternations of rule M/P/S shape inside a variable-width lookbehind (the

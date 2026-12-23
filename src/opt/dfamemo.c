@@ -140,7 +140,7 @@ struct DfaMemoEnt {
 
 /* True iff two NFA states are the same state, field by field (a memcmp would
  * also compare the struct's padding, which nothing initializes). An N_CHK's
- * `chk` is not compared, by construction: an NFA holding one
+ * `chk` and `role` are not compared, by construction: an NFA holding one
  * belongs to a build with a non-empty checker list, and such a build bypasses
  * this memo (checkers.md §3.2 item 6), so no two compared states are one. */
 static bool nstate_same(const NState *a, const NState *b)
@@ -211,8 +211,9 @@ static void dfa_copy(Dfa *dst, DState *st, const Dfa *src, Arena *ar)
  * (2): env-gated, writes nothing unless set, no public flag): one line per
  * build naming its site, the interned count before minimization, the
  * elements it charged to the subset counter (which BOTH element budgets
- * read, the auto route's first), the minimized count, and whether the memo
- * answered. The count pins of §3.11 read it. */
+ * read, the auto route's first), the minimized count, the NFA states its
+ * closures visited (`Dfa.walked`; a memo hit prints the first build's), and
+ * whether the memo answered. The count pins of §3.11 read it. */
 static bool trace_on(void)
 {
     const char *e = getenv("PCREC_DFA_BUILD_TRACE");
@@ -264,10 +265,11 @@ static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
     /* [CHECKERS] U3 step 3 (u3): the machine's cells per state, its kind
      * and the attempt's running site-B count, ahead of the outcome word */
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
-            "minimized=%d%s\tncell=%d\topt=%d\tacells=%lld\t%s\n", site->name,
+            "minimized=%d%s\tncell=%d\topt=%d\tacells=%lld\t"
+            "walked=%lld\tlinks=%lld\t%s\n", site->name,
             built_n, charged, d->overflowed ? -1 : d->n, rs,
             d->ncls + (d->island ? d->nchr : 0), (int)site->optional,
-            cx->look_cells,
+            cx->look_cells, d->walked, d->links,
             hit ? "memo=hit" : d->overflowed ? "overflowed" : "built");
 }
 
@@ -306,15 +308,17 @@ static bool checker_kind_ok(NKind k)
 }
 
 /* [CHECKERS] U2b `checker_build` (checkers.md §3.3): the minimized DFA
- * of one lookaround body, SUFFIX form (Σ*·X, the body wrapped by the
- * unanchored loop) for a CONSUMED side and ANCHORED (X) for an UPCOMING one,
- * X read in the host's direction; prune off (membership). Built in the Job's
+ * of one checker's body X, a lookaround's or a span's filter's: SUFFIX form
+ * (Σ*·X, the body wrapped by the unanchored loop) for a CONSUMED side and
+ * ANCHORED (X) for an UPCOMING one and for a SPAN's, X read in the host's
+ * direction; prune off (membership). Built in the Job's
  * scratch (`chknfa`/`chkdfa`, freed by job_cleanup on a refusal) through the
  * direction's `checker` row (mandatory, outside the memo), then copied into
  * the compile's arena, which is what the host build reads. A body outside
  * `product`'s admission (an erased construct, an assertion, a character
- * edge) is an INTERNAL ERROR: no row admits it, so
- * reaching here with one is a skipped admission, never a pattern's fault. */
+ * edge) is an INTERNAL ERROR: no row admits it for a lookaround, and no
+ * tree check for a filter (src/opt/span.c), so reaching here with one is a
+ * skipped admission, never a pattern's fault. */
 static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
                                             const PcrecChk *c, bool reverse)
 {
@@ -328,18 +332,19 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
     lo.look = NFA_LOOK_ERASE;
     /* [CHECKERS] U2e ADMISSION-COPY: the admission was decided ONCE, by the
      * row recorded on the node (a node reaches an `N_CHK` only through a row
-     * whose DFA host is the checker); assert it, never re-decide it */
-    if (!pcrec_look_is_product(cx, c->look))
+     * whose DFA host is the checker); assert it, never re-decide it. A span's
+     * filter ([CHECKERS] U7c) has no such row: its tree check admitted it */
+    if ((ChkSide)c->side != CHK_SPAN && !pcrec_look_is_product(cx, c->owner))
         pcrec_ctx_fail(cx, 0, "internal error: a checker built for a "
                        "lookaround whose lowering row does not host it "
-                       "(pattern offset %zu)", c->look->reg_at);
-    pcrec_build_nfa(cx, c->look->l, bn, reverse, false, &lo, false);
+                       "(pattern offset %zu)", c->owner->reg_at);
+    pcrec_build_nfa(cx, c->body, bn, reverse, false, &lo, false);
     bool ok = bn->erased == 0;
     for (int i = 0; ok && i < bn->n; i++) ok = checker_kind_ok(bn->st[i].k);
     if (!ok)
         pcrec_ctx_fail(cx, 0, "internal error: a checker body outside the "
                        "product's admission (pattern offset %zu)",
-                       c->look->reg_at);
+                       c->owner->reg_at);
     /* [CHECKERS] U2c-3 the body's reach in bytes, from its own NFA before
      * the suffix wrap (the projection's and the priming window's `w_c`) */
     long long bmin, bmax;
@@ -444,7 +449,7 @@ static void look_lb_pass(Ctx *cx, const PcrecBuildSite *site, const Nfa *nfa,
     lo.look = NFA_LOOK_ERASE;
     long long lb = 0;
     for (int i = 0; i < nfa->nchk; i++) {
-        pcrec_build_nfa(cx, nfa->chks[i].look->l, bn, reverse, false, &lo, false);
+        pcrec_build_nfa(cx, nfa->chks[i].body, bn, reverse, false, &lo, false);
         long long bmin, bmax;
         pcrec_width_walk(cx, bn, &bmin, &bmax);
         const long long term = bmin < 0 ? 1 : bmin >= LLONG_MAX - 1 ? LLONG_MAX : bmin + 1;
@@ -503,7 +508,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * match-here and retry machines are three hosts over one Nfa, and a
      * checker is a function of its entry (body, side) and the Nfa's
      * direction, which every host build over that Nfa shares, so the entry
-     * keeps its machine (nfa_chk writes it NULL at each NFA build) and is
+     * keeps its machine (chk_entry writes it NULL at each NFA build) and is
      * built and charged once, not once per host. */
     /* [CHECKERS] U3 step 3 site A, ONCE per attempt (`look_lb_done`): the
      * first MANDATORY build over a checker-bearing NFA of a product-bearing

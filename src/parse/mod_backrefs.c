@@ -669,6 +669,10 @@ static Ast *br_strip_caps(Ast *a, const bool *keep, int nkeep)
                 t->l = br_strip_caps(t->l, keep, nkeep);
             }
             return a;
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) f->body = br_strip_caps(f->body, keep, nkeep);
+            a->l = br_strip_caps(a->l, keep, nkeep);
+            return a;
         }
         return a;
     }

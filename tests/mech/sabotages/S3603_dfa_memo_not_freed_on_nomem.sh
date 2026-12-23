@@ -14,8 +14,8 @@ SAB_DESC="compile_driver's fb-nomem arrival returns without pcrec_dfa_memo_free:
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3603."
 SAB_REACH_POP="tests/core/alloc_check.c|if \\(mm_n\\) _exit\\(6\\);|1"
 SAB_COUNT=1
-SAB_BEFORE='                FIT_TRACE(&cx, rung->name, 0, "fb-nomem");
+SAB_BEFORE='                FIT_TRACE(&cx, fit_rung_of(FIT_PROPAGATE)->name, 0, "fb-nomem");
                 job_cleanup(&cx);
                 pcrec_dfa_memo_free(&dmemo);'
-SAB_AFTER='                FIT_TRACE(&cx, rung->name, 0, "fb-nomem");
+SAB_AFTER='                FIT_TRACE(&cx, fit_rung_of(FIT_PROPAGATE)->name, 0, "fb-nomem");
                 job_cleanup(&cx);   /* SABOTAGE S3603: the memo is not freed */'

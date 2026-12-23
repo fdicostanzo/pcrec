@@ -10,6 +10,19 @@
 #                     [-L FILE] [--] COMMAND [ARG...]
 #   scripts/watchdog -h
 #
+# What is counted and killed: the child's SESSION. The child is started as a
+# session leader, and every poll sums memory and CPU over all processes of that
+# session, whatever process group each is in; a kill signals every group found
+# there (TERM, then KILL after the grace period). One group is not enough: GNU
+# `timeout` without --foreground, run below a shell, moves itself and its command
+# into a new group (`watchdog -- sh -c 'timeout 60 prog; ...'` was neither
+# counted nor killed). NOT covered: a descendant that calls setsid itself leaves
+# the session and is neither counted nor killed.
+# macOS: `ps` there has no usable session id (`sess` is a kernel pointer that
+# prints 0), so that arm takes the child's group, every descendant of it by
+# parent pid, and every member of a group so reached. It also misses a process
+# in another group whose parent has already exited (reparented to pid 1).
+#
 # Why RSS-polling instead of RLIMIT_AS/setrlimit:
 #   RLIMIT_AS caps virtual address space, not resident memory. An ASan (or
 #   MSan) build reserves on the order of tens of terabytes of VA up front as
@@ -70,7 +83,7 @@
 #   122                       watchdog memory (peak-RSS) kill
 #   143 / 130 / 129          watchdog ITSELF got TERM / INT / HUP (e.g. an outer
 #                             watchdog's or `timeout`'s kill): it stops the child's
-#                             group (TERM->KILL) before exiting, so a nested
+#                             session (TERM->KILL) before exiting, so a nested
 #                             watchdog never orphans its child. Verdict
 #                             sigkill-group in the log. (Not covered: KILL of the
 #                             watchdog, which no process can trap.)
@@ -295,13 +308,14 @@ proc_running() {
     fi
 }
 
-# collect_stats PGID: prints "RSS_KB CPU_TICKS" summed over every process
-# whose process group is PGID. Best-effort: entries that vanish mid-scan
-# (race with process exit) are silently skipped rather than treated as an
-# error, on both platforms.
+# collect_stats SID: prints "RSS_KB CPU_TICKS GROUPS" summed over every process
+# of the child's session SID (the child's pid). GROUPS is the comma-separated
+# process groups that still have a live (non-zombie) member, empty if none.
+# Best-effort: entries that vanish mid-scan (race with process exit) are silently
+# skipped rather than treated as an error, on both platforms.
 collect_stats() {
     if [ "$_WD_HAVE_PROC" -eq 1 ]; then
-        local pgid="$1" rss_kb=0 ticks=0
+        local sid="$1" rss_kb=0 ticks=0 groups=""
         local statfile pid line rest state ppid pgrp session tty tpgid flags \
               minflt cminflt majflt cmajflt utime stime
         for statfile in /proc/[0-9]*/stat; do
@@ -311,7 +325,13 @@ collect_stats() {
             rest="${line##*) }"
             read -r state ppid pgrp session tty tpgid flags minflt cminflt \
                     majflt cmajflt utime stime _rest <<<"$rest"
-            [ "$pgrp" = "$pgid" ] || continue
+            [ "$session" = "$sid" ] || continue
+            if [ "$state" != "Z" ]; then
+                case ",$groups," in
+                    *",$pgrp,"*) ;;
+                    *) groups="${groups:+$groups,}$pgrp" ;;
+                esac
+            fi
             pid="${statfile#/proc/}"
             pid="${pid%/stat}"
             ticks=$(( ticks + utime + stime ))
@@ -327,12 +347,16 @@ collect_stats() {
                 done < "/proc/$pid/status"
             } 2>/dev/null
         done
-        printf '%s %s\n' "$rss_kb" "$ticks"
+        printf '%s %s %s\n' "$rss_kb" "$ticks" "$groups"
     else
         # darwin: no /proc, so this is one `ps` call for the WHOLE box
         # (never one per process — that would be the same per-call-
         # subprocess cost tests/lib/timeout_bin.sh's own header measured
         # and rejected for `timeout`) filtered and summed in one awk pass.
+        # Selection (see the header): the child's group, its descendants by
+        # ppid, and every member of a group reached that way. Nothing is
+        # seeded by pid: before the child has called setsid it is still in
+        # OUR group, which must never be selected.
         # `rss` is already kB in BSD ps's own units (no clock-tick/getconf
         # dance needed there); `cputime` is `[[dd-]hh:]mm:ss[.ss]` and is
         # parsed into seconds, then reported as TICKS at $clk_tck (== 100
@@ -340,23 +364,57 @@ collect_stats() {
         # every caller below — which divides by $clk_tck to get seconds —
         # reads an identical unit regardless of platform.
         local pgid="$1"
-        ps -axo pgid=,rss=,cputime= 2>/dev/null | awk -v pg="$pgid" -v tck="$clk_tck" '
-            $1 != pg { next }
-            {
-                rss_sum += $2
-                t = $3
-                days = 0; rest = t
-                if (index(t, "-") > 0) { split(t, da, "-"); days = da[1] + 0; rest = da[2] }
-                n = split(rest, p, ":")
-                secs  = p[n] + 0
-                mins  = (n >= 2) ? p[n-1] + 0 : 0
-                hours = (n >= 3) ? p[n-2] + 0 : 0
-                cpu_sum += days*86400 + hours*3600 + mins*60 + secs
+        ps -axo pid=,ppid=,pgid=,stat=,rss=,cputime= 2>/dev/null | awk -v pg="$pgid" -v tck="$clk_tck" '
+            { n++; pid[n] = $1; ppid[n] = $2; grp[n] = $3; st[n] = $4; rss[n] = $5; cpu[n] = $6 }
+            END {
+                ingrp[pg] = 1
+                do {
+                    more = 0
+                    for (i = 1; i <= n; i++) {
+                        if (sel[i] || !((grp[i] in ingrp) || (ppid[i] in insel))) continue
+                        sel[i] = 1; insel[pid[i]] = 1; ingrp[grp[i]] = 1; more = 1
+                    }
+                } while (more)
+                for (i = 1; i <= n; i++) {
+                    if (!sel[i]) continue
+                    rss_sum += rss[i]
+                    if (st[i] !~ /^Z/ && !(grp[i] in live)) {
+                        live[grp[i]] = 1
+                        list = list (list == "" ? "" : ",") grp[i]
+                    }
+                    t = cpu[i]
+                    days = 0; rest = t
+                    if (index(t, "-") > 0) { split(t, da, "-"); days = da[1] + 0; rest = da[2] }
+                    k = split(rest, p, ":")
+                    secs  = p[k] + 0
+                    mins  = (k >= 2) ? p[k-1] + 0 : 0
+                    hours = (k >= 3) ? p[k-2] + 0 : 0
+                    cpu_sum += days*86400 + hours*3600 + mins*60 + secs
+                }
+                printf "%d %d %s\n", rss_sum + 0, (cpu_sum * tck) + 0.5, list
             }
-            END { printf "%d %d\n", rss_sum + 0, (cpu_sum * tck) + 0.5 }
         '
     fi
 }
+
+# sample: one collect_stats pass into rss/ticks/groups and the two peaks.
+sample() {
+    read -r rss ticks groups <<<"$(collect_stats "$pgid")"
+    [ "${rss:-0}" -gt "$peak_rss_kb" ] && peak_rss_kb="$rss"
+    [ "${ticks:-0}" -gt "$peak_cpu_ticks" ] && peak_cpu_ticks="$ticks"
+}
+
+# signal_session SIG: signal the child's own group and every group the last
+# sample found in its session. A group id of 0 or 1 is never signalled.
+signal_session() {
+    local g
+    for g in "$pgid" ${groups//,/ }; do
+        [ "$g" -gt 1 ] && kill "-$1" -- "-$g" 2>/dev/null
+    done
+}
+
+# session_live: the child, or any member of its session, is still running.
+session_live() { [ -n "$groups" ] || proc_running "$child_pid"; }
 
 # sq_quote STRING: single-quote-escape STRING for a one-line, shell-parseable
 # log field (newlines flattened to spaces first).
@@ -382,7 +440,7 @@ now_epoch() { date +%s.%N; }
 # reaches it, and it would be reparented to init and run on (2026-12-05: a
 # looping `drv` behind a nested gen_run lived 3.6 h in /tmp). The handler only
 # records the signal; the poll loop below turns it into the usual TERM->KILL of
-# the child's group, one log line, and exit 128+N.
+# the child's session, one log line, and exit 128+N.
 got_sig=""
 trap 'got_sig=TERM' TERM
 trap 'got_sig=INT' INT
@@ -407,18 +465,17 @@ exec 3>&2 2>/dev/null
 start_epoch="$(now_epoch)"
 peak_rss_kb=0
 peak_cpu_ticks=0
+groups=""
 verdict="ok"
 breach=""
 
 while :; do
     if [ -n "$got_sig" ]; then
         verdict="sigkill-group"
-        breach="watchdog itself received SIG${got_sig}; stopping the child's group"
+        breach="watchdog itself received SIG${got_sig}; stopping the child's session"
         break
     fi
-    read -r rss ticks <<<"$(collect_stats "$pgid")"
-    [ "${rss:-0}" -gt "$peak_rss_kb" ] && peak_rss_kb="$rss"
-    [ "${ticks:-0}" -gt "$peak_cpu_ticks" ] && peak_cpu_ticks="$ticks"
+    sample
 
     proc_running "$child_pid" || break
 
@@ -449,19 +506,17 @@ done
 exit_code=""
 
 if [ -n "$breach" ]; then
-    kill -TERM "-$pgid" 2>/dev/null
+    sample   # the groups as they are now
+    signal_session TERM
 
     waited="0"
-    while proc_running "$child_pid" && awk -v w="$waited" -v g="$grace_secs" 'BEGIN{exit !(w<g)}'; do
+    while session_live && awk -v w="$waited" -v g="$grace_secs" 'BEGIN{exit !(w<g)}'; do
         sleep "$interval_secs"
-        read -r rss ticks <<<"$(collect_stats "$pgid")"
-        [ "${rss:-0}" -gt "$peak_rss_kb" ] && peak_rss_kb="$rss"
-        [ "${ticks:-0}" -gt "$peak_cpu_ticks" ] && peak_cpu_ticks="$ticks"
+        sample
         waited="$(awk -v w="$waited" -v s="$interval_secs" 'BEGIN{printf "%.3f", w+s}')"
     done
-    if proc_running "$child_pid"; then
-        kill -KILL "-$pgid" 2>/dev/null
-    fi
+    sample
+    session_live && signal_session KILL
 
     wait "$child_pid" 2>/dev/null
     printf '%s: %s: %s (TERM->KILL), peak rss %s kB\n' "$prog" "$label" "$breach" "$peak_rss_kb" >&3

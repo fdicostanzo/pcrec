@@ -173,6 +173,9 @@ static Ast *altcls_walk(Ctx *cx, Ast *a)
      * would be defensible and is [ENG-CUT]'s analysis, not this pass's. */
     case A_ATOMIC:
         return a;
+    /* [CHECKERS] U7b left alone, as an atomic group is: a missed merge. */
+    case A_BOOL:
+        return a;
     }
     return a;   /* unreachable under -Wswitch (make strict); mrl.c's rule */
 }

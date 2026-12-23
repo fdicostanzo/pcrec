@@ -114,6 +114,7 @@ PCREC_MAX_VM_REPLICATION_PRODUCT
 PCREC_DEFAULT_UNROLL_K
 PCREC_MAX_POSSESS_POSITIONS
 PCREC_MAX_POSS_REF_DEPTH
+PCREC_MAX_POSS_GATES
 PCREC_MAX_REVDET_BODY_GROUPS
 PCREC_MAX_ALTCLS_FACTOR_DEPTH
 PCREC_MAX_REPEAT
@@ -182,8 +183,8 @@ RXT_FROM_NEST_MAX
 EOF
 )"
 
-if [ "$n" -eq 83 ] && [ "$NAMES" = "$EXPECT_NAMES" ]; then   # 83 at [CHECKERS] U3 step 3 (PCREC_MAX_LOOKAROUND_DFA_CELLS, the lookaround DFA's cells budget, D206); 82 at [COVER-CAP] stage 2 (PCREC_DEFAULT_WINDOW_SEARCH_WIDTH, cover_cap.md §11.2); 81 at [COVER-CAP] stage 1 (the span slice's subset budget retired with the slice, cover_cap.md §3.1); 82 at R-38 K38-2 (PCREC_MAX_REQ_RUN_EMIT retired, span_runs_sheet.md §4.3; restored to the count by lane k382m); 82 at the [RUN-POS-SET] catch-up merge (lane altcatch): both sides took 78 -> 80 with different rows, git kept the shared LA_* pair once; 84 at [UCP] U3 (PCREC_MAX_CHAR_STEP_SETS, PCREC_MAX_CHAR_STEP_ATOMS); 83 at review r4 ucpu3 RULES-9 (PCREC_UCP_NARROW_MAX_INTERVALS retired: every UCP set compiles, the knee routed nothing)
-    ok "[count] --list-limits reports all 83 named rows, exactly the manifest this script carries"
+if [ "$n" -eq 84 ] && [ "$NAMES" = "$EXPECT_NAMES" ]; then   # 84 at K206 (PCREC_MAX_POSS_GATES); 83 at [CHECKERS] U3 step 3 (PCREC_MAX_LOOKAROUND_DFA_CELLS, the lookaround DFA's cells budget, D206); 82 at [COVER-CAP] stage 2 (PCREC_DEFAULT_WINDOW_SEARCH_WIDTH, cover_cap.md §11.2); 81 at [COVER-CAP] stage 1 (the span slice's subset budget retired with the slice, cover_cap.md §3.1); 82 at R-38 K38-2 (PCREC_MAX_REQ_RUN_EMIT retired, span_runs_sheet.md §4.3; restored to the count by lane k382m); 82 at the [RUN-POS-SET] catch-up merge (lane altcatch): both sides took 78 -> 80 with different rows, git kept the shared LA_* pair once; 84 at [UCP] U3 (PCREC_MAX_CHAR_STEP_SETS, PCREC_MAX_CHAR_STEP_ATOMS); 83 at review r4 ucpu3 RULES-9 (PCREC_UCP_NARROW_MAX_INTERVALS retired: every UCP set compiles, the knee routed nothing)
+    ok "[count] --list-limits reports all 84 named rows, exactly the manifest this script carries"
 else
     bad "[count] --list-limits reports $n row(s); manifest mismatch — a row was added, removed or renamed. Diff:"
     diff <(printf '%s\n' "$EXPECT_NAMES") <(printf '%s\n' "$NAMES") >&2 || true
@@ -334,9 +335,6 @@ done <<< "$anchored"
 #     argument at the constant ("the arithmetic must be right where nobody
 #     is watching"); unreachable on anything pcrec compiles today, and not
 #     a bound on what pcrec accepts/rejects/promises
-#   SELECT_MAX_ROUNDS (select_engine.c) — a bounded-loop iteration cap with a
-#     from-day-one-bound argument at the loop itself (src/core/NOTES.md's
-#     [SEL-1] section), not a value a pattern can be measured against
 #   PCREC_WSTMT_POS, PCREC_WSTMT_REACH (src/gen/memfn_sites.h, [COVER-CAP]
 #     stage 2) -- pcrec's construction bounds on its non-cover window
 #     statements, a seam invariant between pcrec and the memfn kit asserted
@@ -358,6 +356,12 @@ done <<< "$anchored"
 #     cursor: nothing nearer is skipped, nothing farther is read), so the
 #     context is only shorter, the same sound omission, argued at the
 #     constant (review r258 F1: the first build dropped the pushed item)
+#   ANF_READS_PER_UNIT (src/opt/altnf.c) -- a PRICE, not a bound: how many
+#     branches a merge pass reads for one unit of PCREC_MAX_ALTNF_WORK, which
+#     is the row a pattern is measured against; derived at the constant. With
+#     it ANF_PASS_READS, a pass's own cost in the same coin, and
+#     ANF_COUNTS_PER_READ, how many branches a plain count steps over
+#     for the price of one such read
 #   (C_MEMCHR, C_BITMAP, C_VERIFY, C_ENTER, C_MISPRED, MATERIAL_NUM and
 #     MATERIAL_DEN, src/opt/prefix_k.c's cost model, left this list with that
 #     file at D172 S2 commit 6: the selection is the memfn kit's, its
@@ -377,6 +381,12 @@ done <<< "$anchored"
 #     `_DEFAULT`/`_NONE` budget pairs, which are 0/-1 request codes meaning
 #     "use the compiled-in default" / "no budget"; the real defaults are
 #     VM_DEFAULT_STEP_BUDGET / VM_DEFAULT_WORK_BUDGET, both IN the table
+#   THE MEMOS' SIZE (dfa.c, the step memo and the payload edits): MEMO_SHARE,
+#     a memo's share of the elements its machine holds, and MEMO_FREE, the size
+#     always allowed. They move compile time and memory; neither the machine
+#     nor what the element budgets are charged reads them, so no outcome does
+#   THE PAYLOAD-EDIT MEMO (dfa.c): PAY_EDIT_MIN, the members from which a step
+#     is remembered. The same kind: compile time and memory, no outcome
 #   SCHEMA VERSIONS: PCREC_RXT_WAVE_BUILT (internal.h),
 #     PCREC_ARTIFACT_ABI (emit_dfa.c, [EMIT-VERB] rider, D112 item 2 — the
 #     emitted artifact's abi digit, one value shared by the two sites that
@@ -384,6 +394,8 @@ done <<< "$anchored"
 #     own initializer)
 #   THE FOURTH KIND — CARDINALITIES AND ORDINALS whose enum the (ii) rule
 #     re-armed: VM_NRUNG (how many rungs exist, i.e. an array's length),
+#     PAGE_SLOTS (src/gen/clskit.c, K212: a hash table's length, twice the
+#     2 * max_k = 128 masks one section can put in it; it refuses nothing),
 #     SDR_NONE/SDR_NO_ANCHORED/SDR_NO_PREMUL/SDR_NO_PREFILTER/SDR_MAX (the drop
 #     ladder's rung ordinals plus its own highest-rung marker, which is what makes the enum
 #     non-ordinal), TRIE_ENABLED (a 0/1 BUILD SWITCH, not a magnitude), and
@@ -474,10 +486,12 @@ done <<< "$anchored"
 #     (compile.c) is the harness lever's one plain re-emission, a term of the
 #     attempt bound's own arithmetic. Neither is measured against a pattern
 #     or a subject.
-#     K151 adds two: COMPILE_AGAIN (compile.c) is a return code, and
-#     VM_RESTORE_MIN_CODE (emit_vm.c) is the shortest length of one emitted
+#     K151 adds one: VM_RESTORE_MIN_CODE (emit_vm.c) is the shortest length of one emitted
 #     line, a fact of the emitter that `vm_region` checks where it writes the
 #     line. The bound it feeds is the emitted-code limit's own row.
+#     r294 F1 adds one: VM_COST_MOST (emit_vm.c) is where the arithmetic of a
+#     capacity stops instead of wrapping; every capacity an artifact declares
+#     is clamped far below it, so no pattern is refused or changed by it.
 #   A NINTH KIND — A TERM OF A COST MODEL BETWEEN ANSWER-IDENTICAL FORMS:
 #     LMWALK_K_HIT_UNMEASURED (src/gen/lmwalk.c, [LANDWALK] stage 1): the
 #     constant cost the landmark walk's rarity row charges each landmark hit
@@ -604,14 +618,20 @@ VM_MAX_STRIDE
 VM_FAST_TIER_BYTES
 VM_FAST_TIER_MIN
 VM_MRL_DYN_MAX
-SELECT_MAX_ROUNDS
 PCREC_WSTMT_POS
 PCREC_WSTMT_REACH
 PCREC_LC_MAX_BACK
 PCREC_LC_MAX_ALIGN_UNMEASURED
-LC_STACK"
+LC_STACK
+ANF_READS_PER_UNIT
+ANF_PASS_READS
+ANF_COUNTS_PER_READ"
 
 NONLIMIT_ALLOWLIST="PREMUL_DEAD
+PAGE_SLOTS
+MEMO_SHARE
+MEMO_FREE
+PAY_EDIT_MIN
 REG_SEL_ANY
 PCREC_DFA_DEAD
 ISL_SET_NONE
@@ -663,8 +683,8 @@ PCREC_PART_NEED_VALID_UPTO
 PCREC_PART_ROLE_MAX
 PCREC_COMP_MAXPARTS
 COMP_LEVER_ATTEMPTS
-COMPILE_AGAIN
 VM_RESTORE_MIN_CODE
+VM_COST_MOST
 LMWALK_K_HIT_UNMEASURED
 KS_MEAS_MAX
 PCREC_UCD_NS_BARE

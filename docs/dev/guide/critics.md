@@ -396,3 +396,23 @@ Rounds r266 and r268 to r274 (2026-12-21; accepted 2026-12-21, manager). The rul
 - **A comparison of states says where the compared stretch begins** (SIM-8).
 - **A generated answer file is checked against its defect's plant block by block** (CHECK-17).
 - **Make the rare path cheap to reach:** limits compiled down, the rule forced open, a throwaway prototype (SC-8, AR-4, FIRST-5).
+
+2026-12-22, r293 keep-code (manager): **a plant that is green on every suite gets a corpus sweep, subject against plant**: if no byte moves, the planted branch is dead or covered, and the finding is about the branch, not the check. **A new row in a first-match table that asks a priced question: count how often the table is walked, and whether the row before it asked the same.** A design that rejects a form because of one of its parts says which part cost it.
+
+2026-12-22, r294 ledger-code (manager): **when one count is made to saturate, list every number multiplied down the same nest and overflow each one**: the slot count saturated and the frame capacity beside it wrapped to 1 (F1). **"This limit is now answered" is asked of the limit's aliases too** (F5).
+
+2026-12-22, r296 bool7a-code (manager): **a check over a table with a per-route column counts the (row, route) cells a user can reach, not the rows** (F1). **When two predicates agree today and one will widen, the narrow one states its own condition and the wide one is built on it** (F2). **A critic runs a script by its path, never `bash script`**: several in scripts/ are python, and one such call left an empty file in the main tree.
+
+2026-12-22, r297 eqclass-code (manager): **a new charge on an old budget can refuse what compiled before: build the input that spends the budget by that charge alone, and compare the base's verdict** (F1). **A bound that says "of m different items" names the step that keeps them different** (F2: it ran once, and folds undid it). **A ratio check whose two sides are both counted by the code under test cannot see them rise together** (F4).
+
+2026-12-22, r298 bool7b-code (manager): **a record that names a tree node is re-derived by every later pass that copies or drops nodes** (F4). **While a refusal hides a feature, its tests compare trees, not texts: the refusal reads the same whether the tree is right or wrong** (F8), and the round gets a second build with that refusal opened.
+
+2026-12-22, r299 possquad-code (manager): **a loop turned inside out keeps the old early exit: measure it with the OUTER set empty and the inner one full** (F1: 7x slower where the base did nothing). **"Nothing within the limits reaches this" counts what is written but never emitted, a `{0}` body or a DEFINE** (F4). A fix for "work repeated per enclosing loop" asks the question of EVERY item the walk visits, not of the one in the report (F2, F3).
+
+2026-12-22, r300 bool7c-code (manager): **a function that learns to take k items is timed on the callers that pass one, with many pending** (F1: 1.7x slower, 0 changed bytes). **"Linear in k" is half a bound: the other half is how often the step runs** (F2: a repeat around k filters). **When a new record can be deduplicated, plant the loss of the duplicate test and pin a state count** (F8).
+
+2026-12-22, r301 smallfix-code (manager): **replacing a scan by a search is timed on lists of ONE item too**: the common case paid two calls for one compare (2.1x). **When the inner loop will not get cheaper, count how often it is given the same input** (the search judged one identical subject per pair of branches: x40).
+
+2026-12-23, r308 slowwalks-code (manager): **a change that lets several readers share one array needs a test with two readers and a checked answer**; step counts cannot see a wrong share. **A memo kept only when the walk succeeds leaves the give-up path at the old cost: measure the shape that gives up** (a reference inside a group of its own name). **A zero-mover sweep also counts the corpus patterns that REACH the changed fact**; at reach 0 it is no evidence, and is reported so. Setup: suites run on plants get a short TMPDIR, since a 256-byte message is cut under a long one.
+
+2026-12-23, r311 revend-code (manager): **a rule that accepts a predicate as a guard is tried with that predicate ALONE when it is true of more than the thing guarded** (`is_stop` is true at the dead state and at a head: the rule passed a compiler with the dead test removed).

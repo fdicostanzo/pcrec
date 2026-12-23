@@ -232,7 +232,9 @@ static void code_undef_live(Ctx *cx, StrBuf *c)
                         mac = m;
                         cap = nc;
                     }
-                    mac[nmac++] = (Mac){ nm, n, false };
+                    /* a copy: the appends below may move `c`'s text */
+                    mac[nmac++] = (Mac){
+                        pcrec_sb_fragf(&cx->arena, "%.*s", (int)n, nm), n, false };
                 }
                 if (n) mac[k].live = def == 6;
             }

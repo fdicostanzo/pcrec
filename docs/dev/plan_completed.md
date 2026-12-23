@@ -6873,6 +6873,23 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   next: none
   refs: scripts/tests/emit_sweep.py.test (csweep); D48; docs/dev/lanes/sweeppar_report.md
 
+## Completed 2026-12-22 (lane toolrows)
+
+- [CENSUS-BENCH-ROOT] STATE:completed — cls_identity.py BENCH_ROOT is the Mac path: the census skips bench here
+  completed: 2026-12-22 lane toolrows
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-22): lane toolrows: DONE: the root is the sibling of the main checkout, per box; bench triples 0 -> 1,500 here. No tests/resource compile-time witness added (that is the cost work, not the path)
+  next: none
+  refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+
+- [SWEEP-HASH-PATTERNS] STATE:completed — emit_sweep drops pattern lines starting with `#`: a population nobody counts
+  completed: 2026-12-22 lanes toolrows and toolrowsfix: the writer escapes a leading `#` or space, the reader says how many lines it skipped
+  filed: 2026-12-21 lane rowclose, split from [REQ-EMPTYCAT] (lane identfix 2026-11-09)
+  status (2026-12-22): DONE. The refusal on a differing skipped count is dropped (ruling on review r285): no patterns file declares a count to differ from, and the reader says it
+  next: none
+  refs: scripts/emit_sweep.py; docs/dev/reviews/2026-12-22-r285-toolrows-code.md; docs/dev/learnings.md §3; [REQ-EMPTYCAT] (closed parent, plan_completed.md)
+  Known remainder (r285 TOOL-13): an EMPTY pattern still cannot be written to a patterns file; it reads back as a blank line, which is counted. 9,743 of 9,744 patterns round-trip; the vocabulary has no spelling for the empty one.
+
 ## Completed 2026-12-22 (lane quadwalkfix)
 
 - [COVER-WALK-QUAD] STATE:completed — cc_width/kn_walk in known.c quadratic on repeated .*a
@@ -6899,3 +6916,29 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   status (2026-12-22): DONE with [KSET-QUAD] (lane quadwalk), no separate build
   next: none
   refs: known_issues K159; src/facts/kset.c; [K159-PLUS-SUPERLINEAR]; [GROWTH-SWEEP]; review r81 COMPLEXITY-3 (unlocks: a shared memoized frontier sequence for the kset + width walks, an emitted-size pre-check before E3 facts)
+
+- [CPSET-ADD-QUAD] STATE:completed — pcrec_cpset_add is quadratic or worse on large utf8 alternations of single letters
+  filed: 2026-12-22 manager, review r282 F11
+  status (2026-12-22): BUILT on lane/cpset: one search and one splice for every set operation, a copy into an empty set; 1000/2000/4000 letters 1.43/10.9/86.1 G -> 0.05/0.07/0.12 G instructions; witness tests/resource 1f, S4881-S4886
+  status (2026-12-22): DONE, landed with lane/cpset2; reviews r292 and its fixes
+  next: none
+  refs: docs/dev/lanes/cpset_report.md; docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [K160-ALTNF-CUBIC]
+
+- [K160-ALTNF-CUBIC] STATE:completed — pcrec_altnf's class fold is about cubic in single-char alternatives; budget never binds
+  filed: 2026-11-22 lane k159r81, from review r81 COMPLEXITY-2
+  status (2026-11-22): filed; nothing built. N distinct 4-byte characters, -e utf8: 0.61/3.38/24.2 s at 2000/4000/8000; the budget misses its own dominant term (K35 shape, a population nobody counts)
+  status (2026-12-22): DONE with [CPSET-ADD-QUAD], no separate build: 24.2 s to 0.22 s at 8,000 letters; the memory left is K211
+  next: none
+  refs: known_issues K160; src/gen/altnf.c; [GROWTH-SWEEP]; docs/dev/reviews/2026-11-22-r81-k159fix.md
+
+- [FACTS-POSMASS] STATE:completed — the necessary-run walk rescans the same position sets for every byte of a long literal
+  filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+  status (2026-12-22): DONE, landed with lane/posmass2, reviewed: the cost was linear, about 1.15M instructions a byte; each position set is now scanned once per walk (a varied 16,384-byte literal under `--engine=vm`: 18,650M -> 819M)
+  next: none
+  refs: docs/dev/lanes/posmass_report.md; docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [QUEUEWATCH-RESCAN] STATE:completed — the queue watcher re-reads the whole queue log with forks per line
+  filed: 2026-12-23 main, found when the timing job could not see a quiet box
+  status (2026-12-23): LANDED (merge 6ab45aeac, lane watchfix): a quiet poll 51 s and 110,900 processes -> 0.2 s and 25; 4,182 live events identical
+  next: none
+  refs: scripts/queuewatch `lifecycle`; scripts/queuemon; tests of queuewatch
+  Measured: queue.log 20.8 MB, 173,761 lines, 4,910 START/END lines; about 3,500 new processes a second, one core all the time, load held near 2 (the timing job's quiet test is load < 2).

@@ -632,6 +632,7 @@ memb m_twin  1 'x(?:ea|fb|ga)y'      'rule M folds ea|ga to [eg]a; the island re
 memb m_cat   1 'x(?:cat|cot|dog)y'   'the fold [ao] must not shrink the chain the size row compares with'
 memb m_utf8  1 'x(?:[éà]|q2|r3)y'    'a wide class merged by the lowering, read through' -e utf8
 memb m_utf8b 1 'x(?:éa|èb|ça)y'      'the utf8 twin' -e utf8
+memb m_grown 1 '2yd|4yd|[13]xa|[246]ya|[246]y[ce]|[13]x[ce]|1xb|[24]yg|3xb' 'a class that grows on from another keeps the count of the branches it stands for (review r303 FOLD-4)'
 
 echo
 echo "island structural checks: $pass passed, $fail failed"

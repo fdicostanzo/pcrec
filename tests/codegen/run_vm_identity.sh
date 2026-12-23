@@ -371,8 +371,14 @@ fi
 # lane code both stamp `RX_ENGINE "vm"`, `RX_ENGINE_WHY "dfa overflowed:
 # >32000 states at pattern offset 0"` on that pattern, identically -- the
 # compiler did not move, the corpus gained a witness.
-if [ "$dfafallback" -eq 6 ]; then
-    ok "[SEL-1] --no-captures DFA-cap-overflow fallback pinned at 6:$dfafallbackpats"
+#
+# RE-PINNED 6 -> 7, 2026-12-22 (landing of lane unrollfit), A COMPILER EVENT
+# (the K207 fix) with its witness: `((?:((?:[ab]c|ax?){1,7}c){4}c){4}x?){5}?q`
+# of tests/size/small_counts.rxt. The DFA overflows its states before and
+# after; main ec499e1bd then refused the VM program for its size (856,296
+# bytes), and the unroll ladder now ships it at K=1.
+if [ "$dfafallback" -eq 7 ]; then
+    ok "[SEL-1] --no-captures DFA-cap-overflow fallback pinned at 7:$dfafallbackpats"
 elif [ "$dfafallback" -eq 0 ]; then
     bad "[SEL-1] the --no-captures DFA-cap-overflow fallback population went to 0 -- the witness pattern stopped reaching its cap (a limits.h budget moved, or the corpus lost the witness); re-derive, do not delete this arm"
 else

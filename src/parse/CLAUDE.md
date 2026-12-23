@@ -25,6 +25,7 @@ editing here: read NOTES.md first (standing rules: registry rows and the four do
 - mod_named_groups.c — module `named-groups` declaring port
 - mod_assertions.c — module `assertions` (`\A \Z \z \b \B \G`) and, since the [FEAT-FAMILIES] split, the producer for `\K`, which is its own module `match-start-reset`
 - mod_lookaround.c — module `lookaround` (one port, width rule, `\K` check)
+- mod_boolops.c — [CHECKERS] U7b module `bool-ops` (`&`, `~`): node builder, flattening, refusal rows 1 and 2; the grammar is parse.c's `p_and`.
 - mod_atomic_groups.c — module `atomic-groups`, `pcrec_atomic_suffix_row`
 - mod_vars.c — module `vars` (`${name}`)
 - mod_callouts.c — module `callouts`: `(?C` forms, the malformed row
@@ -32,7 +33,7 @@ editing here: read NOTES.md first (standing rules: registry rows and the four do
 - mod_backrefs.c — module `backrefs`, `pcrec_bref_resolve`
 - mod_recursion.c — module `recursion` (calls, DEFINE)
 - rxt_schema.def / rxt_schema.c — `.rxt` format schema as data and its reader (one exhaustive switch over the constraint kinds)
-- rxt_source.c — `.rxt` head parser, `--list-source`, resolution, `lib` closure, `sha256` pins + reach graph (every-chain rule)
+- rxt_source.c — `.rxt` head parser, `--list-source`, resolution, `lib` closure, `sha256` pins + reach graph (every-chain rule), the `PcrecNames` string index
 - rxt_find.c — analysis-bundle resolution chain ([FINDINGS] B2)
 - ks_analysis.c / ks_lib.c — knowledge-module kind rows for analysis and `lib` ([KNOW-SRC])
 - rxt_compose.c — the composer binding `.rxt` definitions into the target tree (W1.3)

@@ -574,6 +574,8 @@ typedef struct {
                            * repeat over a choice-bearing body demands. This is
                            * what PCREC_MAX_VM_REPEAT_COPIES bounds, and it is
                            * known before emission — which is the point. */
+    long long repl_over;  /* K207: the first replication product past its limit, or 0 */
+    bool      unroll_helps;   /* K207: see `Job.vm_unroll_helps` */
     long long nodes;      /* emitted-node budget, against PCREC_MAX_VM_NODES */
     /* [ENG-ISL] how many flat alternations this program lowered as an
      * ALTERNATION ISLAND (a trie dispatch) rather than as `vm_alt`'s serial
@@ -602,6 +604,11 @@ typedef struct {
      * discipline the rest of this island keeps; a per-call accumulation would
      * have broken it. */
     long long isl_est_sum, isl_chain_sum;
+    /* The nodes emission will charge (`vm_charge`), as `vm_count_slots` finds
+     * them: `prog_isl` those of the islands, `prog_chain` the fewest the same
+     * alternations charge should `isl_over_cap` turn them into chains,
+     * `prog_nodes` all others. Read by `vm_prog_floor`. */
+    long long prog_nodes, prog_isl, prog_chain;
     bool      isl_over_cap;
     unsigned  rungs;       /* [D46] BITMASK of VmRungKind values PRESENT in
                             * this program — the rung decision is PER
@@ -823,6 +830,7 @@ typedef struct {
      * the indices need the family totals the counting pass produces, but the
      * SIZE needs only the group set. */
     int      *spl_nw;
+    int       nspliced;      /* SPLICE sites the count pass found */
     int       nsplice;       /* SLOT_SPLICE_SAVE<n> slots assigned so far */
     int       nsplice_total; /* SLOT_SPLICE_SAVE<n> slots overall, this
                                * artifact's eighth slot family */
@@ -952,14 +960,11 @@ static const char *vm_bounds_text(Vm *v, const Ast *a)
 static int vm_label(Vm *v) { return v->nlabel++; }
 
 /* Charges one emitted node against `PCREC_MAX_VM_NODES`, failing the compile
- * with a "pattern too large" diagnostic when the program outgrows it. The
- * bound is on the program actually WRITTEN, counted as the emitter walks,
+ * with a size refusal when the program outgrows it. The bound is on the program actually WRITTEN, counted as the emitter walks,
  * never estimated from the AST beforehand. */
 static void vm_charge(Vm *v)
 {
-    if (++v->nodes > PCREC_MAX_VM_NODES)
-        pcrec_ctx_fail(v->cx, 0, "pattern too large (VM exceeds %d emitted nodes)",
-                 PCREC_MAX_VM_NODES);
+    if (++v->nodes > PCREC_MAX_VM_NODES) pcrec_size_stop_nodes(v->cx, v->nodes);
 }
 
 /* Slot layout in `slot_values` (§2.4: ONE flat array, so the restore loop is written
@@ -1439,6 +1444,21 @@ static int vm_counter_copies(const Vm *v, const Ast *a, bool cuts)
     return mand + (nopt >= K ? K + nopt % K : nopt);
 }
 
+/* Would the counter rung at `K` = 1 write `a`'s body fewer than `copies` times?
+ * 1 is the unroll ladder's last factor and no factor writes fewer copies of any
+ * one repeat, so "no" for every repeat means that no factor helps the program
+ * (K207). Asked through the two functions above, so it cannot disagree with
+ * what an attempt at `K` = 1 emits. */
+static bool vm_unroll_would_help(Vm *v, const Ast *a, bool cuts, int copies)
+{
+    if (pcrec_cx_xhas(v->cx, PCREC_XKEY(COUNTER))) return false;
+    const int k = v->unroll_k;
+    v->unroll_k = 1;
+    const bool fewer = vm_counter_fits(v, a) && vm_counter_copies(v, a, cuts) < copies;
+    v->unroll_k = k;
+    return fewer;
+}
+
 /* ---- AST predicates ------------------------------------------------------*/
 
 /* The node under any capturing wrappers. `A_CAP` adds capture bookkeeping and
@@ -1848,18 +1868,25 @@ static void vm_cls_respell(Vm *v)
     pcrec_vm_stmt_respell(v->sb, needle, from, to, v->ntabrd);
 }
 
-/* How many times the finished program reads class `ci`'s table: the
+/* How many times the finished program reads each class's table, by class: the
  * occurrences of its bitmap read's opening in the body, the text
  * `vm_cls_respell` re-spells — each one a call a kit matcher would be
  * inlined at. (`tabrd` records distinct (class, byte) PAIRS, so two span
- * loops on the same cursor expression are one record and two calls.) */
-static int vm_cls_reads(Vm *v, int ci)
+ * loops on the same cursor expression are one record and two calls.) One
+ * search of the body counts them all; a search for each class read the body
+ * once a class. */
+static const int *vm_cls_reads(Vm *v)
 {
-    const char *needle = vm_rolef(v, "(%s_class_bitmap%d[", v->p, ci);
+    int *reads = pcrec_arena_alloc(&v->cx->arena, (size_t)(v->ncls ? v->ncls : 1) * sizeof *reads);
+    const char *needle = vm_rolef(v, "(%s_class_bitmap", v->p);
     const char *q = pcrec_vm_stmt_text(v->sb);
-    int n = 0;
-    while ((q = strstr(q, needle)) != NULL) { n++; q++; }
-    return n;
+    while ((q = strstr(q, needle)) != NULL) {
+        char *end;
+        q += strlen(needle);
+        long ci = strtol(q, &end, 10);
+        if (end != q && *end == '[' && ci >= 0 && ci < v->ncls) reads[ci]++;
+    }
+    return reads;
 }
 
 /* [OPT-CLSPACK] THE TABLE SELECTION (clskit.c `TAB_ROWS`, D131 item 6),
@@ -1898,6 +1925,7 @@ static void vm_cls_tables(Vm *v)
     pcrec_clskit_select_tables(&cx->arena, sets, nivs, n, cx->opt->tune, CLSS_VM,
                                pcrec_clskit_tabdeny_of(cx->opt->flags), &v->clstab);
     bool respell = false;
+    const int *reads = n ? vm_cls_reads(v) : NULL;
     for (int i = 0; i < v->ncls; i++) {
         if (v->clsatom[i] < 0) continue;
         /* The class's form again, now priced at the number of times the
@@ -1905,7 +1933,7 @@ static void vm_cls_tables(Vm *v)
          * (clskit.c's `byte-kit` predicate, D139 item 1). */
         ClsKit k = v->clsch[i].kit;
         ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(cx)),
-                           &k, CLSS_VM, vm_cls_reads(v, i) };
+                           &k, CLSS_VM, reads[i] };
         pcrec_clskit_select(&cx->arena, k.iv, k.n, &in, &v->clsch[i]);
         if (v->clstab.form == CLST_ATOM)             v->clsrd[i] = VCR_ATOM;
         else if (pcrec_clskit_test(&v->clsch[i]) == CLS_TEST_KIT) v->clsrd[i] = VCR_KIT;
@@ -2003,7 +2031,7 @@ static int vm_det_seq(Ctx *cx, const Ast *a, uint8_t (*out)[32], int cap)
      * enumeration, so a kind added later is a `-Wswitch` alarm here rather
      * than a silent decline. `A_CAP` is unreachable (`bare` above). */
     case A_ALT: case A_EMPTY: case A_EOL:
-    case A_CTX: case A_GSTART: case A_KRESET: case A_CAP: case A_ATOMIC:
+    case A_CTX: case A_GSTART: case A_KRESET: case A_CAP: case A_BOOL: case A_ATOMIC:
     case A_LOOK: case A_BREF: case A_VAR: case A_CALL: case A_CALLOUT:
         /* A_ALT (choice), A_EMPTY (zero length), A_EOL/A_CTX (zero-width
          * assertions, which would make "scan ahead by stride" wrong).
@@ -2082,7 +2110,7 @@ static int vm_cap_offsets(const Ast *a, int base, CapOff *out, int *n, int cap)
     /* [CLS-TREE] S3 (D-6): the `default:` that stood here became this full
      * enumeration; the answer is unchanged. */
     case A_ALT: case A_EMPTY: case A_EOL:
-    case A_CTX: case A_GSTART: case A_KRESET: case A_ATOMIC: case A_LOOK:
+    case A_CTX: case A_GSTART: case A_KRESET: case A_BOOL: case A_ATOMIC: case A_LOOK:
     case A_BREF: case A_VAR: case A_CALL: case A_CALLOUT:
         /* [M6.6.2] RE-INSPECTED FOR `A_LOOK`, the third of design §11's four
          * `default:`-carrying sites. SOUND, and GATED by the row above: `-1`
@@ -2254,7 +2282,7 @@ static void vm_rev_caps(const Ast *a, int *out, int *n, int cap)
          * invented from inside a lookaround body would break exactly the
          * correspondence named above. */
         case A_LOOK:
-        case A_ATOMIC:
+        case A_BOOL: case A_ATOMIC:
             return;
         case A_CAP:
             if (*n < cap) out[(*n)++] = a->u.cap.no;
@@ -2381,6 +2409,22 @@ struct Cost {
 
 static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic);
 
+/* Where every number of a `Cost` stops. Counts multiply down a nest and pass
+ * 2^63 at four levels of `{65535}` (r294 F1: a wrapped product declared a
+ * capacity of ONE frame), so each is held here at every node: far past any
+ * capacity an artifact can declare (an `int`), and so far under 2^63 that one
+ * node's own arithmetic, two products by a repeat count (at most 65535) and a
+ * few small terms, cannot overflow. */
+#define VM_COST_MOST (1LL << 40)
+
+static void cost_clamp(Cost *c)
+{
+    if (c->frames > VM_COST_MOST) c->frames = VM_COST_MOST;
+    if (c->trail  > VM_COST_MOST) c->trail  = VM_COST_MOST;
+    if (c->pf     > VM_COST_MOST) c->pf     = VM_COST_MOST;
+    if (c->pt     > VM_COST_MOST) c->pt     = VM_COST_MOST;
+}
+
 /* Adds `r` into `*acc`, field by field -- the SUM a concatenation's cost
  * takes, since every element's frames/trail/steps are simultaneously live
  * or sequentially charged. `unbounded`/`growable` OR, since either
@@ -2393,6 +2437,7 @@ static void cost_add(Cost *acc, Cost r)
     acc->trail  += r.trail;
     acc->pf     += r.pf;
     acc->pt     += r.pt;
+    cost_clamp(acc);
     acc->unbounded = acc->unbounded || r.unbounded;
     acc->growable  = acc->growable  || r.growable;
 }
@@ -3066,7 +3111,15 @@ static PCREC_OWN_FRAME Cost vm_cost_call(Vm *v, const Ast *a)
  * kinds (classes, anchors, word boundaries, `\G`, backreference) stay ONE
  * shared zero-cost group rather than one function apiece — a function
  * returning zero for six kinds is ceremony. */
-static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic)
+/* [CHECKERS] U7b no `&` may reach this engine: the engine row `span`
+ * (src/opt/select_engine.c) admits only the DFA. Loud, never a program. */
+static void __attribute__((noreturn)) vm_no_bool(const Vm *v, const Ast *a)
+{
+    pcrec_ctx_fail(v->cx, a->u.span->at,
+                   "internal error: an '&' reached the VM emitter");
+}
+
+static Cost vm_cost_node(Vm *v, const Ast *a, bool under_atomic)
 {
     switch (a->k) {
     /* [M6.2 wave B] one emitted test, no frame, no slot, no trail entry --
@@ -3113,8 +3166,18 @@ static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic)
     case A_ATOMIC: return vm_cost_atomic(v, a);
     case A_LOOK:   return vm_cost_look(v, a);
     case A_CALL:   return vm_cost_call(v, a);
+    case A_BOOL:   vm_no_bool(v, a);
     }
     Cost c = { 0, 0, 0, 0, false, false };
+    return c;
+}
+
+/* The cost of emitting `a`, each number held at `VM_COST_MOST`: the one entry
+ * every arm above recurses through, so no arm multiplies an unclamped number. */
+static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic)
+{
+    Cost c = vm_cost_node(v, a, under_atomic);
+    cost_clamp(&c);
     return c;
 }
 
@@ -3168,7 +3231,76 @@ static void vm_count_slots_look(Vm *v, const Ast *a, long long repl)
             if (i + 1 == a->u.look.nbranch) v->npush++;
         }
     if (a->u.look.nbranch > 1) v->npush += a->u.look.nbranch - 1;
+    const long long body0 = v->prog_nodes, isl0 = v->prog_isl, chain0 = v->prog_chain;
     vm_count_slots(v, a->l, repl, false);
+    /* a lookbehind's branches are emitted one by one: the alternation is no
+     * node, and where it counted as an island each branch is at least one */
+    if (a->u.look.behind && a->u.look.nbranch > 1) {
+        if (v->prog_isl == isl0) v->prog_nodes--;
+        else v->prog_nodes = body0 + a->u.look.nbranch;
+        v->prog_isl = isl0;
+        v->prog_chain = chain0;
+    }
+}
+
+/* The value of a counter after `copies` equal steps, given that one step took
+ * it from `was` to `now`; it stops at `most`. */
+static long long vm_copied(long long was, long long now, int copies,
+                           long long most)
+{
+    const long long one = now - was;
+    if (one <= 0) return now;
+    if (copies > (most - was) / one) return was > most ? was : most;
+    return was + one * copies;
+}
+
+/* Where every slot counter stops: far past the node limit, and small enough
+ * that the families' sum, `RX_NSLOTS`, is an `int`. `vm_node_floor` and
+ * `vm_plan` refuse a program that reached it. */
+#define VM_SLOTS_MOST (INT_MAX / 16)
+
+/* Counts `copies` emitted copies of the repeated body `b` by walking it ONCE:
+ * the emitter writes every copy from the same tree, so each copy adds what the
+ * first one added. Walking every copy instead costs the product of the nested
+ * counts, in time and in the island analysis' memory (K196).
+ *
+ * The maxima (`maxcopies`, `nrevcaps`) are the same for one copy and for many.
+ * A new counter `vm_count_slots` adds to gets a row here; `vm_plan` holds every
+ * slot family's total to what the emitter then assigned. */
+static void vm_count_copies(Vm *v, const Ast *b, long long repl, int copies)
+{
+    if (copies < 1) return;
+    int *const fam[] = { &v->nguard, &v->nlow, &v->nlblow, &v->nmark, &v->nrev,
+                         &v->nctr, &v->nlookmark, &v->nlookpos, &v->nsplice,
+                         &v->nspliced };
+    long long *const sum[] = { &v->npush, &v->isl_est_sum, &v->isl_chain_sum,
+                               &v->prog_nodes, &v->prog_isl, &v->prog_chain };
+    enum { NFAM = sizeof fam / sizeof *fam, NSUM = sizeof sum / sizeof *sum };
+    int fam0[NFAM];
+    long long sum0[NSUM];
+    for (int i = 0; i < NFAM; i++) fam0[i] = *fam[i];
+    for (int i = 0; i < NSUM; i++) sum0[i] = *sum[i];
+    vm_count_slots(v, b, repl, false);
+    for (int i = 0; i < NFAM; i++)
+        *fam[i] = (int)vm_copied(fam0[i], *fam[i], copies, VM_SLOTS_MOST);
+    for (int i = 0; i < NSUM; i++)
+        *sum[i] = vm_copied(sum0[i], *sum[i], copies, LLONG_MAX / 2);
+}
+
+/* The nodes `vm_rev_emit` charges for the reversed body `a`: one per node it
+ * visits, a concatenation's and an alternation's inner spine nodes aside. */
+static long long vm_rev_nodes(const Ast *a)
+{
+    long long n = 1;
+    if (a->k == A_CAT || a->k == A_ALT) {
+        const AKind k = a->k;
+        for (; a->k == k; a = a->l) n = pcrec_vm_fadd(n, vm_rev_nodes(a->r));
+        return pcrec_vm_fadd(n, vm_rev_nodes(a));
+    }
+    if (a->k == A_CAP) return pcrec_vm_fadd(n, vm_rev_nodes(a->l));
+    if (a->k == A_REP && a->u.rep.rmin > 0)
+        return pcrec_vm_fadd(n, pcrec_vm_fmul(vm_rev_nodes(a->l), a->u.rep.rmin));
+    return n;
 }
 
 /* Counts the slot demand of one `A_REP` quantifier node -- which rung it will take and what that rung allocates -- the slot-counting dispatcher's `A_REP` arm.
@@ -3224,10 +3356,11 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
         const int ng = vm_rev_ncaps(a->l);
         bool move = vm_rev_canmove(a, cuts);
         if (ng > v->nrevcaps) v->nrevcaps = ng;
+        if (ng > 0 || (move && a->u.rep.greedy))    /* the backward walk */
+            v->prog_nodes += vm_rev_nodes(a->u.rep.revbody);
         v->nrev++;
         v->npush += 1 + (move ? 1 : 0);
-        vm_count_slots(v, a->l, repl, false);
-        if (move && !a->u.rep.greedy) vm_count_slots(v, a->l, repl, false);
+        vm_count_copies(v, a->l, repl, move && !a->u.rep.greedy ? 2 : 1);
         return;
     }
     /* [ENG-BREP counter-K] the COUNTER rung, and like the revdet arm above
@@ -3275,7 +3408,8 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
                   : cuts ? (nopt >= K ? 1 : nopt)
                          : (nopt >= K ? K + nopt % K : nopt);
         if (copies > v->maxcopies) v->maxcopies = copies;
-        for (int i = 0; i < copies; i++) vm_count_slots(v, a->l, repl, false);
+        if (!v->unroll_helps) v->unroll_helps = vm_unroll_would_help(v, a, cuts, copies);
+        vm_count_copies(v, a->l, repl, copies);
         /* The unbounded tail is vm_star's, and a nullable body's star owns a
          * guard here exactly as on the frames rung. Uncounted, that guard
          * shared its slot with the counter (K128 found it: the last
@@ -3302,26 +3436,23 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
          * accepts is single-path and compiles to a span loop whatever the
          * count, so `a{0,65535}` never contributes. */
         if (copies > v->maxcopies) v->maxcopies = copies;
-        /* [K22] and the factor's PRODUCT down the nesting path, checked
-         * BEFORE the loop below walks it. `v->maxcopies` above is a MAX and
-         * structurally cannot see this: nesting multiplies factors that are
-         * individually far under PCREC_MAX_VM_REPEAT_COPIES. The check is
-         * placed here rather than after the walk for the only reason it
-         * exists — the walk is the cost. Overflow is not reachable: the
-         * running product is refused the moment it exceeds the limit, so it
-         * never carries more than limit * PCREC_MAX_REPEAT. */
+        if (!v->unroll_helps) v->unroll_helps = vm_unroll_would_help(v, a, cuts, copies);
+        /* [K22] and the factor's PRODUCT down the nesting path.
+         * `v->maxcopies` above is a MAX and structurally cannot see this:
+         * nesting multiplies factors that are individually far under
+         * PCREC_MAX_VM_REPEAT_COPIES. A product past the limit is RECORDED and
+         * the walk goes on, since it visits a body once whatever its copies
+         * (K196) and `vm_plan` refuses with the declared capacity known, which
+         * the unroll ladder needs (K207). Overflow is not reachable: past the
+         * limit the running product stays at limit + 1, so it never carries
+         * more than that times PCREC_MAX_REPEAT. */
         {
             long long total = repl * copies;
-            if (total > PCREC_MAX_VM_REPLICATION_PRODUCT)
-                pcrec_ctx_fail(v->cx, 0,
-                         "pattern too large: nested bounded repeats would "
-                         "replicate a body %lld times in total (limit %d). "
-                         "Repetition counts MULTIPLY through nesting, so "
-                         "depth costs far more than any one count suggests "
-                         "-- lower a count, or reduce the nesting",
-                         total, PCREC_MAX_VM_REPLICATION_PRODUCT);
-            for (int i = 0; i < copies; i++)
-                vm_count_slots(v, a->l, total, false);
+            if (total > PCREC_MAX_VM_REPLICATION_PRODUCT) {
+                if (!v->repl_over) v->repl_over = total;
+                total = PCREC_MAX_VM_REPLICATION_PRODUCT + 1LL;
+            }
+            vm_count_copies(v, a->l, total, copies);
         }
         if (a->u.rep.rmax < 0 && pcrec_nullable(a->l)) v->nguard++;
     }
@@ -3345,11 +3476,10 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
  * quantifier's own factor (a `{0,2}` tower never comes near it) and
  * `PCREC_MAX_VM_NODES` is charged during EMISSION, which this pre-pass runs
  * before. So a depth-40 `{0,2}` tower walked 2^40 nodes here and hung the
- * compiler with no diagnostic. Multiplying the factors down the nesting path
- * and refusing above PCREC_MAX_VM_REPLICATION_PRODUCT costs one multiply per
- * A_REP and turns the hang into the refusal the node cap was always going to
- * produce; see limits.h for why the two share a value and why that makes the
- * check unable to refuse anything that compiles today. */
+ * compiler with no diagnostic. Since K196 the walk itself is linear, and the
+ * product is what names the cause in the diagnostic; see limits.h for why it
+ * shares the node limit's value and why that makes the check unable to refuse
+ * anything that compiles today. */
 /* Counts, over the whole AST, how many of each slot family the emitted program will need.
  *
  * [M6.4.2] `under_atomic` threaded exactly as in vm_cost — see vm_cuts(). A
@@ -3358,6 +3488,7 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
 static void vm_count_slots(Vm *v, const Ast *a, long long repl,
                            bool under_atomic)
 {
+    v->prog_nodes++;            /* `vm_emit`'s own charge */
     switch (a->k) {
     case A_CLASS: case A_EMPTY: case A_EOL:
     /* [M6.2 wave E] `\K` allocates NO slot, and that is the mechanism rather
@@ -3390,7 +3521,9 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
     /* [CLS-TREE] S4: a kit-tested class allocates nothing (`vm_emit_node`'s
      * own `vm_wcls_bytes` answer). */
     case A_WCLASS:
-        if (vm_wcls_bytes(v->cx, a)) vm_count_slots(v, a->l, repl, under_atomic);
+        if (!vm_wcls_bytes(v->cx, a)) return;
+        v->prog_nodes--;        /* `vm_emit_node`, which charges nothing */
+        vm_count_slots(v, a->l, repl, under_atomic);
         return;
     case A_LOOK: vm_count_slots_look(v, a, repl); return;
     /* [DD-14] A LOUD REFUSAL, and design §4.4c is emphatic that this site is
@@ -3477,6 +3610,7 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
      * `vm_splice_nw(idx)`, a count that needs no slot layout. Under-counting either half is K27's class in emitted
      * code, and `vm_splice` re-checks the block bound as it assigns. */
     case A_CALL: {
+        v->prog_nodes++;        /* `vm_call`'s, or `vm_splice`'s */
         if (a->u.call.link != CALL_SPLICE) return;
         const int idx = v->cg
             ? pcrec_callgraph_index(v->cg, a->u.call.target) : -1;
@@ -3484,10 +3618,9 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
             pcrec_ctx_fail(v->cx, 0, "internal error: subroutine call to group %d is "
                                "spliced but has no bound body",
                      a->u.call.target);
-        const int nw = vm_splice_nw(v, idx);
-        if (nw > INT_MAX / 2 - v->nsplice)   /* slot numbers are `int` */
-            pcrec_ctx_fail(v->cx, 0, "pattern too large: its inlined subroutine "
-                           "calls need more save slots than can be numbered");
+        int nw = vm_splice_nw(v, idx);
+        v->nspliced++;
+        if (nw > VM_SLOTS_MOST - v->nsplice) nw = VM_SLOTS_MOST - v->nsplice;
         v->nsplice += nw;
         if (++v->splice_depth > v->nregion)
             pcrec_ctx_fail(v->cx, 0, "internal error: a spliced subroutine call "
@@ -3503,7 +3636,11 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
      * too large on every possessive spelling. An UNLIFTED one allocates
      * `vm_atomic`'s mark and pushes nothing. */
     case A_ATOMIC:
-        if (vm_lifts(a)) { vm_count_slots(v, a->l, repl, true); return; }
+        if (vm_lifts(a)) {      /* one node: `vm_atomic` calls `vm_rep` */
+            v->prog_nodes--;
+            vm_count_slots(v, a->l, repl, true);
+            return;
+        }
         v->nmark++;
         vm_count_slots(v, a->l, repl, false);
         return;
@@ -3525,6 +3662,10 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
                 /* THE PRE-PASS IS WHERE THE ARTIFACT-WIDE TOTAL IS TAKEN. */
                 v->isl_est_sum   += isl.est_isl;
                 v->isl_chain_sum += isl.est_chain;
+                v->prog_isl += isl.nnd + isl.trysites;
+                /* its leaves: `est_chain` prices them and one node between
+                 * every two */
+                v->prog_chain += (isl.est_chain / VM_ISL_BYTES_PER_CHAIN_NODE + 1) / 2;
                 /* The branches are literal chains by construction: no slot, no
                  * mark, no resume point of their own. Nothing to descend
                  * into, and descending would be the second derivation this
@@ -3550,6 +3691,7 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
         int n = vm_cat_flatten(v->cx, a, &el);
         for (int j = 0; j < n; ) {
             int len = vm_lit_run(v, el, n, j, NULL);
+            v->prog_nodes += len;       /* one a byte, `vm_lit` */
             if (len) { j += len; continue; }
             vm_count_slots(v, el[j], repl, false);
             j++;
@@ -3557,6 +3699,7 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
         return;
     }
     case A_REP: vm_count_slots_rep(v, a, repl, under_atomic); return;
+    case A_BOOL:   vm_no_bool(v, a);
     }
 }
 
@@ -4324,7 +4467,7 @@ static bool vm_isl_words(Vm *v, const Ast *a, VmIslWL *out, int depth,
      * rather than a silent lost island. Every one of these declines: a
      * repeat, a capture, an assertion or a runtime-width operand is not a
      * finite set of literal words this enumeration writes. */
-    case A_REP: case A_CAP: case A_ATOMIC: case A_LOOK:
+    case A_REP: case A_CAP: case A_BOOL: case A_ATOMIC: case A_LOOK:
     case A_EOL: case A_CTX: case A_GSTART:
     case A_KRESET: case A_BREF: case A_VAR: case A_CALL: case A_CALLOUT:
         return false;
@@ -4454,7 +4597,7 @@ static void vm_isl_insert(Vm *v, VmIsl *t, const uint8_t *w, int len, int idx)
  * calls it to learn `pushes` before emission, which is the only honest way to
  * mirror an emission whose push count is a property of the trie rather than of
  * the branch count. */
-static bool vm_isl_build(Vm *v, VmIsl *t, const Ast *a)
+static bool vm_isl_try(Vm *v, VmIsl *t, const Ast *a)
 {
     memset(t, 0, sizeof *t);
     if (pcrec_cx_xhas(v->cx, PCREC_XKEY(ALT_ISLAND))) return false;
@@ -4659,6 +4802,21 @@ static bool vm_isl_build(Vm *v, VmIsl *t, const Ast *a)
     {
     }
     return true;
+}
+
+/* `vm_isl_try`, giving back the arena of a DECLINED analysis: the word list and
+ * the trie of an alternation that stays a chain, up to `VM_ISL_MAX_WORDS`
+ * words, are asked for again at every emitted copy, and kept they were
+ * gigabytes (K208). Nothing the analysis allocates outlives it but the trie of
+ * an accepted island, which its caller emits from, in text of its size. */
+static bool vm_isl_build(Vm *v, VmIsl *t, const Ast *a)
+{
+    ABlock *blk;
+    size_t used;
+    pcrec_arena_top(&v->cx->arena, &blk, &used);
+    const bool island = vm_isl_try(v, t, a);
+    if (!island) pcrec_arena_release_to(&v->cx->arena, blk, used);
+    return island;
 }
 
 /* The candidate list at node `x`: every accept on the root..x path, ASCENDING
@@ -5837,7 +5995,7 @@ static void vm_rev_emit(Vm *v, int entry, const Ast *a, int next, const Rev *R)
     /* [CLS-TREE] S3 (D-6): the `default:` that stood here became this full
      * enumeration, still falling to the hard error below. */
     case A_EMPTY: case A_EOL: case A_CTX:
-    case A_GSTART: case A_KRESET: case A_ATOMIC: case A_LOOK:
+    case A_GSTART: case A_KRESET: case A_BOOL: case A_ATOMIC: case A_LOOK:
     case A_BREF: case A_VAR: case A_CALL: case A_CALLOUT:
         /* [M6.6.2] RE-INSPECTED FOR `A_LOOK`, the fourth and last of design
          * §11's `default:`-carrying sites. SOUND AND LOUD: this falls to a
@@ -6652,6 +6810,13 @@ static void vm_counter_rep(Vm *v, int entry, const Ast *a, int next,
     }
     if (nopt == 0) {
         vm_lbl(v, cur, "counter: exact count complete");
+        /* K214: the mark is read on EVERY exit of this function: here, at the
+         * unbounded tail's exit above (K29), and in both optional phases
+         * below. An exact count has no optional iteration whose cut would
+         * discard the mandatory bodies' frames, so it cuts for itself. */
+        if (cuts)
+            vm_cut(v, mark, "cut: the loop is complete and owns no live "
+                            "choice point");
         vm_goto(v, next);
         return;
     }
@@ -7949,6 +8114,10 @@ static void vm_walk_caps(Vm *v, const Ast *a,
             a = t;
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) vm_walk_caps(v, f->body, on_cap, u);
+            a = a->l;
+            continue;
         }
         return;
     }
@@ -8103,6 +8272,10 @@ static void vm_walk_calls(Vm *v, Ast *a,
             a = t;
             continue;
         }
+        case A_BOOL:
+            PCREC_FILTER_EACH(f, a) vm_walk_calls(v, f->body, on_call, u);
+            a = a->l;
+            continue;
         }
         return;
     }
@@ -8122,6 +8295,15 @@ static void vm_publish_saves(Vm *v, Ast *a, void *u)
                  a->u.call.target);
     a->u.call.save  = v->rgn_w[i];
     a->u.call.nsave = v->rgn_emit[i] ? v->rgn_nw[i] : vm_splice_nw(v, i);
+}
+
+/* How many slots of the per-copy families the region between two snapshots
+ * owns: the length of the ranges `vm_build_region_saves` lists. */
+static int vm_snap_slots(const VmSnap *b, const VmSnap *a)
+{
+    return (a->guard - b->guard) + (a->low - b->low) + (a->lblow - b->lblow)
+         + (a->mark - b->mark) + 3 * (a->rev - b->rev) + (a->ctr - b->ctr)
+         + (a->lookmark - b->lookmark) + (a->lookpos - b->lookpos);
 }
 
 /* Appends slots `[lo, hi)` to the save set `w`; an empty range is legitimate. */
@@ -8167,11 +8349,16 @@ static void vm_w_range(Vm *v, VmInts *w, int lo, int hi)
  *
  * COST: the lists ARE the emitted restores (`vm_region` writes one per
  * member), so an artifact that fits the emitted-code limit has short ones.
- * One that cannot fit is refused HERE, on the running sum, before the lists
- * are built (K151: a chain of n mutually linked targets restores ~n * n
- * slots). Targets in one cycle have one closure, so they share one list. */
-static void vm_build_region_saves(Vm *v, Ast *root,
-                                  const VmSnap *before, const VmSnap *after)
+ * One that cannot fit is only COUNTED from the region that takes the running
+ * sum past the size stop (K151: a chain of n mutually linked targets restores
+ * ~n * n slots), or from the first where the caller already knows it
+ * (`count_only`). RETURNS that sum: `vm_plan` refuses on it once the attempt's
+ * capacities, which need the counts, are published (K196). Targets in one
+ * cycle have one closure, so they share one list. */
+static unsigned long long vm_build_region_saves(Vm *v, Ast *root,
+                                                const VmSnap *before,
+                                                const VmSnap *after,
+                                                bool count_only)
 {
     const int nt = v->nregion;
     unsigned long long restores = 0;
@@ -8185,6 +8372,17 @@ static void vm_build_region_saves(Vm *v, Ast *root,
         } else {
             VmInts w = { NULL, 0, 0 };
             vm_reach(v, i);
+            int n = vm_reach_cap_slots(v);
+            for (int h = 0; h < v->reach_n; h++)
+                n += vm_snap_slots(&before[v->reach_q[h]], &after[v->reach_q[h]]);
+            v->rgn_nw[i] = n;
+            /* K151: every linked region is emitted once and writes one
+             * restore per member (`vm_region`, which holds the line to this
+             * minimum). */
+            if (pcrec_size_past_stop(v->cx, (restores + (unsigned long long)n)
+                                            * VM_RESTORE_MIN_CODE))
+                count_only = true;
+            if (count_only) { restores += (unsigned long long)n; continue; }
             vm_w_caps(v, &w);
             /* The seven per-copy families, from every LINKED region the walk
              * met. A SPLICED target had no region pass, so its ranges are
@@ -8219,15 +8417,15 @@ static void vm_build_region_saves(Vm *v, Ast *root,
              * start at 1 and no family's base reaches below
              * `2 * (ngroups + 1)`. */
             qsort(w.v, (size_t)w.n, sizeof *w.v, vm_int_cmp);
-            v->rgn_w[i]  = w.v;
-            v->rgn_nw[i] = w.n;
+            if (w.n != n)
+                pcrec_ctx_fail(v->cx, 0, "internal error: a region's save list "
+                               "was counted as %d slots and holds %d", n, w.n);
+            v->rgn_w[i] = w.v;
         }
-        /* K151: every linked region is emitted once and writes one restore
-         * per member (`vm_region`, which holds the line to this minimum). */
         restores += (unsigned long long)v->rgn_nw[i];
-        pcrec_size_floor(v->cx, restores * VM_RESTORE_MIN_CODE);
     }
     vm_walk_calls(v, root, vm_publish_saves, NULL);
+    return restores;
 }
 
 /* W of a SPLICED target `i` in slot indices, built when its first site is
@@ -9606,6 +9804,7 @@ static void vm_emit_node(Vm *v, int entry, const Ast *a, int next)
     case A_CALLOUT:
         vm_callout(v, entry, a, next);
         return;
+    case A_BOOL:   vm_no_bool(v, a);
     }
     pcrec_ctx_fail(v->cx, 0, "internal error: bad AST node in VM emitter");
 }
@@ -10829,6 +11028,30 @@ static void vm_init(Vm *v, Ctx *cx, Ast *root, GenNames *g)
     }
 }
 
+/* The fewest nodes the counted program can have, read from the slot totals: a
+ * node owns at most one slot of a family, a splice site, whatever the size of
+ * its save block, is one node, and a lookbehind's `low` slots are one for a
+ * varying branch, which is a node itself. `vm_plan` checks it against the
+ * nodes emission charged. */
+static long long vm_node_floor(const Vm *v)
+{
+    const int fam[] = { v->nguard_total, v->nlow_total - v->nlblow_total,
+                        v->nlblow_total, v->nmark_total, v->nrev_total,
+                        v->nctr_total, v->nlookmark_total, v->nlookpos_total,
+                        v->nspliced };
+    long long most = 0;
+    for (size_t i = 0; i < sizeof fam / sizeof *fam; i++)
+        if (fam[i] > most) most = fam[i];
+    return most;
+}
+
+/* The nodes the counted program will charge, or fewer: a lookbehind of several
+ * branches may count one a branch, and an island turned into a chain its leaves. */
+static long long vm_prog_floor(const Vm *v)
+{
+    return pcrec_vm_fadd(v->prog_nodes, v->isl_over_cap ? v->prog_chain : v->prog_isl);
+}
+
 /* Counts the artifact's slots, emits its program into the scratch buffer, and
  * decides every capacity, budget and storage size the emission that follows is
  * written from — filling `pl`, and the running-total halves of `v` the
@@ -10924,15 +11147,10 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
      * whole point is not to do the work. See limits.h for the measurement
      * behind the number and for why the cap is on REPLICATION rather than on
      * total emitted size. */
+    job->vm_unroll_helps = v->unroll_helps;
     if (v->maxcopies > PCREC_MAX_VM_REPEAT_COPIES)
-        pcrec_ctx_fail(cx, cx->first_cap_pos == (size_t)-1 ? 0 : cx->first_cap_pos,
-                 /* Inside pcrec_error.msg's 256 bytes on purpose: a diagnostic
-                  * that names the fix and is then truncated has not named it. */
-                 "pattern too large: a bounded repeat would replicate its body "
-                 "%lld times (limit %d). A body containing an alternation is "
-                 "copied once per repetition -- lower the count, or remove the "
-                 "alternation so the body compiles to a span loop instead",
-                 v->maxcopies, PCREC_MAX_VM_REPEAT_COPIES);
+        pcrec_size_stop_count(cx, SIZE_REF_COPIES, v->maxcopies,
+                              cx->first_cap_pos == (size_t)-1 ? 0 : cx->first_cap_pos);
     /* [VLOOKBEHIND] `nlow_total` is the WHOLE `low` family: span lows, then
      * the lookbehind lows' sub-block (vm_slot_lblow). */
     const int nguard_total = v->nguard, nlow_total = v->nlow + v->nlblow;
@@ -10988,8 +11206,11 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
      * `vm_count_slots` pass consumed (they are per EMITTED COPY, so the ranges
      * are the only place the region's own indices exist), and the callees'
      * sets by the closure walk. */
+    const long long node_floor = vm_node_floor(v);
+    unsigned long long restores = 0;
     if (v->has_calls) {
-        vm_build_region_saves(v, root, snap_before, snap_after);
+        restores = vm_build_region_saves(v, root, snap_before, snap_after,
+                                         node_floor > PCREC_MAX_VM_NODES || v->repl_over);
         vm_memo_region_costs(v);
     }
 
@@ -11000,6 +11221,28 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
      * nothing (coding_guide §1.7 and §4's editing principle) while rewriting
      * text that sabotage rows sit on. */
     pl->caps = vm_plan_capacities(v, root);
+    /* [ART-SIZE] ...AND PUBLISHED BEFORE ANY SIZE STOP: the size term's
+     * capacity floor (`size_term_capacity_holds`, src/core/compile.c) holds
+     * every smaller K to what the default K declares, and the default's attempt
+     * may be the one that stops (K196). They are the two variables
+     * `pcrec_emit_info` prints, so the ladder and `rx_info` cannot disagree. */
+    job->vm_frame_capacity  = pl->caps.bt_frames;
+    job->vm_subject_ceiling = pl->caps.ceiling;
+    /* THE PRE-PASS' OWN SIZE STOPS, first for the limit the slot counts are
+     * proof against, before a byte of the program is written. */
+    if (v->repl_over) pcrec_size_stop_count(cx, SIZE_REF_PRODUCT, v->repl_over, 0);
+    if (node_floor > PCREC_MAX_VM_NODES) pcrec_size_stop_nodes(cx, node_floor);
+    job->vm_nodes_fit = vm_prog_floor(v) <= PCREC_MAX_VM_NODES && nsplice_total < VM_SLOTS_MOST;
+    /* `--size-cap=refuse` asks whether this attempt is past the NODE limit even
+     * where a byte limit would stop it first (`size_ask_nodes`; r294 F3), and
+     * where the unroll ladder would answer it. */
+    if (cx->size_ask_nodes && nctr_total > 0 && vm_prog_floor(v) > PCREC_MAX_VM_NODES)
+        pcrec_size_stop_nodes(cx, vm_prog_floor(v));
+    pcrec_size_floor(cx, restores * VM_RESTORE_MIN_CODE, restores * VM_RESTORE_MIN_CODE);
+    if (nsplice_total >= VM_SLOTS_MOST) {   /* a stopped count, and few enough sites for the node limit */
+        pcrec_size_floor(cx, nsplice_total, nsplice_total);   /* a statement a slot */
+        pcrec_size_stop_count(cx, SIZE_REF_SLOTS, nsplice_total, 0);
+    }
     const long long bt_frames = pl->caps.bt_frames;
     const long long trail_frames = pl->caps.trail_frames;
     /* Always present (docs/spec/match_api.md §3.1 promises it unconditionally,
@@ -11053,14 +11296,35 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
          * totals agreeing site for site. */
         for (int i = 0; i < v->nregion; i++)
             if (v->rgn_emit[i]) vm_region(v, i);
-        /* `vm_take_lblow`'s sibling: the count pass sized the lookbehind low
-         * sub-block for exactly the varying branches emitted (review r4 F15;
-         * an over-count is a slot nothing writes, an under-count the overflow
-         * the take refuses). */
-        if (v->nlblow != v->nlblow_total)
-            pcrec_ctx_fail(v->cx, 0, "internal error: the lookbehind low "
-                               "sub-block was sized for %d branches and %d "
-                               "were emitted", v->nlblow_total, v->nlblow);
+        /* THE COUNT'S CONTROL: emission numbered every slot one by one, and
+         * each family must have come out at the size the count pass gave it
+         * (an over-count is a slot nothing writes, an under-count a write into
+         * the next family; review r4 F15). */
+        const struct { const char *name; long long counted, emitted; } fam[] = {
+            { "guard",             nguard_total,             v->nguard },
+            { "low-water",         nlow_total - nlblow_total, v->nlow },
+            { "lookbehind low",    nlblow_total,             v->nlblow },
+            { "cut mark",          nmark_total,              v->nmark },
+            { "reverse walk",      nrev_total,               v->nrev },
+            { "counter",           nctr_total,               v->nctr },
+            { "lookaround mark",   nlookmark_total,          v->nlookmark },
+            { "lookaround cursor", nlookpos_total,           v->nlookpos },
+            { "splice save",       nsplice_total,            v->nsplice },
+            { "splice site",       v->nspliced,              v->nsplicesite },
+        };
+        for (size_t i = 0; i < sizeof fam / sizeof *fam; i++)
+            if (fam[i].counted != fam[i].emitted)
+                pcrec_ctx_fail(v->cx, 0, "internal error: the %s slots were "
+                               "counted as %lld and %lld were emitted",
+                               fam[i].name, fam[i].counted, fam[i].emitted);
+        if (node_floor > v->nodes)
+            pcrec_ctx_fail(v->cx, 0, "internal error: the slot counts promised "
+                           "%lld nodes and %lld were emitted", node_floor, v->nodes);
+#ifdef PCREC_SIZE_FLOOR_CHECK
+        if (vm_prog_floor(v) > v->nodes)
+            pcrec_ctx_fail(v->cx, 0, "internal error: the count pass promised "
+                           "%lld nodes and %lld were emitted", vm_prog_floor(v), v->nodes);
+#endif
     }
 
     /* [DD-14.FB] The caller-buffer sizing surface, computed HERE — after the
@@ -14408,8 +14672,7 @@ static void vm_emit_iterator(Vm *v, const GenNames *g, const VmPlan *pl,
  *
  * THE INVARIANT A CALLER MUST NOT BREAK: it is LAST. The listing is rendered
  * here because the event stream is only complete once every phase above has
- * run, and `job->vm_emitted_nodes`/`vm_frame_capacity`/`vm_subject_ceiling`
- * are the ladder's inputs, so a phase that ran after this one could move a
+ * run, and `job->vm_emitted_nodes` is the ladder's input, so a phase that ran after this one could move a
  * number the ladder had already compared. */
 static void vm_emit_epilogue(Vm *v, const GenNames *g, const VmPlan *pl)
 {
@@ -14465,13 +14728,6 @@ static void vm_emit_epilogue(Vm *v, const GenNames *g, const VmPlan *pl)
      */
     job->vm_emitted_nodes = v->nlabel;
     job->vm_rungs = (unsigned)v->rungs;
-    /* [ART-SIZE] ...and the DECLARED CAPACITY this K produced, from the SAME
-     * two variables `pcrec_emit_info` was called with above rather than a
-     * second computation of them — so the ladder's capacity floor and the
-     * artifact's own `rx_info` can never disagree about what this attempt
-     * declared. See Job's own comment for what the ladder does with them. */
-    job->vm_frame_capacity  = (long long)bt_frames;
-    job->vm_subject_ceiling = (long long)ceiling;
 }
 
 /* Writes the complete VM-engine artifact for `root` into `job->csb` — and,

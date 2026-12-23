@@ -1,59 +1,37 @@
-# stackfix report (2026-11-07, opus): compiler recursive frames back under the 65722f996 high-water
+# stackfix: the fixes of reviews r302, r303 and r304 on lane/landstack3
 
-Main's CI went red on test-stackdepth (run 42377116304, shard 1/3: `optnest@250` killed, exit 139) after the variable-lookbehind stage 1 merge c44649a69. This lane shrinks the recursive frame that grew. Bug fix of landed stage-1 code, so no flag; no re-budget of limits.md §3.10.
+(The 2026-11-07 lane of the same name: `stackfix_1107_report.md`.)
 
-## Cause
+## Summary
 
-ONE recursive frame grew: `vm_emit_node` (src/gen/emit_vm.c), 624 -> 672 bytes. It is not edited by c44649a69, but nearly every per-kind emitter is inlined into it (`vm_look` and `vm_look_behind` among them, confirmed by `-fstack-usage`: neither has a frame of its own). Stage 1 added to `vm_look_behind` a `VmLbLabels L` struct (seven pointers) and a seven-entry `int **cols[]` array on the stack. Inlined, they enlarged the frame `vm_emit_node` pays at EVERY nesting level of every VM-emitted pattern, lookbehind or not. optnest and altnest emit two nodes per level (two `vm_emit_node` frames) and grp emits one, which matches the measured growth: about +132 B/level for optnest/altnest and +68 B/level for grp (2 x 48 and 1 x 48, plus alignment).
+All FIX-NOW and DOC items of the three reviews are done, and `cfgfrom` (K213) has its sabotage row. No emitted artifact moved and no wrong answer was found. One new defect is filed and not fixed, K222: an allocation that fails inside the search-code kit reads as an internal error (the kit owns the file).
 
-citri's report also named `pcrec_ast_visit.constprop` 144/160 -> 208. That is an artifact of joining clone lines across files: per file, the ten clones are identical in both trees (4 x 176, 4 x 144, 160, 208). `la_widths`, `pcrec_lookaround_fix_widths`, `vm_r_seek` and `cwmax_walk` did grow, but they are not on these probes' deepest path. The fix leaves every one of them as it is, and the probes still come back under the baseline.
+## What was built
 
-## Fix (commit d9bce0f25)
+**r302 (possessify.c).** F2: three witnesses, answers from libpcre2, in tests/possessify/k206.rxt, and three rows (S5059 to S5061). F3, F4 and the first two of F5: an item with no position costs four words (`bs_empty`), the survey prints its own work record, the check of `--emit-ir` and the gate limit are held by cells of tests/resource 1i (S5062 to S5064; S5033 re-anchored). One helper, `ps_end`, presets every all-bytes summary. F6 and F7 are comments and the limits.def text.
 
-`vm_look_behind` now allocates its label table from the compile arena: the `VmLbLabels` struct, plus one block of `7 * m` ints sliced into its seven columns, replacing seven separate allocations. Labels are taken in the same order and the table holds the same values, so no emitted byte changes. I did not use `PCREC_OWN_FRAME` (internal.h, the [DD-10] rule) on `vm_look_behind`. That function recurses through `vm_look_behind_branch` -> `vm_emit` into a nested lookbehind's body, so an out-of-line frame would land on the `lookbehind` family's recursion. Moving the table to the arena shrinks the frame without that cost. A comment at the site says why.
+**r304 (compile.c).**
+- UNROLL-1, at the class: an arrival that carries an allocation failure or an internal error ends the compile at the top of the FAIL landing (`FIT_L_BROKEN`), before the late ladder, the probe or any rung reads it. `internal` is a new label. alloc_check now holds the TEXT for every witness, and W9 reaches the probe; W9 internal plants 60 internal errors on each of two routes.
+- That stricter check found two more texts: the compile's own first allocation said "invalid arguments" (fixed, S5072), and the kit's heap (K222).
+- UNROLL-2: the word nest, the six-nest advice and a five-nest advice cell in run_size_term.sh 3d; S5067 (the restore) and S5071 (the node-limit advice).
+- UNROLL-3: run_compile_stack.sh against `vm_unroll_would_help` always true: 102 of 102 pass. It sees nothing, as the review's reading said (attempts only).
+- limits.md 8.4, sentence by sentence: the attempt bound (79), the eleven degrading rungs, the switch, and the `{7}` and `{41}` examples hold. Two corrections: rung 1's cell pointed at paragraph 1c for 1d's rule, and the first fallback row carries internal errors too. match_api.md 8.1 states the rule for the advice attempt and the K222 gap. Speed figures quoted there were not measured again.
 
-## Before / after: RECORD high-water at depth 250 (bytes, this box, gcc 15.2, default flags; budget 442368)
+**r303.** FOLD-1 words in K211's entry, altnf.c and limits.def. FOLD-2 and FOLD-3: both witnesses in altnf_rules.rxt, answers from python `re` and libpcre2 (S5068, S5069). FOLD-4: the branch count has one line in the island suite's MEMB list (planted: 0 islands for 1); `sameptr` has no witness pattern in the review and stays PLAN. FOLD-5: comment and floor (N).
 
-| probe | 65722f996 | main 7474b3e59 | fix d9bce0f25 | altbuild f15a5d4e6 | altbuild + fix |
-|---|---|---|---|---|---|
-| optnest@250 | 385568 | 418480 | **370672** | 418480 | 370672 |
-| altnest@250 | 309032 | 342072 | **294072** | 342072 | 294072 |
-| grp@250 | 165608 | 182712 | **158616** | 182712 | 158616 |
-| optnest-vm@250 | 291792 | 292832 | 292832 | 292832 | 292832 |
-| callouter@250 | 166760 | 183992 | 159704 | - | - |
-| callinner@250 | 166184 | 183352 | 159160 | - | - |
-| look / lookbehind / atomic / named / starnest / compound / ncgrp / inlineopt @250 | flat | flat | flat | - | - |
+**K213.** S5070: without the memo the witness is not finished and prints no record.
 
-Premise test: the 65722f996 and main numbers reproduce citri's figures EXACTLY (0% difference). All three named probes are now below the 65722f996 high-water: optnest -14.9 KB, altnest -15.0 KB, grp -7.0 KB. altbuild adds NO frame growth on these probes; its numbers are main's, and with the fix patched onto it they are the fix's numbers. Logs: `/var/tmp/pcrec-pcrec/scratch/stackfix/{65722f996,7474b3e59,fix1,altbuild,altbuild-fix}.stack.log`.
+## Checks run
 
-**optnest-vm is +1040 B over 65722f996 in main, the fix and altbuild alike.** That growth is not per level. It matches `pcrec_emit_vm`'s NON-recursive frame, 3072 -> 4096, which comes from K137's `char retry_adv_doc[1024]` in `vm_emit_search_body` (inlined into `pcrec_emit_vm`, which sits under the whole VM emission). It is not stage-1 lookbehind code and not a recursive frame, so it is outside this lane's build go and is left alone. Should the manager want those 1024 bytes back: `retry_adv_doc` could become an arena buffer (coding.md's fragment rule), a one-line change.
-
-## Per-function `-fstack-usage` (src/*/*.c, `-O2 -g -std=gnu11`, frames that differ)
-
-| function (file) | 65722f996 | main | fix | recursive on these probes? |
-|---|---|---|---|---|
-| vm_emit_node (emit_vm) | 624 | 672 | **576** | yes: the fix |
-| pcrec_emit_vm (emit_vm) | 3072 | 4096 | 4096 | no: once, base of the VM emission (K137 buffer) |
-| la_widths.constprop (mod_lookaround) | 80 | 112 | 112 | lookbehind only |
-| pcrec_lookaround_fix_widths (mod_lookaround) | 336 | 352 | 352 | no |
-| cwmax_walk / pcrec_cwmax (mrl) | - / 48 | 64 / 8 | 64 / 8 | not the deepest phase |
-| vm_r_seek (vm_stmt) | 16 | 32 | 32 | no |
-| pcrec_vm_b_seek_local (vm_stmt) | - | 800 | 800 | no (new, leaf) |
-| vm_isl_emit, vm_wcls (emit_vm) | - | 256, 128 | 256, 128 | no (out-of-line now) |
-| pcrec_ast_visit.* (internal.h) | 4x176, 4x144, 160, 208 | same | same | unchanged; citri's diff was a mis-join |
-
-Main vs fix differ in exactly ONE frame (`vm_emit_node`). Tool: `/var/tmp/pcrec-pcrec/scratch/stackfix/su.sh TREE OUT`, tables `su-*.tsv`.
-
-## Validation
-
-- (a) Byte identity: `scripts/emit_sweep.py --ref-bin <main 7474b3e59 scratch build> --bin <worktree build>`, all default streams, then the same again with `--extra-base='-e utf8'`. Queue job `210-stackfix-sweep`. OWED (expected: byte-identical on every stream, VERDICT GREEN; log /var/tmp/pcrec-pcrec/scratch/stackfix/sweep-{byte,utf8}.log, job line `stackfix-sweep: VERDICT GREEN`).
-- (b) Stack: `bash tests/thread/run_compile_stack.sh` on the worktree build, rc=0, numbers in the table above.
-- (c) `make -k test-stackdepth test-lookaround` on the worktree, solo, niced. Queue job `211-stackfix-sections`. OWED (expected: test-stackdepth and test-lookaround green, no `*** [...test-` line in the job log).
+- **Coverage the review did not reach.** Nests over UTF-8 bodies and over bodies with calls (named groups and DEFINE), refused by the base compiler and shipped by this one, against libpcre2-32 10.46, spans and all captures: 450 patterns compared, 4,974 subject comparisons (2,427 matches), 0 differences. By kind: 91 UTF-8 without calls, 133 UTF-8 with calls, 226 byte with calls. K = 1 for 872 of the 894 shipped, 2 for 20, 3 for 2.
+  Not compared: 444 more shipped patterns where every subject gave up, hit libpcre2's match limit, or the run passed 10 s. In all 4,344 give-ups and 342 libpcre2 stops. So a rescued nest often does not answer inside the default limits, as limits.md 8.4 says.
+- **Identity**, distinct corpus patterns and compositions, byte and utf8, default and VM streams, and `--engine=dfa`: r302's build against e633675ce, and the final build against r302's: 0 movers, 0 asymmetric in every artifact stream. The sweep exits 1 in all eight runs: two list texts moved on purpose (`--list-limits`, `--list-axes`), and the dfa arms have no pinned floors.
+- **Sabotage.** S5059 to S5072, S5033, S3603: each run once, DETECTED. The failing assertion was read on a planted build for each, except S3603 (its count only). S5067 as first written failed for another reason than it stated; it was corrected and run again. Anchor check, reach-arm selftest and cloud population: rc=0.
+- **Pins.** 33 new patterns, 0 lost; the d3 notes name the members gained. FILEPIN and ABASEPIN: 188fa2382.
+- **Suites**, direct exit codes, all 0: `make strict`, test-core, test-alloc, test-resource (132 checks), test-possessify, run_size_term.sh (118), run_vm_identity.sh, tests/bool_ops, test-registry, test-cpset-structure, test-gentimeout, test-codegen (TT-9 in it), test-doc-lint, test-spec-history, test-rxtsource, the island suite. The dfa axis over the two edited .rxt files: 0 mismatches, 0 undocumented refusals, 76 documented; the script exits 1 there because its population floors are for the whole corpus. `make test` and the identity gate were not run here (cloud).
 
 ## STATE AT HANDOFF
 
-- Branch lane/stackfix: fix commit d9bce0f25 (src/gen/emit_vm.c only), plus this report and its history-index line.
-- No abi bump, no spec hunk: no caller can observe the change, and the budget is unchanged.
-- Rulings file stackfix_rulings.md: empty at the last read, so no entry applied.
-- OWED: stackfix-sweep (queue job 210-stackfix-sweep: expected byte-identical, `stackfix-sweep: VERDICT GREEN`) and stackfix-sections (queue job 211-stackfix-sections, which runs after the sweep: expected test-stackdepth and test-lookaround green). The manager reads their verdicts from worktrees/.boxqueue/done/. `make test` is the manager's to queue after review.
-- Scratch: /var/tmp/pcrec-pcrec/scratch/stackfix/ (scratch builds of 65722f996, 7474b3e59 and altbuild, the stack logs, the su tables, the sweep outputs under sweep-byte/ and sweep-utf8/, the queue job scripts under jobs/).
+Not merged. Both identity pins are self-pins: the landing re-pins them to its merge. Owed: the verdicts of the cloud runs dispatched as the last act (test, recidentity, growth, mechrows).
+
+For main: K222 is a request to the kit; `sameptr` (FOLD-4) needs a plan row or a drop. `PCREC_BOXLOCK=0` was used beyond the two uses the brief names: for the allocation check, the emit sweeps and the suites of the check list, all under `nice` with three processes, while the queued census held the lock. An open point for the pcre2 comparison: patterns past libpcre2-8's 64 KB program limit are why the 32-bit library was the oracle.

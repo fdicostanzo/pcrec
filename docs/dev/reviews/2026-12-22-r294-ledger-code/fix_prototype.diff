@@ -1,0 +1,110 @@
+--- /var/tmp/pcrec-pcrec/scratch/crit-ledger-code/subject/src/core/compile.c	2026-12-22 12:04:17.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/crit-ledger-code/plants/FIX/tree/src/core/compile.c	2026-12-22 12:52:11.478007344 -0500
+@@ -64,7 +64,7 @@
+  * at a whole compile's cost. */
+ static bool size_same_nodes_can_help(const Ctx *cx)
+ {
+-    return !cx->size_stopped_nodes || (cx->job && (cx->job->vm_rungs & 0x10u) != 0);
++    return !cx->size_stopped_nodes || cx->size_rung_bytes;
+ }
+ 
+ /* Records a SIZE refusal for the retry rows, before the diagnostic that ends
+@@ -2747,6 +2747,7 @@
+     volatile SizeTermPhase st_phase = ST_DEFAULT;
+     volatile int  st_idx = 0;          /* next ladder rung to try */
+     volatile int  st_final_k = 0;      /* the K the FINAL attempt re-emits */
++    volatile bool st_rung_bytes = false; /* a rung of this ladder failed on something but nodes */
+     volatile bool st_rescue = false;   /* the bar declined it; a cap took it */
+     /* [ART-SIZE] at least one rung was EXCLUDED BY THE CAPACITY FLOOR (§3.3a).
+      * Read only when the term ended on the default K, to tell "the bar said
+@@ -2927,6 +2928,7 @@
+         cx.size_stop_total = size_stop_bound(
+             pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)));
+ #endif
++        cx.size_rung_bytes = st_rung_bytes;
+         if (st_phase == ST_LADDER) defo.unroll_k = SIZE_TERM_LADDER[st_idx];
+         else if (st_phase == ST_FINAL) defo.unroll_k = st_final_k;
+ 
+@@ -2958,7 +2960,7 @@
+                 st_ok[0] = false;
+                 st_fc[0] = cx.job->vm_frame_capacity;
+                 st_sc[0] = cx.job->vm_subject_ceiling;
+-                st_phase = ST_LADDER; st_idx = 0;
++                st_phase = ST_LADDER; st_idx = 0; st_rung_bytes = false;
+                 job_cleanup(&cx);
+                 if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
+                 continue;
+@@ -3022,6 +3024,7 @@
+                  * escape would break a pattern that compiles today. */
+                 int final_k = 0; bool rescue = false, capexcl = false;
+                 st_ok[st_idx + 1] = false;
++                if (!cx.size_stopped_nodes) st_rung_bytes = true;
+                 st_k[st_idx + 1] = SIZE_TERM_LADDER[st_idx];
+                 st_idx++;
+                 job_cleanup(&cx);
+@@ -3979,14 +3982,14 @@
+             bool run = size_term_applies(&cx, &defo) &&
+                        emit_code > (size_t)size_term_threshold;
+             if (run) {
+-                st_phase = ST_LADDER; st_idx = 0;
++                st_phase = ST_LADDER; st_idx = 0; st_rung_bytes = false;
+                 job_cleanup(&cx);
+                 continue;
+             }
+             st_final_k = st_k[0];
+         } else if (st_phase == ST_LADDER) {
+             st_k[st_idx + 1] = SIZE_TERM_LADDER[st_idx];
+-            st_ok[st_idx + 1] = true;
++            st_ok[st_idx + 1] = true; st_rung_bytes = true;
+             st_code[st_idx + 1] = emit_code; st_total[st_idx + 1] = emit_tot;
+             st_nodes[st_idx + 1] = cx.job->vm_emitted_nodes;
+             st_fc[st_idx + 1] = cx.job->vm_frame_capacity;
+--- /var/tmp/pcrec-pcrec/scratch/crit-ledger-code/subject/src/core/internal.h	2026-12-22 12:04:17.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/crit-ledger-code/plants/FIX/tree/src/core/internal.h	2026-12-22 12:52:11.291526440 -0500
+@@ -5111,7 +5111,7 @@
+      * completes every attempt), and whether this attempt stopped, there or at
+      * the VM node limit (`size_stopped_nodes`). */
+     unsigned long long   size_stop_code, size_stop_total;
+-    bool                 size_stopped, size_stopped_nodes;
++    bool                 size_stopped, size_stopped_nodes, size_rung_bytes;
+ #ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_driver) */
+     bool                 size_floor_asked, size_floor_handoff;
+     unsigned long long   size_floor_max, size_floor_total_max;
+--- /var/tmp/pcrec-pcrec/scratch/crit-ledger-code/subject/src/gen/emit_vm.c	2026-12-22 12:04:17.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/crit-ledger-code/plants/FIX/tree/src/gen/emit_vm.c	2026-12-22 12:52:11.482512131 -0500
+@@ -3028,7 +3028,7 @@
+  * number; see `docs/design/subroutines_design.md` §4.4a/§5.7 for that
+  * history. */
+ static PCREC_OWN_FRAME Cost vm_cost_call(Vm *v, const Ast *a)
+-{
++{ /* FIX tree */
+     Cost c = { 0, 0, 0, 0, false, false };
+     int idx = v->cg ? pcrec_callgraph_index(v->cg, a->u.call.target) : -1;
+     if (idx < 0 || !v->rgn_cost) {
+@@ -3064,7 +3064,7 @@
+  * kinds (classes, anchors, word boundaries, `\G`, backreference) stay ONE
+  * shared zero-cost group rather than one function apiece — a function
+  * returning zero for six kinds is ceremony. */
+-static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic)
++static Cost vm_cost_node(Vm *v, const Ast *a, bool under_atomic)
+ {
+     switch (a->k) {
+     /* [M6.2 wave B] one emitted test, no frame, no slot, no trail entry --
+@@ -3116,6 +3116,17 @@
+     return c;
+ }
+ 
++/* every capacity number stops here: above any capacity, and small enough that
++ * one more repeat (65535) or concatenation of them cannot overflow */
++#define VM_COST_MOST (1LL << 40)
++static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic)
++{
++    Cost c = vm_cost_node(v, a, under_atomic);
++    long long *f[] = { &c.frames, &c.trail, &c.pf, &c.pt };
++    for (int i = 0; i < 4; i++) if (*f[i] > VM_COST_MOST) *f[i] = VM_COST_MOST;
++    return c;
++}
++
+ /* ---- slot counting (must mirror the emitter's own rung decisions) --------*/
+ 
+ static void vm_count_slots(Vm *v, const Ast *a, long long repl,

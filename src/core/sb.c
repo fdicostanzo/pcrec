@@ -30,29 +30,32 @@ __attribute__((noreturn)) static void sb_nomem(const StrBuf *sb)
     abort();
 }
 
+#ifdef PCREC_ARENA_POISON
+enum { SB_POISON_EXACT = 16 * 1024 };   /* sb_grow: shorter text moves on every append */
+#endif
+
 /* Ensures `sb` has room for `need` more bytes plus the NUL, doubling from 256
  * and reallocating into a temporary so a failed realloc leaves the old buffer
- * intact for pcrec_sb_free; also the one place the size-term ladder's
- * scratch-bound abort fires, since every append funnels through here. A
+ * intact for pcrec_sb_free. A
  * scratch builder (StrBuf.ar) grows by a fresh arena block and a copy, the
  * old block left to the arena. */
 static void sb_grow(StrBuf *sb, size_t need)
 {
-    /* [ART-SIZE] The size term's early abort. Checked here because this is the
-     * ONE place a buffer's length grows, so no append path can miss it. See
-     * StrBuf's own comment in internal.h for why it is a cost guard and not a
-     * cap decision — the cap is always decided by the exact post-emission
-     * scan in compile.c, on an attempt that ran to completion. */
-    /* [MEMFN] RQ-3: read through the decision view, and a byte appended
-     * inside a SIMD bracket is guarded, so it never counts toward the bound
-     * (the cap it stands in for excludes it, D155 item 9). */
-    if (sb->abort_over && !sb->simd_open && !sb->scaf_open &&
-        pcrec_sb_len_decide(sb) + need > sb->abort_over && sb->cx)
-        pcrec_ctx_fail(pcrec_err_chan(sb->cx), 0, "size-term ladder trial over its scratch bound");
     if (sb->len + need + 1 <= sb->cap) return;
     (void)pcrec_err_chan(sb->cx);   /* D-7: a growth is a use, counted while lent */
     size_t cap = sb->cap ? sb->cap : 256;
     while (cap < sb->len + need + 1) cap *= 2;
+#ifdef PCREC_ARENA_POISON
+    /* K221: a sanitizer build moves heap text on EVERY append while it is short, then
+     * each time it has grown by 1/128, so a pointer into a builder's text held across
+     * appends is a report on an ordinary pattern, not only where a doubling falls. Not
+     * every append at every size: ASan keeps the freed copies (its quarantine), and at
+     * 64 KB that was 592 MB for one e-mail grammar, over pcrec_run's 512 MB guard. */
+    if (!sb->ar) {
+        const size_t len = sb->len + need;
+        cap = len + 1 + (len < SB_POISON_EXACT ? 0 : len / 128);
+    }
+#endif
     /* [M4.7b/K7] realloc into a TEMPORARY: on failure the old buffer is still
      * live and still owned by `sb`, so the error path's pcrec_sb_free reclaims it.
      * Assigning the NULL straight into sb->p would leak it and lose the only
@@ -205,7 +208,7 @@ PcrecEmitSize pcrec_emit_size_measure(const char *src, size_t len, bool *open_ou
  * append in this file is built on (`pcrec_sb_text`, `pcrec_sb_field`, `pcrec_sb_row`,
  * `pcrec_sb_join`, the three `sb_stamp*`) — so a helper added later inherits the
  * gate instead of having to remember it. Inside a muted region an append is
- * a no-op: `len` does not advance, so the size term's `abort_over` and the
+ * a no-op: `len` does not advance, so the
  * caps see exactly the bytes the artifact will carry.
  *
  * NOT A FILTER OVER FINISHED TEXT. The class is decided at the emission site
@@ -311,7 +314,7 @@ void pcrec_sb_scaffold_putc(StrBuf *sb, char ch)
 /* Appends `src`'s text to `dst` and carries its guarded record with it.
  * `cmt_dropped` is deliberately NOT carried: no reader of the destination's
  * uncut length existed for a spliced scratch buffer's dropped comments
- * before RQ-3, and carrying it would move the ladder's scratch abort. */
+ * before RQ-3, and none does now. */
 void pcrec_sb_splice(StrBuf *dst, const StrBuf *src)
 {
     if (dst->simd_open || src->simd_open || dst->scaf_open || src->scaf_open)

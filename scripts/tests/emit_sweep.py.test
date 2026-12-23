@@ -352,6 +352,13 @@ python3 - "$here" <<'PY' && ok "encode_escape/decode_escape round-trip" || bad "
 import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
 for b in (b"a\\b", b"\t\n\r", "é{2}".encode(), bytes(range(256))):
     assert es.decode_escape(es.encode_escape(b)) == b, b
+# written to a patterns file and read back: nothing is taken for a comment or blank
+import tempfile
+pats = [b"#", b"#a+", b" ", b"  x", b"a#"]
+with tempfile.NamedTemporaryFile("w", suffix=".txt") as fh:
+    fh.write("# a real comment\n" + "".join(es.encode_escape(p) + "\n" for p in pats))
+    fh.flush()
+    assert [r[2] for r in es.read_patterns_file(fh.name)] == pats
 PY
 
 # --facts-declared-moves, judged BOTH ways (the declared-delta check): the
@@ -458,6 +465,38 @@ assert es.dumps_declared_delta(f, head, ref.replace(b"\tconstant\n", b"\tconst\n
 assert es.dumps_declared_delta(f, b"a\t1\tx\na\t2\ty\n",
     b"a\t1\tn\na\t2\tx\na\t3\tm\na\t4\ty\n", {}, frozenset(),
     frozenset({(f, "a@1"), (f, "a@3")})) == []
+PY
+
+# the reach floors are one declared table by the run's options: each engine its
+# own row, the streams a row cannot run dropped, NO row borrowed for options
+# that declare none, and a stream under its floor is red.
+python3 - "$here" <<'PY' && ok "reach floors: per engine, never borrowed, a fall is red" || bad "reach floor table"
+import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
+S = ["c-default", "c-vm", "emit-ir", "composition", "facts"]
+f, run, drop = es.reach_of(["--engine=dfa"], S)
+assert run == ["c-default", "facts"] and drop == ["c-vm", "emit-ir", "composition"]
+assert f["c-default"] < es.reach_of([], S)[0]["c-default"]
+assert es.reach_of(["--engine=vm"], S)[0]["c-vm"]
+for other in (["-i"], ["--engine=dfa", "-i"], ["-fcomments"]):
+    assert es.reach_of(other, S) == (None, S, []), other
+for floors in es.REACH_FLOORS.values():
+    for name, fl in floors.items():
+        r = es.StreamResult(name)
+        r.both_ok = fl
+        assert es.report_stream(r, floor=fl)[0]
+        r.both_ok = fl - 1
+        ok, text = es.report_stream(r, floor=fl)
+        assert not ok and "REACH FLOOR VIOLATION" in text
+PY
+
+# cls_identity's population floors (r285 TOOL-7): a full run that cannot see
+# pcrec-bench is short, by name, although the total alone would pass.
+python3 - "$here" <<'PY' && ok "cls_identity: an absent bench population is below its floor" || bad "cls_identity population floors"
+import sys; sys.path.insert(0, sys.argv[1]); import cls_identity as c
+assert c.population_short(27274, {"bench": 1500}) == []
+short = c.population_short(25950, {"bench": 0})
+assert len(short) == 1 and short[0].startswith("bench population 0 "), short
+assert len(c.population_short(100, {"bench": 1500})) == 1
 PY
 
 # the selfcheck gate: declarations apply to the real comparison only, and a

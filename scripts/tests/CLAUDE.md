@@ -11,7 +11,7 @@ report (`.DELETE_ON_ERROR`) — a red run must not leave a green artifact.
 
 ## Files
 
-- **watchdog.test** — scripts/watchdog's 16-case self-test. Bounds
+- **watchdog.test** — scripts/watchdog's self-test (17-21: kills reach a command under `timeout`). Bounds
   every case with coreutils `timeout`, NEVER with watchdog itself (a control
   must not share a mechanism with what it controls); includes the
   spinner/sleeper DISCRIMINATOR pair proving `-c` measures CPU work rather
@@ -43,14 +43,14 @@ report (`.DELETE_ON_ERROR`) — a red run must not leave a green artifact.
 - **regen_pins.py.test** — K191: a d3 re-pin keeps, and marks, a hand note in d3_floor.tsv.
 - **branchprune.test** — branchprune's 59 checks; see NOTES.md here.
 
-- **wtprune.test** — scripts/wtprune's 61-check self-test against a
+- **wtprune.test** — scripts/wtprune's 76-check self-test against a
   SACRIFICIAL repo it builds under mktemp (never the real worktrees). One
   worktree per gate (unmerged, dirty, fresh mtimes, a live `sleep` with its
   cwd inside, the lock owner, pinned, a nested-worktree home with the inner
   path ignored as `memfn/worktrees/` is), each PAIRED with the same tree
   passing once its one blocker is lifted, so a gate that keeps everything
   cannot pass; plus dry-run-touches-nothing, named-subset apply,
-  `--delete-branches`, `--dir` (and its refusals, and a cell stub `.git/` whose dir mtime gate 5 ignores, paired with a fresh file under it) and the audit line. The `--force` block (2026-10-18) adds one case per behaviour:
+  the queued-job gate (FAKE queue), `--delete-branches`, `--dir` (and its refusals, and a cell stub `.git/` whose dir mtime gate 5 ignores, paired with a fresh file under it) and the audit line. The `--force` block (2026-10-18) adds one case per behaviour:
   refused without `--apply` or without NAMEs, clean target removed by the
   friendly path, unmerged target logging its commits, dirty target
   escalating with a saved status/diff/untracked log and audit line, a nested

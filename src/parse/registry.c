@@ -155,6 +155,7 @@
 #define M_vars           FEAT_VARS,          "vars"
 #define M_ucp            FEAT_UCP,           "ucp"
 #define M_match_start_reset FEAT_MATCH_START_RESET, "match-start-reset"
+#define M_bool_ops       FEAT_BOOL_OPS,      "bool-ops"
 /* THERE IS NO COMPOUND MODULE MACRO ANY MORE. `M_lookaround_named`
  * ("lookaround/named-groups") lived here for `(?<`, one byte meaning two
  * constructs, and SR-9's `tail` retired it: `(?<=`, `(?<!` and `(?<*` are
@@ -169,6 +170,7 @@
 
 #define ANY_ENGINE  (ENGM_DFA | ENGM_VM)
 #define VM_ONLY     ENGM_VM
+#define DFA_ONLY    ENGM_DFA
 
 /* Every macro below spells its class_expect slot out. The six that can build
  * a CLASS-REACHABLE row (kind esc or class-bracket) take it as their trailing
@@ -1703,6 +1705,25 @@ static const RegRow bare_rows[] = {
  "it, in which case it is (?:...)'s identity (D31's erasure: no A_CAP "
  "wrapper)",
  ROADMAP_NONE, QF_YES, NULL, 0, NULL, NO_PORT, NO_PORT, NULL, cap_def},
+/* [CHECKERS] U7b module `bool-ops` (docs/design/checkers/span_row.md, "The
+ * first writer"; D214, D218): two infix operators over one stretch of text.
+ * No doorway: the branch parser (parse.c) reads both characters itself, and
+ * only while the module is on, so off they are plain (RF_OFF_PLAIN).
+ * The producer stamps an `A_BOOL` with the row of its FIRST filter, `&` or
+ * `&~`. PCRE2 has neither operator: these are pcrec extensions, spelled in
+ * characters PCRE2 reads as themselves. */
+{RK_BARE, '&', NULL, "a&b", M_bool_ops, FLAV_PCRE2, DFA_ONLY, RS_MODULE, RD_NONE,
+ NULL, NULL, RF_BY_NAME | RF_OFF_PLAIN,
+ "A&B: the text A matches, kept only where B matches exactly the same "
+ "stretch — an extension, not PCRE2 syntax; without the module `&` is an "
+ "ordinary character",
+ ROADMAP_PLANNED, QF_YES, NULL, 0, NULL, NO_PORT, NO_PORT, NULL, NULL},
+{RK_BARE, '~', NULL, "a&~b", M_bool_ops, FLAV_PCRE2, DFA_ONLY, RS_MODULE, RD_NONE,
+ NULL, NULL, RF_BY_NAME | RF_OFF_PLAIN,
+ "A&~B: the text A matches, kept only where B does NOT match exactly the "
+ "same stretch — an extension, not PCRE2 syntax; without the module `~` is "
+ "an ordinary character",
+ ROADMAP_PLANNED, QF_YES, NULL, 0, NULL, NO_PORT, NO_PORT, NULL, NULL},
 };
 
 /* ---- doorway 4's NAME set (FIX-2) ---------------------------------------

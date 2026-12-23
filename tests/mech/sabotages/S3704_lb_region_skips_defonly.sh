@@ -15,8 +15,6 @@ SAB_DOC_FIGURE='PREDICTED (design §6.2.7 SV13): (a(?(DEFINE)(?<g>(?<=\1)b)))x c
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        lj_vpush(cx, &stk, &ns, &cs, NULL);
-        const Ast *k[2];
-        const int nk = lj_kids(a, k);'
+        lj_push_kids(cx, &stk, &ns, &cs, a);'
 SAB_AFTER='        lj_vpush(cx, &stk, &ns, &cs, NULL);
-        const Ast *k[2];
-        const int nk = (a->k == A_REP && a->u.rep.defonly) ? 0 : lj_kids(a, k);   /* SABOTAGE S3704 */'
+        if (!(a->k == A_REP && a->u.rep.defonly)) lj_push_kids(cx, &stk, &ns, &cs, a);   /* SABOTAGE S3704 */'

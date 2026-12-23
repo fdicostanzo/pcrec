@@ -6,6 +6,8 @@ checkers.md §1.3, §2.1, §3.1-3.4 and its U7 row; where they differ, this file
 
 **Where it stands** (2026-12-22). The census said STOP until [DFA-WIDE-STATES] reported: 8 of its 13 programs with many filters do not fit the limits. The
 study has reported and the owner ruled that `&` keeps the general limits, with none of its own (D219). The owner gave the build go for U7a to U7e on 2026-12-22 (D222). U7a starts once the wide-alternation fix (lane subsetwide) has landed.
+U7b is built (lane bool7b, 2026-12-22); where its code corrected a sentence below, the place is marked [U7b], and the list is in the lane report.
+U7c is built (lane bool7c, 2026-12-22): the machines run, tests build them in process, and row 14 still stops every compile. Marks: [U7c].
 
 `A_BOOL`, `CHK_SPAN` and the module name `bool-ops` are placeholders. Words used here: the **left operand** consumes the text; a **filter** is
 anything to its right, which only judges; the **stretch** is the text the left operand matched; the **checker** is a filter's DFA; the **package**
@@ -65,7 +67,7 @@ row 2's advice and row 4's recursive case, lane report u7rev3).
 
 | # | the program has | decided in | message | later |
 |---|---|---|---|---|
-| 1 | no left operand (`~B` alone, `~B & ~C`) | the parser | `'&' needs a part that matches text; every part here is a complement` | the owner's question below |
+| 1 | no left operand (`~B` alone, `~B & ~C`) | the parser | `'&' needs a part that matches text; every part here is a complement; for any text except B, write (?s:.*)&~B` (the spelling: D218) | the owner's question below |
 | 2 | an inline flag in force at the start of the first operand, or at an `&`, that differs from the pattern's start state | the parser | `an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)` | U8/U9, once M-23 settles the meaning |
 | 3 | an `&` inside a filter, other than a chain that can be flattened | the tree check | `'&' inside a filter of another '&' is not supported yet` | a nested checker build |
 | 4 | a subroutine call inside an operand, or a call whose target holds an `&` or lies in an operand | the tree check | `a subroutine call into or inside '&' is not supported yet`, and unless the call is recursive `; write the group out where it is called` | a resolved copy of the callee per call |
@@ -73,7 +75,7 @@ row 2's advice and row 4's recursive case, lane report u7rev3).
 | 6 | `(?m)^` or `(?m)$` in either operand | the tree check | `a multiline anchor inside '&' is not supported yet` | the partial-anchor unit |
 | 7 | a lookaround, `\b` or `\B` in either operand | the tree check | `a lookaround or word boundary inside '&' is not supported yet` | after M-23 |
 | 8 | an anchor at the edge on only some paths | the resolver | `this anchor is at the edge of the matched text on only some paths, which is not supported inside '&'` | the partial-anchor unit |
-| 9 | a cut (`(?>..)`, `a++`) the discharge could not remove, in or beside the `&` | engine selection | `this atomic group needs the VM engine, which cannot run '&'` | the VM route |
+| 9 | a cut (`(?>..)`, `a++`) the discharge could not remove, in or beside the `&` | engine selection | `this atomic group needs the VM engine, which cannot run '&'`; for `a++`, `this possessive quantifier ...` | the VM route |
 | 10 | anything else that needs the VM: a backreference, a variable, a callout, `\K`, a recursive call beside the `&`, a lookaround beside it that the DFA cannot host, a lookaround that holds the `&` | engine selection | `X needs the VM engine, which cannot run '&'` | the VM route |
 | 11 | a live capture | engine selection | `captures need the VM engine, which cannot run '&'; pass --no-captures` | tags, or the VM route |
 | 12 | an option that asks for the VM: `--engine=vm`, `-fprefilter`, `--emit-ir` | engine selection; the listing | `OPTION needs the VM engine, which cannot run '&' (pattern offset N)` | the VM route |
@@ -81,6 +83,8 @@ row 2's advice and row 4's recursive case, lane report u7rev3).
 | 14 | nothing above (U7b and U7c only) | after row 13 | `'&' is not built yet` | removed by U7d |
 | 15 | a general size limit crossed | the build or the emitter | see "Size and limits" | [DFA-WIDE-STATES] |
 
+- **Two refusals of the grammar** [U7b] come before the table: `'&' has an empty operand; write (?:) for the empty text` (or `'~'`), also for an operand that
+  holds nothing but an inline flag (`a&(?i)(?:)` holds an empty text and is accepted), and `'~' stands only at the very start of an operand of '&', before any option setting; write \~ for the character`.
 - **Complement first.** `~B & A` means `A & ~B`. The parser reorders, so the tree always has a real left operand [F8].
 - **Flattening** [G11]. A filter that is itself a whole chain joins its parent: `A & (~B & ~C)` is `A & ~B & ~C`, `A & (B & C)` is `A & B & C`. That is
   exact (`run_span.py flat`: 0 differences on 68,448 cases). `A & ~(B & C)` has no such form and takes row 3.
@@ -97,7 +101,8 @@ row 2's advice and row 4's recursive case, lane report u7rev3).
 - **Row 4** [G1]. A call that is not recursive is copied into the DFA, so it does not need the VM. All copies come from the one tree of the callee, after
   the resolver has rewritten it where it stands. `(?:(^a)(?1)&..)` on `aa` would lose its `^`, become `(a)(?1)` and answer (0,2); the truth is no match. A callee
   outside the operand (a `(?(DEFINE)..)`, a `.rxt` definition, which is inserted as a call) also hides its `&`, `\G` or `\b` from rows 3 to 8. A front end that
-  parses a copy at each place, as a predicate hole can, meets no call. A recursive call, `(?:a&b)(?R)?`, cannot be written out, so its message gives no advice [H7].
+  parses a copy at each place, as a predicate hole can, meets no call. A recursive call, `(?:a&b)(?R)?`, cannot be written out, so its message gives no advice [H7]. The same holds for a call to a group
+  that is not recursive itself but reaches one that is [U7b].
 - **Row 7 is one refusal for two situations** [F6, F33, G14]. The record's text (operand-context, 2026-11-17): "in a filter operand, ANY piece that MIGHT look
   outside the matched text is a COMPILE ERROR"; the owner's words there: "any piece that might look outside is a compiler error". Why, in his words
   (operand-world): "There is no outside subject (unless we allow context, etc). That's its whole world." A piece that provably stays inside
@@ -105,6 +110,10 @@ row 2's advice and row 4's recursive case, lane report u7rev3).
   supported yet". Both quotations are about filters. For the LEFT operand core.md disagrees with itself (`/ab\b/ & /a.*/` a compile error,
   `/x(?!ab)../ & /x.*/` a program). **Open**: the predicate manager settles it (M-23).
 - **Rows 9 to 11**: the construct is named before the captures, because `(a)\1` stays on the VM under `--no-captures`.
+- **Rows 9 to 14 are one first-match table in select_engine.c** (`span_refusals[]`), asked right after the engine analyses [U7b]. Row 13 stands there and not in
+  the island's exclusion list: by then no program with an `&` is left for that list. The `span` engine row is a row of `analyses[]`, not of the lookaround
+  table: it is about the program, not about one lookaround.
+- **A callout marked `once` with an `&` behind it** is refused earlier, by the callout pass in its own words; every other callout takes row 10 [U7b].
 - **Row 13** [G7]: no engine hosts this, so "needs the VM" would be false. It has its own words, because today's say "a lookaround"; its advice is scoped to the `\b`, since a bare `(?aW)` in front would meet row 2.
 - **Lookarounds BESIDE an `&`** (`a+(?=b)` before one, `(?<=x)` ahead of one) are admitted when the product row hosts them. r266 ran
   such mixes against libpcre2 with 0 differences.
@@ -113,15 +122,21 @@ row 2's advice and row 4's recursive case, lane report u7rev3).
 
 ## The mechanism
 
-**Tree.** `A_BOOL`: `l` is the left operand; `u.bool` is a list of (polarity, body). `A & B & ~C` is one node with two filters.
+**Tree.** `A_BOOL`: `l` is the left operand; `u.span` is a list of (polarity, body). `A & B & ~C` is one node with two filters.
 Kind row: `KIND_ROW(A_BOOL, OWN, TRANSPARENT, NONE, NFA_ERASED_LOOK, BODY)` in `src/core/kindrow.def`.
 
-**Record.** The tree check writes the compile attempt's earliest `A_BOOL` into the attempt's record (`Ctx.span`, NULL when there is none). Every
-later question, "is there an `&`?" and "at which offset?", reads that one field [G7].
+**Record.** The tree check writes the compile attempt's earliest `A_BOOL` into the attempt's record (`Ctx.span`, NULL when there is none), with their
+number (`Ctx.nbools`). Every later question, "is there an `&`?" and "at which offset?", reads that one field [G7]. The record names a node of the tree in hand, so a
+pass that copies or drops nodes writes it again when it is done (`pcrec_span_record`, r298 F4). The derivation is the only one today: for `^(?:a&.)|b$` the later part is
+plain `b$` and has no record. `pcrec_span_verify` compares record and tree behind the atomic discharge, on every compile with the package on.
 
 **NFA.** The left operand's fragment between one START node and one TEST node per `A_BOOL`, each handling the whole filter list in one
 payload edit [F14]. A pair per filter would intern up to k payloads at each crossing, about k² cells for k filters. A reverse build
 swaps the two: START sits at the right edge, and each checker is the DFA of the reversed body.
+
+**What a START or TEST node indexes** (ruling `entry-order`, main 2026-12-22). The checker entries of one owning node are made in one loop, in filter order, and
+are contiguous in the entry list. `NState.chk` of the START and of the TEST names the FIRST of them; the count comes from the owner (`AstSpan.n`). So one node
+pair reaches all k entries with no list of its own, and an entry's operand index is its distance from the first. Built by U7c.
 
 **Checker identity.** An entry is keyed by (owning node, operand index) [F2]. Today's lookaround is index 0 of its `A_LOOK`, so its
 answers do not move. Keyed on the body alone, one body used under both `&` and `& ~` loses a polarity (3,540 of 82,560 cells wrong in
@@ -148,10 +163,19 @@ different members stay distinct, in priority order. That is what lets a rejected
   Leaving the member alone gives the same answers. On r266's C prototype, re-run here, `(?:[ab]+ & ~/.*ab/)\z` is 15 states built and
   4 minimized with the row, 10 and 8 without (match-here 7 against 5 built). It runs only where something else (`\z`, `$`, a lookahead) has asked for
   that view [G5]. The row is kept: one walk, a smaller emitted table there.
-- The ACCEPT assertion is part of U7c. Without it, a TEST that keeps its member is invisible unless text follows the span [F17].
+- The ACCEPT assertion is part of U7c. Without it, the model does not see a TEST that keeps its member unless text follows the span [F17]. The C does [U7c]: its
+  closure takes an accept with a member pending for a tentative one, which nothing resolves, so even `a&a` finds no match.
 
 **What is not needed.** Every span member is gone before ACCEPT, so a machine with only span checkers has no tentative accept, no accept
-distance, no priming row and no reverse phase switch. After minimization it is an ordinary DFA. I expect no `abi` event; U7c's gate checks.
+distance, no priming row and no reverse phase switch. After minimization it is an ordinary DFA. No `abi` event: U7c moved no emitted byte.
+
+**Cost of the payload edits** [U7c, r300]. A START or a TEST rebuilds its thread's payload in one walk, linear in the members pending plus the node's filters. One node with k filters is
+linear in k (measured to 240). That is one copy of the node: r copies of a counted body ask for the same edits r² times, k · r² members in all, and no budget sees it, since the payloads
+are stored once. So an edit already made is looked up (`pay_edit`, dfa.c): the 200 filters of `(?:a?&a*&a*..){r}` walk 800 members at any r, and what is left is the plain
+closure: r² steps for one node, and K · r² lookups for K nodes in the body (K193 in known_issues.md; r305 B7F-3). The memo's size follows the step memo's rule (`idmap_room`): a
+sixteenth of the elements the machine holds, payloads included, and 32,768 edits in any case. A program with more useful edits than that pays the walk for the rest; a fixed 32,768
+cost 160 different lookaheads in a loop, 1.1 KB, five times the instructions (r305 B7F-1). Loops nested d deep, each with an `&`, keep up to d members pending on up to d threads in each of up to d states: cubic in d. The nesting limit of 250
+binds first; there the five builds of one `span_check` program take 0.8 s together.
 
 **Which code asks the wrong question** [F3, F4]:
 
@@ -174,7 +198,8 @@ landmark. There is no whole-match build; WHOLE is tested as `(?:P)\z`.
 | attempt (a `^` or `\G` outside the span) | the same pair, forward only; its state limit is 10,000 |
 | end-marked and landmark builds | lower to the left operand alone, record `erased`, and decline, as they do for a lookaround; `(A & B)$` takes the unmarked route |
 
-The model runs the first row's four and WHOLE. It has no attempt machine; U7c's families cover that.
+The model runs the first row's four and WHOLE. It has no attempt machine; U7c's families cover that. `span_check` builds search, reverse, match-here and attempt; the retry
+machine is the same lowering and has no family of its own [U7c].
 
 ### Anchors
 
@@ -200,6 +225,11 @@ The witness is `^x|(?:^a&.)b$` on `cab`, truly (1,3): today `^x|ab$` is split, a
 operand holds an anchor or `\G`, so the derivation's `A_BOOL` arm can descend into the left operand safely. The other slots stay wrong for rev 1's reasons: after the
 discharge, possessify would read a filter's `$` as the subject's; after engine selection, an inner `^` would count as a start anchor; after the first facts seal,
 the second reports a moved fact.
+
+**What counts as a path** [U7b]. The pass keeps one summary per node: which of empty, one newline and anything else its text can be. A loop's body stands for every
+iteration, so on both sides of it any number of the other iterations may lie: `(?:^a){2}` is refused, although its second `^` alone is never. A body that is never
+entered (`{0}`) has nothing to decide and its anchors just go. Text the tree does not spell (a backreference, a variable) can be all three. The summary sits in a
+spare byte of every node; computing it again per level would be quadratic in the nesting.
 
 **One pass only** [F38]: `/(?:a^|)^b/` is refused, although turning its first `^` into never would settle the second.
 
@@ -276,6 +306,8 @@ emitted cells are the minimized tables, the mandatory ones and the optional matc
 | the same and a lower | 9,064 / 7,389 | 46,370 | 38,385 | builds |
 | line: `error`, `timeout`, not `debug` | 192 / 36 | 3,564 | 1,392 | builds |
 | the same in UTF-8 | 448 / 57 | 15,410 | 4,255 | builds |
+| `.{8,20}&.*\d.*&.*[A-Z].*`, bytes; UTF-8 [r300, pcrec's trace, built only] | 525; 8,909 | - | - | builds; builds |
+| the same and `&.*[a-z].*` (row 4, the password with a lower), bytes; UTF-8 [r300] | 7,863; past 32,000 | - | - | builds; refused: states |
 | line: length ≤ 40, `error`, not `debug` | 8,375 / 475 | 82,809 | 12,627 | builds |
 | line: length ≤ 80, `error`, not `debug` | past 32,000 | - | - | refused: states |
 | JSONL line, 2 / 3 / 4 field filters | 435 / 927 / 1,943 built | 24,080 / 53,382 / 114,580 | 20,076 / 51,212 / 122,944 | builds; 4 has 96,254 mandatory cells, near the source limit |
@@ -315,7 +347,7 @@ with one rule. If the study brings a budget back, the first accessor is where it
 | atomic discharge | as today, one more arm | its own |
 | checker builds | two per filter (forward, reverse), up to 2^m states each | states, subset elements |
 | product states | exponential in (left operand positions times joint checker states): one state is an ordered list of threads, one per live start. `/.*/ & /a.{13}/` has 8,193 | states, entries |
-| payload cells | about 2k per crossing and distinct joint state | subset elements |
+| payload cells | about 2k per crossing and distinct joint state, stored once; the walks that make them again under a repeat are not in this number, the edit memo takes them [r300] | subset elements, for what is stored |
 
 **Later VM route**, not in U7: at the left operand's exit, run each checker over the stretch and fail if it disagrees. Backtracking then offers
 the next path, so "left decides" holds by construction. Trigger: the first wanted `&` program with a capture or backreference.
@@ -374,7 +406,7 @@ operators". The manager's choice under his item 4: this package is the ONLY writ
 **What it means.** With the package on, `&` and `~` are operators in a pattern:
 
 - `L & F & ~G`, tightest first: sequence, then `&`, then `|` (D196 item 2). `ab&cd|e` is `((ab)&(cd))|e`. Grouping is `(?:..)`.
-- `~` stands only at the start of an operand and covers the whole operand: `\d+&~7\d*`. An unescaped `~` anywhere else, and an empty operand (`a&`, `&b`), are refused,
+- `~` stands only at the very start of an operand, before any flag written in it, and covers the whole operand: `\d+&~7\d*`. An unescaped `~` anywhere else, and an empty operand (`a&`, `&b`), are refused,
   which keeps both meanings open. `\&`, `\~`, `[&~]` and `\Q&~\E` are the plain characters, as today.
 - An operand starts under the pattern's default flags; row 2 covers the rest. A bare flag written in an operand lasts to the end of the enclosing group, as in PCRE, not to the end of
   the operand [H3]: `a&(?i)b|c` finds `C`, and `a&(?i)b&c` meets row 2 at its second `&`. The bracketed form above shows grouping only, not flags. Spaces are characters; a `(?x)` around an `&` meets row 2 like any other flag.
@@ -417,10 +449,26 @@ STOP and the condition of its reach half are both met (D219, D217).
 | unit | content | gate and tests | plants (each must go red) |
 |---|---|---|---|
 | **U7a** refactors, answer-identical | the list below | byte identity over the corpus, both arms of `-fno-long-lookaround-dfa`; product_check's COUNTS unchanged (its source must change) [F26]; every refusal in dfa.c's `decline_kinds[]` prints the same text before and after, one witness per row [G9] | a changed word in one refusal text |
-| **U7b** the package, the kind, every non-size refusal | the module `bool-ops`: its registry rows, the by-name flag, `all` in a list; parsing `&` and `~`, rows 1 and 2; `A_BOOL`, its kind row, `pcrec_ast_visit`'s arm; tree check, `Ctx.span` and resolver, before the derivation; every kind-switch arm: text facts from the left operand, construct facts from every operand, "no" in the two helpers of ctxnode.c; `pcrec_ph_node`; the `attempt-look` arm; the `span` engine row without its size half; rows 3-13; row 14, which stops every program that passes them [G12]; the provisional line in the spec | the off test above, and `--features all` compiles `a&b` as text; `make strict` finds missing arms (83 kind switches, none with a default); a review list of the 165 `==`/`!=` kind tests in 28 files, one word each [F27]; one test per refusal row, comparing the TEXT; for row 2 also `(?i)(?:(?-i)a.&ab)` [H1], and `(*UCP)\w+&~\d+` not refused by it [H6]; rows 9, 10 and 11 with the construct in a filter, `\d+&(\d)\d*` for row 11 [H2]; `(?=a+&~aa)b` and `(?![ab]&~a).` for row 10 [H8]; row 4 with and without its advice [H7]; `a&(?i)b\|c`: the letter `c` is parsed caseless [H3]; no refusal of an `&` program contains `--engine=vm` [G6]; a resolver table test; 250 nested loops compile in time linear in the pattern | `all` enables the package; `&` special while off; the flag test removed (`(?i)(?:[abAB]{2}&~ab)` and `(?i)(?:(?-i)a.&ab)` both meet row 14, not row 2); only its comparison at the start of the first operand removed (the second does) [H1]; the kind mask read from the left operand (`\d+&(\d)\d*`) [H2]; the call row removed (`(?:(^a)(?1)&..)`); the resolver after the derivation (`^x\|(?:^a&.)b$`); "some paths" called "every"; `$` before a newline called never; the resolver after the discharge; the discharge ignoring TEST (`(?>\d+)&^\d$` must be refused naming the group); a PATH reader seeing nothing (`(?>a+)(?:a&a)b`, same) |
+| **U7b** the package, the kind, every non-size refusal | the module `bool-ops`: its registry rows, the by-name flag, `all` in a list; parsing `&` and `~`, rows 1 and 2; `A_BOOL`, its kind row, `pcrec_ast_visit`'s arm; tree check, `Ctx.span` and resolver, before the derivation; every kind-switch arm: text facts from the left operand, construct facts from every operand, "no" in the two helpers of ctxnode.c; `pcrec_ph_node`; the `attempt-look` arm; the `span` engine row without its size half; rows 3-13; row 14, which stops every program that passes them [G12]; the provisional line in the spec | the off test above, and `--features all` compiles `a&b` as text; `make strict` finds missing arms (83 kind switches, none with a default; 91 arms were written) [U7b]; a review list of the 165 `==`/`!=` kind tests in 28 files, one word each [F27]; one test per refusal row, comparing the TEXT; for row 2 also `(?i)(?:(?-i)a.&ab)` [H1], and `(*UCP)\w+&~\d+` not refused by it [H6]; rows 9, 10 and 11 with the construct in a filter, `\d+&(\d)\d*` for row 11 [H2]; `(?=a+&~aa)b` and `(?![ab]&~a).` for row 10 [H8]; row 4 with and without its advice [H7]; `a&(?i)b\|c`: the letter `c` is parsed caseless [H3]; no refusal of an `&` program contains `--engine=vm` [G6]; a resolver table test; 250 nested loops compile in time linear in the pattern | `all` enables the package; `&` special while off; the flag test removed (`(?i)(?:[abAB]{2}&~ab)` and `(?i)(?:(?-i)a.&ab)` both meet row 14, not row 2); only its comparison at the start of the first operand removed (the second does) [H1]; the kind mask read from the left operand (`\d+&(\d)\d*`) [H2]; the call row removed (`(?:(^a)(?1)&..)`); the resolver after the derivation (`^x\|(?:^a&.)b$`); "some paths" called "every"; `$` before a newline called never; the resolver after the discharge; the discharge ignoring TEST (`(?>\d+)&^\d$` must be refused naming the group); a PATH reader seeing nothing (`(?>a+)(?:a&a)b`, same) |
 | **U7c** the span rows | `CHK_SPAN`, START and TEST, the `chk_resolve` line with its end-of-subject row and both assertions, filter bodies in `checker_build`, every machine. Row 14 still stops the compile; tests build the machines in process, as product_check does | `span_check` (below); state pins (below); a span-only machine reads unprimed, no distances, no resolve phase | two filters of one node share an entry (read from the entry list) [G9]; accepting discharges early; dead rows swapped; TEST keeps its member (`(a+&(?:aa)*)b`): expect the ACCEPT assertion by name; the same with the assertion removed: expect wrong answers [G9]; the reverse pair dropped; `prod_open` left two-way: expect the resolve-phase check, no answer moves; an erased checker accepted (a tree put in through the compose hook, body `(?>a\|ab)`) |
-| **U7d** size, emission | row 14 removed; the accessors' use; the ladder exclusion; limit messages; tuning.md §2.32's hunk, since `--list-axes` prints the new row [F36]; emitted C end to end | **the emitted C against libpcre2's callout oracle**, `span_check`'s families; a D27 author's cases from core.md's printed lines, in package syntax; `census_programs.tsv`'s 18 answers; `a&(?i)b\|c` finds `C` [H3]; one test per limit, one of them behind a `^`; no `memo=hit` on a span build, with a witness whose first attempt is over the source limit, since only a retry can hit [G9]; a lookbehind beside an `&` past 16,384 cells still builds | overflow falling to a VM artifact; a refusal saying `--engine=vm`, `--unroll=1` or `-fno-long-lookaround-dfa`; the ladder exclusion removed; the memo bypass narrowed |
-| **U7e** the package made public | the "provisional" mark removed; the pages below; the final spelling, if the owner changes it | the pages' examples run | per page |
+| **U7d** size, emission | the conditions of r300, listed under this table; row 14 removed; the accessors' use; the ladder exclusion; limit messages; tuning.md §2.32's hunk, since `--list-axes` prints the new row [F36]; emitted C end to end | **the emitted C against libpcre2's callout oracle**, `span_check`'s families; a D27 author's cases from core.md's printed lines, in package syntax; `census_programs.tsv`'s 18 answers; `a&(?i)b\|c` finds `C` [H3]; one test per limit, one of them behind a `^`; no `memo=hit` on a span build, with a witness whose first attempt is over the source limit, since only a retry can hit [G9]; a lookbehind beside an `&` past 16,384 cells still builds | overflow falling to a VM artifact; a refusal saying `--engine=vm`, `--unroll=1` or `-fno-long-lookaround-dfa`; the ladder exclusion removed; the memo bypass narrowed |
+| **U7e** the package made public | the "provisional" mark removed; the pages below; the final spelling, if the owner changes it | the pages' examples run; `--explain '&'` and `--explain '~'` print their rows (today "no construct matches", as for every single character) [r300 F14] | per page |
+
+**Conditions on U7d** [r300 F7, F10 to F13]:
+
+- **Routes counted.** The end-to-end run counts the emitted stamps and fails on a zero for `rev-end`, `cover`, `landmark-walk`, `compound`, `ITER_RETRY "retry"` and a size retry. A sample of 79 programs of
+  `span_check`'s families took none of rev-end, landmark-walk or compound. Programs that do: `(?:[ab]+&~.*ab.*)$` (also any `(?:P)\z`), `\w+@(?:\w+&~.*ar.*)`, `^c|(?:[ab]+&~.*ab.*)$`; for the size retry
+  `@(?:[a-z0-9 ]*&..)` with seven word filters.
+- **Pages in the same change** (D80): pattern_language.md §7.13 ("every pattern that uses one of its operators is refused" and the `'&' is not built yet` row), and limits.md §3.3.3, §3.3.4a, §3.9 and §8.4 where they
+  say an overflow falls back to the VM.
+- **Tests that name row 14.** `span_check` demands its text of every program, so every family goes red until that is removed; sabotage row S4951 loses its anchor.
+- **`--warn-emit-bytes`' advice.** It names the unroll factor, which does nothing for an `&`.
+- **The dead find-all retry.** `.*&..` emits a retry machine that can never find anything when a filter rejects the empty text: 178,137 bytes of C against 134,853 for `.+&..`. Only "can report an empty match" has to
+  change (no, when an `&` filter cannot be empty or an `&~` filter can); `nullable` stays, the UTF-8 start gate reads it [F28]. In U7d or after it.
+- **Memory of many filters.** `a(?:b` + `&~.*a.{12}` 320 times + `)` holds 616 MB for 18 KB of C, 640 filters under `--engine=dfa` 1,228 MB: each checker's scratch build stays in the attempt's arena. Measured again once
+  such a program can be reached; an arena scope closed after the tables are copied is the lead, not tried.
+- **UTF-8 in the limit tests.** One witness: the password program with a lower, built in bytes and refused in UTF-8 (the size table). No other limit is asked for (D219).
+- **`pcrec_checker_bearing` gets its first reader**, and its `&` clause a plant.
 
 **Pins** [F17] (search, built/minimized; reverse): `(a+ & (aa)*)b` 5/4, 4/4; `a+ & ~a` 3/3, 3/3. The first moves under "TEST keeps its member", "accepting discharges
 early" and "the reverse pair dropped"; the second under "dead rows swapped". Rev 0's pin (`/^a|b/ & /./`, 2 states) is the same under every plant and guards only
@@ -436,6 +484,9 @@ the resolver.
   **definition** arm judges, in Python: ends by position, filters by `re.fullmatch`. `span_check` reads both arms' answers from a file the model writes.
 - U7c runs the machines against these answers; U7d runs the emitted C against the same ones.
 - WHOLE is asked as `(?:P)\z`.
+- [r300] `named` also holds four cells the sabotage rows need, two of them with a lookahead pending on each side of the span; `pins` the states of `a+&a` and of a repeated lookahead, and what the payload edits walk and keep.
+- As built [U7c]: 11 families, 26,781 programs, 1,064,926 cases in the full run, 0 wrong; the counts of the model's six families equal the model's. The end-of-subject row has a pin of its
+  own, `(?:[ab]+&~.*ab)\z`, 15/4 (10/8 without the row), since no answer shows it.
 
 **Named cells carried from checkers.md's U7 row**: the `^` lines of the semantics table; `/(?<=ab)c${/^x/ & /x/}/` SEARCHED `abcx` = (2,4), written `(?<=ab)c(?:^x&x)`; `^x|(?:^a&.)b$` on `cab` = (1,3) [G2]. The resolver runs before engine
 selection, so the `attempt-look` helper meets no inner `^`; its arm skips the node and the cell pins that.
@@ -453,6 +504,11 @@ the `ix_product` exclusion; in U7c also `chk_resolve`, `resolve_into` and the ma
 
 **Register rows** (docs/dev/guide/architecture.md) [F24, F34]: row 5 (kind defaults) is TAKEN in U7b, per pass, wherever the new arm would restate a leaf list, `pcrec_ph_node` switching on TEXT
 included; row 4 (measure library) and row 23 (run builders) are DECLINED: facts from the left operand add no width rule and no run builder. They join when a reader asks for intersected facts.
+The other rows U7b's code meets (r298 F12):
+- row 3 (refusal table): its event, the next force flag, did not fire. `tree_rows[]` (span.c) and `span_refusals[]` (select_engine.c) are the first-match shape it wants for `prefilter_decision`, to copy when it does.
+- row 19 (one first-row walker): TAKEN, `span_refusals[]` walks on `PCREC_FIRST_ROW_OR_NONE`. `tree_rows[]` is asked per node and answered per program, so it has no walk of that form.
+- row 46 (REACH from the declared tables): NOT TAKEN; both tables are reached through `refusals.tsv`, which has a case for every row, and none of its three events fired.
+- row 55 (one per-group record): its event is [GROUP-DEMAND]'s build. The tree check's `group[]` and `spanned[]` are two more private per-group arrays for its list.
 
 ### The partial-anchor unit (later) [F39]
 
@@ -533,11 +589,13 @@ and the ten were written without running them; the stacks in "Size and limits" a
 
 **Architecture note** [F34]. Sites of checkers_arch.md this touches: S1-S3, S6 (the `span` row; the two body tests in ctxnode.c), S7 (the engine verdict), S8 (nfa.c), S9, S12, S14 (the erased bit), S19-S21, S27 (the island's exclusion), S32 (the visitor). The parser is a second writer beside S24's front end, and the order of the tree hooks (compile.c) is not a site of the map; nothing else is outside it: atomic.c is already in S20. One departure: S23 gives a product row a deny, and this row has none (D195).
 
-**Pages** (D80). U7b, because a user can then reach the package: a line marked provisional in pattern_language.md; cli.md §1.17 (`all` in a list, the by-name module);
+**Pages** (D80; U7d takes the ones its conditions name). U7b, because a user can then reach the package: a line marked provisional in pattern_language.md; cli.md §1.17 (`all` in a list, the by-name module);
 registry.md; pcre2_compliance.md's generated index; `lib/pcrec.h`. U7e: pattern_language.md in full; limits.md §3.3.3, §3.3.4a (its "never refuses a compile by itself" stays true
 only because `&` is not budgeted), §3.9 and §8.4, each where it says an overflow falls back to the VM; match_api.md §6.3.3 and §8.2; cli.md §1.13, §1.15 and §2.10; ir_listing.md §1;
 tuning.md §2.5, §2.11, §2.32 (U7d) and §2.57 [G14]. `--count-groups` stops before engine selection, on the argument that nothing after it refuses; rows 9 to 13 do, so it would count the
-groups of a program the compile refuses. U7b either asks those rows there or states the exception.
+groups of a program the compile refuses. **Decided** [U7b]: a program with an `&` takes the later stop, after engine selection, so rows 9, 10 and 14 are asked there
+(12 and 13 cannot arise under that query's fixed options and byte encoding). Row 11 is the stated exception (cli.md §2.13): captures are off for the query. The
+registry readers: the `built` column says `unbuilt` for both rows while row 14 stands, off the same constant as the refusal (`PCREC_BOOL_BUILT`).
 
 ## Questions open
 

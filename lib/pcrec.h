@@ -728,7 +728,8 @@ enum {
  * answer for the same input. A `#define` for bit 32's reason. */
 #define PCREC_FORCE_STARTPOS_ALIGN PCREC_BIT(40)
 /* [PF-DROP] (D135) `--size-cap=refuse`: refuse an artifact over an emitted-size
- * cap rather than ship a SLOWER one that fits. Every rung of the size-cap
+ * cap, or a VM program over the node limit, rather than ship a SLOWER one
+ * that fits. Every rung of the size-cap
  * ladder (docs/spec/limits.md §8) is classified degrading or not, and this
  * bit denies every degrading rung at once — the prefilter collapse, the
  * anchored-machine and premultiplied-table drops, the prefilter drop and the
@@ -1234,8 +1235,9 @@ typedef struct {
      * library channel later if a real caller wants one" — this is that).
      * Same spec vocabulary `--features` accepts: a comma-separated list of
      * module names exactly as `pcrec --list-syntax`'s `module` column
-     * spells them, the frozen named set `"std1"` (D37), `"all"`, or
-     * `"none"`. An unknown name is refused BY NAME (the `--flavour` rule),
+     * spells them, in which the frozen named set `"std1"` (D37) and `"all"`
+     * may also stand, or `"none"` alone. `"all"` leaves out the modules
+     * marked `by-name` in that listing (`"all,bool-ops"` adds one). An unknown name is refused BY NAME (the `--flavour` rule),
      * surfaced through `pcrec_error` exactly as any other compile-time
      * refusal — the CLI's own `--features: <text>` stderr line quotes this
      * SAME wording, just prefixed.

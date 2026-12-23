@@ -501,7 +501,8 @@ void *pcrec_arena_alloc(Arena *a, size_t sz);   /* zeroed, 16-aligned */
 void  pcrec_arena_free(Arena *a);
 /* The arena's top as a mark (its newest block and that block's fill), and
  * the release of every byte allocated since one: the recovery frame's
- * `arena-top` row (src/core/frame.c, a DECLINE landing). */
+ * `arena-top` row (src/core/frame.c, a DECLINE landing), and a declined island
+ * analysis (`vm_isl_build`, src/gen/emit_vm.c). */
 void  pcrec_arena_top(Arena *a, ABlock **blk, size_t *used);
 /* True in the POISON variant (`-DPCREC_ARENA_POISON`, `make asan`'s trees):
  * a mark fills the newest block, so a release FREES every byte allocated
@@ -584,15 +585,6 @@ void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);
  * `StrBuf sb = {0}` locals that belong to no compile and have no pcrec_error to
  * fill, so an allocation failure there has nowhere to be reported and keeps the
  * abort. Attaching a Ctx is what upgrades a buffer from "abort" to "diagnose". */
-/* [ART-SIZE] `abort_over` is the SIZE TERM's early-abort bound (D84;
- * docs/design/artifact_size_term.md §2.2c), and it is a COST guard, never a
- * cap decision. Nonzero only during a LADDER attempt: the ladder is measuring
- * what K produces, and without a bound the worst rung writes tens of MB before
- * anyone learns it is the worst (measured: a 6-deep `{17}` tower emits 35.5 MB
- * at K=6 while K=1 answers in 42,619). When `len` passes it the attempt
- * `pcrec_ctx_fail`s, the driver records that K as out, and the next K starts with a
- * fresh arena. The DEFAULT and FINAL attempts leave it 0 and always run to
- * completion, because their figures are what a refusal quotes. */
 /* [EMIT-VERB] (D112, D108) THE COMMENT GATE'S THREE FIELDS — the RENDER-time
  * decision `-fno-comments` is. The walk still emits every comment EVENT it
  * always did (the emitters are unchanged in what they SAY); this buffer
@@ -630,7 +622,7 @@ typedef struct { size_t total, prose, tables; } PcrecEmitSize;
  * job_cleanup. `tests/core/scratch_builder_check.py` holds the line; its
  * allowlist names the heap builders still waiting on [ARENA-SCOPES]. */
 typedef struct {
-    char *p; size_t len, cap; Ctx *cx; size_t abort_over;
+    char *p; size_t len, cap; Ctx *cx;
     Arena *ar;
     bool     cmt_drop;
     unsigned cmt_depth;
@@ -1669,7 +1661,21 @@ typedef enum {
      * VM-ONLY, by its registry row's stamp; the hybrid's prefilter declines
      * a callout pattern outright at stage 1b (`pf_admits`). `l`/`r` are
      * unused. */
-    A_CALLOUT
+    A_CALLOUT,
+    /* [CHECKERS] U7b AN EXACT SPAN (docs/design/checkers/span_row.md; module
+     * `bool-ops`): `A & B & ~C`. `l` is the LEFT OPERAND A, which alone says
+     * what text is matched; the filters are `u.span->f[0..n)`, each a body
+     * that must (`&`) or must not (`& ~`) match exactly the stretch A took.
+     *
+     * WHAT IT IS TO EVERY PASS. A fact about the TEXT (widths, nullability,
+     * first and last sets, runs) is the left operand's: the node's language
+     * is a subset of A's. A fact about which constructs are PRESENT (the kind
+     * mask, group offsets, the marked set) reads every filter too. The first
+     * path through A is not enough: a filter may reject it, so whatever is
+     * proved from "the preferred path wins" must stop here. An `&`-bearing
+     * pattern runs on the DFA only, and in this build is refused (row 14 of
+     * the design's table, src/opt/span.c), so no emitter meets the kind. */
+    A_BOOL
 } AKind;
 
 /* [DD-14] HOW AN `A_CALL`'s CALLEE REACHES THE ARTIFACT (design §6.2/§6.3).
@@ -1847,6 +1853,27 @@ static inline bool ctxfn_reads_membership(uint16_t fn)
  * hi` a varying one (vlookbehind.md §5.2). */
 typedef struct { int lo, hi; } LookWidth;
 
+/* [CHECKERS] U7b one filter of an A_BOOL: `& body`, or `& ~body` when `neg`. */
+typedef struct {
+    struct Ast *body;
+    bool   neg;
+    size_t at;          /* the pattern offset of its `&`, or of a leading `~` */
+} AstFilter;
+
+/* [CHECKERS] U7b A_BOOL's payload (span_row.md "Tree"), out of line (K154).
+ * The parser's first form can be HEADLESS (`~B`, `~B & ~C`: `l` is then an
+ * A_EMPTY standing in for the missing operand); `pcrec_bool_finish`
+ * (src/parse/mod_boolops.c) flattens such a chain into the node it filters
+ * and refuses the rest, so no pass after the parse meets one. */
+typedef struct {
+    AstFilter *f;       /* the filters, in pattern order */
+    int        n;
+    size_t     at;      /* the first `&`, or the `~` of a lone complement */
+    bool       headless;/* no operand consumes text (parser's first form) */
+    size_t     flag_at; /* where an inline flag was found in force around the
+                         * chain (row 2), (size_t)-1 for none */
+} AstSpan;
+
 /* [INLINE-C] stage 1b A_CALLOUT (docs/design/inline_c/inline_c.md §1.1).
  *
  * `bind` picks the callee from the binding rows (§1.4): a NAMED
@@ -1989,6 +2016,13 @@ struct Ast {
      * at every group's `)`; and it is READ off an atom of ANY kind by
      * src/parse/parse.c's quantifier check. No union member could hold it. */
     bool     not_repeatable;
+
+    /* [CHECKERS] U7b the anchor resolver's summary of this node's text
+     * (`EDGE_*`, src/opt/span.c), for its two passes over an `&` program and
+     * nothing else. CROSS-KIND: it is stored on a node of every kind, because
+     * recomputing it per level is quadratic in the nesting. In the padding
+     * after `not_repeatable`, so no node grew. */
+    unsigned char edge;
 
     Ast     *l, *r;
 
@@ -2660,8 +2694,18 @@ struct Ast {
          * the nodes they came from. During that survey a check site is an
          * A_EMPTY whose `u.callout` is NULL. */
         AstCallout *callout;
+
+        /* [CHECKERS] U7b A_BOOL: the filters, out of line for K154's reason.
+         * A copied node shares them. */
+        AstSpan *span;
     } u;
 };
+
+/* [CHECKERS] U7b: `it` over every filter of the A_BOOL `node`, in pattern
+ * order. */
+#define PCREC_FILTER_EACH(it, node)                                           \
+    for (AstFilter *it = (node)->u.span->f, *it##_end_ = it + (node)->u.span->n; \
+         it < it##_end_; it++)
 
 /* [K154] ONE NODE PER PATTERN CHARACTER AND ONE PER CONCATENATION, so this
  * size is most of a long pattern's compile memory: a payload wider than the
@@ -2732,7 +2776,12 @@ void pcrec_cpset_init(PcrecCpSet *s, Arena *ar);
 /* Union one CLOSED interval in, restoring sorted/disjoint/non-adjacent. */
 void pcrec_cpset_add(PcrecCpSet *s, unsigned lo, unsigned hi);
 void pcrec_cpset_remove(PcrecCpSet *s, unsigned lo, unsigned hi);
+/* `iv` must itself be sorted, disjoint and non-adjacent. */
 void pcrec_cpset_add_set(PcrecCpSet *s, const PcrecCpRange *iv, int n);
+/* Counts one fold link the fold walk looked at into the work record. */
+void pcrec_cpset_visit(const PcrecCpSet *s);
+/* The builders' work record, under `PCREC_WALK_TRACE` (`pcrec_walk_trace`). */
+void pcrec_cpset_work(const Ctx *cx);
 /* The bridge from the byte-tier `pcrec_cls_*[32]` tables (§2.2.2): those
  * tables survive AS BYTES for `\b`'s own consumers and become interval
  * literals for the `\w`/`\W` PRODUCER rows, both rendered from one source. */
@@ -2740,6 +2789,7 @@ void pcrec_cpset_add_bits(PcrecCpSet *s, const unsigned char bits[32]);
 /* `negate(S) = [0, max_cp] \ S`, the universe read from the ENCODING. */
 void pcrec_cpset_complement(PcrecCpSet *s, unsigned max_cp);
 bool pcrec_cpset_has(const PcrecCpSet *s, unsigned c);
+int pcrec_cpset_first(const PcrecCpRange *iv, int n, unsigned lo, int *steps);
 void pcrec_cpset_publish(PcrecCpSet *s, Ast *a);
 
 /* THE RENDER HELPER (§2.1.4) — the SOLE path from a class node to a 32-byte
@@ -2858,20 +2908,34 @@ typedef enum {
     N_ACCEPT,
     /* [CHECKERS] U2 a CHECKER ROW's node (docs/design/checkers/checkers.md §3.1),
      * goto t1: epsilon-like, it consumes nothing. `chk` indexes the build's
-     * checker list, `side` says which text the checker reads relative to
-     * THIS machine's direction (consumed: a lookbehind forward, a lookahead
-     * reverse; upcoming: the other two, the one place direction appears in
-     * the NFA, as `sides_of` is for N_CTX), `pol` whether the node holds
-     * when the checker accepts or when it does not. (U2 later stage:) built
-     * only by a lookaround whose lowering row hosts it as checker components,
-     * in a build whose record says `look = PRODUCT` (`NfaLower`); no writer
-     * exists at stage A, so every build holds none. Placed last so no earlier kind's value moves. */
+     * checker list; the entry's `side` says which text the checker reads
+     * relative to THIS machine's direction (consumed: a lookbehind forward, a
+     * lookahead reverse; upcoming: the other two, the one place direction
+     * appears in the NFA, as `sides_of` is for N_CTX; span: the stretch
+     * between two of these nodes, in either direction), its `pol` whether the
+     * node holds when the checker accepts or when it does not. `role` says
+     * which end of a span the node is (`ChkRole`). Built only in a build whose
+     * record says `look = PRODUCT` (`NfaLower`): one per lookaround whose
+     * lowering row hosts it as checker components, two per lowered copy of an
+     * `A_BOOL` ([CHECKERS] U7c, `nfa_span`). Placed last so no earlier kind's
+     * value moves. */
     N_CHK
 } NKind;
 
 /* [CHECKERS] U2 an `N_CHK`'s side and polarity (checkers.md §3.1). */
-typedef enum { CHK_CONSUMED, CHK_UPCOMING } ChkSide;
+/* [CHECKERS] U7c SPAN: the checker of an exact span's filter (`A & B`), read
+ * over the stretch between its START and TEST nodes, so it has neither a
+ * consumed nor an upcoming side and means the same in both directions. */
+typedef enum { CHK_CONSUMED, CHK_UPCOMING, CHK_SPAN } ChkSide;
 typedef enum { CHK_HOLDS_IN, CHK_HOLDS_OUT } ChkPol;
+
+/* [CHECKERS] U7a an `N_CHK`'s ROLE (span_row.md "The mechanism"): the one
+ * node a lookaround lowers to, where its checker is read or its obligation
+ * added (CROSS, zero), or one end of an exact span: START adds the checkers
+ * of one owning node, TEST judges them. A span role stands exactly on a
+ * CHK_SPAN entry (`pcrec_build_dfa`'s entry scan holds it), and `chk` is then
+ * the FIRST of the owner's `AstSpan.n` consecutive entries. */
+typedef enum { CHK_CROSS, CHK_START, CHK_TEST } ChkRole;
 
 /* [CHECKERS] U2 the CASE MARK of a class edge (checkers.md §5.1): where
  * its case behaviour came from. The first value (zero) is UNRECORDED, never
@@ -2955,17 +3019,23 @@ typedef enum { PCREC_PRIME_FOLD, PCREC_PRIME_SYNC, PCREC_PRIME_WALK,
                PCREC_PRIME_NSHAPES } PcrecPrimeWalk;
 
 /* [CHECKERS] U2b one entry of a build's CHECKER LIST (checkers.md §3.1):
- * the lookaround it hosts (its body is `look->l`), its side and polarity
- * (the ONE home of both: an `N_CHK` carries only its index, r153
- * SIDE-POL-TWO-HOMES), and the checker machine, filled by the build site
- * before the subset construction reads it (`pcrec_build_min_dfa`), once
- * per entry. `look` is a CONSTRUCTION back-pointer: an obligation or `gchk`
- * component names its entry, so during construction its lookaround (and
- * its `reg_at`) is reachable. It is not a source-origin record that
+ * the body its machine recognizes, its side and polarity (the ONE home of
+ * both: an `N_CHK` carries its index and role, r153 SIDE-POL-TWO-HOMES), and the
+ * checker machine, filled by the build site before the subset construction
+ * reads it (`pcrec_build_min_dfa`), once per entry.
+ * [CHECKERS] U7a its IDENTITY is the pair (`owner`, `operand`): the AST node
+ * that owns the body and the body's place among that node's operands
+ * (span_row.md "Checker identity"; a lookaround owns one body, operand 0).
+ * Never the body: one body under two polarities is two entries. `owner` is
+ * also a CONSTRUCTION back-pointer: an obligation or `gchk` component names
+ * its entry, so during construction its construct (and its `reg_at`) is
+ * reachable. It is not a source-origin record that
  * survives minimization: that is answered by on-demand replay
  * (checkers.md's carried-items table, ORIGIN-LOST, trigger U7/S24). */
 typedef struct {
-    const struct Ast      *look;
+    const struct Ast      *owner;
+    int                    operand;
+    struct Ast            *body;
     uint8_t                side, pol;    /* `ChkSide`, `ChkPol` */
     const PcrecChkMachine *m;
 } PcrecChk;
@@ -3026,6 +3096,7 @@ typedef struct {
      * were written by one writer and read beside the entry's, unchecked);
      * zero on every other kind. */
     uint8_t mark;       /* a `CaseMark`; readers switch on `(CaseMark)st->mark` */
+    uint8_t role;       /* an N_CHK's `ChkRole`; zero on every other kind */
     int     chk;
     /* [UCP] U3 an island machine's NON-ASCII set: the code points an
      * `N_WCHAR` consumes as whole characters, or the set an `N_CTX` reads
@@ -3086,8 +3157,8 @@ typedef struct {
     int nchk;
     PcrecChk *chks;
     int chkcap;
-    /* [CHECKERS] r195 R1-1: the node -> entry index over `chks[]`, a
-     * pointer-keyed open-addressing table (arena; `chkmapcap` slots, a power
+    /* [CHECKERS] r195 R1-1: the (owner, operand) -> entry index over
+     * `chks[]`, an open-addressing table (arena; `chkmapcap` slots, a power
      * of two, each 0 or entry index + 1), so the per-copy lookup of a hosted
      * node is O(1) rather than a scan of the list. Written by nfa.c's
      * checker arm alone; reset with `nchk`. */
@@ -3719,6 +3790,11 @@ typedef struct {
      * equal content). product_check's `collide` pass is its one reader;
      * quadratic intern, never set on a default build. */
     bool     hash_collide;
+    /* K193 the elements this machine's states hold, as `intern` charged them
+     * (the step memo's size follows it), the NFA states its closures
+     * visited and the open-loop chain cells they read (both printed by
+     * `PCREC_DFA_BUILD_TRACE`; 0 on a declined build). */
+    long long stored, walked, links;
     int     *tab;      /* hash table (heap) */
     size_t   tabcap;
 } Dfa;
@@ -4397,7 +4473,7 @@ typedef struct {
     /* [REQRUN-VM] Did this attempt EMIT a VM-side handoff row: the attempt
      * loop's (`handoff-attempts[-entry]`, `handoff-attempts-unbounded`) or the
      * hybrid prefilter's re-entry?
-     * Written by the emitter at the text it writes, or by `pcrec_size_floor`
+     * Written by the emitter at the text it writes, or by the size stop
      * for an attempt it stops before that text; the size-cap ladder's
      * `drop-handoff` row applies only where it is true. */
     bool   req_handoff_vm;
@@ -4505,8 +4581,8 @@ typedef struct {
      * only when Ctx.want_ir is set. Job-owned for vmsb's reason. */
     StrBuf irsb;
     /* [ART-SIZE] the VM emitter's two SCRATCH buffers, Job-owned for vmsb's
-     * reason and found the same way: r42's S3 fix armed `vmsb`'s early abort,
-     * so a size-term ladder trial now longjmps out from INSIDE the emission —
+     * reason and found the same way: r42's S3 fix gave `vmsb` an early stop,
+     * so an attempt stopped for its size longjmps out from INSIDE the emission —
      * and the union battery's LeakSanitizer axis caught the two function-local
      * StrBufs that were live at that moment (the span-loop's inline test text
      * and a class description in the listing), 2 x 256 B on the R1 witness.
@@ -4532,6 +4608,12 @@ typedef struct {
      * work. Bit 4 (0x10) — kept in step with emit_vm.c's `vm_rung_bit[]` by
      * the same contract `<PREFIX>_VM_RUNGS`'s own block states. */
     unsigned vm_rungs;
+    /* K207 what a size refusal of this VM attempt asks of the count pass, set
+     * by `vm_plan` before its first refusal. `vm_unroll_helps`: some repeat
+     * would be written in fewer copies at `K` = 1, the fewest any factor gives.
+     * `vm_nodes_fit`: no limit but the two byte limits is known to be crossed,
+     * so raising those would let this attempt ship. */
+    bool vm_unroll_helps, vm_nodes_fit;
     /* [ART-SIZE] THE ARTIFACT'S DECLARED CAPACITY, published for the size
      * term's ladder the same way and for a sharper reason than the two above.
      * These are the exact values `rx_info`'s `.frame_capacity` and
@@ -4816,6 +4898,26 @@ typedef struct PendingRef {
 
 typedef struct PcrecFrame PcrecFrame;
 
+/* K207 WHICH LIMIT refused an attempt for its size, and by how much: the facts
+ * of the one diagnostic, kept so that `compile_driver` can write it again at
+ * the end of the compile with the advice that is then known to help. EVERY
+ * refusal a smaller unroll factor could avoid records one. */
+typedef enum {
+    SIZE_REF_NONE = 0,
+    SIZE_REF_CODE,       /* PCREC_MAX_VM_EMIT_CODE_BYTES */
+    SIZE_REF_SOURCE,     /* PCREC_MAX_EMIT_BYTES */
+    SIZE_REF_NODES,      /* PCREC_MAX_VM_NODES */
+    SIZE_REF_PRODUCT,    /* PCREC_MAX_VM_REPLICATION_PRODUCT */
+    SIZE_REF_COPIES,     /* PCREC_MAX_VM_REPEAT_COPIES */
+    SIZE_REF_SLOTS       /* the save slots of inlined calls, `VM_SLOTS_MOST` */
+} SizeRefKind;
+typedef struct {
+    SizeRefKind        kind;
+    bool               stopped;      /* `n` is a lower bound */
+    bool               code, source; /* the byte limits to raise, for the first two kinds */
+    unsigned long long n, cap;
+} SizeRefusal;
+
 struct Ctx {
     Arena                arena;
     /* [XARCH-DEV] U3 the compile's one CPU target, derived once per attempt
@@ -4922,8 +5024,7 @@ struct Ctx {
      * the emitter's own event stream instead of from a second walk. */
     bool                 want_ir;
     /* [ENG-BREP] the possessification pass's own census, set by
-     * pcrec_possessify on every call (SET, not accumulated, so the fixpoint's
-     * second round reports the final state rather than double-counting).
+     * pcrec_possessify on every call (SET, not accumulated).
      * `poss_total` counts A_REP nodes in the SOURCE tree, which is the only
      * quantifier population comparable with eng_brep_design.md §2.6's — the
      * emitter's rung marks count a replicated body's copies once EACH, so a
@@ -4983,6 +5084,13 @@ struct Ctx {
      * RATIO row (a deterministic operation count in place of a CPU ratio);
      * gates nothing. A read that bypassed `slot_live` would not count. */
     long long            chk_reads;
+    /* [CHECKERS] r300 F2 what the payload edits cost (src/ir/dfa.c `pay_edit`):
+     * the members walked by the edits made and not remembered, summed over the
+     * compile, the members put in one at a time (`obl_insert`), and the most
+     * edits one machine remembered. Instruments, read by
+     * tests/bool_ops/span_check.c's `edits` pins; they gate nothing. */
+    long long            pay_cells, pay_inserts;
+    int                  pay_kept;
     /* [OPT-RETRY-REUSE] The compile's machine memo (src/opt/dfamemo.c),
      * owned by `compile_driver` and lent to every attempt; NULL = none, and
      * `pcrec_build_min_dfa` then builds exactly as the two calls it wraps. */
@@ -5115,14 +5223,22 @@ struct Ctx {
     bool                 size_cap_refused;
     unsigned long long   size_cap_bytes;    /* what the artifact measured */
     unsigned long long   size_cap_limit;    /* what it exceeded */
-    /* K151 THE EARLY SIZE REFUSAL (`pcrec_size_floor`): the code-byte floor
-     * past which an attempt stops emitting, 0 on a compile that must run to
-     * its end, and whether this attempt stopped there. */
-    unsigned long long   size_floor_bound;
-    bool                 size_floor_refused;
-#ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_attempts) */
+    /* K151, K196 THE SIZE STOP: the lower bounds of code and of source past
+     * which an attempt stops emitting (0 only in the check build, which
+     * completes every attempt), and whether this attempt stopped, there or at
+     * the VM node limit (`size_stopped_nodes`). `size_rung_past_nodes`: a rung
+     * of the unroll ladder run this attempt belongs to was within the node
+     * limit, whatever else refused it (`compile_driver` keeps it).
+     * `size_ask_nodes`: a default attempt under `--size-cap=refuse`, which is
+     * refused past the node limit instead of being answered by the ladder, so
+     * the count pass says so before a byte limit can stop the attempt. */
+    unsigned long long   size_stop_code, size_stop_total;
+    bool                 size_stopped, size_stopped_nodes, size_rung_past_nodes;
+    bool                 size_ask_nodes;
+    SizeRefusal          size_ref;          /* K207: what the final diagnostic says */
+#ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_driver) */
     bool                 size_floor_asked, size_floor_handoff;
-    unsigned long long   size_floor_max;
+    unsigned long long   size_floor_max, size_floor_total_max;
 #endif
 
     /* [K53-SELRETRY] WHICH RUNG OF THE OPTIONAL-CONTRIBUTOR DROP LADDER THIS
@@ -5348,6 +5464,11 @@ struct Ctx {
      * above already have this shape; this field is the same idiom applied
      * to `pcrec_ctx_nomem`'s own arrival. */
     bool                 failed_nomem;
+    /* This arrival is an internal error (`pcrec_ctx_fail` reads it off the
+     * text): the other failure that says nothing about the pattern, per
+     * arrival by the same memset. Both are read at one place, the top of
+     * `compile_driver`'s landing (`FIT_L_BROKEN`). */
+    bool                 failed_internal;
     /* [ARENA-SCOPES] D-7 THE LENT CHANNEL ([K163]): true while a nested part
      * compile runs under this Ctx (`pcrec_ctx_lend`/`pcrec_ctx_unlend`,
      * compound.c `walk_part` only), and the uses of this Ctx's error channel
@@ -5363,6 +5484,12 @@ struct Ctx {
     bool                 lent;
     uint64_t             chan_uses;
     uint64_t             lent_base;
+    /* The interval sets' work this attempt (src/core/cpset.c): builder
+     * operations, and the intervals they compared plus one each, plus one per fold
+     * link looked at. A count for the growth
+     * witness (`pcrec_cpset_work`); no decision reads it. */
+    int                  cpset_ops;
+    long long            cpset_steps;
     /* [REL-1.11] THE PER-COMPILE ENABLED FEATURE SET. Resolved ONCE by
      * `compile_driver` from `pcrec_options.features` (NULL = the CLI's own
      * bare-invocation default, `pcrec_default_features`), via the PURE
@@ -5453,8 +5580,30 @@ struct Ctx {
      * the calls that reach it (inline_c.md §1.9). */
     const struct PcrecDefWrap *defwraps;
     int                  ndefwraps;
+    /* [CHECKERS] U7b the number of A_BOOL nodes. The parse counts the ones it
+     * builds, the target's and every inserted definition's; from the tree
+     * check on it is the number in the tree, written with `span` below. 0
+     * skips the finishing pass, the tree check and the resolver, so a pattern
+     * without `&` pays one test each. */
+    int                  nbools;
+    /* [CHECKERS] U7b THE SPAN RECORD (span_row.md "Record"): the attempt's
+     * earliest A_BOOL by pattern offset, NULL when the tree has none. Written
+     * by the tree check (src/opt/span.c), and again by a pass that copies or
+     * drops such a node (`pcrec_span_record`); every later question ("is
+     * there an `&`?", "at which offset?") reads this one field. */
+    const Ast           *span;
     Job                 *job;
 };
+
+/* The index in `cx->defwraps` of the inserted definition whose wrapper is
+ * group `no`, or -1. Wrappers are numbered above the pattern's own groups. */
+static inline int pcrec_defwrap_of(const Ctx *cx, int no)
+{
+    if (no > (int)cx->ncap_primary)
+        for (int i = 0; i < cx->ndefwraps; i++)
+            if (cx->defwraps[i].no == no) return i;
+    return -1;
+}
 
 /* FLAG-ACCESS-BEGIN ([FLAG-DEMOTE] the attempt's key set, read off `Ctx`) */
 /* Does the attempt deny internal key `k`? The direct reader (map 1.2 B). */
@@ -5602,14 +5751,28 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
  * of the pattern's total cost, not of a byte in it. */
 void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
 
-/* K151 REFUSES EARLY when `code`, a LOWER BOUND on the bytes of code this
- * attempt's artifact would hold, is already past the bound, so a pattern the
- * emitted-code limit refuses never pays for the text it is refused for
- * (docs/spec/limits.md §3.3.1). `code` must be PROVABLY no more than what the
- * finished text would measure. An early refusal decides nothing a complete
- * one would not: when any attempt was cut short and the compile then
- * succeeds, `compile_driver` runs it again with every attempt complete. */
-void pcrec_size_floor(Ctx *cx, unsigned long long code);
+/* K151 REFUSES EARLY when `code` or `total`, LOWER BOUNDS on the bytes of code
+ * and of C source this attempt's artifact would hold, is past three times its
+ * limit, so a pattern a limit refuses never pays for the text it is refused
+ * for (docs/spec/limits.md §8.1). Each must be PROVABLY no more than what the
+ * finished text would measure. */
+void pcrec_size_floor(Ctx *cx, unsigned long long code, unsigned long long total);
+
+/* Would `pcrec_size_floor` refuse on this much code? For a pass that must
+ * reach the refusal without first building what it is about. */
+bool pcrec_size_past_stop(const Ctx *cx, unsigned long long code);
+
+/* Refuses this attempt for a VM program of at least `nodes` nodes, past
+ * `PCREC_MAX_VM_NODES`: a SIZE refusal, so the unroll ladder and the size rows
+ * answer it (docs/spec/limits.md §8.4). */
+void pcrec_size_stop_nodes(Ctx *cx, long long nodes) __attribute__((noreturn));
+
+/* Refuses this attempt because its plan already counts `n` of what `kind`
+ * names (`SIZE_REF_PRODUCT`, `_COPIES`, `_SLOTS`), past that kind's limit. A
+ * smaller unroll factor may still fit, so the ladder is asked (K207). `pos` is
+ * the diagnostic's pattern offset. */
+void pcrec_size_stop_count(Ctx *cx, SizeRefKind kind, long long n, size_t pos)
+    __attribute__((noreturn));
 
 /* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers/checkers.md §3.11, "The
  * ONE decline exit"; decisions.md D109 addendum, which quotes the owner's
@@ -5818,7 +5981,12 @@ enum {
      * frozen member's accepted language can lose `\K` to a later split.
      * Every other `assertions` construct asks a question of the position;
      * `\K` writes the reported start and is VM-only. */
-    FEAT_MATCH_START_RESET = 1u << 20
+    FEAT_MATCH_START_RESET = 1u << 20,
+    /* [CHECKERS] U7b module `bool-ops` (docs/design/checkers/span_row.md,
+     * D214): `A&B` and `A&~B` over one stretch of text. Its rows carry
+     * RF_BY_NAME (only its own name enables it) and RF_OFF_PLAIN (off, `&`
+     * and `~` are ordinary characters). */
+    FEAT_BOOL_OPS          = 1u << 21
 };
 
 /* Flavour: which construct a byte MEANS. Exactly one today, by design — D18's
@@ -6085,7 +6253,23 @@ enum {
      * through a separate mask the feature resolver cannot set
      * (src/parse/enabled.c). Every row of one module carries the same value
      * (registry_check asserts it). The `code-<lang>` rows carry it. */
-    RF_INVOKER_ONLY = 1u << 8
+    RF_INVOKER_ONLY = 1u << 8,
+
+    /* [CHECKERS] U7b BY NAME ONLY (span_row.md, "How it is enabled"): the
+     * row's module is outside `all` and every named set, and any `features`
+     * text may still enable it by its own name (`all,bool-ops`). The one
+     * difference from RF_INVOKER_ONLY, whose name a features text refuses;
+     * both are read by the one mask that `all` and the named sets subtract
+     * (`outside_sets_mask`, src/parse/enabled.c). A MODULE fact: every row of
+     * one module carries the same value (registry_check asserts it). */
+    RF_BY_NAME = 1u << 9,
+
+    /* [CHECKERS] U7b OFF MEANS PLAIN: with the row's module off, `syntax` is
+     * ordinary text (each character matches itself) and is not refused. Every
+     * other RS_MODULE row refuses by name when its module is off. Such a row
+     * has no refusal to word: its `diag` is RD_NONE and its `expect` cell is
+     * empty. */
+    RF_OFF_PLAIN = 1u << 10
 };
 
 #define REG_SEL_ANY (-1)      /* catch-all row; last row for its kind */
@@ -6509,11 +6693,23 @@ bool pcrec_look_is_product(Ctx *cx, const Ast *a);
 static inline const Ast *pcrec_look_product_first(const Ctx *cx) { return cx->product.first; }
 static inline const Ast *pcrec_look_product_first_lb(const Ctx *cx) { return cx->product.first_lb; }
 /* [CHECKERS] U3 step 3 THE PRODUCT-BEARING BIT (checkers.md U3, the size
- * policy's one meaning): a product node is recorded AND the attempt's latched
- * engine choice is the DFA. Sites A, B and C and `decline-product` read it. */
+ * policy's one meaning): the attempt bears a BUDGETED lookaround product, one
+ * with an older artifact to fall back to: a lookaround the DFA hosts is
+ * recorded AND the attempt's latched engine choice is the DFA. Sites A, B and
+ * C and `decline-product` read it. An exact span bears checkers and has no
+ * fallback, so it never answers yes here (span_row.md "Size and limits"). */
 static inline bool pcrec_look_product_bearing(const Ctx *cx)
 {
     return cx->product.first && cx->product.dfa;
+}
+/* [CHECKERS] U7a DOES THE ATTEMPT BEAR ANY CHECKER: the WIDER question, built
+ * on the budgeted one so that a construct added here (the exact span) leaves
+ * the budget alone: a lookaround product, or an `&` (`Ctx.span`). It has NO
+ * READER yet (r300 F7), so nothing tests it: U7d brings the first one and
+ * plants the `&` clause (span_row.md, U7d's row). */
+static inline bool pcrec_checker_bearing(const Ctx *cx)
+{
+    return pcrec_look_product_bearing(cx) || (cx->span && cx->product.dfa);
 }
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
@@ -7135,6 +7331,11 @@ static inline void pcrec_ast_visit(const Ast *a, AstVisit f, void *ud)
         case A_WCLASS:
             a = a->l;
             continue;
+        /* [CHECKERS] U7b every operand: the filters, then the left operand. */
+        case A_BOOL:
+            PCREC_FILTER_EACH(e, a) pcrec_ast_visit(e->body, f, ud);
+            a = a->l;
+            continue;
         case A_CAT: case A_ALT: {
             const AKind k = a->k;
             const Ast *t = a;
@@ -7168,6 +7369,39 @@ Ast *pcrec_vars_atom(Ctx *cx, size_t at);
 /* Assign every `A_VAR` its internal slot and fill `Ctx.var_names`. Called
  * once at END OF PARSE, beside `pcrec_bref_resolve`. */
 void pcrec_vars_resolve(Ctx *cx, Ast *root);
+
+/* [CHECKERS] U7b module `bool-ops` (src/parse/mod_boolops.c). One `&` chain
+ * while `p_and` (parse.c) reads it: its operands in pattern order. */
+typedef struct {
+    AstFilter *op;
+    int        n, cap;
+    size_t     amp;       /* the first `&`, (size_t)-1 before one */
+    size_t     flag_at;   /* AstSpan.flag_at */
+} BoolChain;
+/* Whether `&` and `~` are operators in this parse. */
+bool pcrec_bool_on(const Ctx *cx);
+bool pcrec_bool_flags_moved(const Ctx *cx);
+void pcrec_bool_add(Ctx *cx, BoolChain *c, Ast *body, bool neg, size_t at);
+/* The A_BOOL of a finished chain (possibly headless). */
+Ast *pcrec_bool_node(Ctx *cx, const BoolChain *c);
+/* Flattens chains and refuses rows 1 and 2, at the end of the parse. */
+void pcrec_bool_finish(Ctx *cx, const Ast *root);
+
+/* [CHECKERS] U7b THE BUILD STATE of `A & B` (span_row.md row 14): 0 while no
+ * program with an `&` compiles. The refusal, the driver's invariant and the
+ * syntax dump's `built` column all read this one constant; U7d removes it. */
+enum { PCREC_BOOL_BUILT = 0 };
+/* The tree check (rows 3 to 7; writes `Ctx.span`) and the anchor resolver
+ * (row 8). A tree hook of `compile_driver` (src/opt/span.c). Returns `root`,
+ * rewritten in place. */
+Ast *pcrec_span_tree(Ctx *cx, Ast *root);
+/* Writes `Ctx.span` and `Ctx.nbools` from tree `root`: what a pass that
+ * copied or dropped an A_BOOL calls when it is done. */
+void pcrec_span_record(Ctx *cx, const Ast *root);
+/* Internal error unless the record describes tree `root`. */
+void pcrec_span_verify(Ctx *cx, const Ast *root);
+/* The one-byte newline set of the convention in force (parse.c). */
+const unsigned char *pcrec_newline_set(const Ctx *cx);
 
 /* Does this tree contain an `A_VAR`? The third whole-tree predicate in
  * `prefilter_decision`'s hand-written set (`has_bref`/`has_call`'s shape). */
@@ -7600,7 +7834,8 @@ bool pcrec_has_live_capture(const Ast *a);
  * section 2.3): `GROUP` an `A_CAP` (live where reached); `DELIVERS` a
  * delivering call (its `deliver` slots are live); `PRUNE` an `A_REP{0,0}`
  * (nothing below emits code); `BODY` descend `l`; `SPINE` an `A_CAT`/`A_ALT`
- * spine, every element; `NONE` a leaf or a capture-transparent call. The
+ * spine, every element; `OPERANDS` an `A_BOOL`: `l` and every filter;
+ * `NONE` a leaf or a capture-transparent call. The
  * per-node arms both walkers share (`pcrec_has_live_capture`, the
  * `group_offsets` fact), so the fact's `dead` and the walk cannot disagree. */
 typedef enum {
@@ -7609,7 +7844,8 @@ typedef enum {
     PCREC_LIVE_DELIVERS,
     PCREC_LIVE_PRUNE,
     PCREC_LIVE_BODY,
-    PCREC_LIVE_SPINE
+    PCREC_LIVE_SPINE,
+    PCREC_LIVE_OPERANDS
 } PcrecLiveArm;
 PcrecLiveArm pcrec_live_arm(const Ast *a);
 
@@ -8081,6 +8317,13 @@ bool   pcrec_code_tagged_recognise(const char *at, size_t avail,
 bool     pcrec_feature_enabled(unsigned enabled_mask, unsigned featmask);
 unsigned pcrec_enabled_mask(void);
 int      pcrec_enabled_set_spec(const char *spec, char *err, size_t errsz);
+/* The modules only their own name enables (RF_BY_NAME); "all" lacks them, so
+ * a caller that forces every gate open adds this mask. */
+unsigned pcrec_by_name_mask(void);
+/* The first by-name module on which features list `spec` and the enabled set
+ * `mask` disagree, or NULL; `*named` says that `spec` is the one naming it. A
+ * member of `spec` that is no such module is skipped, an unknown name too. */
+const char *pcrec_by_name_differs(const char *spec, unsigned mask, bool *named);
 /* [REL-1.11] THE PURE RESOLVER: parses `spec` into a mask/label/rendered
  * module list with NO global write at all — `pcrec_enabled_set_spec`
  * above is now a two-line caller of this plus the global install, so
@@ -8369,12 +8612,12 @@ typedef struct {
      * `pin` the `sha256 <hex64>` value as written (either case), or NULL
      * for an unpinned line; `written` the whole value as written, path and
      * pin, which is what `--list-source` reports (the row's `value` stays
-     * the path the resolver reads). `digest` is an `include` row's
-     * fragment's SHA-256 over the bytes its parse read (the reach graph's
-     * edge; NULL when the fragment was not read: a cycle). */
+     * the path the resolver reads). `file` is the source an `include` row
+     * names: a fragment, or the entry file itself on a line that includes it
+     * back. */
     const char *pin;
     const char *written;
-    const char *digest;
+    struct RxtSource *file;
 } RxtRow;
 
 /* [DD-13b.W23.4] THE FOUR `#section` RECORD TYPES (format_design §2.24).
@@ -8495,11 +8738,30 @@ typedef struct {
     const char         *prov_source, *prov_bytes, *prov_fidelity;
 } RxtFindBlock;
 
+/* A string-keyed index, arena-owned: a key's bytes (borrowed, not
+ * NUL-terminated) to one `size_t`. Open addressing over FNV-1a, at most half
+ * full, so `get` and `add` cost O(key length) expected. Zero-initialised is
+ * empty. Defined in src/parse/rxt_source.c. */
+typedef struct { const char *key; size_t len, val; } PcrecNameSlot;
+typedef struct { PcrecNameSlot *slot; size_t cap, n; } PcrecNames;
+/* The value under `key`, or SIZE_MAX; `probes`, when not NULL, gains the
+ * number of slots inspected (the composer's work record). */
+size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len,
+                       size_t *probes);
+/* Inserts `val` unless `key` is present; returns the value now stored. */
+size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
+                       size_t val);
+
 typedef struct RxtSource RxtSource;
+typedef struct RxtFrags RxtFrags;
 struct RxtSource {
     const char *path;
     RxtRow     *rows;
     size_t      nrows, rowcap;
+    /* Row index by name, one namespace each: named blocks, `config`s, target
+     * prefixes. The parser adds a row when it names it. */
+    PcrecNames  block_rows, config_rows, target_rows;
+    PcrecNames  include_rows;   /* by the included file's real path */
     /* [DD-13b.W23.4] the four `#section` arrays, growable exactly as `rows`
      * is (see `row_push`'s own shape) and arena-owned with it. */
     RxtProv    *provs;    size_t nprovs,    provcap;
@@ -8524,13 +8786,20 @@ struct RxtSource {
      * of them. Freed recursively by `pcrec_rxt_source_free`. */
     RxtSource **kids;
     size_t      nkids, kidcap;
-    /* [INLINE-C] stage 3 the `include` fragments this parse READ (one
-     * `RxtSource` per `include` row that was read, owned here and freed
-     * with this source), so a fragment's blocks, its digest and its own
-     * `include` rows all come from the one read whose digest the pin is
-     * checked against (inline_c.md §5.5: one read). */
-    RxtSource **frags;
-    size_t      nfrags, fragcap;
+    /* [INLINE-C] stage 3 the `include` fragments read for this file, each
+     * once (src/parse/rxt_source.c), so a fragment's blocks, its digest and
+     * its own `include` rows all come from the one read whose digest the pin
+     * is checked against (inline_c.md §5.5: one read). Owned here; NULL in a
+     * fragment and in a `lib` file sharing another file's set. */
+    RxtFrags    *frags;
+    bool         failed;       /* its own lines refused; a fragment only */
+    pcrec_error *refusal;      /* that refusal, when it refuses the entry */
+    const char  *real;         /* its real path, once in a reach graph */
+    const struct RxtReach *walked;   /* the reach graph holding its lines */
+    /* the walk in progress over the files: the one this was reached from and
+     * the next row to look at. One walk runs at a time. */
+    RxtSource   *up;
+    size_t       cur;
     /* [INLINE-C] stage 3 SHA-256 of this file's bytes exactly as the parse
      * read them, 64 lowercase hex digits; "" in buffer mode. */
     char        sha256[65];
@@ -8596,6 +8865,11 @@ typedef struct RxtDef {
      * the format CANNOT honour. It is REFUSED at bind time rather than
      * ignored: a silent ignore is a population nobody counts. */
     const char        *encoding;
+    /* [CHECKERS] U7b the block's own `features` list AS WRITTEN, or NULL. The
+     * artifact's list decides how a definition is read; one that disagrees
+     * on a by-name module is REFUSED at bind time, as `encoding` is, since
+     * such a module off gives a character a plain meaning in silence. */
+    const char        *features;
     /* [DD-13b.W1.3, D89 addendum point 2] the definition's DECLARED
      * INTERFACE — its `export` list as written, or NULL for none, which is
      * the default. The list says what MAY be delivered; a DELIVERING CALL
@@ -8636,7 +8910,8 @@ typedef struct {
     const char *kind;        /* "include" | "lib" */
     const char *pin;         /* as written, or NULL: an unpinned line */
     const char *to, *to_real;
-    const char *digest;      /* NULL: the target was not read (a cycle) */
+    const char *digest;      /* NULL: the target's own lines refused */
+    const struct RxtSource *file;   /* an `include` line's file, or NULL */
 } RxtReachEdge;
 
 typedef struct RxtReach {
@@ -8663,13 +8938,18 @@ const RxtReachEdge *pcrec_rxt_reach_unpinned(const RxtReach *g,
  * length; 0 for the root itself. */
 size_t pcrec_rxt_reach_chain(const RxtReach *g, const char *real,
                              const RxtReachEdge **path, size_t max);
-/* The fragment `real` among the sources `src`'s parse read, or NULL. */
-const RxtSource *pcrec_rxt_frag_by_real(const RxtSource *src,
-                                        const char *real);
+/* The fragment `real` that `g`'s `include` lines reach, or NULL. */
+const RxtSource *pcrec_rxt_frag_by_real(const RxtReach *g, const char *real);
 
 typedef struct RxtDefs {
     const RxtDef *v;
     size_t        n;
+    /* A call's identifier (a definition's name through
+     * `pcrec_rxt_prefix_from_name`) to the FIRST index in `v` deriving it;
+     * `next_same[i]` is the next index deriving the same one as `v[i]`, or
+     * SIZE_MAX. Built once, when the closure is. */
+    PcrecNames    by_ident;
+    size_t       *next_same;
     /* [INLINE-C] stage 3 the closure's reach graph (includes and libs),
      * verified at resolve: what the code port asks whether a definition's
      * file is reached through pins only. */
@@ -9487,6 +9767,8 @@ int pcrec_scc(Ctx *cx, int n, const int *eoff, const int *edst, int *comp, int *
  * `WALKWORK <walk> n=<states> steps=<states expanded>` line. A count, so the
  * growth witness that reads it (tests/resource) needs no clock. */
 void pcrec_walk_trace(const char *walk, int n, long long steps);
+/* Is that trace on? For a caller with several lines to print. */
+bool pcrec_walk_traced(void);
 
 
 /* ---- opt -- defined under src/opt/ ----------------------------------*/
@@ -9646,13 +9928,12 @@ void pcrec_select_engine(Ctx *cx, Ast *root);        /* src/opt/select_engine.c 
  * frames, it MAKES the quantifier one that needs none, by setting Ast.u.rep.possessive
  * for src/gen/emit_vm.c to act on.
  *
- * Returns the number of quantifiers it newly marked, which is what makes it
- * MONOTONE and lets a caller drive it to a fixpoint: a second call over the
- * same tree marks nothing and returns 0.
+ * ONE CALL IS THE WHOLE PASS: no verdict reads a mark, so a second call over
+ * the same tree would mark nothing.
  *
  * Runs only for a VM artifact and only when the pass is allowed — see the call
  * site in pcrec_select_engine, which owns both conditions. */
-int  pcrec_possessify(Ctx *cx, Ast *root);           /* src/opt/possessify.c */
+void pcrec_possessify(Ctx *cx, Ast *root);           /* src/opt/possessify.c */
 
 /* §2.2's "X admits a unique iteration" — (U1) one-unambiguous, (U2)
  * prefix-free, and non-nullable, decided on the body's position (Glushkov)
@@ -9682,11 +9963,8 @@ bool  pcrec_uniq_iteration(void *scratch, const Ast *body, const char **why);
  * refutation of a simpler rule somebody believed), so the discharge asks
  * possessify rather than re-deriving anything.
  *
- * ONE PASS IS EXACT, not an approximation of the fixpoint `run_possessify`
- * drives: the fixpoint exists because `pcrec_possessify` reports how many
- * quantifiers it NEWLY marked and a caller wants that to reach zero, but the
- * verdict itself reads no `possessive` field anywhere (P9), so round two marks
- * nothing new and this survey sees exactly what the fixpoint would. */
+ * It sees exactly what the marking pass would: the verdict itself reads no
+ * `possessive` field anywhere (P9). */
 void  pcrec_poss_survey(Ctx *cx, Ast *root,
                         void (*fn)(void *user, Ast *rep), void *user);
 
@@ -9814,9 +10092,8 @@ bool pcrec_ast_stamped_by(const Ast *a, const RegRow *row);  /* src/opt/atomic.c
  * RECOVERABLY FROM THE RIGHT, by setting Ast.u.rep.revbody to the body's reversed
  * AST. The emitter then owes it ONE body copy instead of `rmax` of them.
  *
- * Not monotone in possessify's sense and not a fixpoint: the verdict depends
- * only on the body's own shape and its nesting, so one walk decides every
- * quantifier. Returns how many it marked, for the census line.
+ * One walk decides every quantifier: the verdict depends only on the body's
+ * own shape and its nesting. Returns how many it marked, for the census line.
  *
  * Runs only for a VM artifact and only when the rung is allowed — same call
  * site and same reasoning as pcrec_possessify. */

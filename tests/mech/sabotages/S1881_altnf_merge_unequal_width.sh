@@ -7,6 +7,8 @@
 # `e2 84 aa` fold into the one-byte class `[4b 6b e2]`: the Kelvin sign
 # answers (0,1) where libpcre2 answers (0,3), and its truncated prefix
 # `e2 84` matches. Answer witness: tests/utf8/altnf_lowering.rxt block 2.
+# Re-aimed 2026-12-22 (lane altboundfix): the plant was on `b->w` alone, and since the
+# branch key covers every position (K198) that only misses folds and moves no answer.
 SAB_ID="S1881-altnf-merge-unequal-width"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="harness"
@@ -18,5 +20,5 @@ SAB_REACH_EXPECT='alternation entry (2 branches)'
 SAB_REACH_POP='tests/utf8/altnf_lowering.rxt|^pattern \(\?i\)k|2'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    b->w = w;'
-SAB_AFTER='    b->w = 1;   /* SABOTAGE S1881: every branch described as one position */'
+SAB_BEFORE='    int w = s->n;'
+SAB_AFTER='    int w = 1;   /* SABOTAGE S1881: every branch described as one position */'

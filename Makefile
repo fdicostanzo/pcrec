@@ -477,7 +477,7 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-tune-dial test-prechecks \
       test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure test-startbnd \
-      test-uprops test-core test-vars test-callouts test-code test-examples test-findings test-knowledge test-ucp \
+      test-uprops test-core test-vars test-callouts test-bool-ops test-code test-examples test-findings test-knowledge test-ucp \
       test-clskit test-encoding-checks test-utfcheck test-startset test-memfn-link \
       test-memfn-manifest test-memfn-g2 test-memfn-g2n test-memfn-stamps test-memfn-arms \
       test-memfn-deleg test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets \
@@ -1191,6 +1191,20 @@ test-vars: all
 test-callouts: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-callouts.ran"; fi
 	bash tests/callouts/run_callouts_tests.sh
+
+# [CHECKERS] U7b module `bool-ops` (`A & B`, `A & ~B`): off it touches nothing,
+# on every program with an `&` is refused, whole texts compared; the machines of
+# such programs, built in process, against libpcre2 (a slice; test-span-check).
+test-bool-ops: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-bool-ops.ran"; fi
+	bash tests/bool_ops/run_bool_ops_tests.sh
+
+# Opt-in ([CHECKERS] U7c): every machine of about 27,000 `&` programs, built in
+# process, against libpcre2 and the Python definition, and once more serially
+# (about 3 minutes at 3 jobs). `make test` runs one program in 13 of it.
+.PHONY: test-span-check
+test-span-check: all
+	bash tests/bool_ops/run_span_check.sh full
 
 # [INLINE-C] stage 2 — module `code-c`, embedded C: the corpus (the grant and
 # the user source through tests/code/harness.manifest), its libpcre2 oracle
@@ -2164,6 +2178,11 @@ ASAN_DIR    := build-asan
 # tail nothing sees. No emitted byte depends on it (docs/testing.md, "The
 # setjmp-memory gate").
 ASAN_CFLAGS := -O1 -g -fsanitize=address,leak -DPCREC_ARENA_POISON -DPCREC_SANITIZED
+# The memory guard of a sanitized compiler (pcrec_run --hostile, vlb_accept.py): ASan
+# keeps up to 256 MB of freed blocks, and K221's extra moves fill that, so a 1.6 MB
+# listing takes 624 MB where a normal build takes 66. The guard is for runaways, which
+# pass 1 GB in seconds; 512m stays the bound of every other run.
+ASAN_RUNMEM := 1g
 ASAN_ENV     = PCREC=$(CURDIR)/$(ASAN_DIR)/pcrec CC=$(CC) \
                LIBPCREC=$(CURDIR)/$(ASAN_DIR)/libpcrec.a \
                LIBA=$(CURDIR)/$(ASAN_DIR)/libpcrec.a \
@@ -2171,6 +2190,7 @@ ASAN_ENV     = PCREC=$(CURDIR)/$(ASAN_DIR)/pcrec CC=$(CC) \
                SANFLAGS="$(ASAN_CFLAGS)" \
                ASAN_OPTIONS="detect_leaks=$(SAN_DETECT_LEAKS)" \
                LSAN_OPTIONS="" \
+               PCRECRUNMEM="$(ASAN_RUNMEM)" \
                PROCS=$${PROCS:-$$(bash tests/lib/procs_default.sh)}
 
 # K7 (docs/dev/known_issues.md) has NO automated repro in `make test` today — it
@@ -2235,6 +2255,7 @@ SAN_ENV      = PCREC=$(CURDIR)/$(SAN_DIR)/pcrec CC=$(CC) \
                UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1" \
                ASAN_OPTIONS="detect_leaks=$(SAN_DETECT_LEAKS)" \
                LSAN_OPTIONS="" \
+               PCRECRUNMEM="$(ASAN_RUNMEM)" \
                PROCS=$${PROCS:-$$(bash tests/lib/procs_default.sh)}
 
 # Same suite list as `ubsan:`/`asan:` (tests/thread/ excluded, same TSan
@@ -2483,7 +2504,7 @@ clean:
         test-prechecks \
         test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure \
-        test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-examples test-clskit \
+        test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-bool-ops test-examples test-clskit \
         test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-g2n test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
         test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows \

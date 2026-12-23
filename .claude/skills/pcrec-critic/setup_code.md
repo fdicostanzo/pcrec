@@ -15,7 +15,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 
 ## Jobs the coordinator runs itself at setup
 
-- **SC-10** Any sweep that waits on `scripts/boxlock` is the coordinator's, launched at setup: a critic's turn ends first and the sweep dies with it. A SUBJECT-vs-BASE movers sweep of about a minute stays unlocked. `scripts/emit_sweep.py` re-execs under the box lock by itself: for a short sweep set `PCREC_BOXLOCK=0` and a small `--jobs`. Run it in the BACKGROUND, self-check included: a sweep without it is no evidence.
+- **SC-10** Any sweep that waits on `scripts/boxlock` is the coordinator's, launched at setup: a critic's turn ends first and the sweep dies with it. A SUBJECT-vs-BASE movers sweep of about a minute stays unlocked. `scripts/emit_sweep.py` re-execs under the box lock by itself: for a short sweep set `PCREC_BOXLOCK=0` and a small `--jobs`. Run it in the BACKGROUND, self-check included: a sweep without it is no evidence. A sweep of a SECOND or later tree of one round may pass `--no-self-check`; the first may not.
 - **SC-11** A subject that REPLACES an algorithm under an identity claim: build a DUAL tree (old beside new, abort on disagreement) and run the corpus through it.
 - **SC-12** An INPUT-SWAP refactor (a walk now reads a shared rule where it decided inline, test-lever overrides kept): run the dual tree under EVERY test-lever arm, sweep an override-removed plant per arm, and give any arm with 0 corpus movers a hand witness that adds a second reader of the overridden value.
 - **SC-13** A DEFAULT-FLIP whose design says "the deny restores the old bytes": run the DUAL identity sweep (SUBJECT default vs BASE lever, SUBJECT deny vs BASE default, every encoding). The check-adequacy brief then asks CHECK-15.
@@ -23,7 +23,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-15** A row declared REACH-ONLY or UNDETECTED: run the tree-local censuses (`tests/core/start_readers_check.py` and the like) IN THE PLANT TREE, and a plant-vs-SUBJECT byte sweep; either can refute the declaration in minutes.
 - **SC-16** The subject ADDS a sabotage row: run the cloud population checks (`make test-cloud-population` or its script); a row in no cloud shard turns make test red.
 - **SC-17** The subject ADDS a kit table or row: run the full `make test-memfn-g2` and diff its failure list against BASE's; "families unchanged" is no excuse.
-- **SC-18** The subject changes a DECLARATION (return type, signature) or SPLITS a function: run a whole-ledger plant COMPILE census (apply each row's edits, `gcc -fsyntax-only` the edited file, BASE and SUBJECT). An anchor map sees BEFORE texts only; an AFTER text can read the old shape.
+- **SC-18** The subject changes a DECLARATION (return type, signature) or SPLITS a function: run a whole-ledger plant COMPILE census (apply each row's edits, `gcc -fsyntax-only` the edited file, BASE and SUBJECT). An anchor map sees BEFORE texts only; an AFTER text can read the old shape. It also runs when the subject DELETES or renames a function: the anchor audit reads BEFORE texts only (r298).
 - **SC-19** Every commit hash the subject ADDS (pins, K entries, comments) is reachable from a ref and holds the source it claims.
 - **SC-20** A ruled fix of the form "X is refused before any reader asks": list every public API entry taking the object and, per entry, its first reader vs the refusal. A refusal table driven through ONE entry cannot see an earlier reader on another.
 - **SC-21** The subject's code declares its own limits or omissions list: diff it against the design's staged list; each extra goes to ONE lens.
@@ -31,7 +31,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 
 ## Plants
 
-- **SC-30** The subject adds or moves sabotage rows: prebuild ONE planted compiler per row at `R/plants/<ROW>/tree`, from the row's own BEFORE/AFTER, so critics test witnesses without make. Copy the SUBJECT archive plus the review tree's `build/`: the archive's commit-time mtimes make each plant an incremental build.
+- **SC-30** The subject adds or moves sabotage rows: prebuild ONE planted compiler per row at `R/plants/<ROW>/tree`, from the row's own BEFORE/AFTER, so critics test witnesses without make. Copy the SUBJECT archive plus the review tree's `build/`: the archive's commit-time mtimes make each plant an incremental build. A subject that ends in a deliberate refusal gets a second tree with that refusal opened, built at setup and named in COMMON (r298). Plants that change cost only run through the count cases, plants that change answers through the corpus, both before the check critic starts (r310).
 - **SC-31** Apply EVERY edit the row declares (`SAB_FILE`/`SAB_BEFORE`/`SAB_AFTER` and each numbered set), demanding an EXACT `SAB_COUNT` match per pair. DELETE the copied `build/pcrec` and `build/pcrec-harness` before `make`, so an edit that did not take cannot pass as a plant. Build both targets: `build/pcrec build/pcrec-harness` (a REACH-using row needs the harness).
 - **SC-32** Run each row's SAB_REACH against BOTH the plant and the unplanted compiler; a REACH that prints on both is flagged.
 - **SC-33** Diff the evidence of every pair of NEW rows: equal output means one row adds no detection.
@@ -41,21 +41,24 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-37** A row plants a PRIMITIVE shared by several readers: also prebuild one plant PER READER.
 - **SC-38** The design lists its plants "ids at the go": give the check lens a by-row table DELIVERED / RUNNER-ONLY / MISSING, with WHICH LAYER each plant edits.
 - **SC-39** Under a box hold, plants become mutations of the EMITTED C, not rebuilds.
+- **SC-46** Before the plant runs, run the section in ONE plant tree with NO edit applied and require green. A plant tree is a copy of the whole export, never a list of directories (r309: trees without `studies/` made every plant red).
 
 ## The run kit
 
-- **SC-40** Write ONE shared kit into `R` before briefing: a driver that builds and runs a pattern on BASE and SUBJECT side by side, a libpcre2 oracle call, and a tree selector that takes base / subject / trace / `plant:<ROW>`. Name it in COMMON.
+- **SC-40** Write ONE shared kit into `R` before briefing: a driver that builds and runs a pattern on BASE and SUBJECT side by side, a libpcre2 oracle call, and a tree selector that takes base / subject / trace / `plant:<ROW>`. Name it in COMMON. The oracle call maps `-e utf8` to PCRE2_UTF alone and adds PCRE2_UCP only with `--ucp` (r293). A subject that accepts LARGER patterns gets an oracle on the 32-bit libpcre2: the 8-bit one refuses them as too large (r294). Its compile wrapper passes the corpus's feature set by default (r297).
 - **SC-41** The kit has a `source` command for `.rxt` files and a route for `--emit-facts` and `--emit-ir`, and maps pcrec's `-i` to PCRE2's flag in the oracle call. A corpus run that compiled PATTERNS only is not described as covering definitions.
 - **SC-42** The subject bumps abi: normalize the abi number ONLY on lines that name the abi (the provenance comment, `PCREC_RX_ABI_H`, `.abi =`); the identity sweep uses that normalization or does not run; check it with one pattern whose DATA holds the old number.
 - **SC-43** Derive a normalizer's line set from every OUTPUT SURFACE that prints the stamp (facts, emit-ir, dumps), not from the producing field's readers.
 - **SC-44** For a single-file algorithm subject the kit carries a `relink.sh` (the modified source linked against the review tree's objects) so critics build variants in seconds.
-- **SC-45** Enforce per-lens compile caps and serialisation IN the kit, not in brief text.
+- **SC-45** Enforce per-lens compile caps and serialisation IN the kit, not in brief text. The kit takes a process slot per command (`flock` on N slot files), setup jobs included, so a process cap holds without wording in the briefs (r298). Suites whose job count defaults to `nproc` get `JOBS=1`/`PROCS=1` from the kit (r302).
 
 ## Merge subjects
 
 A commit uniting two lanes' branches.
+- **SC-56** When main has changed a file the subject changes, build the trial merge at setup (`git merge-tree --write-tree`, exported), give the kit a `merged` selector and run main's new suites for that file on it. A merge without a conflict says nothing about a struct that gained a field on one side and an initialiser on the other (r302 F1).
 - **SC-50** Build BOTH parents and the merge; the kit gets a `tri` command (parent A / parent B / merged, one pattern, three answers).
 - **SC-51** Plant each row's pre-merge shape from EACH parent onto the merged tree. Where two rows now plant one line, check the rows are DISJOINT: each plant against the other row's witness.
 - **SC-52** The structure lens lists every parameter of a function whose caller set the merge changed and checks each still carries a non-constant value. The prose sweep also greps the design docs for every symbol the merge deletes.
 - **SC-53** A sweep counts TIMEOUTS in their own column, never as movers, and a paused sweep re-runs whatever timed out.
 - **SC-54** A dual build for a new CACHE ignores the cache's size cap, so small corpus machines reach it (r289).
+- **SC-55** A STATUS file is appended by the jobs only; nobody edits it in place (r299).

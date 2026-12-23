@@ -115,7 +115,7 @@ ALLOW = [
     ("src/core/arena.c", "pcrec_arena_alloc", "heap", "the arena's own blocks"),
     ("src/core/arena.c", "rec_take", "heap", "[ARENA-SCOPES] the registry's entry record: linked at once, released by its scope's close or the arena's teardown"),
     ("src/core/arena.c", "pcrec_scope_malloc", "heap", "[ARENA-SCOPES] a HEAP entry's block, stored into a record already linked (holding NULL until then)"),
-    ("src/core/compile.c", "compile_attempts", "heap", "the Job itself, freed by job_cleanup"),
+    ("src/core/compile.c", "compile_driver", "heap", "the Job itself, freed by job_cleanup"),
     ("src/core/compile.c", "part_forms_copy", "heap", "[ARENA-SCOPES] F4 [K163]: a part's forms string, stored into the walk's arena hold the moment it exists (no refusal between)"),
     # -- heap arrays the Job owns from birth (job_cleanup frees them) ----
     ("src/ir/nfa.c", "nst", "heap", "the Job's NFA state array, realloc'd in place"),
@@ -132,6 +132,7 @@ ALLOW = [
     ("src/parse/ks_analysis.c", "analysis_write_canonical", "strbuf", "a knowledge-module view writer: no Ctx, errors by return"),
     ("src/parse/ks_analysis.c", "analysis_write_decoded", "strbuf", "a knowledge-module view writer: no Ctx, errors by return"),
     ("src/parse/rxt_source.c", "*", "strbuf", "the .rxt source reader: its own arena has no Ctx, errors by return (rxt_fail), no longjmp"),
+    ("src/parse/rxt_source.c", "*", "arena", "the .rxt source reader's fragment set (RxtFrags): no Ctx, no longjmp; freed with the source that owns it"),
     ("src/parse/rxt_source.c", "*", "heap", "the .rxt source reader: no Ctx, no longjmp; frees its own"),
     # -- not a builder -----------------------------------------------------
     ("src/gen/emit_compound.c", "part_splice", "strbuf", "a non-owning VIEW of a finished text for pcrec_sb_splice: never grown or freed"),

@@ -44,7 +44,7 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - SC-6: r96 k155code; r5 sp1g: saved three per-critic builds; r11 covs1f: a COMMON named a trace switch that never printed
 - SC-7: r96 k155code
 - SC-8: r274: 30-byte patterns reached the retry ladder; r274 F1 was found there in minutes
-- SC-10 (the self-check runs in a pool since 2026-12-21, so r269's `--no-self-check` advice was dropped by the manager): r139; r200: one waited 2+ h on boxlock while a critic polled for it; r246; r269: 430 s at 2 jobs without the self-check; a foreground call with it was cut off at 580 s
+- SC-10 (the self-check runs in a pool since 2026-12-21, so r269's `--no-self-check` advice was dropped by the manager): r139; r200: one waited 2+ h on boxlock while a critic polled for it; r246; r269: 430 s at 2 jobs without the self-check; a foreground call with it was cut off at 580 s; r300: 88 s against 1,785 s on a second tree
 - SC-12: r250 F1: the `zero`/`rep` overrides were load-bearing only on such witnesses
 - SC-13: r232: ~3 min, 6,227 x 4 compiles x 2 encodings; r232 F1, F2
 - SC-14: r198 WITNESS-1; r231
@@ -296,7 +296,7 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - BR-18: r199 F-1
 - BR-19: 2026-11-18 r47 predspec26 A4 needed length 7
 - BR-20: a critic cannot write the lock path; kit r214
-- BR-21: r97: a critic emptied its own deliver file; 2026-10-31 pricing-split: a critic read the coordinator's planted-check note; 2026-11-15 covcap-r2: three denied revisions sat in the round dir beside every lens's files
+- BR-21: r97: a critic emptied its own deliver file; 2026-10-31 pricing-split: a critic read the coordinator's planted-check note; 2026-11-15 covcap-r2: three denied revisions sat in the round dir beside every lens's files; r300: a glob over the task directory printed an earlier round's transcript
 - BR-22: r125, r126; 2026-11-05 r7: a critic that wrote last wrote nothing; 2026-11-16 r19 predspec19: both fix-induced critics produced no file, and a missing file cannot be told from a critic still working; 2026-11-16 r28 absfold: made unconditional, every critic wrote into it cleanly; 2026-11-19 r56 predlint
 - BR-23: 2026-11-05 r7: a critic that wrote last wrote nothing; r283: a critic cut off after 21 calls left an empty file
 - BR-24: r102
@@ -312,3 +312,5 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - CHECK-21: r284 F1, F2: linear searches became quadratic beside a table of repaired cells
 - CPLX-8: r283 F3: a hash collision called new; base's hash collides the same way
 - CPLX-9: r283 F1, F3: refusal cost 68 G instructions where finishing cost 0.46 G; charging false matches alone made it worse
+- CPLX-10: r300 F2: filters measured to 240, never the repeat around them; 26 s for 2,411 bytes
+- CPLX-11: r300 F1: 1.7x slower on today's lookarounds with 0 changed bytes

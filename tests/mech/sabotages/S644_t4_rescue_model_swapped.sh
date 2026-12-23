@@ -17,10 +17,10 @@ SAB_BEFORE='    { NULL,                  stw_rescue,  true,
                     "the ladder ran; the materiality bar declined its argmin K on bytes alone, but an emitted-size cap (--max-emit-bytes/--max-emit-code-bytes) took a smaller K anyway — natural corpus population 0 at the shipped caps (tests/codegen/run_size_term.sh §5/§6), reached only through a lowered-cap reference build" } } },
     { "size-model",          stw_moved,   false,
       .axlist = { { "size-term", 5, "size-model", 0, 0, "",
-                    "the ladder ran and its argmin K saved at least 25% of the default K'\''s bytes, so the materiality bar took it" } } },'
+                    "the ladder ran and its argmin K saved at least 25% of the default K'\''s bytes, so the materiality bar took it; or the default K'\''s attempt was stopped for its size, so no bar was asked and the argmin of the K that fit was taken" } } },'
 SAB_AFTER='    { "size-model",          stw_moved,   false,
       .axlist = { { "size-term", 5, "size-model", 0, 0, "",
-                    "the ladder ran and its argmin K saved at least 25% of the default K'\''s bytes, so the materiality bar took it" } } },
+                    "the ladder ran and its argmin K saved at least 25% of the default K'\''s bytes, so the materiality bar took it; or the default K'\''s attempt was stopped for its size, so no bar was asked and the argmin of the K that fit was taken" } } },
     { NULL,                  stw_rescue,  true,
       .axlist = { { "size-term", 4, "cap-rescue", 0, 0, "",
                     "the ladder ran; the materiality bar declined its argmin K on bytes alone, but an emitted-size cap (--max-emit-bytes/--max-emit-code-bytes) took a smaller K anyway — natural corpus population 0 at the shipped caps (tests/codegen/run_size_term.sh §5/§6), reached only through a lowered-cap reference build" } } },   /* SABOTAGE S644 */'

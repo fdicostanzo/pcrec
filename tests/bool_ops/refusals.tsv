@@ -1,0 +1,122 @@
+# Every refusal of a program with an `&`: ROW, OPTIONS, PATTERN, OFFSET, the WHOLE message (tab separated).
+# ROW is span_row.md's table ("What the first build refuses"); `empty` and `tilde` are the grammar's two.
+# Written from the design, not from a run, except where the design gives no text: row 10's construct names are the
+# registry's spellings, the `once` callout's text is the callout pass's own, and the design took over the two grammar
+# texts from the code. Those lines pin a text, they do not check it. run_bool_ops_tests.sh compares byte for byte.
+# A case that must see a wrong TREE belongs in resolver_check.c: row 14's text is the same for every tree.
+empty	-	a&	2	'&' has an empty operand; write (?:) for the empty text
+empty	-	&b	0	'&' has an empty operand; write (?:) for the empty text
+empty	-	a&&b	2	'&' has an empty operand; write (?:) for the empty text
+empty	-	a&~	2	'~' has an empty operand; write (?:) for the empty text
+empty	-	a&(?i)	2	'&' has an empty operand; write (?:) for the empty text
+empty	-	(?:a&|b)	5	'&' has an empty operand; write (?:) for the empty text
+empty	-	a&(?i)\Q\E	2	'&' has an empty operand; write (?:) for the empty text
+empty	-	(*UCP)&a	0	'&' has an empty operand; write (?:) for the empty text
+tilde	-	a~b	1	'~' stands only at the very start of an operand of '&', before any option setting; write \~ for the character
+tilde	-	a&~~b	3	'~' stands only at the very start of an operand of '&', before any option setting; write \~ for the character
+tilde	-	a&b~	3	'~' stands only at the very start of an operand of '&', before any option setting; write \~ for the character
+tilde	-	(?i)~b&a	4	'~' stands only at the very start of an operand of '&', before any option setting; write \~ for the character
+tilde	-	a&(?i)~b	6	'~' stands only at the very start of an operand of '&', before any option setting; write \~ for the character
+1	-	~b	0	'&' needs a part that matches text; every part here is a complement; for any text except B, write (?s:.*)&~B
+1	-	a|~b&~c	4	'&' needs a part that matches text; every part here is a complement; for any text except B, write (?s:.*)&~B
+1	-	(?:~b&~c)d	5	'&' needs a part that matches text; every part here is a complement; for any text except B, write (?s:.*)&~B
+1	-	(?:~b)&a	3	'&' needs a part that matches text; every part here is a complement; for any text except B, write (?s:.*)&~B
+2	-	(?i)a&b	5	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	(?i)(?:(?-i)a.&ab)	7	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	(?i)(?:[abAB]{2}&~ab)	7	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	a&(?i)b&c	7	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	(?s)a&b	5	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	(?x)a & b	6	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	(?m)^(?:\d+&~7\d*)$	8	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	(?U)a+&aa	6	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	(?n)(a)&a	7	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	(?J)a&a	5	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	(?aW)\w&a	7	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	a&(?:(?i)b&c)	10	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	a&(?s:b&c)&(?i)d&e	6	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+2	-	(?i)(?:)&a	8	an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...)
+14	-	a&(?i)(?:)	1	'&' is not built yet
+14	-	a&(?i)(?i:)	1	'&' is not built yet
+14	-	a&(?:)(?i)	1	'&' is not built yet
+14	-	a&~(?i)(?i)(?:)	1	'&' is not built yet
+14	-	(*UCP)(?:)&a	10	'&' is not built yet
+14	-	a(?:b&c)|a(?:d&e)	5	'&' is not built yet
+14	-	(?>a+)b&a+b	7	'&' is not built yet
+14	-i	a&b	1	'&' is not built yet
+14	-	(*UCP)\w+&~\d+	9	'&' is not built yet
+14	-	a&(?i)b|c	1	'&' is not built yet
+14	-	(?i:a)&(?i:b)	6	'&' is not built yet
+14	-	(?i:id-)(?:[a-z]+&(?i:b).*)	17	'&' is not built yet
+3	-	a&~(?:b&c)	7	'&' inside a filter of another '&' is not supported yet
+3	-	a&(?:b|(?:b&c))	11	'&' inside a filter of another '&' is not supported yet
+3	-	a&(?:(?:b&c)|\G)	9	'&' inside a filter of another '&' is not supported yet
+14	-	a&(?:b&c)	1	'&' is not built yet
+14	-	a&(?:~b&~c)	1	'&' is not built yet
+14	-	(?:a&b)&c	4	'&' is not built yet
+4	-	(?:(^a)(?1)&..)	7	a subroutine call into or inside '&' is not supported yet; write the group out where it is called
+4	-	(?:a&b)(?R)?	7	a subroutine call into or inside '&' is not supported yet
+4	-	(a&b)(?1)	5	a subroutine call into or inside '&' is not supported yet; write the group out where it is called
+4	-	(?(DEFINE)(?<w>a&b))(?&w)	20	a subroutine call into or inside '&' is not supported yet; write the group out where it is called
+4	-	(a(?1)?)(?:(?1)&..)	11	a subroutine call into or inside '&' is not supported yet
+4	-	(\Ga)(?:(?1)&..)	8	a subroutine call into or inside '&' is not supported yet; write the group out where it is called
+4	--no-captures	(?:(^a)&.)(?1)	10	a subroutine call into or inside '&' is not supported yet; write the group out where it is called
+4	-	(a)(b(?1)(?1))(?:(?2)&..)	17	a subroutine call into or inside '&' is not supported yet; write the group out where it is called
+5	-	\Ga&a	0	\G cannot be used inside '&': it reads the search start, not the matched text
+5	-	a&\G(?=a)a	2	\G cannot be used inside '&': it reads the search start, not the matched text
+5	-	\G(?m:^)a&a	0	\G cannot be used inside '&': it reads the search start, not the matched text
+14	-	\G(?:a&a)	6	'&' is not built yet
+6	-	(?m:^)a&a	4	a multiline anchor inside '&' is not supported yet
+6	-	a&a(?m:$)	7	a multiline anchor inside '&' is not supported yet
+6	-	a\b&a(?m:$)	9	a multiline anchor inside '&' is not supported yet
+14	-	(?m:^)(?:\d+&~7\d*)(?m:$)	12	'&' is not built yet
+7	-	a&(?=a)a	2	a lookaround or word boundary inside '&' is not supported yet
+7	-	a\b&a	1	a lookaround or word boundary inside '&' is not supported yet
+7	-	a&~\Ba	3	a lookaround or word boundary inside '&' is not supported yet
+7	-	a&(?<!ab)a	2	a lookaround or word boundary inside '&' is not supported yet
+7	-	a&(?!ab)a	2	a lookaround or word boundary inside '&' is not supported yet
+14	-	\b(?:a&a)(?=b)	6	'&' is not built yet
+8	-	(?:^a|b)+&..	3	this anchor is at the edge of the matched text on only some paths, which is not supported inside '&'
+8	-	(?:a|)^b&..	6	this anchor is at the edge of the matched text on only some paths, which is not supported inside '&'
+9	-	(?>\d+)&^\d$	0	this atomic group needs the VM engine, which cannot run '&'
+9	-	(?>a+)(?:a&a)b	0	this atomic group needs the VM engine, which cannot run '&'
+9	-	\d+&(?>a|ab)c	4	this atomic group needs the VM engine, which cannot run '&'
+9	-	(a)a++(?:a&a)	5	this possessive quantifier needs the VM engine, which cannot run '&'
+9	-	a++&a	2	this possessive quantifier needs the VM engine, which cannot run '&'
+9	-	\d+&~(?>\d+)	5	this atomic group needs the VM engine, which cannot run '&'
+14	-	(?>a+)b(?:a&a)	11	'&' is not built yet
+10	-	(a)\1&aa	3	\1 needs the VM engine, which cannot run '&'
+10	--no-captures	(a)\1&aa	3	\1 needs the VM engine, which cannot run '&'
+10	-	(a)\1(?:b&b)	3	\1 needs the VM engine, which cannot run '&'
+10	--no-captures	aa&(a)\1	6	\1 needs the VM engine, which cannot run '&'
+10	-	a\Kb&..	1	\K needs the VM engine, which cannot run '&'
+10	-	a&${v}	2	${name} needs the VM engine, which cannot run '&'
+10	-	x(?C1)&x	1	(?C1) needs the VM engine, which cannot run '&'
+10	-	(?=a+&~aa)b	0	(?=...) needs the VM engine, which cannot run '&'
+10	-	(?![ab]&~a).	0	(?!...) needs the VM engine, which cannot run '&'
+10	-	(?<=xy)^(?:a&a)	0	(?<=...) needs the VM engine, which cannot run '&'
+10	--no-captures	(b(?1)?)(?:a&a)	2	(?1) needs the VM engine, which cannot run '&'
+14	-	(?<=xy)(?:a&a)	11	'&' is not built yet
+14	-	a+(?=bc)(?:b&b)	12	'&' is not built yet
+11	-	(a)&a	0	captures need the VM engine, which cannot run '&'; pass --no-captures
+11	-	\d+&(\d)\d*	4	captures need the VM engine, which cannot run '&'; pass --no-captures
+11	-	(x)(?:a&a)	0	captures need the VM engine, which cannot run '&'; pass --no-captures
+11	-	a&(~b&~c)	2	captures need the VM engine, which cannot run '&'; pass --no-captures
+11	--engine=vm	(a)&a	0	captures need the VM engine, which cannot run '&'; pass --no-captures
+14	--no-captures	(x)(?:a&a)	7	'&' is not built yet
+12	--engine=vm	a&b	1	--engine=vm needs the VM engine, which cannot run '&'
+12	-fprefilter	a&b	1	-fprefilter needs the VM engine, which cannot run '&'
+12	--emit-ir	a&b	1	--emit-ir needs the VM engine, which cannot run '&'
+12	--engine=vm --ucp -e utf8	\b(?:a&a)	6	--engine=vm needs the VM engine, which cannot run '&'
+14	--engine=dfa	a&b	1	'&' is not built yet
+13	--ucp -e utf8	\b(?:a+&aa)	0	'&' beside a word boundary over the Unicode word set is not supported yet; restrict the boundary's word set, as (?aW:\b)
+13	--ucp -e utf8	^\b(?:a+&aa)	1	'&' beside a word boundary over the Unicode word set is not supported yet; restrict the boundary's word set, as (?aW:\b)
+14	--ucp -e utf8	(?aW:\b)(?:a+&aa)	13	'&' is not built yet
+14	--ucp	\b(?:a+&aa)	7	'&' is not built yet
+10	--count-groups	(a)\1&b	3	\1 needs the VM engine, which cannot run '&'
+14	--count-groups	(a)&b	3	'&' is not built yet
+14	--count-groups	a&b	1	'&' is not built yet
+10	--emit-facts	a\Kb&..	1	\K needs the VM engine, which cannot run '&'
+14	--emit-facts	a&b	1	'&' is not built yet
+10	--no-captures --callout 1:once	(?:a+&b)x(?C1)	9	callout at offset 9 is marked once but can fire again: the '&' at offset 5 can be backtracked into; a callout needs the VM engine, which cannot run '&'
+10	-	\d++&\d	3	this possessive quantifier needs the VM engine, which cannot run '&'
+10	-	(?:\d++)&(?:\d\z)	6	this possessive quantifier needs the VM engine, which cannot run '&'

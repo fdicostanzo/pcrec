@@ -4999,3 +4999,17 @@ g 64 63 64
 g 65 64 65
 n "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 n ""
+
+# The end pin beside a gate in one group: the chain summary folds `\z` itself only there, and must keep it nullable (sabotage S1196; oracle: python3 re, `\Z`).
+pattern (a+)(?:\z\b|b)c?
+features all
+m "aa" 0 2
+g 1 0 2
+m "aab" 0 3
+g 1 0 2
+m "aabc" 0 4
+g 1 0 2
+m "xaa" 1 3
+g 1 1 3
+n "aac"
+n "aa "

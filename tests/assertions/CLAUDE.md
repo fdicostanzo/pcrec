@@ -15,6 +15,8 @@ pin was re-homed to.
 - **gate.rxt** — the D47.5 possessification gate from the assertions side (`assertions_design.md` §8; D62).
 - **view_edge.rxt** — [OPT-VEDGE] (lane vedge, 2026-10-03): counted single-class chains under `\z`/`\Z`/`$`, every start position searched, subjects straddling the count ...
 - **never_reach.rxt** / **never_reach.gen.py** — K178 (lane k178fix): never-matching patterns whose only accept follows a byte a position assertion excludes (`a$b`, `^a$b`, `$a`, `\Aa\zb`, `a\Zb`, `(?m)a$b`, `a$\nb`: the artifact is `RX_DFA_SCAN "empty"`), then satisfiable near misses as the negative control; libpcre2 10.46-generated through tests/lib/p2gen.py, all `# pcre2-only`.
+- **step_memo.rxt** / **step_memo.gen.py** — K193: wide patterns whose transitions carry equal threads and differ only in context (`\b`, `(?m)^`, `$`, a lookbehind, a lookahead); the net of the DFA step memo's key.
+- **dead_edge.rxt** / **dead_edge.gen.py** — K224: a counted run whose fall-through is dead, on subjects that fill it, one block per walk that can hold one.
 - **wordb_basic.rxt, wordb_empty_compose.rxt, wordb_engattempt.rxt, wordb_vm.rxt** — [M6.2] WAVE B: `\b` and `\B`, in four shards.
 - **multiline.rxt** — [M6.2] WAVE C: `(?m)`.
 - **gpos.rxt** — [M6.2] WAVE D: `\G`, the first matching position.

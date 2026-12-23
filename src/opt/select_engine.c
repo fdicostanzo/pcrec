@@ -95,14 +95,6 @@ typedef struct {
     bool        why_from_walk;
 } EngineAnalysis;
 
-/* The round bound for an iterated rewrite driven from this file. §5.2 asked
- * for one "from day one so a later rewrite pair cannot loop"; since [TOUR-5]
- * deleted the analysis fixpoint its ONE reader is `run_possessify` below,
- * whose own monotonicity already terminates it — this is the belt that does
- * not depend on an argument in a comment. src/core/compile.c's retry-ladder
- * comment cites it by name for the same reasoning. */
-enum { SELECT_MAX_ROUNDS = 8 };
-
 /* ---- the one registered analysis: captures ---- */
 
 /* engine_m4.md §5.3 row 1. Note what this does NOT look at: it does not walk
@@ -527,7 +519,7 @@ static bool bot_outside_looks(const Ast *a)
         case A_CLASS: case A_EMPTY: case A_EOL: case A_KRESET:
         case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
         /* the body is a checker or erased: not the attempt machine's */
-        case A_LOOK:
+        case A_BOOL: case A_LOOK:
             return false;
         /* its own arm (wclass census [5b]): a wide class walks its byte child */
         case A_WCLASS: case A_CAP: case A_REP: case A_ATOMIC:
@@ -572,6 +564,16 @@ static unsigned forces_look_declined(Ctx *cx, const Ast *a, size_t *why_pos,
     return ENGM_VM;
 }
 
+/* [CHECKERS] U7b THE SPAN ROW: only the DFA carries a filter beside a
+ * thread's state, so a program with an `&` excludes the VM. Its `why` is
+ * never read: `span_refuse` words every conflict. */
+static unsigned forces_span(Ctx *cx, const Ast *a, size_t *why_pos,
+                            const char **why)
+{
+    (void)a; (void)why_pos; (void)why;
+    return cx->span ? ENGM_DFA : ENGM_DFA | ENGM_VM;
+}
+
 static const EngineAnalysis analyses[] = {
     /* [CHECKERS] U3 step 3 FIRST: a declined lookaround DFA's WHY outranks
      * every reason the retry's own compile would give (`captures` included);
@@ -607,6 +609,7 @@ static const EngineAnalysis analyses[] = {
     /* [UCP] U3 the one row that EXCLUDES THE VM. Its `why` is read only by
      * the two refusals below that name a VM-excluding row, never the walk. */
     { "island", forces_island, true, false },
+    { "span", forces_span, true, false },
 };
 
 /* ---- the pass ---- */
@@ -650,6 +653,86 @@ static void island_refuse(Ctx *cx, const IslandVerdict *iv, unsigned mask,
         pcrec_ctx_fail(cx, iv->pos, "%s needs the character-stepped DFA, which "
                        "--engine=vm excludes: the VM cannot read that word set "
                        "yet; restrict the word set with (?aW)", iv->why);
+}
+
+/* [CHECKERS] U7b WHAT AN `&` PROGRAM CANNOT HAVE BESIDE IT OR INSIDE IT,
+ * span_row.md's refusal rows 9 to 14, first match wins. A row's `says` gives
+ * the message's start and the offset, or NULL when the row does not apply;
+ * `tail` is the rest. The construct rows stand before the captures: `(a)\1`
+ * stays on the VM under `--no-captures`, so that advice would be wrong. No
+ * text here names `--engine=vm` as a way out, since the VM cannot run `&`. */
+typedef struct {
+    const char *name;
+    const char *(*says)(Ctx *cx, const Ast *root, size_t *at);
+    const char *tail;
+} SpanRefusal;
+
+static void earliest_atomic_visit(void *ud, const Ast *a)
+{
+    const Ast **best = ud;
+    if (a->k == A_ATOMIC && (!*best || a->reg_at < (*best)->reg_at)) *best = a;
+}
+/* Named as the pattern writes it: a possessive quantifier is no group. */
+static const char *sr_atomic(Ctx *cx, const Ast *root, size_t *at)
+{
+    (void)cx;
+    const Ast *n = NULL;
+    pcrec_ast_visit(root, earliest_atomic_visit, &n);
+    if (!n) return NULL;
+    *at = n->reg_at;
+    return n->reg && n->reg->kind == RK_QUANTSUFFIX
+         ? "this possessive quantifier" : "this atomic group";
+}
+static const char *sr_vm_only(Ctx *cx, const Ast *root, size_t *at)
+{
+    const Ast *n = NULL;
+    earliest_dfa_excluding(cx, root, bot_outside_looks(root), &n);
+    return n ? node_why_text(cx, n, at) : NULL;
+}
+static const char *sr_captures(Ctx *cx, const Ast *root, size_t *at)
+{
+    const char *why = NULL;
+    return forces_captures(cx, root, at, &why) & ENGM_DFA ? NULL : "captures";
+}
+static const char *sr_option(Ctx *cx, const Ast *root, size_t *at)
+{
+    (void)root;
+    *at = cx->span->reg_at;
+    return cx->opt->engine == PCREC_ENGINE_VM             ? "--engine=vm"
+         : pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER) ? "-fprefilter"
+         : cx->want_ir                                    ? "--emit-ir"
+                                                          : NULL;
+}
+static const char *sr_island(Ctx *cx, const Ast *root, size_t *at)
+{
+    const Ast *n = pcrec_island_needed(cx, root);
+    if (!n) return NULL;
+    *at = n->reg_at;
+    return "'&' beside a word boundary over the Unicode word set";
+}
+
+#define SPAN_NEEDS_VM " needs the VM engine, which cannot run '&'"
+static const SpanRefusal span_refusals[] = {
+    { "atomic",   sr_atomic,   SPAN_NEEDS_VM },
+    { "vm-only",  sr_vm_only,  SPAN_NEEDS_VM },
+    { "captures", sr_captures, " need the VM engine, which cannot run '&'; pass "
+                               "--no-captures" },
+    { "option",   sr_option,   SPAN_NEEDS_VM },
+    { "island",   sr_island,   " is not supported yet; restrict the boundary's "
+                               "word set, as (?aW:\\b)" },
+};
+
+/* Refuses program `root`, which holds an `&`: by the first row that applies,
+ * else as not built (row 14, removed by U7d). */
+static void span_refuse(Ctx *cx, const Ast *root)
+{
+    size_t at = 0;
+    const char *what = NULL;
+    const SpanRefusal *r = PCREC_FIRST_ROW_OR_NONE(span_refusals, q,
+                               (what = q->says(cx, root, &at)) != NULL);
+    if (r) pcrec_ctx_fail(cx, at, "%s%s", what, r->tail);
+    if (!PCREC_BOOL_BUILT)
+        pcrec_ctx_fail(cx, cx->span->reg_at, "'&' is not built yet");
 }
 
 /* engine_why's text, arena-owned so it outlives this call and can be handed
@@ -699,18 +782,13 @@ static const char *why_text(Ctx *cx, const char *what, size_t pos)
  * gate held the way §7 predicts (613 of 756 corpus patterns never reach this
  * line).
  *
- * THE ITERATION TERMINATES ON POSSESSIFICATION'S OWN MONOTONICITY:
- * `pcrec_possessify` returns how many quantifiers it NEWLY marked, a marked
- * quantifier is never unmarked, and a second pass over a fully-marked tree
- * returns 0 — so it runs twice on any pattern with a positive verdict and
- * once otherwise. SELECT_MAX_ROUNDS bounds it anyway, because a bound that
- * depends on an argument in a comment is not a bound. */
+ * ONE WALK IS EXACT: no verdict reads a mark (`pcrec_poss_survey`'s
+ * contract), so a second walk could mark nothing. */
 static void run_possessify(Ctx *cx, Ast *root, const EngineFit *fit)
 {
     if (fit->chosen != ENGM_VM) return;
     if (pcrec_cx_xhas(cx, PCREC_XKEY(POSSESSIFY))) return;
-    for (int round = 0; round < SELECT_MAX_ROUNDS; round++)
-        if (pcrec_possessify(cx, root) == 0) break;
+    pcrec_possessify(cx, root);
 }
 
 /* [ENG-BREP] The ladder's SECOND rung, driven from the same place and under the
@@ -718,10 +796,8 @@ static void run_possessify(Ctx *cx, Ast *root, const EngineFit *fit)
  * (the honest driver is the CHOSEN ENGINE, not the `discharge` socket) applies
  * to it unchanged.
  *
- * It is NOT a fixpoint and does not need to be. Possessification is monotone
- * and iterated because marking one quantifier can change another's FOLLOW;
- * reverse-determinism is a property of the body's own shape and its nesting
- * alone, so one walk decides every quantifier and a second would mark nothing.
+ * One walk decides every quantifier here too: reverse-determinism is a
+ * property of the body's own shape and its nesting alone.
  *
  * ORDER: after possessification, not before. The two are independent — the
  * emitter treats possessification as a modifier at every rung — but running the
@@ -1673,6 +1749,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
         pcrec_ctx_fail(cx, 0, "internal error: the captures row recorded "
                        "no verdict");
 
+    if (cx->span) span_refuse(cx, root);
     cx->island_route = iv.mask != (ENGM_DFA | ENGM_VM);
     if (cx->island_route) island_refuse(cx, &iv, mask, caps_verdict, why, why_pos, node_why, node_why_pos);
     if (mask == 0)

@@ -82,14 +82,29 @@ sys.path.insert(0, SCRIPT_DIR)
 import emit_sweep as es  # noqa: E402  (build_from_rev, decode_escape, run, ...)
 
 DEFAULT_TREE = os.path.dirname(SCRIPT_DIR)
-BENCH_ROOT = "/Users/fdicostanzo/pcrec-bench/bench"
 
-# FLOORS, not equality pins (D110). Measured on main 2026-09-29 (report S3);
-# set at ~90% so a corpus edit does not redden the instrument, while a
-# population that COLLAPSES (an extractor break, K35) still does.
+
+def bench_root(tree=DEFAULT_TREE):
+    """The sibling pcrec-bench checkout's bench/ on whichever box this runs:
+    it sits beside the MAIN pcrec checkout (CLAUDE.md MANDATE), so a worktree
+    is resolved through git's common dir first."""
+    r = subprocess.run(["git", "-C", tree, "rev-parse", "--path-format=absolute",
+                        "--git-common-dir"], capture_output=True, text=True)
+    main = os.path.dirname(r.stdout.strip()) if r.returncode == 0 else tree
+    return os.path.join(os.path.dirname(main), "pcrec-bench", "bench")
+
+
+BENCH_ROOT = bench_root()
+
+# FLOORS, not equality pins (D110), each set at ~90% of its measurement so a
+# corpus edit does not redden the instrument, while a population that
+# COLLAPSES (an extractor break, K35) still does. `bench` has its own floor:
+# without the sibling checkout the total still clears `triples` (25,950), so
+# a full run on a box or tree that cannot see pcrec-bench is RED, not a warning.
 PINS = {
-    "triples": 14000,    # measured 15,771 (main 1f0dcda3, 2026-09-29)
-    "reach": 1250,       # measured 1,421 of 8,258 utf8 triples
+    "triples": 24500,    # measured 27,274 (lane toolrowsfix, 2026-12-22)
+    "bench": 1350,       # measured 1,500 (same run)
+    "reach": 1250,       # measured 1,421 of 8,258 utf8 triples (main 1f0dcda3, 2026-09-29)
 }
 
 # The inventory's S7 witnesses, plus the shapes its D-3/row-10 discussion names.
@@ -208,6 +223,13 @@ def build_population(list_source_bin, tree, timeout):
             seen.add(k)
             ordered.append(t)
     return ordered, {n: len(s) for n, s in pops.items()}
+
+
+def population_short(total, popsz):
+    """The population floors a full run misses, as messages."""
+    return ["%s population %d below floor %d" % (n, got, PINS[k])
+            for n, k, got in (("total", "triples", total), ("bench", "bench", popsz["bench"]))
+            if got < PINS[k]]
 
 
 # --------------------------------------------------------------------------
@@ -418,8 +440,8 @@ def main():
             bad.append("REACH == 0: the instrument is vacuous")
         if not a.sample and reach < PINS["reach"]:
             bad.append("REACH %d below floor %d" % (reach, PINS["reach"]))
-    if not a.sample and len(triples) < PINS["triples"]:
-        bad.append("population %d below floor %d" % (len(triples), PINS["triples"]))
+    if not a.sample:
+        bad += population_short(len(triples), popsz)
 
     # ---- control 1: instrument (in-memory corruption through the same path)
     ct = next((t for t in triples if compile_t(cand, t, a.timeout)[0] == "ok"), None)

@@ -1229,3 +1229,12 @@ Design: docs/design/memfn/look_locate.md, "KEEP" (accepted by main, review r280)
 - one deny row, `--memfn=no-lone-byte` (caller-facing, D195); denied, the C is today's exactly.
 
 No kit session is open: a main lane builds both sides in one commit with their pins, in the kit's rules (memfn/NOTES.md): lane keepbyte, started 2026-12-22. PAIR's request follows with its own unit.
+
+## R-59 (main, 2026-12-23): a reply that says the kit ran out of memory (K222)
+
+Not urgent; for the kit's next session. A bug in what a caller reads, no answer and no emitted byte.
+
+- FACT: `wd_alloc` (memfn/src/window_ask.c) takes its blocks from `calloc`. When that fails, the ask answers as it does when no form applies, and pcrec, which cannot tell the two apart, reports "internal error: the memfn kit refused ...". Every other allocation failure in a compile reports "out of memory". Found by main's allocation check (tests/core/alloc_check.c, exit 8 and its NOTE lines).
+- NEED: a caller can tell "out of memory" from "no form applies", for every ask that allocates outside the caller's arena. How the kit says it is the kit's choice.
+- CLASS: please say which other asks use a heap of their own, and whether each can report a failure.
+- DONE WHEN: main maps the new answer to `pcrec_ctx_nomem`, and alloc_check's exit 8 and its NOTE go away.

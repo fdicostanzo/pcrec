@@ -103,7 +103,7 @@ static long long lm_maxw(const Ast *a)
         l = lm_maxw(a->l);
         return l < 0 ? -1 : l * a->u.rep.rmax;
     case A_CAP:
-    case A_ATOMIC: return a->l ? lm_maxw(a->l) : 0;
+    case A_BOOL: case A_ATOMIC: return a->l ? lm_maxw(a->l) : 0;
     case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART: case A_KRESET: case A_LOOK:
     case A_CALLOUT:
         return 0;

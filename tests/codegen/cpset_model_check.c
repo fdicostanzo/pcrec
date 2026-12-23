@@ -32,6 +32,10 @@
  * intervals would pass (1) and break §2.7.2's argument that the artifact does
  * not depend on the pattern's SPELLING.
  *
+ * EVERY FIFTH TRIAL IS WIDE: 600 narrow adds in place of 60, so the list holds
+ * hundreds of intervals and the search inside `add`, `remove` and `has` takes
+ * real halvings; `add_set` is drawn against both an empty and a filled set.
+ *
  * THE SEVEN EDGE CASES ARE WRITTEN OUT rather than left to the random walk,
  * because each is a boundary the walk hits rarely or never: the complement of
  * the empty set and of the full universe, double complement as the identity,
@@ -80,15 +84,30 @@ int main(void)
     Ctx cx; memset(&cx, 0, sizeof cx); cx.arena.cx = &cx;
     int bad = 0;
     const int TRIALS = 400, OPS = 60;
+    int widest = 0, filled = 0, copied = 0;
 
     for (int t = 0; t < TRIALS && !bad; t++) {
         PcrecCpSet s; pcrec_cpset_init(&s, &cx.arena);
         memset(model, 0, sizeof model);
-        for (int o = 0; o < OPS && !bad; o++) {
-            unsigned lo = rnd(UNIV), hi = lo + rnd(40);
+        bool wide = t % 5 == 0;
+        for (int o = 0; o < (wide ? 10 * OPS : OPS) && !bad; o++) {
+            unsigned lo = rnd(UNIV), hi = lo + rnd(wide ? 2 : 40);
             if (hi >= UNIV) hi = UNIV - 1;
-            int op = rnd(10);
-            if (op < 6) {                              /* add */
+            int op = rnd(wide ? 200 : 10);
+            if (wide) op = op < 160 ? 0 : op < 199 ? 6 : 9;
+            if (s.n > widest) widest = s.n;
+            if (o % 20 == 0) {                         /* union a whole set */
+                PcrecCpSet u; pcrec_cpset_init(&u, &cx.arena);
+                for (int k = 0; k < 12; k++) {
+                    unsigned a = rnd(UNIV), b = a + rnd(6);
+                    if (b >= UNIV) b = UNIV - 1;
+                    pcrec_cpset_add(&u, a, b);
+                    for (unsigned c = a; c <= b; c++) model[c] = 1;
+                }
+                if (s.n) filled++; else copied++;
+                pcrec_cpset_add_set(&s, u.iv, u.n);
+                bad |= check(&s, "add_set", o);
+            } else if (op < 6) {                              /* add */
                 pcrec_cpset_add(&s, lo, hi);
                 for (unsigned c = lo; c <= hi; c++) model[c] = 1;
                 bad |= check(&s, "add", o);
@@ -146,6 +165,12 @@ int main(void)
       if (s.n != 100) { printf("EDGE alternating wrong: n=%d\n", s.n); bad = 1; }
       pcrec_cpset_add(&s, 0, 199);
       if (s.n != 1 || s.iv[0].lo != 0 || s.iv[0].hi != 199) { printf("EDGE absorb-all wrong: n=%d\n", s.n); bad = 1; }
+    }
+
+    /* The populations the comments above claim. */
+    if (widest < 300 || !filled || !copied) {
+        printf("REACH: widest set %d intervals, add_set on filled %d / empty %d\n", widest, filled, copied);
+        bad = 1;
     }
 
     printf(bad ? "cpset model check: FAILED\n" : "cpset model check: PASS (%d trials x %d ops + 7 edge cases)\n", TRIALS, OPS);

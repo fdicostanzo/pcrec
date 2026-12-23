@@ -99,6 +99,10 @@ to both binaries via argv directly (never a shell string -- a corpus
 pattern can itself be operator syntax, and letting a shell interpret it is
 a known trap this house has hit before).
 
+REACH_FLOORS holds streams 1-3's floors by the run's extra options (the
+default, `--engine=vm`, `--engine=dfa`); options with no row there get no
+floor of their own: a loud line with the measured reach, red below half the corpus.
+
 PINS. Reach and composition-population expectations are FLOORS, not
 equality pins (D110's shape, `tests/core/alloc_check.c`'s own precedent for
 this project) -- see the PINS dict below for the reasoning on why a small
@@ -330,14 +334,12 @@ PINS = {
     # behind it again. Same margins as C0's re-pin.
     "composition_files_floor": 365,       # measured 373 (was 360 / 369 at C0)
     # corpus pattern/pattern-esc rows found by --list-source over tests/**/*.rxt.
-    "argv_population_floor": 5370,        # measured 5,423 (was 4,550 / 4,606 at C0)
-    # rows where BOTH sides compile successfully, per stream (--features all).
-    "reach_default_floor": 4920,          # measured 4,972 (stream 1; was 4,110 / 4,159)
-    "reach_vm_floor": 4920,               # measured 4,973 (stream 2; was 4,160)
-    "reach_ir_floor": 4920,               # measured 4,973 (stream 3; was 4,160)
+    "argv_population_floor": 8060,        # measured 8,145 (was 5,423)
+    # (The reach floors of streams 1-3 are REACH_FLOORS below, one row per
+    # engine; the facts stream takes no --extra, so its floor is here.)
     # [START-TABLE] C0 stream 6 (--emit-facts=byte,utf8): fewer than stream 1
     # because both encodings must compile (a byte-only pattern refuses).
-    "reach_facts_floor": 4880,            # measured 4,932 (was 4,119)
+    "reach_facts_floor": 7410,            # measured 7,493 (was 4,932)
     # composition files that produce >=1 artifact on both sides. Measured
     # 32 producing / 96 artifacts, matching w2y_report.md's own recorded
     # figure EXACTLY (also claimed at --features all) -- resolved after an
@@ -383,6 +385,40 @@ PINS = {
                                            # into a per-file output
                                            # directory
 }
+
+# THE REACH FLOORS OF STREAMS 1-3 (rows where BOTH sides compile), ONE TABLE
+# keyed by the run's extra options (--extra-base then --extra). A run whose
+# options have no row here has no floor of its own, is told so, and is red below
+# half of argv_population_floor; it never borrows another row's (a
+# `--engine=dfa` run has no DFA form for some patterns and read RED against the
+# default's floor with 0 movers). Each floor is the measured value less ~1%.
+REACH_FLOORS = {
+    # measured 7,475 / 7,475 / 7,499 (8,145 patterns, 2026-12-22; was 4,972)
+    (): {"c-default": 7400, "c-vm": 7400, "emit-ir-vm": 7420},
+    # streams 1-3 all run the VM here (the flag given twice is accepted), the
+    # argv of the default row's c-vm stream: its measured 7,475
+    ("--engine=vm",): {"c-default": 7400, "c-vm": 7400, "emit-ir-vm": 7420},
+    # measured 4,818 and 4,826 (one binary, two corpora, 2026-12-22)
+    ("--engine=dfa",): {"c-default": 4770},
+}
+# streams a row's options cannot run: under `--engine=dfa` c-vm passes
+# `--engine=vm --engine=dfa`, the last wins, so it is c-default over again and
+# compares no VM artifact (r285 TOOL-12); emit-ir compiles nothing and the
+# DELIVER fixtures do not build.
+REACH_DROPS = {("--engine=dfa",): ("c-vm", "emit-ir", "composition")}
+
+
+ARGV_REACH_STREAMS = ("c-default", "c-vm", "emit-ir-vm")
+
+
+def reach_of(run_extra, streams):
+    """(the run's reach floors by stream or None when its options declare
+    none, streams to run, streams dropped)."""
+    floors = REACH_FLOORS.get(tuple(run_extra))
+    drops = REACH_DROPS.get(tuple(run_extra), ())
+    return (floors, [s for s in streams if s not in drops],
+            [s for s in streams if s in drops])
+
 
 DELIVER_FIXTURES = ("compose_delivers.rxtin", "deliver_forms.rxtin")
 
@@ -2156,7 +2192,8 @@ def sweep_dumps(bin_a, bin_b, timeout, declared_rows=(), gone_rows=(), new_rows=
 def encode_escape(b):
     """decode_escape's inverse (the --list-source vocabulary), for writing a
     patterns file: \\t \\n \\r \\\\ literally, every other byte outside
-    printable ASCII as \\xNN."""
+    printable ASCII as \\xNN. A leading `#` or space is written as \\xNN too:
+    read_patterns_file would skip the line as a comment or a blank."""
     out = []
     for c in b:
         if c == 0x5C:
@@ -2171,22 +2208,33 @@ def encode_escape(b):
             out.append(chr(c))
         else:
             out.append(f"\\x{c:02x}")
+    if out and out[0] in ("#", " "):
+        out[0] = f"\\x{ord(out[0]):02x}"
     return "".join(out)
 
 
 def read_patterns_file(path):
     """One pattern per line in --list-source escapes; `#` lines and blank
-    lines skipped. An EMPTY file is an error, never an empty population."""
+    lines skipped, and the skipped count is SAID (a hand-written pattern that
+    starts `#` must be spelled \\x23). An EMPTY file is an error, never an empty
+    population."""
     rows = []
+    comments = blank = 0
     with open(path, encoding="utf-8", errors="surrogateescape") as fh:
         for line in fh:
             line = line.rstrip("\n")
-            if not line.strip() or line.startswith("#"):
+            if not line.strip():
+                blank += 1
+                continue
+            if line.startswith("#"):
+                comments += 1
                 continue
             rows.append((f"patterns-file:{os.path.basename(path)}", "pattern",
                          decode_escape(line)))
     if not rows:
         raise SystemExit(f"[emit_sweep] --patterns-file {path}: no patterns (K35)")
+    log(f"[emit_sweep] --patterns-file {path}: {len(rows)} patterns, "
+        f"{comments} `#` lines and {blank} blank lines skipped")
     return rows
 
 
@@ -3760,7 +3808,6 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                         'stderr-default': 158,
                                                         'stderr-vm': 1}}}}
 
-
 # ---------------------------------------------------------------------------
 # THE DATA MODE ([KNOW-SRC] K0, docs/design/measure_sets.md rev 3 §9.3):
 # `--data KIND OLD NEW`, the data-mover census. The two sides differ ONLY by
@@ -4410,6 +4457,11 @@ def main():
     base_args = shlex.split(args.extra_base)
     flag_args = [a for e in args.extra for a in shlex.split(e)]
     run_extra = base_args + flag_args   # what streams 1-4 run at, BOTH sides
+    reach_floors, streams, dropped = reach_of(run_extra, streams)
+    if dropped:
+        log(f"[emit_sweep] {','.join(dropped)} not run at {' '.join(run_extra)}: it cannot run there (REACH_DROPS)")
+    if not streams:
+        ap.error(f"--streams: nothing left to run at {' '.join(run_extra)}")
     full_population = not (args.no_corpus or args.limit or args.every > 1)
 
     tree = os.path.abspath(args.tree)
@@ -4637,9 +4689,9 @@ def main():
     identity_required_default = not args.only_emit_ir_reach
     floor = (lambda k: PINS[k] if full_population else None)
     stream_checks = {
-        "c-default": (floor("reach_default_floor"), identity_required_default),
-        "c-vm": (floor("reach_vm_floor"), identity_required_default),
-        "emit-ir-vm": (floor("reach_ir_floor"), False),
+        "c-default": (None, identity_required_default),
+        "c-vm": (None, identity_required_default),
+        "emit-ir-vm": (None, False),
         "composition": (None, identity_required_default),
         # The dumps stream is ALWAYS identity-required, --only-emit-ir-reach
         # included: that flag exists for a change whose `--emit-ir` LISTING is
@@ -4670,6 +4722,14 @@ def main():
         fl, ident = stream_checks.get(name) or stream_check(name, identity_required_default)
         if cell and name in cell["reach"] and name not in stream_checks:
             fl = cell["reach"][name] if full_population else None
+        if name in ARGV_REACH_STREAMS and full_population:
+            if reach_floors and name in reach_floors:
+                fl = reach_floors[name]
+            else:
+                fl = PINS["argv_population_floor"] // 2
+                print(f"REACH FLOOR: NONE DECLARED for stream {name} at "
+                      f"{' '.join(run_extra)!r} (REACH_FLOORS); held to half the corpus, {fl}. "
+                      f"Measured here: {s.both_ok}")
         ok, text = report_stream(s, floor=fl, identity_required=ident)
         print(text)
         run_ok = run_ok and ok

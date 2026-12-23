@@ -8307,6 +8307,19 @@ static void cand_asked_verify_emit(Ctx *cx, const PcrecFind *fd)
 
 static const DfaDir dfa_dir_forward;
 
+/* A SEED CELL WRITTEN MID-LOOP HAS NO DEAD TEST BEHIND IT (K185's class, r218
+ * GENFORM-1; K224): an emitted dead test leaves the walk, and these writes
+ * have none. Each such writer calls this first. Unreached today (a tripwire
+ * over the corpus's 24676 four-arm emits reached the offset reseed 435 times
+ * and never held a dead cell); a future seed that can hold one fails here,
+ * loudly, instead of indexing the tables with the sentinel. */
+static void seed_write_live(Ctx *cx, const Dfa *d, const char *who)
+{
+    if (dfa_seed_has_dead(d))
+        pcrec_ctx_fail(cx, 0, "internal error: the %s would write a dead seed cell "
+                       "and names no statement for it (K185 class)", who);
+}
+
 /* The DFA hat's CONDITIONAL re-seed, as the moved-candidate statement the
  * kit runs where the skip moved past its entry position (PR-2): the landing
  * state is the seed of the byte before it. Every DFA hat row is seeded (F),
@@ -8362,6 +8375,8 @@ static PcrecFind pf_find_of(const DfaForm *f, int holdback)
         pcrec_ctx_fail(f->cx, 0, "internal error: a prefilter FIND off the forward "
                        "search machine, or with a D11 bound its form's `views` does "
                        "not hold (src/gen/emit_dfa.c, pf_find_of)");
+    if (f->pf->u.pf.scan_set)      /* the hat's `moved` hook, pf_moved_reseed_of */
+        seed_write_live(f->cx, f->d, "DFA hat's moved reseed");
     return pf_site_of(f->cx, f->us, f->pf, f->cand.set, f->views);
 }
 
@@ -8983,15 +8998,7 @@ static bool reseed_cell_accepts(const DfaForm *f);
 static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
 {
     if (!pcrec_dfa_reseed_writes(f->d)) return;
-    /* THE RESEED WRITES A SEED CELL WITH NO DEAD TEST (K185's class, r218
-     * GENFORM-1): an emitted dead test leaves the walk, and this write has
-     * none. Unreached today (a tripwire over the corpus's 24676 four-arm
-     * emits reached this line 435 times and never held a dead cell); a future
-     * seed that can hold one fails here, loudly, instead of reading the
-     * sentinel at the loop-top accept. */
-    if (dfa_seed_has_dead(f->d))
-        pcrec_ctx_fail(f->cx, 0, "internal error: the offset-set reseed would write "
-                       "a dead seed cell and names no statement for it (K185 class)");
+    seed_write_live(f->cx, f->d, "offset-set reseed");
     pcrec_sb_printf(c, "%s%s = %s;\n", ind, f->dir->statev, seed_cell_at(f, f->dir->posv));
     if (reseed_cell_accepts(f)) acc_emit_top_at(c, f, ind);
 }
@@ -14825,8 +14832,16 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
     if (acc && !facc)
         acc_record_const(c, f, dfa_fragf(f->cx, "%s        ", ind), f->dir->scan_back,
                          accval, "");
-    pcrec_sb_printf(c, "%s        %s = %d;\n", ind, f->dir->statev,
-              nx < 0 ? f->repr->dead_cell : f->repr->cell_of(nx, f->d));
+    /* A DEAD FALL-THROUGH LEAVES THE WALK HERE and is never stored (K224):
+     * the block rejoins at the view select, behind the loop's dead test, so a
+     * stored dead cell would index the tables in the next step. The exit is
+     * the loop's own `break` for a step that lands dead, at the same position
+     * (past the run's last byte), and the run's accept is recorded above. */
+    if (nx < 0)
+        pcrec_sb_printf(c, "%s        break;   // dead: no match can continue\n", ind);
+    else
+        pcrec_sb_printf(c, "%s        %s = %d;\n", ind, f->dir->statev,
+                  f->repr->cell_of(nx, f->d));
     if (facc)
         acc_record_const(c, f, dfa_fragf(f->cx, "%s        ", ind), f->dir->posv,
                          faccval, "");

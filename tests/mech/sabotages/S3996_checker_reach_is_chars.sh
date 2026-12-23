@@ -15,4 +15,4 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/product_check.c|[(][?]<=[\\]xc3[\\]xa9[)]c"|1'
 SAB_COUNT=1
 SAB_BEFORE='    m->reach = reach;'
-SAB_AFTER='    m->reach = ((void)reach, pcrec_look_reach_chars(cx, c->look));   /* SABOTAGE S3996 */'
+SAB_AFTER='    m->reach = ((void)reach, pcrec_look_reach_chars(cx, c->owner));   /* SABOTAGE S3996 */'

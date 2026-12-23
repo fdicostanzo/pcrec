@@ -12,4 +12,4 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/product_check.c|reach_agree[(]cx|3'
 SAB_COUNT=1
 SAB_BEFORE='        const int r = nfa->chks[c].m->reach;'
-SAB_AFTER='        const int r = nfa->chks[c].look->u.look.behind && nfa->chks[c].look->u.look.widths ? nfa->chks[c].look->u.look.widths[0].hi : nfa->chks[c].m->reach;   /* SABOTAGE S3995 */'
+SAB_AFTER='        const int r = nfa->chks[c].owner->u.look.behind && nfa->chks[c].owner->u.look.widths ? nfa->chks[c].owner->u.look.widths[0].hi : nfa->chks[c].m->reach;   /* SABOTAGE S3995 */'

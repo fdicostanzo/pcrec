@@ -118,26 +118,60 @@ static bool kn_vnl(const Dfa *d, int s)
     return t.s >= 0 && kn_acc_end(d, t.s);
 }
 
+/* Every edge of `d` that liveness follows, as the predecessors of each target
+ * state: `from[head[t] .. head[t + 1])` are the states with an edge into `t`
+ * (a class transition, or a chain's edge to its exit). One edge per run of
+ * neighbouring classes with one target, so a state may repeat in a list. */
+static void kn_preds(Scope *sc, const Dfa *d, int **head, int **from)
+{
+    int n = d->n, *h = pcrec_scope_calloc(sc, (size_t)n + 2, sizeof *h), *f = NULL;
+    for (int fill = 0; fill < 2; fill++) {   /* count into h[t + 2], then place at h[t + 1] */
+        for (int s = 0; s < n; s++) {
+            const DState *st = &d->st[s];
+            int prev = -1;
+            for (int c = -1; c < d->ncls; c++) {
+                int t = c >= 0 ? st->tr[c] : st->scan_span != 0 ? st->scan_next : -1;
+                if (t < 0 || t == prev) continue;
+                prev = t;
+                if (fill) f[h[t + 1]++] = s;
+                else h[t + 2]++;
+            }
+        }
+        if (fill) break;
+        for (int t = 0; t < n; t++) h[t + 2] += h[t + 1];
+        f = pcrec_scope_malloc(sc, sizeof *f * (size_t)(h[n + 1] ? h[n + 1] : 1));
+    }
+    *head = h;
+    *from = f;
+}
+
 /* The states that can reach an accept in any form or through the view-gated
- * newline, over the machine's edges and every chain's edge to its exit. */
+ * newline, over the machine's edges and every chain's edge to its exit:
+ * backward from the accepting states, each edge followed once. */
 static void kn_liveness(Ctx *cx, KnWalk *w)
 {
     const Dfa *d = w->d;
-    int n = d->n, *stack = pcrec_arena_alloc(&cx->arena, sizeof(int) * (size_t)(n ? n : 1));
-    int ns = 0;
+    int n = d->n, ns = 0, *head, *from;
+    long long steps = 0;   /* states and edges visited (PCREC_WALK_TRACE) */
+    Scope sc = pcrec_scope_open(&cx->arena);
+    int *stack = pcrec_scope_malloc(&sc, sizeof(int) * (size_t)(n ? n : 1));
     w->live = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1));
+    kn_preds(&sc, d, &head, &from);
     for (int s = 0; s < n; s++)
         if (kn_acc_any(d, s) || kn_vnl(d, s)) { w->live[s] = 1; stack[ns++] = s; }
     while (ns > 0) {
         int t = stack[--ns];
-        for (int s = 0; s < n; s++) {
+        steps++;
+        for (int e = head[t]; e < head[t + 1]; e++) {
+            int s = from[e];
+            steps++;
             if (w->live[s]) continue;
-            const DState *st = &d->st[s];
-            bool to = st->scan_span != 0 && st->scan_next == t;
-            for (int c = 0; c < d->ncls && !to; c++) to = st->tr[c] == t;
-            if (to) { w->live[s] = 1; stack[ns++] = s; }
+            w->live[s] = 1;
+            stack[ns++] = s;
         }
     }
+    pcrec_scope_close(&sc);
+    pcrec_walk_trace("live", n, steps);
 }
 
 static bool kn_live(const KnWalk *w, KnVs v) { return v.s >= 0 && w->live[v.s]; }
