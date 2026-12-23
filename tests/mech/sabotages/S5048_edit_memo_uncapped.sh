@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # S5048 (lane bool7cfix, 2026-12-22; review r300) -- THE EDIT MEMO HAS NO SIZE OF ITS OWN (F2).
 #
-# Detector: the last `edits` pin, 48,047 edits kept for 32,768.
+# Detector: the last `edits` pin, 48,055 edits kept for 32,768.
 # Suite: tests/bool_ops/run_bool_ops_tests.sh, run_span_check.sh's slice.
 SAB_ID="S5048-edit-memo-uncapped"
 SAB_FILE="src/ir/dfa.c"

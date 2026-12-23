@@ -12,4 +12,7 @@
 - A checker node's role says START/TEST if and only if its entry is a span's (asserted in the entry scan).
 - `chk_entry` asserts body, side and polarity on a hit: START and TEST both ask, and the key does not hold them.
 - Under any record but PRODUCT the span lowers to its left operand and records `NFA_ERASED_LOOK`.
+- Every payload edit goes through `pay_edit`, which remembers it (r300 F2): the copies of a counted body ask for the same few edits r * r times and no
+  budget sees one. A new kind of edit is a `PayEdit` value, and must be a function of (payload, kind, argument).
+- `pay_add` copies the members below and above its own in one block each; one insertion per member above made today's lookaround patterns 1.7 times slower to compile (r300 F1).
 - Tested by `tests/bool_ops/run_span_check.sh`; no program with an `&` compiles before U7d. Design: `docs/design/checkers/span_row.md`.

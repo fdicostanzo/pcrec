@@ -417,7 +417,7 @@ static Ast *hook_pins(Ctx *cx, Ast *root)
 
 /* What the payload edits of a program's search build walk and remember (`Ctx.pay_cells`, `Ctx.pay_kept`): the pattern is
  * `head`, `unit` k times, `tail`. The first two are r300's F2 at two repeats and the third its F1: without the memo they
- * walk k * r * r members, with it the repeat does not count. The last repeats no edit; unbounded it would keep 48,047. */
+ * walk k * r * r members, with it the repeat does not count. The last repeats no edit; unbounded it would keep 48,055. */
 typedef struct { const char *head, *unit, *tail; int k; long long cells; int kept; } EditPin;
 static const EditPin edits[] = {
     { "(?:a?",  "&a*",     "){100}",              200, 800, 3 },
