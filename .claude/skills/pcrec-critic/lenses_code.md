@@ -51,6 +51,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CPLX-10** Vary the REPEAT around the unit as well as the unit's size: "linear in k" also needs how many times the step runs.
 - **CPLX-11** A function generalised from one item to k is measured on its OLD callers with many items pending, BASE against SUBJECT; a clean byte sweep says nothing about its speed.
 - **CPLX-12** A cap per unit where the user chooses the number of units: state the bound of the SUM, and build the input that keeps each unit just under its cap (r309 F2: 17 KB of pattern, 3.6 GB).
+- **CPLX-13** A cost that depends on the ORDER things are visited in is measured with the order they are DECLARED in changed too (helpers before, after, in between), not only the shape (r310: one graph, x0.30 or x1.87).
 
 ## contract
 
@@ -116,7 +117,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-16** FILTER (reject-only) design: an under-checking plant returns a superset the end-to-end oracle cannot see (the engine re-verifies), so its checker is an EXACT kit-level comparison; COMMON says so. First name the family check's direction (one-sided or exact).
 - **CHECK-17** A generated answer file whose header says every subject shows a defect: run it through that defect's plant BLOCK BY BLOCK.
 - **CHECK-19** A NEW test section OR script: run every tree-wide test-enumerating audit read-only (the TT-9 san manifest, check_shards, the .PHONY and TEST_SECTIONS lists).
-- **CHECK-20** A witness that COUNTS WORK needs a floor beside its ceiling ("few steps" also describes a walk that stopped early) and, for a walk over a machine, a loop of period 2.
+- **CHECK-20** A witness that COUNTS WORK needs a floor beside its ceiling ("few steps" also describes a walk that stopped early) and, for a walk over a machine, a loop of period 2. A case for "take the best of several" has at least two to choose from (r310).
 - **CHECK-21** A fix that BOUNDS REPEATED WORK is measured on cells that were linear BEFORE it, and on the shapes it does not cure, not only on the repaired ones. A give-up budget is not a cost meter: list what it leaves uncharged before pricing work with it.
 - **CHECK-22** A change behind a SELECTION TABLE gets one generated family PER ROW of the table, with reach counted per row (r286 F1: a lost answer on `adaptive` rows was missed by 370,000 comparisons, mostly `clamped`).
 - **CHECK-23** A counter used as a PRICE is checked against a list of every forward read of the metered path and its charge site, repeats that stop short of their minimum included (r286 F2).

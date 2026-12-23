@@ -31,7 +31,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 
 ## Plants
 
-- **SC-30** The subject adds or moves sabotage rows: prebuild ONE planted compiler per row at `R/plants/<ROW>/tree`, from the row's own BEFORE/AFTER, so critics test witnesses without make. Copy the SUBJECT archive plus the review tree's `build/`: the archive's commit-time mtimes make each plant an incremental build. A subject that ends in a deliberate refusal gets a second tree with that refusal opened, built at setup and named in COMMON (r298).
+- **SC-30** The subject adds or moves sabotage rows: prebuild ONE planted compiler per row at `R/plants/<ROW>/tree`, from the row's own BEFORE/AFTER, so critics test witnesses without make. Copy the SUBJECT archive plus the review tree's `build/`: the archive's commit-time mtimes make each plant an incremental build. A subject that ends in a deliberate refusal gets a second tree with that refusal opened, built at setup and named in COMMON (r298). Plants that change cost only run through the count cases, plants that change answers through the corpus, both before the check critic starts (r310).
 - **SC-31** Apply EVERY edit the row declares (`SAB_FILE`/`SAB_BEFORE`/`SAB_AFTER` and each numbered set), demanding an EXACT `SAB_COUNT` match per pair. DELETE the copied `build/pcrec` and `build/pcrec-harness` before `make`, so an edit that did not take cannot pass as a plant. Build both targets: `build/pcrec build/pcrec-harness` (a REACH-using row needs the harness).
 - **SC-32** Run each row's SAB_REACH against BOTH the plant and the unplanted compiler; a REACH that prints on both is flagged.
 - **SC-33** Diff the evidence of every pair of NEW rows: equal output means one row adds no detection.
