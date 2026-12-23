@@ -47,7 +47,7 @@ build/pcrec -p rx -I d --analysis csrc -o m.c --pattern 'NULL\)'
 
 With `-e utf8`, use the same commands and add `-e utf8` to the compile. The
 sample must then be valid UTF-8; counts of a sample that is not are used only
-under `-e byte`, again without a message.
+under `-e byte`; with `-e utf8` pcrec prints a note and chooses without them.
 
 ## Seeing that it had an effect
 

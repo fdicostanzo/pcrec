@@ -848,9 +848,9 @@ fi
 #
 # What that fix cannot make disappear: HEAD_PARSE_FAIL_FILES head-bearing
 # files whose OWN HEAD `pcrec --list-source` refuses to parse AT ALL
-# today — [FINDINGS] B6's golden analyzer-output fixtures, five of whose
-# eight use an analyzer dialect ("bigram" bundles; a relaxed provenance
-# rule) no wave has taught `pcrec --list-source` yet. Declaration cannot
+# today — [FINDINGS] B6's golden analyzer-output fixtures, three of whose
+# eight hold a `bigram` block (five until K230: a shard's part now names its
+# whole file, so the two shard fixtures parse) no wave has taught `pcrec --list-source` yet. Declaration cannot
 # recognise a file whose declaration itself does not parse — the P-C2
 # floor never gets a chance to run on them. Each contributes its own
 # TWO-LINE `[resolution]` diagnostic (the entry-closure walk cannot even
@@ -863,7 +863,7 @@ fi
 # real dump defect (a crash, a P-C2 floor on a file that DOES carry a
 # pattern, or a THIRD kind of failure this file has never seen) still
 # fails loudly.
-HEAD_PARSE_FAIL_FILES=5
+HEAD_PARSE_FAIL_FILES=3
 DUMP_B="$WORKDIR/legB.tsv"
 tB0=$(date +%s.%N)
 if xargs "$TIMEOUT_BIN" 900 bash "$RUNSH" --dump \
@@ -1845,7 +1845,7 @@ C3_TIMEOUT=1
 # [FINDINGS] B6 (lane findb6, merged c90e4481) — +8, the SAME shape:
 # tests/findings/golden/'s eight golden analyzer-output fixtures are
 # ALSO head-bearing (`analysis <name>`), so they refuse identically —
-# five of them for a SECOND, independent reason too (`pcrec
+# three of them for a SECOND, independent reason too (`pcrec
 # --list-source` itself cannot parse their analyzer dialect, leg A/B's
 # own HEAD_PARSE_FAIL_FILES above), which changes nothing here: this
 # oracle never gets far enough to notice which reason a head-bearing
