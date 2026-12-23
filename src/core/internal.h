@@ -8689,8 +8689,10 @@ typedef struct {
  * empty. Defined in src/parse/rxt_source.c. */
 typedef struct { const char *key; size_t len, val; } PcrecNameSlot;
 typedef struct { PcrecNameSlot *slot; size_t cap, n; } PcrecNames;
-/* The value under `key`, or SIZE_MAX. */
-size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len);
+/* The value under `key`, or SIZE_MAX; `probes`, when not NULL, gains the
+ * number of slots inspected (the composer's work record). */
+size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len,
+                       size_t *probes);
 /* Inserts `val` unless `key` is present; returns the value now stored. */
 size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
                        size_t val);
@@ -8703,6 +8705,7 @@ struct RxtSource {
     /* Row index by name, one namespace each: named blocks, `config`s, target
      * prefixes. The parser adds a row when it names it. */
     PcrecNames  block_rows, config_rows, target_rows;
+    PcrecNames  include_rows;   /* by the included file's real path */
     /* [DD-13b.W23.4] the four `#section` arrays, growable exactly as `rows`
      * is (see `row_push`'s own shape) and arena-owned with it. */
     RxtProv    *provs;    size_t nprovs,    provcap;

@@ -157,6 +157,8 @@ typedef struct {
     Site   *site;
     size_t  nsite, sitecap;
     Bound **of_def;            /* by definition index: its Bound, or NULL  */
+    size_t  steps;             /* pass 1's work: references read and name
+                                * slots inspected (`WALKWORK compose`)     */
 } Composer;
 
 /* ---- looking a name up ------------------------------------------------- */
@@ -207,11 +209,13 @@ typedef struct {
  * same derived id (exact spelling does not win the tie -- see the comment
  * above). Returns NULL when nothing matches. The identifiers were derived once
  * (`RxtDefs.by_ident`), so a lookup is one hash probe ([K213]). */
-static const RxtDef *def_by_name(Ctx *cx, const char *ident, size_t at,
+static const RxtDef *def_by_name(Composer *co, const char *ident, size_t at,
                                  const char *what)
 {
+    Ctx *cx = co->cx;
     const RxtDef *hit = NULL;
-    for (size_t i = pcrec_names_get(&cx->defs->by_ident, ident, strlen(ident));
+    for (size_t i = pcrec_names_get(&cx->defs->by_ident, ident, strlen(ident),
+                                    &co->steps);
          i != SIZE_MAX; i = cx->defs->next_same[i]) {
         const RxtDef *d = &cx->defs->v[i];
         if (strlen(d->name) > PCREC_MAX_GROUP_NAME)
@@ -240,7 +244,7 @@ static const RxtDef *def_by_name(Ctx *cx, const char *ident, size_t at,
 static Bound *bound_by_name(Composer *co, const char *ident)
 {
     const size_t i = pcrec_names_get(&co->cx->defs->by_ident, ident,
-                                     strlen(ident));
+                                     strlen(ident), &co->steps);
     return i == SIZE_MAX ? NULL : co->of_def[i];
 }
 
@@ -650,7 +654,7 @@ static void rc_bind(Composer *co, const RxtDef *def)
             const char *b = e;
             while (*e && *e != ',' && *e != ' ' && *e != '\t') e++;
             size_t elen = (size_t)(e - b);
-            const size_t g = pcrec_names_get(&gat, b, elen);
+            const size_t g = pcrec_names_get(&gat, b, elen, NULL);
             if (g == SIZE_MAX)
                 pcrec_ctx_fail(cx, 0,
                          "definition '%s' exports '%.*s', which it declares no "
@@ -746,7 +750,7 @@ static void rc_assign(Composer *co, Bound *bd)
         for (const NamedGroup *g = bd->names; g; g = g->next)
             if (g->number > 0 && g->number < nmap &&
                 pcrec_names_get(&bd->expset, g->name,
-                                strlen(g->name)) != SIZE_MAX)
+                                strlen(g->name), NULL) != SIZE_MAX)
                 keep[g->number] = true;
 
     /* [INLINE-C] stage 3 THE DEFINITION-SITE VIEW (inline_c.md §1.9): a
@@ -856,9 +860,10 @@ static void rc_bind_wanted(Composer *co, const PendingRef *list)
     Wanted *w = pcrec_arena_alloc(&co->cx->arena, m * sizeof *w);
     size_t n = 0;
     for (const PendingRef *pr = list; pr; pr = pr->next) {
+        co->steps++;
         if (!pr->deferred || !pr->name) continue;
         if (bound_by_name(co, pr->name)) continue;
-        const RxtDef *d = def_by_name(co->cx, pr->name, pr->at, pr->what);
+        const RxtDef *d = def_by_name(co, pr->name, pr->at, pr->what);
         if (!d) continue;
         w[n] = (Wanted){ d, pr->name, pr->at, n };
         n++;
@@ -900,6 +905,7 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
     co.site    = NULL;
     co.nsite   = 0;
     co.sitecap = 0;
+    co.steps   = 0;
 
     co.of_def  = pcrec_arena_alloc(&cx->arena,
                                    cx->defs->n * sizeof *co.of_def);
@@ -912,6 +918,7 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
     rc_bind_wanted(&co, cx->pending_refs);
     for (size_t i = 0; i < co.nbound; i++)
         rc_bind_wanted(&co, co.bound[i].pend);
+    pcrec_walk_trace("compose", (int)co.nbound, (long long)co.steps);
 
     /* ---- RE-RESOLUTION -------------------------------------------------
      *

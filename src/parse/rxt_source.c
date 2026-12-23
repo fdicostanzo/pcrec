@@ -914,19 +914,22 @@ static int ident_ok_n(const char *s, size_t n)
 /* ---- the name index ([K213]) ---- */
 
 /* The slot holding `key`, or the empty slot it would take. */
-static PcrecNameSlot *names_slot(const PcrecNames *m, const char *key, size_t len)
+static PcrecNameSlot *names_slot(const PcrecNames *m, const char *key,
+                                 size_t len, size_t *probes)
 {
     size_t i = (size_t)pcrec_ks_fnv1a(pcrec_ks_fnv_basis, key, len);
     for (;; i++) {
         PcrecNameSlot *s = &m->slot[i & (m->cap - 1)];
+        if (probes) ++*probes;
         if (!s->key || (s->len == len && !memcmp(s->key, key, len))) return s;
     }
 }
 
-size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len)
+size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len,
+                       size_t *probes)
 {
     if (!m->n) return SIZE_MAX;
-    const PcrecNameSlot *s = names_slot(m, key, len);
+    const PcrecNameSlot *s = names_slot(m, key, len, probes);
     return s->key ? s->val : SIZE_MAX;
 }
 
@@ -938,10 +941,10 @@ size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
         g.slot = pcrec_arena_alloc(a, g.cap * sizeof *g.slot);
         for (size_t i = 0; i < m->cap; i++)
             if (m->slot[i].key)
-                *names_slot(&g, m->slot[i].key, m->slot[i].len) = m->slot[i];
+                *names_slot(&g, m->slot[i].key, m->slot[i].len, NULL) = m->slot[i];
         *m = g;
     }
-    PcrecNameSlot *s = names_slot(m, key, len);
+    PcrecNameSlot *s = names_slot(m, key, len, NULL);
     if (!s->key) { *s = (PcrecNameSlot){ key, len, val }; m->n++; }
     return s->val;
 }
@@ -2656,7 +2659,7 @@ static int parse_target(RxtP *p, RxtSource *src, RxtLines *L, size_t *i)
  * start. The refusal names the cycle's members, per §1.3's table. */
 static RxtRow *config_by_name(RxtSource *src, const char *name, size_t len)
 {
-    const size_t i = pcrec_names_get(&src->config_rows, name, len);
+    const size_t i = pcrec_names_get(&src->config_rows, name, len, NULL);
     return i == SIZE_MAX ? NULL : &src->rows[i];
 }
 
@@ -3403,9 +3406,9 @@ static RxtSource *parse_src(const char *path, pcrec_error *err,
                  * spellings inside this file that resolve to the SAME real
                  * path). The transitive, cross-file half of the rule is
                  * legs B and C's, over the closures they walk. */
-                for (size_t k = 0; k < src->nrows; k++) {
-                    if (src->rows[k].kind != RXT_DECL_INCLUDE) continue;
-                    if (strcmp(src->rows[k].name, rp) != 0) continue;
+                const size_t k = pcrec_names_get(&src->include_rows, rp,
+                                                 strlen(rp), NULL);
+                if (k != SIZE_MAX) {
                     rxt_fail(&p, RXTD_SCHEMA_CONSTRAINT, line,
                              "'include %s' names the same file as line "
                              "%zu's 'include %s'", v, src->rows[k].line,
@@ -3417,6 +3420,8 @@ static RxtSource *parse_src(const char *path, pcrec_error *err,
                 RxtRow *r = row_push(&p, src, RXT_DECL_INCLUDE, line);
                 r->value = arena_strdup(&src->arena, v);
                 r->name = rp;
+                pcrec_names_add(&src->arena, &src->include_rows, rp,
+                                strlen(rp), src->nrows - 1);
                 r->pin = pin;
                 r->written = written;
                 r->digest = digest;
@@ -4412,6 +4417,7 @@ typedef struct {
     const char        **seen;     /* resolved paths already read          */
     PcrecNames          seen_at;  /* those paths, indexed                 */
     PcrecNames          def_at;   /* definition name -> index in `defs`   */
+    PcrecNames          digest_at; /* a read file's real path -> its digest */
     size_t              nseen, seencap;
     RxtDef             *defs;
     size_t              ndefs, defcap;
@@ -4451,13 +4457,17 @@ static void reach_add(Arena *a, RxtReach *g, const RxtReachEdge *e)
     g->e[g->n++] = *e;
 }
 
-/* The fragment among `s`'s kept ones (not deeper) whose real path is
- * `real`, or NULL (a cycle is never read). */
-static const RxtSource *frag_of(Arena *a, const RxtSource *s, const char *real)
+/* `s`'s kept fragments (not deeper) by real path, to their index in
+ * `s->frags`; the first wins. Built once per node, so a node with n includes
+ * resolves n paths and not n squared ([K213]). */
+static PcrecNames frags_by_real(Arena *a, const RxtSource *s)
 {
-    for (size_t i = 0; i < s->nfrags; i++)
-        if (!strcmp(reach_real(a, s->frags[i]->path), real)) return s->frags[i];
-    return NULL;
+    PcrecNames m = { 0 };
+    for (size_t i = 0; i < s->nfrags; i++) {
+        const char *real = reach_real(a, s->frags[i]->path);
+        pcrec_names_add(a, &m, real, strlen(real), i);
+    }
+    return m;
 }
 
 /* Adds `s`'s `include` edges (`s` is the node `sreal`), then each kept
@@ -4466,10 +4476,12 @@ static const RxtSource *frag_of(Arena *a, const RxtSource *s, const char *real)
 static void reach_includes(Arena *a, RxtReach *g, const RxtSource *s,
                            const char *sreal)
 {
+    const PcrecNames at = frags_by_real(a, s);
     for (size_t i = 0; i < s->nrows; i++) {
         const RxtRow *r = &s->rows[i];
         if (r->kind != RXT_DECL_INCLUDE) continue;
-        const RxtSource *f = frag_of(a, s, r->name);
+        const size_t k = pcrec_names_get(&at, r->name, strlen(r->name), NULL);
+        const RxtSource *f = k == SIZE_MAX ? NULL : s->frags[k];
         const RxtReachEdge e = { s->path, sreal, r->line, "include", r->pin,
                                  r->value, r->name, r->digest };
         reach_add(a, g, &e);
@@ -4596,14 +4608,17 @@ size_t pcrec_rxt_reach_chain(const RxtReach *g, const char *real,
 
 /* The digest of the closure file `real` (the root or a parsed kid), or NULL
  * when the closure has not read it. */
-static const char *closure_digest(RxtClosure *cl, const char *real)
+static const char *closure_digest(const RxtClosure *cl, const char *real)
 {
-    Arena *a = &cl->root->arena;
-    if (!strcmp(reach_real(a, cl->root->path), real)) return cl->root->sha256;
-    for (size_t i = 0; i < cl->root->nkids; i++)
-        if (!strcmp(reach_real(a, cl->root->kids[i]->path), real))
-            return cl->root->kids[i]->sha256;
-    return NULL;
+    const size_t v = pcrec_names_get(&cl->digest_at, real, strlen(real), NULL);
+    return v == SIZE_MAX ? NULL : (const char *)(uintptr_t)v;
+}
+
+/* Records that the closure read the file at `real`; the first read wins. */
+static void closure_read(RxtClosure *cl, const char *real, const char *digest)
+{
+    pcrec_names_add(&cl->root->arena, &cl->digest_at, real, strlen(real),
+                    (size_t)(uintptr_t)digest);
 }
 
 
@@ -4621,7 +4636,7 @@ static const char *lib_resolve(RxtClosure *cl, const char *own,
  * the comment above). */
 static int closure_seen(RxtClosure *cl, const char *path)
 {
-    return pcrec_names_get(&cl->seen_at, path, strlen(path)) != SIZE_MAX;
+    return pcrec_names_get(&cl->seen_at, path, strlen(path), NULL) != SIZE_MAX;
 }
 
 static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath);
@@ -4757,6 +4772,7 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         }
         cl->root->kids[cl->root->nkids++] = kid;
         le.digest = kid->sha256;
+        closure_read(cl, rreal, kid->sha256);
         reach_add(&cl->root->arena, cl->reach, &le);
         reach_includes(&cl->root->arena, cl->reach, kid, rreal);
         if (closure_walk(cl, kid, rp) != 0) return -1;
@@ -4844,6 +4860,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
         RxtReach *reach = pcrec_rxt_reach_includes(src);
         RxtClosure cl = { .p = &p, .root = src, .dirs = libdirs, .ndirs = nlib,
                           .reach = reach };
+        closure_read(&cl, reach_real(&src->arena, src->path), src->sha256);
         if (closure_walk(&cl, src, src->path) != 0) return -1;
         if (pcrec_rxt_reach_verify(reach, err) != 0) return -1;
         defs->v = cl.defs;
@@ -4931,7 +4948,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
          * then tell "I misspelled it" from "it lives in a library and this
          * build cannot reach into one yet". */
         const size_t bk = pcrec_names_get(&src->block_rows, tr->value,
-                                          strlen(tr->value));
+                                          strlen(tr->value), NULL);
         const RxtRow *blk = bk == SIZE_MAX ? NULL : &src->rows[bk];
         /* CONTRACT FIRST, PROSE LAST, AND THAT ORDER IS THE WHOLE POINT.
          * §1.3's table requires this refusal to name the definition AND the
