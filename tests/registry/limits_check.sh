@@ -390,6 +390,8 @@ done <<< "$anchored"
 #     own initializer)
 #   THE FOURTH KIND — CARDINALITIES AND ORDINALS whose enum the (ii) rule
 #     re-armed: VM_NRUNG (how many rungs exist, i.e. an array's length),
+#     PAGE_SLOTS (src/gen/clskit.c, K212: a hash table's length, twice the
+#     2 * max_k = 128 masks one section can put in it; it refuses nothing),
 #     SDR_NONE/SDR_NO_ANCHORED/SDR_NO_PREMUL/SDR_NO_PREFILTER/SDR_MAX (the drop
 #     ladder's rung ordinals plus its own highest-rung marker, which is what makes the enum
 #     non-ordinal), TRIE_ENABLED (a 0/1 BUILD SWITCH, not a magnitude), and
@@ -621,6 +623,7 @@ ANF_PASS_READS
 ANF_COUNTS_PER_READ"
 
 NONLIMIT_ALLOWLIST="PREMUL_DEAD
+PAGE_SLOTS
 REG_SEL_ANY
 PCREC_DFA_DEAD
 ISL_SET_NONE
