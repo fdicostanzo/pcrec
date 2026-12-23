@@ -122,6 +122,30 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K220 — OPEN (found by review r306, DCH-8, 2026-12-23; no plan row: a bug, D203) — SLOW COMPILE: name lists searched from the start for each name
+
+REPRO: one target that lists 32,000 configs: `seen_add` (src/parse/rxt_source.c) is 58% of the compile. By reading only: `ng_is_duplicate` and `br_name_run` scan every named group per declaration and per reference; cli/main.c compares every pair of targets for a prefix clash; `reach_dfs` scans every edge at every node.
+
+CLASS: K206's. FIX SHAPE: `PcrecNames`, the index K213 added, serves the first three once lane defchain has landed.
+
+## K219 — OPEN (found by review r306, DCH-8, 2026-12-23; no plan row: a bug, D203) — SLOW COMPILE: a long chain of groups that call each other, in one pattern
+
+REPRO: a chain of named groups in one `(?(DEFINE)...)`, each calling the next, `--features all`: 5.3 / 20.8 / 83.0 G instructions at 1,000 / 2,000 / 4,000 groups, mostly `first_eval` and `fst_leaf`. SIBLING, the same chain written as .rxt definitions (after K213): 8.7 / 32.6 / 126.4 G at 8,000 / 16,000 / 32,000, `vm_reach` 41% and `vm_plan` 21% at 8,000.
+
+CLASS: K206's (work repeated for what was already known): a walk that starts again at every group. FIX SHAPE, to be checked by a profile first: the answer of a called group is kept and read, not walked again.
+
+## K218 — OPEN (found by review r306, DCH-7, 2026-12-23; no plan row: a bug, D203) — CRASH: a very long chain of `lib` or `include` files overflows the C stack
+
+REPRO: with an 8 MB stack a chain of 14,000 `lib` files, or of 16,000 `include` files, is a SIGSEGV; 12,000 and 4,000 build. With a 1 MB stack, 2,000 `lib` files crash.
+
+CLASS: K146's (K147, K148), recursion on a size the user controls with no declared limit: `closure_walk` and the include reader recurse once per file; `config ... from` has its limit (64) and a refusal. FIX: lane defchainfix.
+
+## K217 — OPEN (found by review r306, DCH-2, 2026-12-23; no plan row: a bug, D203) — SLOW COMPILE and MEMORY: an included file is read once per way of reaching it
+
+REPRO: levels of two fragments, each including both of the next level's: 10 / 12 / 14 / 16 levels (20 to 32 files) take 29 / 105 / 405 / 1,607 MB and 68 / 237 / 915 / 3,635 M instructions.
+
+CLASS: K213's (a walk per chain, not per file). `lib` has a visited set; `include` has only the test for cycles. FIX: lane defchainfix.
+
 ## K216 — OPEN (found by review r302, F9, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: many references to a name that many groups share
 
 REPRO: `(?J)(z)(?:q` + `(?<a>x)` x n + `(?:\k<a>c)` x n + `){0}b`, `--features all`. `pcrec_bref_resolve` (src/parse/mod_backrefs.c) takes 519 / 4,079 M instructions at n = 500 / 1,000, x7.9 per doubling, 65% of the compile at 1,000. The whole compile is 5.5 / 35 / 526 G at 1,000 / 2,000 / 4,000 (68 KB of text); what else grows there was not profiled.
