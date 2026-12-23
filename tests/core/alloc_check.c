@@ -56,7 +56,9 @@
  *       (and, since K99, every trial after the loop is diagnosed too)
  *   W10 [K99] THE LISTINGS built outside a compile, the two public ones and
  *       the internal ones the CLI prints: NULL or the whole text, never a
- *       signal, never a short text; `w10_run()`
+ *       signal, never a short text; `w10_run()`. [K227] its analysis rows,
+ *       a `pcrec_compile` reading an analysis file among them, hold every
+ *       NULL to a non-empty message
  *   W6  the COMPOUND WALK: nested part compiles whose heap results the
  *       arena owns ("^abc|x+$"; [K155], its row's comment)
  *   W7  [ARENA-SCOPES] THE ARENA WINDOW, over each of W1-W4 and W6: a second
@@ -200,7 +202,7 @@ static long long live_bytes = 0;
  * every call's `__FILE__`/`__LINE__` in order, so two runs of the same
  * pattern can be diffed by the SITES of their allocations. `call_n` is the
  * 1-based index into it. */
-#define TRACE_CAP 4096
+#define TRACE_CAP 16384   /* the longest traced call is pcrec_emit_facts's, ~4,300 */
 static int trace_on = 0;
 static const char *tr_file[TRACE_CAP];
 static int tr_line[TRACE_CAP];
@@ -1306,8 +1308,87 @@ static char *w10_subst(void)
     free(out.h_src);
     return out.c_src;
 }
+/* The analysis-file fixtures (review r312 F1, F3): an `-I` directory holding
+ * one bundle that includes the built-in `default`, and a source that names it
+ * on a target. Written by w10_fixtures(), removed at the end of w10_run(). */
+static const char w10_bundle[] =
+    "analysis incd\n"
+    "    include <default>\n"
+    "    freq\n"
+    "        question q\n"
+    "        reader byte-rate\n"
+    "        analyzer authored\n"
+    "        encoding bytes\n"
+    "        serves byte-rate when utf8 via unigram\n"
+    "        row 20 703\n"
+    "        row 2e 14\n"
+    "        row 51 5\n"
+    "        row 64 4003\n"
+    "        provenance\n"
+    "            source authored\n"
+    "            retrieved 2026-10-17\n";
+static const char w10_target[] =
+    "config c\n  analysis incd\n\ntarget t = one with c\n\n"
+    "pattern a(b|c)+d\nname one\nm \"abd\" 0 3\n";
+static char w10_dir[400], w10_bundle_path[480], w10_target_path[480];
+static const char *w10_incdirs[] = { w10_dir, NULL };
+
+static int w10_write(const char *path, const char *text)
+{
+    FILE *f = fopen(path, "w");
+    if (!f) return -1;
+    const int bad_w = fputs(text, f) < 0;
+    return fclose(f) || bad_w ? -1 : 0;
+}
+
+static int w10_fixtures(void)
+{
+    const char *td = getenv("TMPDIR");
+    snprintf(w10_dir, sizeof w10_dir, "%s/alloc_check.d.XXXXXX", td && *td ? td : "/var/tmp");
+    if (!mkdtemp(w10_dir)) return -1;
+    snprintf(w10_bundle_path, sizeof w10_bundle_path, "%s/incd.rxt", w10_dir);
+    snprintf(w10_target_path, sizeof w10_target_path, "%s/t.rxt", w10_dir);
+    return w10_write(w10_bundle_path, w10_bundle) || w10_write(w10_target_path, w10_target) ? -1 : 0;
+}
+
+static char *w10_file(void)
+{
+    return pcrec_find_list_file(w10_target_path, w10_incdirs, NULL, &w10_err);
+}
+static char *w10_included(void) { return pcrec_find_list_view("incd", w10_incdirs, "decoded", &w10_err); }
+/* a listing with part-layout rows: its text is spliced from a second buffer */
+static char *w10_facts(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    return pcrec_emit_facts("a(b|c)+d", &o, NULL, NULL, 0, &w10_err);
+}
+/* a template whose case region is written through the utf8 helpers */
+static char *w10_region(void)
+{
+    PcrecSubstOptions o = { "rx", "rx.h", PCREC_ENC_UTF8, true };
+    pcrec_output out = { 0 };
+    if (pcrec_subst_compile("\\U$1\\E", 6, &o, &out, &w10_err) != 0) return NULL;
+    free(out.h_src);
+    return out.c_src;
+}
+/* K227: the public compile reading an analysis file from `analysis_dirs` */
+static char *w10_compile(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.analysis = "incd";
+    o.analysis_dirs = w10_incdirs;
+    pcrec_output out = { 0 };
+    if (pcrec_compile("abc", &o, &out, &w10_err) != 0) return NULL;
+    free(out.h_src);
+    return out.c_src;
+}
 typedef struct { const char *name; char *(*fn)(void); int has_err, arena; } W10Row;
 static const W10Row w10_rows[] = {
+    { "pcrec_find_list_file",   w10_file,              1, 1 },
+    { "pcrec_find_list_view decoded, included", w10_included, 1, 1 },
+    { "pcrec_emit_facts with parts", w10_facts,        1, 0 },
+    { "pcrec_subst_compile, utf8 case region", w10_region, 1, 1 },
+    { "pcrec_compile with an analysis file", w10_compile, 1, 1 },
     { "pcrec_limits_tsv (public)",      pcrec_limits_tsv,      0, 0 },
     { "pcrec_cpu_targets_tsv (public)", pcrec_cpu_targets_tsv, 0, 0 },
     { "pcrec_axes_tsv",         pcrec_axes_tsv,        0, 0 },
@@ -1366,6 +1447,7 @@ static void w10_run(void)
     w10_src = pcrec_rxt_source_parse(path, &w10_err);
     unlink(path);
     if (!w10_src) { bad("W10: the .rxt fixture did not parse: %s", w10_err.msg); return; }
+    if (w10_fixtures() != 0) { bad("W10: cannot write the analysis fixtures under %s", w10_dir); return; }
     for (size_t i = 0; i < sizeof w10_rows / sizeof w10_rows[0]; i++) {
         const W10Row *r = &w10_rows[i];
         memset(&w10_err, 0, sizeof w10_err);
@@ -1407,6 +1489,9 @@ static void w10_run(void)
                    r->name, arena, k);
     }
     pcrec_rxt_source_free(w10_src);
+    unlink(w10_bundle_path);
+    unlink(w10_target_path);
+    rmdir(w10_dir);
 }
 
 static void w5_run(void)
