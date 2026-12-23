@@ -121,9 +121,11 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
-## K233 — OPEN (found by critic round r314, F10, 2026-12-23; no plan row: a bug, D203) — A STAMP DENIES TABLES THAT ARE THERE: `RX_DFA_TABLE "none"` on the UTF-8 char-step scan
+## K233 — FIXED 2026-12-23 (lane stampabi) (found by critic round r314, F10, 2026-12-23; no plan row: a bug, D203) — A STAMP DENIES TABLES THAT ARE THERE: `RX_DFA_TABLE "none"` on the UTF-8 char-step scan
 
 Repro: `pcrec -p rx --features all -e utf8 --pattern '(*UCP)x\B'`: `RX_DFA_SCAN "char-step"`, `RX_DFA_TABLE "none"`, and the text holds `rx_search_f_nxt[8]` and `rx_search_r_nxt[12]`, both read as `nxt[v * 4 + k]`. docs/spec/tuning.md section 2.13p3 allows `"none"` only where there is no numeric table (an `attempt` or `empty` scan). No answer is affected; a caller or a check that reads the stamp is misled. Class: a stamp derived from a list of loop shapes that a later shape did not join (K123, K171's neighbours in the check code are not the same rule). **Fix shape:** the stamp is read off the table that was written, so the char-step tables read `"indexed"`; the stamp check of lane/armbase gets a `-e utf8` cell. The number K232 is on lane/landstack7.
+
+**Fixed (src/gen/emit_dfa.c).** The stamp folds over the machines whose tables the scan reads, the character walk's two included, and `dfa_table_stamp_check` refuses an artifact whose stamp differs from the tables the writers recorded. Siblings fixed: `_DFA_UNIFORM_FOLDS` counted folds the character walk never makes; a compound's part was stamped for an anchored machine it does not hold (`^x|a$(?=\n)`: "mixed" over one indexed table). Check: tests/codegen/table_stamp_check.py. Rows S5259, S5260.
 
 ## K231 — OPEN (found by critic round r317 F2, 2026-12-23; older than the change it reviewed) — `pcrec-analyze --merge` READS A DEAD STACK OBJECT: the merged file's encoding class depends on the order of the parts, or is empty
 
@@ -347,11 +349,13 @@ Instructions, n = 500 / 1,000 / 2,000 / 4,000: 162 / 314 / 628 / 1,281 M, x1.94 
 
 Checks: tests/resource section 1i (steps, no clock), tests/recursion/k210.rxt, tests/possessify section 12; sabotage S4973-S4977, S4980, and S587 re-aimed.
 
-## K209 — OPEN (found by review r294, F14, 2026-12-22; no plan row: a bug, D203) — STAMP: `subject_ceiling` 0 means both "no limit" and "less than one byte"
+## K209 — FIXED 2026-12-23 (lane stampabi) (found by review r294, F14, 2026-12-22; no plan row: a bug, D203) — STAMP: `subject_ceiling` 0 means both "no limit" and "less than one byte"
 
 REPRO: three nested `{1,1000}`: the artifact stamps 0; 1,000 `a` match and 5,000 give up. The size term reads the 0 as unlimited.
 
 FIX SHAPE: a floor of 1, or a separate value for "no limit". It moves stamps, so it needs an abi event.
+
+**Fixed (src/gen/emit_vm.c `vm_ceiling`, `vm_plan_capacities`).** A floor of 1: every reader takes 0 as "no limit" and a positive value as bytes. A third meaning went with it: a fixed need over the capacity (`--backtrack-frames=2`) stamped 0 too. Contract: match_api.md §6 field 11. Cells: `[K209]` in run_vm_tests.sh. Rows S5257, S5258.
 
 ## K208 — FIXED 2026-12-22 (lane ledgerfix: a declined island analysis gives its memory back, S4966; the 45-character witness 3,082 to 24 MB; found by review r294, F6, 2026-12-22; no plan row: a bug, D203) — MEMORY: the island analysis keeps about 4 MB per emitted copy until the attempt ends
 
@@ -5901,7 +5905,7 @@ and neither caught it:
 
 (The wrong 2026-08-24 follow-up survey — and the unqualified Survey paragraph above it — was the MANAGER's work, not srG's (srG found the defect; the manager surveyed the exposure and got it wrong); the correction above is the close lane's measurement. Method lesson kept in docs/dev/dev_journal.md and the check-design memory: a grep for the hazard is not a survey of the exposure — check the enclosing scope.)
 
-## K36 — OPEN (2026-08-25, found by r36's engine critic; pre-existing) — `rx_L3` restores read the trail before the call-frame bounds guard
+## K36 — FIXED 2026-12-23 (lane stampabi) (2026-08-25, found by r36's engine critic; pre-existing) — `rx_L3` restores read the trail before the call-frame bounds guard
 
 In VM artifacts with subroutine calls, the region-exit restore at `rx_L3`
 reads `run->trail[run->resume_stack[run->call_top].trail_mark + 0..2]`
@@ -5913,6 +5917,8 @@ the guard's operand. Not reachable by any known pattern (the guard is an
 internal-consistency tripwire, never observed firing). Fix: hoist the
 guard above the three reads — costs nothing. Owner: the next emit_vm.c
 change in that region; not a release blocker.
+
+**Fixed (src/gen/emit_vm.c `vm_region`).** One test, ahead of the restores; the return block's copy is gone. Sibling sites by grep: every other emitted read of the trail, frame and resume stacks tests its index first. Check: `[K36]` in run_codegen_tests.sh. Row S5256.
 
 ## K37 — FIXED 2026-08-25 (srRun2, [CHK-1]; found by the manager's battery on 17469b6) — `run_recursion_diff.sh` runs the COMPILER unbounded, and sabotage row S159 makes it loop forever
 

@@ -1433,6 +1433,15 @@ fi
 [ "$nvalue" -eq 0 ] && ok "[values] every stamped value is one of the documented set (scan: $SCAN_VALUES; prefilter: $PF_VALUES)" \
                     || bad "[values] $nvalue stamp(s) carry a value outside the documented set — a new mechanism needs its match_api.md §6.3 hunk and a line in this file"
 
+# [K233] <PREFIX>_DFA_TABLE against the tables in the text, the utf8 character
+# walk and a compound's parts included (table_stamp_check.py says how).
+if python3 -I "$SCRIPT_DIR/table_stamp_check.py" "$PCREC" "$ROOT_DIR" > "$WORKDIR/table_stamp" 2>&1; then
+    ok "[table] $(tail -1 "$WORKDIR/table_stamp")"
+else
+    head -20 "$WORKDIR/table_stamp" >&2
+    bad "[table] $(tail -1 "$WORKDIR/table_stamp")"
+fi
+
 if [ -s "$WORKDIR/bad" ]; then echo; echo "FAILURES:" >&2; head -30 "$WORKDIR/bad" >&2; fi
 echo
 echo "checks passed: $pass"

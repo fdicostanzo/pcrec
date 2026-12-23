@@ -23,7 +23,17 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `117` on every artifact today ([FLIP-LOSSES] unit 4, lane unit4 2026-12-20; 116 -> 117,
+- **`rx_info.abi` is `118` on every artifact today (K36, K209, K233, lane stampabi 2026-12-23; 117 -> 118,
+  provisional until the landing assigns it; `match_api.md` §6 field 11, §6.3.4¶7-¶9, `tuning.md` §2.13¶3,
+  `limits.md` §8a¶2).** THREE STAMPS AND A GUARD TELL THE TRUTH. (1) K36: a call-bearing VM artifact's region exit
+  tests `run->call_top` once, ahead of the capture restores that read through it, where the test stood after them;
+  the return block loses its copy. (2) K209: `subject_ceiling` `0` means "no ceiling" alone; an artifact whose
+  need does not fit its arrays stamps at least `1`. (3) K233: `<PREFIX>_DFA_TABLE` is `"indexed"` on a
+  `"char-step"` scan (was `"none"`) and `<PREFIX>_DFA_UNIFORM_FOLDS` `0` there; a compound's part no longer folds
+  the anchored machine it does not hold into `_DFA_TABLE`, `_DFA_UNIFORM_FOLDS` and `_DFA_SCAN_EDGE`. The
+  `rx_info` declaration's comment on `subject_ceiling` reads "0 = no ceiling". No program byte moves but (1)'s;
+  no entry, member, stamp name or value set changed.
+- **`rx_info.abi` was `117` ([FLIP-LOSSES] unit 4, lane unit4 2026-12-20; 116 -> 117,
   provisional until the landing assigns it; `match_api.md` §6.3.7¶11, `facts_listing.md` §4.1.2¶8d-¶8e,
   `tuning.md` §2.43¶3c and §2.58, `registry.md` §6¶8a).** THE LANDMARK CONTEXT: pcrec states, on each pre-check
   presence entry, the bytes every match has at the eight offsets before the entry's hit (new facts
