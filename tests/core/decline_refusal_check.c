@@ -83,7 +83,8 @@ static const Case cases[] = {
     { "states", "island", PCREC_ENGINE_AUTO, 1, 0, AT_NONE, ISL("\\w*a\\w{14}"),
       "pattern too complex for the DFA engine (>32000 states; restrict the word set with (?aW))" },
     { "states", "span", PCREC_ENGINE_AUTO, 0, 0, AT_NONE, "(?:a|b)*a(?:a|b){15}&.*",
-      "this '&' needs more than 32000 DFA states; shorten a counted repeat or use fewer filters" },
+      "this pattern needs more than 32000 DFA states, and a pattern with '&' has no other engine; shorten a counted "
+      "repeat, use fewer filters, or match the part without '&' in a pattern of its own" },
     { "states-goto", "vm", PCREC_ENGINE_DFA, 0, 0, AT_NONE, "^(?:(?:a|b)*a(?:a|b){14})|x",
       "pattern too complex for the DFA engine (>10000 states; try --engine=vm)" },
     { "states-goto", "span", PCREC_ENGINE_AUTO, 0, 0, AT_NONE, "^(?:(?:a|b)*a(?:a|b){14}&.*)|x",

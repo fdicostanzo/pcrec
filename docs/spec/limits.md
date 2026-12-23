@@ -111,6 +111,8 @@
 
 <a id="s3-3-1-p2"></a>[3.3.1¶2] `pcrec --list-limits` reproduces every number (§3.4a).
 
+<a id="s3-3-1-p3"></a>[3.3.1¶3] The element count of `PCREC_MAX_SUBSET_ELEMS`, which `PCREC_MAX_AUTO_DFA_ELEMS` (§3.3.4) reads too, also takes every cell (states times classes) of the finished machine of a multi-character lookaround (`tuning.md` §2.32) and of a filter of an `&` (`pattern_language.md` §7.13), since those tables stay in memory to the end of the compile. Each such machine has the ceilings above; this bounds their sum. It is met only by filters near those ceilings: with `W` the 62 letters and digits written in a row, `a[a-z]*` followed by `&~(?:W){500}` compiles with 7 such filters under `--engine=auto` and with 12 under `--engine=dfa`; more need `--max-auto-dfa-elems` and `--max-subset-elems`. Smaller filters compile by the hundred: `&~.*a.{12}`, 8,192 states, 332 times.
+
 <a id="s3-3-2"></a>
 #### 3.3.2 The raise-only overrides
 
@@ -129,12 +131,13 @@
 
 | limit | message |
 |---|---|
-| states of a table machine, or its entries | `this '&' needs more than N DFA states; shorten a counted repeat or use fewer filters` (N 32,000, or fewer where the entries bind first) |
+| states of a table machine, or its entries | `this pattern needs more than N DFA states, and a pattern with '&' has no other engine; shorten a counted repeat, use fewer filters, or match the part without '&' in a pattern of its own` (N 32,000, or fewer where the entries bind first) |
 | states behind a start anchor such as `^` | `pattern too complex for the DFA engine (>10000 states; raise with --max-dfa-states-goto)` |
 | subset elements | `auto`'s budget: §3.3.4¶1's line, as an error; `PCREC_MAX_SUBSET_ELEMS`: `raise with --max-subset-elems` |
 | NFA states | the NFA's own text (¶1) |
 | context sets and atoms (§3.9) | `... on one machine; use fewer different ones` |
 | emitted size (§8) | §8.1's texts, which name no unroll factor |
+| the nodes of a called group: 512 (`PCREC_MAX_SPLICE_NODES`), and 8,192 over all calls (`PCREC_MAX_SPLICE_TOTAL`), counted with the calls inside it written out | `(?1) needs the VM engine, which cannot run '&'; write the group out where it is called`, at the call's own offset. A call past these limits is not copied into the DFA; written out by hand the same text has no such limit |
 
 <a id="s3-3-4"></a>
 #### 3.3.4 The auto-route budget and the prefilter retry
@@ -431,12 +434,12 @@ accept the fit.
 
 ```
 pcrec: warning: large artifact: 407133 bytes of emitted C source (16022 of
-code), over --warn-emit-bytes=250000. Most of it is DFA tables, which grow
-with repeat counts, alternatives and '&' filters. See docs/spec/tuning.md for
-the levers, or raise/disable the warning with --warn-emit-bytes.
+code), over --warn-emit-bytes=250000. The DFA grows with repeat counts and
+alternatives. See docs/spec/tuning.md for the levers, or raise/disable the
+warning with --warn-emit-bytes.
 ```
 
-<a id="s8-7-p2"></a>[8.7¶2] The second sentence says what the size comes from. On a DFA artifact it is the one above. On a VM artifact it names the two stamps that explain the size, the unroll factor with `_UNROLL_K_WHY`'s reason and the prefilter language: `Unroll factor K=8 (default); prefilter language n/a (no VM prefilter).` The default is 250,000 total bytes (`PCREC_DEFAULT_WARN_EMIT_BYTES`); `0` disables it. It is the one size option that is not raise-only: a warning cannot fail a build, so lowering it is the intended use. For a library caller it is `pcrec_options.warn_emit_bytes`, and it is off for one who zeroes the struct rather than calling `pcrec_default_options`.
+<a id="s8-7-p2"></a>[8.7¶2] The second sentence says what the size follows. On a DFA artifact it is the one above, and names `'&'` filters too when the pattern has one (`pattern_language.md` §7.13). On a VM artifact it names the two stamps that explain the size, the unroll factor with `_UNROLL_K_WHY`'s reason and the prefilter language: `Unroll factor K=8 (default); prefilter language n/a (no VM prefilter).` The default is 250,000 total bytes (`PCREC_DEFAULT_WARN_EMIT_BYTES`); `0` disables it. It is the one size option that is not raise-only: a warning cannot fail a build, so lowering it is the intended use. For a library caller it is `pcrec_options.warn_emit_bytes`, and it is off for one who zeroes the struct rather than calling `pcrec_default_options`.
 
 <a id="s8-8"></a>
 ### 8.8 Handling an oversized artifact

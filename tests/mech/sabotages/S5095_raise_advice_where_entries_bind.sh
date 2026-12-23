@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # S5095 (lane bool7d, 2026-12-23; docs/design/checkers/span_row.md, unit U7d) -- THE STATE LIMIT IS TAKEN FOR ONE AN OPTION RAISES on every machine.
 #
-# Detector: tests/bool_ops/run_bool_ops_tests.sh, the limits `states, table` and `table entries`; tests/core/decline_refusal_check.c, row states.
+# Detector: tests/bool_ops/run_bool_ops_tests.sh, the limits `states, table` and `table entries` (the choice is forced where it is read; S5106 plants the place that sets it where the entries bind); tests/core/decline_refusal_check.c, row states.
 SAB_ID="S5095-raise-advice-where-entries-bind"
 SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="core boolops"

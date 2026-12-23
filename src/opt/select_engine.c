@@ -681,6 +681,11 @@ static bool is_vm_only(Ctx *cx, const Ast *a, const void *ud)
 {
     return dfa_excludes_node(cx, a, *(const bool *)ud);
 }
+static bool is_island(Ctx *cx, const Ast *a, const void *ud)
+{
+    (void)ud;
+    return pcrec_island_node(cx, a);
+}
 static bool is_node(Ctx *cx, const Ast *a, const void *ud)
 {
     (void)cx;
@@ -696,10 +701,27 @@ static const char *sr_atomic(Ctx *cx, const Ast *root, SpanPlaceOf *at)
     return h.a->reg && h.a->reg->kind == RK_QUANTSUFFIX
          ? "this possessive quantifier" : "this atomic group";
 }
-static const char *sr_vm_only(Ctx *cx, const Ast *root, SpanPlaceOf *at)
+static SpanHit first_vm_only(Ctx *cx, const Ast *root)
 {
     const bool attempt = bot_outside_looks(root);
-    const SpanHit h = pcrec_first_in_text(cx, root, is_vm_only, &attempt);
+    return pcrec_first_in_text(cx, root, is_vm_only, &attempt);
+}
+/* A call the splice limits (or `-fno-splice-calls`) left to the VM, where
+ * writing the group out by hand would do: not a recursive one. */
+static const char *sr_unspliced(Ctx *cx, const Ast *root, SpanPlaceOf *at)
+{
+    const SpanHit h = first_vm_only(cx, root);
+    if (!h.a || h.a->k != A_CALL) return NULL;
+    const int i = pcrec_callgraph_index(cx->callgraph, h.a->u.call.target);
+    if (i < 0 || pcrec_callgraph_cyclic(cx->callgraph, i)) return NULL;
+    size_t pos;
+    const char *what = node_why_text(cx, h.a, &pos);
+    *at = (SpanPlaceOf){ pcrec_hit_def(cx, h), pos };
+    return what;
+}
+static const char *sr_vm_only(Ctx *cx, const Ast *root, SpanPlaceOf *at)
+{
+    const SpanHit h = first_vm_only(cx, root);
     if (!h.a) return NULL;
     size_t pos;
     const char *what = node_why_text(cx, h.a, &pos);
@@ -721,15 +743,17 @@ static const char *sr_option(Ctx *cx, const Ast *root, SpanPlaceOf *at)
 }
 static const char *sr_island(Ctx *cx, const Ast *root, SpanPlaceOf *at)
 {
-    const Ast *n = pcrec_island_needed(cx, root);
-    if (!n) return NULL;
-    *at = place_of(cx, pcrec_first_in_text(cx, root, is_node, n));
+    const SpanHit h = pcrec_first_in_text(cx, root, is_island, NULL);
+    if (!h.a) return NULL;
+    *at = place_of(cx, h);
     return "'&' beside a word boundary over the Unicode word set";
 }
 
 #define SPAN_NEEDS_VM " needs the VM engine, which cannot run '&'"
 static const SpanRefusal span_refusals[] = {
     { "atomic",   sr_atomic,   SPAN_NEEDS_VM },
+    { "unspliced", sr_unspliced, SPAN_NEEDS_VM "; write the group out where it is "
+                               "called" },
     { "vm-only",  sr_vm_only,  SPAN_NEEDS_VM },
     { "captures", sr_captures, " need the VM engine, which cannot run '&'; pass "
                                "--no-captures" },

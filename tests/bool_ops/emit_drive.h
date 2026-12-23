@@ -5,8 +5,11 @@
  *                       SEARCHED   <p>_search from 0
  *                       anchored   <p>_match at every start up to the match (all of them where there is none): it must
  *                                  fail before the match and give the match's length on it. A program with a `\G`
- *                                  is asked at 0 only: there `\G` is where the call starts
- *                       FIND-ALL   <p>_next until it ends
+ *                                  is asked at 0 only: there `\G` is where the call starts. <p>_match_caps must say the same
+ *                       FIND-ALL   <p>_next until it ends; <p>_next_n, 3 at a time, must give the same matches
+ *                       later      <p>_search from the first match's start (that match) and from its end (the second of
+ *                                  FIND-ALL, where the first is not empty); with no match, from the middle and the end
+ *                                  (none). Not asked of a program with a `\G`
  *                       WHOLE      <w>_match at 0, of the artifact of `(?:P)\z`
  *                     `?` in an answer field: not asked. Prints one COUNT line, the routes taken in it; exit 1 on a wrong one.
  * Every artifact must be a DFA one: no other engine carries a filter. */
@@ -20,12 +23,14 @@ typedef struct {
     int refused;                /* 1: refused as it should be; 0 without `search`: refused and should not be */
     int (*search)(const unsigned char *, size_t, size_t, ptrdiff_t (*)[2]);
     ptrdiff_t (*match)(const rx_ctx *);
+    ptrdiff_t (*match_caps)(const rx_ctx *, ptrdiff_t (*)[2]);
     ptrdiff_t (*whole)(const rx_ctx *);
     int (*next)(rx_iter *, ptrdiff_t (*)[2]);
+    size_t (*next_n)(rx_iter *, ptrdiff_t (*)[2], size_t);
     const struct rx_info *info, *whole_info;
     const char *engine, *sel, *scan, *retry, *form;     /* the artifact's own stamps */
 } Program;
-#define PROGRAM(p, P, w) { 0, p##_search, p##_match, w##_match, p##_next, &p##_info, &w##_info, \
+#define PROGRAM(p, P, w) { 0, p##_search, p##_match, p##_match_caps, w##_match, p##_next, p##_next_n, &p##_info, &w##_info, \
                            P##_ENGINE, P##_ENGINE_SEL, P##_DFA_SCAN, P##_ITER_RETRY, P##_DFA_MATCH }
 
 enum { D_SUBJ = 256, D_LEN = 512, D_ANS = 1024 };
@@ -42,7 +47,16 @@ static int takes(const Program *p, int r)
     return !strcmp(p->form, "search-filter");
 }
 
-/* Writes SEARCHED:FIND-ALL of `p` on `s` to `out`; notes an anchored answer that disagrees in `odd`. */
+/* Asks the search of `p` from `at`: it must give `a` to `b` (`a` < 0: no match). */
+static void later(const Program *p, const unsigned char *s, size_t n, size_t at, ptrdiff_t a, ptrdiff_t b, char *odd, size_t oddcap)
+{
+    ptrdiff_t c[1][2] = { { -1, -1 } };
+    const int rc = p->search(s, n, at, c);
+    if (!odd[0] && (rc != (a >= 0) || (a >= 0 && (c[0][0] != a || c[0][1] != b))))
+        snprintf(odd, oddcap, "searched from %zu gives rc %d, %td to %td, not %td to %td", at, rc, c[0][0], c[0][1], a, b);
+}
+
+/* Writes SEARCHED:FIND-ALL of `p` on `s` to `out`; notes an answer of another entry that disagrees with them in `odd`. */
 static void ask(const Program *p, bool gst, const unsigned char *s, size_t n, char *out, size_t cap, char *odd, size_t oddcap)
 {
     ptrdiff_t c[1][2] = { { -1, -1 } };
@@ -54,12 +68,35 @@ static void ask(const Program *p, bool gst, const unsigned char *s, size_t n, ch
         const rx_ctx ctx = { .subject = s, .len = n, .pos = i };
         const ptrdiff_t got = p->match(&ctx), want = rc == 1 && i == (size_t)c[0][0] ? c[0][1] - c[0][0] : -1;
         if (got != want && !odd[0]) snprintf(odd, oddcap, "matched at %zu gives %td, the search says %td", i, got, want);
+        ptrdiff_t k[1][2] = { { -1, -1 } };
+        const ptrdiff_t caps = p->match_caps(&ctx, k);
+        if (!odd[0] && (caps != want || (want >= 0 && (k[0][0] != (ptrdiff_t)i || k[0][1] != (ptrdiff_t)i + want))))
+            snprintf(odd, oddcap, "match_caps at %zu gives %td, %td to %td, not %td", i, caps, k[0][0], k[0][1], want);
     }
-    rx_iter it = rx_iter_init(s, n);
+    rx_iter it = rx_iter_init(s, n), batch = rx_iter_init(s, n);
     const size_t head = at;
+    ptrdiff_t first[2] = { -1, -1 }, second[2] = { -1, -1 }, b[3][2];
+    size_t have = 0, nb = 0, seen = 0;
     int m;
-    while ((m = p->next(&it, c)) == 1 && at + 48 < cap)
+    while ((m = p->next(&it, c)) == 1 && at + 48 < cap) {
         at += (size_t)snprintf(out + at, cap - at, "%s%td,%td", at == head ? "" : ";", c[0][0], c[0][1]);
+        if (seen < 2) memcpy(seen ? second : first, c[0], sizeof first);
+        if (nb == have) { have = p->next_n(&batch, b, 3); nb = 0; }
+        if (!odd[0] && (nb == have || b[nb][0] != c[0][0] || b[nb][1] != c[0][1]))
+            snprintf(odd, oddcap, "next_n: match %zu is not %td to %td", seen, c[0][0], c[0][1]);
+        nb++;
+        seen++;
+    }
+    if (m == 0 && !odd[0] && (nb != have || p->next_n(&batch, b, 3) != 0)) snprintf(odd, oddcap, "next_n gives more than %zu matches", seen);
+    if (!gst && rc == 1 && seen) {
+        later(p, s, n, (size_t)first[0], first[0], first[1], odd, oddcap);
+        if (first[1] > first[0]) later(p, s, n, (size_t)first[1], second[0], second[1], odd, oddcap);
+    } else if (!gst) {
+        size_t mid = n / 2;
+        while (p->info->encoding && mid < n && (s[mid] & 0xC0) == 0x80) mid++;    /* to a character's start */
+        later(p, s, n, mid, -1, -1, odd, oddcap);
+        later(p, s, n, n, -1, -1, odd, oddcap);
+    }
     if (m < 0) snprintf(out + at, cap - at, "rc %d", m);
     else if (at == head) snprintf(out + at, cap - at, "-");
 }

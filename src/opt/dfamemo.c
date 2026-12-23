@@ -504,8 +504,10 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * at stage A, U2 later stage): its payload table, `gchk`
      * tuples and construction-local checkers live in the attempt's arena, so
      * a restore into a later attempt would point at freed storage. It pays
-     * the rebuild on a retry ladder; content-keyed deep copy is the later
-     * form, its trigger a measured rebuild cost on a retrying lever compile. */
+     * the rebuild on a retry ladder. Measured (r309 F11): an `&` program over
+     * a size cap, `\w+&~\w*qaaa\w*` in UTF-8 with `--ucp`, costs 2,457 M
+     * instructions with one attempt and 6,911 M with three. Content-keyed deep
+     * copy is the later form, its trigger a real program that waits for it. */
     /* [CHECKERS] U2b and a row whose `memo` column says so (the checker
      * builds, whose own NFA holds no `N_CHK`: r147 LATER-ROWS-FIT (ii)). */
     DfaMemo *m = !site->memo || nfa->lower.island || nfa->nchk ? NULL : cx->dfa_memo;

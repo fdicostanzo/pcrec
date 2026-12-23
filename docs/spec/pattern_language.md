@@ -228,7 +228,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 <a id="s4-3"></a>
 ### 4.3 Empty iterations
 
-<a id="s4-3-p1"></a>[4.3¶1] An iteration of a quantified item that matches the empty string ends the repetition: no further iteration is tried after it. `(a*)*b` on `b` → `[0, 1)`, group 1 `[0, 0)`; `(|a)+` on `aa` → `[0, 0)`, group 1 `[0, 0)`; `(|a)+$` on `aa` → `[0, 2)`, group 1 `[2, 2)`.
+<a id="s4-3-p1"></a>[4.3¶1] An iteration of a quantified item without a maximum that matches the empty string ends the repetition: no further iteration is tried after it. With a maximum the remaining iterations are still tried: `(?:|aa|b|a){0,2}?(?:(?<=aab)|(?<=xa))` on `xaab` → `[1, 2)`, where ending there would give `[1, 4)`. `(a*)*b` on `b` → `[0, 1)`, group 1 `[0, 0)`; `(|a)+` on `aa` → `[0, 0)`, group 1 `[0, 0)`; `(|a)+$` on `aa` → `[0, 2)`, group 1 `[2, 2)`.
 
 <a id="s4-4"></a>
 ### 4.4 Captures
@@ -465,7 +465,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 <a id="s7-4"></a>
 ### 7.4 Module `lookaround`
 
-<a id="s7-4-p1"></a>[7.4¶1] A lookaround matches the empty string at `p` when its condition holds; it consumes nothing. Its `engines` cell is `vm` because a body with a capture, an assertion, a cut, a reference or an unbounded repeat needs the VM; every other body the DFA runs too, by default (`tuning.md` §2.32's lowering table: a one-character body as a context node, any other as a checker product), so `(?<=ab)c` and `(?!ab)c` compile to the DFA, and `-fno-long-lookaround-dfa` (`tuning.md` §2.57) keeps the multi-character ones on the VM.
+<a id="s7-4-p1"></a>[7.4¶1] A lookaround matches the empty string at `p` when its condition holds; it consumes nothing. Its `engines` cell is `vm` because a body with a capture, an assertion, a cut, a reference or an unbounded repeat needs the VM (and one with an `&` is refused, §7.13); every other body the DFA runs too, by default (`tuning.md` §2.32's lowering table: a one-character body as a context node, any other as a checker product), so `(?<=ab)c` and `(?!ab)c` compile to the DFA, and `-fno-long-lookaround-dfa` (`tuning.md` §2.57) keeps the multi-character ones on the VM.
 
 | spelling | condition | engines | quantifiable |
 |---|---|---|---|
@@ -582,11 +582,11 @@ group        = "(" alternation ")"                            (* capturing, §5.
 
 <a id="s7-13-p1"></a>[7.13¶1] PROVISIONAL: the spelling and the rules of this module may change without notice. With the module enabled, `A&B` means the text `A` matches, accepted only where `B` matches exactly the same stretch, and `A&~B` the text `A` matches, accepted only where `B` does not match exactly that stretch. Only the module's own name enables it (`--features all,bool-ops`); `all` and the named sets do not contain it. Without the module `&` and `~` are ordinary characters, as in PCRE2.
 
-<a id="s7-13-p2"></a>[7.13¶2] Structure. A branch (§3.1) becomes `operand { "&" operand }` with `operand = [ "~" ] item { item }`: `&` binds looser than concatenation and tighter than `|`, so `ab&cd|e` is `(?:(?:ab)&(?:cd))|e`, and `~` covers its whole operand. `(?:…)` groups. `~` may stand only at the very start of an operand, before an option setting too (`~(?i)B`, not `(?i)~B`), and an operand may not be empty or hold nothing but an option setting; `(?:)` spells the empty text. `\&`, `\~`, `[&~]` and `\Q&~\E` are the plain characters. The first operand without `~` is the one that takes the text, wherever it stands (`~B&A` is `A&~B`), and at least one operand must be without `~`: `(?s:.*)&~B` spells "any text except `B`".
+<a id="s7-13-p2"></a>[7.13¶2] Structure. A branch (§3.1) becomes `operand { "&" operand }` with `operand = [ "~" ] item { item }`: `&` binds looser than concatenation and tighter than `|`, so `ab&cd|e` is `(?:(?:ab)&(?:cd))|e`, and `~` covers its whole operand. `(?:…)` groups. `~` may stand only at the very start of an operand, before an option setting too (`~(?i)B`, not `(?i)~B`), and an operand may not be empty or hold nothing but an option setting; `(?:)` spells the empty text. `\&`, `\~`, `[&~]` and `\Q&~\E` are the plain characters. The first operand without `~` is the one that takes the text, wherever it stands (`~B&A` is `A&~B`), and at least one operand must be without `~`: `(?s:.*)&~B` spells "any text except `B`". An operand that is a non-capturing group holding nothing but a chain of `&` is part of the chain around it: `a&(?:~b&~c)` is `a&~b&~c`, and `a&(?:~b)` is `a&~b`, so both compile.
 
 <a id="s7-13-p3"></a>[7.13¶3] Meaning. Every operand is tested against the same stretch, and that stretch is all the operand sees: inside an operand `^` and `\A` hold at its first character, and `$`, `\Z` and `\z` at its end (`$` and `\Z` also before one final newline). An operand starts under the pattern's own options (`-i`, a leading `(*UCP)`), not under an inline option set outside it. An inline option set inside an operand lasts to the end of the enclosing group, as in PCRE2, not to the end of the operand.
 
-<a id="s7-13-p4"></a>[7.13¶4] Refusals. A pattern with an operator of this module is refused with the first of these messages that applies, and the offset of the construct it is about.
+<a id="s7-13-p4"></a>[7.13¶4] Refusals. A pattern with an operator of this module is refused with the first of these messages that applies, and the offset of the construct it is about. Of faults of the first two kinds, the leftmost is reported: `a~&` is told about its `~`, `&a~` about its empty operand.
 
 | the pattern has | message |
 |---|---|
@@ -601,7 +601,8 @@ group        = "(" alternation ")"                            (* capturing, §5.
 | a lookaround, `\b` or `\B` in an operand | `a lookaround or word boundary inside '&' is not supported yet` |
 | an anchor that is at the edge on some paths only, as in `(?:a\|)^b&..` | `this anchor is at the edge of the matched text on only some paths, which is not supported inside '&'` |
 | an atomic group or possessive quantifier that pcrec could not remove (it removes one around a repeat whose cut changes nothing) | `this atomic group needs the VM engine, which cannot run '&'`, or `this possessive quantifier ...` |
-| another construct that needs the VM (`--list-syntax`, column `engines`) | `X needs the VM engine, which cannot run '&'`, `X` the construct |
+| another construct that needs the VM (`--list-syntax`, column `engines`) | `X needs the VM engine, which cannot run '&'`, `X` the construct; for a call that is not recursive and is over a size limit (`limits.md` §3.3.3¶3) or under `-fno-splice-calls`, also `; write the group out where it is called` |
+| an `&` inside a lookaround, as in `(?=a&a)a` | the message above, `X` the lookaround (`(?=...)`): the DFA does not run such a body |
 | a capture group a match can set | `captures need the VM engine, which cannot run '&'; pass --no-captures` |
 | `--engine=vm`, `-fprefilter` or `--emit-ir` | `OPTION needs the VM engine, which cannot run '&'` |
 | `\b` or `\B` beside the `&` over the Unicode word set, under `-e utf8` | `'&' beside a word boundary over the Unicode word set is not supported yet; restrict the boundary's word set, as (?aW:\b)` |

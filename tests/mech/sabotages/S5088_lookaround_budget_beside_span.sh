@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S5088 (lane bool7d, 2026-12-23; docs/design/checkers/span_row.md, unit U7d) -- A LOOKBEHIND BESIDE AN `&` PAST THE CELLS BUDGET IS DECLINED: the retry has no engine.
+# S5088 (lane bool7d, 2026-12-23; docs/design/checkers/span_row.md, unit U7d) -- A LOOKBEHIND BESIDE AN `&` PAST THE CELLS BUDGET IS SENT TO A LIMIT THAT HAS NO TEXT FOR IT: an internal error at the empty `span` cell of `lookaround-cells`, before any retry.
 #
 # Detector: tests/bool_ops/run_bool_ops_tests.sh, the limit row `lookaround cells: no limit here`, and the `route` family.
 SAB_ID="S5088-lookaround-budget-beside-span"

@@ -2,7 +2,7 @@
 # S4926 (lane bool7a, 2026-12-22; docs/design/checkers/span_row.md, unit U7a) -- THE ADVICE COLUMN READ WITHOUT THE ROUTE.
 #
 # A character-stepped machine over a limit then tells the user to try the VM, which refuses the pattern.
-# Detector: tests/core/decline_refusal_check.c, the seven `island` cases.
+# Detector: tests/core/decline_refusal_check.c, the six `island` cases.
 SAB_ID="S4926-advice-ignores-route"
 SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="core"

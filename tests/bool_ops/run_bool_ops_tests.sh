@@ -96,11 +96,11 @@ grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | tr '\n' '\0' | xargs -0 -P "$JOBS" -I{
 want_n="$(grep -vc '^#' "$SCRIPT_DIR/refusals.tsv")"
 got_n="$(grep -c '^OK ' "$RES")"
 rows="$(sed -n 's/^OK //p' "$RES" | LC_ALL=C sort -u | tr '\n' ' ')"
-if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 93 ] && [ "$rows" = "1 10 11 12 13 2 3 4 5 6 7 8 9 empty tilde " ]; then
+if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 94 ] && [ "$rows" = "1 10 11 12 13 2 3 4 5 6 7 8 9 empty tilde " ]; then
     ok "refusals: $got_n texts, whole, over all 13 rows and the two of the grammar"
 else
     grep '^BAD' "$RES" >&2
-    bad "refusals: $got_n of $want_n texts (pinned 93); rows with a passing case: $rows"
+    bad "refusals: $got_n of $want_n texts (pinned 94); rows with a passing case: $rows"
 fi
 # No refusal of an `&` program may offer the VM; row 12 names the option the caller gave.
 if grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | awk -F'\t' '$1 != 12 && $5 ~ /--engine=vm/ { f = 1 } END { exit !f }'; then
@@ -135,20 +135,21 @@ limit_one() {   # one limits.tsv line, $2 its number
     [ "$opt" = "-" ] && opt=""; [ "$pre" = "-" ] && pre=""; [ "$suf" = "-" ] && suf=""
     pat="$pre"
     [ "$count" = 0 ] || for ((i = 0; i < count; i++)); do pat+="$unit"; done
+    case "$want" in builds|*'(pattern offset '*) ;; *) want+=" (pattern offset 0)" ;; esac
     # shellcheck disable=SC2086
     got="$("$TIMEOUT_BIN" 120 "$PCREC" --features all,bool-ops $opt --warn-emit-bytes=0 -p rx -o "$WORKDIR/limit.$2.c" --pattern "$pat$suf" 2>&1)"; rc=$?
     got="$(sed -E 's/large: [0-9]+ bytes/large: N bytes/; s/~[0-9]+ KB/~N KB/' <<<"$got")"
     if [ "$want" = builds ]; then
         if [ "$rc" = 0 ] && grep -q '^#define RX_ENGINE "dfa"' "$WORKDIR/limit.$2.c"; then echo "OK $what"; else echo "BAD $what: rc $rc, want a DFA artifact: ${got:0:300}"; fi
-    elif [ "$rc" = 1 ] && [ "$got" = "pcrec: $want (pattern offset 0)" ]; then echo "OK $what"
+    elif [ "$rc" = 1 ] && [ "$got" = "pcrec: $want" ]; then echo "OK $what"
     else echo "BAD $what: rc $rc: ${got:0:400}"; fi
 }
 export -f limit_one
 RES="$WORKDIR/limits.out"
 grep -v '^#' "$SCRIPT_DIR/limits.tsv" | awk '{ printf "%s%c%d%c", $0, 0, NR, 0 }' | xargs -0 -P "$JOBS" -n 2 bash -c 'limit_one "$@"' _ >"$RES"
 got_n="$(grep -c '^OK' "$RES")"
-if [ "$got_n" -eq 17 ] && [ "$(grep -vc '^#' "$SCRIPT_DIR/limits.tsv")" -eq 17 ]; then ok "limits: 17 programs at their limits"
-else grep -v '^OK' "$RES" >&2; bad "limits: $got_n of 17"; fi
+if [ "$got_n" -eq 23 ] && [ "$(grep -vc '^#' "$SCRIPT_DIR/limits.tsv")" -eq 23 ]; then ok "limits: 23 programs at their limits"
+else grep -v '^OK' "$RES" >&2; bad "limits: $got_n of 23"; fi
 if grep -v '^#' "$SCRIPT_DIR/limits.tsv" | grep -E -- '--engine=vm|--unroll|-fno-long-lookaround-dfa'; then bad "limits: a text offers what cannot help an '&'"
 else ok "limits: no text offers the VM, --unroll or -fno-long-lookaround-dfa"; fi
 
@@ -166,8 +167,8 @@ else bad "memo: rc $rc, $b builds of the retry machine, $h answered from the mem
 # A filter that turns the empty stretch away leaves no find-all retry machine to build.
 n=0; r_bad=""
 while IFS=$'\t' read -r pat want; do
-    n=$((n + 1)); traced "$pat"; got="$(grep -c 'site=retry' "$WORKDIR/trace")"
-    [ "$got" = "$want" ] || r_bad="$r_bad [$pat: $got retry machines, want $want]"
+    n=$((n + 1)); traced "$pat"; rc=$?; got="$(grep -c 'site=retry' "$WORKDIR/trace")"
+    [ "$rc" = 0 ] && [ "$got" = "$want" ] || r_bad="$r_bad [$pat: rc $rc, $got retry machines, want $want]"
 done <<'EOF'
 .*&..	0
 .*&.*a.*	0
@@ -188,17 +189,24 @@ case "${SANFLAGS:-}" in
         ok "memory: 320 filters of 8,192 states each in under 200 MB"
     else bad "memory: 320 filters in under 200 MB: $(head -c 300 "$WORKDIR/many.err")"; fi ;;
 esac
-# The size warning of a DFA artifact names no unroll factor, which does nothing there.
-"$TIMEOUT_BIN" 60 "$PCREC" --features all,bool-ops --warn-emit-bytes=1000 -p rx -o "$WORKDIR/warn.c" --pattern 'a+&aa' 2>"$WORKDIR/warn.err"
-if grep -q 'warning: large artifact.*DFA tables' "$WORKDIR/warn.err" && ! grep -qi 'unroll' "$WORKDIR/warn.err"; then ok "warning: no unroll advice on a DFA artifact"
+# The size warning of a DFA artifact names no unroll factor, which does nothing there; `&` filters only where there is
+# one; and tables never, since behind a `^` the machine is code.
+warned() {   # $1 pattern, $2 the sentence the warning must hold
+    "$TIMEOUT_BIN" 60 "$PCREC" --features all,bool-ops --warn-emit-bytes=1000 -p rx -o "$WORKDIR/warn.c" --pattern "$1" 2>"$WORKDIR/warn.err" &&
+        grep -qF "over --warn-emit-bytes=1000. $2 See docs/spec/tuning.md" "$WORKDIR/warn.err"
+}
+if warned 'a+&aa' "The DFA grows with repeat counts, alternatives and '&' filters."; then ok "warning: a program with an & is told what its DFA grows with"
+else bad "warning: $(cat "$WORKDIR/warn.err")"; fi
+if warned '^a{20}' "The DFA grows with repeat counts and alternatives."; then ok "warning: a program without an & is told of no filters"
 else bad "warning: $(cat "$WORKDIR/warn.err")"; fi
 
 # ---- 4. a `.rxt` definition that holds an `&`, used by another pattern ----
-def_one() {   # $1 name, $2 caller, $3 definition, $4 the text after "target 'caller': "
+def_one() {   # $1 name, $2 caller, $3 definition, $4 the text after "target 'caller': ", $5 more options
     local d="$WORKDIR/def" got rc
     mkdir -p "$d"
     printf 'target = caller\n\npattern %s\nname caller\n\npattern %s\nname two\n' "$2" "$3" >"$d/$1.rxt"
-    got="$(cd "$d" && "$TIMEOUT_BIN" 60 "$PCREC" --features all,bool-ops "$1.rxt" -o "$1.c" 2>&1)"; rc=$?
+    # shellcheck disable=SC2086
+    got="$(cd "$d" && "$TIMEOUT_BIN" 60 "$PCREC" --features all,bool-ops ${5:-} "$1.rxt" -o "$1.c" 2>&1)"; rc=$?
     if [ "$rc" != 0 ] && [ "$got" = "pcrec: $1.rxt:3: target 'caller': $4" ]; then ok "definition: $1"
     else bad "definition: $1: rc $rc: $got"; fi
 }
@@ -225,6 +233,9 @@ def_one both_nested '(?&two)x&~(?:b&c)' 'a&~(?:b&c)' "'&' inside a filter of ano
 def_one own_first  'xxxxxx(?>a|ab)c(?&two)(?:a&a)' '(?>b|bc)c' "this atomic group needs the VM engine, which cannot run '&' (pattern offset 6)"
 def_one atomic     'xxxxxx(?&two)(?:a&a)' '(?>b|bc)c' "definition 'two' (atomic.rxt:6): this atomic group needs the VM engine, which cannot run '&' (pattern offset 0)"
 def_one vm_only    'x(?&two)(?:a&a)' '(z)\1' "definition 'two' (vm_only.rxt:6): \\1 needs the VM engine, which cannot run '&' (pattern offset 3)"
+ISLAND="'&' beside a word boundary over the Unicode word set is not supported yet; restrict the boundary's word set, as (?aW:\\b)"
+def_one island     '(?:a&a)(?&two)' 'xx\bz' "definition 'two' (island.rxt:6): $ISLAND (pattern offset 2)" '--ucp -e utf8'
+def_one island_own 'aaaa\b(?&two)(?:a&a)' '\bz' "$ISLAND (pattern offset 4)" '--ucp -e utf8'
 def_one empty      'x(?&two)' 'a&' "definition 'two' (empty.rxt:6): '&' has an empty operand; write (?:) for the empty text (pattern offset 2)"
 def_one tilde      'x(?&two)' 'a~' "definition 'two' (tilde.rxt:6): '~' stands only at the very start of an operand of '&', before any option setting; write \\~ for the character (pattern offset 1)"
 def_one complement 'x(?&two)' '~a' "definition 'two' (complement.rxt:6): '&' needs a part that matches text; every part here is a complement; for any text except B, write (?s:.*)&~B (pattern offset 0)"
@@ -248,8 +259,8 @@ fi
 "$TIMEOUT_BIN" 300 "$WORKDIR/resolver_check" >"$WORKDIR/resolver.out"; rc=$?
 grep -A1 '^FAIL' "$WORKDIR/resolver.out" >&2
 np="$(grep -c '^PASS' "$WORKDIR/resolver.out")"
-if [ "$rc" -eq 0 ] && [ "$np" -eq 48 ]; then ok "resolver: 32 trees, 9 refusals at their anchor, 5 records after the derivation, 2 counted costs"
-else bad "resolver: rc $rc, $np of 48 cases"; fi
+if [ "$rc" -eq 0 ] && [ "$np" -eq 49 ]; then ok "resolver: 33 trees, 9 refusals at their anchor, 5 records after the derivation, 2 counted costs"
+else bad "resolver: rc $rc, $np of 49 cases"; fi
 
 # ---- 6. the machines, then the emitted C, against libpcre2 and the definition: slices (the full runs are `make test-span-check`) ----
 for mode in slice emit-slice; do

@@ -5123,7 +5123,8 @@ struct Ctx {
      * and reverse are charged to one budget because they are both live at
      * once). This is the compile's dominant memory term and the one nothing
      * bounded — see PCREC_MAX_SUBSET_ELEMS in limits.h for the growth law and
-     * the number. Charged in src/ir/dfa.c's intern(). */
+     * the number. Charged through src/ir/dfa.c's `subset_charge` alone, which
+     * a checker's finished table also pays (`pcrec_subset_charge`). */
     long long            subset_elems;
     /* [CHECKERS] r162 (u2c3fix follow-up) THE CHECKER-READ COUNT: every
      * tuple-slot examination a closure's checker read makes (src/ir/dfa.c
@@ -9528,6 +9529,9 @@ Ast *pcrec_parse_body(Ctx *cx, AltInfo *info);
  * cannot express byte by byte, so that no all-byte DFA is exact? The first
  * such `A_CTX` (its `reg_at` is the diagnostic's offset), or NULL. */
 const Ast *pcrec_island_needed(Ctx *cx, const Ast *root);
+/* Does node `a`, an `A_CTX`, read a set this encoding cannot express byte by
+ * byte? The test `pcrec_island_needed` asks of every node (src/ir/nfa.c). */
+bool pcrec_island_node(const Ctx *cx, const Ast *a);
 /* [UCP] U3 the leftmost start anchor of `root` (`\G`, `^`, `\A`,
  * `(?m)^`: what `pcrec_nfa_has_bot` finds in an NFA), or NULL. Selection's
  * `island` row reads it (src/opt/select_engine.c). */

@@ -75,6 +75,7 @@ tilde	-	a&(?i)~b	6	'~' stands only at the very start of an operand of '&', befor
 10	-	(?![ab]&~a).	0	(?!...) needs the VM engine, which cannot run '&'
 10	-	(?<=xy)^(?:a&a)	0	(?<=...) needs the VM engine, which cannot run '&'
 10	--no-captures	(b(?1)?)(?:a&a)	2	(?1) needs the VM engine, which cannot run '&'
+10	--no-captures -fno-splice-calls	(ab)(?1)(?:a&a)	4	(?1) needs the VM engine, which cannot run '&'; write the group out where it is called
 11	-	(a)&a	0	captures need the VM engine, which cannot run '&'; pass --no-captures
 11	-	\d+&(\d)\d*	4	captures need the VM engine, which cannot run '&'; pass --no-captures
 11	-	(x)(?:a&a)	0	captures need the VM engine, which cannot run '&'; pass --no-captures

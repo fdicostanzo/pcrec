@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # S5086 (lane bool7d, 2026-12-23; docs/design/checkers/span_row.md, unit U7d) -- AN `&` PROGRAM OVER A DFA LIMIT IS TRIED AGAIN ON THE VM, which carries no filter.
 #
-# Detector: tests/bool_ops/run_bool_ops_tests.sh, the limits: the driver's invariant answers with an internal error.
+# Detector: tests/bool_ops/run_bool_ops_tests.sh, the limits: engine selection finds no engine left and answers with an internal error (`no engine can compile this pattern`), before the driver's own invariant could.
 SAB_ID="S5086-overflow-offered-the-vm"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="boolops"

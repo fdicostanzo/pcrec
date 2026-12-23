@@ -56,6 +56,7 @@ static const Case cases[] = {
     /* flattening */
     { "a&(?:b&~c)",         "{a&b&~c}", false },
     { "a&(?:~b&~c)&d",      "{a&~b&~c&d}", false },
+    { "a&(?:b&(?:c&~d))",   "{a&b&c&~d}", false },   /* a chain in a chain in a chain */
     { "~b&a",               "{a&~b}", false },
     /* two anchors on one edge: the second's empty text counts, the rewrite of it does not (it reads the summary first) */
     { "a$\\Z&a",             "{((a_)_)&a}", false },

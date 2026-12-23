@@ -4472,8 +4472,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (defo.warn_emit_bytes && emit_tot > defo.warn_emit_bytes) {
             char why[128];
             if (cx.job->fit.chosen == ENGM_DFA)
-                snprintf(why, sizeof why, "Most of it is DFA tables, which grow "
-                         "with repeat counts, alternatives and '&' filters. ");
+                /* true of a table machine and of one written as code */
+                snprintf(why, sizeof why, "The DFA grows with repeat counts%s. ",
+                         cx.nbools ? ", alternatives and '&' filters"
+                                   : " and alternatives");
             else
                 snprintf(why, sizeof why, "Unroll factor K=%d (%s); prefilter "
                          "language %s. ",

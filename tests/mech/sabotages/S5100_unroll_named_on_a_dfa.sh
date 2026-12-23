@@ -11,6 +11,6 @@ SAB_REACH_POP='tests/bool_ops/run_bool_ops_tests.sh|warn-emit-bytes=1000|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='            if (cx.job->fit.chosen == ENGM_DFA)
-                snprintf(why'
+                /* true of a table'
 SAB_AFTER='            if (0)
-                snprintf(why'
+                /* true of a table'

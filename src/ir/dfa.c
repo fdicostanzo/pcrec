@@ -327,13 +327,16 @@ static __attribute__((noreturn)) void refuse_states(Ctx *cx, const char *advice,
 }
 
 /* The table machines' state limit, which no option raises: on a program with
- * an `&` ([CHECKERS] U7d) only a smaller program helps. */
+ * an `&` ([CHECKERS] U7d) only a smaller program helps. The `&` need not be
+ * what the states go to, so the text does not say so (r309 F6). */
 static __attribute__((noreturn)) void refuse_table_states(Ctx *cx, const char *advice,
                                                           const DeclineArg *a)
 {
     if (cx->span)
-        pcrec_ctx_fail(cx, 0, "this '&' needs more than %lld DFA states; shorten "
-                       "a counted repeat or use fewer filters", a->limit);
+        pcrec_ctx_fail(cx, 0, "this pattern needs more than %lld DFA states, and "
+                       "a pattern with '&' has no other engine; shorten a "
+                       "counted repeat, use fewer filters, or match the part "
+                       "without '&' in a pattern of its own", a->limit);
     refuse_states(cx, advice, a);
 }
 
