@@ -8222,8 +8222,12 @@ static void vm_reach_back(Vm *v, int n, int ng)
  * only the rest is walked. Taking the walk back leaves every shorter stretch
  * whole, and a target taken out and put in again has no stretch until its own
  * walk ends. THE ORDER of the two lists therefore depends on what was asked
- * before; a reader sorts. Asked callees first, as both callers do, the last
- * walk is a callee's wherever the region calls one not reached before it. */
+ * before; a reader sorts. THE ORDER ASKED IN moves the cost and never the
+ * answer. `vm_plan_regions` and `vm_build_region_saves` ask in the call
+ * graph's callees-first order, a target's largest callee last (`cg_order`,
+ * src/opt/callgraph.c). `vm_splice_w` asks as sites are emitted, callers
+ * before callees; the save it writes for each slot pays for the walk, which
+ * the `regions` record does not count (it is printed before emission). */
 static void vm_reach(Vm *v, int i)
 {
     int nm, nc, n = 0, ng = 0;
@@ -8674,6 +8678,27 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
     return c;
 }
 
+/* Which targets a SPLICED one reaches, the spliced ones among them: one pass
+ * from the callers' end of the call graph's order, where every caller stands
+ * before its callees. A cycle is reached whole. */
+static const bool *vm_spliced_reach(Vm *v)
+{
+    bool *need = pcrec_arena_alloc(&v->cx->arena, (size_t)v->nregion * sizeof *need);
+    for (int i = 0; i < v->nregion; i++) need[i] = !v->rgn_emit[i];
+    int nm, nc;
+    for (int k = v->nregion - 1; k >= 0; k -= nm) {
+        const int *m = pcrec_callgraph_cycle(v->cg, pcrec_callgraph_order(v->cg, k), &nm);
+        bool in = false;
+        for (int x = 0; x < nm; x++) in = in || need[m[x]];
+        for (int x = 0; in && x < nm; x++) {
+            const int *c = pcrec_callgraph_callees(v->cg, m[x], &nc);
+            need[m[x]] = true;
+            for (int y = 0; y < nc; y++) need[c[y]] = true;
+        }
+    }
+    return need;
+}
+
 /* Decides, for every subroutine target, whether it still needs a shared emitted region, and readies the walk that answers what it reaches.
  *
  * [EP2-P2] THE REGION PLAN, lifted out of `pcrec_emit_vm` verbatim: which
@@ -8727,14 +8752,14 @@ static void vm_plan_regions(Vm *v)
     v->rgn_run = own.r;
     memset(v->in_grp, 0, zg * sizeof *v->in_grp);
 
-    /* The spliced targets' save blocks, all of them now: the linked targets
-     * between them are walked too, so that every walk goes on from a callee's
-     * (a pattern with no splice site asks nothing here). A spliced target is
-     * in no cycle, and one walk of a cycle serves its callers. */
-    bool any = false;
-    for (int i = 0; i < nt; i++) any = any || !v->rgn_emit[i];
-    for (int k = 0; any && k < nt; k++) {
+    /* The spliced targets' save blocks, all of them now. The linked targets a
+     * spliced one reaches are walked too, so that every walk goes on from a
+     * callee's; the others are not asked here. A spliced target is in no
+     * cycle, and one walk of a cycle serves its callers. */
+    const bool *need = vm_spliced_reach(v);
+    for (int k = 0; k < nt; k++) {
         const int i = pcrec_callgraph_order(v->cg, k);
+        if (!need[i]) continue;
         if (k && pcrec_callgraph_same_cycle(v->cg, pcrec_callgraph_order(v->cg, k - 1), i))
             continue;
         vm_reach(v, i);

@@ -8025,7 +8025,8 @@ bool        pcrec_callgraph_same_cycle(const struct CallGraph *cg, int i, int j)
 /* The targets of `i`'s cycle, `i` among them, and their count; `i` alone when
  * it is in none. */
 const int  *pcrec_callgraph_cycle(const struct CallGraph *cg, int i, int *n);
-/* The k-th target in callees-first order (cycles in any order inside). */
+/* The k-th target in callees-first order, a target's largest callee last
+ * (cycles in any order inside). */
 int         pcrec_callgraph_order(const struct CallGraph *cg, int k);
 /* Target `i`'s distinct direct callees, ascending, and their count. There is
  * no "i reaches j" table (it was targets squared, K151): a reader that needs
