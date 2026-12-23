@@ -29531,3 +29531,9 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - lane/landstack7 11989be4e = bool7e (with r316's fixes) + anafix2 + K232; 0 movers in 8,337 patterns; seven cloud runs.
 - K232: the cloud ubsan run of anafix2 found a sort of a null list in the compiler since 9555ab6ff (12-21). LESSON: a landing that touches src/ gets ubsan and asan cloud runs with its test run, not only when the lane's own work is about memory.
 - Lane k50harvest started; bool7efix accepted.
+
+### 2026-12-23 17:18 (session 163, continued)
+
+- **PAIR's fixes accepted** (lane/pairfix c0d2592de): main read the whole source diff (201 lines added over 21 files) against r313's rulings; the run choice is back on the summed rate and the witness is linear (12,308 / 24,598 / 49,176 loads at 4, 8, 16 KiB). No second round, as ruled. Before landing: its six cloud runs and the timing run.
+- **r314 ruled**, lane armbasefix started; K233 filed. **oom2** delivered (7fb941681), round r318 running.
+- **Disk (D226).** An estimate over all 174 scratch folders: 340 of 372 GB belong to finished work. Lane scratchprune builds the standing tool; the age prune and `wtprune --dir` delete by `rm -rf` on a variable today and move to its remover. Correction: main had told the owner that nothing removes such folders; the age prune does, after 3 days.
