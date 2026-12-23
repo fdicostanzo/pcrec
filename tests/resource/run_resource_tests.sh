@@ -1309,11 +1309,13 @@ echo "== [COVER-WALK-QUAD]/[KSET-QUAD] WALK WORK WITNESSES (states expanded, no 
 # literals give one subject each (reach proof S5055).
 walkwork_steps() {   # $1 walk, $2 pattern, $3 encoding (default byte) -> "n steps" of its first record
     # WALK_ARGS: more options. WALK_RC: the exit status the compile must have (a refusal is 1).
-    # WALK_IR=1: print the --emit-ir listing, which takes no -o.
+    # WALK_IR=1: print the --emit-ir listing, which takes no -o. WALK_SAYS: text the compile must print
+    # (a refusal by an internal error is a refusal too).
     local wlog="$WORKDIR/walkwork.log" rc=0 out=(-o "$WORKDIR/walkwork.c")
     [ -z "${WALK_IR:-}" ] || out=(--emit-ir)
     PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -e "${3:-byte}" ${WALK_ARGS:-} "${out[@]}" --pattern "$2" > "$wlog" 2>&1 || rc=$?   # [K37]: the wrapper IS the bound, on ONE line with the binary
     [ "$rc" = "${WALK_RC:-0}" ] || { echo "rc$rc 0"; return; }
+    [ -z "${WALK_SAYS:-}" ] || grep -qF -- "$WALK_SAYS" "$wlog" || { echo "no-'${WALK_SAYS// /-}' 0"; return; }
     awk -F'\t' -v w="$1" '$1 == "WALKWORK" && $2 == w { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$wlog"
 }
 walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N, $6 steps allowed per state (default WALK_CAP, 3), $7 encoding
@@ -1648,6 +1650,62 @@ name_inside() { printf '(?J)(z)(?:q%s){0}b' "$(walkwork_rep '(?<a>x\k<a>)' "$1")
 walkwork_case possess 'N groups of one name, each refers to it' 500 "$(name_inside 500)" "$(name_inside 1000)" 6
 walkwork_case refread 'N references to a name of N groups' 500 "$(name_shared 500)" "$(name_shared 1000)" 2
 walkwork_case discharge 'N possessive repeats' 500 "(z)(?:q$(walkwork_rep '(a++c)' 500)){0}b" "(z)(?:q$(walkwork_rep '(a++c)' 1000)){0}b" 8
+# What a called group reaches (K219; src/gen/emit_vm.c, `vm_reach`): n = the
+# targets, steps = targets, groups and calls looked at, 5 to 13 a target. Each
+# target goes on from a callee's walk; the shapes are refused as too large to
+# emit, after the walk, and must be refused for that. `down`: walked from
+# nothing at each target (S5126), or its sums taken over the whole walk again
+# (S5128). `cycles`: a chain of
+# cycles of two, whose next one is called by the member that is not asked
+# (S5127). `linked and inlined`: the two kinds in turn, for the save lists
+# (S5129) and for the inlined calls' blocks (S5132). `one head`: N/2 groups
+# that all call the head of a chain, the walk taken back at each (S5171: only
+# the whole last walk is gone on from). THE ORDER THEY ARE ASKED IN is the call
+# graph's (`cg_order`, src/opt/callgraph.c). `helper of a helper`: each link of a
+# chain calls the next and then a helper of its own, written after the chain,
+# which calls another; a target's largest callee comes last (S5172), and it is
+# met from its callers (S5173). `own helper` is the same with a helper that
+# calls nothing, the shape review r310 found; either rule of the order holds it.
+# `callers with a helper`: callers of one chain, a helper each, so what calls
+# nothing comes first (S5174). `one shared helper`: the longer of two callees'
+# walks is gone on from (S5175). `one large cycle`, called by an inlined group:
+# a cycle is asked once, for the inlined calls' blocks (S5176) and for the save
+# lists (S5177). `an inlined group apart`: linked groups no inlined one reaches
+# are walked for the save lists only, 6 a target (S5178).
+reach_shape() { python3 -I -c '
+import sys
+shape, n = sys.argv[1], int(sys.argv[2])
+m = n // 2
+b, use = {
+  "down":   lambda: ("".join("(?<g%d>a(?&g%d))" % (i, i + 1) for i in range(n)) + "(?<g%d>b)" % n, "(?&g0)"),
+  "cycles": lambda: ("".join("(?<a%d>x(?&b%d)?(?&a%d)?)(?<b%d>y(?&a%d)?)" % (i, i, i + 1, i, i) for i in range(m)) + "(?<a%d>z)" % m, "(?&a0)"),
+  "turns":  lambda: ("".join("(?<x%d>(?&c%d))(?<c%d>a(?&c%d)?b(?&x%d)?)" % (i, i, i, i, i + 1) for i in range(m)) + "(?<x%d>z)" % m, "(?&x0)"),
+  "head":   lambda: ("".join("(?<g%d>a(?&g%d))" % (i, i + 1) for i in range(m)) + "(?<g%d>b)" % m + "".join("(?<x%d>c+d+(?&g0)d*)" % i for i in range(m)), "".join("(?&x%d)" % i for i in range(m))),
+  "own":    lambda: ("".join("(?<g%d>a(?&g%d)(?&h%d))" % (i, i + 1, i) for i in range(m)) + "(?<g%d>b)" % m + "".join("(?<h%d>c)" % i for i in range(m)), "(?&g0)"),
+  "own2":   lambda: ("".join("(?<g%d>a(?&g%d)(?&h%d))" % (i, i + 1, i) for i in range(m)) + "(?<g%d>b)" % m + "".join("(?<h%d>c(?&k%d))" % (i, i) for i in range(m)) + "".join("(?<k%d>d)" % i for i in range(m)), "(?&g0)"),
+  "callers": lambda: ("".join("(?<g%d>a(?&g%d))" % (i, i + 1) for i in range(m)) + "(?<g%d>b)" % m + "".join("(?<x%d>c(?&g0)(?&h%d))" % (i, i) for i in range(m)) + "".join("(?<h%d>d)" % i for i in range(m)), "".join("(?&x%d)" % i for i in range(m))),
+  "shared": lambda: ("".join("(?<g%d>a(?&g%d)(?&h))" % (i, i + 1) for i in range(n)) + "(?<g%d>b)(?<h>c)" % n, "(?&g0)"),
+  "ring":   lambda: ("".join("(?<g%d>a(?&g%d)?)" % (i, (i + 1) % n) for i in range(n)) + "(?<x>c(?&g0))", "(?&x)"),
+  "apart":  lambda: ("".join("(?<g%d>a(?&g%d)?(?&g%d))" % (i, i, i + 1) for i in range(n)) + "(?<g%d>b(?&g%d)?)(?<z>c)" % (n, n), "(?&g0)(?&z)"),
+}[shape]()
+print("(?(DEFINE)" + b + ")" + use, end="")' "$1" "$2"; }
+WALK_RC=1 WALK_SAYS='pattern too large'
+walkwork_case regions 'a chain down' 400 "$(reach_shape down 400)" "$(reach_shape down 800)" 12
+walkwork_case regions 'a chain of cycles' 400 "$(reach_shape cycles 400)" "$(reach_shape cycles 800)" 12
+walkwork_case regions 'linked and inlined in turn' 400 "$(reach_shape turns 400)" "$(reach_shape turns 800)" 12
+walkwork_case regions 'many callers of one head' 400 "$(reach_shape head 400)" "$(reach_shape head 800)" 12
+walkwork_case regions 'a chain, each with its own helper' 400 "$(reach_shape own 400)" "$(reach_shape own 800)" 12
+walkwork_case regions 'a chain, each with a helper of a helper' 400 "$(reach_shape own2 400)" "$(reach_shape own2 800)" 14
+walkwork_case regions 'callers of one head, a helper each' 400 "$(reach_shape callers 400)" "$(reach_shape callers 800)" 12
+walkwork_case regions 'a chain with one shared helper' 400 "$(reach_shape shared 400)" "$(reach_shape shared 800)" 14
+walkwork_case regions 'one large cycle' 400 "$(reach_shape ring 400)" "$(reach_shape ring 800)" 12
+walkwork_case regions 'linked groups, an inlined group apart' 400 "$(reach_shape apart 400)" "$(reach_shape apart 800)" 8
+WALK_RC= WALK_SAYS=
+# The listing's group rows: n = groups, steps = events of the program read to
+# say which are written (all of them for each group: S5133).
+WALK_ARGS='--features all --engine=vm' WALK_IR=1
+walkwork_case listset 'N groups, --emit-ir' 200 "$(walkwork_rep '(a|bc)' 200)" "$(walkwork_rep '(a|bc)' 400)" 40
+WALK_ARGS= WALK_IR=
 WALK_ARGS=
 work_source() {   # $1 shape, $2 n, $3 directory: writes the files, prints the operands, one a line
     python3 -I -c '

@@ -118,10 +118,12 @@ struct CallGraph {
      * chain of n calls has n edges (K151, K164). */
     int         *eoff, *edst, *emul;
     /* THE CONDENSATION: every target index component by component, CALLEES
-     * FIRST (Tarjan's order), and `cyc[i]`: is target i in a cycle. Whatever
-     * needs a callee settled before its caller walks `order[]` once. */
+     * FIRST, a target's largest callee last (`cg_order`), and `cyc[i]`: is
+     * target i in a cycle. Whatever needs a callee settled before its caller
+     * walks `order[]` once. */
     int         *order;
     int         *comp;        /* i's component */
+    const int   *coff;        /* component c: order[coff[c] .. coff[c + 1]) */
     bool        *cyc;
     /* [DD-14 wave G] `splice[i]`: may every call site naming target i be
      * emitted INLINE (design §6.3)? The decision is PER TARGET rather than
@@ -1009,6 +1011,85 @@ static void cg_sites(void *ud, const Ast *a)
     if (i >= 0) s->cg->sites[s->fill[i]++] = (Ast *)a;
 }
 
+/* One callee and the longest call chain below it, for sorting a row. */
+typedef struct { int depth, i; } CgCallee;
+
+/* qsort order: the shorter chain first, ties by target index. */
+static int cg_callee_cmp(const void *pa, const void *pb)
+{
+    const CgCallee *a = pa, *b = pb;
+    if (a->depth != b->depth) return a->depth < b->depth ? -1 : 1;
+    return (a->i > b->i) - (a->i < b->i);
+}
+
+/* Fills `order`, `comp`, `coff` and `cyc`: callees first, and among a
+ * target's callees the one with the longest call chain below it LAST.
+ *
+ * Any callees-first order gives right answers; this one is for the emitter's
+ * closure walk (`vm_reach`), which goes on from the target it was asked just
+ * before (K219): with a small helper between two links of a chain it walked
+ * the whole chain again at every link. The chain's length stands for the size
+ * of what a callee reaches, which has no known linear count; a cycle counts
+ * all its targets.
+ *
+ * It is a second condensation, over the same calls with each row sorted
+ * (target i is node i + 1) and a node 0 that calls every target: first those
+ * that call nothing, so that one caller's own helper never comes between two
+ * callers of a chain, then the rest from the callers' end, so that a target is
+ * met through its callers. Linear but for the sort of the rows. */
+static void cg_order(Ctx *cx, struct CallGraph *cg, const CgLoop *first)
+{
+    const int n = cg->ntarget, ne = cg->eoff[n];
+    const size_t nn = (size_t)n;
+    int *depth = pcrec_arena_alloc(&cx->arena, nn * sizeof *depth);
+    memset(depth, 0, nn * sizeof *depth);
+    for (int c = 0; c < first->ncomp; c++) {
+        const int b = first->coff[c], e = first->coff[c + 1];
+        int d = 0;      /* a callee in this same cycle still reads 0 */
+        for (int k = b; k < e; k++)
+            for (int x = cg->eoff[first->comp[k]]; x < cg->eoff[first->comp[k] + 1]; x++)
+                if (depth[cg->edst[x]] > d) d = depth[cg->edst[x]];
+        for (int k = b; k < e; k++) depth[first->comp[k]] = d + (e - b);
+    }
+
+    int *eoff = pcrec_arena_alloc(&cx->arena, (nn + 2) * sizeof *eoff);
+    int *edst = pcrec_arena_alloc(&cx->arena, (nn + (size_t)ne) * sizeof *edst);
+    CgCallee *row = pcrec_arena_alloc(&cx->arena, nn * sizeof *row);
+    int m = 0;
+    eoff[0] = 0;
+    for (int k = 0; k < n; k++) {
+        const int i = first->comp[k];
+        if (cg->eoff[i] == cg->eoff[i + 1]) edst[m++] = i + 1;
+    }
+    for (int k = n - 1; k >= 0; k--) {
+        const int i = first->comp[k];
+        if (cg->eoff[i] != cg->eoff[i + 1]) edst[m++] = i + 1;
+    }
+    for (int i = 0; i < n; i++) {
+        int nc = 0;
+        eoff[i + 1] = m;
+        for (int x = cg->eoff[i]; x < cg->eoff[i + 1]; x++)
+            row[nc++] = (CgCallee){ depth[cg->edst[x]], cg->edst[x] };
+        if (nc > 1) qsort(row, (size_t)nc, sizeof *row, cg_callee_cmp);
+        for (int x = 0; x < nc; x++) edst[m++] = row[x].i + 1;
+    }
+    eoff[n + 1] = m;
+
+    int *order = pcrec_arena_alloc(&cx->arena, (nn + 1) * sizeof *order);
+    int *coff  = pcrec_arena_alloc(&cx->arena, (nn + 2) * sizeof *coff);
+    const int ncomp = pcrec_scc(cx, n + 1, eoff, edst, order, coff) - 1;
+    cg->comp = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->comp);
+    cg->cyc  = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->cyc);
+    for (int c = 0; c < ncomp; c++)     /* node 0 is the last, alone */
+        for (int k = coff[c]; k < coff[c + 1]; k++) {
+            const int i = --order[k];
+            cg->comp[i] = c;
+            cg->cyc[i] = coff[c + 1] - coff[c] > 1 || cg_self_edge(first, i);
+        }
+    cg->order = order;
+    cg->coff  = coff;
+}
+
 /* Builds the group table (`cx->grouptab`, NULL when the pattern has neither a
  * call nor a deferred lookbehind) and `cx->callgraph` (NULL for a call-free
  * pattern, which is what keeps such a compile byte-identical to one built
@@ -1104,16 +1185,7 @@ void pcrec_callgraph_build(Ctx *cx, Ast *root)
         cg_build_edges(cx, cg);
         CgLoop l = { .cx = cx, .nrow = n, .eoff = cg->eoff, .edst = cg->edst };
         cg_condense(&l);
-        cg->order = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->order);
-        cg->comp  = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->comp);
-        cg->cyc   = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->cyc);
-        memcpy(cg->order, l.comp, nn * sizeof *cg->order);
-        for (int c = 0; c < l.ncomp; c++)
-            for (int k = l.coff[c]; k < l.coff[c + 1]; k++) {
-                cg->comp[l.comp[k]] = c;
-                cg->cyc[l.comp[k]] = l.coff[c + 1] - l.coff[c] > 1 ||
-                                     cg_self_edge(&l, l.comp[k]);
-            }
+        cg_order(cx, cg, &l);
         cx->callgraph = cg;
 
         /* ---- [DD-14 wave G] THE LINKAGE (design §6.3) --------------------
@@ -1223,6 +1295,15 @@ bool pcrec_callgraph_cyclic(const struct CallGraph *cg, int i)
 bool pcrec_callgraph_same_cycle(const struct CallGraph *cg, int i, int j)
 {
     return cg->comp[i] == cg->comp[j];
+}
+
+/* Target i's cycle, as a stretch of the order (i alone if it is in none); the
+ * count into `*n`. */
+const int *pcrec_callgraph_cycle(const struct CallGraph *cg, int i, int *n)
+{
+    const int c = cg->comp[i];
+    *n = cg->coff[c + 1] - cg->coff[c];
+    return cg->order + cg->coff[c];
 }
 
 /* The k-th target of the callees-first order. */
