@@ -1464,6 +1464,35 @@ if [ "$frag_got" = "24 files in 6 reads, 61 edges" ]; then
 else
     bad "[WALKWORK] fragments: $frag_got, expected 24 files in 6 reads, 61 edges"
 fi
+# A LONG CHAIN OF FILES IS NOT A C STACK DEPTH (K218): 4,000 files, each naming
+# the next, under a 1 MB stack. `lib` and `include` build; the third asks the
+# reach graph for the chain to the last fragment's code, which is unpinned. Each
+# was one C frame per file: SIGSEGV from 1,000 to 2,000 files at 1 MB, 12,000 to
+# 16,000 at 8 MB. Restored: S5084 (the `lib` walk).
+chain_case() {   # $1 label, $2 expected text, $3... pcrec arguments
+    local label="$1" want="$2" rc=0; shift 2
+    (ulimit -s 1024; exec "$ROOT_DIR/scripts/watchdog" -l "filechain" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" --features all "$@") > "$WORKDIR/chain.log" 2>&1 || rc=$?
+    if [ "$rc" -le 1 ] && grep -qF -- "$want" "$WORKDIR/chain.log"; then
+        ok "[K218] $label: 4,000 files under a 1 MB stack"
+    else
+        bad "[K218] $label: exit $rc, no '$want' (first line: $(head -c 200 "$WORKDIR/chain.log" | head -1))"
+    fi
+}
+for kind in lib include; do
+    mkdir -p "$WORKDIR/chain_$kind"
+    python3 -I -c '
+import sys
+d, kind, n = sys.argv[1], sys.argv[2], 4000
+for i in range(n):
+    link = "%s \"f%d.rxt\"\n" % (kind, i + 1) if i + 1 < n else ""
+    block = "pattern a\nname d%d\n" % i if kind == "lib" else "pattern a(?C`c: return RX_PASS;`)\n"
+    open("%s/f%d.rxt" % (d, i), "w").write(link + "\n" + block)
+body = "(?&d%d)" % (n - 1) if kind == "lib" else "a"
+open(d + "/e.rxt", "w").write("%s \"f0.rxt\"\ntarget t = d\n\npattern %s\nname d\n" % (kind, body))' "$WORKDIR/chain_$kind" "$kind"
+    chain_case "a chain of $kind lines" 't_search(' -o - "$WORKDIR/chain_$kind/e.rxt"
+done
+chain_case "the trust search along a chain of include lines" 'carries no sha256 pin' --allow-code=c -p rx -o - \
+    --include-block "$WORKDIR/chain_include/f3999.rxt:2" "$WORKDIR/chain_include/e.rxt"
 # The rules the resolution keeps, each against what it gave before the index:
 # the nesting limit of `config ... from`,
 # binding order and delivered slots, and the three refusals of a name.

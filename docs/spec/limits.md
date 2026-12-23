@@ -179,7 +179,7 @@ char *pcrec_limits_tsv(void);   /* lib/pcrec.h; caller frees with free() */
 
 - <a id="s3-5-p2"></a>[3.5¶2] A `config` name, a `target` prefix and a `target` definition name are each at most 127 bytes. Crossing it reports a diagnostic that names the cap (for example `'config' name is too long (N bytes, max 127)`), not the "needs a name" message a missing name gets. A `with`/`from` list element has no cap of its own.
 - <a id="s3-5-p3"></a>[3.5¶3] `config … from` nests at most 64 deep before it is refused, naming the construct.
-- <a id="s3-5-p4"></a>[3.5¶4] The whole file is read into memory with no size cap; a source file is authored, not received from an untrusted caller.
+- <a id="s3-5-p4"></a>[3.5¶4] The whole file is read into memory with no size cap; a source file is authored, not received from an untrusted caller. A chain of `lib` or `include` files has no length limit either: memory grows with the files read (about 13 KB a file) and the C stack does not.
 - <a id="s3-5-p5"></a>[3.5¶5] `pcrec_error.msg` is 256 bytes. The diagnostic's `file:line:` prefix is composed first, so a long sentence truncates in the direction that keeps the file and line.
 
 <a id="s3-6"></a>

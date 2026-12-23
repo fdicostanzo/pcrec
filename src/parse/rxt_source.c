@@ -4488,11 +4488,9 @@ typedef struct {
     RxtSource          *root;     /* owns the arena and the kid list      */
     const char *const  *dirs;
     size_t              ndirs;
-    const char        **seen;     /* resolved paths already read          */
-    PcrecNames          seen_at;  /* those paths, indexed                 */
+    PcrecNames          seen_at;  /* resolved paths already read          */
     PcrecNames          def_at;   /* definition name -> index in `defs`   */
     PcrecNames          digest_at; /* a read file's real path -> its digest */
-    size_t              nseen, seencap;
     RxtDef             *defs;
     size_t              ndefs, defcap;
     RxtReach           *reach;    /* [INLINE-C] stage 3: the `lib` edges  */
@@ -4595,56 +4593,53 @@ int pcrec_rxt_reach_verify(const RxtReach *g, pcrec_error *err)
     return 0;
 }
 
-/* One step of the chain search from node `at` towards `want`, in edge
- * (declaration) order. `first` is the first unpinned edge on the chain so
- * far (NULL: none yet); with `need_unpinned` only a chain holding one ends
- * the search. The chain is written to `path` (`*depth` edges deep, `max`
- * room) as it is walked. `seen[2i + t]` marks edge i taken in taint state
- * t, which bounds the walk at twice the edge count and terminates a cycle.
- * Returns the chain's first unpinned edge when `need_unpinned`, else the
- * chain's last edge; NULL when no such chain exists. */
-static const RxtReachEdge *reach_dfs(const RxtReach *g, const char *at,
-                                     const RxtReachEdge *first,
-                                     const char *want, bool need_unpinned,
-                                     unsigned char *seen,
-                                     const RxtReachEdge **path, size_t max,
-                                     size_t *depth)
-{
-    for (size_t i = 0; i < g->n; i++) {
-        const RxtReachEdge *e = &g->e[i];
-        if (strcmp(e->from_real, at) != 0) continue;
-        const RxtReachEdge *f = first ? first : e->pin ? NULL : e;
-        unsigned char *mark = &seen[2 * i + (f != NULL)];
-        if (*mark) continue;
-        *mark = 1;
-        const size_t d = *depth;
-        if (d < max) path[d] = e;
-        *depth = d + 1;
-        if (!strcmp(e->to_real, want) && (f || !need_unpinned))
-            return need_unpinned ? f : e;
-        const RxtReachEdge *hit = reach_dfs(g, e->to_real, f, want,
-                                            need_unpinned, seen, path, max,
-                                            depth);
-        if (hit) return hit;
-        *depth = d;
-    }
-    return NULL;
-}
+/* One node of the chain search: its real path, the next edge to look at, and
+ * the first unpinned edge on the chain to it (NULL: none). */
+typedef struct {
+    const char         *at;
+    size_t              i;
+    const RxtReachEdge *first;
+} ReachAt;
 
-/* The chain search's entry: `want`'s first chain from the root, or its
- * first chain holding an unpinned line (`need_unpinned`), into `path`.
- * `*oom` is set when the search could not run. */
+/* The chain search from the root to `want`, depth first in edge (declaration)
+ * order: the first chain, or the first holding an unpinned line
+ * (`need_unpinned`). The chain goes to `path` (`*depth` edges deep, `max`
+ * room). `seen[2i + t]` marks edge i taken with (t = 1) or without an
+ * unpinned line before or on it, which bounds the walk and its stack at twice
+ * the edge count and terminates a cycle. Returns the chain's first unpinned
+ * edge when `need_unpinned`, else its last edge; NULL when there is no such
+ * chain, or when the search could not run (`*oom`). */
 static const RxtReachEdge *reach_search(const RxtReach *g, const char *want,
                                         bool need_unpinned,
                                         const RxtReachEdge **path, size_t max,
                                         size_t *depth, bool *oom)
 {
-    *depth = 0;
     unsigned char *seen = calloc(2 * g->n + 1, 1);
-    *oom = !seen;
-    if (!seen) return NULL;
-    const RxtReachEdge *hit = reach_dfs(g, g->root_real, NULL, want,
-                                        need_unpinned, seen, path, max, depth);
+    ReachAt *st = malloc((2 * g->n + 1) * sizeof *st);
+    const RxtReachEdge *hit = NULL;
+    *depth = 0;
+    *oom = !seen || !st;
+    size_t n = 0;                          /* nodes on the stack */
+    if (!*oom) st[n++] = (ReachAt){ g->root_real, 0, NULL };
+    while (n && !hit) {
+        ReachAt *t = &st[n - 1];
+        if (t->i == g->n) { n--; continue; }
+        const size_t i = t->i++;
+        const RxtReachEdge *e = &g->e[i];
+        if (strcmp(e->from_real, t->at) != 0) continue;
+        const RxtReachEdge *f = t->first ? t->first : e->pin ? NULL : e;
+        unsigned char *mark = &seen[2 * i + (f != NULL)];
+        if (*mark) continue;
+        *mark = 1;
+        if (n - 1 < max) path[n - 1] = e;
+        if (!strcmp(e->to_real, want) && (f || !need_unpinned)) {
+            hit = need_unpinned ? f : e;
+            *depth = n;
+        } else {
+            st[n++] = (ReachAt){ e->to_real, 0, f };
+        }
+    }
+    free(st);
     free(seen);
     return hit;
 }
@@ -4698,15 +4693,13 @@ static const char *lib_resolve(RxtClosure *cl, const char *own,
     return lib_find(&cl->root->arena, own, cl->dirs, cl->ndirs, ref);
 }
 
-/* True iff `path` is already in the lib-closure's visited set `cl->seen`
+/* True iff `path` is already in the lib-closure's visited set `cl->seen_at`
  * (keyed on the RESOLVED path, so a diamond reads a shared library once -- see
  * the comment above). */
 static int closure_seen(RxtClosure *cl, const char *path)
 {
     return pcrec_names_get(&cl->seen_at, path, strlen(path), NULL) != SIZE_MAX;
 }
-
-static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath);
 
 /* A `lib` row's reference, unquoted; NULL when the row is a store
  * reference (which is refused by the caller, in its own words). */
@@ -4718,27 +4711,15 @@ static const char *lib_ref_text(Arena *a, const char *value)
     return value;
 }
 
-/* Loads and walks `s` (already resolved to `respath`) into `cl`'s LIBRARY
- * CLOSURE: records `s` as a kid of `cl->root`, records every readable `lib`
- * reference `s` names, and recurses into each — a fixpoint over the
- * `lib`-reaches-`lib` graph, keyed on the RESOLVED PATH so a diamond is
- * read once and a cycle terminates (`closure_seen`). Returns nonzero on the
- * first unreadable/malformed child, which `err` already names. */
-static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
+/* Adds `s`, read as `respath`, to the visited set, and its named blocks to the
+ * definitions. -1 with the refusal raised on a name declared twice or a bad
+ * flag letter. */
+static int closure_enter(RxtClosure *cl, RxtSource *s, const char *respath)
 {
-    if (closure_seen(cl, respath)) return 0;
-    if (cl->nseen == cl->seencap) {
-        size_t nc = cl->seencap ? cl->seencap * 2 : 8;
-        const char **nv = pcrec_arena_alloc(&cl->root->arena, nc * sizeof *nv);
-        for (size_t i = 0; i < cl->nseen; i++) nv[i] = cl->seen[i];
-        cl->seen = nv; cl->seencap = nc;
-    }
-    cl->seen[cl->nseen++] = respath;
     pcrec_names_add(&cl->root->arena, &cl->seen_at, respath, strlen(respath), 0);
 
     RxtP fp = *cl->p;
     fp.path = s->path;
-    const char *sreal = reach_real(&cl->root->arena, s->path);
 
     /* [INLINE-C] stage 3 this file's `code-header` lines, which go with any
      * code segment one of its definitions contributes (inline_c.md §3.3). */
@@ -4800,17 +4781,35 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         d->line = r->line;
         d->col = r->col;
         d->esc = r->esc;
-        d->file_real = sreal;
+        d->file_real = s->real;
         d->code_headers = hdrs;
         d->ncode_headers = nhdr;
     }
 
-    /* Then its `lib` rows, in declaration order, depth first. */
-    const char *own = path_dir(&s->arena, s->path);
-    for (size_t i = 0; i < s->nrows; i++) {
-        const RxtRow *r = &s->rows[i];
+    return 0;
+}
+
+/* Reads the LIBRARY CLOSURE of `s`, itself read as `respath`: each file's
+ * named blocks, then its `lib` lines in declaration order, depth first — a
+ * fixpoint over the
+ * `lib`-reaches-`lib` graph, keyed on the RESOLVED PATH so a diamond is read
+ * once and a cycle terminates (`closure_seen`). The files read become the
+ * root's kids. The stack is `up`/`cur` in the sources, so the length of a
+ * chain of files is not a C stack depth ([K218]). Returns nonzero on the
+ * first unreadable/malformed child, which `err` already names. */
+static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
+{
+    if (closure_enter(cl, s, respath) != 0) return -1;
+    s->up = NULL;
+    s->cur = 0;
+    while (s) {
+        if (s->cur == s->nrows) { s = s->up; continue; }
+        const RxtRow *r = &s->rows[s->cur++];
         if (r->kind != RXT_DECL_LIB || !r->value) continue;
         if (r->value[0] == '<') continue;      /* refused by the caller */
+        RxtP fp = *cl->p;
+        fp.path = s->path;
+        const char *own = path_dir(&s->arena, s->path);
         const char *ref = lib_ref_text(&cl->root->arena, r->value);
         const char *rp = lib_resolve(cl, own, ref);
         if (!rp) continue;                     /* refused by the caller */
@@ -4818,7 +4817,7 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
          * read included: the every-chain rule (T7) is about the lines that
          * reach a file, not the one read of it. */
         const char *rreal = reach_real(&cl->root->arena, rp);
-        RxtReachEdge le = { s->path, sreal, r->line, "lib", r->pin, r->value, rreal,
+        RxtReachEdge le = { s->path, s->real, r->line, "lib", r->pin, r->value, rreal,
                             closure_digest(cl, rreal), NULL };
         if (closure_seen(cl, rp)) {
             reach_add(&cl->root->arena, cl->reach, &le);
@@ -4845,7 +4844,10 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         closure_read(cl, rreal, kid->sha256);
         reach_add(&cl->root->arena, cl->reach, &le);
         reach_includes(&cl->root->arena, cl->reach, kid);
-        if (closure_walk(cl, kid, rp) != 0) return -1;
+        if (closure_enter(cl, kid, rp) != 0) return -1;
+        kid->up = s;
+        kid->cur = 0;
+        s = kid;
     }
     return 0;
 }
