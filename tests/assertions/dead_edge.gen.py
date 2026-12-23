@@ -31,6 +31,7 @@ BLOCKS = [
  dict(c='ANCHORED: the match-at-a-position entry (a corpus pattern).',
       p='[^a]{1,3}?(?:(?<!\\w)|)\\w', f='classes,lookaround', po=1, s=['bbbb', '----', '---a', '-----a', 'b', (1, '----a')]),
  dict(c='', p='a{1,3}[^a]', s=['aaaa', 'aaab', 'aaaab', 'aaa', (1, 'aaaa'), (1, 'aaaab')]),
+ dict(c='', p='a{0,3}[^a]', s=['aaaax', 'aaax', 'aaaa', (1, 'aaaaax')]),
  dict(c='THE LANDMARK WALK: its verify run holds the edge.',
       p='\\w+@a{1,3}[^a]', f='classes', s=AT, mg=['x@aaaa x@ab x@aab']),
  dict(c='THE FIND-ALL RETRY after an empty match holds one, and so does the forward scan.',

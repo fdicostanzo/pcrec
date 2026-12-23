@@ -102,8 +102,8 @@ the arm asserting its own non-vacuity rather than assuming it.
   dead start off its own emitted seed table; `_match`/`_match_caps` answers
   against python3 `re` cells; and an `-fsanitize=address` arm, skipped loudly
   where the compiler cannot build one. Red in both arms on the unfixed
-  compiler (measured). A fourth witness, `a{1,3}[^a]`, reaches the
-  dead state inside the loop instead (K224: a counted run that fills).
+  compiler (measured). `a{1,3}[^a]` and `a{0,3}[^a]`
+  reach the dead state inside the loop instead (K224: a counted run that fills).
 
 ## Where it runs
 
