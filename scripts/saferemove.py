@@ -13,7 +13,7 @@ What remains open: between the re-check and the unlink of ONE file there is no l
 
 Command line, for wtprune only:  saferemove.py --worktrees-dir REPO/worktrees NAME
 """
-import errno, gzip, json, os, re, stat, sys, time
+import errno, gzip, json, os, re, stat, sys, time, zlib
 
 NAME = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]*\Z')    # a candidate's name: one plain component
 DIRF = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -60,6 +60,8 @@ def open_root(path):
 
 def mounts_under(path):
     """Mount points at or below path (a bind mount shows the same device number, so st_dev alone is not enough)."""
+    if sys.platform != 'linux':
+        return []    # no bind mounts there; the device number tells
     with open('/proc/self/mountinfo', encoding='utf8', errors='surrogateescape') as f:
         pts = [re.sub(r'\\([0-7]{3})', lambda m: chr(int(m[1], 8)), l.split(' ')[4]) for l in f]
     if '/' not in pts:
@@ -184,7 +186,10 @@ class ListFile:
         """(units, entries); raises when the list is not whole."""
         fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=dfd)
         with os.fdopen(fd, 'rb') as raw, gzip.GzipFile(fileobj=raw) as z:
-            rows = [json.loads(l) for l in z]
+            try:
+                rows = [json.loads(l) for l in z]
+            except (OSError, EOFError, ValueError, zlib.error) as x:
+                raise Refused('the list %s cannot be read: %s' % (name, x))
         end = rows.pop() if rows else None
         if not isinstance(end, dict) or end['n'] != len(rows):
             raise Refused('the list %s is not whole' % name)
@@ -277,8 +282,9 @@ def remove(dfd, top, unit, entries, moved=False):
 
 
 def forget(run_fd, names, subdir):
-    """Drop a finished run's own files: its lists, by name, and its holding directory, which must be empty."""
-    os.rmdir(subdir, dir_fd=run_fd)
+    """Drop a finished run's own files: its holding directory, which must be empty (rmdir fails if not), then its lists."""
+    if there(run_fd, subdir) is not None:
+        os.rmdir(subdir, dir_fd=run_fd)
     for n in names:
         os.unlink(n, dir_fd=run_fd)
 

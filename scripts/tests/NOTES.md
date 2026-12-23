@@ -19,3 +19,8 @@ Per-test detail moved out of CLAUDE.md.
   (the check removed: it never recovers); a live job in running/ blocks the
   re-exec until it is gone (the guard removed and the check hoisted above
   recover: it re-execs mid-job).
+
+## The clean-up tools (D226, 2026-12-23, lane scratchprune)
+
+- **scratchprune.test** — scripts/scratchprune + saferemove.py; `scratchprune_cases.py` holds the attacks (each on a marked test root, a `precious` tree compared after it) and the planted faults, one per safety rule, all of which must go red. It also refuses `rm -r`, or `rm` on a bare variable, in tmpdir.sh, wtprune, scratchprune and saferemove.py.
+- **tmpdir.sh.test** — the root's definition, and that the prune reaches scratchprune's age rule; **wipe.py** — how these two tests drop their own directories.

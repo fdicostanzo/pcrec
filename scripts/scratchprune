@@ -151,7 +151,10 @@ class World:
 
     @functools.cached_property
     def worktrees(self):
-        return [os.path.realpath(l[9:]) for l in self.git('worktree', 'list', '--porcelain', '-z').split('\0') if l.startswith('worktree ')]
+        out = [os.path.realpath(l[9:]) for l in self.git('worktree', 'list', '--porcelain', '-z').split('\0') if l.startswith('worktree ')]
+        if self.repo not in out:
+            raise Refused('git does not name its own main checkout')
+        return out
 
     @functools.cached_property
     def branches(self):
@@ -432,7 +435,8 @@ def audit(root, *words):
 
 def hold(w, todo, kind):
     """Stage 1: each folder is judged and scanned again, its list is written, then its units are renamed into the run."""
-    run, bad, st = '%s-%s-%d' % (kind, time.strftime('%Y%m%dT%H%M%S'), os.getpid()), 0, w.root.state()
+    run = '%s-%s-%06d' % (kind, time.strftime('%Y%m%dT%H%M%S'), time.time_ns() // 1000 % 10**6)
+    bad, st = 0, w.root.state()
     runs = R.descend(st, ['runs'])
     os.mkdir(run, 0o700, dir_fd=runs)
     rfd = R.descend(runs, [run])
@@ -477,7 +481,7 @@ def runs_of(root):
         return out
     runs = R.descend(st, ['runs'])
     for n in sorted(os.listdir(runs)):
-        if not re.match(r'(finished|aged)-\d{8}T\d{6}-\d+\Z', n):
+        if not re.match(r'(finished|aged)-\d{8}T\d{6}-\d{6}\Z', n):
             continue
         fd = R.descend(runs, [n])
         times = [os.fstat(fd).st_ctime] + [R.there(fd, x).st_ctime for x in os.listdir(fd)]
@@ -491,6 +495,8 @@ def lists(rfd):
 
 def each_unit(rfd):
     """(name in held/, unit path, the list's entries of that unit) for what a run still holds."""
+    if R.there(rfd, 'held') is None:
+        return    # killed before its first act, or after its last
     held = R.descend(rfd, ['held'])
     have = set(os.listdir(held))
     for l in lists(rfd):
@@ -510,7 +516,7 @@ def each_unit(rfd):
 
 def tidy(root, run, rfd):
     """A run that holds nothing any more goes: its lists, held/ and its own directory."""
-    if not os.listdir(R.descend(rfd, ['held'])) and set(os.listdir(rfd)) == set(lists(rfd)) | {'held'}:
+    if set(os.listdir(rfd)) <= set(lists(rfd)) | {'held'} and not next(each_unit(rfd), None):
         R.forget(rfd, lists(rfd), 'held')
         os.rmdir(run, dir_fd=R.descend(root.state(), ['runs']))
         audit(root, 'run over', run)
@@ -520,32 +526,40 @@ def purge(root, run, rfd):
     """Stage 2: delete by list. What is not on the list or changed since stays held, and is said."""
     n = stay = 0
     audit(root, 'purge', run)
-    for held, name, unit, entries in each_unit(rfd):
-        gone, left = R.remove(held, name, unit, entries, moved=True)
-        n, stay = n + gone, stay + len(left)
-        audit(root, 'purged', run, ascii(unit), 'gone=%d stays=%d' % (gone, len(left)), *(ascii(l) for l in left[:5]))
-        for p, why in left[:5]:
-            print('STAYS   %s: %s' % (ascii(p), why))
-    tidy(root, run, rfd)
+    try:
+        for held, name, unit, entries in each_unit(rfd):
+            gone, left = R.remove(held, name, unit, entries, moved=True)
+            n, stay = n + gone, stay + len(left)
+            audit(root, 'purged', run, ascii(unit), 'gone=%d stays=%d' % (gone, len(left)), *(ascii(l) for l in left[:5]))
+            for p, why in left[:5]:
+                print('STAYS   %s: %s' % (ascii(p), why))
+        tidy(root, run, rfd)
+    except (OSError, Refused) as x:
+        stay += 1
+        print('STAYS   the rest of %s: %s' % (run, x))
     print('scratchprune: purged %s: %d entries deleted, %d stay held' % (run, n, stay))
     return stay
 
 
 def undo(root, run, rfd):
     n = bad = 0
-    for held, name, unit, entries in each_unit(rfd):
-        try:
-            dst = R.descend(root.fd, unit.split('/')[:-1])
+    try:
+        for held, name, unit, entries in each_unit(rfd):
             try:
-                R.move(held, name, dst, unit.rpartition('/')[2], entries[0], moved=True)
-            finally:
-                os.close(dst)
-            audit(root, 'undo', run, ascii(unit))
-            n += 1
-        except (OSError, Refused) as x:
-            bad += 1
-            print('STAYS HELD %s: %s' % (ascii(unit), x))
-    tidy(root, run, rfd)
+                dst = R.descend(root.fd, unit.split('/')[:-1])
+                try:
+                    R.move(held, name, dst, unit.rpartition('/')[2], entries[0], moved=True)
+                finally:
+                    os.close(dst)
+                audit(root, 'undo', run, ascii(unit))
+                n += 1
+            except (OSError, Refused) as x:
+                bad += 1
+                print('STAYS HELD %s: %s' % (ascii(unit), x))
+        tidy(root, run, rfd)
+    except (OSError, Refused) as x:
+        bad += 1
+        print('STAYS HELD the rest of %s: %s' % (run, x))
     print('scratchprune: %d back in place, %d still held. To keep a folder for good, name it in docs/dev/cleanup/scratch_keep.txt' % (n, bad))
     return bad
 
@@ -566,7 +580,10 @@ def main():
     a = ap.parse_args()
     if a.age is not None and a.age < 1 or a.now and not a.purge or a.count is not None and not a.apply:
         ap.error('--age wants 1 or more, --now goes with --purge RUN, --count with --apply')
-    root = Root()
+    try:
+        root = Root()
+    except OSError as x:
+        raise Refused('the root cannot be checked: %s' % x)
     if a.repo and root.real:
         raise Refused('-C is for a test root only')
     if a.mark_root:
@@ -619,7 +636,7 @@ def main():
         mgr = [c for c, _ in kept if kind == 'finished' and c.rule == 'aged']
         if mgr:
             print('KEEP    %-28s %9s  %d children: the age rule, %d days' % ('scratch/mgr/*', 'at least ' + gb(sum(c.facts.bytes for c in mgr)), len(mgr), MGR_DAYS))
-        for c in sorted(todo, key=lambda x: -x.facts.bytes):
+        for c in sorted(todo, key=lambda x: -x.facts.bytes) if not a.apply else ():
             print('REMOVE  %-28s %9s  %s' % (c.path, gb(c.facts.bytes), c.why))
         print('scratchprune: %d to remove, %s; %d kept' % (len(todo), gb(size), len(kept)))
     if not a.apply:

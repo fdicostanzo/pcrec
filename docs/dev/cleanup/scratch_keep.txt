@@ -1,1 +1,2 @@
-# x
+# scratch_keep.txt: folders and files scripts/scratchprune never takes, by either rule. One name per line (the plain name
+# under scratch/, under scratch/mgr/ or under the temp root), then the reason. Read from the tree the script runs in.
