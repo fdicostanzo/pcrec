@@ -1056,7 +1056,7 @@ void gate_trace_cand(const gate_tctx *t, const gate_cand *c)
         fprintf(stderr, " src=f0 alt=%u off=%d own_members=%u own_mass=%u\n", c->alt,
                 (int)c->off, c->members, (unsigned)c->mass);
     else
-        fprintf(stderr, " src=pos alt=%u off=%d members=%u mass=%u core=%u stop_ok=%u "
+        fprintf(stderr, " src=pos alt=%u off=%d members=%u cost=%u core=%u stop_ok=%u "
                 "stretch=%u walked=%u key=%u incumbent=%u\n", c->alt, (int)c->off, c->members,
                 (unsigned)c->mass, c->core, c->stop_ok, c->stretch, c->walked, c->key,
                 c->incumbent);

@@ -1299,7 +1299,7 @@ extern const char mf_miss_n[];
                           MF_SITE_ABI move, no layout move; R-60): `run.scan`,
                           P4's lead and rank_pos's order are the CHEAPEST
                           position's, a pair's rate counted twice, where 12
-                          said the least rate; mf_opt_denied added */
+                          said the least rate; mf_pair_price added */
 /* Presence spans one site states (npspan) and one class answers (npres). A
  * SHAPE BOUND, not a tuning constant, DERIVED at B3a (PR-5's unpicked
  * spans): a necessary set has at most 256 members, each its own span, and a
@@ -1589,7 +1589,7 @@ typedef struct mf_analysis {
 #define mf_vocab_has      MF_NS(vocab_has)
 #define mf_options        MF_NS(options)
 #define mf_opts_check     MF_NS(opts_check)
-#define mf_opt_denied     MF_NS(opt_denied)
+#define mf_pair_price     MF_NS(pair_price)
 #define mf_run_rows       MF_NS(run_rows)
 #define mf_ask            MF_NS(ask)
 #define mf_form_hash      MF_NS(form_hash)
@@ -1824,8 +1824,8 @@ int      mf_lever(mf_art *, const char *name);
  *               stretch the exact run around it) or, where none is stated,
  *               a verify-YES span the kit compares whole (two or more
  *               positions, each one member or a cube; member the
- *               least-mass position of all of it, PICK's position mass,
- *               stretch the span whole); 0 where R has no one-member
+ *               position of all of it that is cheapest to search for, a
+ *               pair's rate counted twice, stretch the span whole); 0 where R has no one-member
  *               position. Then run_member is the MEMBER and [run_lo,
  *               run_lo + run_len) its stretch. The reply is the ONE owner
  *               of both (MF_SITE_ABI 29: R by role, part_d.md §2.2)
@@ -2055,8 +2055,8 @@ void mf_finder_rows(mf_finder_listing *out);
  *               chosen member (the rarest by the frequency kind; a tie goes
  *               to the member last in pattern order, then to the larger
  *               byte); -1 for an empty set.
- *   set_leads   P4: 1 iff the set's pick is STRICTLY rarer than the run's
- *               scan member (a tie keeps the run alone), 0 iff not; -1
+ *   set_leads   P4: 1 iff the set's pick is STRICTLY cheaper to search
+ *               for than the run's scan member (mf_pair_price; a tie keeps the run alone), 0 iff not; -1
  *               without both a run WITH A SCAN and a member (a run with no
  *               position the kit finds has no scan to compare: MF_CLASS_V
  *               10).
@@ -2111,12 +2111,12 @@ const mf_option *mf_options(size_t *n);
  * unchanged, D26). */
 int mf_opts_check(const char *str, char *err, size_t n);
 
-/* Does the `--memfn=` string `opts` (NULL: none; validated by mf_opts_check)
- * deny the row `id` of that table? 1 or 0, and -1 where no row is named `id`
- * (the host names a row this kit does not have). For a host whose own ESTIMATE
- * of a kit choice must follow the kit's switch (`pair-price`): the kit answers
- * and the host parses nothing. */
-int mf_opt_denied(const char *opts, const char *id);
+/* What a search for a PAIR of bytes counts as, in searches for one byte, under
+ * the `--memfn=` string `opts` (NULL: none; validated by mf_opts_check): 2, or
+ * 1 where the row `pair-price` is denied. The kit's own price, for a host whose
+ * ESTIMATE of the kit's search position must follow it: the number and its
+ * switch are the kit's, and the host writes neither. */
+int mf_pair_price(const char *opts);
 
 /* ---- the kit's ISA levels (R4e' batch 1; memfn/src/levels.def) ---------
  *

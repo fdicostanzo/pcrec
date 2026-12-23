@@ -467,7 +467,7 @@ def main():
                 (ok() if any("census_reader" in e for e in perr) else
                  bad("run-callers plant %s (a direct call in an unlisted function) did not turn D red" % label))
                 print("run-callers plant %s: %d error(s)" % (label, len(perr)))
-        for anchor, opener in (("kit_pick_takes(&best, cost, row", "for ("),
+        for anchor, opener in (("kit_pick_takes(&best, p->cost, row", "for ("),
                                ("kit_pick_takes(&bw, wm", "for (int w"),
                                ("kit_pick_takes(&b, c.v", "for (")):
             fname = holder(src, anchor)

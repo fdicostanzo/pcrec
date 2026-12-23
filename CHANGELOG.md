@@ -17,7 +17,8 @@ scaffolding version, which changes far more often than a release does. See
   compiler picks what to look for (`docs/spec/tuning.md` §2.60). `(ab|cd)e`
   now looks for `e`, not for `a` or `c`. A few patterns with a letter in both
   cases or a two-way class change, about a third less work on average and up
-  to x2.4 more where the single byte is much commoner in the text.
+  to x2.4 more on the three texts counted (x4.4 on another log), where the
+  single byte is much commoner in the text.
   `--memfn=no-pair-price` gives the previous code. No answer changes.
 - **A byte every match needs is looked for first, unless the search already
   proves it** (`docs/spec/tuning.md` §2.59). Some patterns skipped that look

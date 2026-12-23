@@ -1708,8 +1708,9 @@ static bool req_run_tested_cx(Ctx *cx)
  * stop by the next landmark hit and need no memory), because the kit never
  * hands such a part back: the rest drops each member the verified extent
  * holds (memfn/src/finder.c, the coverage rule), and a head beside a tested
- * run is strictly rarer than the run's rarest findable position (P4), so it is
- * none of the run's bytes. `gate` is the head byte or -1, `nrun` whether the
+ * run costs strictly less to search for than every findable position of the
+ * run (P4), and an exact position holding the head's own byte would cost the
+ * same, so the head is none of the run's exact bytes. `gate` is the head byte or -1, `nrun` whether the
  * run is tested (else the head IS the landmark). */
 static bool req_gates_kept(Ctx *cx, bool nrun, int gate, int nrest)
 {
@@ -10128,7 +10129,7 @@ static bool req_untestable_applies(const CandSel *s)
 /* [K82] (A) Does the necessary set's pick LEAD the run? Since R17-b' B3b
  * the kit decides, in front of a DFA scan by its PRES row PL first (a pick
  * nothing else proves leads, rarer or not; `--memfn=no-lone-byte`), else by
- * P4 (set-leads, ported: the pick strictly rarer than the run's scan member,
+ * P4 (set-leads, ported: the pick strictly cheaper to search for than the run's scan member,
  * one PICK over the two guards, the run's scan cube first, so a tie does not
  * lead), read off the presence links:
  * a member at the HEAD of the chain in front of a stated run. P4's deny is the
@@ -12153,7 +12154,7 @@ static const CandRow cand_rows[] = {
       .slot = CAND_SLOT_PRESENCE, .routes = CAND_ALL_ROUTES, .tok = "set-leads",
       .map = CM_PRESENCE, .hands = CT_VERDICT | CT_HIT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "set-leads" } },
-      .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`) leads with the necessary set's pick: it is strictly rarer than the run's scan member (one PICK over the two guards, the run first, so a tie does not lead; under no byte-rate a byte against a two-member pair); or its row PL (`--memfn=no-lone-byte`) leads with that pick, rarer or not, because nothing else proves it: the set pick's memchr first, then the run search",
+      .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`) leads with the necessary set's pick: it is strictly cheaper to search for than the run's scan member (one PICK over the two guards, the run first, so a tie does not lead; under no byte-rate a byte against a two-member pair); or its row PL (`--memfn=no-lone-byte`) leads with that pick, rarer or not, because nothing else proves it: the set pick's memchr first, then the run search",
       .u.admit = { REQ_ADMIT_SET_LEADS } },
     { .c = { "emitted", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "emitted", .map = CM_PRESENCE,

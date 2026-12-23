@@ -299,7 +299,6 @@ static void pf_derive_req_walk(Ctx *cx)
         .max_pieces = PCREC_MAX_REQ_PIECES,
         .restored   = h ? h->walk_arms : 0,
         .rate       = pcrec_find_byte_rate(cx),
-        .price      = pcrec_pair_price(cx),
         /* the encoding descriptor, resolved here once (design §4.2.2
          * carve-out (d)), as `land_char`'s is */
         .onebyte_max = pcrec_enc_by_id(cx->opt->encoding)->onebyte_max,

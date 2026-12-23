@@ -18,7 +18,7 @@
  * stops Table A chose and the plan's own, then F0 and the walked offsets AS
  * STATED in LISTED order (the facts A-model and C-model read; their order is
  * an input), so the records determine KEY's pick (span_pick.md §The shape "The
- * trace"; stage 1 traces no price). M's inputs (A-parked's k0 facts, each
+ * trace"; stage 1 traces no form's price). M's inputs (A-parked's k0 facts, each
  * alternative's entry, the verify-YES meet at 0) are NOT in the records yet:
  * they come with row 1. */
 static void trace_cands(const wf_dec *d, const gate_tctx *tm)
@@ -32,7 +32,7 @@ static void trace_cands(const wf_dec *d, const gate_tctx *tm)
             const wf_pos *p = &m->p[k];
             if (!p->present) continue;
             gate_cand c = { .src = GATE_CAND_POS, .alt = ai, .off = (int32_t)k + WF_LO,
-                            .members = kit_pos_count(p->set), .mass = p->mass, .core = p->core,
+                            .members = kit_pos_count(p->set), .mass = p->cost, .core = p->core,
                             .stop_ok = p->stop_ok, .stretch = p->stretch };
             for (unsigned i = 0; i < m->nwalk; i++) c.walked |= m->walk[i].off == c.off;
             c.key = m->has_stop && m->stop == c.off;
@@ -75,7 +75,7 @@ int decide(const mf_art *art, const mf_site *s, int quiet, mf_arena *al, wf_dec 
     d->pterm = al->alloc(al->u, (d->pcap ? d->pcap : 1) * sizeof *d->pterm);
     if (!d->poff || !d->pterm) return -1;
     for (unsigned ai = 0; ai < d->na; ai++) {
-        cands(&s->alts[ai], d->rate, &d->a[ai], pos[ai]);
+        cands(&s->alts[ai], d->rate, kit_find_price(s), &d->a[ai], pos[ai]);
         wf_a_choose(art, s, quiet, d, ai);
     }
     wf_facts f = { s, NULL };

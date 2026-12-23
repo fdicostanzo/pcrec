@@ -193,9 +193,9 @@ void translate(const wf_dec *d, const struct wf_plan *w, unsigned eb, wf_legacy 
     /* the scanned RUN term's ranking (RQ-2): THE RUN DECISION's order over
        its positions' sets (the plan's own, of which the term's run and mask
        are the derived cube; K38-1: kit_run_decide, option A of
-       span_runs_sheet.md §5), each answer asked again from the last: least
-       mass first, ties to the higher position (T_MASS_STRETCH), as
-       pcrec_find_run_rank. rank_pos[0] is the plan term's least-mass
+       span_runs_sheet.md §5), each answer asked again from the last: the
+       cheapest search first, ties to the higher position (T_MASS_STRETCH), as
+       pcrec_find_run_rank. rank_pos[0] is the plan term's cheapest
        position; where C-pin fired the stop IS the run member, so it must be
        the member (a loud check, not an assumption: the member ranks R's own
        spans, the ranking the plan's sets). */

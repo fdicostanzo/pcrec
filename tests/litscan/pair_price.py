@@ -6,9 +6,13 @@ SEARCHES (docs/spec/tuning.md §2.60; docs/design/memfn/look_locate.md, PAIR).
 
 TEXT: one row per place that prices a position, as emitted and under
 `--memfn=no-pair-price`; every value is written by hand. `site` names the place.
+`the run choice` is the place that must NOT price (tuning.md §2.28¶4): which run
+is stated reads the summed rate alone, so its rows are the same both ways.
 The run's `next` place shows as a refused compile where it alone is unpriced:
 the kit ranks a position twice and says so.
 SAME: without a byte-rate the switch moves nothing, byte for byte.
+GROWTH: the pattern that turned quadratic when the run choice was priced (review
+r313 F1), counted loads at 4, 8 and 16 KiB: about twice as many each time.
 COST: counted loads (gate_growth.py's driver, never a clock) of a find-all over
 a text that holds neither the pair nor the byte: one read a byte as emitted,
 two switched."""
@@ -33,8 +37,14 @@ TEXT = [
     ("the window's stop", r"[0-9]e", OFF, "101", "none", {"e": 0}),
     ("pcrec's estimate", r"e(?i:t)(\d+)y", "", "101", "65[5474][30-39]@0", {}),
     ("pcrec's estimate", r"e(?i:t)(\d+)y", OFF, "121", "65[5474][30-39]@1", {}),
+    # three members cost three times, not twice: priced as a pair, `X` (88) wins
+    ("pcrec's estimate, three members", r"[jqz]vve\d*X", "", "118", "[6a717a]767665@2", {}),
+    ("the run choice", r"(?i:z)ee.*qq(?i:e)", "", "113", "5a6565@0/dfffff", {}),
+    ("the run choice", r"(?i:z)ee.*qq(?i:e)", OFF, "113", "5a6565@0/dfffff", {}),
 ]
 SAME = [r"(ab|cd)e", r"et(?i:z)[^c]*j", r"at (?i:z)[^c]*j", r"[0-9]e", r"e(?i:t)(\d+)y"]
+# (pattern, one unit, the text's end); every size is a find-all from 0
+GROWTH = [(r" *(?i:g)e +(?i:e)c(?:(\w+)\1)?", b" ", b"ecx")]
 COST = [(r"(ab|cd)e", b"xyz "), (r"(?i)ab(?-i:c)", b"xyz ")]
 
 
@@ -80,7 +90,17 @@ def main():
             say(on <= 1.01 * n and off >= 1.9 * n, "cost: %s over %r: %d loads in %d bytes, switched %d" % (pat, unit.decode(), on, n, off))
         except (RuntimeError, subprocess.SubprocessError) as e:
             say(False, "cost: %s: %s" % (pat, e))
-    print("pair price: %d text, %d same and %d cost rows, %d failed" % (len(TEXT), len(SAME), len(COST), failed))
+    for pat, unit, end in GROWTH:
+        try:
+            with tempfile.TemporaryDirectory(prefix="pairprice.") as d:
+                if gg.build(pcrec, root, d, pat, "byte", []) is None:
+                    raise RuntimeError("does not compile")
+                gg.counter(root, d)
+                n = [gg.loads(d, b"", unit, k, end)[1] for k in (4096, 8192, 16384)]
+            say(n[1] <= 2.2 * n[0] and n[2] <= 2.2 * n[1], "growth: %s over %r then %r: %s loads at 4, 8, 16 KiB" % (pat, unit.decode(), end.decode(), n))
+        except (RuntimeError, subprocess.SubprocessError) as e:
+            say(False, "growth: %s: %s" % (pat, e))
+    print("pair price: %d text, %d same, %d cost and %d growth rows, %d failed" % (len(TEXT), len(SAME), len(COST), len(GROWTH), failed))
     return 1 if failed else 0
 
 

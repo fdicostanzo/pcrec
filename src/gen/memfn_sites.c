@@ -495,10 +495,7 @@ void pcrec_memfn_opts_check(Ctx *cx)
 
 void pcrec_memfn_price_derive(Ctx *cx)
 {
-    int denied = mf_opt_denied(cx->opt->memfn, "pair-price");
-    if (denied < 0)
-        pcrec_ctx_fail(cx, 0, "internal error: the memfn kit has no option row 'pair-price'");
-    cx->pair_price = denied ? 1 : 2;
+    cx->pair_price = mf_pair_price(cx->opt->memfn);
 }
 
 mf_site *pcrec_memfn_site(Ctx *cx, DelegSite id)

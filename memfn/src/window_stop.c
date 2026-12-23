@@ -148,7 +148,6 @@ static void a_mass_choose(wf_x *x)
 {
     wf_alt *m = &x->d->a[x->ai];
     kit_pick best = KIT_PICK_NONE;
-    int price = kit_find_price(x->d->s);
     /* R's one stop candidate `rs`: the first stretch STOP candidate in the
        run decision's order (INT32_MIN: none, or R is no verify-YES run) */
     const mf_wspan *r = m->run >= 0 && m->alt->spans[m->run].verify == MF_VERIFY_YES
@@ -171,9 +170,8 @@ static void a_mass_choose(wf_x *x)
         if (r && p->stretch && o >= r->start && o < r->start + r->len && o != rs)
             continue;                   /* inside R: the run decision's one */
         int row = p->stretch ? T_MASS_STRETCH : T_MASS_SET;
-        uint32_t cost = kit_find_cost(x->d->rate, p->set, price);
-        if (kit_pick_takes(&best, cost, row, (int32_t)k + WF_LO))
-            best = (kit_pick){ (int)k, (int32_t)k + WF_LO, cost };
+        if (kit_pick_takes(&best, p->cost, row, (int32_t)k + WF_LO))
+            best = (kit_pick){ (int)k, (int32_t)k + WF_LO, p->cost };
     }
     m->has_stop = 1;
     m->stop = best.key;

@@ -141,9 +141,14 @@ uint32_t kit_find_cost(const uint32_t *rate, const uint8_t set[32], int price)
     return k > 1 ? m * (1u + (k - 1u) * (unsigned)(price - 1)) : m;
 }
 
+int mf_pair_price(const char *opts)
+{
+    return kit_opt_denied(opts, "pair-price") ? 1 : 2;
+}
+
 int kit_find_price(const mf_site *s)
 {
-    return kit_opt_denied(s->opts, "pair-price") ? 1 : 2;
+    return mf_pair_price(s->opts);
 }
 
 void kit_run_set(const mf_term *t, unsigned j, uint8_t set[32])

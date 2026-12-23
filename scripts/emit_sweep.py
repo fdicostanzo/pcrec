@@ -651,12 +651,14 @@ DIFFER_PINS = {
     ("byte", "--memfn=no-lone-byte", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-lone-byte", "c-vm"): (0, 0, None),
     # [PAIR] row pair-price (R-60; tuning.md 2.60): the movers of the price,
-    # MEASURED by lane pairprice 2026-12-23 (6,408 patterns). utf8 an exact 0:
-    # its default analysis has no byte-rate, and without one the order holds.
-    ("byte", "--memfn=no-pair-price", "c-default"): (16, 0, b"(ab|ac){2,4}"),
-    ("utf8", "--memfn=no-pair-price", "c-default"): (0, 0, None),
-    ("byte", "--memfn=no-pair-price", "c-vm"): (14, 0, b"[0-9]*aa[bc]"),
-    ("utf8", "--memfn=no-pair-price", "c-vm"): (0, 0, None),
+    # MEASURED by lane pairfix 2026-12-23 (6,440 patterns), three of each the
+    # rule's own test patterns (presence_deny.rxt). utf8 an exact 0
+    # (ASSERT_ZERO): its default analysis has no byte-rate, and without one the
+    # order holds.
+    ("byte", "--memfn=no-pair-price", "c-default"): (15, 0, b"(ab|ac){2,4}"),
+    ("utf8", "--memfn=no-pair-price", "c-default"): (0, 0, None),         # ASSERT_ZERO
+    ("byte", "--memfn=no-pair-price", "c-vm"): (13, 0, b"[0-9]*aa[bc]"),
+    ("utf8", "--memfn=no-pair-price", "c-vm"): (0, 0, None),              # ASSERT_ZERO
     ("byte", "--memfn=no-fd-pres-g1", "c-default"): (859, 859, b"a+"),    # S3 re-pin (was 1271/1271, b"ab"); U3 flip re-pin 2026-12-15 (was 944/944): 278 movers, deny restores 278/278 (u3fdp_report.md)
     ("utf8", "--memfn=no-fd-pres-g1", "c-default"): (762, 762, b"a+"),    # S3 re-pin (was 1105/1105, b"ab"); U3 flip re-pin 2026-12-15 (was 873/873): 275 movers, deny restores 275/275 (u3fdp_report.md)
     ("byte", "--memfn=no-fd-pres-g1", "c-vm"): (0, 0, None),
@@ -696,7 +698,9 @@ DIFFER_PINS = {
 # subset, so these apply under --no-corpus/--every too). W1's fact declines
 # every non-boundary encoding, so --harness=no-end-window cannot act at utf8 — and a
 # utf8 base that lost `-e utf8` reads byte's 288 here.
-ASSERT_ZERO = {("utf8", "--harness=no-end-window", "c-default"),
+ASSERT_ZERO = {("utf8", "--memfn=no-pair-price", "c-default"),   # no byte-rate, no other order
+               ("utf8", "--memfn=no-pair-price", "c-vm"),
+               ("utf8", "--harness=no-end-window", "c-default"),
                ("utf8", "--harness=no-end-window", "c-vm")} | {
     # R17-b' B2: fd-d1 acts on the DFA body's and the hybrid's one-byte sites
     # only; under --engine=vm it has none

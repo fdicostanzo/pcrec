@@ -14,7 +14,8 @@
  *       pattern order, then to the larger byte); the run's scan and its
  *       verified extent are THE RUN DECISION's (kit_run_decide, below),
  *       answered on the class (mf_class.run) since R-38 K38-2, no port;
- *   P4  set-leads (the set's pick STRICTLY rarer than the run's scan member);
+ *   P4  set-leads (the set's pick STRICTLY cheaper to search for than the
+ *       run's scan member, kit_find_cost);
  *   P2  G1 (the start search's proof stands for the leading check: identity,
  *       the run verified, or a no-commoner stop byte);
  *   and the FIFTH, the landmark admission, which is not a kit row (framing

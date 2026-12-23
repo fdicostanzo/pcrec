@@ -31,7 +31,7 @@
  *         `after` walking the whole order (translate's ranking);
  *   PRICE kit_find_cost: the mass times the member count at price 2, the mass
  *         at price 1; the member order and the run decision's walk at both;
- *         kit_find_price's switch and mf_opt_denied's three answers;
+ *         kit_find_price's switch and mf_pair_price's (the host's reading);
  *   NORMAL kit_presence_check refuses a presence RUN byte outside its mask and
  *         accepts the same span in normal form (its control: the refusal is
  *         not firing on every run).
@@ -302,17 +302,17 @@ int main(void)
         rr = kit_run_decide(rt, o, sets_at, r, 3, &rr);
         expect("PRICE 2 the run decision's third", rr.has_scan ? rr.scan : 9u, 2);
 
-        /* the switch, and the host's question about a row */
+        /* the switch, and the price a host reads */
         mf_site s;
         memset(&s, 0, sizeof s);
         expect("PRICE no switch: 2", (uint32_t)kit_find_price(&s), 2);
         s.opts = "no-lone-byte,no-pair-price";
         expect("PRICE under no-pair-price: 1", (uint32_t)kit_find_price(&s), 1);
-        expect("DENIED a denied row", (uint32_t)mf_opt_denied(s.opts, "pair-price"), 1);
-        expect("DENIED a row not denied", (uint32_t)mf_opt_denied("no-lone-byte", "pair-price"), 0);
-        expect("DENIED no string", (uint32_t)mf_opt_denied(NULL, "pair-price"), 0);
-        expect("DENIED no such row is -1, never 0", (uint32_t)(mf_opt_denied("no-pair", "pair") + 1), 0);
-        expect("DENIED no name is -1", (uint32_t)(mf_opt_denied(NULL, NULL) + 1), 0);
+        expect("PRICE the host's, no string: 2", (uint32_t)mf_pair_price(NULL), 2);
+        expect("PRICE the host's, an empty string: 2", (uint32_t)mf_pair_price(""), 2);
+        expect("PRICE the host's, another row denied: 2", (uint32_t)mf_pair_price("no-lone-byte"), 2);
+        expect("PRICE the host's, denied: 1", (uint32_t)mf_pair_price("no-pair-price"), 1);
+        expect("PRICE the host's, denied among others: 1", (uint32_t)mf_pair_price(s.opts), 1);
     }
 
     /* ---- RUNFORM: the presence run in SET FORM (R-38 K38-2, MF_SITE_ABI 27;

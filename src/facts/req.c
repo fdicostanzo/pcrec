@@ -301,7 +301,6 @@ typedef struct {
     int pos_set;     /* the domain: a position's largest member count */
     unsigned restored;
     const uint32_t *rate;   /* the byte-rate, for the run comparison's tie row */
-    int price;              /* and what it counts a pair of bytes at */
     RnPosTab *postab;       /* each position set's answers, scanned once */
     int depth, nslot;
     RbVal **slot;
@@ -349,8 +348,7 @@ static bool rn_admits(const RbWalk *w, const unsigned char *p)
 }
 
 /* What the run comparison reads of one position set: its information and its
- * `mass`, what a search for it costs (`pcrec_find_pos_mass` at the walk's
- * price), both a function of the set's bytes and the walk's one rate and price. */
+ * byte-rate mass, both a function of the set's bytes and the walk's one rate. */
 typedef struct {
     const unsigned char *pos;   /* the set, the key; NULL: a free row */
     uint32_t mass;
@@ -405,7 +403,7 @@ static const RnPosRow *rn_pos_row(const RbWalk *w, const unsigned char *p)
     }
     t->n++;
     t->scans++;
-    *r = (RnPosRow){ p, pcrec_find_pos_mass(w->rate, p, w->price), pcrec_req_info(p) };
+    *r = (RnPosRow){ p, pcrec_find_pos_mass(w->rate, p, 1), pcrec_req_info(p) };
     return r;
 }
 
@@ -534,11 +532,14 @@ static int rn_more_info(const RbWalk *w, const RbRun *a, const RbRun *b)
     return rn_info(w, a) - rn_info(w, b);
 }
 
-/* What the emitted scan of run `r` costs: `pcrec_find_pos_mass` of the members
- * of its scan position, the one `pcrec_find_run_scan_index` picks over EVERY
- * run position. That pick is a position of the LEAST mass (its tie rule only
- * says which one), so the cost is the minimum, read off the position table.
- * It is the scan the kit may place on any of them (D191.2). Since
+/* How RARE run `r` can be found: the least summed byte-rate over EVERY run
+ * position, read off the position table (the scan may be on any of them,
+ * D191.2). The summed rate, not the price of a search (`pcrec_find_pos_mass`
+ * at 1, whatever `pcrec_pair_price` says): the price decides where in a run to
+ * search, and which run is stated is another question. Priced, it bought
+ * nothing (30 of 277 drawn patterns changed run, x1.005 on average) and could
+ * give up a run that hands its position on for one that cannot, quadratic on
+ * the VM (docs/dev/reviews/2026-12-23-r313-pairprice-code.md F1). Since
  * span_arms L3 this is not the `req_byte` pick, which reads only the run's
  * consumed extent (§14.3 D-4, D-6); the ranking follows the kit's scan. 0 for
  * the empty run, which has none. */
@@ -552,9 +553,9 @@ static uint32_t rn_scan_mass(const RbWalk *w, const RbRun *r)
     return lo;
 }
 
-/* Row 2, at equal information: the RARER run, its scan position's mass (a
- * pair's counted twice) the smaller. Under NONE it orders by the member
- * count, so it ties wherever both scan positions are exact bytes. */
+/* Row 2, at equal information: the RARER run, its rarest position's mass
+ * the smaller. Under NONE the mass is the member count, so it ties wherever
+ * both runs hold an exact byte. */
 static int rn_rarer(const RbWalk *w, const RbRun *a, const RbRun *b)
 {
     uint32_t ma = rn_scan_mass(w, a), mb = rn_scan_mass(w, b);
@@ -1946,7 +1947,6 @@ void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
     w->pos_set = p->pos_set;
     w->restored = p->restored;
     w->rate = p->rate;
-    w->price = p->price;
     w->postab = rn_postab_new(cx);
     w->pd = (PdCfg){ &pcrec_pd_bytes, p->max_pieces, PCREC_MAX_REQ_RUN_SCAN };
     w->onebyte_max = p->onebyte_max;

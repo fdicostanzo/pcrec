@@ -514,16 +514,18 @@ uint32_t kit_mass(const uint32_t *rate, const uint8_t *set, unsigned n, kit_mass
  * compares: the run member and its `after` walk, set-leads (P4) and Table A's
  * mass row. `price`, 1 or 2, is what the second member costs: 2 counts it as a
  * whole search, 1 (`--memfn=no-pair-price`) not at all, the mass alone.
- * Exact for one member and for two; three or more are ONE table walk, and
- * there the product only orders them behind the smaller sets (the general
- * form, the cost of the search that will run, is not built: D77, R-60).
+ * Exact for one member and for two where the search is scalar; three or more
+ * are ONE table walk, and there the product is a rough guide (a rare set of
+ * eight still goes before a common byte). The general form, the cost of the
+ * search that will run, is not built (D77; [MEMFN-POSCOST]).
  * With no rates the order is the mass's at either price (both rise with the
  * member count). A mass that is a DENSITY (HORS_MIN, the landmark's hit, P3's
  * window) is no price and stays kit_mass's. */
 #define kit_find_cost  MF_NS(kit_find_cost)
 #define kit_find_price MF_NS(kit_find_price)
 uint32_t kit_find_cost(const uint32_t *rate, const uint8_t set[32], int price);
-/* The price in force on site `s`, the one reader of the deny `pair-price`. */
+/* The price in force on site `s`: mf_pair_price (memfn.h), the one reader of
+ * the deny `pair-price`, over its options. */
 int kit_find_price(const mf_site *s);
 /* RUN term `t`'s position `j` as its byte set: the bytes x with
  * (x & mask[j]) == run[j] (mask NULL: 0xFF), the vocabulary's own formula
@@ -1597,10 +1599,11 @@ int kit_opt_denied(const char *opts, const char *name);
 int kit_opt_state(const char *opts, const char *name);
 
 /* One candidate of the window family's list as its trace record writes it
- * (span_pick.md §The shape "The trace", stage 1: no price). Three sources
+ * (span_pick.md §The shape "The trace", stage 1: no form's price). Three sources
  * (`src`), each the facts a KEY row reads:
  *   GATE_CAND_POS   a position after C-meet: its alternative and offset, the
- *                   meet's member count and mass, whether it is core, a STOP
+ *                   meet's member count and search cost (`mass` holds
+ *                   kit_find_cost's answer), whether it is core, a STOP
  *                   candidate (`stop_ok`), inside a run stretch (`stretch`,
  *                   which picks T_MASS_STRETCH over T_MASS_SET) and a walked
  *                   offset, and whether Table A chose it as its alternative's

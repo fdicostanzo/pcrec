@@ -87,8 +87,8 @@ typedef struct {
                                    set (C-bound: a full set is the bound)    */
     uint8_t  stretch;           /* inside a stated run stretch (the TIE
                                    table's T_MASS_STRETCH row, else T_MASS_SET) */
-    uint32_t mass;              /* the meet's mass (KIT_MASS_SUM, PICK's
-                                   position mass) under the handed rates     */
+    uint32_t cost;              /* what a search for the meet costs
+                                   (kit_find_cost at the site's price)       */
     uint8_t  set[32], yset[32];
 } wf_pos;
 
@@ -370,7 +370,7 @@ struct wf_rc {
 #define run_role MF_NS(run_role)
 #define pinned_yes MF_NS(pinned_yes)
 #define wf_extent MF_NS(wf_extent)
-void cands(const mf_walt *alt, const uint32_t *rate, wf_alt *m, wf_pos *store);
+void cands(const mf_walt *alt, const uint32_t *rate, int price, wf_alt *m, wf_pos *store);
 int rd_core(const wf_dec *d, const wf_pos *p);
 const uint8_t *rd_set(const wf_dec *d, const wf_pos *p);
 int run_role(const mf_wspan *sp);

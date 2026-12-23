@@ -11,5 +11,5 @@ SAB_REACH='"$PCREC" --features all -p rx --memfn=no-pair-price -o "$REACH_TMP/o.
 SAB_REACH_EXPECT='REACH-PAIR-PRICE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return kit_opt_denied(s->opts, "pair-price") ? 1 : 2;'
-SAB_AFTER='    return s ? 2 : 1;   /* SABOTAGE S5207 */'
+SAB_BEFORE='    return mf_pair_price(s->opts);'
+SAB_AFTER='    (void)s; return mf_pair_price(NULL);   /* SABOTAGE S5207 */'

@@ -792,6 +792,8 @@ def prior_form(tb, tu, moved):
 # `byte-rate=none`, same form stamps, the run differing only at `@`), never a
 # pattern list; it is COUNTED (PRIORRUNPOS) and FLOORED (PRIORRUNPOS_FLOOR).
 # Witnesses: `(?:Qat|qat)s` and `(?:Qat|qat)(?<=[Qq]at|a{1,3}t)s`.
+# Both are made up (r313 F8): the corpus pattern that was one before the price,
+# `(?:cat|bat)(?<=[cb]at|a{1,3}t)s`, picks one position under both encodings now.
 def prior_runpos(tb, tu):
     fb, fu = FINDINGS_STAMP_VAL_RE.search(tb), FINDINGS_STAMP_VAL_RE.search(tu)
     if not fb or not fu or not fb.group(1).startswith('byte-rate=default:') or fu.group(1) != 'byte-rate=none':
