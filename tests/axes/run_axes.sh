@@ -519,7 +519,7 @@ declare -A REFUSAL_PATTERN=(
     # "bytes of emitted code", which this axis does not reach), and the
     # existing 12,000 floor is unaffected (K35: 32 cases on one file is not
     # a corpus-wide measurement).
-    ["-fprefilter"]="-fprefilter requires the VM engine${REFUSAL_DELIM}cannot be honoured for a pattern containing a${REFUSAL_DELIM}cannot both be requested${REFUSAL_DELIM}pattern too complex for the DFA engine${REFUSAL_DELIM}pattern too large (NFA exceeds${REFUSAL_DELIM}bytes of emitted C source (limit"
+    ["-fprefilter"]="-fprefilter requires the VM engine${REFUSAL_DELIM}cannot be honoured for a pattern containing a${REFUSAL_DELIM}cannot both be requested${REFUSAL_DELIM}pattern too complex for the DFA engine${REFUSAL_DELIM}pattern too large (NFA exceeds${REFUSAL_DELIM}bytes of emitted C source (limit${REFUSAL_DELIM}-fprefilter needs the VM engine, which cannot run '&'"
     # --engine=dfa's own do-or-die posture (§2.11) has TWO distinct shapes
     # in select_engine.c's switch (verified live against the full-corpus
     # REFUSED population — 3,874 of the first, 5,594 of the second): the
@@ -630,7 +630,9 @@ declare -A REFUSAL_PATTERN=(
     # text; the VM-need text above is RETIRED here (unreached, the K55
     # precedent below: a substring nothing reaches would read green on a
     # regression that brought it back). docs/dev/lanes/u3flip_report.md.
-    ["--engine=vm"]="--engine=vm excludes: the VM cannot read that word set yet"
+    # A pattern with an `&` (module bool-ops) has no VM form
+    # (pattern_language.md §7.13¶4): both axes refuse it by name.
+    ["--engine=vm"]="--engine=vm excludes: the VM cannot read that word set yet${REFUSAL_DELIM}--engine=vm needs the VM engine, which cannot run '&'"
     ["--harness=no-ctx-node"]="a lookaround beside a word boundary over the Unicode word set is not supported yet"
     # `-fno-size-term` denies the size term's own K-ladder (the mechanism
     # this whole file's r40 R1 witness exists to test), so on this tower
