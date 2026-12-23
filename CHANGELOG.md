@@ -13,6 +13,13 @@ scaffolding version, which changes far more often than a release does. See
 
 ### Changed
 
+- **A byte every match needs is looked for first, unless the search already
+  proves it** (`docs/spec/tuning.md` §2.59). Some patterns skipped that look
+  because of byte rates alone, and a text without the byte was then searched
+  to its end: `(?<=key=)[a-z ]*,` on text with no comma takes about 160 times
+  less work now. The price is one more `memchr` a search: about x1.1 where
+  matches are dense, at most x2. `--memfn=no-lone-byte` gives the previous
+  code. No answer changes.
 - **Twenty test-only denials leave the public flags** ([FLAG-DEMOTE],
   D195): `-fno-possessify`, `-fno-revdet`, `-fno-counter`,
   `-fno-length-prune`, `-fno-atomic-discharge`, `-fno-premul-table`,

@@ -109,6 +109,12 @@ CASES = [
   "states `a^12 b^20` at 0, truly 8 (the lookahead body is spelled literally: a "
   "counted repeat in a lookahead body states no item terms)",
   ("", "vm")),
+ ("(?:é.|ü.){2,5}((?i:cat))", "utf8",
+  ["cat éxüycat", "éxcat éxéxCAT", "éxüyCat", "üxüxüxüxüxcat", "éécat", "éxcat", "cAt üéücat"],
+  "the emit_sweep DIFFER_PINS witness of the `--memfn=no-pres-set-lead` arms under utf8: "
+  "the start scan runs on 0xc3, the lead byte of é and ü, so row PL (R-58) declines it and "
+  "row P4 leads with it, rarer than the run `cat`; that arm's corpus floor counts it "
+  "(lane keepbyte2)"),
 ]
 
 
@@ -124,7 +130,7 @@ def main():
         "# for a `byte` block, libpcre2 alone for a `utf8` block or one python cannot",
         "# compile). Cells at every character-boundary start position. The default route",
         "# runs it in the corpus; tests/memfn/run_presence.sh [deny-answers] runs it under",
-        "# --memfn=no-fd-pres-pick / no-fd-pres-g1 / no-pres-set-lead.",
+        "# --memfn=no-fd-pres-pick / no-fd-pres-g1 / no-pres-set-lead / no-lone-byte.",
         ""]
     for case in CASES:
         pat, enc, subjects, why = case[:4]
@@ -181,7 +187,8 @@ def check_with(pcrec, text):
     open(path, "w", encoding="utf-8", errors="surrogateescape").write(text)
     import subprocess
     n = 0
-    for fl in ("", "--memfn=no-fd-pres-pick", "--memfn=no-fd-pres-g1", "--memfn=no-pres-set-lead"):
+    for fl in ("", "--memfn=no-fd-pres-pick", "--memfn=no-fd-pres-g1", "--memfn=no-pres-set-lead",
+               "--memfn=no-lone-byte"):
         r = subprocess.run(["bash", os.path.join(gh.ROOT, "tests/harness/run.sh"), path],
                            env=dict(os.environ, PCREC=pcrec, SKIP_ORACLE="1", RXTFLAGS=fl),
                            capture_output=True, text=True)

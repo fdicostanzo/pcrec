@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
-  status (2026-12-22): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). pair-and-longer-compare: yes to all three (D220). BUILD GO for KEEP, PAIR, SPAN, TABLE, in that order (D221); KEEP building, lane keepbyte
+  status (2026-12-23): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). pair-and-longer-compare: yes to all three (D220). BUILD GO for KEEP, PAIR, SPAN, TABLE, in that order (D221). KEEP LANDED 2026-12-23 (b3a7800cf; D221 add. 1); PAIR next
   trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   Architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1.
@@ -1598,11 +1598,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-05): filed; 1d left A-model reading each walked span's own set, because reading the merged candidates moves G2-visible decisions
   trigger: a ruled change (it moves picks, so it needs its census)
   refs: docs/dev/lanes/sp1d_report.md (Design deviation 1); docs/dev/reviews/2026-11-05-r1-memfn-sp1d.md
-- [SP1E-HORS-FLOOR] STATE:not-started — span_pick: measure the D-hors floor
-  filed: 2026-11-06 land1106 (review 2026-11-05-r2, F10)
-  status (2026-11-06): filed; D-hors is the first FIND row and its floor is unmeasured
-  trigger: name the measurement when the D-hors floor first decides a pick that matters (stage 2 cards)
-  refs: docs/dev/reviews/2026-11-05-r2-memfn-sp1e.md (F10)
 - [SP1E-ANCHOR-G2WIN] STATE:not-started — kit: the anchor check covers run_g2_win.sh
   filed: 2026-11-06 land1106 (review 2026-11-05-r2, F11)
   status (2026-11-06): filed; nothing built

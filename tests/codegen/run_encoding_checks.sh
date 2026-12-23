@@ -1650,12 +1650,30 @@ def presence_stmts(text):
 
 
 DENY_TAG = "\x01deny:"   # a pattern carrying it compiles under -fno-long-lookaround-dfa
+LONE_TAG = "\x01lone:"   # ... under --memfn=no-lone-byte
+LONE_DENY = "--memfn=no-lone-byte"
 
-def compile_pair(pat, workdir, idx):
-    extra = []
+
+def lone_side(tb, tu):
+    """[KEEP] (tuning.md §2.59) `byte` or `utf8` where the stamps read as a lone
+    test on that side alone: both pre-checks emitted, one handing its start
+    over and the other not. Whether the start scan proves what the other
+    necessary items name depends on the byte rates, which utf8 has none of."""
+    w = [m and m.group(1) for m in (REQWHY_STAMP_VAL_RE.search(tb), REQWHY_STAMP_VAL_RE.search(tu))]
+    h = [m and m.group(1) for m in (HANDOFF_STAMP_VAL_RE.search(tb), HANDOFF_STAMP_VAL_RE.search(tu))]
+    if w != ['emitted', 'emitted'] or None in h or (h[0] == 'none') == (h[1] == 'none'):
+        return None
+    return 'byte' if h[0] == 'none' else 'utf8'
+
+
+def compile_pair(pat, workdir, idx, extra=()):
+    extra = list(extra)
+    if pat.startswith(LONE_TAG):
+        pat = pat[len(LONE_TAG):]
+        extra.append(LONE_DENY)
     if pat.startswith(DENY_TAG):
         pat = pat[len(DENY_TAG):]
-        extra = ["-fno-long-lookaround-dfa"]
+        extra.append("-fno-long-lookaround-dfa")
     db = os.path.join(workdir, "p%d" % idx, "byte")
     du = os.path.join(workdir, "p%d" % idx, "utf8")
     os.makedirs(db, exist_ok=True)
@@ -1729,7 +1747,9 @@ def main():
     # block (`L_n_i`, its cursor restore) nor the negative polarity's, and
     # the default slice holds no lookbehind block at all, so an
     # encoding-keyed splice there was green (S1988 is the plant).
-    patterns += ['a*', '(?i)(?<=a)(b)\\1x', '(?<=a)(b)\\1x', 'ab(c)\\1x', '^${v}$', '(?i)(?<=ab)(b)\\1x',
+    patterns += ['a*', '(?i)(?<=a)(b)\\1x', '(?<=a)(b)\\1x',
+                 # [KEEP] with the lone test on, both encodings test `x` first and the order is one
+                 LONE_TAG + 'ab(c)\\1x', '^${v}$', '(?i)(?<=ab)(b)\\1x',
                  '(?<=a{1,2})x', '(*UCP)(?i)(a)\\1x', '(?<=a{1,2}|b)x', '(?<!a{1,2}|b)x',
                  '(*UCP)\\b\\w+\\b',
                  # [u3mech3] the lookaround default flip moved the two varying
@@ -1740,7 +1760,9 @@ def main():
                  # [u3k191b R-1] the run-pick-position admission's two witnesses
                  # (prior_runpos): guaranteed in every slice, so its floor is
                  # reachable by construction, not by corpus luck.
-                 '(?:cat|bat)s', '(?:cat|bat)(?<=[cb]at|a{1,3}t)s']
+                 '(?:cat|bat)s', '(?:cat|bat)(?<=[cb]at|a{1,3}t)s',
+                 # [KEEP] a lone test under byte alone (lone_side)
+                 '(?m)^a']
 
     workdir = tempfile.mkdtemp(prefix="dd12ai_")
     agg = dict.fromkeys(ENTRY_KEYS, 0)
@@ -1758,6 +1780,8 @@ def main():
     nselect_bad = 0
     nhandoff_both = 0
     npresence_order = 0
+    nlone = 0
+    lone_pats = []
     nrun_oneside = 0
     npairs = nstrict = nwidens = 0
     ndiverge_strict = ndiverge_widens = nbyteonly = nnextpos_bad = 0
@@ -1793,6 +1817,18 @@ def main():
                 nbyteonly += 1
                 continue
             tb, tu = r
+            # [KEEP] a lone test on one side alone: the pair is compared as it is
+            # without the lone tests, where every rule below applies. Admitted
+            # only if the deny really takes that side's test away, so a handoff
+            # lost for any other reason stays a finding.
+            ls = lone_side(tb, tu)
+            if ls:
+                r2 = compile_pair(pat, workdir, idx, [LONE_DENY])
+                m2 = REQWHY_STAMP_VAL_RE.search(r2[0 if ls == 'byte' else 1]) if isinstance(r2, tuple) else None
+                if m2 and m2.group(1) == 'dominated':
+                    tb, tu = r2
+                    nlone += 1
+                    lone_pats.append(pat)
             # [COMPOUND] a compound's parts carry their own encoding-owned
             # regions under `<prefix>__<role>` and its machine stamps read
             # "compound": skipped and counted (tests/lib/compound_art.py);
@@ -2169,6 +2205,9 @@ def main():
     print("HANDOFF_BOTH=%d" % nhandoff_both)
     print("PRESENCE_ORDER=%d" % npresence_order)
     print("RUN_ONE_SIDED=%d" % nrun_oneside)
+    print("LONE_ONE_SIDED=%d" % nlone)
+    for p in lone_pats:
+        print("LONEPAT %s" % p)
     for p in gate_pats:
         print("GATEPAT %s" % p)
     for p in gateform_pats:
@@ -2257,7 +2296,15 @@ else
         pord="$(grep -oE '^PRESENCE_ORDER=[0-9]+' "$WORKDIR/dd12ai.out" | cut -d= -f2)"
         echo "  DD12a(i) presence-order pairs (members equal, statements removed from both sides): ${pord:-?} (floor 1)"
         if [ "${pord:-0}" -lt 1 ]; then
-            bad "DD12a(i) no pair reached the presence-order normalization — the witness ab(c)\\1x no longer has a run beside a presence test; re-aim the floor"
+            bad "DD12a(i) no pair reached the presence-order normalization — the witness ab(c)\\1x (under --memfn=no-lone-byte) no longer has a run beside a presence test; re-aim the floor"
+        fi
+        # [KEEP] THE LONE TEST ON ONE SIDE ALONE (tuning.md §2.59): pairs compared
+        # under --memfn=no-lone-byte on both sides. Floored at the explicit
+        # witness `(?m)^a` (byte: a lone `a` in front of the attempt scan).
+        lone="$(grep -oE '^LONE_ONE_SIDED=[0-9]+' "$WORKDIR/dd12ai.out" | cut -d= -f2)"
+        echo "  DD12a(i) pairs with a lone test on one side alone, compared without it: ${lone:-?} (floor 1)"
+        if [ "${lone:-0}" -lt 1 ]; then
+            bad "DD12a(i) no pair has a lone test on one side alone — the witness (?m)^a no longer does; re-aim the floor"
         fi
         # [l3chk] THE ONE-SIDED RUN (review r66 CHECK-1, K35): pairs where one
         # encoding states a run and the other none, whose run-less presence

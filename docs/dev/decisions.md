@@ -10598,6 +10598,12 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **JSON.** The losses of SPAN on JSON are accepted as shown: of eight JSON lookbehinds six are slower, x47 at worst (`(?<="engine": ")vm`), two about twice as fast. This extends D186 addendum 4, which was given on x12.
 - **OBSERVATION: a JSON frequency table.** A caller with JSON could name one, as `log` and `weblog` are named today with `--analysis`. Filed as [JSON-RATE-TABLE]; not a go for it.
 
+### D221 addendum 1 — `tiny-loss`: KEEP lands with its one named loss (Frank, 2026-12-23, session 163)
+
+- **His words.** > Tiny loss: yes land it
+- **The question he answered.** May the first search change land although `(?m:^a)$` on the 1 MB web log goes from 3 to 5 billionths of a second a search (x1.72, the bar for a named cell x1.65)?
+- **RULING.** Yes. The other three changes keep the x1.65 bar: a named cell above it goes to him before landing.
+
 ## D222 — `intersection-go`: build `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
 
 - **His words.** > intersection-go: go

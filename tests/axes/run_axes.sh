@@ -468,7 +468,10 @@ declare -A REFUSAL_PATTERN=(
     # (size_term.rxt:34-35); no full-corpus resweep performed to raise the
     # floor (K35: a floor is a measured number, and this file's count is
     # not the corpus's).
-    ["--harness=no-counter"]="would replicate its body${REFUSAL_DELIM}nested bounded repeats would replicate a body"
+    # K207 (2026-12-23): nested repeats that ship only at a smaller unroll factor
+    # need a counter loop for it, so under the denial they meet the emitted-code
+    # limit (tuning.md §2.3¶2): all 18 cases of tests/size/small_counts.rxt.
+    ["--harness=no-counter"]="would replicate its body${REFUSAL_DELIM}nested bounded repeats would replicate a body${REFUSAL_DELIM}bytes of emitted code (limit 500000)"
     # -fprefilter's do-or-die (§2.5) has THREE distinct diagnostic shapes
     # in src/opt/select_engine.c, verified live (2026-08-26, against the
     # actual full-corpus REFUSED population — 12,537 of the first shape,
@@ -789,6 +792,13 @@ declare -A GIVEUP1_ALLOWANCE=(
 # exactly the triage's count; both keys below are default=match/axis=steps.
     ["-fno-prefilter|tests/base/d27_k23_ambiguous_decomposition.rxt:90"]="tuning.md §2.5/§2.17 (the fourth cost's own worked example is this file's pattern): losing the sharp prefilter-window start turns a 0.00s match into a step give-up — default matches, -fno-prefilter gives up (steps)"
     ["-fno-prefilter|tests/base/d27_k23_ambiguous_decomposition.rxt:98"]="tuning.md §2.5/§2.17 (the fourth cost's own worked example is this file's pattern): losing the sharp prefilter-window start turns a 0.00s match into a step give-up — default matches, -fno-prefilter gives up (steps)"
+
+# GROUP B2 — the possessify lever (internal key x6, tuning.md §2.1¶3), 1 case:
+# K207's nested-repeat witness, whose innermost atomic branches a possessified
+# loop leaves no resume frames for. Denied, the same subject runs out of
+# frames. Verified live 2026-12-23 (this file alone, 18 keys: agree=17,
+# giveup1=1, mismatches=0; main and lane keepbyte3 alike).
+    ["--harness=no-possessify|tests/size/small_counts.rxt:31"]="tuning.md §2.1¶3 (a possessified loop keeps no resume frames): the default matches, the deny arm gives up (frames)"
 
 # GROUP C — bit 9, `-fprefilter` (PCREC_FORCE_PREFILTER), 3 cases,
 # REVERSED direction: DEFAULT gives up (steps/frames), the FORCED axis

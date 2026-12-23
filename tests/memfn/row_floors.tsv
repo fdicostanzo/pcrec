@@ -86,8 +86,16 @@
 # (no pcrec site ever stated a RUN span 0), its row with it; RPT RETIRED at D172
 # S3 with the R-26.6 preview (window_site.md §4). D-hors (span_pick 1e, lane
 # sp1e: window.c's Table D row, which printed no REACH line, moved to `fd`;
-# tests/memfn/row_map.tsv) is PLACEHOLDER in both columns until the next N2
-# census and a G2 rows run measure it (no number invented).
+# tests/memfn/row_map.tsv): its g2 floor is PLACEHOLDER until a G2 rows run
+# measures it (no number invented).
+# PL (R-58, KEEP), D-hors and PAIR: pcrec floors PINNED 2026-12-23 from the full N2
+# census of lane keepbyte3 (`--propose`: floor(0.9 x
+# chosen)); P2, P3, P4 and P9 re-read from it, against the same census of the base
+# a10e87d3b. PL is chosen 38844 times; most of them were P3's (200716 -> 168944), P9's
+# (3426 -> 2730) and P4's (4381 -> 4132). P2 is counted where it is ASKED: KEEP keeps
+# the presence answer for one table walk, so every PRES row is asked about a third as
+# often (P0 84.5 M -> 31.6 M, P2 3148292 -> 1146750); no choice of P2 went away. P3
+# stood under its old floor on the base too (218956). Their g2 floors wait with P0's.
 #
 # The landmark-context table's rows (table `pc`, R-55 LC-1b, lane lc1b): reach
 # `pending-site:[FLIP-LOSSES]-unit-4` (rows.tsv), so pcrec_floor `-` (pcrec states
@@ -120,17 +128,18 @@ fn	fn-every-pos	-	PLACEHOLDER
 fn	fn-mfind	-	PLACEHOLDER
 fn	mfind-w16	-	PLACEHOLDER
 fn	mfind-w32	-	PLACEHOLDER
-fd	D-hors	PLACEHOLDER	PLACEHOLDER
+fd	D-hors	2768	PLACEHOLDER
 fd	D1	129159	PLACEHOLDER
 fd	D1c	4287	PLACEHOLDER
 fd	D1w	211402	PLACEHOLDER
-fd	PAIR	PLACEHOLDER	PLACEHOLDER
+fd	PAIR	9842	PLACEHOLDER
 fd	R7w	300852	PLACEHOLDER
 fd	P0	618251	PLACEHOLDER
-fd	P2	1359454	PLACEHOLDER
+fd	PL	34959	PLACEHOLDER
+fd	P2	1032075	PLACEHOLDER
 fd	PD	-	PLACEHOLDER
-fd	P3	218956	PLACEHOLDER
-fd	P4	3994	PLACEHOLDER
-fd	P9	2982	PLACEHOLDER
+fd	P3	152049	PLACEHOLDER
+fd	P4	3718	PLACEHOLDER
+fd	P9	2457	PLACEHOLDER
 pc	PC1	-	666
 pc	PC2	-	134

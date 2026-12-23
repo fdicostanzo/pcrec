@@ -83,17 +83,19 @@ def art(tag, flags, pat):
 # the run is `cat` again and the necessary c3 leads it)
 WIT = [([], "(?:é.|ü.){2,3}cat"), (["--engine=vm"], "(?:é.|ü.){2,3}cat"), (["-e", "utf8"], "(?:é.|ü.){2,3}(?i:cat)"),
        ([], "(?:user|USER)[ \\t]*="), (["-e", "byte"], "(x?)([a-z]+)+Z.@#\\1")]
+# ([KEEP] the kit's row PL is asked before P4 and leads with the same byte on
+# some of these, so PL is denied on both sides: P4's deny is what is compared)
 na = 0
 for i, (fl, pat) in enumerate(WIT):
-    b = art("b%d" % i, fl + ["--memfn=no-pres-set-lead"], pat)
-    d = art("d%d" % i, fl, pat)
+    b = art("b%d" % i, fl + ["--memfn=no-lone-byte,no-pres-set-lead"], pat)
+    d = art("d%d" % i, fl + ["--memfn=no-lone-byte"], pat)
     if None in (b, d):
         fail("[deny] %s %s: a compile was refused" % (" ".join(fl), pat)); continue
     if b == d:
         fail("[deny] %s %s: the deny moves nothing here (not a witness: K35)" % (" ".join(fl), pat))
     else:
         na += 1
-        good("[deny] %s %s: --memfn=no-pres-set-lead != default" % (" ".join(fl), pat))
+        good("[deny] %s %s: --memfn=no-pres-set-lead moves it (PL denied on both sides)" % (" ".join(fl), pat))
 (good if na >= 4 else fail)("[deny-population] %d deny witnesses (floor 4)" % na)
 
 # B
@@ -192,7 +194,7 @@ for i, (kind, fl, pat) in enumerate(PR8):
 harness = os.path.join(tree, "tests", "harness", "run.sh")
 base = [os.path.join(tree, "tests", f) for f in
         ("litscan/presence_deny.rxt", "base/k65_precheck_whole_set.rxt", "base/k66_precheck_whole_run.rxt")]
-for deny in ("no-fd-pres-pick", "no-fd-pres-g1", "no-pres-set-lead"):
+for deny in ("no-fd-pres-pick", "no-fd-pres-g1", "no-pres-set-lead", "no-lone-byte"):
     files = base + ([os.path.join(tree, "tests", "litscan", f) for f in ("handoff.rxt", "gates.rxt")]
                     if deny == "no-fd-pres-pick" else [])
     r = subprocess.run(["bash", harness] + files, capture_output=True, text=True, timeout=1800,

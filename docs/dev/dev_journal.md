@@ -29442,3 +29442,12 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - r308 (slowwalks), r309 (bool7d) and r311 filed and ruled. slowfix delivered and accepted; vmreach delivered (K219's chains), r310 running; bool7dfix, oldcrash (K99, K184, K180) and oldchecks (K171, K35, K145, K131, K26) running.
 - One red of slowfix's cloud test was a python temp directory outside the temp root (57d0c1a47); revend's was a pinned corpus count. Both are checks a lane can run in a minute.
 - NEXT: the combined landing of slowwalks, slowfix, vmreach, bool7d and bool7dfix. Owner questions open: tiny-loss, patch-release.
+
+### 2026-12-23 11:35, session 163: KEEP lands; the sabotage matrix's codegen arm has proved nothing since August
+
+- LANDED as b3a7800cf: KEEP, the first of D221's four search changes, on the owner's yes to its one named loss (`(?m:^a)$`, 3 to 5 ns a search). Its population mean is x0.998; 2 of 203 timing cells were above x1.05. [SP1E-HORS-FLOOR] closed.
+- Its axes run was red on a corpus file that landed the day before (K207's small_counts.rxt): two documented effects of a denied optimization, the same red on main. LESSON: a new corpus file is run once through `test-axes` before its own landing; the per-landing cloud set does not include it.
+- K225 (lane oldchecks, then armbase): the matrix's `codegen` arm went red for EVERY plant since 961277e98 (2026-08-26), because [SABANCHOR] reads the plant's own missing anchor. A clean-tree control cannot see it, an inert plant can. 96 rows are being run again.
+- vmreachfix (K219) and oldcrashfix (K99, K180, K184, K227; review r312) accepted and merged into lane/landstack6 with slowwalks, slowfix, bool7d and bool7dfix. K226 and K228 filed (out of memory).
+- UNDER TEST: whether K224's crash is in the published beta at all. Builds of both betas read clean on 96 patterns where main before the fix did not; the 08:38 entry's "in the published 0.1.0 beta and the 0.2.0-beta tag" is not proved. The patch release waits on it.
+- NEXT: main into landstack6, its cloud runs, landing; then PAIR's lane.

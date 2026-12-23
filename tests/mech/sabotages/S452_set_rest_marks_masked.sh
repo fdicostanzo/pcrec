@@ -28,6 +28,9 @@
 # `(x?)([a-z]+)+S.(?i:s)qz\1`; `\d` became a run position, the run S[0-9][sS]qz
 # proved 'S' itself and rq_set emptied (the probe read MISSING). `.` keeps 'S'
 # outside the run; rq_set is { 83 } again.
+# RE-ANCHORED 2026-12-22 (lane keepbyte, R-58): the exact positions' bytes are
+# gathered by fd_run_bytes, one spelling for the coverage rule and row PL
+# (intent unchanged; the witness's route is REQUIRED, so PL is not asked).
 SAB_ID="S452-set-rest-marks-masked"
 SAB_FILE="memfn/src/finder.c"
 SAB_SUITES="harness codegen"
@@ -38,7 +41,7 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(x?)([a-
 SAB_REACH_EXPECT="REACH-K65-REST"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            if (m == 1)
-                for (unsigned x = 0; x < 32; x++) covered[x] |= rs->set[j][x];'
-SAB_AFTER='            if (1)   /* SABOTAGE S452: a pair position marked proved */
-                for (unsigned x = 0; x < 32; x++) covered[x] |= rs->set[j][x];'
+SAB_BEFORE='        if (kit_pos_count(rs->set[j]) == 1)
+            for (unsigned x = 0; x < 32; x++) out[x] |= rs->set[j][x];'
+SAB_AFTER='        if (1)   /* SABOTAGE S452: a pair position marked proved */
+            for (unsigned x = 0; x < 32; x++) out[x] |= rs->set[j][x];'

@@ -1,0 +1,59 @@
+--- a/src/gen/emit_vm.c
++++ b/src/gen/emit_vm.c
+@@ -828,6 +828,7 @@
+     /* target i in `reach_q` with `n` > 0: the first `n` targets there and the
+      * first `ng` groups are exactly what i reaches */
+     struct { int n, ng; } *reach_end;
++    int      *ask;        /* targets, those that call nothing first, then callees first */
+     int      *rgn_own;    /* target i's per-copy slots; 0 until they are counted */
+     int       reach_cap;  /* the last walk's capture slots */
+     int       reach_own;  /* its targets' `rgn_own`, summed */
+@@ -8408,8 +8409,8 @@
+     vm_reach_back(v, 0, 0);     /* its sum is of the slots counted since */
+     for (int i = 0; i < nt; i++) v->rgn_own[i] = vm_snap_slots(&before[i], &after[i]);
+     for (int k = 0; k < nt; k++) {
+-        const int i = pcrec_callgraph_order(v->cg, k);
+-        const int prev = k ? pcrec_callgraph_order(v->cg, k - 1) : i;
++        const int i = v->ask[k];
++        const int prev = k ? v->ask[k - 1] : i;
+         if (prev != i && pcrec_callgraph_same_cycle(v->cg, prev, i)) {
+             v->rgn_w[i]  = v->rgn_w[prev];
+             v->rgn_nw[i] = v->rgn_nw[prev];
+@@ -8731,12 +8732,35 @@
+      * between them are walked too, so that every walk goes on from a callee's
+      * (a pattern with no splice site asks nothing here). A spliced target is
+      * in no cycle, and one walk of a cycle serves its callers. */
++    v->ask = pcrec_arena_alloc(&cx->arena, zt * sizeof *v->ask);
++    int na = 0;
++    for (int pass = 0; pass < 2; pass++)
++        for (int k = 0; k < nt; k++) {
++            int nc;
++            pcrec_callgraph_callees(v->cg, pcrec_callgraph_order(v->cg, k), &nc);
++            if ((nc != 0) == pass) v->ask[na++] = pcrec_callgraph_order(v->cg, k);
++        }
+     bool any = false;
+     for (int i = 0; i < nt; i++) any = any || !v->rgn_emit[i];
++    bool *need = pcrec_arena_alloc(&cx->arena, zt * sizeof *need);
++    for (int i = 0; i < nt; i++) need[i] = !v->rgn_emit[i];
++    for (int k = nt - 1; any && k >= 0; ) {
++        int nm, nc;
++        bool w = false;
++        const int *m = pcrec_callgraph_cycle(v->cg, pcrec_callgraph_order(v->cg, k), &nm);
++        for (int x = 0; x < nm; x++) w = w || need[m[x]];
++        for (int x = 0; w && x < nm; x++) {
++            const int *c = pcrec_callgraph_callees(v->cg, m[x], &nc);
++            need[m[x]] = true;
++            for (int y = 0; y < nc; y++) need[c[y]] = true;
++        }
++        k -= nm;
++    }
+     for (int k = 0; any && k < nt; k++) {
+-        const int i = pcrec_callgraph_order(v->cg, k);
+-        if (k && pcrec_callgraph_same_cycle(v->cg, pcrec_callgraph_order(v->cg, k - 1), i))
++        const int i = v->ask[k];
++        if (k && pcrec_callgraph_same_cycle(v->cg, v->ask[k - 1], i))
+             continue;
++        if (!need[i]) continue;
+         vm_reach(v, i);
+         if (!v->rgn_emit[i]) v->spl_nw[i] = v->reach_cap;
+     }
