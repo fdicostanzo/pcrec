@@ -78,9 +78,9 @@ def one(x, f, reps): t, a = subprocess.run([x, f, str(reps)], capture_output=Tru
 
 def read(x0, x1, f, pairs):
     """(median ratio, answers equal)"""
-    t, _ = one(x1, f, 1); u, _ = one(x0, f, 1); reps = max(1, math.ceil(20 / max(min(t, u), 1e-4))); R = []; eq = True
+    t, _ = one(x1, f, 1); u, _ = one(x0, f, 1); n1, n0 = (max(1, math.ceil(20 / max(v, 1e-4))) for v in (t, u)); R = []; eq = True   # one count per side: a shared one ran a quadratic side 100,000 times (2026-12-23)
     for i in range(pairs):
-        a, b = (one(x0, f, reps), one(x1, f, reps)) if i % 2 == 0 else (one(x1, f, reps), one(x0, f, reps))[::-1]
+        a, b = (one(x0, f, n0), one(x1, f, n1)) if i % 2 == 0 else (one(x1, f, n1), one(x0, f, n0))[::-1]
         eq &= a[1] == b[1]; R.append(b[0] / a[0])
     return sorted(R)[pairs // 2], eq
 
