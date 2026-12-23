@@ -61,7 +61,11 @@
 # Non-git directories under worktrees/ (NAME-scratch, NAME-cell, logs) are
 # only LISTED as "unmanaged": they can hold a D27 author's undelivered work
 # or evidence a report cites, which no artifact check can rule out. Remove
-# one explicitly with --dir NAME (gates 5, 6, 7, 9 still apply).
+# one explicitly with --dir NAME (gates 5, 6, 7, 9 still apply; one with a
+# registered worktree inside stays). It goes by list, file by file
+# (scripts/saferemove.py, D226: no recursive remove); the list is kept in
+# worktrees/.wtprune.lists/. A tree with an unwritable directory, a socket or
+# another owner's file stays whole.
 #
 # Usage:
 #   scripts/wtprune                 dry run: one KEEP/REMOVE line per worktree
@@ -83,6 +87,7 @@
 set -u
 
 quiet_default=120   # the quiet window in minutes; scripts/branchprune reads this line
+here=$(cd "$(dirname "$0")" && pwd)
 apply=0 delbr=0 force=0 quiet=$quiet_default repo= names=() dirs=()
 while [ $# -gt 0 ]; do
     case $1 in
@@ -327,10 +332,11 @@ for n in ${dirs[@]+"${dirs[@]}"}; do
     if printf '%s' "$known" | grep -qxF -- "$n"; then echo "SKIP    $n is a git worktree — use it as a NAME, not --dir"; continue; fi
     if [ ! -e "$d" ]; then echo "SKIP    $n does not exist"; continue; fi
     if [ -L "$d" ]; then echo "KEEP    $n is a symlink"; continue; fi
+    if printf '%s\n' "${wt_path[@]}" | grep -qF -- "$d/"; then printf 'KEEP    %-28s %s\n' "$n" "a registered worktree lives inside it"; continue; fi
     if why=$(busy "$d" "$n"); then printf 'KEEP    %-28s %s\n' "$n" "$why"; continue; fi
     if [ $apply = 0 ]; then printf 'REMOVE  %-28s (dry run) non-git dir\n' "$n"; continue; fi
     audit "remove dir $n"
-    if rm -rf -- "$d"; then echo "REMOVED $n"; else echo "FAILED  $n"; rc=1; fi
+    if python3 -I "$here/saferemove.py" --worktrees-dir "$wtdir" "$n"; then echo "REMOVED $n"; else echo "FAILED  $n"; rc=1; fi
 done
 
 [ $apply = 1 ] && g worktree prune
