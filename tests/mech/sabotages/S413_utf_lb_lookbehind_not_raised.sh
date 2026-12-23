@@ -27,6 +27,7 @@
 # reach column reads 0, so that raise is no lookbehind's contribution; the
 # judging walk's raise through the same column (lj_walk) is, and the row is
 # anchored there again.
+# lbcount (K168, 2026-12-23): re-anchored; the raise is `lj_count`, same place, same plant.
 SAB_ID="S413-utf-lb-lookbehind-not-raised"
 SAB_FILE='src/parse/mod_lookaround.c'
 SAB_SUITES="utfcheck"
@@ -36,5 +37,5 @@ SAB_REACH='"$PCREC" -p rx -e utf8 -futf-check --features all -o "$REACH_TMP/o.c"
 SAB_REACH_EXPECT="REACH-LB2"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));'
-SAB_AFTER='                if (j->tab) pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));   /* SABOTAGE S413: the parse-time raise skipped */'
+SAB_BEFORE='                lj_count(j, x);'
+SAB_AFTER='                if (j->tab) lj_count(j, x);   /* SABOTAGE S413: the parse-time raise skipped */'

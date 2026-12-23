@@ -127,6 +127,22 @@ EXTRA = [
     ("utf8", "(?<=éé)x", False),
     ("utf8", "(?<=.{1,3})x", False),
     ("utf8", "(?<=\\X)x", False),
+    # K168 (lane lbcount): which lookbehinds count toward LB. One written in a
+    # DEFINE body in another lookbehind's text counts only when a lookbehind's
+    # length reaches it through a call. The generated family is
+    # lb_count_check.py (opt-in); libpcre2's LB beside each cell.
+    ("byte", "(?<=a(?(DEFINE)(?<=bcd)))x", False),                    # 1
+    ("byte", "(ab|b)(?<=\\1a(?(DEFINE)(?<=\\g{1}bc)))x", False),      # 3
+    ("byte", "(?(DEFINE)(?<=a(?(DEFINE)(?<=bcd))))x", False),         # 1
+    ("byte", "(?<=(?(DEFINE)(?<=b)))x", False),                       # 0
+    ("byte", "(?<=(?(DEFINE)\\b))x", False),                          # 1
+    ("byte", "(?<=(?<=b))x", False),                                  # 1
+    ("byte", "(?<=a(?=(?(DEFINE)(?<=bcd))))x", False),                # 3
+    ("byte", "(?<=a(?:(?(DEFINE)(?<=bcd))){0})x", False),             # 1
+    ("byte", "(?<=a(?(DEFINE)(?<g>(?<=bcd)e)))x(?&g)", False),        # 1
+    ("byte", "(?<=a(?(DEFINE)(?<g>(?<=bcd)e)))x(?<=(?&g))", False),   # 3
+    ("byte", "(?<=(?(DEFINE)(?<g>(?<=b))))x(?<=(?&g))", False),       # 1
+    ("byte", "(?<=a(?(DEFINE)(?<g>(?<=bcd))(?<=(?&g))))x", False),    # 1
 ]
 
 # [VLOOKBEHIND] stage 2: §6.2.5's acceptance table (rev 5.4), every cell that

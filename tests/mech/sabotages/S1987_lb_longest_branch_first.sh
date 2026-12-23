@@ -9,6 +9,7 @@
 # DEFERRED TIMING (r156 F4, vlbtidy): the plant acts at BOTH timings of the walk, but
 # the witness file lookbehind_variable_witness.rxt holds only parse-timing cases, so the
 # deferred timing has NO witness here. A deferred witness is owed if the deferred timing's branch order is to be pinned.
+# lbcount (K168, 2026-12-23): re-anchored; the raise is `lj_count`, same place, same plant.
 SAB_ID="S1987-lb-longest-branch-first"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="harness"
@@ -16,9 +17,9 @@ SAB_HARNESS_TARGET="tests/lookaround/lookbehind_variable_witness.rxt"
 SAB_DESC='a two-branch lookbehind body tries its longer branch first (the branches and their widths swapped at the parse hook)'
 SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/lookaround/lookbehind_variable_witness.rxt 2 FAIL cases (52 pass). The matrix figure is owed at the slot.'
 SAB_COUNT=1
-SAB_BEFORE='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
+SAB_BEFORE='                lj_count(j, x);
                 j->nfr--;'
-SAB_AFTER='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
+SAB_AFTER='                lj_count(j, x);
                 j->nfr--;
                 if (nbr == 2 && w[1].hi > w[0].hi) {   /* SABOTAGE S1987: the longer branch first */
                     Ast *t = x->l->l; x->l->l = x->l->r; x->l->r = t;

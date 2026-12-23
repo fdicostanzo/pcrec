@@ -724,8 +724,12 @@ def parse_rxt(path):
             pat = line[len('pattern '):]
             results.append((lineno, 'pattern', (pat, pcre2_only_next)))
             pcre2_only_next = False
-        elif line == 'perr':
-            results.append((lineno, 'perr', None))
+        elif re.fullmatch(r'perr([ \t]+[0-9]+)?[ \t]*', line):
+            # `perr N`: N is pcrec's own offset, carried for the dump only
+            results.append((lineno, 'perr', line[4:].strip()))
+        elif first == 'perr':
+            _fail(path, lineno, 'value-shape',
+                  f"'perr' wants nothing or a non-negative integer: {line!r}")
         elif line.startswith('flags '):
             # [DD-13b.W1.1 r46sem finding 3] VALIDATED AT PARSE TIME, not
             # only in main()'s oracle-check loop below (which the `--dump`
@@ -1294,7 +1298,7 @@ def dump_file(path, entries):
         elif kind == 'engine':     blk['engine'] = data
         elif kind == 'budget':
             blk['steps' if data[0] == 'steps' else 'frames'] = str(data[1])
-        elif kind == 'perr':       blk['perr'] = '1'
+        elif kind == 'perr':       blk['perr'] = '1' + ('@' + data if data else '')
         elif kind in ('m', 'ms', 'n', 'ns', 'gu', 'mc', 'mg'):
             # leg B stores `ms`/`ns` under `m`/`n` with an explicit
             # startpos, which is not a loss: the format DEFINES m/n as

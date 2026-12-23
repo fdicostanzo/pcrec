@@ -2709,8 +2709,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 
 - [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
   filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
-  status (2026-12-02): filed; today only `vlb2_gen.py` (outside `make test`) checks the shape and offset the d27 refusal cells promise in their `# tag` lines; the 7 DISPUTED cells of r146 are what that hid
-  next: design a `perr` form that pins the offset (and, where promised, a sentence substring), spec it in rxt_format.md §1.5¶6, then promote the vlb2_refuse.rxt tags
+  status (2026-12-23): built on lane/lbcount: `perr <offset>` (rxt_format.md §1.5¶6), offset only, no sentence (D26); 88 of the 95 vlb2_refuse.rxt blocks promoted, the 7 latent ones keep a bare `perr`
+  next: main accepts or changes the spelling at the landing, then this row closes
   refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; docs/dev/lanes/vlbbuild_report.md (author finding 1); tests/lookaround/d27/vlb2_gen.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
 - [VLB-WIDTH-EDGES] STATE:not-started — one `pcrec_width_edges` step for the width path's edges, spelled three times today
   filed: 2026-12-02 manager (review r146 STRUCTURE-9, ruled PLAN)

@@ -2302,6 +2302,11 @@ struct Ast {
              * pattern as written (a rewrite must not hide a construct the
              * user can read). NULL on every other context node. */
             const struct Ast   *written;
+            /* BORN OF A LOOKBEHIND (the `ctx-node` row, direction behind): the
+             * node counts one character toward `Ctx.lb_max` where a counted
+             * lookbehind counts. WRITTEN by `look_build_ctx`, READ by the
+             * judging walk (`lj_count`, src/parse/mod_lookaround.c). */
+            bool                lookbehind;
         } ctx;
 
         /* A_EOL carries NO payload. Until [DD-11.5] it and A_BOL shared a
@@ -2497,6 +2502,11 @@ struct Ast {
              * lookaround and a conditionally-valid field is a field a later
              * reader gets wrong. */
             size_t      at;
+            /* WRITTEN INSIDE ANOTHER LOOKBEHIND's body (`Ctx.lb_open` > 0 at
+             * its close). WRITTEN by the lowering row's action, READ by the
+             * judging walk's pending driver: a nested lookbehind no other
+             * lookbehind's walk reaches does not count toward `Ctx.lb_max`. */
+            bool        nested;
             /* [CHECKERS] THE LOWERING ROW that built this node
              * (`pcrec_look_rows`, src/parse/ctxnode.c; checkers.md §2.1):
              * WRITTEN by the row's own action for every A_LOOK it builds,
@@ -5126,12 +5136,18 @@ struct Ctx {
      * judging walk settles the width table: at parse time for an OUTERMOST
      * body with no reference and no call, at `pcrec_postresolve` for a
      * deferred one).
+     * THE RULE (K168; measured, tests/lookaround/lb_count_check.py): a
+     * lookbehind written in a `(?(DEFINE)...)` body that is itself an item of
+     * another lookbehind's text counts only when a lookbehind's length reaches
+     * it through a call; every other lookbehind counts, and `\A`, `\b`, `\B`
+     * count wherever they are written. One home: `lj_count` and the pending
+     * driver's last pass (src/parse/mod_lookaround.c).
      * It is NOT derivable from the tree afterwards, which is why it is not a
      * fact accessor: `\A` and `^` are one node (the SUBJECT_START row) and
      * only `\A` counts, a one-character lookbehind becomes an A_CTX node, and
      * a DEFINE body PCRE2 counts may be dropped. Nesting does not accumulate (a `\b`
-     * inside a lookbehind is a max, not a sum), and dead code counts —
-     * PCRE2's own rule, copied rather than the true reach, because a larger
+     * inside a lookbehind is a max, not a sum), and dead code counts
+     * outside the one exception above — PCRE2's own rule, copied rather than the true reach, because a larger
      * LB would refuse subjects PCRE2 accepts. `[[:<:]]`/`[[:>:]]` count 1 in
      * PCRE2 and are not built here (src/parse/ext.c refuses them); their
      * producer raises this when it lands. */
@@ -8466,7 +8482,7 @@ typedef enum {
 typedef enum {
     RXT_VAL_NONE, RXT_VAL_TOKEN, RXT_VAL_INT, RXT_VAL_LINE, RXT_VAL_PROSE,
     RXT_VAL_LIST, RXT_VAL_PAIR, RXT_VAL_SUBJECT, RXT_VAL_CASE,
-    RXT_VAL_QUALIFIED, RXT_VAL_RAW
+    RXT_VAL_QUALIFIED, RXT_VAL_RAW, RXT_VAL_OPT_INT
 } RxtValueShape;
 
 /* The four real cases: takes nothing indented; takes BYTES (the indented

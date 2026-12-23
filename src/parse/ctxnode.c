@@ -268,7 +268,7 @@ static bool look_row_admits(Ctx *cx, const PcrecLookRow *r, const Ast *body,
 }
 
 /* `LOOK_BUILD_CTX`'s action: the context node over the admitted set, the
- * reach raised (the ctx-node's width-independent 1), and the as-written lookaround recorded for
+ * reach raised unless nested (the ctx-node's width-independent 1), and the as-written lookaround recorded for
  * `pcrec_callout_sites`' `once` rule (internal.h `u.ctx.written`). Unstamped:
  * the lookaround rows' VM_ONLY is a per-ROW conservative fact and this node's
  * per-PATTERN answer is "any engine". */
@@ -277,7 +277,11 @@ static Ast *look_build_ctx(Ctx *cx, const PcrecLookRow *r, const PcrecLookIn *in
 {
     Ast *cn = pcrec_ast_ctx(cx, ev->set.iv, ev->set.n, look_fn(in->behind, in->neg));
     cn->reg_at = in->at;   /* no row: only a refusal inside an `&` names it */
-    pcrec_lb_raise(cx, look_reach(r, in->behind, NULL, in->nbranch));
+    cn->u.ctx.lookbehind = in->behind;
+    /* One nested in another lookbehind is counted by the judging walk, if at
+     * all (K168's rule, `Ctx.lb_max`). */
+    if (cx->lb_open == 0)
+        pcrec_lb_raise(cx, look_reach(r, in->behind, NULL, in->nbranch));
     if (!in->atomic) {
         Ast *w = pcrec_ast_node(cx, A_LOOK);
         w->l = in->body;
@@ -316,6 +320,7 @@ static Ast *look_build_look(Ctx *cx, const PcrecLookRow *r, const PcrecLookIn *i
     a->u.look.neg     = in->neg;
     a->u.look.atomic  = in->atomic;
     a->u.look.at      = in->at;
+    a->u.look.nested  = cx->lb_open > 0;
     a->u.look.widths  = NULL;   /* pending: the judging walk settles it */
     a->u.look.nbranch = in->nbranch;
     a->u.look.row     = r;

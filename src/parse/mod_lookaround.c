@@ -511,7 +511,8 @@ bool pcrec_lookaround_width_pending(const Ast *a)
  *     in it is a reference, a call, a re-entry or a ceiling term of L.
  *     A plain `{0}` body is SEARCHED for lookbehinds, as a lookahead is,
  *     so a lookbehind written there is still judged in written order; a
- *     DEFINITION-ONLY body is not (its lookbehinds are judged on their own);
+ *     DEFINITION-ONLY body, there or in L itself, is not (its lookbehinds
+ *     are judged last, on their own: `lj_judge_pending`);
  *   - then the item's own checks: its `hs` unbounded; a reference by a
  *     duplicated name (checked before entering); and the branch's running
  *     `hi` past 65535, checked only while the sum is finite (libpcre2's
@@ -562,6 +563,7 @@ typedef struct {
     int          mark;     /* node id marked CLEAN at pop, or -1 */
     int          path;     /* node id leaving the path at pop, or -1 */
     const Ast   *item;     /* the item in the SEQ below checked at pop, or NULL */
+    bool         skipdef;  /* SEARCH of a `{0}` body: its DEFINE bodies are skipped */
 } JFrame;
 
 typedef enum { JS_NONE, JS_FAULT, JS_REENTRY } JStop;
@@ -580,7 +582,22 @@ struct LbJudge {
     unsigned char *onpath;
     JFrame       *fr;
     int           nfr, capfr;
+    bool          uncounted;   /* the driver's last pass: raise nothing */
 };
+
+/* Counts lookbehind node `a` (an A_LOOK with its width table, or an A_CTX
+ * born of a lookbehind) toward `Ctx.lb_max`, in characters, through the
+ * lowering row's column (checkers.md §2.1). K168's rule, whose one home is
+ * `Ctx.lb_max`'s comment: a node the walk does not reach is not counted, and
+ * neither is one reached only from the pending driver's last pass. */
+static void lj_count(const struct LbJudge *j, const Ast *a)
+{
+    if (j->uncounted) return;
+    if (a->k == A_LOOK)
+        pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, a));
+    else if (a->k == A_CTX && a->u.ctx.lookbehind)
+        pcrec_lb_raise(j->cx, 1);
+}
 
 /* The hash slot of node `p`. */
 static size_t lj_slot(const struct LbJudge *j, const Ast *p)
@@ -954,9 +971,7 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
                 if (la_widths(j->cx, j->tab, x->l, nbr, w, &bad) != LBW_OK)
                     return lj_stop(j, x, JS_NONE, -1);
                 x->u.look.widths = w;
-                /* [UTF-VALID] the raise, through the node's row's CHARACTERS
-                 * column (one column, two timings, checkers.md §2.1). */
-                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
+                lj_count(j, x);
                 j->nfr--;
                 continue;
             }
@@ -977,6 +992,13 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
                 if (pcrec_lookaround_width_pending(a)) lj_push_look(j, (Ast *)a);
                 continue;
             }
+            if (f->skipdef && a->k == A_REP && a->u.rep.defonly) continue;
+            if (f->skipdef && a->k == A_LOOK) {   /* a lookahead: all of it */
+                JFrame *s = lj_push(j, JF_SEARCH, f->blame);
+                lj_vpush(j->cx, &s->v, &s->n, &s->cap, a->l);
+                continue;
+            }
+            lj_count(j, a);
             lj_push_kids(j->cx, &f->v, &f->n, &f->cap, a);
             continue;
         }
@@ -1013,6 +1035,7 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
             if (lj_check(j, &j->fr[j->nfr - 1], it)) return lj_stop(j, blame, JS_FAULT, -1);
             if (!it->u.rep.defonly) {
                 JFrame *s = lj_push(j, JF_SEARCH, blame);
+                s->skipdef = true;
                 lj_vpush(j->cx, &s->v, &s->n, &s->cap, it->l);
             }
             continue;
@@ -1037,7 +1060,10 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
             if (st != JS_NONE) return lj_stop(j, blame, st, target);
             continue;
         }
-        case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
+        case A_CTX:
+            lj_count(j, it);
+            break;
+        case A_CLASS: case A_EMPTY: case A_EOL: case A_GSTART:
         case A_KRESET: case A_VAR: case A_CALLOUT:
             break;
         case A_WCLASS:      /* one character; its width is the item's check below */
@@ -1108,9 +1134,15 @@ static int lj_pend_cmp(const void *x, const void *y)
  * earlier walk of the list already judged (met on the way), and returns the
  * first refusal (`x` NULL on a pass). `final` false is the parse hook's ask
  * (of an outermost lookbehind: no table, no numbering; `sub` itself has the
- * lowest offset, so it is walked first); true is `pcrec_postresolve`'s (the
+ * lowest offset, so it is walked first; a nested one its walk does not reach
+ * stays pending); true is `pcrec_postresolve`'s (the
  * group table, the final tree numbered once, the CLEAN mark shared by the
  * pass).
+ * TWO PASSES (K168): the outermost lookbehinds, whose walks count toward
+ * `Ctx.lb_max`; then, at postresolve only, the nested ones no walk reached
+ * (each in a DEFINE body inside a lookbehind), judged but not counted. They
+ * go last because libpcre2 does not check them (U26), so a fault it does
+ * report comes first.
  * ALLOCATES NOTHING when nothing is pending, which is what keeps a pattern
  * that records nothing byte-identical. COST: the nodes are collected in visit
  * order and sorted once, O(L log L) in L pending lookbehinds; the visit
@@ -1129,10 +1161,15 @@ static LbRefusal lj_judge_pending(Ctx *cx, Ast *sub, bool final)
         j->tab = pcrec_group_table(cx);
         lj_number(j, sub);
     }
-    for (int i = 0; i < p.n; i++) {
-        if (!pcrec_lookaround_width_pending(p.v[i].a)) continue;
-        r = lj_walk(j, (Ast *)p.v[i].a);
-        if (r.x) return r;
+    for (int pass = 0; pass <= (int)final; pass++) {
+        j->uncounted = pass == 1;
+        for (int i = 0; i < p.n; i++) {
+            const Ast *a = p.v[i].a;
+            if (!pcrec_lookaround_width_pending(a)) continue;
+            if (pass == 0 && a->u.look.nested) continue;
+            r = lj_walk(j, (Ast *)a);
+            if (r.x) return r;
+        }
     }
     return r;
 }

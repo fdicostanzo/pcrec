@@ -140,7 +140,7 @@ refuses) for 37 patterns on 10.46. The two agree on every pattern:
 | **1: `[[:<:]]` `[[:>:]]`** | `[[:<:]]b`, `b[[:>:]]` (PCRE2 spells them with `\b`) |
 | **0** | `b`, `^b`, `(?m)^b`, `b$`, `b\Z`, `b\z`, `\Gb`, `\Xb`, `\Rb` (outside a lookbehind), `a\Kb` |
 | **no accumulation** | `(?<=(?<=..)a)b` 2 (the inner one reads 3 back), `(?<=\b..)b` 2, `(?<=\ba)b` 1, `b(?<=...)` 3, `(?:\b\|(?<=...))b` 3 |
-| **every occurrence counts** | an unreferenced `(?(DEFINE)(?<x>(?<=...)))b` is 3. Conditions count: `(?(?<=..)b\|c)` 2. |
+| **every occurrence counts** | an unreferenced `(?(DEFINE)(?<x>(?<=...)))b` is 3. Conditions count: `(?(?<=..)b\|c)` 2. Exception (K168, 2026-12-23): one in a DEFINE body in another lookbehind's own text counts only when a lookbehind's length reaches it through a call (`match_api.md` §9.4¶2). |
 
 So **LB = the max over the pattern's constructs of: each lookbehind's
 maximum branch width in characters, taken per assertion and not added
