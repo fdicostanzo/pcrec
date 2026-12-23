@@ -27,6 +27,7 @@ target = rep
 target = pairdeliv
 target = logdeliv
 target = flatdeliv
+target = duprefs
 
 pattern ^(?&w)-(?&num)$
 name pair
@@ -81,6 +82,14 @@ description the delivering site is the SECOND call; the first delivers nothing
 m "80 a.b" 0 6
 m "80 a.b.c" 0 8
 n "80 ab"
+
+pattern (z)(?&dupref)b
+name duprefs
+description both references of `dupref` hold ONE list of groups, re-based once
+m "zqxxcxeb" 0 8
+m "zqxyxcxeb" 0 9
+n "zqxyycyeb"
+n "zqxcxeb"
 
 pattern ^(?&*=w)@(?&*=hostname)$
 name flatdeliv

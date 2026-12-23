@@ -201,10 +201,8 @@ typedef struct {
      * one entry per row that carries the constraint. Not a `seen` column:
      * `seen` answers "has this KIND appeared" and `unique-by` answers "has
      * this KEY appeared", and a kind whose cardinality is `repeat` has as
-     * many keys as it has lines. */
-    const char    **ukey;
-    size_t         *uline;
-    size_t          nukey, ukeycap;
+     * many keys as it has lines. A key's value is the line that gave it. */
+    PcrecNames      ukey;
     /* [DD-13b.W23.4] TWO USES, kept in one pair of fields rather than four
      * because they never both apply to the same frame. For a PROVENANCE or
      * VARIANT frame: `open_line` is the sub-block's OWN opener line (the
@@ -265,11 +263,9 @@ typedef struct {
  * one walk regardless of who declared it. A key with no line here keeps
  * FREE-VOCABULARY behaviour exactly, which is what makes the production
  * purely additive. */
-typedef struct RxtVocab {
-    const char      *key;
-    const char      *members;   /* space-separated, as accumulated */
-    size_t           line;
-    struct RxtVocab *next;
+typedef struct {
+    const char *members;        /* space-separated, as accumulated */
+    size_t      line;
 } RxtVocab;
 
 typedef struct {
@@ -277,7 +273,9 @@ typedef struct {
     Arena *arena;
     pcrec_error *err;
     int failed;
-    RxtVocab   *vocab;
+    RxtVocab   *vocab;          /* in file order */
+    size_t      vocabcap;
+    PcrecNames  vocab_at;       /* a key (no two alike) -> its index there */
     bool            fragment;    /* read as an `include` fragment */
     /* [FINDINGS] B1: BUFFER MODE (design §8.2, r2 M-S12). Non-NULL `buf`
      * means the text is `buf[0..buflen)` and no file is read — and nothing
@@ -904,8 +902,11 @@ static int ident_ok_n(const char *s, size_t n)
 static PcrecNameSlot *names_slot(const PcrecNames *m, const char *key,
                                  size_t len, size_t *probes)
 {
-    size_t i = (size_t)pcrec_ks_fnv1a(pcrec_ks_fnv_basis, key, len);
-    for (;; i++) {
+    /* The low bits of FNV-1a depend on the low bits of its state alone, so
+     * names that agree in them are easy to write; the high half is folded in
+     * before the mask (r308 F9). */
+    uint64_t i = pcrec_ks_fnv1a(pcrec_ks_fnv_basis, key, len);
+    for (i ^= i >> 32;; i++) {
         PcrecNameSlot *s = &m->slot[i & (m->cap - 1)];
         if (probes) ++*probes;
         if (!s->key || (s->len == len && !memcmp(s->key, key, len))) return s;
@@ -1570,12 +1571,26 @@ static int word_in_set(const char *set, const char *needle, size_t nlen)
     return 0;
 }
 
-/* Linear lookup of the vocab entry keyed `key` in `p->vocab`'s list, or NULL. */
+/* The set the file declared for `key`, or NULL. */
 static const RxtVocab *vocab_lookup(const RxtP *p, const char *key, size_t klen)
 {
-    for (const RxtVocab *v = p->vocab; v; v = v->next)
-        if (strlen(v->key) == klen && !strncmp(v->key, key, klen)) return v;
-    return NULL;
+    const size_t k = pcrec_names_get(&p->vocab_at, key, klen, NULL);
+    return k == SIZE_MAX ? NULL : &p->vocab[k];
+}
+
+/* Records the set `members` that line `line` declares for `key`. The schema's
+ * `unique-by first-word` refused a second line for one key before this. */
+static void vocab_add(RxtP *p, const char *key, const char *members, size_t line)
+{
+    const size_t n = p->vocab_at.n;
+    if (n == p->vocabcap) {
+        const size_t nc = n ? 2 * n : 8;
+        RxtVocab *nv = pcrec_arena_alloc(p->arena, nc * sizeof *nv);
+        if (n) memcpy(nv, p->vocab, n * sizeof *nv);
+        p->vocab = nv; p->vocabcap = nc;
+    }
+    p->vocab[n] = (RxtVocab){ members, line };
+    pcrec_names_add(p->arena, &p->vocab_at, key, strlen(key), n);
 }
 
 /* `closed`'s membership test for ONE (selector, value) pair. The FORMAT
@@ -1913,25 +1928,14 @@ static int line_constraints(RxtP *p, RxtFrame *f, const RxtSchemaRow *row,
         char *full = pcrec_arena_alloc(p->arena, need);
         snprintf(full, need, "%s\x01%s", row->kind, key);
 
-        for (size_t i = 0; i < f->nukey; i++)
-            if (!strcmp(f->ukey[i], full))
-                return rxt_fail(p, RXTD_SCHEMA_CONSTRAINT, line,
-                                "duplicate '%s': its %.*s repeats one already "
-                                "given on line %zu", row->kind,
-                                (int)arglen, arg, f->uline[i]);
-        if (f->nukey == f->ukeycap) {
-            size_t nc = f->ukeycap ? f->ukeycap * 2 : 8;
-            const char **nk = pcrec_arena_alloc(p->arena, nc * sizeof *nk);
-            size_t *nl = pcrec_arena_alloc(p->arena, nc * sizeof *nl);
-            if (f->nukey) {
-                memcpy(nk, f->ukey, f->nukey * sizeof *nk);
-                memcpy(nl, f->uline, f->nukey * sizeof *nl);
-            }
-            f->ukey = nk; f->uline = nl; f->ukeycap = nc;
-        }
-        f->ukey[f->nukey] = full;
-        f->uline[f->nukey] = line;
-        f->nukey++;
+        const size_t had = f->ukey.n;
+        const size_t first = pcrec_names_add(p->arena, &f->ukey, full, need - 1,
+                                             line);
+        if (f->ukey.n == had)
+            return rxt_fail(p, RXTD_SCHEMA_CONSTRAINT, line,
+                            "duplicate '%s': its %.*s repeats one already "
+                            "given on line %zu", row->kind,
+                            (int)arglen, arg, first);
     }
     return 0;
 }
@@ -3244,7 +3248,7 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
             f->parent = f->base;
             memset(f->seen, 0, nrows * sizeof *f->seen);
             memset(f->val, 0, nrows * sizeof *f->val);
-            f->nukey = 0;
+            f->ukey = (PcrecNames){ 0 };
             row = op;
         } else {
             row = pcrec_rxt_schema_row(f->scope, tok, tlen);
@@ -3499,25 +3503,21 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
                              "'%s')", v);
                     goto fail;
                 }
-                RxtVocab *vo = pcrec_arena_alloc(&src->arena, sizeof *vo);
-                vo->key = arena_strndup(&src->arena, v, klen);
-                vo->members = arena_strdup(&src->arena, skip_ws(v + klen));
-                vo->line = line;
-                vo->next = p.vocab;
-                p.vocab = vo;
-                if (!*vo->members) {
+                const char *key = arena_strndup(&src->arena, v, klen);
+                const char *members = arena_strdup(&src->arena, skip_ws(v + klen));
+                vocab_add(&p, key, members, line);
+                if (!*members) {
                     rxt_fail(&p, RXTD_VALUE_SHAPE, line,
                              "'vocabulary %s' declares no values (a closed set "
-                             "with no members can never be satisfied)",
-                             vo->key);
+                             "with no members can never be satisfied)", key);
                     goto fail;
                 }
                 /* [DD-13b.W23.4] name=key, value=the escaped member list
                  * (format_design §2.24's own words for this row). */
                 {
                     RxtRow *r = row_push(&p, src, RXT_DECL_VOCABULARY, line);
-                    r->name = vo->key;
-                    r->value = vo->members;
+                    r->name = key;
+                    r->value = members;
                 }
                 continue;
             }
@@ -4283,22 +4283,26 @@ static void set_from_row(RxtSet *s, const RxtRow *r)
  * (`config_walk`), so this walk needs neither — which is the point of
  * doing them there: the reachability question is asked once, by the pass
  * that can name the cycle's members. `seen` therefore terminates a
- * diamond, never a cycle. */
+ * diamond, never a cycle.
+ *
+ * The set is a stamp on the config's own row, the number of the walk that
+ * last took it: an index per target would hold targets x configs entries in
+ * an arena that never frees (r308 F2). */
 typedef struct {
-    PcrecNames at;      /* by config name: unique within a file */
-    size_t     asked;   /* configs asked about, and index slots inspected */
-    size_t     probes;  /* for them (PCREC_WALK_TRACE) */
+    size_t walk;    /* this walk's number, never used before for the source */
+    size_t asked;   /* configs asked about, and rows inspected for them */
+    size_t probes;  /* (PCREC_WALK_TRACE) */
 } RxtSeen;
 
 /* Adds config row `r` to the visited set `s`; returns 1 if newly added, 0 if
  * `r` was already seen -- terminates a DIAMOND's repeat materialisation, never
  * a cycle (config_walk already ruled those out at parse time, above). */
-static int seen_add(Arena *a, RxtSeen *s, const RxtRow *r)
+static int seen_add(RxtSeen *s, RxtRow *r)
 {
-    const size_t len = strlen(r->name);
     s->asked++;
-    if (pcrec_names_get(&s->at, r->name, len, &s->probes) != SIZE_MAX) return 0;
-    pcrec_names_add(a, &s->at, r->name, len, 0);
+    s->probes++;
+    if (r->taken == s->walk) return 0;
+    r->taken = s->walk;
     return 1;
 }
 
@@ -4309,7 +4313,7 @@ static int seen_add(Arena *a, RxtSeen *s, const RxtRow *r)
 static void cfg_effective(RxtSource *src, RxtRow *r, RxtSeen *seen, RxtSet *out)
 {
     set_init(out);
-    if (!seen_add(&src->arena, seen, r)) return;   /* already materialised */
+    if (!seen_add(seen, r)) return;   /* already materialised */
     if (r->from_list) {
         const char *cur = r->from_list;
         RxtItem it;
@@ -5086,7 +5090,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
         set_init(&s);
         if (tr->with_list) {
             /* ONE `seen` for the whole `with` list — see cfg_effective. */
-            RxtSeen seen = { 0 };
+            RxtSeen seen = { .walk = ++src->cfg_walks };
             const char *cur = tr->with_list;
             RxtItem it;
             while (list_next(&cur, &it)) {

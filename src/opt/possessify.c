@@ -259,9 +259,14 @@ typedef struct {
     FqFrame *stk;
     int      sp, nstk;
     PcrecKeyMap node;       /* node address -> NodeRec */
-    PcrecKeyMap list;       /* member list address -> the First its members add up to */
+    PcrecKeyMap list;       /* member list address -> its ListSum */
     long long steps;    /* nodes and group members FIRST read, for the trace */
 } Fq;
+
+/* What the first `n` members of one list add up to, before any reference's
+ * caseless fold. Every one of them is resolved (CF_DONE), so the sum stands;
+ * the member after them was unresolved, or out of range, when it was kept. */
+typedef struct { First first; int n; } ListSum;
 
 /* The record of node `a`, made empty on the first call. */
 static NodeRec *node_rec(Fq *q, const Ast *a)
@@ -784,6 +789,20 @@ static First fst_leaf(Fq *q, const Ast *a)
     }
 }
 
+/* Keeps what reference frame `f` has added up for the next reference to the
+ * same name, also when `f` itself is about to widen: a group that refers to its
+ * own name meets that group in progress, and without the part already read each
+ * such reference would read every member before it again (r308 F1). */
+static void list_keep(Fq *q, const FqFrame *f)
+{
+    if (f->a->u.bref.nrefs < 2 || f->i == 0) return;
+    Arena *ar = &q->cx->arena;
+    void **c = pcrec_keymap_at(ar, &q->list, (uintptr_t)f->a->u.bref.refs);
+    if (!*c) *c = pcrec_arena_alloc(ar, sizeof(ListSum));
+    ListSum *s = *c;
+    if (f->i > s->n) *s = (ListSum){ f->acc, f->i };
+}
+
 /* The fold itself: FIRST of `a` read as a POSITION (`text` false, `first_of`)
  * or as the start of a captured TEXT (`text` true), on `q`'s
  * explicit stack (the section header says why and in what order). It reads
@@ -885,8 +904,8 @@ refs:
      * has no producer; tests/registry tripwires it). */
     f = &q->stk[q->sp - 1];
     if (f->i == 0 && f->a->u.bref.nrefs > 1) {   /* a name's references share its list */
-        const First *known = pcrec_keymap_get(&q->list, (uintptr_t)f->a->u.bref.refs);
-        if (known) { f->acc = *known; f->i = f->a->u.bref.nrefs; }
+        const ListSum *known = pcrec_keymap_get(&q->list, (uintptr_t)f->a->u.bref.refs);
+        if (known) { f->acc = known->first; f->i = known->n; }
     }
     while (f->i < f->a->u.bref.nrefs) {
         int g = f->a->u.bref.refs[f->i];
@@ -907,14 +926,7 @@ refs:
     }
     /* Every member resolved, so the sum is final: kept for the next reference
      * to the name, then closed under this one's caseless fold. */
-    if (f->a->u.bref.nrefs > 1) {
-        void **c = pcrec_keymap_at(&q->cx->arena, &q->list, (uintptr_t)f->a->u.bref.refs);
-        if (!*c) {
-            First *sum = pcrec_arena_alloc(&q->cx->arena, sizeof *sum);
-            *sum = f->acc;
-            *c = sum;
-        }
-    }
+    list_keep(q, f);
     if (f->a->u.bref.caseless) bref_fold(q->cx, f->a->u.bref.ucp, f->acc.f);
     q->b_used = true;
     v = f->acc;
@@ -922,7 +934,8 @@ refs:
 widen:
     /* A member in progress, past the depth bound, or out of range: the
      * reference widens (fst_leaf's answer), the members resolved before it
-     * keep their memo. */
+     * keep their memo and their sum. */
+    list_keep(q, f);
     v = fst_leaf(q, f->a);
     q->sp--;
     goto up;
