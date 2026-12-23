@@ -56,6 +56,15 @@ m "abc-42" 0 6
 n "abc-"
 n "-42"
 
+# python has no `(?J)`: this block's cases are libpcre2 10.46's answers
+# (tests/lib/p2probe.c with OPTS `-`), and they are the oracle leg.
+pattern (z)(?:(?J)(q)(?<a>x)(?<a>y)?(?:\k<a>c)(?:\k<a>e))b
+name duprefs
+m "zqxxcxeb" 0 8
+m "zqxyxcxeb" 0 9
+n "zqxyycyeb"
+n "zqxcxeb"
+
 pattern ^(?:[0-9]+) (?<h_host>[a-z]+(?:\.[a-z]+)+)$
 name logdeliv
 m "80 a.b" 0 6

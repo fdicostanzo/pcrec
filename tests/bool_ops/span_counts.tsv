@@ -1,5 +1,5 @@
 # tests/bool_ops/span_counts.tsv -- [CHECKERS] U7c: what run_span_check.sh must count, per mode and family, summed
-# over the parts. wrong=0 always; a moved population is re-pinned here with its reason in the commit.
+# over the parts (an emitted run without its routes). wrong=0 always; a moved population is re-pinned here with its reason in the commit.
 slice	core	programs=518 refused=0 cases=22274 matches=14534 attempt=0 span_only=518 wrong=0
 slice	ctx	programs=148 refused=0 cases=6364 matches=4114 attempt=0 span_only=148 wrong=0
 slice	anch	programs=394 refused=94 cases=12900 matches=5793 attempt=0 span_only=300 wrong=0
@@ -22,3 +22,29 @@ full	outer	programs=672 refused=0 cases=21504 matches=10842 attempt=432 span_onl
 full	look	programs=975 refused=0 cases=31200 matches=14112 attempt=0 span_only=288 wrong=0
 full	alts	programs=1120 refused=0 cases=30240 matches=20046 attempt=0 span_only=1120 wrong=0
 full	chain	programs=768 refused=0 cases=20736 matches=7568 attempt=0 span_only=768 wrong=0
+emit-slice	core	programs=173 refused=0 cases=7439 matches=5038 wrong=0
+emit-slice	ctx	programs=50 refused=0 cases=2150 matches=1332 wrong=0
+emit-slice	anch	programs=132 refused=31 cases=4343 matches=1917 wrong=0
+emit-slice	loop	programs=100 refused=0 cases=4300 matches=4185 wrong=0
+emit-slice	nl	programs=33 refused=6 cases=3267 matches=1282 wrong=0
+emit-slice	split	programs=37 refused=0 cases=1591 matches=1293 wrong=0
+emit-slice	utf8	programs=74 refused=0 cases=1554 matches=965 wrong=0
+emit-slice	outer	programs=18 refused=0 cases=576 matches=294 wrong=0
+emit-slice	look	programs=25 refused=0 cases=800 matches=353 wrong=0
+emit-slice	alts	programs=29 refused=0 cases=783 matches=538 wrong=0
+emit-slice	chain	programs=20 refused=0 cases=540 matches=243 wrong=0
+emit-slice	route	programs=18 refused=0 cases=174 matches=125 wrong=0
+emit-slice	census	programs=23 refused=0 cases=133 matches=43 wrong=0
+emit-full	core	programs=6728 refused=0 cases=289304 matches=189729 wrong=0
+emit-full	ctx	programs=1920 refused=0 cases=82560 matches=52163 wrong=0
+emit-full	anch	programs=5120 refused=1176 cases=169592 matches=72698 wrong=0
+emit-full	loop	programs=3888 refused=0 cases=167184 matches=152030 wrong=0
+emit-full	nl	programs=1280 refused=200 cases=130680 matches=43223 wrong=0
+emit-full	split	programs=1428 refused=0 cases=61404 matches=45390 wrong=0
+emit-full	utf8	programs=2882 refused=0 cases=60522 matches=37534 wrong=0
+emit-full	outer	programs=672 refused=0 cases=21504 matches=10842 wrong=0
+emit-full	look	programs=975 refused=0 cases=31200 matches=14112 wrong=0
+emit-full	alts	programs=1120 refused=0 cases=30240 matches=20046 wrong=0
+emit-full	chain	programs=768 refused=0 cases=20736 matches=7568 wrong=0
+emit-full	route	programs=18 refused=0 cases=174 matches=125 wrong=0
+emit-full	census	programs=23 refused=0 cases=133 matches=43 wrong=0

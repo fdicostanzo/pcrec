@@ -77,14 +77,12 @@ bool pcrec_vars_is_doorway(const Ctx *cx)
  *
  * FIRST-MENTION ORDER IS THE CONTRACT: it is the order `<PREFIX>_VAR_<NAME>`
  * macros are assigned in and the order `rx_info.vars` lists names in, so an
- * emitted artifact and a caller reading its names table see one order. The
- * scan is linear because the set is 1-3 names in every case this design has
- * looked at, which is the same D77 reasoning that keeps the MATCH-time
- * resolution a linear scan. */
+ * emitted artifact and a caller reading its names table see one order. */
 static int vars_intern(Ctx *cx, const char *name)
 {
-    for (unsigned i = 0; i < cx->n_vars; i++)
-        if (strcmp(cx->var_names[i], name) == 0) return (int)i;
+    const size_t k = pcrec_names_add(&cx->arena, &cx->var_name_at, name,
+                                     strlen(name), cx->n_vars);
+    if (k < cx->n_vars) return (int)k;
 
     /* Grow by doubling into the arena; the old array is abandoned there,
      * which is correct for a list that lives for the whole compile and is
@@ -132,9 +130,9 @@ static int vars_intern_exp(Ctx *cx, const VarExp *x)
      * the renders, and the arena memory they keep, quadratic in the number
      * of expansions (review r96 COST-1). */
     const char *key = pcrec_varexp_render(&cx->arena, x);
-    for (unsigned i = 0; i < cx->n_var_exps; i++)
-        if (strcmp(cx->var_exp_keys[i], key) == 0)
-            return (int)i;
+    const size_t k = pcrec_names_add(&cx->arena, &cx->var_exp_at, key,
+                                     strlen(key), cx->n_var_exps);
+    if (k < cx->n_var_exps) return (int)k;
 
     unsigned cap = 1;
     while (cap < cx->n_var_exps + 1) cap *= 2;

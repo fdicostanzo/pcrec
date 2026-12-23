@@ -39,5 +39,5 @@ SAB_HARNESS_TARGET="tests/recursion/dupnames.rxt"
 SAB_DESC="the resolver's PEND_CALL name rule takes the LAST declaration of a duplicated name instead of the FIRST, so a call by name runs a different group's pattern than 10.46 does"
 SAB_DOC_FIGURE="PREDICTED (design 9.3 S-SR14, from 3.4(c)'s MEASURED discriminator): ^(?J)(?:(?<a>x)|q)(?<a>y)(?&a)\$ on \"qyx\" goes from (0,3) to nomatch, and on \"qyy\" from nomatch to (0,3) -- i.e. it starts answering like the BACKREFERENCE, which is the construct 3.4(c) exists to separate it from. The cell needs features recursion,named-groups,modifiers,backrefs (the (?J) letter is module backrefs')."
 SAB_COUNT=1
-SAB_BEFORE='                    if (first == 0 || gp->number < first) first = gp->number;'
-SAB_AFTER='                    if (first == 0 || gp->number > first) first = gp->number;   /* SABOTAGE S161 */'
+SAB_BEFORE='            const int first = run ? run->v[0] : 0;'
+SAB_AFTER='            const int first = run ? run->v[run->n - 1] : 0;   /* SABOTAGE S161 */'

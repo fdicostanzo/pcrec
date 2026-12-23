@@ -12,7 +12,9 @@
 # THREE SOURCES, NO TWO OF WHICH SHARE ONE (memory
 # `pcrec-check-design-lessons`; docs/dev/learnings.md §3):
 #
-#   1. python `re` on the FLAT pattern           — an outside oracle
+#   1. python `re` on the FLAT pattern           — an outside oracle (a flat
+#      pattern with `(?J)`, which python lacks: the answer `flat.rxtin` writes
+#      down, asked of libpcre2)
 #   2. the FLAT pattern compiled by pcrec        — pcrec with no composer
 #   3. the COMPOSED source compiled by pcrec     — the thing under test
 #
@@ -27,7 +29,7 @@
 #
 # WHAT A GREEN RUN DOES NOT PROVE, stated because the numbers here are small.
 # It does not prove the composer right on any pattern this corpus does not
-# contain; the population is seven targets and twenty-three cases. Its job is to
+# contain; the population is eight targets and twenty-seven cases. Its job is to
 # be the FIRST place a composed artifact's answers are checked at all, and
 # to be a place a sabotage row can be aimed at. The sabotage rows are named
 # in w1_impl.md §8.4 (S-W13a..g); the ones this file is the named detector
@@ -88,8 +90,8 @@ cp "$SCRIPT_DIR/flat.rxtin"        "$WORKDIR/flat.rxt"
 # about zero cases, and a fixture that silently lost its blocks would make
 # this whole section green. Both numbers are compared below against a
 # derivation that does not go through pcrec.
-PIN_TARGETS=7
-PIN_CASES=23
+PIN_TARGETS=8
+PIN_CASES=27
 
 # ---------------------------------------------------------------------
 # (0) The population, derived by awk over the raw bytes — never by asking
@@ -159,15 +161,17 @@ build_one() {
     return 0
 }
 
-# The `m`/`n` cases of one block of one file, as `<kind>\t<subject>` rows.
+# The `m`/`n` cases of one block of one file, as `<kind>\t<subject>` rows,
+# `<kind>\t<subject>\t<START END>` with a third argument.
 # Reads the raw bytes; the subject keeps its .rxt escaping, which is exactly
 # what driver.c decodes.
 block_cases() {
     local file="$1" name="$2"
-    LC_ALL=C awk -v want="$name" '
+    LC_ALL=C awk -v want="$name" -v spans="${3:-}" '
         /^pattern /            { inblock = 0; nm = "" ; next }
         /^name /               { nm = $2; inblock = (nm == want); next }
-        inblock && /^m "/      { sub(/^m "/, ""); sub(/" [0-9]+ [0-9]+[[:space:]]*$/, ""); print "m\t" $0; next }
+        inblock && /^m "/      { sp = spans ? "\t" $(NF-1) " " $NF : ""
+                                 sub(/^m "/, ""); sub(/" [0-9]+ [0-9]+[[:space:]]*$/, ""); print "m\t" $0 sp; next }
         inblock && /^n "/      { sub(/^n "/, ""); sub(/"[[:space:]]*$/, ""); print "n\t" $0; next }
     ' "$file"
 }
@@ -250,6 +254,10 @@ subj = subj.encode("utf-8").decode("unicode_escape")
 m = re.compile(pat).search(subj)
 print("match %d %d" % m.span() if m else "nomatch")
 ' "$flat_pat" "$subj" 2>&1)"
+        case "$flat_pat" in *'(?J)'*)   # python has no such option: libpcre2's committed answer
+            pyout="$(block_cases "$WORKDIR/flat.rxt" "$def" spans | LC_ALL=C awk -F'\t' -v s="$subj" \
+                '$2 == s { print ($1 == "m" ? "match " $3 : "nomatch"); exit }')" ;;
+        esac
 
         # The composed and flat artifacts must agree on the WHOLE-MATCH span,
         # which is the first three fields of driver.c's line. They may differ
@@ -316,7 +324,7 @@ print("match %d %d" % m.span() if m else "nomatch")
         done
 
         if [ "$cspan" != "$pyout" ]; then
-            fail "'$def' subject \"$subj\": both artifacts answered '$cspan' but python re on the flat pattern answered '$pyout' —
+            fail "'$def' subject \"$subj\": both artifacts answered '$cspan' but the oracle (python re, libpcre2 for a (?J) block) on the flat pattern answered '$pyout' —
   the two pcrec legs agreeing against the oracle is a defect BELOW the composer"
             continue
         fi
@@ -336,7 +344,7 @@ else
 fi
 
 if [ "$total_cells" = "$PIN_CASES" ]; then
-    pass "identity: $total_cells cells compared three ways (composed artifact, flat artifact, python re)"
+    pass "identity: $total_cells cells compared three ways (composed artifact, flat artifact, oracle)"
 else
     fail "identity ran $total_cells cells, pinned $PIN_CASES —
   a case that stopped being compared is invisible in a pass count"
@@ -398,5 +406,6 @@ else
 fi
 
 echo
-echo "definitions: $checks_passed passed, $checks_failed failed"
+echo "checks passed: $checks_passed"
+echo "checks failed: $checks_failed"
 [ "$checks_failed" -eq 0 ]

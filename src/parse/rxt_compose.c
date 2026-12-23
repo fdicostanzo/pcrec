@@ -343,20 +343,34 @@ static Ast *rc_remap_caps(Ast *a, const int *map, int nmap)
  * reference (call or backref) actually reaches -- derived from the PendingRef
  * list, never a tree walk, since only the pending list distinguishes a
  * locally-resolved reference from a deferred one. */
-static void rc_mark_kept(const PendingRef *pend, bool *keep, int nmap)
+static void rc_mark_kept(Ctx *cx, const PendingRef *pend, bool *keep, int nmap)
 {
+    PcrecKeyMap marked = { 0 };   /* the shared member lists already in `keep` */
+    int nrefs = 0;
+    long long steps = 0;
     for (const PendingRef *pr = pend; pr; pr = pr->next) {
         if (pr->deferred) continue;          /* a FILE reference: not local */
         if (pr->kind == PEND_CALL) {
             int t = pr->node->u.call.target;
             if (t > 0 && t < nmap) keep[t] = true;
         } else {
-            for (int i = 0; i < pr->node->u.bref.nrefs; i++) {
+            const int n = pr->node->u.bref.nrefs;
+            nrefs++;
+            steps++;
+            if (n > 1) {
+                void **m = pcrec_keymap_at(&cx->arena, &marked,
+                                           (uintptr_t)pr->node->u.bref.refs);
+                if (*m) continue;
+                *m = keep;                   /* any non-NULL value */
+            }
+            for (int i = 0; i < n; i++) {
                 int t = pr->node->u.bref.refs[i];
                 if (t > 0 && t < nmap) keep[t] = true;
             }
+            steps += n;
         }
     }
+    pcrec_walk_trace("kept", nrefs, steps);
 }
 
 /* ---- the pending-record pass (w1_impl §2.5, pass 2 of 2) ---------------
@@ -373,12 +387,13 @@ static void rc_mark_kept(const PendingRef *pend, bool *keep, int nmap)
  * written as `> 0` so a future tier cannot turn it into a silent zero. */
 /* Re-bases the resolved targets of exactly the non-deferred pending
  * references, through `map`: a call's target in place, a backref's `refs`
- * array into a freshly-allocated one (never an in-place write through the
+ * array into a fresh one per list (never an in-place write through the
  * node's own `const int *`). A referenced group is never erased by
  * rc_mark_kept's own marking, so `map[t]==0` here signals an internal
  * inconsistency, not a legal input. */
 static void rc_rebase_refs(Ctx *cx, PendingRef *pend, const int *map, int nmap)
 {
+    PcrecKeyMap lists = { 0 };   /* a member list -> its re-based copy */
     for (PendingRef *pr = pend; pr; pr = pr->next) {
         if (pr->deferred) continue;
         if (pr->kind == PEND_CALL) {
@@ -387,22 +402,21 @@ static void rc_rebase_refs(Ctx *cx, PendingRef *pend, const int *map, int nmap)
             continue;
         }
         /* `A_BREF.refs` IS A `const int *` and the re-base writes a FRESH
-         * array rather than casting the const away. It is not defensiveness:
-         * `br_name_run` resolves a duplicated name to a RUN whose members
-         * are all in the definition's own space, and the emitted matcher
-         * reads that array at match time, so an in-place write would be a
-         * write through a pointer the type says nobody writes through — the
-         * exact shape a future sharing of one run between two nodes would
-         * turn into a silent aliasing bug. One arena array per node costs a
-         * handful of bytes on a pattern that has a backreference at all. */
+         * array rather than casting the const away: every reference to one
+         * name holds the SAME array (`br_name_run`), so an in-place write
+         * would re-base it once per reference. The fresh one is made once
+         * and shared again. */
         int n = pr->node->u.bref.nrefs;
         if (n <= 0) continue;
+        void **made = pcrec_keymap_at(&cx->arena, &lists,
+                                      (uintptr_t)pr->node->u.bref.refs);
+        if (*made) { pr->node->u.bref.refs = *made; continue; }
         int *fresh = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *fresh);
         for (int i = 0; i < n; i++) {
             int t = pr->node->u.bref.refs[i];
             fresh[i] = (t > 0 && t < nmap && map[t] > 0) ? map[t] : t;
         }
-        pr->node->u.bref.refs = fresh;
+        pr->node->u.bref.refs = *made = fresh;
     }
 }
 
@@ -589,6 +603,7 @@ static void rc_bind(Composer *co, const RxtDef *def)
     cx->ncap           = 0;
     cx->named_groups   = NULL;
     cx->n_named_groups = 0;
+    cx->group_names    = (PcrecGroupNames){ 0 };
     cx->pending_refs   = NULL;
     cx->n_pending_refs = 0;
     pcrec_parse_mods_init(cx);
@@ -747,7 +762,7 @@ static void rc_assign(Composer *co, Bound *bd)
      * reach. Unchanged since the first version, and D89 addendum point 1
      * reaffirms it — a group-number reference within a pattern always works,
      * so an internally-referenced group is never erased. */
-    rc_mark_kept(bd->pend, keep, nmap);
+    rc_mark_kept(cx, bd->pend, keep, nmap);
 
     /* TIER 1, DELIVERED — and addendum 4(1) is why this is a PER-COMPOSITION
      * question rather than a per-definition one. An exported name survives
@@ -976,8 +991,7 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
      * In SOURCE ORDER within each list, and the caller's list before any
      * definition's, because the site order decides the slot order a caller
      * reads off `groups[]`. The lists are PREPENDED, so each is reversed
-     * into source order before it is walked — the same reason
-     * `br_name_run` sorts its own run rather than trusting the walk. */
+     * into source order before it is walked. */
     for (size_t li = 0; li <= co.nbound; li++) {
         PendingRef *list = li == 0 ? cx->pending_refs : co.bound[li - 1].pend;
         /* reversed into an array, not in place: three other passes read

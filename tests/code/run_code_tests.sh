@@ -940,6 +940,12 @@ for order in ab ba; do
         "the lib line at $P3/dual_$order.rxt:$bad_line carries no sha256 pin" \
         --allow-code=c -o "$R" "$P3/dual_$order.rxt"
 done
+# Two unpinned lines after a pinned one: the first of them is named (S5141).
+printf 'lib "dual_a.rxt" sha256 %s\nlib "dual_b.rxt"\nlib "dual_c.rxt"\ntarget t = u\n\npattern x(?&dc)y\nname u\nfeatures recursion,named-groups\n' \
+    "$ha" > "$P3/dual_three.rxt"
+refuse "of two unpinned lines that reach a file, the first is named" \
+    "the lib line at $P3/dual_three.rxt:2 carries no sha256 pin" \
+    --allow-code=c -o "$R" "$P3/dual_three.rxt"
 
 # (e) THE DEFINITION-SITE VIEW (§1.9 rows 3b/4): a site in a definition sees
 # the definition's groups, numbered as the definition numbers them. The

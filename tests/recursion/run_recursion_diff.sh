@@ -537,13 +537,21 @@ fi
 
 # --- §6 THE SAVE SET'S SIZE, one transitive case ----------------------------
 # Group 2 is spliced three times and calls the recursive group 1, so its save
-# list takes what group 1's region writes, two calls down. A closure cut at the
-# direct callee (S4784) keeps the answers of short subjects and loses slots:
-# 17 here. The count is the artifact's own; a deliberate layout change re-pins it.
-SL_PAT='^(?:(a(?1)?b)((?1)c)){0}(?2){1,3}$'
-pcrec_run "$PCREC" -p rx --features all -o "$WORKDIR/slots.c" --pattern "$SL_PAT" 2>"$WORKDIR/slots.err"
-SL_N="$(sed -n 's/^#define RX_NSLOTS \([0-9]*\)$/\1/p' "$WORKDIR/slots.c" 2>/dev/null)"
-if [ "$SL_N" = 26 ]; then ok "§6 '$SL_PAT' allocates 26 slots"
-else bad "[save set] '$SL_PAT' allocates '${SL_N}' slots, expected 26: $(head -1 "$WORKDIR/slots.err")"; fi
+# list takes what group 1's region writes, two calls down. A walk that does not
+# read the first target after the part it goes on from (S5179) keeps the answers
+# of short subjects and loses slots: 17 here. The count is the artifact's own; a deliberate layout change re-pins it.
+# The second case is the walk that goes on from an earlier one (K219): group 1
+# is walked, taken out by group 4, put in again by group 5, and asked for by
+# group 6. With group 1's old stretch kept (S5131), or the walk cut at the
+# direct callees (S4784), the pattern is refused by an internal error.
+slots_case() {   # $1 slots, $2 pattern
+    SL_N=refused    # a refused compile leaves the case before it in slots.c
+    pcrec_run "$PCREC" -p rx --features all -o "$WORKDIR/slots.c" --pattern "$2" 2>"$WORKDIR/slots.err" &&
+        SL_N="$(sed -n 's/^#define RX_NSLOTS \([0-9]*\)$/\1/p' "$WORKDIR/slots.c" 2>/dev/null)"
+    if [ "$SL_N" = "$1" ]; then ok "§6 '$2' allocates $1 slots"
+    else bad "[save set] '$2' allocates '${SL_N}' slots, expected $1: $(head -1 "$WORKDIR/slots.err")"; fi
+}
+slots_case 26 '^(?:(a(?1)?b)((?1)c)){0}(?2){1,3}$'
+slots_case 107 '^(q(?2))(([ab])c?)(y)(z(?1))(x(?1))(?4)(?5)(?6)\2$'
 
 finish

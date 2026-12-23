@@ -383,7 +383,8 @@ static unsigned entry_closure(unsigned char er[PCREC_ENTRY_N][PCREC_ENTRY_N],
  * `next_n` (r204 EMITTED-2: `emit_controllers` writes its head with a
  * literal `<p>_next_n` and `emit_forwarder` has no signature for it, so a
  * twin of it would be declared and never defined; no row has an edge into it
- * today. A row that gets one routes its head through the accessor first and
+ * today, so a kept `next_n` is static under its own name and needs no twin
+ * (K184 read this again). A row that gets one routes its head through the accessor first and
  * takes the bit back). */
 #define ENTRY_TWINNABLE_MASK (ENTRY_PUBLIC_MASK &                         \
     ~(PCREC_ENTRY_BIT(PCREC_ENTRY_NEXT_POS) |                             \
