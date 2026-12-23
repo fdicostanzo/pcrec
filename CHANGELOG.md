@@ -11,6 +11,18 @@ scaffolding version, which changes far more often than a release does. See
 
 ## [Unreleased]
 
+### Added
+
+- **Two conditions on one piece of text: `A&B` and `A&~B`** (module
+  `bool-ops`; `docs/spec/pattern_language.md` §7.13, and the guide chapter
+  `docs/guide/matching-two-conditions.md`). `A&B` matches what `A` matches,
+  only where `B` matches exactly the same text; `A&~B` only where it does
+  not. `\b(?:\w+&~(?:if|else|while))\b` is a word that is not one of three.
+  PCRE2 has neither operator, so the module is off by default and is not part
+  of `all`: ask for it with `--features all,bool-ops`. Without it `&` and `~`
+  are ordinary characters. Such a pattern has no capture groups and runs on
+  the DFA only, so one that grows past a limit is refused.
+
 ### Changed
 
 - **A byte every match needs is looked for first, unless the search already
