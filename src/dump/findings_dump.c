@@ -297,6 +297,9 @@ char *pcrec_find_list_names(void)
                 }
             }
         src = pcrec_rxt_source_parse_buf(name, text, len, &err);
+        /* the store's text parses in every build (`make gen-findings`), so
+         * no source is no memory for it */
+        if (!src) pcrec_sb_nomem(&sb);
         for (size_t p = 0; src && p < src->nprovs; p++)
             if (src->provs[p].data_kind) {
                 const RxtProv *r = &src->provs[p];
@@ -357,11 +360,11 @@ char *pcrec_find_list_name(const char *name, const char *const *dirs,
     bundle_sections(&sb, &a, src, chain.links[0].bundle);
     pcrec_rxt_source_free(src);
     pcrec_arena_free(&a);
-    return pcrec_sb_take(&sb);
+    return pcrec_sb_take_err(&sb, err);
 }
 
-/* `KsOut`'s writer over a `StrBuf`: an append that cannot fail (an
- * unattached buffer aborts on OOM, as every listing's does). */
+/* `KsOut`'s writer over a `StrBuf`. It reports no failure: an allocation
+ * failure is sticky in the buffer, and the listing's take reads it. */
 static int view_sb_write(void *ctx, const char *p, size_t n)
 {
     StrBuf *sb = ctx;
@@ -396,7 +399,7 @@ char *pcrec_find_list_view(const char *name, const char *const *dirs,
         pcrec_sb_free(&sb);
         return NULL;
     }
-    return pcrec_sb_take(&sb);
+    return pcrec_sb_take_err(&sb, err);
 }
 
 /* The `with` list of target `t`, as written — the target row's own. */
@@ -479,5 +482,5 @@ char *pcrec_find_list_file(const char *path, const char *const *dirs,
         }
     pcrec_rxt_source_free(src);
     pcrec_arena_free(&a);
-    return pcrec_sb_take(&sb);
+    return pcrec_sb_take_err(&sb, err);
 }

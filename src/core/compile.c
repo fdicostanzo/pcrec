@@ -529,7 +529,11 @@ int pcrec_subst_compile(const char *tmpl, size_t len, const PcrecSubstOptions *o
         return -1;
     }
     int rc = pcrec_subst_parse(&a, tmpl, len, o->encoding, o->extended, &t, err);
-    if (rc == 0) pcrec_emit_subst(tmpl, len, &t, o, out);
+    if (rc == 0 && !pcrec_emit_subst(tmpl, len, &t, o, out)) {
+        *err = (pcrec_error){ .msg = "out of memory compiling this template",
+                              .input = PCREC_ERR_INPUT_TEMPLATE };
+        rc = -1;
+    }
     pcrec_arena_free(&a);
     return rc;
 }
@@ -1623,12 +1627,13 @@ static bool fit_trial_applies(const FitSel *s) { return s->st_phase == ST_LADDER
  * and without `-fprefilter` (both force forms stay do-or-die). */
 /* [UCP] U3 nor on a character-stepped machine (`Ctx.island_route`): the
  * VM cannot read its set, so its over-limit refusal stands as
- * `--engine=dfa`'s does (limits.md §3.9¶4). */
+ * `--engine=dfa`'s does (limits.md §3.9¶4); nor on a program with an `&`,
+ * whose filters the VM does not carry ([CHECKERS] U7d). */
 static bool fit_sel1_eligible(const FitSel *s)
 {
     return s->cx->opt->engine == PCREC_ENGINE_AUTO &&
            !pcrec_flags_has(s->flags, PCREC_FORCE_PREFILTER) &&
-           !s->cx->island_route;
+           !s->cx->island_route && !s->cx->span;
 }
 
 /* K177 `decline-dfa-size`: an auto-selected DFA artifact that is still over
@@ -2589,6 +2594,58 @@ static int size_ladder_advice(const int *k, const bool *ok, const size_t *code,
         }
     }
     return unroll;
+}
+
+/* [M4.5c] DD-8's listing describes a VM PROGRAM, and a DFA artifact has none
+ * (its transition table is already readable, engine_m4.md S10), so `--emit-ir`
+ * on one is refused, naming why the compile is a DFA and an action that gives
+ * a VM program. The CAUSE is read off what the compiler recorded, never
+ * assumed (K188, K180); first match:
+ *   island   the route the `island` row took (r231 F3: its advice is `(?aW)`,
+ *            since --engine=vm is refused on that route, so it comes first)
+ *   never    a pattern no subject matches, which can also promise live slots
+ *   dead     the `captures` row's verdict: slots, none of which can be set
+ *   none     the same row: no slot at all
+ * Any other verdict on a DFA artifact is a compiler defect: a live slot
+ * excludes the DFA. Each text stays inside pcrec_error.msg's 256 bytes. */
+static bool irr_island(const Ctx *cx) { return cx->island_route; }
+static bool irr_never(const Ctx *cx)
+{
+    return pcrec_fact_never_matches((Ctx *)cx) == PF_NEVER_MACHINE;
+}
+static bool irr_dead(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_DEAD; }
+static bool irr_none(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_NONE; }
+#define IR_REFUSAL(ENGINE, CAUSE, ACTION)                                    \
+    "--emit-ir lists a VM program; this pattern compiles to the " ENGINE     \
+    " because " CAUSE ". " ACTION " for the VM program"
+static const struct {
+    bool (*when)(const Ctx *cx);
+    const char *text;
+} ir_refusals[] = {
+    { irr_island, IR_REFUSAL("character-stepped DFA",
+                             "it has a word boundary over the Unicode word "
+                             "set, which the VM cannot read yet",
+                             "Restrict the word set with (?aW) and pass "
+                             "--engine=vm") },
+    { irr_never,  IR_REFUSAL("DFA engine", "it matches nothing",
+                             "Pass --engine=vm") },
+    { irr_dead,   IR_REFUSAL("DFA engine",
+                             "every capture slot it promises is permanently "
+                             "UNSET (every group is under a zero-count repeat "
+                             "or in a DEFINE group; calls set none)",
+                             "Pass --engine=vm") },
+    { irr_none,   IR_REFUSAL("DFA engine",
+                             "it promises no capture slots and nothing in it "
+                             "needs the VM", "Pass --engine=vm") },
+};
+
+/* Refuses a listing of `cx`'s finished attempt, a DFA artifact. */
+__attribute__((noreturn)) static void ir_refuse(Ctx *cx)
+{
+    for (size_t i = 0; i < sizeof ir_refusals / sizeof ir_refusals[0]; i++)
+        if (ir_refusals[i].when(cx)) pcrec_ctx_fail(cx, 0, "%s", ir_refusals[i].text);
+    pcrec_ctx_fail(cx, 0, "internal error: --emit-ir met a DFA artifact with "
+                   "captures verdict %d", (int)cx->job->fit.caps_verdict);
 }
 
 /* THE PIPELINE, and the compile's FAIL `setjmp`: parse -> altcls -> discharge
@@ -3779,12 +3836,13 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             return 0;
         }
 
-        /* [CHECKERS] U7b THE INVARIANT behind row 14: no program with an `&`
-         * reaches a machine build or an emitter. It reads the count, the
-         * refusal reads `cx.span`; `pcrec_span_verify` held both to the tree. */
-        if (cx.nbools && !PCREC_BOOL_BUILT)
+        /* [CHECKERS] U7d no other engine carries a filter, so a program with
+         * an `&` on one would lose it in silence. It reads the count,
+         * selection reads `cx.span`; `pcrec_span_verify` held both to the
+         * tree. */
+        if (cx.nbools && cx.job->fit.chosen != ENGM_DFA)
             pcrec_ctx_fail(&cx, 0, "internal error: a program with '&' passed "
-                           "engine selection");
+                           "engine selection without the DFA engine");
 
         /* [M5.0] THE ENCODING LOWERING, and its POSITION IS THE DESIGN rather
          * than a convenience (docs/design/utf8_design.md §2.1.2; the full
@@ -4113,6 +4171,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             }
         }
         cx.job->machines_final = true;
+        if (cx.job->nfa.nchk && !pcrec_checker_bearing(&cx))
+            pcrec_ctx_fail(&cx, 0, "internal error: the machines hold a checker "
+                           "and the attempt records no lookaround product and "
+                           "no '&'");
 
         /* [NEVER-MATCH] A VM HYBRID WHOSE MACHINES ADMIT NO MATCH IS THE DFA
          * ENGINE'S EMPTY ARTIFACT. The prefilter's language is a superset of
@@ -4122,8 +4184,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * LOCATE row writes the constant matcher off the same machines: one
          * empty mechanism, reached from a second route. Not under a forced
          * engine or `-fprefilter` (do-or-die: the caller named the VM or its
-         * prefilter). `--emit-ir` runs this same compile, so it refuses here
-         * as on any DFA artifact. A callout pattern never has a prefilter, so
+         * prefilter). `--emit-ir` runs this same compile, so it refuses
+         * (`ir_refuse`) as on any DFA artifact. A callout pattern never has a prefilter, so
          * no callout is skipped. */
         if (cx.job->fit.chosen != ENGM_DFA && cx.job->fit.prefilter &&
             cx.opt->engine == PCREC_ENGINE_AUTO &&
@@ -4131,70 +4193,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pcrec_fact_never_matches(&cx) == PF_NEVER_MACHINE) {
             cx.job->fit.chosen = ENGM_DFA;
             cx.job->fit.prefilter = false;
-        }
-
-        /* [M4.5c] DD-8's listing describes a VM PROGRAM, and a DFA artifact has
-         * none — it has a transition table, which engine_m4.md S10 points out is
-         * already readable by a human and is the whole reason the VM needed
-         * different tooling ("a DFA's correctness is visible in a transition table
-         * a human can read, while a backtracker's correctness is a sequence of
-         * decisions over time").
-         *
-         * S10 and DD-8's row are both silent on what `--emit-ir` should do here.
-         * The honest option is a clean refusal that names the two ways to get a
-         * listing, rather than either inventing a DFA listing this milestone was
-         * not asked for or printing an empty one that looks like a bug. AS-BUILT
-         * NOTE for the manager: this is a picked answer, not a ruled one. */
-        /* [DD-14 wave G] THE ADVICE WAS BUILT ON THE IMPLICATION THIS WAVE
-         * RETIRED. It read "(it requests no captures). Add a capturing group",
-         * which was true while a capture-bearing pattern was UNCONDITIONALLY
-         * VM-selected — and the dead-capture elision broke exactly that: a pattern
-         * can promise four named groups, as the RFC 5322 specimen's factored
-         * spelling does, and still choose the DFA because no emitted code can
-         * WRITE any of them. So the old text stated a false premise AND gave
-         * advice that does not work (adding another dead group changes nothing),
-         * on a population that is now the whole specimen family. It names the real
-         * cause and an action that works instead. */
-        if (cx.want_ir && cx.job->fit.chosen != ENGM_VM) {
-            const bool never =
-                pcrec_fact_never_matches(&cx) == PF_NEVER_MACHINE;
-            /* [ENG-TDFA] RF-2 / K188: the cause is READ off what the
-             * compiler recorded, never assumed: the `island` row's route
-             * (`cx.island_route`; r231 F3: its advice is `(?aW)`, since
-             * --engine=vm is refused on that route, so it comes first), then
-             * the `captures` row's verdict (`EngineFit.caps_verdict`; the old
-             * text named the dead-slot cause for every pattern, `abc`
-             * included). An UNWRITTEN verdict is refused, never read as NONE. */
-            const unsigned char capv = cx.job->fit.caps_verdict;
-            if (capv == CAPV_UNWRITTEN)
-                pcrec_ctx_fail(&cx, 0, "internal error: --emit-ir read an "
-                               "unrecorded captures verdict");
-            const bool dead = capv == CAPV_DEAD;
-            pcrec_ctx_fail(&cx, 0,
-                     /* INSIDE pcrec_error.msg's 256 bytes, this file's own
-                      * standing rule: a diagnostic that names the fix and is then
-                      * TRUNCATED has not named it — the first draft of this
-                      * sentence was cut mid-word at "the capture-recording eng". */
-                     cx.island_route
-                     ? "--emit-ir lists a VM program; this pattern compiles to "
-                       "the character-stepped DFA because it has a word "
-                       "boundary over the Unicode word set, which the VM cannot "
-                       "read yet. Restrict the word set with (?aW) and pass "
-                       "--engine=vm for the VM program"
-                     : never
-                     ? "--emit-ir lists a VM program; this pattern compiles to "
-                       "the DFA engine because it matches nothing. Pass "
-                       "--engine=vm for the VM program"
-                     : dead
-                     ? "--emit-ir lists a VM program; this pattern compiles to "
-                       "the DFA engine because every capture slot it promises "
-                       "is permanently UNSET (every group is under a "
-                       "zero-count repeat or in a DEFINE group; calls set "
-                       "none). Pass --engine=vm for the VM program"
-                     : "--emit-ir lists a VM program; this pattern compiles to "
-                       "the DFA engine because it promises no capture slots "
-                       "and nothing in it needs the VM. Pass --engine=vm for "
-                       "the VM program");
         }
 
         /* [ART-SIZE] The size term's verdict, for the artifact's own stamp
@@ -4447,6 +4445,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             continue;
         }
 
+        /* K180: on the attempt that ships, past every decline that can move
+         * the pattern to the VM (the size ladder's runs AFTER emission). */
+        if (cx.want_ir && cx.job->fit.chosen != ENGM_VM) ir_refuse(&cx);
+
         /* [OPT-4] THE ADVISORY SIZE WARNING (Frank, 2026-08-29;
          * docs/spec/limits.md, cli.md). Emitted HERE — past both caps, on the
          * attempt that is about to succeed — so it describes the artifact the
@@ -4456,29 +4458,35 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * ONE LINE, and it names the two stamps that EXPLAIN the size rather
          * than only the size itself: a reader who is told "300,000 bytes" can
          * only shrug, while one told the unroll factor's reason and the
-         * prefilter language's reason knows which lever to reach for. D26 tier
-         * 3 on the wording — this is pcrec's own diagnostic, not a PCRE2 one.
+         * prefilter language's reason knows which lever to reach for. Both are
+         * the VM's: a DFA artifact has neither, and is told what its size
+         * follows ([CHECKERS] U7d). D26 tier 3 on the wording — this is pcrec's own diagnostic, not a PCRE2 one.
          *
          * NEVER A REFUSAL. The compile has already succeeded at this point and
          * nothing below reads the result; that is what makes it safe for a
          * config to lower, where lowering a CAP could manufacture someone
          * else's build failure. */
         if (defo.warn_emit_bytes && emit_tot > defo.warn_emit_bytes) {
-            const char *kwhy = cx.size_term_why ? cx.size_term_why : "default";
-            const char *lwhy = "n/a (no VM prefilter)";
-            if (cx.job->fit.prefilter)
-                lwhy = cx.job->fit.prefilter_collapsed
-                     ? "count-collapsed" : "exact";
+            char why[128];
+            if (cx.job->fit.chosen == ENGM_DFA)
+                /* true of a table machine and of one written as code */
+                snprintf(why, sizeof why, "The DFA grows with repeat counts%s. ",
+                         cx.nbools ? ", alternatives and '&' filters"
+                                   : " and alternatives");
+            else
+                snprintf(why, sizeof why, "Unroll factor K=%d (%s); prefilter "
+                         "language %s. ",
+                         defo.unroll_k > 0 ? defo.unroll_k : PCREC_DEFAULT_UNROLL_K,
+                         cx.size_term_why ? cx.size_term_why : "default",
+                         !cx.job->fit.prefilter ? "n/a (no VM prefilter)"
+                         : cx.job->fit.prefilter_collapsed ? "count-collapsed" : "exact");
             fprintf(stderr,
                     "pcrec: warning: large artifact: %zu bytes of emitted C "
                     "source (%zu of code), over --warn-emit-bytes=%llu. "
-                    "Unroll factor K=%d (%s); prefilter language %s. "
-                    "See docs/spec/tuning.md for the levers, or raise/disable "
+                    "%sSee docs/spec/tuning.md for the levers, or raise/disable "
                     "the warning with --warn-emit-bytes.\n",
                     emit_tot, emit_code,
-                    (unsigned long long)defo.warn_emit_bytes,
-                    defo.unroll_k > 0 ? defo.unroll_k : PCREC_DEFAULT_UNROLL_K,
-                    kwhy, lwhy);
+                    (unsigned long long)defo.warn_emit_bytes, why);
         }
         /* [LIM-2] N1 THE AUTO-FALLBACK NOTE. Printed HERE, past the recovery
          * point, on the attempt that is about to succeed — the WARN_EMIT_

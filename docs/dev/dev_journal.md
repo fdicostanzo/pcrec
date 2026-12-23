@@ -29451,3 +29451,32 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - vmreachfix (K219) and oldcrashfix (K99, K180, K184, K227; review r312) accepted and merged into lane/landstack6 with slowwalks, slowfix, bool7d and bool7dfix. K226 and K228 filed (out of memory).
 - UNDER TEST: whether K224's crash is in the published beta at all. Builds of both betas read clean on 96 patterns where main before the fix did not; the 08:38 entry's "in the published 0.1.0 beta and the 0.2.0-beta tag" is not proved. The patch release waits on it.
 - NEXT: main into landstack6, its cloud runs, landing; then PAIR's lane.
+
+### 2026-12-23 13:04, session 163: the published beta does crash (K224)
+
+- The owner: "you can do investigations on older releases as needed". Both betas, built from their tags, crash on patterns of K224's class: `a{0,3}[^a]?` on `aaaaa` in a plain gcc build (17 and 18 of the 90 patterns under the sanitizers). The 08:38 entry's claim stands for the release; its example `[^a]aa?$` does not crash there.
+- LESSON: my first check of the betas used 96 patterns of my own and read clean. A "not affected" is said only after the witnesses written for the bug have run.
+- Patch release 0.1.1-beta (owner: "Patch release yes"): lane beta011, cut from the tag v0.1.0-beta. It prepares; main shows the result to the owner before any tag or release.
+
+### 2026-12-23 14:02, session 163: PAIR delivered; the matrix's false detections counted
+
+- PAIR (lane pairprice, ea841c91f): 13 byte movers as designed, 0 answers differ (329 patterns, 1.6M searches), the switch gives main's C back (6,405 patterns, 11 builds). Review r313 running, then timing. By counts two named cells stand above x1.65 (`a[\18]b` on C source x2.45; `(ab|cd)e` on crafted `e~` x106): they go to the owner with timings (D221 add. 1).
+- K225 (lane armbase, d97726e7d, on lane/oldchecks): of 96 rows naming the codegen arm 83 are caught by it, 7 by another arm, 5 named an arm that never ran their detector, 1 (S744) had no detector: `RX_DFA_TABLE` was checked by nobody. The compiler was right. The matrix now counts an arm only where the clean tree passes it. Two more arms were red on the clean tree since October: `simdguarded` fixed, `n2sample` is K229. Review r314 running.
+- Release branch lane/beta011: fix and version committed; abi stays 28 (29 is taken on main); no lane files on a branch that will be published.
+- The opt-in encoding sweep (ENC_MAX_BLOCKS=0) is red on main with seven failures, one a byte/utf8 difference on ASCII text: lane enctriage.
+
+### 2026-12-23 14:24, session 163: the landing branch is on main
+
+- 28c9a6624: U7d (`A & B`, `A & ~B` compile to C and run, harness only; U7e makes them public), slow compiles K215, K216, K220 and K219 for chains, old compiler bugs K99, K180, K184, K227. Nine cloud runs green on the merged commit.
+- PAIR's cloud runs: the test run is red on one suite the lane had not run (test-memfn-simdfloor's population floors); recidentity is red on 15 patterns, every one in the lane's mover lists. Both go to its fix lane after r313.
+- Lane oom2 builds K226 and K228 (design accepted, R-1). Lane enctriage: no wrong answer in the full encoding sweep; the 700-odd form differences behind its old crash are [K50-DD12AI-MANIFEST], which starts on the owner's word (asked: encoding-check). LESSON: read a plan row's `next:` before starting its work; I started that lane and stopped it a minute later.
+
+### 2026-12-23 14:28, session 163: correction, and U7e starts
+
+- CORRECTION to the entry above: U7d is not "harness only". `pcrec --features all,bool-ops` compiles `A&B` and `A&~B` for any user on main today; the package is off by default and marked provisional. The ledger, the plan and the summary say so now.
+- Lane bool7e (D222): U7e, the pages and the provisional mark. The final spelling is asked of the owner before it lands (D214 item 2: "almost certain").
+
+### 2026-12-23 14:39, session 163: r313 on PAIR filed and ruled
+
+- No wrong answer; the switch gives main's C back over 6,411 patterns x 11 arms. F1: the price also chose WHICH run of bytes is stated, which bought nothing (277 drawn patterns, mean x1.005) and turned one pattern quadratic (12,000 to 49,000 instructions a byte at 4 to 16 KiB). Ruled out of that choice; the design sentence is struck. F2: in vector builds a pair is one search ([MEMFN-POSCOST], new note). Lane pairfix.
+- Asked of the owner (`pair-losses`): the two named cells above x1.65 by count.

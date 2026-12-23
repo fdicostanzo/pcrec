@@ -104,3 +104,4 @@ test-checkers-d27	9	90	ESTIMATE until CI records it (r187 F17: ~280 CPU-s measur
 test-spec	17	30	ESTIMATE (no measurement; local `make test-spec` ~27s, docs/testing.md)
 test-cloud-population	3	10	ESTIMATE (no measurement; lane guards: ~7 s of checks, mech 3.2 + axes 2.9 + san 0.04, plus make all)
 test-bool-ops	10	15	ESTIMATE (no measurement; lane bool7b: 5 s on the dev box)
+test-bool-ops-d27	10	15	ESTIMATE (no measurement; lane bool7dfix: 10 s at JOBS=2 on the dev box)

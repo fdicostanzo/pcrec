@@ -3243,9 +3243,10 @@ static void check_built_status_defects(void)
      * code-c row is built (its probe opens the describe grant). */
     /* 144 = 116 + 11 + 17 -> 146 = 116 + 13 + 17 ([CHECKERS] U7b): module
      * `bool-ops`' two rows, unbuilt: every `&` program is still refused. */
-    else if (checked != 146 || built != 116 || unbuilt != 13 || na != 17)
+    /* 146 = 118 + 11 + 17 ([CHECKERS] U7d): both compile to C. */
+    else if (checked != 146 || built != 118 || unbuilt != 11 || na != 17)
         bad("built-status POPULATION MOVED: %d rows = %d built + %d unbuilt + "
-            "%d n/a, expected 146 = 116 + 13 + 17. Zero defects does NOT imply "
+            "%d n/a, expected 146 = 118 + 11 + 17. Zero defects does NOT imply "
             "nothing changed — a construct that silently stopped being built "
             "moves `built` down and `unbuilt` up with the sum unchanged, and "
             "the generated compliance index renders this column. If the move "

@@ -236,7 +236,11 @@ typedef struct {
 /* [FLIP-LOSSES] unit 4 THE LANDMARK CONTEXT (src/facts/landctx.c;
  * flipcand_design.md H1 "THE FACT"): per presence entry, the byte sets every
  * match has at offsets -1..-w before the entry's hit. `set[i]` is offset
- * -(i + 1)'s; `exact` bit i marks it EXACT (D168: a union position is not);
+ * -(i + 1)'s; `exact` bit i marks it EXACT (D168: a union position is not),
+ * which is said of the text with its assertions and `&` filters left out: in
+ * `(?!b)[ab]X` and `(?:[ab]&~b)X` the marked set still holds the `b` no match
+ * has there. So the mark says how the set was made, never that each byte of it
+ * can occur ([CHECKERS] U7d; r298 F13: no reader but the kit's trace);
  * `cut` the positions past PCREC_LC_MAX_BACK the statement drops. */
 #define PCREC_LC_MAX_BACK 8
 /* THE BOUNDS' cap on an entry's enumerated alignments (H1 "THE BOUNDS"):

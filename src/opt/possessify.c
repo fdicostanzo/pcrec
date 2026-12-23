@@ -245,32 +245,6 @@ typedef struct {
     struct PSum *sum;         /* its summary (`ps_node`), or NULL */
 } NodeRec;
 
-/* A map from a 64-bit key to a pointer: open addressing, arena-owned, at most
- * half full. The caller decides what one key stands for. */
-typedef struct { uint64_t key; void *v; } KeyCell;
-typedef struct { KeyCell *t; size_t n, cap; } KeyMap;
-
-/* The value cell of `key` in `m`, added with a NULL value when new (and then
- * to be filled by the caller). Valid until the next call. */
-static void **km_at(Arena *ar, KeyMap *m, uint64_t key)
-{
-    if (2 * (m->n + 1) > m->cap) {
-        const KeyMap old = *m;
-        m->cap = old.cap ? 2 * old.cap : 32;
-        m->n   = 0;
-        m->t   = pcrec_arena_alloc(ar, m->cap * sizeof *m->t);
-        for (size_t i = 0; i < old.cap; i++)
-            if (old.t[i].v) *km_at(ar, m, old.t[i].key) = old.t[i].v;
-    }
-    uint64_t h = key * UINT64_C(0x9E3779B97F4A7C15);
-    for (h ^= h >> 32;; h++) {
-        KeyCell *c = &m->t[h & (m->cap - 1)];
-        if (!c->v) { c->key = key; m->n++; }
-        else if (c->key != key) continue;
-        return &c->v;
-    }
-}
-
 typedef struct {
     Ctx     *cx;
     bool     arm_a;     /* A0 + A1; cleared by --harness=no-poss-ctx-follow */
@@ -284,15 +258,21 @@ typedef struct {
      * arena-owned, grown by doubling, empty between calls. */
     FqFrame *stk;
     int      sp, nstk;
-    KeyMap    node;     /* node address -> NodeRec */
+    PcrecKeyMap node;       /* node address -> NodeRec */
+    PcrecKeyMap list;       /* member list address -> its ListSum */
     long long steps;    /* nodes and group members FIRST read, for the trace */
 } Fq;
+
+/* What the first `n` members of one list add up to, before any reference's
+ * caseless fold. Every one of them is resolved (CF_DONE), so the sum stands;
+ * the member after them was unresolved, or out of range, when it was kept. */
+typedef struct { First first; int n; } ListSum;
 
 /* The record of node `a`, made empty on the first call. */
 static NodeRec *node_rec(Fq *q, const Ast *a)
 {
     Arena *ar = &q->cx->arena;
-    void **c = km_at(ar, &q->node, (uintptr_t)a);
+    void **c = pcrec_keymap_at(ar, &q->node, (uintptr_t)a);
     if (!*c) *c = pcrec_arena_alloc(ar, sizeof(NodeRec));
     return *c;
 }
@@ -809,6 +789,20 @@ static First fst_leaf(Fq *q, const Ast *a)
     }
 }
 
+/* Keeps what reference frame `f` has added up for the next reference to the
+ * same name, also when `f` itself is about to widen: a group that refers to its
+ * own name meets that group in progress, and without the part already read each
+ * such reference would read every member before it again (r308 F1). */
+static void list_keep(Fq *q, const FqFrame *f)
+{
+    if (f->a->u.bref.nrefs < 2 || f->i == 0) return;
+    Arena *ar = &q->cx->arena;
+    void **c = pcrec_keymap_at(ar, &q->list, (uintptr_t)f->a->u.bref.refs);
+    if (!*c) *c = pcrec_arena_alloc(ar, sizeof(ListSum));
+    ListSum *s = *c;
+    if (f->i > s->n) *s = (ListSum){ f->acc, f->i };
+}
+
 /* The fold itself: FIRST of `a` read as a POSITION (`text` false, `first_of`)
  * or as the start of a captured TEXT (`text` true), on `q`'s
  * explicit stack (the section header says why and in what order). It reads
@@ -909,6 +903,10 @@ refs:
      * nothing, because a reference to it fails (PCRE2_MATCH_UNSET_BACKREF
      * has no producer; tests/registry tripwires it). */
     f = &q->stk[q->sp - 1];
+    if (f->i == 0 && f->a->u.bref.nrefs > 1) {   /* a name's references share its list */
+        const ListSum *known = pcrec_keymap_get(&q->list, (uintptr_t)f->a->u.bref.refs);
+        if (known) { f->acc = known->first; f->i = known->n; }
+    }
     while (f->i < f->a->u.bref.nrefs) {
         int g = f->a->u.bref.refs[f->i];
         q->steps++;
@@ -926,7 +924,9 @@ refs:
         f->g = g;
         goto group;
     }
-    /* Every member resolved: closed under the reference's caseless fold. */
+    /* Every member resolved, so the sum is final: kept for the next reference
+     * to the name, then closed under this one's caseless fold. */
+    list_keep(q, f);
     if (f->a->u.bref.caseless) bref_fold(q->cx, f->a->u.bref.ucp, f->acc.f);
     q->b_used = true;
     v = f->acc;
@@ -934,7 +934,8 @@ refs:
 widen:
     /* A member in progress, past the depth bound, or out of range: the
      * reference widens (fst_leaf's answer), the members resolved before it
-     * keep their memo. */
+     * keep their memo and their sum. */
+    list_keep(q, f);
     v = fst_leaf(q, f->a);
     q->sp--;
     goto up;
@@ -1501,7 +1502,7 @@ typedef struct {
      * run) and the one atomic-body END every atomic body shares. */
     struct PCont **stk;
     int            nstk, capstk;
-    KeyMap         gate;        /* hash -> the PGates that have it */
+    PcrecKeyMap    gate;        /* hash -> the PGates that have it */
     unsigned       mark;        /* the mark `ps_or` gave last, and the list */
     const struct PGates *marked;    /*   whose gates carry it */
     struct PSum   *root_sum;
@@ -1625,7 +1626,7 @@ static PGate *pg_intern(Pss *P, const PGate *x)
         h = (h ^ x->iv[i].lo) * UINT64_C(0x100000001B3);
         h = (h ^ x->iv[i].hi) * UINT64_C(0x100000001B3);
     }
-    void **c = km_at(ar, &P->gate, h);
+    void **c = pcrec_keymap_at(ar, &P->gate, h);
     for (PGate *y = *c; y; y = y->same)
         if (y->fn == x->fn && iv_eq(y->iv, y->n, x->iv, x->n)) return y;
     PGate *g = pcrec_arena_alloc(ar, sizeof *g);

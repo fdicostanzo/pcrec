@@ -263,11 +263,11 @@ static bool module_listed(const char *list, const char *name)
  * A MECHANISM. Measured 2026-09-18: `--features all` renders 179 bytes into a
  * 512-byte buffer (35%), so the branch has never been taken. The kit's
  * `pcrec_sb_join` (src/core/sb.c) cannot truncate at all and is the better answer —
- * but it needs a `StrBuf`, i.e. a heap allocation, and this function's sibling
- * `pcrec_enc_names` (src/enc/enc.c) sits on `pcrec_compile`'s own refusal
- * path, where a failed realloc has no error channel and would `abort()` the
- * CALLER. One stated policy at both bounded sites beats one of them reaching
- * the primitive and the other not. */
+ * but it needs a `StrBuf`, i.e. a heap allocation whose failure the caller
+ * must test for, and this function's sibling `pcrec_enc_names`
+ * (src/enc/enc.c) sits on `pcrec_compile`'s own refusal path, building the
+ * text of a diagnostic. One stated policy at both bounded sites beats one of
+ * them reaching the primitive and the other not. */
 static void render_modules(unsigned mask, char *out, size_t outsz)
 {
     out[0] = 0;

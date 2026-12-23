@@ -3,11 +3,12 @@
  *
  * Byte identity over the corpus reads artifacts, and a refusal is not one, so moving a refusal's words between
  * the table and its render function would pass every identity gate. Each case crosses one row's limit and
- * compares the caller's whole message and its offset; a row whose text depends on the route has a case per route
- * a pattern can reach. `lookaround-cells` has a second text, without "lower bound", that no known pattern reaches. The
+ * compares the caller's whole message and its offset. This file includes dfa.c, so it reads the table: every cell of
+ * every row (a row and a route it has a text for) must have a case, and no case a cell without one. A row whose text
+ * is one on every route has one case, route `any`. `lookaround-cells` has a second text, without "lower bound", that no known pattern reaches. The
  * literals were taken from the revision before the advice became a column (63f2633c1), where this file runs
- * green unchanged. `run_core_tests.sh` compares the case names with the table's own rows, so a row added
- * without a case is red.
+ * green unchanged, except the `span` ones (a program with an `&`), written from docs/design/checkers/span_row.md
+ * "Size and limits" by U7d.
  *
  * The limits are raise-only for a caller, so the cases of the two element budgets start the attempt's running
  * count at the limit from a compose hook. The lookaround budget's refusal is reachable from no pattern
@@ -17,12 +18,13 @@
 #include <string.h>
 
 #include "core/internal.h"
+#include "ir/dfa.c"      /* the table; its symbols stand in for the library's own */
 
 typedef enum { AT_NONE, AT_SUBSET, AT_AUTO, AT_LOOK_LB } Start;
 
 typedef struct {
     const char *row;      /* the `decline_kinds[]` row's name */
-    const char *route;    /* what else could run the pattern: "vm", "island", or "any" (one text) */
+    const char *route;    /* what else could run the pattern: `route_names`, or "any" (one text) */
     int         engine;
     int         utf8;
     uint64_t    flags;
@@ -44,6 +46,14 @@ static const Case cases[] = {
       "(?=D)x|(?=E)x|(?=F)x|(?=G)x|(?=H)x" ")"),
       "pattern too complex for the DFA engine (more than 32 context sets on one machine; "
       "restrict the word set with (?aW))" },
+    { "context-sets", "span", PCREC_ENGINE_AUTO, 0, 0, AT_NONE,
+      "(?=a)x|(?=b)x|(?=c)x|(?=d)x|(?=e)x|(?=f)x|(?=g)x|(?=h)x|(?=i)x|(?=j)x|(?=k)x|(?=l)x|(?=m)x|(?=n)x|"
+      "(?=o)x|(?=p)x|(?=q)x|(?=r)x|(?=s)x|(?=t)x|(?=u)x|(?=v)x|(?=w)x|(?=y)x|(?=z)x|(?=A)x|(?=B)x|(?=C)x|"
+      "(?=D)x|(?=E)x|(?=F)x|(?=G)x|(?=H)x|(?:a&a)",
+      "pattern too complex for the DFA engine (more than 32 context sets on one machine; use fewer different ones)" },
+    { "context-atoms", "span", PCREC_ENGINE_AUTO, 0, 0, AT_NONE,
+      "(?=[bdfhjlnprt])x|(?=[cdghklopst])x|(?=[efghmnop])x|(?=[ijklmnop])x|(?=[qrst])x|(?:a&a)",
+      "pattern too complex for the DFA engine (more than 16 context atoms on one machine; use fewer different ones)" },
     { "context-atoms", "vm", PCREC_ENGINE_DFA, 0, 0, AT_NONE,
       "(?=[bdfhjlnprt])x|(?=[cdghklopst])x|(?=[efghmnop])x|(?=[ijklmnop])x|(?=[qrst])x",
       "pattern too complex for the DFA engine (more than 16 context atoms on one machine; try --engine=vm)" },
@@ -72,12 +82,22 @@ static const Case cases[] = {
       "pattern too complex for the DFA engine (>32000 states; try --engine=vm)" },
     { "states", "island", PCREC_ENGINE_AUTO, 1, 0, AT_NONE, ISL("\\w*a\\w{14}"),
       "pattern too complex for the DFA engine (>32000 states; restrict the word set with (?aW))" },
+    { "states", "span", PCREC_ENGINE_AUTO, 0, 0, AT_NONE, "(?:a|b)*a(?:a|b){15}&.*",
+      "this pattern needs more than 32000 DFA states, and a pattern with '&' has no other engine; shorten a counted "
+      "repeat, use fewer filters, or match the part without '&' in a pattern of its own" },
+    { "states-goto", "vm", PCREC_ENGINE_DFA, 0, 0, AT_NONE, "^(?:(?:a|b)*a(?:a|b){14})|x",
+      "pattern too complex for the DFA engine (>10000 states; try --engine=vm)" },
+    { "states-goto", "span", PCREC_ENGINE_AUTO, 0, 0, AT_NONE, "^(?:(?:a|b)*a(?:a|b){14}&.*)|x",
+      "pattern too complex for the DFA engine (>10000 states; raise with --max-dfa-states-goto)" },
     { "k7", "vm", PCREC_ENGINE_DFA, 0, 0, AT_SUBSET, "abc",
       "pattern too complex for the DFA engine (subset construction exceeds 48000000 state-set elements; "
       "try --engine=vm, or raise with --max-subset-elems)" },
     { "k7", "island", PCREC_ENGINE_DFA, 1, 0, AT_SUBSET, ISL("\\w+"),
       "pattern too complex for the DFA engine (subset construction exceeds 48000000 state-set elements; "
       "restrict the word set with (?aW), or raise with --max-subset-elems)" },
+    { "k7", "span", PCREC_ENGINE_DFA, 0, 0, AT_SUBSET, "abc&.*",
+      "pattern too complex for the DFA engine (subset construction exceeds 48000000 state-set elements; "
+      "raise with --max-subset-elems)" },
     /* a forced prefilter keeps the retry on the VM away, so the caller reads the row's own text */
     { "auto-budget", "any", PCREC_ENGINE_AUTO, 0, PCREC_FORCE_PREFILTER, AT_AUTO, "(a)bc",
       "auto-route DFA attempt exceeds the work budget (30000000 state-set elements; raise with "
@@ -112,7 +132,7 @@ int main(void)
         pcrec_error err;
         cur = &cases[i];
         pcrec_default_options(&o);
-        o.features = "all";
+        o.features = strchr(cur->pat, '&') ? "all,bool-ops" : "all";
         o.engine = cur->engine;
         o.flags |= cur->flags;
         if (cur->utf8) o.encoding = PCREC_ENC_UTF8;
@@ -126,5 +146,21 @@ int main(void)
         printf("%s: decline_refusal: row=%s route=%s: %s (offset %zu)\n", ok ? "PASS" : "FAIL", cur->row, cur->route, got, err.pos);
         if (!ok) printf("      want: %s (offset 0)\n", cur->want);
     }
+    /* The audit: `any` is a case for every cell that says ADVICE_OWN. */
+    int cells = 0;
+    for (int r = 0; r < DK_N; r++)
+        for (int t = 0; t < ROUTE_N; t++) {
+            const char *advice = decline_kinds[r].advice[t];
+            int has = 0;
+            for (size_t i = 0; i < sizeof cases / sizeof *cases; i++)
+                has |= !strcmp(cases[i].row, decline_kinds[r].name) &&
+                       (!strcmp(cases[i].route, route_names[t]) || (advice && !*advice && !strcmp(cases[i].route, "any")));
+            cells += advice != NULL;
+            if (has == (advice != NULL)) continue;
+            bad++;
+            printf("FAIL: decline_refusal: row %s, route %s: %s\n", decline_kinds[r].name, route_names[t],
+                   advice ? "no case" : "a case, and the table has no text");
+        }
+    printf("AUDIT rows=%d cells=%d\n", (int)DK_N, cells);
     return bad != 0;
 }

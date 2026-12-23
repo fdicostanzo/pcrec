@@ -760,6 +760,12 @@
 #     the anchor resolver. Its own arm because no other suite names the module
 #     (`all` leaves it out). Rows: S4927-S4929, S4941-S4954. Verdict: the
 #     script's `checks passed:`/`checks failed:` trailer.
+#   definitions — added 2026-12-23 (review r308 F3, lane slowfix); runs
+#     tests/definitions/run_definitions_tests.sh (`make test-definitions`) from
+#     the SABOTAGED tree: composed sources against hand-written flat patterns
+#     and an outside oracle. Its own arm because no other suite RUNS a composed
+#     matcher that reads a duplicated name twice. Row: S5137. Verdict: the
+#     script's `checks passed:`/`checks failed:` trailer.
 #   callouts — added 2026-10-26 ([INLINE-C] stage 1b, lane ic1b); runs
 #     tests/callouts/run_callouts_tests.sh (`make test-callouts`) from the
 #     SABOTAGED tree with its generated population cut to 300 (floor 250):
@@ -2250,6 +2256,14 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/vars.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/vars.log" | grep -oE '[0-9]+')"
                 score_arm "$work/vars.log" "$f" "vars:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            definitions)
+                # r308 F3: tests/definitions/run_definitions_tests.sh.
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/definitions/run_definitions_tests.sh" \
+                    > "$work/definitions.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/definitions.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/definitions.log" | grep -oE '[0-9]+')"
+                score_arm "$work/definitions.log" "$f" "definitions:${f:-ERR}fail/${p:-?}pass"
                 ;;
             boolops)
                 # [CHECKERS] U7b — tests/bool_ops/run_bool_ops_tests.sh.

@@ -3323,11 +3323,13 @@ larger.
   storage lives in the compile's arena, so a failure there is an ordinary
   refusal (K60, D105). Measured: `make alloc`'s witnesses W1, W3, W4 and W9 absorb
   0 forced failures. The DFA structural invariants refuse through
-  `pcrec_ctx_fail` like every other "cannot happen" site (K61). The one
-  `abort()` left in the library is on the syntax-dump path's detached string
-  buffers, which run outside a compile and have no `pcrec_error` to report
-  through. The emitted bytes of a compile that does not run out of memory do
-  not depend on any of this.
+  `pcrec_ctx_fail` like every other "cannot happen" site (K61). A text buffer
+  that belongs to no compile does not abort when it cannot grow: what was being
+  built is refused. The one `abort()` left in the library is in an arena that
+  belongs to no compile, which has no error channel (K226): `pcrec_compile`
+  reaches one while it reads an analysis file from `analysis_dirs`,
+  `pcrec_subst_compile` uses one, and so do some listings. The emitted bytes of
+  a compile that does not run out of memory do not depend on any of this.
 - <a id="s8-1-p2"></a>[8.1¶2] **A pattern can be refused for compile-side RESOURCE reasons**, a failure
   class distinct from a syntax error that arrives through the same `-1` and
   `pcrec_error`; a caller tells them apart by `err.msg`. Measured: `a{9795}`

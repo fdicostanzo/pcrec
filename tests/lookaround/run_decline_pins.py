@@ -203,7 +203,7 @@ WITNESSES = [
     ("w-on-n1", RAISED, "(?<=a{8000})x", "auto-budget", "declined-lookaround-dfa", None),
     ("w-on-nfa-body", RAISED, "x(?=(?:y{1,50000}){3})", "nfa-states", "declined-lookaround-dfa", None),
     ("w-on-nfa-host", RAISED, "(?:y{1,50000}){3}(?<=ab)c", "nfa-states", "declined-lookaround-dfa", None),
-    ("w-on-goto", RAISED, "^(?s)(?=.{2}).{12000}", "states", "declined-lookaround-dfa", None),
+    ("w-on-goto", RAISED, "^(?s)(?=.{2}).{12000}", "states-goto", "declined-lookaround-dfa", None),
     ("w-on-table", RAISED, "(?<=a.{14})x", "states", "declined-lookaround-dfa", None),
     # site B's count: priming rows counted (m5904 8,401; 7,032 without them),
     # optional machines not (layered k = 4: 9,174; 9,479 with its match-here)

@@ -1,5 +1,5 @@
-r"""tests/bool_ops/span_answers.py FAMILY PART PARTS [STRIDE] -- [CHECKERS] U7c: the reference answers span_check.c
-compares pcrec's machines with, for part PART of PARTS of one family of `A & B` programs (every STRIDE-th program).
+r"""tests/bool_ops/span_answers.py FAMILY PART PARTS [STRIDE] -- [CHECKERS] U7c, U7d: the reference answers span_check.c
+compares pcrec's machines with, and emit_check.c the emitted C, for part PART of PARTS of one family of `A & B` programs (every STRIDE-th program).
 
 Two arms answer every program, and they must agree or this exits 1: libpcre2, with each filter run by a callout on the
 captured text (it does not judge an anchor inside a LEFT OPERAND by itself: the model resolves those first), and the
@@ -11,6 +11,9 @@ Families: the model's core ctx anch loop nl split, and
   utf8   ctx and core with a, b, c as letters of two, three and one bytes | outer  `^` `\G` before the span, `$` `\z` after
   look   lookarounds and `\b` beside it, and in a loop with it          | alts   alternations around and as left operand
   chain  the nested forms that flatten to one filter list
+Two families give each program its own subjects, and never leave one out (PART, PARTS and STRIDE do not apply):
+  route  a program for every way the emitted C searches, and for each retry of the size ladder
+  census the 23 working programs of census_programs.tsv; the answer must be the one the predicate documents print
 Output: `U subject` lines, then per program `P enc pattern R|-` and, unless refused (R: an anchor on some paths only),
 one answer per subject: WHOLE:SEARCHED:FIND-ALL, `-` for no match."""
 import itertools, os, re, sys
@@ -136,12 +139,70 @@ def in_bytes(d, s):
     f = lambda m: m and (at[m[0]], at[m[1]])
     return d[0], f(d[1]), [f(m) for m in d[2]]
 
+# ---- the families whose programs bring their own subjects: (text, encoding word, tree, subjects, printed match or '-') ----
+def beside(a):
+    """The anchors outside every span, which the model leaves to its caller, as this file's zero-width pieces."""
+    if a[0] in ('^', '$', 'z'): return look({'z': r'\z'}.get(a[0], a[0]))
+    return a if a[0] == 'and' else tuple(beside(x) if isinstance(x, tuple) else x for x in a)
+def route():
+    import cells
+    words = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight']
+    text = ' '.join(words)
+    t = lambda p, *ss: (p, 'byte', beside(cells.parse(p, False, True)), list(ss), '-')
+    ab = ['', 'a', 'ab', 'ba', 'bba', 'aab', 'c', 'cba', 'caba', 'abcba', 'ab ba']
+    mail = ['x@y', 'x@bar', 'x@bra ab@c', 'far@far', '@a', 'a@', 'a b@car c@cat', 'aa@@bb']
+    return [
+        t(r'(?:[ab]+&~.*ab.*)$', *ab), t(r'(?:[ab]+&~.*ab.*)\z', *ab), t(r'[ab]+(?:c&.)$', *ab, 'abc', 'cabc'),
+        t(r'\w+@(?:\w+&~.*ar.*)', *mail), t(r'\w+@(?:\w+&.*ar.*)', *mail),
+        t(r'^c|(?:[ab]+&~.*ab.*)$', *ab), t(r'^(?:[ab]+&~.*ab.*)', *ab), t(r'^(?:(?:[ab]+&~.*ab.*))$|c', *ab),
+        t(r'.+&..', *ab), t(r'.*&..', *ab), t(r'.*&.*a.*', *ab), t(r'a*&~aa', *ab, 'aaaa'), t(r'a*&~(?:)', *ab), t(r'(?:a*&~a)(?:b*&~b)', *ab, 'aabb'),
+        # dropped the match-here machine; then the premultiplied table too
+        t('@(?:[a-z0-9 ]*&%s)' % '&'.join('.*%s.*' % w for w in ('alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf')),
+          '@golf foxtrot echo delta charlie bravo alpha', 'x @alpha bravo charlie delta echo foxtrot gol', '@@alphabravocharliedeltaechofoxtrotgolf!'),
+        t('@(?:[a-z0-9 ]*&%s)' % '&'.join('.*%s.*' % w for w in words), 'x@' + text, '@' + text[1:], '@@' + text + ' @' + text + '.', '@' + text[::-1]),
+        # a lookbehind beside an `&` past the lookaround DFA's cells budget (16,384)
+        ('(?<=ab{120})(?:b*&~bb)', 'byte', cat(look('(?<=ab{120})'), AND(R(B), OUT(cat(B, B)))), ['a' + 'b' * n + t for n in (119, 120, 121, 122, 124) for t in ('', 'a')], '-'),
+        # an option inside a filter ends with the group, so it covers what stands after the next `|` [H3]
+        ('a&(?i)b|c', 'byte', alt(AND(A, IN(('c', 'bB'))), ('c', 'cC')), ['C', 'c', 'a', 'B', 'xC'], '-'),
+    ]
+def census():
+    import cells
+    out = []
+    for l in open(os.path.join(os.path.dirname(cells.__file__), 'census_programs.tsv'), encoding='utf-8'):
+        if l.startswith('#'): continue
+        src, prog, where, verdict, row, pat, opt, subj, want = l.rstrip('\n').split('\t')
+        if verdict != 'works': continue
+        def fold(a):
+            if a[0] == 'c': return ('c', ''.join(sorted({y for x in a[1] for y in ((x.lower(), x.upper()) if x < '\x80' else x)})))
+            return tuple(fold(x) if isinstance(x, tuple) else x for x in a)
+        P = cells.parse(pat, False, True)
+        some = ['12 7 a', 'ab Ab aB', 'bx', '07 1', 'abc']
+        out.append((pat, 'byte,i' if opt == 'i' else 'byte', fold(P) if opt == 'i' else P, some if subj == '-' else [subj] + some, want))
+    return out
+def by_program(name):
+    import cells
+    out = []
+    for pat, enc, P, ss, want in {'route': route, 'census': census}[name]():
+        M.SIGMA = ''.join(sorted({c for s in ss for c in s})); M._cc.clear(); M.P2.__defaults__[0].clear()
+        P = cells.clip(P)
+        out += ['U\t' + s.replace('\n', r'\n') for s in ss] + ['P\t%s\t%s\t-' % (enc, pat)]
+        for i, s in enumerate(ss):
+            d, p = M.DEF(P, s), M.P2(P, s)
+            if p != d: sys.exit('span_answers: %s on %r: the definition says %s, libpcre2 %s' % (pat, s, d, p))
+            if i == 0 and want != '-':
+                w = None if want == 'FAILS' else (int(want.split('@')[1]), int(want.split('@')[1]) + len(want.split('@')[0]))
+                if d[1] != w: sys.exit('span_answers: %s on %r: printed %s, the definition says %s' % (pat, s, want, d))
+            out.append(answer(d))
+    return out
+def answer(d): return '%d:%s:%s' % (d[0], '%d,%d' % d[1] if d[1] else '-', ';'.join('%d,%d' % m for m in d[2]) or '-')
+
 def main():
     name, part, parts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
     stride = int(sys.argv[4]) if len(sys.argv) > 4 else 1
     try: own = M.P2(AND(R(ANY), IN(cat(B, R(ANY)))), 'ab')
     except OSError: print('span_answers: libpcre2-8 absent', file=sys.stderr); sys.exit(77)
     if own[1] != (1, 2): sys.exit('span_answers: libpcre2 control: .*&b.* on ab is (1,2), got %s' % (own[1],))
+    if name in ('route', 'census'): print('\n'.join(by_program(name))); return
     enc, ps, ss = family(name)
     utf = enc == 'utf8'
     if utf:
@@ -159,7 +220,7 @@ def main():
             if utf: d = in_bytes(d, s); M.findall = findall_bytes
             p = M.P2(P, s); M.findall = chars
             if p != d: sys.exit('span_answers: %s on %r: the definition says %s, libpcre2 %s' % (pkg(P), s, d, p))
-            out.append('%d:%s:%s' % (d[0], '%d,%d' % d[1] if d[1] else '-', ';'.join('%d,%d' % m for m in d[2]) or '-'))
+            out.append(answer(d))
     sys.stdout.reconfigure(encoding='utf-8')
     print('\n'.join(out))
 main()

@@ -1077,12 +1077,12 @@ static void emit_memfn_section(StrBuf *sb)
         StrBuf sp = {0};
         pcrec_sb_printf(&sp, "--memfn=no-%s", o[i].name);
         if (o[i].kind == MF_OPT_PAIR) pcrec_sb_printf(&sp, "|--memfn=%s", o[i].name);
-        char *spell = pcrec_sb_take(&sp);
+        pcrec_sb_carry_oom(sb, &sp);
         const char *cells[] = { o[i].name, mf_kind_word(o[i].kind),
                                 mf_budget_word(o[i].budget),
-                                mf_layer_word(o[i].layer), spell, o[i].doc };
+                                mf_layer_word(o[i].layer), sp.p, o[i].doc };
         pcrec_sb_row(sb, cells, sizeof cells / sizeof cells[0]);
-        free(spell);
+        pcrec_sb_free(&sp);
     }
 }
 
@@ -1117,11 +1117,10 @@ static void pl_row(StrBuf *sb, const char *value, const char *control_fmt,
     pcrec_sb_puts(&b[2], field);
     pcrec_sb_puts(&b[3], meaning);
     if (for_what) pcrec_sb_printf(&b[3], ", for %s", for_what);
-    char *t[4];
-    for (int i = 0; i < 4; i++) t[i] = pcrec_sb_take(&b[i]);
-    const char *cells[] = { t[0], value, t[1], t[2], t[3] };
+    for (int i = 0; i < 4; i++) pcrec_sb_carry_oom(sb, &b[i]);
+    const char *cells[] = { b[0].p, value, b[1].p, b[2].p, b[3].p };
     pcrec_sb_row(sb, cells, 5);
-    for (int i = 0; i < 4; i++) free(t[i]);
+    for (int i = 0; i < 4; i++) pcrec_sb_free(&b[i]);
 }
 
 static void emit_part_layout_sections(StrBuf *sb)
@@ -1137,27 +1136,27 @@ static void emit_part_layout_sections(StrBuf *sb)
             StrBuf fd = {0};
             pcrec_sb_printf(&fd, "part_layout slot %s = %s",
                             pl_classes[c].macro, pl_values[v].macro);
-            char *f = pcrec_sb_take(&fd);
+            pcrec_sb_carry_oom(sb, &fd);
             pl_row(sb, pl_values[v].tok, "part-layout:%s", pl_classes[c].tok,
-                   "--part-layout=%s:%s", f, pl_values[v].meaning,
+                   "--part-layout=%s:%s", fd.p ? fd.p : "", pl_values[v].meaning,
                    pl_classes[c].meaning);
-            free(f);
+            pcrec_sb_free(&fd);
         }
     for (size_t v = 0; v < PL_N(pl_ranks); v++) {
         StrBuf fd = {0};
         pcrec_sb_printf(&fd, "part_inline_rank = %s", pl_ranks[v].macro);
-        char *f = pcrec_sb_take(&fd);
+        pcrec_sb_carry_oom(sb, &fd);
         pl_row(sb, pl_ranks[v].tok, "part-inline-rank%s", "",
-               "--part-inline-rank=%s%s", f, pl_ranks[v].meaning, NULL);
-        free(f);
+               "--part-inline-rank=%s%s", fd.p ? fd.p : "", pl_ranks[v].meaning, NULL);
+        pcrec_sb_free(&fd);
     }
     for (size_t v = 0; v < PL_N(pl_values); v++) {
         StrBuf fd = {0};
         pcrec_sb_printf(&fd, "part_residual = %s", pl_values[v].macro);
-        char *f = pcrec_sb_take(&fd);
+        pcrec_sb_carry_oom(sb, &fd);
         pl_row(sb, pl_values[v].tok, "part-residual%s", "",
-               "--part-residual=%s%s", f, pl_values[v].meaning, NULL);
-        free(f);
+               "--part-residual=%s%s", fd.p ? fd.p : "", pl_values[v].meaning, NULL);
+        pcrec_sb_free(&fd);
     }
     pcrec_sb_puts(sb,
         "#section part-layout-table\n"

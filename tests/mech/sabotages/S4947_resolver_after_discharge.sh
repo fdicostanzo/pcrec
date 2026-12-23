@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # S4947 (lane bool7b, 2026-12-22; docs/design/checkers/span_row.md, unit U7b) -- THE RESOLVER RUNS AFTER THE ATOMIC DISCHARGE, which would read a filter's `$` as the subject's.
 #
-# Detector: tests/bool_ops/run_bool_ops_tests.sh, resolver_check.c: no tree is resolved at the derivation hook. The same lines as S4944:
-# no case here shows the discharge misreading a `$`, since no program with an `&` gets past row 14.
+# Detector: tests/bool_ops/run_bool_ops_tests.sh, resolver_check.c: no tree is resolved at the derivation hook. The same lines as S4944.
 SAB_ID="S4947-resolver-after-discharge"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="boolops"

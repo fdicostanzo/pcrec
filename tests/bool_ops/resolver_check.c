@@ -1,13 +1,13 @@
 /* tests/bool_ops/resolver_check.c -- [CHECKERS] U7b: what the anchor resolver (src/opt/span.c) leaves of a tree,
  * read where the driver's derivation hook runs, so the check covers the resolver AND its place in the hook list.
  *
- * No program with an `&` compiles yet, so nothing downstream shows a wrong rewrite. Each case's expected text was
+ * Each case's expected text was
  * written from docs/design/checkers/span_row.md "Anchors" and the meaning of the pattern, not from a run. Rendering:
  * `_` empty (a quantified bare anchor stands beside a second one), `!` the empty class (never), `^` `$` `\A`-kin anchors as they stand, `{L&F&~G}` an exact span,
  * `(1:..)` capture group 1, `(>..)` an atomic group.
  *
- * WHY TREES. While row 14 refuses every program, its text is the same whether the tree is right or wrong, so a case
- * about what the parser or the resolver BUILT compares the tree here, never a refusal's text in refusals.tsv.
+ * WHY TREES. A wrong tree may still give the right answer on a short subject, so a case about what the parser or the
+ * resolver BUILT compares the tree here.
  *
  * The record cases read `Ctx.span` and `Ctx.nbools` after the derivation has copied or dropped nodes, and let the
  * driver compile the derived tree.
@@ -56,6 +56,7 @@ static const Case cases[] = {
     /* flattening */
     { "a&(?:b&~c)",         "{a&b&~c}", false },
     { "a&(?:~b&~c)&d",      "{a&~b&~c&d}", false },
+    { "a&(?:b&(?:c&~d))",   "{a&b&c&~d}", false },   /* a chain in a chain in a chain */
     { "~b&a",               "{a&~b}", false },
     /* two anchors on one edge: the second's empty text counts, the rewrite of it does not (it reads the summary first) */
     { "a$\\Z&a",             "{((a_)_)&a}", false },
@@ -204,12 +205,20 @@ static int compile(const char *pat, PcrecComposeFn compose, PcrecComposeFn deriv
     return rc;
 }
 
+#define COUNTED "resolver_check: counted"
+/* Ends the compile behind the resolver: what follows is not counted, and is long on these patterns. */
+static Ast *stop(Ctx *cx, Ast *root)
+{
+    (void)root;
+    pcrec_ctx_fail(cx, 0, COUNTED);
+}
+
 static uint64_t cost(const char *pat)
 {
     pcrec_error err;
     blocks = 0;
-    compile(pat, counted, NULL, &err);
-    if (!strcmp(err.msg, "'&' is not built yet") && blocks) return blocks;
+    compile(pat, counted, stop, &err);
+    if (!strcmp(err.msg, COUNTED) && blocks) return blocks;
     printf("FAIL: resolver: cost of %.20s: %s, %llu blocks\n", pat, err.msg, (unsigned long long)blocks);
     return 0;
 }
@@ -248,10 +257,10 @@ int main(void)
         then_derive = cases[i].derive;
         snprintf(buf, sizeof buf, "(no tree)");
         const int rc = compile(cases[i].pat, NULL, see, &err);
-        const bool ok = !strcmp(buf, cases[i].want) && rc != 0;
+        const bool ok = !strcmp(buf, cases[i].want) && (rc == 0 || !strstr(err.msg, "internal error"));
         if (!ok) bad++;
         printf("%s: resolver: %s%s -> %s\n", ok ? "PASS" : "FAIL", cases[i].pat, then_derive ? " (derived)" : "", buf);
-        if (!ok) printf("      want: %s; compile: rc %d, %s\n", cases[i].want, rc, err.msg);
+        if (!ok) printf("      want: %s; compile: rc %d, %s\n", cases[i].want, rc, rc ? err.msg : "compiled");
     }
     for (size_t i = 0; i < sizeof some / sizeof *some; i++) {
         pcrec_error err;
@@ -268,7 +277,7 @@ int main(void)
         const int rc = compile(r->pat, NULL, see_record, &err);
         const bool ok = held.n == r->count && rec_n == r->count && (r->count ? held.in : !rec_any) &&
                         (!r->count || (rec_at == r->at && held.first == r->at)) &&
-                        (r->count ? rc != 0 && !strcmp(err.msg, "'&' is not built yet") && err.pos == r->at : rc == 0);
+                        rc == 0;
         if (!ok) bad++;
         printf("%s: resolver: record after the derivation of %s: %d\n", ok ? "PASS" : "FAIL", r->pat, r->count);
         if (!ok) printf("      got: the tree holds %d, nbools %d, span %s; rc %d, %s\n", held.n, rec_n,

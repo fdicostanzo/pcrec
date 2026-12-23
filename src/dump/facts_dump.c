@@ -207,6 +207,16 @@ static void fd_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
     pcrec_part_layout_facts(cx, &r->plctl, &r->plparts, enc);
 }
 
+/* Frees every section's rows. */
+static void fd_rows_free(FactsRows *r)
+{
+    pcrec_sb_free(&r->facts);
+    pcrec_sb_free(&r->dec);
+    pcrec_sb_free(&r->cover);
+    pcrec_sb_free(&r->plctl);
+    pcrec_sb_free(&r->plparts);
+}
+
 char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
                        const PcrecEmitIn *in, const int *encs, int nenc,
                        pcrec_error *err)
@@ -234,11 +244,7 @@ char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
         o.encoding = encs[i];
         if (pcrec_compile_driver(pattern, &o, &out, err, NULL, NULL, NULL,
                                  fd_hook, &r, in) != 0) {
-            pcrec_sb_free(&r.facts);
-            pcrec_sb_free(&r.dec);
-            pcrec_sb_free(&r.cover);
-            pcrec_sb_free(&r.plctl);
-            pcrec_sb_free(&r.plparts);
+            fd_rows_free(&r);
             return NULL;
         }
         pcrec_output_free(&out);
@@ -254,20 +260,20 @@ char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
         "# asked for the fact while the artifact was built, no when only this\n"
         "# listing asked (after the artifact was complete).\n"
         "#encoding\tfact\tgrain\tepoch\tstatus\tused\tvalue\twhy\tnote\n");
-    if (r.facts.p) pcrec_sb_puts(&s, r.facts.p);
+    pcrec_sb_splice(&s, &r.facts);
     pcrec_sb_puts(&s,
         "#section decisions\n"
         "# The artifact's own value stamps, read off the emitted C as written:\n"
         "# the route and emission DECISIONS the record does not hold (D124).\n"
         "#encoding\tstamp\tvalue\n");
-    if (r.dec.p) pcrec_sb_puts(&s, r.dec.p);
+    pcrec_sb_splice(&s, &r.dec);
     pcrec_sb_puts(&s,
         "#section part-layout-controls\n"
         "# The part-layout controls as the artifact table resolved them\n"
         "# (docs/spec/tuning.md sections 2.51-2.53): the caller's value, else the\n"
         "# --tune preset, else unset; then the artifact rows that fired.\n"
         "#encoding\tresidual\trank\tprefilter\tcompound\tfind\twrap\trows\twhy\n");
-    if (r.plctl.p) pcrec_sb_puts(&s, r.plctl.p);
+    pcrec_sb_splice(&s, &r.plctl);
     pcrec_sb_puts(&s,
         "#section part-layout\n"
         "# One row per part the artifact defines: a subject (its control class)\n"
@@ -275,18 +281,16 @@ char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
         "# part table's row that fired, or T0 where no control asked for a\n"
         "# layout; `wrappers` counts callers that only forward to a shared part.\n"
         "#encoding\tfunction\tclass\tcallers\trank\tcopyable\trow\tlayout\twrappers\n");
-    if (r.plparts.p) pcrec_sb_puts(&s, r.plparts.p);
+    pcrec_sb_splice(&s, &r.plparts);
     pcrec_sb_puts(&s,
         "#section cover\n"
         "# The cover decision's record (docs/spec/facts_listing.md section 4.5):\n"
         "# its why (cover, the first failing conjunct, or unasked), the depth k\n"
         "# its walk ended at, the exact stretch and its per-position sets.\n"
         "#encoding\twhy\tk\texact_len\tsets\n");
-    if (r.cover.p) pcrec_sb_puts(&s, r.cover.p);
-    pcrec_sb_free(&r.facts);
-    pcrec_sb_free(&r.dec);
-    pcrec_sb_free(&r.cover);
-    pcrec_sb_free(&r.plctl);
-    pcrec_sb_free(&r.plparts);
-    return pcrec_sb_take(&s);
+    pcrec_sb_splice(&s, &r.cover);
+    fd_rows_free(&r);
+    /* K99: the rows' buffers and `s` belong to no compile, so an allocation
+     * failure while the listing is built is read here, not raised. */
+    return pcrec_sb_take_err(&s, err);
 }
