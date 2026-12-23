@@ -1376,19 +1376,23 @@ sys.stdout.buffer.write(("(?:%s)(?C\"x,once\")c" % "|".join(chr(0x4e00 + 7 * i) 
 WALK_RC=1 WALK_ARGS='--features all' walkwork_case cotry 'callout witness, subjects judged' 199 "$(callout_words 200)" "$(callout_words 400)" 2 utf8
 
 # THE `compose` CASES (K213) read a .rxt SOURCE: n = definitions the composer
-# bound, steps = references it read plus name-index slots it inspected. Each
-# lookup derived every definition's identifier and the fixpoint rescanned every
-# bound list: cubic. `chain` names the one before, `wide` names all from one
-# pattern. Restored rescans: S5056 (every list at every round), S5057 (the
-# index degraded to a scan).
-compose_source() {   # $1 shape (chain|wide), $2 n, $3 file
+# bound, steps = references it read (passes 1 and 2), name-index slots and
+# recorded calls it inspected. Each lookup derived every definition's
+# identifier and the fixpoint rescanned every bound list: cubic. `chain` names
+# the one before, `wide` names all from one pattern, `inner` names all from one
+# DEFINITION (whose calls are each looked up among its recorded ones). Restored
+# rescans: S5056 (every list at every round), S5057 (the index degraded to a
+# scan), S5080 (pass 2 finds each reference from the list's head), S5081 (the
+# recorded calls scanned).
+compose_source() {   # $1 shape (chain|wide|inner), $2 n, $3 file
     python3 -I -c '
 import sys
 shape, n, path = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 out = ["target t = d0\n\n"]
 for i in range(n):
     if shape == "chain": body = "a(?&d%d)" % (i + 1) if i + 1 < n else "a"
-    else: body = "".join("(?&d%d)" % k for k in range(1, n)) if i == 0 else "a"
+    elif shape == "wide": body = "".join("(?&d%d)" % k for k in range(1, n)) if i == 0 else "a"
+    else: body = "(?&d1)" if i == 0 else "".join("(?&d%d)" % k for k in range(2, n)) if i == 1 else "a"
     out.append("pattern %s\nname d%d\n\n" % (body, i))
 open(path, "w").write("".join(out))' "$1" "$2" "$3"
 }
@@ -1401,7 +1405,7 @@ compose_steps() {   # $1 shape, $2 n -> "n steps" (the chain is refused as too l
     compose_build "$WORKDIR/compose.rxt" || :
     awk -F'\t' '$1 == "WALKWORK" && $2 == "compose" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$WORKDIR/compose.log"
 }
-compose_case() {   # $1 shape, $2 N
+compose_case() {   # $1 shape, $2 N, $3 steps allowed per definition
     local n1 s1 n2 s2
     read -r n1 s1 <<< "$(compose_steps "$1" "$2")"
     read -r n2 s2 <<< "$(compose_steps "$1" $((2 * $2)))"
@@ -1410,14 +1414,15 @@ compose_case() {   # $1 shape, $2 N
     esac
     if [ "$n1" -ne $(($2 - 1)) ] || [ "$n2" -ne $((2 * $2 - 1)) ] || [ "$s1" -lt "$n1" ]; then
         bad "[WALKWORK] compose '$1': bound $n1/$n2 definitions in $s1 steps, expected $(($2 - 1))/$((2 * $2 - 1)) bound — the witness shrank"
-    elif [ "$s1" -gt $((12 * n1)) ] || [ $((2 * s2)) -gt $((5 * s1)) ]; then
-        bad "[WALKWORK] compose '$1': steps $s1 -> $s2 for $n1 -> $n2 definitions (over 12 per definition or x2.5) — the resolution is super-linear again"
+    elif [ "$s1" -gt $(($3 * n1)) ] || [ $((2 * s2)) -gt $((5 * s1)) ]; then
+        bad "[WALKWORK] compose '$1': steps $s1 -> $s2 for $n1 -> $n2 definitions (over $3 per definition or x2.5) — the resolution is super-linear again"
     else
         ok "[WALKWORK] compose '$1' at N=$2 and 2N: $s1 -> $s2 steps over $n1 -> $n2 definitions"
     fi
 }
-compose_case chain 500
-compose_case wide 500
+compose_case chain 500 16
+compose_case wide 500 16
+compose_case inner 500 28
 # `config ... from` naming its predecessor TWICE at each of 40 levels: 2^40
 # walks without the memo, so the unmemoised binary is killed and prints no
 # record. n = configs, steps = configs walked (at most 64 a `from` edge).
@@ -1436,6 +1441,7 @@ else
     bad "[WALKWORK] cfgfrom: n=$cfgn steps=$cfgs, expected 41 configs in at most 2000 walks"
 fi
 # The rules the resolution keeps, each against what it gave before the index:
+# the nesting limit of `config ... from`,
 # binding order and delivered slots, and the three refusals of a name.
 compose_answer() {   # $1 label, $2 source text, $3 a line the output (diagnostics, or the .c) must hold
     printf '%b' "$2" > "$WORKDIR/compose.rxt"
@@ -1447,7 +1453,20 @@ compose_answer() {   # $1 label, $2 source text, $3 a line the output (diagnosti
         bad "[K213] $1: no '$3' (first line: $(head -1 "$WORKDIR/compose.log"))"
     fi
 }
+cfg_chain() {   # $1 n: n configs, each from the one before, the base declared first
+    local i
+    printf 'config c0\\n  flags i\\n\\n'
+    for ((i = 1; i < $1; i++)); do printf 'config c%d from c%d\\n  flags i\\n\\n' "$i" $((i - 1)); done
+    printf 'target t = d\\n\\npattern a\\nname d\\n'
+}
+# Base first, each config is walked before the ones above it, so the depth is
+# only seen through the memo's own record of it (S5077).
+compose_answer 'configs nested 65 deep, base first, are refused' "$(cfg_chain 65)" "from' nests more than 64 deep"
+compose_answer 'configs nested 64 deep build' "$(cfg_chain 64)" 't_search('
 ORD='target t = m\n\npattern (?&s=b_one)(?&u=a)\nname m\n\npattern (?<y>p)(z)\\2(?&a)\nname b-one\nexport y\n\npattern (?<x>q)(?&c)\nname a\nexport x\n\npattern (r)\\1\nname c\n'
+# b-one is bound first (wrapper 1), so its unnamed `(z)` is hidden group 3; bound
+# after `a` it would be 5. The two rows below follow the SITES, not the binding.
+compose_answer 'binding order: the leftmost name first' "$ORD" 'if (slot_values[T_SLOT_GROUP3_START] != PCREC_UNSET) {'
 compose_answer 'delivered slots, first site' "$ORD" '{ "s.y", 8, 8, "b-one" },'
 compose_answer 'delivered slots, second site' "$ORD" '{ "u.x", 9, 9, "a" },'
 compose_answer 'one identifier, two definitions: the first two, in file order' \

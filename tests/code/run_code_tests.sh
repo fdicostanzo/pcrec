@@ -847,6 +847,12 @@ refuse "a lib pin that does not match is refused, naming the digest" \
     --allow-code=c -o "$R" "$P3/l_bad.rxt"
 refuse "a pinned file with no code is still verified (and refused when stale)" \
     "the file hashes to $hp" -o "$R" "$P3/l_plain_bad.rxt"
+# A pin on a `lib` line naming a file the closure has ALREADY read is checked
+# too: the right pin comes first, the wrong one in the second library.
+printf 'lib "lib_plain.rxt" sha256 %s\n\npattern r\nname l2\n' "$zero" > "$P3/lib_second.rxt"
+printf 'lib "lib_plain.rxt" sha256 %s\nlib "lib_second.rxt"\ntarget t = u\n\npattern x\nname u\n' "$hp" > "$P3/l_twice.rxt"
+refuse "a wrong pin on the second line naming a library is refused" \
+    "lib \"lib_plain.rxt\": sha256 pin mismatch, the file hashes to $hp" -o "$R" "$P3/l_twice.rxt"
 printf 'lib "lib_code.rxt" sha256 %s0\n' "$hl" > "$P3/l_long.rxt"
 if pc --list-source "$P3/l_long.rxt" > /dev/null 2> "$P3/ll.log"; then
     bad "a 65-digit pin was accepted"

@@ -157,8 +157,9 @@ typedef struct {
     Site   *site;
     size_t  nsite, sitecap;
     Bound **of_def;            /* by definition index: its Bound, or NULL  */
-    size_t  steps;             /* pass 1's work: references read and name
-                                * slots inspected (`WALKWORK compose`)     */
+    size_t  steps;             /* passes 1 and 2's work: references read,
+                                * name slots and recorded calls inspected
+                                * (`WALKWORK compose`)                     */
 } Composer;
 
 /* ---- looking a name up ------------------------------------------------- */
@@ -424,6 +425,7 @@ static void rc_rebase_refs(Ctx *cx, PendingRef *pend, const int *map, int nmap)
 typedef struct {
     const Ast **v;
     size_t      n;
+    size_t     *steps;         /* gains the entries `rc_recorded` compares */
 } Recorded;
 
 /* Orders two node pointers by address. */
@@ -435,9 +437,9 @@ static int rc_node_cmp(const void *a, const void *b)
 }
 
 /* The nodes `pend` mentions, sorted for `rc_recorded`. */
-static Recorded rc_recorded_set(Ctx *cx, const PendingRef *pend)
+static Recorded rc_recorded_set(Ctx *cx, const PendingRef *pend, size_t *steps)
 {
-    Recorded r = { NULL, 0 };
+    Recorded r = { NULL, 0, steps };
     for (const PendingRef *pr = pend; pr; pr = pr->next) r.n++;
     r.v = pcrec_arena_alloc(&cx->arena, r.n * sizeof *r.v);
     size_t i = 0;
@@ -451,7 +453,15 @@ static Recorded rc_recorded_set(Ctx *cx, const PendingRef *pend)
  * that queued no record, per the comment above. */
 static bool rc_recorded(const Ast *a, const Recorded *r)
 {
-    return r->n && bsearch(&a, r->v, r->n, sizeof *r->v, rc_node_cmp);
+    size_t lo = 0, hi = r->n;
+    while (lo < hi) {
+        const size_t mid = lo + (hi - lo) / 2;
+        const int c = rc_node_cmp(&a, &r->v[mid]);
+        ++*r->steps;
+        if (c == 0) return true;
+        if (c < 0) hi = mid; else lo = mid + 1;
+    }
+    return false;
 }
 
 /* Finds the first (?R)/(?0)/\g<0> node -- an A_CALL with no pending record --
@@ -610,7 +620,7 @@ static void rc_bind(Composer *co, const RxtDef *def)
      * recursion queues NO pending record, so it is exactly an `A_CALL` the
      * captured list does not mention — which is what this walk tests. */
     {
-        const Recorded recorded = rc_recorded_set(cx, pend);
+        const Recorded recorded = rc_recorded_set(cx, pend, &co->steps);
         const Ast *rec = rc_find_root_call(body, &recorded);
         if (rec)
             pcrec_ctx_fail(cx, 0,
@@ -918,7 +928,6 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
     rc_bind_wanted(&co, cx->pending_refs);
     for (size_t i = 0; i < co.nbound; i++)
         rc_bind_wanted(&co, co.bound[i].pend);
-    pcrec_walk_trace("compose", (int)co.nbound, (long long)co.steps);
 
     /* ---- RE-RESOLUTION -------------------------------------------------
      *
@@ -980,6 +989,7 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
         for (PendingRef *pr = list; pr; pr = pr->next) v[k++] = pr;
         for (size_t back = n; back-- > 0; ) {
             PendingRef *pr = v[back];
+            co.steps++;
             if (!pr->name || pr->kind != PEND_CALL) continue;
             if (!pr->node->u.call.delivers) continue;
             Bound *b = bound_by_name(&co, pr->name);
@@ -999,6 +1009,7 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
             b->nsites++;
         }
     }
+    pcrec_walk_trace("compose", (int)co.nbound, (long long)co.steps);
 
     /* A DELIVERING SITE ON A DEFINITION THAT EXPORTS NOTHING IS A REFUSAL,
      * not a no-op. The default IS "nothing exported" (D89 addendum point 2),
