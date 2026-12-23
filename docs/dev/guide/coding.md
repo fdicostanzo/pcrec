@@ -22,7 +22,8 @@ known hole, named. Breaking one of these is a regression, not a style choice.
 
 **1.1 Every allocation failure routes through `pcrec_ctx_nomem`.** pcrec is a library;
 an `abort()` on OOM kills the caller's process (K7's worst item). `pcrec_arena_alloc`
-already routes through the arena's `.cx`; allocation is architecturally confined
+already routes through the arena's `.cx`; an arena no compile owns is allocated
+from only inside `pcrec_arena_run` (K226); allocation is architecturally confined
 (`emit_vm.c`, `parse.c`, every `mod_*.c` and most of `opt/` have ZERO raw
 allocations — L8-H8), so a raw `malloc`/`calloc`/`realloc` you add is a finding
 against you unless it routes.

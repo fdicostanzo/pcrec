@@ -3319,16 +3319,20 @@ larger.
   never absorbed by a later attempt and never told as a size refusal (K60,
   D109); an internal error in such an attempt is reported the same way, in its
   own words (one gap: an allocation that fails inside the search-code kit reads
-  as an internal error, K222); and the emitted DFA state legend's scratch
+  as an internal error, K222); a part of a compound artifact that runs out of
+  memory is reported the same way, never answered by the plain form; and the emitted DFA state legend's scratch
   storage lives in the compile's arena, so a failure there is an ordinary
-  refusal (K60, D105). Measured: `make alloc`'s witnesses W1, W3, W4 and W9 absorb
-  0 forced failures. The DFA structural invariants refuse through
+  refusal (K60, D105). Measured: `make alloc`'s witnesses W1 to W4, W6 and W9
+  absorb 0 forced failures. The DFA structural invariants refuse through
   `pcrec_ctx_fail` like every other "cannot happen" site (K61). A text buffer
   that belongs to no compile does not abort when it cannot grow: what was being
-  built is refused. The one `abort()` left in the library is in an arena that
-  belongs to no compile, which has no error channel (K226): `pcrec_compile`
-  reaches one while it reads an analysis file from `analysis_dirs`,
-  `pcrec_subst_compile` uses one, and so do some listings. The emitted bytes of
+  built is refused. An arena that belongs to no compile (an analysis file being
+  read, a substitution template, a listing) does not abort either: its owner
+  refuses what was being built, with a message, and frees it. A file or
+  directory that cannot be read for want of memory is reported as out of
+  memory, never as absent. No function of `lib/pcrec.h` leaves a block
+  allocated or a file open when it fails, or changes what the next call
+  answers. The emitted bytes of
   a compile that does not run out of memory do not depend on any of this.
 - <a id="s8-1-p2"></a>[8.1¶2] **A pattern can be refused for compile-side RESOURCE reasons**, a failure
   class distinct from a syntax error that arrives through the same `-1` and

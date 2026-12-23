@@ -121,9 +121,11 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
-## K228 — OPEN (found by review r312, F6, 2026-12-23; no plan row: a bug, D203) — SILENT DEGRADE: a compile that runs out of memory inside a compound part returns success with the plain artifact
+## K228 — FIXED 2026-12-23 (lane oom2; found by review r312, F6, 2026-12-23; no plan row: a bug, D203) — SILENT DEGRADE: a compile that runs out of memory inside a compound part returns success with the plain artifact
 
 `^\w+|\w+$`: 1,107 of 1,195 single allocation failures return success with the plain form instead of the split form. Answers are the same. docs/spec/match_api.md section 8.1 says a compile under memory pressure never returns success with a degraded artifact. Cause: src/core/compound.c reads the part's "out of memory" as "this part does not compile" and goes on with the whole pattern. Witness W6 of tests/core/alloc_check.c accepts it. Class: out of memory read as an answer about the pattern (K99, K226, K227 are the same rule). **Fix shape (class level):** a part's refusal carries whether it was an allocation, and that one leaves the whole compile; then W6 requires it.
+
+**Fixed.** A failed compile says why where the pattern is not the reason (`PcrecBroke`, written where `compile_driver` takes its `FIT_L_BROKEN` landing, src/core/compile.c), and `walk_part` refuses the whole compile with it: out of memory, or an internal error, which is how the search-code kit's own failed allocation reads (K222). A limit's refusal is neither and still ends the row. W6 absorbs 0 of 1,226, alone and with every later one failing. Over the corpus no part is refused that way without a failed allocation, so no artifact moves. Sabotage S5212, S5213.
 
 ## K227 — FIXED 2026-12-23 (lane oldcrashfix; found by lane oldcrash, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: a compile that runs out of memory while it opens a source can return -1 with an empty message
 
@@ -131,9 +133,11 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed** (review r312 F1): `parse_src` fills `err` where its own allocation fails, so no caller words it and `parse_answer` is gone. Witness: tests/core/alloc_check.c W10, the rows `pcrec_compile with an analysis file` and `pcrec_find_list_file`, which hold every NULL to a non-empty message.
 
-## K226 — OPEN (found by lane oldcrash, 2026-12-23; no plan row: a bug, D203) — ABORT IN A LIBRARY: an Arena that belongs to no compile ends the caller's process when it runs out of memory
+## K226 — FIXED 2026-12-23 (lane oom2; found by lane oldcrash, 2026-12-23; no plan row: a bug, D203) — ABORT IN A LIBRARY: an Arena that belongs to no compile ends the caller's process when it runs out of memory
 
 Reached from `pcrec_compile` with a file in `analysis_dirs`: 1 of 2,768 failed allocations. The substitution-template compiler has the same arena. Class: K7's rule (never `abort()` on the caller's process) on the half K99 did not cover: the text buffer has a sticky failed state now, the arena has none, and an arena's caller cannot go on with a NULL. **Fix shape (class level):** an error channel for a detached arena (a landing of its own, or a small compile context for these two paths); needs a design.
+
+**Fixed.** `pcrec_arena_run` (src/core/arena.c): the owner of an arena no compile owns allocates from it only inside a landing, and turns a failure into its own refusal. Every such arena has one: the `.rxt` parse, its fragments, the resolver and the reach graph, the template compile, the findings and measurement listings, and the command line's own two. Found in the same class and fixed with it: a parsed source stranded when the copy out of it ran out of memory (two places in src/parse/rxt_find.c); an analysis file whose read ran out of memory inside an unroll-ladder trial, read as "this factor does not fit"; a directory, file or real path not read for want of memory, read as absent or unresolved; a trust-graph search that ran out of memory, read as "unpinned". Witness: tests/core/alloc_check.c W10, which also fails on an allocation from an arena with no landing and on a function of lib/pcrec.h that no row drives. Sabotage S5211, S5214 to S5220.
 
 ## K225 — OPEN (found by lane oldchecks, 2026-12-23; confirmed by main; no plan row: a bug, D203) — FALSE DETECTION: the sabotage matrix's `codegen` arm is red on every plant tree, so 96 rows read DETECTED whatever they plant
 
@@ -190,6 +194,8 @@ Measured and NOT slow: n `analysis` bundles none of which the target names, 178 
 REPRO: `make alloc`, the NOTE lines of tests/core/alloc_check.c: 2,432 of the forced allocation failures in witness W1 and as many in W3 give "internal error: the memfn kit refused ..." where every other site gives "out of memory". The compile returns -1 and leaks nothing: only the text is wrong, but a caller who reads it sees a pcrec bug where the machine was out of memory.
 
 MECHANISM: `wd_alloc` (memfn, window_ask.c) takes its blocks from `calloc`; when that fails the kit answers as if no form applied, and `window_reply_ask` (src/gen/emit_dfa.c) calls every such answer an internal error.
+
+Since K226 and K228 were fixed (2026-12-23) the wrong text is all that is left: inside a compound part the same failure used to end the row and ship the plain artifact, and it refuses the compile now. The message is still the wrong one.
 
 CLASS: a reply that cannot say "out of memory", so its reader guesses. The kit's other allocations go through the caller's arena, which reports them itself. **Fix shape (class level):** the kit's reply says that it ran out of memory (or the kit takes this heap from the caller's arena hook), and pcrec answers `pcrec_ctx_nomem`. The kit owns the file, so this is a request to the kit. With the fix, alloc_check's exit 8 and its NOTE go away.
 ## K221 — FIXED 2026-12-23 (lane undefcrash, S5085; found by lane defchainfix's sanitizer run, no plan row: a bug, D203) — CRASH: a large pattern with a code callout

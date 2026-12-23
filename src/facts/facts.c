@@ -868,7 +868,10 @@ PfNever pcrec_fact_never_matches(Ctx *cx)
  * succeeded (facts_listing.md §5¶1). The landing consumes the arrival: its
  * message and its allocation label are spent here, not left for a later
  * arrival at the attempt's frame to misread. A thin function, so no local is
- * modified between the `setjmp` and the jump (coding.md §1.4). */
+ * modified between the `setjmp` and the jump (coding.md §1.4). That an
+ * out-of-memory arrival is spent here too (K228's rule is that it never reads
+ * as an answer) is because this loop is `pcrec_emit_facts`' alone, no entry of
+ * lib/pcrec.h, and its row says that the ask failed. */
 static void pf_force_one(Ctx *cx, PfFactId f)
 {
     jmp_buf jb;
