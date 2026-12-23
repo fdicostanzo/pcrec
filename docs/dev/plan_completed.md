@@ -6942,3 +6942,8 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   next: none
   refs: scripts/queuewatch `lifecycle`; scripts/queuemon; tests of queuewatch
   Measured: queue.log 20.8 MB, 173,761 lines, 4,910 START/END lines; about 3,500 new processes a second, one core all the time, load held near 2 (the timing job's quiet test is load < 2).
+- [SP1E-HORS-FLOOR] STATE:completed — span_pick: measure the D-hors floor
+  filed: 2026-11-06 land1106 (review 2026-11-05-r2, F10)
+  status (2026-12-23): DONE, landed with KEEP (b3a7800cf): the D-hors floor over pcrec's sites is 2768, from the full census (tests/memfn/row_floors.tsv); its g2 column, the kit's own tests, stays PLACEHOLDER as for every `fd` row
+  next: none
+  refs: docs/dev/reviews/2026-11-05-r2-memfn-sp1e.md (F10)
