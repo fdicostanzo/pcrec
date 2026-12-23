@@ -234,7 +234,9 @@ def shard_merge_round_trip(path: Path, scan: str, name: str) -> None:
                     "--merge", "--name", name, "--bytes", str(size), "--sha256", sha,
                     *[str(p) for p in order],
                 )
-                if merged != whole:
+                # K230: the parts carry the file's size and digest themselves
+                bare = analyze("--merge", "--name", name, *[str(p) for p in order])
+                if merged != whole or bare != whole:
                     all_match = False
             if all_match:
                 ok(f"shard/merge [{scan}] N={n} ({len(orders)} order(s)): byte-identical to whole-file scan")

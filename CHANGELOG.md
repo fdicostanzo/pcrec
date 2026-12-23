@@ -25,6 +25,19 @@ scaffolding version, which changes far more often than a release does. See
 
 ### Changed
 
+- **`pcrec-analyze` refuses what the compiler would refuse, and `--merge`
+  needs no digest.** Every part names its whole file by size and sha256, so
+  `--shard` and `--merge` write a loadable analysis on their own; parts must be
+  counted again with this version. A missing or repeated part is refused, and
+  the encoding class no longer depends on the order of the parts. Names,
+  empty or two-line values, `--fidelity` without `--adaptation`, missing
+  option values and unknown options end with exit code 2.
+- **`pcrec-analyze` now counts bytes only by default** (`--scan freq`). Its
+  old default also wrote a byte-pair block that `pcrec --analysis` refuses,
+  so the output of a plain run could not be used. `--scan bigram` still
+  writes it when named. The tool has a `--help` text now, and the guide has
+  a chapter on analyses (`docs/guide/analyses.md`).
+
 - **A byte every match needs is looked for first, unless the search already
   proves it** (`docs/spec/tuning.md` §2.59). Some patterns skipped that look
   because of byte rates alone, and a text without the byte was then searched
