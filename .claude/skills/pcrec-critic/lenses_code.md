@@ -6,6 +6,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 ## adversary
 
 - **ADV-1** As the author of an untrusted input, find every path from your bytes to code, a file read or a terminal escape that bypasses the gate, the test harness and tooling included as entry points. What can an ADMITTED input do to the rest of the output?
+- **ADV-2** For a clean-up tool ask who still READS the target, not only whether its writer is done (r320 F1, F3).
 
 ## enumerators
 
@@ -131,6 +132,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-30** A new EDGE KIND or table cell needs a witness per edge: list the cells, plant each (r299 F6: one of three call-context cells had none).
 - **CHECK-31** A sweep that fails allocations lists each nested buffer or carrier it claims, plants each one separately, and its fixture fills each one: a plant in the shared primitive proves the primitive, not its callers (r312 F3). A trial that fails an allocation and still answers whole is a FAILURE unless the row says why (r318 F2).
 - **CHECK-32** An expected 0 kept in a table of FLOORS cannot fail: it needs the exact-zero form (r313 F4).
+- **CHECK-33** A planted-fault runner first shows the case green without the fault; else any red counts as "caught" (r320 F8).
 
 ## house rules
 
