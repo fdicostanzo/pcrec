@@ -122,6 +122,22 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K218 — FIXED 2026-12-23 (lane defchainfix; found by review r306, DCH-7, 2026-12-23; no plan row: a bug, D203) — CRASH: a very long chain of `lib` or `include` files overflows the C stack
+
+REPRO: with an 8 MB stack a chain of 14,000 `lib` files, or of 16,000 `include` files, is a SIGSEGV; 12,000 and 4,000 build. With a 1 MB stack, 2,000 `lib` files crash.
+
+CLASS: K146's (K147, K148), recursion on a size the user controls with no declared limit: `closure_walk` and the include reader recurse once per file; `config ... from` has its limit (64) and a refusal.
+
+FIX: no limit; each walk over the files is a loop, its stack two fields in the file's own record (`up`, `cur`), so there is nothing to size. Three walks recursed: the `lib` closure (`closure_walk`), the include reader and the reach graph's edges (with K217), and the trust search for an unpinned line (`reach_search`), which crashed on code at the end of the same chain. 20,000 files now build in 0.7 s and 263 MB under an 8 MB and a 1 MB stack, `lib` and `include` alike. Next on the path: 32,000 definitions each naming the next compose and are refused as too large to emit, at both stacks; `config ... from` keeps its limit of 64. The trust search still reads every edge at every file (1.9 s at 20,000; K220). Checks: tests/resource Section 1f (`[K218]`, 4,000 files at 1 MB), S5084.
+
+## K217 — FIXED 2026-12-23 (lane defchainfix; found by review r306, DCH-2, 2026-12-23; no plan row: a bug, D203) — SLOW COMPILE and MEMORY: an included file is read once per way of reaching it
+
+REPRO: levels of two fragments, each including both of the next level's: 10 / 12 / 14 / 16 levels (20 to 32 files) take 29 / 105 / 405 / 1,607 MB and 68 / 237 / 915 / 3,635 M instructions.
+
+CLASS: K213's (a walk per chain, not per file). `lib` has a visited set; `include` has only the test for cycles.
+
+FIX: a file's own lines are parsed first, then the files its `include` lines name, each once per real path (`read_fragments`, src/parse/rxt_source.c); the set is shared with the `lib` files of the closure, which read a common fragment again each. A file on the current chain is in that set, so it needs no test of its own; the entry file keeps one. The reach graph (`reach_includes`) had the same shape and has a mark. 10 / 12 / 14 / 16 levels: 28 / 100 / 387 / 1,537 MB and 57 / 193 / 738 / 2,925 M instructions before, 4.6 MB and 13 M at each after (200 levels: 9 MB, 24 M). WHAT MOVED: a wrong `sha256` on an `include` line that closes a cycle was passed over and is now refused, as on a `lib` line (`rxt_format.md` §1.1.1¶2). A fragment reached through a symlink in another directory is read once per directory, because its own `include` lines resolve there. Checks: tests/resource Section 1f (files read and edges counted), S5082, S5083; the pin, tests/code.
+
 ## K214 — FIXED 2026-12-22 (lane unrollfit, S5041: the exact-count exit cuts; 602 of 4,112 generated patterns were wrong before, 0 after, against libpcre2; found by the same lane, no plan row: a bug, D203) — WRONG ANSWER: an atomic or possessive exact count gives characters back
 
 REPRO, with module `atomic-groups` enabled (`--features all`; without it the pattern is refused), default options otherwise: `(?>(a|ab){9})c` on `abababababababababc` matches (0,19); libpcre2 has no match. The same for `(a|ab){9}+c`, and for `(?>(?:a|ab){9})c` with `--engine=vm`. `{9,}` and `{9,12}` are right. With `--unroll=1` the counts start at 2: `(?>(a|ab){2}){2}` on `ababaa`.
@@ -134,7 +150,9 @@ REPRO: a `.rxt` source with n definitions, each naming the one before. `--featur
 
 CLASS: K206's and K210's (work repeated for what was already known). Every lookup derived every definition's identifier into the compile's arena, and the fixpoint rescanned every bound list after each binding. Siblings fixed with it, each the same shape: the site pass walked a list by index; delivered rows searched exports and names by scan; duplicate block, `config`, target and `include` names, target-to-block, the `lib` closure's duplicate, visited and digest lookups (2,000 lib files: 13 s to 0.08 s), `include` fragments by real path (2,000: 14 s to 0.09 s), and `config ... from`, which doubled per level when each level named its predecessor twice (28 levels did not finish in 15 s).
 
-FIX: one string index (`PcrecNames`, src/parse/rxt_source.c); identifiers derived once, with the closure; one pass over the worklist. No artifact byte, status or message moves. Checks: tests/resource/run_resource_tests.sh Section 1f (`compose`, `cfgfrom`, the name rules); S5056, S5057, S5058.
+FIX: one string index (`PcrecNames`, src/parse/rxt_source.c); identifiers derived once, with the closure; one pass over the worklist. No artifact byte, status or message moves. Checks: tests/resource/run_resource_tests.sh Section 1f (`compose`, `cfgfrom`, the name rules); S5056, S5057, S5058; since review r306 also the nesting limit, the binding order and the two later walks (S5077, S5079 to S5081) and the `lib` pin map (tests/code, S5078).
+
+WHAT IS LEFT is not in the resolution: a chain that is composed is still quadratic in the VM planner (`vm_reach`, `vm_plan`, src/gen/emit_vm.c): 8.7 / 32.6 / 126.4 G instructions at 8,000 / 16,000 / 32,000 definitions, 41% and 21% of it at 8,000 (K219).
 
 ## K212 — OPEN (found by review r297, F10, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: several hundred different large classes
 
