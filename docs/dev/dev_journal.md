@@ -29515,3 +29515,7 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 ### 2026-12-23 15:26, session 163: `dfa-as-code` no (D225)
 
 - The owner: "don't pursue encoding dfa. Betting on cpu branch prediction is not a safe bet."
+
+### 2026-12-23 15:31, session 163: r317, the analyzer's class is wider
+
+- lane/anafix (97cea3613) fixes the default form of K230 and adds a guide chapter; r317 shows the shard-and-merge form refused too, names and dates that the compiler refuses accepted with rc 0, and K231, a merge that reads a dead stack object. Lane anafix2 (opus, S5247-S5250) closes the class.
