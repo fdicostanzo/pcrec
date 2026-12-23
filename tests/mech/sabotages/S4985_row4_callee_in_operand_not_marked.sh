@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # S4985 (lane bool7bfix, 2026-12-22; review r298) -- A CALL FROM OUTSIDE TO A GROUP INSIDE AN OPERAND IS LET THROUGH: `(?:(^a)&.)(?1)`, the group holding no `&` itself.
 #
-# Detector: tests/bool_ops/run_bool_ops_tests.sh, that case under --no-captures: row 14 answers instead of row 4.
+# Detector: tests/bool_ops/run_bool_ops_tests.sh, that case under --no-captures: it compiles instead of meeting row 4.
 SAB_ID="S4985-row4-callee-in-operand-not-marked"
 SAB_FILE="src/opt/span.c"
 SAB_SUITES="boolops"

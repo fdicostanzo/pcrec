@@ -401,7 +401,9 @@ static void usage(FILE *f)
           "                 below --max-subset-elems by design). Only\n"
           "                 applies under --engine=auto: over budget there,\n"
           "                 the DFA attempt is abandoned and the compile\n"
-          "                 falls back to the VM. --engine=dfa is unaffected\n"
+          "                 falls back to the VM (a pattern with an '&' of\n"
+          "                 module bool-ops has no other engine and is\n"
+          "                 refused). --engine=dfa is unaffected\n"
           "                 and pays --max-subset-elems' own cap instead\n"
           "  --max-lookaround-dfa-cells=N\n"
           "                 RAISE the cells budget of a compile attempt whose\n"
@@ -2402,15 +2404,25 @@ static int compile_sources(const CliState *cli)
      * `pcrec_rxt_source_resolve` already refuses a duplicate prefix within
      * itself, so any collision left standing here spans two distinct
      * files. */
-    for (size_t i = 0; rc == 0 && i < nall; i++)
-        for (size_t j = i + 1; j < nall; j++)
-            if (strcmp(all[i].owner, all[j].owner) &&
-                !strcmp(all[i].t->prefix, all[j].t->prefix)) {
-                cli_err("target prefix '%s' is declared in both %s and %s",
-                        all[i].t->prefix, all[i].owner, all[j].owner);
-                rc = 1;
-                break;
-            }
+    if (rc == 0 && nall > 1) {
+        /* The clash reported is the one with the earliest first target, and
+         * of that target's the earliest: `at` holds each prefix's first. */
+        PcrecNames at = { 0 };
+        size_t ci = nall, cj = 0, probes = 0;
+        for (size_t j = 0; j < nall; j++) {
+            const char *px = all[j].t->prefix;
+            const size_t i = pcrec_names_get(&at, px, strlen(px), &probes);
+            if (i == SIZE_MAX)
+                pcrec_names_add(&srcs[0]->arena, &at, px, strlen(px), j);
+            else if (i < ci && strcmp(all[i].owner, all[j].owner)) { ci = i; cj = j; }
+        }
+        pcrec_walk_trace("clash", (int)nall, (long long)probes);
+        if (ci < nall) {
+            cli_err("target prefix '%s' is declared in both %s and %s",
+                    all[ci].t->prefix, all[ci].owner, all[cj].owner);
+            rc = 1;
+        }
+    }
 
     /* A LIBRARY SHIPS NOTHING BY ITSELF (format_design §6.1). Every input
      * file resolving to zero targets between them is not an error — it is
@@ -2914,7 +2926,7 @@ static int cli_include_block(CliState *st, RxtSource **keep)
     if (!src) { cli_err("%s", err.msg); return 1; }
     *keep = src;
     RxtReach *g = pcrec_rxt_reach_includes(src);
-    if (pcrec_rxt_reach_verify(g, &err) != 0) { cli_err("%s", err.msg); return 1; }
+    if (pcrec_rxt_reach_verify(&src->arena, g, &err) != 0) { cli_err("%s", err.msg); return 1; }
 
     char *frag = strndup(v, (size_t)(colon - v));
     char *real = frag ? realpath(frag, NULL) : NULL;

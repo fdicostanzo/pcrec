@@ -484,6 +484,8 @@ typedef struct {
     Ctx  *cx;
     int  *v;            /* the group numbers met, in order */
     int   n, cap;
+    PcrecKeyMap lists;  /* a shared member list -> 1 + the last row that has it */
+    int   row;          /* the row whose edges are being read */
 } CgW;
 
 /* Appends group `g` to `w`, growing in the arena. */
@@ -509,6 +511,13 @@ static void cg_wedges(const Ast *a, CgW *w)
         case A_CTX: case A_GSTART: case A_KRESET:
             switch (pcrec_ast_row(a).reads) {
             case KREADS_REFS:
+                if (a->u.bref.nrefs > 1) {   /* a name's references share its list */
+                    void **c = pcrec_keymap_at(&w->cx->arena, &w->lists,
+                                               (uintptr_t)a->u.bref.refs);
+                    void *const here = (void *)((uintptr_t)w->row + 1);
+                    if (*c == here) break;
+                    *c = here;
+                }
                 for (int i = 0; i < a->u.bref.nrefs; i++) cg_w_push(w, a->u.bref.refs[i]);
                 break;
             case KREADS_TARGET:
@@ -612,7 +621,7 @@ static void cg_follow(Ctx *cx, PcrecGroupTab *tab, Ast *root)
     int *grp = pcrec_arena_alloc(&cx->arena, gz * sizeof *grp);
     for (int g = 0; g <= ncap; g++) rid[g] = -1;
 
-    CgW src = { cx, NULL, 0, 0 };
+    CgW src = { .cx = cx };
     { CgSrc s = { &src }; pcrec_ast_visit(root, cg_src, &s); }
 
     int nrow = 0;
@@ -625,7 +634,7 @@ static void cg_follow(Ctx *cx, PcrecGroupTab *tab, Ast *root)
     /* The worklist: row r's edges are read when r is popped; `eoff` is
      * filled in pop order, which is row order (FIFO). */
     int *eoff = pcrec_arena_alloc(&cx->arena, (gz + 1) * sizeof *eoff);
-    CgW ed = { cx, NULL, 0, 0 };
+    CgW ed = { .cx = cx };
     for (int r = 0; r < nrow; r++) {
         const int g = grp[r];
         if (g > 0 && !tab->root[g])
@@ -633,6 +642,7 @@ static void cg_follow(Ctx *cx, PcrecGroupTab *tab, Ast *root)
                             "group %d, which has no region in the final tree", g);
         eoff[r] = ed.n;
         const int from = ed.n;
+        ed.row = r;
         cg_wedges(g == 0 ? root : tab->root[g], &ed);
         for (int k = from; k < ed.n; k++) {
             const int h = ed.v[k];
@@ -642,6 +652,7 @@ static void cg_follow(Ctx *cx, PcrecGroupTab *tab, Ast *root)
         }
     }
     eoff[nrow] = ed.n;
+    if (nrow) pcrec_walk_trace("lbedges", nrow, ed.n);
     for (int r = 0; r < nrow; r++) tab->row[grp[r]] = 1;
 
     CgFollow f = { tab, grp, root };
@@ -969,7 +980,7 @@ static void cg_build_edges(Ctx *cx, struct CallGraph *cg)
     cg->eoff = pcrec_arena_alloc(&cx->arena, (nn + 1) * sizeof *cg->eoff);
     CgEdges e = { cg, pcrec_arena_alloc(&cx->arena, nn * sizeof *e.cnt),
                       pcrec_arena_alloc(&cx->arena, nn * sizeof *e.seen), 0 };
-    CgW dst = { cx, NULL, 0, 0 }, mul = { cx, NULL, 0, 0 };
+    CgW dst = { .cx = cx }, mul = { .cx = cx };
     for (int i = 0; i < cg->ntarget; i++) {
         cg->eoff[i] = dst.n;
         e.nseen = 0;

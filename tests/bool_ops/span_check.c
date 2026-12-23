@@ -1,9 +1,9 @@
 /* tests/bool_ops/span_check.c -- [CHECKERS] U7c: the machines of `A & B` and `A & ~B` against two independent answers.
  *
- * No program with an `&` compiles yet (row 14), so this builds the machines in process: the driver's derivation hook
- * receives the tree the parser and the anchor resolver made, runs the driver's own later passes on it, builds what the
- * driver would build and runs it over the subjects (tests/core/product_sim.h). Each program is then compiled without the
- * hook and must be refused with row 14's text.
+ * It builds the machines in process, every one of a program and none of the emitter's choices: the driver's derivation
+ * hook receives the tree the parser and the anchor resolver made, runs the driver's own later passes on it, builds what
+ * the driver would build and runs it over the subjects (tests/core/product_sim.h). Each program is then compiled without
+ * the hook and must compile.
  *
  *   span_check answers FILE   a file of span_answers.py: every program and subject, WHOLE (asked as `(?:P)\z`), SEARCHED
  *                             and FIND-ALL. Prints one COUNT line. The expectation is libpcre2's and the Python
@@ -18,7 +18,7 @@
  * every start. On a program whose only checkers are spans, each machine must read unprimed, with no accept distance and
  * no resolve phase.
  *
- * It cannot see anything emitted (U7d does), nor text longer than span_answers.py's subjects. */
+ * It cannot see anything emitted (emit_check.c does), nor text longer than span_answers.py's subjects. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,9 +26,9 @@
 #include "core/internal.h"
 #include "../core/product_sim.h"
 
-#define ROW14 "'&' is not built yet"
 #define ROW8  "this anchor is at the edge of the matched text on only some paths, which is not supported inside '&'"
 #define DONE  "span_check: machines read"
+#define COMPILED "compiled"
 
 enum { MAX_SUBJ = 256, MAX_LEN = 64, MAX_ANS = 256 };
 
@@ -224,7 +224,7 @@ static Ast *hook_whole(Ctx *cx, Ast *root)
 
 static const char *encoding_name = "byte";
 
-/* Compiles `pat` with the package on and returns the refusal's text. */
+/* Compiles `pat` with the package on and returns COMPILED or the refusal's text. */
 static const char *compile(const char *pat, PcrecComposeFn derive)
 {
     static pcrec_error err;
@@ -240,7 +240,7 @@ static const char *compile(const char *pat, PcrecComposeFn derive)
     memset(&in, 0, sizeof in);
     in.derive = derive;
     int rc = pcrec_compile_driver(pat, &o, &out, &err, NULL, NULL, NULL, NULL, NULL, derive ? &in : NULL);
-    if (rc == 0) { pcrec_output_free(&out); return "compiled"; }
+    if (rc == 0) { pcrec_output_free(&out); return COMPILED; }
     return err.msg;
 }
 
@@ -258,7 +258,7 @@ static bool run_machines(const char *pat)
     machines_free();
     if (strcmp(msg, DONE)) { WRONG("(?:P)\\z: %s", msg); return false; }
     msg = compile(pat, NULL);
-    if (strcmp(msg, ROW14)) WRONG("without the hook: %s", msg);
+    if (strcmp(msg, COMPILED)) WRONG("without the hook: %s", msg);
     return true;
 }
 

@@ -4284,22 +4284,21 @@ static void set_from_row(RxtSet *s, const RxtRow *r)
  * doing them there: the reachability question is asked once, by the pass
  * that can name the cycle's members. `seen` therefore terminates a
  * diamond, never a cycle. */
-typedef struct { RxtRow **v; size_t n, cap; } RxtSeen;
+typedef struct {
+    PcrecNames at;      /* by config name: unique within a file */
+    size_t     asked;   /* configs asked about, and index slots inspected */
+    size_t     probes;  /* for them (PCREC_WALK_TRACE) */
+} RxtSeen;
 
-/* Adds `r` to the visited set `s` if not already present (linear scan,
- * arena-backed doubling growth from 8); returns 1 if newly added, 0 if `r` was
- * already seen -- terminates a DIAMOND's repeat materialisation, never a cycle
- * (config_walk already ruled those out at parse time, per the comment above). */
-static int seen_add(Arena *a, RxtSeen *s, RxtRow *r)
+/* Adds config row `r` to the visited set `s`; returns 1 if newly added, 0 if
+ * `r` was already seen -- terminates a DIAMOND's repeat materialisation, never
+ * a cycle (config_walk already ruled those out at parse time, above). */
+static int seen_add(Arena *a, RxtSeen *s, const RxtRow *r)
 {
-    for (size_t i = 0; i < s->n; i++) if (s->v[i] == r) return 0;
-    if (s->n == s->cap) {
-        size_t cap = s->cap ? s->cap * 2 : 8;
-        RxtRow **v = pcrec_arena_alloc(a, cap * sizeof *v);
-        for (size_t i = 0; i < s->n; i++) v[i] = s->v[i];
-        s->v = v; s->cap = cap;
-    }
-    s->v[s->n++] = r;
+    const size_t len = strlen(r->name);
+    s->asked++;
+    if (pcrec_names_get(&s->at, r->name, len, &s->probes) != SIZE_MAX) return 0;
+    pcrec_names_add(a, &s->at, r->name, len, 0);
     return 1;
 }
 
@@ -4517,7 +4516,8 @@ static const char *reach_real(Arena *a, const char *path)
     return out;
 }
 
-/* Appends one edge to `g`, growing it in `a`. */
+/* Appends one edge to `g`, growing it in `a`, and links it behind the other
+ * lines of the file that writes it (`from_at`, `next`). */
 static void reach_add(Arena *a, RxtReach *g, const RxtReachEdge *e)
 {
     if (g->n == g->cap) {
@@ -4527,7 +4527,13 @@ static void reach_add(Arena *a, RxtReach *g, const RxtReachEdge *e)
         g->e = nv;
         g->cap = nc;
     }
-    g->e[g->n++] = *e;
+    const size_t i = g->n++;
+    const size_t first = pcrec_names_add(a, &g->from_at, e->from_real,
+                                         strlen(e->from_real), i);
+    g->e[i] = *e;
+    g->e[i].next = SIZE_MAX;
+    if (first != i) g->e[g->e[first].tail].next = i;
+    g->e[first].tail = i;
 }
 
 /* Adds the `include` edges of `s` and of every fragment under it to `g`,
@@ -4547,7 +4553,8 @@ static void reach_includes(Arena *a, RxtReach *g, RxtSource *s)
         if (r->kind != RXT_DECL_INCLUDE) continue;
         RxtSource *f = r->file->failed ? NULL : r->file;
         const RxtReachEdge e = { s->path, s->real, r->line, "include", r->pin,
-                                 r->value, r->name, f ? f->sha256 : NULL, f };
+                                 r->value, r->name, f ? f->sha256 : NULL, f,
+                                 SIZE_MAX, SIZE_MAX };
         reach_add(a, g, &e);
         if (!f || f->walked == g) continue;
         f->walked = g;
@@ -4575,7 +4582,80 @@ const RxtSource *pcrec_rxt_frag_by_real(const RxtReach *g, const char *real)
     return NULL;
 }
 
-int pcrec_rxt_reach_verify(const RxtReach *g, pcrec_error *err)
+/* One node of the chain search: its first line and its state's place in the
+ * search's `next` (the two readings of a node are two places), and the first
+ * unpinned edge on the chain to it (NULL: none). */
+typedef struct {
+    size_t              state;
+    const RxtReachEdge *first;
+} ReachAt;
+
+/* The chain search from the root, depth first in edge (declaration) order.
+ * `seen[2i + t]` marks edge i taken with (t = 1) or without an unpinned line
+ * before or on it, which bounds the walk and its stack at twice the edge count
+ * and terminates a cycle. A file's lines are read once per t however many
+ * chains reach it (`next`: a line read before is marked, so a later arrival
+ * goes on where the last one stopped; K220).
+ *
+ * With `want`, the search stops there: the first chain, or the first holding
+ * an unpinned line (`need_unpinned`). The chain goes to `path` (`*depth` edges
+ * deep, `max` room). Returns the chain's first unpinned edge when
+ * `need_unpinned`, else its last edge; NULL when there is no such chain, or
+ * when the search could not run. Without `want` it reads the whole graph and
+ * records in `judged` (in `a`), for every file some chain with an unpinned
+ * line reaches, the first such chain's first unpinned edge: what a search for
+ * that file would return. Returns NULL. False `*ran`: it could not run. */
+static const RxtReachEdge *reach_search(const RxtReach *g, const char *want,
+                                        bool need_unpinned,
+                                        const RxtReachEdge **path, size_t max,
+                                        size_t *depth,
+                                        Arena *a, PcrecNames *judged, bool *ran)
+{
+    unsigned char *seen = calloc(2 * g->n + 1, 1);
+    size_t *next = malloc((2 * g->n + 1) * sizeof *next);
+    ReachAt *st = malloc((2 * g->n + 1) * sizeof *st);
+    const RxtReachEdge *hit = NULL;
+    size_t n = 0;                          /* nodes on the stack */
+    long long lines = 0;                   /* lines looked at, for the trace */
+    *depth = 0;
+    *ran = seen && next && st;
+    const size_t root = pcrec_names_get(&g->from_at, g->root_real,
+                                        strlen(g->root_real), NULL);
+    if (*ran && root != SIZE_MAX) {
+        for (size_t i = 0; i < 2 * g->n; i++) next[i] = i / 2;
+        st[n++] = (ReachAt){ 2 * root, NULL };
+    }
+    while (n && !hit) {
+        const ReachAt *t = &st[n - 1];
+        const size_t i = next[t->state];
+        if (i == SIZE_MAX) { n--; continue; }
+        const RxtReachEdge *e = &g->e[i];
+        next[t->state] = e->next;
+        lines++;
+        const RxtReachEdge *f = t->first ? t->first : e->pin ? NULL : e;
+        unsigned char *mark = &seen[2 * i + (f != NULL)];
+        if (*mark) continue;
+        *mark = 1;
+        const size_t len = strlen(e->to_real);
+        if (n - 1 < max) path[n - 1] = e;
+        if (want && !strcmp(e->to_real, want) && (f || !need_unpinned)) {
+            hit = need_unpinned ? f : e;
+            *depth = n;
+            continue;
+        }
+        if (!want && f)
+            pcrec_names_add(a, judged, e->to_real, len, (size_t)(f - g->e));
+        const size_t to = pcrec_names_get(&g->from_at, e->to_real, len, NULL);
+        if (to != SIZE_MAX) st[n++] = (ReachAt){ 2 * to + (f != NULL), f };
+    }
+    free(st);
+    free(next);
+    free(seen);
+    if (g->n) pcrec_walk_trace("reachwalk", (int)g->n, lines);
+    return hit;
+}
+
+int pcrec_rxt_reach_verify(Arena *a, RxtReach *g, pcrec_error *err)
 {
     for (size_t i = 0; i < g->n; i++) {
         const RxtReachEdge *e = &g->e[i];
@@ -4590,80 +4670,30 @@ int pcrec_rxt_reach_verify(const RxtReach *g, pcrec_error *err)
                         "re-inspect it, then update the pin",
                         e->kind, e->to, e->digest);
     }
+    size_t depth;
+    reach_search(g, NULL, true, NULL, 0, &depth, a, &g->unpinned, &g->judged);
     return 0;
-}
-
-/* One node of the chain search: its real path, the next edge to look at, and
- * the first unpinned edge on the chain to it (NULL: none). */
-typedef struct {
-    const char         *at;
-    size_t              i;
-    const RxtReachEdge *first;
-} ReachAt;
-
-/* The chain search from the root to `want`, depth first in edge (declaration)
- * order: the first chain, or the first holding an unpinned line
- * (`need_unpinned`). The chain goes to `path` (`*depth` edges deep, `max`
- * room). `seen[2i + t]` marks edge i taken with (t = 1) or without an
- * unpinned line before or on it, which bounds the walk and its stack at twice
- * the edge count and terminates a cycle. Returns the chain's first unpinned
- * edge when `need_unpinned`, else its last edge; NULL when there is no such
- * chain, or when the search could not run (`*oom`). */
-static const RxtReachEdge *reach_search(const RxtReach *g, const char *want,
-                                        bool need_unpinned,
-                                        const RxtReachEdge **path, size_t max,
-                                        size_t *depth, bool *oom)
-{
-    unsigned char *seen = calloc(2 * g->n + 1, 1);
-    ReachAt *st = malloc((2 * g->n + 1) * sizeof *st);
-    const RxtReachEdge *hit = NULL;
-    *depth = 0;
-    *oom = !seen || !st;
-    size_t n = 0;                          /* nodes on the stack */
-    if (!*oom) st[n++] = (ReachAt){ g->root_real, 0, NULL };
-    while (n && !hit) {
-        ReachAt *t = &st[n - 1];
-        if (t->i == g->n) { n--; continue; }
-        const size_t i = t->i++;
-        const RxtReachEdge *e = &g->e[i];
-        if (strcmp(e->from_real, t->at) != 0) continue;
-        const RxtReachEdge *f = t->first ? t->first : e->pin ? NULL : e;
-        unsigned char *mark = &seen[2 * i + (f != NULL)];
-        if (*mark) continue;
-        *mark = 1;
-        if (n - 1 < max) path[n - 1] = e;
-        if (!strcmp(e->to_real, want) && (f || !need_unpinned)) {
-            hit = need_unpinned ? f : e;
-            *depth = n;
-        } else {
-            st[n++] = (ReachAt){ e->to_real, 0, f };
-        }
-    }
-    free(st);
-    free(seen);
-    return hit;
 }
 
 const RxtReachEdge *pcrec_rxt_reach_unpinned(const RxtReach *g,
                                              const char *real)
 {
-    if (!g || !strcmp(real, g->root_real)) return NULL;
-    size_t depth;
-    bool oom;
-    const RxtReachEdge *hit = reach_search(g, real, true, NULL, 0, &depth, &oom);
-    /* A search that could not run is no proof of a pin: the unsound answer
+    if (!g || !g->n || !strcmp(real, g->root_real)) return NULL;
+    /* A search that did not run is no proof of a pin: the unsound answer
      * is "pinned", so the first line stands in for the refusal. */
-    return oom && g->n ? &g->e[0] : hit;
+    if (!g->judged) return &g->e[0];
+    const size_t i = pcrec_names_get(&g->unpinned, real, strlen(real), NULL);
+    return i == SIZE_MAX ? NULL : &g->e[i];
 }
 
 size_t pcrec_rxt_reach_chain(const RxtReach *g, const char *real,
                              const RxtReachEdge **path, size_t max)
 {
     size_t depth = 0;
-    bool oom;
+    bool ran;
     if (!g || !strcmp(real, g->root_real)) return 0;
-    if (!reach_search(g, real, true, path, max, &depth, &oom) &&
-        !reach_search(g, real, false, path, max, &depth, &oom))
+    if (!reach_search(g, real, true, path, max, &depth, NULL, NULL, &ran) &&
+        !reach_search(g, real, false, path, max, &depth, NULL, NULL, &ran))
         return 0;
     return depth < max ? depth : max;
 }
@@ -4818,7 +4848,7 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
          * reach a file, not the one read of it. */
         const char *rreal = reach_real(&cl->root->arena, rp);
         RxtReachEdge le = { s->path, s->real, r->line, "lib", r->pin, r->value, rreal,
-                            closure_digest(cl, rreal), NULL };
+                            closure_digest(cl, rreal), NULL, SIZE_MAX, SIZE_MAX };
         if (closure_seen(cl, rp)) {
             reach_add(&cl->root->arena, cl->reach, &le);
             continue;
@@ -4936,7 +4966,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
         if (closure_walk(&cl, src, src->path) != 0) return -1;
         if (reach->n)
             pcrec_walk_trace("reach", (int)reach->n, (long long)reach->n);
-        if (pcrec_rxt_reach_verify(reach, err) != 0) return -1;
+        if (pcrec_rxt_reach_verify(&src->arena, reach, err) != 0) return -1;
         defs->v = cl.defs;
         defs->n = cl.ndefs;
         defs->file = src;
@@ -5056,7 +5086,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
         set_init(&s);
         if (tr->with_list) {
             /* ONE `seen` for the whole `with` list — see cfg_effective. */
-            RxtSeen seen = { NULL, 0, 0 };
+            RxtSeen seen = { 0 };
             const char *cur = tr->with_list;
             RxtItem it;
             while (list_next(&cur, &it)) {
@@ -5066,6 +5096,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
                 cfg_effective(src, cr, &seen, &eff);
                 cfg_merge(&src->arena, &s, &eff);
             }
+            pcrec_walk_trace("cfgset", (int)seen.asked, (long long)seen.probes);
         }
 
         RxtTarget *t = &ts[n++];

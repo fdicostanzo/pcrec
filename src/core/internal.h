@@ -510,6 +510,35 @@ void  pcrec_arena_top(Arena *a, ABlock **blk, size_t *used);
 extern const bool pcrec_arena_poison;
 void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);
 
+/* A string-keyed index, arena-owned: a key's bytes (borrowed, not
+ * NUL-terminated) to one `size_t`. Open addressing over FNV-1a, at most half
+ * full, so `get` and `add` cost O(key length) expected. Zero-initialised is
+ * empty. Defined in src/parse/rxt_source.c. */
+typedef struct { const char *key; size_t len, val; } PcrecNameSlot;
+typedef struct { PcrecNameSlot *slot; size_t cap, n; } PcrecNames;
+/* The value under `key`, or SIZE_MAX; `probes`, when not NULL, gains the
+ * number of slots inspected (the composer's work record). */
+size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len,
+                       size_t *probes);
+/* Inserts `val` unless `key` is present; returns the value now stored. */
+size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
+                       size_t val);
+
+/* A map from a 64-bit key to a pointer, arena-owned: open addressing, at most
+ * half full. The caller decides what one key stands for. Zero-initialised is
+ * empty. Defined in src/core/keymap.c. */
+typedef struct { uint64_t key; void *v; } PcrecKeyCell;
+typedef struct {
+    PcrecKeyCell *t;
+    size_t        n, cap;
+    long long     probes;   /* cells inspected (PCREC_WALK_TRACE) */
+} PcrecKeyMap;
+/* The value cell of `key` in `m`, added with a NULL value when new (and then
+ * to be filled by the caller). Valid until the next call. */
+void **pcrec_keymap_at(Arena *ar, PcrecKeyMap *m, uint64_t key);
+/* The value under `key`, or NULL. */
+void *pcrec_keymap_get(PcrecKeyMap *m, uint64_t key);
+
 
 /* ---- the C-stack rule for a recursive walk ([DD-10]) ----
  *
@@ -1673,8 +1702,7 @@ typedef enum {
      * mask, group offsets, the marked set) reads every filter too. The first
      * path through A is not enough: a filter may reject it, so whatever is
      * proved from "the preferred path wins" must stop here. An `&`-bearing
-     * pattern runs on the DFA only, and in this build is refused (row 14 of
-     * the design's table, src/opt/span.c), so no emitter meets the kind. */
+     * pattern runs on the DFA only, so no VM emitter meets the kind. */
     A_BOOL
 } AKind;
 
@@ -1872,6 +1900,8 @@ typedef struct {
     bool       headless;/* no operand consumes text (parser's first form) */
     size_t     flag_at; /* where an inline flag was found in force around the
                          * chain (row 2), (size_t)-1 for none */
+    bool       flat;    /* another chain's operands were taken into `f`: a
+                         * group around the first of them has lost the rest */
 } AstSpan;
 
 /* [INLINE-C] stage 1b A_CALLOUT (docs/design/inline_c/inline_c.md §1.1).
@@ -3720,6 +3750,10 @@ typedef struct {
     const uint8_t  *seg_atom;
     int      maxstates;/* engine-dependent cap (R1 A-3): table-mode machines
                           afford far more states than computed-goto ones */
+    bool     raisable; /* an option raises `maxstates` (--max-dfa-states-goto): the
+                        * build site's, set by `pcrec_build_min_dfa`, cleared
+                        * where the table entries bind first. Chooses the
+                        * refusal's text only. */
     /* [ENG-ABS] IS THIS MACHINE OPTIONAL, i.e. may the compile continue
      * without it? False on every machine the ENGINE needs — the forward and
      * reverse pair, ENG_ATTEMPT's single machine — and true only on the
@@ -4815,6 +4849,20 @@ typedef struct NamedGroup {
     struct NamedGroup  *next;
 } NamedGroup;
 
+/* The groups of one parsed text by name: `at` maps a name to its index in
+ * `run`, and a run is that name's group numbers in ascending order, which is
+ * the order they are declared in. Every declaration adds to it
+ * (src/parse/mod_named_groups.c), so a duplicate is one lookup and a
+ * reference reads its name's run (`pcrec_bref_resolve`, which gives every
+ * reference to one name the SAME array). Zero-initialised is empty. */
+typedef struct { int *v; int n, cap; } PcrecNameRun;
+typedef struct {
+    PcrecNames    at;
+    PcrecNameRun *run;
+    size_t        cap;
+    size_t        probes;   /* slots inspected (PCREC_WALK_TRACE) */
+} PcrecGroupNames;
+
 /* [M6.5.2] module `backrefs` — ONE PENDING REFERENCE, recorded by whichever
  * spelling produced it and resolved once at END OF PARSE
  * (docs/design/backrefs_design.md §5.3).
@@ -5075,7 +5123,8 @@ struct Ctx {
      * and reverse are charged to one budget because they are both live at
      * once). This is the compile's dominant memory term and the one nothing
      * bounded — see PCREC_MAX_SUBSET_ELEMS in limits.h for the growth law and
-     * the number. Charged in src/ir/dfa.c's intern(). */
+     * the number. Charged through src/ir/dfa.c's `subset_charge` alone, which
+     * a checker's finished table also pays (`pcrec_subset_charge`). */
     long long            subset_elems;
     /* [CHECKERS] r162 (u2c3fix follow-up) THE CHECKER-READ COUNT: every
      * tuple-slot examination a closure's checker read makes (src/ir/dfa.c
@@ -5356,6 +5405,7 @@ struct Ctx {
      * this decision's evidence). */
     NamedGroup          *named_groups;
     unsigned             n_named_groups;
+    PcrecGroupNames      group_names;   /* the same groups, by name */
     /* [DD-13b.W1.3] THE PRIMARY'S OWN CAPTURE COUNT, frozen by the composer
      * immediately before its first sub-parse; `ncap` above then keeps
      * running as definitions are injected above it.
@@ -5678,6 +5728,7 @@ typedef struct ParseSave {
     const pcrec_options *opt;
     NamedGroup          *named_groups;
     unsigned             n_named_groups;
+    PcrecGroupNames      group_names;   /* the same groups, by name */
     PendingRef          *pending_refs;
     unsigned             n_pending_refs;
     const struct RxtDef *code_def;
@@ -5701,6 +5752,7 @@ static inline void pcrec_parse_ctx_restore(Ctx *cx, const ParseSave *s)
     cx->opt = s->opt;
     cx->named_groups = s->named_groups;
     cx->n_named_groups = s->n_named_groups;
+    cx->group_names = s->group_names;
     cx->pending_refs = s->pending_refs;
     cx->n_pending_refs = s->n_pending_refs;
     cx->code_def = s->code_def;
@@ -6696,20 +6748,21 @@ static inline const Ast *pcrec_look_product_first_lb(const Ctx *cx) { return cx-
  * policy's one meaning): the attempt bears a BUDGETED lookaround product, one
  * with an older artifact to fall back to: a lookaround the DFA hosts is
  * recorded AND the attempt's latched engine choice is the DFA. Sites A, B and
- * C and `decline-product` read it. An exact span bears checkers and has no
- * fallback, so it never answers yes here (span_row.md "Size and limits"). */
+ * C and `decline-product` read it. A program with an `&` has no artifact to
+ * fall back to, so none answers yes here, whatever lookarounds stand beside
+ * the `&` (span_row.md "Size and limits"). */
 static inline bool pcrec_look_product_bearing(const Ctx *cx)
 {
-    return cx->product.first && cx->product.dfa;
+    return cx->product.first && cx->product.dfa && !cx->span;
 }
-/* [CHECKERS] U7a DOES THE ATTEMPT BEAR ANY CHECKER: the WIDER question, built
- * on the budgeted one so that a construct added here (the exact span) leaves
- * the budget alone: a lookaround product, or an `&` (`Ctx.span`). It has NO
- * READER yet (r300 F7), so nothing tests it: U7d brings the first one and
- * plants the `&` clause (span_row.md, U7d's row). */
+/* [CHECKERS] U7a DOES THE ATTEMPT BEAR ANY CHECKER, the wider question: a
+ * lookaround product or an `&` (`Ctx.span`), whether or not a budget applies.
+ * The driver holds it to the finished NFA's own checker list (compile.c): a
+ * checker the attempt's records do not know was budgeted and explained as if
+ * the pattern had none. */
 static inline bool pcrec_checker_bearing(const Ctx *cx)
 {
-    return pcrec_look_product_bearing(cx) || (cx->span && cx->product.dfa);
+    return cx->product.dfa && (cx->product.first || cx->span);
 }
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
@@ -7387,10 +7440,6 @@ Ast *pcrec_bool_node(Ctx *cx, const BoolChain *c);
 /* Flattens chains and refuses rows 1 and 2, at the end of the parse. */
 void pcrec_bool_finish(Ctx *cx, const Ast *root);
 
-/* [CHECKERS] U7b THE BUILD STATE of `A & B` (span_row.md row 14): 0 while no
- * program with an `&` compiles. The refusal, the driver's invariant and the
- * syntax dump's `built` column all read this one constant; U7d removes it. */
-enum { PCREC_BOOL_BUILT = 0 };
 /* The tree check (rows 3 to 7; writes `Ctx.span`) and the anchor resolver
  * (row 8). A tree hook of `compile_driver` (src/opt/span.c). Returns `root`,
  * rewritten in place. */
@@ -7400,6 +7449,19 @@ Ast *pcrec_span_tree(Ctx *cx, Ast *root);
 void pcrec_span_record(Ctx *cx, const Ast *root);
 /* Internal error unless the record describes tree `root`. */
 void pcrec_span_verify(Ctx *cx, const Ast *root);
+/* A place: the node, and the inserted definition whose text its offset
+ * indexes (`Ctx.defwraps`), or -1 for the pattern itself. */
+typedef struct { const Ast *a; int def; } SpanHit;
+/* The first node of `root` for which `test` holds: the pattern's own text
+ * before any definition's, then the smaller offset. `.a` NULL: none. */
+typedef bool (*SpanTest)(Ctx *cx, const Ast *a, const void *ud);
+SpanHit pcrec_first_in_text(Ctx *cx, const Ast *root, SpanTest test, const void *ud);
+/* The definition a hit stands in, NULL for the pattern's own text. */
+const struct RxtDef *pcrec_hit_def(const Ctx *cx, SpanHit h);
+/* Refuses an `&` program with `msg` and `more` at offset `at`, which is into
+ * the text of definition `def` where there is one: the message then names it. */
+_Noreturn void pcrec_span_refuse(Ctx *cx, const struct RxtDef *def, size_t at,
+                                 const char *msg, const char *more);
 /* The one-byte newline set of the convention in force (parse.c). */
 const unsigned char *pcrec_newline_set(const Ctx *cx);
 
@@ -8738,20 +8800,6 @@ typedef struct {
     const char         *prov_source, *prov_bytes, *prov_fidelity;
 } RxtFindBlock;
 
-/* A string-keyed index, arena-owned: a key's bytes (borrowed, not
- * NUL-terminated) to one `size_t`. Open addressing over FNV-1a, at most half
- * full, so `get` and `add` cost O(key length) expected. Zero-initialised is
- * empty. Defined in src/parse/rxt_source.c. */
-typedef struct { const char *key; size_t len, val; } PcrecNameSlot;
-typedef struct { PcrecNameSlot *slot; size_t cap, n; } PcrecNames;
-/* The value under `key`, or SIZE_MAX; `probes`, when not NULL, gains the
- * number of slots inspected (the composer's work record). */
-size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len,
-                       size_t *probes);
-/* Inserts `val` unless `key` is present; returns the value now stored. */
-size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
-                       size_t val);
-
 typedef struct RxtSource RxtSource;
 typedef struct RxtFrags RxtFrags;
 struct RxtSource {
@@ -8912,20 +8960,27 @@ typedef struct {
     const char *to, *to_real;
     const char *digest;      /* NULL: the target's own lines refused */
     const struct RxtSource *file;   /* an `include` line's file, or NULL */
+    size_t      next;        /* the writing file's next line, or SIZE_MAX */
+    size_t      tail;        /* on its first line: its last one so far */
 } RxtReachEdge;
 
 typedef struct RxtReach {
     const char   *root_real;
     RxtReachEdge *e;
     size_t        n, cap;
+    PcrecNames    from_at;   /* a writing file's real path -> its first edge */
+    PcrecNames    unpinned;  /* a file -> the edge `pcrec_rxt_reach_unpinned` names */
+    bool          judged;    /* `unpinned` holds the whole graph's answer */
 } RxtReach;
 
 /* The include half of `src`'s reach graph, from the fragments its parse
  * read (arena-owned by `src`); the resolver adds the `lib` half. */
 RxtReach *pcrec_rxt_reach_includes(RxtSource *src);
-/* Every pinned edge's pin against its digest (case-insensitively): 0, or
- * -1 with `err` naming the file, both digests and the line. */
-int pcrec_rxt_reach_verify(const RxtReach *g, pcrec_error *err);
+/* The graph is complete: every pinned edge's pin against its digest
+ * (case-insensitively), then which files an unpinned chain reaches, once for
+ * the whole graph (in `a`). 0, or -1 with `err` naming the file, both digests
+ * and the line. A graph this never ran on answers "unpinned". */
+int pcrec_rxt_reach_verify(Arena *a, RxtReach *g, pcrec_error *err);
 /* §5.4 row 4 and T7's every-chain rule: NULL when every chain from the
  * root to the node `real` is pinned on every line (the root itself
  * included), else the first unpinned line of the first failing chain, in
@@ -9474,6 +9529,9 @@ Ast *pcrec_parse_body(Ctx *cx, AltInfo *info);
  * cannot express byte by byte, so that no all-byte DFA is exact? The first
  * such `A_CTX` (its `reg_at` is the diagnostic's offset), or NULL. */
 const Ast *pcrec_island_needed(Ctx *cx, const Ast *root);
+/* Does node `a`, an `A_CTX`, read a set this encoding cannot express byte by
+ * byte? The test `pcrec_island_needed` asks of every node (src/ir/nfa.c). */
+bool pcrec_island_node(const Ctx *cx, const Ast *a);
 /* [UCP] U3 the leftmost start anchor of `root` (`\G`, `^`, `\A`,
  * `(?m)^`: what `pcrec_nfa_has_bot` finds in an NFA), or NULL. Selection's
  * `island` row reads it (src/opt/select_engine.c). */
@@ -9495,6 +9553,10 @@ void pcrec_nfa_cap_decline(Ctx *cx, bool optional, long long limit)
  * `decline_kinds[]`, mandatory, never returns. */
 void pcrec_look_lb_decline(Ctx *cx, long long limit, long long lb)
     __attribute__((noreturn));
+/* Adds `n` to the attempt's element count (`Ctx.subset_elems`) for machine
+ * `d` and declines `d` over either element limit (src/ir/dfa.c): the cells of
+ * a checker's table, which stays to the attempt's end (src/opt/dfamemo.c). */
+void pcrec_subset_charge(Ctx *cx, const Dfa *d, long long n);
 /* Renders the attempt's recorded decline arrival (`Ctx.decline`) as its
  * row's WHY with `prefix` in place of "dfa overflowed: " into `buf`; ""
  * when none was recorded. */

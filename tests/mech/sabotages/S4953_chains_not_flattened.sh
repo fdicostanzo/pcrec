@@ -7,10 +7,11 @@ SAB_FILE="src/parse/mod_boolops.c"
 SAB_SUITES="boolops"
 SAB_DESC='pcrec_bool_finish skips the flattening'
 SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/bool7b_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4953."
-SAB_REACH_POP='tests/bool_ops/refusals.tsv|^14	-	a&\(\?:|2'
+SAB_REACH_POP='tests/bool_ops/runs.tsv|^-	a&\(\?:|2'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    for (int i = L.n - 1; i >= 0; i--) flatten(cx, L.v[i]);
+SAB_BEFORE='    for (int i = 0; i < L.n; i++)
+        if (L.v[i]->u.span) flatten(cx, L.v[i]);
 '
 SAB_AFTER='    (void)flatten;
 '

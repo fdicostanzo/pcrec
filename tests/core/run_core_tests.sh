@@ -367,10 +367,10 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# [CHECKERS] U7a the refusal text of every row of src/ir/dfa.c's
-# `decline_kinds[]`, whole (decline_refusal_check.c's header). The rows are
-# read from the table's own source, so a row with no case is red. Sabotage
-# S4924, S4926.
+# [CHECKERS] U7a, U7d the refusal text of every cell of src/ir/dfa.c's
+# `decline_kinds[]`, whole (decline_refusal_check.c's header). The check
+# includes dfa.c and reads the table, so a row or a route with no case is red.
+# Sabotage S4924, S4926.
 # ---------------------------------------------------------------------------
 BINDR="$WORKDIR/decline_refusal_check"
 if ! unit_build "$BINDR" "$SCRIPT_DIR/decline_refusal_check.c"; then
@@ -380,12 +380,11 @@ fi
 OUTDR="$WORKDIR/decline_refusal_check.out"
 "$TIMEOUT_BIN" 900 "$BINDR" | tee "$OUTDR"
 bindr_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BINDR's
-dr_rows="$(sed -n 's/^    \[DK_[A-Z0-9_]*\] *= *{ *"\([^"]*\)".*/\1/p' "$ROOT_DIR/src/ir/dfa.c" | LC_ALL=C sort -u)"
-dr_cases="$(sed -n 's/^PASS: decline_refusal: row=\([^ ]*\) .*/\1/p' "$OUTDR" | LC_ALL=C sort -u)"
-if [ "$bindr_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTDR")" -eq 13 ] && [ "$(grep -c . <<<"$dr_rows")" -ge 9 ] && [ "$dr_rows" = "$dr_cases" ]; then
-    ok "decline_refusal_check: 13 texts, every one of the $(grep -c . <<<"$dr_rows") decline rows"
+dr_audit="$(sed -n 's/^AUDIT //p' "$OUTDR")"
+if [ "$bindr_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTDR")" -eq 19 ] && [ "$dr_audit" = "rows=10 cells=24" ]; then
+    ok "decline_refusal_check: 19 texts, every cell of the decline table ($dr_audit)"
 else
-    bad "decline_refusal_check: rc $bindr_rc, $(grep -c '^PASS' "$OUTDR") of 13 texts as expected; rows in dfa.c: $(echo $dr_rows); rows with a passing case: $(echo $dr_cases)"
+    bad "decline_refusal_check: rc $bindr_rc, $(grep -c '^PASS' "$OUTDR") of 19 texts as expected; audit '$dr_audit', want 'rows=10 cells=24'"
 fi
 
 # ---------------------------------------------------------------------------

@@ -1385,7 +1385,7 @@ WALK_RC=1 WALK_ARGS='--features all' walkwork_case cotry 'callout witness, subje
 # built into a position automaton, a position a link reads, a node summarized,
 # a gate read off a list, or an edge `cc_solve` reads. Not counted: the code
 # points of a class or of a caseless fold; the probes of the two hash maps
-# (`km_at`, `pg_intern`: a hash that puts everything in one chain is quadratic
+# (`pcrec_keymap_at`, `pg_intern`: a hash that puts everything in one chain is quadratic
 # with equal steps); the end positions of the body each gate is read against;
 # and the shadow walks (`pss_shadow`), which print no record.
 #
@@ -1621,6 +1621,98 @@ open(d + "/e.rxt", "w").write("%s \"f0.rxt\"\ntarget t = d\n\npattern %s\nname d
 done
 chain_case "the trust search along a chain of include lines" 'carries no sha256 pin' --allow-code=c -p rx -o - \
     --include-block "$WORKDIR/chain_include/f3999.rxt:2" "$WORKDIR/chain_include/e.rxt"
+# NAMES AND FILES LOOKED UP, NOT SEARCHED FOR (K220), and what the references to
+# one name share (K216, K215). Each counts what one walk inspects at N and 2N:
+#   names      index slots per declared name and reference (a scan: S5111)
+#   cfgset     index slots per config a target lists (S5112)
+#   reachwalk  lines looked at per line of a chain of N `lib` files (every line
+#              at every file: S5113), and for N files with code that one pattern
+#              calls ONE walk, not one per site (S5114)
+#   clash      index slots per target of the invocation (S5115)
+#   possess    N references to a name N groups share: its members are read once
+#              (S5116), which needs the references to hold ONE list, from the
+#              resolver (S5117) and from the composer's re-basing (S5119)
+#   refread    the same members in the group facts' walk (S5118)
+#   lbedges    the same members in the lookbehind width table's edges (S5121)
+#   discharge  key-map cells per atomic group whose cut is deleted (S5120)
+WALK_ARGS='--features all'
+names_refs() { python3 -I -c 'import sys; n = int(sys.argv[1]); print("(?:q" + "".join("(?<n%d>x)" % i for i in range(n)) + "".join("\\k<n%d>" % i for i in range(n)) + "){0}b", end="")' "$1"; }
+name_shared() { printf '(?J)(z)(?:q%s%s){0}b' "$(walkwork_rep '(?<a>x)' "$1")" "$(walkwork_rep '(?:\k<a>c)' "$1")"; }
+walkwork_case names 'N names, a reference to each' 500 "$(names_refs 500)" "$(names_refs 1000)" 4
+walkwork_case possess 'N references to a name of N groups' 500 "$(name_shared 500)" "$(name_shared 1000)" 6
+walkwork_case refread 'N references to a name of N groups' 500 "$(name_shared 500)" "$(name_shared 1000)" 2
+walkwork_case discharge 'N possessive repeats' 500 "(z)(?:q$(walkwork_rep '(a++c)' 500)){0}b" "(z)(?:q$(walkwork_rep '(a++c)' 1000)){0}b" 8
+WALK_ARGS=
+work_source() {   # $1 shape, $2 n, $3 directory: writes the files, prints the operands, one a line
+    python3 -I -c '
+import hashlib, sys
+shape, n, d = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+def w(name, text): open(d + "/" + name, "w").write(text)
+def lib(name, text): return "lib \"%s\" sha256 %s\n" % (name, hashlib.sha256(text.encode()).hexdigest())
+CODE = "pattern c(?C`c: return RX_PASS;`)d\nname %s\n"
+ops, uses = ["e.rxt"], "target t = u\n\npattern %s\nname u\nfeatures recursion,named-groups\n"
+if shape == "configs":
+    w("e.rxt", "".join("config c%d\n  flags i\n\n" % i for i in range(n))
+      + "target t = d with " + ", ".join("c%d" % i for i in range(n)) + "\n\npattern a\nname d\n")
+elif shape == "targets":
+    ops = ["f%d.rxt" % i for i in range(n)]
+    for i in range(n): w(ops[i], "target t%d = d\n\npattern a\nname d\n" % i)
+elif shape == "chain":
+    text = CODE % "dc"
+    for i in reversed(range(n)):
+        w("l%d.rxt" % i, text)
+        text = lib("l%d.rxt" % i, text) + "\npattern a\nname x%d\n" % i
+    w("e.rxt", text.split("\n")[0] + "\n" + uses % "(?&dc)")
+elif shape == "sites":
+    top = ""
+    for i in range(n):
+        w("l%d.rxt" % i, CODE % ("d%d" % i))
+        top += lib("l%d.rxt" % i, CODE % ("d%d" % i))
+    w("e.rxt", top + uses % "".join("(?&d%d)" % i for i in range(n)))
+elif shape == "lookbehind":   # refused, after the table is built
+    w("e.rxt", "target t = u\n\npattern (?J)" + "(?<a>x)" * n + "(?<w>" + "(?:\\k<a>c)" * n + ")(?<=(?&w)y)b\nname u\n")
+elif shape == "shared":
+    w("e.rxt", "target t = u\n\npattern (?&d)b\nname u\n\npattern (?J)(?:q" + "(?<a>x)" * n + "(?:\\k<a>c)" * n + "){0}z\nname d\n")
+print("\n".join(d + "/" + o for o in ops))' "$1" "$2" "$3"
+}
+work_steps() {   # $1 walk, $2 shape, $3 n -> "records n steps": how many records, and their sums
+    local d ops; d="$(mktemp -d "$WORKDIR/work.XXXXXX")"
+    mapfile -t ops <<< "$(work_source "$2" "$3" "$d")"
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "work $2" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all --allow-code=c -o "$d" "${ops[@]}" > "$WORKDIR/work.log" 2>&1 || :
+    awk -F'\t' -v w="$1" '$1 == "WALKWORK" && $2 == w { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); r++; n += $3; s += $4 } END { print r + 0, n + 0, s + 0 }' "$WORKDIR/work.log"
+}
+work_case() {   # $1 walk, $2 shape, $3 N, $4 steps allowed per item
+    local r1 n1 s1 r2 n2 s2
+    read -r r1 n1 s1 <<< "$(work_steps "$1" "$2" "$3")"
+    read -r r2 n2 s2 <<< "$(work_steps "$1" "$2" $((2 * $3)))"
+    if [ "$r1" != 1 ] || [ "$r2" != 1 ]; then
+        bad "[WALKWORK] $1 '$2': $r1 and $r2 records at N=$3 and 2N, expected one each: none is a witness that stopped reaching the walk, more is a walk done again"
+    elif [ "$n1" -lt "$3" ] || [ "$n2" -lt $((2 * $3)) ] || [ "$s1" -lt "$3" ]; then
+        bad "[WALKWORK] $1 '$2': $s1 steps over $n1/$n2 items at N=$3/2N — the witness shrank"
+    elif [ "$s1" -gt $(($4 * n1)) ] || [ $((2 * s2)) -gt $((5 * s1)) ]; then
+        bad "[WALKWORK] $1 '$2': steps $s1 -> $s2 for $n1 -> $n2 items (over $4 each or x2.5) — a list is searched again for each item"
+    else
+        ok "[WALKWORK] $1 '$2' at N=$3 and 2N: $s1 -> $s2 steps over $n1 -> $n2 items"
+    fi
+}
+work_case cfgset configs 1000 4
+work_case clash targets 60 4
+# The clash reported is the earliest target that has one, with the earliest
+# target of another file, wherever a later name clashes first.
+CLASHD="$WORKDIR/clash"; mkdir -p "$CLASHD"
+printf 'target x = d\ntarget y = d\n\npattern a\nname d\n' > "$CLASHD/a.rxt"
+printf 'target y = d\n\npattern a\nname d\n' > "$CLASHD/b.rxt"
+printf 'target x = d\n\npattern a\nname d\n' > "$CLASHD/c.rxt"
+clash_got="$("$ROOT_DIR/scripts/watchdog" -l clash -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -o "$CLASHD" "$CLASHD/a.rxt" "$CLASHD/a.rxt" "$CLASHD/b.rxt" "$CLASHD/c.rxt" 2>&1)" || :
+if [ "$clash_got" = "pcrec: target prefix 'x' is declared in both $CLASHD/a.rxt and $CLASHD/c.rxt" ]; then
+    ok "[K220] the prefix clash named is the earliest target's, and one file given twice is none"
+else
+    bad "[K220] the prefix clash named: '$clash_got', expected 'x' in a.rxt and c.rxt"
+fi
+work_case reachwalk chain 200 2
+work_case reachwalk sites 60 2
+work_case possess shared 300 8
+work_case lbedges lookbehind 300 2
 # The rules the resolution keeps, each against what it gave before the index:
 # the nesting limit of `config ... from`,
 # binding order and delivered slots, and the three refusals of a name.

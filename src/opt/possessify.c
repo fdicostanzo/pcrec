@@ -245,32 +245,6 @@ typedef struct {
     struct PSum *sum;         /* its summary (`ps_node`), or NULL */
 } NodeRec;
 
-/* A map from a 64-bit key to a pointer: open addressing, arena-owned, at most
- * half full. The caller decides what one key stands for. */
-typedef struct { uint64_t key; void *v; } KeyCell;
-typedef struct { KeyCell *t; size_t n, cap; } KeyMap;
-
-/* The value cell of `key` in `m`, added with a NULL value when new (and then
- * to be filled by the caller). Valid until the next call. */
-static void **km_at(Arena *ar, KeyMap *m, uint64_t key)
-{
-    if (2 * (m->n + 1) > m->cap) {
-        const KeyMap old = *m;
-        m->cap = old.cap ? 2 * old.cap : 32;
-        m->n   = 0;
-        m->t   = pcrec_arena_alloc(ar, m->cap * sizeof *m->t);
-        for (size_t i = 0; i < old.cap; i++)
-            if (old.t[i].v) *km_at(ar, m, old.t[i].key) = old.t[i].v;
-    }
-    uint64_t h = key * UINT64_C(0x9E3779B97F4A7C15);
-    for (h ^= h >> 32;; h++) {
-        KeyCell *c = &m->t[h & (m->cap - 1)];
-        if (!c->v) { c->key = key; m->n++; }
-        else if (c->key != key) continue;
-        return &c->v;
-    }
-}
-
 typedef struct {
     Ctx     *cx;
     bool     arm_a;     /* A0 + A1; cleared by --harness=no-poss-ctx-follow */
@@ -284,7 +258,8 @@ typedef struct {
      * arena-owned, grown by doubling, empty between calls. */
     FqFrame *stk;
     int      sp, nstk;
-    KeyMap    node;     /* node address -> NodeRec */
+    PcrecKeyMap node;       /* node address -> NodeRec */
+    PcrecKeyMap list;       /* member list address -> the First its members add up to */
     long long steps;    /* nodes and group members FIRST read, for the trace */
 } Fq;
 
@@ -292,7 +267,7 @@ typedef struct {
 static NodeRec *node_rec(Fq *q, const Ast *a)
 {
     Arena *ar = &q->cx->arena;
-    void **c = km_at(ar, &q->node, (uintptr_t)a);
+    void **c = pcrec_keymap_at(ar, &q->node, (uintptr_t)a);
     if (!*c) *c = pcrec_arena_alloc(ar, sizeof(NodeRec));
     return *c;
 }
@@ -909,6 +884,10 @@ refs:
      * nothing, because a reference to it fails (PCRE2_MATCH_UNSET_BACKREF
      * has no producer; tests/registry tripwires it). */
     f = &q->stk[q->sp - 1];
+    if (f->i == 0 && f->a->u.bref.nrefs > 1) {   /* a name's references share its list */
+        const First *known = pcrec_keymap_get(&q->list, (uintptr_t)f->a->u.bref.refs);
+        if (known) { f->acc = *known; f->i = f->a->u.bref.nrefs; }
+    }
     while (f->i < f->a->u.bref.nrefs) {
         int g = f->a->u.bref.refs[f->i];
         q->steps++;
@@ -926,7 +905,16 @@ refs:
         f->g = g;
         goto group;
     }
-    /* Every member resolved: closed under the reference's caseless fold. */
+    /* Every member resolved, so the sum is final: kept for the next reference
+     * to the name, then closed under this one's caseless fold. */
+    if (f->a->u.bref.nrefs > 1) {
+        void **c = pcrec_keymap_at(&q->cx->arena, &q->list, (uintptr_t)f->a->u.bref.refs);
+        if (!*c) {
+            First *sum = pcrec_arena_alloc(&q->cx->arena, sizeof *sum);
+            *sum = f->acc;
+            *c = sum;
+        }
+    }
     if (f->a->u.bref.caseless) bref_fold(q->cx, f->a->u.bref.ucp, f->acc.f);
     q->b_used = true;
     v = f->acc;
@@ -1501,7 +1489,7 @@ typedef struct {
      * run) and the one atomic-body END every atomic body shares. */
     struct PCont **stk;
     int            nstk, capstk;
-    KeyMap         gate;        /* hash -> the PGates that have it */
+    PcrecKeyMap    gate;        /* hash -> the PGates that have it */
     unsigned       mark;        /* the mark `ps_or` gave last, and the list */
     const struct PGates *marked;    /*   whose gates carry it */
     struct PSum   *root_sum;
@@ -1625,7 +1613,7 @@ static PGate *pg_intern(Pss *P, const PGate *x)
         h = (h ^ x->iv[i].lo) * UINT64_C(0x100000001B3);
         h = (h ^ x->iv[i].hi) * UINT64_C(0x100000001B3);
     }
-    void **c = km_at(ar, &P->gate, h);
+    void **c = pcrec_keymap_at(ar, &P->gate, h);
     for (PGate *y = *c; y; y = y->same)
         if (y->fn == x->fn && iv_eq(y->iv, y->n, x->iv, x->n)) return y;
     PGate *g = pcrec_arena_alloc(ar, sizeof *g);

@@ -110,69 +110,102 @@ static Ast **chain_slot(AstFilter *f)
     return (*s)->k == A_BOOL ? s : NULL;
 }
 
+/* What one outermost chain collects: its filters, and the earliest inline flag
+ * in force at any `&` of it. */
+typedef struct { BoolChain ops; size_t flag_at; } FlatChain;
+
+/* Appends filter `f`, or, where it is a whole chain, that chain's operands in
+ * pattern order; the chain leaves the tree. Every filter is appended once,
+ * however deep its chain stands ([CHECKERS] U7d; r298 F7). */
+static void flat_add(Ctx *cx, FlatChain *to, AstFilter f)
+{
+    Ast **in = f.neg ? NULL : chain_slot(&f);
+    if (!in) {
+        pcrec_bool_add(cx, &to->ops, f.body, f.neg, f.at);
+        return;
+    }
+    const AstSpan *t = (*in)->u.span;
+    Ast *chain = *in;
+    int i = 0;
+    if (t->flag_at < to->flag_at) to->flag_at = t->flag_at;   /* NO_POS is the largest */
+    /* the groups stay, around the chain's first operand */
+    if (t->headless) { f.neg = t->f[0].neg; *in = t->f[0].body; i = 1; }
+    else             *in = chain->l;
+    chain->u.span = NULL;   /* gone from the tree: `finish` skips it */
+    pcrec_bool_add(cx, &to->ops, f.body, f.neg, f.at);
+    for (; i < t->n; i++) flat_add(cx, to, t->f[i]);
+}
+
 /* `A & (B & ~C)` is `A & B & ~C`, exactly (span_row.md "Flattening"): each
  * positive filter of `a` that is a whole chain is replaced by the chain's
  * operands. Its groups stay, around the chain's first operand, so a live
- * capture is still there for row 11 to name. An inner chain is flat already
- * (`pcrec_bool_finish`'s order), so one pass is enough.
+ * capture is still there for row 11 to name.
  *
  * SO A FLATTENED GROUP'S BODY IS NOT THE GROUP'S TEXT: `x&(a&b(?1)?)` leaves
  * group 1 around `a` alone, its other operands beside it. A later reader of
- * "what does group N hold" (row 4's advice, a copy of a callee) must not
- * take the A_CAP's child for the answer inside an operand. */
+ * "what does group N hold" (a copy of a callee) must not take the A_CAP's
+ * child for the answer inside an operand (`AstSpan.flat`; row 4's advice). */
 static void flatten(Ctx *cx, Ast *a)
 {
     AstSpan *s = a->u.span;
-    int extra = 0;
-    PCREC_FILTER_EACH(f, a) {
-        Ast **in = f->neg ? NULL : chain_slot(f);
-        if (in) extra += (*in)->u.span->n;
-    }
-    if (!extra) return;
-    AstFilter *v = pcrec_arena_alloc(&cx->arena,
-                                     (size_t)(s->n + extra) * sizeof *v);
-    int n = 0;
-    PCREC_FILTER_EACH(f, a) {
-        Ast **in = f->neg ? NULL : chain_slot(f);
-        if (!in) { v[n++] = *f; continue; }
-        Ast *chain = *in;
-        const AstSpan *t = chain->u.span;
-        const int first = n;
-        if (t->headless) *in = t->f[0].body;
-        else             *in = chain->l;
-        v[n++] = (AstFilter){ f->body, t->headless && t->f[0].neg, f->at };
-        for (int i = t->headless ? 1 : 0; i < t->n; i++) v[n++] = t->f[i];
-        if (t->flag_at < s->flag_at) s->flag_at = t->flag_at;   /* NO_POS is the largest */
-        if (first == 0)
-            pcrec_ast_stamp(a, bool_row(v[0].neg ? '~' : '&'), a->reg_at);
-        chain->u.span = NULL;   /* gone from the tree: `finish` skips it */
-    }
-    s->f = v;
-    s->n = n;
+    FlatChain to = { .flag_at = s->flag_at };
+    bool any = false;
+    PCREC_FILTER_EACH(f, a) any |= !f->neg && chain_slot(f);
+    if (!any) return;
+    PCREC_FILTER_EACH(f, a) flat_add(cx, &to, *f);
+    s->f = to.ops.op;
+    s->n = to.ops.n;
+    s->flag_at = to.flag_at;
+    s->flat = true;
+    pcrec_ast_stamp(a, bool_row(s->f[0].neg ? '~' : '&'), a->reg_at);
+}
+
+/* Whether chain `a` stands in a filter or a lookaround, where row 1's advice
+ * does not hold: the chain it gives is refused in a filter, and a lookbehind
+ * cannot hold `.*`. For the refusal's wording only: it walks a nest once per
+ * level. */
+typedef struct { const Ast *a; bool inside; } LoneAt;
+static void lone_seen(void *ud, const Ast *a)
+{
+    LoneAt *l = ud;
+    l->inside |= a == l->a;
+}
+static void lone_visit(void *ud, const Ast *a)
+{
+    if (a->k == A_LOOK) pcrec_ast_visit(a->l, lone_seen, ud);
+    if (a->k == A_BOOL)
+        PCREC_FILTER_EACH(f, a) pcrec_ast_visit(f->body, lone_seen, ud);
 }
 
 /* The end of the parse for a pattern with an `&` or a `~`: flattens, then
  * refusal rows 1 and 2, each at its earliest place. `pcrec_ast_visit` lists a
- * node before what it holds, so the list read backwards is inner first. */
+ * node before what it holds, so the first chain met of a nest is the outermost,
+ * and it collects the others. */
 void pcrec_bool_finish(Ctx *cx, const Ast *root)
 {
     if (!cx->nbools) return;
     BoolList L = { cx, NULL, 0, 0 };
     pcrec_ast_visit(root, collect, &L);
-    for (int i = L.n - 1; i >= 0; i--) flatten(cx, L.v[i]);
+    for (int i = 0; i < L.n; i++)
+        if (L.v[i]->u.span) flatten(cx, L.v[i]);
     size_t lone = NO_POS, flag = NO_POS;
+    const Ast *lone_a = NULL;
     for (int i = 0; i < L.n; i++) {
         const AstSpan *s = L.v[i]->u.span;
         if (!s) continue;
-        if (s->headless && s->at < lone) lone = s->at;
+        if (s->headless && s->at < lone) { lone = s->at; lone_a = L.v[i]; }
         if (s->flag_at < flag) flag = s->flag_at;
     }
-    if (lone != NO_POS)
-        pcrec_ctx_fail(cx, lone, "'&' needs a part that matches text; every "
-                       "part here is a complement; for any text except B, "
-                       "write (?s:.*)&~B");
+    if (lone != NO_POS) {
+        LoneAt in = { .a = lone_a };
+        pcrec_ast_visit(root, lone_visit, &in);
+        pcrec_span_refuse(cx, cx->code_def, lone, "'&' needs a part that matches "
+                          "text; every part here is a complement",
+                          in.inside ? "" : "; for any text except B, write (?s:.*)&~B");
+    }
     if (flag != NO_POS)
-        pcrec_ctx_fail(cx, flag, "an inline flag is in force around '&', which "
-                       "is not supported yet; write it on each part that needs "
-                       "it, operands included, as (?i:...)");
+        pcrec_span_refuse(cx, cx->code_def, flag, "an inline flag is in force "
+                          "around '&', which is not supported yet; write it on "
+                          "each part that needs it, operands included, as "
+                          "(?i:...)", "");
 }

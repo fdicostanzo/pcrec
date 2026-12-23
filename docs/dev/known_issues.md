@@ -146,29 +146,44 @@ REPRO, before the fix: `(\w)\1` + `|aaaNNN(b)` for n numbers + ``(?C`c: return R
 
 MECHANISM: `code_undef_live` (src/gen/emit_code.c) kept each macro's name as a pointer into the artifact's text and then appended the `#undef` lines to that text; an append that makes the buffer grow moves it. CLASS: a pointer into a growing `StrBuf` held across an append. The house form copies the piece into the arena first (`vm_fr_guarded_copy`). SIBLINGS: every read of a builder's text under src/ and cli/ was looked at (src/gen/part_layout.c, memfn_stamps.c, vm_stmt.c, emit_vm.c, entries.c, src/facts, src/parse): none holds one across an append to the same builder. FIX: the names are copied. CHECK: a sanitizer build moves a heap builder's text on every append while it is short and at every 1/128 of growth after (`sb_grow`), so the class is a report on any small pattern there; review r307 ran 2,347 patterns and 369 .rxt files that way, 0 reports.
 
-## K220 — OPEN (found by review r306, DCH-8, 2026-12-23; no plan row: a bug, D203) — SLOW COMPILE: name lists searched from the start for each name
+## K220 — FIXED 2026-12-23 (lane slowwalks, S5111 to S5115; found by review r306, DCH-8, no plan row: a bug, D203) — SLOW COMPILE: name lists searched from the start for each name
 
-REPRO: one target that lists 32,000 configs: `seen_add` (src/parse/rxt_source.c) is 58% of the compile. By reading only: `ng_is_duplicate` and `br_name_run` scan every named group per declaration and per reference; cli/main.c compares every pair of targets for a prefix clash; `reach_dfs` scans every edge at every node.
+Whole compile, M instructions, before and after:
 
-CLASS: K206's. FIX SHAPE: `PcrecNames`, the index K213 added, serves the first three once lane defchain has landed.
+| family | before | after |
+|---|---|---|
+| one target listing 8,000 / 16,000 / 32,000 configs | 240 / 787 / 2,843 | 82 / 152 / 292 |
+| 2,000 / 4,000 named groups | 186 / 521 | 120 / 226 |
+| the same, each referenced once | 525 / 1,694 | 218 / 433 |
+| 2,000 / 4,000 named groups, each called once | 338 / 1,069 | 152 / 291 |
+| a chain of 1,000 / 2,000 `lib` files, one unpinned with code | 99 / 306 | 42 / 75 |
+| 250 / 500 / 1,000 pinned `lib` files with code, all called | 1,178 / 7,472 / 116,079 | 269 / 562 / 645 (refused at 500 and 1,000, before and after) |
+| 1,000 files with a target each | 12,129 | 12,095 (the pair compare was small beside the files) |
 
-## K219 — OPEN (found by review r306, DCH-8, 2026-12-23; no plan row: a bug, D203) — SLOW COMPILE: a long chain of groups that call each other, in one pattern
+FIX: `PcrecNames` answers whether a config is in the set, whether a group name is declared and which groups have it, and which target has a prefix. The reach graph links the lines of each file, and one walk judges every file (`reach_search`); a site of embedded code reads that verdict. The last family is what the entry had not seen: the trust search ran once per SITE.
 
-REPRO: a chain of named groups in one `(?(DEFINE)...)`, each calling the next, `--features all`: 5.3 / 20.8 / 83.0 G instructions at 1,000 / 2,000 / 4,000 groups, mostly `first_eval` and `fst_leaf`. SIBLING, the same chain written as .rxt definitions (after K213): 8.7 / 32.6 / 126.4 G at 8,000 / 16,000 / 32,000, `vm_reach` 41% and `vm_plan` 21% at 8,000.
+LEFT, with figures: two linear interns of the same class that no entry named. n distinct `${name}` variables in a pattern (`vars_intern`, src/parse/mod_vars.c): 105 / 299 / 935 M at 1,000 / 2,000 / 4,000. n distinct names in a substitution template (`st_intern`, src/parse/subst_template.c): 31 / 92 / 366 M. By reading only: the analysis bundles' lists (ks_analysis.c, rxt_find.c).
 
-CLASS: K206's (work repeated for what was already known): a walk that starts again at every group. FIX SHAPE, to be checked by a profile first: the answer of a called group is kept and read, not walked again.
+## K219 — OPEN, half done (found by review r306, DCH-8, 2026-12-23; lane slowwalks profiled it; no plan row: a bug, D203) — SLOW COMPILE: a long chain of groups that call each other, in one pattern
 
-## K216 — OPEN (found by review r302, F9, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: many references to a name that many groups share
+REPRO: a chain of named groups in one `(?(DEFINE)...)`, each calling the next, `--features all`. The `first_eval` and `fst_leaf` half (83 G at 4,000) was already gone with K206 and K210. At 1,000 / 2,000 / 4,000 / 6,000 groups: 319 / 1,029 / 3,803 / 8,382 M before lane slowwalks, 217 / 656 / 2,246 / 4,791 M after it (K220's name index). SIBLING, the same chain as .rxt definitions: 8.5 / 32.3 / 125.8 G at 8,000 / 16,000 / 32,000, not moved.
 
-REPRO: `(?J)(z)(?:q` + `(?<a>x)` x n + `(?:\k<a>c)` x n + `){0}b`, `--features all`. `pcrec_bref_resolve` (src/parse/mod_backrefs.c) takes 519 / 4,079 M instructions at n = 500 / 1,000, x7.9 per doubling, 65% of the compile at 1,000. The whole compile is 5.5 / 35 / 526 G at 1,000 / 2,000 / 4,000 (68 KB of text); what else grows there was not profiled.
+WHAT IS LEFT is in src/gen/emit_vm.c, another lane's file at the time: `vm_reach` 52%, `vm_plan` 19% (the region saves), `vm_reach_cap_slots` 13%, `pcrec_callgraph_callees` 6%. Each region walks everything it reaches, so a chain of n costs n * n / 2.
 
-CLASS: K206's (work repeated for what was already known): the members of a name are worked out again for every reference to it. SIBLING, measured: the possessify pass reads all n members once per reference (x3.9 per doubling, 198 M at 1,000). FIX SHAPE, to be checked by a profile first: the member list and what is derived from it are kept once per name and shared by its references.
+FIX SHAPE, prototyped and NOT reviewed (docs/dev/lanes/slowwalks_vmreach.patch, 60 lines): visit the regions callees first, and when a region's one callee is the region walked last, go on with that walk (its marks, queue and running counts still stand) instead of starting again. Prototype: 118 / 237 / 508 / 811 M for the groups, 1.35 / 3.07 / 7.30 G for the definitions, with the same size sums in the 10 cases compared. Two limits: a region with several callees still starts again, and the running sum of snapshots goes stale if `vm_splice_nw` calls `vm_reach` in between.
 
-## K215 — OPEN (found by review r302, F8, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: n atomic groups, one search of the discharge list each
+## K216 — FIXED 2026-12-23 (lane slowwalks, S5116 to S5119, S5121; found by review r302, F9, no plan row: a bug, D203) — SLOW COMPILE: many references to a name that many groups share
 
-REPRO: `(z)(?:q` + `(a++c)` x n + `){0}b`, `--features all`: `dis_walk` (src/opt/atomic.c) takes 2.7 / 10.4 / 40.8 M instructions at n = 1,000 / 2,000 / 4,000 and 1.93 G, 6% of the compile, at 16,000.
+REPRO: `(?J)(z)(?:q` + `(?<a>x)` x n + `(?:\k<a>c)` x n + `){0}b`, `--features all`. Before: 651 / 4,432 / 33,438 M instructions at n = 500 / 1,000 / 2,000 and 526 G at 4,000, 96% of it `pcrec_bref_resolve`, which sorted a descending list by insertion for every reference. After: 136 / 261 M at 1,000 / 2,000 and, with the size limits lifted, 530 / 981 M at 4,000 / 7,000. Memory at 2,000: 27.1 MB, now 11.2.
 
-CLASS: K206's. `ds_has` searches the list from its start for every atomic group. FIX SHAPE: a mark on the node, or the keyed table the possessify pass has since r299 (`KeyMap`).
+FIX: a name's groups are kept once, ascending as they are declared (`Ctx.group_names`), and every reference holds that ONE list. A reader that has read a list knows it by its address: the possessify FIRST fold, the group facts, the internal-reference marks, the composer's re-basing and the lookbehind width table. The last one was unseen: with `(?<=(?&w)y)` around the references 33,699 M at 2,000, now 398 (4,000: 1,497, still x3.8, `wm_bref` reading n members for each of n references in a pattern that is then refused).
+
+LEFT: `bref_mark` skips a list equal to the one before it, so two names in turn are still read each time: 257 / 562 / 1,365 M at 2,000 / 4,000 / 8,000, 23% at 8,000. A full skip needs an arena in `pcrec_bref_mark`, whose caller is src/gen/emit_vm.c. `rc_mark_kept` (src/parse/rxt_compose.c) reads all members per reference too, too little to see in a profile.
+
+## K215 — FIXED 2026-12-23 (lane slowwalks, S5120; found by review r302, F8, no plan row: a bug, D203) — SLOW COMPILE: n atomic groups, one search of the discharge list each
+
+REPRO: `(z)(?:q` + `(a++c)` x n + `){0}b`, `--features all`: `ds_has` (src/opt/atomic.c) searched the list from its start for every atomic group, 1.93 G instructions at 16,000. The set is now the possessify pass's keyed table, moved to src/core/keymap.c (`PcrecKeyMap`). Whole compile, size limits lifted: 365 / 693 / 1,351 M at 4,000 / 8,000 / 16,000 (x1.9 and x1.95); 404 M at 4,000 before.
+
 ## K218 — FIXED 2026-12-23 (lane defchainfix; found by review r306, DCH-7, 2026-12-23; no plan row: a bug, D203) — CRASH: a very long chain of `lib` or `include` files overflows the C stack
 
 REPRO: with an 8 MB stack a chain of 14,000 `lib` files, or of 16,000 `include` files, is a SIGSEGV; 12,000 and 4,000 build. With a 1 MB stack, 2,000 `lib` files crash.

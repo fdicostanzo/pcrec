@@ -1,0 +1,33 @@
+# Programs that compile, beside the refusals they could be mistaken for: OPTIONS, PATTERN, SUBJECT (printf %b), what the
+# program prints (tab separated). Written by hand from docs/spec/pattern_language.md 7.13, never from a run.
+# SUBJECT `-`: the command prints the last field itself and builds nothing.
+-	a&(?i)(?:)	a	nomatch
+-	a&(?i)(?i:)	a	nomatch
+-	a&(?:)(?i)	a	nomatch
+-	a&~(?i)(?i)(?:)	a	match 0 1
+-	(*UCP)(?:)&a	a	nomatch
+-	a(?:b&c)|a(?:d&e)	abad	nomatch
+-	(?>a+)b&a+b	xaab	match 1 4
+-i	a&b	aAbB	nomatch
+-i	a&[A]	xa	match 1 2
+-	a&[A]	xaA	nomatch
+-	(*UCP)\w+&~\d+	12 a1	match 3 5
+-	a&(?i)b|c	xC	match 1 2
+-	(?i:a)&(?i:b)	aAbB	nomatch
+-	(?i:id-)(?:[a-z]+&(?i:b).*)	x ID-bLah id-blah	match 2 6
+-	a&(?:b&c)	abc	nomatch
+-	a&(?:~b&~c)	ba	match 1 2
+-	(?:a&b)&c	abc	nomatch
+-	\G(?:a&a)	ab	match 0 1
+-	(?m:^)(?:\d+&~7\d*)(?m:$)	7\n12	match 2 4
+-	\b(?:a&a)(?=b)	aab ab	match 4 5
+-	(?>a+)b(?:a&a)	aaba	match 0 4
+-	(?<=xy)(?:a&a)	a xya	match 4 5
+-	a+(?=bc)(?:b&b)	aab aabc	match 4 7
+--no-captures	(x)(?:a&a)	xa	match 0 2
+--engine=dfa	a&a	ba	match 1 2
+--ucp -e utf8	(?aW:\b)(?:a+&aa)	\0303\0251aa	match 2 4
+--ucp	\b(?:a+&aa)	aaa aa	match 0 2
+-e utf8	(?:.&~\x{e9})+	\0303\0251\0342\0202\0254a	match 2 6
+--count-groups	(a)&b	-	1
+--count-groups	a&b	-	0
