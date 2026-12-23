@@ -102,6 +102,7 @@ FLOOR=11
 # sweep that stopped reaching the edges, or a set rule that lost its sets
 # (the one-class rule measures 0 multi-class edges), still does.
 SET_FLOOR_U=685; SET_FLOOR_M=121
+WRITE_FLOOR=5200   # [K224] half of 10,444, the landing figure (2026-12-23)
 
 say()  { printf '%s\n' "$*"; }
 ok()   { pass=$((pass+1)); }
@@ -283,19 +284,22 @@ p1=0; p2=0; p2e=0; p3=0; npat=0
 # which holds each edge's run-test byte set to the machine's own transition
 # row read off the same artifact. Its header says what each half proves.
 coproc SETCHK { python3 tests/codegen/scan_set_check.py --serve; }
-su=0; sb=0; ss=0; sm=0; sart=0
+# (9) [K224] every artifact with a table walk goes too: the same checker holds
+# each write of a walk's state inside its loop to one rule, that the dead cell
+# never stays in the variable (its header).
+su=0; sb=0; ss=0; sm=0; sart=0; sw=0
 while IFS= read -r pat; do
     [ -n "$pat" ] || continue
     npat=$((npat+1))
     pcrec_run "$PCREC" -p rx --features all -fcomments $COVER_DENY -o "$TMP/p.c" --pattern "$pat" >/dev/null 2>&1 || continue
-    if grep -q '\[OPT-5\] SCAN EDGE' "$TMP/p.c"; then
+    if grep -q '_is_dead(' "$TMP/p.c"; then
         printf '%s\n' "$TMP/p.c" >&"${SETCHK[1]}"
-        IFS=' ' read -r v a b c d e <&"${SETCHK[0]}"
+        IFS=' ' read -r v a b c d e w <&"${SETCHK[0]}"
         if [ "$v" = ok ]; then
-            sart=$((sart+1)); su=$((su+a)); sb=$((sb+b)); ss=$((ss+c)); sm=$((sm+d))
+            sw=$((sw+w)); [ "$((a+b+c))" = 0 ] || sart=$((sart+1)); su=$((su+a)); sb=$((sb+b)); ss=$((ss+c)); sm=$((sm+d))
             [ "$c" = 0 ] || say "FINDING [SCANEDGE-SET]   $c edge(s) not evaluated ($e): '$pat'"
         else
-            bad "[SCANEDGE-SET] '$pat': $a $b $c $d $e"
+            bad "[SCANEDGE-SET] '$pat': $a $b $c $d $e $w"
         fi
     fi
     grep -qE 'RX_DFA_PREFILTER "(offset-set|run-pinned)' "$TMP/p.c" || continue
@@ -322,6 +326,12 @@ say "FINDING [SCANEDGE-SET] edge-bearing artifacts $sart: edges checked unbounde
 # reading edges, would pass every comparison above on air (K35).
 if [ -z "${POP_PATTERNS:-}" ] && { [ "$su" -lt "$SET_FLOOR_U" ] || [ "$sm" -lt "$SET_FLOOR_M" ]; }; then
     bad "[SCANEDGE-SET] only $su unbounded / $sm multi-class edges checked (floors $SET_FLOOR_U / $SET_FLOOR_M) -- the sweep is not reaching the edges"
+else
+    ok
+fi
+say "FINDING [K224] writes of a walk's state inside its loop, each held to the dead rule: $sw"
+if [ -z "${POP_PATTERNS:-}" ] && [ "$sw" -lt "$WRITE_FLOOR" ]; then
+    bad "[K224] only $sw state writes checked (floor $WRITE_FLOOR) -- the check is not reading the loops"
 else
     ok
 fi
