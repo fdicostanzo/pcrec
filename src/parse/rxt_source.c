@@ -2667,9 +2667,17 @@ static RxtRow *config_by_name(RxtSource *src, const char *name, size_t len)
  * never materialised, per the comment above): refuses a cycle (naming every
  * member from the closing point) or a nesting depth past RXT_FROM_NEST_MAX,
  * and refuses a `from` name that names no config declared in this file.
- * `stack[0..depth)` is the path taken so far. */
+ * `stack[0..depth)` is the path taken so far.
+ *
+ * `clean[i]` is 1 + the greatest depth at which row `i` has been walked
+ * without a refusal, 0 if never. A config reached again no deeper is not
+ * walked again: nothing under it can refuse (a clean subtree holds no cycle,
+ * and depth only fails deeper), so the first refusal is unchanged and the
+ * work is bounded by RXT_FROM_NEST_MAX walks per `from` edge. Without it two
+ * `from` names per level doubled the work at each level ([K213]). */
 static int config_walk(RxtP *p, RxtSource *src, RxtRow *r,
-                       RxtRow **stack, size_t depth)
+                       RxtRow **stack, size_t depth, size_t *clean,
+                       size_t *walks)
 {
     for (size_t d = 0; d < depth; d++) {
         if (stack[d] != r) continue;
@@ -2694,8 +2702,11 @@ static int config_walk(RxtP *p, RxtSource *src, RxtRow *r,
         return rxt_fail(p, RXTD_SCHEMA_CONSTRAINT, r->line,
                         "'config %s from' nests more than %d deep",
                         r->name, RXT_FROM_NEST_MAX);
+    const size_t at_row = (size_t)(r - src->rows);
+    if (clean[at_row] > depth) return 0;
+    ++*walks;
     stack[depth] = r;
-    if (!r->from_list) return 0;
+    if (!r->from_list) { clean[at_row] = depth + 1; return 0; }
     const char *s = r->from_list;
     while (*s) {
         s = skip_ws(s);
@@ -2707,10 +2718,12 @@ static int config_walk(RxtP *p, RxtSource *src, RxtRow *r,
                             "'config %s from' names '%.*s', which is not a "
                             "config declared in this file", r->name,
                             (int)(s - start), start);
-        if (config_walk(p, src, dep, stack, depth + 1) != 0) return -1;
+        if (config_walk(p, src, dep, stack, depth + 1, clean, walks) != 0)
+            return -1;
         s = skip_ws(s);
         if (*s == ',') s++;
     }
+    clean[at_row] = depth + 1;
     return 0;
 }
 
@@ -4007,10 +4020,18 @@ static RxtSource *parse_src(const char *path, pcrec_error *err,
      * name a config declared later in the file, so this cannot run inline */
     {
         RxtRow *stack[RXT_FROM_NEST_MAX];
+        size_t *clean = pcrec_arena_alloc(&src->arena,
+                                          src->nrows * sizeof *clean);
+        size_t walks = 0, configs = 0;
         for (size_t i = 0; i < src->nrows; i++)
-            if (src->rows[i].kind == RXT_DECL_CONFIG &&
-                config_walk(&p, src, &src->rows[i], stack, 0) != 0)
-                goto fail;
+            if (src->rows[i].kind == RXT_DECL_CONFIG) {
+                configs++;
+                if (config_walk(&p, src, &src->rows[i], stack, 0, clean,
+                                &walks) != 0)
+                    goto fail;
+            }
+        if (configs)
+            pcrec_walk_trace("cfgfrom", (int)configs, (long long)walks);
     }
 
     /* [DD-13b.W1.1 r46sem finding 7] `target … with c1,c2` NAMES A LIST

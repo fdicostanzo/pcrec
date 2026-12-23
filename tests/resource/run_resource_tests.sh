@@ -1418,6 +1418,23 @@ compose_case() {   # $1 shape, $2 N
 }
 compose_case chain 500
 compose_case wide 500
+# `config ... from` naming its predecessor TWICE at each of 40 levels: 2^40
+# walks without the memo, so the unmemoised binary is killed and prints no
+# record. n = configs, steps = configs walked (at most 64 a `from` edge).
+python3 -I -c '
+import sys
+out = ["config c0\n  flags i\n\n"]
+out += ["config c%d from c%d, c%d\n  flags i\n\n" % (i, i - 1, i - 1) for i in range(1, 41)]
+out.append("target t = d with c40\n\npattern a\nname d\n")
+open(sys.argv[1], "w").write("".join(out))' "$WORKDIR/compose.rxt"
+mkdir -p "$WORKDIR/compose.d"
+compose_build "$WORKDIR/compose.rxt" || :
+read -r cfgn cfgs <<< "$(awk -F'\t' '$1 == "WALKWORK" && $2 == "cfgfrom" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "0 0" }' "$WORKDIR/compose.log")"
+if [ "$cfgn" = 41 ] && [ "$cfgs" -ge 41 ] && [ "$cfgs" -le 2000 ]; then
+    ok "[WALKWORK] cfgfrom: $cfgs walks over 41 configs, two 'from' names a level"
+else
+    bad "[WALKWORK] cfgfrom: n=$cfgn steps=$cfgs, expected 41 configs in at most 2000 walks"
+fi
 # The rules the resolution keeps, each against what it gave before the index:
 # binding order and delivered slots, and the three refusals of a name.
 compose_answer() {   # $1 label, $2 source text, $3 a line the output (diagnostics, or the .c) must hold
