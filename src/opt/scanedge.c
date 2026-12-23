@@ -81,6 +81,9 @@
  *          if (A)       record( bound_reached ? pos-1 : pos );
  *          if (bound_reached) { state = F; if (acc(F)) record(pos); }
  *
+ *      (a DEAD F is not a state to store: the block leaves the walk there,
+ *      `emit_scan_edge`)
+ *
  *      and each of the four (A, acc(F)) combinations is right by that
  *      reading. `pos-1` is the last position the run occupied in a CHAIN
  *      state when the bound was reached, which is where A's bit stops

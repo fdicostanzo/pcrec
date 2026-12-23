@@ -144,6 +144,9 @@ every oracle exclusion has an entry there.
     which reads `s[pos-1]` directly and has no mechanism-4 seed to get
     wrong), pinned separately from the DFA's rather than assumed identical.
   Every expectation in all four shards libpcre2-produced.
+- **dead_edge.rxt** — a counted run of the DFA scan loop that ends dead, with
+  subjects that fill the run and pass it (the 0.1.0-beta crash). Its UTF-8
+  blocks are in `tests/utf8/dead_edge.rxt`.
 - **multiline.rxt** — [M6.2] WAVE C: `(?m)`. **The SCOPING is what makes this
   file different from the other two.** `(?m)` is a scoped inline option, so
   the answer depends on the state in force AT EACH `^`/`$` rather than on the

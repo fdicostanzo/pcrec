@@ -270,6 +270,10 @@ substitutes `\p{L&}` for `\p{Ll}`, "A" and U+212A are both IN `L&`, and the
 negation is over that closed set. The comment is left UNCHANGED for provenance
 with the correction recorded beside it, per this directory's own rule.
 
+**`dead_edge.rxt`** (3 blocks, not part of the blinded corpus) is
+`tests/assertions/dead_edge.rxt`'s shapes under `encoding utf8`; every
+expectation is libpcre2 10.46's under `PCRE2_UTF`.
+
 **`fold.rxt` is new and is NOT part of the blinded corpus** — it is the
 implementation lane's own file, named for the design's §8.2 sabotage table, and
 it holds the cells the D27 axis structurally could not: axis06 is entirely

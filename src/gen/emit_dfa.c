@@ -5863,8 +5863,16 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
      * one line. */
     if (acc && !facc)
         pcrec_sb_printf(c, "%s        %s = %s;\n", ind, f->dir->recv, f->dir->scan_back);
-    pcrec_sb_printf(c, "%s        %s = %d;\n", ind, f->dir->statev,
-              nx < 0 ? f->repr->dead_cell : f->repr->cell_of(nx, f->d));
+    /* A DEAD FALL-THROUGH LEAVES THE WALK HERE and is never stored: the block
+     * rejoins at the view select, behind the loop's dead test, so a stored
+     * dead cell would index the tables in the next step. The exit is the
+     * loop's own `break` for a step that lands dead, at the same position
+     * (past the run's last byte), and the run's accept is recorded above. */
+    if (nx < 0)
+        pcrec_sb_printf(c, "%s        break;   // dead: no match can continue\n", ind);
+    else
+        pcrec_sb_printf(c, "%s        %s = %d;\n", ind, f->dir->statev,
+                  f->repr->cell_of(nx, f->d));
     if (facc)
         pcrec_sb_printf(c, "%s        %s = %s;\n", ind, f->dir->recv, f->dir->posv);
     pcrec_sb_printf(c, "%s    }", ind);
