@@ -222,62 +222,101 @@ grep -v '^#' "$K51_MANIFEST" | grep -v '^$' > "$WORKDIR/k51_rows.txt" || true
 : > "$WORKDIR/k51_excused_pats.txt"
 k51cells=0
 
-diffn=0; diverge=0; ccfail=0
+# [K70] `(?r)` REFUSES under utf8 (spec pattern_language.md §9¶2) while byte
+# accepts it as a no-op: that one diagnostic is a documented refusal, not a
+# divergence. It is counted, and the full sweep requires at least one, so the
+# excuse expires loudly when utf8 learns `(?r)`.
+K70_REFUSAL="inline option 'r' (caseless-restrict) is not implemented under encoding 'utf8'"
+
+# One ASCII block, in a worker: compile both encodings, run every subject.
+# Nothing here touches the parent's counters; the block's text goes to
+# $d/r.out and $d/r.err and its counts to $d/r.n, replayed in corpus order.
+enc_block() {   # <dir> <patb> <subs>
+    local d="$1" patb="$2" subs="$3" pat cell sb subj slen out arr
+    local n_diff=0 n_div=0 n_cc=0 n_k51=0 n_r=0 fail=0
+    pat="$(printf '%s' "$patb" | base64 -d)"
+    # emit both encodings with features all (ASCII patterns may use modules);
+    # a byte refusal is not this check's subject (perr already filtered; a
+    # gated construct under some feature set)
+    if pcrec_run "$PCREC" --features all -e byte -p b -o "$d/b.c" --pattern "$pat" >/dev/null 2>&1; then
+        n_diff=1
+        if ! pcrec_run "$PCREC" --features all -e utf8 -p u -o "$d/u.c" --pattern "$pat" >/dev/null 2>"$d/u.err"; then
+            if grep -qF "$K70_REFUSAL" "$d/u.err"; then
+                echo "  §8.5 documented utf8 refusal (K70, (?r)): $pat"
+                n_r=1
+            elif grep -qxF "$pat" "$WORKDIR/k51_rows.txt"; then
+                # [K51] the manifest's SECOND face: a rung loss can inflate the
+                # utf8 artifact past the code-bytes cap, so byte COMPILES and
+                # utf8 REFUSES -- excused only for a named manifest pattern.
+                echo "  §8.5 K51-excused utf8 cap-refusal (byte compiles): $pat"
+                n_k51=$((n_k51 + 1))
+                printf '%s\n' "$pat" >> "$d/r.k51"
+            else
+                bad "§8.5 pattern compiled under byte but NOT utf8: $pat"
+                n_div=$((n_div + 1))
+            fi
+        else
+            cp "$WORKDIR/drv.c" "$d/drv.c"
+            if ! gen_cc "encchk ${d##*_}" "$CC" -O1 -w -I "$d" -o "$d/t" "$d/drv.c" "$d/b.c" "$d/u.c" >/dev/null 2>&1; then
+                n_cc=1
+            elif [ "$subs" != "-" ]; then
+                IFS=';' read -ra arr <<< "$subs"
+                for cell in "${arr[@]}"; do
+                    sb="${cell#*:}"
+                    subj="$(printf '%s' "$sb" | base64 -d)"
+                    slen="$(printf '%s' "$subj" | wc -c | tr -d ' ')"
+                    out="$(gen_cell "$d/t" "$subj" "$slen" 2>/dev/null)"
+                    [ "$out" = "ok" ] && continue
+                    # [K51] excuse ONLY byte-answers / utf8-typed-give-up on a
+                    # manifest pattern; the regex pins that exact shape.
+                    if grep -qxF "$pat" "$WORKDIR/k51_rows.txt" \
+                       && printf '%s' "$out" | grep -qE '^R [0-9]+ -[0-9]+$'; then
+                        echo "  §8.5 K51-excused give-up divergence: pat=[$pat] subj=[$subj] -> $out"
+                        n_k51=$((n_k51 + 1))
+                        printf '%s\n' "$pat" >> "$d/r.k51"
+                    else
+                        bad "§8.5 byte/utf8 DIVERGE on ASCII: pat=[$pat] subj=[$subj] -> $out"
+                        n_div=$((n_div + 1))
+                    fi
+                done
+            fi
+        fi
+    fi
+    echo "$n_diff $n_div $n_cc $n_k51 $n_r $fail" > "$d/r.n"
+}
+
+# ENC_PROCS workers (the box rule allows 3 busy processes); 1 is the serial
+# control, and the output does not depend on the value.
+ENC_PROCS="${ENC_PROCS:-3}"
+nblocks=0
 while IFS=$'\t' read -r patb subs; do
     [ -z "$patb" ] && continue
-    pat="$(printf '%s' "$patb" | base64 -d)"
-    d="$WORKDIR/b_$diffn"; mkdir -p "$d"
-    # emit both encodings with features all (ASCII patterns may use modules)
-    if ! pcrec_run "$PCREC" --features all -e byte -p b -o "$d/b.c" --pattern "$pat" >/dev/null 2>&1; then
-        continue   # a pattern byte refuses (perr already filtered; a gated
-                   # construct under some feature set) — not this check's subject
-    fi
-    if ! pcrec_run "$PCREC" --features all -e utf8 -p u -o "$d/u.c" --pattern "$pat" >/dev/null 2>&1; then
-        # [K51] the manifest's SECOND face: the same rung loss can inflate the
-        # utf8 artifact past the code-bytes cap, so byte COMPILES and utf8
-        # REFUSES — excused only for a named manifest pattern, counted with
-        # the give-up cells.
-        if grep -qxF "$pat" "$WORKDIR/k51_rows.txt"; then
-            echo "  §8.5 K51-excused utf8 cap-refusal (byte compiles): $pat"
-            k51cells=$((k51cells + 1))
-            printf '%s\n' "$pat" >> "$WORKDIR/k51_excused_pats.txt"
-        else
-            bad "§8.5 pattern compiled under byte but NOT utf8: $pat"
-            diverge=$((diverge + 1))
-        fi
-        diffn=$((diffn + 1)); continue
-    fi
-    cp "$WORKDIR/drv.c" "$d/drv.c"
-    if ! gen_cc "encchk $diffn" "$CC" -O1 -w -I "$d" -o "$d/t" "$d/drv.c" "$d/b.c" "$d/u.c" >/dev/null 2>&1; then
-        ccfail=$((ccfail + 1)); diffn=$((diffn + 1)); continue
-    fi
-    if [ "$subs" != "-" ]; then
-        IFS=';' read -ra arr <<< "$subs"
-        for cell in "${arr[@]}"; do
-            sb="${cell#*:}"
-            subj="$(printf '%s' "$sb" | base64 -d)"
-            slen="$(printf '%s' "$subj" | wc -c | tr -d ' ')"
-            out="$(gen_cell "$d/t" "$subj" "$slen" 2>/dev/null)"
-            if [ "$out" != "ok" ]; then
-                # [K51] excuse ONLY byte-answers / utf8-typed-give-up on a
-                # manifest pattern; the regex pins that exact shape.
-                if grep -qxF "$pat" "$WORKDIR/k51_rows.txt" \
-                   && printf '%s' "$out" | grep -qE '^R [0-9]+ -[0-9]+$'; then
-                    echo "  §8.5 K51-excused give-up divergence: pat=[$pat] subj=[$subj] -> $out"
-                    k51cells=$((k51cells + 1))
-                    printf '%s\n' "$pat" >> "$WORKDIR/k51_excused_pats.txt"
-                else
-                    bad "§8.5 byte/utf8 DIVERGE on ASCII: pat=[$pat] subj=[$subj] -> $out"
-                    diverge=$((diverge + 1))
-                fi
-            fi
-        done
-    fi
-    diffn=$((diffn + 1))
+    d="$WORKDIR/b_$nblocks"; mkdir -p "$d"
+    while [ "$(jobs -rp | wc -l)" -ge "$ENC_PROCS" ]; do wait -n; done
+    enc_block "$d" "$patb" "$subs" </dev/null >"$d/r.out" 2>"$d/r.err" &
+    nblocks=$((nblocks + 1))
 done < "$WORKDIR/blocks.tsv"
+wait
+
+diffn=0; diverge=0; ccfail=0; k70n=0
+for ((i = 0; i < nblocks; i++)); do
+    d="$WORKDIR/b_$i"
+    cat "$d/r.out"; cat "$d/r.err" >&2
+    [ -f "$d/r.k51" ] && cat "$d/r.k51" >> "$WORKDIR/k51_excused_pats.txt"
+    if ! read -r n_diff n_div n_cc n_k51 n_r n_fail 2>/dev/null < "$d/r.n"; then
+        bad "§8.5 the worker for block $i left no result"
+        continue
+    fi
+    diffn=$((diffn + n_diff)); diverge=$((diverge + n_div)); ccfail=$((ccfail + n_cc))
+    k51cells=$((k51cells + n_k51)); k70n=$((k70n + n_r)); fail=$((fail + n_fail))
+done
+echo "  §8.5 documented utf8 (?r) refusals: $k70n"
+if [ "$ENC_MAX_BLOCKS" = 0 ] && [ "$k70n" -eq 0 ]; then
+    bad "§8.5 the full sweep met no utf8 (?r) refusal -- if K70's refusal is gone, delete the K70 excuse"
+fi
 
 # [K51] manifest accounting: every row is a claim with two expiry guards.
-k51n=$(grep -c '' "$WORKDIR/k51_rows.txt" 2>/dev/null || echo 0)
+k51n=$(grep -c '' "$WORKDIR/k51_rows.txt")    # prints 0 (and exits 1) when empty
 k51pats=$(LC_ALL=C sort -u "$WORKDIR/k51_excused_pats.txt" | grep -c '' || true)
 while IFS= read -r row; do
     [ -z "$row" ] && continue
@@ -1268,6 +1307,19 @@ def cover_pick(text):
     return ''.join(out), picks
 
 
+def run_positions(hx):
+    """Each position of a `<PREFIX>_REQ_RUN` value as its byte set. A position
+    is two hex digits, or a bracketed class `[cecf]` / `[30-39]` (match_api.md
+    §6.3.7¶7a), so position k is NOT at characters 2k..2k+2."""
+    poss = []
+    for tok in re.findall(r'\[[^\]]*\]|[0-9a-f]{2}', hx):
+        mem = set()
+        for lo, hi in re.findall(r'([0-9a-f]{2})(?:-([0-9a-f]{2}))?', tok):
+            mem |= set(range(int(lo, 16), int(hi or lo, 16) + 1))
+        poss.append(mem)
+    return poss
+
+
 def cover_pick_stamped(text):
     """(K, {bytes}) the stamps declare: REQ_RUN's member (its cube if masked) at K, else REQ_BYTE."""
     m = REQRUN_STAMP_VAL_RE.search(text)
@@ -1275,11 +1327,23 @@ def cover_pick_stamped(text):
         st, _, mask = m.group(1).partition('/')
         hx, k = st.split('@')
         k = int(k)
-        member = int(hx[2 * k:2 * k + 2], 16)
-        km = int(mask[2 * k:2 * k + 2], 16) if mask else 0xff
+        members = run_positions(hx)[k]
+        if not mask:    # a bracketed run never carries a mask
+            return k, members
+        member, km = min(members), int(mask[2 * k:2 * k + 2], 16)
         return k, {member & km, (member & km) | (~km & 0xff)}
     mb = REQBYTE_STAMP_VAL_RE.search(text)
     return None, ({int(mb.group(1))} if mb and mb.group(1).isdigit() else set())
+
+
+C_TEXT_RE = re.compile(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|/\*.*?\*/''')
+
+
+def brace_delta(line):
+    """Block depth change of one C line. A brace inside a string, a char
+    literal or a comment is pattern text (`a{` emits `memcmp(.., "a{", 2)`)."""
+    code = C_TEXT_RE.sub('', line)
+    return code.count('{') - code.count('}')
 
 
 def excise(text, backend, label, drop_run=False):
@@ -1377,7 +1441,7 @@ def excise(text, backend, label, drop_run=False):
             if hj < n and lines[hj].strip() == '{':
                 depth, fe = 1, hj + 1
                 while fe < n and depth > 0:
-                    depth += lines[fe].count('{') - lines[fe].count('}')
+                    depth += brace_delta(lines[fe])
                     fe += 1
                 if depth != 0:
                     print("EXTRACT-FAIL %s: unbalanced braces in the search entry" % label)
@@ -1427,7 +1491,7 @@ def excise(text, backend, label, drop_run=False):
                 sys.exit(2)
             depth, fe = 1, fi + 1
             while fe < n and depth > 0:
-                depth += lines[fe].count('{') - lines[fe].count('}')
+                depth += brace_delta(lines[fe])
                 fe += 1
             if depth != 0:
                 print("EXTRACT-FAIL %s: unbalanced braces for rx_%s" % (label, name))
@@ -1981,12 +2045,7 @@ def main():
                     # pair arm, a wider set holds every scanned byte to it
                     hx, k = rstamp.split('@')
                     k = int(k)
-                    poss = []
-                    for tok in re.findall(r'\[[^\]]*\]|[0-9a-f]{2}', hx):
-                        mem = set()
-                        for lo, hi in re.findall(r'([0-9a-f]{2})(?:-([0-9a-f]{2}))?', tok):
-                            mem |= set(range(int(lo, 16), int(hi or lo, 16) + 1))
-                        poss.append(mem)
+                    poss = run_positions(hx)
                     pset = poss[k] if k < len(poss) else set()
                     if len(pset) == 2 and bin(min(pset) ^ max(pset)).count('1') == 1:
                         pair = {str(b) for b in pset}
@@ -2224,7 +2283,8 @@ if __name__ == "__main__":
 PY
 py12_rc=$?
 if [ "$py12_rc" != 0 ]; then
-    bad "DD12a(i) the rebuilt instrument itself failed to run: $(head -3 "$WORKDIR/dd12ai.err")"
+    # EXTRACT-FAIL prints to stdout, a traceback to stderr: show both.
+    bad "DD12a(i) the rebuilt instrument itself failed to run: $(grep -h '^EXTRACT-FAIL' "$WORKDIR/dd12ai.out" | head -3) $(tail -3 "$WORKDIR/dd12ai.err")"
 else
     d12_line="$(grep -o 'PAIRS=[0-9]* STRICT=[0-9]* WIDENS=[0-9]* DIVERGE_STRICT=[0-9]* DIVERGE_WIDENS=[0-9]* BYTEONLY=[0-9]* NEXTPOS_BAD=[0-9]* GATE=[0-9]* GATEFORM=[0-9]*' "$WORKDIR/dd12ai.out")"
     eval "$d12_line"
