@@ -165,8 +165,11 @@ not what landed.**
 
 **What landed (K93, D154, merged 60366d74): the JOIN.** `pss_run` drives a
 per-group table `cc[g]` (`CallCtx`: `follow`, `encl`, `may_end`, keyed by
-group number; 0 = the root, for `(?R)`) to a fixpoint with context-only
-walks (`P->collect`). The `A_CALL` arm joins its site's context (`cc_join`).
+group number; 0 = the root, for `(?R)`) with one context-only walk
+(`P->collect`), which also records which context reads which (`cc_edge`);
+`cc_solve` settles them over that graph's components (K210; until then the
+walk was repeated to a fixpoint). The `A_CALL` arm joins its site's context
+(`cc_join`).
 A call inside a lookaround joins the top context (`cc_top_visit`). The
 `A_CAP` arm (and `pss_root`, for `(?R)`) then walks the body under the
 lexical context ∪ the join (`cc_widen`). There is one verdict per node and
@@ -398,7 +401,7 @@ marker at the END of every `A_CAP` it leaves (the walk pushes it in its
 `A_CAP` arm). When the fold reaches a marker for group `g` at zero
 consumption, it unions `cc[g].follow ∪ cc[g].encl`. At the root end it
 unions `cc[0]`, for `(?R)`. These are the join's values, computed by the
-context-only walks with `first_of`, so they are **A0-valued**. **`cc` never
+context-only walk with `first_of` and by `cc_solve`, so they are **A0-valued**. **`cc` never
 stores an A1 value**: A1 depends on `Q`, and one table cannot hold a value
 per `Q`. Both witnesses decline under the fix. The calls that stay sound
 keep their mark: `(\w+\b)x(?1)` and `(\w+\b)x(?1)y` (0 diverging on
@@ -865,10 +868,11 @@ against 2.40 and 2.73 on the two uncommitted subjects.
        non-nullable whatever `P` is.
      - So each continuation node carries, once, a summary: the bytes of every
        reached item that is not a `P`-dependent gate (an A0-narrowable
-       lookahead folds in here), the reached `P`-dependent gates grouped by
-       their set `C` with `S` precomputed for the three `P`s, and the end
-       flags.
-     - Per `Q`, only the groups are evaluated, at O(distinct gate sets ×
+       lookahead folds in here), the DIFFERENT reached `P`-dependent gates
+       (a gate is its function and its set `C`) with `S` precomputed for the
+       three `P`s, and the end flags. The nodes share one bounded list
+       (`PCREC_MAX_POSS_GATES`, K206).
+     - Per `Q`, only those gates are evaluated, at O(different gates ×
        |LAST|).
      - The prototype checks the summary against the plain fold at every
        verdict (`R4SUM-MISMATCH`, §8.7: 0 on the census).

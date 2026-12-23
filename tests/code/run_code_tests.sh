@@ -516,6 +516,27 @@ elif [ "$lbad" -eq 0 ]; then
     bad "the live-macro check reached only $nart artifacts"
 fi
 
+# K221: the #undef lines are appended to the text the macro names are read from; where an append moves that text, a name
+# kept as a pointer into it is stale. The text moves at a doubling, so the sizes below are the ones where the compiler
+# before the fix failed (the two output forms emit texts of different length). MALLOC_PERTURB_ (glibc) overwrites freed
+# memory, so a stale name that does not crash prints as something the file never defines. A sanitizer build needs no
+# such size: there the text moves at almost every line (src/core/sb.c, SB_POISON_EXACT), and any pattern here is a witness.
+k221_bad=""
+for row in "- 95" "- 230" "- 240" "- 250" "F 49" "F 50" "F 113" "F 118" "F 124" "F 250" "F 260" "F 270"; do
+    read -r form n <<<"$row"
+    k221_p='(\w)\1'; for ((i = 0; i < n; i++)); do printf -v k221_a '|aaa%03d(b)' "$i"; k221_p+=$k221_a; done
+    [ "$form" = F ] && k221_o="$WORK/k221.c" || k221_o=-
+    if ! MALLOC_PERTURB_=165 "$TIMEOUT_BIN" 60 "$PCREC" -p rx --allow-code=c --features all -o "$k221_o" \
+            --pattern "$k221_p"'(?C`c: return RX_PASS;`)' >"$WORK/k221.out" 2>/dev/null; then
+        k221_bad+=" $form$n:rc"; continue
+    fi
+    [ "$form" = F ] || k221_o="$WORK/k221.out"
+    LC_ALL=C awk '$1 == "#define" { sub(/\(.*/, "", $2); d[$2] = 1 } $1 == "#undef" { u++; if (!($2 in d)) bad = 1 } END { exit bad || u < 20 }' \
+        "$k221_o" || k221_bad+=" $form$n:undef"
+done
+if [ -z "$k221_bad" ]; then ok "K221: the macro undefines survive a growing artifact at 12 sizes"
+else bad "K221: the macro undefines of a large artifact:$k221_bad"; fi
+
 # ---- arm 8: the driver checks --------------------------------------------------
 echo
 echo "== [INLINE-C] the driver checks =="
@@ -847,6 +868,12 @@ refuse "a lib pin that does not match is refused, naming the digest" \
     --allow-code=c -o "$R" "$P3/l_bad.rxt"
 refuse "a pinned file with no code is still verified (and refused when stale)" \
     "the file hashes to $hp" -o "$R" "$P3/l_plain_bad.rxt"
+# A pin on a `lib` line naming a file the closure has ALREADY read is checked
+# too: the right pin comes first, the wrong one in the second library.
+printf 'lib "lib_plain.rxt" sha256 %s\n\npattern r\nname l2\n' "$zero" > "$P3/lib_second.rxt"
+printf 'lib "lib_plain.rxt" sha256 %s\nlib "lib_second.rxt"\ntarget t = u\n\npattern x\nname u\n' "$hp" > "$P3/l_twice.rxt"
+refuse "a wrong pin on the second line naming a library is refused" \
+    "lib \"lib_plain.rxt\": sha256 pin mismatch, the file hashes to $hp" -o "$R" "$P3/l_twice.rxt"
 printf 'lib "lib_code.rxt" sha256 %s0\n' "$hl" > "$P3/l_long.rxt"
 if pc --list-source "$P3/l_long.rxt" > /dev/null 2> "$P3/ll.log"; then
     bad "a 65-digit pin was accepted"
@@ -871,6 +898,16 @@ refuse "an unpinned include line: the fragment's code is refused" \
     --allow-code=c -o "$R" --include-block "$P3/frag_code.rxt:1" "$P3/i_none.rxt"
 refuse "an include pin that does not match is refused" "sha256 pin mismatch" \
     --allow-code=c -o "$R" --include-block "$P3/frag_code.rxt:1" "$P3/i_bad.rxt"
+# A line that closes an include cycle names a file that was read, so its pin is
+# checked too (K217), as a `lib` line's is.
+printf 'include "cyc2.rxt"\n\npattern a\n' > "$P3/cyc1.rxt"
+printf 'include "cyc1.rxt" sha256 %s\n\npattern b\n' "$zero" > "$P3/cyc2.rxt"
+printf 'include "cyc1.rxt"\n\npattern z\n' > "$P3/i_cyc.rxt"
+refuse "a wrong pin on the line that closes an include cycle is refused" \
+    "include \"cyc1.rxt\": sha256 pin mismatch, the file hashes to $(sha256sum "$P3/cyc1.rxt" | cut -c1-64)" \
+    -o "$R" "$P3/i_cyc.rxt"
+printf 'include "cyc1.rxt"\n\npattern b\n' > "$P3/cyc2.rxt"
+yes_build "an include cycle with no pins still builds" "$P3/i_cyc.rxt"
 refuse "a stale include pin refuses a file-operand build too" "sha256 pin mismatch" \
     -o "$R" "$P3/i_bad.rxt"
 # The corpus's three-file chain with an unpinned middle (S-IC13's witness).

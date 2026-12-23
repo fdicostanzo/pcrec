@@ -1309,13 +1309,15 @@ echo "== [COVER-WALK-QUAD]/[KSET-QUAD] WALK WORK WITNESSES (states expanded, no 
 # literals give one subject each (reach proof S5055).
 walkwork_steps() {   # $1 walk, $2 pattern, $3 encoding (default byte) -> "n steps" of its first record
     # WALK_ARGS: more options. WALK_RC: the exit status the compile must have (a refusal is 1).
-    local wlog="$WORKDIR/walkwork.log" rc=0
-    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -e "${3:-byte}" ${WALK_ARGS:-} -o "$WORKDIR/walkwork.c" --pattern "$2" > "$wlog" 2>&1 || rc=$?   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    # WALK_IR=1: print the --emit-ir listing, which takes no -o.
+    local wlog="$WORKDIR/walkwork.log" rc=0 out=(-o "$WORKDIR/walkwork.c")
+    [ -z "${WALK_IR:-}" ] || out=(--emit-ir)
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -e "${3:-byte}" ${WALK_ARGS:-} "${out[@]}" --pattern "$2" > "$wlog" 2>&1 || rc=$?   # [K37]: the wrapper IS the bound, on ONE line with the binary
     [ "$rc" = "${WALK_RC:-0}" ] || { echo "rc$rc 0"; return; }
     awk -F'\t' -v w="$1" '$1 == "WALKWORK" && $2 == w { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$wlog"
 }
-walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N, $6 steps allowed per state (default 3), $7 encoding
-    local n1 s1 n2 s2 per="${6:-3}"
+walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N, $6 steps allowed per state (default WALK_CAP, 3), $7 encoding
+    local n1 s1 n2 s2 per="${6:-${WALK_CAP:-3}}"
     read -r n1 s1 <<< "$(walkwork_steps "$1" "$4" "${7:-byte}")"
     read -r n2 s2 <<< "$(walkwork_steps "$1" "$5" "${7:-byte}")"
     case "$n1$n2" in
@@ -1374,6 +1376,287 @@ import sys
 sys.stdout.buffer.write(("(?:%s)(?C\"x,once\")c" % "|".join(chr(0x4e00 + 7 * i) + "q" for i in range(int(sys.argv[1])))).encode())' "$1"
 }
 WALK_RC=1 WALK_ARGS='--features all' walkwork_case cotry 'callout witness, subjects judged' 199 "$(callout_words 200)" "$(callout_words 400)" 2 utf8
+
+# Section 1i — K206, K210: THE POSSESSIFY PASS READS THE PATTERN ONCE
+#
+# The same counter and the same assertions, over src/opt/possessify.c: n is the
+# nodes the marking walk visits. A step is a node visited (by the context walk
+# too), a node or a group member the FIRST fold reads (`first_eval`), a node
+# built into a position automaton, a position a link reads, a node summarized,
+# a gate read off a list, or an edge `cc_solve` reads. Not counted: the code
+# points of a class or of a caseless fold; the probes of the two hash maps
+# (`km_at`, `pg_intern`: a hash that puts everything in one chain is quadratic
+# with equal steps); the end positions of the body each gate is read against;
+# and the shadow walks (`pss_shadow`), which print no record.
+#
+# Each case is one way to do a node's work again for every loop or call around
+# it. A cap is the steps a node costs, MEASURED in the second column, rounded
+# up; the third is the same cell at N with the first named row planted (for `two
+# lists`, on 7de1957d7, before the fix).
+#
+#   nest       3.2    2,300  a body is built once per loop around it (S4971)
+#   atomic     3.6      600  the same through `(?>...)`, whose arm hands the
+#                            answer on (S4971)
+#   chain      6.4       33  one context walk per link of a chain of calls
+#                            (S4977), or every edge read once per component
+#   gates      4.8       92  a gate list is summed once per loop around it
+#                            (S5034)
+#   two lists  29-38  2,480  two lists are JOINED at every level: levels x
+#                            gates, never gates x gates (S5034, S5040)
+#   refs       4.0      127  FIRST is folded once per loop around it (S5035)
+#   no-width   70-73  1,238  an item with no position pays for the 240 behind
+#                            it (S5033); 50 levels of building it are 50 of
+#                            the 70
+#   survey     5.8      103  the walk that only asks (the free discharge's and
+#                            the callouts') prints its own record, `survey`;
+#                            each cut is asked about twice (S5062)
+#
+# THE LIMIT, PCREC_MAX_POSS_GATES (4,096): every quantifier reads every gate
+# after it, up to the limit. 32 quantifiers before N gates read them all at N =
+# 4,096 and none past it (S4978 removes the limit). Past it a loop must KEEP
+# its backtracking, and libpcre2 cannot be the oracle there (it refuses the
+# pattern, error 135), so the stamp is read: possessive at 4,096, not at 4,097
+# (S5039). The gates stand in a `{0}` group, which emits nothing, so this is
+# reached at the DEFAULT size limits.
+echo "== [K206]/[K210] POSSESSIFY WORK WITNESSES (steps, no clock) =="
+WALK_ARGS='--features all --engine=vm'
+possnest() { printf '(z)%sb%s\\1' "$(walkwork_rep '(?:a*' "$1")" "$(walkwork_rep 'c?)*' "$1")"; }
+possatom() { printf '(z)%sb%s\\1' "$(walkwork_rep '(?>(?:a*' "$1")" "$(walkwork_rep 'c?)*)' "$1")"; }
+posschain() { local i o="(?(DEFINE)"; for ((i = 2; i <= $1; i++)); do o="$o(b(?$i))"; done; printf '%s(zz|y))(?1)' "$o"; }
+possgates() {   # N lookbehinds of N different sets of two bytes of 0x80-0xFF and 0x01-0x5F (223 bytes: 24,753 pairs), so none holds a letter
+    local i d=1 a=0 b o="" c
+    for ((i = 0; i < $1; i++)); do
+        [ $((a + d)) -lt 223 ] || { d=$((d + 1)); a=0; }
+        b=$((a + d)); printf -v c '(?<=[\\x%02x\\x%02x])|' $((a < 95 ? a + 1 : a + 33)) $((b < 95 ? b + 1 : b + 33)); o="$o$c"; a=$((a + 1))
+    done
+    printf '%s' "${o%|}"
+}
+possgnest() { printf '(z)%s(?:%s)%s\\1' "$(walkwork_rep '(?:b+' "$1")" "$(possgates "$1")" "$(walkwork_rep "${2:-)?}" "$1")"; }
+possglists() {   # 50 levels between two lists of N different gates
+    local g; g="$(possgates $((2 * $1)))"
+    printf '(z)%s(?:%s)?%s(?:%s)?' "$(walkwork_rep '(?:c*' 50)" "$(cut -d'|' -f1-"$1" <<< "$g")" "$(walkwork_rep ')?' 50)" "$(cut -d'|' -f$(($1 + 1))- <<< "$g")"
+}
+possrefs() { printf '(?i)(k)%s%s%s' "$(walkwork_rep '(?:' "$1")" "$(walkwork_rep '\1' "$1")" "$(walkwork_rep ')?' "$1")"; }
+possflat() {   # 50 levels around N `\b` and 120 two-byte branches
+    local i c o=""; for ((i = 1; i <= 120; i++)); do printf -v c '\\x%02x\\x%02x|' "$i" "$i"; o="$o$c"; done
+    printf '(z)%s%s(?:%s)%s' "$(walkwork_rep '(?:' 50)" "$(walkwork_rep '\b' "$1")" "${o%|}" "$(walkwork_rep ')?' 50)"
+}
+WALK_CAP=5
+walkwork_case possess 'nested (?:a*..c?)* x N' 100 "$(possnest 100)" "$(possnest 200)"
+walkwork_case possess 'nested (?:a*..c?)* x N, atomic' 50 "$(possatom 50)" "$(possatom 100)"
+walkwork_case possess 'N caseless references in N groups' 100 "$(possrefs 100)" "$(possrefs 200)"
+WALK_CAP=8
+walkwork_case possess 'chain of N calls' 16 "$(posschain 16)" "$(posschain 32)"
+walkwork_case possess 'N gates in N groups' 100 "$(possgnest 100)" "$(possgnest 200)"
+WALK_CAP=12
+walkwork_case survey 'N gates in N possessive groups' 100 "$(possgnest 100 ')?+')" "$(possgnest 200 ')?+')"
+WALK_CAP=60
+walkwork_case possess 'two lists of N gates, 50 levels between' 100 "$(possglists 100)" "$(possglists 200)"
+WALK_CAP=90
+walkwork_case possess 'N zero-width items in 50 groups' 100 "$(possflat 100)" "$(possflat 200)"
+WALK_CAP=3
+read -r pgn1 pgs1 <<< "$(walkwork_steps possess "(z)(?:$(walkwork_rep '(a+)|' 32)y)(?:$(possgates 4096)){0}b")"
+read -r pgn2 pgs2 <<< "$(walkwork_steps possess "(z)(?:$(walkwork_rep '(a+)|' 32)y)(?:$(possgates 4200)){0}b")"
+case "${pgn1:-none}${pgn2:-none}${pgs1:-none}${pgs2:-none}" in
+    *[!0-9]*) bad "[WALKWORK] possess '32 x a+ before N gates': no possess record at N=4096 or 4200 (got '$pgn1', '$pgn2')" ;;
+    *) if [ "$pgn1" -lt 4096 ] || [ "$pgn2" -lt 4200 ] || [ "$pgs1" -lt $((32 * 4096)) ]; then
+           bad "[WALKWORK] possess '32 x a+ before N gates': $pgn1/$pgn2 nodes, $pgs1 steps: under N nodes or 32 x 4,096 steps, so the gates are not all different or not all read — the witness shrank"
+       elif [ "$pgs2" -gt $((8 * pgn2)) ]; then
+           bad "[WALKWORK] possess '32 x a+ before N gates': $pgs2 steps for $pgn2 nodes at 4,200 gates (over 8 per node) — PCREC_MAX_POSS_GATES does not bound the list"
+       elif [ "$pgs1" -gt $((50 * pgn1)) ]; then
+           bad "[WALKWORK] possess '32 x a+ before N gates': $pgs1 steps for $pgn1 nodes at 4,096 gates (over 50 per node) — a list is read more than once per quantifier"
+       else
+           ok "[WALKWORK] possess '32 x a+ before N gates': $pgs1 steps at 4,096 gates, $pgs2 at 4,200"
+       fi ;;
+esac
+posslimit_is() {   # $1 label, $2 pattern, $3 the RX_VM_POSS_ARMS value wanted
+    local got rec
+    rec="$(walkwork_steps possess "$2")"
+    got="$(sed -n 's/^#define RX_VM_POSS_ARMS \(0x[0-9a-f]*\)u$/\1/p' "$WORKDIR/walkwork.c")"
+    if [ "$got" = "$3" ] && [[ "$rec" =~ ^[0-9]+\ [0-9]+$ ]]; then
+        ok "[K206] $1: RX_VM_POSS_ARMS $got"
+    else
+        bad "[K206] $1: RX_VM_POSS_ARMS '${got:-none}' (record '$rec'), wanted $3 — past PCREC_MAX_POSS_GATES (4,096) a loop keeps its backtracking, and up to it A1 values every gate"
+    fi
+}
+posslimit_case() {   # $1 what stands before the gates, $2 how many, $3 the value wanted
+    posslimit_is "'a+$1' before $2 gates" "(z)a+$1(?:$(possgates "$2")){0}b" "$3"
+}
+posslimit_case '' 4096 0x2
+posslimit_case '' 4097 0x0
+posslimit_case 'x?' 4096 0x2
+posslimit_case 'x?' 4097 0x0
+# Two joins with the same 4,000 gates behind them (r302 F2a). The first passes
+# the limit after it marked those gates; the second starts from the same list,
+# and must not take the marks for its own: `\B` would be missing, and `a+`
+# possessive before `\Bac` (NOMATCH on `zaacb`; 4,201 gates, so no oracle).
+possg="$(possgates 4200)"
+posslimit_is "two joins before 4,000 gates, the first past the limit" "(z)(?:a+(?:\\Bac)?|x+(?:\\B|$(cut -d'|' -f1-200 <<< "$possg")|))(?:$(cut -d'|' -f201- <<< "$possg")){0}b" 0x0
+# The limit counts DIFFERENT gates: three, written 2,400 times each.
+posslimit_is "3 different gates in 7,200 branches" "(z)a+(?:$(walkwork_rep "$(possgates 3)|" 2400)x){0}b" 0x2
+# --emit-ir folds each continuation again and compares; a list past the limit
+# is the one it cannot compare, and must not (an internal error).
+possir="$(WALK_IR=1 walkwork_steps possess "(z)a+(?:$(possgates 4097)){0}b")"
+if [[ "$possir" =~ ^[0-9]+\ [0-9]+$ ]]; then
+    ok "[K206] --emit-ir compiles 4097 gates"
+else
+    bad "[K206] --emit-ir on 4097 gates: '$possir' (rcN = the compile's exit status) — the self-check compares a list that was given up"
+fi
+WALK_ARGS=
+# THE `compose` CASES (K213) read a .rxt SOURCE: n = definitions the composer
+# bound, steps = references it read (passes 1 and 2), name-index slots and
+# recorded calls it inspected. Each lookup derived every definition's
+# identifier and the fixpoint rescanned every bound list: cubic. `chain` names
+# the one before, `wide` names all from one pattern, `inner` names all from one
+# DEFINITION (whose calls are each looked up among its recorded ones). Restored
+# rescans: S5056 (every list at every round), S5057 (the index degraded to a
+# scan), S5080 (pass 2 finds each reference from the list's head), S5081 (the
+# recorded calls scanned).
+compose_source() {   # $1 shape (chain|wide|inner), $2 n, $3 file
+    python3 -I -c '
+import sys
+shape, n, path = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+out = ["target t = d0\n\n"]
+for i in range(n):
+    if shape == "chain": body = "a(?&d%d)" % (i + 1) if i + 1 < n else "a"
+    elif shape == "wide": body = "".join("(?&d%d)" % k for k in range(1, n)) if i == 0 else "a"
+    else: body = "(?&d1)" if i == 0 else "".join("(?&d%d)" % k for k in range(2, n)) if i == 1 else "a"
+    out.append("pattern %s\nname d%d\n\n" % (body, i))
+open(path, "w").write("".join(out))' "$1" "$2" "$3"
+}
+compose_build() {   # $1 source; writes $WORKDIR/compose.log and compose.d/; returns pcrec's status
+    mkdir -p "$WORKDIR/compose.d"
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "compose" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all -o "$WORKDIR/compose.d" "$1" > "$WORKDIR/compose.log" 2>&1
+}
+compose_steps() {   # $1 shape, $2 n -> "n steps" (the chain is refused as too large, after composing)
+    compose_source "$1" "$2" "$WORKDIR/compose.rxt"
+    compose_build "$WORKDIR/compose.rxt" || :
+    awk -F'\t' '$1 == "WALKWORK" && $2 == "compose" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$WORKDIR/compose.log"
+}
+compose_case() {   # $1 shape, $2 N, $3 steps allowed per definition
+    local n1 s1 n2 s2
+    read -r n1 s1 <<< "$(compose_steps "$1" "$2")"
+    read -r n2 s2 <<< "$(compose_steps "$1" $((2 * $2)))"
+    case "$n1$n2" in
+        *[!0-9]*) bad "[WALKWORK] compose '$1': no record at N=$2 or 2N (got '$n1', '$n2') — the witness stopped reaching the composer"; return ;;
+    esac
+    if [ "$n1" -ne $(($2 - 1)) ] || [ "$n2" -ne $((2 * $2 - 1)) ] || [ "$s1" -lt "$n1" ]; then
+        bad "[WALKWORK] compose '$1': bound $n1/$n2 definitions in $s1 steps, expected $(($2 - 1))/$((2 * $2 - 1)) bound — the witness shrank"
+    elif [ "$s1" -gt $(($3 * n1)) ] || [ $((2 * s2)) -gt $((5 * s1)) ]; then
+        bad "[WALKWORK] compose '$1': steps $s1 -> $s2 for $n1 -> $n2 definitions (over $3 per definition or x2.5) — the resolution is super-linear again"
+    else
+        ok "[WALKWORK] compose '$1' at N=$2 and 2N: $s1 -> $s2 steps over $n1 -> $n2 definitions"
+    fi
+}
+compose_case chain 500 16
+compose_case wide 500 16
+compose_case inner 500 28
+# `config ... from` naming its predecessor TWICE at each of 40 levels: 2^40
+# walks without the memo, so the unmemoised binary is killed and prints no
+# record. n = configs, steps = configs walked (at most 64 a `from` edge).
+python3 -I -c '
+import sys
+out = ["config c0\n  flags i\n\n"]
+out += ["config c%d from c%d, c%d\n  flags i\n\n" % (i, i - 1, i - 1) for i in range(1, 41)]
+out.append("target t = d with c40\n\npattern a\nname d\n")
+open(sys.argv[1], "w").write("".join(out))' "$WORKDIR/compose.rxt"
+mkdir -p "$WORKDIR/compose.d"
+compose_build "$WORKDIR/compose.rxt" || :
+read -r cfgn cfgs <<< "$(awk -F'\t' '$1 == "WALKWORK" && $2 == "cfgfrom" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "0 0" }' "$WORKDIR/compose.log")"
+if [ "$cfgn" = 41 ] && [ "$cfgs" -ge 41 ] && [ "$cfgs" -le 2000 ]; then
+    ok "[WALKWORK] cfgfrom: $cfgs walks over 41 configs, two 'from' names a level"
+else
+    bad "[WALKWORK] cfgfrom: n=$cfgn steps=$cfgs, expected 41 configs in at most 2000 walks"
+fi
+# A FRAGMENT IS READ ONCE (K217). 12 levels of two fragments, each including
+# both of the next level's, under the entry and under each of 5 `lib` files:
+# 24 fragments; one read per chain was 8,190 per entry (100 MB, and x4 per two
+# levels). `fragread` counts files read (one record per file with `include`
+# lines), `reach` the graph's edges: 2 lines in each of the 6 entries and of 22
+# fragments, and the 5 `lib` lines. Restored: S5082 (read per chain), S5083
+# (edges added per chain).
+FRAGD="$WORKDIR/frag"; mkdir -p "$FRAGD"
+python3 -I -c '
+import sys
+d, L, K = sys.argv[1], 12, 5
+def w(name, text): open(d + "/" + name, "w").write(text)
+two = "include \"a%d.rxt\"\ninclude \"b%d.rxt\"\n"
+for i in range(L):
+    for x in "ab": w("%s%d.rxt" % (x, i), (two % (i + 1, i + 1) if i + 1 < L else "") + "\npattern a\n")
+for k in range(K): w("l%d.rxt" % k, two % (0, 0) + "\npattern a\nname l%d\n" % k)
+w("e.rxt", two % (0, 0) + "".join("lib \"l%d.rxt\"\n" % k for k in range(K)) + "target t = d\n\npattern a\nname d\n")' "$FRAGD"
+compose_build "$FRAGD/e.rxt" || :
+frag_got="$(awk -F'\t' '$1 == "WALKWORK" && ($2 == "fragread" || $2 == "reach") { sub(/^n=/, "", $3); r[$2]++; n[$2] += $3 } END { printf "%d files in %d reads, %d edges", n["fragread"], r["fragread"], n["reach"] }' "$WORKDIR/compose.log")"
+if [ "$frag_got" = "24 files in 6 reads, 61 edges" ]; then
+    ok "[WALKWORK] fragments: $frag_got, for 24 fragments under 6 entries"
+else
+    bad "[WALKWORK] fragments: $frag_got, expected 24 files in 6 reads, 61 edges"
+fi
+# A LONG CHAIN OF FILES IS NOT A C STACK DEPTH (K218): 4,000 files, each naming
+# the next, under a 1 MB stack. `lib` and `include` build; the third asks the
+# reach graph for the chain to the last fragment's code, which is unpinned. Each
+# was one C frame per file: SIGSEGV from 1,000 to 2,000 files at 1 MB, 12,000 to
+# 16,000 at 8 MB. Restored: S5084 (the `lib` walk).
+chain_case() {   # $1 label, $2 expected text, $3... pcrec arguments
+    local label="$1" want="$2" rc=0; shift 2
+    (ulimit -s 1024; exec "$ROOT_DIR/scripts/watchdog" -l "filechain" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" --features all "$@") > "$WORKDIR/chain.log" 2>&1 || rc=$?
+    if [ "$rc" -le 1 ] && grep -qF -- "$want" "$WORKDIR/chain.log"; then
+        ok "[K218] $label: 4,000 files under a 1 MB stack"
+    else
+        bad "[K218] $label: exit $rc, no '$want' (first line: $(head -c 200 "$WORKDIR/chain.log" | head -1))"
+    fi
+}
+for kind in lib include; do
+    mkdir -p "$WORKDIR/chain_$kind"
+    python3 -I -c '
+import sys
+d, kind, n = sys.argv[1], sys.argv[2], 4000
+for i in range(n):
+    link = "%s \"f%d.rxt\"\n" % (kind, i + 1) if i + 1 < n else ""
+    block = "pattern a\nname d%d\n" % i if kind == "lib" else "pattern a(?C`c: return RX_PASS;`)\n"
+    open("%s/f%d.rxt" % (d, i), "w").write(link + "\n" + block)
+body = "(?&d%d)" % (n - 1) if kind == "lib" else "a"
+open(d + "/e.rxt", "w").write("%s \"f0.rxt\"\ntarget t = d\n\npattern %s\nname d\n" % (kind, body))' "$WORKDIR/chain_$kind" "$kind"
+    chain_case "a chain of $kind lines" 't_search(' -o - "$WORKDIR/chain_$kind/e.rxt"
+done
+chain_case "the trust search along a chain of include lines" 'carries no sha256 pin' --allow-code=c -p rx -o - \
+    --include-block "$WORKDIR/chain_include/f3999.rxt:2" "$WORKDIR/chain_include/e.rxt"
+# The rules the resolution keeps, each against what it gave before the index:
+# the nesting limit of `config ... from`,
+# binding order and delivered slots, and the three refusals of a name.
+compose_answer() {   # $1 label, $2 source text, $3 a line the output (diagnostics, or the .c) must hold
+    printf '%b' "$2" > "$WORKDIR/compose.rxt"
+    mkdir -p "$WORKDIR/compose.d"; : > "$WORKDIR/compose.d/t.c"
+    compose_build "$WORKDIR/compose.rxt" || :
+    if cat "$WORKDIR/compose.log" "$WORKDIR/compose.d/t.c" 2>/dev/null | grep -qF -- "$3"; then
+        ok "[K213] $1"
+    else
+        bad "[K213] $1: no '$3' (first line: $(head -1 "$WORKDIR/compose.log"))"
+    fi
+}
+cfg_chain() {   # $1 n: n configs, each from the one before, the base declared first
+    local i
+    printf 'config c0\\n  flags i\\n\\n'
+    for ((i = 1; i < $1; i++)); do printf 'config c%d from c%d\\n  flags i\\n\\n' "$i" $((i - 1)); done
+    printf 'target t = d\\n\\npattern a\\nname d\\n'
+}
+# Base first, each config is walked before the ones above it, so the depth is
+# only seen through the memo's own record of it (S5077).
+compose_answer 'configs nested 65 deep, base first, are refused' "$(cfg_chain 65)" "from' nests more than 64 deep"
+compose_answer 'configs nested 64 deep build' "$(cfg_chain 64)" 't_search('
+ORD='target t = m\n\npattern (?&s=b_one)(?&u=a)\nname m\n\npattern (?<y>p)(z)\\2(?&a)\nname b-one\nexport y\n\npattern (?<x>q)(?&c)\nname a\nexport x\n\npattern (r)\\1\nname c\n'
+# b-one is bound first (wrapper 1), so its unnamed `(z)` is hidden group 3; bound
+# after `a` it would be 5. The two rows below follow the SITES, not the binding.
+compose_answer 'binding order: the leftmost name first' "$ORD" 'if (slot_values[T_SLOT_GROUP3_START] != PCREC_UNSET) {'
+compose_answer 'delivered slots, first site' "$ORD" '{ "s.y", 8, 8, "b-one" },'
+compose_answer 'delivered slots, second site' "$ORD" '{ "u.x", 9, 9, "a" },'
+compose_answer 'one identifier, two definitions: the first two, in file order' \
+    'target t = m\n\npattern (?&x_y)\nname m\n\npattern a\nname x-y\n\npattern b\nname x_y\n\npattern c\nname x.y\n' \
+    "(?&x_y) names 'x_y', which two definitions derive: 'x-y'"
+compose_answer 'a duplicate block name names the first' \
+    'target t = d\n\npattern a\nname d\n\npattern b\nname d\n' "duplicate block name 'd' (already named on line 3)"
+compose_answer 'an unknown name, the leftmost' \
+    'target t = m\n\npattern (?&d)(?&no1)(?&no2)\nname m\n\npattern a\nname d\n' "named 'no1'"
 
 # ---------------------------------------------------------------------------
 # Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses
@@ -1521,6 +1804,18 @@ echo
 #            meet: about 2 N positions in all. Kept, they meet at every position
 #            of every sweep, over 50 N^2 beside this cascade (S4983).
 #   bucket   again: the records a lookup walks past, about 7 (S4981: a chain).
+#   letters  K211. N one-letter branches two code points apart fold into one class
+#            of N intervals. `classeq`: each letter hashed as it enters and
+#            the class once as the pass ends, 2 N (a new record is not
+#            confirmed); N^2 when every fold hashes it (S5023).
+#            `classfold`: the intervals the folds copied, N, which counts what
+#            anf_grow and anf_fold say they copy and nothing else. So the class
+#            is compiled at 16,000 under a memory ceiling too: 30 MB, and 1,443
+#            when a fold copies the list (S5022).
+#   heads    an alternation of N branches that cannot fold stands between two that
+#            can, so its head is asked for: `headjoin`, the intervals of the
+#            unions, N log2 N; N^2 / 2 when the branches are united one by one
+#            (S5028).
 #   clash    two classes with one 64-bit hash, the second N times over: each
 #            lookup of it reads the first one's list in vain and is charged for
 #            that. The work of two sizes is compared, which leaves out what does
@@ -1536,6 +1831,7 @@ echo
 # ---------------------------------------------------------------------------
 ALTNF_CPU="${ALTNF_CPU:-4}"
 ALTNF_MEM="${ALTNF_MEM:-320m}"
+ALTNF_LETTERS_MEM="${ALTNF_LETTERS_MEM:-128m}"
 echo "== [K197]/[K198] THE ALTERNATION OWNER'S COST (CPU budget ${ALTNF_CPU}s, memory $ALTNF_MEM per compile) =="
 altnf_pat() {   # $1 kind, $2 N: the pattern on stdout
     if [ "$1" = bucket ]; then "$TIMEOUT_BIN" 60 "$WORKDIR/altnf_bucket" "$2" 62000; return; fi
@@ -1608,6 +1904,10 @@ elif kind == "cube":
     b = cascade(300) + [x for w in itertools.product("ac", repeat=5) for x in ("[02468:<>@BDFHJLNPRTVXZ`bdfhjlnprtvxz|~]" * n + "".join(w), "[a-z]*")]
 elif kind == "dup":
     b = cascade(100) + ["Q" * n + "x", "Q" * n + "y", "Q*", "Q" * n + "[xy]"]
+elif kind == "letters":
+    b = [chr(0x20000 + 2 * i) for i in range(n)]
+elif kind == "heads":
+    b = ["az", "(?:" + "|".join(chr(0x20000 + 2 * i) + "x*" + chr(0x30000 + i) for i in range(n)) + ")y", "bz"]
 elif kind == "clash":
     b = ["[\u4e6b-\u4e6d\u5fd4]" + "[\u4e6b-\u4e6c\u5fd6-\U00057abb]" * n, "z"]
 elif kind == "front":
@@ -1691,8 +1991,8 @@ altnf_walk() {   # $1 kind, $2 N (or $3, a .rxt file): compiles it and keeps the
     if [ -n "${3:-}" ]; then cp "$3" "$f.rxt"; else altnf_rxt "$1" "$2" > "$f.rxt"; fi
     PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm -p rx -o "$f.c" "$f.rxt" > "$f.log" 2>&1   # [K37]
 }
-altnf_steps() {   # $1 kind, $2 N, $3 walk: the steps of the first record, which is the outermost alternation's; -1 when there is none
-    awk -F'\t' -v w="$3" '$1 == "WALKWORK" && $2 == w { sub(/^steps=/, "", $4); print $4; f = 1; exit } END { if (!f) print -1 }' "$WORKDIR/altnf.$1.$2.log"
+altnf_steps() {   # $1 kind, $2 N, $3 walk: the steps of the first record, which is the outermost alternation's, or with PICK=max the most a record shows (an alternation in a branch prints first); -1 when there is none
+    awk -F'\t' -v w="$3" -v pick="${PICK:-first}" '$1 == "WALKWORK" && $2 == w { sub(/^steps=/, "", $4); if (!f || (pick == "max" && $4 + 0 > m)) m = $4 + 0; f = 1 } END { if (f) printf "%d\n", m; else print -1 }' "$WORKDIR/altnf.$1.$2.log"
 }
 altnf_within() {   # $1 kind, $2 N, $3 walk, $4 floor, $5 ceiling (both from the pattern), $6 what over the ceiling means
     local s; s="$(altnf_steps "$1" "$2" "$3")"
@@ -1710,6 +2010,19 @@ for n in 2000 4000; do
     altnf_walk dup $n
     altnf_within dup $n branchcmp $((2 * n)) $((4 * n)) "a branch that a fold made equal to an earlier one is kept, and compared whole at every position (review r297 F2)"
 done
+altnf_walk letters 4000
+altnf_within letters 4000 classeq 4000 $((4 * 4000)) "a class is hashed at every fold that widens it, not once a pass (K211)"
+altnf_within letters 4000 classfold $((4000 - 1)) $((2 * 4000)) "a fold copies the list of the class it widens (K211)"
+altnf_walk heads 2000
+PICK=max altnf_within heads 2000 headjoin 2000 $((2 * 11 * 2000)) "an alternation's head keeps a copy of the growing class for each branch (K211)"
+altnf_rxt letters 16000 > "$WORKDIR/altnf.letters.rxt"
+"$ROOT_DIR/scripts/watchdog" -l "altnf letters 16000" -s "$K7_SECS" -c "$K7_CPU" -m "$ALTNF_LETTERS_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 -p rx -o "$WORKDIR/altnf.letters.c" "$WORKDIR/altnf.letters.rxt" >/dev/null 2>&1   # [K37]
+rc=$?
+case $rc in
+    0)   ok "[ALTNF] letters 16000 compiles in $ALTNF_LETTERS_MEM" ;;
+    122) bad "[ALTNF] letters 16000 EXCEEDED $ALTNF_LETTERS_MEM of memory: every fold keeps a copy of the class it widens (K211)" ;;
+    *)   bad "[ALTNF] letters 16000 does not compile (rc $rc)" ;;
+esac
 altnf_walk bucket 8190
 altnf_within bucket 8190 classfind $((8190 + 62000)) $((16 * (8190 + 62000))) "a lookup walks past the records of other hashes (review r297 F5)"
 altnf_walk clash 1024; altnf_walk clash 4096
@@ -1852,6 +2165,38 @@ subset_keeps chain 640
 subset_keeps bits8 3900
 subset_keeps bits7 5600
 subset_keeps bits8 5600 --engine=dfa
+
+echo
+
+# ---------------------------------------------------------------------------
+# Section 1j — K212: THE CLASS KIT PRICES A SECTION BY A STEP FROM THE LAST ONE
+# (src/gen/clskit.c pcrec_clskit_partition).
+#
+# The kit tries every section of at most 64 consecutive intervals of a class. To
+# price one as a page table it read all the section's intervals and compared
+# every pair of its page masks; it now adds one interval to the section before
+# it. The `clskit` record counts intervals and hash slots read. The witness is
+# one class of N intervals, two a page, every page's mask another. Computed from
+# N: 64 sections an interval, so at least 64 (N - 64) steps, and at most 6 a
+# section (one interval, two masks made final, the first page's looked up, some
+# slots walked past). Measured 2.6. S5026 (a section read whole again), S5027
+# (every mask in one slot).
+# ---------------------------------------------------------------------------
+echo "== [K212] THE CLASS KIT'S OWN WORK (intervals and slots read, no clock) =="
+for n in 1000 2000; do
+    f="$WORKDIR/clskit.$n"
+    python3 -I -c 'import sys
+n = int(sys.argv[1]); o = []
+for q in range(n // 2):
+    i, j = 2 * (q % 31), 2 * (q // 31)
+    o += [0x20000 + 64 * q + x for x in (sorted((i, j)) if i != j else (i, 62))]
+sys.stdout.buffer.write(("pattern [" + "".join(map(chr, o)) + "]\n").encode())' "$n" > "$f.rxt"
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "clskit $n" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm -p rx -o "$f.c" "$f.rxt" > "$f.log" 2>&1   # [K37]
+    s="$(awk -F'\t' -v n="n=$n" '$1 == "WALKWORK" && $2 == "clskit" && $3 == n { sub(/^steps=/, "", $4); print $4; f = 1; exit } END { if (!f) print -1 }' "$f.log")"
+    if [ "$s" -lt $((64 * (n - 64))) ]; then bad "[CLSKIT] a class of $n intervals: $s steps, expected at least $((64 * (n - 64))) - the witness stopped reaching the page price"
+    elif [ "$s" -gt $((6 * 64 * n)) ]; then bad "[CLSKIT] a class of $n intervals: $s steps, over $((6 * 64 * n)) - each section reads all its intervals again (K212)"
+    else ok "[CLSKIT] a class of $n intervals is sectioned in $s steps, inside $((64 * (n - 64))) to $((6 * 64 * n))"; fi
+done
 
 echo
 

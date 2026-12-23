@@ -5,7 +5,7 @@
 # the leaves, the tail-`$` and splice recursions, the atomic arm's row read
 # and `trie_key`) its own frame with `PCREC_OWN_FRAME`, and gave `nfa_cat` ONE
 # recursion site instead of four. This plant undoes both: every mark in
-# nfa.c becomes always_inline (site 1, the 10 marks) and nfa_cat gets its
+# nfa.c becomes always_inline (site 1, the 12 marks) and nfa_cat gets its
 # two loops back (site 2). That rebuilds the pre-fix frame exactly
 # (measured: `(?:abc|abd…abe)*` x250 440,176 B, as at base 2b4e56eab), and
 # the compound-route nest `^(?:abc|abd…abe)*…|b$` (tests/growth/depth_families.tsv
@@ -22,7 +22,7 @@ SAB_SUITES="compilestack"
 SAB_DESC='compile_ast'"'"'s own-frame arms are forced inline and nfa_cat gets its per-loop recursion sites back (the K152 fix undone): litcompound nested 250 deep dies on the budget thread'
 SAB_DOC_FIGURE='docs/spec/limits.md §3.10; validated by plant at lane k152fix (litcompound DIED 139); exact re-run: bash tests/mech/run_sabotage_matrix.sh S3470.'
 SAB_EXPECT='DETECTED'
-SAB_COUNT='11'
+SAB_COUNT='12'
 SAB_BEFORE='static PCREC_OWN_FRAME '
 SAB_AFTER='static inline __attribute__((always_inline)) /* SABOTAGE S3470 */ '
 SAB_FILE2="src/ir/nfa.c"

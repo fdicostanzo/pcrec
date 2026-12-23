@@ -5,7 +5,7 @@
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4004
 SAB_ID="S4004-rev-sim-ignores-edge"
-SAB_FILE="tests/core/product_check.c"
+SAB_FILE="tests/core/product_sim.h"
 SAB_SUITES="core"
 SAB_DESC='rev_start_from steps tr only though the reverse machine carries scan edges (the arm disabled)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4004."

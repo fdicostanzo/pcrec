@@ -274,6 +274,9 @@ static void *live_add_at(void *p, const char *file, int line)
  * counter, the trial to fail, and the live HAND-KEPT arenas. */
 static long long arena_n = 0;
 static long long arena_fail_at = 0;   /* 0 = never fail */
+/* W9 internal: the attempts' own arena allocations, and the one that raises. */
+static int counting_internal = 0, internal_ctxs = 0;
+static long long internal_n = 0, internal_at = 0;
 static int arena_mode = 0;            /* this sweep's trial points are W7's */
 #define HK_CAP 64
 static const Arena *hk[HK_CAP];
@@ -330,6 +333,11 @@ void __real_pcrec_arena_free(Arena *a);
  * opens the hand-kept window. */
 void *__wrap_pcrec_arena_alloc(Arena *a, size_t sz)
 {
+    if (counting_internal && a->cx && a == &a->cx->arena) {
+        if (!a->head) internal_ctxs++;     /* an attempt's first block */
+        if (++internal_n == internal_at)
+            pcrec_ctx_fail(a->cx, 0, "internal error: planted at arena allocation %lld", internal_at);
+    }
     int lent = pcrec_ctx_lent_p(a->cx);
     if (sub_only ? a->cx && a->cx->psave
         : lent_only ? lent
@@ -469,6 +477,11 @@ typedef struct {
      * between an OPTIONAL DFA build's entry (its decline frame's arming) and
      * its decline, measured by the profiling pass (`__wrap_pcrec_build_dfa`) */
     int decline_window;
+    /* W9: `--unroll=K` (0: the default), and the text a compile that is
+     * refused with every allocation succeeding must hold (NULL: it compiles).
+     * The text is the reach control: only the probe's answer writes it. */
+    int unroll_k;
+    const char *refused;
 } Witness;
 
 /* [K60MEAS] what a child hands back: the profiling total (mode 0 only) and
@@ -532,6 +545,7 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     if (w->enable_unicode_props) opt.features = "unicode-props";
     opt.encoding = w->encoding;
     if (w->force_engine) opt.engine = w->force_engine;
+    opt.unroll_k = w->unroll_k;
 
     pcrec_output out; memset(&out, 0, sizeof out);
     pcrec_error err; memset(&err, 0, sizeof err);
@@ -560,7 +574,8 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     if (n == 0) {
         /* profiling pass: the total is the report; the compile must succeed
          * and give back every block, the memo's included */
-        _exit(rc == 0 && live_bytes == 0 && !mm_n ? 0 : 1);
+        const int as_said = w->refused ? rc == -1 && strstr(err.msg, w->refused) : rc == 0;
+        _exit(as_said && live_bytes == 0 && !mm_n ? 0 : 1);
     }
     /* R-1: the memo exclusion's premise, on every arrival */
     if (mm_n) _exit(6);
@@ -568,6 +583,17 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     if (rc == 0)
         _exit(2);   /* forced failure at N was not on the path taken -- success is fine, but flag it for the caller to note */
     if (!err.msg[0]) _exit(3);
+    /* r304 UNROLL-1: a refusal that blames the pattern is not a diagnosis */
+    if (!w->run && !strstr(err.msg, "out of memory")) {
+        /* THE KIT'S OWN HEAP, a filed gap and the one exception: memfn's
+         * window ask answers a failed calloc as it answers a site it cannot
+         * serve, so pcrec reads a refusal and says "internal error". Keyed
+         * on the failed allocation's file, so nothing else hides here. */
+        if (strstr(rep.site, "window_ask.c") && !strncmp(err.msg, "internal error: the memfn kit refused", 37))
+            _exit(!live_bytes ? 8 : 4);
+        if (show_sites) { printf("  TEXT %s N=%lld: %s\n", w->name, n, err.msg); fflush(stdout); }
+        _exit(7);
+    }
     /* [K155] diagnosed, but a block was stranded (4) */
     _exit(!live_bytes ? 0 : 4);
 }
@@ -606,6 +632,8 @@ static long long profile(const Witness *w)
 
 /* One trial at a chosen N. Returns the child's classification:
  *   0 = diagnosed cleanly, 2 = succeeded anyway, 3 = failed silently,
+ *   7 = refused with a text that is not the allocation failure's,
+ *   8 = the same, by the memfn kit's own heap (K222),
  *   100+signum = killed by a signal, -1 = wait() anomaly.
  * `site_out` (optional) receives the forced allocation's own file:line. */
 static int trial(const Witness *w, long long n, int sust,
@@ -645,6 +673,8 @@ static int trial(const Witness *w, long long n, int sust,
  * than merely printed one after the other. */
 typedef struct {
     long long total, n_succeeded, n_silent, n_signalled, n_anomaly;
+    long long n_kit;                  /* 8: the kit's own heap */
+    long long n_other, first_other_n; /* 7: another diagnosis than out of memory */
     long long n_memo, first_memo_n;   /* R-1: a DFA memo arena live at return */
     long long first_succeeded_n, first_silent_n, first_signal_n, first_signal_code;
     /* [K155] diagnosed refusals that stranded heap: how many, the first N,
@@ -726,6 +756,8 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
         }
         if (code == 2) { t->n_succeeded++; if (t->first_succeeded_n < 0) t->first_succeeded_n = n; }
         else if (code == 3) { t->n_silent++; if (t->first_silent_n < 0) t->first_silent_n = n; }
+        else if (code == 8) t->n_kit++;
+        else if (code == 7) { if (!t->n_other++) t->first_other_n = n; }
         else if (code == 6) { t->n_memo++; if (!t->first_memo_n) t->first_memo_n = n; }
         else if (code >= 100) { t->n_signalled++; if (t->first_signal_n < 0) { t->first_signal_n = n; t->first_signal_code = code - 100; } }
         else t->n_anomaly++;
@@ -749,7 +781,7 @@ static void report(const Witness *w, const Tally *t, int sust)
      * (above the pin: a new absorption; below: the stale-pin line). */
     int pinned = want > 0 && w->absorbed_why && t->n_succeeded == want;
     long long bad_n = (pinned ? 0 : t->n_succeeded) + t->n_silent + t->n_signalled
-                    + t->n_anomaly + t->n_leaked + t->n_memo;
+                    + t->n_anomaly + t->n_leaked + t->n_memo + t->n_other;
     /* [K163] the lent window on the fixed tree: no trial point exists, which
      * is a reading, never a PASS (K35); a nonzero population is judged below
      * like any other (a stranded trial is the K163 class back) */
@@ -795,9 +827,13 @@ static void report(const Witness *w, const Tally *t, int sust)
     if (pinned)
         printf("NOTE: %s%s: %lld of %lld forced allocations succeeded through the pinned "
                "fallback (%s)\n", w->name, tag, t->n_succeeded, t->total, w->absorbed_why);
+    if (t->n_kit)
+        printf("NOTE: %s%s: %lld of %lld forced allocations failed in the memfn kit's window ask and read "
+               "\"internal error\" (K222: the kit has no answer for out of memory)\n",
+               w->name, tag, t->n_kit, t->total);
     if (bad_n == 0) {
-        ok("%s%s: every one of %lld forced allocation failures was diagnosed (rc == -1, non-empty message), never abort/signal/success, no new stranded heap",
-           w->name, tag, t->total);
+        ok("%s%s: every one of %lld forced allocation failures was diagnosed (rc == -1, \"out of memory\"), never abort/signal/success, no new stranded heap",
+           w->name, tag, t->total - t->n_kit);
         return;
     }
     if (t->n_signalled) {
@@ -817,6 +853,10 @@ static void report(const Witness *w, const Tally *t, int sust)
         bad("%s%s: %lld of %lld forced allocations were diagnosed with an EMPTY message -- first at N=%lld (rc == -1, err.msg[0] == 0)",
             w->name, tag, t->n_silent, t->total, t->first_silent_n);
     }
+    if (t->n_other)
+        bad("%s%s: %lld of %lld forced allocations were reported as SOMETHING ELSE than out of memory -- first at N=%lld: "
+            "a landing ahead of compile_driver's FIT_L_BROKEN block answered the arrival (r304 UNROLL-1)",
+            w->name, tag, t->n_other, t->total, t->first_other_n);
     if (t->n_memo && w->lent_window)
         bad("%s%s: %lld of %lld forced allocations through the LENT outer channel returned with the part's inner "
             "compile STRANDED (a DFA memo arena still holding a block; first N=%lld): the K163 strand -- a nested "
@@ -1267,8 +1307,67 @@ static int w7_plant(pcrec_error *err)
  * is half the population measured after F6 (528, from `ALLOC_ARGS=--w7-only make alloc`, lane f2f6; 535 at R-1,
  * lane arenabuild2, when the hand-kept `uprops_produce` window was in it; D110). */
 #define W7_ROWS \
-    { "W7/W3 (unicode-props/utf8)", "\\p{L}", PCREC_ENC_UTF8, 1, 0, 264, 0, 0, NULL, NULL, 0, 0, 0 }, \
+    { "W7/W3 (unicode-props/utf8)", "\\p{L}", PCREC_ENC_UTF8, 1, 0, 264, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL }, \
 
+
+#define W9_NEST "(((((((ab|c){7}){7}){7}){7}){7}){7}){7}"
+
+/* W9 INTERNAL: AN INTERNAL ERROR IS THE COMPILE'S ANSWER IN EVERY PHASE.
+ * `pcrec_ctx_fail` is called with one, from an arena allocation, at
+ * W9_POINTS points spread over a compile: the one with the probe, and the
+ * default one, whose unroll ladder drops a trial that is refused. Each must
+ * return -1 and that text; a "too large" or a shipped artifact is a landing
+ * or a trial catch that took it for a verdict on the pattern. The unplanted
+ * compile's own count of attempts is the reach control: the points must span
+ * more than one (the first alone hides nothing). */
+enum { W9_POINTS = 60 };
+static void w9_internal_run(void)
+{
+    static const struct { const char *name; int unroll_k, rc, attempts; } rows[] = {
+        { "W9 internal (the probe at K=1)", 8, -1, 2 },
+        { "W9 internal (the ladder's trials)", 0, 0, 3 },
+    };
+    for (size_t r = 0; r < sizeof rows / sizeof rows[0]; r++) {
+        long long total = 0, wrong = 0, first = 0, asked = 0;
+        char msg[256] = "";
+        for (long long p = 0; p <= W9_POINTS; p++) {
+            const long long at = p ? 1 + (p - 1) * (total - 1) / (W9_POINTS - 1) : 0;
+            pcrec_options o;
+            pcrec_default_options(&o);
+            o.engine = PCREC_ENGINE_VM;
+            o.unroll_k = rows[r].unroll_k;
+            pcrec_output out;
+            pcrec_error err;
+            memset(&out, 0, sizeof out);
+            memset(&err, 0, sizeof err);
+            internal_at = at; internal_n = 0; internal_ctxs = 0;
+            counting_internal = 1;
+            const int rc = pcrec_compile(W9_NEST, &o, &out, &err);
+            counting_internal = 0;
+            if (rc == 0) pcrec_output_free(&out);
+            if (!p) {
+                total = internal_n;
+                if (rc != rows[r].rc || internal_ctxs < rows[r].attempts || total < W9_POINTS) {
+                    bad("%s: unplanted, rc %d (expected %d), %d attempt(s) (at least %d), %lld arena allocations: "
+                        "the witness no longer reaches a second attempt", rows[r].name, rc, rows[r].rc,
+                        internal_ctxs, rows[r].attempts, total);
+                    break;
+                }
+                continue;
+            }
+            asked++;
+            if (rc == -1 && !strncmp(err.msg, "internal error: planted", 23)) continue;
+            if (!wrong++) { first = at; snprintf(msg, sizeof msg, "%s", rc == 0 ? "(it compiled)" : err.msg); }
+        }
+        if (!asked) continue;
+        if (wrong)
+            bad("%s: %lld of %lld internal errors were not the compile's answer -- first at arena allocation %lld "
+                "of %lld: %s", rows[r].name, wrong, asked, first, total, msg);
+        else
+            ok("%s: each of %lld internal errors over %lld arena allocations is the compile's answer",
+               rows[r].name, asked, total);
+    }
+}
 
 /* [CHECKERS] U2c-2 W8b: the PRODUCT kind of optional decline, which no
  * caller of pcrec_compile reaches (the checker product is dark): a compose
@@ -1374,7 +1473,7 @@ int main(int argc, char **argv)
          * [D110] `min_total` IS A FLOOR: 28 (half of 57, measured
          * 2026-09-18). See the struct comment for the ruling. */
         { "W1 (DFA)",              "[a-z]+",     PCREC_ENC_BYTE, 0, 0,
-          28, 0, 0, NULL, NULL, 0, 0, 0 },
+          28, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL },
         /* W2 forces --engine=vm: [a-z]{2,10} is capture-free and AUTO
          * selection routes it to the DFA by default (measured -- see
          * docs/dev/lanes/waveu_report.md), which never reaches
@@ -1384,10 +1483,10 @@ int main(int argc, char **argv)
          *
          * [D110] `min_total` floor: 5 (half of 11). */
         { "W2 (VM cursor rung)",   "[a-z]{2,10}", PCREC_ENC_BYTE, 0, PCREC_ENGINE_VM,
-          5, 0, 0, NULL, NULL, 0, 0, 0 },
+          5, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL },
         /* [D110] `min_total` floor: 151 (half of 303). */
         { "W3 (unicode-props/utf8)", "\\p{L}",   PCREC_ENC_UTF8, 1, 0,
-          151, 0, 0, NULL, NULL, 0, 0, 0 },
+          151, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL },
         /* [K60MEAS] W4 — THE SIZE-TERM LADDER, added because K60 names the
          * ladder's blanket "this K is out" catch as a mechanism and NONE of
          * W1-W3 enters the ladder at all (W1/W3 are DFA-engine artifacts,
@@ -1424,7 +1523,7 @@ int main(int argc, char **argv)
         { "W4 (size-term ladder)",
           "((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,8}(){2,3}){1,2}){2,3}",
           PCREC_ENC_BYTE, 0, 0,
-          81, 0, 0, NULL, NULL, 0, 0, 0 },
+          81, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL },
         /* [K155] W6 — THE COMPOUND WALK (review r96 GENFORM-1/CHECK-5): a
          * floor arm beside an end-pinned arm admits the `split` compound
          * row, so nested part compiles run and hand their heap `c_src` to
@@ -1487,7 +1586,13 @@ int main(int argc, char **argv)
         { "W6 (compound split)",   "^abc|x+$",   PCREC_ENC_BYTE, 0, 0,
           504, 1139, 0,
           "the compound row's by-design fallback: a refused part compile "
-          "leaves the plain artifact (compound.c)", NULL, 0, 0, 0 },
+          "leaves the plain artifact (compound.c)", NULL, 0, 0, 0, 0, NULL },
+        /* r304 UNROLL-1, W9: THE PROBE. The caller chose `K`, so after the
+         * size refusal one more attempt runs at `K` = 1 only to learn whether
+         * to name the option. Its landing answered first, and 55 of the 78
+         * allocations read "pattern too large". Floor: half of 78. */
+        { "W9 (the probe at K=1)", W9_NEST, PCREC_ENC_BYTE, 0, PCREC_ENGINE_VM,
+          39, 0, 0, NULL, NULL, 0, 0, 0, 8, "try --unroll=1" },
     };
     const size_t nw = sizeof witnesses / sizeof witnesses[0];
 
@@ -1503,9 +1608,9 @@ int main(int argc, char **argv)
          * optional rows) is docs/testing.md "The setjmp-memory gate". */
         static const Witness w8[] = {
             { "W8a (optional decline, checker-free, state cap)", "[ab]*a[ab]{12}c",
-              PCREC_ENC_BYTE, 0, 0, 10, 0, 0, NULL, NULL, 0, 0, 1 },
+              PCREC_ENC_BYTE, 0, 0, 10, 0, 0, NULL, NULL, 0, 0, 1, 0, NULL },
             { "W8b (optional decline, product, K7 mid-closure)", "",
-              PCREC_ENC_BYTE, 0, 0, 47, 0, 0, NULL, w8_product_run, 0, 0, 1 },
+              PCREC_ENC_BYTE, 0, 0, 47, 0, 0, NULL, w8_product_run, 0, 0, 1, 0, NULL },
         };
         for (size_t i = 0; i < sizeof w8 / sizeof w8[0]; i++) {
             Tally t;
@@ -1535,7 +1640,7 @@ int main(int argc, char **argv)
     {
         static const Witness w7[] = {
             { "W7 control (planted hand-kept strand)", "", PCREC_ENC_BYTE, 0, 0,
-              1, 0, 0, NULL, w7_plant, 1, 0, 0 },
+              1, 0, 0, NULL, w7_plant, 1, 0, 0, 0, NULL },
             W7_ROWS
             /* [K163] F4: W7's LENT window over W6's compound walk. On the
              * pre-F4 tree (C0(d), lane arenabuild) its points were the
@@ -1547,7 +1652,7 @@ int main(int argc, char **argv)
              * this row never sweeps there; S3654 (the copy back AND the
              * refusal neutered) makes it sweep, and it FAILS (r110 B2). */
             { "W7/W6 lent window (compound split)", "^abc|x+$", PCREC_ENC_BYTE, 0, 0,
-              0, 0, 0, NULL, NULL, 0, 1, 0 },
+              0, 0, 0, NULL, NULL, 0, 1, 0, 0, NULL },
         };
         arena_mode = 1;
         for (size_t i = 0; i < sizeof w7 / sizeof w7[0]; i++) {
@@ -1576,7 +1681,7 @@ int main(int argc, char **argv)
     }
 
     /* [W5] single-shot only, see its comment block. */
-    if (whole_run && do_single) w5_run();
+    if (whole_run && do_single) { w5_run(); w9_internal_run(); }
 
     printf("\nchecks passed: %d\n", pass_n);
     printf("checks failed: %d\n", fail_n);

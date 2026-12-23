@@ -674,7 +674,7 @@ static bool rd_alt_disjoint(Ctx *cx, const Ast *a)
             memset(seen, 0, 32);
             /* Pairwise disjointness checked INCREMENTALLY against the union of
              * the branches already seen — the same shape, and for the same
-             * reason, as possessify.c's `funion`/`fconflict` pair. */
+             * reason, as possessify.c's `funion`/`conflict` pair. */
             for (const Ast *t = a;; t = t->l) {
                 const Ast *br_ast = (t->k == A_ALT) ? t->r : t;
                 if (!rd_alt_disjoint(cx, br_ast)) return false;

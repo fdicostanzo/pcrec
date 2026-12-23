@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # tests/bool_ops/run_bool_ops_tests.sh — module `bool-ops`, `A & B` and `A & ~B` ([CHECKERS] U7b; design
 # docs/design/checkers/span_row.md). No program with an `&` compiles yet, so this holds: what the package may not
-# touch while it is off, the plain spellings while it is on, every refusal's whole text, and the anchor resolver.
+# touch while it is off, the plain spellings while it is on, every refusal's whole text, the anchor resolver, and
+# (U7c) the machines built in process.
 #
 # Usage: bash tests/bool_ops/run_bool_ops_tests.sh
 # Env: PCREC, CC, LIBPCREC, SANFLAGS, GENCFLAGS (as every suite), JOBS (parallel refusal cases, default nproc), KEEP=1
@@ -95,11 +96,11 @@ grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | tr '\n' '\0' | xargs -0 -P "$JOBS" -I{
 want_n="$(grep -vc '^#' "$SCRIPT_DIR/refusals.tsv")"
 got_n="$(grep -c '^OK ' "$RES")"
 rows="$(sed -n 's/^OK //p' "$RES" | LC_ALL=C sort -u | tr '\n' ' ')"
-if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 114 ] && [ "$rows" = "1 10 11 12 13 14 2 3 4 5 6 7 8 9 empty tilde " ]; then
+if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 116 ] && [ "$rows" = "1 10 11 12 13 14 2 3 4 5 6 7 8 9 empty tilde " ]; then
     ok "refusals: $got_n texts, whole, over all 14 rows and the two of the grammar"
 else
     grep '^BAD' "$RES" >&2
-    bad "refusals: $got_n of $want_n texts (pinned 114); rows with a passing case: $rows"
+    bad "refusals: $got_n of $want_n texts (pinned 116); rows with a passing case: $rows"
 fi
 # No refusal of an `&` program may offer the VM; row 12 names the option the caller gave.
 if grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | awk -F'\t' '$1 != 12 && $5 ~ /--engine=vm/ { f = 1 } END { exit !f }'; then
@@ -156,6 +157,13 @@ grep -A1 '^FAIL' "$WORKDIR/resolver.out" >&2
 np="$(grep -c '^PASS' "$WORKDIR/resolver.out")"
 if [ "$rc" -eq 0 ] && [ "$np" -eq 48 ]; then ok "resolver: 32 trees, 9 refusals at their anchor, 5 records after the derivation, 2 counted costs"
 else bad "resolver: rc $rc, $np of 48 cases"; fi
+
+# ---- 6. the machines, against libpcre2 and the definition: the slice (the full run is `make test-span-check`) ----
+JOBS="$JOBS" bash "$SCRIPT_DIR/run_span_check.sh" slice >"$WORKDIR/span.out" 2>&1; rc=$?
+cat "$WORKDIR/span.out"
+pass=$((pass + $(grep -c '^PASS: ' "$WORKDIR/span.out")))
+fail=$((fail + $(grep -c '^FAIL: ' "$WORKDIR/span.out")))
+if [ "$rc" -ne 0 ] && ! grep -q '^FAIL: ' "$WORKDIR/span.out"; then bad "span_check: rc $rc and no FAIL line"; fi
 
 echo "checks passed: $pass"
 echo "checks failed: $fail"

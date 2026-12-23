@@ -190,6 +190,7 @@
 #   irlisting                          — added 2026-08-15 ([M4.5c])
 #   gentimeout                         — added 2026-08-15 ([M4.5c fix], D45)
 #   possdiff                           — added 2026-08-16 ([ENG-BREP])
+#   possessify                         — added 2026-12-22 (r299 F5: the exact marks, stamps and self-checks; possdiff sees answers only)
 #   rungdiff                           — added 2026-08-16 ([ENG-BREP] rung-select)
 #   counterkdiff                       — added 2026-08-17 ([ENG-BREP] counter-K)
 #   counterk                           — added 2026-12-22 (K214: the counter rung's own checks)
@@ -2256,7 +2257,14 @@ run_one() {
                     > "$work/boolops.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/boolops.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/boolops.log" | grep -oE '[0-9]+')"
-                score_arm "$work/boolops.log" "$f" "boolops:${f:-ERR}fail/${p:-?}pass"
+                # [r300 F5] no libpcre2: the families were not compared, so
+                # "nothing failed" is no verdict; a red from the parts that
+                # need no oracle still is one.
+                if [ "$f" = 0 ] && grep -q '^SKIP:' "$work/boolops.log"; then
+                    skip_arm boolops no-oracle
+                else
+                    score_arm "$work/boolops.log" "$f" "boolops:${f:-ERR}fail/${p:-?}pass"
+                fi
                 ;;
             callouts)
                 # [INLINE-C] stage 1b — module `callouts`' own arm:
@@ -2967,6 +2975,19 @@ run_one() {
                 p="$(grep -m1 '^possdiff: [0-9]* patterns agreed' "$work/possdiff.log" | grep -oE '[0-9]+' | head -1)"
                 f="$(grep -m1 '^possdiff: [0-9]* patterns agreed' "$work/possdiff.log" | grep -oE '[0-9]+' | sed -n 2p)"
                 score_arm "$work/possdiff.log" "$f" "possdiff:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            possessify)
+                # tests/possessify/run_possessify_tests.sh: the pass's exact
+                # mark counts and arm stamps, its self-checks, the gate model
+                # check. A verdict that is only LOST moves no answer, so
+                # `possdiff` above is green on it (r299 F5: two rows named
+                # this script and ran the other one).
+                PCREC="$pcrec" CC="$CC" \
+                    "${ARMT[@]}" bash "$tree/tests/possessify/run_possessify_tests.sh" \
+                    > "$work/possessify.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/possessify.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/possessify.log" | grep -oE '[0-9]+')"
+                score_arm "$work/possessify.log" "$f" "possessify:${f:-ERR}fail/${p:-?}pass"
                 ;;
             rungdiff)
                 # [ENG-BREP] the REVERSE-DETERMINISTIC rung's differential, and

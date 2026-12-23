@@ -899,13 +899,21 @@ static void chk_map_add(NB *b, int k)
  * copy) reuses its entry: side and polarity are the node's and the build's,
  * so a copy's checker IS the first copy's, and the checker list holds one
  * entry per hosted operand (the size policy's lower bound reads `chks[]`, so
- * it counts them with no formula change). */
+ * it counts them with no formula change).
+ * [CHECKERS] U7c an exact span's START and TEST both ask, so a hit must be
+ * the entry asked for in every field, not only in its key (r296 F7). */
 static int chk_entry(NB *b, const Ast *owner, int operand, Ast *body,
                      ChkSide side, ChkPol pol)
 {
     Nfa *nfa = b->nfa;
     int hit = chk_find(nfa, owner, operand);
-    if (hit >= 0) return hit;
+    if (hit >= 0) {
+        const PcrecChk *c = &nfa->chks[hit];
+        if (c->body != body || (ChkSide)c->side != side || (ChkPol)c->pol != pol)
+            pcrec_ctx_fail(b->cx, 0, "internal error: a checker entry asked for "
+                           "again with another body, side or polarity");
+        return hit;
+    }
     if (nfa->nchk == nfa->chkcap) {
         int ncap = nfa->chkcap ? nfa->chkcap * 2 : 4;
         PcrecChk *nc = pcrec_arena_alloc(&b->cx->arena, (size_t)ncap * sizeof *nc);
@@ -951,6 +959,41 @@ static PCREC_OWN_FRAME Frag nfa_look(NB *b, const Ast *a)
                               a->u.look.behind != b->rev ? CHK_CONSUMED : CHK_UPCOMING,
                               a->u.look.neg ? CHK_HOLDS_OUT : CHK_HOLDS_IN);
     return nfa_chk(b, chk, CHK_CROSS);
+}
+
+/* [CHECKERS] U7c one end of exact span `a`: the node of role `role` over all
+ * its filters' checker entries, made in filter order on the first ask and so
+ * consecutive in the checker list (span_row.md ruling `entry-order`); the
+ * node names the first. O(filters). */
+static Frag nfa_span_end(NB *b, const Ast *a, ChkRole role)
+{
+    const AstSpan *sp = a->u.span;
+    int first = -1;
+    for (int i = 0; i < sp->n; i++) {
+        const int k = chk_entry(b, a, i, sp->f[i].body, CHK_SPAN,
+                                sp->f[i].neg ? CHK_HOLDS_OUT : CHK_HOLDS_IN);
+        if (i == 0) first = k;
+        if (k != first + i)
+            pcrec_ctx_fail(b->cx, 0, "internal error: the checker entries of "
+                           "one '&' node are not consecutive");
+    }
+    return nfa_chk(b, first, role);
+}
+
+/* [CHECKERS] U7c an `A_BOOL` (span_row.md "NFA"). A PRODUCT record: the left
+ * operand between a START and a TEST node, in the order this build READS
+ * them, so a reverse build's START is the span's right edge and its checkers
+ * are the reversed bodies' (`checker_build`). Any other record: the left
+ * operand alone, a superset, recorded as erased. */
+static PCREC_OWN_FRAME Frag nfa_span(NB *b, const Ast *a)
+{
+    if (b->lower->look != NFA_LOOK_PRODUCT) {
+        nfa_erase_by_row(b, a);
+        return compile_ast(b, a->l);
+    }
+    Frag f = nfa_span_end(b, a, CHK_START);
+    f = frag_cat2(b, f, compile_ast(b, a->l));
+    return frag_cat2(b, f, nfa_span_end(b, a, CHK_TEST));
 }
 
 static PCREC_OWN_FRAME Frag nfa_class(NB *b, const Ast *a)
@@ -1279,11 +1322,7 @@ static Frag compile_ast(NB *b, const Ast *a)
                  "internal error: a LINKED subroutine call reached the machine "
                  "builder; a linked call is VM-only and carries no prefilter");
         break;
-    /* [CHECKERS] U7b the left operand alone, the filters erased: a superset,
-     * and recorded as one. The checker pair around it is U7c's. */
-    case A_BOOL:
-        nfa_erase_by_row(b, a);
-        return compile_ast(b, a->l);
+    case A_BOOL: return nfa_span(b, a);
     }
     pcrec_ctx_fail(b->cx, 0, "internal error: bad AST node");
 }

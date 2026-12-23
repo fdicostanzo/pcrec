@@ -2918,7 +2918,7 @@ static int cli_include_block(CliState *st, RxtSource **keep)
 
     char *frag = strndup(v, (size_t)(colon - v));
     char *real = frag ? realpath(frag, NULL) : NULL;
-    const RxtSource *f = real ? pcrec_rxt_frag_by_real(src, real) : NULL;
+    const RxtSource *f = real ? pcrec_rxt_frag_by_real(g, real) : NULL;
     if (!f) {
         cli_err("--include-block: %s is not a file %s's include lines reach",
                 frag ? frag : v, st->files[0]);

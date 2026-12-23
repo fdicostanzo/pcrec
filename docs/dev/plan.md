@@ -609,6 +609,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-13): filed, unscheduled; speed cost only, under the size cap (answers unchanged); measured instance: the island-free artifact WITH the handoff is 412,797 B and fits, yet the handoff is dropped
   next: when scheduled: census the fit_rungs[] firings since S2 (which patterns lose a handoff they could keep); decide the order or a re-add step after drop-islands; measure
   WITNESS (2026-12-13, lossread, window 12-13 pin 8ebbb8813, capability@0.4, ratio = pcrec/engine): wild-datetime-datefinder-alternation: the hybrid prefilter is 1,094,976 B against the 1,000,000 cap (9.5% over, `RX_VM_PREFILTER_WHY "size cap retry, hybrid 1094976 > 1000000"`), so the size ladder drops it and the VM tries ~990 branches serially (rust x9.96, jit x2.2). Suggestion 4 option (a): make the hybrid fit or drop the prefilter last; changes a documented limit (limits section 8.5 para 4) so a spec hunk (D80); only if the owner treats the 1 MB default as movable. tailcomp measured pcrec's own nocaps DFA arm at x0.36 of rust there. Not scheduled. docs/dev/lanes/lossread_report.md.
+- [POSS-PASS-TAILS] STATE:not-started — the possessify pass: two unseen errors, its step counter, one factor, one special case
+  filed: 2026-12-23 main, from review r302 (F5 the last two, F6, F7's code half, F10)
+  status (2026-12-23): nothing answers wrongly. (1) two one-line errors go unseen; (2) hash probes are not charged, and a lost charge leaves section 1h green; (3) each quantifier reads gates x end positions; (4) the "no gate in it" shortcut (`PCont.flat`, `first`, `Pss.gates`) repeats the node's summary
+  next: with the next change to src/opt/possessify.c. (4) first, it deletes code: 0 of 6,631 patterns moved without it, at +0.2 to 0.3 % on two nests; (3) by valuing the gates against the union of the end classes; then witnesses for (1) and (2)
+  refs: docs/dev/reviews/2026-12-22-r302-possquadfix-code.md; K206; [POSS-CTX-TABLE]
+- [ALTNF-SAMEPTR] STATE:not-started — no test sees a duplicate of a widened class folded instead of dropped
+  filed: 2026-12-23 main, from review r303 FOLD-4 (its other half has its witness since lane stackfix)
+  status (2026-12-23): planted, the error moves 2 of 2,500 random alternations, in bytes only; lane stackfix found no short witness
+  next: shrink one of the two moving lists of the r303 generator into tests/altcls/altnf_rules.rxt with a sabotage row, when src/opt/altnf.c is next changed; drop the row if the comparison in `anf_same_at` goes away
+  refs: docs/dev/reviews/2026-12-22-r303-classfold-code.md; K211
 - [N2-FLOOR-DRIFT] STATE:not-started — three kit row floors stand above what the full census counts on main
   filed: 2026-12-23 main, from the full N2 census of a10e87d3b (KEEP's base)
   status (2026-12-23): `arms ofsskip` chosen 46,684 against floor 50,493; `arms pf_memchr_bounded` 15,798 against 25,484; `fn vrun-w32` 0 against 70. The first two floors date from 2026-10-07 (4e081f782); the census is opt-in, so nothing went red. Four stale `reason` cells (PD, fn-every-pos, PC1, PC2) go with it

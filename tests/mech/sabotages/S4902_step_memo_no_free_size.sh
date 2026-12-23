@@ -10,5 +10,5 @@ SAB_DESC="the step memo may only be as large as a share of the machine's own lis
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4902."
 SAB_REACH_POP="tests/resource/run_resource_tests.sh|^subset_case |5"
 SAB_COUNT=1
-SAB_BEFORE='    return cap <= STEP_MEMO_FREE || cap <= d->stored / STEP_MEMO_SHARE;'
-SAB_AFTER='    return cap <= d->stored / STEP_MEMO_SHARE;   /* SABOTAGE S4902: no size is free */'
+SAB_BEFORE='    return cap <= MEMO_FREE || cap <= held / MEMO_SHARE;'
+SAB_AFTER='    return cap <= held / MEMO_SHARE;   /* SABOTAGE S4902: no size is free */'

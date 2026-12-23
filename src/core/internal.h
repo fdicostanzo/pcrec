@@ -2908,26 +2908,33 @@ typedef enum {
     N_ACCEPT,
     /* [CHECKERS] U2 a CHECKER ROW's node (docs/design/checkers/checkers.md §3.1),
      * goto t1: epsilon-like, it consumes nothing. `chk` indexes the build's
-     * checker list, `side` says which text the checker reads relative to
-     * THIS machine's direction (consumed: a lookbehind forward, a lookahead
-     * reverse; upcoming: the other two, the one place direction appears in
-     * the NFA, as `sides_of` is for N_CTX), `pol` whether the node holds
-     * when the checker accepts or when it does not. (U2 later stage:) built
-     * only by a lookaround whose lowering row hosts it as checker components,
-     * in a build whose record says `look = PRODUCT` (`NfaLower`); no writer
-     * exists at stage A, so every build holds none. Placed last so no earlier kind's value moves. */
+     * checker list; the entry's `side` says which text the checker reads
+     * relative to THIS machine's direction (consumed: a lookbehind forward, a
+     * lookahead reverse; upcoming: the other two, the one place direction
+     * appears in the NFA, as `sides_of` is for N_CTX; span: the stretch
+     * between two of these nodes, in either direction), its `pol` whether the
+     * node holds when the checker accepts or when it does not. `role` says
+     * which end of a span the node is (`ChkRole`). Built only in a build whose
+     * record says `look = PRODUCT` (`NfaLower`): one per lookaround whose
+     * lowering row hosts it as checker components, two per lowered copy of an
+     * `A_BOOL` ([CHECKERS] U7c, `nfa_span`). Placed last so no earlier kind's
+     * value moves. */
     N_CHK
 } NKind;
 
 /* [CHECKERS] U2 an `N_CHK`'s side and polarity (checkers.md §3.1). */
-typedef enum { CHK_CONSUMED, CHK_UPCOMING } ChkSide;
+/* [CHECKERS] U7c SPAN: the checker of an exact span's filter (`A & B`), read
+ * over the stretch between its START and TEST nodes, so it has neither a
+ * consumed nor an upcoming side and means the same in both directions. */
+typedef enum { CHK_CONSUMED, CHK_UPCOMING, CHK_SPAN } ChkSide;
 typedef enum { CHK_HOLDS_IN, CHK_HOLDS_OUT } ChkPol;
 
 /* [CHECKERS] U7a an `N_CHK`'s ROLE (span_row.md "The mechanism"): the one
  * node a lookaround lowers to, where its checker is read or its obligation
  * added (CROSS, zero), or one end of an exact span: START adds the checkers
- * of one owning node, TEST judges them. The span roles have no writer before
- * U7c; `pcrec_build_dfa`'s entry scan refuses them. */
+ * of one owning node, TEST judges them. A span role stands exactly on a
+ * CHK_SPAN entry (`pcrec_build_dfa`'s entry scan holds it), and `chk` is then
+ * the FIRST of the owner's `AstSpan.n` consecutive entries. */
 typedef enum { CHK_CROSS, CHK_START, CHK_TEST } ChkRole;
 
 /* [CHECKERS] U2 the CASE MARK of a class edge (checkers.md §5.1): where
@@ -4601,6 +4608,12 @@ typedef struct {
      * work. Bit 4 (0x10) — kept in step with emit_vm.c's `vm_rung_bit[]` by
      * the same contract `<PREFIX>_VM_RUNGS`'s own block states. */
     unsigned vm_rungs;
+    /* K207 what a size refusal of this VM attempt asks of the count pass, set
+     * by `vm_plan` before its first refusal. `vm_unroll_helps`: some repeat
+     * would be written in fewer copies at `K` = 1, the fewest any factor gives.
+     * `vm_nodes_fit`: no limit but the two byte limits is known to be crossed,
+     * so raising those would let this attempt ship. */
+    bool vm_unroll_helps, vm_nodes_fit;
     /* [ART-SIZE] THE ARTIFACT'S DECLARED CAPACITY, published for the size
      * term's ladder the same way and for a sharper reason than the two above.
      * These are the exact values `rx_info`'s `.frame_capacity` and
@@ -4885,6 +4898,26 @@ typedef struct PendingRef {
 
 typedef struct PcrecFrame PcrecFrame;
 
+/* K207 WHICH LIMIT refused an attempt for its size, and by how much: the facts
+ * of the one diagnostic, kept so that `compile_driver` can write it again at
+ * the end of the compile with the advice that is then known to help. EVERY
+ * refusal a smaller unroll factor could avoid records one. */
+typedef enum {
+    SIZE_REF_NONE = 0,
+    SIZE_REF_CODE,       /* PCREC_MAX_VM_EMIT_CODE_BYTES */
+    SIZE_REF_SOURCE,     /* PCREC_MAX_EMIT_BYTES */
+    SIZE_REF_NODES,      /* PCREC_MAX_VM_NODES */
+    SIZE_REF_PRODUCT,    /* PCREC_MAX_VM_REPLICATION_PRODUCT */
+    SIZE_REF_COPIES,     /* PCREC_MAX_VM_REPEAT_COPIES */
+    SIZE_REF_SLOTS       /* the save slots of inlined calls, `VM_SLOTS_MOST` */
+} SizeRefKind;
+typedef struct {
+    SizeRefKind        kind;
+    bool               stopped;      /* `n` is a lower bound */
+    bool               code, source; /* the byte limits to raise, for the first two kinds */
+    unsigned long long n, cap;
+} SizeRefusal;
+
 struct Ctx {
     Arena                arena;
     /* [XARCH-DEV] U3 the compile's one CPU target, derived once per attempt
@@ -4991,8 +5024,7 @@ struct Ctx {
      * the emitter's own event stream instead of from a second walk. */
     bool                 want_ir;
     /* [ENG-BREP] the possessification pass's own census, set by
-     * pcrec_possessify on every call (SET, not accumulated, so the fixpoint's
-     * second round reports the final state rather than double-counting).
+     * pcrec_possessify on every call (SET, not accumulated).
      * `poss_total` counts A_REP nodes in the SOURCE tree, which is the only
      * quantifier population comparable with eng_brep_design.md §2.6's — the
      * emitter's rung marks count a replicated body's copies once EACH, so a
@@ -5052,6 +5084,13 @@ struct Ctx {
      * RATIO row (a deterministic operation count in place of a CPU ratio);
      * gates nothing. A read that bypassed `slot_live` would not count. */
     long long            chk_reads;
+    /* [CHECKERS] r300 F2 what the payload edits cost (src/ir/dfa.c `pay_edit`):
+     * the members walked by the edits made and not remembered, summed over the
+     * compile, the members put in one at a time (`obl_insert`), and the most
+     * edits one machine remembered. Instruments, read by
+     * tests/bool_ops/span_check.c's `edits` pins; they gate nothing. */
+    long long            pay_cells, pay_inserts;
+    int                  pay_kept;
     /* [OPT-RETRY-REUSE] The compile's machine memo (src/opt/dfamemo.c),
      * owned by `compile_driver` and lent to every attempt; NULL = none, and
      * `pcrec_build_min_dfa` then builds exactly as the two calls it wraps. */
@@ -5196,6 +5235,7 @@ struct Ctx {
     unsigned long long   size_stop_code, size_stop_total;
     bool                 size_stopped, size_stopped_nodes, size_rung_past_nodes;
     bool                 size_ask_nodes;
+    SizeRefusal          size_ref;          /* K207: what the final diagnostic says */
 #ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_driver) */
     bool                 size_floor_asked, size_floor_handoff;
     unsigned long long   size_floor_max, size_floor_total_max;
@@ -5424,6 +5464,11 @@ struct Ctx {
      * above already have this shape; this field is the same idiom applied
      * to `pcrec_ctx_nomem`'s own arrival. */
     bool                 failed_nomem;
+    /* This arrival is an internal error (`pcrec_ctx_fail` reads it off the
+     * text): the other failure that says nothing about the pattern, per
+     * arrival by the same memset. Both are read at one place, the top of
+     * `compile_driver`'s landing (`FIT_L_BROKEN`). */
+    bool                 failed_internal;
     /* [ARENA-SCOPES] D-7 THE LENT CHANNEL ([K163]): true while a nested part
      * compile runs under this Ctx (`pcrec_ctx_lend`/`pcrec_ctx_unlend`,
      * compound.c `walk_part` only), and the uses of this Ctx's error channel
@@ -5721,6 +5766,13 @@ bool pcrec_size_past_stop(const Ctx *cx, unsigned long long code);
  * `PCREC_MAX_VM_NODES`: a SIZE refusal, so the unroll ladder and the size rows
  * answer it (docs/spec/limits.md §8.4). */
 void pcrec_size_stop_nodes(Ctx *cx, long long nodes) __attribute__((noreturn));
+
+/* Refuses this attempt because its plan already counts `n` of what `kind`
+ * names (`SIZE_REF_PRODUCT`, `_COPIES`, `_SLOTS`), past that kind's limit. A
+ * smaller unroll factor may still fit, so the ladder is asked (K207). `pos` is
+ * the diagnostic's pattern offset. */
+void pcrec_size_stop_count(Ctx *cx, SizeRefKind kind, long long n, size_t pos)
+    __attribute__((noreturn));
 
 /* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers/checkers.md §3.11, "The
  * ONE decline exit"; decisions.md D109 addendum, which quotes the owner's
@@ -6652,10 +6704,12 @@ static inline bool pcrec_look_product_bearing(const Ctx *cx)
 }
 /* [CHECKERS] U7a DOES THE ATTEMPT BEAR ANY CHECKER: the WIDER question, built
  * on the budgeted one so that a construct added here (the exact span) leaves
- * the budget alone. Lookarounds are the only such construct today. */
+ * the budget alone: a lookaround product, or an `&` (`Ctx.span`). It has NO
+ * READER yet (r300 F7), so nothing tests it: U7d brings the first one and
+ * plants the `&` clause (span_row.md, U7d's row). */
 static inline bool pcrec_checker_bearing(const Ctx *cx)
 {
-    return pcrec_look_product_bearing(cx);
+    return pcrec_look_product_bearing(cx) || (cx->span && cx->product.dfa);
 }
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
@@ -8558,12 +8612,12 @@ typedef struct {
      * `pin` the `sha256 <hex64>` value as written (either case), or NULL
      * for an unpinned line; `written` the whole value as written, path and
      * pin, which is what `--list-source` reports (the row's `value` stays
-     * the path the resolver reads). `digest` is an `include` row's
-     * fragment's SHA-256 over the bytes its parse read (the reach graph's
-     * edge; NULL when the fragment was not read: a cycle). */
+     * the path the resolver reads). `file` is the source an `include` row
+     * names: a fragment, or the entry file itself on a line that includes it
+     * back. */
     const char *pin;
     const char *written;
-    const char *digest;
+    struct RxtSource *file;
 } RxtRow;
 
 /* [DD-13b.W23.4] THE FOUR `#section` RECORD TYPES (format_design §2.24).
@@ -8684,11 +8738,30 @@ typedef struct {
     const char         *prov_source, *prov_bytes, *prov_fidelity;
 } RxtFindBlock;
 
+/* A string-keyed index, arena-owned: a key's bytes (borrowed, not
+ * NUL-terminated) to one `size_t`. Open addressing over FNV-1a, at most half
+ * full, so `get` and `add` cost O(key length) expected. Zero-initialised is
+ * empty. Defined in src/parse/rxt_source.c. */
+typedef struct { const char *key; size_t len, val; } PcrecNameSlot;
+typedef struct { PcrecNameSlot *slot; size_t cap, n; } PcrecNames;
+/* The value under `key`, or SIZE_MAX; `probes`, when not NULL, gains the
+ * number of slots inspected (the composer's work record). */
+size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len,
+                       size_t *probes);
+/* Inserts `val` unless `key` is present; returns the value now stored. */
+size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
+                       size_t val);
+
 typedef struct RxtSource RxtSource;
+typedef struct RxtFrags RxtFrags;
 struct RxtSource {
     const char *path;
     RxtRow     *rows;
     size_t      nrows, rowcap;
+    /* Row index by name, one namespace each: named blocks, `config`s, target
+     * prefixes. The parser adds a row when it names it. */
+    PcrecNames  block_rows, config_rows, target_rows;
+    PcrecNames  include_rows;   /* by the included file's real path */
     /* [DD-13b.W23.4] the four `#section` arrays, growable exactly as `rows`
      * is (see `row_push`'s own shape) and arena-owned with it. */
     RxtProv    *provs;    size_t nprovs,    provcap;
@@ -8713,13 +8786,20 @@ struct RxtSource {
      * of them. Freed recursively by `pcrec_rxt_source_free`. */
     RxtSource **kids;
     size_t      nkids, kidcap;
-    /* [INLINE-C] stage 3 the `include` fragments this parse READ (one
-     * `RxtSource` per `include` row that was read, owned here and freed
-     * with this source), so a fragment's blocks, its digest and its own
-     * `include` rows all come from the one read whose digest the pin is
-     * checked against (inline_c.md §5.5: one read). */
-    RxtSource **frags;
-    size_t      nfrags, fragcap;
+    /* [INLINE-C] stage 3 the `include` fragments read for this file, each
+     * once (src/parse/rxt_source.c), so a fragment's blocks, its digest and
+     * its own `include` rows all come from the one read whose digest the pin
+     * is checked against (inline_c.md §5.5: one read). Owned here; NULL in a
+     * fragment and in a `lib` file sharing another file's set. */
+    RxtFrags    *frags;
+    bool         failed;       /* its own lines refused; a fragment only */
+    pcrec_error *refusal;      /* that refusal, when it refuses the entry */
+    const char  *real;         /* its real path, once in a reach graph */
+    const struct RxtReach *walked;   /* the reach graph holding its lines */
+    /* the walk in progress over the files: the one this was reached from and
+     * the next row to look at. One walk runs at a time. */
+    RxtSource   *up;
+    size_t       cur;
     /* [INLINE-C] stage 3 SHA-256 of this file's bytes exactly as the parse
      * read them, 64 lowercase hex digits; "" in buffer mode. */
     char        sha256[65];
@@ -8830,7 +8910,8 @@ typedef struct {
     const char *kind;        /* "include" | "lib" */
     const char *pin;         /* as written, or NULL: an unpinned line */
     const char *to, *to_real;
-    const char *digest;      /* NULL: the target was not read (a cycle) */
+    const char *digest;      /* NULL: the target's own lines refused */
+    const struct RxtSource *file;   /* an `include` line's file, or NULL */
 } RxtReachEdge;
 
 typedef struct RxtReach {
@@ -8857,13 +8938,18 @@ const RxtReachEdge *pcrec_rxt_reach_unpinned(const RxtReach *g,
  * length; 0 for the root itself. */
 size_t pcrec_rxt_reach_chain(const RxtReach *g, const char *real,
                              const RxtReachEdge **path, size_t max);
-/* The fragment `real` among the sources `src`'s parse read, or NULL. */
-const RxtSource *pcrec_rxt_frag_by_real(const RxtSource *src,
-                                        const char *real);
+/* The fragment `real` that `g`'s `include` lines reach, or NULL. */
+const RxtSource *pcrec_rxt_frag_by_real(const RxtReach *g, const char *real);
 
 typedef struct RxtDefs {
     const RxtDef *v;
     size_t        n;
+    /* A call's identifier (a definition's name through
+     * `pcrec_rxt_prefix_from_name`) to the FIRST index in `v` deriving it;
+     * `next_same[i]` is the next index deriving the same one as `v[i]`, or
+     * SIZE_MAX. Built once, when the closure is. */
+    PcrecNames    by_ident;
+    size_t       *next_same;
     /* [INLINE-C] stage 3 the closure's reach graph (includes and libs),
      * verified at resolve: what the code port asks whether a definition's
      * file is reached through pins only. */
@@ -9842,13 +9928,12 @@ void pcrec_select_engine(Ctx *cx, Ast *root);        /* src/opt/select_engine.c 
  * frames, it MAKES the quantifier one that needs none, by setting Ast.u.rep.possessive
  * for src/gen/emit_vm.c to act on.
  *
- * Returns the number of quantifiers it newly marked, which is what makes it
- * MONOTONE and lets a caller drive it to a fixpoint: a second call over the
- * same tree marks nothing and returns 0.
+ * ONE CALL IS THE WHOLE PASS: no verdict reads a mark, so a second call over
+ * the same tree would mark nothing.
  *
  * Runs only for a VM artifact and only when the pass is allowed — see the call
  * site in pcrec_select_engine, which owns both conditions. */
-int  pcrec_possessify(Ctx *cx, Ast *root);           /* src/opt/possessify.c */
+void pcrec_possessify(Ctx *cx, Ast *root);           /* src/opt/possessify.c */
 
 /* §2.2's "X admits a unique iteration" — (U1) one-unambiguous, (U2)
  * prefix-free, and non-nullable, decided on the body's position (Glushkov)
@@ -9878,11 +9963,8 @@ bool  pcrec_uniq_iteration(void *scratch, const Ast *body, const char **why);
  * refutation of a simpler rule somebody believed), so the discharge asks
  * possessify rather than re-deriving anything.
  *
- * ONE PASS IS EXACT, not an approximation of the fixpoint `run_possessify`
- * drives: the fixpoint exists because `pcrec_possessify` reports how many
- * quantifiers it NEWLY marked and a caller wants that to reach zero, but the
- * verdict itself reads no `possessive` field anywhere (P9), so round two marks
- * nothing new and this survey sees exactly what the fixpoint would. */
+ * It sees exactly what the marking pass would: the verdict itself reads no
+ * `possessive` field anywhere (P9). */
 void  pcrec_poss_survey(Ctx *cx, Ast *root,
                         void (*fn)(void *user, Ast *rep), void *user);
 
@@ -10010,9 +10092,8 @@ bool pcrec_ast_stamped_by(const Ast *a, const RegRow *row);  /* src/opt/atomic.c
  * RECOVERABLY FROM THE RIGHT, by setting Ast.u.rep.revbody to the body's reversed
  * AST. The emitter then owes it ONE body copy instead of `rmax` of them.
  *
- * Not monotone in possessify's sense and not a fixpoint: the verdict depends
- * only on the body's own shape and its nesting, so one walk decides every
- * quantifier. Returns how many it marked, for the census line.
+ * One walk decides every quantifier: the verdict depends only on the body's
+ * own shape and its nesting. Returns how many it marked, for the census line.
  *
  * Runs only for a VM artifact and only when the rung is allowed — same call
  * site and same reasoning as pcrec_possessify. */

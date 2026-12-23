@@ -308,7 +308,10 @@ static void co_seal_hit(void *ud, Ast *grp)
  * every check site passing (a site in the follow is opaque to the survey, as
  * `\b` is, and the question is about the pattern, not the callee). Rewrites
  * `c` and the check sites in place for the survey and restores them before
- * returning, so the tree the later passes read is the one written. */
+ * returning, so the tree the later passes read is the one written. ONE SURVEY
+ * OF THE WHOLE TREE PER CALL: quadratic in the number of sites under
+ * `--emit-ir`, which asks at every one; a compile stops at the first site it
+ * refuses (r299 F13, accepted for a listing). */
 static bool co_seal_same(CoWalk *w, Ast *c)
 {
     if (c->k == A_LOOK)

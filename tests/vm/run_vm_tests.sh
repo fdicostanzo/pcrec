@@ -562,8 +562,11 @@ else
     bad "[K22] the depth-15 tower was refused even with the emitted-size caps raised; the product guard is wider than PCREC_MAX_VM_NODES, which its soundness argument says it cannot be"
 fi
 rm -f "$WORKDIR/k22.c"
+# The guard is asked at the default unroll factor, written out: a smaller factor
+# copies nothing here, so the plain compile ships at K=1 (K207; its own cells
+# are tests/codegen/run_size_term.sh 3d).
 for k22d in 30 40; do
-    out="$("$TIMEOUT_BIN" 5 "$PCREC" -p rx --engine=vm -o "$WORKDIR/k22.c" \
+    out="$("$TIMEOUT_BIN" 5 "$PCREC" -p rx --engine=vm --unroll=8 -o "$WORKDIR/k22.c" \
            --pattern "$(k22_tower "$k22d")" 2>&1)"; rc=$?
     if [ "$rc" -eq 0 ]; then
         bad "[K22] a depth-$k22d nested-{0,2} tower COMPILED; it replicates its body 2^$k22d times"
@@ -579,6 +582,12 @@ if [ -f "$WORKDIR/k22.c" ]; then
     bad "[K22] the refused tower still wrote an output file"
 else
     ok "[K22] ...and wrote no output file"
+fi
+if "$TIMEOUT_BIN" 5 "$PCREC" -p rx --engine=vm -o "$WORKDIR/k22u.c" --pattern "$(k22_tower 40)" >/dev/null 2>&1 \
+        && grep -q '^#define RX_UNROLL_K 1$' "$WORKDIR/k22u.c"; then
+    ok "[K22] the depth-40 tower ships at K=1 when the factor is the compiler's (K207)"
+else
+    bad "[K22] the depth-40 tower does not ship at K=1 by default, though --unroll=1 copies nothing"
 fi
 
 # ---- 3. the engine-selection surface ------------------------------------

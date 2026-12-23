@@ -114,6 +114,7 @@ PCREC_MAX_VM_REPLICATION_PRODUCT
 PCREC_DEFAULT_UNROLL_K
 PCREC_MAX_POSSESS_POSITIONS
 PCREC_MAX_POSS_REF_DEPTH
+PCREC_MAX_POSS_GATES
 PCREC_MAX_REVDET_BODY_GROUPS
 PCREC_MAX_ALTCLS_FACTOR_DEPTH
 PCREC_MAX_REPEAT
@@ -182,8 +183,8 @@ RXT_FROM_NEST_MAX
 EOF
 )"
 
-if [ "$n" -eq 83 ] && [ "$NAMES" = "$EXPECT_NAMES" ]; then   # 83 at [CHECKERS] U3 step 3 (PCREC_MAX_LOOKAROUND_DFA_CELLS, the lookaround DFA's cells budget, D206); 82 at [COVER-CAP] stage 2 (PCREC_DEFAULT_WINDOW_SEARCH_WIDTH, cover_cap.md §11.2); 81 at [COVER-CAP] stage 1 (the span slice's subset budget retired with the slice, cover_cap.md §3.1); 82 at R-38 K38-2 (PCREC_MAX_REQ_RUN_EMIT retired, span_runs_sheet.md §4.3; restored to the count by lane k382m); 82 at the [RUN-POS-SET] catch-up merge (lane altcatch): both sides took 78 -> 80 with different rows, git kept the shared LA_* pair once; 84 at [UCP] U3 (PCREC_MAX_CHAR_STEP_SETS, PCREC_MAX_CHAR_STEP_ATOMS); 83 at review r4 ucpu3 RULES-9 (PCREC_UCP_NARROW_MAX_INTERVALS retired: every UCP set compiles, the knee routed nothing)
-    ok "[count] --list-limits reports all 83 named rows, exactly the manifest this script carries"
+if [ "$n" -eq 84 ] && [ "$NAMES" = "$EXPECT_NAMES" ]; then   # 84 at K206 (PCREC_MAX_POSS_GATES); 83 at [CHECKERS] U3 step 3 (PCREC_MAX_LOOKAROUND_DFA_CELLS, the lookaround DFA's cells budget, D206); 82 at [COVER-CAP] stage 2 (PCREC_DEFAULT_WINDOW_SEARCH_WIDTH, cover_cap.md §11.2); 81 at [COVER-CAP] stage 1 (the span slice's subset budget retired with the slice, cover_cap.md §3.1); 82 at R-38 K38-2 (PCREC_MAX_REQ_RUN_EMIT retired, span_runs_sheet.md §4.3; restored to the count by lane k382m); 82 at the [RUN-POS-SET] catch-up merge (lane altcatch): both sides took 78 -> 80 with different rows, git kept the shared LA_* pair once; 84 at [UCP] U3 (PCREC_MAX_CHAR_STEP_SETS, PCREC_MAX_CHAR_STEP_ATOMS); 83 at review r4 ucpu3 RULES-9 (PCREC_UCP_NARROW_MAX_INTERVALS retired: every UCP set compiles, the knee routed nothing)
+    ok "[count] --list-limits reports all 84 named rows, exactly the manifest this script carries"
 else
     bad "[count] --list-limits reports $n row(s); manifest mismatch — a row was added, removed or renamed. Diff:"
     diff <(printf '%s\n' "$EXPECT_NAMES") <(printf '%s\n' "$NAMES") >&2 || true
@@ -334,9 +335,6 @@ done <<< "$anchored"
 #     argument at the constant ("the arithmetic must be right where nobody
 #     is watching"); unreachable on anything pcrec compiles today, and not
 #     a bound on what pcrec accepts/rejects/promises
-#   SELECT_MAX_ROUNDS (select_engine.c) — a bounded-loop iteration cap with a
-#     from-day-one-bound argument at the loop itself (src/core/NOTES.md's
-#     [SEL-1] section), not a value a pattern can be measured against
 #   PCREC_WSTMT_POS, PCREC_WSTMT_REACH (src/gen/memfn_sites.h, [COVER-CAP]
 #     stage 2) -- pcrec's construction bounds on its non-cover window
 #     statements, a seam invariant between pcrec and the memfn kit asserted
@@ -383,10 +381,12 @@ done <<< "$anchored"
 #     `_DEFAULT`/`_NONE` budget pairs, which are 0/-1 request codes meaning
 #     "use the compiled-in default" / "no budget"; the real defaults are
 #     VM_DEFAULT_STEP_BUDGET / VM_DEFAULT_WORK_BUDGET, both IN the table
-#   THE STEP MEMO'S SIZE (dfa.c): STEP_MEMO_SHARE, its share of the elements a
-#     machine's states hold, and STEP_MEMO_FREE, the size always allowed. They
-#     move compile time and memory; neither the machine nor what the element
-#     budgets are charged reads them, so no outcome does
+#   THE MEMOS' SIZE (dfa.c, the step memo and the payload edits): MEMO_SHARE,
+#     a memo's share of the elements its machine holds, and MEMO_FREE, the size
+#     always allowed. They move compile time and memory; neither the machine
+#     nor what the element budgets are charged reads them, so no outcome does
+#   THE PAYLOAD-EDIT MEMO (dfa.c): PAY_EDIT_MIN, the members from which a step
+#     is remembered. The same kind: compile time and memory, no outcome
 #   SCHEMA VERSIONS: PCREC_RXT_WAVE_BUILT (internal.h),
 #     PCREC_ARTIFACT_ABI (emit_dfa.c, [EMIT-VERB] rider, D112 item 2 — the
 #     emitted artifact's abi digit, one value shared by the two sites that
@@ -394,6 +394,8 @@ done <<< "$anchored"
 #     own initializer)
 #   THE FOURTH KIND — CARDINALITIES AND ORDINALS whose enum the (ii) rule
 #     re-armed: VM_NRUNG (how many rungs exist, i.e. an array's length),
+#     PAGE_SLOTS (src/gen/clskit.c, K212: a hash table's length, twice the
+#     2 * max_k = 128 masks one section can put in it; it refuses nothing),
 #     SDR_NONE/SDR_NO_ANCHORED/SDR_NO_PREMUL/SDR_NO_PREFILTER/SDR_MAX (the drop
 #     ladder's rung ordinals plus its own highest-rung marker, which is what makes the enum
 #     non-ordinal), TRIE_ENABLED (a 0/1 BUILD SWITCH, not a magnitude), and
@@ -616,7 +618,6 @@ VM_MAX_STRIDE
 VM_FAST_TIER_BYTES
 VM_FAST_TIER_MIN
 VM_MRL_DYN_MAX
-SELECT_MAX_ROUNDS
 PCREC_WSTMT_POS
 PCREC_WSTMT_REACH
 PCREC_LC_MAX_BACK
@@ -627,8 +628,10 @@ ANF_PASS_READS
 ANF_COUNTS_PER_READ"
 
 NONLIMIT_ALLOWLIST="PREMUL_DEAD
-STEP_MEMO_SHARE
-STEP_MEMO_FREE
+PAGE_SLOTS
+MEMO_SHARE
+MEMO_FREE
+PAY_EDIT_MIN
 REG_SEL_ANY
 PCREC_DFA_DEAD
 ISL_SET_NONE

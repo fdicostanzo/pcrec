@@ -104,7 +104,7 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
 ## Files entry: possessify.c
 
 - possessify.c — [ENG-BREP] POSSESSIFICATION (eng_brep_design.md §2, D47.1): marks
-  `A_REP` needing no resume frames; monotone; returns newly-marked count. Verdict is
+  `A_REP` needing no resume frames; one call settles it (no verdict reads a mark). Verdict is
   FIRST/FOLLOW disjoint + non-nullable + unique iteration (U1)/(U2) + lazy-only
   conjunct (every conjunct is a paid refutation: read the header). `pcrec_poss_survey`
   is the SAME verdict as a query. `A_ATOMIC` is transparent in `first_of`/`gk_build`,
@@ -114,8 +114,18 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
   and B (`A_BREF` FIRST via `first_eval`'s `text` reading); `Ctx.poss_arms` stamp
   `<PREFIX>_VM_POSS_ARMS`; deny bits `-fno-poss-ctx-follow`/`-fno-poss-bref-first`;
   [DD-11.5] `pcrec_poss_ctx_admits` never narrows a row reading an absent side.
+  COST (K206, K210): the walk is one visit per node. FIRST, a reference's fold and a
+  summary are kept on the node (`NodeRec`), so a nest asks them once and not once per
+  level; a nest's automaton is settled inside out (`P->hard`), so only a body still
+  unambiguous (256 positions at most) is built again per level, and that is the one
+  nodes-times-depth term. Call contexts are one walk plus `cc_solve` over their
+  dependency graph. Gates are interned and their lists shared and bounded
+  (`PCREC_MAX_POSS_GATES`): one list read per node and link, one per quantifier.
+  A new value asked of a subtree goes in `NodeRec`. A new arm that makes a
+  context must say what of it still reads the enclosing one (`P->dep`, saved and
+  restored); a new kind that is a gate goes in `pss_is_gate`.
   Exports `pcrec_uniq_scratch`/`pcrec_uniq_iteration`. Tests tests/possessify/;
-  sabotage S45-S49, S84, S560-S565, S586-S588, S601-S604, S612.
+  sabotage S45-S49, S84, S560-S565, S586-S588, S601-S604, S612, S4971-S4980, S5033-S5040.
 
 ## minimize.c (moved from CLAUDE.md at [DFA-MIN-FAST] B2, lane minbuild, 2026-12-01)
 
@@ -220,6 +230,9 @@ that live here because an error in them is silent (wrong answers, no warning).
   classes share one record per call (`AnfCls`, a tree on the hash's bits), so
   branches compare by pointer (K203); a branch a fold made equal to an earlier one
   is dropped where they meet, or they would be compared whole in every sweep.
+  A class a fold widens is ONE growing set (`AnfGrow`), hashed once at the end of
+  a pass and published to its node once at the end of the merge (K211); an
+  alternation's head is united in halves. Rows S5022-S5025, S5028.
 - callgraph.c — [DD-14] THE CALL GRAPH: which groups are called, what they reach;
   sole writer of `.body`; one loop `cg_loop` (SCCs): `minw`, `cwmax`, the group
   table (`pcrec_group_table`); publishes `nonnullable` off `minw` ([K69],

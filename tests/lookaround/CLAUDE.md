@@ -10,6 +10,7 @@ editing here: read NOTES.md first (binding rules: a block python cannot verify i
 - captures.rxt — polarity/outcome combinations with `g` lines (retention, undo, discard).
 - card_decline_cost.sh — U3 step 3's opt-in compile-pin card: declined vs today's instructions per pin.
 - decline_witnesses.py — the one reader of the `decline_rows[]` witness column, for run_product_emit.sh.
+- edit_memo.rxt / edit_memo.gen.py — ten lookaheads pending at once: the answers of the remembered payload edits (libpcre2-generated).
 - expand_corpus.py / run_expansion_diff.sh — the substitution driver (wave E2).
 - gated.rxt — the module gate and the `built` column, cell by cell.
 - gen_corpus.py — the generator, exists for the `# pcre2-only` marking.

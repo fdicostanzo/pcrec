@@ -1345,6 +1345,13 @@ run), 2 = a harness error (a unit raised; the findings row names promise, patter
 10.46 (`lib.ORACLE_VERSION`), the version the cells were verified against. `summary.txt` also records how many P9 size-band VM
 answer cells were a give-up (allowed per subject; no floor until the extract states one).
 
+## `make test-span-check` ([CHECKERS] U7c, 2026-12-22) — OPT-IN
+
+The machines of 26,781 programs with `&` and `&~`, built in process (no such program compiles yet), against libpcre2 (each filter through a
+callout) and the design model's Python definition. Eleven families, one pinned count line each (`tests/bool_ops/span_counts.tsv`), then the
+same work one job at a time, whose lines must be equal. `JOBS` sets the workers (default: every core). About 3 minutes at 3 jobs. `make test` runs
+one program in 13 of it, inside `test-bool-ops`. Without libpcre2 it says SKIP. Run it after a change to the checker product in `src/ir/dfa.c`.
+
 ## The atomic landing gate ([M6.4.4], 2026-08-22) — OPT-IN, and its archived result
 
 `tests/codegen/run_atomic_identity.sh` is module `atomic-groups`' byte-identity
@@ -3036,6 +3043,10 @@ shapes, chosen by invocation count:
   Exit **124** = run timeout, **122** = memory kill, both checked EXACTLY
   (139 is a crash, 137 an external OOM-kill; calling either a timeout sends
   the reader hunting a slow box instead of a bug).
+  A run of the COMPILER has the same ceiling under its own name
+  (`PCRECRUNMEM`, 512m), and `make asan` and `make san` raise that one to 1g:
+  AddressSanitizer keeps up to 256 MB of freed blocks, so a compile of 66 MB
+  can take over 600 there.
 - **The cheap shape** for inner loops running hundreds+ of sub-millisecond
   executions, where watchdog's fixed per-invocation startup cost would
   multiply the loop's runtime: coreutils `timeout "$RUN_SECS"` with the

@@ -1,0 +1,24 @@
+# tests/bool_ops/span_counts.tsv -- [CHECKERS] U7c: what run_span_check.sh must count, per mode and family, summed
+# over the parts. wrong=0 always; a moved population is re-pinned here with its reason in the commit.
+slice	core	programs=518 refused=0 cases=22274 matches=14534 attempt=0 span_only=518 wrong=0
+slice	ctx	programs=148 refused=0 cases=6364 matches=4114 attempt=0 span_only=148 wrong=0
+slice	anch	programs=394 refused=94 cases=12900 matches=5793 attempt=0 span_only=300 wrong=0
+slice	loop	programs=300 refused=0 cases=12900 matches=11764 attempt=0 span_only=300 wrong=0
+slice	nl	programs=99 refused=16 cases=10043 matches=3345 attempt=0 span_only=83 wrong=0
+slice	split	programs=110 refused=0 cases=4730 matches=3445 attempt=110 span_only=110 wrong=0
+slice	utf8	programs=222 refused=0 cases=4662 matches=2974 attempt=0 span_only=222 wrong=0
+slice	outer	programs=52 refused=0 cases=1664 matches=841 attempt=34 span_only=52 wrong=0
+slice	look	programs=75 refused=0 cases=2400 matches=1033 attempt=0 span_only=22 wrong=0
+slice	alts	programs=87 refused=0 cases=2349 matches=1612 attempt=0 span_only=87 wrong=0
+slice	chain	programs=60 refused=0 cases=1620 matches=567 attempt=0 span_only=60 wrong=0
+full	core	programs=6728 refused=0 cases=289304 matches=189729 attempt=0 span_only=6728 wrong=0
+full	ctx	programs=1920 refused=0 cases=82560 matches=52163 attempt=0 span_only=1920 wrong=0
+full	anch	programs=5120 refused=1176 cases=169592 matches=72698 attempt=0 span_only=3944 wrong=0
+full	loop	programs=3888 refused=0 cases=167184 matches=152030 attempt=0 span_only=3888 wrong=0
+full	nl	programs=1280 refused=200 cases=130680 matches=43223 attempt=0 span_only=1080 wrong=0
+full	split	programs=1428 refused=0 cases=61404 matches=45390 attempt=1428 span_only=1428 wrong=0
+full	utf8	programs=2882 refused=0 cases=60522 matches=37534 attempt=0 span_only=2882 wrong=0
+full	outer	programs=672 refused=0 cases=21504 matches=10842 attempt=432 span_only=672 wrong=0
+full	look	programs=975 refused=0 cases=31200 matches=14112 attempt=0 span_only=288 wrong=0
+full	alts	programs=1120 refused=0 cases=30240 matches=20046 attempt=0 span_only=1120 wrong=0
+full	chain	programs=768 refused=0 cases=20736 matches=7568 attempt=0 span_only=768 wrong=0

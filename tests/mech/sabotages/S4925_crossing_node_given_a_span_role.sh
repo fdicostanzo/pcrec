@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# S4925 (lane bool7a, 2026-12-22; docs/design/checkers/span_row.md, unit U7a) -- A NODE WITH A ROLE NO CLOSURE ROW READS.
+# S4925 (lane bool7a, 2026-12-22; docs/design/checkers/span_row.md, unit U7a) -- A NODE WHOSE ROLE AND SIDE DISAGREE.
 #
-# The span roles have no reader before U7c, so the entry scan of `pcrec_build_dfa` refuses them; without that
-# refusal a START node would be read as a lookaround's crossing. Detector: product_check's compiles fail.
+# A span role stands exactly on a span's entry (U7c); the entry scan of `pcrec_build_dfa` refuses any other pair, and
+# without it a node of a lookaround's entry would be read by its side alone. Detector: product_check's compiles fail.
 SAB_ID="S4925-crossing-node-given-a-span-role"
 SAB_FILE="src/ir/nfa.c"
 SAB_SUITES="core"

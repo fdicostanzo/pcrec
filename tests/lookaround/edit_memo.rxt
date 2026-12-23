@@ -1,0 +1,103 @@
+# tests/lookaround/edit_memo.rxt -- [CHECKERS] r305 B7F-2: eight or more
+# lookaheads pending at once on one thread. Only from there does the DFA build
+# remember what a list of pending lookaheads becomes on a byte (`pay_edit`,
+# src/ir/dfa.c, PAY_EDIT_MIN); no other .rxt pattern has more than three. A
+# remembered step taken for another byte's gives a wrong answer here
+# (sabotage S5073).
+#
+# Generated: python3 tests/lib/p2gen.py tests/lookaround/edit_memo.gen.py
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe).
+
+# Ten lookaheads before each byte, all of one length.
+pattern (?:(?!aab)(?!aac)(?!abb)(?!abc)(?!bbb)(?!bcc)(?!cab)(?!cbb)(?!ccc)(?!acb)[abc])+
+features lookaround
+m "acc" 0 3
+m "a" 0 1
+m "ab" 0 2
+m "cc" 0 2
+m "aab" 1 3
+m "abb" 1 3
+m "acb" 1 3
+m "baa" 0 3
+m "bab" 0 3
+m "bca" 0 3
+m "cba" 0 3
+m "cca" 0 3
+m "aca" 0 3
+m "aaa" 0 3
+m "accb" 0 4
+m "acca" 0 4
+m "bacc" 0 4
+m "baab" 0 1
+m "cacac" 0 5
+m "bcaca" 0 5
+m "cbacc" 0 5
+m "xacc" 1 4
+m "accacc" 0 6
+m "bbabba" 0 2
+n ""
+ms 1 "bacc" 1 4
+
+# The same with `\xE1` for `c`: a byte above 127.
+pattern (?:(?!aab)(?!aa\xE1)(?!abb)(?!ab\xE1)(?!bbb)(?!b\xE1\xE1)(?!\xE1ab)(?!\xE1bb)(?!\xE1\xE1\xE1)(?!a\xE1b)[ab\xE1])+
+features lookaround
+m "a\xe1\xe1" 0 3
+m "a" 0 1
+m "ab" 0 2
+m "\xe1\xe1" 0 2
+m "aab" 1 3
+m "abb" 1 3
+m "a\xe1b" 1 3
+m "baa" 0 3
+m "bab" 0 3
+m "b\xe1a" 0 3
+m "\xe1ba" 0 3
+m "\xe1\xe1a" 0 3
+m "a\xe1a" 0 3
+m "aaa" 0 3
+m "a\xe1\xe1b" 0 4
+m "a\xe1\xe1a" 0 4
+m "ba\xe1\xe1" 0 4
+m "baab" 0 1
+m "\xe1a\xe1a\xe1" 0 5
+m "b\xe1a\xe1a" 0 5
+m "\xe1ba\xe1\xe1" 0 5
+m "xa\xe1\xe1" 1 4
+m "a\xe1\xe1a\xe1\xe1" 0 6
+m "bbabba" 0 2
+n ""
+ms 1 "ba\xe1\xe1" 1 4
+
+# Ten after each byte, of lengths 3 and 4: the match may end while they are
+# pending, so its accept is tentative and ages.
+pattern (?:[ab](?!aab)(?!abab)(?!bbab)(?!babb)(?!bbbb)(?!aaaa)(?!baab)(?!bba)(?!abba)(?!aabb))+
+features lookaround
+m "a" 0 1
+m "b" 0 1
+m "ab" 0 2
+m "ba" 0 2
+m "aa" 0 2
+m "bb" 0 2
+m "aab" 0 3
+m "aba" 0 3
+m "abb" 0 3
+m "baa" 0 3
+m "bab" 0 3
+m "bbb" 0 3
+m "aaaa" 0 4
+m "abab" 0 4
+m "abba" 1 4
+m "baab" 1 4
+m "babb" 0 4
+m "bbbb" 0 4
+m "aaba" 0 4
+m "ababa" 0 5
+m "abbab" 1 5
+m "babab" 1 5
+m "aabbab" 2 6
+m "bbaaab" 0 2
+m "xab" 1 3
+n ""
+ms 1 "abab" 1 4
+

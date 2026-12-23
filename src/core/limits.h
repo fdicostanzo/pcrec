@@ -252,9 +252,10 @@
  * limit) still reaches the node cap in 0.7 s; depth 18 and up now refuse
  * in ~0.1 s where depth 35 used to hang.
  *
- * The REAL fix is [ENG-BREP]'s counter-K rung, which stops replicating for
- * exactly these shapes. This is the interim guard that makes the failure
- * honest in the meantime.
+ * The product depends on the unroll factor: a repeat of 2 to 7 copies its
+ * body at K = 8 and does not at K = 1. So the count walk RECORDS the first
+ * product past the limit and stops multiplying, the plan refuses it as a SIZE
+ * refusal, and the unroll ladder answers it (K207, docs/spec/limits.md 8.4p1d).
  *
  * [ENG-BREP] PCREC_DEFAULT_UNROLL_K, the COUNTER rung's unroll factor (D47.2;
  * counter-K design note §4.1). One body copy per K iterations plus an

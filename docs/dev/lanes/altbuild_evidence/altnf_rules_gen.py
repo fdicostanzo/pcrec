@@ -89,6 +89,8 @@ CELLS = [
  ("the same: a capture between", "re", "(?:bx|by|(b)*|b[xy])(?:y|$)", [b"bxy", b"by", b"bbb", b"bxx"]),
  ("the same: \\K between", "byte", "(?:bx|by|b\\Kx?|b[xy])y", [b"bxy", b"byy", b"by", b"bxx"]),
  ("the same: a call between", "byte", "(b?c)(?:bx|by|(?1)*|b[xy])y", [b"cbxy", b"bcbcy", b"cbyy", b"cby", b"bcbcbxy"]),
+ ("K211: two positions came to one grown class, and the first of them grows again (S5025)", "re", "2yd|4yd|[24]yg|6y[dg]|[246]ya|[246]y[ce]|[13]xa|[13]x[ce]|1xb|3xb", [b"2yb", b"6ye", b"6yd", b"3xb", b"1xg"]),
+ ("K211: a class that another left behind when it grew on is come to again, and the other then grows twice (S5024)", "re", "2yd|4yd|[24]yh|[68]y[dh]|[1357]xa|[1357]x[ce]|1xg|[357]xg|[13]xb|5xb|[135]xi|7x[bi]|[2468]y[ac]|[26]ye|[48]ye", [b"2yb", b"8yg", b"8yh", b"6ye", b"7xi", b"1xh"]),
 ]
 
 def main():
