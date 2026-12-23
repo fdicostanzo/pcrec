@@ -119,6 +119,30 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K223 — OPEN (found by review r308 and lanes slowwalks and slowfix, 2026-12-23; no plan row: a bug, D203) — slow compiles left of the class of K216 and K220
+
+Each site reads a whole list once per name, reference or line. M instructions of one whole invocation, the size doubling from left to right; x4 at a doubling is the square. None gives a wrong answer.
+
+| site | family | sizes | M instructions |
+|---|---|---|---|
+| `lc_chain`, src/dump/callouts_dump.c | `--list-callouts`, one file with n calls | 250 to 2,000 | 345 / 825 / 2,220 / 6,851 |
+| the same | `--list-callouts`, n files that all include each other | 40 / 80 / 160 | 87 / 329 / 1,797 |
+| the lookbehind width table (K216) | n groups that each refer to one shared name, all reached from a lookbehind; always refused | 500 / 1,000 / 2,000 | 55 / 180 / 640, 45 MB |
+| `wm_bref`, src/opt/mrl.c | K216's repro with `(?<=(?&w)y)` around the references; refused | 2,000 / 4,000 / 8,000 | 399 / 1,501 / 5,817 |
+| `bref_mark`, src/opt/atomic.c | two names of n groups, referenced in turn | 2,000 / 4,000 / 8,000 | 282 / 614 / 1,473 |
+| `st_ref`, src/parse/subst_template.c | n distinct `${name}` in a substitution template | 1,000 to 8,000 | 31 / 92 / 366 / 1,527 |
+| `st_intern`, the same file | n distinct `${!name}` | 1,000 / 2,000 / 4,000 | 29 / 83 / 328 |
+| `check_cells`, src/core/ks_measures.c | `--measures` file with n cells | 1,000 to 8,000 | 41 / 90 / 280 / 1,037 |
+| `card_of`, the same file | n cards and a row for each | 1,000 to 8,000 | 134 / 403 / 1,547 / 6,264 |
+| `is_cell_id`, the same file | n rows derived from n cells | 1,000 to 8,000 | 85 / 233 / 855 / 3,406 |
+| `pcrec_mf_art_begin`, memfn/src/compose.c (the kit's) | n measured rows | 1,000 to 8,000 | 46 / 98 / 294 / 1,053 |
+
+WHY EACH IS STILL HERE. The width table: refuse before the table is built. `wm_bref` reads the members per reference for a pattern that is then refused. `bref_mark`: a full skip needs an arena in `pcrec_bref_mark`, whose caller is src/gen/emit_vm.c. The measurement reader has its own allocator and no arena, which `PcrecNames` needs. `lc_chain` walks the include graph from the start for each call.
+
+Measured and NOT slow: n `analysis` bundles none of which the target names, 178 / 343 / 673 at 2,000 / 4,000 / 8,000; `qf_walk` (src/opt/derive.c), which would read all members per reference but runs only for a pattern on the DFA, and a reference puts a pattern on the VM.
+
+**Fix shape (class level):** a linear search in a list that grows with the input, run once per item. No house rule names it; the mechanism is `PcrecNames` (a name) or `PcrecKeyMap` (an address), both arena-owned. The table is what was measured, not a full sweep. `grep -rnE -A3 "^\s*(for|while) \(" src cli --include=*.c | grep -E "str(n)?cmp\(|memcmp\("` gives 137 lines, nearly all over a fixed table of the compiler. Lists there that grow with the input and were not measured: `vm_cls`, `vm_wcls` and the variable names of `vm_emit_vars_resolve` in src/gen/emit_vm.c, src/gen/tblpool.c (equal tables), the macro count of src/gen/emit_code.c, the claims of one `analysis` block in src/parse/rxt_source.c.
+
 ## K222 — OPEN (found by lane stackfix with review r304's alloc_check witnesses, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: an allocation that fails inside the search-code kit is reported as an internal error
 
 REPRO: `make alloc`, the NOTE lines of tests/core/alloc_check.c: 2,432 of the forced allocation failures in witness W1 and as many in W3 give "internal error: the memfn kit refused ..." where every other site gives "out of memory". The compile returns -1 and leaks nothing: only the text is wrong, but a caller who reads it sees a pcrec bug where the machine was out of memory.
@@ -148,7 +172,7 @@ Whole compile, M instructions, before and after:
 
 FIX: `PcrecNames` answers whether a config is in the set, whether a group name is declared and which groups have it, and which target has a prefix. The reach graph links the lines of each file, and one walk judges every file (`reach_search`); a site of embedded code reads that verdict. The last family is what the entry had not seen: the trust search ran once per SITE.
 
-LEFT, with figures: two linear interns of the same class that no entry named. n distinct `${name}` variables in a pattern (`vars_intern`, src/parse/mod_vars.c): 105 / 299 / 935 M at 1,000 / 2,000 / 4,000. n distinct names in a substitution template (`st_intern`, src/parse/subst_template.c): 31 / 92 / 366 M. By reading only: the analysis bundles' lists (ks_analysis.c, rxt_find.c).
+The `unique-by` check, the vocabulary lookup, the headers of `code-header` and the variables of a pattern (`${name}`, with and without a default) were linear lists too, found by review r308; lane slowfix keyed them (2,000 / 4,000 lines: `under` 93 / 298, now 32 / 52; `code-header` 122 / 363, now 61 / 114; a tag per vocabulary line 171 / 656, now 36 / 68; variables 544 / 1,448, now 424 / 967). Sites not keyed: K223.
 
 ## K219 — OPEN, half done (found by review r306, DCH-8, 2026-12-23; lane slowwalks profiled it; no plan row: a bug, D203) — SLOW COMPILE: a long chain of groups that call each other, in one pattern
 
@@ -164,7 +188,9 @@ REPRO: `(?J)(z)(?:q` + `(?<a>x)` x n + `(?:\k<a>c)` x n + `){0}b`, `--features a
 
 FIX: a name's groups are kept once, ascending as they are declared (`Ctx.group_names`), and every reference holds that ONE list. A reader that has read a list knows it by its address: the possessify FIRST fold, the group facts, the internal-reference marks, the composer's re-basing and the lookbehind width table. The last one was unseen: with `(?<=(?&w)y)` around the references 33,699 M at 2,000, now 398 (4,000: 1,497, still x3.8, `wm_bref` reading n members for each of n references in a pattern that is then refused).
 
-LEFT: `bref_mark` skips a list equal to the one before it, so two names in turn are still read each time: 257 / 562 / 1,365 M at 2,000 / 4,000 / 8,000, 23% at 8,000. A full skip needs an arena in `pcrec_bref_mark`, whose caller is src/gen/emit_vm.c. `rc_mark_kept` (src/parse/rxt_compose.c) reads all members per reference too, too little to see in a profile.
+A group that holds a reference to its own name reads the list half way and starts again for each such group. The FIRST fold now keeps what it has added up so far and how far it read (review r308 F1, lane slowfix, S5136, S5143): `(?<a>x\k<a>)` x n, 1,000 / 2,000 / 4,000 / 8,000: 196 / 578 / 1,941 / 7,070, now 100 / 191 / 391 / 865.
+
+`bref_mark` (src/opt/atomic.c) skips a reference whose list is the one it read last. No check holds that skip: without it the marks are the same, so no answer can move, and this entry's repro costs 15% more. What it does not skip: K223.
 
 ## K215 — FIXED 2026-12-23 (lane slowwalks, S5120; found by review r302, F8, no plan row: a bug, D203) — SLOW COMPILE: n atomic groups, one search of the discharge list each
 
