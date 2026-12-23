@@ -836,6 +836,53 @@ rf2_chk "K188: --emit-ir on abc (no slots) names no dead slots" "promises no cap
 rf2_chk "K188: --emit-ir on (a){0}b (every slot dead) names the dead slots" "permanently UNSET" "promises no capture slots" -- --emit-ir --pattern '(a){0}b'
 rf2_chk "F3: --emit-ir on an island-route pattern names the word set and (?aW)" "Restrict the word set with (?aW)" "promises no capture slots" -- --emit-ir --features all -e utf8 --pattern '(*UCP)\bx'
 rf2_chk "K188: --emit-ir on a never-matching pattern names that" "because it matches nothing" "permanently UNSET" -- --emit-ir -p rx --features all --pattern '[^\x00-\xff]'
+# K180: `--emit-ir` lists exactly when the compile ships a VM artifact, for
+# every reason a compile gives for its VM (`RX_ENGINE_WHY`), one witness each;
+# `none` is a DFA artifact, which states no reason and is refused. A row's
+# engine and reason are read off the REAL compile, then `--emit-ir` runs on
+# the same arguments. Until K180 the size-cap decline (the DFA over the cap,
+# given up after emission) was refused with "compiles to the DFA engine".
+# Row: the reason's own words ~ the flags ~ the pattern.
+k180n=0
+while IFS='~' read -r why flags pat; do
+    [ -n "$why" ] || continue
+    k180n=$((k180n + 1))
+    # shellcheck disable=SC2086
+    if ! "$HARN" -p rx --features all $flags -o "$rf2/k180.c" --pattern "$pat" 2>"$rf2/k180.err"; then
+        bad "K180 $why: the compile refused: $(head -1 "$rf2/k180.err")"; continue
+    fi
+    eng="$(sed -n 's/^#define RX_ENGINE "\(.*\)"$/\1/p' "$rf2/k180.c")"
+    real="$(sed -n 's/^#define RX_ENGINE_WHY "\(.*\)"$/\1/p' "$rf2/k180.c")"
+    # shellcheck disable=SC2086
+    "$HARN" --emit-ir --features all $flags --pattern "$pat" >"$rf2/k180.ir" 2>"$rf2/k180.err"; ir=$?
+    if [ "$why" = none ]; then
+        if [ "$eng" = dfa ] && [ -z "$real" ] && [ "$ir" -eq 1 ] && grep -q "compiles to the DFA engine because" "$rf2/k180.err"; then
+            ok "K180 a DFA artifact is refused as one ($flags '$pat')"
+        else bad "K180 none ($flags '$pat'): engine '$eng', reason '$real', --emit-ir exit $ir: $(head -1 "$rf2/k180.err")"; fi
+        continue
+    fi
+    case "$real" in *"$why"*) ;; *) bad "K180 $why ($flags '$pat'): the compile's reason is '$real' (engine $eng): the witness moved"; continue ;; esac
+    if [ "$eng" = vm ] && [ "$ir" -eq 0 ] && grep -q '^#section program' "$rf2/k180.ir"; then
+        ok "K180 '$why' is a VM artifact and --emit-ir lists it"
+    else bad "K180 $why ($flags '$pat'): engine '$eng', --emit-ir exit $ir: $(grep -v '^pcrec: note' "$rf2/k180.err" | head -1)"; fi
+done <<'K180ROWS'
+capture group~~a(b|c)+d
+>...) at pattern~~(?>ab|a)c
+possessive quantifier~~(?i)a*+A
+K at pattern~~foo\Kbar
+R) at pattern~~^x|a(?R)?b
+C1) at pattern~~a(?C1)b
+{name} at pattern~~^${prefix}-[0-9]+$
+--engine=vm~--engine=vm~abc
+dfa overflowed: >32000 states~~[ab]*a[ab]{18}c
+dfa overflowed: >131072 NFA states~~a{0,65535}b
+dfa over the emitted-size cap: ~~[ab]*a[ab]{13}c?d?e?f?
+lookaround DFA: ~~(?<=a{65535})x
+none~~abc
+none~--max-emit-bytes=2000000~[ab]*a[ab]{13}c?d?e?f?
+none~--no-captures~(a)b
+K180ROWS
+[ "$k180n" -ge 15 ] || bad "K180: $k180n rows read, want 15"
 rf2_chk "override: a live group keeps the --no-captures advice" "pass --no-captures for a DFA-only artifact" "" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '(a)b'
 rf2_chk "precedence (D67 note 1): a node-derived exclusion's text beats the captures advice" "requires the VM engine, which --engine=dfa excludes" "--no-captures" -- -p rx --features lookaround --engine=dfa -o "$rf2/o.c" --pattern '(a){0}(?<=a{65535})x'
 

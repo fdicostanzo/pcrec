@@ -22,12 +22,16 @@ static void sb_unstore(const StrBuf *sb, char *p)
     if (!sb->ar) free(p);
 }
 
-/* The no-error-channel failure: diagnosed when `sb` belongs to a compile,
- * else the abort a detached buffer (syntax_dump.c) keeps. */
-__attribute__((noreturn)) static void sb_nomem(const StrBuf *sb)
+/* An allocation failure of `sb`: diagnosed, not returned from, when `sb`
+ * belongs to a compile. A DETACHED buffer has nowhere to report it, so it
+ * goes into the sticky failed state (`StrBuf.oom`, K99), which its owner reads
+ * at the end: `cap` 0 sends every later append to `sb_grow`, which refuses it.
+ * The text already held stays, and stays `sb`'s to free. */
+__attribute__((cold, noinline)) void pcrec_sb_nomem(StrBuf *sb)
 {
     if (sb->cx) pcrec_ctx_nomem(pcrec_err_chan(sb->cx));
-    abort();
+    sb->oom = true;
+    sb->cap = 0;
 }
 
 #ifdef PCREC_ARENA_POISON
@@ -38,10 +42,12 @@ enum { SB_POISON_EXACT = 16 * 1024 };   /* sb_grow: shorter text moves on every 
  * and reallocating into a temporary so a failed realloc leaves the old buffer
  * intact for pcrec_sb_free. A
  * scratch builder (StrBuf.ar) grows by a fresh arena block and a copy, the
- * old block left to the arena. */
-static void sb_grow(StrBuf *sb, size_t need)
+ * old block left to the arena. False: `sb` is detached and failed (now or
+ * earlier), and the caller writes nothing. */
+static bool sb_grow(StrBuf *sb, size_t need)
 {
-    if (sb->len + need + 1 <= sb->cap) return;
+    if (sb->len + need + 1 <= sb->cap) return true;
+    if (sb->oom) return false;
     (void)pcrec_err_chan(sb->cx);   /* D-7: a growth is a use, counted while lent */
     size_t cap = sb->cap ? sb->cap : 256;
     while (cap < sb->len + need + 1) cap *= 2;
@@ -66,10 +72,11 @@ static void sb_grow(StrBuf *sb, size_t need)
         if (sb->len) memcpy(np, sb->p, sb->len + 1);
     } else {
         np = realloc(sb->p, cap);
-        if (!np) sb_nomem(sb);
+        if (!np) { pcrec_sb_nomem(sb); return false; }
     }
     sb->p = np;
     sb->cap = cap;
+    return true;
 }
 
 /* [ART-SIZE] THE TWO EMITTED-SIZE QUANTITIES, measured on the finished
@@ -225,10 +232,12 @@ void pcrec_sb_comments(StrBuf *sb, bool on) { sb->cmt_drop = !on; }
 size_t pcrec_sb_len_uncut(const StrBuf *sb) { return sb->len + sb->cmt_dropped; }
 
 /* An internal-error refusal from the SIMD bracket: through the buffer's
- * compile when it has one, an abort on a detached buffer (no error channel,
- * sb_grow's own rule). */
+ * compile when it has one, an abort on a detached buffer (a broken invariant
+ * of pcrec's own, not an allocation failure). A buffer that ran out of memory
+ * inside a bracket is not one: its text is already refused (`StrBuf.oom`). */
 static void sb_simd_fail(StrBuf *sb, const char *why)
 {
+    if (sb->oom) return;
     if (sb->cx) pcrec_ctx_fail(pcrec_err_chan(sb->cx), 0, "internal error: SIMD bracket: %s", why);
     abort();
 }
@@ -311,7 +320,15 @@ void pcrec_sb_scaffold_putc(StrBuf *sb, char ch)
     sb->scaf_size.total += n;
 }
 
-/* Appends `src`'s text to `dst` and carries its guarded record with it.
+/* Fails `dst` as an allocation of its own would where `src` ran out of
+ * memory, so a text built from parts never ships with one missing. */
+void pcrec_sb_carry_oom(StrBuf *dst, const StrBuf *src)
+{
+    if (src->oom) pcrec_sb_nomem(dst);
+}
+
+/* Appends `src`'s text to `dst` and carries its guarded record, and its
+ * failure (`pcrec_sb_carry_oom`), with it.
  * `cmt_dropped` is deliberately NOT carried: no reader of the destination's
  * uncut length existed for a spliced scratch buffer's dropped comments
  * before RQ-3, and none does now. */
@@ -319,6 +336,7 @@ void pcrec_sb_splice(StrBuf *dst, const StrBuf *src)
 {
     if (dst->simd_open || src->simd_open || dst->scaf_open || src->scaf_open)
         sb_simd_fail(dst, "a splice with a bracket open");
+    pcrec_sb_carry_oom(dst, src);
     pcrec_sb_puts(dst, src->p ? src->p : "");
     dst->layout_bytes     += src->layout_bytes;
     dst->scaf_guarded     += src->scaf_guarded;
@@ -404,7 +422,7 @@ void pcrec_sb_cmt_close(StrBuf *sb)
 void pcrec_sb_putc(StrBuf *sb, char c)
 {
     if (sb_muted(sb)) { sb->cmt_dropped += 1; return; }
-    sb_grow(sb, 1);
+    if (!sb_grow(sb, 1)) return;
     sb->p[sb->len++] = c;
     sb->p[sb->len] = 0;
 }
@@ -415,7 +433,7 @@ void pcrec_sb_puts(StrBuf *sb, const char *s)
 {
     if (sb_muted(sb)) { sb->cmt_dropped += strlen(s); return; }
     size_t n = strlen(s);
-    sb_grow(sb, n);
+    if (!sb_grow(sb, n)) return;
     memcpy(sb->p + sb->len, s, n);
     sb->len += n;
     sb->p[sb->len] = 0;
@@ -448,7 +466,7 @@ void pcrec_sb_vprintf(StrBuf *sb, const char *fmt, va_list ap)
     int n = vsnprintf(NULL, 0, fmt, ap2);
     va_end(ap2);
     if (n < 0) abort();
-    sb_grow(sb, (size_t)n);
+    if (!sb_grow(sb, (size_t)n)) return;
     va_list ap3;
     va_copy(ap3, ap);
     vsnprintf(sb->p + sb->len, (size_t)n + 1, fmt, ap3);
@@ -470,14 +488,32 @@ void pcrec_sb_printf(StrBuf *sb, const char *fmt, ...)
  * ever appended) and detaches it from `sb`, which is left empty and growable
  * again. Always a HEAP string the caller frees: a scratch builder's text is
  * the arena's, so it is copied out (a scratch text that only has to outlive
- * its function needs no take: `p` already does). */
+ * its function needs no take: `p` already does). NULL where a detached `sb`
+ * ran out of memory, here or in any append before (K99); its storage is
+ * freed. */
 char *pcrec_sb_take(StrBuf *sb)
 {
     (void)pcrec_err_chan(sb->cx);   /* D-7: a use, counted while lent */
-    char *p = sb->p && !sb->ar ? sb->p : strdup(sb->p ? sb->p : "");
-    if (!p) sb_nomem(sb);
+    char *p = sb->oom ? NULL
+            : sb->p && !sb->ar ? sb->p : strdup(sb->p ? sb->p : "");
+    if (!p) {
+        if (!sb->oom) pcrec_sb_nomem(sb);
+        pcrec_sb_free(sb);
+        return NULL;
+    }
     sb->p = NULL;
     sb->len = sb->cap = 0;
+    return p;
+}
+
+/* `pcrec_sb_take` for a listing with a `pcrec_error`: a NULL return has `err`
+ * filled. */
+char *pcrec_sb_take_err(StrBuf *sb, pcrec_error *err)
+{
+    char *p = pcrec_sb_take(sb);
+    if (!p && err)
+        *err = (pcrec_error){ .msg = PCREC_LISTING_NOMEM,
+                              .input = PCREC_ERR_INPUT_PATTERN };
     return p;
 }
 
@@ -488,6 +524,7 @@ void pcrec_sb_free(StrBuf *sb)
     sb_unstore(sb, sb->p);
     sb->p = NULL;
     sb->len = sb->cap = 0;
+    sb->oom = false;
 }
 
 /* Moves heap text storage from `src` into `dst` (see internal.h): the one
@@ -506,6 +543,9 @@ void pcrec_sb_adopt(StrBuf *dst, StrBuf *src)
     dst->cap = src->cap;
     src->p = NULL;
     src->len = src->cap = 0;
+    dst->oom = false;
+    pcrec_sb_carry_oom(dst, src);
+    src->oom = false;
 }
 
 /* ---- THE TEXT LAYER ([REVW.1] wave 1) -----------------------------------
@@ -617,6 +657,18 @@ void pcrec_sb_ctext(StrBuf *sb, const unsigned char *s, size_t n, PcrecCtext ctx
         else                         pcrec_sb_printf(sb, ctext_num[ctx], (unsigned)c);
         prev = c;
     }
+}
+
+void pcrec_sb_echo(StrBuf *sb, const char *v)
+{
+    pcrec_sb_putc(sb, '\'');
+    pcrec_sb_ctext(sb, (const unsigned char *)v, strlen(v), PCREC_CTEXT_COMMENT);
+    pcrec_sb_putc(sb, '\'');
+}
+
+const char *pcrec_sb_echoed(const StrBuf *sb)
+{
+    return sb->oom ? "a value not shown: out of memory" : sb->p;
 }
 
 /* Appends `names[0..n)` separated by `sep`, skipping a NULL entry -- the
@@ -814,7 +866,7 @@ bool pcrec_sb_render_prefix(StrBuf *sb, const char *prefix)
     size_t n = render_prefix(NULL, 0, sb->p, sb->len, prefix, &stray);
     if (stray) return false;
     char *np = sb_store(sb, n + 1);
-    if (!np) sb_nomem(sb);
+    if (!np) { pcrec_sb_nomem(sb); return true; }
     render_prefix(np, n, sb->p, sb->len, prefix, &stray);
     np[n] = 0;
     sb_unstore(sb, sb->p);
