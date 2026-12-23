@@ -10,7 +10,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-4** Fix-up round (the subject fixes a reviewed tree): also build the previously REVIEWED tree clean and give the kit a `reviewed` selector, so a fix's move is told from the original change's.
 - **SC-5** Test-only subject whose tested behaviour main has CHANGED since BASE: also build a main-HEAD tree with the subject's tests overlaid and run them there.
 - **SC-6** The promise includes trace records, or a touched trace sits behind a guard: grep the guard (`PCREC_KS_TRACE`, `PCREC_CAND_TRACE`, whatever the `#if` names) and build BASE and SUBJECT trace binaries for it ONCE, before briefing. For MFTRACE REACH equality build the MF_TRACE pair with `tests/memfn/mk_mftrace_lib.sh` plus one gcc link.
-- **SC-7** Allocation-injector subject (alloc_check, mg-peak, a fail-at-N harness): build the BASE and SUBJECT injected libs with the SUBJECT's injector header, so both count the same sites.
+- **SC-7** Allocation-injector subject (alloc_check, mg-peak, a fail-at-N harness): build the BASE and SUBJECT injected libs with the SUBJECT's injector header, so both count the same sites. List the libc calls that can return ENOMEM and that the injector does not fail (r318 F3: `stat`, `readdir`).
 - **SC-8** The subject touches a limit or a retry ladder: also build BASE and SUBJECT with the limits compiled down, and a third with the new margin at its tightest.
 
 ## Jobs the coordinator runs itself at setup
@@ -50,7 +50,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-41** The kit has a `source` command for `.rxt` files and a route for `--emit-facts` and `--emit-ir`, and maps pcrec's `-i` to PCRE2's flag in the oracle call. A corpus run that compiled PATTERNS only is not described as covering definitions.
 - **SC-42** The subject bumps abi: normalize the abi number ONLY on lines that name the abi (the provenance comment, `PCREC_RX_ABI_H`, `.abi =`); the identity sweep uses that normalization or does not run; check it with one pattern whose DATA holds the old number.
 - **SC-43** Derive a normalizer's line set from every OUTPUT SURFACE that prints the stamp (facts, emit-ir, dumps), not from the producing field's readers.
-- **SC-44** For a single-file algorithm subject the kit carries a `relink.sh` (the modified source linked against the review tree's objects) so critics build variants in seconds.
+- **SC-44** For a single-file algorithm subject the kit carries a `relink.sh` (the modified source linked against the review tree's objects) so critics build variants in seconds. Its include path is the Makefile's own list, never the source's directory (r318).
 - **SC-45** Enforce per-lens compile caps and serialisation IN the kit, not in brief text. The kit takes a process slot per command (`flock` on N slot files), setup jobs included, so a process cap holds without wording in the briefs (r298). Suites whose job count defaults to `nproc` get `JOBS=1`/`PROCS=1` from the kit (r302).
 
 ## Merge subjects
