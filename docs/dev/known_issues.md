@@ -188,13 +188,15 @@ REPRO: `(?:(?:(?:(?:[a-t][a-t][a-t]|z)){41}){41}){41}` (45 characters), default 
 
 MECHANISM: `vm_isl_build` (src/gen/emit_vm.c) leaves up to 8,192 words and a trie in the attempt's arena at every call, declined islands included. CLASS: K196's (scratch of a per-node analysis lives as long as the attempt). FIX: ruled onto lane/attemptledger's fix lane, a scope per call or one cached verdict per node.
 
-## K207 — OPEN (found by review r294, F5, 2026-12-22; no plan row: a bug, D203) — REFUSED, although a smaller unroll factor fits: counts 2 to 7, and the replication-product limit, never reach the size ladder
+## K207 — FIXED 2026-12-22 (lane unrollfit) (found by review r294, F5, 2026-12-22; no plan row: a bug, D203) — REFUSED, although a smaller unroll factor fits: counts 2 to 7, and the replication-product limit, never reach the size ladder
 
 REPRO: `ab|c` in five nested `{7}` is refused by default ("at least 1500032 bytes"); the larger `{8}` compiles, and `--unroll=1` compiles both. Seven nested `{7}`: "would replicate a body 823543 times", and `--unroll=1` compiles it.
 
 MECHANISM: `size_term_applies` (src/core/compile.c) asks whether a counter loop is live at the default K = 8, which needs a count of 8 or more. `PCREC_MAX_VM_REPLICATION_PRODUCT`, an alias of the VM node limit, ends in a plain refusal with no size label.
 
 FIX SHAPE, to be checked: ask "would some ladder K make a counter live", only after a refusal, and give the product refusal the size label. The capacities are not published at that point. After lane/attemptledger lands (same code).
+
+**Fixed (src/core/compile.c).** After every other rung has failed, a VM size refusal that a smaller unroll factor can change is answered by the unroll ladder, whatever the counts; the replication product and the save-slot count are size refusals too. limits.md §8.4¶1d. Cells: `run_size_term.sh` 3d, `tests/size/small_counts.rxt`, `run_compile_stack.sh` (n6). Rows S5013 to S5018. Left: a factor that declares less capacity than the default is still not chosen (§8a¶5), and the refusal names it.
 
 ## K206 — FIXED 2026-12-22 (lane possquad) (found by review r295, L4, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: the possessify pass wires the same follow pairs once per enclosing loop
 
