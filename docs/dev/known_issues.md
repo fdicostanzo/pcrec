@@ -129,6 +129,11 @@ REPRO: `make alloc`, the NOTE lines of tests/core/alloc_check.c: 2,432 of the fo
 MECHANISM: `wd_alloc` (memfn, window_ask.c) takes its blocks from `calloc`; when that fails the kit answers as if no form applied, and `window_reply_ask` (src/gen/emit_dfa.c) calls every such answer an internal error.
 
 CLASS: a reply that cannot say "out of memory", so its reader guesses. The kit's other allocations go through the caller's arena, which reports them itself. **Fix shape (class level):** the kit's reply says that it ran out of memory (or the kit takes this heap from the caller's arena hook), and pcrec answers `pcrec_ctx_nomem`. The kit owns the file, so this is a request to the kit. With the fix, alloc_check's exit 8 and its NOTE go away.
+## K221 — FIXED 2026-12-23 (lane undefcrash, S5085; found by lane defchainfix's sanitizer run, no plan row: a bug, D203) — CRASH: a large pattern with a code callout
+
+REPRO, before the fix: `(\w)\1` + `|aaaNNN(b)` for n numbers + ``(?C`c: return RX_PASS;`)``, `-p rx --allow-code=c --features all`: SIGSEGV of the released compiler at n = 95 and 229 to 251 with `-o -`, at n = 113 to 124 and 248 to 270 with `-o FILE` (its text is shorter); under AddressSanitizer a use after free at 31 to 35 of the lengths 1 to 259, by output form (review r307).
+
+MECHANISM: `code_undef_live` (src/gen/emit_code.c) kept each macro's name as a pointer into the artifact's text and then appended the `#undef` lines to that text; an append that makes the buffer grow moves it. CLASS: a pointer into a growing `StrBuf` held across an append. The house form copies the piece into the arena first (`vm_fr_guarded_copy`). SIBLINGS: every read of a builder's text under src/ and cli/ was looked at (src/gen/part_layout.c, memfn_stamps.c, vm_stmt.c, emit_vm.c, entries.c, src/facts, src/parse): none holds one across an append to the same builder. FIX: the names are copied. CHECK: a sanitizer build moves a heap builder's text on every append while it is short and at every 1/128 of growth after (`sb_grow`), so the class is a report on any small pattern there; review r307 ran 2,347 patterns and 369 .rxt files that way, 0 reports.
 
 ## K220 — OPEN (found by review r306, DCH-8, 2026-12-23; no plan row: a bug, D203) — SLOW COMPILE: name lists searched from the start for each name
 
