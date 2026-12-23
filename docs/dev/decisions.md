@@ -10604,6 +10604,14 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **The question he answered.** May the first search change land although `(?m:^a)$` on the 1 MB web log goes from 3 to 5 billionths of a second a search (x1.72, the bar for a named cell x1.65)?
 - **RULING.** Yes. The other three changes keep the x1.65 bar: a named cell above it goes to him before landing.
 
+### D221 addendum 2 — `pair-losses`: PAIR lands with its two named losses (Frank, 2026-12-23, session 163)
+
+- **His words.** > pair-losses: yes. I'm inclined to accept loses that can be fixed with subject analysis
+- **The question he answered.** May PAIR land with `a[\18]b` on C source at x2.45 and `(ab|cd)e` on a made-up text of only `e~` at about x106 (counted work, bar x1.65), once r313's fixes are in and the timings show nothing new over his limit? He first asked why these two lose: the built-in table's rates do not fit those texts (`8` is 0.75% there, 0.035% in C source).
+- **RULING.** Yes, on those terms. A new named cell above the bar still goes to him. SPAN and TABLE keep the bar.
+- **LEAN, his, not a rule yet:** a loss that a subject analysis repairs is acceptable. The kin of D186 addendum 4 ("We are only providing defaults"). When a cell above the bar is put to him, say whether an analysis of its text repairs it, by a run.
+- **Checked:** both do. With `pcrec-analyze --scan freq` of the text and `--analysis`, both patterns are searched at the position they have today (`@1`, `@0`).
+
 ## D222 — `intersection-go`: build `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
 
 - **His words.** > intersection-go: go

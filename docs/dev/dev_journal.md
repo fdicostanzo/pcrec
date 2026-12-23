@@ -29485,3 +29485,7 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 
 - lane/beta011 at 6f1ce316a, cut from v0.1.0-beta, never merged into main: one emitter site, 90 patterns, the version, the changelog. make test green (41 sections), no older corpus pattern moves, 4,983 random patterns clean; main re-ran the crash patterns on a fresh build: 0. Report and release text: docs/dev/lanes/beta011_*. Before it is offered to the owner: r315, one critic, which also asks what ELSE main has fixed since that would crash or answer wrongly in 0.1.1.
 - `pair-losses`: the owner is "inclined to agree" and asked why; explained (the built-in table says `8` is 0.75%, C source has 0.035%); not yet a yes.
+
+### 2026-12-23 15:11, session 163: `pair-losses` yes
+
+- D221 addendum 2. Both named losses go back to today's search position with an analysis of their own text (run). Found on the way: K230, `pcrec-analyze`'s default output is refused by the compiler.
