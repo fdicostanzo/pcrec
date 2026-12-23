@@ -29480,3 +29480,8 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 
 - No wrong answer; the switch gives main's C back over 6,411 patterns x 11 arms. F1: the price also chose WHICH run of bytes is stated, which bought nothing (277 drawn patterns, mean x1.005) and turned one pattern quadratic (12,000 to 49,000 instructions a byte at 4 to 16 KiB). Ruled out of that choice; the design sentence is struck. F2: in vector builds a pair is one search ([MEMFN-POSCOST], new note). Lane pairfix.
 - Asked of the owner (`pair-losses`): the two named cells above x1.65 by count.
+
+### 2026-12-23 15:09, session 163: the patch release 0.1.1-beta is built
+
+- lane/beta011 at 6f1ce316a, cut from v0.1.0-beta, never merged into main: one emitter site, 90 patterns, the version, the changelog. make test green (41 sections), no older corpus pattern moves, 4,983 random patterns clean; main re-ran the crash patterns on a fresh build: 0. Report and release text: docs/dev/lanes/beta011_*. Before it is offered to the owner: r315, one critic, which also asks what ELSE main has fixed since that would crash or answer wrongly in 0.1.1.
+- `pair-losses`: the owner is "inclined to agree" and asked why; explained (the built-in table says `8` is 0.75%, C source has 0.035%); not yet a yes.
