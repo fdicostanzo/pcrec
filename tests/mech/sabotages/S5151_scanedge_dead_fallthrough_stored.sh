@@ -16,8 +16,8 @@ SAB_SUITES="harness scanedge"
 SAB_HARNESS_TARGET="tests/assertions/dead_edge.rxt"
 SAB_DESC="emit_scan_edge writes the dead cell where a bounded run's fall-through is dead instead of leaving the walk (K224): the next step indexes the tables with the sentinel"
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5151."
-SAB_REACH='"$PCREC" -p rx -o r.c --pattern "[^a]aa?\$" && grep -h "break;   // dead: no match can continue" r.c'
-SAB_REACH_EXPECT='break;   // dead: no match can continue'
+SAB_REACH='"$PCREC" -p rx -o r.c --pattern "[^a]aa?\$" && grep -h -A1 "if (scan_run_length == 2UL) {" r.c | tr -s " \\n" " "'
+SAB_REACH_EXPECT='if (scan_run_length == 2UL) { break; // dead: no match can continue'
 SAB_COUNT=1
 SAB_BEFORE='    if (nx < 0)
         pcrec_sb_printf(c, "%s        break;   // dead: no match can continue\n", ind);

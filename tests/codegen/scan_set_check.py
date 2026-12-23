@@ -31,8 +31,9 @@ index). One rule for every writer of a walk's state variable inside its loop,
 read off the text, so a writer added later is held to it without naming it:
 
   a constant is not the dead cell;
-  anything else is followed by a test (`is_stop`/`is_dead`) before the state
-  is read again, or comes from a seed table that holds no dead cell.
+  anything else is followed by an `is_dead` test before the state is read
+  again (`is_stop` alone is no test: it is true at the dead state and at a
+  scan-edge head alike), or comes from a seed table that holds no dead cell.
 
 (The entry's write is outside the loop and is K176's, refused in the emitter.)
 
@@ -113,13 +114,15 @@ def state_writes(lines, tables, dead):
                     continue
             j, rest = i + 1, ln[w.end():]
             while True:
-                if re.search(r'is_(?:stop|dead)\(%s\)' % var, rest):
+                if re.search(r'is_dead\(%s\)' % var, rest):
                     break
+                rest = re.sub(r'is_stop\(%s\)' % var, '', rest)
                 if re.search(r'\b%s\b' % var, rest) or j >= len(lines) or lines[j].startswith('}'):
                     return n, 'line %d writes the state and no dead test follows: %s' % (i + 1, ln.strip())
                 rest = lines[j]
                 j += 1
-                if rest.strip() == '} else {':      # the arm not taken
+                if (rest.strip() == '} else {'      # the arm not taken
+                        and len(rest) - len(rest.lstrip()) < len(ln) - len(ln.lstrip())):
                     end = rest[:len(rest) - len(rest.lstrip())] + '}'
                     while j < len(lines) and lines[j] != end:
                         j += 1

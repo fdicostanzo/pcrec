@@ -231,7 +231,8 @@ while IFS='~' read -r pat cells; do
     case "$cells" in run*) dead="$(awk '
         /^ptrdiff_t on__match\(/ { in_m = 1 }
         in_m && /^}/ { in_m = 0 }
-        in_m && /scan_run_length = 1/ { edge = 1 }
+        in_m && bound && /^ *break;/ { edge = 1 }
+        { bound = /if \(scan_run_length == [0-9]+UL\) \{$/ }
         END { print (edge ? "after a counted run" : "") }' "$d/on.c")" ;; esac
     if [ -z "$dead" ]; then
         bad "[reach] '$pat': the anchored machine has no dead start (no -1 seed cell, no -1 no-context start) — the witness no longer reaches a dead entry"
