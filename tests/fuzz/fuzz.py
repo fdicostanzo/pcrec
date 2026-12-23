@@ -358,6 +358,7 @@ TRAP_TEMPLATES = [
     "(?:{a}|){q}{b}",           # nullable trailing branch
     "(?:{a}{a}|{a}){q}{a}",     # overlapping same-letter runs
     "{a}(?:{b}|{b}{a}){q}{a}",  # trap behind a literal prefix
+    "[^{a}]{a}{q}$",            # a counted run that ends DEAD at the end anchor (K224)
 
     # K17 family (R21 finding E-1, fixed 2026-08-14) — the R2-M1 mechanism one
     # level deeper. The trigger is an OUTER star over a body that begins with a

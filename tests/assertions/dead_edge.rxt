@@ -1,0 +1,239 @@
+# tests/assertions/dead_edge.rxt -- K224 (lane revend, 2026-12-23): a counted
+# run of the scan loop whose fall-through is DEAD (`[^a]aa?$` walked back from
+# the end: after two `a` only a non-`a` goes on). The subjects FILL the run and
+# pass it; before the fix the walk then stepped from the dead state, an
+# out-of-bounds table read (a crash, or a wrong answer by luck's draw). Each
+# hand block names the walk that holds the run; the sampled blocks after them
+# are patterns tests/fuzz/edge_sweep.py found stepping from the dead state on
+# the compiler before the fix.
+#
+# Generated: python3 tests/lib/p2gen.py tests/assertions/dead_edge.gen.py
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe).
+
+# REVERSE FROM THE END, one seed (the reported patterns).
+pattern [^a]aa?$
+n "aaaa"
+n "aaa"
+n "baaaa"
+m "baa" 0 3
+m "ba" 0 2
+m "baa\x0a" 0 3
+n "aaaa\x0a"
+n "aaaaaaaa"
+n "aabaaa"
+m "baaabaa" 4 7
+ns 1 "aaaa"
+ns 2 "baaaa"
+ns 1 "baa"
+
+pattern \D\d{0,2}$
+features classes
+n "1111"
+n "111"
+n "a1111"
+m "a11" 0 3
+m "a11\x0a" 0 3
+m "1111\x0a" 4 5
+m "a" 0 1
+n "a1a111"
+ns 1 "1111"
+ns 2 "a1111"
+
+pattern [^a]a{1,3}$
+n "aaaa"
+n "aaa"
+n "baaaa"
+m "baa" 0 3
+m "ba" 0 2
+m "baa\x0a" 0 3
+n "aaaa\x0a"
+n "aaaaaaaa"
+m "aabaaa" 2 6
+m "baaabaa" 4 7
+ns 1 "aaaa"
+ns 2 "baaaa"
+ns 1 "baa"
+
+# `\z` and `\Z`.
+pattern [^a]a{0,2}\z
+features assertions
+n "aaaa"
+n "aaa"
+n "baaaa"
+m "baa" 0 3
+m "ba" 0 2
+m "baa\x0a" 3 4
+m "aaaa\x0a" 4 5
+n "aaaaaaaa"
+n "aabaaa"
+m "baaabaa" 4 7
+ns 1 "aaaa"
+ns 2 "baaaa"
+ns 1 "baa"
+
+# pcre2-only
+pattern [^a]a{1,3}\Z
+features assertions
+n "aaaa"
+n "aaa"
+n "baaaa"
+m "baa" 0 3
+m "ba" 0 2
+m "baa\x0a" 0 3
+n "aaaa\x0a"
+n "aaaaaaaa"
+m "aabaaa" 2 6
+m "baaabaa" 4 7
+ns 1 "aaaa"
+ns 2 "baaaa"
+ns 1 "baa"
+
+# THE REVERSE PASS after a forward scan: `$` before every newline.
+pattern (?m)[^a]a{1,2}$
+features assertions,modifiers
+n "aaaa"
+n "aaa"
+n "baaaa"
+m "baa" 0 3
+m "ba" 0 2
+m "baa\x0a" 0 3
+n "aaaa\x0a"
+n "aaaaaaaa"
+n "aabaaa"
+m "baaabaa" 4 7
+ns 1 "aaaa"
+ns 2 "baaaa"
+ns 1 "baa"
+m "aaaa\x0abaa" 5 8
+m "baaa\x0abaa\x0aaaa" 5 8
+mg "aaaa\x0abaa" 1
+mg "ba\x0aba" 2
+
+# FORWARD and reverse on one artifact (a corpus pattern).
+pattern (?:\W{0,2}\b\w)+
+features classes,assertions
+m "   a" 1 4
+m "    a" 2 5
+m "  a" 0 3
+m " a a" 0 4
+m "a   a" 0 1
+m "a  a b" 0 6
+n "   "
+ms 1 "   a" 1 4
+ms 1 "a   a" 2 5
+mg "   a   a" 2
+mg "a b   c" 2
+
+# FORWARD with an accept behind the run.
+pattern (?:\W{0,2}\b\w)*
+features classes,assertions
+m "   a" 0 0
+m "    a" 0 0
+m "  a" 0 3
+m " a a" 0 4
+m "a   a" 0 1
+m "a  a b" 0 6
+m "   " 0 0
+ms 1 "   a" 1 4
+ms 1 "a   a" 1 1
+
+# ANCHORED: the match-at-a-position entry (a corpus pattern).
+# pcre2-only
+pattern [^a]{1,3}?(?:(?<!\w)|)\w
+features classes,lookaround
+m "bbbb" 0 2
+n "----"
+m "---a" 0 4
+m "-----a" 2 6
+n "b"
+ms 1 "----a" 1 5
+
+pattern a{1,3}[^a]
+n "aaaa"
+m "aaab" 0 4
+m "aaaab" 1 5
+n "aaa"
+ns 1 "aaaa"
+ms 1 "aaaab" 1 5
+
+# THE LANDMARK WALK: its verify run holds the edge.
+pattern \w+@a{1,3}[^a]
+features classes
+n "x@aaaa"
+m "x@aaab" 0 6
+m "x@aab" 0 5
+n "x@aaaab"
+m "x@aaaa x@ab" 7 11
+n "xx@aaa"
+ns 1 "xx@aaaa"
+ms 1 "xx@ab" 1 5
+mg "x@aaaa x@ab x@aab" 2
+
+# THE FIND-ALL RETRY after an empty match holds one, and so does the forward scan.
+pattern (?:a{1,3}[^a])*
+m "aaaa" 0 0
+m "aaab" 0 4
+m "aabaaaa" 0 3
+ms 1 "aaaaa" 1 1
+mg "aaaa" 5
+mg "baaaab" 4
+mg "aabaaaab" 4
+mg "aaaaaaa" 8
+
+pattern a{0,3}[^a]?
+m "aaaa" 0 3
+m "aaab" 0 4
+m "aaaab" 0 3
+mg "aaaa" 3
+mg "aaaab" 3
+mg "aaab" 2
+
+# A LOOKBEHIND resolved below the search start.
+pattern (?<=[^a]a)a{1,2}$
+features assertions,lookaround
+n "aaaa"
+n "aaa"
+n "baaaa"
+m "baa" 2 3
+n "ba"
+m "baa\x0a" 2 3
+n "aaaa\x0a"
+n "aaaaaaaa"
+m "aabaaa" 4 6
+m "baaabaa" 6 7
+ns 1 "aaaa"
+ns 2 "baaaa"
+ms 1 "baa" 2 3
+
+# UTF-8: the run counts one byte of an ASCII class beside wider characters.
+pattern [^a]aa?$
+encoding utf8
+n "aaaa"
+n "\xc3\xa9aaa"
+m "\xc3\xa9aa" 0 4
+m "\xe2\x82\xaca\x0a" 0 4
+n "aaa\x0a"
+ns 2 "\xc3\xa9aaaa"
+
+pattern \D\d{0,2}$
+features classes
+encoding utf8
+n "1111"
+n "\xc3\xa91111"
+m "\xc3\xa911" 0 4
+m "\xe2\x82\xac1\x0a" 0 4
+ns 2 "\xc3\xa9111"
+
+# UTF-8: a run of a two-byte character (no edge today, the same shape).
+# pcre2-only
+pattern [^é]é{1,2}$
+encoding utf8
+n "\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9"
+n "a\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9"
+m "a\xc3\xa9\xc3\xa9" 0 5
+m "a\xc3\xa9\x0a" 0 3
+n "\xc3\xa9\xc3\xa9"
+n "a\xc3\xa9a\xe2\x82\xac\xc3\xa9\xc3\xa9\xc3\xa9"
+ns 2 "\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9"
+

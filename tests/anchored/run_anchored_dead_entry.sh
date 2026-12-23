@@ -22,6 +22,11 @@
 # `a`. Each must select the DFA engine and the unwrapped form, or it no
 # longer exercises the entry it names.
 #
+# K224 (lane revend, 2026-12-23) adds the other way to stand on the dead state
+# without a dead test: `a{1,3}[^a]` enters live and dies when a counted run
+# (a scan edge) reaches its bound. No .rxt cell reaches `_match`, so the walk's
+# witness is here.
+#
 # =========================================================================
 # THREE ARMS
 # =========================================================================
@@ -112,6 +117,47 @@ bab 2 -1
 bab 3 -1
 CELLS
 
+# K224: a counted run whose fall-through is dead, filled and overfilled.
+cat > "$WORKDIR/run.cells" <<'CELLS'
+a 0 -1
+a 1 -1
+aa 0 -1
+aa 1 -1
+aa 2 -1
+ab 0 2
+ab 1 -1
+ab 2 -1
+aaa 0 -1
+aaa 1 -1
+aaa 2 -1
+aaa 3 -1
+aaaa 0 -1
+aaaa 1 -1
+aaaa 2 -1
+aaaa 3 -1
+aaaa 4 -1
+aaab 0 4
+aaab 1 3
+aaab 2 2
+aaab 3 -1
+aaab 4 -1
+aaaab 0 -1
+aaaab 1 4
+aaaab 2 3
+aaaab 3 2
+aaaab 4 -1
+aaaab 5 -1
+aaaaaaab 0 -1
+aaaaaaab 1 -1
+aaaaaaab 2 -1
+aaaaaaab 3 -1
+aaaaaaab 4 4
+aaaaaaab 5 3
+aaaaaaab 6 2
+aaaaaaab 7 -1
+aaaaaaab 8 -1
+CELLS
+
 # Can this compiler build an AddressSanitizer binary at all? Asked once, on a
 # trivial program, so a missing runtime is a SKIP and never a red witness.
 asan=0
@@ -128,6 +174,7 @@ WITNESSES='
 (?<=a)b~pos
 (?<*a)b~pos
 (?<!a)b~neg
+a{1,3}[^a]~run
 '
 nwit=0; reached=0
 while IFS='~' read -r pat cells; do
@@ -149,6 +196,13 @@ while IFS='~' read -r pat cells; do
         ins && /(^|[ ,])-1,/ { seed = 1 }
         /on_anchored_state anchored_state = .* : -1;$/ { s0 = 1 }
         END { print (seed ? "seed" : "") (s0 ? "+s0" : "") }' "$d/on.c")"
+    # K224's witness enters live and dies INSIDE the loop: its anchored
+    # machine, the only one in on__match, must hold a run that leaves dead.
+    [ "$cells" = run ] && dead="$(awk '
+        /^ptrdiff_t on__match\(/ { in_m = 1 }
+        in_m && /^}/ { in_m = 0 }
+        in_m && /scan_run_length = 1/ { edge = 1 }
+        END { print (edge ? "after a counted run" : "") }' "$d/on.c")"
     if [ -z "$dead" ]; then
         bad "[reach] '$pat': the anchored machine has no dead start (no -1 seed cell, no -1 no-context start) — the witness no longer reaches a dead entry"
         continue
@@ -173,9 +227,9 @@ while IFS='~' read -r pat cells; do
         || bad "[asan] '$pat': exit $rc — $(printf '%s' "$out" | grep -m1 -E 'ERROR|DISAGREE' )"
 done <<< "$WITNESSES"
 
-[ "$reached" -eq 3 ] \
-    && ok "[reach] all 3 witnesses select the unwrapped anchored form and start dead for some context" \
-    || bad "[reach] only $reached of 3 witnesses reach a dead anchored entry"
+[ "$reached" -eq 4 ] \
+    && ok "[reach] all 4 witnesses select the unwrapped anchored form and reach a dead state unstepped" \
+    || bad "[reach] only $reached of 4 witnesses reach a dead anchored state"
 
 echo
 echo "checks passed: $pass"
