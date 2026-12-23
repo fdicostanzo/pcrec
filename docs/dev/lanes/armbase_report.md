@@ -98,3 +98,19 @@ planner (tests/ci/cloud_units_plan.py) grouping rows by arm, which would pay eac
 > Of 96 rows, 83 are caught by codegen, 7 by another arm of theirs, 5 named an arm that never ran their detector, and S744 had no
 > detector at all (`RX_DFA_TABLE` unchecked) and has one now. OPEN with the kit: `n2sample` (S668, S689).
 
+## Checks run
+
+Exit codes read directly. make strict, test-codegen (23/23 scripts), test-registry, test-gentimeout, test-doc-lint,
+test-spec-history, test-claudemd-size, test-cloud-population, test-ci-shards, cloud-check: rc 0.
+scripts/m6read_check_sab_anchors.py: rc 0 in the checkout and in an archive tree of the tip. No full `make test` (brief);
+it is dispatched to the cloud.
+
+Matrix: the 96 codegen rows, codegen arm only, at a90974e84. At 48a3405f2, whole rows, 26 of them (every row this lane
+touched and the ten `simdguarded` rows): 23 DETECTED (S1620, S1621 as designed compile catches), S5181 UNDETECTED as
+expected, S668 and S689 ANOMALY (finding 1), hence rc 1. S744 dfastamps 1 fail, S910 2, S4917 facts 1, S4401 dfastamps 3.
+
+## STATE AT HANDOFF
+
+Done; branch lane/armbase. No ruling was filed (armbase_rulings.md holds its header only). S5182 to S5190 unused.
+Every matrix run holding S668 or S689 is red until finding 1 is settled. No src/ or memfn/ file changed; tests/memfn
+changed in two scripts (the lister, one scaled floor), which the kit should see.
