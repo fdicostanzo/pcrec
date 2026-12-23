@@ -145,14 +145,17 @@ def selftest():
                 pop = "tests/registry/no_arm_runs_this.sh|x|1"
                 open(os.path.join(r, "tests/registry/no_arm_runs_this.sh"), "w").write("#\n")
             if label.startswith("mentioned"):
-                for f in glob.glob(os.path.join(r, "tests/registry/run_*.sh")):
+                for f in [os.path.join(r, "tests/registry/compliance_section.py")]:   # the arm runs it
                     open(f, "a").write("\n# no_arm_runs_this.sh\n    '^tests/registry/no_arm_runs_this.sh:'\n")
             open(row, "w").write('SAB_ID="S0000-selftest-control"\nSAB_SUITES="registry"\n'
                                  "SAB_REACH_POP='%s'\n" % pop)
-            rc = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "--root", r],
-                                capture_output=True, text=True).returncode
-            print("control [%s]: %s" % (label, "red (good)" if rc == 1 else "NOT RED rc=%d" % rc))
-            ok &= rc == 1
+            # Red for the CONTROL row: the copy lacks most of tests/, so other rows flag there too and
+            # the exit code alone is 1 whatever the control does.
+            o = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "--root", r],
+                                capture_output=True, text=True)
+            red = o.returncode == 1 and "FLAG  S0000_selftest_control.sh " in o.stdout
+            print("control [%s]: %s" % (label, "red (good)" if red else "NOT RED rc=%d" % o.returncode))
+            ok &= red
         rc = lint(HERE)
     return 0 if ok and rc == 0 else 1
 
