@@ -2238,7 +2238,9 @@ run_one() {
         run_arm() {
             case "$suite" in
             codegen)
-                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_codegen_tests.sh" \
+                # MECH_PLANT_TREE: the suite's checks of the sabotage table itself do
+                # not run here; every plant turns them red (K225, S5181)
+                MECH_PLANT_TREE=1 PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_codegen_tests.sh" \
                     > "$work/codegen.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/codegen.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/codegen.log" | grep -oE '[0-9]+')"

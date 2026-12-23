@@ -3780,6 +3780,15 @@ fi
 # tree, each red with its own status word, the clean copy green, plus the
 # applier's decoder rows; it runs CONCURRENTLY with the live run (~15 s of
 # mostly-parallel work, the live run's mech half ~14 s).
+#
+# NOT IN A MECH PLANT TREE (K225). [SABANCHOR], [REACHARM] and [SABAFTER] check the
+# sabotage table against the tree, and a plant removes the text its own row is
+# anchored on, so [SABANCHOR] was red for EVERY plant: each codegen row read
+# DETECTED by it alone. The matrix's codegen arm says so with MECH_PLANT_TREE; a
+# checkout (a .git at the top) never skips. Row S5181, an inert plant, holds it.
+if [ -n "${MECH_PLANT_TREE:-}" ] && [ ! -e "$ROOT_DIR/.git" ]; then
+    echo "SKIP: [SABANCHOR] [REACHARM] [SABAFTER] did not run: this is a sabotage-matrix tree, whose plant moves its own row's anchor" >&2
+else
 sab_st_log="$WORKDIR/sabanchor_selftest.log"
 python3 -I "$ROOT_DIR/scripts/m6read_check_sab_anchors.py" --selftest >"$sab_st_log" 2>&1 &
 sab_st_pid=$!
@@ -3854,6 +3863,7 @@ $sabafter_st"
 else
     ok "[SABAFTER] all $sabafter_pop rows' AFTER texts name only identifiers the tree has; selftest green"
 fi
+fi    # not a mech plant tree
 
 # ---- [ARMBOUND] every mech arm / core checker run is wall-bounded ------------
 # (lane mechrot, class C) cloud shard 44 hung 3 h in an unbounded checker binary
