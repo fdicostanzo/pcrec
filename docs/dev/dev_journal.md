@@ -29464,3 +29464,9 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - K225 (lane armbase, d97726e7d, on lane/oldchecks): of 96 rows naming the codegen arm 83 are caught by it, 7 by another arm, 5 named an arm that never ran their detector, 1 (S744) had no detector: `RX_DFA_TABLE` was checked by nobody. The compiler was right. The matrix now counts an arm only where the clean tree passes it. Two more arms were red on the clean tree since October: `simdguarded` fixed, `n2sample` is K229. Review r314 running.
 - Release branch lane/beta011: fix and version committed; abi stays 28 (29 is taken on main); no lane files on a branch that will be published.
 - The opt-in encoding sweep (ENC_MAX_BLOCKS=0) is red on main with seven failures, one a byte/utf8 difference on ASCII text: lane enctriage.
+
+### 2026-12-23 14:24, session 163: the landing branch is on main
+
+- 28c9a6624: U7d (`A & B`, `A & ~B` compile to C and run, harness only; U7e makes them public), slow compiles K215, K216, K220 and K219 for chains, old compiler bugs K99, K180, K184, K227. Nine cloud runs green on the merged commit.
+- PAIR's cloud runs: the test run is red on one suite the lane had not run (test-memfn-simdfloor's population floors); recidentity is red on 15 patterns, every one in the lane's mover lists. Both go to its fix lane after r313.
+- Lane oom2 builds K226 and K228 (design accepted, R-1). Lane enctriage: no wrong answer in the full encoding sweep; the 700-odd form differences behind its old crash are [K50-DD12AI-MANIFEST], which starts on the owner's word (asked: encoding-check). LESSON: read a plan row's `next:` before starting its work; I started that lane and stopped it a minute later.
