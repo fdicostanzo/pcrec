@@ -1624,14 +1624,18 @@ chain_case "the trust search along a chain of include lines" 'carries no sha256 
 # NAMES AND FILES LOOKED UP, NOT SEARCHED FOR (K220), and what the references to
 # one name share (K216, K215). Each counts what one walk inspects at N and 2N:
 #   names      index slots per declared name and reference (a scan: S5111)
-#   cfgset     index slots per config a target lists (S5112)
+#   cfgset     rows looked at per config a target lists (S5112)
 #   reachwalk  lines looked at per line of a chain of N `lib` files (every line
 #              at every file: S5113), and for N files with code that one pattern
 #              calls ONE walk, not one per site (S5114)
 #   clash      index slots per target of the invocation (S5115)
 #   possess    N references to a name N groups share: its members are read once
-#              (S5116), which needs the references to hold ONE list, from the
-#              resolver (S5117) and from the composer's re-basing (S5119)
+#              (S5116), also when each group refers to the name itself and no
+#              reference can read the list to its end (S5136), which needs the
+#              references to hold ONE list, from the resolver (S5117) and from
+#              the composer's re-basing (S5119)
+#   kept       the same members in the composer's marking of a definition's
+#              referenced groups (S5142)
 #   refread    the same members in the group facts' walk (S5118)
 #   lbedges    the same members in the lookbehind width table's edges (S5121)
 #   discharge  key-map cells per atomic group whose cut is deleted (S5120)
@@ -1640,6 +1644,8 @@ names_refs() { python3 -I -c 'import sys; n = int(sys.argv[1]); print("(?:q" + "
 name_shared() { printf '(?J)(z)(?:q%s%s){0}b' "$(walkwork_rep '(?<a>x)' "$1")" "$(walkwork_rep '(?:\k<a>c)' "$1")"; }
 walkwork_case names 'N names, a reference to each' 500 "$(names_refs 500)" "$(names_refs 1000)" 4
 walkwork_case possess 'N references to a name of N groups' 500 "$(name_shared 500)" "$(name_shared 1000)" 6
+name_inside() { printf '(?J)(z)(?:q%s){0}b' "$(walkwork_rep '(?<a>x\k<a>)' "$1")"; }
+walkwork_case possess 'N groups of one name, each refers to it' 500 "$(name_inside 500)" "$(name_inside 1000)" 6
 walkwork_case refread 'N references to a name of N groups' 500 "$(name_shared 500)" "$(name_shared 1000)" 2
 walkwork_case discharge 'N possessive repeats' 500 "(z)(?:q$(walkwork_rep '(a++c)' 500)){0}b" "(z)(?:q$(walkwork_rep '(a++c)' 1000)){0}b" 8
 WALK_ARGS=
@@ -1675,10 +1681,12 @@ elif shape == "shared":
     w("e.rxt", "target t = u\n\npattern (?&d)b\nname u\n\npattern (?J)(?:q" + "(?<a>x)" * n + "(?:\\k<a>c)" * n + "){0}z\nname d\n")
 print("\n".join(d + "/" + o for o in ops))' "$1" "$2" "$3"
 }
-work_steps() {   # $1 walk, $2 shape, $3 n -> "records n steps": how many records, and their sums
-    local d ops; d="$(mktemp -d "$WORKDIR/work.XXXXXX")"
+work_steps() {   # $1 walk, $2 shape, $3 n -> "records n steps": how many records, and their sums; "rcN 0 0" on another exit status than the shape's
+    local d ops rc=0 want=0; d="$(mktemp -d "$WORKDIR/work.XXXXXX")"
     mapfile -t ops <<< "$(work_source "$2" "$3" "$d")"
-    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "work $2" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all --allow-code=c -o "$d" "${ops[@]}" > "$WORKDIR/work.log" 2>&1 || :
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "work $2" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all --allow-code=c -o "$d" "${ops[@]}" > "$WORKDIR/work.log" 2>&1 || rc=$?
+    [ "$2" = lookbehind ] && want=1
+    [ "$rc" -eq "$want" ] || { echo "rc$rc 0 0"; return; }
     awk -F'\t' -v w="$1" '$1 == "WALKWORK" && $2 == w { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); r++; n += $3; s += $4 } END { print r + 0, n + 0, s + 0 }' "$WORKDIR/work.log"
 }
 work_case() {   # $1 walk, $2 shape, $3 N, $4 steps allowed per item
@@ -1686,7 +1694,7 @@ work_case() {   # $1 walk, $2 shape, $3 N, $4 steps allowed per item
     read -r r1 n1 s1 <<< "$(work_steps "$1" "$2" "$3")"
     read -r r2 n2 s2 <<< "$(work_steps "$1" "$2" $((2 * $3)))"
     if [ "$r1" != 1 ] || [ "$r2" != 1 ]; then
-        bad "[WALKWORK] $1 '$2': $r1 and $r2 records at N=$3 and 2N, expected one each: none is a witness that stopped reaching the walk, more is a walk done again"
+        bad "[WALKWORK] $1 '$2': $r1 and $r2 records at N=$3 and 2N, expected one each: none is a witness that stopped reaching the walk, more is a walk done again, rcN a compile that ended another way"
     elif [ "$n1" -lt "$3" ] || [ "$n2" -lt $((2 * $3)) ] || [ "$s1" -lt "$3" ]; then
         bad "[WALKWORK] $1 '$2': $s1 steps over $n1/$n2 items at N=$3/2N — the witness shrank"
     elif [ "$s1" -gt $(($4 * n1)) ] || [ $((2 * s2)) -gt $((5 * s1)) ]; then
@@ -1698,12 +1706,14 @@ work_case() {   # $1 walk, $2 shape, $3 N, $4 steps allowed per item
 work_case cfgset configs 1000 4
 work_case clash targets 60 4
 # The clash reported is the earliest target that has one, with the earliest
-# target of another file, wherever a later name clashes first.
+# target of another file, wherever a later name clashes: `y` clashes first and last
+# here (S5139), and `x` in two files (S5140).
 CLASHD="$WORKDIR/clash"; mkdir -p "$CLASHD"
 printf 'target x = d\ntarget y = d\n\npattern a\nname d\n' > "$CLASHD/a.rxt"
 printf 'target y = d\n\npattern a\nname d\n' > "$CLASHD/b.rxt"
 printf 'target x = d\n\npattern a\nname d\n' > "$CLASHD/c.rxt"
-clash_got="$("$ROOT_DIR/scripts/watchdog" -l clash -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -o "$CLASHD" "$CLASHD/a.rxt" "$CLASHD/a.rxt" "$CLASHD/b.rxt" "$CLASHD/c.rxt" 2>&1)" || :
+cp "$CLASHD/c.rxt" "$CLASHD/c2.rxt"
+clash_got="$("$ROOT_DIR/scripts/watchdog" -l clash -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -o "$CLASHD" "$CLASHD/a.rxt" "$CLASHD/a.rxt" "$CLASHD/b.rxt" "$CLASHD/c.rxt" "$CLASHD/b.rxt" "$CLASHD/c2.rxt" 2>&1)" || :
 if [ "$clash_got" = "pcrec: target prefix 'x' is declared in both $CLASHD/a.rxt and $CLASHD/c.rxt" ]; then
     ok "[K220] the prefix clash named is the earliest target's, and one file given twice is none"
 else
@@ -1712,6 +1722,7 @@ fi
 work_case reachwalk chain 200 2
 work_case reachwalk sites 60 2
 work_case possess shared 300 8
+work_case kept shared 300 4
 work_case lbedges lookbehind 300 2
 # The rules the resolution keeps, each against what it gave before the index:
 # the nesting limit of `config ... from`,

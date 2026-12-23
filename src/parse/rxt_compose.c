@@ -346,6 +346,8 @@ static Ast *rc_remap_caps(Ast *a, const int *map, int nmap)
 static void rc_mark_kept(Ctx *cx, const PendingRef *pend, bool *keep, int nmap)
 {
     PcrecKeyMap marked = { 0 };   /* the shared member lists already in `keep` */
+    int nrefs = 0;
+    long long steps = 0;
     for (const PendingRef *pr = pend; pr; pr = pr->next) {
         if (pr->deferred) continue;          /* a FILE reference: not local */
         if (pr->kind == PEND_CALL) {
@@ -353,6 +355,8 @@ static void rc_mark_kept(Ctx *cx, const PendingRef *pend, bool *keep, int nmap)
             if (t > 0 && t < nmap) keep[t] = true;
         } else {
             const int n = pr->node->u.bref.nrefs;
+            nrefs++;
+            steps++;
             if (n > 1) {
                 void **m = pcrec_keymap_at(&cx->arena, &marked,
                                            (uintptr_t)pr->node->u.bref.refs);
@@ -363,8 +367,10 @@ static void rc_mark_kept(Ctx *cx, const PendingRef *pend, bool *keep, int nmap)
                 int t = pr->node->u.bref.refs[i];
                 if (t > 0 && t < nmap) keep[t] = true;
             }
+            steps += n;
         }
     }
+    pcrec_walk_trace("kept", nrefs, steps);
 }
 
 /* ---- the pending-record pass (w1_impl §2.5, pass 2 of 2) ---------------
