@@ -41,6 +41,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-37** A row plants a PRIMITIVE shared by several readers: also prebuild one plant PER READER.
 - **SC-38** The design lists its plants "ids at the go": give the check lens a by-row table DELIVERED / RUNNER-ONLY / MISSING, with WHICH LAYER each plant edits.
 - **SC-39** Under a box hold, plants become mutations of the EMITTED C, not rebuilds.
+- **SC-46** Before the plant runs, run the section in ONE plant tree with NO edit applied and require green. A plant tree is a copy of the whole export, never a list of directories (r309: trees without `studies/` made every plant red).
 
 ## The run kit
 

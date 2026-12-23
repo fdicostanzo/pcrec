@@ -50,6 +50,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CPLX-9** A fix that gives up earlier is measured on the WHOLE compile, not on the pass: giving up can cost more than finishing.
 - **CPLX-10** Vary the REPEAT around the unit as well as the unit's size: "linear in k" also needs how many times the step runs.
 - **CPLX-11** A function generalised from one item to k is measured on its OLD callers with many items pending, BASE against SUBJECT; a clean byte sweep says nothing about its speed.
+- **CPLX-12** A cap per unit where the user chooses the number of units: state the bound of the SUM, and build the input that keeps each unit just under its cap (r309 F2: 17 KB of pattern, 3.6 GB).
 
 ## contract
 
@@ -89,6 +90,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **EMIT-2** A row moves between tables: compare the gate INPUT each walk hands gate_check; plant the contract's opposite and require a refusal.
 - **EMIT-3** A zero-mover unit: cap probes at about 800 compiles and spend the rest READING the equivalence argument. A deletion of fields no kit `.c` reads: a few hundred identity probes, the budget to the check lens's plants.
 - **EMIT-4** A RULED loss or decline is re-measured against BASE, on its own population AND on the one BASE optimised; a with-vs-without census cannot see a regression vs BASE.
+- **EMIT-5** A bounded run in emitted C is probed with a subject of bound + 1, at every entry, under ASan (K224: a crash two months old).
 
 ## trade audit
 
