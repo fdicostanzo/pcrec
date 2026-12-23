@@ -121,3 +121,32 @@ g 1 -1 -1
 m "bb" 0 2
 g 1 -1 -1
 
+# A body of exactly 256 positions, the most the automaton holds: the `b` whose two successors overlap is the last position (r302 F2b).
+# pcre2-only
+pattern (z)(?:b(?:[ac]|[ab]b|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx))+d
+m "zbabd" 0 5
+g 1 0 1
+m "zbad" 0 4
+g 1 0 1
+n "zbab"
+
+# A lookbehind whose set starts past the first of the loop's characters: `,` is outside it and `a` inside (r302 F2c).
+# pcre2-only
+pattern (z)[,a]+(?<=a),
+features assertions,lookaround
+m "za," 0 3
+g 1 0 1
+m "zaa,," 0 4
+g 1 0 1
+n "z,,"
+
+# The same with one class of two letters.
+# pcre2-only
+pattern (z)[ab]+(?<=[b])a
+features assertions,lookaround
+m "zaba" 0 4
+g 1 0 1
+m "zbaba" 0 5
+g 1 0 1
+n "zaa"
+

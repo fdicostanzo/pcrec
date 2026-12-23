@@ -1309,8 +1309,10 @@ echo "== [COVER-WALK-QUAD]/[KSET-QUAD] WALK WORK WITNESSES (states expanded, no 
 # literals give one subject each (reach proof S5055).
 walkwork_steps() {   # $1 walk, $2 pattern, $3 encoding (default byte) -> "n steps" of its first record
     # WALK_ARGS: more options. WALK_RC: the exit status the compile must have (a refusal is 1).
-    local wlog="$WORKDIR/walkwork.log" rc=0
-    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -e "${3:-byte}" ${WALK_ARGS:-} -o "$WORKDIR/walkwork.c" --pattern "$2" > "$wlog" 2>&1 || rc=$?   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    # WALK_IR=1: print the --emit-ir listing, which takes no -o.
+    local wlog="$WORKDIR/walkwork.log" rc=0 out=(-o "$WORKDIR/walkwork.c")
+    [ -z "${WALK_IR:-}" ] || out=(--emit-ir)
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "walkwork $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -e "${3:-byte}" ${WALK_ARGS:-} "${out[@]}" --pattern "$2" > "$wlog" 2>&1 || rc=$?   # [K37]: the wrapper IS the bound, on ONE line with the binary
     [ "$rc" = "${WALK_RC:-0}" ] || { echo "rc$rc 0"; return; }
     awk -F'\t' -v w="$1" '$1 == "WALKWORK" && $2 == w { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$wlog"
 }
@@ -1382,7 +1384,10 @@ WALK_RC=1 WALK_ARGS='--features all' walkwork_case cotry 'callout witness, subje
 # too), a node or a group member the FIRST fold reads (`first_eval`), a node
 # built into a position automaton, a position a link reads, a node summarized,
 # a gate read off a list, or an edge `cc_solve` reads. Not counted: the code
-# points of a class or of a caseless fold.
+# points of a class or of a caseless fold; the probes of the two hash maps
+# (`km_at`, `pg_intern`: a hash that puts everything in one chain is quadratic
+# with equal steps); the end positions of the body each gate is read against;
+# and the shadow walks (`pss_shadow`), which print no record.
 #
 # Each case is one way to do a node's work again for every loop or call around
 # it. A cap is the steps a node costs, MEASURED in the second column, rounded
@@ -1402,6 +1407,9 @@ WALK_RC=1 WALK_ARGS='--features all' walkwork_case cotry 'callout witness, subje
 #   no-width   70-73  1,238  an item with no position pays for the 240 behind
 #                            it (S5033); 50 levels of building it are 50 of
 #                            the 70
+#   survey     5.8      103  the walk that only asks (the free discharge's and
+#                            the callouts') prints its own record, `survey`;
+#                            each cut is asked about twice (S5062)
 #
 # THE LIMIT, PCREC_MAX_POSS_GATES (4,096): every quantifier reads every gate
 # after it, up to the limit. 32 quantifiers before N gates read them all at N =
@@ -1423,7 +1431,7 @@ possgates() {   # N lookbehinds of N different sets of two bytes of 0x80-0xFF an
     done
     printf '%s' "${o%|}"
 }
-possgnest() { printf '(z)%s(?:%s)%s\\1' "$(walkwork_rep '(?:b+' "$1")" "$(possgates "$1")" "$(walkwork_rep ')?' "$1")"; }
+possgnest() { printf '(z)%s(?:%s)%s\\1' "$(walkwork_rep '(?:b+' "$1")" "$(possgates "$1")" "$(walkwork_rep "${2:-)?}" "$1")"; }
 possglists() {   # 50 levels between two lists of N different gates
     local g; g="$(possgates $((2 * $1)))"
     printf '(z)%s(?:%s)?%s(?:%s)?' "$(walkwork_rep '(?:c*' 50)" "$(cut -d'|' -f1-"$1" <<< "$g")" "$(walkwork_rep ')?' 50)" "$(cut -d'|' -f$(($1 + 1))- <<< "$g")"
@@ -1440,6 +1448,8 @@ walkwork_case possess 'N caseless references in N groups' 100 "$(possrefs 100)" 
 WALK_CAP=8
 walkwork_case possess 'chain of N calls' 16 "$(posschain 16)" "$(posschain 32)"
 walkwork_case possess 'N gates in N groups' 100 "$(possgnest 100)" "$(possgnest 200)"
+WALK_CAP=12
+walkwork_case survey 'N gates in N possessive groups' 100 "$(possgnest 100 ')?+')" "$(possgnest 200 ')?+')"
 WALK_CAP=60
 walkwork_case possess 'two lists of N gates, 50 levels between' 100 "$(possglists 100)" "$(possglists 200)"
 WALK_CAP=90
@@ -1459,20 +1469,39 @@ case "${pgn1:-none}${pgn2:-none}${pgs1:-none}${pgs2:-none}" in
            ok "[WALKWORK] possess '32 x a+ before N gates': $pgs1 steps at 4,096 gates, $pgs2 at 4,200"
        fi ;;
 esac
-posslimit_case() {   # $1 what stands before the gates, $2 how many, $3 the RX_VM_POSS_ARMS value wanted
-    local got
-    walkwork_steps possess "(z)a+$1(?:$(possgates "$2")){0}b" > /dev/null
+posslimit_is() {   # $1 label, $2 pattern, $3 the RX_VM_POSS_ARMS value wanted
+    local got rec
+    rec="$(walkwork_steps possess "$2")"
     got="$(sed -n 's/^#define RX_VM_POSS_ARMS \(0x[0-9a-f]*\)u$/\1/p' "$WORKDIR/walkwork.c")"
-    if [ "$got" = "$3" ]; then
-        ok "[K206] 'a+$1' before $2 gates: RX_VM_POSS_ARMS $got"
+    if [ "$got" = "$3" ] && [[ "$rec" =~ ^[0-9]+\ [0-9]+$ ]]; then
+        ok "[K206] $1: RX_VM_POSS_ARMS $got"
     else
-        bad "[K206] 'a+$1' before $2 gates: RX_VM_POSS_ARMS '${got:-none}', wanted $3 — past PCREC_MAX_POSS_GATES (4,096) a loop keeps its backtracking, and up to it A1 values every gate"
+        bad "[K206] $1: RX_VM_POSS_ARMS '${got:-none}' (record '$rec'), wanted $3 — past PCREC_MAX_POSS_GATES (4,096) a loop keeps its backtracking, and up to it A1 values every gate"
     fi
+}
+posslimit_case() {   # $1 what stands before the gates, $2 how many, $3 the value wanted
+    posslimit_is "'a+$1' before $2 gates" "(z)a+$1(?:$(possgates "$2")){0}b" "$3"
 }
 posslimit_case '' 4096 0x2
 posslimit_case '' 4097 0x0
 posslimit_case 'x?' 4096 0x2
 posslimit_case 'x?' 4097 0x0
+# Two joins with the same 4,000 gates behind them (r302 F2a). The first passes
+# the limit after it marked those gates; the second starts from the same list,
+# and must not take the marks for its own: `\B` would be missing, and `a+`
+# possessive before `\Bac` (NOMATCH on `zaacb`; 4,201 gates, so no oracle).
+possg="$(possgates 4200)"
+posslimit_is "two joins before 4,000 gates, the first past the limit" "(z)(?:a+(?:\\Bac)?|x+(?:\\B|$(cut -d'|' -f1-200 <<< "$possg")|))(?:$(cut -d'|' -f201- <<< "$possg")){0}b" 0x0
+# The limit counts DIFFERENT gates: three, written 2,400 times each.
+posslimit_is "3 different gates in 7,200 branches" "(z)a+(?:$(walkwork_rep "$(possgates 3)|" 2400)x){0}b" 0x2
+# --emit-ir folds each continuation again and compares; a list past the limit
+# is the one it cannot compare, and must not (an internal error).
+possir="$(WALK_IR=1 walkwork_steps possess "(z)a+(?:$(possgates 4097)){0}b")"
+if [[ "$possir" =~ ^[0-9]+\ [0-9]+$ ]]; then
+    ok "[K206] --emit-ir compiles 4097 gates"
+else
+    bad "[K206] --emit-ir on 4097 gates: '$possir' (rcN = the compile's exit status) — the self-check compares a list that was given up"
+fi
 WALK_ARGS=
 # THE `compose` CASES (K213) read a .rxt SOURCE: n = definitions the composer
 # bound, steps = references it read plus name-index slots it inspected. Each

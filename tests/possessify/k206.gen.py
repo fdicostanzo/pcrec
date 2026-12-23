@@ -20,4 +20,7 @@ BLOCKS=[
  dict(c='Two gates with one set and different functions: both are in the list.', p='(z)a+(?:\\B|\\b)a', f='assertions', po=1, s=['zaaa','zaa','za']),
  dict(c='A list of two gates joined with a list of one.', p='(z)a+(?:(\\b|(?<=[bx]))|\\B)a', f='assertions,lookaround', po=1, s=['zaaa','zaa','za']),
  dict(c='Two lists of the same two gates, joined in the two orders: what the first join marked is not in the second list.', p='b+(?:\\B|(?<=x))b|(z)a+(?:(?<=x)|\\B)a', f='assertions,lookaround', po=1, s=['zaaa','zaa','za','bbb','bb']),
+ dict(c='A body of exactly 256 positions, the most the automaton holds: the `b` whose two successors overlap is the last position (r302 F2b).', p='(z)(?:b(?:[ac]|[ab]b|'+'x'*252+'))+d', f='', po=1, s=['zbabd','zbad','zbab']),
+ dict(c='A lookbehind whose set starts past the first of the loop\'s characters: `,` is outside it and `a` inside (r302 F2c).', p='(z)[,a]+(?<=a),', f='assertions,lookaround', po=1, s=['za,','zaa,,','z,,']),
+ dict(c='The same with one class of two letters.', p='(z)[ab]+(?<=[b])a', f='assertions,lookaround', po=1, s=['zaba','zbaba','zaa']),
 ]

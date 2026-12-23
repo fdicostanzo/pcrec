@@ -8,5 +8,5 @@ SAB_DESC='an item with no position reads every successor of the sequence behind 
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5033.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (bs_next(lasts, 0) == 256) return;'
+SAB_BEFORE='    if (bs_empty(lasts)) return;'
 SAB_AFTER='    /* SABOTAGE S5033 */'

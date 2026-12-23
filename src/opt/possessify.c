@@ -164,6 +164,14 @@ static bool bs_intersects(const uint8_t *a, const uint8_t *b)
     return false;
 }
 
+/* True iff no bit of a 256-bit byte set is set: four words, not a scan. */
+static bool bs_empty(const uint8_t *s)
+{
+    uint64_t w[4];
+    memcpy(w, s, sizeof w);
+    return (w[0] | w[1] | w[2] | w[3]) == 0;
+}
+
 /* The smallest member of `s` that is >= `i`, or 256: a walk over the members
  * of a position set costs its bytes and its members, not every position. */
 static int bs_next(const uint8_t *s, int i)
@@ -1109,10 +1117,11 @@ static int gk_newpos(Gk *g, const uint8_t *bytes, const Ast *cls)
  * successors of one position overlap. The successors are read once, as one
  * union: a position's sets overlap iff two of `firsts` do or the union meets
  * what the position already had. An item with no position (`\b`) links
- * nothing and pays nothing (r299 F1). */
+ * nothing and pays four words read: a nest of groups makes millions of
+ * such calls, and a bit scan here was most of the pass (r299 F1, r302 F3). */
 static void gk_link(Gk *g, const uint8_t *lasts, const uint8_t *firsts)
 {
-    if (bs_next(lasts, 0) == 256) return;
+    if (bs_empty(lasts)) return;
     uint8_t u[32];
     bool any = false, overlap = false;
     bs_clear(u);
@@ -1667,6 +1676,21 @@ static void ps_bytes(PSum *s, const uint8_t *f)
 {
     bs_or(s->u, f);
     bs_or(s->a0, f);
+}
+
+/* The summary of an END the run sets up before it walks: nothing follows, or
+ * (`any`) nothing is known of what follows. Every byte field of `PSum` is
+ * set here through `ps_bytes`, so a field added to it has one place to go. */
+static PSum *ps_end(Pss *P, bool any)
+{
+    PSum *s = pcrec_arena_alloc(&P->cx->arena, sizeof *s);
+    s->ends = true;
+    if (any) {
+        uint8_t all[32];
+        bs_all(all);
+        ps_bytes(s, all);
+    }
+    return s;
 }
 
 /* The gate `a` as a summary: its A0 value, and the gate itself when what is
@@ -2737,17 +2761,11 @@ static void pss_run(Pss *P, Ast *root)
     P->fq.cap = P->fq.arm_b && P->cx->ncap > 0 ? cap_build(P->cx, root) : NULL;
     P->atomic_end = pc_new(P, NULL, 0, NULL);
     P->atomic_end->atomic_end = true;
-    P->atomic_end->sum = pcrec_arena_alloc(&P->cx->arena,
-                                           sizeof *P->atomic_end->sum);
-    P->atomic_end->sum->ends = true;
+    P->atomic_end->sum = ps_end(P, false);
     if (P->cx->nbools) {
         P->test_end = pc_new(P, NULL, 0, NULL);
         P->test_end->test_end = true;
-        P->test_end->sum = pcrec_arena_alloc(&P->cx->arena,
-                                             sizeof *P->test_end->sum);
-        P->test_end->sum->ends = true;
-        bs_all(P->test_end->sum->u);
-        bs_all(P->test_end->sum->a0);
+        P->test_end->sum = ps_end(P, true);
     }
     P->root_sum = NULL;
     if (pcrec_has_call(root)) {
@@ -2788,6 +2806,7 @@ void pcrec_poss_survey(Ctx *cx, Ast *root,
 
     pss_run(&P, root);
 
+    pcrec_walk_trace("survey", P.nodes, P.steps + P.g->steps + P.fq.steps);
     cx->poss_total  = saved_total;
     cx->poss_marked = saved_marked;
 }
