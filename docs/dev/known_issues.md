@@ -137,6 +137,8 @@ Repro: `git archive main | tar -x -C D`, then `python3 -I scripts/m6read_check_s
 
 Rows: 96 name `codegen`; those that also name another arm may still be caught there. Every DETECTED verdict that rests on this arm alone since that date proves nothing until it is run again.
 
+**CORRECTION (lane armbase, 2026-12-23; the code read by main): older and wider.** SINCE 961277e98 (2026-08-26), not 6d804513b: `test-codegen`'s [SABANCHOR] check asks whether every sabotage row's anchor text is in the tree, and a plant removes its own row's anchor, so the arm went red for EVERY plant, whatever the lister did. A clean-tree control passes and cannot see it; only an INERT plant (one comment word) can, and it must read UNDETECTED (S5181). Verdicts resting on this arm alone prove nothing since 2026-08-26, rows added since then included. At the fix's acceptance: is the inert plant run through every arm, or `codegen` alone?
+
 **Class (two halves).** (1) A check that lists the tree with its own `git ls-files`: the house rule is one lister, tests/lib/list_files.sh and list_files.py, and the grep in its header names the sites. (2) An arm scored on an absolute failure count, with no control that the clean tree passes it: K171, fixed for the `harness` arm only; every other arm but `encoding` is still scored so.
 
 **Fix shape (class level).** The script takes the shared lister. The matrix scores no arm as a detection unless the clean tree, unpacked the same way, passes that arm (`clean_baseline`, lane oldchecks, is the one home). Then all 96 rows run again and each row found blind gets a witness or a true verdict.
