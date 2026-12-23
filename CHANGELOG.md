@@ -13,6 +13,12 @@ scaffolding version, which changes far more often than a release does. See
 
 ### Changed
 
+- **`pcrec-analyze` now counts bytes only by default** (`--scan freq`). Its
+  old default also wrote a byte-pair block that `pcrec --analysis` refuses,
+  so the output of a plain run could not be used. `--scan bigram` still
+  writes it when named. The tool has a `--help` text now, and the guide has
+  a chapter on analyses (`docs/guide/analyses.md`).
+
 - **A byte every match needs is looked for first, unless the search already
   proves it** (`docs/spec/tuning.md` §2.59). Some patterns skipped that look
   because of byte rates alone, and a text without the byte was then searched

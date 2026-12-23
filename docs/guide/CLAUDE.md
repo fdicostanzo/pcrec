@@ -28,6 +28,8 @@ directory was written.
   page, `--list-syntax`/`--explain`.
 - `tuning-and-limits.md` — `--tune`, the `-f`/`-fno-` axis family, the
   resource limits and their remedies.
+- `analyses.md` — `pcrec-analyze` to `--analysis`: the built-in byte table,
+  when it fits badly, and how to see the effect.
 - `embedded-code.md` — module `code-c`: the `--allow-code` grant, the
   anchored-validator example, `once`, the four escaping layers,
   `code-header`.

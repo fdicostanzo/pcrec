@@ -9,6 +9,36 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* What a scan counts when `--scan` is not given: exactly what pcrec reads
+ * from it (K230). `bigram` is named or it is not written. */
+#define DEFAULT_SCAN "freq"
+
+static void usage(FILE *f)
+{
+    fputs("usage: pcrec-analyze --name NAME --retrieved DATE [options] [FILE | -]\n"
+          "       pcrec-analyze --merge --name NAME [--bytes N] [--sha256 H] PART.rxt...\n"
+          "       pcrec-analyze --check BUNDLE.rxt [FILE | -]\n"
+          "       pcrec-analyze --digest-only [FILE | -]\n"
+          "       pcrec-analyze --dump-doc [FILE | -]\n"
+          "  Counts the bytes of a sample text (FILE, or stdin) and prints an\n"
+          "  analysis bundle that `pcrec --analysis NAME` reads.\n"
+          "  --name NAME       the analysis's name; save the output as NAME.rxt\n"
+          "  --retrieved DATE  when the sample was taken (there is no clock here)\n"
+          "  --scan LIST       what to count, comma-separated: freq (bytes),\n"
+          "                    cpfreq (UTF-8 code points), bigram (byte pairs).\n"
+          "                    Default: " DEFAULT_SCAN ". pcrec does NOT read bigram\n"
+          "                    yet and refuses a bundle that holds one\n"
+          "  --source X, --url U, --ref R, --license L\n"
+          "  --fidelity verbatim|adapted|synthesized, --adaptation TEXT\n"
+          "                    provenance written into the bundle\n"
+          "  --shard K/N       count part K of N of FILE (join with --merge)\n"
+          "  -h, --help        this help\n"
+          "Example:\n"
+          "  pcrec-analyze --name mytext --retrieved 2026-12-23 sample.txt > d/mytext.rxt\n"
+          "  pcrec -I d --analysis mytext -o m.c --pattern 'NULL\\)'\n",
+          f);
+}
+
 typedef struct {
     const char *name, *retrieved, *scan, *source, *url, *ref, *license;
     const char *fidelity, *adaptation, *shard, *file;
@@ -20,7 +50,7 @@ typedef struct {
 
 static int cmd_scan(const ScanArgs *a)
 {
-    const char *scan_arg = a->scan ? a->scan : "freq,bigram";
+    const char *scan_arg = a->scan ? a->scan : DEFAULT_SCAN;
     int req_freq = 0, req_cpfreq = 0, req_bigram = 0;
 
     {
@@ -440,7 +470,10 @@ int main(int argc, char **argv)
         const char *a = argv[i];
 #define NEXTVAL() (i + 1 < argc ? argv[++i] : NULL)
         if (!strcmp(a, "--merge")) opt_merge = 1;
-        else if (!strcmp(a, "--digest-only")) opt_digest_only = 1;
+        else if (!strcmp(a, "-h") || !strcmp(a, "--help")) {
+            usage(stdout);
+            return 0;
+        } else if (!strcmp(a, "--digest-only")) opt_digest_only = 1;
         else if (!strcmp(a, "--dump-doc")) opt_dump_doc = 1;
         else if (!strcmp(a, "--check")) {
             const char *v = NEXTVAL();
@@ -470,6 +503,7 @@ int main(int argc, char **argv)
         } else if (!strcmp(a, "--sha256")) opt_sha256 = NEXTVAL();
         else if (a[0] == '-' && a[1] == '-') {
             fprintf(stderr, "pcrec-analyze: unrecognized argument: %s\n", a);
+            usage(stderr);
             return 2;
         } else {
             pos[npos++] = (char *)a;
@@ -496,6 +530,7 @@ int main(int argc, char **argv)
 
     if (!opt_name || !opt_retrieved) {
         fprintf(stderr, "pcrec-analyze: the scan form requires --name and --retrieved\n");
+        usage(stderr);
         return 2;
     }
 

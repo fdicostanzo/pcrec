@@ -798,6 +798,49 @@ while IFS= read -r ln; do
 done < "$CP.out"
 grep -q '^PASS:' "$CP.out" || bad "§15 c_pert.py reported nothing: $(tail -3 "$CP.out" | tr '\n' ' ')"
 
+# =========================================================================
+# §16 THE ANALYZER AND THE COMPILER JOINED AT THEIR DEFAULTS (K230): the
+# analyzer with no --scan writes a file, the compiler reads it with
+# --analysis, and the byte the matcher searches for moves. The sample is
+# heavy in ')', so the built-in table's pick (that byte) is the wrong one for
+# it. Also the analyzer's usage text and the article in the compiler's
+# refusal of the one block it does not read. Sabotage S5241.
+# =========================================================================
+J="$WORKDIR/join"
+mkdir -p "$J/d"
+for _ in $(seq 40); do printf 'f(a); g(b(c)); h(d()); NULL; (((x)))\n'; done > "$J/text"
+JPAT='NULL\)'
+req_of() { sed -n 's/^#define RX_REQ_BYTE "\(.*\)"$/\1/p' "$1"; }
+if pcrec_run "$ANALYZE" --name joined --retrieved 2026-12-23 "$J/text" > "$J/d/joined.rxt" 2>"$J/a.err" \
+   && pcrec_run "$PCREC" -p rx -o "$J/bare.c" --pattern "$JPAT" 2>"$J/b.err" \
+   && pcrec_run "$PCREC" -p rx -I "$J/d" --analysis joined -o "$J/with.c" --pattern "$JPAT" 2>"$J/w.err"; then
+    b="$(req_of "$J/bare.c")"; w="$(req_of "$J/with.c")"
+    if [ -n "$b" ] && [ -n "$w" ] && [ "$b" != "$w" ] \
+       && grep -q '^#define RX_FINDINGS "byte-rate=joined:' "$J/with.c"; then
+        ok "§16 the analyzer's default output loads, and the searched byte moves ($b -> $w)"
+    else
+        bad "§16 the analyzer's default output loaded but RX_REQ_BYTE did not move or the stamp does not name it (bare '$b', with '$w')"
+    fi
+else
+    bad "§16 the analyzer's default output does not reach a matcher: $(cat "$J"/*.err | head -3 | tr '\n' ' ')"
+fi
+pcrec_run "$ANALYZE" --name jb --retrieved 2026-12-23 --scan bigram "$J/text" > "$J/d/jb.rxt" 2>/dev/null
+pcrec_run "$PCREC" -p rx -I "$J/d" --analysis jb -o "$J/jb.c" --pattern "$JPAT" > "$J/jb.out" 2>&1
+rc=$?
+if [ "$rc" -ne 0 ] && grep -q "'bigram' is not an analysis-bundle directive" "$J/jb.out"; then
+    ok "§16 a named bigram scan is refused by the compiler, as the usage text says"
+else
+    bad "§16 a bigram bundle: rc=$rc, $(head -2 "$J/jb.out" | tr '\n' ' ')"
+fi
+pcrec_run "$ANALYZE" --help > "$J/help" 2>/dev/null; hrc=$?
+pcrec_run "$ANALYZE" > "$J/noargs" 2>&1; nrc=$?
+if [ "$hrc" -eq 0 ] && grep -q '^usage: pcrec-analyze' "$J/help" && grep -q 'Default: freq' "$J/help" \
+   && [ "$nrc" -eq 2 ] && grep -q '^usage: pcrec-analyze' "$J/noargs"; then
+    ok "§16 --help (rc 0) and a bare call (rc 2) print the usage text"
+else
+    bad "§16 usage text: --help rc=$hrc, bare rc=$nrc"
+fi
+
 echo "== Summary =="
 echo "checks passed: $pass"
 echo "checks failed: $fail"

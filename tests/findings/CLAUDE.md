@@ -40,6 +40,10 @@ Two halves, both run by `make test-findings`, which is part of `make test`
   ~3 minutes; `FINDINGS_SKIP_SLICE=1` skips it for a quick local run), and
   the table contract on both listings (§11).
 
+- **§16 of `run_findings_tests.sh`** (K230): the analyzer with no `--scan`,
+  then `pcrec --analysis`: the output loads and `<PREFIX>_REQ_BYTE` moves;
+  a named `bigram` scan is refused; the usage text. Sabotage S5241.
+
 ## Files
 
 - `run_findings_tests.sh` — [B1] five sections: §1 VALUES (the embedded

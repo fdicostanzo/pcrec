@@ -1272,7 +1272,8 @@ pcrec-analyze --digest-only [FILE | -]           → bytes + sha256 (for --merge
 pcrec-analyze --check BUNDLE.rxt [FILE | -]      → exit 0 iff a recount reproduces the rows
 ```
 
-- **Switches.** `--scan` selects kinds, default `freq,bigram`. A requested
+- **Switches.** `--scan` selects kinds, default `freq` (it was `freq,bigram`
+  until K230: the compiler reads no `bigram` block). A requested
   scan that cannot run is a hard error. The main case is `cpfreq` on input
   that does not decode as UTF-8 (R26). The analyzer never silently skips a
   requested scan (D123-3).

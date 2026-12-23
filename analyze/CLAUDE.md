@@ -27,6 +27,12 @@ what the port found and `tests/findings/run_analyzer_pinned.py` for what
 carries that proof forward now that there is no python left to compare
 against.
 
+## The default scan
+
+With no `--scan` the analyzer counts `freq` only, what the compiler reads
+(K230); `usage()` in `main.c` says the same. `bigram` is written only when
+named. Joined to the compiler by `tests/findings/run_findings_tests.sh` §16.
+
 ## Files
 
 - `analyze.h` — the shared data model: `Kind`/`KindBlock`/`Bundle`, the

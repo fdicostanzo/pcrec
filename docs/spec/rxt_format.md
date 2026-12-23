@@ -1035,7 +1035,7 @@ background: `docs/design/findings/design.md` §3.)
 | `cpfreq` | at most one | a DATA block counting decoded CODE POINTS, takes no value |
 
 <a id="s1-10-p4"></a>[1.10¶4] `bigram` is not a bundle line in this build: a `bigram` block is refused as
-not an analysis-bundle directive.
+not an analysis-bundle directive. `pcrec-analyze` writes one only when its `--scan` names `bigram`.
 
 <a id="s1-10-p5"></a>[1.10¶5] **The DATA block** (a kind block's indented body):
 

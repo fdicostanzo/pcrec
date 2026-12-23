@@ -47,7 +47,7 @@
 | `freq` | occurrences of each byte | `HH` (lowercase hex) | `byte-rate via unigram` |
 | `cpfreq` | occurrences of each decoded code point | `U+HHHH`…`U+HHHHHH` (uppercase; a Unicode scalar value) | `byte-rate via encode-utf8` \| `encode-latin1` (§3a) |
 
-- <a id="s2-p2"></a>[2¶2] The vocabulary also names a `bigram` kind (occurrences of each adjacent byte pair, key `HH HH`, `run-rarity via markov1`). No block of that kind is accepted today: the `.rxt` reader refuses `bigram` as not an analysis-bundle directive, and no reader asks `run-rarity`. Every resolution of `run-rarity` therefore answers NONE (§8).
+- <a id="s2-p2"></a>[2¶2] The vocabulary also names a `bigram` kind (occurrences of each adjacent byte pair, key `HH HH`, `run-rarity via markov1`). No block of that kind is accepted today: the `.rxt` reader refuses `bigram` as not an analysis-bundle directive, and no reader asks `run-rarity`. Every resolution of `run-rarity` therefore answers NONE (§8). The analyzer counts `bigram` only when `--scan` names it (its default is `freq`), and a bundle that holds such a block is not one the compiler loads.
 - <a id="s2-p3"></a>[2¶3] A block's `serves <query> when <enc>[,<enc>…] via <derivation>` line is its applicability, and the compiler's whole selection rule is "use what the data declares": nothing in the compiler tests the encoding next to a rate. `encoding <e>` describes the counted data and is never consulted for selection.
 - <a id="s2-p4"></a>[2¶4] Within one bundle at most one block may serve a given (query, encoding).
 - <a id="s2-p5"></a>[2¶5] A count above `PCREC_MAX_FIND_COUNT` (2^40, `limits.md` §3.7) is refused at parse, by that name.
