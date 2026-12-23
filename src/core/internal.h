@@ -5062,9 +5062,10 @@ struct Ctx {
     long long            chk_reads;
     /* [CHECKERS] r300 F2 what the payload edits cost (src/ir/dfa.c `pay_edit`):
      * the members walked by the edits made and not remembered, summed over the
-     * compile, and the most edits one machine remembered. Instruments, read by
+     * compile, the members put in one at a time (`obl_insert`), and the most
+     * edits one machine remembered. Instruments, read by
      * tests/bool_ops/span_check.c's `edits` pins; they gate nothing. */
-    long long            pay_cells;
+    long long            pay_cells, pay_inserts;
     int                  pay_kept;
     /* [OPT-RETRY-REUSE] The compile's machine memo (src/opt/dfamemo.c),
      * owned by `compile_driver` and lent to every attempt; NULL = none, and

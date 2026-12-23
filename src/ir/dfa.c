@@ -1131,8 +1131,7 @@ static void idtab_open(IdTab *t, Ctx *cx, const Dfa *d, bool charged, int hdr,
 }
 
 /* A MEMO of tuples: `val[id]` is what was remembered for tuple `id` of `keys`.
- * An uncharged table, so each memo states what bounds its size (the step
- * memo's `step_memo_room`, the payload edits' `PAY_EDITS_MAX`). */
+ * An uncharged table, so a memo asks `idmap_room` before every put. */
 typedef struct {
     IdTab keys;
     int  *val;
@@ -1152,6 +1151,26 @@ static inline const int *idmap_get(const IdMap *m, const int *v, int len)
 {
     const int id = idtab_find(&m->keys, v, len);
     return id < 0 ? NULL : &m->val[id];
+}
+
+/* Whether `m` may keep one more tuple of `len` cells: its key pool may be as
+ * large as 1/MEMO_SHARE of the elements `held` by the machine
+ * (`machine_held`), so the element budget bounds a memo's memory with theirs.
+ * The bound is for keys that never recur: a counted repeat's pre-sets, as long
+ * as the states they become (the step memo), and the payload edits of
+ * `(?:a(?=a{1,320}b))*`. What is tested is the CAPACITY the insert would
+ * allocate, not the cells in use: the pool doubles and its outgrown copies
+ * stay in the arena. A pool of up to MEMO_FREE cells (256 KB) is always
+ * allowed: a machine of few small states can have much to save (50 loops
+ * inside 100 nested ones: 53.7 G instructions without this, 4.4 G with it),
+ * and every small machine goes through its memos, so every corpus row tests
+ * their keys. */
+#define MEMO_SHARE 16
+#define MEMO_FREE  65536
+static bool idmap_room(const IdMap *m, int len, long long held)
+{
+    const long long cap = (long long)idtab_poolcap(&m->keys, len);
+    return cap <= MEMO_FREE || cap <= held / MEMO_SHARE;
 }
 
 /* Remembers `val` for tuple `v[0..len)`. */
@@ -1535,9 +1554,11 @@ static int pay_make(Prod *pr, int nobl, int dist)
  * returns the new count (the SET merge of the `obl` row). Searched from the
  * END: every caller inserts in checker order, so an insertion passes only
  * pairs of its own checker: O(k) for the k members of k checkers, up to
- * O(k * k) where one checker holds k states and a step reorders them. */
-static int obl_insert(int *tmp, int n, int c, int q)
+ * O(k * k) where one checker holds k states and a step reorders them. Each
+ * call is counted: a list copied member by member shows in `pay_inserts`. */
+static int obl_insert(const Prod *pr, int *tmp, int n, int c, int q)
 {
+    pr->cx->pay_inserts++;
     int i = n;
     while (i > 0 && (tmp[2 * i - 2] > c || (tmp[2 * i - 2] == c && tmp[2 * i - 1] > q)))
         i--;
@@ -1557,7 +1578,7 @@ static int resolve_into(const Prod *pr, int *tmp, int n, int c, int q, bool end)
 {
     const PcrecChk *ce = &pr->nfa->chks[c];
     switch (chk_resolve[(ChkSide)ce->side == CHK_SPAN][ce->pol][chk_state(pr, c, q, end)]) {
-    case RS_KEEP:      return obl_insert(tmp, n, c, q);
+    case RS_KEEP:      return obl_insert(pr, tmp, n, c, q);
     case RS_DISCHARGE: return n;
     case RS_DIE:       return -1;
     }
@@ -1565,6 +1586,15 @@ static int resolve_into(const Prod *pr, int *tmp, int n, int c, int q, bool end)
      * is the LEGAL "thread dies" answer (r158 RESOLVE-DEFAULT). */
     pcrec_ctx_fail(pr->cx, 0, "internal error: a checker resolution cell "
                    "outside RS_KEEP/RS_DISCHARGE/RS_DIE");
+}
+
+/* The elements machine `d` holds, all of them charged to the element budget:
+ * its states' lists and, with checkers (`pr`, else NULL), the payloads and
+ * `gchk` tuples, which can be 70 times the lists (160 different lookaheads in
+ * a counted loop: 5.3 M cells for 72 K). */
+static long long machine_held(const Dfa *d, const Prod *pr)
+{
+    return d->stored + (pr ? (long long)(pr->pay.pooln + pr->gchk.pooln) : 0);
 }
 
 /* Does payload `pid` hold a pending member? (A thread reaching ACCEPT with an
@@ -1660,23 +1690,18 @@ typedef enum {
     PE_STEP, PE_AGE, PE_END, PE_START, PE_START_END, PE_TEST, PE_N
 } PayEdit;
 
-/* Which edits are remembered, and how many. The copies of a counted body
+/* Which edits are remembered (how many: `idmap_room`). The copies of a counted body
  * share their checkers, so its r copies ask for the same few edits r * r
  * times in all, while no budget sees one (r300 F2: `(?:a?` + `&a*` 200 times
- * + `){400}` cost 21.9 G instructions, 0.3 G with this).
+ * + `){400}` cost 21.9 G instructions, 0.3 G with this). What stays is the
+ * asking: K * r * r lookups for K nodes in the body (K193).
  *  - An edit at a node, always: a closure repeats it once per copy.
  *  - A STEP, AGE or END from PAY_EDIT_MIN members: remembering a short one
  *    costs more than making it where nothing repeats. Instructions against
  *    0a1ce4af2, which had no memo: `(?:a(?=(?:a{2}){0,10}b|(?:a{3}){0,10}c))*`
  *    x1.06 at 1, x1.02 at 8, x1.00 at 16; `(?:` + `(?!aab)` 5 times +
- *    `a?){100}` x0.34, x0.36, x0.48.
- *  - At most PAY_EDITS_MAX in one machine, about 1.2 MB, 2.3 MB with the
- *    outgrown copies the arena keeps; then the memo answers and takes no more.
- *    Programs whose edits never repeat fill it for nothing; the largest one
- *    measured whose edits do repeat (320 different lookaheads) keeps 33,521,
- *    and at 16,384 costs six times as much. */
+ *    `a?){100}` x0.34, x0.36, x0.48. */
 #define PAY_EDIT_MIN  8
-#define PAY_EDITS_MAX 32768
 
 /* The payload `pid` becomes by edit `op` with argument `arg` at a node of `k`
  * checkers (0: not at a node); -1 = the thread dies. The one way to edit a
@@ -1707,7 +1732,7 @@ static int pay_edit(Prod *pr, int pid, PayEdit op, int arg, int k)
     case PE_N:
         break;
     }
-    if (kept && pr->edits.keys.n < PAY_EDITS_MAX) {
+    if (kept && idmap_room(&pr->edits, 2, machine_held(pr->d, pr))) {
         idmap_put(&pr->edits, key, 2, to);
         if (pr->edits.keys.n > pr->cx->pay_kept) pr->cx->pay_kept = pr->edits.keys.n;
     }
@@ -3492,27 +3517,6 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                    cons_atom, sc);
 }
 
-/* Whether the step memo may keep one more tuple of `len` cells: its key pool
- * may be as large as 1/STEP_MEMO_SHARE of the elements the machine's own
- * states hold (`Dfa.stored`), so the element budget bounds the memo's memory
- * with theirs. The bound is for the counted repeat, whose pre-sets are as
- * long as the states they become and never recur; an alternation's kept
- * pre-sets are about a hundredth of its states' elements. What is tested is
- * the CAPACITY the insert would allocate, not the cells in use: the pool
- * doubles and its outgrown copies stay in the arena. A pool of up to
- * STEP_MEMO_FREE cells (256 KB) is always allowed: a machine of few small
- * states can have a long closure to save (50 loops inside 100 nested ones:
- * 53.7 G instructions without this, 4.4 G with it), and the transitions of
- * every small machine go through the memo, so every corpus row tests its
- * key. */
-#define STEP_MEMO_SHARE 16
-#define STEP_MEMO_FREE  65536
-static bool step_memo_room(const Dfa *d, const StepMemo *sm, int len)
-{
-    const long long cap = (long long)idtab_poolcap(&sm->kept.keys, len);
-    return cap <= STEP_MEMO_FREE || cap <= d->stored / STEP_MEMO_SHARE;
-}
-
 /* The DFA state a TRANSITION enters: `make_state` for pre-set `pre` (with
  * payloads `prepay` or NULL), consumed-side tuple `gchk` and consumed atom
  * `cons_atom`, asked once per distinct pre-set (K193, `StepMemo`); -1 = dead.
@@ -3553,7 +3557,7 @@ static int step_target(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
     if (hit) return *hit;
     const int tgt = make_state(cx, nfa, d, m, pre, prepay, npre, gchk, false,
                                false, cons_atom, sc);
-    if (step_memo_room(d, sm, len)) {
+    if (idmap_room(&sm->kept, len, machine_held(d, sc->pr))) {
         idmap_put(&sm->kept, key, len, tgt);
         if (len > sm->longest) sm->longest = len;
     }

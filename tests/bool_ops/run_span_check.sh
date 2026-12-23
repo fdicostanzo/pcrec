@@ -43,7 +43,7 @@ if ! unit_build "$WORKDIR/span_check" "$SCRIPT_DIR/span_check.c"; then
 fi
 
 # The machines' shape and the design's own lines: no oracle needed.
-for what in pins:12 named:19; do
+for what in pins:13 named:19; do
     "$TIMEOUT_BIN" 60 "$WORKDIR/span_check" "${what%:*}" >"$WORKDIR/${what%:*}" 2>&1; rc=$?
     n="$(grep -c '^PASS' "$WORKDIR/${what%:*}")"
     if [ "$rc" = 0 ] && [ "$n" = "${what#*:}" ]; then ok "span_check ${what%:*}: $n"

@@ -415,17 +415,20 @@ static Ast *hook_pins(Ctx *cx, Ast *root)
     pcrec_ctx_fail(cx, 0, DONE);
 }
 
-/* What the payload edits of a program's search build walk and remember (`Ctx.pay_cells`, `Ctx.pay_kept`): the pattern is
- * `head`, `unit` k times, `tail`. The first two are r300's F2 at two repeats and the third its F1: without the memo they
- * walk k * r * r members, with it the repeat does not count. The last repeats no edit; unbounded it would keep 48,055. */
-typedef struct { const char *head, *unit, *tail; int k; long long cells; int kept; } EditPin;
+/* What the payload edits of a program's search build walk, put in one by one and remember (`Ctx.pay_cells`, `pay_inserts`,
+ * `pay_kept`): the pattern is `head`, `unit` k times (each `###` the next three letters), `tail`. The first two are r300's
+ * F2 at two repeats and the third its F1: without the memo they walk k * r * r members, with it the repeat does not count;
+ * a START that puts back the members above its own one at a time inserts more. The fourth repeats no edit; unbounded it
+ * would keep 48,055. The last is r305's B7F-1: payloads are most of what it holds, and its memo grows with them. */
+typedef struct { const char *head, *unit, *tail; int k; long long cells, inserts; int kept; } EditPin;
 static const EditPin edits[] = {
-    { "(?:a?",  "&a*",     "){100}",              200, 800, 3 },
-    { "(?:a?",  "&a*",     "){200}",              200, 800, 3 },
-    { "(?:",    "(?!aab)", "a?){50}",             40,  19100, 313 },
-    { "(?:a(?=", "a{1,160}b", "))*",              1,   2860166, 32768 },
+    { "(?:a?",  "&a*",     "){100}",              200, 800, 400, 3 },
+    { "(?:a?",  "&a*",     "){200}",              200, 800, 400, 3 },
+    { "(?:",    "(?!aab)", "a?){50}",             40,  19100, 840, 313 },
+    { "(?:a(?=", "a{1,160}b", "))*",              1,   2860166, 721602, 32768 },
+    { "(?:",    "(?!###)", "[a-z]?){40}",         160, 12474406, 181356, 75631 },
 };
-static long long got_cells;
+static long long got_cells, got_inserts;
 static int got_kept;
 
 static Ast *hook_edits(Ctx *cx, Ast *root)
@@ -433,9 +436,10 @@ static Ast *hook_edits(Ctx *cx, Ast *root)
     root = lowered(cx, root);
     pcrec_build_nfa(cx, root, &M.fn, false, false, &pcrec_nfa_lower_product, false);
     pcrec_nfa_wrap_unanchored(cx, &M.fn, PCREC_WRAP_GATE_COMPILE);
-    const long long before = cx->pay_cells;
+    const long long before = cx->pay_cells, before_ins = cx->pay_inserts;
     pcrec_build_min_dfa(cx, &pcrec_bs_search, &M.fn, &M.fd, M.fn.start);
     got_cells = cx->pay_cells - before;
+    got_inserts = cx->pay_inserts - before_ins;
     got_kept = cx->pay_kept;
     pcrec_ctx_fail(cx, 0, DONE);
 }
@@ -500,13 +504,18 @@ static int pins_all(void)
         const EditPin *e = &edits[i];
         char pat[2048], t[128];
         size_t n = (size_t)snprintf(pat, sizeof pat, "%s", e->head);
-        for (int k = 0; k < e->k; k++) n += (size_t)snprintf(pat + n, sizeof pat - n, "%s", e->unit);
+        for (int k = 0; k < e->k; k++) {
+            n += (size_t)snprintf(pat + n, sizeof pat - n, "%s", e->unit);
+            char *at = strstr(pat, "###");
+            if (at) for (int j = 0, v = k; j < 3; j++, v /= 26) at[j] = (char)('a' + v % 26);
+        }
         snprintf(pat + n, sizeof pat - n, "%s", e->tail);
         const char *msg = compile(pat, hook_edits);
         const bool ran = !strcmp(msg, DONE);
-        snprintf(t, sizeof t, "%lld members walked, %d edits kept, want %lld and %d", got_cells, got_kept, e->cells, e->kept);
+        snprintf(t, sizeof t, "%lld members walked, %lld put in, %d edits kept, want %lld, %lld and %d", got_cells, got_inserts,
+                 got_kept, e->cells, e->inserts, e->kept);
         snprintf(pat, sizeof pat, "edits: %s%s (%d times) %s", e->head, e->unit, e->k, e->tail);
-        bad += report(ran && got_cells == e->cells && got_kept == e->kept, pat, ran ? t : msg);
+        bad += report(ran && got_cells == e->cells && got_inserts == e->inserts && got_kept == e->kept, pat, ran ? t : msg);
     }
     const char *msg = compile("(?:(?:.+&a.*&~a.*&b)c|x&~x){2}", hook_entries);
     bad += report(!strcmp(msg, DONE) && !why[0], "entries: four filters of two nodes, each lowered twice", msg);

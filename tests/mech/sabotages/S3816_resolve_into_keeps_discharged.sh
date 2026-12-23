@@ -12,4 +12,4 @@ SAB_REACH_POP="tests/core/product_check.c|a\(\?=bc\)b\?|1"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    case RS_DISCHARGE: return n;'
-SAB_AFTER='    case RS_DISCHARGE: return obl_insert(tmp, n, c, q);   /* SABOTAGE S3816 */'
+SAB_AFTER='    case RS_DISCHARGE: return obl_insert(pr, tmp, n, c, q);   /* SABOTAGE S3816 */'

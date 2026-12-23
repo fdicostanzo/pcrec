@@ -171,8 +171,10 @@ distance, no priming row and no reverse phase switch. After minimization it is a
 
 **Cost of the payload edits** [U7c, r300]. A START or a TEST rebuilds its thread's payload in one walk, linear in the members pending plus the node's filters. One node with k filters is
 linear in k (measured to 240). That is one copy of the node: r copies of a counted body ask for the same edits r² times, k · r² members in all, and no budget sees it, since the payloads
-are stored once. So an edit already made is looked up (`pay_edit`, dfa.c): the 200 filters of `(?:a?&a*&a*..){r}` walk 800 members at any r, and what is left is the r² of the plain
-closure. The memo keeps at most 32,768 edits a machine (`PAY_EDITS_MAX`), 1.2 MB; a program with more useful edits pays the walk for the rest. Loops nested d deep, each with an `&`, keep up to d members pending on up to d threads in each of up to d states: cubic in d. The nesting limit of 250
+are stored once. So an edit already made is looked up (`pay_edit`, dfa.c): the 200 filters of `(?:a?&a*&a*..){r}` walk 800 members at any r, and what is left is the plain
+closure: r² steps for one node, and K · r² lookups for K nodes in the body (K193 in known_issues.md; r305 B7F-3). The memo's size follows the step memo's rule (`idmap_room`): a
+sixteenth of the elements the machine holds, payloads included, and 32,768 edits in any case. A program with more useful edits than that pays the walk for the rest; a fixed 32,768
+cost 160 different lookaheads in a loop, 1.1 KB, five times the instructions (r305 B7F-1). Loops nested d deep, each with an `&`, keep up to d members pending on up to d threads in each of up to d states: cubic in d. The nesting limit of 250
 binds first; there the five builds of one `span_check` program take 0.8 s together.
 
 **Which code asks the wrong question** [F3, F4]:
