@@ -128,11 +128,13 @@ REPRO, with module `atomic-groups` enabled (`--features all`; without it the pat
 
 MECHANISM: `vm_counter_rep` (src/gen/emit_vm.c) records the cut mark at the loop's entry and leaves through its `nopt == 0` exit without cutting, so the frames of the mandatory phase stay live and a later failure re-enters the group. CLASS: K29's (an exit of the counter rung that owns a mark and does not cut), fixed there for `X{m,}` only. FIX: one cut at that exit, by lane unrollfit as its own commit; it lands ahead of K207.
 
-## K213 — OPEN (found by review r299, F12, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE, MEMORY: a chain of n definitions in a .rxt file
+## K213 — FIXED 2026-12-22 (lane defchain; found by review r299, F12, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE, MEMORY: a chain of n definitions in a .rxt file
 
-REPRO: a `.rxt` source with n definitions, each naming the one before: n = 400 / 800 take 0.33 / 2.5 s and 175 / 1,338 MB; the critic read 28 s and 10.8 GB at 1,600 (47 KB of text). The same before and after lane possquad.
+REPRO: a `.rxt` source with n definitions, each naming the one before. `--features all`, default limits (the chain is refused as too large to emit, after composing). Before, main 9975e90a7: n = 400 / 800 took 0.56 s 179 MB / 3.5 s 1,366 MB; 1,600 and 3,200 were killed at 4 GB (the critic read 28 s and 10.8 GB at 1,600). After: 0.01 / 0.02 / 0.06 / 0.18 s and 6 / 7 / 11 / 18 MB at 400 / 800 / 1,600 / 3,200.
 
-CLASS: K206's and K210's (work repeated for what was already known): `rc_derived_id` is called for every definition at every lookup (src/, rxt_compose.c). FIX SHAPE: not looked at; one name-to-definition map kept through the resolution is the first candidate.
+CLASS: K206's and K210's (work repeated for what was already known). Every lookup derived every definition's identifier into the compile's arena, and the fixpoint rescanned every bound list after each binding. Siblings fixed with it, each the same shape: the site pass walked a list by index; delivered rows searched exports and names by scan; duplicate block, `config`, target and `include` names, target-to-block, the `lib` closure's duplicate, visited and digest lookups (2,000 lib files: 13 s to 0.08 s), `include` fragments by real path (2,000: 14 s to 0.09 s), and `config ... from`, which doubled per level when each level named its predecessor twice (28 levels did not finish in 15 s).
+
+FIX: one string index (`PcrecNames`, src/parse/rxt_source.c); identifiers derived once, with the closure; one pass over the worklist. No artifact byte, status or message moves. Checks: tests/resource/run_resource_tests.sh Section 1f (`compose`, `cfgfrom`, the name rules); S5056, S5057, S5058.
 
 ## K212 — OPEN (found by review r297, F10, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: several hundred different large classes
 

@@ -4714,9 +4714,9 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
     for (size_t i = 0; i < s->nrows; i++) {
         const RxtRow *r = &s->rows[i];
         if (r->kind != RXT_DECL_PATTERN || !r->name) continue;
-        const size_t k = pcrec_names_add(&cl->root->arena, &cl->def_at, r->name,
+        const size_t prior = pcrec_names_add(&cl->root->arena, &cl->def_at, r->name,
                                          strlen(r->name), cl->ndefs);
-        if (k != cl->ndefs)
+        if (prior != cl->ndefs)
                 /* THE WORST CASE OF THE FOUR: TWO full paths under one
                  * `pcrec_error.msg`, `rxt_fail`'s own `<path>:<line>: `
                  * prefix (this file) plus `cl->defs[k].file:line` (the
@@ -4730,7 +4730,7 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
                  * `compose_dup_definition.rxt` needle exists to catch. */
                 return rxt_fail(&fp, RXTD_SCHEMA_CONSTRAINT, r->line,
                                 "'%s' dup: %s:%zu",
-                                r->name, cl->defs[k].file, cl->defs[k].line);
+                                r->name, cl->defs[prior].file, cl->defs[prior].line);
         unsigned long long f = 0;
         char badc = 0;
         if (pcrec_rxt_flags_from_letters(r->flags, &f, &badc) != 0)
