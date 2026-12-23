@@ -119,6 +119,16 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K225 — OPEN (found by lane oldchecks, 2026-12-23; confirmed by main; no plan row: a bug, D203) — FALSE DETECTION: the sabotage matrix's `codegen` arm is red on every plant tree, so 96 rows read DETECTED whatever they plant
+
+Repro: `git archive main | tar -x -C D`, then `python3 -I scripts/m6read_check_sab_anchors.py` in D: exit 1 on a clean tree; exit 0 in the checkout. A plant tree is such an archive, `test-codegen` runs this script, and the arm counts its FAIL. SINCE 6d804513b (2026-11-24): `tree_files` calls `git ls-files` itself. A `make test` from a release archive has the same red.
+
+Rows: 96 name `codegen`; those that also name another arm may still be caught there. Every DETECTED verdict that rests on this arm alone since that date proves nothing until it is run again.
+
+**Class (two halves).** (1) A check that lists the tree with its own `git ls-files`: the house rule is one lister, tests/lib/list_files.sh and list_files.py, and the grep in its header names the sites. (2) An arm scored on an absolute failure count, with no control that the clean tree passes it: K171, fixed for the `harness` arm only; every other arm but `encoding` is still scored so.
+
+**Fix shape (class level).** The script takes the shared lister. The matrix scores no arm as a detection unless the clean tree, unpacked the same way, passes that arm (`clean_baseline`, lane oldchecks, is the one home). Then all 96 rows run again and each row found blind gets a witness or a true verdict.
+
 ## K224 — FIXED 2026-12-23 (lane revend, S5151, S5152, S5153; review r311; found by the spec-first author andd27, 2026-12-23; no plan row: a bug, D203) — CRASH in generated code, default options: a counted run that ends dead steps from the dead state
 
 `[^a]aa?$` on `aaaa` reads outside its tables (SIGSEGV; expected no match); `\D\d{0,2}$` on `1111`, `[^a]a{0,2}\z` and `[^a]a{1,3}$` too. 37 of 2,206 random patterns ending in `$` or `\z` crash. The oldest build at hand (2026-10-21) crashes the same way.
