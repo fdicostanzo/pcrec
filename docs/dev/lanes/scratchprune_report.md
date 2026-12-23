@@ -70,7 +70,8 @@ Among the rest of the 30, test scripts under tests/, memfn/tests/ and scripts/te
 | scripts/tests/wtprune.test | 80 passed, 0 failed (4 new) |
 | scripts/tests/boxqueue.test | 199 passed, 0 failed |
 | make strict, test-doc-lint, test-plan-lint, test-spec-history, test-claudemd-size | rc 0 each |
-| make test-codegen | CODEGEN_RESULT |
+| make test-codegen | rc 0, 23 of 23 scripts passed |
+| make test-gentimeout (temp-file census), sabotage anchors | 25 passed, 0 failed; no stale row |
 | dry run on the real root | 70 s on a quiet box, 146 s at load 17 (15.0 million entries, 3 processes) |
 | speed on a test root of 111,058 entries (2.0 GB) | hold 1.7 s, purge 2.1 s, list 2.3 MB |
 
