@@ -356,8 +356,8 @@ PY
 }
 P1=$(plant nostate 'mark() { printf '"'"'%s\n'"'"' "$1" >> "$state"; }' 'mark() { :; }') || bad "plant nostate did not land"
 P2=$(plant swallow '[ "$closed" = 1 ] && mark "$id"; done <<<"$all"' 'mark "$id"; done <<<"$all"') || bad "plant swallow did not land"
-P4=$(plant oldseed '[ -e "$Q/running/$name/started" ] || continue; closed=0' 'closed=1')
-P6=$(plant oldrule '[ "${isreal[$ln]:-0}" = 1 ] || continue' ':') || bad "plant oldrule did not land" || bad "plant oldseed did not land"
+P4=$(plant oldseed 'if (!(name in started)) next; closed = 0' 'closed = 1')
+P6=$(plant oldrule 'if (isreal[ln] != 1) next' 'if (0) next') || bad "plant oldrule did not land" || bad "plant oldseed did not land"
 P3=$(plant noclamp 's=$every; [ "$left" -lt "$s" ] && s=$left' 's=$every') || bad "plant noclamp did not land"
 if [ -n "$P1" ] && [ -n "$P2" ]; then
     ( QW=$P1 BUDGET=25 KILLONE=0 scenario pn burst ) &
@@ -393,9 +393,9 @@ P9=$(plant queuedage '[ -n "$rdy" ] && since=$rdy ;; esac' ': ;; esac') || bad "
 [ -n "$P8" ] && { r=$(logcase "$P8" p8 grow); [ -n "$r" ] && ok "PLANT job.log-only growth: the perfrun-shaped job reads QUIET, so the job.log.make case catches it" || bad "PLANT joblogonly not caught"; }
 [ -n "$P9" ] && { r=$(stuck_case "$P9" p9 60); [ -n "$r" ] && ok "PLANT age-from-queueing: the dependency-waiter reads stuck, so the ready-age case catches it" || bad "PLANT queuedage not caught"; }
 # S1625: queuewatch has no CANCELLED class (outcome=cancelled falls to JOB-DONE again): the cancel case goes red
-P10=$(plant nocancelclass 'if [[ $line == *" outcome=cancelled "* ]]; then
-                    [ -n "$dir" ]' 'if false; then
-                    [ -n "$dir" ]') || bad "plant S1625 did not land"
+P10=$(plant nocancelclass 'if (index(line, " outcome=cancelled ")) {
+            printf "D|' 'if (0) {
+            printf "D|') || bad "plant S1625 did not land"
 [ -n "$P10" ] && { r=$(cancel_case "$P10" p10); case $r in *"CANCELLED 100-test-cx"*) bad "PLANT S1625 not caught: $r" ;; *) ok "PLANT S1625 (no CANCELLED class for a run that ended cancelled): it reads as JOB-DONE again, the cancel case goes red" ;; esac; }
 # S1626: the reservation's own signals dropped (the placeholder alone is read, the old behaviour): a busy bench chain reads QUIET
 P11=$(plant resvblind 'if [ -n "$bpid" ] && [ -d "/proc/$bpid" ]; then bt=$(tree_cpu "$bpid"); jt=$((jt + ${bt:-0})); fi' ':') || bad "plant S1626 did not land"
@@ -461,6 +461,24 @@ wmplant nograce '[ $((now - wne)) -ge "$missed" ] || continue' 'true' '-10 secon
 wmplant noowner '[ "$wbusy" = 0 ] || continue' ':' '-5 minutes' 60 ': > "$d/pending/710-bench-other"'
 wmplant nostarted '[ $wstarted = 0 ] || continue' ':' '-5 minutes' 60 'mkdir -p "$d/done/20261101T000000-700-bench-w9"; echo x > "$d/done/20261101T000000-700-bench-w9/started"'
 wmplant nocancel '[ "$w1" = DONE ] && [ "$w2" = cancelled ] && continue' ':' '-5 minutes' 60 'echo "DONE cancelled $(date -Iseconds) x" > "$d/reservations/700-bench-w9.state"'
+
+# 5. a poll with NOTHING NEW costs next to nothing whatever the log's age (2026-12-23: the per-line shell walk spawned about 3,500 processes a
+# second on a 20 MB log and held the box's load near 2, over the timing jobs' quiet bar). 1500 finished jobs, each with a run dir and a
+# trailer: the seeded watcher's next launch ends within BIG_BOUND seconds (--max-sec 1; the per-line walk takes several times the bound).
+BIG=$T/big; BIG_BOUND=6; mkdir -p "$BIG/q/pending" "$BIG/q/running" "$BIG/q/done" "$BIG/q/failed" "$BIG/ld"
+echo "== stage a rc=0 END" > "$BIG/ld/trailer.log"
+( cd "$BIG/q/done" && seq -f '20261101T000000-100-big-%g' 1500 | xargs mkdir )
+for i in $(seq 1500); do
+    echo "== logdir $BIG/ld" > "$BIG/q/done/20261101T000000-100-big-$i/job.log"
+    printf '== job 100-big-%s START owner=o cap=60 expect=none 2026-11-01T00:00:00-04:00\n== job 100-big-%s END rc=0 outcome=green verdict=GREEN wall=5s 2026-11-01T00:00:05-04:00 :: x\n' "$i" "$i"
+done > "$BIG/q/queue.log"
+bigw() { "$TO" "$1" bash "$QW" --queue "$BIG/q" --state "$BIG/state" --no-ci --every 1 --confirm 1 --max-sec 1 --disk-pct 101 2>&1; }
+bigw 300 > /dev/null    # the first launch seeds the history
+n=$(grep -c . "$BIG/state"); [ "$n" -ge 4500 ] && ok "big log: the first launch seeded $n events (1500 jobs x START, STAGE-END, JOB-DONE)" || bad "big log fixture seeded only $n events"
+t0=$(date +%s); l=$(bigw 300); rc=$?; el=$(( $(date +%s) - t0 ))
+[ "$rc" = 6 ] && [ "$el" -le "$BIG_BOUND" ] && ok "a poll with nothing new over a 3000-line log ends in ${el}s (bound ${BIG_BOUND}s)" || bad "big-log poll: rc=$rc ${el}s (bound ${BIG_BOUND}s) $l"
+echo "== job 100-big-1500 END rc=1 outcome=failed verdict=RED wall=6s 2026-11-02T00:00:00-04:00 :: x" >> "$BIG/q/queue.log"
+l=$(bigw 300); case $l in "queuewatch: JOB-DONE 100-big-1500 outcome=failed rc=1 "*) ok "big log: a new END after the history is still reported (the fixture is read)" ;; *) bad "big log new event: $l" ;; esac
 
 echo "queuewatch.test: $pass passed, $fail failed"
 [ "$fail" = 0 ]
