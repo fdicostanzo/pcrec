@@ -4835,3 +4835,4 @@ never edited afterwards.
 - `classfold_report.md` — K211 and K212: a folded class is one growing set published once, the class kit prices a section by a step from the last (S5022-S5028).
 - `stackfix_report.md` — the fixes of reviews r302, r303 and r304 on lane/landstack3: possessify's answer guards, a broken compile asked for before any landing, the class-fold witnesses, the config walk's row (S5059-S5072; K222 filed). The 2026-11-07 lane of the same name is `stackfix_1107_report.md`.
 - `oldcrash_report.md` — K99, K184, K180: a listing out of memory returns NULL, a kept iterator compiles and answers, `--emit-ir` follows the shipped engine; two new bugs described (S5156-S5160).
+- `oldcrashfix_report.md` — the fixes of review r312 on K99/K184/K180: K227 closed at the parse entry, three failure carriers and the command line under the injector, the entry-answer check reads every group (S5191-S5194).
