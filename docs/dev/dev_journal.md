@@ -29451,3 +29451,9 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - vmreachfix (K219) and oldcrashfix (K99, K180, K184, K227; review r312) accepted and merged into lane/landstack6 with slowwalks, slowfix, bool7d and bool7dfix. K226 and K228 filed (out of memory).
 - UNDER TEST: whether K224's crash is in the published beta at all. Builds of both betas read clean on 96 patterns where main before the fix did not; the 08:38 entry's "in the published 0.1.0 beta and the 0.2.0-beta tag" is not proved. The patch release waits on it.
 - NEXT: main into landstack6, its cloud runs, landing; then PAIR's lane.
+
+### 2026-12-23 13:04, session 163: the published beta does crash (K224)
+
+- The owner: "you can do investigations on older releases as needed". Both betas, built from their tags, crash on patterns of K224's class: `a{0,3}[^a]?` on `aaaaa` in a plain gcc build (17 and 18 of the 90 patterns under the sanitizers). The 08:38 entry's claim stands for the release; its example `[^a]aa?$` does not crash there.
+- LESSON: my first check of the betas used 96 patterns of my own and read clean. A "not affected" is said only after the witnesses written for the bug have run.
+- Patch release 0.1.1-beta (owner: "Patch release yes"): lane beta011, cut from the tag v0.1.0-beta. It prepares; main shows the result to the owner before any tag or release.
