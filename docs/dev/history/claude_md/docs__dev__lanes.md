@@ -4836,3 +4836,4 @@ never edited afterwards.
 - `stackfix_report.md` — the fixes of reviews r302, r303 and r304 on lane/landstack3: possessify's answer guards, a broken compile asked for before any landing, the class-fold witnesses, the config walk's row (S5059-S5072; K222 filed). The 2026-11-07 lane of the same name is `stackfix_1107_report.md`.
 - `slowwalks_report.md` — K215, K216, K219 and K220 (2026-12-23, lane slowwalks, opus): group names, a target's configs, prefix clashes and trusted files are looked up, a name's references share one member list (S5111-S5121); K219's rest is lane vmreach's.
 - `vmreach_report.md` — K219's rest: what a called group reaches is walked on from a callee's walk (S5126-S5133).
+- `vmreachfix_report.md` — review r310 of K219 fixed: the order the call graph is asked in (a largest callee last), the inlined calls' blocks walk only what they reach, ten counted shapes (S5171-S5180; S5130 deleted).

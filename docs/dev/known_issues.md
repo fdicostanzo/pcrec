@@ -150,17 +150,30 @@ FIX: `PcrecNames` answers whether a config is in the set, whether a group name i
 
 LEFT, with figures: two linear interns of the same class that no entry named. n distinct `${name}` variables in a pattern (`vars_intern`, src/parse/mod_vars.c): 105 / 299 / 935 M at 1,000 / 2,000 / 4,000. n distinct names in a substitution template (`st_intern`, src/parse/subst_template.c): 31 / 92 / 366 M. By reading only: the analysis bundles' lists (ks_analysis.c, rxt_find.c).
 
-## K219 — FIXED 2026-12-23 for chains (lanes slowwalks and vmreach, S5126 to S5133; found by review r306, DCH-8, 2026-12-23; no plan row: a bug, D203); OPEN for groups that each call several others — SLOW COMPILE: a long chain of groups that call each other, in one pattern
+## K219 — FIXED 2026-12-23 for chains, with or without helpers (lanes slowwalks, vmreach and vmreachfix, S5126 to S5133 and S5171 to S5180; found by review r306, DCH-8, 2026-12-23, and review r310; no plan row: a bug, D203); OPEN for the graphs under LEFT — SLOW COMPILE: a long chain of groups that call each other, in one pattern
 
 REPRO: a chain of named groups in one `(?(DEFINE)...)`, each calling the next, `--features all`: 217 / 657 / 2,251 / 8,302 M instructions at 1,000 / 2,000 / 4,000 / 8,000 groups. SIBLING, the same chain as .rxt definitions: 8.5 / 32.3 / 125.8 G at 8,000 / 16,000 / 32,000. (The `first_eval` and `fst_leaf` half, 83 G at 4,000, went with K206 and K210; the name index with K220.)
 
 MECHANISM: `vm_reach` (src/gen/emit_vm.c) walked everything a called group reaches, from nothing, for every group, and its slots were summed over the whole walk again.
 
-FIX: groups are asked callees first, and a walk goes on from the longest part of the last one that is exactly what a callee reaches (`Vm.reach_end`); the sums are kept as targets go in and out. A cycle is asked through all its targets. Groups whose calls are inlined are walked with the others, once for their save blocks and once for the save lists. After: 102 / 192 / 371 / 730 M, and 0.95 / 1.89 / 3.78 G for the definitions. Memory x0.99 to x1.02. Checks: tests/resource Section 1f (`regions`, four shapes), tests/recursion.
+FIX: a walk goes on from the longest part of the last one that is exactly what a callee reaches (`Vm.reach_end`); the sums are kept as targets go in and out; a cycle is asked through all its targets. THE ORDER of the asking is the call graph's (`cg_order`, src/opt/callgraph.c): callees first, and among a target's callees the one with the longest call chain below it last, so that the next walk goes on from it. Before that order (review r310) a chain whose links each call a small helper written after it cost up to x2.1 of the old compiler. THREE CALLERS walk: the inlined calls' save blocks (only what an inlined group reaches), the save lists (every group), and the inlined call's list as its first site is emitted, in site order.
+
+AFTER, whole compile, M instructions, unfixed / now: the chain 8,302 / 735 at 8,000; the definitions 957 / 1,902 / 3,797 now at 8,000 / 16,000 / 32,000; a helper for each link 1,362 / 453 and 4,586 / 892 at 4,000 / 8,000; helpers that call helpers 1,057 / 444, 2,064 / 654 and 3,378 / 867 at 4,000 / 6,000 / 8,000, wherever the helpers are written. Memory x0.99 to x1.03. Checks: tests/resource Section 1f (`regions`, ten shapes), tests/recursion (k219.rxt).
 
 SIBLING, found by grep and fixed (S5133): the `--emit-ir` listing read every event of the program for each capture group. `(a|bc)` x 4,000 / 8,000, size limits lifted: 3,678 / 10,878 M, now 1,918 / 3,837 M.
 
-LEFT, all measured: (1) where a group calls several others and the one walked last is not the largest, the rest is walked again. 4,000 groups each calling three of the next ones (the gap exponential, mean 10): 2,466 M before, 1,699 M now, and 5,553 M at 8,000 (x3.3), 57% of it `vm_reach` and `vm_reach_back`. Three calls each to any later group: 793 M before, 843 M now at 4,000 (x1.06: little is kept, and taking a walk back is paid for). Counting what each node of a general graph reaches has no known linear method; a cheaper one is to do 64 targets at a time as bits. (2) The name of a PENDING slot is searched for over the groups at each write (`vm_slot_name`): under 5% at 4,000 groups, size limits lifted.
+LEFT, all measured, M instructions unfixed / now. (1) These still grow with the square, because no order puts the large callee's walk just before every caller of it:
+
+| groups | 4,000 | 8,000 |
+|---|---|---|
+| callers of one large group (it calls a quarter of all groups), each with a helper that calls a helper: the only shape found DEARER than unfixed | 584 / 707 (x1.21) | 1,640 / 1,773 (x1.08) |
+| callers of one chain, each with a helper that calls a helper | 723 / 638 | 2,157 / 1,794 |
+| callers of two chains in turn | 1,221 / 855 | 4,127 / 2,643 |
+| callers that each call both of two chains | 1,688 / 897 | 5,913 / 2,726 |
+| each calls three of the next ones (the gap exponential, mean 10) | 2,466 / 1,731 | 8,692 / 5,695 |
+| each calls three of any later ones | 793 / 773 | 1,762 / 1,676 |
+
+Counting what each node of a general graph reaches has no known linear method; a cheaper one is to do 64 targets at a time as bits. Trigger: a real grammar where `vm_reach` is over 10% of a compile. (2) The name of a PENDING slot is searched for over the groups at each write (`vm_slot_name`): under 5% at 4,000 groups, size limits lifted.
 
 ## K216 — FIXED 2026-12-23 (lane slowwalks, S5116 to S5119, S5121; found by review r302, F9, no plan row: a bug, D203) — SLOW COMPILE: many references to a name that many groups share
 
