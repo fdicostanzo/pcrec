@@ -38,8 +38,8 @@ static KsFile analysis_probe(const KsAlloc *a, const char *path, const char *nam
     pcrec_error perr = { 0 };
     RxtSource *src;
     bool named = false;
-    size_t n = 0;
-    (void)a;                    /* the `.rxt` reader allocates its own parse */
+    bool nomem;
+    size_t n = 0;               /* the `.rxt` reader allocates its own parse */
     if (stat(path, &sb) == 0 &&
         (unsigned long long)sb.st_size > PCREC_MAX_FIND_BUNDLE_BYTES) {
         snprintf(err->msg, sizeof err->msg, "%s: %llu bytes, over "
@@ -49,7 +49,8 @@ static KsFile analysis_probe(const KsAlloc *a, const char *path, const char *nam
                  (unsigned long long)PCREC_MAX_FIND_BUNDLE_BYTES);
         return KS_FILE_ERROR;
     }
-    src = pcrec_rxt_source_parse(path, &perr);
+    src = pcrec_rxt_source_parse(path, &perr, &nomem);
+    if (nomem && a->nomem) a->nomem(a->ctx);
     if (!src) {
         snprintf(err->msg, sizeof err->msg, "%s", perr.msg);
         return KS_FILE_ERROR;

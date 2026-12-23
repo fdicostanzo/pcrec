@@ -11,6 +11,7 @@
  * compile's stamp; this file knows none of them, so the embed generator and
  * a future `pcrec-measure` link it alone. */
 
+#include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -798,11 +799,18 @@ int pcrec_ks_meas_read_file(const KsAlloc *a, const char *path,
         return mfail(err, path, "cannot read");
     size_t sz = (size_t)st.st_size;
     char *buf = a->alloc(a->ctx, sz + 1);
+    errno = 0;
     FILE *f = fopen(path, "rb");
+    bool nomem = !f && errno == ENOMEM;
+    size_t got = f ? fread(buf, 1, sz, f) : 0;
+    int more = f && getc(f) != EOF;
+    if (f) {
+        nomem = ferror(f) && errno == ENOMEM;
+        fclose(f);
+    }
+    if (nomem && a->nomem) a->nomem(a->ctx);
+    if (nomem) return mfail(err, path, "out of memory reading it");
     if (!f) return mfail(err, path, "cannot open");
-    size_t got = fread(buf, 1, sz, f);
-    int more = getc(f) != EOF;
-    fclose(f);
     if (got != sz || more) return mfail(err, path, "cannot read");
     return pcrec_ks_meas_parse(a, buf, got, path, out, err);
 }

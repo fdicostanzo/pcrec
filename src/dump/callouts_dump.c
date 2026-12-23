@@ -64,7 +64,7 @@ static const char *lc_chain(Ctx *cx, const Ast *a)
     const RxtReach *g = a->u.callout->reach;
     if (!g) return "-";
     const RxtReachEdge *path[64];
-    const size_t n = pcrec_rxt_reach_chain(g, a->u.callout->reach_real, path,
+    const size_t n = pcrec_rxt_reach_chain(&cx->arena, g, a->u.callout->reach_real, path,
                                            sizeof path / sizeof *path);
     StrBuf sb = pcrec_sb_scratch(&cx->arena);
     for (size_t i = 0; i < n; i++)

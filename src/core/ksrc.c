@@ -12,6 +12,7 @@
  * allocator and receives refusals and notes as text. */
 
 #include <dirent.h>
+#include <errno.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -268,17 +269,28 @@ long pcrec_ks_tsv_col(const KsTsvSection *s, const char *name)
 
 /* An equality test over the entries, never discovery: a case-insensitive
  * filesystem would open `Log.rxt` for `log.rxt`, and this is what refuses
- * that [r2 M-S6]. */
-bool pcrec_ks_dir_has_exact(const char *dir, const char *fname)
+ * that [r2 M-S6]. `*nomem`: the directory was not read for want of memory. */
+bool pcrec_ks_dir_has_exact(const char *dir, const char *fname, bool *nomem)
 {
+    errno = 0;
     DIR *d = opendir(dir);
     struct dirent *e;
     bool hit = false;
+    *nomem = !d && errno == ENOMEM;
     if (!d) return false;
     while (!hit && (e = readdir(d)) != NULL)
         hit = !strcmp(e->d_name, fname);
     closedir(d);
     return hit;
+}
+
+/* `path` was not read for want of memory: the caller's own refusal, or one
+ * naming the file. */
+static KsRes ks_unread(const KsWalk *w, const char *path)
+{
+    if (w->alloc->nomem) w->alloc->nomem(w->alloc->ctx);
+    ks_fail(w->err, "%s: out of memory reading it", path);
+    return KS_RES_ERROR;
 }
 
 /* Probes one directory stop for `entry` (a NAME's `<name><suffix>`, or a
@@ -292,16 +304,19 @@ static KsRes ks_probe_dir(const KsWalk *w, const char *dir, const char *entry,
     char *path = ks_join(w->alloc, k->join, dir, entry);
     void *doc = NULL;
     size_t nitems = 0;
+    bool nomem = false;
     switch (k->entry_match) {
     case KS_ENTRY_EXACT:
-        if (!pcrec_ks_dir_has_exact(dir, entry)) return KS_RES_ABSENT;
+        if (!pcrec_ks_dir_has_exact(dir, entry, &nomem))
+            return nomem ? ks_unread(w, dir) : KS_RES_ABSENT;
         break;
     case KS_ENTRY_PROBE_EXISTS:
         if (!ks_path_is_file(path)) return KS_RES_ABSENT;
         break;
     }
     {
-        const char *sec = pcrec_ks_derived_section(k, path);
+        const char *sec = pcrec_ks_derived_section(k, path, &nomem);
+        if (nomem) return ks_unread(w, path);
         if (sec) {
             ks_fail(w->err, "%s carries '#section %s', a derived view of %s "
                     "and never an input: %s %s --view=canonical writes the "
@@ -469,7 +484,7 @@ int pcrec_ks_view_write(const KsKind *k, const char *view, const KsOut *o,
     return -1;
 }
 
-const char *pcrec_ks_derived_section(const KsKind *k, const char *path)
+const char *pcrec_ks_derived_section(const KsKind *k, const char *path, bool *nomem)
 {
     static const char tag[] = "#section ";
     FILE *f;
@@ -478,7 +493,13 @@ const char *pcrec_ks_derived_section(const KsKind *k, const char *path)
     size_t at = 0, n = 0;
     bool line_start = true, in_name = false;
     int c;
-    if (!k->derived_sections || !(f = fopen(path, "rb"))) return NULL;
+    *nomem = false;
+    if (!k->derived_sections) return NULL;
+    errno = 0;
+    if (!(f = fopen(path, "rb"))) {
+        *nomem = errno == ENOMEM;
+        return NULL;
+    }
     while (!hit && (c = getc(f)) != EOF) {
         if (in_name) {
             if (c == '\n' || c == '\r' || c == '\t' || c == ' ') {
@@ -509,6 +530,7 @@ const char *pcrec_ks_derived_section(const KsKind *k, const char *path)
         for (size_t i = 0; k->derived_sections[i]; i++)
             if (!strcmp(k->derived_sections[i], name)) hit = k->derived_sections[i];
     }
+    *nomem = !hit && ferror(f) && errno == ENOMEM;
     fclose(f);
     return hit;
 }

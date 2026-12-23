@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <limits.h>
+#include <setjmp.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -100,15 +101,48 @@ __attribute__((noreturn)) static void reg_fail(const Arena *a, const char *why)
     abort();
 }
 
-/* An out-of-memory refusal: diagnosed through the arena's compile when it
- * has one, an abort on a detached arena. Out of line and cold so the
+/* THE LANDING (K226): where a failed allocation on an arena goes while
+ * `pcrec_arena_run` runs a body over it. */
+struct ArenaLand {
+    jmp_buf    jb;
+    ArenaLand *outer;   /* the landing this one hides */
+    LEnt      *open;    /* the arena's innermost open scope when it was set */
+};
+
+/* An out-of-memory refusal: to the arena's innermost landing, else through
+ * its compile. An arena with neither is a defect of ours, never a memory
+ * condition a caller can meet: tests/core/alloc_check.c fails any allocation
+ * on one. Out of line and cold so the
  * allocation paths keep no channel live across their malloc (lane f4flag:
  * `pcrec_arena_alloc` had held `a->cx` in a saved register for this;
  * `noipa`, not `noinline`: IPA-SRA would pass `a->cx` in and undo it). */
-__attribute__((noreturn, cold, noipa)) static void arena_nomem(const Arena *a)
+__attribute__((noreturn, cold, noipa)) void pcrec_arena_nomem(const Arena *a)
 {
+    if (a->land) longjmp(a->land->jb, 1);
     if (a->cx) pcrec_ctx_nomem(pcrec_err_chan(a->cx));
     abort();
+}
+
+/* The one `setjmp` of an arena outside a compile's own. It is not the
+ * compile's recovery frame (core/frame.c): that one's receive table, landing
+ * order and marks are a `Ctx`'s registries, and an arena no compile owns has
+ * none; what the two share is the arena's own unwind. Nothing here is
+ * written after it, and the caller's state is behind `ud`, so no caller has a
+ * local to declare `volatile`. */
+bool pcrec_arena_run(Arena *a, void (*body)(void *ud), void *ud)
+{
+    ArenaLand land;
+    land.outer = a->land;
+    land.open = a->open;
+    if (setjmp(land.jb)) {
+        a->land = land.outer;
+        pcrec_scope_unwind_to(a, land.open);
+        return false;
+    }
+    a->land = &land;
+    body(ud);
+    a->land = land.outer;
+    return true;
 }
 
 /* A fresh zeroed record of `kind`, not yet linked: the one step of a
@@ -118,7 +152,7 @@ static LEnt *rec_take(Arena *a, const struct LKind *kind)
     (void)pcrec_err_chan(a->cx);   /* D-7: a use, counted while lent */
     LEnt *e = calloc(1, offsetof(LEnt, payload) + kind->size);
     if (!e) {
-        arena_nomem(a);
+        pcrec_arena_nomem(a);
     }
     e->kind = kind;
     return e;
@@ -196,7 +230,7 @@ void *pcrec_scope_malloc(Scope *s, size_t n)
     rec_push(a, e);
     void *p = malloc(n ? n : 1);
     if (!p) {
-        arena_nomem(a);
+        pcrec_arena_nomem(a);
     }
     *(void **)(void *)e->payload = p;
     return p;
@@ -206,7 +240,7 @@ void *pcrec_scope_calloc(Scope *s, size_t n, size_t sz)
 {
     if (sz && n > SIZE_MAX / sz) {
         scope_check(s);
-        arena_nomem(s->a);
+        pcrec_arena_nomem(s->a);
     }
     void *p = pcrec_scope_malloc(s, n * sz);
     memset(p, 0, n * sz);
@@ -247,6 +281,7 @@ Arena *pcrec_scope_arena(Scope *s)
     rec_push(a, e);
     Arena *c = (Arena *)(void *)e->payload;
     c->cx = a->cx;
+    c->land = a->land;   /* it dies with the scope, inside that landing */
     c->child = true;
     return c;
 }
@@ -280,9 +315,8 @@ void **pcrec_arena_hold(Arena *a)
 
 /* Allocates `sz` bytes (rounded up to 16) from the arena's current block,
  * opening a new BLOCK via malloc when the current one has no room; the
- * returned memory is zeroed. On malloc failure this diagnoses through
- * pcrec_ctx_nomem when the arena has a Ctx, then aborts -- a detached arena
- * (no Ctx) has no error channel to diagnose through. */
+ * returned memory is zeroed. Never NULL: on malloc failure it does not
+ * return (`pcrec_arena_nomem`). */
 void *pcrec_arena_alloc(Arena *a, size_t sz)
 {
     (void)pcrec_err_chan(a->cx);   /* D-7: a use, counted while lent, block or not */
@@ -299,7 +333,7 @@ void *pcrec_arena_alloc(Arena *a, size_t sz)
          * lender, [K163]). Nothing allocated so far leaks and
          * nothing half-built is ever read again. */
         if (!b) {
-            arena_nomem(a);
+            pcrec_arena_nomem(a);
         }
         b->next = a->head;
         b->used = 0;

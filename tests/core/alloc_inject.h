@@ -34,6 +34,8 @@
 #ifndef PCREC_ALLOC_INJECT_H
 #define PCREC_ALLOC_INJECT_H
 
+#include <dirent.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -74,11 +76,28 @@ char *pcrec_inject_strdup_at(const char *s, const char *file, int line);
  * stranded a block (a heap builder live across the refusal's longjmp)
  * from one that gave everything back. */
 void  pcrec_inject_free_at(void *p, const char *file, int line);
+/* K226 The libc calls that allocate on their own account and answer NULL with
+ * `errno` ENOMEM: failed in turn like the four, so a caller that reads that
+ * NULL as "no such file" is seen. The two closes are here for the driver's
+ * count of what is still open. */
+char *pcrec_inject_strndup_at(const char *s, size_t n, const char *file, int line);
+char *pcrec_inject_realpath_at(const char *path, char *buf, const char *file, int line);
+FILE *pcrec_inject_fopen_at(const char *path, const char *mode, const char *file, int line);
+int   pcrec_inject_fclose_at(FILE *f, const char *file, int line);
+DIR  *pcrec_inject_opendir_at(const char *path, const char *file, int line);
+int   pcrec_inject_closedir_at(DIR *d, const char *file, int line);
 
 #define malloc(sz)      pcrec_inject_malloc_at((sz), __FILE__, __LINE__)
 #define calloc(n, sz)   pcrec_inject_calloc_at((n), (sz), __FILE__, __LINE__)
 #define realloc(p, sz)  pcrec_inject_realloc_at((p), (sz), __FILE__, __LINE__)
 #define strdup(s)       pcrec_inject_strdup_at((s), __FILE__, __LINE__)
 #define free(p)         pcrec_inject_free_at((p), __FILE__, __LINE__)
+#undef strndup
+#define strndup(s, n)   pcrec_inject_strndup_at((s), (n), __FILE__, __LINE__)
+#define realpath(p, b)  pcrec_inject_realpath_at((p), (b), __FILE__, __LINE__)
+#define fopen(p, m)     pcrec_inject_fopen_at((p), (m), __FILE__, __LINE__)
+#define fclose(f)       pcrec_inject_fclose_at((f), __FILE__, __LINE__)
+#define opendir(p)      pcrec_inject_opendir_at((p), __FILE__, __LINE__)
+#define closedir(d)     pcrec_inject_closedir_at((d), __FILE__, __LINE__)
 
 #endif /* PCREC_ALLOC_INJECT_H */

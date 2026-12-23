@@ -38,6 +38,10 @@
 typedef struct {
     void *(*alloc)(void *ctx, size_t n);
     void  *ctx;
+    /* Called where a file cannot be read for want of memory, which is no
+     * answer about the file: it does not return. NULL: such a file is refused
+     * by name. */
+    void  (*nomem)(void *ctx);
 } KsAlloc;
 
 /* A refusal's text, the size of `pcrec_error.msg` so a caller copies it
@@ -204,7 +208,7 @@ const char *pcrec_ks_stops_text(const KsWalk *w);
 void pcrec_ks_refuse_unknown(const KsWalk *w, const char *name);
 
 /* Does `dir` hold an entry named exactly `fname`? */
-bool pcrec_ks_dir_has_exact(const char *dir, const char *fname);
+bool pcrec_ks_dir_has_exact(const char *dir, const char *fname, bool *nomem);
 
 /* ---- the name rule and classification -------------------------------- */
 
@@ -291,7 +295,7 @@ int pcrec_ks_view_write(const KsKind *k, const char *view, const KsOut *o,
  * NAME is one of `k->derived_sections`, or NULL (none, an unreadable file,
  * or a kind with no derived sections). The returned name is the row's own
  * string. */
-const char *pcrec_ks_derived_section(const KsKind *k, const char *path);
+const char *pcrec_ks_derived_section(const KsKind *k, const char *path, bool *nomem);
 
 /* ---- part 5: the digests --------------------------------------------- */
 

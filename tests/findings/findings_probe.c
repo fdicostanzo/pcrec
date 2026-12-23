@@ -68,7 +68,7 @@ int main(int argc, char **argv)
             size_t len;
             const char *text = pcrec_find_store_text(name, &len);
             pcrec_error err;
-            RxtSource *src = pcrec_rxt_source_parse_buf(name, text, len, &err);
+            RxtSource *src = pcrec_rxt_source_parse_buf(name, text, len, &err, NULL);
             if (!src) { printf("PARSE-FAILED %s: %s\n", name, err.msg); return 1; }
             for (size_t i = 0; i < src->nfblocks; i++) {
                 const RxtFindBlock *fb = &src->fblocks[i];
