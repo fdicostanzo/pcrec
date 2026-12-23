@@ -148,7 +148,8 @@ static Ast *see(Ctx *cx, Ast *root)
 
 typedef struct { const Ast *want; int n; bool in; size_t first; } Held;
 static Held held;
-static const Ast *rec_span;
+static bool rec_any;      /* the compile kept a span; its place. Copied: the record dies with the compile */
+static size_t rec_at;
 static int rec_n;
 static void hold(void *ud, const Ast *a)
 {
@@ -161,7 +162,8 @@ static void hold(void *ud, const Ast *a)
 static Ast *see_record(Ctx *cx, Ast *root)
 {
     root = pcrec_derive_split_q(cx, root);
-    rec_span = cx->span;
+    rec_any = cx->span != NULL;
+    rec_at = cx->span ? cx->span->reg_at : 0;
     rec_n = cx->nbools;
     held = (Held){ .want = cx->span };
     pcrec_ast_visit(root, hold, &held);
@@ -264,13 +266,13 @@ int main(void)
         pcrec_error err;
         held = (Held){ .n = -1 };
         const int rc = compile(r->pat, NULL, see_record, &err);
-        const bool ok = held.n == r->count && rec_n == r->count && (r->count ? held.in : !rec_span) &&
-                        (!r->count || (rec_span->reg_at == r->at && held.first == r->at)) &&
+        const bool ok = held.n == r->count && rec_n == r->count && (r->count ? held.in : !rec_any) &&
+                        (!r->count || (rec_at == r->at && held.first == r->at)) &&
                         (r->count ? rc != 0 && !strcmp(err.msg, "'&' is not built yet") && err.pos == r->at : rc == 0);
         if (!ok) bad++;
         printf("%s: resolver: record after the derivation of %s: %d\n", ok ? "PASS" : "FAIL", r->pat, r->count);
         if (!ok) printf("      got: the tree holds %d, nbools %d, span %s; rc %d, %s\n", held.n, rec_n,
-                        !rec_span ? "none" : held.in ? "in the tree" : "NOT in the tree", rc, rc ? err.msg : "compiled");
+                        !rec_any ? "none" : held.in ? "in the tree" : "NOT in the tree", rc, rc ? err.msg : "compiled");
     }
     const uint64_t few = nested(50), many = nested(250);
     const bool lin = few && many && many < few + few / 4;
