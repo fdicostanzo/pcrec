@@ -42,9 +42,15 @@ if ! unit_build "$WORKDIR/span_check" "$SCRIPT_DIR/span_check.c"; then
     echo "FAIL: span_check: FAILED TO BUILD span_check.c" >&2; exit 1
 fi
 
-# The machines' shape and the design's own lines: no oracle needed.
-for what in pins:13 named:19; do
-    "$TIMEOUT_BIN" 60 "$WORKDIR/span_check" "${what%:*}" >"$WORKDIR/${what%:*}" 2>&1; rc=$?
+# The machines' shape and the design's own lines: no oracle needed. Both at once; the bound is for a hang: pins takes
+# 13 s, and 42 s under AddressSanitizer, more on a cloud runner.
+SHAPES="pins:13 named:19"
+for what in $SHAPES; do
+    ( "$TIMEOUT_BIN" 300 "$WORKDIR/span_check" "${what%:*}" >"$WORKDIR/${what%:*}" 2>&1; echo $? >"$WORKDIR/${what%:*}.rc" ) &
+done
+wait
+for what in $SHAPES; do
+    rc="$(cat "$WORKDIR/${what%:*}.rc")"
     n="$(grep -c '^PASS' "$WORKDIR/${what%:*}")"
     if [ "$rc" = 0 ] && [ "$n" = "${what#*:}" ]; then ok "span_check ${what%:*}: $n"
     else grep -v '^PASS' "$WORKDIR/${what%:*}" >&2; bad "span_check ${what%:*}: rc $rc, $n of ${what#*:}"; fi

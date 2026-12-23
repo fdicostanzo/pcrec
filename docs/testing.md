@@ -3043,6 +3043,10 @@ shapes, chosen by invocation count:
   Exit **124** = run timeout, **122** = memory kill, both checked EXACTLY
   (139 is a crash, 137 an external OOM-kill; calling either a timeout sends
   the reader hunting a slow box instead of a bug).
+  A run of the COMPILER has the same ceiling under its own name
+  (`PCRECRUNMEM`, 512m), and `make asan` and `make san` raise that one to 1g:
+  AddressSanitizer keeps up to 256 MB of freed blocks, so a compile of 66 MB
+  can take over 600 there.
 - **The cheap shape** for inner loops running hundreds+ of sub-millisecond
   executions, where watchdog's fixed per-invocation startup cost would
   multiply the loop's runtime: coreutils `timeout "$RUN_SECS"` with the

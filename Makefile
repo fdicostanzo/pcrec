@@ -2178,6 +2178,11 @@ ASAN_DIR    := build-asan
 # tail nothing sees. No emitted byte depends on it (docs/testing.md, "The
 # setjmp-memory gate").
 ASAN_CFLAGS := -O1 -g -fsanitize=address,leak -DPCREC_ARENA_POISON -DPCREC_SANITIZED
+# The memory guard of a sanitized compiler (pcrec_run --hostile, vlb_accept.py): ASan
+# keeps up to 256 MB of freed blocks, and K221's extra moves fill that, so a 1.6 MB
+# listing takes 624 MB where a normal build takes 66. The guard is for runaways, which
+# pass 1 GB in seconds; 512m stays the bound of every other run.
+ASAN_RUNMEM := 1g
 ASAN_ENV     = PCREC=$(CURDIR)/$(ASAN_DIR)/pcrec CC=$(CC) \
                LIBPCREC=$(CURDIR)/$(ASAN_DIR)/libpcrec.a \
                LIBA=$(CURDIR)/$(ASAN_DIR)/libpcrec.a \
@@ -2185,6 +2190,7 @@ ASAN_ENV     = PCREC=$(CURDIR)/$(ASAN_DIR)/pcrec CC=$(CC) \
                SANFLAGS="$(ASAN_CFLAGS)" \
                ASAN_OPTIONS="detect_leaks=$(SAN_DETECT_LEAKS)" \
                LSAN_OPTIONS="" \
+               PCRECRUNMEM="$(ASAN_RUNMEM)" \
                PROCS=$${PROCS:-$$(bash tests/lib/procs_default.sh)}
 
 # K7 (docs/dev/known_issues.md) has NO automated repro in `make test` today — it
@@ -2249,6 +2255,7 @@ SAN_ENV      = PCREC=$(CURDIR)/$(SAN_DIR)/pcrec CC=$(CC) \
                UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1" \
                ASAN_OPTIONS="detect_leaks=$(SAN_DETECT_LEAKS)" \
                LSAN_OPTIONS="" \
+               PCRECRUNMEM="$(ASAN_RUNMEM)" \
                PROCS=$${PROCS:-$$(bash tests/lib/procs_default.sh)}
 
 # Same suite list as `ubsan:`/`asan:` (tests/thread/ excluded, same TSan
