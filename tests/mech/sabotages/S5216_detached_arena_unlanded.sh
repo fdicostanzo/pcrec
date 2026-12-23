@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/alloc_check.c|a->cx && !a->land|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    const bool ran = pcrec_arena_run(&j.a, subst_body, &j);'
+SAB_BEFORE='    const bool ran = pcrec_arena_run(&a, subst_body, &j);'
 SAB_AFTER='    const bool ran = true; subst_body(&j);   /* SABOTAGE S5216 */'

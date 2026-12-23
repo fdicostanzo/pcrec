@@ -516,7 +516,7 @@ bool pcrec_prefix_acceptable(const char *p, char *why, size_t whysz)
 /* The template's parse and emission, as a `pcrec_arena_run` body over the
  * arena the parse is written in. */
 typedef struct {
-    Arena                    a;
+    Arena                   *a;
     const char              *tmpl;
     size_t                   len;
     const PcrecSubstOptions *o;
@@ -529,10 +529,10 @@ static void subst_body(void *ud)
 {
     SubstJob *j = ud;
     SubstTmpl t;
-    j->rc = pcrec_subst_parse(&j->a, j->tmpl, j->len, j->o->encoding,
+    j->rc = pcrec_subst_parse(j->a, j->tmpl, j->len, j->o->encoding,
                               j->o->extended, &t, j->err);
     if (j->rc == 0)
-        j->emitted = pcrec_emit_subst(&j->a, j->tmpl, j->len, &t, j->o, j->out);
+        j->emitted = pcrec_emit_subst(j->a, j->tmpl, j->len, &t, j->o, j->out);
 }
 
 /* [M4-SUBST] Compiles a substitution template into a subst artifact: the
@@ -542,15 +542,16 @@ static void subst_body(void *ud)
 int pcrec_subst_compile(const char *tmpl, size_t len, const PcrecSubstOptions *o,
                         pcrec_output *out, pcrec_error *err)
 {
-    SubstJob j = { .tmpl = tmpl, .len = len, .o = o, .out = out, .err = err };
+    Arena a = { 0 };
+    SubstJob j = { .a = &a, .tmpl = tmpl, .len = len, .o = o, .out = out, .err = err };
     out->c_src = out->h_src = NULL;
     if (!pcrec_prefix_acceptable(o->prefix, err->msg, sizeof err->msg)) {
         err->pos = 0;
         err->input = PCREC_ERR_INPUT_TEMPLATE;
         return -1;
     }
-    const bool ran = pcrec_arena_run(&j.a, subst_body, &j);
-    pcrec_arena_free(&j.a);
+    const bool ran = pcrec_arena_run(&a, subst_body, &j);
+    pcrec_arena_free(&a);
     if (ran && j.rc != 0) return j.rc;
     if (ran && j.emitted) return 0;
     *err = (pcrec_error){ .msg = "out of memory compiling this template",
