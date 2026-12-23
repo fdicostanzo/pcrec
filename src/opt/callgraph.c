@@ -1032,8 +1032,8 @@ static int cg_callee_cmp(const void *pa, const void *pb)
  * of what a callee reaches, which has no known linear count; a cycle counts
  * all its targets.
  *
- * It is a second condensation, over the same calls with each row sorted and
- * one more node, 0, that calls every target: first those that call nothing,
+ * It is a second condensation, over the same calls with each row sorted
+ * (target i is node i + 1) and a node 0 that calls every target: first those that call nothing,
  * so that a helper several callers do not share comes between none of them,
  * then the rest from the callers' end, so that a target is met through its
  * callers. Linear but for the sort of the rows. */
