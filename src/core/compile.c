@@ -1623,12 +1623,13 @@ static bool fit_trial_applies(const FitSel *s) { return s->st_phase == ST_LADDER
  * and without `-fprefilter` (both force forms stay do-or-die). */
 /* [UCP] U3 nor on a character-stepped machine (`Ctx.island_route`): the
  * VM cannot read its set, so its over-limit refusal stands as
- * `--engine=dfa`'s does (limits.md §3.9¶4). */
+ * `--engine=dfa`'s does (limits.md §3.9¶4); nor on a program with an `&`,
+ * whose filters the VM does not carry ([CHECKERS] U7d). */
 static bool fit_sel1_eligible(const FitSel *s)
 {
     return s->cx->opt->engine == PCREC_ENGINE_AUTO &&
            !pcrec_flags_has(s->flags, PCREC_FORCE_PREFILTER) &&
-           !s->cx->island_route;
+           !s->cx->island_route && !s->cx->span;
 }
 
 /* K177 `decline-dfa-size`: an auto-selected DFA artifact that is still over
@@ -3778,12 +3779,13 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             return 0;
         }
 
-        /* [CHECKERS] U7b THE INVARIANT behind row 14: no program with an `&`
-         * reaches a machine build or an emitter. It reads the count, the
-         * refusal reads `cx.span`; `pcrec_span_verify` held both to the tree. */
-        if (cx.nbools && !PCREC_BOOL_BUILT)
+        /* [CHECKERS] U7d no other engine carries a filter, so a program with
+         * an `&` on one would lose it in silence. It reads the count,
+         * selection reads `cx.span`; `pcrec_span_verify` held both to the
+         * tree. */
+        if (cx.nbools && cx.job->fit.chosen != ENGM_DFA)
             pcrec_ctx_fail(&cx, 0, "internal error: a program with '&' passed "
-                           "engine selection");
+                           "engine selection without the DFA engine");
 
         /* [M5.0] THE ENCODING LOWERING, and its POSITION IS THE DESIGN rather
          * than a convenience (docs/design/utf8_design.md §2.1.2; the full
@@ -4112,6 +4114,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             }
         }
         cx.job->machines_final = true;
+        if (cx.job->nfa.nchk && !pcrec_checker_bearing(&cx))
+            pcrec_ctx_fail(&cx, 0, "internal error: the machines hold a checker "
+                           "and the attempt records no lookaround product and "
+                           "no '&'");
 
         /* [NEVER-MATCH] A VM HYBRID WHOSE MACHINES ADMIT NO MATCH IS THE DFA
          * ENGINE'S EMPTY ARTIFACT. The prefilter's language is a superset of
@@ -4455,29 +4461,33 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * ONE LINE, and it names the two stamps that EXPLAIN the size rather
          * than only the size itself: a reader who is told "300,000 bytes" can
          * only shrug, while one told the unroll factor's reason and the
-         * prefilter language's reason knows which lever to reach for. D26 tier
-         * 3 on the wording — this is pcrec's own diagnostic, not a PCRE2 one.
+         * prefilter language's reason knows which lever to reach for. Both are
+         * the VM's: a DFA artifact has neither, and is told what its size
+         * follows ([CHECKERS] U7d). D26 tier 3 on the wording — this is pcrec's own diagnostic, not a PCRE2 one.
          *
          * NEVER A REFUSAL. The compile has already succeeded at this point and
          * nothing below reads the result; that is what makes it safe for a
          * config to lower, where lowering a CAP could manufacture someone
          * else's build failure. */
         if (defo.warn_emit_bytes && emit_tot > defo.warn_emit_bytes) {
-            const char *kwhy = cx.size_term_why ? cx.size_term_why : "default";
-            const char *lwhy = "n/a (no VM prefilter)";
-            if (cx.job->fit.prefilter)
-                lwhy = cx.job->fit.prefilter_collapsed
-                     ? "count-collapsed" : "exact";
+            char why[128];
+            if (cx.job->fit.chosen == ENGM_DFA)
+                snprintf(why, sizeof why, "Most of it is DFA tables, which grow "
+                         "with repeat counts, alternatives and '&' filters. ");
+            else
+                snprintf(why, sizeof why, "Unroll factor K=%d (%s); prefilter "
+                         "language %s. ",
+                         defo.unroll_k > 0 ? defo.unroll_k : PCREC_DEFAULT_UNROLL_K,
+                         cx.size_term_why ? cx.size_term_why : "default",
+                         !cx.job->fit.prefilter ? "n/a (no VM prefilter)"
+                         : cx.job->fit.prefilter_collapsed ? "count-collapsed" : "exact");
             fprintf(stderr,
                     "pcrec: warning: large artifact: %zu bytes of emitted C "
                     "source (%zu of code), over --warn-emit-bytes=%llu. "
-                    "Unroll factor K=%d (%s); prefilter language %s. "
-                    "See docs/spec/tuning.md for the levers, or raise/disable "
+                    "%sSee docs/spec/tuning.md for the levers, or raise/disable "
                     "the warning with --warn-emit-bytes.\n",
                     emit_tot, emit_code,
-                    (unsigned long long)defo.warn_emit_bytes,
-                    defo.unroll_k > 0 ? defo.unroll_k : PCREC_DEFAULT_UNROLL_K,
-                    kwhy, lwhy);
+                    (unsigned long long)defo.warn_emit_bytes, why);
         }
         /* [LIM-2] N1 THE AUTO-FALLBACK NOTE. Printed HERE, past the recovery
          * point, on the attempt that is about to succeed — the WARN_EMIT_

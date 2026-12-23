@@ -65,10 +65,6 @@ static const SpanTreeRow tree_rows[SPT_N] = {
         "a lookaround or word boundary inside '&' is not supported yet" },
 };
 
-/* A place: the node, and the inserted definition whose text its offset
- * indexes (`Ctx.defwraps`), or -1 for the pattern itself. */
-typedef struct { const Ast *a; int def; } SpanHit;
-
 typedef struct {
     Ctx           *cx;
     SpanHit        hit[SPT_N];
@@ -79,6 +75,7 @@ typedef struct {
     SpanHit       *call;       /* the calls outside every operand */
     size_t         ncall, capcall;
     int            def;        /* where the walk is */
+    bool           flat;       /* some chain was flattened */
 } SpanWalk;
 
 typedef enum { AT_OUTSIDE, AT_LEFT, AT_FILTER } SpanPlace;
@@ -137,6 +134,7 @@ static bool check(SpanWalk *w, const Ast *a, SpanPlace place)
     }
     case A_BOOL:
         w->nbools++;
+        w->flat |= a->u.span->flat;
         hit_min(&w->first, a, w->def);
         PCREC_FILTER_EACH(f, a) check(w, f->body, AT_FILTER);
         check(w, a->l, place == AT_FILTER ? AT_FILTER : AT_LEFT);
@@ -189,16 +187,52 @@ static bool never_written_out(SpanWalk *w, int target)
     }
 }
 
-/* Refuses with `msg` and `more` at `h`, naming the inserted definition when
- * the offset is into its text. */
-static _Noreturn void refuse(Ctx *cx, SpanHit h, const char *msg, const char *more)
+void pcrec_span_refuse(Ctx *cx, const RxtDef *def, size_t at,
+                       const char *msg, const char *more)
 {
-    if (h.def >= 0) {
-        const RxtDef *d = cx->defwraps[h.def].def;
-        pcrec_ctx_fail(cx, h.a->reg_at, "definition '%s' (%s:%zu): %s%s",
-                       d->name, d->file, d->line, msg, more);
+    if (def)
+        pcrec_ctx_fail(cx, at, "definition '%s' (%s:%zu): %s%s",
+                       def->name, def->file, def->line, msg, more);
+    pcrec_ctx_fail(cx, at, "%s%s", msg, more);
+}
+
+const RxtDef *pcrec_hit_def(const Ctx *cx, SpanHit h)
+{
+    return h.def >= 0 ? cx->defwraps[h.def].def : NULL;
+}
+
+/* `pcrec_first_in_text`'s walk at `a`, which stands in the text of `def`. */
+static void first_walk(Ctx *cx, const Ast *a, int def, SpanTest test,
+                       const void *ud, SpanHit *best)
+{
+    if (test(cx, a, ud)) hit_min(best, a, def);
+    switch (a->k) {
+    case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
+    case A_KRESET: case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
+        return;
+    case A_CAP: {
+        const int d = pcrec_defwrap_of(cx, a->u.cap.no);
+        first_walk(cx, a->l, d >= 0 ? d : def, test, ud, best);
+        return;
     }
-    pcrec_ctx_fail(cx, h.a->reg_at, "%s%s", msg, more);
+    case A_REP: case A_ATOMIC: case A_LOOK: case A_WCLASS:
+        first_walk(cx, a->l, def, test, ud, best);
+        return;
+    case A_CAT: case A_ALT:
+        PCREC_SPINE_EACH(e, a, a->k) first_walk(cx, e, def, test, ud, best);
+        return;
+    case A_BOOL:
+        first_walk(cx, a->l, def, test, ud, best);
+        PCREC_FILTER_EACH(f, a) first_walk(cx, f->body, def, test, ud, best);
+        return;
+    }
+}
+
+SpanHit pcrec_first_in_text(Ctx *cx, const Ast *root, SpanTest test, const void *ud)
+{
+    SpanHit h = { NULL, -1 };
+    first_walk(cx, root, -1, test, ud, &h);
+    return h;
 }
 
 /* The walk over the whole program `root`; writes the record from it. */
@@ -253,9 +287,11 @@ static void tree_check(Ctx *cx, const Ast *root)
     for (int r = 0; r < SPT_N; r++) {
         const SpanHit h = w.hit[r];
         if (!h.a) continue;
-        const bool advise = r == SPT_CALL &&
+        /* a flattened chain's group no longer holds its own text, so whether
+         * the call is recursive cannot be read: say nothing */
+        const bool advise = r == SPT_CALL && !w.flat &&
                             !never_written_out(&w, h.a->u.call.target);
-        refuse(cx, h, tree_rows[r].msg,
+        pcrec_span_refuse(cx, pcrec_hit_def(cx, h), h.a->reg_at, tree_rows[r].msg,
                advise ? "; write the group out where it is called" : "");
     }
 }

@@ -14,5 +14,5 @@ SAB_DESC='checker_build records pcrec_look_reach_chars as PcrecChkMachine.reach 
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3996."
 SAB_REACH_POP='tests/core/product_check.c|[(][?]<=[\\]xc3[\\]xa9[)]c"|1'
 SAB_COUNT=1
-SAB_BEFORE='    m->reach = reach;'
-SAB_AFTER='    m->reach = ((void)reach, pcrec_look_reach_chars(cx, c->owner));   /* SABOTAGE S3996 */'
+SAB_BEFORE='    PcrecChkMachine own = { .n = bd->n, .start = bd->s0, .reach = reach,'
+SAB_AFTER='    PcrecChkMachine own = { .n = bd->n, .start = bd->s0, .reach = ((void)reach, pcrec_look_reach_chars(cx, c->owner)),   /* SABOTAGE S3996 */'

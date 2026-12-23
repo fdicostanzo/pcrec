@@ -1193,18 +1193,20 @@ test-callouts: all
 	bash tests/callouts/run_callouts_tests.sh
 
 # [CHECKERS] U7b module `bool-ops` (`A & B`, `A & ~B`): off it touches nothing,
-# on every program with an `&` is refused, whole texts compared; the machines of
-# such programs, built in process, against libpcre2 (a slice; test-span-check).
+# on every refusal's whole text, every size limit, and the machines and the
+# emitted C of such programs against libpcre2 (slices; test-span-check).
 test-bool-ops: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-bool-ops.ran"; fi
 	bash tests/bool_ops/run_bool_ops_tests.sh
 
 # Opt-in ([CHECKERS] U7c): every machine of about 27,000 `&` programs, built in
 # process, against libpcre2 and the Python definition, and once more serially
-# (about 3 minutes at 3 jobs). `make test` runs one program in 13 of it.
+# (about 3 minutes at 3 jobs); then the emitted C of the same programs (U7d,
+# about 8 minutes at 3 jobs). `make test` runs one program in 13 and in 39.
 .PHONY: test-span-check
 test-span-check: all
 	bash tests/bool_ops/run_span_check.sh full
+	bash tests/bool_ops/run_span_check.sh emit-full
 
 # [INLINE-C] stage 2 — module `code-c`, embedded C: the corpus (the grant and
 # the user source through tests/code/harness.manifest), its libpcre2 oracle

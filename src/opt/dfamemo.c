@@ -314,7 +314,9 @@ static bool checker_kind_ok(NKind k)
  * direction; prune off (membership). Built in the Job's
  * scratch (`chknfa`/`chkdfa`, freed by job_cleanup on a refusal) through the
  * direction's `checker` row (mandatory, outside the memo), then copied into
- * the compile's arena, which is what the host build reads. A body outside
+ * the compile's arena, which is what the host build reads. Only the copy stays
+ * there: what the build itself allocated is released before it is made, since
+ * a program may hold hundreds of checkers ([CHECKERS] U7d). A body outside
  * `product`'s admission (an erased construct, an assertion, a character
  * edge) is an INTERNAL ERROR: no row admits it for a lookaround, and no
  * tree check for a filter (src/opt/span.c), so reaching here with one is a
@@ -338,6 +340,9 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
         pcrec_ctx_fail(cx, 0, "internal error: a checker built for a "
                        "lookaround whose lowering row does not host it "
                        "(pattern offset %zu)", c->owner->reg_at);
+    ABlock *blk;
+    size_t used;
+    pcrec_arena_top(&cx->arena, &blk, &used);
     pcrec_build_nfa(cx, c->body, bn, reverse, false, &lo, false);
     bool ok = bn->erased == 0;
     for (int i = 0; ok && i < bn->n; i++) ok = checker_kind_ok(bn->st[i].k);
@@ -367,24 +372,32 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
     if (bd->natoms != 1)
         pcrec_ctx_fail(cx, 0, "internal error: a checker machine with a "
                        "class axis");
-    PcrecChkMachine *m = pcrec_arena_alloc(&cx->arena, sizeof *m);
-    m->n = bd->n;
-    m->start = bd->s0;
-    m->reach = reach;
-    m->ncls = bd->ncls;
-    memcpy(m->clsmap, bd->clsmap, sizeof m->clsmap);
-    m->tr = pcrec_arena_alloc(&cx->arena,
-                              (size_t)(bd->n ? bd->n : 1) * (size_t)bd->ncls * sizeof(int));
-    m->acc = pcrec_arena_alloc(&cx->arena, (size_t)(bd->n ? bd->n : 1));
+    /* the copy, on the heap until the build's own memory is gone */
+    Scope sc = pcrec_scope_open(&cx->arena);
+    const size_t ntr = (size_t)(bd->n ? bd->n : 1) * (size_t)bd->ncls * sizeof(int);
+    const size_t nacc = (size_t)(bd->n ? bd->n : 1);
+    int *tr = pcrec_scope_calloc(&sc, ntr, 1);
+    uint8_t *acc = pcrec_scope_calloc(&sc, nacc, 1);
+    PcrecChkMachine own = { .n = bd->n, .start = bd->s0, .reach = reach, .ncls = bd->ncls };
+    memcpy(own.clsmap, bd->clsmap, sizeof own.clsmap);
     for (int q = 0; q < bd->n; q++) {
         const DState *st = &bd->st[q];
         if (st->eolvar >= 0 || st->endvar >= 0)
             pcrec_ctx_fail(cx, 0, "internal error: a checker state with a "
                            "position view");
-        m->acc[q] = st->up[UPC_PLAIN].accept != 0;
+        acc[q] = st->up[UPC_PLAIN].accept != 0;
         for (int k = 0; k < bd->ncls; k++)
-            m->tr[(size_t)q * (size_t)bd->ncls + (size_t)k] = st->tr[k];
+            tr[(size_t)q * (size_t)bd->ncls + (size_t)k] = st->tr[k];
     }
+    free(bd->st);
+    free(bd->tab);
+    memset(bd, 0, sizeof *bd);
+    pcrec_arena_release_to(&cx->arena, blk, used);
+    PcrecChkMachine *m = pcrec_arena_alloc(&cx->arena, sizeof *m);
+    own.tr = memcpy(pcrec_arena_alloc(&cx->arena, ntr), tr, ntr);
+    own.acc = memcpy(pcrec_arena_alloc(&cx->arena, nacc), acc, nacc);
+    *m = own;
+    pcrec_scope_close(&sc);
     return m;
 }
 
@@ -533,6 +546,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     }
     const char *outer = cx->build_site;
     cx->build_site = site->name;
+    d->raisable = site->cap == LIM_GOTO;
     pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, maxcells, root,
                     optional);
     cx->build_site = outer;

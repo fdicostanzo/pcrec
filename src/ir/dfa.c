@@ -261,7 +261,8 @@ static bool ctx_same(const PcrecCtxSet *cs, const uint8_t bits[32],
  * arrival's retry builds the collapsed NFA directly, src/core/compile.c);
  * `unframed` marks a cap crossed outside every decline frame (an NFA build):
  * an optional machine's crossing there stays a plain refusal, no record;
- * `advice[route]` is the way out the refusal names on each `DfaRoute`.
+ * `advice[route]` is the way out the refusal names on each `DfaRoute`, and a
+ * cell left empty is a loud internal error, never a text without one (r296 F4).
  *
  * [CHECKERS] U3 step 3: a mandatory arrival is also RECORDED as data
  * (`Ctx.decline`: its row and argument), and every row's `why` takes the
@@ -280,13 +281,18 @@ typedef struct {
 /* What else could run the pattern of an over-limit machine, the column of
  * `DeclineKind.advice`: the VM; or nothing, for a character-stepped machine,
  * which the VM cannot read yet (`Ctx.island_route` offers no [SEL-1] retry
- * either). */
-typedef enum { ROUTE_VM, ROUTE_ISLAND, ROUTE_N } DfaRoute;
+ * either), and for a program with an `&` ([CHECKERS] U7d), whose filters only
+ * the DFA carries. */
+typedef enum { ROUTE_VM, ROUTE_ISLAND, ROUTE_SPAN, ROUTE_N } DfaRoute;
+static const char *const route_names[ROUTE_N] = { "vm", "island", "span" };
 
 /* The common advice cells: the other engine where there is one; on the
- * island the ASCII word set, which is byte-expressible. */
+ * island the ASCII word set, which is byte-expressible. ADVICE_OWN: the row's
+ * text names its options itself. A cell not written (NULL) is a route the
+ * row cannot be reached on, and `decline_arrival` says so if it is. */
 #define ADVICE_VM     "try --engine=vm"
 #define ADVICE_ISLAND "restrict the word set with (?aW)"
+#define ADVICE_OWN    ""
 
 typedef struct {
     const char *name;
@@ -297,8 +303,7 @@ typedef struct {
     void      (*why)(char *buf, size_t n, const char *prefix, const DeclineArg *a);
     void      (*refuse)(Ctx *cx, const char *advice, const DeclineArg *a)
                   __attribute__((noreturn));
-    const char *advice[ROUTE_N];   /* NULL: the row's text names its options
-                                    * itself, the same on every route */
+    const char *advice[ROUTE_N];
 } DeclineKind;
 
 /* The count caps: context sets/atoms, island sets/atoms, states. */
@@ -319,6 +324,17 @@ static __attribute__((noreturn)) void refuse_states(Ctx *cx, const char *advice,
 {
     pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (>%lld states; "
              "%s)", a->limit, advice);
+}
+
+/* The table machines' state limit, which no option raises: on a program with
+ * an `&` ([CHECKERS] U7d) only a smaller program helps. */
+static __attribute__((noreturn)) void refuse_table_states(Ctx *cx, const char *advice,
+                                                          const DeclineArg *a)
+{
+    if (cx->span)
+        pcrec_ctx_fail(cx, 0, "this '&' needs more than %lld DFA states; shorten "
+                       "a counted repeat or use fewer filters", a->limit);
+    refuse_states(cx, advice, a);
 }
 
 /* K7, the subset construction's element cap. */
@@ -386,27 +402,39 @@ static __attribute__((noreturn)) void refuse_look_cells(Ctx *cx, const char *adv
                    a->what ? "lower bound " : "", a->limit2, a->limit);
 }
 
+/* DK_STATES_GOTO is the state limit an option raises (`Dfa.raisable`); the
+ * table machines' DK_STATES has none. */
 typedef enum {
-    DK_CTX_SETS, DK_CTX_ATOMS, DK_ISL_SETS, DK_ISL_ATOMS, DK_STATES, DK_K7,
-    DK_AUTO, DK_NFA, DK_LOOK_CELLS, DK_N
+    DK_CTX_SETS, DK_CTX_ATOMS, DK_ISL_SETS, DK_ISL_ATOMS, DK_STATES,
+    DK_STATES_GOTO, DK_K7, DK_AUTO, DK_NFA, DK_LOOK_CELLS, DK_N
 } DeclineKindId;
 
-#define ADVICE { [ROUTE_VM] = ADVICE_VM, [ROUTE_ISLAND] = ADVICE_ISLAND }
+#define ADVICE(span) { [ROUTE_VM] = ADVICE_VM, [ROUTE_ISLAND] = ADVICE_ISLAND, [ROUTE_SPAN] = (span) }
+#define OWN_TEXT     { ADVICE_OWN, ADVICE_OWN, ADVICE_OWN }
+#define FEWER        "use fewer different ones"
 static const DeclineKind decline_kinds[DK_N] = {
-    [DK_CTX_SETS]  = { "context-sets",  false, false, false, false, why_count, refuse_list,   ADVICE },
-    [DK_CTX_ATOMS] = { "context-atoms", false, false, false, false, why_count, refuse_list,   ADVICE },
-    [DK_ISL_SETS]  = { "island-sets",   false, false, false, false, why_count, refuse_list,   ADVICE },
-    [DK_ISL_ATOMS] = { "island-atoms",  false, false, false, false, why_count, refuse_list,   ADVICE },
-    [DK_STATES]    = { "states",        false, false, false, false, why_count, refuse_states, ADVICE },
+    [DK_CTX_SETS]  = { "context-sets",  false, false, false, false, why_count, refuse_list,   ADVICE(FEWER) },
+    [DK_CTX_ATOMS] = { "context-atoms", false, false, false, false, why_count, refuse_list,   ADVICE(FEWER) },
+    [DK_ISL_SETS]  = { "island-sets",   false, false, false, false, why_count, refuse_list,
+                       { [ROUTE_ISLAND] = ADVICE_ISLAND } },
+    [DK_ISL_ATOMS] = { "island-atoms",  false, false, false, false, why_count, refuse_list,
+                       { [ROUTE_ISLAND] = ADVICE_ISLAND } },
+    [DK_STATES]    = { "states",        false, false, false, false, why_count, refuse_table_states,
+                       ADVICE(ADVICE_OWN) },
+    [DK_STATES_GOTO] = { "states-goto", false, false, false, false, why_count, refuse_states,
+                       { [ROUTE_VM] = ADVICE_VM, [ROUTE_SPAN] = "raise with --max-dfa-states-goto" } },
     [DK_K7]        = { "k7",            false, false, false, false, why_k7,    refuse_k7,
                        { [ROUTE_VM]     = ADVICE_VM ", or raise with --max-subset-elems",
-                         [ROUTE_ISLAND] = ADVICE_ISLAND ", or raise with --max-subset-elems" } },
-    [DK_AUTO]      = { "auto-budget",   true,  true,  false, false, why_auto,  refuse_auto,   { NULL } },
-    [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count, refuse_nfa,    { NULL } },
+                         [ROUTE_ISLAND] = ADVICE_ISLAND ", or raise with --max-subset-elems",
+                         [ROUTE_SPAN]   = "raise with --max-subset-elems" } },
+    [DK_AUTO]      = { "auto-budget",   true,  true,  false, false, why_auto,  refuse_auto,   OWN_TEXT },
+    [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count, refuse_nfa,    OWN_TEXT },
     [DK_LOOK_CELLS] = { "lookaround-cells", false, true, false, false, why_look_cells,
-                        refuse_look_cells, { NULL } },
+                        refuse_look_cells, { [ROUTE_VM] = ADVICE_OWN, [ROUTE_ISLAND] = ADVICE_OWN } },
 };
 #undef ADVICE
+#undef OWN_TEXT
+#undef FEWER
 
 /* THE decline function (above). Never returns. `optional`/`island` are the
  * machine's own facts (`Dfa.optional`, `Dfa.island`), passed by value so an
@@ -415,7 +443,11 @@ static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
         bool island, DeclineKindId k, DeclineArg a)
 {
     const DeclineKind *r = &decline_kinds[k];
-    const char *advice = r->advice[island ? ROUTE_ISLAND : ROUTE_VM];
+    const DfaRoute route = cx->span ? ROUTE_SPAN : island ? ROUTE_ISLAND : ROUTE_VM;
+    const char *advice = r->advice[route];
+    if (!advice)
+        pcrec_ctx_fail(cx, 0, "internal error: limit '%s' has no text for the "
+                       "%s route", r->name, route_names[route]);
     if (optional) {
         if (r->mandatory_only)
             pcrec_ctx_fail(cx, 0, "internal error: an optional machine met a "
@@ -3184,7 +3216,8 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
      * record (the retry decision, src/core/compile.c, reads it only under
      * `--engine=auto` with neither force flag) and refuses. */
     if (d->n >= d->maxstates)
-        dfa_decline(cx, d, DK_STATES, (DeclineArg){ d->maxstates, 0, "states" });
+        dfa_decline(cx, d, d->raisable ? DK_STATES_GOTO : DK_STATES,
+                    (DeclineArg){ d->maxstates, 0, "states" });
     /* [CHECKERS] U3 step 3 site B: the new state's row of cells */
     look_cells_charge(cx, d->optional, d->ncls + (d->island ? d->nchr : 0));
     /* Which views need storage of their own, and which alias an earlier one.
@@ -4118,8 +4151,10 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * table entries (gcc time is flat in data size), not state count alone */
     const int ncell = d->ncls + (d->island ? d->nchr : 0);
     d->maxstates = maxstates;
-    if (d->maxstates > maxcells / ncell)
+    if (d->maxstates > maxcells / ncell) {
         d->maxstates = maxcells / ncell;
+        d->raisable = false;   /* the entries bind, and no option moves them */
+    }
 
     /* Per-compile closure scratch: an automatic local, every buffer from this
      * compile's arena, nothing shared between compiles (see CloScratch).

@@ -663,8 +663,10 @@ static void pf_check_e1(Ctx *cx, const struct Ast *root)
     /* [FINDALL-NEXT] the same invariance, and the reported width held to
      * nullability in the one direction it must hold: an empty match reports
      * an empty span, so a nullable tree that read `reports_empty` false would
-     * lose the iterator's retry. */
-    if (rep_empty != pf->reports_empty || (pf->nullable && !pf->reports_empty))
+     * lose the iterator's retry. Not with an `&`, where nullability is the
+     * left operand's and a filter may have turned the empty stretch away. */
+    if (rep_empty != pf->reports_empty ||
+        (pf->nullable && !pf->reports_empty && !cx->nbools))
         pcrec_ctx_fail(cx, 0, "internal error: [PATFACTS] reports_empty sealed "
                        "at E1 (%s) disagrees with the lowered tree's (%s) or "
                        "with nullability (%s)", pf->reports_empty ? "yes" : "no",
