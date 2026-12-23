@@ -521,13 +521,18 @@ cnt() { awk -F'\t' -v k="$1" '$1 == k {print $2}' "$PLAN/counts.tsv"; }
 #            qual_blocks 263 -> 264     qual_beh 8260 -> 8276
 #            p1_patterns 263 -> 264     p2_patterns 361 -> 362
 #            p1_lookaround 199 -> 200   p2_lookaround 248 -> 249
-exp_pop="tot_blocks=469 tot_beh=10136 tot_g=67 \
-qual_blocks=264 qual_beh=8276 qual_g=13 \
-q1_blocks=87 q1_cells=0 q2_blocks=87 q2_cells=754 \
-q3_blocks=0 q3_cells=0 q4_blocks=31 q4_cells=1106 \
+#
+# DELTA 2, 2026-12-23 (0.1.1-beta), every literal read from one run of this
+# driver: `tests/assertions/dead_edge.rxt` adds 87 blocks / 355 cells and no
+# capture-slot cell. 60 blocks (261 cells) qualify, 23 (82) are Q2's and 4 (12)
+# are Q4's. Of the 60 patterns 9 are identity and 51 hold a lookaround.
+exp_pop="tot_blocks=556 tot_beh=10491 tot_g=67 \
+qual_blocks=324 qual_beh=8537 qual_g=13 \
+q1_blocks=87 q1_cells=0 q2_blocks=110 q2_cells=836 \
+q3_blocks=0 q3_cells=0 q4_blocks=35 q4_cells=1118 \
 q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 \
-p1_patterns=264 p2_patterns=362 \
-p1_identity=56 p2_identity=84 p1_lookaround=200 p2_lookaround=249"
+p1_patterns=324 p2_patterns=426 \
+p1_identity=65 p2_identity=94 p1_lookaround=251 p2_lookaround=303"
 pop_bad=0
 for kv in $exp_pop; do
     k="${kv%%=*}"; want="${kv#*=}"; got="$(cnt "$k")"
@@ -537,7 +542,7 @@ for kv in $exp_pop; do
     fi
 done
 if [ "$pop_bad" -eq 0 ]; then
-    ok "§1 the population: 469 blocks / 10,136 behavioural cells re-counted on HEAD, 264 blocks / 8,276 cells QUALIFYING, and the six per-rule disqualification counts (Q1 87/0, Q2 87/754, Q3 0/0, Q4 31/1106, Q5 0/0, Q6 0/0) EXACT against design §6.3. No delta"
+    ok "§1 the population: 556 blocks / 10,491 behavioural cells re-counted on HEAD, 324 blocks / 8,537 cells QUALIFYING, and the six per-rule disqualification counts (Q1 87/0, Q2 110/836, Q3 0/0, Q4 35/1118, Q5 0/0, Q6 0/0) EXACT against the pin above"
 fi
 # THE IDENTITY ROWS, asserted rather than tolerated. `\A` and `\z` are
 # PRIMITIVES in §6.1, so an occurrence-level substitution of one of them is
@@ -705,12 +710,12 @@ report_policy() {
     esac
 }
 case "$POLICY" in
-    all)  report_policy P1 264 56 200
-          report_policy P2 362 84 249
-          report_policy NONE 264 264 0 ;;
-    P1)   report_policy P1 264 56 200 ;;
-    P2)   report_policy P2 362 84 249 ;;
-    none) report_policy NONE 264 264 0 ;;
+    all)  report_policy P1 324 65 251
+          report_policy P2 426 94 303
+          report_policy NONE 324 324 0 ;;
+    P1)   report_policy P1 324 65 251 ;;
+    P2)   report_policy P2 426 94 303 ;;
+    none) report_policy NONE 324 324 0 ;;
 esac
 
 # ---- the headline, stated once ------------------------------------------

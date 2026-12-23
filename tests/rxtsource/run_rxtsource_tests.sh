@@ -1137,13 +1137,15 @@ C3_FILES=179
 # `pcre2-only` does — the prior re-pins' own stated method). Reconciliation:
 # 13721+15161+89 = 28971 = CENSUS_LINES (matches the pin above).
 C3_PASS=13721
-C3_SKIP=15161
-C3_SKIP_PCRE2ONLY=2944
+# 2026-12-23 (0.1.1-beta) -- the two dead_edge.rxt files, all skips: +355
+# own-oracle (tests/assertions/), +18 pcre2-only (tests/utf8/).
+C3_SKIP=15534
+C3_SKIP_PCRE2ONLY=2962
 C3_SKIP_GIVEUP=23
 C3_SKIP_COMPOSED=0
 C3_SKIP_NOPYTHON=1890
 C3_SKIP_PERRACCEPT=14
-C3_SKIP_OWNORACLE=10290
+C3_SKIP_OWNORACLE=10645
 C3_INFO=0
 C3_STOREUNCOVERED=0
 C3_TIMEOUT=1

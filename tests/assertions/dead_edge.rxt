@@ -203,504 +203,504 @@ ms 1 "baa" 2 3
 # Found by the sweep.
 # pcre2-only
 pattern (?:.\n{1,2}){1,2}
-features all
+features assertions,classes,lookaround,modifiers
 m "\x0a \x0a\x0a\x0a\x0a" 1 4
 m "\x0a \x0a\x0a\x0a\x0aa" 1 4
 ms 1 "\x0a \x0a\x0a\x0a\x0a" 1 4
 
 # pcre2-only
 pattern (?:.{1,5}.{0,5}\n{0,5})?
-features all
+features assertions,classes,lookaround,modifiers
 m " 1a 1aaaa a1\x0a\x0a\x0a\x0a" 0 10
 m " 1a 1aaaa a1\x0a\x0a\x0a\x0aa" 0 10
 ms 1 " 1a 1aaaa a1\x0a\x0a\x0a\x0a" 1 11
 
 # pcre2-only
 pattern (?:\S\s{0,5}[a-c]+)+\B
-features all
+features assertions,classes,lookaround,modifiers
 m "a \x0a\x0a\x0a \x0abaac" 7 10
 m "a \x0a\x0a\x0a \x0abaaca" 7 11
 ms 1 "a \x0a\x0a\x0a \x0abaac" 7 10
 
 # pcre2-only
 pattern (?:\S{0,5}\s)?
-features all
+features assertions,classes,lookaround,modifiers
 m " 1111111111a" 0 1
 m " 1111111111aa" 0 1
 ms 1 " 1111111111a" 1 1
 
 # pcre2-only
 pattern (?:\W{3}\b\w{0,2}|\W{0,5})(?!\S)
-features all
+features assertions,classes,lookaround,modifiers
 m "1111a" 5 5
 m "1111aa" 6 6
 ms 1 "1111a" 5 5
 
 # pcre2-only
 pattern (?:\n\d+?\s|[^b]{0,2}b{1,2})(?m:$)
-features all
+features assertions,classes,lookaround,modifiers
 m "\x0a\x0a1\x0aaaabbb\x0a" 8 10
 m "\x0a\x0a1\x0aaaabbb\x0aa" 8 10
 ms 1 "\x0a\x0a1\x0aaaabbb\x0a" 8 10
 
 # pcre2-only
 pattern (?:\w{0,2}\B\W{3}\w{0,2})?\z
-features all
+features assertions,classes,lookaround,modifiers
 m "   aa1a" 7 7
 m "   aa1aa" 8 8
 ms 1 "   aa1a" 7 7
 
 # pcre2-only
 pattern (?:\w{1,5}\w\W{0,2})*\z
-features all
+features assertions,classes,lookaround,modifiers
 m "\x0a111a11   \x0a" 11 11
 m "\x0a111a11   \x0aa" 12 12
 ms 1 "\x0a111a11   \x0a" 11 11
 
 # pcre2-only
 pattern (?:\w{2,4}\W{0,2}?\ba{1,5})?(?!\D{2})
-features all
+features assertions,classes,lookaround,modifiers
 m "11   aaaaa" 0 0
 m "11   aaaaaa" 0 0
 ms 1 "11   aaaaa" 1 1
 
 # pcre2-only
 pattern .*\W{1,3}\w\w\w?\z
-features all
+features assertions,classes,lookaround,modifiers
 n "  aaa   a1a1"
 n "  aaa   a1a1a"
 ns 1 "  aaa   a1a1"
 
 # pcre2-only
 pattern .\n{0,5}\S{3}\S{0,5}\Z
-features all
+features assertions,classes,lookaround,modifiers
 m "\x0a1a\x0a\x0a\x0a\x0a\x0a\x0a11a11aa" 9 16
 m "\x0a1a\x0a\x0a\x0a\x0a\x0a\x0a11a11aaa" 9 17
 ms 1 "\x0a1a\x0a\x0a\x0a\x0a\x0a\x0a11a11aa" 9 16
 
 # pcre2-only
 pattern .{0,2}\n{1,2}b\z
-features all
+features assertions,classes,lookaround,modifiers
 m "\x0a\x0a\x0ab" 1 4
 n "\x0a\x0a\x0aba"
 ms 1 "\x0a\x0a\x0ab" 1 4
 
 # pcre2-only
 pattern .{0,3}\n{0,5}\Z
-features all
+features assertions,classes,lookaround,modifiers
 m "\x0a\x0a\x0a\x0a\x0a\x0a\x0a\x0a\x0a\x0a" 4 9
 m "\x0a\x0a\x0a\x0a\x0a\x0a\x0a\x0a\x0a\x0aa" 10 11
 ms 1 "\x0a\x0a\x0a\x0a\x0a\x0a\x0a\x0a\x0a\x0a" 4 9
 
 # pcre2-only
 pattern [^a]{0,2}a{0,2}(?m:$)
-features all
+features assertions,classes,lookaround,modifiers
 m "\x0aaaaaa" 0 0
 m "\x0aaaaaaa" 0 0
 ms 1 "\x0aaaaaa" 4 6
 
 # pcre2-only
 pattern [^b]b{0,5}.[^a]$
-features all
+features assertions,classes,lookaround,modifiers
 n "bbbbbbbbb"
 n "bbbbbbbbba"
 ns 1 "bbbbbbbbb"
 
 # pcre2-only
 pattern [^b]{0,5}?b{1,5}\w$
-features all
+features assertions,classes,lookaround,modifiers
 m "aaaaaaabbbbbba" 8 14
 n "aaaaaaabbbbbbaa"
 ms 1 "aaaaaaabbbbbba" 8 14
 
 # pcre2-only
 pattern \S\s{0,2}\z
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0a\x0a\x0a\x0a"
 m "\x0a\x0a\x0a\x0aa" 4 5
 ns 1 "\x0a\x0a\x0a\x0a"
 
 # pcre2-only
 pattern \W?\w{0,2}(?m:$)
-features all
+features assertions,classes,lookaround,modifiers
 m " aa1\x0a" 2 4
 m " aa1\x0aa" 2 4
 ms 1 " aa1\x0a" 2 4
 
 # pcre2-only
 pattern \W\w{0,3}\s{1,5}?\B
-features all
+features assertions,classes,lookaround,modifiers
 m "  aa11\x0a\x0a \x0a " 6 8
 m "  aa11\x0a\x0a \x0a a" 6 8
 ms 1 "  aa11\x0a\x0a \x0a " 6 8
 
 # pcre2-only
 pattern \W\w{1,3}$
-features all
+features assertions,classes,lookaround,modifiers
 n " 1111111"
 n " 1111111a"
 ns 1 " 1111111"
 
 # pcre2-only
 pattern \W{0,2}\w{1,3}(?m:$)
-features all
+features assertions,classes,lookaround,modifiers
 m "  a111\x0a" 3 6
 m "  a111\x0aa" 3 6
 ms 1 "  a111\x0a" 3 6
 
 # pcre2-only
 pattern \n..?\Z
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0a1aa"
 n "\x0a1aaa"
 ns 1 "\x0a1aa"
 
 # pcre2-only
 pattern \s?\S{0,3}\Z
-features all
+features assertions,classes,lookaround,modifiers
 m " 1a1a11" 4 7
 m " 1a1a11a" 5 8
 ms 1 " 1a1a11" 4 7
 
 # pcre2-only
 pattern \s[^a]{1,2}aa?$
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0abaaa\x0a"
 n "\x0abaaa\x0aa"
 ns 1 "\x0abaaa\x0a"
 
 # pcre2-only
 pattern \w\W\W?\W{0,5}\w$
-features all
+features assertions,classes,lookaround,modifiers
 n "1        a"
 n "1        aa"
 ns 1 "1        a"
 
 # pcre2-only
 pattern \w\w{0,3}\W{0,2}
-features all
+features assertions,classes,lookaround,modifiers
 m "1a1aa    " 0 4
 m "1a1aa    a" 0 4
 ms 1 "1a1aa    " 1 7
 
 # pcre2-only
 pattern (?:.{1,2}\D+b{0,3})?$
-features all
+features assertions,classes,lookaround,modifiers
 m "1111\x0a" 2 5
 m "1111\x0aa" 2 6
 ms 1 "1111\x0a" 2 5
 
 # pcre2-only
 pattern (?:[^a]{1,2}a+)*$
-features all
+features assertions,classes,lookaround,modifiers
 m " bbaaaa\x0a" 1 7
 m " bbaaaa\x0aa" 1 9
 ms 1 " bbaaaa\x0a" 1 7
 
 # pcre2-only
 pattern (?:\S{0,3}\s){1,2}$
-features all
+features assertions,classes,lookaround,modifiers
 n "1111111"
 n "1111111a"
 ns 1 "1111111"
 
 # pcre2-only
 pattern (?:\W{1,5}\b\w\d)*(?=[ab]{2})
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0a     111"
 n "\x0a     111a"
 ns 1 "\x0a     111"
 
 # pcre2-only
 pattern (?:\W{2,3}\w)+$
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0a   \x0a"
 m "\x0a   \x0aa" 2 6
 ns 1 "\x0a   \x0a"
 
 # pcre2-only
 pattern (?:\d\d\d?\d\D{2,4}|\s{2,4})\B
-features all
+features assertions,classes,lookaround,modifiers
 m " 111111    \x0a \x0a\x0a" 3 11
 m " 111111    \x0a \x0a\x0aa" 3 11
 ms 1 " 111111    \x0a \x0a\x0a" 3 11
 
 # pcre2-only
 pattern (?:\d{0,2}\D*\D{1,3}|a)(?!\s{2})
-features all
+features assertions,classes,lookaround,modifiers
 m " 1111" 0 1
 m " 1111a" 0 1
 ns 1 " 1111"
 
 # pcre2-only
 pattern (?:\d{0,2}\D[^b]{2}){1,2}\B
-features all
+features assertions,classes,lookaround,modifiers
 n "11111"
 n "11111a"
 ns 1 "11111"
 
 # pcre2-only
 pattern (?:\d{1,2}\D{2}[ab][ab]?|a)$
-features all
+features assertions,classes,lookaround,modifiers
 n "111  aaba1"
 m "111  aaba1a" 10 11
 ns 1 "111  aaba1"
 
 # pcre2-only
 pattern (?:\d{1,3}\D[^a])+\z
-features all
+features assertions,classes,lookaround,modifiers
 n "1111 "
 n "1111 a"
 ns 1 "1111 "
 
 # pcre2-only
 pattern (?:\n.{1,2}){2}\z
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0a\x0aa1 "
 n "\x0a\x0aa1 a"
 ns 1 "\x0a\x0aa1 "
 
 # pcre2-only
 pattern (?:\n{0,5}.\d){2}\z
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0a\x0a\x0a\x0a\x0a\x0a"
 n "\x0a\x0a\x0a\x0a\x0a\x0aa"
 ns 1 "\x0a\x0a\x0a\x0a\x0a\x0a"
 
 # pcre2-only
 pattern (?:\s{0,2}.*.){2}$
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0a\x0a\x0a"
 n "\x0a\x0a\x0aa"
 ns 1 "\x0a\x0a\x0a"
 
 # pcre2-only
 pattern (?:\w{2,4}.{1,2}\W+?){2}(?!\s{2})
-features all
+features assertions,classes,lookaround,modifiers
 n "a1a1a1a1aa"
 n "a1a1a1a1aaa"
 ns 1 "a1a1a1a1aa"
 
 # pcre2-only
 pattern (?:a\S\S?|\B\n{0,2}?.{2})(?!\n)
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0a\x0a\x0a\x0a"
 n "\x0a\x0a\x0a\x0aa"
 ns 1 "\x0a\x0a\x0a\x0a"
 
 # pcre2-only
 pattern (?:a{0,3}[^a][^a][^a]?[^b]|[ab])\b
-features all
+features assertions,classes,lookaround,modifiers
 m "aaaaa" 4 5
 m "aaaaaa" 5 6
 ms 1 "aaaaa" 4 5
 
 # pcre2-only
 pattern (?:b{0,2}[^b]{1,2}){2}(?=\s)
-features all
+features assertions,classes,lookaround,modifiers
 n "abbb"
 n "abbba"
 ns 1 "abbb"
 
 # pcre2-only
 pattern ..?\n\n\n..?\Z
-features all
+features assertions,classes,lookaround,modifiers
 n " \x0a\x0a\x0a\x0a1a1\x0a"
 n " \x0a\x0a\x0a\x0a1a1\x0aa"
 ns 1 " \x0a\x0a\x0a\x0a1a1\x0a"
 
 # pcre2-only
 pattern [^b][^b][^b]?b{1,5}$
-features all
+features assertions,classes,lookaround,modifiers
 m " aaaabbbbb" 2 10
 n " aaaabbbbba"
 ms 1 " aaaabbbbb" 2 10
 
 # pcre2-only
 pattern [^b]{0,5}b
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0aaaaaa\x0a"
 n "\x0aaaaaa\x0aa"
 ns 1 "\x0aaaaaa\x0a"
 
 # pcre2-only
 pattern [^b]{1,5}b$
-features all
+features assertions,classes,lookaround,modifiers
 n "1aaaaaaaaaaa \x0a"
 n "1aaaaaaaaaaa \x0aa"
 ns 1 "1aaaaaaaaaaa \x0a"
 
 # pcre2-only
 pattern [ab][ab][ab]?\sa{1,5}[^a]{2,4}?
-features all
+features assertions,classes,lookaround,modifiers
 n "ba\x0aaaaaaabbbbb"
 n "ba\x0aaaaaaabbbbba"
 ns 1 "ba\x0aaaaaaabbbbb"
 
 # pcre2-only
 pattern \B[ab][ab]?[^b]+a{2,3}\b
-features all
+features assertions,classes,lookaround,modifiers
 n "1abb"
 n "1abba"
 ns 1 "1abb"
 
 # pcre2-only
 pattern \B\D{1,2}?[^a]*?[^a]{2,3}\b
-features all
+features assertions,classes,lookaround,modifiers
 m "baaabbbbbb" 2 10
 n "baaabbbbbba"
 ms 1 "baaabbbbbb" 2 10
 
 # pcre2-only
 pattern \D{0,2}?\d
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0aaa\x0a"
 n "\x0aaa\x0aa"
 ns 1 "\x0aaa\x0a"
 
 # pcre2-only
 pattern \D{1,2}\d{1,3}\d\z
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0a  11\x0a\x0a"
 n "\x0a  11\x0a\x0aa"
 ns 1 "\x0a  11\x0a\x0a"
 
 # pcre2-only
 pattern \S?\W+\s{2,3}$
-features all
+features assertions,classes,lookaround,modifiers
 m "\x0a11  \x0a\x0a" 2 7
 n "\x0a11  \x0a\x0aa"
 ms 1 "\x0a11  \x0a\x0a" 2 7
 
 # pcre2-only
 pattern \S{0,2}\s$
-features all
+features assertions,classes,lookaround,modifiers
 m " aaa " 2 5
 n " aaa a"
 ms 1 " aaa " 2 5
 
 # pcre2-only
 pattern \W\d{1,2}\D{2,4}(?=\D)
-features all
+features assertions,classes,lookaround,modifiers
 n " 111"
 n " 111a"
 ns 1 " 111"
 
 # pcre2-only
 pattern \W{1,2}?(?!\W{2})
-features all
+features assertions,classes,lookaround,modifiers
 m "   \x0a" 1 3
 m "   \x0aa" 1 3
 ms 1 "   \x0a" 1 3
 
 # pcre2-only
 pattern \W{1,2}\w{3}$
-features all
+features assertions,classes,lookaround,modifiers
 m "\x0a  aaa" 1 6
 n "\x0a  aaaa"
 ms 1 "\x0a  aaa" 1 6
 
 # pcre2-only
 pattern \b\W{2,3}\w{2}$
-features all
+features assertions,classes,lookaround,modifiers
 n "a       "
 n "a       a"
 ns 1 "a       "
 
 # pcre2-only
 pattern \d{0,2}\D{1,2}(?!\W)\n{0,3}$
-features all
+features assertions,classes,lookaround,modifiers
 n " 1111"
 m " 1111a" 3 6
 ns 1 " 1111"
 
 # pcre2-only
 pattern \d{1,3}\Da{2}\B
-features all
+features assertions,classes,lookaround,modifiers
 n "1111"
 n "1111a"
 ns 1 "1111"
 
 # pcre2-only
 pattern \s{0,2}\S
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0a\x0a\x0a\x0a"
 m "\x0a\x0a\x0a\x0aa" 2 5
 ns 1 "\x0a\x0a\x0a\x0a"
 
 # pcre2-only
 pattern \s{0,2}\Sb{1,5}
-features all
+features assertions,classes,lookaround,modifiers
 m "\x0a\x0a\x0aabbbb" 1 8
 m "\x0a\x0a\x0aabbbba" 1 8
 ms 1 "\x0a\x0a\x0aabbbb" 1 8
 
 # pcre2-only
 pattern \s{0,3}\s{2}\S\S\S?\B[ab]{3}(?=a)
-features all
+features assertions,classes,lookaround,modifiers
 n "\x0a\x0a\x0a \x0a \x0aa1bbb"
 m "\x0a\x0a\x0a \x0a \x0aa1bbba" 2 12
 ns 1 "\x0a\x0a\x0a \x0a \x0aa1bbb"
 
 # pcre2-only
 pattern \s{0,5}\w{0,5}\W\Z
-features all
+features assertions,classes,lookaround,modifiers
 m "\x0a \x0a\x0a aaaa11 " 6 12
 n "\x0a \x0a\x0a aaaa11 a"
 ms 1 "\x0a \x0a\x0a aaaa11 " 6 12
 
 # pcre2-only
 pattern a\W{0,3}\w+$
-features all
+features assertions,classes,lookaround,modifiers
 n "a     \x0a"
 n "a     \x0aa"
 ns 1 "a     \x0a"
 
 # pcre2-only
 pattern a\s{0,2}\S{1,2}(?!b{1,2})
-features all
+features assertions,classes,lookaround,modifiers
 n "a\x0a \x0a"
 n "a\x0a \x0aa"
 ns 1 "a\x0a \x0a"
 
 # pcre2-only
 pattern a{0,2}[^a]{2}\d{0,2}\b
-features all
+features assertions,classes,lookaround,modifiers
 n " aaaa\x0a"
 n " aaaa\x0aa"
 ns 1 " aaaa\x0a"
 
 # pcre2-only
 pattern a{0,3}[^a]
-features all
+features assertions,classes,lookaround,modifiers
 m " aaaaaa" 0 1
 m " aaaaaaa" 0 1
 ns 1 " aaaaaa"
 
 # pcre2-only
 pattern a{1,5}?a[^a]{2,4}[a-c]\Z
-features all
+features assertions,classes,lookaround,modifiers
 m "1aaaaaaabbba" 2 12
 n "1aaaaaaabbbaa"
 ms 1 "1aaaaaaabbba" 2 12
 
 # pcre2-only
 pattern b*\d{1,3}\D+
-features all
+features assertions,classes,lookaround,modifiers
 m " bbbbb1111a  a" 7 14
 m " bbbbb1111a  aa" 7 15
 ms 1 " bbbbb1111a  a" 7 14
 
 # pcre2-only
 pattern bb?[^b]{1,2}\w+$
-features all
+features assertions,classes,lookaround,modifiers
 n " bbbb"
 n " bbbba"
 ns 1 " bbbb"
 
 # pcre2-only
 pattern b{1,3}[^b]$
-features all
+features assertions,classes,lookaround,modifiers
 m " bbbba" 2 6
 n " bbbbaa"
 ms 1 " bbbba" 2 6
