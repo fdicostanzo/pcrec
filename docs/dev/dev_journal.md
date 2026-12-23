@@ -29494,3 +29494,28 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 
 - The owner: "encoding-check: yes". [K50-DD12AI-MANIFEST] may start; lane k50harvest after K230's lane.
 - CORRECTION: I gave him `b\z` as the example of a legitimate byte/utf8 difference (the end window). He asked whether that is not a reverse DFA from the end. It is, under both encodings (`RX_DFA_SCAN "rev-end"`, `RX_END_WINDOW "none"`). The example came from a report of 2026-09-25, before [OPT-REVEND]. LESSON: compile the example before showing it.
+
+### 2026-12-23 15:17, session 163: U7e delivered; the analyzer fix starts
+
+- lane/bool7e dfb7b612c (accepted by main's reading and a run of the five guide examples): spec pages, a guide chapter, `--explain '&'` and `'~'`. Not landed: r316 (one critic, sized down), its cloud test, and the owner's last word on the spelling (`amp-tilde-final`).
+- Lane anafix (sonnet, S5241-S5243): K230 and a guide section on analyses.
+
+### 2026-12-23 15:20, session 163: `amp-tilde-final` yes
+
+- D214 addendum 1: `&` and `~` are final. U7e's landing waits only for r316 and its cloud test.
+
+### 2026-12-23 15:23, session 163: a byte-indexed DFA table buys nothing (the owner's question)
+
+- Asked: for very small patterns, skip the class lookup and index the table by state and byte? Measured on a stand-in loop with the emitted loop's shape (scratch, one core, `cycles:u`, best of 3, equal answers): 5 states, 4,096 bytes: 6.32 cycles a byte with classes, 6.33 without; 8-byte subjects 5.10 against 4.90. At 60 states 6.37 against 8.59, at 250 states 6.44 against 15.66 (512 bytes a state leaves the L1 cache). One instruction a byte goes, but the class load is not on the loop's dependency chain (state, table, state), as opt3_dfa_scan_measurement.md found for the other off-chain work. No row filed.
+
+### 2026-12-23 15:25, session 163: r316 filed and ruled
+
+- No wrong answer over 850 programs and 34,850 cells. The pages: three sentences too wide, `.*x.*` does not mean "contains x" when the text holds a newline, the guide lacks precedence, and no check reads the pages. Lane bool7efix on lane/bool7e.
+
+### 2026-12-23 15:26, session 163: `dfa-as-code` no (D225)
+
+- The owner: "don't pursue encoding dfa. Betting on cpu branch prediction is not a safe bet."
+
+### 2026-12-23 15:31, session 163: r317, the analyzer's class is wider
+
+- lane/anafix (97cea3613) fixes the default form of K230 and adds a guide chapter; r317 shows the shard-and-merge form refused too, names and dates that the compiler refuses accepted with rc 0, and K231, a merge that reads a dead stack object. Lane anafix2 (opus, S5247-S5250) closes the class.

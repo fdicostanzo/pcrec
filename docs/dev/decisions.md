@@ -10517,6 +10517,13 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 
 **The manager's choice under 4.** ONE writer, not two: the optional package itself is the first writer, built with U7's second unit, off by default and marked provisional until U7's last unit documents it. No separate test-only notation is built. Two conditions for the design to meet: with the package off, `&` and `~` stay literal and every artifact is byte-identical; and `--features all` must NOT turn it on, since `a&b` and `a~b` are literals in existing patterns.
 
+### D214 addendum 1 — `amp-tilde-final`: `&` and `~` are the final spelling (Frank, 2026-12-23, session 163)
+
+- **His words.** > amp-tilde-final: yes
+- **The question he answered.** Are `&` and `~` the final spelling, so that the public pages of module `bool-ops` land without the word "provisional"? He was told that with the module on, a literal `&` or `~` is escaped, and that a later change would break users' patterns.
+- **RULING.** Yes. It closes what item 2 of D214 left as "almost certain".
+- **Not in it.** Wider uses of `~` alone (D218), and the syntax of the predicate language's conditions, stay open. The module stays off by default and outside `all`.
+
 ## D215 — Language byte-rate tables come from public-domain text stored in the repository, counted deterministically (Frank, 2026-12-21)
 
 **Context.** One general UTF-8 rate table cannot fit every language ([UTF8-LANG-TABLES]; the bench's six-table run: `日本語` x1.71, `Москва` x1.46 under the ruled general table).
@@ -10634,3 +10641,10 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING.** No. The check reads every stated position up to `MF_MAX_BACK` (8), exact and hull alike. D198 (a) stands for choosing what to search for; this is a filter after a hit.
 - **What he was shown.** The check stops at the first position that fails; a skipped position lets through more false starts; 10 census entries reach past 8; no measurement points at a lower number.
 - **Revisit when:** a timing shows the check costing more than it saves.
+
+## D225 — `dfa-as-code`: small DFAs are not turned into jump code (Frank, 2026-12-23, session 163)
+
+- **His words.** > No, don't pursue encoding dfa. Betting on cpu branch prediction is not a safe bet.
+- **What he answered.** Main's remark, after measuring that a byte-indexed table gains nothing (dev_journal.md, 2026-12-23), that a very small DFA could make each state its own piece of code, so that the state is the place in the program. It removes the loop's wait on the table load and rests on the processor guessing each jump.
+- **RULING.** Not pursued: no measurement, no plan row. The reason is general: a form whose speed rests on correct branch prediction is not a basis for a choice, since the text decides how well the jumps are guessed.
+- **Not in it.** The attempt engine, which already dispatches by label, stays as it is.
