@@ -32,7 +32,7 @@ static double now(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);retu
 int main(int c,char**v){(void)c;FILE*f=fopen(v[1],"rb");if(!f)return 2;fseek(f,0,2);size_t n=(size_t)ftell(f);rewind(f);unsigned char*s=malloc(n+1);if(fread(s,1,n,f)!=n)return 2;
 int R=atoi(v[2]);long m=0;unsigned long h=0;double t0=0;for(int r=0;r<=R;r++){if(r==1||!R)t0=now();size_t at=0;m=0;h=0;while(at<=n){ptrdiff_t o[RX_NCAPS][2];int rc=rx_search(s,n,at,o);if(rc<0)return 3;if(!rc)break;
 m++;h=h*31+(unsigned long)o[0][0]*7+(unsigned long)o[0][1];at=(size_t)o[0][1];if(o[0][1]==o[0][0])at++;}}
-printf("%.4f %ld:%lu\n",R?(now()-t0)/R:0.0,m,h);return 0;}
+printf("%.9f %ld:%lu\n",R?(now()-t0)/R:0.0,m,h);return 0;}
 """
 
 
@@ -76,9 +76,17 @@ def cells(pcrec, work):
 def one(x, f, reps): t, a = subprocess.run([x, f, str(reps)], capture_output=True, check=True, text=True).stdout.split(); return float(t), a
 
 
+def count(x, f):
+    """The repeats that make one run of x last 20 ms, by running it: one count per side (a shared one ran a quadratic side
+    100,000 times), and never from a single cold pass (351 of 429 runs were then under 15 ms). 2026-12-23."""
+    n = 1
+    while (ms := one(x, f, n)[0] * n) < 22: n = max(n + 1, min(n * 100, math.ceil(n * 24 / max(ms, 1e-6))))
+    return n
+
+
 def read(x0, x1, f, pairs):
     """(median ratio, answers equal)"""
-    t, _ = one(x1, f, 1); u, _ = one(x0, f, 1); n1, n0 = (max(1, math.ceil(20 / max(v, 1e-4))) for v in (t, u)); R = []; eq = True   # one count per side: a shared one ran a quadratic side 100,000 times (2026-12-23)
+    n1, n0 = count(x1, f), count(x0, f); R = []; eq = True
     for i in range(pairs):
         a, b = (one(x0, f, n0), one(x1, f, n1)) if i % 2 == 0 else (one(x1, f, n1), one(x0, f, n0))[::-1]
         eq &= a[1] == b[1]; R.append(b[0] / a[0])
