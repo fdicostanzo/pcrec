@@ -3394,15 +3394,18 @@ fi
 k35_bad=""
 k35_scripts=0
 k35_sites=0
-# A COMMAND WORD: at line start, or after a pipe / `;` / `&&` / `(` / `$(`,
-# with any number of leading VAR=value env assignments in between. SITES and
+# A COMMAND WORD: at line start, or after a pipe / `;` / `&&` / `(` / `$(` / a
+# backquote (not an escaped one: prose in a message) / `{` / `!` / a case label's `)`, or after `then`, `do`, `else`, `elif`,
+# `if`, `while`, `until` or `xargs` (with its options), with any number of leading
+# VAR=value env assignments in between. SITES and
 # GUARDED sites are counted separately, per line, so a line carrying two
 # commands with only one of them guarded is caught. A variable NAMED like a
 # command (`uniq = ...` in an embedded python program) is removed first.
 # (The words are assembled here so that no line of this check is itself a site.)
 k35_w=$(printf '%s|%s|%s' sort uniq comm)
 k35_assign='([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*'
-k35_site_re="(^|[|;&(])[[:space:]]*$k35_assign($k35_w)\\b"
+k35_word='(^|[[:space:];])(then|do|else|elif|if|while|until|xargs([[:space:]]+(-[^[:space:]]*|[0-9]+))*)[[:space:]]'
+k35_site_re="(^|[|;&()]|(^|[^\\\\])\`|[{!][[:space:]]|$k35_word)[[:space:]]*$k35_assign($k35_w)\\b"
 k35_guard_re="LC_ALL=C[[:space:]]+$k35_assign($k35_w)\\b"
 while IFS= read -r k35_f; do
     case "$k35_f" in
@@ -3419,7 +3422,7 @@ while IFS= read -r k35_f; do
         k35_txt="${k35_hit#*:}"
         # comment lines are prose, not commands
         case "$(printf '%s' "$k35_txt" | sed 's/^[[:space:]]*//')" in '#'*) continue ;; esac
-        k35_txt=$(printf '%s\n' "$k35_txt" | sed -E "s/\\b($k35_w)[[:space:]]*=//g")
+        k35_txt=$(printf '%s\n' "$k35_txt" | sed -E "s/(^|[^A-Za-z0-9_])($k35_w)[[:space:]]*=/\\1/g")   # no \b: BSD sed has none
         k35_n=$(printf '%s\n' "$k35_txt" | grep -oE "$k35_site_re" | grep -c . || true)
         [ "$k35_n" -gt 0 ] || continue
         k35_sites=$((k35_sites + k35_n))

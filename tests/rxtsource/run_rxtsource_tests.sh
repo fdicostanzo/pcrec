@@ -2164,6 +2164,10 @@ if [ "$region_lines" -lt 100 ]; then
     fail "arm pin: the region between the markers is only $region_lines lines.
   Either a marker was deleted or they were reordered. A pin over an empty
   or truncated region hashes nothing and would pass forever."
+elif [ -n "${MECH_PLANT_TREE:-}" ] && [ ! -e "$ROOT_DIR/.git" ]; then
+    # a hash is red for ANY edit of the region, so a sabotage row that edits it
+    # read DETECTED here whatever its plant did (r314 F5; S5251, an inert plant)
+    echo "SKIP: arm pin: not compared in a sabotage-matrix tree, whose plant may be the edit" >&2
 elif [ "$got_hash" = "$ARM_PIN" ]; then
     pass "arm pin: run.sh's pinned arm region ($region_lines lines) is unchanged"
 else

@@ -5,7 +5,8 @@
 # plant does. That was so from 2026-08-26 (961277e98, [SABANCHOR] in the codegen
 # suite) to 2026-12-23: a plant removes the text its own row is anchored on, the
 # anchor check went red on every plant tree, and every codegen row read DETECTED.
-# The clean-tree control cannot see that: the clean tree has no plant.
+# The clean-tree control cannot see that: the clean tree has no plant. S5251 is the same control for the
+# `rxtsource` arm, which hashes a region of another file.
 SAB_ID="S5181-inert-plant"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="codegen"

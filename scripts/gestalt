@@ -383,7 +383,7 @@ PRUNE_CACHE_MIN=30 # wtprune's dry run takes ~5 s, so its count is cached this l
 pgit=${GESTALT_PLAN_GIT:-$main}   # repo whose history dates plan rows (git -S pickaxe on docs/dev/plan.md)
 fmt_d() { if [ "$1" -lt 172800 ]; then fmt_age "$1"; else echo "$(($1 / 86400))d"; fi; }
 # oldest: stdin "epoch tag" lines -> "COUNT AGE-SECONDS OLDEST-TAG" (nothing when empty)
-oldest() { sort -n | awk -v now="$now" 'NR == 1 { e = $1; t = $2 } { n++ } END { if (n) printf "%d %d %s", n, now - e, t }'; }
+oldest() { LC_ALL=C sort -n | awk -v now="$now" 'NR == 1 { e = $1; t = $2 } { n++ } END { if (n) printf "%d %d %s", n, now - e, t }'; }
 L_ownerwaits=""; L_open=""; L_readyidle=""; L_stale=""; L_planbad=""
 owbad=""; openbad=""; ribad=""; stalebad=""; planbad=""
 wk=$($TO 4 python3 -I "${GESTALT_WORK_ENTRY:-$here/entry}" --work 2>/dev/null)

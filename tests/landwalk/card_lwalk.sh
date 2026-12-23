@@ -115,7 +115,7 @@ instr() {   # instr BIN ARGS... -> user-mode instructions, or NA
     v="$(perf stat -x, -e instructions:u "$@" 2>&1 >/dev/null | awk -F, '$3 ~ /^instructions/ {print $1}')"
     case "$v" in ''|*[!0-9]*) echo NA ;; *) echo "$v" ;; esac
 }
-median() { sort -g | awk '{v[NR]=$1} END {print (NR%2) ? v[(NR+1)/2] : (v[NR/2]+v[NR/2+1])/2}'; }
+median() { LC_ALL=C sort -g | awk '{v[NR]=$1} END {print (NR%2) ? v[(NR+1)/2] : (v[NR/2]+v[NR/2+1])/2}'; }
 # timeit BIN MODE UNIT COUNT -> median of REPEATS (field 2), hits in $WORK/hits
 timeit() {
     local bin="$1"; shift

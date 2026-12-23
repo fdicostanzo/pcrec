@@ -138,9 +138,9 @@ class Tree:
         return self._text[k]
 
     def has_history(self):
-        """ROOT is the top of a git checkout; a `git archive` tree (a release tarball, a mech plant tree) is not."""
-        r = self.git("rev-parse", "--show-toplevel")
-        return r.returncode == 0 and os.path.realpath(r.stdout.strip()) == os.path.realpath(self.root)
+        """ROOT is the top of a git checkout; a `git archive` tree (a release tarball, a mech plant tree) is not. Asked of
+        the file system, not of git: a git that FAILS on a checkout must turn the sha checks red, never skip them."""
+        return os.path.exists(os.path.join(self.root, ".git"))
 
     def is_commit(self, sha):
         return self.git("cat-file", "-e", sha + "^{commit}").returncode == 0
@@ -663,6 +663,9 @@ def selftest():
         expect("no .git: green, and says what it did not check", r, 0, has=["SKIP: ", "were NOT checked", "failed 0"])
         edit(r, "docs/summary/beta.md", "docs/notes/small.md", "docs/notes/gone.md", commit=False)
         expect("RED: no .git: a broken reference is still red", r, 1, has=["broken reference docs/notes/gone.md"])
+        r = fresh_repo("gitfails")
+        os.rename(os.path.join(r, ".git", "HEAD"), os.path.join(r, ".git", "HEAD.away"))
+        expect("RED: a checkout git refuses is no archive tree", r, 1, has=["is not a commit"], lacks=["SKIP: "])
         # LINT-1: a sha that is a commit but not an ancestor of HEAD (a side-branch commit)
         r = fresh_repo("sidesha")
         side = git(r, "commit-tree", "HEAD^{tree}", "-m", "side")
