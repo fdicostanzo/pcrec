@@ -3737,8 +3737,12 @@ run_sabotage_matrix.sh S43`: `gentmo:2fail/16pass`, DETECTED.
 > **D136 (2026-09-30): `make test-encoding-checks` IS NOW A `make test`
 > SECTION** (in `TEST_SECTIONS`, so the completion trailer counts it and CI
 > runs it), bounded by `ENC_MAX_BLOCKS=250` (~10 min). It was opt-in and sat
-> red on main unnoticed (docs/dev/lanes/silentred_report.md). The
-> whole-corpus sweep (`ENC_MAX_BLOCKS=0`) is still a slot run.
+> red on main unnoticed (docs/dev/lanes/silentred_report.md). The slice
+> bounds §8.5's answer differential only. DD12a(i), the hot-loop comparison
+> (`tests/codegen/enc_hot_loop.py`), reads the whole corpus in every run since
+> 2026-12-23: it compiles to C and runs nothing, about 35 s at 3 workers.
+> §8.5 over the whole corpus (`ENC_MAX_BLOCKS=0`, about 12.5 min at 3 workers)
+> is the battery's: `scripts/battery.sh` sets it for its `test` stage.
 
 D58 built the DD-12 residual seam ahead of M6: an artifact embeds exactly
 one encoding's residual block, chosen per compile call, and the first

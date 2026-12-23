@@ -58,8 +58,8 @@
 #
 # LOCAL vs SLOT: the full §8.5 sweep compiles and runs two artifacts per ASCII
 # block (~6,600 compiles). ENC_MAX_BLOCKS bounds it for a light local run
-# (Frank's rule); ENC_MAX_BLOCKS=0 is the whole corpus, which rides the Linux
-# slot. CHK3/DD12a/S-U8 are compile-only and always run in full.
+# (Frank's rule); ENC_MAX_BLOCKS=0 is the whole corpus, which the battery's
+# `test` stage runs. CHK3/DD12a/S-U8 are compile-only and always run in full.
 set -u
 
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
