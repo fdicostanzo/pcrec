@@ -718,6 +718,11 @@
 #     agrees on every case. Needs no baseline and no harness run (~15 s).
 #     Verdict: the script's `checks passed:`/`checks failed:` trailer.
 #     Registered before S1026.
+#   ctextascii — added 2026-12-23 (K225, lane armbase); runs
+#     tests/codegen/run_ctext_ascii.sh (emitted text is pure ASCII, escaped,
+#     and compiles). Its own arm because `codegen` runs run_codegen_tests.sh
+#     alone: S1620-S1622 named `codegen` and this script never ran for them.
+#     Verdict: the script's `checks passed:`/`checks failed:` summary.
 #   axesreg — added 2026-12-04 (lane armfix, r165 R-8); runs
 #     tests/registry/axes_registry_check.sh from the SABOTAGED tree (its
 #     build/pcrec and build/pcrec-harness): the `--list-axes` dump against
@@ -4238,6 +4243,15 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/skippins.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/skippins.log" | grep -oE '[0-9]+')"
                 score_arm "$work/skippins.log" "$f" "skippins:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            ctextascii)
+                # [EMIT-BIDI] tests/codegen/run_ctext_ascii.sh -- see the
+                # vocabulary entry above.
+                PCREC="$pcrec" CC="$CC" TMPDIR="$work" \
+                    "${ARMT[@]}" bash "$tree/tests/codegen/run_ctext_ascii.sh" > "$work/ctextascii.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/ctextascii.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/ctextascii.log" | grep -oE '[0-9]+')"
+                score_arm "$work/ctextascii.log" "$f" "ctextascii:${f:-ERR}fail/${p:-?}pass"
                 ;;
             stmtwriter)
                 # [VMREC] tests/codegen/run_stmt_writer.sh -- see the
