@@ -2257,7 +2257,14 @@ run_one() {
                     > "$work/boolops.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/boolops.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/boolops.log" | grep -oE '[0-9]+')"
-                score_arm "$work/boolops.log" "$f" "boolops:${f:-ERR}fail/${p:-?}pass"
+                # [r300 F5] no libpcre2: the families were not compared, so
+                # "nothing failed" is no verdict; a red from the parts that
+                # need no oracle still is one.
+                if [ "$f" = 0 ] && grep -q '^SKIP:' "$work/boolops.log"; then
+                    skip_arm boolops no-oracle
+                else
+                    score_arm "$work/boolops.log" "$f" "boolops:${f:-ERR}fail/${p:-?}pass"
+                fi
                 ;;
             callouts)
                 # [INLINE-C] stage 1b — module `callouts`' own arm:

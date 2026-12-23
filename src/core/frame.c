@@ -83,7 +83,8 @@ typedef struct {
  *       `pt` (`near_table` included), which reaches `nfa->prime` only when
  *       `prime_call` assigns the body's RETURN value, so a decline leaves
  *       `nfa->prime` unwritten. The only Ctx fields a body writes are
- *       scalars: `subset_elems` and the read counter `chk_reads` (and the
+ *       scalars: `subset_elems` and the counters `chk_reads`, `pay_cells`,
+ *       `pay_inserts` and `pay_kept` (and the
  *       [SEL-1] overflow record, on the MANDATORY arm only, which arms no
  *       frame; the NFA state cap, K179, is one more arrival of that table
  *       and builds before any machine, so it arms no frame at all). Neither body opens a scope, hold or scratch StrBuf, asks a

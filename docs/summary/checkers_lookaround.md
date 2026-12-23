@@ -1,5 +1,5 @@
 # Checkers and lookaround on the DFA
-verified: bbe2319ef418ac902ed6d89a026142a3a367a5d4 2026-12-22
+verified: ea8017a03848c73577ac93ed5ff4996698a84a74 2026-12-23
 
 **State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4; step 5, the pinned re-measure, is owed. Next is U7, AHEAD of further optimization (D212 add. 1).
 
@@ -9,7 +9,7 @@ every repeat bounded (docs/spec/tuning.md §2.32 row 2) now gets a DFA-hosted pr
 of the VM program. Atomic, nested, context-node and unbounded-lookahead bodies are not moved (checkers.md "In one page"; U6 or the VM). Design: docs/design/checkers/checkers.md ("U3: the default flip"), checkers_arch.md.
 Umbrella [COND-FAMILY]; first client [ENG-LOOK].
 
-**U7 (`A & B`, `A & ~B`): BUILD GO for U7a-U7e** (D222; design docs/design/checkers/span_row.md rev 3), in order, each with a code round: U7a byte-identical refactors, U7b the optional package (D214, off; `&` off means today's C exactly) and refusals, U7c span rows, U7d emission, U7e public. U7a waits on lane subsetwide. No VM. First build: `A&B` and `A&~B` only (D218), an inline flag around `&` refused (D217), no size limit of its own (D219; study [DFA-WIDE-STATES]). Census: 23 of 38 example programs work; over the general limits are 3 of 20 three-filter programs, 8 of 13 larger (span_row.md, "The fail-fast census").
+**U7 (`A & B`, `A & ~B`): BUILD GO for U7a-U7e** (D222; design docs/design/checkers/span_row.md rev 3), in order, each with a code round: U7a byte-identical refactors, U7b the optional package (D214, off; `&` off means today's C exactly) and refusals, U7c span rows, U7d emission, U7e public. U7a, U7b landed 2026-12-22; U7c is built. No VM. First build: `A&B` and `A&~B` only (D218), an inline flag around `&` refused (D217), no size limit of its own (D219; study [DFA-WIDE-STATES]). Census: 23 of 38 example programs work; over the general limits are 3 of 20 three-filter programs, 8 of 13 larger (span_row.md, "The fail-fast census").
 
 **Mechanism** (checkers.md "In one page"): a checker reads text already consumed (a global component of the DFA
 state, primed from the bytes before the scan: lookbehind forward) or text about to be consumed (a per-thread

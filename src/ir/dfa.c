@@ -967,12 +967,12 @@ static inline size_t hash_slot(uint64_t k, size_t cap)
  * sight, so tuple equality is one integer compare everywhere its readers
  * look. Its users are the open-loop contexts (`lctx`), the checker
  * product's payloads and its `gchk` tuples (checkers.md §3.2 items 3-4), and
- * the step memo's keys (`StepMemo`); a new interned tuple is one more
- * `IdTab`, never a hand-written table.
+ * the memos' keys (`IdMap`: the step memo, the payload edits); a new interned
+ * tuple is one more `IdTab`, never a hand-written table.
  *
  * Id 0 is RESERVED in a table opened by `idtab_open`: it is the tuple that
  * interns first (the empty context, the empty payload, the start tuple). The
- * step memo is not opened so, and its id 0 is an ordinary key. Ids are
+ * memos are not opened so, and their id 0 is an ordinary key. Ids are
  * INSERTION ORDER; the hash picks only a probe sequence, so no id, and no
  * emitted byte, depends on it. A CHARGED table's every new tuple (its length plus the
  * table's per-entry `hdr` cells) is charged through the ONE charge hook,
@@ -1129,6 +1129,63 @@ static void idtab_open(IdTab *t, Ctx *cx, const Dfa *d, bool charged, int hdr,
     t->charged = charged;
     t->hdr = hdr;
     (void)idtab_intern(t, v0, len0);
+}
+
+/* A MEMO of tuples: `val[id]` is what was remembered for tuple `id` of `keys`.
+ * An uncharged table, so a memo asks `idmap_room` before every put. */
+typedef struct {
+    IdTab keys;
+    int  *val;
+    int   valcap;
+} IdMap;
+
+/* An empty memo for machine `d`; its first tuple is an ordinary key. */
+static void idmap_open(IdMap *m, Ctx *cx, const Dfa *d)
+{
+    memset(m, 0, sizeof *m);
+    m->keys.cx = cx;
+    m->keys.d = d;
+}
+
+/* What `m` remembers for tuple `v[0..len)`, or NULL; good until the next put. */
+static inline const int *idmap_get(const IdMap *m, const int *v, int len)
+{
+    const int id = idtab_find(&m->keys, v, len);
+    return id < 0 ? NULL : &m->val[id];
+}
+
+/* Whether `m` may keep one more tuple of `len` cells: its key pool may be as
+ * large as 1/MEMO_SHARE of the elements `held` by the machine
+ * (`machine_held`), so the element budget bounds a memo's memory with theirs.
+ * The bound is for keys that never recur: a counted repeat's pre-sets, as long
+ * as the states they become (the step memo), and the payload edits of
+ * `(?:a(?=a{1,320}b))*`. What is tested is the CAPACITY the insert would
+ * allocate, not the cells in use: the pool doubles and its outgrown copies
+ * stay in the arena. A pool of up to MEMO_FREE cells (256 KB) is always
+ * allowed: a machine of few small states can have much to save (50 loops
+ * inside 100 nested ones: 53.7 G instructions without this, 4.4 G with it),
+ * and every small machine goes through its memos, so every corpus row tests
+ * their keys. */
+#define MEMO_SHARE 16
+#define MEMO_FREE  65536
+static bool idmap_room(const IdMap *m, int len, long long held)
+{
+    const long long cap = (long long)idtab_poolcap(&m->keys, len);
+    return cap <= MEMO_FREE || cap <= held / MEMO_SHARE;
+}
+
+/* Remembers `val` for tuple `v[0..len)`. */
+static void idmap_put(IdMap *m, const int *v, int len, int val)
+{
+    const int id = idtab_intern(&m->keys, v, len);
+    if (id >= m->valcap) {
+        const int ncap = m->valcap ? m->valcap * 2 : 64;
+        m->val = arena_regrow(&m->keys.cx->arena, m->val,
+                              (size_t)m->valcap * sizeof(int),
+                              (size_t)ncap * sizeof(int));
+        m->valcap = ncap;
+    }
+    m->val[id] = val;
 }
 
 /* THE OPEN-LOOP CONTEXTS, an UNCHARGED `IdTab` of (parent, loop) pairs: the
@@ -1372,7 +1429,11 @@ static void subset_charge(Ctx *cx, const Dfa *d, long long n)
  *   member | meaning                                 | merge
  *   obl    | sorted SET of pending obligations        | set union by identity
  *          | (checker, checker state); the polarity  | (a duplicate collapses);
- *          | is the checker entry's                  | subsumption is U6's row
+ *          | is the checker entry's. [CHECKERS] U7c  | subsumption is U6's row
+ *          | also the members of an open span, one   | (a span has one member
+ *          | per filter: START adds them, TEST       | per filter, so none
+ *          | judges and drops them, none is there    | merge)
+ *          | at an ACCEPT                            |
  *   dist   | bytes read since a TENTATIVE accept      | none (another dist is
  *          | (0 on every non-accept thread)          | another payload)
  *
@@ -1403,13 +1464,23 @@ typedef enum { CK_LIVE, CK_ACCEPTING, CK_DEAD } ChkState;
 /* What happens to the obligation, or to its thread. */
 typedef enum { RS_KEEP, RS_DISCHARGE, RS_DIE } ChkResolve;
 
-/* §3.4's OBLIGATION RESOLUTION, its non-span rows, by (polarity, checker
- * state). The span rows (U7) and the PEEK row (§7.5) join above these with
- * their units. */
-static const ChkResolve chk_resolve[2][3] = {
-    /*                 CK_LIVE  CK_ACCEPTING   CK_DEAD      */
-    [CHK_HOLDS_IN]  = { RS_KEEP, RS_DISCHARGE, RS_DIE       },
-    [CHK_HOLDS_OUT] = { RS_KEEP, RS_DIE,       RS_DISCHARGE },
+/* §3.4's OBLIGATION RESOLUTION, by (is it a span's, polarity, checker state).
+ * The PEEK row (§7.5) joins with its unit.
+ * [CHECKERS] U7c the SPAN line (span_row.md "The rows"): an accepting state
+ * decides nothing before TEST, since the stretch may still grow, so it is
+ * kept under both polarities; a dead one is final. The end-of-subject row is
+ * this same line: `chk_state` reads a live state as dead there and an
+ * accepting one stays, for the TEST that must stand at that position. */
+static const ChkResolve chk_resolve[2][2][3] = {
+    [false] = {
+        /*                 CK_LIVE  CK_ACCEPTING   CK_DEAD      */
+        [CHK_HOLDS_IN]  = { RS_KEEP, RS_DISCHARGE, RS_DIE       },
+        [CHK_HOLDS_OUT] = { RS_KEEP, RS_DIE,       RS_DISCHARGE },
+    },
+    [true] = {
+        [CHK_HOLDS_IN]  = { RS_KEEP, RS_KEEP,      RS_DIE       },
+        [CHK_HOLDS_OUT] = { RS_KEEP, RS_KEEP,      RS_DISCHARGE },
+    },
 };
 
 /* The product's tables. A payload is the `IdTab` tuple
@@ -1427,8 +1498,10 @@ typedef struct {
     int            ncons;      /* consumed-side checkers: `gchk`'s width */
     int           *slot;       /* per checker: its `gchk` component, or -1 */
     bool           upcoming;   /* some checker is UPCOMING-side */
+    bool           spans;      /* [CHECKERS] U7c some checker is a span's */
     IdTab          pay;        /* the payload table */
     IdTab          gchk;       /* the `gchk` tuple table (SPARSE, below) */
+    IdMap          edits;      /* the payload edits already made (`pay_edit`) */
     /* scratch for one payload or tuple under construction */
     int           *tmp;
     int            tmpcap;
@@ -1515,13 +1588,18 @@ static int pay_make(Prod *pr, int nobl, int dist)
 }
 
 /* Inserts (c, q) into the sorted pair list `tmp[0..2*n)` unless present;
- * returns the new count (the SET merge of the `obl` row). */
-static int obl_insert(int *tmp, int n, int c, int q)
+ * returns the new count (the SET merge of the `obl` row). Searched from the
+ * END: every caller inserts in checker order, so an insertion passes only
+ * pairs of its own checker: O(k) for the k members of k checkers, up to
+ * O(k * k) where one checker holds k states and a step reorders them. Each
+ * call is counted: a list copied member by member shows in `pay_inserts`. */
+static int obl_insert(const Prod *pr, int *tmp, int n, int c, int q)
 {
-    int i = 0;
-    while (i < n && (tmp[2 * i] < c || (tmp[2 * i] == c && tmp[2 * i + 1] < q)))
-        i++;
-    if (i < n && tmp[2 * i] == c && tmp[2 * i + 1] == q) return n;
+    pr->cx->pay_inserts++;
+    int i = n;
+    while (i > 0 && (tmp[2 * i - 2] > c || (tmp[2 * i - 2] == c && tmp[2 * i - 1] > q)))
+        i--;
+    if (i > 0 && tmp[2 * i - 2] == c && tmp[2 * i - 1] == q) return n;
     memmove(tmp + 2 * i + 2, tmp + 2 * i, (size_t)(n - i) * 2 * sizeof(int));
     tmp[2 * i] = c;
     tmp[2 * i + 1] = q;
@@ -1531,12 +1609,13 @@ static int obl_insert(int *tmp, int n, int c, int q)
 /* Resolves obligation (checker `c`, state `q`) by §3.4's table into the
  * sorted pair list `tmp[0..2*n)`: KEEP inserts it, DISCHARGE drops it.
  * Returns the new count, or -1 when the thread dies. `end` reads a LIVE
- * state as dead. The ONE home of the resolution (r153 INTERN-FAMILY): the
- * span rows (U7) and the PEEK row (§7.5) land here once. */
+ * state as dead. The ONE home of the resolution (r153 INTERN-FAMILY), the
+ * span line included; the PEEK row (§7.5) lands here once. */
 static int resolve_into(const Prod *pr, int *tmp, int n, int c, int q, bool end)
 {
-    switch (chk_resolve[pr->nfa->chks[c].pol][chk_state(pr, c, q, end)]) {
-    case RS_KEEP:      return obl_insert(tmp, n, c, q);
+    const PcrecChk *ce = &pr->nfa->chks[c];
+    switch (chk_resolve[(ChkSide)ce->side == CHK_SPAN][ce->pol][chk_state(pr, c, q, end)]) {
+    case RS_KEEP:      return obl_insert(pr, tmp, n, c, q);
     case RS_DISCHARGE: return n;
     case RS_DIE:       return -1;
     }
@@ -1546,16 +1625,27 @@ static int resolve_into(const Prod *pr, int *tmp, int n, int c, int q, bool end)
                    "outside RS_KEEP/RS_DISCHARGE/RS_DIE");
 }
 
-/* Does payload `pid` hold a pending obligation? (A thread reaching ACCEPT
- * with one holds a TENTATIVE accept, §3.4.) */
+/* The elements machine `d` holds, all of them charged to the element budget:
+ * its states' lists and, with checkers (`pr`, else NULL), the payloads and
+ * `gchk` tuples, which can be 70 times the lists (160 different lookaheads in
+ * a counted loop: 5.3 M cells for 72 K). */
+static long long machine_held(const Dfa *d, const Prod *pr)
+{
+    return d->stored + (pr ? (long long)(pr->pay.pooln + pr->gchk.pooln) : 0);
+}
+
+/* Does payload `pid` hold a pending member? (A thread reaching ACCEPT with an
+ * obligation holds a TENTATIVE accept, §3.4; one with a span's member is an
+ * internal error, `clo_accept`.) */
 static bool pay_pending(const Prod *pr, int pid)
 {
     return idtab_len(&pr->pay, pid) > PAY_OBL;
 }
 
-/* The payload `pid` becomes after its obligations resolve: each checker
- * stepped on byte `b` (or, `end`, at the END view, as if it died, §3.4),
- * `dist` grown by `ages`. -1 = the thread dies. */
+/* The payload `pid` becomes after its members resolve: each checker stepped on
+ * byte `b`, or, `end`, at the END view, where a live one counts as dead (§3.4)
+ * and a span's accepting one stays for its TEST; `dist` grown by `ages`. -1 =
+ * the thread dies. */
 static int pay_resolve(Prod *pr, int pid, unsigned b, bool end, int ages)
 {
     const int nobl = pay_nobl(pr, pid);
@@ -1571,39 +1661,143 @@ static int pay_resolve(Prod *pr, int pid, unsigned b, bool end, int ages)
     return pay_make(pr, n, pay_dist(pr, pid) + ages);
 }
 
-/* The payload `pid` becomes at the END view: every pending obligation
- * resolved as if its checker died (§3.4). -1 = the thread dies. */
-static int pay_end(Prod *pr, int pid)
+/* The payload `pid` becomes when its thread crosses the UPCOMING `N_CHK` of
+ * checker `c` (§3.4; `k` is 1), or ([CHECKERS] U7c) the START of a span whose
+ * `k` filters' checkers begin at `c`: each member (c + i, start) added and
+ * resolved at once (an empty body accepts at its start), and, `end`, the whole
+ * list then resolved at the END view. One payload for the whole list. -1 =
+ * the thread dies. O(pending + k): the pending members up to the new
+ * checkers' own and those above them are each copied in one block (r300 F1:
+ * one insertion per member above cost lookaround patterns x1.7). */
+static int pay_add(Prod *pr, int pid, int c, int k, bool end)
 {
-    if (!pay_pending(pr, pid)) return pid;
-    return pay_resolve(pr, pid, 0, true, 0);
+    const int nobl = pay_nobl(pr, pid);
+    prod_tmp(pr, PAY_OBL + 2 * (nobl + k));
+    const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
+    int *tmp = pr->tmp + PAY_OBL;
+    int head = 0;
+    while (head < nobl && o[2 * head] < c + k) head++;
+    memcpy(tmp, o, (size_t)head * 2 * sizeof(int));
+    int n = head;
+    for (int i = c; i < c + k; i++) {
+        n = resolve_into(pr, tmp, n, i, pr->nfa->chks[i].m->start, false);
+        if (n < 0) return -1;
+    }
+    memcpy(tmp + 2 * n, o + 2 * head, (size_t)(nobl - head) * 2 * sizeof(int));
+    n += nobl - head;
+    const int id = pay_make(pr, n, pay_dist(pr, pid));
+    return end && n > 0 ? pay_resolve(pr, id, 0, true, 0) : id;
 }
 
-/* The payload `pid` becomes after one byte `b`: each obligation's checker
- * steps and is resolved (§3.4's table); `ages` adds one to `dist` (a
- * tentative accept's own entry). -1 = the thread dies. */
+/* [CHECKERS] U7c the payload `pid` becomes at the TEST of the span whose `k`
+ * filters' checkers begin at `c` (span_row.md "The rows"): each of their
+ * members is judged here, where the stretch ends, and leaves the payload: the
+ * thread passes an `&` member whose checker accepts and an `&~` member whose
+ * checker does not, and dies (-1) on any other. An `&~` member may be missing
+ * (dropped when its checker died); an `&` member may not, since its checker's
+ * death ends the thread. O(pending + k). */
+static int pay_test(Prod *pr, int pid, int c, int k)
+{
+    const int nobl = pay_nobl(pr, pid);
+    prod_tmp(pr, PAY_OBL + 2 * nobl);
+    const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
+    int n = 0, need = 0;
+    for (int i = c; i < c + k; i++) need += (ChkPol)pr->nfa->chks[i].pol == CHK_HOLDS_IN;
+    for (int i = 0; i < nobl; i++) {
+        const int ci = o[2 * i], q = o[2 * i + 1];
+        if (ci < c || ci >= c + k) {
+            pr->tmp[PAY_OBL + 2 * n] = ci;
+            pr->tmp[PAY_OBL + 2 * n++ + 1] = q;
+            continue;
+        }
+        const bool in = (ChkPol)pr->nfa->chks[ci].pol == CHK_HOLDS_IN;
+        if ((chk_state(pr, ci, q, false) == CK_ACCEPTING) != in) return -1;
+        need -= in;
+    }
+    DFA_INVARIANT(pr->cx, need == 0,
+                  "the TEST of an '&' met a thread without its member");
+    return pay_make(pr, n, pay_dist(pr, pid));
+}
+
+/* What can happen to a payload. Each is a function of the payload, the edit
+ * and its argument: a byte (STEP, AGE: a tentative accept's own entry, whose
+ * `dist` grows), nothing (END), or the first checker of a node, which fixes
+ * how many it has (START, START_END: at the END view, TEST). */
+typedef enum {
+    PE_STEP, PE_AGE, PE_END, PE_START, PE_START_END, PE_TEST, PE_N
+} PayEdit;
+
+/* Which edits are remembered (how many: `idmap_room`). The copies of a counted body
+ * share their checkers, so its r copies ask for the same few edits r * r
+ * times in all, while no budget sees one (r300 F2: `(?:a?` + `&a*` 200 times
+ * + `){400}` cost 21.9 G instructions, 0.3 G with this). What stays is the
+ * asking: K * r * r lookups for K nodes in the body (K193).
+ *  - An edit at a node, always: a closure repeats it once per copy.
+ *  - A STEP, AGE or END from PAY_EDIT_MIN members: remembering a short one
+ *    costs more than making it where nothing repeats. Instructions against
+ *    0a1ce4af2, which had no memo: `(?:a(?=(?:a{2}){0,10}b|(?:a{3}){0,10}c))*`
+ *    x1.06 at 1, x1.02 at 8, x1.00 at 16; `(?:` + `(?!aab)` 5 times +
+ *    `a?){100}` x0.34, x0.36, x0.48. */
+#define PAY_EDIT_MIN  8
+
+/* The payload `pid` becomes by edit `op` with argument `arg` at a node of `k`
+ * checkers (0: not at a node); -1 = the thread dies. The one way to edit a
+ * payload. Exact because an edit is a function of its key: `arg` fixes `k`. */
+static int pay_edit(Prod *pr, int pid, PayEdit op, int arg, int k)
+{
+    const int key[2] = { pid, arg * PE_N + (int)op };
+    const bool kept = k > 0 || pay_nobl(pr, pid) >= PAY_EDIT_MIN;
+    const int *hit = kept ? idmap_get(&pr->edits, key, 2) : NULL;
+    if (hit) return *hit;
+    pr->cx->pay_cells += pay_nobl(pr, pid) + k;
+    int to = -1;
+    switch (op) {
+    case PE_STEP:
+    case PE_AGE:
+        to = pay_resolve(pr, pid, (unsigned)arg, false, op == PE_AGE);
+        break;
+    case PE_END:
+        to = pay_resolve(pr, pid, 0, true, 0);
+        break;
+    case PE_START:
+    case PE_START_END:
+        to = pay_add(pr, pid, arg, k, op == PE_START_END);
+        break;
+    case PE_TEST:
+        to = pay_test(pr, pid, arg, k);
+        break;
+    case PE_N:
+        break;
+    }
+    if (kept && idmap_room(&pr->edits, 2, machine_held(pr->d, pr))) {
+        idmap_put(&pr->edits, key, 2, to);
+        if (pr->edits.keys.n > pr->cx->pay_kept) pr->cx->pay_kept = pr->edits.keys.n;
+    }
+    return to;
+}
+
+/* The payload `pid` becomes at the END view (§3.4). -1 = the thread dies. */
+static int pay_end(Prod *pr, int pid)
+{
+    return pay_pending(pr, pid) ? pay_edit(pr, pid, PE_END, 0, 0) : pid;
+}
+
+/* The payload `pid` becomes after one byte `b`: each member's checker steps
+ * and is resolved (§3.4's table); `ages` adds one to `dist` (a tentative
+ * accept's own entry). -1 = the thread dies. */
 static int pay_step(Prod *pr, int pid, unsigned b, bool ages)
 {
     if (!pay_pending(pr, pid) && !ages) return pid;
-    return pay_resolve(pr, pid, b, false, ages ? 1 : 0);
+    return pay_edit(pr, pid, ages ? PE_AGE : PE_STEP, (int)b, 0);
 }
 
-/* The payload `pid` becomes when its thread crosses checker `c`'s UPCOMING
- * `N_CHK` (§3.4): the obligation (c, start) added and resolved at once (an
- * empty body accepts at its start), and at the END view every obligation
- * then resolved as if its checker died. -1 = the thread dies. */
-static int pay_add(Prod *pr, int pid, int c, bool end)
+/* [CHECKERS] U7c whether payload `pid` holds a member of a span. */
+static bool pay_spans(const Prod *pr, int pid)
 {
-    const int nobl = pay_nobl(pr, pid);
-    prod_tmp(pr, PAY_OBL + 2 * nobl + 2);
-    if (nobl)
-        memcpy(pr->tmp + PAY_OBL, idtab_at(&pr->pay, pid) + PAY_OBL,
-               (size_t)nobl * 2 * sizeof(int));
-    int n = resolve_into(pr, pr->tmp + PAY_OBL, nobl, c,
-                         pr->nfa->chks[c].m->start, false);
-    if (n < 0) return -1;
-    int id = pay_make(pr, n, pay_dist(pr, pid));
-    return end ? pay_end(pr, id) : id;
+    const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
+    for (int i = 0, n = pay_nobl(pr, pid); i < n; i++)
+        if ((ChkSide)pr->nfa->chks[o[2 * i]].side == CHK_SPAN) return true;
+    return false;
 }
 
 /* [CHECKERS] U2c-3 A `gchk` IS SPARSE (r153 GCHK-DENSE, checkers.md §3.2
@@ -1756,10 +1950,12 @@ static Prod *prod_open(Ctx *cx, const Nfa *nfa, const Dfa *d)
         const ChkSide side = (ChkSide)nfa->chks[c].side;
         pr->slot[c] = side == CHK_CONSUMED ? pr->ncons++ : -1;
         pr->upcoming |= side == CHK_UPCOMING;
+        pr->spans |= side == CHK_SPAN;
     }
     prod_tmp(pr, 2 * pr->ncons > PAY_OBL ? 2 * pr->ncons : PAY_OBL);
     pr->tmp[PAY_DIST] = 0;
     idtab_open(&pr->pay, cx, d, true, 2, pr->tmp, PAY_OBL);
+    idmap_open(&pr->edits, cx, d);
     /* [CHECKERS] U2c-3 the sparse tuple's per-slot facts; id 0 is the empty
      * tuple, every component at its start */
     const int ns = pr->ncons ? pr->ncons : 1;
@@ -2269,12 +2465,10 @@ typedef struct {
  * equal pre-set is not closed again. The work it removes: most classes of
  * most states step to the same few pre-sets (on an unanchored machine, "no
  * thread but the start loop"), and each closure of one walks the pattern's
- * whole width. `keys` holds the pre-sets kept, `tgt[id]` the state each
- * became, `key` the lookup tuple under construction. */
+ * whole width. `kept` maps the pre-sets kept to the state each became, `key`
+ * is the lookup tuple under construction. */
 typedef struct {
-    IdTab keys;
-    int  *tgt;
-    int   tgtcap;
+    IdMap kept;
     int  *key;
     int   keycap;
     int   longest;   /* the longest tuple kept: a longer one is not looked up
@@ -2490,10 +2684,16 @@ static const AccAdmitRow acc_admit[3] = {
  * the RESOLVE phase (NO_NEW, checkers.md §3.9) refuses every accept made
  * below `search_from` and keeps resolving the tentatives made above it,
  * whose `adist` it must report. The notempty root never meets one (its
- * pre-set is the root). */
+ * pre-set is the root).
+ *
+ * [CHECKERS] U7c a SPAN's members never arrive here: its TEST stands before
+ * every way out of it and drops them. A member that did would make the accept
+ * tentative, which only shows in an answer when text follows the span. */
 static bool clo_accept(Clo *cl, int s, int pid)
 {
     CloProd *cp = cl->p;
+    DFA_INVARIANT(cl->cx, !cp->pr->spans || !pay_spans(cp->pr, pid),
+                  "a thread reached ACCEPT with an '&' member pending");
     const AccAdmit adm = pay_dist(cp->pr, pid) > 0 ? ACC_ADMIT : cp->adm;
     switch (acc_admit[adm].effect[cl->prune][pay_pending(cp->pr, pid)]) {
     case AE_REFUSE:
@@ -2739,7 +2939,9 @@ void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
              * table, by side): a CONSUMED checker is read from this
              * position's `gchk` (accepting XOR holds-if-out passes; else the
              * thread dies here); an UPCOMING one adds its obligation to the
-             * path's payload, resolved at once. */
+             * path's payload, resolved at once. [CHECKERS] U7c a SPAN's
+             * node, by its role, adds or judges the members of all its
+             * owner's filters (`chks[c ..]`, consecutive). */
             case N_CHK: {
                 DFA_INVARIANT(cl->cx, prod,
                               "a checker node (N_CHK) reached a closure with "
@@ -2755,10 +2957,20 @@ void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
                     continue;
                 }
                 case CHK_UPCOMING:
-                    pid = pay_add(cl->p->pr, pid, c, cl->p->up_abs);
+                    pid = pay_edit(cl->p->pr, pid, cl->p->up_abs ? PE_START_END
+                                                                 : PE_START, c, 1);
                     if (pid < 0) break;
                     s = st->t1;
                     continue;
+                case CHK_SPAN: {
+                    const int k = ce->owner->u.span->n;
+                    const PayEdit at = (ChkRole)st->role != CHK_START ? PE_TEST
+                                       : cl->p->up_abs ? PE_START_END : PE_START;
+                    pid = pay_edit(cl->p->pr, pid, at, c, k);
+                    if (pid < 0) break;
+                    s = st->t1;
+                    continue;
+                }
                 }
                 break;
             }
@@ -3312,27 +3524,6 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                    cons_atom, sc);
 }
 
-/* Whether the step memo may keep one more tuple of `len` cells: its key pool
- * may be as large as 1/STEP_MEMO_SHARE of the elements the machine's own
- * states hold (`Dfa.stored`), so the element budget bounds the memo's memory
- * with theirs. The bound is for the counted repeat, whose pre-sets are as
- * long as the states they become and never recur; an alternation's kept
- * pre-sets are about a hundredth of its states' elements. What is tested is
- * the CAPACITY the insert would allocate, not the cells in use: the pool
- * doubles and its outgrown copies stay in the arena. A pool of up to
- * STEP_MEMO_FREE cells (256 KB) is always allowed: a machine of few small
- * states can have a long closure to save (50 loops inside 100 nested ones:
- * 53.7 G instructions without this, 4.4 G with it), and the transitions of
- * every small machine go through the memo, so every corpus row tests its
- * key. */
-#define STEP_MEMO_SHARE 16
-#define STEP_MEMO_FREE  65536
-static bool step_memo_room(const Dfa *d, const StepMemo *sm, int len)
-{
-    const long long cap = (long long)idtab_poolcap(&sm->keys, len);
-    return cap <= STEP_MEMO_FREE || cap <= d->stored / STEP_MEMO_SHARE;
-}
-
 /* The DFA state a TRANSITION enters: `make_state` for pre-set `pre` (with
  * payloads `prepay` or NULL), consumed-side tuple `gchk` and consumed atom
  * `cons_atom`, asked once per distinct pre-set (K193, `StepMemo`); -1 = dead.
@@ -3369,20 +3560,12 @@ static int step_target(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
         memcpy(key + K_HDR + npre, prepay, (size_t)npre * sizeof(int));
     if (npend)
         memcpy(key + len - npend, sc->pr->pend, (size_t)npend * sizeof(int));
-    int id = len <= sm->longest ? idtab_find(&sm->keys, key, len) : -1;
-    const int tgt = id >= 0 ? sm->tgt[id]
-        : make_state(cx, nfa, d, m, pre, prepay, npre, gchk, false, false,
-                     cons_atom, sc);
-    if (id < 0 && step_memo_room(d, sm, len)) {
-        id = idtab_intern(&sm->keys, key, len);
-        if (id >= sm->tgtcap) {
-            int ncap = sm->tgtcap ? sm->tgtcap * 2 : 64;
-            sm->tgt = arena_regrow(&cx->arena, sm->tgt,
-                                   (size_t)sm->tgtcap * sizeof(int),
-                                   (size_t)ncap * sizeof(int));
-            sm->tgtcap = ncap;
-        }
-        sm->tgt[id] = tgt;
+    const int *hit = len <= sm->longest ? idmap_get(&sm->kept, key, len) : NULL;
+    if (hit) return *hit;
+    const int tgt = make_state(cx, nfa, d, m, pre, prepay, npre, gchk, false,
+                               false, cons_atom, sc);
+    if (idmap_room(&sm->kept, len, machine_held(d, sc->pr))) {
+        idmap_put(&sm->kept, key, len, tgt);
         if (len > sm->longest) sm->longest = len;
     }
     return tgt;
@@ -3594,7 +3777,7 @@ static const BuildKind build_kinds[] = {
     { "product-upcoming", bk_upcoming,     make_state_prod,  step_prod,
       ACC_NO_NEW,     true,  true  },
     { "product-consumed", NULL,            make_state_prod,  step_prod,
-      ACC_NO_NEW,     false, true  },   /* fallback: consumed-side only */
+      ACC_NO_NEW,     false, true  },   /* fallback: consumed sides and spans only */
 };
 
 /* K174 (1) `dist_accepts` as a RUN fact: true when some accepting VIEW a scan
@@ -3893,9 +4076,10 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
             DFA_INVARIANT(cx, nfa->st[i].chk >= 0 && nfa->st[i].chk < nfa->nchk,
                           "a checker node (N_CHK) names no entry of its "
                           "build's checker list");
-            DFA_INVARIANT(cx, (ChkRole)nfa->st[i].role == CHK_CROSS,
-                          "a checker node (N_CHK) has a span role, which no "
-                          "closure row reads yet");
+            DFA_INVARIANT(cx, ((ChkRole)nfa->st[i].role != CHK_CROSS) ==
+                              ((ChkSide)nfa->chks[nfa->st[i].chk].side == CHK_SPAN),
+                          "a checker node (N_CHK) whose role and side "
+                          "disagree on whether it is a span's");
             if (!reverse &&
                 (ChkSide)nfa->chks[nfa->st[i].chk].side == CHK_UPCOMING)
                 has_end = true;
@@ -3949,8 +4133,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     sc.emit.mark = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(uint32_t));
     sc.emit.n = nfa->n;
     sc.memo.ar = sc.ks.ar = &cx->arena;
-    sc.steps.keys.cx = cx;
-    sc.steps.keys.d = d;
+    idmap_open(&sc.steps.kept, cx, d);
     sc.ctxs.cx = cx;      /* opened on the first push (lctx_intern) */
     sc.ctxs.d = d;
     sc.lcyc = eps_cyclic(&cx->arena, nfa);

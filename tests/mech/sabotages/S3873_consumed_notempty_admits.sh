@@ -10,5 +10,5 @@ SAB_DESC='a consumed-side-only product build'"'"'s notempty root admits accepts 
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3873."
 SAB_REACH_POP="tests/core/product_check.c|\(\?<=ab\?\)b\*|1"
 SAB_COUNT=1
-SAB_BEFORE='      ACC_NO_NEW,     false, true  },   /* fallback: consumed-side only */'
+SAB_BEFORE='      ACC_NO_NEW,     false, true  },   /* fallback: consumed sides and spans only */'
 SAB_AFTER='      ACC_ADMIT,      false, true  },   /* SABOTAGE S3873 */'

@@ -2908,26 +2908,33 @@ typedef enum {
     N_ACCEPT,
     /* [CHECKERS] U2 a CHECKER ROW's node (docs/design/checkers/checkers.md §3.1),
      * goto t1: epsilon-like, it consumes nothing. `chk` indexes the build's
-     * checker list, `side` says which text the checker reads relative to
-     * THIS machine's direction (consumed: a lookbehind forward, a lookahead
-     * reverse; upcoming: the other two, the one place direction appears in
-     * the NFA, as `sides_of` is for N_CTX), `pol` whether the node holds
-     * when the checker accepts or when it does not. (U2 later stage:) built
-     * only by a lookaround whose lowering row hosts it as checker components,
-     * in a build whose record says `look = PRODUCT` (`NfaLower`); no writer
-     * exists at stage A, so every build holds none. Placed last so no earlier kind's value moves. */
+     * checker list; the entry's `side` says which text the checker reads
+     * relative to THIS machine's direction (consumed: a lookbehind forward, a
+     * lookahead reverse; upcoming: the other two, the one place direction
+     * appears in the NFA, as `sides_of` is for N_CTX; span: the stretch
+     * between two of these nodes, in either direction), its `pol` whether the
+     * node holds when the checker accepts or when it does not. `role` says
+     * which end of a span the node is (`ChkRole`). Built only in a build whose
+     * record says `look = PRODUCT` (`NfaLower`): one per lookaround whose
+     * lowering row hosts it as checker components, two per lowered copy of an
+     * `A_BOOL` ([CHECKERS] U7c, `nfa_span`). Placed last so no earlier kind's
+     * value moves. */
     N_CHK
 } NKind;
 
 /* [CHECKERS] U2 an `N_CHK`'s side and polarity (checkers.md §3.1). */
-typedef enum { CHK_CONSUMED, CHK_UPCOMING } ChkSide;
+/* [CHECKERS] U7c SPAN: the checker of an exact span's filter (`A & B`), read
+ * over the stretch between its START and TEST nodes, so it has neither a
+ * consumed nor an upcoming side and means the same in both directions. */
+typedef enum { CHK_CONSUMED, CHK_UPCOMING, CHK_SPAN } ChkSide;
 typedef enum { CHK_HOLDS_IN, CHK_HOLDS_OUT } ChkPol;
 
 /* [CHECKERS] U7a an `N_CHK`'s ROLE (span_row.md "The mechanism"): the one
  * node a lookaround lowers to, where its checker is read or its obligation
  * added (CROSS, zero), or one end of an exact span: START adds the checkers
- * of one owning node, TEST judges them. The span roles have no writer before
- * U7c; `pcrec_build_dfa`'s entry scan refuses them. */
+ * of one owning node, TEST judges them. A span role stands exactly on a
+ * CHK_SPAN entry (`pcrec_build_dfa`'s entry scan holds it), and `chk` is then
+ * the FIRST of the owner's `AstSpan.n` consecutive entries. */
 typedef enum { CHK_CROSS, CHK_START, CHK_TEST } ChkRole;
 
 /* [CHECKERS] U2 the CASE MARK of a class edge (checkers.md §5.1): where
@@ -5077,6 +5084,13 @@ struct Ctx {
      * RATIO row (a deterministic operation count in place of a CPU ratio);
      * gates nothing. A read that bypassed `slot_live` would not count. */
     long long            chk_reads;
+    /* [CHECKERS] r300 F2 what the payload edits cost (src/ir/dfa.c `pay_edit`):
+     * the members walked by the edits made and not remembered, summed over the
+     * compile, the members put in one at a time (`obl_insert`), and the most
+     * edits one machine remembered. Instruments, read by
+     * tests/bool_ops/span_check.c's `edits` pins; they gate nothing. */
+    long long            pay_cells, pay_inserts;
+    int                  pay_kept;
     /* [OPT-RETRY-REUSE] The compile's machine memo (src/opt/dfamemo.c),
      * owned by `compile_driver` and lent to every attempt; NULL = none, and
      * `pcrec_build_min_dfa` then builds exactly as the two calls it wraps. */
@@ -6690,10 +6704,12 @@ static inline bool pcrec_look_product_bearing(const Ctx *cx)
 }
 /* [CHECKERS] U7a DOES THE ATTEMPT BEAR ANY CHECKER: the WIDER question, built
  * on the budgeted one so that a construct added here (the exact span) leaves
- * the budget alone. Lookarounds are the only such construct today. */
+ * the budget alone: a lookaround product, or an `&` (`Ctx.span`). It has NO
+ * READER yet (r300 F7), so nothing tests it: U7d brings the first one and
+ * plants the `&` clause (span_row.md, U7d's row). */
 static inline bool pcrec_checker_bearing(const Ctx *cx)
 {
-    return pcrec_look_product_bearing(cx);
+    return pcrec_look_product_bearing(cx) || (cx->span && cx->product.dfa);
 }
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
