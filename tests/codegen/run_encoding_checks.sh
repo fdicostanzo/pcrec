@@ -401,7 +401,7 @@ if ! PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT_DIR/tests/codegen/enc_hot_loop.py"
 else
     [ -n "${ENC_HOT_LOOP_OUT:-}" ] && cp "$HL" "$ENC_HOT_LOOP_OUT"
     echo "  DD12a(i) patterns: $(hl PATTERNS) (byte-only $(hl BYTEONLY), compound $(hl COMPOUND)) — compared $(hl STRICT), wider alphabet $(hl WIDENS) (of whose pairs $(hl WIDENS_DIFFER) differ)"
-    echo "  DD12a(i) pairs: $(hl RATED) at the shipped rates, $(hl UNRATED) at uniform rates ($(hl TILTED) settled by the tilt)"
+    echo "  DD12a(i) pairs: $(hl RATED) at the shipped rates, $(hl UNRATED) at uniform rates ($(hl NOHANDOFF) of them settled with no handoff on either side)"
     echo "  DD12a(i) start-gate pairs: $(hl GATE_DATA) differ in table data only, $(hl GATE_FORM) also in table form ($(hl NO_ORACLE) unjudged by libpcre2; byte vocabulary $(hl VOCAB) lines)"
     sed -n 's/^EXCISED /    EXCISED /p' "$HL"
     hl_bad=0
@@ -416,7 +416,7 @@ STRICT 150
 WIDENS 1
 RATED 200
 UNRATED 20
-TILTED 1
+NOHANDOFF 1
 GATE_DATA 1
 GATE_FORM 1
 VOCAB 1000

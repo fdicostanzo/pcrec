@@ -22,17 +22,19 @@ is a rule here, never a list of patterns:
               shipped utf8 text is already the rated one's.
    `<PREFIX>_FINDINGS` is held to it: the rated pair carries one digest.
    COMPARE's NONE answer ("no density claim") is the one that uniform rates do
-   not give (tuning.md §2.29¶7), so an unrated pair that differs is asked once
-   more with the stamped necessary byte a hair rarer than the rest (`tilt`).
+   not give. It decides whether a pre-check hands its start over and whether
+   the scan re-enters it (tuning.md §2.29¶7, §2.41), so an unrated pair that
+   differs is asked once more with no handoff on either side; the handoff's
+   own text is compared by the rated pairs.
 2. THE START GATE (K50, `pcrec_startgate_needed`). A pattern that can match
    empty needs a gate under utf8 that keeps a match off a continuation byte.
    Acceptance then depends on the next byte, so the utf8 machine has one more
    byte class, and the table forms that follow from it (an end view, accept by
    class, no stop row). Admitted only where the utf8 artifact carries the
    offset-0 rule and the byte one does not, libpcre2 says the pattern can match
-   empty, and every utf8 line the byte side lacks is one that SOME byte
-   artifact of this run emits (`vocabulary`): a conditional on the encoding is
-   a line no byte artifact has.
+   empty, no number moved but a machine's own (off_machine), and every utf8
+   line the byte side lacks is one that SOME byte artifact of this run emits
+   (`vocab`): a conditional on the encoding is a line no byte artifact has.
 3. A WIDER ALPHABET (widens_under_utf8). `.`, `[^a]`, `\\p{..}` name characters
    above 0x7F, so the utf8 machine is another automaton. Exempt from the
    comparison, counted; its answers are §8.5's.
@@ -143,6 +145,10 @@ SEARCH_BOUNDS_RE = re.compile(r'^    if \(search_from > subject_length\) return 
 # (match_api.md §6.3.7¶3); held to its stamp in endwin_faults.
 ENDWIN_IF_RE = re.compile(r'^\s*if \(subject_length > \d+ULL && search_from < subject_length - \d+ULL\)$')
 ENDWIN_SET_RE = re.compile(r'^\s*search_from = subject_length - \d+ULL;$')
+# match_api.md [4¶10], row 10: a callee's length must also end
+# on a character boundary. The clause goes; the line stays.
+CALLEE_RE = re.compile(r'^(\s*if \(\(size_t\)r > subject_length - (\w+)) \|\| !\(\2 \+ \(size_t\)r >= '
+                       r'subject_length \|\| \(subject\[\2 \+ \(size_t\)r\] & 0xC0\) != 0x80\)(\) .*)$')
 # [VAR] `var_valid` is a utf8-only entry, and so is its call.
 VARVALID_CALL_RE = re.compile(r'^\s*if \(!rx__?var_valid\(run->var_value\[\d+\], run->var_length\[\d+\]\)\)$')
 VARVALID_RET_RE = re.compile(r'^\s*return PCREC_ERR_UNSET_VAR;$')
@@ -152,10 +158,15 @@ VALUE_RES = {
     'startpos_stamp': re.compile(r'^(#define RX_STARTPOS_GUARD ")(?:guarded|permissive)(")$'),
     'utf_check_stamp': re.compile(r'^(#define RX_UTF_CHECK ")(?:inert|off|whole)(")$'),
     'end_window_stamp': re.compile(r'^(#define RX_END_WINDOW ")(?:none|\d+)(")$'),
+    # the size of the DFA this encoding's build tried and gave up
+    'engine_why_size': re.compile(r'^(#define RX_ENGINE_WHY "dfa over the emitted-size cap: |'
+                                  r'\s*\.engine_why = "dfa over the emitted-size cap: )\d+( bytes .*)$'),
+    # a count of text that is itself compared
+    'program_bytes': re.compile(r'^(#define RX_VM_PROGRAM_BYTES )\d+(ULL)$'),
     'findings_stamp': re.compile(r'^(#define RX_FINDINGS "|\s*\.findings = ")[^"]*(",?)$'),
 }
 REGIONS = ('advance', 'startpos_guard', 'startpos_attempt', 'start_zero', 'round_up',
-           'end_window', 'var_valid_call', 'forwarder', 'bind_checks', 'search_split'
+           'end_window', 'callee_boundary', 'var_valid_call', 'forwarder', 'bind_checks', 'search_split'
            ) + tuple(VALUE_RES)
 
 C_TEXT_RE = re.compile(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|/\*.*?\*/''')
@@ -277,6 +288,12 @@ def excise(text, backend, label):
             counts['end_window'] += 1
             i += 2
             continue
+        m = CALLEE_RE.match(line)
+        if m:
+            out.append(m.group(1) + m.group(3))
+            counts['callee_boundary'] += 1
+            i += 1
+            continue
         if VARVALID_CALL_RE.match(line) and VARVALID_RET_RE.match(nxt):
             counts['var_valid_call'] += 1
             i += 2
@@ -303,10 +320,31 @@ TABLE_RE = re.compile(r'^[\s\d,-]+$')
 NUM_RE = re.compile(r'\b0x[0-9A-Fa-f]+|\d+')
 
 
+DIR_RE = re.compile(r'(?<![a-z])(?:forward|reverse|anchored)(?![a-z])|(?:rewind|scan)_position')
+
+
 def shapes(lines):
-    """Lines with every number read as N and table rows dropped: what is left
-    of a machine when its size is taken away."""
-    return [NUM_RE.sub('N', ln.strip()) for ln in lines if not TABLE_RE.match(ln)]
+    """Lines with every number read as N, the machine's direction as D (one
+    emitter writes all three) and table rows dropped: what is left of a machine
+    when its size is taken away."""
+    return [DIR_RE.sub('D', NUM_RE.sub('N', ln.strip())) for ln in lines if not TABLE_RE.match(ln)]
+
+
+# The numbers a table-driven machine's size decides: a state, a row's width, a
+# table's length, a table's serial.
+MACHINE_RE = re.compile(r'(?<=_state == )-?\d+|(?<=_state = )-?\d+(?=;)|(?<=\bs / )\d+|(?<=\bs \* )\d+|'
+                        r'(?<=\)s >= )\d+|(?<=\[)\d+(?=\] = \{)|(?<=_row \* )\d+|(?<=\) \* )\d+|'
+                        r'(?<= : )-?\d+(?=;$)|(?<=_scan)\d+')
+
+
+def off_machine(sa, sb):
+    """The utf8 lines whose shape the byte side has and whose numbers, a
+    machine's own aside, it does not."""
+    def masked(lines):
+        return [DIR_RE.sub('D', MACHINE_RE.sub('N', ln.strip())) for ln in lines if not TABLE_RE.match(ln)]
+    ma, mb = masked(sa), masked(sb)
+    have, shape = set(ma), set(shapes(sa))
+    return sorted({ln for ln in mb if ln not in have and shapes([ln])[0] in shape})
 
 
 # WIDENS_UNDER_UTF8, from the PATTERN TEXT (independent of anything pcrec
@@ -433,7 +471,8 @@ def match_empty(pat):
 # ---------------------------------------------------------------------------
 # One pattern.
 # ---------------------------------------------------------------------------
-RATED, FLAT, TILT = 'rated', 'flat', 'tilt'
+RATED, FLAT = 'rated', 'flat'
+NO_HANDOFF = ('-fno-req-handoff',)
 
 
 def analyses(where):
@@ -451,24 +490,13 @@ def analyses(where):
             f.write(body)
 
 
-def tilt(where, byte):
-    """Uniform rates with one byte a hair rarer: that byte wins every PICK the
-    NONE answer gives it, and is strictly rarer than any byte it is COMPARED to."""
-    with open(os.path.join(WORK, 'an', FLAT + '.rxt')) as f:
-        body = f.read().replace('analysis ' + FLAT, 'analysis ' + TILT)
-    body = re.sub(r'(?m)^(\s*row [0-9a-f]{2}) 1$', r'\1 1000', body)
-    body = body.replace('row %02x 1000' % byte, 'row %02x 990' % byte)
-    with open(os.path.join(where, TILT + '.rxt'), 'w') as f:
-        f.write(body)
-
-
-def emit(pat, enc, where, analysis=None, dirs=None):
+def emit(pat, enc, where, analysis=None, extra=()):
     out = os.path.join(where, 'rx.c')
-    extra = []
+    extra = list(extra)
     if pat.startswith(DENY_TAG):
-        pat, extra = pat[len(DENY_TAG):], ['-fno-long-lookaround-dfa']
+        pat, extra = pat[len(DENY_TAG):], extra + ['-fno-long-lookaround-dfa']
     if analysis:
-        extra += ['--analysis', analysis, '-I', dirs or os.path.join(WORK, 'an')]
+        extra += ['--analysis', analysis, '-I', os.path.join(WORK, 'an')]
     r = subprocess.run([PCREC, '--features', 'all'] + extra +
                        ['-e', enc, '-p', 'rx', '-o', out, '--pattern', pat],
                        capture_output=True, timeout=60)
@@ -493,20 +521,22 @@ def compare(pat, name, tb, tu, rec):
     for k in ENTRY_KEYS:
         if (cb[k] > 0) != (cu[k] > 0) and k not in ONE_SIDED:
             bad.append('asymmetric entry %s (byte %d, utf8 %d)' % (k, cb[k], cu[k]))
-    if cb['advance'] != cu['advance']:
+    if cb['advance'] != cu['advance'] and not rec['wide']:
         bad.append('asymmetric advance (byte %d, utf8 %d)' % (cb['advance'], cu['advance']))
     for side, c in (('byte', cb), ('utf8', cu)):
         if c['var_valid_call'] and not c['var_valid']:
             bad.append('%s calls var_valid but defines none' % side)
     # regions the byte backend has no text for
-    for k in ('startpos_attempt', 'start_zero', 'round_up', 'bind_checks', 'var_valid_call'):
+    for k in ('startpos_attempt', 'start_zero', 'round_up', 'callee_boundary', 'bind_checks',
+              'var_valid_call'):
         if cb[k]:
             bad.append('the byte artifact carries %d %s region(s)' % (cb[k], k))
     bad += endwin_faults(tb, cb, 'byte') + endwin_faults(tu, cu, 'utf8')
     if stamp(tu, 'END_WINDOW') != 'none':
         bad.append('END_WINDOW "%s" under utf8, which declines it' % stamp(tu, 'END_WINDOW'))
     a, b = code_lines(nb), code_lines(nu)
-    rec['gated'] = cu['start_zero'] > 0
+    # the empty engine (a pattern proven never to match) writes no offset-0 rule
+    rec['gated'] = cu['start_zero'] > 0 or stamp(tu, 'DFA_SCAN') == 'empty'
     return a == b, a, b
 
 
@@ -549,17 +579,14 @@ def check_pattern(job):
         same, a, b = compare(rec['pat'], name, tb, tu, rec)
         rec['vocab'].update(shapes(a))
         if not same and name == 'unrated' and not wide and not rec['gated']:
-            q = stamp(tu, 'REQ_BYTE')
-            if q and q.isdigit():
-                tilt(where, int(q))
-                tt = emit(pat, 'byte', where, TILT, where)
-                if tt is not None:
-                    keep = {k: rec[k] for k in ('bad', 'counts')}
-                    rec['bad'], rec['counts'] = [], dict(rec['counts'])
-                    s2, a2, b2 = compare(rec['pat'], name, tt, tu, rec)
-                    if s2 and not rec['bad']:
-                        same, name = True, 'tilted'
-                    rec['bad'], rec['counts'] = keep['bad'], keep['counts']
+            # COMPARE's NONE: ask the pair again with no start handed over
+            tb, tu = (emit(pat, 'byte', where, FLAT, NO_HANDOFF), emit(pat, 'utf8', where, None, NO_HANDOFF))
+            if tb is not None and tu is not None:
+                s2, a2, b2 = compare(rec['pat'], name, tb, tu, rec)
+                if s2:
+                    same, name = True, 'nohandoff'
+                else:
+                    a, b = a2, b2
         diff = []
         if not same:
             sa, sb = shapes(a), shapes(b)
@@ -567,9 +594,10 @@ def check_pattern(job):
             new = sorted({ln for ln in sb if ln not in have})
             diff = [d for d in difflib.unified_diff(sa, sb, lineterm='', n=0)
                     if d[:3] not in ('---', '+++') and d[:2] != '@@']
-            rec['pairs'].append((name, same, rec['gated'], sa == sb, new, diff[:12]))
+            rec['pairs'].append((name, same, rec['gated'], sa == sb, new, diff[:12],
+                                 off_machine(a, b) if rec['gated'] else []))
         else:
-            rec['pairs'].append((name, same, rec['gated'], True, [], []))
+            rec['pairs'].append((name, same, rec['gated'], True, [], [], []))
     if rec['gated'] and not wide and any(not p[1] for p in rec['pairs']):
         rec['empty'] = match_empty(rec['pat'])
     return rec
@@ -582,7 +610,8 @@ WITNESSES = ['a*', r'(?i)(?<=a)(b)\1x', r'(?<=a)(b)\1x', r'ab(c)\1x', '^${v}$',
              r'(?i)(?<=ab)(b)\1x', '(?<=a{1,2})x', r'(*UCP)(?i)(a)\1x',
              '(?<=a{1,2}|b)x', '(?<!a{1,2}|b)x', r'(*UCP)\b\w+\b',
              DENY_TAG + '(?<=a{1,2}|b)x', DENY_TAG + '(?<!a{1,2}|b)x',
-             '(?:cat|bat)s', '(?:cat|bat)(?<=[cb]at|a{1,3}t)s', '(?m)^a', r'\b', '$']
+             '(?:cat|bat)s', '(?:cat|bat)(?<=[cb]at|a{1,3}t)s', '(?m)^a', r'\b', '$',
+             'a(?C"two,consume")b', '[ab]*a[ab]{13}c?d?e?f?']
 
 
 def is_compound(text):
@@ -605,7 +634,7 @@ def main():
 
 def report(recs):
     n = dict.fromkeys(('PATTERNS', 'BYTEONLY', 'COMPOUND', 'STRICT', 'WIDENS', 'WIDENS_DIFFER',
-                       'RATED', 'UNRATED', 'TILTED', 'GATE_DATA', 'GATE_FORM', 'FAULT',
+                       'RATED', 'UNRATED', 'NOHANDOFF', 'GATE_DATA', 'GATE_FORM', 'FAULT',
                        'STRICT_BAD', 'GATE_BAD', 'NO_ORACLE'), 0)
     vocab, seen, counts, finds = set(), {'byte': set(), 'utf8': set()}, {}, []
     for r in recs:
@@ -624,7 +653,7 @@ def report(recs):
         if r['bad']:
             n['FAULT'] += 1
             finds.append('fault pat=[%s]: %s' % (r['pat'], '; '.join(r['bad'])))
-        for name, same, gated, data, new, diff in r['pairs']:
+        for name, same, gated, data, new, diff, off in r['pairs']:
             n[name.upper()] += 1
             if same:
                 continue
@@ -638,11 +667,12 @@ def report(recs):
             alien = [ln for ln in new if ln not in vocab]
             if r.get('empty') is None:
                 n['NO_ORACLE'] += 1
-            if alien or r.get('empty') is False:
+            if alien or off or r.get('empty') is False:
                 n['GATE_BAD'] += 1
                 finds.append('gate pat=[%s] (%s): %s' % (
-                    r['pat'], name, 'libpcre2 says it cannot match empty' if not alien
-                    else 'no byte artifact emits: ' + ' | '.join(alien[:4])))
+                    r['pat'], name, 'no byte artifact emits: ' + ' | '.join(alien[:4]) if alien
+                    else 'a number that is not the machine\'s moved: ' + ' | '.join(off[:4]) if off
+                    else 'libpcre2 says it cannot match empty'))
             n['GATE_DATA' if data else 'GATE_FORM'] += 1
             print('GATEPAT %s %s' % ('data' if data else 'form', r['pat']))
     for k, v in n.items():
