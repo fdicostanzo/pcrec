@@ -325,6 +325,7 @@ typedef enum {
     REQ_ADMIT_NONE,         /* there is no necessary byte to check */
     REQ_ADMIT_ONE_ATTEMPT,  /* G2: the route answers in ONE attempt */
     REQ_ADMIT_DOMINATED,    /* G1: an equally rare byte is already scanned */
+    REQ_ADMIT_LONE_TEST,    /* emitted, one needed byte alone, no start handed over */
     REQ_ADMIT_UNTESTABLE,   /* the kit declines the run and verifies no member */
     REQ_ADMIT_SET_LEADS     /* [K82] emitted, the set pick's memchr first */
 } ReqAdmit;
@@ -334,7 +335,8 @@ static const char *req_why_name(ReqAdmit a);
  * readers above, so a shape row cannot be read as a decline. */
 static bool req_admit_emits(ReqAdmit a)
 {
-    return a == REQ_ADMIT_EMITTED || a == REQ_ADMIT_SET_LEADS;
+    return a == REQ_ADMIT_EMITTED || a == REQ_ADMIT_SET_LEADS ||
+           a == REQ_ADMIT_LONE_TEST;
 }
 /* [MEMFN] R17-b' B3b THE PRESENCE LINKS, the kit's routed decision
  * (r17b_prime.md §1.4; memfn.h mf_link): the pre-check's site as the kit
@@ -4247,6 +4249,22 @@ static void emit_u8_table(StrBuf *c, const char *p, const char *tag,
  * differently: everything an `applies` may look at is in here. It is the
  * start table's selection value too (start_table.md §1.1; D148 Q2's rename,
  * the type at [START-TABLE] C2 and every spelling at C4). */
+/* WHAT THE ROWS OF ONE WALK HAVE ALREADY ASKED (review r293 C1): one
+ * record per `cand_select` call, on its stack, so a row reads the answer the
+ * row before it paid for. It needs no key. Inside one walk the site, the deny
+ * switches and the machine stand still; a second walk, a nested one, a retry
+ * after a refusal and the counterfactual world of
+ * `pcrec_cand_lmwalk_next_cf` each start an empty record of their own, and so
+ * does another thread. */
+typedef struct CandWalk {
+    /* PRESENCE: the kit's answer for the pre-check's spans (`req_walk_pres`) */
+    const mf_site  *pres_site;
+    const mf_class *pres;
+    /* FIRST: the admission its rows are about (`req_walk_admit`) */
+    bool            admitted;
+    ReqAdmit        admit;
+} CandWalk;
+
 typedef struct CandSel {
     Ctx        *cx;
     const Dfa  *d;            /* THIS machine — forward and reverse differ */
@@ -4293,6 +4311,9 @@ typedef struct CandSel {
      * only as a defect the trace build traps. Other slots leave it 0. */
     unsigned    hand;
     unsigned char asker;
+    /* The running walk's record, set by `cand_select` alone on its own copy
+     * of the selection; NULL in every initializer. */
+    CandWalk   *walk;
 } CandSel;
 
 /* [LANDWALK] the ASKERS of a FINISH hand (`CandSel.asker`, a LOCATE row's
@@ -9735,6 +9756,9 @@ enum { CAND_ASKF_EXISTS = 1u, CAND_ASKF_PROVEN0 = 2u, CAND_ASKF_LIBC_FREE = 4u,
 static void cand_ask_check(CandSlot reader, CandSlot site_slot, CandRoute route,
                            PcrecDenies d);
 static void cand_ask_field(CandSlot reader, unsigned f);
+/* one more ask of the kit about the pre-check's spans, counted for the walk
+ * whose predicate is running (`cand_eval_asks`, beside the walk) */
+static void cand_count_kit_ask(void);
 #define CAND_ASK_FIELD(reader, f) cand_ask_field((reader), (f))
 #else
 #define CAND_ASK_FIELD(reader, f) ((void)(reader), (void)(f))
@@ -10021,6 +10045,23 @@ static bool req_one_attempt_applies(const CandSel *s)
 {
     return req_route_one_attempt(s->cx);
 }
+/* The kit's presence answer for this walk: asked by the first row that needs
+ * it (`dominated`, with the start search's `proof` it has just read), read by
+ * the rows after it. The question is the same for all of them: a row that
+ * passes no proof would have read the same one again, quietly. Outside a walk
+ * nothing is kept and the kit is asked. */
+static const mf_class *req_walk_pres(const CandSel *s, const mf_pres_proof *proof,
+                                     const mf_site **ps)
+{
+    CandWalk own = { 0 }, *w = s->walk ? s->walk : &own;
+    if (!w->pres) {
+        mf_class *cls = pcrec_arena_alloc(&s->cx->arena, sizeof *cls);
+        w->pres_site = req_pres_ask(s->cx, proof, cls);
+        w->pres = cls;
+    }
+    if (ps) *ps = w->pres_site;
+    return w->pres;
+}
 static bool req_dominated_applies(const CandSel *s)
 {
     CandScan cs;
@@ -10047,13 +10088,22 @@ static bool req_dominated_applies(const CandSel *s)
     dfa_cand_scan(s->cx, CAND_SLOT_PRESENCE, &cs);
     {
         mf_pres_proof pf = req_pres_proof_of(&cs);
-        mf_class *cls = pcrec_arena_alloc(&s->cx->arena, sizeof *cls);
-        req_pres_ask(s->cx, &pf, cls);
+        const mf_class *cls = req_walk_pres(s, &pf, NULL);
         if (!cls->npres) return false;
         for (unsigned i = 0; i < cls->npres; i++)
             if (!cls->pres[i].proven_by) return false;
         return true;
     }
+}
+/* Is the pre-check one needed byte tested alone, where it would otherwise be
+ * declined? The memfn kit's PRES row PL kept the byte
+ * where P2 (`dominated`, above) would have dropped it, and only the kit knows
+ * that: its reply says so (`mf_class.pres_lone`), because where the byte is
+ * the only one stated the links look like any one-byte pre-check's (review
+ * r280 F1). */
+static bool req_lone_test_applies(const CandSel *s)
+{
+    return req_walk_pres(s, NULL, NULL)->pres_lone;
 }
 /* NOTHING TO RENDER (part_d.md §9 item 3, [RUN-POS-SET] stage 3): a run is
  * stated, the kit declines it on the pre-check (its link untested,
@@ -10065,16 +10115,18 @@ static bool req_untestable_applies(const CandSel *s)
 {
     Ctx *cx = s->cx;
     if (pcrec_fact_req_whole_run_stated(cx)->whole_len < 2) return false;
-    mf_class *cls = pcrec_arena_alloc(&cx->arena, sizeof *cls);
-    const mf_site *ps = req_pres_ask(cx, NULL, cls);
+    const mf_site *ps;
+    const mf_class *cls = req_walk_pres(s, NULL, &ps);
     return !req_run_tested(ps, cls) && req_pres_head(ps, cls, false) < 0;
 }
 
 /* [K82] (A) Does the necessary set's pick LEAD the run? Since R17-b' B3b
- * the kit's PRES row P4 decides (set-leads, ported: the pick strictly rarer
- * than the run's scan member, one PICK over the two guards, the run's scan
- * cube first, so a tie keeps the run alone), read off the presence links:
- * a member at the HEAD of the chain in front of a stated run. Its deny is the
+ * the kit decides, in front of a DFA scan by its PRES row PL first (a pick
+ * nothing else proves leads, rarer or not; `--memfn=no-lone-byte`), else by
+ * P4 (set-leads, ported: the pick strictly rarer than the run's scan member,
+ * one PICK over the two guards, the run's scan cube first, so a tie does not
+ * lead), read off the presence links:
+ * a member at the HEAD of the chain in front of a stated run. P4's deny is the
  * kit's `--memfn=no-pres-set-lead` (pcrec's bit 45 until B3b; its alias left
  * at [FLAG-DEMOTE] C6). The set is asked
  * as a PASS here as before (the facts' `used` record: the kit's row consumes
@@ -10083,8 +10135,8 @@ static bool req_set_leads_applies(const CandSel *s)
 {
     if (pcrec_fact_req_whole_run(s->cx)->whole_len < 2) return false;
     (void)pcrec_fact_req_set(s->cx);
-    mf_class *cls = pcrec_arena_alloc(&s->cx->arena, sizeof *cls);
-    const mf_site *ps = req_pres_ask(s->cx, NULL, cls);
+    const mf_site *ps;
+    const mf_class *cls = req_walk_pres(s, NULL, &ps);
     return req_pres_head(ps, cls, true) >= 0;
 }
 
@@ -10102,8 +10154,10 @@ static bool req_set_leads_applies(const CandSel *s)
  * property of the route and holds whatever the artifact scans, while G1 has to
  * ask what that is. `set-leads` ([K82] (A), docs/dev/lanes/k82fix_report.md)
  * is a SHAPE of an admitted run pre-check, so it follows every decline: a
- * pre-check that is not emitted has no first byte. Denied
- * (`--memfn=no-pres-set-lead`), the run pre-check is the abi-59 one. A declined
+ * pre-check that is not emitted has no first byte. `lone-test` (R-58) is the
+ * shape `dominated` leaves where the kit keeps one byte, so it follows that
+ * row, and precedes `untestable`, whose predicate it makes false. Denied
+ * (`--memfn=no-pres-set-lead,no-lone-byte`), the run pre-check is the abi-59 one. A declined
  * artifact keeps the `req_byte` fact and its `<PREFIX>_REQ_BYTE`/
  * `<PREFIX>_REQ_RUN` stamps unchanged — the analysis ran and its answer is
  * still true of the pattern — so this slot is a statement about EMISSION
@@ -10131,6 +10185,18 @@ static ReqAdmit req_admit_read(Ctx *cx, CandSlot reader)
     const CandRow *r = CAND_READ(reader, CAND_SLOT_PRESENCE, &s, "req-admit");
     CAND_EVERY_ROUTE(CAND_SLOT_PRESENCE, &s, r, "req-admit");
     return r->u.admit.verdict;
+}
+
+/* The admission as FIRST's rows read it: a whole PRESENCE walk, asked by the
+ * first of them and read by the rest (`CandWalk`). */
+static ReqAdmit req_walk_admit(const CandSel *s)
+{
+    if (!s->walk) return req_admit_read(s->cx, CAND_SLOT_FIRST);
+    if (!s->walk->admitted) {
+        s->walk->admit = req_admit_read(s->cx, CAND_SLOT_FIRST);
+        s->walk->admitted = true;
+    }
+    return s->walk->admit;
 }
 
 /* The start search's proof as the presence site states it (`pres_proof`,
@@ -10172,6 +10238,9 @@ static mf_site *req_pres_ask(Ctx *cx, const mf_pres_proof *proof, mf_class *cls)
     mf_site *s = req_pres_site(cx, proof);
     memset(cls, 0, sizeof *cls);
     if (!s->npspan) return s;
+#ifdef PCREC_CAND_TRACE
+    cand_count_kit_ask();
+#endif
     mf_hooks h = { .comment_tier = PCREC_CMT_NONESSENTIAL, .start = PCREC_MF_ORIGIN };
     if (mf_ask(pcrec_memfn_art(cx), s, &h, cls, pcrec_memfn_rows(cx, s, PCREC_ROWS_PROOF)))
         pcrec_ctx_fail(cx, 0, "internal error: the memfn kit refuses the pre-check's "
@@ -10195,7 +10264,8 @@ static int req_pres_head(const mf_site *s, const mf_class *cls, bool lead)
  * CLOSED FOUR-TOKEN SET, `<PREFIX>_ENGINE_WHY`'s shape. A consumer buckets on a value; prose with a byte number in it would
  * be neither greppable nor stable, and the byte is already the business of
  * `<PREFIX>_REQ_BYTE` and `<PREFIX>_DFA_PREFILTER`. The token answers WHETHER
- * a pre-check is emitted, so [K82]'s `set-leads` shape reads `emitted`. */
+ * a pre-check is emitted, so the shapes `set-leads` ([K82]) and `lone-test`
+ * (R-58) read `emitted`. */
 static const char *req_why_name(ReqAdmit a)
 {
     switch (a) {
@@ -10203,6 +10273,7 @@ static const char *req_why_name(ReqAdmit a)
     case REQ_ADMIT_NONE:        return "none";
     case REQ_ADMIT_ONE_ATTEMPT: return "one-attempt";
     case REQ_ADMIT_DOMINATED:   return "dominated";
+    case REQ_ADMIT_LONE_TEST:   return "emitted";
     case REQ_ADMIT_UNTESTABLE:  return "untestable";
     case REQ_ADMIT_SET_LEADS:   return "emitted";
     }
@@ -10218,7 +10289,12 @@ static const char *req_why_name(ReqAdmit a)
  *
  *   - THE ADMISSION'S OWN VERDICT, CALLED rather than restated, so a change
  *     to the PRESENCE rows reaches this slot with no edit here (§2.1, [r1
- *     C-C10]): a pre-check is emitted (`emitted` or `set-leads`).
+ *     C-C10]): a pre-check is emitted (`emitted` or `set-leads`). Not
+ *     `lone-test`: the landmark there is the tested byte (a stated run is
+ *     proven by the start search, not tested here: `req_landmark_k`), the
+ *     search does not run on it, and with a bounded K a start could be
+ *     handed over. Not doing so is a choice, still to be measured (review
+ *     r293 C2).
  *   - (a) A SCAN TO MOVE: `pcrec_artifact_has_dfa_scan`, G1's own premise,
  *     and a machine that is not the empty one (whose body returns before any
  *     start site exists). A VM with no DFA scan is [OPT-VMSEED]'s.
@@ -10253,7 +10329,8 @@ static bool req_handoff_applies(const CandSel *s)
 {
     Ctx *cx = s->cx;
     PfBound k;
-    if (!req_admit_emits(req_admit_read(cx, CAND_SLOT_FIRST)))
+    ReqAdmit adm = req_walk_admit(s);
+    if (!req_admit_emits(adm) || adm == REQ_ADMIT_LONE_TEST)
         return false;
     if (!(cand_path_members(cx) & (CAND_MF | CAND_MATT)))
         return false;
@@ -10313,7 +10390,7 @@ static bool req_handoff_vm_run(const CandSel *s)
     Ctx *cx = s->cx;
     CandSel vs = *s;
     if (cx->req_handoff_dropped) return false;
-    if (!req_admit_emits(req_admit_read(cx, CAND_SLOT_FIRST)))
+    if (!req_admit_emits(req_walk_admit(s)))
         return false;
     if (pcrec_artifact_has_dfa_scan(cx) || !(cand_path_members(cx) & CAND_MVM))
         return false;
@@ -12054,23 +12131,29 @@ static const CandRow cand_rows[] = {
     { .c = { "dominated", 0, req_dominated_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "dominated", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 3, "dominated" } },
-      .desc = "the body's LOCATE row answers presence itself (a LOCATE row with `whole`: rev-end, the cover window search, the landmark walk, the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the candidate-start scan already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte",
+      .desc = "the body's LOCATE row answers presence itself (a LOCATE row with `whole`: rev-end, the cover window search, the landmark walk, the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the candidate-start scan already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
       .u.admit = { REQ_ADMIT_DOMINATED } },
+    { .c = { "lone-test", 0, req_lone_test_applies }, .slot = CAND_SLOT_PRESENCE,
+      .routes = CAND_ALL_ROUTES, .tok = "lone-test", .map = CM_PRESENCE,
+      .hands = CT_VERDICT | CT_HIT,
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 4, "lone-test" } },
+      .desc = "one needed byte is tested alone, no start handed over: the memfn kit's PRES row PL (`--memfn=no-lone-byte`) keeps the necessary set's rarest byte where row P2 would have dropped it, since neither the candidate-start scan's byte nor a run it verifies holds that byte",
+      .u.admit = { REQ_ADMIT_LONE_TEST } },
     { .c = { "untestable", 0, req_untestable_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "untestable", .map = CM_NONE, .hands = CT_VERDICT,
-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 4, "untestable" } },
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 5, "untestable" } },
       .desc = "a run is stated, the memfn kit's run decision declines it on the pre-check (its presence link untested), and no necessary-set member leads: the pre-check would test nothing",
       .u.admit = { REQ_ADMIT_UNTESTABLE } },
     { .c = { "set-leads", 0, req_set_leads_applies },
       .slot = CAND_SLOT_PRESENCE, .routes = CAND_ALL_ROUTES, .tok = "set-leads",
       .map = CM_PRESENCE, .hands = CT_VERDICT | CT_HIT,
-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 5, "set-leads" } },
-      .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`) leads with the necessary set's pick: it is strictly rarer than the run's scan member (one PICK over the two guards, the run first, so a tie keeps the run alone; under no byte-rate a byte against a two-member pair): the set pick's memchr first, then the run search",
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "set-leads" } },
+      .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`) leads with the necessary set's pick: it is strictly rarer than the run's scan member (one PICK over the two guards, the run first, so a tie does not lead; under no byte-rate a byte against a two-member pair); or its row PL (`--memfn=no-lone-byte`) leads with that pick, rarer or not, because nothing else proves it: the set pick's memchr first, then the run search",
       .u.admit = { REQ_ADMIT_SET_LEADS } },
     { .c = { "emitted", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "emitted", .map = CM_PRESENCE,
       .hands = CT_VERDICT | CT_HIT,
-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "emitted",
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 7, "emitted",
                                      .fact_xdeny = PCREC_XKEY(LANDMARK_CTX) } },
       .desc = "always (fallback): the pre-check on the req_byte fact, or the run search where a run shipped; each presence entry states its landmark context (fact landmark_ctx)",
       .u.admit = { REQ_ADMIT_EMITTED } },
@@ -12602,6 +12685,41 @@ static bool cand_applies(CandSlot slot, const CandRow *r, const CandSel *s,
     cand_eval_depth--;
     return a;
 }
+
+/* WHAT ONE WALK ASKED (review r293 C1), counted at the ask and not at the
+ * record that shares it (`CandWalk`), so a row that asks past the record
+ * shows. One cell per stack depth: a walk opened at depth `d` runs its
+ * predicates at `d`, and a walk nested in one of them counts at `d + 1`. A
+ * check walk runs with the stack set aside and charges nobody. The walk
+ * prints `CANDASK <slot> <route> <row> <kit asks> <admission reads>`, which
+ * tests/codegen/run_cand_oracle.sh holds. */
+typedef struct { int kit, admit; } CandAsks;
+static _Thread_local CandAsks cand_eval_asks[CAND_EVAL_MAX + 1];
+
+static void cand_count_kit_ask(void)
+{
+    if (cand_eval_depth > cand_eval_base) cand_eval_asks[cand_eval_depth - 1].kit++;
+}
+
+static CandAsks cand_walk_open(CandSlot slot)
+{
+    if (slot == CAND_SLOT_PRESENCE && cand_eval_depth > cand_eval_base)
+        cand_eval_asks[cand_eval_depth - 1].admit++;
+    CandAsks outer = cand_eval_asks[cand_eval_depth];
+    cand_eval_asks[cand_eval_depth] = (CandAsks){ 0, 0 };
+    return outer;
+}
+
+static void cand_walk_close(CandSlot slot, const CandSel *s, const CandRow *r,
+                            CandAsks outer)
+{
+    CandAsks a = cand_eval_asks[cand_eval_depth];
+    cand_eval_asks[cand_eval_depth] = outer;
+    if (pcrec_cand_trace_quiet || (slot != CAND_SLOT_PRESENCE && slot != CAND_SLOT_FIRST))
+        return;
+    fprintf(stderr, "CANDASK\t%s\t%s\t%s\t%d\t%d\n", cand_nodes[slot].name,
+            CAND_ROUTE_NAME(s->route), r ? r->c.name : "-", a.kit, a.admit);
+}
 #else
 #define cand_nested_read(slot, s) ((void)0)
 #define cand_applies(slot, r, s, d) ((r)->c.applies(s))
@@ -12609,7 +12727,15 @@ static bool cand_applies(CandSlot slot, const CandRow *r, const CandSel *s,
 
 static const CandRow *cand_select(CandSlot slot, const CandSel *s, PcrecDenies d)
 {
+    CandWalk walk = { 0 };
+    CandSel own = *s;
+    own.walk = &walk;
+    s = &own;
+    const CandRow *found = NULL;
     cand_nested_read(slot, s);
+#ifdef PCREC_CAND_TRACE
+    CandAsks outer = cand_walk_open(slot);
+#endif
     for (size_t i = 0; i < CAND_NROWS; i++) {
         const CandRow *r = &cand_rows[i];
         if (r->slot != slot) continue;
@@ -12623,9 +12749,15 @@ static const CandRow *cand_select(CandSlot slot, const CandSel *s, PcrecDenies d
          * form that RE-SEEDS mid-subject writes a one-byte seed, wrong on a
          * machine whose `reseed` row holds */
         if (cand_row_declined(r, s)) continue;
-        if (cand_applies(slot, r, s, d)) return r;
+        if (cand_applies(slot, r, s, d)) {
+            found = r;
+            break;
+        }
     }
-    return NULL;
+#ifdef PCREC_CAND_TRACE
+    cand_walk_close(slot, s, found, outer);
+#endif
+    return found;
 }
 
 /* The last row of `slot` routed on `rt`: the slot's FALLBACK there (an
@@ -13023,8 +13155,14 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
          * answer for this site (asked parts-free, the admission's own ask),
          * against what pcrec's builder and admission decided before B3b, one
          * `r*` record per decision the parts are laid out from:
-         *   rdom    G1: every span proven (P2) / req_byte_dominated_by;
-         *   rlead   P4's head in front of the run / set-leads, pcrec's;
+         *   rdom    G1: every span proven (P2), or a lone test (PL kept the
+         *           pick P2 would have dropped) / req_byte_dominated_by;
+         *   rlead   P4's head in front of the run / set-leads, pcrec's; PL
+         *           leads on ties and on commoner picks too. The compare
+         *           runs on every compile, so the CALLER passes
+         *           `--memfn=no-lone-byte` (pres_pick_witnesses.tsv does
+         *           where it matters); a census without it prints a
+         *           disagreement at each such site;
          *   rhead   the head byte where no run is stated / req_set_pick;
          *   rrest   the REST's signature (K65) / the rest pcrec's builder
          *           tested.
@@ -13049,6 +13187,7 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
             int pd = req_byte_dominated_by(cx, &cs, pcrec_fact_req_byte_stated(cx));
             int kd = rc->npres > 0;
             for (unsigned i = 0; i < rc->npres; i++) kd &= rc->pres[i].proven_by;
+            kd |= rc->pres_lone;
             if (pick_plant("rdom")) kd = !kd;
             if (!req_run_wide(cx)) pick_rec("rdom", pd, kd, cs.byte >= 0, pd, kind);
             if (!pd && !kd) {

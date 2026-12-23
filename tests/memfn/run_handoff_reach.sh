@@ -219,6 +219,15 @@ else
     bad "a re-asked gate's cost: $(grep '^FAIL\|Error' "$work/growth.log" | head -n 12 | tr '\n' ';')"
 fi
 
+# [KEEP, R-58] THE NEEDED BYTE'S EARLY TEST STAYS UNLESS SOMETHING IMPLIES IT
+# (tuning.md §2.59): counted loads as emitted and under --memfn=no-lone-byte,
+# and the emitted tests by hand.
+if python3 "$root/tests/litscan/lone_byte.py" "$pcrec" "$root" >"$work/lone.log" 2>&1; then
+    ok "$(tail -n 1 "$work/lone.log")"
+else
+    bad "the needed byte's early test: $(grep '^FAIL\|Error' "$work/lone.log" | head -n 12 | tr '\n' ';')"
+fi
+
 echo "checks passed: $passed"
 echo "checks failed: $failed"
 [ "$failed" -eq 0 ]

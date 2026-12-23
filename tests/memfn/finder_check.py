@@ -153,10 +153,11 @@ RETIRED_DENIES = ["fd-r0", "fd-r5", "fd-r8", "fd-ndisp"]
 # verdict (walk_vs_v1_record.md §5), not by a set key
 KEYLESS_MEASURED = {"R7w"}
 # R-38 Part D (part_d.md §2.4 item 2): PD, the decline, between P2 and P3
-PRES_ROWS = ["P0", "P2", "PD", "P3", "P4", "P9"]
+# [KEEP] (R-58): PL, the needed byte nothing implies, between P0 and P2
+PRES_ROWS = ["P0", "PL", "P2", "PD", "P3", "P4", "P9"]
 DERIVED_Q = {"saving", "xover", "block", "dom", "lstar", "g8"}
 B1_DENIES = ["fd-d1"]
-B3B_DENIES = ["fd-pres-g1", "fd-pres-pick", "pres-set-lead"]
+B3B_DENIES = ["fd-pres-g1", "fd-pres-pick", "pres-set-lead", "lone-byte"]
 PENDING_DENIES = {}
 LATER_FORMS = {"V1": "B4", "W64": "B6", "NONE": "B5", "dispatch-twin": "B4/B8"}
 # span_cards.md §3.2 (unit S2c): the form-hash ENTRY TABLE's ids, their
@@ -220,6 +221,8 @@ FD_SITES = ["set10", "set2r", "byte1", "run3", "pre-req", "pre-opt",
 # (order 1) member is 0, unread: memfn.h mf_link, review 2026-11-11 r1 k382 F13)
 B3B_PRES = {
     "fd-P0":     [("0", "P0", "v1p0m0o0")],
+    "fd-PL":     [("0", "PL", "v1p0m1o0")],
+    "fd-PL-run": [("0", "PL", "v1p0m1o0"), ("1", "P3", "v1p0m0o1")],
     "fd-P3":     [("0", "P3", "v1p0m1o0")],
     "fd-P9":     [("0", "P9", "v1p0m0o0")],
     "fd-P4":     [("0", "P3+P4", "v1p0m1o0"), ("1", "P3", "v1p0m0o1")],
@@ -823,9 +826,9 @@ def check_pres_routing(fx, fxt, tmp):
     # the define holds the parts to the links' layout: a lead dropped is refused
     _, _, _, _, ref, _ = fd_run(fx, "pre-lead-run")
     (ok() if ref and "layout" in ref else
-     bad("pre-lead-run (P4 leads, its part dropped) was not refused naming the layout: %s" % ref))
-    _, _, _, _, ref, _ = fd_run(fx, "pre-lead-run", None, "no-pres-set-lead")
-    (ok() if not ref else bad("pre-lead-run under no-pres-set-lead was refused: %s" % ref))
+     bad("pre-lead-run (PL leads, its part dropped) was not refused naming the layout: %s" % ref))
+    _, _, _, _, ref, _ = fd_run(fx, "pre-lead-run", None, "no-lone-byte,no-pres-set-lead")
+    (ok() if not ref else bad("pre-lead-run under no-lone-byte,no-pres-set-lead was refused: %s" % ref))
     _, _, _, _, ref, _ = fd_run(fx, "pre-noproof")
     (ok() if ref and "pres_proof" in ref else
      bad("a presence statement with no proof was not refused naming `pres_proof`: %s" % ref))
@@ -884,10 +887,12 @@ RETIRED_SEAM_RE = re.compile(r"\b(mf_prov\w*|MF_PROV_\w+|MF_FID_\w+)\b")
 # even, and the extremes (span_pick R22: rates fixed, only the digest varies)
 AN_DIGESTS = ("0", "1", "2", "0x1234", "0xffffffffffffffff")
 # the sites the object is read on: kit_byte_rate's callers (the PRES picks)
-RATE_SITES = ("pre-lead", "pre-lead-run", "pre-opt")
+# with their options: row PL tests a lone member whatever its rate, so the P4
+# sites deny it; `pre-two` (PL on) has two members whose order the rates decide
+RATE_SITES = (("pre-lead", "no-lone-byte"), ("pre-lead-run", "no-lone-byte"), ("pre-opt", "no-lone-byte"), ("pre-two", ""))
 # FIND sites that never consult the object: identical with or without one
 PLAIN_SITES = ("set10", "byte1t")
-RATE_SITES_FLOOR = 1
+RATE_SITES_FLOOR = 3
 
 
 def strip_c_comments(text):
@@ -932,9 +937,10 @@ def check_seam(root, fx, fxt):
     (ok() if not named else bad("L: kit sources name `digest` (a kit row reads it): %s" % named))
     for prog, name in ((fx, "plain"), (fxt, "traced")):
         reached = 0
-        for site in RATE_SITES:
-            none = run([prog, "--fd-site", site])
-            ref = run([prog, "--fd-site", site, "--fd-an", AN_DIGESTS[0]])
+        for site, opts in RATE_SITES:
+            ask = [prog, "--fd-site", site] + (["--opts", opts] if opts else [])
+            none = run(ask)
+            ref = run(ask + ["--fd-an", AN_DIGESTS[0]])
             if ref.returncode > 1 or none.returncode > 1:
                 bad("L: %s kit: site %s failed to render (rc %d, %d)"
                     % (name, site, none.returncode, ref.returncode))
@@ -942,7 +948,7 @@ def check_seam(root, fx, fxt):
             if (none.returncode, none.stdout, none.stderr) != (ref.returncode, ref.stdout, ref.stderr):
                 reached += 1
             for dg in AN_DIGESTS[1:]:
-                got = run([prog, "--fd-site", site, "--fd-an", dg])
+                got = run(ask + ["--fd-an", dg])
                 if (got.returncode, got.stdout, got.stderr) != (ref.returncode, ref.stdout, ref.stderr):
                     bad("L: %s kit: site %s renders differently with mf_akind.digest %s "
                         "(a kit row reads the digest)" % (name, site, dg))

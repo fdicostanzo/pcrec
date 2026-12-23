@@ -149,5 +149,6 @@ candidate, so the S4 L-sweep carries a forced-VM copy of each run.)
   `(a|bc)[a-z]{8}.q` became `(a|bc|de)` / `(a|bd)` since {a,c} is now a cube.
 - **gates.rxt** / **gates.gen.py** — [K192] the re-entered handoff's kept gates: answers, mid-subject starts, find-all.
 - **gate_growth.py** — [K192] their cost: counted loads at n/2n/4n (run by `make test-memfn-reach`; `--fuzz N SEED` opt-in).
+- **lone_byte.py** — the needed byte's early test (tuning.md §2.59): counted loads as emitted and under `--memfn=no-lone-byte`, and the emitted tests by hand (run by `make test-memfn-reach`).
 
 Maintenance: update this file when files are added/removed or change roles.

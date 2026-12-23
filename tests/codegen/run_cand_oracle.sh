@@ -60,6 +60,16 @@
 # predicate's own truth is not checked against anything here: a plant that
 # changes which row a witness reaches is.
 #
+# WHAT ONE WALK ASKS (review r293 C1). The rows of a table share what the rows
+# before them asked (`CandWalk`); a row that asks again costs every compile
+# that reaches it and moves no byte. The trace build counts at the ask itself
+# and prints one `CANDASK` line a PRESENCE or FIRST walk. Held over every
+# witness: at most two kit asks in a PRESENCE walk (two different questions:
+# before and after the scan's own test of the run is known) and one read of
+# the admission in a FIRST walk. The walks of four patterns are held to counts
+# written by hand, since a second ask where one is right is within the bound.
+# Counts, never time. Mech S4938-S4940.
+#
 # A separate section of `make test` (`make test-cand-oracle`), not part of
 # `test-codegen`: it builds the compiler again, and `make smoke` includes
 # `test-codegen` (run_premul_table.sh's measured argument). Mech arm
@@ -149,6 +159,7 @@ else bad "[cand-oracle-coverage] witnesses naming no row: $(echo $stale)"; fi
 nwit=0
 : > "$WORK/cells"
 : > "$WORK/hits"
+: > "$WORK/asks"
 while IFS=$'\t' read -r row flags pat; do
     case "$row" in ''|'#'*) continue ;; esac
     nwit=$((nwit + 1))
@@ -179,6 +190,7 @@ while IFS=$'\t' read -r row flags pat; do
     fi
     awk -F'\t' '$1=="CANDROW" && $2=="FINISH" {print $4" "$3" "$7}' "$WORK/err" >> "$WORK/cells"
     awk -F'\t' '$1=="CANDROW" {print $4}' "$WORK/err" >> "$WORK/hits"
+    awk -F'\t' -v p="$flags $pat" '$1=="CANDASK" {print $2"\t"$4"\t"$5"\t"$6"\t"p}' "$WORK/err" >> "$WORK/asks"
 done < "$WIT"
 
 # [KIT-VERIFY] U1 Z2 THE SHIPPED BUILD DECLINES A HARNESS-ONLY ROW. Every
@@ -224,6 +236,34 @@ if [ "$nhonly" -eq 0 ] && [ "$nshipped" -eq 0 ]; then
 elif [ "$nshipped" -ge 1 ] && [ "$nshipped" -eq "$nhonly" ]; then
     ok "[cand-oracle-shipped] $nshipped harness-only-row witnesses (of $nharness lever witnesses), each also compiled without the lever"
 else bad "[cand-oracle-shipped] $nhonly harness-only-row witnesses, $nshipped checked without the lever"; fi
+
+# WHAT ONE WALK ASKS (header). `deep` counts the PRESENCE walks that went past
+# `dominated`, the only ones where a row could ask a second time.
+over="$(awk -F'\t' '($1=="PRESENCE" && $3>2) || ($1=="FIRST" && $4>1)' "$WORK/asks" | sort | uniq -c | sort -rn | head -3)"
+deep=$(awk -F'\t' '$1=="PRESENCE" && $2 ~ /^(lone-test|untestable|set-leads|emitted)$/' "$WORK/asks" | grep -c . || true)
+nfirst=$(awk -F'\t' '$1=="FIRST" && $4>0' "$WORK/asks" | grep -c . || true)
+if [ "$deep" -lt 1 ] || [ "$nfirst" -lt 1 ]; then
+    bad "[cand-oracle-asks] nothing to count: $deep PRESENCE walks past dominated, $nfirst FIRST walks that read the admission"
+elif [ -n "$over" ]; then bad "[cand-oracle-asks] a walk asks again what it has asked (walks, slot, row, kit asks, admission reads, witness): $over"
+else ok "[cand-oracle-asks] $deep PRESENCE walks past dominated and $nfirst FIRST walks, none asks twice"; fi
+# PATTERN, then the one value every PRESENCE walk of it prints (row, kit asks)
+# and every FIRST walk (row, admission reads). `foo\d*,` asks two questions:
+# its scan tests the run `foo`.
+nask=0
+while IFS=$'\t' read -r pat want; do
+    nask=$((nask + 1))
+    "$TIMEOUT_BIN" 60 "$BIN" -p rx --features all -o "$WORK/w.c" --pattern "$pat" \
+        > /dev/null 2> "$WORK/err"
+    got="$(awk -F'\t' '$1=="CANDASK" {print $2" "$4" "($2=="FIRST" ? $6 : $5)}' "$WORK/err" | sort -u | paste -sd'|' -)"
+    if [ "$got" = "$want" ]; then ok "[cand-oracle-asks] $pat: $want"
+    else bad "[cand-oracle-asks] $pat: '${got:-no CANDASK line}', want '$want'"; fi
+done <<'ASKS'
+<[^>]+>	FIRST scan-from-startpos 1|PRESENCE lone-test 1
+foo\d*,	FIRST scan-from-startpos 1|PRESENCE lone-test 2
+(\d+)-(\d+)	FIRST scan-from-startpos 1|PRESENCE emitted 1
+(a)\1b	FIRST scan-from-startpos 1|PRESENCE emitted 1
+ASKS
+[ "$nask" -eq 4 ] || bad "[cand-oracle-asks] $nask patterns read, want 4"
 
 # [OPT-REVEND] L0 THE BOUNDARY PROJECTION (locate_finish.md §1.2, LR-S2): a
 # hybrid whose prefilter's language is the pattern's records `BOUNDARY vm

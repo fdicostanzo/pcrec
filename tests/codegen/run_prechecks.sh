@@ -1660,6 +1660,7 @@ foo\b%%run-pinned-bounded%0*,1,2%dominated%B-bounded: the trailing word context 
 \Bfoo\B%%offset-set-bounded%0,1*%emitted%class C2: the model scans o at 1, not the pick f, so no run row (sabotage row f: clause 3)
 q[a-z]*qu%%memchr%none%emitted%class D: memchr on q IS the pick, but the run floats, so the scan does not verify it (sabotage row c: the verifies conjunct)
 [ab]\x80[0-9]*\x81%%offset-set%0,1*%emitted%a one-byte check on 0x81 beside an offset-set scanning 0x80 of equal ppm, no run for the kit's decision to read (a [0-9]{3} here makes a set-position run, whose scan decides first): density is a memchr form's alone (sabotage row e; re-aimed 2026-11-14, lane mechund)
+[ab]\x80[0-9]*\x81%--memfn=no-lone-byte%offset-set%0,1*%emitted%[KEEP] the same with row PL denied, where the density rule alone decides (S288: PL would keep the byte anyway)
 /abcd[xy]/user%%handoff%none%emitted%class C0: the run is pinned at 6 but the scan member / sits at 0, so no run row (sabotage row g's witness: the pin must match BYTES); [REQ-HANDOFF-L1] the run pre-check's handoff re-enters
 /abcd[xy]/user%-fno-req-handoff%memchr%none%emitted%class C0 with the handoff denied: the memchr start scan
 (x?)([a-z]+)+Z.@\1%-e byte%-%-%emitted%K65's witness: no DFA scan of any kind, so G1 has no p and the pre-check stays (litscan_s1.md R3-1)
@@ -1705,10 +1706,12 @@ while IFS='%' read -r pat flags wantlead wantrun why; do
 done <<'ROWS'
 (?:user|USER)[ \t]*=%%61%55534552@0/dfdfdfdf%userpass's shape: '=' (3323 ppm) is rarer than the scan pair u/U, so it leads (k82diag twin T1)
 (?:user|USER)[ \t]*=%--engine=vm%61%55534552@0/dfdfdfdf%the same on the VM route
-(?:user|USER)[ \t]*=%--memfn=no-pres-set-lead%-%55534552@0/dfdfdfdf%the deny: the run search alone, the abi-59 program
+(?:user|USER)[ \t]*=%--memfn=no-lone-byte%61%55534552@0/dfdfdfdf%[KEEP] denied, P4 leads with the same byte
+(?:user|USER)[ \t]*=%--memfn=no-lone-byte,no-pres-set-lead%-%55534552@0/dfdfdfdf%both denies: the run search alone, the abi-59 program
 (a|bc)[a-z]{8}.q%%113%*%[K192] a VM hybrid with a kept gate: the entry asks q ahead of the run; the pre-scan's own locals are not a lead
 cat.+sate%%99%73617465@0%an EXACT run under the byte-rate: c (18442) is rarer than the scan byte s (42034), so the row is not caseless-only (cat\s+sat no longer serves: its two 3-byte runs tie, and the run choice takes the rarer cat, review r5; [RUN-POS-SET] S2 re-aim from cat\s+sate, whose \s became a run position, [09-0d20]sate)
-(?i:xqz).+e%%-%58515a@2/dfdfdf%the rate decides, not the shape: e (84235) is commoner than the z/Z pair (548), so the run stays alone ([RUN-POS-SET] S2 re-aim from \d+, now a run position)
+(?i:xqz).+e%%101%58515a@2/dfdfdf%[KEEP] nothing implies e (the run does not hold it), so it is tested first, commoner than the run or not (tuning.md §2.59)
+(?i:xqz).+e%--memfn=no-lone-byte%-%58515a@2/dfdfdf%the rate decides, not the shape: e (84235) is commoner than the z/Z pair (548), so the run stays alone ([RUN-POS-SET] S2 re-aim from \d+, now a run position)
 (?i)union.*?select%%-%*%an empty necessary set: nothing can lead (union-select keeps its win)
 (?i:elect).+=%-e utf8%61%454c454354@4/dfdfdfdfdf%NONE: a byte against a two-member pair, so the byte leads (S is not a pair under utf8: it folds with U+017F too; [RUN-POS-SET] S2 re-aim from \d+, now a run position)
 é@%-e utf8%-%c3a940@2%NONE: a byte against an exact byte ties, and a tie keeps the run alone

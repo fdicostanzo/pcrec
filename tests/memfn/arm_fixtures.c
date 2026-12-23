@@ -1613,6 +1613,8 @@ static int fd_site_of(const char *name, mf_site *s, mf_pred *p)
            verified); `pre-lead` an OPTIONAL member `q` and a caseless run
            "ABC" whose every position is a two-member cube, so under no rate
            the member is strictly rarer and LEADS (P4, then P3's window);
+           [KEEP]: since row PL an OPTIONAL pick nothing implies is PL's, so
+           the P3, P4, P9 and PD witnesses deny it (`no-lone-byte`);
            `pre-dom` the OPTIONAL member the start search proves (identity:
            P2 drops every span, so it has no part and is only ASKED) */
         static mf_pred sp[2];
@@ -1624,17 +1626,24 @@ static int fd_site_of(const char *name, mf_site *s, mf_pred *p)
         int noproof = !strcmp(name, "pre-noproof");   /* pre-opt, its proof UNSTATED */
         int omin = !strcmp(name, "pre-omin");          /* pre-opt, omin below the start */
         if (noproof || omin) name = "pre-opt";
+        int two = !strcmp(name, "pre-two");   /* two members, `q` then NUL, nothing implied: the
+                                                 pick (row PL) is NUL on a tie, `q` under an_rates */
         int req = !strcmp(name, "pre-req");
         int norun_part = !strcmp(name, "pre-lead-run");   /* P4 denied: no lead part */
         int lead = !strcmp(name, "pre-lead") || norun_part;
         mf_need need = req ? MF_REQUIRED : MF_OPTIONAL;
-        if (strcmp(name, "pre-req") && strcmp(name, "pre-opt") && !lead &&
+        if (strcmp(name, "pre-req") && strcmp(name, "pre-opt") && !lead && !two &&
             strcmp(name, "pre-dom"))
             return -1;
         memset(sp, 0, sizeof sp);
         t_byte(&sp[0].term[0], 0, 'q');
         sp[0].term[0].need = need;
         sp[0].member_order = 1;
+        if (two) {
+            t_byte(&sp[1].term[0], 0, 0);
+            sp[1].term[0].need = need;
+            sp[1].member_order = 2;
+        }
         if (lead) ps_run(&sp[1], &sa, &sw, "ABC", cube);   /* the run, LAST, nterm 0 */
         /* `pre-decl` (R-38 Part D, part_d.md §2.4 item 2): the run's every
            position the digits (WIDE, no findable position), so on the
@@ -1646,8 +1655,8 @@ static int fd_site_of(const char *name, mf_site *s, mf_pred *p)
                 for (unsigned b = '0'; b <= '9'; b++)
                     SPAN_SET(&sw, j)[b >> 3] |= (uint8_t)(1u << (b & 7));
             }
-        for (int i = 0; i < 1 + lead; i++) {
-            sp[i].nterm = i == 0;
+        for (int i = 0; i < 1 + lead + two; i++) {
+            sp[i].nterm = i == 0 || two;
             sp[i].need = need;
             sp[i].plan_hint = MF_NO_PRED;
             sp[i].span_class = MF_SPAN_PRESENCE;
@@ -1659,7 +1668,7 @@ static int fd_site_of(const char *name, mf_site *s, mf_pred *p)
             s->preds = NULL;
         } else {
             if (!norun_part) {
-                p_byte(&p[nparts], 'q');
+                p_byte(&p[nparts], two ? 0 : 'q');
                 p[nparts].need = lead ? MF_OPTIONAL : MF_REQUIRED;
                 p[nparts++].term[0].need = lead ? MF_OPTIONAL : MF_REQUIRED;
             }
@@ -1672,7 +1681,7 @@ static int fd_site_of(const char *name, mf_site *s, mf_pred *p)
         s->body = MF_BODY_ONESHOT;
         s->site_kind = req ? MF_SK_VM_ATTEMPT : MF_SK_DFA_SCAN;
         s->pspans = sp;
-        s->npspan = (uint16_t)(1 + lead);
+        s->npspan = (uint16_t)(1 + lead + two);
         s->pres_proof = (mf_pres_proof){ .byte = -1, .stated = 1 };
         if (noproof) s->pres_proof = (mf_pres_proof){ 0 };
         if (!strcmp(name, "pre-dom"))
@@ -1693,13 +1702,15 @@ static int fd_fixture(const char *dir, const char *name)
         { "fd-R7w",     "set10",  NULL, NULL },       /* a set FIND: R7w, the default   */
         { "fd-D2",      "run3",   NULL, NULL },       /* a RUN landmark: D2 (routed: the walk) */
         { "fd-P0",      "pre-req", NULL, NULL },      /* a REQUIRED presence span: P0   */
-        { "fd-P3",      "pre-opt", NULL, NULL },      /* an OPTIONAL one: P3, the pick  */
-        { "fd-P9",      "pre-opt", NULL, "no-fd-pres-pick" }, /* the pick denied: P9 */
-        { "fd-P4",      "pre-lead", NULL, NULL },     /* a member rarer than the run: P4 */
-        { "fd-P4-den",  "pre-lead-run", NULL, "no-pres-set-lead" }, /* P4 denied: the run alone */
+        { "fd-PL",      "pre-opt", NULL, NULL },      /* an OPTIONAL one, nothing implies it: PL */
+        { "fd-P3",      "pre-opt", NULL, "no-lone-byte" }, /* PL denied: P3, the pick  */
+        { "fd-P9",      "pre-opt", NULL, "no-lone-byte,no-fd-pres-pick" }, /* the pick denied too: P9 */
+        { "fd-P4",      "pre-lead", NULL, "no-lone-byte" }, /* a member rarer than the run: P4 */
+        { "fd-PL-run",  "pre-lead", NULL, "no-pres-set-lead" }, /* PL leads the run with P4 denied */
+        { "fd-P4-den",  "pre-lead-run", NULL, "no-lone-byte,no-pres-set-lead" }, /* P4 denied: the run alone */
         { "fd-P2",      "pre-dom", NULL, NULL },      /* the proof stands: P2 (asked) */
         { "fd-P2-den",  "pre-dom", NULL, "no-fd-pres-g1" }, /* P2 denied: P3 (asked) */
-        { "fd-PD",      "pre-decl", NULL, NULL },     /* no findable run position: PD (asked) */
+        { "fd-PD",      "pre-decl", NULL, "no-lone-byte" }, /* no findable run position: PD (asked) */
         { "fd-nobody",  "set10-nobody", NULL, NULL }, /* body UNSTATED: refused (R-23, S1089's witness) */
     };
     for (size_t i = 0; i < sizeof fx / sizeof fx[0]; i++) {

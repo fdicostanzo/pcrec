@@ -41,6 +41,9 @@ window-none	-	a(b|c)+d
 presence-none	-	[a-z](?=[a-z][a-z])
 one-attempt	-	^(a)(b|c)
 dominated	--memfn=no-window-search	foo\b
+# [KEEP] (lane keepbyte): the scan runs `foo`, nothing implies `,`; the deny lands on dominated
+lone-test	-	foo\d*,
+dominated	--memfn=no-lone-byte	foo\d*,
 # ([RUN-POS-SET] S2, set positions up to 128 members: `(?:é|ü){2,5}` became
 # run positions c3[a9bc]c3[a9bc], so no set member led the run; RE-AIMED with
 # a `.` after each member, no run position: the run is CAT/dfdfdf again and

@@ -27,6 +27,12 @@
  *   onmiss   an ON_MISS site whose entries are widened (never asked);
  *   w0       a landmark site whose LANDMARK states no context (w = 0) while
  *            other entries may (never asked; every PCTX record why=role).
+ *   A run-landmark site with an ODD id states the caller's deny `no-lone-byte`
+ *   (R-58), an even one does not. The PRES row PL tests a needed byte in front
+ *   of a tested run, so the run part is no longer the site's only predicate
+ *   and vrun, which serves a one-predicate site only, leaves it: the odd sites
+ *   keep the older rows' shapes (P2, P3, the SIMD rung), the even ones have
+ *   PL's. The id decides, so no draw moved.
  * w 1..8; per-position sets one member / a cube / wide / all 256; ctx_exact
  * random (moves no byte); omin 0 or negative on runs.
  *
@@ -401,7 +407,7 @@ static int class_eq(const mf_class *a, const mf_class *b)
     if (a->v != b->v || a->exists != b->exists || a->libc_free != b->libc_free ||
         memcmp(a->proven0, b->proven0, 32) || a->includes != b->includes || a->npres != b->npres ||
         memcmp(a->proven_prev, b->proven_prev, 32) || memcmp(&a->run, &b->run, sizeof a->run) ||
-        a->proof_n != b->proof_n)
+        a->proof_n != b->proof_n || a->pres_lone != b->pres_lone)
         return 0;
     for (unsigned i = 0; i < a->npres; i++)
         if (memcmp(&a->pres[i], &b->pres[i], sizeof a->pres[i]) || a->pres_row[i] != b->pres_row[i] ||
@@ -469,7 +475,11 @@ typedef struct {
 } cout;
 
 static long g_n[4], g_skip[4], g_lm_not0, g_twins, g_twin_eq, g_fw, g_cmts, g_k0, g_k1, g_body[7], g_dec,
-            g_runabsent, g_negomin;
+            g_runabsent, g_negomin,
+            g_nolone, g_ledrun;     /* run-landmark sites: denying PL; the others with a member in front of the run */
+
+/* the sites that deny the PRES row PL (this file's header) */
+static int no_lone(const csite *g) { return g->kind == K_RUN && (g->id & 1); }
 
 static void site_base(mf_site *s, const csite *g)
 {
@@ -487,8 +497,10 @@ static void site_base(mf_site *s, const csite *g)
     s->use = MF_USE_ENTRY;
     s->site_kind = g->required ? MF_SK_VM_ATTEMPT : MF_SK_DFA_SCAN;
     s->on_miss_leaves = (uint8_t)g_oml;
-    s->opts = !strcmp(g_deny, "pres-ctx") ? "no-pres-ctx"
-            : !strcmp(g_deny, "pab") ? "no-precheck-assign-byte" : NULL;
+    int nolone = no_lone(g);
+    s->opts = !strcmp(g_deny, "pres-ctx") ? (nolone ? "no-pres-ctx,no-lone-byte" : "no-pres-ctx")
+            : !strcmp(g_deny, "pab") ? (nolone ? "no-precheck-assign-byte,no-lone-byte" : "no-precheck-assign-byte")
+            : nolone ? "no-lone-byte" : NULL;
     s->pres_proof = (mf_pres_proof){ -1, 0, 0, 1 };
 }
 
@@ -732,6 +744,8 @@ static void one_site(csite *g, buf *fs, cout *o)
         g_body[g->body]++;
         if (o->has_scan) { if (o->scan == 0) g_k0++; else g_k1++; }
         g_negomin += g->omin < 0;
+        g_nolone += no_lone(g);
+        g_ledrun += !no_lone(g) && head >= 0;
     }
     g_dec += g->kind == K_MEMBER && g->L;
     g_runabsent += g->kind == K_MEMBER && !g->L;
@@ -927,11 +941,11 @@ int main(int argc, char **argv)
 
     printf("G2CGEN %s sites=%d member=%ld run=%ld onmiss=%ld w0=%ld skip_member=%ld skip_run=%ld skip_onmiss=%ld "
            "skip_w0=%ld lm_not0=%ld member_runabsent=%ld member_declined=%ld twins=%ld twin_eq=%ld firewall=%ld "
-           "cmt_renders=%ld k0=%ld k1=%ld run_negomin=%ld draw_memchr0=%ld draw_memchrk=%ld draw_mixed=%ld "
+           "cmt_renders=%ld k0=%ld k1=%ld run_negomin=%ld run_nolone=%ld run_led=%ld draw_memchr0=%ld draw_memchrk=%ld draw_mixed=%ld "
            "draw_pair=%ld draw_every=%ld ctx_one=%ld ctx_cube=%ld ctx_wide=%ld ctx_all=%ld\n",
            tag, nsites, g_n[K_MEMBER], g_n[K_RUN], g_n[K_ONMISS], g_n[K_W0], g_skip[K_MEMBER], g_skip[K_RUN],
            g_skip[K_ONMISS], g_skip[K_W0], g_lm_not0, g_runabsent, g_dec, g_twins, g_twin_eq, g_fw, g_cmts,
-           g_k0, g_k1, g_negomin, g_body[B_MEMCHR0], g_body[B_MEMCHRK], g_body[B_MIXED], g_body[B_PAIR],
+           g_k0, g_k1, g_negomin, g_nolone, g_ledrun, g_body[B_MEMCHR0], g_body[B_MEMCHRK], g_body[B_MIXED], g_body[B_PAIR],
            g_body[B_EVERY], g_shape[0], g_shape[1], g_shape[2], g_shape[3]);
     printf("g2_pctx_gen failures: %d\n", g_fails);
     return g_fails ? 1 : 0;

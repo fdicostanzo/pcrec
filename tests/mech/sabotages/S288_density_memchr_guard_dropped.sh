@@ -28,7 +28,7 @@ SAB_DOC_FIGURE="Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S28
 # window, a `cover` artifact by default (no scan, so not this site); the probe's
 # compile takes the cover row's deny --memfn=no-window-search, the build before S3.
 # (SUPERSEDED 2026-11-14, lane mechund: the re-aimed witness is not fixed-width, so the probe needs no deny.)
-SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "[ab]\x80[0-9]*\x81" && grep -q "^#define RX_REQ_WHY \"emitted\"" "$REACH_TMP/o.c" && echo REACH-DENSITY-PRECHECK-NOT-DOMINATED'
+SAB_REACH='"$PCREC" --features all --memfn=no-lone-byte -p rx -o "$REACH_TMP/o.c" --pattern "[ab]\x80[0-9]*\x81" && grep -q "^#define RX_REQ_WHY \"emitted\"" "$REACH_TMP/o.c" && echo REACH-DENSITY-PRECHECK-NOT-DOMINATED'
 SAB_REACH_EXPECT="REACH-DENSITY-PRECHECK-NOT-DOMINATED"
 SAB_COUNT=1
 # [FINDINGS] B1: the anchor's context line was the density conjunct's own
