@@ -7,7 +7,8 @@ checkers.md §1.3, §2.1, §3.1-3.4 and its U7 row; where they differ, this file
 **Where it stands** (2026-12-22). The census said STOP until [DFA-WIDE-STATES] reported: 8 of its 13 programs with many filters do not fit the limits. The
 study has reported and the owner ruled that `&` keeps the general limits, with none of its own (D219). The owner gave the build go for U7a to U7e on 2026-12-22 (D222). U7a starts once the wide-alternation fix (lane subsetwide) has landed.
 U7b is built (lane bool7b, 2026-12-22); where its code corrected a sentence below, the place is marked [U7b], and the list is in the lane report.
-U7c is built (lane bool7c, 2026-12-22): the machines run, tests build them in process, and row 14 still stops every compile. Marks: [U7c].
+U7c is built (lane bool7c, 2026-12-22): the machines run, tests build them in process. Marks: [U7c].
+U7d is built (lane bool7d, 2026-12-23): row 14 is gone and the programs compile to C. Marks: [U7d].
 
 `A_BOOL`, `CHK_SPAN` and the module name `bool-ops` are placeholders. Words used here: the **left operand** consumes the text; a **filter** is
 anything to its right, which only judges; the **stretch** is the text the left operand matched; the **checker** is a filter's DFA; the **package**
@@ -80,7 +81,7 @@ row 2's advice and row 4's recursive case, lane report u7rev3).
 | 11 | a live capture | engine selection | `captures need the VM engine, which cannot run '&'; pass --no-captures` | tags, or the VM route |
 | 12 | an option that asks for the VM: `--engine=vm`, `-fprefilter`, `--emit-ir` | engine selection; the listing | `OPTION needs the VM engine, which cannot run '&' (pattern offset N)` | the VM route |
 | 13 | a `\b` beside the `&` over the Unicode word set, in UTF-8 | engine selection | `'&' beside a word boundary over the Unicode word set is not supported yet; restrict the boundary's word set, as (?aW:\b)` | the island beside a product |
-| 14 | nothing above (U7b and U7c only) | after row 13 | `'&' is not built yet` | removed by U7d |
+| 14 | nothing above (U7b and U7c only) | after row 13 | `'&' is not built yet` | removed [U7d] |
 | 15 | a general size limit crossed | the build or the emitter | see "Size and limits" | [DFA-WIDE-STATES] |
 
 - **Two refusals of the grammar** [U7b] come before the table: `'&' has an empty operand; write (?:) for the empty text` (or `'~'`), also for an operand that
@@ -470,6 +471,20 @@ STOP and the condition of its reach half are both met (D219, D217).
 - **UTF-8 in the limit tests.** One witness: the password program with a lower, built in bytes and refused in UTF-8 (the size table). No other limit is asked for (D219).
 - **`pcrec_checker_bearing` gets its first reader**, and its `&` clause a plant.
 
+**As built** [U7d], in the order above:
+
+- Routes: `emit-slice` and `emit-full` count ten stamps and are red on a zero. The family `route` holds the programs that take the rare ones.
+- `span_check` asks that every program compiles. S4951 is deleted.
+- `--warn-emit-bytes` on any DFA artifact says the size is tables and names no unroll factor, with or without an `&`.
+- The dead retry machine: `reports_empty` reads the filters. `.*&..` and `.+&..` now give the same 15,720 bytes. `nullable` is still the left operand's.
+- Memory: a checker's scratch build is released once its tables are copied. 320 filters 616 to 59 MB, 640 filters 1,228 to 111 MB. The time is unchanged (1.9 s and 3.9 s):
+  equal filters are each built again. Not done: one machine for equal filters.
+- UTF-8: the password program is in `limits.tsv`, built in bytes and refused in UTF-8.
+- `pcrec_checker_bearing` is read where the machines are final: a program with checkers on an attempt that says it has none is an internal error (plant S5091).
+- A pattern with an `&` that overflows is refused from the same table as every other DFA cap, `decline_kinds[]`, by a third advice column. No text names the VM.
+- Refusals name the definition they are about, and rows 1, 4 and 10 give only advice that works where it is given (r298 F6, F10, F11). Flattening a chain of chains is linear (r300).
+- r298 F13, an exact mark in `landmark_ctx` that a filter or a `(?!b)` narrows: left as it is and stated at the field (src/facts/facts.h); no reader but a trace.
+
 **Pins** [F17] (search, built/minimized; reverse): `(a+ & (aa)*)b` 5/4, 4/4; `a+ & ~a` 3/3, 3/3. The first moves under "TEST keeps its member", "accepting discharges
 early" and "the reverse pair dropped"; the second under "dead rows swapped". Rev 0's pin (`/^a|b/ & /./`, 2 states) is the same under every plant and guards only
 the resolver.
@@ -595,7 +610,7 @@ only because `&` is not budgeted), §3.9 and §8.4, each where it says an overfl
 tuning.md §2.5, §2.11, §2.32 (U7d) and §2.57 [G14]. `--count-groups` stops before engine selection, on the argument that nothing after it refuses; rows 9 to 13 do, so it would count the
 groups of a program the compile refuses. **Decided** [U7b]: a program with an `&` takes the later stop, after engine selection, so rows 9, 10 and 14 are asked there
 (12 and 13 cannot arise under that query's fixed options and byte encoding). Row 11 is the stated exception (cli.md §2.13): captures are off for the query. The
-registry readers: the `built` column says `unbuilt` for both rows while row 14 stands, off the same constant as the refusal (`PCREC_BOOL_BUILT`).
+registry readers: the `built` column says `unbuilt` for both rows while row 14 stands, off the same constant as the refusal. [U7d]: `built`.
 
 ## Questions open
 

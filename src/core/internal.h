@@ -1673,8 +1673,7 @@ typedef enum {
      * mask, group offsets, the marked set) reads every filter too. The first
      * path through A is not enough: a filter may reject it, so whatever is
      * proved from "the preferred path wins" must stop here. An `&`-bearing
-     * pattern runs on the DFA only, and in this build is refused (row 14 of
-     * the design's table, src/opt/span.c), so no emitter meets the kind. */
+     * pattern runs on the DFA only, so no VM emitter meets the kind. */
     A_BOOL
 } AKind;
 
