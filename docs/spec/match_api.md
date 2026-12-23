@@ -3312,10 +3312,14 @@ larger.
   survive a hostile pattern survives it. A compile under memory pressure never
   returns success with a degraded artifact: an allocation failure on a
   non-final internal attempt (the size-term ladder, an `--engine=auto` DFA
-  overflow retry, a size-cap retry rung) is reported as `-1`, never absorbed
-  by a later attempt (K60, D109), and the emitted DFA state legend's scratch
+  overflow retry, a size-cap retry rung, the extra attempt a refusal makes to
+  learn its advice) is reported as `-1` with `err.msg == "out of memory"`,
+  never absorbed by a later attempt and never told as a size refusal (K60,
+  D109); an internal error in such an attempt is reported the same way, in its
+  own words (one gap: an allocation that fails inside the search-code kit reads
+  as an internal error, K219); and the emitted DFA state legend's scratch
   storage lives in the compile's arena, so a failure there is an ordinary
-  refusal (K60, D105). Measured: `make alloc`'s witnesses W1, W3 and W4 absorb
+  refusal (K60, D105). Measured: `make alloc`'s witnesses W1, W3, W4 and W9 absorb
   0 forced failures. The DFA structural invariants refuse through
   `pcrec_ctx_fail` like every other "cannot happen" site (K61). The one
   `abort()` left in the library is on the syntax-dump path's detached string

@@ -17,6 +17,14 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K219 — OPEN (found by lane stackfix with review r304's alloc_check witnesses, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: an allocation that fails inside the search-code kit is reported as an internal error
+
+REPRO: `make alloc`, the NOTE lines of tests/core/alloc_check.c: 2,432 of the forced allocation failures in witness W1 and as many in W3 give "internal error: the memfn kit refused ..." where every other site gives "out of memory". The compile returns -1 and leaks nothing: only the text is wrong, but a caller who reads it sees a pcrec bug where the machine was out of memory.
+
+MECHANISM: `wd_alloc` (memfn, window_ask.c) takes its blocks from `calloc`; when that fails the kit answers as if no form applied, and `window_reply_ask` (src/gen/emit_dfa.c) calls every such answer an internal error.
+
+CLASS: a reply that cannot say "out of memory", so its reader guesses. The kit's other allocations go through the caller's arena, which reports them itself. **Fix shape (class level):** the kit's reply says that it ran out of memory (or the kit takes this heap from the caller's arena hook), and pcrec answers `pcrec_ctx_nomem`. The kit owns the file, so this is a request to the kit. With the fix, alloc_check's exit 8 and its NOTE go away.
+
 ## K205 — FIXED 2026-12-22 (lane smallfix; found by review r292 cpset, F5; no plan row: a bug, D203) — the callout refusal's witness search scans a class's intervals pairwise
 
 REPRO (lane landfix, `pcrec -p rx --features all -e utf8`, instructions:u of the whole refusal): `(?:[S]|[T]x)(?C"x,once")c`, S and T of n single code points each, disjoint and interleaved: n = 2000 / 4000 / 8000: 46 M / 180 M / 712 M (x3.9 to x4.0 a doubling; `co_char_min` is 99% of the samples at 8000). S = T gives the same figures. Control, `(?:a|ab)(?C"x,once")[S]`: 1.4 M / 2.3 M / 4.2 M. Refusal path only; no artifact and no answer.

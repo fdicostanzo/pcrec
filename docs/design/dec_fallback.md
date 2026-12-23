@@ -203,6 +203,8 @@ phase flag, read in a fixed order (`:1179`, `:1203`, `:1229`, `:1277`,
 
 **[r163 R-2/R-7, lane u2c2fix2, 2026-12-04] The `forcing` label and T1 row 0 are DELETED.** Each forced ask now runs under its OWN FAIL frame (`pf_force_one`, src/facts/facts.c), whose marks are the ask's entry values; `pcrec_ctx_fail` raises to the innermost FAIL frame through the frame layer's receive table (r160 U1, docs/design/checkers/checkers.md §3.11), so a forced ask's failure lands in that frame and never reaches `compile_driver`'s handler: the arrival this label and row existed to catch no longer arrives. `FIT_FORCE_NEXT`, `goto facts_force`, `PatFacts.forcing`/`force_next` and `pcrec_facts_force_failed` are gone; the labels are `size | overflow | nomem | other`, and T1's rows renumber from `nomem` = 0. S-F0's plant is re-aimed at the per-ask frame (sabotage S646: the frame not armed; witness W5). The text below is the B-era record.
 
+**[r304 UNROLL-1, lane stackfix, 2026-12-23] A fifth label, `internal`** (`pcrec_ctx_fail` with a text that starts "internal error"): the labels are `size | overflow | nomem | internal | other`. An arrival that carries `nomem` or `internal` ends the compile at the TOP of the FAIL landing, before the late ladder and the probe read it as "does not fit"; the row `nomem` is where the table states it.
+
 | label | set by | meaning |
 |---|---|---|
 | `forcing` (DELETED r163) | `pcrec_facts_force_all` (`src/facts/facts.c:430`, cleared `:442`), read as `cx.job->pf.forcing` | the failure happened inside `--emit-facts`' force loop, AFTER the attempt's artifact and stamps were complete (rev 2, critB1 MAJOR-3) |
