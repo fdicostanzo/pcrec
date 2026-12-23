@@ -38,6 +38,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 **Rules.** Update the STATE tag and the `status` line in place when a step changes state; expand a milestone into substeps only when work on it begins. Process policy (lanes, boxes, closing a session) lives in decisions.md (D86), the root CLAUDE.md and the pcrec-manager skill, not here.
 
 ## Active
+- [QUEUEWATCH-RESCAN] STATE:started — the queue watcher re-reads the whole queue log with forks per line
+  filed: 2026-12-23 main, found when the timing job could not see a quiet box
+  status (2026-12-23): lane watchfix (sonnet)
+  next: land lane/watchfix
+  refs: scripts/queuewatch `lifecycle`; scripts/queuemon; tests of queuewatch
+  Measured: queue.log 20.8 MB, 173,761 lines, 4,910 START/END lines; about 3,500 new processes a second, one core all the time, load held near 2 (the timing job's quiet test is load < 2).
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
   status (2026-12-22): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). pair-and-longer-compare: yes to all three (D220). BUILD GO for KEEP, PAIR, SPAN, TABLE, in that order (D221); KEEP building, lane keepbyte
