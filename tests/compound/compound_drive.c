@@ -98,6 +98,10 @@ static const struct {
                             PCREC_ENTRY_BIT(PCREC_ENTRY_NEXT) } },
     { "export-next_n", { PCREC_ENTRY_BIT(PCREC_ENTRY_NEXT_N),
                          PCREC_ENTRY_BIT(PCREC_ENTRY_SEARCH) } },
+    /* the batch form kept: the one request whose `next` is emitted only
+     * because a kept entry calls it */
+    { "keep-next_n",   { 0, PCREC_ENTRY_BIT(PCREC_ENTRY_SEARCH) |
+                            PCREC_ENTRY_BIT(PCREC_ENTRY_NEXT_N) } },
 };
 
 /* Writes `mask`'s entry suffixes comma-joined ("-" for none). */

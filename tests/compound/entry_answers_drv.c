@@ -1,14 +1,17 @@
 /* tests/compound/entry_answers_drv.c -- [K184] the find-all answers of an
  * artifact emitted under an entry request (check_entry_answers.py).
  *
- * Two builds, by the request's row in compound_drive.c's `reqs[]`:
+ * Three builds, by the request's row in compound_drive.c's `reqs[]`:
  *   keep-next      -DARTIFACT="<file>.c" -DNEXT=<rx_next or rx__next>: the
  *                  iterator is static, so the artifact is INCLUDED here
+ *   keep-next_n    the same with -DKEPT_NEXT_N: the kept `rx_next_n` runs
+ *                  too, on its own iterator
  *   export-next_n  -DHEADER="<file>.h": the artifact is its own object and
  *                  `rx_next_n` must link
  *
  * argv: the pattern's hex, "byte" or "utf8". Each stdin line is one subject
- * in hex. Prints per subject `OK`, `DIFF<TAB>got<TAB>want` or `SKIP`
+ * in hex. Each match is compared with EVERY capture group. Prints per subject
+ * `OK<TAB>matches`, `DIFF<TAB>got<TAB>want` or `SKIP`
  * (libpcre2 refused the subject, or `\K` put a start past its end). The
  * expectation is libpcre2's own global loop (pcre2demo.c's). */
 #define PCRE2_CODE_UNIT_WIDTH 8
@@ -24,7 +27,7 @@
 
 #define MAXM 512
 #define BATCH 3
-typedef struct { ptrdiff_t v[MAXM][2]; int k, code; } Spans;
+typedef struct { ptrdiff_t v[MAXM][RX_NCAPS][2]; int k, code; } Spans;
 
 static size_t unhex(const char *h, unsigned char *out)
 {
@@ -34,25 +37,37 @@ static size_t unhex(const char *h, unsigned char *out)
     return n;
 }
 
-static void add(Spans *o, ptrdiff_t a, ptrdiff_t b)
+static void add(Spans *o, ptrdiff_t (*c)[2])
 {
-    if (o->k < MAXM) { o->v[o->k][0] = a; o->v[o->k][1] = b; o->k++; }
+    if (o->k < MAXM) { memcpy(o->v[o->k], c, sizeof o->v[0]); o->k++; }
 }
 
-static void drain(rx_iter *it, Spans *o)
-{
 #ifdef ARTIFACT
+static void drain_one(rx_iter *it, Spans *o)
+{
     ptrdiff_t c[RX_NCAPS][2];
-    while (o->k < MAXM && NEXT(it, c)) add(o, c[0][0], c[0][1]);
-#else
+    while (o->k < MAXM && NEXT(it, c)) add(o, c);
+    o->code = it->rc < 0 ? it->rc : 0;
+}
+#endif
+
+#if !defined ARTIFACT || defined KEPT_NEXT_N
+static void drain_batch(rx_iter *it, Spans *o)
+{
     ptrdiff_t c[BATCH * RX_NCAPS][2];
     size_t got;
     do {
         got = rx_next_n(it, c, BATCH);
-        for (size_t i = 0; i < got; i++) add(o, c[i * RX_NCAPS][0], c[i * RX_NCAPS][1]);
+        for (size_t i = 0; i < got; i++) add(o, c + i * RX_NCAPS);
     } while (got == BATCH && o->k < MAXM);
-#endif
     o->code = it->rc < 0 ? it->rc : 0;
+}
+#endif
+
+static int same(const Spans *got, const Spans *want)
+{
+    return got->k == want->k && !got->code &&
+           !memcmp(got->v, want->v, (size_t)got->k * sizeof got->v[0]);
 }
 
 /* 0, or -1 where libpcre2 has no answer to compare. */
@@ -71,7 +86,12 @@ static int oracle(pcre2_code *re, pcre2_match_data *md, int utf,
             continue;
         }
         if (rc < 0 || ov[0] > ov[1]) return -1;
-        add(o, (ptrdiff_t)ov[0], (ptrdiff_t)ov[1]);
+        ptrdiff_t c[RX_NCAPS][2];
+        for (int g = 0; g < RX_NCAPS; g++) {   /* PCRE2_UNSET reads as -1 */
+            c[g][0] = (ptrdiff_t)ov[2 * g];
+            c[g][1] = (ptrdiff_t)ov[2 * g + 1];
+        }
+        add(o, c);
         PCRE2_SIZE start = pcre2_get_startchar(md);
         opt = ov[0] == ov[1] ? PCRE2_NOTEMPTY_ATSTART | PCRE2_ANCHORED : 0;
         at = ov[1];
@@ -86,7 +106,9 @@ static int oracle(pcre2_code *re, pcre2_match_data *md, int utf,
 
 static void show(const Spans *o)
 {
-    for (int i = 0; i < o->k; i++) printf("(%td,%td)", o->v[i][0], o->v[i][1]);
+    for (int i = 0; i < o->k; i++) {
+        for (int g = 0; g < RX_NCAPS; g++) printf("%s(%td,%td)", g ? "" : " ", o->v[i][g][0], o->v[i][g][1]);
+    }
     if (o->code) printf("rc=%d", o->code);
 }
 
@@ -102,14 +124,32 @@ int main(int argc, char **argv)
     if (!re) { fprintf(stderr, "libpcre2 refused the pattern (%d)\n", ec); return 3; }
     pcre2_match_data *md = pcre2_match_data_create_from_pattern(re, NULL);
     if (!md) return 2;
+    if (pcre2_get_ovector_count(md) != RX_NCAPS) {
+        fprintf(stderr, "libpcre2 has %u groups, the artifact %d\n",
+                (unsigned)pcre2_get_ovector_count(md), RX_NCAPS);
+        return 4;
+    }
     while (fgets(line, sizeof line, stdin)) {
         size_t n = unhex(line, s);
-        Spans got = { .k = 0 }, want = { .k = 0 };
+        static Spans got, want;
+        got.k = got.code = want.k = want.code = 0;
         if (oracle(re, md, utf, s, n, &want)) { puts("SKIP"); continue; }
         rx_iter it = RX_ITER_INIT(s, n);
-        drain(&it, &got);
-        if (got.k == want.k && !got.code &&
-            !memcmp(got.v, want.v, (size_t)got.k * sizeof got.v[0])) { puts("OK"); continue; }
+#ifdef ARTIFACT
+        drain_one(&it, &got);
+#else
+        drain_batch(&it, &got);
+#endif
+        int ok = same(&got, &want);
+#ifdef KEPT_NEXT_N
+        if (ok) {
+            rx_iter batched = RX_ITER_INIT(s, n);
+            got.k = got.code = 0;
+            drain_batch(&batched, &got);
+            ok = same(&got, &want);
+        }
+#endif
+        if (ok) { printf("OK\t%d\n", want.k); continue; }
         printf("DIFF\t"); show(&got); putchar('\t'); show(&want); putchar('\n');
     }
     pcre2_match_data_free(md);
