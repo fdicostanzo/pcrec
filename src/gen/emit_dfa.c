@@ -4672,7 +4672,7 @@ static DfaFold fold_acc(const Dfa *d)
  * comes from `tr_cell`, so the representation's dead sentinel and its
  * pre-multiplication are applied in one place. Called only when the table did
  * NOT fold — a folded table has no array at all. */
-enum { DFA_TR_PREMUL = 1u, DFA_TR_INDEXED = 2u };
+enum { DFA_TR_PREMUL = 1u << 0, DFA_TR_INDEXED = 1u << 1 };
 
 /* K233 Records that machine `d`'s transitions were written in encoding `bit`
  * (`Job.dfa_tr_written`), a folded table included: its constant is still that

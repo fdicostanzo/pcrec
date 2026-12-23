@@ -1435,7 +1435,7 @@ fi
 
 # [K233] <PREFIX>_DFA_TABLE against the tables in the text, the utf8 character
 # walk and a compound's parts included (table_stamp_check.py says how).
-if python3 -I "$SCRIPT_DIR/table_stamp_check.py" "$PCREC" "$ROOT_DIR" > "$WORKDIR/table_stamp" 2>&1; then
+if "$TIMEOUT_BIN" 600 python3 -I "$SCRIPT_DIR/table_stamp_check.py" "$PCREC" "$ROOT_DIR" > "$WORKDIR/table_stamp" 2>&1; then
     ok "[table] $(tail -1 "$WORKDIR/table_stamp")"
 else
     head -20 "$WORKDIR/table_stamp" >&2
