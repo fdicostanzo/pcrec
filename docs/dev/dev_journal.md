@@ -29499,3 +29499,7 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 
 - lane/bool7e dfb7b612c (accepted by main's reading and a run of the five guide examples): spec pages, a guide chapter, `--explain '&'` and `'~'`. Not landed: r316 (one critic, sized down), its cloud test, and the owner's last word on the spelling (`amp-tilde-final`).
 - Lane anafix (sonnet, S5241-S5243): K230 and a guide section on analyses.
+
+### 2026-12-23 15:20, session 163: `amp-tilde-final` yes
+
+- D214 addendum 1: `&` and `~` are final. U7e's landing waits only for r316 and its cloud test.
