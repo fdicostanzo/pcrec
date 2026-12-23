@@ -5374,3 +5374,9 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - Texts: finder.c's header on the presence decision names PL and PD and no longer says that a proven site tests nothing; memfn.h's `pres_lone` no longer says that the search finds the same landmark; the switch text of `pres-set-lead` says what is left when it is denied.
 - rows.tsv: P3's witness denies PL, so its line shows P3 testing the pick again (C10).
 - Owed: the N2 census fills PL's floor and re-reads P3's and P4's (C11).
+
+## 2026-12-23 — R-60 (PAIR) built by main's lane pairprice (no kit session open)
+- `kit_find_cost(rate, set, price)` prices a search position, `kit_find_price(site)` reads the switch; `kit_run_member`, `kit_run_decide`, the P4 compare and `a_mass_choose` ask it. `kit_member.mass` is `cost` now. Densities stay on `kit_mass`.
+- Interface: `mf_opt_denied(opts, id)` over the table `mf_opts_check` parses, so pcrec's estimate reads the same switch; `rank_pos`/`rank_n` order by cost, `rank_ppm` is still the raw sum. MF_CLASS_V 12 -> 13. MF_SITE_ABI does not move.
+- Option row `pair-price` (MF_OPT_DENY): the registry floor is 19.
+- Not built: the cost of the search that will really run, for three members or more. Trigger: a real pattern whose window stops on a class beside a single byte.

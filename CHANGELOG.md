@@ -13,6 +13,12 @@ scaffolding version, which changes far more often than a release does. See
 
 ### Changed
 
+- **A search for either of two bytes counts as two searches** when the
+  compiler picks what to look for (`docs/spec/tuning.md` §2.60). `(ab|cd)e`
+  now looks for `e`, not for `a` or `c`. A few patterns with a letter in both
+  cases or a two-way class change, about a third less work on average and up
+  to x2.4 more where the single byte is much commoner in the text.
+  `--memfn=no-pair-price` gives the previous code. No answer changes.
 - **A byte every match needs is looked for first, unless the search already
   proves it** (`docs/spec/tuning.md` §2.59). Some patterns skipped that look
   because of byte rates alone, and a text without the byte was then searched

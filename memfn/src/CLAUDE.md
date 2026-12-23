@@ -30,7 +30,7 @@ Editing here: read ../NOTES.md first ("memfn/src: CLAUDE.md before the D209 resh
 - `fields.def` — the field/class X-macros (`MF_CLASS`, `MF_FIELD`) of the row contracts.
 - `gate.c` — row-contract gate: classifiers, `gate_check`, `gate_describe`, MF_TRACE records.
 - `options.def` — option registry `MF_OPT(...)`, one table for `--list-axes` and `--memfn=`.
-- `options.c` — `mf_options`, `mf_opts_check`, `kit_opt_denied` (`no-<name>`).
+- `options.c` — `mf_options`, `mf_opts_check`, `mf_opt_denied`, `kit_opt_denied` (`no-<name>`).
 - `finder.c` — the finder table (`fd_rows[]`, `fd_decide`, `fd_find` (T-FIND, one walk), `mf_finder_rows`).
 - `presence.c` — KW-8 ports `mf_pres_ports` / `kit_pres_picks`; the entries' accessors `kit_pres_*` (R-55 LC-0); THE RUN DECISION `kit_run_decide`; `kit_byte_rate`.
 - `formhash.c` — `mf_form_hash[_text]` (R-MS3): the ENTRY TABLE of form hashes.

@@ -491,6 +491,10 @@ fi
 # contain. `a{2,4}b` is the second: a repeat counts as the copies every match
 # takes (span_arms R1, D191), so its run is `aab`, the two copies joined to
 # the `b` after them, and never a third `a` (a match may take only two).
+# `(ab|cd)e` and `e(?i:t)(\d+)y` are the price of a pair (tuning.md §2.60): two
+# bytes are two searches, so the single `e` is taken from a rarer pair, by the
+# kit in both and by pcrec's own estimate (REQ_BYTE) in the second. Their
+# --memfn=no-pair-price rows are the summed rates alone, on both sides.
 # A fifth field is the row's compile flags (u3fix, r232: `(?<=xyz)ab` is a VM
 # witness, and since [CHECKERS] U3 step 4 the default hosts its lookbehind on the
 # DFA, so the row asks for the VM lowering by the row's deny, as [5.12a] does).
@@ -587,7 +591,10 @@ a=b%%61%613d62@1
 abc%%98%616263@1
 \w+@\w+%%64%none
 x(?:yz)+%%122%78797a@2
-(ab|cd)e%%101%[6163][6264]65@0
+(ab|cd)e%%101%[6163][6264]65@2
+(ab|cd)e%%101%[6163][6264]65@0%--memfn=no-pair-price
+e(?i:t)(\d+)y%%101%65[5474][30-39]@0
+e(?i:t)(\d+)y%%121%65[5474][30-39]@1%--memfn=no-pair-price
 (a)(b)%%98%6162
 [^x]c%%99%none
 a{2,4}b%%98%616162@2

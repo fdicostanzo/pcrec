@@ -228,6 +228,14 @@ else
     bad "the needed byte's early test: $(grep '^FAIL\|Error' "$work/lone.log" | head -n 12 | tr '\n' ';')"
 fi
 
+# [PAIR, R-60] A PAIR OF BYTES IS PRICED AS TWO SEARCHES (tuning.md §2.60): one
+# row per place that prices a position, both ways of --memfn=no-pair-price.
+if python3 "$root/tests/litscan/pair_price.py" "$pcrec" "$root" >"$work/pair.log" 2>&1; then
+    ok "$(tail -n 1 "$work/pair.log")"
+else
+    bad "the price of a pair: $(grep '^FAIL\|Error' "$work/pair.log" | head -n 12 | tr '\n' ';')"
+fi
+
 echo "checks passed: $passed"
 echo "checks failed: $failed"
 [ "$failed" -eq 0 ]

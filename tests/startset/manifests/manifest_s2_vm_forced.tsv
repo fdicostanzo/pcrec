@@ -5673,3 +5673,7 @@ tests/assertions/dead_edge.rxt:738	--features all	62623f5b5e625d7b312c327d5c772b
 tests/assertions/dead_edge.rxt:745	--features all	627b312c337d5b5e625d24
 tests/assertions/dead_edge.rxt:76	--features assertions	5b5e615d617b312c337d5c5a
 tests/assertions/dead_edge.rxt:93	--features assertions,modifiers	283f6d295b5e615d617b312c327d24
+# pinregen (2026-12-23): +3 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/litscan/presence_deny.rxt:1781	--features all --encoding=byte	2861627c63642965
+tests/litscan/presence_deny.rxt:1834	--features all --encoding=byte	65283f693a7429285c642b2979
+tests/litscan/presence_deny.rxt:1888	--features all --encoding=byte	283f69296162283f2d693a6329

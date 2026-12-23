@@ -382,8 +382,9 @@ x*$
 # slice. Answers are the corpus's and equal in both encodings. Owed to the
 # instrument's owner: normalize the pick-dependent verify (a FINDING, as the
 # axis-E rows above).
-#UNDECLARED (?:ab\b|ad\b)
-#UNDECLARED ab|abc|ad
+# RETIRED 2026-12-23 (lane pairprice): a pair is priced as two searches
+# (tuning.md §2.60), so byte takes the single `a` at 0 too and both pairs are
+# identical text: `(?:ab\b|ad\b)` and `ab|abc|ad` carry no exception now.
 
 # ---------------------------------------------------------------------
 # [sar1mt, 2026-11-09] (triage of 218-main-sar1-maketest-2, lane/sar1: span arms
@@ -412,6 +413,9 @@ x*$
 # `(?:cat|bat)s` always has. That is the fourth `prior_form` shape in
 # run_encoding_checks.sh (prior_runpos, counted + floored, declared by the
 # RX_FINDINGS byte-rate stamps), so the row must not keep an expired claim.
+# [pairprice, 2026-12-23] Since a pair is priced as two searches (tuning.md
+# §2.60) both encodings pick @3 in both patterns; the shape's witnesses are
+# the same two with `Q` and `q` for `c` and `b`.
 
 # [sae2mt, 2026-11-09] (the 208 sae2-maketest-3 triage). One pattern of
 # tests/altcls/altnf_rules.rxt (block at line 96) enters the gate-refinement

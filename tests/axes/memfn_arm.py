@@ -188,6 +188,11 @@ MEMFN_CLASS = {
     **{("lone-byte", ly): ("DIFFER",
         {("byte", "c-default"): 29, ("byte", "c-vm"): 0, ("utf8", "c-default"): 51, ("utf8", "c-vm"): 0},
         [(e, "c-default", b"foo\\d*,") for e in ("byte", "utf8")]) for ly in ("default", "simd")},
+    # pair-price ([PAIR], R-60; tuning.md 2.60; lane pairprice, 2026-12-23): MEASURED
+    # over 6,408 patterns, both layers identical. utf8 an exact 0: no byte-rate there.
+    **{("pair-price", ly): ("DIFFER",
+        {("byte", "c-default"): 16, ("byte", "c-vm"): 14, ("utf8", "c-default"): 0, ("utf8", "c-vm"): 0},
+        [("byte", "c-default", b"(ab|cd)e"), ("byte", "c-vm", b"(ab|cd)e")]) for ly in ("default", "simd")},
     # D172 S3's two window-search denies (window-search: the search itself, so `cover` declines;
     # window-skip: its skip for a common byte set), absent from this table since S3 while
     # `--list-axes` listed them (code review r2 R2-4: the population check above could only

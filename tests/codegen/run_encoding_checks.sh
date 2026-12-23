@@ -782,15 +782,16 @@ def prior_form(tb, tu, moved):
                 (PF_UTF8_RE.match(pb) and RUNPIN_RE.match(pu)))
 # [u3k191b R-1] THE FOURTH prior_form SHAPE, the RUN-PICK POSITION. The same
 # byte-only default prior also breaks the tie in the run decision
-# (findings.md section 2 para 7, section 4 PICK): byte takes the least-mass
-# member (`(?:cat|bat)s`: `[bc]` at 0), utf8 has no rates and takes the
+# (findings.md section 2 para 7, section 4 PICK): byte takes the cheapest
+# member (`(?:Qat|qat)s`: `[Qq]` at 0, a pair rare enough
+# to be the cheaper search though it counts twice, tuning.md section 2.60), utf8 has no rates and takes the
 # rightmost exact position (3). The run's bytes and mask are the same on both
 # sides; ONLY REQ_RUN's `@` moves, every form stamp is equal (a `cover` scan),
 # and the byte side carries the kit's ofsskip body for the picked pair. The
 # admission READS THE STAMPS (byte `byte-rate=default:...`, utf8
 # `byte-rate=none`, same form stamps, the run differing only at `@`), never a
 # pattern list; it is COUNTED (PRIORRUNPOS) and FLOORED (PRIORRUNPOS_FLOOR).
-# Witnesses: `(?:cat|bat)s` and `(?:cat|bat)(?<=[cb]at|a{1,3}t)s`.
+# Witnesses: `(?:Qat|qat)s` and `(?:Qat|qat)(?<=[Qq]at|a{1,3}t)s`.
 def prior_runpos(tb, tu):
     fb, fu = FINDINGS_STAMP_VAL_RE.search(tb), FINDINGS_STAMP_VAL_RE.search(tu)
     if not fb or not fu or not fb.group(1).startswith('byte-rate=default:') or fu.group(1) != 'byte-rate=none':
@@ -1760,7 +1761,7 @@ def main():
                  # [u3k191b R-1] the run-pick-position admission's two witnesses
                  # (prior_runpos): guaranteed in every slice, so its floor is
                  # reachable by construction, not by corpus luck.
-                 '(?:cat|bat)s', '(?:cat|bat)(?<=[cb]at|a{1,3}t)s',
+                 '(?:Qat|qat)s', '(?:Qat|qat)(?<=[Qq]at|a{1,3}t)s',
                  # [KEEP] a lone test under byte alone (lone_side)
                  '(?m)^a']
 
@@ -2320,7 +2321,7 @@ else
         fi
         # [u3k191b R-1] the fourth prior_form shape (the run-pick position),
         # counted and FLOORED so the admission can neither silently grow nor
-        # vanish: witnesses `(?:cat|bat)s` and its lookbehind-hosting twin.
+        # vanish: witnesses `(?:Qat|qat)s` and its lookbehind-hosting twin.
         PRIORRUNPOS_FLOOR=2
         prunpos="$(grep -oE '^PRIORRUNPOS=[0-9]+' "$WORKDIR/dd12ai.out" | cut -d= -f2)"
         echo "  DD12a(i) prior-keyed run-pick-position pairs (same cover form, only REQ_RUN's @ moves, byte side carries the ofsskip body; declared by the byte-rate stamps): ${prunpos:-?} (floor $PRIORRUNPOS_FLOOR)"
@@ -2330,7 +2331,7 @@ else
             bad "DD12a(i) the run-pick-position admission's negative control failed (ran=${pnegran:-?}, admitted=${pneg:-?}): the same-shape divergence WITHOUT a byte-only prior stamp must be refused — the admission stopped reading the byte-rate stamp, or has no pair to build the control from"
         fi
         if [ "${prunpos:-0}" -lt "$PRIORRUNPOS_FLOOR" ]; then
-            bad "DD12a(i) only ${prunpos:-0} pair(s) reached the prior-keyed run-pick-position admission, floor $PRIORRUNPOS_FLOOR — (?:cat|bat)s / (?:cat|bat)(?<=[cb]at|a{1,3}t)s no longer move only REQ_RUN's @ under the byte-only prior; re-aim the floor"
+            bad "DD12a(i) only ${prunpos:-0} pair(s) reached the prior-keyed run-pick-position admission, floor $PRIORRUNPOS_FLOOR — (?:Qat|qat)s / (?:Qat|qat)(?<=[Qq]at|a{1,3}t)s no longer move only REQ_RUN's @ under the byte-only prior; re-aim the floor"
         fi
         if [ "${hboth:-0}" -lt $(( HANDOFF_BOTH_LANDING * 8 / 10 )) ] || [ "${hboth:-0}" -eq 0 ]; then
             bad "DD12a(i) only ${hboth:-0} pair(s) hand off under both encodings, floor $(( HANDOFF_BOTH_LANDING * 8 / 10 )) — the handoff region's comparison may be vacuous"

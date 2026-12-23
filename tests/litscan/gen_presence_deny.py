@@ -115,6 +115,17 @@ CASES = [
   "the start scan runs on 0xc3, the lead byte of é and ü, so row PL (R-58) declines it and "
   "row P4 leads with it, rarer than the run `cat`; that arm's corpus floor counts it "
   "(lane keepbyte2)"),
+ ("(ab|cd)e", "byte",
+  ["abe", "xcde", "ae abe", "e e cde", "abcd", "eabeab", "cbe ade cde"],
+  "PAIR (R-60; tuning.md §2.60): the run's scan position is `e`, one byte, where the "
+  "summed rate alone took the rarer pair `[ac]` (--memfn=no-pair-price)"),
+ ("e(?i:t)(\\d+)y", "byte",
+  ["et1y", "eT22y", "yet y eT3y", "e t1y", "ety et1", "eeet99yy", "yyy"],
+  "PAIR: pcrec's own estimate prices the pair `[Tt]` twice too, so REQ_BYTE is `e` "
+  "(`y` under --memfn=no-pair-price)"),
+ ("(?i)ab(?-i:c)", "byte",
+  ["abc", "ABc", "aBC abC", "xAbcab", "ccabc", "ab c", "bcAbc"],
+  "PAIR: a caseless run beside one exact byte, which is searched for"),
 ]
 
 
@@ -130,7 +141,7 @@ def main():
         "# for a `byte` block, libpcre2 alone for a `utf8` block or one python cannot",
         "# compile). Cells at every character-boundary start position. The default route",
         "# runs it in the corpus; tests/memfn/run_presence.sh [deny-answers] runs it under",
-        "# --memfn=no-fd-pres-pick / no-fd-pres-g1 / no-pres-set-lead / no-lone-byte.",
+        "# --memfn=no-fd-pres-pick / no-fd-pres-g1 / no-pres-set-lead / no-lone-byte / no-pair-price.",
         ""]
     for case in CASES:
         pat, enc, subjects, why = case[:4]
@@ -188,7 +199,7 @@ def check_with(pcrec, text):
     import subprocess
     n = 0
     for fl in ("", "--memfn=no-fd-pres-pick", "--memfn=no-fd-pres-g1", "--memfn=no-pres-set-lead",
-               "--memfn=no-lone-byte"):
+               "--memfn=no-lone-byte", "--memfn=no-pair-price"):
         r = subprocess.run(["bash", os.path.join(gh.ROOT, "tests/harness/run.sh"), path],
                            env=dict(os.environ, PCREC=pcrec, SKIP_ORACLE="1", RXTFLAGS=fl),
                            capture_output=True, text=True)

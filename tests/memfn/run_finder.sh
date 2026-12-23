@@ -98,7 +98,7 @@ fi
 # NORMAL's four RUN-term cases retired for RUNFORM's six; 44 at R-38 Part D,
 # MEMBER's wide-position case), a literal: a driver that silently ran fewer
 # reads red.
-MASS_FLOOR=44
+MASS_FLOOR=65
 "$WORK/masschk" > "$WORK/mass.log" 2>&1
 rc=$?
 part mass "$WORK/mass.log"

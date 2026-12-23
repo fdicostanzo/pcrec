@@ -650,6 +650,13 @@ DIFFER_PINS = {
     ("utf8", "--memfn=no-lone-byte", "c-default"): (51, 0, b"(?:alpha|alps|alp)x"),
     ("byte", "--memfn=no-lone-byte", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-lone-byte", "c-vm"): (0, 0, None),
+    # [PAIR] row pair-price (R-60; tuning.md 2.60): the movers of the price,
+    # MEASURED by lane pairprice 2026-12-23 (6,408 patterns). utf8 an exact 0:
+    # its default analysis has no byte-rate, and without one the order holds.
+    ("byte", "--memfn=no-pair-price", "c-default"): (16, 0, b"(ab|ac){2,4}"),
+    ("utf8", "--memfn=no-pair-price", "c-default"): (0, 0, None),
+    ("byte", "--memfn=no-pair-price", "c-vm"): (14, 0, b"[0-9]*aa[bc]"),
+    ("utf8", "--memfn=no-pair-price", "c-vm"): (0, 0, None),
     ("byte", "--memfn=no-fd-pres-g1", "c-default"): (859, 859, b"a+"),    # S3 re-pin (was 1271/1271, b"ab"); U3 flip re-pin 2026-12-15 (was 944/944): 278 movers, deny restores 278/278 (u3fdp_report.md)
     ("utf8", "--memfn=no-fd-pres-g1", "c-default"): (762, 762, b"a+"),    # S3 re-pin (was 1105/1105, b"ab"); U3 flip re-pin 2026-12-15 (was 873/873): 275 movers, deny restores 275/275 (u3fdp_report.md)
     ("byte", "--memfn=no-fd-pres-g1", "c-vm"): (0, 0, None),
@@ -4094,7 +4101,7 @@ IDENT_STREAMS = "c-default,c-vm,emit-ir,composition"
 IDENT_NOCOMP = "c-default,c-vm,emit-ir"
 IDENT_MEMFN = ("vrun-w32", "vrun-w16", "vrun-kb", "vrun-trim", "vrun-pad",
                "precheck-assign-byte", "fd-d1", "fd-pres-g1",
-               "fd-pres-pick", "lone-byte", "pres-set-lead",
+               "fd-pres-pick", "lone-byte", "pres-set-lead", "pair-price",
                "window-search", "window-skip",
                "run-verify-wide", "pres-ctx")  # R-38 Part D: a gate whose REF predates it skips it
 # EXEMPT from the DELIVER witness: the arm removes the composition artifacts
