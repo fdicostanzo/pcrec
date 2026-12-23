@@ -29475,3 +29475,8 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 
 - CORRECTION to the entry above: U7d is not "harness only". `pcrec --features all,bool-ops` compiles `A&B` and `A&~B` for any user on main today; the package is off by default and marked provisional. The ledger, the plan and the summary say so now.
 - Lane bool7e (D222): U7e, the pages and the provisional mark. The final spelling is asked of the owner before it lands (D214 item 2: "almost certain").
+
+### 2026-12-23 14:39, session 163: r313 on PAIR filed and ruled
+
+- No wrong answer; the switch gives main's C back over 6,411 patterns x 11 arms. F1: the price also chose WHICH run of bytes is stated, which bought nothing (277 drawn patterns, mean x1.005) and turned one pattern quadratic (12,000 to 49,000 instructions a byte at 4 to 16 KiB). Ruled out of that choice; the design sentence is struck. F2: in vector builds a pair is one search ([MEMFN-POSCOST], new note). Lane pairfix.
+- Asked of the owner (`pair-losses`): the two named cells above x1.65 by count.
