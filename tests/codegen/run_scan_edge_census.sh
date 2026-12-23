@@ -102,7 +102,7 @@ FLOOR=11
 # sweep that stopped reaching the edges, or a set rule that lost its sets
 # (the one-class rule measures 0 multi-class edges), still does.
 SET_FLOOR_U=685; SET_FLOOR_M=121
-WRITE_FLOOR=0
+WRITE_FLOOR=5200   # [K224] half of 10,444, the landing figure (2026-12-23)
 
 say()  { printf '%s\n' "$*"; }
 ok()   { pass=$((pass+1)); }
