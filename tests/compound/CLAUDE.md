@@ -44,9 +44,10 @@ the split client's `.rxt` corpus (G1) arrives with B4.
   implicit declaration, an over-wide one (a byte artifact's variables) as an
   unused static `<p>_valid_upto`.
 - **check_entry_answers.py** + **entry_answers_drv.c** — K184: the
-  artifacts of the `keep-next` and `export-next_n` requests LINK and answer
-  libpcre2's global iteration over tests/findall/cells.tsv's unflagged groups
-  (floors per request); check_entries.py reads only that they compile.
+  artifacts of the `keep-next`, `export-next_n` and `keep-next_n` requests
+  LINK and answer libpcre2's global iteration, every capture group, over
+  tests/findall/cells.tsv's unflagged groups (floors and a skip ceiling per
+  request); check_entries.py reads only that they compile.
 - **check_parts.py** — B1 (part mode and `CompPart`, compound.md §A.1,
   §A.5): the split client's F (P bounded to one attempt) and Q (written by
   hand until B2 derives it) of six pin-only witnesses, five parent arms
