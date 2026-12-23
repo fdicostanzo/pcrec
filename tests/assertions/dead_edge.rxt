@@ -1,8 +1,8 @@
 # tests/assertions/dead_edge.rxt -- a counted run of the scan loop whose
 # fall-through is DEAD (`a{0,3}[^a]?` after three `a`: no further `a` can go
 # on). The subjects FILL the run and pass it. In 0.1.0-beta the walk then
-# stepped from the dead state, a table read out of bounds: a crash, or by luck
-# the right answer. A plain build shows only some of these; the generated-code
+# stepped from the dead state, a table read out of bounds: a crash, a wrong
+# answer, or by luck the right one. A plain build shows only some of these; the generated-code
 # axes of `make asan` and `make ubsan` show the rest.
 #
 # 87 blocks: hand-written ones first, by the walk that holds the run, then
