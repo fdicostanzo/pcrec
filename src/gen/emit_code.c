@@ -435,15 +435,15 @@ static void code_segment(Ctx *cx, StrBuf *c, const Ast *a)
     }
 }
 
-/* One `code-header` line, unless an earlier one (of `seen`, `nseen`
- * pointers) included the same header: its `#line` (the file whose head
- * wrote it) and its `#include`. */
-static void code_header(StrBuf *c, const PcrecCodeHeader *h, const char *file,
-                        const PcrecCodeHeader **seen, int *nseen)
+/* One `code-header` line, unless an earlier one (its text in `seen`)
+ * included the same header: its `#line` (the file whose head wrote it) and its
+ * `#include`. */
+static void code_header(Ctx *cx, StrBuf *c, const PcrecCodeHeader *h,
+                        const char *file, PcrecNames *seen)
 {
-    for (int j = 0; j < *nseen; j++)
-        if (!strcmp(seen[j]->header, h->header)) return;
-    seen[(*nseen)++] = h;
+    const size_t had = seen->n;
+    pcrec_names_add(&cx->arena, seen, h->header, strlen(h->header), 0);
+    if (seen->n == had) return;
     const char *f = h->file ? h->file : file;
     if (h->line && f) code_line_dir(c, h->line, f);
     pcrec_sb_printf(c, "#include %s\n", h->header);
@@ -474,22 +474,17 @@ void pcrec_emit_code_block(Ctx *cx, StrBuf *c)
      * file that contributes a segment, in segment order: a file that
      * contributes code contributes its headers, under the same trust rule
      * as its code (the segment that brings them in passed it). */
-    int nall = nh;
-    for (int i = 1; i <= cx->ncallouts; i++)
-        nall += cx->callout_nodes[i]->u.callout->nheaders;
-    const PcrecCodeHeader **seen =
-        pcrec_arena_alloc(&cx->arena, (size_t)(nall + 1) * sizeof *seen);
-    int nseen = 0;
+    PcrecNames seen = { 0 };
     for (int i = 0; i < nh; i++)
-        code_header(c, &in->code_headers[i], in->code_file, seen, &nseen);
+        code_header(cx, c, &in->code_headers[i], in->code_file, &seen);
     for (int s = 1; s <= cx->ncodesegs; s++)
         for (int i = 1; i <= cx->ncallouts; i++) {
             const Ast *a = cx->callout_nodes[i];
             if (a->u.callout->bind != CO_CODE || a->u.callout->seg != s)
                 continue;
             for (int h = 0; h < a->u.callout->nheaders; h++)
-                code_header(c, &a->u.callout->headers[h], a->u.callout->file,
-                            seen, &nseen);
+                code_header(cx, c, &a->u.callout->headers[h],
+                            a->u.callout->file, &seen);
         }
     for (int s = 1; s <= cx->ncodesegs; s++)
         for (int i = 1; i <= cx->ncallouts; i++) {

@@ -511,7 +511,7 @@ extern const bool pcrec_arena_poison;
 void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);
 
 /* A string-keyed index, arena-owned: a key's bytes (borrowed, not
- * NUL-terminated) to one `size_t`. Open addressing over FNV-1a, at most half
+ * NUL-terminated) to one `size_t`. Open addressing over folded FNV-1a, at most half
  * full, so `get` and `add` cost O(key length) expected. Zero-initialised is
  * empty. Defined in src/parse/rxt_source.c. */
 typedef struct { const char *key; size_t len, val; } PcrecNameSlot;
@@ -5472,6 +5472,7 @@ struct Ctx {
      * a var-free compile nothing. */
     const char         **var_names;
     unsigned             n_vars;
+    PcrecNames           var_name_at;   /* a name -> its index in `var_names` */
     /* [VAR] THE DISTINCT EXPANSIONS, keyed by CANONICAL RENDERING, in
      * first-mention order — a SECOND table beside the names above, and the
      * two genuinely count different things rather than one fact twice.
@@ -5490,10 +5491,11 @@ struct Ctx {
      * ONCE when the expansion is interned and read by every later lookup:
      * re-rendering each earlier expansion per new one retained E(E+1)/2
      * scratch renders in the arena (review r96 COST-1). Same length and
-     * growth as `var_exps`. */
+     * growth as `var_exps`; `var_exp_at` maps a rendering to its index. */
     const VarExp       **var_exps;
     const char         **var_exp_keys;
     unsigned             n_var_exps;
+    PcrecNames           var_exp_at;
     /* [K60] docs/dev/known_issues.md, disposition (2) — set by `pcrec_ctx_nomem`
      * ONLY, before its `longjmp`, so `compile_driver`'s recovery point can
      * tell a genuine allocation failure from every other `pcrec_ctx_fail` arrival
@@ -8679,6 +8681,9 @@ typedef struct {
     const char *pin;
     const char *written;
     struct RxtSource *file;
+    /* A CONFIG row: the last config walk that took it (`RxtSource.cfg_walks`
+     * counts them; 0 is none). */
+    size_t      taken;
 } RxtRow;
 
 /* [DD-13b.W23.4] THE FOUR `#section` RECORD TYPES (format_design §2.24).
@@ -8809,6 +8814,7 @@ struct RxtSource {
      * prefixes. The parser adds a row when it names it. */
     PcrecNames  block_rows, config_rows, target_rows;
     PcrecNames  include_rows;   /* by the included file's real path */
+    size_t      cfg_walks;      /* `with` lists composed so far (`RxtRow.taken`) */
     /* [DD-13b.W23.4] the four `#section` arrays, growable exactly as `rows`
      * is (see `row_push`'s own shape) and arena-owned with it. */
     RxtProv    *provs;    size_t nprovs,    provcap;

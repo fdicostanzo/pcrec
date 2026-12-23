@@ -343,15 +343,23 @@ static Ast *rc_remap_caps(Ast *a, const int *map, int nmap)
  * reference (call or backref) actually reaches -- derived from the PendingRef
  * list, never a tree walk, since only the pending list distinguishes a
  * locally-resolved reference from a deferred one. */
-static void rc_mark_kept(const PendingRef *pend, bool *keep, int nmap)
+static void rc_mark_kept(Ctx *cx, const PendingRef *pend, bool *keep, int nmap)
 {
+    PcrecKeyMap marked = { 0 };   /* the shared member lists already in `keep` */
     for (const PendingRef *pr = pend; pr; pr = pr->next) {
         if (pr->deferred) continue;          /* a FILE reference: not local */
         if (pr->kind == PEND_CALL) {
             int t = pr->node->u.call.target;
             if (t > 0 && t < nmap) keep[t] = true;
         } else {
-            for (int i = 0; i < pr->node->u.bref.nrefs; i++) {
+            const int n = pr->node->u.bref.nrefs;
+            if (n > 1) {
+                void **m = pcrec_keymap_at(&cx->arena, &marked,
+                                           (uintptr_t)pr->node->u.bref.refs);
+                if (*m) continue;
+                *m = keep;                   /* any non-NULL value */
+            }
+            for (int i = 0; i < n; i++) {
                 int t = pr->node->u.bref.refs[i];
                 if (t > 0 && t < nmap) keep[t] = true;
             }
@@ -748,7 +756,7 @@ static void rc_assign(Composer *co, Bound *bd)
      * reach. Unchanged since the first version, and D89 addendum point 1
      * reaffirms it — a group-number reference within a pattern always works,
      * so an internally-referenced group is never erased. */
-    rc_mark_kept(bd->pend, keep, nmap);
+    rc_mark_kept(cx, bd->pend, keep, nmap);
 
     /* TIER 1, DELIVERED — and addendum 4(1) is why this is a PER-COMPOSITION
      * question rather than a per-definition one. An exported name survives
@@ -977,8 +985,7 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
      * In SOURCE ORDER within each list, and the caller's list before any
      * definition's, because the site order decides the slot order a caller
      * reads off `groups[]`. The lists are PREPENDED, so each is reversed
-     * into source order before it is walked — the same reason
-     * `br_name_run` sorts its own run rather than trusting the walk. */
+     * into source order before it is walked. */
     for (size_t li = 0; li <= co.nbound; li++) {
         PendingRef *list = li == 0 ? cx->pending_refs : co.bound[li - 1].pend;
         /* reversed into an array, not in place: three other passes read

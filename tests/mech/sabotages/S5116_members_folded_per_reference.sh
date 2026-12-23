@@ -8,7 +8,7 @@ SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/resource/run_resource_tests.sh|^walkwork_case possess .N references to a name|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (known) { f->acc = *known; f->i = f->a->u.bref.nrefs; }
+SAB_BEFORE='        if (known) { f->acc = known->first; f->i = known->n; }
 '
 SAB_AFTER='        (void)known;   /* SABOTAGE S5116 */
 '
