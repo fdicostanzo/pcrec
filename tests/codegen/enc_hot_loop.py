@@ -2,7 +2,7 @@
 """DD12a(i): no decision about the encoding is taken inside the emitted hot
 loop (D58, DD-12 (7)). Run by run_encoding_checks.sh, which reads the output.
 
-    enc_hot_loop.py PCREC ROOT BLOCKS.tsv MAX_BLOCKS ENTRIES.tsv WORKDIR PROCS
+    enc_hot_loop.py PCREC ROOT PATTERNS.b64 ENTRIES.tsv WORKDIR PROCS
 
 THE COMPARISON. Two artifacts of one pattern, `-e byte` and `-e utf8`, are
 compared as C text, comments dropped, after the encoding-owned regions are
@@ -49,8 +49,7 @@ import re
 import subprocess
 import sys
 
-PCREC, ROOT, BLOCKS, MAX_BLOCKS, ENTRIES, WORK, PROCS = (
-    sys.argv[1:8] if len(sys.argv) > 7 else [''] * 7)
+PCREC, ROOT, PATTERNS, ENTRIES, WORK, PROCS = sys.argv[1:7] if len(sys.argv) > 6 else [''] * 6
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'lib'))
 
 
@@ -604,14 +603,10 @@ def check_pattern(job):
 
 
 DENY_TAG = "\x01deny:"      # compiled under -fno-long-lookaround-dfa
-# Explicit witnesses: each named region and seam row is reached by one of these
-# whatever the slice holds.
-WITNESSES = ['a*', r'(?i)(?<=a)(b)\1x', r'(?<=a)(b)\1x', r'ab(c)\1x', '^${v}$',
-             r'(?i)(?<=ab)(b)\1x', '(?<=a{1,2})x', r'(*UCP)(?i)(a)\1x',
-             '(?<=a{1,2}|b)x', '(?<!a{1,2}|b)x', r'(*UCP)\b\w+\b',
-             DENY_TAG + '(?<=a{1,2}|b)x', DENY_TAG + '(?<!a{1,2}|b)x',
-             '(?:cat|bat)s', '(?:cat|bat)(?<=[cb]at|a{1,3}t)s', '(?m)^a', r'\b', '$',
-             'a(?C"two,consume")b', '[ab]*a[ab]{13}c?d?e?f?']
+# What no corpus pattern reaches: the backward decoder, and the byte rows of the
+# retried lookbehind under the denial. The seam floor names a row that loses its
+# last pattern; its witness goes here.
+WITNESSES = [r'(*UCP)\b\w+\b', DENY_TAG + '(?<=a{1,2}|b)x', DENY_TAG + '(?<!a{1,2}|b)x']
 
 
 def is_compound(text):
@@ -620,10 +615,7 @@ def is_compound(text):
 
 
 def main():
-    pats = [base64.b64decode(ln.split('\t', 1)[0]).decode('latin-1')
-            for ln in open(BLOCKS) if ln.strip()]
-    if int(MAX_BLOCKS):
-        pats = pats[:int(MAX_BLOCKS)]
+    pats = [base64.b64decode(ln).decode('latin-1') for ln in open(PATTERNS) if ln.strip()]
     pats = list(dict.fromkeys(pats + WITNESSES))
     os.makedirs(os.path.join(WORK, 'an'), exist_ok=True)
     analyses(os.path.join(WORK, 'an'))

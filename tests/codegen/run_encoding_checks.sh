@@ -36,7 +36,8 @@
 #         IDENTITY: an ASCII pattern's `utf8` engine body is byte-identical to
 #         its `byte` one, because the lowering is the identity below 0x7F — the
 #         structural face of §8.5's answer identity, and the thing that proves
-#         no encoding conditional reached the hot path. (ii) THE SECOND-BACKEND
+#         no encoding conditional reached the hot path. The comparison, and the
+#         rules that make a legitimate difference, are enc_hot_loop.py's. (ii) THE SECOND-BACKEND
 #         VALIDATION of D58's revisit-when names: the seam's ENTRIES TABLE
 #         interface is unchanged by the second backend — the four residual
 #         entries appear in a `utf8` artifact under the SAME signatures the
@@ -92,9 +93,10 @@ if [ ! -x "$PCREC" ]; then bad "pcrec not built: $PCREC"; finish; fi
 # block: the pattern, a features guess, and each subject, tab-separated and
 # byte-clean via base64 so a subject's own bytes cannot break the framing.
 # ---------------------------------------------------------------------------
-python3 - "$ROOT_DIR" "$ENC_MAX_BLOCKS" > "$WORKDIR/blocks.tsv" 2>"$WORKDIR/py.err" <<'PY'
+python3 - "$ROOT_DIR" "$ENC_MAX_BLOCKS" "$WORKDIR/patterns.b64" > "$WORKDIR/blocks.tsv" 2>"$WORKDIR/py.err" <<'PY'
 import sys, os, glob, base64
 root, maxb = sys.argv[1], int(sys.argv[2])
+allpats = open(sys.argv[3], "w")   # every ASCII block's pattern, whatever maxb: DD12a(i)
 sys.path.insert(0, os.path.join(root, "tests", "harness"))
 import verify_rxt as V
 
@@ -131,10 +133,11 @@ for path in files:
             excl_subj += 1
             return
         ascii_blocks += 1
+        b = base64.b64encode(cur_pat.encode("latin-1", "surrogateescape")).decode()
+        print(b, file=allpats)
         if maxb and emitted >= maxb:
             return
         emitted += 1
-        b = base64.b64encode(cur_pat.encode("latin-1", "surrogateescape")).decode()
         subs = ";".join(w + ":" + base64.b64encode(
             s.encode("latin-1", "surrogateescape")).decode() for (w, s) in cur_subj)
         print("\t".join([b, subs if subs else "-"]))
@@ -372,8 +375,9 @@ fi
 # tests/codegen/enc_hot_loop.py compares each shipped artifact's C text with
 # the other encoding's compile of the same pattern under the SAME byte rates;
 # its header carries the three rules that make a legitimate difference. No rule
-# is a list of patterns, so there is no manifest and no slice-only exemption:
-# the slice and the full sweep are held to the same bar. Source text, never
+# is a list of patterns, so there is no manifest. It always reads the WHOLE
+# corpus, whatever ENC_MAX_BLOCKS: it only compiles to C (about 35 s at 3
+# workers), and a slice is how 700 movers went unread. Source text, never
 # object bytes (K52), so darwin and linux read alike. How the check got here:
 # docs/dev/lanes/k50harvest_report.md.
 #
@@ -394,32 +398,33 @@ fi
 HL="$WORKDIR/dd12ai.out"
 hl() { sed -n "s/^$1=//p" "$HL"; }      # one counter of the comparison's output
 if ! PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT_DIR/tests/codegen/enc_hot_loop.py" "$PCREC" "$ROOT_DIR" \
-        "$WORKDIR/blocks.tsv" "$ENC_MAX_BLOCKS" "$WORKDIR/entries.tsv" "$WORKDIR/hl" "$ENC_PROCS" \
+        "$WORKDIR/patterns.b64" "$WORKDIR/entries.tsv" "$WORKDIR/hl" "$ENC_PROCS" \
         > "$HL" 2>"$WORKDIR/dd12ai.err"; then
     # EXTRACT-FAIL prints to stdout, a traceback to stderr: show both.
     bad "DD12a(i) the comparison itself failed to run: $(grep -h '^EXTRACT-FAIL' "$HL" | head -3) $(tail -3 "$WORKDIR/dd12ai.err")"
 else
     [ -n "${ENC_HOT_LOOP_OUT:-}" ] && cp "$HL" "$ENC_HOT_LOOP_OUT"
-    echo "  DD12a(i) patterns: $(hl PATTERNS) (byte-only $(hl BYTEONLY), compound $(hl COMPOUND)) — compared $(hl STRICT), wider alphabet $(hl WIDENS) (of whose pairs $(hl WIDENS_DIFFER) differ)"
+    echo "  DD12a(i) patterns: $(hl PATTERNS) compared $(hl STRICT); exempt: wider alphabet $(hl WIDENS) ($(hl WIDENS_DIFFER) pairs differ), byte-only $(hl BYTEONLY), compound $(hl COMPOUND)"
     echo "  DD12a(i) pairs: $(hl RATED) at the shipped rates, $(hl UNRATED) at uniform rates ($(hl NOHANDOFF) of them settled with no handoff on either side)"
     echo "  DD12a(i) start-gate pairs: $(hl GATE_DATA) differ in table data only, $(hl GATE_FORM) also in table form ($(hl NO_ORACLE) unjudged by libpcre2; byte vocabulary $(hl VOCAB) lines)"
     sed -n 's/^EXCISED /    EXCISED /p' "$HL"
     hl_bad=0
-    # floors: a population that collapsed certifies nothing (K35)
+    # floors: a population that collapsed certifies nothing (K35). Measured
+    # 2026-12-23: 4964 4361 603 4964 789 115 264 69 7831 16.
     while read -r k floor; do
         v="$(hl "$k")"
         [ "${v:-0}" -ge "$floor" ] && continue
         bad "DD12a(i) $k is ${v:-missing}, floor $floor — the population it counts collapsed"; hl_bad=1
     done <<'FLOORS'
-PATTERNS 200
-STRICT 150
-WIDENS 1
-RATED 200
-UNRATED 20
-NOHANDOFF 1
-GATE_DATA 1
-GATE_FORM 1
-VOCAB 1000
+PATTERNS 4500
+STRICT 4000
+WIDENS 400
+RATED 4500
+UNRATED 500
+NOHANDOFF 50
+GATE_DATA 150
+GATE_FORM 30
+VOCAB 5000
 ENTRYROWS 15
 FLOORS
     if [ "$(hl ENTRYROWS)" != "$(hl REACHED)" ]; then
