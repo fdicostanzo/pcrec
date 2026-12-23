@@ -3085,6 +3085,14 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: K195 (its witness; this cures the witness, not the class); [LA-TRIM] (the same cut at the end of a lookahead, greedy too); [ENG-CUT]
   THE INVESTIGATION (owner): every pattern the rule could apply to, in the test corpus and the bench patterns. Count the direct shape (a rough search finds 9 lines of the test corpus, all written to test atomic groups), and the shapes that reach it: possessive spellings, a lazy repeat last in a branch or a nested group, a group whose body has captures, the end of a lookahead or lookbehind. Per shape: is the cut exact (PCRE2), and what does it buy?
   One rule with [LA-TRIM]: nothing after the repeat can ask it for more, so it runs its minimum. In an atomic group that holds for a LAZY repeat only (a greedy one takes its maximum); in a lookahead for both. A row in the existing simplification table, not a new mechanism.
+- [LINE-START-LOCATE] STATE:not-started — `(?m)^X` is searched as `(?<=\n)X` already is, plus the start of the subject
+  filed: 2026-12-22 main, from the owner's remark on `(?m)^a`
+  status (2026-12-22): not started; UNSCHEDULED (D212 add. 1 holds new optimizations)
+  next: starts on the owner's word; no row-specific trigger recorded
+  refs: [START-D1] (the same loop read as a start byte); [DD-11] (`(?m)^` as its lookbehind definition); D221 (KEEP); D221's timing cell `(?m)^a` on `c-late4k`
+  His words: "couldn't this then be a search for "a" then check behind to see if line break? We do those". `(?<=\n)X` goes through the general choice: search the rarer of the newline and X's bytes, check the other beside the hit. `(?m)^X` keeps `emit_attempt`'s own older loop: always a `memchr` for the newline, one attempt a line. The only difference in meaning is the start of the subject, which also counts.
+  Measured on main 746bd3db9, instructions a pass, `(?m)^` against `(?<=\n)`: 1 MiB of prose, `a` 455 k / 339 k, `q` 453 k / 140 k; 64 KiB of `b\n`, `a` 1.90 M / 1.12 M, `q` 6.2 k both; 4 KiB of spaces then `\na`, `a` 620 / 593. On KEEP's branch the last cell is 1,038 / 593 and the `b\n` text 6.2 k / 1.12 M: the general choice avoids KEEP's worst cell but does not stop early on a text without the `a`.
+  General form: every one-character look-behind anchor at the front (`(?m)^`, `\b` before a word character, a class lookbehind) states "position 0 or the byte before is in S" to the one locate choice; `emit_attempt`'s loop goes.
 - [LB-START] STATE:not-started — a fixed-text lookbehind finds the match start without a reverse machine
   filed: 2026-12-07 Frank ("File it. But reverse pass: scan back for the \"a\"?")
   status (2026-12-07): STUDIED (lbstudy, docs/dev/lookaround_census/lbstudy/report.md): four fact-level classes FA/LIT, STOP, ENDDROP (0 wrong vs libpcre2, each clause shown necessary), SPLIT (thin), FLOAT (none); none built.
