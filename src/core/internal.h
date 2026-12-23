@@ -8683,11 +8683,26 @@ typedef struct {
     const char         *prov_source, *prov_bytes, *prov_fidelity;
 } RxtFindBlock;
 
+/* A string-keyed index, arena-owned: a key's bytes (borrowed, not
+ * NUL-terminated) to one `size_t`. Open addressing over FNV-1a, at most half
+ * full, so `get` and `add` cost O(key length) expected. Zero-initialised is
+ * empty. Defined in src/parse/rxt_source.c. */
+typedef struct { const char *key; size_t len, val; } PcrecNameSlot;
+typedef struct { PcrecNameSlot *slot; size_t cap, n; } PcrecNames;
+/* The value under `key`, or SIZE_MAX. */
+size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len);
+/* Inserts `val` unless `key` is present; returns the value now stored. */
+size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
+                       size_t val);
+
 typedef struct RxtSource RxtSource;
 struct RxtSource {
     const char *path;
     RxtRow     *rows;
     size_t      nrows, rowcap;
+    /* Row index by name, one namespace each: named blocks, `config`s, target
+     * prefixes. The parser adds a row when it names it. */
+    PcrecNames  block_rows, config_rows, target_rows;
     /* [DD-13b.W23.4] the four `#section` arrays, growable exactly as `rows`
      * is (see `row_push`'s own shape) and arena-owned with it. */
     RxtProv    *provs;    size_t nprovs,    provcap;
@@ -8863,6 +8878,12 @@ const RxtSource *pcrec_rxt_frag_by_real(const RxtSource *src,
 typedef struct RxtDefs {
     const RxtDef *v;
     size_t        n;
+    /* A call's identifier (a definition's name through
+     * `pcrec_rxt_prefix_from_name`) to the FIRST index in `v` deriving it;
+     * `next_same[i]` is the next index deriving the same one as `v[i]`, or
+     * SIZE_MAX. Built once, when the closure is. */
+    PcrecNames    by_ident;
+    size_t       *next_same;
     /* [INLINE-C] stage 3 the closure's reach graph (includes and libs),
      * verified at resolve: what the code port asks whether a definition's
      * file is reached through pins only. */
