@@ -1703,7 +1703,7 @@ CLASHD="$WORKDIR/clash"; mkdir -p "$CLASHD"
 printf 'target x = d\ntarget y = d\n\npattern a\nname d\n' > "$CLASHD/a.rxt"
 printf 'target y = d\n\npattern a\nname d\n' > "$CLASHD/b.rxt"
 printf 'target x = d\n\npattern a\nname d\n' > "$CLASHD/c.rxt"
-clash_got="$("$PCREC" -o "$CLASHD" "$CLASHD/a.rxt" "$CLASHD/a.rxt" "$CLASHD/b.rxt" "$CLASHD/c.rxt" 2>&1)" || :
+clash_got="$("$ROOT_DIR/scripts/watchdog" -l clash -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -o "$CLASHD" "$CLASHD/a.rxt" "$CLASHD/a.rxt" "$CLASHD/b.rxt" "$CLASHD/c.rxt" 2>&1)" || :
 if [ "$clash_got" = "pcrec: target prefix 'x' is declared in both $CLASHD/a.rxt and $CLASHD/c.rxt" ]; then
     ok "[K220] the prefix clash named is the earliest target's, and one file given twice is none"
 else
