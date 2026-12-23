@@ -51,3 +51,15 @@ Looked for the worst beyond the brief: ten more N from 180 to 400, `(?:a(?=(?:a{
 | the same with the byte dropped from the key; its low bit; its high bit | 9, 8 and 1 wrong answers |
 | rows through the mech runner: S5073, S5074, S5075, S5048, S3816, S4901, S4902 | 7 of 7 DETECTED |
 | `make strict`, test-bool-ops (and its script run directly), test-resource, test-registry, test-cpset-structure, test-gentimeout, test-doc-lint, test-spec-history, test-cloud-population, test-core | rc 0 |
+| `regen_pins.py --base main`, then test-rxtsource | +1 file, +3 blocks, +79 lines; census and floors lost 0; rc 0 |
+
+regen_pins exits 1 with 11 "LOST pattern" names in tests/altcls/altnf_rules.rxt and tests/utf8/fold.rxt. None is a loss: main gained those patterns after this branch left it (merge base 0a1ce4af2) and this branch touches neither file.
+The D3 pins lost no member, so nothing was accepted. At the landing the counts move again with main's own files.
+
+## STATE AT HANDOFF
+
+- Rulings file: empty at every step.
+- OWED, in the cloud on the commit named in the handback: `test`, `recidentity`, and `mechrows` for S5073, S5074, S5075, S5048, S3816, S4901, S4902.
+- Not done: no full `make test` here (the brief forbids it); `span_check full` was not run again, only its slice.
+- For main to judge: the 1.094 in memory. An edit costs about eight cells for the two its key counts, which is where it comes from; counting them all would shrink the free part below the 32,768 edits of today.
+- docs/summary/search_kit.md drifts, not by this lane.
