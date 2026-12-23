@@ -60,9 +60,11 @@ Identity against 8c3357f6c, exit code, stdout, stderr and files:
 | generated .rxt sources with shared names, definitions, `unique-by`, `code-header` and vocabulary lines, right and wrong ones | 4,500 (864 build, the rest are refused with the same text) | 0 |
 | the tree's 497 .rxt and .rxtin files, and the 7 registry listings | 504 | 0 |
 
-@@MECH@@
-@@SUITES@@
+- Sabotage, each row run once through the matrix: S5057, S5112, S5116 and S5136 to S5143, 11 of 11 DETECTED. The failing line of the eight new rows was read as well: S5136 and S5142 fail on their step counts (516,517 steps for 4,007 states; 90,300 to 360,600), S5137 on three answers of `duprefs`, S5138 and S5143 on 107 and 56 of the 246 cases, S5139 and S5140 on the pair of files named, S5141 on the line named.
+- Suites, rc 0: `make strict`, test-definitions, test-code, test-core, test-possessify, test-backrefs, test-recursion, test-cpset-structure, test-registry, test-alloc, test-codegen, test-findings, test-claudemd-size, test-resource, and after the pins test-rxtsource, test-startset, test-doc-lint, test-spec-history, test-cloud-population, test-definitions, test-backrefs, test-memfn. test-rxtsource was red once before the pins, on the counts of the new file and nothing else.
+- Pins: one file, 26 patterns and 246 cases more; no census member lost or gained; startset +40 rows.
+- The DFA axis on the new file: 100 documented refusals, 0 undocumented. The anchor check of the sabotage rows is green.
 
 ## STATE AT HANDOFF
 
-@@STATE@@
+Branch lane/slowfix on 8c3357f6c, clean, not pushed to main. Not done: F7, `--list-callouts` and the measurement reader (K223); F13 to F15 are the manager's rulings and were not in the brief. The cloud runs dispatched last are named in the message to main.
