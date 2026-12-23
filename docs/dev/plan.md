@@ -1749,6 +1749,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: after [INLINE-C] stage 2 merges: build the `(?{ ... })` spelling ONCE, on the generated cscan matcher (Frank 2026-10-27: no throw-away hand-written scanner; stage 2 ships the tagged (?C`c:`) spelling only); cscan.rxt is its table; decision entry for the bootstrapping rule.
   refs: [INLINE-C]; docs/design/inline_c/inline_c.md §2.3; the corpus pattern from lane scandog
   Bootstrapping: the generated .c is COMMITTED and refreshed by a make gen-* target (third_party tables are the precedent); a check fails when the committed file differs from a fresh generation; the first build never needs a working pcrec.
+- [MECH-SCORE-REST] STATE:not-started — what review r314 left of the sabotage matrix's scoring
+  filed: 2026-12-23 session 163 (r314 F5, F11, F14, ROWS-5, ROWS-9)
+  status (2026-12-23): filed; the repairs themselves are lane armbasefix's. Left: one inert comment edit per arm and file it is used on; three two-site rows beside S150-S152 (no net holds the answer); two lints accept too much; no arm checks the table stamp's value; one ASCII check needs GNU grep
+  trigger: a new arm, or a row whose file is new to its arm
+  refs: docs/dev/reviews/2026-12-23-r314-armbase-code.md; tests/mech/run_sabotage_matrix.sh
 - [TMP-PRUNE-AGE] STATE:not-started — scratch data is lost after 3 days by the temp-root prune
   filed: 2026-11-03 file1103 (session 128 carry-over)
   status (2026-11-03): filed; the 3-day default (PCREC_TMP_PRUNE_DAYS) is labelled UNMEASURED in scripts/tmpdir.sh; nobody measured how long a legitimate run keeps scratch.
