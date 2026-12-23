@@ -582,9 +582,12 @@ void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);
 
 /* `cx` is the owning compile, or NULL — and unlike Arena, NULL is a REAL case
  * here: src/dump/syntax_dump.c builds `--features`/syntax-query text in bare
- * `StrBuf sb = {0}` locals that belong to no compile and have no pcrec_error to
- * fill, so an allocation failure there has nowhere to be reported and keeps the
- * abort. Attaching a Ctx is what upgrades a buffer from "abort" to "diagnose". */
+ * `StrBuf sb = {0}` locals that belong to no compile. An allocation failure in
+ * such a DETACHED buffer is STICKY (`oom`, K99): the appends after it write
+ * nothing and `pcrec_sb_take` returns NULL, so its owner tests the taken text
+ * and nothing before it, and never ends the caller's process. A text built
+ * from another buffer's carries the failure along (`pcrec_sb_splice`,
+ * `pcrec_sb_carry_oom`); a buffer read without a take is asked for its `oom`. */
 /* [EMIT-VERB] (D112, D108) THE COMMENT GATE'S THREE FIELDS — the RENDER-time
  * decision `-fno-comments` is. The walk still emits every comment EVENT it
  * always did (the emitters are unchanged in what they SAY); this buffer
@@ -624,6 +627,7 @@ typedef struct { size_t total, prose, tables; } PcrecEmitSize;
 typedef struct {
     char *p; size_t len, cap; Ctx *cx;
     Arena *ar;
+    bool     oom;   /* K99: a detached buffer's sticky allocation failure */
     bool     cmt_drop;
     unsigned cmt_depth;
     unsigned cmt_mute_depth;   /* 0 = not muted; else the muting region's depth */
@@ -922,7 +926,15 @@ void  pcrec_sb_printf(StrBuf *sb, const char *fmt, ...)
       __attribute__((format(printf, 2, 3)));
 void  pcrec_sb_vprintf(StrBuf *sb, const char *fmt, va_list ap)
       __attribute__((format(printf, 2, 0)));
-char *pcrec_sb_take(StrBuf *sb);                /* transfer ownership, resets sb */
+char *pcrec_sb_take(StrBuf *sb);                /* transfer ownership, resets sb; NULL: out of memory */
+/* What a listing that ran out of memory says, in `err` or on the CLI. */
+#define PCREC_LISTING_NOMEM "out of memory building this listing"
+char *pcrec_sb_take_err(StrBuf *sb, pcrec_error *err);   /* NULL fills `err` */
+/* An allocation failure met while `sb`'s text was being built, by `sb` or by
+ * something it renders: diagnosed (no return) with a Ctx, else `StrBuf.oom`. */
+void  pcrec_sb_nomem(StrBuf *sb);
+/* Fails `dst` where `src` failed (`StrBuf.oom`). */
+void  pcrec_sb_carry_oom(StrBuf *dst, const StrBuf *src);
 void  pcrec_sb_free(StrBuf *sb);
 /* [ARENA-SCOPES] R1 (D-6) Moves `src`'s text storage into `dst`, frees
  * `dst`'s old storage and leaves `src` empty: a whole-artifact rewrite built
@@ -6036,12 +6048,14 @@ typedef enum {
  * own well-formed `syntax` produced neither a clean answer nor the
  * enabled-but-unbuilt refusal shape — a registry defect, never a status,
  * which tests/registry/registry_check.c asserts never happens rather than
- * silently rendering. */
+ * silently rendering. PCREC_BUILT_NOMEM is no answer at all: the probe ran out
+ * of memory, and a listing that asks is refused, never printed without it. */
 typedef enum {
     PCREC_BUILT_NA = 0,
     PCREC_BUILT_YES,
     PCREC_BUILT_NO,
-    PCREC_BUILT_DEFECT
+    PCREC_BUILT_DEFECT,
+    PCREC_BUILT_NOMEM
 } PcrecBuiltStatus;
 
 /* The stable substring both ext.c's UNBUILT macro (which renders it) and
@@ -10752,18 +10766,21 @@ typedef struct {
 } PcrecSubstOptions;
 
 /* Emits the subst artifact for `t` (src/gen/emit_subst.c): `out->c_src`, and
- * `out->h_src` when a header is named, both malloc'd. */
-void pcrec_emit_subst(const char *tmpl, size_t len, const SubstTmpl *t,
+ * `out->h_src` when a header is named, both malloc'd; false, `out` empty,
+ * when one of its texts ran out of memory. */
+bool pcrec_emit_subst(const char *tmpl, size_t len, const SubstTmpl *t,
                       const PcrecSubstOptions *o, pcrec_output *out);
 
 /* [M4-SUBST] THE SUPPORT UNIT (src/gen/emit_subst.c, docs/spec/subst_api.md
- * §10): its whole text, malloc'd; it depends on the pcrec build alone. */
+ * §10): its whole text, malloc'd, NULL out of memory; it depends on the pcrec
+ * build alone. */
 char *pcrec_emit_support(void);
 
 /* THE SUBSTITUTION-TEMPLATE COMPILER (src/core/compile.c): parse, then
  * emit. Returns 0, or -1 with `err` filled. The only caller is the CLI until
  * [IFACE-PUSH] gives the template a library entry; there is no `Ctx` on this
- * path, so out of memory aborts (an `Arena`/`StrBuf` with no `.cx`). */
+ * path, so a detached `StrBuf` that runs out of memory is a diagnosed refusal
+ * (K99) and a detached `Arena` still aborts. */
 int pcrec_subst_compile(const char *tmpl, size_t len, const PcrecSubstOptions *o,
                         pcrec_output *out, pcrec_error *err);
 /* True iff `p` is a prefix `pcrec_compile` accepts (a C identifier within

@@ -4388,16 +4388,11 @@ static const char *lib_chain_text(Arena *a, const char *own,
                                   const char *const *dirs, size_t ndirs)
 {
     (void)own;
-    StrBuf sb = { 0 };
+    StrBuf sb = pcrec_sb_scratch(a);
     pcrec_sb_puts(&sb, "the source's own directory");
     for (size_t i = 0; i < ndirs; i++) pcrec_sb_printf(&sb, ", '%s'", dirs[i]);
     if (!ndirs) pcrec_sb_puts(&sb, " (no --lib-path)");
-    char *heap = pcrec_sb_take(&sb);
-    size_t n = strlen(heap) + 1;
-    char *out = pcrec_arena_alloc(a, n);
-    memcpy(out, heap, n);
-    free(heap);
-    return out;
+    return sb.p;
 }
 
 /* The resolver's allocator: the source's arena. */

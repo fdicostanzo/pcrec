@@ -3995,15 +3995,20 @@ static void emit_entry_decls(Ctx *cx, StrBuf *sb, const GenNames *g,
      * twin alone where the rule twins it); an EXPORTED twin's static
      * declaration rides the static half, inside a scaffold bracket, so every
      * call the artifact makes ahead of its definition has it (the `.c` only:
-     * the header declares no static). */
-#define ENTRY_DECL(E, CALL)                                                  \
+     * the header declares no static).
+     * K184: a SCAFFOLD entry's declaration (`SCAF`: the iterator's) is
+     * bracketed HERE, storage word included, because a bracket opens at a
+     * line start only; the entry's own emitter opens none. */
+#define ENTRY_DECL(E, SCAF, CALL)                                            \
     do {                                                                     \
         PcrecLinkage l_ = pcrec_entry_linkage(cx, (E));                      \
         bool twin = l_ == PCREC_LINK_STATIC;                                 \
         if (l_ == PCREC_LINK_EXPORTED ? exported                             \
             : l_ == PCREC_LINK_STATIC && kept) {                             \
+            if (SCAF) pcrec_sb_scaffold_open(sb);                            \
             if (l_ == PCREC_LINK_STATIC) pcrec_sb_puts(sb, "static ");       \
             CALL;                                                            \
+            if (SCAF) pcrec_sb_scaffold_close(sb);                           \
         }                                                                    \
         if (kept && pcrec_entry_forwarded(cx, (E))) {                        \
             twin = true;                                                     \
@@ -4013,15 +4018,15 @@ static void emit_entry_decls(Ctx *cx, StrBuf *sb, const GenNames *g,
             pcrec_sb_scaffold_close(sb);                                     \
         }                                                                    \
     } while (0)
-    ENTRY_DECL(PCREC_ENTRY_SEARCH,        emit_search_decl(sb, cx, twin));
-    ENTRY_DECL(PCREC_ENTRY_MATCH,         emit_match_decl(sb, cx, twin));
-    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS,    emit_match_caps_decl(sb, cx, twin));
-    ENTRY_DECL(PCREC_ENTRY_INFO,          (void)twin; emit_info_decl(sb, g->infoname));
-    ENTRY_DECL(PCREC_ENTRY_SEARCH_IN,     emit_search_in_decl(sb, cx, twin, p));
-    ENTRY_DECL(PCREC_ENTRY_MATCH_IN,      emit_match_in_decl(sb, cx, twin, p));
-    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS_IN, emit_match_caps_in_decl(sb, cx, twin, p));
-    ENTRY_DECL(PCREC_ENTRY_NEXT,          pcrec_emit_next_decl(sb, cx, false, twin));
-    ENTRY_DECL(PCREC_ENTRY_NEXT_N,        pcrec_emit_next_decl(sb, cx, true, twin));
+    ENTRY_DECL(PCREC_ENTRY_SEARCH,        false, emit_search_decl(sb, cx, twin));
+    ENTRY_DECL(PCREC_ENTRY_MATCH,         false, emit_match_decl(sb, cx, twin));
+    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS,    false, emit_match_caps_decl(sb, cx, twin));
+    ENTRY_DECL(PCREC_ENTRY_INFO,          false, (void)twin; emit_info_decl(sb, g->infoname));
+    ENTRY_DECL(PCREC_ENTRY_SEARCH_IN,     false, emit_search_in_decl(sb, cx, twin, p));
+    ENTRY_DECL(PCREC_ENTRY_MATCH_IN,      false, emit_match_in_decl(sb, cx, twin, p));
+    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS_IN, false, emit_match_caps_in_decl(sb, cx, twin, p));
+    ENTRY_DECL(PCREC_ENTRY_NEXT,          true,  pcrec_emit_next_decl(sb, cx, false, twin));
+    ENTRY_DECL(PCREC_ENTRY_NEXT_N,        true,  pcrec_emit_next_decl(sb, cx, true, twin));
 #undef ENTRY_DECL
 }
 

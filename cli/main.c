@@ -72,6 +72,16 @@ static int cli_err(const char *fmt, ...)
     return 1;
 }
 
+/* Writes a listing the library built to stdout and frees it. NULL is a
+ * listing that ran out of memory (K99): diagnosed. Returns the exit code. */
+static int cli_print_listing(char *text)
+{
+    if (!text) return cli_err("%s", PCREC_LISTING_NOMEM);
+    fputs(text, stdout);
+    free(text);
+    return 0;
+}
+
 #ifdef PCREC_HARNESS
 /* [MEMFN] R17-b' B1 (r17b_prime.md §1.6 [rev3 B6], §3.1): THE HARNESS'S SET
  * READER, the test build's `--harness=measures=FILE` lever until [MEASURE-SET]
@@ -2587,6 +2597,8 @@ static int compile_sources(const CliState *cli)
         hpaths[i] = hpath;
         ncompiled = i + 1;
     }
+    if (rc == 0 && lrows.oom)
+        rc = cli_err("%s", PCREC_LISTING_NOMEM);
     if (rc == 0 && listing) {
         fputs(pcrec_list_callouts_header(), stdout);
         if (lrows.p) fputs(lrows.p, stdout);
@@ -2738,6 +2750,7 @@ static int cli_emit_support(const CliState *st, const char *unadmitted)
         return 1;
     }
     char *text = pcrec_emit_support();
+    if (!text) return cli_print_listing(NULL);
     int rc = 0;
     if (!st->outpath || !strcmp(st->outpath, "-")) {
         fputs(text, stdout);
@@ -3193,10 +3206,9 @@ static int cli_dispatch(CliState st)
             return 1;
         }
         char *text = pcrec_rxt_source_tsv(src);
-        fputs(text, stdout);
-        free(text);
+        int lrc = cli_print_listing(text);
         pcrec_rxt_source_free(src);
-        return 0;
+        return lrc;
     }
 
     /* --probe-ask drives ONE doorway call and reports the cursor — the
@@ -3419,13 +3431,11 @@ static int cli_dispatch(CliState st)
         else
             v = pcrec_find_list_file(st.list_analysis, st.libdirs,
                                      st.opt.analysis, &lerr);
-        if (!v) {
+        if (!v && lerr.msg[0]) {
             cli_err("%s", lerr.msg);
             return 1;
         }
-        fputs(v, stdout);
-        free(v);
-        return 0;
+        return cli_print_listing(v);
     }
 
     /* [MEASURE-SET] M0 THE MEASUREMENT-SET LISTINGS (docs/spec/measures.md
@@ -3510,48 +3520,24 @@ static int cli_dispatch(CliState st)
                             "--list-definitions and --explain only");
             return 1;
         }
-        if (list_verbs) {
-            char *v = pcrec_syntax_verbs();
-            fputs(v, stdout);
-            free(v);
-            return 0;
-        }
-        if (list_families) {
-            char *v = pcrec_syntax_families();
-            fputs(v, stdout);
-            free(v);
-            return 0;
-        }
-        if (list_axes) {
-            char *v = pcrec_axes_tsv();
-            fputs(v, stdout);
-            free(v);
-            return 0;
-        }
-        if (list_cpu_targets) {
-            char *v = pcrec_cpu_targets_tsv();
-            fputs(v, stdout);
-            free(v);
-            return 0;
-        }
-        if (list_limits) {
-            char *v = pcrec_limits_tsv();
-            fputs(v, stdout);
-            free(v);
-            return 0;
-        }
+        if (list_verbs)
+            return cli_print_listing(pcrec_syntax_verbs());
+        if (list_families)
+            return cli_print_listing(pcrec_syntax_families());
+        if (list_axes)
+            return cli_print_listing(pcrec_axes_tsv());
+        if (list_cpu_targets)
+            return cli_print_listing(pcrec_cpu_targets_tsv());
+        if (list_limits)
+            return cli_print_listing(pcrec_limits_tsv());
         /* [DD-13b.W23.1] --list-schema joins --list-axes'/--list-limits'
          * no-flavour reason rather than a new one: it reports what THIS
          * BUILD's own `rxt_schema.def` says about the `.rxt` FORMAT, which
          * has no flavour axis at all — a flavour is a PATTERN-syntax
          * dialect (SR-7), and the file format that carries a pattern is
          * the same file format whichever dialect the pattern is in. */
-        if (list_schema) {
-            char *v = pcrec_rxt_schema_tsv();
-            fputs(v, stdout);
-            free(v);
-            return 0;
-        }
+        if (list_schema)
+            return cli_print_listing(pcrec_rxt_schema_tsv());
         unsigned fl = 0;
         if (flavour && !(fl = pcrec_flavour_by_name(flavour))) {
             /* [REVW.4] wave 4: the name comes from the same table
@@ -3566,12 +3552,8 @@ static int cli_dispatch(CliState st)
                             "more arrive with SR-7)", flavour, flavs);
             return 1;
         }
-        if (list_definitions) {
-            char *v = pcrec_definitions_tsv(fl);
-            fputs(v, stdout);
-            free(v);
-            return 0;
-        }
+        if (list_definitions)
+            return cli_print_listing(pcrec_definitions_tsv(fl));
         int ndissent = 0;
         pcrec_error eerr = { .msg = { 0 }, .pos = 0 };
         char *text = list_syntax ? pcrec_syntax_tsv(fl)
@@ -3586,8 +3568,9 @@ static int cli_dispatch(CliState st)
                     eerr.msg, eerr.pos);
             return 1;
         }
+        if (!text && list_syntax) return cli_print_listing(NULL);
         if (!text) {
-            /* --explain only; the TSV always has rows */
+            /* --explain only: nothing matched */
             cli_err("no construct matches '%s' — it is either "
                             "base syntax or not a construct pcrec knows",
                     explain);

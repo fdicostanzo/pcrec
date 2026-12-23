@@ -53,6 +53,10 @@
  *       failing allocation INSIDE a forced fact derivation — its own
  *       property (rc 0 + one `decline:force-failed` row), its own driver
  *       `w5_run()`; see the [W5] block above `main`
+ *       (and, since K99, every trial after the loop is diagnosed too)
+ *   W10 [K99] THE LISTINGS built outside a compile, the two public ones and
+ *       the internal ones the CLI prints: NULL or the whole text, never a
+ *       signal, never a short text; `w10_run()`
  *   W6  the COMPOUND WALK: nested part compiles whose heap results the
  *       arena owns ("^abc|x+$"; [K155], its row's comment)
  *   W7  [ARENA-SCOPES] THE ARENA WINDOW, over each of W1-W4 and W6: a second
@@ -167,6 +171,7 @@
 #include <stdarg.h>
 #include <unistd.h>
 #include <malloc.h>
+#include <signal.h>
 #include <sys/wait.h>
 
 /* core/internal.h (not just pcrec.h): pcrec_enabled_set_spec, the W3
@@ -1176,7 +1181,7 @@ static void w5_run_row(void)
 
     long long lo = d > W5_MARGIN ? d - W5_MARGIN : 1;
     long long n_in = 0, in_bad = 0, margin_bad = 0, post_total = 0, post_sig = 0,
-              post_diag = 0, post_other = 0, post_forcefail = 0;
+              post_other = 0, post_forcefail = 0;
     for (long long n = lo; n <= k_emit; n++) {
         char site[96];
         int code = w5_trial(n, site, sizeof site, NULL);
@@ -1203,20 +1208,23 @@ static void w5_run_row(void)
         } else {
             post_total++;
             if (code >= 100) post_sig++;
-            else if (code == 22) post_diag++;
             else if (code == 20) post_forcefail++;
-            else post_other++;
+            else if (code != 22) post_other++;
         }
     }
     if (post_forcefail)
         bad("%s: %lld post-loop trial(s) showed a force-failed row -- a failure outside the loop must never be reported as a forced ask's", nm, post_forcefail);
+    /* [K99] the listing's own rendering, after the loop: its buffers belong
+     * to no compile, and until K99 9 of these 11 trials aborted. */
+    if (post_sig || post_other || post_total < 1)
+        bad("%s: of the %lld post-loop (render-prefix + listing-rendering) trials, %lld were killed by a signal and %lld misbehaved -- expected NULL and a message on every one",
+            nm, post_total, post_sig, post_other);
+    else
+        ok("%s: every one of the %lld post-loop (render-prefix + listing-rendering) trials was diagnosed",
+           nm, post_total);
     if (!in_bad && !margin_bad && !post_forcefail && n_in >= W5_MIN_INLOOP)
         ok("%s: of %lld in-loop forced allocation failure(s) (calls %lld..%lld of %lld, pattern '%s'), every one answered rc 0 with exactly one `decline:force-failed` row; %lld pre-loop margin trials diagnosed",
            nm, n_in, d, d + L - 1, k_emit, w5_pattern, (long long)(d - lo));
-    /* Reported, not asserted (the property above): the listing's own row
-     * rendering, after the loop. */
-    printf("NOTE: %s: the %lld post-loop (render-prefix + listing-rendering) trials: %lld diagnosed, %lld killed by a signal, %lld other -- not asserted by W5\n",
-           nm, post_total, post_diag, post_sig, post_other);
 }
 
 /* Row `eol`: the population is the sub-parse's arena allocations in a
@@ -1263,6 +1271,146 @@ static void w5_eol_run(void)
            nm, n_sub, w5_pattern);
     sub_only = 0;
     arena_fail_at = 0;
+}
+
+/* [K99] W10: THE LISTINGS. Every text the library builds OUTSIDE a compile,
+ * by a buffer no compile owns: the two public ones (lib/pcrec.h) and the
+ * internal ones the CLI prints. Each allocation of each is failed in turn, in
+ * a child: the answer is NULL (with a message where the entry has a
+ * `pcrec_error`) or the whole text, never a signal and never a short text.
+ *
+ * `arena` marks a listing that also allocates from an arena with no compile
+ * (`Arena.cx` NULL), whose own failure still aborts: core/arena.c's block
+ * malloc is the one site a signal is accepted at there, counted and printed;
+ * a listing without the mark accepts none, and one with it must still reach
+ * such a site (else the mark is stale). */
+static pcrec_error w10_err;
+static int w10_dissent;
+static RxtSource *w10_src;
+static char *w10_rxt(void)      { return pcrec_rxt_source_tsv(w10_src); }
+static char *w10_syntax(void)   { return pcrec_syntax_tsv(0); }
+static char *w10_defs(void)     { return pcrec_definitions_tsv(0); }
+static char *w10_name(void)     { return pcrec_find_list_name("default", NULL, &w10_err); }
+static char *w10_canon(void)    { return pcrec_find_list_view("default", NULL, "canonical", &w10_err); }
+static char *w10_decoded(void)  { return pcrec_find_list_view("default", NULL, "decoded", &w10_err); }
+static char *w10_explain(void)  { return pcrec_syntax_explain("(?=", 0, &w10_dissent, &w10_err); }
+static char *w10_probe(void)    { return pcrec_probe_ask("result", "\\K", &w10_err); }
+static char *w10_meas(void)     { return pcrec_meas_list(NULL, NULL, NULL, &w10_err); }
+static char *w10_callouts(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.features = "all";
+    return pcrec_list_callouts("a(?C1)b(?C2)c", &o, NULL, NULL, "rx", &w10_err);
+}
+static char *w10_subst(void)
+{
+    PcrecSubstOptions o = { "rx", "rx.h", PCREC_ENC_BYTE, true };
+    pcrec_output out = { 0 };
+    if (pcrec_subst_compile("[$1]", 4, &o, &out, &w10_err) != 0) return NULL;
+    free(out.h_src);
+    return out.c_src;
+}
+typedef struct { const char *name; char *(*fn)(void); int has_err, arena; } W10Row;
+static const W10Row w10_rows[] = {
+    { "pcrec_limits_tsv (public)",      pcrec_limits_tsv,      0, 0 },
+    { "pcrec_cpu_targets_tsv (public)", pcrec_cpu_targets_tsv, 0, 0 },
+    { "pcrec_axes_tsv",         pcrec_axes_tsv,        0, 0 },
+    { "pcrec_rxt_schema_tsv",   pcrec_rxt_schema_tsv,  0, 0 },
+    { "pcrec_syntax_tsv",       w10_syntax,            0, 0 },
+    { "pcrec_definitions_tsv",  w10_defs,              0, 0 },
+    { "pcrec_syntax_verbs",     pcrec_syntax_verbs,    0, 0 },
+    { "pcrec_syntax_families",  pcrec_syntax_families, 0, 0 },
+    { "pcrec_syntax_explain",   w10_explain,           1, 0 },
+    { "pcrec_probe_ask",        w10_probe,             1, 0 },
+    { "pcrec_list_callouts",    w10_callouts,          1, 0 },
+    { "pcrec_emit_support",     pcrec_emit_support,    0, 0 },
+    { "pcrec_subst_compile",    w10_subst,             1, 1 },
+    { "pcrec_find_list_names",  pcrec_find_list_names, 0, 1 },
+    { "pcrec_find_list_name",   w10_name,              1, 1 },
+    { "pcrec_find_list_view canonical", w10_canon,     1, 1 },
+    { "pcrec_find_list_view decoded",   w10_decoded,   1, 1 },
+    { "pcrec_meas_list",        w10_meas,              1, 0 },
+    { "pcrec_rxt_source_tsv",   w10_rxt,               0, 0 },
+};
+
+/* One trial: 0 NULL, diagnosed; 1 the whole text; 2 a SHORT or different
+ * text; 3 NULL with no message; 100+sig killed; -1 anomaly. */
+static int w10_trial(const W10Row *r, long long n, const char *want)
+{
+    fflush(stdout);
+    fflush(stderr);
+    pid_t pid = fork();
+    if (pid < 0) return -1;
+    if (pid == 0) {
+        memset(&w10_err, 0, sizeof w10_err);
+        fail_at = n; sustained = 0; call_n = 0; trace_on = 0;
+        char *t = r->fn();
+        fail_at = 0;
+        _exit(t ? (strcmp(t, want) ? 2 : 1) : r->has_err && !w10_err.msg[0] ? 3 : 0);
+    }
+    int status;
+    waitpid(pid, &status, 0);
+    if (WIFSIGNALED(status)) return 100 + WTERMSIG(status);
+    return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
+static void w10_run(void)
+{
+    /* the `.rxt` listing's source, parsed outside the failing window */
+    const char *td = getenv("TMPDIR");
+    char path[512];
+    snprintf(path, sizeof path, "%s/alloc_check.XXXXXX", td && *td ? td : "/var/tmp");
+    int fd = mkstemp(path);
+    static const char src[] = "pattern a\nm \"a\" 0 1\n";
+    if (fd < 0 || write(fd, src, sizeof src - 1) != (ssize_t)(sizeof src - 1)) {
+        bad("W10: cannot write the .rxt fixture %s", path);
+        return;
+    }
+    close(fd);
+    w10_src = pcrec_rxt_source_parse(path, &w10_err);
+    unlink(path);
+    if (!w10_src) { bad("W10: the .rxt fixture did not parse: %s", w10_err.msg); return; }
+    for (size_t i = 0; i < sizeof w10_rows / sizeof w10_rows[0]; i++) {
+        const W10Row *r = &w10_rows[i];
+        memset(&w10_err, 0, sizeof w10_err);
+        fail_at = 0; sustained = 0; call_n = 0; trace_on = 1;
+        char *want = r->fn();
+        trace_on = 0;
+        const long long k = call_n;
+        if (!want || k < 1 || k > TRACE_CAP) {
+            bad("W10 %s: the unfailed run gave %s in %lld allocations (trace holds %d): %s", r->name,
+                want ? "a text" : "NULL", k, TRACE_CAP, w10_err.msg);
+            free(want);
+            continue;
+        }
+        long long diag = 0, whole = 0, arena = 0, wrong = 0;
+        for (long long n = 1; n <= k; n++) {
+            const int code = w10_trial(r, n, want);
+            if (code == 0) diag++;
+            else if (code == 1) whole++;
+            else if (code == 100 + SIGABRT && r->arena && strstr(tr_file[n - 1], "core/arena.c")) arena++;
+            else {
+                wrong++;
+                bad("W10 %s: allocation %lld of %lld (%s:%d) failed and the listing %s (code %d)", r->name,
+                    n, k, tr_file[n - 1], tr_line[n - 1],
+                    code >= 100 ? "KILLED THE PROCESS BY SIGNAL"
+                  : code == 2 ? "returned a SHORT text as if whole"
+                  : code == 3 ? "returned NULL with no message" : "had a wait() anomaly", code);
+            }
+        }
+        free(want);
+        if (r->arena && !arena)
+            bad("W10 %s: no trial reached a detached arena's abort -- drop the row's `arena` mark", r->name);
+        else if (!diag)
+            bad("W10 %s: none of %lld trials was a diagnosed failure -- the sweep reached no buffer (K35)", r->name, k);
+        else if (!wrong)
+            ok("W10 %s: %lld allocations failed in turn: %lld diagnosed, %lld answered whole%s", r->name, k,
+               diag, whole, arena ? "" : ", 0 killed");
+        if (arena)
+            printf("NOTE: W10 %s: %lld of %lld trials still ABORT in a detached arena (core/arena.c, no compile to diagnose through)\n",
+                   r->name, arena, k);
+    }
+    pcrec_rxt_source_free(w10_src);
 }
 
 static void w5_run(void)
@@ -1441,7 +1589,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--sites")) { show_sites = 1; }
         else if (!strcmp(argv[i], "--w7-only")) { w7_only = 1; }   /* measuring W7 alone */
         else if (!strcmp(argv[i], "--decline")) { decline_only = 1; }   /* W8 alone */
-        else if (!strcmp(argv[i], "--w5-only")) { w5_only = 1; }   /* W5 alone (both rows) */
+        else if (!strcmp(argv[i], "--w5-only")) { w5_only = 1; }   /* W5 (both rows) and W10 alone */
         else {
             fprintf(stderr, "usage: %s [--sustained|--both] [--sites] [--w7-only|--decline|--w5-only]\n", argv[0]);
             return 2;
@@ -1455,6 +1603,7 @@ int main(int argc, char **argv)
     const int whole_run = !w7_only;
     if (w5_only) {
         w5_run();
+        w10_run();
         printf("\nchecks passed: %d\nchecks failed: %d\n", pass_n, fail_n);
         return fail_n ? 1 : 0;
     }
@@ -1681,7 +1830,7 @@ int main(int argc, char **argv)
     }
 
     /* [W5] single-shot only, see its comment block. */
-    if (whole_run && do_single) { w5_run(); w9_internal_run(); }
+    if (whole_run && do_single) { w5_run(); w9_internal_run(); w10_run(); }
 
     printf("\nchecks passed: %d\n", pass_n);
     printf("checks failed: %d\n", fail_n);

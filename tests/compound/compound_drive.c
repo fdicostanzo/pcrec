@@ -89,6 +89,15 @@ static const struct {
     { "keep-f",        { 0, PCREC_ENTRY_BIT(PCREC_ENTRY_SEARCH) |
                             PCREC_ENTRY_BIT(PCREC_ENTRY_NEXT_POS) |
                             PCREC_ENTRY_BIT(PCREC_ENTRY_VALID_UPTO) } },
+    /* K184: the iterator kept, and its batch form exported. Both name the
+     * search entry: its emitter is the one writer of the search body
+     * (`<p>__find`) and of the helpers an iterator calls, so a request whose
+     * closure does not reach it is refused on the shapes that split the body
+     * out (entries.c's ENTRY_MATCHER_MASK). */
+    { "keep-next",     { 0, PCREC_ENTRY_BIT(PCREC_ENTRY_SEARCH) |
+                            PCREC_ENTRY_BIT(PCREC_ENTRY_NEXT) } },
+    { "export-next_n", { PCREC_ENTRY_BIT(PCREC_ENTRY_NEXT_N),
+                         PCREC_ENTRY_BIT(PCREC_ENTRY_SEARCH) } },
 };
 
 /* Writes `mask`'s entry suffixes comma-joined ("-" for none). */
