@@ -29503,3 +29503,7 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 ### 2026-12-23 15:20, session 163: `amp-tilde-final` yes
 
 - D214 addendum 1: `&` and `~` are final. U7e's landing waits only for r316 and its cloud test.
+
+### 2026-12-23 15:23, session 163: a byte-indexed DFA table buys nothing (the owner's question)
+
+- Asked: for very small patterns, skip the class lookup and index the table by state and byte? Measured on a stand-in loop with the emitted loop's shape (scratch, one core, `cycles:u`, best of 3, equal answers): 5 states, 4,096 bytes: 6.32 cycles a byte with classes, 6.33 without; 8-byte subjects 5.10 against 4.90. At 60 states 6.37 against 8.59, at 250 states 6.44 against 15.66 (512 bytes a state leaves the L1 cache). One instruction a byte goes, but the class load is not on the loop's dependency chain (state, table, state), as opt3_dfa_scan_measurement.md found for the other off-chain work. No row filed.
