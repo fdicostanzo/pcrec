@@ -477,7 +477,7 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-tune-dial test-prechecks \
       test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure test-startbnd \
-      test-uprops test-core test-vars test-callouts test-bool-ops test-code test-examples test-findings test-knowledge test-ucp \
+      test-uprops test-core test-vars test-callouts test-bool-ops test-bool-ops-d27 test-code test-examples test-findings test-knowledge test-ucp \
       test-clskit test-encoding-checks test-utfcheck test-startset test-memfn-link \
       test-memfn-manifest test-memfn-g2 test-memfn-g2n test-memfn-stamps test-memfn-arms \
       test-memfn-deleg test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets \
@@ -1198,6 +1198,13 @@ test-callouts: all
 test-bool-ops: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-bool-ops.ran"; fi
 	bash tests/bool_ops/run_bool_ops_tests.sh
+
+# The same module's cases by a spec-first author (D27) who read neither src/ nor
+# tests/: 302 patterns compiled and asked (about 10 s at 2 jobs). A failing case
+# is a finding about the compiler or the page, never edited to fit.
+test-bool-ops-d27: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-bool-ops-d27.ran"; fi
+	bash tests/bool_ops_d27/run_bool_ops_d27.sh
 
 # Opt-in ([CHECKERS] U7c): every machine of about 27,000 `&` programs, built in
 # process, against libpcre2 and the Python definition, and once more serially
@@ -2506,7 +2513,7 @@ clean:
         test-prechecks \
         test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure \
-        test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-bool-ops test-examples test-clskit \
+        test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-bool-ops test-bool-ops-d27 test-examples test-clskit \
         test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-g2n test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
         test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows \

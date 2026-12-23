@@ -278,7 +278,7 @@ because a lookaround has an older artifact to fall back to, and `&` has none. A 
 
 | limit | value | what the user can do | message |
 |---|---|---|---|
-| states, table machines | 32,000, or fewer when 2,000,000 entries / classes is less | simplify a filter | `this '&' needs more than N DFA states; shorten a counted repeat or use fewer filters`, N = the number that bound |
+| states, table machines | 32,000, or fewer when 2,000,000 entries / classes is less | simplify a filter | `this pattern needs more than N DFA states, and a pattern with '&' has no other engine; shorten a counted repeat, use fewer filters, or match the part without '&' in a pattern of its own`, N = the number that bound: the states need not be the `&`'s [r309 F6] |
 | states, attempt machine (`^` outside the span) | 10,000 | `--max-dfa-states-goto=N` | today's text, with that option as the only advice |
 | emitted CODE | 500,000 bytes | `--max-emit-code-bytes=N` | today's text without `--unroll=1` |
 | emitted C source | 1,000,000 bytes | `--max-emit-bytes=N` | today's text without `--unroll=1`, which is for the VM |
@@ -346,7 +346,7 @@ with one rule. If the study brings a budget back, the first accessor is where it
 |---|---|---|
 | tree check, resolver | O(n): one summary per node bottom-up (empty / one newline / else), then one rewrite top-down, closing a loop on its body's stored summary; never a second visit, which is 2^depth when loops nest [G14] | parser limits |
 | atomic discharge | as today, one more arm | its own |
-| checker builds | two per filter (forward, reverse), up to 2^m states each | states, subset elements |
+| checker builds | two per filter (forward, reverse), up to 2^m states each | states, subset elements: a set's elements, and one for each cell of its table (states times byte classes) [r309 F2] |
 | product states | exponential in (left operand positions times joint checker states): one state is an ordered list of threads, one per live start. `/.*/ & /a.{13}/` has 8,193 | states, entries |
 | payload cells | about 2k per crossing and distinct joint state, stored once; the walks that make them again under a repeat are not in this number, the edit memo takes them [r300] | subset elements, for what is stored |
 
@@ -482,6 +482,11 @@ STOP and the condition of its reach half are both met (D219, D217).
 - UTF-8: the password program is in `limits.tsv`, built in bytes and refused in UTF-8.
 - `pcrec_checker_bearing` is read where the machines are final: a program with checkers on an attempt that says it has none is an internal error (plant S5091).
 - A pattern with an `&` that overflows is refused from the same table as every other DFA cap, `decline_kinds[]`, by a third advice column. No text names the VM.
+- The spec-first author the U7d row asks for is lane andd27 (2026-12-23, `docs/dev/reviews/2026-12-23-r309-bool7d-code/andd27_REPORT.md`). The cases
+  are in the tree as `tests/bool_ops_d27/`, `make test-bool-ops-d27` [r309 F13].
+- A checker's table is charged to the subset elements, one per cell. Before that, filters over many byte classes were bounded by nothing: `.*` beside
+  128 filters `&~(?:W){200}`, W a word class in UTF-8, held 963 MB; it is refused now at 129 MB [r309 F2].
+- A called group too large to be copied to its calls is refused with the advice to write it out where it is called, not as something that needs the VM [r309 F3].
 - Refusals name the definition they are about, and rows 1, 4 and 10 give only advice that works where it is given (r298 F6, F10, F11). Flattening a chain of chains is linear (r300).
 - r298 F13, an exact mark in `landmark_ctx` that a filter or a `(?!b)` narrows: left as it is and stated at the field (src/facts/facts.h); no reader but a trace.
 

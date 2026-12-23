@@ -172,6 +172,7 @@ def plan_san(a):
         "tests/core/run_core_tests.sh": "test-core", "tests/vars/run_vars_tests.sh": "test-vars",
         "tests/findall/run_iter_diff.sh": "test-findall", "tests/callouts/run_callouts_tests.sh": "test-callouts",
         "tests/bool_ops/run_bool_ops_tests.sh": "test-bool-ops",
+        "tests/bool_ops_d27/run_bool_ops_d27.sh": "test-bool-ops-d27",
         "tests/code/run_code_tests.sh": "test-code", "tests/codegen/run_cpset_structure.sh": "test-cpset-structure",
     }
     scripts = [l.strip() for l in open(os.path.join(root, "tests/lib/san_scripts.txt"))
