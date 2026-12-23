@@ -54,4 +54,4 @@ No verifier: main ran GENFORM-1 to GENFORM-3 again while fixing them.
 
 LESSON: a test whose inputs were found by one command and which runs another was never shown to fail. Run the finished test, not its ingredients, on the unfixed program.
 
-LESSON 2: a check that copies more memory is priced on the whole corpus under the guards the suites use, not on the pattern it was written for. And a check that reports "refused" says which pattern, with the exit code: the anchored diff did not, and finding the guard took an hour (cbc35c40e).
+LESSON 2: a check that copies more memory is priced on the whole corpus under the guards the suites use, not on the pattern it was written for. And a check that reports "refused" says which pattern, with the exit code: the anchored diff did not, and finding the guard took a quarter of an hour (cbc35c40e).
