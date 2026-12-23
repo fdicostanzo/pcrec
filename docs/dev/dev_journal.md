@@ -29434,3 +29434,11 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - LESSON: a cheaper poison step (1/16 of growth) looked right on memory and no longer caught K221 on any small pattern. A change to a detector is judged first by the planted bug it must still catch.
 - lane/slowwalks delivered (K215, K216, K220 fixed; K219 half, the rest in src/gen/emit_vm.c after bool7d); review r308 running. lane/bool7d builds U7d.
 - NEXT: r308's rulings and the slowwalks landing; bool7d; KEEP waits for the owner (tiny-loss).
+
+### 2026-12-23 08:38, session 163: K224, a crash in generated code since 2026-08-31, found by the spec-first author
+
+- `[^a]aa?$` on `aaaa` segfaulted under default options; in the published 0.1.0 beta and the 0.2.0-beta tag. Author andd27, writing tests of `&` from the page alone, found it in patterns WITHOUT `&`: its random subjects fill a counted run. Our fuzzer drew the shape rarely and its subjects never filled one (3,000 patterns on the broken compiler: 0 found). Filed 06:50, fixed by lane revend, reviewed (r311, 0 wrong in 515 more patterns), merged as d0b1b0211.
+- LESSONS: a bounded run needs a subject of bound + 1 (skill rule EMIT-5); a rule that accepts a predicate as a guard is tried with that predicate alone (`is_stop` is true at the dead state: the new check passed a compiler without the dead test).
+- r308 (slowwalks), r309 (bool7d) and r311 filed and ruled. slowfix delivered and accepted; vmreach delivered (K219's chains), r310 running; bool7dfix, oldcrash (K99, K184, K180) and oldchecks (K171, K35, K145, K131, K26) running.
+- One red of slowfix's cloud test was a python temp directory outside the temp root (57d0c1a47); revend's was a pinned corpus count. Both are checks a lane can run in a minute.
+- NEXT: the combined landing of slowwalks, slowfix, vmreach, bool7d and bool7dfix. Owner questions open: tiny-loss, patch-release.
