@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # tests/bool_ops/run_bool_ops_tests.sh — module `bool-ops`, `A & B` and `A & ~B` ([CHECKERS] U7b; design
-# docs/design/checkers/span_row.md). No program with an `&` compiles yet, so this holds: what the package may not
-# touch while it is off, the plain spellings while it is on, every refusal's whole text, the anchor resolver, and
-# (U7c) the machines built in process.
+# docs/design/checkers/span_row.md): what the package may not touch while it is off, the plain spellings while it is on,
+# every refusal's whole text and the programs next to them that run, the anchor resolver, every size limit (limits.tsv),
+# (U7c) the machines built in process and (U7d) the emitted C.
 #
 # Usage: bash tests/bool_ops/run_bool_ops_tests.sh
 # Env: PCREC, CC, LIBPCREC, SANFLAGS, GENCFLAGS (as every suite), JOBS (parallel refusal cases, default nproc), KEEP=1
@@ -96,16 +96,102 @@ grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | tr '\n' '\0' | xargs -0 -P "$JOBS" -I{
 want_n="$(grep -vc '^#' "$SCRIPT_DIR/refusals.tsv")"
 got_n="$(grep -c '^OK ' "$RES")"
 rows="$(sed -n 's/^OK //p' "$RES" | LC_ALL=C sort -u | tr '\n' ' ')"
-if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 116 ] && [ "$rows" = "1 10 11 12 13 14 2 3 4 5 6 7 8 9 empty tilde " ]; then
-    ok "refusals: $got_n texts, whole, over all 14 rows and the two of the grammar"
+if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 93 ] && [ "$rows" = "1 10 11 12 13 2 3 4 5 6 7 8 9 empty tilde " ]; then
+    ok "refusals: $got_n texts, whole, over all 13 rows and the two of the grammar"
 else
     grep '^BAD' "$RES" >&2
-    bad "refusals: $got_n of $want_n texts (pinned 116); rows with a passing case: $rows"
+    bad "refusals: $got_n of $want_n texts (pinned 93); rows with a passing case: $rows"
 fi
 # No refusal of an `&` program may offer the VM; row 12 names the option the caller gave.
 if grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | awk -F'\t' '$1 != 12 && $5 ~ /--engine=vm/ { f = 1 } END { exit !f }'; then
     bad "refusals: a text outside row 12 names --engine=vm"
 else ok "refusals: no text outside row 12 names --engine=vm"; fi
+
+# ---- 3b. the programs beside the refusals: they compile and answer ----
+run_one() {   # one runs.tsv line, $2 its number
+    local opt pat sub want got rc d="$WORKDIR/run.$2"
+    IFS=$'\t' read -r opt pat sub want <<<"$1"
+    [ "$opt" = "-" ] && opt=""
+    # shellcheck disable=SC2086
+    if [ "$sub" = "-" ]; then got="$("$TIMEOUT_BIN" 60 "$PCREC" --features all,bool-ops $opt --pattern "$pat" 2>&1)"
+    else
+        got="$("$TIMEOUT_BIN" 60 "$PCREC" --features all,bool-ops $opt -p rx --emit-main -o "$d.c" --pattern "$pat" 2>&1 &&
+            "$TIMEOUT_BIN" 60 "$CC" -O1 ${GENCFLAGS:-} ${SANFLAGS:-} -o "$d" "$d.c" 2>&1 && printf -v sub %b "$sub" && "$TIMEOUT_BIN" 60 "$d" "$sub")"
+    fi
+    if [ "$got" = "$want" ]; then echo OK; else echo "BAD [$opt $pat] on $sub: $got, want $want"; fi
+}
+export -f run_one
+export WORKDIR CC GENCFLAGS SANFLAGS
+RES="$WORKDIR/runs.out"
+grep -v '^#' "$SCRIPT_DIR/runs.tsv" | awk '{ printf "%s%c%d%c", $0, 0, NR, 0 }' | xargs -0 -P "$JOBS" -n 2 bash -c 'run_one "$@"' _ >"$RES"
+got_n="$(grep -c '^OK' "$RES")"
+if [ "$got_n" -eq 30 ] && [ "$(grep -vc '^#' "$SCRIPT_DIR/runs.tsv")" -eq 30 ]; then ok "runs: 30 programs beside the refusals compile and answer"
+else grep -v '^OK' "$RES" >&2; bad "runs: $got_n of 30"; fi
+
+# ---- 3c. every size limit: the last program that fits builds on the DFA, the next is refused by a text that helps ----
+limit_one() {   # one limits.tsv line, $2 its number
+    local what opt pre unit count suf want got rc pat i
+    IFS=$'\t' read -r what opt pre unit count suf want <<<"$1"
+    [ "$opt" = "-" ] && opt=""; [ "$pre" = "-" ] && pre=""; [ "$suf" = "-" ] && suf=""
+    pat="$pre"
+    [ "$count" = 0 ] || for ((i = 0; i < count; i++)); do pat+="$unit"; done
+    # shellcheck disable=SC2086
+    got="$("$TIMEOUT_BIN" 120 "$PCREC" --features all,bool-ops $opt --warn-emit-bytes=0 -p rx -o "$WORKDIR/limit.$2.c" --pattern "$pat$suf" 2>&1)"; rc=$?
+    got="$(sed -E 's/large: [0-9]+ bytes/large: N bytes/; s/~[0-9]+ KB/~N KB/' <<<"$got")"
+    if [ "$want" = builds ]; then
+        if [ "$rc" = 0 ] && grep -q '^#define RX_ENGINE "dfa"' "$WORKDIR/limit.$2.c"; then echo "OK $what"; else echo "BAD $what: rc $rc, want a DFA artifact: ${got:0:300}"; fi
+    elif [ "$rc" = 1 ] && [ "$got" = "pcrec: $want (pattern offset 0)" ]; then echo "OK $what"
+    else echo "BAD $what: rc $rc: ${got:0:400}"; fi
+}
+export -f limit_one
+RES="$WORKDIR/limits.out"
+grep -v '^#' "$SCRIPT_DIR/limits.tsv" | awk '{ printf "%s%c%d%c", $0, 0, NR, 0 }' | xargs -0 -P "$JOBS" -n 2 bash -c 'limit_one "$@"' _ >"$RES"
+got_n="$(grep -c '^OK' "$RES")"
+if [ "$got_n" -eq 17 ] && [ "$(grep -vc '^#' "$SCRIPT_DIR/limits.tsv")" -eq 17 ]; then ok "limits: 17 programs at their limits"
+else grep -v '^OK' "$RES" >&2; bad "limits: $got_n of 17"; fi
+if grep -v '^#' "$SCRIPT_DIR/limits.tsv" | grep -E -- '--engine=vm|--unroll|-fno-long-lookaround-dfa'; then bad "limits: a text offers what cannot help an '&'"
+else ok "limits: no text offers the VM, --unroll or -fno-long-lookaround-dfa"; fi
+
+# ---- 3d. what a build costs, and what it does not remember ----
+traced() {   # $1 a pattern: its build trace in $WORKDIR/trace
+    PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$PCREC" --features all,bool-ops --warn-emit-bytes=0 -p rx -o "$WORKDIR/traced.c" --pattern "$1" 2>"$WORKDIR/trace"
+}
+# A program over the source limit is built more than once, and no build may be answered from the memo ([G9]).
+# It must match the empty text too: only a machine built over an NFA whose filters stand already (the retry machine) looks
+# the memo up at the work count it was stored at, so only that one could hit.
+traced '(?:[a-z0-9 ]*&.*alpha.*&.*bravo.*&.*charlie.*&.*delta.*&.*echo.*&.*foxtrot.*&.*golf.*)?'; rc=$?
+b="$(grep -c 'site=retry' "$WORKDIR/trace")"; h="$(grep -c 'memo=hit' "$WORKDIR/trace")"
+if [ "$rc" = 0 ] && [ "$b" -ge 2 ] && [ "$h" = 0 ]; then ok "memo: a program built $b times, none from the memo"
+else bad "memo: rc $rc, $b builds of the retry machine, $h answered from the memo"; fi
+# A filter that turns the empty stretch away leaves no find-all retry machine to build.
+n=0; r_bad=""
+while IFS=$'\t' read -r pat want; do
+    n=$((n + 1)); traced "$pat"; got="$(grep -c 'site=retry' "$WORKDIR/trace")"
+    [ "$got" = "$want" ] || r_bad="$r_bad [$pat: $got retry machines, want $want]"
+done <<'EOF'
+.*&..	0
+.*&.*a.*	0
+a*&~(?:)	0
+a*&b*&~a*	0
+(?:a*&~aa)b	0
+a*&~aa	1
+a*&b*&~aa	1
+(?:a*&..)?	1
+EOF
+if [ -z "$r_bad" ] && [ "$n" -eq 8 ]; then ok "retry: 8 programs, a retry machine only where an empty match can be reported"
+else bad "retry: $n of 8:$r_bad"; fi
+# What building a filter takes is given back: these 320 held 616 MB, and hold about 60.
+case "${SANFLAGS:-}" in
+*address*) echo "NOTE: memory: not asked under AddressSanitizer, which maps more than the bound itself" ;;
+*)  many="a(?:b"; for ((i = 0; i < 320; i++)); do many+='&~.*a.{12}'; done
+    if (ulimit -v 200000; "$TIMEOUT_BIN" 120 "$PCREC" --features all,bool-ops -p rx -o "$WORKDIR/many.c" --pattern "$many)") 2>"$WORKDIR/many.err"; then
+        ok "memory: 320 filters of 8,192 states each in under 200 MB"
+    else bad "memory: 320 filters in under 200 MB: $(head -c 300 "$WORKDIR/many.err")"; fi ;;
+esac
+# The size warning of a DFA artifact names no unroll factor, which does nothing there.
+"$TIMEOUT_BIN" 60 "$PCREC" --features all,bool-ops --warn-emit-bytes=1000 -p rx -o "$WORKDIR/warn.c" --pattern 'a+&aa' 2>"$WORKDIR/warn.err"
+if grep -q 'warning: large artifact.*DFA tables' "$WORKDIR/warn.err" && ! grep -qi 'unroll' "$WORKDIR/warn.err"; then ok "warning: no unroll advice on a DFA artifact"
+else bad "warning: $(cat "$WORKDIR/warn.err")"; fi
 
 # ---- 4. a `.rxt` definition that holds an `&`, used by another pattern ----
 def_one() {   # $1 name, $2 caller, $3 definition, $4 the text after "target 'caller': "
@@ -136,6 +222,13 @@ def_one in_operand  'x&(?&two)'    'ab'             "$CALL; write the group out 
 def_one recursive   'x(?&two)'     '(?:a&b)(?&two)?' "$CALL (pattern offset 1)"
 def_one nested      'x(?&two)'     'a&~(?:b&c)'     "definition 'two' (nested.rxt:6): '&' inside a filter of another '&' is not supported yet (pattern offset 7)"
 def_one both_nested '(?&two)x&~(?:b&c)' 'a&~(?:b&c)' "'&' inside a filter of another '&' is not supported yet (pattern offset 14)"
+def_one own_first  'xxxxxx(?>a|ab)c(?&two)(?:a&a)' '(?>b|bc)c' "this atomic group needs the VM engine, which cannot run '&' (pattern offset 6)"
+def_one atomic     'xxxxxx(?&two)(?:a&a)' '(?>b|bc)c' "definition 'two' (atomic.rxt:6): this atomic group needs the VM engine, which cannot run '&' (pattern offset 0)"
+def_one vm_only    'x(?&two)(?:a&a)' '(z)\1' "definition 'two' (vm_only.rxt:6): \\1 needs the VM engine, which cannot run '&' (pattern offset 3)"
+def_one empty      'x(?&two)' 'a&' "definition 'two' (empty.rxt:6): '&' has an empty operand; write (?:) for the empty text (pattern offset 2)"
+def_one tilde      'x(?&two)' 'a~' "definition 'two' (tilde.rxt:6): '~' stands only at the very start of an operand of '&', before any option setting; write \\~ for the character (pattern offset 1)"
+def_one complement 'x(?&two)' '~a' "definition 'two' (complement.rxt:6): '&' needs a part that matches text; every part here is a complement; for any text except B, write (?s:.*)&~B (pattern offset 0)"
+def_one flag       'x(?&two)' '(?i)a&b' "definition 'two' (flag.rxt:6): an inline flag is in force around '&', which is not supported yet; write it on each part that needs it, operands included, as (?i:...) (pattern offset 5)"
 clash() { echo "pcrec: $1.rxt:3: target 'caller': definition 'two' disagrees with this artifact on module 'bool-ops': its \`features\` line $2 it and the artifact's list $3 ($1.rxt:6); one artifact, one list (pattern offset 0)"; }
 def_features off_in_def   all,bool-ops 'features all'          'a&~b' "$(clash off_in_def 'does not name' 'does')"
 def_features only_in_def  all,bool-ops 'features only classes' 'ab'   "$(clash only_in_def 'does not name' 'does')"
@@ -158,12 +251,14 @@ np="$(grep -c '^PASS' "$WORKDIR/resolver.out")"
 if [ "$rc" -eq 0 ] && [ "$np" -eq 48 ]; then ok "resolver: 32 trees, 9 refusals at their anchor, 5 records after the derivation, 2 counted costs"
 else bad "resolver: rc $rc, $np of 48 cases"; fi
 
-# ---- 6. the machines, against libpcre2 and the definition: the slice (the full run is `make test-span-check`) ----
-JOBS="$JOBS" bash "$SCRIPT_DIR/run_span_check.sh" slice >"$WORKDIR/span.out" 2>&1; rc=$?
-cat "$WORKDIR/span.out"
-pass=$((pass + $(grep -c '^PASS: ' "$WORKDIR/span.out")))
-fail=$((fail + $(grep -c '^FAIL: ' "$WORKDIR/span.out")))
-if [ "$rc" -ne 0 ] && ! grep -q '^FAIL: ' "$WORKDIR/span.out"; then bad "span_check: rc $rc and no FAIL line"; fi
+# ---- 6. the machines, then the emitted C, against libpcre2 and the definition: slices (the full runs are `make test-span-check`) ----
+for mode in slice emit-slice; do
+    JOBS="$JOBS" bash "$SCRIPT_DIR/run_span_check.sh" "$mode" >"$WORKDIR/span.out" 2>&1; rc=$?
+    cat "$WORKDIR/span.out"
+    pass=$((pass + $(grep -c '^PASS: ' "$WORKDIR/span.out")))
+    fail=$((fail + $(grep -c '^FAIL: ' "$WORKDIR/span.out")))
+    if [ "$rc" -ne 0 ] && ! grep -q '^FAIL: ' "$WORKDIR/span.out"; then bad "span_check $mode: rc $rc and no FAIL line"; fi
+done
 
 echo "checks passed: $pass"
 echo "checks failed: $fail"

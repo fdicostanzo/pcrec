@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # S4988 (lane bool7bfix, 2026-12-22; review r298) -- A CHAIN OF MORE THAN FOUR OPERANDS LOSES THE FIRST FOUR: the grown array is not filled from the old one.
 #
-# Detector: tests/bool_ops/run_bool_ops_tests.sh, resolver_check.c, the two chains longer than four operands (trees; row 14 says the same for both).
+# Detector: tests/bool_ops/run_bool_ops_tests.sh, resolver_check.c, the two chains longer than four operands (trees).
 SAB_ID="S4988-long-chain-loses-operands"
 SAB_FILE="src/parse/mod_boolops.c"
 SAB_SUITES="boolops"

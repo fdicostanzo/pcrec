@@ -981,13 +981,8 @@ static PcrecBuiltStatus built_status_probe(const RegRow *r, int enc)
      * stamped a node. */
     if (r->kind == RK_BARE) {
         Ast *root = pcrec_parse(&cx);
-        /* [CHECKERS] U7b: module `bool-ops` parses, and every program with
-         * its node is refused after the parse, which this probe does not
-         * reach. "Built" means it compiles. */
-        PcrecBuiltStatus st = !pcrec_ast_stamped_by(root, r) ? PCREC_BUILT_DEFECT
-                            : r->feature == FEAT_BOOL_OPS && !PCREC_BOOL_BUILT
-                                                             ? PCREC_BUILT_NO
-                                                             : PCREC_BUILT_YES;
+        PcrecBuiltStatus st = pcrec_ast_stamped_by(root, r) ? PCREC_BUILT_YES
+                                                            : PCREC_BUILT_DEFECT;
         pcrec_arena_free(&cx.arena);
         return st;
     }
@@ -1858,11 +1853,9 @@ char *pcrec_syntax_explain(const char *query, unsigned flavours, int *ndissent,
                     pcrec_sb_puts(&body, "  status       known, outside pcrec's scope "
                                    "— no module will implement it\n");
                 else if (r->flags & RF_OFF_PLAIN)
-                    pcrec_sb_printf(&body, "  status       known, %san operator only "
+                    pcrec_sb_printf(&body, "  status       known, an operator only "
                                      "with module '%s'; ordinary characters "
-                                     "without it\n",
-                                     r->feature == FEAT_BOOL_OPS && !PCREC_BOOL_BUILT
-                                         ? "unimplemented — " : "", r->module);
+                                     "without it\n", r->module);
                 else
                     pcrec_sb_printf(&body, "  status       known, unimplemented — "
                                      "requires module '%s'\n", r->module);

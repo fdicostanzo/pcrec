@@ -656,58 +656,74 @@ static void island_refuse(Ctx *cx, const IslandVerdict *iv, unsigned mask,
 }
 
 /* [CHECKERS] U7b WHAT AN `&` PROGRAM CANNOT HAVE BESIDE IT OR INSIDE IT,
- * span_row.md's refusal rows 9 to 14, first match wins. A row's `says` gives
- * the message's start and the offset, or NULL when the row does not apply;
+ * span_row.md's refusal rows 9 to 13, first match wins. A row's `says` gives
+ * the message's start and its place, or NULL when the row does not apply;
  * `tail` is the rest. The construct rows stand before the captures: `(a)\1`
  * stays on the VM under `--no-captures`, so that advice would be wrong. No
  * text here names `--engine=vm` as a way out, since the VM cannot run `&`. */
+typedef struct { const RxtDef *def; size_t at; } SpanPlaceOf;
 typedef struct {
     const char *name;
-    const char *(*says)(Ctx *cx, const Ast *root, size_t *at);
+    const char *(*says)(Ctx *cx, const Ast *root, SpanPlaceOf *at);
     const char *tail;
 } SpanRefusal;
 
-static void earliest_atomic_visit(void *ud, const Ast *a)
+static SpanPlaceOf place_of(const Ctx *cx, SpanHit h)
 {
-    const Ast **best = ud;
-    if (a->k == A_ATOMIC && (!*best || a->reg_at < (*best)->reg_at)) *best = a;
+    return (SpanPlaceOf){ pcrec_hit_def(cx, h), h.a->reg_at };
 }
-/* Named as the pattern writes it: a possessive quantifier is no group. */
-static const char *sr_atomic(Ctx *cx, const Ast *root, size_t *at)
+static bool is_atomic(Ctx *cx, const Ast *a, const void *ud)
+{
+    (void)cx; (void)ud;
+    return a->k == A_ATOMIC;
+}
+static bool is_vm_only(Ctx *cx, const Ast *a, const void *ud)
+{
+    return dfa_excludes_node(cx, a, *(const bool *)ud);
+}
+static bool is_node(Ctx *cx, const Ast *a, const void *ud)
 {
     (void)cx;
-    const Ast *n = NULL;
-    pcrec_ast_visit(root, earliest_atomic_visit, &n);
-    if (!n) return NULL;
-    *at = n->reg_at;
-    return n->reg && n->reg->kind == RK_QUANTSUFFIX
+    return a == ud;
+}
+
+/* Named as the pattern writes it: a possessive quantifier is no group. */
+static const char *sr_atomic(Ctx *cx, const Ast *root, SpanPlaceOf *at)
+{
+    const SpanHit h = pcrec_first_in_text(cx, root, is_atomic, NULL);
+    if (!h.a) return NULL;
+    *at = place_of(cx, h);
+    return h.a->reg && h.a->reg->kind == RK_QUANTSUFFIX
          ? "this possessive quantifier" : "this atomic group";
 }
-static const char *sr_vm_only(Ctx *cx, const Ast *root, size_t *at)
+static const char *sr_vm_only(Ctx *cx, const Ast *root, SpanPlaceOf *at)
 {
-    const Ast *n = NULL;
-    earliest_dfa_excluding(cx, root, bot_outside_looks(root), &n);
-    return n ? node_why_text(cx, n, at) : NULL;
+    const bool attempt = bot_outside_looks(root);
+    const SpanHit h = pcrec_first_in_text(cx, root, is_vm_only, &attempt);
+    if (!h.a) return NULL;
+    size_t pos;
+    const char *what = node_why_text(cx, h.a, &pos);
+    *at = (SpanPlaceOf){ pcrec_hit_def(cx, h), pos };
+    return what;
 }
-static const char *sr_captures(Ctx *cx, const Ast *root, size_t *at)
+static const char *sr_captures(Ctx *cx, const Ast *root, SpanPlaceOf *at)
 {
     const char *why = NULL;
-    return forces_captures(cx, root, at, &why) & ENGM_DFA ? NULL : "captures";
+    return forces_captures(cx, root, &at->at, &why) & ENGM_DFA ? NULL : "captures";
 }
-static const char *sr_option(Ctx *cx, const Ast *root, size_t *at)
+static const char *sr_option(Ctx *cx, const Ast *root, SpanPlaceOf *at)
 {
-    (void)root;
-    *at = cx->span->reg_at;
+    *at = place_of(cx, pcrec_first_in_text(cx, root, is_node, cx->span));
     return cx->opt->engine == PCREC_ENGINE_VM             ? "--engine=vm"
          : pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER) ? "-fprefilter"
          : cx->want_ir                                    ? "--emit-ir"
                                                           : NULL;
 }
-static const char *sr_island(Ctx *cx, const Ast *root, size_t *at)
+static const char *sr_island(Ctx *cx, const Ast *root, SpanPlaceOf *at)
 {
     const Ast *n = pcrec_island_needed(cx, root);
     if (!n) return NULL;
-    *at = n->reg_at;
+    *at = place_of(cx, pcrec_first_in_text(cx, root, is_node, n));
     return "'&' beside a word boundary over the Unicode word set";
 }
 
@@ -722,17 +738,14 @@ static const SpanRefusal span_refusals[] = {
                                "word set, as (?aW:\\b)" },
 };
 
-/* Refuses program `root`, which holds an `&`: by the first row that applies,
- * else as not built (row 14, removed by U7d). */
+/* Refuses program `root`, which holds an `&`, by the first row that applies. */
 static void span_refuse(Ctx *cx, const Ast *root)
 {
-    size_t at = 0;
+    SpanPlaceOf at = { NULL, 0 };
     const char *what = NULL;
     const SpanRefusal *r = PCREC_FIRST_ROW_OR_NONE(span_refusals, q,
                                (what = q->says(cx, root, &at)) != NULL);
-    if (r) pcrec_ctx_fail(cx, at, "%s%s", what, r->tail);
-    if (!PCREC_BOOL_BUILT)
-        pcrec_ctx_fail(cx, cx->span->reg_at, "'&' is not built yet");
+    if (r) pcrec_span_refuse(cx, at.def, at.at, what, r->tail);
 }
 
 /* engine_why's text, arena-owned so it outlives this call and can be handed
