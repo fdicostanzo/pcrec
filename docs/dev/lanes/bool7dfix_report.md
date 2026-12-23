@@ -67,11 +67,12 @@ Exit code 0, each from a direct run on the merged tree: `make strict`, test-bool
 ASan and UBSan), test-core, test-alloc, test-registry, test-rxtsource, test-codegen, test-cpset-structure, test-doc-lint, test-spec-history, test-cloud-population,
 test-cli, test-spec, test-reject, test-claudemd-size, test-plan-lint, test-ci-shards, `m6read_check_sab_anchors.py`.
 Two were red first. test-core: two pinned charge windows in product_check.c now include their checkers' tables; both edges moved by the measured difference, and
-the rows that lean on them were run again: @@ROWS@@. test-spec-history: this report spelled a section number in a form the check does not read.
+the rows that lean on them were run again: S3834, S3909, S3911, S3912, S3936, 5 of 5 DETECTED. test-spec-history: this report spelled a section number in a form the check does not read.
 
 ## STATE AT HANDOFF
 
 Branch lane/bool7dfix, with lane/revend 4c642fe73 merged in (one conflict, the generated mech shard table, written again from
 `measured_mech.tsv`; the sanitizer table too). Nothing is half done.
 For main: docs/summary/checkers_lookaround.md is behind span_row.md (`summary_lint --drift`). The two new test-section weights are estimates until CI records them.
-@@CLOUD@@
+Cloud runs named `bool7dfix` were sent on the last commit: test, recidentity, growth and mechrows for the 14 rows above. Their verdicts are not read here.
+Left on disk: one kept work directory of a suite run, `/var/tmp/pcrec-pcrec/tmp.Qypb15KiIl`.
