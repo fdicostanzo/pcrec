@@ -42,7 +42,10 @@ Two halves, both run by `make test-findings`, which is part of `make test`
 
 - **§16 of `run_findings_tests.sh`** (K230): the analyzer with no `--scan`,
   then `pcrec --analysis`: the output loads and `<PREFIX>_REQ_BYTE` moves;
-  a named `bigram` scan is refused; the usage text. Sabotage S5241.
+  a named `bigram` scan is refused; the usage text. Sabotage S5241. Then
+  `analyzer_forms.py`: every form that writes a bundle, fed to the compiler
+  under both encodings, what the analyzer refuses, and the names, each run
+  repeated under ASan/UBSan; row counts pinned. S5247-S5250.
 
 ## Files
 

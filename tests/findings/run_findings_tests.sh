@@ -805,6 +805,9 @@ grep -q '^PASS:' "$CP.out" || bad "§15 c_pert.py reported nothing: $(tail -3 "$
 # heavy in ')', so the built-in table's pick (that byte) is the wrong one for
 # it. Also the analyzer's usage text and the article in the compiler's
 # refusal of the one block it does not read. Sabotage S5241.
+# Then analyzer_forms.py: a table of EVERY form that writes a bundle, each fed
+# to the compiler under -e byte and -e utf8 (rows counted and pinned there).
+# Sabotages S5247-S5250.
 # =========================================================================
 J="$WORKDIR/join"
 mkdir -p "$J/d"
@@ -840,6 +843,19 @@ if [ "$hrc" -eq 0 ] && grep -q '^usage: pcrec-analyze' "$J/help" && grep -q 'Def
 else
     bad "§16 usage text: --help rc=$hrc, bare rc=$nrc"
 fi
+mkdir -p "$J/forms"
+"$TIMEOUT_BIN" 600 python3 -I "$SCRIPT_DIR/analyzer_forms.py" "$ROOT_DIR" "$PCREC" "$ANALYZE" "$J/forms" "$CC" \
+    > "$J/forms.out" 2>&1
+frc=$?
+while IFS= read -r ln; do
+    case "$ln" in
+        PASS:*) ok "§16 ${ln#PASS: }" ;;
+        FAIL:*) bad "§16 ${ln#FAIL: }" ;;
+        SKIP:*) echo "$ln" ;;
+    esac
+done < "$J/forms.out"
+[ "$frc" -eq 0 ] && grep -q '^PASS: rows run ' "$J/forms.out" \
+    || bad "§16 analyzer_forms.py did not finish (rc=$frc): $(tail -3 "$J/forms.out" | tr '\n' ' ')"
 
 echo "== Summary =="
 echo "checks passed: $pass"

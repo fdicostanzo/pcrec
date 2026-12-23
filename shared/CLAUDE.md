@@ -26,3 +26,8 @@ SHA-256 home).
   `include`/`lib` line, computed over the buffer the reader parses).
   Checked by `tests/code/run_code_tests.sh`'s pin arm (NIST vectors and
   `sha256sum` agreement over the corpus's pinned files).
+- `ks_name.h` — the one name rule for an analysis (and every knowledge kind),
+  `pcrec_ks_name_ok`, inline. Readers: `src/core/ksrc.h` (so the whole
+  compiler) and `analyze/main.c`. A header alone because `ksrc.c` may call
+  nothing outside libc (`tests/core/ksrc_deps_check.sh`). Checked by the NAMES
+  rows of `tests/findings/analyzer_forms.py`, whose verdicts are written by hand.

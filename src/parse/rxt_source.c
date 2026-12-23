@@ -518,7 +518,7 @@ static int var_line_ok(RxtP *p, size_t line, const char *tok, int has_value)
  * matched byte for byte, so `Log` and `log` must never both be spellable:
  * on a case-insensitive filesystem they would name one file. Narrower than
  * `defname_ok` on purpose (no uppercase, no `.`). [FINDINGS] B2: the rule's
- * one home is `pcrec_ks_name_ok` (src/core/ksrc.c, [KNOW-SRC]), which the
+ * one home is `pcrec_ks_name_ok` (shared/ks_name.h, [KNOW-SRC]), which the
  * resolver and the CLI's `--analysis` ask too. */
 /* Refuses a malformed analysis name on `line`, naming WHICH rule failed —
  * an uppercase letter gets the lowercase rule by name, since that is the

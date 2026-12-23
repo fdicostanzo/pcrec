@@ -1267,8 +1267,9 @@ sparse, so the text is proportional to what the corpus observed.
 pcrec-analyze --name NAME --retrieved DATE [--scan freq,cpfreq,bigram]
               [--source TOKEN] [--url U] [--ref R] [--license L]
               [--shard K/N] [FILE | -]          → one bundle (.rxt) on stdout
-pcrec-analyze --merge --name NAME PART.rxt…     → the merged bundle on stdout
-pcrec-analyze --digest-only [FILE | -]           → bytes + sha256 (for --merge)
+pcrec-analyze --merge --name NAME [--bytes N] [--sha256 H] PART.rxt…
+                                                 → the merged bundle on stdout
+pcrec-analyze --digest-only [FILE | -]           → bytes + sha256
 pcrec-analyze --check BUNDLE.rxt [FILE | -]      → exit 0 iff a recount reproduces the rows
 ```
 
@@ -1341,10 +1342,20 @@ pcrec-analyze --check BUNDLE.rxt [FILE | -]      → exit 0 iff a recount reprod
     reach never exceeds 3 bytes on any input `cpfreq` accepts.
 - **Merge rules.** Counts ADD. `encoding` combines by the lattice
   `ascii < utf8 < bytes`, and `serves` is recomputed from it by §10.2's
-  table. `bytes` and `sha256` come from a `--digest-only` run over the
-  whole input (sha256 is sequential), and `--merge` checks that the
-  shards' byte total equals it. Every rule is commutative and associative,
-  so the result does not depend on part order.
+  table. `bytes` and `sha256` name the whole FILE in every part (until K230
+  a part carried its own nominal size and no digest, the digest came from a
+  separate `--digest-only` run, and a merge without it wrote a bundle the
+  compiler refuses). `--merge` requires all parts to agree on both, and
+  requires each kind's joined counts to add up to the file: the bytes of
+  `freq`, the encoded lengths of `cpfreq`, the pairs of `bigram` plus one.
+  So a missing shard, one given twice, or a part of another file is refused.
+  Every rule is commutative and associative, so the result does not depend
+  on part order. The price is that each shard hashes the whole file, which
+  it has already read. The digest is most of a scan (32 MB, dev box,
+  2026-12-23: a whole `freq` scan 0.13 s, one shard of four 0.15 s with the
+  digest and 0.02 s without), so shards do not make one `freq` count faster;
+  they did not before either, since the separate digest run took as long as
+  the whole scan.
 - **stdin** cannot be sharded. Per-scan parallelism over stdin is the
   shell's business (`tee`).
 
