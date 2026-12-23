@@ -126,7 +126,7 @@ act=$(for d in "$main"/worktrees/*/; do
             m=$(stat -c %Y "$d/$p" 2>/dev/null) && [ "$m" -gt "$best" ] && best=$m
         done <<< "$f"
         [ $((now - best)) -lt 1800 ] && basename "$d"
-        exit 0' _ {} "$now" | sort | tr '\n' ' ')
+        exit 0' _ {} "$now" | LC_ALL=C sort | tr '\n' ' ')
 nact=$(printf '%s\n' "$act" | wc -w)
 L_lanes="lanes: watchers $w; active worktrees $nact${act:+ ($(printf '%s' "$act" | cut -c1-150))}"
 
@@ -422,7 +422,7 @@ else
     [ -n "$rl" ] && { set -- $rl; L_readyidle="ready-idle: $1 (oldest $(fmt_d "$2"), $3; > ${READY_IDLE_D}d)"; ribad=1; }
     sl=$(printf '%s\n' "$jo" | awk -v now="$now" -v lim=$((STALE_D * 86400)) '$1 == "started" && $2 > 0 && now - $2 > lim { print $2, $3 }' | oldest)
     # open: actionable = started rows idle > OPEN_STALE_D days (oldest OPEN_NAMED by tag); the raw count joins only past OPEN_MAX
-    os=$(printf '%s\n' "$jo" | awk -v now="$now" -v lim=$((OPEN_STALE_D * 86400)) '$1 == "started" && $2 > 0 && now - $2 > lim { print $2, $3 }' | sort -n)
+    os=$(printf '%s\n' "$jo" | awk -v now="$now" -v lim=$((OPEN_STALE_D * 86400)) '$1 == "started" && $2 > 0 && now - $2 > lim { print $2, $3 }' | LC_ALL=C sort -n)
     if [ -n "$os" ]; then
         names=$(printf '%s\n' "$os" | head -n "$OPEN_NAMED" | awk -v now="$now" '{ printf "%s%s %dd", (NR > 1 ? ", " : ""), $2, int((now - $1) / 86400) }')
         L_open="open: $(printf '%s\n' "$os" | wc -l) started row(s) idle > ${OPEN_STALE_D}d (oldest: $names)"; openbad=1
@@ -461,7 +461,7 @@ qbad=""; { [ "$nold" -gt 0 ] || [ "$nund" -gt 0 ]; } && qbad=1
 # push-owed: main ahead of origin/main; age = the OLDEST unpushed commit
 pdir=${GESTALT_PUSH_DIR:-$main}
 pl=$($TO 3 git -C "$pdir" log origin/main..main --format=%ct 2>/dev/null)
-npush=$(printf '%s\n' "$pl" | grep -c .); oldp=$(printf '%s\n' "$pl" | grep . | sort -n | head -1)
+npush=$(printf '%s\n' "$pl" | grep -c .); oldp=$(printf '%s\n' "$pl" | grep . | LC_ALL=C sort -n | head -1)
 L_pushowed="push-owed: ${npush} commit(s) ahead of origin/main${oldp:+, oldest $(fmt_age $((now - oldp)))}"
 pushbad=""; [ "$npush" -gt 0 ] && [ $((now - ${oldp:-$now})) -gt $((PUSH_OWED_H * 3600)) ] && pushbad=1
 

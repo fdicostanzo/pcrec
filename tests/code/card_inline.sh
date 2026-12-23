@@ -138,7 +138,7 @@ while IFS=$'\t' read -r name pat unit; do
         status=1
     fi
     mi="$(median < "$WORK/i.t")"; mt="$(median < "$WORK/t.t")"
-    sp="$(sort -g "$WORK/t.t" | awk -v m="$mt" 'NR==1{lo=$1} {hi=$1} END {print (m > 0) ? (hi-lo)/m : 0}')"
+    sp="$(LC_ALL=C sort -g "$WORK/t.t" | awk -v m="$mt" 'NR==1{lo=$1} {hi=$1} END {print (m > 0) ? (hi-lo)/m : 0}')"
     if [ "$timed" = 1 ]; then
         verdict="$(awk -v i="$mi" -v t="$mt" -v s="$sp" 'BEGIN {print (i <= t * (1 + s)) ? "within" : "over"}')"
     else

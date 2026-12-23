@@ -1188,6 +1188,14 @@ for f in "${sab_files[@]}"; do
         needs_clean=1
         needs_enc_baseline=1
     fi
+    # [K171] the `harness` arm needs the clean tree too: a plant's failing
+    # cases are compared with the clean tree's (run only when a row fails any).
+    if [ "$REACH_ONLY" != "1" ] && ( SAB_SUITES=""
+         # shellcheck disable=SC1090
+         source "$f" >/dev/null 2>&1
+         case " $SAB_SUITES " in (*" harness "*) exit 0 ;; (*) exit 1 ;; esac ); then
+        needs_clean=1
+    fi
     [ "$needs_clean" -eq 1 ] && [ "$needs_enc_baseline" -eq 1 ] && break
 done
 CLEAN_REUSED=0
@@ -1283,41 +1291,123 @@ done
 # DETECTED on this arm only if it ADDS a failure the clean tree does not
 # already have.
 #
-# COMPUTED ONCE (like CLEAN_TREE itself), never per row: the baseline is a
-# property of the COMMIT, not of any one sabotage, and re-running the whole
-# script per row would pay its cost N times for a number that cannot move
-# within one invocation of this matrix (D45's "commit before you start,
-# commit nothing during the run" rule, restated for THIS control the way it
-# already governs CLEAN_TREE above). Cached to a file keyed by nothing but
-# CLEAN_TREE's own presence -- CLEAN_TREE is itself SHA-keyed (the reuse
-# check just above), so a stale baseline can only survive alongside a tree
-# it was genuinely measured against.
+# THE ONE HOME OF A CLEAN-TREE BASELINE, this arm's and the `harness` arm's
+# ([K171]). `clean_baseline KEY CMD...` runs CMD once per matrix run (per KEY),
+# its output in $MECH_SCRATCH/_clean/baseline/KEY.log, and prints that path.
+# The _clean directory is SHA-keyed and wiped on a mismatch (above), so a
+# reused log was measured on the tree it is compared with. Rows may run
+# concurrently (PROCS>1): a mkdir lock, so one of them measures and the rest
+# wait. No baseline is ever computed before a row asks for it.
+clean_baseline() {
+    local key="$1" dir log
+    shift
+    dir="$MECH_SCRATCH/_clean/baseline"
+    log="$dir/$key.log"
+    mkdir -p "$dir"
+    while [ ! -e "$log.done" ]; do
+        if mkdir "$log.lock" 2>/dev/null; then
+            if [ ! -e "$log.done" ]; then
+                "$@" > "$log" 2>&1
+                : > "$log.done"
+            fi
+            rmdir "$log.lock"
+        else
+            sleep 0.5
+        fi
+    done
+    printf '%s\n' "$log"
+}
+
 ENCODING_BASELINE_FAIL=""
 if [ "$needs_enc_baseline" -eq 1 ]; then
-    ENC_BASELINE_CACHE="$MECH_SCRATCH/_clean/encoding_baseline_fail.txt"
-    if [ "$CLEAN_REUSED" -eq 1 ] && [ -s "$ENC_BASELINE_CACHE" ]; then
-        ENCODING_BASELINE_FAIL="$(cat "$ENC_BASELINE_CACHE")"
-        echo "encoding baseline: REUSING $ENCODING_BASELINE_FAIL failure(s) already measured on the clean tree"
-    else
-        PCREC="$CLEAN_TREE/build/pcrec" CC="$CC" \
-            bash "$CLEAN_TREE/tests/codegen/run_encoding_checks.sh" \
-            > "$MECH_SCRATCH/_clean/encoding_baseline.log" 2>&1
-        ENCODING_BASELINE_FAIL="$(grep -m1 '^checks failed:' "$MECH_SCRATCH/_clean/encoding_baseline.log" | grep -oE '[0-9]+')"
-        # An unscrapeable baseline (the script crashed, or its own output
-        # shape moved) must NOT read as zero -- that would be exactly the
-        # "missing count defaults to a verdict" failure score_arm's own
-        # header already names, one level up: a baseline that cannot be
-        # measured makes every encoding-arm row for this run UNMEASURABLE,
-        # never silently permissive.
-        if ! [ "${ENCODING_BASELINE_FAIL:-}" -ge 0 ] 2>/dev/null; then
-            echo "FATAL: could not scrape a clean-tree 'checks failed:' count for the encoding baseline (see $MECH_SCRATCH/_clean/encoding_baseline.log) -- the encoding arm cannot be scored without one" >&2
-            exit 2
-        fi
-        printf '%s\n' "$ENCODING_BASELINE_FAIL" > "$ENC_BASELINE_CACHE"
-        echo "encoding baseline: $ENCODING_BASELINE_FAIL failure(s) measured on the clean tree ($CLEAN_TREE)"
+    enc_log="$(clean_baseline encoding env PCREC="$CLEAN_TREE/build/pcrec" CC="$CC" \
+        bash "$CLEAN_TREE/tests/codegen/run_encoding_checks.sh")"
+    ENCODING_BASELINE_FAIL="$(grep -m1 '^checks failed:' "$enc_log" | grep -oE '[0-9]+')"
+    # An unscrapeable baseline (the script crashed, or its own output shape
+    # moved) must NOT read as zero -- that would be the "missing count defaults
+    # to a verdict" failure score_arm's own header names, one level up.
+    if ! [ "${ENCODING_BASELINE_FAIL:-}" -ge 0 ] 2>/dev/null; then
+        echo "FATAL: could not scrape a clean-tree 'checks failed:' count for the encoding baseline (see $enc_log) -- the encoding arm cannot be scored without one" >&2
+        exit 2
     fi
+    echo "encoding baseline: $ENCODING_BASELINE_FAIL failure(s) measured on the clean tree ($CLEAN_TREE)"
     echo
 fi
+
+# ---- THE `harness` ARM'S CLEAN-TREE BASELINE ([K171]) ----------------------
+#
+# The arm used to score a plant's ABSOLUTE `cases failed`, so one stale case on
+# the base tree turned every expected-UNDETECTED row on it into NOW DETECTED
+# (S151, S152, S219 on 2026-12-02). Detection is a failing CASE KEY
+# (`file:line`, or `file:lost` for a worker that left no summary) that the
+# clean tree does not fail. A count difference would let a plant mask one base
+# failure and add another. The clean tree is run only for the files the plant
+# failed, one at a time, stopping at the first key the clean tree does not
+# fail: a row whose plant fails nothing runs nothing extra. A failure in a
+# file that cannot be run alone (a fragment) is compared with a clean run of
+# the row's whole target.
+#
+#   harness_keys LOG ROOT  -> the failing case keys of a harness log, relative
+harness_keys() {
+    sed -nE -e 's/^(.+\.rxt[a-z]*):([0-9]+): .*/\1:\2/p' \
+            -e 's/^(.+\.rxt[a-z]*): HARNESS FAILURE: worker .*/\1:lost/p' "$1" |
+        while IFS= read -r k; do printf '%s\n' "${k#"$2"/}"; done | LC_ALL=C sort -u
+}
+
+# harness_clean_log FILE -> the clean tree's harness log for one file (relative
+# path), or for the row's whole target when FILE is empty, under the row's flags.
+harness_clean_log() {
+    local rel="$1" key flags="${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" arg=()
+    if [ -z "$rel" ]; then rel="$SAB_HARNESS_TARGET"; fi
+    if [ -n "$rel" ]; then arg=("$CLEAN_TREE/$rel"); fi
+    key="harness-$(printf '%s|%s' "$rel" "$flags" | cksum | tr -c '0-9\n' '-')"
+    clean_baseline "$key" env PCREC="$CLEAN_TREE/build/pcrec" CC="$CC" PROCS="$INNER_PROCS" \
+        RXTFLAGS="$flags" "${ARMT[@]}" bash "$CLEAN_TREE/tests/harness/run.sh" "${arg[@]}"
+}
+
+# harness_new_fails LOG ROOT CLEANFN CLEANROOT -> one line:
+#   new B   a key the clean tree does not fail (B keys seen before it that it does)
+#   base B  every one of the B failing keys also fails on the clean tree
+#   err WHY nothing can be said (no key parsed, or a clean run with no summary)
+harness_new_fails() {
+    local log="$1" root="$2" cleanfn="$3" croot="$4" keys files f clog ckeys k base=0
+    keys="$(harness_keys "$log" "$root")"
+    [ -n "$keys" ] || { echo "err no-case-key-parsed"; return 0; }
+    files="$(printf '%s\n' "$keys" | sed -E 's/:[^:]*$//' | LC_ALL=C sort -u)"
+    while IFS= read -r f; do
+        case "$f" in
+        *.rxt) clog="$("$cleanfn" "$f")" ;;
+        *)     clog="$("$cleanfn" "")" ;;
+        esac
+        grep -q '^cases failed:' "$clog" || { echo "err no-summary-from-clean-run"; return 0; }
+        ckeys="$(harness_keys "$clog" "$croot")"
+        while IFS= read -r k; do
+            [ "${k%:*}" = "$f" ] || continue
+            if grep -qxF -- "$k" <<<"$ckeys"; then base=$((base + 1)); else echo "new $base"; return 0; fi
+        done <<<"$keys"
+    done <<<"$files"
+    echo "base $base"
+}
+
+# Self-test, every run (the comparison moves no verdict on a green base, so
+# nothing else would notice it going blind).
+_harness_base_selftest() {
+    local d got
+    d="$(mktemp -d "$MECH_SCRATCH/basesel.XXXXXX")" || return 1
+    printf '/r/tree/t/a.rxt:5: x\ncases failed: 1\n' > "$d/clean"
+    _selftest_clean() { printf '%s\n' "$d/clean"; }
+    printf '/p/tree/t/a.rxt:5: y\n' > "$d/same"
+    printf '/p/tree/t/a.rxt:5: y\n/p/tree/t/a.rxt:9: y\n' > "$d/more"
+    printf '/p/tree/t/a.rxt:9: y\n' > "$d/swap"
+    printf 'noise\n' > "$d/none"
+    got="$(harness_new_fails "$d/same" /p/tree _selftest_clean /r/tree)/"
+    got="$got$(harness_new_fails "$d/more" /p/tree _selftest_clean /r/tree)/"
+    got="$got$(harness_new_fails "$d/swap" /p/tree _selftest_clean /r/tree)/"
+    got="$got$(harness_new_fails "$d/none" /p/tree _selftest_clean /r/tree)"
+    unset -f _selftest_clean
+    [ "$got" = "base 1/new 1/new 0/err no-case-key-parsed" ] ||
+        { echo "FATAL: the harness arm's clean-tree comparison self-test read '$got'" >&2; return 1; }
+}
 
 # [DD-13b.W1.1 r46chk finding 2 / chk 2, FIXED] THE UNESCAPED-BACKTICK
 # CHECK, rebuilt as a QUOTE-STATE MACHINE over the JOINED source text
@@ -3139,7 +3229,20 @@ run_one() {
                     > "$work/harness.log" 2>&1
                 p="$(grep -m1 '^cases passed:' "$work/harness.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^cases failed:' "$work/harness.log" | grep -oE '[0-9]+')"
-                score_arm "$work/harness.log" "$f" "corpus:${f:-ERR}fail/${p:-?}pass"
+                # [K171] only a case the clean tree passes is a detection
+                if [ "${f:-0}" -gt 0 ] 2>/dev/null; then
+                    local hv hb
+                    hv="$(harness_new_fails "$work/harness.log" "$tree" harness_clean_log "$CLEAN_TREE")"
+                    hb="${hv#* }"
+                    case "$hv" in
+                    "new 0") score_arm "$work/harness.log" "$f" "corpus:${f}fail/${p:-?}pass" ;;
+                    new\ *)  score_arm "$work/harness.log" "$f" "corpus:${f}fail/${p:-?}pass(clean-tree-fails:$hb+)" ;;
+                    base\ *) score_arm "$work/harness.log" 0 "corpus:${f}fail/${p:-?}pass(clean-tree-fails-the-same:$hb)" ;;
+                    *)       score_arm "$work/harness.log" "" "corpus:${f}fail/${p:-?}pass(baseline:$hb)" ;;
+                    esac
+                else
+                    score_arm "$work/harness.log" "$f" "corpus:${f:-ERR}fail/${p:-?}pass"
+                fi
                 ;;
             registry)
                 # tests/registry/ MINUS its libpcre2 half: registry_check.c
@@ -4219,6 +4322,8 @@ run_one() {
         fi
     )
 }
+
+_harness_base_selftest || exit 2
 
 # ---- run all requested sabotages ------------------------------------------
 #

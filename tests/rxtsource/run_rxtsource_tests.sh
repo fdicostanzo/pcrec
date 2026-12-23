@@ -2624,6 +2624,26 @@ else
   $uk_out"
 fi
 
+# [K145] `oracle none` is python's counted skip: the block's pattern is never
+# run. The control is the same file without those lines, which must still be
+# running after 3 s; a witness python answers quickly would prove nothing.
+ON="$FIXRUN/oracle_none_hang.rxt"
+on_out="$("$TIMEOUT_BIN" 30 python3 "$VERIFY" "$ON" 2>&1)"; on_rc=$?
+if [ "$on_rc" -eq 0 ] && printf '%s\n' "$on_out" | grep -q '^PASS=1 FAIL=0$' &&
+   printf '%s\n' "$on_out" | grep -q '^SKIP=2 .*oracle-none=2 '; then
+    pass "K145: verify_rxt.py skips both 'oracle none' blocks, counted, and verifies the third"
+else
+    fail "K145: verify_rxt.py on an 'oracle none' file: rc=$on_rc (124 = it ran the pattern):
+$on_out"
+fi
+grep -v '^oracle none' "$ON" > "$WORKDIR/on_control.rxt"
+"$TIMEOUT_BIN" 3 python3 "$VERIFY" "$WORKDIR/on_control.rxt" > /dev/null 2>&1; on_crc=$?
+if [ "$on_crc" -eq 124 ]; then
+    pass "K145 control: without the 'oracle none' lines python re does not finish the same file"
+else
+    fail "K145 control: the witness finished (rc=$on_crc) without its 'oracle none' lines, so it no longer proves the skip"
+fi
+
 # verify_rxt refuses a HEAD-BEARING file by name rather than mis-parsing
 # it: the head has one parser, and a fourth would be one more thing to
 # keep in step. A loud refusal is the honest W1.1 answer.

@@ -2352,17 +2352,17 @@ else
                 fi
             done < "$WORKDIR/k50man.txt"
             LC_ALL=C sort -u "$WORKDIR/k50_reachable.txt" -o "$WORKDIR/k50_reachable.txt"
-            stale="$(comm -23 "$WORKDIR/k50_reachable.txt" "$WORKDIR/k50seen.txt" | head -5)"
-            nstale="$(comm -23 "$WORKDIR/k50_reachable.txt" "$WORKDIR/k50seen.txt" | grep -c .)"
-            nnotreached="$(comm -23 "$WORKDIR/k50man.txt" "$WORKDIR/k50_reachable.txt" | grep -c .)"
+            stale="$(LC_ALL=C comm -23 "$WORKDIR/k50_reachable.txt" "$WORKDIR/k50seen.txt" | head -5)"
+            nstale="$(LC_ALL=C comm -23 "$WORKDIR/k50_reachable.txt" "$WORKDIR/k50seen.txt" | grep -c .)"
+            nnotreached="$(LC_ALL=C comm -23 "$WORKDIR/k50man.txt" "$WORKDIR/k50_reachable.txt" | grep -c .)"
             [ "$nnotreached" -gt 0 ] && echo "  DD12a(i) [K50] $nnotreached manifest row(s) not reached in this slice (ENC_MAX_BLOCKS=$ENC_MAX_BLOCKS; the full sweep covers all $nman)"
-            grew="$(comm -13 "$WORKDIR/k50man.txt" "$WORKDIR/k50seen.txt" | head -5)"
+            grew="$(LC_ALL=C comm -13 "$WORKDIR/k50man.txt" "$WORKDIR/k50seen.txt" | head -5)"
             if [ -n "$stale" ]; then
                 bad "DD12a(i) [K50] $nstale manifest row(s) are STALE — reached this run (their pattern was among the compiled blocks) but not swept into the gate-refinement class. Either the pattern stopped diverging (which is [K50-NULLGATE] landing, or the gate silently ceasing to be built) — this is NEVER a truncation artifact, since only rows this run actually compiled are checked. Re-derive the rows deliberately; do NOT delete them to go green. First: $(printf '%s' "$stale" | head -1)"
                 gate_bad=1
             fi
             if [ -n "$grew" ]; then
-                bad "DD12a(i) [K50] $(comm -13 "$WORKDIR/k50man.txt" "$WORKDIR/k50seen.txt" | grep -c .) pair(s) entered the gate-refinement class WITHOUT a manifest row — the named exclusion cannot grow silently. First: $(printf '%s' "$grew" | head -1)"
+                bad "DD12a(i) [K50] $(LC_ALL=C comm -13 "$WORKDIR/k50man.txt" "$WORKDIR/k50seen.txt" | grep -c .) pair(s) entered the gate-refinement class WITHOUT a manifest row — the named exclusion cannot grow silently. First: $(printf '%s' "$grew" | head -1)"
                 gate_bad=1
             fi
             if [ "$((GATE + GATEFORM))" -lt 10 ]; then
@@ -2428,7 +2428,7 @@ else
             fi
         done < "$WORKDIR/k50undecl.txt"
         LC_ALL=C sort -u "$WORKDIR/k50undecl_reachable.txt" -o "$WORKDIR/k50undecl_reachable.txt"
-        nundecl_notreached="$(comm -23 "$WORKDIR/k50undecl.txt" "$WORKDIR/k50undecl_reachable.txt" | grep -c .)"
+        nundecl_notreached="$(LC_ALL=C comm -23 "$WORKDIR/k50undecl.txt" "$WORKDIR/k50undecl_reachable.txt" | grep -c .)"
         [ "$nundecl_notreached" -gt 0 ] && echo "  DD12a(i) [K50] $nundecl_notreached undeclared-form manifest row(s) not reached in this slice (ENC_MAX_BLOCKS=$ENC_MAX_BLOCKS; the full sweep covers all $(wc -l < "$WORKDIR/k50undecl.txt" | tr -d ' '))"
         if cmp -s "$WORKDIR/k50undecl_reachable.txt" "$WORKDIR/k50strict.txt"; then
             nundecl="$(wc -l < "$WORKDIR/k50undecl_reachable.txt" | tr -d ' ')"

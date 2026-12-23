@@ -100,7 +100,7 @@ owner_alive() { local p s; p=$(field pid "$1") || return 1; s=$(field start "$1"
 is_held() { ( exec 7>>"$1" && ! flock -n 7 ) 2>/dev/null; }
 holders() { # live pids with the lock file open (one find, not a readlink fork per fd: 12 s on a busy box)
     find /proc -maxdepth 3 -path '/proc/[0-9]*/fd/*' -lname "$1" -printf '%h\n' 2>/dev/null |
-        sed 's|^/proc/||; s|/fd$||' | sort -un | tr '\n' ' ' | sed 's/ $//'
+        sed 's|^/proc/||; s|/fd$||' | LC_ALL=C sort -un | tr '\n' ' ' | sed 's/ $//'
     echo
 }
 age() { local s; s=$(field epoch "$1") || { echo "?"; return; }; echo "$(( ($(date +%s) - s) / 60 ))m"; }

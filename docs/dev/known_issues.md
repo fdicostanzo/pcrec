@@ -588,11 +588,13 @@ Fix shape (class level): pass `&tin` whenever ANY harness member is set (one pre
 
 FIXED 2026-12-04 (lane k172fix, branch lane/k172fix; review r166 fixes: lane k172fix2). CLASS: a record handed on by a hand-named field list where the fact is "the caller's whole record". TWO sites, counted by `git grep -n '\.harness = ' -- src cli` plus the hand-copied field (`PcrecMeasInherit.walk_arms`): (1) the `.rxt` gate in cli/main.c, now `harness_any` (beside `CliState`: the whole `PcrecHarnessOptions` compared with a zero record, so a member added later joins by existing; the `--pattern` path already hands the whole record on, `pcrec_harness_compile(.., hopt, ..)`); (2) src/core/compound.c's part compiles (`part_compile` built the emit input with `.harness = NULL` and the walk forwarded `walk_arms` alone through `PcrecMeasInherit`), now handed the caller's whole record (`walk_part` passes `emit_in->harness`; the `walk_arms` field of `PcrecMeasInherit` is deleted, `pf_derive_req_walk` reads the one record; no lever = byte-identical). Siblings after the fix: 0 hand lists (the other `.harness =` sites hand the record on whole). Witness: tests/compound/run_shell_checks.sh (5), 9 rows, each with a control that the lever moves the `--pattern` artifact and a cmp of the `.rxt` artifact to `--pattern`'s (`.name` normalised), every output deleted before its compile, rc 0 required. K172 WITNESSES: 6 of the 9 rows (arm-reach, no-min-width, mfind, product, run-tie-left, span-head=8 with `[0-9a-f]{32}` and `--features assertions,classes`) go red on the pre-fix gate shape; the three `restore=` rows are walk_arms guards (the one lever the old gate honoured). (5b): `--harness=arm-reach` on the split compound `^\s+|\s+$` must stamp a reach counter for each part (`__f`, `__q`); red with the part compile's harness NULL again. Plants S3974 (gate reads walk_arms only: the old drop), S3975 (a two-lever hand list), S3976 (part compile handed NULL). NOT byte-witnessed: kit-proof (changes no byte by design), measures= (a trace-build channel only), no-compound (a `.rxt` compile never admits a compound, `RX_COMPOUND "none"` where `--pattern` stamps `"split"`, before and after: not observable on that path; a `.rxt` compound is out of K172's scope, manager 2026-12-04).
 
-## K171 — OPEN (found by lane vlbfix4 2026-12-02, cloud mech run 46935469692 shards 2, 13, 19; filed by lane vlbtidy per the manager; no plan row: a bug, D203) — the mech matrix's HARNESS arm has no clean-tree baseline, so on a red base tree an expected-UNDETECTED row reads NOW DETECTED
+## K171 — FIXED (2026-12-23, lane oldchecks; found by lane vlbfix4 2026-12-02, cloud mech run 46935469692 shards 2, 13, 19; filed by lane vlbtidy per the manager) — the mech matrix's HARNESS arm had no clean-tree baseline, so on a red base tree an expected-UNDETECTED row read NOW DETECTED
 
 CLASS: a check that scores on an ABSOLUTE failure count where its control (the clean tree) is not run, so a red base is indistinguishable from detection (docs/dev/learnings.md §3: a control must be measured, not assumed). The `encoding` arm already has its baseline (`ENCODING_BASELINE_FAIL`, tests/mech/run_sabotage_matrix.sh:1189-1199, chkgaps 2026-09-25); the harness arm does not. Siblings: 410 rows carry `SAB_SUITES` naming `harness` (`grep -l 'SAB_SUITES=.*harness' tests/mech/sabotages/*.sh | wc -l`), 10 of them expected UNDETECTED (the ones a red base mislabels as NOW DETECTED; the others merely over-report an already-detected row). Observed: S151, S152, S219 read NOW DETECTED on a base tree carrying one stale perr case (`inlookaround_self.rxt:50`; `corpus:1fail/2128pass` over tests/recursion, `1fail/117924pass` for S219); planted by hand on a green tree they fail 0 (docs/dev/lanes/vlbfix4_report.md item 4).
 **Repro:** run the matrix on any tree whose `test-corpus` has one failing case: `bash tests/mech/run_sabotage_matrix.sh S151` prints `NOW DETECTED ... ***UNEXPECTED***` although the plant changes nothing.
 Fix shape (class level): give the harness arm the encoding arm's mechanism, once per matrix run: run the harness target on the clean tree, record the failing CASE KEYS, and score a plant DETECTED only when it fails a key the clean tree does not (a count subtraction would let a plant mask a base failure and add another). One home for the baseline (shared with the encoding arm's cache) so a third arm does not grow a third copy. Not fixed here (R-3).
+
+**Fixed:** tests/mech/run_sabotage_matrix.sh. A plant is detected on the `harness` arm only by a failing case key (`file:line`, or `file:lost`) the clean tree does not fail; the clean tree runs only the files the plant failed, stopping at the first new key, and both this arm and `encoding` cache through one `clean_baseline`. A comparison self-test runs at every matrix start. Evidence: docs/dev/lanes/oldchecks_report.md.
 
 ## K170 — FIXED (lane toolrows, 2026-12-22: fix shape (a), one note in studies/, docs/design/endmark/ and docs/design/startset/ CLAUDE.md; no probe re-ported; the grep below finds a 14th file today, docs/design/checkers/checkers_model/span/r266/proto_span.c, which is NOT stale: it compiles with `-DSPAN_FLAGS=0` and `-I` of the tree root) (found by review 2026-12-03 r156 vlbmerge's follow-up, lane vlbtidy, by compile attempt; filed by lane vlbtidy per the manager; no plan row: a bug, D203) — the study and design probes that include `core/internal.h` no longer compile against the tree
 
@@ -789,9 +791,11 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 
 **Fix (lane/k146fix, r62 fixes on lane/k146f2):** 21 `PCREC_OWN_FRAME` marks in src/gen/emit_vm.c (the recursive arms of `vm_emit_node` and `vm_cost`, and three off-path helpers); DEPTH_FAMILIES rows `lookrep` and `altrep` in tests/thread/run_compile_stack.sh; limits.md §3.10 restated from the measured worst (`(a|b(a|b…c)*)*`, 353,512 B at depth 250); zero emitted-byte movers. The same crash class in possessify's walk is K147.
 
-## K145 — OPEN (TOOLING; found by lane s2d27land, 2026-11-14; filed by lane s2d27fix; not scheduled) — `tests/litscan/verify_rxt.py` hangs on a block carrying an `oracle none` line
+## K145 — FIXED (2026-12-23, lane oldchecks; found by lane s2d27land 2026-11-14) — `tests/harness/verify_rxt.py` ran the pattern of an `oracle none` block and hung
 
 **Witness:** `tests/litscan/d27/partd_required.rxt` block F4 (`(x?)([a-z]+)+eeeeeeee~#~#~#~#.[0-7]{32}\1`, subject with no byte 0-7) carried `oracle none python re backtracks exponentially ...`; verify_rxt.py hung on it (python `re` backtracks 2^37 partitions). The landing lane worked around it with a `# pcre2-only` annotation line and kept the `oracle none` line; the keyword census then refused the line (`oracle` is a word the grown grammar wants as a keyword, a COLLISION), so the line was removed and the reason moved into the comment. **Not fixed:** verify_rxt.py should honour a not-python-judgeable marker without ever evaluating the pattern in `re`. Tooling only; no answer moves.
+
+**Fixed:** a block carrying `oracle none` is a counted skip (`oracle-none`) and its pattern is never compiled or run (rxt_format.md §3.1¶2). The path this entry names, `tests/litscan/verify_rxt.py`, does not exist; the script is the harness one run over litscan's files. Checks: rxtsource K145 rows, sabotage S5166.
 
 ## K144 — OPEN (found by lane ucpu3fix, 2026-11-10; no fix lane) — an empty `\B` match between two ill-formed UTF-8 units: pcrec finds (2,2) from startpos 0 and 1, libpcre2 finds none from there
 
@@ -877,12 +881,14 @@ On tests/recursion/cscan.rxt (the bench's cscan-onig), each pass of a `(?:...)*+
 
 ---
 
-## K131 — OPEN (filed 2026-10-29, manager, from lane reqvm1's report (docs/dev/lanes/reqvm1_report.md, "Local section runs"); landing lane reqvm1land) — `make test-spec` LINK-FAILS: `pcre2_compile_8` is undefined in check06_cursor, 10 checks RED
+## K131 — FIXED (by fe04f2465, 2026-11-21, lane specfix; closed 2026-12-23, lane oldchecks; filed 2026-10-29) — `make test-spec` LINK-FAILED: `pcre2_compile_8` undefined, 10 checks RED
 
 The `test-spec` section (the spec-first D27 checks) fails to link on this Linux box: `pcre2_compile_8` undefined at link in check06_cursor, 10 checks red. PRE-EXISTING: lane reqvm1 reproduced the identical red on a clean copy of its merge base, so it is not from [REQRUN-VM]. It is not part of `make test` (the section is run by hand), so no gate reads it. Cause not investigated (likely the check's link line lacks libpcre2-8 on this box, where the 10.46 library is the installed oracle).
 
 **Repro**: `make test-spec` on main; read the link errors for check06_cursor.
 **Scheduled**: unscheduled; triage the link line first (D77: no fix until someone needs the section's verdict).
+
+**Closed 2026-12-23:** fe04f2465 added `$PCRE2_LIBS` to the C checks' link line (the report's "check06_cursor" is a shell check; the ten red ones were the C checks). `make test-spec` on c2da7b47c: 14 passed, 0 failed, 0 awaiting a surface, and `test-spec` is in `make test`.
 
 ---
 
@@ -4989,7 +4995,7 @@ replacement for the same interface); or a cheap pre-pass that collapses chains
 before refinement, which is narrower but targets exactly the shape that hurts.
 Neither is urgent.
 
-## K26 — OPEN, found 2026-08-18 ([M4.7b] lane, via a positive control on its own leak check)
+## K26 — CLOSED (2026-12-23, lane oldchecks: LeakSanitizer is live; found 2026-08-18, [M4.7b] lane)
 
 **LeakSanitizer is silently a NO-OP on this box, so `make asan`'s
 documented leak coverage has never actually run.** Under the battery's
@@ -5052,6 +5058,8 @@ the gap visible and the testing.md text carries the caveat.
 
 Repro: compile any program that mallocs and exits without freeing;
 run under the battery's ASAN_OPTIONS; observe exit 0, no report.
+
+**Closed 2026-12-23:** a deliberate 12,345-byte leak, built with `ASAN_CFLAGS` and with `SAN_CFLAGS` and run under `ASAN_OPTIONS=detect_leaks=1 LSAN_OPTIONS=""`, is reported and exits 1 on the Linux dev box (gcc 15.2.0, ptrace_scope 1). The canary this entry asked for is not built.
 
 ## K27 — FIXED 2026-08-18 ([M5-SEAM], the emitter-touching wave this was scheduled for; found 2026-08-18 by the [M4.7g]/R29 fix lane's UBSan probe)
 
@@ -5684,7 +5692,7 @@ OPTIONAL ahead-of-time analysis that names it, parked as plan row
 [PAT-LINT]. This entry stays as the record of the divergence; it is not
 an open bug.
 
-## K35 — OPEN (2026-08-24, found by the [DD-14] wave G lane) — a pattern-population pipeline that sorts in the AMBIENT LOCALE drops punctuation-distinct patterns: `run_vm_identity.sh` has been checking 1,660 of 2,610 corpus patterns
+## K35 — FIXED (2026-12-23, lane oldchecks; found 2026-08-24 by the [DD-14] wave G lane) — a pattern-population pipeline that sorts in the AMBIENT LOCALE drops punctuation-distinct patterns
 
 **Symptom.** `tests/codegen/run_vm_identity.sh` builds its population with
 `find tests -name '*.rxt' | grep '^pattern ' | sed … | sort -u`. Under
@@ -5782,6 +5790,8 @@ and neither caught it:
 **Milestone.** [DD-14.CLOSE] item 7 — CLOSED.
 
 (The wrong 2026-08-24 follow-up survey — and the unqualified Survey paragraph above it — was the MANAGER's work, not srG's (srG found the defect; the manager surveyed the exposure and got it wrong); the correction above is the close lane's measurement. Method lesson kept in docs/dev/dev_journal.md and the check-design memory: a grep for the hazard is not a survey of the exposure — check the enclosing scope.)
+
+**Closed 2026-12-23 (lane oldchecks).** The [DD-14.CLOSE] remedy guarded `sort` in `tests/**/run_*.sh` only. Still unguarded: 47 `sort`/`uniq`/`comm` sites in other shell scripts under tests/ and scripts/, all now prefixed `LC_ALL=C`, and the [K35] check reads every shell script there for all three commands. On the Linux dev box today (glibc 2.43) no population differs between en_US.UTF-8 and C; the live defect was `comm` reading `LC_ALL=C`-sorted files under another collation (GNU comm: 6,227 lines for a 3,161-line difference).
 
 ## K36 — OPEN (2026-08-25, found by r36's engine critic; pre-existing) — `rx_L3` restores read the trail before the call-frame bounds guard
 

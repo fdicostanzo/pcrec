@@ -2161,8 +2161,8 @@ ubsan-locked:
 # docs/dev/lanes/santriage2_report.md) after two multi-hour battery kills
 # (2026-09-09, 2026-09-14). So the leak tier is disabled ON DARWIN ONLY,
 # one derivation consumed by ASAN_ENV and SAN_ENV both (never two
-# hand-copies). Linux keeps detect_leaks=1 unchanged (K26 records it as a
-# measured no-op there, but that is LSan's own defect to keep visible).
+# hand-copies). Linux keeps detect_leaks=1 unchanged: the leak tier is live
+# there (K26, closed 2026-12-23 by a deliberate-leak control).
 # Revisit when a gcc release's Darwin LSan survives `int main(){}` at exit.
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Darwin)

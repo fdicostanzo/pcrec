@@ -787,7 +787,7 @@ sed -n 's/^PFVAL //p'     "$WORKDIR/verdicts" > "$WORKDIR/seen_pf"
 sed -n 's/^SCANVAL //p'   "$WORKDIR/verdicts" > "$WORKDIR/seen_scan"
 sed -n 's/^HYPFVAL //p'   "$WORKDIR/verdicts" > "$WORKDIR/seen_hypf"
 sed -n 's/^HYSCANVAL //p' "$WORKDIR/verdicts" > "$WORKDIR/seen_hyscan"
-dist() { LC_ALL=C sort "$1" | uniq -c | LC_ALL=C sort -rn | awk '{printf "%s=%s ", $2, $1}'; }
+dist() { LC_ALL=C sort "$1" | LC_ALL=C uniq -c | LC_ALL=C sort -rn | awk '{printf "%s=%s ", $2, $1}'; }
 
 echo
 echo "== [DD-13] DFA selection stamps =="
