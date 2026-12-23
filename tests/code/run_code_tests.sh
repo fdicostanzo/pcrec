@@ -516,6 +516,21 @@ elif [ "$lbad" -eq 0 ]; then
     bad "the live-macro check reached only $nart artifacts"
 fi
 
+# K221: the #undef lines are appended to the text the macro names are read from. Where that text is a few hundred KB, a
+# growing append moves it, and a name kept as a pointer into it is a crash (these sizes all died before the fix). Each
+# file's own macros must also all be undefined or kept: a stale name would print as something the file never defines.
+k221_bad=""
+for n in 95 230 235 240 245 250; do
+    k221_p='(\w)\1'; for ((i = 0; i < n; i++)); do printf -v k221_a '|aaa%03d(b)' "$i"; k221_p+=$k221_a; done
+    if ! pc -p rx --allow-code=c --features all -o "$WORK/k221.c" --pattern "$k221_p"'(?C`c: return RX_PASS;`)' 2>/dev/null; then
+        k221_bad+=" $n:rc"; continue
+    fi
+    awk '$1 == "#define" { sub(/\(.*/, "", $2); d[$2] = 1 } $1 == "#undef" { u++; if (!($2 in d)) bad = 1 } END { exit bad || u < 20 }' \
+        "$WORK/k221.c" || k221_bad+=" $n:undef"
+done
+if [ -z "$k221_bad" ]; then ok "K221: the macro undefines survive a growing artifact at 6 sizes"
+else bad "K221: the macro undefines of a large artifact:$k221_bad"; fi
+
 # ---- arm 8: the driver checks --------------------------------------------------
 echo
 echo "== [INLINE-C] the driver checks =="
