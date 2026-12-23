@@ -3317,7 +3317,7 @@ larger.
   never absorbed by a later attempt and never told as a size refusal (K60,
   D109); an internal error in such an attempt is reported the same way, in its
   own words (one gap: an allocation that fails inside the search-code kit reads
-  as an internal error, K219); and the emitted DFA state legend's scratch
+  as an internal error, K222); and the emitted DFA state legend's scratch
   storage lives in the compile's arena, so a failure there is an ordinary
   refusal (K60, D105). Measured: `make alloc`'s witnesses W1, W3, W4 and W9 absorb
   0 forced failures. The DFA structural invariants refuse through

@@ -17,14 +17,6 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K219 — OPEN (found by lane stackfix with review r304's alloc_check witnesses, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: an allocation that fails inside the search-code kit is reported as an internal error
-
-REPRO: `make alloc`, the NOTE lines of tests/core/alloc_check.c: 2,432 of the forced allocation failures in witness W1 and as many in W3 give "internal error: the memfn kit refused ..." where every other site gives "out of memory". The compile returns -1 and leaks nothing: only the text is wrong, but a caller who reads it sees a pcrec bug where the machine was out of memory.
-
-MECHANISM: `wd_alloc` (memfn, window_ask.c) takes its blocks from `calloc`; when that fails the kit answers as if no form applied, and `window_reply_ask` (src/gen/emit_dfa.c) calls every such answer an internal error.
-
-CLASS: a reply that cannot say "out of memory", so its reader guesses. The kit's other allocations go through the caller's arena, which reports them itself. **Fix shape (class level):** the kit's reply says that it ran out of memory (or the kit takes this heap from the caller's arena hook), and pcrec answers `pcrec_ctx_nomem`. The kit owns the file, so this is a request to the kit. With the fix, alloc_check's exit 8 and its NOTE go away.
-
 ## K205 — FIXED 2026-12-22 (lane smallfix; found by review r292 cpset, F5; no plan row: a bug, D203) — the callout refusal's witness search scans a class's intervals pairwise
 
 REPRO (lane landfix, `pcrec -p rx --features all -e utf8`, instructions:u of the whole refusal): `(?:[S]|[T]x)(?C"x,once")c`, S and T of n single code points each, disjoint and interleaved: n = 2000 / 4000 / 8000: 46 M / 180 M / 712 M (x3.9 to x4.0 a doubling; `co_char_min` is 99% of the samples at 8000). S = T gives the same figures. Control, `(?:a|ab)(?C"x,once")[S]`: 1.4 M / 2.3 M / 4.2 M. Refusal path only; no artifact and no answer.
@@ -129,6 +121,14 @@ MECHANISM (the critic's heap profile; the code read, the attribution not re-run)
 CLASS: scratch memory of a repeated pass taken from an arena that lives for the whole compile (coding guide: arena-backed builders). Sibling in the same file: K160 (time, not memory). Fix shape: one head map per compile that grows and is reused, or a scratch mark released after each pass; then grep the other passes under src/opt for a per-round `pcrec_arena_alloc(&cx->arena, ..)`. A growth-section cell with the fix.
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
+
+## K222 — OPEN (found by lane stackfix with review r304's alloc_check witnesses, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: an allocation that fails inside the search-code kit is reported as an internal error
+
+REPRO: `make alloc`, the NOTE lines of tests/core/alloc_check.c: 2,432 of the forced allocation failures in witness W1 and as many in W3 give "internal error: the memfn kit refused ..." where every other site gives "out of memory". The compile returns -1 and leaks nothing: only the text is wrong, but a caller who reads it sees a pcrec bug where the machine was out of memory.
+
+MECHANISM: `wd_alloc` (memfn, window_ask.c) takes its blocks from `calloc`; when that fails the kit answers as if no form applied, and `window_reply_ask` (src/gen/emit_dfa.c) calls every such answer an internal error.
+
+CLASS: a reply that cannot say "out of memory", so its reader guesses. The kit's other allocations go through the caller's arena, which reports them itself. **Fix shape (class level):** the kit's reply says that it ran out of memory (or the kit takes this heap from the caller's arena hook), and pcrec answers `pcrec_ctx_nomem`. The kit owns the file, so this is a request to the kit. With the fix, alloc_check's exit 8 and its NOTE go away.
 
 ## K220 — OPEN (found by review r306, DCH-8, 2026-12-23; no plan row: a bug, D203) — SLOW COMPILE: name lists searched from the start for each name
 

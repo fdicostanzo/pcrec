@@ -633,7 +633,7 @@ static long long profile(const Witness *w)
 /* One trial at a chosen N. Returns the child's classification:
  *   0 = diagnosed cleanly, 2 = succeeded anyway, 3 = failed silently,
  *   7 = refused with a text that is not the allocation failure's,
- *   8 = the same, by the memfn kit's own heap (K219),
+ *   8 = the same, by the memfn kit's own heap (K222),
  *   100+signum = killed by a signal, -1 = wait() anomaly.
  * `site_out` (optional) receives the forced allocation's own file:line. */
 static int trial(const Witness *w, long long n, int sust,
@@ -829,7 +829,7 @@ static void report(const Witness *w, const Tally *t, int sust)
                "fallback (%s)\n", w->name, tag, t->n_succeeded, t->total, w->absorbed_why);
     if (t->n_kit)
         printf("NOTE: %s%s: %lld of %lld forced allocations failed in the memfn kit's window ask and read "
-               "\"internal error\" (K219: the kit has no answer for out of memory)\n",
+               "\"internal error\" (K222: the kit has no answer for out of memory)\n",
                w->name, tag, t->n_kit, t->total);
     if (bad_n == 0) {
         ok("%s%s: every one of %lld forced allocation failures was diagnosed (rc == -1, \"out of memory\"), never abort/signal/success, no new stranded heap",

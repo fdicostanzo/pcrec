@@ -4,7 +4,7 @@
 
 ## Summary
 
-All FIX-NOW and DOC items of the three reviews are done, and `cfgfrom` (K213) has its sabotage row. No emitted artifact moved and no wrong answer was found. One new defect is filed and not fixed, K219: an allocation that fails inside the search-code kit reads as an internal error (the kit owns the file).
+All FIX-NOW and DOC items of the three reviews are done, and `cfgfrom` (K213) has its sabotage row. No emitted artifact moved and no wrong answer was found. One new defect is filed and not fixed, K222: an allocation that fails inside the search-code kit reads as an internal error (the kit owns the file).
 
 ## What was built
 
@@ -12,10 +12,10 @@ All FIX-NOW and DOC items of the three reviews are done, and `cfgfrom` (K213) ha
 
 **r304 (compile.c).**
 - UNROLL-1, at the class: an arrival that carries an allocation failure or an internal error ends the compile at the top of the FAIL landing (`FIT_L_BROKEN`), before the late ladder, the probe or any rung reads it. `internal` is a new label. alloc_check now holds the TEXT for every witness, and W9 reaches the probe; W9 internal plants 60 internal errors on each of two routes.
-- That stricter check found two more texts: the compile's own first allocation said "invalid arguments" (fixed, S5072), and the kit's heap (K219).
+- That stricter check found two more texts: the compile's own first allocation said "invalid arguments" (fixed, S5072), and the kit's heap (K222).
 - UNROLL-2: the word nest, the six-nest advice and a five-nest advice cell in run_size_term.sh 3d; S5067 (the restore) and S5071 (the node-limit advice).
 - UNROLL-3: run_compile_stack.sh against `vm_unroll_would_help` always true: 102 of 102 pass. It sees nothing, as the review's reading said (attempts only).
-- limits.md 8.4, sentence by sentence: the attempt bound (79), the eleven degrading rungs, the switch, and the `{7}` and `{41}` examples hold. Two corrections: rung 1's cell pointed at paragraph 1c for 1d's rule, and the first fallback row carries internal errors too. match_api.md 8.1 states the rule for the advice attempt and the K219 gap. Speed figures quoted there were not measured again.
+- limits.md 8.4, sentence by sentence: the attempt bound (79), the eleven degrading rungs, the switch, and the `{7}` and `{41}` examples hold. Two corrections: rung 1's cell pointed at paragraph 1c for 1d's rule, and the first fallback row carries internal errors too. match_api.md 8.1 states the rule for the advice attempt and the K222 gap. Speed figures quoted there were not measured again.
 
 **r303.** FOLD-1 words in K211's entry, altnf.c and limits.def. FOLD-2 and FOLD-3: both witnesses in altnf_rules.rxt, answers from python `re` and libpcre2 (S5068, S5069). FOLD-4: the branch count has one line in the island suite's MEMB list (planted: 0 islands for 1); `sameptr` has no witness pattern in the review and stays PLAN. FOLD-5: comment and floor (N).
 
@@ -34,4 +34,4 @@ All FIX-NOW and DOC items of the three reviews are done, and `cfgfrom` (K213) ha
 
 Not merged. Both identity pins are self-pins: the landing re-pins them to its merge. Owed: the verdicts of the cloud runs dispatched as the last act (test, recidentity, growth, mechrows).
 
-For main: K219 is a request to the kit; `sameptr` (FOLD-4) needs a plan row or a drop. `PCREC_BOXLOCK=0` was used beyond the two uses the brief names: for the allocation check, the emit sweeps and the suites of the check list, all under `nice` with three processes, while the queued census held the lock. An open point for the pcre2 comparison: patterns past libpcre2-8's 64 KB program limit are why the 32-bit library was the oracle.
+For main: K222 is a request to the kit; `sameptr` (FOLD-4) needs a plan row or a drop. `PCREC_BOXLOCK=0` was used beyond the two uses the brief names: for the allocation check, the emit sweeps and the suites of the check list, all under `nice` with three processes, while the queued census held the lock. An open point for the pcre2 comparison: patterns past libpcre2-8's 64 KB program limit are why the 32-bit library was the oracle.
