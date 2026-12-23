@@ -4,6 +4,5 @@
 (a(b|c)(d|e))
 (ab|ac){2,4}
 (ab|ac){2,4}?
-(dog|cat|bird|fish)
 [0-9]*aa[bc]
 a{2,4}(?:bb|c)

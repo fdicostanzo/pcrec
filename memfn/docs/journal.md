@@ -5380,3 +5380,8 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - Interface: `mf_pair_price(opts)`, the price itself (2, or 1 denied), so pcrec's estimate reads the kit's number and its switch (review r313 F5; first built as `mf_opt_denied(opts, id)`); `rank_pos`/`rank_n` order by cost, `rank_ppm` is still the raw sum. MF_CLASS_V 12 -> 13. MF_SITE_ABI does not move.
 - Option row `pair-price` (MF_OPT_DENY): the registry floor is 19.
 - Not built: the cost of the search that will really run, for three members or more. Trigger: a real pattern whose window stops on a class beside a single byte.
+
+## 2026-12-23 — R-60 (PAIR), the kit's part of review r313 (lane pairfix)
+- `kit_pos_count` and `kit_mass` were rewritten by PAIR's build and its commit did not say so (F16). Equivalent on 308,192 inputs, not needed by the price; they cut compile work by 6 to 44%.
+- `mf_pair_price` replaces `mf_opt_denied`: the price is written once, in `kit_pos.c`. The window's candidate list holds each position's `cost` (`wf_pos.cost`, trace field `cost=`), so A-mass prices nothing itself.
+- Which run of bytes is stated is pcrec's choice and is not priced (F1); no kit rule moves.
