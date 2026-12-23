@@ -20,8 +20,9 @@ SAB_DESC="kit_run_opts_of ignores the run-tie-left lever: in the lever pass the 
 SAB_DOC_FIGURE="HAND-MEASURED by lane k382a 2026-11-10 (docs/dev/lanes/k382a_report.md): memfn/tests/run_g2_pres.sh --plant S3009 RED (LEVER). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3009."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return (kit_run_opts){ st, left ? T_RUN_LEFT : T_MASS_STRETCH, clip };'
+# RE-ANCHORED 2026-12-23 (lane pairprice, R-60 PAIR): the options carry the price of a pair; same plant, same intent.
+SAB_BEFORE='    return (kit_run_opts){ st, left ? T_RUN_LEFT : T_MASS_STRETCH, clip, kit_find_price(s) };'
 SAB_AFTER='    (void)left;   /* SABOTAGE S3009 */
-    return (kit_run_opts){ st, T_MASS_STRETCH, clip };'
+    return (kit_run_opts){ st, T_MASS_STRETCH, clip, kit_find_price(s) };'
 SAB_REACH='TMPDIR="$REACH_TMP" bash "$TREE/memfn/tests/run_g2_pres.sh" --reach'
 SAB_REACH_EXPECT="REACH-G2P-LEVER-PASS"

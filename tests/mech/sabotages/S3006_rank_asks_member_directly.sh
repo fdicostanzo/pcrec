@@ -16,7 +16,7 @@ SAB_DOC_FIGURE="HAND-MEASURED by lane k381 2026-11-10 (docs/dev/lanes/k381_repor
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        r = kit_run_decide(rate, o, sets_at, sets, n, k ? &r : NULL);'
-SAB_AFTER='        { kit_member m0 = { r.scan, k ? kit_mass(rate, sets + 32u * r.scan, 1, KIT_MASS_SUM) : 0 }, m = kit_run_member(rate, sets_at, sets, n, KIT_CAND_FINDABLE, k ? &m0 : NULL, T_MASS_STRETCH); r = (kit_run_reply){ m.pos >= 0, (uint8_t)(m.pos >= 0 ? m.pos : 0), 0, (uint8_t)n }; }   /* SABOTAGE S3006 */'
+SAB_AFTER='        { kit_member m0 = { r.scan, k ? kit_find_cost(rate, sets + 32u * r.scan, o.price) : 0 }, m = kit_run_member(rate, sets_at, sets, n, KIT_CAND_FINDABLE, k ? &m0 : NULL, T_MASS_STRETCH, o.price); r = (kit_run_reply){ m.pos >= 0, (uint8_t)(m.pos >= 0 ? m.pos : 0), 0, (uint8_t)n }; }   /* SABOTAGE S3006 */'
 # RE-PLANTED (lane k382cm, 2026-11-12), the same plant: K38-2's reply is mf_run_reply's four fields
 # (has_scan, scan, ver_lo, ver_len; no mass), so the previous answer's mass is read from its set as
 # kit_run_decide does, and the reply is built from four fields (scan the member, the whole run verified,

@@ -42,8 +42,8 @@ SAB_REACH='"$PCREC" --features all -p rx -e utf8 --analysis weblog -o "$REACH_TM
 SAB_REACH_EXPECT="REACH-FIND-RUN-SCAN-DATA-TIE-RIGHTMOST"
 SAB_COUNT=1
 SAB_BEFORE='    for (i = 0; i < n; i++) cand[i] = pos[n - 1 - i];
-    return n - 1 - pcrec_find_pos_pick(rate, cand, n, 0);'
+    return n - 1 - pcrec_find_pos_pick(rate, cand, n, 0, price);'
 SAB_AFTER='    for (i = 0; i < n; i++) cand[i] = pos[i];
-    return pcrec_find_pos_pick(rate, cand, n, n - 1);   /* SABOTAGE S329: data tie reverts to leftmost */'
+    return pcrec_find_pos_pick(rate, cand, n, n - 1, price);   /* SABOTAGE S329: data tie reverts to leftmost */'
 # RE-ANCHORED 2026-11-13 (lane rps3, [RUN-POS-SET] stage 3): the reader's candidates are
 # the positions' member sets (`pcrec_find_pos_pick`); same reversal, same fault.

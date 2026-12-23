@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: 0BSD
  * Provenance: original pcrec-memory-functions text (memfn/PROVENANCE.md).
  *
- * memfn/src/kit_pos.c — THE POSITION QUESTIONS (ARV-5, ARV-16): a 256-bit position set's membership, count, first member, shape, members and fullness, its spelling class, the mass of a position multiset (kit_mass, from presence.c), the run member pick (kit_run_member) and the run set and its test (kit_run_set, kit_run_at).
+ * memfn/src/kit_pos.c — THE POSITION QUESTIONS (ARV-5, ARV-16): a 256-bit position set's membership, count, first member, shape, members and fullness, its spelling class, the mass of a position multiset (kit_mass, from presence.c), the price of a search for one position (kit_find_cost), the run member pick (kit_run_member) and the run set and its test (kit_run_set, kit_run_at).
  */
 #include <stddef.h>
 #include <stdio.h>
@@ -76,22 +76,22 @@ int kit_pos_first(const uint8_t s[32])
  * and the verify-NO member; the argument lets a lever move one without the
  * other) is a STRICT
  * order over positions (HIGHER or LOWER) that is invariant under translation: the `after` walk skips every
- * equal-mass position the row does not rank after `after`, so a row answering
+ * equal-cost position the row does not rank after `after`, so a row answering
  * 0 (EXCHANGE, PARKED, RESEED) would skip them all and the walk would end at
  * pos -1 early. The caller refuses a -1 where it expected a position
  * (translate's ranking does). Positions are keyed by their index j in the
  * run, a translation of a_mass_choose's offsets; the answers agree because
  * the row is such an order. */
 kit_member kit_run_member(const uint32_t *rate, kit_pos_at *at, const void *src, unsigned n,
-                          kit_cand cand, const kit_member *after, int tie)
+                          kit_cand cand, const kit_member *after, int tie, int price)
 {
     kit_pick b = KIT_PICK_NONE;
     for (unsigned j = 0; j < n; j++) {
         uint8_t buf[32];
         const uint8_t *set = at(src, j, buf);
         if (cand == KIT_CAND_EXACT ? kit_pos_count(set) != 1 : !kit_pos_spelled(set)) continue;
-        kit_pick c = { (int)j, (int32_t)j, kit_mass(rate, set, 1, KIT_MASS_SUM) };
-        if (after && !kit_pick_takes(&c, after->mass, tie, after->pos))
+        kit_pick c = { (int)j, (int32_t)j, kit_find_cost(rate, set, price) };
+        if (after && !kit_pick_takes(&c, after->cost, tie, after->pos))
             continue;                   /* ranked at or before `after` */
         if (kit_pick_takes(&b, c.v, tie, (int32_t)j)) b = c;
     }
@@ -125,6 +125,21 @@ uint32_t kit_mass(const uint32_t *rate, const uint8_t *set, unsigned n, kit_mass
             if (kit_pos_in(set, b)) { k++; if (rate) m += rate[b]; }
     uint32_t t = rate ? (uint32_t)m : (uint32_t)(k * 1000000u / 256u);
     return cap == KIT_MASS_CAP && t > 1000000u ? 1000000u : t;
+}
+
+/* What a search for the one position `set` costs at `price` (kit.h): the
+ * mass, and for each further member (price - 1) times as much again. At most
+ * 256 x 1e6. */
+uint32_t kit_find_cost(const uint32_t *rate, const uint8_t set[32], int price)
+{
+    unsigned k = kit_pos_count(set);
+    uint32_t m = kit_mass(rate, set, 1, KIT_MASS_SUM);
+    return k > 1 ? m * (1u + (k - 1u) * (unsigned)(price - 1)) : m;
+}
+
+int kit_find_price(const mf_site *s)
+{
+    return kit_opt_denied(s->opts, "pair-price") ? 1 : 2;
 }
 
 void kit_run_set(const mf_term *t, unsigned j, uint8_t set[32])

@@ -96,6 +96,12 @@ int kit_opt_denied(const char *opts, const char *name)
     return opts && name && opt_has(opts, "no-", name);
 }
 
+int mf_opt_denied(const char *opts, const char *id)
+{
+    if (!id || !opt_find(id, strlen(id))) return -1;
+    return kit_opt_denied(opts, id);
+}
+
 int kit_opt_state(const char *opts, const char *name)
 {
     if (!opts || !name) return 0;

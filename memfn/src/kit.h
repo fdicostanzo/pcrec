@@ -508,14 +508,31 @@ typedef enum { KIT_MASS_SUM, KIT_MASS_CAP } kit_mass_cap;
 #define kit_run_set   MF_NS(kit_run_set)
 const uint32_t *kit_byte_rate(const mf_art *art);
 uint32_t kit_mass(const uint32_t *rate, const uint8_t *set, unsigned n, kit_mass_cap cap);
+/* THE PRICE OF A SEARCH for one position (kit_pos.c; R-60, look_locate.md
+ * "PAIR"): its mass (KIT_MASS_SUM) times the number of its members, since the
+ * kit looks for a pair with two searches. What every choice of WHERE TO SEARCH
+ * compares: the run member and its `after` walk, set-leads (P4) and Table A's
+ * mass row. `price`, 1 or 2, is what the second member costs: 2 counts it as a
+ * whole search, 1 (`--memfn=no-pair-price`) not at all, the mass alone.
+ * Exact for one member and for two; three or more are ONE table walk, and
+ * there the product only orders them behind the smaller sets (the general
+ * form, the cost of the search that will run, is not built: D77, R-60).
+ * With no rates the order is the mass's at either price (both rise with the
+ * member count). A mass that is a DENSITY (HORS_MIN, the landmark's hit, P3's
+ * window) is no price and stays kit_mass's. */
+#define kit_find_cost  MF_NS(kit_find_cost)
+#define kit_find_price MF_NS(kit_find_price)
+uint32_t kit_find_cost(const uint32_t *rate, const uint8_t set[32], int price);
+/* The price in force on site `s`, the one reader of the deny `pair-price`. */
+int kit_find_price(const mf_site *s);
 /* RUN term `t`'s position `j` as its byte set: the bytes x with
  * (x & mask[j]) == run[j] (mask NULL: 0xFF), the vocabulary's own formula
  * (memfn.h mf_term.run), so a byte outside its mask is the EMPTY set
  * (Q-G2-13: it never holds). The kit's ONE run-position-to-set conversion. */
 void kit_run_set(const mf_term *t, unsigned j, uint8_t set[32]);
 
-/* THE RUN MEMBER (kit_pos.c; span_pick.md U2, unit 1c): the least-mass
- * position of a run (KIT_MASS_SUM over each position's set alone), ties per
+/* THE RUN MEMBER (kit_pos.c; span_pick.md U2, unit 1c): the cheapest
+ * position of a run (kit_find_cost at `price`), ties per
  * the TIE table's stretch row (T_MASS_STRETCH: the higher position). It reads
  * the positions one at a time through `at`, which returns position j of
  * `src` as a byte set (its own storage, or `buf` filled), so a run stated as
@@ -528,7 +545,7 @@ void kit_run_set(const mf_term *t, unsigned j, uint8_t set[32]);
  * tests/memfn/decider_census.py's RUN CALLERS): the run decision
  * kit_run_decide, whose EXACT_AROUND mode is the verify-NO prefilter member
  * (`exact` 1). */
-typedef struct { int pos; uint32_t mass; } kit_member;
+typedef struct { int pos; uint32_t cost; } kit_member;
 typedef const uint8_t *kit_pos_at(const void *src, unsigned j, uint8_t buf[32]);
 /* A run member's CANDIDATES (part_d.md §2.4 item 1), the run modes'
  * column: EXACT, one-member positions only (the window site's verify-NO
@@ -538,7 +555,7 @@ typedef const uint8_t *kit_pos_at(const void *src, unsigned j, uint8_t buf[32]);
 typedef enum { KIT_CAND_EXACT, KIT_CAND_FINDABLE } kit_cand;
 #define kit_run_member MF_NS(kit_run_member)
 kit_member kit_run_member(const uint32_t *rate, kit_pos_at *at, const void *src, unsigned n,
-                          kit_cand cand, const kit_member *after, int tie);
+                          kit_cand cand, const kit_member *after, int tie, int price);
 
 /* THE ONE SPELLING ACCESSOR (kit_pos.c; part_d.md §2.1 item 6 [r2pd P23]):
  * the class of a position's set, ONE (one member), CUBE (two members
@@ -591,8 +608,9 @@ typedef enum { KIT_RUN_WHOLE, KIT_RUN_WINDOW, KIT_RUN_EXACT_AROUND } kit_run_str
 /* `clip` (part_d.md §5.1 D2, the deny `run-verify-wide`): 1 clips every
  * mode's stretch to the maximal FINDABLE stretch holding the scan, the
  * identity where every position is findable; read through kit_run_opts_of,
- * so every reader of the decision on one art reads it. */
-typedef struct { kit_run_stretch st; int tie; int clip; } kit_run_opts;
+ * so every reader of the decision on one art reads it. `price`:
+ * kit_find_price's answer, what the scan's choice counts a pair at. */
+typedef struct { kit_run_stretch st; int tie; int clip; int price; } kit_run_opts;
 typedef mf_run_reply kit_run_reply;
 #define KIT_RUN_NONE ((kit_run_reply){ 0, 0, 0, 0 })   /* no scan, no stretch */
 #define kit_run_decide  MF_NS(kit_run_decide)
@@ -601,7 +619,8 @@ typedef mf_run_reply kit_run_reply;
 kit_run_reply kit_run_decide(const uint32_t *rate, kit_run_opts o, kit_pos_at *at,
                              const void *src, unsigned n, const kit_run_reply *after);
 /* The decision's options on art `art` for a reader rendering stretch `st`
- * of site `s` (its `opts` carry the deny `run-verify-wide`; NULL: none). */
+ * of site `s` (its `opts` carry the denies `run-verify-wide` and
+ * `pair-price`). */
 kit_run_opts kit_run_opts_of(const mf_art *art, const mf_site *s, kit_run_stretch st);
 /* A RUN term's (`src`, an mf_term) position j as its set (kit_run_set). */
 const uint8_t *kit_run_at(const void *src, unsigned j, uint8_t buf[32]);

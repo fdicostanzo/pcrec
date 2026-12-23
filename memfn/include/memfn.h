@@ -786,11 +786,13 @@ typedef struct mf_pred {            /* a CONJUNCTION of terms                 */
     /* THE POSITION RANKING (RQ-2, D157, MF_SITE_ABI 9; appended LAST; the
      * renderer interface since MF_SITE_ABI 20): the ranking of the RUN term
      * plan_hint names, written by the translation. rank_n positions
-     * of that term (offsets within it), ordered by pcrec's prior rate,
-     * lowest first, ties to the higher offset; rank_ppm[i] is rank_pos[i]'s
-     * rate, in ppm summed over the position's members (both members of a
-     * masked position), under the art's byte-rate or, where it has none,
-     * the uniform rate. rank_n 0 = no ranking: a predicate whose
+     * of that term (offsets within it), the cheapest to search for first,
+     * ties to the higher offset. The cost of a position is its rate times the
+     * number of its members (a pair is two searches; under
+     * `--memfn=no-pair-price` the rate alone), so the order is NOT that of
+     * rank_ppm: rank_ppm[i] is rank_pos[i]'s RATE, in ppm summed over the
+     * position's members (both members of a masked position), under the
+     * art's byte-rate or, where it has none, the uniform rate. rank_n 0 = no ranking: a predicate whose
      * plan_hint names no RUN term. Entries past rank_n are unspecified and
      * never read. */
     uint8_t  rank_n;                /* 0..MF_RANK_MAX                         */
@@ -1254,7 +1256,7 @@ extern const char mf_miss_n[];
  * the OFF (SIMD-off) variant, which every layer inherits (§1.5 rule 1): a
  * SIMD rendering is the SIMD-off one plus guarded text, so it proves the
  * same. */
-#define MF_CLASS_V 12  /* 2 (MF_SITE_ABI 13): proven_prev, appended LAST.
+#define MF_CLASS_V 13  /* 2 (MF_SITE_ABI 13): proven_prev, appended LAST.
                           3 (MF_SITE_ABI 16, B3a): npres uint16_t over
                           MF_MAX_PRES 257. 4 (inside MF_SITE_ABI 17, B3b,
                           unreleased; b3brev U5): pres_row and pres_led,
@@ -1293,7 +1295,11 @@ extern const char mf_miss_n[];
                           move: nothing in the request changed; R-58):
                           pres_lone, appended LAST; the row PL joins the
                           PRES slot between P0 and P2, so pres_row/pres_led's
-                          indices move for P2, PD, P3, P4 and P9 */
+                          indices move for P2, PD, P3, P4 and P9. 13 (no
+                          MF_SITE_ABI move, no layout move; R-60): `run.scan`,
+                          P4's lead and rank_pos's order are the CHEAPEST
+                          position's, a pair's rate counted twice, where 12
+                          said the least rate; mf_opt_denied added */
 /* Presence spans one site states (npspan) and one class answers (npres). A
  * SHAPE BOUND, not a tuning constant, DERIVED at B3a (PR-5's unpicked
  * spans): a necessary set has at most 256 members, each its own span, and a
@@ -1583,6 +1589,7 @@ typedef struct mf_analysis {
 #define mf_vocab_has      MF_NS(vocab_has)
 #define mf_options        MF_NS(options)
 #define mf_opts_check     MF_NS(opts_check)
+#define mf_opt_denied     MF_NS(opt_denied)
 #define mf_run_rows       MF_NS(run_rows)
 #define mf_ask            MF_NS(ask)
 #define mf_form_hash      MF_NS(form_hash)
@@ -2103,6 +2110,13 @@ const mf_option *mf_options(size_t *n);
  * Returns 0, or -1 with the kit's refusal text in err[0..n) (pcrec shows it
  * unchanged, D26). */
 int mf_opts_check(const char *str, char *err, size_t n);
+
+/* Does the `--memfn=` string `opts` (NULL: none; validated by mf_opts_check)
+ * deny the row `id` of that table? 1 or 0, and -1 where no row is named `id`
+ * (the host names a row this kit does not have). For a host whose own ESTIMATE
+ * of a kit choice must follow the kit's switch (`pair-price`): the kit answers
+ * and the host parses nothing. */
+int mf_opt_denied(const char *opts, const char *id);
 
 /* ---- the kit's ISA levels (R4e' batch 1; memfn/src/levels.def) ---------
  *

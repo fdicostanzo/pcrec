@@ -34,7 +34,6 @@ SAB_REACH_EXPECT="REACH-TIE-NO-LEAD"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 # Re-aimed by lane lc0 (R-55 LC-0, 2026-12-19): the member's byte is read through kit_pres_member_term; same intent.
-SAB_BEFORE='        out->set_leads = kit_mass(rate, kit_pres_member_term(&s->pspans[best])->set, 1,
-                                  KIT_MASS_SUM) <'
-SAB_AFTER='        out->set_leads = kit_mass(rate, kit_pres_member_term(&s->pspans[best])->set, 1,
-                                  KIT_MASS_SUM) <=   /* SABOTAGE S458 */'
+# RE-ANCHORED 2026-12-23 (lane pairprice, R-60 PAIR): the compare is of search costs (kit_find_cost); same plant, same intent.
+SAB_BEFORE='        out->set_leads = kit_find_cost(rate, kit_pres_member_term(&s->pspans[best])->set, price) <'
+SAB_AFTER='        out->set_leads = kit_find_cost(rate, kit_pres_member_term(&s->pspans[best])->set, price) <=   /* SABOTAGE S458 */'

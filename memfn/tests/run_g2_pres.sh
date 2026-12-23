@@ -262,7 +262,7 @@ plant_spec() {
         echo 'ofsskip.c@@    o->puts(o->u,   ") return cand;\\n");@@    o->puts(o->u,   ") { if (cand == lo0) { pos = cand + 1; continue; } return cand; }\\n");' ;;
     S3009) # C: the lever leaves the run decision's ties rightmost (kit_run_opts_of
         # ignores run-tie-left): the witnesses' text scan does not move
-        echo 'presence.c@@    return (kit_run_opts){ st, left ? T_RUN_LEFT : T_MASS_STRETCH, clip };@@    (void)left;\n    return (kit_run_opts){ st, T_MASS_STRETCH, clip };' ;;
+        echo 'presence.c@@    return (kit_run_opts){ st, left ? T_RUN_LEFT : T_MASS_STRETCH, clip, kit_find_price(s) };@@    (void)left;\n    return (kit_run_opts){ st, T_MASS_STRETCH, clip, kit_find_price(s) };' ;;
     S3010) # ORC-1: every use passes its run part the attempt start + 1 (the
         # position at the attempt start is never asked): the part's own call
         # is honest in its own frame, so only a record taken at the CALLER

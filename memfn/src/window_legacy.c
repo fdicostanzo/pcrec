@@ -90,7 +90,7 @@ int run_bytes(const mf_art *art, kit_pos_at *at, const void *src, unsigned from,
 
 /* THE RUN TERM's RANKING (RQ-2): the run decision's order over the term's
  * `n` positions (consecutive 32-byte sets at `sets`), each answer asked again
- * from the last: least mass first, ties per the options `o` its caller
+ * from the last: the cheapest search first (kit_find_cost), ties per the options `o` its caller
  * states (the art's run options; a pinned R's term its member's tie,
  * translate), as pcrec_find_run_rank. ONE function, its two callers
  * translate and run_part_terms (part_d.md §2.1 item 3), so S3006's target is

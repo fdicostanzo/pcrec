@@ -12938,10 +12938,11 @@ static bool req_set_leads_own(Ctx *cx)
        which may sit on any run position, lookbehind bytes included, D191.2;
        span_arms L3: no longer `req_byte`'s derivation, which reads only the
        consumed extent, §14.3 D-6): the shadow's source is never the kit's */
-    cand[0] = r->pos[pcrec_run_scan_index(pcrec_find_byte_rate(cx), r, 0, r->whole_len)];
+    cand[0] = r->pos[pcrec_run_scan_index(pcrec_find_byte_rate(cx), r, 0, r->whole_len,
+                                          pcrec_pair_price(cx))];
     qs[q >> 3] = (uint8_t)(1u << (q & 7));
     cand[1] = qs;
-    return pcrec_find_pos_pick(pcrec_find_byte_rate(cx), cand, 2, 0) == 1;
+    return pcrec_find_pos_pick(pcrec_find_byte_rate(cx), cand, 2, 0, pcrec_pair_price(cx)) == 1;
 }
 
 /* [MEMFN] R17-b' B3b the [K65] set rest pcrec's builder tested before B3b

@@ -175,8 +175,10 @@ typedef struct {
      * harness lever */
     unsigned restored;
     /* the byte-rate (`pcrec_find_byte_rate`, NULL under NONE) that breaks the
-     * run choice's ties at equal information (req.c `rn_choice_rows`) */
+     * run choice's ties at equal information (req.c `rn_choice_rows`), and
+     * the price that choice counts a pair at (`pcrec_pair_price`) */
     const uint32_t *rate;
+    int price;
     /* span_arms L1 (§5.1, the `A_CTX` item): the encoding's ONE-BYTE
      * REPERTOIRE (`PcrecEnc.onebyte_max`), the bound under which a context
      * node's code-point set reads exactly as a byte set; an `A_CTX` set

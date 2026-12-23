@@ -63,7 +63,7 @@ const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32])
  *               exact position, no member;
  *   verify YES  R must hold whole (a pre-check part's run): the member and
  *               the stretch are THE RUN DECISION's (kit_run_decide, R whole:
- *               the least-mass position of all of R, PICK's position mass,
+ *               the cheapest position of all of R (kit_find_cost),
  *               the same tie, pcrec_find_run_scan_index's rule, the part's
  *               scan and `@idx`; a masked part is one compare today).
  * The verify-NO member is this site's own decision (span_runs_sheet.md
@@ -77,7 +77,8 @@ const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32])
  * behind, §2.5); verify YES, the whole run, the art's tie. */
 kit_run_opts member_opts(const wf_dec *d, const mf_wspan *r)
 {
-    return r->verify == MF_VERIFY_NO ? (kit_run_opts){ KIT_RUN_EXACT_AROUND, T_MASS_STRETCH, 0 }
+    return r->verify == MF_VERIFY_NO ? (kit_run_opts){ KIT_RUN_EXACT_AROUND, T_MASS_STRETCH, 0,
+                                                       kit_find_price(d->s) }
                                      : kit_run_opts_of(d->art, d->s, KIT_RUN_WHOLE);
 }
 
@@ -269,7 +270,7 @@ static const struct {
       "over the spans the plan may read (`merge`, in the candidate builder `cands`, BEFORE "
       "Table A: not applied by this list)" },
     { 1, "C-member", c_always,     run_member,
-      "THE RUN MEMBER first, an output of the plan (mf_wreply.run_member): R's least-mass "
+      "THE RUN MEMBER first, an output of the plan (mf_wreply.run_member): R's cheapest "
       "position and its stretch (kit_run_decide for a verify-YES run, ties per its options "
       "(T_MASS_STRETCH, T_RUN_LEFT under the lever run-tie-left); its EXACT_AROUND mode "
       "for a verify-NO one, ties per T_MASS_STRETCH; wsc3 rulings 3-4)" },
