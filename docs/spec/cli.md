@@ -445,7 +445,7 @@ pcrec --pattern-esc -o out.c --pattern '"a\tb\x41"'   # compiles a<TAB>bA
 <a id="s2-12"></a>
 ### 2.12 `--explain SYNTAX`
 
-<a id="s2-12-p1"></a>[2.12¶1] A cross-source query: it prints the registry row's declared attribution beside what the live doorway parser answers for that text and compares them. Agreement is the expected case; a disagreement is a pcrec defect, surfaced as exit 3 (§3.1). The infix operators of module `bool-ops` are asked for by the operator alone (`--explain '&'`, `--explain '~'`) or by a use of one (`a&b`, `a&~b`). `--flavour` restricts it; only `pcre2` exists.
+<a id="s2-12-p1"></a>[2.12¶1] A cross-source query: it prints the registry row's declared attribution beside what the live doorway parser answers for that text and compares them. Agreement is the expected case; a disagreement is a pcrec defect, surfaced as exit 3 (§3.1). The infix operators of module `bool-ops` are asked for by the operator alone (`--explain '&'`, `--explain '~'`) or by the registry's own spelling, `a&b` or `a&~b`. `--flavour` restricts it; only `pcre2` exists.
 
 <a id="s2-13"></a>
 ### 2.13 `--count-groups --pattern PATTERN`

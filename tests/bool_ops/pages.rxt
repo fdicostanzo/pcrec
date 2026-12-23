@@ -68,6 +68,33 @@ pattern (?:(?:\d+&~13),)+
 features all,bool-ops
 m "1,13,2," 0 2
 
+# a filter with . does not see past a newline
+# pcre2-only
+pattern (?s:.*)&~.*x.*
+features all,bool-ops
+m "a\nx" 0 3
+
+# a filter with (?s:) does
+# pcre2-only
+pattern (?s:.*)&~(?s:.*x.*)
+features all,bool-ops
+m "a\nx" 0 2
+
+# guide: anchors inside the operands
+# pcre2-only
+pattern ^\w+&~if$
+features all,bool-ops
+m "  foo" 2 5
+m "foo" 0 3
+
+# guide: the group put in
+# pcre2-only
+pattern ^(?:\w+&~if)$
+features all,bool-ops
+n "  foo"
+m "foo" 0 3
+n "if"
+
 # a literal & and ~
 # pcre2-only
 pattern x\&y[~]

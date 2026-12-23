@@ -20,6 +20,42 @@ gcc -O2 -o word word.c
 `&` only says yes or no. A filter must match the whole of that text, so
 "contains a digit" is written `.*\d.*`.
 
+`.` does not cross a newline, so `.*x.*` means "contains `x`" only in text
+with no newline. A "must not contain" rule written that way lets such text
+through without a word:
+
+```
+(?s:.*)&~.*x.*
+```
+
+On `a`, newline, `x`, it matches all three characters, `x` included. Write
+the filter with `(?s:…)` when the text can hold a newline:
+
+```
+(?s:.*)&~(?s:.*x.*)
+```
+
+On the same text this one stops before the `x`.
+
+## How far an operand reaches
+
+`&` splits everything up to the enclosing group or `|`, so anchors and
+everything else beside it belong to an operand. An anchor inside an operand
+means the start or end of the matched text, not of your subject:
+
+```
+^\w+&~if$
+```
+
+On two spaces then `foo`, this finds `foo`: the `^` did not pin the match
+to the start of the subject. Put the group in:
+
+```
+^(?:\w+&~if)$
+```
+
+Now that subject does not match, and `foo` alone does.
+
 `--features all` leaves this module out on purpose: without it, `&` and `~`
 are ordinary characters, as they are in every other regex you have.
 
@@ -54,7 +90,8 @@ an operand means the start or end of the matched text, not of your subject.
 ```
 
 This finds lines that mention `ERROR` and do not mention `healthcheck`.
-`.` does not cross a newline, so `.*` is the line. The multiline option is
+`.` does not cross a newline, so `.*` is the line, and `.*ERROR.*` needs no
+`(?s:…)`. The multiline option is
 written on each anchor alone: an option that is in force around an `&` is
 refused.
 
@@ -64,7 +101,8 @@ refused.
 /\*(?:(?s:.*)&~(?s:.*\*/.*))\*/
 ```
 
-"`/*`, then any text that does not hold `*/`, then `*/`." On
+"`/*`, then any text that does not hold `*/`, then `*/`." A comment can span
+lines, so both sides use `(?s:…)`. On
 `/* a */ x /* b */` it stops at the first `*/`.
 
 ## `&` or a lookaround?
@@ -83,6 +121,11 @@ Prefer the lookaround when:
   cannot have (use `(?:…)`, or pass `--no-captures`);
 - the pattern also needs a feature that only the backtracking engine runs;
 - the pattern has to work under PCRE2 too.
+
+A lookaround can stand beside `&` only when its body is bounded and has no
+capture, anchor or `\b`. So the usual `(?=.*x)` in front is refused; write
+the condition as a filter instead, `&.*x.*` (`(?s:.*x.*)` for text with
+newlines).
 
 Prefer `&` when the condition is about exactly the text you are matching. A
 lookahead has to say for itself where that text ends (the second `\b`
