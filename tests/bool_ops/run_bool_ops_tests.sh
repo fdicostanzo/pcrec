@@ -157,10 +157,12 @@ traced() {   # $1 a pattern: its build trace in $WORKDIR/trace
     PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$PCREC" --features all,bool-ops --warn-emit-bytes=0 -p rx -o "$WORKDIR/traced.c" --pattern "$1" 2>"$WORKDIR/trace"
 }
 # A program over the source limit is built more than once, and no build may be answered from the memo ([G9]).
-traced '@(?:[a-z0-9 ]*&.*alpha.*&.*bravo.*&.*charlie.*&.*delta.*&.*echo.*&.*foxtrot.*&.*golf.*)'; rc=$?
-b="$(grep -c 'site=search' "$WORKDIR/trace")"; h="$(grep -c 'memo=hit' "$WORKDIR/trace")"
+# It must match the empty text too: only a machine built over an NFA whose filters stand already (the retry machine) looks
+# the memo up at the work count it was stored at, so only that one could hit.
+traced '(?:[a-z0-9 ]*&.*alpha.*&.*bravo.*&.*charlie.*&.*delta.*&.*echo.*&.*foxtrot.*&.*golf.*)?'; rc=$?
+b="$(grep -c 'site=retry' "$WORKDIR/trace")"; h="$(grep -c 'memo=hit' "$WORKDIR/trace")"
 if [ "$rc" = 0 ] && [ "$b" -ge 2 ] && [ "$h" = 0 ]; then ok "memo: a program built $b times, none from the memo"
-else bad "memo: rc $rc, $b builds of the search machine, $h answered from the memo"; fi
+else bad "memo: rc $rc, $b builds of the retry machine, $h answered from the memo"; fi
 # A filter that turns the empty stretch away leaves no find-all retry machine to build.
 n=0; r_bad=""
 while IFS=$'\t' read -r pat want; do
@@ -187,7 +189,7 @@ case "${SANFLAGS:-}" in
     else bad "memory: 320 filters in under 200 MB: $(head -c 300 "$WORKDIR/many.err")"; fi ;;
 esac
 # The size warning of a DFA artifact names no unroll factor, which does nothing there.
-"$PCREC" --features all,bool-ops --warn-emit-bytes=1000 -p rx -o "$WORKDIR/warn.c" --pattern 'a+&aa' 2>"$WORKDIR/warn.err"
+"$TIMEOUT_BIN" 60 "$PCREC" --features all,bool-ops --warn-emit-bytes=1000 -p rx -o "$WORKDIR/warn.c" --pattern 'a+&aa' 2>"$WORKDIR/warn.err"
 if grep -q 'warning: large artifact.*DFA tables' "$WORKDIR/warn.err" && ! grep -qi 'unroll' "$WORKDIR/warn.err"; then ok "warning: no unroll advice on a DFA artifact"
 else bad "warning: $(cat "$WORKDIR/warn.err")"; fi
 

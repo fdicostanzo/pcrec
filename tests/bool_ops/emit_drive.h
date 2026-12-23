@@ -11,6 +11,7 @@
  *                     `?` in an answer field: not asked. Prints one COUNT line, the routes taken in it; exit 1 on a wrong one.
  * Every artifact must be a DFA one: no other engine carries a filter. */
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
