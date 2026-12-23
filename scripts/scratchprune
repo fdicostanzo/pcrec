@@ -445,6 +445,7 @@ def hold(w, todo, kind):
     if os.fstat(held).st_dev != os.fstat(w.root.scratch).st_dev:
         raise Refused('the holding area is on another disk')
     for i, c in enumerate(todo):
+        n = 0
         try:
             before, lname = c.facts.key(), '%04d.list.gz' % i
             c.facts, c.live = look(w, c), (w.held(), w.queued())
@@ -463,11 +464,12 @@ def hold(w, todo, kind):
                     R.move(src, u.rpartition('/')[2], held, '%04d.%d' % (i, k), top[u])
                 finally:
                     os.close(src)
+                n += 1
             print('HELD    %-28s %9s  %s' % (c.path, gb(f.bytes), c.why))
         except (OSError, Refused) as x:
             bad += 1
             audit(w.root, 'stays', run, ascii(c.path), x)
-            print('KEEP    %-28s %s' % (c.path, x))
+            print('%s    %-28s %s' % ('PART' if n else 'KEEP', c.path, '%d pieces held, the rest stays: %s' % (n, x) if n else x))
     tidy(w.root, run, rfd)
     print('scratchprune: run %s; undo: scripts/scratchprune --undo %s' % (run, run))
     return bad
