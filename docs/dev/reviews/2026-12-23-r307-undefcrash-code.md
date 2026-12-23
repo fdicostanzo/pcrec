@@ -47,9 +47,11 @@ No verifier: main ran GENFORM-1 to GENFORM-3 again while fixing them.
 | id | ruling | what was done (79f30457c) |
 |---|---|---|
 | GENFORM-1 | FIX-NOW, done | main chose the sizes with `-o -` and wrote the test with `-o FILE`; now both forms, at 12 sizes, and the compiler before the fix fails at all 12 |
-| GENFORM-2 | FIX-NOW, done | under `PCREC_ARENA_POISON` a heap builder's text moves on every append up to 64 KB; the old shape is then a use after free on `a(?C..)b`, and a 297 KB artifact compiles in 0.18 s |
+| GENFORM-2 | FIX-NOW, done | under `PCREC_ARENA_POISON` a heap builder's text moves on every append up to 16 KB and at every 1/128 of growth after; the old shape is then a use after free on four of four small callout patterns. First built as every append up to 64 KB (79f30457c): two e-mail grammars then used 592 MB, over `pcrec_run`'s 512 MB guard, and the cloud's sanitizer run was red; f2c7af6ff uses 76 MB |
 | GENFORM-3 | FIX-NOW, done | `MALLOC_PERTURB_=165`, sizes 49 and 50: the `#undef` check fires on the old compiler |
 | GENFORM-4 | FIX-NOW, done | K221 states the output form and both counts |
 | GENFORM-5 | NOTED | the copy costs 0.9% of one compile that has a code callout; the site is not reopened for it |
 
 LESSON: a test whose inputs were found by one command and which runs another was never shown to fail. Run the finished test, not its ingredients, on the unfixed program.
+
+LESSON 2: a check that copies more memory is priced on the whole corpus under the guards the suites use, not on the pattern it was written for. And a check that reports "refused" says which pattern, with the exit code: the anchored diff did not, and finding the guard took an hour (cbc35c40e).
