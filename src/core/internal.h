@@ -510,6 +510,35 @@ void  pcrec_arena_top(Arena *a, ABlock **blk, size_t *used);
 extern const bool pcrec_arena_poison;
 void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);
 
+/* A string-keyed index, arena-owned: a key's bytes (borrowed, not
+ * NUL-terminated) to one `size_t`. Open addressing over FNV-1a, at most half
+ * full, so `get` and `add` cost O(key length) expected. Zero-initialised is
+ * empty. Defined in src/parse/rxt_source.c. */
+typedef struct { const char *key; size_t len, val; } PcrecNameSlot;
+typedef struct { PcrecNameSlot *slot; size_t cap, n; } PcrecNames;
+/* The value under `key`, or SIZE_MAX; `probes`, when not NULL, gains the
+ * number of slots inspected (the composer's work record). */
+size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len,
+                       size_t *probes);
+/* Inserts `val` unless `key` is present; returns the value now stored. */
+size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
+                       size_t val);
+
+/* A map from a 64-bit key to a pointer, arena-owned: open addressing, at most
+ * half full. The caller decides what one key stands for. Zero-initialised is
+ * empty. Defined in src/core/keymap.c. */
+typedef struct { uint64_t key; void *v; } PcrecKeyCell;
+typedef struct {
+    PcrecKeyCell *t;
+    size_t        n, cap;
+    long long     probes;   /* cells inspected (PCREC_WALK_TRACE) */
+} PcrecKeyMap;
+/* The value cell of `key` in `m`, added with a NULL value when new (and then
+ * to be filled by the caller). Valid until the next call. */
+void **pcrec_keymap_at(Arena *ar, PcrecKeyMap *m, uint64_t key);
+/* The value under `key`, or NULL. */
+void *pcrec_keymap_get(PcrecKeyMap *m, uint64_t key);
+
 
 /* ---- the C-stack rule for a recursive walk ([DD-10]) ----
  *
@@ -4815,6 +4844,20 @@ typedef struct NamedGroup {
     struct NamedGroup  *next;
 } NamedGroup;
 
+/* The groups of one parsed text by name: `at` maps a name to its index in
+ * `run`, and a run is that name's group numbers in ascending order, which is
+ * the order they are declared in. Every declaration adds to it
+ * (src/parse/mod_named_groups.c), so a duplicate is one lookup and a
+ * reference reads its name's run (`pcrec_bref_resolve`, which gives every
+ * reference to one name the SAME array). Zero-initialised is empty. */
+typedef struct { int *v; int n, cap; } PcrecNameRun;
+typedef struct {
+    PcrecNames    at;
+    PcrecNameRun *run;
+    size_t        cap;
+    size_t        probes;   /* slots inspected (PCREC_WALK_TRACE) */
+} PcrecGroupNames;
+
 /* [M6.5.2] module `backrefs` — ONE PENDING REFERENCE, recorded by whichever
  * spelling produced it and resolved once at END OF PARSE
  * (docs/design/backrefs_design.md §5.3).
@@ -5356,6 +5399,7 @@ struct Ctx {
      * this decision's evidence). */
     NamedGroup          *named_groups;
     unsigned             n_named_groups;
+    PcrecGroupNames      group_names;   /* the same groups, by name */
     /* [DD-13b.W1.3] THE PRIMARY'S OWN CAPTURE COUNT, frozen by the composer
      * immediately before its first sub-parse; `ncap` above then keeps
      * running as definitions are injected above it.
@@ -5678,6 +5722,7 @@ typedef struct ParseSave {
     const pcrec_options *opt;
     NamedGroup          *named_groups;
     unsigned             n_named_groups;
+    PcrecGroupNames      group_names;   /* the same groups, by name */
     PendingRef          *pending_refs;
     unsigned             n_pending_refs;
     const struct RxtDef *code_def;
@@ -5701,6 +5746,7 @@ static inline void pcrec_parse_ctx_restore(Ctx *cx, const ParseSave *s)
     cx->opt = s->opt;
     cx->named_groups = s->named_groups;
     cx->n_named_groups = s->n_named_groups;
+    cx->group_names = s->group_names;
     cx->pending_refs = s->pending_refs;
     cx->n_pending_refs = s->n_pending_refs;
     cx->code_def = s->code_def;
@@ -8738,20 +8784,6 @@ typedef struct {
     const char         *prov_source, *prov_bytes, *prov_fidelity;
 } RxtFindBlock;
 
-/* A string-keyed index, arena-owned: a key's bytes (borrowed, not
- * NUL-terminated) to one `size_t`. Open addressing over FNV-1a, at most half
- * full, so `get` and `add` cost O(key length) expected. Zero-initialised is
- * empty. Defined in src/parse/rxt_source.c. */
-typedef struct { const char *key; size_t len, val; } PcrecNameSlot;
-typedef struct { PcrecNameSlot *slot; size_t cap, n; } PcrecNames;
-/* The value under `key`, or SIZE_MAX; `probes`, when not NULL, gains the
- * number of slots inspected (the composer's work record). */
-size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len,
-                       size_t *probes);
-/* Inserts `val` unless `key` is present; returns the value now stored. */
-size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
-                       size_t val);
-
 typedef struct RxtSource RxtSource;
 typedef struct RxtFrags RxtFrags;
 struct RxtSource {
@@ -8912,20 +8944,27 @@ typedef struct {
     const char *to, *to_real;
     const char *digest;      /* NULL: the target's own lines refused */
     const struct RxtSource *file;   /* an `include` line's file, or NULL */
+    size_t      next;        /* the writing file's next line, or SIZE_MAX */
+    size_t      tail;        /* on its first line: its last one so far */
 } RxtReachEdge;
 
 typedef struct RxtReach {
     const char   *root_real;
     RxtReachEdge *e;
     size_t        n, cap;
+    PcrecNames    from_at;   /* a writing file's real path -> its first edge */
+    PcrecNames    unpinned;  /* a file -> the edge `pcrec_rxt_reach_unpinned` names */
+    bool          judged;    /* `unpinned` holds the whole graph's answer */
 } RxtReach;
 
 /* The include half of `src`'s reach graph, from the fragments its parse
  * read (arena-owned by `src`); the resolver adds the `lib` half. */
 RxtReach *pcrec_rxt_reach_includes(RxtSource *src);
-/* Every pinned edge's pin against its digest (case-insensitively): 0, or
- * -1 with `err` naming the file, both digests and the line. */
-int pcrec_rxt_reach_verify(const RxtReach *g, pcrec_error *err);
+/* The graph is complete: every pinned edge's pin against its digest
+ * (case-insensitively), then which files an unpinned chain reaches, once for
+ * the whole graph (in `a`). 0, or -1 with `err` naming the file, both digests
+ * and the line. A graph this never ran on answers "unpinned". */
+int pcrec_rxt_reach_verify(Arena *a, RxtReach *g, pcrec_error *err);
 /* §5.4 row 4 and T7's every-chain rule: NULL when every chain from the
  * root to the node `real` is pinned on every line (the root itself
  * included), else the first unpinned line of the first failing chain, in

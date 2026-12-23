@@ -90,6 +90,9 @@ typedef struct {
     int             ngroups;
     GoOcc          *occ;     /* [1..ngroups] */
     unsigned char  *read;    /* [1..ngroups]: a backreference names it */
+    PcrecKeyMap     lists;   /* the shared member lists already in `read` */
+    int             nref;    /* references met, and members read for them */
+    long long       members; /* (PCREC_WALK_TRACE) */
     unsigned char  *deliv;   /* [1..ngroups]: in D */
     bool            kreset, callout;
 } GoWalk;
@@ -324,6 +327,13 @@ static void go_note(GoWalk *g, const Ast *a)
         g->callout = true;
         return;
     case A_BREF:
+        g->nref++;
+        if (a->u.bref.nrefs > 1) {   /* a name's references share its list */
+            void **c = pcrec_keymap_at(&g->cx->arena, &g->lists, (uintptr_t)a->u.bref.refs);
+            if (*c) return;
+            *c = g;
+        }
+        g->members += a->u.bref.nrefs;
         for (int i = 0; i < a->u.bref.nrefs; i++)
             g->read[go_group(g, a->u.bref.refs[i])] = 1;
         return;
@@ -481,6 +491,7 @@ GroupOffsets pcrec_group_offsets(Ctx *cx, const Ast *root, const PcrecEnc *e)
                  .ngroups = ng, .occ = occ, .read = read, .deliv = deliv };
     PfGroupOffset *out;
     go_visit(&g, root, 0, 0, PF_GR_NONE, true);
+    if (g.nref) pcrec_walk_trace("refread", g.nref, g.members);
     out = pcrec_arena_alloc(&cx->arena, ((size_t)g.ngroups + 1) * sizeof *out);
     for (int n = 1; n <= g.ngroups; n++) {
         const GoRow *r = PCREC_FIRST_ROW(go_rows, row, row->test(&g, n));
