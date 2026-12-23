@@ -6936,3 +6936,9 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   status (2026-12-22): DONE, landed with lane/posmass2, reviewed: the cost was linear, about 1.15M instructions a byte; each position set is now scanned once per walk (a varied 16,384-byte literal under `--engine=vm`: 18,650M -> 819M)
   next: none
   refs: docs/dev/lanes/posmass_report.md; docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
+- [QUEUEWATCH-RESCAN] STATE:completed — the queue watcher re-reads the whole queue log with forks per line
+  filed: 2026-12-23 main, found when the timing job could not see a quiet box
+  status (2026-12-23): LANDED (merge 6ab45aeac, lane watchfix): a quiet poll 51 s and 110,900 processes -> 0.2 s and 25; 4,182 live events identical
+  next: none
+  refs: scripts/queuewatch `lifecycle`; scripts/queuemon; tests of queuewatch
+  Measured: queue.log 20.8 MB, 173,761 lines, 4,910 START/END lines; about 3,500 new processes a second, one core all the time, load held near 2 (the timing job's quiet test is load < 2).
