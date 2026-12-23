@@ -1033,10 +1033,10 @@ static int cg_callee_cmp(const void *pa, const void *pb)
  * all its targets.
  *
  * It is a second condensation, over the same calls with each row sorted
- * (target i is node i + 1) and a node 0 that calls every target: first those that call nothing,
- * so that a helper several callers do not share comes between none of them,
- * then the rest from the callers' end, so that a target is met through its
- * callers. Linear but for the sort of the rows. */
+ * (target i is node i + 1) and a node 0 that calls every target: first those
+ * that call nothing, so that one caller's own helper never comes between two
+ * callers of a chain, then the rest from the callers' end, so that a target is
+ * met through its callers. Linear but for the sort of the rows. */
 static void cg_order(Ctx *cx, struct CallGraph *cg, const CgLoop *first)
 {
     const int n = cg->ntarget, ne = cg->eoff[n];

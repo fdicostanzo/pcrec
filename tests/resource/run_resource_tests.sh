@@ -1647,8 +1647,9 @@ walkwork_case discharge 'N possessive repeats' 500 "(z)(?:q$(walkwork_rep '(a++c
 # What a called group reaches (K219; src/gen/emit_vm.c, `vm_reach`): n = the
 # targets, steps = targets, groups and calls looked at, 5 to 13 a target. Each
 # target goes on from a callee's walk; the shapes are refused as too large to
-# emit, after the walk, and must be refused for that. `down`: walked from nothing at each target (S5126),
-# or its sums taken over the whole walk again (S5128). `cycles`: a chain of
+# emit, after the walk, and must be refused for that. `down`: walked from
+# nothing at each target (S5126), or its sums taken over the whole walk again
+# (S5128). `cycles`: a chain of
 # cycles of two, whose next one is called by the member that is not asked
 # (S5127). `linked and inlined`: the two kinds in turn, for the save lists
 # (S5129) and for the inlined calls' blocks (S5132). `one head`: N/2 groups
