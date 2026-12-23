@@ -150,13 +150,17 @@ FIX: `PcrecNames` answers whether a config is in the set, whether a group name i
 
 LEFT, with figures: two linear interns of the same class that no entry named. n distinct `${name}` variables in a pattern (`vars_intern`, src/parse/mod_vars.c): 105 / 299 / 935 M at 1,000 / 2,000 / 4,000. n distinct names in a substitution template (`st_intern`, src/parse/subst_template.c): 31 / 92 / 366 M. By reading only: the analysis bundles' lists (ks_analysis.c, rxt_find.c).
 
-## K219 — OPEN, half done (found by review r306, DCH-8, 2026-12-23; lane slowwalks profiled it; no plan row: a bug, D203) — SLOW COMPILE: a long chain of groups that call each other, in one pattern
+## K219 — FIXED 2026-12-23 for chains (lanes slowwalks and vmreach, S5126 to S5133; found by review r306, DCH-8, 2026-12-23; no plan row: a bug, D203); OPEN for groups that each call several others — SLOW COMPILE: a long chain of groups that call each other, in one pattern
 
-REPRO: a chain of named groups in one `(?(DEFINE)...)`, each calling the next, `--features all`. The `first_eval` and `fst_leaf` half (83 G at 4,000) was already gone with K206 and K210. At 1,000 / 2,000 / 4,000 / 6,000 groups: 319 / 1,029 / 3,803 / 8,382 M before lane slowwalks, 217 / 656 / 2,246 / 4,791 M after it (K220's name index). SIBLING, the same chain as .rxt definitions: 8.5 / 32.3 / 125.8 G at 8,000 / 16,000 / 32,000, not moved.
+REPRO: a chain of named groups in one `(?(DEFINE)...)`, each calling the next, `--features all`: 217 / 657 / 2,251 / 8,302 M instructions at 1,000 / 2,000 / 4,000 / 8,000 groups. SIBLING, the same chain as .rxt definitions: 8.5 / 32.3 / 125.8 G at 8,000 / 16,000 / 32,000. (The `first_eval` and `fst_leaf` half, 83 G at 4,000, went with K206 and K210; the name index with K220.)
 
-WHAT IS LEFT is in src/gen/emit_vm.c, another lane's file at the time: `vm_reach` 52%, `vm_plan` 19% (the region saves), `vm_reach_cap_slots` 13%, `pcrec_callgraph_callees` 6%. Each region walks everything it reaches, so a chain of n costs n * n / 2.
+MECHANISM: `vm_reach` (src/gen/emit_vm.c) walked everything a called group reaches, from nothing, for every group, and its slots were summed over the whole walk again.
 
-FIX SHAPE, prototyped and NOT reviewed (docs/dev/lanes/slowwalks_vmreach.patch, 60 lines): visit the regions callees first, and when a region's one callee is the region walked last, go on with that walk (its marks, queue and running counts still stand) instead of starting again. Prototype: 118 / 237 / 508 / 811 M for the groups, 1.35 / 3.07 / 7.30 G for the definitions, with the same size sums in the 10 cases compared. Two limits: a region with several callees still starts again, and the running sum of snapshots goes stale if `vm_splice_nw` calls `vm_reach` in between.
+FIX: groups are asked callees first, and a walk goes on from the longest part of the last one that is exactly what a callee reaches (`Vm.reach_end`); the sums are kept as targets go in and out. A cycle is asked through all its targets. Groups whose calls are inlined are walked with the others, once for their save blocks and once for the save lists. After: 102 / 192 / 371 / 730 M, and 0.95 / 1.89 / 3.78 G for the definitions. Memory x0.99 to x1.02. Checks: tests/resource Section 1f (`regions`, four shapes), tests/recursion.
+
+SIBLING, found by grep and fixed (S5133): the `--emit-ir` listing read every event of the program for each capture group. `(a|bc)` x 4,000 / 8,000, size limits lifted: 3,678 / 10,878 M, now 1,918 / 3,837 M.
+
+LEFT, all measured: (1) where a group calls several others and the one walked last is not the largest, the rest is walked again. 4,000 groups each calling three of the next ones (the gap exponential, mean 10): 2,466 M before, 1,699 M now, and 5,553 M at 8,000 (x3.3), 57% of it `vm_reach` and `vm_reach_back`. Three calls each to any later group: 793 M before, 843 M now at 4,000 (x1.06: little is kept, and taking a walk back is paid for). Counting what each node of a general graph reaches has no known linear method; a cheaper one is to do 64 targets at a time as bits. (2) The name of a PENDING slot is searched for over the groups at each write (`vm_slot_name`): under 5% at 4,000 groups, size limits lifted.
 
 ## K216 — FIXED 2026-12-23 (lane slowwalks, S5116 to S5119, S5121; found by review r302, F9, no plan row: a bug, D203) — SLOW COMPILE: many references to a name that many groups share
 
@@ -200,7 +204,7 @@ CLASS: K206's and K210's (work repeated for what was already known). Every looku
 
 FIX: one string index (`PcrecNames`, src/parse/rxt_source.c); identifiers derived once, with the closure; one pass over the worklist. No artifact byte, status or message moves. Checks: tests/resource/run_resource_tests.sh Section 1f (`compose`, `cfgfrom`, the name rules); S5056, S5057, S5058; since review r306 also the nesting limit, the binding order and the two later walks (S5077, S5079 to S5081) and the `lib` pin map (tests/code, S5078).
 
-WHAT IS LEFT is not in the resolution: a chain that is composed is still quadratic in the VM planner (`vm_reach`, `vm_plan`, src/gen/emit_vm.c): 8.7 / 32.6 / 126.4 G instructions at 8,000 / 16,000 / 32,000 definitions, 41% and 21% of it at 8,000 (K219).
+WHAT WAS LEFT was not in the resolution but in the VM planner (`vm_reach`, src/gen/emit_vm.c): 126.4 G instructions at 32,000 definitions, 3.8 G since K219.
 
 ## K212 — FIXED 2026-12-22 on lanes classfold and posmass (found by review r297, F10; no plan row: a bug, D203) — SLOW COMPILE: several hundred different large classes
 

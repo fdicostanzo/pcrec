@@ -1642,6 +1642,37 @@ walkwork_case names 'N names, a reference to each' 500 "$(names_refs 500)" "$(na
 walkwork_case possess 'N references to a name of N groups' 500 "$(name_shared 500)" "$(name_shared 1000)" 6
 walkwork_case refread 'N references to a name of N groups' 500 "$(name_shared 500)" "$(name_shared 1000)" 2
 walkwork_case discharge 'N possessive repeats' 500 "(z)(?:q$(walkwork_rep '(a++c)' 500)){0}b" "(z)(?:q$(walkwork_rep '(a++c)' 1000)){0}b" 8
+# What a called group reaches (K219; src/gen/emit_vm.c, `vm_reach`): n = the
+# targets, steps = targets, groups and calls looked at, 8 to 10 a target. Each
+# target goes on from a callee's walk; the four shapes are refused as too large
+# to emit, after the walk. `down`: walked from nothing at each target (S5126),
+# or its sums taken over the whole walk again (S5128). `cycles`: a chain of
+# cycles of two, whose next one is called by the member that is not asked
+# (S5127). `linked and inlined`: the two kinds in turn, for the save lists
+# (S5129) and for the inlined calls' blocks (S5132). `one head`: N/2 groups
+# that all call the head of a chain, the walk taken back at each.
+reach_shape() { python3 -I -c '
+import sys
+shape, n = sys.argv[1], int(sys.argv[2])
+m = n // 2
+b, use = {
+  "down":   lambda: ("".join("(?<g%d>a(?&g%d))" % (i, i + 1) for i in range(n)) + "(?<g%d>b)" % n, "(?&g0)"),
+  "cycles": lambda: ("".join("(?<a%d>x(?&b%d)?(?&a%d)?)(?<b%d>y(?&a%d)?)" % (i, i, i + 1, i, i) for i in range(m)) + "(?<a%d>z)" % m, "(?&a0)"),
+  "turns":  lambda: ("".join("(?<x%d>(?&c%d))(?<c%d>a(?&c%d)?b(?&x%d)?)" % (i, i, i, i, i + 1) for i in range(m)) + "(?<x%d>z)" % m, "(?&x0)"),
+  "head":   lambda: ("".join("(?<g%d>a(?&g%d))" % (i, i + 1) for i in range(m)) + "(?<g%d>b)" % m + "".join("(?<x%d>c+d+(?&g0)d*)" % i for i in range(m)), "".join("(?&x%d)" % i for i in range(m))),
+}[shape]()
+print("(?(DEFINE)" + b + ")" + use, end="")' "$1" "$2"; }
+WALK_RC=1
+walkwork_case regions 'a chain down' 400 "$(reach_shape down 400)" "$(reach_shape down 800)" 12
+walkwork_case regions 'a chain of cycles' 400 "$(reach_shape cycles 400)" "$(reach_shape cycles 800)" 12
+walkwork_case regions 'linked and inlined in turn' 400 "$(reach_shape turns 400)" "$(reach_shape turns 800)" 12
+walkwork_case regions 'many callers of one head' 400 "$(reach_shape head 400)" "$(reach_shape head 800)" 12
+WALK_RC=
+# The listing's group rows: n = groups, steps = events of the program read to
+# say which are written (all of them for each group: S5133).
+WALK_ARGS='--features all --engine=vm' WALK_IR=1
+walkwork_case listset 'N groups, --emit-ir' 200 "$(walkwork_rep '(a|bc)' 200)" "$(walkwork_rep '(a|bc)' 400)" 40
+WALK_ARGS= WALK_IR=
 WALK_ARGS=
 work_source() {   # $1 shape, $2 n, $3 directory: writes the files, prints the operands, one a line
     python3 -I -c '

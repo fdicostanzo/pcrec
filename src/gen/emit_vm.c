@@ -10390,11 +10390,16 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
      * group owns its start and its end together and the "written" verdict is
      * a property of the pair, not of either half. `2,3` is the pair cell;
      * every other family is single-valued. */
+    const size_t npair = (size_t)v->ngroups + 1;
+    bool *written = pcrec_arena_alloc(&v->cx->arena, npair * sizeof *written);
+    memset(written, 0, npair * sizeof *written);
+    long long nread = 0;
+    for (int i = 0; i < v->nev; i++, nread++)
+        if (v->ev[i].k == VE_SET && v->ev[i].a >= 0 && (size_t)v->ev[i].a < 2 * npair)
+            written[v->ev[i].a / 2] = true;
+    pcrec_walk_trace("listset", v->ngroups, nread);
     for (int k = 0; k <= v->ngroups; k++) {
-        int w = 0;
-        for (int i = 0; i < v->nev; i++)
-            if (v->ev[i].k == VE_SET && (v->ev[i].a == 2 * k || v->ev[i].a == 2 * k + 1))
-                w++;
+        const bool w = written[k];
         const char *what = k == 0 ? "$0 whole match" : vm_rolef(v, "group %d", k);
         vm_listing_slot_row(o, "group", vm_rolef(v, "%d,%d", 2 * k, 2 * k + 1),
                             what,
