@@ -18,7 +18,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
 . "$ROOT_DIR/tests/lib/unit_cc.sh"
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"   # [ORACLE-LINK] D98: PCREC_PCRE2_PATH, the library the C oracles use
-[ -n "${PCREC_PCRE2_PATH:-}" ] && export ANDSPIKE_PCRE2="${ANDSPIKE_PCRE2:-$PCREC_PCRE2_PATH}"
+[ -n "${PCREC_PCRE2_PATH:-}" ] && export ANDSPIKE_PCRE2="${ANDSPIKE_PCRE2:-${PCREC_PCRE2_PATH}}"
 MODE="${1:-slice}"
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
 FAMILIES="core ctx anch loop nl split utf8 outer look alts chain"
