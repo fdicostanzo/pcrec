@@ -43,7 +43,7 @@ int main(int argc, char **argv)
     if (argc != 4 || strcmp(argv[1], "write")) { fprintf(stderr, "usage: emit_check write ANSWERS OUT.c\n"); return 2; }
     FILE *in = fopen(argv[2], "r"), *out = fopen(argv[3], "w");
     if (!in || !out) { perror("emit_check"); return 2; }
-    int n = 0;
+    int n = 0, nbuilt = 0;
     while (fgets(line, sizeof line, in)) {
         if (!strchr(line, '\n')) { fprintf(stderr, "emit_check: a line is too long\n"); return 2; }
         line[strcspn(line, "\n")] = 0;
@@ -65,8 +65,9 @@ int main(int argc, char **argv)
             if (msg) fprintf(stderr, "WRONG %s: refused: %s\n", pat, msg);
         }
         if (!built[n] && *r != 'R') fprintf(out, "#define REFUSED%d 0\n", n);
-        n++;
+        nbuilt += built[n++];
     }
+    if (!nbuilt) { fprintf(stderr, "emit_check: no program of %s compiled\n", argv[2]); return 2; }   /* the driver needs an artifact's types */
     fprintf(out, "\n#include \"emit_drive.h\"\nstatic const Program programs[] = {\n");
     for (int i = 0; i < n; i++)
         if (built[i]) fprintf(out, "    PROGRAM(p%d, P%d, w%d),\n", i, i, i);
