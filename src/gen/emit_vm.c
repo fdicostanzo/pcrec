@@ -813,19 +813,27 @@ typedef struct {
     int       splice_depth;
     /* THE CLOSURE WALK's inputs and scratch (`vm_reach`): each target's own
      * groups as runs `rgn_run[rgn_runoff[i] .. rgn_runoff[i+1])` of
-     * consecutive numbers, the queue of the last walk, and one stamp per
-     * target and per group. What a region reaches is walked when asked and
-     * never tabled: targets times slots is what K151 was. */
+     * consecutive numbers, and the last walk: its targets and groups, a mark
+     * on each, and its slots summed. What a region reaches is walked when
+     * asked and never tabled (targets times slots is what K151 was), but a
+     * walk goes on from the longest part of the last one that is an answer
+     * itself, `reach_end` (K219). */
     VmRun    *rgn_run;
     int      *rgn_runoff;
-    int      *reach_q;    /* the last walk's targets, itself first */
+    int      *reach_q;    /* the last walk's targets */
     int       reach_n;
     int      *reach_grp;  /* its distinct groups */
     int       reach_ng;
-    int      *seen_rgn, *seen_grp;
-    int       seen_now;
+    bool     *in_rgn, *in_grp;    /* is target i in `reach_q`, group g in `reach_grp` */
+    /* target i in `reach_q` with `n` > 0: the first `n` targets there and the
+     * first `ng` groups are exactly what i reaches */
+    struct { int n, ng; } *reach_end;
+    int      *rgn_own;    /* target i's per-copy slots; 0 until they are counted */
+    int       reach_cap;  /* the last walk's capture slots */
+    int       reach_own;  /* its targets' `rgn_own`, summed */
+    long long reach_steps;    /* targets, groups and calls looked at (PCREC_WALK_TRACE) */
     /* |W| for a SPLICED call to target i — the CAPTURE half only (see
-     * `vm_splice`) — or -1 until `vm_splice_nw` is first asked. Known BEFORE
+     * `vm_splice`), 0 for a linked one. Known BEFORE
      * `vm_count_slots` runs, which is why it is a count and not a slot list:
      * the indices need the family totals the counting pass produces, but the
      * SIZE needs only the group set. */
@@ -868,7 +876,6 @@ typedef struct {
                              * capacity */
 } Vm;
 
-static int vm_splice_nw(Vm *v, int i);
 
 /* Appends one event to the VM's listing stream — a label, goto, fail, push,
  * set, cut or note, with its two integer operands and the same `role` text
@@ -3607,7 +3614,7 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
      * `{0,4000}` replicates the body 4000 times, which is exactly what
      * `PCREC_MAX_VM_REPEAT_COPIES` and K22's product guard exist to bound.
      * Plus |W| of this site's own `SLOT_SPLICE_SAVE` block, whose SIZE is
-     * `vm_splice_nw(idx)`, a count that needs no slot layout. Under-counting either half is K27's class in emitted
+     * `spl_nw[idx]`, a count that needs no slot layout. Under-counting either half is K27's class in emitted
      * code, and `vm_splice` re-checks the block bound as it assigns. */
     case A_CALL: {
         v->prog_nodes++;        /* `vm_call`'s, or `vm_splice`'s */
@@ -3618,7 +3625,7 @@ static void vm_count_slots(Vm *v, const Ast *a, long long repl,
             pcrec_ctx_fail(v->cx, 0, "internal error: subroutine call to group %d is "
                                "spliced but has no bound body",
                      a->u.call.target);
-        int nw = vm_splice_nw(v, idx);
+        int nw = v->spl_nw[idx];
         v->nspliced++;
         if (nw > VM_SLOTS_MOST - v->nsplice) nw = VM_SLOTS_MOST - v->nsplice;
         v->nsplice += nw;
@@ -8172,51 +8179,87 @@ static void vm_own_group(Vm *v, int g, void *u)
     w->r[w->n++] = (VmRun){ g, g };
 }
 
+/* How many capture-half slots group `g` is: its pair, and its PENDING slot
+ * when it is marked. */
+static int vm_grp_slots(const Vm *v, int g)
+{
+    return 2 + (vm_marked(v, g) ? 1 : 0);
+}
+
+/* Puts target `r` into the walk. */
+static void vm_reach_add(Vm *v, int r)
+{
+    v->in_rgn[r] = true;
+    v->reach_end[r].n = 0;
+    v->reach_own += v->rgn_own[r];
+    v->reach_q[v->reach_n++] = r;
+}
+
+/* Takes the walk back to its first `n` targets and `ng` groups. */
+static void vm_reach_back(Vm *v, int n, int ng)
+{
+    while (v->reach_n > n) {
+        const int r = v->reach_q[--v->reach_n];
+        v->in_rgn[r] = false;
+        v->reach_own -= v->rgn_own[r];
+    }
+    while (v->reach_ng > ng) {
+        const int g = v->reach_grp[--v->reach_ng];
+        v->in_grp[g] = false;
+        v->reach_cap -= vm_grp_slots(v, g);
+    }
+}
+
 /* THE CLOSURE WALK: every target region `i` reaches through calls, itself
- * first, into `v->reach_q`, and every group any of them can write, each once,
- * into `v->reach_grp`. Costs what it answers plus the edges it crosses. */
+ * among them, into `v->reach_q`, and every group any of them can write, each
+ * once, into `v->reach_grp`; `reach_cap` and `reach_own` are their slots.
+ *
+ * It goes on from the last walk where it can (K219: walked from nothing at
+ * every target, a chain of n cost n * n). A target `c` with `reach_end[c].n`
+ * set stands in the walk at the end of a stretch from the walk's start that is
+ * exactly what `c` reaches. If `i` or one of its cycle is `c` or calls it, `i`
+ * reaches that whole stretch, and no call leads out of it, so it is kept and
+ * only the rest is walked. Taking the walk back leaves every shorter stretch
+ * whole, and a target taken out and put in again has no stretch until its own
+ * walk ends. THE ORDER of the two lists therefore depends on what was asked
+ * before; a reader sorts. Asked callees first, as both callers do, the last
+ * walk is a callee's wherever the region calls one not reached before it. */
 static void vm_reach(Vm *v, int i)
 {
-    const int now = ++v->seen_now;
-    v->reach_n = v->reach_ng = 0;
-    v->reach_q[v->reach_n++] = i;
-    v->seen_rgn[i] = now;
-    for (int h = 0; h < v->reach_n; h++) {
+    int nm, nc, n = 0, ng = 0;
+    const int *m = pcrec_callgraph_cycle(v->cg, i, &nm);
+    for (int k = 0; k < nm; k++) {
+        const int *c = pcrec_callgraph_callees(v->cg, m[k], &nc);
+        for (int x = -1; x < nc; x++) {
+            const int r = x < 0 ? m[k] : c[x];
+            if (v->in_rgn[r] && v->reach_end[r].n > n) {
+                n  = v->reach_end[r].n;
+                ng = v->reach_end[r].ng;
+            }
+        }
+        v->reach_steps += nc;
+    }
+    vm_reach_back(v, n, ng);
+    if (!v->in_rgn[i]) vm_reach_add(v, i);
+    for (int h = n; h < v->reach_n; h++) {
         const int j = v->reach_q[h];
         for (int x = v->rgn_runoff[j]; x < v->rgn_runoff[j + 1]; x++)
             for (int g = v->rgn_run[x].lo; g <= v->rgn_run[x].hi; g++) {
-                if (v->seen_grp[g] == now) continue;
-                v->seen_grp[g] = now;
+                v->reach_steps++;
+                if (v->in_grp[g]) continue;
+                v->in_grp[g] = true;
+                v->reach_cap += vm_grp_slots(v, g);
                 v->reach_grp[v->reach_ng++] = g;
             }
-        int nc;
         const int *c = pcrec_callgraph_callees(v->cg, j, &nc);
         for (int k = 0; k < nc; k++)
-            if (v->seen_rgn[c[k]] != now) {
-                v->seen_rgn[c[k]] = now;
-                v->reach_q[v->reach_n++] = c[k];
-            }
+            if (!v->in_rgn[c[k]]) vm_reach_add(v, c[k]);
+        v->reach_steps += 1 + nc;
     }
-}
-
-/* How many capture-half slots the last walk's groups are: a pair each, and a
- * MARKED group's PENDING slot. */
-static int vm_reach_cap_slots(Vm *v)
-{
-    int n = 0;
-    for (int k = 0; k < v->reach_ng; k++)
-        n += 2 + (vm_marked(v, v->reach_grp[k]) ? 1 : 0);
-    return n;
-}
-
-/* |W| of a spliced call to target `i`: the size of its save block. */
-static int vm_splice_nw(Vm *v, int i)
-{
-    if (v->spl_nw[i] < 0) {
-        vm_reach(v, i);
-        v->spl_nw[i] = vm_reach_cap_slots(v);
+    for (int k = 0; k < nm; k++) {
+        v->reach_end[m[k]].n  = v->reach_n;
+        v->reach_end[m[k]].ng = v->reach_ng;
     }
-    return v->spl_nw[i];
 }
 
 /* Appends the last walk's CAPTURE half of W, in slot indices: each group's
@@ -8294,7 +8337,7 @@ static void vm_publish_saves(Vm *v, Ast *a, void *u)
                            "%d is not in the call graph",
                  a->u.call.target);
     a->u.call.save  = v->rgn_w[i];
-    a->u.call.nsave = v->rgn_emit[i] ? v->rgn_nw[i] : vm_splice_nw(v, i);
+    a->u.call.nsave = v->rgn_emit[i] ? v->rgn_nw[i] : v->spl_nw[i];
 }
 
 /* How many slots of the per-copy families the region between two snapshots
@@ -8362,19 +8405,19 @@ static unsigned long long vm_build_region_saves(Vm *v, Ast *root,
 {
     const int nt = v->nregion;
     unsigned long long restores = 0;
+    vm_reach_back(v, 0, 0);     /* its sum is of the slots counted since */
+    for (int i = 0; i < nt; i++) v->rgn_own[i] = vm_snap_slots(&before[i], &after[i]);
     for (int k = 0; k < nt; k++) {
         const int i = pcrec_callgraph_order(v->cg, k);
-        if (!v->rgn_emit[i]) continue;
         const int prev = k ? pcrec_callgraph_order(v->cg, k - 1) : i;
         if (prev != i && pcrec_callgraph_same_cycle(v->cg, prev, i)) {
             v->rgn_w[i]  = v->rgn_w[prev];
             v->rgn_nw[i] = v->rgn_nw[prev];
         } else {
             VmInts w = { NULL, 0, 0 };
-            vm_reach(v, i);
-            int n = vm_reach_cap_slots(v);
-            for (int h = 0; h < v->reach_n; h++)
-                n += vm_snap_slots(&before[v->reach_q[h]], &after[v->reach_q[h]]);
+            vm_reach(v, i);     /* a spliced target's too: its callers go on from it */
+            if (!v->rgn_emit[i]) continue;
+            const int n = v->reach_cap + v->reach_own;
             v->rgn_nw[i] = n;
             /* K151: every linked region is emitted once and writes one
              * restore per member (`vm_region`, which holds the line to this
@@ -8425,6 +8468,7 @@ static unsigned long long vm_build_region_saves(Vm *v, Ast *root,
         restores += (unsigned long long)v->rgn_nw[i];
     }
     vm_walk_calls(v, root, vm_publish_saves, NULL);
+    pcrec_walk_trace("regions", nt, v->reach_steps);
     return restores;
 }
 
@@ -8637,7 +8681,7 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
  * the closure walk (`vm_reach`) answers its transitive set when asked.
  *
  * PRODUCES: `v->rgn_emit`, `v->has_linked_calls`, `v->rgn_run`/`rgn_runoff`
- * and the walk's scratch, `v->spl_nw` (unasked).
+ * and the walk's scratch, `v->spl_nw`.
  * READS: `v->cg`, `v->nregion`, `v->ngroups`, and `v->pend_of` through
  * `vm_marked`.
  * THE INVARIANT A CALLER MUST NOT BREAK: it runs BEFORE a slot is counted.
@@ -8666,18 +8710,36 @@ static void vm_plan_regions(Vm *v)
     const size_t zt = (size_t)nt, zg = (size_t)v->ngroups + 1;
     v->rgn_runoff = pcrec_arena_alloc(&cx->arena, (zt + 1) * sizeof *v->rgn_runoff);
     v->reach_q    = pcrec_arena_alloc(&cx->arena, zt * sizeof *v->reach_q);
-    v->seen_rgn   = pcrec_arena_alloc(&cx->arena, zt * sizeof *v->seen_rgn);
+    v->reach_end  = pcrec_arena_alloc(&cx->arena, zt * sizeof *v->reach_end);
+    v->rgn_own    = pcrec_arena_alloc(&cx->arena, zt * sizeof *v->rgn_own);
+    v->in_rgn     = pcrec_arena_alloc(&cx->arena, zt * sizeof *v->in_rgn);
     v->reach_grp  = pcrec_arena_alloc(&cx->arena, zg * sizeof *v->reach_grp);
-    v->seen_grp   = pcrec_arena_alloc(&cx->arena, zg * sizeof *v->seen_grp);
+    v->in_grp     = pcrec_arena_alloc(&cx->arena, zg * sizeof *v->in_grp);
     v->spl_nw     = pcrec_arena_alloc(&cx->arena, zt * sizeof *v->spl_nw);
     VmRuns own = { NULL, 0, 0, 0 };
     for (int i = 0; i < nt; i++) {
-        v->spl_nw[i] = -1;
+        v->spl_nw[i] = v->rgn_own[i] = 0;
+        v->in_rgn[i] = false;
         v->rgn_runoff[i] = own.from = own.n;
         vm_walk_caps(v, pcrec_callgraph_body(v->cg, i), vm_own_group, &own);
     }
     v->rgn_runoff[nt] = own.n;
     v->rgn_run = own.r;
+    memset(v->in_grp, 0, zg * sizeof *v->in_grp);
+
+    /* The spliced targets' save blocks, all of them now: the linked targets
+     * between them are walked too, so that every walk goes on from a callee's
+     * (a pattern with no splice site asks nothing here). A spliced target is
+     * in no cycle, and one walk of a cycle serves its callers. */
+    bool any = false;
+    for (int i = 0; i < nt; i++) any = any || !v->rgn_emit[i];
+    for (int k = 0; any && k < nt; k++) {
+        const int i = pcrec_callgraph_order(v->cg, k);
+        if (k && pcrec_callgraph_same_cycle(v->cg, pcrec_callgraph_order(v->cg, k - 1), i))
+            continue;
+        vm_reach(v, i);
+        if (!v->rgn_emit[i]) v->spl_nw[i] = v->reach_cap;
+    }
 }
 
 /* Emits a subroutine CALL site: a resume frame carrying the return label, plus trailed self-writes parking the caller's save-set values.

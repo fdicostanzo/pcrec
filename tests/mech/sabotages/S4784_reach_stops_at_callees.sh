@@ -14,9 +14,9 @@ SAB_DESC='the closure walk stops at a target'\''s direct callees'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4784."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    for (int h = 0; h < v->reach_n; h++) {
+SAB_BEFORE='    for (int h = n; h < v->reach_n; h++) {
         const int j = v->reach_q[h];
         for (int x'
-SAB_AFTER='    for (int h = 0; h < v->reach_n && h < 1; h++) {   /* SABOTAGE S4784 */
+SAB_AFTER='    for (int h = n; h < v->reach_n && h < n + 1; h++) {   /* SABOTAGE S4784 */
         const int j = v->reach_q[h];
         for (int x'

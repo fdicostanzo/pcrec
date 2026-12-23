@@ -122,6 +122,7 @@ struct CallGraph {
      * needs a callee settled before its caller walks `order[]` once. */
     int         *order;
     int         *comp;        /* i's component */
+    const int   *coff;        /* component c: order[coff[c] .. coff[c + 1]) */
     bool        *cyc;
     /* [DD-14 wave G] `splice[i]`: may every call site naming target i be
      * emitted INLINE (design §6.3)? The decision is PER TARGET rather than
@@ -1107,6 +1108,7 @@ void pcrec_callgraph_build(Ctx *cx, Ast *root)
         cg->order = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->order);
         cg->comp  = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->comp);
         cg->cyc   = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->cyc);
+        cg->coff  = l.coff;
         memcpy(cg->order, l.comp, nn * sizeof *cg->order);
         for (int c = 0; c < l.ncomp; c++)
             for (int k = l.coff[c]; k < l.coff[c + 1]; k++) {
@@ -1223,6 +1225,15 @@ bool pcrec_callgraph_cyclic(const struct CallGraph *cg, int i)
 bool pcrec_callgraph_same_cycle(const struct CallGraph *cg, int i, int j)
 {
     return cg->comp[i] == cg->comp[j];
+}
+
+/* Target i's cycle, as a stretch of the order (i alone if it is in none); the
+ * count into `*n`. */
+const int *pcrec_callgraph_cycle(const struct CallGraph *cg, int i, int *n)
+{
+    const int c = cg->comp[i];
+    *n = cg->coff[c + 1] - cg->coff[c];
+    return cg->order + cg->coff[c];
 }
 
 /* The k-th target of the callees-first order. */
