@@ -485,7 +485,7 @@ STOP and the condition of its reach half are both met (D219, D217).
 - The spec-first author the U7d row asks for is lane andd27 (2026-12-23, `docs/dev/reviews/2026-12-23-r309-bool7d-code/andd27_REPORT.md`). The cases
   are in the tree as `tests/bool_ops_d27/`, `make test-bool-ops-d27` [r309 F13].
 - A checker's table is charged to the subset elements, one per cell. Before that, filters over many byte classes were bounded by nothing: `.*` beside
-  128 filters `&~(?:W){200}`, W a word class in UTF-8, held 963 MB; it is refused now at 129 MB [r309 F2].
+  128 filters `&~(?:W){200}`, W the 62 letters and digits written in a row, held 963 MB; it is refused now at 129 MB [r309 F2].
 - A called group too large to be copied to its calls is refused with the advice to write it out where it is called, not as something that needs the VM [r309 F3].
 - Refusals name the definition they are about, and rows 1, 4 and 10 give only advice that works where it is given (r298 F6, F10, F11). Flattening a chain of chains is linear (r300).
 - r298 F13, an exact mark in `landmark_ctx` that a filter or a `(?!b)` narrows: left as it is and stated at the field (src/facts/facts.h); no reader but a trace.
