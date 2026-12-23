@@ -262,6 +262,130 @@ elif [ "$n2rc" -eq 0 ] && [ "$n2n" = 1 ]; then ok "early stop: a compile of seve
 else bad "early stop: the note witness ended rc $n2rc with $n2n analysis notes, expected rc 0 and one"
 fi
 
+# --- 3d. COUNTS OF 2 TO 7 (K207; limits.md 8.4p1d) -------------------------
+# No repeat below has a counter loop at K=8, so the size term never weighed
+# them and each was refused, though K=1 fits. One witness for each refusal a
+# smaller factor can answer.
+nest() {   # nest BODY QUANTIFIER DEPTH
+    local b="$1" i; for ((i = 0; i < $3; i++)); do b="(?:$b)$2"; done; printf '%s' "$b"
+}
+NOLIM=(--max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000)
+# site LABEL REFUSAL-RE PATTERN [flags]: refused at the default factor by the
+# limit REFUSAL-RE names; shipped at K=1 by default; and where the ladder may
+# not run, refused by text that names --unroll=1.
+site() {
+    local l="$1" re="$2" p="$3" f k; shift 3
+    if pcrec_run "$PCREC" -p rx --features all "$@" --unroll=8 -o "$WORK/s8.c" --pattern "$p" 2>"$WORK/s8.err" \
+        || ! grep -qE "too large$re" "$WORK/s8.err"; then
+        bad "$l: K=8 is not refused by the limit this cell is about: $(head -c 200 "$WORK/s8.err")"; return
+    fi
+    if ! pcrec_run "$PCREC" -p rx --features all "$@" -o "$WORK/s.c" --pattern "$p" 2>"$WORK/s.err"; then
+        bad "$l: refused by default, though a smaller factor fits: $(head -c 200 "$WORK/s.err")"; return
+    fi
+    k="$(stamp UNROLL_K "$WORK/s.c")/$(stamp UNROLL_K_WHY "$WORK/s.c" | tr -d '"')"
+    [ "$k" = 1/size-model ] && ok "$l: ships at K=1, size-model" || bad "$l: ships as $k, expected 1/size-model"
+    for f in ${NO_LADDER:---size-cap=refuse -fno-size-term --unroll=8}; do
+        if pcrec_run "$PCREC" -p rx --features all "$@" "$f" -o "$WORK/s.c" --pattern "$p" 2>"$WORK/s.err"; then
+            bad "$l, $f: ships K=$(stamp UNROLL_K "$WORK/s.c"), expected a refusal"
+        elif grep -qE "too large$re.*try --unroll=1[^0-9]" "$WORK/s.err"; then
+            ok "$l, $f: refused, and the text names --unroll=1"
+        else
+            bad "$l, $f: the refusal does not name --unroll=1: $(head -c 300 "$WORK/s.err")"
+        fi
+    done
+}
+S7X5="$(nest 'ab|c' '{7}' 5)"
+site "small counts, code bytes, stopped"  ': at least [0-9]+ bytes of emitted code' "$S7X5"
+site "small counts, code bytes, complete" ': [0-9]+ bytes of emitted code' '(((?:(?:(?:a|bc)d|y){7}){6}+){5}){2}'
+site "small counts, source bytes"  ': at least [0-9]+ bytes of emitted C source' "$S7X5" --max-emit-code-bytes=4000000000
+site "small counts, VM nodes"      ' \(VM exceeds' "$(nest 'ab|c' '{7}' 6)" "${NOLIM[@]}"
+site "small counts, replication product" ': nested bounded repeats would replicate' "$(nest 'ab|c' '{7}' 7)"
+site "small counts, captures"      ': at least [0-9]+ bytes of emitted code' "$(nest '(a)|bc' '{5}' 5)" --engine=vm
+site "small counts, open ends"     ': at least [0-9]+ bytes of emitted code' "$(nest 'ab|c' '{3,}' 7)"
+site "small counts, in a lookahead" ': at least [0-9]+ bytes of emitted code' "(?=$S7X5)."
+# A DFA that a size limit declined leaves its own sizes behind; the ladder must
+# not read them as the stopped VM attempt's. (Under --size-cap=refuse the DFA is
+# not declined, so that refusal is the DFA's and names no factor.)
+NO_LADDER="-fno-size-term --unroll=8" site "small counts, after a DFA declined for size" ': at least [0-9]+ bytes of emitted code' "(?:$(nest 'ab|c' '{7}' 4)){5}" \
+    --max-dfa-states-goto=100000 --max-auto-dfa-elems=400000000 --max-subset-elems=400000000
+# Read as the VM's, those sizes are over the source limit by text no factor
+# shrinks: the drop rows then take what the ladder alone would have fitted.
+pcrec_run "$PCREC" -p rx --features all --max-dfa-states-goto=100000 --max-auto-dfa-elems=400000000 --max-subset-elems=400000000 \
+    -o "$WORK/s.c" --pattern "(?:$(nest 'ab|c' '{7}' 4)){5}" 2>"$WORK/s.err"
+if ! grep -q 'dropped the DFA engine' "$WORK/s.err"; then
+    bad "small counts, after a DFA declined for size: no DFA was declined, so this cell tests nothing: $(head -c 200 "$WORK/s.err")"
+elif grep -q "dropped the VM" "$WORK/s.err"; then
+    bad "small counts, after a DFA declined for size: a VM part was dropped too: $(grep -m1 'dropped the VM' "$WORK/s.err" | cut -c1-300)"
+else
+    ok "small counts, after a DFA declined for size: nothing of the VM is dropped"
+fi
+
+# the answer at 7^7 = 823,543 copies, and one short of it. libpcre2 answers the
+# same on the nest written as calls, which it does not copy. (A subject this
+# long is past one argument's limit, so not through --emit-main.)
+cat > "$WORK/s77main.c" <<'EOC'
+#include "s77.c"
+#include <stdio.h>
+#include <string.h>
+static unsigned char s[823543];
+int main(void)
+{
+    ptrdiff_t c[RX_NCAPS][2] = {{0}};
+    memset(s, 'c', sizeof s);
+    int r = rx_search(s, sizeof s, 0, c);
+    printf("%d %td-%td;", r, c[0][0], c[0][1]);
+    printf("%d", rx_search(s, sizeof s - 1, 0, c));
+    return 0;
+}
+EOC
+got=""
+pcrec_run "$PCREC" -p rx -o "$WORK/s77.c" --pattern "$(nest 'ab|c' '{7}' 7)" 2>"$WORK/s77.err" \
+    && $CC -O1 -w -o "$WORK/s77" "$WORK/s77main.c" 2>>"$WORK/s77.err" && got="$("$TIMEOUT_BIN" 20 "$WORK/s77")"
+[ "$got" = "1 0-823543;0" ] && ok "small counts: seven nested {7} match 823543 repetitions and not one fewer" \
+    || bad "small counts: seven nested {7}: '$got', expected '1 0-823543;0': $(head -c 200 "$WORK/s77.err")"
+
+# A PATTERN ANOTHER RUNG FITS KEEPS THE DEFAULT FACTOR: the ladder is asked
+# last there, so what compiled before K207 is byte for byte what it was.
+KEEPK="($(python3 -I -c 'import random,string
+random.seed(11)
+print("|".join("".join(random.choice(string.ascii_lowercase) for _ in range(8)) for _ in range(400)))')){3}\\d+"
+if ! pcrec_run "$PCREC" -p rx --features all -o "$WORK/kk.c" --pattern "$KEEPK" 2>"$WORK/kk.err"; then
+    bad "small counts, kept factor: refused: $(head -c 200 "$WORK/kk.err")"
+elif [ "$(stamp UNROLL_K "$WORK/kk.c")" = 8 ] && grep -q "dropped the VM's alternation islands" "$WORK/kk.err"; then
+    ok "small counts, kept factor: a pattern the drop rows fit ships at K=8"
+else
+    bad "small counts, kept factor: ships K=$(stamp UNROLL_K "$WORK/kk.c"), expected 8 with its islands dropped"
+fi
+
+# WHAT A REFUSAL ADVISES IS TRUE (limits.md 8.4p4).
+# advice LABEL PATTERN WANT [flags]: refused; the options its text names are
+# WANT (`-`: none); and the pattern compiles with the factor alone, and with
+# the named limits raised alone.
+advice() {
+    local l="$1" p="$2" want="$3" got o alt; local -a rest=() raise=() unroll=(); shift 3
+    if pcrec_run "$PCREC" -p rx --features all "$@" -o "$WORK/a.c" --pattern "$p" 2>"$WORK/a.err"; then
+        bad "$l: compiles (K=$(stamp UNROLL_K "$WORK/a.c")), expected a refusal"; return
+    fi
+    got="$(grep 'too large' "$WORK/a.err" | grep -oE -e '--(unroll=[0-9]+|max-[a-z-]+[a-z])' | tr '\n' ' ')"; got="${got% }"
+    [ "${got:--}" = "$want" ] || { bad "$l: names '${got:--}', expected '$want': $(head -c 400 "$WORK/a.err")"; return; }
+    [ "$want" = - ] && { ok "$l: refused, and no option is named"; return; }
+    for o in $got; do
+        case "$o" in --max-*) raise+=("$o=4000000000") ;; *) unroll+=("$o") ;; esac
+    done
+    for o in "$@"; do case "$o" in --unroll=*) ;; *) rest+=("$o") ;; esac; done
+    for alt in unroll raise; do
+        local -n opts="$alt"; [ "${#opts[@]}" -gt 0 ] || continue
+        pcrec_run "$PCREC" -p rx --features all "${rest[@]}" "${opts[@]}" -o "$WORK/a.c" --pattern "$p" 2>"$WORK/a.err" \
+            && ok "$l: names ${opts[*]}, and with it the pattern compiles" \
+            || bad "$l: names ${opts[*]}, and with it the pattern is still refused: $(head -c 200 "$WORK/a.err")"
+    done
+}
+advice "advice, no factor fits"          "$(nest 'ab|c' '{1,2}' 20)" -
+advice "advice, a byte limit"            "$(nest 'ab|c' '{2,}' 11)" '--max-emit-code-bytes --max-emit-bytes'
+advice "advice, --unroll=1 tried and too big" "$(nest 'ab|c' '{2,}' 11)" - --size-cap=refuse
+advice "advice, less declared capacity"  "$CAPREF" '--unroll=4 --max-emit-code-bytes --max-emit-bytes' --engine=vm
+advice "advice, one repeat's own copies" '((a)|ab){90}c' --unroll=1 --engine=vm --unroll=100
+
 # --- 4. the effective caps follow the flags --------------------------------
 pcrec_run "$PCREC" -p rx --features all -o "$WORK/c1.c" --pattern 'a(b|c)+d' 2>/dev/null
 [ "$(stamp MAX_EMIT_BYTES "$WORK/c1.c")" = "1000000" ] \

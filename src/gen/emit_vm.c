@@ -574,6 +574,8 @@ typedef struct {
                            * repeat over a choice-bearing body demands. This is
                            * what PCREC_MAX_VM_REPEAT_COPIES bounds, and it is
                            * known before emission — which is the point. */
+    long long repl_over;  /* K207: the first replication product past its limit, or 0 */
+    bool      unroll_helps;   /* K207: see `Job.vm_unroll_helps` */
     long long nodes;      /* emitted-node budget, against PCREC_MAX_VM_NODES */
     /* [ENG-ISL] how many flat alternations this program lowered as an
      * ALTERNATION ISLAND (a trie dispatch) rather than as `vm_alt`'s serial
@@ -1440,6 +1442,21 @@ static int vm_counter_copies(const Vm *v, const Ast *a, bool cuts)
      * emission would size PCREC_MAX_VM_REPEAT_COPIES against the wrong tree. */
     if (cuts) return mand + (nopt >= K ? 1 : nopt);
     return mand + (nopt >= K ? K + nopt % K : nopt);
+}
+
+/* Would the counter rung at `K` = 1 write `a`'s body fewer than `copies` times?
+ * 1 is the unroll ladder's last factor and no factor writes fewer copies of any
+ * one repeat, so "no" for every repeat means that no factor helps the program
+ * (K207). Asked through the two functions above, so it cannot disagree with
+ * what an attempt at `K` = 1 emits. */
+static bool vm_unroll_would_help(Vm *v, const Ast *a, bool cuts, int copies)
+{
+    if (pcrec_cx_xhas(v->cx, PCREC_XKEY(COUNTER))) return false;
+    const int k = v->unroll_k;
+    v->unroll_k = 1;
+    const bool fewer = vm_counter_fits(v, a) && vm_counter_copies(v, a, cuts) < copies;
+    v->unroll_k = k;
+    return fewer;
 }
 
 /* ---- AST predicates ------------------------------------------------------*/
@@ -3391,6 +3408,7 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
                   : cuts ? (nopt >= K ? 1 : nopt)
                          : (nopt >= K ? K + nopt % K : nopt);
         if (copies > v->maxcopies) v->maxcopies = copies;
+        if (!v->unroll_helps) v->unroll_helps = vm_unroll_would_help(v, a, cuts, copies);
         vm_count_copies(v, a->l, repl, copies);
         /* The unbounded tail is vm_star's, and a nullable body's star owns a
          * guard here exactly as on the frames rung. Uncounted, that guard
@@ -3418,24 +3436,22 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
          * accepts is single-path and compiles to a span loop whatever the
          * count, so `a{0,65535}` never contributes. */
         if (copies > v->maxcopies) v->maxcopies = copies;
-        /* [K22] and the factor's PRODUCT down the nesting path, checked
-         * BEFORE the loop below walks it. `v->maxcopies` above is a MAX and
-         * structurally cannot see this: nesting multiplies factors that are
-         * individually far under PCREC_MAX_VM_REPEAT_COPIES. The check is
-         * placed here rather than after the walk for the only reason it
-         * exists — the walk is the cost. Overflow is not reachable: the
-         * running product is refused the moment it exceeds the limit, so it
-         * never carries more than limit * PCREC_MAX_REPEAT. */
+        if (!v->unroll_helps) v->unroll_helps = vm_unroll_would_help(v, a, cuts, copies);
+        /* [K22] and the factor's PRODUCT down the nesting path.
+         * `v->maxcopies` above is a MAX and structurally cannot see this:
+         * nesting multiplies factors that are individually far under
+         * PCREC_MAX_VM_REPEAT_COPIES. A product past the limit is RECORDED and
+         * the walk goes on, since it visits a body once whatever its copies
+         * (K196) and `vm_plan` refuses with the declared capacity known, which
+         * the unroll ladder needs (K207). Overflow is not reachable: past the
+         * limit the running product stays at limit + 1, so it never carries
+         * more than that times PCREC_MAX_REPEAT. */
         {
             long long total = repl * copies;
-            if (total > PCREC_MAX_VM_REPLICATION_PRODUCT)
-                pcrec_ctx_fail(v->cx, 0,
-                         "pattern too large: nested bounded repeats would "
-                         "replicate a body %lld times in total (limit %d). "
-                         "Repetition counts MULTIPLY through nesting, so "
-                         "depth costs far more than any one count suggests "
-                         "-- lower a count, or reduce the nesting",
-                         total, PCREC_MAX_VM_REPLICATION_PRODUCT);
+            if (total > PCREC_MAX_VM_REPLICATION_PRODUCT) {
+                if (!v->repl_over) v->repl_over = total;
+                total = PCREC_MAX_VM_REPLICATION_PRODUCT + 1LL;
+            }
             vm_count_copies(v, a->l, total, copies);
         }
         if (a->u.rep.rmax < 0 && pcrec_nullable(a->l)) v->nguard++;
@@ -3460,11 +3476,10 @@ static void vm_count_slots_rep(Vm *v, const Ast *a, long long repl,
  * quantifier's own factor (a `{0,2}` tower never comes near it) and
  * `PCREC_MAX_VM_NODES` is charged during EMISSION, which this pre-pass runs
  * before. So a depth-40 `{0,2}` tower walked 2^40 nodes here and hung the
- * compiler with no diagnostic. Multiplying the factors down the nesting path
- * and refusing above PCREC_MAX_VM_REPLICATION_PRODUCT costs one multiply per
- * A_REP and turns the hang into the refusal the node cap was always going to
- * produce; see limits.h for why the two share a value and why that makes the
- * check unable to refuse anything that compiles today. */
+ * compiler with no diagnostic. Since K196 the walk itself is linear, and the
+ * product is what names the cause in the diagnostic; see limits.h for why it
+ * shares the node limit's value and why that makes the check unable to refuse
+ * anything that compiles today. */
 /* Counts, over the whole AST, how many of each slot family the emitted program will need.
  *
  * [M6.4.2] `under_atomic` threaded exactly as in vm_cost — see vm_cuts(). A
@@ -11132,15 +11147,10 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
      * whole point is not to do the work. See limits.h for the measurement
      * behind the number and for why the cap is on REPLICATION rather than on
      * total emitted size. */
+    job->vm_unroll_helps = v->unroll_helps;
     if (v->maxcopies > PCREC_MAX_VM_REPEAT_COPIES)
-        pcrec_ctx_fail(cx, cx->first_cap_pos == (size_t)-1 ? 0 : cx->first_cap_pos,
-                 /* Inside pcrec_error.msg's 256 bytes on purpose: a diagnostic
-                  * that names the fix and is then truncated has not named it. */
-                 "pattern too large: a bounded repeat would replicate its body "
-                 "%lld times (limit %d). A body containing an alternation is "
-                 "copied once per repetition -- lower the count, or remove the "
-                 "alternation so the body compiles to a span loop instead",
-                 v->maxcopies, PCREC_MAX_VM_REPEAT_COPIES);
+        pcrec_size_stop_count(cx, SIZE_REF_COPIES, v->maxcopies,
+                              cx->first_cap_pos == (size_t)-1 ? 0 : cx->first_cap_pos);
     /* [VLOOKBEHIND] `nlow_total` is the WHOLE `low` family: span lows, then
      * the lookbehind lows' sub-block (vm_slot_lblow). */
     const int nguard_total = v->nguard, nlow_total = v->nlow + v->nlblow;
@@ -11200,7 +11210,7 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
     unsigned long long restores = 0;
     if (v->has_calls) {
         restores = vm_build_region_saves(v, root, snap_before, snap_after,
-                                         node_floor > PCREC_MAX_VM_NODES);
+                                         node_floor > PCREC_MAX_VM_NODES || v->repl_over);
         vm_memo_region_costs(v);
     }
 
@@ -11220,7 +11230,9 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
     job->vm_subject_ceiling = pl->caps.ceiling;
     /* THE PRE-PASS' OWN SIZE STOPS, first for the limit the slot counts are
      * proof against, before a byte of the program is written. */
+    if (v->repl_over) pcrec_size_stop_count(cx, SIZE_REF_PRODUCT, v->repl_over, 0);
     if (node_floor > PCREC_MAX_VM_NODES) pcrec_size_stop_nodes(cx, node_floor);
+    job->vm_nodes_fit = vm_prog_floor(v) <= PCREC_MAX_VM_NODES && nsplice_total < VM_SLOTS_MOST;
     /* `--size-cap=refuse` asks whether this attempt is past the NODE limit even
      * where a byte limit would stop it first (`size_ask_nodes`; r294 F3), and
      * where the unroll ladder would answer it. */
@@ -11229,8 +11241,7 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
     pcrec_size_floor(cx, restores * VM_RESTORE_MIN_CODE, restores * VM_RESTORE_MIN_CODE);
     if (nsplice_total >= VM_SLOTS_MOST) {   /* a stopped count, and few enough sites for the node limit */
         pcrec_size_floor(cx, nsplice_total, nsplice_total);   /* a statement a slot */
-        pcrec_ctx_fail(cx, 0, "pattern too large: its inlined subroutine "
-                       "calls need more save slots than can be numbered");
+        pcrec_size_stop_count(cx, SIZE_REF_SLOTS, nsplice_total, 0);
     }
     const long long bt_frames = pl->caps.bt_frames;
     const long long trail_frames = pl->caps.trail_frames;
