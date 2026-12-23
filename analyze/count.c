@@ -265,17 +265,24 @@ int is_continuation_byte(unsigned char b)
     return b >= 0x80 && b <= 0xBF;
 }
 
+/* A nominal cut moved past the continuation bytes at it. ONE function for a
+ * shard's start and its neighbour's end, so the windows tile the file: a
+ * shard that lies inside one character is empty, and a stray continuation
+ * byte at offset 0 stays in shard 1. */
+static size_t cp_cut(const unsigned char *data, size_t size, size_t at)
+{
+    if (at == 0) return 0;
+    while (at < size && is_continuation_byte(data[at])) at++;
+    return at;
+}
+
 void cpfreq_shard_range(const unsigned char *data, size_t size, long k, long n,
                          size_t *start, size_t *end)
 {
     size_t s, e;
     shard_bounds(size, k, n, &s, &e);
-    size_t cp_start = s;
-    while (cp_start < e && is_continuation_byte(data[cp_start])) cp_start++;
-    size_t cp_end = e;
-    while (cp_end < size && is_continuation_byte(data[cp_end])) cp_end++;
-    *start = cp_start;
-    *end = cp_end;
+    *start = cp_cut(data, size, s);
+    *end = cp_cut(data, size, e);
 }
 
 /* ---------------------------------------------------------------------

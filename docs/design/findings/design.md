@@ -1337,7 +1337,10 @@ pcrec-analyze --check BUNDLE.rxt [FILE | -]      → exit 0 iff a recount reprod
     past `end_K` to finish the code point whose lead byte is before
     `end_K` — at most 3 more bytes. Each shard computes its cut from the
     file alone, the two neighbours' cuts are the same byte offset, and no
-    code point is counted twice or missed. More than 3 continuation bytes
+    code point is counted twice or missed. One function computes both ends
+    (`cp_cut`), so a shard that lies inside one character is empty; the cut
+    at offset 0 never moves, so a stray continuation byte there stays in
+    shard 1 and the file reads `bytes`. More than 3 continuation bytes
     in a row is invalid UTF-8, which `cpfreq` refuses anyway (R26), so the
     reach never exceeds 3 bytes on any input `cpfreq` accepts.
 - **Merge rules.** Counts ADD. `encoding` combines by the lattice

@@ -28,7 +28,7 @@ import sys
 ROOT, PCREC, ANALYZE, WORK, CC = sys.argv[1:6]
 D = os.path.join(WORK, "d")
 os.makedirs(D, exist_ok=True)
-POPULATION = {"LOADS": 34, "EXCEPT": 5, "REFUSED": 54, "NAMES": 12}
+POPULATION = {"LOADS": 39, "EXCEPT": 5, "REFUSED": 54, "NAMES": 12}
 ran = dict.fromkeys(POPULATION, 0)
 SAN = os.path.join(WORK, "analyze_san")
 SAN_ENV = dict(os.environ, ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="halt_on_error=1")
@@ -84,6 +84,8 @@ ASCII = put("ascii.txt", b"f(a); g(b(c)); NULL; (((x)))\n" * 20)
 UTF8 = put("utf8.txt", b"\xc3\xa9" * 4 + b"abcdefgh")          # cut in 2: utf8, ascii
 BYTES = put("bytes.bin", b"\xff" * 4 + b"abcd")                # cut in 2: bytes, ascii
 MIXED = put("mixed.bin", b"\xc3\xa9" * 3 + b"abcdef" + b"\xff" * 6)  # cut in 3: utf8, ascii, bytes
+STRAY = put("stray.bin", b"\x80abcdefg")                       # a stray continuation byte first
+WIDE = put("wide.txt", b"ab" + b"\xf0\x9f\x98\x80" * 2 + b"c")     # cut in 11: shards inside a character
 EMPTY = put("empty", b"")
 ONE = put("one", b"a")
 MANY = put("many.txt", "".join(chr(c) for c in range(0x4E00, 0x4E00 + 20000)).encode()
@@ -161,6 +163,7 @@ for path, scan, n, cls, serves in (
         (ASCII, "freq", 2, "ascii", BOTH), (UTF8, "freq", 2, "utf8", BOTH),
         (BYTES, "freq", 2, "bytes", ("byte",)), (MIXED, "freq", 3, "bytes", ("byte",)),
         (UTF8, "cpfreq", 2, "utf8", ("utf8",)), (UTF8, "freq,cpfreq", 2, "utf8", BOTH),
+        (STRAY, "freq", 2, "bytes", ("byte",)), (WIDE, "freq,cpfreq", 11, "utf8", BOTH),
         # more shards than bytes: some parts count nothing, the joined file counts all
         (UTF8, "freq,cpfreq", 23, "utf8", BOTH)):
     whole = ana(BASE + ["--scan", scan, path])
