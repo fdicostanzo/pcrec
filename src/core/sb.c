@@ -30,6 +30,10 @@ __attribute__((noreturn)) static void sb_nomem(const StrBuf *sb)
     abort();
 }
 
+#ifdef PCREC_ARENA_POISON
+enum { SB_POISON_EXACT = 64 * 1024 };   /* sb_grow: bytes of text that move per append */
+#endif
+
 /* Ensures `sb` has room for `need` more bytes plus the NUL, doubling from 256
  * and reallocating into a temporary so a failed realloc leaves the old buffer
  * intact for pcrec_sb_free. A
@@ -41,6 +45,12 @@ static void sb_grow(StrBuf *sb, size_t need)
     (void)pcrec_err_chan(sb->cx);   /* D-7: a growth is a use, counted while lent */
     size_t cap = sb->cap ? sb->cap : 256;
     while (cap < sb->len + need + 1) cap *= 2;
+#ifdef PCREC_ARENA_POISON
+    /* K221: a sanitizer build moves heap text on EVERY append, up to a size that
+     * keeps the copying cheap, so a pointer into a builder's text held across an
+     * append is a report on any small pattern, not only where a doubling falls. */
+    if (!sb->ar && sb->len + need < SB_POISON_EXACT) cap = sb->len + need + 1;
+#endif
     /* [M4.7b/K7] realloc into a TEMPORARY: on failure the old buffer is still
      * live and still owned by `sb`, so the error path's pcrec_sb_free reclaims it.
      * Assigning the NULL straight into sb->p would leak it and lose the only
