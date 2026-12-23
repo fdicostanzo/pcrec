@@ -433,7 +433,7 @@ static void ds_add(void *user, Ast *grp)
 }
 
 /* True iff `grp` is in the discharge set `d`. */
-static bool ds_has(const DischargeSet *d, const Ast *grp)
+static bool ds_has(DischargeSet *d, const Ast *grp)
 {
     return pcrec_keymap_get(&d->hit, (uintptr_t)grp) != NULL;
 }
@@ -567,7 +567,9 @@ Ast *pcrec_discharge_atomic(Ctx *cx, Ast *root)
     memset(&d, 0, sizeof d);
     d.cx = cx;
     pcrec_poss_survey(cx, root, ds_add, &d);
-    return dis_walk(&d, root);
+    root = dis_walk(&d, root);
+    pcrec_walk_trace("discharge", (int)d.hit.n, d.hit.probes);
+    return root;
 }
 
 /* ---- [M6.5.2] the two BACKREFERENCE tree predicates ----------------------

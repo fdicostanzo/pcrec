@@ -250,7 +250,8 @@ ExtResult pcrec_ngport_declare(Ctx *cx, const RegRow *rw, ExtWant want,
      * recorded two earlier wordings that were both wrong, and that history now
      * lives in mod_modifiers.c's `case 'J'`, which is where the letter is. */
     if (!cx->mods->dupnames &&
-        pcrec_names_get(&cx->group_names.at, p + name_start, name_len, NULL) != SIZE_MAX)
+        pcrec_names_get(&cx->group_names.at, p + name_start, name_len,
+                        &cx->group_names.probes) != SIZE_MAX)
         REFUSE(name_start,
                "two named subpatterns have the same name (write (?J) before "
                "this declaration to allow duplicates)");

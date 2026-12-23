@@ -2406,13 +2406,15 @@ static int compile_sources(const CliState *cli)
         /* The clash reported is the one with the earliest first target, and
          * of that target's the earliest: `at` holds each prefix's first. */
         PcrecNames at = { 0 };
-        size_t ci = nall, cj = 0;
+        size_t ci = nall, cj = 0, probes = 0;
         for (size_t j = 0; j < nall; j++) {
             const char *px = all[j].t->prefix;
-            const size_t i = pcrec_names_add(&srcs[0]->arena, &at, px,
-                                             strlen(px), j);
-            if (i < ci && strcmp(all[i].owner, all[j].owner)) { ci = i; cj = j; }
+            const size_t i = pcrec_names_get(&at, px, strlen(px), &probes);
+            if (i == SIZE_MAX)
+                pcrec_names_add(&srcs[0]->arena, &at, px, strlen(px), j);
+            else if (i < ci && strcmp(all[i].owner, all[j].owner)) { ci = i; cj = j; }
         }
+        pcrec_walk_trace("clash", (int)nall, (long long)probes);
         if (ci < nall) {
             cli_err("target prefix '%s' is declared in both %s and %s",
                     all[ci].t->prefix, all[ci].owner, all[cj].owner);

@@ -4284,16 +4284,22 @@ static void set_from_row(RxtSet *s, const RxtRow *r)
  * doing them there: the reachability question is asked once, by the pass
  * that can name the cycle's members. `seen` therefore terminates a
  * diamond, never a cycle. */
-typedef PcrecNames RxtSeen;   /* by config name: unique within a file */
+typedef struct {
+    PcrecNames at;      /* by config name: unique within a file */
+    size_t     asked;   /* configs asked about, and index slots inspected */
+    size_t     probes;  /* for them (PCREC_WALK_TRACE) */
+} RxtSeen;
 
 /* Adds config row `r` to the visited set `s`; returns 1 if newly added, 0 if
  * `r` was already seen -- terminates a DIAMOND's repeat materialisation, never
  * a cycle (config_walk already ruled those out at parse time, above). */
 static int seen_add(Arena *a, RxtSeen *s, const RxtRow *r)
 {
-    const size_t had = s->n;
-    pcrec_names_add(a, s, r->name, strlen(r->name), 0);
-    return s->n > had;
+    const size_t len = strlen(r->name);
+    s->asked++;
+    if (pcrec_names_get(&s->at, r->name, len, &s->probes) != SIZE_MAX) return 0;
+    pcrec_names_add(a, &s->at, r->name, len, 0);
+    return 1;
 }
 
 /* The effective RxtSet for config row `r`: materialises each `from` dependency
@@ -4610,6 +4616,7 @@ static const RxtReachEdge *reach_search(const RxtReach *g, const char *want,
     ReachAt *st = malloc((2 * g->n + 1) * sizeof *st);
     const RxtReachEdge *hit = NULL;
     size_t n = 0;                          /* nodes on the stack */
+    long long lines = 0;                   /* lines looked at, for the trace */
     *depth = 0;
     *ran = seen && next && st;
     const size_t root = pcrec_names_get(&g->from_at, g->root_real,
@@ -4624,6 +4631,7 @@ static const RxtReachEdge *reach_search(const RxtReach *g, const char *want,
         if (i == SIZE_MAX) { n--; continue; }
         const RxtReachEdge *e = &g->e[i];
         next[t->state] = e->next;
+        lines++;
         const RxtReachEdge *f = t->first ? t->first : e->pin ? NULL : e;
         unsigned char *mark = &seen[2 * i + (f != NULL)];
         if (*mark) continue;
@@ -4643,6 +4651,7 @@ static const RxtReachEdge *reach_search(const RxtReach *g, const char *want,
     free(st);
     free(next);
     free(seen);
+    if (g->n) pcrec_walk_trace("reachwalk", (int)g->n, lines);
     return hit;
 }
 
@@ -5087,6 +5096,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
                 cfg_effective(src, cr, &seen, &eff);
                 cfg_merge(&src->arena, &s, &eff);
             }
+            pcrec_walk_trace("cfgset", (int)seen.asked, (long long)seen.probes);
         }
 
         RxtTarget *t = &ts[n++];

@@ -7,11 +7,12 @@
 #include "core/internal.h"
 
 /* The cell `key` has in `m`, or the empty one it would take. */
-static PcrecKeyCell *cell_of(const PcrecKeyMap *m, uint64_t key)
+static PcrecKeyCell *cell_of(PcrecKeyMap *m, uint64_t key)
 {
     uint64_t h = key * UINT64_C(0x9E3779B97F4A7C15);
     for (h ^= h >> 32;; h++) {
         PcrecKeyCell *c = &m->t[h & (m->cap - 1)];
+        m->probes++;
         if (!c->v || c->key == key) return c;
     }
 }
@@ -31,7 +32,7 @@ void **pcrec_keymap_at(Arena *ar, PcrecKeyMap *m, uint64_t key)
     return &c->v;
 }
 
-void *pcrec_keymap_get(const PcrecKeyMap *m, uint64_t key)
+void *pcrec_keymap_get(PcrecKeyMap *m, uint64_t key)
 {
     return m->n ? cell_of(m, key)->v : NULL;
 }

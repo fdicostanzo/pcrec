@@ -574,9 +574,10 @@ ExtResult pcrec_brport_pname(Ctx *cx, const RegRow *rw, ExtWant want,
  * PCRE2 does NOT retry later members when the first SET one's compare fails,
  * which is what makes a frame-free chain the right emitted shape rather than a
  * choice point — measured by the R32 panel on its own battery. */
-static const PcrecNameRun *br_name_run(const Ctx *cx, const char *name)
+static const PcrecNameRun *br_name_run(Ctx *cx, const char *name)
 {
-    const size_t k = pcrec_names_get(&cx->group_names.at, name, strlen(name), NULL);
+    const size_t k = pcrec_names_get(&cx->group_names.at, name, strlen(name),
+                                     &cx->group_names.probes);
     return k == SIZE_MAX ? NULL : &cx->group_names.run[k];
 }
 
@@ -783,6 +784,8 @@ Ast *pcrec_bref_resolve(Ctx *cx, Ast *root)
         }
         if (!worst || pr->at < worst->at) worst = pr;
     }
+    pcrec_walk_trace("names", (int)(cx->n_named_groups + cx->n_pending_refs),
+                     (long long)cx->group_names.probes);
     if (worst) {
         /* [DD-14 wave B+C] A RELATIVE OFFSET CAN COUNT BACK PAST GROUP 1, and
          * the general sentence below would then say "refers to capture group

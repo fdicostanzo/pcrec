@@ -528,12 +528,16 @@ size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
  * half full. The caller decides what one key stands for. Zero-initialised is
  * empty. Defined in src/core/keymap.c. */
 typedef struct { uint64_t key; void *v; } PcrecKeyCell;
-typedef struct { PcrecKeyCell *t; size_t n, cap; } PcrecKeyMap;
+typedef struct {
+    PcrecKeyCell *t;
+    size_t        n, cap;
+    long long     probes;   /* cells inspected (PCREC_WALK_TRACE) */
+} PcrecKeyMap;
 /* The value cell of `key` in `m`, added with a NULL value when new (and then
  * to be filled by the caller). Valid until the next call. */
 void **pcrec_keymap_at(Arena *ar, PcrecKeyMap *m, uint64_t key);
 /* The value under `key`, or NULL. */
-void *pcrec_keymap_get(const PcrecKeyMap *m, uint64_t key);
+void *pcrec_keymap_get(PcrecKeyMap *m, uint64_t key);
 
 
 /* ---- the C-stack rule for a recursive walk ([DD-10]) ----
@@ -4847,7 +4851,12 @@ typedef struct NamedGroup {
  * reference reads its name's run (`pcrec_bref_resolve`, which gives every
  * reference to one name the SAME array). Zero-initialised is empty. */
 typedef struct { int *v; int n, cap; } PcrecNameRun;
-typedef struct { PcrecNames at; PcrecNameRun *run; size_t cap; } PcrecGroupNames;
+typedef struct {
+    PcrecNames    at;
+    PcrecNameRun *run;
+    size_t        cap;
+    size_t        probes;   /* slots inspected (PCREC_WALK_TRACE) */
+} PcrecGroupNames;
 
 /* [M6.5.2] module `backrefs` — ONE PENDING REFERENCE, recorded by whichever
  * spelling produced it and resolved once at END OF PARSE
