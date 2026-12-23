@@ -119,6 +119,14 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K227 — OPEN (found by lane oldcrash, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: a compile that runs out of memory while it opens a source can return -1 with an empty message
+
+`parse_src`'s first `calloc` (src/parse/rxt_source.c) fails before there is a source to report through, and its callers read NULL without filling `err`. The findings listings were given a message for it (`parse_answer`, src/dump/findings_dump.c); `pcrec_compile` with an analysis file was not. Class: a failure path that returns "failed" and says nothing. **Fix shape (class level):** the parse entry fills `err` itself, so no caller needs `parse_answer`; then every library entry that returns -1 or NULL is driven through failing allocations and its message required to be non-empty (tests/core/alloc_check.c).
+
+## K226 — OPEN (found by lane oldcrash, 2026-12-23; no plan row: a bug, D203) — ABORT IN A LIBRARY: an Arena that belongs to no compile ends the caller's process when it runs out of memory
+
+Reached from `pcrec_compile` with a file in `analysis_dirs`: 1 of 2,768 failed allocations. The substitution-template compiler has the same arena. Class: K7's rule (never `abort()` on the caller's process) on the half K99 did not cover: the text buffer has a sticky failed state now, the arena has none, and an arena's caller cannot go on with a NULL. **Fix shape (class level):** an error channel for a detached arena (a landing of its own, or a small compile context for these two paths); needs a design.
+
 ## K225 — OPEN (found by lane oldchecks, 2026-12-23; confirmed by main; no plan row: a bug, D203) — FALSE DETECTION: the sabotage matrix's `codegen` arm is red on every plant tree, so 96 rows read DETECTED whatever they plant
 
 Repro: `git archive main | tar -x -C D`, then `python3 -I scripts/m6read_check_sab_anchors.py` in D: exit 1 on a clean tree; exit 0 in the checkout. A plant tree is such an archive, `test-codegen` runs this script, and the arm counts its FAIL. SINCE 6d804513b (2026-11-24): `tree_files` calls `git ls-files` itself. A `make test` from a release archive has the same red.
