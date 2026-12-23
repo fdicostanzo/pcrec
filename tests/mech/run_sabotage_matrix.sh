@@ -4470,7 +4470,7 @@ for d in "$MECH_SCRATCH"/_clean/baseline/*.log.done; do
     b="${l##*/}"
     echo "clean-tree run: ${b%.log} $(cat "$d") s"
     if awk -F'\t' '$1 == "arm" && $3 != 0 { r = 1 } END { exit !r }' "$l"; then
-        echo "*** THE CLEAN TREE FAILS THIS ARM: no plant's red on it is a detection. ***"
+        echo "*** THE CLEAN TREE FAILS THIS ARM TOO (no plant's red on it counts, encoding's above this count excepted): ***"
         sed 's/^/    /' "$l"
     fi
 done
