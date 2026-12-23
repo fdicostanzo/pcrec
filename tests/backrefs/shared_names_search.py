@@ -23,6 +23,8 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "docs", "design", "eng_brep_measurements", "probes"))
 import pcre2_ctypes as P  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tests", "lib"))
+import pcrec_tmproot  # noqa: F401,E402  (roots tempfile under scripts/tmpdir.sh)
 
 JOBS = int(os.environ.get("JOBS", "3"))
 BATCH = 16
