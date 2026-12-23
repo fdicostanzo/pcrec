@@ -373,12 +373,13 @@ static void rc_mark_kept(const PendingRef *pend, bool *keep, int nmap)
  * written as `> 0` so a future tier cannot turn it into a silent zero. */
 /* Re-bases the resolved targets of exactly the non-deferred pending
  * references, through `map`: a call's target in place, a backref's `refs`
- * array into a freshly-allocated one (never an in-place write through the
+ * array into a fresh one per list (never an in-place write through the
  * node's own `const int *`). A referenced group is never erased by
  * rc_mark_kept's own marking, so `map[t]==0` here signals an internal
  * inconsistency, not a legal input. */
 static void rc_rebase_refs(Ctx *cx, PendingRef *pend, const int *map, int nmap)
 {
+    PcrecKeyMap lists = { 0 };   /* a member list -> its re-based copy */
     for (PendingRef *pr = pend; pr; pr = pr->next) {
         if (pr->deferred) continue;
         if (pr->kind == PEND_CALL) {
@@ -387,22 +388,21 @@ static void rc_rebase_refs(Ctx *cx, PendingRef *pend, const int *map, int nmap)
             continue;
         }
         /* `A_BREF.refs` IS A `const int *` and the re-base writes a FRESH
-         * array rather than casting the const away. It is not defensiveness:
-         * `br_name_run` resolves a duplicated name to a RUN whose members
-         * are all in the definition's own space, and the emitted matcher
-         * reads that array at match time, so an in-place write would be a
-         * write through a pointer the type says nobody writes through — the
-         * exact shape a future sharing of one run between two nodes would
-         * turn into a silent aliasing bug. One arena array per node costs a
-         * handful of bytes on a pattern that has a backreference at all. */
+         * array rather than casting the const away: every reference to one
+         * name holds the SAME array (`br_name_run`), so an in-place write
+         * would re-base it once per reference. The fresh one is made once
+         * and shared again. */
         int n = pr->node->u.bref.nrefs;
         if (n <= 0) continue;
+        void **made = pcrec_keymap_at(&cx->arena, &lists,
+                                      (uintptr_t)pr->node->u.bref.refs);
+        if (*made) { pr->node->u.bref.refs = *made; continue; }
         int *fresh = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *fresh);
         for (int i = 0; i < n; i++) {
             int t = pr->node->u.bref.refs[i];
             fresh[i] = (t > 0 && t < nmap && map[t] > 0) ? map[t] : t;
         }
-        pr->node->u.bref.refs = fresh;
+        pr->node->u.bref.refs = *made = fresh;
     }
 }
 
@@ -589,6 +589,7 @@ static void rc_bind(Composer *co, const RxtDef *def)
     cx->ncap           = 0;
     cx->named_groups   = NULL;
     cx->n_named_groups = 0;
+    cx->group_names    = (PcrecGroupNames){ 0 };
     cx->pending_refs   = NULL;
     cx->n_pending_refs = 0;
     pcrec_parse_mods_init(cx);

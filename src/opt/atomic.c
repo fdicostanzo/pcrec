@@ -420,32 +420,22 @@ bool pcrec_ast_stamped_by(const Ast *a, const RegRow *row)
  * one quantifier ask two different questions. See possessify.c's `A_ATOMIC` arm
  * for the measured cell (`(?>a*+)a`) that says why. */
 typedef struct {
-    Ast **hit;      /* A_ATOMIC nodes whose cut is a PROVED no-op, arena-owned */
-    int   n, cap;
-    Ctx  *cx;
+    PcrecKeyMap hit;    /* by address: A_ATOMIC nodes whose cut is a PROVED no-op */
+    Ctx        *cx;
 } DischargeSet;
 
-/* Appends `grp` (an A_ATOMIC whose cut is a proved no-op) to `d->hit`, growing
- * the arena-backed array (doubling from 16) -- the survey callback
- * pcrec_poss_survey calls per hit. */
+/* Adds `grp` (an A_ATOMIC whose cut is a proved no-op) to `d->hit` -- the
+ * survey callback pcrec_poss_survey calls per hit. */
 static void ds_add(void *user, Ast *grp)
 {
     DischargeSet *d = user;
-    if (d->n == d->cap) {
-        int ncap = d->cap ? d->cap * 2 : 16;
-        Ast **nv = pcrec_arena_alloc(&d->cx->arena, (size_t)ncap * sizeof *nv);
-        if (d->n) memcpy(nv, d->hit, (size_t)d->n * sizeof *nv);
-        d->hit = nv;
-        d->cap = ncap;
-    }
-    d->hit[d->n++] = grp;
+    *pcrec_keymap_at(&d->cx->arena, &d->hit, (uintptr_t)grp) = grp;
 }
 
 /* True iff `grp` is in the discharge set `d`. */
 static bool ds_has(const DischargeSet *d, const Ast *grp)
 {
-    for (int i = 0; i < d->n; i++) if (d->hit[i] == grp) return true;
-    return false;
+    return pcrec_keymap_get(&d->hit, (uintptr_t)grp) != NULL;
 }
 
 /* The rewrite. Returns the (possibly replaced) node.
@@ -714,8 +704,11 @@ static void bref_mark_reads(const Ast *a, bool *mark, int nmark)
  * A number out of `mark`'s range is ignored rather than clamped: `nmark` is
  * `ncap + 1` and resolution already refused every reference above it, so an
  * out-of-range entry cannot exist — and if one ever could, writing past the
- * array is the failure this guard makes impossible instead of unlikely. */
-void pcrec_bref_mark(const Ast *a, bool *mark, int nmark)
+ * array is the failure this guard makes impossible instead of unlikely.
+ *
+ * `*last` is the list marked last: the references to one name share theirs
+ * (`pcrec_bref_resolve`), so a run of them reads it once (K216). */
+static void bref_mark(const Ast *a, bool *mark, int nmark, const int **last)
 {
     for (;;) {
         switch (a->k) {
@@ -723,6 +716,10 @@ void pcrec_bref_mark(const Ast *a, bool *mark, int nmark)
          * (`bref_mark_reads`); the call's arm below says why its target is
          * one of them. */
         case A_BREF:
+            if (a->u.bref.refs == *last) return;
+            *last = a->u.bref.refs;
+            bref_mark_reads(a, mark, nmark);
+            return;
         case A_VAR:
         case A_CALLOUT:
         case A_CLASS: case A_EMPTY: case A_EOL:
@@ -778,23 +775,29 @@ void pcrec_bref_mark(const Ast *a, bool *mark, int nmark)
             return;
         case A_CAT:
             while (a->k == A_CAT) {
-                pcrec_bref_mark(a->r, mark, nmark);
+                bref_mark(a->r, mark, nmark, last);
                 a = a->l;
             }
             continue;
         case A_ALT:
             while (a->k == A_ALT) {
-                pcrec_bref_mark(a->r, mark, nmark);
+                bref_mark(a->r, mark, nmark, last);
                 a = a->l;
             }
             continue;
         case A_BOOL:
-            PCREC_FILTER_EACH(f, a) pcrec_bref_mark(f->body, mark, nmark);
+            PCREC_FILTER_EACH(f, a) bref_mark(f->body, mark, nmark, last);
             a = a->l;
             continue;
         }
         return;
     }
+}
+
+void pcrec_bref_mark(const Ast *a, bool *mark, int nmark)
+{
+    const int *last = NULL;
+    bref_mark(a, mark, nmark, &last);
 }
 
 /* ---- [DD-14] does this tree carry a SUBROUTINE CALL? ---------------------

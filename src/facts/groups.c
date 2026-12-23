@@ -90,6 +90,7 @@ typedef struct {
     int             ngroups;
     GoOcc          *occ;     /* [1..ngroups] */
     unsigned char  *read;    /* [1..ngroups]: a backreference names it */
+    PcrecKeyMap     lists;   /* the shared member lists already in `read` */
     unsigned char  *deliv;   /* [1..ngroups]: in D */
     bool            kreset, callout;
 } GoWalk;
@@ -324,6 +325,11 @@ static void go_note(GoWalk *g, const Ast *a)
         g->callout = true;
         return;
     case A_BREF:
+        if (a->u.bref.nrefs > 1) {   /* a name's references share its list */
+            void **c = pcrec_keymap_at(&g->cx->arena, &g->lists, (uintptr_t)a->u.bref.refs);
+            if (*c) return;
+            *c = g;
+        }
         for (int i = 0; i < a->u.bref.nrefs; i++)
             g->read[go_group(g, a->u.bref.refs[i])] = 1;
         return;

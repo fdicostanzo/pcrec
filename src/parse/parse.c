@@ -2419,6 +2419,7 @@ void pcrec_parse_sub_enter(Ctx *cx, const char *pat, uint64_t flags)
         .in_quote = cx->in_quote, .ncap = cx->ncap,
         .enabled_features = cx->enabled_features, .mods = cx->mods, .opt = cx->opt,
         .named_groups = cx->named_groups, .n_named_groups = cx->n_named_groups,
+        .group_names = cx->group_names,
         .pending_refs = cx->pending_refs, .n_pending_refs = cx->n_pending_refs,
         .code_def = cx->code_def, .subopt = *cx->opt,
     };

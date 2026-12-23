@@ -574,28 +574,10 @@ ExtResult pcrec_brport_pname(Ctx *cx, const RegRow *rw, ExtWant want,
  * PCRE2 does NOT retry later members when the first SET one's compare fails,
  * which is what makes a frame-free chain the right emitted shape rather than a
  * choice point — measured by the R32 panel on its own battery. */
-static void br_name_run(Ctx *cx, const char *name, int **out, int *nout)
+static const PcrecNameRun *br_name_run(const Ctx *cx, const char *name)
 {
-    int count = 0;
-    for (const NamedGroup *g = cx->named_groups; g; g = g->next)
-        if (strcmp(g->name, name) == 0) count++;
-    if (count == 0) { *out = NULL; *nout = 0; return; }
-
-    int *v = pcrec_arena_alloc(&cx->arena, (size_t)count * sizeof *v);
-    int k = 0;
-    for (const NamedGroup *g = cx->named_groups; g; g = g->next)
-        if (strcmp(g->name, name) == 0) v[k++] = g->number;
-    /* ASCENDING, by insertion sort over a run that is a handful of entries in
-     * any realistic pattern. `Ctx.named_groups` is PREPENDED at declaration
-     * (mod_named_groups.c), so the walk above delivers DESCENDING numbers and
-     * "it is already sorted" would be exactly wrong. */
-    for (int i = 1; i < count; i++) {
-        int t = v[i], j = i - 1;
-        while (j >= 0 && v[j] > t) { v[j + 1] = v[j]; j--; }
-        v[j + 1] = t;
-    }
-    *out = v;
-    *nout = count;
+    const size_t k = pcrec_names_get(&cx->group_names.at, name, strlen(name), NULL);
+    return k == SIZE_MAX ? NULL : &cx->group_names.run[k];
 }
 
 /* Splice out the `A_CAP` wrapper of every group `keep[]` does not mark. Only
@@ -726,10 +708,8 @@ Ast *pcrec_bref_resolve(Ctx *cx, Ast *root)
          * the FINAL tree driven from `target` — the durable fact — with
          * `.body` as its cache. */
         if (pr->kind == PEND_CALL && pr->name) {
-            int first = 0;
-            for (const NamedGroup *gp = cx->named_groups; gp; gp = gp->next)
-                if (strcmp(gp->name, pr->name) == 0)
-                    if (first == 0 || gp->number < first) first = gp->number;
+            const PcrecNameRun *run = br_name_run(cx, pr->name);
+            const int first = run ? run->v[0] : 0;
             if (first > 0) {
                 /* [DD-13b.W1.3] A DELIVERING CALL WHOSE TARGET IS A LOCAL
                  * GROUP IS REFUSED. Delivery is a DEFINITION's interface —
@@ -793,11 +773,11 @@ Ast *pcrec_bref_resolve(Ctx *cx, Ast *root)
                 continue;
             }
         } else {
-            int *v = NULL, nv = 0;
-            br_name_run(cx, pr->name, &v, &nv);
-            if (nv > 0) {
-                pr->node->u.bref.refs  = v;
-                pr->node->u.bref.nrefs = nv;
+            /* every reference to one name gets the SAME array */
+            const PcrecNameRun *run = br_name_run(cx, pr->name);
+            if (run) {
+                pr->node->u.bref.refs  = run->v;
+                pr->node->u.bref.nrefs = run->n;
                 continue;
             }
         }
