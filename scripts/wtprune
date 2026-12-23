@@ -26,7 +26,14 @@
 #   7. it does not own worktrees/.mac-suite.lock (file or dir/owner form);
 #   8. it is not a long-lived home: not named in worktrees/.wtprune.keep
 #      (one name per line, # comments; `memfn`, the kit's branch home,
-#      belongs there) and no other registered worktree lives inside it.
+#      belongs there) and no other registered worktree lives inside it;
+#   9. no box-queue job still to run names it: no file among the queue's
+#      pending/, running/NAME/job and .incoming/ (a requeue on its way back)
+#      holds `worktrees/<name>` as whole path components (`worktrees/foo` is
+#      not `worktrees/foo2`). The queue is worktrees/.boxqueue, or
+#      PCREC_BOXQUEUE_DIR. done/ and failed/ do not keep. An unreadable job
+#      file keeps everything it is asked about. A job that only builds the
+#      path from parts (`$D/foo` with D=../worktrees) is not seen.
 # Removal itself is `git worktree remove` WITHOUT --force, so git re-checks
 # cleanliness at the moment of removal.
 #
@@ -45,15 +52,16 @@
 #     save `git status -s`, `git diff HEAD` and the untracked list to
 #     worktrees/.wtprune.force/<NAME>-<timestamp>.diff, audit-log the
 #     escalation and run `git worktree remove --force`.
-# Gates 2, 5, 6, 7 and 8 (lock, quiet, cwd, mac-suite lock, keep-list /
-# contains-another-worktree) still apply in full. If `--force` removal fails
+# Gates 2, 5, 6, 7, 8 and 9 (lock, quiet, cwd, mac-suite lock, keep-list /
+# contains-another-worktree, queued job) still apply in full; a target kept
+# by gate 9 is reported with the job's name (cancel or let it run first). If `--force` removal fails
 # the target is reported FAILED and its directory left on disk (git may have
 # unregistered it already): there is no rm -rf fallback.
 #
 # Non-git directories under worktrees/ (NAME-scratch, NAME-cell, logs) are
 # only LISTED as "unmanaged": they can hold a D27 author's undelivered work
 # or evidence a report cites, which no artifact check can rule out. Remove
-# one explicitly with --dir NAME (gates 5, 6, 7 still apply).
+# one explicitly with --dir NAME (gates 5, 6, 7, 9 still apply).
 #
 # Usage:
 #   scripts/wtprune                 dry run: one KEEP/REMOVE line per worktree
@@ -152,9 +160,35 @@ if [ -f "$wtdir/.mac-suite.lock" ]; then lock_owner=$(awk 'NR==1{print $1}' "$wt
 elif [ -f "$wtdir/.mac-suite.lock/owner" ]; then lock_owner=$(awk 'NR==1{print $1}' "$wtdir/.mac-suite.lock/owner")
 fi
 
-# Shared gates 5-7 for any path; prints the failing reason, returns 1.
+qdir=${PCREC_BOXQUEUE_DIR:-$wtdir/.boxqueue}
+
+# Gate 9: print why if a job still to run names worktrees/NAME. Read at each
+# call, not once. pending/ is read again last: a job can move between the
+# directories while they are being read.
+queued() {
+    local name=$1 f job where
+    for f in "$qdir"/pending/* "$qdir"/running/*/job "$qdir"/.incoming/* "$qdir"/pending/*; do
+        [ -f "$f" ] || continue
+        case $f in
+            */running/*) job=${f%/job}; job=${job##*/}; where=running ;;
+            *) job=${f##*/}; where=pending ;;
+        esac
+        [ -r "$f" ] || { echo "cannot read queue job $job ($where)"; return 0; }
+        if awk -v w="worktrees/$name" '{ s = $0
+                while ((i = index(s, w)) > 0) {
+                    if (substr(s, i + length(w)) !~ /^\.*[A-Za-z0-9_-]/) { found = 1; exit }
+                    s = substr(s, i + 1) } }
+            END { exit !found }' "$f" 2>/dev/null; then
+            echo "queued job $job ($where) names it"; return 0
+        fi
+    done
+    return 1
+}
+
+# Shared gates 5-7 and 9 for any path; prints the failing reason, returns 1.
 busy() {
     local path=$1 name=$2 hit
+    queued "$name" && return 0
     if [ -n "$lock_owner" ] && [ "$lock_owner" = "$name" ]; then echo "owns .mac-suite.lock"; return 0; fi
     hit=$(printf '%s\n' "$cwds" | awk -v p="$path" '$0==p || index($0, p "/")==1' | head -1)
     [ -n "$hit" ] && { echo "a process has cwd $hit"; return 0; }

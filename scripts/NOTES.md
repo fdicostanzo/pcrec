@@ -46,6 +46,8 @@ file is the index and the standing rules.
   (`-m` takes k/m/g, a BARE number is BYTES; `-c` is sampled tree-CPU limit,
   exit 123 `cpukill`; 124 timeout, 122 memkill; `-l -k -i -L` also; env
   `WATCHDOG_TIMEOUT/MEM/SECTION`, CLI wins; no `-s`/`-m` = metrics-only).
+  Counts and kills the child's whole SESSION, every process group in it (so a
+  `timeout` under a shell is covered; a descendant that calls `setsid` is not).
   Polls /proc tree RSS (not RLIMIT_AS: ASan VA). Child stdio untouched; one
   stderr line on a breach, one greppable log line per run (`peak_rss_kb=0`/
   `cpu=0.00` = fast-run marker). Not inside per-case loops. Keep
@@ -59,7 +61,9 @@ file is the index and the standing rules.
   passes (direct child of `worktrees/`; not locked; HEAD ancestor of main;
   clean; quiet `--quiet-min` 120; no cwd inside — unreadable evidence = exit
   2; not `.mac-suite.lock` owner; not in `worktrees/.wtprune.keep` nor
-  containing another worktree); plain `git worktree remove` without --force.
+  containing another worktree; not named by a pending or running box-queue job,
+  2026-12-22: job 230 lost its pruned tree while it waited); plain
+  `git worktree remove` without --force.
   Dirty/unmerged/nested: `--apply --force NAME..` (named only; relaxes only
   gates 1/3/4, saves diff to `worktrees/.wtprune.force/`; a failed removal is
   left on disk, never `rm -rf`). `--delete-branches` = `git branch -d`.
@@ -106,7 +110,7 @@ file is the index and the standing rules.
 
 - mk_d27_cell.sh — creates a D27 author's worktree (delivery) plus a non-git, allowlist-filtered CELL; prebuilds build/; self-verifies hygiene; prints diff-back/review/teardown commands.
 - measure.sh — builds/runs one `tests/probes/` probe, archives `docs/measurements/<probe>.txt` (D35); `--stale` checks stamps without re-running; reports are evidence, never an oracle.
-- watchdog — wall/RSS/CPU supervisor (rule above). tests/watchdog.test (18 cases; 15-16 = nested/direct-TERM no-orphan, tmporphan 2026-12-05: the watchdog traps TERM/INT/HUP and stops its child's group first, because the child lives in its own session and an outer group kill only reached the supervisor).
+- watchdog — wall/RSS/CPU supervisor (rule above). tests/watchdog.test (15-16 = nested/direct-TERM no-orphan, 17-21 = a hog or sleeper under `timeout` in the child's session, tmporphan 2026-12-05: the watchdog traps TERM/INT/HUP and stops its child's session first, because the child lives in its own session and an outer group kill only reached the supervisor).
 - size_diff — [ART-SIZE.1b] `size_diff OLD.tsv NEW.tsv`: per-pattern movement of `docs/dev/artifact_size_log.tsv`-shaped logs (SIZE exact; gcc CPU with `SIZE_DIFF_CPU_RATIO` 1.25 and `SIZE_DIFF_CPU_ABS` 0.05s). Examination, not a gate.
 - tests/ — self-tests (watchdog, safekill, wtprune, boxlock, chainrun, watchrun, verdict, boxqueue, hooks, emit_sweep.py, trace_diff.py ...).
 - alt_census.py — [ENG-ISL] alternation-shape corpus census (own conservative scanner; lower bounds; not a gate).

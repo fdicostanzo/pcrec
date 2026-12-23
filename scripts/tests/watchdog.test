@@ -377,6 +377,81 @@ sig_case HUP 129 plain
 sig_case INT 130 plain
 sig_case TERM 143 ignterm
 
+# ---- cases 17-21: the child's SESSION, not one process group (toolfix1) ------
+#
+# GNU `timeout` below a shell moves itself and its command into a NEW process
+# group of the child's session; a sum or a kill over one group misses them. The
+# shell is what makes it so (`sh -c 'timeout ...; :'`): as the watchdog's direct
+# child, timeout already leads the group and nothing moves. Hogs are small
+# (150 MB against a 60 MB cap) and every one is bounded by its own timeout.
+HOG='a=bytearray(150*1024*1024); import time; time.sleep(4)'
+if command -v python3 >/dev/null 2>&1; then
+    log17="$SCRATCH/case17.log"
+    timeout 20 "$WD" -l case17 -L "$log17" -m 60m -- sh -c 'timeout 8 python3 -I -c "$1"; :' sh "$HOG"
+    rc=$?
+    if [ "$rc" -eq 122 ] && [ "$(log_verdict "$log17")" = memkill ]; then
+        pass "case17: a memory hog under timeout (own group) is counted and killed, 122"
+    else
+        fail "case17: memory hog under timeout -> rc $rc, verdict $(log_verdict "$log17"), want 122 memkill"
+    fi
+
+    # the plain child, the control: the same hog with no timeout in between
+    log20="$SCRATCH/case20.log"
+    timeout 20 "$WD" -l case20 -L "$log20" -m 60m -- sh -c 'python3 -I -c "$1"; :' sh "$HOG"
+    rc=$?
+    if [ "$rc" -eq 122 ]; then
+        pass "case20: control, the same hog without timeout -> 122"
+    else
+        fail "case20: control hog without timeout -> rc $rc, want 122"
+    fi
+
+    # the ps arm (macOS), driven here by a copy with the /proc probe switched off
+    sed 's/_WD_HAVE_PROC=1$/_WD_HAVE_PROC=0/' "$WD" > "$SCRATCH/watchdog.ps"
+    log21="$SCRATCH/case21.log"
+    if [ "$(grep -c '_WD_HAVE_PROC=1$' "$SCRATCH/watchdog.ps")" -ne 0 ]; then
+        fail "case21: could not switch the /proc probe off in the copy"
+    else
+        timeout 20 bash "$SCRATCH/watchdog.ps" -l case21 -L "$log21" -m 60m -- sh -c 'timeout 8 python3 -I -c "$1"; :' sh "$HOG"
+        rc=$?
+        if [ "$rc" -eq 122 ]; then
+            pass "case21: the ps arm counts a hog under timeout too"
+        else
+            fail "case21: ps arm, hog under timeout -> rc $rc, want 122"
+        fi
+    fi
+else
+    printf 'SKIP: cases 17, 20, 21 (memory hog) — python3 not found\n'
+fi
+
+log18="$SCRATCH/case18.log"
+timeout 20 "$WD" -l case18 -L "$log18" -c 1 -- sh -c 'timeout 6 sh -c "while :; do :; done"; :'
+rc=$?
+if [ "$rc" -eq 123 ] && [ "$(log_verdict "$log18")" = cpukill ]; then
+    pass "case18: a CPU spinner under timeout (own group) is counted and killed, 123"
+else
+    fail "case18: CPU spinner under timeout -> rc $rc, verdict $(log_verdict "$log18"), want 123 cpukill"
+fi
+
+# case 19: a wall kill leaves no process of the session alive, with a plain
+# grandchild under timeout and with one that ignores TERM (needs the KILL).
+for kind in plain ignterm; do
+    marker=$((marker + 1))
+    lg="$SCRATCH/case19_$kind.log"
+    inner="exec sleep $marker"
+    [ "$kind" = ignterm ] && inner="trap '' TERM; exec sleep $marker"
+    timeout 20 "$WD" -l case19 -L "$lg" -s 1 -k 1 -- sh -c 'timeout 12 bash -c "$1"; :' sh "$inner" 2>/dev/null
+    rc=$?
+    survivors="$(find_marker)"
+    if [ -n "$survivors" ]; then
+        for sp in $survivors; do "$SELF_DIR/../safekill" "$sp" >/dev/null 2>&1; done
+        fail "case19 $kind: the process under timeout survived the wall kill (pid $survivors), rc=$rc"
+    elif [ "$rc" -ne 124 ]; then
+        fail "case19 $kind: rc=$rc, want 124"
+    else
+        pass "case19 $kind: a wall kill leaves no process of the session alive"
+    fi
+done
+
 # ---- summary --------------------------------------------------------------
 
 total=$((pass_count + fail_count))
