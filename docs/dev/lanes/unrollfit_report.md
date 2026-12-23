@@ -42,3 +42,43 @@ Lane unrollfit (opus), 2026-12-22, branch lane/unrollfit, cut from lane/ledgerfi
 > FIXED (lane unrollfit): after every other rung has failed, a VM size refusal that a smaller unroll factor can change is answered by the unroll ladder, whatever the counts; the replication product and the save-slot count are size refusals too. limits.md §8.4¶1d. Cells: `run_size_term.sh` 3d, `tests/size/small_counts.rxt`, `run_compile_stack.sh` (n6). Rows S5013 to S5018. Left: a factor that declares less capacity than the default is still not chosen (§8a¶5), and the refusal names it.
 
 **Growth edges (R-2).** I expect none to move. `+` and `{0,1}` have as many copies at K=1 as at K=8, so every row of `plus_edges.tsv` stays. `cnt_nest` ({2,3} nests) at 10, 11 and 60 levels answers the same before and after. Note that 11 levels COMPILES on the base too, where `cnt_nest_past` expects `NFA exceeds`; that is not from this lane.
+
+## Checks run
+
+**Identity**, against e76235b16 plus the K214 fix, so that only K207's changes count. K214's own movers were measured apart: 0 over the byte corpus, and in utf8 1 (auto) and 5 (VM), all exact counts that possessify proves possessive.
+
+| set | compared | same | now compile | text changed | bytes moved | newly refused |
+|---|---|---|---|---|---|---|
+| corpus, byte: auto / vm / dfa | 6,269 each | 6,259 / 6,259 / 6,267 | 5 / 5 / 0 | 5 / 5 / 2 | 0 | 0 |
+| corpus, utf8: auto / vm / dfa | 6,269 each | 6,259 / 6,259 / 6,267 | 5 / 5 / 0 | 5 / 5 / 2 | 0 | 0 |
+| 3,000 nests, default | 3,000 | 2,097 | 581 | 322 | 0 | 0 |
+| 600 nests, `--engine=vm` | 600 | 419 | 106 | 75 | 0 | 0 |
+| 400 nests, `-e utf8` | 400 | 283 | 74 | 43 | 0 | 0 |
+| 400 nests each: `--size-cap=refuse` / `--unroll=4` / `-fno-size-term` | 400 each | 163 / 113 / 121 | 0 | 237 / 287 / 279 | 0 | 0 |
+
+The 5 corpus patterns that now compile are this lane's own new blocks; no older corpus pattern was waiting for K207. The 5 with new text are backreference chains, which no longer say `try --unroll=1`: it does not help them. The 2 under `--engine=dfa` drop the same words.
+
+**Advice, by running it.** Every factor (1,239) and every raised limit (725) named by a changed text of the nests was tried, and the 24 of the corpus cells: all compile. In 2 cases `--unroll=1` helps and is not named: the probe is one attempt at K=1, and there K=1 fits only once the row `prefilter-collapse` has fired as well.
+
+**Answers against libpcre2**, spans and captures, 761 patterns: 5,197 equal matches, 8,031 equal no-matches, 0 wrong. 1,518 give-ups; libpcre2 reached its own limit on 482. libpcre2 refuses to compile most of these nests (its size limit), so for 606 of them it was asked the same nest written as calls, spans only; 2 had no reference at all. 44 patterns reached the 60 s run limit and were compared up to there.
+
+The artifact is byte for byte the one an explicit `--unroll=K` builds, but for the stamp's reason, in 758 of the 761. The other 3 differ also in the figure `VM_PREFILTER_LANG_WHY` quotes.
+
+**Cost.** 18 everyday patterns, instructions of a compile: mean x1.0001, worst x1.0004. Peak memory over the 3,000 nests 170 MB, unchanged; CPU over them 650 s before and 756 after. A pattern that compiled before takes the path it took.
+
+**Suites**, exit codes from direct runs, all 0: test-core, tests/resource, run_size_term.sh, run_registry_tests.sh (limits_check), run_compile_stack.sh, run_fallback_table.sh, run_vm_tests.sh, run_counterk_tests.sh, growth gate_check.sh, `make strict`. Ledger checks clean: anchors, AFTER-text, cloud population. Pins: `regen_pins.py`, lost=0.
+
+**Tests whose expectation changed.** `run_vm_tests.sh` K22: the depth-30 and depth-40 towers of `{0,2}` now ship at K=1, so the guard is asked at `--unroll=8`, and a new cell holds the shipping. `run_compile_stack.sh` n6: the same, for the save-slot count.
+
+**Rows.** S5013 to S5018 and S5041 planted by hand, each red in the cells its header names. S4964 re-anchored. Through `run_sabotage_matrix.sh`, one at a time (R-5): all eight DETECTED. S5041 11 checks red of 44, S5013 13, S5014 3, S5015 2, S5016, S5017 and S5018 1 each, S4964 1.
+
+## STATE AT HANDOFF
+
+The code, the cells, the rows, the specs and the pins are committed; nothing of this lane runs or waits on the box. The cloud runs named `unrollfit` (test, recidentity, and the eight rows) are dispatched on the commit that holds this report; their verdicts are main's to read.
+
+For the landing:
+- d63b70493 (K214) is already on lane/landstack2 as fce179d2e, and the `counterk` matrix arm here is e11dddb2d's, word for word.
+- `tests/ci/cloud_mech_shards.tsv` is generated: on a conflict, run `cloud_units_plan.py mech` again with the arguments of its row in `cloud_kinds.tsv`.
+- The population pins were taken on this branch's base, so they need a new run after the merge.
+- The K207 entry's FIXED text is above. K214's entry is main's.
+- Open, for main or the owner: the capacity-floor question in the Summary.
