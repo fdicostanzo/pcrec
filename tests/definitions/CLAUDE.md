@@ -26,7 +26,8 @@ pattern set as a source, lives in `tests/rxtsource/fixtures/`.
 ## What the check is, and what it is not
 
 THREE SOURCES, NO TWO OF WHICH SHARE ONE: python `re` on the flat pattern
-(an outside oracle), the flat pattern compiled by pcrec (pcrec with no
+(an outside oracle; for `duprefs`, whose `(?J)` python lacks, libpcre2's
+answers as `flat.rxtin` writes them down), the flat pattern compiled by pcrec (pcrec with no
 composer), and the composed source compiled by pcrec (the thing under test).
 The two pcrec legs agreeing AGAINST the oracle is reported as a defect below
 the composer rather than as a pass, which is why the oracle leg is there at
@@ -43,7 +44,7 @@ stopped reaching its site), that `nnames <= nentries`, and that every
 ref-NULL row in `groups[]` precedes every ref-bearing one, which is the ABI
 contract `match_api.md` §5.4's bsearch (`§5.4`) depends on.
 
-Its population is PINNED (seven targets, twenty-three cases) and compared against
+Its population is PINNED (eight targets, twenty-seven cases) and compared against
 an awk pass over the raw bytes, because two artifacts agree perfectly about
 zero cases.
 

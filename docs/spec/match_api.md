@@ -2521,15 +2521,16 @@ not; a closed token set (`tuning.md` §2.29).
 <!-- value-set: RX_REQ_WHY -->
 | value | what it says |
 |---|---|
-| `"emitted"` | the artifact emits a pre-check on the byte or run its siblings name — possibly led by a rarer necessary-set byte's one-byte check (`tuning.md` §2.40), possibly handing off (`<PREFIX>_REQ_HANDOFF`) |
+| `"emitted"` | the artifact emits a pre-check on the byte or run its siblings name — possibly led by another necessary-set byte's one-byte check (`tuning.md` §2.40, §2.59), possibly handing off (`<PREFIX>_REQ_HANDOFF`); or on one needed byte alone, where the pre-check would otherwise be declined as `"dominated"` (`tuning.md` §2.59: `foo\d*,` tests `,`) |
 | `"none"` | nothing is necessary: no byte and no run (none found, or `-fno-req-byte`) |
 | `"one-attempt"` | declined: the search route tries ONE start position, so a whole-window pass in front of it only adds work |
-| `"dominated"` | declined: the artifact's own candidate-start `memchr` (or run-pinned test) already scans a byte at least as rare, or its locator decides presence itself (`<PREFIX>_DFA_SCAN "rev-end"`, `"cover"`, `"landmark-walk"` or `"empty"`): a `"cover"` window search finds the match or proves there is none, whatever form its jump takes (`memchr`, two streams, a byte walk, a skip table) |
+| `"dominated"` | declined: the artifact's own candidate-start `memchr` (or run-pinned test) already scans that byte, and the scan's byte or its run test proves the necessary set's pick (`tuning.md` §2.29¶5; under `--memfn=no-lone-byte`, a byte at least as rare is enough), or its locator decides presence itself (`<PREFIX>_DFA_SCAN "rev-end"`, `"cover"`, `"landmark-walk"` or `"empty"`): a `"cover"` window search finds the match or proves there is none, whatever form its jump takes (`memchr`, two streams, a byte walk, a skip table). A necessary byte other than the pick may then be tested nowhere: `z\d*e` needs `e`, scans for `z` and reads this value |
 | `"untestable"` | declined: a run is stated, the memfn kit's run decision declines it on the pre-check, and no necessary-set member leads, so the pre-check would test nothing |
 
 <a id="s6-3-7-p9"></a>[6.3.7¶9] `"none"` holds if and only if `<PREFIX>_REQ_BYTE` and `<PREFIX>_REQ_RUN` are
 both `"none"`. Any other value asserts that a byte or run was derived, and only
-`"emitted"` asserts that the artifact tests it: a consumer asking "does this
+`"emitted"` asserts that the artifact tests it, or another byte every match
+needs (`tuning.md` §2.59): a consumer asking "does this
 artifact reject a subject in one pass" reads this stamp, then its siblings for
 the value.
 
@@ -2549,7 +2550,8 @@ the value.
 ```
 
 <a id="s6-3-7-p11"></a>[6.3.7¶11] A decimal `K` where the `req-use` table's `handoff` row applies
-(`tuning.md` §2.41): an emitted pre-check (`_REQ_WHY "emitted"`), a DFA scan
+(`tuning.md` §2.41): an emitted pre-check (`_REQ_WHY "emitted"`) in a shape
+other than the lone test (`tuning.md` §2.59: `foo\d*,` reads `"none"`), a DFA scan
 in front of the body (a DFA artifact, or a hybrid's prefilter), a finite `K` of either sign,
 a prefilter that is not count-collapsed, and not a hybrid with a `\G` start
 family whose prefilter window is its match ceiling; or where one of its
@@ -3321,11 +3323,13 @@ larger.
   storage lives in the compile's arena, so a failure there is an ordinary
   refusal (K60, D105). Measured: `make alloc`'s witnesses W1, W3, W4 and W9 absorb
   0 forced failures. The DFA structural invariants refuse through
-  `pcrec_ctx_fail` like every other "cannot happen" site (K61). The one
-  `abort()` left in the library is on the syntax-dump path's detached string
-  buffers, which run outside a compile and have no `pcrec_error` to report
-  through. The emitted bytes of a compile that does not run out of memory do
-  not depend on any of this.
+  `pcrec_ctx_fail` like every other "cannot happen" site (K61). A text buffer
+  that belongs to no compile does not abort when it cannot grow: what was being
+  built is refused. The one `abort()` left in the library is in an arena that
+  belongs to no compile, which has no error channel (K226): `pcrec_compile`
+  reaches one while it reads an analysis file from `analysis_dirs`,
+  `pcrec_subst_compile` uses one, and so do some listings. The emitted bytes of
+  a compile that does not run out of memory do not depend on any of this.
 - <a id="s8-1-p2"></a>[8.1¶2] **A pattern can be refused for compile-side RESOURCE reasons**, a failure
   class distinct from a syntax error that arrives through the same `-1` and
   `pcrec_error`; a caller tells them apart by `err.msg`. Measured: `a{9795}`

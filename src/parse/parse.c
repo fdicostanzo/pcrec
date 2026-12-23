@@ -1870,9 +1870,9 @@ static Ast *p_atom(Ctx *cx)
     case '~':
         /* [CHECKERS] U7b an operand's leading `~` was taken by `p_and`. */
         if (pcrec_bool_on(cx))
-            pcrec_ctx_fail(cx, apos, "'~' stands only at the very start of an "
-                           "operand of '&', before any option setting; write "
-                           "\\~ for the character");
+            pcrec_span_refuse(cx, cx->code_def, apos, "'~' stands only at the "
+                              "very start of an operand of '&', before any "
+                              "option setting; write \\~ for the character", "");
         return char_node(cx, (unsigned)c);
     default:
         /* [M5.0 stage 2] a byte >= 0x80 is never a metacharacter, but under a
@@ -2264,8 +2264,8 @@ static Ast *p_and(Ctx *cx)
         const bool more = peekc(cx) == '&';
         if (!ch.n && !neg && !more) return b;
         if (none || (empty_carries_nothing(b) && b->not_repeatable))
-            pcrec_ctx_fail(cx, start, "'%c' has an empty operand; write (?:) "
-                           "for the empty text", neg ? '~' : '&');
+            pcrec_span_refuse(cx, cx->code_def, start, neg ? "'~'" : "'&'",
+                              " has an empty operand; write (?:) for the empty text");
         pcrec_bool_add(cx, &ch, b, neg, at != (size_t)-1 ? at : start);
         if (!more) return pcrec_bool_node(cx, &ch);
         at = cx->pos;
@@ -2419,6 +2419,7 @@ void pcrec_parse_sub_enter(Ctx *cx, const char *pat, uint64_t flags)
         .in_quote = cx->in_quote, .ncap = cx->ncap,
         .enabled_features = cx->enabled_features, .mods = cx->mods, .opt = cx->opt,
         .named_groups = cx->named_groups, .n_named_groups = cx->n_named_groups,
+        .group_names = cx->group_names,
         .pending_refs = cx->pending_refs, .n_pending_refs = cx->n_pending_refs,
         .code_def = cx->code_def, .subopt = *cx->opt,
     };

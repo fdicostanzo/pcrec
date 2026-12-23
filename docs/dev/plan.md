@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
-  status (2026-12-22): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). pair-and-longer-compare: yes to all three (D220). BUILD GO for KEEP, PAIR, SPAN, TABLE, in that order (D221); KEEP building, lane keepbyte
+  status (2026-12-23): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). pair-and-longer-compare: yes to all three (D220). BUILD GO for KEEP, PAIR, SPAN, TABLE, in that order (D221). KEEP LANDED 2026-12-23 (b3a7800cf; D221 add. 1); PAIR next
   trigger: FIRED 2026-12-21: span_arms unit L3 has landed, and bench utf8 `asr-lb-fixed` (`(?<=é)x`) is a cell whose rarest bytes sit in a lookbehind
   refs: docs/design/span_arms.md §5.3, §10; docs/dev/reviews/2026-11-08-r1-spanarms.md; D168; D172; [REQ-LOOKAROUND]
   Architecture note ACCEPTED (docs/design/memfn/look_locate_arch.md); reads the lookaround item (docs/design/span_arms.md §5.3, D168's producer), not U-G1.
@@ -61,7 +61,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-14): U3 step 4 (lookaround default flip) LANDED at merge 0ee804f35 (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
-  next: U7 (`A & B`, `A & ~B`): design rev 3 (docs/design/checkers/span_row.md); no size limit of its own (D219). BUILD GO for U7a to U7e (D222); U7a starts after lane subsetwide lands. U4 needs re-sizing. Order: D212 add. 1
+  next: U7 (`A & B`, `A & ~B`): design rev 3 (docs/design/checkers/span_row.md); no size limit of its own (D219). BUILD GO for U7a to U7e (D222); U7a to U7d landed (U7d 2026-12-23: `--features all,bool-ops` compiles them); next U7e, the package made public. U4 needs re-sizing. Order: D212 add. 1
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
   2026-12-07 record: U2e-2 complete; U2f CLOSED 34a4e4412 (tests/checkers_d27: 142,586 D27 cells, 0 wrong vs libpcre2 in both modes; found K177, K178, both fixed; review r187). Lever-only, default byte-identical. U3 steps 1-3d landed; step 4 (the flip) STARTED 2026-12-13, lane u3flip.
   NOTE (2026-12-05, r175 GENERAL-4): U3 prerequisites (the default flip): r161 rep 10's moved fallback artifact + its instructions:u figure; a size policy (product artifacts x3-x13 the VM's on heavy rows); the island refusal wording (D174); rev-end vs unanchored cost with a `-fno-rev-end` arm; LANDING-DELETE-OR-PROVE (CLOSED 2026-12-07, lane landproof: decline kept, theorem refuted on primed machines); r188 F7 the `pinned` assert (CLOSED 2026-12-07, lane pinproof: decline kept, premise refuted on primed machines, the assert reads the primed fact) and cover-entry settled first; a public deny + its spec section; the carried rows naming the flip. Record: docs/dev/reviews/2026-12-05-r175-u2e2b6.md
@@ -1598,11 +1598,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-11-05): filed; 1d left A-model reading each walked span's own set, because reading the merged candidates moves G2-visible decisions
   trigger: a ruled change (it moves picks, so it needs its census)
   refs: docs/dev/lanes/sp1d_report.md (Design deviation 1); docs/dev/reviews/2026-11-05-r1-memfn-sp1d.md
-- [SP1E-HORS-FLOOR] STATE:not-started — span_pick: measure the D-hors floor
-  filed: 2026-11-06 land1106 (review 2026-11-05-r2, F10)
-  status (2026-11-06): filed; D-hors is the first FIND row and its floor is unmeasured
-  trigger: name the measurement when the D-hors floor first decides a pick that matters (stage 2 cards)
-  refs: docs/dev/reviews/2026-11-05-r2-memfn-sp1e.md (F10)
 - [SP1E-ANCHOR-G2WIN] STATE:not-started — kit: the anchor check covers run_g2_win.sh
   filed: 2026-11-06 land1106 (review 2026-11-05-r2, F11)
   status (2026-11-06): filed; nothing built
@@ -1754,6 +1749,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: after [INLINE-C] stage 2 merges: build the `(?{ ... })` spelling ONCE, on the generated cscan matcher (Frank 2026-10-27: no throw-away hand-written scanner; stage 2 ships the tagged (?C`c:`) spelling only); cscan.rxt is its table; decision entry for the bootstrapping rule.
   refs: [INLINE-C]; docs/design/inline_c/inline_c.md §2.3; the corpus pattern from lane scandog
   Bootstrapping: the generated .c is COMMITTED and refreshed by a make gen-* target (third_party tables are the precedent); a check fails when the committed file differs from a fresh generation; the first build never needs a working pcrec.
+- [MECH-SCORE-REST] STATE:not-started — what review r314 left of the sabotage matrix's scoring
+  filed: 2026-12-23 session 163 (r314 F5, F11, F14, ROWS-5, ROWS-9)
+  status (2026-12-23): filed; the repairs themselves are lane armbasefix's. Left: one inert comment edit per arm and file it is used on; three two-site rows beside S150-S152 (no net holds the answer); two lints accept too much; no arm checks the table stamp's value; one ASCII check needs GNU grep
+  trigger: a new arm, or a row whose file is new to its arm
+  refs: docs/dev/reviews/2026-12-23-r314-armbase-code.md; tests/mech/run_sabotage_matrix.sh
 - [TMP-PRUNE-AGE] STATE:not-started — scratch data is lost after 3 days by the temp-root prune
   filed: 2026-11-03 file1103 (session 128 carry-over)
   status (2026-11-03): filed; the 3-day default (PCREC_TMP_PRUNE_DAYS) is labelled UNMEASURED in scripts/tmpdir.sh; nobody measured how long a legitimate run keeps scratch.
@@ -1910,6 +1910,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: B4's regenerated mover manifest shows enough walk-routed set sites with a <= 2-term position inside their span (the B4-prep closing lane counts it), and grid/bench timing shows the gain.
   refs: memfn/docs/ideas.md 2026-10-21; docs/design/memfn/r17b_prime.md §1.3a R7/R7w; memfn/docs/responses.md (kit notice 2026-10-21)
   Charter: (1) a set FIND may filter at a cheaper position inside its span, then verify the costly head positions per candidate; the scan position is priced by rate AND by the form its set takes (V1 at <= 2 terms, `kit.terms.V1max`), not by rate alone. (2) a >= 3-term set may be searched through a <= 2-term SUPERSET filter, then verified exactly (e.g. `\w` through `[0-9]|[A-z]`, 5 extra members); a FIND filter only, never a proof for a REPORT site. (3) VERIFY order and form: a candidate's span verify tests its positions in an order priced by rejection rate per cost, not pattern order (today ofsskip's `verify_chain` tests ascending by offset; K82/R-1 showed lead order is part of a form's cost); each position takes its cheapest exact test (a word compare over literal runs, a set test, possibly a superset test first); proven offsets skipped as R-14's trim does. Part 3's trigger adds a verify-cost reading on dense-candidate cells.
+  FROM r313 (2026-12-23), PAIR's price against the form that renders: (a) in a vector build a pair is ONE search, so the price of 2 is wrong there: `(a(b|c)(d|e))` on JSON x1.4, x4.6 at `=x86-64-v3`; trigger: the first vector user or a vector bench. (b) three bytes or more are one table walk: `[|&;]n` costs 13.0 instructions a byte where the byte costs 1.6 to 1.9; trigger: a real pattern whose window stops on a class beside a single byte, counted once from the window candidate records.
 - [MEMFN-UNBOUNDED-SPANS] STATE:not-started — STATE req_set / req_whole_run TO THE KIT AS UNBOUNDED-OFFSET SPANS
   filed: 2026-10-23 manager, from Frank's stop-ranking Q4 ruling (D176)
   status (2026-10-23): filed; nothing built. Kit side (one decider, the window family) is the kit's; open design question: does today's span carry a backtrack range or a fixed offset.
@@ -2178,7 +2179,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [K50-DD12AI-MANIFEST] STATE:not-started — DD12a(i) hot-loop shape identity: re-harvest the K50 manifest at full population
   filed: 2026-09-25 lane varfollow
   status (2026-10-12): a whole re-harvest at FULL population is OWED — ABSORBED [K50-HARVEST] (filed 2026-10-10, session 105, from lane revtri's class-(c) finding): main's DD12a(i) at full population (ENC_MAX_BLOCKS=0) does not match the manifest (87 strict texts vs 11 UNDECLARED…
-  next: starts on Frank's word; no row-specific trigger recorded
+  next: GO by the owner 2026-12-23 ("encoding-check: yes"): group every difference by cause, teach the check the rules, rebuild the list, no compiler change. Lane k50harvest, at the next free slot after K230's
   refs: docs/design/plan_row_bodies/K50-DD12AI-MANIFEST.md; docs/dev/lanes/silentred_report.md; tests/codegen/run_encoding_checks.sh; decisions D118; known_issues K35 K50
   CHARTER: `tests/codegen/run_encoding_checks.sh`'s DD12a(i) (the hot-loop shape identity, [M5.0]'s structural proof that no encoding conditional reaches the VM/DFA hot path) went dead the day D118 retired `--source` (a bare operand means a file), read PAIRS=0 while printing green, and was revived by lane varmvp's `span_match` rename. Owed: the re-harvest (K50_HARVEST) at full population, each new row dispositioned; decide whether the slice should rotate or carry a full-population tier (a population nobody counts, learnings §3 / K35). FULL TEXT (long-form charter and history, moved 2026-10-12): docs/design/plan_row_bodies/K50-DD12AI-MANIFEST.md.
 - [CAP-STAMP-BYTES] STATE:not-started — D84's emitted-size caps count STAMP lines
@@ -2810,8 +2811,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   `lb_bytes` follows PCRE2's max_lookbehind (a max over nesting) while the walk's guard sums, so `(?<=(?<=x)a)b` (true run `xab` at -2) is declined; the design's §5.5 says why the cap exists before it moves.
 - [REGEX-BOOL-OPS] STATE:not-started — `&` (intersection) and `~` (complement) as pcrec-proper regex syntax, outside any predicate program
   filed: 2026-12-01 owner via the predicate manager (P-73): "Pcrec proper could add & or even ~ but it would not be specifically part of predicate"
-  status (2026-12-01): BOONIES, an idea; nothing asked. The mechanism exists once [CHECKERS] U7 (`A_BOOL`) lands; the open part is the syntax (no PCRE2 spelling) and the label-only group `(?<:x>...)` the predicate manager may route here
-  next: none until the owner raises it
+  status (2026-12-23): raised: D214 (the optional `bool-ops` package holds `&` and `~`), D222 (build go). Built by [CHECKERS] U7b and U7d, public with U7e; `~` outside `&~` waits for its meaning. Since 2026-12-01 open: the label-only group `(?<:x>...)` the predicate manager may route here
+  next: closes with [CHECKERS] U7e
   refs: [CHECKERS] U7; D196 add. 2 (mechanism untethered from syntax); [COND-FAMILY]
 - [RUN-LOWINFO-HEAD] STATE:not-started — run's head position is a low-information class tail (`\w+`) after rule (1)
   filed: 2026-11-15 manager (review 2026-11-15 r1 posts2 EMITTED-1, NOTED; filed by lane fixposts2)

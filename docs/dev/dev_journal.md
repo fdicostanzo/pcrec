@@ -29434,3 +29434,100 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - LESSON: a cheaper poison step (1/16 of growth) looked right on memory and no longer caught K221 on any small pattern. A change to a detector is judged first by the planted bug it must still catch.
 - lane/slowwalks delivered (K215, K216, K220 fixed; K219 half, the rest in src/gen/emit_vm.c after bool7d); review r308 running. lane/bool7d builds U7d.
 - NEXT: r308's rulings and the slowwalks landing; bool7d; KEEP waits for the owner (tiny-loss).
+
+### 2026-12-23 08:38, session 163: K224, a crash in generated code since 2026-08-31, found by the spec-first author
+
+- `[^a]aa?$` on `aaaa` segfaulted under default options; in the published 0.1.0 beta and the 0.2.0-beta tag. Author andd27, writing tests of `&` from the page alone, found it in patterns WITHOUT `&`: its random subjects fill a counted run. Our fuzzer drew the shape rarely and its subjects never filled one (3,000 patterns on the broken compiler: 0 found). Filed 06:50, fixed by lane revend, reviewed (r311, 0 wrong in 515 more patterns), merged as d0b1b0211.
+- LESSONS: a bounded run needs a subject of bound + 1 (skill rule EMIT-5); a rule that accepts a predicate as a guard is tried with that predicate alone (`is_stop` is true at the dead state: the new check passed a compiler without the dead test).
+- r308 (slowwalks), r309 (bool7d) and r311 filed and ruled. slowfix delivered and accepted; vmreach delivered (K219's chains), r310 running; bool7dfix, oldcrash (K99, K184, K180) and oldchecks (K171, K35, K145, K131, K26) running.
+- One red of slowfix's cloud test was a python temp directory outside the temp root (57d0c1a47); revend's was a pinned corpus count. Both are checks a lane can run in a minute.
+- NEXT: the combined landing of slowwalks, slowfix, vmreach, bool7d and bool7dfix. Owner questions open: tiny-loss, patch-release.
+
+### 2026-12-23 11:35, session 163: KEEP lands; the sabotage matrix's codegen arm has proved nothing since August
+
+- LANDED as b3a7800cf: KEEP, the first of D221's four search changes, on the owner's yes to its one named loss (`(?m:^a)$`, 3 to 5 ns a search). Its population mean is x0.998; 2 of 203 timing cells were above x1.05. [SP1E-HORS-FLOOR] closed.
+- Its axes run was red on a corpus file that landed the day before (K207's small_counts.rxt): two documented effects of a denied optimization, the same red on main. LESSON: a new corpus file is run once through `test-axes` before its own landing; the per-landing cloud set does not include it.
+- K225 (lane oldchecks, then armbase): the matrix's `codegen` arm went red for EVERY plant since 961277e98 (2026-08-26), because [SABANCHOR] reads the plant's own missing anchor. A clean-tree control cannot see it, an inert plant can. 96 rows are being run again.
+- vmreachfix (K219) and oldcrashfix (K99, K180, K184, K227; review r312) accepted and merged into lane/landstack6 with slowwalks, slowfix, bool7d and bool7dfix. K226 and K228 filed (out of memory).
+- UNDER TEST: whether K224's crash is in the published beta at all. Builds of both betas read clean on 96 patterns where main before the fix did not; the 08:38 entry's "in the published 0.1.0 beta and the 0.2.0-beta tag" is not proved. The patch release waits on it.
+- NEXT: main into landstack6, its cloud runs, landing; then PAIR's lane.
+
+### 2026-12-23 13:04, session 163: the published beta does crash (K224)
+
+- The owner: "you can do investigations on older releases as needed". Both betas, built from their tags, crash on patterns of K224's class: `a{0,3}[^a]?` on `aaaaa` in a plain gcc build (17 and 18 of the 90 patterns under the sanitizers). The 08:38 entry's claim stands for the release; its example `[^a]aa?$` does not crash there.
+- LESSON: my first check of the betas used 96 patterns of my own and read clean. A "not affected" is said only after the witnesses written for the bug have run.
+- Patch release 0.1.1-beta (owner: "Patch release yes"): lane beta011, cut from the tag v0.1.0-beta. It prepares; main shows the result to the owner before any tag or release.
+
+### 2026-12-23 14:02, session 163: PAIR delivered; the matrix's false detections counted
+
+- PAIR (lane pairprice, ea841c91f): 13 byte movers as designed, 0 answers differ (329 patterns, 1.6M searches), the switch gives main's C back (6,405 patterns, 11 builds). Review r313 running, then timing. By counts two named cells stand above x1.65 (`a[\18]b` on C source x2.45; `(ab|cd)e` on crafted `e~` x106): they go to the owner with timings (D221 add. 1).
+- K225 (lane armbase, d97726e7d, on lane/oldchecks): of 96 rows naming the codegen arm 83 are caught by it, 7 by another arm, 5 named an arm that never ran their detector, 1 (S744) had no detector: `RX_DFA_TABLE` was checked by nobody. The compiler was right. The matrix now counts an arm only where the clean tree passes it. Two more arms were red on the clean tree since October: `simdguarded` fixed, `n2sample` is K229. Review r314 running.
+- Release branch lane/beta011: fix and version committed; abi stays 28 (29 is taken on main); no lane files on a branch that will be published.
+- The opt-in encoding sweep (ENC_MAX_BLOCKS=0) is red on main with seven failures, one a byte/utf8 difference on ASCII text: lane enctriage.
+
+### 2026-12-23 14:24, session 163: the landing branch is on main
+
+- 28c9a6624: U7d (`A & B`, `A & ~B` compile to C and run, harness only; U7e makes them public), slow compiles K215, K216, K220 and K219 for chains, old compiler bugs K99, K180, K184, K227. Nine cloud runs green on the merged commit.
+- PAIR's cloud runs: the test run is red on one suite the lane had not run (test-memfn-simdfloor's population floors); recidentity is red on 15 patterns, every one in the lane's mover lists. Both go to its fix lane after r313.
+- Lane oom2 builds K226 and K228 (design accepted, R-1). Lane enctriage: no wrong answer in the full encoding sweep; the 700-odd form differences behind its old crash are [K50-DD12AI-MANIFEST], which starts on the owner's word (asked: encoding-check). LESSON: read a plan row's `next:` before starting its work; I started that lane and stopped it a minute later.
+
+### 2026-12-23 14:28, session 163: correction, and U7e starts
+
+- CORRECTION to the entry above: U7d is not "harness only". `pcrec --features all,bool-ops` compiles `A&B` and `A&~B` for any user on main today; the package is off by default and marked provisional. The ledger, the plan and the summary say so now.
+- Lane bool7e (D222): U7e, the pages and the provisional mark. The final spelling is asked of the owner before it lands (D214 item 2: "almost certain").
+
+### 2026-12-23 14:39, session 163: r313 on PAIR filed and ruled
+
+- No wrong answer; the switch gives main's C back over 6,411 patterns x 11 arms. F1: the price also chose WHICH run of bytes is stated, which bought nothing (277 drawn patterns, mean x1.005) and turned one pattern quadratic (12,000 to 49,000 instructions a byte at 4 to 16 KiB). Ruled out of that choice; the design sentence is struck. F2: in vector builds a pair is one search ([MEMFN-POSCOST], new note). Lane pairfix.
+- Asked of the owner (`pair-losses`): the two named cells above x1.65 by count.
+
+### 2026-12-23 15:09, session 163: the patch release 0.1.1-beta is built
+
+- lane/beta011 at 6f1ce316a, cut from v0.1.0-beta, never merged into main: one emitter site, 90 patterns, the version, the changelog. make test green (41 sections), no older corpus pattern moves, 4,983 random patterns clean; main re-ran the crash patterns on a fresh build: 0. Report and release text: docs/dev/lanes/beta011_*. Before it is offered to the owner: r315, one critic, which also asks what ELSE main has fixed since that would crash or answer wrongly in 0.1.1.
+- `pair-losses`: the owner is "inclined to agree" and asked why; explained (the built-in table says `8` is 0.75%, C source has 0.035%); not yet a yes.
+
+### 2026-12-23 15:11, session 163: `pair-losses` yes
+
+- D221 addendum 2. Both named losses go back to today's search position with an analysis of their own text (run). Found on the way: K230, `pcrec-analyze`'s default output is refused by the compiler.
+
+### 2026-12-23 15:14, session 163: `encoding-check` yes
+
+- The owner: "encoding-check: yes". [K50-DD12AI-MANIFEST] may start; lane k50harvest after K230's lane.
+- CORRECTION: I gave him `b\z` as the example of a legitimate byte/utf8 difference (the end window). He asked whether that is not a reverse DFA from the end. It is, under both encodings (`RX_DFA_SCAN "rev-end"`, `RX_END_WINDOW "none"`). The example came from a report of 2026-09-25, before [OPT-REVEND]. LESSON: compile the example before showing it.
+
+### 2026-12-23 15:17, session 163: U7e delivered; the analyzer fix starts
+
+- lane/bool7e dfb7b612c (accepted by main's reading and a run of the five guide examples): spec pages, a guide chapter, `--explain '&'` and `'~'`. Not landed: r316 (one critic, sized down), its cloud test, and the owner's last word on the spelling (`amp-tilde-final`).
+- Lane anafix (sonnet, S5241-S5243): K230 and a guide section on analyses.
+
+### 2026-12-23 15:20, session 163: `amp-tilde-final` yes
+
+- D214 addendum 1: `&` and `~` are final. U7e's landing waits only for r316 and its cloud test.
+
+### 2026-12-23 15:23, session 163: a byte-indexed DFA table buys nothing (the owner's question)
+
+- Asked: for very small patterns, skip the class lookup and index the table by state and byte? Measured on a stand-in loop with the emitted loop's shape (scratch, one core, `cycles:u`, best of 3, equal answers): 5 states, 4,096 bytes: 6.32 cycles a byte with classes, 6.33 without; 8-byte subjects 5.10 against 4.90. At 60 states 6.37 against 8.59, at 250 states 6.44 against 15.66 (512 bytes a state leaves the L1 cache). One instruction a byte goes, but the class load is not on the loop's dependency chain (state, table, state), as opt3_dfa_scan_measurement.md found for the other off-chain work. No row filed.
+
+### 2026-12-23 15:25, session 163: r316 filed and ruled
+
+- No wrong answer over 850 programs and 34,850 cells. The pages: three sentences too wide, `.*x.*` does not mean "contains x" when the text holds a newline, the guide lacks precedence, and no check reads the pages. Lane bool7efix on lane/bool7e.
+
+### 2026-12-23 15:26, session 163: `dfa-as-code` no (D225)
+
+- The owner: "don't pursue encoding dfa. Betting on cpu branch prediction is not a safe bet."
+
+### 2026-12-23 15:31, session 163: r317, the analyzer's class is wider
+
+- lane/anafix (97cea3613) fixes the default form of K230 and adds a guide chapter; r317 shows the shard-and-merge form refused too, names and dates that the compiler refuses accepted with rc 0, and K231, a merge that reads a dead stack object. Lane anafix2 (opus, S5247-S5250) closes the class.
+
+### 2026-12-23 16:13, session 163: anafix2 accepted
+
+- lane/anafix2 ceece7232 closes K230's class (every analyzer form with rc 0 loads, 39 forms under both encodings, or --help names the exception) and K231. A part now names its whole file, so `--merge` finds a missing, doubled or foreign part. The name rule is one header, shared/ks_name.h. Shards buy no speed on a frequency count (the digest dominates).
+- oom2's local mech run (18 rows, 15 minutes each, box lock held) was stopped by main; five jobs had waited behind it. The rows go to the cloud. LESSON: a lane's mech rows beyond three belong in the cloud from the start; BOILERPLATE should say so.
+
+### 2026-12-23 16:45, session 163: 0.1.1-beta published; landing branch 7 in the cloud
+
+- Owner, 16:42: "publish 0.1.1-beta and push, etc as described". Tag v0.1.1-beta at 9b05d9fb4 (branch lane/beta011, never merged into main), GitHub pre-release, checked from a fresh clone. r315 filed. The review caught a false sentence in our own release text ("we saw no wrong answer"): LESSON: "no wrong answer seen" is a claim about the runs made; a plain -O2 run of the FAULTY release on patterns that hold the fault was missing.
+- lane/landstack7 11989be4e = bool7e (with r316's fixes) + anafix2 + K232; 0 movers in 8,337 patterns; seven cloud runs.
+- K232: the cloud ubsan run of anafix2 found a sort of a null list in the compiler since 9555ab6ff (12-21). LESSON: a landing that touches src/ gets ubsan and asan cloud runs with its test run, not only when the lane's own work is about memory.
+- Lane k50harvest started; bool7efix accepted.

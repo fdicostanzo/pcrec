@@ -336,6 +336,7 @@ char *pcrec_syntax_tsv(unsigned flavours)
              * before this ever reaches a committed doc. */
             {
                 PcrecBuiltStatus bs = pcrec_construct_built_status(r);
+                if (bs == PCREC_BUILT_NOMEM) pcrec_sb_nomem(&sb);
                 pcrec_sb_puts(&sb, bs == PCREC_BUILT_YES    ? "built"
                            : bs == PCREC_BUILT_NO     ? "unbuilt"
                            : bs == PCREC_BUILT_DEFECT ? "defect" : "-");
@@ -629,6 +630,7 @@ char *pcrec_syntax_families(void)
                     pcrec_sb_text(&mem, r2[j].syntax);
                     nmem++;
                     PcrecBuiltStatus bs = pcrec_construct_built_status(&r2[j]);
+                    if (bs == PCREC_BUILT_NOMEM) pcrec_sb_nomem(&sb);
                     if (bs == PCREC_BUILT_YES) nbuilt++;
                     else if (bs == PCREC_BUILT_NA) nna++;
                 }
@@ -643,11 +645,8 @@ char *pcrec_syntax_families(void)
                        : nbuilt == nmem   ? "built" : "unbuilt");
             pcrec_sb_putc(&sb, '\t');
             pcrec_sb_printf(&sb, "%d", nmem);                 pcrec_sb_putc(&sb, '\t');
-            {
-                char *m = pcrec_sb_take(&mem);
-                pcrec_sb_puts(&sb, m);
-                free(m);
-            }
+            pcrec_sb_splice(&sb, &mem);
+            pcrec_sb_free(&mem);
             pcrec_sb_putc(&sb, '\n');
         }
     }
@@ -887,6 +886,8 @@ static PcrecBuiltStatus built_status_probe(const RegRow *r, int enc)
          * this is a registry defect for tests/registry/registry_check.c to
          * fail on, never a status this dump may assert. */
         pcrec_arena_free(&cx.arena);
+        /* A raise for want of memory says nothing about the row (K99). */
+        if (cx.failed_nomem) return PCREC_BUILT_NOMEM;
         /* [M6.4.2] A NON-DOORWAY ROW RAISES INSTEAD OF RETURNING, and for it a
          * raise is the ORDINARY unbuilt answer rather than a defect: the
          * doorway arm below classifies on a RETURNED `ExtResult`, while the
@@ -981,13 +982,8 @@ static PcrecBuiltStatus built_status_probe(const RegRow *r, int enc)
      * stamped a node. */
     if (r->kind == RK_BARE) {
         Ast *root = pcrec_parse(&cx);
-        /* [CHECKERS] U7b: module `bool-ops` parses, and every program with
-         * its node is refused after the parse, which this probe does not
-         * reach. "Built" means it compiles. */
-        PcrecBuiltStatus st = !pcrec_ast_stamped_by(root, r) ? PCREC_BUILT_DEFECT
-                            : r->feature == FEAT_BOOL_OPS && !PCREC_BOOL_BUILT
-                                                             ? PCREC_BUILT_NO
-                                                             : PCREC_BUILT_YES;
+        PcrecBuiltStatus st = pcrec_ast_stamped_by(root, r) ? PCREC_BUILT_YES
+                                                            : PCREC_BUILT_DEFECT;
         pcrec_arena_free(&cx.arena);
         return st;
     }
@@ -1267,7 +1263,7 @@ char *pcrec_probe_ask(const char *want_name, const char *construct,
      * crash — the guard above makes the omission a leak on two paths instead
      * of one, so both are closed here. */
     pcrec_arena_free(&cx.arena);
-    return pcrec_sb_take(&sb);
+    return pcrec_sb_take_err(&sb, err);
 }
 
 /* ---- `--explain QUERY` (SR-3; REWRITTEN at MOD-0.7) ---------------------
@@ -1858,11 +1854,9 @@ char *pcrec_syntax_explain(const char *query, unsigned flavours, int *ndissent,
                     pcrec_sb_puts(&body, "  status       known, outside pcrec's scope "
                                    "— no module will implement it\n");
                 else if (r->flags & RF_OFF_PLAIN)
-                    pcrec_sb_printf(&body, "  status       known, %san operator only "
+                    pcrec_sb_printf(&body, "  status       known, an operator only "
                                      "with module '%s'; ordinary characters "
-                                     "without it\n",
-                                     r->feature == FEAT_BOOL_OPS && !PCREC_BOOL_BUILT
-                                         ? "unimplemented — " : "", r->module);
+                                     "without it\n", r->module);
                 else
                     pcrec_sb_printf(&body, "  status       known, unimplemented — "
                                      "requires module '%s'\n", r->module);
@@ -1951,13 +1945,11 @@ char *pcrec_syntax_explain(const char *query, unsigned flavours, int *ndissent,
     if (q.routed && q.d.kind == RK_VERB)
         put_verb_block(&sb, query, &q.d);
     if (rows_shown) {
-        char *b = pcrec_sb_take(&body);
         pcrec_sb_putc(&sb, '\n');
-        pcrec_sb_puts(&sb, b);
-        free(b);
+        pcrec_sb_splice(&sb, &body);
     }
     pcrec_sb_free(&body);
     pcrec_arena_free(&cx.arena);
     if (ndissent) *ndissent = dissents;
-    return pcrec_sb_take(&sb);
+    return pcrec_sb_take_err(&sb, err);
 }

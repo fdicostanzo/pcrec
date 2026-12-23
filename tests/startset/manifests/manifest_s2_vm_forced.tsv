@@ -5556,6 +5556,8 @@ tests/recursion/kreset.rxt:72	--features recursion,assertions,lookaround,match-s
 tests/recursion/kreset.rxt:82	--features recursion,assertions,lookaround,match-start-reset	283f3d283f31292928615c4b622963
 tests/recursion/kreset.rxt:88	--features recursion,assertions,lookaround,match-start-reset	78283f3d283f31292928615c4b6229
 tests/recursion/kreset.rxt:94	--features recursion,assertions,lookaround,match-start-reset	283f21283f31292928615c4b622963
+# pinregen lane keepbyte2 (2026-12-22): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/litscan/presence_deny.rxt:1705	--features all --encoding=utf8	283f3ac3a92e7cc3bc2e297b322c357d28283f693a6361742929
 # pinregen (2026-12-22): +3 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/altcls/altnf_rules.rxt:218		61283f3a6262296361627c6162
 tests/altcls/altnf_rules.rxt:224		61627c617c61647c63
@@ -5621,3 +5623,73 @@ tests/possessify/possessify.rxt:5004	--features all	28612b29283f3a5c7a5c627c6229
 tests/lookaround/edit_memo.rxt:13	--features lookaround	283f3a283f2161616229283f2161616329283f2161626229283f2161626329283f2162626229283f2162636329283f2163616229283f2163626229283f2163636329283f21616362295b6162635d292b
 tests/lookaround/edit_memo.rxt:43	--features lookaround	283f3a283f2161616229283f2161615c78453129283f2161626229283f2161625c78453129283f2162626229283f21625c7845315c78453129283f215c784531616229283f215c784531626229283f215c7845315c7845315c78453129283f21615c78453162295b61625c7845315d292b
 tests/lookaround/edit_memo.rxt:74	--features lookaround	283f3a5b61625d283f2161616229283f216162616229283f216262616229283f216261626229283f216262626229283f216161616129283f216261616229283f2162626129283f216162626129283f216161626229292b
+# pinregen K224 lane revend: tests/assertions/dead_edge.rxt (2026-12-23): +49 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/assertions/dead_edge.rxt:143	--features classes,lookaround	5b5e615d7b312c337d3f283f3a283f3c215c77297c295c77
+tests/assertions/dead_edge.rxt:15		5b5e615d61613f24
+tests/assertions/dead_edge.rxt:152		617b312c337d5b5e615d
+tests/assertions/dead_edge.rxt:167	--features classes	5c772b40617b312c337d5b5e615d
+tests/assertions/dead_edge.rxt:199	--features assertions,lookaround	283f3c3d5b5e615d6129617b312c327d24
+tests/assertions/dead_edge.rxt:216	--encoding=utf8	5b5e615d61613f24
+tests/assertions/dead_edge.rxt:225	--features classes --encoding=utf8	5c445c647b302c327d24
+tests/assertions/dead_edge.rxt:236	--encoding=utf8	5b5ec3a95dc3a97b312c327d24
+tests/assertions/dead_edge.rxt:248	--features all	283f3a2e5c6e7b312c327d297b312c327d
+tests/assertions/dead_edge.rxt:262	--features all	283f3a5c535c737b302c357d5b612d635d2b292b5c42
+tests/assertions/dead_edge.rxt:30	--features classes	5c445c647b302c327d24
+tests/assertions/dead_edge.rxt:318	--features all	2e5c6e7b302c357d5c537b337d5c537b302c357d5c5a
+tests/assertions/dead_edge.rxt:346	--features all	5b5e625d627b302c357d2e5b5e615d24
+tests/assertions/dead_edge.rxt:360	--features all	5c535c737b302c327d5c7a
+tests/assertions/dead_edge.rxt:374	--features all	5c575c777b302c337d5c737b312c357d3f5c42
+tests/assertions/dead_edge.rxt:381	--features all	5c575c777b312c337d24
+tests/assertions/dead_edge.rxt:395	--features all	5c6e2e2e3f5c5a
+tests/assertions/dead_edge.rxt:409	--features all	5c735b5e615d7b312c327d61613f24
+tests/assertions/dead_edge.rxt:416	--features all	5c775c575c573f5c577b302c357d5c7724
+tests/assertions/dead_edge.rxt:423	--features all	5c775c777b302c337d5c577b302c327d
+tests/assertions/dead_edge.rxt:43		5b5e615d617b312c337d24
+tests/assertions/dead_edge.rxt:458	--features all	283f3a5c577b322c337d5c77292b24
+tests/assertions/dead_edge.rxt:465	--features all	283f3a5c645c645c643f5c645c447b322c347d7c5c737b322c347d295c42
+tests/assertions/dead_edge.rxt:486	--features all	283f3a5c647b312c327d5c447b327d5b61625d5b61625d3f7c612924
+tests/assertions/dead_edge.rxt:493	--features all	283f3a5c647b312c337d5c445b5e615d292b5c7a
+tests/assertions/dead_edge.rxt:500	--features all	283f3a5c6e2e7b312c327d297b327d5c7a
+tests/assertions/dead_edge.rxt:521	--features all	283f3a5c777b322c347d2e7b312c327d5c572b3f297b327d283f215c737b327d29
+tests/assertions/dead_edge.rxt:549	--features all	2e2e3f5c6e5c6e5c6e2e2e3f5c5a
+tests/assertions/dead_edge.rxt:556	--features all	5b5e625d5b5e625d5b5e625d3f627b312c357d24
+tests/assertions/dead_edge.rxt:570	--features all	5b5e625d7b312c357d6224
+tests/assertions/dead_edge.rxt:577	--features all	5b61625d5b61625d5b61625d3f5c73617b312c357d5b5e615d7b322c347d3f
+tests/assertions/dead_edge.rxt:584	--features all	5c425b61625d5b61625d3f5b5e625d2b617b322c337d5c62
+tests/assertions/dead_edge.rxt:59	--features assertions	5b5e615d617b302c327d5c7a
+tests/assertions/dead_edge.rxt:591	--features all	5c425c447b312c327d3f5b5e615d2a3f5b5e615d7b322c337d5c62
+tests/assertions/dead_edge.rxt:605	--features all	5c447b312c327d5c647b312c337d5c645c7a
+tests/assertions/dead_edge.rxt:626	--features all	5c575c647b312c327d5c447b322c347d283f3d5c4429
+tests/assertions/dead_edge.rxt:633	--features all	5c577b312c327d3f283f215c577b327d29
+tests/assertions/dead_edge.rxt:640	--features all	5c577b312c327d5c777b337d24
+tests/assertions/dead_edge.rxt:647	--features all	5c625c577b322c337d5c777b327d24
+tests/assertions/dead_edge.rxt:661	--features all	5c647b312c337d5c44617b327d5c42
+tests/assertions/dead_edge.rxt:682	--features all	5c737b302c337d5c737b327d5c535c535c533f5c425b61625d7b337d283f3d6129
+tests/assertions/dead_edge.rxt:696	--features all	615c577b302c337d5c772b24
+tests/assertions/dead_edge.rxt:703	--features all	615c737b302c327d5c537b312c327d283f21627b312c327d29
+tests/assertions/dead_edge.rxt:724	--features all	617b312c357d3f615b5e615d7b322c347d5b612d635d5c5a
+tests/assertions/dead_edge.rxt:731	--features all	622a5c647b312c337d5c442b
+tests/assertions/dead_edge.rxt:738	--features all	62623f5b5e625d7b312c327d5c772b24
+tests/assertions/dead_edge.rxt:745	--features all	627b312c337d5b5e625d24
+tests/assertions/dead_edge.rxt:76	--features assertions	5b5e615d617b312c337d5c5a
+tests/assertions/dead_edge.rxt:93	--features assertions,modifiers	283f6d295b5e615d617b312c327d24
+# pinregen lane slowfix: tests/backrefs/shared_names.rxt, two or more references to one name of several groups (review r308 F3) (2026-12-23): +19 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/backrefs/shared_names.rxt:110	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e6241297b307d283f3c6e3e627c6129417b312c337d283f693a5c6b3c6e3e295b61425d2a5c6b3c6e3e
+tests/backrefs/shared_names.rxt:122	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e5b61625d293f283f3c6e3e627c4229412a283f693a5c6b3c6e3e29627b312c337d283f693a5c6b3c6e3e29
+tests/backrefs/shared_names.rxt:146	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e617c6229283f3c6e3e623f42293f283f3c6e3e427c4229412a283f693a5c6b7b6e7d29283f693a61292b5c6b7b6e7d3f
+tests/backrefs/shared_names.rxt:174	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e427c6129283f3c6e3e4261293f283f3c6e3e4141293f612a5c6b3c6e3e622a283f693a5c6b7b6e7d29423f283f2d693a283f503d6e2929
+tests/backrefs/shared_names.rxt:188	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e423f6129283f3c6e3e623f61283f2d693a5c6b7b6e7d29293f413f283f693a283f503d6e2929623f5c6b7b6e7d3f622b283f693a5c6b7b6e7d29
+tests/backrefs/shared_names.rxt:19	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e4129283f3c6e3e4162293f612b283f693a5c6b3c6e3e295b61425d2b283f693a5c6b3c6e3e29
+tests/backrefs/shared_names.rxt:212	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e62293f283f3c6e3e5b61625d293f283f3c6e3e623f62283f503d6e293f29283f3c6e3e61293f412b283f693a5c6b3c6e3e29413f283f693a283f503d6e2929
+tests/backrefs/shared_names.rxt:228	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e5b41625d5c6b3c6e3e3f29283f3c6e3e5b41625d283f693a5c6b7b6e7d29297b307d612b5c6b3c6e3e5b61425d3f283f693a5c6b3c6e3e29417b312c337d283f503d6e293f
+tests/backrefs/shared_names.rxt:254	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e5b61625d297b307d283f3c6e3e617c6129283f3c6e3e42283f3a283f693a283f503d6e2929293f29412b283f693a5c6b3c6e3e29422a283f503d6e293f283f693a61292a283f3a283f503d6e297c6129
+tests/backrefs/shared_names.rxt:268	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e6129283f3c6e3e5b61425d293f283f3c6e3e61283f3a283f693a5c6b3c6e3e29293f297b307d283f3c6e3e427c61292e2b5c6b3c6e3e3f5b41625d3f283f693a283f503d6e2929617b312c337d283f503d6e293f
+tests/backrefs/shared_names.rxt:285	-i --features backrefs,modifiers,named-groups	283f4a29283f3c6e3e6241297b307d283f3c6e3e6141283f3a283f503d6e29293f29283f3c6e3e627c62283f2d693a5c6b3c6e3e2929412a283f693a5c6b3c6e3e29413f5c6b7b6e7d3f
+tests/backrefs/shared_names.rxt:300	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e61293f283f3c6e3e41283f3a283f2d693a5c6b7b6e7d29293f29283f3c6e3e283f3a283f693a5c6b7b6e7d297c613f6129297b307d283f3c6e3e61293f5b41625d2a283f503d6e295b41625d2b283f693a5c6b7b6e7d29
+tests/backrefs/shared_names.rxt:316	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e4141283f3a5c6b7b6e7d7c6229293f283f3c6e3e41283f3a283f2d693a283f503d6e2929293f293f283f3c6e3e417c42283f503d6e293f29283f3c6e3e427c42293f5b61425d3f283f3a283f503d6e297c6229627b312c337d5c6b3c6e3e
+tests/backrefs/shared_names.rxt:33	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e4129283f3c6e3e4162293f612b5c6b3c6e3e5b61425d2b5c6b3c6e3e
+tests/backrefs/shared_names.rxt:46	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e4129283f3c6e3e4162293f612b5c6b3c6e3e5b61425d2b283f693a5c6b3c6e3e29
+tests/backrefs/shared_names.rxt:58	--features backrefs,modifiers,named-groups	287a29283f3a283f4a29287129283f3c613e7829283f3c613e79293f283f3a5c6b3c613e6329283f3a5c6b3c613e65292962
+tests/backrefs/shared_names.rxt:74	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e6229283f3c6e3e61297b307d423f283f693a5c6b3c6e3e295b41625d2a5c6b3c6e3e3f
+tests/backrefs/shared_names.rxt:86	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e617c62293f283f3c6e3e6229427b312c337d283f693a5c6b7b6e7d29422a283f693a5c6b3c6e3e29
+tests/backrefs/shared_names.rxt:98	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e617c62297b307d283f3c6e3e61293f412b283f693a5c6b3c6e3e292e2b283f3a5c6b7b6e7d7c4229

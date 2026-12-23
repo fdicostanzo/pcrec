@@ -47,7 +47,10 @@ set	1	-	-	a.{0,300}eeee
 # to the leftmost.
 rdom	1	1	-	x*y
 rdom	1	0	-	foo.*bar
+# [KEEP] a lone test: P2 would drop the pick, PL keeps it; pcrec's old rule says dominated
+rdom	1	1	-	foo\d*,
 rlead	1	1	-	zq.*the
-rlead	1	0	-e utf8	x.*abc
+# (KEEP: PL now leads there with that byte, so the line denies PL: P4's own answer)
+rlead	1	0	-e utf8 --memfn=no-lone-byte	x.*abc
 rhead	1	-	-	a.{1,5}z
 rrest	1	-	-	(x?)([a-z]+)+Z.@\1

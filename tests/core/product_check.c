@@ -459,8 +459,11 @@ static const CountCase counts[] = {
      * s3904fix (2026-12-10) MARGIN: the high edge is 5345 (headroom 12 over
      * the clean 5,333), so S3909's 5,375 overshoots it by 30 = 2.5x the
      * headroom (it was 15 over 27 = 0.56x at 5360); the low edge 5290 is
-     * S3911's (5,093 planted: 4.6x its headroom of 43). */
-    { "(?:abc(?<=abc)|bcd(?<=bcd)|cde(?<=cde)|def(?<=def)|efg(?<=efg)|fgh(?<=fgh)|ghi(?<=ghi)|hij(?<=hij))*z", NULL, 5290, 5345, false, 0, 0, 0 },
+     * S3911's (5,093 planted: 4.6x its headroom of 43).
+     * r309 F2 (2026-12-23) re-pin: a checker's own table is charged too, one
+     * element per cell, 128 for these eight: 5,333 -> 5,461. Both edges and
+     * both plants move by the same 128, so the margins stand. */
+    { "(?:abc(?<=abc)|bcd(?<=bcd)|cde(?<=cde)|def(?<=def)|efg(?<=efg)|fgh(?<=fgh)|ghi(?<=ghi)|hij(?<=hij))*z", NULL, 5418, 5473, false, 0, 0, 0 },
     /* r161 COMPLEXITY-3 the projection walk table's WORK pin: zero-width
      * lookbehinds in one epsilon chain, whose checkers' walks visit far
      * more than the table records; the table is charged by its work, not
@@ -475,7 +478,8 @@ static const CountCase counts[] = {
      * holds. Measured K = 16/32/48/64: work 2,152 / 6,900 / 13,918 / 23,274
      * (x3.2-x3.4 per doubling) while S3912's plant charges 1,214 / 3,202 /
      * 5,668 / 8,680; written-out identical or `(?<=x|yN)` chains charge
-     * only linearly near their cells. Window ~+-7% */
+     * only linearly near their cells. Window ~+-7%. r309 F2 re-pin: the 64
+     * checkers' own tables add 1,795, 23,274 -> 25,069 */
     {
       "xy"
       "(?:(?<=xy|q0))?(?:(?<=xy|q1))?(?:(?<=xy|q2))?(?:(?<=xy|q3))?(?:(?<=xy|q4))?(?:(?<=xy|q5))?"
@@ -490,7 +494,7 @@ static const CountCase counts[] = {
       "(?:(?<=xy|q54))?(?:(?<=xy|q55))?(?:(?<=xy|q56))?(?:(?<=xy|q57))?(?:(?<=xy|q58))?(?:(?<=xy|q59))?"
       "(?:(?<=xy|q60))?(?:(?<=xy|q61))?(?:(?<=xy|q62))?(?:(?<=xy|q63))?"
       "z",
-      NULL, 21650, 24900, false, 0, 0, 0 },
+      NULL, 23445, 26695, false, 0, 0, 0 },
     /* U3 step 1 R1's EFFECT pin (lane u3s1, ruling R-5): ONE lookbehind node
      * in a counted repeat is ONE checker entry (`chk_entry`'s node-keyed
      * lookup), so the walk table is charged for one walk, not for the 1000

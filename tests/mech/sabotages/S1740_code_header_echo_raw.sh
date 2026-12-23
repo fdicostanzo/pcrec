@@ -11,7 +11,7 @@ SAB_DESC="the --code-header refusal echoes the value through pcrec_sb_text, so a
 SAB_REACH='"$PCREC" --allow-code=c $'\''--code-header=c:"a\xe2\x80\xaeb.h"'\'' -o "$REACH_TMP/o.c" --pattern '\''a(?C`c: return RX_PASS;`)b'\'' 2>&1 | grep -c "got .c:"'
 SAB_REACH_EXPECT='1'
 SAB_COUNT=1
-SAB_BEFORE='    pcrec_sb_ctext(&b, (const unsigned char *)v, strlen(v), PCREC_CTEXT_COMMENT);
+SAB_BEFORE='    pcrec_sb_echo(&b, v);
     cli_err("--code-header: %s'
-SAB_AFTER='    pcrec_sb_text(&b, v);   /* SABOTAGE S1740 */
+SAB_AFTER='    pcrec_sb_putc(&b, 39); pcrec_sb_text(&b, v); pcrec_sb_putc(&b, 39);   /* SABOTAGE S1740 */
     cli_err("--code-header: %s'

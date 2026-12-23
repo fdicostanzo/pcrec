@@ -28,7 +28,7 @@
  * where a uniform cost sends them, COMPARE answers "no".
  *
  * WHAT IT DOES SINCE B3b: THE PRES ROWS READ IT. `kit_pres_picks` is the
- * ports' arithmetic; the routed PRES slot (finder.c `fd_pres`: P2, P3, P4)
+ * ports' arithmetic; the routed PRES slot (finder.c `fd_pres`: PL, P2, P3, P4)
  * reads it over the site's own statement (its spans and `pres_proof`), so
  * the links mf_ask and mf_defined answer, and the parts the host lays out
  * from them, are these picks. mf_pres_ports stays the pure query of B3a:

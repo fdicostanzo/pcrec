@@ -120,12 +120,15 @@ static const RxtProv *block_prov(const RxtSource *src, const RxtFindBlock *fb)
     return NULL;
 }
 
-/* Hands the built text to the caller's writer and frees it. */
+/* Hands the built text to the caller's writer and frees it; a text that ran
+ * out of memory is refused, never written short (K99). */
 static int view_flush(const KsOut *o, StrBuf *sb, KsErr *err)
 {
-    int rc = sb->len && o->write(o->ctx, sb->p, sb->len) != 0;
+    const bool oom = sb->oom;
+    int rc = oom || (sb->len && o->write(o->ctx, sb->p, sb->len) != 0);
     pcrec_sb_free(sb);
-    if (rc) snprintf(err->msg, sizeof err->msg, "the view's writer failed");
+    if (rc) snprintf(err->msg, sizeof err->msg, "%s",
+                     oom ? PCREC_LISTING_NOMEM : "the view's writer failed");
     return rc ? -1 : 0;
 }
 
@@ -259,6 +262,7 @@ static int analysis_write_decoded(const KsOut *o, const void *doc, KsErr *err)
         StrBuf v = { 0 };
         pcrec_sb_printf(&v, "%.*s", (int)(strlen(row->value) - 2),
                         row->value + 1);
+        pcrec_sb_carry_oom(&sb, &v);
         dec_row(&sb, "bundle", "include", v.p);
         pcrec_sb_free(&v);
     }
@@ -275,6 +279,7 @@ static int analysis_write_decoded(const KsOut *o, const void *doc, KsErr *err)
             StrBuf v = { 0 };
             pcrec_sb_printf(&v, "%s when %s via %s", fb->serves[j].query,
                             fb->serves[j].encs, fb->serves[j].via);
+            pcrec_sb_carry_oom(&sb, &v);
             dec_row(&sb, fb->kind, "serves", v.p);
             pcrec_sb_free(&v);
         }

@@ -162,6 +162,8 @@ So it is one class and **not one line of code**: three places, one wrong questio
 | proven by the start scan | all |
 | neither | none |
 
+The second line is built without code of its own (r293 C9): the scan proves a run only where it runs on that run's own scan byte, so its byte already implies the pick. Without the branch 0 corpus patterns move.
+
 Witness: `(?<=key=)[a-z]+[^#]*zbcdefghijklmnopqrs[^#]*z(?:$|^)` with `-e utf8`, on `key=ab bcdefghijklmnopqrs ` repeated (no `z`): 7.4 million loads at 4 KiB and 29.7 million at 8 KiB today, growing four times a doubling; 4,082 and 8,190 with the tested stretch.
 
 **Who owns it.** The kit (D146, D157). pcrec already states everything the rule needs: the members, the run, and what the start scan proves (`pres_proof`). `req_pres_spans` (S6) does not change.
@@ -182,7 +184,7 @@ Witness: `(?<=key=)[a-z]+[^#]*zbcdefghijklmnopqrs[^#]*z(?:$|^)` with `-e utf8`, 
 **pcrec side.** One PRESENCE row, `lone-test`, after `dominated` and before `untestable`. Its condition is that field and nothing else. `<PREFIX>_REQ_WHY` stays `"emitted"`, so no value is added. Its record says "no start handed over".
 
 - **Why a field** (r280 F1). Rev 4 had pcrec work it out from "every other lead span is proven". Where the pick is the only needed byte there is no other span, and the reply looks like any one-byte pre-check: read one way 21 corpus patterns differ from the prototype, read the other way 220. A form that reads the kit's pick and not its row fails when the new switch and `no-fd-pres-g1` are both set.
-- FIRST's `handoff` row reads that record and declines. The scan already finds the same landmark, so handing a start over would search it twice.
+- FIRST's `handoff` row reads that record and declines. That is a choice, not a need (r293 C2). The landmark would be the needed byte, whether a run is stated or not, and the scan does not run on it; with a bounded `K` its hit could be handed over with the bare test. What cost form C x9.1 was its context loop, not the handoff.
 - **It must be a row.** The prototype first asked the kit again from `req_handoff_applies`. That reads NEXT's choice from FIRST, which the slot graph forbids, and the trace build aborted (`CANDORACLE undeclared-read FIRST NEXT`).
 - **The trace build's `rdom` record** compares pcrec's old rule (`req_byte_dominated_by`, P2 alone) with "every span proven". On every lone test the two would now differ. The record reads the field too, "every span proven, or a lone test", since the field says that P2 would have dropped the pick. Counted on a trace build over every second corpus pattern: `rdom` agrees on all 948 sites in byte and 996 in utf8. The `rlead` record asks whether P4 leads; the new row now leads on 9 of those utf8 patterns in its place, so `rlead` is compared with the switch set. `foo\d*,` joins `pres_pick_witnesses.tsv`.
 
@@ -227,6 +229,7 @@ Rev 4 printed 63 and 7 for utf8 and the forced VM. Those were the prototype's: w
 | of these (r280): needed byte absent; present, few matches; a match every 200 bytes or more often | 71; 112; 6 | x0.37; x1.02; x1.03 | | x1.00; x1.62; x1.04 |
 | each line its own subject | 189 | x0.84 | 21 | x1.24 |
 | crafted, matches back to back; a match every 60 bytes or so | 25; 25 | x1.09; x1.09 | | x1.26; x1.15 |
+| crafted (r293 C7, 29 patterns of its own, one search): 4 KiB without the pattern's first byte, then one match | 29 | | 10 above x1.65 | x1.83, `(?m)^a`; x1.85 on a generated utf8 pattern, `foo[^#]*q[a-z]*;` |
 
 Every pattern ran on every file, also on files it was not written for. That favours KEEP: the needed byte is then often absent.
 
@@ -289,7 +292,7 @@ test-lookaround was cut by a limit of 420 s, on N and on the prototype alike, wi
 | the field is set from the pick and not from the row | the two switches together |
 | the chain head is not set | `(?:alpha\|alps\|alp)x`, `-e utf8`: its test for `x` must stand before the run's search |
 | "implied" ignores the scan's byte | `x\d*` gains a second `memchr` for `x` |
-| the start is handed over under `lone-test` | `(?<=ab\|b)a` stamps `REQ_HANDOFF "0"` and its pre-check becomes a loop; `foo\d*,` stamps it too |
+| the start is handed over under `lone-test` | `(?<=ab\|b)a` stamps `REQ_HANDOFF "0"` and its pre-check becomes a loop (`foo\d*,` does not move: its `K` is unbounded) |
 
 **Sabotage rows.** S265, S270, S286, S288, S317, S457, S458, S1097 and S3114 sit on P2, P4 or their picks. S458 and S1097 plant "an equal rate leads"; the new row now leads there anyway, so they go silent and take the switch. S288 and S317 probably do too (by reading). The builder runs all nine and re-aims what no longer goes red.
 

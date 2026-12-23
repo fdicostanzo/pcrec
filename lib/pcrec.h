@@ -1551,7 +1551,7 @@ void pcrec_output_free(pcrec_output *out);
 char *pcrec_limits_tsv(void);
 /* [XARCH-DEV] P1 `--list-cpu-targets`: the CPU families and targets
  * `-fmemfn-simd=` accepts, TSV (docs/spec/cli.md §2.16), every cell the
- * kit's own text. Free with free(). */
+ * kit's own text. NULL on allocation failure. Free with free(). */
 char *pcrec_cpu_targets_tsv(void);
 
 #endif /* PCREC_H */

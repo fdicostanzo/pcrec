@@ -162,17 +162,29 @@ size_t pcrec_group_name_scan(Ctx *cx, const char *p, size_t n, size_t i,
  * missing `>` rather than the length. Folding the wall into the scan would
  * move that diagnostic without anyone deciding to. */
 
-/* Is `name` (length `len`) already declared earlier in this pattern? A
- * linear scan of the declaration-order list — named groups are a handful
- * per pattern in any realistic corpus, so this trades a hash table pcrec
- * would have to build, size and free for a dozen-or-so strcmp calls the
- * arena never has to reclaim early. */
-static bool ng_is_duplicate(const Ctx *cx, const char *name, size_t len)
+/* Records group `number` under `name` (arena-owned, `len` bytes): the end of
+ * its name's run. Numbers are given in declaration order, so a run ascends. */
+static void ng_record(Ctx *cx, const char *name, size_t len, int number)
 {
-    for (const NamedGroup *g = cx->named_groups; g; g = g->next)
-        if (strlen(g->name) == len && memcmp(g->name, name, len) == 0)
-            return true;
-    return false;
+    PcrecGroupNames *t = &cx->group_names;
+    const size_t mine = t->at.n;
+    const size_t k = pcrec_names_add(&cx->arena, &t->at, name, len, mine);
+    if (k == t->cap) {
+        const size_t nc = t->cap ? 2 * t->cap : 8;
+        PcrecNameRun *nr = pcrec_arena_alloc(&cx->arena, nc * sizeof *nr);
+        if (t->cap) memcpy(nr, t->run, t->cap * sizeof *nr);
+        t->run = nr;
+        t->cap = nc;
+    }
+    PcrecNameRun *r = &t->run[k];
+    if (r->n == r->cap) {
+        const int nc = r->cap ? 2 * r->cap : 1;
+        int *nv = pcrec_arena_alloc(&cx->arena, (size_t)nc * sizeof *nv);
+        if (r->n) memcpy(nv, r->v, (size_t)r->n * sizeof *nv);
+        r->v = nv;
+        r->cap = nc;
+    }
+    r->v[r->n++] = number;
 }
 
 /* The shared producer for all three declaring spellings — `(?<name>...)`,
@@ -237,7 +249,9 @@ ExtResult pcrec_ngport_declare(Ctx *cx, const RegRow *rw, ExtWant want,
      * scoping. THE REFUSAL'S OLD LONG COMMENT DID NOT RETIRE WITH IT: it
      * recorded two earlier wordings that were both wrong, and that history now
      * lives in mod_modifiers.c's `case 'J'`, which is where the letter is. */
-    if (!cx->mods->dupnames && ng_is_duplicate(cx, p + name_start, name_len))
+    if (!cx->mods->dupnames &&
+        pcrec_names_get(&cx->group_names.at, p + name_start, name_len,
+                        &cx->group_names.probes) != SIZE_MAX)
         REFUSE(name_start,
                "two named subpatterns have the same name (write (?J) before "
                "this declaration to allow duplicates)");
@@ -276,6 +290,7 @@ ExtResult pcrec_ngport_declare(Ctx *cx, const RegRow *rw, ExtWant want,
         g->next = cx->named_groups;
         cx->named_groups = g;
         cx->n_named_groups++;
+        ng_record(cx, g->name, name_len, g->number);
     }
 
     /* BODY: set/parse/restore, exactly p_group_body's own shape for a

@@ -11,5 +11,5 @@ SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/bool7a_report.md);
 SAB_REACH_POP='tests/core/decline_refusal_check.c|"island", PCREC_ENGINE|6'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    const char *advice = r->advice[island ? ROUTE_ISLAND : ROUTE_VM];'
-SAB_AFTER='    const char *advice = r->advice[0 && island ? ROUTE_ISLAND : ROUTE_VM];   /* SABOTAGE S4926 */'
+SAB_BEFORE='    const DfaRoute route = cx->span ? ROUTE_SPAN : island ? ROUTE_ISLAND : ROUTE_VM;'
+SAB_AFTER='    const DfaRoute route = cx->span ? ROUTE_SPAN : 0 && island ? ROUTE_ISLAND : ROUTE_VM;   /* SABOTAGE S4926 */'

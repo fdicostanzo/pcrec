@@ -66,15 +66,13 @@ static const char *lc_chain(Ctx *cx, const Ast *a)
     const RxtReachEdge *path[64];
     const size_t n = pcrec_rxt_reach_chain(g, a->u.callout->reach_real, path,
                                            sizeof path / sizeof *path);
-    StrBuf sb = { 0 };
+    StrBuf sb = pcrec_sb_scratch(&cx->arena);
     for (size_t i = 0; i < n; i++)
         pcrec_sb_printf(&sb, "%s%s:%zu %s %s %s%s", i ? " > " : "",
                         path[i]->from, path[i]->line, path[i]->kind,
                         path[i]->to, path[i]->pin ? "sha256 " : "unpinned",
                         path[i]->pin ? path[i]->pin : "");
-    const char *out = pcrec_sb_fragf(&cx->arena, "%s", sb.p ? sb.p : "-");
-    pcrec_sb_free(&sb);
-    return out;
+    return sb.p ? sb.p : "-";
 }
 
 typedef struct {
@@ -154,10 +152,5 @@ char *pcrec_list_callouts(const char *pattern, const pcrec_options *opt,
         return NULL;
     }
     pcrec_output_free(&out);
-    if (!r.rows.p) {
-        char *e = malloc(1);
-        if (e) *e = 0;
-        return e;
-    }
-    return r.rows.p;
+    return pcrec_sb_take_err(&r.rows, err);
 }

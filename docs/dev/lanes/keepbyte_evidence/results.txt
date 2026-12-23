@@ -1,0 +1,15 @@
+== RECOUNT: main 5e979a56d (N) against main + keep_row.diff (P), 6,262 corpus patterns
+byte asked 6262 moved 29 newly refused 0 exit codes differ 0 Counter({'lone test': 28, 'in front of the run': 1}) [b'(?:alpha|alps|alp)x', b'(?<=(?:a{0,2}){0}x)y', b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y']
+ub asked 6262 moved 25 newly refused 0 exit codes differ 0 Counter({'lone test': 24, 'in front of the run': 1}) [b'(?:alpha|alps|alp)x', b'(?<=(?:a{0,2}){0}x)y', b'(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y']
+utf8 asked 6262 moved 51 newly refused 0 exit codes differ 0 Counter({'in front of the run': 30, 'lone test': 21}) [b'((a{2,3})){2,3}c', b'(?+1)a(a+)b', b'(?1)a(a+)b']
+vm asked 6262 moved 0 newly refused 0 exit codes differ 0 Counter() []
+ubvm asked 6262 moved 0 newly refused 0 exit codes differ 0 Counter() []
+nohand asked 6262 moved 23 newly refused 0 exit codes differ 0 Counter({'lone test': 17, 'in front of the run': 6}) [b'(?:alpha|alps|alp)x', b'(?<=\xc3\xa9a|\xc3\xa9b|\xc3\xa7{1,2})x', b'(?<=\xc3\xa9{2,3}|\xc3\xa9)x']
+fpf asked 6262 moved 23 newly refused 0 exit codes differ 0 Counter({'lone test': 22, 'in front of the run': 1}) [b'(?:(?<=xa)b|(?<=b)[bc]){1,2}d', b'(?:alpha|alps|alp)x', b'(?<=a)?(?<=b)c']
+ubfpf asked 6262 moved 22 newly refused 0 exit codes differ 0 Counter({'lone test': 21, 'in front of the run': 1}) [b'(?:(?<=xa)b|(?<=b)[bc]){1,2}d', b'(?:alpha|alps|alp)x', b'(?<=a)?(?<=b)c']
+== LANE keepbyte2, 2026-12-22: main 5e979a56d (N) against this branch (K), 6,262 corpus patterns; the switch is --memfn=no-lone-byte
+default moved 29, utf8 51, --engine=vm 0, --engine=dfa 27 (all in the 29), --engine=vm -fprefilter 23; newly refused 0, exit codes differ 0, with the switch 0 differ from main, in every mode; the lists of default, utf8, vm and vm -fprefilter are the recount's
+cmpK (c29e6778f, eight settings): DONE bad 0
+moved by --memfn=no-pres-set-lead: default 9, utf8 2; with the new row of presence_deny.rxt 10 and 3
+movers with a vrun search under -fmemfn-simd=x86-64-v3: 0 of 29 and 0 of 51 on main, so none is lost (control (?i)cat: 2)
+G2 presence, today's stream: 69 of 354 sites moved in each of 7 passes (26 REST first, 43 one byte more); kit with PL's fact never set: 7 of 7 old hashes

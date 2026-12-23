@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/bool7bfix_report.m
 SAB_REACH_POP='tests/bool_ops/refusals.tsv|^2	-	a&\(\?s:b&c|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (t->flag_at < s->flag_at) s->flag_at = t->flag_at;   /* NO_POS is the largest */'
-SAB_AFTER='        if (s->flag_at == NO_POS) s->flag_at = t->flag_at;'
+SAB_BEFORE='    if (t->flag_at < to->flag_at) to->flag_at = t->flag_at;   /* NO_POS is the largest */'
+SAB_AFTER='    if (to->flag_at == NO_POS) to->flag_at = t->flag_at;'

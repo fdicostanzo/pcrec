@@ -10,9 +10,5 @@ SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/bool7b_report.md);
 SAB_REACH_POP='tests/bool_ops/refusals.tsv|^13	|2'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    const Ast *n = pcrec_island_needed(cx, root);
-    if (!n) return NULL;
-    *at'
-SAB_AFTER='    const Ast *n = NULL;
-    if (!n) return NULL;
-    *at'
+SAB_BEFORE='    const SpanHit h = pcrec_first_in_text(cx, root, is_island, NULL);'
+SAB_AFTER='    const SpanHit h = { NULL, -1 };'

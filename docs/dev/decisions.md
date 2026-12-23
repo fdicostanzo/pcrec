@@ -10517,6 +10517,13 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 
 **The manager's choice under 4.** ONE writer, not two: the optional package itself is the first writer, built with U7's second unit, off by default and marked provisional until U7's last unit documents it. No separate test-only notation is built. Two conditions for the design to meet: with the package off, `&` and `~` stay literal and every artifact is byte-identical; and `--features all` must NOT turn it on, since `a&b` and `a~b` are literals in existing patterns.
 
+### D214 addendum 1 — `amp-tilde-final`: `&` and `~` are the final spelling (Frank, 2026-12-23, session 163)
+
+- **His words.** > amp-tilde-final: yes
+- **The question he answered.** Are `&` and `~` the final spelling, so that the public pages of module `bool-ops` land without the word "provisional"? He was told that with the module on, a literal `&` or `~` is escaped, and that a later change would break users' patterns.
+- **RULING.** Yes. It closes what item 2 of D214 left as "almost certain".
+- **Not in it.** Wider uses of `~` alone (D218), and the syntax of the predicate language's conditions, stay open. The module stays off by default and outside `all`.
+
 ## D215 — Language byte-rate tables come from public-domain text stored in the repository, counted deterministically (Frank, 2026-12-21)
 
 **Context.** One general UTF-8 rate table cannot fit every language ([UTF8-LANG-TABLES]; the bench's six-table run: `日本語` x1.71, `Москва` x1.46 under the ruled general table).
@@ -10598,6 +10605,20 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **JSON.** The losses of SPAN on JSON are accepted as shown: of eight JSON lookbehinds six are slower, x47 at worst (`(?<="engine": ")vm`), two about twice as fast. This extends D186 addendum 4, which was given on x12.
 - **OBSERVATION: a JSON frequency table.** A caller with JSON could name one, as `log` and `weblog` are named today with `--analysis`. Filed as [JSON-RATE-TABLE]; not a go for it.
 
+### D221 addendum 1 — `tiny-loss`: KEEP lands with its one named loss (Frank, 2026-12-23, session 163)
+
+- **His words.** > Tiny loss: yes land it
+- **The question he answered.** May the first search change land although `(?m:^a)$` on the 1 MB web log goes from 3 to 5 billionths of a second a search (x1.72, the bar for a named cell x1.65)?
+- **RULING.** Yes. The other three changes keep the x1.65 bar: a named cell above it goes to him before landing.
+
+### D221 addendum 2 — `pair-losses`: PAIR lands with its two named losses (Frank, 2026-12-23, session 163)
+
+- **His words.** > pair-losses: yes. I'm inclined to accept loses that can be fixed with subject analysis
+- **The question he answered.** May PAIR land with `a[\18]b` on C source at x2.45 and `(ab|cd)e` on a made-up text of only `e~` at about x106 (counted work, bar x1.65), once r313's fixes are in and the timings show nothing new over his limit? He first asked why these two lose: the built-in table's rates do not fit those texts (`8` is 0.75% there, 0.035% in C source).
+- **RULING.** Yes, on those terms. A new named cell above the bar still goes to him. SPAN and TABLE keep the bar.
+- **LEAN, his, not a rule yet:** a loss that a subject analysis repairs is acceptable. The kin of D186 addendum 4 ("We are only providing defaults"). When a cell above the bar is put to him, say whether an analysis of its text repairs it, by a run.
+- **Checked:** both do. With `pcrec-analyze --scan freq` of the text and `--analysis`, both patterns are searched at the position they have today (`@1`, `@0`).
+
 ## D222 — `intersection-go`: build `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
 
 - **His words.** > intersection-go: go
@@ -10620,3 +10641,20 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING.** No. The check reads every stated position up to `MF_MAX_BACK` (8), exact and hull alike. D198 (a) stands for choosing what to search for; this is a filter after a hit.
 - **What he was shown.** The check stops at the first position that fails; a skipped position lets through more false starts; 10 census entries reach past 8; no measurement points at a lower number.
 - **Revisit when:** a timing shows the check costing more than it saves.
+
+## D225 — `dfa-as-code`: small DFAs are not turned into jump code (Frank, 2026-12-23, session 163)
+
+- **His words.** > No, don't pursue encoding dfa. Betting on cpu branch prediction is not a safe bet.
+- **What he answered.** Main's remark, after measuring that a byte-indexed table gains nothing (dev_journal.md, 2026-12-23), that a very small DFA could make each state its own piece of code, so that the state is the place in the program. It removes the loop's wait on the table load and rests on the processor guessing each jump.
+- **RULING.** Not pursued: no measurement, no plan row. The reason is general: a form whose speed rests on correct branch prediction is not a basis for a choice, since the text decides how well the jumps are guessed.
+- **Not in it.** The attempt engine, which already dispatches by label, stays as it is.
+
+## D226 — `scratchprune`: scratch of finished work is removed by a standing tool that cannot delete too much (Frank, 2026-12-23, session 163)
+
+- **His words.** > can we formalize this move? i dislike one-offs / scratchprune changes: first estimate what the changes would do / proceed on the scratchprune but important: paranoid deletion validation. nightmare is accidently deleting too much. no variable only rm's. no rm -r.
+- **The question he answered.** "Shall I build `scratchprune` that way and show you its first list before it deletes anything?", with the estimate of the day: 340 GB of 372 GB would go (48 filed reviews, 90 merged lanes).
+- **RULING.** Build it. Folders under the scratch root go when their WORK IS FINISHED (review filed; lane merged or dropped), not when they are old; the 3-day age rule stays behind it. Deleting too much is the one failure that must not be possible; keeping too much is always allowed.
+- **For every clean-up tool of ours.** No recursive remove command, and no remove command whose target is only a variable. Files go one at a time from a written list, directories only when empty. scripts/tmpdir.sh's age prune and `scripts/wtprune --dir` have the forbidden form today and move to the same remover.
+- **First list.** Shown to him before the first deletion; later runs follow the rules without asking.
+- **The manager's additions.** A day's holding area with an undo before anything is really deleted; files a committed document cites stay.
+- **Home.** docs/dev/cleanup/scratchprune.md (written by the lane); plan row [TMP-PRUNE-AGE] is absorbed when it lands.

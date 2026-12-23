@@ -636,10 +636,20 @@ DIFFER_PINS = {
     #   fd-pres-pick   187 (byte) / 262 (utf8) on c-default (188 / 263 once the manifest `a.{1,5}z` joined the corpus, pinfix), no stamp moves
     #     (the parts the pre-check tests, not its admission); c-vm an exact 0:
     #     every span there is REQUIRED (P0), which the pick's deny cannot reach.
-    ("byte", "--memfn=no-pres-set-lead", "c-default"): (6, 0, b"(?i:select)\\d+x"),    # SAR1/R1 re-pin (was 14, b"x{2,5}(?i:cat)"): span arms R1 (f7eb10528) gives 9 patterns a longer required run, 2 joined; flr_report.md; S3 re-pin (was 16, "é{2}cat")
+    # [KEEP] (lane keepbyte): row PL decides many of these first and P4 what is left; the witness was `(?i:select)\d+x`. Floor kept: 10 on 2026-12-22
+    ("byte", "--memfn=no-pres-set-lead", "c-default"): (6, 0, b"(?:\xc3\xa9.|\xc3\xbc.){2,5}((?i:cat))"),    # SAR1/R1 re-pin (was 14, b"x{2,5}(?i:cat)"): span arms R1 (f7eb10528) gives 9 patterns a longer required run, 2 joined; flr_report.md; S3 re-pin (was 16, "é{2}cat")
     ("byte", "--memfn=no-pres-set-lead", "c-vm"): (11, 0, b"(?i:select)\\d+x"),    # SAR1/R1 re-pin (was 18, "é{2}cat"): R1 takes 11 patterns, 6 joined; flr_report.md
-    ("utf8", "--memfn=no-pres-set-lead", "c-default"): (3, 0, b"(?i:select)\\d+x"),    # SAR1/R1 re-pin (was 7, b"x{2,5}(?i:cat)"): R1 takes 4 patterns; flr_report.md; S3 re-pin (was 8, b"a{3}(?i:cat)")
+    # [KEEP] (lane keepbyte): as above. Floor kept: 3 on 2026-12-22, the third the witness itself, now a corpus row (presence_deny.rxt)
+    ("utf8", "--memfn=no-pres-set-lead", "c-default"): (3, 0, b"(?:\xc3\xa9.|\xc3\xbc.){2,5}((?i:cat))"),    # SAR1/R1 re-pin (was 7, b"x{2,5}(?i:cat)"): R1 takes 4 patterns; flr_report.md; S3 re-pin (was 8, b"a{3}(?i:cat)")
     ("utf8", "--memfn=no-pres-set-lead", "c-vm"): (3, 0, b"(?i:select)\\d+x"),    # SAR1/R1 re-pin (was 8, b"a{3}(?i:cat)"): R1 takes 5 patterns; flr_report.md
+    # [KEEP] row PL (R-58; tuning.md 2.59), the needed byte nothing implies: the
+    # movers of the row, MEASURED by lane keepbyte 2026-12-22 (6,262 patterns).
+    # c-vm an exact 0: every span there is REQUIRED (P0 decides first). The
+    # witness is a corpus pattern in both lists of movers (`foo\\d*,` is none).
+    ("byte", "--memfn=no-lone-byte", "c-default"): (29, 0, b"(?:alpha|alps|alp)x"),
+    ("utf8", "--memfn=no-lone-byte", "c-default"): (51, 0, b"(?:alpha|alps|alp)x"),
+    ("byte", "--memfn=no-lone-byte", "c-vm"): (0, 0, None),
+    ("utf8", "--memfn=no-lone-byte", "c-vm"): (0, 0, None),
     ("byte", "--memfn=no-fd-pres-g1", "c-default"): (859, 859, b"a+"),    # S3 re-pin (was 1271/1271, b"ab"); U3 flip re-pin 2026-12-15 (was 944/944): 278 movers, deny restores 278/278 (u3fdp_report.md)
     ("utf8", "--memfn=no-fd-pres-g1", "c-default"): (762, 762, b"a+"),    # S3 re-pin (was 1105/1105, b"ab"); U3 flip re-pin 2026-12-15 (was 873/873): 275 movers, deny restores 275/275 (u3fdp_report.md)
     ("byte", "--memfn=no-fd-pres-g1", "c-vm"): (0, 0, None),
@@ -4084,7 +4094,8 @@ IDENT_STREAMS = "c-default,c-vm,emit-ir,composition"
 IDENT_NOCOMP = "c-default,c-vm,emit-ir"
 IDENT_MEMFN = ("vrun-w32", "vrun-w16", "vrun-kb", "vrun-trim", "vrun-pad",
                "precheck-assign-byte", "fd-d1", "fd-pres-g1",
-               "fd-pres-pick", "pres-set-lead", "window-search", "window-skip",
+               "fd-pres-pick", "lone-byte", "pres-set-lead",
+               "window-search", "window-skip",
                "run-verify-wide", "pres-ctx")  # R-38 Part D: a gate whose REF predates it skips it
 # EXEMPT from the DELIVER witness: the arm removes the composition artifacts
 # the witness needs (no composition stream, so no cross-group SET pair). Its

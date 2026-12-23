@@ -15,7 +15,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 
 ## Jobs the coordinator runs itself at setup
 
-- **SC-10** Any sweep that waits on `scripts/boxlock` is the coordinator's, launched at setup: a critic's turn ends first and the sweep dies with it. A SUBJECT-vs-BASE movers sweep of about a minute stays unlocked. `scripts/emit_sweep.py` re-execs under the box lock by itself: for a short sweep set `PCREC_BOXLOCK=0` and a small `--jobs`. Run it in the BACKGROUND, self-check included: a sweep without it is no evidence. A sweep of a SECOND or later tree of one round may pass `--no-self-check`; the first may not.
+- **SC-10** Any sweep that waits on `scripts/boxlock` is the coordinator's, launched at setup: a critic's turn ends first and the sweep dies with it. A SUBJECT-vs-BASE movers sweep of about a minute stays unlocked. `scripts/emit_sweep.py` re-execs under the box lock by itself: for a short sweep set `PCREC_BOXLOCK=0` and a small `--jobs`. Run it in the BACKGROUND, self-check included: a sweep without it is no evidence. A sweep of a SECOND or later tree of one round may pass `--no-self-check`; the first may not. `--no-real-run` runs the self-check only and compares nothing (r312). A chained setup script runs once on 5 patterns before the chain is left alone (r313).
 - **SC-11** A subject that REPLACES an algorithm under an identity claim: build a DUAL tree (old beside new, abort on disagreement) and run the corpus through it.
 - **SC-12** An INPUT-SWAP refactor (a walk now reads a shared rule where it decided inline, test-lever overrides kept): run the dual tree under EVERY test-lever arm, sweep an override-removed plant per arm, and give any arm with 0 corpus movers a hand witness that adds a second reader of the overridden value.
 - **SC-13** A DEFAULT-FLIP whose design says "the deny restores the old bytes": run the DUAL identity sweep (SUBJECT default vs BASE lever, SUBJECT deny vs BASE default, every encoding). The check-adequacy brief then asks CHECK-15.
@@ -31,17 +31,18 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 
 ## Plants
 
-- **SC-30** The subject adds or moves sabotage rows: prebuild ONE planted compiler per row at `R/plants/<ROW>/tree`, from the row's own BEFORE/AFTER, so critics test witnesses without make. Copy the SUBJECT archive plus the review tree's `build/`: the archive's commit-time mtimes make each plant an incremental build. A subject that ends in a deliberate refusal gets a second tree with that refusal opened, built at setup and named in COMMON (r298).
+- **SC-30** The subject adds or moves sabotage rows: prebuild ONE planted compiler per row at `R/plants/<ROW>/tree`, from the row's own BEFORE/AFTER, so critics test witnesses without make. Copy the SUBJECT archive plus the review tree's `build/`: the archive's commit-time mtimes make each plant an incremental build. A subject that ends in a deliberate refusal gets a second tree with that refusal opened, built at setup and named in COMMON (r298). Plants that change cost only run through the count cases, plants that change answers through the corpus, both before the check critic starts (r310).
 - **SC-31** Apply EVERY edit the row declares (`SAB_FILE`/`SAB_BEFORE`/`SAB_AFTER` and each numbered set), demanding an EXACT `SAB_COUNT` match per pair. DELETE the copied `build/pcrec` and `build/pcrec-harness` before `make`, so an edit that did not take cannot pass as a plant. Build both targets: `build/pcrec build/pcrec-harness` (a REACH-using row needs the harness).
 - **SC-32** Run each row's SAB_REACH against BOTH the plant and the unplanted compiler; a REACH that prints on both is flagged.
 - **SC-33** Diff the evidence of every pair of NEW rows: equal output means one row adds no detection.
 - **SC-34** RE-AIMED row: also plant the faithful OLD shape of the class it names, and run every plant through every net, an exact allocation pin included.
 - **SC-35** Row whose only net is an opt-in LEVERED gate (memgate with MG_ENC/MG_ENG and a --bound): run the plant through that gate exactly as the row's command says and read the EXIT CODE.
 - **SC-36** The subject MERGES several sites into one switch or parameterised writer: prebuild one plant PER ARM (remove or invert its distinct statement) and run the suites that bind each arm. The gap hides in an arm no existing row plants.
-- **SC-37** A row plants a PRIMITIVE shared by several readers: also prebuild one plant PER READER.
+- **SC-37** A row plants a PRIMITIVE shared by several readers: also prebuild one plant PER READER. Run these before the row plants and launch the check lens after them; a per-reader plant can also be the fix (r313 F1).
 - **SC-38** The design lists its plants "ids at the go": give the check lens a by-row table DELIVERED / RUNNER-ONLY / MISSING, with WHICH LAYER each plant edits.
 - **SC-39** Under a box hold, plants become mutations of the EMITTED C, not rebuilds.
 - **SC-46** Before the plant runs, run the section in ONE plant tree with NO edit applied and require green. A plant tree is a copy of the whole export, never a list of directories (r309: trees without `studies/` made every plant red).
+- **SC-47** At hand-back, fetch and trial-merge main (`git merge-tree`): main can take code during a round whose launch text said documents only. Name the conflicts and the counts to retake (r313).
 
 ## The run kit
 
