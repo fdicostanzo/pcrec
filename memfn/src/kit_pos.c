@@ -14,9 +14,10 @@ int kit_pos_in(const uint8_t s[32], unsigned b) { return s[b >> 3] >> (b & 7) & 
 
 unsigned kit_pos_count(const uint8_t s[32])
 {
-    unsigned n = 0;
-    for (unsigned i = 0; i < 32; i++) n += (unsigned)__builtin_popcount(s[i]);
-    return n;
+    unsigned long long w[4];
+    memcpy(w, s, sizeof w);             /* every pick asks this of every position */
+    return (unsigned)(__builtin_popcountll(w[0]) + __builtin_popcountll(w[1]) +
+                      __builtin_popcountll(w[2]) + __builtin_popcountll(w[3]));
 }
 
 /* 1: one member (*a); 2: a two-member cube, members *a < *b differing in one
@@ -121,8 +122,11 @@ uint32_t kit_mass(const uint32_t *rate, const uint8_t *set, unsigned n, kit_mass
 {
     unsigned long long m = 0, k = 0;
     for (unsigned i = 0; i < n; i++, set += 32)
-        for (unsigned b = 0; b < 256; b++)
-            if (kit_pos_in(set, b)) { k++; if (rate) m += rate[b]; }
+        for (unsigned j = 0; j < 32; j++)
+            for (unsigned v = set[j]; v; v &= v - 1) {
+                k++;
+                if (rate) m += rate[8 * j + (unsigned)__builtin_ctz(v)];
+            }
     uint32_t t = rate ? (uint32_t)m : (uint32_t)(k * 1000000u / 256u);
     return cap == KIT_MASS_CAP && t > 1000000u ? 1000000u : t;
 }
