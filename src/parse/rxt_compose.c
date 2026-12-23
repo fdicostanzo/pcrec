@@ -70,6 +70,7 @@
  */
 
 #include <assert.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "core/internal.h"
@@ -131,6 +132,9 @@ typedef struct {
     Ast          *inject;      /* A_REP{0,0}(A_CAP{base}(body))            */
     int           nsites;      /* delivering sites naming this definition  */
     int           ncallouts;   /* [INLINE-C] stage 3: callout sites in it  */
+    NamedGroup  **exp;         /* the group of each `export` word, in order */
+    size_t        nexp;
+    PcrecNames    expset;      /* those words                              */
 } Bound;
 
 /* One DELIVERING CALL SITE. A site is a (call node, scope name) pair, and it
@@ -152,6 +156,9 @@ typedef struct {
     size_t  nbound;
     Site   *site;
     size_t  nsite, sitecap;
+    Bound **of_def;            /* by definition index: its Bound, or NULL  */
+    size_t  steps;             /* pass 1's work: references read and name
+                                * slots inspected (`WALKWORK compose`)     */
 } Composer;
 
 /* ---- looking a name up ------------------------------------------------- */
@@ -196,29 +203,21 @@ typedef struct {
  * measured population of 0 in both repos), and nothing is refused at
  * DECLARATION time: two colliding definitions coexist happily while
  * nothing calls the shared identifier. */
-/* The CALL identifier derived from a definition's own `name` (hyphens
- * included), via pcrec_rxt_prefix_from_name -- the shared key both
- * def_by_name's lookup and the visited set below match against. */
-static const char *rc_derived_id(Arena *a, const char *name)
-{
-    size_t n = strlen(name) + 1;
-    char *d = pcrec_arena_alloc(a, n);
-    pcrec_rxt_prefix_from_name(name, d, n);
-    return d;
-}
-
 /* Finds the ONE definition whose derived id equals `ident`, diagnosing through
  * pcrec_ctx_fail rather than returning ambiguously: a definition whose real
  * name is too long to ever be callable, or two definitions colliding on the
  * same derived id (exact spelling does not win the tie -- see the comment
- * above). Returns NULL when nothing matches. */
-static const RxtDef *def_by_name(Ctx *cx, const char *ident, size_t at,
+ * above). Returns NULL when nothing matches. The identifiers were derived once
+ * (`RxtDefs.by_ident`), so a lookup is one hash probe ([K213]). */
+static const RxtDef *def_by_name(Composer *co, const char *ident, size_t at,
                                  const char *what)
 {
+    Ctx *cx = co->cx;
     const RxtDef *hit = NULL;
-    for (size_t i = 0; i < cx->defs->n; i++) {
+    for (size_t i = pcrec_names_get(&cx->defs->by_ident, ident, strlen(ident),
+                                    &co->steps);
+         i != SIZE_MAX; i = cx->defs->next_same[i]) {
         const RxtDef *d = &cx->defs->v[i];
-        if (strcmp(rc_derived_id(&cx->arena, d->name), ident) != 0) continue;
         if (strlen(d->name) > PCREC_MAX_GROUP_NAME)
             pcrec_ctx_fail(cx, at,
                      "%s names definition '%s' (%s:%zu), which is %zu bytes; "
@@ -239,14 +238,14 @@ static const RxtDef *def_by_name(Ctx *cx, const char *ident, size_t at,
 }
 
 /* The visited set reads the SAME key, or a hyphenated definition already
- * bound would be bound a second time under its derived identifier. */
+ * bound would be bound a second time under its derived identifier. Only the
+ * first definition of an identifier can be bound: `def_by_name` refuses a
+ * shared one. */
 static Bound *bound_by_name(Composer *co, const char *ident)
 {
-    for (size_t i = 0; i < co->nbound; i++)
-        if (strcmp(rc_derived_id(&co->cx->arena, co->bound[i].def->name),
-                   ident) == 0)
-            return &co->bound[i];
-    return NULL;
+    const size_t i = pcrec_names_get(&co->cx->defs->by_ident, ident,
+                                     strlen(ident), &co->steps);
+    return i == SIZE_MAX ? NULL : co->of_def[i];
 }
 
 /* ---- the re-basing tree walk (w1_impl §2.5, pass 1 of 2) ---------------
@@ -419,24 +418,46 @@ static void rc_rebase_refs(Ctx *cx, PendingRef *pend, const int *map, int nmap)
  * the sub-parse's own pending list mentions it", which is decidable ONLY
  * here, with the definition's captured list in hand.
  *
- * The membership test is linear in the list. A definition is one pattern
- * line and its call count is a handful; the alternative — a mark bit on the
- * node — would be a field on `Ast` for one question asked once, which
- * PARSE-1 forbids for far better reasons than cost. */
-/* True iff `a` (an A_CALL node) appears in the pending list `pend` -- the only
+ * The membership test is a binary search over the list's nodes, sorted once
+ * per definition: a mark bit on the node would be a field on `Ast` for one
+ * question asked once, which PARSE-1 forbids. */
+typedef struct {
+    const Ast **v;
+    size_t      n;
+} Recorded;
+
+/* Orders two node pointers by address. */
+static int rc_node_cmp(const void *a, const void *b)
+{
+    const uintptr_t x = (uintptr_t)*(const Ast *const *)a;
+    const uintptr_t y = (uintptr_t)*(const Ast *const *)b;
+    return x < y ? -1 : x > y;
+}
+
+/* The nodes `pend` mentions, sorted for `rc_recorded`. */
+static Recorded rc_recorded_set(Ctx *cx, const PendingRef *pend)
+{
+    Recorded r = { NULL, 0 };
+    for (const PendingRef *pr = pend; pr; pr = pr->next) r.n++;
+    r.v = pcrec_arena_alloc(&cx->arena, r.n * sizeof *r.v);
+    size_t i = 0;
+    for (const PendingRef *pr = pend; pr; pr = pr->next) r.v[i++] = pr->node;
+    if (r.n > 1) qsort(r.v, r.n, sizeof *r.v, rc_node_cmp);
+    return r;
+}
+
+/* True iff `a` (an A_CALL node) appears in the pending list -- the only
  * way to tell an already-recorded call from a whole-pattern recursion node
  * that queued no record, per the comment above. */
-static bool rc_recorded(const Ast *a, const PendingRef *pend)
+static bool rc_recorded(const Ast *a, const Recorded *r)
 {
-    for (const PendingRef *pr = pend; pr; pr = pr->next)
-        if (pr->node == a) return true;
-    return false;
+    return r->n && bsearch(&a, r->v, r->n, sizeof *r->v, rc_node_cmp);
 }
 
 /* Finds the first (?R)/(?0)/\g<0> node -- an A_CALL with no pending record --
  * reached by a depth-first walk of `a`, or NULL if every call is accounted
  * for. */
-static const Ast *rc_find_root_call(const Ast *a, const PendingRef *pend)
+static const Ast *rc_find_root_call(const Ast *a, const Recorded *pend)
 {
     if (!a) return NULL;
     switch (a->k) {
@@ -589,7 +610,8 @@ static void rc_bind(Composer *co, const RxtDef *def)
      * recursion queues NO pending record, so it is exactly an `A_CALL` the
      * captured list does not mention — which is what this walk tests. */
     {
-        const Ast *rec = rc_find_root_call(body, pend);
+        const Recorded recorded = rc_recorded_set(cx, pend);
+        const Ast *rec = rc_find_root_call(body, &recorded);
         if (rec)
             pcrec_ctx_fail(cx, 0,
                      "definition '%s' (%s:%zu) uses whole-pattern recursion "
@@ -607,20 +629,40 @@ static void rc_bind(Composer *co, const RxtDef *def)
      * declare is refused naming BOTH — the export and the definition —
      * because a reader shown only the name cannot tell a typo in the export
      * list from a group that was renamed inside the pattern. */
-    for (const char *e = def->exports; e && *e; ) {
-        while (*e == ' ' || *e == '\t' || *e == ',') e++;
-        if (!*e) break;
-        const char *b = e;
-        while (*e && *e != ',' && *e != ' ' && *e != '\t') e++;
-        size_t elen = (size_t)(e - b);
-        bool found = false;
-        for (const NamedGroup *g = names; g && !found; g = g->next)
-            found = strlen(g->name) == elen && memcmp(g->name, b, elen) == 0;
-        if (!found)
-            pcrec_ctx_fail(cx, 0,
-                     "definition '%s' exports '%.*s', which it declares no "
-                     "capture group for (%s:%zu)",
-                     def->name, (int)elen, b, def->file, def->line);
+    Bound *bd = &co->bound[co->nbound];
+    bd->exp = NULL;
+    bd->nexp = 0;
+    bd->expset = (PcrecNames){ 0 };
+    if (def->exports) {
+        /* the definition's groups by name, the first of the list winning */
+        PcrecNames gat = { 0 };
+        size_t ng = 0;
+        for (NamedGroup *g = names; g; g = g->next) ng++;
+        NamedGroup **gv = pcrec_arena_alloc(&cx->arena, ng * sizeof *gv);
+        ng = 0;
+        for (NamedGroup *g = names; g; g = g->next, ng++) {
+            gv[ng] = g;
+            pcrec_names_add(&cx->arena, &gat, g->name, strlen(g->name), ng);
+        }
+        /* a word and its separator are two bytes at least */
+        bd->exp = pcrec_arena_alloc(&cx->arena,
+                                    (strlen(def->exports) / 2 + 1) *
+                                        sizeof *bd->exp);
+        for (const char *e = def->exports; *e; ) {
+            while (*e == ' ' || *e == '\t' || *e == ',') e++;
+            if (!*e) break;
+            const char *b = e;
+            while (*e && *e != ',' && *e != ' ' && *e != '\t') e++;
+            size_t elen = (size_t)(e - b);
+            const size_t g = pcrec_names_get(&gat, b, elen, NULL);
+            if (g == SIZE_MAX)
+                pcrec_ctx_fail(cx, 0,
+                         "definition '%s' exports '%.*s', which it declares no "
+                         "capture group for (%s:%zu)",
+                         def->name, (int)elen, b, def->file, def->line);
+            pcrec_names_add(&cx->arena, &bd->expset, b, elen, bd->nexp);
+            bd->exp[bd->nexp++] = gv[g];
+        }
     }
 
     co->bound[co->nbound].def    = def;
@@ -630,6 +672,7 @@ static void rc_bind(Composer *co, const RxtDef *def)
     co->bound[co->nbound].k      = k;
     co->bound[co->nbound].nsites = 0;
     co->bound[co->nbound].ncallouts = cx->ncallouts - outer_ncallouts;
+    co->of_def[def - cx->defs->v] = bd;
     co->nbound++;
 }
 
@@ -638,20 +681,6 @@ static void rc_bind(Composer *co, const RxtDef *def)
  * Runs once the fixpoint has bound everything and every delivering site is
  * known, because addendum 4(1)'s erasure rule needs both.
  */
-/* True iff `def`'s (comma/space-separated) `exports` list names `want` --
- * membership over a raw text list, no allocation. */
-static bool rc_export_lists(const RxtDef *def, const char *want, size_t wlen)
-{
-    for (const char *e = def->exports; e && *e; ) {
-        while (*e == ' ' || *e == '\t' || *e == ',') e++;
-        if (!*e) break;
-        const char *b = e;
-        while (*e && *e != ',' && *e != ' ' && *e != '\t') e++;
-        if ((size_t)(e - b) == wlen && memcmp(b, want, wlen) == 0) return true;
-    }
-    return false;
-}
-
 /* [INLINE-C] stage 3 writes the definition-site view onto every callout
  * site in `a`, a definition's body: `map` (local group -> caller group,
  * `map[0]` the whole match) and `n` its length, `names` the definition's
@@ -691,7 +720,6 @@ static void rc_view(Ast *a, const int *map, int n, const NamedGroup *names)
 static void rc_assign(Composer *co, Bound *bd)
 {
     Ctx *cx = co->cx;
-    const RxtDef *def = bd->def;
 
     /* THE WRAPPER TAKES A NUMBER, AND IT IS INTERNAL (w1_impl §2.6, D89
      * point 1). `A_CALL.target` is a group number and `callgraph.c` binds by
@@ -721,7 +749,8 @@ static void rc_assign(Composer *co, Bound *bd)
     if (bd->nsites > 0)
         for (const NamedGroup *g = bd->names; g; g = g->next)
             if (g->number > 0 && g->number < nmap &&
-                rc_export_lists(def, g->name, strlen(g->name)))
+                pcrec_names_get(&bd->expset, g->name,
+                                strlen(g->name), NULL) != SIZE_MAX)
                 keep[g->number] = true;
 
     /* [INLINE-C] stage 3 THE DEFINITION-SITE VIEW (inline_c.md §1.9): a
@@ -802,31 +831,46 @@ static void rc_assign(Composer *co, Bound *bd)
  * CYCLES ARE LEGAL AND TERMINATE HERE: `bound_by_name` is the visited set,
  * so a definition that reaches itself or reaches back into a caller is bound
  * ONCE and the second reference simply binds to the existing wrapper. */
-/* The fixpoint's own step: among `list`'s still-unbound deferred references,
- * picks the LEFTMOST (source-order) name whose definition exists and is not
- * already bound, so binding order -- and therefore capture numbering -- is
- * deterministic and depth-independent. Records the leftmost unresolvable name
- * into `*unknown`/`*at` without raising it (a later re-resolution pass owns
- * that diagnostic). */
-static const RxtDef *rc_next_wanted(Composer *co, PendingRef *list,
-                                    const char **unknown, size_t *at)
+/* One deferred reference of the list in hand that names a definition. */
+typedef struct {
+    const RxtDef *def;
+    const char   *name;
+    size_t        at, seq;
+} Wanted;
+
+/* Source order; the list position breaks a tie. */
+static int rc_wanted_cmp(const void *a, const void *b)
 {
-    const RxtDef *best = NULL;
-    size_t        best_at = 0;
-    for (PendingRef *pr = list; pr; pr = pr->next) {
+    const Wanted *x = a, *y = b;
+    if (x->at != y->at) return x->at < y->at ? -1 : 1;
+    return x->seq < y->seq ? -1 : x->seq > y->seq;
+}
+
+/* The fixpoint's own step: binds every definition `list`'s deferred references
+ * name and nothing has bound yet, LEFTMOST (source-order) name first, so
+ * binding order -- and therefore capture numbering -- is deterministic and
+ * depth-independent. Every name of the list is looked up before the first bind
+ * (the lookup's refusals come first). A name the set does not declare is left
+ * for the re-resolution, which raises it once. A list is visited ONCE: what
+ * binding satisfies stays satisfied ([K213]). */
+static void rc_bind_wanted(Composer *co, const PendingRef *list)
+{
+    size_t m = 0;
+    for (const PendingRef *pr = list; pr; pr = pr->next) m++;
+    Wanted *w = pcrec_arena_alloc(&co->cx->arena, m * sizeof *w);
+    size_t n = 0;
+    for (const PendingRef *pr = list; pr; pr = pr->next) {
+        co->steps++;
         if (!pr->deferred || !pr->name) continue;
         if (bound_by_name(co, pr->name)) continue;
-        const RxtDef *d = def_by_name(co->cx, pr->name, pr->at, pr->what);
-        if (!d) {
-            /* A name the set does not declare: not this pass's business, and
-             * NOT an error here either — the re-resolution raises it, once,
-             * with the leftmost-failure rule the parser already keeps. */
-            if (!*unknown || pr->at < *at) { *unknown = pr->name; *at = pr->at; }
-            continue;
-        }
-        if (!best || pr->at < best_at) { best = d; best_at = pr->at; }
+        const RxtDef *d = def_by_name(co, pr->name, pr->at, pr->what);
+        if (!d) continue;
+        w[n] = (Wanted){ d, pr->name, pr->at, n };
+        n++;
     }
-    return best;
+    if (n > 1) qsort(w, n, sizeof *w, rc_wanted_cmp);
+    for (size_t i = 0; i < n; i++)
+        if (!bound_by_name(co, w[i].name)) rc_bind(co, w[i].def);
 }
 
 /* Binds `cx->defs`'s definitions into `root`: a fixpoint (pass 1) resolves
@@ -861,24 +905,20 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
     co.site    = NULL;
     co.nsite   = 0;
     co.sitecap = 0;
+    co.steps   = 0;
+
+    co.of_def  = pcrec_arena_alloc(&cx->arena,
+                                   cx->defs->n * sizeof *co.of_def);
 
     /* ---- PASS 1: THE FIXPOINT ------------------------------------------
      *
-     * Each round takes the leftmost unbound name reachable from the caller
-     * or from anything bound so far; binding it may defer more names, which
-     * the next round sees. It cannot run more than `defs->n` rounds, because
-     * every round binds one definition and `bound_by_name` never lets one be
-     * bound twice. NOTHING IS NUMBERED HERE. */
-    for (size_t round = 0; round <= cx->defs->n; round++) {
-        const char *unknown = NULL;
-        size_t      uat     = 0;
-        const RxtDef *want = rc_next_wanted(&co, cx->pending_refs,
-                                            &unknown, &uat);
-        for (size_t i = 0; !want && i < co.nbound; i++)
-            want = rc_next_wanted(&co, co.bound[i].pend, &unknown, &uat);
-        if (!want) break;
-        rc_bind(&co, want);
-    }
+     * The caller's list, then each bound definition's in binding order;
+     * binding appends to the worklist, so the loop ends at the fixpoint and
+     * no definition is bound twice. NOTHING IS NUMBERED HERE. */
+    rc_bind_wanted(&co, cx->pending_refs);
+    for (size_t i = 0; i < co.nbound; i++)
+        rc_bind_wanted(&co, co.bound[i].pend);
+    pcrec_walk_trace("compose", (int)co.nbound, (long long)co.steps);
 
     /* ---- RE-RESOLUTION -------------------------------------------------
      *
@@ -931,14 +971,15 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
      * `br_name_run` sorts its own run rather than trusting the walk. */
     for (size_t li = 0; li <= co.nbound; li++) {
         PendingRef *list = li == 0 ? cx->pending_refs : co.bound[li - 1].pend;
-        /* count, then walk backwards by index: no allocation, and the
-         * reversal is local to this loop rather than a mutation of a list
-         * three other passes read. */
+        /* reversed into an array, not in place: three other passes read
+         * the list. */
         size_t n = 0;
         for (PendingRef *pr = list; pr; pr = pr->next) n++;
+        PendingRef **v = pcrec_arena_alloc(&cx->arena, n * sizeof *v);
+        size_t k = 0;
+        for (PendingRef *pr = list; pr; pr = pr->next) v[k++] = pr;
         for (size_t back = n; back-- > 0; ) {
-            PendingRef *pr = list;
-            for (size_t j = 0; j < back; j++) pr = pr->next;
+            PendingRef *pr = v[back];
             if (!pr->name || pr->kind != PEND_CALL) continue;
             if (!pr->node->u.call.delivers) continue;
             Bound *b = bound_by_name(&co, pr->name);
@@ -1025,17 +1066,19 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
      * and the retention plan recorded on the node is what will copy one into
      * the other at the site's return. Two sites of one definition therefore
      * cannot alias, which is the whole reason a site is a scope. */
+    /* the names the pattern has, for the clash refusal below */
+    PcrecNames taken = { 0 };
+    if (co.nsite)
+        for (const NamedGroup *o = cx->named_groups; o; o = o->next)
+            pcrec_names_add(&cx->arena, &taken, o->name, strlen(o->name), 0);
     for (size_t i = 0; i < co.nsite; i++) {
         Site *st = &co.site[i];
         bool flat = strcmp(st->site, "*") == 0;
-        int nex = 0;
-        for (const NamedGroup *g = st->to->names; g; g = g->next)
-            if (g->number > 0 &&
-                rc_export_lists(st->to->def, g->name, strlen(g->name))) nex++;
+        const size_t nex = st->to->nexp;
         if (nex == 0) continue;
 
-        int *from = pcrec_arena_alloc(&cx->arena, (size_t)nex * sizeof *from);
-        int *to   = pcrec_arena_alloc(&cx->arena, (size_t)nex * sizeof *to);
+        int *from = pcrec_arena_alloc(&cx->arena, nex * sizeof *from);
+        int *to   = pcrec_arena_alloc(&cx->arena, nex * sizeof *to);
         int  n    = 0;
         /* IN THE ORDER THE `export` LINE WRITES THEM, not the order the
          * definition's `named_groups` list happens to be in. That list is
@@ -1045,17 +1088,9 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
          * order somebody chose. The export line is the definition author's
          * own statement of its interface, which makes it the only order here
          * with a reason behind it. */
-        for (const char *e = st->to->def->exports; e && *e; ) {
-            while (*e == ' ' || *e == '\t' || *e == ',') e++;
-            if (!*e) break;
-            const char *eb = e;
-            while (*e && *e != ',' && *e != ' ' && *e != '\t') e++;
-            size_t elen = (size_t)(e - eb);
-            NamedGroup *g = NULL;
-            for (NamedGroup *q = st->to->names; q; q = q->next)
-                if (strlen(q->name) == elen &&
-                    memcmp(q->name, eb, elen) == 0) { g = q; break; }
-            if (!g || g->number <= 0) continue;
+        for (size_t x = 0; x < nex; x++) {
+            const NamedGroup *g = st->to->exp[x];
+            if (g->number <= 0) continue;
             char *rowname;
             if (flat) {
                 rowname = pcrec_arena_alloc(&cx->arena, strlen(g->name) + 1);
@@ -1074,12 +1109,13 @@ Ast *pcrec_rxt_compose(Ctx *cx, Ast *root)
              * caller's whole handle on a delivered group, so two rows
              * sharing one would make `match_api.md` §5.4's bsearch return
              * whichever the sort happened to put first. */
-            for (const NamedGroup *o = cx->named_groups; o; o = o->next)
-                if (strcmp(o->name, rowname) == 0)
-                    pcrec_ctx_fail(cx, st->at,
-                             "%s would deliver a group named '%s', which this "
-                             "pattern already has; give the site another name",
-                             st->what, rowname);
+            const size_t mine = (size_t)cx->n_named_groups + 1;
+            if (pcrec_names_add(&cx->arena, &taken, rowname, strlen(rowname),
+                                mine) != mine)
+                pcrec_ctx_fail(cx, st->at,
+                         "%s would deliver a group named '%s', which this "
+                         "pattern already has; give the site another name",
+                         st->what, rowname);
 
             int slot = (int)cx->ncap + 1;
             cx->ncap = (unsigned)slot;

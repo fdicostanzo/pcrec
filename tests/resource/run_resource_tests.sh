@@ -1474,6 +1474,88 @@ posslimit_case '' 4097 0x0
 posslimit_case 'x?' 4096 0x2
 posslimit_case 'x?' 4097 0x0
 WALK_ARGS=
+# THE `compose` CASES (K213) read a .rxt SOURCE: n = definitions the composer
+# bound, steps = references it read plus name-index slots it inspected. Each
+# lookup derived every definition's identifier and the fixpoint rescanned every
+# bound list: cubic. `chain` names the one before, `wide` names all from one
+# pattern. Restored rescans: S5056 (every list at every round), S5057 (the
+# index degraded to a scan).
+compose_source() {   # $1 shape (chain|wide), $2 n, $3 file
+    python3 -I -c '
+import sys
+shape, n, path = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+out = ["target t = d0\n\n"]
+for i in range(n):
+    if shape == "chain": body = "a(?&d%d)" % (i + 1) if i + 1 < n else "a"
+    else: body = "".join("(?&d%d)" % k for k in range(1, n)) if i == 0 else "a"
+    out.append("pattern %s\nname d%d\n\n" % (body, i))
+open(path, "w").write("".join(out))' "$1" "$2" "$3"
+}
+compose_build() {   # $1 source; writes $WORKDIR/compose.log and compose.d/; returns pcrec's status
+    mkdir -p "$WORKDIR/compose.d"
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "compose" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all -o "$WORKDIR/compose.d" "$1" > "$WORKDIR/compose.log" 2>&1
+}
+compose_steps() {   # $1 shape, $2 n -> "n steps" (the chain is refused as too large, after composing)
+    compose_source "$1" "$2" "$WORKDIR/compose.rxt"
+    compose_build "$WORKDIR/compose.rxt" || :
+    awk -F'\t' '$1 == "WALKWORK" && $2 == "compose" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$WORKDIR/compose.log"
+}
+compose_case() {   # $1 shape, $2 N
+    local n1 s1 n2 s2
+    read -r n1 s1 <<< "$(compose_steps "$1" "$2")"
+    read -r n2 s2 <<< "$(compose_steps "$1" $((2 * $2)))"
+    case "$n1$n2" in
+        *[!0-9]*) bad "[WALKWORK] compose '$1': no record at N=$2 or 2N (got '$n1', '$n2') — the witness stopped reaching the composer"; return ;;
+    esac
+    if [ "$n1" -ne $(($2 - 1)) ] || [ "$n2" -ne $((2 * $2 - 1)) ] || [ "$s1" -lt "$n1" ]; then
+        bad "[WALKWORK] compose '$1': bound $n1/$n2 definitions in $s1 steps, expected $(($2 - 1))/$((2 * $2 - 1)) bound — the witness shrank"
+    elif [ "$s1" -gt $((12 * n1)) ] || [ $((2 * s2)) -gt $((5 * s1)) ]; then
+        bad "[WALKWORK] compose '$1': steps $s1 -> $s2 for $n1 -> $n2 definitions (over 12 per definition or x2.5) — the resolution is super-linear again"
+    else
+        ok "[WALKWORK] compose '$1' at N=$2 and 2N: $s1 -> $s2 steps over $n1 -> $n2 definitions"
+    fi
+}
+compose_case chain 500
+compose_case wide 500
+# `config ... from` naming its predecessor TWICE at each of 40 levels: 2^40
+# walks without the memo, so the unmemoised binary is killed and prints no
+# record. n = configs, steps = configs walked (at most 64 a `from` edge).
+python3 -I -c '
+import sys
+out = ["config c0\n  flags i\n\n"]
+out += ["config c%d from c%d, c%d\n  flags i\n\n" % (i, i - 1, i - 1) for i in range(1, 41)]
+out.append("target t = d with c40\n\npattern a\nname d\n")
+open(sys.argv[1], "w").write("".join(out))' "$WORKDIR/compose.rxt"
+mkdir -p "$WORKDIR/compose.d"
+compose_build "$WORKDIR/compose.rxt" || :
+read -r cfgn cfgs <<< "$(awk -F'\t' '$1 == "WALKWORK" && $2 == "cfgfrom" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "0 0" }' "$WORKDIR/compose.log")"
+if [ "$cfgn" = 41 ] && [ "$cfgs" -ge 41 ] && [ "$cfgs" -le 2000 ]; then
+    ok "[WALKWORK] cfgfrom: $cfgs walks over 41 configs, two 'from' names a level"
+else
+    bad "[WALKWORK] cfgfrom: n=$cfgn steps=$cfgs, expected 41 configs in at most 2000 walks"
+fi
+# The rules the resolution keeps, each against what it gave before the index:
+# binding order and delivered slots, and the three refusals of a name.
+compose_answer() {   # $1 label, $2 source text, $3 a line the output (diagnostics, or the .c) must hold
+    printf '%b' "$2" > "$WORKDIR/compose.rxt"
+    mkdir -p "$WORKDIR/compose.d"; : > "$WORKDIR/compose.d/t.c"
+    compose_build "$WORKDIR/compose.rxt" || :
+    if cat "$WORKDIR/compose.log" "$WORKDIR/compose.d/t.c" 2>/dev/null | grep -qF -- "$3"; then
+        ok "[K213] $1"
+    else
+        bad "[K213] $1: no '$3' (first line: $(head -1 "$WORKDIR/compose.log"))"
+    fi
+}
+ORD='target t = m\n\npattern (?&s=b_one)(?&u=a)\nname m\n\npattern (?<y>p)(z)\\2(?&a)\nname b-one\nexport y\n\npattern (?<x>q)(?&c)\nname a\nexport x\n\npattern (r)\\1\nname c\n'
+compose_answer 'delivered slots, first site' "$ORD" '{ "s.y", 8, 8, "b-one" },'
+compose_answer 'delivered slots, second site' "$ORD" '{ "u.x", 9, 9, "a" },'
+compose_answer 'one identifier, two definitions: the first two, in file order' \
+    'target t = m\n\npattern (?&x_y)\nname m\n\npattern a\nname x-y\n\npattern b\nname x_y\n\npattern c\nname x.y\n' \
+    "(?&x_y) names 'x_y', which two definitions derive: 'x-y'"
+compose_answer 'a duplicate block name names the first' \
+    'target t = d\n\npattern a\nname d\n\npattern b\nname d\n' "duplicate block name 'd' (already named on line 3)"
+compose_answer 'an unknown name, the leftmost' \
+    'target t = m\n\npattern (?&d)(?&no1)(?&no2)\nname m\n\npattern a\nname d\n' "named 'no1'"
 
 # ---------------------------------------------------------------------------
 # Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses

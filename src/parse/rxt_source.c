@@ -911,6 +911,44 @@ static int ident_ok_n(const char *s, size_t n)
     return 1;
 }
 
+/* ---- the name index ([K213]) ---- */
+
+/* The slot holding `key`, or the empty slot it would take. */
+static PcrecNameSlot *names_slot(const PcrecNames *m, const char *key,
+                                 size_t len, size_t *probes)
+{
+    size_t i = (size_t)pcrec_ks_fnv1a(pcrec_ks_fnv_basis, key, len);
+    for (;; i++) {
+        PcrecNameSlot *s = &m->slot[i & (m->cap - 1)];
+        if (probes) ++*probes;
+        if (!s->key || (s->len == len && !memcmp(s->key, key, len))) return s;
+    }
+}
+
+size_t pcrec_names_get(const PcrecNames *m, const char *key, size_t len,
+                       size_t *probes)
+{
+    if (!m->n) return SIZE_MAX;
+    const PcrecNameSlot *s = names_slot(m, key, len, probes);
+    return s->key ? s->val : SIZE_MAX;
+}
+
+size_t pcrec_names_add(Arena *a, PcrecNames *m, const char *key, size_t len,
+                       size_t val)
+{
+    if (2 * (m->n + 1) > m->cap) {
+        PcrecNames g = { .cap = m->cap ? 2 * m->cap : 16, .n = m->n };
+        g.slot = pcrec_arena_alloc(a, g.cap * sizeof *g.slot);
+        for (size_t i = 0; i < m->cap; i++)
+            if (m->slot[i].key)
+                *names_slot(&g, m->slot[i].key, m->slot[i].len, NULL) = m->slot[i];
+        *m = g;
+    }
+    PcrecNameSlot *s = names_slot(m, key, len, NULL);
+    if (!s->key) { *s = (PcrecNameSlot){ key, len, val }; m->n++; }
+    return s->val;
+}
+
 /* [DD-13b.W1.3] THE NAME -> PREFIX MAPPING, and it has ONE HOME because
  * the collision refusal is stated OVER it: `-` and `.` become `_`, every
  * other byte is copied. A second copy of this loop would be a second
@@ -2467,9 +2505,9 @@ static int parse_config(RxtP *p, RxtSource *src, RxtLines *L, size_t *i,
     /* duplicate config names are a tier-2 refusal naming BOTH sites
      * (w1_impl §1.3) — a namespace collision the author can only fix if
      * they are told where the other one is. */
-    for (size_t k = 0; k + 1 < src->nrows; k++)
-        if (src->rows[k].kind == RXT_DECL_CONFIG &&
-            !strcmp(src->rows[k].name, name))
+    const size_t k = pcrec_names_add(&src->arena, &src->config_rows, r->name,
+                                     strlen(r->name), src->nrows - 1);
+    if (k != src->nrows - 1)
             return rxt_fail(p, RXTD_SCHEMA_CONSTRAINT, line,
                             "duplicate config name '%s' (already declared "
                             "on line %zu)", name, src->rows[k].line);
@@ -2596,9 +2634,10 @@ static int parse_target(RxtP *p, RxtSource *src, RxtLines *L, size_t *i)
      * the four sets carries its own `floor.rx`) — so no single-set export
      * collides, and the refusal fires exactly where sets are merged, which
      * is where it should. */
-    for (size_t k = 0; k + 1 < src->nrows; k++)
-        if (src->rows[k].kind == RXT_DECL_TARGET &&
-            !strcmp(src->rows[k].name, prefix)) {
+    const RxtRow *mine = &src->rows[src->nrows - 1];
+    const size_t k = pcrec_names_add(&src->arena, &src->target_rows, mine->name,
+                                     strlen(mine->name), src->nrows - 1);
+    if (k != src->nrows - 1) {
             if (strcmp(src->rows[k].value, def) != 0)
                 return rxt_fail(p, RXTD_SCHEMA_CONSTRAINT, line,
                                 "definitions '%s' and '%s' (line %zu) both map "
@@ -2620,21 +2659,25 @@ static int parse_target(RxtP *p, RxtSource *src, RxtLines *L, size_t *i)
  * start. The refusal names the cycle's members, per §1.3's table. */
 static RxtRow *config_by_name(RxtSource *src, const char *name, size_t len)
 {
-    for (size_t i = 0; i < src->nrows; i++)
-        if (src->rows[i].kind == RXT_DECL_CONFIG &&
-            strlen(src->rows[i].name) == len &&
-            !strncmp(src->rows[i].name, name, len))
-            return &src->rows[i];
-    return NULL;
+    const size_t i = pcrec_names_get(&src->config_rows, name, len, NULL);
+    return i == SIZE_MAX ? NULL : &src->rows[i];
 }
 
 /* Walks a `config ... from` chain's REACHABILITY (the composition itself is
  * never materialised, per the comment above): refuses a cycle (naming every
  * member from the closing point) or a nesting depth past RXT_FROM_NEST_MAX,
  * and refuses a `from` name that names no config declared in this file.
- * `stack[0..depth)` is the path taken so far. */
+ * `stack[0..depth)` is the path taken so far.
+ *
+ * `clean[i]` is 1 + the greatest depth at which row `i` has been walked
+ * without a refusal, 0 if never. A config reached again no deeper is not
+ * walked again: nothing under it can refuse (a clean subtree holds no cycle,
+ * and depth only fails deeper), so the first refusal is unchanged and the
+ * work is bounded by RXT_FROM_NEST_MAX walks per `from` edge. Without it two
+ * `from` names per level doubled the work at each level ([K213]). */
 static int config_walk(RxtP *p, RxtSource *src, RxtRow *r,
-                       RxtRow **stack, size_t depth)
+                       RxtRow **stack, size_t depth, size_t *clean,
+                       size_t *walks)
 {
     for (size_t d = 0; d < depth; d++) {
         if (stack[d] != r) continue;
@@ -2659,8 +2702,11 @@ static int config_walk(RxtP *p, RxtSource *src, RxtRow *r,
         return rxt_fail(p, RXTD_SCHEMA_CONSTRAINT, r->line,
                         "'config %s from' nests more than %d deep",
                         r->name, RXT_FROM_NEST_MAX);
+    const size_t at_row = (size_t)(r - src->rows);
+    if (clean[at_row] > depth) return 0;
+    ++*walks;
     stack[depth] = r;
-    if (!r->from_list) return 0;
+    if (!r->from_list) { clean[at_row] = depth + 1; return 0; }
     const char *s = r->from_list;
     while (*s) {
         s = skip_ws(s);
@@ -2672,10 +2718,12 @@ static int config_walk(RxtP *p, RxtSource *src, RxtRow *r,
                             "'config %s from' names '%.*s', which is not a "
                             "config declared in this file", r->name,
                             (int)(s - start), start);
-        if (config_walk(p, src, dep, stack, depth + 1) != 0) return -1;
+        if (config_walk(p, src, dep, stack, depth + 1, clean, walks) != 0)
+            return -1;
         s = skip_ws(s);
         if (*s == ',') s++;
     }
+    clean[at_row] = depth + 1;
     return 0;
 }
 
@@ -3371,9 +3419,9 @@ static RxtSource *parse_src(const char *path, pcrec_error *err,
                  * spellings inside this file that resolve to the SAME real
                  * path). The transitive, cross-file half of the rule is
                  * legs B and C's, over the closures they walk. */
-                for (size_t k = 0; k < src->nrows; k++) {
-                    if (src->rows[k].kind != RXT_DECL_INCLUDE) continue;
-                    if (strcmp(src->rows[k].name, rp) != 0) continue;
+                const size_t k = pcrec_names_get(&src->include_rows, rp,
+                                                 strlen(rp), NULL);
+                if (k != SIZE_MAX) {
                     rxt_fail(&p, RXTD_SCHEMA_CONSTRAINT, line,
                              "'include %s' names the same file as line "
                              "%zu's 'include %s'", v, src->rows[k].line,
@@ -3385,6 +3433,8 @@ static RxtSource *parse_src(const char *path, pcrec_error *err,
                 RxtRow *r = row_push(&p, src, RXT_DECL_INCLUDE, line);
                 r->value = arena_strdup(&src->arena, v);
                 r->name = rp;
+                pcrec_names_add(&src->arena, &src->include_rows, rp,
+                                strlen(rp), src->nrows - 1);
                 r->pin = pin;
                 r->written = written;
                 r->digest = digest;
@@ -3873,16 +3923,17 @@ static RxtSource *parse_src(const char *path, pcrec_error *err,
             /* A BLOCK'S `name` IS IN THE FILE NAMESPACE (w1_impl DECIDED
              * (7)) — not in the pattern's group namespace — so this
              * collision check is against other blocks and nothing else. */
-            for (size_t k = 0; k < src->nrows; k++)
-                if (src->rows[k].kind == RXT_DECL_PATTERN &&
-                    &src->rows[k] != block && src->rows[k].name &&
-                    !strcmp(src->rows[k].name, v)) {
-                    rxt_fail(&p, RXTD_SCHEMA_CONSTRAINT, line,
-                             "duplicate block name '%s' (already named on "
-                             "line %zu)", v, src->rows[k].line);
-                    goto fail;
-                }
-            block->name = arena_strdup(&src->arena, v);
+            const size_t at = (size_t)(block - src->rows);
+            const char *nm = arena_strdup(&src->arena, v);
+            const size_t k = pcrec_names_add(&src->arena, &src->block_rows,
+                                             nm, strlen(nm), at);
+            if (k != at) {
+                rxt_fail(&p, RXTD_SCHEMA_CONSTRAINT, line,
+                         "duplicate block name '%s' (already named on "
+                         "line %zu)", v, src->rows[k].line);
+                goto fail;
+            }
+            block->name = nm;
             continue;
         }
         if (tok_is(tok, "export")) {
@@ -3969,10 +4020,18 @@ static RxtSource *parse_src(const char *path, pcrec_error *err,
      * name a config declared later in the file, so this cannot run inline */
     {
         RxtRow *stack[RXT_FROM_NEST_MAX];
+        size_t *clean = pcrec_arena_alloc(&src->arena,
+                                          src->nrows * sizeof *clean);
+        size_t walks = 0, configs = 0;
         for (size_t i = 0; i < src->nrows; i++)
-            if (src->rows[i].kind == RXT_DECL_CONFIG &&
-                config_walk(&p, src, &src->rows[i], stack, 0) != 0)
-                goto fail;
+            if (src->rows[i].kind == RXT_DECL_CONFIG) {
+                configs++;
+                if (config_walk(&p, src, &src->rows[i], stack, 0, clean,
+                                &walks) != 0)
+                    goto fail;
+            }
+        if (configs)
+            pcrec_walk_trace("cfgfrom", (int)configs, (long long)walks);
     }
 
     /* [DD-13b.W1.1 r46sem finding 7] `target … with c1,c2` NAMES A LIST
@@ -4377,6 +4436,9 @@ typedef struct {
     const char *const  *dirs;
     size_t              ndirs;
     const char        **seen;     /* resolved paths already read          */
+    PcrecNames          seen_at;  /* those paths, indexed                 */
+    PcrecNames          def_at;   /* definition name -> index in `defs`   */
+    PcrecNames          digest_at; /* a read file's real path -> its digest */
     size_t              nseen, seencap;
     RxtDef             *defs;
     size_t              ndefs, defcap;
@@ -4416,13 +4478,17 @@ static void reach_add(Arena *a, RxtReach *g, const RxtReachEdge *e)
     g->e[g->n++] = *e;
 }
 
-/* The fragment among `s`'s kept ones (not deeper) whose real path is
- * `real`, or NULL (a cycle is never read). */
-static const RxtSource *frag_of(Arena *a, const RxtSource *s, const char *real)
+/* `s`'s kept fragments (not deeper) by real path, to their index in
+ * `s->frags`; the first wins. Built once per node, so a node with n includes
+ * resolves n paths and not n squared ([K213]). */
+static PcrecNames frags_by_real(Arena *a, const RxtSource *s)
 {
-    for (size_t i = 0; i < s->nfrags; i++)
-        if (!strcmp(reach_real(a, s->frags[i]->path), real)) return s->frags[i];
-    return NULL;
+    PcrecNames m = { 0 };
+    for (size_t i = 0; i < s->nfrags; i++) {
+        const char *real = reach_real(a, s->frags[i]->path);
+        pcrec_names_add(a, &m, real, strlen(real), i);
+    }
+    return m;
 }
 
 /* Adds `s`'s `include` edges (`s` is the node `sreal`), then each kept
@@ -4431,10 +4497,12 @@ static const RxtSource *frag_of(Arena *a, const RxtSource *s, const char *real)
 static void reach_includes(Arena *a, RxtReach *g, const RxtSource *s,
                            const char *sreal)
 {
+    const PcrecNames at = frags_by_real(a, s);
     for (size_t i = 0; i < s->nrows; i++) {
         const RxtRow *r = &s->rows[i];
         if (r->kind != RXT_DECL_INCLUDE) continue;
-        const RxtSource *f = frag_of(a, s, r->name);
+        const size_t k = pcrec_names_get(&at, r->name, strlen(r->name), NULL);
+        const RxtSource *f = k == SIZE_MAX ? NULL : s->frags[k];
         const RxtReachEdge e = { s->path, sreal, r->line, "include", r->pin,
                                  r->value, r->name, r->digest };
         reach_add(a, g, &e);
@@ -4561,14 +4629,17 @@ size_t pcrec_rxt_reach_chain(const RxtReach *g, const char *real,
 
 /* The digest of the closure file `real` (the root or a parsed kid), or NULL
  * when the closure has not read it. */
-static const char *closure_digest(RxtClosure *cl, const char *real)
+static const char *closure_digest(const RxtClosure *cl, const char *real)
 {
-    Arena *a = &cl->root->arena;
-    if (!strcmp(reach_real(a, cl->root->path), real)) return cl->root->sha256;
-    for (size_t i = 0; i < cl->root->nkids; i++)
-        if (!strcmp(reach_real(a, cl->root->kids[i]->path), real))
-            return cl->root->kids[i]->sha256;
-    return NULL;
+    const size_t v = pcrec_names_get(&cl->digest_at, real, strlen(real), NULL);
+    return v == SIZE_MAX ? NULL : (const char *)(uintptr_t)v;
+}
+
+/* Records that the closure read the file at `real`; the first read wins. */
+static void closure_read(RxtClosure *cl, const char *real, const char *digest)
+{
+    pcrec_names_add(&cl->root->arena, &cl->digest_at, real, strlen(real),
+                    (size_t)(uintptr_t)digest);
 }
 
 
@@ -4586,9 +4657,7 @@ static const char *lib_resolve(RxtClosure *cl, const char *own,
  * the comment above). */
 static int closure_seen(RxtClosure *cl, const char *path)
 {
-    for (size_t i = 0; i < cl->nseen; i++)
-        if (!strcmp(cl->seen[i], path)) return 1;
-    return 0;
+    return pcrec_names_get(&cl->seen_at, path, strlen(path), NULL) != SIZE_MAX;
 }
 
 static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath);
@@ -4619,6 +4688,7 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         cl->seen = nv; cl->seencap = nc;
     }
     cl->seen[cl->nseen++] = respath;
+    pcrec_names_add(&cl->root->arena, &cl->seen_at, respath, strlen(respath), 0);
 
     RxtP fp = *cl->p;
     fp.path = s->path;
@@ -4644,8 +4714,9 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
     for (size_t i = 0; i < s->nrows; i++) {
         const RxtRow *r = &s->rows[i];
         if (r->kind != RXT_DECL_PATTERN || !r->name) continue;
-        for (size_t k = 0; k < cl->ndefs; k++)
-            if (!strcmp(cl->defs[k].name, r->name))
+        const size_t prior = pcrec_names_add(&cl->root->arena, &cl->def_at, r->name,
+                                         strlen(r->name), cl->ndefs);
+        if (prior != cl->ndefs)
                 /* THE WORST CASE OF THE FOUR: TWO full paths under one
                  * `pcrec_error.msg`, `rxt_fail`'s own `<path>:<line>: `
                  * prefix (this file) plus `cl->defs[k].file:line` (the
@@ -4659,7 +4730,7 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
                  * `compose_dup_definition.rxt` needle exists to catch. */
                 return rxt_fail(&fp, RXTD_SCHEMA_CONSTRAINT, r->line,
                                 "'%s' dup: %s:%zu",
-                                r->name, cl->defs[k].file, cl->defs[k].line);
+                                r->name, cl->defs[prior].file, cl->defs[prior].line);
         unsigned long long f = 0;
         char badc = 0;
         if (pcrec_rxt_flags_from_letters(r->flags, &f, &badc) != 0)
@@ -4722,6 +4793,7 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         }
         cl->root->kids[cl->root->nkids++] = kid;
         le.digest = kid->sha256;
+        closure_read(cl, rreal, kid->sha256);
         reach_add(&cl->root->arena, cl->reach, &le);
         reach_includes(&cl->root->arena, cl->reach, kid, rreal);
         if (closure_walk(cl, kid, rp) != 0) return -1;
@@ -4809,12 +4881,28 @@ int pcrec_rxt_source_resolve(RxtSource *src,
         RxtReach *reach = pcrec_rxt_reach_includes(src);
         RxtClosure cl = { .p = &p, .root = src, .dirs = libdirs, .ndirs = nlib,
                           .reach = reach };
+        closure_read(&cl, reach_real(&src->arena, src->path), src->sha256);
         if (closure_walk(&cl, src, src->path) != 0) return -1;
         if (pcrec_rxt_reach_verify(reach, err) != 0) return -1;
         defs->v = cl.defs;
         defs->n = cl.ndefs;
         defs->file = src;
         defs->reach = reach;
+        /* each definition's call identifier, derived once; `last` chains the
+         * later definitions of one identifier in closure order */
+        defs->next_same = pcrec_arena_alloc(&src->arena,
+                                            cl.ndefs * sizeof *defs->next_same);
+        size_t *last = pcrec_arena_alloc(&src->arena, cl.ndefs * sizeof *last);
+        for (size_t i = 0; i < cl.ndefs; i++) {
+            const size_t len = strlen(cl.defs[i].name);
+            char *id = pcrec_arena_alloc(&src->arena, len + 1);
+            pcrec_rxt_prefix_from_name(cl.defs[i].name, id, len + 1);
+            const size_t first = pcrec_names_add(&src->arena, &defs->by_ident,
+                                                 id, len, i);
+            defs->next_same[i] = SIZE_MAX;
+            if (first != i) defs->next_same[last[first]] = i;
+            last[first] = i;
+        }
     }
 
     /* (2) WHICH ARTIFACTS. */
@@ -4880,14 +4968,9 @@ int pcrec_rxt_source_resolve(RxtSource *src,
          * naming the name AND the chain that was searched — the caller can
          * then tell "I misspelled it" from "it lives in a library and this
          * build cannot reach into one yet". */
-        const RxtRow *blk = NULL;
-        for (size_t k = 0; k < src->nrows; k++) {
-            if (src->rows[k].kind != RXT_DECL_PATTERN) continue;
-            if (src->rows[k].name && !strcmp(src->rows[k].name, tr->value)) {
-                blk = &src->rows[k];
-                break;
-            }
-        }
+        const size_t bk = pcrec_names_get(&src->block_rows, tr->value,
+                                          strlen(tr->value), NULL);
+        const RxtRow *blk = bk == SIZE_MAX ? NULL : &src->rows[bk];
         /* CONTRACT FIRST, PROSE LAST, AND THAT ORDER IS THE WHOLE POINT.
          * §1.3's table requires this refusal to name the definition AND the
          * `lib` chain searched, and `pcrec_error.msg` is a FIXED 256 bytes
