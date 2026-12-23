@@ -60,9 +60,9 @@ def arm_region(text):
     if s is None:
         return None
     # the arm dispatch's own esac: first line `            esac` (12 spaces) after s that is
-    # followed by the loop's `done`
+    # followed by run_arm's `}`
     for j in range(s, len(lines)):
-        if lines[j] == "            esac" and lines[j + 1].strip() == "done":
+        if lines[j] == "            esac" and lines[j + 1].strip() == "}":
             return s, j + 1
     return None
 
@@ -94,7 +94,7 @@ def selftest():
         ok = got == want
         print("selftest %-38s %s%s" % (name, "ok" if ok else "FAIL", "" if ok else "  got %r want %r" % (got, want)))
         bad += not ok
-    arm = 'case "$suite" in\n    x)\n        %s\n        ;;\n            esac\n        done\n'
+    arm = 'case "$suite" in\n    x)\n        %s\n        ;;\n            esac\n        }\n'
     chk("bounded bash arm green",
         check(arm % 'PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/x/run_x.sh" > "$work/x.log" 2>&1', "matrix")[1], [])
     chk("unbounded bash arm RED",
