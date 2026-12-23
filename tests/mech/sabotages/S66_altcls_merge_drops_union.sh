@@ -5,7 +5,7 @@
 # rule M; docs/design/alt_normal_form.md §3.2-§3.3) rests on the folded
 # position holding the UNION of the branches it replaced: `b|c` -> `[bc]`
 # accepts exactly what `b|c` accepted because the class holds BOTH bytes.
-# This sabotage removes the union at the fold (`anf_merge`'s one line), so the
+# This sabotage removes the union at the fold (`anf_fold`'s one line), so the
 # head branch keeps its own set and every folded branch's members are
 # silently dropped.
 #
@@ -23,11 +23,12 @@ SAB_SUITES="altdiff harness"
 SAB_DESC="the union in the alternation owner's rule M fold is removed, so a folded position keeps only its HEAD branch's set -- 'b|c' silently compiles to '[b]' and the 'c' alternative is deleted from the language entirely"
 SAB_DOC_FIGURE="docs/design/alt_normal_form.md §3.2-§3.3 (rule M: the folded position is the union); src/opt/altnf.c anf_merge; docs/dev/plan.md's [OPT-ALTCLS] row. Header rewritten by lane altfix (review r5 altcode CHK-5): it described the deleted altcls stage 1."
 SAB_COUNT=1
-# RE-ANCHORED twice: [RUN-POS-SET] stage 2b (lane altbuild) moved the merge
+# RE-ANCHORED three times: [RUN-POS-SET] stage 2b (lane altbuild) moved the merge
 # from altcls's deleted stage 1 into the owner; lane altfix (EMIT-3) routed
-# the fold through `anf_cls_fold`, which records the branches it stands for.
+# the fold through one function, which records the branches it stands for;
+# lane classfold (K211) made that `anf_fold`, on one growing set.
 # What it plants is unchanged.
-SAB_BEFORE='            b[into].pos[p] = anf_cls_fold(cx, b[into].pos[p], b[j].pos[p]);
+SAB_BEFORE='    pcrec_cpset_add_set(&g->set, j->cl[p]->iv, j->cl[p]->n);
 '
-SAB_AFTER='            (void)0;   /* SABOTAGE S66: the fold keeps the head set only */
+SAB_AFTER='    (void)0;   /* SABOTAGE S66: the fold keeps the head set only */
 '

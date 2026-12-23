@@ -230,6 +230,9 @@ that live here because an error in them is silent (wrong answers, no warning).
   classes share one record per call (`AnfCls`, a tree on the hash's bits), so
   branches compare by pointer (K203); a branch a fold made equal to an earlier one
   is dropped where they meet, or they would be compared whole in every sweep.
+  A class a fold widens is ONE growing set (`AnfGrow`), hashed once at the end of
+  a pass and published to its node once at the end of the merge (K211); an
+  alternation's head is united in halves. Rows S5022-S5025, S5028.
 - callgraph.c — [DD-14] THE CALL GRAPH: which groups are called, what they reach;
   sole writer of `.body`; one loop `cg_loop` (SCCs): `minw`, `cwmax`, the group
   table (`pcrec_group_table`); publishes `nonnullable` off `minw` ([K69],

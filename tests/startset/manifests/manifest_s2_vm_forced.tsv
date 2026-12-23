@@ -5601,3 +5601,6 @@ tests/recursion/k210.rxt:159	--features recursion,atomic-groups	28612b296228283f
 tests/recursion/k210.rxt:174	--features recursion	28612b29627c63283f31297c64283f522961
 # pinregen (2026-12-22): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/possessify/k206.rxt:112	--features assertions,lookaround	622b283f3a5c427c283f3c3d782929627c287a29612b283f3a283f3c3d78297c5c422961
+# pinregen lane classfold (2026-12-22): +2 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/altcls/altnf_rules.rxt:298		3279647c3479647c5b32345d79677c36795b64675d7c5b3234365d79617c5b3234365d795b63655d7c5b31335d78617c5b31335d785b63655d7c3178627c337862
+tests/altcls/altnf_rules.rxt:306		3279647c3479647c5b32345d79687c5b36385d795b64685d7c5b313335375d78617c5b313335375d785b63655d7c3178677c5b3335375d78677c5b31335d78627c3578627c5b3133355d78697c37785b62695d7c5b323436385d795b61635d7c5b32365d79657c5b34385d7965

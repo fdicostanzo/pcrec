@@ -1851,18 +1851,25 @@ static void vm_cls_respell(Vm *v)
     pcrec_vm_stmt_respell(v->sb, needle, from, to, v->ntabrd);
 }
 
-/* How many times the finished program reads class `ci`'s table: the
+/* How many times the finished program reads each class's table, by class: the
  * occurrences of its bitmap read's opening in the body, the text
  * `vm_cls_respell` re-spells — each one a call a kit matcher would be
  * inlined at. (`tabrd` records distinct (class, byte) PAIRS, so two span
- * loops on the same cursor expression are one record and two calls.) */
-static int vm_cls_reads(Vm *v, int ci)
+ * loops on the same cursor expression are one record and two calls.) One
+ * search of the body counts them all; a search for each class read the body
+ * once a class. */
+static const int *vm_cls_reads(Vm *v)
 {
-    const char *needle = vm_rolef(v, "(%s_class_bitmap%d[", v->p, ci);
+    int *reads = pcrec_arena_alloc(&v->cx->arena, (size_t)(v->ncls ? v->ncls : 1) * sizeof *reads);
+    const char *needle = vm_rolef(v, "(%s_class_bitmap", v->p);
     const char *q = pcrec_vm_stmt_text(v->sb);
-    int n = 0;
-    while ((q = strstr(q, needle)) != NULL) { n++; q++; }
-    return n;
+    while ((q = strstr(q, needle)) != NULL) {
+        char *end;
+        q += strlen(needle);
+        long ci = strtol(q, &end, 10);
+        if (end != q && *end == '[' && ci >= 0 && ci < v->ncls) reads[ci]++;
+    }
+    return reads;
 }
 
 /* [OPT-CLSPACK] THE TABLE SELECTION (clskit.c `TAB_ROWS`, D131 item 6),
@@ -1901,6 +1908,7 @@ static void vm_cls_tables(Vm *v)
     pcrec_clskit_select_tables(&cx->arena, sets, nivs, n, cx->opt->tune, CLSS_VM,
                                pcrec_clskit_tabdeny_of(cx->opt->flags), &v->clstab);
     bool respell = false;
+    const int *reads = n ? vm_cls_reads(v) : NULL;
     for (int i = 0; i < v->ncls; i++) {
         if (v->clsatom[i] < 0) continue;
         /* The class's form again, now priced at the number of times the
@@ -1908,7 +1916,7 @@ static void vm_cls_tables(Vm *v)
          * (clskit.c's `byte-kit` predicate, D139 item 1). */
         ClsKit k = v->clsch[i].kit;
         ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(cx)),
-                           &k, CLSS_VM, vm_cls_reads(v, i) };
+                           &k, CLSS_VM, reads[i] };
         pcrec_clskit_select(&cx->arena, k.iv, k.n, &in, &v->clsch[i]);
         if (v->clstab.form == CLST_ATOM)             v->clsrd[i] = VCR_ATOM;
         else if (pcrec_clskit_test(&v->clsch[i]) == CLS_TEST_KIT) v->clsrd[i] = VCR_KIT;

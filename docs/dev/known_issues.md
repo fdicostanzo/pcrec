@@ -134,17 +134,35 @@ REPRO: a `.rxt` source with n definitions, each naming the one before: n = 400 /
 
 CLASS: K206's and K210's (work repeated for what was already known): `rc_derived_id` is called for every definition at every lookup (src/, rxt_compose.c). FIX SHAPE: not looked at; one name-to-definition map kept through the resolution is the first candidate.
 
-## K212 — OPEN (found by review r297, F10, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: several hundred different large classes
+## K212 — FIXED 2026-12-22 on lanes classfold and posmass (found by review r297, F10; no plan row: a bug, D203) — SLOW COMPILE: several hundred different large classes
 
-REPRO: 500 alternatives of the form `[\p{L}<c>]`, `--features all -e utf8 --engine=vm`, size limits lifted: 18.3 s; 1,000 take 48 s, over half of it in `pcrec_clskit_partition` by the critic's profile. The same before and after lane eqclass.
+REPRO: 500 alternatives of the form `[\p{L}<c>]`, `--features all -e utf8 --engine=vm`, size limits lifted: 18.3 s; 1,000 take 48 s. With one tail those alternatives fold to one class (0.3 s today); a tail of its own for each alternative, or a concatenation, keeps the classes apart.
 
-CLASS: K198's (work no limit sees); the default size limits stop most such patterns, but only after the work. FIX SHAPE: not looked at.
+MECHANISM, profiled (40 classes, instructions): 53% in `pcrec_clskit_partition` (src/gen/clskit.c), 44% in the ranking of the necessary run (src/facts/req.c, src/core/findings.c). Both are linear in the number of classes, with a large constant for each. The kit tries every section of at most 64 consecutive intervals; to price one as a page table it read all its intervals and compared every pair of page masks.
 
-## K211 — OPEN (found by main while landing K160's fix, 2026-12-22; no plan row: a bug, D203) — MEMORY: folding n single-character alternatives keeps n copies of the growing class
+CLASS: K198's (work no limit sees), and work repeated for what the step before already knew.
 
-REPRO: n alternatives of distinct 4-byte characters two code points apart, `-e utf8`: 108 / 384 / 1,443 MB peak at n = 4,000 / 8,000 / 16,000, x3.8 per doubling, in 0.16 / 0.22 / 0.57 s; all three compile.
+**Fixed.** The kit prices a section from the one before it: one interval added, the page masks in a small hash table (`PageWalk`). Partition: 10.39 G to 0.90 G instructions. The ranking half is lane posmass's ([FACTS-POSMASS]). 500 / 1,000 alternatives with both and main's linear class builder: 3.6 / 7.4 s, x2.0 per doubling (17.3 s at 500 before). No emitted byte moves.
 
-MECHANISM: `anf_cls_fold` (src/opt/altnf.c) makes a new class node per fold, and each union copies the whole interval list into the compile's arena; only the last is kept. CLASS: K197's (every step builds what only the end needs). FIX SHAPE, to be checked: a folded position keeps one growing set and publishes its node once, when the call ends; lane eqclass (K203) gives each class a record, so build on that. Its union work is also outside `PCREC_MAX_ALTNF_WORK`.
+WHAT BOUNDS IT NOW: 64 sections an interval in each distinct class, each one step of the page walk, a fixed number of leaf offers, and a cube test only for a section that spans at most 256. Nothing compares a class with every other here. What is left is about 67 M instructions a class for 11 KB of emitted text a class.
+
+Checks: tests/resource section 1j (`clskit`, a count of steps against the interval count, no clock); sabotage S5026, S5027.
+
+SIBLINGS, a reader that goes through every class for every class. Fixed: `vm_cls_tables` (src/gen/emit_vm.c) searched the whole body text once per class; one search now counts them all (8,000 / 16,000 one-byte classes: 1.4 / 5.3 s to 0.5 / 1.8 s). Not fixed: `pcrec_vm_stmt_respell` reads every recorded class read for every class, the quadratic term left in those figures; `vm_cls` and `vm_wcls` find an equal class by a linear search (16,000 wide classes: 2.9 s in all, the search a tenth of it at 4,000).
+
+## K211 — FIXED 2026-12-22 (lane classfold; found by main while landing K160's fix; no plan row: a bug, D203) — MEMORY: folding n single-character alternatives keeps n copies of the growing class
+
+REPRO: n alternatives of distinct 4-byte characters two code points apart, `-e utf8`: 108 / 384 / 1,443 MB peak at n = 4,000 / 8,000 / 16,000, x3.8 per doubling.
+
+MECHANISM: rule M's fold (src/opt/altnf.c) made a new class node each time and copied the whole interval list into the compile's arena; only the last was kept.
+
+CLASS: K197's (every step builds what only the end needs).
+
+**Fixed.** A folded position keeps one growing set (`AnfGrow`) and its node gets the list once, when the merge ends. The class is hashed, and gets its K203 record back, once at the end of each pass; a record whose list grows on is retired first, and a list that another position's record took over is copied. n = 4,000 / 8,000 / 16,000 with main's class builder: 13 / 19 / 30 MB. No emitted byte moves. The union work is still not charged to `PCREC_MAX_ALTNF_WORK`: a fold is a search and a move of the list's tail, not a copy.
+
+Checks: tests/resource section 1g (`letters`: hash work and copied intervals counted, and 16,000 under 128 MB); tests/altcls/altnf_rules.rxt, the two K211 blocks; sabotage S5022-S5025.
+
+SIBLING, fixed: the head of an alternation (`anf_alt_head`) was united branch by branch and kept every partial union; it is now united in halves, n log n (4,000 branches: 547 to 373 MB, most of the rest emitted text; section 1g `heads`, S5028).
 
 ## K210 — FIXED 2026-12-22 (lane possquad) (found by review r294, F15, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: a chain of n subroutine calls costs n squared in the first-set fold
 

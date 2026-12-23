@@ -1621,6 +1621,17 @@ echo
 #            meet: about 2 N positions in all. Kept, they meet at every position
 #            of every sweep, over 50 N^2 beside this cascade (S4983).
 #   bucket   again: the records a lookup walks past, about 7 (S4981: a chain).
+#   letters  K211. N one-letter branches two code points apart fold into one class
+#            of N intervals. `classeq`: each letter hashed and confirmed, the
+#            class hashed once, 3 N; N^2 when every fold hashes it (S5023).
+#            `classfold`: the intervals the folds copied, N, which counts what
+#            anf_grow and anf_fold say they copy and nothing else. So the class
+#            is compiled at 16,000 under a memory ceiling too: 30 MB, and 1,443
+#            when a fold copies the list (S5022).
+#   heads    an alternation of N branches that cannot fold stands between two that
+#            can, so its head is asked for: `headjoin`, the intervals of the
+#            unions, N log2 N; N^2 / 2 when the branches are united one by one
+#            (S5028).
 #   clash    two classes with one 64-bit hash, the second N times over: each
 #            lookup of it reads the first one's list in vain and is charged for
 #            that. The work of two sizes is compared, which leaves out what does
@@ -1636,6 +1647,7 @@ echo
 # ---------------------------------------------------------------------------
 ALTNF_CPU="${ALTNF_CPU:-4}"
 ALTNF_MEM="${ALTNF_MEM:-320m}"
+ALTNF_LETTERS_MEM="${ALTNF_LETTERS_MEM:-128m}"
 echo "== [K197]/[K198] THE ALTERNATION OWNER'S COST (CPU budget ${ALTNF_CPU}s, memory $ALTNF_MEM per compile) =="
 altnf_pat() {   # $1 kind, $2 N: the pattern on stdout
     if [ "$1" = bucket ]; then "$TIMEOUT_BIN" 60 "$WORKDIR/altnf_bucket" "$2" 62000; return; fi
@@ -1708,6 +1720,10 @@ elif kind == "cube":
     b = cascade(300) + [x for w in itertools.product("ac", repeat=5) for x in ("[02468:<>@BDFHJLNPRTVXZ`bdfhjlnprtvxz|~]" * n + "".join(w), "[a-z]*")]
 elif kind == "dup":
     b = cascade(100) + ["Q" * n + "x", "Q" * n + "y", "Q*", "Q" * n + "[xy]"]
+elif kind == "letters":
+    b = [chr(0x20000 + 2 * i) for i in range(n)]
+elif kind == "heads":
+    b = ["az", "(?:" + "|".join(chr(0x20000 + 2 * i) + "x*" + chr(0x30000 + i) for i in range(n)) + ")y", "bz"]
 elif kind == "clash":
     b = ["[\u4e6b-\u4e6d\u5fd4]" + "[\u4e6b-\u4e6c\u5fd6-\U00057abb]" * n, "z"]
 elif kind == "front":
@@ -1791,8 +1807,8 @@ altnf_walk() {   # $1 kind, $2 N (or $3, a .rxt file): compiles it and keeps the
     if [ -n "${3:-}" ]; then cp "$3" "$f.rxt"; else altnf_rxt "$1" "$2" > "$f.rxt"; fi
     PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm -p rx -o "$f.c" "$f.rxt" > "$f.log" 2>&1   # [K37]
 }
-altnf_steps() {   # $1 kind, $2 N, $3 walk: the steps of the first record, which is the outermost alternation's; -1 when there is none
-    awk -F'\t' -v w="$3" '$1 == "WALKWORK" && $2 == w { sub(/^steps=/, "", $4); print $4; f = 1; exit } END { if (!f) print -1 }' "$WORKDIR/altnf.$1.$2.log"
+altnf_steps() {   # $1 kind, $2 N, $3 walk: the steps of the first record, which is the outermost alternation's, or with PICK=max the most a record shows (an alternation in a branch prints first); -1 when there is none
+    awk -F'\t' -v w="$3" -v pick="${PICK:-first}" '$1 == "WALKWORK" && $2 == w { sub(/^steps=/, "", $4); if (!f || (pick == "max" && $4 + 0 > m)) m = $4 + 0; f = 1 } END { if (f) printf "%d\n", m; else print -1 }' "$WORKDIR/altnf.$1.$2.log"
 }
 altnf_within() {   # $1 kind, $2 N, $3 walk, $4 floor, $5 ceiling (both from the pattern), $6 what over the ceiling means
     local s; s="$(altnf_steps "$1" "$2" "$3")"
@@ -1810,6 +1826,19 @@ for n in 2000 4000; do
     altnf_walk dup $n
     altnf_within dup $n branchcmp $((2 * n)) $((4 * n)) "a branch that a fold made equal to an earlier one is kept, and compared whole at every position (review r297 F2)"
 done
+altnf_walk letters 4000
+altnf_within letters 4000 classeq $((2 * 4000)) $((4 * 4000)) "a class is hashed at every fold that widens it, not once a pass (K211)"
+altnf_within letters 4000 classfold $((4000 - 1)) $((2 * 4000)) "a fold copies the list of the class it widens (K211)"
+altnf_walk heads 2000
+PICK=max altnf_within heads 2000 headjoin 2000 $((2 * 11 * 2000)) "an alternation's head keeps a copy of the growing class for each branch (K211)"
+altnf_rxt letters 16000 > "$WORKDIR/altnf.letters.rxt"
+"$ROOT_DIR/scripts/watchdog" -l "altnf letters 16000" -s "$K7_SECS" -c "$K7_CPU" -m "$ALTNF_LETTERS_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 -p rx -o "$WORKDIR/altnf.letters.c" "$WORKDIR/altnf.letters.rxt" >/dev/null 2>&1   # [K37]
+rc=$?
+case $rc in
+    0)   ok "[ALTNF] letters 16000 compiles in $ALTNF_LETTERS_MEM" ;;
+    122) bad "[ALTNF] letters 16000 EXCEEDED $ALTNF_LETTERS_MEM of memory: every fold keeps a copy of the class it widens (K211)" ;;
+    *)   bad "[ALTNF] letters 16000 does not compile (rc $rc)" ;;
+esac
 altnf_walk bucket 8190
 altnf_within bucket 8190 classfind $((8190 + 62000)) $((16 * (8190 + 62000))) "a lookup walks past the records of other hashes (review r297 F5)"
 altnf_walk clash 1024; altnf_walk clash 4096
@@ -1952,6 +1981,38 @@ subset_keeps chain 640
 subset_keeps bits8 3900
 subset_keeps bits7 5600
 subset_keeps bits8 5600 --engine=dfa
+
+echo
+
+# ---------------------------------------------------------------------------
+# Section 1j — K212: THE CLASS KIT PRICES A SECTION BY A STEP FROM THE LAST ONE
+# (src/gen/clskit.c pcrec_clskit_partition).
+#
+# The kit tries every section of at most 64 consecutive intervals of a class. To
+# price one as a page table it read all the section's intervals and compared
+# every pair of its page masks; it now adds one interval to the section before
+# it. The `clskit` record counts intervals and hash slots read. The witness is
+# one class of N intervals, two a page, every page's mask another. Computed from
+# N: 64 sections an interval, so at least 64 (N - 64) steps, and at most 6 a
+# section (one interval, two masks made final, the first page's looked up, some
+# slots walked past). Measured 2.6. S5026 (a section read whole again), S5027
+# (every mask in one slot).
+# ---------------------------------------------------------------------------
+echo "== [K212] THE CLASS KIT'S OWN WORK (intervals and slots read, no clock) =="
+for n in 1000 2000; do
+    f="$WORKDIR/clskit.$n"
+    python3 -I -c 'import sys
+n = int(sys.argv[1]); o = []
+for q in range(n // 2):
+    i, j = 2 * (q % 31), 2 * (q // 31)
+    o += [0x20000 + 64 * q + x for x in (sorted((i, j)) if i != j else (i, 62))]
+sys.stdout.buffer.write(("pattern [" + "".join(map(chr, o)) + "]\n").encode())' "$n" > "$f.rxt"
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "clskit $n" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm -p rx -o "$f.c" "$f.rxt" > "$f.log" 2>&1   # [K37]
+    s="$(awk -F'\t' -v n="n=$n" '$1 == "WALKWORK" && $2 == "clskit" && $3 == n { sub(/^steps=/, "", $4); print $4; f = 1; exit } END { if (!f) print -1 }' "$f.log")"
+    if [ "$s" -lt $((64 * (n - 64))) ]; then bad "[CLSKIT] a class of $n intervals: $s steps, expected at least $((64 * (n - 64))) - the witness stopped reaching the page price"
+    elif [ "$s" -gt $((6 * 64 * n)) ]; then bad "[CLSKIT] a class of $n intervals: $s steps, over $((6 * 64 * n)) - each section reads all its intervals again (K212)"
+    else ok "[CLSKIT] a class of $n intervals is sectioned in $s steps, inside $((64 * (n - 64))) to $((6 * 64 * n))"; fi
+done
 
 echo
 

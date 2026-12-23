@@ -4832,3 +4832,4 @@ never edited afterwards.
 - `bool7a_report.md` — [CHECKERS] U7a: the five answer-identical refactors before the exact-span row, and a check of every decline refusal text (S4924-S4926).
 - `bool7b_report.md` — [CHECKERS] U7b: the optional package `bool-ops`, the node `A_BOOL`, every non-size refusal of `A & B` / `A & ~B`; no program with an `&` compiles yet (S4927-S4929, S4941-S4954).
 - `eqclass_report.md`, `eqclassfix_report.md` — K203: equal classes of a merge call share one record, and review r297's fixes: the records in a tree, a branch a fold made equal is dropped, counts against the pattern (S4934-S4937, S4981-S4984).
+- `classfold_report.md` — K211 and K212: a folded class is one growing set published once, the class kit prices a section by a step from the last (S5022-S5028).

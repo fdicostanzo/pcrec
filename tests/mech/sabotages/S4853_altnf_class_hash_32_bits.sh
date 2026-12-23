@@ -14,5 +14,5 @@ SAB_DESC='a class hash has 32 bits'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4853."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return h ^ (AnfKey)a->u.cls.n;'
-SAB_AFTER='    return (h ^ (AnfKey)a->u.cls.n) & 0xffffffffu;   /* SABOTAGE S4853 */'
+SAB_BEFORE='    return h ^ (AnfKey)n;'
+SAB_AFTER='    return (h ^ (AnfKey)n) & 0xffffffffu;   /* SABOTAGE S4853 */'
