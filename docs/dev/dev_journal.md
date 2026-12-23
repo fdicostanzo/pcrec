@@ -29494,3 +29494,8 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 
 - The owner: "encoding-check: yes". [K50-DD12AI-MANIFEST] may start; lane k50harvest after K230's lane.
 - CORRECTION: I gave him `b\z` as the example of a legitimate byte/utf8 difference (the end window). He asked whether that is not a reverse DFA from the end. It is, under both encodings (`RX_DFA_SCAN "rev-end"`, `RX_END_WINDOW "none"`). The example came from a report of 2026-09-25, before [OPT-REVEND]. LESSON: compile the example before showing it.
+
+### 2026-12-23 15:17, session 163: U7e delivered; the analyzer fix starts
+
+- lane/bool7e dfb7b612c (accepted by main's reading and a run of the five guide examples): spec pages, a guide chapter, `--explain '&'` and `'~'`. Not landed: r316 (one critic, sized down), its cloud test, and the owner's last word on the spelling (`amp-tilde-final`).
+- Lane anafix (sonnet, S5241-S5243): K230 and a guide section on analyses.
