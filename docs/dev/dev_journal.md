@@ -29426,3 +29426,11 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 
 - Review r307: the fix is right; main's test was not (sizes chosen with `-o -`, run with `-o FILE`: one size of six failed the old compiler). Now 12 of 12.
 - The sanitizer build that moves a builder's text found an older read of freed memory in tests/bool_ops/resolver_check.c (292a61204; test code only), and broke the anchored diff: the first form, every append up to 64 KB, used 592 MB on two e-mail grammars, over the 512 MB guard, which the check printed as "REFUSED" with no pattern. Three wrong guesses (a real refusal, a random failure, a time-out) before the check's own call was repeated with its stderr kept. Repeat the failing call FIRST. Now 1/128 steps past 16 KB: 76 MB, four of four small patterns still show the old bug.
+
+### 2026-12-23 06:14, session 163: the combined landing (lane/landstack4), slowwalks delivered, U7d started
+
+- LANDED on main as e073a6538: twelve bugs closed (K161, K165, K206, K207, K210 to K214, K217, K218, K221) and the memory of U7c's machines. Merged one branch at a time; 0 of 18,963 compiles moved between the last lane's tip and the merged tree. Stackfix's K219 became K222 (two bugs had one number); R-59 asks the kit for an answer that says "out of memory".
+- The sanitizer run was red twice, both on limits, no wrong answer: span_check's pins take 42 s sanitized against a 60 s bound on a slower runner, and two compiles of 66 MB took 624 MB with K221's poison against the 512 MB guard. Guard 1 GB in asan/san runs only (`ASAN_RUNMEM`), bound 300 s.
+- LESSON: a cheaper poison step (1/16 of growth) looked right on memory and no longer caught K221 on any small pattern. A change to a detector is judged first by the planted bug it must still catch.
+- lane/slowwalks delivered (K215, K216, K220 fixed; K219 half, the rest in src/gen/emit_vm.c after bool7d); review r308 running. lane/bool7d builds U7d.
+- NEXT: r308's rulings and the slowwalks landing; bool7d; KEEP waits for the owner (tiny-loss).
