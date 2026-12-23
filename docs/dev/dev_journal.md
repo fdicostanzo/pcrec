@@ -29524,3 +29524,10 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 
 - lane/anafix2 ceece7232 closes K230's class (every analyzer form with rc 0 loads, 39 forms under both encodings, or --help names the exception) and K231. A part now names its whole file, so `--merge` finds a missing, doubled or foreign part. The name rule is one header, shared/ks_name.h. Shards buy no speed on a frequency count (the digest dominates).
 - oom2's local mech run (18 rows, 15 minutes each, box lock held) was stopped by main; five jobs had waited behind it. The rows go to the cloud. LESSON: a lane's mech rows beyond three belong in the cloud from the start; BOILERPLATE should say so.
+
+### 2026-12-23 16:45, session 163: 0.1.1-beta published; landing branch 7 in the cloud
+
+- Owner, 16:42: "publish 0.1.1-beta and push, etc as described". Tag v0.1.1-beta at 9b05d9fb4 (branch lane/beta011, never merged into main), GitHub pre-release, checked from a fresh clone. r315 filed. The review caught a false sentence in our own release text ("we saw no wrong answer"): LESSON: "no wrong answer seen" is a claim about the runs made; a plain -O2 run of the FAULTY release on patterns that hold the fault was missing.
+- lane/landstack7 11989be4e = bool7e (with r316's fixes) + anafix2 + K232; 0 movers in 8,337 patterns; seven cloud runs.
+- K232: the cloud ubsan run of anafix2 found a sort of a null list in the compiler since 9555ab6ff (12-21). LESSON: a landing that touches src/ gets ubsan and asan cloud runs with its test run, not only when the lane's own work is about memory.
+- Lane k50harvest started; bool7efix accepted.
