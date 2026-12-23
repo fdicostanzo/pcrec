@@ -516,7 +516,9 @@ void *pcrec_arena_alloc(Arena *a, size_t sz);   /* zeroed, 16-aligned; never NUL
  * heap block) runs its allocations in here too, whoever owns `a`: on false it
  * frees what it holds and passes the failure on with `pcrec_arena_nomem`.
  * Whatever `body` holds that `a` does not is reachable from `ud`, or it leaks.
- * `body` does not leave by any other jump. */
+ * `body` does not leave by any other jump, but for a refusal through the
+ * compile that owns `a`: its frame restores the landing (frame.c), and what
+ * the caller holds must then be the compile's. */
 bool  pcrec_arena_run(Arena *a, void (*body)(void *ud), void *ud);
 /* What a failed allocation on `a` does: to its innermost landing, else its
  * compile's out-of-memory refusal. Also for a failure that is not `a`'s own
@@ -5920,6 +5922,7 @@ typedef enum { PCREC_EXIT_FAIL, PCREC_EXIT_DECLINE, PCREC_EXIT_N } PcrecExit;
 enum {
     PCREC_UNWIND_ARENA_TOP,   /* the arena's top (DECLINE frames; unwound last) */
     PCREC_UNWIND_SCOPES,      /* the arena's open scopes (`Arena.open`) */
+    PCREC_UNWIND_LAND,        /* the arena's landing (`Arena.land`) */
     PCREC_UNWIND_OPT,         /* `Ctx.opt`, swapped around a world's fill */
     PCREC_UNWIND_BUILD_SITE,  /* `Ctx.build_site`, set around a DFA build */
     PCREC_UNWIND_FACTS_QUIET, /* `PatFacts.quiet`, raised around a quiet walk */
@@ -10885,7 +10888,7 @@ char *pcrec_emit_support(void);
  * emit. Returns 0, or -1 with `err` filled. The only caller is the CLI until
  * [IFACE-PUSH] gives the template a library entry; there is no `Ctx` on this
  * path, so a detached `StrBuf` that runs out of memory is a diagnosed refusal
- * (K99) and a detached `Arena` still aborts. */
+ * (K99), and one from its arena goes to `subst_body`'s landing (K226). */
 int pcrec_subst_compile(const char *tmpl, size_t len, const PcrecSubstOptions *o,
                         pcrec_output *out, pcrec_error *err);
 /* True iff `p` is a prefix `pcrec_compile` accepts (a C identifier within

@@ -399,7 +399,7 @@ void pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used)
 
 /* Releases the arena's whole registry (open scopes, their entries and the
  * holds, newest first), then frees every block, and resets it to empty but
- * for `cx` and `child`; the arena's one teardown, called on both the success
+ * for `cx`, `child` and `land`; the arena's one teardown, called on both the success
  * path and every longjmp'd refusal. */
 void pcrec_arena_free(Arena *a)
 {

@@ -3315,12 +3315,13 @@ larger.
   returns success with a degraded artifact: an allocation failure on a
   non-final internal attempt (the size-term ladder, an `--engine=auto` DFA
   overflow retry, a size-cap retry rung, the extra attempt a refusal makes to
-  learn its advice) is reported as `-1` with `err.msg == "out of memory"`,
+  learn its advice) is reported as `-1` with a message that says "out of memory",
   never absorbed by a later attempt and never told as a size refusal (K60,
   D109); an internal error in such an attempt is reported the same way, in its
   own words (one gap: an allocation that fails inside the search-code kit reads
   as an internal error, K222); a part of a compound artifact that runs out of
-  memory is reported the same way, never answered by the plain form; and the emitted DFA state legend's scratch
+  memory, or that meets an internal error, refuses the whole compile the same
+  way, never answered by the plain form; and the emitted DFA state legend's scratch
   storage lives in the compile's arena, so a failure there is an ordinary
   refusal (K60, D105). Measured: `make alloc`'s witnesses W1 to W4, W6 and W9
   absorb 0 forced failures. The DFA structural invariants refuse through
@@ -3329,8 +3330,10 @@ larger.
   built is refused. An arena that belongs to no compile (an analysis file being
   read, a substitution template, a listing) does not abort either: its owner
   refuses what was being built, with a message, and frees it. A file or
-  directory that cannot be read for want of memory is reported as out of
-  memory, never as absent. No function of `lib/pcrec.h` leaves a block
+  directory that cannot be looked up, listed or read for want of memory is
+  reported as out of memory, never as absent, so the search does not go on to
+  another file of the same name; where a `.rxt` file was being read, the
+  message names that file, an `include`d one or a library included. No function of `lib/pcrec.h` leaves a block
   allocated or a file open when it fails, or changes what the next call
   answers. The emitted bytes of
   a compile that does not run out of memory do not depend on any of this.

@@ -60,8 +60,8 @@
  *       `w5_run()`; see the [W5] block above `main`
  *       (and, since K99, every trial after the loop is diagnosed too)
  *   W10 [K99] THE LISTINGS built outside a compile, the two public ones and
- *       the internal ones the CLI prints: NULL or the whole text, never a
- *       signal, never a short text; `w10_run()`. [K227] its analysis rows,
+ *       the internal ones the CLI prints: NULL with a message, never a
+ *       signal, never a text; `w10_run()`. [K227] its analysis rows,
  *       a `pcrec_compile` reading an analysis file among them, hold every
  *       NULL to a non-empty message. [K226] its rows are also what reaches
  *       every function lib/pcrec.h declares (`public_entries`), each
@@ -186,6 +186,7 @@
 #include <unistd.h>
 #include <malloc.h>
 #include <signal.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 
 /* core/internal.h (not just pcrec.h): pcrec_enabled_set_spec, the W3
@@ -492,6 +493,27 @@ int pcrec_inject_closedir_at(DIR *d, const char *file, int line)
     live_files--;
     return closedir(d);
 }
+struct dirent *pcrec_inject_readdir_at(DIR *d, const char *file, int line)
+{
+    call_n++;
+    return inject_should_fail(file, line) ? NULL : readdir(d);
+}
+int pcrec_inject_stat_at(const char *path, struct stat *st, const char *file, int line)
+{
+    call_n++;
+    return inject_should_fail(file, line) ? -1 : stat(path, st);
+}
+int pcrec_inject_lstat_at(const char *path, struct stat *st, const char *file, int line)
+{
+    call_n++;
+    return inject_should_fail(file, line) ? -1 : lstat(path, st);
+}
+
+/* The kit's own words for an allocation of its own that failed (K222). */
+static int kit_nomem(const char *site, const char *msg)
+{
+    return strstr(site, "window_ask.c") && !strncmp(msg, "internal error: the memfn kit refused", 37);
+}
 
 static int pass_n, fail_n;
 static void ok(const char *fmt, ...)
@@ -693,7 +715,7 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
          * window ask answers a failed calloc as it answers a site it cannot
          * serve, so pcrec reads a refusal and says "internal error". Keyed
          * on the failed allocation's file, so nothing else hides here. */
-        if (strstr(rep.site, "window_ask.c") && !strncmp(err.msg, "internal error: the memfn kit refused", 37))
+        if (kit_nomem(rep.site, err.msg))
             _exit(!left ? 8 : 4);
         if (show_sites) { printf("  TEXT %s N=%lld: %s\n", w->name, n, err.msg); fflush(stdout); }
         _exit(7);
@@ -1376,8 +1398,9 @@ static void w5_eol_run(void)
  * every one after it; and
  * so is each arena allocation made under a landing, which a malloc count
  * reaches only where a block happens to fill (K226). The answer is NULL (with
- * "out of memory" where the entry has a `pcrec_error`) or the whole text,
- * never a signal and never a short text; nothing stays allocated or open; and
+ * "out of memory" where the entry has a `pcrec_error`), never a signal and
+ * never a text, the whole one included: a failure that was swallowed on the
+ * way to the right answer is swallowed on the way to a wrong one too; nothing stays allocated or open; and
  * the same entry asked again answers what it always did. */
 static pcrec_error w10_err;
 static int w10_dissent;
@@ -1435,13 +1458,25 @@ static const char w10_entry[] =
 static const char w10_lib[] = "include \"g.rxt\"\n\npattern b+\nname two\nm \"b\" 0 1\n";
 static const char w10_frag_f[] = "pattern c|d\nname three\nm \"c\" 0 1\n";
 static const char w10_frag_g[] = "pattern z\nname four\nm \"z\" 0 1\n";
+/* A file that two directories of a search hold, and one that shadows a
+ * built-in table: a directory that could not be asked is not one without it. */
+static const char w10_search[] =
+    "lib \"dd.rxt\"\n\ntarget t = one\n\npattern x(?&dd)y\nname one\nfeatures all\nm \"xay\" 0 3\n";
+static const char w10_dd_a[] = "pattern a+\nname dd\nm \"a\" 0 1\n";
+static const char w10_dd_b[] = "pattern b+\nname dd\nm \"b\" 0 1\n";
 static const struct { const char *file, *text; } w10_files[] = {
+    { "s.rxt", w10_search }, { "la/dd.rxt", w10_dd_a }, { "lb/dd.rxt", w10_dd_b },
     { "incd.rxt", w10_bundle }, { "t.rxt", w10_target }, { "e.rxt", w10_entry },
     { "l.rxt", w10_lib }, { "f.rxt", w10_frag_f }, { "g.rxt", w10_frag_g },
 };
 enum { W10_NFILES = sizeof w10_files / sizeof w10_files[0] };
 static char w10_dir[400], w10_target_path[480], w10_entry_path[480];
 static const char *w10_incdirs[] = { w10_dir, NULL };
+static const char *const w10_subdirs[] = { "la", "lb", "sh" };
+enum { W10_NSUB = sizeof w10_subdirs / sizeof w10_subdirs[0] };
+static char w10_sub[W10_NSUB][480], w10_search_path[480], w10_shadow_path[500];
+static const char *w10_libdirs[] = { w10_sub[0], w10_sub[1], NULL };
+static const char *w10_shadirs[] = { w10_sub[2], NULL };
 
 static int w10_write(const char *path, const char *text)
 {
@@ -1458,6 +1493,16 @@ static int w10_fixtures(void)
     if (!mkdtemp(w10_dir)) return -1;
     snprintf(w10_target_path, sizeof w10_target_path, "%s/t.rxt", w10_dir);
     snprintf(w10_entry_path, sizeof w10_entry_path, "%s/e.rxt", w10_dir);
+    snprintf(w10_search_path, sizeof w10_search_path, "%s/s.rxt", w10_dir);
+    for (size_t i = 0; i < W10_NSUB; i++) {
+        snprintf(w10_sub[i], sizeof w10_sub[i], "%s/%s", w10_dir, w10_subdirs[i]);
+        if (mkdir(w10_sub[i], 0700)) return -1;
+    }
+    /* the bundle under the name of a built-in one */
+    static char shadow[sizeof w10_bundle];
+    snprintf(w10_shadow_path, sizeof w10_shadow_path, "%s/log.rxt", w10_sub[2]);
+    snprintf(shadow, sizeof shadow, "analysis log\n%s", strchr(w10_bundle, '\n') + 1);
+    if (w10_write(w10_shadow_path, shadow)) return -1;
     for (size_t i = 0; i < W10_NFILES; i++) {
         char path[480];
         snprintf(path, sizeof path, "%s/%s", w10_dir, w10_files[i].file);
@@ -1514,13 +1559,32 @@ static char *w10_compile_source(void)
 }
 /* the file read again by each attempt of the unroll ladder: a trial whose
  * read ran out of memory is not a factor that does not fit */
+static const char w10_nest[] = "(((((((ab|c){7}){7}){7}){7}){7}){7}){7}";
 static char *w10_compile_ladder(void)
 {
     pcrec_options o; pcrec_default_options(&o);
     o.engine = PCREC_ENGINE_VM;
     o.analysis = "incd";
     o.analysis_dirs = w10_incdirs;
-    return w10_pcrec_compile("(((((((ab|c){7}){7}){7}){7}){7}){7}){7}", &o);
+    return w10_pcrec_compile(w10_nest, &o);
+}
+/* the same of the caller's own text */
+static char *w10_ladder_source(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.engine = PCREC_ENGINE_VM;
+    o.analysis = "incd";
+    o.analysis_source = w10_bundle;
+    o.analysis_source_len = sizeof w10_bundle - 1;
+    return w10_pcrec_compile(w10_nest, &o);
+}
+/* an analysis file that shadows a built-in one */
+static char *w10_compile_shadow(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.analysis = "log";
+    o.analysis_dirs = w10_shadirs;
+    return w10_pcrec_compile("abc", &o);
 }
 /* a measurement set read from a file, and its listing */
 static char w10_set_path[600];
@@ -1530,16 +1594,24 @@ static char *w10_compile_set(void)
     o.measures = w10_set_path;
     return w10_pcrec_compile("abc", &o);
 }
+/* the same, read again by each attempt of the unroll ladder */
+static char *w10_ladder_set(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.engine = PCREC_ENGINE_VM;
+    o.measures = w10_set_path;
+    return w10_pcrec_compile(w10_nest, &o);
+}
 static char *w10_meas_set(void) { return pcrec_meas_list(w10_set_path, NULL, "canonical", &w10_err); }
 /* what a file operand runs: the entry, its fragments and its library read and
  * resolved, the target compiled with the definitions it calls */
-static char *w10_build(void)
+static char *w10_build_of(const char *path, const char *const *dirs, size_t ndirs)
 {
     RxtTarget *ts = NULL;
     size_t nt = 0;
     pcrec_output out = { 0 };
-    RxtSource *src = pcrec_rxt_source_parse(w10_entry_path, &w10_err, NULL);
-    if (src && pcrec_rxt_source_resolve(src, NULL, 0, &ts, &nt, &w10_err) == 0 && nt == 1) {
+    RxtSource *src = pcrec_rxt_source_parse(path, &w10_err, NULL);
+    if (src && pcrec_rxt_source_resolve(src, dirs, ndirs, &ts, &nt, &w10_err) == 0 && nt == 1) {
         pcrec_options o; pcrec_default_options(&o);
         o.features = "all";
         (void)pcrec_compile_defs(ts[0].pattern, &o, ts[0].defs, NULL, &out, &w10_err);
@@ -1547,6 +1619,9 @@ static char *w10_build(void)
     pcrec_rxt_source_free(src);
     return out.c_src;
 }
+static char *w10_build(void)  { return w10_build_of(w10_entry_path, NULL, 0); }
+/* a library that two `--lib-path` directories hold: the first one's is built */
+static char *w10_found(void)  { return w10_build_of(w10_search_path, w10_libdirs, 2); }
 /* `--include-block`'s graph: the fragment it names, by its real path */
 static char *w10_reach(void)
 {
@@ -1569,7 +1644,11 @@ static const W10Row w10_rows[] = {
     { "pcrec_compile with an analysis text", w10_compile_source, 1, "pcrec_compile" },
     { "pcrec_compile, an analysis file in the unroll ladder", w10_compile_ladder, 1, "pcrec_compile" },
     { "pcrec_compile with a measurement set file", w10_compile_set, 1, "pcrec_compile" },
+    { "pcrec_compile, an analysis text in the unroll ladder", w10_ladder_source, 1, "pcrec_compile" },
+    { "pcrec_compile, a measurement set file in the unroll ladder", w10_ladder_set, 1, "pcrec_compile" },
+    { "pcrec_compile, an analysis file that shadows a built-in one", w10_compile_shadow, 1, "pcrec_compile" },
     { "a file operand's build", w10_build,             1, NULL },
+    { "a build whose library two directories hold", w10_found, 1, NULL },
     { "pcrec_rxt_reach_fragments", w10_reach,          1, NULL },
     { "pcrec_limits_tsv (public)",      pcrec_limits_tsv,      0, "pcrec_limits_tsv" },
     { "pcrec_cpu_targets_tsv (public)", pcrec_cpu_targets_tsv, 0, "pcrec_cpu_targets_tsv" },
@@ -1676,7 +1755,7 @@ static const char *const w10_mode[] = { "alone", "with every later one", "under 
 /* An arena sweep of more points than this is strided down to it. */
 #define W10_ARENA_TRIALS 500
 
-/* One trial: 0 NULL, diagnosed; 1 the whole text; 2 a SHORT or different
+/* One trial: 0 NULL, diagnosed; 1 the whole text, the failure swallowed; 2 a SHORT or different
  * text; 3 NULL with no message; 4 something left allocated or open; 5 the
  * entry's next answer is another one; 7 NULL with a message that is not the
  * allocation's; 8 the same from the kit's own heap (K222); 9 an arena
@@ -1700,10 +1779,10 @@ static pid_t w10_start(const W10Row *r, W10Mode mode, long long n, const char *w
         if (t) code = strcmp(t, want) ? 2 : 1;
         else if (r->has_err && !w10_err.msg[0]) code = 3;
         else if (r->has_err && !strstr(w10_err.msg, "out of memory"))
-            code = strstr(fail_site, "window_ask.c") ? 8 : 7;
+            code = kit_nomem(fail_site, w10_err.msg) ? 8 : 7;
         pcrec_inject_free_at(t, __FILE__, __LINE__);
         if (code == 7) fprintf(stderr, "  TEXT W10 %s N=%lld: %s\n", r->name, n, w10_err.msg);
-        if (code <= 1 || code == 8) {
+        if (code == 0 || code == 8) {
             const int as_was = code;
             if (left_behind()) {
                 code = 4;
@@ -1731,6 +1810,7 @@ static int w10_end(pid_t pid)
 static const char *w10_said(int code)
 {
     return code >= 100 ? "KILLED THE PROCESS BY SIGNAL"
+         : code == 1 ? "answered whole as if nothing had failed"
          : code == 2 ? "returned a SHORT or different text as if whole"
          : code == 3 ? "returned NULL with no message"
          : code == 4 ? "left a block allocated or a file open"
@@ -1754,7 +1834,7 @@ static void w10_sweep(const W10Row *r)
         return;
     }
     live_reset();
-    long long diag = 0, whole = 0, kit = 0, wrong = 0, trials = 0;
+    long long diag = 0, kit = 0, wrong = 0, trials = 0;
     for (int m = 0; m < W10_NMODES; m++) {
         if (m == W10_REST && !w10_rest) continue;
         const long long top = m == W10_ARENA ? ka : k;
@@ -1769,7 +1849,6 @@ static void w10_sweep(const W10Row *r)
             const int code = w10_end(run[i % jobs]);
             trials++;
             if (code == 0) diag++;
-            else if (code == 1) whole++;
             else if (code == 8) kit++;
             else if (wrong++ < 8)
                 bad("W10 %s: allocation %lld of %lld (%s:%d) failed %s and the entry %s (code %d)", r->name, n, top,
@@ -1783,15 +1862,31 @@ static void w10_sweep(const W10Row *r)
     else if (wrong)
         bad("W10 %s: %lld of %lld trials misbehaved", r->name, wrong, trials);
     else
-        ok("W10 %s: %lld allocations (%lld more under a landing) failed in %lld trials: %lld diagnosed, %lld answered whole, 0 killed, nothing left behind",
-           r->name, k, ka, trials, diag, whole);
+        ok("W10 %s: %lld allocations (%lld more under a landing) failed in %lld trials: %lld diagnosed, none answered, 0 killed, nothing left behind",
+           r->name, k, ka, trials, diag);
     if (kit) printf("NOTE: W10 %s: %lld trials failed in the memfn kit's window ask and read \"internal error\" (K222)\n", r->name, kit);
+}
+
+/* A measurement set file: the first the store's own index lists. */
+static int w10_first_set(void)
+{
+    char index[600], line[400], id[64], rev[16], rel[120];
+    int got = 0;
+    tree_path(index, sizeof index, "measure_store/index.tsv");
+    FILE *f = fopen(index, "r");
+    while (f && !got && fgets(line, sizeof line, f))
+        got = line[0] != '#' && sscanf(line, "%63[^\t]\t%15[^\t]", id, rev) == 2;
+    if (f) fclose(f);
+    if (!got) return -1;
+    snprintf(rel, sizeof rel, "measure_store/%s/%s/set.tsv", id, rev);
+    tree_path(w10_set_path, sizeof w10_set_path, rel);
+    return 0;
 }
 
 static void w10_run(void)
 {
     if (w10_fixtures() != 0) { bad("W10: cannot write the fixtures under %s", w10_dir); return; }
-    tree_path(w10_set_path, sizeof w10_set_path, "measure_store/zen4-grid1/1/set.tsv");
+    if (w10_first_set() != 0) { bad("W10: measure_store/index.tsv lists no set"); return; }
     /* the `.rxt` listing's source, parsed outside the failing window */
     w10_src = pcrec_rxt_source_parse(w10_entry_path, &w10_err, NULL);
     if (!w10_src) { bad("W10: the .rxt fixture did not parse: %s", w10_err.msg); return; }
@@ -1804,6 +1899,8 @@ static void w10_run(void)
         snprintf(path, sizeof path, "%s/%s", w10_dir, w10_files[i].file);
         unlink(path);
     }
+    unlink(w10_shadow_path);
+    for (size_t i = 0; i < W10_NSUB; i++) rmdir(w10_sub[i]);
     rmdir(w10_dir);
 }
 

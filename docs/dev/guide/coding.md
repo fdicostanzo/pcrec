@@ -218,8 +218,8 @@ A walk's FRAME matters as much as its depth: `PCREC_OWN_FRAME` (`core/internal.h
 allocated from it; the caller owns nothing you did not hand back through the
 documented API. A helper that can fail takes `Ctx*` so it can diagnose — the three
 arena `strndup` helpers in `mod_backrefs.c`/`mod_named_groups.c`/`mod_recursion.c`
-are the correct shape, and `rxt_source.c`'s bare-`Arena` pair is the counterexample
-that aborts instead (L8-F4).
+are the correct shape, and one that takes a bare `Arena` (`rxt_source.c`'s pair)
+is right only inside a `pcrec_arena_run` over it (§1.1, K226).
 
 ---
 

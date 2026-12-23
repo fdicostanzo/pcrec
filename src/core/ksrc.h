@@ -50,6 +50,25 @@ typedef struct {
     char msg[256];
 } KsErr;
 
+/* IS IT THERE, OR IS THAT NOT KNOWN? The one question asked of every file call
+ * in src/ and cli/ that failed, before its failure is taken for an answer
+ * about the file: want of memory is none, and its caller refuses. The calls
+ * that do not ask are listed, each with its reason, in
+ * tests/core/file_calls_check.py. */
+typedef enum { KS_NOT_THERE, KS_THERE, KS_NOT_KNOWN } KsThere;
+
+/* The answer of the call just made: THERE when it succeeded (`ok`), else what
+ * `errno` says. A call whose failure looks like another answer (readdir's
+ * end, a short read) has `errno` zeroed before it. */
+KsThere pcrec_ks_there(bool ok);
+
+/* Does `path` name a regular file? */
+KsThere pcrec_ks_is_file(const char *path);
+
+/* `path` was not read for want of memory: the caller's own refusal
+ * (`a->nomem`, which does not return), or `err` naming the file. */
+void pcrec_ks_unread(const KsAlloc *a, const char *path, KsErr *err);
+
 /* A writer the caller supplies (a view's destination): `write` appends `n`
  * bytes and returns 0, or nonzero on failure. The parts never see the
  * caller's buffer type. */
@@ -208,7 +227,7 @@ const char *pcrec_ks_stops_text(const KsWalk *w);
 void pcrec_ks_refuse_unknown(const KsWalk *w, const char *name);
 
 /* Does `dir` hold an entry named exactly `fname`? */
-bool pcrec_ks_dir_has_exact(const char *dir, const char *fname, bool *nomem);
+KsThere pcrec_ks_dir_has_exact(const char *dir, const char *fname);
 
 /* ---- the name rule and classification -------------------------------- */
 

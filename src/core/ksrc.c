@@ -61,11 +61,25 @@ static char *ks_join(const KsAlloc *a, KsJoin j, const char *dir,
     return ks_fmt(a, "%s%s%s", dir, slash ? "/" : "", entry);
 }
 
-/* True iff `p` names an existing regular file. */
-static bool ks_path_is_file(const char *p)
+/* ---- is it there ----------------------------------------------------- */
+
+KsThere pcrec_ks_there(bool ok)
+{
+    if (ok) return KS_THERE;
+    return errno == ENOMEM ? KS_NOT_KNOWN : KS_NOT_THERE;
+}
+
+KsThere pcrec_ks_is_file(const char *path)
 {
     struct stat st;
-    return stat(p, &st) == 0 && S_ISREG(st.st_mode);
+    const KsThere t = pcrec_ks_there(stat(path, &st) == 0);
+    return t == KS_THERE && !S_ISREG(st.st_mode) ? KS_NOT_THERE : t;
+}
+
+void pcrec_ks_unread(const KsAlloc *a, const char *path, KsErr *err)
+{
+    if (a->nomem) a->nomem(a->ctx);
+    ks_fail(err, "%s: out of memory reading it", path);
 }
 
 /* ---- the name rule and classification -------------------------------- */
@@ -269,27 +283,26 @@ long pcrec_ks_tsv_col(const KsTsvSection *s, const char *name)
 
 /* An equality test over the entries, never discovery: a case-insensitive
  * filesystem would open `Log.rxt` for `log.rxt`, and this is what refuses
- * that [r2 M-S6]. `*nomem`: the directory was not read for want of memory. */
-bool pcrec_ks_dir_has_exact(const char *dir, const char *fname, bool *nomem)
+ * that [r2 M-S6]. */
+KsThere pcrec_ks_dir_has_exact(const char *dir, const char *fname)
 {
-    errno = 0;
     DIR *d = opendir(dir);
-    struct dirent *e;
-    bool hit = false;
-    *nomem = !d && errno == ENOMEM;
-    if (!d) return false;
-    while (!hit && (e = readdir(d)) != NULL)
-        hit = !strcmp(e->d_name, fname);
+    KsThere t = pcrec_ks_there(d != NULL);
+    const struct dirent *e;
+    if (!d) return t;
+    do {
+        errno = 0;                  /* its end and its failure are both NULL */
+        e = readdir(d);
+    } while (e && strcmp(e->d_name, fname) != 0);
+    t = pcrec_ks_there(e != NULL);
     closedir(d);
-    return hit;
+    return t;
 }
 
-/* `path` was not read for want of memory: the caller's own refusal, or one
- * naming the file. */
+/* `pcrec_ks_unread` as a stop's result. */
 static KsRes ks_unread(const KsWalk *w, const char *path)
 {
-    if (w->alloc->nomem) w->alloc->nomem(w->alloc->ctx);
-    ks_fail(w->err, "%s: out of memory reading it", path);
+    pcrec_ks_unread(w->alloc, path, w->err);
     return KS_RES_ERROR;
 }
 
@@ -304,17 +317,16 @@ static KsRes ks_probe_dir(const KsWalk *w, const char *dir, const char *entry,
     char *path = ks_join(w->alloc, k->join, dir, entry);
     void *doc = NULL;
     size_t nitems = 0;
-    bool nomem = false;
+    KsThere there = KS_NOT_THERE;
     switch (k->entry_match) {
-    case KS_ENTRY_EXACT:
-        if (!pcrec_ks_dir_has_exact(dir, entry, &nomem))
-            return nomem ? ks_unread(w, dir) : KS_RES_ABSENT;
-        break;
-    case KS_ENTRY_PROBE_EXISTS:
-        if (!ks_path_is_file(path)) return KS_RES_ABSENT;
-        break;
+    case KS_ENTRY_EXACT:        there = pcrec_ks_dir_has_exact(dir, entry); break;
+    case KS_ENTRY_PROBE_EXISTS: there = pcrec_ks_is_file(path); break;
     }
+    if (there == KS_NOT_KNOWN)
+        return ks_unread(w, k->entry_match == KS_ENTRY_EXACT ? dir : path);
+    if (there == KS_NOT_THERE) return KS_RES_ABSENT;
     {
+        bool nomem;
         const char *sec = pcrec_ks_derived_section(k, path, &nomem);
         if (nomem) return ks_unread(w, path);
         if (sec) {
@@ -373,7 +385,9 @@ KsRes pcrec_ks_resolve(const KsWalk *w, KsReq req, const char *ref, size_t from,
     const char *entry = ref;
     memset(hit, 0, sizeof *hit);
     if (req == KS_REQ_PATH && ref[0] == '/') {
-        if (from > 0 || !ks_path_is_file(ref)) return KS_RES_ABSENT;
+        const KsThere there = from > 0 ? KS_NOT_THERE : pcrec_ks_is_file(ref);
+        if (there == KS_NOT_KNOWN) return ks_unread(w, ref);
+        if (there == KS_NOT_THERE) return KS_RES_ABSENT;
         hit->at = KS_AT_DIRS;
         hit->path = ref;
         return KS_RES_FOUND;
@@ -497,7 +511,7 @@ const char *pcrec_ks_derived_section(const KsKind *k, const char *path, bool *no
     if (!k->derived_sections) return NULL;
     errno = 0;
     if (!(f = fopen(path, "rb"))) {
-        *nomem = errno == ENOMEM;
+        *nomem = pcrec_ks_there(false) == KS_NOT_KNOWN;
         return NULL;
     }
     while (!hit && (c = getc(f)) != EOF) {
@@ -530,7 +544,7 @@ const char *pcrec_ks_derived_section(const KsKind *k, const char *path, bool *no
         for (size_t i = 0; k->derived_sections[i]; i++)
             if (!strcmp(k->derived_sections[i], name)) hit = k->derived_sections[i];
     }
-    *nomem = !hit && ferror(f) && errno == ENOMEM;
+    *nomem = !hit && ferror(f) && pcrec_ks_there(false) == KS_NOT_KNOWN;
     fclose(f);
     return hit;
 }

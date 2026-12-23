@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/alloc_check.c|"pcrec_compile with an analysis file"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    *nomem = !d && errno == ENOMEM;'
-SAB_AFTER='    *nomem = false;   /* SABOTAGE S5215 */'
+SAB_BEFORE='    KsThere t = pcrec_ks_there(d != NULL);'
+SAB_AFTER='    KsThere t = d ? KS_THERE : KS_NOT_THERE;   /* SABOTAGE S5215 */'

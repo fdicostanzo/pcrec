@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 static int fails(const char *file, int line)
@@ -30,3 +31,6 @@ FILE *pcrec_inject_fopen_at(const char *p, const char *m, const char *f, int l) 
 int pcrec_inject_fclose_at(FILE *s, const char *f, int l) { (void)f; (void)l; return fclose(s); }
 DIR *pcrec_inject_opendir_at(const char *p, const char *f, int l) { return fails(f, l) ? NULL : opendir(p); }
 int pcrec_inject_closedir_at(DIR *d, const char *f, int l) { (void)f; (void)l; return closedir(d); }
+struct dirent *pcrec_inject_readdir_at(DIR *d, const char *f, int l) { return fails(f, l) ? NULL : readdir(d); }
+int pcrec_inject_stat_at(const char *p, struct stat *s, const char *f, int l) { return fails(f, l) ? -1 : stat(p, s); }
+int pcrec_inject_lstat_at(const char *p, struct stat *s, const char *f, int l) { return fails(f, l) ? -1 : lstat(p, s); }

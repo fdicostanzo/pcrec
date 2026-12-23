@@ -2290,20 +2290,18 @@ static int apply_target(const CliState *cli, const RxtTarget *t,
     return 0;
 }
 
-/* True iff `p` names an existing directory. */
-static int path_is_dir(const char *p)
+/* 1 when `p` names an existing path of any kind, its `stat` in `*sb`; 0 when
+ * it names none; -1, diagnosed, when that could not be learned for want of
+ * memory. */
+static int path_stat(const char *p, struct stat *sb)
 {
-    struct stat sb;
-    return stat(p, &sb) == 0 && S_ISDIR(sb.st_mode);
-}
-
-/* True iff `p` names an existing path of any kind (file, directory, …).
- * [REL-1.10] D118 item 1: a FILE OPERAND that fails this is refused BY
- * NAME, naming `--pattern` — never guessed at as a literal pattern. */
-static int path_exists(const char *p)
-{
-    struct stat sb;
-    return stat(p, &sb) == 0;
+    switch (pcrec_ks_there(stat(p, sb) == 0)) {
+    case KS_THERE:     return 1;
+    case KS_NOT_THERE: return 0;
+    case KS_NOT_KNOWN: break;
+    }
+    cli_err("%s: out of memory reading it", p);
+    return -1;
 }
 
 /* [REL-1.10] One resolved target paired with the FILE it came from.
@@ -2380,9 +2378,12 @@ static int compile_sources(const CliState *cli)
         /* [REL-1.10] D118 item 1: never a fallback to "treat it as a
          * pattern" — an operand that is not an existing file is refused BY
          * NAME, naming `--pattern`, before pcrec reads a byte of it. */
-        if (!path_exists(cli->files[fi])) {
-            cli_err("%s: not an existing file; a literal pattern "
-                    "is given with --pattern", cli->files[fi]);
+        struct stat sb;
+        const int there = path_stat(cli->files[fi], &sb);
+        if (there <= 0) {
+            if (!there)
+                cli_err("%s: not an existing file; a literal pattern "
+                        "is given with --pattern", cli->files[fi]);
             rc = 1;
             break;
         }
@@ -2472,8 +2473,13 @@ static int compile_sources(const CliState *cli)
      * which is what makes `-o out.c` on a fresh checkout behave the same
      * whether or not `out.c` exists yet. */
     int to_stdout = rc == 0 && !listing && !strcmp(cli->outpath, "-");
-    int to_dir    = rc == 0 && !listing && !to_stdout &&
-                    path_is_dir(cli->outpath);
+    int to_dir    = 0;
+    if (rc == 0 && !listing && !to_stdout) {
+        struct stat sb;
+        const int there = path_stat(cli->outpath, &sb);
+        if (there < 0) rc = 1;
+        to_dir = there > 0 && S_ISDIR(sb.st_mode);
+    }
 
     if (rc == 0 && nall > 1 && !to_dir && !listing) {
         fprintf(stderr, "pcrec: %zu targets across %zu input file%s (",
@@ -2975,10 +2981,14 @@ static int cli_include_block(CliState *st, RxtSource **keep)
 
     char *frag = strndup(v, (size_t)(colon - v));
     char *real = frag ? realpath(frag, NULL) : NULL;
+    const KsThere there = pcrec_ks_there(real != NULL);   /* `strndup`'s too */
     const RxtSource *f = real ? pcrec_rxt_frag_by_real(g, real) : NULL;
     if (!f) {
-        cli_err("--include-block: %s is not a file %s's include lines reach",
-                frag ? frag : v, st->files[0]);
+        if (there == KS_NOT_KNOWN)
+            cli_err("--include-block: out of memory finding the file of %s", v);
+        else
+            cli_err("--include-block: %s is not a file %s's include lines reach",
+                    frag, st->files[0]);
         free(frag); free(real);
         return 1;
     }

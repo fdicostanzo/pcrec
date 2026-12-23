@@ -429,7 +429,10 @@ off.
   truncated. The format is line-oriented text and NUL has no
   representation in any production today: the escaped spelling below
   refuses `\x00` on its own, separate grounds, so no production expresses
-  a NUL pattern and this refusal narrows nothing.
+  a NUL pattern and this refusal narrows nothing. **A file whose length is
+  not the size the system states for it is refused**, never read in part: one
+  that changes while it is read, and one with no fixed length (much of `/proc`
+  and `/sys`). Copy such a file first.
 - <a id="s1-5-p3"></a>[1.5¶3] `pattern-esc "<quoted>"` — **THE SECOND BLOCK STARTER.**
   It starts a block exactly as `pattern` does, and is the second and only
   other member of the block-opener set (S2). Its value is DOUBLE-QUOTED

@@ -1,4 +1,4 @@
-# S5218 -- lane oom2, 2026-12-23. K226 (the class: want of memory read as an answer about a file): `realpath` out of memory keeps the path as written, so the reach graph names other files.
+# S5218 -- lane oom2, 2026-12-23. K226 (the class: want of memory read as an answer about a file): `realpath` out of memory is taken for a path that does not resolve, so an `include` line is refused as unresolved instead of the compile for want of memory (a fixture reached through a symlinked directory would also show the reach graph naming other files).
 # Witness: tests/core/alloc_check.c, through tests/resource Section 2b.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S5218
@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/alloc_check.c|"pcrec_rxt_reach_fragments"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (!*slot && errno == ENOMEM) pcrec_arena_nomem(a);'
+SAB_BEFORE='    if (pcrec_ks_there(*slot != NULL) == KS_NOT_KNOWN) pcrec_arena_nomem(a);'
 SAB_AFTER='    /* SABOTAGE S5218 */'
