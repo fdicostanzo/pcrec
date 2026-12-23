@@ -57,8 +57,13 @@ Findings:
 
 ## Checks run
 
-CHECKS_PLACEHOLDER
+- Identity against 8700506fb with a compiler that walks again from nothing after every walk and aborts on a difference (scratch build of the final code; the last commits change comments only, `callgraph.o` disassembles the same). scripts/emit_sweep.py, eight streams: 8,198 corpus patterns and 497 composition files, 0 movers, 0 one-sided, no abort. Generated graphs (the review's generator, new seeds): 11,500 of 2 to 14 groups and 500 of 15 to 60, 0 moved, no abort. The generator sees the class: on 1,000 of them S5131 moves 271 and S5179 710.
+- New checks against wrong versions: on 8700506fb four of the six new `regions` cases fail (`own helper`, `helper of a helper`, `callers, a helper each`, `an inlined group apart`); `one shared helper` and `one large cycle` pass there, as they should, and fail under S5175 and under S5176 and S5177. k219.rxt fails under S4784, S5131, S5179 and S5180 and passes on BASE. `WALK_SAYS`: S5180.
+- Sabotage, once each through the matrix, all DETECTED: S5171 to S5178 (each by the case it names: 1 failure, S5171 2), S5179 (73 corpus cases with wrong groups, 4 differential lines), S5180 (1,291 corpus cases, 12 resource cases), and the older rows on the same code: S4784, S4785, S5126 to S5129, S5131 (now also by the corpus, 27), S5132, S5133. S4784, S4785 and S5126 were measured at 1971e6150, the rest at 063ab233e; no code moved between them.
+- rc=0: make strict, tests/recursion through the harness (2,296 cases), test-recursion (run_recursion_diff.sh), test-codegen, test-registry, test-core, test-alloc, test-resource, test-cpset-structure, test-rxtsource, test-doc-lint, test-spec-history, test-cloud-population, test-claudemd-size, tests/lookaround/run_expansion_diff.sh, scripts/m6read_check_sab_anchors.py. The axes run on k219.rxt has no undocumented refusal; its exit 1 is the population floors on one file.
+- Pins (scripts/regen_pins.py): three patterns gained, none lost; the four hand notes of d3_floor.tsv re-read. Mech shard table regenerated from measured_mech.tsv.
+- scripts/summary_lint.py --drift names two summaries (checkers_lookaround, search_kit); this lane touched neither subject.
 
 ## STATE AT HANDOFF
 
-STATE_PLACEHOLDER
+All work is committed on lane/vmreachfix. Nothing merged; main and the landing branches not touched. The rulings file was empty at every checkpoint. FOR MAIN TO RULE: the order as built starts at the targets that call nothing, which the ruling's wording does not say; without that it fails the rule on one row (Summary). Not done: a remedy for the shapes K219 lists as left. OWED: the cloud runs named in the handback message.
