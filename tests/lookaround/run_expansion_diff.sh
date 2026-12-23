@@ -624,13 +624,27 @@ cnt() { awk -F'\t' -v k="$1" '$1 == k {print $2}' "$PLAN/counts.tsv"; }
 #            q2 87/754 -> 91/802        q4 31/1106 -> 32/1115
 #            p1_patterns 353 -> 356     p2_patterns 465 -> 468
 #            p1_lookaround 266 -> 269   p2_lookaround 323 -> 326
-exp_pop="tot_blocks=569 tot_beh=13346 tot_g=104 \
-qual_blocks=356 qual_beh=11418 qual_g=50 \
-q1_blocks=87 q1_cells=0 q2_blocks=91 q2_cells=802 \
-q3_blocks=0 q3_cells=0 q4_blocks=32 q4_cells=1115 \
-q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=3 q7_cells=11 \
-p1_patterns=356 p2_patterns=468 \
-p1_identity=79 p2_identity=111 p1_lookaround=269 p2_lookaround=326"
+#
+# DELTA 8 (K224, lane revend, every literal re-read from one run of this
+# driver, 2026-12-23): `tests/assertions/dead_edge.rxt` adds 90 blocks / 373
+# behavioural cells and no capture-slot cell: 60 blocks (261 cells) qualify, 23
+# (82) are Q2's, 4 (12) Q4's and 3 (18) Q7's. Of the 60 patterns 9 are identity
+# and 51 hold a lookaround. The other counts did not move:
+#
+#            tot_blocks 569 -> 659      tot_beh 13346 -> 13719
+#            qual_blocks 356 -> 416     qual_beh 11418 -> 11679
+#            q2 91/802 -> 114/884       q4 32/1115 -> 36/1127
+#            q7 3/11 -> 6/29
+#            p1_patterns 356 -> 416     p2_patterns 468 -> 532
+#            p1_identity 79 -> 88       p2_identity 111 -> 121
+#            p1_lookaround 269 -> 320   p2_lookaround 326 -> 380
+exp_pop="tot_blocks=659 tot_beh=13719 tot_g=104 \
+qual_blocks=416 qual_beh=11679 qual_g=50 \
+q1_blocks=87 q1_cells=0 q2_blocks=114 q2_cells=884 \
+q3_blocks=0 q3_cells=0 q4_blocks=36 q4_cells=1127 \
+q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=6 q7_cells=29 \
+p1_patterns=416 p2_patterns=532 \
+p1_identity=88 p2_identity=121 p1_lookaround=320 p2_lookaround=380"
 pop_bad=0
 for kv in $exp_pop; do
     k="${kv%%=*}"; want="${kv#*=}"; got="$(cnt "$k")"
@@ -640,7 +654,7 @@ for kv in $exp_pop; do
     fi
 done
 if [ "$pop_bad" -eq 0 ]; then
-    ok "§1 the population: 569 blocks / 13,346 behavioural cells re-counted on HEAD, 356 blocks / 11,418 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 91/802, Q3 0/0, Q4 32/1115, Q5 0/0, Q6 0/0, Q7 3/11) EXACT against the pin above. No delta"
+    ok "§1 the population: 659 blocks / 13,719 behavioural cells re-counted on HEAD, 416 blocks / 11,679 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 114/884, Q3 0/0, Q4 36/1127, Q5 0/0, Q6 0/0, Q7 6/29) EXACT against the pin above. No delta"
 fi
 # THE IDENTITY ROWS, asserted rather than tolerated. `\A` and `\z` are
 # PRIMITIVES in §6.1, so an occurrence-level substitution of one of them is
