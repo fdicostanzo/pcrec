@@ -14,6 +14,17 @@
 #include "core/internal.h"
 #include "enc/enc.h"
 
+/* Is this refusal a broken invariant of the compiler's own? By its text, which
+ * every such site opens with "internal error": in the format, or in a message
+ * already rendered and passed through "%s". Read before the message is
+ * written, so a caller that gave no `err` gets the same answer. */
+static bool fail_is_internal(const char *fmt, va_list ap)
+{
+    const char tag[] = "internal error";
+    const char *text = strcmp(fmt, "%s") == 0 ? va_arg(ap, const char *) : fmt;
+    return text && strncmp(text, tag, sizeof tag - 1) == 0;
+}
+
 /* Formats the printf-style refusal into `cx->err` (position plus the PATTERN
  * input tag) when a caller supplied one, then raises the FAIL exit: the
  * innermost recovery frame that receives it (src/core/frame.c's receive
@@ -21,6 +32,10 @@
  * a compile funnels through. */
 void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
 {
+    va_list kind;
+    va_start(kind, fmt);
+    cx->failed_internal = fail_is_internal(fmt, kind);
+    va_end(kind);
     if (cx->err) {
         va_list ap;
         va_start(ap, fmt);
@@ -50,11 +65,12 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
  * true by the time this arrival's `longjmp` lands — see the field's own
  * comment (internal.h) for why this is per-arrival with no stored state, and
  * `compile_driver`'s `setjmp` handler for where it is read. */
+#define NOMEM_TEXT "out of memory compiling this pattern (the compiler could " \
+                   "not allocate; shrink the pattern or raise the limit)"
 void pcrec_ctx_nomem(Ctx *cx)
 {
     cx->failed_nomem = true;
-    pcrec_ctx_fail(cx, 0, "out of memory compiling this pattern (the compiler could "
-                    "not allocate; shrink the pattern or raise the limit)");
+    pcrec_ctx_fail(cx, 0, NOMEM_TEXT);
 }
 
 /* Can a retry row that leaves the VM program's node count as it is still help?
@@ -1210,8 +1226,10 @@ enum {
     FIT_L_SIZE     = 1u << 0,   /* an emitted-size cap refused the artifact */
     FIT_L_OVERFLOW = 1u << 1,   /* a DFA state, context or work cap declined a machine */
     FIT_L_NOMEM    = 1u << 2,   /* a genuine allocation failure (K60) */
-    FIT_L_OTHER    = 1u << 3,   /* none of the three: a refusal no rung rescues */
-    FIT_L_ALL      = (1u << 4) - 1u
+    FIT_L_INTERNAL = 1u << 3,   /* an internal error: ours, not the pattern's */
+    FIT_L_OTHER    = 1u << 4,   /* none of the four: a refusal no rung rescues */
+    FIT_L_BROKEN   = FIT_L_NOMEM | FIT_L_INTERNAL,   /* no verdict on the pattern: no rung, no ladder and no probe may answer it */
+    FIT_L_ALL      = (1u << 5) - 1u
 };
 
 /* `sets`' state cells: KEEP, or the value the row writes. */
@@ -1663,9 +1681,9 @@ static bool fit_sel1_drop_applies(const FitSel *s)
 #define FIT_SETS_NONE { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, false, FIT_COMP_KEEP }
 #define FIT_CELLS_PASS { { ESEL_PASS, ESEL_PASS }, PFLW_PASS, NULL }
 static const FitRung fit_rungs[] = {
-    /* 0 [K60] a genuine allocation failure propagates */
+    /* 0 [K60] a genuine allocation failure propagates, and an internal error */
     { .name = "nomem", .deny = 0, .degrading = false, .applies = fit_always,
-      .act = FIT_PROPAGATE, .on = FIT_L_NOMEM, .fof = FIT_FOF_OUT,
+      .act = FIT_PROPAGATE, .on = FIT_L_BROKEN, .fof = FIT_FOF_OUT,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
       .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_ONCE },
     /* 1 [ART-SIZE] the size term's trial catch */
@@ -1886,6 +1904,7 @@ static const FitRung *fit_rung_of(FitAct act)
 static unsigned fit_labels(const Ctx *cx)
 {
     const unsigned l = (cx->failed_nomem ? FIT_L_NOMEM : 0u) |
+                       (cx->failed_internal ? FIT_L_INTERNAL : 0u) |
                        (cx->dfa_overflowed ? FIT_L_OVERFLOW : 0u) |
                        (cx->size_cap_refused ? FIT_L_SIZE : 0u);
     return l ? l : FIT_L_OTHER;
@@ -2104,7 +2123,7 @@ const FbList *pcrec_fb_list_row(const char *axis, int i)
 static const char *fit_act_verb(FitAct a)
 {
     switch (a) {
-    case FIT_PROPAGATE:      return "propagate the allocation failure";
+    case FIT_PROPAGATE:      return "propagate the allocation failure or the internal error";
     case FIT_TERM_NEXT:      return "the size term's trial catch: try the next K";
     case FIT_SEL1_COLLAPSE:  return "retry with a prefilter from the count-collapsed language ([SEL-1])";
     case FIT_SEL1_DROP:      return "retry with the prefilter dropped ([SEL-1])";
@@ -2131,7 +2150,7 @@ bool pcrec_fit_table_row(int i, FbTabRow *out)
     const FitRung *r = &fit_rungs[i];
     static const struct { unsigned bit; const char *name; } labels[] = {
         { FIT_L_SIZE, "size" }, { FIT_L_OVERFLOW, "overflow" }, { FIT_L_NOMEM, "nomem" },
-        { FIT_L_OTHER, "other" } };
+        { FIT_L_INTERNAL, "internal" }, { FIT_L_OTHER, "other" } };
     char on[64] = "";
     size_t k = 0;
     if (r->on == FIT_L_ALL) snprintf(on, sizeof on, "every");
@@ -2403,6 +2422,7 @@ static const char *const fit_trace_label_names[8] = {
 /* The arrival's label set, from the flags the failing attempt left in `cx`. */
 static const char *fit_trace_labels(const Ctx *cx)
 {
+    if (cx->failed_internal) return "internal";
     return fit_trace_label_names[(cx->failed_nomem    ? 4u : 0u) |
                                  (cx->dfa_overflowed  ? 2u : 0u) |
                                  (cx->size_cap_refused ? 1u : 0u)];
@@ -3136,8 +3156,12 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             }
         }
         if (!cx.job || (!out && !describe_ncap) || !pattern) {
+            /* no Job, no recovery frame yet: the one allocation failure that
+             * cannot go through `pcrec_ctx_nomem` */
+            const bool nomem = !cx.job;
             job_cleanup(&cx);
-            if (err) snprintf(err->msg, sizeof(err->msg), "invalid arguments");
+            if (err) snprintf(err->msg, sizeof(err->msg), "%s",
+                              nomem ? NOMEM_TEXT : "invalid arguments");
             pcrec_dfa_memo_free(&dmemo);
             return -1;
         }
@@ -3181,6 +3205,38 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * first (r163 R-7). No Ctx or Job field points into a scope
              * (L4), so nothing read below moves. */
             pcrec_frame_land(&cx, &top);
+            /* AN ARRIVAL THAT SAYS NOTHING ABOUT THE PATTERN'S SIZE (an
+             * allocation that failed, a broken invariant of ours) is the
+             * compile's answer in every phase, so it is asked for HERE, before
+             * any landing below reads the attempt: the probe's, the late
+             * ladder's and the trial catch each took it for "does not fit"
+             * (r304 UNROLL-1). It is row 0 of `fit_rungs[]`; a new landing
+             * goes below this block. */
+            const unsigned labels = fit_labels(&cx);
+            if (labels & FIT_L_BROKEN) {
+                /* [K60] A GENUINE ALLOCATION FAILURE PROPAGATES IMMEDIATELY,
+                 * ahead of every rung's own eligibility test AND ahead of the
+                 * `[ART-SIZE]` ladder's blanket "this K is out" catch — a `pcrec_ctx_nomem` arrival is EXEMPT from that
+                 * catch, because "this K did not fit" and "the allocator is out
+                 * of memory" are different events the ladder's own recovery
+                 * point cannot otherwise tell apart, and absorbing the second as
+                 * the first is a masked diagnostic on a library (K7's rule, one
+                 * layer up from `abort()`) — see `docs/dev/known_issues.md` K60
+                 * and `docs/dev/k60_measurement.md` §4 for the measurement
+                 * (108/108 ladder absorptions eliminated, 0/40 legend
+                 * absorptions reached — a structurally different mechanism this
+                 * arrival cannot see, since it never called `pcrec_ctx_nomem` and so
+                 * never arrived here at all. That one was closed separately and
+                 * by DELETION, in `emit_state_legend`, src/gen/emit_dfa.c: D105,
+                 * landed the same day. Between the two, K60 is closed).
+                 * No stored state:
+                 * `cx.failed_nomem` is per-arrival by construction (its own
+                 * comment, internal.h). */
+                FIT_TRACE(&cx, fit_rung_of(FIT_PROPAGATE)->name, 0, "fb-nomem");
+                job_cleanup(&cx);
+                pcrec_dfa_memo_free(&dmemo);
+                return -1;
+            }
             /* K207 A PROBE has given its answer: `K` = 1 does not fit as it is. */
             if (st_phase == ST_PROBE) {
                 if (err) *err = late_err;
@@ -3262,32 +3318,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                 .size_drop_rung = size_drop_rung,
                                 .dfa_disabled = dfa_disabled, .st_phase = st_phase,
                                 .comp_assembled = cx.comp_assembled };
-            const FitRung *rung = fit_walk(&fs, fit_labels(&cx));
+            const FitRung *rung = fit_walk(&fs, labels);
             switch (rung->act) {
-            case FIT_PROPAGATE:
-                /* [K60] A GENUINE ALLOCATION FAILURE PROPAGATES IMMEDIATELY,
-                 * ahead of every rung's own eligibility test below AND ahead of
-                 * the `[ART-SIZE]` ladder's blanket "this K is out" catch (the
-                 * very next check) — a `pcrec_ctx_nomem` arrival is EXEMPT from that
-                 * catch, because "this K did not fit" and "the allocator is out
-                 * of memory" are different events the ladder's own recovery
-                 * point cannot otherwise tell apart, and absorbing the second as
-                 * the first is a masked diagnostic on a library (K7's rule, one
-                 * layer up from `abort()`) — see `docs/dev/known_issues.md` K60
-                 * and `docs/dev/k60_measurement.md` §4 for the measurement
-                 * (108/108 ladder absorptions eliminated, 0/40 legend
-                 * absorptions reached — a structurally different mechanism this
-                 * arrival cannot see, since it never called `pcrec_ctx_nomem` and so
-                 * never arrived here at all. That one was closed separately and
-                 * by DELETION, in `emit_state_legend`, src/gen/emit_dfa.c: D105,
-                 * landed the same day. Between the two, K60 is closed).
-                 * No stored state:
-                 * `cx.failed_nomem` is per-arrival by construction (its own
-                 * comment, internal.h). */
-                FIT_TRACE(&cx, rung->name, 0, "fb-nomem");
-                job_cleanup(&cx);
-                pcrec_dfa_memo_free(&dmemo);
-                return -1;
             case FIT_TERM_NEXT: {
                 /* [ART-SIZE] A LADDER attempt's failure — for ANY reason: the
                  * node cap, the replication product, a repeat-copies refusal, the
@@ -3322,6 +3354,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 FIT_TRACE(&cx, rung->name, 0, "fb-trial");
                 continue;
             }
+            case FIT_PROPAGATE:       /* taken at the top of this landing */
             case FIT_UNROLL_RESCUE:   /* chosen inside `size_term_choose`, never by an arrival */
             case FIT_REFUSE: {
                 const bool own = cx.job && (cx.job->fit.chosen != ENGM_VM || cx.job->vm_nodes_fit) &&

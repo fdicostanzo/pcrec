@@ -357,6 +357,23 @@ else
     bad "small counts, kept factor: ships K=$(stamp UNROLL_K "$WORK/kk.c"), expected 8 with its islands dropped"
 fi
 
+# THE LATE LADDER STARTS FROM THE STATE THE DEFAULT ATTEMPT HAD (r304 UNROLL-2).
+# The drop rows tried before it leave deny flags behind; a rung compiled under
+# them is not the program the final attempt compiles, and the identity control
+# at the end of the ladder is an internal error. (S5067.)
+WORDS="$(python3 -I -c 'import random,string
+random.seed(1)
+b="|".join("".join(random.choice(string.ascii_lowercase) for _ in range(8)) for _ in range(30))
+for _ in range(4): b="(?:"+b+"){3}"
+print(b+"\\d+needle")')"
+if ! pcrec_run "$PCREC" -p rx --features all -o "$WORK/wn.c" --pattern "$WORDS" 2>"$WORK/wn.err"; then
+    bad "small counts, dropped parts come back: refused: $(head -c 300 "$WORK/wn.err")"
+else
+    k="$(stamp UNROLL_K "$WORK/wn.c") $(stamp UNROLL_K_WHY "$WORK/wn.c") $(stamp REQ_HANDOFF "$WORK/wn.c")"
+    [ "$k" = '1 "size-model" "0"' ] && ok "small counts, dropped parts come back: 30 words in four {3} ship at K=1 with their handoff" \
+        || bad "small counts, dropped parts come back: ships as $k, expected 1 \"size-model\" \"0\""
+fi
+
 # WHAT A REFUSAL ADVISES IS TRUE (limits.md 8.4p4).
 # advice LABEL PATTERN WANT [flags]: refused; the options its text names are
 # WANT (`-`: none); and the pattern compiles with the factor alone, and with
@@ -384,6 +401,8 @@ advice "advice, no factor fits"          "$(nest 'ab|c' '{1,2}' 20)" -
 advice "advice, a byte limit"            "$(nest 'ab|c' '{2,}' 11)" '--max-emit-code-bytes --max-emit-bytes'
 advice "advice, --unroll=1 tried and too big" "$(nest 'ab|c' '{2,}' 11)" - --size-cap=refuse
 advice "advice, less declared capacity"  "$CAPREF" '--unroll=4 --max-emit-code-bytes --max-emit-bytes' --engine=vm
+advice "advice, past the node limit too" "$(nest 'ab|c' '{7}' 6)" --unroll=1 --engine=vm --unroll=8
+advice "advice, after the late ladder"   "$(nest '(ab|c)' '{3,}' 5)q" '--unroll=1 --max-emit-code-bytes --max-emit-bytes'
 advice "advice, one repeat's own copies" '((a)|ab){90}c' --unroll=1 --engine=vm --unroll=100
 
 # --- 4. the effective caps follow the flags --------------------------------

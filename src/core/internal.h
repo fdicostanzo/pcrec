@@ -5450,6 +5450,11 @@ struct Ctx {
      * above already have this shape; this field is the same idiom applied
      * to `pcrec_ctx_nomem`'s own arrival. */
     bool                 failed_nomem;
+    /* This arrival is an internal error (`pcrec_ctx_fail` reads it off the
+     * text): the other failure that says nothing about the pattern, per
+     * arrival by the same memset. Both are read at one place, the top of
+     * `compile_driver`'s landing (`FIT_L_BROKEN`). */
+    bool                 failed_internal;
     /* [ARENA-SCOPES] D-7 THE LENT CHANNEL ([K163]): true while a nested part
      * compile runs under this Ctx (`pcrec_ctx_lend`/`pcrec_ctx_unlend`,
      * compound.c `walk_part` only), and the uses of this Ctx's error channel

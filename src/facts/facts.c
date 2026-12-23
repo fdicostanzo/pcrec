@@ -880,6 +880,7 @@ static void pf_force_one(Ctx *cx, PfFactId f)
         pf_cache_empty(pf, f, (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0, NULL });
         if (cx->err) cx->err->msg[0] = 0;
         cx->failed_nomem = false;
+        cx->failed_internal = false;
         return;
     }
     pf_ask(cx, f, false);
