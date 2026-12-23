@@ -1025,6 +1025,12 @@ typedef enum {
     PCREC_CTEXT_STRING
 } PcrecCtext;
 void pcrec_sb_ctext(StrBuf *sb, const unsigned char *s, size_t n, PcrecCtext ctx);
+/* That echo of the value `v`: `pcrec_sb_echo` writes `v` quoted and escaped
+ * into an empty detached buffer, and `pcrec_sb_echoed` reads it for the
+ * message. A buffer that ran out of memory reads as a note that the value is
+ * not shown, never as an empty value (K99). The caller frees `sb` after. */
+void pcrec_sb_echo(StrBuf *sb, const char *v);
+const char *pcrec_sb_echoed(const StrBuf *sb);
 
 /* `n` names joined by `sep`. Cannot truncate, cannot reorder, cannot drop —
  * which is the whole reason it exists; see enabled.c/enc.c for the bounded

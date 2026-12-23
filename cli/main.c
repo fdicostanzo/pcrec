@@ -1322,10 +1322,10 @@ static int cli_callout_decl(const char *v, char sep, PcrecCalloutDecl *d)
 {
     if (pcrec_callout_decl_read(v, sep, d)) return 0;
     StrBuf b = { 0 };
-    pcrec_sb_ctext(&b, (const unsigned char *)v, strlen(v), PCREC_CTEXT_COMMENT);
+    pcrec_sb_echo(&b, v);
     cli_err("a callout declaration is N%sATTRS (N a number 0-255, ATTRS a "
-            "comma-separated list such as consume,once; got '%s')",
-            sep == ':' ? ":" : " ", b.p ? b.p : "");
+            "comma-separated list such as consume,once; got %s)",
+            sep == ':' ? ":" : " ", pcrec_sb_echoed(&b));
     pcrec_sb_free(&b);
     return 1;
 }
@@ -1357,8 +1357,8 @@ static int cli_code_header(const char *v, PcrecCodeHeader *h)
         free(hdr);
     }
     StrBuf b = { 0 };
-    pcrec_sb_ctext(&b, (const unsigned char *)v, strlen(v), PCREC_CTEXT_COMMENT);
-    cli_err("--code-header: %s (got '%s')", why, b.p ? b.p : "");
+    pcrec_sb_echo(&b, v);
+    cli_err("--code-header: %s (got %s)", why, pcrec_sb_echoed(&b));
     pcrec_sb_free(&b);
     return 1;
 }

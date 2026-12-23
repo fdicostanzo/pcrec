@@ -150,22 +150,13 @@ static int resolution_rows(StrBuf *sb, const PcrecFindChain *chain,
     return 0;
 }
 
-/* `src`, a parse's answer; NULL with no message is the parser out of memory
- * before it had a source to report through, and `err` says so. */
-static RxtSource *parse_answer(RxtSource *src, pcrec_error *err)
-{
-    if (!src && !err->msg[0])
-        snprintf(err->msg, sizeof err->msg, "%s", PCREC_LISTING_NOMEM);
-    return src;
-}
-
 /* The parsed `.rxt` text a link's bundle was read from, for its prose and
  * provenance (which a chain does not copy): the `-I` file, or the store's
  * embedded text. NULL with `err` filled on a parse failure. */
 static RxtSource *link_source(const PcrecFindLink *k, pcrec_error *err)
 {
     if (k->stop == PCREC_FIND_STOP_DIR)
-        return parse_answer(pcrec_rxt_source_parse(k->location, err), err);
+        return pcrec_rxt_source_parse(k->location, err);
     {
         size_t len;
         const char *text = pcrec_find_store_text(k->bundle, &len);
@@ -174,7 +165,7 @@ static RxtSource *link_source(const PcrecFindLink *k, pcrec_error *err)
                      "has no text for '%s'", k->bundle);
             return NULL;
         }
-        return parse_answer(pcrec_rxt_source_parse_buf(k->bundle, text, len, err), err);
+        return pcrec_rxt_source_parse_buf(k->bundle, text, len, err);
     }
 }
 

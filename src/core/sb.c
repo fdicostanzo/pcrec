@@ -659,6 +659,18 @@ void pcrec_sb_ctext(StrBuf *sb, const unsigned char *s, size_t n, PcrecCtext ctx
     }
 }
 
+void pcrec_sb_echo(StrBuf *sb, const char *v)
+{
+    pcrec_sb_putc(sb, '\'');
+    pcrec_sb_ctext(sb, (const unsigned char *)v, strlen(v), PCREC_CTEXT_COMMENT);
+    pcrec_sb_putc(sb, '\'');
+}
+
+const char *pcrec_sb_echoed(const StrBuf *sb)
+{
+    return sb->oom ? "a value not shown: out of memory" : sb->p;
+}
+
 /* Appends `names[0..n)` separated by `sep`, skipping a NULL entry -- the
  * unbounded join; a fixed-capacity destination uses its own bounded join
  * instead (see the declaration's own comment). */

@@ -931,12 +931,9 @@ static void report(const Witness *w, const Tally *t, int sust)
  *                    own contract, so a regression that moves the arm's
  *                    reach upstream reads here.
  *   after the loop   (render prefix + the listing's own row rendering):
- *                    NOT asserted — see the NOTE the witness prints: today
- *                    some of these abort (detached StrBufs in
- *                    src/dump/facts_dump.c have no error channel,
- *                    sb.c's `abort()`); the witness reports the count and
- *                    asserts only that none of them can show a force-failed
- *                    row (a failure there is not a forced ask).
+ *                    every trial is DIAGNOSED (NULL + message; a detached
+ *                    buffer that cannot grow is refused, K99), and none shows
+ *                    a force-failed row (a failure there is not a forced ask).
  *   FLOOR (K35)      the loop must contain at least W5_MIN_INLOOP calls. L is
  *                    1 for the chosen pattern (measured), so the floor is
  *                    the measured value, not half: below 1 there is nothing
@@ -955,8 +952,7 @@ static void report(const Witness *w, const Tally *t, int sust)
  * the hook-less/hooked pair above, and takes the first with L >= W5_MIN_INLOOP;
  * only when none reaches does it fail. The chosen pattern is printed.
  * Single-shot only: SUSTAINED mode would also fail the listing's own
- * rendering allocations after the loop, which is a different (unasserted)
- * population.
+ * rendering allocations after the loop, which is not a forced ask.
  * ====================================================================== */
 
 #define W5_MARGIN     6

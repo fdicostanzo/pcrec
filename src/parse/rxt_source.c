@@ -2924,7 +2924,7 @@ RxtSource *pcrec_rxt_source_parse_buf(const char *name, const char *text,
  * refusal by the fragment rule (`fragment`: no file-level line but
  * `include`) is kept in `refusal`. `bin` non-NULL is BUFFER MODE
  * ([FINDINGS] B1): `path` is then only the name diagnostics cite. NULL only
- * when out of memory. */
+ * when out of memory, with `err` filled: no caller words it (K227). */
 static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
                             const RxtBufIn *bin)
 {
@@ -2932,7 +2932,11 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
     err->pos = 0;
 
     RxtSource *src = calloc(1, sizeof *src);
-    if (!src) return NULL;
+    if (!src) {
+        RxtP p = { .path = path, .err = err };
+        rxt_fail(&p, RXTD_VALUE_SHAPE, 0, "out of memory reading .rxt source file");
+        return NULL;
+    }
     src->arena.cx = NULL;
     src->path = arena_strdup(&src->arena, path);
 
@@ -3556,10 +3560,9 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
                     }
                 }
                 StrBuf eb = { 0 };
-                pcrec_sb_ctext(&eb, (const unsigned char *)v, strlen(v),
-                               PCREC_CTEXT_COMMENT);
+                pcrec_sb_echo(&eb, v);
                 rxt_fail(&p, RXTD_VALUE_SHAPE, line, "'code-header': %s "
-                         "(got '%s')", why, eb.p ? eb.p : "");
+                         "(got %s)", why, pcrec_sb_echoed(&eb));
                 pcrec_sb_free(&eb);
                 goto fail;
             }
@@ -4027,12 +4030,11 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
             PcrecCalloutDecl d;
             if (!pcrec_callout_decl_read(v, ' ', &d)) {
                 StrBuf eb = { 0 };
-                pcrec_sb_ctext(&eb, (const unsigned char *)v, strlen(v),
-                               PCREC_CTEXT_COMMENT);
+                pcrec_sb_echo(&eb, v);
                 rxt_fail(&p, RXTD_VALUE_SHAPE, line, "'callout' wants a "
                          "callout number 0-255 and its attributes, e.g. "
-                         "'callout 1 consume,once' (got '%s')",
-                         eb.p ? eb.p : "");
+                         "'callout 1 consume,once' (got %s)",
+                         pcrec_sb_echoed(&eb));
                 pcrec_sb_free(&eb);
                 goto fail;
             }
