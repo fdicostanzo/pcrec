@@ -1385,7 +1385,7 @@ WALK_RC=1 WALK_ARGS='--features all' walkwork_case cotry 'callout witness, subje
 # built into a position automaton, a position a link reads, a node summarized,
 # a gate read off a list, or an edge `cc_solve` reads. Not counted: the code
 # points of a class or of a caseless fold; the probes of the two hash maps
-# (`km_at`, `pg_intern`: a hash that puts everything in one chain is quadratic
+# (`pcrec_keymap_at`, `pg_intern`: a hash that puts everything in one chain is quadratic
 # with equal steps); the end positions of the body each gate is read against;
 # and the shadow walks (`pss_shadow`), which print no record.
 #
@@ -1633,6 +1633,7 @@ chain_case "the trust search along a chain of include lines" 'carries no sha256 
 #              (S5116), which needs the references to hold ONE list, from the
 #              resolver (S5117) and from the composer's re-basing (S5119)
 #   refread    the same members in the group facts' walk (S5118)
+#   lbedges    the same members in the lookbehind width table's edges (S5121)
 #   discharge  key-map cells per atomic group whose cut is deleted (S5120)
 WALK_ARGS='--features all'
 names_refs() { python3 -I -c 'import sys; n = int(sys.argv[1]); print("(?:q" + "".join("(?<n%d>x)" % i for i in range(n)) + "".join("\\k<n%d>" % i for i in range(n)) + "){0}b", end="")' "$1"; }
@@ -1668,6 +1669,8 @@ elif shape == "sites":
         w("l%d.rxt" % i, CODE % ("d%d" % i))
         top += lib("l%d.rxt" % i, CODE % ("d%d" % i))
     w("e.rxt", top + uses % "".join("(?&d%d)" % i for i in range(n)))
+elif shape == "lookbehind":   # refused, after the table is built
+    w("e.rxt", "target t = u\n\npattern (?J)" + "(?<a>x)" * n + "(?<w>" + "(?:\\k<a>c)" * n + ")(?<=(?&w)y)b\nname u\n")
 elif shape == "shared":
     w("e.rxt", "target t = u\n\npattern (?&d)b\nname u\n\npattern (?J)(?:q" + "(?<a>x)" * n + "(?:\\k<a>c)" * n + "){0}z\nname d\n")
 print("\n".join(d + "/" + o for o in ops))' "$1" "$2" "$3"
@@ -1709,6 +1712,7 @@ fi
 work_case reachwalk chain 200 2
 work_case reachwalk sites 60 2
 work_case possess shared 300 8
+work_case lbedges lookbehind 300 2
 # The rules the resolution keeps, each against what it gave before the index:
 # the nesting limit of `config ... from`,
 # binding order and delivered slots, and the three refusals of a name.
