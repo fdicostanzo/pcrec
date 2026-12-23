@@ -29457,3 +29457,10 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - The owner: "you can do investigations on older releases as needed". Both betas, built from their tags, crash on patterns of K224's class: `a{0,3}[^a]?` on `aaaaa` in a plain gcc build (17 and 18 of the 90 patterns under the sanitizers). The 08:38 entry's claim stands for the release; its example `[^a]aa?$` does not crash there.
 - LESSON: my first check of the betas used 96 patterns of my own and read clean. A "not affected" is said only after the witnesses written for the bug have run.
 - Patch release 0.1.1-beta (owner: "Patch release yes"): lane beta011, cut from the tag v0.1.0-beta. It prepares; main shows the result to the owner before any tag or release.
+
+### 2026-12-23 14:02, session 163: PAIR delivered; the matrix's false detections counted
+
+- PAIR (lane pairprice, ea841c91f): 13 byte movers as designed, 0 answers differ (329 patterns, 1.6M searches), the switch gives main's C back (6,405 patterns, 11 builds). Review r313 running, then timing. By counts two named cells stand above x1.65 (`a[\18]b` on C source x2.45; `(ab|cd)e` on crafted `e~` x106): they go to the owner with timings (D221 add. 1).
+- K225 (lane armbase, d97726e7d, on lane/oldchecks): of 96 rows naming the codegen arm 83 are caught by it, 7 by another arm, 5 named an arm that never ran their detector, 1 (S744) had no detector: `RX_DFA_TABLE` was checked by nobody. The compiler was right. The matrix now counts an arm only where the clean tree passes it. Two more arms were red on the clean tree since October: `simdguarded` fixed, `n2sample` is K229. Review r314 running.
+- Release branch lane/beta011: fix and version committed; abi stays 28 (29 is taken on main); no lane files on a branch that will be published.
+- The opt-in encoding sweep (ENC_MAX_BLOCKS=0) is red on main with seven failures, one a byte/utf8 difference on ASCII text: lane enctriage.
