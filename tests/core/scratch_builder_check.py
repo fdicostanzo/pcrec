@@ -132,6 +132,7 @@ ALLOW = [
     ("src/parse/ks_analysis.c", "analysis_write_canonical", "strbuf", "a knowledge-module view writer: no Ctx, errors by return"),
     ("src/parse/ks_analysis.c", "analysis_write_decoded", "strbuf", "a knowledge-module view writer: no Ctx, errors by return"),
     ("src/parse/rxt_source.c", "*", "strbuf", "the .rxt source reader: its own arena has no Ctx, errors by return (rxt_fail), no longjmp"),
+    ("src/parse/rxt_source.c", "*", "arena", "the .rxt source reader's fragment set (RxtFrags): no Ctx, no longjmp; freed with the source that owns it"),
     ("src/parse/rxt_source.c", "*", "heap", "the .rxt source reader: no Ctx, no longjmp; frees its own"),
     # -- not a builder -----------------------------------------------------
     ("src/gen/emit_compound.c", "part_splice", "strbuf", "a non-owning VIEW of a finished text for pcrec_sb_splice: never grown or freed"),

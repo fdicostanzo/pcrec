@@ -11,5 +11,5 @@ SAB_DESC="the reach walk judges each edge alone instead of carrying the chain's 
 SAB_REACH='R="${PCREC_TMPDIR:-/var/tmp/pcrec-$(id -un)}"; mkdir -p "$R"; S=$(mktemp -d "$R/r.XXXXXX"); trap '"'"'rm -rf "$S"'"'"' EXIT; cp -r "$TREE/tests/code/frag" "$S/f"; "$PCREC" --allow-code=c -o "$S/o.c" --include-block "$S/f/pin4_leaf.rxt:6" "$S/f/pin1_entry.rxt"'
 SAB_REACH_EXPECT='pin2_ok.rxt:5 carries no sha256 pin'
 SAB_COUNT=1
-SAB_BEFORE='        const RxtReachEdge *f = first ? first : e->pin ? NULL : e;'
-SAB_AFTER='        const RxtReachEdge *f = e->pin ? NULL : e; (void)first; /* SABOTAGE S1761 */'
+SAB_BEFORE='        const RxtReachEdge *f = t->first ? t->first : e->pin ? NULL : e;'
+SAB_AFTER='        const RxtReachEdge *f = e->pin ? NULL : e; /* SABOTAGE S1761 */'

@@ -1504,19 +1504,23 @@ else
 fi
 WALK_ARGS=
 # THE `compose` CASES (K213) read a .rxt SOURCE: n = definitions the composer
-# bound, steps = references it read plus name-index slots it inspected. Each
-# lookup derived every definition's identifier and the fixpoint rescanned every
-# bound list: cubic. `chain` names the one before, `wide` names all from one
-# pattern. Restored rescans: S5056 (every list at every round), S5057 (the
-# index degraded to a scan).
-compose_source() {   # $1 shape (chain|wide), $2 n, $3 file
+# bound, steps = references it read (passes 1 and 2), name-index slots and
+# recorded calls it inspected. Each lookup derived every definition's
+# identifier and the fixpoint rescanned every bound list: cubic. `chain` names
+# the one before, `wide` names all from one pattern, `inner` names all from one
+# DEFINITION (whose calls are each looked up among its recorded ones). Restored
+# rescans: S5056 (every list at every round), S5057 (the index degraded to a
+# scan), S5080 (pass 2 finds each reference from the list's head), S5081 (the
+# recorded calls scanned).
+compose_source() {   # $1 shape (chain|wide|inner), $2 n, $3 file
     python3 -I -c '
 import sys
 shape, n, path = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 out = ["target t = d0\n\n"]
 for i in range(n):
     if shape == "chain": body = "a(?&d%d)" % (i + 1) if i + 1 < n else "a"
-    else: body = "".join("(?&d%d)" % k for k in range(1, n)) if i == 0 else "a"
+    elif shape == "wide": body = "".join("(?&d%d)" % k for k in range(1, n)) if i == 0 else "a"
+    else: body = "(?&d1)" if i == 0 else "".join("(?&d%d)" % k for k in range(2, n)) if i == 1 else "a"
     out.append("pattern %s\nname d%d\n\n" % (body, i))
 open(path, "w").write("".join(out))' "$1" "$2" "$3"
 }
@@ -1529,7 +1533,7 @@ compose_steps() {   # $1 shape, $2 n -> "n steps" (the chain is refused as too l
     compose_build "$WORKDIR/compose.rxt" || :
     awk -F'\t' '$1 == "WALKWORK" && $2 == "compose" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$WORKDIR/compose.log"
 }
-compose_case() {   # $1 shape, $2 N
+compose_case() {   # $1 shape, $2 N, $3 steps allowed per definition
     local n1 s1 n2 s2
     read -r n1 s1 <<< "$(compose_steps "$1" "$2")"
     read -r n2 s2 <<< "$(compose_steps "$1" $((2 * $2)))"
@@ -1538,14 +1542,15 @@ compose_case() {   # $1 shape, $2 N
     esac
     if [ "$n1" -ne $(($2 - 1)) ] || [ "$n2" -ne $((2 * $2 - 1)) ] || [ "$s1" -lt "$n1" ]; then
         bad "[WALKWORK] compose '$1': bound $n1/$n2 definitions in $s1 steps, expected $(($2 - 1))/$((2 * $2 - 1)) bound — the witness shrank"
-    elif [ "$s1" -gt $((12 * n1)) ] || [ $((2 * s2)) -gt $((5 * s1)) ]; then
-        bad "[WALKWORK] compose '$1': steps $s1 -> $s2 for $n1 -> $n2 definitions (over 12 per definition or x2.5) — the resolution is super-linear again"
+    elif [ "$s1" -gt $(($3 * n1)) ] || [ $((2 * s2)) -gt $((5 * s1)) ]; then
+        bad "[WALKWORK] compose '$1': steps $s1 -> $s2 for $n1 -> $n2 definitions (over $3 per definition or x2.5) — the resolution is super-linear again"
     else
         ok "[WALKWORK] compose '$1' at N=$2 and 2N: $s1 -> $s2 steps over $n1 -> $n2 definitions"
     fi
 }
-compose_case chain 500
-compose_case wide 500
+compose_case chain 500 16
+compose_case wide 500 16
+compose_case inner 500 28
 # `config ... from` naming its predecessor TWICE at each of 40 levels: 2^40
 # walks without the memo, so the unmemoised binary is killed and prints no
 # record. n = configs, steps = configs walked (at most 64 a `from` edge).
@@ -1563,7 +1568,61 @@ if [ "$cfgn" = 41 ] && [ "$cfgs" -ge 41 ] && [ "$cfgs" -le 2000 ]; then
 else
     bad "[WALKWORK] cfgfrom: n=$cfgn steps=$cfgs, expected 41 configs in at most 2000 walks"
 fi
+# A FRAGMENT IS READ ONCE (K217). 12 levels of two fragments, each including
+# both of the next level's, under the entry and under each of 5 `lib` files:
+# 24 fragments; one read per chain was 8,190 per entry (100 MB, and x4 per two
+# levels). `fragread` counts files read (one record per file with `include`
+# lines), `reach` the graph's edges: 2 lines in each of the 6 entries and of 22
+# fragments, and the 5 `lib` lines. Restored: S5082 (read per chain), S5083
+# (edges added per chain).
+FRAGD="$WORKDIR/frag"; mkdir -p "$FRAGD"
+python3 -I -c '
+import sys
+d, L, K = sys.argv[1], 12, 5
+def w(name, text): open(d + "/" + name, "w").write(text)
+two = "include \"a%d.rxt\"\ninclude \"b%d.rxt\"\n"
+for i in range(L):
+    for x in "ab": w("%s%d.rxt" % (x, i), (two % (i + 1, i + 1) if i + 1 < L else "") + "\npattern a\n")
+for k in range(K): w("l%d.rxt" % k, two % (0, 0) + "\npattern a\nname l%d\n" % k)
+w("e.rxt", two % (0, 0) + "".join("lib \"l%d.rxt\"\n" % k for k in range(K)) + "target t = d\n\npattern a\nname d\n")' "$FRAGD"
+compose_build "$FRAGD/e.rxt" || :
+frag_got="$(awk -F'\t' '$1 == "WALKWORK" && ($2 == "fragread" || $2 == "reach") { sub(/^n=/, "", $3); r[$2]++; n[$2] += $3 } END { printf "%d files in %d reads, %d edges", n["fragread"], r["fragread"], n["reach"] }' "$WORKDIR/compose.log")"
+if [ "$frag_got" = "24 files in 6 reads, 61 edges" ]; then
+    ok "[WALKWORK] fragments: $frag_got, for 24 fragments under 6 entries"
+else
+    bad "[WALKWORK] fragments: $frag_got, expected 24 files in 6 reads, 61 edges"
+fi
+# A LONG CHAIN OF FILES IS NOT A C STACK DEPTH (K218): 4,000 files, each naming
+# the next, under a 1 MB stack. `lib` and `include` build; the third asks the
+# reach graph for the chain to the last fragment's code, which is unpinned. Each
+# was one C frame per file: SIGSEGV from 1,000 to 2,000 files at 1 MB, 12,000 to
+# 16,000 at 8 MB. Restored: S5084 (the `lib` walk).
+chain_case() {   # $1 label, $2 expected text, $3... pcrec arguments
+    local label="$1" want="$2" rc=0; shift 2
+    (ulimit -s 1024; exec "$ROOT_DIR/scripts/watchdog" -l "filechain" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" --features all "$@") > "$WORKDIR/chain.log" 2>&1 || rc=$?
+    if [ "$rc" -le 1 ] && grep -qF -- "$want" "$WORKDIR/chain.log"; then
+        ok "[K218] $label: 4,000 files under a 1 MB stack"
+    else
+        bad "[K218] $label: exit $rc, no '$want' (first line: $(head -c 200 "$WORKDIR/chain.log" | head -1))"
+    fi
+}
+for kind in lib include; do
+    mkdir -p "$WORKDIR/chain_$kind"
+    python3 -I -c '
+import sys
+d, kind, n = sys.argv[1], sys.argv[2], 4000
+for i in range(n):
+    link = "%s \"f%d.rxt\"\n" % (kind, i + 1) if i + 1 < n else ""
+    block = "pattern a\nname d%d\n" % i if kind == "lib" else "pattern a(?C`c: return RX_PASS;`)\n"
+    open("%s/f%d.rxt" % (d, i), "w").write(link + "\n" + block)
+body = "(?&d%d)" % (n - 1) if kind == "lib" else "a"
+open(d + "/e.rxt", "w").write("%s \"f0.rxt\"\ntarget t = d\n\npattern %s\nname d\n" % (kind, body))' "$WORKDIR/chain_$kind" "$kind"
+    chain_case "a chain of $kind lines" 't_search(' -o - "$WORKDIR/chain_$kind/e.rxt"
+done
+chain_case "the trust search along a chain of include lines" 'carries no sha256 pin' --allow-code=c -p rx -o - \
+    --include-block "$WORKDIR/chain_include/f3999.rxt:2" "$WORKDIR/chain_include/e.rxt"
 # The rules the resolution keeps, each against what it gave before the index:
+# the nesting limit of `config ... from`,
 # binding order and delivered slots, and the three refusals of a name.
 compose_answer() {   # $1 label, $2 source text, $3 a line the output (diagnostics, or the .c) must hold
     printf '%b' "$2" > "$WORKDIR/compose.rxt"
@@ -1575,7 +1634,20 @@ compose_answer() {   # $1 label, $2 source text, $3 a line the output (diagnosti
         bad "[K213] $1: no '$3' (first line: $(head -1 "$WORKDIR/compose.log"))"
     fi
 }
+cfg_chain() {   # $1 n: n configs, each from the one before, the base declared first
+    local i
+    printf 'config c0\\n  flags i\\n\\n'
+    for ((i = 1; i < $1; i++)); do printf 'config c%d from c%d\\n  flags i\\n\\n' "$i" $((i - 1)); done
+    printf 'target t = d\\n\\npattern a\\nname d\\n'
+}
+# Base first, each config is walked before the ones above it, so the depth is
+# only seen through the memo's own record of it (S5077).
+compose_answer 'configs nested 65 deep, base first, are refused' "$(cfg_chain 65)" "from' nests more than 64 deep"
+compose_answer 'configs nested 64 deep build' "$(cfg_chain 64)" 't_search('
 ORD='target t = m\n\npattern (?&s=b_one)(?&u=a)\nname m\n\npattern (?<y>p)(z)\\2(?&a)\nname b-one\nexport y\n\npattern (?<x>q)(?&c)\nname a\nexport x\n\npattern (r)\\1\nname c\n'
+# b-one is bound first (wrapper 1), so its unnamed `(z)` is hidden group 3; bound
+# after `a` it would be 5. The two rows below follow the SITES, not the binding.
+compose_answer 'binding order: the leftmost name first' "$ORD" 'if (slot_values[T_SLOT_GROUP3_START] != PCREC_UNSET) {'
 compose_answer 'delivered slots, first site' "$ORD" '{ "s.y", 8, 8, "b-one" },'
 compose_answer 'delivered slots, second site' "$ORD" '{ "u.x", 9, 9, "a" },'
 compose_answer 'one identifier, two definitions: the first two, in file order' \
