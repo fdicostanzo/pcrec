@@ -4062,6 +4062,27 @@ else
   got: $coll_out"
 fi
 
+# --- a refusal on a line with no prefix prints none -------------------
+#
+# Both refusals printed the prefix before it was derived, an unset buffer that
+# could hold the prefix of the line before (r306 DCH-1).
+np_long="$(printf 'd%.0s' $(seq 200))"
+np_bad=""
+for np_def in "" "$np_long"; do
+    printf 'target longprefixAAAAAAAAAAAAAAAA = a\ntarget = %s\n' "$np_def" > "$W13/noprefix.rxt"
+    np_out="$("$TIMEOUT_BIN" 30 "$PCREC" --list-source "$W13/noprefix.rxt" 2>&1)" && np_bad="$np_bad [accepted]"
+    case "$np_out" in
+        *"noprefix.rxt:2: 'target =' needs a definition name"*) [ -z "$np_def" ] || np_bad="$np_bad [$np_out]" ;;
+        *"noprefix.rxt:2: 'target =' definition name is too long (200 bytes"*) [ -n "$np_def" ] || np_bad="$np_bad [$np_out]" ;;
+        *) np_bad="$np_bad [$np_out]" ;;
+    esac
+done
+if [ -z "$np_bad" ]; then
+    pass "target with no prefix: the two refusals of its definition name print 'target =' and no other line's prefix"
+else
+    fail "target with no prefix: wrong refusal text:$np_bad"
+fi
+
 # --- composition: the delivered row, its ref, and nentries > nnames ----
 #
 # piece is (?<kept>a)(b)(c)\2 bound into ^(?&piece)$. All three of D89 tiers

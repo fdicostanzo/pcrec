@@ -2554,6 +2554,8 @@ static int parse_target(RxtP *p, RxtSource *src, RxtLines *L, size_t *i)
      * nothing unless it says so": this IS the file saying so. A `name`d
      * block alone still declares a definition and builds nothing. */
     int derived = (plen == 0);
+    prefix[0] = 0;
+    const char *gap = derived ? "" : " ";   /* 'target =' or 'target p =' */
     if (!derived) {
         /* [DD-13b.W1.1 r46sem finding 8] see parse_config's twin above: a
          * distinct diagnostic naming the cap, not the "needs a prefix"
@@ -2576,12 +2578,12 @@ static int parse_target(RxtP *p, RxtSource *src, RxtLines *L, size_t *i)
     size_t dlen = (size_t)(de - rest);
     if (!dlen)
         return rxt_fail(p, RXTD_VALUE_SHAPE, line,
-                        "'target %s =' needs a definition name", prefix);
+                        "'target %s%s=' needs a definition name", prefix, gap);
     /* [DD-13b.W1.1 r46sem finding 8] see the two twins above. */
     if (dlen >= sizeof def)
         return rxt_fail(p, RXTD_VALUE_SHAPE, line,
-                        "'target %s =' definition name is too long (%zu "
-                        "bytes, max %zu)", prefix, dlen, sizeof def - 1);
+                        "'target %s%s=' definition name is too long (%zu "
+                        "bytes, max %zu)", prefix, gap, dlen, sizeof def - 1);
     memcpy(def, rest, dlen); def[dlen] = 0;
     /* [DD-13b.W1.3] `defname_ok`: a target names a DEFINITION, which is a
      * file-namespace name and may carry `-`/`.`. The PREFIX above stays an
