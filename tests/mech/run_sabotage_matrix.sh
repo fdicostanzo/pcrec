@@ -1405,6 +1405,7 @@ _harness_base_selftest() {
     got="$got$(harness_new_fails "$d/swap" /p/tree _selftest_clean /r/tree)/"
     got="$got$(harness_new_fails "$d/none" /p/tree _selftest_clean /r/tree)"
     unset -f _selftest_clean
+    rm -rf "$d"
     [ "$got" = "base 1/new 1/new 0/err no-case-key-parsed" ] ||
         { echo "FATAL: the harness arm's clean-tree comparison self-test read '$got'" >&2; return 1; }
 }
