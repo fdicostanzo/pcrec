@@ -32,7 +32,7 @@ The class: every entry that answers "at this position".
 
 `_next` and `_next_n` (batch) are searches, not match-here. Read by hand, not each separately tested: the VM and iterator rows. Not examined: the machines a VM artifact embeds for lookarounds (checker products). They are not public match-here entries; they were exercised only through the corpus patterns that use them.
 
-What else can move a start in the attempt front: the pre-check's handoff raises the loop's first start but not its last, so the loop is empty and the answer is no match; the first-byte `memchr` declines a one-attempt request, but see the next point; the landmark walk belongs to another route, which a one-attempt part refuses.
+What else can move a start in the attempt front: no pre-check is emitted on a one-attempt body (the `one-attempt` row of PRESENCE takes it, `REQ_WHY "one-attempt"`), so there is no handoff to move the start (corrected after review r333 F6); the first-byte `memchr` declines a one-attempt request, but see the next point; the landmark walk belongs to another route, which a one-attempt part refuses.
 
 **A gap in the new check.** I also removed the one-attempt condition from the `pred-memchr` row by hand. The new check stayed green: no wrong answer appeared in the generated splits. I did not establish whether that condition is redundant or the pool misses its shape. No sabotage row was added for it.
 

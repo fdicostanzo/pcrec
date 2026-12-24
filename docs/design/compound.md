@@ -913,9 +913,10 @@ probe (revision 1's finding I-5), and it is now stated against the right entry.
 
 **What keeps that true (K243).** The one attempt is at the position F is GIVEN, so nothing in
 F's front may move `search_from`. The end-window clamp did (it raises the start to where a match
-can first begin), and `_match` reported a match that began there. The WINDOW row declines a
-one-attempt request, as it declines `\G`; the start loop's bound and its `memchr` already read
-the same request through BOUND. `_match` therefore needs no test of the start it gets back, and
+can first begin), and `_match` reported a match that began there. On a one-attempt request the
+window is a verdict instead: a position before it returns "no match", which is what the window
+proves of that position. The start loop's bound and its `memchr` read the same request through
+BOUND (S5293). `_match` therefore needs no test of the start it gets back, and
 `\K`, the one construct that would make that start differ from the attempt's, forces the VM and
 declines the row (§B.8). `tests/anchored/run_match_here.sh` asks every position.
 
