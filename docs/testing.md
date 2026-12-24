@@ -5346,8 +5346,9 @@ INJECTOR** (lens 5's R1, reclassified from lens 8's assumed DESIGN-EVENT
 tier to LOCAL — synthesis §4 manager row M2). The `make ubsan`/`make asan`
 shape one axis over: `ALLOC_DIR := build-alloc`, `-include
 tests/core/alloc_inject.h` ahead of every source file redirects
-`malloc`/`calloc`/`realloc`/`strdup` to functions `tests/core/
-alloc_check.c` defines, which can force the Nth allocation in a real
+`malloc`/`calloc`/`realloc`/`strdup`, and since K226 the libc calls that
+allocate on their own account (`strndup`, `realpath`, `fopen`, `opendir`), to
+functions `tests/core/alloc_check.c` defines, which can force the Nth allocation in a real
 `pcrec_compile()` call to return NULL. One `fork()` per trial (SIGABRT is
 one of the outcomes under audit and cannot run in-process without ending
 the sweep), K measured per witness by a profiling pass, over three fixed

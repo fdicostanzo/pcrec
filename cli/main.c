@@ -2290,20 +2290,18 @@ static int apply_target(const CliState *cli, const RxtTarget *t,
     return 0;
 }
 
-/* True iff `p` names an existing directory. */
-static int path_is_dir(const char *p)
+/* 1 when `p` names an existing path of any kind, its `stat` in `*sb`; 0 when
+ * it names none; -1, diagnosed, when that could not be learned for want of
+ * memory. */
+static int path_stat(const char *p, struct stat *sb)
 {
-    struct stat sb;
-    return stat(p, &sb) == 0 && S_ISDIR(sb.st_mode);
-}
-
-/* True iff `p` names an existing path of any kind (file, directory, …).
- * [REL-1.10] D118 item 1: a FILE OPERAND that fails this is refused BY
- * NAME, naming `--pattern` — never guessed at as a literal pattern. */
-static int path_exists(const char *p)
-{
-    struct stat sb;
-    return stat(p, &sb) == 0;
+    switch (pcrec_ks_there(stat(p, sb) == 0)) {
+    case KS_THERE:     return 1;
+    case KS_NOT_THERE: return 0;
+    case KS_NOT_KNOWN: break;
+    }
+    cli_err("%s: out of memory reading it", p);
+    return -1;
 }
 
 /* [REL-1.10] One resolved target paired with the FILE it came from.
@@ -2329,6 +2327,27 @@ static int owned_push(OwnedTarget **v, size_t *n, size_t *cap,
     (*v)[*n].owner = owner;
     (*n)++;
     return 0;
+}
+
+/* The first prefix two of the `nall` targets share, as a `pcrec_arena_run`
+ * body: the clash with the earliest first target, and of that target's the
+ * earliest (`at` holds each prefix's first). `ci` is `nall` for none. */
+typedef struct {
+    Arena             a;
+    const OwnedTarget *all;
+    size_t            nall, ci, cj, probes;
+} ClashJob;
+static void clash_body(void *ud)
+{
+    ClashJob *c = ud;
+    PcrecNames at = { 0 };
+    for (size_t j = 0; j < c->nall; j++) {
+        const char *px = c->all[j].t->prefix;
+        const size_t i = pcrec_names_get(&at, px, strlen(px), &c->probes);
+        if (i == SIZE_MAX)
+            pcrec_names_add(&c->a, &at, px, strlen(px), j);
+        else if (i < c->ci && strcmp(c->all[i].owner, c->all[j].owner)) { c->ci = i; c->cj = j; }
+    }
 }
 
 /* [REL-1.10] POSITIONAL FILE OPERANDS (D118): compile 1..N `.rxt` sources,
@@ -2359,14 +2378,17 @@ static int compile_sources(const CliState *cli)
         /* [REL-1.10] D118 item 1: never a fallback to "treat it as a
          * pattern" — an operand that is not an existing file is refused BY
          * NAME, naming `--pattern`, before pcrec reads a byte of it. */
-        if (!path_exists(cli->files[fi])) {
-            cli_err("%s: not an existing file; a literal pattern "
-                    "is given with --pattern", cli->files[fi]);
+        struct stat sb;
+        const int there = path_stat(cli->files[fi], &sb);
+        if (there <= 0) {
+            if (!there)
+                cli_err("%s: not an existing file; a literal pattern "
+                        "is given with --pattern", cli->files[fi]);
             rc = 1;
             break;
         }
         pcrec_error err = { 0 };
-        srcs[fi] = pcrec_rxt_source_parse(cli->files[fi], &err);
+        srcs[fi] = pcrec_rxt_source_parse(cli->files[fi], &err, NULL);
         if (!srcs[fi]) { cli_err("%s", err.msg); rc = 1; break; }
 
         RxtTarget *ts = NULL;
@@ -2415,21 +2437,16 @@ static int compile_sources(const CliState *cli)
      * itself, so any collision left standing here spans two distinct
      * files. */
     if (rc == 0 && nall > 1) {
-        /* The clash reported is the one with the earliest first target, and
-         * of that target's the earliest: `at` holds each prefix's first. */
-        PcrecNames at = { 0 };
-        size_t ci = nall, cj = 0, probes = 0;
-        for (size_t j = 0; j < nall; j++) {
-            const char *px = all[j].t->prefix;
-            const size_t i = pcrec_names_get(&at, px, strlen(px), &probes);
-            if (i == SIZE_MAX)
-                pcrec_names_add(&srcs[0]->arena, &at, px, strlen(px), j);
-            else if (i < ci && strcmp(all[i].owner, all[j].owner)) { ci = i; cj = j; }
-        }
-        pcrec_walk_trace("clash", (int)nall, (long long)probes);
-        if (ci < nall) {
+        ClashJob c = { .all = all, .nall = nall, .ci = nall };
+        const bool ran = pcrec_arena_run(&c.a, clash_body, &c);
+        pcrec_arena_free(&c.a);
+        pcrec_walk_trace("clash", (int)nall, (long long)c.probes);
+        if (!ran) {
+            cli_err("out of memory comparing the input files' target prefixes");
+            rc = 1;
+        } else if (c.ci < nall) {
             cli_err("target prefix '%s' is declared in both %s and %s",
-                    all[ci].t->prefix, all[ci].owner, all[cj].owner);
+                    all[c.ci].t->prefix, all[c.ci].owner, all[c.cj].owner);
             rc = 1;
         }
     }
@@ -2456,8 +2473,13 @@ static int compile_sources(const CliState *cli)
      * which is what makes `-o out.c` on a fresh checkout behave the same
      * whether or not `out.c` exists yet. */
     int to_stdout = rc == 0 && !listing && !strcmp(cli->outpath, "-");
-    int to_dir    = rc == 0 && !listing && !to_stdout &&
-                    path_is_dir(cli->outpath);
+    int to_dir    = 0;
+    if (rc == 0 && !listing && !to_stdout) {
+        struct stat sb;
+        const int there = path_stat(cli->outpath, &sb);
+        if (there < 0) rc = 1;
+        to_dir = there > 0 && S_ISDIR(sb.st_mode);
+    }
 
     if (rc == 0 && nall > 1 && !to_dir && !listing) {
         fprintf(stderr, "pcrec: %zu targets across %zu input file%s (",
@@ -2776,6 +2798,20 @@ static int cli_emit_support(const CliState *st, const char *unadmitted)
     return rc;
 }
 
+/* `--pattern-esc`'s decoding, as a `pcrec_arena_run` body over `main`'s arena. */
+typedef struct {
+    const char *text;
+    Arena      *a;
+    const char *out;
+    char        msg[192];
+    int         rc;
+} EscJob;
+static void esc_body(void *ud)
+{
+    EscJob *j = ud;
+    j->rc = pcrec_rxt_decode_escaped(j->text, j->a, &j->out, j->msg, sizeof j->msg);
+}
+
 /* Refuses the conflicts every mode shares, decodes `--pattern-esc` once
  * (K98) into `main`'s arena, then `cli_dispatch` dispatches: a
  * syntax/registry query (`--list-*`, `--explain`, `--probe-ask`, `--count-groups`
@@ -2894,14 +2930,16 @@ static int cli_run(CliState st, CliUnadmitted *unadmitted, Arena *esc)
      * every path, so the decoded bytes outlive every mode (`pcrec_compile`
      * copies what it needs into its own arena). */
     if (st.pattern_esc && st.pattern) {
-        char emsg[192];
-        const char *dec = NULL;
-        if (pcrec_rxt_decode_escaped(st.pattern, esc, &dec, emsg,
-                                     sizeof emsg) != 0) {
-            cli_err("--pattern-esc: %s", emsg);
+        EscJob j = { .text = st.pattern, .a = esc };
+        if (!pcrec_arena_run(esc, esc_body, &j)) {
+            j.rc = -1;
+            snprintf(j.msg, sizeof j.msg, "out of memory");
+        }
+        if (j.rc != 0) {
+            cli_err("--pattern-esc: %s", j.msg);
             return 1;
         }
-        st.pattern = dec;
+        st.pattern = j.out;
     }
     {
         const int rc = cli_dispatch(st);
@@ -2935,22 +2973,27 @@ static int cli_include_block(CliState *st, RxtSource **keep)
         return 1;
     }
     pcrec_error err = { 0 };
-    RxtSource *src = pcrec_rxt_source_parse(st->files[0], &err);
+    RxtSource *src = pcrec_rxt_source_parse(st->files[0], &err, NULL);
     if (!src) { cli_err("%s", err.msg); return 1; }
     *keep = src;
-    RxtReach *g = pcrec_rxt_reach_includes(src);
-    if (pcrec_rxt_reach_verify(&src->arena, g, &err) != 0) { cli_err("%s", err.msg); return 1; }
+    RxtReach *g = pcrec_rxt_reach_fragments(src, &err);
+    if (!g) { cli_err("%s", err.msg); return 1; }
 
     char *frag = strndup(v, (size_t)(colon - v));
     char *real = frag ? realpath(frag, NULL) : NULL;
+    const KsThere there = pcrec_ks_there(real != NULL);   /* `strndup`'s too */
     const RxtSource *f = real ? pcrec_rxt_frag_by_real(g, real) : NULL;
     if (!f) {
-        cli_err("--include-block: %s is not a file %s's include lines reach",
-                frag ? frag : v, st->files[0]);
+        if (there == KS_NOT_KNOWN)
+            cli_err("--include-block: out of memory finding the file of %s", v);
+        else
+            cli_err("--include-block: %s is not a file %s's include lines reach",
+                    frag, st->files[0]);
         free(frag); free(real);
         return 1;
     }
     free(frag);
+    free(real);
     const RxtRow *r = NULL;
     for (size_t i = 0; i < f->nrows && !r; i++)
         if (f->rows[i].kind == RXT_DECL_PATTERN && f->rows[i].line == line)
@@ -2958,20 +3001,14 @@ static int cli_include_block(CliState *st, RxtSource **keep)
     if (!r) {
         cli_err("--include-block: %s:%lu is not a `pattern` line", f->path,
                 line);
-        free(real);
         return 1;
     }
-    /* The origin lives as long as the parse: copy it into its arena. */
-    const size_t rl = strlen(real) + 1;
-    char *origin = pcrec_arena_alloc(&src->arena, rl);
-    memcpy(origin, real, rl);
-    free(real);
     st->pattern = r->value;
     st->block_file = f->path;
     st->block_line = r->line;
     st->block_col = r->col;
     st->block_esc = r->esc != NULL;
-    st->block_origin = origin;
+    st->block_origin = f->real;
     st->block_reach = g;
     st->nfiles = 0;
     return 0;
@@ -3212,7 +3249,7 @@ static int cli_dispatch(CliState st)
          * whichever side of its own `calloc` check the callee's own
          * zeroing sits on. */
         pcrec_error serr = { 0 };
-        RxtSource *src = pcrec_rxt_source_parse(list_source, &serr);
+        RxtSource *src = pcrec_rxt_source_parse(list_source, &serr, NULL);
         if (!src) {
             cli_err("%s", serr.msg);
             return 1;

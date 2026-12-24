@@ -84,6 +84,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **GEN-2** A JOINER census (a primitive replacing inline tests): grep the local-variable spelling too (`x = ..tr[..]; if (x == s)`) and the question's words in comments.
 - **GEN-3** Grep docs/spec and live comments for every emitted string the fix removes.
 - **GEN-4** A new kind that gives an existing FIELD a new meaning takes its reader list from a grep of that field, not of the kind names (r321 F1).
+- **GEN-5** A list ruled for one question ("is it there?") is checked at every converted call: does that call ask it, and did it have a right fallback (r324 F1)?
 
 ## parallelism
 
@@ -98,6 +99,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **EMIT-4** A RULED loss or decline is re-measured against BASE, on its own population AND on the one BASE optimised; a with-vs-without census cannot see a regression vs BASE.
 - **EMIT-5** A bounded run in emitted C is probed with a subject of bound + 1, at every entry, under ASan (K224: a crash two months old).
 - **EMIT-6** A change to a shared ESTIMATE or price: list what each reader DECIDES with it (which position, which run, whether to search), and probe one flip per decision (r313 F1: only the first was argued for, the second went quadratic). Ask it again for each form that renders the search, vector forms included (r313 F2).
+- **EMIT-7** A change that adds a skip, a table or an eligible state: measure ONE search at three sizes (gcc may have deleted the old loop) and a pattern that fills the limited slots; a proposed fix is run on the change's own sabotage witness (r328 F1, F2).
 
 ## trade audit
 
@@ -140,6 +142,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-34** An excuse or exemption that is counted needs a plant that hides in it, and a ceiling or a stated direction; a floor alone is no bar (r319 F3, F4, F8).
 - **CHECK-35** A differential that greps two outputs for a field counts its matches: empty equal to empty passes on nothing (r319 F13).
 - **CHECK-36** A stamp that a selection also reads is a selection input: probe a fix to its value on patterns where the ladder has a choice, not on the corpus alone (r322 F1). A check moved ahead of several reads counts every read it now covers (r322 F4).
+- **CHECK-37** A refusal that promises several facts (path, reason) has each one compared: one plant with a wrong value of each (r324 F2).
 
 ## house rules
 

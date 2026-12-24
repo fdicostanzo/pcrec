@@ -384,6 +384,12 @@ typedef struct {
     const char *file;
 } PcrecCodeHeader;
 
+/* K228 WHY A FAILED COMPILE FAILED, where that is not the pattern's doing:
+ * memory ran out, or an invariant of ours did not hold (a kit call that ran
+ * out of memory reads as the second). Neither is an answer about the pattern.
+ * `NOT`: it succeeded, or it refused the pattern or its options. */
+typedef enum { PCREC_BROKE_NOT, PCREC_BROKE_NOMEM, PCREC_BROKE_INTERNAL } PcrecBroke;
+
 typedef struct {
     const PcrecEntryReq *req;     /* NULL: the default request */
     /* PART MODE (compound.md §A.5): non-NULL renders the artifact as the part
@@ -465,6 +471,9 @@ typedef struct {
      * attempt's effective key set (the size-cap ladder's writes among
      * them), OR-ed into the part's own (map 1.3 item 4). Empty elsewhere. */
     PcrecXSet               xdeny;
+    /* K228 written with how this compile broke, for a caller that reads a
+     * refusal as an answer about the pattern (NULL: not asked). */
+    PcrecBroke             *broke;
 } PcrecEmitIn;
 
 /* ---- arena allocator (all AST/IR memory; freed wholesale) ---- */
@@ -477,11 +486,13 @@ typedef struct ABlock {
 
 /* [ARENA-SCOPES] an entry record of an arena's REGISTRY (arena.c). */
 typedef struct LEnt LEnt;
+typedef struct ArenaLand ArenaLand;   /* arena.c */
 
 /* Two kinds and a scope's child ([ARENA-SCOPES] D-10). A Ctx's own (`cx` set,
  * freed by its teardown). Ctx-bound and freed by hand (`DfaMemo.arena`: `.cx`
  * re-pointed per attempt, freed by `compile_driver`'s hand calls). Detached
- * (`cx` NULL, freed by its owner; a failure aborts). A scope's child (`child`
+ * (`cx` NULL, freed by its owner, and allocated from only inside a
+ * `pcrec_arena_run` over it: K226). A scope's child (`child`
  * set, an ARENA entry: freed at its scope's close, or by its parent's
  * teardown; no scope opens on it): clskit's and `uprops_produce`'s scratch.
  * `top`/`open`/`gen` are the registry (`pcrec_scope_open`), written and read
@@ -493,9 +504,26 @@ typedef struct {
     LEnt    *open;  /* the innermost open scope's MARK; NULL when none is open */
     uint64_t gen;   /* the last scope stamp issued on this arena (L1) */
     bool     child; /* a scope's child arena: no scope opens on it (L5) */
+    ArenaLand *land; /* the innermost `pcrec_arena_run` over it, or NULL */
 } Arena;
 
-void *pcrec_arena_alloc(Arena *a, size_t sz);   /* zeroed, 16-aligned */
+void *pcrec_arena_alloc(Arena *a, size_t sz);   /* zeroed, 16-aligned; never NULL */
+/* Runs `body(ud)` with a LANDING on `a`: true when it returned, false when an
+ * allocation on `a` failed inside it, with every scope opened since closed and
+ * `a` still the caller's to free. The owner of an arena no compile owns
+ * allocates from it only in here, and turns false into its own refusal
+ * (K226). A caller that holds something `a` does not own (a parsed source, a
+ * heap block) runs its allocations in here too, whoever owns `a`: on false it
+ * frees what it holds and passes the failure on with `pcrec_arena_nomem`.
+ * Whatever `body` holds that `a` does not is reachable from `ud`, or it leaks.
+ * `body` does not leave by any other jump, but for a refusal through the
+ * compile that owns `a`: its frame restores the landing (frame.c), and what
+ * the caller holds must then be the compile's. */
+bool  pcrec_arena_run(Arena *a, void (*body)(void *ud), void *ud);
+/* What a failed allocation on `a` does: to its innermost landing, else its
+ * compile's out-of-memory refusal. Also for a failure that is not `a`'s own
+ * but that its user must not read as an answer. */
+void  pcrec_arena_nomem(const Arena *a) __attribute__((noreturn));
 /* Releases the registry (open scopes, their entries, the holds), then the
  * blocks: the arena's one teardown. */
 void  pcrec_arena_free(Arena *a);
@@ -1091,9 +1119,8 @@ void pcrec_sb_row(StrBuf *sb, const char *const *cells, size_t ncell);
  *
  * ON ALLOCATION FAILURE it routes through `pcrec_ctx_nomem` via the arena's own
  * `.cx`, exactly as `pcrec_arena_alloc` does (coding_guide.md §1.1: a library must
- * not `abort()` its caller). A DETACHED arena — one whose `.cx` is NULL —
- * aborts there, which is `pcrec_arena_alloc`'s own pre-existing behaviour and not a
- * property this adds.
+ * not `abort()` its caller), or to the arena's landing where it has one
+ * (`pcrec_arena_run`).
  *
  * D108, and it is why the parameter is an `Arena *` and not a `Vm *`, a
  * `Ctx *` or a `Job *`: DATA IN, TEXT OUT. It reads no walk and no machine,
@@ -5895,6 +5922,7 @@ typedef enum { PCREC_EXIT_FAIL, PCREC_EXIT_DECLINE, PCREC_EXIT_N } PcrecExit;
 enum {
     PCREC_UNWIND_ARENA_TOP,   /* the arena's top (DECLINE frames; unwound last) */
     PCREC_UNWIND_SCOPES,      /* the arena's open scopes (`Arena.open`) */
+    PCREC_UNWIND_LAND,        /* the arena's landing (`Arena.land`) */
     PCREC_UNWIND_OPT,         /* `Ctx.opt`, swapped around a world's fill */
     PCREC_UNWIND_BUILD_SITE,  /* `Ctx.build_site`, set around a DFA build */
     PCREC_UNWIND_FACTS_QUIET, /* `PatFacts.quiet`, raised around a quiet walk */
@@ -8907,13 +8935,17 @@ int pcrec_rxt_decode_escaped(const char *v, Arena *a, const char **out,
                              char *err, size_t errsz);
 
 /* Parses `path`. NULL on failure with `err` filled — every diagnostic
- * names the FILE, the LINE and the CONSTRUCT. Free with the call below. */
-RxtSource *pcrec_rxt_source_parse(const char *path, pcrec_error *err);
+ * names the FILE, the LINE and the CONSTRUCT. `*nomem` (NULL: not asked) says
+ * the failure was want of memory: a caller that does anything with a failed
+ * parse but report `err` must ask, or it takes that for an answer about the
+ * file. Free with the call below. */
+RxtSource *pcrec_rxt_source_parse(const char *path, pcrec_error *err,
+                                  bool *nomem);
 /* [FINDINGS] B1: the same parse over `text[0..len)` in NO-FILESYSTEM mode
  * (a `lib` or `include "…"` line is refused: a buffer opens nothing) — the
  * embedded findings store's reader. `name` is what diagnostics cite. */
 RxtSource *pcrec_rxt_source_parse_buf(const char *name, const char *text,
-                                      size_t len, pcrec_error *err);
+                                      size_t len, pcrec_error *err, bool *nomem);
 void       pcrec_rxt_source_free(RxtSource *src);
 /* `--list-source`: the file AS WRITTEN, one row per declaration and per
  * block, in file order, under docs/spec/table_contract.md. Caller frees. */
@@ -9003,14 +9035,11 @@ typedef struct RxtReach {
     bool          judged;    /* `unpinned` holds the whole graph's answer */
 } RxtReach;
 
-/* The include half of `src`'s reach graph, from the fragments its parse
- * read (arena-owned by `src`); the resolver adds the `lib` half. */
-RxtReach *pcrec_rxt_reach_includes(RxtSource *src);
-/* The graph is complete: every pinned edge's pin against its digest
- * (case-insensitively), then which files an unpinned chain reaches, once for
- * the whole graph (in `a`). 0, or -1 with `err` naming the file, both digests
- * and the line. A graph this never ran on answers "unpinned". */
-int pcrec_rxt_reach_verify(Arena *a, RxtReach *g, pcrec_error *err);
+/* The reach graph of `src`'s own `include` lines, verified (every pin against
+ * its file's digest), arena-owned by `src`; the resolver builds the one that
+ * has the `lib` lines too. NULL with `err` naming the first pin that does not
+ * match, both digests and the line, or out of memory. */
+RxtReach *pcrec_rxt_reach_fragments(RxtSource *src, pcrec_error *err);
 /* §5.4 row 4 and T7's every-chain rule: NULL when every chain from the
  * root to the node `real` is pinned on every line (the root itself
  * included), else the first unpinned line of the first failing chain, in
@@ -9020,8 +9049,8 @@ const RxtReachEdge *pcrec_rxt_reach_unpinned(const RxtReach *g,
 /* A chain of lines from the root to `real` into `path` (at most `max`
  * edges), root first: the first chain holding an unpinned line when one
  * exists (the one a build refuses), else the first chain. Returns its
- * length; 0 for the root itself. */
-size_t pcrec_rxt_reach_chain(const RxtReach *g, const char *real,
+ * length; 0 for the root itself. The search's scratch is `a`'s, given back. */
+size_t pcrec_rxt_reach_chain(Arena *a, const RxtReach *g, const char *real,
                              const RxtReachEdge **path, size_t max);
 /* The fragment `real` that `g`'s `include` lines reach, or NULL. */
 const RxtSource *pcrec_rxt_frag_by_real(const RxtReach *g, const char *real);
@@ -10860,8 +10889,9 @@ typedef struct {
 
 /* Emits the subst artifact for `t` (src/gen/emit_subst.c): `out->c_src`, and
  * `out->h_src` when a header is named, both malloc'd; false, `out` empty,
- * when one of its texts ran out of memory. */
-bool pcrec_emit_subst(const char *tmpl, size_t len, const SubstTmpl *t,
+ * when one of its texts ran out of memory (`a` running out goes to `a`'s
+ * landing). */
+bool pcrec_emit_subst(Arena *a, const char *tmpl, size_t len, const SubstTmpl *t,
                       const PcrecSubstOptions *o, pcrec_output *out);
 
 /* [M4-SUBST] THE SUPPORT UNIT (src/gen/emit_subst.c, docs/spec/subst_api.md
@@ -10873,7 +10903,7 @@ char *pcrec_emit_support(void);
  * emit. Returns 0, or -1 with `err` filled. The only caller is the CLI until
  * [IFACE-PUSH] gives the template a library entry; there is no `Ctx` on this
  * path, so a detached `StrBuf` that runs out of memory is a diagnosed refusal
- * (K99) and a detached `Arena` still aborts. */
+ * (K99), and one from its arena goes to `subst_body`'s landing (K226). */
 int pcrec_subst_compile(const char *tmpl, size_t len, const PcrecSubstOptions *o,
                         pcrec_output *out, pcrec_error *err);
 /* True iff `p` is a prefix `pcrec_compile` accepts (a C identifier within
