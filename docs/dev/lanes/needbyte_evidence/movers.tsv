@@ -11,9 +11,6 @@ byte	"(?>a+)b"	landmark-walk
 byte	"(?>a+)c"	landmark-walk
 byte	"(?i)[a-z]+@X"	landmark-walk
 byte	"(?i)sel(?:ab)*ect"	landmark-walk
-byte	"(?m)^(?>a+)$"	attempt
-byte	"(?m)^a+$"	attempt
-byte	"(?m)^a[^\\n]*\\n"	attempt
 byte	"[0-9]*aa[bc]"	landmark-walk
 byte	"[0-9]+-[0-9]+"	landmark-walk
 byte	"[0-9]+ABC"	landmark-walk
@@ -78,7 +75,6 @@ utf8	"(?:ab|cd)+@x"	landmark-walk
 utf8	"(?>[a-z]+)@x"	landmark-walk
 utf8	"(?i)[a-z]+@X"	landmark-walk
 utf8	"(?i)sel(?:ab)*ect"	landmark-walk
-utf8	"(?m)^a[^\\n]*\\n"	attempt
 utf8	"[0-9]+-[0-9]+"	landmark-walk
 utf8	"[0-9]+ABC"	landmark-walk
 utf8	"[0-9]+ABCD"	landmark-walk

@@ -11,9 +11,6 @@ byte	"(?>a+)b"	landmark-walk	98	1.05	1.04	1.07	1.03	1.02	1.00
 byte	"(?>a+)c"	landmark-walk	99	1.04	1.39	1.06	1.03	1.02	1.00
 byte	"(?i)[a-z]+@X"	landmark-walk	64	1.05	1.04	1.05	1.03	1.01	1.00
 byte	"(?i)sel(?:ab)*ect"	landmark-walk	none	1.10	1.48	1.09	1.10	1.01	0.12
-byte	"(?m)^(?>a+)$"	attempt	97	0.84	1.00	1.00	0.98	0.12	1.00
-byte	"(?m)^a+$"	attempt	97	0.80	1.00	1.00	0.98	0.12	1.00
-byte	"(?m)^a[^\\n]*\\n"	attempt	10	1.33	1.17	1.08	1.04	1.86	0.98
 byte	"[0-9]*aa[bc]"	landmark-walk	97	1.06	1.50	1.10	1.25	1.23	0.21
 byte	"[0-9]+-[0-9]+"	landmark-walk	45	1.03	1.03	1.06	1.02	1.00	1.00
 byte	"[0-9]+ABC"	landmark-walk	66	1.06	1.05	1.06	1.04	1.01	1.00
@@ -78,7 +75,6 @@ utf8	"(?:ab|cd)+@x"	landmark-walk	120	1.06	1.05	1.06	1.04	1.01	1.00
 utf8	"(?>[a-z]+)@x"	landmark-walk	120	1.05	1.05	1.05	1.03	1.01	1.00
 utf8	"(?i)[a-z]+@X"	landmark-walk	64	1.06	1.06	1.08	1.04	1.01	1.00
 utf8	"(?i)sel(?:ab)*ect"	landmark-walk	none	1.11	1.53	1.10	1.27	1.22	0.22
-utf8	"(?m)^a[^\\n]*\\n"	attempt	10	1.28	1.05	1.11	1.04	1.93	0.98
 utf8	"[0-9]+-[0-9]+"	landmark-walk	45	1.04	1.04	1.07	1.03	1.01	1.00
 utf8	"[0-9]+ABC"	landmark-walk	67	1.06	1.06	1.06	1.04	1.01	1.00
 utf8	"[0-9]+ABCD"	landmark-walk	68	1.06	1.06	1.06	1.04	1.01	1.00

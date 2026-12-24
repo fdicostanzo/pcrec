@@ -11,7 +11,6 @@ C=[('landmark-walk','utf8',r'(?i)sel(?:ab)*ect',['select','select ','the select 
 ('char-step','utf8',r'(*UCP)(?m)\bfoo$',['foo\n',' foo\n','the foo\n']),
 ('char-step','utf8',r'(*UCP)x\B',['xxxx ','xa ','box axe ']),
 ('char-step','utf8',r'(*UCP)\b\w+@',['x@','bob@ ','mail bob@ now ']),
-('attempt','byte',r'(?m)^a[^\n]*\n',['a\n','abc def\n','abc def\nxyz\n']),
 ('unfixed start','byte',r'\bab(?:cab)*d',['abd '])]
 for scan,enc,p,us in C:
     ex=[]
