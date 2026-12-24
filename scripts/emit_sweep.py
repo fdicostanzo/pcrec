@@ -3310,6 +3310,10 @@ def run_variants(args, variants, bases, patterns, full_population, flag_args, tr
 #   `--engine=vm -e utf8` at the lowered caps; the flip a5d3b4417 moves both (a forced-VM artifact now hosts
 #   its lookaround as the DFA checker product, tuning.md §2.32¶1 row 2, so its emitted VM code is smaller and
 #   fits the cap); `-fno-long-lookaround-dfa` restores both.
+# LOWERED 2026-12-24 (lane bugset3, K257), 12 leaves: plain/lowdfa/lowthr `refused-default` and `refused-vm`, byte
+#   670 -> 669 and utf8 565 -> 562, 614 -> 611. Three of tests/modifiers/xmode_utf8.rxt's patterns (`(?x)a\\`, `(?x)[`,
+#   `(?xx)[`) were refused only because the reader cut them at U+2028; read whole, they compile. Measured with
+#   `--variant all --bases byte,utf8 --streams stderr`: 0 movers, no other floor below its pin.
 VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                                     'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?'
                                                                                        b'!f)(?!g)(?!h)(?!i)(?!j)(?!k)'
@@ -3464,8 +3468,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                                'no-variable': 45,
                                                                                'refused': 5363},
                                               'emit-ir-auto[-fprefilter]': {'refused': 5623, 'yes': 2465},
-                                              'stderr': {'refused-default': 670,
-                                                         'refused-vm': 670,
+                                              'stderr': {'refused-default': 669,
+                                                         'refused-vm': 669,
                                                          'stderr-default': 48}}},
                 ('lowdfa', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                                    'no-nullable-collapsed': b'[^c]{0,4}$',
@@ -3508,8 +3512,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                                'no-variable': 45,
                                                                                'refused': 5007},
                                               'emit-ir-auto[-fprefilter]': {'refused': 5575, 'yes': 2513},
-                                              'stderr': {'refused-default': 565,
-                                                         'refused-vm': 614,
+                                              'stderr': {'refused-default': 562,
+                                                         'refused-vm': 611,
                                                          'stderr-default': 341,
                                                          'stderr-vm': 1}}},
                 ('lowsize', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
@@ -3676,8 +3680,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                                'no-variable': 45,
                                                                                'refused': 5425},
                                               'emit-ir-auto[-fprefilter]': {'refused': 5591, 'yes': 2497},
-                                              'stderr': {'refused-default': 670,
-                                                         'refused-vm': 670,
+                                              'stderr': {'refused-default': 669,
+                                                         'refused-vm': 669,
                                                          'stderr-default': 8}}},
                 ('lowthr', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                                    'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?'
@@ -3727,8 +3731,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                                'no-variable': 45,
                                                                                'refused': 5397},
                                               'emit-ir-auto[-fprefilter]': {'refused': 5527, 'yes': 2561},
-                                              'stderr': {'refused-default': 565,
-                                                         'refused-vm': 614,
+                                              'stderr': {'refused-default': 562,
+                                                         'refused-vm': 611,
                                                          'stderr-default': 158,
                                                          'stderr-vm': 1}}},
                 ('plain', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
@@ -3778,8 +3782,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                               'no-variable': 45,
                                                                               'refused': 5425},
                                              'emit-ir-auto[-fprefilter]': {'refused': 5591, 'yes': 2497},
-                                             'stderr': {'refused-default': 670,
-                                                        'refused-vm': 670,
+                                             'stderr': {'refused-default': 669,
+                                                        'refused-vm': 669,
                                                         'stderr-default': 8}}},
                 ('plain', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                                   'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)('
@@ -3829,8 +3833,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                               'no-variable': 45,
                                                                               'refused': 5397},
                                              'emit-ir-auto[-fprefilter]': {'refused': 5527, 'yes': 2561},
-                                             'stderr': {'refused-default': 565,
-                                                        'refused-vm': 614,
+                                             'stderr': {'refused-default': 562,
+                                                        'refused-vm': 611,
                                                         'stderr-default': 158,
                                                         'stderr-vm': 1}}}}
 
