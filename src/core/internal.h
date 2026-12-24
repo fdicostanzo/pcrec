@@ -1191,7 +1191,9 @@ const char *pcrec_sb_upper(Arena *a, const char *s);
  * byte \x01 never reaches emitted text any other way — every pattern- or
  * caller-derived byte outside printable ASCII is escaped at its emission
  * site (`pcrec_sb_ctext`, the class and
- * word renderers) — and the second byte is a LETTER so that `toupper`
+ * word renderers), and the one text that must stay as written, the header's
+ * name in `#include "..."`, which C gives no escapes, goes through
+ * `pcrec_sb_verbatim` — and the second byte is a LETTER so that `toupper`
  * maps the lower spelling onto the upper one: `\x01q` -> `\x01Q`, with no
  * special case in `pcrec_sb_upper` or any other case transform.
  *
@@ -1201,6 +1203,11 @@ const char *pcrec_sb_upper(Arena *a, const char *s);
  * literal writes it raw (`rx_info.name`'s default is the one such site). */
 #define PCREC_PREFIX_LEAD        '\x01'
 #define PCREC_PREFIX_PLACEHOLDER "\x01q"
+#define PCREC_PREFIX_LITERAL     '.'     /* after a lead byte: that byte is the caller's */
+
+/* Appends the caller's `s` so that `pcrec_sb_render_prefix` gives exactly its
+ * bytes, a lead byte among them. For text no escape can spell. */
+void pcrec_sb_verbatim(StrBuf *sb, const char *s);
 
 /* Rewrites every placeholder in `sb` (`\x01q` -> `prefix`, `\x01Q` -> the
  * prefix uppercased, `toupper` per byte as `pcrec_sb_upper` does). Returns
@@ -10944,6 +10951,9 @@ int pcrec_subst_compile(const char *tmpl, size_t len, const PcrecSubstOptions *o
 /* True iff `p` is a prefix `pcrec_compile` accepts (a C identifier within
  * PCREC_MAX_PREFIX_LEN, no reserved family); else false with `why` filled. */
 bool pcrec_prefix_acceptable(const char *p, char *why, size_t whysz);
+/* True iff `name` (NULL: no header) can stand in `#include "..."`; else false
+ * with `why` filled. */
+bool pcrec_header_name_acceptable(const char *name, char *why, size_t whysz);
 
 /* [DD-14.FB] (D71 item 2, docs/spec/match_api.md §10.4) THE CALLER-BUFFER
  * SIZING SURFACE, as five facts the emitter that knows the run state's layout

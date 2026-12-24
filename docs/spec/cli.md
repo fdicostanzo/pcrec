@@ -154,7 +154,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 <a id="s1-2"></a>
 ### 1.2 `-o FILE`: where the C goes
 
-<a id="s1-2-p1"></a>[1.2¶1] `-o FILE` writes `FILE` and a header of the same basename with the extension `.h`: `FILE` ending `.c` has it replaced; otherwise `.h` is appended. The header's basename becomes `pcrec_options.header_name` (`match_api.md` §8.2), which the `.c` file `#include`s.
+<a id="s1-2-p1"></a>[1.2¶1] `-o FILE` writes `FILE` and a header of the same basename with the extension `.h`: `FILE` ending `.c` has it replaced; otherwise `.h` is appended. The header's basename becomes `pcrec_options.header_name` (`match_api.md` §8.2), which the `.c` file `#include`s by exactly those bytes. A header basename holding a `"` or a line break (LF or CR), which `#include` cannot name, is refused and nothing is written.
 
 <a id="s1-2-p2"></a>[1.2¶2] `-o -` is a mode, not a filename: it prints one self-contained `.c` to stdout and writes no header, and the text contains no `#include` of a generated header. It is the form to use to compare two artifacts byte for byte.
 

@@ -2994,6 +2994,30 @@ ph_says() {   # NEEDLE ARG... : "as written" when the refusal holds NEEDLE, else
 assert_eq "K240 a path in a compile's refusal" "as written" "$(ph_says "capture group for (${ph}/dd.rxt:1)" -p myfn "${ph}/e.rxt")"
 assert_eq "K240 ... and with the default prefix" "as written" "$(ph_says "capture group for (${ph}/dd.rxt:1)" "${ph}/e.rxt")"
 
+# ---------------------------------------------------------------------------
+# K252 the artifact includes the header under the name it was written to, the
+# placeholder's bytes and a lone 0x01 included; a name #include cannot hold is
+# refused with nothing written.
+# ---------------------------------------------------------------------------
+hn="${WORKDIR}/hname"; mkdir -p "${hn}"
+hn_try() {   # BASENAME ARG... : "included" when BASENAME.c includes BASENAME.h, which exists; else what happened
+    local b="$1" out; shift
+    if ! out="$("${PCREC}" "$@" -o "${hn}/${b}.c" 2>&1)"; then
+        [ -e "${hn}/${b}.c" ] || [ -e "${hn}/${b}.h" ] && { echo "refused, and a file was written"; return; }
+        case "$out" in *"invalid output name"*) echo "refused" ;; *) printf '%s\n' "$out" | cat -v ;; esac; return
+    fi
+    if [ -f "${hn}/${b}.h" ] && LC_ALL=C grep -qxF -- "#include \"${b}.h\"" "${hn}/${b}.c"; then echo "included"
+    else LC_ALL=C grep '^#include "' "${hn}/${b}.c" | cat -v; fi
+}
+assert_eq "K252 an output name holding the placeholder" included "$(hn_try $'\001qx\001QY' -p myfn --pattern 'a+b')"
+assert_eq "K252 ... on the VM" included "$(hn_try $'v\001qx' -p myfn --engine=vm --pattern 'a+b')"
+assert_eq "K252 ... holding the lead byte alone, and at the end" included "$(hn_try $'a\001z.\001' --pattern 'a+b')"
+assert_eq "K252 ... of a template" included "$(hn_try $'s\001qx' -p myfn --subst '<$1>')"
+for hn_c in '"' $'\n' $'\r'; do
+    assert_eq "K252 an output name #include cannot hold ($(printf '%s' "$hn_c" | od -An -tx1 | tr -d ' '))" refused "$(hn_try "a${hn_c}b" --pattern 'a+b')"
+    assert_eq "K252 ... of a template" refused "$(hn_try "a${hn_c}b" --subst '<$1>')"
+done
+
 echo "cases failed: $total_fail"
 
 if [ $((total_pass + total_fail)) -eq 0 ]; then

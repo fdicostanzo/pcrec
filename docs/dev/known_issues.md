@@ -145,6 +145,18 @@ CLASS: caller text printed without the escaping that code headers get. **Fix sha
 REPRO: `pcrec --help > /dev/full`, `--version`, `--list-limits`, `--list-source FILE`: exit 0 and nothing said. (`-o /dev/full` is refused rightly.)
 CLASS: K239's on the write side: a cut output taken as a success. **Fix shape:** the command line's one exit asks `fflush` and `ferror` as `output_done` in analyze/main.c does; a test runs every printing form against a full disk, its list derived from `--help`.
 
+## K252 — FIXED 2026-12-24 (lane readfix; found by review r338 F2, 2026-12-24; no plan row: a bug, D203) — an output name holding the prefix placeholder's bytes gives an artifact that does not compile
+
+REPRO: `pcrec -p myfn -o $'\x01qx.c' --pattern 'a+b'`: exit 0, writes `\x01qx.h`, and the `.c` says `#include "myfnx.h"`. With another byte after the 0x01: refused as an internal error.
+CLASS: K240's: caller text put through the prefix rendering. K240 fixed it for messages; the artifact holds caller text in the header's name.
+**Fixed (lane readfix).** `pcrec_sb_verbatim` (src/core/sb.c) writes such text so that the rendering gives back its bytes. The places where caller bytes enter an artifact, counted by reading and by a run of each with the placeholder in it: (1) the header's name in `#include "..."`: the one that was unsafe, since C has no escape there, and the one user of the new function; (2) the pattern in the provenance comment, `rx_info` and the listings, (3) the template text, (4) `#line` file names and the segment comments, (5) `rx_info.name`, a library caller's: all escaped (`pcrec_sb_ctext`, the string-literal writer), so no 0x01 is left; (6) embedded code: a control character is refused; (7) a `code-header`: printable ASCII only; (8) the prefix, group, definition, variable, callout, analysis and measurement-set names: identifiers or lowercase names, checked where read. The substitution artifact is not rendered at all.
+In the same place: a header name holding a `"` or a line break gave a `.c` that does not compile either; it is refused (`cli.md` §1.2¶1). Tests: tests/cli, the K252 rows; sabotage S5336.
+
+## K253 — OPEN (review r338 F3, 2026-12-24; repeated by main; no plan row: a bug, D203) — a listing that could not be written exits 0
+
+REPRO: `pcrec --help > /dev/full`, `--version`, `--list-limits`, `--list-source FILE`: exit 0 and nothing said. (`-o /dev/full` is refused rightly.)
+CLASS: K239's on the write side: a cut output taken as a success. **Fix shape:** the command line's one exit asks `fflush` and `ferror` as `output_done` in analyze/main.c does; a test runs every printing form against a full disk, its list derived from `--help`.
+
 ## K252 — OPEN (review r338 F2, 2026-12-24; repeated by main; no plan row: a bug, D203) — an output name holding the prefix placeholder's bytes gives an artifact that does not compile
 
 REPRO: `pcrec -p myfn -o $'\x01qx.c' --pattern 'a+b'`: exit 0, writes `\x01qx.h`, and the `.c` says `#include "myfnx.h"`.
