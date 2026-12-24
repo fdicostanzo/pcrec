@@ -51,9 +51,25 @@
 
 ## Checks run
 
-@CHECKS@
+Local, all on the delivered code; logs in `/var/tmp/pcrec-pcrec/scratch/lbcount/`.
+
+| check | result |
+|---|---|
+| `make strict` | clean |
+| test-lookaround, test-registry, test-codegen, test-utfcheck, test-reject | green |
+| test-rxtsource | red once (ARM_PIN; verify_rxt.py's refusal class), both fixed, green on the re-run (`rx2.log`) |
+| `tests/harness/run.sh tests/utf8` | 5,002 cases pass, 0 fail |
+| test-doc-lint, test-plan-lint, test-spec-history, test-claudemd-size, test-cloud-population | green |
+| `run_axes.sh` with `--engine=dfa` over the two vlb2 files | 0 mismatches, 0 undocumented refusals; its population floors fail on a two-file subset, as expected |
+| `lb_count_check.py` | total=47180 agree=46388 zerocall=792 bad=0 (old compiler: bad=4117) |
+| `lb_cycle_check.py` | total=10128 accept=3542 refuse=6586 bad=0 |
+| hand plants | S5264: vlb_accept 6 bad, utfcheck 37 fail; S5265: 2 bad; S5266: 1 bad; S5267: the wrong offset passes |
+
+test-lookaround, test-registry and test-codegen ran before the last harness edit (the `perr` arms moved in run.sh, one
+`elif` in verify_rxt.py); no compiler source changed after them.
 
 ## STATE AT HANDOFF
 
 STATE: done; pending review and merge. No rulings file. Bugs found outside the brief: none.
-@OWED@
+OWED: the cloud runs `cloud/main/{test,recidentity,asan,ubsan,mechrows}/lbcount*`, dispatched at the lane's last
+commit. mechrows covers S5264-S5267, the five re-anchored rows, S196 and S199. `make test` was not run on the box.
