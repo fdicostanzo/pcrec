@@ -21,8 +21,8 @@
 # error, and so is an entry whose file is absent from the tree/index (stale),
 # unless that file is gitignored (wake.md, owner.md) or is being added now.
 # Merge commits: an auto-merge runs no pre-commit; a CONFLICT-resolved merge
-# commit does, and re-judges the lane's additions as A -- the landing sets
-# PCREC_FAMILY_OF_ONE for those paths (or they were already in a subdir).
+# commit does, and sees every file of the merged-in side as an addition: a path
+# that side already holds is not judged again.
 # Exit 0 clean, 1 refused ("refused: <path>"), 2 check error (allowlist
 # unreadable/wildcard/stale entry, no repo).
 set -u
@@ -73,6 +73,7 @@ while IFS=$'\t' read -r st p1 p2; do
     printf '%s\n' "$new" | grep -qE "$top_re" || continue
     if is_allowed "$new"; then continue; fi
     if ruled_form "$new"; then continue; fi
+    if git -C "$root" cat-file -e "MERGE_HEAD:$new" 2>/dev/null; then continue; fi   # the merged-in side added it
     if is_f1 "$new"; then
         echo "check_docs_subdir: $new admitted as a FAMILY OF ONE (PCREC_FAMILY_OF_ONE); when a second related doc arrives, move both into a family dir (scripts/design_move)." >&2
         continue

@@ -51,6 +51,22 @@ commit refuse "refused: new top-level file docs/design/topic_design.md " "a desi
 mkrepo
 commit refuse "refused: new top-level file docs/dev/topic_arch.md " "the forms are docs/design only" docs/dev/topic_arch.md
 
+# A conflicted merge of a branch that already holds a top-level doc; the
+# merge's own new one is still judged.
+mkmerge() {
+    mkrepo
+    git -C "$D" checkout -q -b base
+    echo 0 > "$D/x"; git -C "$D" add x; git -C "$D" commit -q -m 0
+    git -C "$D" checkout -q -b other
+    echo o > "$D/x"; echo n > "$D/docs/design/old.md"; git -C "$D" add x docs/design/old.md; git -C "$D" commit -q --no-verify -m o
+    git -C "$D" checkout -q base; echo b > "$D/x"; git -C "$D" commit -q -m b -- x
+    git -C "$D" merge -q other >/dev/null 2>&1 && { fail=$((fail+1)); echo "FAIL: the merge did not conflict"; }
+}
+mkmerge
+commit accept "" "a conflicted merge brings the other side's doc" x
+mkmerge
+commit refuse "refused: new top-level file docs/design/loose.md " "a doc added in the merge itself" x docs/design/loose.md
+
 mkrepo
 chmod 000 "$D/scripts/check_docs_subdir.sh"
 if [ -r "$D/scripts/check_docs_subdir.sh" ]; then

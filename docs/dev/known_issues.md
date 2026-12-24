@@ -125,6 +125,11 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K257 — OPEN (review r340 F5, 2026-12-24; no plan row: a bug, D203) — four corpus readers drop a file that `--list-source` refuses, without a word
+
+SITES: scripts/cls_identity.py, tests/startset/startset_lib.py, tests/endmark/mover_census.py (`corpus()`), tests/codegen/reqcube_check.py: `rc != 0` on `--list-source` and the file is passed over. scripts/emit_sweep.py had the same: with a binary older than the corpus its 95 blocks of one file left the population, and a floor read 577 for 672 (fixed on lane/smallchecks: the run ends, naming the file).
+CLASS: a population read that treats "cannot read" as "holds nothing"; K239's and K246's, in the checks. **Fix shape (class level):** the four use emit_sweep's `list_source_patterns` and its list of the three files that hold no patterns; a population check then cannot shrink in silence.
+
 ## K256 — OPEN (K239's open part, given its own entry by review r338 F8, 2026-12-24; no plan row: a bug, D203) — a refusal of an unreadable file does not name the line that asks for it
 
 REPRO: `lib "locked.rxt"` with the file at mode 000: `locked.rxt: cannot be read: Permission denied`, with no file and line of the `lib` or `include` line. A missing file is refused with both. Three such refusals.
