@@ -2870,18 +2870,17 @@ struct RxtFrags {
 
 /* The identity of the file spelled `cand` with real path `rp`, `*len` bytes:
  * the real path, and after a NUL the directory the file's own `include` and
- * `lib` lines resolve in when `cand` is a symlink from another one. A `cand`
- * that is `rp` is no symlink, or has no real path and is its own key
- * (`reach_real`). */
+ * `lib` lines resolve in when `cand` is a symlink from another one. A
+ * symlink with no real path to be had is its own key (`reach_real`). */
 static const char *file_key(Arena *a, const char *cand, const char *rp,
                             size_t *len)
 {
     struct stat st;
     *len = strlen(rp);
-    if (!strcmp(cand, rp)) return rp;
     const KsThere there = pcrec_ks_there(lstat(cand, &st) == 0);
     if (there.is == KS_NOT_KNOWN) rxt_unread(a, cand, there.why);
-    if (there.is == KS_NOT_THERE || !S_ISLNK(st.st_mode)) return rp;
+    if (there.is == KS_NOT_THERE || !S_ISLNK(st.st_mode) || !strcmp(cand, rp))
+        return rp;
     const char *own = path_dir(a, cand);
     const char *dir = rxt_realpath(a, *own ? own : ".");
     if (!dir) return rp;
