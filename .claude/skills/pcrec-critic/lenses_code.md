@@ -7,6 +7,8 @@ triggers it: brief the triggered ones; the rest are not in scope.
 
 - **ADV-1** As the author of an untrusted input, find every path from your bytes to code, a file read or a terminal escape that bypasses the gate, the test harness and tooling included as entry points. What can an ADMITTED input do to the rest of the output?
 - **ADV-2** For a clean-up tool ask who still READS the target, not only whether its writer is done (r320 F1, F3).
+- **ADV-3** A tool with a keep list or a hold: build the table PROTECTION x STAGE (list, citation, use, queue against judge, hold, purge, undo, each entry point) and probe every empty cell, the last stage above all (r323 F2, F3).
+- **ADV-4** Run every destructive command that takes a NAME with a removable bystander present (r323 F1).
 
 ## enumerators
 
