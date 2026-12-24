@@ -168,7 +168,7 @@ def lends(b):
     put(b.L + '/borrow.00000000/f')    # looks like ours, is not on record
     before = snap(b.L, True)
     put(b.repo + '/src/a.c', 'not committed\n')
-    put(b.T + '/list.sh', 'cd "$BORROW_TREE" && [ "$PWD" = "$BORROW_TREE" ] && find . | sort > "$BORROW_OUT/list"; cat src/a.c > "$BORROW_OUT/a"; [ ! -t 0 ]; exit 7\n')
+    put(b.T + '/list.sh', 'cd "$BORROW_TREE" && [ "$PWD" = "$BORROW_TREE" ] && find . | LC_ALL=C sort > "$BORROW_OUT/list"; cat src/a.c > "$BORROW_OUT/a"; [ ! -t 0 ]; exit 7\n')
     eq(b.run('--lane', 'lane', '--', 'bash', b.T + '/list.sh'), 7, b.out())
     said(b, 'uncommitted changes', 'results: ' + b.L + '/out.', 'borrowtree: DONE rc=7')
     out = glob.glob(b.L + '/out.*')
@@ -234,12 +234,13 @@ def prepares(b):
 def signals(b):
     """A signal reaches the whole command, and the copy goes; so also in the build, and when the command does not listen."""
     for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-        pid = b.start('--lane', 'lane', '--', 'bash', '-c', 'sleep 50 & sleep 51 & touch %s/on; wait' % b.T)
+        pid = b.start('--lane', 'lane', '--', 'bash', '-c', 'trap "echo got >> %s/got; exit" TERM; sleep 50 & sleep 51 & touch %s/on; wait' % (b.T, b.T))
         until(lambda: os.path.exists(b.T + '/on'))
         os.kill(pid, s)
         eq(b.end(pid), 128 + s, b.out())
         b.clean()
         os.unlink(b.T + '/on')
+    eq(open(b.T + '/got').read(), 'got\n' * 3)
     pid = b.start('--lane', 'lane', '--', 'bash', '-c', 'trap "" TERM; touch %s/on; sleep 50; sleep 50' % b.T)
     until(lambda: os.path.exists(b.T + '/on'))
     os.kill(pid, signal.SIGTERM)
@@ -285,8 +286,9 @@ def nobody_reads(b):
 
 # ---------------------------------------------------------------- what stays
 
-def stays(b, why, *more):
-    said(b, 'THE COPY STAYS', why, *more)
+def stays(b, why):
+    line = re.findall('^borrowtree: THE COPY STAYS: .*$', b.out(), re.M)    # a later run repeats the reason in its own words
+    assert len(line) == 1 and why in line[0], 'not said: %r in\n%s' % (why, b.out())
 
 
 @case
@@ -322,7 +324,7 @@ def in_use(b):
         stays(b, 'a process is in it')
         eq(sorted(snap(b.one())), FULL)
         os.rename(b.one(), b.T + '/was.%d' % b.n)
-    eq(b.sh('sleep 0.2 >/dev/null 2>&1 &'), 0)    # one that is just going is waited for
+    eq(b.sh('(sleep 0.2; echo x > late) >/dev/null 2>&1 &'), 0)    # one that is just going is waited for, before the list is made
     eq(b.copies(), [], b.out())
 
 
@@ -422,9 +424,9 @@ def moved_late(b):
             swap(glob.glob(b.L + '/borrow.*')[0])
             return out
         m.R.compare = f
-    for hook in (before_scan, after_compare):
+    for hook, why in ((before_scan, ': it was replaced'), (after_compare, 'it was renamed or replaced')):
         eq(b.sh('true', hook=hook), 0)
-        stays(b, 'replaced')
+        stays(b, why)
         real = glob.glob(b.L + '/borrow.*-real')[0]
         eq(sorted(snap(real)), FULL)
         eq(open(real[:-5] + '/f').read(), 'theirs')
@@ -657,6 +659,28 @@ def two_at_once(b):
 
 
 @case
+def just_made(b):
+    """A run that looks at another's record in the moment it is made does not hold it up."""
+    def wait(name):
+        until(lambda: os.path.exists(b.T + '/' + name))
+
+    def hook(m):
+        real = m.fcntl.flock
+
+        def f(fd, how):
+            if how == m.fcntl.LOCK_EX:
+                put(b.T + '/made')
+                wait('looked')
+            return real(fd, how)
+        m.fcntl.flock = f
+    first = b.start('--lane', 'lane', '--', 'touch', b.T + '/done', hook=hook)
+    wait('made')
+    second = b.start('--lane', 'lane', '--', 'bash', '-c', 'touch %s/looked; for i in {1..100}; do [ -e %s/done ] && exit 0; sleep 0.05; done; exit 1' % (b.T, b.T))
+    eq((b.end(second), b.end(first)), (0, 0))
+    b.clean()
+
+
+@case
 def roots(b):
     """Only a checked root, only a plain lane name, only a folder that is one."""
     for bad in ('../x', '.', '..', 'a/b', '', '-x', '.borrowtree'):
@@ -664,7 +688,7 @@ def roots(b):
         assert rc in (2, 125), (bad, rc, b.out())
     os.symlink(b.T + '/precious', b.base + '/scratch/link')
     eq(b.run('--lane', 'link', '--', 'touch', b.T + '/ran'), 125)
-    for root in ('/tmp', '/', b.T, b.base + '/', REALROOT + '/scratch/../scratch'):
+    for root in ('/tmp', '/', b.T, b.base + '/', b.base + '/../root'):
         eq(b.sh('touch %s/ran' % b.T, env={}, hook=lambda m: os.environ.update(PCREC_TMPDIR=root)), 125, root)
     os.rename(b.base + '/.pcrec-scratch-root', b.T + '/marker')
     eq(b.sh('touch %s/ran' % b.T), 125)
@@ -742,12 +766,13 @@ FAULTS = [
     ("        if not r.running and r.facts['state'] != 'kept':", "        if False:", 'killed'),
     ("        if not r.running and r.facts['state'] != 'kept':", "        if r.facts['state'] != 'kept':", 'killed'),
     ("        fcntl.flock(fd, fcntl.LOCK_EX)\n", "", 'return_running'),
+    ("                os.close(fd)    # its maker may be waiting for the lock\n", "", 'just_made'),
     ("    if rec.running:\n        raise", "    if False:\n        raise", 'return_running'),
     ("    if (s.st_dev, s.st_ino) != (rec.facts.get('dev'), rec.facts.get('ino')):", "    if False:", 'return_checks'),
     ("rec is None or not COPY.match(rec.facts['copy'])", "rec is None", 'return_checks'),
     ("os.O_RDWR | os.O_CREAT | os.O_EXCL |", "os.O_RDWR | os.O_CREAT |", 'keeps'),
     ("        if a.keep:\n            try:", "        if False:\n            try:", 'keeps'),
-    ("        self.got = self.got or s\n        self.send(s)", "        self.got = self.got or s", 'signals'),
+    ("        self.got = self.got or s\n        self.send(signal.SIGTERM)", "        self.got = self.got or s", 'signals'),
     ("        signal.alarm(GRACE_S)", "        pass", 'signals'),
     ("os.killpg(self.child.pid, s)", "os.kill(self.child.pid, s)", 'signals'),
     ("                signal.signal(s, lambda s, _: setattr(run, 'got', run.got or s))", "                signal.signal(s, signal.SIG_DFL)", 'signal_in_removal'),

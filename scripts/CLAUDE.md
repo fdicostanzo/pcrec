@@ -1,8 +1,6 @@
 # scripts — project process tooling
 
-Process tooling (the Makefile builds and tests pcrec). Each
-script's header is its contract; this file is the index and the rules. Full rule detail and per-tool
-entries (verbatim): NOTES.md here.
+Each script's header is its contract; this file is the index and the rules. Full detail: NOTES.md here.
 
 ## Standing rules
 
@@ -11,7 +9,7 @@ entries (verbatim): NOTES.md here.
 - Kill only with `scripts/safekill PID`; never `pkill -f`/`pgrep -f`.
 - Bound a run with `scripts/watchdog -s WALL -m MEM -c CPU -S label -- cmd` (a bare `-m` number is BYTES); not inside per-case loops; keep `tests/lib/gen_timeout.sh` in sync with its flags/log format.
 - Remove worktrees only by `scripts/wtprune` (dry run, `--apply`), never raw; branches: `branchprune` (`--archive NAME..` if unmerged). Daemons exec MAIN's scripts (NOTES.md).
-- Scratch: `scratchprune` (D226).
+- Scratch: `scratchprune` (D226); a source copy: `borrowtree` (D230).
 - Heavy runs: `boxlock` (a non-`queue:` run YIELDS to ready pending queue jobs; `PCREC_BOXLOCK_JUMP=1` overrides, audited; `status` lists the WAITERS, label runs `<lane>-<what>`), `boxqueue` (shortest ready run first: `boxqueue: est S`), `chainrun`, `watchrun`, `verdict`; do not hand-write chain.sh/waiters/watchers.
 - A tool that ends a run prints ONE `TOOL: DONE rc=N` line on every ending; new long-running tools too.
 - `mk_d27_cell.sh` needs an explicit allowlist per invocation.

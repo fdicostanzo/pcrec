@@ -11,11 +11,11 @@ another tree), applies each patch, builds (nice make, 2 jobs), and runs COMMAND 
   scripts/borrowtree --lane foo --patch plant.diff --build -- bash -c 'bash tests/x/run_x.sh > "$BORROW_OUT/x.log" 2>&1'
 RESULTS YOU WANT GO TO $BORROW_OUT, a directory of this run outside the copy, scratch/NAME/out.XXXXXXXX: it stays (when it is
 empty it goes). $BORROW_TREE is the copy; everything written in there goes with it. The copy has no .git.
---paths takes git pathspecs. `--paths ':!docs/dev' --paths ':!studies'` halves the source; also for a critic's denylist.
+--paths takes git pathspecs. `--paths ':!docs/dev' --paths ':!studies'` leaves out 60 % of the source; also for a critic's denylist.
 --keep WORD: the copy stays, on record, until --return NAME WORD. Without a COMMAND it is only made.
 
-The copy goes when COMMAND ends, whatever its exit code, after a failed patch or build, and after SIGTERM, SIGINT or SIGHUP (passed on
-to COMMAND; SIGKILL after 10 s). It STAYS, whole, and one line says why, when anything is not as expected: a link that points
+The copy goes when COMMAND ends, whatever its exit code, after a failed patch or build, and after SIGTERM, SIGINT or SIGHUP (COMMAND
+and all it started get SIGTERM, 10 s later SIGKILL). It STAYS, whole, and one line says why, when anything is not as expected: a link that points
 out of it, a mount, another owner's file, a socket, fifo or device, a process with its cwd or an open file in it, a .git or a repository, the copy
 renamed or replaced, a list that cannot be written, anything new or changed since the list. A file that appears while
 the listed ones go stays, with the directories above it. A run that was killed (SIGKILL) leaves its copy: the next run of the lane
@@ -127,6 +127,7 @@ class Record:
             facts['copy'], facts['commit'], facts['state']
         except (ValueError, KeyError, TypeError):
             if running or not line:
+                os.close(fd)    # its maker may be waiting for the lock
                 return None
             facts = {'copy': '?', 'commit': '?', 'state': 'stayed', 'why': 'its record %s.json cannot be read' % key}
         return cls(lane, key, fd, facts, running)
@@ -221,7 +222,7 @@ def finish(rec, held):
 # ---------------------------------------------------------------- lending one
 
 class Runner:
-    """Runs one program at a time in a process group of its own; a signal that we get goes to that group."""
+    """Runs one program at a time in a process group of its own; a signal to us ends that group."""
 
     def __init__(self):
         self.child, self.got = None, 0
@@ -239,7 +240,7 @@ class Runner:
 
     def on(self, s, _):
         self.got = self.got or s
-        self.send(s)
+        self.send(signal.SIGTERM)    # whichever we got: what a shell starts in the background is deaf to SIGINT
         signal.alarm(GRACE_S)
 
     def run(self, argv, **k):
@@ -248,7 +249,7 @@ class Runner:
             raise Refused('stopped by signal %d' % self.got)
         self.child = subprocess.Popen(argv, process_group=0, **k)
         if self.got:    # it came before there was a child to pass it to
-            self.send(self.got)
+            self.send(signal.SIGTERM)
         out = self.child.communicate()[0]
         return self.child.returncode, out
 
