@@ -12,10 +12,10 @@
 # text's end at a bounded length. match_here.py has the populations,
 # match_here_drv.c the questions.
 #
-# MEASURED on the unfixed compiler: see tests/anchored/CLAUDE.md.
+# MEASURED on the unfixed compiler: 70 of the 1,800 generated artifacts wrong
+# (1,601 cells), the corpus 0: only the generated splits have the shape.
 # Env: PCREC, CC, JOBS (default PROCS, else procs_default.sh), EVERY (each
-# K-th corpus pattern; 8 from the Makefile, the whole corpus by default here),
-# ONLY=splits|corpus, KEEP=1.
+# K-th corpus pattern, default 1), ONLY=splits|corpus, KEEP=1.
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

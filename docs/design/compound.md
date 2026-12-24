@@ -911,6 +911,14 @@ its answer is the match-here answer (`match_api.md` §3.2¶1: "matches at exactl
 So the compound's `_match` becomes O(attempt) where today's is O(n · attempt) on a failing
 probe (revision 1's finding I-5), and it is now stated against the right entry.
 
+**What keeps that true (K243).** The one attempt is at the position F is GIVEN, so nothing in
+F's front may move `search_from`. The end-window clamp did (it raises the start to where a match
+can first begin), and `_match` reported a match that began there. The WINDOW row declines a
+one-attempt request, as it declines `\G`; the start loop's bound and its `memchr` already read
+the same request through BOUND. `_match` therefore needs no test of the start it gets back, and
+`\K`, the one construct that would make that start differ from the attempt's, forces the VM and
+declines the row (§B.8). `tests/anchored/run_match_here.sh` asks every position.
+
 ### B.4 Admission: the `split` row, pin-only
 
 `split_conj[]` is the row's admission: LISTED conjuncts (§A.1's `CompConj`), a conjunction of
