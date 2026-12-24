@@ -125,6 +125,18 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K244 — OPEN (found by lane wclassdesign, 2026-12-23; repeated by main; no plan row: a bug, D203) — the `--tune` position changes which patterns compile
+
+REPRO: `-e utf8 --features=all`, `(?:\p{L}{1,50} ){3}`: compiles at `--tune=min-size` (521 KB of C); refused at the other four ("pattern too large", about 1,088 KB against the 1,000,000 limit). The lane's run found 52 such cells in 6,120 compiles, 51 of them with a flag beside the dial. docs/spec/tuning.md section 5.5 paragraph 1 says no position may move the refusal set.
+CLASS: K59's (fixed 2026-09-17 by one more rung of the retry ladder): a position's cell makes the artifact smaller, and no retry tries that cell before the compile is refused. A rung per cell is the wrong grain; ask it of every cell of the dial's table.
+**Fix shape (class level):** a compile about to be refused for size is tried once more with the smallest position's cells, for every cell at once. docs/design/wide_class_design.md section 8 proposes such a return for its own form; the general one is to be weighed first. `make test-axes` did not see it: its corpus holds no such pattern (say so when the check is widened).
+
+## K243 — OPEN (found by review r329 F1, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER: `<prefix>_match` on some split artifacts reports a match that starts further on
+
+REPRO: `(?:^|b)a$`, default options, subject `xxxxxba\n`: `rx_match` at positions 0 to 4 returns 2; only position 5 matches (libpcre2 anchored there: no match). Also `^a$|ba$`, `(?:^|b)a\z`. `rx_search` is right. The published 0.1.0, 0.1.1 and 0.2.0 betas answer right.
+CLASS: an entry pinned to a position calls a search whose prologue MOVES the start (here to the end window, when every arm ends at the end of the text and has a bounded length) and does not test where the match began: `pcrec_emit_compound_match` (src/gen/emit_compound.c). docs/spec/match_api.md section 3.2 forbids it. Ask it of every entry that answers "here" through a part or a search.
+No test saw it: 0 of the 36 corpus splits have the shape, and nothing asks match-here at every position. Lane compmatch.
+
 ## K242 — OPEN (found by lane caretarch, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER on ill-formed UTF-8: `(?m)^` can report a match that begins inside a character
 
 REPRO: `-e utf8`, `(?m)^`, `rx_search` from 1 over the bytes `61 0a a9`: (2,2), a stray continuation byte. docs/spec/match_api.md section 9.5 says no reported span ever begins there. `(?<=\n)`, `(?m)^|x` and `(?m)$` answer right. Well-formed text is not affected.
