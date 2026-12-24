@@ -67,6 +67,8 @@
  *       every function lib/pcrec.h declares (`public_entries`), each
  *       allocation failed alone and with every later one, and every arena
  *       allocation made under a landing (`pcrec_arena_run`) in its own right
+ *       [K234] Its file calls also fail with the errors of `w10_errnos`.
+ *   W11 [K234] a process at its descriptor limit; `w11_run()`
  *   W6  the COMPOUND WALK: nested part compiles whose heap results the
  *       arena owns ("^abc|x+$"; [K155], its row's comment)
  *   W7  [ARENA-SCOPES] THE ARENA WINDOW, over each of W1-W4 and W6: a second

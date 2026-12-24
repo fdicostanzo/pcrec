@@ -3,7 +3,8 @@
 
   file_calls_check.py ROOT
 
-A stat that failed for want of memory read as "no such file" sends a search on
+A stat that failed for want of memory (K226), or of a free descriptor, or of
+permission (K234), read as "no such file" sends a search on
 to another file of the same name, which is then compiled with exit 0 (review
 r318 F3). So a call below that can fail is answered through `pcrec_ks_there`
 (src/core/ksrc.h). A function asks at least once per file call it makes, or it
