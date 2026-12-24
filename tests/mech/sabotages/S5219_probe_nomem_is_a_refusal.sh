@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/alloc_check.c|an analysis file in the unroll ladder|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (nomem) pcrec_ks_unread(a, path, err);'
-SAB_AFTER='    if (nomem) snprintf(err->msg, sizeof err->msg, "%s", perr.msg);   /* SABOTAGE S5219 */'
+SAB_BEFORE='    if (why) pcrec_ks_lost(a, why, perr.msg, err);'
+SAB_AFTER='    if (why) snprintf(err->msg, sizeof err->msg, "%s", perr.msg);   /* SABOTAGE S5219 */'

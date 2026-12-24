@@ -1,3 +1,4 @@
+#include <errno.h>
 #include <stddef.h>
 #include <limits.h>
 #include <setjmp.h>
@@ -123,6 +124,18 @@ __attribute__((noreturn, cold, noipa)) void pcrec_arena_nomem(const Arena *a)
     abort();
 }
 
+/* `pcrec_arena_nomem`'s exit, taken for `why`. */
+__attribute__((noreturn, cold)) void pcrec_arena_lose(Arena *a, int why, const char *said)
+{
+    if (a->land) {
+        a->why = why;
+        a->said = said;
+        longjmp(a->land->jb, 1);
+    }
+    if (a->cx && said) pcrec_ctx_unread(pcrec_err_chan(a->cx), why, said);
+    pcrec_arena_nomem(a);
+}
+
 /* The one `setjmp` of an arena outside a compile's own. It is not the
  * compile's recovery frame (core/frame.c): that one's receive table, landing
  * order and marks are a `Ctx`'s registries, and an arena no compile owns has
@@ -140,6 +153,8 @@ bool pcrec_arena_run(Arena *a, void (*body)(void *ud), void *ud)
         return false;
     }
     a->land = &land;
+    a->why = ENOMEM;   /* `pcrec_arena_nomem`'s, unless `pcrec_arena_lose` says another */
+    a->said = NULL;
     body(ud);
     a->land = land.outer;
     return true;

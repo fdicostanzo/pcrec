@@ -386,7 +386,8 @@ typedef struct {
 
 /* K228 WHY A FAILED COMPILE FAILED, where that is not the pattern's doing:
  * memory ran out, or an invariant of ours did not hold (a kit call that ran
- * out of memory reads as the second). Neither is an answer about the pattern.
+ * out of memory reads as the second, and so does a file that could not be
+ * read: no part reads one today, K235). None is an answer about the pattern.
  * `NOT`: it succeeded, or it refused the pattern or its options. */
 typedef enum { PCREC_BROKE_NOT, PCREC_BROKE_NOMEM, PCREC_BROKE_INTERNAL } PcrecBroke;
 
@@ -505,6 +506,10 @@ typedef struct {
     uint64_t gen;   /* the last scope stamp issued on this arena (L1) */
     bool     child; /* a scope's child arena: no scope opens on it (L5) */
     ArenaLand *land; /* the innermost `pcrec_arena_run` over it, or NULL */
+    /* WHY that run last came back false: ENOMEM and NULL for a failed
+     * allocation, else what `pcrec_arena_lose` was given. */
+    int         why;
+    const char *said;
 } Arena;
 
 void *pcrec_arena_alloc(Arena *a, size_t sz);   /* zeroed, 16-aligned; never NULL */
@@ -521,9 +526,14 @@ void *pcrec_arena_alloc(Arena *a, size_t sz);   /* zeroed, 16-aligned; never NUL
  * the caller holds must then be the compile's. */
 bool  pcrec_arena_run(Arena *a, void (*body)(void *ud), void *ud);
 /* What a failed allocation on `a` does: to its innermost landing, else its
- * compile's out-of-memory refusal. Also for a failure that is not `a`'s own
- * but that its user must not read as an answer. */
+ * compile's out-of-memory refusal. */
 void  pcrec_arena_nomem(const Arena *a) __attribute__((noreturn));
+/* The same exit for a failure that is not `a`'s own but that its user must
+ * not read as an answer: a file that could not be read for `why` (an
+ * `errno`). `said` names the file and the reason, or is NULL; the landing
+ * finds both in `a->why` and `a->said`, so a caller with one gives `a`'s own
+ * text. */
+void  pcrec_arena_lose(Arena *a, int why, const char *said) __attribute__((noreturn));
 /* Releases the registry (open scopes, their entries, the holds), then the
  * blocks: the arena's one teardown. */
 void  pcrec_arena_free(Arena *a);
@@ -4595,6 +4605,13 @@ typedef struct {
     Nfa    lmnfa;
     Dfa    lmdfa;
     bool   lm_built;
+    /* K233 WHICH TRANSITION-TABLE ENCODINGS THE SCAN'S MACHINES WERE WRITTEN
+     * IN (`DFA_TR_*` bits, src/gen/emit_dfa.c), recorded by the two writers of
+     * such a table and compared with the stamped `<PREFIX>_DFA_TABLE` value
+     * (`dfa_table_said`, NULL: not stamped) at the artifact's end
+     * (`dfa_table_stamp_check`). */
+    unsigned dfa_tr_written;
+    const char *dfa_table_said;
     /* [CHECKERS] U2b the CHECKER BUILDS' scratch (checkers.md §3.3):
      * each checker of a product build is built here (`pcrec_build_min_dfa`,
      * src/opt/dfamemo.c) and copied out into the compile's arena as a
@@ -4711,7 +4728,8 @@ typedef struct {
      * choice, and `docs/spec/limits.md` says so.
      *
      * Sentinels are the emitter's: `frame_capacity` -1 = unbounded,
-     * `subject_ceiling` 0 = unset/not applicable. BOTH mean "no bound" and
+     * `subject_ceiling` 0 = no ceiling (a limit under one byte is 1, K209).
+     * BOTH mean "no bound" and
      * therefore compare as +infinity, never as zero — a rung that declares a
      * ceiling where the default declared none has LOWERED it. */
     long long vm_frame_capacity;
@@ -5563,9 +5581,13 @@ struct Ctx {
     bool                 failed_nomem;
     /* This arrival is an internal error (`pcrec_ctx_fail` reads it off the
      * text): the other failure that says nothing about the pattern, per
-     * arrival by the same memset. Both are read at one place, the top of
-     * `compile_driver`'s landing (`FIT_L_BROKEN`). */
+     * arrival by the same memset. It, `failed_nomem` and `failed_unread` are
+     * read at one place, the top of `compile_driver`'s landing
+     * (`FIT_L_BROKEN`). */
     bool                 failed_internal;
+    /* K234 this arrival is a file that could not be read, but not for want of
+     * memory (`pcrec_ctx_unread`), which says nothing about the pattern either. */
+    bool                 failed_unread;
     /* [ARENA-SCOPES] D-7 THE LENT CHANNEL ([K163]): true while a nested part
      * compile runs under this Ctx (`pcrec_ctx_lend`/`pcrec_ctx_unlend`,
      * compound.c `walk_part` only), and the uses of this Ctx's error channel
@@ -5849,6 +5871,11 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
  * `pos` is 0 (whole-pattern) at every site: an allocation failure is a property
  * of the pattern's total cost, not of a byte in it. */
 void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
+/* K234 The compile's refusal of a file it could not read for `why` (an
+ * `errno`), `said` naming the file and the reason: like a failed allocation,
+ * which it is for ENOMEM, the compile's answer in every attempt and never a
+ * rung's or a trial's. */
+void pcrec_ctx_unread(Ctx *cx, int why, const char *said) __attribute__((noreturn));
 
 /* K151 REFUSES EARLY when `code` or `total`, LOWER BOUNDS on the bytes of code
  * and of C source this attempt's artifact would hold, is past three times its
@@ -8935,17 +8962,17 @@ int pcrec_rxt_decode_escaped(const char *v, Arena *a, const char **out,
                              char *err, size_t errsz);
 
 /* Parses `path`. NULL on failure with `err` filled — every diagnostic
- * names the FILE, the LINE and the CONSTRUCT. `*nomem` (NULL: not asked) says
- * the failure was want of memory: a caller that does anything with a failed
- * parse but report `err` must ask, or it takes that for an answer about the
- * file. Free with the call below. */
+ * names the FILE, the LINE and the CONSTRUCT. `*why` (NULL: not asked) is 0, or
+ * the `errno` for which the file, or one it includes, could not be read: a
+ * caller that does anything with a failed parse but report `err` must ask, or
+ * it takes that for an answer about the file. Free with the call below. */
 RxtSource *pcrec_rxt_source_parse(const char *path, pcrec_error *err,
-                                  bool *nomem);
+                                  int *why);
 /* [FINDINGS] B1: the same parse over `text[0..len)` in NO-FILESYSTEM mode
  * (a `lib` or `include "…"` line is refused: a buffer opens nothing) — the
  * embedded findings store's reader. `name` is what diagnostics cite. */
 RxtSource *pcrec_rxt_source_parse_buf(const char *name, const char *text,
-                                      size_t len, pcrec_error *err, bool *nomem);
+                                      size_t len, pcrec_error *err, int *why);
 void       pcrec_rxt_source_free(RxtSource *src);
 /* `--list-source`: the file AS WRITTEN, one row per declaration and per
  * block, in file order, under docs/spec/table_contract.md. Caller frees. */

@@ -19,6 +19,8 @@
 #   stale        a STATE:started row untouched > 21 days (newer of its status date and last commit touching its tag); undated rows are counted
 #   questions    owner.md "Questions for you": an unanswered entry (not "(answered", not "FYI") older than 24 h, or undated (said so, never mtime)
 #   upstream     news on an upstream issue we filed (scripts/upstream_watch; runs at most once a day; shown once)
+#   journal      main's: work (a commit on any branch, a changed file in a tree of ours) older than 1 h that is newer than the last
+#                journal entry (Frank 2026-12-24: the journal is also the recovery record)
 #   push-owed    main ahead of origin/main, oldest unpushed commit > 2 h (commit count)
 #   prune-owed   > 5 worktrees `scripts/wtprune` (dry run, cached 30 min in $PCREC_TMPDIR/gestalt/prune.cache and refreshed by a detached
 #                background run, because the dry run takes ~5 s) reports removable; no cache yet = `prune-owed: unknown`
@@ -109,6 +111,21 @@ L_queue="queue: running $runs; pending $pend; last: ${ends:-none}"
 qready=$(printf '%s\n' "$qs" | grep '^pending:' | grep -vc ' :: \(not-ready:\|not asked yet\)')
 qidle_ready=0; [ -z "$run" ] && qidle_ready=$qready
 
+# --- journal (main's): the journal is the recovery record, so work must not stay out of it for long. "It should have an
+# entry" = something was done after the last one: a commit on any branch, or a changed file in a tree of ours. The line
+# comes when the OLDEST such work is JOURNAL_H old, so a quiet box owes nothing and a new start is not nagged.
+JOURNAL_H=1        # (the owner, 2026-12-24)
+jd=${GESTALT_JOURNAL_DIR:-$main} jf=docs/dev/dev_journal.md
+L_journal="" journalbad="" jt=0
+if [ "$owner" = main ]; then
+    jt=$($TO 5 git -C "$jd" log -1 --format=%ct -- $jf 2>/dev/null); jt=${jt:-0}
+    if [ "$jt" -gt 0 ]; then    # an entry not committed yet counts: it is on the disk
+        $TO 5 git -C "$jd" diff --quiet HEAD -- $jf 2>/dev/null || { m=$(stat -c %Y "$jd/$jf" 2>/dev/null); [ "${m:-0}" -gt "$jt" ] && jt=$m; }
+        read -r jn jold < <($TO 5 git -C "$jd" log --branches --since="@$jt" --format=%ct 2>/dev/null |
+            awk -v j="$jt" '$1 > j { n++; if (!o || $1 < o) o = $1 } END { print n + 0, o + 0 }')
+    else L_journal="journal: unavailable (no history of $jf)"; journalbad=1; fi
+fi
+
 # --- lanes / watchers
 w=$(ps -eo pid=,args= 2>/dev/null | awk -v me="$$" '
     $1 != me && match($0, /^ *[0-9]+ +(bash +|sh +)?[^ ]*scripts\/(lanewatch|watchrun|queuemon|queuewatch)( |$)/) {
@@ -116,18 +133,26 @@ w=$(ps -eo pid=,args= 2>/dev/null | awk -v me="$$" '
         lab = a[1]; if (a[2] != "") lab = lab ":" a[length(a)]
         n++; l = l (n > 1 ? ", " : "") lab }
     END { printf "%d%s", n, (n ? " (" substr(l, 1, 150) ")" : "") }')
-act=$(for d in "$main"/worktrees/*/; do
+trees=$(for d in "$jd" "$jd"/worktrees/*/; do
         [ -e "$d/.git" ] && echo "$d"
     done | xargs -r -P8 -I{} bash -c '
-        d=${1%/}; now=$2
+        d=${1%/}; jt=$2
         f=$(timeout 8 git -C "$d" status --porcelain 2>/dev/null | cut -c4- | sed "s/.* -> //; s/\"//g" | head -200)
         [ -n "$f" ] || exit 0
-        best=0
+        best=0; old=0    # the newest change, and the oldest one after the last journal entry
         while IFS= read -r p; do
-            m=$(stat -c %Y "$d/$p" 2>/dev/null) && [ "$m" -gt "$best" ] && best=$m
+            m=$(stat -c %Y "$d/$p" 2>/dev/null) || continue
+            [ "$m" -gt "$best" ] && best=$m
+            [ "$p" != docs/dev/dev_journal.md ] && [ "$m" -gt "$jt" ] && { [ "$old" = 0 ] || [ "$m" -lt "$old" ]; } && old=$m
         done <<< "$f"
-        [ $((now - best)) -lt 1800 ] && basename "$d"
-        exit 0' _ {} "$now" | LC_ALL=C sort | tr '\n' ' ')
+        echo "$best $old ${d##*/}"' _ {} "$jt")
+act=$(printf '%s\n' "$trees" | awk -v now="$now" -v top="${jd##*/}" 'NF && $3 != top && now - $1 < 1800 { print $3 }' | LC_ALL=C sort | tr '\n' ' ')
+if [ "$owner" = main ] && [ "$jt" -gt 0 ]; then
+    read -r je jold < <(printf '%s\n' "$trees" | awk -v o="${jold:-0}" '$2 > 0 { n++; if (!o || $2 < o) o = $2 } END { print n + 0, o + 0 }')
+    L_journal="journal: last entry $(fmt_age $((now - jt))) ago"
+    [ "$jold" -gt 0 ] && L_journal="$L_journal; since then ${jn:-0} commit(s) and changed files in $je tree(s), the oldest $(fmt_age $((now - jold))) old: write an entry"
+    [ "$jold" -gt 0 ] && [ $((now - jold)) -gt $((JOURNAL_H * 3600)) ] && journalbad=1
+fi
 nact=$(printf '%s\n' "$act" | wc -w)
 L_lanes="lanes: watchers $w; active worktrees $nact${act:+ ($(printf '%s' "$act" | cut -c1-150))}"
 
@@ -583,6 +608,7 @@ open         | [ -n "$openbad" ]                  | L_open
 ready-idle   | [ -n "$ribad" ]                    | L_readyidle
 stale        | [ -n "$stalebad" ]                 | L_stale
 questions    | [ -n "$qbad" ]                     | L_questions
+journal      | [ -n "$journalbad" ]              | L_journal
 push-owed    | [ -n "$pushbad" ]                  | L_pushowed
 pollers      | [ -n "$pbad" ]                    | L_pollers
 prune-owed   | [ -n "$prunebad" ]                 | L_pruneowed

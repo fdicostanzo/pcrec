@@ -95,10 +95,20 @@ printf 'print("drift: docs/summary/a.md (verified x): [X]")\n' > "$T/ent/sumnotr
 printf 'import sys\nprint("summary_lint: drift 0 summaries, 0 fresh expired, 0 red")\nsys.exit(2)\n' > "$T/ent/sumexit2.py"
 printf 'import time\ntime.sleep(5)\nprint("summary_lint: drift 0 summaries, 0 fresh expired, 0 red")\n' > "$T/ent/sumsleep.py"
 # G [VAR=val ...]: run gestalt (default output) over the all-normal inputs, later VARs overriding earlier ones
+# jrepo DIR JOURNAL-AGE COMMIT-AGE..: a repository whose journal entry and later commits are that many minutes old (one on a side branch)
+jrepo() {
+    local d=$1 j=$2 a at; shift 2
+    git init -q -b main "$d"; mkdir -p "$d/docs/dev"; echo x > "$d/docs/dev/dev_journal.md"; echo x > "$d/f"; echo worktrees/ > "$d/.gitignore"; git -C "$d" add -A
+    at="@$(($(date +%s) - j * 60)) +0000"; GIT_AUTHOR_DATE=$at GIT_COMMITTER_DATE=$at git -C "$d" -c user.name=t -c user.email=t@t commit -q -m j
+    for a in "$@"; do
+        at="@$(($(date +%s) - a * 60)) +0000"; git -C "$d" checkout -q -b "b$a"
+        GIT_AUTHOR_DATE=$at GIT_COMMITTER_DATE=$at git -C "$d" -c user.name=t -c user.email=t@t commit -q --allow-empty -m w; git -C "$d" checkout -q main
+    done; }
+jrepo "$T/jq" 5
 mkdir -p "$T/proc0"   # an empty fake /proc: the pollers row sees no processes unless a case points GESTALT_PROC elsewhere
 G2() { env GESTALT_ROLES_DIR="$T/emptyroles" GESTALT_PROJECTS="$T/proj" GESTALT_CLAUDE_HOME="$T/ch" GESTALT_STATUSLINE_DIR="$T/nosl" \
     GESTALT_SOCKS_DIR="$T/socks" GESTALT_LOADAVG="$T/load.low" GESTALT_BOXQUEUE="$T/bq.busy" GESTALT_ENTRY="$T/ent/under.py" GESTALT_SUMLINT="$T/ent/sumquiet.py" \
-    GESTALT_WORK_ENTRY="$T/pw/quiet.py" GESTALT_OWNER_MD="$T/pw/owner.quiet" GESTALT_PUSH_DIR="$T/pw/nogit" GESTALT_PLAN_GIT="$T/pw/repo" \
+    GESTALT_WORK_ENTRY="$T/pw/quiet.py" GESTALT_OWNER_MD="$T/pw/owner.quiet" GESTALT_PUSH_DIR="$T/pw/nogit" GESTALT_JOURNAL_DIR="$T/jq" GESTALT_PLAN_GIT="$T/pw/repo" \
     GESTALT_PROC="$T/proc0" GESTALT_WTPRUNE="$T/pw/wtprune" PCREC_TMPDIR="$T/pw/tmpq" "$@" ; }
 run() { local pre=$1; shift; G2 "$@" PATH="$pre:$PATH" "$TO" 20 bash "$here/gestalt" $GARGS 2>&1; }
 GARGS=""
@@ -355,6 +365,35 @@ crplant "cancelled read as green" 's/("success", "skipped")/("success", "skipped
 printf '11\t0\tx\n' > "$T/crgh/ack"
 crplant "ack file ignored" 's/and x\[3\] not in done/and True/' "$RED1"
 rm -f "$T/crgh/ack"
+# the journal row: work that stayed out of the journal for over an hour, by commit or by changed file
+ago() { touch -d "@$(($(date +%s) - $1 * 60))" "$2"; }
+jrepo "$T/j1" 300; jrepo "$T/j2" 300 20; jrepo "$T/j3" 300 200 90; jrepo "$T/j4" 300; jrepo "$T/j5" 300; jrepo "$T/j6" 300 200; jrepo "$T/j7" 30 90
+echo y > "$T/j4/f"; ago 100 "$T/j4/f"
+git -C "$T/j5" worktree add -q "$T/j5/worktrees/w" -b w; echo y > "$T/j5/worktrees/w/f"; ago 120 "$T/j5/worktrees/w/f"; echo y > "$T/j5/worktrees/w/g"
+echo y > "$T/j6/docs/dev/dev_journal.md"; ago 10 "$T/j6/docs/dev/dev_journal.md"
+jl() { G2 GESTALT_JOURNAL_DIR="$2" PATH="$T/ghok:$PATH" "$TO" 60 bash "$1" ${3:-} 2>&1 | grep '^journal:'; }
+for i in 1 2 3 4 5 6 7; do jl "$here/gestalt" "$T/j$i" > "$T/j$i.out" & done
+jl "$here/gestalt" "$T/j2" --all > "$T/j8.out" & jl "$here/gestalt" "$T/pw/nogit" > "$T/j9.out" & jl "$here/gestalt" "$T/j3" "--owner kit" > "$T/j10.out" &
+m=0; for ed in 's/log --branches/log/' 's/-gt \$((JOURNAL_H \* 3600))/-gt 99999999/' 's/^    done; }$/&/;s/&& old=\$m$/\&\& :/' 's/diff --quiet HEAD -- \$jf/diff --quiet HEAD -- f/'; do    # plants
+    m=$((m+1)); sed "$ed" "$here/gestalt" > "$here/gestalt.jplant.$$.$m"; cmp -s "$here/gestalt" "$here/gestalt.jplant.$$.$m" && bad "journal plant $m changed nothing"
+done
+jl "$here/gestalt.jplant.$$.1" "$T/j3" > "$T/jp1.out" & jl "$here/gestalt.jplant.$$.2" "$T/j3" > "$T/jp2.out" & jl "$here/gestalt.jplant.$$.3" "$T/j5" > "$T/jp3.out" & jl "$here/gestalt.jplant.$$.4" "$T/j6" > "$T/jp4.out" &
+wait
+for m in 1 2 3 4; do unlink "$here/gestalt.jplant.$$.$m"; done
+jcase() { local o; o=$(cat "$T/$1.out"); [ "$o" = "$3" ] && ok "journal: $2" || bad "journal: $2: [$o]"; }
+W3="journal: last entry 5h ago; since then 2 commit(s) and changed files in 0 tree(s), the oldest 3h old: write an entry"
+W5="journal: last entry 5h ago; since then 0 commit(s) and changed files in 1 tree(s), the oldest 2h old: write an entry"
+jcase j1 "an old entry and no work since is silent" ""
+jcase j2 "work begun 20 minutes ago is silent" ""
+jcase j3 "commits on side branches count, the oldest decides" "$W3"
+jcase j4 "a changed file in the main tree counts" "${W5/2h/100m}"
+jcase j5 "a changed file in a worktree counts, beside a fresh one" "$W5"
+jcase j6 "an entry not committed yet counts as an entry" ""
+jcase j7 "work before the entry is silent" ""
+jcase j8 "--all shows the state" "journal: last entry 5h ago; since then 1 commit(s) and changed files in 0 tree(s), the oldest 20m old: write an entry"
+jcase j9 "no history prints unavailable" "journal: unavailable (no history of docs/dev/dev_journal.md)"
+jcase j10 "another owner is not told" ""
+for x in 1:"$W3" 2:"$W3" 3:"$W5" 4:""; do m=${x%%:*}; [ "$(cat "$T/jp$m.out")" != "${x#*:}" ] && ok "journal plant $m goes red" || bad "journal plant $m not caught"; done
 # the cleanup row: silent with nothing held or nothing due, one line when a delete is due, an undo is unfinished or the area cannot be read
 R1='finished-20261224T020000-000001  held 3.0 h  90 folders' R2='aged-20261224T020100-000002  held 25.0 h  4 folders'
 sp() { # N GESTALT-SCRIPT FLAGS ROW... : the cleanup line over those `scratchprune --runs` rows, into sp.N.out, in the background

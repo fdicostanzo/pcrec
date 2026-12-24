@@ -41,10 +41,11 @@
 typedef struct {
     void *(*alloc)(void *ctx, size_t n);
     void  *ctx;
-    /* Called where a file cannot be read for want of memory, which is no
-     * answer about the file: it does not return. NULL: such a file is refused
-     * by name. */
-    void  (*nomem)(void *ctx);
+    /* Called where a file could not be read, for a reason that is no answer
+     * about the file: `why` is the failed call's `errno`, `said` (from `alloc`)
+     * names the file and the reason. It does not return. NULL: the file is
+     * refused through the caller's `KsErr`. */
+    void  (*unread)(void *ctx, int why, const char *said);
 } KsAlloc;
 
 /* A refusal's text, the size of `pcrec_error.msg` so a caller copies it
@@ -55,22 +56,35 @@ typedef struct {
 
 /* IS IT THERE, OR IS THAT NOT KNOWN? The one question asked of every file call
  * in src/ and cli/ that failed, before its failure is taken for an answer
- * about the file: want of memory is none, and its caller refuses. The calls
- * that do not ask are listed, each with its reason, in
+ * about the file (K226, K234). Three errors say that no such file is there;
+ * every other one (no memory, no free descriptor, no permission, a loop of
+ * links) says nothing about it, and its caller refuses, naming the file and
+ * `why`. The calls that do not ask are listed, each with its reason, in
  * tests/core/file_calls_check.py. */
-typedef enum { KS_NOT_THERE, KS_THERE, KS_NOT_KNOWN } KsThere;
+typedef enum { KS_NOT_THERE, KS_THERE, KS_NOT_KNOWN } KsIs;
+typedef struct {
+    KsIs is;
+    int  why;   /* NOT_KNOWN: the failed call's `errno`; else 0 */
+} KsThere;
 
 /* The answer of the call just made: THERE when it succeeded (`ok`), else what
- * `errno` says. A call whose failure looks like another answer (readdir's
- * end, a short read) has `errno` zeroed before it. */
+ * `errno` says, so nothing may run between the two. A call whose failure looks
+ * like another answer (readdir's end, a short read) has `errno` zeroed before
+ * it, and 0 is that other answer. */
 KsThere pcrec_ks_there(bool ok);
+
+/* `why` in words: "out of memory", or the system's own. */
+const char *pcrec_ks_why(int why);
 
 /* Does `path` name a regular file? */
 KsThere pcrec_ks_is_file(const char *path);
 
-/* `path` was not read for want of memory: the caller's own refusal
- * (`a->nomem`, which does not return), or `err` naming the file. */
-void pcrec_ks_unread(const KsAlloc *a, const char *path, KsErr *err);
+/* `path` was not read, for `why`: the caller's own refusal (`a->unread`, which
+ * does not return), or `err`; both name the file and the reason. */
+void pcrec_ks_unread(const KsAlloc *a, const char *path, int why, KsErr *err);
+/* The same where a reader of the file has already `said` which file and why
+ * (it may be one the file includes). */
+void pcrec_ks_lost(const KsAlloc *a, int why, const char *said, KsErr *err);
 
 /* A writer the caller supplies (a view's destination): `write` appends `n`
  * bytes and returns 0, or nonzero on failure. The parts never see the
@@ -313,10 +327,10 @@ int pcrec_ks_view_write(const KsKind *k, const char *view, const KsOut *o,
                         const void *doc, KsErr *err);
 
 /* The first `#section NAME` line (at column 1) of the file at `path` whose
- * NAME is one of `k->derived_sections`, or NULL (none, an unreadable file,
- * or a kind with no derived sections). The returned name is the row's own
- * string. */
-const char *pcrec_ks_derived_section(const KsKind *k, const char *path, bool *nomem);
+ * NAME is one of `k->derived_sections`, or NULL (none, no such file, or a
+ * kind with no derived sections). The returned name is the row's own string.
+ * `*why` is 0, or the `errno` of a read that failed: then NULL is no answer. */
+const char *pcrec_ks_derived_section(const KsKind *k, const char *path, int *why);
 
 /* ---- part 5: the digests --------------------------------------------- */
 

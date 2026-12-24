@@ -861,26 +861,26 @@ int pcrec_ks_meas_read_file(const KsAlloc *a, const char *path,
 {
     struct stat st;
     const KsThere there = pcrec_ks_there(stat(path, &st) == 0);
-    if (there == KS_NOT_KNOWN) {
-        pcrec_ks_unread(a, path, err);
+    if (there.is == KS_NOT_KNOWN) {
+        pcrec_ks_unread(a, path, there.why, err);
         return -1;
     }
-    if (there == KS_NOT_THERE) return mfail(err, path, "cannot open");
+    if (there.is == KS_NOT_THERE) return mfail(err, path, "cannot open");
     if (!S_ISREG(st.st_mode) || st.st_size < 0)
         return mfail(err, path, "cannot read");
     size_t sz = (size_t)st.st_size;
     char *buf = a->alloc(a->ctx, sz + 1);
     errno = 0;
     FILE *f = fopen(path, "rb");
-    bool nomem = pcrec_ks_there(f != NULL) == KS_NOT_KNOWN;
+    int why = pcrec_ks_there(f != NULL).why;
     size_t got = f ? fread(buf, 1, sz, f) : 0;
     int more = f && getc(f) != EOF;
     if (f) {
-        nomem = ferror(f) && pcrec_ks_there(false) == KS_NOT_KNOWN;
+        why = ferror(f) ? pcrec_ks_there(false).why : 0;
         fclose(f);
     }
-    if (nomem) {
-        pcrec_ks_unread(a, path, err);
+    if (why) {
+        pcrec_ks_unread(a, path, why, err);
         return -1;
     }
     if (!f) return mfail(err, path, "cannot open");

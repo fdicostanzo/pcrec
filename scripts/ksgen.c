@@ -117,9 +117,9 @@ static int gen_analysis(const KsKind *kind, FILE *out, char **files, int nfiles)
         memcpy(name, base, nlen - slen);
         name[nlen - slen] = 0;
         {   /* [KNOW-SRC] K3: a listing's derived view is never a store text */
-            bool nomem;
-            const char *sec = pcrec_ks_derived_section(kind, path, &nomem);
-            if (nomem) { fprintf(stderr, "ksgen: %s: out of memory\n", path); return 1; }
+            int why;
+            const char *sec = pcrec_ks_derived_section(kind, path, &why);
+            if (why) { fprintf(stderr, "ksgen: %s: %s\n", path, pcrec_ks_why(why)); return 1; }
             if (sec) {
                 fprintf(stderr, "ksgen: %s carries '#section %s', a derived "
                         "view of %s and never an input\n", path, sec,

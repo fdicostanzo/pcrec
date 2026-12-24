@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/alloc_check.c|"pcrec_rxt_reach_fragments"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (pcrec_ks_there(*slot != NULL) == KS_NOT_KNOWN) pcrec_arena_nomem(a);'
+SAB_BEFORE='    if (there.is == KS_NOT_KNOWN) rxt_unread(a, path, there.why);'
 SAB_AFTER='    /* SABOTAGE S5218 */'

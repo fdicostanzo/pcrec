@@ -341,8 +341,9 @@ static char *find_list_run(FindList *j, void (*body)(void *ud))
 {
     memset(j->err, 0, sizeof *j->err);
     if (!pcrec_arena_run(&j->a, body, j)) {
-        j->rc = 0;
-        pcrec_sb_nomem(&j->sb);
+        j->rc = j->a.said ? -1 : 0;
+        if (j->a.said) snprintf(j->err->msg, sizeof j->err->msg, "%s", j->a.said);
+        else pcrec_sb_nomem(&j->sb);
     }
     pcrec_rxt_source_free(j->src);
     pcrec_arena_free(&j->a);
