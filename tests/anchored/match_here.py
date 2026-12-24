@@ -215,7 +215,7 @@ def main():
 
 # `asked` is the share of cells libpcre2 answered. The corpus counts are for
 # the whole corpus: a sample is scaled up by `--every`.
-# Measured 2026-12-24: splits 2262, 2256, 1158, 103725+ and 0.86, floor-only 12,
+# Measured 2026-12-24: splits 2252, 2252, 1154, 103743 and 0.86, floor-only 12,
 # seeded 168, next-byte 170, groups 6 (HAND makes the first and last). Corpus 11724
 # artifacts, 7021 with a match, 0.84. `settled` is the share that did not give
 # up (0.998 on the corpus: recursion with no way out).
