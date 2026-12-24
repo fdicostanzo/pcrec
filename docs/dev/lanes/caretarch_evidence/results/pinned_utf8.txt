@@ -1,0 +1,6 @@
+['0', '60', '82', '106'] False \A\Gx
+['0', '83', '97', '121'] False (?m)^\Ga
+# 148 ('same', 'match-here machine')
+# 132 patterns with a hit
+# 2 ('same', 'no match-here machine')
+# ratio median 1.20 min 0.89 max 1.34; over 1.05: 144; over 1.25: 55 of 150

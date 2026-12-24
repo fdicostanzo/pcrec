@@ -118,7 +118,7 @@ the arm asserting its own non-vacuity rather than assuming it.
 ## Where it runs
 
 `make test-anchored-match`, part of `make test` (`run_match_here.sh` is about
-TIME), in a `run_group` beside
+25 seconds at 3 jobs), in a `run_group` beside
 `tests/codegen/run_anchored_match.sh` — the two halves of the row, the shape
 `tests/possessify/` established (a corpus, a differential, structural checks;
 none substitutes for another). It is in `tests/lib/san_scripts.txt`, since it

@@ -707,8 +707,9 @@ def stages(b):
     has(b, 'zqa', 'HELD', 'lane merged')
     eq(os.listdir(b.S), [], 'both are away')
     run = b.runname()
-    eq(b.run('--runs'), 0)
-    assert run in b.out
+    for h, words in ((0, 'delete in 24.0 h'), (23, 'delete in 1.0 h'), (25, 'delete due')):    # scripts/gestalt reads them
+        eq(b.run('--runs', shift=h * H), 0)
+        assert any(l.startswith(run) and l.endswith('  ' + words) for l in b.out.splitlines()), (h, words, b.out)
     eq(b.run('--undo', run), 0, b.out)
     eq(snap(b.S), before, 'undo gives everything back')
     eq(os.listdir(b.base + '/.scratchprune/runs'), [], 'an undone run is over')

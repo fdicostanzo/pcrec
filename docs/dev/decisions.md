@@ -10664,6 +10664,12 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **The manager's additions.** A day's holding area with an undo before anything is really deleted; files a committed document cites stay.
 - **Home.** docs/dev/cleanup/scratchprune.md (written by the lane); plan row [TMP-PRUNE-AGE] is absorbed when it lands.
 
+### D226 addendum 1 — `first-cleanup`: the first run is approved, both lists (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** "May I mark `/var/tmp/pcrec-pcrec` as the area the tool may clean, move everything on both lists into the holding area, and have it permanently deleted once it has been held for 24 hours?"
+- **His words.** > first-cleanup: yes to both
+- **RULING.** The lists of 2026-12-23 22:51 (90 folders of finished work, 144.6 GB; 307 entries unchanged for 3 days, 10.6 GB). They are made again before the run, and an entry he has not seen is shown to him before it moves. Later runs follow the rules without asking (D226).
+
 ## D227 — `wide-class-form`: `\p{L}` is matched by the character-stepped form; the byte DFA for it only at the fastest dial setting (Frank, 2026-12-23, session 163)
 
 - **His words.** > I pre approve a slowdown for \p{L}. If it is slower, then have it only use the dfa form at the fastest speed dial setting
@@ -10705,3 +10711,6 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Asked for beside it.** He asked how a user would know to use the switch. The design answers it: the artifact names the search taken, and the tuning guide says when to try the switch.
 - **Follow-up, an idea and not ruled:** choose by running the pattern on the user's sample and measuring how much of it lies inside matches. Today's analysis counts bytes only.
 - **Evidence.** docs/dev/reviews/2026-12-23-r332-caretarch-rev2-arch.md. **Plan row:** [ENG-ABS-CARET].
+- **D229 addendum 1 (`jump-rule`, Frank, 2026-12-24).** As worded above, the exception for a pattern that skips by a fixed text covered 20 of the 54 patterns; one of them needs it. He asked "what's the rule to decide this?", and was asked: "is it all right for all 20 patterns to move to the new search if the limit on the backward read proves correct, and otherwise to keep today's search only for the patterns that first rule picks out?" His words: > jump-rule: yes
+  RULING, in this order: (1) if the backward read can be limited to the place the jump gave, no pattern is an exception; (2) else today's search is kept only where the backward read can go past the fixed text and carry on without limit, a fact read from the pattern's machine, never a list. It replaces the exception in the RULING above.
+  He was told that both are reasoned on paper only. The design lane (caretdesign) tests (1) first.
