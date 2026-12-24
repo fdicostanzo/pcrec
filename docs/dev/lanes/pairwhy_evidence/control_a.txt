@@ -1,0 +1,3 @@
+cycles over before: before 1.000  after 1.101  before' 0.999  after@L 0.983  before@S 1.096  auto(b) 1.104  auto(a) 1.105 | instructions 526272 505560 526264 457662 506859 506810 506822
+cycles over before: before 1.000  after 1.101  before' 1.001  after@L 0.983  before@S 1.096  auto(b) 1.106  auto(a) 1.104 | instructions 526275 505590 526275 457658 506869 506804 506760
+cycles over before: before 1.000  after 1.102  before' 1.001  after@L 0.983  before@S 1.097  auto(b) 1.104  auto(a) 1.104 | instructions 526277 505567 526346 457658 506939 506807 506759

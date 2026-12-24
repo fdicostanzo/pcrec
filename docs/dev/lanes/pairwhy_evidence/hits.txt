@@ -1,0 +1,4 @@
+B: file 1045268 bytes, hits on 'c' 30868
+  before tests next=='d' first: true 10 (0.03%), simple predictor misses 11
+  after tests prev in {b,x} first: true 57 (0.18%), simple predictor misses 57
+  both 7

@@ -1,0 +1,39 @@
+A k0   before   209706 after   230874 ratio 1.101 null 0.998 | misses     48     35 | orig ratio 1.103
+A k8   before   209843 after   230869 ratio 1.100 null 0.999 | misses     51     36 | orig ratio 1.100
+A k16  before   209865 after   230864 ratio 1.100 null 0.998 | misses     47     36 | orig ratio 1.101
+A k24  before   209485 after   230604 ratio 1.101 null 1.000 | misses     51     30 | orig ratio 1.101
+A k32  before   209616 after   230712 ratio 1.101 null 0.998 | misses     51     31 | orig ratio 1.102
+A k40  before   209565 after   230516 ratio 1.100 null 1.000 | misses     51     26 | orig ratio 1.102
+A k48  before   209423 after   230488 ratio 1.101 null 1.000 | misses     43     24 | orig ratio 1.102
+A k56  before   209600 after   231564 ratio 1.105 null 0.998 | misses     45     35 | orig ratio 1.099
+A f0   before   209804 after   231473 ratio 1.103 null 0.998 | misses     47     35 | orig ratio 1.101
+A f16  before   209549 after   231554 ratio 1.105 null 1.001 | misses     46     36 | orig ratio 1.101
+A f32  before   209787 after   230795 ratio 1.100 null 0.998 | misses     50     35 | orig ratio 1.103
+A f48  before   209476 after   230545 ratio 1.101 null 1.000 | misses     41     28 | orig ratio 1.099
+A SUMMARY placements 12 ratio min 1.100 median 1.101 max 1.105 | before min/med/max 209423 209608 209865 | after 230488 230830 231564 | worst null 0.998
+B k0   before   920551 after   975578 ratio 1.060 null 1.004 | misses  10682  12516 | orig ratio 1.049
+B k8   before   925445 after   980127 ratio 1.059 null 0.994 | misses  10875  12148 | orig ratio 1.052
+B k16  before   909286 after   968032 ratio 1.065 null 1.006 | misses  10285  12262 | orig ratio 1.051
+B k24  before   926247 after   966371 ratio 1.043 null 0.991 | misses  10916  12096 | orig ratio 1.044
+B k32  before   919793 after   975258 ratio 1.060 null 0.998 | misses  10300  12393 | orig ratio 1.073
+B k40  before  1017198 after  1054645 ratio 1.037 null 1.037 | misses  13147  13785 | orig ratio 1.027
+B k48  before  1120726 after  1147964 ratio 1.024 null 0.979 | misses  16074  16705 | orig ratio 0.952
+B k56  before   924640 after   967751 ratio 1.047 null 0.996 | misses  10636  12122 | orig ratio 1.057
+B f0   before   921405 after   966292 ratio 1.049 null 1.016 | misses  10602  12076 | orig ratio 1.059
+B f16  before   932330 after   979280 ratio 1.050 null 1.009 | misses  10367  11987 | orig ratio 1.054
+B f32  before   925179 after   961123 ratio 1.039 null 0.996 | misses  10715  12056 | orig ratio 1.056
+B f48  before   980651 after  1108992 ratio 1.131 null 1.060 | misses  11714  15384 | orig ratio 0.970
+B SUMMARY placements 12 ratio min 1.024 median 1.050 max 1.131 | before min/med/max 909286 925312 1120726 | after 961123 975418 1147964 | worst null 1.060
+D k0   before   387681 after  1106571 ratio 2.854 null 1.059 | misses    573  14546 | orig ratio 2.756
+D k8   before   342086 after   946411 ratio 2.767 null 1.002 | misses    333  10651 | orig ratio 2.699
+D k16  before   341660 after   923603 ratio 2.703 null 0.997 | misses    372  10423 | orig ratio 2.699
+D k24  before   342909 after   934853 ratio 2.726 null 0.993 | misses    409  10883 | orig ratio 2.716
+D k32  before   347283 after   885543 ratio 2.550 null 0.987 | misses    578   8503 | orig ratio 2.747
+D k40  before   341530 after   889183 ratio 2.604 null 0.996 | misses    371   8632 | orig ratio 2.705
+D k48  before   342501 after   936159 ratio 2.733 null 0.997 | misses    364  10767 | orig ratio 2.722
+D k56  before   341833 after   942357 ratio 2.757 null 1.000 | misses    360  11124 | orig ratio 2.735
+D f0   before   343362 after   948888 ratio 2.764 null 0.999 | misses    401  10839 | orig ratio 2.699
+D f16  before   341268 after   933740 ratio 2.736 null 0.999 | misses    343  10876 | orig ratio 2.712
+D f32  before   342448 after   892500 ratio 2.606 null 1.000 | misses    379   8738 | orig ratio 2.713
+D f48  before   343969 after   930550 ratio 2.705 null 0.996 | misses    400  10652 | orig ratio 2.732
+D SUMMARY placements 12 ratio min 2.550 median 2.730 max 2.854 | before min/med/max 341268 342475 387681 | after 885543 934297 1106571 | worst null 1.059

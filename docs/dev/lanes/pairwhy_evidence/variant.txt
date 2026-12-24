@@ -1,0 +1,18 @@
+B                      before   ms 0.17777 | cycles 922526  instructions 1297429  branches 379847  branch-misses 10687  l1-dcache-load-misses 16395
+B                      after    ms 0.18721 | cycles 970379  instructions 1296878  branches 379752  branch-misses 12305  l1-dcache-load-misses 16386
+B                      before'  ms 0.17689 | cycles 917155  instructions 1297417  branches 379844  branch-misses 10631  l1-dcache-load-misses 16399
+B                      aswap    ms 0.17745 | cycles 919498  instructions 1204232  branches 348865  branch-misses 10563  l1-dcache-load-misses 16461
+B                      bswap    ms 0.20567 | cycles 1064730  instructions 1544433  branches 472464  branch-misses 14982  l1-dcache-load-misses 16406
+    cycles over before: before 1.000  after 1.052  before' 0.994  aswap 0.997  bswap 1.154
+B                      before   ms 0.17755 | cycles 917962  instructions 1297417  branches 379844  branch-misses 10633  l1-dcache-load-misses 16397
+B                      after    ms 0.18772 | cycles 968065  instructions 1296878  branches 379752  branch-misses 12104  l1-dcache-load-misses 16393
+B                      before'  ms 0.17779 | cycles 922561  instructions 1297417  branches 379844  branch-misses 10716  l1-dcache-load-misses 16393
+B                      aswap    ms 0.17879 | cycles 924950  instructions 1204256  branches 348870  branch-misses 10677  l1-dcache-load-misses 16414
+B                      bswap    ms 0.20664 | cycles 1066973  instructions 1544394  branches 472455  branch-misses 14980  l1-dcache-load-misses 16476
+    cycles over before: before 1.000  after 1.055  before' 1.005  aswap 1.008  bswap 1.162
+B                      before   ms 0.17786 | cycles 923116  instructions 1297417  branches 379844  branch-misses 10675  l1-dcache-load-misses 16410
+B                      after    ms 0.18696 | cycles 968064  instructions 1296890  branches 379754  branch-misses 12322  l1-dcache-load-misses 16386
+B                      before'  ms 0.17685 | cycles 920169  instructions 1297429  branches 379847  branch-misses 10694  l1-dcache-load-misses 16390
+B                      aswap    ms 0.17666 | cycles 917517  instructions 1204244  branches 348867  branch-misses 10559  l1-dcache-load-misses 16387
+B                      bswap    ms 0.20386 | cycles 1057250  instructions 1544420  branches 472461  branch-misses 14903  l1-dcache-load-misses 16391
+    cycles over before: before 1.000  after 1.049  before' 0.997  aswap 0.994  bswap 1.145

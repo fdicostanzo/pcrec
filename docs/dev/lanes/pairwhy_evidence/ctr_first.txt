@@ -1,0 +1,24 @@
+A                      before   ms 0.03980 | cycles 209812  instructions 526337  branches 132660  branch-misses 51  l1-dcache-load-misses 4110
+A                      after    ms 0.04367 | cycles 230698  instructions 505584  branches 135987  branch-misses 32  l1-dcache-load-misses 4102
+A                      before'  ms 0.03977 | cycles 209806  instructions 526332  branches 132659  branch-misses 51  l1-dcache-load-misses 4112
+    ratio ms 1.097 cyc 1.100 | null ms 0.999 cyc 1.000
+A                      before   ms 0.03950 | cycles 209782  ex_ret_brn_tkn 53363  bp_de_redirect 6  ex_no_retire.empty 636  l1-icache-load-misses 1
+A                      after    ms 0.04341 | cycles 230955  ex_ret_brn_tkn 55626  bp_de_redirect 6  ex_no_retire.empty 504  l1-icache-load-misses 1
+A                      before'  ms 0.03947 | cycles 209365  ex_ret_brn_tkn 53354  bp_de_redirect 4  ex_no_retire.empty 473  l1-icache-load-misses 0
+    ratio ms 1.099 cyc 1.101 | null ms 0.999 cyc 0.998
+B                      before   ms 0.17214 | cycles 913821  instructions 1297394  branches 379840  branch-misses 10560  l1-dcache-load-misses 16390
+B                      after    ms 0.18219 | cycles 968032  instructions 1297106  branches 379799  branch-misses 12265  l1-dcache-load-misses 16389
+B                      before'  ms 0.17325 | cycles 920280  instructions 1297674  branches 379897  branch-misses 10706  l1-dcache-load-misses 16399
+    ratio ms 1.058 cyc 1.059 | null ms 1.006 cyc 1.007
+B                      before   ms 0.17263 | cycles 916103  ex_ret_brn_tkn 159608  bp_de_redirect 21  ex_no_retire.empty 109512  l1-icache-load-misses 3
+B                      after    ms 0.18299 | cycles 972172  ex_ret_brn_tkn 159588  bp_de_redirect 26  ex_no_retire.empty 129108  l1-icache-load-misses 3
+B                      before'  ms 0.17413 | cycles 923089  ex_ret_brn_tkn 159633  bp_de_redirect 25  ex_no_retire.empty 112181  l1-icache-load-misses 3
+    ratio ms 1.060 cyc 1.061 | null ms 1.009 cyc 1.008
+D                      before   ms 0.06452 | cycles 341454  instructions 1022318  branches 232237  branch-misses 340  l1-dcache-load-misses 16367
+D                      after    ms 0.17555 | cycles 928332  instructions 1389409  branches 379722  branch-misses 10501  l1-dcache-load-misses 16388
+D                      before'  ms 0.06471 | cycles 343435  instructions 1022472  branches 232269  branch-misses 422  l1-dcache-load-misses 16373
+    ratio ms 2.721 cyc 2.719 | null ms 1.003 cyc 1.006
+D                      before   ms 0.06483 | cycles 343845  ex_ret_brn_tkn 97834  bp_de_redirect 14  ex_no_retire.empty 5141  l1-icache-load-misses 1
+D                      after    ms 0.17526 | cycles 931451  ex_ret_brn_tkn 159561  bp_de_redirect 25  ex_no_retire.empty 111509  l1-icache-load-misses 4
+D                      before'  ms 0.06455 | cycles 343051  ex_ret_brn_tkn 97829  bp_de_redirect 13  ex_no_retire.empty 4820  l1-icache-load-misses 2
+    ratio ms 2.703 cyc 2.709 | null ms 0.996 cyc 0.998
