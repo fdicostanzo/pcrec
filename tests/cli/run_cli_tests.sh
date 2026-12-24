@@ -1477,6 +1477,14 @@ case11() {
     out="$(pcrec_run "$PCREC" --explain '\v')"
     assert_field "case11: a clean query reports zero dissents" "$out" \
         "@header" "dissents" "0"
+
+    # An infix operator has no doorway: the operator byte alone finds its row.
+    out="$(pcrec_run "$PCREC" --explain '&' 2>"$d/amp.txt")"; rc=$?
+    assert_eq "case11: --explain '&' exits 0" "0" "$rc" "stderr: $(cat "$d/amp.txt")"
+    assert_field "case11: ...and prints the A&B row" "$out" "a&b" "module" "bool-ops"
+    out="$(pcrec_run "$PCREC" --explain '~' 2>"$d/til.txt")"; rc=$?
+    assert_eq "case11: --explain '~' exits 0" "0" "$rc" "stderr: $(cat "$d/til.txt")"
+    assert_field "case11: ...and prints the A&~B row" "$out" "a&~b" "module" "bool-ops"
 }
 
 # ---------------------------------------------------------------------------

@@ -107,17 +107,7 @@ void pcrec_ks_lost(const KsAlloc *a, int why, const char *said, KsErr *err)
     ks_fail(err, "%s", said);
 }
 
-/* ---- the name rule and classification -------------------------------- */
-
-bool pcrec_ks_name_ok(const char *s, size_t n)
-{
-    if (n == 0 || s[0] < 'a' || s[0] > 'z') return false;
-    for (size_t i = 1; i < n; i++)
-        if (!((s[i] >= 'a' && s[i] <= 'z') || (s[i] >= '0' && s[i] <= '9') ||
-              s[i] == '_' || s[i] == '-'))
-            return false;
-    return true;
-}
+/* ---- classification (the name rule: shared/ks_name.h) ---------------- */
 
 /* A spelling rule with no probe (§3.2): under NAME_ELSE_FILE a string that
  * is not a legal name is a FILE, whatever exists on disk. */

@@ -13,7 +13,8 @@
  * differences are listed rather than copied (§9.5).
  *
  * DEPENDENCY RULE (§9.2, sabotage S989): `ksrc.c` and this header include
- * libc, POSIX `<dirent.h>`/`<sys/stat.h>` and this header ONLY — never
+ * libc, POSIX `<dirent.h>`/`<sys/stat.h>`, this header and the leaf
+ * `shared/ks_name.h` (the name rule, itself libc only) ONLY — never
  * `core/internal.h`, which pulls in `Arena`, `StrBuf`, `Ctx` and the whole
  * compiler. They allocate through a caller's `KsAlloc` and report through a
  * fixed `KsErr`, so a tool that links the parts (`pcrec-measure`, §7.1)
@@ -32,6 +33,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+
+#include "../shared/ks_name.h"
 
 /* An allocator the caller supplies; memory comes back zeroed and is never
  * freed by the parts (an arena's lifetime is the caller's). */
@@ -245,9 +248,8 @@ KsThere pcrec_ks_dir_has_exact(const char *dir, const char *fname);
 
 /* ---- the name rule and classification -------------------------------- */
 
-/* Is `s[0..n)` a legal knowledge name: a lowercase letter, then lowercase
- * letters, digits, `_` or `-` (findings design §3.1 [r2 M-S6])? */
-bool pcrec_ks_name_ok(const char *s, size_t n);
+/* The name rule itself, `pcrec_ks_name_ok` (findings design §3.1 [r2 M-S6]),
+ * is shared/ks_name.h's, included above: pcrec-analyze reads it too. */
 
 /* What spelling `s` is under classification `c`. */
 KsReq pcrec_ks_classify(KsClassify c, const char *s);

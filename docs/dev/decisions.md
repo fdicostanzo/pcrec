@@ -10658,3 +10658,34 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **First list.** Shown to him before the first deletion; later runs follow the rules without asking.
 - **The manager's additions.** A day's holding area with an undo before anything is really deleted; files a committed document cites stay.
 - **Home.** docs/dev/cleanup/scratchprune.md (written by the lane); plan row [TMP-PRUNE-AGE] is absorbed when it lands.
+
+## D227 — `wide-class-form`: `\p{L}` is matched by the character-stepped form; the byte DFA for it only at the fastest dial setting (Frank, 2026-12-23, session 163)
+
+- **His words.** > I pre approve a slowdown for \p{L}. If it is slower, then have it only use the dfa form at the fastest speed dial setting
+- **What he was answering.** The manager's account of `\p{L}` in utf8 today (a byte DFA of about 300 states a copy; `\p{L}{2,30}@` 1.7 s and 233 KB, ending as a VM with a DFA pre-check) beside the character-stepped DFA, D134's island form (14 ms and 23 KB with a UCP `\b` in front), with its known cost: 1.2 to 1.65 times slower than the byte DFA on Latin and mixed text, and 1.35 to 2.8 times slower than the VM with its pre-check on mixed and CJK text.
+- **RULING.** The character-stepped form becomes the choice for `\p{L}`, and matching slower than today does not stop it. Where it is slower, the byte DFA is kept for `--tune=2` (`max-speed`) only. This lifts D134 item 1 (the form only where no byte DFA exists) for these patterns.
+- **In line with** his earlier remark on `\p{L}+` (journal, session 163): a DFA only on the highest speed dial.
+- **The manager's reading, not ruled:** it covers every class with a large non-ASCII part (`\p{Lu}`, `\w` under `--ucp`), not `\p{L}` alone, and no ASCII class. The design states the line between them. A pattern the form cannot take (more than 8 sets or 32 character atoms, or a construct it lacks) keeps today's form.
+- **Still owed.** The timing of 2026-12-24, which says where it is slower and by how much; an architecture note and a design, each reviewed, before a build go. No loss figure was given as a ceiling: an extreme one goes back to him.
+- **Falls away.** `wide-class-cure` (one compact unit for a wide class inside the byte DFA) as a default-path need; what is left of it serves `--tune=2`.
+- **Plan row:** [WIDE-CLASS-STEP].
+
+### D227 addendum 1 — `which-classes`: a rule decides, on the class as compiled, with thresholds by dial position (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** Should the `\p{L}` rule cover every class with a large non-ASCII part, including Unicode `\w`?
+- **His words.** > which-classes: I'm ok with the concept but I'd like you to generate a rule that is used to determine which classes are handled that way. 2. the rule would be for the class as compiled. If several medium classes were combined into a large class it might apply. 3.  there might be thresholds where smaller classes are applied at lower than max speed settings.
+- **RULING.** Yes in concept. No list of class names: a rule decides; it reads the class as compiled, after combination, negation, folding and `--ucp`. Different dial positions may have different thresholds.
+- **RULING, the direction of the thresholds** (same evening; asked "Is that how you meant the thresholds, with medium classes keeping the big table at "fast" and switching to the small form at the default setting?"). > "Is that how you meant the thresholds" yes
+  The threshold rises with the dial: `max-speed` steps no class; `speed` only the huge ones (like `\p{L}`, Unicode `\w`); `balanced` the large ones too (like `\p{Lu}`, `\p{P}`); the size positions the medium ones too. The numbers are not ruled.
+- **The manager's proposal for the measure, not ruled:** the number of states ONE character of the class costs as UTF-8 bytes (its minimal byte automaton), never the number of characters. Counted by hand (python's Unicode tables, session 163): four accented letters 2, not-`a` 8 (1.1 M characters), Cyrillic 13, Greek 18, Han 20 (97,668 characters), digits 25, `\p{Lu}` 74, `\p{Ll}` 84, `\p{P}` 128 (855 characters), `\p{M}` 173, `\p{L}` 298, Unicode `\w` about 349. No common class measured lies between 25 and 74.
+- **Owed.** The thresholds come from a timing over classes of different cost, not from that gap (memory pcrec-suspect-tuning-constants). A loss over 4 times still goes to him first.
+
+## D228 — `repeat-scan`: `^` in a branch joins the ordinary scan; the scan memory is parked, to be pursued later (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** "Shall I start the architecture note and design for moving `^` onto the normal search, with no build until you've seen it, and park the scan memory?"
+- **His concerns first.** > the first one sounds like a very specific bespoke optimization. The second sounds like very different new functionality for a very small case. What are the general forms of these? / I want to make sure it's well considered and not a hack. Right now it sounds like a hack.
+- **His words.** > ^ yes start on this one. Park the memory idea for later under the opt loop item. I do want to pursue it at some point
+- **RULING 1.** An architecture note, then a design, for `^` on the ordinary scan ([ENG-ABS-CARET]); no build before he has seen it. It is excepted from the optimization hold (D212 addendum 1) as far as the design.
+- **RULING 2.** The scan memory is a parked row under [OPTLOOP], [SCAN-MEMORY]: wanted, not declined. K195, K201 and K202 stay open and point there.
+- **What he was told, and the note must hold to.** The general form: `^` is a one-character lookbehind like `\b` and `(?<!x)`, a row of the same table, and stops being a special case. The patterns that lose by it (some `(?m)^`) keep today's route by a general rule, not a list.
+- **Study.** docs/design/search_reread.md.
