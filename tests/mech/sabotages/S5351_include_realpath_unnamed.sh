@@ -9,5 +9,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/cli/run_cli_tests.sh|K256 an include line whose real path|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                const char *rp = rxt_realpath(&src->arena, &here, cand);'
-SAB_AFTER='                const char *rp = rxt_realpath(&src->arena, NULL, cand);   /* SABOTAGE S5351 */'
+SAB_BEFORE='    const char *rp = rxt_realpath(&src->arena, &here, cand);'
+SAB_AFTER='    const char *rp = rxt_realpath(&src->arena, NULL, cand);   /* SABOTAGE S5351 */'

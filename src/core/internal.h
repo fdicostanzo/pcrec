@@ -8943,6 +8943,8 @@ struct RxtSource {
     bool         failed;       /* its own lines refused; a fragment only */
     pcrec_error *refusal;      /* that refusal, when it refuses the entry */
     const char  *real;         /* its real path, once in a reach graph */
+    const char  *dir;          /* the real path of the directory it is spelled in, once
+                                * a line of it needed that (`line_dir`) */
     const struct RxtReach *walked;   /* the reach graph holding its lines */
     /* the walk in progress over the files: the one this was reached from and
      * the next row to look at. One walk runs at a time. */

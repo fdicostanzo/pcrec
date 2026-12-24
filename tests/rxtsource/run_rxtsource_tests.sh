@@ -3894,6 +3894,42 @@ else
 fi
 lp_refuse "K247 a wrong pin on the second spelling" e_pin.rxt 'lib "./dd.rxt"' 'sha256 pin mismatch'
 
+# --- K255: a path does not add up line by line -------------------------
+#
+# Sixty files, each naming the next through `..`, spell a path of over 6,000
+# bytes, past the system's limit. The missing file under the last one is
+# refused by its name and its line's file, the long path cut in the middle.
+lp_long="$(printf 'q%.0s' {1..100})"
+lp_chain() {   # KEYWORD LAST-LINE : NAME of the chain's first file, beside $LP
+    local kw="$1" i d next="$2"
+    for i in {60..1}; do
+        d="$LP/$kw$i$lp_long"; mkdir -p "$d"
+        printf '%s\npattern b\nname %s%s\n' "$next" "$kw" "$i" > "$d/x.rxt"
+        next="$kw \"../$kw$i$lp_long/x.rxt\""$'\n'
+    done
+    printf '%s "%s1%s/x.rxt"\n\ntarget t = one\n\npattern a\nname one\n' "$kw" "$kw" "$lp_long" > "$LP/e_$kw.rxt"
+}
+for kw in lib include; do
+    lp_chain "$kw" ''
+    if lp_err="$("$TIMEOUT_BIN" 60 "$PCREC" "$LP/e_$kw.rxt" -o - 2>&1 >/dev/null)"; then
+        pass "K255 a chain of sixty $kw lines through '..' is read to its end"
+    else fail "K255 a chain of sixty $kw lines through '..' is refused: $lp_err"; fi
+done
+lp_chain lib $'lib "../gone/missing.rxt"\n'
+lp_refuse "K255 a missing file at the end of a long chain" e_lib.rxt "[value-shape] ${LP:0:8}" ... 'q/x.rxt:1: ' "'lib \"../gone/missing.rxt\"' names no readable file"
+# A link from another directory takes its lines from the first read of the file,
+# and its include lines still resolve beside the link.
+lp_lines="$(PCREC_WALK_TRACE=1 "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e_fwd.rxt" -o - 2>&1 >/dev/null | grep -c "^WALKWORK.relink.n=1")"
+if [ "$lp_lines" = 1 ]; then pass "K255 a library reached by a link is read once"
+else fail "K255 a library reached by a link: $lp_lines walks over its first read, expected 1"; fi
+printf 'pattern e\n' > "$LP/part.rxt"; printf 'pattern f\n' > "$LP/other/part.rxt"
+lp_sha="$(sha256sum "$LP/part.rxt" 2>/dev/null || shasum -a 256 "$LP/part.rxt")"
+printf 'include "part.rxt" sha256 %s\n\npattern g\nname dd\n' "${lp_sha%% *}" > "$LP/inc.rxt"; ln -s ../inc.rxt "$LP/other/inc.rxt"
+lp_entry inc.rxt > "$LP/e_inc.rxt"; lp_entry inc.rxt other/inc.rxt > "$LP/e_inc2.rxt"
+if "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e_inc.rxt" -o - >/dev/null 2>&1; then pass "K255 control: the library's own include line is pinned right"
+else fail "K255 control: the library's own include line is refused"; fi
+lp_refuse "K255 a linked library's include line is the file beside the link" e_inc2.rxt "$LP/other/inc.rxt:1: " 'sha256 pin mismatch'
+
 # --- NO REFUSAL MAY BE TRUNCATED, which is a CLASS check --------------
 #
 # `pcrec_error.msg` is a FIXED 256 bytes and already holds a path and a
