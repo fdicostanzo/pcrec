@@ -1670,7 +1670,7 @@ compile time, where one exists.
 | 8 | `step_budget` | `int64_t` | the step budget; `-1` = none (every DFA artifact) | `<PREFIX>_STEP_BUDGET` |
 | 9 | `work_budget` | `int64_t` | the work budget — the third bound (D47 second addendum): per-iteration forward work the fail label never sees, in work units, counted separately from steps; `-1` = none | `<PREFIX>_WORK_BUDGET` |
 | 10 | `frame_capacity` | `int64_t` | the resume-frame capacity; `-1` = no bound (every DFA artifact) ([sentinel](#s6-p15)) | `<PREFIX>_RESUME_FRAMES` in the bounded case (a DFA artifact stamps `0` there) |
-| 11 | `subject_ceiling` | `int64_t` | `0` = no ceiling: the artifact's frame and trail need fits its default arrays on every subject (or it has none, a DFA artifact). Otherwise at least `1`: the subject length, in bytes, up to which the default arrays are sure to be enough. An artifact that can run out on a subject of any length, down to one byte, stamps `1`, never `0` | — |
+| 11 | `subject_ceiling` | `int64_t` | `0` = no ceiling: the artifact's frame and trail need fits its default arrays on every subject (or it has none, a DFA artifact). Otherwise at least `1`: the subject length, in bytes, up to which the default arrays are sure to be enough. This excepts bodies that can match empty: a repeat or a recursion pass that consumes no byte costs frames and no bytes, so such an artifact can give up below the figure (K236). `1` promises nothing: an artifact that can run out on a subject of any length, down to the empty one, stamps `1`, never `0` | — |
 | 12 | `resume_frames` | `int64_t` | the stamped DEFAULT resume capacity, in frames; `0` = no resume stack (every DFA artifact) | `<PREFIX>_RESUME_FRAMES` |
 | 13 | `trail_frames` | `int64_t` | the stamped default trail capacity, in entries; `0` on a DFA artifact | `<PREFIX>_TRAIL_FRAMES` |
 | 14 | `resume_frame_size` | `int32_t` | bytes per resume frame, THIS artifact; `0` on a DFA artifact | `<PREFIX>_RESUME_FRAME_SIZE` |
@@ -2239,7 +2239,9 @@ machines are its forward and reverse ones, always `"indexed"`. The composition i
 over machines the artifact holds: a compound's part, which has no `_match` entry,
 carries no anchored machine and none is composed. The find-all iterator's retry
 machine is not the scan's and is not composed: its tables may be `"indexed"`
-under any value here.
+under any value here. The same holds for the table of a priming walk
+(`<prefix>_prime_<side>_next`): `\w+(?<=ab)` stamps `"premultiplied"` and holds
+an indexed `rx_prime_fwd_next`.
 
 <a id="s6-3-4-p9"></a>[6.3.4¶9] **`<PREFIX>_DFA_UNIFORM_FOLDS`** — an integer COUNT: how many of the
 artifact's DFA tables had all cells equal and are therefore NOT emitted, their

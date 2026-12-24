@@ -3147,18 +3147,31 @@ if pcrec_run "$PCREC" -p rx --features all --engine=vm -o "$WORKDIR/fb_vm.c" --p
     fi
 
     # [K36] THE REGION EXIT TESTS `call_top` BEFORE IT READS THROUGH IT. Each
-    # label opens a new stretch: a read of `resume_stack[run->call_top]` with
-    # no `call_top >= run->resume_cap` test since the last label is a read the
+    # label opens a new stretch: a read of `resume_stack[run->call_top]`, or the
+    # return's copy `call_frame = run->call_top` that it reads through, with no
+    # `call_top >= run->resume_cap` test since the last label is a read the
     # tripwire comes too late for. Not reachable by a known subject, so only
-    # the text can show it.
-    k36="$(awk '/^rx_L[0-9]+:/ { g = 0 }
-                /run->call_top >= run->resume_cap/ { g = 1 }
-                /resume_stack\[run->call_top\]/ { n++; if (!g) bad++ }
-                END { print n + 0, bad + 0 }' "$WORKDIR/fb_vm.c")"
-    if [ "${k36#* }" -eq 0 ] && [ "${k36% *}" -ge 3 ]; then
+    # the text can show it. Two witnesses: one region with restores, and one
+    # with none, where the return's read is the only one.
+    k36_count() {   # k36_count ARTIFACT: "<reads> <reads before the test>"
+        awk '/^rx_L[0-9]+:/ { g = 0 }
+             /run->call_top >= run->resume_cap/ { g = 1 }
+             /resume_stack\[run->call_top\]|call_frame = run->call_top/ { n++; if (!g) bad++ }
+             END { print n + 0, bad + 0 }' "$1"
+    }
+    k36="$(k36_count "$WORKDIR/fb_vm.c")"
+    if [ "${k36#* }" -eq 0 ] && [ "${k36% *}" -ge 4 ]; then
         ok "[K36] all ${k36% *} reads through run->call_top at a region exit follow its bounds test"
     else
-        bad "[K36] '^(a(?1)?b)\$': reads through run->call_top / of them before the bounds test: $k36 (want at least 3 / 0)"
+        bad "[K36] '^(a(?1)?b)\$': reads through run->call_top / of them before the bounds test: $k36 (want at least 4 / 0)"
+    fi
+    k36=""
+    pcrec_run "$PCREC" -p rx --features all --engine=vm -o "$WORKDIR/k36.c" --pattern 'a(?R)?b' >/dev/null 2>&1 &&
+        k36="$(k36_count "$WORKDIR/k36.c")"
+    if [ "$k36" = "1 0" ]; then
+        ok "[K36] a region with no restores ('a(?R)?b'): the return's one read follows the bounds test"
+    else
+        bad "[K36] 'a(?R)?b': reads through run->call_top / of them before the bounds test: '$k36' (want '1 0')"
     fi
 
     # THE DELEGATION DIRECTION (design §5.2, sabotage row S-FB5). `_in` with a

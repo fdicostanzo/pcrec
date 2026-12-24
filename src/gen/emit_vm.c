@@ -2768,7 +2768,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
      * repeat's requirement IS statically known — but "statically known" and
      * "fits the emitted array" are different claims, and `((a)|b){0,4000}c`
      * satisfies the first and not the second. Stamping subject_ceiling = 0
-     * ("not applicable") for such an artifact says there is no limit when
+     * ("no ceiling") for such an artifact says there is no limit when
      * there is one, which is exactly the silent cap D44.1's honest stamp
      * exists to replace. The per-iteration costs below let pcrec_emit_vm
      * stamp a real ceiling whenever the requirement does not fit. */

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""tests/codegen/table_stamp_check.py PCREC ROOT -- <PREFIX>_DFA_TABLE against
+"""tests/codegen/table_stamp_check.py PCREC ROOT | --decls N FILE... --
+<PREFIX>_DFA_TABLE against
 the transition tables in the artifact's text (K233; match_api.md section
 6.3.4 paragraphs 7 to 9), run by run_dfa_stamps.sh.
 
@@ -11,9 +12,13 @@ walk) or, where the uniform fold dropped the table, by its state typedef; the
 cell or state type gives the encoding. The find-all retry machine is not the
 scan's (paragraph 7) and is skipped.
 
-Two populations: the named witnesses, with the expected value written here, and
+This is the suite's one reader of the stamp. Two forms. `PCREC ROOT` compiles
+two populations: the named witnesses, with the expected value written here, and
 the corpus patterns that hold `(*UCP)`, at `-e utf8`, where the character walk
-lives (run_premul_table.sh sweeps the corpus in byte mode only)."""
+lives. `--decls N FILE...` reads what run_dfa_stamps.sh's corpus sweep wrote, one
+`@@ pattern` block per artifact with a DFA scan holding its stamp and table
+declaration lines; N is how many the sweep counted, and both "none" and a
+table-carrying value must occur."""
 import concurrent.futures as cf
 import glob
 import os
@@ -21,7 +26,8 @@ import re
 import subprocess
 import sys
 
-PCREC, ROOT = sys.argv[1], sys.argv[2]
+DECLS = sys.argv[1] == '--decls'
+PCREC, ROOT = (None, None) if DECLS else (sys.argv[1], sys.argv[2])
 UTF8 = ('-e', 'utf8')
 # pattern, extra options, stamped prefix, RX_DFA_SCAN, table value, folds
 WITNESSES = [
@@ -71,6 +77,33 @@ def agree(what, text):
             bad.append('%s: %s_DFA_TABLE says "%s", the tables in the text are "%s"' % (what, up, said, got))
     return n
 
+
+def check_decls(expected, files):
+    n = none = 0
+    for f in files:
+        with open(f, encoding='latin-1', newline='\n') as fh:
+            blocks = ('\n' + fh.read()).split('\n@@ ')[1:]
+        for block in blocks:
+            pat, _, text = block.partition('\n')
+            said = stamps(text, 'DFA_TABLE')
+            if 'RX' not in said:
+                bad.append('%r: no RX_DFA_TABLE on an artifact with a DFA scan' % pat)
+            agree(repr(pat), text)
+            n += 1
+            none += said.get('RX') == 'none'
+    if n != expected:
+        bad.append('read %d artifacts, the sweep counted %d with a DFA scan' % (n, expected))
+    if not 0 < none < n:
+        bad.append('%d of %d artifacts have no numeric table: both sides must be populated' % (none, n))
+    for b in bad:
+        print('TABLE-STAMP ' + b)
+    print('table stamp over the corpus: %d DFA scans (%d with no numeric table), %d disagree'
+          % (n, none, len(bad)))
+    sys.exit(1 if bad else 0)
+
+
+if DECLS:
+    check_decls(int(sys.argv[2]), sys.argv[3:])
 
 for pat, args, up, scan, table, folds in WITNESSES:
     what = '%s %s' % (pat, ' '.join(args))

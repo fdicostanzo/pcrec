@@ -31,8 +31,13 @@ the bump's own commit.**
   need does not fit its arrays stamps at least `1`. (3) K233: `<PREFIX>_DFA_TABLE` is `"indexed"` on a
   `"char-step"` scan (was `"none"`) and `<PREFIX>_DFA_UNIFORM_FOLDS` `0` there; a compound's part no longer folds
   the anchored machine it does not hold into `_DFA_TABLE`, `_DFA_UNIFORM_FOLDS` and `_DFA_SCAN_EDGE`. The
-  `rx_info` declaration's comment on `subject_ceiling` reads "0 = no ceiling". No program byte moves but (1)'s;
-  no entry, member, stamp name or value set changed.
+  `rx_info` declaration's comment on `subject_ceiling` reads "0 = no ceiling". No entry, member, stamp name or
+  value set changed. The program text that moves is (1)'s, with one exception through (2): the size term's ladder
+  reads the ceiling, and at `--unroll=1` an arm that rounded to 0 and was ignored now declares 1, below the
+  default factor's, so that rung is dropped (`limits.md` §8a¶5). Two constructed patterns move, none in the
+  corpus: `(?:(?:a{1,3}+b?c?[d-f]?[g-j]{0,2}[k-m]{0,3}n?o?p?[qrs]?){4000}x?){1,500}z` is now refused with
+  "try --unroll=4" (libpcre2 refuses it too), and `(?:(?:a{1,3}+b?){4000}x?){1,500}z` ships the default factor's
+  larger artifact with the same answers.
 - **`rx_info.abi` was `117` ([FLIP-LOSSES] unit 4, lane unit4 2026-12-20; 116 -> 117,
   provisional until the landing assigns it; `match_api.md` §6.3.7¶11, `facts_listing.md` §4.1.2¶8d-¶8e,
   `tuning.md` §2.43¶3c and §2.58, `registry.md` §6¶8a).** THE LANDMARK CONTEXT: pcrec states, on each pre-check

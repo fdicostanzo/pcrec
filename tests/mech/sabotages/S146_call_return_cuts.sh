@@ -34,6 +34,9 @@
 # RE-AIMED 2026-12-23 (lane stampabi, K36): the return block lost its own
 # frame test (the region exit's one test now precedes the restores), so the
 # argument list is one shorter. Same plant, same detector, same arm.
+# NOTE 2026-12-23 (review r322 F8): a non-recursive call is spliced now, so the
+# patterns above (`(?&g)` to an acyclic group) emit no return and do not reach
+# the plant. The recursive cells of tests/recursion still do.
 SAB_ID="S146-call-return-cuts"
 SAB_FILE="src/gen/vm_stmt.c"
 SAB_SUITES="harness recursion"

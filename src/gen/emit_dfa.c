@@ -18790,8 +18790,9 @@ void pcrec_emit_main(Ctx *cx, const GenNames *g)
         "}\n", g->upper, g->searchfn);
 }
 
-/* K233 Holds `<PREFIX>_DFA_TABLE` to the transition tables the text holds:
- * the encodings the two table writers recorded must fold to the stamped value.
+/* K233 Holds `<PREFIX>_DFA_TABLE` to the scan's transition tables in the text:
+ * the encodings the two scan-table writers recorded must fold to the stamped
+ * value. The priming walk's table is not the scan's and is not recorded.
  * The stamp precedes the tables, so it is a selection read ahead of them; a
  * new walk whose tables that selection does not know is refused here, in
  * every build, instead of shipping a stamp that denies them. A compound's

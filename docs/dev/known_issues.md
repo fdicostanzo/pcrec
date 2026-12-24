@@ -392,6 +392,8 @@ FIX SHAPE: a floor of 1, or a separate value for "no limit". It moves stamps, so
 
 **Fixed (src/gen/emit_vm.c `vm_ceiling`, `vm_plan_capacities`).** A floor of 1: every reader takes 0 as "no limit" and a positive value as bytes. A third meaning went with it: a fixed need over the capacity (`--backtrack-frames=2`) stamped 0 too. Contract: match_api.md §6 field 11. Cells: `[K209]` in run_vm_tests.sh. Rows S5257, S5258.
 
+**What moved besides the stamp (review r322 F1).** The size term's ladder reads the ceiling: a rung that rounded to 0 (ignored) now declares 1, below the default factor's, and is dropped. No corpus pattern moves. `(?:(?:a{1,3}+b?c?[d-f]?[g-j]{0,2}[k-m]{0,3}n?o?p?[qrs]?){4000}x?){1,500}z` is now refused ("try --unroll=4", which compiles; libpcre2 refuses the pattern too); `(?:(?:a{1,3}+b?){4000}x?){1,500}z` ships the default factor's larger artifact. Cells: `[K209]` in run_size_term.sh.
+
 ## K208 — FIXED 2026-12-22 (lane ledgerfix: a declined island analysis gives its memory back, S4966; the 45-character witness 3,082 to 24 MB; found by review r294, F6, 2026-12-22; no plan row: a bug, D203) — MEMORY: the island analysis keeps about 4 MB per emitted copy until the attempt ends
 
 REPRO: `(?:(?:(?:(?:[a-t][a-t][a-t]|z)){41}){41}){41}` (45 characters), default limits: 3,009 MB on lane/attemptledger, over 4 GB on main. Without a repeat: a 60-character alternation of class sequences written 320 times, 1,323 MB in both.

@@ -48,6 +48,9 @@
 # RE-AIMED 2026-12-23 (lane stampabi, K36): the return block's own frame test
 # is gone from the source (the region exit's one test precedes the restores).
 # Same plant, same detector, same arms.
+# NOTE 2026-12-23 (review r322 F8): the fixtures named above with non-recursive
+# calls ((a)(?1), (a)(b)(c)(?1)(?2)(?3)) are spliced now and emit no return. The
+# rows of DD-14-RECURSION rule 1 with two or three LINKED groups reach the plant.
 SAB_ID="S168-return-through-macro"
 SAB_FILE="src/gen/vm_stmt.c"
 SAB_SUITES="codegen recursion"
