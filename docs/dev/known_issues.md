@@ -121,6 +121,12 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K235 — OPEN (found by lane stampabi 2026-12-23; no plan row: a bug, D203) — an internal error inside a compound part is silent: the pattern compiles as the plain form
+
+CLASS: the compound build reads EVERY failure of a part as "this part declines". K228 was the same for want of memory (fixed on lane/oom2); an internal error, the compiler's own broken invariant, is the second kind. Site: src/core/compound.c.
+Effect: a compiler fault is hidden behind a slower artifact, and a guard placed in the emitters does not go red on a part. No wrong answer is known.
+**Fix (ruled by main, 2026-12-23):** the list the other way round, as K234's: only a refusal the part raises as a DECLINE falls back to the plain form; every other failure is the compile's own. After lane/oom2 and lane/stampabi land. Test: an internal error raised by a test lever in each kind of part refuses the compile.
+
 ## K234 — OPEN (found by lane oom2fix 2026-12-23; no plan row: a bug, D203) — with no free file descriptor a compile silently uses another file than the one the caller has
 
 CLASS: a file call that FAILED is read as "the file is not there". Lane oom2fix closed it for want of memory only; every other error but a few has the same fault. SITES: the 13 calls that ask `pcrec_ks_there` (src/core/ksrc.c), so one place; the 7 that need not are listed in tests/core/file_calls_check.py.
