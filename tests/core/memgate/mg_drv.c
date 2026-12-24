@@ -33,6 +33,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include "pcrec.h"
 
@@ -153,6 +154,10 @@ FILE *pcrec_inject_fopen_at(const char *p, const char *m, const char *f, int l) 
 int pcrec_inject_fclose_at(FILE *s, const char *f, int l) { (void)f; (void)l; return fclose(s); }
 DIR *pcrec_inject_opendir_at(const char *p, const char *f, int l) { (void)f; (void)l; return opendir(p); }
 int pcrec_inject_closedir_at(DIR *d, const char *f, int l) { (void)f; (void)l; return closedir(d); }
+struct dirent *pcrec_inject_readdir_at(DIR *d, const char *f, int l) { (void)f; (void)l; return readdir(d); }
+int pcrec_inject_stat_at(const char *p, struct stat *s, const char *f, int l) { (void)f; (void)l; return stat(p, s); }
+int pcrec_inject_lstat_at(const char *p, struct stat *s, const char *f, int l) { (void)f; (void)l; return lstat(p, s); }
+const char *pcrec_inject_func;
 
 /* The per-arena block bytes, keyed by the Arena's address (open addressing;
  * a compile holds a handful of arenas at once). */

@@ -2291,16 +2291,14 @@ static int apply_target(const CliState *cli, const RxtTarget *t,
 }
 
 /* 1 when `p` names an existing path of any kind, its `stat` in `*sb`; 0 when
- * it names none; -1, diagnosed, when that could not be learned for want of
- * memory. */
+ * it names none; -1, diagnosed, when that could not be learned. */
 static int path_stat(const char *p, struct stat *sb)
 {
-    switch (pcrec_ks_there(stat(p, sb) == 0)) {
-    case KS_THERE:     return 1;
-    case KS_NOT_THERE: return 0;
-    case KS_NOT_KNOWN: break;
-    }
-    cli_err("%s: out of memory reading it", p);
+    const KsThere there = pcrec_ks_there(stat(p, sb) == 0);
+    if (there.is != KS_NOT_KNOWN) return there.is == KS_THERE;
+    KsErr err;
+    pcrec_ks_unread(&(KsAlloc){ 0 }, p, there.why, &err);
+    cli_err("%s", err.msg);
     return -1;
 }
 
@@ -2984,8 +2982,9 @@ static int cli_include_block(CliState *st, RxtSource **keep)
     const KsThere there = pcrec_ks_there(real != NULL);   /* `strndup`'s too */
     const RxtSource *f = real ? pcrec_rxt_frag_by_real(g, real) : NULL;
     if (!f) {
-        if (there == KS_NOT_KNOWN)
-            cli_err("--include-block: out of memory finding the file of %s", v);
+        if (there.is == KS_NOT_KNOWN)
+            cli_err("--include-block: %s finding the file of %s",
+                    pcrec_ks_why(there.why), v);
         else
             cli_err("--include-block: %s is not a file %s's include lines reach",
                     frag, st->files[0]);

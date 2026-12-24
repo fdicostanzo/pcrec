@@ -182,6 +182,7 @@ A directory named byte 0x01 then `q` reads `nomyfn` in the refusal. CLASS: calle
 
 REPRO: a directory, or `/proc/self/mem`, as input: exit 0 and a whole bundle with `bytes 0`. A real file whose read fails half way gives a frequency table of the first half, with no word said.
 CLASS: K234's, one step on: a failed READ is an answer (analyze/count.c reads to the end with no `ferror`). Siblings: `--check` says "not found" for a file it may not read (analyze/main.c); by reading only, the harness lever `harness_measures_load` in cli/main.c. `file_calls_check.py` scans neither analyze/ nor read calls.
+NEIGHBOURS (r324 F6, wording only, not one function): the refusal of an unreadable `include`d file or library names that file but not the file and line that asks for it (three askers: the `include` row, `read_fragments`, the `lib` search); an operand the command line's `path_stat` refuses has no `[value-shape]` tag, one the reader refuses has it.
 **Fix shape (class level):** every read loop ends in one question, end or error, and an error refuses with path and reason; the check scans analyze/ and read calls too. After lane/notknown lands.
 
 ## K238 — OPEN (found by lane reread, 2026-12-23; repeated by main; no plan row: a bug, D203) — SPEED: `<prefix>_match` on an attempt-scan artifact reads the whole subject to say "not here"
@@ -208,12 +209,14 @@ CLASS: the compound build reads EVERY failure of a part as "this part declines".
 Effect: a compiler fault is hidden behind a slower artifact, and a guard placed in the emitters does not go red on a part. No wrong answer is known.
 **Fix (ruled by main, 2026-12-23):** the list the other way round, as K234's: only a refusal the part raises as a DECLINE falls back to the plain form; every other failure is the compile's own. After lane/oom2 and lane/stampabi land. With it (r324 F9): the three booleans `failed_nomem`, `failed_internal`, `failed_unread` become one cause that `PcrecBroke` shares, so the compiler names a reader that forgot a value. Test: an internal error raised by a test lever in each kind of part refuses the compile.
 
-## K234 — OPEN (found by lane oom2fix 2026-12-23; no plan row: a bug, D203) — with no free file descriptor a compile silently uses another file than the one the caller has
+## K234 — FIXED 2026-12-23 (lanes notknown and notknownfix, review r324; found by lane oom2fix 2026-12-23; no plan row: a bug, D203) — with no free file descriptor a compile silently uses another file than the one the caller has
 
 CLASS: a file call that FAILED is read as "the file is not there". Lane oom2fix closed it for want of memory only; every other error but a few has the same fault. SITES: the 13 calls that ask `pcrec_ks_there` (src/core/ksrc.c), so one place; the 7 that need not are listed in tests/core/file_calls_check.py.
 **Repro** (lane oom2 tree, a32d8ad15): `pcrec_compile` with `analysis` "log" and a directory holding a `log.rxt`, first normally, then with RLIMIT_NOFILE at 3. Both return 0; the stamp goes from `byte-rate=log:fc6077083f9f9cbd` (the file) to `byte-rate=log:13f250046ebde555` (the built-in table). A library search can take a file of the same name from a later directory in the same way.
 Effect: another frequency table changes speed only; another library file can change what is matched.
 **Fix (ruled by main, 2026-12-23):** a closed list the other way round. ENOENT, ENOTDIR and ENAMETOOLONG mean "not there". Every other error, EACCES on a search directory included, is "not known": the compile is refused and the message names the path and the cause (`strerror`), "out of memory" only for ENOMEM.
+The list governs the calls whose failure decides WHICH file answers (r324 F1). A call that asks another question of a file already read may have a right answer of its own; the one there is, a key for the reach graph, is declared in tests/core/file_call_fallbacks.tsv.
+LEFT, checks only (review r331 K3, K6): no test holds that a file's key is asked for once a path (a second ask that fails could let a wrong pin pass); three refusals could name a wrong path unseen (the measurement set's stat, `frag_key`, `rxt_realpath`): the injector should keep the failed call's path and W10 ask for its end.
 
 ## K233 — FIXED 2026-12-23 (lane stampabi) (found by critic round r314, F10, 2026-12-23; no plan row: a bug, D203) — A STAMP DENIES TABLES THAT ARE THERE: `RX_DFA_TABLE "none"` on the UTF-8 char-step scan
 

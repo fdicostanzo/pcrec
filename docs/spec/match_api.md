@@ -3338,10 +3338,16 @@ larger.
   built is refused. An arena that belongs to no compile (an analysis file being
   read, a substitution template, a listing) does not abort either: its owner
   refuses what was being built, with a message, and frees it. A file or
-  directory that cannot be looked up, listed or read for want of memory is
-  reported as out of memory, never as absent, so the search does not go on to
-  another file of the same name; where a `.rxt` file was being read, the
-  message names that file, an `include`d one or a library included. No function of `lib/pcrec.h` leaves a block
+  directory that cannot be looked up, listed or read, for want of memory or for
+  any other reason, is refused and never taken as absent, so the search does not
+  go on to another file of the same name, and no later internal attempt answers
+  for it (K234). Absent means that the path names nothing, that a component of
+  it is not a directory, or that a name in it is too long to exist. The message
+  names the path (its last 128 bytes, where it is longer) and the system's
+  reason, "out of memory" for want of memory; where a `.rxt` file was being read
+  it names that file, an `include`d one or a library included. An allocation of
+  the compile's own that fails while it looks a file up is not a file that
+  could not be read, and names none. No function of `lib/pcrec.h` leaves a block
   allocated or a file open when it fails, or changes what the next call
   answers. The emitted bytes of
   a compile that does not run out of memory do not depend on any of this.
@@ -3458,7 +3464,8 @@ typedef struct {
   `analysis_source` first, then `DIR/<name>.rxt` for each of `analysis_dirs`,
   then the analyses built into the library, always ending in the built-in
   `default`. An analysis changes speed, never an answer or a give-up; a name
-  that resolves nowhere, a malformed bundle or an include cycle refuses the
+  that resolves nowhere, a malformed bundle, an include cycle, or a directory or
+  file that is there and cannot be read ([8.1¶1](#s8-1-p1)) refuses the
   compile through `pcrec_error`. The chosen bundle's NAME is stamped into the
   artifact (`<PREFIX>_FINDINGS`). `docs/spec/findings.md` is their contract.
 - <a id="s8-2-p7"></a>[8.2¶7] **`memfn`** is one opaque comma-separated string (e.g. `"no-NAME"` denies a

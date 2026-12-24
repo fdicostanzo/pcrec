@@ -161,9 +161,9 @@ static void *find_alloc(void *a, size_t n)
 {
     return pcrec_arena_alloc(a, n);
 }
-static void find_nomem(void *a)
+static void find_unread(void *a, int why, const char *said)
 {
-    pcrec_arena_nomem(a);
+    pcrec_arena_lose(a, why, said);
 }
 
 /* The two stops that are this walk's own data: does the compiling file (S1)
@@ -208,7 +208,7 @@ static void link_body(void *ud)
 static int find_bundle(FindWalk *w, const char *name, size_t from,
                        PcrecFindLink *out, size_t *at)
 {
-    KsAlloc al = { find_alloc, w->a, find_nomem };
+    KsAlloc al = { find_alloc, w->a, find_unread };
     KsErr kerr;
     KsWalk kw = {
         .kind = &pcrec_ks_analysis, .dirs = w->dirs, .ndirs = w->ndirs,
@@ -356,11 +356,11 @@ void pcrec_find_resolve(Ctx *cx, bool notes)
                            "PCREC_MAX_FIND_BUNDLE_BYTES (%llu)",
                            o->analysis_source_len,
                            (unsigned long long)PCREC_MAX_FIND_BUNDLE_BYTES);
-        bool nomem;
+        int why;
         owned = pcrec_rxt_source_parse_buf("analysis_source",
                                            o->analysis_source,
-                                           o->analysis_source_len, &ferr, &nomem);
-        if (nomem) pcrec_ctx_nomem(cx);
+                                           o->analysis_source_len, &ferr, &why);
+        if (why) pcrec_arena_lose(&cx->arena, why, ferr.msg);
         if (!owned) pcrec_ctx_fail(cx, 0, "%s", ferr.msg);
         s1 = owned;
     }
@@ -372,7 +372,7 @@ void pcrec_find_resolve(Ctx *cx, bool notes)
     ChainJob j = { cx, s1, notes, &ferr, 0 };
     const bool ran = pcrec_arena_run(&cx->arena, chain_body, &j);
     pcrec_rxt_source_free(owned);
-    if (!ran) pcrec_arena_nomem(&cx->arena);
+    if (!ran) pcrec_arena_lose(&cx->arena, cx->arena.why, cx->arena.said);
     if (j.rc != 0) pcrec_ctx_fail(cx, 0, "%s", ferr.msg);
     /* §9: the SELECTED chain declaring nothing under this `-e` leaves the
      * caller's evident intent unmet while a correct fallback exists — so a

@@ -2,6 +2,7 @@
  * Error handling is longjmp-based (pcrec_ctx_fail); all allocations are owned by
  * the Job/arena so the error path can clean up wholesale. */
 
+#include <errno.h>
 #include <ctype.h>
 #include <limits.h>
 #include <stdint.h>
@@ -71,6 +72,12 @@ void pcrec_ctx_nomem(Ctx *cx)
 {
     cx->failed_nomem = true;
     pcrec_ctx_fail(cx, 0, NOMEM_TEXT);
+}
+
+void pcrec_ctx_unread(Ctx *cx, int why, const char *said)
+{
+    *(why == ENOMEM ? &cx->failed_nomem : &cx->failed_unread) = true;
+    pcrec_ctx_fail(cx, 0, "%s", said);
 }
 
 /* Can a retry row that leaves the VM program's node count as it is still help?
@@ -1252,9 +1259,10 @@ enum {
     FIT_L_OVERFLOW = 1u << 1,   /* a DFA state, context or work cap declined a machine */
     FIT_L_NOMEM    = 1u << 2,   /* a genuine allocation failure (K60) */
     FIT_L_INTERNAL = 1u << 3,   /* an internal error: ours, not the pattern's */
-    FIT_L_OTHER    = 1u << 4,   /* none of the four: a refusal no rung rescues */
-    FIT_L_BROKEN   = FIT_L_NOMEM | FIT_L_INTERNAL,   /* no verdict on the pattern: no rung, no ladder and no probe may answer it */
-    FIT_L_ALL      = (1u << 5) - 1u
+    FIT_L_UNREAD   = 1u << 4,   /* a file that could not be read (K234) */
+    FIT_L_OTHER    = 1u << 5,   /* none of the five: a refusal no rung rescues */
+    FIT_L_BROKEN   = FIT_L_NOMEM | FIT_L_INTERNAL | FIT_L_UNREAD,   /* no verdict on the pattern: no rung, no ladder and no probe may answer it */
+    FIT_L_ALL      = (1u << 6) - 1u
 };
 
 /* `sets`' state cells: KEEP, or the value the row writes. */
@@ -1937,6 +1945,7 @@ static unsigned fit_labels(const Ctx *cx)
 {
     const unsigned l = (cx->failed_nomem ? FIT_L_NOMEM : 0u) |
                        (cx->failed_internal ? FIT_L_INTERNAL : 0u) |
+                       (cx->failed_unread ? FIT_L_UNREAD : 0u) |
                        (cx->dfa_overflowed ? FIT_L_OVERFLOW : 0u) |
                        (cx->size_cap_refused ? FIT_L_SIZE : 0u);
     return l ? l : FIT_L_OTHER;
@@ -2182,7 +2191,7 @@ bool pcrec_fit_table_row(int i, FbTabRow *out)
     const FitRung *r = &fit_rungs[i];
     static const struct { unsigned bit; const char *name; } labels[] = {
         { FIT_L_SIZE, "size" }, { FIT_L_OVERFLOW, "overflow" }, { FIT_L_NOMEM, "nomem" },
-        { FIT_L_INTERNAL, "internal" }, { FIT_L_OTHER, "other" } };
+        { FIT_L_INTERNAL, "internal" }, { FIT_L_UNREAD, "unread" }, { FIT_L_OTHER, "other" } };
     char on[64] = "";
     size_t k = 0;
     if (r->on == FIT_L_ALL) snprintf(on, sizeof on, "every");
@@ -2455,6 +2464,7 @@ static const char *const fit_trace_label_names[8] = {
 static const char *fit_trace_labels(const Ctx *cx)
 {
     if (cx->failed_internal) return "internal";
+    if (cx->failed_unread) return "unread";
     return fit_trace_label_names[(cx->failed_nomem    ? 4u : 0u) |
                                  (cx->dfa_overflowed  ? 2u : 0u) |
                                  (cx->size_cap_refused ? 1u : 0u)];
