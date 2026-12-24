@@ -3,7 +3,7 @@
 HEAD = '''# tests/size/tune_return.rxt -- K244: patterns only `--tune=min-size` fits.
 #
 # At the default position each artifact is over an emitted-size limit after
-# every row of the size-cap ladder, so the compile is run once more at
+# every row of the size-cap ladder, so the compile is run again, first at
 # min-size and that artifact ships (docs/spec/tuning.md §5.5¶2). These
 # cells hold its answers; which position shipped, the note and the refusals
 # are tests/codegen/run_tune_dial.sh §7's.'''
