@@ -2154,7 +2154,11 @@ END_MARK='# --- END PINNED ARM REGION ---'
 # the region gained `cur_perr_at=""` at the `pattern` opener's reset block.
 # The `perr N` arms sit OUTSIDE it, ahead of the `callout` arms, so no
 # existing line reaches a different arm. Previous: e0fce035... ([INLINE-C] 1b).
-ARM_PIN='469911613aabf4825f141370ff7dde50286811d3754e10a5bff5926fae1d3f1b'
+# r326 F3 (lane lbfix, 2026-12-23) re-pin: the bare `perr` arm, inside the
+# region, gained the refusal of a second `perr` in one block (the schema row is
+# AT_MOST_ONE); no committed block has two, so no existing line takes it.
+# Previous: 469911613... ([VLB-PERR-PIN]).
+ARM_PIN='44d99f420cbd673e5e7379a4cb8e0d084445b08fb396a92c46ef1dbd1b70c936'
 
 region="$WORKDIR/armregion.txt"
 awk -v b="$BEGIN_MARK" -v e="$END_MARK" '
