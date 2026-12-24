@@ -3782,6 +3782,7 @@ run_one() {
                 # vocabulary is CLOSED, and a row naming a word that does not
                 # exist yet scores UNKNOWN-SUITE rather than "not detected".
                 PCREC="$pcrec" LIBPCREC="$(dirname "$pcrec")/libpcrec.a" \
+                    ANALYZE="$(dirname "$pcrec")/pcrec-analyze" \
                     "${ARMT[@]}" bash "$tree/tests/findings/run_findings_tests.sh" \
                     > "$work/findings.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/findings.log" | grep -oE '[0-9]+')"

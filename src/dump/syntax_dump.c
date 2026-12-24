@@ -1800,6 +1800,12 @@ char *pcrec_syntax_explain(const char *query, unsigned flavours, int *ndissent,
             if (listed && (r->kind == RK_QUANTSUFFIX || r->kind == RK_BARE)
                 && qlen != slen)
                 listed = false;
+            /* An infix operator has no doorway, and its `syntax` needs an
+             * operand in front of it, so the prefix rule never reaches it
+             * from the operator alone: `--explain '&'` asks by that byte. */
+            if ((r->flags & RF_OFF_PLAIN) && qlen == 1 &&
+                (unsigned char)query[0] == r->sel)
+                listed = true;
             bool candidate = q.routed && r->kind == q.d.kind &&
                              r->sel != REG_SEL_ANY && r->sel == q.d.sel;
             /* The bucket's catch-all is shown ONLY when the arbitration
