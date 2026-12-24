@@ -4844,3 +4844,4 @@ never edited afterwards.
 - `oldcrashfix_report.md` — the fixes of review r312 on K99/K184/K180: K227 closed at the parse entry, three failure carriers and the command line under the injector, the entry-answer check reads every group (S5191-S5194).
 - `oom2_report.md` — K226 and K228: a landing for an arena no compile owns, a compound part that broke refuses the compile, every function of lib/pcrec.h driven through failing allocations (S5211-S5220).
 - `oom2fix_report.md` — review r318's fixes: one probe for every file call that can fail for want of memory, a swallowed failure is a red, the command line under the injector in the `resource` arm (S5253-S5255, S5261-S5263).
+- `notknown_report.md` — K234: a file call that fails for any reason but "no such file" refuses and names the path and the cause; which searches change from skipped to refused; the descriptor limit under test (S5277-S5280).
