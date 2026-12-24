@@ -10,7 +10,8 @@ SHA-256 home).
 
 - LEAF FILES ONLY: a file here includes nothing from `src/`, `lib/`, `cli/`,
   `analyze/` or `memfn/`, and depends on nothing beyond the C library
-  (`stddef.h`, `stdint.h`, `string.h`). That is what lets `analyze/` keep
+  (`stdarg.h`, `stddef.h`, `stdint.h`, `stdio.h`, `string.h`), and allocates nothing
+  (`tests/core/alloc_calls_check.py`). That is what lets `analyze/` keep
   its "reads nothing under src/" rule verbatim and `src/` never reach into
   `analyze/`.
 - A file's control is an outside one (published vectors, a system tool),
