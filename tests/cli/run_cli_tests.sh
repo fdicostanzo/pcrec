@@ -2910,10 +2910,10 @@ for nk_f in log dd; do
     for nk_d in noread nosearch nofile; do printf 'pattern a+\nname dd\n' > "${nk}/${nk_d}/${nk_f}.rxt"; done
 done
 nk_ask() {   # WANT-TEXT-WHEN-FOUND ARG... : "next", "other", or "1:<the path>: <the reason>", after "by <file in src/>:<line>: "
-             # when the refusal names the line that asks for the file (K256)
+             # when the refusal names the line that asks for the file (K256); a path cut under a long temp root is given whole
     local want="$1" out rc; shift
     out="$("${PCREC}" "$@" 2>&1)"; rc=$?
-    if [ "$rc" -ne 0 ]; then echo "$rc:$(printf '%s\n' "$out" | sed -n 's/^pcrec: \(\[value-shape\] \)\{0,1\}\(.*: \)cannot be read: \([^(]*[^( ]\).*/\2\3/p' | sed 's|^[^:]*/src/\([a-z]*\.rxt:[0-9]*: \)|by \1|')"
+    if [ "$rc" -ne 0 ]; then echo "$rc:$(printf '%s\n' "$out" | sed -n 's/^pcrec: \(\[value-shape\] \)\{0,1\}\(.*: \)cannot be read: \([^(]*[^( ]\).*/\2\3/p' | sed 's|^[^:]*/src/\([a-z]*\.rxt:[0-9]*: \)|by \1|' | sed "s|/[^: ]*\.\.\.[^: ]*/notknown/|${nk}/|")"
     elif [ "$out" = "$want" ]; then echo next; else echo other; fi
 }
 nk_an="$("${PCREC}" -I "${nk}/next" --analysis log --pattern abc -o - 2>&1)"

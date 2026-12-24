@@ -1721,13 +1721,13 @@ as a defect. Revision 3 separates the two:
   compiles. It assembles the rows. The library tier already links core to parse
   (`compile.c:2471` calls `pcrec_find_resolve`), so this adds no new edge to libpcrec,
   and the parts stay edge-free.
-- **What `pcrec-measure` compiles** (§7.1): `ksrc.c`, `ks_measures.c` and its own
+- **What `pcrec-measure` compiles** (§7.1): `ksrc.c`, `ks_measures.c`, `shared/message_fit.c` and its own
   one-row table in `measure/`, with malloc/stdio adapters for `KsAlloc`/`KsOut`. Nothing
   else from `src/`. The dependency CHECK (S989) is a grep of `ksrc.c`'s and
-  `ks_measures.c`'s include lines (libc, `<dirent.h>`, `core/ksrc.h` and, since K230,
-  the name rule's leaf `shared/ks_name.h`) plus
-  `nm -u` on the linked `pcrec-measure`: no `pcrec_`-prefixed symbol outside the parts
-  and the measures row.
+  `ks_measures.c`'s include lines (libc, `<dirent.h>`, `core/ksrc.h` and two
+  leaves of shared/: `ks_name.h`, the name rule, and `message_fit.h`, a refusal cut to its buffer) plus
+  `nm -u` on the linked `pcrec-measure`: no `pcrec_`-prefixed symbol outside the parts,
+  the measures row and that leaf.
 
 ```c
 /* src/core/ksrc.h — the kind-independent parts (libc + <dirent.h> only). */

@@ -89,7 +89,8 @@ esac
 # ---- arm 3: the refusals -----------------------------------------------------
 echo
 echo "== [INLINE-C] the refusals =="
-# refuse WHAT | expected text | pcrec arguments (eval'd; $SEG is the segment)
+# refuse WHAT | expected text | pcrec arguments (eval'd; $SEG is the segment) `@@` in the text stands for
+# a directory, which a message under a long temp root does not give whole.
 refuse() {
     local what="$1" want="$2"; shift 2
     local out="$WORK/r.c" err
@@ -97,7 +98,7 @@ refuse() {
     err="$(pc "$@" 2>&1 >/dev/null)"
     if [ $? -eq 0 ]; then
         bad "$what: pcrec ACCEPTED it"
-    elif [[ "$err" != *"$want"* ]]; then
+    elif [[ "$err" != *"${want%%@@*}"*"${want#*@@}"* && "$err" != *"$want"* ]]; then
         bad "$what: refused, but without '$want': $err"
     elif [ -e "$out" ] || [ -e "${out%.c}.h" ]; then
         bad "$what: refused, but wrote $out"
@@ -177,7 +178,7 @@ refuse "a block's 'features all' does not grant code" "--allow-code=c" -o "$R" "
 refuse "a config's 'features all' does not grant code" "--allow-code=c" -o "$WORK/rdir" "$D/cfg_all.rxt"
 refuse "a config's pcrec line cannot carry --allow-code" "--allow-code" --allow-code=c -o "$WORK/rdir" "$D/cfg_pcrec.rxt"
 refuse "a block's 'features code-c' is refused" "code-c" --allow-code=c -o "$R" "$D/blk_codec.rxt"
-refuse "reached code (an unpinned lib definition's segment) is refused" "lib_code.rxt:1 refused: the lib line at $D/reach.rxt:1 carries no sha256 pin" --allow-code=c --features all -o "$WORK/rdir" "$D/reach.rxt"
+refuse "reached code (an unpinned lib definition's segment) is refused" "lib_code.rxt:1 refused: the lib line at @@reach.rxt:1 carries no sha256 pin" --allow-code=c --features all -o "$WORK/rdir" "$D/reach.rxt"
 [ -e "$WORK/rdir" ] && bad "a refused FILE target wrote $WORK/rdir"
 # F7 (review 2026-10-27-r1-ic2): a code-free target BEFORE a code target in
 # one file, no grant, -o DIR: the refusal leaves NO file of either target.
@@ -837,7 +838,7 @@ for f in "$SCRIPT_DIR"/frag/pin[0-9]_*.rxt; do
     # survive pcrec_error.msg's 256 bytes whatever the checkout's path.
     mkdir -p "$P3/dg"; cp "$SCRIPT_DIR"/frag/pin[0-9]_*.rxt "$P3/dg/"
     printf 'include "%s" sha256 %s\n\npattern z\n' "${f##*/}" "$zero" > "$P3/dg/dig.rxt"
-    got="$(pc -o "$P3/dig.c" "$P3/dg/dig.rxt" 2>&1 | sed -n 's/.*the file hashes to \([0-9a-f]*\);.*/\1/p')"
+    got="$(pc -o "$P3/dig.c" "$P3/dg/dig.rxt" 2>&1 | sed -n 's/.*the file hashes to \([0-9a-f]*\).*/\1/p')"
     want="$(sha256sum "$f" | cut -c1-64)"
     if [ -n "$got" ] && [ "$got" = "$want" ]; then nsum=$((nsum + 1))
     else bad "pcrec's digest of $f is '${got:-none}', sha256sum says $want"; fi
@@ -871,7 +872,7 @@ yes_build "a pinned lib line: the definition's code compiles" "$P3/l_pin.rxt"
 yes_build "a pin in upper-case hex is accepted" "$P3/l_up.rxt"
 yes_build "an unpinned lib whose definitions hold no code still compiles" "$P3/l_plain_none.rxt"
 refuse "an unpinned lib line: the definition's code is refused, naming the line" \
-    "lib_code.rxt:1 refused: the lib line at $P3/l_none.rxt:1 carries no sha256 pin" \
+    "lib_code.rxt:1 refused: the lib line at @@l_none.rxt:1 carries no sha256 pin" \
     --allow-code=c -o "$R" "$P3/l_none.rxt"
 p3_long="$(printf 'w%.0s' {1..120})"; mkdir -p "$P3/$p3_long"; cp "$P3/lib_code.rxt" "$P3/$p3_long/"
 sed "s|lib_code.rxt|$p3_long/lib_code.rxt|" "$P3/l_none.rxt" > "$P3/$p3_long.rxt"
@@ -908,7 +909,7 @@ printf 'include "frag_code.rxt" sha256 %s\n\npattern z\n' "$zero" > "$P3/i_bad.r
 yes_build "a pinned include line: the fragment's block compiles through --include-block" \
     --include-block "$P3/frag_code.rxt:1" "$P3/i_pin.rxt"
 refuse "an unpinned include line: the fragment's code is refused" \
-    "the include line at $P3/i_none.rxt:1 carries no sha256 pin" \
+    "the include line at @@i_none.rxt:1 carries no sha256 pin" \
     --allow-code=c -o "$R" --include-block "$P3/frag_code.rxt:1" "$P3/i_none.rxt"
 refuse "an include pin that does not match is refused" "sha256 pin mismatch" \
     --allow-code=c -o "$R" --include-block "$P3/frag_code.rxt:1" "$P3/i_bad.rxt"
@@ -956,7 +957,7 @@ else echo "INFO: K251: no /proc/version here; no witness of a pinned file withou
 # $WORK, whatever depth the checkout lives at (fsfix 2).
 FR="$WORK/frag"; mkdir -p "$FR"; cp "$SCRIPT_DIR"/frag/pin?_*.rxt "$FR/"
 refuse "a three-file chain with an unpinned middle refuses the leaf's code" \
-    "the include line at $FR/pin2_ok.rxt:5 carries no sha256 pin" \
+    "the include line at @@pin2_ok.rxt:5 carries no sha256 pin" \
     --allow-code=c -o "$R" --include-block "$FR/pin4_leaf.rxt:6" "$FR/pin1_entry.rxt"
 yes_build "the pinned fragment of that entry compiles" \
     --include-block "$SCRIPT_DIR/frag/pin2_ok.rxt:7" "$SCRIPT_DIR/frag/pin1_entry.rxt"
@@ -976,14 +977,14 @@ for order in ab ba; do
     printf '%s\n%s\ntarget t = u\n\npattern x(?&dc)y\nname u\nfeatures recursion,named-groups\n' \
         "$l1" "$l2" > "$P3/dual_$order.rxt"
     refuse "a file reached by a pinned and an unpinned chain is refused ($order order)" \
-        "the lib line at $P3/dual_$order.rxt:$bad_line carries no sha256 pin" \
+        "the lib line at @@dual_$order.rxt:$bad_line carries no sha256 pin" \
         --allow-code=c -o "$R" "$P3/dual_$order.rxt"
 done
 # Two unpinned lines after a pinned one: the first of them is named (S5141).
 printf 'lib "dual_a.rxt" sha256 %s\nlib "dual_b.rxt"\nlib "dual_c.rxt"\ntarget t = u\n\npattern x(?&dc)y\nname u\nfeatures recursion,named-groups\n' \
     "$ha" > "$P3/dual_three.rxt"
 refuse "of two unpinned lines that reach a file, the first is named" \
-    "the lib line at $P3/dual_three.rxt:2 carries no sha256 pin" \
+    "the lib line at @@dual_three.rxt:2 carries no sha256 pin" \
     --allow-code=c -o "$R" "$P3/dual_three.rxt"
 
 # (e) THE DEFINITION-SITE VIEW (§1.9 rows 3b/4): a site in a definition sees
