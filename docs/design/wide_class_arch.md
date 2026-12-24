@@ -1,5 +1,5 @@
 # Large non-ASCII classes on the character-stepped DFA: architecture note
-STATUS: DRAFT rev 3 (lane widearch3, 2026-12-23: the listed text fixes of review r327, docs/dev/reviews/2026-12-23-r327-widearch2-arch.md on main, and D227 addendum 1)
+STATUS: ACCEPTED (main, 2026-12-23; rev 3, lane widearch3, 2026-12-23: the listed text fixes of review r327, docs/dev/reviews/2026-12-23-r327-widearch2-arch.md on main, and D227 addendum 1)
 FORM: full   (trigger: at least 14 existing decision sites touched (S1-S8, S11, S13-S15, S22, S23); mechanisms added: one declared table, the form table; one anchored stepped machine, S14)
 TREE: T = e7f76c7d2b6604e08e92d5bc28e5753b354b1945   REQUIREMENTS: D227 + addendum 1 (on main, after T), D134 + addendum 1, D129 item 4, D130 (ucp_design.md §0.1's T4), D206 + addendum 3 (docs/dev/decisions.md @T); [WIDE-CLASS-STEP], [UCP-LOOKBUDGET], [SIZE-ISLANDS], [UCP] U4, [CLS-TREE], [DFA-TABLE-DIAL] (docs/dev/plan.md @T); docs/design/ucp_design.md §0.1, §3 @T; docs/design/eng_compose_arch.md (ACCEPTED) @T; docs/design/cls_tree_design.md §3 @T; docs/design/ucp_measurements/u3_island_twin.md @T; docs/dev/lanes/wclass_evidence/ @T   REGISTER READ: architecture.md register @T
 
@@ -17,7 +17,7 @@ shape first? "Large" below means over that line.
    internal key. Not rows: the class-cost fact (S10), a column of thresholds by dial position (S8), a real decline in
    place of a named failure (S4), a match-here that stops at the first failing character (S14), and a front on the
    stepped search (S13).
-4. **The condition on the preferred row (the manager's ruling, r325; the owner has not been asked).** It yields wherever today's form answers without reading the
+4. **The condition on the preferred row (the manager's ruling, r325; the owner was told, with `\p{L}+$` as the example, when he answered `which-classes`, and did not object).** It yields wherever today's form answers without reading the
    whole text; match-here must stop where today's does (S14), and a fast test must stand in front of the search where
    today has one (S13). Both are part of the feature: without them `\p{L}+` and `\p{L}{2,30}@`, D227's own examples,
    would keep today's form. Unit order: RM-1, RM-2, S14, the front, `preferred`.
