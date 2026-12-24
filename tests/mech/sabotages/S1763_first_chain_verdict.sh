@@ -10,7 +10,7 @@ SAB_DESC="the reach graph judges a file by the first chain found rather than by 
 SAB_REACH='cd "$REACH_TMP" && printf '\''pattern c(?C`c: return RX_PASS;`)d\nname dc\n'\'' > c.rxt && hc=$(sha256sum c.rxt | cut -c1-64) && printf '\''lib "c.rxt" sha256 %s\n\npattern aa\nname da\n'\'' "$hc" > a.rxt && printf '\''lib "c.rxt" sha256 %s\n\npattern bb\nname db\n'\'' "$hc" > b.rxt && ha=$(sha256sum a.rxt | cut -c1-64) && printf '\''lib "a.rxt" sha256 %s\nlib "b.rxt"\ntarget t = u\n\npattern (?&dc)\nname u\nfeatures recursion,named-groups\n'\'' "$ha" > ab.rxt && "$PCREC" --allow-code=c -o "$REACH_TMP" ab.rxt'
 SAB_REACH_EXPECT='ab.rxt:2 carries no sha256 pin'
 SAB_COUNT=1
-SAB_BEFORE='        if (!want && f)
+SAB_BEFORE='        if (judged && f)
             pcrec_names_add(a, judged, e->to_real, len, (size_t)(f - g->e));'
-SAB_AFTER='        if (!want)   /* SABOTAGE S1763: the first arrival decides, a pinned one too */
+SAB_AFTER='        if (judged)   /* SABOTAGE S1763: the first arrival decides, a pinned one too */
             pcrec_names_add(a, judged, e->to_real, len, f ? (size_t)(f - g->e) : SIZE_MAX);'

@@ -7910,7 +7910,7 @@ bool pcrec_has_bref(const Ast *a);
  * a third trailed write per traverse — and an unmarked one emits exactly the
  * two writes it always did. `mark` has `ncap + 1` entries and the caller
  * zeroes it. src/opt/atomic.c. */
-void pcrec_bref_mark(const Ast *a, bool *mark, int nmark);
+void pcrec_bref_mark(Arena *ar, const Ast *a, bool *mark, int nmark);
 
 /* [DD-14] Does this tree carry a SUBROUTINE CALL? `pcrec_has_bref`'s sibling,
  * in the same file and for the same reason (subroutines_design.md §4.3).
@@ -9046,11 +9046,13 @@ RxtReach *pcrec_rxt_reach_fragments(RxtSource *src, pcrec_error *err);
  * declaration order. */
 const RxtReachEdge *pcrec_rxt_reach_unpinned(const RxtReach *g,
                                              const char *real);
+/* Every file's chain of lines in `g`, found by one search, in `a`. */
+const struct RxtChains *pcrec_rxt_reach_chains(Arena *a, const RxtReach *g);
 /* A chain of lines from the root to `real` into `path` (at most `max`
  * edges), root first: the first chain holding an unpinned line when one
  * exists (the one a build refuses), else the first chain. Returns its
- * length; 0 for the root itself. The search's scratch is `a`'s, given back. */
-size_t pcrec_rxt_reach_chain(Arena *a, const RxtReach *g, const char *real,
+ * length; 0 for the root itself. */
+size_t pcrec_rxt_reach_chain(const struct RxtChains *ch, const char *real,
                              const RxtReachEdge **path, size_t max);
 /* The fragment `real` that `g`'s `include` lines reach, or NULL. */
 const RxtSource *pcrec_rxt_frag_by_real(const RxtReach *g, const char *real);

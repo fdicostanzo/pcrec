@@ -10960,7 +10960,7 @@ static void vm_init(Vm *v, Ctx *cx, Ast *root, GenNames *g)
         int nmarkarr = (int)cx->ncap + 1;
         bool *mk = pcrec_arena_alloc(&cx->arena, (size_t)nmarkarr * sizeof *mk);
         memset(mk, 0, (size_t)nmarkarr * sizeof *mk);
-        pcrec_bref_mark(root, mk, nmarkarr);
+        pcrec_bref_mark(&cx->arena, root, mk, nmarkarr);
         int *pend = pcrec_arena_alloc(&cx->arena, (size_t)nmarkarr * sizeof *pend);
         int npend = 0, highest = 0;
         for (int grp = 0; grp < nmarkarr; grp++) {
