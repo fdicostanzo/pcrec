@@ -138,14 +138,15 @@ typedef struct {
      * template of many references does not read its list for each (K223). */
     PcrecNames   ref_names, var_names;
     PcrecKeyMap  ref_numbers;
-    size_t       probes;    /* the walk record: index slots looked at */
+    size_t       name_probes, var_probes;   /* the walk records: each index's
+                                             * slots looked at */
 } StParse;
 
 /* The index of `name` in the variable list, appending it when absent. */
 static int st_intern(StParse *ps, const char *name, size_t len)
 {
     SubstTmpl *t = ps->t;
-    const size_t k = pcrec_names_get(&ps->var_names, name, len, &ps->probes);
+    const size_t k = pcrec_names_get(&ps->var_names, name, len, &ps->var_probes);
     if (k != SIZE_MAX) return (int)k;
     t->vrefs[t->nvrefs] = st_strndup(ps->a, name, len);
     pcrec_names_add(ps->a, &ps->var_names, t->vrefs[t->nvrefs], len, (size_t)t->nvrefs);
@@ -173,7 +174,7 @@ static int st_ref(StParse *ps, const char *name, size_t len, int num)
     SubstTmpl *t = ps->t;
     void **cell = NULL;
     if (name) {
-        const size_t k = pcrec_names_get(&ps->ref_names, name, len, &ps->probes);
+        const size_t k = pcrec_names_get(&ps->ref_names, name, len, &ps->name_probes);
         if (k != SIZE_MAX) return (int)k;
     } else {
         cell = pcrec_keymap_at(ps->a, &ps->ref_numbers, (uint64_t)(int64_t)num);
@@ -609,9 +610,14 @@ int pcrec_subst_parse(Arena *a, const char *s, size_t n, int encoding, bool exte
     t->vrefs = pcrec_arena_alloc(a, (n + 1) * sizeof *t->vrefs);
     StParse ps = { .a = a, .s = s, .n = n, .utf = utf, .ext = extended, .t = t, .err = err };
     if (st_seq(&ps, 0, ST_TOP) < 0) return -1;
-    if (t->nrefs + t->nvrefs)
-        pcrec_walk_trace("substrefs", t->nrefs + t->nvrefs,
-                         (long long)ps.probes + ps.ref_numbers.probes);
+    int named = 0;
+    for (int r = 0; r < t->nrefs; r++) named += t->refs[r].name != NULL;
+    if (named)
+        pcrec_walk_trace("substnames", named, (long long)ps.name_probes);
+    if (t->nrefs > named)
+        pcrec_walk_trace("substnums", t->nrefs - named, ps.ref_numbers.probes);
+    if (t->nvrefs)
+        pcrec_walk_trace("substvars", t->nvrefs, (long long)ps.var_probes);
     if (ps.broken)
         return st_fail(err, 0, "internal error: the group-name rule names a property "
                        "unicode-props does not ship");

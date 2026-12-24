@@ -1788,8 +1788,8 @@ work_case lbedges lookbehind 300 2
 # one node (S5121). `vmcls`, `vmwcls`, `vmtabrd`: the emitter's pools of narrow
 # classes, wide classes and table reads, one record each, so that no pool's
 # collisions cover another's lapse. `varsel`, `macros`: the variable a `${...}`
-# names, the macros a code block undefines. `substrefs`: a template's names,
-# numbers and variables (S5301). A lookup that goes back to reading its list
+# names, the macros a code block undefines. `substnames`,
+# `substnums`, `substvars`: a template's names (S5301), numbers and variables. A lookup that goes back to reading its list
 # records no step here, which reads as a witness that shrank.
 two_names() { printf '(?J)(z)(?:q%s%s%s){0}b' "$(walkwork_rep '(?<a>x)' "$1")" "$(walkwork_rep '(?<b>x)' "$1")" "$(walkwork_rep '(?:\k<a>\k<b>)' "$1")"; }
 lb_width() { python3 -I -c 'import sys; n = int(sys.argv[1]); print("(?J)" + "(?<a>x)" * n + "(\\k<a>\\k<a>)" * n + "(?<=" + "".join("(?%d)" % (n + i + 1) for i in range(n)) + "y)b", end="")' "$1"; }
@@ -1808,26 +1808,28 @@ WALK_ARGS="$K223_BIG" WALK_RC=1 WALK_SAYS='lookbehind'
 walkwork_case lbreads 'N groups referring to a name of N groups' 500 "$(lb_width 500)" "$(lb_width 1000)" 6
 walkwork_case lbedges 'N groups referring to a name of N groups' 500 "$(lb_width 500)" "$(lb_width 1000)" 2
 WALK_ARGS='--features all' WALK_RC= WALK_SAYS=
-# n names, n variables and n numbered groups, each number asked for 8 times:
-# a number is looked up in the keymap at each ask (a name's index too), so a
-# number arm that searches the list instead loses those looks.
-subst_steps() {   # $1 n -> "n steps" of the substrefs record of that template
+# n names, n numbered groups and n variables, each asked for 8 times, one record
+# for each kind: an index is looked at once or more per ask, and a lookup that
+# searches its list instead loses those looks (filling the index still counts
+# one or two per entry, so the floor is 4).
+subst_trace() {   # $1 n -> "KIND n steps" per record of that template
     local f="$WORKDIR/subst.$1" rc=0
-    python3 -I -c 'import sys; print("".join("${n%d}${!v%d}" % (i, i) + "${%d}" % (i + 1) * 8 for i in range(int(sys.argv[1]))), end="")' "$1" > "$f"
+    python3 -I -c 'import sys; print("".join(("${n%d}${!v%d}${%d}" % (i, i, i + 1)) * 8 for i in range(int(sys.argv[1]))), end="")' "$1" > "$f"
     PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "subst $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --features subst-extended --subst-file "$f" -o "$WORKDIR/subst.c" > "$f.log" 2>&1 || rc=$?   # [K37]
-    [ "$rc" = 0 ] || { echo "rc$rc 0"; return; }
-    awk -F'\t' '$1 == "WALKWORK" && $2 == "substrefs" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1 } END { if (!f) print "none 0" }' "$f.log"
+    [ "$rc" = 0 ] || { echo "rc$rc"; return; }
+    awk -F'\t' '$1 == "WALKWORK" && $2 ~ /^subst/ { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $2, $3, $4 }' "$f.log"
 }
-read -r sbn1 sbs1 <<< "$(subst_steps 500)"
-read -r sbn2 sbs2 <<< "$(subst_steps 1000)"
-case "$sbn1$sbn2" in
-    *[!0-9]*) bad "[K223] substrefs: no record (got '$sbn1', '$sbn2')" ;;
-    *) if [ "$sbn1" -ge 1500 ] && [ "$sbs1" -ge $((4 * sbn1)) ] && [ "$sbs2" -ge $((4 * sbn2)) ] && [ "$sbs2" -le $((8 * sbn2)) ] && [ $((2 * sbs2)) -le $((5 * sbs1)) ]; then
-           ok "[K223] a template of N names, numbers and variables: $sbs1 -> $sbs2 steps over $sbn1 -> $sbn2"
-       else
-           bad "[K223] a template of N names, numbers and variables: $sbs1 -> $sbs2 steps over $sbn1 -> $sbn2 (under 4 or over 8 each, or over x2.5) — a list is read for each reference"
-       fi ;;
-esac
+sbt1=$(subst_trace 500)
+sbt2=$(subst_trace 1000)
+for kind in substnames substnums substvars; do
+    read -r sbn1 sbs1 <<< "$(awk -v k="$kind" '$1 == k { print $2, $3 }' <<< "$sbt1")"
+    read -r sbn2 sbs2 <<< "$(awk -v k="$kind" '$1 == k { print $2, $3 }' <<< "$sbt2")"
+    if [ "$sbn1" = 500 ] && [ "$sbn2" = 1000 ] && [ "$sbs1" -ge $((4 * sbn1)) ] && [ "$sbs2" -ge $((4 * sbn2)) ] && [ $((2 * sbs2)) -le $((5 * sbs1)) ]; then
+        ok "[K223] $kind: a template's N entries, 8 asks each: $sbs1 -> $sbs2 steps over $sbn1 -> $sbn2"
+    else
+        bad "[K223] $kind: '$sbs1' -> '$sbs2' steps over '$sbn1' -> '$sbn2' (under 4 each, over x2.5, or no record: $(head -c 80 <<< "$sbt1")) — a list is read for each reference"
+    fi
+done
 # `--list-callouts` finds every file's chain in one search beside the reach
 # graph's own check, however many sites ask (S5302).
 lc_records() {   # $1 n: n files with code that one pattern calls -> the reachwalk records of the listing
