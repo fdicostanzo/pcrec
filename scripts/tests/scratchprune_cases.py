@@ -73,7 +73,7 @@ class Box:
         os.symlink('d', self.T + '/precious/l')
         self.precious = snap(self.T + '/precious', True)
         os.makedirs(self.tool)
-        for n in ('scratchprune', 'saferemove.py'):
+        for n in ('scratchprune', 'saferemove.py', 'wtprune'):
             t = open(SCRIPTS + '/' + n).read()
             if self.fault and self.fault[0] == n:
                 assert t.count(self.fault[1]) == 1, 'the fault does not apply: %r occurs %d times' % (self.fault[1], t.count(self.fault[1]))
@@ -262,6 +262,17 @@ def table_reviews(b):
     has(b, 'crit-zqnoidx', 'KEEP', 'no filed review')
     has(b, 'crit-zqlate', 'KEEP', 'changed after its review')
     has(b, 'crit-zqnone', 'KEEP', 'no filed review')
+    # the lane a review names as its subject counts, whatever the review is called
+    b.lane('zqreal', merged=False)
+    for i, (n, text) in enumerate((('zqtopic', '# x\n\n**Subject.** 82bae9675 on\nbranch `lane/zqreal`, BASE 1\n'), ('zqfar', 'SUBJECT 1\n\n\n\nnot lane/zqreal\n'))):
+        put(b.repo + '/docs/dev/reviews/2026-12-23-r8%d-%s.md' % (i, n), text)
+        with open(b.repo + '/docs/dev/reviews/INDEX.md', 'a') as f:
+            f.write('- r8%d %s\n' % (i, n))
+        b.folder('crit-' + n)
+    b.commit('two')
+    b.run()
+    has(b, 'crit-zqtopic', 'KEEP', 'the lane it reviewed: its branch is not merged')
+    has(b, 'crit-zqfar', 'REMOVE', 'review r81 filed')
     b.review('r7', 'zqmoved', when=int(time.time()) - 30 * 24 * H)
     b.folder('crit-zqmoved', 'round2/x')
     git(b.repo, 'mv', 'docs/dev/reviews/2026-12-23-r7-zqmoved.md', 'docs/dev/reviews/2026-12-24-r7-zqmoved.md')
@@ -494,12 +505,13 @@ def cannot_look(b):
 def cited(b):
     for n in ('zqa', 'zqb'):
         b.lane(n)
-    a = b.folder('zqa', 'keep.txt', 'x/keep2.txt', 'x/go', 'x/y/go', 'dir/in/f', 'dir2/f', 'logs/r1.log', 'logs/r2.log', 'logs/r.txt', 'go/f', 'jobs/f')
+    a = b.folder('zqa', 'keep.txt', 'x/keep2.txt', 'x/go', 'x/y/go', 'dir/in/f', 'dir2/f', 'logs/r1.log', 'logs/r2.log', 'logs/r.txt', 'go/f', 'jobs/f', 'p/pair_A.pkl', 'p/x_07.log', 'p/pair.txt')
     os.symlink('../go/f', a + '/x/ln')
     b.folder('zqb', 'f')
     put(b.S + '/zqfile.log')
     put(b.repo + '/docs/x.md', 'see scratch/zqa/keep.txt, `$PCREC_TMPDIR/scratch/zqa/x/keep2.txt:12`. And\n(/var/tmp/pcrec-%s/scratch/zqa/dir/)\n'
         'scratch/zqa/logs/{r1,r2}.log scratch/<lane>/jobs scratch/zqb/ scratch/zqa/x/ln scratch/zqfile.log scratch/zqb/none\n' % USER)
+    put(b.repo + '/docs/x.py', "open('scratch/zqa/p/pair_%s.pkl' % n)\n\n\n\nopen('scratch/zqa/p/x_%02d.log' % i)\n")
     # the root's own name is `root` here
     put(b.repo + '/docs/y.md', 'root/scratch/zqa/dir2/f')
     b.commit('docs')
@@ -508,7 +520,7 @@ def cited(b):
     has(b, 'zqa', 'HELD', 'what documents name stays')
     has(b, 'zqb', 'HELD', 'lane merged')
     eq(sorted(os.path.relpath(p, a) for p in glob.glob(a + '/**', recursive=True) if not os.path.isdir(p)),
-       ['dir/in/f', 'dir2/f', 'go/f', 'keep.txt', 'logs/r1.log', 'logs/r2.log', 'x/keep2.txt', 'x/ln'])
+       ['dir/in/f', 'dir2/f', 'go/f', 'keep.txt', 'logs/r1.log', 'logs/r2.log', 'p/pair_A.pkl', 'p/x_07.log', 'x/keep2.txt', 'x/ln'])
     eq(os.stat(a + '/keep.txt').st_ino, ino)
     b.run()
     has(b, 'zqa', 'KEEP', 'only what committed documents name')
@@ -555,7 +567,119 @@ def keep_lists(b):
     eq(sorted(os.listdir(b.S)), ['zqkeep', 'zqmain', 'zqtree'])
 
 
+@case
+def keep_spelled(b):
+    """The name as the tool prints it or as a shell completes it is the name; any other line keeps everything and is named."""
+    good = ['%s', 'scratch/%s why', '%s/ why', './scratch/%s/', '  %s\twhy']
+    names = ['zqs%d' % i for i in range(len(good))]
+    for n in names + ['zqgo']:
+        b.lane(n)
+        b.folder(n)
+    put(b.S + '/mgr/zqnote')
+    text = '# names\n  # more\n' + ''.join(g % n + '\n' for g, n in zip(good, names))
+    put(b.keepfile, text + 'scratch/mgr/zqnote\n')
+    b.run(shift=100 * H)
+    for n in names + ['mgr/zqnote']:
+        assert 'on the keep list' in b.out.split('scratch/%s ' % n)[1].splitlines()[0] if n in names else 'scratch/mgr/zqnote' not in b.out, b.out
+    has(b, 'zqgo', 'REMOVE', '')
+    for odd in ('zqgo/a why', 'zqgo: why', 'zqgo, why', 'zqg*', '`zqgo` why', '/x/scratch/zqgo', '- zqgo', 'zqgo.', '"zqgo"'):
+        put(b.keepfile, text + odd + '\n')
+        b.run()
+        has(b, 'zqgo', 'KEEP', 'everything is kept: the keep list has a line that does not start with a plain name: ' + ascii(odd))
+    put(b.keepfile, 'mgr\n')
+    b.run('--apply', shift=100 * H)
+    eq(os.listdir(b.S), ['mgr'])
+    eq(os.listdir(b.S + '/mgr'), ['zqnote'], 'the name of a folder above it')
+
+
+@case
+def mgr_by_age(b):
+    """The age rule never takes scratch/mgr: kept notes are in it. The plain run takes its old children, one by one."""
+    put(b.S + '/mgr/zqkeep', 'a note')
+    put(b.S + '/mgr/zqold')
+    put(b.S + '/zqold2')
+
+    def nomgr(m):    # some process on the box may well say `mgr`
+        real = m.named
+        m.named = lambda text: (real(text)[0] - {'mgr'}, real(text)[1])
+    eq(b.run('--age', '3', '--apply', shift=80 * H, hook=nomgr), 0, b.out)
+    eq(os.listdir(b.S), ['mgr'])
+    eq(sorted(os.listdir(b.S + '/mgr')), ['zqkeep', 'zqold'])
+    b.run('--apply', shift=80 * H)
+    eq(os.listdir(b.S + '/mgr'), ['zqkeep'])
+
+
 # ---------------------------------------------------------------- the stages
+
+@case
+def kept_while_held(b):
+    """Every protection of the first list is asked again before the deletion: what came meanwhile keeps the folder, with --now too."""
+    why = {'zqkeepit': 'on the keep list', 'zqfile': 'a committed document names', 'zqwild': 'a committed document names', 'zqnear': 'a committed document names',
+           'zqbrief': 'the brief or a lane file of worktrees/zqother names it', 'zqjob': 'a queued or running job names it', 'zqcmd': 'a process names it',
+           'zqstands': 'its worktree is still there', 'zqopen': 'its branch is not merged', 'zqreg': 'a git worktree is in it', 'zqcwd': 'in use by a process'}
+    for n in [*why, 'zqgo']:
+        b.lane(n)
+        b.folder(n)
+    put(b.base + '/zqloose.log')
+    b.run('--apply')
+    b.run('--age', '3', '--apply', shift=80 * H)
+    eq(len(b.held()), 13, b.out)
+    before = snap(b.base + '/.scratchprune/runs')
+    with open(b.keepfile, 'a') as f:
+        f.write('scratch/zqkeepit I want this\n')
+    other = b.repo + '/worktrees/zqother'
+    git(b.repo, 'worktree', 'add', '-q', '-b', 'lane/zqother', other)
+    put(other + '/docs/dev/lanes/zqother_notes.md', 'see zqbrief\n')
+    put(b.q + '/pending/1-a-b', 'cat scratch/zqjob/g\n')
+    os.makedirs(b.repo + '/worktrees/zqstands')
+    git(b.repo, 'checkout', '-q', 'lane/zqopen')
+    put(b.repo + '/more')
+    b.commit('more')
+    git(b.repo, 'checkout', '-q', 'main')
+    put(b.repo + '/docs/x.md', 'scratch/zqfile/a/b/f\n\n\nscratch/zqwild/*/b/?\n\n\nin scratch/zqnear/\n(`g`)\n\n\nscratch/zqgo/ is no file\n\n\nscratch/zqgo/none root/zqloose.log\n')
+    b.commit('docs')
+    git(b.repo, 'worktree', 'add', '-q', '--detach', b.S + '/zqreg')
+    os.mkdir(b.S + '/zqcwd')
+    b.spawn('sleep', '60', cwd=b.S + '/zqcwd')
+    r, w = os.pipe()
+    b.spawn('bash', '-c', 'read x # scratch/zqcmd/g', stdin=r, cwd='/')
+    until(lambda: b'zqcmd' in open('/proc/%d/cmdline' % b.procs[-1].pid, 'rb').read())
+    runs = sorted(os.listdir(b.base + '/.scratchprune/runs'))
+    for a in (['--purge', runs[1]], ['--purge', runs[1], '--now']):
+        eq(b.run(*a, shift=200 * H), 1, b.out)
+        for n, x in why.items():
+            assert re.search(r"^STAYS   'scratch/%s': %s" % (n, re.escape(x)), b.out, re.M), (n, x, b.out)
+        now = snap(b.base + '/.scratchprune/runs')
+        gone = {k for k in before if k not in now}
+        eq(len(b.held()), 12, b.out)
+        eq({k: v for k, v in before.items() if k in now}, now)
+        assert len({k.split('/')[2] for k in gone}) == 1, gone    # zqgo alone
+    eq(b.run('--age', '3', '--apply', shift=200 * H), 1, b.out)
+    assert "STAYS   'zqloose.log': a committed document names" in b.out, b.out
+    os.close(w)
+    os.close(r)
+
+
+@case
+def split_is_whole(b):
+    """A folder that went in parts stays or goes as one: one part in use, or changed, keeps the others."""
+    for n in ('zqa', 'zqb', 'zqc'):
+        b.lane(n)
+        b.folder(n, 'cited.txt', 'run/out', 'data/in', 'zlast/f')
+    put(b.repo + '/docs/x.md', ''.join('scratch/%s/cited.txt\n\n\n' % n for n in ('zqa', 'zqb', 'zqc')))
+    b.commit('cite')
+    b.run('--apply')
+    eq(len(b.held()), 9)
+    part = {(os.path.basename(p)[3], os.listdir(p)[0]): p for p in b.held()}
+    b.spawn('sleep', '60', cwd=part['0', 'f'])
+    until(lambda: os.readlink('/proc/%d/cwd' % b.procs[-1].pid) == part['0', 'f'])
+    with open(part['1', 'out'], 'a') if os.path.isfile(part['1', 'out']) else open(part['1', 'out'] + '/out', 'a') as f:
+        f.write('more')
+    before = {k: snap(p) for k, p in part.items() if k[0] != '2'}
+    eq(b.run('--purge', shift=30 * H), 1, b.out)
+    eq({k: snap(p) for k, p in part.items() if k[0] != '2'}, before)
+    eq(len(b.held()), 6, b.out)
+
 
 def links(b, name):
     p = b.T + '/precious'
@@ -865,12 +989,24 @@ def one_list_lost(b):
     r = b.base + '/.scratchprune/runs/' + b.runname()
     os.truncate(r + '/0000.list.gz', 60)
     os.rename(r + '/0001.list.gz', b.T + '/gone')
+    whole = open(r + '/0002.list.gz', 'rb').read()
+    with gzip.open(r + '/0002.list.gz', 'wb') as z:    # a list with no line for its own folder
+        z.write(json.dumps({'units': ['scratch/zqc'], 'n': 0}).encode() + b'\n')
+    eq(b.run('--undo', b.runname()), 1, b.out)
+    assert 'has no line for one of its own folders' in b.out, b.out
+    eq(os.listdir(b.S), ['zqd'])
+    with open(r + '/0002.list.gz', 'wb') as f:
+        f.write(whole)
     eq(b.run('--undo', b.runname()), 1, b.out)
     eq(sorted(os.listdir(b.S)), ['zqc', 'zqd'])
-    assert '2 back in place, 2 still held' in b.out, b.out
+    assert '1 back in place, 2 still held' in b.out, b.out
     eq(sorted(os.listdir(r + '/held')), ['0000.0', '0001.0'])
     eq(b.run('--purge', b.runname(), '--now'), 1, b.out)
     eq(sorted(os.listdir(r + '/held')), ['0000.0', '0001.0'])
+    for n in '01':    # nothing is held any more: what is missing nobody can say, so the run stays
+        os.rename(r + '/held/000%s.0' % n, b.T + '/aside' + n)
+    eq(b.run('--undo', b.runname()), 1, b.out)
+    assert os.path.exists(r + '/0000.list.gz')
 
 
 @case
@@ -980,7 +1116,8 @@ def undo_incomplete(b):
     eq(open(d + '/wanted').read().count('missing '), 2)
     eq(sorted(n for n in os.listdir(d) if n.endswith('.gz')), ['0000.list.gz', '0001.list.gz'])
     b.run('--purge', shift=60 * H)
-    eq(b.run('--undo', run), 0, b.out)    # both folders are there now
+    eq(b.run('--undo', run), 1, b.out)    # both folders are there now, and two files are still missing
+    assert '0 back in place, 0 still held' in b.out and '2 entries are missing' in b.out, b.out
     assert os.path.exists(d + '/0000.list.gz')
     eq(b.run('--purge', run, '--now'), 0, b.out)
     eq(os.listdir(b.base + '/.scratchprune/runs'), [])
@@ -996,6 +1133,69 @@ def undo_incomplete(b):
     assert killed(b, ['--purge'], 'unlink', 1, 25 * H)
     eq(b.held(), [])
     eq(b.run('--undo', b.runname()), 1, b.out)
+    assert '2 entries are missing' in b.out, b.out
+
+
+@case
+def undo_killed(b):
+    """An undo killed right after its rename: the next one still knows what a purge had taken."""
+    b.lane('zqa')
+    b.folder('zqa', 'a', 'b', 'c')
+    b.run('--apply')
+    run = b.runname()
+    assert killed(b, ['--purge'], 'unlink', 2, 25 * H)
+    pid = os.fork()
+    if pid == 0:
+        def hook(m):
+            real = m.audit
+
+            def audit(root, *w, **k):
+                if w[0] == 'undo':
+                    os._exit(9)
+                return real(root, *w, **k)
+            m.audit = audit
+        try:
+            b.run('--undo', run, hook=hook)
+        finally:
+            os._exit(0)
+    eq(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]), 9)
+    left = os.listdir(b.S + '/zqa')
+    eq(len(left), 1)
+    for n in {'a', 'b', 'c'} - set(left):
+        put(b.S + '/zqa/' + n, 'made again')
+    eq(b.run('--undo', run), 1, b.out)
+    assert '2 entries are missing' in b.out, b.out
+    eq(b.runname(), run)
+
+
+@case
+def undo_full(b):
+    """No room for the names of what is missing: the run and its lists stay, and the next undo finds the same."""
+    def full(m):    # as ext4 does it: an empty file can be made, its first block cannot
+        ro, rw, bad = os.open, os.write, set()
+
+        def open_(p, *a, **k):
+            fd = ro(p, *a, **k)
+            bad.discard(fd)
+            if p in ('wanted', 'audit.log'):
+                bad.add(fd)
+            return fd
+
+        def write(fd, d):
+            if fd in bad and d:
+                raise OSError(28, 'No space left on device')
+            return rw(fd, d)
+        m.os.open, m.os.write = open_, write
+    b.lane('zqa')
+    b.folder('zqa', 'a', 'b', 'c')
+    b.run('--apply')
+    run = b.runname()
+    assert killed(b, ['--purge'], 'unlink', 2, 25 * H)
+    eq(b.run('--undo', run, hook=full), 1, b.out)
+    assert '2 entries are missing' in b.out, b.out
+    eq(b.runname(), run)
+    assert os.path.exists(b.base + '/.scratchprune/runs/' + run + '/0000.list.gz')
+    eq(b.run('--undo', run), 1, b.out)
     assert '2 entries are missing' in b.out, b.out
 
 
@@ -1099,6 +1299,21 @@ def limits(b):
         eq(b.held(), [])
     eq(b.run('--apply', '--count', '3', hook=cap(2, 1 << 40)), 0, b.out)
     eq(len(b.held()), 3)
+    # over the cap, what is due goes all the same: the age rule must not stand still
+    for i in range(3):
+        put(b.base + '/zqmany%d' % i)
+
+    def two(m):
+        m.CAPS.update(aged=(2, 1 << 40))
+    b.run('--age', '3', '--apply', shift=80 * H)
+    old = b.held()
+    eq(len(old), 6)
+    for i in range(3):
+        put(b.base + '/zqmore%d' % i)
+    eq(b.run('--age', '3', '--apply', '--quiet', shift=160 * H, hook=two), 2, b.out)
+    assert 'refused, nothing moved' in b.out, b.out
+    eq(len(b.held()), 3)
+    assert all(os.path.exists(b.base + '/zqmore%d' % i) for i in range(3))
 
 
 @case
@@ -1304,7 +1519,7 @@ def not_ours(b):
     m.ListFile.write(l, 'whole.gz', lambda emit: m.scan(fd, 'scratch/zqa', emit=emit))
     eq(m.ListFile.read(l, 'whole.gz')[0], ['scratch/zqa'])
     rows = gzip.open(b.T + '/lists/whole.gz').read().splitlines(True)
-    for n, t in (('noend', rows[:-1]), ('short', rows[1:]), ('none', [])):
+    for n, t in (('noend', rows[:-1]), ('short', rows[:1] + rows[2:]), ('none', [])):
         with gzip.open(b.T + '/lists/%s.gz' % n, 'wb') as f:
             f.write(b''.join(t))
         refused(m, m.ListFile.read, l, n + '.gz')
@@ -1315,8 +1530,14 @@ def not_ours(b):
 # ---------------------------------------------------------------- wtprune's two acts (its gates are wtprune.test's)
 
 def act(b, m, name, *a):
-    """m.for_wtprune on b's worktrees/: True or False, or the refusal's text"""
+    """m.for_wtprune on b's worktrees/ (True: a worktree; True, True: with its changes, just saved): True or False, or the
+    refusal's text"""
     out = io.StringIO()
+    if a:
+        try:
+            a = (git(b.repo + '/worktrees/' + name, 'rev-parse', 'HEAD'),) + (time.time() + 1,) * len(a[1:])
+        except subprocess.CalledProcessError:
+            a = ('0' * 40,) + (time.time() + 1,) * len(a[1:])
     with contextlib.redirect_stdout(out):
         try:
             v = m.for_wtprune(b.repo + '/worktrees', name, *a)
@@ -1358,6 +1579,10 @@ def wt_dir(b):
     for n in ('zqcell', 'zqtest'):
         eq(act(b, m, n), True, b.out)
         assert not os.path.lexists(w + '/' + n)
+    # another repository's worktree whose repository is away for the moment
+    os.rename(o, o + '2')
+    assert "another repository's worktree" in str(act(b, m, 'zqptr')), b.out
+    eq(snap(w + '/zqptr', True), before['zqptr'])
     # changed after the list was written: it stays, and that is no success
     put(w + '/zqlate/f')
     real = m.remove
@@ -1446,10 +1671,114 @@ def wt_tree(b):
     assert 'git still knows it' in b.out and not os.path.exists(d + '/tracked') and known('zqhalf'), b.out
     git(d, 'checkout', '--', '.')
     assert os.path.exists(d + '/tracked') and os.path.exists(d + '/build/new')
+    # new at the top, beside the .git file: the same
+    d = tree('zqtop', 'build/x')
+
+    def later(*a, **k):
+        put(d + '/late.log')
+        return real(*a, **k)
+    m.remove = later
+    eq(act(b, m, 'zqtop', True), False)
+    m.remove = real
+    eq(sorted(os.listdir(d)), ['.git', 'late.log'])
+    assert 'git still knows it' in b.out and known('zqtop'), b.out
+    # judged at another commit; changed after the copy was made
+    d = tree('zqhead', 'mine')
+    for a, why in (((git(b.repo, 'rev-parse', 'HEAD~1'), time.time() + 1), 'its HEAD moved'), ((git(b.repo, 'rev-parse', 'HEAD'), time.time() - 60), 'after its changes were saved')):
+        try:
+            m.for_wtprune(w, 'zqhead', *a)
+            assert 0, why
+        except m.Refused as x:
+            assert why in str(x), x
+    assert os.path.exists(d + '/mine') and os.path.exists(d + '/tracked')
     # git forgets ours only: another worktree whose directory is away for the moment keeps its record
     os.rename(d + '/../zqmoved2', b.T + '/away')
     eq(act(b, m, 'zqhalf', True), True)
     assert known('zqmoved') and known('zqhalf') and 'keeps its record' in b.out, b.out
+
+
+def wt(b, *a):
+    """scripts/wtprune itself on b's repository"""
+    p = subprocess.run(['bash', b.tool + '/wtprune', '-C', b.repo, '--quiet-min', '0', *a], capture_output=True, text=True, errors='replace',
+                       env=dict(os.environ, PCREC_BOXQUEUE_DIR=b.q, GIT_CONFIG_GLOBAL='/dev/null'))
+    b.out = p.stdout + p.stderr
+    return p.returncode
+
+
+@case
+def wt_named(b):
+    """--dir takes the directory that is named and nothing else; the keep list holds for it too, in any spelling."""
+    w = b.repo + '/worktrees'
+    put(b.repo + '/.gitignore', 'worktrees/\nbuild/\n')
+    b.commit('files')
+    for n in ('zqby', 'zqpin3'):
+        git(b.repo, 'worktree', 'add', '-q', '--detach', w + '/' + n)
+        put(w + '/' + n + '/build/result')
+    for n in ('zqjunk', 'zqpin', 'zqpin2'):
+        put(w + '/' + n + '/f')
+    eq(wt(b, '--apply', '--dir', 'zqjunk'), 0, b.out)
+    assert not os.path.exists(w + '/zqjunk') and os.path.exists(w + '/zqby/build/result') and os.path.exists(w + '/zqpin3/build/result'), b.out
+    put(w + '/.wtprune.keep', 'zqpin why\nworktrees/zqpin2/ # x\n./worktrees/zqpin3\n')
+    eq(wt(b, '--apply', '--dir', 'zqpin', '--dir', 'zqpin2'), 0, b.out)
+    eq(b.out.count('pinned in .wtprune.keep'), 2, b.out)
+    with open(w + '/.wtprune.keep', 'a') as f:
+        f.write('zqby*\n')
+    eq(wt(b, '--apply'), 2, b.out)
+    put(w + '/.wtprune.keep', 'zqpin why\nworktrees/zqpin2/ # x\n./worktrees/zqpin3\n')
+    assert os.path.exists(w + '/zqby/build/result')
+    eq(wt(b, '--apply'), 0, b.out)
+    eq(sorted(n for n in os.listdir(w) if n[0] != '.'), ['zqpin', 'zqpin2', 'zqpin3'], b.out)
+
+
+@case
+def wt_save(b):
+    """--force removes changed files only behind a complete copy of them."""
+    w = b.repo + '/worktrees'
+    for n in ('bin', 'tracked', 'staged'):
+        put(b.repo + '/' + n, 'a\0b\n' if n == 'bin' else 'a\n')
+    b.commit('files')
+
+    def tree(n):
+        d = w + '/' + n
+        git(b.repo, 'worktree', 'add', '-q', '--detach', d)
+        put(d + '/bin', 'c\0d\1\n')
+        put(d + '/staged', 'in the index\n')
+        git(d, 'add', 'staged')
+        put(d + '/staged', 'in the tree\n')
+        put(d + '/new/two words', 'mine')
+        put(d + '/-n', 'mine too')
+        return d
+    d, force = tree('zqgood'), w + '/.wtprune.force'
+    eq(wt(b, '--apply', '--force', 'zqgood'), 0, b.out)
+    assert 'saved to' in b.out and not os.path.exists(d), b.out
+    log, tar = sorted(glob.glob(force + '/zqgood-*'))
+    text = open(log).read()
+    at = tree('zqback')    # what was saved gives everything back
+    git(at, 'checkout', '-q', '-f', 'HEAD', '--', '.')
+    put(b.T + '/patch', text.split('## git diff HEAD\n')[1].split('## git diff --cached\n')[0])
+    git(at, 'apply', b.T + '/patch')
+    eq((open(at + '/bin').read(), open(at + '/staged').read()), ('c\0d\1\n', 'in the tree\n'))
+    assert '+in the index' in text.split('## git diff --cached\n')[1]
+    os.mkdir(b.T + '/out')
+    subprocess.run(['tar', '-C', b.T + '/out', '-xf', tar], check=True)
+    eq({k: v[1] for k, v in snap(b.T + '/out').items() if v[1]}, {'new/two words': b'mine', '-n': b'mine too'})
+    # no copy, no removal: the directory cannot be written, a file cannot be read, too much
+    for n in ('zqfull', 'zqread', 'zqmuch'):
+        d = tree(n)
+        if n == 'zqread':
+            os.chmod(d + '/new/two words', 0)
+        if n == 'zqmuch':
+            put(d + '/big', 'x' * (3 << 20))
+            t = open(b.tool + '/wtprune').read()
+            assert t.count('\nSAVE_MB=1024 ') == 1
+            put(b.tool + '/wtprune', t.replace('\nSAVE_MB=1024 ', '\nSAVE_MB=2 '))
+        os.chmod(force, 0o555 if n == 'zqfull' else 0o755)
+        before = snap(d, True)
+        eq(wt(b, '--apply', '--force', n), 1, n + b.out)
+        os.chmod(force, 0o755)
+        assert 'FAILED' in b.out and 'saved to' not in b.out and 'REMOVED' not in b.out, b.out
+        eq(snap(d, True), before)
+    assert 'too much to copy' in b.out, b.out
 
 
 # ---------------------------------------------------------------- the age rule
@@ -1552,7 +1881,7 @@ def no_rm(b):
 
 # ---------------------------------------------------------------- planted faults: (file, old, new, the case that must go red)
 
-SP, SR = 'scratchprune', 'saferemove.py'
+SP, SR, WT = 'scratchprune', 'saferemove.py', 'wtprune'
 FAULTS = [
     # the remover
     (SR, "os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC\nMAX", "os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC\nMAX", 'roots'),
@@ -1570,12 +1899,26 @@ FAULTS = [
     (SR, "        if e is None or not same(e, r, moved=path == unit):", "        if e is not None and not same(e, r, moved=path == unit):", 'changed_in_hold'),
     (SR, "        if e is None or not same(e, r, moved=path == unit):", "        if e is None:", 'changed_in_hold'),
     (SR, "    if f.problem:\n        other.append((unit, f.problem))", "    pass", 'changed_in_hold'),
-    (SR, "    return list(was), other", "    return [], other", 'undo_incomplete'),
+    (SR, "    return list(was), other, f", "    return [], other, f", 'undo_incomplete'),
+    (SR, "        if set(end['units']) - {e[0] for e in rows}:", "        if False:", 'one_list_lost'),
     (SR, "        except OSError as e:\n            problem(path, e.strerror)\n        finally:", "        except OSError as e:\n            pass\n        finally:", 'cannot_look'),
     # wtprune's acts
-    (SR, "                if path == last and left:", "                if False:", 'wt_tree'),
-    (SR, "    why = f.problem or pointer(root, name, f) or", "    why = pointer(root, name, f) or", 'wt_dir'),
-    (SR, "    why = f.problem or pointer(root, name, f) or", "    why = f.problem or", 'wt_dir'),
+    (SR, "                if path == last and (left or os.listdir(parent(path)) != [path.rpartition('/')[2]]):", "                if False:", 'wt_tree'),
+    (SR, " and (left or os.listdir(parent(path)) != [path.rpartition('/')[2]]):", " and left:", 'wt_tree'),
+    (SR, "    why = f.problem or pointer(root, name, f, lost=True) or", "    why = pointer(root, name, f, lost=True) or", 'wt_dir'),
+    (SR, "    why = f.problem or pointer(root, name, f, lost=True) or", "    why = f.problem or", 'wt_dir'),
+    (SR, "pointer(root, name, f, lost=True)", "pointer(root, name, f)", 'wt_dir'),
+    (SR, "    if git(['-C', path], 'rev-parse', 'HEAD').decode().strip() != head:", "    if False:", 'wt_tree'),
+    (SR, "    if saved is not None and f.newest > saved - 0.02:", "    if False:", 'wt_tree'),
+    (WT, "    [ ${#names[@]} -eq 0 ] && [ ${#dirs[@]} -gt 0 ] && continue ", "    : ", 'wt_named'),
+    (WT, '''; then printf 'KEEP    %-28s %s\\n' "$n" "pinned in .wtprune.keep"; continue; fi''', "; then :; fi", 'wt_named'),
+    (WT, "s|^\\./||; s|^worktrees/||; ", "", 'wt_named'),
+    (WT, "; nothing done\" >&2; exit 2; }", "\" >&2; }", 'wt_named'),
+    (WT, '''why=$(save "$p" "$fl") || { failed "$name" "not removed: $why"; continue; }''', '''why=$(save "$p" "$fl")''', 'wt_save'),
+    (WT, '''|| { echo "no file for a copy of its changes: '$2'"; exit 1; }''', "|| exit 0", 'wt_save'),
+    (WT, " diff --binary --no-ext-diff --no-textconv HEAD &&", " diff HEAD &&", 'wt_save'),
+    (WT, '''    [ "$mb" -le "$SAVE_MB" ] ||''', "    true ||", 'wt_save'),
+    (WT, ''' && tar -C "$p" -df "$tar"; } >/dev/null 2>&1 ||''', '''; true; } >/dev/null 2>&1 ||''', 'wt_save'),
     (SR, " or repository(root, f)\n", "\n", 'wt_dir'),
     (SR, "    return not left\n", "    return True\n", 'wt_dir'),
     (SR, "or len(parts) > 1 and not worktree:", "or False:", 'wt_dir'),
@@ -1628,12 +1971,21 @@ FAULTS = [
     (SP, "or a.now and not a.purge or", "or", 'runs_by_name'),
     (SP, "ap.add_mutually_exclusive_group()", "ap.add_argument_group()", 'runs_by_name'),
     (SP, "now() - max(times)", "now() - min(times)", 'runs_by_name'),
-    (SP, "                if any(p == full or p.startswith(full + '/') for p in World(root, None).held()[0]):", "                if False:", 'used_in_hold'),
-    (SP, "                for p, why in R.compare(held, name, unit, entries)[1][:1]:", "                for p, why in ():", 'changed_in_hold'),
-    (SP, " and (now or 'missing ' not in marks(rfd)):", ":", 'undo_incomplete'),
+    (SP, "            self.places.append(self.at + '/' + name)\n            _, other, f = R.compare(w.root.fd, self.places[-1], unit, entries)",
+     "            _, other, f = R.compare(w.root.fd, self.at + '/' + name, unit, entries)", 'used_in_hold'),
+    (SP, "or other and '%s: %s' % (other[0][1], ascii(other[0][0])) or None", "", 'changed_in_hold'),
+    (SP, "                    what, why = c.path, judge(w, c)", "                    what = c.path", 'kept_while_held'),
+    (SP, "        return p and 'a committed document names %s now' % ascii(p)", "        return None", 'kept_while_held'),
+    (SP, " and not (x == c.path and c.isdir and x.count('/') == 1):", ":", 'kept_while_held'),
+    (SP, "lambda p: p[0].partition('.')[0]):", "lambda p: p[0]):", 'split_is_whole'),
+    (SP, "        if not (lost or bad):", "        if not bad:", 'undo_full'),
+    (SP, "        if not (lost or bad):", "        if not lost:", 'one_list_lost'),
+    (SP, "if not (back and os.path.lexists(root.base + '/' + e[0])))", "if not back)", 'undo_full'),
+    (SP, "                    missing(R.compare(held, name, unit, entries)[0]) ", "                    pass ", 'undo_killed'),
+    (SP, "{l[8:] for l in marks(rfd).splitlines() if l.startswith('missing ')} ", "set() ", 'undo_incomplete'),
     (SP, "                elif 'back %s\\n' % ascii(unit) in marks(rfd):", "                elif False:", 'undo_taken'),
     (SP, "in each_unit(rfd, held, back=True):", "in each_unit(rfd, held, back=True) if held else ():", 'undo_incomplete'),
-    (SP, "    return bad + lost\n", "    return bad\n", 'undo_incomplete'),
+    (SP, "    return bad + len(lost)\n", "    return bad\n", 'undo_incomplete'),
     (SP, "            yield l, None, [], x or type(x).__name__\n            continue", "            raise", 'one_list_lost'),
     (SP, "        yield h, None, [], 'it is on no list'", "        pass", 'one_list_lost'),
     (SP, "                    if not u:\n                        raise Refused('the list %s names a path outside its folder' % l)", "                    if not u:\n                        u = units[0]\n                        break", 'list_leaves'),
@@ -1659,8 +2011,8 @@ FAULTS = [
     (SP, "(r_quiet, 0), ", "", 'table_lanes'),
     (SP, "(r_whole, 1),\n", "\n", 'table_contents'),
     (SP, "(r_worktree, 1), ", "", 'table_contents'),
-    (SP, "        if t == full or t.startswith(full + '/'):\n            return 'a git", "        if False:\n            return 'a git", 'table_contents'),
-    (SR, "        if os.path.lexists(t) and not t.startswith(base + '/' + path + '/'):", "        if False:", 'table_contents'),
+    (SP, "        if t in full or t.startswith(tuple(x + '/' for x in full)):\n            return 'a git", "        if False:\n            return 'a git", 'table_contents'),
+    (SR, "        if (lost or os.path.lexists(t)) and not t.startswith(base + '/' + path + '/'):", "        if False:", 'table_contents'),
     (SP, "(r_repo, 1), ", "", 'table_contents'),
     (SR, "'cat-file', '--batch-all-objects', '--batch-check', env=env).splitlines() if l.split()[1] == b'commit']", "'rev-list', '--all', '--objects', '--filter=object:type=commit', env=env).splitlines()]", 'table_contents'),
     (SP, "(r_cited, 0))", ")", 'cited'),
@@ -1673,8 +2025,10 @@ FAULTS = [
     (SP, "    if int(when) < f.newest:", "    if crit and int(when) < f.newest:", 'table_reused'),
     (SP, "min(when, first.get(m.groups(), when))", "max(when, first.get(m.groups(), when))", 'table_reviews'),
     (SP, "            if re.search(r'\\b%s[ -]%s(?![\\w-])' % (r, re.escape(topic)), index):", "            if True:", 'table_reviews'),
-    (SP, "    open_ = unfinished(w, topic) or", "    open_ = not crit and unfinished(w, topic) or", 'table_open'),
-    (SP, " or crit and unfinished(w, SUFFIXES.sub('', topic))", "", 'table_open'),
+    (SP, "    lanes = {topic, SUFFIXES.sub('', topic)}.union(", "    lanes = set().union(", 'table_open'),
+    (SP, "{topic, SUFFIXES.sub('', topic)}", "{topic}", 'table_open'),
+    (SP, ".union(*(l for _, _, l in w.reviews.get(topic, ())))", "", 'table_reviews'),
+    (SP, "'grep', '-z', '-i', '-A2', '-e', 'subject',", "'grep', '-z', '-i', '-A9', '-e', 'subject',", 'table_reviews'),
     (SP, "('refs/heads/lane/' + name, 'refs/heads/lane/memfn-' + name)", "('refs/heads/lane/' + name,)", 'table_open'),
     (SP, "(r_brief, 0), ", "", 'table_open'),
     (SP, " or re.search(r'worktrees/%s(?![\\w-])' % re.escape(n), text)]", "]", 'table_open'),
@@ -1691,7 +2045,13 @@ FAULTS = [
     (SP, "{d: k - 1 for d, k in near.items() if k > 1}", "{d: k for d, k in near.items()}", 'cited_beside'),
     (SP, "                if p.strip('*'):", "                if p:", 'cited_beside'),
     (SP, "if f.newest >= now() - c.days * 86400 else None", "if False else None", 'age'),
-    (SP, "d + n not in ('scratch', 'ref')", "d + n not in ('scratch',)", 'age'),
+    (SP, "d + n not in ('scratch', 'ref', 'scratch/mgr')", "d + n not in ('scratch', 'scratch/mgr')", 'age'),
+    (SP, "d + n not in ('scratch', 'ref', 'scratch/mgr')", "d + n not in ('scratch', 'ref')", 'mgr_by_age'),
+    (SP, "                if not R.NAME.match(n) or n[-1] == '.':", "                if False:", 'keep_spelled'),
+    (SP, "re.sub(r'^(\\./)?(scratch/)?(mgr/)?', '', l.split()[0].rstrip('/'))", "l.split()[0]", 'keep_spelled'),
+    (SP, "    for n in c.path.split('/'):", "    for n in [c.name]:", 'keep_spelled'),
+    (SP, "|%(-?[\\d.]*[a-z])?', '*', p)", "', '*', p)", 'cited'),
+    (SP, "    bad = purge_due(w, [r for r in runs_of(root) if r[0].startswith(kind)])\n", "    bad = 0 if over else purge_due(w, [r for r in runs_of(root) if r[0].startswith(kind)])\n", 'limits'),
     # doubt is a KEEP
     (SP, "        if self.repo not in out:", "        if False:", 'cannot_look'),
     (SR, "    if p.returncode not in ok or p.stderr:", "    if p.returncode not in ok:", 'cannot_look'),

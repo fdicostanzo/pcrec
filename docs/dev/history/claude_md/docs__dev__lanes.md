@@ -4849,5 +4849,6 @@ never edited afterwards.
 - `oldcrashfix_report.md` — the fixes of review r312 on K99/K184/K180: K227 closed at the parse entry, three failure carriers and the command line under the injector, the entry-answer check reads every group (S5191-S5194).
 - `scratchprune_report.md` — D226: `scripts/scratchprune` and the one remover `scripts/saferemove.py`; tmpdir.sh and wtprune --dir use it; first list in `scratchprune_evidence/`.
 - `scratchfix_report.md` — D226, review r320's fixes F1 to F13 on `scripts/scratchprune`, `saferemove.py` and `wtprune`; new lists `list2_scratch.txt` and `list2_age.txt` in `scratchprune_evidence/`; `make test-remover`.
+- `scratchfix2_report.md` — D226, review r323's fixes: one `judge()` for the list, the move and the deletion; `wtprune --dir` takes the named directory only, `--force` copies before it removes; lists `list3_scratch.txt`, `list3_age.txt`.
 - `anafix_report.md` — K230 (2026-12-23, lane anafix): the analyzer's default scan is what the compiler reads, its usage text, the guide chapter on analyses (S5241).
 - `anafix2_report.md` — the fixes of review r317: K230's class (every analyzer form that ends rc 0 loads in the compiler, or usage names it) and K231, the merge's dead stack read (S5247-S5250).

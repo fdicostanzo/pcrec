@@ -12,3 +12,7 @@ wake_s158_close.md text not on main, r320 F10
 wake_s158_inflight.md text not on main, r320 F10
 wake_s159_close.md text not on main, r320 F10
 wake_s160_close.md text not on main, r320 F10
+# Review r323's rulings (main, 2026-12-23).
+attemptledger crit-attemptledger, which stays, has links into it
+crit-k195-code its review's lane k195fix is not merged; r323 F9
+keepbyte3 the night census of 2026-12-23, r323 F13

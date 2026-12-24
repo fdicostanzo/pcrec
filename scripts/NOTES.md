@@ -67,9 +67,11 @@ file is the index and the standing rules.
   not at all with a submodule, another repository's worktree or a repository
   no test made in it.
   Dirty/unmerged/nested: `--apply --force NAME..` (named only; relaxes only
-  gates 1/3/4, saves diff to `worktrees/.wtprune.force/`; a failed removal is
-  left on disk, never `rm -rf`). `--delete-branches` = `git branch -d`.
-  Non-git entries (cells, scratch) only via `--dir NAME`. Logs to
+  gates 1/3/4, saves the diff and the untracked files to
+  `worktrees/.wtprune.force/` first; no complete copy, no removal; a failed
+  removal is left on disk, never `rm -rf`). `--delete-branches` = `git branch -d`.
+  Non-git entries (cells, scratch) only via `--dir NAME`, which takes that
+  directory alone (r323: it took every removable worktree too). Logs to
   `worktrees/.wtprune.log`. Bash 3.2-clean. Self-test `tests/wtprune.test`.
 - Heavy run control (see the run-control family below): take the box lock
   (`scripts/boxlock status` / `boxlock run`), queue with `scripts/boxqueue`,

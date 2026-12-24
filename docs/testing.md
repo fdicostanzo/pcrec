@@ -200,7 +200,7 @@ once in `scripts/tmpdir.sh`.
   hard-coded `/tmp/...` paths.
 - Lane scratch is `$PCREC_TMPDIR/scratch/<lane>/`.
 - PRUNE: the queue runner, at each job start, runs `scripts/scratchprune --age`
-  over the root's children and `scratch/`'s children: what did not change
+  over the root's children and `scratch/`'s children but `mgr`: what did not change
   (ctime) for `PCREC_TMP_PRUNE_DAYS` (UNMEASURED default: 3 days) and nothing
   keeps goes to a holding area and is deleted a day later. Scratch of finished
   work goes sooner, by the plain `scripts/scratchprune`. Rules, undo and the
