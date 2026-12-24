@@ -1,0 +1,63 @@
+some	vm/attempt	->	dfa/unanchored	witness	(?<=key=)[a-z]+[^#]*d(?:$|^)
+split	dfa/compound	->	dfa/unanchored	corpus	a{0,4}\A
+one	dfa/attempt	->	pcrec: internal error: the pattern's AST proves every match begins at offset 0, but this machine has a live in	corpus	\A\Gx
+split	dfa/compound	->	dfa/unanchored	corpus	^a|b$
+split	dfa/compound	->	dfa/unanchored	corpus	^\s+|\s+$
+split	dfa/compound	->	dfa/unanchored	corpus	^[ \t]+|[ \t]+$
+split	dfa/compound	->	dfa/unanchored	corpus	^\s*|\s*$
+split	dfa/compound	->	dfa/unanchored	corpus	^[\s\x{a0}]+|[\s\x{a0}]+$
+split	dfa/compound	->	dfa/unanchored	corpus	^\W+|\W+$
+split	dfa/compound	->	dfa/unanchored	corpus	^\s*\{|\}\s*$
+split	dfa/compound	->	dfa/unanchored	corpus	^\[|\]$
+split	dfa/compound	->	dfa/unanchored	corpus	^"|"$
+split	dfa/compound	->	dfa/unanchored	corpus	^['"]|['"]$
+split	dfa/compound	->	dfa/unanchored	corpus	^\(|\)$
+split	dfa/compound	->	dfa/unanchored	corpus	^/+|/+$
+split	dfa/compound	->	dfa/unanchored	corpus	^\.+|\.+$
+split	dfa/compound	->	dfa/unanchored	corpus	^#|//.*$
+split	dfa/compound	->	dfa/unanchored	corpus	(?i)^(?:select|union)\b|\bor\s+1=1\s*$
+split	dfa/compound	->	dfa/unanchored	corpus	^(?:GET|POST)\s|HTTP/\d\.\d$
+split	dfa/compound	->	dfa/unanchored	corpus	^|$
+split	dfa/compound	->	dfa/unanchored	corpus	^|end$
+split	dfa/compound	->	dfa/unanchored	corpus	^q|a$|a\n$
+split	dfa/compound	->	dfa/unanchored	corpus	^x|a$
+split	dfa/compound	->	dfa/unanchored	corpus	\A\s+|\s+\z
+split	dfa/compound	->	dfa/unanchored	corpus	^x|a$(?=\n)
+split	dfa/compound	->	dfa/unanchored	corpus	^q|\s*?$
+split	dfa/compound	->	dfa/unanchored	corpus	^|x$
+split	dfa/compound	->	dfa/unanchored	corpus	\w*^\b
+split	dfa/compound	->	dfa/unanchored	corpus	[a-c]?\Aa
+split	dfa/compound	->	dfa/unanchored	corpus	[a-c]*^a*
+split	dfa/compound	->	dfa/landmark-walk	corpus	\d*\Aa
+split	dfa/compound	->	dfa/unanchored	corpus	[a-c]{0,}?^a
+split	dfa/compound	->	dfa/unanchored	corpus	a{0,4}^
+# class 489 - corpus
+# class 17 - wild
+# class 2 - witness
+# class 35 line corpus
+# class 1 line witness
+# class 308 one corpus
+# class 18 one wild
+# class 93 refused corpus
+# class 52 some corpus
+# class 1 some wild
+# class 1 some witness
+# class 31 split corpus
+# 23 line dfa/attempt -> dfa/unanchored
+# 7 line vm/attempt -> vm/unanchored
+# 3 line dfa/attempt -> dfa/landmark-walk
+# 2 line dfa/attempt -> dfa/attempt
+# 1 line dfa/attempt -> dfa/rev-end
+# 167 one vm/attempt -> vm/rev-end
+# 103 one dfa/attempt -> dfa/rev-end
+# 41 one dfa/attempt -> dfa/unanchored
+# 12 one vm/attempt -> vm/unanchored
+# 1 one dfa/attempt -> pcrec: internal error: the pattern's AST proves every match begins at offset 0, but this machine has a live in
+# 1 one dfa/attempt -> dfa/attempt
+# 1 one dfa/attempt -> dfa/landmark-walk
+# 35 some dfa/attempt -> dfa/unanchored
+# 12 some vm/attempt -> vm/unanchored
+# 6 some dfa/attempt -> dfa/cover
+# 1 some vm/attempt -> dfa/unanchored
+# 30 split dfa/compound -> dfa/unanchored
+# 1 split dfa/compound -> dfa/landmark-walk

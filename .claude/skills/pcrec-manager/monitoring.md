@@ -24,7 +24,10 @@ what you remember):
        > 70% of compaction, CI not green, box idle with a ready job, a
        tracker index over its soft cap) and nothing when all is normal.
        Silence = nothing to report; any line it prints goes in the
-       one-line reply (and gets acted on). Exception: `docs: ... over soft
+       one-line reply (and gets acted on). `cleanup: ... DUE for deletion`:
+       run `scripts/scratchprune --purge` and read its lines. `journal: ...
+       write an entry`: append one line per thing done since, with what is
+       IN FLIGHT and where it stands, and commit it. Exception: `docs: ... over soft
        cap` is recorded, not acted on: it is the owner's revisit trigger
        (D192 answer 4), no lane.
     1. `scripts/monread main`: act on each RED/PROBLEM line (a RED -> a

@@ -1,0 +1,65 @@
+same	some	witness	vm/attempt/none/- -> dfa/unanchored/handoff/unwrapped	6084	7878	218585956	90519	218585966	90526	248970138	97766	137	108	(?<=key=)[a-z]+[^#]*d(?:$|^)
+same	some	wild	dfa/attempt/none/search-filter -> dfa/unanchored/byte-class-bounded/unwrapped	197784	266732	10118041	4177907	3217650	1339156	201728	447552	622660	140	(?i)\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|sc)|(?:inser|selec)t|load)[\s\x0b]+(?:char|group_concat|load_file)\b[\s\x0b]*\(?|end[\s\x0b]*?\);)|[\s\x0b\(]load_file[\s\x0b]*?\(|[\"'`][\s\x0b]+regexp[^0-9A-Z_a-z]|[\"'0-9A-Z_-z][\s\x0b]+as\b[\s\x0b]*[\"'0-9A-Z_-z]+[\s\x0b]*\bfrom|^(?:json\.)?[^A-Z_a-z]+[\s\x0b]*?(?:(?:(?:(?:cre|trunc)at|renam)e|d(?:e(?:lete|sc)|rop)|(?:inser|selec)t|load)[\s\x0b]+[0-9A-Z_a-z]+|u(?:pdate[\s\x0b]+[0-9A-Z_a-z]+|nion[\s\x0b]*(?:all|(?:sele|distin)ct)\b)|alter[\s\x0b]*(?:a(?:(?:ggregat|pplication[\s\x0b]*rol)e|s(?:sembl|ymmetric[\s\x0b]*ke)y|u(?:dit|thorization)|vailability[\s\x0b]*group)|b(?:roker[\s\x0b]*priority|ufferpool)|c(?:ertificate|luster|o(?:l(?:latio|um)|nversio)n|r(?:edential|yptographic[\s\x0b]*provider))|d(?:atabase|efault|i(?:mension|skgroup)|omain)|e(?:(?:ndpoi|ve)nt|xte(?:nsion|rnal))|f(?:lashback|oreign|u(?:lltext|nction))|hi(?:erarchy|stogram)|group|in(?:dex(?:type)?|memory|stance)|java|l(?:a(?:ngua|r)ge|ibrary|o(?:ckdown|g(?:file[\s\x0b]*group|in)))|m(?:a(?:s(?:k|ter[\s\x0b]*key)|terialized)|e(?:ssage[\s\x0b]*type|thod)|odule)|(?:nicknam|queu)e|o(?:perator|utline)|p(?:a(?:ckage|rtition)|ermission|ro(?:cedur|fil)e)|r(?:e(?:mot|sourc)e|o(?:l(?:e|lback)|ute))|s(?:chema|e(?:arch|curity|rv(?:er|ice)|quence|ssion)|y(?:mmetric[\s\x0b]*key|nonym)|togroup)|t(?:able(?:space)?|ext|hreshold|r(?:igger|usted)|ype)|us(?:age|er)|view|w(?:ork(?:load)?|rapper)|x(?:ml[\s\x0b]*schema|srobject))\b)
+REFUSED	one	corpus	dfa/attempt/none/search-filter	\A\Gx
+stays	line	corpus	dfa/attempt/memchr/search-filter	(?m)^a|\Gb
+stays	line	corpus	dfa/attempt/memchr/search-filter	\Ga|(?m)^b
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/cover/none/unwrapped	2722	2534	4765428	500316	2007	129	549113	598489	278623	95	a(?m)^b|c
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/byte-class-bounded/unwrapped	3138	3345	6057444	1937987	5957799	1904075	442669	479528	376936	103	(?m)^a|b$
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/byte-class-bounded/unwrapped	2993	3360	5918341	2123695	2711	1014	671940	868561	360553	104	(?m)^a|b
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	2789	3288	6002099	3114382	290	200	385265	430297	327779	103	a|^b
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	2789	3288	5378562	2063600	2470	963	606315	778322	327779	103	^a|b
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/offset-set-bounded/unwrapped	4208	5276	4743771	91435	4743778	91442	280509	598276	1703	110	(?m)^ERROR|WARN
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/byte-class-bounded/unwrapped	2997	3364	5918342	2123695	2711	1014	672028	868619	360553	104	(?m)^a|(?m)b
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/cover/none/unwrapped	3196	2638	204421	234679	43670	50483	291054	205036	1703	109	(?:^|\b)foo
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/memchr-bounded/-	4220	4051	263923	320687	193	228	842224	1057363	74	74	(?m)(\n^)
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/offset-set-bounded/-	4861	4512	102201	100726	96040	94580	700541	856217	74	74	(?m)(a\n^)
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/byte-class-bounded/unwrapped	21328	21644	4750039	1928413	4750045	1928420	190692	445923	295016	96	[a\n](?m:^)x|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39
+stays	one	corpus	dfa/attempt/none/search-filter	(?m)^\Ga
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/offset-set-bounded/-	5700	5927	5648827	317416	568005	25769	1241639	1385000	154	154	(?m)(?>^a|b)c
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/offset-set-bounded/-	7503	7427	241443	248610	944	965	1417819	1540731	206	205	(^)*ab
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/memchr-bounded/-	7678	8634	5930658	2487731	2690	1117	1287001	1590246	192	192	(^a|b)+
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/none/unwrapped	3810	3858	19136498	21231106	100	93	598493	664070	127	104	(?:^a|b)*
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	2763	4003	5378431	1935503	2470	897	385223	688396	327779	109	(?:\Aa|b)+
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/byte-class-bounded/-	5940	7124	5244497	1839052	5244504	1839059	164285	303617	150	150	^(\s*)\{|\}(\s*)$
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/handoff/unwrapped	2969	4050	5260756	626530	5260763	626537	524719	885253	327825	103	(?:^|,)x
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/offset-set-bounded/unwrapped	3364	5072	4496218	545841	4495400	545002	282032	711499	1703	115	(?:^|\s)foo(?:\s|$)
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/offset-set-bounded/unwrapped	3370	5062	316585	217924	43700	44850	282040	717905	1703	115	(?:^|[^\w])foo(?:[^\w]|$)
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/handoff/unwrapped	4496	5753	5594347	891036	1392820	203454	265123	591588	1704	118	(?:^|[\s,;])(?:true|false)(?:$|[\s,;])
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/handoff/unwrapped	3077	4982	5534297	66328	4966083	47289	377071	715561	1701	115	(?:^|\s)#\w+
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/offset-set-bounded/unwrapped	3456	4820	170591	170602	170598	170609	378873	675399	1705	103	(?i)(?:^|[\x5c/])\.{2,3}[\x5c/]
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/offset-set-bounded/unwrapped	3211	4959	4536597	225810	4536604	225817	321454	700188	1703	118	(?:^|/)\.\.(?:/|$)
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/byte-class-bounded/unwrapped	5264	6668	5547494	1691137	4371082	1310787	281432	622862	344170	103	(?i)(?:^|;|\|)\s*(?:cat|ls|id|whoami)\b
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	4147	5163	6291552	1835129	6291560	1835136	688218	1261707	393318	118	\x00|^\s*$
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/none/unwrapped	3516	4562	5296580	1964966	100	115	589905	1065002	135	116	^|x
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3955	3814	3771304	1858929	3771311	1858936	344403	356640	1702	103	^GET |POST
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	2841	3519	5510445	465821	2522	219	868725	1335656	1697	103	(?:^a)*b
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/cover/none/unwrapped	2841	2396	171023	161417	717	686	325202	240545	1698	95	(?:^)?ab
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/memchr-bounded/-	5410	5425	5139834	1915977	516567	191010	805732	797462	153	153	(^a|b)c
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/handoff/-	5689	6142	5807140	348102	1634597	93721	649819	856649	151	151	(?>^a|ab)c
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/memchr-bounded/-	5863	6403	5899713	2262790	1650041	627246	801117	940266	163	163	(?:^a|ab)++c
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/memchr-bounded/-	5138	5878	5310982	1805542	5310988	1805549	217999	198324	139	139	^a\Kb|c$
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/memchr-bounded/-	5766	6474	5270886	1668663	5270893	1668669	254286	156034	146	146	^(a)|b(c)?$
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	2998	4222	5256011	133008	5256021	133015	196875	295542	327786	112	^x|\n(?m:^)a$
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3167	3434	5292904	2019333	593095	222714	356487	462923	327784	103	^ab|cd
+same	some	corpus	vm/attempt/none/- -> vm/unanchored/memchr-bounded/-	5793	5848	5290305	1938016	110704	40254	1278234	1265852	144	144	(?:^(a)|b)(?1)
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/cover/none/unwrapped	2664	2538	4582080	236056	2109	129	549130	598489	278623	95	^(?<=\x{e9})a|b
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	2912	4288	5397610	2093307	5397617	2093314	254037	147566	327784	115	^x|a$\n
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	2929	4305	5397611	2093307	5397617	2093315	209099	204961	327784	115	^x|a$\n?
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/none/unwrapped	3768	4734	6662183	3922681	104	125	647333	1163460	360550	104	(?m)^|a
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/none/unwrapped	3746	3834	15141929	17571944	85	94	473360	551217	112	92	\x20*|^x+
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/none/unwrapped	3468	2684	15204451	11272281	85	70	475468	352515	112	72	|^x
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/none/unwrapped	3514	2730	15204452	11272282	85	70	475524	352558	112	72	|(?:^a|b)
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/none/unwrapped	3469	2685	15204452	11272279	85	70	475466	352515	112	72	|\Ax
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/none/unwrapped	3520	2752	15204450	11272282	85	70	475524	352558	112	72	(?m)|^x
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/cover/none/unwrapped	4167	2650	148332	145720	129400	127097	207917	202381	1703	95	abcd(?:^)*efgh
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/cover/none/unwrapped	3500	2612	148182	148182	148189	148189	267193	149257	1702	96	(?m)ab\n^cd
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/none/unwrapped	2726	3436	5242968	3407953	5242975	3407960	164223	106833	327779	103	(?(DEFINE)(?<g>\Aa))x?(?&g)
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/byte-class-bounded/unwrapped	3533	4817	6826442	1928247	6826451	1928254	295179	639047	573530	117	(?m)(?:^|x)(?:ab|cd)
+same	some	corpus	dfa/attempt/none/search-filter -> dfa/unanchored/none/unwrapped	4226	4752	17770684	20310358	112	129	737696	917967	144	103	(?m)^a|\B
+# 1 REFUSED one
+# 508 not the attempt scan
+# 93 refused before
+# 54 same some
+# 389 skipped
+# 2 stays line
+# 1 stays one
