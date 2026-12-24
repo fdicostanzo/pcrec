@@ -420,7 +420,7 @@ Ast *pcrec_derive_split_q(Ctx *cx, Ast *root)
         };
     }
     if (q.decline)
-        pcrec_ctx_fail(cx, 0, "compound part: the derivation declines: %s", q.decline);
+        pcrec_ctx_decline(cx, 0, "compound part: the derivation declines: %s", q.decline);
     /* `with_child` copied the A_BOOLs it rewrote and `q_alt` dropped arms. */
     pcrec_span_record(cx, r.a);
     return r.a;

@@ -67,6 +67,7 @@
  * `selfcheck` exits 1 on a wrong verdict); 2 on bad usage or I/O. */
 #include "core/internal.h"
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -364,19 +365,22 @@ static int drive_walk(int argc, char **argv)
  * with a stand-in composer and a sentinel definition set, to show what a PART
  * compile receives. MODE `plain`: the composer changes nothing (the control:
  * the row admits). `fail`: the composer refuses on a PART compile, whatever
- * the parent gave it (a part whose compile fails: the walk must name it, not
- * read it as another conjunct, and must have handed the part the parent's
- * composer at all). `defs`: it refuses on a part compile whose definition set
+ * the parent gave it (a part refused where its whole pattern was not: the
+ * compile's own failure, and the walk must have handed the part the parent's
+ * composer at all). `decline`: it declines there (the walk must name the part,
+ * not read it as another conjunct). `defs`: it refuses on a part compile whose definition set
  * is not the parent's sentinel (the part must carry the SAME record, not a
  * copy or none). One line: the verdict, `refused` or `nowalk`. */
 static const RxtDefs hook_defs;   /* the sentinel: its address is the test */
-static int hook_mode;             /* 0 plain, 1 fail, 2 defs */
+static int hook_mode;             /* 0 plain, 1 fail, 2 defs, 3 decline */
 static struct Ast *hook_compose(Ctx *cx, struct Ast *root)
 {
     if (pcrec_is_part(cx) &&
         (hook_mode == 1 || (hook_mode == 2 && cx->defs != &hook_defs)))
         pcrec_ctx_fail(cx, 0, "walk-hook: the part compile reached the stand-in composer (mode %d)",
                        hook_mode);
+    if (pcrec_is_part(cx) && hook_mode == 3)
+        pcrec_ctx_decline(cx, 0, "walk-hook: the part declines");
     return root;
 }
 
@@ -386,6 +390,7 @@ static int drive_walk_hook(int argc, char **argv)
     if (!strcmp(argv[0], "plain")) hook_mode = 0;
     else if (!strcmp(argv[0], "fail")) hook_mode = 1;
     else if (!strcmp(argv[0], "defs")) hook_mode = 2;
+    else if (!strcmp(argv[0], "decline")) hook_mode = 3;
     else return 2;
     pcrec_options o;
     pcrec_default_options(&o);
@@ -399,6 +404,167 @@ static int drive_walk_hook(int argc, char **argv)
     printf("%s\n", rc ? "refused" : verdict ? verdict : "nowalk");
     if (!rc) pcrec_output_free(&out);
     return 0;
+}
+
+/* `walk-faults PATTERN LIMIT_PATTERN` (K235): a part's failure is an answer to
+ * the walk only where the part DECLINED. For every part of every compound row
+ * and every cause, a stand-in composer raises that cause in that part's
+ * compile of PATTERN, which admits; the compile must ship the plain artifact
+ * for a decline, byte for byte the one the `no-compound` lever writes but for
+ * the stamp that says which, and must fail with the part's own text for every
+ * other cause. LIMIT_PATTERN is a decline nothing planted: the first row's
+ * first part, compiled alone, is over the emitted-size limit. One line a cell; exit 1 on a wrong one. */
+static const char *fault_role;
+static PcrecCause fault_cause;
+static int fault_hits;
+#define FAULT_TEXT "planted in one part"
+static struct Ast *fault_compose(Ctx *cx, struct Ast *root)
+{
+    if (!pcrec_is_part(cx) || strcmp(cx->emit_in->part_role, fault_role)) return root;
+    fault_hits++;
+    switch (fault_cause) {
+    case PCREC_CAUSE_NONE:     break;
+    case PCREC_CAUSE_DECLINED: pcrec_ctx_decline(cx, 0, FAULT_TEXT);
+    case PCREC_CAUSE_REFUSED:  pcrec_ctx_fail(cx, 0, FAULT_TEXT);
+    case PCREC_CAUSE_NOMEM:    pcrec_ctx_nomem(cx);
+    case PCREC_CAUSE_INTERNAL: pcrec_ctx_fail(cx, 0, "internal error: " FAULT_TEXT);
+    case PCREC_CAUSE_UNREAD:   pcrec_ctx_unread(cx, EMFILE, FAULT_TEXT);
+    }
+    return root;
+}
+
+/* The text a failed compile must carry for `c`; NULL: it must compile. */
+static const char *fault_wants(PcrecCause c)
+{
+    switch (c) {
+    case PCREC_CAUSE_NONE:
+    case PCREC_CAUSE_DECLINED: return NULL;
+    case PCREC_CAUSE_REFUSED:  return "was refused where its whole pattern was not: " FAULT_TEXT;
+    case PCREC_CAUSE_NOMEM:    return "out of memory";
+    case PCREC_CAUSE_INTERNAL: return "internal error: " FAULT_TEXT;
+    case PCREC_CAUSE_UNREAD:   return FAULT_TEXT;
+    }
+    return NULL;
+}
+
+/* One compile of `pat`; the artifact's text (the caller frees `out`) or NULL. */
+static const char *fault_compile(const char *pat, bool lever, PcrecComposeFn compose,
+                                 pcrec_output *out, pcrec_error *err, const char **verdict)
+{
+    pcrec_options o;
+    pcrec_default_options(&o);
+    o.features = "all";
+    const PcrecHarnessOptions h = { .compound_off = lever };
+    const PcrecEmitIn in = { .bound = PCREC_PB_UNSTATED, .harness = lever ? &h : NULL,
+                             .comp_verdict = verdict };
+    memset(out, 0, sizeof *out);
+    memset(err, 0, sizeof *err);
+    return pcrec_compile_driver(pat, &o, out, err, NULL, NULL, compose, NULL, NULL, &in)
+           ? NULL : out->c_src;
+}
+
+/* Are the two texts one artifact, the lever's stamp value aside? */
+static bool fault_same_plain(const char *a, const char *lever)
+{
+    static const char none[] = "RX_COMPOUND \"none\"", off[] = "RX_COMPOUND \"forced-off\"";
+    const char *x = strstr(a, none), *y = strstr(lever, off);
+    if (!y) return !strcmp(a, lever);
+    return x && x - a == y - lever && !memcmp(a, lever, (size_t)(x - a)) &&
+           !strcmp(x + sizeof none - 1, y + sizeof off - 1);
+}
+
+static const char *const cause_names[] = {
+    [PCREC_CAUSE_NONE] = "none", [PCREC_CAUSE_DECLINED] = "declined",
+    [PCREC_CAUSE_REFUSED] = "refused", [PCREC_CAUSE_NOMEM] = "nomem",
+    [PCREC_CAUSE_INTERNAL] = "internal", [PCREC_CAUSE_UNREAD] = "unread" };
+
+/* The cause a compile hands its caller, a row for each kind of limit a part
+ * can cross and for what is no decline. Returns the wrong ones. */
+static int fault_causes(void)
+{
+    static const struct { const char *what, *pattern; int engine; PcrecEmitBound bound;
+                          PcrecCause want; const char *text; } rows[] = {
+        { "table states", "(?:a|b)*a(?:a|b){14}", PCREC_ENGINE_DFA, PCREC_PB_NONE,
+          PCREC_CAUSE_DECLINED, "states; " },
+        { "goto states", "^(?:a|b)*a(?:a|b){14}", PCREC_ENGINE_DFA, PCREC_PB_NONE,
+          PCREC_CAUSE_DECLINED, "states; " },
+        { "NFA states", "(?:a{1000}){200}", PCREC_ENGINE_DFA, PCREC_PB_NONE,
+          PCREC_CAUSE_DECLINED, "NFA exceeds" },
+        { "emitted size", "^(?:a|b)*a(?:a|b){12}", PCREC_ENGINE_DFA, PCREC_PB_NONE,
+          PCREC_CAUSE_DECLINED, "pattern too large" },
+        { "one attempt, on the VM", "(a)\\1", PCREC_ENGINE_AUTO, PCREC_PB_ONE_ATTEMPT,
+          PCREC_CAUSE_DECLINED, "one-attempt bound" },
+        { "one attempt, another route", "ab", PCREC_ENGINE_DFA, PCREC_PB_ONE_ATTEMPT,
+          PCREC_CAUSE_DECLINED, "one-attempt bound" },
+        { "a syntax error", "(", PCREC_ENGINE_AUTO, PCREC_PB_NONE, PCREC_CAUSE_REFUSED, "missing" },
+        { "an engine it cannot use", "(a)\\1", PCREC_ENGINE_DFA, PCREC_PB_NONE,
+          PCREC_CAUSE_REFUSED, "requires the VM" },
+    };
+    int bad = 0;
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; i++) {
+        pcrec_options o;
+        pcrec_default_options(&o);
+        o.features = "all";
+        o.engine = rows[i].engine;
+        PcrecCause cause = PCREC_CAUSE_NONE;
+        const PcrecEmitIn in = { .bound = rows[i].bound, .cause = &cause };
+        pcrec_output out;
+        pcrec_error err;
+        const int rc = pcrec_compile_driver(rows[i].pattern, &o, &out, &err, NULL, NULL,
+                                            NULL, NULL, NULL, &in);
+        const bool ok = rc && cause == rows[i].want && strstr(err.msg, rows[i].text);
+        printf("%s: walk-faults: cause of a failed compile, %s: %s\n", ok ? "ok" : "FAIL",
+               rows[i].what, rc ? cause_names[cause] : "it compiled");
+        if (!rc) pcrec_output_free(&out);
+        bad += !ok;
+    }
+    return bad;
+}
+
+static int drive_walk_faults(int argc, char **argv)
+{
+    if (argc != 2) return 2;
+    int bad = fault_causes(), cells = 0;
+    pcrec_output out, plain;
+    pcrec_error err;
+    const char *verdict = NULL;
+    const char *lever = fault_compile(argv[0], true, NULL, &plain, &err, NULL);
+    if (!lever) { printf("FAIL: walk-faults: the lever's compile: %s\n", err.msg); return 1; }
+    const CompRow *row;
+    for (int r = 0; (row = pcrec_compound_row(r)); r++)
+        for (int p = 0; p < row->nparts; p++)
+            for (size_t c = 0; c < sizeof cause_names / sizeof cause_names[0]; c++) {
+                fault_role = row->parts[p].role;
+                fault_cause = (PcrecCause)c;
+                fault_hits = 0;
+                const char *want = fault_wants(fault_cause);
+                const char *got = fault_compile(argv[0], false, fault_compose, &out, &err, &verdict);
+                bool ok = fault_hits > 0 && (want ? !got && strstr(err.msg, want) != NULL
+                          : got && (fault_cause == PCREC_CAUSE_NONE ? !strcmp(verdict, "admit")
+                                                                    : fault_same_plain(got, lever)));
+                printf("%s: walk-faults: %s part %s, %s: %s\n", ok ? "ok" : "FAIL", row->name,
+                       fault_role, cause_names[c], !fault_hits ? "never reached" : got ? verdict : err.msg);
+                cells++;
+                bad += !ok;
+                if (got) pcrec_output_free(&out);
+            }
+    pcrec_output_free(&plain);
+    lever = fault_compile(argv[1], true, NULL, &plain, &err, NULL);
+    const char *got = fault_compile(argv[1], false, NULL, &out, &err, &verdict);
+    pcrec_options o;
+    pcrec_default_options(&o);
+    pcrec_output part;
+    pcrec_error perr;
+    const int prc = pcrec_compile_part(argv[1], &o, &pcrec_compound_row(0)->parts[0], NULL, &part, &perr);
+    if (!prc) pcrec_output_free(&part);
+    bool ok = prc && !strncmp(perr.msg, "pattern too large", 17) &&
+              lever && got && fault_same_plain(got, lever);
+    printf("%s: walk-faults: a part over the size limit (%.17s): %s\n", ok ? "ok" : "FAIL",
+           prc ? perr.msg : "it compiled", got ? "the compile ships the plain form" : err.msg);
+    if (lever) pcrec_output_free(&plain);
+    if (got) pcrec_output_free(&out);
+    printf("walk-faults: %d planted cells, %d wrong\n", cells, bad + !ok);
+    return bad || !ok;
 }
 
 /* `ranks` (E0): the derived edge relation and its ranks, per case. */
@@ -648,6 +814,7 @@ int main(int argc, char **argv)
     if (argc >= 2 && !strcmp(argv[1], "derive")) return drive_derive(argc - 2, argv + 2);
     if (argc == 2 && !strcmp(argv[1], "walk")) return drive_walk(argc - 2, argv + 2);
     if (argc >= 2 && !strcmp(argv[1], "walk-hook")) return drive_walk_hook(argc - 2, argv + 2);
+    if (argc >= 2 && !strcmp(argv[1], "walk-faults")) return drive_walk_faults(argc - 2, argv + 2);
     if (argc >= 2 && !strcmp(argv[1], "ranks")) return drive_ranks(argc - 2, argv + 2);
     fprintf(stderr, "usage: compound_drive entries OUTDIR [--enc utf8] [--utf-check] < PATTERNS\n"
                     "       compound_drive parts OUTDIR PREFIX [ARM...] < WITNESSES\n"

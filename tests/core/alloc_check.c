@@ -2099,8 +2099,9 @@ static int w7_plant(pcrec_error *err)
 
 /* W9 INTERNAL: AN INTERNAL ERROR IS THE COMPILE'S ANSWER IN EVERY PHASE.
  * `pcrec_ctx_fail` is called with one, from an arena allocation, at
- * W9_POINTS points spread over a compile: the one with the probe, and the
- * default one, whose unroll ladder drops a trial that is refused. Each must
+ * W9_POINTS points spread over a compile: the one with the probe, the
+ * default one, whose unroll ladder drops a trial that is refused, and a
+ * compound's, whose walk drops a part that declines (K235). Each must
  * return -1 and that text; a "too large" or a shipped artifact is a landing
  * or a trial catch that took it for a verdict on the pattern. The unplanted
  * compile's own count of attempts is the reach control: the points must span
@@ -2108,9 +2109,10 @@ static int w7_plant(pcrec_error *err)
 enum { W9_POINTS = 60 };
 static void w9_internal_run(void)
 {
-    static const struct { const char *name; int unroll_k, rc, attempts; } rows[] = {
-        { "W9 internal (the probe at K=1)", 8, -1, 2 },
-        { "W9 internal (the ladder's trials)", 0, 0, 3 },
+    static const struct { const char *name, *pattern; int engine, unroll_k, rc, attempts; } rows[] = {
+        { "W9 internal (the probe at K=1)", W9_NEST, PCREC_ENGINE_VM, 8, -1, 2 },
+        { "W9 internal (the ladder's trials)", W9_NEST, PCREC_ENGINE_VM, 0, 0, 3 },
+        { "W9 internal (the compound's two parts)", "^abc|x+$", PCREC_ENGINE_AUTO, 0, 0, 3 },
     };
     for (size_t r = 0; r < sizeof rows / sizeof rows[0]; r++) {
         long long total = 0, wrong = 0, first = 0, asked = 0;
@@ -2119,7 +2121,7 @@ static void w9_internal_run(void)
             const long long at = p ? 1 + (p - 1) * (total - 1) / (W9_POINTS - 1) : 0;
             pcrec_options o;
             pcrec_default_options(&o);
-            o.engine = PCREC_ENGINE_VM;
+            o.engine = rows[r].engine;
             o.unroll_k = rows[r].unroll_k;
             pcrec_output out;
             pcrec_error err;
@@ -2127,7 +2129,7 @@ static void w9_internal_run(void)
             memset(&err, 0, sizeof err);
             internal_at = at; internal_n = 0; internal_ctxs = 0;
             counting_internal = 1;
-            const int rc = pcrec_compile(W9_NEST, &o, &out, &err);
+            const int rc = pcrec_compile(rows[r].pattern, &o, &out, &err);
             counting_internal = 0;
             if (rc == 0) pcrec_output_free(&out);
             if (!p) {

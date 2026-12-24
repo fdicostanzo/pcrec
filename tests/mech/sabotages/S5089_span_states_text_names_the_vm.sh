@@ -11,6 +11,6 @@ SAB_REACH_POP='tests/bool_ops/limits.tsv|^states, table|3'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    if (cx->span)
-        pcrec_ctx_fail(cx, 0, "this'
+        pcrec_ctx_decline(cx, 0, "this'
 SAB_AFTER='    if (0 && cx->span)
-        pcrec_ctx_fail(cx, 0, "this'
+        pcrec_ctx_decline(cx, 0, "this'

@@ -1045,9 +1045,11 @@ its options compile to the same compound row (or none) whether they arrive
 as `--pattern`, as a library call or as an `.rxt` target. A target whose
 pattern calls an `.rxt` definition decides the split as the same matcher
 written with an inline `(?(DEFINE)...)` does: each part compiles the
-target's text under the target's own definition set. A part whose compile
-fails declines the row (admission conjunct A1b, `docs/design/compound.md`
-§B.4), never silently as another conjunct. A file that declares definitions
+target's text under the target's own definition set. A part that is over a
+size or machine limit declines the row (`docs/design/compound.md` §B.4) and
+the plain artifact ships; a part that fails for any other reason (out of
+memory, an internal error) fails the whole compile with that part's own
+diagnostic, never a silent plain artifact. A file that declares definitions
 the pattern never names does not change the choice.
 
 <a id="s3-8"></a>

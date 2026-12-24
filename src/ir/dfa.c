@@ -248,7 +248,7 @@ static bool ctx_same(const PcrecCtxSet *cs, const uint8_t bits[32],
  * runs and no truncated list or partition is ever observed; a MANDATORY
  * machine writes [SEL-1]'s overflow record (read only by `compile_driver`'s
  * auto retry, `forces_dfa_overflow`) and the trace's refused line, and
- * refuses through `pcrec_ctx_fail` (the compile's FAIL frame). So the record
+ * refuses through `pcrec_ctx_decline` (the compile's FAIL frame). So the record
  * means "the DFA ENGINE cannot compile this pattern" and nothing else: an
  * optional decline writes none (no caller unwinds one), and an internal error
  * on the optional path (`mandatory_only` met, no decline frame armed) lands in
@@ -315,14 +315,14 @@ static void why_count(char *buf, size_t n, const char *prefix, const DeclineArg 
 static __attribute__((noreturn)) void refuse_list(Ctx *cx, const char *advice,
                                                   const DeclineArg *a)
 {
-    pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (more than %lld "
+    pcrec_ctx_decline(cx, 0, "pattern too complex for the DFA engine (more than %lld "
                    "%s on one machine; %s)", a->limit, a->what, advice);
 }
 
 static __attribute__((noreturn)) void refuse_states(Ctx *cx, const char *advice,
                                                     const DeclineArg *a)
 {
-    pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (>%lld states; "
+    pcrec_ctx_decline(cx, 0, "pattern too complex for the DFA engine (>%lld states; "
              "%s)", a->limit, advice);
 }
 
@@ -333,7 +333,7 @@ static __attribute__((noreturn)) void refuse_table_states(Ctx *cx, const char *a
                                                           const DeclineArg *a)
 {
     if (cx->span)
-        pcrec_ctx_fail(cx, 0, "this pattern needs more than %lld DFA states, and "
+        pcrec_ctx_decline(cx, 0, "this pattern needs more than %lld DFA states, and "
                        "a pattern with '&' has no other engine; shorten a "
                        "counted repeat, use fewer filters, or match the part "
                        "without '&' in a pattern of its own", a->limit);
@@ -350,7 +350,7 @@ static void why_k7(char *buf, size_t n, const char *prefix, const DeclineArg *a)
 static __attribute__((noreturn)) void refuse_k7(Ctx *cx, const char *advice,
                                                 const DeclineArg *a)
 {
-    pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (subset "
+    pcrec_ctx_decline(cx, 0, "pattern too complex for the DFA engine (subset "
              "construction exceeds %lld state-set elements; "
              "%s)", a->limit, advice);
 }
@@ -366,7 +366,7 @@ static __attribute__((noreturn)) void refuse_auto(Ctx *cx, const char *advice,
                                                   const DeclineArg *a)
 {
     (void)advice;
-    pcrec_ctx_fail(cx, 0, "auto-route DFA attempt exceeds the work budget "
+    pcrec_ctx_decline(cx, 0, "auto-route DFA attempt exceeds the work budget "
              "(%lld state-set elements; raise with "
              "--max-auto-dfa-elems, or use --engine=dfa for the "
              "full %lld-element cap)", a->limit, a->limit2);
@@ -378,7 +378,7 @@ static __attribute__((noreturn)) void refuse_nfa(Ctx *cx, const char *advice,
                                                  const DeclineArg *a)
 {
     (void)advice;
-    pcrec_ctx_fail(cx, 0, "pattern too large (NFA exceeds %lld states; "
+    pcrec_ctx_decline(cx, 0, "pattern too large (NFA exceeds %lld states; "
                    "raise with --max-nfa-states)", a->limit);
 }
 
@@ -399,7 +399,7 @@ static __attribute__((noreturn)) void refuse_look_cells(Ctx *cx, const char *adv
                                                         const DeclineArg *a)
 {
     (void)advice;
-    pcrec_ctx_fail(cx, 0, "the lookaround DFA exceeds its cells budget (%s%lld "
+    pcrec_ctx_decline(cx, 0, "the lookaround DFA exceeds its cells budget (%s%lld "
                    "cells > %lld; raise with --max-lookaround-dfa-cells, or "
                    "deny it with -fno-long-lookaround-dfa)",
                    a->what ? "lower bound " : "", a->limit2, a->limit);

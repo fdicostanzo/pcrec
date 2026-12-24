@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/alloc_check.c|"pcrec_compile, an analysis file in the unroll ladder"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='(cx->failed_unread ? FIT_L_UNREAD : 0u) |'
-SAB_AFTER='(0 && cx->failed_unread ? FIT_L_UNREAD : 0u) |   /* SABOTAGE S5279 */'
+SAB_BEFORE='    case PCREC_CAUSE_UNREAD:   return FIT_L_UNREAD;'
+SAB_AFTER='    case PCREC_CAUSE_UNREAD:   return 0;   /* SABOTAGE S5279 */'

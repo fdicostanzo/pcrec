@@ -26,20 +26,19 @@ static bool fail_is_internal(const char *fmt, va_list ap)
     return text && strncmp(text, tag, sizeof tag - 1) == 0;
 }
 
-/* Formats the printf-style refusal into `cx->err` (position plus the PATTERN
- * input tag) when a caller supplied one, then raises the FAIL exit: the
- * innermost recovery frame that receives it (src/core/frame.c's receive
- * table; `cx->jb` where no frame is armed) -- the one exit every refusal in
- * a compile funnels through. */
-void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
+/* Records `cause` and formats the printf-style refusal into `cx->err`
+ * (position plus the PATTERN input tag) when a caller supplied one, then
+ * raises the FAIL exit: the innermost recovery frame that receives it
+ * (src/core/frame.c's receive table; `cx->jb` where no frame is armed) -- the
+ * one exit every refusal in a compile funnels through. */
+__attribute__((noreturn, format(printf, 4, 0)))
+static void ctx_raise(Ctx *cx, PcrecCause cause, size_t pos, const char *fmt,
+                      va_list args)
 {
-    va_list kind;
-    va_start(kind, fmt);
-    cx->failed_internal = fail_is_internal(fmt, kind);
-    va_end(kind);
+    cx->cause = cause;
     if (cx->err) {
         va_list ap;
-        va_start(ap, fmt);
+        va_copy(ap, args);
         vsnprintf(cx->err->msg, sizeof(cx->err->msg), fmt, ap);
         va_end(ap);
         /* [K79] a diagnostic that names an emitted identifier names it at
@@ -57,27 +56,46 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
     pcrec_frame_raise(cx, PCREC_EXIT_FAIL);
 }
 
+void pcrec_ctx_raise(Ctx *cx, PcrecCause cause, size_t pos, const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    ctx_raise(cx, cause, pos, fmt, ap);
+}
+
+void pcrec_ctx_decline(Ctx *cx, size_t pos, const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    ctx_raise(cx, PCREC_CAUSE_DECLINED, pos, fmt, ap);
+}
+
+/* A refusal of the pattern or its options, or, by its text, an internal error. */
+void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    const bool internal = fail_is_internal(fmt, ap);
+    va_end(ap);
+    va_start(ap, fmt);
+    ctx_raise(cx, internal ? PCREC_CAUSE_INTERNAL : PCREC_CAUSE_REFUSED, pos, fmt, ap);
+}
+
 /* [M4.7b/K7] See internal.h for why there is exactly one of these. The
  * `errno == ENOMEM` distinction is deliberately NOT drawn: malloc failing for
  * any reason is the same event to a caller, and reading errno after a
- * longjmp-shaped path is a portability question with no payoff.
- *
- * [K60] `cx->failed_nomem` is set BEFORE the `pcrec_ctx_fail` call below, so it is
- * true by the time this arrival's `longjmp` lands — see the field's own
- * comment (internal.h) for why this is per-arrival with no stored state, and
- * `compile_driver`'s `setjmp` handler for where it is read. */
+ * longjmp-shaped path is a portability question with no payoff. */
 #define NOMEM_TEXT "out of memory compiling this pattern (the compiler could " \
                    "not allocate; shrink the pattern or raise the limit)"
 void pcrec_ctx_nomem(Ctx *cx)
 {
-    cx->failed_nomem = true;
-    pcrec_ctx_fail(cx, 0, NOMEM_TEXT);
+    pcrec_ctx_raise(cx, PCREC_CAUSE_NOMEM, 0, NOMEM_TEXT);
 }
 
 void pcrec_ctx_unread(Ctx *cx, int why, const char *said)
 {
-    *(why == ENOMEM ? &cx->failed_nomem : &cx->failed_unread) = true;
-    pcrec_ctx_fail(cx, 0, "%s", said);
+    pcrec_ctx_raise(cx, why == ENOMEM ? PCREC_CAUSE_NOMEM : PCREC_CAUSE_UNREAD, 0,
+                    "%s", said);
 }
 
 /* Can a retry row that leaves the VM program's node count as it is still help?
@@ -195,7 +213,7 @@ static void refuse_size(Ctx *cx, SizeRefusal r, size_t pos)
     char msg[sizeof ((pcrec_error *)0)->msg];
     cx->size_ref = r;
     size_refusal_text(msg, sizeof msg, &r, (SizeAdvice){ 0, false, false });
-    pcrec_ctx_fail(cx, pos, "%s", msg);
+    pcrec_ctx_decline(cx, pos, "%s", msg);
 }
 
 /* The emitted-code limit's one refusal. `source_over`: is the source limit
@@ -1933,13 +1951,15 @@ static const FitRung *fit_rung_of(FitAct act)
     return &fit_rungs[sizeof fit_rungs / sizeof fit_rungs[0] - 1];
 }
 
-/* Says to the caller that asked (`PcrecEmitIn.broke`) how this compile broke. */
-static void broke_say(const PcrecEmitIn *in, PcrecBroke how)
+/* Says to the caller that asked (`PcrecEmitIn.cause`) why this compile failed. */
+static void cause_say(const PcrecEmitIn *in, PcrecCause cause)
 {
-    if (in && in->broke) *in->broke = how;
+    if (in && in->cause) *in->cause = cause;
 }
 
 /* How one run of `compile_driver` ended, for the caller that may run it again.
+ * Not a `PcrecCause`: it separates the refusals by the LIMIT crossed, which a
+ * cause does not say.
  * BROKEN is no verdict on the pattern (`FIT_L_BROKEN`); OVER_SIZE is a refusal
  * for the size of what was emitted, the one kind a `--tune` cell can move,
  * since no cell is read before emission. A cell that a machine limit depends
@@ -1951,13 +1971,25 @@ typedef struct {
     RunEnd end;     /* out: read only where the run returned nonzero */
 } CompileRun;
 
-/* [DEC-FALLBACK] the arrival's LABEL SET (§1.1), from the flags the failed
- * attempt left in `cx`; `FIT_L_OTHER` when it set none. */
+/* The label of a failure that is no verdict on the pattern; 0 of one that is. */
+static unsigned cause_label(PcrecCause cause)
+{
+    switch (cause) {
+    case PCREC_CAUSE_NOMEM:    return FIT_L_NOMEM;
+    case PCREC_CAUSE_INTERNAL: return FIT_L_INTERNAL;
+    case PCREC_CAUSE_UNREAD:   return FIT_L_UNREAD;
+    case PCREC_CAUSE_NONE:
+    case PCREC_CAUSE_DECLINED:
+    case PCREC_CAUSE_REFUSED:  break;
+    }
+    return 0;
+}
+
+/* [DEC-FALLBACK] the arrival's LABEL SET (§1.1), from the cause and the flags
+ * the failed attempt left in `cx`; `FIT_L_OTHER` when it set none. */
 static unsigned fit_labels(const Ctx *cx)
 {
-    const unsigned l = (cx->failed_nomem ? FIT_L_NOMEM : 0u) |
-                       (cx->failed_internal ? FIT_L_INTERNAL : 0u) |
-                       (cx->failed_unread ? FIT_L_UNREAD : 0u) |
+    const unsigned l = cause_label(cx->cause) |
                        (cx->dfa_overflowed ? FIT_L_OVERFLOW : 0u) |
                        (cx->size_cap_refused ? FIT_L_SIZE : 0u);
     return l ? l : FIT_L_OTHER;
@@ -2475,9 +2507,16 @@ static const char *const fit_trace_label_names[8] = {
 /* The arrival's label set, from the flags the failing attempt left in `cx`. */
 static const char *fit_trace_labels(const Ctx *cx)
 {
-    if (cx->failed_internal) return "internal";
-    if (cx->failed_unread) return "unread";
-    return fit_trace_label_names[(cx->failed_nomem    ? 4u : 0u) |
+    unsigned nomem = 0;
+    switch (cx->cause) {
+    case PCREC_CAUSE_INTERNAL: return "internal";
+    case PCREC_CAUSE_UNREAD:   return "unread";
+    case PCREC_CAUSE_NOMEM:    nomem = 4u; break;
+    case PCREC_CAUSE_NONE:
+    case PCREC_CAUSE_DECLINED:
+    case PCREC_CAUSE_REFUSED:  break;
+    }
+    return fit_trace_label_names[nomem |
                                  (cx->dfa_overflowed  ? 2u : 0u) |
                                  (cx->size_cap_refused ? 1u : 0u)];
 }
@@ -2761,7 +2800,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                           const PcrecEmitIn *emit_in, int *describe_ncap,
                           CompileRun *this_run)
 {
-    broke_say(emit_in, PCREC_BROKE_NOT);
+    cause_say(emit_in, PCREC_CAUSE_NONE);
     this_run->end = RUN_REFUSED;
     pcrec_options defo;
     pcrec_default_options(&defo);
@@ -3274,7 +3313,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * cannot go through `pcrec_ctx_nomem` */
             const bool nomem = !cx.job;
             job_cleanup(&cx);
-            if (nomem) { broke_say(emit_in, PCREC_BROKE_NOMEM); this_run->end = RUN_BROKEN; }
+            cause_say(emit_in, nomem ? PCREC_CAUSE_NOMEM : PCREC_CAUSE_REFUSED);
+            if (nomem) this_run->end = RUN_BROKEN;
             if (err) snprintf(err->msg, sizeof(err->msg), "%s",
                               nomem ? NOMEM_TEXT : "invalid arguments");
             pcrec_dfa_memo_free(&dmemo);
@@ -3345,12 +3385,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * by DELETION, in `emit_state_legend`, src/gen/emit_dfa.c: D105,
                  * landed the same day. Between the two, K60 is closed).
                  * No stored state:
-                 * `cx.failed_nomem` is per-arrival by construction (its own
+                 * `cx.cause` is per-arrival by construction (its own
                  * comment, internal.h). */
                 this_run->end = RUN_BROKEN;
                 FIT_TRACE(&cx, fit_rung_of(FIT_PROPAGATE)->name, 0, "fb-nomem");
-                broke_say(emit_in, labels & FIT_L_NOMEM ? PCREC_BROKE_NOMEM
-                                                        : PCREC_BROKE_INTERNAL);
+                cause_say(emit_in, cx.cause);
                 job_cleanup(&cx);
                 pcrec_dfa_memo_free(&dmemo);
                 return -1;
@@ -3478,6 +3517,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 /* Written before the late ladder below: a probe that follows
                  * ends the run on this refusal, not on its own. */
                 this_run->end = labels & FIT_L_SIZE ? RUN_OVER_SIZE : RUN_REFUSED;
+                cause_say(emit_in, cx.cause);
                 const bool own = cx.job && (cx.job->fit.chosen != ENGM_VM || cx.job->vm_nodes_fit) &&
                                  (cx.size_ref.code || cx.size_ref.source);
                 /* K207 NOTHING THAT KEEPS THE DEFAULT FACTOR FITS, and no
@@ -4668,7 +4708,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
      * attempt too few" into a bare `-1` with `err->msg` still cleared from
      * entry: a caller sees failure with no diagnostic at all, which is the
      * one outcome this driver is built never to produce. Name it instead. */
-    broke_say(emit_in, PCREC_BROKE_INTERNAL);
+    cause_say(emit_in, PCREC_CAUSE_INTERNAL);
     this_run->end = RUN_BROKEN;
     if (err && err->msg[0] == 0)
         snprintf(err->msg, sizeof err->msg,

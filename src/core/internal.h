@@ -384,12 +384,22 @@ typedef struct {
     const char *file;
 } PcrecCodeHeader;
 
-/* K228 WHY A FAILED COMPILE FAILED, where that is not the pattern's doing:
- * memory ran out, or an invariant of ours did not hold (a kit call that ran
- * out of memory reads as the second, and so does a file that could not be
- * read: no part reads one today, K235). None is an answer about the pattern.
- * `NOT`: it succeeded, or it refused the pattern or its options. */
-typedef enum { PCREC_BROKE_NOT, PCREC_BROKE_NOMEM, PCREC_BROKE_INTERNAL } PcrecBroke;
+/* WHY A COMPILE FAILED: one value, written by the raise that ended the attempt
+ * (`Ctx.cause`) and handed to a caller that asks (`PcrecEmitIn.cause`). Every
+ * reader switches over it with no `default:`, so a value added here is a
+ * warning at each reader until that reader has chosen (K235). */
+typedef enum {
+    PCREC_CAUSE_NONE,       /* nothing has failed */
+    PCREC_CAUSE_DECLINED,   /* this FORM of the pattern is not built: a size or
+                             * machine limit, a derivation that does not apply.
+                             * The one cause another form may answer: a
+                             * compound's part that ends so ends its row */
+    PCREC_CAUSE_REFUSED,    /* the pattern or its options are refused, whatever the form */
+    PCREC_CAUSE_NOMEM,      /* memory ran out */
+    PCREC_CAUSE_INTERNAL,   /* an invariant of the compiler's own did not hold
+                             * (a kit call out of memory reads as this, K222) */
+    PCREC_CAUSE_UNREAD      /* a file could not be read, but not for want of memory (K234) */
+} PcrecCause;
 
 typedef struct {
     const PcrecEntryReq *req;     /* NULL: the default request */
@@ -472,9 +482,9 @@ typedef struct {
      * attempt's effective key set (the size-cap ladder's writes among
      * them), OR-ed into the part's own (map 1.3 item 4). Empty elsewhere. */
     PcrecXSet               xdeny;
-    /* K228 written with how this compile broke, for a caller that reads a
-     * refusal as an answer about the pattern (NULL: not asked). */
-    PcrecBroke             *broke;
+    /* written with why this compile failed, for a caller that reads a failure
+     * as an answer; to be read only where it returned nonzero (NULL: not asked). */
+    PcrecCause             *cause;
 } PcrecEmitIn;
 
 /* ---- arena allocator (all AST/IR memory; freed wholesale) ---- */
@@ -5567,34 +5577,14 @@ struct Ctx {
     const char         **var_exp_keys;
     unsigned             n_var_exps;
     PcrecNames           var_exp_at;
-    /* [K60] docs/dev/known_issues.md, disposition (2) — set by `pcrec_ctx_nomem`
-     * ONLY, before its `longjmp`, so `compile_driver`'s recovery point can
-     * tell a genuine allocation failure from every other `pcrec_ctx_fail` arrival
-     * at the same `setjmp` and propagate it immediately, ahead of every
-     * rung's own eligibility test and ahead of the `[ART-SIZE]` ladder's
-     * blanket "this K is out" catch (which would otherwise absorb it as an
-     * ordinary K-does-not-fit failure — K60's measured 108-of-148 mechanism,
-     * docs/dev/k60_measurement.md §2/§4).
-     *
-     * PER-ARRIVAL BY CONSTRUCTION, NOT CROSS-ATTEMPT STATE: `Ctx cx` is a
-     * loop-local, `memset` to 0 at the top of every attempt
-     * (`compile_driver`'s `for` loop, below), so this field starts false on
-     * every attempt with nothing to reset and nothing to go stale — exactly
-     * the property the rejected cross-attempt-flag proposal (K60
-     * disposition (1), refuted by k60_measurement.md §2.4 and struck by
-     * Frank's ruling 2026-09-18) lacked. `size_cap_refused`/`dfa_overflowed`
-     * above already have this shape; this field is the same idiom applied
-     * to `pcrec_ctx_nomem`'s own arrival. */
-    bool                 failed_nomem;
-    /* This arrival is an internal error (`pcrec_ctx_fail` reads it off the
-     * text): the other failure that says nothing about the pattern, per
-     * arrival by the same memset. It, `failed_nomem` and `failed_unread` are
-     * read at one place, the top of `compile_driver`'s landing
-     * (`FIT_L_BROKEN`). */
-    bool                 failed_internal;
-    /* K234 this arrival is a file that could not be read, but not for want of
-     * memory (`pcrec_ctx_unread`), which says nothing about the pattern either. */
-    bool                 failed_unread;
+    /* WHY THIS ATTEMPT FAILED, written by `pcrec_ctx_raise` before its jump, so
+     * `compile_driver`'s landing can tell a failure that is no verdict on the
+     * pattern (`FIT_L_BROKEN`) from a refusal, ahead of every rung's own
+     * eligibility test and of the `[ART-SIZE]` ladder's "this K is out" catch
+     * (K60, D109). Per attempt with nothing to reset: `Ctx cx` is a loop-local
+     * zeroed at the top of every attempt. What limit was crossed is separate
+     * (`size_cap_refused`, `dfa_overflowed`). */
+    PcrecCause           cause;
     /* [ARENA-SCOPES] D-7 THE LENT CHANNEL ([K163]): true while a nested part
      * compile runs under this Ctx (`pcrec_ctx_lend`/`pcrec_ctx_unlend`,
      * compound.c `walk_part` only), and the uses of this Ctx's error channel
@@ -5606,7 +5596,7 @@ struct Ctx {
      * `chan_uses` on EVERY use, lent or not (one add on the hot path, no
      * flag read, lane f4flag), and `pcrec_ctx_lend` snapshots it into
      * `lent_base`. WRITTEN and READ by arena.c only; zeroed per attempt by
-     * the same memset as `failed_nomem`. */
+     * the same memset as `cause`. */
     bool                 lent;
     uint64_t             chan_uses;
     uint64_t             lent_base;
@@ -5868,6 +5858,15 @@ typedef struct {
 
 void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
      __attribute__((noreturn, format(printf, 3, 4)));
+/* The exit of a site that DECLINES the form it was asked to build
+ * (PCREC_CAUSE_DECLINED): the one failure of a compound's part that its walk
+ * reads as an answer. `pcrec_ctx_fail` raises an internal error or a refusal,
+ * by its text, and in a part both fail the whole compile. */
+void pcrec_ctx_decline(Ctx *cx, size_t pos, const char *fmt, ...)
+     __attribute__((noreturn, format(printf, 3, 4)));
+/* The same exit with the cause stated. */
+void pcrec_ctx_raise(Ctx *cx, PcrecCause cause, size_t pos, const char *fmt, ...)
+     __attribute__((noreturn, format(printf, 4, 5)));
 
 /* [M4.7b/K7] The ONE diagnostic for a failed allocation on the compile path,
  * so every such site reads the same and none of them has to invent wording.

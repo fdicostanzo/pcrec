@@ -67,7 +67,7 @@ static int part_compile(const char *pattern, const pcrec_options *parent,
                         const PcrecHarnessOptions *harness,
                         PcrecXSet xdeny,
                         const RxtDefs *defs, PcrecComposeFn compose,
-                        PcrecBroke *broke, pcrec_output *out, pcrec_error *err)
+                        PcrecCause *cause, pcrec_output *out, pcrec_error *err)
 {
     pcrec_options o;
     pcrec_default_options(&o);
@@ -81,7 +81,7 @@ static int part_compile(const char *pattern, const pcrec_options *parent,
                              .bound = part->bound, .derive = part->derive->fn,
                              .derive_report = report, .unrendered = unrendered,
                              .facts = facts, .harness = harness, .meas = meas,
-                             .xdeny = xdeny, .broke = broke };
+                             .xdeny = xdeny, .cause = cause };
     return pcrec_compile_driver(pattern, &o, out, err, NULL, defs, compose, NULL,
                                 NULL, &in);
 }
@@ -139,7 +139,8 @@ int pcrec_compile_part(const char *pattern, const pcrec_options *parent,
  * compile's selections (`pcrec_cand_plain_selection`); a row that admits
  * becomes the attempt's SHELL, which the DFA emitter writes in place of the
  * plain artifact. No answer refuses the compile: a failing conjunct, a part
- * that refuses, ends the row. A part that broke (`PcrecBroke`) gave none. */
+ * that DECLINES, ends the row. A part that failed in any other way gave no
+ * answer, and its failure is the compile's own (`walk_part`). */
 
 /* split's parts: both DFA, guards-off and check-clear (the controller owns
  * P's one prologue, §A.6), each the parent's groups by identity. The
@@ -172,8 +173,32 @@ struct CompWalk {
     PcrecPartFacts facts[PCREC_COMP_MAXPARTS];
 };
 
+/* Returns where part `i`'s failure is an answer to a conjunct (it declined),
+ * and refuses the whole compile with every other one (K228, K235): the part's
+ * hold and text, taken before, keep all it left. A part is the pattern this
+ * attempt has already accepted, so a refusal of it is a fault of the
+ * compiler's and is said as one: as a plain refusal the size ladder's trial
+ * could take it for a verdict and hide it again. */
+static void part_failed(CompWalk *w, int i, PcrecCause cause)
+{
+    const pcrec_error *e = &w->err[i];
+    switch (cause) {
+    case PCREC_CAUSE_DECLINED:
+        return;
+    case PCREC_CAUSE_NOMEM:
+    case PCREC_CAUSE_INTERNAL:
+    case PCREC_CAUSE_UNREAD:
+        pcrec_ctx_raise(w->cx, cause, e->pos, "%s", e->msg);
+    case PCREC_CAUSE_REFUSED:
+    case PCREC_CAUSE_NONE:
+        pcrec_ctx_fail(w->cx, e->pos, "internal error: compound part '%s' was "
+                       "refused where its whole pattern was not: %s",
+                       w->row->parts[i].role, e->msg);
+    }
+}
+
 /* Part `i` of the walk's row, compiled on its first ask: 0, or -1 (the part
- * refused the pattern; one that BROKE refuses this compile, K228). Its parent options are P's own (the placeholder prefix: the text
+ * declined). Its parent options are P's own (the placeholder prefix: the text
  * is spliced unrendered, so K79 holds across the compound), and so is its
  * measurement set: this attempt's resolved one, never resolved again. Its
  * two heap results, its text (the part compile's output) and its facts'
@@ -198,7 +223,7 @@ static int walk_part(CompWalk *w, int i)
         void **forms = pcrec_arena_hold(&w->cx->arena);
         void **text = pcrec_arena_hold(&w->cx->arena);
         w->facts[i].hold = forms;
-        PcrecBroke broke;
+        PcrecCause cause;
         pcrec_ctx_lend(w->cx);
         w->rc[i] = part_compile(w->cx->pat, w->cx->opt, &w->row->parts[i],
                                 &w->rep[i], &w->facts[i], true,
@@ -221,20 +246,14 @@ static int walk_part(CompWalk *w, int i)
                                  * with: the target's own text calls `(?&d)`
                                  * and cannot resolve it without them */
                                 w->cx->defs, w->cx->compose,
-                                &broke, &w->out[i],
+                                &cause, &w->out[i],
                                 &w->err[i]);
         unsigned uses = pcrec_ctx_unlend(w->cx);
         if (w->rc[i] == 0) *text = w->out[i].c_src;
         if (uses)
             pcrec_ctx_fail(w->cx, 0, "internal error: a part compile used the "
                            "enclosing compile's error channel %u time(s) [K163]", uses);
-        /* K228 a part that broke is no answer to a conjunct, so it is this
-         * compile's failure too; `forms` and `text` hold all it left. */
-        switch (broke) {
-        case PCREC_BROKE_NOT:      break;
-        case PCREC_BROKE_NOMEM:    pcrec_ctx_nomem(w->cx);
-        case PCREC_BROKE_INTERNAL: pcrec_ctx_fail(w->cx, w->err[i].pos, "%s", w->err[i].msg);
-        }
+        if (w->rc[i] != 0) part_failed(w, i, cause);
     }
     return w->rc[i];
 }
@@ -256,12 +275,10 @@ static bool a1_attempt_all(CompWalk *w)
            pcrec_cand_plain_locate_asks_next(cx, CAND_ROUTE_ATTEMPT);
 }
 
-/* A1b [K175]: Q's part compile was not refused for a reason of its own. A
- * part that cannot compile (the K175 bug was one: the target's own text
- * re-parsed without its definition set) is a NAMED decline, `A1b`, never an
- * anonymous one: before this row the refused Q read as `A2` and the cause
- * was lost. The derivation's own decline (`rep.decline`: the tree has no
- * floor anchor to kill) also refuses the compile, and stays A2's. F's refusal
+/* A1b [K175]: Q's part compile did not decline for a reason of its own (a size
+ * or machine limit): that is a NAMED decline, `A1b`, never read as `A2`. The
+ * derivation's own decline (`rep.decline`: the tree has no
+ * floor anchor to kill) also fails the part, and stays A2's. F's decline
  * is A4's (it compiles only once A1-A3 hold). */
 static bool a1b_q_compiles(CompWalk *w)
 {
@@ -307,7 +324,7 @@ static bool a5_pin_only(CompWalk *w)
 static const CompConj split_conj[] = {
     { "A1", "P's plain compile attempts every start (DFA attempt route, BOUND all)",
       CC_PRE, a1_attempt_all, a1_reads, 2 },
-    { "A1b", "Q's part compile was not refused outside the derivation (a refused part is a named decline)",
+    { "A1b", "Q's part compile did not decline outside the derivation (a named decline)",
       CC_PRE, a1b_q_compiles, NULL, 0 },
     { "A2", "the derivation killed a floor anchor, left no \\G, and kept no group as a never arm",
       CC_PRE, a2_derived, NULL, 0 },
