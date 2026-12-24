@@ -32,9 +32,9 @@ The first half asked `min-size` alone, by its name. Measured, three positions ca
 
 ## Checks run
 
-SWEEPROW
 | check | result |
 |---|---|
+| the critic's sweep, finished: all 837 cells of seed 1 (179 not valid under their flags; 658 thresholds, 6,329 sizes around them, five positions) | **0 uneven patterns**; 572 sizes fit only because a later run was made (positions served: `min-size` 1,385, `balanced` 132, `max-speed` 0) |
 | corpus, every 6th pattern, both encodings, five positions, against main's build | 9,921 cells that compiled: 0 bytes moved; 855 refusals: 0 texts moved; uneven 1 before, 0 after |
 | the first half's stepped families, 1 row in 7 (214) | 437 compiled cells: 0 moved; uneven 12 before, 2 after, both under `--size-cap=refuse` (ruled) |
 | compile-time census, 27,912 triples | CPU seconds main / now: 25,021 rows that compile 153.9 / 151.9; 2,883 refused 10.8 / 26.2; 8 newly compile 2.0 / 4.4; slowest a refused word list, 1.96 / 5.45 |
