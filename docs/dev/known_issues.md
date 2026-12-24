@@ -125,6 +125,13 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K258 — FIXED 2026-12-24 (lane lazystar; found by review r350 F2, 2026-12-24; no plan row: a bug, D203) — WRONG ANSWER: a lazy open loop with a minimum of 8 or more matches too little
+
+REPRO (RUN, main e9732fa00 and v0.2.0-beta): `(?>a){8,}?c` on 30 `a` then `c` answers 22..31, libpcre2 10.46 0..31; `^(?>aa){8,}?c` answers no match. No atomic group is needed: `(a|ba){16,}?(?=c)` too. Of 500 generated patterns 40 differed, on both routes to the VM.
+CAUSE: possessify proves that the loop can never usefully give back, so its choice points may be cut at its exit. That licence is "run to the top, then cut". On the counter rung (minimum at least the unroll count, no maximum) `vm_counter_rep` handed the tail to `vm_star`, which read `greedy` alone: the loop left at its minimum and the cut dropped the frame that would have gone on. In the code since the possessify rung (v0.1.0-beta has the same call).
+CLASS: a cut placed by a proof about the top of a loop, on a loop not run to the top. Siblings (grep `u.rep.greedy || a->u.rep.possessive`): `vm_poss_chain` twice and `vm_poss_star` once pass the licence; `vm_counter_poss_opt` and the cursor's scan never read the preference; this was the one caller that did not.
+**Fixed:** `vm_star` takes the preference from its caller. 500 of 500 generated patterns equal libpcre2. tests/atomic_groups/lazy_open_tail.rxt; S5399.
+
 ## K257 — OPEN (review r340 F5, 2026-12-24; no plan row: a bug, D203) — four corpus readers drop a file that `--list-source` refuses, without a word
 
 SITES: scripts/cls_identity.py, tests/startset/startset_lib.py, tests/endmark/mover_census.py (`corpus()`), tests/codegen/reqcube_check.py: `rc != 0` on `--list-source` and the file is passed over. scripts/emit_sweep.py had the same: with a binary older than the corpus its 95 blocks of one file left the population, and a floor read 577 for 672 (fixed on lane/smallchecks: the run ends, naming the file).
