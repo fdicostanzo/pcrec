@@ -105,9 +105,20 @@ the arm asserting its own non-vacuity rather than assuming it.
   compiler (measured). `a{1,3}[^a]` and `a{0,3}[^a]`
   reach the dead state inside the loop instead (K224: a counted run that fills).
 
+- **`run_match_here.sh`** + **`match_here.py`** + **`match_here_drv.c`** (K243)
+  — match-here (`_match`, `_match_caps`, `_match_in`) at EVERY position of
+  short texts, on every form, against libpcre2 anchored there and against the
+  artifact's own search. Two populations, both encodings: 1,126 generated patterns
+  (a start anchor beside end-pinned arms, and a hand list), with a floor per
+  split form, and every 10th corpus pattern (`EVERY=1`: all, by hand).
+  `ONLY=splits` is the mech arm `matchhere` (S5290-S5293) and what the
+  sanitizer runs take. A corpus pattern libpcre2 itself
+  answers wrongly goes in `KNOWN` with its U number.
+
 ## Where it runs
 
-`make test-anchored-match`, part of `make test`, in a `run_group` beside
+`make test-anchored-match`, part of `make test` (`run_match_here.sh` is about
+25 seconds at 3 jobs), in a `run_group` beside
 `tests/codegen/run_anchored_match.sh` — the two halves of the row, the shape
 `tests/possessify/` established (a corpus, a differential, structural checks;
 none substitutes for another). It is in `tests/lib/san_scripts.txt`, since it

@@ -822,7 +822,7 @@ Ast *pcrec_bref_resolve(Ctx *cx, Ast *root)
         int nkeep = (int)cx->ncap + 1;
         bool *keep = pcrec_arena_alloc(&cx->arena, (size_t)nkeep * sizeof *keep);
         memset(keep, 0, (size_t)nkeep * sizeof *keep);
-        pcrec_bref_mark(root, keep, nkeep);
+        pcrec_bref_mark(&cx->arena, root, keep, nkeep);
         root = br_strip_caps(root, keep, nkeep);
     }
     return root;

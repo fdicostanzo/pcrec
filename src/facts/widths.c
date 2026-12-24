@@ -13,7 +13,7 @@
  * one (`minw != 0`) before the seal, so the two agree on every kind and one
  * of them is enough. Its readers: `select_engine.c`'s
  * prefilter decline ([OPT-4.1]/[OPT-4.2]), `compile.c`'s collapse gate, and
- * the [K50-NULLGATE] start gate through `pcrec_startgate_needed`. Until step
+ * the [K50-NULLGATE] offset-0 rule through `pcrec_startgate_needed`. Until step
  * 3.2 the answer was `EngineFit.lang_nullable`, a copy the fit site wrote;
  * the fact replaced it, so there is one derivation and no copy.
  *
@@ -46,6 +46,13 @@ bool pcrec_pattern_nullable(const Ast *root)
     return pcrec_nullable(root);
 }
 
+/* [K237] True iff `root` can match empty where the next byte is not ASCII, by
+ * `pcrec_nullable_before_high`. */
+bool pcrec_pattern_nullable_before_high(const Ast *root)
+{
+    return pcrec_nullable_before_high(root);
+}
+
 /* [NULLABLE-ANCH] THE EMPTY-PATH ANCHOR MASKS: which absolute anchors every
  * way of matching the empty string must cross (docs/dev/lanes/
  * nullanch0_report.md §1). A path's MASK ORs `EM_S` where it crosses a
@@ -59,7 +66,7 @@ bool pcrec_pattern_nullable(const Ast *root)
  * bits matches empty only at an offset that is the subject's start AND (up to
  * a final newline) its end, so an exact prefilter can still dismiss every
  * other subject; the prefilter decline wants to know whether some empty path
- * escapes that. The collapse gate and the [K50-NULLGATE] start gate need BARE
+ * escapes that. The collapse gate and the [K50-NULLGATE] offset-0 rule need BARE
  * nullability for their own soundness, so `nullable` keeps its meaning.
  *
  * EVERY OTHER ZERO-WIDTH NODE IS MASK 0 — always satisfiable, today's answer:

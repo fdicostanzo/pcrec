@@ -219,6 +219,9 @@
 #     `anchdiff` is the only instrument in the tree that can be red for it, so
 #     folding it into `harness` or `codegen` would report it as a sabotage of
 #     something else — or, worse, as no sabotage at all.
+#   matchhere                       — added 2026-12-23 (K243);
+#     tests/anchored/run_match_here.sh's generated splits, `anchdiff`'s
+#     sibling for the match-here forms that one does not read.
 #   sizeterm  resource              — added 2026-08-29 ([ART-SIZE] STEP 2);
 #     `sizeterm` runs tests/codegen/run_size_term.sh and `resource`
 #     tests/resource/run_resource_tests.sh. Registered BEFORE the three rows
@@ -2599,6 +2602,21 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/anchdiff.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/anchdiff.log" | grep -oE '[0-9]+')"
                 score_arm "$work/anchdiff.log" "$f" "anchdiff:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            matchhere)
+                # [K243] tests/anchored/run_match_here.sh, its generated
+                # splits only: match-here at every position against libpcre2.
+                # `anchdiff` reads the unwrapped form alone; this arm reads
+                # the split compound's entries and the search-filter's.
+                PCREC="$pcrec" CC="$CC" JOBS="$INNER_PROCS" ONLY=splits "${ARMT[@]}" \
+                    bash "$tree/tests/anchored/run_match_here.sh" > "$work/matchhere.log" 2>&1
+                case "$(grep -m1 -E '^(PASS|FAIL): match-here at every position: ' "$work/matchhere.log")" in
+                    PASS:*) f=0 ;;
+                    FAIL:*) f="$(grep -c '^FAIL: match-here: ' "$work/matchhere.log")"
+                            [ "$f" -gt 0 ] || f=1 ;;
+                    *) f="" ;;
+                esac
+                score_arm "$work/matchhere.log" "$f" "matchhere:${f:-ERR}fail"
                 ;;
             sizeterm)
                 # [ART-SIZE] tests/codegen/run_size_term.sh — the size term's

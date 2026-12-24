@@ -112,6 +112,84 @@ if gen skip '.*=.*' -fno-scan-edge; then
     fi
 fi
 
+# Where the chosen prefilter emits nothing, the start state is as eligible
+# for a stay skip as any other ('$[^\n]*' starts in a state no prefilter
+# serves).
+if gen startskip '$[^\n]*'; then
+    s0=$(sed -n 's/^ *rx_forward_state forward_state = \([0-9]*\);.*/\1/p' "$WORKDIR/startskip.body" | head -1)
+    if [ -n "$s0" ] && grep -qE "if \(forward_state == $s0\) \{" "$WORKDIR/startskip.body" \
+       && grep -qE 'rx_forward_stay[0-9]+\[subject\[scan_position\]\]' "$WORKDIR/startskip.body"; then
+        ok "skip states: a start state no prefilter owns gets its stay skip"
+    else
+        bad "skip states: '\$[^\\n]*' emitted no stay skip at its start state (s0 excluded with no prefilter?)"
+    fi
+fi
+
+# The unowned start state costs nothing it did not have to (K237, r328).
+# F1: every step of '(?s).*' has one target, so its step reads no table, gcc
+# deletes the loop and a stay skip would make a constant-time search linear.
+# The structural cell runs everywhere; the count runs where perf can count,
+# one search at three sizes.
+if gen startonedst '(?s).*'; then
+    if grep -qE 'rx_forward_stay[0-9]+\[' "$WORKDIR/startonedst.body"; then
+        bad "skip states: '(?s).*' emitted a stay skip where the step reads no table"
+    else
+        ok "skip states: no stay skip where every step has one target"
+    fi
+    cat > "$WORKDIR/sdrv.c" <<'CEOF'
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "startonedst.c"
+int main(int argc, char **argv)
+{
+    size_t n = strtoul(argv[1], 0, 10);
+    int reps = atoi(argv[2]);
+    unsigned char *b = malloc(n + 1);
+    long total = 0;
+    (void)argc;
+    memset(b, 'x', n);
+    for (int r = 0; r < reps; r++) {
+        ptrdiff_t cap[RX_NCAPS + 1][2];
+        /* each pass is a search: nothing is carried over from the last */
+        __asm__ volatile("" : : "r"(b) : "memory");
+        total += rx_search(b, n, 0, cap);
+    }
+    printf("%ld\n", total);
+    return 0;
+}
+CEOF
+    per_search() { # per_search N -> instructions per search, or nothing
+        local a b
+        a=$(perf stat -x, -e instructions:u "$WORKDIR/sdrv" "$1" 1 2>&1 >/dev/null | awk -F, '$3 ~ /^instructions/ {print $1}')
+        b=$(perf stat -x, -e instructions:u "$WORKDIR/sdrv" "$1" 101 2>&1 >/dev/null | awk -F, '$3 ~ /^instructions/ {print $1}')
+        case "$a$b" in ''|*[!0-9]*) return 0 ;; esac
+        echo $(( (b - a) / 100 ))
+    }
+    if gen_cc "startonedst driver" "${CC:-gcc}" -O2 -w -I"$WORKDIR" -o "$WORKDIR/sdrv" "$WORKDIR/sdrv.c"; then
+        i64=$(per_search 64); i1k=$(per_search 1000); i10k=$(per_search 10000)
+        if [ -z "$i64" ] || [ -z "$i1k" ] || [ -z "$i10k" ]; then
+            echo "SKIP: skip states: perf cannot count instructions here; the '(?s).*' count at three sizes did not run" >&2
+        elif [ "$i1k" -le $((i64 + 100)) ] && [ "$i10k" -le $((i64 + 100)) ]; then
+            ok "skip states: '(?s).*' search costs the same at 64, 1000 and 10000 bytes ($i64 $i1k $i10k instructions)"
+        else
+            bad "skip states: '(?s).*' search cost grows with the text ($i64 $i1k $i10k instructions at 64, 1000, 10000 bytes)"
+        fi
+    fi
+fi
+# F2: there are four skip slots. A start state that competes for one by index
+# takes it from a later state; here '[^f]*'s state would lose it.
+if gen startlast '(?<=a)|b[^c]*c[^d]*d[^e]*e[^f]*f' --features all; then
+    # a seeded machine: the start state is state 0, whose stay block reads stay0
+    nstay=$(grep -cE 'while .*rx_forward_stay[0-9]+\[subject\[scan_position\]\]' "$WORKDIR/startlast.body")
+    if [ "$nstay" -eq 4 ] && grep -qE 'rx_forward_stay8\[subject' "$WORKDIR/startlast.body" \
+       && ! grep -qE 'if \(forward_state == 0\) \{' "$WORKDIR/startlast.body"; then
+        ok "skip states: the start state takes no slot another state wants"
+    else
+        bad "skip states: the four-slot pattern has $nstay forward skips, the start state's among them or a later state displaced"
+    fi
+fi
+
 # a long-literal pattern should NOT waste tables on skip states
 #
 # [OPT-K] THE memchr MOVED OUT OF THE BODY AND INTO THE ACCESSOR BLOCK, and

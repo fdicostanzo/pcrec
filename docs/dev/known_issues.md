@@ -150,10 +150,12 @@ REPRO: `hroot.rxt` has `lib "hole.rxt"`, `hole.rxt` has `lib "nowhere.rxt"`, whi
 CLASS: a failure left to "the caller" that no caller sees. `closure_walk` (src/parse/rxt_source.c) skips a line that resolves to nothing, twice (`<store>` and `"path"`), with the comment "refused by the caller"; the caller checks only the entry file's own lines.
 **Fix shape (class level):** the walk refuses each line it cannot resolve, naming the file and line that holds it; the entry's own check then goes. After lane/notknown lands.
 
-## K245 — OPEN (found by review r330 F2, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER with `-fno-startpos-guard`: the character-stepped form can report a match that begins before the caller's start
+## K245 — FIXED 2026-12-23 (lane charstart; found by review r330 F2; repeated by main; no plan row: a bug, D203) — WRONG ANSWER with `-fno-startpos-guard`: the character-stepped form can report a match that begins before the caller's start
 
 REPRO: `-e utf8 --ucp -fno-startpos-guard`, `\b\w*\b`, `rx_search` from 1 over `c3 a9 61`: (0,3). Also `\bfoo|\w+`. The byte-stepped form answers (2,3). The default guard refuses that start (-7), so default builds are not affected.
 CLASS: a reverse walk that steps a whole CHARACTER back tests its bound before the step and not after it, so it can pass `search_from` when that lies inside a character. Ask it of every walk that moves by characters. docs/spec/match_api.md section 9.2 paragraph 7 lets the caller name any position; no match may begin before it. Goes with K242 (lane charstart): both are a start position no test looked at.
+
+**Fixed (lane charstart).** The stepped reverse walk reads the character that holds `search_from` as the forward walk read it, one stray byte at a time (`isl_back_floor`, src/gen/emit_dfa.c); written only under the flag, whose artifacts alone can start inside a character. The bug also LOST matches (`\b`, `--ucp`, from 1 over `c3 a9 7a`: nothing, where (2,2) is right). Siblings: none; every other reverse walk steps one byte and tests its bound at each. Check and survey: K242's. Sabotages S5295, S5296.
 
 ## K244 — OPEN (found by lane wclassdesign, 2026-12-23; repeated by main; no plan row: a bug, D203) — the `--tune` position changes which patterns compile
 
@@ -161,17 +163,23 @@ REPRO: `-e utf8 --features=all`, `(?:\p{L}{1,50} ){3}`: compiles at `--tune=min-
 CLASS: K59's (fixed 2026-09-17 by one more rung of the retry ladder): a position's cell makes the artifact smaller, and no retry tries that cell before the compile is refused. A rung per cell is the wrong grain; ask it of every cell of the dial's table.
 **Fix shape (class level):** a compile about to be refused for size is tried once more with the smallest position's cells, for every cell at once. docs/design/wide_class_design.md section 8 proposes such a return for its own form; the general one is to be weighed first. `make test-axes` did not see it: its corpus holds no such pattern (say so when the check is widened).
 
-## K243 — OPEN (found by review r329 F1, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER: `<prefix>_match` on some split artifacts reports a match that starts further on
+## K243 — FIXED 2026-12-23 (lane compmatch; found by review r329 F1, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER: `<prefix>_match` on some split artifacts reports a match that starts further on
 
 REPRO: `(?:^|b)a$`, default options, subject `xxxxxba\n`: `rx_match` at positions 0 to 4 returns 2; only position 5 matches (libpcre2 anchored there: no match). Also `^a$|ba$`, `(?:^|b)a\z`. `rx_search` is right. The published 0.1.0, 0.1.1 and 0.2.0 betas answer right.
 CLASS: an entry pinned to a position calls a search whose prologue MOVES the start (here to the end window, when every arm ends at the end of the text and has a bounded length) and does not test where the match began: `pcrec_emit_compound_match` (src/gen/emit_compound.c). docs/spec/match_api.md section 3.2 forbids it. Ask it of every entry that answers "here" through a part or a search.
-No test saw it: 0 of the 36 corpus splits have the shape, and nothing asks match-here at every position. Lane compmatch.
+No test saw it: 0 of the 36 corpus splits have the shape, and nothing asks match-here at every position.
 
-## K242 — OPEN (found by lane caretarch, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER on ill-formed UTF-8: `(?m)^` can report a match that begins inside a character
+**Fixed (lane compmatch).** The part whose answer is `_match` is one attempt at the position it is given, and the end-window clamp moved that position. On a one-attempt request `pcrec_emit_end_window_clamp` (src/gen/emit_dfa.c) now writes a verdict, `return 0`, where it wrote a move. No start test is emitted; `\K` takes the VM, which has no split. 292 of 2,252 generated artifacts move (35 bytes smaller each), 0 of 11,826 corpus artifacts, and `rx_search` answers the same. Witness: `tests/anchored/run_match_here.sh` (match-here at every position against libpcre2: generated splits whole, one corpus pattern in ten in `make test`), sabotage S5290 to S5293. No second entry with the fault was found: the entry-by-entry list is in lane compmatch's report.
+**The general form (review r333 F2):** a bound that says "no match begins before here" MOVES a search's start and ANSWERS a pinned question; the answer is also the cheapest form (`(?:^|b)q{1,200}$`, `rx_search`: 114 instructions before the fix, 73 now, where declining the window cost up to 2,505).
+**Unlock, not built (D77):** a verdict lands on no position, so the declines for utf8 (an offset inside a character) and `\G` (its truth reads the moved parameter) need not apply to it. Under utf8 the width counts characters, so the bound would have to be in bytes. Trigger: a measured one-attempt body under utf8 or `\G` that pays for reading its width.
+
+## K242 — FIXED 2026-12-23 (lane charstart; found by lane caretarch; repeated by main; no plan row: a bug, D203) — WRONG ANSWER on ill-formed UTF-8: `(?m)^` can report a match that begins inside a character
 
 REPRO: `-e utf8`, `(?m)^`, `rx_search` from 1 over the bytes `61 0a a9`: (2,2), a stray continuation byte. docs/spec/match_api.md section 9.5 says no reported span ever begins there. `(?<=\n)`, `(?m)^|x` and `(?m)$` answer right. Well-formed text is not affected.
 CLASS: a scan that JUMPS to its next start (here from newline to newline, NEXT row `pred-memchr`) skips the character-start test the stepping scans make. Ask it of every row that moves the start by a search.
 **Fix shape (class level):** the start test belongs to the act that moves the start, not to one stepping loop. The feature of docs/design/caret_scan_arch.md removes this jump later; the bug does not wait for it. Test: every NEXT row over ill-formed text from every position, against section 9.5.
+
+**Fixed (lane charstart).** `emit_attempt` asks the character-start test after every act that moves `start`, the step and the jump alike; it stood ahead of the jump. No other row had it (the list of acts and the test each relies on: docs/dev/lanes/charstart_report.md). Check: `make test-startbnd` section 7 (tests/utf8/start_moves.py), one witness per row; a new row that `--list-axes` lists is red without one. This bug's row and K245's are not listed and stand in the check's hand list (r335 CS-1). Rows: tests/utf8/k73_startskip.rxt. Sabotage S5294.
 
 ## K241 — OPEN (found by main, 2026-12-23; no plan row: a bug, D203) — a commit check has never run: `scripts/check_docs_subdir.sh` is not executable, and the hook reads that as "missing"
 
@@ -197,11 +205,13 @@ REPRO: `(?:^|b)[a-c]+\d`, one `rx_match` at position 1 of a subject of `x`: abou
 CLASS: match-here answered by a search (`RX_DFA_MATCH "search-filter"`, stated in match_api.md §3.2¶6, so no answer and no promise is wrong). A caller who asks at many positions reads the subject once per question. 83 corpus patterns, 1 of 79 realistic ones. The same form serves the character-stepped machine, whose anchored entry is part of [WIDE-CLASS-STEP] (r327 X4).
 **Fix shape (class level):** an anchored entry on every search machine that has none, or `^` on the ordinary scan ([ENG-ABS-CARET]), after which these patterns build an unwrapped match-here like any other. docs/design/search_reread.md §3.1, §7.
 
-## K237 — OPEN (found by lane k50fix, 2026-12-23, answering review r319 F5; no plan row: a bug, D203) — SPEED: under utf8 `$|a` and `$|\n` lose their memchr for no reason
+## K237 — FIXED (found by lane k50fix, 2026-12-23, answering review r319 F5; no plan row: a bug, D203) — SPEED: under utf8 `$|a` and `$|\n` lose their memchr for no reason
 
 REPRO: `-e utf8`, `$|a`: the search steps byte by byte; the byte compile of the same pattern uses memchr. With memchr put back by hand, 937,924 calls of each pattern give the same answers; about 3.4 ms against 0.4 ms on 16 MB (one rough run on a busy box).
 CLASS: a utf8 rule applied where every searched byte is ASCII and every start it finds is a character boundary. The two patterns are exempt BY NAME in the encoding check (tests/, lane k50harvest); the exemptions go with the fix.
 **Fix shape (class level):** the admission asks whether the set can start inside a character, not whether the encoding is utf8. Count the corpus patterns it would move before building.
+**FIXED 2026-12-23** on lane/utfmemchr (review r328): the machine's start gate node is built only where an empty match can lie before a non-ASCII byte (fact `nullable_before_high`), and a start state no prefilter owns may carry a stay skip (it takes a skip slot only when no other state wants it, and not where every step has one target). The exemptions by name are gone.
+MEASURED (instructions, find-all over 20,000 bytes of English, the 114 corpus movers: 23 byte, 91 utf8): 40 faster by over 2 percent, 68 within 2 percent, 6 slower, ACCEPTED (main, 2026-12-23: slower only where runs are under about 3 bytes or candidates dense, up to x1.35 on ordinary text): `(?m)\bx*$` byte x1.341, utf8 x1.124; `\w*(?<=\w\w)\b` byte x1.039, utf8 x1.033; `(?m)$` utf8 x1.074; `(?:$|[^abc]){2,}` utf8 x1.112 (x1.50 on `xa` repeated). Outside the corpus, on dense text: `(?<=[a-z])(?=[A-Z])` utf8 x1.19, `(?<=a)` byte x1.26, `$|a` utf8 on `a` repeated x1.29.
 
 ## K236 — OPEN (found by review r322 F2, 2026-12-23; older than the change it reviewed; no plan row: a bug, D203) — STAMP: `subject_ceiling` promises bytes, but iterations that match empty cost frames and no bytes
 
@@ -300,29 +310,34 @@ IN THE RELEASES, by running them (main, 2026-12-23): built from their tags, 0.1.
 
 WHY MISSED: tests/fuzz/fuzz.py draws the shape rarely and its subjects almost never fill the run (3,000 patterns on the broken compiler: 0 found); one template in its extended set now finds it within 600. The generated check is tests/fuzz/edge_sweep.py: 23,687 patterns compared with libpcre2 under both sanitizers, 330 hold such an edge, 223 were filled, 0 findings.
 
-## K223 — OPEN (found by review r308 and lanes slowwalks and slowfix, 2026-12-23; no plan row: a bug, D203) — slow compiles left of the class of K216 and K220
+## K223 — OPEN for the search-code kit's one site (request R-61) and the emitted C's padding (K248); pcrec's list searches FIXED 2026-12-23 (lane slowlist, S5121, S5298 to S5303; found by review r308 and lanes slowwalks and slowfix; no plan row: a bug, D203) — slow compiles of the class of K216 and K220
 
-Each site reads a whole list once per name, reference or line. M instructions of one whole invocation, the size doubling from left to right; x4 at a doubling is the square. None gives a wrong answer.
+Each site read a whole list once per name, reference or line. M instructions of one whole invocation, the size doubling from left to right; x4 at a doubling is the square. None gave a wrong answer.
 
-| site | family | sizes | M instructions |
-|---|---|---|---|
-| `lc_chain`, src/dump/callouts_dump.c | `--list-callouts`, one file with n calls | 250 to 2,000 | 345 / 825 / 2,220 / 6,851 |
-| the same | `--list-callouts`, n files that all include each other | 40 / 80 / 160 | 87 / 329 / 1,797 |
-| the lookbehind width table (K216) | n groups that each refer to one shared name, all reached from a lookbehind; always refused | 500 / 1,000 / 2,000 | 55 / 180 / 640, 45 MB |
-| `wm_bref`, src/opt/mrl.c | K216's repro with `(?<=(?&w)y)` around the references; refused | 2,000 / 4,000 / 8,000 | 399 / 1,501 / 5,817 |
-| `bref_mark`, src/opt/atomic.c | two names of n groups, referenced in turn | 2,000 / 4,000 / 8,000 | 282 / 614 / 1,473 |
-| `st_ref`, src/parse/subst_template.c | n distinct `${name}` in a substitution template | 1,000 to 8,000 | 31 / 92 / 366 / 1,527 |
-| `st_intern`, the same file | n distinct `${!name}` | 1,000 / 2,000 / 4,000 | 29 / 83 / 328 |
-| `check_cells`, src/core/ks_measures.c | `--measures` file with n cells | 1,000 to 8,000 | 41 / 90 / 280 / 1,037 |
-| `card_of`, the same file | n cards and a row for each | 1,000 to 8,000 | 134 / 403 / 1,547 / 6,264 |
-| `is_cell_id`, the same file | n rows derived from n cells | 1,000 to 8,000 | 85 / 233 / 855 / 3,406 |
-| `pcrec_mf_art_begin`, memfn/src/compose.c (the kit's) | n measured rows | 1,000 to 8,000 | 46 / 98 / 294 / 1,053 |
+| site | family | sizes | before | after |
+|---|---|---|---|---|
+| `lc_chain`, src/dump/callouts_dump.c | `--list-callouts`, n files that all include each other (the input is n x n) | 40 / 80 / 160 | 87 / 329 / 1,797 | 80 / 193 / 529 |
+| one file with n code blocks in one pattern, `--list-callouts` (OPEN: not `lc_chain`; the emitted C's own padding, K248) | n code blocks | 250 / 500 / 1,000 / 2,000 | 293 / 830 / 2,660 / 9,353 | 292 / 828 / 2,656 / 9,345 |
+| the lookbehind width table | n groups that each refer to one shared name of n groups, reached from a lookbehind; refused | 500 / 1,000 / 2,000 | 52 / 172 / 621 | 17 / 32 / 60 |
+| `wm_bref`, src/opt/mrl.c | K216's repro with `(?<=(?&w)y)` around the references; refused | 2,000 / 4,000 / 8,000 | 401 / 1,503 / 5,819 | 49 / 96 / 190 |
+| `bref_mark`, src/opt/atomic.c | two names of n groups, referenced in turn | 2,000 / 4,000 / 8,000 | 531 / 1,308 / 3,632 | 451 / 988 / 2,352 (below) |
+| `st_ref`, src/parse/subst_template.c | n distinct `${name}` in a substitution template | 2,000 to 8,000 | 95 / 370 / 1,532 | 20 / 37 / 73 |
+| `st_intern`, the same file | n distinct `${!name}` | 1,000 to 4,000 | 32 / 86 / 331 | 11 / 20 / 39 |
+| `check_cells`, src/core/ks_measures.c | `--measures` file with n cells | 2,000 to 8,000 | 72 / 266 / 1,029 | 10 / 18 / 35 |
+| `card_of`, the same file | n cards and a row for each | 2,000 to 8,000 | 318 / 1,279 / 5,265 | 30 / 58 / 116 |
+| `is_cell_id`, the same file | n rows derived from n cells | 2,000 to 8,000 | 275 / 1,050 / 4,101 | 27 / 53 / 105 |
+| `vm_cls`, `vm_wcls`, `vm_cls_note_read`, src/gen/emit_vm.c | n distinct classes (narrow; wide) | 2,000 to 8,000; 1,000 to 4,000 | 441 / 921 / 1,882; 337 / 728 / 1,567 | 417 / 814 / 1,513; 323 / 669 / 1,330 |
+| the `${...}` name of a resolve step, the same file | n distinct variables | 1,000 to 4,000 | 224 / 473 / 1,063 | 209 / 413 / 822 |
+| `code_undef_live`, src/gen/emit_code.c | n named groups and a code block | 1,000 to 4,000 | 371 / 790 / 2,063 | 315 / 615 / 1,269 |
+| `pcrec_mf_art_begin`, memfn/src/compose.c (the kit's, OPEN) | n measured rows | 1,000 to 8,000 | 46 / 98 / 294 / 1,053 | not touched |
 
-WHY EACH IS STILL HERE. The width table: refuse before the table is built. `wm_bref` reads the members per reference for a pattern that is then refused. `bref_mark`: a full skip needs an arena in `pcrec_bref_mark`, whose caller is src/gen/emit_vm.c. The measurement reader has its own allocator and no arena, which `PcrecNames` needs. `lc_chain` walks the include graph from the start for each call.
+FIX: the two existing mechanisms, `PcrecNames` (a name, or any bytes) and `PcrecKeyMap` (an address or a number); the measurement reader, which links without an arena, sorts an index with its own allocator, as it already sorts its rows. In the width table a shared member list is one NODE of the followed column (n + m edges, not n x m) and what a reference reads from it is kept once the members are final. Where main's view was to refuse before that table is built: it was not done, because which refusal comes first in written order needs the table's widths.
 
-Measured and NOT slow: n `analysis` bundles none of which the target names, 178 / 343 / 673 at 2,000 / 4,000 / 8,000; `qf_walk` (src/opt/derive.c), which would read all members per reference but runs only for a pattern on the DFA, and a reference puts a pattern on the VM.
+LEFT: the two-names family is still x2.4 at 8,000 and is `vm_slot_name` (32% of it, K219 LEFT (2)). Bounded, so not changed: `tblpool`'s tables (a fixed number per artifact's machines) and the claims of one `analysis` block (one per query and encoding; a second is refused). The kit's site is a request to the kit.
 
-**Fix shape (class level):** a linear search in a list that grows with the input, run once per item. No house rule names it; the mechanism is `PcrecNames` (a name) or `PcrecKeyMap` (an address), both arena-owned. The table is what was measured, not a full sweep. `grep -rnE -A3 "^\s*(for|while) \(" src cli --include=*.c | grep -E "str(n)?cmp\(|memcmp\("` gives 137 lines, nearly all over a fixed table of the compiler. Lists there that grow with the input and were not measured: `vm_cls`, `vm_wcls` and the variable names of `vm_emit_vars_resolve` in src/gen/emit_vm.c, src/gen/tblpool.c (equal tables), the macro count of src/gen/emit_code.c, the claims of one `analysis` block in src/parse/rxt_source.c.
+Measured and not slow: n `analysis` bundles none of which the target names, 178 / 343 / 673 at 2,000 / 4,000 / 8,000; `qf_walk` (src/opt/derive.c), which would read all members per reference but runs only for a pattern on the DFA, and a reference puts a pattern on the VM.
+
+WHAT HOLDS IT: tests/resource Section 1f (`brmark`, `lbreads`, `lbedges`, `vmcls`, `vmwcls`, `vmtabrd`, `varsel`, `macros`, `substnames`, `substnums`, `substvars`, the listing's search count, and a CPU ceiling on the measurement reader). `lc_chain`'s include-clique has no count of its own.
 
 ## K222 — OPEN (found by lane stackfix with review r304's alloc_check witnesses, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: an allocation that fails inside the search-code kit is reported as an internal error
 
@@ -355,7 +370,7 @@ Whole compile, M instructions, before and after:
 
 FIX: `PcrecNames` answers whether a config is in the set, whether a group name is declared and which groups have it, and which target has a prefix. The reach graph links the lines of each file, and one walk judges every file (`reach_search`); a site of embedded code reads that verdict. The last family is what the entry had not seen: the trust search ran once per SITE.
 
-The `unique-by` check, the vocabulary lookup, the headers of `code-header` and the variables of a pattern (`${name}`, with and without a default) were linear lists too, found by review r308; lane slowfix keyed them (2,000 / 4,000 lines: `under` 93 / 298, now 32 / 52; `code-header` 122 / 363, now 61 / 114; a tag per vocabulary line 171 / 656, now 36 / 68; variables 544 / 1,448, now 424 / 967). Sites not keyed: K223.
+The `unique-by` check, the vocabulary lookup, the headers of `code-header` and the variables of a pattern (`${name}`, with and without a default) were linear lists too, found by review r308; lane slowfix keyed them (2,000 / 4,000 lines: `under` 93 / 298, now 32 / 52; `code-header` 122 / 363, now 61 / 114; a tag per vocabulary line 171 / 656, now 36 / 68; variables 544 / 1,448, now 424 / 967). The rest: K223.
 
 ## K219 — FIXED 2026-12-23 for chains, with or without helpers (lanes slowwalks, vmreach and vmreachfix, S5126 to S5133 and S5171 to S5180; found by review r306, DCH-8, 2026-12-23, and review r310; no plan row: a bug, D203); OPEN for the graphs under LEFT — SLOW COMPILE: a long chain of groups that call each other, in one pattern
 
@@ -390,7 +405,7 @@ FIX: a name's groups are kept once, ascending as they are declared (`Ctx.group_n
 
 A group that holds a reference to its own name reads the list half way and starts again for each such group. The FIRST fold now keeps what it has added up so far and how far it read (review r308 F1, lane slowfix, S5136, S5143): `(?<a>x\k<a>)` x n, 1,000 / 2,000 / 4,000 / 8,000: 196 / 578 / 1,941 / 7,070, now 100 / 191 / 391 / 865.
 
-`bref_mark` (src/opt/atomic.c) skips a reference whose list is the one it read last. No check holds that skip: without it the marks are the same, so no answer can move, and this entry's repro costs 15% more. What it does not skip: K223.
+`bref_mark` (src/opt/atomic.c) skips a reference whose list is the one it read last. No check holds that skip: without it the marks are the same, so no answer can move, and this entry's repro costs 15% more. What it did not skip went with K223.
 
 ## K215 — FIXED 2026-12-23 (lane slowwalks, S5120; found by review r302, F8, no plan row: a bug, D203) — SLOW COMPILE: n atomic groups, one search of the discharge list each
 

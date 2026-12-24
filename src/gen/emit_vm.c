@@ -864,6 +864,12 @@ typedef struct {
      * index in `clstab.atoms` (-1 for a class no table is read for). */
     VmTabRead *tabrd;
     int       ntabrd, tabrdcap;
+    /* Indexes of the three lists above (`cls` by its 32 bytes, `wcls` by its
+     * ranges, `tabrd` by class and subject byte), each asked for once per
+     * node (K223). */
+    PcrecNames cls_at, wcls_at, tabrd_at;
+    size_t     cls_probes, wcls_probes, tabrd_probes;  /* the walk records:
+                                 * each index's slots looked at */
     ClsTabChoice clstab;
     int      *clsatom;
     /* [CLS-TREE] S2 how each pool class's table-or-kit test is finally
@@ -1635,8 +1641,9 @@ static const PcrecCpRange *vm_cls_runs(Vm *v, const uint8_t *bits, int *n)
  * rows through `pcrec_clskit_deny_of`. */
 static int vm_cls(Vm *v, const uint8_t *bits)
 {
-    for (int i = 0; i < v->ncls; i++)
-        if (memcmp(v->cls[i], bits, 32) == 0) return i;
+    const size_t at = pcrec_names_get(&v->cls_at, (const char *)bits, 32,
+                                      &v->cls_probes);
+    if (at != SIZE_MAX) return (int)at;
     if (v->ncls == v->clscap) {
         int ncap = v->clscap ? v->clscap * 2 : 16;
         uint8_t (*nv)[32] = pcrec_arena_alloc(&v->cx->arena, (size_t)ncap * 32);
@@ -1650,6 +1657,9 @@ static int vm_cls(Vm *v, const uint8_t *bits)
         v->clscap = ncap;
     }
     memcpy(v->cls[v->ncls], bits, 32);
+    /* the key is this row's bytes: a growth leaves the old array in the arena */
+    pcrec_names_add(&v->cx->arena, &v->cls_at, (const char *)v->cls[v->ncls],
+                    32, (size_t)v->ncls);
     ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(v->cx)),
                        NULL, CLSS_VM, 1 };
     int n;
@@ -1706,10 +1716,10 @@ static int vm_wcls(Vm *v, const Ast *a)
 {
     int n;
     const PcrecCpRange *iv = pcrec_wcls_set(v->cx, a, &n);
-    for (int i = 0; i < v->nwcls; i++)
-        if (v->wcls[i].n == n
-            && memcmp(v->wcls[i].iv, iv, (size_t)n * sizeof *iv) == 0)
-            return i;
+    const size_t key_len = (size_t)n * sizeof *iv;
+    const size_t at = pcrec_names_get(&v->wcls_at, (const char *)iv, key_len,
+                                      &v->wcls_probes);
+    if (at != SIZE_MAX) return (int)at;
     if (v->nwcls == v->wclscap) {
         int ncap = v->wclscap ? v->wclscap * 2 : 8;
         VmWcls *nv = pcrec_arena_alloc(&v->cx->arena, (size_t)ncap * sizeof *nv);
@@ -1722,6 +1732,8 @@ static int vm_wcls(Vm *v, const Ast *a)
                        NULL, CLSS_VM, 1 };
     w->iv = iv;
     w->n = n;
+    pcrec_names_add(&v->cx->arena, &v->wcls_at, (const char *)iv, key_len,
+                    (size_t)v->nwcls);
     pcrec_clskit_select(&v->cx->arena, iv, n, &in, &w->ch);
     return v->nwcls++;
 }
@@ -1788,8 +1800,10 @@ static const char *vm_cls_read(Vm *v, VmClsRead f, int ci, const char *byte)
  * distinct pair (arena-backed, grown by doubling). */
 static void vm_cls_note_read(Vm *v, int ci, const char *byte)
 {
-    for (int i = 0; i < v->ntabrd; i++)
-        if (v->tabrd[i].ci == ci && strcmp(v->tabrd[i].byte, byte) == 0) return;
+    const char *key = pcrec_sb_fragf(&v->cx->arena, "%d %s", ci, byte);
+    const size_t len = strlen(key);
+    if (pcrec_names_get(&v->tabrd_at, key, len, &v->tabrd_probes) != SIZE_MAX) return;
+    pcrec_names_add(&v->cx->arena, &v->tabrd_at, key, len, 0);
     if (v->ntabrd == v->tabrdcap) {
         int ncap = v->tabrdcap ? v->tabrdcap * 2 : 16;
         VmTabRead *nv = pcrec_arena_alloc(&v->cx->arena, (size_t)ncap * sizeof *nv);
@@ -10966,7 +10980,7 @@ static void vm_init(Vm *v, Ctx *cx, Ast *root, GenNames *g)
         int nmarkarr = (int)cx->ncap + 1;
         bool *mk = pcrec_arena_alloc(&cx->arena, (size_t)nmarkarr * sizeof *mk);
         memset(mk, 0, (size_t)nmarkarr * sizeof *mk);
-        pcrec_bref_mark(root, mk, nmarkarr);
+        pcrec_bref_mark(&cx->arena, root, mk, nmarkarr);
         int *pend = pcrec_arena_alloc(&cx->arena, (size_t)nmarkarr * sizeof *pend);
         int npend = 0, highest = 0;
         for (int grp = 0; grp < nmarkarr; grp++) {
@@ -13257,12 +13271,12 @@ static void vm_emit_vars_resolve(Vm *v, const VmEntry *en)
         "    (void)raw_p; (void)raw_len;\n",
         en->ai, v->p, v->p, v->up, v->up, v->up, v->p, v->p);
 
+    size_t name_probes = 0;
     for (unsigned i = 0; i < cx->n_var_exps; i++) {
         const VarExp *x = cx->var_exps[i];
-        int nameidx = -1;
-        for (unsigned j = 0; j < cx->n_vars; j++)
-            if (strcmp(cx->var_names[j], x->name) == 0) { nameidx = (int)j; break; }
-        if (nameidx < 0)
+        const size_t nameidx = pcrec_names_get(&cx->var_name_at, x->name,
+                                               strlen(x->name), &name_probes);
+        if (nameidx == SIZE_MAX)
             pcrec_ctx_fail(cx, x->at,
                      "internal error: a ${...} selector has no resolved name "
                      "slot");
@@ -13274,7 +13288,7 @@ static void vm_emit_vars_resolve(Vm *v, const VmEntry *en)
         pcrec_sb_ctext(c, (const unsigned char *)vr, strlen(vr), PCREC_CTEXT_COMMENT);
         pcrec_sb_puts(c, " */\n");
         pcrec_sb_cmt_close(c);
-        vm_var_emit_eval(v, c, (int)i, x, nameidx);
+        vm_var_emit_eval(v, c, (int)i, x, (int)nameidx);
     }
 
     /* [VAR] THE WELL-FORMEDNESS REFUSAL (variables_common.md §2.1), and it is
@@ -13303,6 +13317,7 @@ static void vm_emit_vars_resolve(Vm *v, const VmEntry *en)
     }
 
     pcrec_sb_puts(c, "    return 0;\n}\n\n");
+    pcrec_walk_trace("varsel", (int)cx->n_var_exps, (long long)name_probes);
 }
 
 /* The ONE LINE that turns `<prefix>_vars_resolve` on at a call site, or `""`
@@ -14931,4 +14946,10 @@ void pcrec_emit_vm(Ctx *cx, Ast *root)
 #ifdef PCREC_CAND_TRACE
     pcrec_cand_path_trace(cx);   /* [OPT-REVEND] L0's `CANDPATH` record */
 #endif
+    if (v.ncls)
+        pcrec_walk_trace("vmcls", v.ncls, (long long)v.cls_probes);
+    if (v.nwcls)
+        pcrec_walk_trace("vmwcls", v.nwcls, (long long)v.wcls_probes);
+    if (v.ntabrd)
+        pcrec_walk_trace("vmtabrd", v.ntabrd, (long long)v.tabrd_probes);
 }

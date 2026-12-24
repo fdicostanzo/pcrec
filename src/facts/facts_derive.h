@@ -37,6 +37,7 @@ bool     pcrec_group_offsets_live(const GroupOffsets *go);
 /* The two records are the same value, group for group. */
 bool     pcrec_group_offsets_equal(const GroupOffsets *a, const GroupOffsets *b);
 bool     pcrec_pattern_nullable(const Ast *root);    /* src/facts/widths.c */
+bool     pcrec_pattern_nullable_before_high(const Ast *root); /* src/facts/widths.c */
 /* [NULLABLE-ANCH] the set of empty-path anchor masks, and whether a set has
  * an empty path missing an absolute start or end anchor (src/facts/widths.c). */
 unsigned pcrec_pattern_empty_masks(const Ast *root);
