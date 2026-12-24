@@ -10,7 +10,6 @@
 # the witness file lookbehind_variable_witness.rxt holds only parse-timing cases, so the
 # deferred timing has NO witness here. The plant is effective there (`(?<=(?&e)a{1,2})a(?<e>)` on aaa: plant 2 3, clean 1 2)
 # but unwitnessed.
-# lbcount (K168, 2026-12-23): re-anchored; the raise is `lj_count`, same place, same plant.
 SAB_ID="S1986-lb-tail-possessified"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="harness"
@@ -21,9 +20,9 @@ SAB_HARNESS_RXTFLAGS="-fno-long-lookaround-dfa"
 SAB_DESC='a lookbehind branch that is or ends in a quantifier gets it possessified, so the end-check cannot make it give one back'
 SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/lookaround/lookbehind_variable_witness.rxt 1 FAIL case (53 pass). The matrix figure is owed at the slot.'
 SAB_COUNT=1
-SAB_BEFORE='                lj_count(j, x);
+SAB_BEFORE='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
                 j->nfr--;'
-SAB_AFTER='                lj_count(j, x);
+SAB_AFTER='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
                 j->nfr--;
                 for (const Ast *t = x->l; ; t = t->l) {   /* SABOTAGE S1986 */
                     const Ast *b = t->k == A_ALT ? t->r : t;

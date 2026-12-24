@@ -2473,6 +2473,11 @@ yama ptrace_scope=1 suspected). ASan proper is unaffected. See
 docs/dev/known_issues.md K26 for the canary obligation and the ruling
 needed before any host-config fix.
 
+**Closed 2026-12-23:** the same control under the battery's exact flags and
+options reports the 12,345 bytes and exits 1 on the Linux dev box
+(`ptrace_scope=1` unchanged), so the tier is live there. The "K26" notes
+further down this file are records of their own date.
+
 
 Three opt-in targets, the same shape as `make strict`: never part of `make
 test`, never default, write nothing to `build/`, safe to run alongside

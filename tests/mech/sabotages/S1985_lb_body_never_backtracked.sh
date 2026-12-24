@@ -13,7 +13,6 @@
 # the witness file lookbehind_variable_witness.rxt holds only parse-timing cases, so the
 # deferred timing has NO witness here. At the deferred timing this plant is not the claimed fault but a LOUD internal error
 # ([PATFACTS] kind mask 0x30 vs 0x38 on `(?<=(a|ab)(b|)(?&e))x(?<e>)`; clean matches 3 4).
-# lbcount (K168, 2026-12-23): re-anchored; the raise is `lj_count`, same place, same plant.
 SAB_ID="S1985-lb-body-never-backtracked"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="harness"
@@ -21,9 +20,9 @@ SAB_HARNESS_TARGET="tests/lookaround/lookbehind_variable_witness.rxt"
 SAB_DESC='a one-branch lookbehind body is made atomic at the parse hook, so the end-check never backtracks into it'
 SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/lookaround/lookbehind_variable_witness.rxt 5 FAIL cases (49 pass). The matrix figure is owed at the slot.'
 SAB_COUNT=1
-SAB_BEFORE='                lj_count(j, x);
+SAB_BEFORE='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
                 j->nfr--;'
-SAB_AFTER='                lj_count(j, x);
+SAB_AFTER='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
                 j->nfr--;
                 if (nbr == 1) {   /* SABOTAGE S1985: the body is never backtracked into */
                     Ast *g = pcrec_ast_node(j->cx, A_ATOMIC);

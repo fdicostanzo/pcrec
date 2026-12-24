@@ -40,16 +40,15 @@
 SAB_ID="S152-w-drops-rungs"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="harness recursion"
-# [DD-14 wave B+C] EXPECTED UNDETECTED, and the expectation is CHECKED.
-# The sabotage is real and verified applied; this corpus cannot see it
-# yet. SAB_DOC_FIGURE above records the measurement and names exactly
-# what would have to exist for this row to close. If the matrix ever
-# reports NOW DETECTED here, some wave built that witness: re-measure,
-# then flip this to DETECTED -- do not delete the row.
-SAB_EXPECT=UNDETECTED
+# DETECTED since c53face81 (K196, 2026-12-22): that change counts each region's
+# save list before it builds it, and the compiler refuses a pattern whose list
+# holds another number ("a region's save list was counted as N slots and holds
+# M"). The catch is that refusal: no cell shows a wrong ANSWER, which is what
+# this row expected and SAB_DOC_FIGURE records as never measured.
+SAB_EXPECT=DETECTED
 SAB_HARNESS_TARGET="tests/recursion"
-SAB_DESC="W drops the three RUNG families (SPAN_LOW, REVDET, COUNTER), so a callee containing a quantifier called at two depths shares its rung state across activations -- counterk_design's own reason for making the counter TRAILED, with a second index"
-SAB_DOC_FIGURE="ARGUED, not measured (design 5.3b). counterk_design.md's OWN reason for making the counter a TRAILED slot rather than a local -- \"a body-internal frame from iteration 1 resumes reading a stale local\" -- is this argument with a second index. The detector is a callee containing an {n,m} loop called at two depths; WHICH RUNG that body gets is a compile-time choice this row cannot fix, so the cell is written against the LANDED rung selection and quantified.rxt is the population. || MEASURED UNDETECTED: corpus 0fail/346pass, recdiff 0fail/7pass, after the wave added TWO cells that allocate the family -- ^(?:(?<g>a{1,3}b(?&g)?)){0}(?&g)\\$ (legend: RX_SLOT_SPAN_LOW0, no guard) and the EMPTY_GUARD cell above, both re-entered at two depths. ARGUED and still argued; counterk_design.md's own reason for making the counter TRAILED rather than a local is this argument with a second index, and it remains reasoning rather than a cell. Same disposition as S151."
+SAB_DESC="the compiler refuses its own save list, one family short of its count: W drops the three RUNG families (SPAN_LOW, REVDET, COUNTER). No wrong answer is held by any check. As designed, before the count: a callee containing a quantifier called at two depths shares its rung state across activations -- counterk_design's own reason for making the counter TRAILED, with a second index"
+SAB_DOC_FIGURE="MEASURED DETECTED 2026-12-23: corpus 88fail/2181pass, recdiff 53fail/10pass, the clean tree green on both; the failures are the compiler's own save-list refusal. Before c53face81: ARGUED, not measured (design 5.3b). counterk_design.md's OWN reason for making the counter a TRAILED slot rather than a local -- \"a body-internal frame from iteration 1 resumes reading a stale local\" -- is this argument with a second index. The detector is a callee containing an {n,m} loop called at two depths; WHICH RUNG that body gets is a compile-time choice this row cannot fix, so the cell is written against the LANDED rung selection and quantified.rxt is the population. || MEASURED UNDETECTED: corpus 0fail/346pass, recdiff 0fail/7pass, after the wave added TWO cells that allocate the family -- ^(?:(?<g>a{1,3}b(?&g)?)){0}(?&g)\\$ (legend: RX_SLOT_SPAN_LOW0, no guard) and the EMPTY_GUARD cell above, both re-entered at two depths. ARGUED and still argued; counterk_design.md's own reason for making the counter TRAILED rather than a local is this argument with a second index, and it remains reasoning rather than a cell. Same disposition as S151."
 #
 # RE-AIMED 2026-09-18 (lane w2a, [REVW.2] wave 2 step P3). This text used to
 # sit inside `pcrec_emit_vm`; EP2's P3 lifted the whole `W` save-set build into

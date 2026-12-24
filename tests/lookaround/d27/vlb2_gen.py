@@ -735,7 +735,7 @@ def main():
     out.append('# D27 spec-first cells, lane vlbd27, from docs/design/vlb_d27_extract.md (rev 5.4 cut).')
     out.append('# `perr N` pins the promised pattern OFFSET (rxt_format.md 1.5 para 6). The refusal SHAPE is a `# tag shape=` note')
     out.append('# (wording is not pinned, D26) and the TSV (vlb2_oracle.tsv) states both; vlb2_gen.py re-checks them against a build')
-    out.append('# (the "today" column). A latent cell keeps a bare `perr`: its promise is for the day the construct is built.')
+    out.append('# (the "today" column). A latent cell, and one where libpcre2 does not refuse at that offset, keeps a bare `perr`.')
     out.append('description stage-2 lookbehind references: refusal cells (D27, blinded author)')
     out.append('tag suite=vlb-stage2, author=d27-blinded')
     out.append('')
@@ -780,7 +780,7 @@ def main():
         out.append('pattern ' + pat if pe_ascii else 'pattern-esc "%s"' % esc_subj(pat))
         out.append('features all')
         if cell['enc'] == 'utf8': out.append('encoding utf8')
-        pin = off is not None and not cell['latent']
+        pin = off is not None and not cell['latent'] and p2.code is None and p2.off == off
         out.append('perr %d' % off if pin else 'perr')
         tg = ['shape=%s' % cell['shape']]
         if off is not None and not pin: tg.append('offset=%d' % off)

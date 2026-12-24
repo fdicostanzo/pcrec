@@ -101,7 +101,10 @@ plant_edits() {
 }
 # tracked_files: THE COPY'S FILE SET, NUL-separated: the tree's tracked files, the set
 # build_copy copies and --plant-check admits (one function, both modes: review r94 CA-1)
-tracked_files() { (cd "$ROOT" && git ls-files -z); }
+# through the one lister (K225: `git ls-files` lists nothing in a tree with no .git);
+# floor 100: the plant pass's self-test copies hold about 300 files
+. "$ROOT/tests/lib/list_files.sh"
+tracked_files() { list_files "$ROOT" 100 . | tr '\n' '\0'; }
 # PLANT_TWINS: the PLANTS ids that are the same plant as a tests/mech/sabotages row of
 # that id (none here); any other shared id is a collision. The plant pass holds both.
 PLANT_TWINS=""

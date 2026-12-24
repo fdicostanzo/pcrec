@@ -581,15 +581,13 @@ fi
 # population and every bucket are pinned EXACTLY (K35): a bucket that moved
 # is a decision. `pcre2only` is the four LATENT rows (modules `branch-reset`
 # and `verbs`), `pcre2bug` the two DEFINE-in-a-lookbehind cells (§0 G1).
-# K168 (lane lbcount, 2026-12-23): 12 cells of which lookbehinds count, 472 ->
-# 484 and 255 -> 267; their generated family is lb_count_check.py (opt-in).
-VLB_ACC_EXPECT="vlb_accept: total=484 both=267 divergent=35 pcre2only=4 bad=0"
-VLB_ACC_EXPECT2="vlb_accept2: lb=267 ceil0=3 zc=17 budget=1 pcre2bug=2 refuse=bound:45,callout:2,cap:6,ceiling:11,dup:8,reentry:31,resolve:6,s1:46"
+VLB_ACC_EXPECT="vlb_accept: total=472 both=255 divergent=35 pcre2only=4 bad=0"
+VLB_ACC_EXPECT2="vlb_accept2: lb=255 ceil0=3 zc=17 budget=1 pcre2bug=2 refuse=bound:45,callout:2,cap:6,ceiling:11,dup:8,reentry:31,resolve:6,s1:46"
 "$TIMEOUT_BIN" 1800 python3 "$SCRIPT_DIR/vlb_accept.py" "$PCREC" > "$WORKDIR/vlb_acc" 2>&1
 vlb_acc_last="$(tail -2 "$WORKDIR/vlb_acc" | head -1)"
 vlb_acc_last2="$(tail -1 "$WORKDIR/vlb_acc")"
 if [ "$vlb_acc_last" = "$VLB_ACC_EXPECT" ] && [ "$vlb_acc_last2" = "$VLB_ACC_EXPECT2" ]; then
-    ok "§6 the accept set: 484 cells, pcrec's accepts inside libpcre2's (35 zero-width-repeat cells, 3 \`{0}\`-ceiling cells, 17 \`{0}\`-width cells and the k = 2001 chain the stated divergences; 4 latent rows libpcre2 alone accepts until modules branch-reset/verbs; 2 DEFINE-in-a-lookbehind cells pcrec refuses, §0 G1), on all 267 shared accepts pcrec's 'width LO..HI' judgment equals libpcre2's refusal at max_varlookbehind = 0 and rx_VALID_LB equals PCRE2_INFO_MAXLOOKBEHIND"
+    ok "§6 the accept set: 472 cells, pcrec's accepts inside libpcre2's (35 zero-width-repeat cells, 3 \`{0}\`-ceiling cells, 17 \`{0}\`-width cells and the k = 2001 chain the stated divergences; 4 latent rows libpcre2 alone accepts until modules branch-reset/verbs; 2 DEFINE-in-a-lookbehind cells pcrec refuses, §0 G1), on all 255 shared accepts pcrec's 'width LO..HI' judgment equals libpcre2's refusal at max_varlookbehind = 0 and rx_VALID_LB equals PCRE2_INFO_MAXLOOKBEHIND"
 else
     bad "§6 the accept set: '$vlb_acc_last' / '$vlb_acc_last2', not '$VLB_ACC_EXPECT' / '$VLB_ACC_EXPECT2'"
     head -10 "$WORKDIR/vlb_acc" >&2

@@ -2168,6 +2168,10 @@ if [ "$region_lines" -lt 100 ]; then
     fail "arm pin: the region between the markers is only $region_lines lines.
   Either a marker was deleted or they were reordered. A pin over an empty
   or truncated region hashes nothing and would pass forever."
+elif [ -n "${MECH_PLANT_TREE:-}" ] && [ ! -e "$ROOT_DIR/.git" ]; then
+    # a hash is red for ANY edit of the region, so a sabotage row that edits it
+    # read DETECTED here whatever its plant did (r314 F5; S5251, an inert plant)
+    echo "SKIP: arm pin: not compared in a sabotage-matrix tree, whose plant may be the edit" >&2
 elif [ "$got_hash" = "$ARM_PIN" ]; then
     pass "arm pin: run.sh's pinned arm region ($region_lines lines) is unchanged"
 else
@@ -2639,6 +2643,26 @@ else
   three-leg differential compares and the TOKEN is what an author acts
   on; a refusal carrying neither is a refusal nobody can use:
   $uk_out"
+fi
+
+# [K145] `oracle none` is python's counted skip: the block's pattern is never
+# run. The control is the same file without those lines, which must still be
+# running after 3 s; a witness python answers quickly would prove nothing.
+ON="$FIXRUN/oracle_none_hang.rxt"
+on_out="$("$TIMEOUT_BIN" 30 python3 "$VERIFY" "$ON" 2>&1)"; on_rc=$?
+if [ "$on_rc" -eq 0 ] && printf '%s\n' "$on_out" | grep -q '^PASS=1 FAIL=0$' &&
+   printf '%s\n' "$on_out" | grep -q '^SKIP=2 .*oracle-none=2 '; then
+    pass "K145: verify_rxt.py skips both 'oracle none' blocks, counted, and verifies the third"
+else
+    fail "K145: verify_rxt.py on an 'oracle none' file: rc=$on_rc (124 = it ran the pattern):
+$on_out"
+fi
+grep -v '^oracle none' "$ON" > "$WORKDIR/on_control.rxt"
+"$TIMEOUT_BIN" 3 python3 "$VERIFY" "$WORKDIR/on_control.rxt" > /dev/null 2>&1; on_crc=$?
+if [ "$on_crc" -eq 124 ]; then
+    pass "K145 control: without the 'oracle none' lines python re does not finish the same file"
+else
+    fail "K145 control: the witness finished (rc=$on_crc) without its 'oracle none' lines, so it no longer proves the skip"
 fi
 
 # verify_rxt refuses a HEAD-BEARING file by name rather than mis-parsing

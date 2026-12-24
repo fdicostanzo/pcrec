@@ -15,7 +15,6 @@
 # is `rx_VALID_LB 3` today (libpcre2 PCRE2_INFO_MAXLOOKBEHIND 3); under the
 # plant LB stays 0. The detector is tests/utfcheck's LB table, which holds the
 # cell since U1 (gen_cases.py).
-# lbcount (K168, 2026-12-23): re-anchored; the raise is `lj_count`, same place, same plant.
 SAB_ID='S3687-deferred-lb-raise-skipped'
 SAB_FILE='src/parse/mod_lookaround.c'
 SAB_SUITES='utfcheck'
@@ -25,5 +24,5 @@ SAB_REACH='"$PCREC" -p rx -e utf8 -futf-check --features all -o "$REACH_TMP/o.c"
 SAB_REACH_EXPECT='REACH-DEFERRED-LB3'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='                lj_count(j, x);'
-SAB_AFTER='                if (!j->tab) lj_count(j, x);   /* SABOTAGE S3687: the deferred raise skipped */'
+SAB_BEFORE='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));'
+SAB_AFTER='                if (!j->tab) pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));   /* SABOTAGE S3687: the deferred raise skipped */'

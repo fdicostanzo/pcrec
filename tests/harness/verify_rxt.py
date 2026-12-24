@@ -4,6 +4,8 @@ oracle, decisions.md D4). Usage: verify_rxt.py [files-or-dirs...]; default is
 <repo>/tests/base. A comment line `# pcre2-only` immediately before a
 `pattern` line skips python verification for that block (used where python re
 diverges from real PCRE, e.g. quantified anchors — see docs/testing.md).
+A block's `oracle none <reason>` line does the same, wherever it sits in the
+block: the pattern is never compiled or run (counted `oracle-none`).
 
 [M4.5a] `g <slot> <start> <end>` / `gp <slot> <start> <end>` capture-group
 expectation lines (attached to the most recent `m`/`ms` case) are checked
@@ -1489,7 +1491,7 @@ def run_supervised(files, timeout, min_files, allow_timeouts=0):
     actually checks."""
     import subprocess
 
-    SKIP_KEYS = ('pcre2-only', 'giveup', 'composed', 'no-python-expression',
+    SKIP_KEYS = ('pcre2-only', 'oracle-none', 'giveup', 'composed', 'no-python-expression',
                  'perr-python-accepts', 'own-oracle', 'under-convention')
     tot_pass = tot_fail = tot_skip = tot_info = tot_storeuncovered = 0
     tot_reason = {k: 0 for k in SKIP_KEYS}
@@ -1692,6 +1694,7 @@ def main():
     # while another moves the other way would otherwise cancel.
     total_skip = 0
     total_skip_pcre2_only = 0
+    total_skip_oracle_none = 0
     total_skip_giveup = 0
     total_skip_composed = 0
     total_skip_no_python = 0
@@ -1731,8 +1734,20 @@ def main():
         # rather than accumulated as blocks go by: a `name` may be
         # declared on a block AFTER the one that references it.
         file_has_name = any(k == 'name' for _, k, _ in entries)
+        # [K145] a block carrying `oracle none <reason>` is not judgeable here:
+        # its pattern is never compiled or run by `re` (one such pattern
+        # backtracks 2^37 ways). Read over the WHOLE block first, since the
+        # line may follow the case lines it covers.
+        oracle_none_blocks = set()
+        opener = None
+        for lineno, kind, data in entries:
+            if kind == 'pattern':
+                opener = lineno
+            elif kind == 'oracle' and data.split(None, 1)[0] == 'none':
+                oracle_none_blocks.add(opener)
         cur_pattern = None
         cur_pattern_lineno = None
+        cur_oracle_none = False
         compiled = None
         compile_error = None
         m_count = n_count = ms_count = ns_count = perr_count = 0
@@ -1747,6 +1762,7 @@ def main():
         last_case_pos = None
         skipped = 0
         skipped_pcre2_only = 0
+        skipped_oracle_none = 0
         skipped_giveup = 0
         skipped_composed = 0
         skipped_no_python = 0
@@ -1792,7 +1808,8 @@ def main():
                 last_case_pos = None
                 cur_composed_skip = (file_has_name and
                                      has_by_name_reference(cur_pattern))
-                if not cur_skip and not cur_composed_skip:
+                cur_oracle_none = lineno in oracle_none_blocks
+                if not (cur_skip or cur_composed_skip or cur_oracle_none):
                     try:
                         compiled = re.compile(cur_pattern)
                     except re.error as e:
@@ -1866,7 +1883,7 @@ def main():
                     cur_skip = True
                     continue
                 cur_reflags = re.IGNORECASE | re.ASCII
-                if not cur_skip:
+                if not (cur_skip or cur_oracle_none):
                     compile_error = None
                     compiled = None
                     try:
@@ -1890,6 +1907,11 @@ def main():
                 # answer rather than an assumption.
                 skipped += 1
                 skipped_own_oracle += 1
+                continue
+
+            if cur_oracle_none:
+                skipped += 1
+                skipped_oracle_none += 1
                 continue
 
             if cur_skip:
@@ -2201,6 +2223,7 @@ def main():
         per_file_counts[fname] = (m_count, n_count, ms_count, ns_count, perr_count, g_count, gp_count, len(file_failures), len(file_info))
         total_skip += skipped
         total_skip_pcre2_only += skipped_pcre2_only
+        total_skip_oracle_none += skipped_oracle_none
         total_skip_giveup += skipped_giveup
         total_skip_composed += skipped_composed
         total_skip_no_python += skipped_no_python
@@ -2209,7 +2232,7 @@ def main():
         total_skip_under += skipped_under
         if skipped:
             print(f"  {fname}: {skipped} case(s) skipped, not python-verifiable "
-                  f"(pcre2-only {skipped_pcre2_only}, give-up {skipped_giveup}, "
+                  f"(pcre2-only {skipped_pcre2_only}, oracle-none {skipped_oracle_none}, give-up {skipped_giveup}, "
                   f"composed {skipped_composed}, no-python-expression "
                   f"{skipped_no_python}, perr-python-accepts "
                   f"{skipped_perr_accept}, own-oracle {skipped_own_oracle}, "
@@ -2272,6 +2295,7 @@ def main():
     # to catch.
     print(f"SKIP={total_skip} "
           f"(pcre2-only={total_skip_pcre2_only} "
+          f"oracle-none={total_skip_oracle_none} "
           f"giveup={total_skip_giveup} "
           f"composed={total_skip_composed} "
           f"no-python-expression={total_skip_no_python} "

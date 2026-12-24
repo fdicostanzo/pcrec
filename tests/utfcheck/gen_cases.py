@@ -36,8 +36,6 @@ LB_PATTERNS = [
     # [CHECKERS] U1 (checkers.md §2.1): a call in a lookbehind, whose
     # width is settled AFTER the call graph (the deferred raise, LB 3)
     "(?<=x(?&n))b(?<n>ab)",
-    # K168: the DEFINE-held lookbehind does not count (LB 1, not 3)
-    "(?<=a(?(DEFINE)(?<=bcd)))x",
 ]
 
 def unesc(s):

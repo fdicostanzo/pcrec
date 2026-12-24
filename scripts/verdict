@@ -102,8 +102,8 @@ nred=$(printf '%s\n' "$recs" | grep -c $'^R\t')
 ncomp=$(printf '%s\n' "$recs" | grep -c $'^C\t')
 [ -n "$rc_arg" ] && ncomp=$((ncomp + 1))
 rcred=0; [ -n "$rc_arg" ] && [ "$rc_arg" -ne 0 ] && rcred=1
-classes=$(printf '%s\n' "$recs" | awk -F'\t' '$1=="N" && match($2, /class=[A-Za-z0-9-]+/) {print substr($2, RSTART+6, RLENGTH-6)}' | sort -u | tr '\n' ' ')
-targets=$(printf '%s\n' "$recs" | awk -F'\t' '$1=="R" && match($2, /\*\*\* \[[^ ]*( [^ ]*)?\]/) {t=substr($2, RSTART+5, RLENGTH-6); sub(/^Makefile:[0-9]+: /, "", t); print t}' | sort -u | tr '\n' ' ')
+classes=$(printf '%s\n' "$recs" | awk -F'\t' '$1=="N" && match($2, /class=[A-Za-z0-9-]+/) {print substr($2, RSTART+6, RLENGTH-6)}' | LC_ALL=C sort -u | tr '\n' ' ')
+targets=$(printf '%s\n' "$recs" | awk -F'\t' '$1=="R" && match($2, /\*\*\* \[[^ ]*( [^ ]*)?\]/) {t=substr($2, RSTART+5, RLENGTH-6); sub(/^Makefile:[0-9]+: /, "", t); print t}' | LC_ALL=C sort -u | tr '\n' ' ')
 
 if [ "$nred" -gt 0 ] || [ "$rcred" = 1 ]; then
     v=RED; code=1
