@@ -1,0 +1,12 @@
+# 6520 patterns, byte 
+  489  row any-anchor               C same                 -
+   36  row any-anchor               C same                 split
+  578  row no fork                  C refused both         -
+  926  row no fork                  C same                 -
+ 4491  row no-anchor                C same                 -
+# 6520 patterns, utf8 
+  491  row any-anchor               C same                 -
+   37  row any-anchor               C same                 split
+  504  row no fork                  C refused both         -
+  932  row no fork                  C same                 -
+ 4556  row no-anchor                C same                 -
