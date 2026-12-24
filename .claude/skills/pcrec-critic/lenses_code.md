@@ -7,6 +7,8 @@ triggers it: brief the triggered ones; the rest are not in scope.
 
 - **ADV-1** As the author of an untrusted input, find every path from your bytes to code, a file read or a terminal escape that bypasses the gate, the test harness and tooling included as entry points. What can an ADMITTED input do to the rest of the output?
 - **ADV-2** For a clean-up tool ask who still READS the target, not only whether its writer is done (r320 F1, F3).
+- **ADV-3** A tool with a keep list or a hold: build the table PROTECTION x STAGE (list, citation, use, queue against judge, hold, purge, undo, each entry point) and probe every empty cell, the last stage above all (r323 F2, F3).
+- **ADV-4** Run every destructive command that takes a NAME with a removable bystander present (r323 F1).
 
 ## enumerators
 
@@ -137,6 +139,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-33** A planted-fault runner first shows the case green without the fault; else any red counts as "caught" (r320 F8).
 - **CHECK-34** An excuse or exemption that is counted needs a plant that hides in it, and a ceiling or a stated direction; a floor alone is no bar (r319 F3, F4, F8).
 - **CHECK-35** A differential that greps two outputs for a field counts its matches: empty equal to empty passes on nothing (r319 F13).
+- **CHECK-36** A stamp that a selection also reads is a selection input: probe a fix to its value on patterns where the ladder has a choice, not on the corpus alone (r322 F1). A check moved ahead of several reads counts every read it now covers (r322 F4).
 
 ## house rules
 

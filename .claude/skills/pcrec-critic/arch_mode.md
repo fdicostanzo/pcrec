@@ -35,6 +35,8 @@ Runs after the requirements are stable and BEFORE the design step; the design ro
 - **AGG-5** Before classing an array TEXT, grep its readers for a gating strcmp or loop: a by-name copy of another table's rows is a column home.
 - **AGG-6** The note calls two halves INDEPENDENT: run each half alone against every hazard listed for the other.
 - **AGG-7** "A contains B, so no choice is left" is a premise: probe it with B placed away from the shared edge.
+- **AGG-8** For each table row whose population the feature widens, list the rows it now outranks and probe one witness of each (r325 W1: a row placed first because it was alone on its population). For each SLOT inside an outranked row, list also what it skips (r327 X2).
+- **AGG-9** A ladder row that must undo an earlier row's effect is traced against every value that survives an attempt: setting a key is enough only if all of them can be unset (r327 X3).
 
 ## Lens: site-map completeness
 
@@ -56,6 +58,7 @@ Runs after the requirements are stable and BEFORE the design step; the design ro
 - **FIRST-3** Does each unit name the checks that bind the code it moves, and every generic writer of a shape it changes? Find binding checks by anchor LOCATION: `scripts/anchor_map.py FILE:FUNC...` over EVERY function the subject moves or splits, not only the note's ranges; its output goes in the kit. An identifier grep is a floor.
 - **FIRST-4** A row that MOVES A WALK between passes: list every pass in the window that rewrites or DELETES what the walk reads, and probe one witness each.
 - **FIRST-5** Build a throwaway PROTOTYPE of an answer-identical unit and sweep it: it settles identity, call order and separability at once. The brief grants it a compile budget and a worker count.
+- **FIRST-6** After the identity sweep, add a TOY row of the feature to the prototype and run the patterns the feature will take: identity cannot see a question asked in the wrong place (r325 W3, W4). For a split of a double-meaning field, quote each reader's question from its own text. The toy row asks every fact the note calls "known" at that place (r327 X1).
 
 ## Moves and splits
 

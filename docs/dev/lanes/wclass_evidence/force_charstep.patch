@@ -1,0 +1,16 @@
+--- a/src/ir/nfa.c
++++ b/src/ir/nfa.c
+@@ -1392,6 +1392,13 @@
+ /* [UCP] U3 `pcrec_island_node` (internal.h; ucp_design.md §2.3). */
+ bool pcrec_island_node(const Ctx *cx, const Ast *a)
+ {
++    /* SCRATCH TIMING BUILD, never merged: every wide class asks for the form. */
++    if (cx->opt->encoding == PCREC_ENC_UTF8) {
++        if (a->k == A_WCLASS) return true;
++        if (a->k == A_CLASS)
++            for (int i = 0; i < a->u.cls.n; i++)
++                if (a->u.cls.iv[i].hi > 0x7F) return true;
++    }
+     if (a->k != A_CTX) return false;
+     const PcrecEnc *e = pcrec_enc_by_id(cx->opt->encoding);
+     for (int i = 0; i < a->u.ctx.n; i++)
