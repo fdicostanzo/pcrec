@@ -473,6 +473,11 @@
 #     bounded-work run (lane trailgc3) and the corpus-wide cycle check. Its own arm
 #     because a compaction that stops reaching a loop moves no corpus answer
 #     at the stamped capacities the corpus uses. Registered before S1790.
+#   ceiling — added 2026-12-24 (K236, lane ceiling); runs
+#     tests/vm/run_subject_ceiling.sh: generated patterns at every subject
+#     length up to the stamped ceiling. Its own arm because a stamp that
+#     promises too much moves no answer, so no other suite runs an artifact at
+#     the length it promises. Registered before S5366.
 #   stmtwriter — added 2026-10-30 ([VMREC] (a), lane vmrec); runs
 #     tests/codegen/run_stmt_writer.sh: the static scan that the VM body
 #     buffer has one writer (src/gen/vm_stmt.c). Its own arm because the
@@ -4353,6 +4358,15 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/trailcompact.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/trailcompact.log" | grep -oE '[0-9]+')"
                 score_arm "$work/trailcompact.log" "$f" "trailcompact:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            ceiling)
+                # [K236] tests/vm/run_subject_ceiling.sh -- see the vocabulary
+                # entry above.
+                PCREC="$pcrec" CC="$CC" TMPDIR="$work" \
+                    "${ARMT[@]}" bash "$tree/tests/vm/run_subject_ceiling.sh" > "$work/ceiling.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/ceiling.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/ceiling.log" | grep -oE '[0-9]+')"
+                score_arm "$work/ceiling.log" "$f" "ceiling:${f:-ERR}fail/${p:-?}pass"
                 ;;
             skippins)
                 # tests/codegen/run_skip_pins.sh -- see the vocabulary entry above.

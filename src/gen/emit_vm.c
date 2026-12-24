@@ -849,6 +849,12 @@ typedef struct {
                            * target's is NULL until a site is emitted */
     int      *rgn_nw;     /* |W(i)| */
     Cost     *rgn_cost;   /* region i's own cost, memoised (§5.7) */
+    /* How `vm_cost`'s hold fields are being priced (`vm_plan_ceiling`): for a
+     * subject of `hold_len` bytes, a bounded repeat's iterations counted whole
+     * or per byte; `hold_reads_len` is set where the length was read. */
+    long long hold_len;
+    bool      hold_whole;
+    bool      hold_reads_len;
     /* class bitmap pool, deduplicated; `clsch[ci]` is class ci's `--tune`
      * class-form choice (clskit.c `ROWS`), taken when it is interned */
     uint8_t (*cls)[32];
@@ -2409,16 +2415,25 @@ typedef struct {
  * declared here because `vm_count_slots` below must ask the SAME question. */
 static bool vm_isl_build(Vm *v, VmIsl *t, const Ast *a);
 
+/* What one array (the frames, or the trail) can hold at once, as a line in the
+ * bytes a node has consumed: after `k` bytes a finished node has left at most
+ * `empty + per * k` entries, and while it ran at most `peak` more were live.
+ * `empty` is what NO byte pays for: an iteration that matched empty, a
+ * capture's writes, a lookaround's whole body. `first` is what the node's own
+ * first byte can cost, at most `per`: a loop's iteration adds its price to that
+ * byte alone, not to every byte inside it. K236. */
+typedef struct {
+    long long empty, peak, per, first;
+} Hold;
+
 struct Cost {
     long long frames, trail;  /* max simultaneously live (bounded part) */
     long long pf, pt;         /* per-ITERATION frames/trail of the outermost
-                               * growing quantifier — the divisor the stamped
-                               * ceiling is computed from. Read as per-byte,
-                               * which is the conservative direction: an
-                               * iteration consumes at least one byte unless the
-                               * body is nullable, and a nullable body's loop is
-                               * stopped by the empty-iteration guard after one
-                               * such iteration (S3.3). */
+                               * growing quantifier, read as per byte: the
+                               * declared ceiling is never more than the
+                               * capacity over it. An iteration that consumes
+                               * nothing is `hf`/`ht`'s to count, not this
+                               * number's (`vm_plan_ceiling`). */
     bool      unbounded;      /* depth grows without a static bound */
     bool      growable;       /* depth grows WITH the subject at all — true for
                                * `unbounded`, and ALSO for a bounded repeat
@@ -2426,6 +2441,20 @@ struct Cost {
                                * same way and the distinction only decides
                                * whether the EXACT requirement is worth trying
                                * to honour. */
+    /* THE BOUND THE CEILING IS HELD TO (K236): what the node can really hold,
+     * frames and trail, whatever it consumes. */
+    Hold      hf, ht;
+    long long fixed;          /* bytes every match consumes that `per` pays for
+                               * and no growing loop can take: they pay for the
+                               * constant part */
+    bool      open;           /* something in it grows without leaving the
+                               * bytes that follow it (a linked call, a cut
+                               * group: the follow-min stops there) */
+    long long bytes;          /* least bytes consumed outside the calls of the
+                               * cycle being priced */
+    bool      recurs;         /* holds such a call, `before` such bytes at
+                               * least in front of it */
+    long long before;
 };
 
 static Cost vm_cost(Vm *v, const Ast *a, bool under_atomic);
@@ -2444,6 +2473,46 @@ static void cost_clamp(Cost *c)
     if (c->trail  > VM_COST_MOST) c->trail  = VM_COST_MOST;
     if (c->pf     > VM_COST_MOST) c->pf     = VM_COST_MOST;
     if (c->pt     > VM_COST_MOST) c->pt     = VM_COST_MOST;
+    long long *const more[] = { &c->hf.empty, &c->hf.peak, &c->hf.per,
+                                &c->hf.first, &c->ht.empty, &c->ht.peak,
+                                &c->ht.per, &c->ht.first,
+                                &c->fixed, &c->bytes, &c->before };
+    for (size_t i = 0; i < sizeof more / sizeof *more; i++)
+        if (*more[i] > VM_COST_MOST) *more[i] = VM_COST_MOST;
+}
+
+/* What two nodes that run one after the other hold: both leave their constant
+ * part, and each byte goes to one of them. The second can hold the first byte
+ * where the first can be `empty`. */
+static void hold_add(Hold *acc, Hold r, bool empty)
+{
+    if (empty && r.first > acc->first) acc->first = r.first;
+    acc->empty += r.empty;
+    acc->peak   = acc->peak > r.peak ? acc->peak : r.peak;
+    acc->per    = acc->per  > r.per  ? acc->per  : r.per;
+}
+
+/* What one of two nodes holds, whichever runs. */
+static void hold_max(Hold *acc, Hold r)
+{
+    acc->empty = acc->empty > r.empty ? acc->empty : r.empty;
+    acc->peak  = acc->peak  > r.peak  ? acc->peak  : r.peak;
+    acc->per   = acc->per   > r.per   ? acc->per   : r.per;
+    acc->first = acc->first > r.first ? acc->first : r.first;
+}
+
+/* A cut discards the frames the node left; they were live until then. */
+static void hold_cut(Hold *h)
+{
+    h->peak += h->empty;
+    h->empty = 0;
+}
+
+/* The follow-min stops at this node's edge, so a loop inside it can consume
+ * the bytes that what follows needs. */
+static void cost_open(Cost *c)
+{
+    c->open = c->open || c->hf.per > 0 || c->ht.per > 0;
 }
 
 /* Adds `r` into `*acc`, field by field -- the SUM a concatenation's cost
@@ -2458,6 +2527,14 @@ static void cost_add(Cost *acc, Cost r)
     acc->trail  += r.trail;
     acc->pf     += r.pf;
     acc->pt     += r.pt;
+    hold_add(&acc->hf, r.hf, acc->bytes == 0);
+    hold_add(&acc->ht, r.ht, acc->bytes == 0);
+    if (!acc->open) acc->fixed += r.fixed;
+    acc->open = acc->open || r.open;
+    if (r.recurs && (!acc->recurs || acc->bytes + r.before < acc->before))
+        acc->before = acc->bytes + r.before;
+    acc->recurs = acc->recurs || r.recurs;
+    acc->bytes += r.bytes;
     cost_clamp(acc);
     acc->unbounded = acc->unbounded || r.unbounded;
     acc->growable  = acc->growable  || r.growable;
@@ -2476,6 +2553,14 @@ static void cost_max(Cost *acc, Cost r)
     acc->trail  = acc->trail  > r.trail  ? acc->trail  : r.trail;
     acc->pf     = acc->pf     > r.pf     ? acc->pf     : r.pf;
     acc->pt     = acc->pt     > r.pt     ? acc->pt     : r.pt;
+    hold_max(&acc->hf, r.hf);
+    hold_max(&acc->ht, r.ht);
+    acc->fixed = acc->fixed < r.fixed ? acc->fixed : r.fixed;
+    acc->open  = acc->open || r.open;
+    if (r.recurs && (!acc->recurs || r.before < acc->before))
+        acc->before = r.before;
+    acc->recurs = acc->recurs || r.recurs;
+    acc->bytes  = acc->bytes < r.bytes ? acc->bytes : r.bytes;
     acc->unbounded = acc->unbounded || r.unbounded;
     acc->growable  = acc->growable  || r.growable;
 }
@@ -2528,6 +2613,70 @@ static int vm_lit_run(Vm *v, const Ast *const *el, int n, int j,
     return pcrec_lit_run(v->cx, el, n, j, out);
 }
 
+/* What a repeat's rung writes of its own, for `vm_hold_rep`. */
+typedef struct {
+    bool      cuts;     /* cut back to the loop's mark at every boundary */
+    bool      scan;     /* revdet: the scan leaves none of the body's frames */
+    long long once;     /* trail entries whatever the iterations */
+    long long each;     /* trail entries an iteration */
+} RepOwn;
+
+/* A loop over `body` whose iteration's first byte pays `step` more. */
+static Hold hold_loop(Hold body, long long empty, long long peak, long long step)
+{
+    const long long first = body.first + step;
+    return (Hold){ empty, body.peak + peak,
+                   body.per > first ? body.per : first, first };
+}
+
+/* Fills `c`'s hold fields for the repeat `a` over the body cost `b`: what the
+ * loop holds, split into what a byte pays for and what none does.
+ *
+ * AN ITERATION THAT CONSUMES pays with its first byte for the whole of its
+ * constant part. AN EMPTY ONE is paid by nothing, and there are as many as the
+ * count allows (`(?:(a)?){4000}`: 4000 on the empty subject), an unbounded
+ * tail's being one, since its guard ends the loop after it. So nested counts
+ * MULTIPLY here, through `b`'s own constant part.
+ *
+ * A bounded repeat's iterations may also be counted whole, whatever they
+ * consume. Which form is the smaller depends on the capacity, so a nullable
+ * body and a single iteration, where whole is never worse, take it always and
+ * the others take it as `hold_whole` says; `vm_plan_ceiling` asks both ways.
+ *
+ * THE ITERATION UNDER WAY that has consumed nothing yet is not one more: every
+ * rung tests, before it pushes, that a non-nullable body's least width is
+ * still left (`vm_mrl_test`), so the byte that pays is there. Without the
+ * tests (`v->mrl` off) it is one more, in `peak`. */
+static void vm_hold_rep(Vm *v, Cost *c, const Ast *a, const Cost *b, RepOwn own)
+{
+    const long long m = a->u.rep.rmin;
+    const bool ends  = a->u.rep.rmax >= 0;
+    const long long opt = ends ? a->u.rep.rmax - m : 1;
+    const bool null  = pcrec_nullable(a->l);
+    const bool whole = ends && (null || m + opt == 1 || v->hold_whole);
+    const long long step = (opt > 0) + b->hf.empty;
+    const long long note = own.each + b->ht.empty;
+
+    if (own.scan) {
+        c->hf = hold_loop(b->hf, c->frames - b->frames, b->hf.empty, 0);
+    } else if (own.cuts) {
+        const bool all = null || m <= 1 || v->hold_whole;
+        c->hf = hold_loop(b->hf, 0, (all ? m * b->hf.empty : 0) + (opt > 0 ? step : 0),
+                          all ? 0 : b->hf.empty);
+    } else {
+        c->hf = hold_loop(b->hf, whole || null ? m * b->hf.empty + opt * step : 0,
+                          v->mrl ? 0 : step, whole ? 0 : step);
+    }
+    c->ht = hold_loop(b->ht, own.once + (whole || null ? (m + opt) * note : 0),
+                      v->mrl ? 0 : note, whole ? 0 : note);
+
+    c->fixed  = c->hf.per > 0 || c->ht.per > 0 ? 0 : m * b->fixed;
+    c->open   = b->open;
+    c->bytes  = m * b->bytes;
+    c->recurs = b->recurs;
+    c->before = b->before;
+}
+
 /* Computes the frame/trail/step Cost of one `A_REP` quantifier -- the cost dispatcher's `A_REP` arm.
  *
  * [M6.4.2] `under_atomic` is threaded, never stored — see vm_cuts(). It is
@@ -2537,7 +2686,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
     const bool cuts = vm_cuts(a, under_atomic);
     int nc;
     const bool cursor = vm_cursor_applies(v->cx, a, &nc);
-    Cost c = { 0, 0, 0, 0, false, false };
+    Cost c = { 0 };
 
     if (a->u.rep.rmin == 0 && a->u.rep.rmax == 0) return c;
 
@@ -2580,6 +2729,13 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
         Cost body = vm_cost(v, a->l, false);
         const long long K = v->unroll_k;
         const long long mm = a->u.rep.rmin;
+        const long long opt = a->u.rep.rmax < 0 ? 0 : a->u.rep.rmax - mm;
+        /* The counter's own writes: an init per counted phase, and one a trip,
+         * the trips counted whole or one an iteration. */
+        const long long trips = (mm >= K ? mm / K : 0)
+                              + (opt >= K ? cuts ? opt : opt / K : 0);
+        RepOwn own = { cuts, false, (mm >= K) + (opt >= K), 0 };
+        if (v->hold_whole) own.once += trips; else own.each += trips > 0;
         if (a->u.rep.rmax < 0) {
             /* UNBOUNDED: only the mandatory prefix is the counter's, so this
              * is the frames rung's own unbounded arm plus the counter's trail
@@ -2594,7 +2750,17 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
             c.trail  = mm * body.trail + (mm >= K ? 1 + mm / K : 0);
             /* K128: a nullable body's last-mandatory-iteration guard write,
              * once per trip when the residue is empty (vm_counter_phase). */
-            if (pcrec_nullable(a->l)) c.trail += mm % K ? 1 : mm / K;
+            if (pcrec_nullable(a->l)) {
+                c.trail += mm % K ? 1 : mm / K;
+                own.once += mm % K ? 1 : mm / K;
+                own.each += 1;
+            }
+            own.cuts = false;    /* the tail is the frames star: cut at its exit */
+            vm_hold_rep(v, &c, a, &body, own);
+            if (cuts) {
+                hold_cut(&c.hf);
+                c.ht.empty += 1;                          /* the cut mark */
+            }
             return c;
         }
         const long long nn = a->u.rep.rmax - a->u.rep.rmin;
@@ -2638,6 +2804,8 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
             c.pt     = 1 + body.trail + body.pt;
             c.unbounded = body.unbounded;
             c.growable  = true;
+            own.once += 1;
+            vm_hold_rep(v, &c, a, &body, own);
             return c;
         }
         c.frames = mm * body.frames + nn * (1 + body.frames);
@@ -2657,6 +2825,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
         c.pt     = 1 + body.trail + body.pt;
         c.unbounded = body.unbounded;
         c.growable  = true;
+        vm_hold_rep(v, &c, a, &body, own);
         return c;
     }
 
@@ -2705,6 +2874,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
                 c.unbounded = body.unbounded || periter > 0;
             }
             c.growable = body.growable || c.unbounded || periter > 0;
+            vm_hold_rep(v, &c, a, &body, (RepOwn){ cuts, true, base, 0 });
         }
         return c;
     }
@@ -2726,6 +2896,9 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
          * silent cap, so the branch has to mirror the emitter exactly. */
         c.frames = cuts ? 0 : 1;
         c.trail  = (cuts ? 0 : 1) + (v->nocap ? 0 : 2 * nc);
+        c.hf.empty = c.frames;
+        c.ht.empty = c.trail;
+        c.fixed = c.bytes = a->u.rep.rmin * body.fixed;
         return c;
     }
 
@@ -2756,6 +2929,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
             c.unbounded = a->u.rep.rmax < 0 ? grows : body.unbounded;
             c.growable  = a->u.rep.rmax < 0 ? grows : (body.growable || c.pt > 0);
         }
+        vm_hold_rep(v, &c, a, &body, (RepOwn){ true, false, 1, 0 });
         return c;
     }
 
@@ -2770,6 +2944,9 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
         c.trail = (long long)a->u.rep.rmin * body.trail;
         /* K128: the last mandatory iteration's guard write (vm_star_lastg). */
         if (a->u.rep.rmin >= 1 && pcrec_nullable(a->l)) c.trail += 1;
+        vm_hold_rep(v, &c, a, &body,
+                    (RepOwn){ false, false, a->u.rep.rmin >= 1 && pcrec_nullable(a->l),
+                              pcrec_nullable(a->l) });
         return c;
     }
 
@@ -2793,6 +2970,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
     c.growable = true;
     c.pf = 1 + body.frames + body.pf;
     c.pt = body.trail + body.pt;
+    vm_hold_rep(v, &c, a, &body, (RepOwn){ 0 });
     return c;
 }
 
@@ -2818,8 +2996,8 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
  * this write is suppressed. */
 static Cost vm_cost_kreset(void)
 {
-    Cost c = { 0, 0, 0, 0, false, false };
-    c.trail = 1;
+    Cost c = { 0 };
+    c.trail = c.ht.empty = 1;
     return c;
 }
 
@@ -2838,7 +3016,11 @@ static PCREC_OWN_FRAME Cost vm_cost_cap(Vm *v, const Ast *a)
      * at the close. `vm_emit`'s A_CAP arm reads the same `vm_marked`
      * predicate, so the number the trail array is sized from and the
      * number of writes the artifact makes are one decision, not two. */
-    if (!v->nocap) c.trail += vm_marked(v, a->u.cap.no) ? 3 : 2;
+    if (!v->nocap) {
+        const int w = vm_marked(v, a->u.cap.no) ? 3 : 2;
+        c.trail    += w;
+        c.ht.empty += w;
+    }
     return c;
 }
 
@@ -2852,7 +3034,7 @@ static PCREC_OWN_FRAME Cost vm_cost_cap(Vm *v, const Ast *a)
  * spine is the same number. `cost_add` is the sum. */
 static PCREC_OWN_FRAME Cost vm_cost_cat(Vm *v, const Ast *a)
 {
-    Cost c = { 0, 0, 0, 0, false, false };
+    Cost c = { 0 };
     const Ast **el;
     int n = vm_cat_flatten(v->cx, a, &el);
     for (int j = 0; j < n; ) {
@@ -2860,7 +3042,12 @@ static PCREC_OWN_FRAME Cost vm_cost_cat(Vm *v, const Ast *a)
          * emits: no frame, no slot, no trail entry, which is each of its
          * bytes' own `A_CLASS` cost, once. */
         int len = vm_lit_run(v, el, n, j, NULL);
-        if (len) { j += len; continue; }
+        if (len) {
+            Cost run = { .fixed = len, .bytes = len };
+            cost_add(&c, run);
+            j += len;
+            continue;
+        }
         cost_add(&c, vm_cost(v, el[j], false));
         j++;
     }
@@ -2910,10 +3097,11 @@ static PCREC_OWN_FRAME int vm_cost_alt_island(Vm *v, const Ast *a)
  * emission does — see its header. */
 static PCREC_OWN_FRAME Cost vm_cost_alt(Vm *v, const Ast *a)
 {
-    Cost c = { 0, 0, 0, 0, false, false };
+    Cost c = { 0 };
     const int isl_frames = vm_cost_alt_island(v, a);
     if (isl_frames >= 0) {
-        c.frames = isl_frames;
+        c.frames = c.hf.empty = isl_frames;
+        c.fixed = c.bytes = pcrec_minw(a);
         return c;
     }
     const Ast **br;
@@ -2924,6 +3112,7 @@ static PCREC_OWN_FRAME Cost vm_cost_alt(Vm *v, const Ast *a)
         cost_max(&c, vm_cost(v, br[j], false));
         c.frames += 1;
     }
+    if (nbr > 1) c.hf.empty += 1;    /* one at a time: the next branch's */
     return c;
 }
 
@@ -2959,9 +3148,13 @@ static PCREC_OWN_FRAME Cost vm_cost_alt(Vm *v, const Ast *a)
  * reports it honestly either way. */
 static PCREC_OWN_FRAME Cost vm_cost_atomic(Vm *v, const Ast *a)
 {
-    if (vm_lifts(a)) return vm_cost(v, a->l, true);
-    Cost c = vm_cost(v, a->l, false);
+    const bool lifts = vm_lifts(a);
+    Cost c = vm_cost(v, a->l, lifts);
+    cost_open(&c);
+    if (lifts) return c;
     c.trail += 1;
+    c.ht.empty += 1;
+    hold_cut(&c.hf);
     return c;
 }
 
@@ -3033,6 +3226,25 @@ static PCREC_OWN_FRAME Cost vm_cost_atomic(Vm *v, const Ast *a)
 static PCREC_OWN_FRAME Cost vm_cost_look(Vm *v, const Ast *a)
 {
     Cost c = vm_cost(v, a->l, false);
+    /* THE BODY READS BYTES THE LOOKAROUND DOES NOT CONSUME, so all it can hold
+     * on a subject of `hold_len` bytes is constant here, and a loop around it
+     * pays that again at every iteration. The cut drops its frames, never its
+     * trail. A call back into the cycle from here re-reads bytes, and nothing
+     * bounds how often. */
+    if (c.unbounded && (c.hf.per > 0 || c.ht.per > 0)) v->hold_reads_len = true;
+    Hold *const h[] = { &c.hf, &c.ht };
+    const long long most[] = { c.frames, c.trail };
+    for (int i = 0; i < 2; i++) {
+        long long all = h[i]->empty + h[i]->peak
+                      + pcrec_sat_mul(h[i]->per, v->hold_len, VM_COST_MOST);
+        if (!c.unbounded && most[i] < all) all = most[i];
+        *h[i] = (Hold){ .empty = c.recurs ? VM_COST_MOST : all };
+    }
+    c.hf.empty += 1 + a->u.look.nbranch;
+    c.ht.empty += 2 + vm_lb_nvaries(a);
+    if (vm_look_needs_mark(a)) hold_cut(&c.hf);
+    c.fixed = c.bytes = 0;
+    c.open  = false;
     c.frames += 1 + a->u.look.nbranch;
     c.trail  += 2 + vm_lb_nvaries(a);
     return c;
@@ -3097,10 +3309,11 @@ static PCREC_OWN_FRAME Cost vm_cost_look(Vm *v, const Ast *a)
  * history. */
 static PCREC_OWN_FRAME Cost vm_cost_call(Vm *v, const Ast *a)
 {
-    Cost c = { 0, 0, 0, 0, false, false };
+    Cost c = { 0 };
     int idx = v->cg ? pcrec_callgraph_index(v->cg, a->u.call.target) : -1;
     if (idx < 0 || !v->rgn_cost) {
         c.frames += 1;
+        c.hf.empty = c.ht.empty = VM_COST_MOST;
         c.unbounded = c.growable = true;
         return c;
     }
@@ -3108,6 +3321,9 @@ static PCREC_OWN_FRAME Cost vm_cost_call(Vm *v, const Ast *a)
     if (a->u.call.link != CALL_SPLICE) c.frames += 1;
     c.trail  += 2LL * a->u.call.nsave;
     c.trail  += 2LL * pcrec_call_deliver(a).n;
+    c.hf.empty += a->u.call.link != CALL_SPLICE;
+    c.ht.empty += 2LL * a->u.call.nsave + 2LL * pcrec_call_deliver(a).n;
+    if (a->u.call.link != CALL_SPLICE) cost_open(&c);
     if (pcrec_callgraph_cyclic(v->cg, idx))
         c.unbounded = c.growable = true;
     return c;
@@ -3159,14 +3375,15 @@ static Cost vm_cost_node(Vm *v, const Ast *a, bool under_atomic)
      * site instead (§3.8), because that is per-SUBJECT work the fail label
      * never sees, which is exactly what that budget meters and not what
      * this analysis sizes. */
-    case A_CLASS: case A_EMPTY: case A_EOL:
+    case A_CLASS: return (Cost){ .fixed = 1, .bytes = 1 };
+    case A_EMPTY: case A_EOL:
     /* [VAR] ZERO analysis cost, `A_BREF`'s cell for `A_BREF`'s reason: the
      * compare's byte-by-byte work is charged against the WORK budget at the
      * emission site, which is per-SUBJECT work this analysis does not size. */
     case A_VAR:
     case A_CALLOUT:
     case A_CTX: case A_GSTART: case A_BREF: {
-        Cost c = { 0, 0, 0, 0, false, false };
+        Cost c = { 0 };
         return c;
     }
     case A_KRESET: return vm_cost_kreset();
@@ -3178,7 +3395,7 @@ static Cost vm_cost_node(Vm *v, const Ast *a, bool under_atomic)
      * `A_CLASS` costs — nothing — by the same `vm_wcls_bytes` answer
      * `vm_emit_node` reads. */
     case A_WCLASS:
-        if (!vm_wcls_bytes(v->cx, a)) { Cost c = { 0, 0, 0, 0, false, false }; return c; }
+        if (!vm_wcls_bytes(v->cx, a)) return (Cost){ .fixed = 1, .bytes = 1 };
         return vm_cost(v, a->l, under_atomic);
     case A_CAP:    return vm_cost_cap(v, a);
     case A_CAT:    return vm_cost_cat(v, a);
@@ -3189,7 +3406,7 @@ static Cost vm_cost_node(Vm *v, const Ast *a, bool under_atomic)
     case A_CALL:   return vm_cost_call(v, a);
     case A_BOOL:   vm_no_bool(v, a);
     }
-    Cost c = { 0, 0, 0, 0, false, false };
+    Cost c = { 0 };
     return c;
 }
 
@@ -8527,11 +8744,175 @@ static const int *vm_splice_w(Vm *v, int i)
     return v->rgn_w[i];
 }
 
-/* Memoises each subroutine target's own match Cost, so a caller never has to walk a callee to cost a call.
+/* A call from region `from` that can run before its activation has consumed a
+ * byte: the target, by its place in the cycle's member list. */
+typedef struct ZeroCall {
+    int                    to;
+    const struct ZeroCall *next;
+} ZeroCall;
+
+/* Lists the calls of one cycle that a match of `a` can reach with nothing
+ * consumed, onto `*out`, and answers whether `a` can end that way too. `pos`
+ * is each target's place in the cycle, -1 outside it. */
+static bool vm_zero_calls(Vm *v, const Ast *a, const int *pos,
+                          const ZeroCall **out)
+{
+    switch (a->k) {
+    case A_CLASS: case A_WCLASS:
+        return false;
+    case A_EMPTY: case A_EOL: case A_VAR: case A_CALLOUT: case A_CTX:
+    case A_GSTART: case A_BREF: case A_KRESET:
+        return true;
+    case A_CAP: case A_ATOMIC:
+        return vm_zero_calls(v, a->l, pos, out);
+    case A_LOOK:
+        (void)vm_zero_calls(v, a->l, pos, out);
+        return true;
+    case A_REP:
+        if (a->u.rep.rmax == 0) return true;
+        return vm_zero_calls(v, a->l, pos, out) || a->u.rep.rmin == 0;
+    case A_CAT: {
+        const Ast **el;
+        const int n = vm_cat_flatten(v->cx, a, &el);
+        for (int j = 0; j < n; j++)
+            if (!vm_zero_calls(v, el[j], pos, out)) return false;
+        return true;
+    }
+    case A_ALT: {
+        const Ast **br;
+        const int n = vm_alt_flatten(v->cx, a, &br);
+        bool any = false;
+        for (int j = 0; j < n; j++)
+            if (vm_zero_calls(v, br[j], pos, out)) any = true;
+        return any;
+    }
+    case A_CALL: {
+        const int to = pos[pcrec_callgraph_index(v->cg, a->u.call.target)];
+        if (to >= 0) {
+            ZeroCall *z = pcrec_arena_alloc(&v->cx->arena, sizeof *z);
+            *z = (ZeroCall){ to, *out };
+            *out = z;
+        }
+        return !a->u.call.nonnullable;
+    }
+    case A_BOOL: vm_no_bool(v, a);
+    }
+    return true;
+}
+
+/* Orders the `n` members of a cycle so that each stands after every member it
+ * reaches with nothing consumed; false when there is no such order, which is a
+ * recursion that can go round without a byte. */
+static bool vm_zero_order(Vm *v, const ZeroCall *const *zero, int n, int *order)
+{
+    int *callers = pcrec_arena_alloc(&v->cx->arena, (size_t)n * sizeof *callers);
+    int at = n, done = n;
+    memset(callers, 0, (size_t)n * sizeof *callers);
+    for (int j = 0; j < n; j++)
+        for (const ZeroCall *z = zero[j]; z; z = z->next) callers[z->to]++;
+    for (int j = 0; j < n; j++) if (!callers[j]) order[--at] = j;
+    while (done > at)
+        for (const ZeroCall *z = zero[order[--done]]; z; z = z->next)
+            if (!--callers[z->to]) order[--at] = z->to;
+    return at == 0;
+}
+
+/* The price of one array over a cycle, gathered member by member. */
+typedef struct {
+    long long byte;     /* most entries an activation puts on one of its bytes */
+    long long loop;     /* ... and its loops' iterations put on theirs */
+    long long stand;    /* most the activations that share one position hold */
+} CyclePrice;
+
+/* Prices the `n` targets `mem` of one cycle: `v->rgn_cost` for each.
  *
- * [EP2-P4] THE REGIONS' OWN COSTS, memoised so `vm_cost`'s `A_CALL` arm never
- * has to walk a callee — which for a recursive one is design §4.4's
- * non-terminating descent.
+ * WHAT PAYS FOR AN ACTIVATION. Its constant part (`all`) is spent once. If it
+ * consumes `lead` bytes of its own before its first call back into the cycle,
+ * those bytes are in no other activation, so they pay: while a call is live
+ * the activation has not closed (`shut` entries less) and has at least `lead`
+ * bytes, and when it is done it has at least `own`. If it can call back with
+ * no byte of its own, its first byte pays, and it shares that byte with the
+ * activations it stands on at one position, each a different member
+ * (`vm_zero_order`), so their prices add along that chain. A loop's iteration
+ * is paid by its first byte, which can also be an activation's. An activation that matched EMPTY is
+ * the constant part of the call that made it.
+ *
+ * Where members can call round with no byte consumed there is no price: every
+ * number stands at VM_COST_MOST and the ceiling at 1. So too a call back from
+ * inside a lookaround (`vm_cost_look`). */
+static void vm_cycle_costs(Vm *v, const int *mem, int n, int *pos)
+{
+    Arena *ar = &v->cx->arena;
+    const ZeroCall **zero = pcrec_arena_alloc(ar, (size_t)n * sizeof *zero);
+    bool *null = pcrec_arena_alloc(ar, (size_t)n * sizeof *null);
+    int *order = pcrec_arena_alloc(ar, (size_t)n * sizeof *order);
+    long long (*sum)[2][2] = pcrec_arena_alloc(ar, (size_t)n * sizeof *sum);
+    CyclePrice price[2] = { { 0 } };
+
+    for (int j = 0; j < n; j++) {
+        pos[mem[j]] = j;
+        v->rgn_cost[mem[j]] = (Cost){ .unbounded = true, .growable = true,
+                                      .open = true, .recurs = true };
+    }
+    for (int j = 0; j < n; j++) {
+        zero[j] = NULL;
+        null[j] = vm_zero_calls(v, pcrec_callgraph_body(v->cg, mem[j]), pos, &zero[j]);
+    }
+    const bool ends = vm_zero_order(v, zero, n, order);
+    for (int k = 0; ends && k < n; k++) {      /* what an empty match leaves */
+        const int j = order[k];
+        if (!null[j]) continue;
+        const Cost c = vm_cost(v, pcrec_callgraph_body(v->cg, mem[j]), false);
+        v->rgn_cost[mem[j]].hf.empty = c.hf.empty;
+        v->rgn_cost[mem[j]].ht.empty = c.ht.empty;
+    }
+    for (int k = 0; ends && k < n; k++) {
+        const int j = order[k];
+        const Ast *body = pcrec_callgraph_body(v->cg, mem[j]);
+        const Cost c = vm_cost(v, body, false);
+        const long long lead = c.recurs ? c.before : 1;
+        const long long own  = c.bytes > 0 ? c.bytes : 1;
+        const long long close = body->k != A_CAP ? 0
+                              : vm_marked(v, body->u.cap.no) ? 2 : 1;
+        for (int r = 0; r < 2; r++) {
+            const Hold h = r ? c.ht : c.hf;
+            const long long shut = r ? v->rgn_nw[mem[j]] + close : 0;
+            const long long all = h.empty + h.peak;
+            long long byte = 0, stand = 0;
+            for (const ZeroCall *z = zero[j]; z; z = z->next) {
+                if (sum[z->to][r][0] > byte)  byte  = sum[z->to][r][0];
+                if (sum[z->to][r][1] > stand) stand = sum[z->to][r][1];
+            }
+            if (lead > 0) {
+                const long long live = (all - shut + lead - 1) / lead;
+                const long long over = (all + own - 1) / own;
+                byte = live > over ? live : over;
+            } else
+                byte += all;
+            byte  = pcrec_sat_add(byte, h.first, VM_COST_MOST);
+            stand = pcrec_sat_add(stand, all, VM_COST_MOST);
+            sum[j][r][0] = byte;
+            sum[j][r][1] = stand;
+            if (byte  > price[r].byte)  price[r].byte  = byte;
+            if (h.per > price[r].loop)  price[r].loop  = h.per;
+            if (stand > price[r].stand) price[r].stand = stand;
+        }
+    }
+    for (int j = 0; j < n; j++) {
+        Cost *c = &v->rgn_cost[mem[j]];
+        c->recurs = false;
+        c->hf.peak = ends ? price[0].stand : VM_COST_MOST;
+        c->ht.peak = ends ? price[1].stand : VM_COST_MOST;
+        c->hf.per   = price[0].byte + price[0].loop;
+        c->ht.per   = price[1].byte + price[1].loop;
+        c->hf.first = sum[j][0][0];
+        c->ht.first = sum[j][1][0];
+        cost_clamp(c);
+        pos[mem[j]] = -1;
+    }
+}
+
+/* Fills the per-region cost memo every `A_CALL` arm of `vm_cost` reads.
  *
  * PRODUCES: `v->rgn_cost[i]` for every target.
  * READS: `v->cg`, `v->nregion`, and — through `vm_cost` — everything the
@@ -8542,26 +8923,86 @@ static const int *vm_splice_w(Vm *v, int i)
  *
  * A CYCLIC TARGET IS `unbounded`: a recursion's depth is data-dependent by
  * nature, so P12's honest-ceiling machinery is reused rather than a number
- * invented. Everything else is a finite DAG evaluation, one pass in the call
- * graph's callees-first order. */
+ * invented, and the cycle is priced as one (`vm_cycle_costs`). Everything else
+ * is a finite DAG evaluation, one pass in the call graph's callees-first
+ * order, in which a cycle's targets are consecutive. */
 static void vm_memo_region_costs(Vm *v)
 {
+    int *pos = pcrec_arena_alloc(&v->cx->arena, (size_t)v->nregion * sizeof *pos);
+    for (int i = 0; i < v->nregion; i++) pos[i] = -1;
     for (int k = 0; k < v->nregion; k++) {
         const int i = pcrec_callgraph_order(v->cg, k);
-        v->rgn_cost[i] = pcrec_callgraph_cyclic(v->cg, i)
-            ? (Cost){ 0, 0, 0, 0, true, true }
-            : vm_cost(v, pcrec_callgraph_body(v->cg, i), false);
+        if (pcrec_callgraph_cyclic(v->cg, i)) {
+            int n;
+            const int *mem = pcrec_callgraph_cycle(v->cg, i, &n);
+            vm_cycle_costs(v, mem, n, pos);
+            k += n - 1;
+        } else
+            v->rgn_cost[i] = vm_cost(v, pcrec_callgraph_body(v->cg, i), false);
     }
 }
 
 /* How many subject bytes a capacity affords when each byte costs `per`
- * frames, at least 1. Zero `per` answers 0, which the caller reads as "this
- * arm imposes no ceiling"; a capacity of less than one byte's cost is a
- * limit, so it answers 1 and never that 0 (K209). */
+ * frames: 0 where it does not hold one byte's cost, LLONG_MAX where no byte
+ * costs anything, so the smaller of two arrays is the limit (K209). */
 static long long vm_ceiling(long long cap, long long per)
 {
-    if (per <= 0) return 0;
-    return cap < per ? 1 : cap / per;
+    return per <= 0 ? LLONG_MAX : cap / per;
+}
+
+/* The longest subject whose need, `h` over the whole pattern `c`, a capacity of
+ * `cap` entries covers, at least 1; LLONG_MAX where no byte adds to it. The
+ * constant part comes off first. The pattern's `fixed` bytes no loop can take
+ * are not paid for at `per`, which only the prune tests make sure of. */
+static long long vm_hold_reach(const Vm *v, const Cost *c, Hold h, long long cap)
+{
+    const long long left = cap - h.empty - h.peak;
+    if (left < 0) return 1;
+    if (h.per == 0) return LLONG_MAX;
+    const long long n = left / h.per + (v->mrl ? c->fixed : 0);
+    return n < 1 ? 1 : n;
+}
+
+/* The longest subject both arrays are sure to be enough for, priced for a
+ * subject of `len` bytes: right where the answer is at least `len`. A bounded
+ * repeat has two sound prices (`vm_hold_rep`), so the better total counts. */
+static long long vm_held(Vm *v, const Ast *root, long long len,
+                         long long frames, long long trail)
+{
+    long long best = 1;
+    v->hold_len = len;
+    for (int whole = 0; whole < 2; whole++) {
+        v->hold_whole = whole;
+        if (v->has_calls) vm_memo_region_costs(v);
+        const Cost c = vm_cost(v, root, false);
+        const long long f = vm_hold_reach(v, &c, c.hf, frames);
+        const long long t = vm_hold_reach(v, &c, c.ht, trail);
+        const long long n = f < t ? f : t;
+        if (n > best) best = n;
+    }
+    return best;
+}
+
+/* The ceiling an artifact that has a limit declares, at least 1: `most`, the
+ * per-byte figure, lowered to what the arrays really hold on a subject that
+ * long (K236) and never raised. No figure at all (LLONG_MAX: the need is over
+ * the capacity and does not grow with the subject) declares the least. Only a lookaround whose body
+ * grows makes the price depend on the subject's length; the price then only
+ * rises with it, so the longest length it covers is found by halving. */
+static long long vm_plan_ceiling(Vm *v, const Ast *root, long long most,
+                                 long long frames, long long trail)
+{
+    long long lo, hi = most;
+    if (most < 2 || most == LLONG_MAX) return 1;
+    v->hold_reads_len = false;
+    lo = vm_held(v, root, most, frames, trail);
+    if (lo >= most) return most;
+    if (!v->hold_reads_len) return lo;
+    while (hi - lo > 1) {
+        const long long mid = lo + (hi - lo) / 2;
+        if (vm_held(v, root, mid, frames, trail) >= mid) lo = mid; else hi = mid;
+    }
+    return lo;
 }
 
 /* What the capacity policy decides, in one value — §2.5's two capacities, the
@@ -8633,10 +9074,9 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
     fits = !cost.unbounded && cost.frames + 1 <= bt_frames
                            && cost.trail + 1 <= trail_frames;
     if (!fits) {
-        long long a = cost.growable ? vm_ceiling(bt_frames, cost.pf) : 0;
-        long long b = cost.growable ? vm_ceiling(trail_frames, cost.pt) : 0;
-        ceiling = (a && b) ? (a < b ? a : b) : (a ? a : b);
-        if (!ceiling) ceiling = 1;
+        long long a = cost.growable ? vm_ceiling(bt_frames, cost.pf) : LLONG_MAX;
+        long long b = cost.growable ? vm_ceiling(trail_frames, cost.pt) : LLONG_MAX;
+        ceiling = vm_plan_ceiling(v, root, a < b ? a : b, bt_frames, trail_frames);
     }
 
     long long budget = cx->opt->step_budget;

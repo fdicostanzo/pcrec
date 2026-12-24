@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""tests/vm/ceiling_check.py BIN DRIVER_C -- generated patterns held to their
+stamped `subject_ceiling` (K236).
+
+Patterns are drawn from a fixed seed: nullable and plain bodies under counted,
+open, lazy and possessive repeats, nested, with captures, recursion, lookarounds,
+atomic groups and references. Each is compiled for the VM with a SMALL capacity
+(`--backtrack-frames`), so the stamp is small and every length up to it is run,
+and on a share of them the test-only levers that take a rung away, so each
+rung's price is reached. tests/vm/ceiling_driver.c does the runs.
+
+The populations are held to floors (K35): artifacts that stamp more than 1,
+artifacts per shape, artifacts that really give up past the stamp (a check in
+which nothing can give up proves nothing), and answers compared.
+
+Env: CC, PROCS, CEIL_N (patterns), CEIL_SEED, CEIL_PAST (lengths past the
+stamp), CEIL_CFLAGS/CEIL_LIBS (libpcre2), CEIL_OUT (one TSV row a pattern)."""
+import os
+import random
+import re
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+BIN, DRIVER = sys.argv[1:3]
+CC = os.environ.get('CC', 'gcc')
+N = int(os.environ.get('CEIL_N', '1500'))
+SEED = int(os.environ.get('CEIL_SEED', '236'))
+PAST = os.environ.get('CEIL_PAST', '60')
+PROCS = int(os.environ.get('PROCS', '4'))
+TIMEOUT = os.environ.get('TIMEOUT_BIN', 'timeout')
+LIBS = os.environ.get('CEIL_LIBS', '')
+FULL = N >= 1500 and SEED == 236 and PAST != '0'
+BATCH = 25
+
+LEVERS = [[], [], [], ['--harness=no-revdet'], ['--harness=no-counter'],
+          ['--harness=no-possessify'], ['--harness=no-length-prune'],
+          ['--harness=no-revdet', '--harness=no-counter'], ['--unroll=1'],
+          ['--unroll=1', '--harness=no-revdet', '--harness=no-possessify']]
+
+
+class Gen:
+    def __init__(self, r):
+        self.r, self.groups = r, 0
+
+    def quant(self):
+        r = self.r
+        m = r.choice([0, 0, 0, 1, 1, 2, 3, 8, 9])
+        q = r.choice(['*', '*', '+', '+', '?', '{%d,}' % m, '{%d}' % (m or 2),
+                      '{%d,%d}' % (m, m + r.choice([1, 2, 5, 9, 20]))])
+        return q + r.choice(['', '', '', '?', '+'])
+
+    def atom(self, d):
+        r = self.r
+        k = r.random()
+        if d <= 0 or k < .30:
+            return r.choice(['a', 'a', 'b', '[ab]', 'c', '\\b', 'ab'])
+        if k < .52:
+            self.groups += 1
+            return '(' + self.alt(d - 1) + ')'
+        if k < .74:
+            return '(?:' + self.alt(d - 1) + ')'
+        if k < .80:
+            return '(?>' + self.alt(d - 1) + ')'
+        if k < .87:
+            return r.choice(['(?=', '(?=', '(?!', '(*napla:']) + self.alt(d - 1) + ')'
+        if k < .89:
+            return r.choice(['(?<=a)', '(?<=a|bb)', '(?<!b)'])
+        if k < .97:
+            return '(?%s)' % r.choice(['R', 'CALL', 'CALL', 'CALL'])
+        return '\\REF'
+
+    def piece(self, d):
+        a = self.atom(d)
+        return a + self.quant() if self.r.random() < .55 else a
+
+    def cat(self, d):
+        return ''.join(self.piece(d) for _ in range(self.r.choice([1, 1, 2, 2, 3])))
+
+    def alt(self, d):
+        r = self.r
+        b = [self.cat(d) for _ in range(r.choice([1, 1, 2, 2, 3]))]
+        if r.random() < .18:
+            b[r.randrange(len(b))] = ''
+        return '|'.join(b)
+
+    def pattern(self):
+        p = self.alt(3)
+        n = self.groups
+        p = re.sub('CALL', lambda m: str(self.r.randint(1, n)) if n else 'R', p)
+        return re.sub(r'\\REF', lambda m: '\\%d' % self.r.randint(1, n) if n else 'a', p)
+
+
+FIXED = [  # (pattern, options): shapes every run holds, default capacities last
+    ('(?:(a)?){40}x', 24), ('(?:(a)?){20}x', 60), ('(?:a?b?){20}x', 24), ('(?:a?b?){20}(?:c|cc)*x', 24), ('(?:(?:(a)?){6}b?){7}x', 40), ('((?=a|b)(?1)?(a)|b)', 40),
+    ('(a(?1)?b)', 60), ('(a(?1)?b|)c', 60), (r'\((?:[^()]|(?R))*\)', 60),
+    ('(?:(?=(?:(a)|b)*)[ab])*', 60), ('(?:(?=(?:(a)|b)*+)[ab])*', 60),
+    ('(?:[ac]c|[ab]){9,}+', 24), ('(?:((a))|b){9,}', 60), ('(?(DEFINE)(?<v>(?&o)|a)(?<o>b(?&v)*c))(?&v)+', 60),
+    ('(?:(a)?){4000}x', None), ('(?:(a)?){2100}x', None), ('((?=a|b)(?1)?(a)|b)', None),
+]
+
+
+def cstr(b):
+    return '"' + ''.join('\\%03o' % c for c in b.encode()) + '"'
+
+
+def batch(args):
+    top, no, pats = args
+    d = os.path.join(top, 'b%d' % no)
+    os.mkdir(d)
+    rows, units, srcs = {}, [], []
+    for i, (p, opts) in pats:
+        name = 'c%d' % i
+        lever = os.path.join(os.path.dirname(BIN), 'pcrec-harness')
+        exe = lever if any(o.startswith('--harness') for o in opts) else BIN
+        src = os.path.join(d, name + '.c')
+        r = subprocess.run([TIMEOUT, '20', exe, '-p', name, '--features', 'all', '--engine=vm',
+                            '-fno-req-byte', '--step-budget=20000', *opts, '-o', src, '--pattern', p],
+                           capture_output=True, text=True)
+        rows[name] = [p, ' '.join(opts), 'refused']
+        if r.returncode:
+            if r.returncode == 124 or r.returncode < 0 or 'internal' in r.stderr:
+                rows[name][2] = 'FAILED rc %d %s' % (r.returncode, r.stderr.strip()[-100:])
+            continue
+        c = int(re.search(r'\.subject_ceiling = (-?\d+)', open(src).read())[1])
+        if c == 0:
+            rows[name][2] = 'nolimit'
+            continue
+        rows[name][2] = 'stamped'
+        caps = int(re.search(r'_NCAPS (\d+)', open(src[:-1] + 'h').read())[1])
+        alpha = '()a' if '\\(' in p else 'abc' if 'c' in p else 'abx' if 'x' in p else 'ab'
+        units.append((name, p, caps, alpha))
+        srcs.append(src)
+    if not units:
+        return rows, ''
+    with open(os.path.join(d, 'units.h'), 'w') as f:
+        f.write('#ifndef CEIL_HEADERS\n#define CEIL_HEADERS\n')
+        for n, p, c, a in units:
+            f.write('#include "%s.h"\n#define CEIL_NCAPS_%s %d\n' % (n, n, c))
+        f.write('#endif\n')
+        for n, p, c, a in units:
+            f.write('CEIL_UNIT(%s, %s, %d, "%s")\n' % (n, cstr(p), len(p.encode()), a))
+    exe = os.path.join(d, 't')
+    flags = (['-DCEIL_PCRE2'] + os.environ.get('CEIL_CFLAGS', '').split()) if LIBS else []
+    r = subprocess.run([TIMEOUT, '300', CC, '-O1', '-w', '-std=gnu11', *flags, '-I', d, '-o', exe, DRIVER,
+                        *srcs, *LIBS.split()], capture_output=True, text=True)
+    if r.returncode:
+        return rows, 'FAILED batch %d does not build: %s' % (no, r.stderr[:300])
+    r = subprocess.run([TIMEOUT, '300', exe, PAST], capture_output=True, text=True, errors='replace')
+    return rows, r.stdout + ('' if r.returncode == 0 else '\nFAILED batch %d rc %d' % (no, r.returncode))
+
+
+def main():
+    r = random.Random(SEED)
+    pats = [(p, ['--backtrack-frames=%d' % f] if f else []) for p, f in FIXED]
+    seen = set()
+    while len(pats) < N:
+        p = Gen(r).pattern()
+        if r.random() < .5:    # an open loop round it: most stamps over 1 have one
+            p = r.choice(['(?:%s)*', '(%s)+', '(?:%s)*?c', '(?:%s|c)*', 'a(?:%s|b)+']) % p
+        if p in seen or len(p) > 120 or not re.search(r'[*+(]', p):
+            continue
+        seen.add(p)
+        pats.append((p, ['--backtrack-frames=%d' % r.choice([32, 48, 64, 96])] + r.choice(LEVERS)))
+    items = list(enumerate(pats))
+    rows, bad, diff, fails = {}, [], [], []
+    with tempfile.TemporaryDirectory(prefix='ceil') as top:
+        jobs = [(top, k, items[k * BATCH:(k + 1) * BATCH]) for k in range((len(items) + BATCH - 1) // BATCH)]
+        with ThreadPoolExecutor(PROCS) as ex:
+            for got, out in ex.map(batch, jobs):
+                rows.update(got)
+                for ln in out.split('\n'):
+                    f = ln.split(' ')
+                    if f[0] == 'U':
+                        rows[f[1]] += [int(x) for x in f[2:]]
+                    elif f[0] == 'BAD':
+                        bad.append((f[1], f[2], ' '.join(f[3:])))
+                    elif f[0] == 'DIFF':
+                        diff.append((f[1], ' '.join(f[2:])))
+                    elif f[0] == 'FAILED':
+                        fails.append(ln)
+    fails += ['%s: %s' % (k, v[2]) for k, v in rows.items() if v[2].startswith('FAILED')]
+    run = {k: v for k, v in rows.items() if len(v) == 7}
+    lost = sum(v[2] == 'stamped' for v in rows.values()) - len(run)
+    if lost:
+        fails.append('%d stamped artifacts have no result line' % lost)
+    for k, n, t in bad:
+        print('GIVES UP BELOW THE STAMP: %s [%s] stamps %d, gives up at %s on "%s"'
+              % (rows[k][0], rows[k][1], rows[k][3], n, t))
+    for k, t in diff:
+        print('ANSWER DIFFERS from libpcre2: %s [%s] on "%s"' % (rows[k][0], rows[k][1], t))
+    for f in fails:
+        print(f)
+    if os.environ.get('CEIL_OUT'):
+        with open(os.environ['CEIL_OUT'], 'w') as f:
+            for k, v in rows.items():
+                f.write('\t'.join(map(str, [k] + v)) + '\n')
+    more = [v for v in run.values() if v[3] > 1]
+    up = [v for v in more if v[4] > 0]
+    ratio = sorted(v[4] / v[3] for v in up)
+    pop = {'stamped over 1': len(more), 'of them give up past the stamp': len(up),
+           'with a call': sum('(?R)' in v[0] or re.search(r'\(\?\d', v[0]) is not None for v in more),
+           'with a lookaround': sum(re.search(r'\(\?[=!]|napla', v[0]) is not None for v in more),
+           'stamped 1': len(run) - len(more),
+           'answers compared': sum(v[6] for v in run.values())}
+    print('population: ' + ', '.join('%s %d' % kv for kv in pop.items()))
+    if ratio:
+        print('first give-up over the stamp: median %.2f, ninth decile %.2f'
+              % (ratio[len(ratio) // 2], ratio[len(ratio) * 9 // 10]))
+    if FULL:
+        for k, want in FLOORS.items():
+            if pop[k] < want and (LIBS or k != 'answers compared'):
+                fails.append('population')
+                print('POPULATION: %s is %d, floor %d' % (k, pop[k], want))
+    sys.exit(1 if bad or diff or fails else 0)
+
+
+FLOORS = {'stamped over 1': 300, 'of them give up past the stamp': 95, 'with a call': 50,
+          'with a lookaround': 45, 'stamped 1': 300, 'answers compared': 1500000}
+if __name__ == '__main__':
+    main()

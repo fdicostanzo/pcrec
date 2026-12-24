@@ -464,13 +464,13 @@ warning with --warn-emit-bytes.
 
 <a id="s8a-p1"></a>[8a¶1] `K` is answer-identical in the language: an artifact at any `K` accepts the same strings, reports the same span and fills the same capture slots. It is not identical in the depth it reaches under the default capacities: a smaller `K` raises the per-iteration frame need, so the same `<PREFIX>_BT_FRAMES` carries a shorter subject before `PCREC_ERR_FRAMES`.
 
-<a id="s8a-p2"></a>[8a¶2] `rx_info.subject_ceiling` is the declared bound (`0` = no ceiling; an artifact with a limit declares at least `1`, and `1` promises nothing; the figure also excepts bodies that can match empty, `match_api.md` §6) and it moves with `K`:
+<a id="s8a-p2"></a>[8a¶2] `rx_info.subject_ceiling` is the declared bound (`0` = no ceiling; an artifact with a limit declares at least `1`, and `1` promises nothing, `match_api.md` §6) and it moves with `K`:
 
 | pattern | `--unroll=8` | `--unroll=1` |
 |---|---|---|
 | `^(a(?1)?b)$` | 512 | 341 |
-| `((?1)?a)` | 512 | 341 |
-| `(((?:a{0,2}b)+c){0,20}d){0,20}e` | 43 | 23 |
+| `((?1)?a)` (calls itself with no byte consumed) | 1 | 1 |
+| `(((?:a{0,2}b)+c){0,20}d){0,20}e` | 43 | 34 |
 
 <a id="s8a-p3"></a>[8a¶3] Two rules follow, in opposite directions on purpose:
 

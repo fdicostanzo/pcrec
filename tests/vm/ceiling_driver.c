@@ -1,0 +1,139 @@
+/* tests/vm/ceiling_driver.c -- holds each artifact of one batch to its stamped
+ * subject ceiling (docs/spec/match_api.md §6, field 11). ceiling_check.py
+ * writes `units.h` beside the artifacts: one CEIL_UNIT(prefix, pattern, flags,
+ * alphabet) line each.
+ *
+ * For every subject length up to the stamp and every text of the family below,
+ * `<p>_search` and `<p>_match_caps` must not give up for want of capacity. An
+ * answer is compared with libpcre2's, span and groups, where it has one
+ * (CEIL_PCRE2). Past the stamp the first length that gives up is looked for,
+ * to say how loose the stamp is.
+ *
+ * Usage: driver PAST -- PAST lengths past the stamp are tried.
+ * One line a unit: "U <unit> <stamp> <first give-up length or -1> <texts run>
+ * <answers compared>"; a broken promise: "BAD <unit> <length> <text>"; an
+ * answer that differs: "DIFF <unit> <text>". */
+#ifdef CEIL_PCRE2
+#define PCRE2_CODE_UNIT_WIDTH 8
+#include <pcre2.h>
+#endif
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CEIL_UNIT(p, pat, len, alpha)
+#include "units.h"
+#undef CEIL_UNIT
+
+#define MAXCAPS 64
+typedef struct {
+    const char *name, *pat;
+    size_t plen;
+    const char *alpha;
+    const struct rx_info *info;
+    int (*search)(const unsigned char *, size_t, size_t, ptrdiff_t (*)[2]);
+    ptrdiff_t (*match)(const rx_ctx *, ptrdiff_t (*)[2]);
+    int ncaps;
+} Unit;
+
+static const Unit units[] = {
+#define CEIL_UNIT(p, pat, len, alpha) \
+    { #p, pat, len, alpha, &p##_info, p##_search, p##_match_caps, CEIL_NCAPS_##p },
+#include "units.h"
+#undef CEIL_UNIT
+};
+
+static unsigned char *text;
+
+/* One text through both entries: 1 when either gave up on capacity. */
+static int gives_up(const Unit *u, size_t n, int *rc, ptrdiff_t caps[][2])
+{
+    ptrdiff_t c[MAXCAPS][2];
+    rx_ctx x;
+    memset(&x, 0, sizeof x);
+    x.subject = text;
+    x.len = n;
+    if (u->match(&x, c) == PCREC_ERR_FRAMES) return 1;
+    *rc = u->search(text, n, 0, caps);
+    return *rc == PCREC_ERR_FRAMES;
+}
+
+#ifdef CEIL_PCRE2
+/* 1 same, 0 different, -1 libpcre2 has no answer. */
+static int same(const pcre2_code *re, pcre2_match_data *md, const Unit *u,
+                size_t n, int rc, ptrdiff_t caps[][2])
+{
+    int o = pcre2_match(re, text, n, 0, 0, md, NULL);
+    if (o < 0 && o != PCRE2_ERROR_NOMATCH) return -1;
+    if (rc < 0) return -1;
+    if ((o > 0) != (rc > 0)) return 0;
+    if (rc <= 0) return 1;
+    const PCRE2_SIZE *ov = pcre2_get_ovector_pointer(md);
+    for (int g = 0; g < u->ncaps; g++) {
+        ptrdiff_t s = g < o && ov[2 * g] != PCRE2_UNSET ? (ptrdiff_t)ov[2 * g] : -1;
+        ptrdiff_t e = g < o && ov[2 * g] != PCRE2_UNSET ? (ptrdiff_t)ov[2 * g + 1] : -1;
+        if (caps[g][0] != s || caps[g][1] != e) return 0;
+    }
+    return 1;
+}
+#endif
+
+int main(int argc, char **argv)
+{
+    const long past = argc > 1 ? atol(argv[1]) : 0;
+    for (size_t i = 0; i < sizeof units / sizeof *units; i++) {
+        const Unit *u = &units[i];
+        const long stamp = (long)u->info->subject_ceiling;
+        const size_t na = strlen(u->alpha);
+        const long most = stamp + past;
+        long first = -1, ran = 0, compared = 0, bad = 0, diff = 0;
+        unsigned seed = 12345u + (unsigned)i;
+#ifdef CEIL_PCRE2
+        int en;
+        PCRE2_SIZE eo;
+        pcre2_code *re = pcre2_compile((PCRE2_SPTR)u->pat, u->plen, 0, &en, &eo, NULL);
+        pcre2_match_data *md = re ? pcre2_match_data_create_from_pattern(re, NULL) : NULL;
+#endif
+        text = malloc((size_t)most + 1);
+        for (long n = 0; n <= most && (n <= stamp || first < 0); n++) {
+            /* every word of up to 4 letters repeated, then with its last byte
+             * replaced by each letter, then a few random texts */
+            for (int w = 1, words = (int)na; w <= 4; w++, words *= (int)na) {
+                for (int k = 0; k < words + (w == 4 ? 12 : 0); k++) {
+                    for (int tail = -1; tail < (int)na; tail++) {
+                        if (n == 0 && (w > 1 || k || tail >= 0)) continue;
+                        for (long j = 0; j < n; j++) {
+                            int d = k;
+                            if (k >= words) {
+                                seed = seed * 1103515245u + 12345u;
+                                d = (int)(seed >> 16);
+                            } else
+                                for (long q = j % w; q > 0; q--) d /= (int)na;
+                            text[j] = (unsigned char)u->alpha[d % (int)na];
+                        }
+                        if (tail >= 0) text[n - 1] = (unsigned char)u->alpha[tail];
+                        ptrdiff_t caps[MAXCAPS][2];
+                        int rc = 0;
+                        const int up = gives_up(u, (size_t)n, &rc, caps);
+                        ran++;
+                        if (up && first < 0) first = n;
+                        if (up && n <= stamp && stamp > 1 && !bad++)
+                            printf("BAD %s %ld %.*s\n", u->name, n, (int)n, (char *)text);
+#ifdef CEIL_PCRE2
+                        if (!up && re && n <= stamp) {
+                            const int s = same(re, md, u, (size_t)n, rc, caps);
+                            compared += s >= 0;
+                            if (s == 0 && !diff++)
+                                printf("DIFF %s %.*s\n", u->name, (int)n, (char *)text);
+                        }
+#endif
+                    }
+                }
+            }
+        }
+        printf("U %s %ld %ld %ld %ld\n", u->name, stamp, first, ran, compared);
+        fflush(stdout);
+        free(text);
+    }
+    return 0;
+}

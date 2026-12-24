@@ -61,12 +61,12 @@ SAB_COUNT=1
 # of charging the trail entry) is unchanged.
 SAB_BEFORE='static Cost vm_cost_kreset(void)
 {
-    Cost c = { 0, 0, 0, 0, false, false };
-    c.trail = 1;
+    Cost c = { 0 };
+    c.trail = c.ht.empty = 1;
     return c;
 }'
 SAB_AFTER='static Cost vm_cost_kreset(void)
 {
-    Cost c = { 0, 0, 0, 0, false, false };
+    Cost c = { 0 };
     return c;   /* SABOTAGE S87 */
 }'
