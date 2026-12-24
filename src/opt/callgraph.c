@@ -299,7 +299,8 @@ static void cg_bind(void *ud, const Ast *a)
  * evaluated ONCE, reading only rows already settled, so a DAG of rows
  * settles in one pass. A NONTRIVIAL component:
  *   - of an OPAQUE column iterates inside itself only, Gauss-Seidel (a row
- *     reads what this round already wrote), until a round changes nothing;
+ *     reads what this round already wrote), a round after the first over the
+ *     rows a change reached only, until no row waits (`cg_iterate`);
  *   - of the FOLLOWED column is SATURATED, not iterated (r127 COST-1/2):
  *     every row keeps the top (`hs = hi = UNBOUNDED`, `lo` at its start),
  *     because such a pattern is REFUSED and the only value any verdict reads
@@ -358,7 +359,8 @@ struct CgLoop {
     /* `cg_iterate`'s, built at the first component it settles: row -> its
      * component, and CSR callers, row -> the rows that read it. */
     const int  *cid, *roff, *rsrc;
-    bool       *queued;         /* row -> it waits in `cg_iterate`'s queue */
+    bool       *queued;         /* row -> it waits in one of `cg_iterate`'s heaps */
+    int        *place;          /* row -> its place in its component */
     /* Evaluates row r from the rows its recurrence reads; returns true when
      * its value DESCENDED (a change). */
     bool      (*eval)(CgLoop *l, int r);
@@ -408,39 +410,71 @@ static void cg_callers(CgLoop *l)
     l->rsrc = rsrc;
 }
 
-/* Settles one nontrivial opaque component, its rows at their tops: the first
- * round evaluates each row in the component's order, a later one the rows that
- * read a value changed since they were last evaluated, each once a round.
- * Returns the number of evaluations. */
+/* A heap of row places, the lowest first: `h[0..*n)`. */
+static void cg_put(int *h, int *n, int v)
+{
+    int i = (*n)++;
+    for (; i && h[(i - 1) / 2] > v; i = (i - 1) / 2) h[i] = h[(i - 1) / 2];
+    h[i] = v;
+}
+
+static int cg_take(int *h, int *n)
+{
+    const int first = h[0], v = h[--*n];
+    int i = 0;
+    for (int c; (c = 2 * i + 1) < *n; i = c) {
+        if (c + 1 < *n && h[c + 1] < h[c]) c++;
+        if (h[c] >= v) break;
+        h[i] = h[c];
+    }
+    h[i] = v;
+    return first;
+}
+
+/* Settles one nontrivial opaque component, its rows at their tops. A round
+ * evaluates its rows in the component's order: the first round every row, a
+ * later one the rows that read a value changed since they were last evaluated.
+ * A row that a change reaches and that is still ahead joins the same round; one
+ * already passed waits for the next. (The order matters: rows taken in the
+ * order they were reached meet a ladder's short dear path before its long cheap
+ * one, and evaluate each row once a rung.) Returns the number of evaluations. */
 static long long cg_iterate(CgLoop *l, const int *row, int size)
 {
     if (!l->cid) cg_callers(l);
     long long evals = 0;
-    int *q = pcrec_arena_alloc(&l->cx->arena, (size_t)size * sizeof *q);
-    if (!l->queued) l->queued = pcrec_arena_alloc(&l->cx->arena, (size_t)l->nrow);
-    for (int k = 0; k < size; k++) { q[k] = row[k]; l->queued[row[k]] = true; }
-    /* `q` is a ring of the waiting rows, each at most once; `left` of them are
-     * this round's */
-    for (int head = 0, n = size, left = size, round = 0; n; ) {
-        if (!left) { round++; left = n; }
-        const int r = q[head];
-        head = head + 1 == size ? 0 : head + 1;
-        n--;
-        left--;
-        l->queued[r] = false;
-        evals++;
-        if (!l->eval(l, r)) continue;
-        if (round == size)
-            pcrec_ctx_fail(l->cx, 0, "internal error: the subroutine %s fixpoint "
-                           "did not settle in %d rounds", l->what, size);
-        for (int k = l->roff[r]; k < l->roff[r + 1]; k++) {
-            const int p = l->rsrc[k];
-            if (l->cid[p] != l->cid[r] || l->queued[p]) continue;
-            const int at = head + n;
-            q[at < size ? at : at - size] = p;
-            n++;
-            l->queued[p] = true;
+    int *now = pcrec_arena_alloc(&l->cx->arena, (size_t)size * sizeof *now), nnow = 0;
+    int *next = pcrec_arena_alloc(&l->cx->arena, (size_t)size * sizeof *next), nnext = 0;
+    if (!l->queued) {
+        l->queued = pcrec_arena_alloc(&l->cx->arena, (size_t)l->nrow);
+        l->place = pcrec_arena_alloc(&l->cx->arena, (size_t)l->nrow * sizeof *l->place);
+    }
+    for (int k = 0; k < size; k++) {
+        l->place[row[k]] = k;
+        l->queued[row[k]] = true;
+        cg_put(now, &nnow, k);
+    }
+    for (int round = 0; nnow; round++) {
+        while (nnow) {
+            const int at = cg_take(now, &nnow), r = row[at];
+            l->queued[r] = false;
+            evals++;
+            if (!l->eval(l, r)) continue;
+            if (round == size)
+                pcrec_ctx_fail(l->cx, 0, "internal error: the subroutine %s fixpoint "
+                               "did not settle in %d rounds", l->what, size);
+            for (int k = l->roff[r]; k < l->roff[r + 1]; k++) {
+                const int p = l->rsrc[k];
+                if (l->cid[p] != l->cid[r] || l->queued[p]) continue;
+                l->queued[p] = true;
+                if (l->place[p] > at) cg_put(now, &nnow, l->place[p]);
+                else cg_put(next, &nnext, l->place[p]);
+            }
         }
+        int *const t = now;
+        now = next;
+        next = t;
+        nnow = nnext;
+        nnext = 0;
     }
     return evals;
 }
