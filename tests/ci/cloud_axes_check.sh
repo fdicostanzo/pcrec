@@ -33,9 +33,9 @@ check() {
     done
     LC_ALL=C sort "$T/sum" > "$T/sum.s"
     local bad=0
-    comm -23 "$T/all" "$T/sum.s" | sed 's/^/  DROPPED (in no shard): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
-    comm -13 "$T/all" "$T/sum.s" | sed 's/^/  EXTRA (not in the unsplit list): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
-    uniq -d "$T/sum.s" | sed 's/^/  DUPLICATED (run by more than one shard): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
+    LC_ALL=C comm -23 "$T/all" "$T/sum.s" | sed 's/^/  DROPPED (in no shard): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
+    LC_ALL=C comm -13 "$T/all" "$T/sum.s" | sed 's/^/  EXTRA (not in the unsplit list): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
+    LC_ALL=C uniq -d "$T/sum.s" | sed 's/^/  DUPLICATED (run by more than one shard): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
     [ "$bad" = 0 ] && echo "PASS: $n shards of $(basename "$t") run the unsplit sweep's $(grep -c '^plan-job' "$T/all") jobs and $(grep -c '^plan-pass' "$T/all") passes exactly once"
     return $bad
 }

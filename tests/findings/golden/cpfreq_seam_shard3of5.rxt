@@ -2,7 +2,7 @@ analysis pin
     cpfreq
         question How often does each Unicode code point occur in this exemplar?
         reader byte-rate (docs/spec/findings.md §4)
-        analyzer pcrec-analyze 0.1 --scan cpfreq
+        analyzer pcrec-analyze 0.1 --scan cpfreq --shard 3/5
         encoding utf8
         serves byte-rate when utf8 via encode-utf8
         row U+0078 28
@@ -12,4 +12,5 @@ analysis pin
         provenance
             source exemplar
             retrieved 2026-09-28
-            bytes 208
+            bytes 1040
+            sha256 d2d8c5f9910ee8f1c004473b0fbc3c02b140341c810b2770e0d283508f9e4d75

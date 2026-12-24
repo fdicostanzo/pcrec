@@ -100,6 +100,7 @@ int kind_block_rows_equal(const KindBlock *a, const KindBlock *b); /* recount vs
 
 typedef struct {
     char *name; /* "analysis NAME" */
+    const char *shard; /* "K/N" when these are one part's rows, or NULL */
     KindBlock blocks[KIND__COUNT];
     /* [KNOW-SRC] K3: the bundle's own lines, and its blocks' FILE order (the
      * order `pcrec`'s item digest folds them in, so a document compare must
@@ -125,7 +126,17 @@ int is_continuation_byte(unsigned char b);
 
 /* design.md §10.2's observed-characteristic column. */
 const char *classify_encoding(const unsigned char *data, size_t len);
-const char *combine_encoding(const char *a, const char *b); /* lattice max; either may be NULL */
+/* The same column as a number, ordered ascii < utf8 < bytes, so that parts
+ * combine by taking the larger one: -1 for a name this tool never writes. */
+int encoding_class(const char *name);
+const char *encoding_class_name(int cls);
+
+/* The size of the input whose whole count `b`'s rows are: every byte (freq),
+ * every code point (cpfreq) or every adjacent pair (bigram) counted once.
+ * --merge compares it with the file's size, so a missing part, a part given
+ * twice or a wrong cut is found from the counts themselves. A bigram block
+ * with no pair reads 0 or 1; `size` settles which. */
+uint64_t kind_block_input_size(const KindBlock *b, uint64_t size);
 
 /* Strict UTF-8 (Unicode's well-formed byte sequences, CPython's own
  * "strict" rule -- overlong forms, surrogates and > U+10FFFF all refused).

@@ -1,0 +1,14 @@
+# [K145] `oracle none` blocks are not judgeable by python `re`: verify_rxt.py
+# skips them without running the pattern. (a+)+b over forty `a` and no `b`
+# backtracks 2^40 ways, so running it even once never returns. The second
+# block states the line AFTER the case it covers; the third is verified.
+pattern (a+)+b
+oracle none python re backtracks 2^40 ways on this subject
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+pattern (a+)+b
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+oracle none python re backtracks 2^40 ways on this subject
+
+pattern a
+m "a" 0 1

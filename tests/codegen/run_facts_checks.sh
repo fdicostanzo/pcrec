@@ -278,7 +278,7 @@ else
     sect "$WORKDIR/l2" facts > "$WORKDIR/l2.facts"
     nlist="$(wc -l < "$WORKDIR/l2.facts" | tr -d ' ')"
     echo "REACH: listing facts rows (byte,utf8): $nlist; expected $((2 * nrows))"
-    dup="$(col fact < "$WORKDIR/l2.facts" | LC_ALL=C sort | uniq -c | awk '$1 != 2 { print $2 }' | tr '\n' ' ')"
+    dup="$(col fact < "$WORKDIR/l2.facts" | LC_ALL=C sort | LC_ALL=C uniq -c | awk '$1 != 2 { print $2 }' | tr '\n' ' ')"
     if [ "$nrows" -eq 0 ]; then
         bad "[facts-complete] facts.def has no rows — the completeness check is vacuous"
     elif [ "$nlist" -ne $((2 * nrows)) ] || [ -n "$dup" ]; then
