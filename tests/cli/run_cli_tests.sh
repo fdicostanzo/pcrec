@@ -2893,7 +2893,7 @@ assert_eq "build trace: a succeeding compile prints three built lines (ab+c)" "3
 # K234 a file that could not be looked up is not an absent one (docs/spec/
 # cli.md §1.1.2¶1a): each kind of first -I directory, asked for an analysis
 # that a second directory holds and for a library the second one holds too.
-# "next": the search went on to it; else the refusal's reason.
+# "next": the search went on to it; else the refusal's path and reason.
 # ---------------------------------------------------------------------------
 nk="${WORKDIR}/notknown"
 mkdir -p "${nk}/next" "${nk}/src" "${nk}/dangle" "${nk}/loopent" "${nk}/noread" "${nk}/nosearch" "${nk}/nofile" "${nk}/io"
@@ -2909,10 +2909,10 @@ for nk_f in log dd; do
     ln -s /proc/self/mem "${nk}/io/${nk_f}.rxt"
     for nk_d in noread nosearch nofile; do printf 'pattern a+\nname dd\n' > "${nk}/${nk_d}/${nk_f}.rxt"; done
 done
-nk_ask() {   # WANT-TEXT-WHEN-FOUND ARG... : "next", "other", or "1:<the reason>"
+nk_ask() {   # WANT-TEXT-WHEN-FOUND ARG... : "next", "other", or "1:<the path>: <the reason>"
     local want="$1" out rc; shift
     out="$("${PCREC}" "$@" 2>&1)"; rc=$?
-    if [ "$rc" -ne 0 ]; then echo "$rc:$(printf '%s\n' "$out" | sed -n 's/.*cannot be read: \([^(]*[^( ]\).*/\1/p')"
+    if [ "$rc" -ne 0 ]; then echo "$rc:$(printf '%s\n' "$out" | sed -n 's/^pcrec: \(\[value-shape\] \)\{0,1\}\(.*: \)cannot be read: \([^(]*[^( ]\).*/\2\3/p')"
     elif [ "$out" = "$want" ]; then echo next; else echo other; fi
 }
 nk_an="$("${PCREC}" -I "${nk}/next" --analysis log --pattern abc -o - 2>&1)"
@@ -2928,25 +2928,46 @@ nk_case "a plain file for a directory is skipped" "${nk}/plain" next next
 nk_case "a name too long to exist is skipped" "${nk_long}" next next
 nk_case "/dev/stdin for a directory is skipped" /dev/stdin next next
 nk_case "a dangling link (an analysis is found by its entry's name, a library by its file)" "${nk}/dangle" "1:" next
-nk_case "a directory that is a loop of links is refused" "${nk}/loopdir" "1:Too many levels of symbolic links" "1:Too many levels of symbolic links"
-nk_case "an entry that is a loop of links is refused" "${nk}/loopent" "1:Too many levels of symbolic links" "1:Too many levels of symbolic links"
-[ -e /proc/self/mem ] &&
-    nk_case "a file whose read fails is refused" "${nk}/io" "1:Input/output error" "1:Input/output error"
+nk_loop="Too many levels of symbolic links"; nk_io="Input/output error"; nk_perm="Permission denied"
+nk_case "a directory that is a loop of links is refused" "${nk}/loopdir" "1:${nk}/loopdir: ${nk_loop}" "1:${nk}/loopdir/dd.rxt: ${nk_loop}"
+nk_case "an entry that is a loop of links is refused" "${nk}/loopent" "1:${nk}/loopent/log.rxt: ${nk_loop}" "1:${nk}/loopent/dd.rxt: ${nk_loop}"
+if [ -e /proc/self/mem ]; then
+    nk_case "a file whose read fails is refused" "${nk}/io" "1:${nk}/io/log.rxt: ${nk_io}" "1:${nk}/io/dd.rxt: ${nk_io}"
+    assert_eq "K234 a measurement set whose read fails is refused" "1:/proc/self/mem: ${nk_io}" "$(nk_ask x --measures=/proc/self/mem --pattern abc -o -)"
+else
+    echo "K234: SKIP the files whose read fails (needs /proc/self/mem)" >&2
+fi
 printf 'include "f.rxt"\n\npattern z\n' > "${nk}/src/i.rxt"; printf 'pattern a\nname q\n' > "${nk}/src/f.rxt"
 if [ "$(id -u)" != 0 ]; then
     chmod 111 "${nk}/noread"; chmod 444 "${nk}/nosearch"; chmod 000 "${nk}/nofile/log.rxt" "${nk}/nofile/dd.rxt" "${nk}/src/f.rxt"
-    nk_case "a directory that may not be listed (a library's needs no listing)" "${nk}/noread" "1:Permission denied" other
-    nk_case "a directory that may not be searched is refused" "${nk}/nosearch" "1:Permission denied" "1:Permission denied"
-    nk_case "a file that may not be read is refused" "${nk}/nofile" "1:Permission denied" "1:Permission denied"
-    assert_eq "K234 a fragment that may not be read refuses its entry" "1:Permission denied" "$(nk_ask x -o - "${nk}/src/i.rxt")"
-    assert_eq "K234 ... and its listing" "1:Permission denied" "$(nk_ask x --list-source "${nk}/src/i.rxt")"
-    assert_eq "K234 an operand in a directory that may not be searched" "1:Permission denied" "$(nk_ask x -o - "${nk}/nosearch/dd.rxt")"
+    nk_case "a directory that may not be listed (a library's needs no listing)" "${nk}/noread" "1:${nk}/noread: ${nk_perm}" other
+    nk_case "a directory that may not be searched is refused" "${nk}/nosearch" "1:${nk}/nosearch/log.rxt: ${nk_perm}" "1:${nk}/nosearch/dd.rxt: ${nk_perm}"
+    nk_case "a file that may not be read is refused" "${nk}/nofile" "1:${nk}/nofile/log.rxt: ${nk_perm}" "1:${nk}/nofile/dd.rxt: ${nk_perm}"
+    assert_eq "K234 a fragment that may not be read refuses its entry" "1:${nk}/src/f.rxt: ${nk_perm}" "$(nk_ask x -o - "${nk}/src/i.rxt")"
+    assert_eq "K234 ... and its listing" "1:${nk}/src/f.rxt: ${nk_perm}" "$(nk_ask x --list-source "${nk}/src/i.rxt")"
+    assert_eq "K234 an operand in a directory that may not be searched" "1:${nk}/nosearch/dd.rxt: ${nk_perm}" "$(nk_ask x -o - "${nk}/nosearch/dd.rxt")"
     chmod 755 "${nk}/noread" "${nk}/nosearch"
+    # a shell below a directory it may not search: every file is readable by its relative path, and none has a
+    # real path. The build is the one the same files give elsewhere.
+    mkdir -p "${nk}/shut/in"
+    printf 'target t = one\n\npattern a(b|c)+d\nname one\n' > "${nk}/shut/in/g.rxt"
+    printf 'pattern b+\nname dd\n' > "${nk}/shut/in/dd.rxt"
+    printf 'lib "dd.rxt"\n\ntarget t = one\n\npattern x(?&dd)y(?C1)\nname one\nfeatures all\n' > "${nk}/shut/in/l.rxt"
+    nk_shut() {   # ARG... : the build with the directory open, then nk_ask with it shut
+        ( cd "${nk}/shut/in" || exit 1
+          want="$("${PCREC}" "$@" 2>&1)" || { echo "the open build failed: ${want}"; exit; }
+          chmod 600 "${nk}/shut"; nk_ask "$want" "$@"; chmod 700 "${nk}/shut" )
+    }
+    assert_eq "K234 below a directory that may not be searched, a readable file builds" next "$(nk_shut -o - g.rxt)"
+    assert_eq "K234 ... and one with a library" next "$(nk_shut -o - l.rxt)"
+    assert_eq "K234 ... and lists its callouts" next "$(nk_shut --features all --list-callouts l.rxt)"
+else
+    echo "K234: SKIP the files and directories without permission (root may read them all)" >&2
 fi
 # a long path gives its end, so that the reason fits the message
 nk_deep="${nk}/$(printf '%0120d' 0)/$(printf '%0120d' 0)"
 mkdir -p "${nk_deep}"; ln -s loop "${nk_deep}/loop"
-assert_eq "K234 the reason is there after a long path" "1:Too many levels of symbolic links" "$(nk_ask x -o - "${nk_deep}/loop")"
+assert_eq "K234 the reason is there after a long path" "1:...${nk_deep: -123}/loop: ${nk_loop}" "$(nk_ask x -o - "${nk_deep}/loop")"
 
 echo "cases failed: $total_fail"
 

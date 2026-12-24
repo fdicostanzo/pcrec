@@ -8,7 +8,8 @@ permission (K234), read as "no such file" sends a search on
 to another file of the same name, which is then compiled with exit 0 (review
 r318 F3). So a call below that can fail is answered through `pcrec_ks_there`
 (src/core/ksrc.h). A function asks at least once per file call it makes, or it
-is in NEED_NOT with the reason. What this cannot see: that the answer is then
+is in NEED_NOT with the reason. A function of file_call_fallbacks.tsv makes exactly
+one, so that its exemption covers no second call. What this cannot see: that the answer is then
 used rightly; that is tests/core/alloc_check.c's and cli_alloc_check.py's, which
 make the calls fail. Exit 1 on any finding.
 """
@@ -77,7 +78,26 @@ def self_test():
     plain = "static int f(void)\n{\n    struct stat s;   /* stat(p) */\n    return stat(p, &s);\n}\n"
     return (scan("a.c", asks, {})[0] == [] and len(scan("a.c", plain, {})[0]) == 1
             and scan("a.c", plain, {("a.c", "f"): "r"})[0] == []
-            and len(scan("a.c", "#define X(p) stat(p, 0)\n", {})[0]) == 1)
+            and len(scan("a.c", "#define X(p) stat(p, 0)\n", {})[0]) == 1
+            and calls_of(asks, "f") == 1 and calls_of(asks, "g") == 0 and calls_of(asks * 2, "f") == 2)
+
+
+def calls_of(text, fn):
+    """The file calls made in the functions named `fn`."""
+    return sum(len(CALL.findall(body)) for name, _, body in functions(blank(text)) if name == fn)
+
+
+def fallbacks(root):
+    """The findings on tests/core/file_call_fallbacks.tsv."""
+    bad = []
+    with open(os.path.join(root, "tests/core/file_call_fallbacks.tsv"), encoding="utf-8") as f:
+        rows = [r.rstrip("\n").split("\t") for r in f if r.strip() and r[0] != "#"]
+    for name, fn, _reason in rows:
+        with open(os.path.join(root, name), encoding="utf-8") as f:
+            n = calls_of(f.read(), fn)
+        if n != 1:
+            bad.append("%s: %s is in file_call_fallbacks.tsv and makes %d file calls, not 1" % (name, fn, n))
+    return bad
 
 
 def main():
@@ -94,6 +114,7 @@ def main():
             calls += n
             used |= u
     bad += ["%s: %s is in NEED_NOT and makes no file call" % k for k in NEED_NOT if k not in used]
+    bad += fallbacks(root)
     if calls < MIN_CALLS:
         bad.append("only %d file calls found (floor %d): the scan is broken" % (calls, MIN_CALLS))
     for b in bad:

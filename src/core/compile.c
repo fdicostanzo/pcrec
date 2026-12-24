@@ -2,6 +2,7 @@
  * Error handling is longjmp-based (pcrec_ctx_fail); all allocations are owned by
  * the Job/arena so the error path can clean up wholesale. */
 
+#include <errno.h>
 #include <ctype.h>
 #include <limits.h>
 #include <stdint.h>
@@ -73,9 +74,9 @@ void pcrec_ctx_nomem(Ctx *cx)
     pcrec_ctx_fail(cx, 0, NOMEM_TEXT);
 }
 
-void pcrec_ctx_unread(Ctx *cx, const char *said)
+void pcrec_ctx_unread(Ctx *cx, int why, const char *said)
 {
-    cx->failed_unread = true;
+    *(why == ENOMEM ? &cx->failed_nomem : &cx->failed_unread) = true;
     pcrec_ctx_fail(cx, 0, "%s", said);
 }
 

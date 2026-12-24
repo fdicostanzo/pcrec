@@ -19,6 +19,7 @@ be a second home for something that already has one, for zero gain.
 - **alloc_inject.h** / **alloc_check.c** / **run_alloc_tests.sh** — the allocation-failure injector: every allocation and file call of a set of witnesses failed in turn (W1 to W10, the file header describes each). `--decline` runs W8 (the decline window of an optional DFA build), `--w5-only` W5 and W10 (every listing and file-reading compile, every lib/pcrec.h function).
 - **cli_alloc_shim.c** / **cli_alloc_check.py** / **run_cli_alloc.sh** -- [K99] the command line under the same injector; run by run_alloc_tests.sh and by tests/resource.
 - **file_calls_check.py** -- K226's class: every file call in src/ and cli/ is asked through `pcrec_ks_there` or listed with its reason.
+- **file_call_fallbacks.tsv** -- the file calls whose failure has a right answer of its own; read by the three checks above.
 - `run_asked_check.c` — [LOOK-LOCATE] RM: the necessary run refuses an ask made before its forward machine is built.
 - `decline_refusal_check.c` — [CHECKERS] U7a: the whole refusal text of every row of dfa.c's `decline_kinds[]`, per route.
 - `varexp_check.c` — [VAR] M1 (2026-09-23): the expansion grammar (`src/core/varexp.c`), checked below any artifact and below any match. 47 sub-checks: accept rows, refuse ...

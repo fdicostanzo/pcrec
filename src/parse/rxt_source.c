@@ -4508,7 +4508,6 @@ static const char *lib_chain_text(Arena *a, const char *own,
     return sb.p;
 }
 
-
 /* [KNOW-SRC] K1: a `lib "path"` reference's file, by the knowledge module's
  * one stop loop under the `lib` kind's row (src/parse/ks_lib.c): an absolute
  * path as written, else the naming file's own directory (`own`, "" for
@@ -4591,7 +4590,7 @@ typedef struct {
     RxtSource          *root;     /* owns the arena and the kid list      */
     const char *const  *dirs;
     size_t              ndirs;
-    PcrecNames          seen_at;  /* resolved paths already read          */
+    PcrecNames          seen_at;  /* a resolved path read -> its real path */
     PcrecNames          def_at;   /* definition name -> index in `defs`   */
     PcrecNames          digest_at; /* a read file's real path -> its digest */
     RxtDef             *defs;
@@ -4610,11 +4609,18 @@ typedef struct {
  * must see one file reached by two spellings as one file. */
 
 /* `path`'s real path, arena-owned; `path` itself when it does not resolve
- * (a node keyed on its spelling still equals itself). */
+ * (a node keyed on its spelling still equals itself). It asks for the KEY of a
+ * file already read, never whether a file is there, so K234's list is not for
+ * it: only want of memory refuses. A relative path below a directory that may
+ * not be searched has no real path, and its file reads well. */
 static const char *reach_real(Arena *a, const char *path)
 {
-    const char *r = rxt_realpath(a, path);
-    return r ? r : path;
+    void **slot = pcrec_arena_hold(a);
+    errno = 0;
+    *slot = realpath(path, NULL);
+    const KsThere there = pcrec_ks_there(*slot != NULL);
+    if (there.why == ENOMEM) rxt_unread(a, path, there.why);
+    return *slot ? *slot : path;
 }
 
 /* Appends one edge to `g`, growing it in `a`, and links it behind the other
@@ -4851,12 +4857,15 @@ static const char *lib_resolve(RxtClosure *cl, const char *own,
     return lib_find(&cl->root->arena, own, cl->dirs, cl->ndirs, ref);
 }
 
-/* True iff `path` is already in the lib-closure's visited set `cl->seen_at`
- * (keyed on the RESOLVED path, so a diamond reads a shared library once -- see
- * the comment above). */
-static int closure_seen(RxtClosure *cl, const char *path)
+/* The real path of the file read as `path`, or NULL when `path` is not in the
+ * lib-closure's visited set `cl->seen_at` (keyed on the RESOLVED path, so a
+ * diamond reads a shared library once -- see the comment above). The key is
+ * asked for once a path: a second `reach_real` could give the other spelling,
+ * and the digest a pin is held to would not be found. */
+static const char *closure_seen(const RxtClosure *cl, const char *path)
 {
-    return pcrec_names_get(&cl->seen_at, path, strlen(path), NULL) != SIZE_MAX;
+    const size_t v = pcrec_names_get(&cl->seen_at, path, strlen(path), NULL);
+    return v == SIZE_MAX ? NULL : (const char *)(uintptr_t)v;
 }
 
 /* A `lib` row's reference, unquoted; NULL when the row is a store
@@ -4874,7 +4883,8 @@ static const char *lib_ref_text(Arena *a, const char *value)
  * flag letter. */
 static int closure_enter(RxtClosure *cl, RxtSource *s, const char *respath)
 {
-    pcrec_names_add(&cl->root->arena, &cl->seen_at, respath, strlen(respath), 0);
+    pcrec_names_add(&cl->root->arena, &cl->seen_at, respath, strlen(respath),
+                    (size_t)(uintptr_t)s->real);
 
     RxtP fp = *cl->p;
     fp.path = s->path;
@@ -4974,10 +4984,11 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         /* [INLINE-C] stage 3 EVERY `lib` line is an edge, a file already
          * read included: the every-chain rule (T7) is about the lines that
          * reach a file, not the one read of it. */
-        const char *rreal = reach_real(&cl->root->arena, rp);
+        const char *seen = closure_seen(cl, rp);
+        const char *rreal = seen ? seen : reach_real(&cl->root->arena, rp);
         RxtReachEdge le = { s->path, s->real, r->line, "lib", r->pin, r->value, rreal,
                             closure_digest(cl, rreal), NULL, SIZE_MAX, SIZE_MAX };
-        if (closure_seen(cl, rp)) {
+        if (seen) {
             reach_add(&cl->root->arena, cl->reach, &le);
             continue;
         }
@@ -5094,7 +5105,7 @@ static int resolve_in(RxtSource *src, const char *const *libdirs, size_t nlib,
         RxtReach *reach = reach_root(src);
         RxtClosure cl = { .p = &p, .root = src, .dirs = libdirs, .ndirs = nlib,
                           .reach = reach, .frags = src->frags };
-        closure_read(&cl, reach_real(&src->arena, src->path), src->sha256);
+        closure_read(&cl, src->real, src->sha256);
         if (closure_walk(&cl, src, src->path) != 0) return -1;
         if (reach->n)
             pcrec_walk_trace("reach", (int)reach->n, (long long)reach->n);

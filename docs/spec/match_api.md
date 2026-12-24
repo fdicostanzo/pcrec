@@ -3338,8 +3338,9 @@ larger.
   it is not a directory, or that a name in it is too long to exist. The message
   names the path (its last 128 bytes, where it is longer) and the system's
   reason, "out of memory" for want of memory; where a `.rxt` file was being read
-  it names that file, an `include`d one or a library included; a compile that
-  runs out of memory while it looks a file up may say only that. No function of `lib/pcrec.h` leaves a block
+  it names that file, an `include`d one or a library included. An allocation of
+  the compile's own that fails while it looks a file up is not a file that
+  could not be read, and names none. No function of `lib/pcrec.h` leaves a block
   allocated or a file open when it fails, or changes what the next call
   answers. The emitted bytes of
   a compile that does not run out of memory do not depend on any of this.

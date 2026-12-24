@@ -3,7 +3,8 @@
  * library is, and linked with these. The allocation numbered by
  * PCREC_FAIL_AT returns NULL, and its site is written to fd 3, so the runner
  * knows when N has passed the run's last allocation. With PCREC_FAIL_ERRNO the
- * count is of the file calls alone, and the call fails with that error (K234). */
+ * count is of the file calls alone, and the call fails with that error (K234);
+ * its site then names its function too. */
 #include <dirent.h>
 #include <errno.h>
 #include <stdio.h>
@@ -12,13 +13,14 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+const char *pcrec_inject_func = "";
 static int env_int(const char *name) { return getenv(name) ? atoi(getenv(name)) : 0; }
 static int count(const char *file, int line, int err)
 {
     static long n, at = -1;
     if (at < 0) at = env_int("PCREC_FAIL_AT");
     if (++n != at) return 0;
-    dprintf(3, "%s:%d\n", file, line);
+    dprintf(3, "%s:%d %s\n", file, line, env_int("PCREC_FAIL_ERRNO") ? pcrec_inject_func : "");
     errno = err;
     return 1;
 }

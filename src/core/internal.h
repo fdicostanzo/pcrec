@@ -386,7 +386,8 @@ typedef struct {
 
 /* K228 WHY A FAILED COMPILE FAILED, where that is not the pattern's doing:
  * memory ran out, or an invariant of ours did not hold (a kit call that ran
- * out of memory reads as the second). Neither is an answer about the pattern.
+ * out of memory reads as the second, and so does a file that could not be
+ * read: no part reads one today, K235). None is an answer about the pattern.
  * `NOT`: it succeeded, or it refused the pattern or its options. */
 typedef enum { PCREC_BROKE_NOT, PCREC_BROKE_NOMEM, PCREC_BROKE_INTERNAL } PcrecBroke;
 
@@ -5572,11 +5573,12 @@ struct Ctx {
     bool                 failed_nomem;
     /* This arrival is an internal error (`pcrec_ctx_fail` reads it off the
      * text): the other failure that says nothing about the pattern, per
-     * arrival by the same memset. Both are read at one place, the top of
-     * `compile_driver`'s landing (`FIT_L_BROKEN`). */
+     * arrival by the same memset. It, `failed_nomem` and `failed_unread` are
+     * read at one place, the top of `compile_driver`'s landing
+     * (`FIT_L_BROKEN`). */
     bool                 failed_internal;
-    /* K234 this arrival is a file that could not be read (`pcrec_ctx_unread`),
-     * which says nothing about the pattern either; read with the two above. */
+    /* K234 this arrival is a file that could not be read, but not for want of
+     * memory (`pcrec_ctx_unread`), which says nothing about the pattern either. */
     bool                 failed_unread;
     /* [ARENA-SCOPES] D-7 THE LENT CHANNEL ([K163]): true while a nested part
      * compile runs under this Ctx (`pcrec_ctx_lend`/`pcrec_ctx_unlend`,
@@ -5861,10 +5863,11 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
  * `pos` is 0 (whole-pattern) at every site: an allocation failure is a property
  * of the pattern's total cost, not of a byte in it. */
 void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
-/* K234 The compile's refusal of a file it could not read, `said` naming the
- * file and the reason: like a failed allocation, the compile's answer in every
- * attempt and never a rung's or a trial's. */
-void pcrec_ctx_unread(Ctx *cx, const char *said) __attribute__((noreturn));
+/* K234 The compile's refusal of a file it could not read for `why` (an
+ * `errno`), `said` naming the file and the reason: like a failed allocation,
+ * which it is for ENOMEM, the compile's answer in every attempt and never a
+ * rung's or a trial's. */
+void pcrec_ctx_unread(Ctx *cx, int why, const char *said) __attribute__((noreturn));
 
 /* K151 REFUSES EARLY when `code` or `total`, LOWER BOUNDS on the bytes of code
  * and of C source this attempt's artifact would hold, is past three times its

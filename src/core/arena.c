@@ -132,7 +132,7 @@ __attribute__((noreturn, cold)) void pcrec_arena_lose(Arena *a, int why, const c
         a->said = said;
         longjmp(a->land->jb, 1);
     }
-    if (a->cx && why != ENOMEM) pcrec_ctx_unread(pcrec_err_chan(a->cx), said);
+    if (a->cx && said) pcrec_ctx_unread(pcrec_err_chan(a->cx), why, said);
     pcrec_arena_nomem(a);
 }
 
