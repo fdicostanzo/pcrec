@@ -110,7 +110,7 @@ instr() {   # instr BIN UNIT BYTES -> user-mode instructions, or NA
     v="$(perf stat -x, -e instructions:u "$@" 2>&1 >/dev/null | awk -F, '$3 ~ /^instructions/ {print $1}')"
     case "$v" in ''|*[!0-9]*) echo NA ;; *) echo "$v" ;; esac
 }
-median() { sort -g | awk '{v[NR]=$1} END {print (NR%2) ? v[(NR+1)/2] : (v[NR/2]+v[NR/2+1])/2}'; }
+median() { LC_ALL=C sort -g | awk '{v[NR]=$1} END {print (NR%2) ? v[(NR+1)/2] : (v[NR/2]+v[NR/2+1])/2}'; }
 
 status=0
 printf 'card\tpattern\tbytes\thits\tfires\tinline_ns_per_byte\ttwin_ns_per_byte\taa_spread\tinline_instr\ttwin_instr\tverdict\n' > "$out"
@@ -138,7 +138,7 @@ while IFS=$'\t' read -r name pat unit; do
         status=1
     fi
     mi="$(median < "$WORK/i.t")"; mt="$(median < "$WORK/t.t")"
-    sp="$(sort -g "$WORK/t.t" | awk -v m="$mt" 'NR==1{lo=$1} {hi=$1} END {print (m > 0) ? (hi-lo)/m : 0}')"
+    sp="$(LC_ALL=C sort -g "$WORK/t.t" | awk -v m="$mt" 'NR==1{lo=$1} {hi=$1} END {print (m > 0) ? (hi-lo)/m : 0}')"
     if [ "$timed" = 1 ]; then
         verdict="$(awk -v i="$mi" -v t="$mt" -v s="$sp" 'BEGIN {print (i <= t * (1 + s)) ? "within" : "over"}')"
     else

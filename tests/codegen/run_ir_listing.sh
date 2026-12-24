@@ -274,7 +274,7 @@ for i in $(seq 0 $(( ${#PATTERNS[@]} - 1 )) ); do
         grep -oE '^rx_L[0-9]+:' "$d/gen.copy.c" | tr -d ':' | LC_ALL=C sort > "$d/copy.labels"
         if [ ! -s "$d/copy.labels" ]; then
             bad "ir-listing[$pat]: the scaffold copy (__match_notempty) carries no labels — the split read an empty copy, or the copy is not the matcher's text"
-        elif [ "$(uniq -d < "$d/copy.labels" | wc -l | tr -d ' ')" != "0" ]; then
+        elif [ "$(LC_ALL=C uniq -d < "$d/copy.labels" | wc -l | tr -d ' ')" != "0" ]; then
             bad "ir-listing[$pat]: the scaffold copy defines a label more than once (an emitter bug, caught here)"
         elif [ -n "$(LC_ALL=C comm -13 "$d/c.labels" "$d/copy.labels")" ]; then
             bad "ir-listing[$pat]: the scaffold copy has labels the program lacks: $(LC_ALL=C comm -13 "$d/c.labels" "$d/copy.labels" | tr '\n' ' ')"
@@ -287,8 +287,8 @@ for i in $(seq 0 $(( ${#PATTERNS[@]} - 1 )) ); do
     # BSD wc -l right-justifies/pads its count with leading spaces even
     # through a pipe (docs/dev/lanes/macport_report.md S8); stripped so the
     # string comparisons below don't compare "0" against "       0".
-    cdup="$(uniq -d < "$d/c.labels" | wc -l | tr -d ' ')"
-    idup="$(uniq -d < "$d/ir.labels" | wc -l | tr -d ' ')"
+    cdup="$(LC_ALL=C uniq -d < "$d/c.labels" | wc -l | tr -d ' ')"
+    idup="$(LC_ALL=C uniq -d < "$d/ir.labels" | wc -l | tr -d ' ')"
     if [ ! -s "$d/c.labels" ]; then
         bad "ir-listing[$pat]: no labels found in the emitted C — the extraction is vacuous"
     elif [ "$idup" != "0" ]; then

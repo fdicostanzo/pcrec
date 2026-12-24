@@ -98,7 +98,7 @@ out=$($DM --check fam alpha.md alpha_dir 2>&1); rc=$?
 
 # ---- refusal drills: each on a fresh copy of the base fixture; a hash of EVERY file before/after
 fresh() { rm -rf "$R/f"; cp -a "$R/base" "$R/f"; FG="git -C $R/f"; FDM="python3 -I $here/design_move --root $R/f"; cd "$R/f" || exit 1; }
-hashall() { (cd "$R/f" && find . -path ./.git -prune -o -type d -print | sort | sha1sum; find . -path ./.git -prune -o -type f -print0 | sort -z | xargs -0 sha1sum | sha1sum; git status --short | wc -l; git rev-parse HEAD); }
+hashall() { (cd "$R/f" && find . -path ./.git -prune -o -type d -print | LC_ALL=C sort | sha1sum; find . -path ./.git -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 sha1sum | sha1sum; git status --short | wc -l; git rev-parse HEAD); }
 refused() {  # NAME WANT_RC CMD... ; DESIGN_MOVE_TEST_FAULT passes through the environment
     local name=$1 want=$2 h1 h2; shift 2
     h1=$(hashall); out=$("$@" 2>&1); rc=$?; h2=$(hashall)

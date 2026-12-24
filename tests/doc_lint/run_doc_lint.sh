@@ -88,7 +88,8 @@ if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '^summary_lint selftest: [0
     pass=$((pass+1)); echo "PASS: summary_lint --selftest"
 else fail=$((fail+1)); echo "FAIL: summary_lint --selftest rc=$rc"; printf '%s\n' "$out" | grep '^FAIL' | head -n 20; fi
 out="$(python3 -I "$SUML" --root "$ROOT_DIR" 2>&1)"; rc=$?
-printf '%s\n' "$out" | tail -n 3
+printf '%s\n' "$out" | grep '^SKIP: '   # a tree with no .git: the sha checks did not run
+printf '%s\n' "$out" | grep -v '^SKIP: ' | tail -n 3
 if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '^summary_lint: checks passed [1-9][0-9]*, failed 0'; then
     pass=$((pass+1)); echo "PASS: summary_lint over the real docs/summary/"
 else fail=$((fail+1)); echo "FAIL: summary_lint over the real docs/summary/ rc=$rc"; printf '%s\n' "$out" | grep '^RED' | head -n 20; fi

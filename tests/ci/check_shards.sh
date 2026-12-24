@@ -75,7 +75,7 @@ check() {
         xs="$xs $(table_rows | awk -F'\t' -v s="$x" '$1 == s {print $2}')"
     done
     if [ -n "$xs" ]; then
-        [ "$(echo $xs | tr ' ' '\n' | sort -u | wc -l | tr -d ' ')" = 1 ] || { echo "FAIL: extras are not all in ONE shard (shards:$xs)"; bad=1; }
+        [ "$(echo $xs | tr ' ' '\n' | LC_ALL=C sort -u | wc -l | tr -d ' ')" = 1 ] || { echo "FAIL: extras are not all in ONE shard (shards:$xs)"; bad=1; }
         xk=$(echo $xs | cut -d' ' -f1)
         [ "$(table_rows | awk -F'\t' -v k="$xk" '$2 == k' | wc -l | tr -d ' ')" = "$(echo $xs | wc -w | tr -d ' ')" ] \
             || { echo "FAIL: the extras' shard $xk holds other rows too (it must hold only the extras)"; bad=1; }

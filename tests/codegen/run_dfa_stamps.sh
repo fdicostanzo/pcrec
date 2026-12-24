@@ -671,6 +671,17 @@ while IFS= read -r pat; do
     # on a plain VM artifact.
     echo STARTCMP
     [ "$s_start" = "$d_start" ] || { echo STARTBAD; echo "BAD: START: stamp '$s_start' vs text '$d_start': $pat"; }
+    # (K225, S744) RX_DFA_TABLE against the scan the TEXT carries: "none" exactly
+    # where it has no numeric transition table, an attempt loop (states are
+    # labels) or the empty engine (docs/spec/tuning.md 2.13).
+    if [ "$d_scan" != "-" ]; then
+        echo TABLECMP
+        s_table=$(sed -n 's/^#define RX_DFA_TABLE "\(.*\)"$/\1/p' "$art")
+        case "$d_scan" in attempt|empty) t_none=1; echo TABLENONE ;; *) t_none=0 ;; esac
+        if [ -z "$s_table" ] || [ "$t_none" != "$([ "$s_table" = none ] && echo 1 || echo 0)" ]; then
+            echo TABLEBAD; echo "BAD: TABLE: stamp '$s_table' on a '$d_scan' scan: $pat"
+        fi
+    fi
     # [DD-13c] THE RUNTIME MIRRORS, on EVERY artifact of BOTH engines and
     # BEFORE the engine fork below, because the claim is not engine-specific:
     # whatever the macros say (including saying nothing), the struct must agree.
@@ -775,6 +786,7 @@ nvmsilent=$(tok VM_SILENT); nvmpfbad=$(tok VMPFBAD); nvmhyempty=$(tok VMHYEMPTY)
 # RED rather than a number a reader has to notice.
 nscancmp=$(tok SCANCMP); npfcmp=$(tok PFCMP)
 nstartcmp=$(tok STARTCMP); nstartbad=$(tok STARTBAD)
+ntablecmp=$(tok TABLECMP); ntablebad=$(tok TABLEBAD); ntablenone=$(tok TABLENONE)
 nmirror=$(tok MIRRORCMP); nmirrorbad=$(tok MIRRORBAD); nmirrormiss=$(tok MIRRORMISS)
 ncomp=$(tok COMPOUND); ncompbad=$(tok COMPBAD)
 # [DD-13c] THE TWO ARTIFACT KINDS ARE TALLIED SEPARATELY AND THEN TOGETHER.
@@ -787,7 +799,7 @@ sed -n 's/^PFVAL //p'     "$WORKDIR/verdicts" > "$WORKDIR/seen_pf"
 sed -n 's/^SCANVAL //p'   "$WORKDIR/verdicts" > "$WORKDIR/seen_scan"
 sed -n 's/^HYPFVAL //p'   "$WORKDIR/verdicts" > "$WORKDIR/seen_hypf"
 sed -n 's/^HYSCANVAL //p' "$WORKDIR/verdicts" > "$WORKDIR/seen_hyscan"
-dist() { LC_ALL=C sort "$1" | uniq -c | LC_ALL=C sort -rn | awk '{printf "%s=%s ", $2, $1}'; }
+dist() { LC_ALL=C sort "$1" | LC_ALL=C uniq -c | LC_ALL=C sort -rn | awk '{printf "%s=%s ", $2, $1}'; }
 
 echo
 echo "== [DD-13] DFA selection stamps =="
@@ -859,6 +871,11 @@ fi
                    || bad "[agreement] $nscan artifact(s) stamp a scan shape their emitted body does not have"
 [ "$npf"   -eq 0 ] && ok "[agreement] RX_DFA_PREFILTER matches the emitted prefilter on all $npfcmp artifacts it was compared on" \
                    || bad "[agreement] $npf artifact(s) stamp a prefilter their emitted loop does not have"
+if [ "$ntablebad" -eq 0 ] && [ "$ntablenone" -gt 0 ] && [ "$ntablecmp" -gt "$ntablenone" ]; then
+    ok "[agreement] RX_DFA_TABLE is \"none\" on exactly the $ntablenone of $ntablecmp DFA scans with no numeric table (attempt loops, the empty engine)"
+else
+    bad "[agreement] $ntablebad of $ntablecmp artifact(s) stamp an RX_DFA_TABLE their scan does not have ($ntablenone have no numeric table; both sides must be populated)"
+fi
 # ...and the COMPARED population is the one that should have been compared.
 # Anything that routes an artifact past a comparison (a missing stamp, a
 # duplicated one, an undocumented value) shows up here as a shortfall rather
