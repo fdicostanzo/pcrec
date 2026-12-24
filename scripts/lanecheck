@@ -44,6 +44,7 @@
 # written instead of NAME.done, for lanewatch to show (not count) as stopped.
 #
 # OUTPUT: numbered prose issues, then ONE final line `lanecheck: DONE rc=N`.
+# Before them at most one `warning (no failure):` line: the copies of the source the agent left in scratch/NAME (D230).
 # ONLY a pass writes <dir>/NAME.done: key=value lines (name, report, deliver,
 # commit sha, owed, UTC time, sha256 of the report and of the DELIVER file,
 # and a seal over the rest) which scripts/lanewatch recomputes, so a
@@ -308,6 +309,15 @@ def main(argv):
             state = find_section(secs, "STATE AT HANDOFF")
             if state is None or ids[-1] not in "\n".join(state):
                 issues.append("the rulings file has entries: STATE AT HANDOFF must name the last one, %s" % ids[-1])
+
+    # copies of the source this agent left in its scratch folder (D230): shown, never a failure
+    try:
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "borrowtree"), "--left", name], capture_output=True, text=True, timeout=60)
+        left = r.stdout.strip() if r.returncode == 0 else "scripts/borrowtree --left could not look: " + r.stderr.strip()[-200:]
+    except (OSError, subprocess.TimeoutExpired) as e:
+        left = "scripts/borrowtree --left could not look: %s" % e
+    if left:
+        print("warning (no failure): " + left)
 
     if stopped:
         gone = [i for i in issues if "does not exist" in i or "not committed" in i or "uncommitted" in i]
