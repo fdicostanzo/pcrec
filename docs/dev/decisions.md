@@ -10625,6 +10625,16 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **LEAN, his, not a rule yet:** a loss that a subject analysis repairs is acceptable. The kin of D186 addendum 4 ("We are only providing defaults"). When a cell above the bar is put to him, say whether an analysis of its text repairs it, by a run.
 - **Checked:** both do. With `pcrec-analyze --scan freq` of the text and `--analysis`, both patterns are searched at the position they have today (`@1`, `@0`).
 
+### D221 addendum 3 — `pair-stop`: PAIR lands with the old test order and a price in cycles (Frank, 2026-12-24, session 163)
+
+- **The question he answered.** "May the two-byte search land, with the old check order restored and the better cost estimate added?"
+- **His words.** > Pair stop: yes
+- **RULING.** Yes, on those two repairs. (1) After a hit the text is tested before the byte in front, as before PAIR. (2) The choice is priced in cycles, 0.041 x searches + hits a byte x 19.9 (one byte) or 24.8 (a pair), in place of "a pair counts double".
+- **What he was told.** Over 261 timed searches: 6 % faster on average with the built-in table (131 faster, 97 slower); about 23 % with the text's own shares and the new price, which avoids 95 of the 97 and gives up 2 of the 131; with the built-in table the price barely helps. A Turkish phrase at x1.10 is chance (an early false hit); `(?:(?<=b)|(?<=x))cd` at x1.05 is repaired by the old order. The worst: a Vietnamese word at x5.8, `(?i)ab(?-i:c)` at x2.2 on English and x2.7 on C source.
+- **RULING, what follows from it:** those named cells are accepted as they stand. A loss of a kind he has not accepted still stops the work and goes back to him.
+- **Not proposed as work:** letting the first search resume after a false hit (it would cure the Turkish phrase). An idea for [ANCHOR-FIND-SPEED]'s follow-ups.
+- **Evidence.** docs/dev/lanes/pairwhy_report.md on lane/pairfix (72f0b8601).
+
 ## D222 — `intersection-go`: build `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
 
 - **His words.** > intersection-go: go
