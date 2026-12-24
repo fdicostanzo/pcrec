@@ -24,7 +24,7 @@ caps	2	RX_NCAPS; 1 capturing group in the pattern text
 step-budget	500000000	backtrack resumptions
 resume-frames	2048	
 trail-entries	3072	
-subject-ceiling	1024	bytes
+subject-ceiling	1021	bytes
 labels	18	
 events	52	
 resume-points	3	the PRE-PASS count the resume-point cap is checked against, never a recount of the event stream
