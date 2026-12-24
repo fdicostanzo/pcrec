@@ -130,7 +130,7 @@ def main():
     out, movers, scratch = sys.argv[1:4]
     ver = [(v.split("=", 1)[0], v.split("=", 1)[1].split(",")) for v in sys.argv[4:]]
     rows = [l.rstrip("\n").split("\t") for l in open(movers) if not l.startswith(("#", "enc"))]
-    rows = [(e, json.loads(p)) for e, p, s in rows if s == "landmark-walk"]
+    rows = [(r[0], json.loads(r[1])) for r in rows if r[2] == "landmark-walk"]
 
     def one(ix):
         i, (enc, pat) = ix

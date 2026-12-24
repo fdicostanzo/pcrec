@@ -12179,8 +12179,8 @@ static const CandRow cand_rows[] = {
      * the composite from s* (linear, never quadratic). The hits running out
      * is NOMATCH. Admitted by `lmwalk_conj[]` (src/gen/lmwalk.c). Its hit
      * search proves the landmark's own byte (CLP_OWN) and nothing else of the
-     * needed one, so its body holds a pre-check, run once a call and only
-     * after a first landmark gave no match; it asks RECOVER nothing (the
+     * needed one, so its body holds a pre-check for one byte, run once the
+     * failed landmarks have paid for it; it asks RECOVER nothing (the
      * relocate's composite asks it: `cand_recover_asker`). After `cover`,
      * before `composite`; CAND_ROUTE_DFA only. */
     { .c = { "landmark-walk", PCREC_NO_LANDMARK_WALK, locate_landmark_walk_applies },

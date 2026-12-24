@@ -31,14 +31,16 @@ PART = 1.0      # the walk up to a 32nd of the text read (0.2 to 0.4 measured; 6
 ALL = 9.0       # every landmark walked: the needed byte is there (6 measured)
 # (pattern, encoding, prefix, unit, suffix, cap in blocks a byte, cap in bytes scanned a byte)
 LEVEL = [
-    # the landmark walk looks for its own byte alone: one verify reads the text, and the reach guard asks
+    # the landmark walk looks for its own byte alone: one verify reads the text and pays for the test
     (r"(?<=x)q[^;]*;", "byte", b"x", b"q", b"", ONCE, 1.1),
     # landmarks that fail in the verify, and in the walk back
     (r"[a-z]+@x", "utf8", b"a", b"a@", b"", PART, 1.2),
     (r"[a-z]+@x", "byte", b"", b"@", b"", PART, 1.2),
+    # the first verify reads past the second landmark: the test ahead of the forward scan
     (r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "utf8", b"", b"a@", b"", PART, 1.2),
-    # ONE landmark: its own search reads the text, and nothing else does
-    (r"[a-z]+@x", "byte", b"a@ ", b"a", b"", FEW, 1.1),
+    # ONE landmark: its own search reads the text, and nothing else does (the needed byte last,
+    # or a test asked too early would end the call)
+    (r"[a-z]+@x", "byte", b"a@ ", b"a", b"x", FEW, 1.1),
     (r"[a-z]+@xyz", "byte", b"a@ ", b"z", b"", FEW, 1.1),
     # the needed byte once, at the end: one test a call, never one a landmark
     (r"(?<=x)q[^;]*;", "byte", b"", b"q ", b";", ALL, 2.1),
