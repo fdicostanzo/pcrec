@@ -318,16 +318,19 @@ static void cg_bind(void *ud, const Ast *a)
  * every column DESCENDS from its top (`minw`, `lo` from `PCREC_MINW_MAX`;
  * `cwmax`, `hi`, `hs` from `PCREC_W_UNBOUNDED`), so each round settles at
  * least one more row of the component and |S| rounds suffice; a change at
- * round |S| + 1 is an internal error. A loop stopped early leaves values
+ * round |S| + 1 is an internal error. A round after the first evaluates only
+ * the rows that read a value the round before it changed (`cg_iterate`): any
+ * other row would answer what it answered. A loop stopped early leaves values
  * ABOVE the fixpoint. For a MAXIMUM (`cwmax`, `hi`, `hs`) that is an
  * over-estimate and SAFE; for a MINIMUM (`minw`, `lo`) it is UNSAFE — an
  * over-estimated `minw` on an `A_CALL` can make a min-length reader reject a
  * matching subject — so the internal error is a correctness guard for
- * `minw`, not a nicety. (The opaque columns' in-component term is
- * pre-existing and is K164's; its fix shape is Knuth's generalisation of
- * Dijkstra, O(E log V).) Gauss-Seidel's values lie between Jacobi's and the
- * greatest fixpoint at every round, so both reach the same fixpoint and the
- * published values do not move.
+ * `minw`, not a nicety. (A row whose value falls many times is still
+ * evaluated each time, its whole body: K164's rest, whose fix shape is
+ * Knuth's generalisation of Dijkstra over the bodies' nodes, O(E log V).) The
+ * order of the evaluations decides how many there are, never the values: every
+ * value stays between the greatest fixpoint and its top, and the loop ends
+ * only where no row would change.
  *
  * `minw`'s two specification cells (design §4.4b, `tests/recursion/mrl.rxt`):
  * `^(?(DEFINE)(?<g>(?&h)b)(?<h>x|(?&g)))(?&g)$` MATCHES "xb".."xbbbb" (g has
@@ -352,6 +355,10 @@ struct CgLoop {
     const int  *comp, *coff;    /* the condensation (`cg_condense`) */
     int         ncomp;
     bool        saturate;       /* the followed column: no in-component rounds */
+    /* `cg_iterate`'s, built at the first component it settles: row -> its
+     * component, and CSR callers, row -> the rows that read it. */
+    const int  *cid, *roff, *rsrc;
+    bool       *queued;         /* row -> it waits in `cg_iterate`'s queue */
     /* Evaluates row r from the rows its recurrence reads; returns true when
      * its value DESCENDED (a change). */
     bool      (*eval)(CgLoop *l, int r);
@@ -381,15 +388,73 @@ static void cg_condense(CgLoop *l)
     l->coff = coff;
 }
 
+/* Fills `l`'s component numbers and caller lists from its edges. */
+static void cg_callers(CgLoop *l)
+{
+    const size_t nz = (size_t)l->nrow + 1;
+    int *cid = pcrec_arena_alloc(&l->cx->arena, nz * sizeof *cid);
+    int *roff = pcrec_arena_alloc(&l->cx->arena, (nz + 1) * sizeof *roff);
+    int *rsrc = pcrec_arena_alloc(&l->cx->arena, ((size_t)l->eoff[l->nrow] + 1) * sizeof *rsrc);
+    for (int c = 0; c < l->ncomp; c++)
+        for (int k = l->coff[c]; k < l->coff[c + 1]; k++) cid[l->comp[k]] = c;
+    /* `roff[d + 1]` is where row d's list is filled to; it ends as the
+     * list's end */
+    for (int e = 0; e < l->eoff[l->nrow]; e++) roff[l->edst[e] + 2]++;
+    for (int r = 0; r < l->nrow; r++) roff[r + 1] += roff[r];
+    for (int r = 0; r < l->nrow; r++)
+        for (int e = l->eoff[r]; e < l->eoff[r + 1]; e++) rsrc[roff[l->edst[e] + 1]++] = r;
+    l->cid = cid;
+    l->roff = roff;
+    l->rsrc = rsrc;
+}
+
+/* Settles one nontrivial opaque component, its rows at their tops: the first
+ * round evaluates each row in the component's order, a later one the rows that
+ * read a value changed since they were last evaluated, each once a round.
+ * Returns the number of evaluations. */
+static long long cg_iterate(CgLoop *l, const int *row, int size)
+{
+    if (!l->cid) cg_callers(l);
+    long long evals = 0;
+    int *q = pcrec_arena_alloc(&l->cx->arena, (size_t)size * sizeof *q);
+    if (!l->queued) l->queued = pcrec_arena_alloc(&l->cx->arena, (size_t)l->nrow);
+    for (int k = 0; k < size; k++) { q[k] = row[k]; l->queued[row[k]] = true; }
+    /* `q` is a ring of the waiting rows, each at most once; `left` of them are
+     * this round's */
+    for (int head = 0, n = size, left = size, round = 0; n; ) {
+        if (!left) { round++; left = n; }
+        const int r = q[head];
+        head = head + 1 == size ? 0 : head + 1;
+        n--;
+        left--;
+        l->queued[r] = false;
+        evals++;
+        if (!l->eval(l, r)) continue;
+        if (round == size)
+            pcrec_ctx_fail(l->cx, 0, "internal error: the subroutine %s fixpoint "
+                           "did not settle in %d rounds", l->what, size);
+        for (int k = l->roff[r]; k < l->roff[r + 1]; k++) {
+            const int p = l->rsrc[k];
+            if (l->cid[p] != l->cid[r] || l->queued[p]) continue;
+            const int at = head + n;
+            q[at < size ? at : at - size] = p;
+            n++;
+            l->queued[p] = true;
+        }
+    }
+    return evals;
+}
+
 /* THE ONE LOOP: fills `l`'s column component by component in reverse
  * topological order — a trivial component evaluated once, a nontrivial one
- * saturated (the followed column) or iterated Gauss-Seidel to its first
- * unchanged round (the opaque columns). The header above carries the order,
+ * saturated (the followed column) or iterated until no row changes (the
+ * opaque columns, `cg_iterate`). The header above carries the order,
  * the round bound and the saturation argument. */
 static void cg_loop(CgLoop *l)
 {
-    Ctx *cx = l->cx;
     const int *comp = l->comp, *coff = l->coff;
+    int looped = 0;
+    long long evals = 0;
     for (int c = 0; c < l->ncomp; c++) {
         const int b = coff[c], e = coff[c + 1], size = e - b;
         if (size == 1 && !cg_self_edge(l, comp[b])) {
@@ -399,15 +464,10 @@ static void cg_loop(CgLoop *l)
         }
         for (int k = b; k < e; k++) l->top(l, comp[k]);
         if (l->saturate) continue;
-        for (int round = 0; ; round++) {
-            bool changed = false;
-            for (int k = b; k < e; k++) changed |= l->eval(l, comp[k]);
-            if (!changed) break;
-            if (round == size)
-                pcrec_ctx_fail(cx, 0, "internal error: the subroutine %s fixpoint "
-                                "did not settle in %d rounds", l->what, size);
-        }
+        looped += size;
+        evals += cg_iterate(l, comp + b, size);
     }
+    if (looped) pcrec_walk_trace("cgwidth", looped, evals);
 }
 
 /* The opaque columns' state: the graph, the column's values by target index,

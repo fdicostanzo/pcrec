@@ -781,7 +781,7 @@ static void vm_floor_add(VmBody *sb, const VmStmt *r, const PcrecEmitSize *simd0
     const PcrecEmitSize z = pcrec_emit_size_measure(t, n, &open);
     if (open) return;
     size_t less = z.prose + (b->simd_size.total - simd0->total);
-    for (const char *q = t; (q = strstr(q, VM_CLS_READ)) != NULL && q < end; ) {
+    for (const char *q = t; (q = pcrec_text_find(q, end, VM_CLS_READ, strlen(VM_CLS_READ))) != NULL; ) {
         const char *a = q, *e = strchr(q, '\n') + 1;
         while (a > t && a[-1] != '\n') a--;
         less += (size_t)(e - a);
@@ -1110,25 +1110,49 @@ const char *pcrec_vm_stmt_text(const VmBody *sb)
     return sb->b->p ? sb->b->p : "";
 }
 
-/* [OPT-CLSPACK] the class-table re-spelling, moved verbatim from emit_vm.c's
- * `vm_cls_respell`: two passes over the same matches, the first sizing the
- * output, the second writing it; then the body is rewritten whole. The one
- * post-render rewrite of the body, declared: it runs after the last record,
- * on a body that tiles, and it closes the body. */
+/* The length of the parenthesized text `s` opens with, its closing paren
+ * included (all of `s` when it never closes): what a class table's read is
+ * told apart by, since the read's one text after it (` & 1`) is every
+ * read's. */
+static size_t read_head(const char *s)
+{
+    size_t n = 0;
+    int depth = 0;
+    do {
+        if (s[n] == '(') depth++;
+        else if (s[n] == ')') depth--;
+        else if (!s[n]) break;
+        n++;
+    } while (depth);
+    return n;
+}
+
+/* [OPT-CLSPACK] the class-table re-spelling: two passes over the same
+ * matches, the first sizing the output, the second writing it; then the body
+ * is rewritten whole. The one post-render rewrite of the body, declared: it
+ * runs after the last record, on a body that tiles, and it closes the body.
+ * A match finds its entry through an index of the entries' heads, and the
+ * next one is looked for from where it ended, so the pass is linear in the
+ * body (K158). */
 void pcrec_vm_stmt_respell(VmBody *sb, const char *needle, const char *const *from,
                      const char *const *to, int n)
 {
     StrBuf *b = sb->b;
     vm_tile(sb, "the class re-spelling");
     char *out = NULL;
-    size_t olen = 0;
+    size_t olen = 0, probes = 0;
+    int hits = 0;
+    PcrecNames at = {0};
+    for (int i = 0; i < n; i++)
+        pcrec_names_add(&sb->cx->arena, &at, from[i], read_head(from[i]), (size_t)i);
+    const size_t nl = strlen(needle);
     for (int pass = 0; pass < 2; pass++) {
-        const char *q = b->p ? b->p : "", *hit;
+        const char *q = b->p ? b->p : "", *end = q + strlen(q), *hit;
         size_t o = 0;
-        while ((hit = strstr(q, needle)) != NULL) {
-            int r = 0;
-            while (r < n && strncmp(hit, from[r], strlen(from[r])) != 0) r++;
-            if (r == n)
+        while ((hit = pcrec_text_find(q, end, needle, nl)) != NULL) {
+            const size_t r = pcrec_names_get(&at, hit, read_head(hit), &probes);
+            hits++;
+            if (r == SIZE_MAX || strncmp(hit, from[r], strlen(from[r])) != 0)
                 pcrec_ctx_fail(sb->cx, 0, "internal error: a class table read in "
                                "the VM program was not recorded, so the table "
                                "selection cannot re-spell it");
@@ -1137,7 +1161,7 @@ void pcrec_vm_stmt_respell(VmBody *sb, const char *needle, const char *const *fr
             o += pre + tl;
             q = hit + strlen(from[r]);
         }
-        size_t rest = strlen(q);
+        size_t rest = (size_t)(end - q);
         if (pass) { memcpy(out + o, q, rest + 1); break; }
         olen = o + rest;
         out = pcrec_arena_alloc(&sb->cx->arena, olen + 1);
@@ -1145,6 +1169,7 @@ void pcrec_vm_stmt_respell(VmBody *sb, const char *needle, const char *const *fr
     b->len = 0;
     if (b->p) b->p[0] = 0;
     pcrec_sb_puts(b, out);
+    if (hits) pcrec_walk_trace("vmrespell", hits, (long long)probes);
     sb->clock = pcrec_sb_len_uncut(b);
     sb->closed = true;
 }
