@@ -154,18 +154,17 @@ void pcrec_emit_iter_buffers_setter(StrBuf *sb, const char *prefix)
 
 /* A controller's declaration, `<prefix>_next` or (`batch`) `_next_n`, under
  * the one accessor's name where `twin` (core/internal.h); the caller writes
- * its storage. Scaffold: its own bracket, or the caller's open one. */
+ * its storage. Scaffold text, inside the CALLER's open bracket (K184: the
+ * storage word before it is in the same bracket, which opens at a line
+ * start). */
 void pcrec_emit_next_decl(StrBuf *sb, Ctx *cx, bool batch, bool twin)
 {
     const PcrecEntry e = batch ? PCREC_ENTRY_NEXT_N : PCREC_ENTRY_NEXT;
-    const bool own = !sb->scaf_open;
-    if (own) pcrec_sb_scaffold_open(sb);
     pcrec_sb_puts(sb, batch ? "size_t " : "int ");
     if (twin) pcrec_sb_puts(sb, pcrec_entry_call_text(cx, e));
     else      pcrec_entry_exported_name(cx, sb, e);
     pcrec_sb_puts(sb, batch ? "(rx_iter *it, ptrdiff_t (*capture_spans)[2], size_t k);\n"
                             : "(rx_iter *it, ptrdiff_t (*capture_spans)[2]);\n");
-    if (own) pcrec_sb_scaffold_close(sb);
 }
 
 /* `<p>__bind_checks`: the caller-position prologue `<p>_search` runs on every

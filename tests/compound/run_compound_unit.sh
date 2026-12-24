@@ -93,6 +93,10 @@ echo "== the parts' analysis chain and object (inherited, K113) =="
 CC="$CC" bash "$SCRIPT_DIR/run_part_analysis.sh" || rc=1
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"
 if [ "${PCRE2_AVAILABLE:-0}" = 1 ]; then
+    echo "== B0 K184: a kept or exported iterator links and answers libpcre2 =="
+    CC="$CC" PCRE2_CFLAGS="$PCRE2_CFLAGS" PCRE2_LIBS="$PCRE2_LIBS" \
+        python3 "$SCRIPT_DIR/check_entry_answers.py" "$DRIVE" \
+        "$ROOT_DIR/tests/findall/cells.tsv" "$WORKDIR/ea" --jobs "$JOBS" || rc=1
     echo "== B4 G2+G4: the split compound against the lever and libpcre2 =="
     CC="$CC" python3 "$SCRIPT_DIR/check_split_diff.py" "$PCREC" "$HARNESS" \
         "$SCRIPT_DIR/split_cases.tsv" "$WORKDIR/g2" --jobs "$JOBS" || rc=1
@@ -105,7 +109,7 @@ if [ "${PCRE2_AVAILABLE:-0}" = 1 ]; then
         rc=1
     fi
 else
-    echo "SKIP: test-compound B4 G2 and G1's re-check: libpcre2-8 is not available (tests/lib/resolve_pcre2.sh)"
+    echo "SKIP: test-compound B0 K184's answers, B4 G2 and G1's re-check: libpcre2-8 is not available (tests/lib/resolve_pcre2.sh)"
 fi
 [ "$rc" -eq 0 ] && echo "test-compound: PASS" || echo "test-compound: FAIL"
 exit $rc

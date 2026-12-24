@@ -542,7 +542,7 @@ static void emit_shared_blocks(StrBuf *sb)
     emit_subst_block(sb);
 }
 
-/* The support unit's text, with *id its content id. */
+/* The support unit's text, with *id its content id; NULL out of memory. */
 static char *support_unit(unsigned long long *id)
 {
     StrBuf u = { 0 }, all = { 0 };
@@ -561,6 +561,10 @@ static char *support_unit(unsigned long long *id)
     case_map_text(&u);
     pcrec_sb_puts(&u, support_case);
     pcrec_sb_puts(&u, "#endif /* PCREC_SUPPORT_DEFINED */\n#endif\n");
+    if (u.oom) {
+        pcrec_sb_free(&u);
+        return NULL;
+    }
     /* The content id is the hash of every other byte of the unit, and its
      * line opens the definitions so each of them can read it. */
     *id = support_hash(u.p ? u.p : "");
@@ -1175,14 +1179,20 @@ static void emit_subst_render_region(StrBuf *c, const char *p, const SubstTmpl *
 
 /* The record. A template with a case region writes scratch; under utf8 its
  * element calls the support unit's case step, so the record carries that
- * unit's content id and points at the unit's own (§3¶8 compares them). */
+ * unit's content id and points at the unit's own (§3¶8 compares them).
+ * `*oom` is set where that unit could not be built. */
 static void emit_subst_info(StrBuf *c, const char *tmpl, size_t len, const char *p,
-                            const SubstTmpl *t, const PcrecSubstOptions *o)
+                            const SubstTmpl *t, const PcrecSubstOptions *o,
+                            bool *oom)
 {
     const bool region = t->region < t->nitems;
     const bool unit = region && o->encoding == PCREC_ENC_UTF8;
     unsigned long long id = 0;
-    if (unit) free(support_unit(&id));
+    if (unit) {
+        char *text = support_unit(&id);
+        if (!text) *oom = true;
+        free(text);
+    }
     pcrec_sb_printf(c, "\nconst struct pcrec_subst_info %s_subst_info = {\n", p);
     pcrec_sb_printf(c, "    .abi = %d,\n    .name = \"%s\",\n    .template_text = ",
                     pcrec_artifact_abi(), p);
@@ -1204,7 +1214,7 @@ static void emit_subst_info(StrBuf *c, const char *tmpl, size_t len, const char 
     pcrec_sb_printf(c, "    .render = %s_render,\n};\n", p);
 }
 
-void pcrec_emit_subst(const char *tmpl, size_t len, const SubstTmpl *t,
+bool pcrec_emit_subst(const char *tmpl, size_t len, const SubstTmpl *t,
                       const PcrecSubstOptions *o, pcrec_output *out)
 {
     Arena a = { 0 };
@@ -1232,9 +1242,13 @@ void pcrec_emit_subst(const char *tmpl, size_t len, const SubstTmpl *t,
         emit_subst_render_region(&c, p, t);
     } else
         emit_subst_render(&c, p, t);
-    emit_subst_info(&c, tmpl, len, p, t, o);
+    bool oom = false;
+    emit_subst_info(&c, tmpl, len, p, t, o, &oom);
 
     out->c_src = pcrec_sb_take(&c);
     out->h_src = o->header_name ? pcrec_sb_take(&h) : NULL;
     pcrec_arena_free(&a);
+    if (!oom && out->c_src && (out->h_src || !o->header_name)) return true;
+    pcrec_output_free(out);
+    return false;
 }

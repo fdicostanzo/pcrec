@@ -66,5 +66,5 @@ extract_c_return_values() {
         infunc && $0 == "{" { inbody=1; next }
         infunc && inbody && $0 == "}" { exit }
         infunc && inbody { print }
-    ' "$file" | grep -oE 'return "[a-z-]+"' | grep -oE '"[a-z-]+"' | tr -d '"' | sort -u
+    ' "$file" | grep -oE 'return "[a-z-]+"' | grep -oE '"[a-z-]+"' | tr -d '"' | LC_ALL=C sort -u
 }

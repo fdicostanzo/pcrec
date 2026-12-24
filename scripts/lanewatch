@@ -78,7 +78,7 @@ if [ $follow = 1 ]; then
         if [ $rc = 0 ]; then
             case $out in *"stopped early"*) fin "STOPPED $n" 13 ;; *) fin "DONE $n" 0 ;; esac
         fi
-        act=$(find "$t" \( -name .git -o -path "$t/build/lanecheck" \) -prune -o -type f -printf '%T@\n' 2>/dev/null | cut -d. -f1 | sort -n | tail -1)
+        act=$(find "$t" \( -name .git -o -path "$t/build/lanecheck" \) -prune -o -type f -printf '%T@\n' 2>/dev/null | cut -d. -f1 | LC_ALL=C sort -n | tail -1)
         cm=$(git -C "$t" log -1 --format=%ct 2>/dev/null)
         act=${act:-0}; cm=${cm:-0}
         now=$(date +%s)

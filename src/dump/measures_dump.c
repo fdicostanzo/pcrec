@@ -73,7 +73,7 @@ char *pcrec_meas_list(const char *ref, const char *const *dirs, const char *view
             return NULL;
         }
         list_index(&sb);
-        return pcrec_sb_take(&sb);
+        return pcrec_sb_take_err(&sb, err);
     }
     if (pcrec_meas_find(&a, ref, dirs, &hit, err) != 0) {
         pcrec_arena_free(&a);
@@ -87,5 +87,5 @@ char *pcrec_meas_list(const char *ref, const char *const *dirs, const char *view
         pcrec_sb_free(&sb);
         return NULL;
     }
-    return pcrec_sb_take(&sb);
+    return pcrec_sb_take_err(&sb, err);
 }

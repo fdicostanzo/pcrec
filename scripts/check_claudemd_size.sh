@@ -131,7 +131,7 @@ case $mode in
         while IFS= read -r f; do
             report "${f#./}" "$(wc -c < "$root/$f" | tr -d ' ')"
         done < <(cd "$root" && find . \( -path ./.git -o -path ./worktrees -o -path './build*' -o -path ./third_party -o -path ./docs/dev/history/claude_md \) -prune \
-                    -o -name CLAUDE.md -type f -print | sort)
+                    -o -name CLAUDE.md -type f -print | LC_ALL=C sort)
         ;;
     --staged)
         while IFS= read -r f; do

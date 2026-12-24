@@ -189,8 +189,10 @@ bool pcrec_empty_masks_admit(unsigned set)
  * `k = min(b.k, a.k + b.nok)`; alternation takes each minimum. A width is
  * only ever compared with 0, so it is three-valued (`RW_ZERO`, `RW_POS`,
  * `RW_INF`), which keeps the sums exact with no overflow. It is `nullable`
- * where no `\K` occurs (only `nok` is ever finite), and a superset of it
- * always: an empty path reports an empty span.
+ * where no `\K` and no `&` occurs (only `nok` is ever finite), and a superset
+ * of it without an `&`: an empty path reports an empty span. A filter can turn
+ * the empty stretch away (`.*&.*a.*`), which only this fact reads; `nullable`
+ * keeps the left operand's answer, the one its other readers share.
  *
  * `A_CALL` does not follow `u.call.body` (src/opt/atomic.c:22-36): `nok` is
  * the call graph's least fixpoint (`u.call.nonnullable`, K69), and `k` is 0
@@ -215,6 +217,17 @@ static RepW rw_cat(RepW a, RepW b)
 {
     RepW r = { rw_add(a.nok, b.nok), rw_min(b.k, rw_add(a.k, b.nok)) };
     return r;
+}
+
+/* Whether some filter of the A_BOOL `a` turns the empty stretch away: `&B`
+ * with a B that has no empty match, `&~B` with one that has. The second needs
+ * `pcrec_nullable` to be exact, which it is on a filter: no lookaround, no
+ * call, no anchor is left there, and a backreference has no DFA. */
+static bool rejects_empty(const Ast *a)
+{
+    PCREC_FILTER_EACH(f, a)
+        if (pcrec_nullable(f->body) == f->neg) return true;
+    return false;
 }
 
 static RepW rw_node(const Ast *a, bool has_k);
@@ -259,7 +272,14 @@ static RepW rw_node(const Ast *a, bool has_k)
                        has_k ? RW_ZERO : RW_INF };
             return rw_cat(x, acc);
         }
-        case A_CAP: case A_BOOL: case A_ATOMIC:
+        case A_BOOL: {
+            /* the left operand's paths, none of them empty when a filter
+             * turns the empty stretch away */
+            RepW x = rw_node(a->l, has_k);
+            if (rejects_empty(a)) x.nok = rw_add(x.nok, RW_POS);
+            return rw_cat(x, acc);
+        }
+        case A_CAP: case A_ATOMIC:
             a = a->l;
             continue;
         case A_CAT:

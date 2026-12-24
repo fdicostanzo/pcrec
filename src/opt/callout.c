@@ -194,6 +194,9 @@ typedef struct {
 #define CO_CHANGES  "that loses a match%s; drop `once` to keep it: the " \
                     "site then fires on each retry"
 #define CO_UNPROVEN "that may change what it matches"
+/* Every fix on a program with an `&` ([CHECKERS] U7b, U7d): no rewrite helps,
+ * since a cut and a callout both need the VM. */
+#define CO_SPAN_FIX "a callout needs the VM engine, which cannot run '&'"
 
 static const CoCulpritRow co_culprit_rows[] = {
     { A_REP, 1, "the lazy quantifier", "can be backtracked into",
@@ -217,9 +220,8 @@ static const CoCulpritRow co_culprit_rows[] = {
       "keeps %s%s live after it completes",
       "use (?<=...) or wrap it: (?>(?<*...))",
       CO_SAME, CO_CHANGES, CO_UNPROVEN },
-    /* No rewrite helps: a cut and a callout both need the VM. */
     { A_BOOL, -1, "the '&'", "can be backtracked into",
-      "a callout needs the VM engine, which cannot run '&'", NULL, NULL, NULL },
+      CO_SPAN_FIX, NULL, NULL, NULL },
 };
 
 /* The table row naming culprit `c`: the first whose kind and sub-kind match.
@@ -728,8 +730,9 @@ static const char *co_culprit(CoWalk *w, const Ast *c, bool verdict,
                                 in ? co_at(cx, in) : "");
     }
     const char *text = pcrec_sb_fragf(&cx->arena, "%s%s %s; %s", r->name,
-                                      co_at(cx, c), clause, r->fix);
-    if (!verdict || !r->same) return text;
+                                      co_at(cx, c), clause,
+                                      cx->span ? CO_SPAN_FIX : r->fix);
+    if (!verdict || !r->same || cx->span) return text;
     const char *why;
     switch (co_seal_verdict(w, c, &why)) {
     case CO_SEAL_SAME:

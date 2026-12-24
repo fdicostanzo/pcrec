@@ -33,10 +33,10 @@
 # this row exists so that stays measured rather than remembered.
 SAB_ID="S101-follow-crosses-cut"
 SAB_FILE="src/gen/emit_vm.c"
-SAB_SUITES="atomicdiff harness codegen"
+SAB_SUITES="atomicdiff harness"
 SAB_HARNESS_TARGET="tests/atomic_groups/possessive.rxt"
 SAB_DESC="vm_atomic emits the atomic body with the caller's follow-min still in force, so the possessive rungs' MRL bound counts bytes the follow needs and ends the loop early. '(?:aa|a)++ab' on \"aaab\" then matches (0,4) where PCRE2 and python both give NO MATCH -- the UNCUT language out of a possessive quantifier. THE DEFECT THIS UNDOES SHIPPED: live in main from 69f3b93 to [M6.4.4]"
-SAB_DOC_FIGURE="PREDICTED: atomicdiff RED on the cut2 family (30 patterns, all five rungs) and on its non-vacuity floor; harness RED on possessive.rxt's section 10 witnesses; codegen RED on the follow-barrier rule. Canonical figure owed from run_sabotage_matrix.sh S101."
+SAB_DOC_FIGURE="MEASURED 2026-12-23: atomicdiff 11fail/6pass, corpus 13fail/250pass, DETECTED. The codegen arm never saw it (0fail) and is off the row."
 # ANCHOR RE-HOMED 2026-08-23 ([M6.6.2] wave B+C), and the re-homing is itself
 # the finding R33 V-7 predicted — arriving at THIS row rather than at the new
 # one it warned about. The anchor was the single line `    v->fmin = 0;`. That

@@ -121,19 +121,50 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K235 — OPEN (found by lane stampabi 2026-12-23; no plan row: a bug, D203) — an internal error inside a compound part is silent: the pattern compiles as the plain form
+
+CLASS: the compound build reads EVERY failure of a part as "this part declines". K228 was the same for want of memory (fixed on lane/oom2); an internal error, the compiler's own broken invariant, is the second kind. Site: src/core/compound.c.
+Effect: a compiler fault is hidden behind a slower artifact, and a guard placed in the emitters does not go red on a part. No wrong answer is known.
+**Fix (ruled by main, 2026-12-23):** the list the other way round, as K234's: only a refusal the part raises as a DECLINE falls back to the plain form; every other failure is the compile's own. After lane/oom2 and lane/stampabi land. Test: an internal error raised by a test lever in each kind of part refuses the compile.
+
+## K234 — OPEN (found by lane oom2fix 2026-12-23; no plan row: a bug, D203) — with no free file descriptor a compile silently uses another file than the one the caller has
+
+CLASS: a file call that FAILED is read as "the file is not there". Lane oom2fix closed it for want of memory only; every other error but a few has the same fault. SITES: the 13 calls that ask `pcrec_ks_there` (src/core/ksrc.c), so one place; the 7 that need not are listed in tests/core/file_calls_check.py.
+**Repro** (lane oom2 tree, a32d8ad15): `pcrec_compile` with `analysis` "log" and a directory holding a `log.rxt`, first normally, then with RLIMIT_NOFILE at 3. Both return 0; the stamp goes from `byte-rate=log:fc6077083f9f9cbd` (the file) to `byte-rate=log:13f250046ebde555` (the built-in table). A library search can take a file of the same name from a later directory in the same way.
+Effect: another frequency table changes speed only; another library file can change what is matched.
+**Fix (ruled by main, 2026-12-23):** a closed list the other way round. ENOENT, ENOTDIR and ENAMETOOLONG mean "not there". Every other error, EACCES on a search directory included, is "not known": the compile is refused and the message names the path and the cause (`strerror`), "out of memory" only for ENOMEM.
+
+## K233 — OPEN (found by critic round r314, F10, 2026-12-23; no plan row: a bug, D203) — A STAMP DENIES TABLES THAT ARE THERE: `RX_DFA_TABLE "none"` on the UTF-8 char-step scan
+
+Repro: `pcrec -p rx --features all -e utf8 --pattern '(*UCP)x\B'`: `RX_DFA_SCAN "char-step"`, `RX_DFA_TABLE "none"`, and the text holds `rx_search_f_nxt[8]` and `rx_search_r_nxt[12]`, both read as `nxt[v * 4 + k]`. docs/spec/tuning.md section 2.13p3 allows `"none"` only where there is no numeric table (an `attempt` or `empty` scan). No answer is affected; a caller or a check that reads the stamp is misled. Class: a stamp derived from a list of loop shapes that a later shape did not join (K123, K171's neighbours in the check code are not the same rule). **Fix shape:** the stamp is read off the table that was written, so the char-step tables read `"indexed"`; the stamp check of lane/armbase gets a `-e utf8` cell. The number K232 is on lane/landstack7.
+
+## K231 — OPEN (found by critic round r317 F2, 2026-12-23; older than the change it reviewed) — `pcrec-analyze --merge` READS A DEAD STACK OBJECT: the merged file's encoding class depends on the order of the parts, or is empty
+
+`cmd_merge` (analyze/main.c) keeps `acc[k].encoding_acc` as a pointer into `Bundle part`, which lives inside the loop over the parts (AddressSanitizer: stack-use-after-scope). Repro: a file of four 0xFF bytes and `abcd`, cut by `--shard 1/2` and `2/2`: merged in one order it reads `encoding ascii` and `serves byte-rate when byte,utf8` for data that is not UTF-8, in the other order `bytes`. A union of a `freq` part and a `cpfreq` part gives an empty `encoding`, which the compiler refuses. Reach: only people who count a file in parts; nothing in the build merges parts. A wrong class costs search speed, never an answer. Class: a pointer kept past the life of what it names. **Fix shape:** the class is kept by value and combined as the larger of ascii, utf8, bytes, whatever the order; a fixture with a mixed file in both orders and a per-scan union. Lane anafix2.
+
+## K230 — OPEN (found by main, 2026-12-23; no plan row: a bug, D203) — THE ANALYZER'S DEFAULT OUTPUT IS REFUSED BY THE COMPILER: `pcrec-analyze` without `--scan` writes a `bigram` block that no pcrec accepts
+
+Repro: `pcrec-analyze --name x --retrieved 2026-12-23 TEXT > d/x.rxt`, then `pcrec -p rx -I d --analysis x --pattern ab`: "'bigram' is not a analysis-bundle directive". With `--scan freq` it works. docs/spec/findings.md section 2 and rxt_format.md section 1.10 say that the block is refused; nothing tells the person who runs the analyzer, and docs/guide/ does not describe the analyzer at all. It matters more since the owner's lean in D221 addendum 2: a search that the built-in table prices badly is repaired by an analysis. Class: a producer whose default output its only consumer refuses; no test joins the two at their defaults. **Fix shape (class level):** the default scan writes exactly what the compiler reads, and one test runs the analyzer's default output through the compiler; a guide section shows the three commands; the message says "a", not "a analysis" ("an analysis-bundle directive"). Sibling: the plan's note that the golden bundles carry `bigram` and are skipped by path.
+
+## K229 — OPEN, the kit's (found by lane armbase, 2026-12-23; no plan row: a bug, D203) — RED CHECK UNSEEN: the matrix arm `n2sample` fails on the clean tree, so S668 and S689 have no working detector
+
+`tests/memfn/run_n2_sample.sh` in a clean checkout: census rc 5, would_decline 132: rows E-func and A-parked are asked and then declined by their own contract. SINCE 813f43ec8 (2026-10-21; census rc 4 then), by the lane's runs. The script is an arm of the sabotage matrix only and has no make target, so nothing showed it. Whether the two rows or the census is wrong is the kit's to rule. Until then S668 and S689 (their only arm) read ANOMALY under the clean-tree scoring of K225's fix, and a mech run that holds them is red: a true red. Class: a check that only a sabotage row runs is never seen on the clean tree (K225's second half; the encoding sweep at ENC_MAX_BLOCKS=0 is an opt-in relative). **Fix shape (class level):** the kit rules the 132, and every script that is an arm runs clean somewhere standing. Related: [N2-FLOOR-DRIFT], the same census at full size.
+
 ## K228 — OPEN (found by review r312, F6, 2026-12-23; no plan row: a bug, D203) — SILENT DEGRADE: a compile that runs out of memory inside a compound part returns success with the plain artifact
 
 `^\w+|\w+$`: 1,107 of 1,195 single allocation failures return success with the plain form instead of the split form. Answers are the same. docs/spec/match_api.md section 8.1 says a compile under memory pressure never returns success with a degraded artifact. Cause: src/core/compound.c reads the part's "out of memory" as "this part does not compile" and goes on with the whole pattern. Witness W6 of tests/core/alloc_check.c accepts it. Class: out of memory read as an answer about the pattern (K99, K226, K227 are the same rule). **Fix shape (class level):** a part's refusal carries whether it was an allocation, and that one leaves the whole compile; then W6 requires it.
 
-## K227 — OPEN (found by lane oldcrash, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: a compile that runs out of memory while it opens a source can return -1 with an empty message
+## K227 — FIXED 2026-12-23 (lane oldcrashfix; found by lane oldcrash, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: a compile that runs out of memory while it opens a source can return -1 with an empty message
 
 `parse_src`'s first `calloc` (src/parse/rxt_source.c) fails before there is a source to report through, and its callers read NULL without filling `err`. The findings listings were given a message for it (`parse_answer`, src/dump/findings_dump.c); `pcrec_compile` with an analysis file was not. Class: a failure path that returns "failed" and says nothing. **Fix shape (class level):** the parse entry fills `err` itself, so no caller needs `parse_answer`; then every library entry that returns -1 or NULL is driven through failing allocations and its message required to be non-empty (tests/core/alloc_check.c).
+
+**Fixed** (review r312 F1): `parse_src` fills `err` where its own allocation fails, so no caller words it and `parse_answer` is gone. Witness: tests/core/alloc_check.c W10, the rows `pcrec_compile with an analysis file` and `pcrec_find_list_file`, which hold every NULL to a non-empty message.
 
 ## K226 — OPEN (found by lane oldcrash, 2026-12-23; no plan row: a bug, D203) — ABORT IN A LIBRARY: an Arena that belongs to no compile ends the caller's process when it runs out of memory
 
 Reached from `pcrec_compile` with a file in `analysis_dirs`: 1 of 2,768 failed allocations. The substitution-template compiler has the same arena. Class: K7's rule (never `abort()` on the caller's process) on the half K99 did not cover: the text buffer has a sticky failed state now, the arena has none, and an arena's caller cannot go on with a NULL. **Fix shape (class level):** an error channel for a detached arena (a landing of its own, or a small compile context for these two paths); needs a design.
 
-## K225 — OPEN (found by lane oldchecks, 2026-12-23; confirmed by main; no plan row: a bug, D203) — FALSE DETECTION: the sabotage matrix's `codegen` arm is red on every plant tree, so 96 rows read DETECTED whatever they plant
+## K225 — FIXED 2026-12-23 (lane armbase, S5181; found by lane oldchecks, 2026-12-23; confirmed by main; no plan row: a bug, D203) — FALSE DETECTION: the sabotage matrix's `codegen` arm is red on every plant tree, so 96 rows read DETECTED whatever they plant
 
 Repro: `git archive main | tar -x -C D`, then `python3 -I scripts/m6read_check_sab_anchors.py` in D: exit 1 on a clean tree; exit 0 in the checkout. A plant tree is such an archive, `test-codegen` runs this script, and the arm counts its FAIL. SINCE 6d804513b (2026-11-24): `tree_files` calls `git ls-files` itself. A `make test` from a release archive has the same red.
 
@@ -144,6 +175,8 @@ Rows: 96 name `codegen`; those that also name another arm may still be caught th
 **Class (two halves).** (1) A check that lists the tree with its own `git ls-files`: the house rule is one lister, tests/lib/list_files.sh and list_files.py, and the grep in its header names the sites. (2) An arm scored on an absolute failure count, with no control that the clean tree passes it: K171, fixed for the `harness` arm only; every other arm but `encoding` is still scored so.
 
 **Fix shape (class level).** The script takes the shared lister. The matrix scores no arm as a detection unless the clean tree, unpacked the same way, passes that arm (`clean_baseline`, lane oldchecks, is the one home). Then all 96 rows run again and each row found blind gets a witness or a true verdict.
+
+**FIXED 2026-12-23 (lane armbase, S5181).** SINCE 961277e98 (2026-08-26): [SABANCHOR] asks whether each row's anchor is in the tree, and a plant removes its own row's anchor, so the codegen arm was red for every plant. The missing `.git` (6d804513b, 2026-11-24) was a second cause. FIX, both halves of the class: the script and its siblings list through the shared lister; the matrix counts an arm's red only where the clean tree passes that arm; and the codegen suite's checks of the sabotage table itself do not run in a plant tree. The inert plant ran once on every arm: codegen was the only one red because of a plant; `simdguarded` and `n2sample` were red on the clean tree. S5181 keeps it standing for `codegen`.
 
 ## K224 — FIXED 2026-12-23 (lane revend, S5151, S5152, S5153; review r311; found by the spec-first author andd27, 2026-12-23; no plan row: a bug, D203) — CRASH in generated code, default options: a counted run that ends dead steps from the dead state
 
@@ -161,6 +194,30 @@ IN THE RELEASES, by running them (main, 2026-12-23): built from their tags, 0.1.
 
 WHY MISSED: tests/fuzz/fuzz.py draws the shape rarely and its subjects almost never fill the run (3,000 patterns on the broken compiler: 0 found); one template in its extended set now finds it within 600. The generated check is tests/fuzz/edge_sweep.py: 23,687 patterns compared with libpcre2 under both sanitizers, 330 hold such an edge, 223 were filled, 0 findings.
 
+## K223 — OPEN (found by review r308 and lanes slowwalks and slowfix, 2026-12-23; no plan row: a bug, D203) — slow compiles left of the class of K216 and K220
+
+Each site reads a whole list once per name, reference or line. M instructions of one whole invocation, the size doubling from left to right; x4 at a doubling is the square. None gives a wrong answer.
+
+| site | family | sizes | M instructions |
+|---|---|---|---|
+| `lc_chain`, src/dump/callouts_dump.c | `--list-callouts`, one file with n calls | 250 to 2,000 | 345 / 825 / 2,220 / 6,851 |
+| the same | `--list-callouts`, n files that all include each other | 40 / 80 / 160 | 87 / 329 / 1,797 |
+| the lookbehind width table (K216) | n groups that each refer to one shared name, all reached from a lookbehind; always refused | 500 / 1,000 / 2,000 | 55 / 180 / 640, 45 MB |
+| `wm_bref`, src/opt/mrl.c | K216's repro with `(?<=(?&w)y)` around the references; refused | 2,000 / 4,000 / 8,000 | 399 / 1,501 / 5,817 |
+| `bref_mark`, src/opt/atomic.c | two names of n groups, referenced in turn | 2,000 / 4,000 / 8,000 | 282 / 614 / 1,473 |
+| `st_ref`, src/parse/subst_template.c | n distinct `${name}` in a substitution template | 1,000 to 8,000 | 31 / 92 / 366 / 1,527 |
+| `st_intern`, the same file | n distinct `${!name}` | 1,000 / 2,000 / 4,000 | 29 / 83 / 328 |
+| `check_cells`, src/core/ks_measures.c | `--measures` file with n cells | 1,000 to 8,000 | 41 / 90 / 280 / 1,037 |
+| `card_of`, the same file | n cards and a row for each | 1,000 to 8,000 | 134 / 403 / 1,547 / 6,264 |
+| `is_cell_id`, the same file | n rows derived from n cells | 1,000 to 8,000 | 85 / 233 / 855 / 3,406 |
+| `pcrec_mf_art_begin`, memfn/src/compose.c (the kit's) | n measured rows | 1,000 to 8,000 | 46 / 98 / 294 / 1,053 |
+
+WHY EACH IS STILL HERE. The width table: refuse before the table is built. `wm_bref` reads the members per reference for a pattern that is then refused. `bref_mark`: a full skip needs an arena in `pcrec_bref_mark`, whose caller is src/gen/emit_vm.c. The measurement reader has its own allocator and no arena, which `PcrecNames` needs. `lc_chain` walks the include graph from the start for each call.
+
+Measured and NOT slow: n `analysis` bundles none of which the target names, 178 / 343 / 673 at 2,000 / 4,000 / 8,000; `qf_walk` (src/opt/derive.c), which would read all members per reference but runs only for a pattern on the DFA, and a reference puts a pattern on the VM.
+
+**Fix shape (class level):** a linear search in a list that grows with the input, run once per item. No house rule names it; the mechanism is `PcrecNames` (a name) or `PcrecKeyMap` (an address), both arena-owned. The table is what was measured, not a full sweep. `grep -rnE -A3 "^\s*(for|while) \(" src cli --include=*.c | grep -E "str(n)?cmp\(|memcmp\("` gives 137 lines, nearly all over a fixed table of the compiler. Lists there that grow with the input and were not measured: `vm_cls`, `vm_wcls` and the variable names of `vm_emit_vars_resolve` in src/gen/emit_vm.c, src/gen/tblpool.c (equal tables), the macro count of src/gen/emit_code.c, the claims of one `analysis` block in src/parse/rxt_source.c.
+
 ## K222 — OPEN (found by lane stackfix with review r304's alloc_check witnesses, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: an allocation that fails inside the search-code kit is reported as an internal error
 
 REPRO: `make alloc`, the NOTE lines of tests/core/alloc_check.c: 2,432 of the forced allocation failures in witness W1 and as many in W3 give "internal error: the memfn kit refused ..." where every other site gives "out of memory". The compile returns -1 and leaks nothing: only the text is wrong, but a caller who reads it sees a pcrec bug where the machine was out of memory.
@@ -174,29 +231,63 @@ REPRO, before the fix: `(\w)\1` + `|aaaNNN(b)` for n numbers + ``(?C`c: return R
 
 MECHANISM: `code_undef_live` (src/gen/emit_code.c) kept each macro's name as a pointer into the artifact's text and then appended the `#undef` lines to that text; an append that makes the buffer grow moves it. CLASS: a pointer into a growing `StrBuf` held across an append. The house form copies the piece into the arena first (`vm_fr_guarded_copy`). SIBLINGS: every read of a builder's text under src/ and cli/ was looked at (src/gen/part_layout.c, memfn_stamps.c, vm_stmt.c, emit_vm.c, entries.c, src/facts, src/parse): none holds one across an append to the same builder. FIX: the names are copied. CHECK: a sanitizer build moves a heap builder's text on every append while it is short and at every 1/128 of growth after (`sb_grow`), so the class is a report on any small pattern there; review r307 ran 2,347 patterns and 369 .rxt files that way, 0 reports.
 
-## K220 — OPEN (found by review r306, DCH-8, 2026-12-23; no plan row: a bug, D203) — SLOW COMPILE: name lists searched from the start for each name
+## K220 — FIXED 2026-12-23 (lane slowwalks, S5111 to S5115; found by review r306, DCH-8, no plan row: a bug, D203) — SLOW COMPILE: name lists searched from the start for each name
 
-REPRO: one target that lists 32,000 configs: `seen_add` (src/parse/rxt_source.c) is 58% of the compile. By reading only: `ng_is_duplicate` and `br_name_run` scan every named group per declaration and per reference; cli/main.c compares every pair of targets for a prefix clash; `reach_dfs` scans every edge at every node.
+Whole compile, M instructions, before and after:
 
-CLASS: K206's. FIX SHAPE: `PcrecNames`, the index K213 added, serves the first three once lane defchain has landed.
+| family | before | after |
+|---|---|---|
+| one target listing 8,000 / 16,000 / 32,000 configs | 240 / 787 / 2,843 | 82 / 152 / 292 |
+| 2,000 / 4,000 named groups | 186 / 521 | 120 / 226 |
+| the same, each referenced once | 525 / 1,694 | 218 / 433 |
+| 2,000 / 4,000 named groups, each called once | 338 / 1,069 | 152 / 291 |
+| a chain of 1,000 / 2,000 `lib` files, one unpinned with code | 99 / 306 | 42 / 75 |
+| 250 / 500 / 1,000 pinned `lib` files with code, all called | 1,178 / 7,472 / 116,079 | 269 / 562 / 645 (refused at 500 and 1,000, before and after) |
+| 1,000 files with a target each | 12,129 | 12,095 (the pair compare was small beside the files) |
 
-## K219 — OPEN (found by review r306, DCH-8, 2026-12-23; no plan row: a bug, D203) — SLOW COMPILE: a long chain of groups that call each other, in one pattern
+FIX: `PcrecNames` answers whether a config is in the set, whether a group name is declared and which groups have it, and which target has a prefix. The reach graph links the lines of each file, and one walk judges every file (`reach_search`); a site of embedded code reads that verdict. The last family is what the entry had not seen: the trust search ran once per SITE.
 
-REPRO: a chain of named groups in one `(?(DEFINE)...)`, each calling the next, `--features all`: 5.3 / 20.8 / 83.0 G instructions at 1,000 / 2,000 / 4,000 groups, mostly `first_eval` and `fst_leaf`. SIBLING, the same chain written as .rxt definitions (after K213): 8.7 / 32.6 / 126.4 G at 8,000 / 16,000 / 32,000, `vm_reach` 41% and `vm_plan` 21% at 8,000.
+The `unique-by` check, the vocabulary lookup, the headers of `code-header` and the variables of a pattern (`${name}`, with and without a default) were linear lists too, found by review r308; lane slowfix keyed them (2,000 / 4,000 lines: `under` 93 / 298, now 32 / 52; `code-header` 122 / 363, now 61 / 114; a tag per vocabulary line 171 / 656, now 36 / 68; variables 544 / 1,448, now 424 / 967). Sites not keyed: K223.
 
-CLASS: K206's (work repeated for what was already known): a walk that starts again at every group. FIX SHAPE, to be checked by a profile first: the answer of a called group is kept and read, not walked again.
+## K219 — FIXED 2026-12-23 for chains, with or without helpers (lanes slowwalks, vmreach and vmreachfix, S5126 to S5133 and S5171 to S5180; found by review r306, DCH-8, 2026-12-23, and review r310; no plan row: a bug, D203); OPEN for the graphs under LEFT — SLOW COMPILE: a long chain of groups that call each other, in one pattern
 
-## K216 — OPEN (found by review r302, F9, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: many references to a name that many groups share
+REPRO: a chain of named groups in one `(?(DEFINE)...)`, each calling the next, `--features all`: 217 / 657 / 2,251 / 8,302 M instructions at 1,000 / 2,000 / 4,000 / 8,000 groups. SIBLING, the same chain as .rxt definitions: 8.5 / 32.3 / 125.8 G at 8,000 / 16,000 / 32,000. (The `first_eval` and `fst_leaf` half, 83 G at 4,000, went with K206 and K210; the name index with K220.)
 
-REPRO: `(?J)(z)(?:q` + `(?<a>x)` x n + `(?:\k<a>c)` x n + `){0}b`, `--features all`. `pcrec_bref_resolve` (src/parse/mod_backrefs.c) takes 519 / 4,079 M instructions at n = 500 / 1,000, x7.9 per doubling, 65% of the compile at 1,000. The whole compile is 5.5 / 35 / 526 G at 1,000 / 2,000 / 4,000 (68 KB of text); what else grows there was not profiled.
+MECHANISM: `vm_reach` (src/gen/emit_vm.c) walked everything a called group reaches, from nothing, for every group, and its slots were summed over the whole walk again.
 
-CLASS: K206's (work repeated for what was already known): the members of a name are worked out again for every reference to it. SIBLING, measured: the possessify pass reads all n members once per reference (x3.9 per doubling, 198 M at 1,000). FIX SHAPE, to be checked by a profile first: the member list and what is derived from it are kept once per name and shared by its references.
+FIX: a walk goes on from the longest part of the last one that is exactly what a callee reaches (`Vm.reach_end`); the sums are kept as targets go in and out; a cycle is asked through all its targets. THE ORDER of the asking is the call graph's (`cg_order`, src/opt/callgraph.c): callees first, and among a target's callees the one with the longest call chain below it last, so that the next walk goes on from it. Before that order (review r310) a chain whose links each call a small helper written after it cost up to x2.1 of the old compiler. THREE CALLERS walk: the inlined calls' save blocks (only what an inlined group reaches), the save lists (every group), and the inlined call's list as its first site is emitted, in site order.
 
-## K215 — OPEN (found by review r302, F8, 2026-12-22; no plan row: a bug, D203) — SLOW COMPILE: n atomic groups, one search of the discharge list each
+AFTER, whole compile, M instructions, unfixed / now: the chain 8,302 / 735 at 8,000; the definitions 957 / 1,902 / 3,797 now at 8,000 / 16,000 / 32,000; a helper for each link 1,362 / 453 and 4,586 / 892 at 4,000 / 8,000; helpers that call helpers 1,057 / 444, 2,064 / 654 and 3,378 / 867 at 4,000 / 6,000 / 8,000, wherever the helpers are written. Memory x0.99 to x1.03. Checks: tests/resource Section 1f (`regions`, ten shapes), tests/recursion (k219.rxt).
 
-REPRO: `(z)(?:q` + `(a++c)` x n + `){0}b`, `--features all`: `dis_walk` (src/opt/atomic.c) takes 2.7 / 10.4 / 40.8 M instructions at n = 1,000 / 2,000 / 4,000 and 1.93 G, 6% of the compile, at 16,000.
+SIBLING, found by grep and fixed (S5133): the `--emit-ir` listing read every event of the program for each capture group. `(a|bc)` x 4,000 / 8,000, size limits lifted: 3,678 / 10,878 M, now 1,918 / 3,837 M.
 
-CLASS: K206's. `ds_has` searches the list from its start for every atomic group. FIX SHAPE: a mark on the node, or the keyed table the possessify pass has since r299 (`KeyMap`).
+LEFT, all measured, M instructions unfixed / now. (1) These still grow with the square, because no order puts the large callee's walk just before every caller of it:
+
+| groups | 4,000 | 8,000 |
+|---|---|---|
+| callers of one large group (it calls a quarter of all groups), each with a helper that calls a helper: the only shape found DEARER than unfixed | 584 / 707 (x1.21) | 1,640 / 1,773 (x1.08) |
+| callers of one chain, each with a helper that calls a helper | 723 / 638 | 2,157 / 1,794 |
+| callers of two chains in turn | 1,221 / 855 | 4,127 / 2,643 |
+| callers that each call both of two chains | 1,688 / 897 | 5,913 / 2,726 |
+| each calls three of the next ones (the gap exponential, mean 10) | 2,466 / 1,731 | 8,692 / 5,695 |
+| each calls three of any later ones | 793 / 773 | 1,762 / 1,676 |
+
+Counting what each node of a general graph reaches has no known linear method; a cheaper one is to do 64 targets at a time as bits. Trigger: a real grammar where `vm_reach` is over 10% of a compile. (2) The name of a PENDING slot is searched for over the groups at each write (`vm_slot_name`): under 5% at 4,000 groups, size limits lifted.
+
+## K216 — FIXED 2026-12-23 (lane slowwalks, S5116 to S5119, S5121; found by review r302, F9, no plan row: a bug, D203) — SLOW COMPILE: many references to a name that many groups share
+
+REPRO: `(?J)(z)(?:q` + `(?<a>x)` x n + `(?:\k<a>c)` x n + `){0}b`, `--features all`. Before: 651 / 4,432 / 33,438 M instructions at n = 500 / 1,000 / 2,000 and 526 G at 4,000, 96% of it `pcrec_bref_resolve`, which sorted a descending list by insertion for every reference. After: 136 / 261 M at 1,000 / 2,000 and, with the size limits lifted, 530 / 981 M at 4,000 / 7,000. Memory at 2,000: 27.1 MB, now 11.2.
+
+FIX: a name's groups are kept once, ascending as they are declared (`Ctx.group_names`), and every reference holds that ONE list. A reader that has read a list knows it by its address: the possessify FIRST fold, the group facts, the internal-reference marks, the composer's re-basing and the lookbehind width table. The last one was unseen: with `(?<=(?&w)y)` around the references 33,699 M at 2,000, now 398 (4,000: 1,497, still x3.8, `wm_bref` reading n members for each of n references in a pattern that is then refused).
+
+A group that holds a reference to its own name reads the list half way and starts again for each such group. The FIRST fold now keeps what it has added up so far and how far it read (review r308 F1, lane slowfix, S5136, S5143): `(?<a>x\k<a>)` x n, 1,000 / 2,000 / 4,000 / 8,000: 196 / 578 / 1,941 / 7,070, now 100 / 191 / 391 / 865.
+
+`bref_mark` (src/opt/atomic.c) skips a reference whose list is the one it read last. No check holds that skip: without it the marks are the same, so no answer can move, and this entry's repro costs 15% more. What it does not skip: K223.
+
+## K215 — FIXED 2026-12-23 (lane slowwalks, S5120; found by review r302, F8, no plan row: a bug, D203) — SLOW COMPILE: n atomic groups, one search of the discharge list each
+
+REPRO: `(z)(?:q` + `(a++c)` x n + `){0}b`, `--features all`: `ds_has` (src/opt/atomic.c) searched the list from its start for every atomic group, 1.93 G instructions at 16,000. The set is now the possessify pass's keyed table, moved to src/core/keymap.c (`PcrecKeyMap`). Whole compile, size limits lifted: 365 / 693 / 1,351 M at 4,000 / 8,000 / 16,000 (x1.9 and x1.95); 404 M at 4,000 before.
+
 ## K218 — FIXED 2026-12-23 (lane defchainfix; found by review r306, DCH-7, 2026-12-23; no plan row: a bug, D203) — CRASH: a very long chain of `lib` or `include` files overflows the C stack
 
 REPRO: with an 8 MB stack a chain of 14,000 `lib` files, or of 16,000 `include` files, is a SIGSEGV; 12,000 and 4,000 build. With a 1 MB stack, 2,000 `lib` files crash.
@@ -227,7 +318,7 @@ CLASS: K206's and K210's (work repeated for what was already known). Every looku
 
 FIX: one string index (`PcrecNames`, src/parse/rxt_source.c); identifiers derived once, with the closure; one pass over the worklist. No artifact byte, status or message moves. Checks: tests/resource/run_resource_tests.sh Section 1f (`compose`, `cfgfrom`, the name rules); S5056, S5057, S5058; since review r306 also the nesting limit, the binding order and the two later walks (S5077, S5079 to S5081) and the `lib` pin map (tests/code, S5078).
 
-WHAT IS LEFT is not in the resolution: a chain that is composed is still quadratic in the VM planner (`vm_reach`, `vm_plan`, src/gen/emit_vm.c): 8.7 / 32.6 / 126.4 G instructions at 8,000 / 16,000 / 32,000 definitions, 41% and 21% of it at 8,000 (K219).
+WHAT WAS LEFT was not in the resolution but in the VM planner (`vm_reach`, src/gen/emit_vm.c): 126.4 G instructions at 32,000 definitions, 3.8 G since K219.
 
 ## K212 — FIXED 2026-12-22 on lanes classfold and posmass (found by review r297, F10; no plan row: a bug, D203) — SLOW COMPILE: several hundred different large classes
 
@@ -476,7 +567,7 @@ CLASS: a namespace reservation that does not close over the spellings the emitte
 
 Fix shape (class level; NOT built, a bug lane's, D203): the choice is caller-visible and needs its own spec hunk (cli.md reservation row, D80): refuse a `-p` prefix ending in `_` (one rule closes the class for every derived spelling), or move the twin marker to a spelling no prefix can produce. Check the chosen rule against `-p log_base` (single interior underscores stay legal) and add a pair-in-one-TU witness to the prefix suite.
 
-## K184 — OPEN (found by review r204 EMITTED-2 (a), 2026-12-09; PRE-EXISTING (both trees); a bug, D203) — every entry request that keeps `next`/`next_n`, or exports `next_n` alone, is refused with `internal error: SIMD bracket: a scaffold bracket opened mid-line`
+## K184 — FIXED (2026-12-23, branch lane/oldcrash: `ENTRY_DECL` opens the scaffold bracket before the storage word; `reqs[]` rows `keep-next`, `export-next_n`; tests/compound/check_entry_answers.py; sabotage S5159; docs/dev/lanes/oldcrash_report.md) (found by review r204 EMITTED-2 (a), 2026-12-09; PRE-EXISTING (both trees); a bug, D203) — every entry request that keeps `next`/`next_n`, or exports `next_n` alone, is refused with `internal error: SIMD bracket: a scaffold bracket opened mid-line`
 
 REPRO (RUN on this build and on main 487f4903b; driver tier only, `tests/compound/compound_drive.c` entries mode with two extra request rows, since no CLI flag or `pcrec_options` field carries an entry request): requests `{exported 0, kept SEARCH|NEXT}` and `{exported NEXT_N, kept 0}` on pattern `abc` print `refused: internal error: SIMD bracket: a scaffold bracket opened mid-line` on BOTH trees; `export-search`, `keep-search` and `keep-f` (search, next_pos, valid_upto) compile. Loud refusal, no miscompile.
 
@@ -485,6 +576,8 @@ CAUSE: src/gen/emit_dfa.c `emit_entry_decls`'s `ENTRY_DECL` writes `static ` (ou
 CLASS: an emitter that brackets its own scaffold, called from a caller that has already written non-scaffold bytes on the line: the house rule is the bracket discipline of src/core/sb.c (a bracket opens and closes at a line start). Sibling sites: `git grep -n "own = !sb->scaf_open" -- src` finds 1 (`pcrec_emit_next_decl`); callers of it: 2 (both `ENTRY_DECL` lines in emit_dfa.c). The other entry decl emitters take the caller's bracket or write plain text.
 
 Fix shape (class level; NOT built, a bug lane's, D203): have `ENTRY_DECL` write the storage inside the declaration emitter's own bracket (or have `pcrec_emit_next_decl` take the storage), as `pcrec_entry_def_storage` already does for the definition heads, so the call opens its bracket at a line start; then add the two request rows to compound_drive's `reqs[]` so the kept `next`/`next_n` arms get a witness, and read the NEXT_N twin question again (ENTRY_TWINNABLE_MASK excludes it today, r204 EMITTED-2 (b)).
+
+FIXED as shaped. The second request row is `{exported NEXT_N, kept SEARCH}`, not the repro's `{NEXT_N, 0}`: with `search` out of the closure the wrapped DFA and the VM shapes are refused by entries.c's `ENTRY_MATCHER_MASK` guard on purpose (the search entry's emitter is the one writer of `<p>__find` and of the helpers), while `abc` itself now compiles under the repro request. THE TWIN QUESTION: `next_n` stays out of `ENTRY_TWINNABLE_MASK`; no entry calls it, so a kept one is static under its own name, and `next`, which `next_n` calls, is the twinned one (`rx__next`). ANSWERS: 77 patterns, 1,170 subjects per request, equal to libpcre2's global iteration; the unfixed sources refuse all 154 artifacts.
 
 ## K190 — FIXED (2026-12-13, branch lane/u3fix: `dfa_excludes_node`, src/opt/select_engine.c, the ONE predicate the WHY walk reads; tests/core/run_core_tests.sh K190 rows; sabotage S4530; docs/dev/lanes/u3fix_report.md. Found by lane u3cmp, the U3 step 0(a) K35 comparison, 2026-12-13; pre-existing under the `product` lever, made the DEFAULT by the U3 flip (lane/u3flip); a bug, D203) — CONTRACT: under `--engine=dfa` a refusal (and `RX_ENGINE_WHY`) names a lookaround the DFA now hosts instead of the construct that really needs the VM
 
@@ -560,9 +653,11 @@ FIX (lane k178fix, branch lane/k178fix; docs/dev/lanes/k178fix_report.md): the c
 
 WITNESS (2026-12-13, lane lossread; bench window 12-13, pcrec pin 8ebbb8813, capability@0.4, ratio = pcrec / engine; docs/dev/lanes/lossread_report.md, class C3, suggestion 2): the two worst single ratios in the whole bench sit on this row. `wild-datetime-moment-iso8601` large: re2 x35.692, pcre2-jit x3.725 (all of it on t-trim-match-60k 34,716 ns and t-trim-nearmiss-16k 6,241 ns against re2 56 and 57 ns; 79% of 698,390 instr in the hybrid prefilter's `\s*` self-loop, 11.4 instr/B; the other 17 subjects pcrec is fastest). `wild-validator-email-owasp` large: vectorscan block-som x16.104, jit x6.626 (t-evil-match-60k 23,234 ns against jit 1,475; 10.3 instr/B; `req_byte 64` `@` declined `one-attempt`). Loss mass 9.17 of 58.2, rank 2 by mass/size (score 6.1, size S-M). Unmeasured siblings: trim-nested-star and email-nested-plus have no ratio because the engines erred or gave up. Class-level facts: 10 of 70 capability artifacts stamp `one-attempt`, 3 start with an unbounded repeat. The cut-over K stays a derive-or-measure constant (memory pcrec-suspect-tuning-constants); the end-reject half needs a reverse machine on the attempt route ([OPT-REVEND] R2 declines it today). Not scheduled by lossread: owner ruling stands (fix after U3).
 
-## K180 — OPEN (review r183 CON-4/PRED-2, 2026-12-06; pre-existing; a bug, D203) — `--emit-ir`'s refusal gives a false reason for any DFA-chosen pattern
+## K180 — FIXED (2026-12-23, branch lane/oldcrash: the refusal is asked of the attempt that ships, `ir_refusals[]` in src/core/compile.c; run_core_tests.sh K180 rows; sabotage S5160; the fixed-string half was K188; docs/dev/lanes/oldcrash_report.md) (review r183 CON-4/PRED-2, 2026-12-06; pre-existing; a bug, D203) — `--emit-ir`'s refusal gives a false reason for any DFA-chosen pattern
 
 REPRO: `build/pcrec --emit-ir --pattern 'abc'` refuses saying the pattern "compiles to the DFA engine because every capture slot it promises is permanently UNSET", which is not why `abc` is a DFA; after K177 a declined pattern is also told it compiles to an engine the real compile no longer ships. One site (compile.c's want_ir refusal). CLASS: a fixed reason string on a branch whose population grew. FIX SHAPE: the refusal reads the compile's own engine and ENGINE_WHY (the reason the real compile states) instead of a fixed string.
+
+FIXED. What was left after K188: the refusal ran BEFORE emission, so a pattern whose DFA is declined for its size (K177's `decline-dfa-size`, which acts after emission) was told it "compiles to the DFA engine" while the compile ships the VM. The refusal now runs on the attempt that ships, and a captures verdict no DFA artifact can have is an internal error instead of the "no capture slots" text. MEASURED over the corpus: `--emit-ir` lists exactly when `RX_ENGINE` is "vm" (6,322 patterns under each of byte and utf8, 0 disagreements; the 22 patterns with embedded code are listed without the grant their compile needs, by design); one witness per `RX_ENGINE_WHY` family in the K180 rows.
 
 ## K179 — FIXED (2026-12-06, branch lane/k179fix: src/ir/nfa.c labels the NFA-cap crossing an OVERFLOW arrival, so the existing `sel1-collapse`/`sel1-drop` rows decline it under auto; limits.md §3.3.3¶1; docs/dev/lanes/k179fix_report.md. Found by lane k177fix as a K177 sibling, 2026-12-06; reproduced by the manager; a bug, D203) — the NFA state cap refuses under `--engine=auto` a pattern the VM compiles
 
@@ -624,11 +719,13 @@ Fix shape (class level): pass `&tin` whenever ANY harness member is set (one pre
 
 FIXED 2026-12-04 (lane k172fix, branch lane/k172fix; review r166 fixes: lane k172fix2). CLASS: a record handed on by a hand-named field list where the fact is "the caller's whole record". TWO sites, counted by `git grep -n '\.harness = ' -- src cli` plus the hand-copied field (`PcrecMeasInherit.walk_arms`): (1) the `.rxt` gate in cli/main.c, now `harness_any` (beside `CliState`: the whole `PcrecHarnessOptions` compared with a zero record, so a member added later joins by existing; the `--pattern` path already hands the whole record on, `pcrec_harness_compile(.., hopt, ..)`); (2) src/core/compound.c's part compiles (`part_compile` built the emit input with `.harness = NULL` and the walk forwarded `walk_arms` alone through `PcrecMeasInherit`), now handed the caller's whole record (`walk_part` passes `emit_in->harness`; the `walk_arms` field of `PcrecMeasInherit` is deleted, `pf_derive_req_walk` reads the one record; no lever = byte-identical). Siblings after the fix: 0 hand lists (the other `.harness =` sites hand the record on whole). Witness: tests/compound/run_shell_checks.sh (5), 9 rows, each with a control that the lever moves the `--pattern` artifact and a cmp of the `.rxt` artifact to `--pattern`'s (`.name` normalised), every output deleted before its compile, rc 0 required. K172 WITNESSES: 6 of the 9 rows (arm-reach, no-min-width, mfind, product, run-tie-left, span-head=8 with `[0-9a-f]{32}` and `--features assertions,classes`) go red on the pre-fix gate shape; the three `restore=` rows are walk_arms guards (the one lever the old gate honoured). (5b): `--harness=arm-reach` on the split compound `^\s+|\s+$` must stamp a reach counter for each part (`__f`, `__q`); red with the part compile's harness NULL again. Plants S3974 (gate reads walk_arms only: the old drop), S3975 (a two-lever hand list), S3976 (part compile handed NULL). NOT byte-witnessed: kit-proof (changes no byte by design), measures= (a trace-build channel only), no-compound (a `.rxt` compile never admits a compound, `RX_COMPOUND "none"` where `--pattern` stamps `"split"`, before and after: not observable on that path; a `.rxt` compound is out of K172's scope, manager 2026-12-04).
 
-## K171 — OPEN (found by lane vlbfix4 2026-12-02, cloud mech run 46935469692 shards 2, 13, 19; filed by lane vlbtidy per the manager; no plan row: a bug, D203) — the mech matrix's HARNESS arm has no clean-tree baseline, so on a red base tree an expected-UNDETECTED row reads NOW DETECTED
+## K171 — FIXED (2026-12-23, lane oldchecks; found by lane vlbfix4 2026-12-02, cloud mech run 46935469692 shards 2, 13, 19; filed by lane vlbtidy per the manager) — the mech matrix's HARNESS arm had no clean-tree baseline, so on a red base tree an expected-UNDETECTED row read NOW DETECTED
 
 CLASS: a check that scores on an ABSOLUTE failure count where its control (the clean tree) is not run, so a red base is indistinguishable from detection (docs/dev/learnings.md §3: a control must be measured, not assumed). The `encoding` arm already has its baseline (`ENCODING_BASELINE_FAIL`, tests/mech/run_sabotage_matrix.sh:1189-1199, chkgaps 2026-09-25); the harness arm does not. Siblings: 410 rows carry `SAB_SUITES` naming `harness` (`grep -l 'SAB_SUITES=.*harness' tests/mech/sabotages/*.sh | wc -l`), 10 of them expected UNDETECTED (the ones a red base mislabels as NOW DETECTED; the others merely over-report an already-detected row). Observed: S151, S152, S219 read NOW DETECTED on a base tree carrying one stale perr case (`inlookaround_self.rxt:50`; `corpus:1fail/2128pass` over tests/recursion, `1fail/117924pass` for S219); planted by hand on a green tree they fail 0 (docs/dev/lanes/vlbfix4_report.md item 4).
 **Repro:** run the matrix on any tree whose `test-corpus` has one failing case: `bash tests/mech/run_sabotage_matrix.sh S151` prints `NOW DETECTED ... ***UNEXPECTED***` although the plant changes nothing.
 Fix shape (class level): give the harness arm the encoding arm's mechanism, once per matrix run: run the harness target on the clean tree, record the failing CASE KEYS, and score a plant DETECTED only when it fails a key the clean tree does not (a count subtraction would let a plant mask a base failure and add another). One home for the baseline (shared with the encoding arm's cache) so a third arm does not grow a third copy. Not fixed here (R-3).
+
+**Fixed:** tests/mech/run_sabotage_matrix.sh. A plant is detected on the `harness` arm only by a failing case key (`file:line`, or `file:lost`) the clean tree does not fail, on one clean run of the row's whole target, cached by target and flags through the one `clean_baseline` (review r314 F1: a per-file clean run called an included file's new failure an old one). A comparison self-test runs at every matrix start. Evidence: docs/dev/lanes/oldchecks_report.md. Every other arm got the same control on the same day (K225, docs/dev/lanes/armbase_report.md).
 
 ## K170 — FIXED (lane toolrows, 2026-12-22: fix shape (a), one note in studies/, docs/design/endmark/ and docs/design/startset/ CLAUDE.md; no probe re-ported; the grep below finds a 14th file today, docs/design/checkers/checkers_model/span/r266/proto_span.c, which is NOT stale: it compiles with `-DSPAN_FLAGS=0` and `-I` of the tree root) (found by review 2026-12-03 r156 vlbmerge's follow-up, lane vlbtidy, by compile attempt; filed by lane vlbtidy per the manager; no plan row: a bug, D203) — the study and design probes that include `core/internal.h` no longer compile against the tree
 
@@ -825,9 +922,11 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 
 **Fix (lane/k146fix, r62 fixes on lane/k146f2):** 21 `PCREC_OWN_FRAME` marks in src/gen/emit_vm.c (the recursive arms of `vm_emit_node` and `vm_cost`, and three off-path helpers); DEPTH_FAMILIES rows `lookrep` and `altrep` in tests/thread/run_compile_stack.sh; limits.md §3.10 restated from the measured worst (`(a|b(a|b…c)*)*`, 353,512 B at depth 250); zero emitted-byte movers. The same crash class in possessify's walk is K147.
 
-## K145 — OPEN (TOOLING; found by lane s2d27land, 2026-11-14; filed by lane s2d27fix; not scheduled) — `tests/litscan/verify_rxt.py` hangs on a block carrying an `oracle none` line
+## K145 — FIXED (2026-12-23, lane oldchecks; found by lane s2d27land 2026-11-14) — `tests/harness/verify_rxt.py` ran the pattern of an `oracle none` block and hung
 
 **Witness:** `tests/litscan/d27/partd_required.rxt` block F4 (`(x?)([a-z]+)+eeeeeeee~#~#~#~#.[0-7]{32}\1`, subject with no byte 0-7) carried `oracle none python re backtracks exponentially ...`; verify_rxt.py hung on it (python `re` backtracks 2^37 partitions). The landing lane worked around it with a `# pcre2-only` annotation line and kept the `oracle none` line; the keyword census then refused the line (`oracle` is a word the grown grammar wants as a keyword, a COLLISION), so the line was removed and the reason moved into the comment. **Not fixed:** verify_rxt.py should honour a not-python-judgeable marker without ever evaluating the pattern in `re`. Tooling only; no answer moves.
+
+**Fixed:** a block carrying `oracle none` is a counted skip (`oracle-none`) and its pattern is never compiled or run (rxt_format.md §3.1¶2). The path this entry names, `tests/litscan/verify_rxt.py`, does not exist; the script is the harness one run over litscan's files. Checks: rxtsource K145 rows, sabotage S5166.
 
 ## K144 — OPEN (found by lane ucpu3fix, 2026-11-10; no fix lane) — an empty `\B` match between two ill-formed UTF-8 units: pcrec finds (2,2) from startpos 0 and 1, libpcre2 finds none from there
 
@@ -913,12 +1012,14 @@ On tests/recursion/cscan.rxt (the bench's cscan-onig), each pass of a `(?:...)*+
 
 ---
 
-## K131 — OPEN (filed 2026-10-29, manager, from lane reqvm1's report (docs/dev/lanes/reqvm1_report.md, "Local section runs"); landing lane reqvm1land) — `make test-spec` LINK-FAILS: `pcre2_compile_8` is undefined in check06_cursor, 10 checks RED
+## K131 — FIXED (by fe04f2465, 2026-11-21, lane specfix; closed 2026-12-23, lane oldchecks; filed 2026-10-29) — `make test-spec` LINK-FAILED: `pcre2_compile_8` undefined, 10 checks RED
 
 The `test-spec` section (the spec-first D27 checks) fails to link on this Linux box: `pcre2_compile_8` undefined at link in check06_cursor, 10 checks red. PRE-EXISTING: lane reqvm1 reproduced the identical red on a clean copy of its merge base, so it is not from [REQRUN-VM]. It is not part of `make test` (the section is run by hand), so no gate reads it. Cause not investigated (likely the check's link line lacks libpcre2-8 on this box, where the 10.46 library is the installed oracle).
 
 **Repro**: `make test-spec` on main; read the link errors for check06_cursor.
 **Scheduled**: unscheduled; triage the link line first (D77: no fix until someone needs the section's verdict).
+
+**Closed 2026-12-23:** fe04f2465 added `$PCRE2_LIBS` to the C checks' link line (the report's "check06_cursor" is a shell check; the ten red ones were the C checks). `make test-spec` on c2da7b47c: 14 passed, 0 failed, 0 awaiting a surface, and `test-spec` is in `make test`.
 
 ---
 
@@ -1113,9 +1214,11 @@ D158 (Frank): an optimization never reduces any pattern's ability to complete. P
 
 **FIXED** (lane k100, `docs/dev/lanes/k100_report.md`): the restart is a row's `sets.restart` cell, and its routine in `compile_driver` now also puts back `user_unroll_k` (the caller's `--unroll=K`, 0 for none, captured once before the first `setjmp`). Regression: `tests/codegen/run_size_term.sh` §10, a reference compiler at emit_sweep's `lowsize` limits: `(?:aa|a){8,12}+ab` refused before the fix (34 passed / 1 failed at 9b1f78df) and compiles after it at K=4 (`cap-rescue`, through `drop-prefilter`), answering what python `re` answers on 14 subjects (38/0). **The second witness was wrong**: `(a{1,3}){65}` under `lowsize --tune=min-size` still refuses after the fix, correctly. The fix removes its leaked `option` (the restarted attempt now reads `default`), but its restarted artifact is 39,445 code bytes, under `--tune=min-size`'s own size-term threshold (40,000, `src/core/tune.c`), so the ladder does not run. The refusal comes from the variant's code cap (30,000) sitting below that threshold, not from K100. Artifact movers at the shipped limits: none predicted (B1's row_reach found no plain-variant intermediate `option` record); the emit_sweep confirmation is in the lane's heavy chain (report §4).
 
-## K99 — OPEN (filed 2026-10-08, lane decfbB1, from lane decfbB0a's `alloc_check` W5 finding) — LIBRARY ABORT: `pcrec_emit_facts` calls `abort()` on an allocation failure in its listing renderer
+## K99 — FIXED (2026-12-23, branch lane/oldcrash: a detached `StrBuf` fails STICKY, `StrBuf.oom`, and every listing returns NULL; sabotages S5156-S5158; docs/dev/lanes/oldcrash_report.md) (filed 2026-10-08, lane decfbB1, from lane decfbB0a's `alloc_check` W5 finding) — LIBRARY ABORT: `pcrec_emit_facts` calls `abort()` on an allocation failure in its listing renderer
 
 `pcrec_emit_facts` (`src/dump/facts_dump.c`) renders the `--emit-facts` listing into the `FactsRows` buffers (`r.facts`, `r.dec`) and the result buffer `s`, all detached `StrBuf`s with no `cx` (`StrBuf s = { 0 }`; `memset(&r, 0, sizeof r)`). `sb_grow` (`src/core/sb.c:32`) aborts when a detached buffer cannot grow (`/* a detached buffer (syntax_dump.c) has no error channel */`), so an allocation failure while the rows are written kills the CALLER's process instead of returning NULL with a diagnostic: K7's class one surface over, and coding_guide §1.1's rule (every allocation failure routes through `pcrec_ctx_nomem`) broken on the `--emit-facts` path. MEASURED by `tests/core/alloc_check.c`'s W5 (decfbB0a, `docs/dev/lanes/decfbB0a_report.md`): of the 11 single-shot injection points after the force loop (allocation calls 210-220 of 220), 2 are diagnosed (the prefix render, call 210, among them) and **9 die by SIGABRT**. The compile itself and the force loop are clean; only the listing's renderer aborts. W5 reports the 9 as a `NOTE:` and does not assert them, so `make alloc` stays green on the defect. Fix (not scheduled): give the listing's buffers an error channel (a `cx`, or a renderer that checks and returns NULL), then promote W5's NOTE population to an asserted "diagnosed" class. Library-only impact: the CLI exits either way.
+
+FIXED, class level (D203). CLASS: an allocation failure with no channel ends the caller's process. HOUSE RULE: src/core/NOTES.md, "pcrec is a LIBRARY: never `abort()`" (K7). SIBLINGS: 42 lines declaring a detached `StrBuf` by grep at c2da7b47c (src/dump 29, src/parse 8, src/gen/emit_subst.c 2, cli/main.c 3), all covered by the one mechanism (two became arena scratch builders); the public `pcrec_limits_tsv` and `pcrec_cpu_targets_tsv` were among them (lib/pcrec.h promises NULL for the first). `sb_grow` puts a failed detached buffer into `oom`, appends after it write nothing, `pcrec_sb_take` returns NULL; a text built from another buffer's carries the failure. The sweep also found listings SHORT as if whole: `--list-syntax`/`--list-families` read a built-status probe that ran out of memory as `defect`/`unbuilt` (now `PCREC_BUILT_NOMEM`, the listing is refused), and `--list-analyses` dropped an unread source's columns. MEASURED (alloc_check.c W5, and W10: 19 listings, 729 failed allocations): before, 13 of W5's 14 post-loop trials aborted and all 19 listings had trials that aborted or shipped short; after, 0 aborts at a buffer. NOT closed: a detached `Arena` (no `cx`) still aborts (11 of the 729 trials, in 5 listings), a separate class described in the report.
 
 ## K98 — FIXED 2026-10-09 (lane k100, commit 53cfea22 on lane/k100, pending merge; filed 2026-10-08, manager, from lane decfbrev2's finding F-B5) — CLI: `--pattern-esc` is silently ignored by `--emit-ir` and `--emit-facts`
 
@@ -5025,7 +5128,7 @@ replacement for the same interface); or a cheap pre-pass that collapses chains
 before refinement, which is narrower but targets exactly the shape that hurts.
 Neither is urgent.
 
-## K26 — OPEN, found 2026-08-18 ([M4.7b] lane, via a positive control on its own leak check)
+## K26 — CLOSED (2026-12-23, lane oldchecks: LeakSanitizer is live; found 2026-08-18, [M4.7b] lane)
 
 **LeakSanitizer is silently a NO-OP on this box, so `make asan`'s
 documented leak coverage has never actually run.** Under the battery's
@@ -5088,6 +5191,8 @@ the gap visible and the testing.md text carries the caveat.
 
 Repro: compile any program that mallocs and exits without freeing;
 run under the battery's ASAN_OPTIONS; observe exit 0, no report.
+
+**Closed 2026-12-23:** a deliberate 12,345-byte leak, built with `ASAN_CFLAGS` and with `SAN_CFLAGS` and run under `ASAN_OPTIONS=detect_leaks=1 LSAN_OPTIONS=""`, is reported and exits 1 on the Linux dev box (gcc 15.2.0, ptrace_scope 1). The canary this entry asked for is not built.
 
 ## K27 — FIXED 2026-08-18 ([M5-SEAM], the emitter-touching wave this was scheduled for; found 2026-08-18 by the [M4.7g]/R29 fix lane's UBSan probe)
 
@@ -5720,7 +5825,7 @@ OPTIONAL ahead-of-time analysis that names it, parked as plan row
 [PAT-LINT]. This entry stays as the record of the divergence; it is not
 an open bug.
 
-## K35 — OPEN (2026-08-24, found by the [DD-14] wave G lane) — a pattern-population pipeline that sorts in the AMBIENT LOCALE drops punctuation-distinct patterns: `run_vm_identity.sh` has been checking 1,660 of 2,610 corpus patterns
+## K35 — FIXED (2026-12-23, lane oldchecks; found 2026-08-24 by the [DD-14] wave G lane) — a pattern-population pipeline that sorts in the AMBIENT LOCALE drops punctuation-distinct patterns
 
 **Symptom.** `tests/codegen/run_vm_identity.sh` builds its population with
 `find tests -name '*.rxt' | grep '^pattern ' | sed … | sort -u`. Under
@@ -5818,6 +5923,8 @@ and neither caught it:
 **Milestone.** [DD-14.CLOSE] item 7 — CLOSED.
 
 (The wrong 2026-08-24 follow-up survey — and the unqualified Survey paragraph above it — was the MANAGER's work, not srG's (srG found the defect; the manager surveyed the exposure and got it wrong); the correction above is the close lane's measurement. Method lesson kept in docs/dev/dev_journal.md and the check-design memory: a grep for the hazard is not a survey of the exposure — check the enclosing scope.)
+
+**Closed 2026-12-23 (lane oldchecks).** The [DD-14.CLOSE] remedy guarded `sort` in `tests/**/run_*.sh` only. Still unguarded: 47 `sort`/`uniq`/`comm` sites in other shell scripts under tests/ and scripts/, all now prefixed `LC_ALL=C`, and the [K35] check reads the shell scripts there for all three commands. Three more, each right behind a `{`, were fixed the same day with the check's list of command positions (review r314 F7; S5252); it does not see a command behind `env`, `timeout` or a full path, nor a script that is neither `.sh`, `.test` nor under scripts/. On the Linux dev box today (glibc 2.43) no population differs between en_US.UTF-8 and C; the live defect was `comm` reading `LC_ALL=C`-sorted files under another collation (GNU comm: 6,227 lines for a 3,161-line difference).
 
 ## K36 — OPEN (2026-08-25, found by r36's engine critic; pre-existing) — `rx_L3` restores read the trail before the call-frame bounds guard
 

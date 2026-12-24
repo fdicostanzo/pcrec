@@ -4,18 +4,18 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 
 ## Trees
 
-- **SC-1** Export SUBJECT, BASE and any per-commit tree with `git archive` under `R`, delete every denylisted path from each, and build each CLEAN: a `build/` seeded from another tree outlives the archive's mtimes and silently yields that tree's binary. Only plant trees made from the SUBJECT are seeded.
+- **SC-1** Export SUBJECT, BASE and any per-commit tree with `git archive` under `R`, delete every denylisted path from each, and build each CLEAN: a `build/` seeded from another tree outlives the archive's mtimes and silently yields that tree's binary. Only plant trees made from the SUBJECT are seeded. A tool that finds its repository by its own location may have a detached worktree, read only (r320).
 - **SC-2** Before running a checker that asks git for the tree's files (`scripts/m6read_check_sab_anchors.py`), run `git init -q` and `git add -A` in the export: without that it reports runner rows as NOT READ.
 - **SC-3** Harness-only subject (`src/`, `lib/`, `cli/` byte-identical BASE vs SUBJECT): share the build tree and reuse the previous round's plants instead of rebuilding.
 - **SC-4** Fix-up round (the subject fixes a reviewed tree): also build the previously REVIEWED tree clean and give the kit a `reviewed` selector, so a fix's move is told from the original change's.
 - **SC-5** Test-only subject whose tested behaviour main has CHANGED since BASE: also build a main-HEAD tree with the subject's tests overlaid and run them there.
 - **SC-6** The promise includes trace records, or a touched trace sits behind a guard: grep the guard (`PCREC_KS_TRACE`, `PCREC_CAND_TRACE`, whatever the `#if` names) and build BASE and SUBJECT trace binaries for it ONCE, before briefing. For MFTRACE REACH equality build the MF_TRACE pair with `tests/memfn/mk_mftrace_lib.sh` plus one gcc link.
-- **SC-7** Allocation-injector subject (alloc_check, mg-peak, a fail-at-N harness): build the BASE and SUBJECT injected libs with the SUBJECT's injector header, so both count the same sites.
+- **SC-7** Allocation-injector subject (alloc_check, mg-peak, a fail-at-N harness): build the BASE and SUBJECT injected libs with the SUBJECT's injector header, so both count the same sites. List the libc calls that can return ENOMEM and that the injector does not fail (r318 F3: `stat`, `readdir`).
 - **SC-8** The subject touches a limit or a retry ladder: also build BASE and SUBJECT with the limits compiled down, and a third with the new margin at its tightest.
 
 ## Jobs the coordinator runs itself at setup
 
-- **SC-10** Any sweep that waits on `scripts/boxlock` is the coordinator's, launched at setup: a critic's turn ends first and the sweep dies with it. A SUBJECT-vs-BASE movers sweep of about a minute stays unlocked. `scripts/emit_sweep.py` re-execs under the box lock by itself: for a short sweep set `PCREC_BOXLOCK=0` and a small `--jobs`. Run it in the BACKGROUND, self-check included: a sweep without it is no evidence. A sweep of a SECOND or later tree of one round may pass `--no-self-check`; the first may not. `--no-real-run` runs the self-check only and compares nothing (r312).
+- **SC-10** Any sweep that waits on `scripts/boxlock` is the coordinator's, launched at setup: a critic's turn ends first and the sweep dies with it. A SUBJECT-vs-BASE movers sweep of about a minute stays unlocked. `scripts/emit_sweep.py` re-execs under the box lock by itself: for a short sweep set `PCREC_BOXLOCK=0` and a small `--jobs`. Run it in the BACKGROUND, self-check included: a sweep without it is no evidence. A sweep of a SECOND or later tree of one round may pass `--no-self-check`; the first may not. `--no-real-run` runs the self-check only and compares nothing (r312). A chained setup script runs once on 5 patterns before the chain is left alone (r313).
 - **SC-11** A subject that REPLACES an algorithm under an identity claim: build a DUAL tree (old beside new, abort on disagreement) and run the corpus through it.
 - **SC-12** An INPUT-SWAP refactor (a walk now reads a shared rule where it decided inline, test-lever overrides kept): run the dual tree under EVERY test-lever arm, sweep an override-removed plant per arm, and give any arm with 0 corpus movers a hand witness that adds a second reader of the overridden value.
 - **SC-13** A DEFAULT-FLIP whose design says "the deny restores the old bytes": run the DUAL identity sweep (SUBJECT default vs BASE lever, SUBJECT deny vs BASE default, every encoding). The check-adequacy brief then asks CHECK-15.
@@ -38,10 +38,12 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-34** RE-AIMED row: also plant the faithful OLD shape of the class it names, and run every plant through every net, an exact allocation pin included.
 - **SC-35** Row whose only net is an opt-in LEVERED gate (memgate with MG_ENC/MG_ENG and a --bound): run the plant through that gate exactly as the row's command says and read the EXIT CODE.
 - **SC-36** The subject MERGES several sites into one switch or parameterised writer: prebuild one plant PER ARM (remove or invert its distinct statement) and run the suites that bind each arm. The gap hides in an arm no existing row plants.
-- **SC-37** A row plants a PRIMITIVE shared by several readers: also prebuild one plant PER READER.
+- **SC-37** A row plants a PRIMITIVE shared by several readers: also prebuild one plant PER READER. Run these before the row plants and launch the check lens after them; a per-reader plant can also be the fix (r313 F1).
 - **SC-38** The design lists its plants "ids at the go": give the check lens a by-row table DELIVERED / RUNNER-ONLY / MISSING, with WHICH LAYER each plant edits.
 - **SC-39** Under a box hold, plants become mutations of the EMITTED C, not rebuilds.
 - **SC-46** Before the plant runs, run the section in ONE plant tree with NO edit applied and require green. A plant tree is a copy of the whole export, never a list of directories (r309: trees without `studies/` made every plant red).
+- **SC-47** At hand-back, fetch and trial-merge main (`git merge-tree`): main can take code during a round whose launch text said documents only. Name the conflicts and the counts to retake (r313).
+- **SC-48** A subject that deletes, moves or kills is reviewed only inside a sandbox where the real target cannot be seen (r320: bwrap, the machine read-only, a private directory mounted as /var/tmp).
 
 ## The run kit
 
@@ -49,7 +51,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-41** The kit has a `source` command for `.rxt` files and a route for `--emit-facts` and `--emit-ir`, and maps pcrec's `-i` to PCRE2's flag in the oracle call. A corpus run that compiled PATTERNS only is not described as covering definitions.
 - **SC-42** The subject bumps abi: normalize the abi number ONLY on lines that name the abi (the provenance comment, `PCREC_RX_ABI_H`, `.abi =`); the identity sweep uses that normalization or does not run; check it with one pattern whose DATA holds the old number.
 - **SC-43** Derive a normalizer's line set from every OUTPUT SURFACE that prints the stamp (facts, emit-ir, dumps), not from the producing field's readers.
-- **SC-44** For a single-file algorithm subject the kit carries a `relink.sh` (the modified source linked against the review tree's objects) so critics build variants in seconds.
+- **SC-44** For a single-file algorithm subject the kit carries a `relink.sh` (the modified source linked against the review tree's objects) so critics build variants in seconds. Its include path is the Makefile's own list, never the source's directory (r318).
 - **SC-45** Enforce per-lens compile caps and serialisation IN the kit, not in brief text. The kit takes a process slot per command (`flock` on N slot files), setup jobs included, so a process cap holds without wording in the briefs (r298). Suites whose job count defaults to `nproc` get `JOBS=1`/`PROCS=1` from the kit (r302).
 
 ## Merge subjects

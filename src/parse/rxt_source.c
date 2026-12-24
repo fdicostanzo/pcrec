@@ -201,10 +201,8 @@ typedef struct {
      * one entry per row that carries the constraint. Not a `seen` column:
      * `seen` answers "has this KIND appeared" and `unique-by` answers "has
      * this KEY appeared", and a kind whose cardinality is `repeat` has as
-     * many keys as it has lines. */
-    const char    **ukey;
-    size_t         *uline;
-    size_t          nukey, ukeycap;
+     * many keys as it has lines. A key's value is the line that gave it. */
+    PcrecNames      ukey;
     /* [DD-13b.W23.4] TWO USES, kept in one pair of fields rather than four
      * because they never both apply to the same frame. For a PROVENANCE or
      * VARIANT frame: `open_line` is the sub-block's OWN opener line (the
@@ -265,11 +263,9 @@ typedef struct {
  * one walk regardless of who declared it. A key with no line here keeps
  * FREE-VOCABULARY behaviour exactly, which is what makes the production
  * purely additive. */
-typedef struct RxtVocab {
-    const char      *key;
-    const char      *members;   /* space-separated, as accumulated */
-    size_t           line;
-    struct RxtVocab *next;
+typedef struct {
+    const char *members;        /* space-separated, as accumulated */
+    size_t      line;
 } RxtVocab;
 
 typedef struct {
@@ -277,7 +273,9 @@ typedef struct {
     Arena *arena;
     pcrec_error *err;
     int failed;
-    RxtVocab   *vocab;
+    RxtVocab   *vocab;          /* in file order */
+    size_t      vocabcap;
+    PcrecNames  vocab_at;       /* a key (no two alike) -> its index there */
     bool            fragment;    /* read as an `include` fragment */
     /* [FINDINGS] B1: BUFFER MODE (design §8.2, r2 M-S12). Non-NULL `buf`
      * means the text is `buf[0..buflen)` and no file is read — and nothing
@@ -904,8 +902,11 @@ static int ident_ok_n(const char *s, size_t n)
 static PcrecNameSlot *names_slot(const PcrecNames *m, const char *key,
                                  size_t len, size_t *probes)
 {
-    size_t i = (size_t)pcrec_ks_fnv1a(pcrec_ks_fnv_basis, key, len);
-    for (;; i++) {
+    /* The low bits of FNV-1a depend on the low bits of its state alone, so
+     * names that agree in them are easy to write; the high half is folded in
+     * before the mask (r308 F9). */
+    uint64_t i = pcrec_ks_fnv1a(pcrec_ks_fnv_basis, key, len);
+    for (i ^= i >> 32;; i++) {
         PcrecNameSlot *s = &m->slot[i & (m->cap - 1)];
         if (probes) ++*probes;
         if (!s->key || (s->len == len && !memcmp(s->key, key, len))) return s;
@@ -1570,12 +1571,26 @@ static int word_in_set(const char *set, const char *needle, size_t nlen)
     return 0;
 }
 
-/* Linear lookup of the vocab entry keyed `key` in `p->vocab`'s list, or NULL. */
+/* The set the file declared for `key`, or NULL. */
 static const RxtVocab *vocab_lookup(const RxtP *p, const char *key, size_t klen)
 {
-    for (const RxtVocab *v = p->vocab; v; v = v->next)
-        if (strlen(v->key) == klen && !strncmp(v->key, key, klen)) return v;
-    return NULL;
+    const size_t k = pcrec_names_get(&p->vocab_at, key, klen, NULL);
+    return k == SIZE_MAX ? NULL : &p->vocab[k];
+}
+
+/* Records the set `members` that line `line` declares for `key`. The schema's
+ * `unique-by first-word` refused a second line for one key before this. */
+static void vocab_add(RxtP *p, const char *key, const char *members, size_t line)
+{
+    const size_t n = p->vocab_at.n;
+    if (n == p->vocabcap) {
+        const size_t nc = n ? 2 * n : 8;
+        RxtVocab *nv = pcrec_arena_alloc(p->arena, nc * sizeof *nv);
+        if (n) memcpy(nv, p->vocab, n * sizeof *nv);
+        p->vocab = nv; p->vocabcap = nc;
+    }
+    p->vocab[n] = (RxtVocab){ members, line };
+    pcrec_names_add(p->arena, &p->vocab_at, key, strlen(key), n);
 }
 
 /* `closed`'s membership test for ONE (selector, value) pair. The FORMAT
@@ -1913,25 +1928,14 @@ static int line_constraints(RxtP *p, RxtFrame *f, const RxtSchemaRow *row,
         char *full = pcrec_arena_alloc(p->arena, need);
         snprintf(full, need, "%s\x01%s", row->kind, key);
 
-        for (size_t i = 0; i < f->nukey; i++)
-            if (!strcmp(f->ukey[i], full))
-                return rxt_fail(p, RXTD_SCHEMA_CONSTRAINT, line,
-                                "duplicate '%s': its %.*s repeats one already "
-                                "given on line %zu", row->kind,
-                                (int)arglen, arg, f->uline[i]);
-        if (f->nukey == f->ukeycap) {
-            size_t nc = f->ukeycap ? f->ukeycap * 2 : 8;
-            const char **nk = pcrec_arena_alloc(p->arena, nc * sizeof *nk);
-            size_t *nl = pcrec_arena_alloc(p->arena, nc * sizeof *nl);
-            if (f->nukey) {
-                memcpy(nk, f->ukey, f->nukey * sizeof *nk);
-                memcpy(nl, f->uline, f->nukey * sizeof *nl);
-            }
-            f->ukey = nk; f->uline = nl; f->ukeycap = nc;
-        }
-        f->ukey[f->nukey] = full;
-        f->uline[f->nukey] = line;
-        f->nukey++;
+        const size_t had = f->ukey.n;
+        const size_t first = pcrec_names_add(p->arena, &f->ukey, full, need - 1,
+                                             line);
+        if (f->ukey.n == had)
+            return rxt_fail(p, RXTD_SCHEMA_CONSTRAINT, line,
+                            "duplicate '%s': its %.*s repeats one already "
+                            "given on line %zu", row->kind,
+                            (int)arglen, arg, first);
     }
     return 0;
 }
@@ -2924,7 +2928,7 @@ RxtSource *pcrec_rxt_source_parse_buf(const char *name, const char *text,
  * refusal by the fragment rule (`fragment`: no file-level line but
  * `include`) is kept in `refusal`. `bin` non-NULL is BUFFER MODE
  * ([FINDINGS] B1): `path` is then only the name diagnostics cite. NULL only
- * when out of memory. */
+ * when out of memory, with `err` filled: no caller words it (K227). */
 static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
                             const RxtBufIn *bin)
 {
@@ -2932,7 +2936,11 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
     err->pos = 0;
 
     RxtSource *src = calloc(1, sizeof *src);
-    if (!src) return NULL;
+    if (!src) {
+        RxtP p = { .path = path, .err = err };
+        rxt_fail(&p, RXTD_VALUE_SHAPE, 0, "out of memory reading .rxt source file");
+        return NULL;
+    }
     src->arena.cx = NULL;
     src->path = arena_strdup(&src->arena, path);
 
@@ -3244,7 +3252,7 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
             f->parent = f->base;
             memset(f->seen, 0, nrows * sizeof *f->seen);
             memset(f->val, 0, nrows * sizeof *f->val);
-            f->nukey = 0;
+            f->ukey = (PcrecNames){ 0 };
             row = op;
         } else {
             row = pcrec_rxt_schema_row(f->scope, tok, tlen);
@@ -3499,25 +3507,21 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
                              "'%s')", v);
                     goto fail;
                 }
-                RxtVocab *vo = pcrec_arena_alloc(&src->arena, sizeof *vo);
-                vo->key = arena_strndup(&src->arena, v, klen);
-                vo->members = arena_strdup(&src->arena, skip_ws(v + klen));
-                vo->line = line;
-                vo->next = p.vocab;
-                p.vocab = vo;
-                if (!*vo->members) {
+                const char *key = arena_strndup(&src->arena, v, klen);
+                const char *members = arena_strdup(&src->arena, skip_ws(v + klen));
+                vocab_add(&p, key, members, line);
+                if (!*members) {
                     rxt_fail(&p, RXTD_VALUE_SHAPE, line,
                              "'vocabulary %s' declares no values (a closed set "
-                             "with no members can never be satisfied)",
-                             vo->key);
+                             "with no members can never be satisfied)", key);
                     goto fail;
                 }
                 /* [DD-13b.W23.4] name=key, value=the escaped member list
                  * (format_design §2.24's own words for this row). */
                 {
                     RxtRow *r = row_push(&p, src, RXT_DECL_VOCABULARY, line);
-                    r->name = vo->key;
-                    r->value = vo->members;
+                    r->name = key;
+                    r->value = members;
                 }
                 continue;
             }
@@ -3556,10 +3560,9 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
                     }
                 }
                 StrBuf eb = { 0 };
-                pcrec_sb_ctext(&eb, (const unsigned char *)v, strlen(v),
-                               PCREC_CTEXT_COMMENT);
+                pcrec_sb_echo(&eb, v);
                 rxt_fail(&p, RXTD_VALUE_SHAPE, line, "'code-header': %s "
-                         "(got '%s')", why, eb.p ? eb.p : "");
+                         "(got %s)", why, pcrec_sb_echoed(&eb));
                 pcrec_sb_free(&eb);
                 goto fail;
             }
@@ -4027,12 +4030,11 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
             PcrecCalloutDecl d;
             if (!pcrec_callout_decl_read(v, ' ', &d)) {
                 StrBuf eb = { 0 };
-                pcrec_sb_ctext(&eb, (const unsigned char *)v, strlen(v),
-                               PCREC_CTEXT_COMMENT);
+                pcrec_sb_echo(&eb, v);
                 rxt_fail(&p, RXTD_VALUE_SHAPE, line, "'callout' wants a "
                          "callout number 0-255 and its attributes, e.g. "
-                         "'callout 1 consume,once' (got '%s')",
-                         eb.p ? eb.p : "");
+                         "'callout 1 consume,once' (got %s)",
+                         pcrec_sb_echoed(&eb));
                 pcrec_sb_free(&eb);
                 goto fail;
             }
@@ -4283,23 +4285,26 @@ static void set_from_row(RxtSet *s, const RxtRow *r)
  * (`config_walk`), so this walk needs neither — which is the point of
  * doing them there: the reachability question is asked once, by the pass
  * that can name the cycle's members. `seen` therefore terminates a
- * diamond, never a cycle. */
-typedef struct { RxtRow **v; size_t n, cap; } RxtSeen;
+ * diamond, never a cycle.
+ *
+ * The set is a stamp on the config's own row, the number of the walk that
+ * last took it: an index per target would hold targets x configs entries in
+ * an arena that never frees (r308 F2). */
+typedef struct {
+    size_t walk;    /* this walk's number, never used before for the source */
+    size_t asked;   /* configs asked about, and rows inspected for them */
+    size_t probes;  /* (PCREC_WALK_TRACE) */
+} RxtSeen;
 
-/* Adds `r` to the visited set `s` if not already present (linear scan,
- * arena-backed doubling growth from 8); returns 1 if newly added, 0 if `r` was
- * already seen -- terminates a DIAMOND's repeat materialisation, never a cycle
- * (config_walk already ruled those out at parse time, per the comment above). */
-static int seen_add(Arena *a, RxtSeen *s, RxtRow *r)
+/* Adds config row `r` to the visited set `s`; returns 1 if newly added, 0 if
+ * `r` was already seen -- terminates a DIAMOND's repeat materialisation, never
+ * a cycle (config_walk already ruled those out at parse time, above). */
+static int seen_add(RxtSeen *s, RxtRow *r)
 {
-    for (size_t i = 0; i < s->n; i++) if (s->v[i] == r) return 0;
-    if (s->n == s->cap) {
-        size_t cap = s->cap ? s->cap * 2 : 8;
-        RxtRow **v = pcrec_arena_alloc(a, cap * sizeof *v);
-        for (size_t i = 0; i < s->n; i++) v[i] = s->v[i];
-        s->v = v; s->cap = cap;
-    }
-    s->v[s->n++] = r;
+    s->asked++;
+    s->probes++;
+    if (r->taken == s->walk) return 0;
+    r->taken = s->walk;
     return 1;
 }
 
@@ -4310,7 +4315,7 @@ static int seen_add(Arena *a, RxtSeen *s, RxtRow *r)
 static void cfg_effective(RxtSource *src, RxtRow *r, RxtSeen *seen, RxtSet *out)
 {
     set_init(out);
-    if (!seen_add(&src->arena, seen, r)) return;   /* already materialised */
+    if (!seen_add(seen, r)) return;   /* already materialised */
     if (r->from_list) {
         const char *cur = r->from_list;
         RxtItem it;
@@ -4388,16 +4393,11 @@ static const char *lib_chain_text(Arena *a, const char *own,
                                   const char *const *dirs, size_t ndirs)
 {
     (void)own;
-    StrBuf sb = { 0 };
+    StrBuf sb = pcrec_sb_scratch(a);
     pcrec_sb_puts(&sb, "the source's own directory");
     for (size_t i = 0; i < ndirs; i++) pcrec_sb_printf(&sb, ", '%s'", dirs[i]);
     if (!ndirs) pcrec_sb_puts(&sb, " (no --lib-path)");
-    char *heap = pcrec_sb_take(&sb);
-    size_t n = strlen(heap) + 1;
-    char *out = pcrec_arena_alloc(a, n);
-    memcpy(out, heap, n);
-    free(heap);
-    return out;
+    return sb.p;
 }
 
 /* The resolver's allocator: the source's arena. */
@@ -4517,7 +4517,8 @@ static const char *reach_real(Arena *a, const char *path)
     return out;
 }
 
-/* Appends one edge to `g`, growing it in `a`. */
+/* Appends one edge to `g`, growing it in `a`, and links it behind the other
+ * lines of the file that writes it (`from_at`, `next`). */
 static void reach_add(Arena *a, RxtReach *g, const RxtReachEdge *e)
 {
     if (g->n == g->cap) {
@@ -4527,7 +4528,13 @@ static void reach_add(Arena *a, RxtReach *g, const RxtReachEdge *e)
         g->e = nv;
         g->cap = nc;
     }
-    g->e[g->n++] = *e;
+    const size_t i = g->n++;
+    const size_t first = pcrec_names_add(a, &g->from_at, e->from_real,
+                                         strlen(e->from_real), i);
+    g->e[i] = *e;
+    g->e[i].next = SIZE_MAX;
+    if (first != i) g->e[g->e[first].tail].next = i;
+    g->e[first].tail = i;
 }
 
 /* Adds the `include` edges of `s` and of every fragment under it to `g`,
@@ -4547,7 +4554,8 @@ static void reach_includes(Arena *a, RxtReach *g, RxtSource *s)
         if (r->kind != RXT_DECL_INCLUDE) continue;
         RxtSource *f = r->file->failed ? NULL : r->file;
         const RxtReachEdge e = { s->path, s->real, r->line, "include", r->pin,
-                                 r->value, r->name, f ? f->sha256 : NULL, f };
+                                 r->value, r->name, f ? f->sha256 : NULL, f,
+                                 SIZE_MAX, SIZE_MAX };
         reach_add(a, g, &e);
         if (!f || f->walked == g) continue;
         f->walked = g;
@@ -4575,7 +4583,80 @@ const RxtSource *pcrec_rxt_frag_by_real(const RxtReach *g, const char *real)
     return NULL;
 }
 
-int pcrec_rxt_reach_verify(const RxtReach *g, pcrec_error *err)
+/* One node of the chain search: its first line and its state's place in the
+ * search's `next` (the two readings of a node are two places), and the first
+ * unpinned edge on the chain to it (NULL: none). */
+typedef struct {
+    size_t              state;
+    const RxtReachEdge *first;
+} ReachAt;
+
+/* The chain search from the root, depth first in edge (declaration) order.
+ * `seen[2i + t]` marks edge i taken with (t = 1) or without an unpinned line
+ * before or on it, which bounds the walk and its stack at twice the edge count
+ * and terminates a cycle. A file's lines are read once per t however many
+ * chains reach it (`next`: a line read before is marked, so a later arrival
+ * goes on where the last one stopped; K220).
+ *
+ * With `want`, the search stops there: the first chain, or the first holding
+ * an unpinned line (`need_unpinned`). The chain goes to `path` (`*depth` edges
+ * deep, `max` room). Returns the chain's first unpinned edge when
+ * `need_unpinned`, else its last edge; NULL when there is no such chain, or
+ * when the search could not run. Without `want` it reads the whole graph and
+ * records in `judged` (in `a`), for every file some chain with an unpinned
+ * line reaches, the first such chain's first unpinned edge: what a search for
+ * that file would return. Returns NULL. False `*ran`: it could not run. */
+static const RxtReachEdge *reach_search(const RxtReach *g, const char *want,
+                                        bool need_unpinned,
+                                        const RxtReachEdge **path, size_t max,
+                                        size_t *depth,
+                                        Arena *a, PcrecNames *judged, bool *ran)
+{
+    unsigned char *seen = calloc(2 * g->n + 1, 1);
+    size_t *next = malloc((2 * g->n + 1) * sizeof *next);
+    ReachAt *st = malloc((2 * g->n + 1) * sizeof *st);
+    const RxtReachEdge *hit = NULL;
+    size_t n = 0;                          /* nodes on the stack */
+    long long lines = 0;                   /* lines looked at, for the trace */
+    *depth = 0;
+    *ran = seen && next && st;
+    const size_t root = pcrec_names_get(&g->from_at, g->root_real,
+                                        strlen(g->root_real), NULL);
+    if (*ran && root != SIZE_MAX) {
+        for (size_t i = 0; i < 2 * g->n; i++) next[i] = i / 2;
+        st[n++] = (ReachAt){ 2 * root, NULL };
+    }
+    while (n && !hit) {
+        const ReachAt *t = &st[n - 1];
+        const size_t i = next[t->state];
+        if (i == SIZE_MAX) { n--; continue; }
+        const RxtReachEdge *e = &g->e[i];
+        next[t->state] = e->next;
+        lines++;
+        const RxtReachEdge *f = t->first ? t->first : e->pin ? NULL : e;
+        unsigned char *mark = &seen[2 * i + (f != NULL)];
+        if (*mark) continue;
+        *mark = 1;
+        const size_t len = strlen(e->to_real);
+        if (n - 1 < max) path[n - 1] = e;
+        if (want && !strcmp(e->to_real, want) && (f || !need_unpinned)) {
+            hit = need_unpinned ? f : e;
+            *depth = n;
+            continue;
+        }
+        if (!want && f)
+            pcrec_names_add(a, judged, e->to_real, len, (size_t)(f - g->e));
+        const size_t to = pcrec_names_get(&g->from_at, e->to_real, len, NULL);
+        if (to != SIZE_MAX) st[n++] = (ReachAt){ 2 * to + (f != NULL), f };
+    }
+    free(st);
+    free(next);
+    free(seen);
+    if (g->n) pcrec_walk_trace("reachwalk", (int)g->n, lines);
+    return hit;
+}
+
+int pcrec_rxt_reach_verify(Arena *a, RxtReach *g, pcrec_error *err)
 {
     for (size_t i = 0; i < g->n; i++) {
         const RxtReachEdge *e = &g->e[i];
@@ -4590,80 +4671,30 @@ int pcrec_rxt_reach_verify(const RxtReach *g, pcrec_error *err)
                         "re-inspect it, then update the pin",
                         e->kind, e->to, e->digest);
     }
+    size_t depth;
+    reach_search(g, NULL, true, NULL, 0, &depth, a, &g->unpinned, &g->judged);
     return 0;
-}
-
-/* One node of the chain search: its real path, the next edge to look at, and
- * the first unpinned edge on the chain to it (NULL: none). */
-typedef struct {
-    const char         *at;
-    size_t              i;
-    const RxtReachEdge *first;
-} ReachAt;
-
-/* The chain search from the root to `want`, depth first in edge (declaration)
- * order: the first chain, or the first holding an unpinned line
- * (`need_unpinned`). The chain goes to `path` (`*depth` edges deep, `max`
- * room). `seen[2i + t]` marks edge i taken with (t = 1) or without an
- * unpinned line before or on it, which bounds the walk and its stack at twice
- * the edge count and terminates a cycle. Returns the chain's first unpinned
- * edge when `need_unpinned`, else its last edge; NULL when there is no such
- * chain, or when the search could not run (`*oom`). */
-static const RxtReachEdge *reach_search(const RxtReach *g, const char *want,
-                                        bool need_unpinned,
-                                        const RxtReachEdge **path, size_t max,
-                                        size_t *depth, bool *oom)
-{
-    unsigned char *seen = calloc(2 * g->n + 1, 1);
-    ReachAt *st = malloc((2 * g->n + 1) * sizeof *st);
-    const RxtReachEdge *hit = NULL;
-    *depth = 0;
-    *oom = !seen || !st;
-    size_t n = 0;                          /* nodes on the stack */
-    if (!*oom) st[n++] = (ReachAt){ g->root_real, 0, NULL };
-    while (n && !hit) {
-        ReachAt *t = &st[n - 1];
-        if (t->i == g->n) { n--; continue; }
-        const size_t i = t->i++;
-        const RxtReachEdge *e = &g->e[i];
-        if (strcmp(e->from_real, t->at) != 0) continue;
-        const RxtReachEdge *f = t->first ? t->first : e->pin ? NULL : e;
-        unsigned char *mark = &seen[2 * i + (f != NULL)];
-        if (*mark) continue;
-        *mark = 1;
-        if (n - 1 < max) path[n - 1] = e;
-        if (!strcmp(e->to_real, want) && (f || !need_unpinned)) {
-            hit = need_unpinned ? f : e;
-            *depth = n;
-        } else {
-            st[n++] = (ReachAt){ e->to_real, 0, f };
-        }
-    }
-    free(st);
-    free(seen);
-    return hit;
 }
 
 const RxtReachEdge *pcrec_rxt_reach_unpinned(const RxtReach *g,
                                              const char *real)
 {
-    if (!g || !strcmp(real, g->root_real)) return NULL;
-    size_t depth;
-    bool oom;
-    const RxtReachEdge *hit = reach_search(g, real, true, NULL, 0, &depth, &oom);
-    /* A search that could not run is no proof of a pin: the unsound answer
+    if (!g || !g->n || !strcmp(real, g->root_real)) return NULL;
+    /* A search that did not run is no proof of a pin: the unsound answer
      * is "pinned", so the first line stands in for the refusal. */
-    return oom && g->n ? &g->e[0] : hit;
+    if (!g->judged) return &g->e[0];
+    const size_t i = pcrec_names_get(&g->unpinned, real, strlen(real), NULL);
+    return i == SIZE_MAX ? NULL : &g->e[i];
 }
 
 size_t pcrec_rxt_reach_chain(const RxtReach *g, const char *real,
                              const RxtReachEdge **path, size_t max)
 {
     size_t depth = 0;
-    bool oom;
+    bool ran;
     if (!g || !strcmp(real, g->root_real)) return 0;
-    if (!reach_search(g, real, true, path, max, &depth, &oom) &&
-        !reach_search(g, real, false, path, max, &depth, &oom))
+    if (!reach_search(g, real, true, path, max, &depth, NULL, NULL, &ran) &&
+        !reach_search(g, real, false, path, max, &depth, NULL, NULL, &ran))
         return 0;
     return depth < max ? depth : max;
 }
@@ -4818,7 +4849,7 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
          * reach a file, not the one read of it. */
         const char *rreal = reach_real(&cl->root->arena, rp);
         RxtReachEdge le = { s->path, s->real, r->line, "lib", r->pin, r->value, rreal,
-                            closure_digest(cl, rreal), NULL };
+                            closure_digest(cl, rreal), NULL, SIZE_MAX, SIZE_MAX };
         if (closure_seen(cl, rp)) {
             reach_add(&cl->root->arena, cl->reach, &le);
             continue;
@@ -4936,7 +4967,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
         if (closure_walk(&cl, src, src->path) != 0) return -1;
         if (reach->n)
             pcrec_walk_trace("reach", (int)reach->n, (long long)reach->n);
-        if (pcrec_rxt_reach_verify(reach, err) != 0) return -1;
+        if (pcrec_rxt_reach_verify(&src->arena, reach, err) != 0) return -1;
         defs->v = cl.defs;
         defs->n = cl.ndefs;
         defs->file = src;
@@ -5056,7 +5087,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
         set_init(&s);
         if (tr->with_list) {
             /* ONE `seen` for the whole `with` list — see cfg_effective. */
-            RxtSeen seen = { NULL, 0, 0 };
+            RxtSeen seen = { .walk = ++src->cfg_walks };
             const char *cur = tr->with_list;
             RxtItem it;
             while (list_next(&cur, &it)) {
@@ -5066,6 +5097,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
                 cfg_effective(src, cr, &seen, &eff);
                 cfg_merge(&src->arena, &s, &eff);
             }
+            pcrec_walk_trace("cfgset", (int)seen.asked, (long long)seen.probes);
         }
 
         RxtTarget *t = &ts[n++];

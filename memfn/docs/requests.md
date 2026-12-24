@@ -1245,7 +1245,7 @@ Design: docs/design/memfn/look_locate.md, "PAIR" (accepted by main at the price 
 
 - one function, `kit_find_cost`: a position's summed rate times the number of its bytes, for one byte and for two. Asked by `kit_run_member`, by `kit_run_decide`'s "after" member, by the set-leads compare in presence.c and by the window's mass pick in window_stop.c. Without rates every order stays as it is;
 - one deny row, `--memfn=no-pair-price` (`MF_OPT_DENY`, caller-facing, D195); denied, the C is that of the build before it;
-- one new kit function, `mf_opt_denied(opts, id)`, over the table `mf_opts_check` parses: pcrec asks it once at intake, so that its estimate and the kit's pick use one price;
+- one new kit function that hands out the price of a pair (1 with the row denied, 2 without), read once at intake by pcrec, so that its estimate and the kit's pick use one price and the number is written once (changed 2026-12-23 by r313 F5; it was `mf_opt_denied(opts, id)`);
 - the ranking text in memfn.h; `rank_ppm` keeps the raw sum. An interface step of the kit (`MF_CLASS_V`), no abi event of pcrec's (D207).
 
 Register row, not built (D77): the general form is the cost of the search that will run (three bytes or more are one table walk). Trigger: a real pattern whose window stops on a class beside a single byte.

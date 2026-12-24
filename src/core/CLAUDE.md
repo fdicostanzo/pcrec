@@ -21,6 +21,7 @@ editing here: read NOTES.md first (standing rules: one `compile_driver`, pass or
 - frame.c — the recovery frame (arm / land / raise; `unwind_rows[]`).
 - harness_levers.def — test-only harness lever rows, each once (X-macro source).
 - internal.h — shared types and layer-grouped declarations; internal to `src/`.
+- keymap.c — `PcrecKeyMap`: a 64-bit key (a node's or a list's address) to one pointer, arena-owned.
 - kindrow.def — the per-`AKind` attribute row ([INLINE-C] 1a).
 - ks_measures.c / ks_measures.h — the measures kind row.
 - ksrc.c / ksrc.h / ksrc_kinds.c — knowledge-source module parts and kind table.
