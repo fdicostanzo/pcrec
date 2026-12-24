@@ -22,7 +22,7 @@ if [ "$PCRE2_AVAILABLE" = "1" ]; then
 else
     echo "SKIP: no libpcre2-8: answers are not compared, give-ups are"
 fi
-if "$TIMEOUT_BIN" 1200 python3 -I "$ROOT_DIR/tests/vm/ceiling_check.py" "$PCREC" "$ROOT_DIR/tests/vm/ceiling_driver.c"; then
+if "$TIMEOUT_BIN" 1200 python3 -I "$ROOT_DIR/tests/vm/ceiling_check.py" "$PCREC" "$ROOT_DIR/tests/vm/ceiling_driver.c" "$TMPDIR"; then
     echo "PASS: [K236] no artifact gives up at or below its stamped subject ceiling"
     echo "checks passed: 1"; echo "checks failed: 0"
 else

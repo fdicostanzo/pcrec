@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tests/vm/ceiling_check.py BIN DRIVER_C -- generated patterns held to their
+"""tests/vm/ceiling_check.py BIN DRIVER_C ROOT -- generated patterns held to their
 stamped `subject_ceiling` (K236).
 
 Patterns are drawn from a fixed seed: nullable and plain bodies under counted,
@@ -23,7 +23,7 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
-BIN, DRIVER = sys.argv[1:3]
+BIN, DRIVER, ROOT = sys.argv[1:4]    # ROOT: where the work directory is made
 CC = os.environ.get('CC', 'gcc')
 N = int(os.environ.get('CEIL_N', '1500'))
 SEED = int(os.environ.get('CEIL_SEED', '236'))
@@ -107,6 +107,10 @@ def cstr(b):
     return '"' + ''.join('\\%03o' % c for c in b.encode()) + '"'
 
 
+def alphabet(p):
+    return '()a' if '\\(' in p else 'abc' if 'c' in p else 'abx' if 'x' in p else 'ab'
+
+
 def batch(args):
     top, no, pats = args
     d = os.path.join(top, 'b%d' % no)
@@ -131,7 +135,7 @@ def batch(args):
             continue
         rows[name][2] = 'stamped'
         caps = int(re.search(r'_NCAPS (\d+)', open(src[:-1] + 'h').read())[1])
-        alpha = '()a' if '\\(' in p else 'abc' if 'c' in p else 'abx' if 'x' in p else 'ab'
+        alpha = alphabet(p)
         units.append((name, p, caps, alpha))
         srcs.append(src)
     if not units:
@@ -167,7 +171,7 @@ def main():
         pats.append((p, ['--backtrack-frames=%d' % r.choice([32, 48, 64, 96])] + r.choice(LEVERS)))
     items = list(enumerate(pats))
     rows, bad, diff, fails = {}, [], [], []
-    with tempfile.TemporaryDirectory(prefix='ceil') as top:
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix='ceil') as top:
         jobs = [(top, k, items[k * BATCH:(k + 1) * BATCH]) for k in range((len(items) + BATCH - 1) // BATCH)]
         with ThreadPoolExecutor(PROCS) as ex:
             for got, out in ex.map(batch, jobs):
