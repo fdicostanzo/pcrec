@@ -826,9 +826,20 @@ const char *pcrec_sb_upper(Arena *a, const char *s)
 
 /* ---- [K79] THE PREFIX RENDER (contract at the declaration) --------------- */
 
+/* The caller's text `s` byte for byte, in a buffer still to be rendered: its
+ * lead bytes are written so that the render gives them back. */
+void pcrec_sb_verbatim(StrBuf *sb, const char *s)
+{
+    for (; *s; s++) {
+        pcrec_sb_putc(sb, *s);
+        if (*s == PCREC_PREFIX_LEAD) pcrec_sb_putc(sb, PCREC_PREFIX_LITERAL);
+    }
+}
+
 /* Writes the rendering of `src[0..n)` into `dst` (at most `cap` bytes, no
  * NUL) and returns the FULL rendered length; `dst` NULL measures only. Sets
- * `*stray` when a lead byte is not followed by `q`/`Q`, copying that byte
+ * `*stray` when a lead byte is not followed by `q`/`Q` or by the byte that
+ * makes it the caller's own (`pcrec_sb_verbatim`), copying that byte
  * through, so both callers share one scan and each picks its own policy. */
 static size_t render_prefix(char *dst, size_t cap, const char *src, size_t n,
                             const char *prefix, bool *stray)
@@ -842,7 +853,10 @@ static size_t render_prefix(char *dst, size_t cap, const char *src, size_t n,
             up = src[i + 1] == 'Q';
         }
         if (!lo && !up) {
-            if (ch == PCREC_PREFIX_LEAD) *stray = true;
+            if (ch == PCREC_PREFIX_LEAD) {
+                if (i + 1 < n && src[i + 1] == PCREC_PREFIX_LITERAL) i++;
+                else *stray = true;
+            }
             if (dst && o < cap) dst[o] = ch;
             o++;
             continue;

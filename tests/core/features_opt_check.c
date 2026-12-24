@@ -268,6 +268,28 @@ int main(void)
                "only by its name", sizeof LISTS / sizeof *LISTS);
     }
 
+    /* A header name that `#include "..."` cannot name is refused, with no
+     * output (match_api.md 8.2); every other one is written as given. */
+    {
+        static const struct { const char *name; int refused; } NAMES[] = {
+            { "", 1 }, { "a\"b.h", 1 }, { "a\nb.h", 1 }, { "a\rb.h", 1 }, { "m.h", 0 }, { NULL, 0 },
+        };
+        int wrong = 0;
+        for (size_t i = 0; i < sizeof NAMES / sizeof *NAMES; i++) {
+            pcrec_options opt; pcrec_output out = { 0 }; pcrec_error err = { 0 };
+            pcrec_default_options(&opt);
+            opt.header_name = NAMES[i].name;
+            const int rc = pcrec_compile("a+b", &opt, &out, &err);
+            if ((rc != 0) != NAMES[i].refused || (rc != 0 && (out.c_src || out.h_src)) ||
+                (rc != 0 && !strstr(err.msg, "invalid output name"))) {
+                bad("header_name row %zu: returned %d: %s", i, rc, rc ? err.msg : "");
+                wrong++;
+            }
+            if (rc == 0) pcrec_output_free(&out);
+        }
+        if (!wrong) ok("header_name: 4 names refused, 2 accepted");
+    }
+
     printf("\nchecks passed: %d\n", pass_n);
     printf("checks failed: %d\n", fail_n);
     return fail_n ? 1 : 0;

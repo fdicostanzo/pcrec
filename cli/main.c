@@ -28,6 +28,7 @@
 /* [M5-SEAM] the ENCODING REGISTRY: the one table the `byte`/`utf8` names are
  * defined by, so this file maps no encoding name of its own (see D58/SR-10). */
 #include "enc/enc.h"
+#include "../shared/message.h"
 #ifdef PCREC_HARNESS
 /* [MEMFN] R17-b' B1 the harness lever `--harness=measures=FILE` hands the
  * kit a measurement set (memfn.h `mf_measures`, R-MS1). */
@@ -49,6 +50,10 @@
  * NEWLINE — the two things 73 call sites were each spelling by hand — and
  * nothing else. Every word of every message is the word it was.
  *
+ * A message quotes text that is not ours (a library's line, a path), so its
+ * control bytes are escaped on the way out (shared/message.h; K254). A message
+ * is therefore ONE line: advice on lines of its own is printed after it.
+ *
  * NO `where` PARAMETER. Lens 2's sketch and the wave-1 charter both give this
  * a leading `const char *where` rendered as `" (<where>)"`; MEASURED on this
  * tree, not one of the 79 stderr sites has that shape — the parentheticals in
@@ -64,12 +69,27 @@ static int cli_err(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static int cli_err(const char *fmt, ...)
 {
     va_list ap;
-    fputs("pcrec: ", stderr);
     va_start(ap, fmt);
-    vfprintf(stderr, fmt, ap);
+    pcrec_message_line(stderr, "pcrec: ", fmt, ap);
     va_end(ap);
-    fputc('\n', stderr);
     return 1;
+}
+
+/* Prints "<path>: <why>", the form `perror` gives, for an output or input file
+ * the command line named. */
+static void path_err(const char *path, const char *why)
+{
+    pcrec_message_text(stderr, path);
+    fprintf(stderr, ": %s\n", why);
+}
+
+/* The exit code `rc`, or 1 when something this run wrote to stdout was lost (a
+ * full disk): a cut output is never exit 0. `main` asks it once, after every
+ * form that prints. */
+static int output_done(int rc)
+{
+    if (fflush(stdout) == 0 && !ferror(stdout)) return rc;
+    return cli_err("write error on stdout");
 }
 
 /* Writes a listing the library built to stdout and frees it. NULL is a
@@ -112,7 +132,7 @@ static char *hm_dup(const char *p, size_t n)
 static const mf_measures *harness_measures_load(const char *path)
 {
     FILE *f = fopen(path, "r");
-    if (!f) { cli_err("--harness=measures=%s: cannot open", path); return NULL; }
+    if (!f) { cli_err("--harness=measures=%s: %s", path, strerror(errno)); return NULL; }
     mf_measures *ms = calloc(1, sizeof *ms);
     if (!ms) { perror("calloc"); exit(1); }
     mf_measure *rows = NULL;
@@ -186,6 +206,11 @@ static const mf_measures *harness_measures_load(const char *path)
                                               get[5] ? hm_dup(get[5], gl[5]) : NULL,
                                               MF_NOISE_UNMEASURED, 0 };
         }
+    }
+    if (ferror(f)) {
+        cli_err("--harness=measures=%s: %s", path, strerror(errno));
+        fclose(f);
+        return NULL;
     }
     fclose(f);
     ms->rows = rows;
@@ -566,10 +591,10 @@ static const char *base_name(const char *path)
 static int write_in_place(const char *path, const char *text)
 {
     FILE *f = fopen(path, "w");
-    if (!f) { perror(path); return -1; }
+    if (!f) { path_err(path, strerror(errno)); return -1; }
     fputs(text, f);
-    if (ferror(f)) { fclose(f); fprintf(stderr, "%s: write error\n", path); return -1; }
-    if (fclose(f) != 0) { perror(path); return -1; }
+    if (ferror(f)) { fclose(f); path_err(path, "write error"); return -1; }
+    if (fclose(f) != 0) { path_err(path, strerror(errno)); return -1; }
     return 0;
 }
 
@@ -578,7 +603,7 @@ static int write_in_place(const char *path, const char *text)
 static int file_equals(const char *path, const char *text, size_t n, int *same)
 {
     FILE *f = fopen(path, "rb");
-    if (!f) { perror(path); return -1; }
+    if (!f) { path_err(path, strerror(errno)); return -1; }
     char buf[4096];
     size_t off = 0;
     *same = 1;
@@ -588,7 +613,7 @@ static int file_equals(const char *path, const char *text, size_t n, int *same)
         if (got > n - off || memcmp(buf, text + off, got) != 0) *same = 0;
         else off += got;
     }
-    if (ferror(f)) { fclose(f); fprintf(stderr, "%s: read error\n", path); return -1; }
+    if (ferror(f)) { fclose(f); path_err(path, "read error"); return -1; }
     fclose(f);
     if (*same && off != n) *same = 0;
     return 0;
@@ -608,7 +633,7 @@ static int write_file(const char *path, const char *text)
     size_t n = strlen(text);
     struct stat st;
     int have = lstat(path, &st) == 0;
-    if (!have && errno != ENOENT) { perror(path); return -1; }
+    if (!have && errno != ENOENT) { path_err(path, strerror(errno)); return -1; }
     if (have && !S_ISREG(st.st_mode)) return write_in_place(path, text);
     if (have) {
         int same;
@@ -621,17 +646,17 @@ static int write_file(const char *path, const char *text)
     if (!tmp) { perror("malloc"); return -1; }
     snprintf(tmp, tl, "%s.pcrec-tmp.%ld", path, (long)getpid());
     int fd = open(tmp, O_WRONLY | O_CREAT | O_EXCL, 0666);
-    if (fd < 0) { perror(tmp); free(tmp); return -1; }
+    if (fd < 0) { path_err(tmp, strerror(errno)); free(tmp); return -1; }
     int ok = 1;
     for (size_t off = 0; ok && off < n;) {
         ssize_t w = write(fd, text + off, n - off);
         if (w < 0 && errno == EINTR) continue;
-        if (w <= 0) { fprintf(stderr, "%s: write error\n", tmp); ok = 0; }
+        if (w <= 0) { path_err(tmp, "write error"); ok = 0; }
         else off += (size_t)w;
     }
-    if (ok && have && fchmod(fd, st.st_mode & 07777) != 0) { perror(tmp); ok = 0; }
-    if (close(fd) != 0 && ok) { perror(tmp); ok = 0; }
-    if (ok && rename(tmp, path) != 0) { perror(path); ok = 0; }
+    if (ok && have && fchmod(fd, st.st_mode & 07777) != 0) { path_err(tmp, strerror(errno)); ok = 0; }
+    if (close(fd) != 0 && ok) { path_err(tmp, strerror(errno)); ok = 0; }
+    if (ok && rename(tmp, path) != 0) { path_err(path, strerror(errno)); ok = 0; }
     if (!ok) unlink(tmp);
     free(tmp);
     return ok ? 0 : -1;
@@ -2271,14 +2296,14 @@ static int apply_target(const CliState *cli, const RxtTarget *t,
                           : (cli->features ? cli->features
                                            : pcrec_default_features);
         if (pcrec_enabled_set_spec(fspec, ferr, sizeof ferr) != 0) {
-            cli_err("%s:%zu: features: %s%s",
-                    src_path, t->block_line, ferr,
-                    (t->features && !t->features_only)
-                        ? ".\n       This list is the UNION of the target's "
-                          "configs and the block's own `features` line. "
-                          "`features only <list>` on the block makes the "
-                          "block's list stand alone."
-                        : "");
+            const bool both = t->features && !t->features_only;
+            cli_err("%s:%zu: features: %s%s", src_path, t->block_line, ferr,
+                    both ? "." : "");
+            if (both)
+                fputs("       This list is the UNION of the target's "
+                      "configs and the block's own `features` line. "
+                      "`features only <list>` on the block makes the "
+                      "block's list stand alone.\n", stderr);
             return 1;
         }
         ts.opt.features = fspec;
@@ -2412,15 +2437,18 @@ static int compile_sources(const CliState *cli)
         for (size_t i = 0; i < nall; i++)
             if (!strcmp(all[i].t->prefix, cli->target)) all[w++] = all[i];
         if (w == 0) {
-            fprintf(stderr, "pcrec: no target named '%s' among %zu input "
-                    "file%s", cli->target, cli->nfiles,
+            fputs("pcrec: no target named '", stderr);
+            pcrec_message_text(stderr, cli->target);
+            fprintf(stderr, "' among %zu input file%s", cli->nfiles,
                     cli->nfiles == 1 ? "" : "s");
             if (!nall) fputs(" (none of them declares a target at all)", stderr);
             else {
                 fputs(" (declared: ", stderr);
-                for (size_t i = 0; i < nall; i++)
-                    fprintf(stderr, "%s%s (%s)", i ? ", " : "",
-                            all[i].t->prefix, all[i].owner);
+                for (size_t i = 0; i < nall; i++) {
+                    fprintf(stderr, "%s%s (", i ? ", " : "", all[i].t->prefix);
+                    pcrec_message_text(stderr, all[i].owner);
+                    fputc(')', stderr);
+                }
                 fputc(')', stderr);
             }
             fputc('\n', stderr);
@@ -2484,11 +2512,13 @@ static int compile_sources(const CliState *cli)
                 nall, cli->nfiles, cli->nfiles == 1 ? "" : "s");
         for (size_t i = 0; i < nall; i++)
             fprintf(stderr, "%s%s", i ? ", " : "", all[i].t->prefix);
+        fputs(") and `-o ", stderr);
+        pcrec_message_text(stderr, cli->outpath);
         fprintf(stderr,
-                ") and `-o %s` names %s. Either build one target "
+                "` names %s. Either build one target "
                 "(`--target <prefix>`) or name an existing DIRECTORY with "
                 "`-o`, which writes <dir>/<prefix>.c and .h per target\n",
-                cli->outpath, to_stdout ? "stdout" : "a single file");
+                to_stdout ? "stdout" : "a single file");
         rc = 1;
     }
 
@@ -2634,19 +2664,11 @@ static int compile_sources(const CliState *cli)
     if (rc == 0 && listing) {
         fputs(pcrec_list_callouts_header(), stdout);
         if (lrows.p) fputs(lrows.p, stdout);
-        if (fflush(stdout) != 0 || ferror(stdout)) {
-            cli_err("write error on stdout");
-            rc = 1;
-        }
     }
     pcrec_sb_free(&lrows);
     for (size_t i = 0; rc == 0 && i < ncompiled; i++) {
         if (to_stdout) {
             fputs(outs[i].c_src, stdout);
-            if (fflush(stdout) != 0 || ferror(stdout)) {
-                cli_err("write error on stdout");
-                rc = 1;
-            }
         } else if (write_file(cpaths[i], outs[i].c_src) != 0 ||
                    write_file(hpaths[i], outs[i].h_src) != 0) {
             rc = 1;
@@ -2675,7 +2697,7 @@ static int cli_dispatch(CliState st);
 static char *read_whole_file(const char *path, size_t *len)
 {
     FILE *f = fopen(path, "rb");
-    if (!f) { perror(path); return NULL; }
+    if (!f) { path_err(path, strerror(errno)); return NULL; }
     size_t cap = 4096, n = 0;
     char *buf = malloc(cap);
     while (buf) {
@@ -2687,7 +2709,7 @@ static char *read_whole_file(const char *path, size_t *len)
         cap *= 2;
     }
     if (!buf) perror("malloc");
-    else if (ferror(f)) { perror(path); free(buf); buf = NULL; }
+    else if (ferror(f)) { path_err(path, strerror(errno)); free(buf); buf = NULL; }
     fclose(f);
     *len = n;
     return buf;
@@ -2753,10 +2775,6 @@ static int cli_subst(const CliState *st, const char *unadmitted)
     } else {
         if (to_stdout) {
             fputs(out.c_src, stdout);
-            if (fflush(stdout) != 0 || ferror(stdout)) {
-                cli_err("write error on stdout");
-                rc = 1;
-            }
         } else if (write_file(st->outpath, out.c_src) != 0 ||
                    write_file(hpath, out.h_src) != 0)
             rc = 1;
@@ -2786,10 +2804,6 @@ static int cli_emit_support(const CliState *st, const char *unadmitted)
     int rc = 0;
     if (!st->outpath || !strcmp(st->outpath, "-")) {
         fputs(text, stdout);
-        if (fflush(stdout) != 0 || ferror(stdout)) {
-            cli_err("write error on stdout");
-            rc = 1;
-        }
     } else if (write_file(st->outpath, text) != 0)
         rc = 1;
     free(text);
@@ -3015,7 +3029,8 @@ static int cli_include_block(CliState *st, RxtSource **keep)
 
 /* Parses the command line via `cli_parse`, runs it (`cli_run`), and is the
  * ONE cleanup path: this CLI's heap allocations (`st.libdirs`, `st.callouts`,
- * `st.files`, the `--pattern-esc` arena) are released here once, after
+ * `st.files`, the `--pattern-esc` arena) are released here once, and what was
+ * written to stdout is asked for (`output_done`), after
  * every exit -- parse refusal, `--help`, `--version`, a mode's refusal, a
  * compile -- and nowhere else. */
 int main(int argc, char **argv)
@@ -3037,6 +3052,7 @@ int main(int argc, char **argv)
         rc = 1;
     else
         rc = cli_run(st, &unadmitted, &esc);
+    rc = output_done(rc);
     pcrec_arena_free(&esc);
     pcrec_rxt_source_free(block_src);
     free(st.libdirs);
@@ -3737,10 +3753,6 @@ static int cli_dispatch(CliState st)
     int rc = 0;
     if (to_stdout) {
         fputs(out.c_src, stdout);
-        if (fflush(stdout) != 0 || ferror(stdout)) {
-            cli_err("write error on stdout");
-            rc = 1;
-        }
     } else {
         if (write_file(outpath, out.c_src) != 0 ||
             write_file(hpath, out.h_src) != 0)

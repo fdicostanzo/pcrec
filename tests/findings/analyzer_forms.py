@@ -95,7 +95,7 @@ FULL = ["--source", "sample", "--url", "http://x/y", "--ref", "v1", "--license",
         "--fidelity", "adapted", "--adaptation", "cut at 1 MB"]
 
 r = run([CC, "-std=gnu11", "-O0", "-g", "-fsanitize=address,undefined", "-o", SAN] +
-        [os.path.join(ROOT, p) for p in ("analyze/main.c", "analyze/count.c", "shared/sha256.c")])
+        [os.path.join(ROOT, p) for p in ("analyze/main.c", "analyze/count.c", "shared/sha256.c", "shared/message.c")])
 if r.returncode or run([SAN, "--help"], env=SAN_ENV).returncode:
     print("SKIP: this compiler builds no sanitized analyzer; the forms run plain only")
     SAN = None
@@ -296,8 +296,12 @@ for name, good in (("a", 1), ("my-text_2", 1), ("z9", 1), ("a-", 1), ("MyText", 
     (ok if a == p == bool(good) else bad)(f"the name {name!r}: analyzer {a}, compiler {p}, want {bool(good)}")
 
 if os.path.exists("/dev/full"):
-    with open("/dev/full", "wb") as full:
-        rc = subprocess.run([ANALYZE] + BASE + [ASCII], stdout=full, stderr=subprocess.PIPE).returncode
-    (ok if rc == 2 else bad)(f"a bundle cut short by a full disk ends rc 2 (got {rc})")
+    whole = put("whole.rxt", ana(BASE + [ASCII]).stdout)
+    for args in (BASE + [ASCII], ["--merge", "--name", "f", whole], ["--check", whole, ASCII],
+                 ["--digest-only", ASCII], ["--dump-doc", whole]):
+        with open("/dev/full", "wb") as full:
+            r = subprocess.run([ANALYZE] + args, stdout=full, stderr=subprocess.PIPE)
+        (ok if r.returncode == 2 and b"writing the output failed" in r.stderr else bad)(
+            f"{args[0]}: an answer cut short by a full disk ends rc 2 and says so (got {r.returncode})")
 
 (ok if ran == POPULATION else bad)(f"rows run {ran}, pinned {POPULATION}")

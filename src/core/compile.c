@@ -43,8 +43,12 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
         vsnprintf(cx->err->msg, sizeof(cx->err->msg), fmt, ap);
         va_end(ap);
         /* [K79] a diagnostic that names an emitted identifier names it at
-         * the caller's prefix, never the placeholder. */
-        if (cx->user_prefix)
+         * the caller's prefix, never the placeholder. Only a broken invariant
+         * names one, and its arguments are the compiler's own text. A refusal
+         * is left as written: its arguments are the caller's (a path, a name),
+         * and may hold the placeholder's bytes (K240). A refusal that comes to
+         * name an emitted identifier renders that argument itself. */
+        if (cx->user_prefix && cx->failed_internal)
             pcrec_render_prefix_msg(cx->err->msg, sizeof(cx->err->msg),
                                     cx->user_prefix);
         cx->err->pos = pos;
@@ -520,6 +524,17 @@ bool pcrec_prefix_acceptable(const char *p, char *why, size_t whysz)
     return true;
 }
 
+/* A header name goes into its `#include` as written, C having no escape for
+ * one, so an empty name and a byte that ends the name or the line there are
+ * refused. */
+bool pcrec_header_name_acceptable(const char *name, char *why, size_t whysz)
+{
+    if (!name || (*name && !strpbrk(name, "\"\n\r"))) return true;
+    snprintf(why, whysz, "invalid output name: the header's name is empty or holds a "
+             "'\"' or a line break, which #include cannot name");
+    return false;
+}
+
 /* The template's parse and emission, as a `pcrec_arena_run` body over the
  * arena the parse is written in. */
 typedef struct {
@@ -552,7 +567,8 @@ int pcrec_subst_compile(const char *tmpl, size_t len, const PcrecSubstOptions *o
     Arena a = { 0 };
     SubstJob j = { .a = &a, .tmpl = tmpl, .len = len, .o = o, .out = out, .err = err };
     out->c_src = out->h_src = NULL;
-    if (!pcrec_prefix_acceptable(o->prefix, err->msg, sizeof err->msg)) {
+    if (!pcrec_prefix_acceptable(o->prefix, err->msg, sizeof err->msg) ||
+        !pcrec_header_name_acceptable(o->header_name, err->msg, sizeof err->msg)) {
         err->pos = 0;
         err->input = PCREC_ERR_INPUT_TEMPLATE;
         return -1;
@@ -3617,7 +3633,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * compile keeps (`PcrecEmitIn.unrendered`). */
         if (!(emit_in && emit_in->unrendered)) {
             char why[256];
-            if (!pcrec_prefix_acceptable(user_prefix, why, sizeof why))
+            if (!pcrec_prefix_acceptable(user_prefix, why, sizeof why) ||
+                !pcrec_header_name_acceptable(defo.header_name, why, sizeof why))
                 pcrec_ctx_fail(&cx, 0, "%s", why);
         }
         if (!describe_ncap) refuse_long_text(&cx);

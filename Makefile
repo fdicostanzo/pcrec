@@ -449,9 +449,9 @@ $(BUILD_DIR)/pcrec-harness: cli/main.c $(BUILD_DIR)/libpcrec.a lib/pcrec.h src/c
 # binary deliberately does not have). generate.py (third_party/*/) and
 # tests/findings/run_analyzer_tests.py both invoke it directly.
 ANALYZEFLAGS = $(CFLAGS) $(WARN) -std=gnu11
-$(BUILD_DIR)/pcrec-analyze: analyze/main.c analyze/count.c shared/sha256.c analyze/analyze.h shared/sha256.h shared/ks_name.h
+$(BUILD_DIR)/pcrec-analyze: analyze/main.c analyze/count.c shared/sha256.c shared/message.c analyze/analyze.h shared/sha256.h shared/message.h shared/ks_name.h
 	@mkdir -p $(BUILD_DIR)
-	$(CC) $(ANALYZEFLAGS) -o $@ analyze/main.c analyze/count.c shared/sha256.c
+	$(CC) $(ANALYZEFLAGS) -o $@ analyze/main.c analyze/count.c shared/sha256.c shared/message.c
 
 # [TT-2] `test:` is PREREQUISITE-based, not a 13-line recipe of its own —
 # each line moved to become the section target's OWN recipe below (unchanged
