@@ -46,3 +46,6 @@ longer did: inputfix's read check turns their unchecked `realloc` into
 
 Branch lane/analyzemem, on lane/inputfix, committed. Nothing owed by this lane
 beyond main's full suite. No rulings were filed.
+
+Summary drift seen and not caused here: `docs/summary/search_kit.md`
+(`memfn/docs/requests.md`).
