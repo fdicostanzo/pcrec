@@ -11,5 +11,7 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(?<=q)@(
 SAB_REACH_EXPECT='REACH-S5309'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='(CAND_MF | CAND_MATT)) || !cand_front_first(cx))'
-SAB_AFTER='(CAND_MF | CAND_MATT)) || (0 && !cand_front_first(cx)))'
+SAB_BEFORE='u.locate.nomatch ||
+        !cand_front_first(cx))'
+SAB_AFTER='u.locate.nomatch ||
+        (0 && !cand_front_first(cx)))'

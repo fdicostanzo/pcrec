@@ -31,7 +31,9 @@ the bump's own commit.**
   walk's loop, behind two new locals: `lmwalk_read` (the bytes the failed landmarks cost) and `lmwalk_pays` (a 32nd
   of the text); or, where that has not asked, ahead of the forward scan the walk continues as. Where a run and no single byte is
   necessary the stamp reads `"untestable"`, was `"dominated"`, and no other byte moves. (2) `"char-step"`, where the
-  walk's start set does not prove the pick: the ordinary pre-check, ahead of the walk. No entry, member, stamp name
+  walk's start set does not prove the pick: the ordinary pre-check, ahead of the walk; where the landmark's distance
+  from a match's start is finite the walk starts at its hit, and `<PREFIX>_REQ_HANDOFF` reads that distance where it
+  read `"none"` (D232, lane needbyte4). No entry, member, stamp name
   or value set changed. Every other artifact moves in the `abi` digits only.
 - **`rx_info.abi` was `118` (K36, K209, K233, lane stampabi 2026-12-23; 117 -> 118,
   provisional until the landing assigns it; `match_api.md` §6 field 11, §6.3.4¶7-¶9, `tuning.md` §2.13¶3,

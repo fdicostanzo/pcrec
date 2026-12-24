@@ -56,6 +56,9 @@ LEVEL = [
     (r"[a-z]+@x", "byte", b"", b"a@", b"", PART, 1.2, 63),
     # the character walk looks for no byte
     (r"(*UCP)\bx", "utf8", b"", b"a", b"", FEW, 1.1),
+    # and starts at the word its test found (D232): what lies before the word is not walked
+    (r"(*UCP)\bfoo\b", "utf8", b"", b"a", b"xfoo", FEW, 1.1),
+    (r"(*UCP)\b\w{2}foo", "utf8", b"", b"a", b"foo", FEW, 1.1),
 ]
 # (pattern, encoding, DFA_SCAN, REQ_WHY, REQ_HANDOFF)
 TEXT = [
@@ -68,9 +71,12 @@ TEXT = [
     (r"(?<=x|;)\w{2}[@;][^;]*;(?<=;)", "byte", "landmark-walk", "emitted", "none"),
     # a run is needed and no single byte: the walk tests no run
     (r"(?i)sel(?:ab)*ect", "byte", "landmark-walk", "untestable", "none"),
-    (r"(*UCP)\bx", "utf8", "char-step", "emitted", "none"),
+    (r"(*UCP)\bx", "utf8", "char-step", "emitted", "0"),
+    (r"(*UCP)\bfoo\b", "utf8", "char-step", "emitted", "0"),
+    # two characters of at most 4 bytes, and the run begins at the last byte of the second
+    (r"(*UCP)\b\w{2}foo", "utf8", "char-step", "emitted", "7"),
+    # the needed byte at no fixed distance: tested, no start handed over
     (r"(*UCP)\b\w+@", "utf8", "char-step", "emitted", "none"),
-    (r"(*UCP)\bfoo\b", "utf8", "char-step", "emitted", "none"),
     (r"(*UCP)x\b\w+@", "utf8", "char-step", "emitted", "none"),   # matches nothing
     # a call that begins after an `a` does not run the scan, and still counts on it
     (r"(?>(?<!a)z)", "byte", "unanchored", "dominated", "none"),
@@ -80,7 +86,7 @@ TEXT = [
     (r"[a-z]+@x$", "byte", "rev-end", "dominated", "none"),
     (r"a[bc]d", "byte", "cover", "dominated", "none"),
 ]
-LEVEL_FLOOR, TEXT_FLOOR = 11, 15
+LEVEL_FLOOR, TEXT_FLOOR = 13, 16
 DRV = r"""
 #include <stdio.h>
 #include <stdlib.h>

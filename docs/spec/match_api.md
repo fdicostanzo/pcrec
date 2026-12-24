@@ -2562,7 +2562,7 @@ the value.
 (`tuning.md` §2.41): an emitted pre-check (`_REQ_WHY "emitted"`) in a shape
 other than the lone test (`tuning.md` §2.59: `foo\d*,` reads `"none"`), a DFA scan
 in front of the body (a DFA artifact, or a hybrid's prefilter) whose
-`<PREFIX>_DFA_SCAN` is none of `"landmark-walk"`, `"char-step"` and `"rev-end"`
+`<PREFIX>_DFA_SCAN` is neither `"landmark-walk"` nor `"rev-end"`
 (those searches take no first position from the pre-check), a finite `K` of either sign,
 a prefilter that is not count-collapsed, and not a hybrid with a `\G` start
 family whose prefilter window is its match ceiling; or where one of its

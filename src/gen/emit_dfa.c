@@ -264,6 +264,7 @@ static const CandRow *cand_read(CandSlot reader, CandSlot slot,
  * does this artifact carry" asks it, never a FINISH selection. */
 static unsigned cand_path_members(Ctx *cx);
 static bool cand_front_first(Ctx *cx);
+static bool cand_body_next(Ctx *cx);
 /* [OPT-REVEND] L0 the body's LOCATE row on its route, and whether that row
  * runs RECOVER (the composite does; `empty` asks nothing). Beside the table. */
 static const CandRow *cand_locate_of(Ctx *cx);
@@ -10395,11 +10396,12 @@ static const char *req_why_name(ReqAdmit a)
  *     handed over. Not doing so is a choice, still to be measured (review
  *     r293 C2).
  *   - (a) A SCAN TO MOVE: `pcrec_artifact_has_dfa_scan`, G1's own premise,
- *     and a machine that is not the empty one (whose body returns before any
+ *     and a body that is not the empty one (`nomatch`: it returns before any
  *     start site exists). A VM with no DFA scan is [OPT-VMSEED]'s. And the
  *     scan is the FRONT's own (`cand_front_first`): the `landmark-walk` and
  *     `rev-end` rows run a forward machine too, but only from the start they
- *     relocate to, never from the pre-check's answer.
+ *     relocate to, never from the pre-check's answer. The character walk's
+ *     front asks it (D232), though its machines are no member of the path.
  *   - (b) A BOUND: K finite. A saturated K reads as unbounded, which is the
  *     safe direction.
  *   - Q10 (Frank, 2026-10-05): not on a COUNT-COLLAPSED prefilter. Its
@@ -10434,7 +10436,8 @@ static bool req_handoff_applies(const CandSel *s)
     ReqAdmit adm = req_walk_admit(s);
     if (!req_admit_emits(adm) || adm == REQ_ADMIT_LONE_TEST)
         return false;
-    if (!(cand_path_members(cx) & (CAND_MF | CAND_MATT)) || !cand_front_first(cx))
+    if (!pcrec_artifact_has_dfa_scan(cx) || cand_locate_of(cx)->u.locate.nomatch ||
+        !cand_front_first(cx))
         return false;
     k = req_landmark_k(cx);
     if (!pcrec_bound_bounded(k)) return false;
@@ -10809,12 +10812,15 @@ static bool pf_handoff_applies(const CandSel *s)
 
 /* NEXT's selection for the artifact's forward DFA machine (the body's, or
  * the VM hybrid's prefilter) is the re-entry, read off its scan kind, with
- * no record (the entry's text asks it before the form exists). */
+ * no record (the entry's text asks it before the form exists). A body that
+ * asks no NEXT has no loop to re-enter from (the character walk, whose first
+ * position FIRST does move). */
 static bool req_scan_reentered(Ctx *cx)
 {
     UnanchStart us;
     if (cand_route_of(cx) != CAND_ROUTE_DFA || !pcrec_artifact_has_dfa_scan(cx))
         return false;
+    if (!cand_body_next(cx)) return false;
     unanch_start(cx, &us);
     if (us.empty) return false;
     CandSel s = { .cx = cx, .d = &cx->job->dfa, .us = &us, .forward = true, .st = -1,
@@ -12111,15 +12117,17 @@ static const CandRow cand_rows[] = {
      * Its walk is the forward pass to the last accept and the reverse pass
      * to the smallest accepting start, over characters (`emit_island`). It
      * looks for no byte (CLP_OWN, nothing proven), so its front runs the
-     * pre-check; it asks no other slot, and names no machine member: its tables are its own, so no byte-machine form or
-     * stamp reads the island machines. Its reverse pass is RECOVER's
+     * pre-check, and FIRST: the walk starts at the hit handed over (D232).
+     * It asks no other slot (no NEXT: its loop has no search to re-enter),
+     * and names no machine member: its tables are its own, so no
+     * byte-machine form or stamp reads the island machines. Its reverse pass is RECOVER's
      * `reverse-pass` done on those tables (`own_recover`). The token says
      * what the caller sees (D174: the walk steps characters), not the
      * internal name. */
     { .c = { "char-step", 0, locate_island_applies }, .slot = CAND_SLOT_LOCATE,
       .routes = CR_DFA, .tok = "char-step", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT,
-      .needs = { [CAND_ROUTE_DFA] = { 0, 0, CN(CAND_SLOT_PRESENCE) } },
+      .needs = { [CAND_ROUTE_DFA] = { 0, 0, CN(CAND_SLOT_PRESENCE) | CN(CAND_SLOT_FIRST) } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_island },
                     .scan = { [CAND_ROUTE_DFA] = "char-step" },
                     .presence = CLP_OWN, .own_recover = "reverse-pass",
@@ -12300,7 +12308,7 @@ static const CandRow cand_rows[] = {
       .routes = CAND_ALL_ROUTES, .tok = "handoff", .map = CM_LOWERBOUND,
       .contract = CG_FIXED, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "req-use", 1, "handoff" } },
-      .desc = "a pre-check is emitted (req-admit `emitted` or `set-leads`), the artifact has a DFA scan to move (a DFA body or the VM hybrid's prefilter, not the empty machine, nor a body that reads no first position: the landmark walk, the character walk, the walk back from the end), its landmark's maximum byte offset K from the attempt start (the run window where a run shipped, else the one necessary byte) is finite, the prefilter is not count-collapsed, and no VM hybrid with a \\G start family reads its prefilter-window ceiling: the gate's first landmark hit c becomes the scan start max(startpos, c - K), rounded up to a character start under a multibyte encoding; the forward scan's `handoff` prefilter row re-enters it",
+      .desc = "a pre-check is emitted (req-admit `emitted` or `set-leads`), the artifact has a DFA scan to move (a DFA body or the VM hybrid's prefilter, not the empty machine, nor a body that reads no first position: the landmark walk, the walk back from the end), its landmark's maximum byte offset K from the attempt start (the run window where a run shipped, else the one necessary byte) is finite, the prefilter is not count-collapsed, and no VM hybrid with a \\G start family reads its prefilter-window ceiling: the gate's first landmark hit c becomes the scan start max(startpos, c - K), rounded up to a character start under a multibyte encoding; the forward scan's `handoff` prefilter row re-enters it",
       .u.use = { REQ_USE_HANDOFF } },
     /* [REQRUN-VM] THE HANDOFF ON THE VM ATTEMPT LOOP with no DFA scan: the
      * same behaviour (one site, one deny), its landmark the WHOLE run. Below
@@ -14238,6 +14246,13 @@ static void cand_path_finish(Ctx *cx, CandPath *p, CandRoute rt, unsigned hand,
 static bool cand_front_first(Ctx *cx)
 {
     return (cand_locate_of(cx)->needs[cand_locate_route(cx)].front & CN(CAND_SLOT_FIRST)) != 0;
+}
+
+/* Does the body's walk ask NEXT how its loop finds the next candidate: is
+ * NEXT among its LOCATE row's own cells? */
+static bool cand_body_next(Ctx *cx)
+{
+    return (cand_locate_of(cx)->needs[cand_locate_route(cx)].cells & CN(CAND_SLOT_NEXT)) != 0;
 }
 
 /* Computes the selected path of this compile (§2.7), from three roots: the
@@ -16726,25 +16741,50 @@ static void isl_views(StrBuf *c, const IslTabs *t, const char *pos,
         t->eol, t->eol, ind);
 }
 
-/* The FORWARD walk of machine `d` (tables `t`) from `search_from`, seeded by
- * the character before it: `last` is the last accepting position, or
- * (size_t)-1. Declares `n`, `pos`, `last`, `l`, `cp`, `b`, `st`. */
-static void isl_forward(Ctx *cx, StrBuf *c, const IslTabs *t, const Dfa *d)
+/* [K245] THE STEP BACK'S FLOOR, the statement after a step back of one
+ * character (length `l`). The forward walk read its units FROM `search_from`;
+ * where the caller may point inside a character (`-fno-startpos-guard`), the
+ * character that holds `search_from` was no character to it, only stray bytes.
+ * Read back whole, that character would carry the reverse walk below
+ * `search_from` and show it a context the forward walk did not have, so it is
+ * read as the forward walk read it: one byte, no character. The seed of a
+ * forward walk that starts AHEAD of `search_from` (the hand-off, D232) reads
+ * back the same way. AT `search_from` the character before it is context to
+ * every walk and stays whole. Nothing is written under the other two guard
+ * settings, whose `search_from` is always a character start. */
+static const char *isl_back_floor(Ctx *cx)
+{
+    if (!pcrec_opt_has(cx->opt, PCREC_NO_STARTPOS_GUARD)) return "";
+    return "if (pos > search_from && l > pos - search_from) l = 0;";
+}
+
+/* The FORWARD walk of machine `d` (tables `t`) from `from`, seeded by the
+ * character before it: `last` is the last accepting position, or (size_t)-1.
+ * `from` is `search_from` or the pre-check's hand-off, a position ahead of it
+ * and never on a continuation byte (`emit_req_handoff_rest`'s round-up). Such
+ * a position begins a unit of the walk from `search_from` whatever the text
+ * holds: that walk takes continuation bytes only behind their lead byte or
+ * one at a time. So the walk from `from` reads the same units, and its seed is
+ * the one thing it must read as that walk did: `isl_back_floor`. Declares `n`,
+ * `pos`, `last`, `l`, `cp`, `b`, `st`. */
+static void isl_forward(Ctx *cx, StrBuf *c, const IslTabs *t, const Dfa *d,
+                        const char *from)
 {
     const char *p = cx->opt->prefix, *a = isl_atom(cx, t, d);
+    const char *floor = strcmp(from, "search_from") ? isl_back_floor(cx) : "";
     pcrec_sb_printf(c,
         "    const size_t n = subject_length;\n"
-        "    size_t pos = search_from, last = (size_t)-1, l;\n"
+        "    size_t pos = %s, last = (size_t)-1, l;\n"
         "    unsigned cp = 0;\n"
         "    unsigned char b;\n"
         "    int st = %d;\n"
         "    if (pos > 0) {\n"
         "        b = subject[pos - 1];\n"
         "        if (b < 0x80u) st = %s[%s[b]];\n"
-        "        else { l = %s_decode_back(subject, pos, &cp); st = %s[%s]; }\n"
+        "        else { l = %s_decode_back(subject, pos, &cp); %s%sst = %s[%s]; }\n"
         "    }\n"
         "    while (st >= 0) {\n",
-        d->s0, t->seed, t->cls, p, t->seedi, a);
+        from, d->s0, t->seed, t->cls, p, floor, *floor ? " " : "", t->seedi, a);
     isl_views(c, t, "pos", "        ");
     pcrec_sb_printf(c,
         "        if (pos >= n) { if (%s[v]) last = pos; break; }\n"
@@ -16795,8 +16835,8 @@ static void isl_helpers(Ctx *cx, StrBuf *c, const char *fn)
     pcrec_tbl_emit(cx, c);
 }
 
-/* [K249] THE PRE-CHECK OF A BODY WHOSE SCAN IT DOES NOT MOVE (`char-step`,
- * `landmark-walk`), written at indent `ind` where the body wants it: a miss
+/* [K249] THE PRE-CHECK OF A BODY WHOSE SCAN IT DOES NOT MOVE
+ * (`landmark-walk`), written at indent `ind` where the body wants it: a miss
  * returns "no match". The front of such a body never asks FIRST, so no hit is
  * handed over (`cand_front_first`), which is held here: the walk's relocate
  * starts at its own `lmwalk_start`, and a position handed to it would be one
@@ -16808,21 +16848,6 @@ static void emit_presence_only(Ctx *cx, StrBuf *c, const char *ind)
     if (req_use(cx) == REQ_USE_HANDOFF || strcmp(from, "search_from"))
         pcrec_ctx_fail(cx, 0, "internal error: a pre-check hands its hit to a body "
                        "that starts no scan from it");
-}
-
-/* [K245] THE REVERSE WALK'S FLOOR, a line after its step back of one character
- * (length `l`). The forward walk read its units FROM `search_from`; where the
- * caller may point inside a character (`-fno-startpos-guard`), the character
- * that holds `search_from` was no character to it, only stray bytes. Read back
- * whole, that character would carry the walk below `search_from` and show it a
- * context the forward walk did not have, so it is read as the forward walk
- * read it: one byte, no character. AT `search_from` the character before it is
- * context to both walks and stays whole. Nothing is written under the other
- * two guard settings, whose `search_from` is always a character start. */
-static const char *isl_back_floor(Ctx *cx)
-{
-    if (!pcrec_opt_has(cx->opt, PCREC_NO_STARTPOS_GUARD)) return "";
-    return "        if (pos > search_from && l > pos - search_from) l = 0;\n";
 }
 
 static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
@@ -16839,11 +16864,17 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_emit_start_zero(cx, c, "    ", "search_from", "subject",
                           "subject_length", PCREC_START0_SEEK);
     pcrec_sb_puts(c, "    if (search_from > subject_length) return 0;\n");
-    emit_presence_only(cx, c, "    ");
+    /* the forward walk starts at the hand-off; nothing else reads it (the
+     * reverse pass keeps `search_from` as its lower bound, as the
+     * composite's does) */
+    const char *from = pcrec_emit_req_byte_check(cx, c, "    ", "search_from",
+                                                 "subject", "subject_length");
+    if (req_use(cx) == REQ_USE_HANDOFF)
+        req_handoff_assert_body(cx, f, CRA_REVERSE);
     IslTabs tf, tr;
     isl_search_tables(cx, fn, &tf, &tr);
-    isl_forward(cx, c, &tf, f);
-    const char *ra = isl_atom(cx, &tr, r);
+    isl_forward(cx, c, &tf, f, from);
+    const char *ra = isl_atom(cx, &tr, r), *floor = isl_back_floor(cx);
     pcrec_sb_puts(c, "    if (last == (size_t)-1) return 0;\n");
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c, "    /* REVERSE: from the end back to the smallest accepting position,\n"
@@ -16873,7 +16904,7 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
         "            continue;\n"
         "        }\n"
         "        l = %s_decode_back(subject, pos, &cp);\n"
-        "%s"
+        "%s%s%s"
         "        {\n"
         "            unsigned a = %s;\n"
         "            if (%s[v * %d + a]) start = pos;\n"
@@ -16884,7 +16915,7 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
         "    }\n"
         "    if (start == (size_t)-1) return 0;\n",
         tr.aend, tr.cls, tr.accn, r->ncls, tr.nxt, r->ncls, p,
-        isl_back_floor(cx), ra, tr.acci,
+        *floor ? "        " : "", floor, *floor ? "\n" : "", ra, tr.acci,
         r->nchr, tr.tgt, r->nchr);
     emit_search_success(cx, c, "start", "last", "    ");
     pcrec_sb_puts(c, "}\n");
@@ -16903,7 +16934,7 @@ static void emit_island_retry(Ctx *cx, StrBuf *c)
         "                          size_t search_from, ptrdiff_t (*capture_spans)[2])\n"
         "{\n", p);
     isl_tables(cx, dfa_fragf(cx, "%s__retry", p), "n", &cx->job->nedfa, &t);
-    isl_forward(cx, c, &t, &cx->job->nedfa);
+    isl_forward(cx, c, &t, &cx->job->nedfa, "search_from");
     pcrec_sb_puts(c, "    if (last == (size_t)-1) return -1;\n");
     pcrec_emit_dfa_success(cx, c, &(PcrecSuccess){
         .spans = "capture_spans", .guard = PCREC_SUCC_GUARD_FILL,
