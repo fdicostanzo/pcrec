@@ -3122,8 +3122,8 @@ run_one() {
             encoding)
                 # [M5.0] STAGE 2 tests/codegen/run_encoding_checks.sh — the
                 # encoding BACKEND's structural + differential acceptance
-                # (the §8.5 ASCII-corpus differential, the CHK3 stamp
-                # census, the two DD12a(i)/(ii) structural checks, the K49
+                # (the §8.5 ASCII-corpus differential, the two
+                # DD12a(i)/(ii) structural checks, the K49
                 # advance-agreement check/S229's own detector, S-U8's
                 # clamp-stride probe). [ENCCHK-DD12A]'s own charter: neither
                 # existed until this row, so a sabotage of the encoding seam
@@ -3782,6 +3782,7 @@ run_one() {
                 # vocabulary is CLOSED, and a row naming a word that does not
                 # exist yet scores UNKNOWN-SUITE rather than "not detected".
                 PCREC="$pcrec" LIBPCREC="$(dirname "$pcrec")/libpcrec.a" \
+                    ANALYZE="$(dirname "$pcrec")/pcrec-analyze" \
                     "${ARMT[@]}" bash "$tree/tests/findings/run_findings_tests.sh" \
                     > "$work/findings.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/findings.log" | grep -oE '[0-9]+')"

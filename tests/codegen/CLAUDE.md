@@ -57,7 +57,8 @@ or it has no regression net at all.
 - `run_tune_dial.sh` — section "`run_tune_dial.sh` — [OPT-DIAL]'s MECHANISM-STATE CROSS-CHECK (2026-09-17)" (history file)
 - `run_recursion_identity.sh` — section "[DD-14] waves D+E — `run_recursion_identity.sh`, opt-in as `make test-recursion-identity`" (history file); (A) base re-pinned 2026-10-29, docs/testing.md [RECID-A]
 - `run_scan_edge_census.sh` — section "`run_scan_edge_census.sh` — [OPT-EDGE] STEP 1.1's population (2026-09-04)" (history file); sections (7)-(8) and `scan_set_check.py`: NOTES.md.
-- `enc_entry_list.c` — the seam's entry table; `run_encoding_checks.sh` derives its lists from it.
+- `enc_entry_list.c` — prints the seam's entry table.
+- `enc_hot_loop.py` — DD12a(i); its header states the rules.
 - `run_encoding_checks.sh` — section "[M5.0] stage 2's structural + differential acceptance: `run_encoding_checks.sh`" (history file)
 - `run_comment_escape.sh` — section "`run_comment_escape.sh` — pcrec-bench O-31 finding F1's regression net (2026-09-17)" (history file)
 - `run_ctext_ascii.sh` — [EMIT-BIDI]: a pattern of bidi controls and every C-text hazard, default and `-fcomments`, auto and forced VM: pure-ASCII artifact, clean under `-Wbidi-chars`, `.pattern` round-trips.

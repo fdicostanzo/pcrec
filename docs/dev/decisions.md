@@ -10669,3 +10669,13 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Still owed.** The timing of 2026-12-24, which says where it is slower and by how much; an architecture note and a design, each reviewed, before a build go. No loss figure was given as a ceiling: an extreme one goes back to him.
 - **Falls away.** `wide-class-cure` (one compact unit for a wide class inside the byte DFA) as a default-path need; what is left of it serves `--tune=2`.
 - **Plan row:** [WIDE-CLASS-STEP].
+
+### D227 addendum 1 — `which-classes`: a rule decides, on the class as compiled, with thresholds by dial position (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** Should the `\p{L}` rule cover every class with a large non-ASCII part, including Unicode `\w`?
+- **His words.** > which-classes: I'm ok with the concept but I'd like you to generate a rule that is used to determine which classes are handled that way. 2. the rule would be for the class as compiled. If several medium classes were combined into a large class it might apply. 3.  there might be thresholds where smaller classes are applied at lower than max speed settings.
+- **RULING.** Yes in concept. No list of class names: a rule decides; it reads the class as compiled, after combination, negation, folding and `--ucp`. Different dial positions may have different thresholds.
+- **The manager's reading, put to him the same evening, not ruled:** the threshold rises with the dial, so a medium class keeps the byte table at `speed` and is stepped at `balanced` and below, and `max-speed` has no threshold.
+- **The manager's proposal for the measure, not ruled:** the number of states ONE character of the class costs as UTF-8 bytes (its minimal byte automaton), never the number of characters. Counted by hand (python's Unicode tables, session 163): four accented letters 2, not-`a` 8 (1.1 M characters), Cyrillic 13, Greek 18, Han 20 (97,668 characters), digits 25, `\p{Lu}` 74, `\p{Ll}` 84, `\p{P}` 128 (855 characters), `\p{M}` 173, `\p{L}` 298, Unicode `\w` about 349. No common class measured lies between 25 and 74.
+- **Owed.** The thresholds come from a timing over classes of different cost, not from that gap (memory pcrec-suspect-tuning-constants). A loss over 4 times still goes to him first.
+

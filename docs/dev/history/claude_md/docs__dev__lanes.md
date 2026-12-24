@@ -4834,6 +4834,8 @@ never edited afterwards.
 - `eqclass_report.md`, `eqclassfix_report.md` — K203: equal classes of a merge call share one record, and review r297's fixes: the records in a tree, a branch a fold made equal is dropped, counts against the pattern (S4934-S4937, S4981-S4984).
 - `classfold_report.md` — K211 and K212: a folded class is one growing set published once, the class kit prices a section by a step from the last (S5022-S5028).
 - `stackfix_report.md` — the fixes of reviews r302, r303 and r304 on lane/landstack3: possessify's answer guards, a broken compile asked for before any landing, the class-fold witnesses, the config walk's row (S5059-S5072; K222 filed). The 2026-11-07 lane of the same name is `stackfix_1107_report.md`.
+- `k50harvest_report.md` — [K50-DD12AI-MANIFEST]: the hot-loop comparison's 1,076 movers by cause, the comparison at equal byte rates over the whole corpus, the manifest deleted (S5221-S5230).
+- `k50fix_report.md` — review r319's fixes to the hot-loop comparison: removed regions bounded by content, the start gate judged both ways, one compiler speed fault found (`$|a` under utf8), S5269-S5276.
 - `oldchecks_report.md` — K171 (the mech harness arm compares failing case keys with the clean tree), K35 (LC_ALL=C on every sort/uniq/comm, the check widened), K145 (`oracle none` unrun), K131 and K26 closed (S5166-S5167).
 - `armbase_report.md` — K225: every mech arm is scored against the clean tree, the codegen arm no longer red for any plant (S5181, an inert plant), 13 rows it never caught re-homed, RX_DFA_TABLE checked (S744), arm `ctextascii`, the reach-arm lint reads what runs.
 - `armbasefix_report.md`, `armbasefix_evidence/scoring_mutants.py` — the fixes of review r314 on K225 (2026-12-23, lane armbasefix, opus): one clean run per arm and target, a self-test that catches every broken scoring rule, the `rxtsource` hash stands aside in a plant tree (S5251, S5252).
@@ -4847,3 +4849,5 @@ never edited afterwards.
 - `oldcrashfix_report.md` — the fixes of review r312 on K99/K184/K180: K227 closed at the parse entry, three failure carriers and the command line under the injector, the entry-answer check reads every group (S5191-S5194).
 - `lbcount_report.md` — K168 (which lookbehinds count toward `rx_VALID_LB`), K143 closed (f6b360cfe), [VLB-PERR-PIN] built as `perr <offset>` (S5264-S5267).
 - `lbtrim_report.md` — K168's code taken back out of lbcount (closed as a stated divergence, U26; S5264-S5266 gone); [VLB-PERR-PIN] closed.
+- `anafix_report.md` — K230 (2026-12-23, lane anafix): the analyzer's default scan is what the compiler reads, its usage text, the guide chapter on analyses (S5241).
+- `anafix2_report.md` — the fixes of review r317: K230's class (every analyzer form that ends rc 0 loads in the compiler, or usage names it) and K231, the merge's dead stack read (S5247-S5250).
