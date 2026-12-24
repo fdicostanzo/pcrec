@@ -125,6 +125,13 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K248 — OPEN (found by review r334 SL-1, 2026-12-24; repeated by main; no plan row: a bug, D203) — many code blocks on one line of a pattern: the emitted C grows with the square of their number
+
+REPRO: the text ``a(?C`c: return RX_PASS;`)`` n times on one line, `--features all --allow-code=c`, both size limits raised to 400,000,000: n = 250 / 500 / 1,000 costs 325 / 937 / 3,127 M instructions and writes 1.2 / 3.9 / 14.0 MB of C, at 1,000 91 % of it spaces. `--list-callouts` pays the same (292 / 828 / 2,656 M). At the default limits such a pattern is refused for its size, after the same work.
+CAUSE: `code_segment` (src/gen/emit_code.c) puts each block under a `#line` and pads it with spaces to its column in the pattern, so that a compiler's message names the right column. The padding is the column, and the columns add up.
+CLASS: text whose length is a position. A grep for the shape (a loop that writes `col` spaces) finds this one site in src/.
+**Fix shape (class level):** a column past a limit is not padded, as a line with a tab or a byte above 0x7F already is not (docs/spec/match_api.md gives such a block its line without a column); the limit goes in limits.def and the spec says it. Emitted text moves only for blocks beyond the limit. A growth case beside K223's.
+
 ## K247 — OPEN (found by review r331 K7, 2026-12-23; no plan row: a bug, D203) — one library named by two spellings is read twice, and refused as defining its names twice
 
 REPRO (the critic's, the same on main's build): `lib "dd.rxt"` and `lib "./dd.rxt"`, or the second through a symlink: refused, "'dd' dup". A library that names itself as `"sub/../selfd.rxt"` is read again under a longer path each time, until the path is too long to exist; exit 0 after about 0.35 s.

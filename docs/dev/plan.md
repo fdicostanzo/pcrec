@@ -40,8 +40,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [ENG-ABS-CARET] STATE:started — ENG_UNANCH ABSORBS `^` (the DD-7 absorption half, re-homed under D42.7)
   filed: 2026-09-30 lane parkmeas
-  status (2026-12-23): the architecture note is being written (D228); refiled 2026-09-30 out of [ENG-ABS]'s closed first mechanism, D137
-  next: the architecture note (lane caretarch, 2026-12-23), its review, the design; no build before the owner has seen it (D228). Bar of 2 % met by one count: every position is attempted by 83 of 3,587 corpus DFA artifacts (2.3 %); cures K199, K238
+  status (2026-12-23): the architecture note is ACCEPTED (docs/design/caret_scan_arch.md, r332); the design is being written (lane caretdesign); refiled 2026-09-30 out of [ENG-ABS]'s closed first mechanism, D137
+  next: the design (D229 add. 1) and its round; no build before the owner has seen the design (D228). Bar of 2 % met by one count: every position is attempted by 83 of 3,587 corpus DFA artifacts (2.3 %); cures K199, K238
   refs: docs/design/search_reread.md §5.2; decisions D8 D42 D81 D137 D228; known_issues K199 K238
   WITNESS (2026-12-13, lossread, window 12-13 pin 8ebbb8813, capability@0.4, ratio = pcrec/engine): C6: wild-waf-crs-942360-concat-sqli large vs x5.7 / re2 x3.0 / rust x2.7 (short rust x1.3): one `^(?:json\.)?` arm in an unanchored alternation forces the attempt route, a 522-state DFA started at every position (39.3 instr/B). Suggestion 5, size L, lowest rank (loss mass 2.88, score 1.0). Not scheduled. docs/dev/lanes/lossread_report.md.
   D8 left `^` on ENG_ATTEMPT because the reverse machine has no position-dependent BOT variant; the slow shape is `^` on only SOME branches (`(^a|b)c`). GATE MET (correcting ph3_reassessment_2026-09-28.md #7): [BENCH-1]'s witness exists — cycle 1's wild-waf-crs-942360-concat-sqli (thr 5.41x vs re2-longest, srch 1.53x; RX_DFA_SCAN attempt, prefilter/table/edge none, start_max = subject_length, 8.83 ns/B; cycle1_analysis.md M5) and cycle1_profile.md M5.b measured the upper bound x3.51 (8.42 -> 2.40 ns/B, 48% short of the 1.62 target) at a SUMMED 537,078 B.
