@@ -3,8 +3,8 @@
 # estimate: shards=90, per-shard work min 2334s max 2551s; largest units: S221 2551s; S219 944s; S220 896s
 # note: 968 row(s) have no measurement and carry 95.8685s
 # predicted_shard_s=2551
-# predicted_wall_s=2586
-# indivisible_floor_s=2586 (setup 35s + largest unit S221 2551s)
+# predicted_wall_s=2621
+# indivisible_floor_s=2621 (setup 70s + largest unit S221 2551s)
 # unmeasured: 968 unit(s) keep an ESTIMATE: S1955; S1956; S1957; S3007; S3009; S3012; ..
 # shards=90
 sabotage	shard	weight_s	weight_source

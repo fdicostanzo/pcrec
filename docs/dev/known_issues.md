@@ -125,6 +125,36 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K256 — OPEN (K239's open part, given its own entry by review r338 F8, 2026-12-24; no plan row: a bug, D203) — a refusal of an unreadable file does not name the line that asks for it
+
+REPRO: `lib "locked.rxt"` with the file at mode 000: `locked.rxt: cannot be read: Permission denied`, with no file and line of the `lib` or `include` line. A missing file is refused with both. Three such refusals.
+CLASS: a refusal about a file raised where the asking line is not known. **Fix shape:** the reader returns the reason, and the line's own reader raises the refusal (`rxt_fail`), for all three.
+
+## K255 — OPEN, low (review r338 F5, F6, F19, 2026-12-24; no plan row: a bug, D203) — a library's path grows with each `lib` line, and a linked library is parsed twice
+
+REPRO: 800 libraries, each `lib "../d<i+1>/x.rxt"`: refused as "names no readable file" past about 525 though every file exists (the spelling passes the system's path limit; before lane inputfix the rest was dropped silently). At 40 levels a missing file is refused without its name, the message being full. 100 links that name each other take 2.4 s, between square and cube.
+CLASS: a path kept as the sum of its spellings. **Fix shape:** a library's lines resolve beside its real directory and the spelling is kept for messages, cut in the middle; a link from another directory reuses the first parse, so its names and its `lib` lines come from the same bytes.
+
+## K254 — OPEN (review r338 F4, 2026-12-24; no plan row: a bug, D203) — a library's own text reaches the terminal raw
+
+REPRO: a library whose `lib` line holds a carriage return and an escape sequence: the refusal prints them, and the location on the screen is overwritten. A library's parse error does the same.
+CLASS: caller text printed without the escaping that code headers get. **Fix shape:** one escape where messages are composed (`rxt_fail`) or printed (`cli_err`), for control bytes only; UTF-8 text stays readable.
+
+## K253 — OPEN (review r338 F3, 2026-12-24; repeated by main; no plan row: a bug, D203) — a listing that could not be written exits 0
+
+REPRO: `pcrec --help > /dev/full`, `--version`, `--list-limits`, `--list-source FILE`: exit 0 and nothing said. (`-o /dev/full` is refused rightly.)
+CLASS: K239's on the write side: a cut output taken as a success. **Fix shape:** the command line's one exit asks `fflush` and `ferror` as `output_done` in analyze/main.c does; a test runs every printing form against a full disk, its list derived from `--help`.
+
+## K252 — OPEN (review r338 F2, 2026-12-24; repeated by main; no plan row: a bug, D203) — an output name holding the prefix placeholder's bytes gives an artifact that does not compile
+
+REPRO: `pcrec -p myfn -o $'\x01qx.c' --pattern 'a+b'`: exit 0, writes `\x01qx.h`, and the `.c` says `#include "myfnx.h"`.
+CLASS: K240's: caller text put through the prefix rendering. K240 fixed it for messages; the artifact holds caller text in the header's name (and wherever a comment names a file). **Fix shape:** caller text enters the artifact after the rendering, or in a form the rendering cannot read; count every place where caller bytes enter an artifact.
+
+## K251 — OPEN (review r338 F1, 2026-12-24; repeated by main; no plan row: a bug, D203) — a wrong pin on an `include` line is accepted when the included file does not parse
+
+REPRO: `include "frag.rxt" sha256 000...0` with a good `frag.rxt`: refused, pin mismatch. With one malformed line added to it: exit 0. The same for the entry's own `include` and a library's. No code gets in this way: a file that does not parse gives none.
+CLASS: K246's: a failure left to a reader that never looks. `reach_includes` gives the failed file's edge no digest, and `reach_verify` passes an edge without one (src/parse/rxt_source.c). **Fix shape:** the digest is taken before the parse and kept when it fails; a pinned edge that still has none refuses.
+
 ## K250 — OPEN (seen by lane inputfix, repeated by main, 2026-12-24; no plan row: a bug, D203) — CRASH: `pcrec-analyze` has no answer for a failed allocation
 
 REPRO: a 60 MB text of one letter, `ulimit -v 60000`, `--digest-only` or the scan form: signal 11 (at 90,000 KB both pass). `--check` with a 57 MB bundle: signal 11 at 200,000 KB. Exit 139, nothing said, and what stdout holds by then is not a bundle.
