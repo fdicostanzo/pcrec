@@ -33,12 +33,13 @@ HEADER = """# [LANDWALK] stage 1 THE `landmark-walk` ANSWER NET (lane p1build;
 # tests/landwalk/gen_landwalk.py from libpcre2 10.46's answers (every
 # m/n/ms/ns line is the oracle's, never pcrec's); tests/revend/verify_stage2.py
 # re-reads this file and re-asks the oracle, so every block is `# pcre2-only`.
-# Families W, R and U take the walk in the default build
+# Families W, R and U, and the first three blocks of N, take the walk in the default build
 # (`<PREFIX>_DFA_SCAN "landmark-walk"`, held by tests/landwalk/run_landwalk.sh);
 # the axes sweep runs the same cells under `-fno-landmark-walk` and
 # `--harness=no-anchored-dfa` (the forward-then-reverse search) and `--engine=vm`.
 #
-# FAMILIES: W the walk (dead hits, several hits, the floor at the start
+# FAMILIES: N the needed byte (K249; its last five blocks are other scans
+# whose pre-check the same rule keeps); W the walk (dead hits, several hits, the floor at the start
 # position, the landmark at 0 and at the end); R the reach guard (an anchored
 # run that reads past the next landmark relocates); B word context and
 # lookbehind at the walked-to start; U utf8 prefixes; D declines (the same
@@ -100,6 +101,24 @@ C(r"[^@ ]+@x", "U: a negated prefix over multi-byte text",
   S("€@x", "a€b@x", "€ é@x", "@x"), utf8=True)
 C(EMAIL, "U: mask-email under utf8 (ASCII landmark, multi-byte text around it)",
   S("é a@b.cd", "€@b.cd", "a@é.cd", "x€y@b.cd"), utf8=True)
+# ---- N: the needed byte (K249) --------------------------------------------------
+C(r"(?<=x)q[^;]*;", "N: the walk looks for q and the match needs `;`: absent, before the call's start, only before the match, after it",
+  S("xqqqq", "xq;", "xqqq;", ";xqqq", "qqxq;", "xq", "qq;", ";;xq;") +
+  SP("xq;xqqq", 0, 1, 2, 3, 4) + SP(";qxqa;", 0, 1, 2, 3, 4, 6))
+C(r"[a-z]+@x", "N: the run `[a-z]@x` ends behind, at or after the landmark a call begins on",
+  SP("a@xa@a@", 0, 1, 2, 3, 5, 7) + SP("a@a@a@x", 0, 1, 2, 4, 5, 6))
+C(r"[a-z]+@x", "N: the same under utf8, multi-byte text between the landmarks",
+  S("a@é@b@", "é@a@é@b@x", "@@@@", "a@a@a@x") + SP("a@xa@a@", 0, 1, 3), utf8=True)
+C(r"(?>(?<!a)z)", "N: the start scan runs in one start state: calls that begin after an `a`",
+  SP("aaaa", 0, 1, 4) + SP("azaz", 0, 1, 2, 3) + SP("aazbz", 0, 2, 3, 4) + SP("zaaz", 0, 1, 2))
+C(r"(?:(?<=x)ab|cb)d", "N: the same with a pinned run",
+  SP("xabdcbd", 0, 1, 2, 4) + SP("xxababcb", 0, 1, 2) + SP("abdxabd", 0, 1, 4))
+C(r"\bab(?:cab)*d", "N: the same after a word byte",
+  SP("aabcabd", 0, 1) + SP("ab abcabd", 0, 1, 2, 3, 4) + SP("abcabcab", 0, 1))
+C(r"(?m)^a[^\n]*\n", "N: the first attempt runs ahead of the scan for the newline",
+  S("aaaa", "aaa\n", "b\naa\n", "b\naa", "\na") + SP("aa\naa\n", 0, 1, 2, 3, 4))
+C(r"(*UCP)\bfoo\b", "N: the character walk with its pre-check ahead of it",
+  S("foo", "éfoo", "é foo é", "fo", "ofofo", "foofoo foo") + SP("foo foo", 0, 1, 3, 4, 5), utf8=True)
 # ---- D: declines (the same answers by another scan) ----------------------------
 C(r"[^@]+@x", "D: rarity: the prefix is almost every byte, the expected walk is long",
   S("abc@x", "@x", "a@y@x"))

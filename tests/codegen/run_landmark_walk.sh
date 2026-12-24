@@ -47,7 +47,7 @@ scan_of() { sed -n 's/^#define RX_DFA_SCAN "\(.*\)"$/\1/p' "$1"; }
 has_walk() { grep -q 'size_t lmwalk_reach = search_from;' "$1"; }
 
 # ---- §1 + §2: ENC EXPECT-SCAN ROW PATTERN (ROW: the admission row that
-# decides it, `admitted` for a walk; documentation only, the trace build's
+# decides it, `admitted/REQ_WHY` for a walk; documentation only, the trace build's
 # LMWALK record is where the row is read) -----------------------------------
 nwalk=0; ndecl=0
 while IFS='|' read -r enc scan row pat; do
@@ -60,12 +60,18 @@ while IFS='|' read -r enc scan row pat; do
         if [ "$got" = landmark-walk ] && has_walk "$a"; then ok "[witness] '$pat' ($enc): \"landmark-walk\" with the walk text"
         else bad "[witness] '$pat' ($enc): \"$got\" (walk text $(has_walk "$a" && echo present || echo absent)); expected \"landmark-walk\" ($row)"; fi
         nwalk=$((nwalk + 1))
-        # the walk answers presence, so PRESENCE declines the whole-window
-        # pre-check on it (match_api.md §6.3's `dominated`; lane p1tri moved
-        # run_prechecks.sh's witnesses off the walk, so this is where it is held)
+        # [K249] the walk's search proves its landmark's own byte and nothing
+        # else, so the pre-check is declined only where that byte is the needed
+        # one (tuning.md §2.29); ROW's `admitted/VALUE` states which, by hand.
+        # Where it is kept it stands inside the walk, ahead of the second
+        # landmark's search, and hands no start over.
+        want="${row#admitted/}"
         why="$(sed -n 's/^#define RX_REQ_WHY "\(.*\)"$/\1/p' "$a")"
-        if [ "$why" = dominated ]; then ok "[presence] '$pat' ($enc): RX_REQ_WHY \"dominated\" on the walk"
-        else bad "[presence] '$pat' ($enc): RX_REQ_WHY \"$why\" on a walk artifact, expected \"dominated\""; fi
+        hand="$(sed -n 's/^#define RX_REQ_HANDOFF "\(.*\)"$/\1/p' "$a")"
+        kept="$(grep -c 'if (landmark_position != search_from && !lmwalk_tested) {' "$a")"
+        if [ "$why" = "$want" ] && [ "$hand" = none ] && [ "$kept" = "$([ "$want" = emitted ] && echo 1 || echo 0)" ]; then
+            ok "[presence] '$pat' ($enc): RX_REQ_WHY \"$why\", $kept pre-check in the walk, no handoff"
+        else bad "[presence] '$pat' ($enc): RX_REQ_WHY \"$why\", REQ_HANDOFF \"$hand\", $kept pre-check(s) in the walk; expected \"$want\", \"none\""; fi
         for deny in -fno-landmark-walk --harness=no-anchored-dfa; do
             comp "$n" "${fl[@]}" "$deny" --pattern "$pat" || { bad "[deny] '$pat' $deny does not compile"; continue; }
             g2="$(scan_of "$n")"
@@ -81,16 +87,16 @@ while IFS='|' read -r enc scan row pat; do
         else bad "[deny] '$pat' ($enc): the deny moved a declining artifact"; fi
     fi
 done <<'EOF'
-b|landmark-walk|admitted|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
-u|landmark-walk|admitted|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
-b|landmark-walk|admitted|[a-z]+@x
-b|landmark-walk|admitted|a+b
-b|landmark-walk|admitted|[0-9]*aa[bc]
-b|landmark-walk|admitted|[a-z]+@(?:[a-z]+@)*[a-z]+
-b|landmark-walk|admitted|\b[a-z]+@x\b
-b|landmark-walk|admitted|(?:ab|cd)+@x
-u|landmark-walk|admitted|[a-zé]+@x
-u|landmark-walk|admitted|[^@ ]+@x
+b|landmark-walk|admitted/dominated|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
+u|landmark-walk|admitted/emitted|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
+b|landmark-walk|admitted/emitted|[a-z]+@x
+b|landmark-walk|admitted/emitted|a+b
+b|landmark-walk|admitted/emitted|[0-9]*aa[bc]
+b|landmark-walk|admitted/dominated|[a-z]+@(?:[a-z]+@)*[a-z]+
+b|landmark-walk|admitted/emitted|\b[a-z]+@x\b
+b|landmark-walk|admitted/emitted|(?:ab|cd)+@x
+u|landmark-walk|admitted/emitted|[a-zé]+@x
+u|landmark-walk|admitted/emitted|[^@ ]+@x
 b|unanchored|finisher-dfa|a+\Kb
 b|unanchored|finisher-dfa (a VM hybrid's prefilter)|([a-z]+)@x
 b|attempt|anchored scan (\G)|\Ga+b

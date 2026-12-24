@@ -11,6 +11,6 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "abc$" &&
 SAB_REACH_EXPECT='REACH-DOMINATED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (CAND_READ(CAND_SLOT_PRESENCE, CAND_SLOT_LOCATE, &ls, "req-whole")->u.locate.whole)
-            return true;'
-SAB_AFTER='        (void)ls;   /* SABOTAGE S775: the LOCATE.whole deference dropped */'
+# RE-AIMED 2026-12-24 (lane needbyte, K249): the deference is the answer CLP_SELF of `req_proving_scan`. Intent unchanged.
+SAB_BEFORE='    if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;'
+SAB_AFTER='    req_proving_scan(s->cx, &cs);   /* SABOTAGE S775: the CLP_SELF deference dropped */'

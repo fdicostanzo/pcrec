@@ -23,7 +23,15 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `118` on every artifact today (K36, K209, K233, lane stampabi 2026-12-23; 117 -> 118,
+- **`rx_info.abi` is `119` on every artifact today (K249, lane needbyte 2026-12-24; 118 -> 119, provisional
+  until the landing assigns it; `match_api.md` §6.3.7¶8, `tuning.md` §2.29¶5, §2.54¶1 and ¶4).** THE PRE-CHECK
+  STAYS WHERE NO SEARCH OF EVERY CALL PROVES IT. `<PREFIX>_REQ_WHY` reads `"emitted"`, was `"dominated"`, and the
+  pre-check is written: (1) on a `"landmark-walk"` scan whose landmark is not the needed byte, inside the walk's
+  loop, behind the new local `lmwalk_tested`; (2) on a `"char-step"` scan, ahead of the walk; (3) on an
+  `"unanchored"` or `"attempt"` scan where a call can run on without the candidate-start scan, with its handoff
+  where one is bounded. No entry, member, stamp name or value set changed. Every other artifact moves in the
+  `abi` digits only.
+- **`rx_info.abi` was `118` (K36, K209, K233, lane stampabi 2026-12-23; 117 -> 118,
   provisional until the landing assigns it; `match_api.md` §6 field 11, §6.3.4¶7-¶9, `tuning.md` §2.13¶3,
   `limits.md` §8a¶2).** THREE STAMPS AND A GUARD TELL THE TRUTH. (1) K36: a call-bearing VM artifact's region exit
   tests `run->call_top` once, ahead of the capture restores that read through it, where the test stood after them;
