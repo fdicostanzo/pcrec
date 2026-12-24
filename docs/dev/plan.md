@@ -1749,6 +1749,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: after [INLINE-C] stage 2 merges: build the `(?{ ... })` spelling ONCE, on the generated cscan matcher (Frank 2026-10-27: no throw-away hand-written scanner; stage 2 ships the tagged (?C`c:`) spelling only); cscan.rxt is its table; decision entry for the bootstrapping rule.
   refs: [INLINE-C]; docs/design/inline_c/inline_c.md §2.3; the corpus pattern from lane scandog
   Bootstrapping: the generated .c is COMMITTED and refreshed by a make gen-* target (third_party tables are the precedent); a check fails when the committed file differs from a fresh generation; the first build never needs a working pcrec.
+- [ALLOC-ONE-WRAPPER] STATE:not-started — three equal allocator wrappers and three equal "no memory" functions around `KsAlloc`
+  filed: 2026-12-23 session 163 (r318 F10)
+  status (2026-12-23): filed. One constructor removes six functions and the silent NULL default; a parsed source as a registry entry of the arena would let the scope unwind free it
+  trigger: the next foreign object held across an allocation in a compile's arena, or the next `KsAlloc` caller
+  refs: docs/dev/reviews/2026-12-23-r318-oom2-code.md; src/core/ksrc.h
 - [MECH-SCORE-REST] STATE:not-started — what review r314 left of the sabotage matrix's scoring
   filed: 2026-12-23 session 163 (r314 F5, F11, F14, ROWS-5, ROWS-9)
   status (2026-12-23): filed; the repairs themselves are lane armbasefix's. Left: one inert comment edit per arm and file it is used on; three two-site rows beside S150-S152 (no net holds the answer); two lints accept too much; no arm checks the table stamp's value; one ASCII check needs GNU grep

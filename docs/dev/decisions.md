@@ -10648,3 +10648,13 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **What he answered.** Main's remark, after measuring that a byte-indexed table gains nothing (dev_journal.md, 2026-12-23), that a very small DFA could make each state its own piece of code, so that the state is the place in the program. It removes the loop's wait on the table load and rests on the processor guessing each jump.
 - **RULING.** Not pursued: no measurement, no plan row. The reason is general: a form whose speed rests on correct branch prediction is not a basis for a choice, since the text decides how well the jumps are guessed.
 - **Not in it.** The attempt engine, which already dispatches by label, stays as it is.
+
+## D226 — `scratchprune`: scratch of finished work is removed by a standing tool that cannot delete too much (Frank, 2026-12-23, session 163)
+
+- **His words.** > can we formalize this move? i dislike one-offs / scratchprune changes: first estimate what the changes would do / proceed on the scratchprune but important: paranoid deletion validation. nightmare is accidently deleting too much. no variable only rm's. no rm -r.
+- **The question he answered.** "Shall I build `scratchprune` that way and show you its first list before it deletes anything?", with the estimate of the day: 340 GB of 372 GB would go (48 filed reviews, 90 merged lanes).
+- **RULING.** Build it. Folders under the scratch root go when their WORK IS FINISHED (review filed; lane merged or dropped), not when they are old; the 3-day age rule stays behind it. Deleting too much is the one failure that must not be possible; keeping too much is always allowed.
+- **For every clean-up tool of ours.** No recursive remove command, and no remove command whose target is only a variable. Files go one at a time from a written list, directories only when empty. scripts/tmpdir.sh's age prune and `scripts/wtprune --dir` have the forbidden form today and move to the same remover.
+- **First list.** Shown to him before the first deletion; later runs follow the rules without asking.
+- **The manager's additions.** A day's holding area with an undo before anything is really deleted; files a committed document cites stay.
+- **Home.** docs/dev/cleanup/scratchprune.md (written by the lane); plan row [TMP-PRUNE-AGE] is absorbed when it lands.
