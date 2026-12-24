@@ -140,16 +140,15 @@ from target_text import (DiffError, admitted, cut, diff_branch, diff_lines, diff
 # The target seam (lane u3floor) splits it per target and per level: 55 and
 # 55 measured at both targets on the full corpus (2026-11-08, 5095 patterns;
 # the corpus grew since r1 C1), every selector at its target's top level.
-# LOWERED by lane pairfix, 2026-12-23 (74 -> 66, 105 -> 98): a pair of bytes is
-# priced as two searches (tuning.md 2.60), so nine corpus patterns whose rarest
-# pair sat beside a cheaper single byte search that byte by memchr and render no
-# vector function: 16 cells a target (pattern x engine), each named in
-# docs/dev/lanes/pairfix_report.md; `--memfn=no-pair-price` gives all of them back.
-# Three kinds of site lost their last corpus witness; NAMED has one of each now.
+# RAISED by lane pairland, 2026-12-24 (66 -> 81, 98 -> 113): a search is priced in
+# cycles (tuning.md 2.60) and no longer a pair at double, which had cost the corpus
+# 16 cells a target (lane pairfix); all but one, `(?<=foo)(?i)bar` on the VM, search
+# their pair again. Three of the 81 are NAMED's witnesses for the kinds that had
+# lost theirs.
 FLOORS = {
     # target: (movers, SIMD FUNCs, {level stamp: selectors calling it})
-    'x86-64': (66, 66, {'w16': 66}),
-    'x86-64-v3': (98, 98, {'w32': 98}),
+    'x86-64': (81, 81, {'w16': 81}),
+    'x86-64-v3': (113, 113, {'w32': 113}),
     'armv8-a': (32, 32, {'q16': 32}),
 }
 # NEON V N2 pin, at the measure (lane neonn2, 2026-12-11, the Mac, `make CC=gcc-16
@@ -182,9 +181,9 @@ NAMED = [
     # stays outside the run, so the run is the cube pair cat again.
     ('no-DFA ON_MISS', '(?i).+cat', ['--engine=vm'], ('x86-64', 'x86-64-v3')),
     ('VM hybrid', '(?i)(.)+cat', [], ('x86-64', 'x86-64-v3')),
-    # [PAIR] (lane pairfix): the three kinds whose corpus witnesses search a single byte
-    # now (`a{2,4}(?:bb|c)`; `(ab|ac){2,4}` and two more; `(?<=foo)(?i)bar`), each with a
-    # pair rare enough to win at the price of two
+    # [PAIR] (lane pairfix): the three kinds whose corpus witnesses searched a single
+    # byte while a pair counted double (`a{2,4}(?:bb|c)`; `(ab|ac){2,4}` and two more; `(?<=foo)(?i)bar`), each with a
+    # pair rare enough to win at either price
     ('run in front of an offset set (DFA)', 'e{2,4}(?:zz|x)', [], ('x86-64', 'x86-64-v3'),
      ('RX_ENGINE "dfa"', 'RX_REQ_HANDOFF "2"', 'RX_DFA_PREFILTER "offset-set"')),
     ('run in front of an offset set (VM hybrid)', '(ex|ez){2,4}', [], ('x86-64', 'x86-64-v3'),
@@ -264,10 +263,10 @@ LEVEL_INSN = {'amd64': ('pshufb', re.compile(r'\bv?pshufb\b')),   # any register
 # compile cells (compiler x cell x mover) and (b) cells run. arm64 measured on the
 # Mac (NEON V N2, lane neonn2, 2026-12-11, `make CC=gcc-16 test-memfn-simdfloor`: "arm64 (host
 # family): (b) 32 cells run, C9 256 compile cells run") less ~10% (256 -> 230, 32 -> 29); amd64 DERIVED from the
-# FLOORS rows (x86-64 66 + x86-64-v3 98 movers, x 7 cells x 1 compiler), as
-# measured on the dev box (lane pairfix, 2026-12-23; 179 and 1253 before the pair price).
+# FLOORS rows (x86-64 81 + x86-64-v3 113 movers, x 7 cells x 1 compiler), as
+# measured on the dev box (lane pairland, 2026-12-24).
 TOOL_FLOORS = {
-    'amd64': {'C9 cells': 1148, '(b) cells': 164},
+    'amd64': {'C9 cells': 1358, '(b) cells': 194},
     'arm64': {'C9 cells': 230, '(b) cells': 29},
 }
 
