@@ -4847,6 +4847,7 @@ never edited afterwards.
 - `vmreachfix_report.md` — review r310 of K219 fixed: the order the call graph is asked in (a largest callee last), the inlined calls' blocks walk only what they reach, ten counted shapes (S5171-S5180; S5130 deleted).
 - `oldcrash_report.md` — K99, K184, K180: a listing out of memory returns NULL, a kept iterator compiles and answers, `--emit-ir` follows the shipped engine; two new bugs described (S5156-S5160).
 - `oldcrashfix_report.md` — the fixes of review r312 on K99/K184/K180: K227 closed at the parse entry, three failure carriers and the command line under the injector, the entry-answer check reads every group (S5191-S5194).
+- `stampabi_report.md` — K36, K209, K233, one abi event (118): the region exit tests before it reads, a ceiling of 0 means none, the table stamp is held to the tables written (S5256-S5260).
 - `lbcount_report.md` — K168 (which lookbehinds count toward `rx_VALID_LB`), K143 closed (f6b360cfe), [VLB-PERR-PIN] built as `perr <offset>` (S5264-S5267).
 - `lbtrim_report.md` — K168's code taken back out of lbcount (closed as a stated divergence, U26; S5264-S5266 gone); [VLB-PERR-PIN] closed.
 - `scratchprune_report.md` — D226: `scripts/scratchprune` and the one remover `scripts/saferemove.py`; tmpdir.sh and wtprune --dir use it; first list in `scratchprune_evidence/`.
@@ -4859,6 +4860,7 @@ never edited afterwards.
 - `reread_report.md` — study of searches that read the same text again (K195, K199, K201, K202): census, PCRE2 growth, a hand-made scan memory on emitted C; note `docs/design/search_reread.md`, scripts `reread_evidence/`.
 - `anafix_report.md` — K230 (2026-12-23, lane anafix): the analyzer's default scan is what the compiler reads, its usage text, the guide chapter on analyses (S5241).
 - `anafix2_report.md` — the fixes of review r317: K230's class (every analyzer form that ends rc 0 loads in the compiler, or usage names it) and K231, the merge's dead stack read (S5247-S5250).
+- `stampfix_report.md` — the fixes of review r322 on lane/stampabi: the K209 refusal told and celled, the [K36] check counts the return's read (S5281), one reader of `_DFA_TABLE`, the ceiling spec text, one IR baseline re-pinned.
 - `caretarch_report.md`, `caretarch_evidence/` — architecture note for `^` on the ordinary scan ([ENG-ABS-CARET], D228; 2026-12-23, lane caretarch, opus): the row tried in a scratch copy, population by group, the split and start-pinned patterns that must stay; note docs/design/caret_scan_arch.md.
 - `caretarch2_report.md`, `caretarch2_evidence/` — revision 2 of that note after review r329 (2026-12-23, lane caretarch2, opus): the scan-choice table with its fallback tried in a scratch copy, every corpus pattern drilled, answers against libpcre2, the largest slowdown over all texts, one line per finding.
 - `caretarch3_report.md`, `caretarch3_evidence/` — revision 3 of that note, text and numbers after review r332 (2026-12-23, lane caretarch3, opus): costs with the cheap texts kept, an oracle that plants the pattern's own matches, the limit witnesses.

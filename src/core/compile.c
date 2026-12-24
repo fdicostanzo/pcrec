@@ -1057,7 +1057,7 @@ typedef enum { ST_DEFAULT = 0, ST_LADDER, ST_FINAL, ST_PROBE } SizeTermPhase;
  *      a `cap-rescue` and the artifact says so. */
 /* [ART-SIZE] THE DECLARED-CAPACITY FLOOR (§3.3a). A sentinel means NO BOUND
  * and therefore compares as +infinity: `frame_capacity` -1 is unbounded and
- * `subject_ceiling` 0 is unset, so a rung that declares a FINITE bound where
+ * `subject_ceiling` 0 is "no ceiling", so a rung that declares a FINITE bound where
  * the default declared none has LOWERED the artifact's capacity and reading
  * either sentinel as zero would invert exactly that comparison. */
 static unsigned long long cap_or_inf(long long v)

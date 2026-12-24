@@ -215,9 +215,11 @@ CLASS: a file call that FAILED is read as "the file is not there". Lane oom2fix 
 Effect: another frequency table changes speed only; another library file can change what is matched.
 **Fix (ruled by main, 2026-12-23):** a closed list the other way round. ENOENT, ENOTDIR and ENAMETOOLONG mean "not there". Every other error, EACCES on a search directory included, is "not known": the compile is refused and the message names the path and the cause (`strerror`), "out of memory" only for ENOMEM.
 
-## K233 — OPEN (found by critic round r314, F10, 2026-12-23; no plan row: a bug, D203) — A STAMP DENIES TABLES THAT ARE THERE: `RX_DFA_TABLE "none"` on the UTF-8 char-step scan
+## K233 — FIXED 2026-12-23 (lane stampabi) (found by critic round r314, F10, 2026-12-23; no plan row: a bug, D203) — A STAMP DENIES TABLES THAT ARE THERE: `RX_DFA_TABLE "none"` on the UTF-8 char-step scan
 
 Repro: `pcrec -p rx --features all -e utf8 --pattern '(*UCP)x\B'`: `RX_DFA_SCAN "char-step"`, `RX_DFA_TABLE "none"`, and the text holds `rx_search_f_nxt[8]` and `rx_search_r_nxt[12]`, both read as `nxt[v * 4 + k]`. docs/spec/tuning.md section 2.13p3 allows `"none"` only where there is no numeric table (an `attempt` or `empty` scan). No answer is affected; a caller or a check that reads the stamp is misled. Class: a stamp derived from a list of loop shapes that a later shape did not join (K123, K171's neighbours in the check code are not the same rule). **Fix shape:** the stamp is read off the table that was written, so the char-step tables read `"indexed"`; the stamp check of lane/armbase gets a `-e utf8` cell. The number K232 is on lane/landstack7.
+
+**Fixed (src/gen/emit_dfa.c).** The stamp folds over the machines whose tables the scan reads, the character walk's two included, and `dfa_table_stamp_check` refuses an artifact whose stamp differs from the tables the writers recorded. Siblings fixed: `_DFA_UNIFORM_FOLDS` counted folds the character walk never makes; a compound's part was stamped for an anchored machine it does not hold (`^x|a$(?=\n)`: "mixed" over one indexed table). Check: tests/codegen/table_stamp_check.py. Rows S5259, S5260.
 
 ## K232 — FIXED (found by the cloud ubsan run of lane anafix2, 2026-12-23; no plan row: a bug, D203) — A RECURSIVE GROUP WITH NOTHING TO SAVE SORTS A NULL POINTER (undefined behaviour in the compiler, no wrong answer)
 
@@ -459,11 +461,15 @@ Instructions, n = 500 / 1,000 / 2,000 / 4,000: 162 / 314 / 628 / 1,281 M, x1.94 
 
 Checks: tests/resource section 1i (steps, no clock), tests/recursion/k210.rxt, tests/possessify section 12; sabotage S4973-S4977, S4980, and S587 re-aimed.
 
-## K209 — OPEN (found by review r294, F14, 2026-12-22; no plan row: a bug, D203) — STAMP: `subject_ceiling` 0 means both "no limit" and "less than one byte"
+## K209 — FIXED 2026-12-23 (lane stampabi) (found by review r294, F14, 2026-12-22; no plan row: a bug, D203) — STAMP: `subject_ceiling` 0 means both "no limit" and "less than one byte"
 
 REPRO: three nested `{1,1000}`: the artifact stamps 0; 1,000 `a` match and 5,000 give up. The size term reads the 0 as unlimited.
 
 FIX SHAPE: a floor of 1, or a separate value for "no limit". It moves stamps, so it needs an abi event.
+
+**Fixed (src/gen/emit_vm.c `vm_ceiling`, `vm_plan_capacities`).** A floor of 1: every reader takes 0 as "no limit" and a positive value as bytes. A third meaning went with it: a fixed need over the capacity (`--backtrack-frames=2`) stamped 0 too. Contract: match_api.md §6 field 11. Cells: `[K209]` in run_vm_tests.sh. Rows S5257, S5258.
+
+**What moved besides the stamp (review r322 F1).** The size term's ladder reads the ceiling: a rung that rounded to 0 (ignored) now declares 1, below the default factor's, and is dropped. No corpus pattern moves. `(?:(?:a{1,3}+b?c?[d-f]?[g-j]{0,2}[k-m]{0,3}n?o?p?[qrs]?){4000}x?){1,500}z` is now refused ("try --unroll=4", which compiles; libpcre2 refuses the pattern too); `(?:(?:a{1,3}+b?){4000}x?){1,500}z` ships the default factor's larger artifact. Cells: `[K209]` in run_size_term.sh.
 
 ## K208 — FIXED 2026-12-22 (lane ledgerfix: a declined island analysis gives its memory back, S4966; the 45-character witness 3,082 to 24 MB; found by review r294, F6, 2026-12-22; no plan row: a bug, D203) — MEMORY: the island analysis keeps about 4 MB per emitted copy until the attempt ends
 
@@ -6029,7 +6035,7 @@ and neither caught it:
 
 **Closed 2026-12-23 (lane oldchecks).** The [DD-14.CLOSE] remedy guarded `sort` in `tests/**/run_*.sh` only. Still unguarded: 47 `sort`/`uniq`/`comm` sites in other shell scripts under tests/ and scripts/, all now prefixed `LC_ALL=C`, and the [K35] check reads the shell scripts there for all three commands. Three more, each right behind a `{`, were fixed the same day with the check's list of command positions (review r314 F7; S5252); it does not see a command behind `env`, `timeout` or a full path, nor a script that is neither `.sh`, `.test` nor under scripts/. On the Linux dev box today (glibc 2.43) no population differs between en_US.UTF-8 and C; the live defect was `comm` reading `LC_ALL=C`-sorted files under another collation (GNU comm: 6,227 lines for a 3,161-line difference).
 
-## K36 — OPEN (2026-08-25, found by r36's engine critic; pre-existing) — `rx_L3` restores read the trail before the call-frame bounds guard
+## K36 — FIXED 2026-12-23 (lane stampabi) (2026-08-25, found by r36's engine critic; pre-existing) — `rx_L3` restores read the trail before the call-frame bounds guard
 
 In VM artifacts with subroutine calls, the region-exit restore at `rx_L3`
 reads `run->trail[run->resume_stack[run->call_top].trail_mark + 0..2]`
@@ -6041,6 +6047,8 @@ the guard's operand. Not reachable by any known pattern (the guard is an
 internal-consistency tripwire, never observed firing). Fix: hoist the
 guard above the three reads — costs nothing. Owner: the next emit_vm.c
 change in that region; not a release blocker.
+
+**Fixed (src/gen/emit_vm.c `vm_region`).** One test, ahead of the restores; the return block's copy is gone. Sibling sites by grep: every other emitted read of the trail, frame and resume stacks tests its index first. Check: `[K36]` in run_codegen_tests.sh. Row S5256.
 
 ## K37 — FIXED 2026-08-25 (srRun2, [CHK-1]; found by the manager's battery on 17469b6) — `run_recursion_diff.sh` runs the COMPILER unbounded, and sabotage row S159 makes it loop forever
 
