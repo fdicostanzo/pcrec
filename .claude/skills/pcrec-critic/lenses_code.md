@@ -137,6 +137,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-33** A planted-fault runner first shows the case green without the fault; else any red counts as "caught" (r320 F8).
 - **CHECK-34** An excuse or exemption that is counted needs a plant that hides in it, and a ceiling or a stated direction; a floor alone is no bar (r319 F3, F4, F8).
 - **CHECK-35** A differential that greps two outputs for a field counts its matches: empty equal to empty passes on nothing (r319 F13).
+- **CHECK-36** A stamp that a selection also reads is a selection input: probe a fix to its value on patterns where the ladder has a choice, not on the corpus alone (r322 F1). A check moved ahead of several reads counts every read it now covers (r322 F4).
 
 ## house rules
 

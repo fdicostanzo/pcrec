@@ -121,6 +121,18 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K237 — OPEN (found by lane k50fix, 2026-12-23, answering review r319 F5; no plan row: a bug, D203) — SPEED: under utf8 `$|a` and `$|\n` lose their memchr for no reason
+
+REPRO: `-e utf8`, `$|a`: the search steps byte by byte; the byte compile of the same pattern uses memchr. With memchr put back by hand, 937,924 calls of each pattern give the same answers; about 3.4 ms against 0.4 ms on 16 MB (one rough run on a busy box).
+CLASS: a utf8 rule applied where every searched byte is ASCII and every start it finds is a character boundary. The two patterns are exempt BY NAME in the encoding check (tests/, lane k50harvest); the exemptions go with the fix.
+**Fix shape (class level):** the admission asks whether the set can start inside a character, not whether the encoding is utf8. Count the corpus patterns it would move before building.
+
+## K236 — OPEN (found by review r322 F2, 2026-12-23; older than the change it reviewed; no plan row: a bug, D203) — STAMP: `subject_ceiling` promises bytes, but iterations that match empty cost frames and no bytes
+
+REPRO: `(?:(a)?){4000}x` stamps 768 and gives up on the one-byte subject `x`; `(?:(a)?){2100}x` on `x` gives up where libpcre2 matches. Recursion that eats nothing is the same: `((?=a|b)(?1)?(a)|b)` stamps 307 and gives up on `aa`.
+CLASS: a capacity divided by a cost per BYTE, over work that is not paid per byte. No wrong answer: the caller gets a give-up below the stamped length.
+**Fix shape (class level):** first the constant cost: subtract from the capacity what one pass can spend on no byte (the sum over repeats of their count times the empty iteration's frames), then divide; where the empty cost has no bound (recursion without a byte), stamp 1. The spec sentence is corrected with lane/stampabi; the number moves stamps, so it joins an abi event.
+
 ## K235 — OPEN (found by lane stampabi 2026-12-23; no plan row: a bug, D203) — an internal error inside a compound part is silent: the pattern compiles as the plain form
 
 CLASS: the compound build reads EVERY failure of a part as "this part declines". K228 was the same for want of memory (fixed on lane/oom2); an internal error, the compiler's own broken invariant, is the second kind. Site: src/core/compound.c.
