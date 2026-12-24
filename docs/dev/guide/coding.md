@@ -22,7 +22,8 @@ known hole, named. Breaking one of these is a regression, not a style choice.
 
 **1.1 Every allocation failure routes through `pcrec_ctx_nomem`.** pcrec is a library;
 an `abort()` on OOM kills the caller's process (K7's worst item). `pcrec_arena_alloc`
-already routes through the arena's `.cx`; allocation is architecturally confined
+already routes through the arena's `.cx`; an arena no compile owns is allocated
+from only inside `pcrec_arena_run` (K226); allocation is architecturally confined
 (`emit_vm.c`, `parse.c`, every `mod_*.c` and most of `opt/` have ZERO raw
 allocations — L8-H8), so a raw `malloc`/`calloc`/`realloc` you add is a finding
 against you unless it routes.
@@ -217,8 +218,8 @@ A walk's FRAME matters as much as its depth: `PCREC_OWN_FRAME` (`core/internal.h
 allocated from it; the caller owns nothing you did not hand back through the
 documented API. A helper that can fail takes `Ctx*` so it can diagnose — the three
 arena `strndup` helpers in `mod_backrefs.c`/`mod_named_groups.c`/`mod_recursion.c`
-are the correct shape, and `rxt_source.c`'s bare-`Arena` pair is the counterexample
-that aborts instead (L8-F4).
+are the correct shape, and one that takes a bare `Arena` (`rxt_source.c`'s pair)
+is right only inside a `pcrec_arena_run` over it (§1.1, K226).
 
 ---
 

@@ -147,6 +147,6 @@ done
 cat <<DONE
   git -C '$WT' status --short && git -C '$WT' diff   # review
   # then commit on the branch (note authorship), merge --no-ff, and:
-  git -C '$ROOT' worktree remove '$WT' && git -C '$ROOT' branch -d '$NAME'
-  rm -rf '$CELL'
+  '$ROOT/scripts/wtprune' --dir '$(basename "$CELL")' '$NAME'    # dry run; then the same with --apply (D226)
+  '$ROOT/scripts/branchprune'    # the branch, the same way
 DONE

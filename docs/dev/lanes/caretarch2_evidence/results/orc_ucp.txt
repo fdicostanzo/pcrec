@@ -1,0 +1,16 @@
+== unlocked and moved corpus patterns under (*UCP), the set of every character
+# 96 patterns, 364100 questions, {'same': 96}
+== ten by hand, the same
+# 10 patterns, 35814 questions, {'same': 10}
+== ten by hand, the set of every byte only
+DIFFERENT	(*UCP)(?:^|a)\Bb	search 81, match-here 23; search c2a131c3a961c3a962 from 0: pcre2 None, trial (8, 9)
+DIFFERENT	(*UCP)(?:^|x)\b\w+	search 370, match-here 122; search 3178c3a9e282ac61c2a131 from 1: pcre2 None, trial (7, 8)
+DIFFERENT	(*UCP)(?:^|\W)\w+\b	search 333, match-here 271; search c3a9c3a961c3a961c3a9 from 2: pcre2 None, trial (2, 10)
+DIFFERENT	(*UCP)(?:^|\B)\w	search 309, match-here 113; search 310ac2a131c3a9 from 1: pcre2 (5, 7), trial (4, 5)
+DIFFERENT	(*UCP)(?m)(?:^|a)\b\w	search 383, match-here 135; search c3a90ae282ac6131c3a9 from 2: pcre2 None, trial (6, 7)
+DIFFERENT	(*UCP)(?:^|\b)\W+	search 174, match-here 138; search 31c2a1c2a161 from 3: pcre2 None, trial (3, 5)
+DIFFERENT	(*UCP)a?(?:^|\Bb)	search 913, match-here 542; search c2a1e282ac6261623161 from 2: pcre2 (6, 8), trial (2, 2)
+DIFFERENT	(*UCP)(?:\A|,)\w+\b	search 448, match-here 197; search c3a931c2a1c3a9 from 2: pcre2 None, trial (2, 3)
+DIFFERENT	(*UCP)(?:^|a)\b.	search 452, match-here 206; search 0ac3a92031 from 0: pcre2 None, trial (3, 4)
+DIFFERENT	(*UCP)\w*(?:^|b)\b	search 914, match-here 655; search c2a131 from 0: pcre2 None, trial (2, 2)
+# 10 patterns, 35814 questions, {'DIFFERENT': 10}

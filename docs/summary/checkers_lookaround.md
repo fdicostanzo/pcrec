@@ -1,7 +1,7 @@
 # Checkers and lookaround on the DFA
-verified: d21b799230d68fef8f6ee14c5fa92ea085aadac5 2026-12-23
+verified: a4258586a0fd8d72f03325f1897c1a5566b196e9 2026-12-23
 
-**State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4; step 5, the pinned re-measure, is owed. Next is U7, AHEAD of further optimization (D212 add. 1).
+**State.** [CHECKERS] (the checker mechanism shared with the predicate language) has landed U1-U3 step 4; step 5, the pinned re-measure, is owed. U7 is public (below).
 
 U3 step 4, the lookaround DEFAULT FLIP, landed 2026-12-14
 (merge 0ee804f35): a capture-free lookaround whose body is also assertion-free, cut-free and reference-free with
@@ -9,7 +9,7 @@ every repeat bounded (docs/spec/tuning.md §2.32 row 2) now gets a DFA-hosted pr
 of the VM program. Atomic, nested, context-node and unbounded-lookahead bodies are not moved (checkers.md "In one page"; U6 or the VM). Design: docs/design/checkers/checkers.md ("U3: the default flip"), checkers_arch.md.
 Umbrella [COND-FAMILY]; first client [ENG-LOOK].
 
-**U7 (`A & B`, `A & ~B`): BUILD GO for U7a-U7e** (D222; design docs/design/checkers/span_row.md rev 3), one code round each: U7a byte-identical refactors, U7b the optional package (D214, off; `&` off means today's C exactly) and refusals, U7c span rows, U7d emission, U7e public. U7a-U7d landed (`&` runs, by name only); U7e is next. No VM. First build: `A&B` and `A&~B` only (D218), an inline flag around `&` refused (D217), no size limit of its own (D219; study [DFA-WIDE-STATES]). Census: 23 of 38 example programs work; over the general limits are 3 of 20 three-filter programs, 8 of 13 larger (span_row.md, "The fail-fast census").
+**U7 (`A & B`, `A & ~B`): BUILD GO for U7a-U7e** (D222; design docs/design/checkers/span_row.md rev 3): U7a byte-identical refactors, U7b the optional package (D214, off; `&` and `~` are the FINAL spelling, add. 1; `&` off means today's C exactly) and refusals, U7c span rows, U7d emission, U7e public. U7a-U7e landed (public, pattern_language.md §7.13; off by default). No VM. First build: `A&B` and `A&~B` only (D218), an inline flag around `&` refused (D217), no size limit of its own (D219; study [DFA-WIDE-STATES]). Census: 23 of 38 example programs work; over the general limits are 3 of 20 three-filter programs, 8 of 13 larger (span_row.md, "The fail-fast census").
 
 **Mechanism** (checkers.md "In one page"): a checker reads text already consumed (a global component of the DFA
 state, primed from the bytes before the scan: lookbehind forward) or text about to be consumed (a per-thread

@@ -52,7 +52,7 @@
  * abi ritual fires next, bump this ONE constant; grep for its old value
  * finds both emission sites plus every out-of-tree reader the ritual's own
  * site list already enumerates. */
-#define PCREC_ARTIFACT_ABI 117
+#define PCREC_ARTIFACT_ABI 118
 
 /* Writes the PROVENANCE line: a C comment naming pcrec, the compiler's abi, and the pattern this artifact matches.
  *
@@ -1021,7 +1021,13 @@ void pcrec_emit_start_zero(Ctx *cx, StrBuf *c, const char *indent,
  * SOUNDNESS is `src/facts/endwin.c`'s header: every match ends at
  * `subject_length - eps` or later and spans at most `maxw`, so none begins
  * before `subject_length - W`. Raising the scan's start to that position
- * therefore finds the same LEFTMOST match and skips no earlier one. */
+ * therefore finds the same LEFTMOST match and skips no earlier one.
+ *
+ * WHERE THE EMISSION REQUEST BOUNDS THE SEARCH TO ONE ATTEMPT at `posvar`
+ * (a split compound's part), the same sentence is a VERDICT and never a
+ * move: the position asked about lies before every match's start, so the
+ * answer is NOMATCH. Moving it would answer for another position (K243: a
+ * split's `<p>_match` reported a match further on). */
 void pcrec_emit_end_window_clamp(Ctx *cx, StrBuf *c, const char *indent,
                                  const char *posvar, const char *lenvar)
 {
@@ -1034,6 +1040,12 @@ void pcrec_emit_end_window_clamp(Ctx *cx, StrBuf *c, const char *indent,
         "%s * none can begin earlier than this. */\n",
         indent, indent, w, indent);
     pcrec_sb_cmt_close(c);
+    if (pcrec_emit_one_attempt(cx)) {
+        pcrec_sb_printf(c, "%sif (%s > %lluULL && %s < %s - %lluULL) return 0;\n",
+                        indent, lenvar, (unsigned long long)w, posvar, lenvar,
+                        (unsigned long long)w);
+        return;
+    }
     pcrec_sb_printf(c,
         "%sif (%s > %lluULL && %s < %s - %lluULL)\n"
         "%s    %s = %s - %lluULL;\n",
@@ -2743,7 +2755,7 @@ static void emit_rx_abi_types(StrBuf *sb)
         "                                       step is a backtrack resumption\n"
         "                                       and is counted separately. */\n"
         "    int64_t       frame_capacity;  /* -1 = unbounded */\n"
-        "    int64_t       subject_ceiling; /* 0 = unset/not applicable */\n"
+        "    int64_t       subject_ceiling; /* 0 = no ceiling */\n"
         /* [DD-14.FB] (D71 item 2, spec §10.4) THE SIZING SURFACE'S FOUR
          * FACTS, for a consumer that has no C header to read the macros
          * from -- an FFI, ctypes or dlopen binding, which is exactly the
@@ -3402,7 +3414,7 @@ typedef struct {
     long long   step_budget;     /* -1 = none */
     long long   work_budget;     /* -1 = none (the D47 SECOND ADDENDUM bound) */
     long long   frame_capacity;  /* -1 = unbounded */
-    long long   subject_ceiling; /* 0 = unset/not applicable */
+    long long   subject_ceiling; /* 0 = no ceiling */
     /* [DD-14.FB] the same four facts the header's macros carry, for a
      * consumer with no header. Never NULL: both emitters pass one, the DFA
      * path passing `pcrec_bufsurface_inert()`. */
@@ -4673,6 +4685,17 @@ static DfaFold fold_acc(const Dfa *d)
  * comes from `tr_cell`, so the representation's dead sentinel and its
  * pre-multiplication are applied in one place. Called only when the table did
  * NOT fold — a folded table has no array at all. */
+enum { DFA_TR_PREMUL = 1u << 0, DFA_TR_INDEXED = 1u << 1 };
+
+/* K233 Records that machine `d`'s transitions were written in encoding `bit`
+ * (`Job.dfa_tr_written`), a folded table included: its constant is still that
+ * encoding's. The iterator's retry machine is not the scan's (match_api.md
+ * §6.3.4¶7) and is not recorded. */
+static void dfa_tr_record(Ctx *cx, const Dfa *d, unsigned bit)
+{
+    if (d != &cx->job->nedfa) cx->job->dfa_tr_written |= bit;
+}
+
 static void emit_tr_table(StrBuf *c, const char *p, const char *tag,
                           const Dfa *d, const DfaRepr *r)
 {
@@ -4960,6 +4983,7 @@ static bool dfa_seeded_entry_can_be_dead(Ctx *cx, const Dfa *fd, const Dfa *rd)
 static bool dfa_premul(Ctx *cx, const Dfa *d)
 {
     (void)cx;
+    if (d->island) return false;   /* its walk steps `st * ncls + class` */
     long ents = (long)d->n * (long)d->ncls;
     if (ents > PREMUL_MAX_ENTRIES) return false;   /* the RANGE condition */
     if (dfa_seed_has_dead(d)) return false;        /* the SEED PRECONDITION */
@@ -5551,6 +5575,11 @@ static int dfa_member_machines(Ctx *cx, const Dfa *out[4])
 {
     unsigned m = cand_path_members(cx);
     int n = 0;
+    /* The anchored machine is `_match`'s unless a landmark walk scans with it.
+     * The path asks `_match`'s FINISH whatever entries are written (selection
+     * runs before they are known); an artifact with no `_match` entry, a
+     * compound's part, holds none of that machine's tables (K233). */
+    if (!(m & CAND_ML) && !dfa_match_entries_emitted(cx)) m &= ~(unsigned)CAND_MA;
     if (m & CAND_MF) out[n++] = &cx->job->dfa;
     if (m & CAND_MR) out[n++] = &cx->job->rdfa;
     if (m & CAND_MA) out[n++] = &cx->job->adfa;
@@ -5589,10 +5618,24 @@ static bool dfa_walks(Ctx *cx, unsigned bit)
     return false;
 }
 
+/* The machines whose transition tables the scan reads, for the table stamp
+ * (`out`, at most four; returns how many): the path's members, and the two
+ * island machines, which the path does not name because every fold but this
+ * one describes byte-machine text they do not have (K233). */
+static int dfa_table_machines(Ctx *cx, const Dfa *out[4])
+{
+    int n = dfa_member_machines(cx, out);
+    if (cx->job->dfa.island) {
+        out[n++] = &cx->job->dfa;
+        out[n++] = &cx->job->rdfa;
+    }
+    return n;
+}
+
 static const char *dfa_table_name(Ctx *cx)
 {
     const Dfa *mach[4];
-    int nm = dfa_member_machines(cx, mach);
+    int nm = dfa_table_machines(cx, mach);
     if (nm == 0) return "none";
     /* [ENG-FORM] THE STAMP IS THE CHOSEN OBJECT'S NAME. It is not a second
      * reading of the predicate that chose it — it is the same pointer the
@@ -5708,6 +5751,7 @@ static const char *dfa_scan_edge_name(Ctx *cx)
  * that paragraph exists to name, arriving through a third door. */
 static int uniform_folds_of(Ctx *cx, const Dfa *d)
 {
+    if (d->island) return 0;   /* `isl_tables` writes every table in full */
     const DfaRepr *r = dfa_repr_of(cx, d);
     return (fold_tr(d, r).folded ? 1 : 0) + (fold_acc(d).folded ? 1 : 0);
 }
@@ -5753,14 +5797,25 @@ static int dfa_uniform_folds(Ctx *cx)
  * exact case it was meant to fix. Reverted; see D13 and the 2026-08-09
  * journal entry. Do not re-attempt without measuring the REVERSE machine
  * specifically — the suspicion is that a backward byte-at-a-time skip loop
- * loses to the reverse table walk, but that is untested. */
-static int pick_skip_states(const Dfa *d, int exclude, int out[4])
+ * loses to the reverse table walk, but that is untested.
+ *
+ * `last` is the start state of a machine that runs a prefilter (-1 elsewhere),
+ * and where that prefilter emits nothing it is eligible on two conditions: it
+ * takes a slot only when no other state wants it, so admitting it never costs
+ * another state its skip (K237, r328 F2); and not where every step of the
+ * machine has one target, because that step reads no table, gcc deletes the
+ * loop, and a skip would add work linear in the text to a constant-time
+ * search (`(?s).*`, F1). */
+static int pick_skip_states(const Dfa *d, int exclude, int last, int out[4])
 {
     int cls_size[256] = {0};
     for (int b = 0; b < 256; b++) cls_size[d->clsmap[b]]++;
+    bool onedst = true;   /* every step has one target: the step reads no table */
+    for (int i = 0; i < d->n; i++)
+        for (int cl = 0; cl < d->ncls; cl++) onedst &= d->st[i].tr[cl] == d->st[0].tr[0];
     int nout = 0;
     for (int pass = 0; pass < 4; pass++) {
-        int best = -1, bestcnt = 191;
+        int best = -1, bestcnt = 191; bool lastok = false;
         for (int i = 0; i < d->n; i++) {
             if (i == exclude) continue;
             /* [M6.2 wave B] A STATE WHOSE ACCEPT DEPENDS ON THE NEXT BYTE IS
@@ -5812,8 +5867,10 @@ static int pick_skip_states(const Dfa *d, int exclude, int out[4])
             int stay = 0;
             for (int cl = 0; cl < d->ncls; cl++)
                 if (dfa_edge_stays(d, i, cl)) stay += cls_size[cl];
+            if (i == last) { lastok = stay > 191 && !onedst; continue; }
             if (stay > bestcnt) { bestcnt = stay; best = i; }
         }
+        if (best < 0 && lastok) best = last;
         if (best < 0) break;
         out[nout++] = best;
     }
@@ -11849,7 +11906,9 @@ static const CandNode cand_nodes[CAND_NNODES] = {
 };
 
 /* W1: does the pattern end-anchor within a finite window? (today
- * `pcrec_emit_end_window_clamp`'s `w < 0` return) */
+ * `pcrec_emit_end_window_clamp`'s `w < 0` return) The row says THAT the
+ * window is used; the emitter says how: a search's start moves to it, a
+ * one-attempt request is answered from it. */
 static bool cand_window_applies(const CandSel *s)
 { return pcrec_fact_end_window(s->cx) >= 0; }
 
@@ -12116,7 +12175,7 @@ static const CandRow cand_rows[] = {
     { .c = { "window", 0, cand_window_applies }, .slot = CAND_SLOT_WINDOW,
       .routes = CAND_ALL_ROUTES, .tok = "window", .map = CM_WINDOWLO, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "end-window", 1, "window", .fact_xdeny = PCREC_XKEY(END_WINDOW) } },
-      .desc = "per artifact, both engines: every alternative ends in $/\\Z/\\z outside multiline AND pcrec_cwmax is finite, so a match can only BEGIN in the last maxw+eps bytes and both search entries raise search_from to there (eps is 1 for $/\\Z's final-newline allowance, 0 for \\z); the stamp carries the bound",
+      .desc = "per artifact, both engines: every alternative ends in $/\\Z/\\z outside multiline AND pcrec_cwmax is finite, so a match can only BEGIN in the last maxw+eps bytes and both search entries raise search_from to there, and a compound part's one attempt at an earlier position answers no match (eps is 1 for $/\\Z's final-newline allowance, 0 for \\z); the stamp carries the bound",
       .u.window = { .clamp = true } },
     { .c = { "window-none", 0, cand_always }, .slot = CAND_SLOT_WINDOW,
       .routes = CAND_ALL_ROUTES, .tok = "none", .map = CM_NONE, .hands = CT_LOWER,
@@ -12336,7 +12395,7 @@ static const CandRow cand_rows[] = {
     { .c = { "next-none", 0, cand_always }, .slot = CAND_SLOT_NEXT,
       .routes = CAND_ALL_ROUTES, .tok = "none", .map = CM_NONE, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 13, "none" } },
-      .desc = "always (fallback) -- also the reverse machine, and every case where the start state itself accepts (no skip is sound there)",
+      .desc = "always (fallback) -- also the reverse machine, and every case where the start state itself accepts (no candidate filter is sound there; that state may still carry a stay skip)",
       .u.pf = { .scan = PF_SCAN_NONE } },
 
     /* RETRY (`pcrec_reseed_rows[]` until C5; asked only behind a prefilter,
@@ -14986,11 +15045,14 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
     if (f->pf->u.pf.scan_set) pf_scan_set_of(cx, d, us, f->pf, &f->cand);
     else f->cand = us->cand;
     ofs_test_of(cx, us, f->pf, &f->ofs);
-    /* The SEARCH scan never skips out of its own start state — the prefilter
-     * owns that position. The reverse machine and [ENG-ABS]'s anchored
-     * MATCH-HERE machine have no prefilter, so nothing owns theirs. */
-    f->nskip   = pick_skip_states(d, dir->prefilter_owns_start ? d->s0 : -1,
-                                  f->skip);
+    /* A stay skip leaves the start state alone only where a prefilter OWNS
+     * it: the SEARCH scan with a prefilter form that emits something. Where
+     * the chosen form emits nothing, nothing skips there, and the start state
+     * is as eligible as any other. The reverse machine and [ENG-ABS]'s
+     * anchored MATCH-HERE machine have no prefilter at all. */
+    f->nskip   = pick_skip_states(d, dir->prefilter_owns_start && f->pf->u.pf.emit
+                                     ? d->s0 : -1,
+                                  dir->prefilter_owns_start ? d->s0 : -1, f->skip);
     /* [OPT-5] and the scan edges, which are a READ rather than a selection:
      * src/opt/scanedge.c annotated the machine, and a second choice here is
      * exactly the two-derivations-of-one-fact this file keeps a rule against.
@@ -15242,6 +15304,8 @@ static void emit_machine_tables(StrBuf *c, const DfaForm *f)
      * and with no cells left it would document an array that is not there.
      * The fold's own one-line note lives on the accessor, which is where a
      * reader of the emitted C meets the constant. */
+    dfa_tr_record(f->cx, f->d, f->repr->dead_cell == PREMUL_DEAD ? DFA_TR_PREMUL
+                                                                 : DFA_TR_INDEXED);
     if (!f->tr_fold.folded) {
         pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
         f->repr->emit_tr_comment(c, f);
@@ -16527,6 +16591,7 @@ static void isl_tables(Ctx *cx, const char *fn, const char *tag, const Dfa *d,
         v[k] = (k % nc) == d->isl_na || t < 0 ? -1 : t;
     }
     o->nxt = isl_pool(cx, fn, tag, "nxt", pcrec_tbl_type(v, n * nc), v, n * nc);
+    dfa_tr_record(cx, d, DFA_TR_INDEXED);
     for (k = 0; k < n * nc; k++)
         v[k] = d->st[k / nc].up[upc_of_class(d, k % nc)].accept;
     o->accn = isl_pool(cx, fn, tag, "accn", "unsigned char", v, n * nc);
@@ -16670,6 +16735,21 @@ static void isl_helpers(Ctx *cx, StrBuf *c, const char *fn)
     pcrec_tbl_emit(cx, c);
 }
 
+/* [K245] THE REVERSE WALK'S FLOOR, a line after its step back of one character
+ * (length `l`). The forward walk read its units FROM `search_from`; where the
+ * caller may point inside a character (`-fno-startpos-guard`), the character
+ * that holds `search_from` was no character to it, only stray bytes. Read back
+ * whole, that character would carry the walk below `search_from` and show it a
+ * context the forward walk did not have, so it is read as the forward walk
+ * read it: one byte, no character. AT `search_from` the character before it is
+ * context to both walks and stays whole. Nothing is written under the other
+ * two guard settings, whose `search_from` is always a character start. */
+static const char *isl_back_floor(Ctx *cx)
+{
+    if (!pcrec_opt_has(cx->opt, PCREC_NO_STARTPOS_GUARD)) return "";
+    return "        if (pos > search_from && l > pos - search_from) l = 0;\n";
+}
+
 static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
 {
     StrBuf *c = &cx->job->csb;
@@ -16719,6 +16799,7 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
         "            continue;\n"
         "        }\n"
         "        l = %s_decode_back(subject, pos, &cp);\n"
+        "%s"
         "        {\n"
         "            unsigned a = %s;\n"
         "            if (%s[v * %d + a]) start = pos;\n"
@@ -16728,7 +16809,8 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
         "        pos -= l ? l : 1;\n"
         "    }\n"
         "    if (start == (size_t)-1) return 0;\n",
-        tr.aend, tr.cls, tr.accn, r->ncls, tr.nxt, r->ncls, p, ra, tr.acci,
+        tr.aend, tr.cls, tr.accn, r->ncls, tr.nxt, r->ncls, p,
+        isl_back_floor(cx), ra, tr.acci,
         r->nchr, tr.tgt, r->nchr);
     emit_search_success(cx, c, "start", "last", "    ");
     pcrec_sb_puts(c, "}\n");
@@ -17667,38 +17749,6 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
      * witness — is nullable and keeps its guard; `(?m)^a` alone is not and no
      * longer pays for one. The measured 1.33x ENG_ATTEMPT regression this
      * guard cost is a nullable-pattern-only price now. */
-    {
-        char sbnd[256];
-        /* Initialised because the short-circuit below can leave
-         * `pcrec_enc_start_guard` — its only writer — uncalled. */
-        bool trunc = false;
-        if (pcrec_startgate_needed(cx) &&
-            pcrec_enc_start_guard(pcrec_enc_by_id(cx->opt->encoding),
-                                  sbnd, sizeof sbnd, "start", "subject",
-                                  "subject_length", &trunc)) {
-            pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
-            pcrec_sb_puts(c,
-                "        /* [K50] A match may begin only at a character\n"
-                "         * boundary of this artifact's encoding. The first\n"
-                "         * iteration is the caller's own start position and\n"
-                "         * is skipped only at offset 0 (the [K73] line\n"
-                "         * below); every later one is a position this loop\n"
-                "         * invented. */\n");
-            pcrec_sb_cmt_close(c);
-            pcrec_sb_printf(c,
-                "        if (start > search_from && !(%s)) continue;\n", sbnd);
-            /* [K73] ...unless the caller's position is offset 0, which is
-             * never refused and is skipped here when it is not a start. It
-             * SKIPs `start` rather than seeking `search_from`, because the
-             * `\G` dispatch below compares `start` against `search_from`. */
-            pcrec_emit_start_zero(cx, c, "        ", "start", "subject",
-                                  "subject_length", PCREC_START0_SKIP);
-        } else if (trunc)
-            pcrec_ctx_fail(cx, 0,
-                     "internal error: this encoding's character-start guard "
-                     "does not fit the emitter's buffer");
-    }
-
     if (cpre) {
         /* [D63] LOOP INTEGRATION, ENG_ATTEMPT's shape: an advance BETWEEN
          * attempts, not a skip inside one. It composes with the three-way
@@ -17757,6 +17807,45 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
         pcrec_emit_find(c, "            ", &fd);
         pcrec_sb_puts(c, "        }\n");
     }
+
+    /* [K242] THE TEST BELOW FOLLOWS EVERY ACT THAT MOVES `start`: the loop's
+     * own `start++` and the jump above. Written ahead of the jump it saw only
+     * the step, and `(?m)^` over `61 0A A9` reported the stray continuation
+     * byte the jump had landed on. A new act that moves `start` goes ABOVE
+     * this block. The jump needs no test of its own: it reads one byte behind
+     * `start` and never moves it back. Sabotage S5294. */
+    {
+        char sbnd[256];
+        /* Initialised because the short-circuit below can leave
+         * `pcrec_enc_start_guard` — its only writer — uncalled. */
+        bool trunc = false;
+        if (pcrec_startgate_needed(cx) &&
+            pcrec_enc_start_guard(pcrec_enc_by_id(cx->opt->encoding),
+                                  sbnd, sizeof sbnd, "start", "subject",
+                                  "subject_length", &trunc)) {
+            pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+            pcrec_sb_puts(c,
+                "        /* [K50] A match may begin only at a character\n"
+                "         * boundary of this artifact's encoding. The first\n"
+                "         * iteration is the caller's own start position and\n"
+                "         * is skipped only at offset 0 (the [K73] line\n"
+                "         * below); every later one is a position this loop\n"
+                "         * invented. */\n");
+            pcrec_sb_cmt_close(c);
+            pcrec_sb_printf(c,
+                "        if (start > search_from && !(%s)) continue;\n", sbnd);
+            /* [K73] ...unless the caller's position is offset 0, which is
+             * never refused and is skipped here when it is not a start. It
+             * SKIPs `start` rather than seeking `search_from`, because the
+             * `\G` dispatch below compares `start` against `search_from`. */
+            pcrec_emit_start_zero(cx, c, "        ", "start", "subject",
+                                  "subject_length", PCREC_START0_SKIP);
+        } else if (trunc)
+            pcrec_ctx_fail(cx, 0,
+                     "internal error: this encoding's character-start guard "
+                     "does not fit the emitter's buffer");
+    }
+
     pcrec_sb_puts(c, "        size_t scan_position = start;\n"
                "        size_t last_accept_position = (size_t)-1;\n");
 
@@ -18609,7 +18698,9 @@ void pcrec_emit_prologue(Ctx *cx, const GenNames *g, int ncaps,
         pcrec_sb_stamp_str(c, g->upper, "TARGETS", pcrec_memfn_targets_stamp(cx));
     pcrec_emit_target_guard(cx, c);
     if (cx->opt->header_name) {
-        pcrec_sb_printf(c, "#include \"%s\"\n", cx->opt->header_name);
+        pcrec_sb_puts(c, "#include \"");
+        pcrec_sb_verbatim(c, cx->opt->header_name);
+        pcrec_sb_puts(c, "\"\n");
         /* [EMIT-ENTRIES] the header declares the exported entries; a kept
          * STATIC one is forward-declared here, in the `.c` only (nothing
          * under the default request). */
@@ -18757,6 +18848,23 @@ void pcrec_emit_main(Ctx *cx, const GenNames *g)
         "}\n", g->upper, g->searchfn);
 }
 
+/* K233 Holds `<PREFIX>_DFA_TABLE` to the scan's transition tables in the text:
+ * the encodings the two scan-table writers recorded must fold to the stamped
+ * value. The priming walk's table is not the scan's and is not recorded.
+ * The stamp precedes the tables, so it is a selection read ahead of them; a
+ * new walk whose tables that selection does not know is refused here, in
+ * every build, instead of shipping a stamp that denies them. A compound's
+ * shell writes no machine and stamps "compound". */
+static void dfa_table_stamp_check(Ctx *cx)
+{
+    static const char *const form[] = { "none", "premultiplied", "indexed", "mixed" };
+    const char *wrote = form[cx->job->dfa_tr_written], *said = cx->job->dfa_table_said;
+    if (cx->job->comp_shell || !said) return;   /* `said` is NULL: no DFA scan */
+    if (strcmp(wrote, said))
+        pcrec_ctx_fail(cx, 0, "internal error: the DFA_TABLE stamp says \"%s\" and the "
+                       "scan's transition tables were written \"%s\"", said, wrote);
+}
+
 /* The artifact's end, both engines, after `rx_info`: the CPU target region's
  * close (src/gen/memfn_targets.c; nothing for the portable target or on a
  * part), then the `--emit-main` driver, which is shared file text outside
@@ -18764,6 +18872,7 @@ void pcrec_emit_main(Ctx *cx, const GenNames *g)
  * the region in `pcrec_emit_prologue` closes it here. */
 void pcrec_emit_artifact_end(Ctx *cx, const GenNames *g)
 {
+    dfa_table_stamp_check(cx);
     pcrec_emit_target_close(cx, &cx->job->csb);
     if (pcrec_entry_emitted(cx, PCREC_ENTRY_MAIN))
         pcrec_emit_main(cx, g);
@@ -18962,7 +19071,8 @@ void pcrec_emit_dfa_scan_stamps(Ctx *cx, StrBuf *c, const char *upper)
     if (cx->job->comp_shell) pcrec_sb_puts(c, "compound");
     else                     dfa_prefilter_offsets(cx, c);
     pcrec_sb_puts(c, "\"\n");
-    pcrec_sb_stamp_str(c, upper, "DFA_TABLE", dfa_table_name(cx));
+    cx->job->dfa_table_said = dfa_table_name(cx);
+    pcrec_sb_stamp_str(c, upper, "DFA_TABLE", cx->job->dfa_table_said);
     /* [CC-DIFF] Beside `_DFA_TABLE` because it is about the same tables:
      * that one names their ENCODING, this one says how many of them the
      * uniform fold removed. A `"premultiplied"` artifact reading 2 here

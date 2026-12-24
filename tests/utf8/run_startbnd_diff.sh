@@ -23,8 +23,13 @@
 #       K50's actual wrong-answer fix and it has no flag, so it is checked
 #       against the reference answer rather than against the other arm.
 #
+#   §7  every act that MOVES a match start keeps it on a character start and at
+#       or after the caller's: one witness per row `--list-axes` lists and per row
+#       of a short hand list (the rows it does not list), over every short text from every position, under the three guard
+#       settings (start_moves.py; K242 and K245 are what it was built on).
+#
 # §1-§3 are the driver's job and its own header explains why the boundary
-# predicate is recomputed there rather than read off an artifact. §4 and §5
+# predicate is recomputed there rather than read off an artifact. §4 to §7
 # are this script's.
 #
 # Usage: bash tests/utf8/run_startbnd_diff.sh
@@ -537,6 +542,29 @@ check_permissive ahead-bnd0   '(?!.)'  lookaround CEB1CEB2 0 '(4,4)'
 check_permissive behind-mid3  '(?<!.)' lookaround CEB1CEB2 3 '(3,3)'
 
 [ "$perm_ok" -eq 1 ] && ok "§6 utf8_design.md §2.6.1.1's ruled permissive table is retained VERBATIM on the -fno-startpos-guard arm: 6 cells, including both mid-character rows the guard's default arm now refuses"
+
+# ---------------------------------------------------------------------------
+# §7  THE ACTS THAT MOVE A START ([K242], [K245]; start_moves.py's header).
+# Without a libpcre2 to link, its libpcre2 rule alone is dropped, and said.
+# ---------------------------------------------------------------------------
+. "$ROOT_DIR/tests/lib/timeout_bin.sh"
+. "$ROOT_DIR/tests/lib/resolve_pcre2.sh"
+. "$ROOT_DIR/tests/lib/procs_default.sh"
+export PROCS_DEFAULT
+if [ "$PCRE2_AVAILABLE" = 1 ]; then
+    moves_oracle="--libs=${PCRE2_CFLAGS:-} $PCRE2_LIBS"
+else
+    moves_oracle="--no-oracle"
+    echo "SKIP: §7's libpcre2 rule (no libpcre2-8 to link); its other five are asked"
+fi
+mkdir -p "$WORKDIR/moves"
+if "$TIMEOUT_BIN" 1200 python3 -I "$SCRIPT_DIR/start_moves.py" --pcrec "$PCREC" \
+        --cc "$CC" "$moves_oracle" "$WORKDIR/moves" > "$WORKDIR/moves.log" 2>&1; then
+    ok "§7 $(tail -1 "$WORKDIR/moves.log")"
+else
+    head -40 "$WORKDIR/moves.log" >&2
+    bad "§7 an act that moves a match start breaks match_api.md §9.5, or a row lost its witness: $(tail -1 "$WORKDIR/moves.log")"
+fi
 
 # The matrix scrapes these two lines by name (tests/mech/run_sabotage_matrix.sh's
 # `startbnd` arm), so they are spelled the way every other suite in the tree

@@ -12,9 +12,9 @@
 # RX_ENGINE "dfa" today; under the plant it is "vm".
 SAB_ID='S3684-engine-answer-splice-row-dropped'
 SAB_FILE='src/opt/select_engine.c'
-SAB_SUITES='startset codegen recursion rxtsource'
+SAB_SUITES='startset recursion rxtsource'
 SAB_DESC='engine_answer_rows'"'"' splice row answers the call'"'"'s registry stamp (VM_ONLY) instead of ANY, so a spliced subroutine call forces the VM'
-SAB_DOC_FIGURE='checkers.md §2.4 (the splice plant). Hand-checked at lane gfu1: --no-captures '"'"'(a)(?1)'"'"' RX_ENGINE dfa -> vm. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3684'
+SAB_DOC_FIGURE='MEASURED 2026-12-23: recdiff 1fail/10pass alone sees it (startset, rxtsource, codegen 0fail; codegen is off the row). checkers.md §2.4 (the splice plant). Hand-checked at lane gfu1: --no-captures '"'"'(a)(?1)'"'"' RX_ENGINE dfa -> vm. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3684'
 SAB_REACH='"$PCREC" -p rx --features all --no-captures -o "$REACH_TMP/o.c" --pattern "(a)(?1)" && grep -qF "#define RX_ENGINE \"dfa\"" "$REACH_TMP/o.c" && echo REACH-SPLICE-DFA'
 SAB_REACH_EXPECT='REACH-SPLICE-DFA'
 SAB_EXPECT='DETECTED'

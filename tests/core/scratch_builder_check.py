@@ -63,7 +63,7 @@ checks"), on the same noise-stripped text, each with fixtures that must FAIL:
   L4         a `pcrec_scope_*` result is stored only in a plain local (never
              through `->` or `.` into a longer-lived struct), and no
              `pcrec_scope_` call sits under src/parse/ outside SCOPE_PARSE_ALLOW
-             (one row, unit F6's `uprops_produce`);
+             (unit F6's `uprops_produce`, K226's `reach_search`);
   D-7        in src/core/arena.c and sb.c every `pcrec_ctx_nomem(`/
              `pcrec_ctx_fail(` takes `pcrec_err_chan(` as its Ctx, and no
              arena.c function calls `pcrec_arena_alloc` (the test link wraps
@@ -124,16 +124,15 @@ ALLOW = [
     ("src/opt/dfamemo.c", "pcrec_build_min_dfa", "heap", "the restored machine's state array, attached to the Job's Dfa before any further allocation (dfa_copy)"),
     # -- hand-freed temporaries never live across a refusal --------------
     ("src/opt/scanedge.c", "pcrec_scanedge_dfa", "heap", "ten temporaries freed on every exit; the only refusals while live are their own allocation failures, which free them first (coding.md 1.6)"),
-    # -- outside a compile: no Ctx, so no longjmp can strand anything ------
-    ("src/core/compile.c", "pcrec_subst_compile", "arena", "the subst compile: a detached arena, freed on return, no Ctx"),
+    # -- outside a compile: no Ctx, so the one longjmp is the arena's own landing (`pcrec_arena_run`, K226) ------
+    ("src/core/compile.c", "pcrec_subst_compile", "arena", "the subst compile: no Ctx, allocated from under a landing, freed on return"),
     ("src/gen/emit_subst.c", "support_unit", "strbuf", "the subst support unit: no Ctx"),
     ("src/gen/emit_subst.c", "pcrec_emit_subst", "strbuf", "the subst emitter: no Ctx"),
-    ("src/gen/emit_subst.c", "pcrec_emit_subst", "arena", "the subst emitter: a detached arena, no Ctx"),
     ("src/parse/ks_analysis.c", "analysis_write_canonical", "strbuf", "a knowledge-module view writer: no Ctx, errors by return"),
     ("src/parse/ks_analysis.c", "analysis_write_decoded", "strbuf", "a knowledge-module view writer: no Ctx, errors by return"),
-    ("src/parse/rxt_source.c", "*", "strbuf", "the .rxt source reader: its own arena has no Ctx, errors by return (rxt_fail), no longjmp"),
-    ("src/parse/rxt_source.c", "*", "arena", "the .rxt source reader's fragment set (RxtFrags): no Ctx, no longjmp; freed with the source that owns it"),
-    ("src/parse/rxt_source.c", "*", "heap", "the .rxt source reader: no Ctx, no longjmp; frees its own"),
+    ("src/parse/rxt_source.c", "*", "strbuf", "the .rxt source reader: errors by return (rxt_fail); none is live across an allocation on the source's arena"),
+    ("src/parse/rxt_source.c", "*", "arena", "the .rxt source reader's fragment set (RxtFrags): no Ctx, allocated from under a landing; freed with the source that owns it"),
+    ("src/parse/rxt_source.c", "*", "heap", "the .rxt source reader: no Ctx; each block is a source's or the closure's by the next allocation, and freed with it"),
     # -- not a builder -----------------------------------------------------
     ("src/gen/emit_compound.c", "part_splice", "strbuf", "a non-owning VIEW of a finished text for pcrec_sb_splice: never grown or freed"),
 ]
@@ -385,11 +384,13 @@ def job_fields(root):
 #   - a CHAN_CALL whose channel argument starts on the line after the one after the call's `(`.
 # What it does see: a store `x->f = [cast] pcrec_scope_*(` and a handle copy `x->f = NAME;` for a `Scope NAME` of the file.
 # [ARENA-SCOPES] L4: the src/parse functions allowed to use a scope
-# (file, function, reason). The one row is S29 `uprops_produce` (unit F6, r103 C20): a scope opened and closed inside the
+# (file, function, reason). The first row is S29 `uprops_produce` (unit F6, r103 C20): a scope opened and closed inside the
 # parse, on the attempt arena, whose child holds the transient \p decode; no AST payload can capture it (D70 not met)
 SCOPE_PARSE_ALLOW = [
     ("src/parse/mod_uprops.c", "uprops_produce",
      "S29: the transient \\p decode lives in a scope child, closed before the function returns (the compile arena costs +29% peak at 4,000 \\p{L}, refused)"),
+    ("src/parse/rxt_source.c", "reach_search",
+     "the trust graph's search: three tables closed before it returns; what it answers is the graph's edges, never its tables"),
 ]
 SCOPE_CALL = re.compile(r"\bpcrec_scope_\w+\s*\(")
 SCOPE_STORE = re.compile(r"(->|\.)\s*\w+(\s*\[[^]]*\])?\s*=\s*(\(\s*[\w\s*]+\)\s*)?pcrec_scope_\w+\s*\(")

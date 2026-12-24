@@ -15,7 +15,11 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP="tests/core/alloc_check.c|if \\(mm_n\\) _exit\\(6\\);|1"
 SAB_COUNT=1
 SAB_BEFORE='                FIT_TRACE(&cx, fit_rung_of(FIT_PROPAGATE)->name, 0, "fb-nomem");
+                broke_say(emit_in, labels & FIT_L_NOMEM ? PCREC_BROKE_NOMEM
+                                                        : PCREC_BROKE_INTERNAL);
                 job_cleanup(&cx);
                 pcrec_dfa_memo_free(&dmemo);'
 SAB_AFTER='                FIT_TRACE(&cx, fit_rung_of(FIT_PROPAGATE)->name, 0, "fb-nomem");
+                broke_say(emit_in, labels & FIT_L_NOMEM ? PCREC_BROKE_NOMEM
+                                                        : PCREC_BROKE_INTERNAL);
                 job_cleanup(&cx);   /* SABOTAGE S3603: the memo is not freed */'

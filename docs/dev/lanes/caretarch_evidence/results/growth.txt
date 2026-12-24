@@ -1,0 +1,30 @@
+== (?<=key=)[a-z]+[^#]*d(?:$|^)   unit 6b65793d616220 suffix -
+all n 4095 matches 0 before 544 after 520
+all n 16380 matches 0 before 1696 after 1672
+all n 65534 matches 0 before 6304 after 6280
+match n 16384 before 137 after 108
+match n 65536 before 137 after 108
+== (?<=key=)[a-z]+[^#]*d(?:$|^)   unit 6b65793d616220 suffix 6423
+all n 4097 matches 0 before 47947206 after 33496
+all n 16382 matches 0 before 766726218 after 132928
+all n 65536 matches 0 before 12271155298 after 530768
+match n 16384 before 137 after 108
+match n 65536 before 137 after 108
+== (?m)^a[^q]*q$   unit 610a suffix 7178
+all n 4098 matches 0 before 33716880 after 49516
+all n 16386 matches 0 before 537520163 after 196972
+all n 65538 matches 0 before 8592531570 after 786796
+match n 16384 before 1701 after 88
+match n 65536 before 6309 after 88
+== (?:^|b)[a-c]+\d   unit 62 suffix -
+all n 4096 matches 0 before 67182687 after 32852
+all n 16384 matches 0 before 1074036945 after 131156
+all n 65536 matches 0 before 17181050306 after 524372
+match n 16384 before 327782 after 103
+match n 65536 before 1310822 after 103
+== (?:^|x)[a-z]+\d   unit 78 suffix -
+all n 4096 matches 0 before 67182688 after 61523
+all n 16384 matches 0 before 1074036894 after 245843
+all n 65536 matches 0 before 17181049901 after 983123
+match n 16384 before 1073905831 after 213075
+match n 65536 before 17180525759 after 852051

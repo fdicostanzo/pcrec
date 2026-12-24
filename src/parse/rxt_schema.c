@@ -135,7 +135,7 @@ RxtSchemaScope pcrec_rxt_schema_group_scope(RxtSchemaScope opener_scope)
 /* ---- column renderings ------------------------------------------------
  *
  * Shared by the dump AND by every diagnostic that names a scope, so a
- * refusal ("'%s' is not a %s directive") and `--list-schema`'s own `scope`
+ * refusal ("'%s' is not a(n) %s directive") and `--list-schema`'s own `scope`
  * column cannot drift into two vocabularies for one thing. */
 
 /* The scope's name column ("file"/"block"/...), shared by every diagnostic and
@@ -171,6 +171,7 @@ const char *pcrec_rxt_value_name(RxtValueShape v)
         case RXT_VAL_CASE:      return "case";
         case RXT_VAL_QUALIFIED: return "qualified-line";
         case RXT_VAL_RAW:       return "raw";
+        case RXT_VAL_OPT_INT:   return "optional-int";
     }
     return "?";
 }

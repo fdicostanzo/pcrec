@@ -178,7 +178,9 @@ run_battery() {
             test)
                 # ARTSIZE_COMMIT=1: the full battery is main's deliberate run, the one that updates the committed
                 # docs/dev/artifact_size_log.tsv (lane wtclean, 2026-11-25; ordinary runs write the temp root).
-                ARTSIZE_COMMIT=1 make -k -j"$TEST_MAKE_J" PROCS="$TEST_PROCS" test > "$slog" 2>&1
+                # ENC_MAX_BLOCKS=0: test-encoding-checks' §8.5 differential over the whole corpus, not `make test`'s
+                # 250-block slice (docs/testing.md "The encoding seam's checks").
+                ARTSIZE_COMMIT=1 ENC_MAX_BLOCKS=0 make -k -j"$TEST_MAKE_J" PROCS="$TEST_PROCS" test > "$slog" 2>&1
                 ;;
             strict)
                 make strict > "$slog" 2>&1

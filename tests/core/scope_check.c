@@ -220,6 +220,7 @@ static int fx_absorbed, fx_bottom_hit;
 static char *volatile fx_above;
 static Scope fx_outer;
 static const pcrec_options fx_opt_a, fx_opt_b;
+static void fx_decline_body(void *cx) { pcrec_frame_decline(cx); }
 
 /* The bytes the arena holds in blocks. */
 static size_t held(const Arena *a)
@@ -275,13 +276,15 @@ static void frame_rules(void)
         fx.opt = &fx_opt_b;
         fx.build_site = "inner-site";
         fx_job.pf.quiet = 3;
-        pcrec_frame_decline(&fx);
+        (void)pcrec_arena_run(&fx.arena, fx_decline_body, &fx);
     }
     pcrec_frame_land(&fx, &fx_f);
     pcrec_frame_pop(&fx, &fx_f);
     expect(fx.opt == &fx_opt_a && fx.build_site && strcmp(fx.build_site, "outer-site") == 0 &&
            fx_job.pf.quiet == 0,
            "frame (4): a decline landing restores Ctx.opt, the build site and the facts' quiet depth");
+    expect(!fx.arena.land,
+           "frame (4): a decline raised inside pcrec_arena_run leaves no landing on the arena");
     expect(fx.arena.head == mblk && mblk->used == mused && held(&fx.arena) == mheld,
            "frame (4): a decline landing releases the arena above its mark (blocks freed, the mark's block cut back)");
     if (pcrec_arena_poison)

@@ -120,6 +120,9 @@
 #                   (default: gcc)
 #   MECH_SCRATCH    scratch root for tree copies (default: a mktemp dir under
 #                   $TMPDIR, or /tmp)
+#   MECH_ARM_WALL   seconds one suite arm may run (default 3600)
+#   MECH_CLEAN_WAIT seconds a row waits for another row's clean run of its arm
+#                   (default MECH_ARM_WALL + 600)
 #   KEEP=1          do not delete scratch trees on exit (prints their paths)
 #   JOBS            parallel make jobs per tree build (default: tests/lib/
 #                   procs_default.sh's count — [CORPUS-PCAP], the box's own
@@ -216,6 +219,9 @@
 #     `anchdiff` is the only instrument in the tree that can be red for it, so
 #     folding it into `harness` or `codegen` would report it as a sabotage of
 #     something else — or, worse, as no sabotage at all.
+#   matchhere                       — added 2026-12-23 (K243);
+#     tests/anchored/run_match_here.sh's generated splits, `anchdiff`'s
+#     sibling for the match-here forms that one does not read.
 #   sizeterm  resource              — added 2026-08-29 ([ART-SIZE] STEP 2);
 #     `sizeterm` runs tests/codegen/run_size_term.sh and `resource`
 #     tests/resource/run_resource_tests.sh. Registered BEFORE the three rows
@@ -320,9 +326,8 @@
 #     standing-red on main for two weeks (D118, 2026-09-21, until
 #     enctriage's fix) with nothing to notice, and every row naming
 #     `encoding` scored DETECTED regardless of its own plant for that
-#     whole window. `ENCODING_BASELINE_FAIL` (computed once per matrix run,
-#     see its own header above the `CLEAN_TREE` block) is subtracted from
-#     each row's own count before `score_arm` ever sees it.
+#     whole window. Every arm is now held to the clean tree (K225,
+#     `clean_verdict`), this one by no rule of its own (r314 F9).
 #   pc4 — added 2026-09-09 (mechreach triage of S-U11). Builds
 #     tests/registry/pc4_check.c ALONE (no pattern-space sweep, no gcc
 #     fan-out — the full run_pc4.sh differential is deliberately still
@@ -682,6 +687,10 @@
 #     scripts/tests/trace_diff.py.test (pure python). Its own arm because both
 #     are facts about the sweep TOOLING, which no compiler suite reads: a row
 #     here scores `corpus:0fail` by design. Registered before its rows.
+#   precommit — runs scripts/tests/pre_commit_gates.test: commits through the
+#     sabotaged tree's own pre-commit hook in a throwaway repository (K241).
+#     Its own arm because no compiler suite runs a hook. Registered before
+#     S5330-S5333.
 #   candoracle — added 2026-10-07 ([START-TABLE] C2, lane stc2); runs
 #     tests/codegen/run_cand_oracle.sh: builds the sabotaged tree's sources
 #     with -DPCREC_CAND_TRACE into the row's work dir (twice until C5, old
@@ -719,6 +728,11 @@
 #     agrees on every case. Needs no baseline and no harness run (~15 s).
 #     Verdict: the script's `checks passed:`/`checks failed:` trailer.
 #     Registered before S1026.
+#   ctextascii — added 2026-12-23 (K225, lane armbase); runs
+#     tests/codegen/run_ctext_ascii.sh (emitted text is pure ASCII, escaped,
+#     and compiles). Its own arm because `codegen` runs run_codegen_tests.sh
+#     alone: S1620-S1622 named `codegen` and this script never ran for them.
+#     Verdict: the script's `checks passed:`/`checks failed:` summary.
 #   axesreg — added 2026-12-04 (lane armfix, r165 R-8); runs
 #     tests/registry/axes_registry_check.sh from the SABOTAGED tree (its
 #     build/pcrec and build/pcrec-harness): the `--list-axes` dump against
@@ -845,6 +859,12 @@ set -u
 # heaviest measured row (S896, 1086 s per units.tsv); override with MECH_ARM_WALL. The per-PR
 # census scripts/check_matrix_arm_bounds.py fails a new unbounded arm.
 ARMT=("$TIMEOUT_BIN" "${MECH_ARM_WALL:-3600}")
+# How long a row waits for another row's clean run of the same arm (clean_baseline).
+CLEAN_WAIT="${MECH_CLEAN_WAIT:-$((${MECH_ARM_WALL:-3600} + 600))}"
+# Every arm runs in a sabotage-matrix tree. A check of the TREE'S OWN TEXT (the sabotage
+# table's anchors, a hash of a source region) is red for any plant whatever it does, so
+# it stands aside where this is set and the tree has no .git (K225, r314 F5; S5181, S5251).
+export MECH_PLANT_TREE=1
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # [MECH-REACHONLY] MECH_SAB_DIR: the definitions directory; set only by the self-tests (reach_only_selftest.sh, nocompile_selftest.sh).
@@ -1164,38 +1184,12 @@ fi
 # tree the run BEGAN on, which is the honest half of a run that is already
 # unsound.
 #
-# LAZY: built only when some SELECTED row actually declares a reach field, so
-# a run of rows that declare none is byte-for-byte the run it was before this
-# mechanism existed.
+# BUILT IN EVERY MODE BUT VALIDATE_ONLY (K225): an arm that a plant turns red is
+# run on this tree before the red counts (clean_verdict below), so any row may
+# ask for it.
 CLEAN_TREE=""
-needs_clean=0
-# needs_enc_baseline: does some SELECTED row's SAB_SUITES include `encoding`?
-# See "THE encoding ARM'S CLEAN-TREE BASELINE" below (chkgaps, 2026-09-25,
-# docs/dev/lanes/enctriage_report.md finding 4) for why that arm alone needs
-# one: run_encoding_checks.sh is opt-in, rides no TEST_SECTIONS entry, and
-# went standing-red on main between D118 (2026-09-21) and this lane's fix
-# with nothing to notice — a sabotage scored on ABSOLUTE `checks failed`
-# reads DETECTED whatever the plant does the moment the clean tree is
-# already red, which is precisely the shape S229/S-U8 hit.
-needs_enc_baseline=0
-[ "$VALIDATE_ONLY" = "1" ] && needs_clean=-1
-for f in "${sab_files[@]}"; do
-    [ "$needs_clean" -eq -1 ] && break
-    if ( SAB_REACH=""; SAB_REACH_POP=""
-         # shellcheck disable=SC1090
-         source "$f" >/dev/null 2>&1
-         [ -n "${SAB_REACH}${SAB_REACH_POP//[[:space:]]/}" ] ); then
-        needs_clean=1
-    fi
-    if [ "$REACH_ONLY" != "1" ] && ( SAB_SUITES=""
-         # shellcheck disable=SC1090
-         source "$f" >/dev/null 2>&1
-         case " $SAB_SUITES " in (*" encoding "*) exit 0 ;; (*) exit 1 ;; esac ); then
-        needs_clean=1
-        needs_enc_baseline=1
-    fi
-    [ "$needs_clean" -eq 1 ] && [ "$needs_enc_baseline" -eq 1 ] && break
-done
+needs_clean=1
+[ "$VALIDATE_ONLY" = "1" ] && needs_clean=0
 CLEAN_REUSED=0
 if [ "$needs_clean" -eq 1 ]; then
     CLEAN_TREE="$MECH_SCRATCH/_clean/tree"
@@ -1205,10 +1199,12 @@ if [ "$needs_clean" -eq 1 ]; then
     # this run is measuring plus a usable binary -- a stamp naming a different
     # SHA, or a tree whose build/pcrec is gone, rebuilds from scratch. Only
     # reachable when the CALLER supplied MECH_SCRATCH; a mktemp'd root is
-    # fresh by construction and takes the build every time.
+    # fresh by construction and takes the build every time. The stamp also names
+    # what a cached clean run was measured under: another CC or wall measures again.
+    clean_stamp="$SHA CC=$CC wall=${ARMT[1]} g2pwall=${MECH_G2P_REC_WALL:-}"
     if [ "$MADE_SCRATCH" != "1" ] \
        && [ -x "$CLEAN_TREE/build/pcrec" ] \
-       && [ "$(cat "$MECH_SCRATCH/_clean/SHA" 2>/dev/null || true)" = "$SHA" ]; then
+       && [ "$(cat "$MECH_SCRATCH/_clean/SHA" 2>/dev/null || true)" = "$clean_stamp" ]; then
         CLEAN_REUSED=1
         echo "reach reference: REUSING the clean tree already built at $SHA ($CLEAN_TREE)"
         echo
@@ -1234,7 +1230,7 @@ if [ "$needs_clean" -eq 1 ] && [ "$CLEAN_REUSED" -eq 0 ]; then
     # THE STAMP IS WRITTEN ONLY AFTER A SUCCESSFUL BUILD, so a run killed
     # mid-build leaves no stamp and the next run rebuilds rather than reusing
     # half a tree.
-    printf '%s\n' "$SHA" > "$MECH_SCRATCH/_clean/SHA"
+    printf '%s\n' "$clean_stamp" > "$MECH_SCRATCH/_clean/SHA"
     echo "reach reference: clean tree built at $SHA ($CLEAN_TREE)"
     echo
 fi
@@ -1275,55 +1271,156 @@ for f in "${sab_files[@]}"; do
     fi
 done
 
-# ---- THE `encoding` ARM'S CLEAN-TREE BASELINE (chkgaps, 2026-09-25) -------
+# ---- THE CLEAN TREE AS EVERY ARM'S CONTROL (K225; K171, chkgaps before it) --
 #
-# docs/dev/lanes/enctriage_report.md finding 4: the `encoding` arm
-# (tests/codegen/run_encoding_checks.sh) scored a sabotaged row's ABSOLUTE
-# `checks failed` count with no reference to what the SAME script reads on a
-# CLEAN tree. That script is opt-in (rides no `TEST_SECTIONS` entry), so a
-# standing red on main between two ordinary landings goes unnoticed by
-# anything else in the tree and every row naming `encoding` in its
-# `SAB_SUITES` reads DETECTED whatever its own plant did -- S229 and S-U8
-# both did, from D118 (2026-09-21) until enctriage's fix. This makes the
-# comparison the control it should have been from the start: a sabotage is
-# DETECTED on this arm only if it ADDS a failure the clean tree does not
-# already have.
+# A plant's red is a detection only where the clean tree, unpacked the same way,
+# passes. The arms used to score an ABSOLUTE failure count, so an arm that was
+# red on every plant tree (`codegen`, 2026-11-24 to 2026-12-23) read DETECTED
+# whatever the plant did. Now `score_arm` asks `clean_verdict` about every
+# failing arm, and `clean_verdict` runs THE SAME ARM (`run_arm`) on the clean
+# tree. Nothing extra runs for an arm the plant leaves green.
 #
-# COMPUTED ONCE (like CLEAN_TREE itself), never per row: the baseline is a
-# property of the COMMIT, not of any one sabotage, and re-running the whole
-# script per row would pay its cost N times for a number that cannot move
-# within one invocation of this matrix (D45's "commit before you start,
-# commit nothing during the run" rule, restated for THIS control the way it
-# already governs CLEAN_TREE above). Cached to a file keyed by nothing but
-# CLEAN_TREE's own presence -- CLEAN_TREE is itself SHA-keyed (the reuse
-# check just above), so a stale baseline can only survive alongside a tree
-# it was genuinely measured against.
-ENCODING_BASELINE_FAIL=""
-if [ "$needs_enc_baseline" -eq 1 ]; then
-    ENC_BASELINE_CACHE="$MECH_SCRATCH/_clean/encoding_baseline_fail.txt"
-    if [ "$CLEAN_REUSED" -eq 1 ] && [ -s "$ENC_BASELINE_CACHE" ]; then
-        ENCODING_BASELINE_FAIL="$(cat "$ENC_BASELINE_CACHE")"
-        echo "encoding baseline: REUSING $ENCODING_BASELINE_FAIL failure(s) already measured on the clean tree"
-    else
-        PCREC="$CLEAN_TREE/build/pcrec" CC="$CC" \
-            bash "$CLEAN_TREE/tests/codegen/run_encoding_checks.sh" \
-            > "$MECH_SCRATCH/_clean/encoding_baseline.log" 2>&1
-        ENCODING_BASELINE_FAIL="$(grep -m1 '^checks failed:' "$MECH_SCRATCH/_clean/encoding_baseline.log" | grep -oE '[0-9]+')"
-        # An unscrapeable baseline (the script crashed, or its own output
-        # shape moved) must NOT read as zero -- that would be exactly the
-        # "missing count defaults to a verdict" failure score_arm's own
-        # header already names, one level up: a baseline that cannot be
-        # measured makes every encoding-arm row for this run UNMEASURABLE,
-        # never silently permissive.
-        if ! [ "${ENCODING_BASELINE_FAIL:-}" -ge 0 ] 2>/dev/null; then
-            echo "FATAL: could not scrape a clean-tree 'checks failed:' count for the encoding baseline (see $MECH_SCRATCH/_clean/encoding_baseline.log) -- the encoding arm cannot be scored without one" >&2
-            exit 2
+# `clean_baseline KEY CMD...` is the one home of a clean-tree run: CMD once per
+# matrix run per KEY, its output in $MECH_SCRATCH/_clean/baseline/KEY.log (the
+# printed path), its wall in KEY.log.done. The _clean directory is stamped with
+# the commit and wiped on a mismatch (above), so a reused log was measured on the
+# tree it is compared with. Rows may run concurrently (PROCS>1): one measures, the
+# rest wait. The lock is a hard link to a file holding the holder's pid, so it is
+# never seen without one; locks are numbered and never removed, and a waiter that
+# finds holder N dead tries for lock N+1. rc 1, with the reason printed instead of
+# a path: the lock, the log or the mark cannot be written, or the holder still
+# runs after CLEAN_WAIT seconds.
+clean_baseline() {
+    local key="$1" dir log me holder n=0 t0=$SECONDS
+    shift
+    dir="$MECH_SCRATCH/_clean/baseline"
+    log="$dir/$key.log"
+    { mkdir -p "$dir" && me="$(mktemp "$dir/pid.XXXXXX")" &&
+        sh -c 'echo "$PPID" > "$1"' sh "$me"; } 2>/dev/null || { echo "no-lock-file"; return 1; }
+    while [ ! -e "$log.done" ]; do
+        if ln "$me" "$log.lock.$n" 2>/dev/null; then
+            [ ! -e "$log.done" ] || break     # the dead holder had finished
+            { : > "$log"; } 2>/dev/null || { echo "log-not-writable"; return 1; }
+            t0=$SECONDS
+            "$@" > "$log" 2>&1
+            { printf '%d\n' "$((SECONDS - t0))" > "$log.wall.$n" && mv "$log.wall.$n" "$log.done"; } 2>/dev/null ||
+                { echo "mark-not-writable"; return 1; }
+        elif ! holder="$(cat "$log.lock.$n" 2>/dev/null)"; then
+            echo "no-lock"; return 1
+        elif ! kill -0 "$holder" 2>/dev/null; then
+            n=$((n + 1))
+        elif [ $((SECONDS - t0)) -ge "$CLEAN_WAIT" ]; then
+            echo "waited-$((SECONDS - t0))s-for-pid-$holder"; return 1
+        else
+            sleep 0.5
         fi
-        printf '%s\n' "$ENCODING_BASELINE_FAIL" > "$ENC_BASELINE_CACHE"
-        echo "encoding baseline: $ENCODING_BASELINE_FAIL failure(s) measured on the clean tree ($CLEAN_TREE)"
+    done
+    printf '%s\n' "$log"
+}
+
+# clean_key: the current arm's KEY. `harness` runs what its row asks for, so its
+# target and flags are part of it.
+clean_key() {
+    if [ "$suite" = harness ]; then
+        printf 'arm-harness-%s' "$(printf '%s|%s' "$SAB_HARNESS_TARGET" \
+            "${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" | cksum | tr -c '0-9\n' '-')"
+    else
+        printf 'arm-%s' "$suite"
     fi
-    echo
-fi
+}
+
+# clean_arm_run: the current row's arm `$suite` on the CLEAN tree, by the same
+# run_arm that ran it on the plant. score_arm, seeing CLEAN_RUN, writes one
+# `arm<TAB>NAME<TAB>COUNT` record instead of scoring. Behind the records: the whole
+# log for `harness` (its case keys are compared), else a red arm's first FAIL lines.
+# The arm's own logs go to a directory of this run's own, _clean/arm/SUITE.XXXXXX.
+clean_arm_run() (
+    CLEAN_RUN=1
+    tree="$CLEAN_TREE"
+    pcrec="$tree/build/pcrec"
+    lib="$tree/build/libpcrec.a"
+    mkdir -p "$MECH_SCRATCH/_clean/arm"
+    work="$(mktemp -d "$MECH_SCRATCH/_clean/arm/$suite.XXXXXX")" || exit 1
+    run_arm
+    if [ "$suite" = harness ]; then
+        cat "$work/harness.log"
+    else
+        grep -hE '^[[:space:]]*FAIL' "$work"/*.log | head -5
+    fi
+)
+
+# clean_verdict NAME LOG COUNT: what the COUNT failures of the plant's arm mean,
+# as one line `WORD NOTE`:
+#   new NOTE   the clean tree does not fail so: a detection
+#   base NOTE  the clean tree fails all the same ones: this arm saw nothing
+#   red NOTE   the clean tree fails this arm: it measured nothing
+#   err NOTE   the clean run gave no count: nothing can be said
+# Two rules: `harness`, a corpus arm whose standing reds are known failures,
+# compares case keys; every other arm's clean count must be 0.
+clean_verdict() {
+    local name="$1" log="$2" blog cf t0=$SECONDS rc=0
+    blog="$(clean_baseline "$(clean_key)" clean_arm_run)" || rc=1
+    # the row's own seconds leave this out (run_one_timed)
+    [ -z "${row_spent:-}" ] || echo "$((SECONDS - t0))" >> "$row_spent"
+    if [ "$rc" -ne 0 ]; then
+        echo "err (clean-tree:$blog)"
+        return 0
+    fi
+    cf="$(awk -F'\t' -v n="$name" '$1 == "arm" && $2 == n { c = $3 } END { print c }' "$blog")"
+    if ! [ "$cf" -ge 0 ] 2>/dev/null; then
+        echo "err (clean-tree:no-count)"
+    elif [ "$suite" = harness ] && ! grep -qE '^cases (passed|failed): [1-9]' "$blog"; then
+        echo "err (clean-tree:no-case-ran)"
+    elif [ "$cf" -eq 0 ]; then
+        echo "new"
+    elif [ "$suite" = harness ]; then
+        harness_new_fails "$log" "$tree" "$blog" "$CLEAN_TREE"
+    else
+        echo "red (clean-tree-red:$cf)"
+    fi
+}
+
+# ---- THE `harness` ARM'S FINER COMPARISON ([K171]) --------------------------
+#
+# On a clean tree that fails some cases, a detection is a failing CASE KEY
+# (`file:line`, or `file:lost` for a worker that left no summary) the clean run
+# of the row's WHOLE TARGET does not have. A count difference would let a plant
+# mask one base failure and add another; a clean run of one file alone is another
+# measurement (an included file may fail only when run by itself, r314 F1).
+#
+#   harness_keys LOG ROOT  -> the failing case keys of a harness log, relative
+#
+# The root is stripped in each spelling the harness prints: as given, and with its
+# symlinks resolved (an included file's path). A key ends at the FIRST `:N: ` (a
+# message may quote a second path) and holds no blank (VERBOSE=1's `PASS path:N:`).
+harness_keys() {
+    awk -v a="$2/" -v b="$(cd "$2" && pwd)/" -v c="$(cd "$2" && pwd -P)/" '
+        { l = $0
+          if (index(l, a) == 1) l = substr(l, length(a) + 1)
+          else if (index(l, b) == 1) l = substr(l, length(b) + 1)
+          else if (index(l, c) == 1) l = substr(l, length(c) + 1)
+          if (match(l, /^[^: ]+\.rxt[a-z]*:[0-9]+: /)) print substr(l, 1, RLENGTH - 2)
+          else if (match(l, /^[^: ]+\.rxt[a-z]*: HARNESS FAILURE: worker /)) print substr(l, 1, index(l, ":")) "lost"
+        }' "$1" | LC_ALL=C sort -u
+}
+
+# harness_new_fails LOG ROOT CLEANLOG CLEANROOT -> clean_verdict's line.
+harness_new_fails() {
+    local keys ckeys all new
+    keys="$(harness_keys "$1" "$2")"
+    ckeys="$(harness_keys "$3" "$4")"
+    if [ -z "$keys" ] || [ -z "$ckeys" ]; then
+        echo "err (clean-tree:no-case-key-parsed)"
+        return 0
+    fi
+    all="$(printf '%s\n' "$keys" | grep -c .)"
+    new="$(LC_ALL=C comm -23 <(printf '%s\n' "$keys") <(printf '%s\n' "$ckeys") | grep -c .)"
+    if [ "$new" -gt 0 ]; then
+        echo "new (clean-tree-fails:$((all - new)))"
+    else
+        echo "base (clean-tree-fails-the-same:$all)"
+    fi
+}
 
 # [DD-13b.W1.1 r46chk finding 2 / chk 2, FIXED] THE UNESCAPED-BACKTICK
 # CHECK, rebuilt as a QUOTE-STATE MACHINE over the JOINED source text
@@ -1460,6 +1557,11 @@ _sab_bt_selftest
 #            the healthy path so no arm's cell format moved; NAME (the text
 #            before the first `:`) is what `unmeasured_arms` reports.
 #
+# A FAILURE THE CLEAN TREE SHOWS TOO IS NOT A CATCH (K225): a count above 0 goes
+# to clean_verdict, and an arm that is red on the clean tree, or gives no count
+# there, is UNMEASURED, named (`NAME(clean-tree-red:N)`), so a row with no other
+# catch reads ANOMALY, red.
+#
 # Called inside run_one's subshell, so the flag/array writes land on that
 # row's own copies exactly as the inline spellings did.
 #
@@ -1470,10 +1572,16 @@ _sab_bt_selftest
 # scored DETECTED at "driver build" without one cell running. A failing arm
 # whose log carries one (`NOCOMPILE_ERE`, gcc's and clang's `file:L:C: error:`)
 # marks the row `any_nocompile`, which the verdict block renders as ANOMALY
-# ahead of DETECTED: the plant must compile before its witness can count.
+# ahead of DETECTED: the plant must compile before its witness can count. A compile
+# failure the clean tree's harness run has too is not the plant's.
 NOCOMPILE_ERE='[A-Za-z0-9_./-]+\.(c|h|inc):[0-9]+:[0-9]+: (fatal )?error: '
 score_arm() {
-    local log="$1" fc="$2" cell="$3" name="${3%%:*}"
+    local log="$1" fc="$2" cell="$3" name="${3%%:*}" cv note
+    if [ -n "$CLEAN_RUN" ]; then      # clean_arm_run: record, never score
+        [ -s "$log" ] || fc="no-count"
+        printf 'arm\t%s\t%s\n' "$name" "$fc"
+        return 0
+    fi
     if [ ! -s "$log" ]; then
         suite_bits+=("$name:NO-LOG(${log##*/})")
         any_unmeasured=1
@@ -1486,14 +1594,125 @@ score_arm() {
         unmeasured_arms+=("$name:no-count-scraped:${log##*/}")
         return 0
     fi
+    if [ "$fc" -gt 0 ]; then
+        # K225: a red counts only where the clean tree passes this arm
+        cv="$(clean_verdict "$name" "$log" "$fc")"
+        note="${cv#* }"
+        [ "$note" = "$cv" ] || cell="$cell$note"
+        case "$cv" in
+        new*)  any_fail=1 ;;
+        base*) fc=0 ;;
+        *)     suite_bits+=("$cell")
+               any_unmeasured=1
+               unmeasured_arms+=("$name$note:${log##*/}")
+               red_arms+=("$name$note")
+               return 0 ;;
+        esac
+    fi
     suite_bits+=("$cell")
-    [ "$fc" -gt 0 ] && any_fail=1
-    if [ "$fc" -gt 0 ] && grep -qE "$NOCOMPILE_ERE" "$log"; then
+    if [ "$fc" -gt 0 ] && grep -qE "$NOCOMPILE_ERE" "$log" &&
+       ! { [ "$suite" = harness ] && grep -qE "$NOCOMPILE_ERE" "$MECH_SCRATCH/_clean/baseline/$(clean_key).log"; }; then
         any_nocompile=1
         nocompile_arms+=("$name:$(grep -m1 -oE "$NOCOMPILE_ERE.{0,60}" "$log")")
     fi
     any_ran=1
 }
+CLEAN_RUN=""
+# Self-tests, every run: the control moves no verdict on a green base, so nothing
+# else would notice it going blind. A stub arm runs on a stub plant tree and a stub
+# clean tree. It takes its count from a file under each of `$tree`, `$pcrec` and
+# `$lib` (three that differ = no count) and prints the tree's `log`, where @T@ is
+# the tree as spelled and @P@ with its symlink resolved.
+#   scored SUITE PLANT-COUNT PLANT-LOG CLEAN-COUNT CLEAN-LOG WANT LABEL
+# WANT: fail, ran, unmeasured, does-not-compile, arms named as not passing.
+_clean_arm_selftest() (
+    d="$(mktemp -d "$MECH_SCRATCH/armsel.XXXXXX")" || exit 1
+    mkdir "$d/real" && ln -s "$d/real" "$d/lnk" || exit 1
+    MECH_SCRATCH="$d/lnk" bad=0 SAB_HARNESS_TARGET="" SAB_HARNESS_RXTFLAGS=""
+    tree="$MECH_SCRATCH/plant" work="$MECH_SCRATCH/w" CLEAN_TREE="$MECH_SCRATCH/clean"
+    pcrec="$tree/build/pcrec" lib="$tree/build/libpcrec.a"
+    mkdir -p "$work" "$tree/build" "$CLEAN_TREE/build"
+    run_arm() {
+        local n
+        n="$(cat "$tree/n" "$pcrec" "$lib" | LC_ALL=C sort -u)"
+        case "$n" in *$'\n'*) n=mixed ;; esac
+        sed -e "s|@T@|$tree|g" -e "s|@P@|$(cd "$tree" && pwd -P)|g" "$tree/log" > "$work/harness.log"
+        score_arm "$work/harness.log" "$n" "stub:${n}fail"
+    }
+    stub_tree() {      # ROOT COUNT LOG
+        printf '%s\n' "$2" | tee "$1/n" "$1/build/pcrec" > "$1/build/libpcrec.a"
+        printf '%b' "$3" > "$1/log"
+    }
+    check() {          # GOT WANT LABEL
+        [ "$1" = "$2" ] && return 0
+        echo "FATAL: the clean-tree scoring self-test read '$1', not '$2': $3" >&2
+        bad=1
+    }
+    scored() {
+        suite="$1"
+        stub_tree "$tree" "$2" "$3"
+        stub_tree "$CLEAN_TREE" "$4" "$5"
+        suite_bits=(); unmeasured_arms=(); nocompile_arms=(); red_arms=()
+        any_fail=0 any_ran=0 any_unmeasured=0 any_nocompile=0
+        rm -rf "$MECH_SCRATCH/_clean"
+        run_arm
+        check "$any_fail$any_ran$any_unmeasured$any_nocompile${#red_arms[@]}" "$6" "$7"
+    }
+    F='FAIL: stub\n'
+    scored plain 2 "$F" 0 "ok\n" 11000 "the clean tree passes the arm"
+    scored plain 2 "$F" 1 "$F"    00101 "the clean tree fails the arm less"
+    scored plain 2 "$F" 2 "$F"    00101 "the clean tree fails the arm as often"
+    scored plain 2 "$F" "" "$F"   00101 "the clean run has no count"
+    scored plain 2 "$F" 0 ""      00101 "the clean run left an empty log"
+    scored encoding 2 "$F" 1 "$F" 00101 "encoding is an arm like any other"
+    scored plain 0 "ok\n" 1 "$F"  01000 "a green arm asks nothing"
+    A='@T@/t/a.rxt' R='cases passed: 3\ncases failed: 1\n' G='cases passed: 4\ncases failed: 0\n'
+    C='x.c:1:2: error: no'
+    scored harness 1 "$A:5: x\n$R" 0 "$G" 11000 "harness: the whole target is clean (an included file's failure too)"
+    scored harness 1 "$A:5: x\n$R" 0 "cases passed: 0\ncases failed: 0\n" 00101 "harness: the clean run ran no case"
+    scored harness 1 "$A:5: x\n$R" "" "" 00101 "harness: the clean run has no summary"
+    scored harness 1 "$A:5: x\n$R" 1 "$A:5: y\n$R" 01000 "harness: the same case"
+    scored harness 2 "$A:5: x\n$A:9: x\n$R" 1 "$A:5: y\n$R" 11000 "harness: one case more"
+    scored harness 1 "$A:9: x\n$R" 1 "$A:5: y\n$R" 11000 "harness: another case"
+    scored harness 1 "$A:5: x\n$R" 1 "$A:55: y\n$R" 11000 "harness: a key is not a prefix"
+    scored harness 1 "$A:5: x\n$R" 1 "@T@/t/b.rxt:5: y\n$R" 11000 "harness: another file"
+    L='@T@/t/a.rxt: HARNESS FAILURE: worker produced no summary\n'
+    scored harness 1 "$L$R" 1 "$L$R" 01000 "harness: the same lost worker"
+    scored harness 1 "$L$R" 1 "$A:5: y\n$R" 11000 "harness: a lost worker is new"
+    scored harness 1 "noise\n$R" 1 "$A:5: y\n$R" 00101 "harness: no key in the plant's log"
+    scored harness 1 "$A:5: x\n$R" 1 "noise\n$R" 00101 "harness: no key in the clean log"
+    scored harness 1 "$A:1: x: $A:1: y\n$R" 1 "$A:1: x: $A:1: y\n$R" 01000 "harness: a line that quotes a second path"
+    scored harness 1 "@P@/t/i.rxtin:4: x\n$R" 1 "@P@/t/i.rxtin:4: x\n$R" 01000 "harness: a path with its symlinks resolved"
+    scored harness 1 "PASS $A:3: p\n$A:5: x\n$R" 1 "PASS $A:3: p\n$A:5: x\n$R" 01000 "harness: VERBOSE=1's PASS lines"
+    scored harness 2 "$A:5: $C\n$A:9: x\n$R" 1 "$A:5: $C\n$R" 11000 "harness: the clean tree has the compile failure too"
+    scored harness 2 "$A:5: $C\n$A:9: x\n$R" 1 "$A:9: x\n$R" 11010 "harness: a compile failure of the plant's own"
+
+    suite=harness SAB_HARNESS_TARGET=t; k="$(clean_key)"
+    SAB_HARNESS_RXTFLAGS=-x; [ "$(clean_key)" != "$k" ] || check same differ "harness: the flags are part of the key"
+    SAB_HARNESS_RXTFLAGS="" SAB_HARNESS_TARGET=u; [ "$(clean_key)" != "$k" ] || check same differ "harness: the target is part of the key"
+
+    # clean_baseline: one run per key, whoever asks; the dead are taken over; rc 1
+    # and a reason where it cannot run or cannot say so.
+    base="$MECH_SCRATCH/_clean/baseline"
+    once() { echo ran >> "$d/ran.$1"; sleep 0.3; }
+    ask() { : >> "$d/ran.$1"; got="$(clean_baseline "$1" once "$1")"; got="$?:${got##*/}:$(grep -c . "$d/ran.$1")"; }
+    clean_baseline k once k > "$d/first" & clean_baseline k once k > "$d/second" & wait
+    ask k;   check "$got" "0:k.log:1" "three callers, one run"
+    sh -c 'echo $$' > "$base/dead.log.lock.0"
+    ask dead; check "$got" "0:dead.log:1" "a dead holder is taken over"
+    echo "$$" > "$base/live.log.lock.0"
+    CLEAN_WAIT=0; ask live; check "${got%%-*}:${got##*:}" "1:waited:0" "the wait for a live holder is bounded"
+    mkdir "$base/nolog.log"
+    ask nolog; check "$got" "1:log-not-writable:0" "the log cannot be written"
+    mkdir "$base/nomark.log.wall.0"
+    ask nomark; check "$got" "1:mark-not-writable:1" "the mark cannot be written"
+    MECH_SCRATCH="$d/ran.k"
+    ask k;   check "$got" "1:no-lock-file:1" "the lock cannot be written"
+    check "$(clean_verdict stub "$work/harness.log" 1)" "err (clean-tree:no-lock-file)" "the reason reaches the cell"
+    rm -rf "$d"
+    exit "$bad"
+)
+
 # THE G2PRES ARMS' SCORER (lane s3061fix, 2026-12-15). run_g2_pres.sh's recording driver can SPIN
 # under a plant (S3061's wrapped floor did, on the Linux box's passes: no cells line, no summary, the arm
 # killed at MECH_ARM_WALL), so the arms bound it (G2P_REC_WALL, default MECH_G2P_REC_WALL=180) and the
@@ -2095,8 +2314,13 @@ run_one() {
         unmeasured_arms=()  # ...and WHICH, so the verdict can name them
         any_nocompile=0     # an arm's log shows compiled code failing (CHK-1)
         nocompile_arms=()
+        red_arms=()         # arms the CLEAN tree does not pass (K225), for the verdict
 
-        for suite in $SAB_SUITES; do
+        # run_arm: the arm `$suite` on the tree `$tree` (`$pcrec`, `$lib`), its logs in
+        # `$work`; clean_arm_run runs the same text on the clean tree, so an arm
+        # reads those names and never a row's own path. (The indentation is read:
+        # scripts/m6read_check_sab_anchors.py ARM_BLOCK.)
+        run_arm() {
             case "$suite" in
             codegen)
                 PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_codegen_tests.sh" \
@@ -2273,8 +2497,8 @@ run_one() {
                 f="$(grep -m1 '^checks failed:' "$work/boolops.log" | grep -oE '[0-9]+')"
                 # [r300 F5] no libpcre2: the families were not compared, so
                 # "nothing failed" is no verdict; a red from the parts that
-                # need no oracle still is one.
-                if [ "$f" = 0 ] && grep -q '^SKIP:' "$work/boolops.log"; then
+                # need no oracle still is one, so the clean run records its count.
+                if [ "$f" = 0 ] && [ -z "$CLEAN_RUN" ] && grep -q '^SKIP:' "$work/boolops.log"; then
                     skip_arm boolops no-oracle
                 else
                     score_arm "$work/boolops.log" "$f" "boolops:${f:-ERR}fail/${p:-?}pass"
@@ -2382,6 +2606,21 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/anchdiff.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/anchdiff.log" | grep -oE '[0-9]+')"
                 score_arm "$work/anchdiff.log" "$f" "anchdiff:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            matchhere)
+                # [K243] tests/anchored/run_match_here.sh, its generated
+                # splits only: match-here at every position against libpcre2.
+                # `anchdiff` reads the unwrapped form alone; this arm reads
+                # the split compound's entries and the search-filter's.
+                PCREC="$pcrec" CC="$CC" JOBS="$INNER_PROCS" ONLY=splits "${ARMT[@]}" \
+                    bash "$tree/tests/anchored/run_match_here.sh" > "$work/matchhere.log" 2>&1
+                case "$(grep -m1 -E '^(PASS|FAIL): match-here at every position: ' "$work/matchhere.log")" in
+                    PASS:*) f=0 ;;
+                    FAIL:*) f="$(grep -c '^FAIL: match-here: ' "$work/matchhere.log")"
+                            [ "$f" -gt 0 ] || f=1 ;;
+                    *) f="" ;;
+                esac
+                score_arm "$work/matchhere.log" "$f" "matchhere:${f:-ERR}fail"
                 ;;
             sizeterm)
                 # [ART-SIZE] tests/codegen/run_size_term.sh — the size term's
@@ -2788,11 +3027,9 @@ run_one() {
                 # (nothing scraped) falls through: to UNMEASURED-no-asan when
                 # the preflight said so, else to score_arm's own
                 # missing-count handling -- it must never read as a catch.
-                if [ "$f" -gt 0 ] 2>/dev/null; then
-                    suite_bits+=("framebuf:${f}fail/${p:-?}pass")
-                    any_fail=1
-                    any_ran=1
-                elif [ "$fb_rc" -eq 3 ]; then
+                # (The clean run records its count in every case: the sections that
+                # need no sanitizer are what a red here is compared with.)
+                if [ "$fb_rc" -eq 3 ] && [ -z "$CLEAN_RUN" ] && ! [ "$f" -gt 0 ] 2>/dev/null; then
                     suite_bits+=("framebuf:UNMEASURED-no-asan")
                     any_unmeasured=1
                     unmeasured_arms+=("framebuffer")
@@ -2907,8 +3144,8 @@ run_one() {
             encoding)
                 # [M5.0] STAGE 2 tests/codegen/run_encoding_checks.sh — the
                 # encoding BACKEND's structural + differential acceptance
-                # (the §8.5 ASCII-corpus differential, the CHK3 stamp
-                # census, the two DD12a(i)/(ii) structural checks, the K49
+                # (the §8.5 ASCII-corpus differential, the two
+                # DD12a(i)/(ii) structural checks, the K49
                 # advance-agreement check/S229's own detector, S-U8's
                 # clamp-stride probe). [ENCCHK-DD12A]'s own charter: neither
                 # existed until this row, so a sabotage of the encoding seam
@@ -2926,21 +3163,7 @@ run_one() {
                     > "$work/encoding.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/encoding.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/encoding.log" | grep -oE '[0-9]+')"
-                # THE CLEAN-TREE BASELINE (chkgaps, 2026-09-25; see its own
-                # computation above). `f` is this row's ABSOLUTE count; a
-                # sabotage is DETECTED on this arm only if `f` exceeds what
-                # the clean tree already reads, never on the raw count alone
-                # -- a standing pre-existing red must not read as every row
-                # catching its own plant. `f_over` is what score_arm actually
-                # sees; the cell still prints BOTH numbers, so a reader can
-                # tell "this row's own failures" from "the arm's known floor"
-                # at a glance rather than having to go compute the subtraction.
-                f_over=""
-                if [ "${f:-}" -ge 0 ] 2>/dev/null && [ "${ENCODING_BASELINE_FAIL:-}" -ge 0 ] 2>/dev/null; then
-                    f_over=$(( f > ENCODING_BASELINE_FAIL ? f - ENCODING_BASELINE_FAIL : 0 ))
-                fi
-                score_arm "$work/encoding.log" "$f_over" \
-                    "encoding:${f:-ERR}fail/${p:-?}pass(baseline ${ENCODING_BASELINE_FAIL:-?}fail, over-baseline ${f_over:-?})"
+                score_arm "$work/encoding.log" "$f" "encoding:${f:-ERR}fail/${p:-?}pass"
                 ;;
             gentimeout)
                 # [M4.5c fix] D45's own checks. Its own arm because what it
@@ -3177,19 +3400,20 @@ run_one() {
                     "${ARMT[@]}" "$work/registry_check" > "$work/registry.log" 2>&1
                     p="$(grep -m1 '^checks passed:' "$work/registry.log" | grep -oE '[0-9]+')"
                     f="$(grep -m1 '^checks failed:' "$work/registry.log" | grep -oE '[0-9]+')"
-                    cf=0
+                    # a checker killed at the wall (124) said nothing: no count of its own
+                    cf=0 wall=0
                     PCREC="$pcrec" "${ARMT[@]}" python3 "$tree/tests/registry/compliance_section.py" --check \
-                        >> "$work/registry.log" 2>&1 || cf=1
+                        >> "$work/registry.log" 2>&1
+                    case $? in 0) ;; 124) wall=1 ;; *) cf=1 ;; esac
                     PCREC="$pcrec" "${ARMT[@]}" python3 "$tree/tests/registry/compliance_section.py" --names \
-                        >> "$work/registry.log" 2>&1 || cf=1
+                        >> "$work/registry.log" 2>&1
+                    case $? in 0) ;; 124) wall=1 ;; *) cf=1 ;; esac
                     if [ "$cf" = "1" ]; then
-                        # a compliance failure is a REAL catch regardless of
-                        # whether registry_check's own totals scraped, so this
-                        # branch scores directly; only the cf=0 branch routes
-                        # through score_arm's missing-count handling.
-                        suite_bits+=("registry:${f:-ERR}fail/${p:-?}pass+compliance-FAIL")
-                        any_fail=1
-                        any_ran=1
+                        # one more failure, whether or not registry_check's own
+                        # totals scraped
+                        score_arm "$work/registry.log" "$((${f:-0} + 1))" "registry:${f:-ERR}fail/${p:-?}pass+compliance-FAIL"
+                    elif [ "$wall" = "1" ] && ! [ "$f" -gt 0 ] 2>/dev/null; then
+                        score_arm "$work/registry.log" "" "registry:${f:-ERR}fail/${p:-?}pass+compliance-WALL"
                     else
                         score_arm "$work/registry.log" "$f" "registry:${f:-ERR}fail/${p:-?}pass"
                     fi
@@ -3580,6 +3804,7 @@ run_one() {
                 # vocabulary is CLOSED, and a row naming a word that does not
                 # exist yet scores UNKNOWN-SUITE rather than "not detected".
                 PCREC="$pcrec" LIBPCREC="$(dirname "$pcrec")/libpcrec.a" \
+                    ANALYZE="$(dirname "$pcrec")/pcrec-analyze" \
                     "${ARMT[@]}" bash "$tree/tests/findings/run_findings_tests.sh" \
                     > "$work/findings.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/findings.log" | grep -oE '[0-9]+')"
@@ -3899,7 +4124,10 @@ run_one() {
                 f="$(sed -n 's/^checks failed: //p' "$work/memfnd27frame.log" | tail -1)"
                 # a red run with no failed check is a broken floor (run.sh's
                 # own verdict): one failure, never a pass
-                [ "$rc" -ne 0 ] && [ "${f:-x}" = 0 ] && f=1
+                # (killed at the wall: no count, never a failure)
+                if [ "$rc" -ne 0 ] && [ "${f:-x}" = 0 ]; then
+                    if [ "$rc" -eq 124 ]; then f=""; else f=1; fi
+                fi
                 score_arm "$work/memfnd27frame.log" "$f" "memfnd27frame:${f:-ERR}fail/${p:-?}pass"
                 ;;
             memfndeleg)
@@ -4019,6 +4247,13 @@ run_one() {
                 f="$(grep -m1 '^checks failed:' "$work/candoracle.log" | grep -oE '[0-9]+')"
                 score_arm "$work/candoracle.log" "$f" "candoracle:${f:-ERR}fail/${p:-?}pass"
                 ;;
+            precommit)
+                TMPDIR="$work" "${ARMT[@]}" bash "$tree/scripts/tests/pre_commit_gates.test" \
+                    > "$work/precommit.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/precommit.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/precommit.log" | grep -oE '[0-9]+')"
+                score_arm "$work/precommit.log" "$f" "precommit:${f:-ERR}fail/${p:-?}pass"
+                ;;
             emitsweep)
                 # [START-TABLE] C0 — see the vocabulary entry above. Both
                 # self-tests print `checks passed:`/`checks failed:`; the arm
@@ -4126,6 +4361,15 @@ run_one() {
                 f="$(grep -m1 '^checks failed:' "$work/skippins.log" | grep -oE '[0-9]+')"
                 score_arm "$work/skippins.log" "$f" "skippins:${f:-ERR}fail/${p:-?}pass"
                 ;;
+            ctextascii)
+                # [EMIT-BIDI] tests/codegen/run_ctext_ascii.sh -- see the
+                # vocabulary entry above.
+                PCREC="$pcrec" CC="$CC" TMPDIR="$work" \
+                    "${ARMT[@]}" bash "$tree/tests/codegen/run_ctext_ascii.sh" > "$work/ctextascii.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/ctextascii.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/ctextascii.log" | grep -oE '[0-9]+')"
+                score_arm "$work/ctextascii.log" "$f" "ctextascii:${f:-ERR}fail/${p:-?}pass"
+                ;;
             stmtwriter)
                 # [VMREC] tests/codegen/run_stmt_writer.sh -- see the
                 # vocabulary entry above. Static: reads the planted tree.
@@ -4138,7 +4382,8 @@ run_one() {
                 suite_bits+=("UNKNOWN-SUITE:$suite")
                 ;;
             esac
-        done
+        }
+        for suite in $SAB_SUITES; do run_arm; done
 
         # THE SKIP MUST NEVER READ AS A PASS. TWO arms can decline to run —
         # `pc3` and, since [M6.6.2] wave E2, `laexpand`; both need libpcre2 —
@@ -4222,6 +4467,9 @@ run_one() {
         [ "$any_ran" -gt 0 ] && [ "$any_anom" -eq 1 ] && \
             verdict="$verdict + ANOMALY (a check binary failed to build)"
 
+        [ "$any_fail" -eq 1 ] && [ "${#red_arms[@]}" -gt 0 ] && \
+            verdict="$verdict (not by ${red_arms[*]}: the clean tree does not pass there)"
+
         bits_joined="$(IFS=,; echo "${suite_bits[*]}")"
         printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
             "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "$SAB_SUITES" "$bits_joined" "$verdict"
@@ -4233,6 +4481,8 @@ run_one() {
         fi
     )
 }
+
+_clean_arm_selftest || exit 2
 
 # ---- run all requested sabotages ------------------------------------------
 #
@@ -4246,13 +4496,16 @@ results_file="$(mktemp "$MECH_SCRATCH/results.XXXXXX")"
 
 # MECH_TIMES_OUT=FILE appends `ID<TAB>SECONDS` per finished row (ID = the S-id, as the id arguments spell it): the
 # per-row wall the cloud shard tables are weighted by (tests/ci/cloud_mech_shard.sh, tests/ci/cloud_units_plan.py mech).
+# Clean-tree runs and the waits for them are left out: they belong to the run, not to the row that asked first.
 # Observation only: the row's stdout and verdict are run_one's own.
 run_one_timed() {
-    local f=$1 t0=$SECONDS b
+    local f=$1 t0=$SECONDS b row_spent spent
+    b=$(basename "$f" .sh)
+    row_spent="$MECH_SCRATCH/_clean/spent.$$.$b"
     run_one "$f"
     if [ -n "${MECH_TIMES_OUT:-}" ]; then
-        b=$(basename "$f" .sh)
-        printf '%s\t%d\n' "${b%%_*}" $((SECONDS - t0)) >> "$MECH_TIMES_OUT"
+        spent=$(cat "$row_spent" 2>/dev/null | awk '{ s += $1 } END { print s + 0 }')
+        printf '%s\t%d\n' "${b%%_*}" $((SECONDS - t0 - spent)) >> "$MECH_TIMES_OUT"
     fi
 }
 
@@ -4345,6 +4598,18 @@ fi
 ANOMALY_CEILING_PIN=0
 ANOMALY_CEILING="${MECH_ANOMALY_CEILING:-$ANOMALY_CEILING_PIN}"
 
+# K225: what the clean-tree runs cost, and any arm the clean tree fails.
+for d in "$MECH_SCRATCH"/_clean/baseline/*.log.done; do
+    [ -e "$d" ] || continue
+    l="${d%.done}"
+    b="${l##*/}"
+    echo "clean-tree run: ${b%.log} $(cat "$d") s"
+    # no record at all is an arm that gave no count
+    if ! awk -F'\t' '$1 == "arm" { n++; if ($3 "" != "0") r = 1 } END { exit !(n && !r) }' "$l"; then
+        echo "*** THE CLEAN TREE DOES NOT PASS THIS ARM (no plant's red on it counts; on harness, only a case the clean tree passes): ***"
+        head -12 "$l" | sed 's/^/    /'
+    fi
+done
 echo
 # [admin1007] EVERY counter below reads the VERDICT COLUMN (the last tab
 # field) ONLY, via `vcount`/`vrows` (defined with the argument parsing, where

@@ -1,0 +1,40 @@
+## src/core/compile.c:4080-4160
+S3032_charstep_scan_edge	0	src/core/compile.c	1	4131	static int compile_driver(const char *pattern, const pcrec_options *opt,
+S306_e3_sealed_on_attempt_route	0	src/core/compile.c	1	4156	static int compile_driver(const char *pattern, const pcrec_options *opt,
+S440_vedge_reverse_takes_end_view	0	src/core/compile.c	1	4136	static int compile_driver(const char *pattern, const pcrec_options *opt,
+## src/ir/nfa.c:pcrec_nfa_has_bot
+S1157_has_bot_ignores_mline_bol	0	src/ir/nfa.c	1	1711	bool pcrec_nfa_has_bot(const Nfa *nfa)
+## src/core/compound.c:a1_attempt_all
+## src/ir/dfa.c:sides_of
+S1160_reverse_left_abs_from_bot	0	src/ir/dfa.c	1	3379	static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
+S3794_rev_upcoming_right	0	src/ir/dfa.c	1	3383	static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
+S4193_rev_init_resolves_upcoming	0	src/ir/dfa.c	1	3383	static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
+## src/ir/dfa.c:ctx_collect
+S71_wordctx_alphabet_unconditional	0	src/ir/dfa.c	1	581	static void ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
+## src/ir/dfa.c:clo_walk
+S262_dfa_invariant_loop_open_inverted	0	src/ir/dfa.c	1	2845	void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
+S341_ctx_absent_reads_in_set	0	src/ir/dfa.c	1	2965	void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
+S4930_loop_open_chain_search	0	src/ir/dfa.c	1	2840	void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
+S4931_loop_open_outermost_missed	0	src/ir/dfa.c	1	2840	void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
+S5006_start_adds_one_member	0	src/ir/dfa.c	1	3011	void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
+S5011_closure_reads_test_as_start	0	src/ir/dfa.c	1	3009	void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
+## src/ir/dfa.c:3360-3400
+S1160_reverse_left_abs_from_bot	0	src/ir/dfa.c	1	3379	static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
+S3794_rev_upcoming_right	0	src/ir/dfa.c	1	3383	static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
+S4193_rev_init_resolves_upcoming	0	src/ir/dfa.c	1	3383	static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
+## src/opt/select_engine.c:ix_start_anchor
+## src/opt/select_engine.c:470-600
+S3685_island_anchor_outcome_dropped	0	src/opt/select_engine.c	1	475	static const IslandExcl island_excls[] = {
+S3896_product_dfa_route_open	0	src/opt/select_engine.c	1	476	static const IslandExcl island_excls[] = {
+S4006_island_product_exclusion_removed	0	src/opt/select_engine.c	1	476	static const IslandExcl island_excls[] = {
+S4022_attempt_look_row_removed	0	src/opt/select_engine.c	1	586	static const EngineAnalysis analyses[] = {
+S4428_look_declined_analysis_removed	0	src/opt/select_engine.c	1	581	static const EngineAnalysis analyses[] = {
+## src/gen/emit_dfa.c:start_pinned_assert_routing
+S4413_pinned_decline_and_assert_deleted	2	src/gen/emit_dfa.c	1	11329	static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd)
+## src/gen/emit_dfa.c:unanch_start
+S4620_seedit_unanch_rows	0	src/gen/emit_dfa.c	1	5357	static void unanch_start(Ctx *cx, UnanchStart *o)
+## src/gen/emit_dfa.c:pf_open
+## src/gen/emit_dfa.c:dfa_s0_cell
+## src/core/internal.h:pcrec_bot_node
+## src/core/compile.c:fit_walk
+## src/gen/emit_dfa.c:mline_find_of

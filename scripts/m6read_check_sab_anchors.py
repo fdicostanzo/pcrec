@@ -24,6 +24,8 @@ import json, os, re, shutil, signal, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sabdir = os.path.join(root, "tests/mech/sabotages")
+sys.path.insert(0, os.path.join(root, "tests/lib"))
+import list_files  # noqa: E402  (tests/lib/list_files.py)
 
 
 def read_row(path):
@@ -164,7 +166,7 @@ def mech_pass():
 # only discovers, runs, parses and counts.
 #
 #   discovery   a RUNNER is a file that names tests/lib/plants.py (any non-.md file
-#               the tree holds: `git ls-files -co --exclude-standard`) AND defines
+#               the tree holds, by tests/lib/list_files.py) AND defines
 #               plant_spec in any spelling (`plant_spec()`, `plant_spec ()`,
 #               `function plant_spec`). Either without the other is UNREADABLE
 #               (r94 CA-3), unless NOT_RUNNERS declares the file, with its reason
@@ -236,22 +238,18 @@ APPLIER = "tests/lib/plants.py"
 DEFINES = re.compile(rb"^[ \t]*(function[ \t]+plant_spec\b|plant_spec[ \t]*\([ \t]*\))", re.M)
 
 
-def tree_files():
-    """The tree's files: tracked plus untracked-not-ignored (git's own view of the tree,
-    which is what keeps a lane's nested worktrees/ and build/ out of it)."""
-    out = subprocess.run(["git", "-C", root, "ls-files", "-z", "-co", "--exclude-standard"],
-                         capture_output=True)
-    if out.returncode != 0:
-        return None
-    return sorted(set(f.decode() for f in out.stdout.split(b"\0") if f))
+def tree_files(under=()):
+    """The tree's files through the ONE lister (tests/lib/list_files.py: git's view in a
+    checkout, a pruned walk in a `git archive` tree, K225), those at or below UNDER when it
+    names paths. A short listing exits 1."""
+    ere = "^(?:%s)(?:/|$)" % "|".join(map(re.escape, under)) if under else ""
+    return list_files.list_files(root, 100, ere)      # the self-test's copies hold 300 or so
 
 
 def discover():
     """(runners, unreadable): runners = the sorted rel paths that name the applier and
     define plant_spec; unreadable = [(rel, why)] for every mismatch."""
     files = tree_files()
-    if files is None:
-        return [], [(".", "git ls-files FAILED: the tree cannot be listed, no runner was read")]
     me = os.path.relpath(os.path.abspath(__file__), root)
     callers, definers = set(), set()
     for f in files:
@@ -680,6 +678,7 @@ def suites(c, pid, val):
 # (name, fault, rc, words that must ALL be printed, wall bound or None, PLANT_CHECK_TIMEOUT)
 CASES = [
     ("clean copy", lambda c: None, 0, ["all runner plants apply", "runner plants checked: 117 ", "runner plant twins checked: 65 "], None, None),
+    ("no .git (a `git archive` tree, K225)", lambda c: os.unlink(os.path.join(c.t, ".git")), 0, ["all runner plants apply", "runner plants checked: 117 "], None, None),
     ("stale FROM (win, its plant_spec)", lambda c: c.sub(WIN, "echo 'ofsskip.c@@    const int m[2] = { a, b };", "echo 'ofsskip.c@@    const int m[2] = { a, bXYZZY };"), 1, ["STALE", WIN], None, None),
     ("stale FROM (pres edit 2 of 2, the source moved)", lambda c: c.sub("memfn/src/compose.c", 'return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);', 'return kit_fail(art, "mf_define: THE presence decision refuses this site: %s", pw);'), 1, ["S3064", "edit 2/2", "STALE"], None, None),
     ("stale @c0/ FROM (census0.py moved)", lambda c: c.sub("docs/design/memfn/span_pick/census0.py", 'off, kind, val = t.split(":", 2)', 'off, kind, val = t.split(":", 2)  # moved'), 1, ["STALE", "census0.py"], None, None),
@@ -827,13 +826,12 @@ def selftest(serial):
     t0 = time.monotonic()
     try:
         base = os.path.join(top, "base")
-        ls = subprocess.run(["git", "-C", root, "ls-files", "-z", "--"] + list(SELFTEST_TREE),
-                            capture_output=True, check=True).stdout
+        ls = tree_files(SELFTEST_TREE)
         named = set()
         for rel in PLANT_PINS:
             if os.path.isfile(os.path.join(root, rel)):
                 named |= set(re.findall(r"\bS[0-9]+\b", open(os.path.join(root, rel)).read()))
-        for f in (x.decode() for x in ls.split(b"\0") if x):
+        for f in ls:
             if f.startswith("tests/mech/sabotages/S") and os.path.basename(f).split("_")[0] not in named:
                 continue
             if os.path.isfile(os.path.join(root, f)):

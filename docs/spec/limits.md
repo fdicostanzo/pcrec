@@ -352,7 +352,7 @@ char *pcrec_limits_tsv(void);   /* lib/pcrec.h; caller frees with free() */
 <a id="s8-4"></a>
 ### 8.4 The size-cap ladder and `--size-cap=refuse`
 
-<a id="s8-4-p1"></a>[8.4¶1] Before either limit, or the VM-node limit (¶1c), refuses, pcrec tries a smaller form of the same artifact, one rung at a time. The rungs are one ordered table (`fit_rungs[]` in `src/core/compile.c`); the first row that applies to the refused artifact and is not denied is taken, and the compile re-emits. A rung applies only where its contributor exists. Every rung costs run time, never an answer, except rung 4b, which can cost a give-up (¶4a).
+<a id="s8-4-p1"></a>[8.4¶1] Before either limit, or the VM-node limit (¶1c), refuses, pcrec tries a smaller form of the same artifact, one rung at a time. The rungs are one ordered table (`fit_rungs[]` in `src/core/compile.c`); the first row that applies to the refused artifact and is not denied is taken, and the compile re-emits. A rung applies only where its contributor exists. Every rung costs run time, never an answer, except rung 4b, which can cost a give-up (¶4a). A pattern with an `&` (`pattern_language.md` §7.13) has only a DFA artifact: the DFA rungs apply to it except rung 4b, which would be the move to the VM, so where they do not make it fit it is refused (§3.3.3¶3).
 
 | order | rung | engine | gives up | own deny |
 |---|---|---|---|---|
@@ -458,7 +458,7 @@ warning with --warn-emit-bytes.
 
 <a id="s8a-p1"></a>[8a¶1] `K` is answer-identical in the language: an artifact at any `K` accepts the same strings, reports the same span and fills the same capture slots. It is not identical in the depth it reaches under the default capacities: a smaller `K` raises the per-iteration frame need, so the same `<PREFIX>_BT_FRAMES` carries a shorter subject before `PCREC_ERR_FRAMES`.
 
-<a id="s8a-p2"></a>[8a¶2] `rx_info.subject_ceiling` is the declared bound and it moves with `K`:
+<a id="s8a-p2"></a>[8a¶2] `rx_info.subject_ceiling` is the declared bound (`0` = no ceiling; an artifact with a limit declares at least `1`, and `1` promises nothing; the figure also excepts bodies that can match empty, `match_api.md` §6) and it moves with `K`:
 
 | pattern | `--unroll=8` | `--unroll=1` |
 |---|---|---|

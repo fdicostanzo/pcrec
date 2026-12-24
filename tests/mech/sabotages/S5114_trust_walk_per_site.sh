@@ -11,7 +11,10 @@ SAB_COUNT=1
 SAB_BEFORE='    const size_t i = pcrec_names_get(&g->unpinned, real, strlen(real), NULL);
     return i == SIZE_MAX ? NULL : &g->e[i];
 '
-SAB_AFTER='    size_t depth;   /* SABOTAGE S5114 */
-    bool ran;
-    return reach_search(g, real, true, NULL, 0, &depth, NULL, NULL, &ran);
+SAB_AFTER='    Arena ar = { 0 };   /* SABOTAGE S5114 */
+    PcrecNames now = { 0 };
+    reach_search(&ar, g, &now, NULL);
+    const size_t i = pcrec_names_get(&now, real, strlen(real), NULL);
+    pcrec_arena_free(&ar);
+    return i == SIZE_MAX ? NULL : &g->e[i];
 '

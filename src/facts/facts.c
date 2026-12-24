@@ -113,6 +113,7 @@ static void pf_store_empty(PatFacts *pf, PfFactId f)
     switch (f) {
     case PF_KINDS:        pf->kinds = 0; break;
     case PF_NULLABLE:     pf->nullable = false; break;
+    case PF_NULLABLE_BEFORE_HIGH: pf->nullable_before_high = true; break;
     case PF_EMPTY_ADMITS: pf->empty_masks = 0; break;
     case PF_REPORTS_EMPTY: pf->reports_empty = false; break;
     case PF_GROUP_OFFSETS: pf->group_offsets = (GroupOffsets){ 0, NULL }; break;
@@ -445,6 +446,9 @@ static void pf_derive(Ctx *cx, PfFactId f)
     case PF_NULLABLE:
         pf->nullable = pcrec_pattern_nullable(pf->root);
         break;
+    case PF_NULLABLE_BEFORE_HIGH:
+        pf->nullable_before_high = pcrec_pattern_nullable_before_high(pf->root);
+        break;
     case PF_EMPTY_ADMITS:
         pf->empty_masks = pcrec_pattern_empty_masks(pf->root);
         break;
@@ -617,6 +621,7 @@ void pcrec_facts_seal_e1(Ctx *cx, const struct Ast *root)
     cx->job->pf.epoch = PF_E1_STRUCT;
     pf_ask(cx, PF_KINDS, false);
     pf_ask(cx, PF_NULLABLE, false);
+    pf_ask(cx, PF_NULLABLE_BEFORE_HIGH, false);
     pf_ask(cx, PF_EMPTY_ADMITS, false);
     pf_ask(cx, PF_REPORTS_EMPTY, false);
     pf_ask(cx, PF_GROUP_OFFSETS, false);
@@ -638,6 +643,7 @@ static void pf_check_e1(Ctx *cx, const struct Ast *root)
     GroupOffsets go = pcrec_group_offsets(cx, root, NULL);
     unsigned kinds = pcrec_pattern_kinds(root, pcrec_group_offsets_live(&go));
     bool nullable = pcrec_pattern_nullable(root);
+    bool before_high = pcrec_pattern_nullable_before_high(root);
     unsigned masks = pcrec_pattern_empty_masks(root);
     bool rep_empty = pcrec_pattern_reports_empty(root);
     if (!pcrec_group_offsets_equal(&go, &pf->group_offsets))
@@ -652,6 +658,11 @@ static void pf_check_e1(Ctx *cx, const struct Ast *root)
         pcrec_ctx_fail(cx, 0, "internal error: [PATFACTS] nullability sealed "
                        "at E1 (%s) disagrees with the lowered tree's (%s)",
                        pf->nullable ? "yes" : "no", nullable ? "yes" : "no");
+    if (before_high != pf->nullable_before_high)
+        pcrec_ctx_fail(cx, 0, "internal error: [PATFACTS] nullable_before_high "
+                       "sealed at E1 (%s) disagrees with the lowered tree's (%s)",
+                       pf->nullable_before_high ? "yes" : "no",
+                       before_high ? "yes" : "no");
     /* [NULLABLE-ANCH] the same invariance, and the masks held to bare
      * nullability: a nullable tree with NO empty-path mask would read
      * `empty_admits` false and admit a prefilter the decline exists to
@@ -699,6 +710,12 @@ unsigned pcrec_fact_kinds(Ctx *cx)
 {
     pf_ask(cx, PF_KINDS, true);
     return cx->job->pf.kinds;
+}
+
+bool pcrec_fact_nullable_before_high(Ctx *cx)
+{
+    pf_ask(cx, PF_NULLABLE_BEFORE_HIGH, true);
+    return cx->job->pf.nullable_before_high;
 }
 
 bool pcrec_fact_nullable(Ctx *cx)
@@ -868,7 +885,10 @@ PfNever pcrec_fact_never_matches(Ctx *cx)
  * succeeded (facts_listing.md §5¶1). The landing consumes the arrival: its
  * message and its allocation label are spent here, not left for a later
  * arrival at the attempt's frame to misread. A thin function, so no local is
- * modified between the `setjmp` and the jump (coding.md §1.4). */
+ * modified between the `setjmp` and the jump (coding.md §1.4). That an
+ * out-of-memory arrival is spent here too (K228's rule is that it never reads
+ * as an answer) is because this loop is `pcrec_emit_facts`' alone, no entry of
+ * lib/pcrec.h, and its row says that the ask failed. */
 static void pf_force_one(Ctx *cx, PfFactId f)
 {
     jmp_buf jb;
@@ -883,6 +903,7 @@ static void pf_force_one(Ctx *cx, PfFactId f)
         if (cx->err) cx->err->msg[0] = 0;
         cx->failed_nomem = false;
         cx->failed_internal = false;
+        cx->failed_unread = false;
         return;
     }
     pf_ask(cx, f, false);
@@ -1132,6 +1153,8 @@ const char *pcrec_fact_render(Ctx *cx, PfFactId f)
     }
     case PF_NULLABLE:
         return pf->nullable ? "yes" : "no";
+    case PF_NULLABLE_BEFORE_HIGH:
+        return pf->nullable_before_high ? "yes" : "no";
     case PF_EMPTY_ADMITS:
         return pcrec_empty_masks_admit(pf->empty_masks) ? "yes" : "no";
     case PF_REPORTS_EMPTY:

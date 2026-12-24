@@ -154,6 +154,9 @@ LEVER_NAMED = [('mfind', 'foo.*bar'),
 LEVER_PROBE = 'pcrec-harness'
 
 # K35 FLOORS, literal: each population a reader needs, counted over the run.
+# PER_SAMPLE names a floor counted over the 1-in-10 corpus sample alone; a thinner
+# --every scales it (the mech arm's 1-in-40 was red on every tree without it, K225).
+PER_SAMPLE = ('scaffold-copy',)
 FLOORS = {
     'compiled': 600,        # PLAIN artifacts checked
     'vm': 200,              # artifacts carrying VM_PROGRAM_BYTES (the knee)
@@ -458,6 +461,8 @@ def main():
     else:
         ok('every simd_bounds.tsv row is read by some artifact (%d rows)' % len(bounds))
     for k, floor in FLOORS.items():
+        if k in PER_SAMPLE and a.every > 10:
+            floor = floor * 10 // a.every
         n = counts.get(k, 0)
         if n >= floor:
             ok('population %s: %d (floor %d)' % (k, n, floor))

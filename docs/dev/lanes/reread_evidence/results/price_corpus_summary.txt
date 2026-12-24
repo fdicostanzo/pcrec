@@ -1,0 +1,14 @@
+# needs=True dfa/unanchored: 11 patterns; instructions after/before median 1.123, 95th 1.382, worst 1.408
+# needs=True dfa/attempt: 8 patterns; instructions after/before median 1.615, 95th 1.616, worst 1.616
+# needs=True vm: 111 patterns; instructions after/before median 1.224, 95th 1.478, worst 1.683
+# needs=False dfa/unanchored: 153 patterns; instructions after/before median 1.227, 95th 1.586, worst 1.630
+# needs=False dfa/attempt: 45 patterns; instructions after/before median 1.545, 95th 1.795, worst 1.795
+# needs=False vm: 94 patterns; instructions after/before median 1.268, 95th 1.611, worst 2.027
+# needs=None dfa/unanchored: 3 patterns; instructions after/before median 1.630, 95th 1.630, worst 1.630
+# object bytes added: median 1376, largest 2512
+# 433 same
+# 304 patch_mem: not taken: no forward step
+# 234 patch_mem: not taken: no table-driven forward scan
+# 97 refused
+# 5 patch_mem: not taken: accepts at a distance
+price: OK (433 compared, 0 different)

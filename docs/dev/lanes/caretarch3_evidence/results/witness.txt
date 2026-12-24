@@ -1,0 +1,25 @@
+byte (?:^|a)(?=[ab]{10}\d)\w+z | dfa/-/attempt/none/none -> dfa/-/attempt/none/none | same
+utf8 (?:^|\s)(\p{L}+)\d\p{L}+ | vm/hybrid/attempt/none/none -> vm/hybrid/attempt/none/none | same
+utf8 (?:^|\s)\p{L}+\d | dfa/-/attempt/none/none -> dfa/-/unanchored/none/bitmap | moved
+utf8 (?:^|\s)\p{L}+\d --size-cap=refuse | dfa/-/attempt/none/none -> dfa/-/attempt/none/none | same
+byte (^[ab]{14}a[ab]*c|d)(e|f) | vm/hybrid/attempt/none/none -> vm/hybrid/attempt/none/none | same
+byte (^[ab]{14}a[ab]*c|d)(e|f) -fprefilter | vm/hybrid/attempt/none/none -> vm/hybrid/attempt/none/none | same
+byte (^[ab]{14}a[ab]*c|d)(e|f) --engine=vm -fprefilter | vm/hybrid/attempt/none/none -> vm/hybrid/attempt/none/none | same
+byte ^[ab]{14}a[ab]*c|d | dfa/-/attempt/none/none -> dfa/-/attempt/none/none | same
+byte ^[ab]{14}a[ab]*c|d --engine=dfa | dfa/-/attempt/none/none -> dfa/-/attempt/none/none | same
+byte ^z|(?<=[bdfhjlnp])1|(?<=[cdghklop])2|(?<=[efghmnop])3|(?<=[i-p])4 | dfa/-/attempt/none/none -> dfa/-/attempt/none/none | same
+byte (?:^|\G)a+ | dfa/-/attempt/none/none -> dfa/-/compound/split/compound | moved
+byte ^a+|\Gb$ | dfa/-/attempt/none/none -> dfa/-/compound/split/compound | moved
+byte (?:^|(?<=a))[a-c]+\d | dfa/-/attempt/none/none -> dfa/-/attempt/none/none | same
+byte (?:^)?[a-c]+\d | dfa/-/attempt/none/none -> dfa/-/unanchored/none/range | moved
+byte ab\A | dfa/-/empty/none/none -> dfa/-/empty/none/none | moved
+byte (?<=key=)[a-z]+[^#]*d(?:$|^) | vm/hybrid/attempt/none/none -> dfa/-/unanchored/none/none | moved
+(?<=key=)[a-z]+[^#]*d(?:$|^) on d and newline, 256 KiB: 0 matches, today 24775, trial 24762, 1.00 times
+(?<=key=)[a-z]+[^#]*d(?:$|^) on prose without #, no match: 0 matches, today 24454, trial 24441, 1.00 times
+(?<=key=)[a-z]+[^#]*d(?:$|^) on prose without #, one match at the end: 1 matches, today 24799, trial 4247149, 171.26 times
+(?<=key=)[a-z]+[^#]*d(?:$|^) on d and newline, 256 KiB, one match at the end: 1 matches, today 25115, trial 7234123, 288.04 times
+(?:^|,)[^,\n]* on a CSV file: 24001 matches, today 3964969, trial 7291606, 1.84 times
+(?:^|\n)\s*(?:\n|$) on newlines, 256 KiB: 1 matches, today 2359450, trial 11272406, 4.78 times
+(?:^|\n)\s*(?:\n|$) on newlines, 8 KiB: 1 matches, today 73882, trial 352470, 4.77 times
+(?:^|(?<=a))[a-c]+\d on a, 4 KiB: 0 matches, today 67203172, trial 67203170, 1.00 times
+(?:^|(?<=a))[a-c]+\d on a, 16 KiB: 0 matches, today 1074118833, trial 1074118836, 1.00 times

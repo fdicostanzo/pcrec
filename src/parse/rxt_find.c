@@ -49,6 +49,7 @@
 #include "core/internal.h"
 #include "core/ksrc.h"
 #include "enc/enc.h"
+#include "../shared/message.h"
 
 /* One resolution in progress: where to look, where to put the answer, and
  * where a refusal goes. */
@@ -161,6 +162,10 @@ static void *find_alloc(void *a, size_t n)
 {
     return pcrec_arena_alloc(a, n);
 }
+static void find_unread(void *a, int why, const char *said)
+{
+    pcrec_arena_lose(a, why, said);
+}
 
 /* The two stops that are this walk's own data: does the compiling file (S1)
  * or the store (S3) define bundle `name`? */
@@ -176,9 +181,27 @@ static bool find_has(void *ctx, KsAt at, const char *name)
 static void find_note(void *ctx, const char *text)
 {
     (void)ctx;
-    fprintf(stderr, "pcrec: note: %s\n", text);
+    fputs("pcrec: note: ", stderr);
+    pcrec_message_text(stderr, text);
+    fputc('\n', stderr);
 }
 
+
+/* `link_from_source` for a parsed `-I` file, as a `pcrec_arena_run` body: the
+ * parse is not the arena's, so a failed copy comes back for it. */
+typedef struct {
+    FindWalk      *w;
+    const char    *name;
+    const KsHit   *hit;
+    PcrecFindLink *out;
+} LinkJob;
+static void link_body(void *ud)
+{
+    const LinkJob *j = ud;
+    const RxtSource *src = j->hit->doc;
+    link_from_source(j->w, src, bundle_row(src, j->name), PCREC_FIND_STOP_DIR,
+                     j->hit->path, j->out);
+}
 
 /* `find(name, from)` of design §4.3: the first stop >= `from` defining
  * `name`, into `*out` and `*at` (the stop index space is ksrc.h's `KsAt`:
@@ -188,7 +211,7 @@ static void find_note(void *ctx, const char *text)
 static int find_bundle(FindWalk *w, const char *name, size_t from,
                        PcrecFindLink *out, size_t *at)
 {
-    KsAlloc al = { find_alloc, w->a };
+    KsAlloc al = { find_alloc, w->a, find_unread };
     KsErr kerr;
     KsWalk kw = {
         .kind = &pcrec_ks_analysis, .dirs = w->dirs, .ndirs = w->ndirs,
@@ -212,10 +235,10 @@ static int find_bundle(FindWalk *w, const char *name, size_t from,
                              PCREC_FIND_STOP_SOURCE, NULL, out);
             break;
         case KS_AT_DIRS: {
-            RxtSource *src = hit.doc;
-            link_from_source(w, src, bundle_row(src, name),
-                             PCREC_FIND_STOP_DIR, hit.path, out);
-            pcrec_rxt_source_free(src);
+            LinkJob j = { w, name, &hit, out };
+            const bool copied = pcrec_arena_run(w->a, link_body, &j);
+            pcrec_rxt_source_free(hit.doc);
+            if (!copied) pcrec_arena_nomem(w->a);
             break;
         }
         case KS_AT_STORE:
@@ -299,13 +322,30 @@ static bool chain_serves_enc(const PcrecFindChain *chain, const char *enc)
     return false;
 }
 
+/* `pcrec_find_chain_build` over the attempt's arena, as a `pcrec_arena_run`
+ * body: `analysis_source`'s parse is not the arena's. */
+typedef struct {
+    Ctx             *cx;
+    const RxtSource *s1;
+    bool             notes;
+    pcrec_error     *err;
+    int              rc;
+} ChainJob;
+static void chain_body(void *ud)
+{
+    ChainJob *j = ud;
+    const pcrec_options *o = j->cx->opt;
+    j->rc = pcrec_find_chain_build(&j->cx->arena, o->analysis, j->s1,
+                                   o->analysis_dirs, j->notes,
+                                   &j->cx->job->find.chain, j->err);
+}
+
 void pcrec_find_resolve(Ctx *cx, bool notes)
 {
     const pcrec_options *o = cx->opt;
     const RxtSource *s1 = cx->defs ? cx->defs->file : NULL;
     RxtSource *owned = NULL;
     pcrec_error ferr = { 0 };
-    int rc;
     /* [K113] a compound part reads its walk's chain, never a second
        resolution of the same options (a file or an -I stop could change
        between); the walk printed the notes */
@@ -319,9 +359,11 @@ void pcrec_find_resolve(Ctx *cx, bool notes)
                            "PCREC_MAX_FIND_BUNDLE_BYTES (%llu)",
                            o->analysis_source_len,
                            (unsigned long long)PCREC_MAX_FIND_BUNDLE_BYTES);
+        int why;
         owned = pcrec_rxt_source_parse_buf("analysis_source",
                                            o->analysis_source,
-                                           o->analysis_source_len, &ferr);
+                                           o->analysis_source_len, &ferr, &why);
+        if (why) pcrec_arena_lose(&cx->arena, why, ferr.msg);
         if (!owned) pcrec_ctx_fail(cx, 0, "%s", ferr.msg);
         s1 = owned;
     }
@@ -330,10 +372,11 @@ void pcrec_find_resolve(Ctx *cx, bool notes)
      * belongs to this attempt. */
     fprintf(stderr, "KSTRACE\tanalysis\t-\tresolve\t-\n");
 #endif
-    rc = pcrec_find_chain_build(&cx->arena, o->analysis, s1, o->analysis_dirs,
-                                notes, &cx->job->find.chain, &ferr);
-    if (owned) pcrec_rxt_source_free(owned);
-    if (rc != 0) pcrec_ctx_fail(cx, 0, "%s", ferr.msg);
+    ChainJob j = { cx, s1, notes, &ferr, 0 };
+    const bool ran = pcrec_arena_run(&cx->arena, chain_body, &j);
+    pcrec_rxt_source_free(owned);
+    if (!ran) pcrec_arena_lose(&cx->arena, cx->arena.why, cx->arena.said);
+    if (j.rc != 0) pcrec_ctx_fail(cx, 0, "%s", ferr.msg);
     /* §9: the SELECTED chain declaring nothing under this `-e` leaves the
      * caller's evident intent unmet while a correct fallback exists — so a
      * note, computed at resolution and independent of the pattern. With no

@@ -864,6 +864,12 @@ typedef struct {
      * index in `clstab.atoms` (-1 for a class no table is read for). */
     VmTabRead *tabrd;
     int       ntabrd, tabrdcap;
+    /* Indexes of the three lists above (`cls` by its 32 bytes, `wcls` by its
+     * ranges, `tabrd` by class and subject byte), each asked for once per
+     * node (K223). */
+    PcrecNames cls_at, wcls_at, tabrd_at;
+    size_t     cls_probes, wcls_probes, tabrd_probes;  /* the walk records:
+                                 * each index's slots looked at */
     ClsTabChoice clstab;
     int      *clsatom;
     /* [CLS-TREE] S2 how each pool class's table-or-kit test is finally
@@ -1635,8 +1641,9 @@ static const PcrecCpRange *vm_cls_runs(Vm *v, const uint8_t *bits, int *n)
  * rows through `pcrec_clskit_deny_of`. */
 static int vm_cls(Vm *v, const uint8_t *bits)
 {
-    for (int i = 0; i < v->ncls; i++)
-        if (memcmp(v->cls[i], bits, 32) == 0) return i;
+    const size_t at = pcrec_names_get(&v->cls_at, (const char *)bits, 32,
+                                      &v->cls_probes);
+    if (at != SIZE_MAX) return (int)at;
     if (v->ncls == v->clscap) {
         int ncap = v->clscap ? v->clscap * 2 : 16;
         uint8_t (*nv)[32] = pcrec_arena_alloc(&v->cx->arena, (size_t)ncap * 32);
@@ -1650,6 +1657,9 @@ static int vm_cls(Vm *v, const uint8_t *bits)
         v->clscap = ncap;
     }
     memcpy(v->cls[v->ncls], bits, 32);
+    /* the key is this row's bytes: a growth leaves the old array in the arena */
+    pcrec_names_add(&v->cx->arena, &v->cls_at, (const char *)v->cls[v->ncls],
+                    32, (size_t)v->ncls);
     ClsSelectIn in = { v->cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(v->cx)),
                        NULL, CLSS_VM, 1 };
     int n;
@@ -1706,10 +1716,10 @@ static int vm_wcls(Vm *v, const Ast *a)
 {
     int n;
     const PcrecCpRange *iv = pcrec_wcls_set(v->cx, a, &n);
-    for (int i = 0; i < v->nwcls; i++)
-        if (v->wcls[i].n == n
-            && memcmp(v->wcls[i].iv, iv, (size_t)n * sizeof *iv) == 0)
-            return i;
+    const size_t key_len = (size_t)n * sizeof *iv;
+    const size_t at = pcrec_names_get(&v->wcls_at, (const char *)iv, key_len,
+                                      &v->wcls_probes);
+    if (at != SIZE_MAX) return (int)at;
     if (v->nwcls == v->wclscap) {
         int ncap = v->wclscap ? v->wclscap * 2 : 8;
         VmWcls *nv = pcrec_arena_alloc(&v->cx->arena, (size_t)ncap * sizeof *nv);
@@ -1722,6 +1732,8 @@ static int vm_wcls(Vm *v, const Ast *a)
                        NULL, CLSS_VM, 1 };
     w->iv = iv;
     w->n = n;
+    pcrec_names_add(&v->cx->arena, &v->wcls_at, (const char *)iv, key_len,
+                    (size_t)v->nwcls);
     pcrec_clskit_select(&v->cx->arena, iv, n, &in, &w->ch);
     return v->nwcls++;
 }
@@ -1788,8 +1800,10 @@ static const char *vm_cls_read(Vm *v, VmClsRead f, int ci, const char *byte)
  * distinct pair (arena-backed, grown by doubling). */
 static void vm_cls_note_read(Vm *v, int ci, const char *byte)
 {
-    for (int i = 0; i < v->ntabrd; i++)
-        if (v->tabrd[i].ci == ci && strcmp(v->tabrd[i].byte, byte) == 0) return;
+    const char *key = pcrec_sb_fragf(&v->cx->arena, "%d %s", ci, byte);
+    const size_t len = strlen(key);
+    if (pcrec_names_get(&v->tabrd_at, key, len, &v->tabrd_probes) != SIZE_MAX) return;
+    pcrec_names_add(&v->cx->arena, &v->tabrd_at, key, len, 0);
     if (v->ntabrd == v->tabrdcap) {
         int ncap = v->tabrdcap ? v->tabrdcap * 2 : 16;
         VmTabRead *nv = pcrec_arena_alloc(&v->cx->arena, (size_t)ncap * sizeof *nv);
@@ -2768,7 +2782,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
      * repeat's requirement IS statically known — but "statically known" and
      * "fits the emitted array" are different claims, and `((a)|b){0,4000}c`
      * satisfies the first and not the second. Stamping subject_ceiling = 0
-     * ("not applicable") for such an artifact says there is no limit when
+     * ("no ceiling") for such an artifact says there is no limit when
      * there is one, which is exactly the silent cap D44.1's honest stamp
      * exists to replace. The per-iteration costs below let pcrec_emit_vm
      * stamp a real ceiling whenever the requirement does not fit. */
@@ -8463,7 +8477,7 @@ static unsigned long long vm_build_region_saves(Vm *v, Ast *root,
              * AND 1 ARE NEVER MEMBERS (§3.4(b)'s `\K` measurement): groups
              * start at 1 and no family's base reaches below
              * `2 * (ngroups + 1)`. */
-            qsort(w.v, (size_t)w.n, sizeof *w.v, vm_int_cmp);
+            if (w.n) qsort(w.v, (size_t)w.n, sizeof *w.v, vm_int_cmp); /* K232: an empty list is NULL */
             if (w.n != n)
                 pcrec_ctx_fail(v->cx, 0, "internal error: a region's save list "
                                "was counted as %d slots and holds %d", n, w.n);
@@ -8541,13 +8555,13 @@ static void vm_memo_region_costs(Vm *v)
 }
 
 /* How many subject bytes a capacity affords when each byte costs `per`
- * frames. Zero `per` answers 0, which the caller reads as "this arm imposes
- * no ceiling" and not as "no bytes" — the two arms are folded with exactly
- * that reading. */
+ * frames, at least 1. Zero `per` answers 0, which the caller reads as "this
+ * arm imposes no ceiling"; a capacity of less than one byte's cost is a
+ * limit, so it answers 1 and never that 0 (K209). */
 static long long vm_ceiling(long long cap, long long per)
 {
     if (per <= 0) return 0;
-    return cap / per;
+    return cap < per ? 1 : cap / per;
 }
 
 /* What the capacity policy decides, in one value — §2.5's two capacities, the
@@ -8606,20 +8620,23 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
     if (trail_frames < 1) trail_frames = 1;
 
     /* THE STAMP IS ABOUT WHAT THE ARTIFACT ENFORCES, NOT WHAT IT WANTED.
-     * A ceiling is owed whenever the depth grows with the subject AND the
-     * exact requirement does not fit the arrays actually emitted — which
-     * covers the unbounded class (where no exact requirement exists) and the
-     * large-bounded one (where it exists and is too big) with one rule. A
-     * pattern whose requirement DOES fit has no limit to declare, and stamps
-     * 0 truthfully. Getting this wrong in the other direction is what a
+     * A ceiling is owed EXACTLY where the exact requirement does not fit the
+     * arrays actually emitted — which covers the unbounded class (where no
+     * exact requirement exists) and the large-bounded one (where it exists
+     * and is too big) with one rule. A pattern whose requirement DOES fit has
+     * no limit to declare, and it alone stamps 0 (K209). Where the depth does
+     * not grow with the subject (`--backtrack-frames` under a fixed
+     * sequence's need) no per-byte cost exists to divide by, and
+     * the least a limit declares, 1, is the value. Getting this wrong in the other direction is what a
      * silent cap looks like: `((a)|b){0,4000}c` is statically bounded at 4000
      * frames, gets the VM_MAX_AUTO_RESUME_FRAMES clamp, and would otherwise have stamped "not applicable". */
     fits = !cost.unbounded && cost.frames + 1 <= bt_frames
                            && cost.trail + 1 <= trail_frames;
-    if (cost.growable && !fits) {
-        long long a = vm_ceiling(bt_frames, cost.pf);
-        long long b = vm_ceiling(trail_frames, cost.pt);
+    if (!fits) {
+        long long a = cost.growable ? vm_ceiling(bt_frames, cost.pf) : 0;
+        long long b = cost.growable ? vm_ceiling(trail_frames, cost.pt) : 0;
         ceiling = (a && b) ? (a < b ? a : b) : (a ? a : b);
+        if (!ceiling) ceiling = 1;
     }
 
     long long budget = cx->opt->step_budget;
@@ -9077,6 +9094,18 @@ static void vm_region(Vm *v, int i)
     vm_lbl(v, v->rgn_exit[i],
            vm_rolef(v, "the callee region for %s returns",
                     g == 0 ? "the whole pattern" : "a capture group"));
+    /* THE SENTINEL TEST IS D72's CODE, not a give-up. Reaching a region's exit
+     * with no live activation means the artifact's own analyses disagree — a
+     * region is only ever entered from the `RX_CALL` two lines above its
+     * `goto`, so it is unreachable — and PCREC_ERR_INTERNAL is exactly the
+     * "the artifact detected an inconsistency between its own analyses" code
+     * D72 minted, strictly below the give-up floor so a caller's raise-a-bound
+     * retry cannot loop on it. Without the test the same event is
+     * `resume_stack[(unsigned)-1]`, which is K27's class in emitted code.
+     * It is FIRST (K36): the restores below and the return both read through
+     * `call_top`, and nothing between here and the return writes it. */
+    pcrec_vm_b_branch(v->sb, vm_condf(v, "run->call_top >= run->resume_cap"),
+                      pcrec_vm_tgt_return("INTERNAL"));
     const size_t floor0 = pcrec_vm_b_code_floor(v->sb);
     for (int j = 0; j < v->rgn_nw[i]; j++) {
         vm_restore(v, v->rgn_w[i][j], j,
@@ -9103,16 +9132,7 @@ static void vm_region(Vm *v, int i)
      * label they will come back through. `call_top` walks DOWN the activation
      * chain to the frame this one was entered from — a linked list through
      * frames that already exist, which is what makes it stable under the frame
-     * array's own growth (§5.1 property 2).
-     *
-     * THE SENTINEL TEST IS D72's CODE, not a give-up. Reaching a region's exit
-     * with no live activation means the artifact's own analyses disagree — a
-     * region is only ever entered from the `RX_CALL` two lines above its
-     * `goto`, so it is unreachable — and PCREC_ERR_INTERNAL is exactly the
-     * "the artifact detected an inconsistency between its own analyses" code
-     * D72 minted, strictly below the give-up floor so a caller's raise-a-bound
-     * retry cannot loop on it. Without the test the same event is
-     * `resume_stack[(unsigned)-1]`, which is K27's class in emitted code. */
+     * array's own growth (§5.1 property 2). */
     pcrec_vm_b_return(v->sb);
     vm_ev(v, VE_RETURN, v->rgn_lbl[i], 0,
           "return to the caller through the frame's own label");
@@ -10960,7 +10980,7 @@ static void vm_init(Vm *v, Ctx *cx, Ast *root, GenNames *g)
         int nmarkarr = (int)cx->ncap + 1;
         bool *mk = pcrec_arena_alloc(&cx->arena, (size_t)nmarkarr * sizeof *mk);
         memset(mk, 0, (size_t)nmarkarr * sizeof *mk);
-        pcrec_bref_mark(root, mk, nmarkarr);
+        pcrec_bref_mark(&cx->arena, root, mk, nmarkarr);
         int *pend = pcrec_arena_alloc(&cx->arena, (size_t)nmarkarr * sizeof *pend);
         int npend = 0, highest = 0;
         for (int grp = 0; grp < nmarkarr; grp++) {
@@ -13251,12 +13271,12 @@ static void vm_emit_vars_resolve(Vm *v, const VmEntry *en)
         "    (void)raw_p; (void)raw_len;\n",
         en->ai, v->p, v->p, v->up, v->up, v->up, v->p, v->p);
 
+    size_t name_probes = 0;
     for (unsigned i = 0; i < cx->n_var_exps; i++) {
         const VarExp *x = cx->var_exps[i];
-        int nameidx = -1;
-        for (unsigned j = 0; j < cx->n_vars; j++)
-            if (strcmp(cx->var_names[j], x->name) == 0) { nameidx = (int)j; break; }
-        if (nameidx < 0)
+        const size_t nameidx = pcrec_names_get(&cx->var_name_at, x->name,
+                                               strlen(x->name), &name_probes);
+        if (nameidx == SIZE_MAX)
             pcrec_ctx_fail(cx, x->at,
                      "internal error: a ${...} selector has no resolved name "
                      "slot");
@@ -13268,7 +13288,7 @@ static void vm_emit_vars_resolve(Vm *v, const VmEntry *en)
         pcrec_sb_ctext(c, (const unsigned char *)vr, strlen(vr), PCREC_CTEXT_COMMENT);
         pcrec_sb_puts(c, " */\n");
         pcrec_sb_cmt_close(c);
-        vm_var_emit_eval(v, c, (int)i, x, nameidx);
+        vm_var_emit_eval(v, c, (int)i, x, (int)nameidx);
     }
 
     /* [VAR] THE WELL-FORMEDNESS REFUSAL (variables_common.md §2.1), and it is
@@ -13297,6 +13317,7 @@ static void vm_emit_vars_resolve(Vm *v, const VmEntry *en)
     }
 
     pcrec_sb_puts(c, "    return 0;\n}\n\n");
+    pcrec_walk_trace("varsel", (int)cx->n_var_exps, (long long)name_probes);
 }
 
 /* The ONE LINE that turns `<prefix>_vars_resolve` on at a call site, or `""`
@@ -14925,4 +14946,10 @@ void pcrec_emit_vm(Ctx *cx, Ast *root)
 #ifdef PCREC_CAND_TRACE
     pcrec_cand_path_trace(cx);   /* [OPT-REVEND] L0's `CANDPATH` record */
 #endif
+    if (v.ncls)
+        pcrec_walk_trace("vmcls", v.ncls, (long long)v.cls_probes);
+    if (v.nwcls)
+        pcrec_walk_trace("vmwcls", v.nwcls, (long long)v.wcls_probes);
+    if (v.ntabrd)
+        pcrec_walk_trace("vmtabrd", v.ntabrd, (long long)v.tabrd_probes);
 }

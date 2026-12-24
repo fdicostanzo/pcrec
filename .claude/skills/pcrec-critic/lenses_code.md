@@ -6,6 +6,9 @@ triggers it: brief the triggered ones; the rest are not in scope.
 ## adversary
 
 - **ADV-1** As the author of an untrusted input, find every path from your bytes to code, a file read or a terminal escape that bypasses the gate, the test harness and tooling included as entry points. What can an ADMITTED input do to the rest of the output?
+- **ADV-2** For a clean-up tool ask who still READS the target, not only whether its writer is done (r320 F1, F3).
+- **ADV-3** A tool with a keep list or a hold: build the table PROTECTION x STAGE (list, citation, use, queue against judge, hold, purge, undo, each entry point) and probe every empty cell, the last stage above all (r323 F2, F3).
+- **ADV-4** Run every destructive command that takes a NAME with a removable bystander present (r323 F1).
 
 ## enumerators
 
@@ -52,6 +55,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CPLX-11** A function generalised from one item to k is measured on its OLD callers with many items pending, BASE against SUBJECT; a clean byte sweep says nothing about its speed.
 - **CPLX-12** A cap per unit where the user chooses the number of units: state the bound of the SUM, and build the input that keeps each unit just under its cap (r309 F2: 17 KB of pattern, 3.6 GB).
 - **CPLX-13** A cost that depends on the ORDER things are visited in is measured with the order they are DECLARED in changed too (helpers before, after, in between), not only the shape (r310: one graph, x0.30 or x1.87).
+- **CPLX-14** A change that SHRINKS a counted object is measured just below, at and above every cap on that object, BASE against SUBJECT: a cap is also an early exit (r321 F5, F8).
 
 ## contract
 
@@ -79,6 +83,8 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **GEN-1** Is the defect a special case of a house rule, a mechanism or a declared table? Give a grep count of sibling sites. Does the fix rely on a mechanism that actually exists on this path (D203)?
 - **GEN-2** A JOINER census (a primitive replacing inline tests): grep the local-variable spelling too (`x = ..tr[..]; if (x == s)`) and the question's words in comments.
 - **GEN-3** Grep docs/spec and live comments for every emitted string the fix removes.
+- **GEN-4** A new kind that gives an existing FIELD a new meaning takes its reader list from a grep of that field, not of the kind names (r321 F1).
+- **GEN-5** A list ruled for one question ("is it there?") is checked at every converted call: does that call ask it, and did it have a right fallback (r324 F1)?
 
 ## parallelism
 
@@ -93,6 +99,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **EMIT-4** A RULED loss or decline is re-measured against BASE, on its own population AND on the one BASE optimised; a with-vs-without census cannot see a regression vs BASE.
 - **EMIT-5** A bounded run in emitted C is probed with a subject of bound + 1, at every entry, under ASan (K224: a crash two months old).
 - **EMIT-6** A change to a shared ESTIMATE or price: list what each reader DECIDES with it (which position, which run, whether to search), and probe one flip per decision (r313 F1: only the first was argued for, the second went quadratic). Ask it again for each form that renders the search, vector forms included (r313 F2).
+- **EMIT-7** A change that adds a skip, a table or an eligible state: measure ONE search at three sizes (gcc may have deleted the old loop) and a pattern that fills the limited slots; a proposed fix is run on the change's own sabotage witness (r328 F1, F2).
 
 ## trade audit
 
@@ -129,8 +136,13 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-28** A sabotage header names the red LINES, and the critic compares them with the block the header credits (r289 F3).
 - **CHECK-29** Open the mech arm each new row's SAB_SUITES names and find the detecting script in it: a row whose detector no arm runs comes out UNDETECTED (r299 F5).
 - **CHECK-30** A new EDGE KIND or table cell needs a witness per edge: list the cells, plant each (r299 F6: one of three call-context cells had none).
-- **CHECK-31** A sweep that fails allocations lists each nested buffer or carrier it claims, plants each one separately, and its fixture fills each one: a plant in the shared primitive proves the primitive, not its callers (r312 F3).
+- **CHECK-31** A sweep that fails allocations lists each nested buffer or carrier it claims, plants each one separately, and its fixture fills each one: a plant in the shared primitive proves the primitive, not its callers (r312 F3). A trial that fails an allocation and still answers whole is a FAILURE unless the row says why (r318 F2).
 - **CHECK-32** An expected 0 kept in a table of FLOORS cannot fail: it needs the exact-zero form (r313 F4).
+- **CHECK-33** A planted-fault runner first shows the case green without the fault; else any red counts as "caught" (r320 F8).
+- **CHECK-34** An excuse or exemption that is counted needs a plant that hides in it, and a ceiling or a stated direction; a floor alone is no bar (r319 F3, F4, F8).
+- **CHECK-35** A differential that greps two outputs for a field counts its matches: empty equal to empty passes on nothing (r319 F13).
+- **CHECK-36** A stamp that a selection also reads is a selection input: probe a fix to its value on patterns where the ladder has a choice, not on the corpus alone (r322 F1). A check moved ahead of several reads counts every read it now covers (r322 F4).
+- **CHECK-37** A refusal that promises several facts (path, reason) has each one compared: one plant with a wrong value of each (r324 F2).
 
 ## house rules
 

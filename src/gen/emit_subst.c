@@ -1214,13 +1214,12 @@ static void emit_subst_info(StrBuf *c, const char *tmpl, size_t len, const char 
     pcrec_sb_printf(c, "    .render = %s_render,\n};\n", p);
 }
 
-bool pcrec_emit_subst(const char *tmpl, size_t len, const SubstTmpl *t,
+bool pcrec_emit_subst(Arena *a, const char *tmpl, size_t len, const SubstTmpl *t,
                       const PcrecSubstOptions *o, pcrec_output *out)
 {
-    Arena a = { 0 };
-    StrBuf c = { 0 }, h = { 0 };
     const char *p = o->prefix;
-    const char *up = pcrec_sb_upper(&a, p);
+    const char *up = pcrec_sb_upper(a, p);   /* `a`'s last use: `c` and `h` are the heap's */
+    StrBuf c = { 0 }, h = { 0 };
 
     emit_subst_provenance(&c, tmpl, len);
     pcrec_sb_stamp_str(&c, up, "SUBST_MODULES",
@@ -1247,7 +1246,6 @@ bool pcrec_emit_subst(const char *tmpl, size_t len, const SubstTmpl *t,
 
     out->c_src = pcrec_sb_take(&c);
     out->h_src = o->header_name ? pcrec_sb_take(&h) : NULL;
-    pcrec_arena_free(&a);
     if (!oom && out->c_src && (out->h_src || !o->header_name)) return true;
     pcrec_output_free(out);
     return false;

@@ -16,6 +16,17 @@
 
 #define PCREC_ANALYZE_VERSION "0.1"
 
+/* The allocator: every allocation of this binary (K250). Each returns a
+ * usable pointer or ends the run, "out of memory", rc 2; `n * size` and a
+ * doubled capacity that no size_t holds end it the same way. No command may
+ * call one after it has begun to print. */
+_Noreturn void out_of_memory(void);
+void *xmalloc(size_t n, size_t size);
+void *xcalloc(size_t n, size_t size);
+void *xrealloc(void *p, size_t n, size_t size);
+char *xstrdup(const char *s);
+size_t xdouble(size_t cap);
+
 /* design.md §2.2/§1 row 4: the closed kind set, in CANONICAL order (§5.2,
  * §8.1's "kinds in canonical order") -- both the render order AND the
  * order the "analyzer ... --scan ..." line lists whichever kinds are
@@ -100,6 +111,7 @@ int kind_block_rows_equal(const KindBlock *a, const KindBlock *b); /* recount vs
 
 typedef struct {
     char *name; /* "analysis NAME" */
+    const char *shard; /* "K/N" when these are one part's rows, or NULL */
     KindBlock blocks[KIND__COUNT];
     /* [KNOW-SRC] K3: the bundle's own lines, and its blocks' FILE order (the
      * order `pcrec`'s item digest folds them in, so a document compare must
@@ -125,7 +137,17 @@ int is_continuation_byte(unsigned char b);
 
 /* design.md §10.2's observed-characteristic column. */
 const char *classify_encoding(const unsigned char *data, size_t len);
-const char *combine_encoding(const char *a, const char *b); /* lattice max; either may be NULL */
+/* The same column as a number, ordered ascii < utf8 < bytes, so that parts
+ * combine by taking the larger one: -1 for a name this tool never writes. */
+int encoding_class(const char *name);
+const char *encoding_class_name(int cls);
+
+/* The size of the input whose whole count `b`'s rows are: every byte (freq),
+ * every code point (cpfreq) or every adjacent pair (bigram) counted once.
+ * --merge compares it with the file's size, so a missing part, a part given
+ * twice or a wrong cut is found from the counts themselves. A bigram block
+ * with no pair reads 0 or 1; `size` settles which. */
+uint64_t kind_block_input_size(const KindBlock *b, uint64_t size);
 
 /* Strict UTF-8 (Unicode's well-formed byte sequences, CPython's own
  * "strict" rule -- overlong forms, surrogates and > U+10FFFF all refused).
@@ -166,8 +188,9 @@ int parse_bundle(const char *text, size_t len, Bundle *bd, char **err_out);
 void dump_doc(FILE *out, const Bundle *bd);
 
 /* Reads a whole file (or stdin when path is NULL or "-") into a malloc'd
- * buffer; *len is set. Returns 0 on success, -1 on error (errno set for a
- * named file). Caller frees *out. */
+ * buffer; *len is set. Returns 0 on success, -1 with errno set when the file
+ * cannot be opened or a read of it fails, however much came before. Caller
+ * frees *out. */
 int read_whole_file(const char *path, unsigned char **out, size_t *len);
 
 #endif

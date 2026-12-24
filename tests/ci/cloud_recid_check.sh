@@ -44,7 +44,7 @@ K=$here/cloud_kinds.sh
 case $(bash "$K" get "$kind" command) in *'RECURSION_IDENTITY_SHARD={shard}'*) ;; *) die "kind '$kind': the command does not pass the shard to the runner" ;; esac
 all=$(bash "$runner" --list-units) || die "the runner does not list its units"
 [ -n "$all" ] || die "the runner lists no unit"
-[ -z "$(sort <<<"$all" | uniq -d)" ] || die "a unit is listed twice: $(sort <<<"$all" | uniq -d)"
+[ -z "$(LC_ALL=C sort <<<"$all" | LC_ALL=C uniq -d)" ] || die "a unit is listed twice: $(LC_ALL=C sort <<<"$all" | LC_ALL=C uniq -d)"
 for a in $(sed -n '/^for unit in \$UNITS; do$/,/^done$/s/^ *\([a-z]*\)) .*/\1/p' "$runner"); do
     grep -qxF -- "$a" <<<"$all" || die "dispatch arm '$a' is not a unit: nothing runs it"
 done
@@ -53,5 +53,5 @@ for s in $(bash "$K" shards "$kind"); do
     u=$(RECURSION_IDENTITY_SHARD=$s bash "$runner" --list-units 2>&1) || die "shard $s: $u"
     got="$got$u"$'\n'
 done
-[ "$(printf '%s' "$got" | sort)" = "$(sort <<<"$all")" ] || die "the shards' units ($(echo $got)) are not the units ($(echo $all)), each once"
+[ "$(printf '%s' "$got" | LC_ALL=C sort)" = "$(LC_ALL=C sort <<<"$all")" ] || die "the shards' units ($(echo $got)) are not the units ($(echo $all)), each once"
 echo "cloud_recid_check: $(wc -l <<<"$all") units, one shard each ($(echo $all))"

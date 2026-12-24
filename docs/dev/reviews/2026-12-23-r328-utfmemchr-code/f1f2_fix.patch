@@ -1,0 +1,41 @@
+--- subject/src/gen/emit_dfa.c	2026-12-23 21:26:43.000000000 -0500
++++ .coord/fix/tree/src/gen/emit_dfa.c	2026-12-23 21:57:16.479537922 -0500
+@@ -5753,13 +5753,16 @@
+  * journal entry. Do not re-attempt without measuring the REVERSE machine
+  * specifically — the suspicion is that a backward byte-at-a-time skip loop
+  * loses to the reverse table walk, but that is untested. */
+-static int pick_skip_states(const Dfa *d, int exclude, int out[4])
++static int pick_skip_states(const Dfa *d, int exclude, int last, int out[4])
+ {
+     int cls_size[256] = {0};
+     for (int b = 0; b < 256; b++) cls_size[d->clsmap[b]]++;
++    bool onedst = true;   /* every step has one target: the step reads no table */
++    for (int i = 0; i < d->n; i++)
++        for (int cl = 0; cl < d->ncls; cl++) onedst &= d->st[i].tr[cl] == d->st[0].tr[0];
+     int nout = 0;
+     for (int pass = 0; pass < 4; pass++) {
+-        int best = -1, bestcnt = 191;
++        int best = -1, bestcnt = 191; bool lastok = false;
+         for (int i = 0; i < d->n; i++) {
+             if (i == exclude) continue;
+             /* [M6.2 wave B] A STATE WHOSE ACCEPT DEPENDS ON THE NEXT BYTE IS
+@@ -5811,8 +5814,10 @@
+             int stay = 0;
+             for (int cl = 0; cl < d->ncls; cl++)
+                 if (dfa_edge_stays(d, i, cl)) stay += cls_size[cl];
++            if (i == last) { lastok = stay > 191 && !onedst; continue; }
+             if (stay > bestcnt) { bestcnt = stay; best = i; }
+         }
++        if (best < 0 && lastok) best = last;
+         if (best < 0) break;
+         out[nout++] = best;
+     }
+@@ -14991,7 +14996,7 @@
+      * anchored MATCH-HERE machine have no prefilter at all. */
+     f->nskip   = pick_skip_states(d, dir->prefilter_owns_start && f->pf->u.pf.emit
+                                      ? d->s0 : -1,
+-                                  f->skip);
++                                  dir->prefilter_owns_start ? d->s0 : -1, f->skip);
+     /* [OPT-5] and the scan edges, which are a READ rather than a selection:
+      * src/opt/scanedge.c annotated the machine, and a second choice here is
+      * exactly the two-derivations-of-one-fact this file keeps a rule against.

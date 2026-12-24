@@ -37,6 +37,8 @@ RED (exit 1): a reference that does not resolve; a summary without a valid `veri
   sha is not a commit that is an ANCESTOR of HEAD (a side-branch sha makes `sha..HEAD` unrelated history); an INDEX gap or
   dangling line; a malformed FRESH line; a summary over PER_CAP bytes; summaries + INDEX over TOTAL_CAP; FRESH over
   FRESH_CAP.
+NO HISTORY (the root is not the top of a git checkout: a release tarball, a mech plant tree): the sha checks and
+  drift are not run, and one SKIP line says so; everything else is checked.
 DRIFT (warning, never red): a reference whose source moved after the summary's verified commit. For an ANCHOR in a
   tracker (a plan tag, a D entry, a § section, a REFERENCES key) the anchor's TEXT at the verified commit is
   compared with the working tree (whitespace-normalised: a reflow or a doubled space is not drift), so daily churn
@@ -134,6 +136,11 @@ class Tree:
                 r = self.git("show", "%s:%s" % (rev, path))
                 self._text[k] = r.stdout if r.returncode == 0 else None
         return self._text[k]
+
+    def has_history(self):
+        """ROOT is the top of a git checkout; a `git archive` tree (a release tarball, a mech plant tree) is not. Asked of
+        the file system, not of git: a git that FAILS on a checkout must turn the sha checks red, never skip them."""
+        return os.path.exists(os.path.join(self.root, ".git"))
 
     def is_commit(self, sha):
         return self.git("cat-file", "-e", sha + "^{commit}").returncode == 0
@@ -373,7 +380,7 @@ def drifted(tree, ref, rev):
 
 class Report:
     def __init__(self):
-        self.red, self.drift, self.checks = [], [], 0
+        self.red, self.drift, self.skip, self.checks = [], [], [], 0
 
     def check(self, ok, msg):
         self.checks += 1
@@ -392,6 +399,10 @@ def lint(root, today, entry=None, now=None):
     names = sorted(f for f in tree.listdir(SUMDIR) if f.endswith(".md") and f not in NOT_SUMMARIES)
     rep.check(len(names) > 0, "%s: no summaries (a population of 0 is a broken sweep, not a clean tree)" % SUMDIR)
     total = 0
+    history = tree.has_history()
+    if not history:
+        rep.skip.append("%s is not a git checkout: the verified sha of %d summaries (a commit, an ancestor of HEAD) and "
+                        "every drift comparison were NOT checked" % (root, len(names)))
 
     def refs_of(rel, lines, start=0):
         out = []
@@ -423,8 +434,9 @@ def lint(root, today, entry=None, now=None):
             except ValueError:
                 ok_day = False
             rep.check(ok_day, "%s: verified date %s is not a date" % (rel, day))
-            is_c = tree.is_commit(sha)
-            rep.check(is_c, "%s: verified sha %s is not a commit of this repository" % (rel, sha[:12]))
+            is_c = history and tree.is_commit(sha)
+            if history:
+                rep.check(is_c, "%s: verified sha %s is not a commit of this repository" % (rel, sha[:12]))
             if not is_c:
                 sha = None
             else:
@@ -520,6 +532,8 @@ def run(argv, out, root=ROOT, entry=None):
     nfresh = sum(1 for d in rep.drift if "/FRESH.md:" in d)
     nsum = len(rep.drift) - nfresh
     if drift_only:
+        for r in rep.skip:
+            out.write("SKIP: " + r + "\n")
         for d in rep.drift:
             out.write(d + "\n")
         if rep.red:
@@ -527,6 +541,8 @@ def run(argv, out, root=ROOT, entry=None):
         out.write("summary_lint: drift %d summaries, %d fresh expired, %d red\n" % (nsum, nfresh, len(rep.red)))
         out.write("summary_lint: DONE rc=0\n")
         return 0
+    for r in rep.skip:
+        out.write("SKIP: " + r + "\n")
     for r in rep.red:
         out.write("RED: " + r + "\n")
     for d in rep.drift:
@@ -641,6 +657,15 @@ def selftest():
             ("malformed FRESH entry", "docs/summary/FRESH.md", "- 2026-12-14 09:00 — ", "- 2026-12-14 — ",
              "not `- YYYY-MM-DD HH:MM"),
         ]
+        # K225: a `git archive` tree has no history to ask, so the sha checks SKIP loudly; the rest still lints
+        r = fresh_repo("nogit")
+        os.rename(os.path.join(r, ".git"), os.path.join(base, "nogit.git"))
+        expect("no .git: green, and says what it did not check", r, 0, has=["SKIP: ", "were NOT checked", "failed 0"])
+        edit(r, "docs/summary/beta.md", "docs/notes/small.md", "docs/notes/gone.md", commit=False)
+        expect("RED: no .git: a broken reference is still red", r, 1, has=["broken reference docs/notes/gone.md"])
+        r = fresh_repo("gitfails")
+        os.rename(os.path.join(r, ".git", "HEAD"), os.path.join(r, ".git", "HEAD.away"))
+        expect("RED: a checkout git refuses is no archive tree", r, 1, has=["is not a commit"], lacks=["SKIP: "])
         # LINT-1: a sha that is a commit but not an ancestor of HEAD (a side-branch commit)
         r = fresh_repo("sidesha")
         side = git(r, "commit-tree", "HEAD^{tree}", "-m", "side")

@@ -4,7 +4,7 @@
 #   bash tests/mech/run_sabotage_matrix.sh S4401
 SAB_ID='S4401-never-fact-whole-table'
 SAB_FILE='src/ir/dfa.c'
-SAB_SUITES='codegen prodemit'
+SAB_SUITES='dfastamps prodemit'
 SAB_DESC='the never-match fact scans every state of the machine, not the run-reachable views (K178 reverted)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4401.'
 SAB_REACH='"$PCREC" --features all -p rx -o r.c --pattern "a\$b" && grep -q "_DFA_SCAN *\"empty\"" r.c && echo REACH-NEVER-EOL'

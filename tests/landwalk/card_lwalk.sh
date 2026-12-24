@@ -115,7 +115,7 @@ instr() {   # instr BIN ARGS... -> user-mode instructions, or NA
     v="$(perf stat -x, -e instructions:u "$@" 2>&1 >/dev/null | awk -F, '$3 ~ /^instructions/ {print $1}')"
     case "$v" in ''|*[!0-9]*) echo NA ;; *) echo "$v" ;; esac
 }
-median() { sort -g | awk '{v[NR]=$1} END {print (NR%2) ? v[(NR+1)/2] : (v[NR/2]+v[NR/2+1])/2}'; }
+median() { LC_ALL=C sort -g | awk '{v[NR]=$1} END {print (NR%2) ? v[(NR+1)/2] : (v[NR/2]+v[NR/2+1])/2}'; }
 # timeit BIN MODE UNIT COUNT -> median of REPEATS (field 2), hits in $WORK/hits
 timeit() {
     local bin="$1"; shift
@@ -149,7 +149,7 @@ for arm in miss hit; do
         tf="$(timeit "$WORK/fw" find "$unit" "$BYTES")" || { status=1; continue; }
         hf="$(cat "$WORK/hits")"
         [ "$hl" = "$hf" ] || { echo "card_lwalk: lwhit $wlen $arm: hit counts disagree ($hl vs $hf)" >&2; status=1; }
-        sp="$(sort -g "$WORK/t.t" | awk -v m="$tf" 'NR==1{lo=$1} {hi=$1} END {print (m > 0) ? (hi-lo)/m : 0}')"
+        sp="$(LC_ALL=C sort -g "$WORK/t.t" | awk -v m="$tf" 'NR==1{lo=$1} {hi=$1} END {print (m > 0) ? (hi-lo)/m : 0}')"
         ul=${#unit}
         # per hit: ns per byte times the unit length (one landmark per unit)
         read -r wl wf < <(awk -v a="$tl" -v b="$tf" -v l="$ul" -v u="$u" 'BEGIN {printf "%.2f %.2f\n", a*l/u, b*l/u}')
@@ -167,7 +167,7 @@ printf '%s' "$fitrows" | awk -v v="$([ "$timed" = 1 ] && echo measured || echo U
           printf "lwalk\tlwfit\t-\t%s\t-\t-\t-\t-\t-\ta=%.2f\tb=%.3f\t-\t-\t-\t%s\n", a, (sy[a] - b*sx[a]) / n[a], b, v } }' >> "$out"
 # lwcall: the per-call fixed term on a short subject (ns per call)
 tl="$(timeit "$WORK/lw" call 'ab@x ' "$CALLS")" && tf="$(timeit "$WORK/fw" call 'ab@x ' "$CALLS")" || status=1
-sp="$(sort -g "$WORK/t.t" | awk -v m="${tf:-0}" 'NR==1{lo=$1} {hi=$1} END {print (m > 0) ? (hi-lo)/m : 0}')"
+sp="$(LC_ALL=C sort -g "$WORK/t.t" | awk -v m="${tf:-0}" 'NR==1{lo=$1} {hi=$1} END {print (m > 0) ? (hi-lo)/m : 0}')"
 il="$(instr "$WORK/lw" call 'ab@x ' "$CALLS")"; if_="$(instr "$WORK/fw" call 'ab@x ' "$CALLS")"
 verdict=UNMEASURED; [ "$timed" = 1 ] && verdict=measured
 printf 'lwalk\tlwcall\t-\t-\t5\t%s\t%s\t%s\t-\t-\t-\t%s\t%s\t%s\t%s\n' \

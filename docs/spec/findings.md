@@ -47,12 +47,14 @@
 | `freq` | occurrences of each byte | `HH` (lowercase hex) | `byte-rate via unigram` |
 | `cpfreq` | occurrences of each decoded code point | `U+HHHH`…`U+HHHHHH` (uppercase; a Unicode scalar value) | `byte-rate via encode-utf8` \| `encode-latin1` (§3a) |
 
-- <a id="s2-p2"></a>[2¶2] The vocabulary also names a `bigram` kind (occurrences of each adjacent byte pair, key `HH HH`, `run-rarity via markov1`). No block of that kind is accepted today: the `.rxt` reader refuses `bigram` as not an analysis-bundle directive, and no reader asks `run-rarity`. Every resolution of `run-rarity` therefore answers NONE (§8).
+- <a id="s2-p2"></a>[2¶2] The vocabulary also names a `bigram` kind (occurrences of each adjacent byte pair, key `HH HH`, `run-rarity via markov1`). No block of that kind is accepted today: the `.rxt` reader refuses `bigram` as not an analysis-bundle directive, and no reader asks `run-rarity`. Every resolution of `run-rarity` therefore answers NONE (§8). The analyzer counts `bigram` only when `--scan` names it (its default is `freq`), and a bundle that holds such a block is not one the compiler loads.
 - <a id="s2-p3"></a>[2¶3] A block's `serves <query> when <enc>[,<enc>…] via <derivation>` line is its applicability, and the compiler's whole selection rule is "use what the data declares": nothing in the compiler tests the encoding next to a rate. `encoding <e>` describes the counted data and is never consulted for selection.
 - <a id="s2-p4"></a>[2¶4] Within one bundle at most one block may serve a given (query, encoding).
 - <a id="s2-p5"></a>[2¶5] A count above `PCREC_MAX_FIND_COUNT` (2^40, `limits.md` §3.7) is refused at parse, by that name.
 - <a id="s2-p6"></a>[2¶6] The chain is the named analysis, then its `include`, then that one's `include`, and so on, and always ends in the built-in `default` (§7). With no analysis named it is `default` alone, the shipped analysis compiled into `libpcrec` (§6).
 - <a id="s2-p7"></a>[2¶7] `default` declares `serves byte-rate when byte via unigram`, so with no analysis named, under `-e byte` every reader reads its rates and under `-e utf8` the `byte-rate` answer is NONE.
+- <a id="s2-p8"></a>[2¶8] **What the analyzer writes, the compiler loads.** A bundle that `build/pcrec-analyze` writes with exit code 0 is one `--analysis` accepts, except the cases its `--help` names: a `bigram` block, a block that counted nothing, a bundle over the size limits (`limits.md` §3.7). It refuses (exit code 2, nothing written) an input that cannot be read to its end, in every form and with the system's reason, a name outside `rxt_format.md` §1.10¶2 and a provenance value outside §1.9. A run that cannot get the memory it needs ends the same way (exit code 2, nothing written), in every form.
+- <a id="s2-p9"></a>[2¶9] A part (`--shard K/N`) carries the `bytes` and `sha256` of the WHOLE file, and its `analyzer` line says `--shard K/N`. `--merge` joins parts of one file: they must agree on both, and each kind's joined counts must cover the file exactly once; the result equals one run over the file, whatever the order of the parts. `encoding` is the largest of the parts' classes, in the order `ascii`, `utf8`, `bytes`. `--bytes` and `--sha256` are optional and only checked against the parts.
 
 <a id="s3"></a>
 ## 3. Derivations: counts to byte-rate
@@ -180,6 +182,7 @@
 | an include cycle, or a chain over `PCREC_MAX_FIND_CHAIN` | refused, naming the chain / the limit |
 | an `-I` file defining two or more bundles | refused, naming the file |
 | an `-I` file that fails to parse, or is over `PCREC_MAX_FIND_BUNDLE_BYTES` (1 MiB) | refused, with the parse's own diagnostic / by the limit's name |
+| an `-I` directory or file that is there and cannot be listed or read, or of which that is not known (`cli.md` §1.1.2¶1a) | refused, naming the path and the system's reason; no later stop is asked |
 | an `-I` file that defines no bundle, or one of another name | a note, and the search continues |
 | an `-I` file carrying a `#section` line named for a DERIVED listing section (`chain`, `resolution`, `declarations`, `targets`, `decoded`, `item`): a listing fed back as an input | refused, naming the file and the section and pointing at `--view=canonical` (§8.4) |
 | the selected chain declares no query at all under this compile's `-e` | a note (every reader takes its NONE answer) |

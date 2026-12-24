@@ -56,15 +56,32 @@ static void list_index(StrBuf *sb)
     }
 }
 
+/* The set `ref` names, written through `view` into `sb`, as a
+ * `pcrec_arena_run` body over the listing's arena. */
+typedef struct {
+    Arena              a;
+    const char        *ref, *view;
+    const char *const *dirs;
+    pcrec_error       *err;
+    StrBuf             sb;
+    int                rc;
+} MeasListJob;
+static void meas_list_body(void *ud)
+{
+    MeasListJob *j = ud;
+    PcrecMeasHit hit;
+    KsErr kerr = { { 0 } };
+    KsOut out = { meas_sb_write, &j->sb };
+    if ((j->rc = pcrec_meas_find(&j->a, j->ref, j->dirs, &hit, j->err)) != 0) return;
+    j->rc = pcrec_ks_view_write(&pcrec_ks_measures, j->view ? j->view : "canonical",
+                                &out, hit.set, &kerr);
+    if (j->rc) snprintf(j->err->msg, sizeof j->err->msg, "%s", kerr.msg);
+}
+
 char *pcrec_meas_list(const char *ref, const char *const *dirs, const char *view,
                       pcrec_error *err)
 {
-    StrBuf sb = { 0 };
-    Arena a = { 0 };
-    PcrecMeasHit hit;
-    KsErr kerr = { { 0 } };
-    KsOut out = { meas_sb_write, &sb };
-    int rc;
+    MeasListJob j = { .ref = ref, .view = view, .dirs = dirs, .err = err };
     memset(err, 0, sizeof *err);
     if (!ref) {
         if (view) {
@@ -72,20 +89,18 @@ char *pcrec_meas_list(const char *ref, const char *const *dirs, const char *view
                      "--view applies to --list-measurements=X, one set");
             return NULL;
         }
-        list_index(&sb);
-        return pcrec_sb_take_err(&sb, err);
+        list_index(&j.sb);
+        return pcrec_sb_take_err(&j.sb, err);
     }
-    if (pcrec_meas_find(&a, ref, dirs, &hit, err) != 0) {
-        pcrec_arena_free(&a);
+    if (!pcrec_arena_run(&j.a, meas_list_body, &j)) {
+        j.rc = j.a.said ? -1 : 0;
+        if (j.a.said) snprintf(err->msg, sizeof err->msg, "%s", j.a.said);
+        else pcrec_sb_nomem(&j.sb);
+    }
+    pcrec_arena_free(&j.a);
+    if (j.rc != 0) {
+        pcrec_sb_free(&j.sb);
         return NULL;
     }
-    rc = pcrec_ks_view_write(&pcrec_ks_measures, view ? view : "canonical", &out,
-                             hit.set, &kerr);
-    pcrec_arena_free(&a);
-    if (rc != 0) {
-        snprintf(err->msg, sizeof err->msg, "%s", kerr.msg);
-        pcrec_sb_free(&sb);
-        return NULL;
-    }
-    return pcrec_sb_take_err(&sb, err);
+    return pcrec_sb_take_err(&j.sb, err);
 }

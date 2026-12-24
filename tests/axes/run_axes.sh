@@ -519,7 +519,7 @@ declare -A REFUSAL_PATTERN=(
     # "bytes of emitted code", which this axis does not reach), and the
     # existing 12,000 floor is unaffected (K35: 32 cases on one file is not
     # a corpus-wide measurement).
-    ["-fprefilter"]="-fprefilter requires the VM engine${REFUSAL_DELIM}cannot be honoured for a pattern containing a${REFUSAL_DELIM}cannot both be requested${REFUSAL_DELIM}pattern too complex for the DFA engine${REFUSAL_DELIM}pattern too large (NFA exceeds${REFUSAL_DELIM}bytes of emitted C source (limit"
+    ["-fprefilter"]="-fprefilter requires the VM engine${REFUSAL_DELIM}cannot be honoured for a pattern containing a${REFUSAL_DELIM}cannot both be requested${REFUSAL_DELIM}pattern too complex for the DFA engine${REFUSAL_DELIM}pattern too large (NFA exceeds${REFUSAL_DELIM}bytes of emitted C source (limit${REFUSAL_DELIM}-fprefilter needs the VM engine, which cannot run '&'"
     # --engine=dfa's own do-or-die posture (§2.11) has TWO distinct shapes
     # in select_engine.c's switch (verified live against the full-corpus
     # REFUSED population — 3,874 of the first, 5,594 of the second): the
@@ -630,7 +630,9 @@ declare -A REFUSAL_PATTERN=(
     # text; the VM-need text above is RETIRED here (unreached, the K55
     # precedent below: a substring nothing reaches would read green on a
     # regression that brought it back). docs/dev/lanes/u3flip_report.md.
-    ["--engine=vm"]="--engine=vm excludes: the VM cannot read that word set yet"
+    # A pattern with an `&` (module bool-ops) has no VM form
+    # (pattern_language.md §7.13¶4): both axes refuse it by name.
+    ["--engine=vm"]="--engine=vm excludes: the VM cannot read that word set yet${REFUSAL_DELIM}--engine=vm needs the VM engine, which cannot run '&'"
     ["--harness=no-ctx-node"]="a lookaround beside a word boundary over the Unicode word set is not supported yet"
     # `-fno-size-term` denies the size term's own K-ladder (the mechanism
     # this whole file's r40 R1 witness exists to test), so on this tower
@@ -662,6 +664,19 @@ declare -A REFUSAL_PATTERN=(
     # back. The refusal-set move is recorded as the identity break it is in
     # docs/dev/lanes/s4build_report.md.
 )
+
+# refusal_listed LIST REASON: does REASON hold one of LIST's alternatives
+# (REFUSAL_DELIM between them)? THE one reader of a list: a second one took the
+# list for one text and failed every refusal once --engine=vm had two.
+refusal_listed() {
+    local -a alts=()
+    local p
+    IFS="$REFUSAL_DELIM" read -ra alts <<< "$1"
+    for p in "${alts[@]:-}"; do
+        [ -n "$p" ] && [[ $2 == *"$p"* ]] && return 0
+    done
+    return 1
+}
 declare -A REFUSAL_FLOOR=(
     ["--harness=no-counter"]=180
     ["-fprefilter"]=12000      # measured 70950 (keys) on BOTH the pre-flip base b95e667b9 and the [CHECKERS] U3 flip tree (lane u3fix, r232 F3): the product row yields to -fprefilter, so the flip moves none of its refusals
@@ -1610,27 +1625,15 @@ run_one_axis() {
                 pattern_list="$pattern_list${pattern_list:+$REFUSAL_DELIM}${REFUSAL_PATTERN[$_comp]}"
         done
     fi
-    local -a patterns=()
-    if [ -n "$pattern_list" ]; then
-        IFS="$REFUSAL_DELIM" read -ra patterns <<< "$pattern_list"
-    fi
     if [ "$refused" -gt 0 ]; then
         while IFS=$'\t' read -r cls key btrc bout atrc reason; do
             [ "$cls" = "REFUSED" ] || continue
-            local matched=0 p
-            for p in "${patterns[@]:-}"; do
-                [ -n "$p" ] || continue
-                if printf '%s' "$reason" | grep -qF -- "$p"; then
-                    matched=1
-                    break
-                fi
-            done
-            if [ "$matched" = "1" ]; then
+            if refusal_listed "$pattern_list" "$reason"; then
                 refused_documented=$((refused_documented + 1))
             else
                 refused_undocumented=$((refused_undocumented + 1))
                 if [ "$refused_undocumented" -le 20 ]; then
-                    echo "AXIS FAIL: $label: UNDOCUMENTED refusal at $key: \"$reason\" (does not match any of this axis's documented limits$([ "${#patterns[@]}" -eq 0 ] && echo " — this axis has NO documented refusal population at all"))" >&2
+                    echo "AXIS FAIL: $label: UNDOCUMENTED refusal at $key: \"$reason\" (does not match any of this axis's documented limits$([ -z "$pattern_list" ] && echo " — this axis has NO documented refusal population at all"))" >&2
                 fi
             fi
         done < "$rowsfile"
@@ -2525,7 +2528,7 @@ if [ -f "$WORKDIR/ss_vm_base.tsv" ] && [ -f "$WORKDIR/ss_vm_deny.tsv" ]; then
     ss_refdoc=0; ss_refbad=0
     while IFS=$'\t' read -r cls key btrc bout atrc aout; do
         [ "$cls" = "REFUSED" ] || continue
-        if [ "$btrc" = "REFUSED" ] && printf '%s' "$aout" | grep -qF -- "${REFUSAL_PATTERN[--engine=vm]}"; then
+        if [ "$btrc" = "REFUSED" ] && refusal_listed "${REFUSAL_PATTERN[--engine=vm]}" "$aout"; then
             ss_refdoc=$((ss_refdoc + 1))
         else
             ss_refbad=$((ss_refbad + 1)); ss_bad=1

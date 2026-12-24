@@ -131,7 +131,7 @@ Files: **D** = `lenses_design.md`, **C** = `lenses_code.md`, **A** = `arch_mode.
 1. Write ONE brief file `R/COMMON.md` from `briefs.md`: scope mandate, read-only rules, subject and paths, the guide files, design docs and spec sections the subject cites, the denylist, the run kit, the budget, the output format.
 2. Then one short prompt per lens: title `CRITIC <lens> (<model>): <topic>`, "read COMMON first", the ONE question with at most two sub-parts, the output file path.
 3. Write the shared run kit BEFORE briefing (`setup_code.md`, `setup_design.md`). Every evidence file COMMON promises is in place before launch.
-4. Launch all critics in one message, background, UNNAMED (a teammate cannot name agents). The launch call may block until all have ended: put your own checks and long jobs in the launch turn.
+4. Launch all critics in one message, background, UNNAMED (a teammate cannot name agents). The launch call may block until all have ended: start your own long jobs in the turn BEFORE it, so critics have their verdicts (r322).
 5. No addenda to a running critic; a missed input goes to a fresh critic.
 
 ## 6. Monitor, verify, draft (coordinator)
@@ -166,6 +166,7 @@ Keep `R/.coord/process.md` AS YOU GO: per agent, launch and end time, model, fin
 
 1. Read the draft and `process.md`; rule each disposition (overrule with a reason).
 2. **File** it as `docs/dev/reviews/YYYY-MM-DD-rN-<topic>.md` plus a sibling dir of critic texts, with one line appended to `docs/dev/reviews/INDEX.md` (never its CLAUDE.md). Cite a plan row by its TAG and a spec by its SECTION, never by line: `grep -rnE 'plan\.md:[0-9]' <review>.md <review dir>` must find nothing. Before committing run `make -s test-plan-lint` (not bare `scripts/plan_lint.sh`, whose staged mode skips the tree scan) and `make -s test-spec-history` (the pre-commit hook has missed line cites).
+   The round's scratch folder `crit-<topic>` goes by `scripts/scratchprune` once the review `rN-<topic>` of exactly that topic is on main and indexed, and the lane it reviewed is merged and its worktree gone (a review filed as `rN-foo-code` wants the folder `crit-foo-code`): copy what the review cites into its directory first, and never remove the folder by hand (D226).
 3. FIX-NOW items go to fix lanes on the subject branch (fresh agents, the review as brief source). The round closes when every finding has a disposition and every FIX-NOW is landed or ruled. In arch mode the fix lane is a FRESH architect (`pcrec-architect`, never the note's writer), and at close the manager sets the note's STATUS to ACCEPTED.
 4. Accept or decline each proposed process change. An accepted RULE goes into the file of this skill that owns its subject, as one imperative sentence with an id (merged into an existing rule where one says the same); its STORY goes to `provenance.md` under that id; what a critic should review against goes to `docs/dev/guide/critics.md`; all in the review's commit. SKILL.md itself stays under 30 KB. Framework notes go to `docs/dev/meta/coordinator_framework.md` (append, dated, with evidence).
 5. Report to the owner in plain words: what was reviewed, which lenses ran and why, what each found, what is being fixed, whether the subject may proceed.

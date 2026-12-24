@@ -36,7 +36,7 @@ eval "$(sed -n '/^declare -A GIVEUP1_ALLOWANCE=(/,/^giveup1_named() {/p' "$RUN" 
 eval "$(sed -n '/^giveup1_named() {/,/^}/p' "$RUN")"
 REL=tests/recursion/d27/sr_depth.rxt
 FLAG=-fno-req-byte
-mapfile -t KEYS < <(printf '%s\n' "${!GIVEUP1_ALLOWANCE[@]}" | grep -F -- "$FLAG|$REL@" | sort)
+mapfile -t KEYS < <(printf '%s\n' "${!GIVEUP1_ALLOWANCE[@]}" | grep -F -- "$FLAG|$REL@" | LC_ALL=C sort)
 [ "${#KEYS[@]}" -eq 11 ] && ok "the table holds 11 text-keyed sr_depth entries" \
     || bad "the table holds ${#KEYS[@]} text-keyed sr_depth entries, want 11"
 

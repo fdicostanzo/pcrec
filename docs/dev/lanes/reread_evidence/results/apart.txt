@@ -1,0 +1,20 @@
+corpus   attempt  apart      5   e.g. ^\s*|\s*$
+corpus   attempt  one       59   e.g. \Aa*\z
+corpus   dfa      apart     11   e.g. (?:\w{1,5}\w\W{0,2})*\z
+corpus   dfa      one       79   e.g. a*\z
+corpus   vm       apart     77   e.g. a(b|c)+d
+corpus   vm       large      8   e.g. ([\x23\x25\x27\x29\x2b\x2d\x2f\x31\x33\x35\x37\x39\x3b\x3d\x3f\x41\x43\x45\x47\x49\x4b\x4d
+corpus   vm       no table    47   e.g. (\d+)$
+corpus   vm       one      569   e.g. (frank)|fred
+wild     attempt  apart      3   e.g. ^[a-zA-Z0-9_+&*-]+(?:\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$
+wild     attempt  large      1   e.g. (?i)\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|sc)|(?:inser|selec)t|load)[\s\x
+wild     attempt  one       11   e.g. ^(?>(?:kern|user|mail|daemon|auth|syslog|cron)\.(?:emerg|alert|crit|err|warning|notice|inf
+wild     dfa      apart      5   e.g. (?:(?<!\\)(?:"(?:\\.|[^\\"]+)+"|""|(?:'(?:\\.|[^\\']+)+')|''|(?:`(?:\\.|[^\\`]+)+`)|``))
+wild     vm       apart      5   e.g. (?<![0-9.+-])(?>[+-]?(?:(?:[0-9]+(?:\.[0-9]+)?)|(?:\.[0-9]+)))
+wild     vm       large      1   e.g. (?:username|USERNAME|user|USER)[ \t]*=[ \t]*["']([a-zA-Z0-9.@_\-+]{3,30})["']\s*[,;]?\s*(?
+wild     vm       one        5   e.g. \b((?:A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16})\b
+witness  attempt  one        2   e.g. (?<=key=)[a-z]+[^#]*d(?:$|^)
+witness  dfa      one        1   e.g. a(?:[^q]*q)?
+witness  vm       apart      1   e.g. a(?:(?>b|bc)d[^q]*)?
+witness  vm       one        2   e.g. (?>a|ab)*c
+apart: OK (892 patterns)

@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# scripts/tests/pre_commit_gates.test -- commits through the REAL pre-commit
+# hook, installed in a throwaway repository: a check file that exists is run
+# whatever its mode, one that cannot run refuses, and D205's ruled forms pass.
+# Works in a tree with no .git (a mech plant tree). Deletes nothing: each run
+# leaves one small directory under the temp root.
+set -u
+ROOT_DIR="$(builtin cd "$(dirname "$0")/../.." && pwd)"
+. "$ROOT_DIR/scripts/tmpdir.sh" >/dev/null 2>&1
+S="$(mktemp -d "${PCREC_TMPDIR:-/var/tmp/pcrec-$(id -un)}/precommit_gates.XXXXXX")" || exit 2
+pass=0; fail=0
+n=0
+
+mkrepo() {   # sets D: a new repo with the real hook installed
+    n=$((n+1)); D="$S/r$n"; mkdir -p "$D/scripts" "$D/docs/design" "$D/docs/dev"
+    git -C "$D" init -q
+    git -C "$D" config user.email t@t; git -C "$D" config user.name t
+    git -C "$D" config core.hooksPath .git/hooks
+    install -m 0755 "$ROOT_DIR/scripts/hooks/pre-commit" "$D/.git/hooks/pre-commit"
+    cp "$ROOT_DIR/scripts/check_docs_subdir.sh" "$D/scripts/"
+    chmod 644 "$D/scripts/check_docs_subdir.sh"
+    : > "$D/scripts/docs_subdir_allow.txt"
+}
+# commit WANT TEXT LABEL PATH...: add each PATH as a new file and `git commit`.
+# WANT accept: rc 0. WANT refuse: rc != 0 and TEXT printed.
+commit() {
+    local want="$1" text="$2" label="$3" out rc f; shift 3
+    for f in "$@"; do mkdir -p "$D/$(dirname "$f")"; echo n > "$D/$f"; git -C "$D" add -- "$f"; done
+    out="$(git -C "$D" commit -q -m t 2>&1)"; rc=$?
+    if { [ "$want" = accept ] && [ $rc -eq 0 ]; } || \
+       { [ "$want" = refuse ] && [ $rc -ne 0 ] && printf '%s' "$out" | grep -qF -- "$text"; }; then
+        pass=$((pass+1))
+    else
+        fail=$((fail+1)); echo "FAIL: want $want rc=$rc :: $label :: $out"
+    fi
+}
+
+mkrepo
+commit refuse "refused: new top-level file docs/design/loose.md " "a loose design doc, check at mode 644" docs/design/loose.md
+mkrepo
+commit accept "" "a doc in a family directory" docs/design/fam/in.md
+mkrepo
+commit accept "" "an architecture note" docs/design/topic_arch.md
+mkrepo
+commit accept "" "a design beside its note, both new" docs/design/topic_arch.md docs/design/topic_design.md
+mkrepo
+commit accept "" "the note first" docs/design/topic_arch.md
+commit accept "" "then its design" docs/design/topic_design.md
+mkrepo
+commit refuse "refused: new top-level file docs/design/topic_design.md " "a design with no note" docs/design/topic_design.md
+mkrepo
+commit refuse "refused: new top-level file docs/dev/topic_arch.md " "the forms are docs/design only" docs/dev/topic_arch.md
+
+# A conflicted merge of a branch that already holds a top-level doc; the
+# merge's own new one is still judged.
+mkmerge() {
+    mkrepo
+    git -C "$D" checkout -q -b base
+    echo 0 > "$D/x"; git -C "$D" add x; git -C "$D" commit -q -m 0
+    git -C "$D" checkout -q -b other
+    echo o > "$D/x"; echo n > "$D/docs/design/old.md"; git -C "$D" add x docs/design/old.md; git -C "$D" commit -q --no-verify -m o
+    git -C "$D" checkout -q base; echo b > "$D/x"; git -C "$D" commit -q -m b -- x
+    git -C "$D" merge -q other >/dev/null 2>&1 && { fail=$((fail+1)); echo "FAIL: the merge did not conflict"; }
+}
+mkmerge
+commit accept "" "a conflicted merge brings the other side's doc" x
+mkmerge
+commit refuse "refused: new top-level file docs/design/loose.md " "a doc added in the merge itself" x docs/design/loose.md
+
+mkrepo
+chmod 000 "$D/scripts/check_docs_subdir.sh"
+if [ -r "$D/scripts/check_docs_subdir.sh" ]; then
+    echo "NOTE: mode 000 is readable here (root?): the cannot-run case is skipped"
+else
+    commit refuse "commit blocked (D205" "a check that cannot run" docs/design/fam/in.md docs/design/loose.md
+fi
+
+# The hook's other two shell gates, each a stub that always fails, at mode 644.
+for g in "plan_lint.sh docs/dev/plan.md" "check_claudemd_size.sh docs/CLAUDE.md"; do
+    read -r script path <<< "$g"
+    mkrepo
+    echo 'echo STUB-RAN >&2; exit 1' > "$D/scripts/$script"; chmod 644 "$D/scripts/$script"
+    commit refuse "STUB-RAN" "$script runs at mode 644" "$path"
+done
+
+echo "checks passed: $pass"
+echo "checks failed: $fail"
+[ "$fail" = 0 ] && echo "pre_commit_gates.test: DONE rc=0" || { echo "pre_commit_gates.test: DONE rc=1"; exit 1; }

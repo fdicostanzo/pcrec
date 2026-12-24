@@ -11,6 +11,10 @@
 # captures `cur_route` at each case push, so a retroactive route changes
 # which ENTRY the earlier cases run through and the counts move.
 #
+# (Until 2026-12-23 the `rxtsource` arm was red here all the same, by its hash
+# of the region this plant edits. The hash stands aside in a plant tree now:
+# r314 F5, S5251.)
+#
 # So this row's `rxtsource` arm is expected GREEN and its `harness` arm
 # RED, and that split is the evidence for the correction rather than a
 # half-detection. The whole point of the directive is the pair it makes

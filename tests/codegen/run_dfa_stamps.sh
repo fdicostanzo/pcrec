@@ -671,6 +671,13 @@ while IFS= read -r pat; do
     # on a plain VM artifact.
     echo STARTCMP
     [ "$s_start" = "$d_start" ] || { echo STARTBAD; echo "BAD: START: stamp '$s_start' vs text '$d_start': $pat"; }
+    # (K225, S744) RX_DFA_TABLE against the tables in the text: the one reader is
+    # table_stamp_check.py, which is given this artifact's stamp and table
+    # declaration lines and runs once after the sweep.
+    if [ "$d_scan" != "-" ]; then
+        printf '@@ %s\n' "$pat" >> "$WORKDIR/decls.$$"
+        grep -E '_DFA_TABLE |^typedef (int|unsigned) .*_state;$|_next_state\[|_(f|r)_nxt\[' "$art" >> "$WORKDIR/decls.$$"
+    fi
     # [DD-13c] THE RUNTIME MIRRORS, on EVERY artifact of BOTH engines and
     # BEFORE the engine fork below, because the claim is not engine-specific:
     # whatever the macros say (including saying nothing), the struct must agree.
@@ -787,7 +794,7 @@ sed -n 's/^PFVAL //p'     "$WORKDIR/verdicts" > "$WORKDIR/seen_pf"
 sed -n 's/^SCANVAL //p'   "$WORKDIR/verdicts" > "$WORKDIR/seen_scan"
 sed -n 's/^HYPFVAL //p'   "$WORKDIR/verdicts" > "$WORKDIR/seen_hypf"
 sed -n 's/^HYSCANVAL //p' "$WORKDIR/verdicts" > "$WORKDIR/seen_hyscan"
-dist() { LC_ALL=C sort "$1" | uniq -c | LC_ALL=C sort -rn | awk '{printf "%s=%s ", $2, $1}'; }
+dist() { LC_ALL=C sort "$1" | LC_ALL=C uniq -c | LC_ALL=C sort -rn | awk '{printf "%s=%s ", $2, $1}'; }
 
 echo
 echo "== [DD-13] DFA selection stamps =="
@@ -859,6 +866,12 @@ fi
                    || bad "[agreement] $nscan artifact(s) stamp a scan shape their emitted body does not have"
 [ "$npf"   -eq 0 ] && ok "[agreement] RX_DFA_PREFILTER matches the emitted prefilter on all $npfcmp artifacts it was compared on" \
                    || bad "[agreement] $npf artifact(s) stamp a prefilter their emitted loop does not have"
+if "$TIMEOUT_BIN" 600 python3 -I "$SCRIPT_DIR/table_stamp_check.py" --decls "$((ndfa + nvmhy))" "$WORKDIR"/decls.* > "$WORKDIR/table_decls" 2>&1; then
+    ok "[agreement] $(tail -1 "$WORKDIR/table_decls")"
+else
+    head -20 "$WORKDIR/table_decls" >&2
+    bad "[agreement] $(tail -1 "$WORKDIR/table_decls")"
+fi
 # ...and the COMPARED population is the one that should have been compared.
 # Anything that routes an artifact past a comparison (a missing stamp, a
 # duplicated one, an undocumented value) shows up here as a shortfall rather
@@ -1001,7 +1014,11 @@ fi
 # `(?<=foo)bar(?<=baz)`, `(?<=a[bc])(?<=.d)e`, `abc(?<=x[a-z]{2})`, `a(?=[a-z]{2}z)bcy`,
 # `\W{1,3}(?<=a|bc)b`, `[0-4]q(?<=[5-9]q)`): 0 matches in 488,281 to 19,173,961 subjects each.
 # Control: `(?<=foo)bar` matches under the same tool and alphabet. VERDICT: never-match confirmed.
-EMPTY_MANIFEST='\B\b
+# [CHECKERS] U7e: `^a+$&aa` is a page example of module bool-ops (tests/bool_ops/pages.rxt). This
+# census compiles without the block's `features` line, so `&` is a character here and nothing can
+# follow `$` with `&aa`. With the module on it matches (the corpus runs it).
+EMPTY_MANIFEST='^a+$&aa
+\B\b
 \b\B
 abcd(?:\b)+efgh
 \d\b\w
@@ -1432,6 +1449,15 @@ else
 fi
 [ "$nvalue" -eq 0 ] && ok "[values] every stamped value is one of the documented set (scan: $SCAN_VALUES; prefilter: $PF_VALUES)" \
                     || bad "[values] $nvalue stamp(s) carry a value outside the documented set — a new mechanism needs its match_api.md §6.3 hunk and a line in this file"
+
+# [K233] <PREFIX>_DFA_TABLE against the tables in the text, the utf8 character
+# walk and a compound's parts included (table_stamp_check.py says how).
+if "$TIMEOUT_BIN" 600 python3 -I "$SCRIPT_DIR/table_stamp_check.py" "$PCREC" "$ROOT_DIR" > "$WORKDIR/table_stamp" 2>&1; then
+    ok "[table] $(tail -1 "$WORKDIR/table_stamp")"
+else
+    head -20 "$WORKDIR/table_stamp" >&2
+    bad "[table] $(tail -1 "$WORKDIR/table_stamp")"
+fi
 
 if [ -s "$WORKDIR/bad" ]; then echo; echo "FAILURES:" >&2; head -30 "$WORKDIR/bad" >&2; fi
 echo

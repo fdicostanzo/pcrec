@@ -1,0 +1,95 @@
+same answers	witness	vm/attempt -> dfa/unanchored	6084	7889	220322421	90406	237715253	113668	(?<=key=)[a-z]+[^#]*d(?:$|^)
+same answers	witness	dfa/attempt -> dfa/unanchored	3232	5613	224945	1790855	53837151	50204	(?m)^a[^q]*q$
+same answers	wild	dfa/attempt -> dfa/unanchored	197784	266430	10118226	3408156	427716	107184	(?i)\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|sc)|(?:inser|selec)t|load)[\s\x0b]+(?:char|group_concat|load_file)\b[\s\x0b]*\(?|end[\s\x0b]*?\);)|[\s\x0b\(]load_file[\s\x0b]*?\(|[\"'`][\s\x0b]+regexp[^0-9A-Z_a-z]|[\"'0-9A-Z_-z][\s\x0b]+as\b[\s\x0b]*[\"'0-9A-Z_-z]+[\s\x0b]*\bfrom|^(?:json\.)?[^A-Z_a-z]+[\s\x0b]*?(?:(?:(?:(?:cre|trunc)at|renam)e|d(?:e(?:lete|sc)|rop)|(?:inser|selec)t|load)[\s\x0b]+[0-9A-Z_a-z]+|u(?:pdate[\s\x0b]+[0-9A-Z_a-z]+|nion[\s\x0b]*(?:all|(?:sele|distin)ct)\b)|alter[\s\x0b]*(?:a(?:(?:ggregat|pplication[\s\x0b]*rol)e|s(?:sembl|ymmetric[\s\x0b]*ke)y|u(?:dit|thorization)|vailability[\s\x0b]*group)|b(?:roker[\s\x0b]*priority|ufferpool)|c(?:ertificate|luster|o(?:l(?:latio|um)|nversio)n|r(?:edential|yptographic[\s\x0b]*provider))|d(?:atabase|efault|i(?:mension|skgroup)|omain)|e(?:(?:ndpoi|ve)nt|xte(?:nsion|rnal))|f(?:lashback|oreign|u(?:lltext|nction))|hi(?:erarchy|stogram)|group|in(?:dex(?:type)?|memory|stance)|java|l(?:a(?:ngua|r)ge|ibrary|o(?:ckdown|g(?:file[\s\x0b]*group|in)))|m(?:a(?:s(?:k|ter[\s\x0b]*key)|terialized)|e(?:ssage[\s\x0b]*type|thod)|odule)|(?:nicknam|queu)e|o(?:perator|utline)|p(?:a(?:ckage|rtition)|ermission|ro(?:cedur|fil)e)|r(?:e(?:mot|sourc)e|o(?:l(?:e|lback)|ute))|s(?:chema|e(?:arch|curity|rv(?:er|ice)|quence|ssion)|y(?:mmetric[\s\x0b]*key|nonym)|togroup)|t(?:able(?:space)?|ext|hreshold|r(?:igger|usted)|ype)|us(?:age|er)|view|w(?:ork(?:load)?|rapper)|x(?:ml[\s\x0b]*schema|srobject))\b)
+still attempt	corpus	dfa/attempt	(?m)^a|\Gb
+not respelled	corpus	dfa/attempt	\Ga|(?m)^b
+same answers	corpus	vm/attempt -> vm/unanchored	5189	6098	119475	546404	303626	295519	(?m)^a\Kb
+same answers	corpus	dfa/attempt -> vm/none	2928	5537	224407	16714813	737602	1524321	(?m)^
+same answers	corpus	dfa/attempt -> dfa/cover	3757	2646	116222	89826	303500	328072	(?m)^ERROR
+same answers	corpus	dfa/attempt -> dfa/cover	3870	2823	116518	88548	202400	213307	(?m)^ERROR$
+same answers	corpus	dfa/attempt -> dfa/cover	3033	2402	121033	561851	627248	340329	(?m)^a
+same answers	corpus	dfa/attempt -> vm/unanchored	3001	5938	194350	1920838	504291	1266336	(?m)^.
+same answers	corpus	dfa/attempt -> vm/none	3025	5569	156124	16636918	252552	809715	(?m)^$
+same answers	corpus	dfa/attempt -> vm/none	4333	5825	623879	13836987	452880	1003984	(?m)^[^c]*
+same answers	corpus	dfa/attempt -> vm/unanchored	3003	7104	126006	2168949	504276	1594171	(?m)^\w+
+not respelled	corpus	dfa/attempt	(?m:^a)
+not respelled	corpus	dfa/attempt	(?m)^a(?-m)
+not respelled	corpus	dfa/attempt	a(?m)^b|c
+same answers	corpus	dfa/attempt -> dfa/unanchored	3138	3755	6057727	1952937	454965	581964	(?m)^a|b$
+not respelled	corpus	dfa/attempt	(?:(?m:^a)|^b)
+same answers	corpus	dfa/attempt -> dfa/unanchored	2993	3626	5926467	2131292	696440	884861	(?m)^a|b
+same answers	corpus	dfa/attempt -> dfa/unanchored	2789	3288	6044108	3156278	631034	803026	a|^b
+same answers	corpus	dfa/attempt -> dfa/unanchored	2789	3288	5386442	2071703	631034	803030	^a|b
+same answers	corpus	dfa/attempt -> dfa/unanchored	4208	5485	4751745	203335	356748	653668	(?m)^ERROR|WARN
+not respelled	corpus	dfa/attempt	(?m)^a|(?m)b
+same answers	corpus	dfa/attempt -> dfa/cover	3196	2648	204569	234823	297266	211245	(?:^|\b)foo
+same answers	corpus	dfa/attempt -> vm/none	4148	6041	129762	17437782	524660	1217197	(?m)^\bx*
+same answers	corpus	dfa/attempt -> vm/unanchored	3070	7048	124718	1886410	520609	1716772	(?m)^\w+\b$
+same answers	corpus	vm/attempt -> vm/unanchored	4220	5517	269117	577391	860724	2028488	(?m)(\n^)
+same answers	corpus	vm/attempt -> vm/unanchored	4861	5678	102335	101187	713122	1495673	(?m)(a\n^)
+not respelled	corpus	dfa/attempt	[a\n](?m:^)x|kah00|kbi01|kcj02|kdk03|kel04|kfm05|kgn06|kao07|kbp08|kcq09|kdr10|keh11|kfi12|kgj13|kak14|kbl15|kcm16|kdn17|keo18|kfp19|kgq20|kar21|kbh22|kci23|kdj24|kek25|kfl26|kgm27|kan28|kbo29|kcp30|kdq31|ker32|kfh33|kgi34|kaj35|kbk36|kcl37|kdm38|ken39
+same answers	corpus	dfa/attempt -> vm/unanchored	3608	6538	140098	826954	311602	1001923	(?m)^\bfoo\b$
+same answers	corpus	vm/attempt -> vm/unanchored	5462	6178	121727	547304	303630	295534	(?m)^a\Kb$
+same answers	corpus	dfa/attempt -> dfa/cover	2985	2402	120079	148894	504211	340329	(?m)^b
+not respelled	corpus	dfa/attempt	(?m:^a)$
+same answers	corpus	vm/attempt -> vm/unanchored	5368	6318	121342	1880851	713115	1442213	(?m)^(a|b)$
+same answers	corpus	dfa/attempt -> dfa/unanchored	3035	4216	121336	1794354	643657	934440	(?m)^a+$
+same answers	corpus	dfa/attempt -> vm/unanchored	3102	6051	121341	1882101	520580	1307048	(?m)^[a-c]$
+same answers	corpus	dfa/attempt -> dfa/cover	3066	2491	121336	575477	242858	942	(?m)^a$
+same answers	corpus	vm/attempt -> vm/unanchored	5700	6200	5648963	1285114	1253624	1278068	(?m)(?>^a|b)c
+same answers	corpus	vm/attempt -> vm/unanchored	4589	6673	121371	1794408	946805	1721041	(?m)^(?>a+)$
+same answers	corpus	vm/attempt -> vm/unanchored	7503	7437	243387	250579	1430149	1553129	(^)*ab
+same answers	corpus	vm/attempt -> vm/unanchored	7678	8634	5939853	2497471	1299301	1549298	(^a|b)+
+same answers	corpus	vm/attempt -> vm/unanchored	5519	5812	118977	951037	1192472	1405525	(?:\A|(?<=\n)(?!\z))x
+same answers	corpus	dfa/attempt -> dfa/unanchored	3810	3868	19922930	22017534	623092	688655	(?:^a|b)*
+same answers	corpus	dfa/attempt -> dfa/unanchored	2763	4002	5386306	1943924	397551	700686	(?:\Aa|b)+
+same answers	corpus	vm/attempt -> vm/unanchored	6393	6370	117126	307837	500101	655877	(?m)(?:\A|(?<=\n)(?!\z))ERROR$
+same answers	corpus	vm/attempt -> vm/unanchored	5940	7134	5244503	1839058	254454	205410	^(\s*)\{|\}(\s*)$
+same answers	corpus	dfa/attempt -> dfa/unanchored	2969	4060	5260786	628134	536973	897365	(?:^|,)x
+same answers	corpus	dfa/attempt -> dfa/unanchored	3364	5082	4492651	545415	303698	311836	(?:^|\s)foo(?:\s|$)
+same answers	corpus	dfa/attempt -> dfa/unanchored	3370	5076	316723	218031	286873	722706	(?:^|[^\w])foo(?:[^\w]|$)
+same answers	corpus	dfa/attempt -> dfa/unanchored	4496	5769	5594263	891478	336374	328125	(?:^|[\s,;])(?:true|false)(?:$|[\s,;])
+same answers	corpus	dfa/attempt -> dfa/unanchored	3077	4992	5534211	66662	385267	723757	(?:^|\s)#\w+
+same answers	corpus	dfa/attempt -> dfa/unanchored	3456	4836	170853	170862	428511	840515	(?i)(?:^|[\x5c/])\.{2,3}[\x5c/]
+same answers	corpus	dfa/attempt -> dfa/unanchored	3211	4969	4541034	226116	407792	881025	(?:^|/)\.\.(?:/|$)
+same answers	corpus	dfa/attempt -> dfa/unanchored	5264	6684	5547506	1691149	289813	630677	(?i)(?:^|;|\|)\s*(?:cat|ls|id|whoami)\b
+same answers	corpus	dfa/attempt -> dfa/unanchored	4147	5163	6291558	1835136	712878	1286262	\x00|^\s*$
+same answers	corpus	dfa/attempt -> dfa/unanchored	3516	4572	5299788	1968323	614627	1089754	^|x
+same answers	corpus	dfa/attempt -> dfa/unanchored	3955	4185	3778121	1348445	311879	303702	^GET |POST
+same answers	corpus	dfa/attempt -> dfa/unanchored	2841	3529	5519438	474795	893469	1360505	(?:^a)*b
+same answers	corpus	dfa/attempt -> dfa/cover	2841	2406	172740	163103	500097	373094	(?:^)?ab
+same answers	corpus	vm/attempt -> vm/unanchored	5410	5636	5139944	2136634	1220863	1298673	(^a|b)c
+same answers	corpus	vm/attempt -> vm/unanchored	5689	6472	5807142	2447864	874131	1160769	(?>^a|ab)c
+same answers	corpus	vm/attempt -> vm/unanchored	5863	6403	5899720	2262731	151323770	123935	(?:^a|ab)++c
+same answers	corpus	vm/attempt -> vm/unanchored	5138	5879	5311075	1805852	209220	153978	^a\Kb|c$
+same answers	corpus	vm/attempt -> vm/unanchored	5766	6474	5270959	1668896	254303	156086	^(a)|b(c)?$
+not respelled	corpus	dfa/attempt	^x|\n(?m:^)a$
+same answers	corpus	dfa/attempt -> dfa/unanchored	3167	3434	5293012	2019617	368756	475188	^ab|cd
+same answers	corpus	vm/attempt -> vm/unanchored	5793	5848	5290935	1938782	1290549	1278171	(?:^(a)|b)(?1)
+same answers	corpus	dfa/attempt -> dfa/cover	2664	2548	4589937	244491	573715	623074	^(?<=\x{e9})a|b
+same answers	corpus	dfa/attempt -> dfa/unanchored	2912	4288	5397584	2093203	254161	147623	^x|a$\n
+same answers	corpus	dfa/attempt -> dfa/unanchored	2929	4305	5397583	2093203	254097	147719	^x|a$\n?
+same answers	corpus	dfa/attempt -> vm/none	3768	5705	6708966	29020368	680263	1704807	(?m)^|a
+same answers	corpus	dfa/attempt -> dfa/unanchored	3746	3844	15926932	18356920	500181	573972	\x20*|^x+
+same answers	corpus	dfa/attempt -> dfa/unanchored	3468	2694	15990890	12058718	500060	377109	|^x
+same answers	corpus	dfa/attempt -> dfa/unanchored	3514	2740	15990889	12058717	500121	377155	|(?:^a|b)
+same answers	corpus	dfa/attempt -> dfa/unanchored	3469	2694	15990888	12058718	500060	377109	|\Ax
+same answers	corpus	dfa/attempt -> vm/none	3520	3961	15990890	12058717	500121	377155	(?m)|^x
+same answers	corpus	dfa/attempt -> vm/unanchored	4262	7223	83659	83689	367126	870385	(?m)^x{2,5}(?i:cat)
+same answers	corpus	dfa/attempt -> vm/unanchored	4519	7716	127405	127434	263588	867696	(?m)^(?:a|bb)?catdog
+same answers	corpus	dfa/attempt -> dfa/cover	3516	2613	128861	204358	303448	328017	(?m)^item
+same answers	corpus	dfa/attempt -> dfa/cover	4167	2660	149015	146397	201023	95474	abcd(?:^)*efgh
+same answers	corpus	dfa/attempt -> dfa/cover	3500	2523	148856	148856	226870	128531	(?m)ab\n^cd
+same answers	corpus	dfa/attempt -> dfa/cover	3122	2507	128901	271856	374332	243245	(?m)^cd
+same answers	corpus	dfa/attempt -> dfa/landmark-walk	3139	5107	121870	218038	389561	262472	(?m)^a+b
+not respelled	corpus	vm/attempt	((?m)^a+b)
+not respelled	corpus	dfa/attempt	(?(DEFINE)(?<g>\Aa))x?(?&g)
+same answers	corpus	dfa/attempt -> vm/unanchored	3533	6983	6826502	1680455	349670	1125163	(?m)(?:^|x)(?:ab|cd)
+same answers	corpus	dfa/attempt -> dfa/cover	3882	2842	116518	88548	151891	160045	(?m)^ERROR(?:(?=\n)|\z)
+same answers	corpus	dfa/attempt -> vm/none	4226	5785	18287346	44261694	762287	1606660	(?m)^a|\B
+# size after/before: median 1.20; ordinary text: median 0.76, worst 134.38; worst text: median 1.179
+# 323 one attempt
+# 77 same answers
+# 11 not respelled
+# 1 still attempt
+respell: OK (77 compared, 0 different)

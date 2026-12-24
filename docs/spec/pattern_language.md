@@ -49,7 +49,7 @@
   - [§7.10](#s7-10) Module `vars`
   - [§7.11](#s7-11) Module `callouts`
   - [§7.12](#s7-12) Module `code-c`
-  - [§7.13](#s7-13) Module `bool-ops` (PROVISIONAL)
+  - [§7.13](#s7-13) Module `bool-ops`
 - [§8](#s8) Recognised constructs without a producer, and excluded ones
   - [§8.1](#s8-1) Not built
   - [§8.2](#s8-2) Excluded
@@ -578,13 +578,34 @@ group        = "(" alternation ")"                            (* capturing, §5.
 <a id="s7-12-p3"></a>[7.12¶3] Refused: a segment with no grant; an unknown, empty or repeated attribute; a segment containing a character that makes the code a reviewer reads differ from the code gcc compiles (a `Bidi_Control` or `Default_Ignorable_Code_Point` character, U+0085, U+2028, U+2029, a carriage return not followed by a line feed, a vertical tab, a form feed, any other C0 control character, or DEL; `match_api.md` §11.9¶3), named with its code point; a segment in a definition read from another file through a `lib` line (`rxt_format.md` §1.1); and every placement module `callouts` refuses (§7.11¶3).
 
 <a id="s7-13"></a>
-### 7.13 Module `bool-ops` (PROVISIONAL)
+### 7.13 Module `bool-ops`
 
-<a id="s7-13-p1"></a>[7.13¶1] PROVISIONAL: the spelling and the rules of this module may change without notice. With the module enabled, `A&B` means the text `A` matches, accepted only where `B` matches exactly the same stretch, and `A&~B` the text `A` matches, accepted only where `B` does not match exactly that stretch. Only the module's own name enables it (`--features all,bool-ops`); `all` and the named sets do not contain it. Without the module `&` and `~` are ordinary characters, as in PCRE2.
+<a id="s7-13-p1"></a>[7.13¶1] The module gives a pattern two operators that PCRE2 does not have. `A&B` matches the text `A` matches, accepted only where `B` matches exactly the same stretch of text; `A&~B` matches the text `A` matches, accepted only where `B` does not match exactly that stretch. `A` is the LEFT OPERAND, the part that takes the text; every other operand is a FILTER, which only judges. Only the module's own name enables it (`--features all,bool-ops`); `all` and the named sets do not contain it. Without the module `&` and `~` are ordinary characters, as in PCRE2.
 
-<a id="s7-13-p2"></a>[7.13¶2] Structure. A branch (§3.1) becomes `operand { "&" operand }` with `operand = [ "~" ] item { item }`: `&` binds looser than concatenation and tighter than `|`, so `ab&cd|e` is `(?:(?:ab)&(?:cd))|e`, and `~` covers its whole operand. `(?:…)` groups. `~` may stand only at the very start of an operand, before an option setting too (`~(?i)B`, not `(?i)~B`), and an operand may not be empty or hold nothing but an option setting; `(?:)` spells the empty text. `\&`, `\~`, `[&~]` and `\Q&~\E` are the plain characters. The first operand without `~` is the one that takes the text, wherever it stands (`~B&A` is `A&~B`), and at least one operand must be without `~`: `(?s:.*)&~B` spells "any text except `B`". An operand that is a non-capturing group holding nothing but a chain of `&` is part of the chain around it: `a&(?:~b&~c)` is `a&~b&~c`, and `a&(?:~b)` is `a&~b`, so both compile.
+<a id="s7-13-p1a"></a>[7.13¶1a] Which match. The search reports the leftmost start at which the left operand has an end that every filter accepts. At that start the left operand's ends are tried in its own preference order (§4.2): the first alternative first, a greedy repeat longest first, a lazy one shortest first, and the first end that passes is the match. So the left operand alone decides length and preference; how a filter prefers to match changes nothing, only which texts it matches. A start where no end passes is left, and the search moves on. A filter must match the whole stretch: it is not searched for inside it. So `.*x.*` says "contains `x`" only of a stretch with no newline, because `.` does not cross one; for text that can hold a newline write `(?s:.*x.*)`. A "must not contain" rule with the first form lets such a text through: `(?s:.*)&~.*x.*` on `a\nx` → `[0, 3)`. Find-all (`match_api.md` §3.1) applies the same rule from each resume position.
 
-<a id="s7-13-p3"></a>[7.13¶3] Meaning. Every operand is tested against the same stretch, and that stretch is all the operand sees: inside an operand `^` and `\A` hold at its first character, and `$`, `\Z` and `\z` at its end (`$` and `\Z` also before one final newline). An operand starts under the pattern's own options (`-i`, a leading `(*UCP)`), not under an inline option set outside it. An inline option set inside an operand lasts to the end of the enclosing group, as in PCRE2, not to the end of the operand.
+<a id="s7-13-p2"></a>[7.13¶2] Structure. A branch (§3.1) becomes `operand { "&" operand }` with `operand = [ "~" ] item { item }`: `&` binds looser than concatenation and tighter than `|`, so `ab&cd|e` is `(?:(?:ab)&(?:cd))|e`, and `~` covers its whole operand. A quantifier binds to the item before it, inside its operand: `a+&b*` is `(?:a+)&(?:b*)`. `(?:…)` groups: a chain in a group can be followed by a quantifier, and then each pass of the repeat is judged on its own stretch. `~` may stand only at the very start of an operand, before an option setting too (`~(?i)B`, not `(?i)~B`), and an operand may not be empty or hold nothing but an option setting; `(?:)` spells the empty text. `\&`, `\~`, `[&~]` and `\Q&~\E` are the plain characters. The first operand without `~` is the one that takes the text, wherever it stands (`~B&A` is `A&~B`), and at least one operand must be without `~`: `(?s:.*)&~B` spells "any text except `B`". A FILTER that is a non-capturing group holding nothing but a chain of `&` is part of the chain around it: `a&(?:~b&~c)` is `a&~b&~c`, and `a&(?:~b)` is `a&~b`, so both compile. The first operand without `~` takes the text even when it is a group, so `(?:~b)&a`, a group of complements only, is refused (¶4, "only complements").
+
+<a id="s7-13-p2a"></a>[7.13¶2a] Examples, each answered for a search from offset 0 as `[start, end)`; the last column is the find-all's matches (`match_api.md` §3.1) where it says more.
+
+| pattern | subject | match | why |
+|---|---|---|---|
+| `a+&aa` | `aaaa` | `[0, 2)` | the filter fixes the length |
+| `a+&(?:aa)*` | `aaaaa` | `[0, 4)` | greedy: the longest end that passes |
+| `a+?&(?:aa)*` | `aaaaa` | `[0, 2)` | lazy: the shortest; find-all finds 2 matches |
+| `(?:a\|ab\|abb)&~a` | `abb` | `[0, 2)` | the first choice, `a`, is rejected, so the second |
+| `.*&b.*` | `ab` | `[1, 2)` | no end passes at 0, so the search moves to 1 |
+| `ab&a.\|cd` | `cd` | `[0, 2)` | `\|` binds loosest |
+| `~b&[ab]` | `ba` | `[1, 2)` | `[ab]` is the left operand |
+| `\d+&~7\d*` | `7 12 77 37` | `[2, 4)` | the filter sees the stretch only; find-all finds `[2, 4)` and `[8, 10)` |
+| `(?:(?:\d+&~13),)+` | `1,13,2,` | `[0, 2)` | the second pass would be `13` |
+| `^a+$&aa` | `xaay` | `[1, 3)` | `^` and `$` inside an operand are the stretch's own ends |
+| `(?s:.*)&~.*x.*` | `a\nx` | `[0, 3)` | `.` stops at the newline, so the filter does not see the `x` |
+| `(?s:.*)&~(?s:.*x.*)` | `a\nx` | `[0, 2)` | with `(?s:…)` the `x` is seen |
+
+<a id="s7-13-p3"></a>[7.13¶3] What an operand sees. Every operand is tested against the same stretch, and that stretch is all the operand sees: inside an operand `^` and `\A` hold at its first character, and `$`, `\Z` and `\z` at its end (`$` and `\Z` also before one final newline). To anchor the whole match to the subject or to a line, write the anchor outside a group that holds the chain: `^(?:A&B)$`. What stands outside such a group (`\b`, a lookaround, an anchor) reads the subject as usual. An operand starts under the pattern's own options (`-i`, a leading `(*UCP)`), which reach every operand, and not under an inline option set outside it. An inline option set inside an operand lasts to the end of the enclosing group, as in PCRE2, not to the end of the operand.
+
+<a id="s7-13-p3a"></a>[7.13¶3a] Captures. A pattern with an operator of this module reports the whole match only. A capture group that a match can set is refused (¶4); under `--no-captures` parentheses group and capture nothing, inside an operand and outside it.
 
 <a id="s7-13-p4"></a>[7.13¶4] Refusals. A pattern with an operator of this module is refused with the first of these messages that applies, and the offset of the construct it is about. Of faults of the first two kinds, the leftmost is reported: `a~&` is told about its `~`, `&a~` about its empty operand.
 
@@ -601,7 +622,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 | a lookaround, `\b` or `\B` in an operand | `a lookaround or word boundary inside '&' is not supported yet` |
 | an anchor that is at the edge on some paths only, as in `(?:a\|)^b&..` | `this anchor is at the edge of the matched text on only some paths, which is not supported inside '&'` |
 | an atomic group or possessive quantifier that pcrec could not remove (it removes one around a repeat whose cut changes nothing) | `this atomic group needs the VM engine, which cannot run '&'`, or `this possessive quantifier ...` |
-| another construct that needs the VM (`--list-syntax`, column `engines`) | `X needs the VM engine, which cannot run '&'`, `X` the construct; for a call that is not recursive and is over a size limit (`limits.md` §3.3.3¶3) or under `-fno-splice-calls`, also `; write the group out where it is called` |
+| another construct that needs the VM. A lookaround outside the operands needs it when its body does (§7.4¶1: a capture, an assertion, a cut, a reference or an unbounded repeat), so `(?=.*x)(?:a&a)` is refused and `(?=ab)(?:ab&a.)` compiles | `X needs the VM engine, which cannot run '&'`, `X` the construct; for a call that is not recursive and is over a size limit (`limits.md` §3.3.3¶3) or under `-fno-splice-calls`, also `; write the group out where it is called`; for a callout marked `once` that the `&` can make fire again, `callout at offset N is marked once but can fire again: ...; a callout needs the VM engine, which cannot run '&'` |
 | an `&` inside a lookaround, as in `(?=a&a)a` | the message above, `X` the lookaround (`(?=...)`): the DFA does not run such a body |
 | a capture group a match can set | `captures need the VM engine, which cannot run '&'; pass --no-captures` |
 | `--engine=vm`, `-fprefilter` or `--emit-ir` | `OPTION needs the VM engine, which cannot run '&'` |
@@ -674,7 +695,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 7. <a id="s9-p8"></a>[9¶8] — retired (the difference is gone; §3.2¶2).
 8. <a id="s9-p9"></a>[9¶9] Module `callouts`. pcrec's answer for a callout pattern is the backtracking-order answer; libpcre2's moves with its optimizations, so the two agree where libpcre2's answer does not depend on them (`match_api.md` §11.6). A `consume` callout and the binding by symbol have no PCRE2 form.
 9. <a id="s9-p10"></a>[9¶10] Module `code-c`. PCRE2 reads ``(?C`c: ...`)`` as a string callout and passes its text to the application's callout function; pcrec compiles the text as C. The two read the same bytes as the same pattern, so a PCRE2 callout function that runs the same code gives the same answers under §9¶9's rule.
-10. <a id="s9-p11"></a>[9¶11] Module `bool-ops` (provisional). With the module enabled, an unescaped `&` or `~` outside a class is pcrec syntax with no PCRE2 meaning (§7.13).
+10. <a id="s9-p11"></a>[9¶11] Module `bool-ops`. With the module enabled, an unescaped `&` or `~` outside a class is pcrec syntax with no PCRE2 meaning (§7.13).
 
 <a id="s10"></a>
 ## 10. Construct index

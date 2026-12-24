@@ -1,0 +1,3 @@
+# `perr N` takes a non-negative integer or nothing: refused by all three legs.
+pattern (a
+perr x

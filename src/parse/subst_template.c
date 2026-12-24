@@ -50,8 +50,8 @@
  *
  * Takes an `Arena *` and returns refusals in `pcrec_error`: there is no `Ctx`
  * on this path (the subst compile is not a pattern compile, and a compile's
- * FAIL `setjmp` is compile.c's), so allocation failure is the arena's own abort
- * (an `Arena` with no `.cx`); the only caller is the CLI until [IFACE-PUSH]
+ * FAIL `setjmp` is compile.c's), so allocation failure goes to the landing the
+ * template compile runs in (`subst_body`, compile.c); the only caller is the CLI until [IFACE-PUSH]
  * gives the template a library entry. */
 
 #include <stdio.h>
@@ -123,13 +123,34 @@ static char *st_strndup(Arena *a, const char *s, size_t n)
     return d;
 }
 
-/* The index of `name` in `v[0, n)`, appending it when absent. */
-static int st_intern(Arena *a, const char **v, int *n, const char *name, size_t len)
+/* The parser's state: the template, its encoding and module, the cursor,
+ * and whether a case-forcing escape has been read yet (before one, `\E` is a
+ * no-op and makes no item). */
+typedef struct {
+    Arena       *a;
+    const char  *s;
+    size_t       n, i;
+    bool         utf, ext, cased;
+    bool         broken;            /* a group-name property table is missing */
+    SubstTmpl   *t;
+    pcrec_error *err;
+    /* The reference lists' indexes (row + 1 by group number), so that a
+     * template of many references does not read its list for each (K223). */
+    PcrecNames   ref_names, var_names;
+    PcrecKeyMap  ref_numbers;
+    size_t       name_probes, var_probes;   /* the walk records: each index's
+                                             * slots looked at */
+} StParse;
+
+/* The index of `name` in the variable list, appending it when absent. */
+static int st_intern(StParse *ps, const char *name, size_t len)
 {
-    for (int i = 0; i < *n; i++)
-        if (strlen(v[i]) == len && !memcmp(v[i], name, len)) return i;
-    v[*n] = st_strndup(a, name, len);
-    return (*n)++;
+    SubstTmpl *t = ps->t;
+    const size_t k = pcrec_names_get(&ps->var_names, name, len, &ps->var_probes);
+    if (k != SIZE_MAX) return (int)k;
+    t->vrefs[t->nvrefs] = st_strndup(ps->a, name, len);
+    pcrec_names_add(ps->a, &ps->var_names, t->vrefs[t->nvrefs], len, (size_t)t->nvrefs);
+    return t->nvrefs++;
 }
 
 /* Append literal bytes `b[0, len)`, joining a literal item just before it:
@@ -148,14 +169,22 @@ static void st_lit(SubstTmpl *t, const char *b, size_t len)
 
 /* The reference index of group `num` (name NULL) or of the name `name[0,
  * len)`, appending a row to the reference list when it is new. */
-static int st_ref(Arena *a, SubstTmpl *t, const char *name, size_t len, int num)
+static int st_ref(StParse *ps, const char *name, size_t len, int num)
 {
-    for (int r = 0; r < t->nrefs; r++)
-        if (name ? t->refs[r].name && strlen(t->refs[r].name) == len
-                       && !memcmp(t->refs[r].name, name, len)
-                 : !t->refs[r].name && t->refs[r].number == num)
-            return r;
-    t->refs[t->nrefs] = (SubstRef){ name ? st_strndup(a, name, len) : NULL, name ? -1 : num };
+    SubstTmpl *t = ps->t;
+    void **cell = NULL;
+    if (name) {
+        const size_t k = pcrec_names_get(&ps->ref_names, name, len, &ps->name_probes);
+        if (k != SIZE_MAX) return (int)k;
+    } else {
+        cell = pcrec_keymap_at(ps->a, &ps->ref_numbers, (uint64_t)(int64_t)num);
+        if (*cell) return (int)(uintptr_t)*cell - 1;
+    }
+    t->refs[t->nrefs] = (SubstRef){ name ? st_strndup(ps->a, name, len) : NULL, name ? -1 : num };
+    if (name)
+        pcrec_names_add(ps->a, &ps->ref_names, t->refs[t->nrefs].name, len, (size_t)t->nrefs);
+    else
+        *cell = (void *)(uintptr_t)(t->nrefs + 1);
     return t->nrefs++;
 }
 
@@ -193,19 +222,6 @@ static SubstItemKind st_punct(int c)
     default:   return SUBST_LIT;
     }
 }
-
-/* The parser's state: the template, its encoding and module, the cursor,
- * and whether a case-forcing escape has been read yet (before one, `\E` is a
- * no-op and makes no item). */
-typedef struct {
-    Arena       *a;
-    const char  *s;
-    size_t       n, i;
-    bool         utf, ext, cased;
-    bool         broken;            /* a group-name property table is missing */
-    SubstTmpl   *t;
-    pcrec_error *err;
-} StParse;
 
 /* What ends a template sequence: the end of the template, or (conditional
  * text) the first unescaped `}`, or (a `:+` SET text) also the first
@@ -345,7 +361,7 @@ static int st_escape(StParse *ps, bool in_text)
                                         "\\o{NN} or \\0NN for a character");
         int k = e - '0';
         if (k > t->maxnum) t->maxnum = k;
-        t->items[t->nitems++] = (SubstItem){ SUBST_GROUP, at, 2, st_ref(ps->a, t, NULL, 0, k),
+        t->items[t->nitems++] = (SubstItem){ SUBST_GROUP, at, 2, st_ref(ps, NULL, 0, k),
                                              k, 0, 0, 0, 0 };
         ps->i = j;
         return 0;
@@ -502,7 +518,7 @@ static int st_seq(StParse *ps, int depth, StStop stop)
             if (i < n && s[i] == ':') {             /* `${12:-text}`, `${12:+set:unset}` */
                 ps->i = i;
                 if (num > t->maxnum) t->maxnum = (int)num;
-                if (st_cond(ps, depth, at, num ? st_ref(a, t, NULL, 0, (int)num) : -1, (int)num) < 0)
+                if (st_cond(ps, depth, at, num ? st_ref(ps, NULL, 0, (int)num) : -1, (int)num) < 0)
                     return -1;
                 i = ps->i;
                 continue;
@@ -520,7 +536,7 @@ static int st_seq(StParse *ps, int depth, StStop stop)
             if (s[i - 1] == ':') {                  /* `${name:-text}`, `${name:+set:unset}` */
                 if (nlen > PCREC_MAX_GROUP_NAME) return st_fail(err, at, "template group name is too long");
                 ps->i = i - 1;
-                if (st_cond(ps, depth, at, st_ref(a, t, name, nlen, 0), -1) < 0) return -1;
+                if (st_cond(ps, depth, at, st_ref(ps, name, nlen, 0), -1) < 0) return -1;
                 i = ps->i;
                 continue;
             }
@@ -549,16 +565,16 @@ static int st_seq(StParse *ps, int depth, StStop stop)
 
         if (var) {
             t->items[t->nitems++] = (SubstItem){ SUBST_VAR, at, i - at,
-                                                 st_intern(a, t->vrefs, &t->nvrefs, name, nlen), 0, 0, 0, 0, 0 };
+                                                 st_intern(ps, name, nlen), 0, 0, 0, 0, 0 };
             t->uses_pcrec = true;
         } else if (name) {
             t->items[t->nitems++] = (SubstItem){ SUBST_NAME, at, i - at,
-                                                 st_ref(a, t, name, nlen, 0), 0, 0, 0, 0, 0 };
+                                                 st_ref(ps, name, nlen, 0), 0, 0, 0, 0, 0 };
         } else {                                    /* group 0 is no reference (§3¶2) */
             int k = (int)num;
             if (k > t->maxnum) t->maxnum = k;
             t->items[t->nitems++] = (SubstItem){ SUBST_GROUP, at, i - at,
-                                                 k ? st_ref(a, t, NULL, 0, k) : -1, k, 0, 0, 0, 0 };
+                                                 k ? st_ref(ps, NULL, 0, k) : -1, k, 0, 0, 0, 0 };
         }
     }
     ps->i = i;
@@ -592,8 +608,16 @@ int pcrec_subst_parse(Arena *a, const char *s, size_t n, int encoding, bool exte
     t->lit = pcrec_arena_alloc(a, n + 1);
     t->refs = pcrec_arena_alloc(a, (n + 1) * sizeof *t->refs);
     t->vrefs = pcrec_arena_alloc(a, (n + 1) * sizeof *t->vrefs);
-    StParse ps = { a, s, n, 0, utf, extended, false, false, t, err };
+    StParse ps = { .a = a, .s = s, .n = n, .utf = utf, .ext = extended, .t = t, .err = err };
     if (st_seq(&ps, 0, ST_TOP) < 0) return -1;
+    int named = 0;
+    for (int r = 0; r < t->nrefs; r++) named += t->refs[r].name != NULL;
+    if (named)
+        pcrec_walk_trace("substnames", named, (long long)ps.name_probes);
+    if (t->nrefs > named)
+        pcrec_walk_trace("substnums", t->nrefs - named, ps.ref_numbers.probes);
+    if (t->nvrefs)
+        pcrec_walk_trace("substvars", t->nvrefs, (long long)ps.var_probes);
     if (ps.broken)
         return st_fail(err, 0, "internal error: the group-name rule names a property "
                        "unicode-props does not ship");

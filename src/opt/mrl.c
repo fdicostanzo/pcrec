@@ -322,7 +322,18 @@ long long pcrec_minw(const Ast *a)
  * agrees on every kind, `A_CALL` included since K69 (the published field is
  * `minw != 0`), so the E1 `nullable` fact composes THIS function at the root
  * (src/facts/widths.c). */
-bool pcrec_nullable(const Ast *a)
+/* THE ONE NULLABILITY WALK, asked two ways. `before_high` false is
+ * `pcrec_nullable`. True is [K237]'s question: can the empty string be matched
+ * at a position whose NEXT byte is not ASCII? A position inside a character of
+ * a multi-byte encoding is such a position, so a pattern that answers false
+ * cannot match empty there and needs no character-boundary gate. Only two
+ * leaves differ: `$`/`\Z` hold only at the end or before a final newline, and
+ * a context assertion holds there only if its truth function passes a next
+ * character outside its set for some previous one (a set with a non-ASCII
+ * member is not asked: true). Every other arm over-reports, which costs a
+ * gate and never a match. The set-member shortcut has no artifact witness:
+ * only the facts listing under `byte` moves without it (r328 F9). */
+static bool nullable_walk(const Ast *a, bool before_high)
 {
     /* A_CAT and A_ALT spines are walked ITERATIVELY, not recursed on. That is
      * R1's R-2 hardening and D10/DD-10's rule, and this function violated it
@@ -341,14 +352,22 @@ bool pcrec_nullable(const Ast *a)
             a = a->l;
             continue;
         case A_CLASS: return false;
-        case A_EMPTY: case A_EOL: return true;
+        case A_EMPTY: return true;
+        case A_EOL: return !before_high;
+        case A_CTX:
+            if (!before_high) return true;
+            for (int i = 0; i < a->u.ctx.n; i++)
+                if (a->u.ctx.iv[i].hi >= 0x80) return true;
+            for (unsigned p = 0; p < 3; p++)
+                if (ctxfn_cell(a->u.ctx.fn, p, 0)) return true;
+            return false;
         /* [M6.2 wave B] zero-width, hence nullable. [M6.2 wave D] `\G` too.
          * NULLABLE is about the BYTES a node can consume, not about whether
          * it can succeed — an assertion that fails still consumes nothing. */
         /* [M6.2 wave E] `\K` is nullable in the strongest sense in this
          * switch: it is not merely a test that consumes nothing, it is an
          * epsilon (src/ir/nfa.c). */
-        case A_CTX: case A_GSTART: case A_KRESET: return true;
+        case A_GSTART: case A_KRESET: return true;
         /* [M6.5.2] TRUE, and getting it wrong is a HANG rather than a wrong
          * answer. A referenced group can publish an EMPTY capture, and the
          * reference then consumes nothing: `^(x?)y\1z$` on "yz" is (0,2) with
@@ -472,14 +491,14 @@ bool pcrec_nullable(const Ast *a)
         case A_CAT:
             /* nullable iff EVERY element is */
             while (a->k == A_CAT) {
-                if (!pcrec_nullable(a->r)) return false;
+                if (!nullable_walk(a->r, before_high)) return false;
                 a = a->l;
             }
             continue;
         case A_ALT:
             /* nullable iff ANY branch is */
             while (a->k == A_ALT) {
-                if (pcrec_nullable(a->r)) return true;
+                if (nullable_walk(a->r, before_high)) return true;
                 a = a->l;
             }
             continue;
@@ -487,6 +506,13 @@ bool pcrec_nullable(const Ast *a)
         return true;
     }
 }
+
+/* True iff `a` can match the empty string (the arms above). */
+bool pcrec_nullable(const Ast *a) { return nullable_walk(a, false); }
+
+/* [K237] True iff `a` can match the empty string where the next byte is not
+ * ASCII (`nullable_walk`). */
+bool pcrec_nullable_before_high(const Ast *a) { return nullable_walk(a, true); }
 
 /* [VLOOKBEHIND] stage 2 (vlookbehind.md §6.2.1, "The clamp's FORM") THE
  * CLAMPED PAIR: `pcrec_sat_add`/`pcrec_sat_mul` with a FINITE ceiling one
@@ -569,12 +595,32 @@ static long long wm_row(const WMode *m, int g)
  * duplicated name's run the widest (the narrowest for the minimum). */
 static long long wm_bref(const WMode *m, const Ast *a)
 {
+    /* A name's references share one list (`pcrec_bref_resolve`): what it
+     * reads is kept by (list, column) once every member is final (K223). The
+     * list is int-aligned, so the column fits the address's low bits. */
+    const PcrecGroupTab *t = m->tab;
+    const uint64_t key = (uint64_t)(uintptr_t)a->u.bref.refs + (uint64_t)m->col;
+    const bool shared = a->u.bref.nrefs > 1;
+    if (shared) {
+        const long long *kept = pcrec_keymap_get(t->bref_memo, key);
+        if (kept) return *kept;
+    }
     long long v = m->col == WCOL_LO ? LLONG_MAX : 0;
+    bool final = true;
     for (int i = 0; i < a->u.bref.nrefs; i++) {
-        long long r = wm_row(m, a->u.bref.refs[i]);
+        const int g = a->u.bref.refs[i];
+        if (g >= 0 && g <= t->ncap && t->row[g] && !t->settled[g]) final = false;
+        t->bref_memo->probes++;     /* the walk record counts members read */
+        long long r = wm_row(m, g);
         if (m->col == WCOL_LO ? r < v : r > v) v = r;
     }
-    return a->u.bref.nrefs > 0 ? v : 0;
+    if (a->u.bref.nrefs <= 0) return 0;
+    if (shared && final) {
+        long long *keep = pcrec_arena_alloc(t->arena, sizeof *keep);
+        *keep = v;
+        *pcrec_keymap_at(t->arena, t->bref_memo, key) = keep;
+    }
+    return v;
 }
 
 /* An inline group `a` (an `A_CAP`) that is a SETTLED row of the table and

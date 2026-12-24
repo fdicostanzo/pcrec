@@ -7,7 +7,12 @@
  *   For every N in 1..K (K measured per witness, below), a build in
  *   which the Nth malloc/calloc/realloc/strdup call returns NULL must
  *   answer pcrec_compile() with a DIAGNOSED error (rc == -1, a non-empty
- *   message) — never abort(), never a signal, never success.
+ *   message) — never abort(), never a signal, never success — must give back
+ *   every block and every open file, and must leave the next compile what it
+ *   would have been.
+ *
+ * The calls failed are the four, plus the libc ones that allocate on their
+ * own account (`strndup`, `realpath`, `fopen`, `opendir`: `errno` ENOMEM).
  *
  * WHY ANSWER-LEVEL COVERAGE CANNOT SEE IT. The closest existing section,
  * tests/resource/run_resource_tests.sh section 2, is blind for reasons
@@ -55,10 +60,17 @@
  *       `w5_run()`; see the [W5] block above `main`
  *       (and, since K99, every trial after the loop is diagnosed too)
  *   W10 [K99] THE LISTINGS built outside a compile, the two public ones and
- *       the internal ones the CLI prints: NULL or the whole text, never a
- *       signal, never a short text; `w10_run()`. [K227] its analysis rows,
+ *       the internal ones the CLI prints: NULL with a message, never a
+ *       signal, never a text; `w10_run()`. [K227] its analysis rows,
  *       a `pcrec_compile` reading an analysis file among them, hold every
- *       NULL to a non-empty message
+ *       NULL to a non-empty message. [K226] its rows are also what reaches
+ *       every function lib/pcrec.h declares (`public_entries`), each
+ *       allocation failed alone and with every later one, and every arena
+ *       allocation made under a landing (`pcrec_arena_run`) in its own right
+ *       [K234] Its file calls also fail with the errors of `w10_errnos`: each
+ *       refuses by name, but the calls of file_call_fallbacks.tsv, which
+ *       answer whole.
+ *   W11 [K234] a process at its descriptor limit; `w11_run()`
  *   W6  the COMPOUND WALK: nested part compiles whose heap results the
  *       arena owns ("^abc|x+$"; [K155], its row's comment)
  *   W7  [ARENA-SCOPES] THE ARENA WINDOW, over each of W1-W4 and W6: a second
@@ -114,7 +126,7 @@
  * only on the K35 hazard (a population falling toward empty) it exists to
  * catch. Each witness's `min_total` is now HALF its measured population at
  * ruling time, so a legitimate refactor's incidental movement has wide
- * margin and a real collapse still trips it. `expect_absorbed_*` is
+ * margin and a real collapse still trips it. The absorption count is
  * UNCHANGED — still exact, in both directions, since both K60 classes are
  * closed and any absorption anywhere is a regression. See the `Witness`
  * struct's own comment and `docs/dev/decisions.md` D110.
@@ -129,6 +141,7 @@
  * VERDICT PER TRIAL, via the child's exit status:
  *   0    diagnosed failure (rc == -1, err.msg non-empty)   -- PASS
  *   2    pcrec_compile SUCCEEDED despite the forced failure -- FAIL
+ *   5    diagnosed, but the same compile run again is another -- FAIL
  *   3    rc == -1 but err.msg was EMPTY (a failure with no diagnostic)
  *                                                            -- FAIL
  *   WIFSIGNALED  abort()/SIGSEGV/etc                        -- FAIL,
@@ -167,6 +180,9 @@
  */
 
 #include "../lib/nodump.h"   /* [CRASH-MARKERS] forked trial children may die by signal on purpose (K7) */
+#include <ctype.h>
+#include <dirent.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -174,6 +190,8 @@
 #include <unistd.h>
 #include <malloc.h>
 #include <signal.h>
+#include <sys/resource.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 
 /* core/internal.h (not just pcrec.h): pcrec_enabled_set_spec, the W3
@@ -197,6 +215,15 @@ static char fail_site[96];
  * that returns -1 must leave it where it started: a nonzero balance is a
  * block stranded by the refusal's longjmp. */
 static long long live_bytes = 0;
+/* K226 streams and directories the injected tree opened and has not closed. */
+static int live_files = 0;
+/* THE POOL. A trial is a child that shares nothing, so up to `jobs` run at a
+ * time (PROCS, else the processors online, at most 8), and each is read in the order it was
+ * started: the output is the serial run's. */
+enum { JOBS_MAX = 8 };
+static int jobs = 1;
+/* What a run left behind: 0, or the bytes (1 for an open file alone). */
+static long long left_behind(void) { return live_bytes ? live_bytes : live_files; }
 
 /* [W5] THE ALLOCATION-SITE TRACE, off except in W5's three profiling passes:
  * every call's `__FILE__`/`__LINE__` in order, so two runs of the same
@@ -220,6 +247,37 @@ static int inject_should_fail(const char *file, int line)
         const char *base = strrchr(file, '/');
         snprintf(fail_site, sizeof fail_site, "%s:%d", base ? base + 1 : file, line);
     }
+    errno = ENOMEM;
+    return 1;
+}
+
+/* K234 a FILE call of the injected tree: one more call that can fail for want
+ * of memory, and the call numbered `file_fail_at` among the file calls alone
+ * fails with `file_errno`. */
+static long long file_n = 0, file_fail_at = 0;
+static int file_errno = 0;
+/* The rows of file_call_fallbacks.tsv, and per file call of the last unfailed
+ * run (`file_trace`) the row it is under, 0 for none. */
+const char *pcrec_inject_func = "";
+#define FILE_CAP 4096
+static struct { char file[96], func[64]; long long met; } fallbacks[8];
+static int nfallbacks = 0, file_trace = 0;
+static unsigned char file_row[FILE_CAP + 1];
+static int fallback_row(const char *file)
+{
+    for (int i = 0; i < nfallbacks; i++) {
+        const size_t n = strlen(file), k = strlen(fallbacks[i].file);
+        if (n >= k && !strcmp(file + (n - k), fallbacks[i].file) && !strcmp(pcrec_inject_func, fallbacks[i].func))
+            return i + 1;
+    }
+    return 0;
+}
+static int file_call_fails(const char *file, int line)
+{
+    call_n++;
+    if (file_trace && file_n < FILE_CAP) file_row[file_n + 1] = (unsigned char)fallback_row(file);
+    if (++file_n != file_fail_at) return inject_should_fail(file, line);
+    errno = file_errno;
     return 1;
 }
 
@@ -268,6 +326,15 @@ static void live_forget(void *p)
     }
 }
 
+/* Empties the table, in the parent, before a sweep's children are forked: a
+ * child inherits nothing, and need not clear the whole table itself. */
+static void live_reset(void)
+{
+    memset(live_tab, 0, sizeof live_tab);
+    live_bytes = 0;
+    live_files = 0;
+}
+
 /* [K155] counts a block the real allocator returned into the live heap */
 static void *live_add_at(void *p, const char *file, int line)
 {
@@ -303,6 +370,8 @@ static int lent_only = 0;
  * a SUB-PARSE is open (`Ctx.psave`), the window `pcrec_eol_tail` opens inside
  * the forced `end_mark` derivation. */
 static int sub_only = 0;
+/* K226 W10's arena trials: only the allocations made under a landing. */
+static int land_only = 0;
 /* R-1: the live DFA memo arenas (a block taken, not yet freed). */
 static const Arena *mm[HK_CAP];
 static int mm_n = 0;
@@ -340,21 +409,29 @@ void __real_pcrec_arena_free(Arena *a);
  * opens the hand-kept window. */
 void *__wrap_pcrec_arena_alloc(Arena *a, size_t sz)
 {
+    /* K226: a failure here would have nowhere to go but `abort()`. */
+    if (!a->cx && !a->land) {
+        fflush(stdout);
+        fprintf(stderr, "FAIL: an arena allocation (%zu bytes) on an arena with no compile and no landing: "
+                "its owner allocates outside `pcrec_arena_run` (K226)\n", sz);
+        _exit(9);
+    }
     if (counting_internal && a->cx && a == &a->cx->arena) {
         if (!a->head) internal_ctxs++;     /* an attempt's first block */
         if (++internal_n == internal_at)
-            pcrec_ctx_fail(a->cx, 0, "internal error: planted at arena allocation %lld", internal_at);
+            pcrec_ctx_fail(a->cx, 0, "internal error: planted in " PCREC_PREFIX_PLACEHOLDER
+                           "_match at arena allocation %lld", internal_at);
     }
     int lent = pcrec_ctx_lent_p(a->cx);
-    if (sub_only ? a->cx && a->cx->psave
+    if (land_only ? a->land != NULL
+        : sub_only ? a->cx && a->cx->psave
         : lent_only ? lent
                   : hk_n > 0 || lent || (pcrec_arena_open_p(a) && scope_pt_n++ % W7_SCOPE_STRIDE == 0)) {
         arena_n++;
         if (arena_fail_at && arena_n == arena_fail_at) {
             if (!fail_site[0])
                 snprintf(fail_site, sizeof fail_site, "arena window trial %lld", arena_n);
-            if (a->cx) pcrec_ctx_nomem(a->cx);
-            abort();
+            pcrec_arena_nomem(a);
         }
     }
     ABlock *h0 = a->head;
@@ -411,6 +488,63 @@ void pcrec_inject_free_at(void *p, const char *file, int line)
     free(p);
 }
 
+char *pcrec_inject_strndup_at(const char *s, size_t n, const char *file, int line)
+{
+    call_n++;
+    if (inject_should_fail(file, line)) return NULL;
+    return live_add(strndup(s, n));
+}
+char *pcrec_inject_realpath_at(const char *path, char *buf, const char *file, int line)
+{
+    if (file_call_fails(file, line)) return NULL;
+    char *r = realpath(path, buf);
+    return buf ? r : live_add(r);
+}
+FILE *pcrec_inject_fopen_at(const char *path, const char *mode, const char *file, int line)
+{
+    if (file_call_fails(file, line)) return NULL;
+    FILE *f = fopen(path, mode);
+    if (f) live_files++;
+    return f;
+}
+int pcrec_inject_fclose_at(FILE *f, const char *file, int line)
+{
+    (void)file; (void)line;
+    live_files--;
+    return fclose(f);
+}
+DIR *pcrec_inject_opendir_at(const char *path, const char *file, int line)
+{
+    if (file_call_fails(file, line)) return NULL;
+    DIR *d = opendir(path);
+    if (d) live_files++;
+    return d;
+}
+int pcrec_inject_closedir_at(DIR *d, const char *file, int line)
+{
+    (void)file; (void)line;
+    live_files--;
+    return closedir(d);
+}
+struct dirent *pcrec_inject_readdir_at(DIR *d, const char *file, int line)
+{
+    return file_call_fails(file, line) ? NULL : readdir(d);
+}
+int pcrec_inject_stat_at(const char *path, struct stat *st, const char *file, int line)
+{
+    return file_call_fails(file, line) ? -1 : stat(path, st);
+}
+int pcrec_inject_lstat_at(const char *path, struct stat *st, const char *file, int line)
+{
+    return file_call_fails(file, line) ? -1 : lstat(path, st);
+}
+
+/* The kit's own words for an allocation of its own that failed (K222). */
+static int kit_nomem(const char *site, const char *msg)
+{
+    return strstr(site, "window_ask.c") && !strncmp(msg, "internal error: the memfn kit refused", 37);
+}
+
 static int pass_n, fail_n;
 static void ok(const char *fmt, ...)
 {
@@ -433,10 +567,9 @@ typedef struct {
     int encoding;      /* PCREC_ENC_* */
     int enable_unicode_props;
     int force_engine;  /* 0 = auto (pcrec_default_options' default); else PCREC_ENGINE_* */
-    /* [D105] TWO KINDS OF EXPECTATION, for two different reasons —
-     * "no absorption" on its own is a claim a check can satisfy by not
-     * reaching the compile at all (K35 — count the population, fail on an
-     * empty one).
+    /* [D105] "Every forced failure was diagnosed" on its own is a claim a
+     * check can satisfy by not reaching the compile at all (K35 — count the
+     * population, fail on an empty one).
      *
      * [D110] (2026-09-18, lane allocpins, Frank's ruling) `min_total` IS A
      * FLOOR, not an equality pin. D105's own two-day life measured the
@@ -458,17 +591,9 @@ typedef struct {
      * near-empty population (the actual hazard) still trips it. See D110
      * for the ruling and the measured brittleness it answers.
      *
-     * `expect_absorbed_*` STAYS EXACT, in both directions, because both
-     * classes of K60 are now CLOSED (D105 + D109): any absorption at all is
-     * a regression, and a witness that stops absorbing what it used to
-     * (there is nothing left to stop absorbing — every row already pins
-     * zero) would mean the check itself lost reach, not that a defect
-     * moved. `absorbed_why` is NULL on every row today; the field and the
-     * ratchet stay in case a NEW defect is filed and pinned the same way. */
+     * Success is no answer to a failed allocation on any row (K60, K228),
+     * so no count of them is allowed or stated. */
     long long   min_total;
-    long long   expect_absorbed_single;
-    long long   expect_absorbed_sustained;
-    const char *absorbed_why;   /* NULL iff both expectations are zero */
     /* [ARENA-SCOPES] a PLANTED witness runs this instead of pcrec_compile
      * (the W7 control); it returns the compile-shaped rc and fills `err` */
     int (*run)(pcrec_error *err);
@@ -523,6 +648,40 @@ void __wrap_pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     if (optional && d->overflowed) { dw_lo = lo; dw_hi = call_n; }
 }
 
+/* The witness's options. */
+static pcrec_options witness_options(const Witness *w)
+{
+    pcrec_options opt;
+    pcrec_default_options(&opt);
+    /* [REL-1.11]: pcrec_compile() resolves gating from opt.features per
+     * call now, not from src/parse/enabled.c's process-global -- this
+     * witness's own module request rides that field directly instead of
+     * a separate pcrec_enabled_set_spec() call the compile would no
+     * longer see. */
+    if (w->enable_unicode_props) opt.features = "unicode-props";
+    opt.encoding = w->encoding;
+    if (w->force_engine) opt.engine = w->force_engine;
+    opt.unroll_k = w->unroll_k;
+    opt.warn_emit_bytes = 0;   /* thousands of children, one warning each */
+    return opt;
+}
+
+/* What the witness's compile answers with no failure: its artifact, or its
+ * refusal's text. The parent takes `ref_text` before a sweep; a child whose
+ * compile failed for want of memory must still get the same one after it. */
+static char *ref_text;
+static char *witness_answer(const Witness *w)
+{
+    const pcrec_options opt = witness_options(w);
+    pcrec_output out = { 0 };
+    pcrec_error err = { 0 };
+    fail_at = arena_fail_at = 0;
+    const int rc = pcrec_compile(w->pattern, &opt, &out, &err);
+    char *text = strdup(rc == 0 ? out.c_src : err.msg);
+    if (rc == 0) pcrec_output_free(&out);
+    return text;
+}
+
 /* One CHILD attempt: N == 0 means "never fail" (the profiling pass);
  * N > 0 forces the Nth allocation to return NULL (and, under `sustained`,
  * every allocation after it). */
@@ -538,22 +697,11 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     sustained = sust;
     call_n = 0;
     live_bytes = 0;
+    live_files = 0;
     dw_lo = dw_hi = -1;
-    memset(live_tab, 0, sizeof live_tab);   /* nothing inherited from the parent */
     fail_site[0] = 0;
 
-    pcrec_options opt;
-    pcrec_default_options(&opt);
-    /* [REL-1.11]: pcrec_compile() resolves gating from opt.features per
-     * call now, not from src/parse/enabled.c's process-global -- this
-     * witness's own module request rides that field directly instead of
-     * a separate pcrec_enabled_set_spec() call the compile would no
-     * longer see. */
-    if (w->enable_unicode_props) opt.features = "unicode-props";
-    opt.encoding = w->encoding;
-    if (w->force_engine) opt.engine = w->force_engine;
-    opt.unroll_k = w->unroll_k;
-
+    const pcrec_options opt = witness_options(w);
     pcrec_output out; memset(&out, 0, sizeof out);
     pcrec_error err; memset(&err, 0, sizeof err);
     int rc = w->run ? w->run(&err) : pcrec_compile(w->pattern, &opt, &out, &err);
@@ -565,7 +713,8 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     ChildReport rep;
     memset(&rep, 0, sizeof rep);
     rep.total = total;
-    rep.leaked = live_bytes;
+    const long long left = left_behind();
+    rep.leaked = left;
     rep.win_lo = dw_lo;
     rep.win_hi = dw_hi;
     memcpy(rep.site, fail_site, sizeof rep.site);
@@ -582,7 +731,7 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
         /* profiling pass: the total is the report; the compile must succeed
          * and give back every block, the memo's included */
         const int as_said = w->refused ? rc == -1 && strstr(err.msg, w->refused) : rc == 0;
-        _exit(as_said && live_bytes == 0 && !mm_n ? 0 : 1);
+        _exit(as_said && !left && !mm_n ? 0 : 1);
     }
     /* R-1: the memo exclusion's premise, on every arrival */
     if (mm_n) _exit(6);
@@ -596,13 +745,18 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
          * window ask answers a failed calloc as it answers a site it cannot
          * serve, so pcrec reads a refusal and says "internal error". Keyed
          * on the failed allocation's file, so nothing else hides here. */
-        if (strstr(rep.site, "window_ask.c") && !strncmp(err.msg, "internal error: the memfn kit refused", 37))
-            _exit(!live_bytes ? 8 : 4);
+        if (kit_nomem(rep.site, err.msg))
+            _exit(!left ? 8 : 4);
         if (show_sites) { printf("  TEXT %s N=%lld: %s\n", w->name, n, err.msg); fflush(stdout); }
         _exit(7);
     }
     /* [K155] diagnosed, but a block was stranded (4) */
-    _exit(!live_bytes ? 0 : 4);
+    if (left) _exit(4);
+    if (ref_text) {
+        char *again = witness_answer(w);
+        if (!again || strcmp(again, ref_text)) _exit(5);
+    }
+    _exit(0);
 }
 
 /* W8: the decline window the last profiling pass measured (-1: none). */
@@ -639,29 +793,36 @@ static long long profile(const Witness *w)
 
 /* One trial at a chosen N. Returns the child's classification:
  *   0 = diagnosed cleanly, 2 = succeeded anyway, 3 = failed silently,
+ *   5 = diagnosed, and the next compile is another one,
  *   7 = refused with a text that is not the allocation failure's,
  *   8 = the same, by the memfn kit's own heap (K222),
  *   100+signum = killed by a signal, -1 = wait() anomaly.
  * `site_out` (optional) receives the forced allocation's own file:line. */
-static int trial(const Witness *w, long long n, int sust,
-                 char *site_out, size_t site_cap, long long *leaked_out)
+typedef struct { pid_t pid; int fd; } Trial;
+static Trial trial_start(const Witness *w, long long n, int sust)
 {
+    const Trial none = { -1, -1 };
     int pipefd[2];
-    if (pipe(pipefd) != 0) return -1;
+    if (pipe(pipefd) != 0) return none;
     fflush(stdout);   /* a child must not inherit (and re-print) the parent's buffer */
     fflush(stderr);
     pid_t pid = fork();
-    if (pid < 0) { close(pipefd[0]); close(pipefd[1]); return -1; }
+    if (pid < 0) { close(pipefd[0]); close(pipefd[1]); return none; }
     if (pid == 0) {
         close(pipefd[0]);
         child_attempt(w, n, sust, pipefd[1]);
         _exit(127);   /* unreachable */
     }
     close(pipefd[1]);
+    return (Trial){ pid, pipefd[0] };
+}
+static int trial_end(Trial t, char *site_out, size_t site_cap, long long *leaked_out)
+{
+    if (t.pid < 0) return -1;
     ChildReport rep;
     memset(&rep, 0, sizeof rep);
-    ssize_t r = read(pipefd[0], &rep, sizeof rep);
-    close(pipefd[0]);
+    ssize_t r = read(t.fd, &rep, sizeof rep);
+    close(t.fd);
     if (leaked_out) *leaked_out = r == (ssize_t)sizeof rep ? rep.leaked : 0;
     if (site_out && site_cap) {
         /* A child killed by a signal never wrote its report — say so rather
@@ -670,7 +831,7 @@ static int trial(const Witness *w, long long n, int sust,
                  r == (ssize_t)sizeof rep && rep.site[0] ? rep.site : "(no report)");
     }
     int status;
-    waitpid(pid, &status, 0);
+    waitpid(t.pid, &status, 0);
     if (WIFEXITED(status)) return WEXITSTATUS(status);
     if (WIFSIGNALED(status)) return 100 + WTERMSIG(status);
     return -1;
@@ -682,6 +843,7 @@ typedef struct {
     long long total, n_succeeded, n_silent, n_signalled, n_anomaly;
     long long n_kit;                  /* 8: the kit's own heap */
     long long n_other, first_other_n; /* 7: another diagnosis than out of memory */
+    long long n_next, first_next_n;   /* 5: the next compile differs */
     long long n_memo, first_memo_n;   /* R-1: a DFA memo arena live at return */
     long long first_succeeded_n, first_silent_n, first_signal_n, first_signal_code;
     /* [K155] diagnosed refusals that stranded heap: how many, the first N,
@@ -699,6 +861,9 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
     t->first_leaked_n = -1;
     t->first_signal_code = -1;
 
+    free(ref_text);
+    ref_text = w->run ? NULL : witness_answer(w);
+    live_reset();
     long long total = profile(w);
     if (total == 0 && w->lent_window)
         return 1;   /* [K163] the empty lent window: report() prints its INFO line */
@@ -734,10 +899,14 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
     char dw_site[DW_SITES][96];
     long long dw_cnt[DW_SITES];
     int dw_n = 0;
+    Trial run[JOBS_MAX];
+    long long started = n_from;
     for (long long n = n_from; n <= n_to; n++) {
         char site[96];
         long long leaked = 0;
-        int code = trial(w, n, sust, site, sizeof site, &leaked);
+        for (; started <= n_to && started < n + jobs; started++)
+            run[started % jobs] = trial_start(w, started, sust);
+        int code = trial_end(run[n % jobs], site, sizeof site, &leaked);
         if (w->decline_window) {
             int k = 0;
             while (k < dw_n && strcmp(dw_site[k], site)) k++;
@@ -765,6 +934,7 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
         else if (code == 3) { t->n_silent++; if (t->first_silent_n < 0) t->first_silent_n = n; }
         else if (code == 8) t->n_kit++;
         else if (code == 7) { if (!t->n_other++) t->first_other_n = n; }
+        else if (code == 5) { if (!t->n_next++) t->first_next_n = n; }
         else if (code == 6) { t->n_memo++; if (!t->first_memo_n) t->first_memo_n = n; }
         else if (code >= 100) { t->n_signalled++; if (t->first_signal_n < 0) { t->first_signal_n = n; t->first_signal_code = code - 100; } }
         else t->n_anomaly++;
@@ -782,13 +952,8 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
 static void report(const Witness *w, const Tally *t, int sust)
 {
     const char *tag = sust ? " [sustained]" : "";
-    long long want = sust ? w->expect_absorbed_sustained : w->expect_absorbed_single;
-    /* [K155] an absorption count EQUAL to a stated pin is the witness's
-     * documented fallback (absorbed_why), not a finding; any other count is
-     * (above the pin: a new absorption; below: the stale-pin line). */
-    int pinned = want > 0 && w->absorbed_why && t->n_succeeded == want;
-    long long bad_n = (pinned ? 0 : t->n_succeeded) + t->n_silent + t->n_signalled
-                    + t->n_anomaly + t->n_leaked + t->n_memo + t->n_other;
+    long long bad_n = t->n_succeeded + t->n_silent + t->n_signalled
+                    + t->n_anomaly + t->n_leaked + t->n_memo + t->n_other + t->n_next;
     /* [K163] the lent window on the fixed tree: no trial point exists, which
      * is a reading, never a PASS (K35); a nonzero population is judged below
      * like any other (a stranded trial is the K163 class back) */
@@ -822,24 +987,12 @@ static void report(const Witness *w, const Tally *t, int sust)
             "floor only if that is wrong) or a real collapse in the compile's allocation shape needs "
             "investigating before any floor is touched",
             w->name, tag, t->total, w->min_total);
-    /* [D105] THE ABSORPTION PIN, in both directions. `n_succeeded` is
-     * reported below on its own terms too; this is the comparison against
-     * what a FILED defect accounts for. */
-    if (t->n_succeeded < want)
-        bad("%s%s: %lld of %lld forced allocations were absorbed, and the pin says %lld -- "
-            "the filed defect moved or was FIXED and this pin is stale. Re-pin it in the "
-            "same change (%s)",
-            w->name, tag, t->n_succeeded, t->total, want,
-            w->absorbed_why ? w->absorbed_why : "no filed defect is recorded for this witness");
-    if (pinned)
-        printf("NOTE: %s%s: %lld of %lld forced allocations succeeded through the pinned "
-               "fallback (%s)\n", w->name, tag, t->n_succeeded, t->total, w->absorbed_why);
     if (t->n_kit)
         printf("NOTE: %s%s: %lld of %lld forced allocations failed in the memfn kit's window ask and read "
                "\"internal error\" (K222: the kit has no answer for out of memory)\n",
                w->name, tag, t->n_kit, t->total);
     if (bad_n == 0) {
-        ok("%s%s: every one of %lld forced allocation failures was diagnosed (rc == -1, \"out of memory\"), never abort/signal/success, no new stranded heap",
+        ok("%s%s: every one of %lld forced allocation failures was diagnosed (rc == -1, \"out of memory\"), never abort/signal/success, no stranded heap or open file, and the next compile is unchanged",
            w->name, tag, t->total - t->n_kit);
         return;
     }
@@ -847,15 +1000,12 @@ static void report(const Witness *w, const Tally *t, int sust)
         bad("%s%s: %lld of %lld forced allocations KILLED THE PROCESS BY SIGNAL (K7's abort() class) -- first at N=%lld, signal %lld",
             w->name, tag, t->n_signalled, t->total, t->first_signal_n, t->first_signal_code);
     }
-    if (t->n_succeeded && !pinned) {
-        /* The wording of the first sentence is UNCHANGED (it is what the K60
-         * measurement quotes); what follows it says whether this count is the
-         * standing filed defect or something new. */
-        bad("%s%s: %lld of %lld forced allocations were SUCCEEDED THROUGH anyway -- first at N=%lld (pcrec_compile returned 0 despite the Nth allocation call returning NULL)%s%s",
-            w->name, tag, t->n_succeeded, t->total, t->first_succeeded_n,
-            t->n_succeeded == want && w->absorbed_why ? " -- the pinned count of " : "",
-            t->n_succeeded == want && w->absorbed_why ? w->absorbed_why : "");
-    }
+    if (t->n_succeeded)
+        bad("%s%s: %lld of %lld forced allocations were SUCCEEDED THROUGH anyway -- first at N=%lld (pcrec_compile returned 0 despite the Nth allocation call returning NULL)",
+            w->name, tag, t->n_succeeded, t->total, t->first_succeeded_n);
+    if (t->n_next)
+        bad("%s%s: after %lld of %lld forced allocation failures the same compile, run again with none, gave another answer -- first at N=%lld",
+            w->name, tag, t->n_next, t->total, t->first_next_n);
     if (t->n_silent) {
         bad("%s%s: %lld of %lld forced allocations were diagnosed with an EMPTY message -- first at N=%lld (rc == -1, err.msg[0] == 0)",
             w->name, tag, t->n_silent, t->total, t->first_silent_n);
@@ -1271,17 +1421,17 @@ static void w5_eol_run(void)
     arena_fail_at = 0;
 }
 
-/* [K99] W10: THE LISTINGS. Every text the library builds OUTSIDE a compile,
- * by a buffer no compile owns: the two public ones (lib/pcrec.h) and the
- * internal ones the CLI prints. Each allocation of each is failed in turn, in
- * a child: the answer is NULL (with a message where the entry has a
- * `pcrec_error`) or the whole text, never a signal and never a short text.
- *
- * `arena` marks a listing that also allocates from an arena with no compile
- * (`Arena.cx` NULL), whose own failure still aborts: core/arena.c's block
- * malloc is the one site a signal is accepted at there, counted and printed;
- * a listing without the mark accepts none, and one with it must still reach
- * such a site (else the mark is stale). */
+/* [K99] W10: EVERY OTHER ENTRY. The texts the library builds OUTSIDE a
+ * compile, by a buffer no compile owns (the two public ones, the internal
+ * ones the CLI prints), and the compiles that read files. Each allocation of
+ * each is failed in turn, in a child, alone and (--both, --sustained) with
+ * every one after it; and
+ * so is each arena allocation made under a landing, which a malloc count
+ * reaches only where a block happens to fill (K226). The answer is NULL (with
+ * "out of memory" where the entry has a `pcrec_error`), never a signal and
+ * never a text, the whole one included: a failure that was swallowed on the
+ * way to the right answer is swallowed on the way to a wrong one too; nothing stays allocated or open; and
+ * the same entry asked again answers what it always did. */
 static pcrec_error w10_err;
 static int w10_dissent;
 static RxtSource *w10_src;
@@ -1305,12 +1455,14 @@ static char *w10_subst(void)
     PcrecSubstOptions o = { "rx", "rx.h", PCREC_ENC_BYTE, true };
     pcrec_output out = { 0 };
     if (pcrec_subst_compile("[$1]", 4, &o, &out, &w10_err) != 0) return NULL;
-    free(out.h_src);
+    pcrec_inject_free_at(out.h_src, __FILE__, __LINE__);
     return out.c_src;
 }
 /* The analysis-file fixtures (review r312 F1, F3): an `-I` directory holding
  * one bundle that includes the built-in `default`, and a source that names it
- * on a target. Written by w10_fixtures(), removed at the end of w10_run(). */
+ * on a target; and a source that draws definitions from a library, which has
+ * an `include` of its own. Written by w10_fixtures(), removed at the end of
+ * w10_run(). */
 static const char w10_bundle[] =
     "analysis incd\n"
     "    include <default>\n"
@@ -1330,8 +1482,31 @@ static const char w10_bundle[] =
 static const char w10_target[] =
     "config c\n  analysis incd\n\ntarget t = one with c\n\n"
     "pattern a(b|c)+d\nname one\nm \"abd\" 0 3\n";
-static char w10_dir[400], w10_bundle_path[480], w10_target_path[480];
+static const char w10_entry[] =
+    "lib \"l.rxt\"\ninclude \"f.rxt\"\n\ntarget t = one\n\n"
+    "pattern (?&two)x|c\nname one\nfeatures all\nm \"bx\" 0 2\n";
+static const char w10_lib[] = "include \"g.rxt\"\n\npattern b+\nname two\nm \"b\" 0 1\n";
+static const char w10_frag_f[] = "pattern c|d\nname three\nm \"c\" 0 1\n";
+static const char w10_frag_g[] = "pattern z\nname four\nm \"z\" 0 1\n";
+/* A file that two directories of a search hold, and one that shadows a
+ * built-in table: a directory that could not be asked is not one without it. */
+static const char w10_search[] =
+    "lib \"dd.rxt\"\n\ntarget t = one\n\npattern x(?&dd)y\nname one\nfeatures all\nm \"xay\" 0 3\n";
+static const char w10_dd_a[] = "pattern a+\nname dd\nm \"a\" 0 1\n";
+static const char w10_dd_b[] = "pattern b+\nname dd\nm \"b\" 0 1\n";
+static const struct { const char *file, *text; } w10_files[] = {
+    { "s.rxt", w10_search }, { "la/dd.rxt", w10_dd_a }, { "lb/dd.rxt", w10_dd_b },
+    { "incd.rxt", w10_bundle }, { "t.rxt", w10_target }, { "e.rxt", w10_entry },
+    { "l.rxt", w10_lib }, { "f.rxt", w10_frag_f }, { "g.rxt", w10_frag_g },
+};
+enum { W10_NFILES = sizeof w10_files / sizeof w10_files[0] };
+static char w10_dir[400], w10_target_path[480], w10_entry_path[480];
 static const char *w10_incdirs[] = { w10_dir, NULL };
+static const char *const w10_subdirs[] = { "la", "lb", "sh" };
+enum { W10_NSUB = sizeof w10_subdirs / sizeof w10_subdirs[0] };
+static char w10_sub[W10_NSUB][480], w10_search_path[480], w10_shadow_path[500];
+static const char *w10_libdirs[] = { w10_sub[0], w10_sub[1], NULL };
+static const char *w10_shadirs[] = { w10_sub[2], NULL };
 
 static int w10_write(const char *path, const char *text)
 {
@@ -1346,9 +1521,24 @@ static int w10_fixtures(void)
     const char *td = getenv("TMPDIR");
     snprintf(w10_dir, sizeof w10_dir, "%s/alloc_check.d.XXXXXX", td && *td ? td : "/var/tmp");
     if (!mkdtemp(w10_dir)) return -1;
-    snprintf(w10_bundle_path, sizeof w10_bundle_path, "%s/incd.rxt", w10_dir);
     snprintf(w10_target_path, sizeof w10_target_path, "%s/t.rxt", w10_dir);
-    return w10_write(w10_bundle_path, w10_bundle) || w10_write(w10_target_path, w10_target) ? -1 : 0;
+    snprintf(w10_entry_path, sizeof w10_entry_path, "%s/e.rxt", w10_dir);
+    snprintf(w10_search_path, sizeof w10_search_path, "%s/s.rxt", w10_dir);
+    for (size_t i = 0; i < W10_NSUB; i++) {
+        snprintf(w10_sub[i], sizeof w10_sub[i], "%s/%s", w10_dir, w10_subdirs[i]);
+        if (mkdir(w10_sub[i], 0700)) return -1;
+    }
+    /* the bundle under the name of a built-in one */
+    static char shadow[sizeof w10_bundle];
+    snprintf(w10_shadow_path, sizeof w10_shadow_path, "%s/log.rxt", w10_sub[2]);
+    snprintf(shadow, sizeof shadow, "analysis log\n%s", strchr(w10_bundle, '\n') + 1);
+    if (w10_write(w10_shadow_path, shadow)) return -1;
+    for (size_t i = 0; i < W10_NFILES; i++) {
+        char path[480];
+        snprintf(path, sizeof path, "%s/%s", w10_dir, w10_files[i].file);
+        if (w10_write(path, w10_files[i].text)) return -1;
+    }
+    return 0;
 }
 
 static char *w10_file(void)
@@ -1368,51 +1558,251 @@ static char *w10_region(void)
     PcrecSubstOptions o = { "rx", "rx.h", PCREC_ENC_UTF8, true };
     pcrec_output out = { 0 };
     if (pcrec_subst_compile("\\U$1\\E", 6, &o, &out, &w10_err) != 0) return NULL;
-    free(out.h_src);
+    pcrec_inject_free_at(out.h_src, __FILE__, __LINE__);
     return out.c_src;
 }
-/* K227: the public compile reading an analysis file from `analysis_dirs` */
+/* The public compile with `o`; its `.c`, the header given back. */
+static char *w10_pcrec_compile(const char *pattern, const pcrec_options *o)
+{
+    pcrec_output out = { 0 };
+    if (pcrec_compile(pattern, o, &out, &w10_err) != 0) return NULL;
+    pcrec_inject_free_at(out.h_src, __FILE__, __LINE__);
+    return out.c_src;
+}
+/* K227: reading an analysis file from `analysis_dirs` */
 static char *w10_compile(void)
 {
     pcrec_options o; pcrec_default_options(&o);
     o.analysis = "incd";
     o.analysis_dirs = w10_incdirs;
+    return w10_pcrec_compile("abc", &o);
+}
+/* the same from the caller's own text, which outranks a directory */
+static char *w10_compile_source(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.analysis = "incd";
+    o.analysis_source = w10_bundle;
+    o.analysis_source_len = sizeof w10_bundle - 1;
+    o.header_name = "rx.h";
+    return w10_pcrec_compile("abc", &o);
+}
+/* the file read again by each attempt of the unroll ladder: a trial whose
+ * read ran out of memory is not a factor that does not fit */
+static const char w10_nest[] = "(((((((ab|c){7}){7}){7}){7}){7}){7}){7}";
+static char *w10_compile_ladder(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.engine = PCREC_ENGINE_VM;
+    o.analysis = "incd";
+    o.analysis_dirs = w10_incdirs;
+    return w10_pcrec_compile(w10_nest, &o);
+}
+/* the same of the caller's own text */
+static char *w10_ladder_source(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.engine = PCREC_ENGINE_VM;
+    o.analysis = "incd";
+    o.analysis_source = w10_bundle;
+    o.analysis_source_len = sizeof w10_bundle - 1;
+    return w10_pcrec_compile(w10_nest, &o);
+}
+/* an analysis file that shadows a built-in one */
+static char *w10_compile_shadow(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.analysis = "log";
+    o.analysis_dirs = w10_shadirs;
+    return w10_pcrec_compile("abc", &o);
+}
+/* a measurement set read from a file, and its listing */
+static char w10_set_path[600];
+static char *w10_compile_set(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.measures = w10_set_path;
+    return w10_pcrec_compile("abc", &o);
+}
+/* the same, read again by each attempt of the unroll ladder */
+static char *w10_ladder_set(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.engine = PCREC_ENGINE_VM;
+    o.measures = w10_set_path;
+    return w10_pcrec_compile(w10_nest, &o);
+}
+static char *w10_meas_set(void) { return pcrec_meas_list(w10_set_path, NULL, "canonical", &w10_err); }
+/* what a file operand runs: the entry, its fragments and its library read and
+ * resolved, the target compiled with the definitions it calls */
+static char *w10_build_src(RxtSource *src, const char *const *dirs, size_t ndirs)
+{
+    RxtTarget *ts = NULL;
+    size_t nt = 0;
     pcrec_output out = { 0 };
-    if (pcrec_compile("abc", &o, &out, &w10_err) != 0) return NULL;
-    free(out.h_src);
+    if (src && pcrec_rxt_source_resolve(src, dirs, ndirs, &ts, &nt, &w10_err) == 0 && nt == 1) {
+        pcrec_options o; pcrec_default_options(&o);
+        o.features = "all";
+        (void)pcrec_compile_defs(ts[0].pattern, &o, ts[0].defs, NULL, &out, &w10_err);
+    }
+    pcrec_rxt_source_free(src);
     return out.c_src;
 }
-typedef struct { const char *name; char *(*fn)(void); int has_err, arena; } W10Row;
+static char *w10_build_of(const char *path, const char *const *dirs, size_t ndirs)
+{
+    return w10_build_src(pcrec_rxt_source_parse(path, &w10_err, NULL), dirs, ndirs);
+}
+static char *w10_build(void)  { return w10_build_of(w10_entry_path, NULL, 0); }
+/* a library that two `--lib-path` directories hold: the first one's is built */
+static char *w10_found(void)  { return w10_build_of(w10_search_path, w10_libdirs, 2); }
+/* `--include-block`'s graph: the fragment it names, by its real path */
+static char *w10_reach(void)
+{
+    RxtSource *src = pcrec_rxt_source_parse(w10_entry_path, &w10_err, NULL);
+    const RxtReach *g = src ? pcrec_rxt_reach_fragments(src, &w10_err) : NULL;
+    StrBuf sb = { 0 };
+    for (size_t i = 0; g && i < g->n; i++) pcrec_sb_printf(&sb, "%s %s\n", g->e[i].kind, g->e[i].to_real);
+    pcrec_rxt_source_free(src);
+    return g ? pcrec_sb_take_err(&sb, &w10_err) : NULL;
+}
+
+/* `entry`: the function of lib/pcrec.h the row drives, or NULL. `files`: the
+ * file calls it makes, at least: measured 2026-12-23, less the entries a
+ * directory may give before the one looked for. A row of 0 makes none. */
+typedef struct { const char *name; char *(*fn)(void); int has_err; const char *entry; int files; } W10Row;
 static const W10Row w10_rows[] = {
-    { "pcrec_find_list_file",   w10_file,              1, 1 },
-    { "pcrec_find_list_view decoded, included", w10_included, 1, 1 },
-    { "pcrec_emit_facts with parts", w10_facts,        1, 0 },
-    { "pcrec_subst_compile, utf8 case region", w10_region, 1, 1 },
-    { "pcrec_compile with an analysis file", w10_compile, 1, 1 },
-    { "pcrec_limits_tsv (public)",      pcrec_limits_tsv,      0, 0 },
-    { "pcrec_cpu_targets_tsv (public)", pcrec_cpu_targets_tsv, 0, 0 },
-    { "pcrec_axes_tsv",         pcrec_axes_tsv,        0, 0 },
-    { "pcrec_rxt_schema_tsv",   pcrec_rxt_schema_tsv,  0, 0 },
-    { "pcrec_syntax_tsv",       w10_syntax,            0, 0 },
-    { "pcrec_definitions_tsv",  w10_defs,              0, 0 },
-    { "pcrec_syntax_verbs",     pcrec_syntax_verbs,    0, 0 },
-    { "pcrec_syntax_families",  pcrec_syntax_families, 0, 0 },
-    { "pcrec_syntax_explain",   w10_explain,           1, 0 },
-    { "pcrec_probe_ask",        w10_probe,             1, 0 },
-    { "pcrec_list_callouts",    w10_callouts,          1, 0 },
-    { "pcrec_emit_support",     pcrec_emit_support,    0, 0 },
-    { "pcrec_subst_compile",    w10_subst,             1, 1 },
-    { "pcrec_find_list_names",  pcrec_find_list_names, 0, 1 },
-    { "pcrec_find_list_name",   w10_name,              1, 1 },
-    { "pcrec_find_list_view canonical", w10_canon,     1, 1 },
-    { "pcrec_find_list_view decoded",   w10_decoded,   1, 1 },
-    { "pcrec_meas_list",        w10_meas,              1, 0 },
-    { "pcrec_rxt_source_tsv",   w10_rxt,               0, 0 },
+    { "pcrec_find_list_file",   w10_file,              1, NULL, 23 },
+    { "pcrec_find_list_view decoded, included", w10_included, 1, NULL, 22 },
+    { "pcrec_emit_facts with parts", w10_facts,        1, NULL, 0 },
+    { "pcrec_subst_compile, utf8 case region", w10_region, 1, NULL, 0 },
+    { "pcrec_compile with an analysis file", w10_compile, 1, "pcrec_compile", 20 },
+    { "pcrec_compile with an analysis text", w10_compile_source, 1, "pcrec_compile", 0 },
+    { "pcrec_compile, an analysis file in the unroll ladder", w10_compile_ladder, 1, "pcrec_compile", 140 },
+    { "pcrec_compile with a measurement set file", w10_compile_set, 1, "pcrec_compile", 2 },
+    { "pcrec_compile, an analysis text in the unroll ladder", w10_ladder_source, 1, "pcrec_compile", 0 },
+    { "pcrec_compile, a measurement set file in the unroll ladder", w10_ladder_set, 1, "pcrec_compile", 14 },
+    { "pcrec_compile, an analysis file that shadows a built-in one", w10_compile_shadow, 1, "pcrec_compile", 11 },
+    { "a file operand's build", w10_build,             1, NULL, 20 },
+    { "a build whose library two directories hold", w10_found, 1, NULL, 10 },
+    { "pcrec_rxt_reach_fragments", w10_reach,          1, NULL, 9 },
+    { "pcrec_limits_tsv (public)",      pcrec_limits_tsv,      0, "pcrec_limits_tsv", 0 },
+    { "pcrec_cpu_targets_tsv (public)", pcrec_cpu_targets_tsv, 0, "pcrec_cpu_targets_tsv", 0 },
+    { "pcrec_axes_tsv",         pcrec_axes_tsv,        0, NULL, 0 },
+    { "pcrec_rxt_schema_tsv",   pcrec_rxt_schema_tsv,  0, NULL, 0 },
+    { "pcrec_syntax_tsv",       w10_syntax,            0, NULL, 0 },
+    { "pcrec_definitions_tsv",  w10_defs,              0, NULL, 0 },
+    { "pcrec_syntax_verbs",     pcrec_syntax_verbs,    0, NULL, 0 },
+    { "pcrec_syntax_families",  pcrec_syntax_families, 0, NULL, 0 },
+    { "pcrec_syntax_explain",   w10_explain,           1, NULL, 0 },
+    { "pcrec_probe_ask",        w10_probe,             1, NULL, 0 },
+    { "pcrec_list_callouts",    w10_callouts,          1, NULL, 0 },
+    { "pcrec_emit_support",     pcrec_emit_support,    0, NULL, 0 },
+    { "pcrec_subst_compile",    w10_subst,             1, NULL, 0 },
+    { "pcrec_find_list_names",  pcrec_find_list_names, 0, NULL, 0 },
+    { "pcrec_find_list_name",   w10_name,              1, NULL, 0 },
+    { "pcrec_find_list_view canonical", w10_canon,     1, NULL, 0 },
+    { "pcrec_find_list_view decoded",   w10_decoded,   1, NULL, 0 },
+    { "pcrec_meas_list",        w10_meas,              1, NULL, 0 },
+    { "pcrec_meas_list of a file", w10_meas_set,       1, NULL, 2 },
+    { "pcrec_rxt_source_tsv",   w10_rxt,               0, NULL, 0 },
 };
 
-/* One trial: 0 NULL, diagnosed; 1 the whole text; 2 a SHORT or different
- * text; 3 NULL with no message; 100+sig killed; -1 anomaly. */
-static int w10_trial(const W10Row *r, long long n, const char *want)
+/* The entries that allocate nothing, so have nothing to fail: each is called
+ * with every allocation failing, and must make none. */
+static void w10_defaults(void) { pcrec_options o; pcrec_default_options(&o); }
+static void w10_free(void)
+{
+    pcrec_output out = { 0 };
+    pcrec_output_free(&out);
+}
+static const struct { const char *entry; void (*fn)(void); } w10_none[] = {
+    { "pcrec_default_options", w10_defaults },
+    { "pcrec_output_free",     w10_free },
+};
+
+/* A file of this tree, from this file's own path. */
+static void tree_path(char *buf, size_t size, const char *rel)
+{
+    const char *me = __FILE__, *base = strrchr(me, '/');
+    snprintf(buf, size, "%.*s/../../%s", base ? (int)(base - me) : 1, base ? me : ".", rel);
+}
+
+/* Every function lib/pcrec.h declares is driven by a row above: a name
+ * followed by a parenthesis, outside comments and preprocessor lines. A new
+ * entry has to be given a row before this passes again. */
+static void public_entries(void)
+{
+    enum { MIN_ENTRIES = 5 };
+    char path[600], prev = '\n';
+    static char text[1 << 20];
+    tree_path(path, sizeof path, "lib/pcrec.h");
+    FILE *f = fopen(path, "r");
+    const size_t n = f ? fread(text, 1, sizeof text - 1, f) : 0;
+    if (f) fclose(f);
+    if (!n || n == sizeof text - 1) { bad("public entries: cannot read %s whole", path); return; }
+    text[n] = 0;
+    int seen = 0, undriven = 0;
+    for (const char *p = text; *p; ) {
+        if (!strncmp(p, "/*", 2)) {
+            const char *e = strstr(p + 2, "*/");
+            if (!e) break;
+            p = e + 2;
+        } else if (!strncmp(p, "//", 2) || (*p == '#' && prev == '\n')) {
+            while (*p && *p != '\n') p += p[0] == '\\' && p[1] ? 2 : 1;
+        } else if (isalpha((unsigned char)*p) || *p == '_') {
+            const char *s = p;
+            while (isalnum((unsigned char)*p) || *p == '_') p++;
+            const size_t len = (size_t)(p - s);
+            prev = 'a';
+            const char *q = p;
+            while (isspace((unsigned char)*q)) q++;
+            if (*q != '(' || strncmp(s, "pcrec_", 6)) continue;
+            int hit = 0;
+            for (size_t i = 0; i < sizeof w10_rows / sizeof w10_rows[0]; i++)
+                hit |= w10_rows[i].entry && strlen(w10_rows[i].entry) == len && !strncmp(w10_rows[i].entry, s, len);
+            for (size_t i = 0; i < sizeof w10_none / sizeof w10_none[0]; i++)
+                hit |= strlen(w10_none[i].entry) == len && !strncmp(w10_none[i].entry, s, len);
+            seen++;
+            if (hit) continue;
+            undriven++;
+            bad("public entries: lib/pcrec.h declares %.*s and no W10 row drives it through failing allocations", (int)len, s);
+        } else {
+            if (!isblank((unsigned char)*p)) prev = *p;
+            p++;
+        }
+    }
+    if (seen < MIN_ENTRIES)
+        bad("public entries: only %d function(s) found in lib/pcrec.h (floor %d): the reading is broken", seen, MIN_ENTRIES);
+    else if (!undriven)
+        ok("public entries: each of the %d functions lib/pcrec.h declares is driven through failing allocations", seen);
+    for (size_t i = 0; i < sizeof w10_none / sizeof w10_none[0]; i++) {
+        fail_at = 1; sustained = 1; call_n = 0;
+        w10_none[i].fn();
+        fail_at = 0; sustained = 0;
+        if (call_n) bad("public entries: %s allocates (%lld calls): give it a W10 row", w10_none[i].entry, call_n);
+    }
+}
+
+/* How a W10 trial fails its allocation. */
+typedef enum { W10_ONE, W10_REST, W10_ARENA, W10_FILE, W10_NMODES } W10Mode;
+static int w10_rest = 0;   /* the sustained sweep was asked for */
+static const char *const w10_mode[] = { "alone", "with every later one", "under a landing", "as a file call" };
+/* K234 what W10_FILE fails each file call with, in turn: errors that say
+ * nothing about whether the file is there. The refusal names the reason after
+ * the path; want of memory is one of them, and no fallback answers for it. */
+static const int w10_errnos[] = { EACCES, ELOOP, EIO, EMFILE, ENOMEM };
+enum { W10_NERRNO = sizeof w10_errnos / sizeof w10_errnos[0] };
+/* An arena sweep of more points than this is strided down to it. */
+#define W10_ARENA_TRIALS 500
+
+/* One trial: 0 NULL, diagnosed; 1 the whole text, the failure swallowed; 2 a SHORT or different
+ * text; 3 NULL with no message; 4 something left allocated or open; 5 the
+ * entry's next answer is another one; 7 NULL with a message that is not the
+ * allocation's; 8 the same from the kit's own heap (K222); 9 an arena
+ * allocation with no landing; 10 the whole text, by the fallback that
+ * file_call_fallbacks.tsv declares for the call; 11 NULL from such a call;
+ * 100+sig killed; -1 anomaly. */
+static pid_t w10_start(const W10Row *r, W10Mode mode, long long n, const char *want)
 {
     fflush(stdout);
     fflush(stderr);
@@ -1420,77 +1810,244 @@ static int w10_trial(const W10Row *r, long long n, const char *want)
     if (pid < 0) return -1;
     if (pid == 0) {
         memset(&w10_err, 0, sizeof w10_err);
-        fail_at = n; sustained = 0; call_n = 0; trace_on = 0;
+        fail_site[0] = 0;
+        fail_at = mode == W10_ARENA || mode == W10_FILE ? 0 : n;
+        file_n = 0;
+        file_fail_at = mode == W10_FILE ? 1 + (n - 1) / W10_NERRNO : 0;
+        file_errno = w10_errnos[(n - 1) % W10_NERRNO];
+        const int fallback = mode == W10_FILE && file_errno != ENOMEM && file_row[file_fail_at];
+        char why[128];
+        snprintf(why, sizeof why, "%s%s", mode == W10_FILE ? ": cannot be read: " : "",
+                 mode == W10_FILE && file_errno != ENOMEM ? strerror(file_errno) : "out of memory");
+        arena_fail_at = mode == W10_ARENA ? n : 0;
+        land_only = 1; arena_n = 0;
+        sustained = mode == W10_REST; call_n = 0; trace_on = 0;
         char *t = r->fn();
-        fail_at = 0;
-        _exit(t ? (strcmp(t, want) ? 2 : 1) : r->has_err && !w10_err.msg[0] ? 3 : 0);
+        fail_at = arena_fail_at = file_fail_at = 0; sustained = 0;
+        int code = 0;
+        if (t) code = strcmp(t, want) ? 2 : fallback ? 10 : 1;
+        else if (fallback) code = 11;
+        else if (r->has_err && !w10_err.msg[0]) code = 3;
+        else if (r->has_err && !strstr(w10_err.msg, why))
+            code = kit_nomem(fail_site, w10_err.msg) ? 8 : 7;
+        pcrec_inject_free_at(t, __FILE__, __LINE__);
+        if (code == 7 || code == 11) fprintf(stderr, "  TEXT W10 %s N=%lld: %s\n", r->name, n, w10_err.msg);
+        if (code == 0 || code == 8 || code == 10) {
+            const int as_was = code;
+            if (left_behind()) {
+                code = 4;
+                for (size_t h = 0; h < LIVE_CAP; h++)
+                    if (live_tab[h].p)
+                        fprintf(stderr, "  LIVE W10 %s N=%lld: from %s:%d\n", r->name, n, live_tab[h].file, live_tab[h].line);
+            } else {
+                char *again = r->fn();
+                code = again && !strcmp(again, want) ? as_was : 5;
+            }
+        }
+        _exit(code);
     }
+    return pid;
+}
+static int w10_end(pid_t pid)
+{
     int status;
+    if (pid < 0) return -1;
     waitpid(pid, &status, 0);
     if (WIFSIGNALED(status)) return 100 + WTERMSIG(status);
     return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
-static void w10_run(void)
+static const char *w10_said(int code)
 {
-    /* the `.rxt` listing's source, parsed outside the failing window */
-    const char *td = getenv("TMPDIR");
-    char path[512];
-    snprintf(path, sizeof path, "%s/alloc_check.XXXXXX", td && *td ? td : "/var/tmp");
-    int fd = mkstemp(path);
-    static const char src[] = "pattern a\nm \"a\" 0 1\n";
-    if (fd < 0 || write(fd, src, sizeof src - 1) != (ssize_t)(sizeof src - 1)) {
-        bad("W10: cannot write the .rxt fixture %s", path);
+    return code >= 100 ? "KILLED THE PROCESS BY SIGNAL"
+         : code == 1 ? "answered whole as if nothing had failed"
+         : code == 2 ? "returned a SHORT or different text as if whole"
+         : code == 3 ? "returned NULL with no message"
+         : code == 4 ? "left a block allocated or a file open"
+         : code == 5 ? "answered differently when asked again"
+         : code == 7 ? "returned NULL with a message that does not name the reason"
+         : code == 11 ? "refused, where file_call_fallbacks.tsv has an answer for the call"
+         : code == 9 ? "allocated from an arena with no landing" : "had a wait() anomaly";
+}
+
+static void w10_sweep(const W10Row *r)
+{
+    memset(&w10_err, 0, sizeof w10_err);
+    fail_at = arena_fail_at = 0; sustained = 0; call_n = 0; trace_on = 1;
+    land_only = 1; arena_n = 0; file_n = file_fail_at = 0; file_trace = 1;
+    char *want = r->fn();
+    trace_on = file_trace = 0;
+    const long long k = call_n, ka = arena_n, kf = file_n * W10_NERRNO;
+    if (!want || k < 1 || k > TRACE_CAP) {
+        bad("W10 %s: the unfailed run gave %s in %lld allocations (trace holds %d): %s", r->name,
+            want ? "a text" : "NULL", k, TRACE_CAP, w10_err.msg);
+        pcrec_inject_free_at(want, __FILE__, __LINE__);
         return;
     }
-    close(fd);
-    w10_src = pcrec_rxt_source_parse(path, &w10_err);
-    unlink(path);
-    if (!w10_src) { bad("W10: the .rxt fixture did not parse: %s", w10_err.msg); return; }
-    if (w10_fixtures() != 0) { bad("W10: cannot write the analysis fixtures under %s", w10_dir); return; }
-    for (size_t i = 0; i < sizeof w10_rows / sizeof w10_rows[0]; i++) {
-        const W10Row *r = &w10_rows[i];
-        memset(&w10_err, 0, sizeof w10_err);
-        fail_at = 0; sustained = 0; call_n = 0; trace_on = 1;
-        char *want = r->fn();
-        trace_on = 0;
-        const long long k = call_n;
-        if (!want || k < 1 || k > TRACE_CAP) {
-            bad("W10 %s: the unfailed run gave %s in %lld allocations (trace holds %d): %s", r->name,
-                want ? "a text" : "NULL", k, TRACE_CAP, w10_err.msg);
-            free(want);
-            continue;
-        }
-        long long diag = 0, whole = 0, arena = 0, wrong = 0;
-        for (long long n = 1; n <= k; n++) {
-            const int code = w10_trial(r, n, want);
+    const long long nf = kf / W10_NERRNO;
+    if (nf < r->files || nf > FILE_CAP || (nf && !r->files))
+        bad("W10 %s: the row makes %lld file calls and its figure is %d (0: none; else at least, and at most %d)", r->name, nf, r->files, FILE_CAP);
+    live_reset();
+    long long diag = 0, kit = 0, wrong = 0, trials = 0, fell = 0;
+    for (int m = 0; m < W10_NMODES; m++) {
+        if (m == W10_REST && !w10_rest) continue;
+        const long long top = m == W10_ARENA ? ka : m == W10_FILE ? kf : k;
+        const long long step = m == W10_ARENA ? 1 + top / W10_ARENA_TRIALS : 1;
+        const long long count = (top + step - 1) / step;
+        pid_t run[JOBS_MAX];
+        long long started = 0;
+        for (long long i = 0; i < count; i++) {
+            const long long n = 1 + i * step;
+            for (; started < count && started < i + jobs; started++)
+                run[started % jobs] = w10_start(r, (W10Mode)m, 1 + started * step, want);
+            const int code = w10_end(run[i % jobs]);
+            trials++;
             if (code == 0) diag++;
-            else if (code == 1) whole++;
-            else if (code == 100 + SIGABRT && r->arena && strstr(tr_file[n - 1], "core/arena.c")) arena++;
+            else if (code == 8) kit++;
+            else if (code == 10) { fell++; fallbacks[file_row[1 + (n - 1) / W10_NERRNO] - 1].met++; }
+            else if (wrong++ < 8)
+                bad("W10 %s: allocation %lld of %lld (%s:%d) failed %s and the entry %s (code %d)", r->name, n, top,
+                    m == W10_ARENA ? "arena" : m == W10_FILE ? strerror(w10_errnos[(n - 1) % W10_NERRNO]) : tr_file[n - 1],
+                    m == W10_ARENA || m == W10_FILE ? 0 : tr_line[n - 1],
+                    w10_mode[m], w10_said(code), code);
+        }
+    }
+    pcrec_inject_free_at(want, __FILE__, __LINE__);
+    if (!diag)
+        bad("W10 %s: none of %lld trials was a diagnosed failure -- the sweep reached no buffer (K35)", r->name, trials);
+    else if (wrong)
+        bad("W10 %s: %lld of %lld trials misbehaved", r->name, wrong, trials);
+    else
+        ok("W10 %s: %lld allocations (%lld more under a landing, %lld file calls by %d errors) failed in %lld trials: %lld diagnosed, %lld answered whole by a declared fallback and no other, 0 killed, nothing left behind",
+           r->name, k, ka, nf, W10_NERRNO, trials, diag, fell);
+    if (kit) printf("NOTE: W10 %s: %lld trials failed in the memfn kit's window ask and read \"internal error\" (K222)\n", r->name, kit);
+}
+
+/* W11's library row: the source is read first, so that the limit is met where
+ * the library is, in the search's first directory. */
+static RxtSource *w11_src;
+static char w11_lib_path[500];
+static void w11_parse(void)
+{
+    snprintf(w11_lib_path, sizeof w11_lib_path, "%s/dd.rxt", w10_sub[0]);
+    w11_src = pcrec_rxt_source_parse(w10_search_path, &w10_err, NULL);
+}
+static char *w11_found(void) { return w10_build_src(w11_src, w10_libdirs, 2); }
+
+/* K234 A PROCESS AT ITS DESCRIPTOR LIMIT, met for real: the limit from 3 (none
+ * free) up, until the entry answers. Every answer is the right file's text or a
+ * refusal that names the file (`path`) and the limit; the search that a later directory, or the
+ * built-in store, could answer is where another file's text would show. */
+static void w11_run(void)
+{
+    enum { LIMITS = 16 };   /* the entry holds one file at a time */
+    static const struct { const char *name; char *(*fn)(void); const char *path; void (*before)(void); } rows[] = {
+        { "an analysis file that shadows a built-in one", w10_compile_shadow, w10_sub[2], NULL },
+        { "a library that two directories hold", w11_found, w11_lib_path, w11_parse },
+        { "a measurement set file", w10_compile_set, w10_set_path, NULL },
+        { "a file operand's build", w10_build, w10_entry_path, NULL },
+    };
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; i++) {
+        int refused = 0, answered = 0, wrong = 0;
+        if (rows[i].before) rows[i].before();
+        char *want = rows[i].fn();
+        /* the refusal, from the path's end (a long path is cut at its front) */
+        char said[200];
+        const size_t np = strlen(rows[i].path);
+        snprintf(said, sizeof said, "%s: cannot be read: %s", rows[i].path + (np > 100 ? np - 100 : 0), strerror(EMFILE));
+        if (!want) { bad("W11 %s: the unlimited run gave no text: %s", rows[i].name, w10_err.msg); continue; }
+        for (int lim = 3; lim < LIMITS && !answered && !wrong; lim++) {
+            fflush(stdout);
+            fflush(stderr);
+            const pid_t pid = fork();
+            if (pid == 0) {
+                struct rlimit rl = { (rlim_t)lim, (rlim_t)lim };
+                memset(&w10_err, 0, sizeof w10_err);
+                if (rows[i].before) rows[i].before();
+                if (setrlimit(RLIMIT_NOFILE, &rl) != 0) _exit(3);
+                const char *t = rows[i].fn();
+                if (t) _exit(strcmp(t, want) ? 2 : 0);
+                fprintf(stderr, "  TEXT W11 %s, limit %d: %s\n", rows[i].name, lim, w10_err.msg);
+                _exit(strstr(w10_err.msg, said) ? 1 : 4);
+            }
+            const int code = w10_end(pid);
+            if (code == 0) answered = 1;
+            else if (code == 1) refused++;
             else {
-                wrong++;
-                bad("W10 %s: allocation %lld of %lld (%s:%d) failed and the listing %s (code %d)", r->name,
-                    n, k, tr_file[n - 1], tr_line[n - 1],
-                    code >= 100 ? "KILLED THE PROCESS BY SIGNAL"
-                  : code == 2 ? "returned a SHORT text as if whole"
-                  : code == 3 ? "returned NULL with no message" : "had a wait() anomaly", code);
+                wrong = 1;
+                bad("W11 %s: with %d descriptors the entry %s (code %d)", rows[i].name, lim,
+                    code == 2 ? "returned ANOTHER file's text" : code == 4 ? "refused without naming the file and the reason"
+                                                               : "had an anomaly", code);
             }
         }
-        free(want);
-        if (r->arena && !arena)
-            bad("W10 %s: no trial reached a detached arena's abort -- drop the row's `arena` mark", r->name);
-        else if (!diag)
-            bad("W10 %s: none of %lld trials was a diagnosed failure -- the sweep reached no buffer (K35)", r->name, k);
-        else if (!wrong)
-            ok("W10 %s: %lld allocations failed in turn: %lld diagnosed, %lld answered whole%s", r->name, k,
-               diag, whole, arena ? "" : ", 0 killed");
-        if (arena)
-            printf("NOTE: W10 %s: %lld of %lld trials still ABORT in a detached arena (core/arena.c, no compile to diagnose through)\n",
-                   r->name, arena, k);
+        pcrec_inject_free_at(want, __FILE__, __LINE__);
+        if (wrong) continue;
+        if (!refused || !answered)
+            bad("W11 %s: %d limits refused and %d answered: the row no longer meets the limit (K35)", rows[i].name, refused, answered);
+        else
+            ok("W11 %s: refused by name at %d descriptor limits, then the same text", rows[i].name, refused);
     }
+}
+
+/* A measurement set file: the first the store's own index lists. */
+static int w10_first_set(void)
+{
+    char index[600], line[400], id[64], rev[16], rel[120];
+    int got = 0;
+    tree_path(index, sizeof index, "measure_store/index.tsv");
+    FILE *f = fopen(index, "r");
+    while (f && !got && fgets(line, sizeof line, f))
+        got = line[0] != '#' && sscanf(line, "%63[^\t]\t%15[^\t]", id, rev) == 2;
+    if (f) fclose(f);
+    if (!got) return -1;
+    snprintf(rel, sizeof rel, "measure_store/%s/%s/set.tsv", id, rev);
+    tree_path(w10_set_path, sizeof w10_set_path, rel);
+    return 0;
+}
+
+/* The rows of file_call_fallbacks.tsv, into `fallbacks`. */
+static int read_fallbacks(void)
+{
+    char path[600], line[600];
+    tree_path(path, sizeof path, "tests/core/file_call_fallbacks.tsv");
+    FILE *f = fopen(path, "r");
+    if (!f) return -1;
+    while (fgets(line, sizeof line, f)) {
+        if (line[0] == '#') continue;
+        if (nfallbacks == (int)(sizeof fallbacks / sizeof fallbacks[0]) ||
+            sscanf(line, "%95[^\t]\t%63[^\t]\t", fallbacks[nfallbacks].file, fallbacks[nfallbacks].func) != 2) {
+            fclose(f);
+            return -1;
+        }
+        nfallbacks++;
+    }
+    fclose(f);
+    return 0;
+}
+
+static void w10_run(void)
+{
+    if (read_fallbacks() != 0) { bad("W10: cannot read tests/core/file_call_fallbacks.tsv"); return; }
+    if (w10_fixtures() != 0) { bad("W10: cannot write the fixtures under %s", w10_dir); return; }
+    if (w10_first_set() != 0) { bad("W10: measure_store/index.tsv lists no set"); return; }
+    /* the `.rxt` listing's source, parsed outside the failing window */
+    w10_src = pcrec_rxt_source_parse(w10_entry_path, &w10_err, NULL);
+    if (!w10_src) { bad("W10: the .rxt fixture did not parse: %s", w10_err.msg); return; }
+    public_entries();
+    for (size_t i = 0; i < sizeof w10_rows / sizeof w10_rows[0]; i++) w10_sweep(&w10_rows[i]);
+    for (int i = 0; i < nfallbacks; i++)
+        if (!fallbacks[i].met)
+            bad("W10: %s of %s is in file_call_fallbacks.tsv and no trial meets it", fallbacks[i].func, fallbacks[i].file);
+    w11_run();
+    land_only = 0;
     pcrec_rxt_source_free(w10_src);
-    unlink(w10_bundle_path);
-    unlink(w10_target_path);
+    for (size_t i = 0; i < W10_NFILES; i++) {
+        char path[480];
+        snprintf(path, sizeof path, "%s/%s", w10_dir, w10_files[i].file);
+        unlink(path);
+    }
+    unlink(w10_shadow_path);
+    for (size_t i = 0; i < W10_NSUB; i++) rmdir(w10_sub[i]);
     rmdir(w10_dir);
 }
 
@@ -1536,7 +2093,7 @@ static int w7_plant(pcrec_error *err)
  * is half the population measured after F6 (528, from `ALLOC_ARGS=--w7-only make alloc`, lane f2f6; 535 at R-1,
  * lane arenabuild2, when the hand-kept `uprops_produce` window was in it; D110). */
 #define W7_ROWS \
-    { "W7/W3 (unicode-props/utf8)", "\\p{L}", PCREC_ENC_UTF8, 1, 0, 264, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL }, \
+    { "W7/W3 (unicode-props/utf8)", "\\p{L}", PCREC_ENC_UTF8, 1, 0, 264, NULL, 0, 0, 0, 0, NULL }, \
 
 
 #define W9_NEST "(((((((ab|c){7}){7}){7}){7}){7}){7}){7}"
@@ -1546,7 +2103,9 @@ static int w7_plant(pcrec_error *err)
  * W9_POINTS points spread over a compile: the one with the probe, and the
  * default one, whose unroll ladder drops a trial that is refused. Each must
  * return -1 and that text; a "too large" or a shipped artifact is a landing
- * or a trial catch that took it for a verdict on the pattern. The unplanted
+ * or a trial catch that took it for a verdict on the pattern. The planted text
+ * names an identifier by the prefix placeholder, and the answer must hold the
+ * caller's prefix there (K240's other half). The unplanted
  * compile's own count of attempts is the reach control: the points must span
  * more than one (the first alone hides nothing). */
 enum { W9_POINTS = 60 };
@@ -1565,6 +2124,7 @@ static void w9_internal_run(void)
             pcrec_default_options(&o);
             o.engine = PCREC_ENGINE_VM;
             o.unroll_k = rows[r].unroll_k;
+            o.prefix = "myfn";
             pcrec_output out;
             pcrec_error err;
             memset(&out, 0, sizeof out);
@@ -1585,7 +2145,8 @@ static void w9_internal_run(void)
                 continue;
             }
             asked++;
-            if (rc == -1 && !strncmp(err.msg, "internal error: planted", 23)) continue;
+            static const char want[] = "internal error: planted in myfn_match at ";
+            if (rc == -1 && !strncmp(err.msg, want, sizeof want - 1)) continue;
             if (!wrong++) { first = at; snprintf(msg, sizeof msg, "%s", rc == 0 ? "(it compiled)" : err.msg); }
         }
         if (!asked) continue;
@@ -1677,11 +2238,16 @@ int main(int argc, char **argv)
         }
     }
 
+    const char *procs = getenv("PROCS");
+    const long want_jobs = procs && *procs ? atol(procs) : sysconf(_SC_NPROCESSORS_ONLN);
+    jobs = want_jobs < 1 ? 1 : want_jobs > JOBS_MAX ? JOBS_MAX : (int)want_jobs;
+
     /* every statement after the witness loops that judges the WHOLE run (the
      * K60 table, W5) is gated by this one
      * predicate: --w7-only runs one witness and cannot judge the whole run
      * (r105 CHECKS-5). */
     const int whole_run = !w7_only;
+    w10_rest = do_sustained || w5_only;
     if (w5_only) {
         w5_run();
         w10_run();
@@ -1703,7 +2269,7 @@ int main(int argc, char **argv)
          * [D110] `min_total` IS A FLOOR: 28 (half of 57, measured
          * 2026-09-18). See the struct comment for the ruling. */
         { "W1 (DFA)",              "[a-z]+",     PCREC_ENC_BYTE, 0, 0,
-          28, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL },
+          28, NULL, 0, 0, 0, 0, NULL },
         /* W2 forces --engine=vm: [a-z]{2,10} is capture-free and AUTO
          * selection routes it to the DFA by default (measured -- see
          * docs/dev/lanes/waveu_report.md), which never reaches
@@ -1713,10 +2279,10 @@ int main(int argc, char **argv)
          *
          * [D110] `min_total` floor: 5 (half of 11). */
         { "W2 (VM cursor rung)",   "[a-z]{2,10}", PCREC_ENC_BYTE, 0, PCREC_ENGINE_VM,
-          5, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL },
+          5, NULL, 0, 0, 0, 0, NULL },
         /* [D110] `min_total` floor: 151 (half of 303). */
         { "W3 (unicode-props/utf8)", "\\p{L}",   PCREC_ENC_UTF8, 1, 0,
-          151, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL },
+          151, NULL, 0, 0, 0, 0, NULL },
         /* [K60MEAS] W4 — THE SIZE-TERM LADDER, added because K60 names the
          * ladder's blanket "this K is out" catch as a mechanism and NONE of
          * W1-W3 enters the ladder at all (W1/W3 are DFA-engine artifacts,
@@ -1735,7 +2301,7 @@ int main(int argc, char **argv)
          * pinned 108 while that fix was in flight; the pin going stale-low
          * the moment it landed is the ratchet working as designed, and
          * zero is what it re-pins to. Every witness in this table now pins
-         * zero absorbed, so `absorbed_why` is NULL on all four and any
+         * zero absorbed (since K228 with no field to say otherwise), so any
          * absorption anywhere is a regression.
          *
          * [REVW.2] 2026-09-18 (manager, at the w2b merge): POPULATION MOVED
@@ -1748,81 +2314,26 @@ int main(int argc, char **argv)
          * shift above is exactly the ordinary refactor churn a floor is
          * built to absorb without re-pinning, and the actual hazard (K35)
          * is a population falling toward zero, which 81 still catches with
-         * wide margin. `expect_absorbed_*` stays exact at 0 -- see the
-         * struct comment. */
+         * wide margin. */
         { "W4 (size-term ladder)",
           "((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,8}(){2,3}){1,2}){2,3}",
           PCREC_ENC_BYTE, 0, 0,
-          81, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL },
+          81, NULL, 0, 0, 0, 0, NULL },
         /* [K155] W6 — THE COMPOUND WALK (review r96 GENFORM-1/CHECK-5): a
          * floor arm beside an end-pinned arm admits the `split` compound
          * row, so nested part compiles run and hand their heap `c_src` to
-         * the arena (an arena hold, `pcrec_arena_hold`, compound.c). W1-W5 never run the
-         * walk. Measured 2026-11-24: BASE (before K155's fix) strands a
-         * part's c_src on 10 diagnosed refusals; with the fix 0 new.
-         *
-         * THE ABSORPTION PIN IS BY DESIGN, not a filed defect: a part that
-         * refuses ends the compound row and the compile falls back to the
-         * plain artifact (compound.c: "Nothing here refuses the compile"),
-         * so single-shot failures inside a part's compile succeed (1080 of
-         * 1141 at [DFA-MIN-FAST] B2, lane minbuild, 2026-12-01: minimization's
-         * scope now holds the partition primitive's tables, 14 heap entries
-         * per call where Moore had 5 plus a freed key list, so every
-         * minimize call in a part compile adds absorbed points and every one
-         * in the outer compile adds diagnosed ones; re-pinned UP from 1016 of
-         * 1061 at [ARENA-SCOPES] F4, `make alloc`, lane f4, re-pinned UP from
-         * 1014 of 1057: per part, +1 hold record (an outer-point failure,
-         * diagnosed) and +1 heap forms copy made through the PART's own
-         * channel ([K163]: its failure refuses the part, absorbed by the
-         * fallback, where before it was an outer-arena copy); at F3, from 1010 of 1045 (F1): the
-         * S11 `splice_mark`'s scope records (a MARK and a STRBUF, two heap
-         * calls) are new in each of the two part compiles (S12 is skipped
-         * there and S10 returns before its open), absorbed by the same fallback; `make alloc`, lane f3;
-         * F1 re-pinned UP from 982 of 1008; lane arenabuild2's R-3 array read
-         * 984 of 1011 and was reverted, lane arenabuild3's R-5); under
-         * sustained failure the fallback fails too (0). The
-         * pin is exact (D110); allocation-shape churn on the compound path
-         * re-pins it. `min_total` floor: 504 (half of 1008, kept).
-         *
-         * [K178] re-pinned UP 1080 -> 1100 (of 1166; sustained still 0 of 1166,
-         * every outer-point failure still diagnosed): the never-match proof now
-         * reads the REACHABLE states of each part's machine, a walk that
-         * allocates inside every part compile, so those points join the
-         * absorbed ones (the part refuses, the plain-artifact fallback
-         * answers). Lane k178fix3, from the K178 land-ready tip's log.
-         *
-         * [ENG-TDFA] U3 re-pinned UP 1100 -> 1136 (of 1220, BASE 1166;
-         * sustained still 0): the `group_offsets` fact is sealed at E1 and
-         * re-derived at E2 in every compile, a scoped walk (its memo,
-         * occurrence and flag tables) that allocates inside every part
-         * compile, so those points join the absorbed ones by the same
-         * fallback. +54 over BASE: 36 absorbed (2 parts x E1+E2 x 9), 18
-         * diagnosed. U3 as first built read 1260 / 1160 (+94: 60 absorbed,
-         * 2 x 2 x 15, and 34 diagnosed) with TWO scope heap arrays per
-         * sequence spine; review r240 F6 moved the spine scratch to the
-         * compile's arena (lane tdfau3fix). The other rows' populations,
-         * BASE (a244b66ae) -> U3 first built -> now, none absorbing (floors,
-         * D110): W1 2605 -> 2623 -> 2623; W2 31 -> 49 -> 49; W3 2729 -> 4063
-         * -> 2748 (the spine pairs were 1,316 of W3's points, `\p{L}`'s
-         * lowered utf8 tree); W4 457 -> 639 -> 583; W5's loop calls 411 ->
-         * 429 -> 429. `make test-alloc`, 2026-12-15.
-         *
-         * [K203] re-pinned UP 1136 -> 1139 (of 1226, BASE 1220; sustained
-         * still 0): the alternation merge opens a scope for its class
-         * records, which adds 6 heap calls here, 3 absorbed by the same
-         * fallback and 3 diagnosed. Lane eqclass, 2026-12-22. Re-taken
-         * by lane eqclassfix with the records in a tree and no bucket table:
-         * the same, since the table too lived in the scope's one block. */
+         * the arena (an arena hold, `pcrec_arena_hold`, compound.c). W1-W5
+         * never run the walk. Until K228 the walk took a part that ran out of
+         * memory for one that refused the pattern: 1,139 of 1,226 single
+         * failures shipped the plain artifact. Floor: half of 1008. */
         { "W6 (compound split)",   "^abc|x+$",   PCREC_ENC_BYTE, 0, 0,
-          504, 1139, 0,
-          "the compound row's by-design fallback: a refused part compile "
-          "leaves the plain artifact (compound.c)", NULL, 0, 0, 0, 0, NULL },
+          504, NULL, 0, 0, 0, 0, NULL },
         /* r304 UNROLL-1, W9: THE PROBE. The caller chose `K`, so after the
          * size refusal one more attempt runs at `K` = 1 only to learn whether
          * to name the option. Its landing answered first, and 55 of the 78
          * allocations read "pattern too large". Floor: half of 78. */
         { "W9 (the probe at K=1)", W9_NEST, PCREC_ENC_BYTE, 0, PCREC_ENGINE_VM,
-          39, 0, 0, NULL, NULL, 0, 0, 0, 8, "try --unroll=1" },
+          39, NULL, 0, 0, 0, 8, "try --unroll=1" },
     };
     const size_t nw = sizeof witnesses / sizeof witnesses[0];
 
@@ -1838,9 +2349,9 @@ int main(int argc, char **argv)
          * optional rows) is docs/testing.md "The setjmp-memory gate". */
         static const Witness w8[] = {
             { "W8a (optional decline, checker-free, state cap)", "[ab]*a[ab]{12}c",
-              PCREC_ENC_BYTE, 0, 0, 10, 0, 0, NULL, NULL, 0, 0, 1, 0, NULL },
+              PCREC_ENC_BYTE, 0, 0, 10, NULL, 0, 0, 1, 0, NULL },
             { "W8b (optional decline, product, K7 mid-closure)", "",
-              PCREC_ENC_BYTE, 0, 0, 47, 0, 0, NULL, w8_product_run, 0, 0, 1, 0, NULL },
+              PCREC_ENC_BYTE, 0, 0, 47, w8_product_run, 0, 0, 1, 0, NULL },
         };
         for (size_t i = 0; i < sizeof w8 / sizeof w8[0]; i++) {
             Tally t;
@@ -1870,7 +2381,7 @@ int main(int argc, char **argv)
     {
         static const Witness w7[] = {
             { "W7 control (planted hand-kept strand)", "", PCREC_ENC_BYTE, 0, 0,
-              1, 0, 0, NULL, w7_plant, 1, 0, 0, 0, NULL },
+              1, w7_plant, 1, 0, 0, 0, NULL },
             W7_ROWS
             /* [K163] F4: W7's LENT window over W6's compound walk. On the
              * pre-F4 tree (C0(d), lane arenabuild) its points were the
@@ -1882,7 +2393,7 @@ int main(int argc, char **argv)
              * this row never sweeps there; S3654 (the copy back AND the
              * refusal neutered) makes it sweep, and it FAILS (r110 B2). */
             { "W7/W6 lent window (compound split)", "^abc|x+$", PCREC_ENC_BYTE, 0, 0,
-              0, 0, 0, NULL, NULL, 0, 1, 0, 0, NULL },
+              0, NULL, 0, 1, 0, 0, NULL },
         };
         arena_mode = 1;
         for (size_t i = 0; i < sizeof w7 / sizeof w7[0]; i++) {

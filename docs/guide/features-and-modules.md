@@ -21,8 +21,9 @@ stands alone:
 - `std1` — a small, frozen default set (this is what a bare `pcrec`
   invocation with no `--features` flag uses).
 - `all` — every module except the ones you must ask for by name:
-  `bool-ops` (`--features all,bool-ops`; provisional: `A&B` and `A&~B`
-  keep the text `A` matches only where `B` does, or does not, match it too) and embedded code (`--allow-code`).
+  `bool-ops` (`--features all,bool-ops`; see
+  [two conditions on one piece of text](matching-two-conditions.md)) and
+  embedded code (`--allow-code`).
 - `none` — base grammar only.
 
 If a pattern needs a module you haven't enabled, pcrec refuses with

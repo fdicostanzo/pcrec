@@ -32,3 +32,7 @@ Read by the coordinator before re-running evidence or briefing. SKILL.md section
 - **SD-25** A subject that is a timing harness or writes measurement sets: HARN-4 to HARN-6.
 - **SD-26** Count the classes, regimes and arms in each evidence LOG against those in the document's table; one the document leaves out is a finding.
 - **SD-27** The subject proposes a table row but its evidence comes from a flag or another stand-in: build the row from the text at setup and compare the two over the corpus in every setting before briefing.
+- **SD-28** Before briefing, grep decisions.md and docs/design for an earlier ruling on the same piece (r321 F10: the owner had dropped it).
+- **SD-29** When the design quotes figures of a PROTOTYPE, one lens lists every rule where the prototype's code differs from the design's text (r330: that gap gave several of the findings).
+- **SD-30** An evidence re-run that does a different COUNT of work than the committed file is stale evidence, even when the conclusion agrees (r330).
+- **SD-31** On a re-check, list the trial patch's hunks; one lens maps each hunk to a row of the design's site table (r337: r330's F13 came back as G13).

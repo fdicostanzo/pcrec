@@ -62,6 +62,8 @@ Option sets, selection, cost
 - `option_sets.md` — [OPT-SETS] named bundles of options (rev 2 applies panel r1); `option_sets_measurements/` — its cross-source probes.
 - `sel_cost.md` — [SEL-COST] step 1 / [SEL-SIZE] (refuted); admission rule for compile-time selection terms; `sel_cost/` — census and drivers.
 - `opt_dial_inventory.md` — [OPT-DIAL] step 0 inventory; `opt_dial_design.md` — [OPT-DIAL] step 1 design (paneled r60).
+- `search_reread.md` — STUDY (2026-12-23): searches that read the same text again (K195, K199, K201, K202): reach, cures, the scan memory; evidence `docs/dev/lanes/reread_evidence/`.
+- `caret_scan_arch.md` — [ENG-ABS-CARET] (D228) architecture note: `^` on some branches takes the ordinary scan (ACCEPTED 2026-12-23, rev 3); evidence `docs/dev/lanes/caretarch_evidence/`, `caretarch2_evidence/`, `caretarch3_evidence/`.
 - `regime_tables.md` — search-form selection by regime (draft rev 0).
 - `prior_cost_unify.md` — [PRIOR-COST-UNIFY] one priced scan decision; `prior_cost_unify/` — instruments.
 - `measure_sets.md` — [MEASURE-SET] measurement-set format/store/loading (rev 3); store lives in `measure_store/`.
@@ -106,6 +108,7 @@ Modules (design notes with `*_measurements/` siblings)
 - `data_plan.md` — [DATA-PLAN] large data paid only where used, shared where repeated: pcrec's own UCD tables (A) and Unicode data in matchers (B) (PROPOSED); `data_plan/` — its instruments.
 - `uprop_more.md` — [UPROP-MORE] `\p{}` binary properties + Bidi_Class (PCRE2 catch-up) and Block/Age (extension) design (PROPOSED).
 - `utf8_design.md` + `utf8_measurements/` + `utf8_d27_extract.md` ([M5.0]); `ucp_design.md` + `ucp_measurements/` ([UCP]); `utf_valid_design.md` + `utf_valid_evidence/` ([UTF-VALID], D133); `encoding_data_layout.md`.
+- `wide_class_arch.md` — [WIDE-CLASS-STEP] (D227) architecture note: large non-ASCII classes on the character-stepped DFA (DRAFT).
 - `definitions_table.md` — [DD-11]; `dd13_format/` — [DD-13] file format; `findings/` — [FINDINGS] (D83); `patfacts/` — [PATFACTS] (D120); `oracle_interface.md` — oracle interface/answer store.
 - `variables_and_replace/` — variables and replace design notes; its CLAUDE.md lists the files.
 - `design_registry_selectors.md` — SR-9 selectors (superseded by R6); `registry_built_status_memo.md` — registry built-status memo.

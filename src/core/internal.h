@@ -384,6 +384,13 @@ typedef struct {
     const char *file;
 } PcrecCodeHeader;
 
+/* K228 WHY A FAILED COMPILE FAILED, where that is not the pattern's doing:
+ * memory ran out, or an invariant of ours did not hold (a kit call that ran
+ * out of memory reads as the second, and so does a file that could not be
+ * read: no part reads one today, K235). None is an answer about the pattern.
+ * `NOT`: it succeeded, or it refused the pattern or its options. */
+typedef enum { PCREC_BROKE_NOT, PCREC_BROKE_NOMEM, PCREC_BROKE_INTERNAL } PcrecBroke;
+
 typedef struct {
     const PcrecEntryReq *req;     /* NULL: the default request */
     /* PART MODE (compound.md §A.5): non-NULL renders the artifact as the part
@@ -465,6 +472,9 @@ typedef struct {
      * attempt's effective key set (the size-cap ladder's writes among
      * them), OR-ed into the part's own (map 1.3 item 4). Empty elsewhere. */
     PcrecXSet               xdeny;
+    /* K228 written with how this compile broke, for a caller that reads a
+     * refusal as an answer about the pattern (NULL: not asked). */
+    PcrecBroke             *broke;
 } PcrecEmitIn;
 
 /* ---- arena allocator (all AST/IR memory; freed wholesale) ---- */
@@ -477,11 +487,13 @@ typedef struct ABlock {
 
 /* [ARENA-SCOPES] an entry record of an arena's REGISTRY (arena.c). */
 typedef struct LEnt LEnt;
+typedef struct ArenaLand ArenaLand;   /* arena.c */
 
 /* Two kinds and a scope's child ([ARENA-SCOPES] D-10). A Ctx's own (`cx` set,
  * freed by its teardown). Ctx-bound and freed by hand (`DfaMemo.arena`: `.cx`
  * re-pointed per attempt, freed by `compile_driver`'s hand calls). Detached
- * (`cx` NULL, freed by its owner; a failure aborts). A scope's child (`child`
+ * (`cx` NULL, freed by its owner, and allocated from only inside a
+ * `pcrec_arena_run` over it: K226). A scope's child (`child`
  * set, an ARENA entry: freed at its scope's close, or by its parent's
  * teardown; no scope opens on it): clskit's and `uprops_produce`'s scratch.
  * `top`/`open`/`gen` are the registry (`pcrec_scope_open`), written and read
@@ -493,9 +505,35 @@ typedef struct {
     LEnt    *open;  /* the innermost open scope's MARK; NULL when none is open */
     uint64_t gen;   /* the last scope stamp issued on this arena (L1) */
     bool     child; /* a scope's child arena: no scope opens on it (L5) */
+    ArenaLand *land; /* the innermost `pcrec_arena_run` over it, or NULL */
+    /* WHY that run last came back false: ENOMEM and NULL for a failed
+     * allocation, else what `pcrec_arena_lose` was given. */
+    int         why;
+    const char *said;
 } Arena;
 
-void *pcrec_arena_alloc(Arena *a, size_t sz);   /* zeroed, 16-aligned */
+void *pcrec_arena_alloc(Arena *a, size_t sz);   /* zeroed, 16-aligned; never NULL */
+/* Runs `body(ud)` with a LANDING on `a`: true when it returned, false when an
+ * allocation on `a` failed inside it, with every scope opened since closed and
+ * `a` still the caller's to free. The owner of an arena no compile owns
+ * allocates from it only in here, and turns false into its own refusal
+ * (K226). A caller that holds something `a` does not own (a parsed source, a
+ * heap block) runs its allocations in here too, whoever owns `a`: on false it
+ * frees what it holds and passes the failure on with `pcrec_arena_nomem`.
+ * Whatever `body` holds that `a` does not is reachable from `ud`, or it leaks.
+ * `body` does not leave by any other jump, but for a refusal through the
+ * compile that owns `a`: its frame restores the landing (frame.c), and what
+ * the caller holds must then be the compile's. */
+bool  pcrec_arena_run(Arena *a, void (*body)(void *ud), void *ud);
+/* What a failed allocation on `a` does: to its innermost landing, else its
+ * compile's out-of-memory refusal. */
+void  pcrec_arena_nomem(const Arena *a) __attribute__((noreturn));
+/* The same exit for a failure that is not `a`'s own but that its user must
+ * not read as an answer: a file that could not be read for `why` (an
+ * `errno`). `said` names the file and the reason, or is NULL; the landing
+ * finds both in `a->why` and `a->said`, so a caller with one gives `a`'s own
+ * text. */
+void  pcrec_arena_lose(Arena *a, int why, const char *said) __attribute__((noreturn));
 /* Releases the registry (open scopes, their entries, the holds), then the
  * blocks: the arena's one teardown. */
 void  pcrec_arena_free(Arena *a);
@@ -1091,9 +1129,8 @@ void pcrec_sb_row(StrBuf *sb, const char *const *cells, size_t ncell);
  *
  * ON ALLOCATION FAILURE it routes through `pcrec_ctx_nomem` via the arena's own
  * `.cx`, exactly as `pcrec_arena_alloc` does (coding_guide.md §1.1: a library must
- * not `abort()` its caller). A DETACHED arena — one whose `.cx` is NULL —
- * aborts there, which is `pcrec_arena_alloc`'s own pre-existing behaviour and not a
- * property this adds.
+ * not `abort()` its caller), or to the arena's landing where it has one
+ * (`pcrec_arena_run`).
  *
  * D108, and it is why the parameter is an `Arena *` and not a `Vm *`, a
  * `Ctx *` or a `Job *`: DATA IN, TEXT OUT. It reads no walk and no machine,
@@ -1154,7 +1191,9 @@ const char *pcrec_sb_upper(Arena *a, const char *s);
  * byte \x01 never reaches emitted text any other way — every pattern- or
  * caller-derived byte outside printable ASCII is escaped at its emission
  * site (`pcrec_sb_ctext`, the class and
- * word renderers) — and the second byte is a LETTER so that `toupper`
+ * word renderers), and the one text that must stay as written, the header's
+ * name in `#include "..."`, which C gives no escapes, goes through
+ * `pcrec_sb_verbatim` — and the second byte is a LETTER so that `toupper`
  * maps the lower spelling onto the upper one: `\x01q` -> `\x01Q`, with no
  * special case in `pcrec_sb_upper` or any other case transform.
  *
@@ -1164,6 +1203,11 @@ const char *pcrec_sb_upper(Arena *a, const char *s);
  * literal writes it raw (`rx_info.name`'s default is the one such site). */
 #define PCREC_PREFIX_LEAD        '\x01'
 #define PCREC_PREFIX_PLACEHOLDER "\x01q"
+#define PCREC_PREFIX_LITERAL     '.'     /* after a lead byte: that byte is the caller's */
+
+/* Appends the caller's `s` so that `pcrec_sb_render_prefix` gives exactly its
+ * bytes, a lead byte among them. For text no escape can spell. */
+void pcrec_sb_verbatim(StrBuf *sb, const char *s);
 
 /* Rewrites every placeholder in `sb` (`\x01q` -> `prefix`, `\x01Q` -> the
  * prefix uppercased, `toupper` per byte as `pcrec_sb_upper` does). Returns
@@ -4568,6 +4612,13 @@ typedef struct {
     Nfa    lmnfa;
     Dfa    lmdfa;
     bool   lm_built;
+    /* K233 WHICH TRANSITION-TABLE ENCODINGS THE SCAN'S MACHINES WERE WRITTEN
+     * IN (`DFA_TR_*` bits, src/gen/emit_dfa.c), recorded by the two writers of
+     * such a table and compared with the stamped `<PREFIX>_DFA_TABLE` value
+     * (`dfa_table_said`, NULL: not stamped) at the artifact's end
+     * (`dfa_table_stamp_check`). */
+    unsigned dfa_tr_written;
+    const char *dfa_table_said;
     /* [CHECKERS] U2b the CHECKER BUILDS' scratch (checkers.md §3.3):
      * each checker of a product build is built here (`pcrec_build_min_dfa`,
      * src/opt/dfamemo.c) and copied out into the compile's arena as a
@@ -4684,7 +4735,8 @@ typedef struct {
      * choice, and `docs/spec/limits.md` says so.
      *
      * Sentinels are the emitter's: `frame_capacity` -1 = unbounded,
-     * `subject_ceiling` 0 = unset/not applicable. BOTH mean "no bound" and
+     * `subject_ceiling` 0 = no ceiling (a limit under one byte is 1, K209).
+     * BOTH mean "no bound" and
      * therefore compare as +infinity, never as zero — a rung that declares a
      * ceiling where the default declared none has LOWERED it. */
     long long vm_frame_capacity;
@@ -5541,9 +5593,13 @@ struct Ctx {
     bool                 failed_nomem;
     /* This arrival is an internal error (`pcrec_ctx_fail` reads it off the
      * text): the other failure that says nothing about the pattern, per
-     * arrival by the same memset. Both are read at one place, the top of
-     * `compile_driver`'s landing (`FIT_L_BROKEN`). */
+     * arrival by the same memset. It, `failed_nomem` and `failed_unread` are
+     * read at one place, the top of `compile_driver`'s landing
+     * (`FIT_L_BROKEN`). */
     bool                 failed_internal;
+    /* K234 this arrival is a file that could not be read, but not for want of
+     * memory (`pcrec_ctx_unread`), which says nothing about the pattern either. */
+    bool                 failed_unread;
     /* [ARENA-SCOPES] D-7 THE LENT CHANNEL ([K163]): true while a nested part
      * compile runs under this Ctx (`pcrec_ctx_lend`/`pcrec_ctx_unlend`,
      * compound.c `walk_part` only), and the uses of this Ctx's error channel
@@ -5609,8 +5665,8 @@ struct Ctx {
     PcrecXSet            xdeny;
     /* [K79] the CALLER's `-p` prefix. `opt->prefix` is the placeholder
      * (PCREC_PREFIX_PLACEHOLDER) on every emitting compile; this is what
-     * `pcrec_sb_render_prefix` and `pcrec_ctx_fail`'s message render put
-     * back. The default options' prefix on the describe route
+     * `pcrec_sb_render_prefix` and `pcrec_ctx_fail`'s render of an internal
+     * error put back. The default options' prefix on the describe route
      * (`pcrec_count_groups`), which renders nothing. */
     const char          *user_prefix;
     /* [EMIT-ENTRIES] the driver-tier emission input (PcrecEmitIn above), or
@@ -5839,6 +5895,11 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
  * `pos` is 0 (whole-pattern) at every site: an allocation failure is a property
  * of the pattern's total cost, not of a byte in it. */
 void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
+/* K234 The compile's refusal of a file it could not read for `why` (an
+ * `errno`), `said` naming the file and the reason: like a failed allocation,
+ * which it is for ENOMEM, the compile's answer in every attempt and never a
+ * rung's or a trial's. */
+void pcrec_ctx_unread(Ctx *cx, int why, const char *said) __attribute__((noreturn));
 
 /* K151 REFUSES EARLY when `code` or `total`, LOWER BOUNDS on the bytes of code
  * and of C source this attempt's artifact would hold, is past three times its
@@ -5912,6 +5973,7 @@ typedef enum { PCREC_EXIT_FAIL, PCREC_EXIT_DECLINE, PCREC_EXIT_N } PcrecExit;
 enum {
     PCREC_UNWIND_ARENA_TOP,   /* the arena's top (DECLINE frames; unwound last) */
     PCREC_UNWIND_SCOPES,      /* the arena's open scopes (`Arena.open`) */
+    PCREC_UNWIND_LAND,        /* the arena's landing (`Arena.land`) */
     PCREC_UNWIND_OPT,         /* `Ctx.opt`, swapped around a world's fill */
     PCREC_UNWIND_BUILD_SITE,  /* `Ctx.build_site`, set around a DFA build */
     PCREC_UNWIND_FACTS_QUIET, /* `PatFacts.quiet`, raised around a quiet walk */
@@ -7899,7 +7961,7 @@ bool pcrec_has_bref(const Ast *a);
  * a third trailed write per traverse — and an unmarked one emits exactly the
  * two writes it always did. `mark` has `ncap + 1` entries and the caller
  * zeroes it. src/opt/atomic.c. */
-void pcrec_bref_mark(const Ast *a, bool *mark, int nmark);
+void pcrec_bref_mark(Arena *ar, const Ast *a, bool *mark, int nmark);
 
 /* [DD-14] Does this tree carry a SUBROUTINE CALL? `pcrec_has_bref`'s sibling,
  * in the same file and for the same reason (subroutines_design.md §4.3).
@@ -8483,7 +8545,7 @@ typedef enum {
 typedef enum {
     RXT_VAL_NONE, RXT_VAL_TOKEN, RXT_VAL_INT, RXT_VAL_LINE, RXT_VAL_PROSE,
     RXT_VAL_LIST, RXT_VAL_PAIR, RXT_VAL_SUBJECT, RXT_VAL_CASE,
-    RXT_VAL_QUALIFIED, RXT_VAL_RAW
+    RXT_VAL_QUALIFIED, RXT_VAL_RAW, RXT_VAL_OPT_INT
 } RxtValueShape;
 
 /* The four real cases: takes nothing indented; takes BYTES (the indented
@@ -8924,13 +8986,17 @@ int pcrec_rxt_decode_escaped(const char *v, Arena *a, const char **out,
                              char *err, size_t errsz);
 
 /* Parses `path`. NULL on failure with `err` filled — every diagnostic
- * names the FILE, the LINE and the CONSTRUCT. Free with the call below. */
-RxtSource *pcrec_rxt_source_parse(const char *path, pcrec_error *err);
+ * names the FILE, the LINE and the CONSTRUCT. `*why` (NULL: not asked) is 0, or
+ * the `errno` for which the file, or one it includes, could not be read: a
+ * caller that does anything with a failed parse but report `err` must ask, or
+ * it takes that for an answer about the file. Free with the call below. */
+RxtSource *pcrec_rxt_source_parse(const char *path, pcrec_error *err,
+                                  int *why);
 /* [FINDINGS] B1: the same parse over `text[0..len)` in NO-FILESYSTEM mode
  * (a `lib` or `include "…"` line is refused: a buffer opens nothing) — the
  * embedded findings store's reader. `name` is what diagnostics cite. */
 RxtSource *pcrec_rxt_source_parse_buf(const char *name, const char *text,
-                                      size_t len, pcrec_error *err);
+                                      size_t len, pcrec_error *err, int *why);
 void       pcrec_rxt_source_free(RxtSource *src);
 /* `--list-source`: the file AS WRITTEN, one row per declaration and per
  * block, in file order, under docs/spec/table_contract.md. Caller frees. */
@@ -9005,8 +9071,9 @@ typedef struct {
     const char *kind;        /* "include" | "lib" */
     const char *pin;         /* as written, or NULL: an unpinned line */
     const char *to, *to_real;
-    const char *digest;      /* NULL: the target's own lines refused */
-    const struct RxtSource *file;   /* an `include` line's file, or NULL */
+    const char *digest;      /* NULL: the target could not be read whole */
+    const struct RxtSource *file;   /* an `include` line's file; NULL on a
+                                     * `lib` line and when its lines refused */
     size_t      next;        /* the writing file's next line, or SIZE_MAX */
     size_t      tail;        /* on its first line: its last one so far */
 } RxtReachEdge;
@@ -9020,25 +9087,24 @@ typedef struct RxtReach {
     bool          judged;    /* `unpinned` holds the whole graph's answer */
 } RxtReach;
 
-/* The include half of `src`'s reach graph, from the fragments its parse
- * read (arena-owned by `src`); the resolver adds the `lib` half. */
-RxtReach *pcrec_rxt_reach_includes(RxtSource *src);
-/* The graph is complete: every pinned edge's pin against its digest
- * (case-insensitively), then which files an unpinned chain reaches, once for
- * the whole graph (in `a`). 0, or -1 with `err` naming the file, both digests
- * and the line. A graph this never ran on answers "unpinned". */
-int pcrec_rxt_reach_verify(Arena *a, RxtReach *g, pcrec_error *err);
+/* The reach graph of `src`'s own `include` lines, verified (every pin against
+ * its file's digest), arena-owned by `src`; the resolver builds the one that
+ * has the `lib` lines too. NULL with `err` naming the first pin that does not
+ * match, both digests and the line, or out of memory. */
+RxtReach *pcrec_rxt_reach_fragments(RxtSource *src, pcrec_error *err);
 /* §5.4 row 4 and T7's every-chain rule: NULL when every chain from the
  * root to the node `real` is pinned on every line (the root itself
  * included), else the first unpinned line of the first failing chain, in
  * declaration order. */
 const RxtReachEdge *pcrec_rxt_reach_unpinned(const RxtReach *g,
                                              const char *real);
+/* Every file's chain of lines in `g`, found by one search, in `a`. */
+const struct RxtChains *pcrec_rxt_reach_chains(Arena *a, const RxtReach *g);
 /* A chain of lines from the root to `real` into `path` (at most `max`
  * edges), root first: the first chain holding an unpinned line when one
  * exists (the one a build refuses), else the first chain. Returns its
  * length; 0 for the root itself. */
-size_t pcrec_rxt_reach_chain(const RxtReach *g, const char *real,
+size_t pcrec_rxt_reach_chain(const struct RxtChains *ch, const char *real,
                              const RxtReachEdge **path, size_t max);
 /* The fragment `real` that `g`'s `include` lines reach, or NULL. */
 const RxtSource *pcrec_rxt_frag_by_real(const RxtReach *g, const char *real);
@@ -9192,10 +9258,10 @@ int pcrec_rxt_source_resolve(RxtSource *src,
  * `.c`, which is why it is filed here and not with its two callers. */
 
 /* [K50-NULLGATE] IS A BOUNDARY GATE ON ENGINE-INVENTED START POSITIONS NEEDED
- * FOR THIS PATTERN AT ALL? ONE derivation, read by the three consumers that
- * would otherwise each decide it (`pcrec_nfa_wrap_unanchored`'s gate node,
- * `src/ir/dfa.c`'s `startcls`, and `src/gen/emit_dfa.c`'s ENG_ATTEMPT
- * `continue`).
+ * FOR THIS PATTERN AT ALL? ONE derivation, read by the consumers that decide
+ * which positions are ATTEMPTED (`src/gen/emit_dfa.c`'s offset-0 rule and
+ * ENG_ATTEMPT `continue`). The unanchored machine's gate node asks the
+ * narrower `pcrec_startgate_node_needed` below ([K237]).
  *
  * THE ARGUMENT, and it is a proof rather than a heuristic. A reported match
  * that CONSUMES a byte begins on a byte the encoding admits as a character
@@ -9238,13 +9304,28 @@ static inline bool pcrec_startgate_needed(Ctx *cx)
     return pcrec_fact_nullable(cx);
 }
 
+/* [K237] DOES THE UNANCHORED MACHINE NEED THE GATE NODE (N_CSTART)? A
+ * narrower question than the one above: the node only ever refuses a match
+ * that consumes nothing at a position whose next byte no character starts
+ * with, and a pattern whose every empty path holds only before an ASCII byte
+ * or at the end (`$|a`) has no such match. Without the node the machine does
+ * not split its start state on the next byte, so its start prefilter
+ * survives. The offset-0 rule and ENG_ATTEMPT's skip keep
+ * `pcrec_startgate_needed`: they also decide which positions are ATTEMPTED,
+ * which a give-up can observe. */
+static inline bool pcrec_startgate_node_needed(Ctx *cx)
+{
+    return pcrec_fact_nullable_before_high(cx);
+}
+
 /* [K50] The caller-startpos boundary guard, emitted by src/gen/emit_dfa.c and
  * called from BOTH emitters — one derivation, four call sites. Emits nothing
  * under an encoding that restricts no position, and nothing under
  * `-fno-startpos-guard`. See the function's own comment. */
 /* [OPT-ENDWIN] Raises `posvar` to `lenvar - end_window` where the
  * analysis proved every match must begin there or later; emits nothing where
- * it declined. ONE text for both engines' search entries — src/gen/emit_dfa.c
+ * it declined. Under a one-attempt request it answers NOMATCH there instead
+ * of raising. ONE text for both engines' search entries — src/gen/emit_dfa.c
  * carries the underflow guard's argument and the soundness sentence. */
 void pcrec_emit_end_window_clamp(Ctx *cx, StrBuf *c, const char *indent,
                                  const char *posvar, const char *lenvar);
@@ -9646,8 +9727,8 @@ static inline unsigned pcrec_look_erased(const PcrecLookRow *row,
 int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd);
 
 /* [CHECKERS] U2e the wrap's GATE, an input (checkers.md §3.1): COMPILE is
- * the artifact's, decided by the compile's own nullability
- * (`pcrec_startgate_needed`) and self-checked against the NFA it wraps;
+ * the artifact's, decided by the compile's own
+ * `pcrec_startgate_node_needed` and self-checked against the NFA it wraps;
  * NONE builds no character-boundary gate and checks nothing, the checker
  * build's, whose suffix machine is stepped only at the character boundaries
  * of valid input (a body's encoding cannot begin mid-character). */
@@ -10236,6 +10317,7 @@ long long pcrec_minw(const Ast *a);                  /* src/opt/mrl.c */
  * NULLABLE (safe) until `pcrec_callgraph_build` publishes it; since K69 it
  * agrees with `pcrec_minw(a) == 0` on every kind. */
 bool pcrec_nullable(const Ast *a);                   /* src/opt/mrl.c */
+bool pcrec_nullable_before_high(const Ast *a);       /* src/opt/mrl.c [K237] */
 
 /* [REVW.U L5-R2] / [PATFACTS] step 3.6 (R3, lane pf36) — THE SHARED
  * SATURATING-ARITHMETIC PRIMITIVE, DECLARED SO tests/core/sat_arith_check.c
@@ -10343,6 +10425,10 @@ struct PcrecGroupTab {
     unsigned char *row;     /* followed-column membership */
     unsigned char *settled; /* followed values final */
     long long   *lo, *hi, *hs;   /* the followed column, characters */
+    /* What a backreference by a name of several groups reads, per member list
+     * and column, once the members are final (src/opt/mrl.c `wm_bref`, K223). */
+    PcrecKeyMap *bref_memo;
+    Arena       *arena;
 };
 
 /* [VLOOKBEHIND] stage 2 THE LOOKBEHIND ENTRIES: a branch's least length
@@ -10865,8 +10951,9 @@ typedef struct {
 
 /* Emits the subst artifact for `t` (src/gen/emit_subst.c): `out->c_src`, and
  * `out->h_src` when a header is named, both malloc'd; false, `out` empty,
- * when one of its texts ran out of memory. */
-bool pcrec_emit_subst(const char *tmpl, size_t len, const SubstTmpl *t,
+ * when one of its texts ran out of memory (`a` running out goes to `a`'s
+ * landing). */
+bool pcrec_emit_subst(Arena *a, const char *tmpl, size_t len, const SubstTmpl *t,
                       const PcrecSubstOptions *o, pcrec_output *out);
 
 /* [M4-SUBST] THE SUPPORT UNIT (src/gen/emit_subst.c, docs/spec/subst_api.md
@@ -10878,12 +10965,15 @@ char *pcrec_emit_support(void);
  * emit. Returns 0, or -1 with `err` filled. The only caller is the CLI until
  * [IFACE-PUSH] gives the template a library entry; there is no `Ctx` on this
  * path, so a detached `StrBuf` that runs out of memory is a diagnosed refusal
- * (K99) and a detached `Arena` still aborts. */
+ * (K99), and one from its arena goes to `subst_body`'s landing (K226). */
 int pcrec_subst_compile(const char *tmpl, size_t len, const PcrecSubstOptions *o,
                         pcrec_output *out, pcrec_error *err);
 /* True iff `p` is a prefix `pcrec_compile` accepts (a C identifier within
  * PCREC_MAX_PREFIX_LEN, no reserved family); else false with `why` filled. */
 bool pcrec_prefix_acceptable(const char *p, char *why, size_t whysz);
+/* True iff `name` (NULL: no header) can stand in `#include "..."`; else false
+ * with `why` filled. */
+bool pcrec_header_name_acceptable(const char *name, char *why, size_t whysz);
 
 /* [DD-14.FB] (D71 item 2, docs/spec/match_api.md §10.4) THE CALLER-BUFFER
  * SIZING SURFACE, as five facts the emitter that knows the run state's layout

@@ -46,6 +46,7 @@
  * plain-text scan counts `PF_FACT(` line markers. */
 PF_FACT(KINDS,         "kinds",         1, PF_CORE,    0,                                   "src/facts/kinds.c",   "group_offsets", 0)
 PF_FACT(NULLABLE,      "nullable",      1, PF_CORE,    0,                                   "src/facts/widths.c",  "", 0)
+PF_FACT(NULLABLE_BEFORE_HIGH, "nullable_before_high", 1, PF_CORE, 0,                       "src/facts/widths.c",  "", 0)
 PF_FACT(EMPTY_ADMITS,  "empty_admits",  1, PF_CORE,    0,                                   "src/facts/widths.c",  "", 0)
 PF_FACT(REPORTS_EMPTY, "reports_empty", 1, PF_CORE,    0,                                   "src/facts/widths.c",  "", 0)
 PF_FACT(GROUP_OFFSETS, "group_offsets", 1, PF_CORE,    0,                                   "src/facts/groups.c",  "", 0)

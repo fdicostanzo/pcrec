@@ -19,3 +19,9 @@ Per-test detail moved out of CLAUDE.md.
   (the check removed: it never recovers); a live job in running/ blocks the
   re-exec until it is gone (the guard removed and the check hoisted above
   recover: it re-execs mid-job).
+
+## The clean-up tools (D226, 2026-12-23, lane scratchprune)
+
+- **scratchprune.test** — scripts/scratchprune + saferemove.py; `scratchprune_cases.py` holds the attacks (each on a marked test root, a `precious` tree compared after it) and the planted faults: each breaks one rule in a copy, and the case named beside it must be green without the fault and red with it. Not every line has a fault; a new rule brings its own. `wt_dir` and `wt_tree` are wtprune's two acts, `wt_named` and `wt_save` run wtprune itself with faults planted in it; wtprune.test has its gates. `kept_while_held` asks every protection of the page's table at the deletion: a new rule gets a folder there. `no_rm` refuses every way to remove that is not on its written list `MAY`, in tmpdir.sh, wtprune, scratchprune and saferemove.py.
+- **tmpdir.sh.test** — the root's definition, and that the prune reaches scratchprune's age rule; **wipe.py** — how these two tests drop their own directories (only names their mkdtemp makes).
+- Run an acting command by hand only where the real scratch root is not visible: `bwrap --ro-bind / / --dev-bind /dev /dev --bind PRIVATE_DIR /var/tmp ...`.

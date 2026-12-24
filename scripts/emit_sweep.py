@@ -1206,10 +1206,22 @@ def find_files(tree_dir, suffixes):
     return sorted(out)
 
 
+# The `.rxt` files under tests/ that hold no patterns (analysis bundles, which
+# --list-source refuses): the only files the corpus enumeration skips.
+NOT_PATTERN_FILES = (
+    "tests/findings/golden/basic_freq_bigram.rxt",
+    "tests/findings/golden/invalid_utf8_freq.rxt",
+    "tests/findings/golden/utf8_mixed_all.rxt",
+)
+
+
 def list_source_patterns(pcrec_bin, rxt_file, timeout):
+    """The pattern rows of one `.rxt` file. A file `pcrec_bin` cannot list ends
+    the run: its rows would otherwise leave the population without a word."""
     rc, out, err = run([pcrec_bin, "--list-source", rxt_file], timeout)
     if rc != 0:
-        return []
+        raise SystemExit(f"emit_sweep: CANNOT LIST {rxt_file} with {pcrec_bin} (rc={rc}): "
+                         f"{_err_tail(err)} (is the binary older than the corpus?)")
     rows = []
     for line in out.decode("utf-8", errors="surrogateescape").splitlines():
         if line.startswith("#") or not line.strip():
@@ -1228,8 +1240,11 @@ def enumerate_corpus(list_source_bin, tree_dir, timeout):
     files = find_files(tree_dir, (".rxt",))
     all_patterns = []
     for f in files:
+        rel = os.path.relpath(f, tree_dir)
+        if rel in NOT_PATTERN_FILES:
+            continue
         for kind, pat in list_source_patterns(list_source_bin, f, timeout):
-            all_patterns.append((os.path.relpath(f, tree_dir), kind, pat))
+            all_patterns.append((rel, kind, pat))
     return all_patterns
 
 

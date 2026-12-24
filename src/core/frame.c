@@ -135,6 +135,19 @@ static void scopes_unwind(Ctx *cx, PcrecMark m)
     pcrec_scope_unwind_to(&cx->arena, (const LEnt *)m.a);
 }
 
+/* The arena's landing (`pcrec_arena_run` over a compile's arena): a refusal
+ * raised through the compile leaves the run's body by this jump, and its
+ * landing is then in a dead C frame. No body raises one today. */
+static PcrecMark land_mark(Ctx *cx)
+{
+    return (PcrecMark){ (uintptr_t)cx->arena.land, 0 };
+}
+
+static void land_unwind(Ctx *cx, PcrecMark m)
+{
+    cx->arena.land = (ArenaLand *)m.a;
+}
+
 /* `Ctx.opt`: a world's fill (emit_dfa.c `pcrec_cand_lmwalk_next_cf`) swaps
  * in its own option word and restores the compile's. Witness: the frame.c
  * unit (scope_check's drill (4)); no resuming landing reaches that window
@@ -247,6 +260,7 @@ static const UnwindRow unwind_rows[PCREC_UNWIND_N] = {
     [PCREC_UNWIND_ARENA_TOP]   = { "arena-top", KIND_BIT(PCREC_FRAME_DECLINE),
                                    arena_top_mark, arena_top_unwind },
     [PCREC_UNWIND_SCOPES]      = { "arena-scopes", ALL_KINDS, scopes_mark, scopes_unwind },
+    [PCREC_UNWIND_LAND]        = { "arena-landing", ALL_KINDS, land_mark,  land_unwind },
     [PCREC_UNWIND_OPT]         = { "opt",          ALL_KINDS, opt_mark,    opt_unwind },
     [PCREC_UNWIND_BUILD_SITE]  = { "build-site",   ALL_KINDS, site_mark,   site_unwind },
     [PCREC_UNWIND_FACTS_QUIET] = { "facts-quiet",  ALL_KINDS, fquiet_mark, fquiet_unwind },

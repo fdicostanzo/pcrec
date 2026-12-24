@@ -1,0 +1,1 @@
+# 96 patterns, 442622 questions, {'same': 96} no text held a match: ['(*UCP).{1,3}\\Aa*', '(*UCP).{1,3}^a*', '(*UCP)[a-]{1,2}\\A-', '(*UCP)[a-]{2}^a*', '(*UCP)\\s{2}^', '(*UCP)a(?m)^b', '(*UCP)ab\\A', '(*UCP)ab\\Acd', '(*UCP)a{2}^-', '(*UCP)x\\Ay']

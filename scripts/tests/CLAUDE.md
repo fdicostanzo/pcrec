@@ -1,7 +1,7 @@
 # scripts/tests — self-tests for the scripts one directory up
 
 Run ON CHANGE via `make testscripts` (top level) or `make -C scripts test`,
-never as part of `make test` — docs/dev/decisions.md D48. The mechanism is
+never as part of `make test` (D48; its addendum 1: `make test-remover` is). The mechanism is
 scripts/Makefile's single derived pattern rule: `<script-full-filename>.test`
 here produces `<script-full-filename>.testreport` (gitignored) depending on
 both the test file and the script, so an unchanged pair is a no-op and a
@@ -38,19 +38,19 @@ report (`.DELETE_ON_ERROR`) — a red run must not leave a green artifact.
   verified to go red against a deliberately sabotaged copy of the script
   before landing — a test that cannot fail is not a test.
 
-- **tmpdir.sh.test** — tmpdir.sh root + prune cases.
+- **pre_commit_gates.test** (real hook), **tmpdir.sh.test**
 - **design_move.test** — design_move, scratch repo (102 checks). Refusal drills + `design_move_adequacy.py` (mutation drill, opt-in): NOTES.md.
 - **regen_pins.py.test** — K191: a d3 re-pin keeps, and marks, a hand note in d3_floor.tsv.
 - **branchprune.test** — branchprune's 59 checks; see NOTES.md here.
 
-- **wtprune.test** — scripts/wtprune's 76-check self-test against a
+- **wtprune.test** — scripts/wtprune's 85-check self-test against a
   SACRIFICIAL repo it builds under mktemp (never the real worktrees). One
   worktree per gate (unmerged, dirty, fresh mtimes, a live `sleep` with its
   cwd inside, the lock owner, pinned, a nested-worktree home with the inner
   path ignored as `memfn/worktrees/` is), each PAIRED with the same tree
   passing once its one blocker is lifted, so a gate that keeps everything
-  cannot pass; plus dry-run-touches-nothing, named-subset apply,
-  the queued-job gate (FAKE queue), `--delete-branches`, `--dir` (and its refusals, and a cell stub `.git/` whose dir mtime gate 5 ignores, paired with a fresh file under it) and the audit line. The `--force` block (2026-10-18) adds one case per behaviour:
+  cannot pass; plus dry-run-touches-nothing, named apply,
+  the queued-job gate, `--delete-branches`, `--dir` (and its refusals, and a cell stub `.git/` whose dir mtime gate 5 ignores, paired with a fresh file under it) and the audit line. The `--force` block (2026-10-18) adds one case per behaviour:
   refused without `--apply` or without NAMEs, clean target removed by the
   friendly path, unmerged target logging its commits, dirty target
   escalating with a saved status/diff/untracked log and audit line, a nested
@@ -159,3 +159,4 @@ script's test coverage changes meaningfully.
 - **queuewatch_ci.test** / **queuewatch_cloud.test** / **queuewatch_infra.test** — queuewatch's CI events, CLOUD-SHARD-RED and the upload-only rerun-once + CLOUD-INFRA, vs a shim `gh`; CI one: four plants.
 - **cloudrun.test** — cloudrun on a scratch repo + shim `gh`: refusals, push, ledger, `--suite`, `--prune`, CLOUD-DONE once.
 - **monitor_preflight.test** — scripts/monitor_preflight with shims: clean pass, gh missing (and `--no-ci`), unauthenticated, no repo run, no git identity; one plant.
+- **scratchprune.test**, **tmpdir.sh.test**, `wipe.py`: NOTES

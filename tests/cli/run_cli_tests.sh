@@ -1477,6 +1477,14 @@ case11() {
     out="$(pcrec_run "$PCREC" --explain '\v')"
     assert_field "case11: a clean query reports zero dissents" "$out" \
         "@header" "dissents" "0"
+
+    # An infix operator has no doorway: the operator byte alone finds its row.
+    out="$(pcrec_run "$PCREC" --explain '&' 2>"$d/amp.txt")"; rc=$?
+    assert_eq "case11: --explain '&' exits 0" "0" "$rc" "stderr: $(cat "$d/amp.txt")"
+    assert_field "case11: ...and prints the A&B row" "$out" "a&b" "module" "bool-ops"
+    out="$(pcrec_run "$PCREC" --explain '~' 2>"$d/til.txt")"; rc=$?
+    assert_eq "case11: --explain '~' exits 0" "0" "$rc" "stderr: $(cat "$d/til.txt")"
+    assert_field "case11: ...and prints the A&~B row" "$out" "a&~b" "module" "bool-ops"
 }
 
 # ---------------------------------------------------------------------------
@@ -2880,6 +2888,173 @@ assert_eq "build trace: the refused line names the site" "DFABUILD	site=search	r
 assert_eq "build trace: PCREC_DFA_BUILD_TRACE=0 disables it" "0" "$(bt_refuse 0)"
 assert_eq "build trace: a succeeding compile prints three built lines (ab+c)" "3" \
     "$(PCREC_DFA_BUILD_TRACE=1 "${PCREC}" --engine=dfa -p rx -o "${ok_dir}/bt.c" --pattern 'ab+c' 2>&1 >/dev/null | grep -c '^DFABUILD.*built$')"
+
+# ---------------------------------------------------------------------------
+# K234 a file that could not be looked up is not an absent one (docs/spec/
+# cli.md §1.1.2¶1a): each kind of first -I directory, asked for an analysis
+# that a second directory holds and for a library the second one holds too.
+# "next": the search went on to it; else the refusal's path and reason.
+# ---------------------------------------------------------------------------
+nk="${WORKDIR}/notknown"
+mkdir -p "${nk}/next" "${nk}/src" "${nk}/dangle" "${nk}/loopent" "${nk}/noread" "${nk}/nosearch" "${nk}/nofile" "${nk}/io"
+"${PCREC}" --list-analysis log --view=canonical | sed 's/^\( *row 20 \).*/\1703/' > "${nk}/next/log.rxt"
+printf 'pattern b+\nname dd\n' > "${nk}/next/dd.rxt"
+printf 'lib "dd.rxt"\n\ntarget t = one\n\npattern x(?&dd)y\nname one\nfeatures all\n' > "${nk}/src/e.rxt"
+: > "${nk}/plain"
+ln -s loopdir "${nk}/loopdir"
+nk_long="${nk}/$(printf '%0300d' 0)"
+for nk_f in log dd; do
+    ln -s /nonexistent/x "${nk}/dangle/${nk_f}.rxt"
+    ln -s "${nk_f}.rxt" "${nk}/loopent/${nk_f}.rxt"
+    ln -s /proc/self/mem "${nk}/io/${nk_f}.rxt"
+    for nk_d in noread nosearch nofile; do printf 'pattern a+\nname dd\n' > "${nk}/${nk_d}/${nk_f}.rxt"; done
+done
+nk_ask() {   # WANT-TEXT-WHEN-FOUND ARG... : "next", "other", or "1:<the path>: <the reason>", after "by <file in src/>:<line>: "
+             # when the refusal names the line that asks for the file (K256)
+    local want="$1" out rc; shift
+    out="$("${PCREC}" "$@" 2>&1)"; rc=$?
+    if [ "$rc" -ne 0 ]; then echo "$rc:$(printf '%s\n' "$out" | sed -n 's/^pcrec: \(\[value-shape\] \)\{0,1\}\(.*: \)cannot be read: \([^(]*[^( ]\).*/\2\3/p' | sed 's|^[^:]*/src/\([a-z]*\.rxt:[0-9]*: \)|by \1|')"
+    elif [ "$out" = "$want" ]; then echo next; else echo other; fi
+}
+nk_an="$("${PCREC}" -I "${nk}/next" --analysis log --pattern abc -o - 2>&1)"
+nk_lib="$("${PCREC}" -I "${nk}/next" -o - "${nk}/src/e.rxt" 2>&1)"
+assert_eq "K234 fixtures: the second directory's analysis is not the built-in one" "other" \
+    "$(nk_ask "${nk_an}" --analysis log --pattern abc -o -)"
+nk_case() {  # LABEL DIR WANT-ANALYSIS WANT-LIBRARY
+    assert_eq "K234 $1, an analysis" "$3" "$(nk_ask "${nk_an}" -I "$2" -I "${nk}/next" --analysis log --pattern abc -o -)"
+    assert_eq "K234 $1, a library" "${4/#1:/1:by e.rxt:1: }" "$(nk_ask "${nk_lib}" -I "$2" -I "${nk}/next" -o - "${nk}/src/e.rxt")"
+}
+nk_case "a missing directory is skipped" "${nk}/absent" next next
+nk_case "a plain file for a directory is skipped" "${nk}/plain" next next
+nk_case "a name too long to exist is skipped" "${nk_long}" next next
+nk_case "/dev/stdin for a directory is skipped" /dev/stdin next next
+nk_case "a dangling link (an analysis is found by its entry's name, a library by its file)" "${nk}/dangle" "1:" next
+nk_loop="Too many levels of symbolic links"; nk_io="Input/output error"; nk_perm="Permission denied"
+nk_case "a directory that is a loop of links is refused" "${nk}/loopdir" "1:${nk}/loopdir: ${nk_loop}" "1:${nk}/loopdir/dd.rxt: ${nk_loop}"
+nk_case "an entry that is a loop of links is refused" "${nk}/loopent" "1:${nk}/loopent/log.rxt: ${nk_loop}" "1:${nk}/loopent/dd.rxt: ${nk_loop}"
+if [ -e /proc/self/mem ]; then
+    nk_case "a file whose read fails is refused" "${nk}/io" "1:${nk}/io/log.rxt: ${nk_io}" "1:${nk}/io/dd.rxt: ${nk_io}"
+    assert_eq "K234 a measurement set whose read fails is refused" "1:/proc/self/mem: ${nk_io}" "$(nk_ask x --measures=/proc/self/mem --pattern abc -o -)"
+else
+    echo "K234: SKIP the files whose read fails (needs /proc/self/mem)" >&2
+fi
+printf 'include "f.rxt"\n\npattern z\n' > "${nk}/src/i.rxt"; printf 'pattern a\nname q\n' > "${nk}/src/f.rxt"
+if [ "$(id -u)" != 0 ]; then
+    chmod 111 "${nk}/noread"; chmod 444 "${nk}/nosearch"; chmod 000 "${nk}/nofile/log.rxt" "${nk}/nofile/dd.rxt" "${nk}/src/f.rxt"
+    nk_case "a directory that may not be listed (a library's needs no listing)" "${nk}/noread" "1:${nk}/noread: ${nk_perm}" other
+    nk_case "a directory that may not be searched is refused" "${nk}/nosearch" "1:${nk}/nosearch/log.rxt: ${nk_perm}" "1:${nk}/nosearch/dd.rxt: ${nk_perm}"
+    nk_case "a file that may not be read is refused" "${nk}/nofile" "1:${nk}/nofile/log.rxt: ${nk_perm}" "1:${nk}/nofile/dd.rxt: ${nk_perm}"
+    assert_eq "K234 a fragment that may not be read refuses its entry" "1:by i.rxt:1: ${nk}/src/f.rxt: ${nk_perm}" "$(nk_ask x -o - "${nk}/src/i.rxt")"
+    assert_eq "K234 ... and its listing" "1:by i.rxt:1: ${nk}/src/f.rxt: ${nk_perm}" "$(nk_ask x --list-source "${nk}/src/i.rxt")"
+    assert_eq "K234 an operand in a directory that may not be searched" "1:${nk}/nosearch/dd.rxt: ${nk_perm}" "$(nk_ask x -o - "${nk}/nosearch/dd.rxt")"
+    printf 'lib "g.rxt"\n\npattern z\n' > "${nk}/src/lg.rxt"; printf 'pattern a\n' > "${nk}/src/g.rxt"; chmod 000 "${nk}/src/g.rxt"
+    assert_eq "K256 a library that is there and may not be read" "1:by lg.rxt:1: ${nk}/src/g.rxt: ${nk_perm}" "$(nk_ask x -o - "${nk}/src/lg.rxt")"
+    chmod 755 "${nk}/noread" "${nk}/nosearch"
+    # a shell below a directory it may not search: every file is readable by its relative path, and none has a
+    # real path. The build is the one the same files give elsewhere.
+    mkdir -p "${nk}/shut/in"
+    printf 'target t = one\n\npattern a(b|c)+d\nname one\n' > "${nk}/shut/in/g.rxt"
+    printf 'pattern b+\nname dd\n' > "${nk}/shut/in/dd.rxt"
+    printf 'lib "dd.rxt"\n\ntarget t = one\n\npattern x(?&dd)y(?C1)\nname one\nfeatures all\n' > "${nk}/shut/in/l.rxt"
+    nk_shut() {   # ARG... : the build with the directory open, then nk_ask with it shut
+        ( cd "${nk}/shut/in" || exit 1
+          want="$("${PCREC}" "$@" 2>&1)" || { echo "the open build failed: ${want}"; exit; }
+          chmod 600 "${nk}/shut"; nk_ask "$want" "$@"; chmod 700 "${nk}/shut" )
+    }
+    assert_eq "K234 below a directory that may not be searched, a readable file builds" next "$(nk_shut -o - g.rxt)"
+    assert_eq "K234 ... and one with a library" next "$(nk_shut -o - l.rxt)"
+    assert_eq "K234 ... and lists its callouts" next "$(nk_shut --features all --list-callouts l.rxt)"
+    # an include line needs the real path, which is not to be had here: its refusal names the line
+    printf 'pattern a\nname q\n' > "${nk}/next/inc.rxt"; ln -s "${nk}/next/inc.rxt" "${nk}/shut/in/link.rxt"
+    printf '# line 1\ninclude "link.rxt"\n\npattern z\n' > "${nk}/shut/in/i.rxt"
+    nk_inc="$(cd "${nk}/shut/in" && { chmod 600 "${nk}/shut"; "${PCREC}" -o - i.rxt 2>&1; chmod 700 "${nk}/shut"; })"
+    assert_eq "K256 an include line whose real path cannot be learned" "pcrec: [value-shape] i.rxt:2: link.rxt: cannot be read: ${nk_perm}" "${nk_inc%% (*}"
+    # the library's own embedded code, reached without a pin: refused in the same words, so that the key that
+    # stands in for the missing real path still tells the library from the file that names it (review r331 K2)
+    printf 'pattern a(?C{c: return 0; })b\nname cc\nfeatures all\n' > "${nk}/shut/in/code.rxt"
+    printf 'lib "code.rxt"\n\ntarget t = one\n\npattern x(?&cc)y\nname one\nfeatures all\n' > "${nk}/shut/in/nopin.rxt"
+    nk_nopin() { ( cd "${nk}/shut/in" || exit 1; chmod "$1" "${nk}/shut"; "${PCREC}" --allow-code=c -o - nopin.rxt 2>&1 | grep -o 'code.rxt:1 refused: .* no sha256 pin' ); chmod 700 "${nk}/shut"; }
+    nk_pin="code.rxt:1 refused: the lib line at nopin.rxt:1 carries no sha256 pin"
+    assert_eq "K234 a library's code without a pin is refused" "${nk_pin}" "$(nk_nopin 700)"
+    assert_eq "K234 ... and below a directory that may not be searched" "${nk_pin}" "$(nk_nopin 600)"
+else
+    echo "K234: SKIP the files and directories without permission (root may read them all)" >&2
+fi
+# a long path gives its end, so that the reason fits the message
+nk_deep="${nk}/$(printf '%0120d' 0)/$(printf '%0120d' 0)"
+mkdir -p "${nk_deep}"; ln -s loop "${nk_deep}/loop"
+assert_eq "K234 the reason is there after a long path" "1:...${nk_deep: -123}/loop: ${nk_loop}" "$(nk_ask x -o - "${nk_deep}/loop")"
+
+# K256 the line that asks for an unreadable file is named, at any depth and by every reader: an "include" line (its
+# file looked up, then read), a "lib" line (the same), and each below a file that another line reached.
+ln -s loop.rxt "${nk}/src/loop.rxt"
+printf '# a comment\n\ninclude "loop.rxt"\n\npattern a\n' > "${nk}/src/il.rxt"
+printf '# a comment\nlib "loop.rxt"\n\npattern a\n' > "${nk}/src/ll.rxt"
+printf 'include "il.rxt"\n\npattern z\n' > "${nk}/src/iil.rxt"; printf 'lib "ll.rxt"\n\npattern z\n' > "${nk}/src/lll.rxt"
+printf 'lib "il.rxt"\n\npattern z\n' > "${nk}/src/lil.rxt"
+nk_by="${nk}/src/loop.rxt: ${nk_loop}"
+for nk_f in il iil lil; do assert_eq "K256 the include line, from ${nk_f}.rxt" "1:by il.rxt:3: ${nk_by}" "$(nk_ask x -o - "${nk}/src/${nk_f}.rxt")"; done
+for nk_f in ll lll; do assert_eq "K256 the lib line, from ${nk_f}.rxt" "1:by ll.rxt:2: ${nk_by}" "$(nk_ask x -o - "${nk}/src/${nk_f}.rxt")"; done
+# two long paths: each gives its end, the asking line's number and the reason are whole
+cp "${nk}/src/ll.rxt" "${nk_deep}/ll.rxt"; ln -s loop.rxt "${nk_deep}/loop.rxt"
+nk_long2="$("${PCREC}" -o - "${nk_deep}/ll.rxt" 2>&1)"
+case "$nk_long2" in "pcrec: [value-shape] ..."*"0/ll.rxt:2: ..."*"0/loop.rxt: cannot be read: ${nk_loop}") pass "K256 two long paths" ;; *) fail "K256 two long paths" "$nk_long2" ;; esac
+
+# ---------------------------------------------------------------------------
+# K240 a refusal gives the caller's own text as it is, the bytes that stand for
+# the prefix inside the compiler (0x01, then q or Q) included: a path of a file
+# the pattern came from, and a name in the pattern.
+# ---------------------------------------------------------------------------
+ph="${WORKDIR}/no"$'\001'"q"$'\001'"Q"
+ph_shown="${WORKDIR}/no\\x01q\\x01Q"   # as a message prints it (K254)
+mkdir -p "${ph}"
+printf 'pattern b+\nname dd\nexport zz\n' > "${ph}/dd.rxt"
+printf 'lib "dd.rxt"\n\ntarget t = one\n\npattern x(?&dd)y\nname one\nfeatures all\n' > "${ph}/e.rxt"
+ph_says() {   # NEEDLE ARG... : "as written" when the refusal holds NEEDLE, else the refusal
+    local want="$1" out; shift
+    if out="$("${PCREC}" "$@" -o - 2>&1 >/dev/null)"; then echo "not refused"; return; fi
+    case "$out" in *"$want"*) echo "as written" ;; *) printf '%s\n' "$out" | cat -v ;; esac
+}
+assert_eq "K240 a path in a compile's refusal" "as written" "$(ph_says "capture group for (${ph_shown}/dd.rxt:1)" -p myfn "${ph}/e.rxt")"
+assert_eq "K240 ... and with the default prefix" "as written" "$(ph_says "capture group for (${ph_shown}/dd.rxt:1)" "${ph}/e.rxt")"
+
+# ---------------------------------------------------------------------------
+# K252 the artifact includes the header under the name it was written to, the
+# placeholder's bytes and a lone 0x01 included; a name #include cannot hold is
+# refused with nothing written.
+# ---------------------------------------------------------------------------
+hn="${WORKDIR}/hname"; mkdir -p "${hn}"
+hn_try() {   # BASENAME ARG... : "included" when BASENAME.c includes BASENAME.h, which exists; else what happened
+    local b="$1" out; shift
+    if ! out="$("${PCREC}" "$@" -o "${hn}/${b}.c" 2>&1)"; then
+        [ -e "${hn}/${b}.c" ] || [ -e "${hn}/${b}.h" ] && { echo "refused, and a file was written"; return; }
+        case "$out" in *"invalid output name"*) echo "refused" ;; *) printf '%s\n' "$out" | cat -v ;; esac; return
+    fi
+    if [ -f "${hn}/${b}.h" ] && LC_ALL=C grep -qxF -- "#include \"${b}.h\"" "${hn}/${b}.c"; then echo "included"
+    else LC_ALL=C grep '^#include "' "${hn}/${b}.c" | cat -v; fi
+}
+assert_eq "K252 an output name holding the placeholder" included "$(hn_try $'\001qx\001QY' -p myfn --pattern 'a+b')"
+assert_eq "K252 ... on the VM" included "$(hn_try $'v\001qx' -p myfn --engine=vm --pattern 'a+b')"
+assert_eq "K252 ... holding the lead byte alone, and at the end" included "$(hn_try $'a\001z.\001' --pattern 'a+b')"
+assert_eq "K252 ... of a template" included "$(hn_try $'s\001qx' -p myfn --subst '<$1>')"
+for hn_c in '"' $'\n' $'\r'; do
+    assert_eq "K252 an output name #include cannot hold ($(printf '%s' "$hn_c" | od -An -tx1 | tr -d ' '))" refused "$(hn_try "a${hn_c}b" --pattern 'a+b')"
+    assert_eq "K252 ... of a template" refused "$(hn_try "a${hn_c}b" --subst '<$1>')"
+done
+
+# K253 every form that prints, against a full disk.
+if full_out="$(python3 -I "$(dirname "${BASH_SOURCE[0]}")/stdout_full_check.py" "${PCREC}" 2>&1)"; then
+    case "$full_out" in SKIP*) echo "K253: ${full_out}" >&2 ;; *) pass "K253 ${full_out#PASS: }" ;; esac
+else fail "K253 a cut output is never exit 0" "$(printf '%s\n' "$full_out" | head -20)"; fi
+# ... and a file cut at a size limit: refused, with no file left behind.
+cut="${WORKDIR}/cutfile"; mkdir -p "${cut}"
+cut_out="$( ( ulimit -f 4; trap '' XFSZ; "${PCREC}" --pattern 'a+b(c|d)' -o "${cut}/big.c" ) 2>&1 )"; cut_rc=$?
+assert_eq "K253 an output file that could not be written whole is refused, and none is left" "1, said, 0 files" \
+    "${cut_rc}, $(case "$cut_out" in *"write error"*|*"File too large"*) echo said ;; *) printf '%s' "$cut_out" ;; esac), $(find "${cut}" -type f | wc -l | tr -d ' ') files"
+
+# K254 a file's own bytes in a message.
+if msg_out="$(python3 -I "$(dirname "${BASH_SOURCE[0]}")/message_check.py" "${PCREC}" "$(dirname "${PCREC}")/pcrec-analyze" 2>&1)"; then pass "K254 ${msg_out#PASS: }"
+else fail "K254 a message holds no control byte" "$(printf '%s\n' "$msg_out" | head -20)"; fi
 
 echo "cases failed: $total_fail"
 

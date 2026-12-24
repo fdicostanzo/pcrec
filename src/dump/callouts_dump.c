@@ -56,15 +56,21 @@ static const char *lc_escape(Arena *a, const char *s, size_t n)
     return o;
 }
 
+typedef struct {
+    const RxtReach          *g;
+    const struct RxtChains  *ch;    /* `g`'s chains, found at the first ask */
+} LcChains;
+
 /* A reached segment's chain of lines from the local file, root first: each
  * line as `FILE:LINE KIND "PATH"` and its pin or `unpinned`, joined by
  * ` > `. */
-static const char *lc_chain(Ctx *cx, const Ast *a)
+static const char *lc_chain(Ctx *cx, LcChains *c, const Ast *a)
 {
     const RxtReach *g = a->u.callout->reach;
     if (!g) return "-";
+    if (c->g != g) { c->g = g; c->ch = pcrec_rxt_reach_chains(&cx->arena, g); }
     const RxtReachEdge *path[64];
-    const size_t n = pcrec_rxt_reach_chain(g, a->u.callout->reach_real, path,
+    const size_t n = pcrec_rxt_reach_chain(c->ch, a->u.callout->reach_real, path,
                                            sizeof path / sizeof *path);
     StrBuf sb = pcrec_sb_scratch(&cx->arena);
     for (size_t i = 0; i < n; i++)
@@ -86,6 +92,7 @@ static void lc_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
 {
     (void)artifact; (void)len;
     LcRows *r = ud;
+    LcChains chains = { NULL, NULL };
     for (int i = 1; i <= cx->ncallouts; i++) {
         const Ast *a = cx->callout_nodes[i];
         const bool code = a->u.callout->bind == CO_CODE;
@@ -107,7 +114,7 @@ static void lc_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
             pcrec_callout_class_name(a->u.callout->fclass),
             a->u.callout->why ? a->u.callout->why : "-",
             code ? a->u.callout->trust : "-",
-            code ? lc_chain(cx, a) : "-",
+            code ? lc_chain(cx, &chains, a) : "-",
             a->u.callout->flag ? a->u.callout->flag : "-",
             code ? lc_escape(&cx->arena, a->u.callout->text,
                              a->u.callout->textlen)

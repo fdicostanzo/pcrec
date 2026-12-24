@@ -35,6 +35,11 @@ and the full roster with what each one does lives in
 [`docs/spec/tuning.md`](../spec/tuning.md); this guide doesn't
 reproduce the list because it changes more often than this page should.
 
+## `--analysis`
+
+If your text is unlike ordinary prose and markup, you can give pcrec counts
+from a sample of it: [analyses](analyses.md).
+
 ## `--engine`
 
 `--engine=dfa|vm|auto` (default `auto`) picks the matching strategy.

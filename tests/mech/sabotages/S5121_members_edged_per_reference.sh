@@ -8,7 +8,8 @@ SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/resource/run_resource_tests.sh|^work_case lbedges|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                    if (*c == here) break;
+SAB_BEFORE='                    cg_w_push(w, -1 - cg_w_list(w, a->u.bref.refs, a->u.bref.nrefs));
 '
 SAB_AFTER='                    /* SABOTAGE S5121 */
+                    for (int i = 0; i < a->u.bref.nrefs; i++) cg_w_push(w, a->u.bref.refs[i]);
 '

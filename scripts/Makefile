@@ -73,3 +73,8 @@ tests/queuemon.testreport: monread hooks/monitor_unread.sh test_queuemon.sh
 
 # hooks.test also runs the sibling hooks' fixture tests (hooks/test_*.sh)
 tests/hooks.testreport: hooks/pcre2_ref_guard.sh hooks/test_pcre2_ref_guard.sh
+
+# the remover (D226): three tests run it, and one reads all four tools' text. They run in `make test` too (test-remover).
+tests/scratchprune.testreport: saferemove.py tmpdir.sh wtprune tests/scratchprune_cases.py tests/wipe.py
+tests/tmpdir.sh.testreport: scratchprune saferemove.py tests/wipe.py
+tests/wtprune.testreport: saferemove.py

@@ -708,9 +708,16 @@ static void bref_mark_reads(const Ast *a, bool *mark, int nmark)
  * out-of-range entry cannot exist — and if one ever could, writing past the
  * array is the failure this guard makes impossible instead of unlikely.
  *
- * `*last` is the list marked last: the references to one name share theirs
- * (`pcrec_bref_resolve`), so a run of them reads it once (K216). */
-static void bref_mark(const Ast *a, bool *mark, int nmark, const int **last)
+ * `seen` holds the member lists already marked: the references to one name
+ * share theirs (`pcrec_bref_resolve`), so each list is read once (K216,
+ * K223). */
+typedef struct {
+    Arena      *a;
+    PcrecKeyMap seen;
+    int         refs;       /* the walk record: references met, */
+    long long   reads;      /* and members read for them */
+} BrefSeen;
+static void bref_mark(const Ast *a, bool *mark, int nmark, BrefSeen *bs)
 {
     for (;;) {
         switch (a->k) {
@@ -718,8 +725,14 @@ static void bref_mark(const Ast *a, bool *mark, int nmark, const int **last)
          * (`bref_mark_reads`); the call's arm below says why its target is
          * one of them. */
         case A_BREF:
-            if (a->u.bref.refs == *last) return;
-            *last = a->u.bref.refs;
+            bs->refs++;
+            if (a->u.bref.nrefs > 1) {
+                void **c = pcrec_keymap_at(bs->a, &bs->seen,
+                                           (uintptr_t)a->u.bref.refs);
+                if (*c) return;
+                *c = bs;
+            }
+            bs->reads += a->u.bref.nrefs;
             bref_mark_reads(a, mark, nmark);
             return;
         case A_VAR:
@@ -777,18 +790,18 @@ static void bref_mark(const Ast *a, bool *mark, int nmark, const int **last)
             return;
         case A_CAT:
             while (a->k == A_CAT) {
-                bref_mark(a->r, mark, nmark, last);
+                bref_mark(a->r, mark, nmark, bs);
                 a = a->l;
             }
             continue;
         case A_ALT:
             while (a->k == A_ALT) {
-                bref_mark(a->r, mark, nmark, last);
+                bref_mark(a->r, mark, nmark, bs);
                 a = a->l;
             }
             continue;
         case A_BOOL:
-            PCREC_FILTER_EACH(f, a) bref_mark(f->body, mark, nmark, last);
+            PCREC_FILTER_EACH(f, a) bref_mark(f->body, mark, nmark, bs);
             a = a->l;
             continue;
         }
@@ -796,10 +809,11 @@ static void bref_mark(const Ast *a, bool *mark, int nmark, const int **last)
     }
 }
 
-void pcrec_bref_mark(const Ast *a, bool *mark, int nmark)
+void pcrec_bref_mark(Arena *ar, const Ast *a, bool *mark, int nmark)
 {
-    const int *last = NULL;
-    bref_mark(a, mark, nmark, &last);
+    BrefSeen bs = { .a = ar };
+    bref_mark(a, mark, nmark, &bs);
+    if (bs.refs) pcrec_walk_trace("brmark", bs.refs, bs.reads);
 }
 
 /* ---- [DD-14] does this tree carry a SUBROUTINE CALL? ---------------------

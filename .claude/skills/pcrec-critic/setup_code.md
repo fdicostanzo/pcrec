@@ -4,13 +4,13 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 
 ## Trees
 
-- **SC-1** Export SUBJECT, BASE and any per-commit tree with `git archive` under `R`, delete every denylisted path from each, and build each CLEAN: a `build/` seeded from another tree outlives the archive's mtimes and silently yields that tree's binary. Only plant trees made from the SUBJECT are seeded.
-- **SC-2** Before running a checker that asks git for the tree's files (`scripts/m6read_check_sab_anchors.py`), run `git init -q` and `git add -A` in the export: without that it reports runner rows as NOT READ.
+- **SC-1** Export SUBJECT, BASE and any per-commit tree with `git archive` under `R`, delete every denylisted path from each, and build each CLEAN: a `build/` seeded from another tree outlives the archive's mtimes and silently yields that tree's binary. Only plant trees made from the SUBJECT are seeded. A tool that finds its repository by its own location may have a detached worktree, read only (r320).
+- **SC-2** Before running a checker that asks git for the tree's files (`scripts/m6read_check_sab_anchors.py`), run `git init -q` and `git add -A` in the export: without that it reports runner rows as NOT READ. The same before a whole suite runs in an export (r322).
 - **SC-3** Harness-only subject (`src/`, `lib/`, `cli/` byte-identical BASE vs SUBJECT): share the build tree and reuse the previous round's plants instead of rebuilding.
 - **SC-4** Fix-up round (the subject fixes a reviewed tree): also build the previously REVIEWED tree clean and give the kit a `reviewed` selector, so a fix's move is told from the original change's.
 - **SC-5** Test-only subject whose tested behaviour main has CHANGED since BASE: also build a main-HEAD tree with the subject's tests overlaid and run them there.
 - **SC-6** The promise includes trace records, or a touched trace sits behind a guard: grep the guard (`PCREC_KS_TRACE`, `PCREC_CAND_TRACE`, whatever the `#if` names) and build BASE and SUBJECT trace binaries for it ONCE, before briefing. For MFTRACE REACH equality build the MF_TRACE pair with `tests/memfn/mk_mftrace_lib.sh` plus one gcc link.
-- **SC-7** Allocation-injector subject (alloc_check, mg-peak, a fail-at-N harness): build the BASE and SUBJECT injected libs with the SUBJECT's injector header, so both count the same sites.
+- **SC-7** Allocation-injector subject (alloc_check, mg-peak, a fail-at-N harness): build the BASE and SUBJECT injected libs with the SUBJECT's injector header, so both count the same sites. List the libc calls that can return ENOMEM and that the injector does not fail (r318 F3: `stat`, `readdir`).
 - **SC-8** The subject touches a limit or a retry ladder: also build BASE and SUBJECT with the limits compiled down, and a third with the new margin at its tightest.
 
 ## Jobs the coordinator runs itself at setup
@@ -43,6 +43,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-39** Under a box hold, plants become mutations of the EMITTED C, not rebuilds.
 - **SC-46** Before the plant runs, run the section in ONE plant tree with NO edit applied and require green. A plant tree is a copy of the whole export, never a list of directories (r309: trees without `studies/` made every plant red).
 - **SC-47** At hand-back, fetch and trial-merge main (`git merge-tree`): main can take code during a round whose launch text said documents only. Name the conflicts and the counts to retake (r313).
+- **SC-48** A subject that deletes, moves or kills is reviewed only inside a sandbox where the real target cannot be seen (r320: bwrap, the machine read-only, a private directory mounted as /var/tmp). Prove the sandbox first with a canary of the SAME path outside it (r323).
 
 ## The run kit
 
@@ -50,7 +51,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-41** The kit has a `source` command for `.rxt` files and a route for `--emit-facts` and `--emit-ir`, and maps pcrec's `-i` to PCRE2's flag in the oracle call. A corpus run that compiled PATTERNS only is not described as covering definitions.
 - **SC-42** The subject bumps abi: normalize the abi number ONLY on lines that name the abi (the provenance comment, `PCREC_RX_ABI_H`, `.abi =`); the identity sweep uses that normalization or does not run; check it with one pattern whose DATA holds the old number.
 - **SC-43** Derive a normalizer's line set from every OUTPUT SURFACE that prints the stamp (facts, emit-ir, dumps), not from the producing field's readers.
-- **SC-44** For a single-file algorithm subject the kit carries a `relink.sh` (the modified source linked against the review tree's objects) so critics build variants in seconds.
+- **SC-44** For a single-file algorithm subject the kit carries a `relink.sh` (the modified source linked against the review tree's objects) so critics build variants in seconds. Its include path is the Makefile's own list, never the source's directory (r318).
 - **SC-45** Enforce per-lens compile caps and serialisation IN the kit, not in brief text. The kit takes a process slot per command (`flock` on N slot files), setup jobs included, so a process cap holds without wording in the briefs (r298). Suites whose job count defaults to `nproc` get `JOBS=1`/`PROCS=1` from the kit (r302).
 
 ## Merge subjects
@@ -63,3 +64,6 @@ A commit uniting two lanes' branches.
 - **SC-53** A sweep counts TIMEOUTS in their own column, never as movers, and a paused sweep re-runs whatever timed out.
 - **SC-54** A dual build for a new CACHE ignores the cache's size cap, so small corpus machines reach it (r289).
 - **SC-55** A STATUS file is appended by the jobs only; nobody edits it in place (r299).
+- **SC-57** No planted copy lies inside a tree while a suite runs in it: suites enumerate files, and the plant turns them red (r326).
+- **SC-58** An injector subject: time ONE plant run before queueing the batch, and run only the mode the row's suite uses (r324: 6 to 7 minutes a plant against 2).
+- **SC-59** Run the kit's sweep once on 5 patterns with EACH flag set the round will use before leaving its jobs alone (r328: three of six died on an argument).

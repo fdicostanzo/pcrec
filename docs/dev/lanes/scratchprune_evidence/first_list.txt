@@ -1,0 +1,329 @@
+KEEP    scratch/crit-keep-design       20.9 GB  a repository that no test made is in it: 'scratch/crit-keep-design/clone/.git'
+KEEP    scratch/crit-earlyref          12.3 GB  a repository that no test made is in it: 'scratch/crit-earlyref/merge/.git'
+KEEP    scratch/crit-armbase            4.4 GB  changed in the last 120 minutes
+KEEP    scratch/crit-altbound-code      2.8 GB  changed after its review was filed
+KEEP    scratch/classfold               2.2 GB  a repository that no test made is in it: 'scratch/classfold/mix/.git'
+KEEP    scratch/crit-vmreach            1.7 GB  changed after its review was filed
+KEEP    scratch/k195fix2                1.7 GB  its worktree is still there
+KEEP    scratch/oldchecks               1.7 GB  its worktree is still there
+KEEP    scratch/pairprice               1.6 GB  its worktree is still there
+KEEP    scratch/crit-lmspine            1.4 GB  changed after its review was filed
+KEEP    scratch/crit-oom2               1.3 GB  in use by a process
+KEEP    scratch/k195fix                 1.3 GB  its worktree is still there
+KEEP    scratch/crit-k50                1.2 GB  in use by a process
+KEEP    scratch/crit-beta011            1.1 GB  changed in the last 120 minutes
+KEEP    scratch/k50harvest              1.0 GB  its worktree is still there
+KEEP    scratch/pairfix                 0.9 GB  its worktree is still there
+KEEP    scratch/crit-langtext           0.9 GB  a directory we may not read, write or enter: 'scratch/crit-langtext/kit'
+KEEP    scratch/adm1221fix              0.7 GB  a repository that no test made is in it: 'scratch/adm1221fix/clone/.git'
+KEEP    scratch/langtext-lane           0.6 GB  no lane of that name is known
+KEEP    scratch/oom2                    0.5 GB  its worktree is still there
+KEEP    scratch/crit-u7span2            0.5 GB  a directory we may not read, write or enter: 'scratch/crit-u7span2/subject'
+KEEP    scratch/enctriage               0.4 GB  its worktree is still there
+KEEP    scratch/crit-u7span             0.4 GB  a directory we may not read, write or enter: 'scratch/crit-u7span/subject'
+KEEP    scratch/armbasefix              0.4 GB  no lane of that name is known
+KEEP    scratch/stampabi                0.4 GB  in use by a process
+KEEP    scratch/toolrowsfix2            0.2 GB  a socket, fifo or device: 'scratch/toolrowsfix2/drill.nD3W/drills/root.uL4MDe/sock/s'
+KEEP    scratch/langtext2               0.2 GB  its worktree is still there
+KEEP    scratch/toolrowsfix             0.1 GB  a directory we may not read, write or enter: 'scratch/toolrowsfix/drill.vUFgIL/out/d/sub'
+KEEP    scratch/beta011                93.4 MB  its worktree is still there
+KEEP    scratch/langtext               55.2 MB  its worktree is still there
+KEEP    scratch/anafix2                45.7 MB  its worktree is still there
+KEEP    scratch/cardsfix2              23.3 MB  no lane of that name is known
+KEEP    scratch/cardsfix               20.7 MB  no lane of that name is known
+KEEP    scratch/dfacost3               15.8 MB  no lane of that name is known
+KEEP    scratch/anafix                 12.8 MB  its worktree is still there
+KEEP    scratch/crit-fliprev2-sound     2.1 MB  changed after its review was filed
+KEEP    scratch/dfacost2                1.4 MB  no lane of that name is known
+KEEP    scratch/scratchprune            0.7 MB  a process names it
+KEEP    scratch/bool7efix               0.7 MB  no lane of that name is known
+KEEP    scratch/bool7e                  0.5 MB  its worktree is still there
+KEEP    scratch/crit-memfn-checkorder    0.0 MB  no filed review of that name
+KEEP    scratch/crit-memfn-spanpick4    0.0 MB  no filed review of that name
+KEEP    scratch/crit-memfn-spanpick5    0.0 MB  no filed review of that name
+KEEP    scratch/sweeppar.build.log      0.0 MB  not a folder (the age rule only)
+KEEP    scratch/crit-predspec22         0.0 MB  changed after its review was filed
+KEEP    scratch/crit-toolrows-code      0.0 MB  a directory we may not read, write or enter: 'scratch/crit-toolrows-code/w.pa9b/drill.NDZI7H/out/d/sub'
+KEEP    scratch/design_move             0.0 MB  no lane of that name is known
+KEEP    scratch/entry                   0.0 MB  a process names it
+KEEP    scratch/u4tri3-s1340.log        0.0 MB  not a folder (the age rule only)
+KEEP    scratch/crit-memfn-bspan        0.0 MB  no filed review of that name
+KEEP    scratch/crit-memfn-bspan3       0.0 MB  no filed review of that name
+KEEP    scratch/crit-preddoc3           0.0 MB  changed after its review was filed
+KEEP    scratch/crit-predfold1121       0.0 MB  changed after its review was filed
+KEEP    scratch/crit-predfold1131       0.0 MB  changed after its review was filed
+KEEP    scratch/crit-predspec24         0.0 MB  changed after its review was filed
+KEEP    scratch/predlint                0.0 MB  changed in the last 120 minutes
+KEEP    scratch/size                    0.0 MB  no lane of that name is known
+KEEP    scratch/snap                    0.0 MB  a process names it
+KEEP    scratch/mgr/*                at least 0.0 MB  440 children: the age rule, 3 days
+REMOVE  scratch/looklocdes4            20.9 GB  lane merged; what documents name stays
+REMOVE  scratch/looklocdes5            15.2 GB  lane merged
+REMOVE  scratch/crit-ledger-code       14.5 GB  review r294 filed; what documents name stays
+REMOVE  scratch/crit-k195fix2-code     14.1 GB  review r286 filed
+REMOVE  scratch/crit-possquadfix       13.6 GB  review r302 filed
+REMOVE  scratch/crit-classfold         13.2 GB  review r303 filed
+REMOVE  scratch/keepbyte               13.1 GB  lane merged
+REMOVE  scratch/crit-keep-code         11.7 GB  review r293 filed
+REMOVE  scratch/crit-lookrm-code        9.7 GB  review r281 filed
+REMOVE  scratch/crit-k195-code          9.7 GB  review r284 filed
+REMOVE  scratch/loopctx2                9.2 GB  lane merged
+REMOVE  scratch/crit-quadwalk-code      8.9 GB  review r282 filed
+REMOVE  scratch/crit-unrollfit          8.5 GB  review r304 filed
+REMOVE  scratch/crit-flipcand-unit4     8.1 GB  review r258 filed
+REMOVE  scratch/altbound                7.8 GB  lane merged
+REMOVE  scratch/crit-k192code           5.7 GB  review r273 filed
+REMOVE  scratch/eqclassfix              5.0 GB  lane merged
+REMOVE  scratch/crit-bool7b             4.6 GB  review r298 filed
+REMOVE  scratch/crit-altboundfix-code    4.4 GB  review r287 filed
+REMOVE  scratch/crit-looklocdes3-design    4.1 GB  review r278 filed; what documents name stays
+REMOVE  scratch/cpset                   3.9 GB  lane merged; what documents name stays
+REMOVE  scratch/crit-loopctx            3.8 GB  review r295 filed
+REMOVE  scratch/slowfix                 3.5 GB  lane merged
+REMOVE  scratch/crit-subsetwide-code    3.4 GB  review r289 filed
+REMOVE  scratch/crit-looklocdes2-design    3.3 GB  review r277 filed; what documents name stays
+REMOVE  scratch/crit-bool7a             3.1 GB  review r296 filed
+REMOVE  scratch/eqclass                 2.9 GB  lane merged
+REMOVE  scratch/subsetwide              2.8 GB  lane merged
+REMOVE  scratch/oldcrashfix             2.8 GB  lane merged
+REMOVE  scratch/crit-eqclass            2.8 GB  review r297 filed; what documents name stays
+REMOVE  scratch/altboundfix2            2.5 GB  branch gone, report on main
+REMOVE  scratch/looklocdes2             2.5 GB  lane merged; what documents name stays
+REMOVE  scratch/bool7cfix               2.5 GB  lane merged
+REMOVE  scratch/crit-cpset              2.4 GB  review r292 filed
+REMOVE  scratch/crit-pairprice          2.4 GB  review r313 filed
+REMOVE  scratch/defchainfix             2.4 GB  branch gone, report on main
+REMOVE  scratch/bool7c                  2.4 GB  lane merged
+REMOVE  scratch/subsetwide2             2.4 GB  branch gone, report on main
+REMOVE  scratch/growthtri               2.0 GB  lane merged
+REMOVE  scratch/posmass                 1.9 GB  lane merged; what documents name stays
+REMOVE  scratch/possquadfix             1.9 GB  lane merged
+REMOVE  scratch/bool7d                  1.7 GB  lane merged
+REMOVE  scratch/altboundfix             1.6 GB  lane merged
+REMOVE  scratch/bool7cmemo              1.6 GB  branch gone, report on main
+REMOVE  scratch/bool7bfix               1.6 GB  lane merged
+REMOVE  scratch/lookrm                  1.5 GB  lane merged
+REMOVE  scratch/looklocdes              1.5 GB  lane merged; what documents name stays
+REMOVE  scratch/crit-posmass            1.5 GB  review r291 filed
+REMOVE  scratch/stackfix                1.3 GB  branch gone, report on main
+REMOVE  scratch/keepbyte2               1.2 GB  lane merged
+REMOVE  scratch/unrollfit               1.2 GB  lane merged
+REMOVE  scratch/defchain                1.2 GB  lane merged
+REMOVE  scratch/crit-looklocate2        1.2 GB  review r271 filed
+REMOVE  scratch/crit-bool7e             1.2 GB  review r316 filed
+REMOVE  scratch/crit-looklocate         1.1 GB  review r268 filed; what documents name stays
+REMOVE  scratch/lmspine                 1.1 GB  lane merged
+REMOVE  scratch/ledgerfix               1.1 GB  lane merged
+REMOVE  scratch/earlyrefuse2            1.0 GB  lane merged
+REMOVE  scratch/lc1bland                0.9 GB  lane merged; what documents name stays
+REMOVE  scratch/vmreachfix              0.9 GB  lane merged
+REMOVE  scratch/bool7b                  0.8 GB  lane merged
+REMOVE  scratch/oldcrash                0.8 GB  lane merged
+REMOVE  scratch/bool7a                  0.8 GB  lane merged
+REMOVE  scratch/unit4fix                0.8 GB  lane merged; what documents name stays
+REMOVE  scratch/slowwalks               0.8 GB  lane merged
+REMOVE  scratch/quadwalkfix             0.7 GB  lane merged
+REMOVE  scratch/u4tri3                  0.7 GB  lane merged
+REMOVE  scratch/looklocdes3             0.7 GB  lane merged; what documents name stays
+REMOVE  scratch/keepbyte3               0.7 GB  lane merged; what documents name stays
+REMOVE  scratch/possquad                0.7 GB  lane merged
+REMOVE  scratch/ledgerbuild             0.6 GB  branch gone, report on main
+REMOVE  scratch/attemptledger           0.6 GB  lane merged
+REMOVE  scratch/crit-attemptledger      0.6 GB  review r290 filed
+REMOVE  scratch/vmreach                 0.5 GB  lane merged
+REMOVE  scratch/crit-toolrowsfix        0.5 GB  review r288 filed; what documents name stays
+REMOVE  scratch/bool7dfix               0.4 GB  lane merged
+REMOVE  scratch/crit-looklocdes-design    0.4 GB  review r275 filed
+REMOVE  scratch/landrm                  0.4 GB  lane merged
+REMOVE  scratch/u4tri2                  0.4 GB  lane merged; what documents name stays
+REMOVE  scratch/u4tri                   0.4 GB  lane merged
+REMOVE  scratch/crit-oldcrash           0.2 GB  review r312 filed; what documents name stays
+REMOVE  scratch/landfix                 0.1 GB  branch gone, report on main
+REMOVE  scratch/earlyrefuse             0.1 GB  lane merged
+REMOVE  scratch/qmonfix                 0.1 GB  branch gone, report on main
+REMOVE  scratch/dfacost                 0.1 GB  lane merged
+REMOVE  scratch/lookrmfix              99.7 MB  lane merged
+REMOVE  scratch/crit-anafix            97.8 MB  review r317 filed; what documents name stays
+REMOVE  scratch/revend                 93.3 MB  lane merged
+REMOVE  scratch/watchfix               78.8 MB  lane merged
+REMOVE  scratch/k195fix3               72.2 MB  branch gone, report on main; what documents name stays
+REMOVE  scratch/loopctx                62.7 MB  lane merged
+REMOVE  scratch/unit4                  55.1 MB  lane merged; what documents name stays
+REMOVE  scratch/k192fix                33.0 MB  lane merged
+REMOVE  scratch/toolfix1               23.3 MB  lane merged
+REMOVE  scratch/k192fix2               18.2 MB  lane merged
+REMOVE  scratch/quadwalk               17.9 MB  lane merged
+REMOVE  scratch/crit-dfacost-study     14.3 MB  review r279 filed
+REMOVE  scratch/landstack               9.4 MB  lane merged; what documents name stays
+REMOVE  scratch/smallfix                9.1 MB  lane merged
+REMOVE  scratch/u4verdict               6.6 MB  lane merged; what documents name stays
+REMOVE  scratch/toolrows                3.0 MB  lane merged
+REMOVE  scratch/looklocarch2            2.7 MB  lane merged
+REMOVE  scratch/crit-u7span3            2.0 MB  review r272 filed
+REMOVE  scratch/sweeppar                1.3 MB  lane merged
+REMOVE  scratch/u7rev                   0.8 MB  lane merged
+REMOVE  scratch/mgr/checkers124.md      0.8 MB  nothing changed for 3 days
+REMOVE  scratch/crit-adm1221            0.7 MB  review r267 filed
+REMOVE  scratch/looklocarch             0.6 MB  lane merged
+REMOVE  scratch/rowpass                 0.6 MB  lane merged
+REMOVE  scratch/mgr/gccq                0.5 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k177b.c             0.5 MB  nothing changed for 3 days
+REMOVE  scratch/cloudalert              0.5 MB  lane merged
+REMOVE  scratch/landu4                  0.5 MB  lane merged
+REMOVE  scratch/mgr/ck.md               0.4 MB  nothing changed for 3 days
+REMOVE  scratch/criticskill             0.4 MB  lane merged
+REMOVE  scratch/looklocarch3            0.3 MB  lane merged
+REMOVE  scratch/mgr/resid2_c-default.txt    0.3 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/resid2_c-vm.txt     0.3 MB  nothing changed for 3 days
+REMOVE  scratch/u4merge                 0.3 MB  lane merged
+REMOVE  scratch/mgr/engcomp.patch       0.2 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/spans_arch_rev3.md    0.2 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/neon_v.md           0.2 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/neon_v_for_p1inc.md    0.2 MB  nothing changed for 3 days
+REMOVE  scratch/sabfile                 0.1 MB  lane merged
+REMOVE  scratch/mgr/owner_before_trim_20261214.md    0.1 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/spans_rev2.md       0.1 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/spans_rev2b.md      0.1 MB  nothing changed for 3 days
+REMOVE  scratch/u7design                0.1 MB  lane merged
+REMOVE  scratch/sumfresh                0.1 MB  lane merged
+REMOVE  scratch/u7rev3                  0.1 MB  lane merged
+REMOVE  scratch/adm1221                 0.1 MB  lane merged
+REMOVE  scratch/rowclose                0.1 MB  lane merged
+REMOVE  scratch/mgr/nb.c                0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/neonjobs            0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/nv.c                0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/bqtest.log          0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k177v.c             0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lb.c                0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/qmonfix_boxqueue_test.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/t.c                 0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/vlbq.c              0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/z.c                 0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/p2probe             0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/tw.c                0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/d32.c               0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/d32.h               0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/flipref2x-start.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k.h                 0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k177b.h             0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k177v.h             0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lb.h                0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lc0jobs             0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lc1ajobs            0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lever_art.69ddUU.h    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/nb.h                0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/nv.h                0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/p.h                 0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/p____ab_c_.c        0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/p____ab_c_.h        0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/pc____abc__.c       0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/pc____abc__.h       0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/r.h                 0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/t.h                 0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/tw.h                0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/vlbq.h              0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/z.h                 0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/arfresh             0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/flipref2x-deny.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k.c                 0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lc1bjobs            0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/r.c                 0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/spanspike           0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/150-main-flagbuild2-validate    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/add.txt             0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/cloudcheck_main.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/flagdemote_owed.txt    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/rm.txt              0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/u2f                 0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/wake_s157.md        0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/wake_s158_close.md    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/wake_s159_close.md    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/wake_s160_close.md    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/205-main-rd27-codegen    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/205-main-u3bb-codegen    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/210-kit-legbase     0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/280-rxtfix3-codegen    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/281-rxtfix3-mech    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/300-classjump-dirtime    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/archblind.log       0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/cardslin.job        0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/cardslin2.job       0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/cmp2.out            0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/cmp2.py             0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/cmp3.out            0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/d195add1.md         0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/docsland-test.sh    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/esw_test.log        0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/flagbuild_R1.txt    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/flagtri_rows.txt    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/gentimeout_plain.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/gentimeout_san.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/graphform_rulings_inputs.md    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/i192.md             0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/i193.md             0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/journal_pending.txt    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k178regen.log       0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k178regen2.log      0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k178strict.log      0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k179merge_regen.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k182f2-test.sh      0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/k182rows-test.sh    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/kr1.md              0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/kr2.md              0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_citri5.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flagbuild.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flagbuild2.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flagmap.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flagmap2.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flagtri.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flagtri2.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flipcen.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flipdes1.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flipdes2.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flipref.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flipref2.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flipref2x.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flipref3.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_flipref3x.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_fliprev.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_fliprev2.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_fliprev3.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_mgaa.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_tdfau3fix.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_u3land.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_u3tri.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_u8ana.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_u8bench.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_u8rules.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lanewatch_unit4.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/lbl.in              0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/o129note.txt        0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/p.rx                0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/p2compile.py        0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/pinproof_test_job    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/resid2_facts.txt    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/resid3_c-default.txt    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/resid3_facts.txt    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/restartd27_author_report.md    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/s3909tri-test.sh    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/sf_gather.log       0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/sf_kinds.log        0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/stages-landing      0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/t.err               0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/u2fland_test_job    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/u3ba-mech.orig      0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/u3ba-test.sh        0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/u3bc-sweep.sh       0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/u3bctri-mech.sh     0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/u3k191-axes.sh      0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/u3k191-test.sh      0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/u8repro.txt         0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/ubsantri_report.md    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/wake_s158_inflight.md    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/u7rev2                  0.0 MB  lane merged
+REMOVE  scratch/mgr/arfresh_build.log    0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/ci_shard10.log      0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/err                 0.0 MB  nothing changed for 3 days
+REMOVE  scratch/mgr/resid3_c-vm.txt     0.0 MB  nothing changed for 3 days
+scratchprune: 268 to remove, 297.2 GB; 498 kept
+dry run, nothing changed. Next: scripts/scratchprune --mark-root (once), then scripts/scratchprune --apply --count 268

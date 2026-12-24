@@ -12,6 +12,7 @@
  * allocator and receives refusals and notes as text. */
 
 #include <dirent.h>
+#include <errno.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -60,24 +61,53 @@ static char *ks_join(const KsAlloc *a, KsJoin j, const char *dir,
     return ks_fmt(a, "%s%s%s", dir, slash ? "/" : "", entry);
 }
 
-/* True iff `p` names an existing regular file. */
-static bool ks_path_is_file(const char *p)
+/* ---- is it there ----------------------------------------------------- */
+
+KsThere pcrec_ks_there(bool ok)
+{
+    const int why = errno;
+    if (ok) return (KsThere){ KS_THERE, 0 };
+    switch (why) {
+    case 0:              /* the other answer the call can give (ksrc.h) */
+    case ENOENT:
+    case ENOTDIR:
+    case ENAMETOOLONG:
+        return (KsThere){ KS_NOT_THERE, 0 };
+    default:
+        return (KsThere){ KS_NOT_KNOWN, why };
+    }
+}
+
+const char *pcrec_ks_why(int why)
+{
+    return why == ENOMEM ? "out of memory" : strerror(why);
+}
+
+KsThere pcrec_ks_is_file(const char *path)
 {
     struct stat st;
-    return stat(p, &st) == 0 && S_ISREG(st.st_mode);
+    KsThere t = pcrec_ks_there(stat(path, &st) == 0);
+    if (t.is == KS_THERE && !S_ISREG(st.st_mode)) t.is = KS_NOT_THERE;
+    return t;
 }
 
-/* ---- the name rule and classification -------------------------------- */
-
-bool pcrec_ks_name_ok(const char *s, size_t n)
+void pcrec_ks_unread(const KsAlloc *a, const char *path, int why, KsErr *err)
 {
-    if (n == 0 || s[0] < 'a' || s[0] > 'z') return false;
-    for (size_t i = 1; i < n; i++)
-        if (!((s[i] >= 'a' && s[i] <= 'z') || (s[i] >= '0' && s[i] <= '9') ||
-              s[i] == '_' || s[i] == '-'))
-            return false;
-    return true;
+    /* A long path gives its end: the reason comes after it and must fit. */
+    KsErr said;
+    const size_t n = strlen(path), room = sizeof said.msg / 2;
+    ks_fail(&said, "%s%s: cannot be read: %s", n > room ? "..." : "",
+            n > room ? path + (n - room) : path, pcrec_ks_why(why));
+    pcrec_ks_lost(a, why, said.msg, err);
 }
+
+void pcrec_ks_lost(const KsAlloc *a, int why, const char *said, KsErr *err)
+{
+    if (a->unread) a->unread(a->ctx, why, ks_fmt(a, "%s", said));
+    ks_fail(err, "%s", said);
+}
+
+/* ---- classification (the name rule: shared/ks_name.h) ---------------- */
 
 /* A spelling rule with no probe (§3.2): under NAME_ELSE_FILE a string that
  * is not a legal name is a FILE, whatever exists on disk. */
@@ -269,16 +299,26 @@ long pcrec_ks_tsv_col(const KsTsvSection *s, const char *name)
 /* An equality test over the entries, never discovery: a case-insensitive
  * filesystem would open `Log.rxt` for `log.rxt`, and this is what refuses
  * that [r2 M-S6]. */
-bool pcrec_ks_dir_has_exact(const char *dir, const char *fname)
+KsThere pcrec_ks_dir_has_exact(const char *dir, const char *fname)
 {
     DIR *d = opendir(dir);
-    struct dirent *e;
-    bool hit = false;
-    if (!d) return false;
-    while (!hit && (e = readdir(d)) != NULL)
-        hit = !strcmp(e->d_name, fname);
+    KsThere t = pcrec_ks_there(d != NULL);
+    const struct dirent *e;
+    if (!d) return t;
+    do {
+        errno = 0;                  /* its end and its failure are both NULL */
+        e = readdir(d);
+    } while (e && strcmp(e->d_name, fname) != 0);
+    t = pcrec_ks_there(e != NULL);
     closedir(d);
-    return hit;
+    return t;
+}
+
+/* `pcrec_ks_unread` as a stop's result. */
+static KsRes ks_unread(const KsWalk *w, const char *path, int why)
+{
+    pcrec_ks_unread(w->alloc, path, why, w->err);
+    return KS_RES_ERROR;
 }
 
 /* Probes one directory stop for `entry` (a NAME's `<name><suffix>`, or a
@@ -292,16 +332,18 @@ static KsRes ks_probe_dir(const KsWalk *w, const char *dir, const char *entry,
     char *path = ks_join(w->alloc, k->join, dir, entry);
     void *doc = NULL;
     size_t nitems = 0;
+    KsThere there = { KS_NOT_THERE, 0 };
     switch (k->entry_match) {
-    case KS_ENTRY_EXACT:
-        if (!pcrec_ks_dir_has_exact(dir, entry)) return KS_RES_ABSENT;
-        break;
-    case KS_ENTRY_PROBE_EXISTS:
-        if (!ks_path_is_file(path)) return KS_RES_ABSENT;
-        break;
+    case KS_ENTRY_EXACT:        there = pcrec_ks_dir_has_exact(dir, entry); break;
+    case KS_ENTRY_PROBE_EXISTS: there = pcrec_ks_is_file(path); break;
     }
+    if (there.is == KS_NOT_KNOWN)
+        return ks_unread(w, k->entry_match == KS_ENTRY_EXACT ? dir : path, there.why);
+    if (there.is == KS_NOT_THERE) return KS_RES_ABSENT;
     {
-        const char *sec = pcrec_ks_derived_section(k, path);
+        int why;
+        const char *sec = pcrec_ks_derived_section(k, path, &why);
+        if (why) return ks_unread(w, path, why);
         if (sec) {
             ks_fail(w->err, "%s carries '#section %s', a derived view of %s "
                     "and never an input: %s %s --view=canonical writes the "
@@ -358,7 +400,10 @@ KsRes pcrec_ks_resolve(const KsWalk *w, KsReq req, const char *ref, size_t from,
     const char *entry = ref;
     memset(hit, 0, sizeof *hit);
     if (req == KS_REQ_PATH && ref[0] == '/') {
-        if (from > 0 || !ks_path_is_file(ref)) return KS_RES_ABSENT;
+        if (from > 0) return KS_RES_ABSENT;
+        const KsThere there = pcrec_ks_is_file(ref);
+        if (there.is == KS_NOT_KNOWN) return ks_unread(w, ref, there.why);
+        if (there.is == KS_NOT_THERE) return KS_RES_ABSENT;
         hit->at = KS_AT_DIRS;
         hit->path = ref;
         return KS_RES_FOUND;
@@ -469,7 +514,7 @@ int pcrec_ks_view_write(const KsKind *k, const char *view, const KsOut *o,
     return -1;
 }
 
-const char *pcrec_ks_derived_section(const KsKind *k, const char *path)
+const char *pcrec_ks_derived_section(const KsKind *k, const char *path, int *why)
 {
     static const char tag[] = "#section ";
     FILE *f;
@@ -478,7 +523,13 @@ const char *pcrec_ks_derived_section(const KsKind *k, const char *path)
     size_t at = 0, n = 0;
     bool line_start = true, in_name = false;
     int c;
-    if (!k->derived_sections || !(f = fopen(path, "rb"))) return NULL;
+    *why = 0;
+    if (!k->derived_sections) return NULL;
+    errno = 0;
+    if (!(f = fopen(path, "rb"))) {
+        *why = pcrec_ks_there(false).why;
+        return NULL;
+    }
     while (!hit && (c = getc(f)) != EOF) {
         if (in_name) {
             if (c == '\n' || c == '\r' || c == '\t' || c == ' ') {
@@ -509,6 +560,7 @@ const char *pcrec_ks_derived_section(const KsKind *k, const char *path)
         for (size_t i = 0; k->derived_sections[i]; i++)
             if (!strcmp(k->derived_sections[i], name)) hit = k->derived_sections[i];
     }
+    if (!hit && ferror(f)) *why = pcrec_ks_there(false).why;
     fclose(f);
     return hit;
 }

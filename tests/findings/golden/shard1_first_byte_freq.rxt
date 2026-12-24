@@ -2,7 +2,7 @@ analysis pin
     freq
         question How often does each byte occur in this exemplar?
         reader byte-rate (docs/spec/findings.md §4)
-        analyzer pcrec-analyze 0.1 --scan freq
+        analyzer pcrec-analyze 0.1 --scan freq --shard 1/4
         encoding ascii
         serves byte-rate when byte,utf8 via unigram
         row 5a 1
@@ -12,4 +12,5 @@ analysis pin
         provenance
             source exemplar
             retrieved 2026-09-28
-            bytes 48
+            bytes 193
+            sha256 9e69b5dc490414f15d5a5b73e285591dac4d4037057c282fe90e370eed40decf

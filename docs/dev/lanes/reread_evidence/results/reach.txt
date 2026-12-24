@@ -1,0 +1,26 @@
+set      form                      all  carry not told  every filter
+corpus   dfa/attempt               244     41        0     83     83
+corpus   dfa/compound               36      4       29      0      0
+corpus   dfa/cover                1244      0     1243      0      0
+corpus   dfa/empty                 393      0      392      0      0
+corpus   dfa/landmark-walk          78      1        0      0      0
+corpus   dfa/rev-end               210     27      153      0      0
+corpus   dfa/unanchored           1382     62       14      0      0
+corpus   refused                   578      0        0      0      0
+corpus   vm/attempt+vm             196     19        0     25      0
+corpus   vm/no scan                923      0      923      0      0
+corpus   vm/rev-end+vm              92     49       43      0      0
+corpus   vm/unanchored+vm         1037    652        0      0      0
+wild     dfa/attempt                 6      4        0      1      1
+wild     dfa/cover                  12      0       12      0      0
+wild     dfa/landmark-walk           1      0        0      0      0
+wild     dfa/rev-end                 7      0        6      0      0
+wild     dfa/unanchored             20      5        0      0      0
+wild     vm/attempt+vm              13     11        0      0      0
+wild     vm/no scan                  9      0        9      0      0
+wild     vm/unanchored+vm           11     11        0      0      0
+witness  dfa/attempt                 1      1        0      1      1
+witness  dfa/unanchored              1      1        0      0      0
+witness  vm/attempt+vm               1      1        0      1      0
+witness  vm/unanchored+vm            3      3        0      0      0
+reach: OK (5920 patterns compiled)

@@ -13,7 +13,8 @@
  * differences are listed rather than copied (§9.5).
  *
  * DEPENDENCY RULE (§9.2, sabotage S989): `ksrc.c` and this header include
- * libc, POSIX `<dirent.h>`/`<sys/stat.h>` and this header ONLY — never
+ * libc, POSIX `<dirent.h>`/`<sys/stat.h>`, this header and the leaf
+ * `shared/ks_name.h` (the name rule, itself libc only) ONLY — never
  * `core/internal.h`, which pulls in `Arena`, `StrBuf`, `Ctx` and the whole
  * compiler. They allocate through a caller's `KsAlloc` and report through a
  * fixed `KsErr`, so a tool that links the parts (`pcrec-measure`, §7.1)
@@ -33,11 +34,18 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "../shared/ks_name.h"
+
 /* An allocator the caller supplies; memory comes back zeroed and is never
  * freed by the parts (an arena's lifetime is the caller's). */
 typedef struct {
     void *(*alloc)(void *ctx, size_t n);
     void  *ctx;
+    /* Called where a file could not be read, for a reason that is no answer
+     * about the file: `why` is the failed call's `errno`, `said` (from `alloc`)
+     * names the file and the reason. It does not return. NULL: the file is
+     * refused through the caller's `KsErr`. */
+    void  (*unread)(void *ctx, int why, const char *said);
 } KsAlloc;
 
 /* A refusal's text, the size of `pcrec_error.msg` so a caller copies it
@@ -45,6 +53,38 @@ typedef struct {
 typedef struct {
     char msg[256];
 } KsErr;
+
+/* IS IT THERE, OR IS THAT NOT KNOWN? The one question asked of every file call
+ * in src/ and cli/ that failed, before its failure is taken for an answer
+ * about the file (K226, K234). Three errors say that no such file is there;
+ * every other one (no memory, no free descriptor, no permission, a loop of
+ * links) says nothing about it, and its caller refuses, naming the file and
+ * `why`. The calls that do not ask are listed, each with its reason, in
+ * tests/core/file_calls_check.py. */
+typedef enum { KS_NOT_THERE, KS_THERE, KS_NOT_KNOWN } KsIs;
+typedef struct {
+    KsIs is;
+    int  why;   /* NOT_KNOWN: the failed call's `errno`; else 0 */
+} KsThere;
+
+/* The answer of the call just made: THERE when it succeeded (`ok`), else what
+ * `errno` says, so nothing may run between the two. A call whose failure looks
+ * like another answer (readdir's end, a short read) has `errno` zeroed before
+ * it, and 0 is that other answer. */
+KsThere pcrec_ks_there(bool ok);
+
+/* `why` in words: "out of memory", or the system's own. */
+const char *pcrec_ks_why(int why);
+
+/* Does `path` name a regular file? */
+KsThere pcrec_ks_is_file(const char *path);
+
+/* `path` was not read, for `why`: the caller's own refusal (`a->unread`, which
+ * does not return), or `err`; both name the file and the reason. */
+void pcrec_ks_unread(const KsAlloc *a, const char *path, int why, KsErr *err);
+/* The same where a reader of the file has already `said` which file and why
+ * (it may be one the file includes). */
+void pcrec_ks_lost(const KsAlloc *a, int why, const char *said, KsErr *err);
 
 /* A writer the caller supplies (a view's destination): `write` appends `n`
  * bytes and returns 0, or nonzero on failure. The parts never see the
@@ -204,13 +244,12 @@ const char *pcrec_ks_stops_text(const KsWalk *w);
 void pcrec_ks_refuse_unknown(const KsWalk *w, const char *name);
 
 /* Does `dir` hold an entry named exactly `fname`? */
-bool pcrec_ks_dir_has_exact(const char *dir, const char *fname);
+KsThere pcrec_ks_dir_has_exact(const char *dir, const char *fname);
 
 /* ---- the name rule and classification -------------------------------- */
 
-/* Is `s[0..n)` a legal knowledge name: a lowercase letter, then lowercase
- * letters, digits, `_` or `-` (findings design §3.1 [r2 M-S6])? */
-bool pcrec_ks_name_ok(const char *s, size_t n);
+/* The name rule itself, `pcrec_ks_name_ok` (findings design §3.1 [r2 M-S6]),
+ * is shared/ks_name.h's, included above: pcrec-analyze reads it too. */
 
 /* What spelling `s` is under classification `c`. */
 KsReq pcrec_ks_classify(KsClassify c, const char *s);
@@ -288,10 +327,10 @@ int pcrec_ks_view_write(const KsKind *k, const char *view, const KsOut *o,
                         const void *doc, KsErr *err);
 
 /* The first `#section NAME` line (at column 1) of the file at `path` whose
- * NAME is one of `k->derived_sections`, or NULL (none, an unreadable file,
- * or a kind with no derived sections). The returned name is the row's own
- * string. */
-const char *pcrec_ks_derived_section(const KsKind *k, const char *path);
+ * NAME is one of `k->derived_sections`, or NULL (none, no such file, or a
+ * kind with no derived sections). The returned name is the row's own string.
+ * `*why` is 0, or the `errno` of a read that failed: then NULL is no answer. */
+const char *pcrec_ks_derived_section(const KsKind *k, const char *path, int *why);
 
 /* ---- part 5: the digests --------------------------------------------- */
 

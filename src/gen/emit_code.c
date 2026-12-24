@@ -204,6 +204,8 @@ static void code_undef_live(Ctx *cx, StrBuf *c)
     typedef struct { const char *p; size_t n; bool live; } Mac;
     Mac *mac = NULL;
     size_t nmac = 0, cap = 0;
+    PcrecNames mac_at = { 0 };   /* name -> its index in `mac` (K223) */
+    size_t probes = 0;           /* the walk record: its slots looked at */
     const char *s = c->p ? c->p : "";
     const char *end = s + c->len;
     for (const char *l = s; l < end;) {
@@ -222,9 +224,9 @@ static void code_undef_live(Ctx *cx, StrBuf *c)
                 const char *nm = q;
                 while (q < le && code_ident_byte((unsigned char)*q)) q++;
                 const size_t n = (size_t)(q - nm);
-                size_t k = 0;
-                while (k < nmac && !(mac[k].n == n && !memcmp(mac[k].p, nm, n))) k++;
-                if (k == nmac && n) {
+                size_t k = n ? pcrec_names_get(&mac_at, nm, n, &probes) : SIZE_MAX;
+                if (k == SIZE_MAX && n) {
+                    k = nmac;
                     if (nmac == cap) {
                         size_t nc = cap ? cap * 2 : 64;
                         Mac *m = pcrec_arena_alloc(&cx->arena, nc * sizeof *m);
@@ -235,12 +237,14 @@ static void code_undef_live(Ctx *cx, StrBuf *c)
                     /* a copy: the appends below may move `c`'s text */
                     mac[nmac++] = (Mac){
                         pcrec_sb_fragf(&cx->arena, "%.*s", (int)n, nm), n, false };
+                    pcrec_names_add(&cx->arena, &mac_at, mac[k].p, n, k);
                 }
                 if (n) mac[k].live = def == 6;
             }
         }
         l = nl ? nl + 1 : end;
     }
+    if (nmac) pcrec_walk_trace("macros", (int)nmac, (long long)probes);
     for (size_t k = 0; k < nmac; k++)
         if (mac[k].live && !code_keep_name(cx, mac[k].p, mac[k].n))
             pcrec_sb_printf(c, "#undef %.*s\n", (int)mac[k].n, mac[k].p);

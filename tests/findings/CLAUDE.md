@@ -40,8 +40,16 @@ Two halves, both run by `make test-findings`, which is part of `make test`
   ~3 minutes; `FINDINGS_SKIP_SLICE=1` skips it for a quick local run), and
   the table contract on both listings (§11).
 
+- **§16 of `run_findings_tests.sh`** (K230): the analyzer with no `--scan`,
+  then `pcrec --analysis`: the output loads and `<PREFIX>_REQ_BYTE` moves;
+  a named `bigram` scan is refused; the usage text. Sabotage S5241. Then
+  `analyzer_forms.py`: every form that writes a bundle, fed to the compiler
+  under both encodings, what the analyzer refuses, and the names, each run
+  repeated under ASan/UBSan; row counts pinned. S5247-S5250.
+
 ## Files
 
+- `analyzer_alloc.py` — §17 (K250): every allocation of every form failed.
 - `run_findings_tests.sh` — [B1] five sections: §1 VALUES (the embedded
   default normalizes to `default_ppm.tsv`, sums to 1,000,000 with every byte
   at or above the floor, and the §2.5 test vectors agree with

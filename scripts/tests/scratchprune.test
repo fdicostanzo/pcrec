@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# scripts/scratchprune + scripts/saferemove.py self-test: attacks, then planted faults. scratchprune_cases.py has it all.
+set -u
+exec python3 -I "$(dirname "$0")/scratchprune_cases.py" "$@"

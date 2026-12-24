@@ -151,7 +151,7 @@ PCREC_BOXQUEUE_DIR=$T/bqq QUEUEMON_DIR=$T/inert bash "$here/boxqueue" start >/de
     bash "$R/wt/scripts/queuemon" start >/dev/null 2>&1
     for _ in $(seq 50); do [ -s "$T/ran" ] && break; sleep 0.1; done
     sleep 0.5
-    [ "$(sort -u "$T/ran" 2>/dev/null)" = MAIN ]
+    [ "$(LC_ALL=C sort -u "$T/ran" 2>/dev/null)" = MAIN ]
 ); chk "queuemon start from a worktree copy runs the main tree's queuewatch" $?
 # S4382: the LIVE-queue runner `boxqueue start` detaches from a worktree is the main tree's boxqueue (same class)
 (
@@ -180,7 +180,7 @@ PCREC_BOXQUEUE_DIR=$T/bqq QUEUEMON_DIR=$T/inert bash "$here/boxqueue" start >/de
     rm -f "$T/ran2"
     ( cd "$N/cwd" && QUEUEMON_DIR=$N/mgr QUEUEMON_ROOT=$N bash "$N/copy/queuemon" start >/dev/null 2>&1 )
     for _ in $(seq 50); do [ -s "$T/ran2" ] && break; sleep 0.1; done; sleep 0.5
-    [ "$(sort -u "$T/ran2" 2>/dev/null)" = OWN-DIR ] && grep -q 'own dir: no main tree resolved' "$N/mgr/monitor.log"
+    [ "$(LC_ALL=C sort -u "$T/ran2" 2>/dev/null)" = OWN-DIR ] && grep -q 'own dir: no main tree resolved' "$N/mgr/monitor.log"
 ); chk "queuemon outside git runs its own dir's helpers, not the cwd's, and says so" $?
 echo "queuemon test: $pass passed, $fail failed"
 [ "$fail" = 0 ]

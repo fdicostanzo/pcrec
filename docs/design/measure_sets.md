@@ -1724,7 +1724,8 @@ as a defect. Revision 3 separates the two:
 - **What `pcrec-measure` compiles** (§7.1): `ksrc.c`, `ks_measures.c` and its own
   one-row table in `measure/`, with malloc/stdio adapters for `KsAlloc`/`KsOut`. Nothing
   else from `src/`. The dependency CHECK (S989) is a grep of `ksrc.c`'s and
-  `ks_measures.c`'s include lines (libc, `<dirent.h>`, `core/ksrc.h` only) plus
+  `ks_measures.c`'s include lines (libc, `<dirent.h>`, `core/ksrc.h` and, since K230,
+  the name rule's leaf `shared/ks_name.h`) plus
   `nm -u` on the linked `pcrec-measure`: no `pcrec_`-prefixed symbol outside the parts
   and the measures row.
 

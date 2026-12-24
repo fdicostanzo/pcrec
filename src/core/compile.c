@@ -2,6 +2,7 @@
  * Error handling is longjmp-based (pcrec_ctx_fail); all allocations are owned by
  * the Job/arena so the error path can clean up wholesale. */
 
+#include <errno.h>
 #include <ctype.h>
 #include <limits.h>
 #include <stdint.h>
@@ -42,8 +43,12 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
         vsnprintf(cx->err->msg, sizeof(cx->err->msg), fmt, ap);
         va_end(ap);
         /* [K79] a diagnostic that names an emitted identifier names it at
-         * the caller's prefix, never the placeholder. */
-        if (cx->user_prefix)
+         * the caller's prefix, never the placeholder. Only a broken invariant
+         * names one, and its arguments are the compiler's own text. A refusal
+         * is left as written: its arguments are the caller's (a path, a name),
+         * and may hold the placeholder's bytes (K240). A refusal that comes to
+         * name an emitted identifier renders that argument itself. */
+        if (cx->user_prefix && cx->failed_internal)
             pcrec_render_prefix_msg(cx->err->msg, sizeof(cx->err->msg),
                                     cx->user_prefix);
         cx->err->pos = pos;
@@ -71,6 +76,12 @@ void pcrec_ctx_nomem(Ctx *cx)
 {
     cx->failed_nomem = true;
     pcrec_ctx_fail(cx, 0, NOMEM_TEXT);
+}
+
+void pcrec_ctx_unread(Ctx *cx, int why, const char *said)
+{
+    *(why == ENOMEM ? &cx->failed_nomem : &cx->failed_unread) = true;
+    pcrec_ctx_fail(cx, 0, "%s", said);
 }
 
 /* Can a retry row that leaves the VM program's node count as it is still help?
@@ -513,6 +524,39 @@ bool pcrec_prefix_acceptable(const char *p, char *why, size_t whysz)
     return true;
 }
 
+/* A header name goes into its `#include` as written, C having no escape for
+ * one, so an empty name and a byte that ends the name or the line there are
+ * refused. */
+bool pcrec_header_name_acceptable(const char *name, char *why, size_t whysz)
+{
+    if (!name || (*name && !strpbrk(name, "\"\n\r"))) return true;
+    snprintf(why, whysz, "invalid output name: the header's name is empty or holds a "
+             "'\"' or a line break, which #include cannot name");
+    return false;
+}
+
+/* The template's parse and emission, as a `pcrec_arena_run` body over the
+ * arena the parse is written in. */
+typedef struct {
+    Arena                   *a;
+    const char              *tmpl;
+    size_t                   len;
+    const PcrecSubstOptions *o;
+    pcrec_output            *out;
+    pcrec_error             *err;
+    int                      rc;
+    bool                     emitted;
+} SubstJob;
+static void subst_body(void *ud)
+{
+    SubstJob *j = ud;
+    SubstTmpl t;
+    j->rc = pcrec_subst_parse(j->a, j->tmpl, j->len, j->o->encoding,
+                              j->o->extended, &t, j->err);
+    if (j->rc == 0)
+        j->emitted = pcrec_emit_subst(j->a, j->tmpl, j->len, &t, j->o, j->out);
+}
+
 /* [M4-SUBST] Compiles a substitution template into a subst artifact: the
  * prefix check `pcrec_compile` applies, the template parse, the emitter.
  * Not a pattern compile, so it does not run `compile_driver` and has no
@@ -521,21 +565,21 @@ int pcrec_subst_compile(const char *tmpl, size_t len, const PcrecSubstOptions *o
                         pcrec_output *out, pcrec_error *err)
 {
     Arena a = { 0 };
-    SubstTmpl t;
+    SubstJob j = { .a = &a, .tmpl = tmpl, .len = len, .o = o, .out = out, .err = err };
     out->c_src = out->h_src = NULL;
-    if (!pcrec_prefix_acceptable(o->prefix, err->msg, sizeof err->msg)) {
+    if (!pcrec_prefix_acceptable(o->prefix, err->msg, sizeof err->msg) ||
+        !pcrec_header_name_acceptable(o->header_name, err->msg, sizeof err->msg)) {
         err->pos = 0;
         err->input = PCREC_ERR_INPUT_TEMPLATE;
         return -1;
     }
-    int rc = pcrec_subst_parse(&a, tmpl, len, o->encoding, o->extended, &t, err);
-    if (rc == 0 && !pcrec_emit_subst(tmpl, len, &t, o, out)) {
-        *err = (pcrec_error){ .msg = "out of memory compiling this template",
-                              .input = PCREC_ERR_INPUT_TEMPLATE };
-        rc = -1;
-    }
+    const bool ran = pcrec_arena_run(&a, subst_body, &j);
     pcrec_arena_free(&a);
-    return rc;
+    if (ran && j.rc != 0) return j.rc;
+    if (ran && j.emitted) return 0;
+    *err = (pcrec_error){ .msg = "out of memory compiling this template",
+                          .input = PCREC_ERR_INPUT_TEMPLATE };
+    return -1;
 }
 
 /* Frees every heap array and StrBuf a Job may have allocated
@@ -1036,7 +1080,7 @@ typedef enum { ST_DEFAULT = 0, ST_LADDER, ST_FINAL, ST_PROBE } SizeTermPhase;
  *      a `cap-rescue` and the artifact says so. */
 /* [ART-SIZE] THE DECLARED-CAPACITY FLOOR (§3.3a). A sentinel means NO BOUND
  * and therefore compares as +infinity: `frame_capacity` -1 is unbounded and
- * `subject_ceiling` 0 is unset, so a rung that declares a FINITE bound where
+ * `subject_ceiling` 0 is "no ceiling", so a rung that declares a FINITE bound where
  * the default declared none has LOWERED the artifact's capacity and reading
  * either sentinel as zero would invert exactly that comparison. */
 static unsigned long long cap_or_inf(long long v)
@@ -1231,9 +1275,10 @@ enum {
     FIT_L_OVERFLOW = 1u << 1,   /* a DFA state, context or work cap declined a machine */
     FIT_L_NOMEM    = 1u << 2,   /* a genuine allocation failure (K60) */
     FIT_L_INTERNAL = 1u << 3,   /* an internal error: ours, not the pattern's */
-    FIT_L_OTHER    = 1u << 4,   /* none of the four: a refusal no rung rescues */
-    FIT_L_BROKEN   = FIT_L_NOMEM | FIT_L_INTERNAL,   /* no verdict on the pattern: no rung, no ladder and no probe may answer it */
-    FIT_L_ALL      = (1u << 5) - 1u
+    FIT_L_UNREAD   = 1u << 4,   /* a file that could not be read (K234) */
+    FIT_L_OTHER    = 1u << 5,   /* none of the five: a refusal no rung rescues */
+    FIT_L_BROKEN   = FIT_L_NOMEM | FIT_L_INTERNAL | FIT_L_UNREAD,   /* no verdict on the pattern: no rung, no ladder and no probe may answer it */
+    FIT_L_ALL      = (1u << 6) - 1u
 };
 
 /* `sets`' state cells: KEEP, or the value the row writes. */
@@ -1904,12 +1949,19 @@ static const FitRung *fit_rung_of(FitAct act)
     return &fit_rungs[sizeof fit_rungs / sizeof fit_rungs[0] - 1];
 }
 
+/* Says to the caller that asked (`PcrecEmitIn.broke`) how this compile broke. */
+static void broke_say(const PcrecEmitIn *in, PcrecBroke how)
+{
+    if (in && in->broke) *in->broke = how;
+}
+
 /* [DEC-FALLBACK] the arrival's LABEL SET (§1.1), from the flags the failed
  * attempt left in `cx`; `FIT_L_OTHER` when it set none. */
 static unsigned fit_labels(const Ctx *cx)
 {
     const unsigned l = (cx->failed_nomem ? FIT_L_NOMEM : 0u) |
                        (cx->failed_internal ? FIT_L_INTERNAL : 0u) |
+                       (cx->failed_unread ? FIT_L_UNREAD : 0u) |
                        (cx->dfa_overflowed ? FIT_L_OVERFLOW : 0u) |
                        (cx->size_cap_refused ? FIT_L_SIZE : 0u);
     return l ? l : FIT_L_OTHER;
@@ -2155,7 +2207,7 @@ bool pcrec_fit_table_row(int i, FbTabRow *out)
     const FitRung *r = &fit_rungs[i];
     static const struct { unsigned bit; const char *name; } labels[] = {
         { FIT_L_SIZE, "size" }, { FIT_L_OVERFLOW, "overflow" }, { FIT_L_NOMEM, "nomem" },
-        { FIT_L_INTERNAL, "internal" }, { FIT_L_OTHER, "other" } };
+        { FIT_L_INTERNAL, "internal" }, { FIT_L_UNREAD, "unread" }, { FIT_L_OTHER, "other" } };
     char on[64] = "";
     size_t k = 0;
     if (r->on == FIT_L_ALL) snprintf(on, sizeof on, "every");
@@ -2428,6 +2480,7 @@ static const char *const fit_trace_label_names[8] = {
 static const char *fit_trace_labels(const Ctx *cx)
 {
     if (cx->failed_internal) return "internal";
+    if (cx->failed_unread) return "unread";
     return fit_trace_label_names[(cx->failed_nomem    ? 4u : 0u) |
                                  (cx->dfa_overflowed  ? 2u : 0u) |
                                  (cx->size_cap_refused ? 1u : 0u)];
@@ -2708,6 +2761,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                           PcrecFactsHook facts_hook, void *facts_ud,
                           const PcrecEmitIn *emit_in, int *describe_ncap)
 {
+    broke_say(emit_in, PCREC_BROKE_NOT);
     pcrec_options defo;
     pcrec_default_options(&defo);
     if (opt) defo = *opt;   /* local copy: keeps params setjmp-safe */
@@ -3217,6 +3271,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * cannot go through `pcrec_ctx_nomem` */
             const bool nomem = !cx.job;
             job_cleanup(&cx);
+            if (nomem) broke_say(emit_in, PCREC_BROKE_NOMEM);
             if (err) snprintf(err->msg, sizeof(err->msg), "%s",
                               nomem ? NOMEM_TEXT : "invalid arguments");
             pcrec_dfa_memo_free(&dmemo);
@@ -3290,6 +3345,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * `cx.failed_nomem` is per-arrival by construction (its own
                  * comment, internal.h). */
                 FIT_TRACE(&cx, fit_rung_of(FIT_PROPAGATE)->name, 0, "fb-nomem");
+                broke_say(emit_in, labels & FIT_L_NOMEM ? PCREC_BROKE_NOMEM
+                                                        : PCREC_BROKE_INTERNAL);
                 job_cleanup(&cx);
                 pcrec_dfa_memo_free(&dmemo);
                 return -1;
@@ -3576,7 +3633,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * compile keeps (`PcrecEmitIn.unrendered`). */
         if (!(emit_in && emit_in->unrendered)) {
             char why[256];
-            if (!pcrec_prefix_acceptable(user_prefix, why, sizeof why))
+            if (!pcrec_prefix_acceptable(user_prefix, why, sizeof why) ||
+                !pcrec_header_name_acceptable(defo.header_name, why, sizeof why))
                 pcrec_ctx_fail(&cx, 0, "%s", why);
         }
         if (!describe_ncap) refuse_long_text(&cx);
@@ -4605,6 +4663,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
      * attempt too few" into a bare `-1` with `err->msg` still cleared from
      * entry: a caller sees failure with no diagnostic at all, which is the
      * one outcome this driver is built never to produce. Name it instead. */
+    broke_say(emit_in, PCREC_BROKE_INTERNAL);
     if (err && err->msg[0] == 0)
         snprintf(err->msg, sizeof err->msg,
                  "internal error: compile attempts exhausted (%d) without a "

@@ -61,6 +61,10 @@ static void *meas_alloc(void *u, size_t n)
 {
     return pcrec_arena_alloc(u, n);
 }
+static void meas_unread(void *a, int why, const char *said)
+{
+    pcrec_arena_lose(a, why, said);
+}
 
 size_t pcrec_meas_store_count(void)
 {
@@ -151,7 +155,7 @@ static int shadow_check(const KsMeasSet *set, const char *where, pcrec_error *er
 int pcrec_meas_find(Arena *a, const char *ref, const char *const *dirs,
                     PcrecMeasHit *out, pcrec_error *err)
 {
-    KsAlloc al = { meas_alloc, a };
+    KsAlloc al = { meas_alloc, a, meas_unread };
     KsErr kerr = { { 0 } };
     size_t nlen, ndirs = 0;
     uint32_t rev;
@@ -222,7 +226,7 @@ void pcrec_meas_resolve(Ctx *cx)
 {
     PcrecMeasHit h;
     pcrec_error e = { 0 };
-    KsAlloc al = { meas_alloc, &cx->arena };
+    KsAlloc al = { meas_alloc, &cx->arena, meas_unread };
     /* a compound part reads its walk's set, never a second resolution of
        the same options (§5¶8): a file or an -I stop could change between */
     if (cx->emit_in && cx->emit_in->meas) {

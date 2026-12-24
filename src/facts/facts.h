@@ -663,6 +663,10 @@ typedef struct {
      * and whether the empty string is in the language. Neither has a deny. */
     unsigned  kinds;
     bool      nullable;
+    /* [K237] E1 structural, forced at the seal: the empty string is matched
+     * at some position whose next byte is not ASCII, i.e. possibly inside a
+     * character. No deny. */
+    bool      nullable_before_high;
     /* [NULLABLE-ANCH] E1 structural, forced at the seal: the set of anchor
      * masks the empty paths carry (src/facts/widths.c), nonzero exactly where
      * `nullable`. No deny. Read as `empty_admits` (`pcrec_fact_empty_admits`). */
@@ -786,6 +790,7 @@ void pcrec_facts_seal_e3(Ctx *cx);
 
 unsigned       pcrec_fact_kinds(Ctx *cx);        /* E1: the PF_KIND_* mask */
 bool           pcrec_fact_nullable(Ctx *cx);     /* E1 */
+bool           pcrec_fact_nullable_before_high(Ctx *cx); /* E1 */
 /* E1: some empty match is not confined to a subject that is empty up to a
  * final newline — an empty path lacks a non-multiline start or end anchor.
  * False where the pattern is not nullable. */

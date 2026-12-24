@@ -161,3 +161,66 @@ normalization COUNTED"):
 - A ruling on finding 4 (the mech `encoding` arm's missing baseline).
 - `[K50-DD12AI-MANIFEST]` disposition (finding 3). This lane recommends
   closing it after the full-population run.
+
+---
+
+# enctriage, second use of the name (2026-12-23): the full encoding sweep on main 00e0ba799
+
+## Summary
+
+No wrong answer. All five reds that stay are in DD12a(i), and they are NEW to view: two crashes
+in the check had hidden them.
+
+| log red | what it was | verdict |
+|---|---|---|
+| 1 "1 byte/utf8 divergences on ASCII input" | the same event as red 2 (the compile-refusal branch also counts a divergence); no subject diverged | not a wrong answer |
+| 2 `(?i)(?r)a` compiles under byte, not utf8 | K70's ruled refusal (`pattern_language.md` §9¶2). libpcre2 10.46 compiles it in both modes; on ASCII its answers agree, and under UTF `(?r)` really restricts (`(?i)(?r)k` does not match U+212A). pcrec declines rather than cross that line (D26: a capability gap) | test fault, fixed |
+| 3 DD12a(i) Traceback | `cover_pick_stamped` sliced `REQ_RUN` two characters per position; a bracketed class position (`[61-64]666f6f@1`) breaks that. Behind it, a second crash: braces were counted inside C string literals (`a{` emits `memcmp(.., "a{", 2)`), printed to stdout so the FAIL line was empty | test fault, both fixed |
+| 4-7 four K51 rows no longer give up | all four compile under both encodings and give the same spans on the corpus subjects and on `a*`/`b*` up to 1024 bytes. The `{0,8}` give-up ended at e3ce677f2 (land4 merge, [CLS-TREE] S4, 2026-09-30; bisected over first-parent history) | rows retired |
+
+**Still red (5), not triaged.** With DD12a(i) running over the whole corpus (6113 pairs):
+186 pairs with a selection the check calls incoherent with its stamp; 202 pairs in the [K50] gate
+class with no manifest row; 113 in its FORM sub-class (ceiling 16); 142 undeclared-form patterns
+against the manifest's 13; 191 of 5457 strict pairs differing outside the named regions. Their
+answers agree (§8.5: 0 divergences; CHK3: 0 stamp differences). That does NOT show they are all
+check faults: D58/DD-12(7) is about control flow, which no answer shows. The check prints 20
+examples: 13 differ at `rx_forward_row` (`\b`, `\B`), 2 in a `cover` find (`ab|abc|ad`), 3 utf8
+pre-check byte against `REQ_BYTE` (`(?:a\Kb|ab\Kc)d`), 1 `REQ_BYTE "none"` beside a class run
+(looks like the check's assumption, since `match_api.md` §6.3.7¶7a says the two stamps are not
+comparable), 1 end-view table. `revtri_report.md` already recorded this drift as owed (87 strict
+patterns, FORM 54); it has grown. Closing it means reading each mover before re-deriving the K50
+manifest, its own lane; re-pinning it unread would certify nothing.
+
+**Why unseen.** `make test`, CI and the battery all run the 250-block slice (the default), which
+reaches none of these; the full population is run only by hand. **Cheapest standing run:** one
+`ENC_MAX_BLOCKS=0` stage in the full battery (`scripts/battery.sh`), about 12.5 min at 3 workers.
+
+**Draft for K51 (main places it).** FIXED, seen 2026-12-23: the witness and its three siblings
+compile under `byte` and `utf8` and answer alike; the match-time give-up ended at e3ce677f2
+([CLS-TREE] S4). The siblings' compile-time cap refusal is also gone (commit not looked for). The
+`utf8` artifacts' `VM_RUNGS` still lacks the byte artifacts' low bit; no give-up follows from it on
+the subjects above. `k51_giveup_divergers.txt` has no rows.
+
+## What was built
+
+- `tests/codegen/run_encoding_checks.sh`: the `(?r)` refusal excused on its exact diagnostic,
+  counted, and required (>= 1) in a full sweep; one `run_positions` parser for `REQ_RUN` positions;
+  `brace_delta` skips literals and comments; a DD12a(i) failure now shows `EXTRACT-FAIL` as well as
+  stderr; §8.5 runs in `ENC_PROCS` workers (default 3) and replays results in corpus order.
+- `tests/codegen/manifests/k51_giveup_divergers.txt`: four rows retired, with a note.
+- No compiler change, no corpus row.
+
+## Checks run
+
+- Full sweep, `ENC_PROCS=3 ENC_MAX_BLOCKS=0` under `boxlock`: rc=1, 13 passed, 5 failed (above),
+  747 s. Log `/var/tmp/pcrec-pcrec/scratch/enctriage/full.log`.
+- Slice (the file `make test-encoding-checks` runs): rc=0, 14/0, at `ENC_PROCS=1` (55 s) and 3
+  (26 s); the two outputs are identical apart from temp names.
+- `scripts/m6read_check_sab_anchors.py`: all plants apply.
+- NOT run: `make test`, `make strict` (no C changed), the mech rows anchored in this script
+  (S477, S3450, S3485, S4535).
+
+## STATE AT HANDOFF
+
+Committed on `lane/enctriage`. Owed: triage of the five DD12a(i) reds; K51's text in
+`known_issues.md`; a ruling on the standing full-population run. Rulings file: empty at last read.

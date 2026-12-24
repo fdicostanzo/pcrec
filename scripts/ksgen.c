@@ -117,7 +117,9 @@ static int gen_analysis(const KsKind *kind, FILE *out, char **files, int nfiles)
         memcpy(name, base, nlen - slen);
         name[nlen - slen] = 0;
         {   /* [KNOW-SRC] K3: a listing's derived view is never a store text */
-            const char *sec = pcrec_ks_derived_section(kind, path);
+            int why;
+            const char *sec = pcrec_ks_derived_section(kind, path, &why);
+            if (why) { fprintf(stderr, "ksgen: %s: %s\n", path, pcrec_ks_why(why)); return 1; }
             if (sec) {
                 fprintf(stderr, "ksgen: %s carries '#section %s', a derived "
                         "view of %s and never an input\n", path, sec,
@@ -125,7 +127,7 @@ static int gen_analysis(const KsKind *kind, FILE *out, char **files, int nfiles)
                 return 1;
             }
         }
-        src = pcrec_rxt_source_parse_buf(path, text, len, &err);
+        src = pcrec_rxt_source_parse_buf(path, text, len, &err, NULL);
         if (!src) { fprintf(stderr, "ksgen: %s\n", err.msg); return 1; }
         for (size_t r = 0; r < src->nrows; r++)
             if (src->rows[r].kind == RXT_DECL_ANALYSIS) {
@@ -178,7 +180,7 @@ static int gen_analysis(const KsKind *kind, FILE *out, char **files, int nfiles)
         size_t len;
         char *text = slurp(files[a], &len);
         pcrec_error err;
-        RxtSource *src = pcrec_rxt_source_parse_buf(files[a], text, len, &err);
+        RxtSource *src = pcrec_rxt_source_parse_buf(files[a], text, len, &err, NULL);
         for (size_t i = 0; i < src->nfblocks; i++, nb++) {
             const RxtFindBlock *fb = &src->fblocks[i];
             check_plain(fb->bundle, "bundle name");
@@ -230,7 +232,7 @@ static int gen_analysis(const KsKind *kind, FILE *out, char **files, int nfiles)
         size_t len;
         char *text = slurp(files[a], &len);
         pcrec_error err;
-        RxtSource *src = pcrec_rxt_source_parse_buf(files[a], text, len, &err);
+        RxtSource *src = pcrec_rxt_source_parse_buf(files[a], text, len, &err, NULL);
         for (size_t r = 0; r < src->nrows; r++) {
             const RxtRow *row = &src->rows[r];
             if (row->kind != RXT_DECL_ANALYSIS) continue;
@@ -310,7 +312,7 @@ static int path_id_rev(const char *path, char *id, size_t idcap, unsigned long *
 
 static int gen_measures(const KsKind *kind, FILE *out, char **files, int nfiles)
 {
-    KsAlloc al = { gen_alloc, NULL };
+    KsAlloc al = { gen_alloc, NULL, NULL };
     const KsMeasTab no_cells = { 0, NULL };
     int nsets = 0, ndef = 0;
     char ids[64][128];

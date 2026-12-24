@@ -27,6 +27,28 @@ what the port found and `tests/findings/run_analyzer_pinned.py` for what
 carries that proof forward now that there is no python left to compare
 against.
 
+## The default scan
+
+With no `--scan` the analyzer counts `freq` only, what the compiler reads
+(K230); `usage()` in `main.c` says the same. `bigram` is written only when
+named. Joined to the compiler by `tests/findings/run_findings_tests.sh` §16.
+
+## The rule: what it writes with rc 0, pcrec loads (K230)
+
+Or `usage()` names the exception. The name rule is the compiler's own
+(`shared/ks_name.h`); the provenance rules are `fields_refused` in `main.c`.
+A new form or option gets a row in `tests/findings/analyzer_forms.py`, which
+feeds every form to the compiler and repeats every run under ASan/UBSan.
+A part names its WHOLE file (`bytes`, `sha256`); `--merge` joins parts that
+agree and whose counts cover the file once (`kind_block_input_size`).
+
+## Memory (K250)
+
+Allocate only through `xmalloc`/`xcalloc`/`xrealloc`/`xstrdup`/`xdouble`
+(`count.c`): a failure ends the run, rc 2. No allocation after a command's
+first byte of output, so a failed run leaves stdout empty. Held by
+`tests/core/alloc_calls_check.py` and `tests/findings/analyzer_alloc.py`.
+
 ## Files
 
 - `analyze.h` — the shared data model: `Kind`/`KindBlock`/`Bundle`, the

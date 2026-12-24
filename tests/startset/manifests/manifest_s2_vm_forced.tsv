@@ -5693,7 +5693,7 @@ tests/backrefs/shared_names.rxt:58	--features backrefs,modifiers,named-groups	28
 tests/backrefs/shared_names.rxt:74	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e6229283f3c6e3e61297b307d423f283f693a5c6b3c6e3e295b41625d2a5c6b3c6e3e3f
 tests/backrefs/shared_names.rxt:86	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e617c62293f283f3c6e3e6229427b312c337d283f693a5c6b7b6e7d29422a283f693a5c6b3c6e3e29
 tests/backrefs/shared_names.rxt:98	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e617c62297b307d283f3c6e3e61293f412b283f693a5c6b3c6e3e292e2b283f3a5c6b7b6e7d7c4229
-# pinregen (2026-12-23): +3 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
-tests/litscan/presence_deny.rxt:1781	--features all --encoding=byte	2861627c63642965
-tests/litscan/presence_deny.rxt:1834	--features all --encoding=byte	65283f693a7429285c642b2979
-tests/litscan/presence_deny.rxt:1888	--features all --encoding=byte	283f69296162283f2d693a6329
+# bool7e (2026-12-23), tests/bool_ops/pages.rxt: +2 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+# pinregen landstack7: bool7efix, tests/bool_ops/pages.rxt (four new blocks); anafix2, no corpus change (2026-12-23): +2 rows (corpus, census_s1.py NO_BENCH=1), -2 gone (2 re-keyed same options and hex, 0 lost)
+tests/bool_ops/pages.rxt:100	--features all,bool-ops	785c26795b7e5d
+tests/bool_ops/pages.rxt:128	--features all,bool-ops	5c62283f21283f3a69667c656c73657c7768696c65295c62295c772b5c62

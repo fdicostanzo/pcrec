@@ -156,7 +156,7 @@ static int resolution_rows(StrBuf *sb, const PcrecFindChain *chain,
 static RxtSource *link_source(const PcrecFindLink *k, pcrec_error *err)
 {
     if (k->stop == PCREC_FIND_STOP_DIR)
-        return pcrec_rxt_source_parse(k->location, err);
+        return pcrec_rxt_source_parse(k->location, err, NULL);
     {
         size_t len;
         const char *text = pcrec_find_store_text(k->bundle, &len);
@@ -165,7 +165,7 @@ static RxtSource *link_source(const PcrecFindLink *k, pcrec_error *err)
                      "has no text for '%s'", k->bundle);
             return NULL;
         }
-        return pcrec_rxt_source_parse_buf(k->bundle, text, len, err);
+        return pcrec_rxt_source_parse_buf(k->bundle, text, len, err, NULL);
     }
 }
 
@@ -262,7 +262,6 @@ char *pcrec_find_list_names(void)
     static const char *const cols[] = { "name", "kinds", "serves", "include",
         "source", "license", "retrieved", "rows_digest", "bytes" };
     StrBuf sb = { 0 };
-    Arena a = { 0 };
     pcrec_sb_puts(&sb, "# pcrec --list-analyses: one row per analysis BUILT "
                   "INTO this library (docs/spec/findings.md §6).\n"
                   "# -I directories are never enumerated; `--list-analysis "
@@ -296,7 +295,7 @@ char *pcrec_find_list_names(void)
                     }
                 }
             }
-        src = pcrec_rxt_source_parse_buf(name, text, len, &err);
+        src = pcrec_rxt_source_parse_buf(name, text, len, &err, NULL);
         /* the store's text parses in every build (`make gen-findings`), so
          * no source is no memory for it */
         if (!src) pcrec_sb_nomem(&sb);
@@ -319,8 +318,40 @@ char *pcrec_find_list_names(void)
         }
         if (src) pcrec_rxt_source_free(src);
     }
-    pcrec_arena_free(&a);
     return pcrec_sb_take(&sb);
+}
+
+/* One `--list-analysis` listing being built: what it was asked, its text and
+ * what it holds. A body fills `sb` and sets `rc`, with `err` filled where it is
+ * not 0; `src` is the job's to free. */
+typedef struct {
+    const char        *name;    /* the analysis, or the file listed */
+    const char *const *dirs;
+    const char        *arg;     /* the view, or the fill-only `--analysis` */
+    pcrec_error       *err;
+    StrBuf             sb;
+    Arena              a;
+    RxtSource         *src;
+    int                rc;
+} FindList;
+
+/* Runs `body` over the listing's arena and gives back all it holds: its text,
+ * or NULL with `err` filled. */
+static char *find_list_run(FindList *j, void (*body)(void *ud))
+{
+    memset(j->err, 0, sizeof *j->err);
+    if (!pcrec_arena_run(&j->a, body, j)) {
+        j->rc = j->a.said ? -1 : 0;
+        if (j->a.said) snprintf(j->err->msg, sizeof j->err->msg, "%s", j->a.said);
+        else pcrec_sb_nomem(&j->sb);
+    }
+    pcrec_rxt_source_free(j->src);
+    pcrec_arena_free(&j->a);
+    if (j->rc != 0) {
+        pcrec_sb_free(&j->sb);
+        return NULL;
+    }
+    return pcrec_sb_take_err(&j->sb, j->err);
 }
 
 static const char *const CHAIN_COLS[] = {
@@ -328,39 +359,35 @@ static const char *const CHAIN_COLS[] = {
 static const char *const RES_COLS[] = {
     "query", "encoding", "link", "bundle", "kind", "via", "digest", "dropped" };
 
-char *pcrec_find_list_name(const char *name, const char *const *dirs,
-                           pcrec_error *err)
+static void list_name_body(void *ud)
 {
-    StrBuf sb = { 0 };
-    Arena a = { 0 };
+    FindList *j = ud;
     PcrecFindChain chain;
-    RxtSource *src;
-    memset(err, 0, sizeof *err);
-    if (pcrec_find_chain_build(&a, name, NULL, dirs, true, &chain, err) != 0) {
-        pcrec_arena_free(&a);
-        return NULL;
-    }
-    pcrec_sb_printf(&sb, "# pcrec --list-analysis %s: the chain this "
+    if ((j->rc = pcrec_find_chain_build(&j->a, j->name, NULL, j->dirs, true,
+                                        &chain, j->err)) != 0)
+        return;
+    pcrec_sb_printf(&j->sb, "# pcrec --list-analysis %s: the chain this "
                     "invocation resolves, what each (query, encoding) "
                     "answers from, and the named bundle's own data "
-                    "(docs/spec/findings.md §6).\n", name);
-    section(&sb, "chain", "one row per link, in search order; the last is the "
+                    "(docs/spec/findings.md §6).\n", j->name);
+    section(&j->sb, "chain", "one row per link, in search order; the last is the "
             "built-in default (by identity)", CHAIN_COLS, 5);
-    chain_rows(&sb, &chain, NULL, 0);
-    section(&sb, "resolution", "one row per query x compile encoding; digest "
+    chain_rows(&j->sb, &chain, NULL, 0);
+    section(&j->sb, "resolution", "one row per query x compile encoding; digest "
             "is exactly what a <PREFIX>_FINDINGS stamp would carry, or none; "
             "dropped counts the code points its derivation dropped",
             RES_COLS, 8);
-    if (resolution_rows(&sb, &chain, NULL, 0, err) != 0 ||
-        !(src = link_source(&chain.links[0], err))) {
-        pcrec_sb_free(&sb);
-        pcrec_arena_free(&a);
-        return NULL;
-    }
-    bundle_sections(&sb, &a, src, chain.links[0].bundle);
-    pcrec_rxt_source_free(src);
-    pcrec_arena_free(&a);
-    return pcrec_sb_take_err(&sb, err);
+    if ((j->rc = resolution_rows(&j->sb, &chain, NULL, 0, j->err)) != 0) return;
+    j->src = link_source(&chain.links[0], j->err);
+    if (j->src) bundle_sections(&j->sb, &j->a, j->src, chain.links[0].bundle);
+    else j->rc = -1;
+}
+
+char *pcrec_find_list_name(const char *name, const char *const *dirs,
+                           pcrec_error *err)
+{
+    FindList j = { .name = name, .dirs = dirs, .err = err };
+    return find_list_run(&j, list_name_body);
 }
 
 /* `KsOut`'s writer over a `StrBuf`. It reports no failure: an allocation
@@ -372,34 +399,29 @@ static int view_sb_write(void *ctx, const char *p, size_t n)
     return 0;
 }
 
+static void list_view_body(void *ud)
+{
+    FindList *j = ud;
+    PcrecFindChain chain;
+    KsErr kerr = { { 0 } };
+    KsOut out = { view_sb_write, &j->sb };
+    PcrecKsAnalysisItem it;
+    if ((j->rc = pcrec_find_chain_build(&j->a, j->name, NULL, j->dirs, true,
+                                        &chain, j->err)) != 0)
+        return;
+    j->src = link_source(&chain.links[0], j->err);
+    if (!j->src) { j->rc = -1; return; }
+    it.src = j->src;
+    it.bundle = chain.links[0].bundle;
+    j->rc = pcrec_ks_view_write(&pcrec_ks_analysis, j->arg, &out, &it, &kerr);
+    if (j->rc != 0) snprintf(j->err->msg, sizeof j->err->msg, "%s", kerr.msg);
+}
+
 char *pcrec_find_list_view(const char *name, const char *const *dirs,
                            const char *view, pcrec_error *err)
 {
-    StrBuf sb = { 0 };
-    Arena a = { 0 };
-    PcrecFindChain chain;
-    RxtSource *src;
-    KsErr kerr = { { 0 } };
-    KsOut out = { view_sb_write, &sb };
-    PcrecKsAnalysisItem it;
-    int rc;
-    memset(err, 0, sizeof *err);
-    if (pcrec_find_chain_build(&a, name, NULL, dirs, true, &chain, err) != 0 ||
-        !(src = link_source(&chain.links[0], err))) {
-        pcrec_arena_free(&a);
-        return NULL;
-    }
-    it.src = src;
-    it.bundle = chain.links[0].bundle;
-    rc = pcrec_ks_view_write(&pcrec_ks_analysis, view, &out, &it, &kerr);
-    pcrec_rxt_source_free(src);
-    pcrec_arena_free(&a);
-    if (rc != 0) {
-        snprintf(err->msg, sizeof err->msg, "%s", kerr.msg);
-        pcrec_sb_free(&sb);
-        return NULL;
-    }
-    return pcrec_sb_take_err(&sb, err);
+    FindList j = { .name = name, .dirs = dirs, .arg = view, .err = err };
+    return find_list_run(&j, list_view_body);
 }
 
 /* The `with` list of target `t`, as written — the target row's own. */
@@ -411,9 +433,13 @@ static const char *target_with(const RxtSource *src, const RxtTarget *t)
     return "";
 }
 
-char *pcrec_find_list_file(const char *path, const char *const *dirs,
-                           const char *fill, pcrec_error *err)
+static void list_file_body(void *ud)
 {
+    FindList *j = ud;
+    const char *path = j->name, *fill = j->arg;
+    const char *const *dirs = j->dirs;
+    pcrec_error *err = j->err;
+    StrBuf *sb = &j->sb;
     static const char *const tcols[] = {
         "target", "configs", "analysis", "named_by", "config_line" };
     static const char *const ccols[] = {
@@ -421,38 +447,31 @@ char *pcrec_find_list_file(const char *path, const char *const *dirs,
     static const char *const rcols[] = {
         "target", "query", "encoding", "link", "bundle", "kind", "via",
         "digest", "dropped" };
-    StrBuf sb = { 0 };
-    Arena a = { 0 };
     RxtSource *src;
     RxtTarget *ts = NULL;
     size_t nt = 0, nd = 0;
     PcrecFindChain *chains;
-    memset(err, 0, sizeof *err);
-    if (!(src = pcrec_rxt_source_parse(path, err))) return NULL;
+    j->rc = -1;
+    if (!(src = j->src = pcrec_rxt_source_parse(path, err, NULL))) return;
     if (dirs) while (dirs[nd]) nd++;
-    if (pcrec_rxt_source_resolve(src, dirs, nd, &ts, &nt, err) != 0) {
-        pcrec_rxt_source_free(src);
-        return NULL;
-    }
-    chains = pcrec_arena_alloc(&a, (nt ? nt : 1) * sizeof *chains);
+    if (pcrec_rxt_source_resolve(src, dirs, nd, &ts, &nt, err) != 0) return;
+    chains = pcrec_arena_alloc(&j->a, (nt ? nt : 1) * sizeof *chains);
     for (size_t i = 0; i < nt; i++) {
         const char *name = ts[i].analysis ? ts[i].analysis : fill;
-        if (pcrec_find_chain_build(&a, name, src, dirs, i == 0, &chains[i],
+        if (pcrec_find_chain_build(&j->a, name, src, dirs, i == 0, &chains[i],
                                    err) != 0) {
             char m[sizeof err->msg];
             snprintf(m, sizeof m, "%s:%zu: target '%s': %.200s", path,
                      ts[i].line, ts[i].prefix, err->msg);
             memcpy(err->msg, m, sizeof m);
-            pcrec_rxt_source_free(src);
-            pcrec_arena_free(&a);
-            return NULL;
+            return;
         }
     }
-    pcrec_sb_printf(&sb, "# pcrec --list-analysis %s: what each TARGET's "
+    pcrec_sb_printf(sb, "# pcrec --list-analysis %s: what each TARGET's "
                     "analysis resolves to, after config joins and the "
                     "fill-only --analysis (docs/spec/findings.md §6).\n",
                     path);
-    section(&sb, "targets", "one row per target; named_by is config, cli-fill "
+    section(sb, "targets", "one row per target; named_by is config, cli-fill "
             "or none", tcols, 5);
     for (size_t i = 0; i < nt; i++) {
         char cl[24] = "";
@@ -465,22 +484,23 @@ char *pcrec_find_list_file(const char *path, const char *const *dirs,
         cells[2] = an;
         cells[3] = by;
         cells[4] = cl;
-        pcrec_sb_row(&sb, cells, 5);
+        pcrec_sb_row(sb, cells, 5);
     }
-    section(&sb, "chain", "one row per target x link, in search order",
+    section(sb, "chain", "one row per target x link, in search order",
             ccols, 6);
-    for (size_t i = 0; i < nt; i++) chain_rows(&sb, &chains[i], &ts[i].prefix, 1);
-    section(&sb, "resolution", "one row per target x query x compile "
+    for (size_t i = 0; i < nt; i++) chain_rows(sb, &chains[i], &ts[i].prefix, 1);
+    section(sb, "resolution", "one row per target x query x compile "
             "encoding; digest is what that target's <PREFIX>_FINDINGS would "
             "carry, or none; dropped as in the name view", rcols, 9);
     for (size_t i = 0; i < nt; i++)
-        if (resolution_rows(&sb, &chains[i], &ts[i].prefix, 1, err) != 0) {
-            pcrec_sb_free(&sb);
-            pcrec_rxt_source_free(src);
-            pcrec_arena_free(&a);
-            return NULL;
-        }
-    pcrec_rxt_source_free(src);
-    pcrec_arena_free(&a);
-    return pcrec_sb_take_err(&sb, err);
+        if (resolution_rows(sb, &chains[i], &ts[i].prefix, 1, err) != 0)
+            return;
+    j->rc = 0;
+}
+
+char *pcrec_find_list_file(const char *path, const char *const *dirs,
+                           const char *fill, pcrec_error *err)
+{
+    FindList j = { .name = path, .dirs = dirs, .arg = fill, .err = err };
+    return find_list_run(&j, list_file_body);
 }

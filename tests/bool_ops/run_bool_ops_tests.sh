@@ -2,7 +2,7 @@
 # tests/bool_ops/run_bool_ops_tests.sh — module `bool-ops`, `A & B` and `A & ~B` ([CHECKERS] U7b; design
 # docs/design/checkers/span_row.md): what the package may not touch while it is off, the plain spellings while it is on,
 # every refusal's whole text and the programs next to them that run, the anchor resolver, every size limit (limits.tsv),
-# (U7c) the machines built in process and (U7d) the emitted C.
+# (U7c) the machines built in process, (U7d) the emitted C and (U7e) the public pages' examples (pages_check.py).
 #
 # Usage: bash tests/bool_ops/run_bool_ops_tests.sh
 # Env: PCREC, CC, LIBPCREC, SANFLAGS, GENCFLAGS (as every suite), JOBS (parallel refusal cases, default nproc), KEEP=1
@@ -270,6 +270,13 @@ for mode in slice emit-slice; do
     fail=$((fail + $(grep -c '^FAIL: ' "$WORKDIR/span.out")))
     if [ "$rc" -ne 0 ] && ! grep -q '^FAIL: ' "$WORKDIR/span.out"; then bad "span_check $mode: rc $rc and no FAIL line"; fi
 done
+
+# ---- 7. the public pages against pages.rxt ----
+python3 -I "$SCRIPT_DIR/pages_check.py" >"$WORKDIR/pages.out" 2>&1; rc=$?
+cat "$WORKDIR/pages.out"
+pass=$((pass + $(grep -c '^PASS: ' "$WORKDIR/pages.out")))
+fail=$((fail + $(grep -c '^FAIL: ' "$WORKDIR/pages.out")))
+if [ "$rc" -ne 0 ]; then bad "pages_check.py: rc $rc"; fi
 
 echo "checks passed: $pass"
 echo "checks failed: $fail"

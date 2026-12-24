@@ -10,15 +10,18 @@ nothing proved a declared arm RUNS the file.
 How the arm -> script mapping is read (no hand-written table): the matrix's own
 `case "$suite" in` dispatch (tests/mech/run_sabotage_matrix.sh) is parsed; an arm's body is
 the text between its `name)` header and the next arm header. A script is RUN by an arm when
-its basename appears in the arm body, or (transitively, depth 3) in a script the body runs.
+its basename appears on a RUNNING line of the arm body, or (transitively, depth 3) of a script
+the body runs. A running line is not a comment and holds bash/sh/python3/source/import/`.` or an
+assignment from a variable (`X="$ROOT/..."`), read from that word on: run_codegen_tests.sh NAMES
+run_facts_checks.sh in a pattern and never runs it, and S4917 passed on the mention (K225).
 
 Scope, stated honestly: only .sh/.py targets are checked. Other targets (src/ files, .c
 checkers, .rxt/.tsv/.txt data) are read by a runner the arm names only indirectly (the
 harness arm walks every .rxt; a .c check is built by its wrapper), so no arm body can be
 matched to them mechanically; they are counted and reported, not judged.
 
-Modes: (none) lint the tree. --selftest: two controls, each an inline synthetic row in a scratch copy (the registry runner
-under the `registry` arm, which never runs it; a row whose REACH_POP names a script no arm runs) must each be red.
+Modes: (none) lint the tree. --selftest: three controls, each an inline synthetic row in a scratch copy (the registry runner
+under the `registry` arm, which never runs it; a row whose REACH_POP names a script no arm runs; a script the arm's runner only MENTIONS, in a comment and in a pattern) must each be red.
 Exit 0 green, 1 flagged, 2 cannot read."""
 import glob, os, re, shutil, subprocess, sys, tempfile
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../tests/lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
@@ -52,9 +55,19 @@ def arm_bodies(root):
     return {k: "\n".join(v) for k, v in bodies.items() if k != "*"}
 
 
+RUN_LINE = re.compile(r"""(?:\b(?:bash|sh|python3?|source|import)\s|^\s*\.\s|^\s*[A-Za-z_]\w*=["']?\$).*""")
+
+
+def running_text(text):
+    """The text from the running word on, of each line that runs something."""
+    ms = (RUN_LINE.search(l) for l in text.split("\n") if not re.match(r"\s*#", l))
+    return "\n".join(m.group(0) for m in ms if m)
+
+
 def runs(root, text, seen, depth=3):
-    """basenames of scripts the text names, closed over the scripts' own text."""
+    """basenames of scripts the text runs, closed over the scripts' own text."""
     out = set()
+    text = running_text(text)
     for b in set(re.findall(r'[A-Za-z0-9_.+-]+\.(?:sh|py)\b', text)):
         if b in seen:
             continue
@@ -117,7 +130,8 @@ def lint(root):
 def selftest():
     ok = True
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as d:
-        for label in ("registry runner under the registry arm", "REACH_POP on a script no arm runs"):
+        for label in ("registry runner under the registry arm", "REACH_POP on a script no arm runs",
+                      "mentioned, never run"):
             r = os.path.join(d, label[:4].strip())
             shutil.copytree(os.path.join(HERE, "tests/mech"), os.path.join(r, "tests/mech"))
             for sub in ("tests/registry", "scripts"):
@@ -130,12 +144,18 @@ def selftest():
             if not label.startswith("registry"):
                 pop = "tests/registry/no_arm_runs_this.sh|x|1"
                 open(os.path.join(r, "tests/registry/no_arm_runs_this.sh"), "w").write("#\n")
+            if label.startswith("mentioned"):
+                for f in [os.path.join(r, "tests/registry/compliance_section.py")]:   # the arm runs it
+                    open(f, "a").write("\n# no_arm_runs_this.sh\n    '^tests/registry/no_arm_runs_this.sh:'\n")
             open(row, "w").write('SAB_ID="S0000-selftest-control"\nSAB_SUITES="registry"\n'
                                  "SAB_REACH_POP='%s'\n" % pop)
-            rc = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "--root", r],
-                                capture_output=True, text=True).returncode
-            print("control [%s]: %s" % (label, "red (good)" if rc == 1 else "NOT RED rc=%d" % rc))
-            ok &= rc == 1
+            # Red for the CONTROL row: the copy lacks most of tests/, so other rows flag there too and
+            # the exit code alone is 1 whatever the control does.
+            o = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "--root", r],
+                                capture_output=True, text=True)
+            red = o.returncode == 1 and "FLAG  S0000_selftest_control.sh " in o.stdout
+            print("control [%s]: %s" % (label, "red (good)" if red else "NOT RED rc=%d" % o.returncode))
+            ok &= red
         rc = lint(HERE)
     return 0 if ok and rc == 0 else 1
 

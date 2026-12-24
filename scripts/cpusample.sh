@@ -48,6 +48,6 @@ while [ "$(date +%s)" -lt "$end" ]; do
     dt=$((t-pt)); di=$((id-pi)); pt=$t; pi=$id
     busy=$(( dt>0 ? 100*(dt-di)/dt : 0 ))
     load=$(cut -d' ' -f1 /proc/loadavg); run=$(awk '/procs_running/{print $2}' /proc/stat)
-    scr=$(ps -eo args= | grep -oE '(tests|scripts)/[A-Za-z0-9_/.-]+\.(sh|py)' | grep -v cpusample | sort | uniq -c | awk '{printf "%s:%s,", $2, $1}')
+    scr=$(ps -eo args= | grep -oE '(tests|scripts)/[A-Za-z0-9_/.-]+\.(sh|py)' | grep -v cpusample | LC_ALL=C sort | LC_ALL=C uniq -c | awk '{printf "%s:%s,", $2, $1}')
     printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%H:%M:%S)" "$load" "$busy" "$run" "$scr" "$(other_trees)" >> "$out"
 done

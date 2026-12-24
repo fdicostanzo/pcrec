@@ -24,6 +24,7 @@ SAB_BEFORE='            pf->memfn_forms = part_forms_copy(&cx, pf->hold, cx.job-
 SAB_AFTER='            pf->memfn_forms = pcrec_sb_fragf((Arena *)(void *)pf->hold, "%s", cx.job->memfn_forms);   /* SABOTAGE S3653 */'
 SAB_FILE2="src/core/compound.c"
 SAB_BEFORE2="        w->facts[i].hold = forms;
+        PcrecBroke broke;
         pcrec_ctx_lend(w->cx);
         w->rc[i] = part_compile(w->cx->pat, w->cx->opt, &w->row->parts[i],
                                 &w->rep[i], &w->facts[i], true,
@@ -46,12 +47,13 @@ SAB_BEFORE2="        w->facts[i].hold = forms;
                                  * with: the target's own text calls \`(?&d)\`
                                  * and cannot resolve it without them */
                                 w->cx->defs, w->cx->compose,
-                                &w->out[i],
+                                &broke, &w->out[i],
                                 &w->err[i]);
         unsigned uses = pcrec_ctx_unlend(w->cx);
         if (w->rc[i] == 0) *text = w->out[i].c_src;
         if (uses)"
 SAB_AFTER2="        w->facts[i].hold = (void **)(void *)&w->cx->arena; (void)forms;   /* SABOTAGE S3654: the outer arena again */
+        PcrecBroke broke;
         pcrec_ctx_lend(w->cx);
         w->rc[i] = part_compile(w->cx->pat, w->cx->opt, &w->row->parts[i],
                                 &w->rep[i], &w->facts[i], true,
@@ -74,7 +76,7 @@ SAB_AFTER2="        w->facts[i].hold = (void **)(void *)&w->cx->arena; (void)for
                                  * with: the target's own text calls \`(?&d)\`
                                  * and cannot resolve it without them */
                                 w->cx->defs, w->cx->compose,
-                                &w->out[i],
+                                &broke, &w->out[i],
                                 &w->err[i]);
         unsigned uses = pcrec_ctx_unlend(w->cx);
         if (w->rc[i] == 0) *text = w->out[i].c_src;

@@ -4205,6 +4205,11 @@ already builds (the delegation would then need ordering); or the .test
 population grows enough that `make testscripts` deserves a suite-style
 summary line.
 
+### D48 addendum 1 — the remover's tests run in `make test` too (manager, 2026-12-23, review r320)
+
+- **RULING.** `scripts/tests/scratchprune.test`, `tmpdir.sh.test` and `wtprune.test` are a section of `make test` (`test-remover`), and of `make testscripts` as before. D48 stands for every other script.
+- **Why.** D48 keeps a script's test out of the suite because an unchanged script needs no second test. These scripts delete files (D226), and no other run would notice a break: an edit to `scripts/saferemove.py` landed unseen as long as only `make testscripts` ran the test, by hand.
+
 ## D47 ADDENDUM — F-1 ruled: K does NOT vary per-quantifier in v1; the clamp is DEFERRED to its own row (Frank, 2026-08-16, twenty-seventh session, on the R25 panel)
 
 The counter-K design note proposed a downward-only per-quantifier clamp
@@ -10409,6 +10414,7 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Decision.** Going forward a NEW doc under docs/design/ or a new memo under docs/dev/ goes into the subdirectory of its related family. EXCEPTIONS, each with its reason: `docs/spec/` (the contract, cited by bare filename ~9,250 times); `docs/measurements/` (tool-written by scripts/measure.sh); the docs/dev TRACKERS and hand-off files named by a hook, skill, scripts/entry profile or script by their docs/dev/ path (plan, plan_completed, dev_journal, decisions(+_details), known_issues(+_details), upstream_issues(+_details), upstream_tracked.tsv, learnings, wake, owner, full_suite_ledger, release_checklist, doc_format, ttune_ledger.tsv, artifact_size_log.tsv; the list is `scripts/docs_subdir_allow.txt`, one reason per entry); CLAUDE.md and NOTES.md (every directory has them); a FAMILY OF ONE (a new doc with no existing family stays top level until a second related doc arrives; then both move into a family dir with scripts/design_move or by hand to the same bar). `docs/guide/` joins the rule when its top-level file count passes ~15 (12 today).
 - **Enforcement.** `scripts/check_docs_subdir.sh --staged`, called by scripts/hooks/pre-commit: refuses a commit ADDING (status A/C, or a rename INTO the top level) a file directly under docs/design/ or docs/dev/ unless allowlisted or named in the env var `PCREC_FAMILY_OF_ONE` (exact paths, space/comma separated). The escape is an env var because pre-commit runs before the commit message exists (a trailer would need a second hook) and because `--no-verify` would also skip the spec and CLAUDE.md-size checks; it is per path and echoed when used. Existing top-level files are grandfathered (additions only). Self-test: scripts/tests/docs_subdir.test (planted refusals and accepts, an empty-allowlist control, a neutered-check mutant). Like all hooks it is opt-in (`make hooks`, D2).
 - **Consequences.** One line each in docs/CLAUDE.md, docs/design/CLAUDE.md, docs/dev/CLAUDE.md and lanes/BOILERPLATE.md. No spec or abi effect.
+- **D205 addendum 1 (main, 2026-12-24; K241).** Admitted by form: `docs/design/<topic>_arch.md`, the ruled home of an architecture note, and `docs/design/<topic>_design.md` when that note is in the index. The check first ran on this date; the three documents it missed stay where they are.
 
 ## D206 — [CHECKERS] U3's four owner rulings: size policy, deny, dial, island wording (Frank 2026-12-08)
 
@@ -10517,6 +10523,13 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 
 **The manager's choice under 4.** ONE writer, not two: the optional package itself is the first writer, built with U7's second unit, off by default and marked provisional until U7's last unit documents it. No separate test-only notation is built. Two conditions for the design to meet: with the package off, `&` and `~` stay literal and every artifact is byte-identical; and `--features all` must NOT turn it on, since `a&b` and `a~b` are literals in existing patterns.
 
+### D214 addendum 1 — `amp-tilde-final`: `&` and `~` are the final spelling (Frank, 2026-12-23, session 163)
+
+- **His words.** > amp-tilde-final: yes
+- **The question he answered.** Are `&` and `~` the final spelling, so that the public pages of module `bool-ops` land without the word "provisional"? He was told that with the module on, a literal `&` or `~` is escaped, and that a later change would break users' patterns.
+- **RULING.** Yes. It closes what item 2 of D214 left as "almost certain".
+- **Not in it.** Wider uses of `~` alone (D218), and the syntax of the predicate language's conditions, stay open. The module stays off by default and outside `all`.
+
 ## D215 — Language byte-rate tables come from public-domain text stored in the repository, counted deterministically (Frank, 2026-12-21)
 
 **Context.** One general UTF-8 rate table cannot fit every language ([UTF8-LANG-TABLES]; the bench's six-table run: `日本語` x1.71, `Москва` x1.46 under the ruled general table).
@@ -10604,6 +10617,24 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **The question he answered.** May the first search change land although `(?m:^a)$` on the 1 MB web log goes from 3 to 5 billionths of a second a search (x1.72, the bar for a named cell x1.65)?
 - **RULING.** Yes. The other three changes keep the x1.65 bar: a named cell above it goes to him before landing.
 
+### D221 addendum 2 — `pair-losses`: PAIR lands with its two named losses (Frank, 2026-12-23, session 163)
+
+- **His words.** > pair-losses: yes. I'm inclined to accept loses that can be fixed with subject analysis
+- **The question he answered.** May PAIR land with `a[\18]b` on C source at x2.45 and `(ab|cd)e` on a made-up text of only `e~` at about x106 (counted work, bar x1.65), once r313's fixes are in and the timings show nothing new over his limit? He first asked why these two lose: the built-in table's rates do not fit those texts (`8` is 0.75% there, 0.035% in C source).
+- **RULING.** Yes, on those terms. A new named cell above the bar still goes to him. SPAN and TABLE keep the bar.
+- **LEAN, his, not a rule yet:** a loss that a subject analysis repairs is acceptable. The kin of D186 addendum 4 ("We are only providing defaults"). When a cell above the bar is put to him, say whether an analysis of its text repairs it, by a run.
+- **Checked:** both do. With `pcrec-analyze --scan freq` of the text and `--analysis`, both patterns are searched at the position they have today (`@1`, `@0`).
+
+### D221 addendum 3 — `pair-stop`: PAIR lands with the old test order and a price in cycles (Frank, 2026-12-24, session 163)
+
+- **The question he answered.** "May the two-byte search land, with the old check order restored and the better cost estimate added?"
+- **His words.** > Pair stop: yes
+- **RULING.** Yes, on those two repairs. (1) After a hit the text is tested before the byte in front, as before PAIR. (2) The choice is priced in cycles, 0.041 x searches + hits a byte x 19.9 (one byte) or 24.8 (a pair), in place of "a pair counts double".
+- **What he was told.** Over 261 timed searches: 6 % faster on average with the built-in table (131 faster, 97 slower); about 23 % with the text's own shares and the new price, which avoids 95 of the 97 and gives up 2 of the 131; with the built-in table the price barely helps. A Turkish phrase at x1.10 is chance (an early false hit); `(?:(?<=b)|(?<=x))cd` at x1.05 is repaired by the old order. The worst: a Vietnamese word at x5.8, `(?i)ab(?-i:c)` at x2.2 on English and x2.7 on C source.
+- **RULING, what follows from it:** those named cells are accepted as they stand. A loss of a kind he has not accepted still stops the work and goes back to him.
+- **Not proposed as work:** letting the first search resume after a false hit (it would cure the Turkish phrase). An idea for [ANCHOR-FIND-SPEED]'s follow-ups.
+- **Evidence.** docs/dev/lanes/pairwhy_report.md on lane/pairfix (72f0b8601).
+
 ## D222 — `intersection-go`: build `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
 
 - **His words.** > intersection-go: go
@@ -10626,3 +10657,100 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING.** No. The check reads every stated position up to `MF_MAX_BACK` (8), exact and hull alike. D198 (a) stands for choosing what to search for; this is a filter after a hit.
 - **What he was shown.** The check stops at the first position that fails; a skipped position lets through more false starts; 10 census entries reach past 8; no measurement points at a lower number.
 - **Revisit when:** a timing shows the check costing more than it saves.
+
+## D225 — `dfa-as-code`: small DFAs are not turned into jump code (Frank, 2026-12-23, session 163)
+
+- **His words.** > No, don't pursue encoding dfa. Betting on cpu branch prediction is not a safe bet.
+- **What he answered.** Main's remark, after measuring that a byte-indexed table gains nothing (dev_journal.md, 2026-12-23), that a very small DFA could make each state its own piece of code, so that the state is the place in the program. It removes the loop's wait on the table load and rests on the processor guessing each jump.
+- **RULING.** Not pursued: no measurement, no plan row. The reason is general: a form whose speed rests on correct branch prediction is not a basis for a choice, since the text decides how well the jumps are guessed.
+- **Not in it.** The attempt engine, which already dispatches by label, stays as it is.
+
+## D226 — `scratchprune`: scratch of finished work is removed by a standing tool that cannot delete too much (Frank, 2026-12-23, session 163)
+
+- **His words.** > can we formalize this move? i dislike one-offs / scratchprune changes: first estimate what the changes would do / proceed on the scratchprune but important: paranoid deletion validation. nightmare is accidently deleting too much. no variable only rm's. no rm -r.
+- **The question he answered.** "Shall I build `scratchprune` that way and show you its first list before it deletes anything?", with the estimate of the day: 340 GB of 372 GB would go (48 filed reviews, 90 merged lanes).
+- **RULING.** Build it. Folders under the scratch root go when their WORK IS FINISHED (review filed; lane merged or dropped), not when they are old; the 3-day age rule stays behind it. Deleting too much is the one failure that must not be possible; keeping too much is always allowed.
+- **For every clean-up tool of ours.** No recursive remove command, and no remove command whose target is only a variable. Files go one at a time from a written list, directories only when empty. scripts/tmpdir.sh's age prune and `scripts/wtprune --dir` have the forbidden form today and move to the same remover.
+- **First list.** Shown to him before the first deletion; later runs follow the rules without asking.
+- **The manager's additions.** A day's holding area with an undo before anything is really deleted; files a committed document cites stay.
+- **Home.** docs/dev/cleanup/scratchprune.md (written by the lane); plan row [TMP-PRUNE-AGE] is absorbed when it lands.
+
+### D226 addendum 1 — `first-cleanup`: the first run is approved, both lists (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** "May I mark `/var/tmp/pcrec-pcrec` as the area the tool may clean, move everything on both lists into the holding area, and have it permanently deleted once it has been held for 24 hours?"
+- **His words.** > first-cleanup: yes to both
+- **RULING.** The lists of 2026-12-23 22:51 (90 folders of finished work, 144.6 GB; 307 entries unchanged for 3 days, 10.6 GB). They are made again before the run, and an entry he has not seen is shown to him before it moves. Later runs follow the rules without asking (D226).
+
+## D227 — `wide-class-form`: `\p{L}` is matched by the character-stepped form; the byte DFA for it only at the fastest dial setting (Frank, 2026-12-23, session 163)
+
+- **His words.** > I pre approve a slowdown for \p{L}. If it is slower, then have it only use the dfa form at the fastest speed dial setting
+- **What he was answering.** The manager's account of `\p{L}` in utf8 today (a byte DFA of about 300 states a copy; `\p{L}{2,30}@` 1.7 s and 233 KB, ending as a VM with a DFA pre-check) beside the character-stepped DFA, D134's island form (14 ms and 23 KB with a UCP `\b` in front), with its known cost: 1.2 to 1.65 times slower than the byte DFA on Latin and mixed text, and 1.35 to 2.8 times slower than the VM with its pre-check on mixed and CJK text.
+- **RULING.** The character-stepped form becomes the choice for `\p{L}`, and matching slower than today does not stop it. Where it is slower, the byte DFA is kept for `--tune=2` (`max-speed`) only. This lifts D134 item 1 (the form only where no byte DFA exists) for these patterns.
+- **In line with** his earlier remark on `\p{L}+` (journal, session 163): a DFA only on the highest speed dial.
+- **The manager's reading, not ruled:** it covers every class with a large non-ASCII part (`\p{Lu}`, `\w` under `--ucp`), not `\p{L}` alone, and no ASCII class. The design states the line between them. A pattern the form cannot take (more than 8 sets or 32 character atoms, or a construct it lacks) keeps today's form.
+- **Still owed.** The timing of 2026-12-24, which says where it is slower and by how much; an architecture note and a design, each reviewed, before a build go. No loss figure was given as a ceiling: an extreme one goes back to him.
+- **Falls away.** `wide-class-cure` (one compact unit for a wide class inside the byte DFA) as a default-path need; what is left of it serves `--tune=2`.
+- **Plan row:** [WIDE-CLASS-STEP].
+
+### D227 addendum 1 — `which-classes`: a rule decides, on the class as compiled, with thresholds by dial position (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** Should the `\p{L}` rule cover every class with a large non-ASCII part, including Unicode `\w`?
+- **His words.** > which-classes: I'm ok with the concept but I'd like you to generate a rule that is used to determine which classes are handled that way. 2. the rule would be for the class as compiled. If several medium classes were combined into a large class it might apply. 3.  there might be thresholds where smaller classes are applied at lower than max speed settings.
+- **RULING.** Yes in concept. No list of class names: a rule decides; it reads the class as compiled, after combination, negation, folding and `--ucp`. Different dial positions may have different thresholds.
+- **RULING, the direction of the thresholds** (same evening; asked "Is that how you meant the thresholds, with medium classes keeping the big table at "fast" and switching to the small form at the default setting?"). > "Is that how you meant the thresholds" yes
+  The threshold rises with the dial: `max-speed` steps no class; `speed` only the huge ones (like `\p{L}`, Unicode `\w`); `balanced` the large ones too (like `\p{Lu}`, `\p{P}`); the size positions the medium ones too. The numbers are not ruled.
+- **The manager's proposal for the measure, not ruled:** the number of states ONE character of the class costs as UTF-8 bytes (its minimal byte automaton), never the number of characters. Counted by hand (python's Unicode tables, session 163): four accented letters 2, not-`a` 8 (1.1 M characters), Cyrillic 13, Greek 18, Han 20 (97,668 characters), digits 25, `\p{Lu}` 74, `\p{Ll}` 84, `\p{P}` 128 (855 characters), `\p{M}` 173, `\p{L}` 298, Unicode `\w` about 349. No common class measured lies between 25 and 74.
+- **Owed.** The thresholds come from a timing over classes of different cost, not from that gap (memory pcrec-suspect-tuning-constants). A loss over 4 times still goes to him first.
+
+## D228 — `repeat-scan`: `^` in a branch joins the ordinary scan; the scan memory is parked, to be pursued later (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** "Shall I start the architecture note and design for moving `^` onto the normal search, with no build until you've seen it, and park the scan memory?"
+- **His concerns first.** > the first one sounds like a very specific bespoke optimization. The second sounds like very different new functionality for a very small case. What are the general forms of these? / I want to make sure it's well considered and not a hack. Right now it sounds like a hack.
+- **His words.** > ^ yes start on this one. Park the memory idea for later under the opt loop item. I do want to pursue it at some point
+- **RULING 1.** An architecture note, then a design, for `^` on the ordinary scan ([ENG-ABS-CARET]); no build before he has seen it. It is excepted from the optimization hold (D212 addendum 1) as far as the design.
+- **RULING 2.** The scan memory is a parked row under [OPTLOOP], [SCAN-MEMORY]: wanted, not declined. K195, K201 and K202 stay open and point there.
+- **What he was told, and the note must hold to.** The general form: `^` is a one-character lookbehind like `\b` and `(?<!x)`, a row of the same table, and stops being a special case. The patterns that lose by it (some `(?m)^`) keep today's route by a general rule, not a list.
+- **Study.** docs/design/search_reread.md.
+
+## D229 — `worst-text`: patterns with `^` on only some branches move to the one-pass search by default, with an off switch (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** "May patterns with `^` on only some branches use the new search by default, with a switch to turn it off and today's search kept for patterns that jump to a fixed text?"
+- **His words.** > worst-text: yes do it.
+- **RULING.** On by default; a public per-pattern option keeps today's search; a pattern that today skips by a fixed text keeps today's search, by a general rule (D228).
+- **What he was told first.** The gains (typically 62 % less work on ordinary text, a square turned into a line) and the losses: the median pattern 1.27 times on its worst text, up to 3.0 in the corpus, 4.8 outside it; a match is read twice when long and costs a fixed amount more when short. These are instruction counts.
+- **The manager's reading:** D228 ruling 1 stands: he sees the design before a build. A timing that includes a CSV text comes before the landing.
+- **Asked for beside it.** He asked how a user would know to use the switch. The design answers it: the artifact names the search taken, and the tuning guide says when to try the switch.
+- **Follow-up, an idea and not ruled:** choose by running the pattern on the user's sample and measuring how much of it lies inside matches. Today's analysis counts bytes only.
+- **Evidence.** docs/dev/reviews/2026-12-23-r332-caretarch-rev2-arch.md. **Plan row:** [ENG-ABS-CARET].
+- **D229 addendum 1 (`jump-rule`, Frank, 2026-12-24).** As worded above, the exception for a pattern that skips by a fixed text covered 20 of the 54 patterns; one of them needs it. He asked "what's the rule to decide this?", and was asked: "is it all right for all 20 patterns to move to the new search if the limit on the backward read proves correct, and otherwise to keep today's search only for the patterns that first rule picks out?" His words: > jump-rule: yes
+  RULING, in this order: (1) if the backward read can be limited to the place the jump gave, no pattern is an exception; (2) else today's search is kept only where the backward read can go past the fixed text and carry on without limit, a fact read from the pattern's machine, never a list. It replaces the exception in the RULING above.
+  He was told that both are reasoned on paper only. The design lane (caretdesign) tests (1) first.
+
+## D230 — `borrow a tree`: a command makes the source copies our tests need and removes each when its test ends (Frank, 2026-12-24, session 163)
+
+- **What he asked for.** > Also, process wise, can we have our usage remove their own tmp files as they are finished with them so not as much needs to be cleaned up?
+- **The question he answered.** "Shall I build that command, which deletes its own source copies as soon as each test ends, and make it the rule for all our agents?"
+- **His words.** > borrow a tree: yes
+- **RULING.** (1) A command makes a copy of the source at a commit, runs the test in it, and removes the copy when the test ends. (2) It removes only a copy it made itself in that same run, through `scripts/saferemove.py`'s checked list, one file at a time; anything unexpected keeps the copy and says so (D226, D216). (3) A copy is kept only when asked for by name. (4) It is the rule for all our agents, with a check at delivery that lists copies left behind.
+- **Why.** Measured the same day: of the ten largest scratch folders (61 GB) 56 GB, 91 %, was 169 built copies of the source tree.
+- **To be measured, not ruled:** smaller copies that share unchanged build files.
+- **Beside it.** `scripts/scratchprune` (D226) stays as the net under it, unchanged.
+
+## D231 — `early-test-price`: the early test for a needed byte lands at its price (Frank, 2026-12-24, session 163)
+
+- **The question he answered.** "May the early check land at this price, including the doubling on that one rare shape?"
+- **His words.** > early-test-price: yes.
+- **RULING.** Yes, the code as it stands (review r348). K249's repair: the landmark walk tests whether a byte the match needs is still ahead, once the walk has spent about as much as the test costs.
+- **What he was told** (counted instructions against today): text with false starts and no needed byte, typically 10 to 50 times fewer, one case about 200; text full of matches 1.04, at worst 1.09; under 100 bytes at worst 1.57, about 60 instructions; one rare shape at worst 2.0 (2 of 402 generated patterns, none in the corpus), linear and on a cheap search. No answer moved in 28 million compared calls.
+- **Beside it, his OBSERVATION and not a ruling,** on `(?<=x)q[^;]*;`: > If xq were found, then search for ;  but that's the match, not just a predicate that's its possible
+  He is right, by a run (instructions a search, 16 KiB of `q`): once `xq` is found the first `;` ahead ends the match, and if there is none the whole search is over, since no later start can have one. Today the attempt steps to it byte by byte: 114,847 for a match, 7 a byte, where a jump to one byte costs about 0.1 a byte. The separate test is still needed where no attempt gets that far: with no `x` in the text 1,016,469 today, 20,142 with the test. Two parts for [CLASS-RUN-SKIP]: the jump over `[^;]*`, and "an attempt that ran to the end without the needed byte ends the search". No build go was asked or given (D212 addendum 1).
+
+## D232 — `unicode-word-price`: the character walk keeps the whole-word test and starts at the word it found (Frank, 2026-12-24, session 163)
+
+- **The question he answered.** "Shall I add that to the needed-byte change before it lands, accepting about 2.3 times today's cost on the text full of `o`s?" ("That": make the search start at the found word, for `(*UCP)\bfoo\b` and its kin.)
+- **What led to it.** He asked how this differs from the search for rare bytes, why words are not searched for everywhere, and whether it is kit work. The answer: `\bfoo\b` without `(*UCP)` does search for the word and then checks its edges; the character walk was given the test only, and the place found was thrown away.
+- **His words.** > unicode-word-price: yes proceed. I this is part of existing stuff. This looks just like kits find candidate window with proven spans.
+- **RULING.** Yes to both. The start moves by the hand-off the other searches have, where the word lies at a known distance from the start of the match; no new mechanism.
+- **What he was told** (scratch copy, one pattern, instructions, 64 KB; today / as built / from the found word): prose without the word 1,085,180 / 107,365 / 107,364; the word at the end 1,085,440 / 1,127,633 / 107,633; every 500 bytes 1,119,275 / 1,172,464 / 148,366; `foo ` repeated 3,981,354 / 5,424,353 / 5,145,825; `o` repeated, then ` foo` 1,048,862 / 3,410,629 / 2,427,565.
+- **OBSERVATION, his.** > Also, \b is two different checks in my mind for the different directions it can take. Because we know the foo is to the right of the first one, we know what the first one searches for. Admittedly tricky with utf.
+  So next to a known word character `\b` is `(?<!\w)` before it and `(?!\w)` after it: one character each, read at the found word, and no walk. The search named `cover` does this where the edges are bytes; a UTF-8 character before the word is 1 to 4 bytes, which its fixed window does not take. Filed as [WORD-EDGE-AT-HIT]; the lane measures it.

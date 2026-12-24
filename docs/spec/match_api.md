@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 117
-#error "pcrec: this artifact (abi 117) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 118
+#error "pcrec: this artifact (abi 118) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 117
+#define PCREC_RX_ABI_H 118
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -1660,7 +1660,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `117` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `118` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -1670,7 +1670,7 @@ compile time, where one exists.
 | 8 | `step_budget` | `int64_t` | the step budget; `-1` = none (every DFA artifact) | `<PREFIX>_STEP_BUDGET` |
 | 9 | `work_budget` | `int64_t` | the work budget — the third bound (D47 second addendum): per-iteration forward work the fail label never sees, in work units, counted separately from steps; `-1` = none | `<PREFIX>_WORK_BUDGET` |
 | 10 | `frame_capacity` | `int64_t` | the resume-frame capacity; `-1` = no bound (every DFA artifact) ([sentinel](#s6-p15)) | `<PREFIX>_RESUME_FRAMES` in the bounded case (a DFA artifact stamps `0` there) |
-| 11 | `subject_ceiling` | `int64_t` | `0` = unset / not applicable; otherwise the stamped honest subject ceiling for a residually-unbounded capture body | — |
+| 11 | `subject_ceiling` | `int64_t` | `0` = no ceiling: the artifact's frame and trail need fits its default arrays on every subject (or it has none, a DFA artifact). Otherwise at least `1`: the subject length, in bytes, up to which the default arrays are sure to be enough. This excepts bodies that can match empty: a repeat or a recursion pass that consumes no byte costs frames and no bytes, so such an artifact can give up below the figure (K236). `1` promises nothing: an artifact that can run out on a subject of any length, down to the empty one, stamps `1`, never `0` | — |
 | 12 | `resume_frames` | `int64_t` | the stamped DEFAULT resume capacity, in frames; `0` = no resume stack (every DFA artifact) | `<PREFIX>_RESUME_FRAMES` |
 | 13 | `trail_frames` | `int64_t` | the stamped default trail capacity, in entries; `0` on a DFA artifact | `<PREFIX>_TRAIL_FRAMES` |
 | 14 | `resume_frame_size` | `int32_t` | bytes per resume frame, THIS artifact; `0` on a DFA artifact | `<PREFIX>_RESUME_FRAME_SIZE` |
@@ -1820,7 +1820,7 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `117` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `118` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 
@@ -2102,6 +2102,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 | `"declined-nullable"` | `auto`, a retry offered the count-collapsed prefilter and it was declined because the collapsed language is nullable; no prefilter survives, and the artifact is the one this compile produced without that retry (`tuning.md` §2.17) |
 | `"size-cap-retry"` | an emitted-SIZE cap or the VM-node limit (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`); on a VM artifact whose `RX_ENGINE_WHY` reads `"dfa over the emitted-size cap: …"`, the DFA itself was declined (`limits.md` §8.4 rung 4b): that artifact reads `RX_ENGINE "vm"`, `RX_VM_PREFILTER "none"` and carries NO `RX_VM_PREFILTER_WHY` (no prefilter was built and then dropped; the declined VM ships without one), so a consumer keys that rung on `RX_ENGINE_WHY`, never on `RX_VM_PREFILTER_WHY` |
 
+- <a id="s6-3-3-p3a"></a>[6.3.3¶3a] **A pattern with an `&`** (module `bool-ops`, `pattern_language.md` §7.13) has no VM form, so it never falls back: its artifact stamps `<PREFIX>_ENGINE "dfa"` and no `_ENGINE_WHY`, and `_ENGINE_SEL` is `"selected"`, `"forced"` (`--engine=dfa`) or `"size-cap-retry"`. Where another pattern's compile would move to the VM, this one is refused (`limits.md` §3.3.3¶3).
 - <a id="s6-3-3-p4"></a>[6.3.3¶4] **The last five are all "fell back"**, which `_ENGINE_WHY` cannot express (one exception: a `"size-cap-retry"` VM artifact whose DFA was declined, `limits.md` §8.4 rung 4b, carries `"dfa over the emitted-size cap: …"` in `_ENGINE_WHY`):
   the four overflow values share one prose string (`"dfa overflowed: …"`) and
   differ in what survived; `"size-cap-retry"` differs in which CAP fell back.
@@ -2178,7 +2179,7 @@ are the whole set:
 <!-- value-set: RX_DFA_PREFILTER -->
 | value | mechanism |
 |---|---|
-| `"none"` | no candidate-start filter: the start state accepts (`start_acc` — no skip is sound; the largest cause, e.g. `a*`, `.*`, `\bx*`), every position is a candidate, or the artifact provably matches nothing; or the scan is `"cover"` (¶2), whose window search is itself the candidate mechanism and the whole search, so no filter runs in front of it (and `_DFA_PREFILTER_OFFSETS` is `"none"`) |
+| `"none"` | no candidate-start filter: the start state accepts (`start_acc` — no candidate filter is sound; the largest cause, e.g. `a*`, `.*`, `\bx*`), every position is a candidate, or the artifact provably matches nothing; or the scan is `"cover"` (¶2), whose window search is itself the candidate mechanism and the whole search, so no filter runs in front of it (and `_DFA_PREFILTER_OFFSETS` is `"none"`) |
 | `"memchr"` | one candidate byte value at offset 0; a search for that one byte replaces the steps. The value names pcrec's row, not the search's form: the kit renders the search (`registry.md` §6¶8a, `fd-d1`) |
 | `"byte-class"` | several at offset 0; a 256-entry `<prefix>_can_begin_match` bitmap walk |
 | `"memchr-bounded"` | the `memchr` row's one-byte search under a `$`/`\Z`/`\z` view or a word context: bounded at `n - 1` and without the early `return 0` |
@@ -2223,7 +2224,7 @@ selection fact, read off the predicate the emitted loop branches on. No
 | `"premultiplied"` | every numeric transition table holds `next_state * classes`, so the step is `state = table[state + class]` |
 | `"indexed"` | every one holds `next_state`, and the step multiplies |
 | `"mixed"` | the machines took different forms — the choice is per machine, on its own `states * classes` and seed table (a machine that can start dead for some context byte is indexed). The machines are the forward one, the reverse one unless the search is pinned, the anchored one under `<PREFIX>_DFA_MATCH "unwrapped"`, and on a `"landmark-walk"` scan the reverse machine of its prefix and landmark |
-| `"none"` | the scan has no numeric transition table by construction: `_DFA_SCAN "attempt"` (states are labels, a step is a computed `goto`) or `"empty"` |
+| `"none"` | the scan has no numeric transition table by construction: `_DFA_SCAN "attempt"` (states are labels, a step is a computed `goto`), `"empty"`, or a `"cover"` with no anchored machine (¶8) |
 
 <a id="s6-3-4-p8"></a>[6.3.4¶8] The value names the selection that was MADE. After the uniform fold below, an
 artifact can carry that selection without carrying a table: the stamp does not
@@ -2233,7 +2234,14 @@ search itself steps no machine, so the composition is the one machine the
 artifact still carries, the anchored one under `<PREFIX>_DFA_MATCH "unwrapped"`:
 the value is that machine's encoding (`"premultiplied"` or `"indexed"`), and
 `"none"` where the artifact carries no anchored machine either. The same holds
-for `_DFA_UNIFORM_FOLDS` and `_DFA_SCAN_EDGE` below.
+for `_DFA_UNIFORM_FOLDS` and `_DFA_SCAN_EDGE` below. On a `"char-step"` scan the
+machines are its forward and reverse ones, always `"indexed"`. The composition is
+over machines the artifact holds: a compound's part, which has no `_match` entry,
+carries no anchored machine and none is composed. The find-all iterator's retry
+machine is not the scan's and is not composed: its tables may be `"indexed"`
+under any value here. The same holds for the table of a priming walk
+(`<prefix>_prime_<side>_next`): `\w+(?<=ab)` stamps `"premultiplied"` and holds
+an indexed `rx_prime_fwd_next`.
 
 <a id="s6-3-4-p9"></a>[6.3.4¶9] **`<PREFIX>_DFA_UNIFORM_FOLDS`** — an integer COUNT: how many of the
 artifact's DFA tables had all cells equal and are therefore NOT emitted, their
@@ -2243,7 +2251,7 @@ foldable, `<m>_next_state` and `<m>_is_accepting`, over the same machines
 `_DFA_TABLE` and `_DFA_SCAN_EDGE` compose (so none of the three can name a
 machine the artifact does not contain), plus the find-all iterator's retry machine where the
 artifact carries it (a DFA artifact whose `<PREFIX>_ITER_RETRY` is `"retry"`, §6.3.13), so the value runs `0..10` (a `"landmark-walk"` scan composes four machines);
-`0` on `"attempt"` and `"empty"` and at most `2` on `"cover"` (the anchored machine's two tables), apart from that retry machine. It is family (b) in nature — what the emitted machine turned out to
+`0` on `"attempt"`, `"empty"` and `"char-step"` (whose tables are always written in full) and at most `2` on `"cover"` (the anchored machine's two tables), apart from that retry machine. It is family (b) in nature — what the emitted machine turned out to
 contain — and is owed because a fold is visible only as a table's ABSENCE.
 `tests/codegen/run_dfa_uniform_fold.sh` reads it. The artifact is smaller and
 its scan cheaper by that many indexed loads; the answers are identical.
@@ -2441,7 +2449,8 @@ says a give-up may become the answer.
 
 <a id="s6-3-7-p3"></a>[6.3.7¶3] A string with a `"none"` member: `0` is a legal window (a `\z` pattern of
 maximum width 0 may begin only at the end). The value is the bound both
-search entries clamp to, from the same compile-time field as the clamp.
+search entries clamp to, from the same compile-time field as the clamp; a
+compound part that is one attempt answers from it instead (`tuning.md` [2.26¶4b]).
 `"none"` is reported by a pattern that is not end-anchored, one of unbounded
 width, one containing `\G`, one under a multi-byte encoding, and any build
 under the end-window denial (`tuning.md` §2.26). A non-`"none"` artifact does
@@ -3303,7 +3312,9 @@ larger.
 3. <a id="s8-0-p6"></a>[8.0¶6] **`h_src` is non-NULL exactly when `header_name` was set.** Test `h_src`.
 4. <a id="s8-0-p7"></a>[8.0¶7] **Check the return value, not the error struct.** `pcrec_compile()` returns
    `0` on success (`out` filled) and `-1` on failure, filling `err` (if
-   non-NULL) only on failure.
+   non-NULL) only on failure. `err.msg` may quote the pattern, a path or a
+   file's text as it is, control bytes included; a program that prints it to a
+   terminal escapes them itself, as `pcrec` does (`cli.md` §3.1¶2).
 
 <a id="s8-1"></a>
 ### 8.1 What `pcrec_compile()` guarantees its caller (D56)
@@ -3315,20 +3326,33 @@ larger.
   returns success with a degraded artifact: an allocation failure on a
   non-final internal attempt (the size-term ladder, an `--engine=auto` DFA
   overflow retry, a size-cap retry rung, the extra attempt a refusal makes to
-  learn its advice) is reported as `-1` with `err.msg == "out of memory"`,
+  learn its advice) is reported as `-1` with a message that says "out of memory",
   never absorbed by a later attempt and never told as a size refusal (K60,
   D109); an internal error in such an attempt is reported the same way, in its
   own words (one gap: an allocation that fails inside the search-code kit reads
-  as an internal error, K222); and the emitted DFA state legend's scratch
+  as an internal error, K222); a part of a compound artifact that runs out of
+  memory, or that meets an internal error, refuses the whole compile the same
+  way, never answered by the plain form; and the emitted DFA state legend's scratch
   storage lives in the compile's arena, so a failure there is an ordinary
-  refusal (K60, D105). Measured: `make alloc`'s witnesses W1, W3, W4 and W9 absorb
-  0 forced failures. The DFA structural invariants refuse through
+  refusal (K60, D105). Measured: `make alloc`'s witnesses W1 to W4, W6 and W9
+  absorb 0 forced failures. The DFA structural invariants refuse through
   `pcrec_ctx_fail` like every other "cannot happen" site (K61). A text buffer
   that belongs to no compile does not abort when it cannot grow: what was being
-  built is refused. The one `abort()` left in the library is in an arena that
-  belongs to no compile, which has no error channel (K226): `pcrec_compile`
-  reaches one while it reads an analysis file from `analysis_dirs`,
-  `pcrec_subst_compile` uses one, and so do some listings. The emitted bytes of
+  built is refused. An arena that belongs to no compile (an analysis file being
+  read, a substitution template, a listing) does not abort either: its owner
+  refuses what was being built, with a message, and frees it. A file or
+  directory that cannot be looked up, listed or read, for want of memory or for
+  any other reason, is refused and never taken as absent, so the search does not
+  go on to another file of the same name, and no later internal attempt answers
+  for it (K234). Absent means that the path names nothing, that a component of
+  it is not a directory, or that a name in it is too long to exist. The message
+  names the path (its last 128 bytes, where it is longer) and the system's
+  reason, "out of memory" for want of memory; where a `.rxt` file was being read
+  it names that file, an `include`d one or a library included. An allocation of
+  the compile's own that fails while it looks a file up is not a file that
+  could not be read, and names none. No function of `lib/pcrec.h` leaves a block
+  allocated or a file open when it fails, or changes what the next call
+  answers. The emitted bytes of
   a compile that does not run out of memory do not depend on any of this.
 - <a id="s8-1-p2"></a>[8.1¶2] **A pattern can be refused for compile-side RESOURCE reasons**, a failure
   class distinct from a syntax error that arrives through the same `-1` and
@@ -3437,13 +3461,15 @@ typedef struct {
   Values and semantics: §9.1.
 - <a id="s8-2-p4"></a>[8.2¶4] **`frame_capacity`'s `0`** means "let the compiler size it"
   ([sentinel](#s6-p15)).
-- <a id="s8-2-p5"></a>[8.2¶5] **`name`** is what `rx_info.name` reports; `NULL` uses the prefix.
+- <a id="s8-2-p5"></a>[8.2¶5] **`name`** is what `rx_info.name` reports; `NULL` uses the prefix. **`header_name`** is
+  written into the `.c`'s `#include "..."` byte for byte; an empty name, and one holding a `"` or a line break, is refused.
 - <a id="s8-2-p6"></a>[8.2¶6] **`analysis`, `analysis_dirs`, `analysis_source`, `analysis_source_len`**
   choose the findings analysis a compile reads its byte rates from, resolved
   `analysis_source` first, then `DIR/<name>.rxt` for each of `analysis_dirs`,
   then the analyses built into the library, always ending in the built-in
   `default`. An analysis changes speed, never an answer or a give-up; a name
-  that resolves nowhere, a malformed bundle or an include cycle refuses the
+  that resolves nowhere, a malformed bundle, an include cycle, or a directory or
+  file that is there and cannot be read ([8.1¶1](#s8-1-p1)) refuses the
   compile through `pcrec_error`. The chosen bundle's NAME is stamped into the
   artifact (`<PREFIX>_FINDINGS`). `docs/spec/findings.md` is their contract.
 - <a id="s8-2-p7"></a>[8.2¶7] **`memfn`** is one opaque comma-separated string (e.g. `"no-NAME"` denies a
@@ -3490,7 +3516,10 @@ language refuses the compile through `pcrec_error`.
 `pcrec --list-syntax`'s `module` column, the frozen named set `"std1"` (D37) and
 `"all"` (`"all,bool-ops"`; `cli.md` §1.17). An unknown
 name is refused by name, through `pcrec_error`, with the wording the CLI's
-`--features: <text>` line quotes minus that prefix.
+`--features: <text>` line quotes minus that prefix. Module `bool-ops` is enabled
+only by its own name (`pattern_language.md` §7.13); a pattern with one of its
+operators is refused under `engine = PCREC_ENGINE_VM` and under
+`PCREC_FORCE_PREFILTER`.
 
 - <a id="s8-2-p9"></a>[8.2¶9] **`NULL` means "make no request"** and is NOT the CLI's bare-invocation
   default: a caller that never sets the field gets the ungated compile with no
@@ -3605,7 +3634,12 @@ and reads at most one byte of `s`.
   a leading NEGATIVE assertion that answer differs from both of PCRE2's UTF
   modes in the succeeding direction — `(?<!.)` at offset 1 of the four bytes
   `CE B1 CE B2` reports `(1,1)` — because a truncated leading character has no
-  path and a negative assertion succeeds where its body has none.
+  path and a negative assertion succeeds where its body has none. No reported
+  match begins before that position. The character-stepped scan
+  (`_DFA_SCAN "char-step"`, §6.3.4) reads what remains of the cut character
+  from the caller's position on as stray bytes, not as that character: `\b\w*\b` under `-e utf8 --ucp` over
+  `c3 a9 61` from 1 reports `(2,3)`. Every other form reads the character
+  whole when it looks back at it.
 - <a id="s9-2-p8"></a>[9.2¶8] **Neither arm ROUNDS a caller's `startpos > 0`.** A caller handed an answer
   for a position it did not ask about could not tell it from an answer for the
   one it did.
@@ -3672,7 +3706,9 @@ it). Otherwise the call answers exactly as the default artifact does.
 
 - <a id="s9-4-p2"></a>[9.4¶2] **LB is PCRE2's `max_lookbehind` fact** (measured on 10.46): the widest
   lookbehind branch in characters, and 1 for `\b`, `\B` and `\A`; never summed
-  through nesting; dead code (a `(?(DEFINE)…)` body) counts. `^`, `$`, `\G`,
+  through nesting; dead code (a `(?(DEFINE)…)` body) counts. libpcre2 skips a
+  lookbehind in a DEFINE body inside another lookbehind (U26, a PCRE2 bug), so
+  there its figure can be the smaller; pcrec counts it. `^`, `$`, `\G`,
   `\z`, `\Z` and `\K` count 0. So `b` on `\xffab` from 2 answers `(2,3)` while
   `(?<=..)b` there is refused.
 - <a id="s9-4-p3"></a>[9.4¶3] **The step-back is PCRE2's raw walk**: per character, one byte back and then
@@ -3719,9 +3755,9 @@ allowed exception to exact matching semantics).
 
 <a id="s9-5-p1"></a>[9.5¶1] **Every position the ENGINE generates is a character start of the encoding**,
 unconditionally and under every setting of the guard: an unanchored search's
-candidate match starts, a failed attempt's retry, and a search's first attempt
-at offset 0 (§9.3). A reported match span never begins inside a character, on
-any subject. The guard axis governs only where a CALLER may point an entry.
+candidate match starts (one it steps to and one it jumps to alike), a failed
+attempt's retry, and a search's first attempt at offset 0 (§9.3). A reported match span never begins inside a character, on
+any subject, but where `\K` sets the start: it reports the place the path crossed it, as PCRE2 does (`a\K` over `61 a9` is `(1,1)`). The guard axis governs only where a CALLER may point an entry.
 
 - <a id="s9-5-p2"></a>[9.5¶2] **No empty match at a stray continuation byte.** libpcre2 under
   `PCRE2_MATCH_INVALID_UTF` treats the offset of a stray continuation byte as

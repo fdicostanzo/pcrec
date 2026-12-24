@@ -199,12 +199,13 @@ once in `scripts/tmpdir.sh`.
   `timeout` prefixes, python aliases beyond `import ... as`/`from tempfile import`,
   hard-coded `/tmp/...` paths.
 - Lane scratch is `$PCREC_TMPDIR/scratch/<lane>/`.
-- PRUNE: the queue runner, at each job start, removes entries (the root's
-  children and `scratch/`'s children) in which nothing changed (ctime) for
-  `PCREC_TMP_PRUNE_DAYS` (UNMEASURED default: 3 days), that hold no socket file
-  and that no process has as cwd, open or running. An entry it cannot check is
-  kept and said in one line. Nothing outside the root is touched. Self-test:
-  `scripts/tests/tmpdir.sh.test`.
+- PRUNE: the queue runner, at each job start, runs `scripts/scratchprune --age`
+  over the root's children and `scratch/`'s children but `mgr`: what did not change
+  (ctime) for `PCREC_TMP_PRUNE_DAYS` (UNMEASURED default: 3 days) and nothing
+  keeps goes to a holding area and is deleted a day later. Scratch of finished
+  work goes sooner, by the plain `scripts/scratchprune`. Rules, undo and the
+  marker file the root needs: `docs/dev/cleanup/scratchprune.md` (D226).
+  Self-tests: `scripts/tests/tmpdir.sh.test`, `scripts/tests/scratchprune.test`.
 - Claude Code's own task/output files (`/tmp/claude-<uid>`) are not ours.
 
 ## The `.rxt` test format and driver protocol
@@ -2473,6 +2474,11 @@ yama ptrace_scope=1 suspected). ASan proper is unaffected. See
 docs/dev/known_issues.md K26 for the canary obligation and the ruling
 needed before any host-config fix.
 
+**Closed 2026-12-23:** the same control under the battery's exact flags and
+options reports the 12,345 bytes and exits 1 on the Linux dev box
+(`ptrace_scope=1` unchanged), so the tier is live there. The "K26" notes
+further down this file are records of their own date.
+
 
 Three opt-in targets, the same shape as `make strict`: never part of `make
 test`, never default, write nothing to `build/`, safe to run alongside
@@ -3744,8 +3750,15 @@ run_sabotage_matrix.sh S43`: `gentmo:2fail/16pass`, DETECTED.
 > **D136 (2026-09-30): `make test-encoding-checks` IS NOW A `make test`
 > SECTION** (in `TEST_SECTIONS`, so the completion trailer counts it and CI
 > runs it), bounded by `ENC_MAX_BLOCKS=250` (~10 min). It was opt-in and sat
-> red on main unnoticed (docs/dev/lanes/silentred_report.md). The
-> whole-corpus sweep (`ENC_MAX_BLOCKS=0`) is still a slot run.
+> red on main unnoticed (docs/dev/lanes/silentred_report.md). The slice
+> bounds §8.5's answer differential only. DD12a(i), the hot-loop comparison
+> (`tests/codegen/enc_hot_loop.py`), reads the whole corpus in every run since
+> 2026-12-23: it compiles to C and runs nothing. The section, slice included,
+> took 50 s at 3 workers on the Linux dev box.
+> The section takes `ENC_PROCS` workers (default `PROCS`, else 3) and fails if
+> gcc refuses a §8.5 pair that asks its caller for nothing.
+> §8.5 over the whole corpus (`ENC_MAX_BLOCKS=0`, about 12.5 min at 3 workers)
+> is the battery's: `scripts/battery.sh` sets it for its `test` stage.
 
 D58 built the DD-12 residual seam ahead of M6: an artifact embeds exactly
 one encoding's residual block, chosen per compile call, and the first
@@ -5094,7 +5107,7 @@ POSITION.**
 ### What lives elsewhere, and why
 
 - **Refusal wordings** — `tests/reject/` (twelve `reject_gated unicode-props`
-  rows). A `perr` block asserts only that compilation failed.
+  rows). A `perr` block asserts only that compilation failed, and `perr <offset>` also where (rxt_format.md §1.5¶6).
 - **The name axis over a generated space** — PC-3
   (`tests/registry/pcre2_check.c`). Its CLOSED-gate uprops differential still
   reads green and stopped certifying what its name claims the day a producer
@@ -5334,9 +5347,12 @@ INJECTOR** (lens 5's R1, reclassified from lens 8's assumed DESIGN-EVENT
 tier to LOCAL — synthesis §4 manager row M2). The `make ubsan`/`make asan`
 shape one axis over: `ALLOC_DIR := build-alloc`, `-include
 tests/core/alloc_inject.h` ahead of every source file redirects
-`malloc`/`calloc`/`realloc`/`strdup` to functions `tests/core/
-alloc_check.c` defines, which can force the Nth allocation in a real
-`pcrec_compile()` call to return NULL. One `fork()` per trial (SIGABRT is
+`malloc`/`calloc`/`realloc`/`strdup`, and since K226 the libc calls that
+allocate on their own account (`strndup`, `realpath`, `fopen`, `opendir`), to
+functions `tests/core/alloc_check.c` defines, which can force the Nth allocation in a real
+`pcrec_compile()` call to return NULL. Since K234 each file call of the W10 rows
+also fails in turn with EACCES, ELOOP, EIO and EMFILE, and the W11 rows meet the
+descriptor limit for real (`RLIMIT_NOFILE` from 3 up). One `fork()` per trial (SIGABRT is
 one of the outcomes under audit and cannot run in-process without ending
 the sweep), K measured per witness by a profiling pass, over three fixed
 witnesses — nothing under `src/`/`cli`/`lib` is edited, `build/` is never

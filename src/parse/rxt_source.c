@@ -284,6 +284,7 @@ typedef struct {
     const char     *buf;
     size_t          buflen;
     char           *digest;      /* where the file read's SHA-256 goes */
+    const struct RxtAsk *by;     /* the line that names this file, or NULL */
 } RxtP;
 
 /* Every diagnostic from this file goes through here, so every one of them
@@ -378,6 +379,55 @@ static int rxt_fail(RxtP *p, RxtDiagClass cls, size_t line,
     p->err->input = PCREC_ERR_INPUT_PATTERN;
     p->failed = 1;
     return -1;
+}
+
+/* The `lib` or `include` line on whose behalf a file is looked for or read. A
+ * NULL `const RxtAsk *` is a file no line names: the operand. */
+typedef struct RxtAsk {
+    const char *path;
+    size_t      line;
+} RxtAsk;
+
+/* The knowledge module's allocator over a source's arena, and its refusal of a
+ * file that could not be read, under this reader's class tag and naming the
+ * line that asks for the file (K256). The reason ends the text and must fit in
+ * `pcrec_error.msg`, so a long path of the asking file gives its end. */
+typedef struct {
+    Arena        *a;
+    const RxtAsk *by;
+} LibCtx;
+static void *lib_alloc(void *ctx, size_t n)
+{
+    return pcrec_arena_alloc(((LibCtx *)ctx)->a, n);
+}
+static void lib_unread(void *ctx, int why, const char *said)
+{
+    const LibCtx *c = ctx;
+    const char *tag = rxt_diag_class_name(RXTD_VALUE_SHAPE);
+    if (!c->by)
+        pcrec_arena_lose(c->a, why, pcrec_sb_fragf(c->a, "[%s] %s", tag, said));
+    const char *rest = pcrec_sb_fragf(c->a, ":%zu: %s", c->by->line, said);
+    const size_t used = strlen(tag) + strlen("[] ...") + strlen(rest) + 1,
+                 cap = sizeof ((pcrec_error *)0)->msg, n = strlen(c->by->path),
+                 room = used < cap ? cap - used : 0;
+    pcrec_arena_lose(c->a, why, pcrec_sb_fragf(c->a, "[%s] %s%s%s", tag,
+                                               n > room ? "..." : "",
+                                               c->by->path + (n > room ? n - room : 0),
+                                               rest));
+}
+
+/* `path`, which the line `by` names, could not be read, for `why` (an
+ * `errno`): the end of whatever `a` is being used to read, by its landing. It
+ * is never this file's or this line's own refusal, which a reader of fragments
+ * may pass over. */
+__attribute__((noreturn)) static void rxt_unread(Arena *a, const RxtAsk *by,
+                                                 const char *path, int why)
+{
+    LibCtx ctx = { a, by };
+    const KsAlloc al = { lib_alloc, &ctx, lib_unread };
+    KsErr err;
+    pcrec_ks_unread(&al, path, why, &err);
+    pcrec_arena_nomem(a);        /* not reached: `lib_unread` does not return */
 }
 
 /* Arena-owned NUL-terminated copy of s[0,n). */
@@ -518,7 +568,7 @@ static int var_line_ok(RxtP *p, size_t line, const char *tok, int has_value)
  * matched byte for byte, so `Log` and `log` must never both be spellable:
  * on a case-insensitive filesystem they would name one file. Narrower than
  * `defname_ok` on purpose (no uppercase, no `.`). [FINDINGS] B2: the rule's
- * one home is `pcrec_ks_name_ok` (src/core/ksrc.c, [KNOW-SRC]), which the
+ * one home is `pcrec_ks_name_ok` (shared/ks_name.h, [KNOW-SRC]), which the
  * resolver and the CLI's `--analysis` ask too. */
 /* Refuses a malformed analysis name on `line`, naming WHICH rule failed —
  * an uppercase letter gets the lowercase rule by name, since that is the
@@ -1049,23 +1099,41 @@ static int slurp_lines(RxtP *p, RxtLines *out)
      * (which sets the stream's error indicator on this platform but is
      * not a portable guarantee to lean on for the primary check). */
     struct stat st;
-    if (stat(p->path, &st) != 0)
+    const KsThere there = pcrec_ks_there(stat(p->path, &st) == 0);
+    if (there.is == KS_NOT_KNOWN) rxt_unread(p->arena, p->by, p->path, there.why);
+    if (there.is == KS_NOT_THERE)
         return rxt_fail(p, RXTD_VALUE_SHAPE, 0, "cannot stat .rxt source file");
     if (!S_ISREG(st.st_mode))
         return rxt_fail(p, RXTD_VALUE_SHAPE, 0,
                         "not a regular file (a directory or special file "
                         "cannot be a .rxt source)");
+    /* The buffer before the FILE: a failed allocation leaves by a jump, and
+     * an open FILE live across it would be stranded with its descriptor
+     * (`pcrec_ks_meas_read_file` has the same order). So the size is the
+     * `stat`'s, and a file whose length is another is refused, never cut
+     * short: one that changed since, or one whose `stat` size is not its
+     * length (much of /proc and /sys). */
+    const size_t sz = (size_t)st.st_size;
+    buf = pcrec_arena_alloc(p->arena, sz + 2);
+    errno = 0;
     FILE *f = fopen(p->path, "rb");
-    if (!f)
+    const KsThere opened = pcrec_ks_there(f != NULL);
+    if (opened.is == KS_NOT_KNOWN) rxt_unread(p->arena, p->by, p->path, opened.why);
+    if (!f) {
         return rxt_fail(p, RXTD_VALUE_SHAPE, 0, "cannot open .rxt source file");
-    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return rxt_fail(p, RXTD_VALUE_SHAPE, 0, "cannot seek .rxt source file"); }
-    long sz = ftell(f);
-    if (sz < 0) { fclose(f); return rxt_fail(p, RXTD_VALUE_SHAPE, 0, "cannot size .rxt source file"); }
-    rewind(f);
-    buf = pcrec_arena_alloc(p->arena, (size_t)sz + 2);
-    got = fread(buf, 1, (size_t)sz, f);
-    if (ferror(f)) { fclose(f); return rxt_fail(p, RXTD_VALUE_SHAPE, 0, "error reading .rxt source file"); }
+    }
+    got = fread(buf, 1, sz, f);
+    const bool whole = got == sz && getc(f) == EOF;
+    const bool failed = ferror(f);
+    const int why = failed ? pcrec_ks_there(false).why : 0;
     fclose(f);
+    if (why) rxt_unread(p->arena, p->by, p->path, why);
+    if (failed) return rxt_fail(p, RXTD_VALUE_SHAPE, 0, "error reading .rxt source file");
+    if (!whole)
+        return rxt_fail(p, RXTD_VALUE_SHAPE, 0,
+                        "the .rxt source file's length is not its stated size, "
+                        "%zu bytes (it changed while it was read, or it is a "
+                        "file with no fixed length)", sz);
     buf[got] = 0;
     /* [INLINE-C] stage 3 (inline_c.md §5.5): the digest a pin is checked
      * against is of THESE bytes, the ones the split below parses: one read,
@@ -1463,14 +1531,15 @@ static int refuse_wave(RxtP *p, size_t line, const RxtSchemaRow *row,
                     PCREC_RXT_WAVE_BUILT);
 }
 
-/* Formats "'<token>' is not a %s directive" for a kind with no schema row in
+/* Formats "'<token>' is not a(n) %s directive" for a kind with no schema row in
  * `scope` -- RXTD_UNKNOWN_TOKEN. */
 static int unknown_token(RxtP *p, size_t line, const char *l,
                          RxtSchemaScope scope)
 {
     size_t n = tok_len(l);
-    return rxt_fail(p, RXTD_UNKNOWN_TOKEN, line, "'%.*s' is not a %s directive",
-                    (int)n, l, pcrec_rxt_scope_context(scope));
+    const char *ctx = pcrec_rxt_scope_context(scope);
+    return rxt_fail(p, RXTD_UNKNOWN_TOKEN, line, "'%.*s' is not %s %s directive",
+                    (int)n, l, strchr("aeiou", ctx[0]) ? "an" : "a", ctx);
 }
 
 /* CARDINALITY, ENFORCED GENERICALLY FROM THE COLUMN. Six settings kinds
@@ -1509,7 +1578,8 @@ static int refuse_cardinality(RxtP *p, size_t line, const RxtSchemaRow *row,
 /* THE VALUE SHAPE, CHECKED GENERICALLY AND HONESTLY.
  *
  * It asserts what is UNIFORM across every row carrying a shape and nothing
- * more: `none` takes no value, `int` takes digits, every other shape takes
+ * more: `none` takes no value, `int` takes digits, `optional-int` digits
+ * or nothing, every other shape takes
  * a non-empty value — except `prose`, whose empty form is legal and shipped
  * (a block `description` with a trailing space and no text, the r46
  * finding-13 cell). The PRECISE grammar of a `token`, a `list` or a
@@ -1528,6 +1598,9 @@ static int check_value_shape(RxtP *p, const RxtSchemaRow *row, size_t line,
                 return rxt_fail(p, RXTD_VALUE_SHAPE, line,
                                 "'%s' takes no value (got '%s')", row->kind, v);
             return 0;
+        case RXT_VAL_OPT_INT:
+            if (!*v) return 0;
+            /* fall through */
         case RXT_VAL_INT:
             if (!*v || !isdigit((unsigned char)*v))
                 return rxt_fail(p, RXTD_VALUE_SHAPE, line,
@@ -2727,7 +2800,7 @@ static int config_walk(RxtP *p, RxtSource *src, RxtRow *r,
  * "path resolution" section, where they have lived since W1.2. Moving them
  * would be a bigger diff for no reason; declaring them here is the smaller
  * one. */
-static int path_is_file(const char *p);
+static bool path_is_file(Arena *a, const RxtAsk *by, const char *p);
 static const char *path_dir(Arena *a, const char *path);
 static const char *include_path(Arena *a, const char *from, const char *value);
 
@@ -2748,8 +2821,20 @@ typedef struct {
     size_t       len;
 } RxtBufIn;
 
-static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
-                            const RxtBufIn *bin);
+static RxtSource *parse_src(const char *path, const RxtAsk *by, pcrec_error *err,
+                            bool fragment, const RxtBufIn *bin, int *why);
+
+/* `realpath(3)`'s malloc'd answer, held by `a` from the moment it exists, or
+ * NULL with `errno` set where the path names nothing. */
+static const char *rxt_realpath(Arena *a, const RxtAsk *by, const char *path)
+{
+    void **slot = pcrec_arena_hold(a);
+    errno = 0;
+    *slot = realpath(path, NULL);
+    const KsThere there = pcrec_ks_there(*slot != NULL);
+    if (there.is == KS_NOT_KNOWN) rxt_unread(a, by, path, there.why);
+    return *slot;
+}
 
 /* [INLINE-C] stage 3 THE PIN (inline_c.md §5.3): splits an `include`/`lib`
  * value AS WRITTEN into its path reference (`"path"`, or `<store>` where
@@ -2788,6 +2873,15 @@ static int path_pin(RxtP *p, size_t line, const char *kind, const char *v,
                     "(got '%s')", kind, rest);
 }
 
+/* Why a run over `a` that was reading `path` came back false, said in `err`:
+ * what the one that gave up said, or that memory ran out. */
+static void source_lost(const Arena *a, const char *path, pcrec_error *err)
+{
+    RxtP p = { .path = path, .err = err };
+    rxt_fail(&p, RXTD_VALUE_SHAPE, 0, "out of memory reading .rxt source file");
+    if (a->said) snprintf(err->msg, sizeof err->msg, "%s", a->said);
+}
+
 /* The fragments read for one entry file, and for the `lib` files whose
  * closure shares the set: each file once, however many lines name it
  * ([K217]). `entry_cycle` says one of them includes the entry file itself;
@@ -2795,30 +2889,33 @@ static int path_pin(RxtP *p, size_t line, const char *kind, const char *v,
  * not shared. */
 struct RxtFrags {
     Arena       arena;
-    PcrecNames  at;            /* frag_key -> index in `v` */
+    PcrecNames  at;            /* file_key -> index in `v` */
     RxtSource **v;
     size_t      n, cap;
     bool        entry_cycle;
 };
 
-/* The key of the fragment spelled `cand` with real path `rp`, `*len` bytes:
- * the real path, and after a NUL the directory the file's own `include`
- * lines resolve in when `cand` is a symlink from another one. */
-static const char *frag_key(Arena *a, const char *cand, const char *rp,
-                            size_t *len)
+/* The identity of the file spelled `cand` with real path `rp`, `*len` bytes:
+ * the real path, and after a NUL the directory the file's own `include` and
+ * `lib` lines resolve in when `cand` is a symlink from another one. A
+ * symlink with no real path to be had is its own key (`reach_real`). */
+static const char *file_key(Arena *a, const RxtAsk *by, const char *cand,
+                            const char *rp, size_t *len)
 {
     struct stat st;
     *len = strlen(rp);
-    if (lstat(cand, &st) != 0 || !S_ISLNK(st.st_mode)) return rp;
+    const KsThere there = pcrec_ks_there(lstat(cand, &st) == 0);
+    if (there.is == KS_NOT_KNOWN) rxt_unread(a, by, cand, there.why);
+    if (there.is == KS_NOT_THERE || !S_ISLNK(st.st_mode) || !strcmp(cand, rp))
+        return rp;
     const char *own = path_dir(a, cand);
-    char *dir = realpath(*own ? own : ".", NULL);
+    const char *dir = rxt_realpath(a, by, *own ? own : ".");
     if (!dir) return rp;
     const size_t nd = strlen(dir), base = (size_t)(strrchr(rp, '/') - rp);
     char *key = pcrec_arena_alloc(a, *len + 1 + nd);
     memcpy(key, rp, *len + 1);
     memcpy(key + *len + 1, dir, nd);
     if (nd != base || memcmp(dir, rp, nd) != 0) *len += 1 + nd;
-    free(dir);
     return key;
 }
 
@@ -2834,10 +2931,12 @@ static const char *frag_key(Arena *a, const char *cand, const char *rp,
  * nothing below it can refuse that has not refused already. A file's own
  * refusal comes after its earlier `include` lines, as if each were read at
  * its line. The walk's stack is `up`/`cur` in the sources. -1 with `err`
- * filled when the entry or the fragment rule refused, else 0. */
+ * filled when the entry or the fragment rule refused, else 0. A fragment that
+ * could not be read is neither: it goes to `fr->arena`'s landing. */
 static int read_fragments(RxtSource *entry, RxtFrags *fr, pcrec_error *err)
 {
-    char *self = realpath(entry->path, NULL);
+    const char *self = NULL;     /* asked at the first `include` line: a buffer
+                                  * has none, and names no file */
     const size_t had = fr->n;
     size_t lines = 0;
     int rc = entry->failed ? -1 : 0;
@@ -2851,74 +2950,113 @@ static int read_fragments(RxtSource *entry, RxtFrags *fr, pcrec_error *err)
         }
         RxtRow *r = &s->rows[s->cur++];
         if (r->kind != RXT_DECL_INCLUDE) continue;
-        lines++;
+        if (!lines++) self = rxt_realpath(&fr->arena, NULL, entry->path);
         if (self && !strcmp(self, r->name)) {
             fr->entry_cycle = true;
             r->file = entry;
             continue;
         }
+        const RxtAsk by = { s->path, r->line };
         const char *cand = include_path(&fr->arena, s->path, r->value);
         size_t klen;
-        const char *key = frag_key(&fr->arena, cand, r->name, &klen);
+        const char *key = file_key(&fr->arena, &by, cand, r->name, &klen);
         const size_t k = pcrec_names_add(&fr->arena, &fr->at, key, klen, fr->n);
         if (k < fr->n) { r->file = fr->v[k]; continue; }
 
-        pcrec_error ferr = { 0 };
-        RxtSource *f = parse_src(cand, &ferr, true, NULL);
-        if (!f) {
-            RxtP p = { .path = s->path, .err = err };
-            rc = rxt_fail(&p, RXTD_VALUE_SHAPE, r->line,
-                          "out of memory reading 'include %s'", r->value);
-            break;
-        }
-        if (fr->n == fr->cap) {
+        if (fr->n == fr->cap) {   /* the room first: `f` is `fr`'s at once */
             fr->cap = fr->cap ? 2 * fr->cap : 8;
             RxtSource **v = pcrec_arena_alloc(&fr->arena, fr->cap * sizeof *v);
             if (fr->n) memcpy(v, fr->v, fr->n * sizeof *v);
             fr->v = v;
         }
+        pcrec_error ferr = { 0 };
+        int why;
+        RxtSource *f = parse_src(cand, &by, &ferr, true, NULL, &why);
+        if (!f)
+            pcrec_arena_lose(&fr->arena, why, arena_strdup(&fr->arena, ferr.msg));
         fr->v[fr->n++] = f;
         r->file = f;
         f->up = s;
         f->cur = 0;
         s = f;
     }
-    free(self);
     if (lines) pcrec_walk_trace("fragread", (int)(fr->n - had), (long long)lines);
     return rc;
 }
 
-/* Reads an entry file (or `bin`) and its fragments, into `shared` when it is
- * not NULL, else into a set the source owns. NULL with `err` filled. */
-static RxtSource *parse_entry(const char *path, pcrec_error *err,
-                              const RxtBufIn *bin, RxtFrags *shared)
+/* `read_fragments` as a `pcrec_arena_run` body. */
+typedef struct {
+    RxtSource   *src;
+    RxtFrags    *fr;
+    pcrec_error *err;
+    int          rc;
+} FragJob;
+static void frag_body(void *ud)
+{
+    FragJob *j = ud;
+    j->rc = read_fragments(j->src, j->fr, j->err);
+}
+
+/* Reads an entry file (or `bin`), or the library the line `by` names, and its
+ * fragments, into `shared` when it is
+ * not NULL, else into a set the source owns. NULL with `err` filled, and
+ * `*why` (NULL: not asked): 0 when the file was read and is refused for what
+ * it holds or lacks, else the `errno` it or a fragment could not be read for,
+ * which is no answer about the file. */
+static RxtSource *parse_entry(const char *path, const RxtAsk *by, pcrec_error *err,
+                              const RxtBufIn *bin, RxtFrags *shared, int *why)
 {
     pcrec_error local;
+    int unasked;
     if (!err) err = &local;
-    RxtSource *src = parse_src(path, err, false, bin);
+    if (!why) why = &unasked;
+    RxtSource *src = parse_src(path, by, err, false, bin, why);
     if (!src) return NULL;
     if (!shared) shared = src->frags = calloc(1, sizeof *shared);
-    if (!shared) {
-        RxtP p = { .path = path, .err = err };
-        src->failed = true;
-        rxt_fail(&p, RXTD_VALUE_SHAPE, 0, "out of memory reading .rxt source file");
-    } else if (read_fragments(src, shared, err) == 0) {
-        return src;
+    if (shared) {
+        FragJob j = { .src = src, .fr = shared, .err = err };
+        if (pcrec_arena_run(&shared->arena, frag_body, &j)) {
+            if (j.rc == 0) return src;
+            pcrec_rxt_source_free(src);
+            return NULL;
+        }
+        *why = shared->arena.why;
+        source_lost(&shared->arena, path, err);
+    } else {
+        *why = ENOMEM;
+        source_lost(&(Arena){ 0 }, path, err);
     }
     pcrec_rxt_source_free(src);
     return NULL;
 }
 
-RxtSource *pcrec_rxt_source_parse(const char *path, pcrec_error *err)
+RxtSource *pcrec_rxt_source_parse(const char *path, pcrec_error *err, int *why)
 {
-    return parse_entry(path, err, NULL, NULL);
+    return parse_entry(path, NULL, err, NULL, NULL, why);
 }
 
 RxtSource *pcrec_rxt_source_parse_buf(const char *name, const char *text,
-                                      size_t len, pcrec_error *err)
+                                      size_t len, pcrec_error *err, int *why)
 {
     RxtBufIn bin = { text, len };
-    return parse_entry(name, err, &bin, NULL);
+    return parse_entry(name, NULL, err, &bin, NULL, why);
+}
+
+/* One `parse_src`, as a `pcrec_arena_run` body over the source's arena. */
+typedef struct {
+    RxtSource      *src;
+    const char     *path;
+    const RxtAsk   *by;
+    pcrec_error    *err;
+    bool            fragment;
+    const RxtBufIn *bin;
+} ParseJob;
+static void parse_lines(RxtSource *src, const char *path, const RxtAsk *by,
+                        pcrec_error *err, bool fragment, const RxtBufIn *bin);
+static void parse_body(void *ud)
+{
+    const ParseJob *j = ud;
+    parse_lines(j->src, j->path, j->by, j->err, j->fragment, j->bin);
 }
 
 /* Parses one file's own lines, opening no other file but to see that an
@@ -2928,26 +3066,39 @@ RxtSource *pcrec_rxt_source_parse_buf(const char *name, const char *text,
  * refusal by the fragment rule (`fragment`: no file-level line but
  * `include`) is kept in `refusal`. `bin` non-NULL is BUFFER MODE
  * ([FINDINGS] B1): `path` is then only the name diagnostics cite. NULL only
- * when out of memory, with `err` filled: no caller words it (K227). */
-static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
-                            const RxtBufIn *bin)
+ * where it could not be read (K227, K234): `*why` is then the `errno`, else 0,
+ * and `err` says so. */
+static RxtSource *parse_src(const char *path, const RxtAsk *by, pcrec_error *err,
+                            bool fragment, const RxtBufIn *bin, int *why)
 {
     err->msg[0] = 0;
     err->pos = 0;
+    *why = 0;
 
     RxtSource *src = calloc(1, sizeof *src);
     if (!src) {
-        RxtP p = { .path = path, .err = err };
-        rxt_fail(&p, RXTD_VALUE_SHAPE, 0, "out of memory reading .rxt source file");
+        *why = ENOMEM;
+        source_lost(&(Arena){ 0 }, path, err);
         return NULL;
     }
-    src->arena.cx = NULL;
+    ParseJob j = { src, path, by, err, fragment, bin };
+    if (pcrec_arena_run(&src->arena, parse_body, &j)) return src;
+    *why = src->arena.why;
+    source_lost(&src->arena, path, err);
+    pcrec_rxt_source_free(src);
+    return NULL;
+}
+
+/* `parse_src`'s lines, into the empty `src`. */
+static void parse_lines(RxtSource *src, const char *path, const RxtAsk *by,
+                        pcrec_error *err, bool fragment, const RxtBufIn *bin)
+{
     src->path = arena_strdup(&src->arena, path);
 
     RxtP p = { .path = path, .arena = &src->arena, .err = err, .failed = 0,
                .fragment = fragment,
                .buf = bin ? bin->text : NULL, .buflen = bin ? bin->len : 0,
-               .digest = src->sha256 };
+               .digest = src->sha256, .by = by };
     RxtLines L = { 0 };
     if (slurp_lines(&p, &L) != 0) goto fail;
 
@@ -3447,27 +3598,20 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
                     goto fail;
                 }
                 const char *cand = include_path(&src->arena, src->path, v);
-                if (!path_is_file(cand)) {
+                const RxtAsk here = { src->path, line };
+                if (!path_is_file(&src->arena, &here, cand)) {
                     rxt_fail(&p, RXTD_VALUE_SHAPE, line,
                              "'include %s' names no readable file (looked "
                              "for %s)", v, cand);
                     goto fail;
                 }
-                /* `realpath(3)` with a NULL buffer (POSIX.1-2008): it
-                 * mallocs the result, so a caller with no `PATH_MAX`
-                 * opinion never has to guess one. Freed right after the
-                 * arena copy — the SAME malloc/free-beside-an-arena shape
-                 * `closure_walk`'s own `realloc`d kid array already uses a
-                 * few hundred lines down. */
-                char *realp = realpath(cand, NULL);
-                if (!realp) {
+                const char *rp = rxt_realpath(&src->arena, &here, cand);
+                if (!rp) {
                     rxt_fail(&p, RXTD_VALUE_SHAPE, line,
                              "'include %s' could not be resolved: %s", v,
                              strerror(errno));
                     goto fail;
                 }
-                const char *rp = arena_strdup(&src->arena, realp);
-                free(realp);
                 /* A second `include` of the SAME resolved real path is a
                  * refusal naming BOTH sites (`format_design.md` §2.5) — the
                  * closure-wide rule's own slice that ONE file's own parse
@@ -4114,11 +4258,10 @@ static RxtSource *parse_src(const char *path, pcrec_error *err, bool fragment,
      * permits it, and a pure library file is exactly that shape). It is
      * not an error here, and `first_pattern_line` stays 0 — which is the
      * value run.sh reads as "no body", distinct from a failed call. */
-    return src;
+    return;
 
 fail:
     src->failed = true;
-    return src;
 }
 
 /* Frees `src`, first the closure's other files and the fragments it owns
@@ -4334,11 +4477,13 @@ static void cfg_effective(RxtSource *src, RxtRow *r, RxtSeen *seen, RxtSet *out)
 
 /* ---- `lib` path resolution ---- */
 
-/* True iff `p` names an existing regular file. */
-static int path_is_file(const char *p)
+/* True iff `p` names an existing regular file; where that is not known it is
+ * `a`'s failure, never "no". */
+static bool path_is_file(Arena *a, const RxtAsk *by, const char *p)
 {
-    struct stat st;
-    return stat(p, &st) == 0 && S_ISREG(st.st_mode);
+    const KsThere there = pcrec_ks_is_file(p);
+    if (there.is == KS_NOT_KNOWN) rxt_unread(a, by, p, there.why);
+    return there.is == KS_THERE;
 }
 
 /* `path`'s own directory, arena-owned, "" when it has none. A `lib`
@@ -4400,23 +4545,18 @@ static const char *lib_chain_text(Arena *a, const char *own,
     return sb.p;
 }
 
-/* The resolver's allocator: the source's arena. */
-static void *lib_alloc(void *a, size_t n)
-{
-    return pcrec_arena_alloc(a, n);
-}
-
 /* [KNOW-SRC] K1: a `lib "path"` reference's file, by the knowledge module's
  * one stop loop under the `lib` kind's row (src/parse/ks_lib.c): an absolute
  * path as written, else the naming file's own directory (`own`, "" for
  * none) and then each `--lib-path` in order, matched by existence
  * (`entry_match = probe-exists`, F12). The resolved path (arena-owned) or
  * NULL. */
-static const char *lib_find(Arena *a, const char *own,
+static const char *lib_find(Arena *a, const RxtAsk *by, const char *own,
                             const char *const *dirs, size_t ndirs,
                             const char *ref)
 {
-    KsAlloc al = { lib_alloc, a };
+    LibCtx ctx = { a, by };
+    KsAlloc al = { lib_alloc, &ctx, lib_unread };
     KsErr kerr;
     KsWalk kw = {
         .kind = &pcrec_ks_lib, .dirs = dirs, .ndirs = ndirs, .srcdir = own,
@@ -4461,10 +4601,13 @@ int pcrec_rxt_flags_from_letters(const char *letters, unsigned long long *out,
  * W1.2 resolved a `lib` reference as far as EXISTENCE and deliberately read
  * nothing: a library's CONTENTS were "the composer's, W1.3". This is that.
  *
- * THE WALK IS A FIXPOINT WITH A VISITED SET KEYED ON THE RESOLVED PATH, and
- * both halves of that matter. Keyed on the RESOLVED path so a diamond — two
- * files each `lib`-ing a third — reads the third once and its definitions
- * are one set of definitions rather than two with colliding names; a visited
+ * THE WALK IS A FIXPOINT WITH A VISITED SET KEYED ON THE FILE, NOT ITS
+ * SPELLING (`file_key`), and both halves of that matter. Keyed on the file so
+ * a diamond — two files each `lib`-ing a third, by whatever path — reads the
+ * third once and its definitions are one set of definitions rather than two
+ * with colliding names. The one file read twice is a symlink from another
+ * directory: its own `lib` lines resolve beside the link, so they are walked
+ * again, and its definitions, the same ones, are not entered again. A visited
  * SET so a cycle terminates, which format_design §2.5 makes legal (a library
  * may reasonably `lib` a file that `lib`s it back, and refusing that would
  * be a rule about file layout rather than about meaning).
@@ -4488,7 +4631,9 @@ typedef struct {
     RxtSource          *root;     /* owns the arena and the kid list      */
     const char *const  *dirs;
     size_t              ndirs;
-    PcrecNames          seen_at;  /* resolved paths already read          */
+    const char         *chain;    /* the search, in words, for a refusal  */
+    PcrecNames          real_at;  /* a path as spelled -> its real path   */
+    PcrecNames          seen_at;  /* `file_key` of each file read         */
     PcrecNames          def_at;   /* definition name -> index in `defs`   */
     PcrecNames          digest_at; /* a read file's real path -> its digest */
     RxtDef             *defs;
@@ -4502,19 +4647,22 @@ typedef struct {
  * One edge per `include`/`lib` line read for a build. It is built from
  * what the reader already holds — the fragments the parse kept, the lib
  * files the closure parsed — so every digest is of the bytes the parse that
- * read the file saw (one read). Nodes are REAL paths: the closure's own
- * visited set keys on the resolver's spelling, and the every-chain rule
+ * read the file saw (one read). Nodes are REAL paths: the every-chain rule
  * must see one file reached by two spellings as one file. */
 
 /* `path`'s real path, arena-owned; `path` itself when it does not resolve
- * (a node keyed on its spelling still equals itself). */
+ * (a node keyed on its spelling still equals itself). It asks for the KEY of a
+ * file already read, never whether a file is there, so K234's list is not for
+ * it: only want of memory refuses. A relative path below a directory that may
+ * not be searched has no real path, and its file reads well. */
 static const char *reach_real(Arena *a, const char *path)
 {
-    char *r = realpath(path, NULL);
-    if (!r) return path;
-    const char *out = arena_strdup(a, r);
-    free(r);
-    return out;
+    void **slot = pcrec_arena_hold(a);
+    errno = 0;
+    *slot = realpath(path, NULL);
+    const KsThere there = pcrec_ks_there(*slot != NULL);
+    if (there.why == ENOMEM) rxt_unread(a, NULL, path, there.why);
+    return *slot ? *slot : path;
 }
 
 /* Appends one edge to `g`, growing it in `a`, and links it behind the other
@@ -4540,7 +4688,10 @@ static void reach_add(Arena *a, RxtReach *g, const RxtReachEdge *e)
 /* Adds the `include` edges of `s` and of every fragment under it to `g`,
  * depth first in line order, each file's lines once however many chains reach
  * it. A line that closes a cycle has the digest of the file it names, which
- * the parse read, so its pin is checked like any other. A fragment takes the
+ * the parse read, so its pin is checked like any other. A fragment whose own
+ * lines refused is no `file` to take a block from, and is here in every other
+ * way: its digest, and the `include` lines before the refusal, which were read.
+ * A fragment takes the
  * spelling of the first chain that reaches it here. `s->real` is set by the
  * caller; the walk's stack is `up`/`cur` in the sources. */
 static void reach_includes(Arena *a, RxtReach *g, RxtSource *s)
@@ -4552,12 +4703,12 @@ static void reach_includes(Arena *a, RxtReach *g, RxtSource *s)
         if (s->cur == s->nrows) { s = s->up; continue; }
         const RxtRow *r = &s->rows[s->cur++];
         if (r->kind != RXT_DECL_INCLUDE) continue;
-        RxtSource *f = r->file->failed ? NULL : r->file;
+        RxtSource *f = r->file;
         const RxtReachEdge e = { s->path, s->real, r->line, "include", r->pin,
-                                 r->value, r->name, f ? f->sha256 : NULL, f,
-                                 SIZE_MAX, SIZE_MAX };
+                                 r->value, r->name, *f->sha256 ? f->sha256 : NULL,
+                                 f->failed ? NULL : f, SIZE_MAX, SIZE_MAX };
         reach_add(a, g, &e);
-        if (!f || f->walked == g) continue;
+        if (f->walked == g) continue;
         f->walked = g;
         f->path = include_path(a, s->path, r->value);
         f->real = r->name;
@@ -4567,7 +4718,9 @@ static void reach_includes(Arena *a, RxtReach *g, RxtSource *s)
     }
 }
 
-RxtReach *pcrec_rxt_reach_includes(RxtSource *src)
+/* The include half of `src`'s reach graph, from the fragments its parse
+ * read; the resolver adds the `lib` half. */
+static RxtReach *reach_root(RxtSource *src)
 {
     RxtReach *g = pcrec_arena_alloc(&src->arena, sizeof *g);
     src->real = g->root_real = reach_real(&src->arena, src->path);
@@ -4589,7 +4742,21 @@ const RxtSource *pcrec_rxt_frag_by_real(const RxtReach *g, const char *real)
 typedef struct {
     size_t              state;
     const RxtReachEdge *first;
+    size_t              link;   /* the chain to it (`RxtChains`), or SIZE_MAX */
 } ReachAt;
+
+/* One line of a chain: its edge, the chain before it and the chain's length. */
+typedef struct { const RxtReachEdge *e; size_t up, depth; } ReachLink;
+
+/* Every file's chain, from one search (K223: a listing asked for a chain per
+ * site, each a search from the root). `any` is the first chain that reaches a
+ * file, `unpinned` the first holding an unpinned line. */
+struct RxtChains {
+    const RxtReach *g;
+    ReachLink      *link;
+    size_t          n;
+    PcrecNames      any, unpinned;
+};
 
 /* The chain search from the root, depth first in edge (declaration) order.
  * `seen[2i + t]` marks edge i taken with (t = 1) or without an unpinned line
@@ -4598,35 +4765,26 @@ typedef struct {
  * chains reach it (`next`: a line read before is marked, so a later arrival
  * goes on where the last one stopped; K220).
  *
- * With `want`, the search stops there: the first chain, or the first holding
- * an unpinned line (`need_unpinned`). The chain goes to `path` (`*depth` edges
- * deep, `max` room). Returns the chain's first unpinned edge when
- * `need_unpinned`, else its last edge; NULL when there is no such chain, or
- * when the search could not run. Without `want` it reads the whole graph and
- * records in `judged` (in `a`), for every file some chain with an unpinned
- * line reaches, the first such chain's first unpinned edge: what a search for
- * that file would return. Returns NULL. False `*ran`: it could not run. */
-static const RxtReachEdge *reach_search(const RxtReach *g, const char *want,
-                                        bool need_unpinned,
-                                        const RxtReachEdge **path, size_t max,
-                                        size_t *depth,
-                                        Arena *a, PcrecNames *judged, bool *ran)
+ * It reads the whole graph. With `judged` (in `a`) it records, for every file
+ * some chain with an unpinned line reaches, the first such chain's first
+ * unpinned edge; with `ch`, each file's chains. Its scratch is a scope's on
+ * `a`, and `ch`'s links are the caller's. */
+static void reach_search(Arena *a, const RxtReach *g, PcrecNames *judged,
+                         struct RxtChains *ch)
 {
-    unsigned char *seen = calloc(2 * g->n + 1, 1);
-    size_t *next = malloc((2 * g->n + 1) * sizeof *next);
-    ReachAt *st = malloc((2 * g->n + 1) * sizeof *st);
-    const RxtReachEdge *hit = NULL;
+    Scope sc = pcrec_scope_open(a);
+    unsigned char *seen = pcrec_scope_calloc(&sc, 2 * g->n + 1, 1);
+    size_t *next = pcrec_scope_malloc(&sc, (2 * g->n + 1) * sizeof *next);
+    ReachAt *st = pcrec_scope_malloc(&sc, (2 * g->n + 1) * sizeof *st);
     size_t n = 0;                          /* nodes on the stack */
     long long lines = 0;                   /* lines looked at, for the trace */
-    *depth = 0;
-    *ran = seen && next && st;
     const size_t root = pcrec_names_get(&g->from_at, g->root_real,
                                         strlen(g->root_real), NULL);
-    if (*ran && root != SIZE_MAX) {
+    if (root != SIZE_MAX) {
         for (size_t i = 0; i < 2 * g->n; i++) next[i] = i / 2;
-        st[n++] = (ReachAt){ 2 * root, NULL };
+        st[n++] = (ReachAt){ 2 * root, NULL, SIZE_MAX };
     }
-    while (n && !hit) {
+    while (n) {
         const ReachAt *t = &st[n - 1];
         const size_t i = next[t->state];
         if (i == SIZE_MAX) { n--; continue; }
@@ -4638,64 +4796,107 @@ static const RxtReachEdge *reach_search(const RxtReach *g, const char *want,
         if (*mark) continue;
         *mark = 1;
         const size_t len = strlen(e->to_real);
-        if (n - 1 < max) path[n - 1] = e;
-        if (want && !strcmp(e->to_real, want) && (f || !need_unpinned)) {
-            hit = need_unpinned ? f : e;
-            *depth = n;
-            continue;
+        size_t link = SIZE_MAX;
+        if (ch) {
+            link = ch->n++;
+            ch->link[link] = (ReachLink){ e, t->link, n };
+            pcrec_names_add(a, &ch->any, e->to_real, len, link);
+            if (f) pcrec_names_add(a, &ch->unpinned, e->to_real, len, link);
         }
-        if (!want && f)
+        if (judged && f)
             pcrec_names_add(a, judged, e->to_real, len, (size_t)(f - g->e));
         const size_t to = pcrec_names_get(&g->from_at, e->to_real, len, NULL);
-        if (to != SIZE_MAX) st[n++] = (ReachAt){ 2 * to + (f != NULL), f };
+        if (to != SIZE_MAX) st[n++] = (ReachAt){ 2 * to + (f != NULL), f, link };
     }
-    free(st);
-    free(next);
-    free(seen);
+    pcrec_scope_close(&sc);
     if (g->n) pcrec_walk_trace("reachwalk", (int)g->n, lines);
-    return hit;
 }
 
-int pcrec_rxt_reach_verify(Arena *a, RxtReach *g, pcrec_error *err)
+/* The graph is complete: every pinned edge's pin against its digest
+ * (case-insensitively; a file whose bytes could not be read has none, and its
+ * pin is refused, never passed), then which files an unpinned chain reaches, once for
+ * the whole graph (in `a`). 0, or -1 with `err` naming the file, both digests
+ * and the line. */
+static int reach_verify(Arena *a, RxtReach *g, pcrec_error *err)
 {
     for (size_t i = 0; i < g->n; i++) {
         const RxtReachEdge *e = &g->e[i];
-        if (!e->pin || !e->digest || !strcasecmp(e->pin, e->digest)) continue;
+        if (!e->pin || (e->digest && !strcasecmp(e->pin, e->digest))) continue;
         /* The location and the file first, the digest it HAS (what the
          * fix needs) next, the advice last: `pcrec_error.msg` is 256
          * bytes, a truncation eats the tail, and the pin is on the named
          * line already. */
         RxtP fp = { .path = e->from, .err = err };
+        if (!e->digest)
+            return rxt_fail(&fp, RXTD_SCHEMA_CONSTRAINT, e->line,
+                            "%s %s: sha256 pin not verified, the file could "
+                            "not be read whole", e->kind, e->to);
         return rxt_fail(&fp, RXTD_SCHEMA_CONSTRAINT, e->line,
                         "%s %s: sha256 pin mismatch, the file hashes to %s; "
                         "re-inspect it, then update the pin",
                         e->kind, e->to, e->digest);
     }
-    size_t depth;
-    reach_search(g, NULL, true, NULL, 0, &depth, a, &g->unpinned, &g->judged);
+    reach_search(a, g, &g->unpinned, NULL);
+    g->judged = true;
     return 0;
+}
+
+/* `pcrec_rxt_reach_fragments`' work, as a `pcrec_arena_run` body. */
+typedef struct {
+    RxtSource   *src;
+    pcrec_error *err;
+    RxtReach    *g;
+    int          rc;
+} ReachJob;
+static void reach_body(void *ud)
+{
+    ReachJob *j = ud;
+    j->g = reach_root(j->src);
+    j->rc = reach_verify(&j->src->arena, j->g, j->err);
+}
+
+RxtReach *pcrec_rxt_reach_fragments(RxtSource *src, pcrec_error *err)
+{
+    ReachJob j = { src, err, NULL, 0 };
+    if (!pcrec_arena_run(&src->arena, reach_body, &j)) {
+        source_lost(&src->arena, src->path, err);
+        return NULL;
+    }
+    return j.rc == 0 ? j.g : NULL;
 }
 
 const RxtReachEdge *pcrec_rxt_reach_unpinned(const RxtReach *g,
                                              const char *real)
 {
     if (!g || !g->n || !strcmp(real, g->root_real)) return NULL;
-    /* A search that did not run is no proof of a pin: the unsound answer
+    /* A graph nothing verified is no proof of a pin: the unsound answer
      * is "pinned", so the first line stands in for the refusal. */
     if (!g->judged) return &g->e[0];
     const size_t i = pcrec_names_get(&g->unpinned, real, strlen(real), NULL);
     return i == SIZE_MAX ? NULL : &g->e[i];
 }
 
-size_t pcrec_rxt_reach_chain(const RxtReach *g, const char *real,
+const struct RxtChains *pcrec_rxt_reach_chains(Arena *a, const RxtReach *g)
+{
+    struct RxtChains *ch = pcrec_arena_alloc(a, sizeof *ch);
+    memset(ch, 0, sizeof *ch);
+    ch->g = g;
+    ch->link = pcrec_arena_alloc(a, (2 * g->n + 1) * sizeof *ch->link);
+    reach_search(a, g, NULL, ch);
+    return ch;
+}
+
+size_t pcrec_rxt_reach_chain(const struct RxtChains *ch, const char *real,
                              const RxtReachEdge **path, size_t max)
 {
-    size_t depth = 0;
-    bool ran;
-    if (!g || !strcmp(real, g->root_real)) return 0;
-    if (!reach_search(g, real, true, path, max, &depth, NULL, NULL, &ran) &&
-        !reach_search(g, real, false, path, max, &depth, NULL, NULL, &ran))
-        return 0;
+    if (!strcmp(real, ch->g->root_real)) return 0;
+    const size_t len = strlen(real);
+    size_t at = pcrec_names_get(&ch->unpinned, real, len, NULL);
+    if (at == SIZE_MAX) at = pcrec_names_get(&ch->any, real, len, NULL);
+    if (at == SIZE_MAX) return 0;
+    const size_t depth = ch->link[at].depth;
+    for (size_t i = depth; i; i--, at = ch->link[at].up)
+        if (i - 1 < max) path[i - 1] = ch->link[at].e;
     return depth < max ? depth : max;
 }
 
@@ -4707,33 +4908,43 @@ static const char *closure_digest(const RxtClosure *cl, const char *real)
     return v == SIZE_MAX ? NULL : (const char *)(uintptr_t)v;
 }
 
-/* Records that the closure read the file at `real`; the first read wins. */
-static void closure_read(RxtClosure *cl, const char *real, const char *digest)
+/* Records that the closure read the file at `real`; the first read wins.
+ * True for that one. */
+static bool closure_read(RxtClosure *cl, const char *real, const char *digest)
 {
-    pcrec_names_add(&cl->root->arena, &cl->digest_at, real, strlen(real),
+    const size_t n = strlen(real);
+    const bool first = pcrec_names_get(&cl->digest_at, real, n, NULL) == SIZE_MAX;
+    pcrec_names_add(&cl->root->arena, &cl->digest_at, real, n,
                     (size_t)(uintptr_t)digest);
+    return first;
 }
 
 
-/* The `"path"` form's search, EXACTLY as the existence check walks it: the
+/* The `"path"` form's search: the
  * naming file's own directory, then each `--lib-path` in order. Returns the
  * resolved path (arena-owned) or NULL. */
-static const char *lib_resolve(RxtClosure *cl, const char *own,
+static const char *lib_resolve(RxtClosure *cl, const RxtAsk *by, const char *own,
                                const char *ref)
 {
-    return lib_find(&cl->root->arena, own, cl->dirs, cl->ndirs, ref);
+    return lib_find(&cl->root->arena, by, own, cl->dirs, cl->ndirs, ref);
 }
 
-/* True iff `path` is already in the lib-closure's visited set `cl->seen_at`
- * (keyed on the RESOLVED path, so a diamond reads a shared library once -- see
- * the comment above). */
-static int closure_seen(RxtClosure *cl, const char *path)
+/* The real path of the library spelled `path`. It is asked for once a
+ * spelling: a second `reach_real` could give the other answer, and the digest
+ * a pin is held to would not be found. No test sees the memo go: the two
+ * answers differ only when `realpath` fails for one call and not the next. */
+static const char *closure_real(RxtClosure *cl, const char *path)
 {
-    return pcrec_names_get(&cl->seen_at, path, strlen(path), NULL) != SIZE_MAX;
+    const size_t n = strlen(path);
+    size_t v = pcrec_names_get(&cl->real_at, path, n, NULL);
+    if (v == SIZE_MAX) {
+        v = (size_t)(uintptr_t)reach_real(&cl->root->arena, path);
+        pcrec_names_add(&cl->root->arena, &cl->real_at, path, n, v);
+    }
+    return (const char *)(uintptr_t)v;
 }
 
-/* A `lib` row's reference, unquoted; NULL when the row is a store
- * reference (which is refused by the caller, in its own words). */
+/* A `lib` row's `"path"` reference, unquoted. */
 static const char *lib_ref_text(Arena *a, const char *value)
 {
     size_t rl = strlen(value);
@@ -4743,11 +4954,14 @@ static const char *lib_ref_text(Arena *a, const char *value)
 }
 
 /* Adds `s`, read as `respath`, to the visited set, and its named blocks to the
- * definitions. -1 with the refusal raised on a name declared twice or a bad
- * flag letter. */
+ * definitions unless the same file gave them under another key. -1 with the
+ * refusal raised on a name declared twice or a bad flag letter. */
 static int closure_enter(RxtClosure *cl, RxtSource *s, const char *respath)
 {
-    pcrec_names_add(&cl->root->arena, &cl->seen_at, respath, strlen(respath), 0);
+    size_t klen;
+    const char *key = file_key(&cl->root->arena, NULL, respath, s->real, &klen);
+    pcrec_names_add(&cl->root->arena, &cl->seen_at, key, klen, 0);
+    if (!closure_read(cl, s->real, s->sha256)) return 0;
 
     RxtP fp = *cl->p;
     fp.path = s->path;
@@ -4823,11 +5037,12 @@ static int closure_enter(RxtClosure *cl, RxtSource *s, const char *respath)
 /* Reads the LIBRARY CLOSURE of `s`, itself read as `respath`: each file's
  * named blocks, then its `lib` lines in declaration order, depth first — a
  * fixpoint over the
- * `lib`-reaches-`lib` graph, keyed on the RESOLVED PATH so a diamond is read
- * once and a cycle terminates (`closure_seen`). The files read become the
+ * `lib`-reaches-`lib` graph, keyed on the file (`file_key`) so a diamond is
+ * read once and a cycle terminates. The files read become the
  * root's kids. The stack is `up`/`cur` in the sources, so the length of a
  * chain of files is not a C stack depth ([K218]). Returns nonzero on the
- * first unreadable/malformed child, which `err` already names. */
+ * first line that names no file this build can read, or a malformed one,
+ * whichever file holds the line; `err` names that file and line. */
 static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
 {
     if (closure_enter(cl, s, respath) != 0) return -1;
@@ -4837,42 +5052,63 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         if (s->cur == s->nrows) { s = s->up; continue; }
         const RxtRow *r = &s->rows[s->cur++];
         if (r->kind != RXT_DECL_LIB || !r->value) continue;
-        if (r->value[0] == '<') continue;      /* refused by the caller */
         RxtP fp = *cl->p;
         fp.path = s->path;
-        const char *own = path_dir(&s->arena, s->path);
+        const RxtAsk by = { s->path, r->line };
+        /* THE TWO SPELLINGS ARE TWO DIFFERENT MECHANISMS, and only one of
+         * them is a path. `<store-name>` names a library STORE, whose scan
+         * is [LIB]'s row; treating it as a filename would be a silently
+         * wrong search that reports "no readable file" for a reference that
+         * was never meant to be one. It is refused as REAL AND NOT IN THIS
+         * BUILD, the same tier the head grammar gives a wave-2 keyword. The
+         * text is short so that it fits `pcrec_error.msg` after a long path. */
+        if (r->value[0] == '<')
+            return rxt_fail(&fp, RXTD_VALUE_SHAPE, r->line,
+                            "'lib %s' is a STORE reference: NOT IN THIS "
+                            "BUILD (see [LIB]); use a \"path\" instead", r->value);
+        const char *own = path_dir(&cl->root->arena, s->path);
         const char *ref = lib_ref_text(&cl->root->arena, r->value);
-        const char *rp = lib_resolve(cl, own, ref);
-        if (!rp) continue;                     /* refused by the caller */
+        const char *rp = lib_resolve(cl, &by, own, ref);
+        if (!rp)
+            return rxt_fail(&fp, RXTD_VALUE_SHAPE, r->line,
+                            "'lib %s' names no readable file; searched %s",
+                            r->value, cl->chain);
         /* [INLINE-C] stage 3 EVERY `lib` line is an edge, a file already
          * read included: the every-chain rule (T7) is about the lines that
          * reach a file, not the one read of it. */
-        const char *rreal = reach_real(&cl->root->arena, rp);
+        const char *rreal = closure_real(cl, rp);
+        size_t klen;
+        const char *key = file_key(&cl->root->arena, &by, rp, rreal, &klen);
         RxtReachEdge le = { s->path, s->real, r->line, "lib", r->pin, r->value, rreal,
                             closure_digest(cl, rreal), NULL, SIZE_MAX, SIZE_MAX };
-        if (closure_seen(cl, rp)) {
+        if (pcrec_names_get(&cl->seen_at, key, klen, NULL) != SIZE_MAX) {
             reach_add(&cl->root->arena, cl->reach, &le);
             continue;
         }
         pcrec_error kerr = { 0 };
-        RxtSource *kid = parse_entry(rp, &kerr, NULL,
-                                     cl->frags->entry_cycle ? NULL : cl->frags);
+        int why;
+        RxtSource *kid = parse_entry(rp, &by, &kerr, NULL,
+                                     cl->frags->entry_cycle ? NULL : cl->frags,
+                                     &why);
+        if (why)
+            pcrec_arena_lose(&cl->root->arena, why,
+                             arena_strdup(&cl->root->arena, kerr.msg));
         if (!kid)
             return rxt_fail(&fp, RXTD_VALUE_SHAPE, r->line,
                             "'lib %s' does not parse: %s", r->value, kerr.msg);
         if (cl->root->nkids == cl->root->kidcap) {
             size_t nc = cl->root->kidcap ? cl->root->kidcap * 2 : 4;
             RxtSource **nv = realloc(cl->root->kids, nc * sizeof *nv);
-            if (!nv) { pcrec_rxt_source_free(kid);
-                       return rxt_fail(&fp, RXTD_VALUE_SHAPE, r->line, "out of memory reading "
-                                       "'lib %s'", r->value); }
+            if (!nv) {
+                pcrec_rxt_source_free(kid);
+                pcrec_arena_nomem(&cl->root->arena);
+            }
             cl->root->kids = nv; cl->root->kidcap = nc;
         }
         cl->root->kids[cl->root->nkids++] = kid;
         if (kid->frags) cl->frags = kid->frags;
         kid->real = rreal;
         le.digest = kid->sha256;
-        closure_read(cl, rreal, kid->sha256);
         reach_add(&cl->root->arena, cl->reach, &le);
         reach_includes(&cl->root->arena, cl->reach, kid);
         if (closure_enter(cl, kid, rp) != 0) return -1;
@@ -4894,10 +5130,8 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
  * WHICH SETTINGS (`with`/`from`'s flat later-wins merge, applied once per
  * block). Fills `*out`/`*nout` with the resolved `RxtTarget` array, or
  * returns nonzero with `err` naming the first unresolvable reference. */
-int pcrec_rxt_source_resolve(RxtSource *src,
-                             const char *const *libdirs, size_t nlib,
-                             RxtTarget **out, size_t *nout,
-                             pcrec_error *err)
+static int resolve_in(RxtSource *src, const char *const *libdirs, size_t nlib,
+                      RxtTarget **out, size_t *nout, pcrec_error *err)
 {
     RxtP p = { .path = src->path, .arena = &src->arena, .err = err, .failed = 0 };
     *out = NULL;
@@ -4906,50 +5140,10 @@ int pcrec_rxt_source_resolve(RxtSource *src,
     const char *own = path_dir(&src->arena, src->path);
     const char *chain = lib_chain_text(&src->arena, own, libdirs, nlib);
 
-    /* (1) Every `lib` reference must name a file that EXISTS. Its contents
-     * are not read — see this section's header. */
-    for (size_t i = 0; i < src->nrows; i++) {
-        const RxtRow *r = &src->rows[i];
-        if (r->kind != RXT_DECL_LIB || !r->value) continue;
-        const char *ref = r->value;
-        size_t rl = strlen(ref);
-        /* THE TWO SPELLINGS ARE TWO DIFFERENT MECHANISMS, and only one of
-         * them is a path. `<store-name>` names a library STORE, whose scan
-         * is [LIB]'s row; treating it as a filename would be a silently
-         * wrong search that reports "no readable file" for a reference that
-         * was never meant to be one. It is refused as REAL AND NOT IN THIS
-         * BUILD — the same tier the head grammar gives a wave-2 keyword,
-         * and for the same reason (DECIDED (1)).
-         *
-         * TRIMMED to fit `pcrec_error.msg`'s 256-byte cap under a long
-         * `TMPDIR` (macOS default ~49 bytes): the explanatory clauses
-         * ("the spelling is real, not a typo", "The \"path\" form resolves
-         * today") are not part of what a caller needs to ACT — the store
-         * name and the two contract needles ("NOT IN THIS BUILD", "[LIB]")
-         * are. */
-        if (rl >= 2 && ref[0] == '<')
-            return rxt_fail(&p, RXTD_VALUE_SHAPE, r->line,
-                            "'lib %s' is a STORE reference: NOT IN THIS "
-                            "BUILD (see [LIB]); use a \"path\" instead", ref);
-        /* a quoted path-ref keeps its quotes in `value` (AS WRITTEN); the
-         * reference itself is what is between them. */
-        if (rl >= 2 && ref[0] == '"' && ref[rl - 1] == '"') {
-            char *unq = pcrec_arena_alloc(&src->arena, rl - 1);
-            memcpy(unq, ref + 1, rl - 2);
-            unq[rl - 2] = 0;
-            ref = unq;
-        }
-        if (!lib_find(&src->arena, own, libdirs, nlib, ref))
-            return rxt_fail(&p, RXTD_VALUE_SHAPE, r->line,
-                            "'lib %s' names no readable file; searched %s",
-                            r->value, chain);
-    }
-
-    /* (1b) [DD-13b.W1.3] THE DEFINITION CLOSURE. Built ONCE per source and
-     * shared by every target, because it is a property of the FILE. It runs
-     * AFTER the existence loop above so a missing or store-shaped `lib`
-     * keeps its own diagnostic — the closure walk skips exactly those two
-     * cases, which is why they are refused before it rather than inside it.
+    /* (1) [DD-13b.W1.3] THE DEFINITION CLOSURE. Built ONCE per source and
+     * shared by every target, because it is a property of the FILE. Every
+     * `lib` line it reaches must name a file that can be read, this file's
+     * and a library's alike.
      *
      * NEVER NULL. A file with no named block anywhere in its closure gets an
      * EMPTY set rather than a NULL one, so the composer has one thing to
@@ -4960,14 +5154,13 @@ int pcrec_rxt_source_resolve(RxtSource *src,
          * edges, then every `lib` edge (and each lib's includes) the
          * closure reads. Every pin on it is checked HERE, when the files
          * are read for a build, code or no code (inline_c.md §5.5). */
-        RxtReach *reach = pcrec_rxt_reach_includes(src);
+        RxtReach *reach = reach_root(src);
         RxtClosure cl = { .p = &p, .root = src, .dirs = libdirs, .ndirs = nlib,
-                          .reach = reach, .frags = src->frags };
-        closure_read(&cl, reach_real(&src->arena, src->path), src->sha256);
+                          .chain = chain, .reach = reach, .frags = src->frags };
         if (closure_walk(&cl, src, src->path) != 0) return -1;
         if (reach->n)
             pcrec_walk_trace("reach", (int)reach->n, (long long)reach->n);
-        if (pcrec_rxt_reach_verify(&src->arena, reach, err) != 0) return -1;
+        if (reach_verify(&src->arena, reach, err) != 0) return -1;
         defs->v = cl.defs;
         defs->n = cl.ndefs;
         defs->file = src;
@@ -5155,6 +5348,36 @@ int pcrec_rxt_source_resolve(RxtSource *src,
     *out = ts;
     *nout = n;
     return 0;
+}
+
+/* `resolve_in` as a `pcrec_arena_run` body over the source's arena. */
+typedef struct {
+    RxtSource         *src;
+    const char *const *libdirs;
+    size_t             nlib;
+    RxtTarget        **out;
+    size_t            *nout;
+    pcrec_error       *err;
+    int                rc;
+} ResolveJob;
+static void resolve_body(void *ud)
+{
+    ResolveJob *j = ud;
+    j->rc = resolve_in(j->src, j->libdirs, j->nlib, j->out, j->nout, j->err);
+}
+
+int pcrec_rxt_source_resolve(RxtSource *src,
+                             const char *const *libdirs, size_t nlib,
+                             RxtTarget **out, size_t *nout,
+                             pcrec_error *err)
+{
+    ResolveJob j = { .src = src, .libdirs = libdirs, .nlib = nlib, .out = out,
+                     .nout = nout, .err = err };
+    if (pcrec_arena_run(&src->arena, resolve_body, &j)) return j.rc;
+    *out = NULL;
+    *nout = 0;
+    source_lost(&src->arena, src->path, err);
+    return -1;
 }
 
 /* ------------------------------------------------- `--list-source`'s TSV */

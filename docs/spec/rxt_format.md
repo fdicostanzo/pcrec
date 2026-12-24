@@ -90,11 +90,11 @@ table — which restates them for a reader, and says what each MEANS:
 
 | declaration | means |
 |---|---|
-| `lib "path" [sha256 <hex64>]` / `lib <store>` | a subpattern library this file draws definitions from. The path reference has C's own two spellings: `"local"` and `<store-name>`. The `"path"` form is RESOLVED (against the source file's own directory, then each `pcrec --lib-path` in order) and refused by name, when a target is built, if it names no readable file; its CONTENTS ARE READ at that point (§1.3): the library's named definitions — and nothing else, not its configs, targets or cases — join the lookup a pattern's call resolves against (§1.2), and its `code-header` lines go with any code segment one of its definitions contributes. The optional PIN (§1.1.1) states the file's SHA-256. `--list-source` reads only this file's own bytes. `<store-name>` is refused as NOT IN THIS BUILD |
+| `lib "path" [sha256 <hex64>]` / `lib <store>` | a subpattern library this file draws definitions from. The path reference has C's own two spellings: `"local"` and `<store-name>`. The `"path"` form is RESOLVED (against the source file's own directory, then each `pcrec --lib-path` in order) and refused by name, when a file operand is compiled or its callouts are listed, if it names no file; a library's own `lib` lines, at any depth, are held to the same rule, and that refusal names the file and line that hold the bad one (so does the refusal of a library that is there and cannot be read, `cli.md` §1.1.2¶1a); `--include-block` opens no library (`cli.md` §1.23); one library is one real path, whatever spelling (`./x`, a detour, a symbolic link) its lines use, so it is read once and gives its names once (a hard link is another file, whose names collide), and messages spell it as the first line that reached it did (a symbolic link in another directory is read for its own `lib` lines too, which resolve beside the link); its CONTENTS ARE READ at that point (§1.3): the library's named definitions — and nothing else, not its configs, targets or cases — join the lookup a pattern's call resolves against (§1.2), and its `code-header` lines go with any code segment one of its definitions contributes. The optional PIN (§1.1.1) states the file's SHA-256. `--list-source` reads only this file's own bytes. `<store-name>` is refused as NOT IN THIS BUILD |
 | `target [<prefix>] = <definition> [with <c1,c2>]` | an artifact to build: its symbol prefix, the definition it is built from, and the configs it is built under (§1.3). The prefix may be OMITTED (`target = <definition>`), which derives it from the definition name |
 | `config <name> [from <c1,c2>]` | a named build configuration, with an indented body |
 | `description <text>` | a machine-readable prose field — a FIELD, not a comment, so a script can summarize what a file holds. `#` comments stay operational notes. **At most ONE per file**: a second file-level `description` is refused by name, naming the earlier line |
-| `include "path" [sha256 <hex64>]` | a `.rxt` fragment this file draws blocks from; the optional PIN is §1.1.1's. The path is DOUBLE-QUOTED and that is the format's only path spelling — `include <store>` is refused by value shape, unlike `lib`, which carries C's two spellings. UNLIKE EVERY OTHER HEAD DECLARATION, `pcrec` DOES open something for this one: the path is resolved (relative to the referencing file's own directory, `realpath(3)`) AT PARSE TIME, so `--list-source`'s row carries the path AS WRITTEN in `value` and the RESOLVED REAL PATH in `name` — the one deliberate exception to "a pure function of the file's own bytes". A path naming no readable file, or a second `include` resolving to a file already named earlier in this same file, IS a parse error (value-shape and schema-constraint respectively). `pcrec` also READS each fragment (and its own fragments, at any depth), and a fragment holds pattern blocks and `include` lines ONLY — any other file-level line in it (`analysis`, `description`, `lib`, `config`, …) is a schema-constraint parse error of the ENTRY, naming the fragment's own `file:line`. Only that refusal reaches the entry: a fragment broken for any other reason (a malformed line, a cycle, a repeated target) is still the harness's `[resolution]` class (§4), so the entry's own body still runs. Repeatable |
+| `include "path" [sha256 <hex64>]` | a `.rxt` fragment this file draws blocks from; the optional PIN is §1.1.1's. The path is DOUBLE-QUOTED and that is the format's only path spelling — `include <store>` is refused by value shape, unlike `lib`, which carries C's two spellings. UNLIKE EVERY OTHER HEAD DECLARATION, `pcrec` DOES open something for this one: the path is resolved (relative to the referencing file's own directory, `realpath(3)`) AT PARSE TIME, so `--list-source`'s row carries the path AS WRITTEN in `value` and the RESOLVED REAL PATH in `name` — the one deliberate exception to "a pure function of the file's own bytes". A path naming no readable file, or a second `include` resolving to a file already named earlier in this same file, IS a parse error (value-shape and schema-constraint respectively). `pcrec` also READS each fragment (and its own fragments, at any depth), and a fragment holds pattern blocks and `include` lines ONLY — any other file-level line in it (`analysis`, `description`, `lib`, `config`, …) is a schema-constraint parse error of the ENTRY, naming the fragment's own `file:line`. Only that refusal reaches the entry, and a fragment that cannot be read (`cli.md` §1.1.2¶1a): a fragment broken for any other reason (a malformed line, a cycle, a repeated target) is still the harness's `[resolution]` class (§4), so the entry's own body still runs. Repeatable |
 | `vocabulary <key> <v1> <v2> …` | declares a CLOSED SET named `<key>`, whose members are the remaining words. It is how a FILE declares the members of a schema `closed` constraint whose row names no members (§1.13.1); the keys it can close are `tag`'s own keys, `under`'s convention and `variant`'s `kind`. The key is an identifier; a set with no members is refused by name, because a closed set nothing satisfies can only ever refuse. **One line per key**: a second `vocabulary` for a key already declared is refused, naming the earlier line. Its value may use the block-scalar continuation form (`vocabulary <key> \|` with the members on indented lines) |
 | `oracle <engine-ref>[/<version>]` | the file-level default oracle (§3.1). **At most ONE per file** |
 | `tag <item>{, <item>}` | file-level classification. Each item is a bare LABEL or a `key=value`, and neither half may carry whitespace. Repeatable |
@@ -144,7 +144,7 @@ token in its scope.
 
 <a id="s1-1-1-p1"></a>[1.1.1¶1] An `include "path"` or `lib "path"` line may end in `sha256 <hex64>`, §1.6¶7's spelling and case rule: the keyword, whitespace, then exactly 64 hexadecimal digits in either case, compared case-insensitively (`lib "net.rxt" sha256 9e37…`). It states the SHA-256 of the named file's bytes. Anything else after the path is refused by value shape. `--list-source` reports the line's value AS WRITTEN, pin included, and verifies nothing.
 
-<a id="s1-1-1-p2"></a>[1.1.1¶2] A pin is verified whenever the file is read for a build (a file-operand compile, `--list-callouts`, `--include-block`), whether or not the file holds code and whether or not `--allow-code` is given, a line that closes an `include` or `lib` cycle included: the digest is computed over the same bytes the reader parses, and a mismatch refuses the build, naming the line, the path as written and the digest the file has (`lib "net.rxt": sha256 pin mismatch, the file hashes to <h>; re-inspect it, then update the pin`).
+<a id="s1-1-1-p2"></a>[1.1.1¶2] A pin is verified when the build reads its file, whether or not the file holds code and whether or not `--allow-code` is given, a line that closes an `include` or `lib` cycle included. A file-operand compile and `--list-callouts` read every file the operand's `include` and `lib` lines reach; `--include-block` reads ENTRY's `include` closure and opens no library, so it verifies no `lib` pin (`cli.md` §1.23). A fragment whose own lines are refused was read: its pin is verified, and the pins on its `include` lines before the refusal. A pinned file that could not be read whole has no digest and refuses the build. A file read only for its analysis (`-I DIR/<name>.rxt`, `findings.md` §7) brings no block and no code, and its pins are not verified. The digest is computed over the same bytes the reader parses, and a mismatch refuses the build, naming the line, the path as written and the digest the file has (`lib "net.rxt": sha256 pin mismatch, the file hashes to <h>; re-inspect it, then update the pin`).
 
 <a id="s1-1-1-p3"></a>[1.1.1¶3] What a pin buys is trust for REACHED code (`match_api.md` §11.9): embedded code in a file this file reaches through `include`/`lib` lines compiles only when EVERY chain of such lines from the local file to it, through any number of files, carries a pin on every line. A file reached by two chains, one of them unpinned, is refused whichever line comes first; the refusal names the first unpinned line of the first failing chain. A reached file with patterns and no code needs no pin.
 
@@ -429,7 +429,10 @@ off.
   truncated. The format is line-oriented text and NUL has no
   representation in any production today: the escaped spelling below
   refuses `\x00` on its own, separate grounds, so no production expresses
-  a NUL pattern and this refusal narrows nothing.
+  a NUL pattern and this refusal narrows nothing. **A file whose length is
+  not the size the system states for it is refused**, never read in part: one
+  that changes while it is read, and one with no fixed length (much of `/proc`
+  and `/sys`). Copy such a file first.
 - <a id="s1-5-p3"></a>[1.5¶3] `pattern-esc "<quoted>"` — **THE SECOND BLOCK STARTER.**
   It starts a block exactly as `pattern` does, and is the second and only
   other member of the block-opener set (S2). Its value is DOUBLE-QUOTED
@@ -499,13 +502,22 @@ off.
   included. A definition without a `features` line, or one that agrees on
   such modules, composes normally; a module of any other kind that the
   artifact's list leaves out refuses its construct by name.
-- <a id="s1-5-p6"></a>[1.5¶6] `perr` — asserts that the current pattern fails to compile. A `perr` block
+- <a id="s1-5-p6"></a>[1.5¶6] `perr [<offset>]` — asserts that the current pattern fails to compile. A `perr` block
   has no `m`/`n`/etc. lines; the pattern text is the entire test. **`pcrec`
   must exit exactly `1`** — `0` (accepted)
   fails as "expected pattern to fail to compile ... but pcrec succeeded",
   and any OTHER nonzero exit (timeout `>=124`, crash `139`, …) fails
   separately as "pcrec CRASHED or timed out ... instead of cleanly
   rejecting". A crash is never scored as a clean rejection.
+  A block has at most one `perr`; a second is refused.
+  With `<offset>`, a non-negative decimal integer, compared as written (no
+  leading zeros), the diagnostic must also
+  carry `(pattern offset <offset>)`, or the block fails as "refused elsewhere
+  than pattern offset ...". The offset is pcrec's own, counted in bytes of the
+  decoded pattern. It is compared only when the run adds no flags
+  (`RXTFLAGS` empty): under a forced engine another construct may be refused
+  first. No form pins the wording (D26). The `perr` column of `--dump` reads
+  `1`, or `1@<offset>`. Anything else after `perr` is refused by value shape.
 - <a id="s1-5-p7"></a>[1.5¶7] `m "<subject>" <start> <end>` — asserts that searching `<subject>` from
   byte offset 0 finds a match spanning bytes `[<start>, <end>)`.
 - <a id="s1-5-p8"></a>[1.5¶8] `n "<subject>"` — asserts that searching `<subject>` from byte offset 0
@@ -1035,7 +1047,7 @@ background: `docs/design/findings/design.md` §3.)
 | `cpfreq` | at most one | a DATA block counting decoded CODE POINTS, takes no value |
 
 <a id="s1-10-p4"></a>[1.10¶4] `bigram` is not a bundle line in this build: a `bigram` block is refused as
-not an analysis-bundle directive.
+not an analysis-bundle directive. `pcrec-analyze` writes one only when its `--scan` names `bigram`.
 
 <a id="s1-10-p5"></a>[1.10¶5] **The DATA block** (a kind block's indented body):
 
@@ -1254,7 +1266,7 @@ the output against the table, which would be the same source twice).
 |---|---|
 | `scope` | `file`, `block`, or a named child scope (`config`, `bundle`, `data`, `provenance`, `variant`) |
 | `kind` | the line's first token, as an author types it |
-| `value` | the value shape: `none`, `token`, `int`, `line`, `prose`, `list`, `pair`, `subject`, `case`, `qualified-line`, `raw` |
+| `value` | the value shape: `none`, `token`, `int`, `line`, `prose`, `list`, `pair`, `subject`, `case`, `qualified-line`, `raw`, `optional-int` |
 | `opens_group` | **structure-layer parameter 1** (S2) |
 | `children` | `none`, `prose`, `tree`, or the child scope this kind admits — the four real cases: takes nothing indented, takes BYTES, takes structurally-parsed lines with no scope and no rows, takes schema-checked lines in a named scope. With `value` it is **parameter 2**; alone, the value `tree` is **parameter 3** |
 | `cardinality` | `one`, `at-most-one`, `repeat`, `accumulate` |
@@ -1265,7 +1277,7 @@ the output against the table, which would be the same source twice).
 
 <a id="s1-13-p7"></a>[1.13¶7] **`value` is the SHAPE, and it is asserted at the level every row shares**.
 `none` takes no value; `int` takes digits and nothing
-else; every other shape takes a non-empty value, except `prose`, whose
+else; `optional-int` takes the same or no value; every other shape takes a non-empty value, except `prose`, whose
 empty form is legal. The precise grammar of a `token`, a `list` or a
 `qualified-line` belongs to the production that owns it and is stated
 where that production is — `lib "a path"` is a `token` row whose value
@@ -1572,7 +1584,9 @@ VERSION half, when written, is letters, digits, `.`, `-` or `_`; a `/` with
 nothing after it is refused by name, class `value-shape`. A second spelling,
 `oracle none <reason>`, declares a counted skip with a stated reason, legal at
 file and block scope alike; the reason is required, and a bare `oracle none`
-is refused, class `value-shape`.
+is refused, class `value-shape`. `tests/harness/verify_rxt.py` never compiles
+or runs the pattern of a block that carries it: every expectation of the block
+is a counted skip (`oracle-none` in its summary).
 
 - <a id="s3-1-p3"></a>[3.1¶3] **`oracle python` and `oracle pcre2`** are engine-refs with no version.
 - <a id="s3-1-p4"></a>[3.1¶4] **A version PINS what a correctness claim was checked against**:

@@ -105,3 +105,4 @@ test-spec	17	30	ESTIMATE (no measurement; local `make test-spec` ~27s, docs/test
 test-cloud-population	3	10	ESTIMATE (no measurement; lane guards: ~7 s of checks, mech 3.2 + axes 2.9 + san 0.04, plus make all)
 test-bool-ops	10	15	ESTIMATE (no measurement; lane bool7b: 5 s on the dev box)
 test-bool-ops-d27	10	15	ESTIMATE (no measurement; lane bool7dfix: 10 s at JOBS=2 on the dev box)
+test-remover	13	215	ESTIMATE (no measurement; lane scratchfix2: 335 s on the dev box beside a build, its three tests alone about 215 s)

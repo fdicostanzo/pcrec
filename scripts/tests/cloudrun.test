@@ -144,7 +144,7 @@ fresh() { D=$T/r285.$1; mkdir -p "$D"; git init -q --bare "$D/r.git"; export CLO
     local n; for n in "$@"; do $CR --owner main --kind test --name "$n" --ref "$A" >/dev/null 2>&1; done; }
 put() { git -C "$R" push -q -f "$D/r.git" "$1:$2" 2>/dev/null; }    # put COMMIT REF
 left() { git -C "$D/r.git" for-each-ref --format='%(refname)' refs/heads | sed 's|refs/heads/cloud/main/test/||' | tr '\n' ' '; }
-prows() { awk -F'\t' '$1 == "P" { sub(/.*\//, "", $3); print $3 }' "$CLOUDRUN_LEDGER" | sort | tr '\n' ' '; }
+prows() { awk -F'\t' '$1 == "P" { sub(/.*\//, "", $3); print $3 }' "$CLOUDRUN_LEDGER" | LC_ALL=C sort | tr '\n' ' '; }
 prune() { out=$($CR --prune "$@" 2>&1); rc=$?; }
 want() { [ "$rc" = "$2" ] && [ "$(left)" = "$3" ] && [ "$(prows)" = "$4" ] && grep -qE -- "$5" <<<"$out" && ok "$1" || bad "$1: rc=$rc left='$(left)' P='$(prows)' out=$out"; }
 
