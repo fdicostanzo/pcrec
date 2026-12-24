@@ -2449,7 +2449,8 @@ says a give-up may become the answer.
 
 <a id="s6-3-7-p3"></a>[6.3.7¶3] A string with a `"none"` member: `0` is a legal window (a `\z` pattern of
 maximum width 0 may begin only at the end). The value is the bound both
-search entries clamp to, from the same compile-time field as the clamp.
+search entries clamp to, from the same compile-time field as the clamp; a
+compound part that is one attempt answers from it instead (`tuning.md` [2.26¶4b]).
 `"none"` is reported by a pattern that is not end-anchored, one of unbounded
 width, one containing `\G`, one under a multi-byte encoding, and any build
 under the end-window denial (`tuning.md` §2.26). A non-`"none"` artifact does

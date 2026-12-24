@@ -659,6 +659,8 @@ A fact deny: the start-anchor fact reads `unanchored` for every consumer at once
 
 <a id="s2-26-p4a"></a>[2.26¶4a] Where §2.46's reverse walk applies, no forward scan runs to clamp and the stamp reads `"none"`; under `-fno-rev-end` the window applies as above.
 
+<a id="s2-26-p4b"></a>[2.26¶4b] The window moves a SEARCH's start only. Where a split compound's part answers at one position (its `<prefix>_match`, `match_api.md` §3.2, and its search's one attempt at `search_from`), the window never moves that position: a position before the window is answered "no match here" at once, and the part's own stamp carries the bound.
+
 <a id="s2-26-p5"></a>[2.26¶5] **Facts emptied** (`--emit-facts`, `docs/spec/facts_listing.md`): `end_window`.
 A fact deny: the end-window fact reads `none` for every consumer of it — both engines' start clamp and `<PREFIX>_END_WINDOW`.
 

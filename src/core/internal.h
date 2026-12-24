@@ -9297,7 +9297,8 @@ static inline bool pcrec_startgate_node_needed(Ctx *cx)
  * `-fno-startpos-guard`. See the function's own comment. */
 /* [OPT-ENDWIN] Raises `posvar` to `lenvar - end_window` where the
  * analysis proved every match must begin there or later; emits nothing where
- * it declined. ONE text for both engines' search entries — src/gen/emit_dfa.c
+ * it declined. Under a one-attempt request it answers NOMATCH there instead
+ * of raising. ONE text for both engines' search entries — src/gen/emit_dfa.c
  * carries the underflow guard's argument and the soundness sentence. */
 void pcrec_emit_end_window_clamp(Ctx *cx, StrBuf *c, const char *indent,
                                  const char *posvar, const char *lenvar);
