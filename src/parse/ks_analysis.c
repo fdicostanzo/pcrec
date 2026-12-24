@@ -27,6 +27,7 @@
 
 #include "core/internal.h"
 #include "core/ksrc.h"
+#include "../shared/message_fit.h"
 
 /* Stop S2's file probe: `path` refused over PCREC_MAX_FIND_BUNDLE_BYTES
  * (never truncated), parsed, and its bundles counted; FOUND hands the parse
@@ -47,7 +48,7 @@ static KsFile analysis_probe(const KsAlloc *a, const char *path, const char *nam
     }
     if (there.is == KS_THERE &&    /* else the reader below says why not */
         (unsigned long long)sb.st_size > PCREC_MAX_FIND_BUNDLE_BYTES) {
-        snprintf(err->msg, sizeof err->msg, "%s: %llu bytes, over "
+        pcrec_message_fit(err->msg, sizeof err->msg, "%s: %llu bytes, over "
                  "PCREC_MAX_FIND_BUNDLE_BYTES (%llu): an analysis file is "
                  "refused, never truncated",
                  path, (unsigned long long)sb.st_size,

@@ -2910,10 +2910,10 @@ for nk_f in log dd; do
     for nk_d in noread nosearch nofile; do printf 'pattern a+\nname dd\n' > "${nk}/${nk_d}/${nk_f}.rxt"; done
 done
 nk_ask() {   # WANT-TEXT-WHEN-FOUND ARG... : "next", "other", or "1:<the path>: <the reason>", after "by <file in src/>:<line>: "
-             # when the refusal names the line that asks for the file (K256)
+             # when the refusal names the line that asks for the file (K256); a path cut under a long temp root is given whole
     local want="$1" out rc; shift
     out="$("${PCREC}" "$@" 2>&1)"; rc=$?
-    if [ "$rc" -ne 0 ]; then echo "$rc:$(printf '%s\n' "$out" | sed -n 's/^pcrec: \(\[value-shape\] \)\{0,1\}\(.*: \)cannot be read: \([^(]*[^( ]\).*/\2\3/p' | sed 's|^[^:]*/src/\([a-z]*\.rxt:[0-9]*: \)|by \1|')"
+    if [ "$rc" -ne 0 ]; then echo "$rc:$(printf '%s\n' "$out" | sed -n 's/^pcrec: \(\[value-shape\] \)\{0,1\}\(.*: \)cannot be read: \([^(]*[^( ]\).*/\2\3/p' | sed 's|^[^:]*/src/\([a-z]*\.rxt:[0-9]*: \)|by \1|' | sed "s|/[^: ]*\.\.\.[^: ]*/notknown/|${nk}/|")"
     elif [ "$out" = "$want" ]; then echo next; else echo other; fi
 }
 nk_an="$("${PCREC}" -I "${nk}/next" --analysis log --pattern abc -o - 2>&1)"
@@ -2964,6 +2964,13 @@ if [ "$(id -u)" != 0 ]; then
     assert_eq "K234 below a directory that may not be searched, a readable file builds" next "$(nk_shut -o - g.rxt)"
     assert_eq "K234 ... and one with a library" next "$(nk_shut -o - l.rxt)"
     assert_eq "K234 ... and lists its callouts" next "$(nk_shut --features all --list-callouts l.rxt)"
+    # a library line too long for a message resolves from its directory's real path, which cannot be used here: the
+    # spelling stays (from in/, the directory is spelled ../; from a directory above it, ./)
+    mkdir -p "${nk}/shut/in/deep"
+    printf 'lib "%sdd.rxt"\n\ntarget t = one\n\npattern x(?&dd)y\nname one\nfeatures all\n' "$(printf './%.0s' {1..130})" > "${nk}/shut/in/far.rxt"
+    assert_eq "K255 a long library line below a directory that may not be searched" next "$(nk_shut -o - ./far.rxt)"
+    nk_far="$( cd "${nk}/shut/in/deep" || exit 1; want="$("${PCREC}" -o - ../far.rxt 2>&1)"; chmod 000 "${nk}/shut"; nk_ask "$want" -o - ../far.rxt; chmod 700 "${nk}/shut" )"
+    assert_eq "K255 ... and one spelled through .." next "${nk_far}"
     # an include line needs the real path, which is not to be had here: its refusal names the line
     printf 'pattern a\nname q\n' > "${nk}/next/inc.rxt"; ln -s "${nk}/next/inc.rxt" "${nk}/shut/in/link.rxt"
     printf '# line 1\ninclude "link.rxt"\n\npattern z\n' > "${nk}/shut/in/i.rxt"
@@ -2980,10 +2987,11 @@ if [ "$(id -u)" != 0 ]; then
 else
     echo "K234: SKIP the files and directories without permission (root may read them all)" >&2
 fi
-# a long path gives its end, so that the reason fits the message
+# a long path loses its middle, so that the reason fits the message
 nk_deep="${nk}/$(printf '%0120d' 0)/$(printf '%0120d' 0)"
 mkdir -p "${nk_deep}"; ln -s loop "${nk_deep}/loop"
-assert_eq "K234 the reason is there after a long path" "1:...${nk_deep: -123}/loop: ${nk_loop}" "$(nk_ask x -o - "${nk_deep}/loop")"
+nk_long1="$("${PCREC}" -o - "${nk_deep}/loop" 2>&1)"
+case "$nk_long1" in "pcrec: ${nk_deep:0:8}"*"..."*"0/loop: cannot be read: ${nk_loop}"*) pass "K234 the reason is there after a long path" ;; *) fail "K234 the reason is there after a long path" "$nk_long1" ;; esac
 
 # K256 the line that asks for an unreadable file is named, at any depth and by every reader: an "include" line (its
 # file looked up, then read), a "lib" line (the same), and each below a file that another line reached.
@@ -2995,10 +3003,10 @@ printf 'lib "il.rxt"\n\npattern z\n' > "${nk}/src/lil.rxt"
 nk_by="${nk}/src/loop.rxt: ${nk_loop}"
 for nk_f in il iil lil; do assert_eq "K256 the include line, from ${nk_f}.rxt" "1:by il.rxt:3: ${nk_by}" "$(nk_ask x -o - "${nk}/src/${nk_f}.rxt")"; done
 for nk_f in ll lll; do assert_eq "K256 the lib line, from ${nk_f}.rxt" "1:by ll.rxt:2: ${nk_by}" "$(nk_ask x -o - "${nk}/src/${nk_f}.rxt")"; done
-# two long paths: each gives its end, the asking line's number and the reason are whole
+# two long paths: each loses its middle, the asking line's number and the reason are whole
 cp "${nk}/src/ll.rxt" "${nk_deep}/ll.rxt"; ln -s loop.rxt "${nk_deep}/loop.rxt"
 nk_long2="$("${PCREC}" -o - "${nk_deep}/ll.rxt" 2>&1)"
-case "$nk_long2" in "pcrec: [value-shape] ..."*"0/ll.rxt:2: ..."*"0/loop.rxt: cannot be read: ${nk_loop}") pass "K256 two long paths" ;; *) fail "K256 two long paths" "$nk_long2" ;; esac
+case "$nk_long2" in "pcrec: [value-shape] ${nk_deep:0:8}"*"..."*"0/ll.rxt:2: ${nk_deep:0:8}"*"..."*"0/loop.rxt: cannot be read: ${nk_loop}") pass "K256 two long paths" ;; *) fail "K256 two long paths" "$nk_long2" ;; esac
 
 # ---------------------------------------------------------------------------
 # K240 a refusal gives the caller's own text as it is, the bytes that stand for

@@ -208,11 +208,10 @@ ExtResult pcrec_brport_digit(Ctx *cx, const RegRow *rw, ExtWant want,
      * nothing), so PCRE2 reads the whole decimal number instead. */
     if (runlen == 1 || d0 >= 8) {
         long v = br_decimal(p, runstart, runend);
-        char what[32];
-        snprintf(what, sizeof what, "\\%.*s", (int)(runend - runstart),
+        const char *what = pcrec_sb_fragf(&cx->arena, "\\%.*s", (int)(runend - runstart),
                  p + runstart);
         return br_result_node(br_node(cx, rw, at, (int)v, NULL,
-                                      br_strndup(cx, what, strlen(what))),
+                                      what),
                               at, runend, want);
     }
 
@@ -221,11 +220,10 @@ ExtResult pcrec_brport_digit(Ctx *cx, const RegRow *rw, ExtWant want,
     {
         long v = br_decimal(p, runstart, runend);
         if (v >= 1 && v <= (long)cx->ncap) {
-            char what[32];
-            snprintf(what, sizeof what, "\\%.*s", (int)(runend - runstart),
+            const char *what = pcrec_sb_fragf(&cx->arena, "\\%.*s", (int)(runend - runstart),
                      p + runstart);
             return br_result_node(br_node(cx, rw, at, (int)v, NULL,
-                                          br_strndup(cx, what, strlen(what))),
+                                          what),
                                   at, runend, want);
         }
     }
@@ -297,7 +295,7 @@ static ExtResult br_name_ref(Ctx *cx, const RegRow *rw, ExtWant want, size_t at,
             REFUSE(at, "%s", why ? why : "invalid subpattern name");
     }
     return br_result_node(br_node(cx, rw, at, 0, br_strndup(cx, body, blen),
-                                  br_strndup(cx, what, strlen(what))),
+                                  what),
                           at, end, want);
 }
 
@@ -381,17 +379,15 @@ ExtResult pcrec_brport_g(Ctx *cx, const RegRow *rw, ExtWant want,
                     REFUSE(at, "a relative reference of zero is not allowed");
                 num = br_relative(cx, sign, v);
             }
-            char what[32];
-            snprintf(what, sizeof what, "\\g{%.*s}", (int)(e - b), p + b);
+            const char *what = pcrec_sb_fragf(&cx->arena, "\\g{%.*s}", (int)(e - b), p + b);
             return br_result_node(br_node(cx, rw, at, (int)num, NULL,
-                                          br_strndup(cx, what, strlen(what))),
+                                          what),
                                   at, close + 1, want);
         }
         {
-            char what[32];
-            snprintf(what, sizeof what, "\\g{%.*s}", (int)(e - b), p + b);
+            const char *what = pcrec_sb_fragf(&cx->arena, "\\g{%.*s}", (int)(e - b), p + b);
             return br_name_ref(cx, rw, want, at, p + b, e - b, close + 1,
-                               br_strndup(cx, what, strlen(what)));
+                               what);
         }
     }
 
@@ -438,20 +434,17 @@ ExtResult pcrec_brport_g(Ctx *cx, const RegRow *rw, ExtWant want,
                     REFUSE(at, "a relative reference of zero is not allowed");
                 num = br_relative(cx, sign, v);
             }
-            char what[32];
-            snprintf(what, sizeof what, "\\g%c%.*s%c", p[from],
+            const char *wh = pcrec_sb_fragf(&cx->arena, "\\g%c%.*s%c", p[from],
                      (int)(e - b), p + b, close);
-            const char *wh = br_strndup(cx, what, strlen(what));
             return br_result_node(
                 pcrec_call_node(cx, rw, at, sign != 0, (int)num, NULL, wh),
                 at, e + 1, want);
         }
         {
-            char what[32];
-            snprintf(what, sizeof what, "\\g%c%.*s%c", p[from],
+            const char *what = pcrec_sb_fragf(&cx->arena, "\\g%c%.*s%c", p[from],
                      (int)(e - b), p + b, close);
             return pcrec_call_by_name(cx, rw, want, at, p + b, e - b, e + 1,
-                                      br_strndup(cx, what, strlen(what)));
+                                      what);
         }
     }
 
@@ -478,10 +471,9 @@ ExtResult pcrec_brport_g(Ctx *cx, const RegRow *rw, ExtWant want,
                 REFUSE(at, "a relative reference of zero is not allowed");
             num = br_relative(cx, sign, v);
         }
-        char what[32];
-        snprintf(what, sizeof what, "\\g%.*s", (int)(d - from), p + from);
+        const char *what = pcrec_sb_fragf(&cx->arena, "\\g%.*s", (int)(d - from), p + from);
         return br_result_node(br_node(cx, rw, at, (int)num, NULL,
-                                      br_strndup(cx, what, strlen(what))),
+                                      what),
                               at, d, want);
     }
 }
@@ -521,11 +513,10 @@ ExtResult pcrec_brport_k(Ctx *cx, const RegRow *rw, ExtWant want,
         while (e > b && br_brace_space((unsigned char)p[e - 1])) e--;
     }
     {
-        char what[32];
-        snprintf(what, sizeof what, "\\k%c%.*s%c", p[from], (int)(e - b),
+        const char *what = pcrec_sb_fragf(&cx->arena, "\\k%c%.*s%c", p[from], (int)(e - b),
                  p + b, close);
         return br_name_ref(cx, rw, want, at, p + b, e - b, c + 1,
-                           br_strndup(cx, what, strlen(what)));
+                           what);
     }
 }
 
@@ -547,10 +538,9 @@ ExtResult pcrec_brport_pname(Ctx *cx, const RegRow *rw, ExtWant want,
     if (c >= n)
         REFUSE(at, "missing closing ) after (?P=");
     {
-        char what[32];
-        snprintf(what, sizeof what, "(?P=%.*s)", (int)(c - from), p + from);
+        const char *what = pcrec_sb_fragf(&cx->arena, "(?P=%.*s)", (int)(c - from), p + from);
         return br_name_ref(cx, rw, want, at, p + from, c - from, c + 1,
-                           br_strndup(cx, what, strlen(what)));
+                           what);
     }
 }
 

@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/rxtsource/run_rxtsource_tests.sh|lp_same "a|5'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (!closure_read(cl, s->real, s->sha256)) return 0;'
-SAB_AFTER='    closure_read(cl, s->real, s->sha256);   /* SABOTAGE S5313 */'
+SAB_BEFORE='    if (!closure_read(cl, s)) return 0;'
+SAB_AFTER='    closure_read(cl, s);   /* SABOTAGE S5313 */'

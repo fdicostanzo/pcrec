@@ -7,8 +7,8 @@
  * K3 adds part 6, the views: the view-name dispatch and the loader's refusal
  * of a derived view fed back as an input.
  *
- * INCLUDES libc, POSIX and `core/ksrc.h` ONLY, by rule (§9.2, S989): see the
- * header. No `Arena`, no `pcrec_error`, no stderr — a caller supplies the
+ * INCLUDES libc, POSIX, `core/ksrc.h` and leaves of shared/ ONLY, by rule
+ * (§9.2, S989): see the header. No `Arena`, no `pcrec_error`, no stderr — a caller supplies the
  * allocator and receives refusals and notes as text. */
 
 #include <dirent.h>
@@ -20,6 +20,7 @@
 #include <sys/stat.h>
 
 #include "core/ksrc.h"
+#include "../shared/message_fit.h"
 
 /* ---- helpers --------------------------------------------------------- */
 
@@ -30,7 +31,7 @@ static void ks_fail(KsErr *err, const char *fmt, ...)
 {
     va_list ap;
     va_start(ap, fmt);
-    vsnprintf(err->msg, sizeof err->msg, fmt, ap);
+    pcrec_message_vfit(err->msg, sizeof err->msg, fmt, ap);
     va_end(ap);
 }
 
@@ -93,11 +94,8 @@ KsThere pcrec_ks_is_file(const char *path)
 
 void pcrec_ks_unread(const KsAlloc *a, const char *path, int why, KsErr *err)
 {
-    /* A long path gives its end: the reason comes after it and must fit. */
     KsErr said;
-    const size_t n = strlen(path), room = sizeof said.msg / 2;
-    ks_fail(&said, "%s%s: cannot be read: %s", n > room ? "..." : "",
-            n > room ? path + (n - room) : path, pcrec_ks_why(why));
+    ks_fail(&said, "%s: cannot be read: %s", path, pcrec_ks_why(why));
     pcrec_ks_lost(a, why, said.msg, err);
 }
 

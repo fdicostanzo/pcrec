@@ -640,10 +640,9 @@ static void rc_bind(Composer *co, const RxtDef *def)
         if (rec)
             pcrec_ctx_fail(cx, 0,
                      "definition '%s' (%s:%zu) uses whole-pattern recursion "
-                     "((?R), (?0) or \\g<0>) inside a definition, which this "
-                     "build refuses: after composition it could mean the "
-                     "caller's whole pattern or the definition's own body, "
-                     "and the ruling that picks one is not written yet",
+                     "((?R), (?0) or \\g<0>) inside a definition: it "
+                     "could mean the caller's whole pattern or the "
+                     "definition's own body, so it is refused",
                      def->name, def->file, def->line);
     }
 

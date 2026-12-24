@@ -526,6 +526,9 @@ else
             sz_why=""
             [ "$sel" = size-cap-retry ] && [ "$eng" = vm ] && [ "$vmpf" = none ] && sz_why=$(stamp ENGINE_WHY "$art")
             case "$sz_why" in "dfa over the emitted-size cap:"*) continue_sel=1 ;; *) continue_sel=0 ;; esac
+            # An artifact built at another `--tune` position (tuning.md 5.5) has
+            # that position's own prefilter or none; only the note tells it.
+            grep -q 'instead, which fits' "$art.err" && continue_sel=1
             [ "$continue_sel" = 1 ] || { [ "$vmpf" = hybrid ] && [ "$lang" = count-collapsed ]; } || {
                 n_sel_cross=$((n_sel_cross+1)); [ -z "$sel_ex" ] && sel_ex="$p (SEL $sel but PREFILTER '$vmpf' / LANG '$lang')"; } ;;
           overflowed-dfa|overflowed-prefilter|declined-nullable|declined-nullable-default)
