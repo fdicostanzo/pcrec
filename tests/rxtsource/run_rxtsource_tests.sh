@@ -3817,6 +3817,33 @@ w12_refuse lib_missing.rxt        libmiss 'extra_defs.rxt' 'no readable file' 's
 w12_refuse lib_store.rxt          libstore '<common>' 'NOT IN THIS BUILD' 'LIB'
 w12_refuse config_pcrec_escape.rxt cfgesc  'compile options only' 'prefix'
 
+# --- K246: a library's own `lib` line is held to the same rule --------
+#
+# The refusal names the file and line that hold the bad line, two files down
+# as one, and the entry never calls anything from it.
+LP="$W12/libpaths"; mkdir -p "$LP/sub" "$LP/other"
+lp_entry() { local l; for l in "$@"; do printf 'lib "%s"\n' "$l"; done; printf '\ntarget t = one\n\npattern x(?&dd)y\nname one\nfeatures all\n'; }
+printf 'pattern b+\nname dd\n' > "$LP/dd.rxt"
+printf '\nlib "nowhere.rxt"\n' > "$LP/hole.rxt"
+printf 'lib "hole.rxt"\n' > "$LP/mid.rxt"
+printf 'lib <store>\n' > "$LP/store.rxt"
+lp_entry dd.rxt hole.rxt > "$LP/e_hole.rxt"
+lp_entry dd.rxt mid.rxt > "$LP/e_mid.rxt"
+lp_entry dd.rxt store.rxt > "$LP/e_store.rxt"
+lp_refuse() {   # LABEL ENTRY NEEDLE...
+    local label="$1" entry="$2" out need miss=""; shift 2
+    if out="$("$TIMEOUT_BIN" 60 "$PCREC" "$LP/$entry" -o - 2>&1 >/dev/null)"; then
+        fail "K246 ($label): accepted; it must refuse"; return
+    fi
+    for need in "$@"; do case "$out" in *"$need"*) ;; *) miss="$miss '$need'" ;; esac; done
+    if [ -z "$miss" ]; then pass "K246 ($label): refused, naming $*"
+    else fail "K246 ($label): the refusal does not name:$miss
+  message: $out"; fi
+}
+lp_refuse "a library's lib line" e_hole.rxt "$LP/hole.rxt:2: " nowhere.rxt 'no readable file' searched
+lp_refuse "a library's library's lib line" e_mid.rxt "$LP/hole.rxt:2: " nowhere.rxt 'no readable file' searched
+lp_refuse "a library's store line" e_store.rxt "$LP/store.rxt:1: " '<store>' 'NOT IN THIS BUILD'
+
 # --- NO REFUSAL MAY BE TRUNCATED, which is a CLASS check --------------
 #
 # `pcrec_error.msg` is a FIXED 256 bytes and already holds a path and a

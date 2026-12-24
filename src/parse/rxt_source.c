@@ -4594,6 +4594,7 @@ typedef struct {
     RxtSource          *root;     /* owns the arena and the kid list      */
     const char *const  *dirs;
     size_t              ndirs;
+    const char         *chain;    /* the search, in words, for a refusal  */
     PcrecNames          seen_at;  /* a resolved path read -> its real path */
     PcrecNames          def_at;   /* definition name -> index in `defs`   */
     PcrecNames          digest_at; /* a read file's real path -> its digest */
@@ -4870,7 +4871,7 @@ static void closure_read(RxtClosure *cl, const char *real, const char *digest)
 }
 
 
-/* The `"path"` form's search, EXACTLY as the existence check walks it: the
+/* The `"path"` form's search: the
  * naming file's own directory, then each `--lib-path` in order. Returns the
  * resolved path (arena-owned) or NULL. */
 static const char *lib_resolve(RxtClosure *cl, const char *own,
@@ -4890,8 +4891,7 @@ static const char *closure_seen(const RxtClosure *cl, const char *path)
     return v == SIZE_MAX ? NULL : (const char *)(uintptr_t)v;
 }
 
-/* A `lib` row's reference, unquoted; NULL when the row is a store
- * reference (which is refused by the caller, in its own words). */
+/* A `lib` row's `"path"` reference, unquoted. */
 static const char *lib_ref_text(Arena *a, const char *value)
 {
     size_t rl = strlen(value);
@@ -4986,7 +4986,8 @@ static int closure_enter(RxtClosure *cl, RxtSource *s, const char *respath)
  * once and a cycle terminates (`closure_seen`). The files read become the
  * root's kids. The stack is `up`/`cur` in the sources, so the length of a
  * chain of files is not a C stack depth ([K218]). Returns nonzero on the
- * first unreadable/malformed child, which `err` already names. */
+ * first line that names no file this build can read, or a malformed one,
+ * whichever file holds the line; `err` names that file and line. */
 static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
 {
     if (closure_enter(cl, s, respath) != 0) return -1;
@@ -4996,13 +4997,26 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         if (s->cur == s->nrows) { s = s->up; continue; }
         const RxtRow *r = &s->rows[s->cur++];
         if (r->kind != RXT_DECL_LIB || !r->value) continue;
-        if (r->value[0] == '<') continue;      /* refused by the caller */
         RxtP fp = *cl->p;
         fp.path = s->path;
+        /* THE TWO SPELLINGS ARE TWO DIFFERENT MECHANISMS, and only one of
+         * them is a path. `<store-name>` names a library STORE, whose scan
+         * is [LIB]'s row; treating it as a filename would be a silently
+         * wrong search that reports "no readable file" for a reference that
+         * was never meant to be one. It is refused as REAL AND NOT IN THIS
+         * BUILD, the same tier the head grammar gives a wave-2 keyword. The
+         * text is short so that it fits `pcrec_error.msg` after a long path. */
+        if (r->value[0] == '<')
+            return rxt_fail(&fp, RXTD_VALUE_SHAPE, r->line,
+                            "'lib %s' is a STORE reference: NOT IN THIS "
+                            "BUILD (see [LIB]); use a \"path\" instead", r->value);
         const char *own = path_dir(&cl->root->arena, s->path);
         const char *ref = lib_ref_text(&cl->root->arena, r->value);
         const char *rp = lib_resolve(cl, own, ref);
-        if (!rp) continue;                     /* refused by the caller */
+        if (!rp)
+            return rxt_fail(&fp, RXTD_VALUE_SHAPE, r->line,
+                            "'lib %s' names no readable file; searched %s",
+                            r->value, cl->chain);
         /* [INLINE-C] stage 3 EVERY `lib` line is an edge, a file already
          * read included: the every-chain rule (T7) is about the lines that
          * reach a file, not the one read of it. */
@@ -5070,50 +5084,10 @@ static int resolve_in(RxtSource *src, const char *const *libdirs, size_t nlib,
     const char *own = path_dir(&src->arena, src->path);
     const char *chain = lib_chain_text(&src->arena, own, libdirs, nlib);
 
-    /* (1) Every `lib` reference must name a file that EXISTS. Its contents
-     * are not read — see this section's header. */
-    for (size_t i = 0; i < src->nrows; i++) {
-        const RxtRow *r = &src->rows[i];
-        if (r->kind != RXT_DECL_LIB || !r->value) continue;
-        const char *ref = r->value;
-        size_t rl = strlen(ref);
-        /* THE TWO SPELLINGS ARE TWO DIFFERENT MECHANISMS, and only one of
-         * them is a path. `<store-name>` names a library STORE, whose scan
-         * is [LIB]'s row; treating it as a filename would be a silently
-         * wrong search that reports "no readable file" for a reference that
-         * was never meant to be one. It is refused as REAL AND NOT IN THIS
-         * BUILD — the same tier the head grammar gives a wave-2 keyword,
-         * and for the same reason (DECIDED (1)).
-         *
-         * TRIMMED to fit `pcrec_error.msg`'s 256-byte cap under a long
-         * `TMPDIR` (macOS default ~49 bytes): the explanatory clauses
-         * ("the spelling is real, not a typo", "The \"path\" form resolves
-         * today") are not part of what a caller needs to ACT — the store
-         * name and the two contract needles ("NOT IN THIS BUILD", "[LIB]")
-         * are. */
-        if (rl >= 2 && ref[0] == '<')
-            return rxt_fail(&p, RXTD_VALUE_SHAPE, r->line,
-                            "'lib %s' is a STORE reference: NOT IN THIS "
-                            "BUILD (see [LIB]); use a \"path\" instead", ref);
-        /* a quoted path-ref keeps its quotes in `value` (AS WRITTEN); the
-         * reference itself is what is between them. */
-        if (rl >= 2 && ref[0] == '"' && ref[rl - 1] == '"') {
-            char *unq = pcrec_arena_alloc(&src->arena, rl - 1);
-            memcpy(unq, ref + 1, rl - 2);
-            unq[rl - 2] = 0;
-            ref = unq;
-        }
-        if (!lib_find(&src->arena, own, libdirs, nlib, ref))
-            return rxt_fail(&p, RXTD_VALUE_SHAPE, r->line,
-                            "'lib %s' names no readable file; searched %s",
-                            r->value, chain);
-    }
-
-    /* (1b) [DD-13b.W1.3] THE DEFINITION CLOSURE. Built ONCE per source and
-     * shared by every target, because it is a property of the FILE. It runs
-     * AFTER the existence loop above so a missing or store-shaped `lib`
-     * keeps its own diagnostic — the closure walk skips exactly those two
-     * cases, which is why they are refused before it rather than inside it.
+    /* (1) [DD-13b.W1.3] THE DEFINITION CLOSURE. Built ONCE per source and
+     * shared by every target, because it is a property of the FILE. Every
+     * `lib` line it reaches must name a file that can be read, this file's
+     * and a library's alike.
      *
      * NEVER NULL. A file with no named block anywhere in its closure gets an
      * EMPTY set rather than a NULL one, so the composer has one thing to
@@ -5126,7 +5100,7 @@ static int resolve_in(RxtSource *src, const char *const *libdirs, size_t nlib,
          * are read for a build, code or no code (inline_c.md §5.5). */
         RxtReach *reach = reach_root(src);
         RxtClosure cl = { .p = &p, .root = src, .dirs = libdirs, .ndirs = nlib,
-                          .reach = reach, .frags = src->frags };
+                          .chain = chain, .reach = reach, .frags = src->frags };
         closure_read(&cl, src->real, src->sha256);
         if (closure_walk(&cl, src, src->path) != 0) return -1;
         if (reach->n)
