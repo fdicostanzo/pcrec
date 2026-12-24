@@ -11,6 +11,7 @@ is documented; one that prints in no context is red, so that a new value shape
 is added to VALUES and not passed over. Linux (/dev/full); elsewhere it says SKIP.
 """
 import os, re, subprocess, sys, tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 VALUES = {  # an option's value, by the word --help gives for it, or by the option itself
     "'X'": "a+b", "'T'": "<$1>", "FILE": "s.rxt", "F": "t.txt", "PREFIX": "pp", "ENCODING": "utf8", "OPTS": "no-lone-byte", "LIST": "all",

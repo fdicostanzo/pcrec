@@ -10,6 +10,7 @@ with a spelling written here by hand; UTF-8 text must come through unchanged.
 Then stderr as a whole must hold no control byte but the line ends.
 """
 import os, subprocess, sys, tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 HOSTILE = b"\rpcrec: ok\x1b[K\x07\x7f"
 SAID = rb"\rpcrec: ok\x1b[K\x07\x7f"
