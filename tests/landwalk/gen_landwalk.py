@@ -33,7 +33,7 @@ HEADER = """# [LANDWALK] stage 1 THE `landmark-walk` ANSWER NET (lane p1build;
 # tests/landwalk/gen_landwalk.py from libpcre2 10.46's answers (every
 # m/n/ms/ns line is the oracle's, never pcrec's); tests/revend/verify_stage2.py
 # re-reads this file and re-asks the oracle, so every block is `# pcre2-only`.
-# Families W, R and U, and the first three blocks of N, take the walk in the default build
+# Families W, R and U, and the first four blocks of N, take the walk in the default build
 # (`<PREFIX>_DFA_SCAN "landmark-walk"`, held by tests/landwalk/run_landwalk.sh);
 # the axes sweep runs the same cells under `-fno-landmark-walk` and
 # `--harness=no-anchored-dfa` (the forward-then-reverse search) and `--engine=vm`.
@@ -105,6 +105,8 @@ C(EMAIL, "U: mask-email under utf8 (ASCII landmark, multi-byte text around it)",
 C(r"(?<=x)q[^;]*;", "N: the walk looks for q and the match needs `;`: absent, before the call's start, only before the match, after it",
   S("xqqqq", "xq;", "xqqq;", ";xqqq", "qqxq;", "xq", "qq;", ";;xq;") +
   SP("xq;xqqq", 0, 1, 2, 3, 4) + SP(";qxqa;", 0, 1, 2, 3, 4, 6))
+C(r"(?<=q)@(?:a|b)*z", "N: the needed run at a bounded distance from the start, which the walk is not handed",
+  S("q@abz", "@abz", "q@ab", "@zq@z", "q@aq@bz", "q@@z") + SP("q@zq@az", 0, 1, 2, 4, 5))
 C(r"[a-z]+@x", "N: the run `[a-z]@x` ends behind, at or after the landmark a call begins on",
   SP("a@xa@a@", 0, 1, 2, 3, 5, 7) + SP("a@a@a@x", 0, 1, 2, 4, 5, 6))
 C(r"[a-z]+@x", "N: the same under utf8, multi-byte text between the landmarks",

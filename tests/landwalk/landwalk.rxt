@@ -3,7 +3,7 @@
 # tests/landwalk/gen_landwalk.py from libpcre2 10.46's answers (every
 # m/n/ms/ns line is the oracle's, never pcrec's); tests/revend/verify_stage2.py
 # re-reads this file and re-asks the oracle, so every block is `# pcre2-only`.
-# Families W, R and U, and the first three blocks of N, take the walk in the default build
+# Families W, R and U, and the first four blocks of N, take the walk in the default build
 # (`<PREFIX>_DFA_SCAN "landmark-walk"`, held by tests/landwalk/run_landwalk.sh);
 # the axes sweep runs the same cells under `-fno-landmark-walk` and
 # `--harness=no-anchored-dfa` (the forward-then-reverse search) and `--engine=vm`.
@@ -315,6 +315,22 @@ ms 2 ";qxqa;" 3 6
 ms 3 ";qxqa;" 3 6
 ns 4 ";qxqa;"
 ns 6 ";qxqa;"
+
+# N: the needed run at a bounded distance from the start, which the walk is not handed
+# pcre2-only
+pattern (?<=q)@(?:a|b)*z
+features all
+m "q@abz" 1 5
+n "@abz"
+n "q@ab"
+m "@zq@z" 3 5
+m "q@aq@bz" 4 7
+n "q@@z"
+m "q@zq@az" 1 3
+ms 1 "q@zq@az" 1 3
+ms 2 "q@zq@az" 4 7
+ms 4 "q@zq@az" 4 7
+ns 5 "q@zq@az"
 
 # N: the run `[a-z]@x` ends behind, at or after the landmark a call begins on
 # pcre2-only

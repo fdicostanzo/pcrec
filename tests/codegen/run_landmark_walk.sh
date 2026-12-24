@@ -63,7 +63,8 @@ while IFS='|' read -r enc scan row pat; do
         # [K249] the walk's search proves its landmark's own byte and nothing
         # else, so the pre-check is declined only where that byte is the needed
         # one (tuning.md §2.29); ROW's `admitted/VALUE` states which, by hand.
-        # Where it is kept it stands inside the walk, ahead of the second
+        # Where it is kept (`(?<=q)@(?:a|b)*z`: its bound is finite, so the handoff
+        # row would take it but for the walk) it stands inside the walk, ahead of the second
         # landmark's search, and hands no start over.
         want="${row#admitted/}"
         why="$(sed -n 's/^#define RX_REQ_WHY "\(.*\)"$/\1/p' "$a")"
@@ -91,6 +92,7 @@ b|landmark-walk|admitted/dominated|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,
 u|landmark-walk|admitted/emitted|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
 b|landmark-walk|admitted/emitted|[a-z]+@x
 b|landmark-walk|admitted/emitted|a+b
+b|landmark-walk|admitted/emitted|(?<=q)@(?:a|b)*z
 b|landmark-walk|admitted/emitted|[0-9]*aa[bc]
 b|landmark-walk|admitted/dominated|[a-z]+@(?:[a-z]+@)*[a-z]+
 b|landmark-walk|admitted/emitted|\b[a-z]+@x\b

@@ -39,13 +39,15 @@ COST = [
     (K199, "byte", b"key=ab ", b"", 1.01, "quadratic"),
     # `z` is in the run, but outside the 8 positions the pre-check compares
     (TESTED, "utf8", b"key=ab bcdefghijklmnopqrs ", b"", 1.01, "quadratic"),
-    (r"(?m)^ab*c", "byte", b"ab\n", b"", 1.01, "more"),
     (r"foo\d*,", "byte", b"foo12 ", b"", 1.01, "more"),
     (r"(?:alpha|alps|alp)x", "utf8", b"alpha ", b"", 1.01, "more"),
     # tested by an older row today; PAIR and SPAN (look_locate.md) would drop
     # them without this one
     (r"(?i:t)e +y", "byte", b"te ", b"", 1.01, "same"),
     (r"(?<=id=)[a-z ]*,", "byte", b"id=on ", b"", 1.01, "same"),
+    # the scan proves nothing here for every call (tuning.md §2.29), so the plain
+    # pre-check stays under the switch
+    (r"(?m)^ab*c", "byte", b"ab\n", b"", 1.01, "same"),
     (r"foo\d*,", "byte", b"foo12, ", b"", 4.0, "price"),
     (r"foo\d*,", "byte", b"aaaaaaaa", b",", 2.01, "price"),
 ]
@@ -55,7 +57,7 @@ TEXT = [
     (r"foo\d*,", "byte", OFF, "dominated", "none", {",": 0, "f": 1}, None),
     (r"foo\d*,", "byte", OFF + "," + G1, "emitted", "0", {}, None),
     (r"(?<=key=)[a-z ]*,", "byte", "", "emitted", "none", {",": 1}, None),
-    (r"(?<=key=)[a-z ]*,", "byte", OFF, "dominated", "none", {",": 0}, None),
+    (r"(?<=key=)[a-z ]*,", "byte", OFF, "emitted", "none", {",": 1}, None),
     (r"(?<=ab|b)a", "byte", "", "emitted", "none", {"a": 1}, None),
     (r"(?<=ab|b)a", "byte", OFF + "," + G1, "emitted", "0", {}, None),
     (r"(?<=ab|b)a", "byte", G1, "emitted", "0", {}, None),
