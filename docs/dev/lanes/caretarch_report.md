@@ -31,6 +31,8 @@
 | `\G` mixes, every text up to 6 bytes over 4 letters | 0 different on 10 patterns |
 | doc lints: plan-lint, spec-history, doc-lint, claudemd-size | all pass |
 
+The first two rows ran before `two.py` set the split patterns apart, so they include the 31 of them; a re-run today counts those under `--class split`.
+
 Not checked: no timing (every number is an instruction count); utf8 for patterns without a start anchor; `make test` on the trial copy;
 that RM-1 to RM-3 move no byte (argued, not built). The answer comparison is against today's artifact, so only the corpus run is independent.
 
