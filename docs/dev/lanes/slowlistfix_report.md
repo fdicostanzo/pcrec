@@ -2,7 +2,7 @@
 
 ## Summary
 
-SL-1 to SL-4 are done on lane/slowlist (269f663b4), then main was merged (9c26f13cc). No emitter output is meant to change; the emit sweep that would show it is owed (below).
+SL-1 to SL-4 are done on lane/slowlist (269f663b4), then main was merged (9c26f13cc). The emit sweep against b0bda5029 reads 0 movers.
 
 - SL-1: K223 has the `--list-callouts` row for one file with n code blocks again, marked OPEN with its cause (K248). The heading names the two open items: the kit's site (R-61) and K248.
 - SL-2: the template witness in tests/resource Section 1f asks for each of n numbered groups 8 times. Floor 4 steps per record and 1,500 records at n = 500; ceiling 8; x2.5 a doubling. Measured 7,446 and 15,630 steps over 1,500 and 3,000 records.
@@ -30,8 +30,10 @@ Plants, each in a scratch copy of the tree, run through the Section 1f cases tak
 - On the merged tree: test-doc-lint, test-spec-history, test-claudemd-size, test-plan-lint, sabotage anchors and `tests/ci/cloud_population.sh` green. The mech shard table conflicted and was regenerated (`make cloud-reweight KIND=mech`).
 - `summary_lint.py --drift`: docs/summary/search_kit.md drifted by memfn/docs/requests.md, which this lane did not touch.
 
-Owed: test-resource, test-core, test-registry and test-rxtsource were not run here (another lane held the box lock until the timing hold); the cloud test run covers them. `scripts/emit_sweep.py --ref b0bda5029` had not got the lock either.
+Owed: test-resource, test-core, test-registry and test-rxtsource were not run here (another lane held the box lock until the timing hold); the cloud test run covers them.
+
+`scripts/emit_sweep.py --ref b0bda5029` (the build of 269f663b4, over the merged tree's corpus) ran after all: every stream `movers=0 asymmetric=0`. It ends rc 1 on four TAG FLOOR lines, `refused-default` and `refused-vm` 577 < 670, the same on both sides, so not a difference between the two builds. Why the tally is under its pin was not looked into.
 
 ## State at handoff
 
-Branch lane/slowlist, main merged. Rulings file: R-1 applied (last entry). Cloud test, asan, ubsan and mechrows (S5298, S5299, S5300, S5301, S5302, S5303, S5114, S5121, S1763) are dispatched at the final sha with owner main. Owed to main: those verdicts and the emit sweep (log `$PCREC_TMPDIR/scratch/slowlistfix/sweep.log`; to run it again, `python3 -I scripts/emit_sweep.py --ref b0bda5029 --bin` with a build of 269f663b4).
+Branch lane/slowlist, main merged. Rulings file: R-1 applied (last entry). Cloud test, asan, ubsan and mechrows (S5298, S5299, S5300, S5301, S5302, S5303, S5114, S5121, S1763) are dispatched at the final sha with owner main. They are at 7027458fb; this report's last edit comes after it. Owed to main: those verdicts, and a look at the TAG FLOOR lines (log `$PCREC_TMPDIR/scratch/slowlistfix/sweep.log`).
