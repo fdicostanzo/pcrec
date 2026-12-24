@@ -4857,3 +4857,4 @@ never edited afterwards.
 - `reread_report.md` — study of searches that read the same text again (K195, K199, K201, K202): census, PCRE2 growth, a hand-made scan memory on emitted C; note `docs/design/search_reread.md`, scripts `reread_evidence/`.
 - `anafix_report.md` — K230 (2026-12-23, lane anafix): the analyzer's default scan is what the compiler reads, its usage text, the guide chapter on analyses (S5241).
 - `anafix2_report.md` — the fixes of review r317: K230's class (every analyzer form that ends rc 0 loads in the compiler, or usage names it) and K231, the merge's dead stack read (S5247-S5250).
+- `compmatch_report.md` — K243 (2026-12-23, lane compmatch): a split's match-here takes no end window; the check of match-here at every position (`tests/anchored/run_match_here.sh`), S5290-S5292.

@@ -22,6 +22,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"
+. "$ROOT_DIR/tests/lib/timeout_bin.sh"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 JOBS="${JOBS:-${PROCS:-$(bash "$ROOT_DIR/tests/lib/procs_default.sh")}}"
 [ -x "$PCREC" ] || { echo "FAIL: match-here: no compiler at $PCREC, run \`make\` first" >&2; exit 1; }
@@ -30,5 +31,6 @@ JOBS="${JOBS:-${PROCS:-$(bash "$ROOT_DIR/tests/lib/procs_default.sh")}}"
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/pcrec-matchhere.XXXXXX")"
 [ "${KEEP:-0}" = 1 ] || trap 'rm -rf "$WORKDIR"' EXIT
 export CC PCRE2_AVAILABLE PCRE2_CFLAGS PCRE2_LIBS
-python3 "$SCRIPT_DIR/match_here.py" "$PCREC" "$ROOT_DIR" "$WORKDIR" --jobs "$JOBS" \
+# [K37] the wall bound; each compile and each run has its own inside.
+"$TIMEOUT_BIN" 3600 python3 "$SCRIPT_DIR/match_here.py" "$PCREC" "$ROOT_DIR" "$WORKDIR" --jobs "$JOBS" \
     --every "${EVERY:-1}" ${ONLY:+--only "$ONLY"}

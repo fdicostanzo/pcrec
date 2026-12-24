@@ -131,11 +131,13 @@ REPRO: `-e utf8 --features=all`, `(?:\p{L}{1,50} ){3}`: compiles at `--tune=min-
 CLASS: K59's (fixed 2026-09-17 by one more rung of the retry ladder): a position's cell makes the artifact smaller, and no retry tries that cell before the compile is refused. A rung per cell is the wrong grain; ask it of every cell of the dial's table.
 **Fix shape (class level):** a compile about to be refused for size is tried once more with the smallest position's cells, for every cell at once. docs/design/wide_class_design.md section 8 proposes such a return for its own form; the general one is to be weighed first. `make test-axes` did not see it: its corpus holds no such pattern (say so when the check is widened).
 
-## K243 — OPEN (found by review r329 F1, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER: `<prefix>_match` on some split artifacts reports a match that starts further on
+## K243 — FIXED 2026-12-23 (lane compmatch; found by review r329 F1, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER: `<prefix>_match` on some split artifacts reports a match that starts further on
 
 REPRO: `(?:^|b)a$`, default options, subject `xxxxxba\n`: `rx_match` at positions 0 to 4 returns 2; only position 5 matches (libpcre2 anchored there: no match). Also `^a$|ba$`, `(?:^|b)a\z`. `rx_search` is right. The published 0.1.0, 0.1.1 and 0.2.0 betas answer right.
 CLASS: an entry pinned to a position calls a search whose prologue MOVES the start (here to the end window, when every arm ends at the end of the text and has a bounded length) and does not test where the match began: `pcrec_emit_compound_match` (src/gen/emit_compound.c). docs/spec/match_api.md section 3.2 forbids it. Ask it of every entry that answers "here" through a part or a search.
-No test saw it: 0 of the 36 corpus splits have the shape, and nothing asks match-here at every position. Lane compmatch.
+No test saw it: 0 of the 36 corpus splits have the shape, and nothing asks match-here at every position.
+
+**Fixed (lane compmatch).** The part whose answer is `_match` is one attempt at the position it is given, and the end-window clamp moved that position. The WINDOW row (`cand_window_applies`, src/gen/emit_dfa.c) now declines a one-attempt request, as it declines `\G`. No start test is emitted; `\K` takes the VM, which has no split. 216 of 1,800 generated splits lose the clamp's text (112 bytes each), 0 corpus artifacts move, and `rx_search` answers the same. Witness: `tests/anchored/run_match_here.sh` (match-here at every position against libpcre2, the corpus and the 1,800 generated artifacts; 70 of the generated ones red before the fix), sabotage S5290 to S5292. No second entry with the fault was found: the entry-by-entry list is in the lane's report.
 
 ## K242 — OPEN (found by lane caretarch, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER on ill-formed UTF-8: `(?m)^` can report a match that begins inside a character
 
