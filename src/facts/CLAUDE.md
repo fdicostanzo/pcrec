@@ -31,7 +31,7 @@ ONE organized record of what a pattern HAS (kind mask, nullability, necessary by
 - facts_derive.h — facts-private derivation declarations (`RbSet`, `RbRun`, `rb_has`).
 - kinds.c — E1 kind mask `pcrec_pattern_kinds` (`PF_KIND_*` bits; `pcrec_has_call` has no bit, D77).
 - groups.c — [ENG-TDFA] U3 fact `group_offsets` (dead/fixed/tracked per group; walks `pcrec_live_arm`'s arms; E2-checked; derives `live_capture`; dark until U4; S4546-S4551).
-- widths.c — E1 root nullability `pcrec_pattern_nullable` (via `pcrec_nullable`, K69) and the [NULLABLE-ANCH] empty-path masks `pcrec_pattern_empty_masks` / fact `empty_admits` (reader: `select_engine.c` prefilter admission).
+- widths.c — E1 root nullability `pcrec_pattern_nullable` (via `pcrec_nullable`, K69), fact `nullable_before_high` (K237, the machine start gate) and the [NULLABLE-ANCH] empty-path masks `pcrec_pattern_empty_masks` / fact `empty_admits` (reader: `select_engine.c` prefilter admission).
 - startanch.c — [OPT-ANCHOR-VM] START ANCHOR `pcrec_start_anchor` (BOT/GSTART/NONE), read by both emitters (test `run_prechecks.sh` §1).
 - startset.c — [START-SET] START SET `pcrec_start_set` (superset, lowered tree; D148, `docs/design/startset.md`; `tests/startset/`).
 - endwin.c — [OPT-ENDWIN] END WINDOW `pcrec_end_window`, plus the split-out `end_pin` fact `pcrec_end_pin` ([OPT-REVEND] L1) (`run_prechecks.sh` §2).

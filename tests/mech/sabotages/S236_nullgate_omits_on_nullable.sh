@@ -32,11 +32,15 @@
 # ACCEPT without consuming", while `b|c` compiles unchanged — the invariant
 # discriminates on exactly the property the predicate is about, rather than
 # firing on everything.
+# [K237] (lane utfmemchr, 2026-12-23): the machine's gate node has its own
+# predicate, `pcrec_startgate_node_needed` over the `nullable_before_high`
+# fact, so the plant and the walk it meets (`pcrec_nullable_before_high` over
+# `Ast`) moved there. The offset-0 rule's predicate is S367's.
 SAB_ID="S236-nullgate-omits-on-nullable"
 SAB_FILE="src/core/internal.h"
 SAB_SUITES="startbnd harness"
 SAB_HARNESS_TARGET="tests/utf8/axis11_startpos_boundary.rxt"
-SAB_DESC="pcrec_startgate_needed always answers 'the gate is not needed', so [K50-NULLGATE] omits the character-boundary gate on NULLABLE patterns too — the narrowing's unsafe direction, which re-opens K50 for the family its own witness belongs to"
+SAB_DESC="pcrec_startgate_node_needed always answers 'the gate is not needed', so [K50-NULLGATE] omits the character-boundary gate on NULLABLE patterns too — the narrowing's unsafe direction, which re-opens K50 for the family its own witness belongs to"
 SAB_DOC_FIGURE="docs/dev/known_issues.md K50; docs/dev/lanes/k50bnd_report.md 10.2 and 10.6"
 SAB_COUNT=1
 # REACH: can the compiler still build a machine for a nullable pattern under an
@@ -45,7 +49,7 @@ SAB_COUNT=1
 # reachable and it must score UNREACHED rather than go on certifying.
 SAB_REACH='"$PCREC" -p rx -e utf8 --features assertions -o - --pattern "\\B" | grep -o "STARTPOS_GUARD" | head -1'
 SAB_REACH_EXPECT='STARTPOS_GUARD'
-SAB_BEFORE='    return pcrec_fact_nullable(cx);'
+SAB_BEFORE='    return pcrec_fact_nullable_before_high(cx);'
 SAB_AFTER='    (void)cx; return false;   /* SABOTAGE S236 */'
 # [PATFACTS] step 3.2 (lane pf32, 2026-09-27) RE-AIMED, INTENT RE-VERIFIED:
 # `pcrec_startgate_needed` reads the E1 `nullable` fact through its
