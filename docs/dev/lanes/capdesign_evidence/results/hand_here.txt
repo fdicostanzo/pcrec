@@ -1,0 +1,3 @@
+foo(bar) bytes VM 4304 DFA 2175 direct 1698; hit VM 74 DFA 165 direct 70 (same); late-miss VM 65 DFA 147 direct 58 (same); miss VM 56 DFA 90 direct 56 (same)
+(cat)xcat bytes VM 4351 DFA 2068 direct 1700; hit VM 72 DFA 180 direct 69 (same); late-miss VM 62 DFA 162 direct 58 (same); miss VM 55 DFA 84 direct 56 (same)
+(a|b)[0-9]c bytes VM 5337 DFA 1966 direct 1774; hit VM 80 DFA 128 direct 75 (same); late-miss VM 69 DFA 110 direct 64 (same); miss VM 57 DFA 84 direct 58 (same)

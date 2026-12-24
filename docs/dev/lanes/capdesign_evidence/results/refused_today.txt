@@ -1,0 +1,8 @@
+(ab)c&[a-c]+             today REFUSED; trial: 21845 texts, 1580 matches, 0 differ []
+(a+)b&a*b                today REFUSED; trial: 3280 texts, 1684 matches, 0 differ []
+(a+)&aa                  today REFUSED; trial: 255 texts, 168 matches, 0 differ []
+x(a)&..                  today REFUSED; trial: 3280 texts, 1684 matches, 0 differ []
+(a*b)&~aab               today REFUSED; trial: 255 texts, 247 matches, 0 differ []
+a(b+)c&.{4}              today REFUSED; trial: 3280 texts, 142 matches, 0 differ []
+(a)[ab]*(b)&~(?:ab)*     today REFUSED; trial: 255 texts, 185 matches, 0 differ []
+texts 32450 differences 0

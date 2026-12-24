@@ -1,0 +1,29 @@
+pattern	b_engine	b_lang	b_s	b_bytes	t_engine	t_why	t_s	t_bytes
+[ab]*a[ab]{2}(c)	vm	"exact"	0.00	5244	dfa	-	0.01	3094
+[ab]*a[ab]{4}(c)	vm	"exact"	0.01	5564	dfa	-	0.01	3702
+[ab]*a[ab]{6}(c)	vm	"exact"	0.01	6812	dfa	-	0.01	6102
+[ab]*a[ab]{8}(c)	vm	"exact"	0.01	11420	dfa	-	0.01	15318
+[ab]*a[ab]{10}(c)	vm	"exact"	0.01	29885	dfa	-	0.02	52215
+[ab]*a[ab]{12}(c)	vm	"exact"	0.03	103613	dfa	-	0.03	101127
+x([a-z]{20})y	vm	"count-collapsed"	0.02	8713	vm	"dfa overflowed: >32000 states at pattern offset 0	0.02	8729
+x([a-z]{1,20})y	vm	"count-collapsed"	0.02	4692	vm	"dfa overflowed: >32000 states at pattern offset 0	0.02	4708
+([a-z]{1,20})@	vm	"exact"	0.01	8039	dfa	-	0.01	3042
+"([^"]{0,20})"	vm	"exact"	0.00	8794	dfa	-	0.00	3817
+x([a-z]{100})y	vm	"count-collapsed"	0.02	8709	vm	"dfa overflowed: >32000 states at pattern offset 0	0.02	8725
+x([a-z]{1,100})y	vm	"count-collapsed"	0.02	4693	vm	"dfa overflowed: >32000 states at pattern offset 0	0.02	4709
+([a-z]{1,100})@	vm	"exact"	0.01	8043	dfa	-	0.01	3747
+"([^"]{0,100})"	vm	"exact"	0.00	8823	dfa	-	0.01	3818
+x([a-z]{500})y	vm	"count-collapsed"	0.02	8848	vm	"dfa overflowed: >32000 states at pattern offset 0	0.02	8864
+x([a-z]{1,500})y	vm	"count-collapsed"	0.02	4693	vm	"dfa overflowed: >32000 states at pattern offset 0	0.02	4709
+([a-z]{1,500})@	vm	"exact"	0.01	8208	dfa	-	0.01	7385
+"([^"]{0,500})"	vm	"exact"	0.01	8898	dfa	-	0.01	3834
+x([a-z]{2000})y	vm	"count-collapsed"	0.02	8849	vm	"dfa overflowed: >32000 states at pattern offset 0	0.02	8865
+x([a-z]{1,2000})y	vm	"count-collapsed"	0.02	4694	vm	"dfa overflowed: >32000 states at pattern offset 0	0.02	4710
+([a-z]{1,2000})@	vm	"exact"	0.05	8340	dfa	-	0.05	40173
+"([^"]{0,2000})"	vm	"exact"	0.01	8899	dfa	-	0.01	3835
+(\w{1,64})@example\.com	vm	"exact"	0.01	12944	dfa	-	0.02	8848
+^(\d{1,3}(?:\.\d{1,3}){3})$	vm	"exact"	0.00	5682	dfa	-	0.00	2970
+([a-z0-9]{2,30}\.){1,8}com	vm	"exact"	0.01	22637	vm	"capture group at pattern offset 0"	0.01	22637
+(?:foo|bar).{0,40}(baz)	vm	"count-collapsed"	0.03	6774	vm	"dfa overflowed: >32000 states at pattern offset 0	0.03	6790
+(error|warn).{0,80}timeout$	vm	"count-collapsed"	0.06	5418	vm	"capture group at pattern offset 0"	0.06	5418
+key=([0-9a-f]{32})\b	vm	"exact"	0.01	11505	dfa	-	0.01	4797

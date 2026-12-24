@@ -1,0 +1,73 @@
+diff -ru src/core/compile.c trial/src/core/compile.c
+--- src/core/compile.c	2026-12-24 11:10:20.334414822 -0500
++++ trial/src/core/compile.c	2026-12-24 11:11:58.905441278 -0500
+@@ -2667,6 +2667,7 @@
+     return pcrec_fact_never_matches((Ctx *)cx) == PF_NEVER_MACHINE;
+ }
+ static bool irr_dead(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_DEAD; }
++static bool irr_fixed(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_FIXED; }
+ static bool irr_none(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_NONE; }
+ #define IR_REFUSAL(ENGINE, CAUSE, ACTION)                                    \
+     "--emit-ir lists a VM program; this pattern compiles to the " ENGINE     \
+@@ -2687,6 +2688,7 @@
+                              "UNSET (every group is under a zero-count repeat "
+                              "or in a DEFINE group; calls set none)",
+                              "Pass --engine=vm") },
++    { irr_fixed,  IR_REFUSAL("DFA engine", "every group is a fixed offset", "Pass --engine=vm") },
+     { irr_none,   IR_REFUSAL("DFA engine",
+                              "it promises no capture slots and nothing in it "
+                              "needs the VM", "Pass --engine=vm") },
+diff -ru src/core/internal.h trial/src/core/internal.h
+--- src/core/internal.h	2026-12-24 11:10:20.337414871 -0500
++++ trial/src/core/internal.h	2026-12-24 11:11:58.902005359 -0500
+@@ -4048,6 +4048,7 @@
+ enum {
+     CAPV_UNWRITTEN, /* the row has not recorded a verdict: a reader refuses it */
+     CAPV_NONE,   /* the artifact promises no capture slots (no groups, or --no-captures) */
++    CAPV_FIXED,  /* TRIAL: every group dead or a fixed offset */
+     CAPV_DEAD,   /* it promises slots and none can ever be set: the DFA can report them */
+     CAPV_LIVE    /* a slot can be set: the row excludes the DFA ("capture group") */
+ };
+diff -ru src/gen/emit_dfa.c trial/src/gen/emit_dfa.c
+--- src/gen/emit_dfa.c	2026-12-24 11:10:20.347415032 -0500
++++ trial/src/gen/emit_dfa.c	2026-12-24 11:11:58.907005439 -0500
+@@ -2167,6 +2167,23 @@
+     const char *in = guarded ? "    " : "";   /* the loop's extra indent */
+     GenNames gn;
+     pcrec_gen_names(cx, &gn);
++    if (cx->job->fit.caps_verdict == CAPV_FIXED &&
++        pcrec_fact_never_matches(cx) != PF_NEVER_MACHINE) {
++        const GroupOffsets *go = pcrec_fact_group_offsets(cx);
++        if (guarded) pcrec_sb_printf(c, "%sif (%s) {\n", ind, s->spans);
++        for (int n = 1; n <= go->ngroups; n++)
++            for (int j = 0; j < 2; j++) {
++                const PfGoBound *b = j ? &go->g[n].end : &go->g[n].start;
++                if (go->g[n].value == PF_GV_DEAD)
++                    pcrec_sb_printf(c, "%s%s%s[%d][%d] = PCREC_UNSET;\n", ind, in, s->spans, n, j);
++                else
++                    pcrec_sb_printf(c, "%s%s%s[%d][%d] = (ptrdiff_t)%s %c %lld;\n", ind, in, s->spans, n, j,
++                        b->anchor == PF_GO_AT_MATCH_START ? s->start : s->end,
++                        b->anchor == PF_GO_AT_MATCH_START ? '+' : '-', b->k);
++            }
++        if (guarded) pcrec_sb_printf(c, "%s}\n", ind);
++        return;
++    }
+     if (guarded)
+         pcrec_sb_printf(c, "%sif (%s)\n", ind, s->spans);
+     pcrec_sb_printf(c, "%s%sfor (int rx_g = 1; rx_g < %s_NCAPS; rx_g++) {\n",
+diff -ru src/opt/select_engine.c trial/src/opt/select_engine.c
+--- src/opt/select_engine.c	2026-12-24 11:10:20.356415177 -0500
++++ trial/src/opt/select_engine.c	2026-12-24 11:11:58.904158628 -0500
+@@ -149,6 +149,12 @@
+         cx->caps_verdict = CAPV_DEAD;
+         return ENGM_DFA | ENGM_VM;
+     }
++    {   const GroupOffsets *go = pcrec_fact_group_offsets(cx);
++        bool all = true;
++        for (int n = 1; n <= go->ngroups; n++)
++            if (go->g[n].value == PF_GV_TRACKED) all = false;
++        if (all) { cx->caps_verdict = CAPV_FIXED; return ENGM_DFA | ENGM_VM; }
++    }
+     cx->caps_verdict = CAPV_LIVE;
+     *why_pos = cx->first_cap_pos;
+     *why = "capture group";
