@@ -43,8 +43,12 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
         vsnprintf(cx->err->msg, sizeof(cx->err->msg), fmt, ap);
         va_end(ap);
         /* [K79] a diagnostic that names an emitted identifier names it at
-         * the caller's prefix, never the placeholder. */
-        if (cx->user_prefix)
+         * the caller's prefix, never the placeholder. Only a broken invariant
+         * names one, and its arguments are the compiler's own text. A refusal
+         * is left as written: its arguments are the caller's (a path, a name),
+         * and may hold the placeholder's bytes (K240). A refusal that comes to
+         * name an emitted identifier renders that argument itself. */
+        if (cx->user_prefix && cx->failed_internal)
             pcrec_render_prefix_msg(cx->err->msg, sizeof(cx->err->msg),
                                     cx->user_prefix);
         cx->err->pos = pos;

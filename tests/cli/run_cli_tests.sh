@@ -2977,6 +2977,23 @@ nk_deep="${nk}/$(printf '%0120d' 0)/$(printf '%0120d' 0)"
 mkdir -p "${nk_deep}"; ln -s loop "${nk_deep}/loop"
 assert_eq "K234 the reason is there after a long path" "1:...${nk_deep: -123}/loop: ${nk_loop}" "$(nk_ask x -o - "${nk_deep}/loop")"
 
+# ---------------------------------------------------------------------------
+# K240 a refusal gives the caller's own text as it is, the bytes that stand for
+# the prefix inside the compiler (0x01, then q or Q) included: a path of a file
+# the pattern came from, and a name in the pattern.
+# ---------------------------------------------------------------------------
+ph="${WORKDIR}/no"$'\001'"q"$'\001'"Q"
+mkdir -p "${ph}"
+printf 'pattern b+\nname dd\nexport zz\n' > "${ph}/dd.rxt"
+printf 'lib "dd.rxt"\n\ntarget t = one\n\npattern x(?&dd)y\nname one\nfeatures all\n' > "${ph}/e.rxt"
+ph_says() {   # NEEDLE ARG... : "as written" when the refusal holds NEEDLE, else the refusal
+    local want="$1" out; shift
+    if out="$("${PCREC}" "$@" -o - 2>&1 >/dev/null)"; then echo "not refused"; return; fi
+    case "$out" in *"$want"*) echo "as written" ;; *) printf '%s\n' "$out" | cat -v ;; esac
+}
+assert_eq "K240 a path in a compile's refusal" "as written" "$(ph_says "capture group for (${ph}/dd.rxt:1)" -p myfn "${ph}/e.rxt")"
+assert_eq "K240 ... and with the default prefix" "as written" "$(ph_says "capture group for (${ph}/dd.rxt:1)" "${ph}/e.rxt")"
+
 echo "cases failed: $total_fail"
 
 if [ $((total_pass + total_fail)) -eq 0 ]; then

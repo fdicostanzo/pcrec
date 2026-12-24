@@ -5653,8 +5653,8 @@ struct Ctx {
     PcrecXSet            xdeny;
     /* [K79] the CALLER's `-p` prefix. `opt->prefix` is the placeholder
      * (PCREC_PREFIX_PLACEHOLDER) on every emitting compile; this is what
-     * `pcrec_sb_render_prefix` and `pcrec_ctx_fail`'s message render put
-     * back. The default options' prefix on the describe route
+     * `pcrec_sb_render_prefix` and `pcrec_ctx_fail`'s render of an internal
+     * error put back. The default options' prefix on the describe route
      * (`pcrec_count_groups`), which renders nothing. */
     const char          *user_prefix;
     /* [EMIT-ENTRIES] the driver-tier emission input (PcrecEmitIn above), or
