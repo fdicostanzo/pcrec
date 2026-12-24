@@ -569,7 +569,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-15 manager (owner "negspan-design: let's start kit on spans. Write it up and I'll start kit to take it on"; generalisation agreed in discussion)
   status (2026-12-15): kit request R-54 filed (memfn/docs/requests.md); pcrec half not started
   next: pcrec half per D211 = the STAY set once per eligible state, the kit's per-state skip-or-step verdict via `mf_ask` (192 rule to the kit; `pick_skip_states` keeps eligibility, order, the 4 cap), RM-5 before the delegation; fail-fast census of run lengths per consumer (= [FLIP-LOSSES] C-E1)
-  refs: R-54, R-53 (composed, k=1); [FLIP-LOSSES] (E) first consumer; instances [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN]; lossread_report.md C4; D146/D157/D186/D210
+  refs: R-54, R-53 (composed, k=1); [FLIP-LOSSES] (E) first consumer; instances [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN]; lossread_report.md C4; D231 (the owner's `(?<=x)q[^;]*;`: 7 instructions a byte today); D146/D157/D186/D210
   ruling: owner 2026-12-15 `flip-recovery-bar` applies: a losing regime is discussed with the owner before the condition narrows
 - [SUBSET-WIDE] STATE:started — subset construction make_state grows n^1.7 on wide literal alternations
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
@@ -3118,6 +3118,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: PARKED (owner 2026-12-07: "save all this lookaround optimization information and then park these items"); trigger: a measured need, or the owner's word
   refs: [CHECKERS] U3; [LB-START]; [LAZY-TAIL-TRIM] (the same rule for atomic groups: build as one)
   The fact, for the design step to test (counterexamples first): a lookahead asks only whether its body can match HERE, so at the END of a lookahead body a quantifier `X{n,m}` may be cut to `X{n}` (`X+` -> `X`, `X*` -> nothing), positive and negative alike; conditions to check: no capture inside the lookahead (a capture set inside a positive lookahead is observable), no backreference to it, and the cut piece is the body's last element. A rewrite row in the existing simplification table, not a new mechanism.
+- [WORD-EDGE-AT-HIT] STATE:not-started — a Unicode word edge beside a found word is one check of one character
+  filed: 2026-12-24 manager (owner's observation, D232)
+  status (2026-12-24): not started; lane needbyte4 counts what it would gain, no build
+  next: from needbyte4's numbers: `\b` beside a known word character read as `(?<!\w)` or `(?!\w)` at the kit's found window, with an edge of 1 to 4 bytes; an architecture question first (does `cover` take a character edge?)
+  refs: D232, D172, [LOOK-LOCATE], K249; src/gen/emit_dfa.c `locate_cover_applies`
 - [LAZY-TAIL-TRIM] STATE:not-started — a lazy repeat that ends an atomic group is cut to its minimum count
   filed: 2026-12-22 owner, unscheduled: "Atomic lazy: yes but add as unscheduled item and do an investigation then on all potential applicable patterns"
   status (2026-12-22): not started. `(?>a*?)b` gets the VM and a pre-scan today, `b` a plain DFA. RUN on libpcre2, all texts of a, b, c up to 8 bytes (19,681 questions each, 0 differ): `(?>a*?)b` = `b`; `(?>a+?)b` = `ab`; `(?>a{2,5}?)b` = `aab`; `(?>(?:ab|a)*?)b` = `b`
