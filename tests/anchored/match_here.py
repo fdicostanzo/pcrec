@@ -8,15 +8,17 @@ one translation unit with match_here_drv.c, and run on short texts made from
 the pattern's own characters:
   splits   a generated pool aimed at the split compound: a start anchor in one
            arm beside an arm pinned to the end, bounded and not, `$` `\\z`
-           `\\Z`, `(?m)`, groups, `\\K`, both encodings. Always whole.
+           `\\Z`, `(?m)`, `(?<=\\n)`, `\\b`, groups, `\\K`, both encodings, and
+           a short hand list (HAND). Always whole.
   corpus   every K-th distinct corpus pattern (`--every`), both encodings.
 What each cell asks is match_here_drv.c's header. The oracle arm needs
 libpcre2 (PCRE2_CFLAGS/PCRE2_LIBS, tests/lib/resolve_pcre2.sh); without it the
 artifact's own search is the only witness, and the report says so.
 
 Floors: rows run, cells, matches, and, of the generated splits, the artifacts
-the compiler made a split and the positions with no match here but one further
-on, which is the question K243 answered wrong. Exit 1 on any difference, an
+the compiler made a split, the positions with no match here but one further on
+(the question K243 answered wrong), and the split artifacts of each form in
+split_forms, read off the emitted text. Exit 1 on any difference, an
 artifact that does not build, or a floor missed."""
 import concurrent.futures as cf, itertools, os, random, re, shlex, subprocess, sys
 
@@ -28,7 +30,9 @@ CC = os.environ.get("CC", "gcc")
 P2C = shlex.split(os.environ.get("PCRE2_CFLAGS", ""))
 P2L = shlex.split(os.environ.get("PCRE2_LIBS", ""))
 ORACLE = os.environ.get("PCRE2_AVAILABLE") == "1"
-CFLAGS = shlex.split(os.environ.get("MH_CFLAGS", "-O0 -std=gnu11 -w"))
+# The sanitizer runs' flags; everywhere else -O0, for the build time.
+GEN = os.environ.get("GENCFLAGS", "")
+CFLAGS = shlex.split(GEN) + ["-w"] if "-fsanitize" in GEN else ["-O0", "-std=gnu11", "-w"]
 BATCH = 24
 ARMS = (("byte", []), ("utf8", ["-e", "utf8"]))
 
@@ -37,8 +41,12 @@ ARMS = (("byte", []), ("utf8", ["-e", "utf8"]))
 KNOWN = {("utf8", rb"(?<!\bb)a"): "U29", ("utf8", rb"(?<=\ba)b"): "U29"}
 
 HEADS = ["^", r"\A", r"\G", "(?m:^)"]
-MIDS = ["b", "ab", "[bc]", "b?", "b{0,3}", "b+", "(b)", "\u00e9"]
+MIDS = ["b", "ab", "[bc]", "b?", "b{0,3}", "b+", "(b)", "\u00e9", r"(?<=\n)", r"\b"]
 TAILS = ["a$", r"a\z", r"a\Z", "$", r"\z", "(a)$", "a{1,2}$", "[ab]*$", "(?m:a$)"]
+# Splits the product does not make: only the start-of-text floor, no search
+# part; `\b` before the end; and a group (one that never takes part, so the split keeps the DFA).
+HAND = [r"a{0,4}\A", r"a{0,4}^", r"(?:\Aa|b\A)", r"(?:^b?a|b^)", r"(?:\Aa{0,4}|b\A)", r"\n?\Aa",
+        r"(?:^|b)a\b$", "(?:^|b)a$(z){0}", r"(?:^|b)a\z(z){0}", r"(?:\A|[bc])a{1,3}$(z){0}(y){0}"]
 
 
 def split_pool():
@@ -50,7 +58,20 @@ def split_pool():
         out += ["(?:%s|%s)%s" % (h, m, t), "%s%s%s|%s" % (h, m, t, t), "%s%s|%s%s" % (m, t, h, t)]
     for h, t in itertools.product(HEADS, TAILS):
         out.append(r"(?:%s|b)\K%s" % (h, t))
+    out += HAND
     return [p.encode() for p in dict.fromkeys(out)]
+
+
+def split_forms(body, head):
+    """The forms of a split artifact, by what its text shows: `floor-only` (no
+    search part), `seeded` (the one attempt's start state chosen by the byte
+    before), `next-byte` (its accept read by the next byte), `groups`."""
+    f = body[body.find(b"__f_byte_class["):]
+    f = f[:f.find(b"__q_byte_class[")] if b"__q_byte_class[" in f else f
+    caps = re.search(rb"\bM\d+_NCAPS\s*=?\s*(\d+)", body + head)
+    return {name for name, on in (
+        ("floor-only", b"__Q_DFA_SCAN" not in body), ("seeded", b"__f_seed_state[" in f),
+        ("next-byte", b"is_accepting_by_class" in f), ("groups", int(caps.group(1)) > 1)) if on}
 
 
 def subjects(pat, enc, count):
@@ -73,7 +94,7 @@ def subjects(pat, enc, count):
 
 def run_batch(job):
     """One translation unit. (rows, refused, outside, failures); a row is (pop,
-    enc, pattern, split, the driver's seven counts); `outside` counts the
+    enc, pattern, split_forms or None, the driver's seven counts); `outside` counts the
     artifacts that need the caller's own functions or variables."""
     pcrec, d, items = job
     os.makedirs(d)
@@ -91,7 +112,8 @@ def run_batch(job):
         if re.search(rb"\brx_callout_[a-z0-9]|\bm\d+_search\([^;{]*\brx_var \*", body):
             outside += 1
             continue
-        kept.append((pop, enc, pat, b'_COMPOUND "split"' in body))
+        kept.append((pop, enc, pat, split_forms(body, open(os.path.join(d, "m%d.h" % n), "rb").read())
+                     if b'_COMPOUND "split"' in body else None))
         # `_match_in`'s second argument is a type of the artifact's own prefix
         inc.append('#include "m%d.c"\nstatic ptrdiff_t mi%d(const rx_ctx *c) { return m%d_match_in(c, NULL); }\n' % (n, n, n))
         table.append('  { m%d_search, m%d_match, m%d_match_caps, mi%d, M%d_NCAPS, %d, %d, "%s" },\n'
@@ -130,10 +152,13 @@ def run_batch(job):
                 continue
             fails.append("%s %s %s: %s" % (k[0], k[1], k[2].decode("utf-8", "replace"), f[2]))
     if r.returncode or len(rows) != len(kept):
-        fails.append("%s: the driver exited %d after %d of %d rows (row %s)" % (
+        fails.append("%s: the driver exited %d after %d of %d rows (row %s) %s" % (
             d, r.returncode, len(rows), len(kept),
-            kept[len(rows)][2] if len(rows) < len(kept) else "-"))
+            kept[len(rows)][2] if len(rows) < len(kept) else "-", " ".join(r.stderr.split())[:600]))
     return rows, refused, outside, fails
+
+
+FORMS = ("floor-only", "seeded", "next-byte", "groups")
 
 
 def main():
@@ -167,16 +192,18 @@ def main():
         if not got:
             continue
         cells, matches, elsewhere, asked, skipped, gaveup, bad = (sum(r[4][i] for r in got) for i in range(7))
-        sp = [r for r in got if r[3]]
+        sp = [r for r in got if r[3] is not None]
+        forms = {k: sum(k in r[3] for r in sp) for k in FORMS}
         reach = sum(r[4][2] for r in sp)
         live = sum(r[4][1] > 0 for r in got)
         print("match-here %s: %d artifacts (%d with a match), %d cells, %d matches, %d with a match further on, "
-              "%d asked of libpcre2 (%d without an answer), %d gave up, %d wrong; splits: %d, %d further on"
-              % (pop, len(got), live, cells, matches, elsewhere, asked, skipped, gaveup, bad, len(sp), reach))
+              "%d asked of libpcre2 (%d without an answer), %d gave up, %d wrong; splits: %d, %d further on (%s)"
+              % (pop, len(got), live, cells, matches, elsewhere, asked, skipped, gaveup, bad, len(sp), reach,
+                 ", ".join("%s %d" % x for x in forms.items())))
         want = FLOORS[pop]
         have = dict(artifacts=len(got) * (every if pop == "corpus" else 1), live=live * (every if pop == "corpus" else 1),
                     splits=len(sp), reach=reach, asked=asked / max(cells, 1) if ORACLE else 1,
-                    settled=1 - gaveup / max(cells, 1))
+                    settled=1 - gaveup / max(cells, 1), **forms)
         low += ["%s: %s is %s, below its floor %s" % (pop, k, have[k], v) for k, v in want.items() if have[k] < v]
     for m in low:
         print("FAIL: match-here: " + m)
@@ -188,10 +215,12 @@ def main():
 
 # `asked` is the share of cells libpcre2 answered. The corpus counts are for
 # the whole corpus: a sample is scaled up by `--every`.
-# Measured 2026-12-23: splits 1800, 1800, 882, 76757 and 0.86; corpus 11724
+# Measured 2026-12-24: splits 2262, 2256, 1158, 103725+ and 0.86, floor-only 12,
+# seeded 168, next-byte 170, groups 6 (HAND makes the first and last). Corpus 11724
 # artifacts, 7021 with a match, 0.84. `settled` is the share that did not give
 # up (0.998 on the corpus: recursion with no way out).
-FLOORS = {"splits": dict(artifacts=1750, live=1750, splits=850, reach=70000, asked=0.8, settled=1),
+FLOORS = {"splits": dict(artifacts=2200, live=2200, splits=1100, reach=95000, asked=0.8, settled=1,
+                         **{"floor-only": 12, "seeded": 160, "next-byte": 160, "groups": 6}),
           "corpus": dict(artifacts=11000, live=6500, asked=0.8, settled=0.995)}
 
 if __name__ == "__main__":

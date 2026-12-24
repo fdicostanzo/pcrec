@@ -12,10 +12,16 @@
 # text's end at a bounded length. match_here.py has the populations,
 # match_here_drv.c the questions.
 #
-# MEASURED on the unfixed compiler: 70 of the 1,800 generated artifacts wrong
-# (1,601 cells), the corpus 0: only the generated splits have the shape.
-# Env: PCREC, CC, JOBS (default PROCS, else procs_default.sh), EVERY (each
-# K-th corpus pattern, default 1), ONLY=splits|corpus, KEEP=1.
+# MEASURED on the unfixed compiler: 70 of the 1,800 artifacts the pool then
+# had were wrong (1,601 cells), the corpus 0: only the generated splits have
+# the shape. So `make test` runs the splits whole and every 10th corpus
+# pattern. THE WHOLE CORPUS, by hand (about 2 minutes at 3 jobs):
+#     EVERY=1 bash tests/anchored/run_match_here.sh
+# Under a sanitizer (GENCFLAGS holds -fsanitize) the splits alone run, built
+# with those flags: run_anchored_diff.sh carries the corpus there.
+# Env: PCREC, CC, GENCFLAGS (read for a sanitizer only), JOBS (default PROCS,
+# else procs_default.sh), EVERY (each K-th corpus pattern, default 10),
+# ONLY=splits|corpus, KEEP=1.
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,7 +36,8 @@ JOBS="${JOBS:-${PROCS:-$(bash "$ROOT_DIR/tests/lib/procs_default.sh")}}"
     echo "SKIP: match-here against libpcre2: libpcre2-8 is not available; the artifact's own search is asked instead"
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/pcrec-matchhere.XXXXXX")"
 [ "${KEEP:-0}" = 1 ] || trap 'rm -rf "$WORKDIR"' EXIT
-export CC PCRE2_AVAILABLE PCRE2_CFLAGS PCRE2_LIBS
+case "${GENCFLAGS:-}" in *-fsanitize*) ONLY="${ONLY:-splits}" ;; esac
+export CC GENCFLAGS PCRE2_AVAILABLE PCRE2_CFLAGS PCRE2_LIBS
 # [K37] the wall bound; each compile and each run has its own inside.
 "$TIMEOUT_BIN" 3600 python3 "$SCRIPT_DIR/match_here.py" "$PCREC" "$ROOT_DIR" "$WORKDIR" --jobs "$JOBS" \
-    --every "${EVERY:-1}" ${ONLY:+--only "$ONLY"}
+    --every "${EVERY:-10}" ${ONLY:+--only "$ONLY"}

@@ -1021,7 +1021,13 @@ void pcrec_emit_start_zero(Ctx *cx, StrBuf *c, const char *indent,
  * SOUNDNESS is `src/facts/endwin.c`'s header: every match ends at
  * `subject_length - eps` or later and spans at most `maxw`, so none begins
  * before `subject_length - W`. Raising the scan's start to that position
- * therefore finds the same LEFTMOST match and skips no earlier one. */
+ * therefore finds the same LEFTMOST match and skips no earlier one.
+ *
+ * WHERE THE EMISSION REQUEST BOUNDS THE SEARCH TO ONE ATTEMPT at `posvar`
+ * (a split compound's part), the same sentence is a VERDICT and never a
+ * move: the position asked about lies before every match's start, so the
+ * answer is NOMATCH. Moving it would answer for another position (K243: a
+ * split's `<p>_match` reported a match further on). */
 void pcrec_emit_end_window_clamp(Ctx *cx, StrBuf *c, const char *indent,
                                  const char *posvar, const char *lenvar)
 {
@@ -1034,6 +1040,12 @@ void pcrec_emit_end_window_clamp(Ctx *cx, StrBuf *c, const char *indent,
         "%s * none can begin earlier than this. */\n",
         indent, indent, w, indent);
     pcrec_sb_cmt_close(c);
+    if (pcrec_emit_one_attempt(cx)) {
+        pcrec_sb_printf(c, "%sif (%s > %lluULL && %s < %s - %lluULL) return 0;\n",
+                        indent, lenvar, (unsigned long long)w, posvar, lenvar,
+                        (unsigned long long)w);
+        return;
+    }
     pcrec_sb_printf(c,
         "%sif (%s > %lluULL && %s < %s - %lluULL)\n"
         "%s    %s = %s - %lluULL;\n",
@@ -11848,13 +11860,11 @@ static const CandNode cand_nodes[CAND_NNODES] = {
 };
 
 /* W1: does the pattern end-anchor within a finite window? (today
- * `pcrec_emit_end_window_clamp`'s `w < 0` return) Never where the emission
- * request bounds the search to ONE attempt at `search_from`: the clamp MOVES
- * that parameter, and there, as under `\G` (src/facts/endwin.c, decline 3),
- * it names the one position asked about. A moved one answers for another
- * position (K243: a split's `<p>_match` reported a match further on). */
+ * `pcrec_emit_end_window_clamp`'s `w < 0` return) The row says THAT the
+ * window is used; the emitter says how: a search's start moves to it, a
+ * one-attempt request is answered from it. */
 static bool cand_window_applies(const CandSel *s)
-{ return !pcrec_emit_one_attempt(s->cx) && pcrec_fact_end_window(s->cx) >= 0; }
+{ return pcrec_fact_end_window(s->cx) >= 0; }
 
 /* H1: is the whole pattern's minimum width at the analysis ceiling? (today
  * the VM entry's root-minw test) */
@@ -12119,12 +12129,12 @@ static const CandRow cand_rows[] = {
     { .c = { "window", 0, cand_window_applies }, .slot = CAND_SLOT_WINDOW,
       .routes = CAND_ALL_ROUTES, .tok = "window", .map = CM_WINDOWLO, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "end-window", 1, "window", .fact_xdeny = PCREC_XKEY(END_WINDOW) } },
-      .desc = "per artifact, both engines: every alternative ends in $/\\Z/\\z outside multiline AND pcrec_cwmax is finite, so a match can only BEGIN in the last maxw+eps bytes and both search entries raise search_from to there (eps is 1 for $/\\Z's final-newline allowance, 0 for \\z); the stamp carries the bound",
+      .desc = "per artifact, both engines: every alternative ends in $/\\Z/\\z outside multiline AND pcrec_cwmax is finite, so a match can only BEGIN in the last maxw+eps bytes and both search entries raise search_from to there, and a compound part's one attempt at an earlier position answers no match (eps is 1 for $/\\Z's final-newline allowance, 0 for \\z); the stamp carries the bound",
       .u.window = { .clamp = true } },
     { .c = { "window-none", 0, cand_always }, .slot = CAND_SLOT_WINDOW,
       .routes = CAND_ALL_ROUTES, .tok = "none", .map = CM_NONE, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "end-window", 2, "none" } },
-      .desc = "always (fallback) -- the pattern is not end-anchored, its width is unbounded, it contains \\G (which reads the parameter the clamp would move), the search is a compound part's one attempt (at that parameter), the encoding has non-boundary positions, or the deny flag" },
+      .desc = "always (fallback) -- the pattern is not end-anchored, its width is unbounded, it contains \\G (which reads the parameter the clamp would move), the encoding has non-boundary positions, or the deny flag" },
 
     /* PRESENCE (`req_admits[]` until C4; `req_admit` asks it) */
     { .c = { "presence-none", 0, req_none_applies }, .slot = CAND_SLOT_PRESENCE,

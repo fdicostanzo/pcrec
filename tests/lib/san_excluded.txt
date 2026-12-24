@@ -16,7 +16,6 @@
 #   DEFER-PLAIN   compiles C with plain $CC and no $GENCFLAGS: san would reach
 #                 only the compiler axis for it, not the matcher axis; wire
 #                 it together with a GENCFLAGS pass or say why not
-tests/anchored/run_match_here.sh	DEFER-PLAIN	13,500 artifacts in -O0 batches (match_here.py); the corpus' unwrapped match-here entries ride san in run_anchored_diff.sh, a split compound's do not
 tests/axes/run_axes.sh	OWN-TIER	opt-in make test-axes / K-sweep, a multi-hour axis sweep outside make san's budget
 tests/axes/run_ksweep.sh	OWN-TIER	opt-in make test-axes / K-sweep, a multi-hour axis sweep outside make san's budget
 tests/axes/run_arm_floors.sh	OWN-TIER	opt-in make test-axes / cloud axes shard 1: an emit_sweep --arms start DIFFER-floor run over the corpus (compiler text only, runs no compiled C), outside make san's budget
