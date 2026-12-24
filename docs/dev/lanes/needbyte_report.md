@@ -98,7 +98,7 @@ handoff: the island now writes the pre-check after its range guard. All three ar
 
 ## Checks run
 
-All after R-2 and on the merge of main (7a58f0879), where nothing else is said.
+All after R-2, on the merge of main 7a58f0879. A second merge of main (6f5364d00) brought no change in src, lib or cli; `strict`, the anchors and the shard population were read again on it.
 
 - Answers against libpcre2 10.46 (`diff2.py`, artifacts under ASan and UBSan): all 117 movers, every start: 619,220 cells, 172,059 with a match, 0 differ.
 - Corpus sweep (`emit_sweep.py` against main with its abi set to 119): byte 63 and utf8 54 patterns move, by name in `movers.tsv`, the same 117 the census finds; none is a start scan. `--engine=vm`: 0. `dumps`: `--list-axes`, one row's text.
@@ -106,7 +106,7 @@ All after R-2 and on the merge of main (7a58f0879), where nothing else is said.
 - `test-codegen` as a whole, `test-registry`, `test-rxtsource`, `test-prechecks`, `test-core`, `test-memfn-reach`, `strict`: green.
 - Sabotages S5304 to S5309, S608, S693, S738, S770, S775, S5224, S5276: DETECTED.
 - Arm floors: green (`no-lone-byte` byte 29 to 27: `(?m)^a+$` and `(?m)^(?>a+)$`).
-- Recursion identity: RECID
+- Recursion identity, all four engine legs: 15 checks, 0 failed; (A) and (B) 5,419 of 5,419 identical against the self-pin.
 - Pins: rxtsource and D3 by `regen_pins.py`, one accepted loss (utf8/c-vm failed compiles 531 to 533: R-1's two patterns, which `--engine=vm` refuses by its documented message). Shard table regenerated.
 
 ## State at handoff
