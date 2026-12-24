@@ -2711,11 +2711,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: by cost; the depths form replaces the kept/fresh pair, so it is also the simpler code
   refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [COVER-WALK-QUAD]
 
-- [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
-  filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
-  status (2026-12-02): filed; today only `vlb2_gen.py` (outside `make test`) checks the shape and offset the d27 refusal cells promise in their `# tag` lines; the 7 DISPUTED cells of r146 are what that hid
-  next: design a `perr` form that pins the offset (and, where promised, a sentence substring), spec it in rxt_format.md §1.5¶6, then promote the vlb2_refuse.rxt tags
-  refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; docs/dev/lanes/vlbbuild_report.md (author finding 1); tests/lookaround/d27/vlb2_gen.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
 - [VLB-WIDTH-EDGES] STATE:not-started — one `pcrec_width_edges` step for the width path's edges, spelled three times today
   filed: 2026-12-02 manager (review r146 STRUCTURE-9, ruled PLAN)
   status (2026-12-02): filed; `cg_wedges` (by the READS column), `lj_walk` and `lj_dupname` (by kind) agree because only A_BREF and A_CALL carry REFS/TARGET; the saturation shortcut's D1 rests on that agreement
@@ -2729,7 +2724,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [VLB-REFUSE-WHY] STATE:not-started — vlb_accept.py compares each `refuse:WHY` label with pcrec's sentence
   filed: 2026-12-02 manager (review r146 PINS-3, ruled PLAN, small)
   status (2026-12-02): filed; 74 of the 107 refusal cells pin only "exits 1"; all 57 sentences measured are right today; about 10 lines (a WHY -> sentence-substring table)
-  next: when the next lookbehind refusal row is added or re-ordered, or with [VLB-PERR-PIN]
+  next: when the next lookbehind refusal row is added or re-ordered
   refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; tests/lookaround/vlb_accept.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
 - [LANDWALK-CARD] STATE:not-started — the walk's measurement card in time units (lwhit, lwcall), and its wlen sweep
   filed: 2026-10-29 lane p1dsg2

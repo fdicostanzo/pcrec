@@ -56,17 +56,17 @@ Direct exit codes, this worktree, at most 3 busy processes:
 - `make strict` 0; `test-compound` PASS; `test-registry test-cand-oracle test-gentimeout` 0; the four doc lints 0.
 - `test-codegen`: red once (the new script's python line had no wall bound, the K37 check), 0 after `$TIMEOUT_BIN` was added. `test-core` and `test-rxtsource` 0 in the same first run.
 - The new check, generated pool: old compiler 70 artifacts red (1,601 of 726,620 cells); new compiler 0. 628,144 cells asked of libpcre2; 76,757 cells of splits have a match further on.
-- The new check, whole corpus, new compiler: 11,724 artifacts, 7,021 with a match, 2,727,189 cells, 0 failures. 7 cells differ on two utf8 patterns where libpcre2 is wrong (U29); the check requires that they still differ. 4,692 cells gave up (endless recursion), 102 artifacts are outside (they need the caller's functions or variables). The final script was not run over the corpus with the old compiler; the emitted text of the corpus is the same under both (next line).
+- The new check, whole corpus, new compiler: 11,724 artifacts, 7,021 with a match, 2,727,189 cells, 0 failures; libpcre2 gave no answer on 140 of 2,279,570 cells asked. 7 cells differ on two utf8 patterns where libpcre2 is wrong (U29); the check requires that they still differ. 4,692 cells gave up (endless recursion), 102 artifacts are outside (they need the caller's functions or variables). The final script was not run over the corpus with the old compiler; the emitted text of the corpus is the same under both (next line).
 - Movers, old against new compiler: corpus 0 of 11,824 compiled; pool 216 of 1,800.
 - `rx_search` unchanged: `tests/compound/check_split_diff.py` over the 216 moved splits, 2,197,288 cells of search, captures, match and find-all against the unsplit form and libpcre2, 0 failures.
-- `make test-anchored-match` @ANCH@.
+- `make test-anchored-match` 0 (its three scripts; both populations of the new check whole).
 - S5290, S5291, S5292: each DETECTED, reach 1 of 1.
 - `m6read_check_sab_anchors.py`, `check_sab_reach_arms.py --selftest`, `cloud_population.sh`, `summary_lint.py --drift`: clean.
 - NOT run here: the whole `make test`, asan, ubsan, the sabotage rows other than the three new ones (the first three are the cloud runs below).
 
 ## State at handoff
 
-Rulings file: header only, no entry applied. Main merged twice, the last time at 7d2ff0cad, with the cloud mech shard table regenerated; the suites above ran before that second merge, and after it the build, `make strict`, the generated-pool check, the four doc lints and the population checks ran again.
+Rulings file: header only, no entry applied. Main merged twice, the last time at 757a400c4, with the cloud mech shard table regenerated; the suites above ran before that second merge, and after it the build, `make strict`, the generated-pool check, the four doc lints and the population checks ran again.
 
 Cloud runs dispatched for main, verdicts not awaited: `cloud/main/test/compmatch`, `cloud/main/asan/compmatch`, `cloud/main/ubsan/compmatch`, `cloud/main/mechrows/compmatch.rows.S5290_S5291_S5292`.
 
