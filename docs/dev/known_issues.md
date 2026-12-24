@@ -43,6 +43,8 @@ SIBLINGS (same class, no shared writer, so reported and not fixed): four other r
 
 ## K199 — OPEN (found by review r277 looklocdes2, F1, 2026-12-22; no plan row: a bug, D203) — a lookbehind before a pattern with a reachable `^` can search quadratically
 
+STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; what is built first is the owner's question `repeat-scan`.
+
 REPRO (re-run by the manager on main 400d989d6's compiler): `(?<=key=)[a-z]+[^#]*d(?:$|^)`, default options, on `key=ab ` repeated (no `d`, so no match): 48.0, 191.8, 767.0, 3,067.8 million instructions at 4, 8, 16, 32 KiB, x4.0 per doubling. Linear controls: `--engine=vm`; the same pattern without the lookbehind, or with `(?:key=)`; with `(?m)...$` for the `(?:$|^)`. No answer moves.
 
 CLASS: the attempt scan (used when `^`, `\A` or `\G` can be reached inside the pattern) starts again at every position, so it stays linear only while a test ends the search early. The search-code kit drops the test for a needed byte (`d`) when the lookbehind's byte is rated rarer, because the site states the needed bytes as facts, not as required. The rule is only sound for the ordinary scan, which reads the text once. **Fix shape (class level):** `req_pres_spans` (src/gen/emit_dfa.c) states the needed bytes as REQUIRED on the attempt scan; its comment "a DFA scan proves absence itself" is false there. Then ask the same of every other site that leaves absence to the scan: grep `req_pres_spans`' callers and every reader of `PCREC_ENG_ATTEMPT`. Siblings: K192 (quadratic search, another cause). SAME CLASS (review r278 F1, F2, F10): the kit's "dominated" rule drops the pre-check on the ordinary scan too, linear but up to x36 to x211; the general cure is prototyped in look_locate.md rev 4. RESULT (lane looklocdes4, 2026-12-22, unit KEEP): keeping the test makes this text linear, but with one `d` at the END of the text the search is quadratic again (47.8, 766.6, 12,270 million instructions at 4, 16, 64 KiB), and the fix shape above has the same hole. The real cause is the attempt scan starting again at every position; a cure must bound that, not only test for the byte first. A second needed byte that is missing (`(?<=key=)[a-z]+[^#]*d[^#]*;(?:$|^)` on `key=ab ;`) stays quadratic under KEEP and is cured by the fix shape. The lookbehind change of docs/design/memfn/look_locate.md avoids the class by its own condition, and does not cure this.
@@ -91,6 +93,8 @@ CLASS: work done before a size refusal (K151, K154).
 
 ## K195 — OPEN (found by lane k192fix's sibling survey, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: a VM artifact with a DFA pre-scan runs that scan again after every failed attempt, quadratic in the subject
 
+STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; what is built first is the owner's question `repeat-scan`.
+
 REPRO (RUN on main 78630e9f0, `--features all --emit-main`, gcc -O2, `perf stat -e instructions:u`, whole process). Answers are the same with and without the pre-scan.
 
 | pattern | subject | default, 16 / 32 / 64 KiB | `-fno-prefilter` |
@@ -120,6 +124,12 @@ MECHANISM (the critic's heap profile; the code read, the attribution not re-run)
 CLASS: scratch memory of a repeated pass taken from an arena that lives for the whole compile (coding guide: arena-backed builders). Sibling in the same file: K160 (time, not memory). Fix shape: one head map per compile that grows and is reused, or a scratch mark released after each pass; then grep the other passes under src/opt for a per-round `pcrec_arena_alloc(&cx->arena, ..)`. A growth-section cell with the fix.
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
+
+## K238 — OPEN (found by lane reread, 2026-12-23; repeated by main; no plan row: a bug, D203) — SPEED: `<prefix>_match` on an attempt-scan artifact reads the whole subject to say "not here"
+
+REPRO: `(?:^|b)[a-c]+\d`, one `rx_match` at position 1 of a subject of `x`: about 328,000 instructions at 16 KiB, 1,311,000 at 64 KiB (20 a byte). The same pattern without the `^` arm: about 100, flat.
+CLASS: match-here answered by a search (`RX_DFA_MATCH "search-filter"`, stated in match_api.md §3.2¶6, so no answer and no promise is wrong). A caller who asks at many positions reads the subject once per question. 83 corpus patterns, 1 of 79 realistic ones. The same form serves the character-stepped machine, whose anchored entry is part of [WIDE-CLASS-STEP] (r327 X4).
+**Fix shape (class level):** an anchored entry on every search machine that has none, or `^` on the ordinary scan ([ENG-ABS-CARET]), after which these patterns build an unwrapped match-here like any other. docs/design/search_reread.md §3.1, §7.
 
 ## K237 — OPEN (found by lane k50fix, 2026-12-23, answering review r319 F5; no plan row: a bug, D203) — SPEED: under utf8 `$|a` and `$|\n` lose their memchr for no reason
 
@@ -493,6 +503,8 @@ Checks: tests/resource section 1g (`cube`, `dup`, `bucket`, `clash`: counts agai
 
 ## K202 — OPEN (found by review r286, FORM-2, 2026-12-22; no plan row: a bug, D203) — PERFORMANCE CLIFF: a line-anchored pattern whose body crosses lines reads the rest of the subject once per line, in one call
 
+STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; what is built first is the owner's question `repeat-scan`.
+
 REPRO: `(?m)^a[^q]*q$` on `a\n` * k + `qx`: the instructions of one search grow x3.99 and x4.00 a doubling, on main 5dda845f5 and on lane/k195fix2 alike (docs/dev/reviews/2026-12-22-r286-k195fix2-code/FORM.md).
 
 MECHANISM: every line start is an attempt, and each attempt reads `[^q]*` to the end of the subject before it fails; nothing carries that read to the next line.
@@ -500,6 +512,8 @@ MECHANISM: every line start is an attempt, and each attempt reads `[^q]*` to the
 CLASS: K195's class (the same text read again with no memory of it), inside one call and with no pre-scan in the loop. K199 and K201 are its neighbours; neither covers this shape. FIX SHAPE: open.
 
 ## K201 — OPEN (found by review r284, GROWTH-5 and GROWTH-6, 2026-12-22; no plan row: a bug, D203) — PERFORMANCE CLIFF: a find-all loop repeats the pre-scan with no memory between calls, quadratic in the subject
+
+STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; what is built first is the owner's question `repeat-scan`.
 
 REPRO: `a(?:(?>b|bc)d[^q]*)?` on `abcd` * N, find-all, instructions of the whole run: 12.4 / 48.8 / 193.5 M at N = 1,000 / 2,000 / 4,000, on 7c51a1388 and on lane/k195fix alike, with no failed attempt at all (docs/dev/reviews/2026-12-22-r284-k195-code/GROWTH.md).
 
