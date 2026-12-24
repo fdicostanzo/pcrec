@@ -420,7 +420,7 @@ accept the fit.
 
 <a id="s8-5-p7"></a>[8.5¶7] The caps are unmoved: the result is a smaller artifact, not a larger allowance. No pattern that compiled before changes by a byte, because the ladder is reached only from a refusal.
 
-<a id="s8-5-p8"></a>[8.5¶8] A prefilter-free VM artifact whose overflow was caused by `--tune=speed` or `--tune=max-speed` raising `VM_INLINE_CHAIN_MAX_BYTES` (`tuning.md` §5) has no rung: it is refused through the recourse of §8.8.
+<a id="s8-5-p8"></a>[8.5¶8] A prefilter-free VM artifact whose overflow was caused by `--tune=speed` or `--tune=max-speed` raising `VM_INLINE_CHAIN_MAX_BYTES` (`tuning.md` §5) has no rung: it is run again at the positions of `tuning.md` §5.5¶2, whose `balanced` has the smaller value, and refused through the recourse of §8.8 where none of them fits.
 
 <a id="s8-6"></a>
 ### 8.6 Overriding the limits

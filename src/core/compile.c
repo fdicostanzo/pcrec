@@ -4700,6 +4700,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
  *            `size`'s does, and over a limit takes any factor that fits.
  *   `speed`  reads `balanced`'s rows of those tables. It differs in the VM
  *            entry chain's term, whose larger value only adds text.
+ * That is an order of artifacts at one rung of the retry ladder: `size` can
+ * ship less than `min-size` once a rung drops a prefilter, but then it fits.
  * tests/core/tune_return_check.py holds this against the tables: a cell or a
  * value it does not name is red until this list has been looked at. */
 static const int TUNE_RETURN[] = {

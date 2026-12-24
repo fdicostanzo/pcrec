@@ -14,7 +14,8 @@ The corpus alone cannot see the fault: no pattern of it fits at some positions o
 fit otherwise than it says fails here and is to be re-aimed, never dropped.
 
 THE ORDER TUNE_RETURN rests on is measured too, over LARGE and CORPUS, in the bytes of source the limits count: `size` never
-writes less than `min-size`, nor `speed` less than `balanced`, so those two are not asked.
+writes less than `min-size`, nor `speed` less than `balanced`, so those two are not asked. That holds rung for rung: where a
+size limit made either artifact a fallback (`size-cap-retry`), the pair says nothing and is skipped; SKIPPED is one such.
 """
 import argparse
 import os
@@ -54,8 +55,11 @@ RETURN = [(WORDS, U, MIN, (MIN,)), (WORDS, U + ["--unroll=8"], MIN, (MIN,)), (WO
           (r"\b\p{L}{1,160}\b\p{P}", U, MIN, (MIN,)), (r"(\p{L}{1,160}) \p{Lu}", U, MIN, (MIN,)),
           # the first run ends in the one attempt more that asks whether --unroll=1 helps
           (r"(\p{L}{1,2000}) \p{Lu}", U + ["-fno-size-term"], MIN, (MIN,)),
-          (letters(72), U, BAL, (BAL, "1")), (letters(86), U, BAL, (BAL, "1")), (steps(47), U, MAX, (MAX,))]
+          (letters(72), U, BAL, (BAL, "1")), (letters(86), U, BAL, (BAL, "1")), (steps(47), U, MAX, (MAX,)),
+          # the entry that takes the callout declarations
+          ("(?C1)" + letters(76), U + ["--callout", "1:once"], BAL, (BAL, "1"))]
 # refused at every position, with other figures at min-size than at the others
+SKIPPED = (r"([\p{L}\x{2190}][aeiou1][^\p{Cyrillic}\x{402}][Dd][aeiou4])+", U)   # `size` drops the prefilter `min-size` keeps
 BOTH_REFUSE = (r"(?:(?:(?:(?:(?:(ab|c)){4}){4}){4}){4}){4}", ["-fprefilter"])
 STEPPED = [(r"(?:\p{L}{1,N} ){3}", U, (4, 10, 30, 120)), (r"\p{L}{1,N}@", U, (5, 200, 400)),
            (r"(?:\p{Greek}|\p{Cyrillic}x|\p{Han}{2}){1,N}", U, (2, 5)),
@@ -69,6 +73,7 @@ ARG_MAX = 100000            # one argv string holds 128 KB
 FLOOR_LARGE, FLOOR_REFUSED, FLOOR_CORPUS, FLOOR_ORDER = 54, 15, 6000, 20
 NOTE = "instead, which fits"
 TOKEN = dict(POSITIONS)
+STAMP_BAND = 10             # `min-size`'s RX_UNROLL_K_WHY can read `capacity-declined` where `size`'s reads `default`
 NOT_LESS = (("size", "min-size"), ("speed", "balanced"))
 RXT = "target w = words\n\npattern %s\nname words\nencoding utf8\nfeatures unicode-props\n" % WORDS
 STAMPS = re.compile(rb'#define RX_(?:_[A-Z0-9]+_)?(TUNE|ENGINE_SEL) "([^"]*)"\n')
@@ -96,6 +101,12 @@ def row(job):
     return job, [compile_at(p, pattern, flags) for p, _ in POSITIONS]
 
 
+def own_text(got):
+    """position -> bytes of source, for the positions whose artifact no size limit made a fallback."""
+    return {t: len(STAMPS.sub(b"", a)) for (_, t), (a, _) in zip(POSITIONS, got)
+            if a is not None and (b"ENGINE_SEL", b"size-cap-retry") not in STAMPS.findall(a)}
+
+
 def even(name, jobs, pool):
     """Holds the rule and the order over `jobs`; returns (patterns refused everywhere, uneven)."""
     refused = uneven = held = less = 0
@@ -107,11 +118,11 @@ def even(name, jobs, pool):
             say(False, "%s: %s %r compiles at some positions only: %s" % (
                 name, " ".join(flags), pattern[:80], ", ".join("%s %s" % (t, "yes" if f else "no")
                                                                for (_, t), f in zip(POSITIONS, fits))))
-        text = {t: len(STAMPS.sub(b"", a)) for (_, t), (a, e) in zip(POSITIONS, got) if a is not None and NOTE not in e}
+        text = own_text(got)
         for more, base in NOT_LESS:
             if more in text and base in text:
                 held += 1
-                if text[more] < text[base]:
+                if text[more] + STAMP_BAND < text[base]:
                     less += 1
                     say(False, "%s: %s %r: %s writes %d bytes, %s %d" % (
                         name, " ".join(flags), pattern[:80], more, text[more], base, text[base]))
@@ -159,6 +170,10 @@ def returned(pool):
         r = subprocess.run([ARGS.pcrec, "-o", "-", src], capture_output=True, timeout=600)
         say(r.returncode == 0 and r.stderr.count(NOTE.encode()) == 1 and b'_TUNE "balanced"' in r.stdout,
             "a .rxt target only another position fits compiles%s" % ("" if r.returncode == 0 else ": " + r.stderr.decode()[-200:]))
+    got = row(SKIPPED)[1]
+    sizes = [len(a or b"") for a, _ in got]
+    say(all(sizes) and sizes[1] < sizes[0] and "size" not in own_text(got),
+        "an artifact that lost its prefilter to a size limit is left out of the order: %s" % sizes)
     got = row(BOTH_REFUSE)[1]
     say(all(a is None and "pattern too large" in e for a, e in got) and all(e != got[0][1] for _, e in got[1:]),
         "a pattern every run refuses gets the refusal of the position asked for")
