@@ -636,9 +636,12 @@ DENY_TAG = "\x01deny:"      # compiled under -fno-long-lookaround-dfa
 # What no corpus pattern reaches: the backward decoder, and the byte rows of the
 # retried lookbehind under the denial. The seam floor names a row that loses its
 # last pattern; its witness goes here. So do class ranges with an escaped end,
-# which hold an `s` or a `k` (widens_under_utf8).
+# which hold an `s` or a `k` (widens_under_utf8). `$|a` and `$|\n` are the
+# only patterns that go red when the gate node is built on bare nullability
+# (K237, S5282), so they do not depend on staying in the corpus.
 WITNESSES = [r'(*UCP)\b\w+\b', r'(?i)[A-\x5a]q', r'(?i)[\x72-t]q',
-             DENY_TAG + '(?<=a{1,2}|b)x', DENY_TAG + '(?<!a{1,2}|b)x']
+             DENY_TAG + '(?<=a{1,2}|b)x', DENY_TAG + '(?<!a{1,2}|b)x',
+             r'$|a', r'$|\n']
 
 
 def is_compound(text):

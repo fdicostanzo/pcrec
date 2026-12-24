@@ -1,8 +1,9 @@
 # S236 — [K50-NULLGATE] THE GATE IS OMITTED ON A NULLABLE PATTERN, i.e. the
 # narrowing over-firing.
 #
-# [K50-NULLGATE] builds the boundary gate iff `pcrec_startgate_needed` — the
-# pattern can match EMPTY — because a match that CONSUMES a byte already begins
+# [K50-NULLGATE] builds the machine's boundary gate iff
+# `pcrec_startgate_node_needed` — the pattern can match EMPTY before a byte no
+# character starts with — because a match that CONSUMES a byte already begins
 # on a byte the backend's `start_cls` admits. The predicate's SAFE direction is
 # over-reporting nullable (an unnecessary gate costs throughput); the UNSAFE
 # direction is the one this row plants: a predicate that says "not needed" for
@@ -21,7 +22,7 @@
 # consuming — so a nullable pattern does not MISCOMPILE under this sabotage, it
 # fails to compile at all, with the internal error naming the disagreement
 # between the AST-level predicate and the machine. That is the invariant doing
-# its job: two independent derivations (`pcrec_minw` over `Ast`, the closure
+# its job: two independent derivations (a walk over `Ast`, the closure
 # walk over `NState`) meeting at the site that would otherwise commit the
 # defect. The answer-level detectors behind it stay armed for the case where
 # the invariant is ALSO removed.

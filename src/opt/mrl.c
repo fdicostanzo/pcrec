@@ -331,7 +331,8 @@ long long pcrec_minw(const Ast *a)
  * a context assertion holds there only if its truth function passes a next
  * character outside its set for some previous one (a set with a non-ASCII
  * member is not asked: true). Every other arm over-reports, which costs a
- * gate and never a match. */
+ * gate and never a match. The set-member shortcut has no artifact witness:
+ * only the facts listing under `byte` moves without it (r328 F9). */
 static bool nullable_walk(const Ast *a, bool before_high)
 {
     /* A_CAT and A_ALT spines are walked ITERATIVELY, not recursed on. That is

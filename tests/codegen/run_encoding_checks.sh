@@ -336,7 +336,7 @@ else
     sed -n 's/^EXCISED /    EXCISED /p' "$HL"
     hl_bad=0
     # floors: a population that collapsed certifies nothing (K35). Measured
-    # 2026-12-23: 4988 4381 607 4988 905 115 264 69 7870 16.
+    # 2026-12-23: 4988 4381 607 4988 905 115 193 65 7870 16.
     while read -r k floor; do
         v="$(hl "$k")"
         [ "${v:-0}" -ge "$floor" ] && continue

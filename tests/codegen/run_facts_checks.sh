@@ -399,7 +399,8 @@ else
 fi
 
 # 7. the E1 facts. One witness per line, TAB-separated (a pattern holds `|`):
-# E1W, encoding, pattern, kinds, nullable, empty_admits. `kinds` is the
+# E1W, encoding, pattern, kinds, nullable, empty_admits, nullable_before_high
+# (`no` where every empty path needs an ASCII next byte or the end, `^a*$`). `kinds` is the
 # listing's comma-joined member list in bit order, or `none`. `empty_admits`
 # ([NULLABLE-ANCH]) is `no` where the pattern is not nullable and where every
 # empty path crosses a non-multiline start AND end anchor; the last two rows
@@ -421,30 +422,30 @@ fi
 # T3's context node now (no `lookaround` kind — the prefilter reads it
 # exactly), so the witness is two characters wide to stay a lookaround.
 printf '%s\n' \
-    'E1W	byte	abc	none	no	no' \
-    'E1W	byte	a?(?=bc)	lookaround	yes	yes' \
-    'E1W	utf8	\x{3b1}	none	no	no' \
-    'E1W	utf8	[\x{3b1}-\x{3c9}]	none	no	no' \
-    'E1W	utf8	\x{3b1}?	none	yes	yes' \
-    'E1W	utf8	[\x{3b1}\x{3b2}]*	none	yes	yes' \
-    'E1W	utf8	(\x{3b1})\1	bref,live_capture	no	no' \
-    'E1W	utf8	(a|(?1)\x{3b1})	linked_call,live_capture	no	no' \
-    'E1W	utf8	x${v}\x{3b1}	var	no	no' \
-    'E1W	utf8	(?>\x{3b1}|\x{3b1}b)c	atomic	no	no' \
-    'E1W	utf8	(?=\x{3b1})a*	lookaround	yes	yes' \
-    'E1W	utf8	\x{3b1}{2,5}	collapsible_rep	no	no' \
-    'E1W	byte	a(?C1)b	callout	no	no' \
-    'E1W	byte	(a|(?1))	linked_call,live_capture	no	no' \
-    'E1W	byte	(a)?(?1)	live_capture	no	no' \
-    'E1W	byte	(?:(a)|)(?1)	live_capture	no	no' \
-    'E1W	utf8	(?(DEFINE)(?<g>a))(?&g)	none	no	no' \
-    'E1W	byte	(?(DEFINE)(?<g>a?))(?&g)	none	yes	yes' \
-    'E1W	utf8	(?(DEFINE)(?<g>(?&h)|a)(?<h>b?))(?&g)	none	yes	yes' \
-    'E1W	utf8	^\x{3b1}*$	none	yes	no' \
-    'E1W	utf8	^\x{3b1}*	none	yes	yes' > "$WORKDIR/e1w"
+    'E1W	byte	abc	none	no	no	no' \
+    'E1W	byte	a?(?=bc)	lookaround	yes	yes	yes' \
+    'E1W	utf8	\x{3b1}	none	no	no	no' \
+    'E1W	utf8	[\x{3b1}-\x{3c9}]	none	no	no	no' \
+    'E1W	utf8	\x{3b1}?	none	yes	yes	yes' \
+    'E1W	utf8	[\x{3b1}\x{3b2}]*	none	yes	yes	yes' \
+    'E1W	utf8	(\x{3b1})\1	bref,live_capture	no	no	no' \
+    'E1W	utf8	(a|(?1)\x{3b1})	linked_call,live_capture	no	no	no' \
+    'E1W	utf8	x${v}\x{3b1}	var	no	no	no' \
+    'E1W	utf8	(?>\x{3b1}|\x{3b1}b)c	atomic	no	no	no' \
+    'E1W	utf8	(?=\x{3b1})a*	lookaround	yes	yes	yes' \
+    'E1W	utf8	\x{3b1}{2,5}	collapsible_rep	no	no	no' \
+    'E1W	byte	a(?C1)b	callout	no	no	no' \
+    'E1W	byte	(a|(?1))	linked_call,live_capture	no	no	no' \
+    'E1W	byte	(a)?(?1)	live_capture	no	no	no' \
+    'E1W	byte	(?:(a)|)(?1)	live_capture	no	no	no' \
+    'E1W	utf8	(?(DEFINE)(?<g>a))(?&g)	none	no	no	no' \
+    'E1W	byte	(?(DEFINE)(?<g>a?))(?&g)	none	yes	yes	yes' \
+    'E1W	utf8	(?(DEFINE)(?<g>(?&h)|a)(?<h>b?))(?&g)	none	yes	yes	yes' \
+    'E1W	utf8	^\x{3b1}*$	none	yes	no	no' \
+    'E1W	utf8	^\x{3b1}*	none	yes	yes	yes' > "$WORKDIR/e1w"
 nwit=0; nlow=0; ebad=""
 : > "$WORKDIR/e1kinds"
-while IFS=$'\t' read -r _ enc pat wkinds wnull wadmit; do
+while IFS=$'\t' read -r _ enc pat wkinds wnull wadmit whigh; do
     nwit=$((nwit + 1))
     # A lowering-REWRITTEN tree: -e utf8 and some `\x{H}` above U+007F.
     if [ "$enc" = utf8 ]; then
@@ -461,9 +462,11 @@ while IFS=$'\t' read -r _ enc pat wkinds wnull wadmit; do
     gk="$(grep -F "$(printf 'fact=kinds\t')" "$WORKDIR/e1.f" | col value)"
     gn="$(grep -F "$(printf 'fact=nullable\t')" "$WORKDIR/e1.f" | col value)"
     ga="$(grep -F "$(printf 'fact=empty_admits\t')" "$WORKDIR/e1.f" | col value)"
+    gh="$(grep -F "$(printf 'fact=nullable_before_high\t')" "$WORKDIR/e1.f" | col value)"
     [ "$gk" = "$wkinds" ] || ebad="$ebad $enc '$pat': kinds [$gk], by hand [$wkinds];"
     [ "$gn" = "$wnull" ]  || ebad="$ebad $enc '$pat': nullable [$gn], by hand [$wnull];"
     [ "$ga" = "$wadmit" ] || ebad="$ebad $enc '$pat': empty_admits [$ga], by hand [$wadmit];"
+    [ "$gh" = "$whigh" ]  || ebad="$ebad $enc '$pat': nullable_before_high [$gh], by hand [$whigh];"
 done < "$WORKDIR/e1w"
 # The bits are the rows of facts.h's `PF_KIND_ROWS` X-list (one `X(NAME,
 # "name")` row per bit since lane ic1bfix, 2026-10-26; the enum is generated
@@ -483,7 +486,7 @@ elif [ "$ncov" -ne "$nbits" ]; then
 elif [ -n "$ebad" ]; then
     bad "[facts-e1] the E1 facts disagree with the pattern's structure, or the E1 cross-check refused:$ebad"
 else
-    ok "[facts-e1] $nwit witnesses compile and list the kind mask, nullability and empty_admits written by hand ($nlow on a lowering-rewritten tree; all $nbits kind bits)"
+    ok "[facts-e1] $nwit witnesses compile and list the kind mask, nullability, empty_admits and nullable_before_high written by hand ($nlow on a lowering-rewritten tree; all $nbits kind bits)"
 fi
 
 # 8. the E3 facts. One witness per line, TAB-separated: E3W, extra flags

@@ -5752,14 +5752,25 @@ static int dfa_uniform_folds(Ctx *cx)
  * exact case it was meant to fix. Reverted; see D13 and the 2026-08-09
  * journal entry. Do not re-attempt without measuring the REVERSE machine
  * specifically — the suspicion is that a backward byte-at-a-time skip loop
- * loses to the reverse table walk, but that is untested. */
-static int pick_skip_states(const Dfa *d, int exclude, int out[4])
+ * loses to the reverse table walk, but that is untested.
+ *
+ * `last` is the start state of a machine that runs a prefilter (-1 elsewhere),
+ * and where that prefilter emits nothing it is eligible on two conditions: it
+ * takes a slot only when no other state wants it, so admitting it never costs
+ * another state its skip (K237, r328 F2); and not where every step of the
+ * machine has one target, because that step reads no table, gcc deletes the
+ * loop, and a skip would add work linear in the text to a constant-time
+ * search (`(?s).*`, F1). */
+static int pick_skip_states(const Dfa *d, int exclude, int last, int out[4])
 {
     int cls_size[256] = {0};
     for (int b = 0; b < 256; b++) cls_size[d->clsmap[b]]++;
+    bool onedst = true;   /* every step has one target: the step reads no table */
+    for (int i = 0; i < d->n; i++)
+        for (int cl = 0; cl < d->ncls; cl++) onedst &= d->st[i].tr[cl] == d->st[0].tr[0];
     int nout = 0;
     for (int pass = 0; pass < 4; pass++) {
-        int best = -1, bestcnt = 191;
+        int best = -1, bestcnt = 191; bool lastok = false;
         for (int i = 0; i < d->n; i++) {
             if (i == exclude) continue;
             /* [M6.2 wave B] A STATE WHOSE ACCEPT DEPENDS ON THE NEXT BYTE IS
@@ -5811,8 +5822,10 @@ static int pick_skip_states(const Dfa *d, int exclude, int out[4])
             int stay = 0;
             for (int cl = 0; cl < d->ncls; cl++)
                 if (dfa_edge_stays(d, i, cl)) stay += cls_size[cl];
+            if (i == last) { lastok = stay > 191 && !onedst; continue; }
             if (stay > bestcnt) { bestcnt = stay; best = i; }
         }
+        if (best < 0 && lastok) best = last;
         if (best < 0) break;
         out[nout++] = best;
     }
@@ -12335,7 +12348,7 @@ static const CandRow cand_rows[] = {
     { .c = { "next-none", 0, cand_always }, .slot = CAND_SLOT_NEXT,
       .routes = CAND_ALL_ROUTES, .tok = "none", .map = CM_NONE, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 13, "none" } },
-      .desc = "always (fallback) -- also the reverse machine, and every case where the start state itself accepts (no skip is sound there)",
+      .desc = "always (fallback) -- also the reverse machine, and every case where the start state itself accepts (no candidate filter is sound there; that state may still carry a stay skip)",
       .u.pf = { .scan = PF_SCAN_NONE } },
 
     /* RETRY (`pcrec_reseed_rows[]` until C5; asked only behind a prefilter,
@@ -14991,7 +15004,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      * anchored MATCH-HERE machine have no prefilter at all. */
     f->nskip   = pick_skip_states(d, dir->prefilter_owns_start && f->pf->u.pf.emit
                                      ? d->s0 : -1,
-                                  f->skip);
+                                  dir->prefilter_owns_start ? d->s0 : -1, f->skip);
     /* [OPT-5] and the scan edges, which are a READ rather than a selection:
      * src/opt/scanedge.c annotated the machine, and a second choice here is
      * exactly the two-derivations-of-one-fact this file keeps a rule against.

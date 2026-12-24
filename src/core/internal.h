@@ -9204,10 +9204,10 @@ int pcrec_rxt_source_resolve(RxtSource *src,
  * `.c`, which is why it is filed here and not with its two callers. */
 
 /* [K50-NULLGATE] IS A BOUNDARY GATE ON ENGINE-INVENTED START POSITIONS NEEDED
- * FOR THIS PATTERN AT ALL? ONE derivation, read by the three consumers that
- * would otherwise each decide it (`pcrec_nfa_wrap_unanchored`'s gate node,
- * `src/ir/dfa.c`'s `startcls`, and `src/gen/emit_dfa.c`'s ENG_ATTEMPT
- * `continue`).
+ * FOR THIS PATTERN AT ALL? ONE derivation, read by the consumers that decide
+ * which positions are ATTEMPTED (`src/gen/emit_dfa.c`'s offset-0 rule and
+ * ENG_ATTEMPT `continue`). The unanchored machine's gate node asks the
+ * narrower `pcrec_startgate_node_needed` below ([K237]).
  *
  * THE ARGUMENT, and it is a proof rather than a heuristic. A reported match
  * that CONSUMES a byte begins on a byte the encoding admits as a character
@@ -9669,8 +9669,8 @@ static inline unsigned pcrec_look_erased(const PcrecLookRow *row,
 int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd);
 
 /* [CHECKERS] U2e the wrap's GATE, an input (checkers.md §3.1): COMPILE is
- * the artifact's, decided by the compile's own nullability
- * (`pcrec_startgate_needed`) and self-checked against the NFA it wraps;
+ * the artifact's, decided by the compile's own
+ * `pcrec_startgate_node_needed` and self-checked against the NFA it wraps;
  * NONE builds no character-boundary gate and checks nothing, the checker
  * build's, whose suffix machine is stepped only at the character boundaries
  * of valid input (a body's encoding cannot begin mid-character). */
