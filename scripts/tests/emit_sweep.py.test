@@ -567,6 +567,17 @@ for st in ("emit-ir-vm", "emit-ir-auto"):
     assert not es.decline_equal(st, b"#section summary\nengine\tvm\tselected\nop\t1\n", ir(W2)), st
 PY
 
+# -- the corpus enumeration: a file the binary cannot list ends it, by name.
+mkdir -p "$T/unl/tests"
+printf 'pattern a\nm a\n' > "$T/unl/tests/good.rxt"
+listing() { PCREC=$PCREC "$TIMEOUT_BIN" 60 python3 -c 'import sys, os; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
+print(len(es.enumerate_corpus(os.environ["PCREC"], sys.argv[2], 30)))' "$here" "$T/unl" 2>&1; }
+got=$(listing) && [ "$got" = 1 ] && ok "a listable corpus: 1 row" || bad "a listable corpus: $got"
+printf 'no-such-directive\n' > "$T/unl/tests/bad.rxt"
+got=$(listing); rc=$?
+[ "$rc" -ne 0 ] && printf '%s' "$got" | grep -q 'CANNOT LIST .*tests/bad.rxt' \
+    && ok "an unlistable corpus file ends the run, by name" || bad "an unlistable corpus file: rc=$rc $got"
+
 echo "checks passed: $pass"
 echo "checks failed: $fail"
 [ "$fail" -eq 0 ]
