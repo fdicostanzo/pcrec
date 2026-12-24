@@ -171,6 +171,7 @@ const char *pcrec_rxt_value_name(RxtValueShape v)
         case RXT_VAL_CASE:      return "case";
         case RXT_VAL_QUALIFIED: return "qualified-line";
         case RXT_VAL_RAW:       return "raw";
+        case RXT_VAL_OPT_INT:   return "optional-int";
     }
     return "?";
 }

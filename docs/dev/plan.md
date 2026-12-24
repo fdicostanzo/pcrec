@@ -38,6 +38,15 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 **Rules.** Update the STATE tag and the `status` line in place when a step changes state; expand a milestone into substeps only when work on it begins. Process policy (lanes, boxes, closing a session) lives in decisions.md (D86), the root CLAUDE.md and the pcrec-manager skill, not here.
 
 ## Active
+- [ENG-ABS-CARET] STATE:started — ENG_UNANCH ABSORBS `^` (the DD-7 absorption half, re-homed under D42.7)
+  filed: 2026-09-30 lane parkmeas
+  status (2026-12-23): the architecture note is being written (D228); refiled 2026-09-30 out of [ENG-ABS]'s closed first mechanism, D137
+  next: the architecture note (lane caretarch, 2026-12-23), its review, the design; no build before the owner has seen it (D228). Bar of 2 % met by one count: every position is attempted by 83 of 3,587 corpus DFA artifacts (2.3 %); cures K199, K238
+  refs: docs/design/search_reread.md §5.2; decisions D8 D42 D81 D137 D228; known_issues K199 K238
+  WITNESS (2026-12-13, lossread, window 12-13 pin 8ebbb8813, capability@0.4, ratio = pcrec/engine): C6: wild-waf-crs-942360-concat-sqli large vs x5.7 / re2 x3.0 / rust x2.7 (short rust x1.3): one `^(?:json\.)?` arm in an unanchored alternation forces the attempt route, a 522-state DFA started at every position (39.3 instr/B). Suggestion 5, size L, lowest rank (loss mass 2.88, score 1.0). Not scheduled. docs/dev/lanes/lossread_report.md.
+  D8 left `^` on ENG_ATTEMPT because the reverse machine has no position-dependent BOT variant; the slow shape is `^` on only SOME branches (`(^a|b)c`). GATE MET (correcting ph3_reassessment_2026-09-28.md #7): [BENCH-1]'s witness exists — cycle 1's wild-waf-crs-942360-concat-sqli (thr 5.41x vs re2-longest, srch 1.53x; RX_DFA_SCAN attempt, prefilter/table/edge none, start_max = subject_length, 8.83 ns/B; cycle1_analysis.md M5) and cycle1_profile.md M5.b measured the upper bound x3.51 (8.42 -> 2.40 ns/B, 48% short of the 1.62 target) at a SUMMED 537,078 B.
+  THE SAME POPULATION is [OPT-ATTEMPT-SPLIT]'s (ratified, batch 2 or later, `--tune`-position candidate on size): two constructions for one slow shape — split (one attempt of the original + an ENG_UNANCH built without the anchored branches, up to 2x table bytes) vs absorb (the reverse BOT variant, an engine change) — to be compared on SIZE before either is built. MEASUREMENT NEED (parkmeas_report.md A3): the ATTEMPT-SPLIT precondition census (corpus + capability stamp data: ENG_ATTEMPT with start_max = subject_length, D81's 180/995 not split by start_max), the summed size of the split form over the whole slow-shape population, and any second bench cell with a non-top-level `^`; owner pcrec lane `attemptcensus` (compile-only, no timing, Mac OK) + a bench I-note.
+  DECIDES: population ~ the one witness and size >= 1.5x = a `--tune` position for ATTEMPT-SPLIT and this row DECLINED; population > ~2% of DFA artifacts = a panel-eligible split-vs-absorb design. [2026-10-03 bench O-82 A3: still a SINGLE witness — wild-waf-crs-942360-concat-sqli remains the only non-top-level-`^` pattern corpus-wide.] CROSS-LINK (plclean 2026-10-12): shares its single witness with [OPT-ATTEMPT-SPLIT] (now the start-pinned member of [MATCH-SPLIT], step 2 START+FREE) and [OS-4] (absorbed there).
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
   status (2026-12-23): RM landed (71e5379cc; r281 fixed). Design rev 5 final (docs/design/memfn/look_locate.md). pair-and-longer-compare: yes to all three (D220). BUILD GO for KEEP, PAIR, SPAN, TABLE, in that order (D221). KEEP LANDED 2026-12-23 (b3a7800cf; D221 add. 1); PAIR next
@@ -568,6 +577,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/lanes/subsetwide2_report.md; docs/dev/lanes/subsetwide_report.md; docs/dev/reviews/2026-12-22-r289-subsetwide-code.md; docs/dev/lanes/mincensus_report.md PROPOSED ROWS; [DFA-MIN-FAST] (closed parent, plan_completed.md)
 
 ## Candidates ([OPTLOOP])
+- [SCAN-MEMORY] STATE:not-started — a scan remembers what it found, so no later scan reads the same text again
+  filed: 2026-12-23 Frank ("Park the memory idea for later under the opt loop item. I do want to pursue it at some point"), D228
+  status (2026-12-23): not started, parked. Tried by hand: no different answer; the log pattern 11,164 M to 196 M instructions at 64 KiB; 6 to 8 % more on ordinary text.
+  trigger: the owner takes it up, or an [OPTLOOP] round selects it. First question then: does a better counted gap (`.{0,200}?`) remove the need on the realistic pattern?
+  refs: D228; docs/design/search_reread.md; known_issues K195 K201 K202
 - [FH-INTRIN] STATE:not-started — mf_form_hash alpha-renames _mm* intrinsics, so a SIMD form change can leave its hash unchanged
   filed: 2026-11-22 main (kit review r79 F15; block_span.md §8 "[U5, r79 F15] PLAN, not built")
   status (2026-11-22): filed; nothing built. cmpeq->cmpgt or loadu->load hashes the same. Fix: keep intrinsic families in kept[]; cost: every stored hash goes stale (a re-measure event)
@@ -724,15 +738,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   the un-built [OPT-5] candidates, designed in the closed row's prose: the PERIOD-k SCAN EDGE (`(?:ab){1,100}`: a chain whose advance classes cycle, singletons = a string, collapses to a counted loop of constant-length compares; the {m,n} split = ONE compare against the compile-time-expanded m*k-byte string + a counted loop for {0,n-m}; the CAP refinement = a B-copy block in an outer loop of q iterations + an r-copy remainder so emitted bytes are O(CAP), the cap a limits.def row, D90; the BATCH refinement = overshoot-and-refine with a mini-rollback), CONSTRUCTION-TIME SCAN-EDGE SYNTHESIS (never materialise the n states of a counted single-class repeat; `[a-z]{0,65535}` compiles trivially), multi-edge REVERSE-PASS ELISION (start = end - SUM(count_i), matures with the synthesis), and a higher minimum-chain floor (I-32 (iv): three loglines chains of 2-4 pay x1.03-1.09 with no win possible).
   D77 TRIGGER (unmet): a measured counted-STRING-repeat cell from the bench's `nest` family — none reported since it was named 2026-08-31 (ph3_reassessment #6). MEASUREMENT NEED (parkmeas_report.md A2): (1) a corpus + bench-export census of counted repeats over multi-byte singleton groups by (k,m,n) with their engine/edge stamps, (2) a hand twin of the cap rule timed vs the shipped chain, (3) the bench's nest-family counted-string cells + loglines under -fno-scan-edge; owner pcrec lane `opt5pk` (census + twin) + bench I-note. DECIDES: chartered only if the twin beats the shipped chain by more than the IQR on a cell the bench also carries; a zero population on corpus and bench-exports = the trigger is unmet and only a bench cell can meet it.
   [2026-10-03 bench O-82 A2: the one real counted-string witness (utf8 qnt-counted-3b, `(?:日本){2,}`) is already DFA-routed at 0.0890 ns/B, x29.7 over forced VM (2.6407), x2.19 behind rust (0.0407); D77 trigger NOT met; whether the target is the nest family (`(?:CLASS{p,q}){m,n}`) or the literal-repeat shape stays open. Scan-edge cost reading (the owning [OPT-EDGE] is archived verbatim): O-82 A2(3) loglines -fno-scan-edge max move 1.44% (iso-ts) inside the ~1.32% same-pin floor — no cost, no win, standing reading confirmed.] RULED 2026-10-03 (Frank): the period-k target (nest family vs literal-string repeat) stays OPEN — neither has a measured need while the one real witness is already DFA-fast (O-82 A2).
-- [ENG-ABS-CARET] STATE:not-started — ENG_UNANCH ABSORBS `^` (the DD-7 absorption half, re-homed under D42.7)
-  filed: 2026-09-30 lane parkmeas
-  status (2026-09-30): not started; REFILED 2026-09-30 by lane parkmeas out of [ENG-ABS]'s closed first mechanism, D137
-  next: selected by measurement when an [OPTLOOP] cycle opens (D119/D137); no row-specific trigger recorded
-  refs: decisions D8 D42 D81 D137
-  WITNESS (2026-12-13, lossread, window 12-13 pin 8ebbb8813, capability@0.4, ratio = pcrec/engine): C6: wild-waf-crs-942360-concat-sqli large vs x5.7 / re2 x3.0 / rust x2.7 (short rust x1.3): one `^(?:json\.)?` arm in an unanchored alternation forces the attempt route, a 522-state DFA started at every position (39.3 instr/B). Suggestion 5, size L, lowest rank (loss mass 2.88, score 1.0). Not scheduled. docs/dev/lanes/lossread_report.md.
-  D8 left `^` on ENG_ATTEMPT because the reverse machine has no position-dependent BOT variant; the slow shape is `^` on only SOME branches (`(^a|b)c`). GATE MET (correcting ph3_reassessment_2026-09-28.md #7): [BENCH-1]'s witness exists — cycle 1's wild-waf-crs-942360-concat-sqli (thr 5.41x vs re2-longest, srch 1.53x; RX_DFA_SCAN attempt, prefilter/table/edge none, start_max = subject_length, 8.83 ns/B; cycle1_analysis.md M5) and cycle1_profile.md M5.b measured the upper bound x3.51 (8.42 -> 2.40 ns/B, 48% short of the 1.62 target) at a SUMMED 537,078 B.
-  THE SAME POPULATION is [OPT-ATTEMPT-SPLIT]'s (ratified, batch 2 or later, `--tune`-position candidate on size): two constructions for one slow shape — split (one attempt of the original + an ENG_UNANCH built without the anchored branches, up to 2x table bytes) vs absorb (the reverse BOT variant, an engine change) — to be compared on SIZE before either is built. MEASUREMENT NEED (parkmeas_report.md A3): the ATTEMPT-SPLIT precondition census (corpus + capability stamp data: ENG_ATTEMPT with start_max = subject_length, D81's 180/995 not split by start_max), the summed size of the split form over the whole slow-shape population, and any second bench cell with a non-top-level `^`; owner pcrec lane `attemptcensus` (compile-only, no timing, Mac OK) + a bench I-note.
-  DECIDES: population ~ the one witness and size >= 1.5x = a `--tune` position for ATTEMPT-SPLIT and this row DECLINED; population > ~2% of DFA artifacts = a panel-eligible split-vs-absorb design. [2026-10-03 bench O-82 A3: still a SINGLE witness — wild-waf-crs-942360-concat-sqli remains the only non-top-level-`^` pattern corpus-wide.] CROSS-LINK (plclean 2026-10-12): shares its single witness with [OPT-ATTEMPT-SPLIT] (now the start-pinned member of [MATCH-SPLIT], step 2 START+FREE) and [OS-4] (absorbed there).
 - [ENG-ISL-S2] STATE:not-started — VM alternation island STEP 2 shapes (tail form, class-member expansion)
   filed: 2026-09-30 lane parkmeas
   status (2026-09-30): not started; REFILED 2026-09-30 by lane parkmeas out of [ENG-ISL]'s closed remainder, D137
@@ -2653,8 +2658,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [WIDE-CLASS-STEP] STATE:not-started — large non-ASCII classes use the character-stepped DFA; the byte DFA only at --tune=2
   filed: 2026-12-23 Frank ("I pre approve a slowdown for \p{L}. If it is slower, then have it only use the dfa form at the fastest speed dial setting"), D227
   status (2026-12-23): not started. Today, utf8: `\p{L}{2,30}@` 1.7 s, 233 KB as a VM with a DFA pre-check; behind a UCP `\b` the character-stepped form takes it at 14 ms, 23 KB.
-  next: the timing of 2026-12-24 (today, VM alone, character-stepped, several languages); then the architecture note, the design, their reviews, a build go
-  refs: D227; D134; D129 item 4; K200; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/ucp_measurements/u3_island_twin.md; docs/dev/reviews/2026-12-23-r321-dfawork-design.md
+  next: the design (lane wclassdesign) against docs/design/wide_class_arch.md, ACCEPTED 2026-12-23: the class-cost measure, thresholds by dial position from a timing (D227 add. 1), units RM-1, RM-2, S14, the front, `preferred`; its review; a build go
+  refs: docs/design/wide_class_arch.md; D227; D134; D129 item 4; K200; K238; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/ucp_measurements/u3_island_twin.md; docs/dev/reviews/2026-12-23-r321-dfawork-design.md
 - [EMIT-COVERAGE] STATE:not-started — branch coverage of the GENERATED matchers over the corpus: which emitted branches no test takes
   filed: 2026-12-09 Frank ("Emit coverage: yes", answering emit-coverage: a one-time census of the emitted code's branch coverage across the corpus, a later lane turning uncovered branches into aimed witnesses)
   status (2026-12-09): not started. Motivated by K182: a default wrong answer sat ~3.5 months in the offset-set/run-pinned reseed while millions of generated patterns ran, because no test reached its "skip did not move, match in flight" branch (the corpus had no pattern of the shape).
@@ -2706,11 +2711,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: by cost; the depths form replaces the kept/fresh pair, so it is also the simpler code
   refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [COVER-WALK-QUAD]
 
-- [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
-  filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
-  status (2026-12-02): filed; today only `vlb2_gen.py` (outside `make test`) checks the shape and offset the d27 refusal cells promise in their `# tag` lines; the 7 DISPUTED cells of r146 are what that hid
-  next: design a `perr` form that pins the offset (and, where promised, a sentence substring), spec it in rxt_format.md §1.5¶6, then promote the vlb2_refuse.rxt tags
-  refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; docs/dev/lanes/vlbbuild_report.md (author finding 1); tests/lookaround/d27/vlb2_gen.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
 - [VLB-WIDTH-EDGES] STATE:not-started — one `pcrec_width_edges` step for the width path's edges, spelled three times today
   filed: 2026-12-02 manager (review r146 STRUCTURE-9, ruled PLAN)
   status (2026-12-02): filed; `cg_wedges` (by the READS column), `lj_walk` and `lj_dupname` (by kind) agree because only A_BREF and A_CALL carry REFS/TARGET; the saturation shortcut's D1 rests on that agreement
@@ -2724,7 +2724,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [VLB-REFUSE-WHY] STATE:not-started — vlb_accept.py compares each `refuse:WHY` label with pcrec's sentence
   filed: 2026-12-02 manager (review r146 PINS-3, ruled PLAN, small)
   status (2026-12-02): filed; 74 of the 107 refusal cells pin only "exits 1"; all 57 sentences measured are right today; about 10 lines (a WHY -> sentence-substring table)
-  next: when the next lookbehind refusal row is added or re-ordered, or with [VLB-PERR-PIN]
+  next: when the next lookbehind refusal row is added or re-ordered
   refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; tests/lookaround/vlb_accept.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
 - [LANDWALK-CARD] STATE:not-started — the walk's measurement card in time units (lwhit, lwcall), and its wlen sweep
   filed: 2026-10-29 lane p1dsg2

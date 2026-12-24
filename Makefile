@@ -487,7 +487,8 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame \
       test-memfn-rank test-memfn-finder \
       test-spec test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-endmark test-partlayout \
-      test-kitproof test-casemap test-findall test-subst test-subst-d27 test-alloc test-checkers-d27 test-ci-shards test-cloud-population
+      test-kitproof test-casemap test-findall test-subst test-subst-d27 test-alloc test-checkers-d27 test-ci-shards test-cloud-population \
+      test-remover
 
 # CI does not run `test:` as one job: see `test-shard` / `test-ci-shards` below
 # and tests/ci/cloud_test_shards.tsv, which must name every member of this list exactly once
@@ -2095,6 +2096,15 @@ strict:
 	@TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh >/dev/null || { echo "strict: the kit's target table check did not pass:"; TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh; exit 1; }
 	@echo "strict: whole tree compiles clean with -Werror -Wshadow; the kit's target table check passes"
 
+# D48 addendum 1: the clean-up tools' self-tests (scripts/saferemove.py and its three users) run with the suite, unlike the
+# other scripts' tests: they delete files, and no other run would notice a break. Reads and writes only directories of its own
+# under the scratch root. Text, git and python only, so it does not depend on `all`. ~4 min, most of it wtprune.test's.
+test-remover:
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-remover.ran"; fi
+	bash scripts/tests/wtprune.test
+	@if [ ! -r /proc/self/cwd ]; then echo "SKIP: test-remover: no /proc here, scratchprune keeps everything (tmpdir.sh.test, scratchprune.test)"; \
+	else bash scripts/tests/tmpdir.sh.test && bash scripts/tests/scratchprune.test; fi
+
 # Self-tests for scripts/ (watchdog today), run ON CHANGE via make dependency
 # rather than per suite run — opt-in like strict, never part of `make test`
 # (Frank, 2026-08-16; decisions.md D48; the mechanism is scripts/Makefile's
@@ -2519,7 +2529,7 @@ clean:
         test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-g2n test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
         test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows \
-        test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-checkers-d27 test-shard test-ci-shards test-cloud-population cloud-check cloud-reweight \
+        test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-checkers-d27 test-shard test-ci-shards test-cloud-population test-remover cloud-check cloud-reweight \
         smoke hooks strict testscripts ubsan asan san lint alloc mech bench \
         ubsan-locked asan-locked san-locked lint-locked alloc-locked test-alloc cloudgate-strict cloudgate-lint test-recursion-identity-locked \
         fuzz clean

@@ -62,12 +62,16 @@ file is the index and the standing rules.
   clean; quiet `--quiet-min` 120; no cwd inside — unreadable evidence = exit
   2; not `.mac-suite.lock` owner; not in `worktrees/.wtprune.keep` nor
   containing another worktree; not named by a pending or running box-queue job,
-  2026-12-22: job 230 lost its pruned tree while it waited); plain
-  `git worktree remove` without --force.
+  2026-12-22: job 230 lost its pruned tree while it waited). It goes by a
+  written list through `saferemove.py` (D226), never git's own removal, and
+  not at all with a submodule, another repository's worktree or a repository
+  no test made in it.
   Dirty/unmerged/nested: `--apply --force NAME..` (named only; relaxes only
-  gates 1/3/4, saves diff to `worktrees/.wtprune.force/`; a failed removal is
-  left on disk, never `rm -rf`). `--delete-branches` = `git branch -d`.
-  Non-git entries (cells, scratch) only via `--dir NAME`. Logs to
+  gates 1/3/4, saves the diff and the untracked files to
+  `worktrees/.wtprune.force/` first; no complete copy, no removal; a failed
+  removal is left on disk, never `rm -rf`). `--delete-branches` = `git branch -d`.
+  Non-git entries (cells, scratch) only via `--dir NAME`, which takes that
+  directory alone (r323: it took every removable worktree too). Logs to
   `worktrees/.wtprune.log`. Bash 3.2-clean. Self-test `tests/wtprune.test`.
 - Heavy run control (see the run-control family below): take the box lock
   (`scripts/boxlock status` / `boxlock run`), queue with `scripts/boxqueue`,

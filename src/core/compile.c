@@ -513,6 +513,28 @@ bool pcrec_prefix_acceptable(const char *p, char *why, size_t whysz)
     return true;
 }
 
+/* The template's parse and emission, as a `pcrec_arena_run` body over the
+ * arena the parse is written in. */
+typedef struct {
+    Arena                   *a;
+    const char              *tmpl;
+    size_t                   len;
+    const PcrecSubstOptions *o;
+    pcrec_output            *out;
+    pcrec_error             *err;
+    int                      rc;
+    bool                     emitted;
+} SubstJob;
+static void subst_body(void *ud)
+{
+    SubstJob *j = ud;
+    SubstTmpl t;
+    j->rc = pcrec_subst_parse(j->a, j->tmpl, j->len, j->o->encoding,
+                              j->o->extended, &t, j->err);
+    if (j->rc == 0)
+        j->emitted = pcrec_emit_subst(j->a, j->tmpl, j->len, &t, j->o, j->out);
+}
+
 /* [M4-SUBST] Compiles a substitution template into a subst artifact: the
  * prefix check `pcrec_compile` applies, the template parse, the emitter.
  * Not a pattern compile, so it does not run `compile_driver` and has no
@@ -521,21 +543,20 @@ int pcrec_subst_compile(const char *tmpl, size_t len, const PcrecSubstOptions *o
                         pcrec_output *out, pcrec_error *err)
 {
     Arena a = { 0 };
-    SubstTmpl t;
+    SubstJob j = { .a = &a, .tmpl = tmpl, .len = len, .o = o, .out = out, .err = err };
     out->c_src = out->h_src = NULL;
     if (!pcrec_prefix_acceptable(o->prefix, err->msg, sizeof err->msg)) {
         err->pos = 0;
         err->input = PCREC_ERR_INPUT_TEMPLATE;
         return -1;
     }
-    int rc = pcrec_subst_parse(&a, tmpl, len, o->encoding, o->extended, &t, err);
-    if (rc == 0 && !pcrec_emit_subst(tmpl, len, &t, o, out)) {
-        *err = (pcrec_error){ .msg = "out of memory compiling this template",
-                              .input = PCREC_ERR_INPUT_TEMPLATE };
-        rc = -1;
-    }
+    const bool ran = pcrec_arena_run(&a, subst_body, &j);
     pcrec_arena_free(&a);
-    return rc;
+    if (ran && j.rc != 0) return j.rc;
+    if (ran && j.emitted) return 0;
+    *err = (pcrec_error){ .msg = "out of memory compiling this template",
+                          .input = PCREC_ERR_INPUT_TEMPLATE };
+    return -1;
 }
 
 /* Frees every heap array and StrBuf a Job may have allocated
@@ -1904,6 +1925,12 @@ static const FitRung *fit_rung_of(FitAct act)
     return &fit_rungs[sizeof fit_rungs / sizeof fit_rungs[0] - 1];
 }
 
+/* Says to the caller that asked (`PcrecEmitIn.broke`) how this compile broke. */
+static void broke_say(const PcrecEmitIn *in, PcrecBroke how)
+{
+    if (in && in->broke) *in->broke = how;
+}
+
 /* [DEC-FALLBACK] the arrival's LABEL SET (§1.1), from the flags the failed
  * attempt left in `cx`; `FIT_L_OTHER` when it set none. */
 static unsigned fit_labels(const Ctx *cx)
@@ -2708,6 +2735,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                           PcrecFactsHook facts_hook, void *facts_ud,
                           const PcrecEmitIn *emit_in, int *describe_ncap)
 {
+    broke_say(emit_in, PCREC_BROKE_NOT);
     pcrec_options defo;
     pcrec_default_options(&defo);
     if (opt) defo = *opt;   /* local copy: keeps params setjmp-safe */
@@ -3217,6 +3245,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * cannot go through `pcrec_ctx_nomem` */
             const bool nomem = !cx.job;
             job_cleanup(&cx);
+            if (nomem) broke_say(emit_in, PCREC_BROKE_NOMEM);
             if (err) snprintf(err->msg, sizeof(err->msg), "%s",
                               nomem ? NOMEM_TEXT : "invalid arguments");
             pcrec_dfa_memo_free(&dmemo);
@@ -3290,6 +3319,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * `cx.failed_nomem` is per-arrival by construction (its own
                  * comment, internal.h). */
                 FIT_TRACE(&cx, fit_rung_of(FIT_PROPAGATE)->name, 0, "fb-nomem");
+                broke_say(emit_in, labels & FIT_L_NOMEM ? PCREC_BROKE_NOMEM
+                                                        : PCREC_BROKE_INTERNAL);
                 job_cleanup(&cx);
                 pcrec_dfa_memo_free(&dmemo);
                 return -1;
@@ -4604,6 +4635,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
      * attempt too few" into a bare `-1` with `err->msg` still cleared from
      * entry: a caller sees failure with no diagnostic at all, which is the
      * one outcome this driver is built never to produce. Name it instead. */
+    broke_say(emit_in, PCREC_BROKE_INTERNAL);
     if (err && err->msg[0] == 0)
         snprintf(err->msg, sizeof err->msg,
                  "internal error: compile attempts exhausted (%d) without a "

@@ -66,7 +66,7 @@ Always on, whatever the situation:
 - **A fix shape recommended to the owner is checked against the mechanism it relies on and stated at the CLASS level** (D203, 2026-11-24:
   K155's "free it on the error path" had no error path, errors longjmp to one setjmp, and the arena-backed-builder rule had ~29 siblings); bugs are not plan items, so the close-out, 90% and one-pass doctrines do not apply to them.
 - **A lane's "cloud runs dispatched" is a claim** (2026-11-16, covs2g named four runs, one existed): at acceptance
-  run `git ls-remote origin 'refs/heads/cloud/main/*/NAME*'`; briefs demand that line as proof.
+  run `git ls-remote origin 'refs/heads/cloud/*/*/NAME*'` (any owner: a lane may pass its own name, 2026-12-23); briefs demand that line as proof.
 - **A status claim about a set or a row is READ from the journal and `git log`, never from a plan status line**
   (2026-11-18, session 140, three stale rows in one day: I told Frank a GO'd set had "no work since" when it had
   landed four days earlier; [REQ-LOOKAROUND] read not-started with a nine-day-old build go; [LANDWALK] not-started

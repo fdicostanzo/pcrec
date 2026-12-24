@@ -1,0 +1,12 @@
+# The `perr N` pin's witness: the first block holds, the second states a wrong
+# offset and must fail, the third is a bare `perr`.
+pattern (a+)(?<=\1)x
+features all
+perr 4
+
+pattern (a+)(?<=\1)x
+features all
+perr 5
+
+pattern a(b
+perr

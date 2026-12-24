@@ -4205,6 +4205,11 @@ already builds (the delegation would then need ordering); or the .test
 population grows enough that `make testscripts` deserves a suite-style
 summary line.
 
+### D48 addendum 1 — the remover's tests run in `make test` too (manager, 2026-12-23, review r320)
+
+- **RULING.** `scripts/tests/scratchprune.test`, `tmpdir.sh.test` and `wtprune.test` are a section of `make test` (`test-remover`), and of `make testscripts` as before. D48 stands for every other script.
+- **Why.** D48 keeps a script's test out of the suite because an unchanged script needs no second test. These scripts delete files (D226), and no other run would notice a break: an edit to `scripts/saferemove.py` landed unseen as long as only `make testscripts` ran the test, by hand.
+
 ## D47 ADDENDUM — F-1 ruled: K does NOT vary per-quantifier in v1; the clamp is DEFERRED to its own row (Frank, 2026-08-16, twenty-seventh session, on the R25 panel)
 
 The counter-K design note proposed a downward-only per-quantifier clamp
@@ -10680,3 +10685,12 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **The manager's proposal for the measure, not ruled:** the number of states ONE character of the class costs as UTF-8 bytes (its minimal byte automaton), never the number of characters. Counted by hand (python's Unicode tables, session 163): four accented letters 2, not-`a` 8 (1.1 M characters), Cyrillic 13, Greek 18, Han 20 (97,668 characters), digits 25, `\p{Lu}` 74, `\p{Ll}` 84, `\p{P}` 128 (855 characters), `\p{M}` 173, `\p{L}` 298, Unicode `\w` about 349. No common class measured lies between 25 and 74.
 - **Owed.** The thresholds come from a timing over classes of different cost, not from that gap (memory pcrec-suspect-tuning-constants). A loss over 4 times still goes to him first.
 
+## D228 — `repeat-scan`: `^` in a branch joins the ordinary scan; the scan memory is parked, to be pursued later (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** "Shall I start the architecture note and design for moving `^` onto the normal search, with no build until you've seen it, and park the scan memory?"
+- **His concerns first.** > the first one sounds like a very specific bespoke optimization. The second sounds like very different new functionality for a very small case. What are the general forms of these? / I want to make sure it's well considered and not a hack. Right now it sounds like a hack.
+- **His words.** > ^ yes start on this one. Park the memory idea for later under the opt loop item. I do want to pursue it at some point
+- **RULING 1.** An architecture note, then a design, for `^` on the ordinary scan ([ENG-ABS-CARET]); no build before he has seen it. It is excepted from the optimization hold (D212 addendum 1) as far as the design.
+- **RULING 2.** The scan memory is a parked row under [OPTLOOP], [SCAN-MEMORY]: wanted, not declined. K195, K201 and K202 stay open and point there.
+- **What he was told, and the note must hold to.** The general form: `^` is a one-character lookbehind like `\b` and `(?<!x)`, a row of the same table, and stops being a special case. The patterns that lose by it (some `(?m)^`) keep today's route by a general rule, not a list.
+- **Study.** docs/design/search_reread.md.

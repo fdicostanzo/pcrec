@@ -425,6 +425,18 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# K226's class: a file call's failure is asked "not there, or not known?". A
+# source scan, no build; what the answers do is test-alloc's.
+# ---------------------------------------------------------------------------
+OUTFC="$WORKDIR/file_calls_check.out"
+if python3 -I "$SCRIPT_DIR/file_calls_check.py" "$ROOT_DIR" >"$OUTFC"; then
+    ok "$(sed 's/^PASS: //' "$OUTFC")"
+else
+    cat "$OUTFC"
+    bad "file_calls_check: $(grep -c '^FAIL' "$OUTFC") finding(s) — see above"
+fi
+
+# ---------------------------------------------------------------------------
 # [K155] no heap builder on the compile path: every compile-path StrBuf is a
 # scratch (arena) builder, every private Arena and raw heap call is on the
 # allowlist with its reason, and every Job StrBuf is freed by job_cleanup.
