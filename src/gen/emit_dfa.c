@@ -11885,7 +11885,11 @@ static const CandNode cand_nodes[CAND_NNODES] = {
                              CN(CAND_SLOT_NEXT) | CN(CAND_NODE_VERIFIER),
                              .reads = { [CAND_SLOT_BOUND] = CAND_ON(CAND_ROUTE_VM),
                                         [CAND_SLOT_NEXT]  = CAND_ON(CAND_ROUTE_DFA) |
-                                                            CAND_ON(CAND_ROUTE_ATTEMPT) },
+                                                            CAND_ON(CAND_ROUTE_ATTEMPT),
+                                        /* [K249] R4's scan proof asks the
+                                         * pre-check's site, as NEXT's K does
+                                         * (`ofs_test_verifies_run`) */
+                                        [CAND_SLOT_LOCATE] = CAND_ON(CAND_ROUTE_DFA) },
                              /* E7 re-locates into the prefilter, the step
                               * hands the next candidate: both after K49's
                               * advance */

@@ -127,6 +127,7 @@ def texts(lm, need, u):
         for h in ("a", "e") + (("z",) if u else ()):
             h = h.encode() + L
             T["guard-" + h[:1].decode(), n] = (h + h + b"-" * n)[:n - 1] + q
+        T["paid-guard", n] = (b"b" * (n // 32 + 8) + L + b" e" + L + b"e" + L + b"-" * n)[:n - 1] + q     # r348 F3
         if u:                                   # ONE landmark, and it matches (r348 F4)
             T["one-match-front", n] = (u + pr + b" " * n)[:n]
             T["one-match-end", n] = (b" " * n)[:max(n - len(u) - 1, 0)] + b" " + u
@@ -171,7 +172,7 @@ def main():
         same = all([x[0] for x in res[n]] == [x[0] for x in res[ver[0][0]]] for n in res)
         why = {n: re.search(r'RX_REQ_WHY "(.*?)"', src[n])[1] for n in src}
         return dict(enc=enc, pat=pat, lm=lm, need=need, same=same, why=why, texts=["%s/%d" % k for k in T], res=res)
-    with cf.ThreadPoolExecutor(3) as ex:
+    with cf.ThreadPoolExecutor(int(os.environ.get("PROCS", 3))) as ex:
         R = list(ex.map(one, enumerate(rows)))
     json.dump(R, open(out, "w"))
     print(len(R), "patterns, matches equal on", sum(r["same"] for r in R))

@@ -110,6 +110,8 @@ exact	-	a(b|c)+d
 clamped	-e utf8	[^b]*+c
 retry-anchored	-	^(?(DEFINE)(?<g>a{1,3}))(?>(?&g))aa$
 adaptive-dense	-fno-long-lookaround-dfa	[a-z](?=[a-z][a-z])
+# [K249] R4 over a run-pinned scan: its proof asks the pre-check's site, which reads LOCATE.
+adaptive	-	(?<=foo)(?>bar)
 adaptive	-	[^b]*+c
 fixed	-fno-hyb-reseed	[^b]*+c
 bot	-	^(a)(b|c)

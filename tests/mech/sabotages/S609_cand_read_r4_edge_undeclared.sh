@@ -19,8 +19,11 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='                             .reads = { [CAND_SLOT_BOUND] = CAND_ON(CAND_ROUTE_VM),
                                         [CAND_SLOT_NEXT]  = CAND_ON(CAND_ROUTE_DFA) |
-                                                            CAND_ON(CAND_ROUTE_ATTEMPT) },'
-SAB_AFTER='                             .reads = { [CAND_SLOT_BOUND] = CAND_ON(CAND_ROUTE_VM) },   /* SABOTAGE S609 */'
+                                                            CAND_ON(CAND_ROUTE_ATTEMPT),
+                                        /* [K249] R4'"'"'s'
+SAB_AFTER='                             .reads = { [CAND_SLOT_BOUND] = CAND_ON(CAND_ROUTE_VM),   /* SABOTAGE S609 */
+                                        /* [K249] R4'"'"'s'
+# RE-AIMED 2026-12-24 (lane needbyte3, K249): RETRY gained its read of LOCATE, which the plant keeps. Intent unchanged.
 # RE-AIMED 2026-12-01 (lane l2build, span_arms L2; reason restated by lane l2fix, review r140 RESEED-1):
 # NOT NEEDED. The old witness `[a-z](?=the)` moved `RX_DFA_PREFILTER` `byte-class` -> `handoff` at L2 but
 # kept `RX_VM_RESEED "adaptive-dense"`, the one stamp this reach reads; the new witness is equally good.
