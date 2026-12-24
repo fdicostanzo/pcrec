@@ -50,8 +50,8 @@
  *
  * Takes an `Arena *` and returns refusals in `pcrec_error`: there is no `Ctx`
  * on this path (the subst compile is not a pattern compile, and a compile's
- * FAIL `setjmp` is compile.c's), so allocation failure is the arena's own abort
- * (an `Arena` with no `.cx`); the only caller is the CLI until [IFACE-PUSH]
+ * FAIL `setjmp` is compile.c's), so allocation failure goes to the landing the
+ * template compile runs in (`subst_body`, compile.c); the only caller is the CLI until [IFACE-PUSH]
  * gives the template a library entry. */
 
 #include <stdio.h>

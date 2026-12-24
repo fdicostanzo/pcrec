@@ -138,7 +138,7 @@ static int raw_same(const char *name, const KsMeasSet *pre, const KsMeasSet *fre
 static int check_one(const char *dir, const char *name, const KsMeasSet *pre,
                      const char *text, size_t len)
 {
-    KsAlloc al = { chk_alloc, NULL };
+    KsAlloc al = { chk_alloc, NULL, NULL };
     const KsMeasSet *fresh;
     char path[4096], hex[17];
     FILE *f;

@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""tests/core/file_calls_check.py -- every file call in src/ and cli/ asks "not there, or not known?".
+
+  file_calls_check.py ROOT
+
+A stat that failed for want of memory read as "no such file" sends a search on
+to another file of the same name, which is then compiled with exit 0 (review
+r318 F3). So a call below that can fail is answered through `pcrec_ks_there`
+(src/core/ksrc.h). A function asks at least once per file call it makes, or it
+is in NEED_NOT with the reason. What this cannot see: that the answer is then
+used rightly; that is tests/core/alloc_check.c's and cli_alloc_check.py's, which
+make the calls fail. Exit 1 on any finding.
+"""
+import glob, os, re, sys
+
+CALL = re.compile(r"(?<![\w.>])(stat|lstat|fstat|fstatat|access|faccessat|open|openat|opendir|"
+                  r"fdopendir|readdir|scandir|realpath|readlink|fopen|freopen|fdopen)\s*\(")
+ASK = re.compile(r"\bpcrec_ks_there\s*\(")
+SAYS = "its message is perror's, which names the cause, and the run ends there"
+NEED_NOT = {
+    ("cli/main.c", "write_in_place"): SAYS,
+    ("cli/main.c", "file_equals"): SAYS,
+    ("cli/main.c", "write_file"): SAYS,
+    ("cli/main.c", "read_whole_file"): SAYS,
+    ("cli/main.c", "harness_measures_load"): "a test build's lever: refused, and no other file is tried",
+}
+MIN_CALLS = 14   # measured 19 (2026-12-23); far fewer means the scan is broken
+
+
+def blank(text):
+    """Comments and literals blanked, line breaks kept."""
+    pat = r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\''
+    return re.sub(pat, lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+
+
+def functions(text):
+    """(name, first line, body) of each function: a body is `{` to `}` in column 0."""
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        if lines[i].rstrip() == "{":
+            j = i
+            while j < len(lines) and lines[j].rstrip() != "}":
+                j += 1
+            k = i - 1
+            while k > 0 and lines[k - 1].strip() and not re.search(r"[;}]\s*$", lines[k - 1]):
+                k -= 1
+            m = re.search(r"(\w+)\s*\(", " ".join(lines[k:i]))
+            yield (m.group(1) if m else "?"), i, "\n".join(lines[i:j])
+            i = j
+        i += 1
+
+
+def scan(name, text, need_not):
+    """(findings, number of calls, the NEED_NOT rows used) of one file."""
+    text = blank(text)
+    bad, used, calls, inside = [], set(), 0, 0
+    for fn, at, body in functions(text):
+        n, asks = len(CALL.findall(body)), len(ASK.findall(body))
+        inside += n
+        if not n:
+            continue
+        if (name, fn) in need_not:
+            used.add((name, fn))
+        elif asks < n:
+            bad.append("%s:%d: %s makes %d file call(s) and asks pcrec_ks_there %d time(s)"
+                       % (name, at + 1, fn, n, asks))
+    calls = len(CALL.findall(text))
+    if calls != inside:
+        bad.append("%s: %d file call(s) outside any function this scan reads" % (name, calls - inside))
+    return bad, calls, used
+
+
+def self_test():
+    asks = "static int f(void)\n{\n    return pcrec_ks_there(stat(p, &s) == 0);\n}\n"
+    plain = "static int f(void)\n{\n    struct stat s;   /* stat(p) */\n    return stat(p, &s);\n}\n"
+    return (scan("a.c", asks, {})[0] == [] and len(scan("a.c", plain, {})[0]) == 1
+            and scan("a.c", plain, {("a.c", "f"): "r"})[0] == []
+            and len(scan("a.c", "#define X(p) stat(p, 0)\n", {})[0]) == 1)
+
+
+def main():
+    root = sys.argv[1]
+    if not self_test():
+        print("FAIL: file_calls_check: the self-test's cases are not told apart")
+        return 1
+    bad, calls, used = [], 0, set()
+    for d in ("src", "cli"):
+        for path in sorted(glob.glob(os.path.join(root, d, "**", "*.[ch]"), recursive=True)):
+            with open(path, encoding="utf-8") as f:
+                b, n, u = scan(os.path.relpath(path, root), f.read(), NEED_NOT)
+            bad += b
+            calls += n
+            used |= u
+    bad += ["%s: %s is in NEED_NOT and makes no file call" % k for k in NEED_NOT if k not in used]
+    if calls < MIN_CALLS:
+        bad.append("only %d file calls found (floor %d): the scan is broken" % (calls, MIN_CALLS))
+    for b in bad:
+        print("FAIL: file_calls_check: " + b)
+    if not bad:
+        print("PASS: file_calls_check: %d file calls, each asked through pcrec_ks_there but %d functions' "
+              "with their reasons" % (calls, len(NEED_NOT)))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

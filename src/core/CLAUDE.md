@@ -6,7 +6,7 @@ editing here: read NOTES.md first (standing rules: one `compile_driver`, pass or
 
 ## Files
 
-- arena.c — zeroing arena allocator, its registry ([ARENA-SCOPES]), the error channel.
+- arena.c — zeroing arena allocator, its registry ([ARENA-SCOPES]), the error channel, the landing of an arena no compile owns (`pcrec_arena_run`).
 - axes.def — optimization-axis table (deny/force tokens, spellings, default polarity).
 - case_tables.inc — GENERATED simple case map for substitution case forcing.
 - compile.c — pipeline driver (`compile_driver`, retry/fit ladder, tune application, hooks, compound walk) and `pcrec_subst_compile`.

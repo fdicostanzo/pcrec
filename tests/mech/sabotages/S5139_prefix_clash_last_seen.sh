@@ -8,7 +8,7 @@ SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/resource/run_resource_tests.sh|CLASHD/c2.rxt|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            else if (i < ci && strcmp(all[i].owner, all[j].owner)) { ci = i; cj = j; }
+SAB_BEFORE='        else if (i < c->ci && strcmp(c->all[i].owner, c->all[j].owner)) { c->ci = i; c->cj = j; }
 '
-SAB_AFTER='            else if (strcmp(all[i].owner, all[j].owner)) { ci = i; cj = j; }   /* SABOTAGE S5139 */
+SAB_AFTER='        else if (strcmp(c->all[i].owner, c->all[j].owner)) { c->ci = i; c->cj = j; }   /* SABOTAGE S5139 */
 '

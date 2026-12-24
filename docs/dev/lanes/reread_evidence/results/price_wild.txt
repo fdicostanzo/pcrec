@@ -1,0 +1,55 @@
+same	wild	dfa/attempt	False	5368 7560	78	85	78	85	^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$
+same	wild	dfa/attempt	False	6728 8672	78	85	78	85	^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$
+same	wild	dfa/attempt	True	3312 4800	99	118	179	248	^[a-zA-Z0-9_+&*-]+(?:\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$
+same	wild	vm/attempt	False	11162 13378	138	147	138	147	^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$
+same	wild	vm/attempt	False	6835 8499	135	146	135	146	^\d{5}(-\d{4})?$
+same	wild	dfa/attempt	True	3173 4973	88	120	156	196	^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+same	wild	vm/attempt	True	21258 23386	151	173	151	173	^(?>(?:kern|user|mail|daemon|auth|syslog|cron)\.(?:emerg|alert|crit|err|warning|notice|info|debug)): (.*)$
+same	wild	vm/attempt	True	20978 23130	151	173	151	173	^(?:(?:kern|user|mail|daemon|auth|syslog|cron)\.(?:emerg|alert|crit|err|warning|notice|info|debug)): (.*)$
+same	wild	vm/unanchored	True	7103 9095	4230558	4347026	16990162	19295939	(?<![0-9.+-])(?>[+-]?(?:(?:[0-9]+(?:\.[0-9]+)?)|(?:\.[0-9]+)))
+same	wild	dfa/unanchored	False	4460 5980	3252849	3386540	8978566	10328875	(?<![0-9.+-])(?:[+-]?(?:(?:[0-9]+(?:\.[0-9]+)?)|(?:\.[0-9]+)))
+same	wild	vm/unanchored	True	17201 18921	7579607	8006471	8582008	9368269	(?>(?<!\\)(?>"(?>\\.|[^\\"]+)+"|""|(?>'(?>\\.|[^\\']+)+')|''|(?>`(?>\\.|[^\\`]+)+`)|``))
+same	wild	dfa/unanchored	True	8861 10125	4475365	4792851	5673451	6067982	(?:(?<!\\)(?:"(?:\\.|[^\\"]+)+"|""|(?:'(?:\\.|[^\\']+)+')|''|(?:`(?:\\.|[^\\`]+)+`)|``))
+same	wild	vm/unanchored	True	8454 10270	4407229	5791786	24764	24764	(?>[A-Za-z]+:|\\)(?:\\[^\\?*]*)+
+same	wild	dfa/attempt	True	3120 4616	93	118	93	118	^[A-Za-z]:\\(?:[^<>:"/\\|?*]+\\)*[^<>:"/\\|?*]+$
+same	wild	dfa/unanchored	True	63573 64869	4219158	4757982	2893044	3127793	(?i)\b(?:d(?:atabas|b_nam)e[^0-9A-Z_a-z]*\(|(?:information_schema|m(?:aster\.\.sysdatabases|s(?:db|ys(?:ac(?:cess(?:objects|storage|xml)|es)|modules2?|(?:object|querie|relationship)s))|ysql\.db)|northwind|pg_(?:catalog|toast)|tempdb)\b|s(?:chema(?:_name\b|[^0-9A-Z_a-z]*\()|(?:qlite_(?:temp_)?master|ys(?:aux|\.database_name))\b))
+same	wild	dfa/unanchored	True	13396 14596	2118663	2246398	24726	24733	(?i:sleep\s*?\(.*?\)|benchmark\s*?\(.*?\,.*?\))
+same	wild	dfa/unanchored	False	7694 8958	1796626	1832774	351923	351784	(?i)union.*?select.*?from
+same	wild	dfa/attempt	True	197784 209640	10118226	13526094	9753913	13162737	(?i)\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|sc)|(?:inser|selec)t|load)[\s\x0b]+(?:char|group_concat|load_file)\b[\s\x0b]*\(?|end[\s\x0b]*?\);)|[\s\x0b\(]load_file[\s\x0b]*?\(|[\"'`][\s\x0b]+regexp[^0-9A-Z_a-z]|[\"'0-9A-Z_-z][\s\x0b]+as\b[\s\x0b]*[\"'0-9A-Z_-z]+[\s\x0b]*\bfrom|^(?:json\.)?[^A-Z_a-z]+[\s\x0b]*?(?:(?:(?:(?:cre|trunc)at|renam)e|d(?:e(?:lete|sc)|rop)|(?:inser|selec)t|load)[\s\x0b]+[0-9A-Z_a-z]+|u(?:pdate[\s\x0b]+[0-9A-Z_a-z]+|nion[\s\x0b]*(?:all|(?:sele|distin)ct)\b)|alter[\s\x0b]*(?:a(?:(?:ggregat|pplication[\s\x0b]*rol)e|s(?:sembl|ymmetric[\s\x0b]*ke)y|u(?:dit|thorization)|vailability[\s\x0b]*group)|b(?:roker[\s\x0b]*priority|ufferpool)|c(?:ertificate|luster|o(?:l(?:latio|um)|nversio)n|r(?:edential|yptographic[\s\x0b]*provider))|d(?:atabase|efault|i(?:mension|skgroup)|omain)|e(?:(?:ndpoi|ve)nt|xte(?:nsion|rnal))|f(?:lashback|oreign|u(?:lltext|nction))|hi(?:erarchy|stogram)|group|in(?:dex(?:type)?|memory|stance)|java|l(?:a(?:ngua|r)ge|ibrary|o(?:ckdown|g(?:file[\s\x0b]*group|in)))|m(?:a(?:s(?:k|ter[\s\x0b]*key)|terialized)|e(?:ssage[\s\x0b]*type|thod)|odule)|(?:nicknam|queu)e|o(?:perator|utline)|p(?:a(?:ckage|rtition)|ermission|ro(?:cedur|fil)e)|r(?:e(?:mot|sourc)e|o(?:l(?:e|lback)|ute))|s(?:chema|e(?:arch|curity|rv(?:er|ice)|quence|ssion)|y(?:mmetric[\s\x0b]*key|nonym)|togroup)|t(?:able(?:space)?|ext|hreshold|r(?:igger|usted)|ype)|us(?:age|er)|view|w(?:ork(?:load)?|rapper)|x(?:ml[\s\x0b]*schema|srobject))\b)
+same	wild	dfa/unanchored	False	3728 5008	87792	89631	24744	24777	(?i)/\*[\s\x0b]*?[!\+](?:[\s\x0b\(\)\-0-9=A-Z_a-z]+)?\*/
+same	wild	vm/unanchored	True	8114 9682	97497	97832	73425	73427	\b((?:A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16})\b
+same	wild	vm/unanchored	True	14645 15989	117329	117330	24740	24740	\b(github_pat_[0-9a-zA-Z_]{82})\b
+same	wild	vm/unanchored	True	29258 31378	79644	79841	516841	516841	(?i)https://hooks.slack.com/services/(T[a-z0-9_]{8}/B[a-z0-9_]{8,12}/[a-z0-9_]{24})
+same	wild	vm/unanchored	True	184736 186640	1722337	2057418	200465	200465	(?:username|USERNAME|user|USER)[ \t]*=[ \t]*["']([a-zA-Z0-9.@_\-+]{3,30})["']\s*[,;]?\s*(?:\s*(?:\#|//)[^\n\r]*[\n\r])*(?:password|pass|PASSWORD|PASS)[ \t]*=[ \t]*["']([^"']{5,30})["']
+same	wild	vm/attempt	True	13858 16722	159	175	177	201	^\s*((?:[+-]\d{6}|\d{4})-(?:\d\d-\d\d|W\d\d-\d|W\d\d|\d\d\d|\d\d))(?:(T| )(\d\d(?::\d\d(?::\d\d(?:[.,]\d+)?)?)?)([+-]\d\d(?::?\d\d)?|\s*Z)?)?$
+same	wild	vm/unanchored	True	11553 13513	1409185	1421176	1866975	1935140	"([^"\\]+)"\s*:\s*
+same	wild	dfa/unanchored	False	5517 6741	3061971	3265246	2183141	2241274	\b(?:true|false|null)\b
+same	wild	dfa/unanchored	False	3825 5057	27042	27455	24772	24923	(?<=\$)\d+(?:\.\d{2})?\b
+same	wild	vm/attempt	True	5436 6756	137	167	247	297	^(?!.*\.\.)[A-Za-z0-9.]+(?=@)
+same	wild	dfa/landmark-walk	False	4980 6140	426260	432920	1175401	1187317	(?<![\d.])\d+\.\d+(?![\d.])
+same	wild	vm/unanchored	True	9802 11290	101980	102173	66661	66859	(?<!\bnot\s{1,3}(?:\w{1,12}\s{1,3}){0,3})\bavailable\b
+same	wild	vm/attempt	True	7478 8934	1353	1786	1689	2234	^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$
+same	wild	vm/attempt	True	9083 10435	159	190	175	214	^(([0-9]+[-/])+)+$
+same	wild	vm/attempt	True	7783 9087	157	189	237	289	^([a-zA-Z0-9._%+-]+)+@
+same	wild	vm/attempt	True	11277 12677	143	188	143	188	^(([a-z]+)*)+$
+same	wild	vm/attempt	True	7577 8873	149	185	171	217	^(\d+)+$
+same	wild	vm/attempt	True	7932 9228	149	185	171	217	^(\d+\s*)+$
+same	wild	vm/attempt	True	9761 11169	146	188	146	188	^(\s+)*$
+same	wild	vm/unanchored	True	8092 9964	4297877	4937683	35382933	41619260	(a|)*\d
+same	wild	dfa/unanchored	False	3141 4557	2054829	2218465	1835594	1835618	[\x80-\xff]{2,4}
+same	wild	vm/unanchored	True	18051 19755	1957538	2013160	3701813	4199076	\b(?:ERROR|FATAL|CRIT)\b.{0,200}?\b(?:timeout|timed out|refused|denied|unreachable)\b
+same	wild	dfa/unanchored	False	12912 14304	68164	67380	1649816	1934065	"(?:GET|POST|PUT|PATCH|DELETE|HEAD) [^ "]+ HTTP/1\.[01]" 5[0-9]{2}\b
+same	wild	dfa/unanchored	False	4454 5678	2059673	2088071	3545328	3835585	\b[0-9]{10,19}\b
+same	wild	dfa/unanchored	True	23798 25054	4042568	4600036	24722	24732	(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])
+same	wild	dfa/unanchored	True	23997 25269	4042567	4600036	24722	24732	(?:(?<atom>[a-z0-9!#$%&'*+/=?^_`{|}~-]+)){0}(?:(?<qchar>[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])){0}(?:(?<label>[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)){0}(?:(?<octet>25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){0}(?:(?&atom)(?:\.(?&atom))*|"(?:(?&qchar))*")@(?:(?:(?&label)\.)+(?&label)|\[(?:(?:(?&octet))\.){3}(?:(?&octet)|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])
+# needs=True dfa/unanchored: 5 patterns; instructions after/before median 1.081, 95th 1.138, worst 1.138
+# needs=True dfa/attempt: 4 patterns; instructions after/before median 1.349, 95th 1.349, worst 1.349
+# needs=True vm: 22 patterns; instructions after/before median 1.056, 95th 1.314, worst 1.314
+# needs=False dfa/unanchored: 8 patterns; instructions after/before median 1.041, 95th 1.172, worst 1.172
+# needs=False dfa/attempt: 2 patterns; instructions after/before none
+# needs=False vm: 2 patterns; instructions after/before none
+# object bytes added: median 1488, largest 11856
+# 44 same
+# 26 patch_mem: not taken: no forward step
+# 9 patch_mem: not taken: no table-driven forward scan
+price: OK (44 compared, 0 different)

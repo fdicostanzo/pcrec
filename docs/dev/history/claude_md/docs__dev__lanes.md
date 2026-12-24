@@ -4849,5 +4849,10 @@ never edited afterwards.
 - `oldcrashfix_report.md` — the fixes of review r312 on K99/K184/K180: K227 closed at the parse entry, three failure carriers and the command line under the injector, the entry-answer check reads every group (S5191-S5194).
 - `lbcount_report.md` — K168 (which lookbehinds count toward `rx_VALID_LB`), K143 closed (f6b360cfe), [VLB-PERR-PIN] built as `perr <offset>` (S5264-S5267).
 - `lbtrim_report.md` — K168's code taken back out of lbcount (closed as a stated divergence, U26; S5264-S5266 gone); [VLB-PERR-PIN] closed.
+- `oom2_report.md` — K226 and K228: a landing for an arena no compile owns, a compound part that broke refuses the compile, every function of lib/pcrec.h driven through failing allocations (S5211-S5220).
+- `oom2fix_report.md` — review r318's fixes: one probe for every file call that can fail for want of memory, a swallowed failure is a red, the command line under the injector in the `resource` arm (S5253-S5255, S5261-S5263).
+- `widearch_report.md` — the architecture note for [WIDE-CLASS-STEP], D227 (docs/design/wide_class_arch.md): the machine form as a declared table, one key as the way back.
+- `widearch2_report.md` — rev 2 of that note after review r325: the condition on the preferred row, the form table asked in the driver, one line per finding W1-W30.
+- `reread_report.md` — study of searches that read the same text again (K195, K199, K201, K202): census, PCRE2 growth, a hand-made scan memory on emitted C; note `docs/design/search_reread.md`, scripts `reread_evidence/`.
 - `anafix_report.md` — K230 (2026-12-23, lane anafix): the analyzer's default scan is what the compiler reads, its usage text, the guide chapter on analyses (S5241).
 - `anafix2_report.md` — the fixes of review r317: K230's class (every analyzer form that ends rc 0 loads in the compiler, or usage names it) and K231, the merge's dead stack read (S5247-S5250).
