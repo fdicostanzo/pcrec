@@ -868,7 +868,8 @@ typedef struct {
      * ranges, `tabrd` by class and subject byte), each asked for once per
      * node (K223). */
     PcrecNames cls_at, wcls_at, tabrd_at;
-    size_t     pool_probes;     /* the walk record: their slots looked at */
+    size_t     cls_probes, wcls_probes, tabrd_probes;  /* the walk records:
+                                 * each index's slots looked at */
     ClsTabChoice clstab;
     int      *clsatom;
     /* [CLS-TREE] S2 how each pool class's table-or-kit test is finally
@@ -1641,7 +1642,7 @@ static const PcrecCpRange *vm_cls_runs(Vm *v, const uint8_t *bits, int *n)
 static int vm_cls(Vm *v, const uint8_t *bits)
 {
     const size_t at = pcrec_names_get(&v->cls_at, (const char *)bits, 32,
-                                      &v->pool_probes);
+                                      &v->cls_probes);
     if (at != SIZE_MAX) return (int)at;
     if (v->ncls == v->clscap) {
         int ncap = v->clscap ? v->clscap * 2 : 16;
@@ -1717,7 +1718,7 @@ static int vm_wcls(Vm *v, const Ast *a)
     const PcrecCpRange *iv = pcrec_wcls_set(v->cx, a, &n);
     const size_t key_len = (size_t)n * sizeof *iv;
     const size_t at = pcrec_names_get(&v->wcls_at, (const char *)iv, key_len,
-                                      &v->pool_probes);
+                                      &v->wcls_probes);
     if (at != SIZE_MAX) return (int)at;
     if (v->nwcls == v->wclscap) {
         int ncap = v->wclscap ? v->wclscap * 2 : 8;
@@ -1801,7 +1802,7 @@ static void vm_cls_note_read(Vm *v, int ci, const char *byte)
 {
     const char *key = pcrec_sb_fragf(&v->cx->arena, "%d %s", ci, byte);
     const size_t len = strlen(key);
-    if (pcrec_names_get(&v->tabrd_at, key, len, &v->pool_probes) != SIZE_MAX) return;
+    if (pcrec_names_get(&v->tabrd_at, key, len, &v->tabrd_probes) != SIZE_MAX) return;
     pcrec_names_add(&v->cx->arena, &v->tabrd_at, key, len, 0);
     if (v->ntabrd == v->tabrdcap) {
         int ncap = v->tabrdcap ? v->tabrdcap * 2 : 16;
@@ -14939,7 +14940,10 @@ void pcrec_emit_vm(Ctx *cx, Ast *root)
 #ifdef PCREC_CAND_TRACE
     pcrec_cand_path_trace(cx);   /* [OPT-REVEND] L0's `CANDPATH` record */
 #endif
-    if (v.ncls + v.nwcls + v.ntabrd)
-        pcrec_walk_trace("vmpool", v.ncls + v.nwcls + v.ntabrd,
-                         (long long)v.pool_probes);
+    if (v.ncls)
+        pcrec_walk_trace("vmcls", v.ncls, (long long)v.cls_probes);
+    if (v.nwcls)
+        pcrec_walk_trace("vmwcls", v.nwcls, (long long)v.wcls_probes);
+    if (v.ntabrd)
+        pcrec_walk_trace("vmtabrd", v.ntabrd, (long long)v.tabrd_probes);
 }

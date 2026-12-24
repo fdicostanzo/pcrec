@@ -1785,16 +1785,22 @@ work_case lbedges lookbehind 300 2
 # referenced in turn, each member list is read once (S5300). `lbreads`: N
 # groups that each refer to one name of N groups, reached from a lookbehind:
 # the members are read once per column (S5299), and `lbedges` takes the list as
-# one node (S5121). `vmpool`, `varsel`, `macros`: the emitter's pools of classes,
-# the variable a `${...}` names, the macros a code block undefines. `substrefs`:
-# a template's references and variables (S5301). A lookup that goes back to
-# reading its list records no step here, which reads as a witness that shrank.
+# one node (S5121). `vmcls`, `vmwcls`, `vmtabrd`: the emitter's pools of narrow
+# classes, wide classes and table reads, one record each, so that no pool's
+# collisions cover another's lapse. `varsel`, `macros`: the variable a `${...}`
+# names, the macros a code block undefines. `substrefs`: a template's names,
+# numbers and variables (S5301). A lookup that goes back to reading its list
+# records no step here, which reads as a witness that shrank.
 two_names() { printf '(?J)(z)(?:q%s%s%s){0}b' "$(walkwork_rep '(?<a>x)' "$1")" "$(walkwork_rep '(?<b>x)' "$1")" "$(walkwork_rep '(?:\k<a>\k<b>)' "$1")"; }
 lb_width() { python3 -I -c 'import sys; n = int(sys.argv[1]); print("(?J)" + "(?<a>x)" * n + "(\\k<a>\\k<a>)" * n + "(?<=" + "".join("(?%d)" % (n + i + 1) for i in range(n)) + "y)b", end="")' "$1"; }
 K223_BIG='--features all --max-emit-code-bytes=400000000 --max-emit-bytes=400000000'
 WALK_ARGS="$K223_BIG"
 walkwork_case brmark 'two names of N groups, referenced in turn' 500 "$(two_names 500)" "$(two_names 1000)" 2
-walkwork_case vmpool 'N distinct classes' 500 "$(python3 -I -c 'print("(x)\\1" + "".join("[\\x%02x\\x%02x\\xb5]" % (1 + i % 80, 90 + i // 80) for i in range(500)), end="")')" "$(python3 -I -c 'print("(x)\\1" + "".join("[\\x%02x\\x%02x\\xb5]" % (1 + i % 80, 90 + i // 80) for i in range(1000)), end="")')" 4
+narrow_cls() { python3 -I -c 'import sys; print("(x)\\1" + "".join("[\\x%02x\\x%02x\\xb5]" % (1 + i % 80, 90 + i // 80) for i in range(int(sys.argv[1]))), end="")' "$1"; }
+wide_cls() { python3 -I -c 'import sys; sys.stdout.buffer.write(("(x)\\1" + "".join("[%s%s]" % (chr(0x4e00 + 4 * i), chr(0x4e02 + 4 * i)) for i in range(int(sys.argv[1])))).encode())' "$1"; }
+walkwork_case vmcls 'N distinct classes' 500 "$(narrow_cls 500)" "$(narrow_cls 1000)" 4
+walkwork_case vmtabrd 'N distinct classes, each read from a table' 500 "$(narrow_cls 500)" "$(narrow_cls 1000)" 4
+walkwork_case vmwcls 'N distinct wide classes' 500 "$(wide_cls 500)" "$(wide_cls 1000)" 4 utf8
 walkwork_case varsel 'N variables' 500 "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(500)), end="")')" "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(1000)), end="")')" 3
 WALK_ARGS="$K223_BIG --allow-code=c"
 walkwork_case macros 'N named groups and a code block' 500 "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(500)) + "(?C`c: return RX_PASS;`)", end="")')" "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(1000)) + "(?C`c: return RX_PASS;`)", end="")')" 3
@@ -1802,9 +1808,12 @@ WALK_ARGS="$K223_BIG" WALK_RC=1 WALK_SAYS='lookbehind'
 walkwork_case lbreads 'N groups referring to a name of N groups' 500 "$(lb_width 500)" "$(lb_width 1000)" 6
 walkwork_case lbedges 'N groups referring to a name of N groups' 500 "$(lb_width 500)" "$(lb_width 1000)" 2
 WALK_ARGS='--features all' WALK_RC= WALK_SAYS=
-subst_steps() {   # $1 n -> "n steps" of the substrefs record of a template of n references and n variables
+# n names, n variables and n numbered groups, each number asked for 8 times:
+# a number is looked up in the keymap at each ask (a name's index too), so a
+# number arm that searches the list instead loses those looks.
+subst_steps() {   # $1 n -> "n steps" of the substrefs record of that template
     local f="$WORKDIR/subst.$1" rc=0
-    python3 -I -c 'import sys; print("".join("${n%d}${!v%d}" % (i, i) for i in range(int(sys.argv[1]))), end="")' "$1" > "$f"
+    python3 -I -c 'import sys; print("".join("${n%d}${!v%d}" % (i, i) + "${%d}" % (i + 1) * 8 for i in range(int(sys.argv[1]))), end="")' "$1" > "$f"
     PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "subst $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --features subst-extended --subst-file "$f" -o "$WORKDIR/subst.c" > "$f.log" 2>&1 || rc=$?   # [K37]
     [ "$rc" = 0 ] || { echo "rc$rc 0"; return; }
     awk -F'\t' '$1 == "WALKWORK" && $2 == "substrefs" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1 } END { if (!f) print "none 0" }' "$f.log"
@@ -1813,10 +1822,10 @@ read -r sbn1 sbs1 <<< "$(subst_steps 500)"
 read -r sbn2 sbs2 <<< "$(subst_steps 1000)"
 case "$sbn1$sbn2" in
     *[!0-9]*) bad "[K223] substrefs: no record (got '$sbn1', '$sbn2')" ;;
-    *) if [ "$sbn1" -ge 1000 ] && [ "$sbs1" -ge "$sbn1" ] && [ "$sbs2" -ge "$sbn2" ] && [ "$sbs2" -le $((3 * sbn2)) ] && [ $((2 * sbs2)) -le $((5 * sbs1)) ]; then
-           ok "[K223] a template of N references and variables: $sbs1 -> $sbs2 steps over $sbn1 -> $sbn2"
+    *) if [ "$sbn1" -ge 1500 ] && [ "$sbs1" -ge $((4 * sbn1)) ] && [ "$sbs2" -ge $((4 * sbn2)) ] && [ "$sbs2" -le $((8 * sbn2)) ] && [ $((2 * sbs2)) -le $((5 * sbs1)) ]; then
+           ok "[K223] a template of N names, numbers and variables: $sbs1 -> $sbs2 steps over $sbn1 -> $sbn2"
        else
-           bad "[K223] a template of N references and variables: $sbs1 -> $sbs2 steps over $sbn1 -> $sbn2 (under 1 or over 3 each, or over x2.5) — a list is read for each reference"
+           bad "[K223] a template of N names, numbers and variables: $sbs1 -> $sbs2 steps over $sbn1 -> $sbn2 (under 4 or over 8 each, or over x2.5) — a list is read for each reference"
        fi ;;
 esac
 # `--list-callouts` finds every file's chain in one search beside the reach

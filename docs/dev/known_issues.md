@@ -270,13 +270,14 @@ IN THE RELEASES, by running them (main, 2026-12-23): built from their tags, 0.1.
 
 WHY MISSED: tests/fuzz/fuzz.py draws the shape rarely and its subjects almost never fill the run (3,000 patterns on the broken compiler: 0 found); one template in its extended set now finds it within 600. The generated check is tests/fuzz/edge_sweep.py: 23,687 patterns compared with libpcre2 under both sanitizers, 330 hold such an edge, 223 were filled, 0 findings.
 
-## K223 — OPEN for the search-code kit's one site; pcrec's sites FIXED 2026-12-23 (lane slowlist, S5121, S5298 to S5303; found by review r308 and lanes slowwalks and slowfix; no plan row: a bug, D203) — slow compiles of the class of K216 and K220
+## K223 — OPEN for the search-code kit's one site (request R-61) and the emitted C's padding (K248); pcrec's list searches FIXED 2026-12-23 (lane slowlist, S5121, S5298 to S5303; found by review r308 and lanes slowwalks and slowfix; no plan row: a bug, D203) — slow compiles of the class of K216 and K220
 
 Each site read a whole list once per name, reference or line. M instructions of one whole invocation, the size doubling from left to right; x4 at a doubling is the square. None gave a wrong answer.
 
 | site | family | sizes | before | after |
 |---|---|---|---|---|
 | `lc_chain`, src/dump/callouts_dump.c | `--list-callouts`, n files that all include each other (the input is n x n) | 40 / 80 / 160 | 87 / 329 / 1,797 | 80 / 193 / 529 |
+| one file with n code blocks in one pattern, `--list-callouts` (OPEN: not `lc_chain`; the emitted C's own padding, K248) | n code blocks | 250 / 500 / 1,000 / 2,000 | 293 / 830 / 2,660 / 9,353 | 292 / 828 / 2,656 / 9,345 |
 | the lookbehind width table | n groups that each refer to one shared name of n groups, reached from a lookbehind; refused | 500 / 1,000 / 2,000 | 52 / 172 / 621 | 17 / 32 / 60 |
 | `wm_bref`, src/opt/mrl.c | K216's repro with `(?<=(?&w)y)` around the references; refused | 2,000 / 4,000 / 8,000 | 401 / 1,503 / 5,819 | 49 / 96 / 190 |
 | `bref_mark`, src/opt/atomic.c | two names of n groups, referenced in turn | 2,000 / 4,000 / 8,000 | 531 / 1,308 / 3,632 | 451 / 988 / 2,352 (below) |
@@ -296,7 +297,7 @@ LEFT: the two-names family is still x2.4 at 8,000 and is `vm_slot_name` (32% of 
 
 Measured and not slow: n `analysis` bundles none of which the target names, 178 / 343 / 673 at 2,000 / 4,000 / 8,000; `qf_walk` (src/opt/derive.c), which would read all members per reference but runs only for a pattern on the DFA, and a reference puts a pattern on the VM.
 
-WHAT HOLDS IT: tests/resource Section 1f (`brmark`, `lbreads`, `lbedges`, `vmpool`, `varsel`, `macros`, `substrefs`, the listing's search count, and an instruction count of the measurement reader). `lc_chain`'s include-clique and `vm_wcls` have no count of their own.
+WHAT HOLDS IT: tests/resource Section 1f (`brmark`, `lbreads`, `lbedges`, `vmcls`, `vmwcls`, `vmtabrd`, `varsel`, `macros`, `substrefs`, the listing's search count, and an instruction count of the measurement reader). `lc_chain`'s include-clique has no count of its own.
 
 ## K222 — OPEN (found by lane stackfix with review r304's alloc_check witnesses, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: an allocation that fails inside the search-code kit is reported as an internal error
 

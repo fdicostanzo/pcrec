@@ -56,14 +56,14 @@ static const char *lc_escape(Arena *a, const char *s, size_t n)
     return o;
 }
 
-/* A reached segment's chain of lines from the local file, root first: each
- * line as `FILE:LINE KIND "PATH"` and its pin or `unpinned`, joined by
- * ` > `. */
 typedef struct {
     const RxtReach          *g;
     const struct RxtChains  *ch;    /* `g`'s chains, found at the first ask */
 } LcChains;
 
+/* A reached segment's chain of lines from the local file, root first: each
+ * line as `FILE:LINE KIND "PATH"` and its pin or `unpinned`, joined by
+ * ` > `. */
 static const char *lc_chain(Ctx *cx, LcChains *c, const Ast *a)
 {
     const RxtReach *g = a->u.callout->reach;

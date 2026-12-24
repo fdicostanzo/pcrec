@@ -42,9 +42,9 @@ Suites on the dev box:
 
 Not run here: the sabotage rows (nine, so one cloud `mechrows` run), and the full suite, asan and ubsan (cloud).
 
-What holds the growth: tests/resource Section 1f. Counts of work (`brmark`, `lbreads`, `lbedges`, `vmpool`, `varsel`, `macros`, `substrefs`, the listing's search count), limit x2.5 a doubling; a lookup that goes back to reading its list records no step and reads as a shrunk witness. The measurement reader has no trace, so it is counted by `perf stat` instructions (x2.6); where `perf` cannot count, one ceiling of 2 s CPU at 16,000 (that branch was not run). On main's compiler the new records do not exist, so those cases are red there; that was not run either.
+What holds the growth: tests/resource Section 1f. Counts of work (`brmark`, `lbreads`, `lbedges`, `vmcls`, `vmwcls`, `vmtabrd` (first one `vmpool` record; split after review r334), `varsel`, `macros`, `substrefs`, the listing's search count), limit x2.5 a doubling; a lookup that goes back to reading its list records no step and reads as a shrunk witness. The measurement reader has no trace, so it is counted by `perf stat` instructions (x2.6); where `perf` cannot count, one ceiling of 2 s CPU at 16,000 (that branch was not run). On main's compiler the new records do not exist, so those cases are red there; that was not run either.
 
-What the checks do not see: `vm_wcls`, the include-clique listing shape, and a slow hash (only `lbreads`, `lbedges` and the other per-item ceilings bound it).
+What the checks do not see: the include-clique listing shape, and a slow hash (only `lbreads`, `lbedges` and the other per-item ceilings bound it).
 
 LEFT: the two-names `bref_mark` family is still x2.4 at 8,000; 32% of it is `vm_slot_name` (K219 LEFT (2)).
 
