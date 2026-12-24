@@ -99,6 +99,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **EMIT-4** A RULED loss or decline is re-measured against BASE, on its own population AND on the one BASE optimised; a with-vs-without census cannot see a regression vs BASE.
 - **EMIT-5** A bounded run in emitted C is probed with a subject of bound + 1, at every entry, under ASan (K224: a crash two months old).
 - **EMIT-6** A change to a shared ESTIMATE or price: list what each reader DECIDES with it (which position, which run, whether to search), and probe one flip per decision (r313 F1: only the first was argued for, the second went quadratic). Ask it again for each form that renders the search, vector forms included (r313 F2).
+- **EMIT-7** A change that adds a skip, a table or an eligible state: measure ONE search at three sizes (gcc may have deleted the old loop) and a pattern that fills the limited slots; a proposed fix is run on the change's own sabotage witness (r328 F1, F2).
 
 ## trade audit
 

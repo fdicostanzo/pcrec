@@ -38,9 +38,14 @@ static KsFile analysis_probe(const KsAlloc *a, const char *path, const char *nam
     pcrec_error perr = { 0 };
     RxtSource *src;
     bool named = false;
-    size_t n = 0;
-    (void)a;                    /* the `.rxt` reader allocates its own parse */
-    if (stat(path, &sb) == 0 &&
+    bool nomem;
+    size_t n = 0;               /* the `.rxt` reader allocates its own parse */
+    const KsThere there = pcrec_ks_there(stat(path, &sb) == 0);
+    if (there == KS_NOT_KNOWN) {
+        pcrec_ks_unread(a, path, err);
+        return KS_FILE_ERROR;
+    }
+    if (there == KS_THERE &&    /* else the reader below says why not */
         (unsigned long long)sb.st_size > PCREC_MAX_FIND_BUNDLE_BYTES) {
         snprintf(err->msg, sizeof err->msg, "%s: %llu bytes, over "
                  "PCREC_MAX_FIND_BUNDLE_BYTES (%llu): an analysis file is "
@@ -49,9 +54,10 @@ static KsFile analysis_probe(const KsAlloc *a, const char *path, const char *nam
                  (unsigned long long)PCREC_MAX_FIND_BUNDLE_BYTES);
         return KS_FILE_ERROR;
     }
-    src = pcrec_rxt_source_parse(path, &perr);
+    src = pcrec_rxt_source_parse(path, &perr, &nomem);
+    if (nomem) pcrec_ks_unread(a, path, err);
     if (!src) {
-        snprintf(err->msg, sizeof err->msg, "%s", perr.msg);
+        if (!nomem) snprintf(err->msg, sizeof err->msg, "%s", perr.msg);
         return KS_FILE_ERROR;
     }
     for (size_t i = 0; i < src->nrows; i++)

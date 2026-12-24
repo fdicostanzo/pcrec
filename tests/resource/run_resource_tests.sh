@@ -2532,6 +2532,12 @@ else
             ok "[F6(b)] [D110] the allocation-failure injector's witnesses: no forced allocation failure kills the process (K7's own promise holds), and none is silently absorbed (K60, both classes closed) — darwin-viable, no ulimit needed."
         fi
     fi
+    # the command line under the same injector
+    if LIBPCREC="$ALLOC_SCRATCH/libpcrec.a" CC="$CC" bash "$ROOT_DIR/tests/core/run_cli_alloc.sh" >"$WORKDIR/cli_alloc.out" 2>&1; then
+        ok "[K99] the command line under the injector: $(grep -c '^PASS' "$WORKDIR/cli_alloc.out") rows, every forced failure said to be out of memory"
+    else
+        bad "[K99] the command line under the injector: $(grep '^FAIL' "$WORKDIR/cli_alloc.out" | head -3)"
+    fi
 fi
 
 echo

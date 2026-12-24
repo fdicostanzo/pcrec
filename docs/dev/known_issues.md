@@ -125,6 +125,30 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K244 — OPEN (found by lane wclassdesign, 2026-12-23; repeated by main; no plan row: a bug, D203) — the `--tune` position changes which patterns compile
+
+REPRO: `-e utf8 --features=all`, `(?:\p{L}{1,50} ){3}`: compiles at `--tune=min-size` (521 KB of C); refused at the other four ("pattern too large", about 1,088 KB against the 1,000,000 limit). The lane's run found 52 such cells in 6,120 compiles, 51 of them with a flag beside the dial. docs/spec/tuning.md section 5.5 paragraph 1 says no position may move the refusal set.
+CLASS: K59's (fixed 2026-09-17 by one more rung of the retry ladder): a position's cell makes the artifact smaller, and no retry tries that cell before the compile is refused. A rung per cell is the wrong grain; ask it of every cell of the dial's table.
+**Fix shape (class level):** a compile about to be refused for size is tried once more with the smallest position's cells, for every cell at once. docs/design/wide_class_design.md section 8 proposes such a return for its own form; the general one is to be weighed first. `make test-axes` did not see it: its corpus holds no such pattern (say so when the check is widened).
+
+## K243 — OPEN (found by review r329 F1, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER: `<prefix>_match` on some split artifacts reports a match that starts further on
+
+REPRO: `(?:^|b)a$`, default options, subject `xxxxxba\n`: `rx_match` at positions 0 to 4 returns 2; only position 5 matches (libpcre2 anchored there: no match). Also `^a$|ba$`, `(?:^|b)a\z`. `rx_search` is right. The published 0.1.0, 0.1.1 and 0.2.0 betas answer right.
+CLASS: an entry pinned to a position calls a search whose prologue MOVES the start (here to the end window, when every arm ends at the end of the text and has a bounded length) and does not test where the match began: `pcrec_emit_compound_match` (src/gen/emit_compound.c). docs/spec/match_api.md section 3.2 forbids it. Ask it of every entry that answers "here" through a part or a search.
+No test saw it: 0 of the 36 corpus splits have the shape, and nothing asks match-here at every position. Lane compmatch.
+
+## K242 — OPEN (found by lane caretarch, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER on ill-formed UTF-8: `(?m)^` can report a match that begins inside a character
+
+REPRO: `-e utf8`, `(?m)^`, `rx_search` from 1 over the bytes `61 0a a9`: (2,2), a stray continuation byte. docs/spec/match_api.md section 9.5 says no reported span ever begins there. `(?<=\n)`, `(?m)^|x` and `(?m)$` answer right. Well-formed text is not affected.
+CLASS: a scan that JUMPS to its next start (here from newline to newline, NEXT row `pred-memchr`) skips the character-start test the stepping scans make. Ask it of every row that moves the start by a search.
+**Fix shape (class level):** the start test belongs to the act that moves the start, not to one stepping loop. The feature of docs/design/caret_scan_arch.md removes this jump later; the bug does not wait for it. Test: every NEXT row over ill-formed text from every position, against section 9.5.
+
+## K241 — OPEN (found by main, 2026-12-23; no plan row: a bug, D203) — a commit check has never run: `scripts/check_docs_subdir.sh` is not executable, and the hook reads that as "missing"
+
+D205 (new documents go into a family subdirectory). The script was committed with mode 644 on 2026-12-06; `scripts/hooks/pre-commit` asks `[ ! -x ... ]`, prints "is missing in this tree; D205 check skipped" and lets the commit through. Its own self-test runs it through `bash`, so it stayed green.
+CLASS: a gate whose "cannot run" is a pass, and a self-test that does not go through the hook. Look at every other skip in the hooks for the same shape.
+**Fix shape (class level):** the hook runs the script with `bash`, asks only whether the file exists, and a file that exists but cannot run REFUSES; one test commits through the real hook. Before it is switched on: move or list the documents that slipped past, and give the architecture notes' ruled home (`docs/design/<topic>_arch.md`) a family directory or an allowed form, else every note is refused.
+
 ## K240 — OPEN (found by review r324 F8, 2026-12-23; no plan row: a bug, D203) — a path in a compile message is rewritten when it holds the prefix placeholder
 
 A directory named byte 0x01 then `q` reads `nomyfn` in the refusal. CLASS: caller text passes through the pass that puts the prefix into OUR text (`pcrec_ctx_fail`). Only the message is wrong, and only for such names; no artifact is affected.
@@ -191,9 +215,11 @@ Repro: `pcrec-analyze --name x --retrieved 2026-12-23 TEXT > d/x.rxt`, then `pcr
 
 `tests/memfn/run_n2_sample.sh` in a clean checkout: census rc 5, would_decline 132: rows E-func and A-parked are asked and then declined by their own contract. SINCE 813f43ec8 (2026-10-21; census rc 4 then), by the lane's runs. The script is an arm of the sabotage matrix only and has no make target, so nothing showed it. Whether the two rows or the census is wrong is the kit's to rule. Until then S668 and S689 (their only arm) read ANOMALY under the clean-tree scoring of K225's fix, and a mech run that holds them is red: a true red. Class: a check that only a sabotage row runs is never seen on the clean tree (K225's second half; the encoding sweep at ENC_MAX_BLOCKS=0 is an opt-in relative). **Fix shape (class level):** the kit rules the 132, and every script that is an arm runs clean somewhere standing. Related: [N2-FLOOR-DRIFT], the same census at full size.
 
-## K228 — OPEN (found by review r312, F6, 2026-12-23; no plan row: a bug, D203) — SILENT DEGRADE: a compile that runs out of memory inside a compound part returns success with the plain artifact
+## K228 — FIXED 2026-12-23 (lane oom2; found by review r312, F6, 2026-12-23; no plan row: a bug, D203) — SILENT DEGRADE: a compile that runs out of memory inside a compound part returns success with the plain artifact
 
 `^\w+|\w+$`: 1,107 of 1,195 single allocation failures return success with the plain form instead of the split form. Answers are the same. docs/spec/match_api.md section 8.1 says a compile under memory pressure never returns success with a degraded artifact. Cause: src/core/compound.c reads the part's "out of memory" as "this part does not compile" and goes on with the whole pattern. Witness W6 of tests/core/alloc_check.c accepts it. Class: out of memory read as an answer about the pattern (K99, K226, K227 are the same rule). **Fix shape (class level):** a part's refusal carries whether it was an allocation, and that one leaves the whole compile; then W6 requires it.
+
+**Fixed.** A failed compile says why where the pattern is not the reason (`PcrecBroke`, written where `compile_driver` takes its `FIT_L_BROKEN` landing, src/core/compile.c), and `walk_part` refuses the whole compile with it: out of memory, or an internal error, which is how the search-code kit's own failed allocation reads (K222). A limit's refusal is neither and still ends the row. W6 absorbs 0 of 1,226, alone and with every later one failing. Over the corpus no part is refused that way without a failed allocation, so no artifact moves. Sabotage S5212, S5213.
 
 ## K227 — FIXED 2026-12-23 (lane oldcrashfix; found by lane oldcrash, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: a compile that runs out of memory while it opens a source can return -1 with an empty message
 
@@ -201,9 +227,13 @@ Repro: `pcrec-analyze --name x --retrieved 2026-12-23 TEXT > d/x.rxt`, then `pcr
 
 **Fixed** (review r312 F1): `parse_src` fills `err` where its own allocation fails, so no caller words it and `parse_answer` is gone. Witness: tests/core/alloc_check.c W10, the rows `pcrec_compile with an analysis file` and `pcrec_find_list_file`, which hold every NULL to a non-empty message.
 
-## K226 — OPEN (found by lane oldcrash, 2026-12-23; no plan row: a bug, D203) — ABORT IN A LIBRARY: an Arena that belongs to no compile ends the caller's process when it runs out of memory
+## K226 — FIXED 2026-12-23 (lane oom2; found by lane oldcrash, 2026-12-23; no plan row: a bug, D203) — ABORT IN A LIBRARY: an Arena that belongs to no compile ends the caller's process when it runs out of memory
 
 Reached from `pcrec_compile` with a file in `analysis_dirs`: 1 of 2,768 failed allocations. The substitution-template compiler has the same arena. Class: K7's rule (never `abort()` on the caller's process) on the half K99 did not cover: the text buffer has a sticky failed state now, the arena has none, and an arena's caller cannot go on with a NULL. **Fix shape (class level):** an error channel for a detached arena (a landing of its own, or a small compile context for these two paths); needs a design.
+
+**Fixed.** `pcrec_arena_run` (src/core/arena.c): the owner of an arena no compile owns allocates from it only inside a landing, and turns a failure into its own refusal. Every such arena has one: the `.rxt` parse, its fragments, the resolver and the reach graph, the template compile, the findings and measurement listings, and the command line's own two. Found in the same class and fixed with it: a parsed source stranded when the copy out of it ran out of memory (two places in src/parse/rxt_find.c); an analysis file whose read ran out of memory inside an unroll-ladder trial, read as "this factor does not fit"; a directory, file or real path not read for want of memory, read as absent or unresolved; a trust-graph search that ran out of memory, read as "unpinned". Witness: tests/core/alloc_check.c W10, which also fails on an allocation from an arena with no landing and on a function of lib/pcrec.h that no row drives. Sabotage S5211, S5214 to S5220.
+
+**The rest of the class (lane oom2fix, review r318).** The calls that look a path up or read a directory's next entry (`stat`, `lstat`, `readdir`) were not asked: with one of them failing for want of memory, a library or analysis search went on and compiled another file of the same name, exit 0. `--include-block` read the same failure as "not included". Every file call in src/ and cli/ is now asked through one probe, `pcrec_ks_there` (src/core/ksrc.h), or is listed with its reason (tests/core/file_calls_check.py); the injector fails these calls too; and W10 counts a failure that was swallowed on the way to a right answer as a failure. An out-of-memory message names the file that was being read, a fragment or a library included. Sabotage S5253 to S5255, S5261 to S5263.
 
 ## K225 — FIXED 2026-12-23 (lane armbase, S5181; found by lane oldchecks, 2026-12-23; confirmed by main; no plan row: a bug, D203) — FALSE DETECTION: the sabotage matrix's `codegen` arm is red on every plant tree, so 96 rows read DETECTED whatever they plant
 
@@ -265,7 +295,9 @@ REPRO: `make alloc`, the NOTE lines of tests/core/alloc_check.c: 2,432 of the fo
 
 MECHANISM: `wd_alloc` (memfn, window_ask.c) takes its blocks from `calloc`; when that fails the kit answers as if no form applied, and `window_reply_ask` (src/gen/emit_dfa.c) calls every such answer an internal error.
 
-CLASS: a reply that cannot say "out of memory", so its reader guesses. The kit's other allocations go through the caller's arena, which reports them itself. **Fix shape (class level):** the kit's reply says that it ran out of memory (or the kit takes this heap from the caller's arena hook), and pcrec answers `pcrec_ctx_nomem`. The kit owns the file, so this is a request to the kit. With the fix, alloc_check's exit 8 and its NOTE go away.
+Since K226 and K228 were fixed (2026-12-23) the wrong text is all that is left: inside a compound part the same failure used to end the row and ship the plain artifact, and it refuses the compile now. The message is still the wrong one.
+
+CLASS: a reply that cannot say "out of memory", so its reader guesses. The kit's other allocations go through the caller's arena, which reports them itself. **Fix shape (class level):** the kit's reply says that it ran out of memory (or the kit takes this heap from the caller's arena hook), and pcrec answers `pcrec_ctx_nomem`. The kit owns the file, so this is a request to the kit. With the fix, alloc_check's exit 8 and its NOTE go away, and so does the witness of sabotage row S5213 (a part's internal error read as a refusal): the kit's failure is the only internal error the check can raise in a part, so that row needs another one then.
 ## K221 — FIXED 2026-12-23 (lane undefcrash, S5085; found by lane defchainfix's sanitizer run, no plan row: a bug, D203) — CRASH: a large pattern with a code callout
 
 REPRO, before the fix: `(\w)\1` + `|aaaNNN(b)` for n numbers + ``(?C`c: return RX_PASS;`)``, `-p rx --allow-code=c --features all`: SIGSEGV of the released compiler at n = 95 and 229 to 251 with `-o -`, at n = 113 to 124 and 248 to 270 with `-o FILE` (its text is shorter); under AddressSanitizer a use after free at 31 to 35 of the lengths 1 to 259, by output form (review r307).

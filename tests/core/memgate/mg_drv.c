@@ -27,6 +27,7 @@
  *
  * Deterministic by construction (no wall clock; instr under ASLR off); memgate.py's noise read runs
  * a side against a SECOND directory of the same binaries to prove it. */
+#include <dirent.h>
 #include <malloc.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -133,6 +134,25 @@ void pcrec_inject_free_at(void *p, const char *f, int l)
     drop(p);
     free(p);
 }
+
+/* `realpath`'s block is the library's to free; what a stream or a directory
+ * holds is libc's, and not counted. */
+char *pcrec_inject_realpath_at(const char *p, char *b, const char *f, int l)
+{
+    (void)f; (void)l;
+    char *r = realpath(p, b);
+    return b || !r ? r : add(r, strlen(r) + 1);
+}
+char *pcrec_inject_strndup_at(const char *s, size_t n, const char *f, int l)
+{
+    (void)f; (void)l;
+    char *r = strndup(s, n);
+    return r ? add(r, strlen(r) + 1) : r;
+}
+FILE *pcrec_inject_fopen_at(const char *p, const char *m, const char *f, int l) { (void)f; (void)l; return fopen(p, m); }
+int pcrec_inject_fclose_at(FILE *s, const char *f, int l) { (void)f; (void)l; return fclose(s); }
+DIR *pcrec_inject_opendir_at(const char *p, const char *f, int l) { (void)f; (void)l; return opendir(p); }
+int pcrec_inject_closedir_at(DIR *d, const char *f, int l) { (void)f; (void)l; return closedir(d); }
 
 /* The per-arena block bytes, keyed by the Arena's address (open addressing;
  * a compile holds a handful of arenas at once). */

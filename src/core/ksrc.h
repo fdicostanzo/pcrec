@@ -41,6 +41,10 @@
 typedef struct {
     void *(*alloc)(void *ctx, size_t n);
     void  *ctx;
+    /* Called where a file cannot be read for want of memory, which is no
+     * answer about the file: it does not return. NULL: such a file is refused
+     * by name. */
+    void  (*nomem)(void *ctx);
 } KsAlloc;
 
 /* A refusal's text, the size of `pcrec_error.msg` so a caller copies it
@@ -48,6 +52,25 @@ typedef struct {
 typedef struct {
     char msg[256];
 } KsErr;
+
+/* IS IT THERE, OR IS THAT NOT KNOWN? The one question asked of every file call
+ * in src/ and cli/ that failed, before its failure is taken for an answer
+ * about the file: want of memory is none, and its caller refuses. The calls
+ * that do not ask are listed, each with its reason, in
+ * tests/core/file_calls_check.py. */
+typedef enum { KS_NOT_THERE, KS_THERE, KS_NOT_KNOWN } KsThere;
+
+/* The answer of the call just made: THERE when it succeeded (`ok`), else what
+ * `errno` says. A call whose failure looks like another answer (readdir's
+ * end, a short read) has `errno` zeroed before it. */
+KsThere pcrec_ks_there(bool ok);
+
+/* Does `path` name a regular file? */
+KsThere pcrec_ks_is_file(const char *path);
+
+/* `path` was not read for want of memory: the caller's own refusal
+ * (`a->nomem`, which does not return), or `err` naming the file. */
+void pcrec_ks_unread(const KsAlloc *a, const char *path, KsErr *err);
 
 /* A writer the caller supplies (a view's destination): `write` appends `n`
  * bytes and returns 0, or nonzero on failure. The parts never see the
@@ -207,7 +230,7 @@ const char *pcrec_ks_stops_text(const KsWalk *w);
 void pcrec_ks_refuse_unknown(const KsWalk *w, const char *name);
 
 /* Does `dir` hold an entry named exactly `fname`? */
-bool pcrec_ks_dir_has_exact(const char *dir, const char *fname);
+KsThere pcrec_ks_dir_has_exact(const char *dir, const char *fname);
 
 /* ---- the name rule and classification -------------------------------- */
 
@@ -293,7 +316,7 @@ int pcrec_ks_view_write(const KsKind *k, const char *view, const KsOut *o,
  * NAME is one of `k->derived_sections`, or NULL (none, an unreadable file,
  * or a kind with no derived sections). The returned name is the row's own
  * string. */
-const char *pcrec_ks_derived_section(const KsKind *k, const char *path);
+const char *pcrec_ks_derived_section(const KsKind *k, const char *path, bool *nomem);
 
 /* ---- part 5: the digests --------------------------------------------- */
 
