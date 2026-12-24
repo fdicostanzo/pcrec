@@ -1204,37 +1204,48 @@ NOT_PATTERN_FILES = (
 )
 
 
-def list_source_patterns(pcrec_bin, rxt_file, timeout):
-    """The pattern rows of one `.rxt` file. A file `pcrec_bin` cannot list ends
-    the run: its rows would otherwise leave the population without a word."""
+def list_source_rows(pcrec_bin, rxt_file, timeout):
+    """The `pattern` / `pattern-esc` rows of one `.rxt` file, each a dict keyed
+    by --list-source's own column names, the values as printed (escaped). A file
+    `pcrec_bin` cannot list ends the run: its rows would otherwise leave the
+    population without a word."""
     rc, out, err = run([pcrec_bin, "--list-source", rxt_file], timeout)
     if rc != 0:
         raise SystemExit(f"emit_sweep: CANNOT LIST {rxt_file} with {pcrec_bin} (rc={rc}): "
                          f"{_err_tail(err)} (is the binary older than the corpus?)")
-    rows = []
-    for line in out.decode("utf-8", errors="surrogateescape").splitlines():
-        if line.startswith("#") or not line.strip():
-            continue
-        fields = line.split("\t")
-        if len(fields) < 5:
-            continue
-        kind = fields[0]
-        if kind not in ("pattern", "pattern-esc"):
-            continue
-        rows.append((kind, decode_escape(fields[4])))
+    header, rows = None, []
+    # Rows end at "\n" alone: str.splitlines() also cuts at U+0085 and U+2028,
+    # which a pattern may hold and the listing prints as they are.
+    for line in out.decode("utf-8", errors="surrogateescape").split("\n"):
+        if line.startswith("#kind\t"):
+            header = line[1:].split("\t")
+        elif line.startswith(("pattern\t", "pattern-esc\t")):
+            fields = line.split("\t")
+            if header is None or len(fields) != len(header):
+                raise SystemExit(f"emit_sweep: CANNOT LIST {rxt_file} with {pcrec_bin}: "
+                                 f"a row does not fit the header: {line[:120]!r}")
+            rows.append(dict(zip(header, fields)))
     return rows
 
 
-def enumerate_corpus(list_source_bin, tree_dir, timeout):
-    files = find_files(tree_dir, (".rxt",))
-    all_patterns = []
-    for f in files:
+def list_source_patterns(pcrec_bin, rxt_file, timeout):
+    """(kind, pattern bytes) of each block of one `.rxt` file."""
+    return [(r["kind"], decode_escape(r["pattern"])) for r in list_source_rows(pcrec_bin, rxt_file, timeout)]
+
+
+def corpus_rows(list_source_bin, tree_dir, timeout):
+    """(relative path, list_source_rows row) of every block under tests/. The
+    one walk every corpus population is read through (known_issues K257)."""
+    for f in find_files(tree_dir, (".rxt",)):
         rel = os.path.relpath(f, tree_dir)
-        if rel in NOT_PATTERN_FILES:
-            continue
-        for kind, pat in list_source_patterns(list_source_bin, f, timeout):
-            all_patterns.append((rel, kind, pat))
-    return all_patterns
+        if rel not in NOT_PATTERN_FILES:
+            for r in list_source_rows(list_source_bin, f, timeout):
+                yield rel, r
+
+
+def enumerate_corpus(list_source_bin, tree_dir, timeout):
+    return [(rel, r["kind"], decode_escape(r["pattern"]))
+            for rel, r in corpus_rows(list_source_bin, tree_dir, timeout)]
 
 
 # ---------------------------------------------------------------------------

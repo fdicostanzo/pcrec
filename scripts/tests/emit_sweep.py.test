@@ -578,6 +578,35 @@ got=$(listing); rc=$?
 [ "$rc" -ne 0 ] && printf '%s' "$got" | grep -q 'CANNOT LIST .*tests/bad.rxt' \
     && ok "an unlistable corpus file ends the run, by name" || bad "an unlistable corpus file: rc=$rc $got"
 
+# -- K257: every other corpus reader ends the same way. reqcube_check.py reads its
+# own tree and is held by the closed list below alone.
+tests=$here/../tests
+reader() { # NAME PYTHON (argv: the scripts and tests directories, pcrec, the tree)
+    got=$("$TIMEOUT_BIN" 60 python3 -c "import sys; sys.path[:0] = [sys.argv[1]] + [sys.argv[2] + d for d in ('/startset', '/vm')]
+$2" "$here" "$tests" "$PCREC" "$T/unl" 2>&1); rc=$?
+    [ "$rc" -ne 0 ] && printf '%s' "$got" | grep -q 'CANNOT LIST .*tests/bad.rxt' \
+        && ok "$1: an unlistable corpus file ends the run, by name" || bad "$1: an unlistable corpus file: rc=$rc $got"
+}
+reader cls_identity 'import cls_identity as m; m.corpus_blocks(sys.argv[3], sys.argv[4], 30)'
+reader startset_lib 'import startset_lib as m; m.corpus_blocks(sys.argv[3], sys.argv[4])'
+reader trail_checkpoints 'import trail_checkpoints as m; m.corpus(sys.argv[3], sys.argv[4], 0)'
+got=$("$TIMEOUT_BIN" 60 python3 "$tests/endmark/mover_census.py" "$PCREC" "$PCREC" "$T/unl" "$T/unl/out.tsv" 2>&1); rc=$?
+[ "$rc" -ne 0 ] && printf '%s' "$got" | grep -q 'CANNOT LIST .*tests/bad.rxt' \
+    && ok "endmark: an unlistable corpus file ends the run, by name" || bad "endmark: an unlistable corpus file: rc=$rc $got"
+# The scripts that run --list-source themselves: the shared reader, the oracle's
+# include lookup (a failure there keeps the file), and three that test the option.
+got=$(cd "$here/.." && grep -rlE "\"--list-source\"|'--list-source'" --include='*.py' scripts tests | sort | tr '\n' ' ')
+want='scripts/emit_sweep.py tests/cli/message_check.py tests/core/cli_alloc_check.py tests/harness/verify_rxt.py tests/subst/cli_option_census.py '
+[ "$got" = "$want" ] && ok "no script but the shared reader lists the corpus itself" || bad "scripts that run --list-source: $got"
+
+# -- a row ends at a newline alone: U+0085 and U+2028 are pattern text.
+mkdir -p "$T/sep/tests"
+printf 'pattern a\302\205b\342\200\250c\nm a\n' > "$T/sep/tests/sep.rxt"
+got=$("$TIMEOUT_BIN" 60 python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
+print(es.enumerate_corpus(sys.argv[2], sys.argv[3], 30))' "$here" "$PCREC" "$T/sep" 2>&1)
+[ "$got" = "[('tests/sep.rxt', 'pattern', b'a\\xc2\\x85b\\xe2\\x80\\xa8c')]" ] \
+    && ok "a pattern holding U+0085 and U+2028 is read whole" || bad "a pattern holding U+0085 and U+2028: $got"
+
 echo "checks passed: $pass"
 echo "checks failed: $fail"
 [ "$fail" -eq 0 ]

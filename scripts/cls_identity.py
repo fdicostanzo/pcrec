@@ -135,20 +135,8 @@ class Triple(collections.namedtuple("Triple", "pop pat enc feat flags engine")):
 
 def corpus_blocks(list_source_bin, tree, timeout):
     """[(relpath, pattern bytes, flags, feat, enc, engine)] as WRITTEN."""
-    out = []
-    for f in es.find_files(tree, (".rxt",)):
-        rc, txt, _ = es.run([list_source_bin, "--list-source", f], timeout)
-        if rc != 0:
-            continue
-        for line in txt.decode("utf-8", "surrogateescape").splitlines():
-            if line.startswith("#") or not line.strip():
-                continue
-            c = line.split("\t")
-            if len(c) < 10 or c[0] not in ("pattern", "pattern-esc"):
-                continue
-            out.append((os.path.relpath(f, tree), es.decode_escape(c[4]),
-                        c[5], c[6], c[8], c[9]))
-    return out
+    return [(rel, es.decode_escape(r["pattern"]), r["flags"], r["features"], r["encoding"], r["engine"])
+            for rel, r in es.corpus_rows(list_source_bin, tree, timeout)]
 
 
 def flag_tuple(flagstr):
