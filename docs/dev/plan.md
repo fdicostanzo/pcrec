@@ -2653,8 +2653,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [WIDE-CLASS-STEP] STATE:not-started — large non-ASCII classes use the character-stepped DFA; the byte DFA only at --tune=2
   filed: 2026-12-23 Frank ("I pre approve a slowdown for \p{L}. If it is slower, then have it only use the dfa form at the fastest speed dial setting"), D227
   status (2026-12-23): not started. Today, utf8: `\p{L}{2,30}@` 1.7 s, 233 KB as a VM with a DFA pre-check; behind a UCP `\b` the character-stepped form takes it at 14 ms, 23 KB.
-  next: the timing of 2026-12-24 (today, VM alone, character-stepped, several languages); then the architecture note, the design, their reviews, a build go
-  refs: D227; D134; D129 item 4; K200; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/ucp_measurements/u3_island_twin.md; docs/dev/reviews/2026-12-23-r321-dfawork-design.md
+  next: the design (lane wclassdesign) against docs/design/wide_class_arch.md, ACCEPTED 2026-12-23: the class-cost measure, thresholds by dial position from a timing (D227 add. 1), units RM-1, RM-2, S14, the front, `preferred`; its review; a build go
+  refs: docs/design/wide_class_arch.md; D227; D134; D129 item 4; K200; K238; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/ucp_measurements/u3_island_twin.md; docs/dev/reviews/2026-12-23-r321-dfawork-design.md
 - [EMIT-COVERAGE] STATE:not-started — branch coverage of the GENERATED matchers over the corpus: which emitted branches no test takes
   filed: 2026-12-09 Frank ("Emit coverage: yes", answering emit-coverage: a one-time census of the emitted code's branch coverage across the corpus, a later lane turning uncovered branches into aimed witnesses)
   status (2026-12-09): not started. Motivated by K182: a default wrong answer sat ~3.5 months in the offset-set/run-pinned reseed while millions of generated patterns ran, because no test reached its "skip did not move, match in flight" branch (the corpus had no pattern of the shape).
