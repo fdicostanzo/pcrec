@@ -1813,8 +1813,8 @@ width_ring() { python3 -I -c 'import sys; n = int(sys.argv[1]); print("(?(DEFINE
 WALK_ARGS='--features all' WALK_RC=1 WALK_SAYS='pattern too large'   # refused by size, long after the widths; past the limits its text is quadratic
 walkwork_case cgwidth 'a cycle of N groups, the last one settles first' 500 "$(width_ring 500)" "$(width_ring 1000)" 3
 # Group i calls i - 1 cheaply and i - 2 dearly, and the one low value arrives at
-# the foot after the first round (S5397: groups taken in the order they were
-# reached, about N / 4 times each).
+# the foot after the first round (S5397: groups taken against the component's
+# order, about N times each; in the order they were reached, about N / 4).
 width_ladder() { python3 -I -c 'import sys; n = int(sys.argv[1]); print("(?(DEFINE)(?<e>z|(?&g%d))" % n + "".join("(?<g%d>a(?&g%d)|a{5}(?&g%d))" % (i, i - 1, i - 2) for i in range(n, 2, -1)) + "(?<g2>a(?&g1))(?<g1>b{60000}|(?&t))(?<t>(?&e)))(?&e)", end="")' "$1"; }
 walkwork_case cgwidth 'a ladder of N groups, the low value arrives late' 500 "$(width_ladder 500)" "$(width_ladder 1000)" 3
 WALK_ARGS="$K223_BIG" WALK_RC= WALK_SAYS=
