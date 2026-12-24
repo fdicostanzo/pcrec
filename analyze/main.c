@@ -519,7 +519,7 @@ static int cmd_check(const char *bundle_path, const char *file)
 
     if (nmismatch > 0) return 1;
     printf("pcrec-analyze: --check OK: '%s' reproduces its rows from %s\n", bd.name, file ? file : "-");
-    return 0;
+    return output_done();
 }
 
 /* ---------------------------------------------------------------------

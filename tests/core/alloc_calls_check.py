@@ -18,9 +18,12 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # `-I` leaves it out
 from file_calls_check import blank, functions
 
-CALL = re.compile(r"(?<![\w.>])(malloc|calloc|realloc|reallocarray|strdup|strndup|aligned_alloc|"
-                  r"posix_memalign|asprintf|vasprintf|getline|getdelim|open_memstream|fmemopen|"
-                  r"realpath|canonicalize_file_name|scandir|wcsdup)\b")
+CALL = re.compile(r"(?<![\w.>])((?:__builtin_|__libc_|__)?"
+                  r"(?:malloc|calloc|realloc|reallocarray|strdup|strndup|aligned_alloc|"
+                  r"memalign|posix_memalign|valloc|pvalloc|mmap|mremap|brk|sbrk|"
+                  r"asprintf|vasprintf|getline|getdelim|open_memstream|open_wmemstream|fmemopen|tmpfile|"
+                  r"realpath|canonicalize_file_name|scandir|wcsdup))\b")
+SCAN_M = re.compile(r"%(?:\d+\$)?\d*ml?[sScC\[]")   # a scanf conversion that allocates; read before blanking
 ALLOCATOR = {("analyze/count.c", f) for f in ("xmalloc", "xcalloc", "xrealloc", "xstrdup")}
 USE = re.compile(r"(?<![\w.>])(xmalloc|xcalloc|xrealloc|xstrdup)\s*\(")
 DIRS = ("analyze", "shared")
@@ -29,8 +32,10 @@ MIN_USES = 30   # measured 36 (2026-12-24); far fewer means the scan is broken
 
 def scan(name, text, allocator):
     """(findings, the allocator functions met, uses of the allocator) of one file."""
-    text = blank(text)
     bad, met, inside = [], set(), 0
+    if SCAN_M.search(text):
+        bad.append("%s: a `%%m` conversion allocates (K250)" % name)
+    text = blank(text)
     for fn, at, body in functions(text):
         calls = CALL.findall(body)
         inside += len(calls)
@@ -57,6 +62,10 @@ def self_test():
             and len(scan("a.c", ok.replace("checked(malloc(n))", "malloc(n)"), one)[0]) == 1
             and len(scan("a.c", "#define D(s) strdup(s)\n", {})[0]) == 1
             and len(scan("a.c", "static void *(*f)(size_t) = malloc;\n", {})[0]) == 1
+            and all(len(scan("a.c", raw.replace("malloc(4)", c), {})[0]) == 1
+                    for c in ("valloc(4)", "__builtin_malloc(4)", "__libc_malloc(4)", "memalign(8, 4)"))
+            and len(scan("a.c", raw.replace("malloc(4)", 'sscanf(s, "%d %ms", &n, &q)'), {})[0]) == 1
+            and scan("a.c", raw.replace("malloc(4)", 'fmt("%d %s%m")'), {})[0] == []
             and scan("a.c", "static int f(void)\n{\n    return !xmalloc(1);\n}\n", {})[2] == 1)
 
 

@@ -72,7 +72,8 @@ def forms(binary, work):
         body = f.read()
     head, rest = body.split(b"\n", 1)
     authored = put("authored.rxt", head + b"\n    include <default>\n    description |\n        two\n"
-                   b"        lines\n" + rest)
+                   b"        lines\n" + rest +
+                   b"            license-note n\n            attribution a\n")   # the fields no scan writes
     return [
         ("scan", scan + [text], 0, 15),
         ("scan of one shard", scan + ["--shard", "2/2", text], 0, 15),
