@@ -42,6 +42,8 @@ editing here: read NOTES.md first (binding rules: a block python cannot verify i
 - run_product_emit.sh — U2e-2 gate item 3a: each emitter commit's own .rxt under `--engine=dfa` (the product, default).
 - startpos.rxt — `ms`/`ns` cells over a lookbehind (the start-position axis).
 - vlb2_cells.py — [VLOOKBEHIND] stage 2 cell set: backreferences in a lookbehind.
+- lb_count_check.py — K168: `rx_VALID_LB` never below libpcre2, every difference of the U26 class by a rule (generated family, opt-in).
+- lb_cycle_check.py — K143: call cycles through lookbehinds in lookaheads, verdict and offset against libpcre2 (opt-in).
 - vlb_accept.py — the accept set inside libpcre2's and the width judgment.
 - vlb_cells.py / vlb_one.sh — the bounded variable lookbehind cell set and its per-pattern compare against libpcre2.
 - workbudget.rxt — long-subject leading multi-branch lookbehind work-budget shape.
