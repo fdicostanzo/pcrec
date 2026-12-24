@@ -10658,3 +10658,14 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **First list.** Shown to him before the first deletion; later runs follow the rules without asking.
 - **The manager's additions.** A day's holding area with an undo before anything is really deleted; files a committed document cites stay.
 - **Home.** docs/dev/cleanup/scratchprune.md (written by the lane); plan row [TMP-PRUNE-AGE] is absorbed when it lands.
+
+## D227 — `wide-class-form`: `\p{L}` is matched by the character-stepped form; the byte DFA for it only at the fastest dial setting (Frank, 2026-12-23, session 163)
+
+- **His words.** > I pre approve a slowdown for \p{L}. If it is slower, then have it only use the dfa form at the fastest speed dial setting
+- **What he was answering.** The manager's account of `\p{L}` in utf8 today (a byte DFA of about 300 states a copy; `\p{L}{2,30}@` 1.7 s and 233 KB, ending as a VM with a DFA pre-check) beside the character-stepped DFA, D134's island form (14 ms and 23 KB with a UCP `\b` in front), with its known cost: 1.2 to 1.65 times slower than the byte DFA on Latin and mixed text, and 1.35 to 2.8 times slower than the VM with its pre-check on mixed and CJK text.
+- **RULING.** The character-stepped form becomes the choice for `\p{L}`, and matching slower than today does not stop it. Where it is slower, the byte DFA is kept for `--tune=2` (`max-speed`) only. This lifts D134 item 1 (the form only where no byte DFA exists) for these patterns.
+- **In line with** his earlier remark on `\p{L}+` (journal, session 163): a DFA only on the highest speed dial.
+- **The manager's reading, not ruled:** it covers every class with a large non-ASCII part (`\p{Lu}`, `\w` under `--ucp`), not `\p{L}` alone, and no ASCII class. The design states the line between them. A pattern the form cannot take (more than 8 sets or 32 character atoms, or a construct it lacks) keeps today's form.
+- **Still owed.** The timing of 2026-12-24, which says where it is slower and by how much; an architecture note and a design, each reviewed, before a build go. No loss figure was given as a ceiling: an extreme one goes back to him.
+- **Falls away.** `wide-class-cure` (one compact unit for a wide class inside the byte DFA) as a default-path need; what is left of it serves `--tune=2`.
+- **Plan row:** [WIDE-CLASS-STEP].
