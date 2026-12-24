@@ -14,17 +14,27 @@ empty it goes). $BORROW_TREE is the copy; everything written in there goes with 
 --paths takes git pathspecs. `--paths ':!docs/dev' --paths ':!studies'` leaves out 60 % of the source; also for a critic's denylist.
 --keep WORD: the copy stays, on record, until --return NAME WORD. Without a COMMAND it is only made.
 
-The copy goes when COMMAND ends, whatever its exit code, after a failed patch or build, and after SIGTERM, SIGINT or SIGHUP (COMMAND
-and all it started get SIGTERM, 10 s later SIGKILL). It STAYS, whole, and one line says why, when anything is not as expected: a link that points
-out of it, a mount, another owner's file, a socket, fifo or device, a process with its cwd or an open file in it, a .git or a repository, the copy
+COMMAND, make, git and tar all get ONE environment, made new: of yours only PASS (in the text of this script, with the reasons) goes in. No GIT_*, no
+make variable, no BUILD_DIR, CFLAGS or test switch gets through; one line names what was left out. What COMMAND needs is said: `-- env SKIP_ORACLE=1 bash ..`.
+git in the copy does not look above it for a repository.
+
+The copy goes when COMMAND ends, whatever its exit code, after a failed patch or build (also with --keep: only a finished copy is kept), and
+after SIGTERM, SIGINT or SIGHUP: COMMAND's process group gets SIGTERM, and what is left of it 10 s after the first signal SIGKILL (an outer `timeout -k`
+needs more than that). A process that left the group (setsid) is not reached; it keeps the copy.
+It STAYS, whole, and one line says why, when anything is not as expected: a link that points out of it, a mount, another owner's file, a socket, fifo or device, a process with its cwd or an open file in it, a .git or a repository, the copy
 renamed or replaced, a list that cannot be written, anything new or changed since the list. A file that appears while
 the listed ones go stays, with the directories above it. A run that was killed (SIGKILL) leaves its copy: the next run of the lane
 names it, and scripts/scratchprune takes it with the lane's folder. Nothing here looks for copies to remove.
+--return takes a copy that an EARLIER run made and was told to keep: by its word, and only when the directory at its place has the device, the
+inode and the random mark (an extended attribute) that the record has. When nothing stands there any more, the record goes.
 The removing is scripts/saferemove.py's; the root and the process list are scripts/scratchprune's.
 Exit: COMMAND's own code (128+N when signal N ended it, or us); 125 when borrowtree itself failed and COMMAND did not run; 126/127 COMMAND
 cannot be run / is not there. --return: 0 gone, 1 it stays. Our words go to stderr, the last line is `borrowtree: DONE rc=N`.
 """
-import argparse, fcntl, importlib.machinery, importlib.util, json, os, re, secrets, signal, subprocess, sys, time
+import signal
+if signal.getsignal(signal.SIGINT) != signal.SIG_IGN:    # until Runner listens nothing is made: a ^C just ends us, without a traceback
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+import argparse, fcntl, importlib.machinery, importlib.util, json, os, re, secrets, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.dont_write_bytecode = True
@@ -39,12 +49,32 @@ WORD = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_-]*\Z')    # no dot: a record's files
 RESERVE = 4 << 20    # held in the record, given free for the list: a disk that the copy filled still takes it (20,000 entries: 0.4 MB)
 GRACE_S, SETTLE_S = 10, 3    # UNMEASURED: from our TERM to our KILL; for the last processes of COMMAND to be gone
 OWN = 125
+LONGEST = 1 << 20    # of a record's line when it is made; twice that is read back (what is added later: numbers and one reason)
+MARK = 'user.borrowtree'
+# What a child may know of our environment. Everything else can name a place to write (GIT_DIR, GIT_INDEX_FILE, BUILD_DIR, MAKEFLAGS, CFLAGS,
+# DEPENDENCIES_OUTPUT, CCACHE_DIR, GCOV_PREFIX, ASAN_OPTIONS, PYTHONPYCACHEPREFIX ..) or run code (BASH_ENV, LD_PRELOAD, MAKEFILES), and no list
+# of those is ever complete; so this one says what passes.
+PASS = {
+    'PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL',    # to find the programs, and git's identity
+    'LANG', 'LANGUAGE', 'TZ', 'TERM',    # how text looks; so also LC_*
+    'CC',    # which compiler (the Mac needs it); one word only: with options it could name an output
+    'PCREC_BOXLOCK', 'PCREC_BOXLOCK_HELD', 'PCREC_BOXLOCK_FILE',    # we run inside scripts/boxlock: without them COMMAND would wait for our own lock
+}
+UNSAID = re.compile(r'_\Z|PWD|OLDPWD|SHLVL|TMPDIR|PCREC_TMPDIR|GIT_EDITOR|LS_COLORS|LESS|MAIL\Z|CLAUDE|AI_AGENT|XDG_|DBUS_|SSH_|DEBUGINFOD_|COREPACK_|IM_CONFIG|NoDefault')    # left out too, not worth a word
+
+
+def child_env(lane, **ours):
+    """The environment of every process we start: PASS, and what we set."""
+    env = {k: v for k, v in os.environ.items() if (k in PASS or k.startswith('LC_')) and not (k == 'CC' and len(v.split()) != 1)}
+    env.update(PCREC_TMPDIR=lane.root.base, TMPDIR=lane.root.base,    # the root that was checked, not one that was named
+               GIT_CEILING_DIRECTORIES=lane.path, GIT_OPTIONAL_LOCKS='0', **ours)    # no repository above the copy; no index refreshed in passing
+    return env
 
 
 def say(*words):
-    try:    # nobody may be reading any more: that stops no removal
-        print('borrowtree:', *words, file=sys.stderr, flush=True)
-    except (OSError, ValueError):
+    try:    # nobody may be reading any more: that stops no removal, and nothing is left in a buffer to fail at our exit
+        os.write(2, ' '.join(['borrowtree:', *map(str, words)]).encode('utf8', 'backslashreplace') + b'\n')
+    except OSError:
         pass
 
 
@@ -94,6 +124,8 @@ class Record:
 
     @classmethod
     def new(cls, lane, key, **facts):
+        if len(json.dumps(facts)) > LONGEST:
+            raise Refused('the patches and paths are too long for a record')
         try:
             fd = os.open(key + '.json', os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600, dir_fd=lane.state)
         except FileExistsError:
@@ -121,7 +153,7 @@ class Record:
             running = False
         except BlockingIOError:
             running = True
-        line = os.pread(fd, 1 << 16, 0).partition(b'\n')[0]
+        line = os.pread(fd, 2 * LONGEST, 0).partition(b'\n')[0]
         try:
             facts = json.loads(line)
             facts['copy'], facts['commit'], facts['state']
@@ -144,9 +176,14 @@ class Record:
         """The record and the lists of this copy, which is gone."""
         R.forget(self.lane.state, sorted(n for n in os.listdir(self.lane.state) if n.startswith(self.key + '.') and n.endswith(('.json', '.list.gz'))), self.key)
 
+    def gone(self):
+        return not self.running and bool(COPY.match(self.facts['copy'])) and R.there(self.lane.fd, self.facts['copy']) is None
+
     def now(self):
         if self.running:
             return 'running'
+        if self.gone():
+            return 'gone'
         return {'running': 'left by a killed run', 'kept': 'kept'}.get(self.facts['state'], 'left over: %s' % self.facts.get('why'))
 
 
@@ -164,26 +201,29 @@ def used(lane, path):
         time.sleep(0.1)
 
 
+def moved(lane, name, held):
+    """Is the directory that `held` is no longer the one at its place?"""
+    me = os.fstat(held)
+    try:
+        at = [R.there(lane.fd, name), os.stat(lane.path + '/' + name, follow_symlinks=False)]
+    except FileNotFoundError:
+        at = [None]
+    return any(s is None or (s.st_dev, s.st_ino) != (me.st_dev, me.st_ino) for s in at) and 'it was renamed or replaced'
+
+
 def take_back(rec, held):
     """The copy that `held` (a descriptor) is, by a written list, one file at a time. None, or why it stays."""
     lane, name = rec.lane, rec.facts['copy']
     path, me = lane.path + '/' + name, (os.fstat(held).st_dev, os.fstat(held).st_ino)
-
-    def moved():
-        try:
-            at = [R.there(lane.fd, name), os.stat(path, follow_symlinks=False)]
-        except FileNotFoundError:
-            at = [None]
-        return any(s is None or (s.st_dev, s.st_ino) != me for s in at) and 'it was renamed or replaced'
     try:
-        why = moved() or R.mounts_under(path) and 'a file system is mounted in it' or used(lane, path) and 'a process is in it'
+        why = moved(lane, name, held) or R.mounts_under(path) and 'a file system is mounted in it' or used(lane, path) and 'a process is in it'
         if why:
             return why
         rec.release()
         lname = '%s.%d.list.gz' % (rec.key, time.time_ns())
         f = R.ListFile.write(lane.state, lname, lambda emit: R.scan(lane.fd, name, emit=emit))
         entries = R.ListFile.read(lane.state, lname)[1]
-        out = next((e[0] for e in entries if e[1] == 'l' and not os.path.realpath(lane.path + '/' + e[0]).startswith(path + '/')), None)
+        out = next((e[0] for e in entries if e[1] == 'l' and not (os.path.realpath(lane.path + '/' + e[0]) + '/').startswith(path + '/')), None)
         why = f.problem or f.pointers and 'a git worktree or submodule is in it: ' + ascii(f.pointers[0]) or f.repos and 'a repository is in it: ' + ascii(f.repos[0])
         why = why or out and 'a link points out of it: ' + ascii(out) or tuple(entries[0][2:4]) != me and 'it was replaced'
         if why:
@@ -192,7 +232,7 @@ def take_back(rec, held):
         gone, other, _ = R.compare(lane.fd, name, name, entries)
         if gone or other:
             return '%s: %s' % (other[0][1] if other else 'gone since the list', ascii(other[0][0] if other else gone[0]))
-        why = used(lane, path) and 'a process is in it' or R.mounts_under(path) and 'a file system is mounted in it' or moved()
+        why = used(lane, path) and 'a process is in it' or R.mounts_under(path) and 'a file system is mounted in it' or moved(lane, name, held)
         if why:
             return why
         n, left = R.remove(lane.fd, name, name, entries)
@@ -213,7 +253,7 @@ def finish(rec, held):
         else:
             rec.lane.log('stays', rec.facts['copy'], why)
             say('THE COPY STAYS: %s: %s' % (rec.lane.path + '/' + rec.facts['copy'], why))
-            rec.save(state=rec.facts['state'] if rec.facts.get('word') else 'stayed', why=why)
+            rec.save(state='kept' if rec.facts['state'] == 'kept' else 'stayed', why=why)
     except OSError as x:
         say('its record could not be written: %s' % x)
     return why
@@ -225,11 +265,11 @@ class Runner:
     """Runs one program at a time in a process group of its own; a signal to us ends that group."""
 
     def __init__(self):
-        self.child, self.got = None, 0
+        self.child, self.got, self.killed, self.env = None, 0, False, None
         for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             if signal.getsignal(s) != signal.SIG_IGN:    # nohup's word stands
                 signal.signal(s, self.on)
-        signal.signal(signal.SIGALRM, lambda *_: self.send(signal.SIGKILL))
+        signal.signal(signal.SIGALRM, self.late)
 
     def send(self, s):
         if self.child and self.child.returncode is None:    # not reaped: the number is still our child's
@@ -239,24 +279,59 @@ class Runner:
                 pass
 
     def on(self, s, _):
+        if not self.got:    # once: a second signal does not put the KILL off
+            signal.alarm(GRACE_S)
         self.got = self.got or s
         self.send(signal.SIGTERM)    # whichever we got: what a shell starts in the background is deaf to SIGINT
-        signal.alarm(GRACE_S)
+
+    def late(self, *_):
+        self.killed = True
+        self.send(signal.SIGKILL)
+
+    def others(self):
+        """Does anything but its first process still run in the child's group? Yes when we cannot see."""
+        try:
+            for p in os.listdir('/proc'):
+                if p.isdigit() and int(p) != self.child.pid:
+                    try:
+                        with open('/proc/%s/stat' % p, 'rb') as f:
+                            w = f.read().rpartition(b')')[2].split()
+                    except (FileNotFoundError, ProcessLookupError):
+                        continue
+                    if int(w[2]) == self.child.pid and w[0] not in (b'Z', b'X'):
+                        return True
+            return False
+        except OSError:
+            return True
+
+    def start(self, argv, **k):
+        """The one place that starts a process."""
+        if self.got:
+            raise Refused('stopped by signal %d' % self.got)
+        return subprocess.Popen(argv, process_group=0, env=self.env, **k)
 
     def run(self, argv, **k):
         """(exit code, output when stdout=PIPE)"""
-        if self.got:
-            raise Refused('stopped by signal %d' % self.got)
-        self.child = subprocess.Popen(argv, process_group=0, **k)
+        self.child = self.start(argv, **k)
         if self.got:    # it came before there was a child to pass it to
             self.send(signal.SIGTERM)
-        out = self.child.communicate()[0]
-        return self.child.returncode, out
+        out = self.child.stdout.read() if self.child.stdout else None
+        if hasattr(os, 'waitid'):    # not reaped yet: the group's number stays its own until the last of it had its KILL
+            os.waitid(os.P_PID, self.child.pid, os.WEXITED | os.WNOWAIT)
+        while self.got and not self.killed and self.others():
+            time.sleep(0.05)
+        return self.child.wait(), out
+
+    def git(self, tree, *a):
+        rc, out = self.run(['git', '-C', tree, *a], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if rc:
+            raise Refused('git %s failed: %s' % (a[0], out.decode('utf8', 'replace').strip()[:300]))
+        return out.decode('utf8', 'replace').strip()
 
 
 def fill(run, a, commit, path, out):
     """The files, the patches, the build."""
-    src = subprocess.Popen(['git', '-C', a.tree, 'archive', '--format=tar', commit, '--', *a.paths], stdout=subprocess.PIPE, process_group=0)
+    src = run.start(['git', '-C', a.tree, 'archive', '--format=tar', commit, '--', *a.paths], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
     try:
         rc, _ = run.run(['tar', '-x', '-C', path], stdin=src.stdout)
     finally:
@@ -264,14 +339,12 @@ def fill(run, a, commit, path, out):
         bad = src.wait()
     if rc or bad:
         raise Refused('the files of %s could not be written (git archive %d, tar %d)' % (commit[:12], bad, rc))
-    env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
-    for p, text in a.patches:
-        rc, words = run.run(['git', 'apply', '--whitespace=nowarn', p], cwd=path, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(env, GIT_CEILING_DIRECTORIES=os.path.dirname(path)))
+    for p, _ in a.patches:
+        rc, words = run.run(['git', 'apply', '--whitespace=nowarn', p], cwd=path, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if rc:
             raise Refused('the patch %s does not apply: %s' % (p, words.decode('utf8', 'replace').strip()[:300]))
     if a.build:
-        env = {k: v for k, v in os.environ.items() if k not in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL')}
-        rc, words = run.run(['nice', 'make', '-j%d' % a.jobs], cwd=path, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
+        rc, words = run.run(['nice', 'make', '-j%d' % a.jobs], cwd=path, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if rc:
             with open(out + '/build.log', 'wb') as f:
                 f.write(words)
@@ -280,12 +353,18 @@ def fill(run, a, commit, path, out):
 
 def lend(a, command):
     run, lane = Runner(), Lane(a.lane, make=True)
+    run.env = child_env(lane)
+    unsaid = sorted(k for k in os.environ if k not in run.env and not UNSAID.match(k))
+    if unsaid:
+        say('not passed on from your environment (say it: -- env NAME=.. COMMAND): ' + ascii(' '.join(unsaid))[1:-1])
     for r in lane.records():
-        if not r.running and r.facts['state'] != 'kept':
+        if not r.running and r.facts['state'] != 'kept' and not r.gone():
             say('still there: %s/%s, %s; not touched, scripts/scratchprune takes it with the folder' % (lane.path, r.facts['copy'], r.now()))
         os.close(r.fd)
-    commit = R.git(['-C', a.tree], 'rev-parse', '--verify', '--end-of-options', a.ref + '^{commit}').decode().strip()
-    if a.ref == 'HEAD' and R.git(['-C', a.tree], 'status', '--porcelain', '--untracked-files=no'):
+    commit = run.git(a.tree, 'rev-parse', '--verify', '--end-of-options', a.ref + '^{commit}')
+    if not re.fullmatch('[0-9a-f]{40,64}', commit):
+        raise Refused('git names no commit: %s' % ascii(commit[:200]))
+    if a.ref == 'HEAD' and run.git(a.tree, 'status', '--porcelain', '--untracked-files=no'):
         say('the uncommitted changes of %s are not in the copy (--patch)' % a.tree)
     a.patches = [(os.path.realpath(p), open(p, 'rb').close()) for p in a.patch]
     rid = secrets.token_hex(4)
@@ -298,17 +377,25 @@ def lend(a, command):
     except OSError:
         rec.forget()
         raise
-    held, rc = R.descend(lane.fd, [name]), OWN
+    held, rc, whole = R.descend(lane.fd, [name]), OWN, False
     try:
         s = os.fstat(held)
-        rec.save(dev=s.st_dev, ino=s.st_ino)
+        mark = secrets.token_hex(16) if a.keep else None
+        try:
+            if mark:
+                os.setxattr(held, MARK, mark.encode())
+        except (OSError, AttributeError) as x:
+            say('the copy cannot be marked, so --return will not take it: %s' % x)
+            mark = None
+        rec.save(dev=s.st_dev, ino=s.st_ino, mark=mark)
         os.mkdir(out, 0o700, dir_fd=lane.fd)
         lane.log('made', name, commit, *(['keep', a.keep] if a.keep else []))
+        run.env = child_env(lane, BORROW_TREE=path, BORROW_OUT=outpath, PWD=path)
         fill(run, a, commit, path, outpath)
-        rc = 0
+        rc, whole = 0, True
         if command:
             try:
-                rc = run.run(command, cwd=path, env=dict(os.environ, BORROW_TREE=path, BORROW_OUT=outpath, PWD=path), stdin=subprocess.DEVNULL if os.isatty(0) else None)[0]
+                rc = run.run(command, cwd=path, stdin=subprocess.DEVNULL if os.isatty(0) else None)[0]
             except OSError as x:
                 say('%s: %s' % (command[0], x.strerror))
                 rc = 127 if isinstance(x, FileNotFoundError) else 126
@@ -320,12 +407,12 @@ def lend(a, command):
             if signal.getsignal(s) != signal.SIG_IGN:
                 signal.signal(s, lambda s, _: setattr(run, 'got', run.got or s))
         signal.alarm(0)
-        if a.keep:
+        if a.keep and whole and not moved(lane, name, held):
             try:
                 rec.save(state='kept', bytes=R.scan(lane.fd, name).bytes)
+                say('kept: %s; back with: scripts/borrowtree --return %s %s' % (path, a.lane, a.keep))
             except (OSError, Refused) as x:
-                say('its record could not be written: %s' % x)
-            say('kept: %s; back with: scripts/borrowtree --return %s %s' % (path, a.lane, a.keep))
+                say('THE COPY STAYS: %s: its record could not be written: %s' % (path, x))
         else:
             finish(rec, held)
         try:
@@ -345,6 +432,11 @@ def give(name, word):
         raise Refused('no copy of that word on record: scripts/borrowtree --list ' + name)
     if rec.running:
         raise Refused('its run is still going')
+    if rec.gone():
+        rec.forget()
+        lane.log('gone already', rec.facts['copy'], word)
+        say('%s/%s is not there any more: its record goes, the word is free. Nothing else was touched' % (lane.path, rec.facts['copy']))
+        return 0
     try:
         held = R.descend(lane.fd, [rec.facts['copy']])
     except OSError as x:
@@ -352,6 +444,12 @@ def give(name, word):
     s = os.fstat(held)
     if (s.st_dev, s.st_ino) != (rec.facts.get('dev'), rec.facts.get('ino')):
         raise Refused('%s/%s is not the directory that was made: nothing done' % (lane.path, rec.facts['copy']))
+    try:
+        mark = os.getxattr(held, MARK).decode('ascii', 'replace')
+    except (OSError, AttributeError):
+        mark = None
+    if not mark or mark != rec.facts.get('mark'):
+        raise Refused('%s/%s does not carry the mark of its record: nothing done' % (lane.path, rec.facts['copy']))
     if finish(rec, held):
         return 1
     say('%s is gone, %s' % (rec.facts['copy'], SP.gb(rec.facts.get('bytes', 0))))
@@ -391,9 +489,10 @@ def standing(name, line=False):
         for d, n in hand:
             print('%-12s %-16s %-12s %9s  made by hand' % ('-', d, '-', SP.gb(n)))
         return 0
-    kept = [r.facts['word'] for r, _ in recs if r.facts.get('word')]
+    recs = [(r, n) for r, n in recs if not r.gone()]
+    kept = [r.facts['word'] for r, _ in recs if r.now() == 'kept']
     part = ['%d kept (%s)' % (len(kept), ' '.join(kept))] if kept else []
-    part += ['%d %s' % (n, w) for n, w in ((sum(not r.facts.get('word') and r.running == x for r, _ in recs), w) for x, w in ((True, 'running'), (False, 'left over'))) if n]
+    part += ['%d %s' % (n, w) for n, w in ((sum(r.now() != 'kept' and r.running == x for r, _ in recs), w) for x, w in ((True, 'running'), (False, 'left over'))) if n]
     part += ['%d made by hand (%s%s)' % (len(hand), ' '.join(d for d, _ in hand[:5]), ' ..' if len(hand) > 5 else '')] if hand else []
     if part:
         print('copies of the source left in scratch/%s: %s, %s; a kept one goes by scripts/borrowtree --return %s WORD' % (
@@ -418,9 +517,9 @@ def main(argv):
     ap.add_argument('--keep', metavar='WORD')
     ap.add_argument('-C', dest='tree', default=os.path.dirname(HERE))
     a = ap.parse_args(argv[:at])
-    if a.list or a.left:
-        return standing(a.list or a.left, bool(a.left))
-    if a.lane and not (command or a.keep):
+    if a.list is not None or a.left is not None:
+        return standing(a.left if a.list is None else a.list, a.list is None)
+    if a.lane is not None and not (command or a.keep):
         ap.error('a COMMAND after --, or --keep WORD')
     if a.keep is not None and not WORD.match(a.keep):
         ap.error('--keep wants a word of letters, digits, _ and -')
@@ -434,6 +533,11 @@ def main(argv):
 
 
 if __name__ == '__main__':
+    for n in (0, 1, 2):    # one that is closed would be the number of the next file we open, and COMMAND would write into that
+        try:
+            os.fstat(n)
+        except OSError:
+            os.set_inheritable(os.open(os.devnull, os.O_RDWR), True)
     try:
         sys.exit(main(sys.argv[1:]))
     except (OSError, Refused) as x:    # --list, --left
