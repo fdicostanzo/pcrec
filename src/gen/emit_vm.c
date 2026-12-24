@@ -2768,7 +2768,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
      * repeat's requirement IS statically known — but "statically known" and
      * "fits the emitted array" are different claims, and `((a)|b){0,4000}c`
      * satisfies the first and not the second. Stamping subject_ceiling = 0
-     * ("not applicable") for such an artifact says there is no limit when
+     * ("no ceiling") for such an artifact says there is no limit when
      * there is one, which is exactly the silent cap D44.1's honest stamp
      * exists to replace. The per-iteration costs below let pcrec_emit_vm
      * stamp a real ceiling whenever the requirement does not fit. */
@@ -8541,13 +8541,13 @@ static void vm_memo_region_costs(Vm *v)
 }
 
 /* How many subject bytes a capacity affords when each byte costs `per`
- * frames. Zero `per` answers 0, which the caller reads as "this arm imposes
- * no ceiling" and not as "no bytes" — the two arms are folded with exactly
- * that reading. */
+ * frames, at least 1. Zero `per` answers 0, which the caller reads as "this
+ * arm imposes no ceiling"; a capacity of less than one byte's cost is a
+ * limit, so it answers 1 and never that 0 (K209). */
 static long long vm_ceiling(long long cap, long long per)
 {
     if (per <= 0) return 0;
-    return cap / per;
+    return cap < per ? 1 : cap / per;
 }
 
 /* What the capacity policy decides, in one value — §2.5's two capacities, the
@@ -8606,20 +8606,23 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
     if (trail_frames < 1) trail_frames = 1;
 
     /* THE STAMP IS ABOUT WHAT THE ARTIFACT ENFORCES, NOT WHAT IT WANTED.
-     * A ceiling is owed whenever the depth grows with the subject AND the
-     * exact requirement does not fit the arrays actually emitted — which
-     * covers the unbounded class (where no exact requirement exists) and the
-     * large-bounded one (where it exists and is too big) with one rule. A
-     * pattern whose requirement DOES fit has no limit to declare, and stamps
-     * 0 truthfully. Getting this wrong in the other direction is what a
+     * A ceiling is owed EXACTLY where the exact requirement does not fit the
+     * arrays actually emitted — which covers the unbounded class (where no
+     * exact requirement exists) and the large-bounded one (where it exists
+     * and is too big) with one rule. A pattern whose requirement DOES fit has
+     * no limit to declare, and it alone stamps 0 (K209). Where the depth does
+     * not grow with the subject (`--backtrack-frames` under a fixed
+     * sequence's need) no per-byte cost exists to divide by, and
+     * the least a limit declares, 1, is the value. Getting this wrong in the other direction is what a
      * silent cap looks like: `((a)|b){0,4000}c` is statically bounded at 4000
      * frames, gets the VM_MAX_AUTO_RESUME_FRAMES clamp, and would otherwise have stamped "not applicable". */
     fits = !cost.unbounded && cost.frames + 1 <= bt_frames
                            && cost.trail + 1 <= trail_frames;
-    if (cost.growable && !fits) {
-        long long a = vm_ceiling(bt_frames, cost.pf);
-        long long b = vm_ceiling(trail_frames, cost.pt);
+    if (!fits) {
+        long long a = cost.growable ? vm_ceiling(bt_frames, cost.pf) : 0;
+        long long b = cost.growable ? vm_ceiling(trail_frames, cost.pt) : 0;
         ceiling = (a && b) ? (a < b ? a : b) : (a ? a : b);
+        if (!ceiling) ceiling = 1;
     }
 
     long long budget = cx->opt->step_budget;
@@ -9077,6 +9080,18 @@ static void vm_region(Vm *v, int i)
     vm_lbl(v, v->rgn_exit[i],
            vm_rolef(v, "the callee region for %s returns",
                     g == 0 ? "the whole pattern" : "a capture group"));
+    /* THE SENTINEL TEST IS D72's CODE, not a give-up. Reaching a region's exit
+     * with no live activation means the artifact's own analyses disagree — a
+     * region is only ever entered from the `RX_CALL` two lines above its
+     * `goto`, so it is unreachable — and PCREC_ERR_INTERNAL is exactly the
+     * "the artifact detected an inconsistency between its own analyses" code
+     * D72 minted, strictly below the give-up floor so a caller's raise-a-bound
+     * retry cannot loop on it. Without the test the same event is
+     * `resume_stack[(unsigned)-1]`, which is K27's class in emitted code.
+     * It is FIRST (K36): the restores below and the return both read through
+     * `call_top`, and nothing between here and the return writes it. */
+    pcrec_vm_b_branch(v->sb, vm_condf(v, "run->call_top >= run->resume_cap"),
+                      pcrec_vm_tgt_return("INTERNAL"));
     const size_t floor0 = pcrec_vm_b_code_floor(v->sb);
     for (int j = 0; j < v->rgn_nw[i]; j++) {
         vm_restore(v, v->rgn_w[i][j], j,
@@ -9103,16 +9118,7 @@ static void vm_region(Vm *v, int i)
      * label they will come back through. `call_top` walks DOWN the activation
      * chain to the frame this one was entered from — a linked list through
      * frames that already exist, which is what makes it stable under the frame
-     * array's own growth (§5.1 property 2).
-     *
-     * THE SENTINEL TEST IS D72's CODE, not a give-up. Reaching a region's exit
-     * with no live activation means the artifact's own analyses disagree — a
-     * region is only ever entered from the `RX_CALL` two lines above its
-     * `goto`, so it is unreachable — and PCREC_ERR_INTERNAL is exactly the
-     * "the artifact detected an inconsistency between its own analyses" code
-     * D72 minted, strictly below the give-up floor so a caller's raise-a-bound
-     * retry cannot loop on it. Without the test the same event is
-     * `resume_stack[(unsigned)-1]`, which is K27's class in emitted code. */
+     * array's own growth (§5.1 property 2). */
     pcrec_vm_b_return(v->sb);
     vm_ev(v, VE_RETURN, v->rgn_lbl[i], 0,
           "return to the caller through the frame's own label");

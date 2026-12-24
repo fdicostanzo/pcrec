@@ -125,6 +125,12 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K249 — OPEN (found by review r336 F2, 2026-12-24; repeated by main; no plan row: a bug, D203) — SLOW SEARCH: the landmark walk drops the test "is the needed byte still ahead?"
+
+REPRO: `(?<=x)q[^;]*;`, byte, on `x` followed by `q` repeated, no `;` in the text: one `rx_search` costs 258,541 instructions at 2,000 bytes and 1,225,434 at 16,000 (69 a byte), where one `memchr` for `;` would answer "no match" for next to nothing. `-fno-landmark-walk` gives 1,667 at 16 KiB. No wrong answer. The artifact says it: `RX_REQ_BYTE "59"`, `RX_REQ_WHY "dominated"`, `RX_DFA_SCAN "landmark-walk"`.
+CLASS: a row that says "another scan already proves the needed byte is there" (`dominated`) where that scan proves another byte. The walk finds its own landmark (`q`), never `;`. The same row is wrong a second way for a caller-supplied start: the scan that proves presence sits in one start state, and only some calls begin there (r336 F1, seen so far only on a trial of [ENG-ABS-CARET]). Ask it of every scan that counts as proving presence: which byte, and on which calls.
+**Fix shape (class level):** the row holds only when the scan that runs on EVERY call of the entry looks for the needed byte (or run) itself. The walk refuses a pre-check with an internal error today, so its emission has to admit one.
+
 ## K248 — OPEN (found by review r334 SL-1, 2026-12-24; repeated by main; no plan row: a bug, D203) — many code blocks on one line of a pattern: the emitted C grows with the square of their number
 
 REPRO: the text ``a(?C`c: return RX_PASS;`)`` n times on one line, `--features all --allow-code=c`, both size limits raised to 400,000,000: n = 250 / 500 / 1,000 costs 325 / 937 / 3,127 M instructions and writes 1.2 / 3.9 / 14.0 MB of C, at 1,000 91 % of it spaces. `--list-callouts` pays the same (292 / 828 / 2,656 M). At the default limits such a pattern is refused for its size, after the same work.
@@ -186,6 +192,7 @@ A directory named byte 0x01 then `q` reads `nomyfn` in the refusal. CLASS: calle
 
 REPRO: a directory, or `/proc/self/mem`, as input: exit 0 and a whole bundle with `bytes 0`. A real file whose read fails half way gives a frequency table of the first half, with no word said.
 CLASS: K234's, one step on: a failed READ is an answer (analyze/count.c reads to the end with no `ferror`). Siblings: `--check` says "not found" for a file it may not read (analyze/main.c); by reading only, the harness lever `harness_measures_load` in cli/main.c. `file_calls_check.py` scans neither analyze/ nor read calls.
+NEIGHBOURS (r324 F6, wording only, not one function): the refusal of an unreadable `include`d file or library names that file but not the file and line that asks for it (three askers: the `include` row, `read_fragments`, the `lib` search); an operand the command line's `path_stat` refuses has no `[value-shape]` tag, one the reader refuses has it.
 **Fix shape (class level):** every read loop ends in one question, end or error, and an error refuses with path and reason; the check scans analyze/ and read calls too. After lane/notknown lands.
 
 ## K238 — OPEN (found by lane reread, 2026-12-23; repeated by main; no plan row: a bug, D203) — SPEED: `<prefix>_match` on an attempt-scan artifact reads the whole subject to say "not here"
@@ -212,16 +219,20 @@ CLASS: the compound build reads EVERY failure of a part as "this part declines".
 Effect: a compiler fault is hidden behind a slower artifact, and a guard placed in the emitters does not go red on a part. No wrong answer is known.
 **Fix (ruled by main, 2026-12-23):** the list the other way round, as K234's: only a refusal the part raises as a DECLINE falls back to the plain form; every other failure is the compile's own. After lane/oom2 and lane/stampabi land. With it (r324 F9): the three booleans `failed_nomem`, `failed_internal`, `failed_unread` become one cause that `PcrecBroke` shares, so the compiler names a reader that forgot a value. Test: an internal error raised by a test lever in each kind of part refuses the compile.
 
-## K234 — OPEN (found by lane oom2fix 2026-12-23; no plan row: a bug, D203) — with no free file descriptor a compile silently uses another file than the one the caller has
+## K234 — FIXED 2026-12-23 (lanes notknown and notknownfix, review r324; found by lane oom2fix 2026-12-23; no plan row: a bug, D203) — with no free file descriptor a compile silently uses another file than the one the caller has
 
 CLASS: a file call that FAILED is read as "the file is not there". Lane oom2fix closed it for want of memory only; every other error but a few has the same fault. SITES: the 13 calls that ask `pcrec_ks_there` (src/core/ksrc.c), so one place; the 7 that need not are listed in tests/core/file_calls_check.py.
 **Repro** (lane oom2 tree, a32d8ad15): `pcrec_compile` with `analysis` "log" and a directory holding a `log.rxt`, first normally, then with RLIMIT_NOFILE at 3. Both return 0; the stamp goes from `byte-rate=log:fc6077083f9f9cbd` (the file) to `byte-rate=log:13f250046ebde555` (the built-in table). A library search can take a file of the same name from a later directory in the same way.
 Effect: another frequency table changes speed only; another library file can change what is matched.
 **Fix (ruled by main, 2026-12-23):** a closed list the other way round. ENOENT, ENOTDIR and ENAMETOOLONG mean "not there". Every other error, EACCES on a search directory included, is "not known": the compile is refused and the message names the path and the cause (`strerror`), "out of memory" only for ENOMEM.
+The list governs the calls whose failure decides WHICH file answers (r324 F1). A call that asks another question of a file already read may have a right answer of its own; the one there is, a key for the reach graph, is declared in tests/core/file_call_fallbacks.tsv.
+LEFT, checks only (review r331 K3, K6): no test holds that a file's key is asked for once a path (a second ask that fails could let a wrong pin pass); three refusals could name a wrong path unseen (the measurement set's stat, `frag_key`, `rxt_realpath`): the injector should keep the failed call's path and W10 ask for its end.
 
-## K233 — OPEN (found by critic round r314, F10, 2026-12-23; no plan row: a bug, D203) — A STAMP DENIES TABLES THAT ARE THERE: `RX_DFA_TABLE "none"` on the UTF-8 char-step scan
+## K233 — FIXED 2026-12-23 (lane stampabi) (found by critic round r314, F10, 2026-12-23; no plan row: a bug, D203) — A STAMP DENIES TABLES THAT ARE THERE: `RX_DFA_TABLE "none"` on the UTF-8 char-step scan
 
 Repro: `pcrec -p rx --features all -e utf8 --pattern '(*UCP)x\B'`: `RX_DFA_SCAN "char-step"`, `RX_DFA_TABLE "none"`, and the text holds `rx_search_f_nxt[8]` and `rx_search_r_nxt[12]`, both read as `nxt[v * 4 + k]`. docs/spec/tuning.md section 2.13p3 allows `"none"` only where there is no numeric table (an `attempt` or `empty` scan). No answer is affected; a caller or a check that reads the stamp is misled. Class: a stamp derived from a list of loop shapes that a later shape did not join (K123, K171's neighbours in the check code are not the same rule). **Fix shape:** the stamp is read off the table that was written, so the char-step tables read `"indexed"`; the stamp check of lane/armbase gets a `-e utf8` cell. The number K232 is on lane/landstack7.
+
+**Fixed (src/gen/emit_dfa.c).** The stamp folds over the machines whose tables the scan reads, the character walk's two included, and `dfa_table_stamp_check` refuses an artifact whose stamp differs from the tables the writers recorded. Siblings fixed: `_DFA_UNIFORM_FOLDS` counted folds the character walk never makes; a compound's part was stamped for an anchored machine it does not hold (`^x|a$(?=\n)`: "mixed" over one indexed table). Check: tests/codegen/table_stamp_check.py. Rows S5259, S5260.
 
 ## K232 — FIXED (found by the cloud ubsan run of lane anafix2, 2026-12-23; no plan row: a bug, D203) — A RECURSIVE GROUP WITH NOTHING TO SAVE SORTS A NULL POINTER (undefined behaviour in the compiler, no wrong answer)
 
@@ -463,11 +474,15 @@ Instructions, n = 500 / 1,000 / 2,000 / 4,000: 162 / 314 / 628 / 1,281 M, x1.94 
 
 Checks: tests/resource section 1i (steps, no clock), tests/recursion/k210.rxt, tests/possessify section 12; sabotage S4973-S4977, S4980, and S587 re-aimed.
 
-## K209 — OPEN (found by review r294, F14, 2026-12-22; no plan row: a bug, D203) — STAMP: `subject_ceiling` 0 means both "no limit" and "less than one byte"
+## K209 — FIXED 2026-12-23 (lane stampabi) (found by review r294, F14, 2026-12-22; no plan row: a bug, D203) — STAMP: `subject_ceiling` 0 means both "no limit" and "less than one byte"
 
 REPRO: three nested `{1,1000}`: the artifact stamps 0; 1,000 `a` match and 5,000 give up. The size term reads the 0 as unlimited.
 
 FIX SHAPE: a floor of 1, or a separate value for "no limit". It moves stamps, so it needs an abi event.
+
+**Fixed (src/gen/emit_vm.c `vm_ceiling`, `vm_plan_capacities`).** A floor of 1: every reader takes 0 as "no limit" and a positive value as bytes. A third meaning went with it: a fixed need over the capacity (`--backtrack-frames=2`) stamped 0 too. Contract: match_api.md §6 field 11. Cells: `[K209]` in run_vm_tests.sh. Rows S5257, S5258.
+
+**What moved besides the stamp (review r322 F1).** The size term's ladder reads the ceiling: a rung that rounded to 0 (ignored) now declares 1, below the default factor's, and is dropped. No corpus pattern moves. `(?:(?:a{1,3}+b?c?[d-f]?[g-j]{0,2}[k-m]{0,3}n?o?p?[qrs]?){4000}x?){1,500}z` is now refused ("try --unroll=4", which compiles; libpcre2 refuses the pattern too); `(?:(?:a{1,3}+b?){4000}x?){1,500}z` ships the default factor's larger artifact. Cells: `[K209]` in run_size_term.sh.
 
 ## K208 — FIXED 2026-12-22 (lane ledgerfix: a declined island analysis gives its memory back, S4966; the 45-character witness 3,082 to 24 MB; found by review r294, F6, 2026-12-22; no plan row: a bug, D203) — MEMORY: the island analysis keeps about 4 MB per emitted copy until the attempt ends
 
@@ -6033,7 +6048,7 @@ and neither caught it:
 
 **Closed 2026-12-23 (lane oldchecks).** The [DD-14.CLOSE] remedy guarded `sort` in `tests/**/run_*.sh` only. Still unguarded: 47 `sort`/`uniq`/`comm` sites in other shell scripts under tests/ and scripts/, all now prefixed `LC_ALL=C`, and the [K35] check reads the shell scripts there for all three commands. Three more, each right behind a `{`, were fixed the same day with the check's list of command positions (review r314 F7; S5252); it does not see a command behind `env`, `timeout` or a full path, nor a script that is neither `.sh`, `.test` nor under scripts/. On the Linux dev box today (glibc 2.43) no population differs between en_US.UTF-8 and C; the live defect was `comm` reading `LC_ALL=C`-sorted files under another collation (GNU comm: 6,227 lines for a 3,161-line difference).
 
-## K36 — OPEN (2026-08-25, found by r36's engine critic; pre-existing) — `rx_L3` restores read the trail before the call-frame bounds guard
+## K36 — FIXED 2026-12-23 (lane stampabi) (2026-08-25, found by r36's engine critic; pre-existing) — `rx_L3` restores read the trail before the call-frame bounds guard
 
 In VM artifacts with subroutine calls, the region-exit restore at `rx_L3`
 reads `run->trail[run->resume_stack[run->call_top].trail_mark + 0..2]`
@@ -6045,6 +6060,8 @@ the guard's operand. Not reachable by any known pattern (the guard is an
 internal-consistency tripwire, never observed firing). Fix: hoist the
 guard above the three reads — costs nothing. Owner: the next emit_vm.c
 change in that region; not a release blocker.
+
+**Fixed (src/gen/emit_vm.c `vm_region`).** One test, ahead of the restores; the return block's copy is gone. Sibling sites by grep: every other emitted read of the trail, frame and resume stacks tests its index first. Check: `[K36]` in run_codegen_tests.sh. Row S5256.
 
 ## K37 — FIXED 2026-08-25 (srRun2, [CHK-1]; found by the manager's battery on 17469b6) — `run_recursion_diff.sh` runs the COMPILER unbounded, and sabotage row S159 makes it loop forever
 
