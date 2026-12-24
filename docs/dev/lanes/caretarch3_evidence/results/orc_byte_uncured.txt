@@ -1,0 +1,2 @@
+DIFFERENT	(?<=key=)[a-z]+[^#]*d(?:$|^)	search 0, match-here 42; match 6b65793d6d2d64 at 4: pcre2 3, trial -1, today 3
+# 95 patterns, 444454 questions, {'DIFFERENT': 1, 'same': 94} no text held a match: ['.{1,3}\\Aa*', '.{1,3}^a*', '[a-]{1,2}\\A-', '[a-]{2}^a*', '\\s{2}^', 'a(?m)^b', 'ab\\A', 'ab\\Acd', 'a{2}^-', 'x\\Ay']

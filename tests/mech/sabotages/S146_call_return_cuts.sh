@@ -31,6 +31,12 @@
 # (`stray \213` in the generated .c, the matrix's S146 ANOMALY, 2026-10-30).
 # RE-AIMED 2026-10-30 (lane vmrec, [VMREC] (a): the VM body as typed records):
 # the region return is VK_RETURN's renderer (vm_r_return), text unchanged. Same detector, same arm.
+# RE-AIMED 2026-12-23 (lane stampabi, K36): the return block lost its own
+# frame test (the region exit's one test now precedes the restores), so the
+# argument list is one shorter. Same plant, same detector, same arm.
+# NOTE 2026-12-23 (review r322 F8): a non-recursive call is spliced now, so the
+# patterns above (`(?&g)` to an acyclic group) emit no return and do not reach
+# the plant. The recursive cells of tests/recursion still do.
 SAB_ID="S146-call-return-cuts"
 SAB_FILE="src/gen/vm_stmt.c"
 SAB_SUITES="harness recursion"
@@ -41,9 +47,9 @@ SAB_COUNT=1
 SAB_BEFORE='        "        run->call_top = run->resume_stack[%s_call_frame].call_top;\n"
         "        goto *run->resume_stack[%s_call_frame].call_ret;\n"
         "    }\n",
-        sb->p, sb->p, sb->up, sb->p, sb->p);'
+        sb->p, sb->p, sb->p);'
 SAB_AFTER='        "        run->resume_depth = %s_call_frame;   /* SABOTAGE S146 */\n"
         "        run->call_top = run->resume_stack[%s_call_frame].call_top;\n"
         "        goto *run->resume_stack[%s_call_frame].call_ret;\n"
         "    }\n",
-        sb->p, sb->p, sb->up, sb->p, sb->p, sb->p);'
+        sb->p, sb->p, sb->p, sb->p);'

@@ -1,0 +1,12 @@
+[TT-6] TIMEOUT_BIN=/usr/bin/gnutimeout (default 'timeout' is not GNU coreutils; docs/testing.md "The timeout binary itself")
+
+== Summary ==
+cases passed: 37445
+cases failed: 0
+pattern-compile failures (distinct): 0
+group cases pending-vm: 0
+under expectations skipped: 0
+oracle declarations skipped: 0
+entry files: 119
+fragments spliced: 0
+rc 0

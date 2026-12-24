@@ -1164,7 +1164,9 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
     outer lookbehind, or inside `(?=...)`).
   - `(?<=a(?(DEFINE)(?<g>(?<=b+))))x(?&g)` vs `axb` matches `x` at 1; the
     `(?&g)` call runs at offset 2 where `(?<=b+)` should fail.
-- **Impact on pcrec**: none on correctness; pcrec refuses both cells.
+- **Impact on pcrec**: none on correctness; pcrec refuses both cells. pcrec's LB
+  counts the skipped lookbehinds (K168, match_api.md §9.4¶2): a fixed release
+  should bring MAXLOOKBEHIND to pcrec's count.
   Body of the report: lane vlbrev52 report (docs/dev/lanes/vlbrev52_report.md).
 
 ## U27 — PCRE2 10.46 and 10.49: under `MATCH_INVALID_UTF`, `pcre2_match()` from an earlier offset cannot find an end-of-subject match when the subject ends in an ill-formed unit; since 10.47 global loops lose the final empty match (lane upbug27, drafted 2026-11-12)

@@ -52,7 +52,7 @@
  * abi ritual fires next, bump this ONE constant; grep for its old value
  * finds both emission sites plus every out-of-tree reader the ritual's own
  * site list already enumerates. */
-#define PCREC_ARTIFACT_ABI 117
+#define PCREC_ARTIFACT_ABI 118
 
 /* Writes the PROVENANCE line: a C comment naming pcrec, the compiler's abi, and the pattern this artifact matches.
  *
@@ -2742,7 +2742,7 @@ static void emit_rx_abi_types(StrBuf *sb)
         "                                       step is a backtrack resumption\n"
         "                                       and is counted separately. */\n"
         "    int64_t       frame_capacity;  /* -1 = unbounded */\n"
-        "    int64_t       subject_ceiling; /* 0 = unset/not applicable */\n"
+        "    int64_t       subject_ceiling; /* 0 = no ceiling */\n"
         /* [DD-14.FB] (D71 item 2, spec §10.4) THE SIZING SURFACE'S FOUR
          * FACTS, for a consumer that has no C header to read the macros
          * from -- an FFI, ctypes or dlopen binding, which is exactly the
@@ -3401,7 +3401,7 @@ typedef struct {
     long long   step_budget;     /* -1 = none */
     long long   work_budget;     /* -1 = none (the D47 SECOND ADDENDUM bound) */
     long long   frame_capacity;  /* -1 = unbounded */
-    long long   subject_ceiling; /* 0 = unset/not applicable */
+    long long   subject_ceiling; /* 0 = no ceiling */
     /* [DD-14.FB] the same four facts the header's macros carry, for a
      * consumer with no header. Never NULL: both emitters pass one, the DFA
      * path passing `pcrec_bufsurface_inert()`. */
@@ -4672,6 +4672,17 @@ static DfaFold fold_acc(const Dfa *d)
  * comes from `tr_cell`, so the representation's dead sentinel and its
  * pre-multiplication are applied in one place. Called only when the table did
  * NOT fold — a folded table has no array at all. */
+enum { DFA_TR_PREMUL = 1u << 0, DFA_TR_INDEXED = 1u << 1 };
+
+/* K233 Records that machine `d`'s transitions were written in encoding `bit`
+ * (`Job.dfa_tr_written`), a folded table included: its constant is still that
+ * encoding's. The iterator's retry machine is not the scan's (match_api.md
+ * §6.3.4¶7) and is not recorded. */
+static void dfa_tr_record(Ctx *cx, const Dfa *d, unsigned bit)
+{
+    if (d != &cx->job->nedfa) cx->job->dfa_tr_written |= bit;
+}
+
 static void emit_tr_table(StrBuf *c, const char *p, const char *tag,
                           const Dfa *d, const DfaRepr *r)
 {
@@ -4959,6 +4970,7 @@ static bool dfa_seeded_entry_can_be_dead(Ctx *cx, const Dfa *fd, const Dfa *rd)
 static bool dfa_premul(Ctx *cx, const Dfa *d)
 {
     (void)cx;
+    if (d->island) return false;   /* its walk steps `st * ncls + class` */
     long ents = (long)d->n * (long)d->ncls;
     if (ents > PREMUL_MAX_ENTRIES) return false;   /* the RANGE condition */
     if (dfa_seed_has_dead(d)) return false;        /* the SEED PRECONDITION */
@@ -5550,6 +5562,11 @@ static int dfa_member_machines(Ctx *cx, const Dfa *out[4])
 {
     unsigned m = cand_path_members(cx);
     int n = 0;
+    /* The anchored machine is `_match`'s unless a landmark walk scans with it.
+     * The path asks `_match`'s FINISH whatever entries are written (selection
+     * runs before they are known); an artifact with no `_match` entry, a
+     * compound's part, holds none of that machine's tables (K233). */
+    if (!(m & CAND_ML) && !dfa_match_entries_emitted(cx)) m &= ~(unsigned)CAND_MA;
     if (m & CAND_MF) out[n++] = &cx->job->dfa;
     if (m & CAND_MR) out[n++] = &cx->job->rdfa;
     if (m & CAND_MA) out[n++] = &cx->job->adfa;
@@ -5588,10 +5605,24 @@ static bool dfa_walks(Ctx *cx, unsigned bit)
     return false;
 }
 
+/* The machines whose transition tables the scan reads, for the table stamp
+ * (`out`, at most four; returns how many): the path's members, and the two
+ * island machines, which the path does not name because every fold but this
+ * one describes byte-machine text they do not have (K233). */
+static int dfa_table_machines(Ctx *cx, const Dfa *out[4])
+{
+    int n = dfa_member_machines(cx, out);
+    if (cx->job->dfa.island) {
+        out[n++] = &cx->job->dfa;
+        out[n++] = &cx->job->rdfa;
+    }
+    return n;
+}
+
 static const char *dfa_table_name(Ctx *cx)
 {
     const Dfa *mach[4];
-    int nm = dfa_member_machines(cx, mach);
+    int nm = dfa_table_machines(cx, mach);
     if (nm == 0) return "none";
     /* [ENG-FORM] THE STAMP IS THE CHOSEN OBJECT'S NAME. It is not a second
      * reading of the predicate that chose it — it is the same pointer the
@@ -5707,6 +5738,7 @@ static const char *dfa_scan_edge_name(Ctx *cx)
  * that paragraph exists to name, arriving through a third door. */
 static int uniform_folds_of(Ctx *cx, const Dfa *d)
 {
+    if (d->island) return 0;   /* `isl_tables` writes every table in full */
     const DfaRepr *r = dfa_repr_of(cx, d);
     return (fold_tr(d, r).folded ? 1 : 0) + (fold_acc(d).folded ? 1 : 0);
 }
@@ -15240,6 +15272,8 @@ static void emit_machine_tables(StrBuf *c, const DfaForm *f)
      * and with no cells left it would document an array that is not there.
      * The fold's own one-line note lives on the accessor, which is where a
      * reader of the emitted C meets the constant. */
+    dfa_tr_record(f->cx, f->d, f->repr->dead_cell == PREMUL_DEAD ? DFA_TR_PREMUL
+                                                                 : DFA_TR_INDEXED);
     if (!f->tr_fold.folded) {
         pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
         f->repr->emit_tr_comment(c, f);
@@ -16525,6 +16559,7 @@ static void isl_tables(Ctx *cx, const char *fn, const char *tag, const Dfa *d,
         v[k] = (k % nc) == d->isl_na || t < 0 ? -1 : t;
     }
     o->nxt = isl_pool(cx, fn, tag, "nxt", pcrec_tbl_type(v, n * nc), v, n * nc);
+    dfa_tr_record(cx, d, DFA_TR_INDEXED);
     for (k = 0; k < n * nc; k++)
         v[k] = d->st[k / nc].up[upc_of_class(d, k % nc)].accept;
     o->accn = isl_pool(cx, fn, tag, "accn", "unsigned char", v, n * nc);
@@ -18779,6 +18814,23 @@ void pcrec_emit_main(Ctx *cx, const GenNames *g)
         "}\n", g->upper, g->searchfn);
 }
 
+/* K233 Holds `<PREFIX>_DFA_TABLE` to the scan's transition tables in the text:
+ * the encodings the two scan-table writers recorded must fold to the stamped
+ * value. The priming walk's table is not the scan's and is not recorded.
+ * The stamp precedes the tables, so it is a selection read ahead of them; a
+ * new walk whose tables that selection does not know is refused here, in
+ * every build, instead of shipping a stamp that denies them. A compound's
+ * shell writes no machine and stamps "compound". */
+static void dfa_table_stamp_check(Ctx *cx)
+{
+    static const char *const form[] = { "none", "premultiplied", "indexed", "mixed" };
+    const char *wrote = form[cx->job->dfa_tr_written], *said = cx->job->dfa_table_said;
+    if (cx->job->comp_shell || !said) return;   /* `said` is NULL: no DFA scan */
+    if (strcmp(wrote, said))
+        pcrec_ctx_fail(cx, 0, "internal error: the DFA_TABLE stamp says \"%s\" and the "
+                       "scan's transition tables were written \"%s\"", said, wrote);
+}
+
 /* The artifact's end, both engines, after `rx_info`: the CPU target region's
  * close (src/gen/memfn_targets.c; nothing for the portable target or on a
  * part), then the `--emit-main` driver, which is shared file text outside
@@ -18786,6 +18838,7 @@ void pcrec_emit_main(Ctx *cx, const GenNames *g)
  * the region in `pcrec_emit_prologue` closes it here. */
 void pcrec_emit_artifact_end(Ctx *cx, const GenNames *g)
 {
+    dfa_table_stamp_check(cx);
     pcrec_emit_target_close(cx, &cx->job->csb);
     if (pcrec_entry_emitted(cx, PCREC_ENTRY_MAIN))
         pcrec_emit_main(cx, g);
@@ -18984,7 +19037,8 @@ void pcrec_emit_dfa_scan_stamps(Ctx *cx, StrBuf *c, const char *upper)
     if (cx->job->comp_shell) pcrec_sb_puts(c, "compound");
     else                     dfa_prefilter_offsets(cx, c);
     pcrec_sb_puts(c, "\"\n");
-    pcrec_sb_stamp_str(c, upper, "DFA_TABLE", dfa_table_name(cx));
+    cx->job->dfa_table_said = dfa_table_name(cx);
+    pcrec_sb_stamp_str(c, upper, "DFA_TABLE", cx->job->dfa_table_said);
     /* [CC-DIFF] Beside `_DFA_TABLE` because it is about the same tables:
      * that one names their ENCODING, this one says how many of them the
      * uniform fold removed. A `"premultiplied"` artifact reading 2 here

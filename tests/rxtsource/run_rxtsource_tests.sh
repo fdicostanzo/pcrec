@@ -2150,7 +2150,15 @@ END_MARK='# --- END PINNED ARM REGION ---'
 # OUTSIDE the region, appended after the `ext` arms just ahead of the
 # catch-all, so no existing line reaches a different arm. Previous:
 # 278f4590... ([UCP] U1).
-ARM_PIN='e0fce035835dd90fc9a3232f2b022471bc0413d54fd032d8c8f280058f191a10'
+# [VLB-PERR-PIN] (lane lbcount, 2026-12-23) re-pin, [VAR] M10's shape again:
+# the region gained `cur_perr_at=""` at the `pattern` opener's reset block.
+# The `perr N` arms sit OUTSIDE it, ahead of the `callout` arms, so no
+# existing line reaches a different arm. Previous: e0fce035... ([INLINE-C] 1b).
+# r326 F3 (lane lbfix, 2026-12-23) re-pin: the bare `perr` arm, inside the
+# region, gained the refusal of a second `perr` in one block (the schema row is
+# AT_MOST_ONE); no committed block has two, so no existing line takes it.
+# Previous: 469911613... ([VLB-PERR-PIN]).
+ARM_PIN='44d99f420cbd673e5e7379a4cb8e0d084445b08fb396a92c46ef1dbd1b70c936'
 
 region="$WORKDIR/armregion.txt"
 awk -v b="$BEGIN_MARK" -v e="$END_MARK" '
@@ -2593,6 +2601,19 @@ else
 $(tail -10 "$WORKDIR/bf.run")"
 fi
 
+# S5267: `perr N` (rxt_format.md §1.5¶6) must FAIL when the refusal lies
+# elsewhere, and only then. Three blocks: the right offset, a wrong one, and
+# a bare `perr` whose own text a clobbered BASH_REMATCH would replace.
+PO="$FIXRUN/perr_offset.rxt"
+"$TIMEOUT_BIN" 300 bash "$RUNSH" "$PO" > "$WORKDIR/po.run" 2>&1
+if grep -q "^cases passed: 2$" "$WORKDIR/po.run" && grep -q "^cases failed: 1$" "$WORKDIR/po.run" &&
+   grep -q "refused elsewhere than pattern offset 5" "$WORKDIR/po.run"; then
+    pass "S5267 witness: perr N fails a refusal at another offset, passes the right one and a bare perr"
+else
+    fail "S5267 witness: perr N does not pin the offset (want 2 passed, 1 failed at offset 5):
+$(tail -20 "$WORKDIR/po.run")"
+fi
+
 # S204: a line kind no parser knows must be REFUSED by all three, never
 # swallowed. [DD-13b.W23.3] The token is `no-such-kind`, chosen because it
 # cannot graduate into the format the way this fixture's previous token
@@ -2959,6 +2980,8 @@ check_refusal_all3 oracle_none_bare.rxt      oracle-none-bare      value-shape "
 check_refusal_all3 oracle_bad_engine.rxt     oracle-bad-engine     value-shape "'oracle' wants an engine reference"
 check_refusal_all3 oracle_empty_version.rxt  oracle-empty-version  value-shape "no version after it"
 check_refusal_all3 var_bad_name.rxt          var-bad-name          value-shape "'var' wants a variable name"
+check_refusal_all3 perr_bad_offset.rxt       perr-bad-offset       value-shape "'perr' wants a non-negative integer"
+check_refusal_all3 perr_twice.rxt            perr-twice            schema-constraint "one 'perr'"
 check_refusal_all3 var_unquoted.rxt          var-unquoted          value-shape "'var' wants a name then a double-quoted value"
 check_refusal_all3 var_unset_extra.rxt       var-unset-extra       value-shape "'var-unset' wants a bare variable name"
 

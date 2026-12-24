@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/cli_alloc_check.py|"a library and its fragment"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            source_nomem(cand, lost);'
-SAB_AFTER='            (void)lost;   /* SABOTAGE S5255 */'
+SAB_BEFORE='            pcrec_arena_lose(&fr->arena, why, arena_strdup(&fr->arena, ferr.msg));'
+SAB_AFTER='            pcrec_arena_lose(&fr->arena, why, NULL);   /* SABOTAGE S5255 */'

@@ -5107,7 +5107,7 @@ POSITION.**
 ### What lives elsewhere, and why
 
 - **Refusal wordings** — `tests/reject/` (twelve `reject_gated unicode-props`
-  rows). A `perr` block asserts only that compilation failed.
+  rows). A `perr` block asserts only that compilation failed, and `perr <offset>` also where (rxt_format.md §1.5¶6).
 - **The name axis over a generated space** — PC-3
   (`tests/registry/pcre2_check.c`). Its CLOSED-gate uprops differential still
   reads green and stopped certifying what its name claims the day a producer
@@ -5350,7 +5350,9 @@ tests/core/alloc_inject.h` ahead of every source file redirects
 `malloc`/`calloc`/`realloc`/`strdup`, and since K226 the libc calls that
 allocate on their own account (`strndup`, `realpath`, `fopen`, `opendir`), to
 functions `tests/core/alloc_check.c` defines, which can force the Nth allocation in a real
-`pcrec_compile()` call to return NULL. One `fork()` per trial (SIGABRT is
+`pcrec_compile()` call to return NULL. Since K234 each file call of the W10 rows
+also fails in turn with EACCES, ELOOP, EIO and EMFILE, and the W11 rows meet the
+descriptor limit for real (`RLIMIT_NOFILE` from 3 up). One `fork()` per trial (SIGABRT is
 one of the outcomes under audit and cannot run in-process without ending
 the sweep), K measured per witness by a profiling pass, over three fixed
 witnesses — nothing under `src/`/`cli`/`lib` is edited, `build/` is never

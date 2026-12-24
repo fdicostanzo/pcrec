@@ -94,7 +94,7 @@ table — which restates them for a reader, and says what each MEANS:
 | `target [<prefix>] = <definition> [with <c1,c2>]` | an artifact to build: its symbol prefix, the definition it is built from, and the configs it is built under (§1.3). The prefix may be OMITTED (`target = <definition>`), which derives it from the definition name |
 | `config <name> [from <c1,c2>]` | a named build configuration, with an indented body |
 | `description <text>` | a machine-readable prose field — a FIELD, not a comment, so a script can summarize what a file holds. `#` comments stay operational notes. **At most ONE per file**: a second file-level `description` is refused by name, naming the earlier line |
-| `include "path" [sha256 <hex64>]` | a `.rxt` fragment this file draws blocks from; the optional PIN is §1.1.1's. The path is DOUBLE-QUOTED and that is the format's only path spelling — `include <store>` is refused by value shape, unlike `lib`, which carries C's two spellings. UNLIKE EVERY OTHER HEAD DECLARATION, `pcrec` DOES open something for this one: the path is resolved (relative to the referencing file's own directory, `realpath(3)`) AT PARSE TIME, so `--list-source`'s row carries the path AS WRITTEN in `value` and the RESOLVED REAL PATH in `name` — the one deliberate exception to "a pure function of the file's own bytes". A path naming no readable file, or a second `include` resolving to a file already named earlier in this same file, IS a parse error (value-shape and schema-constraint respectively). `pcrec` also READS each fragment (and its own fragments, at any depth), and a fragment holds pattern blocks and `include` lines ONLY — any other file-level line in it (`analysis`, `description`, `lib`, `config`, …) is a schema-constraint parse error of the ENTRY, naming the fragment's own `file:line`. Only that refusal reaches the entry: a fragment broken for any other reason (a malformed line, a cycle, a repeated target) is still the harness's `[resolution]` class (§4), so the entry's own body still runs. Repeatable |
+| `include "path" [sha256 <hex64>]` | a `.rxt` fragment this file draws blocks from; the optional PIN is §1.1.1's. The path is DOUBLE-QUOTED and that is the format's only path spelling — `include <store>` is refused by value shape, unlike `lib`, which carries C's two spellings. UNLIKE EVERY OTHER HEAD DECLARATION, `pcrec` DOES open something for this one: the path is resolved (relative to the referencing file's own directory, `realpath(3)`) AT PARSE TIME, so `--list-source`'s row carries the path AS WRITTEN in `value` and the RESOLVED REAL PATH in `name` — the one deliberate exception to "a pure function of the file's own bytes". A path naming no readable file, or a second `include` resolving to a file already named earlier in this same file, IS a parse error (value-shape and schema-constraint respectively). `pcrec` also READS each fragment (and its own fragments, at any depth), and a fragment holds pattern blocks and `include` lines ONLY — any other file-level line in it (`analysis`, `description`, `lib`, `config`, …) is a schema-constraint parse error of the ENTRY, naming the fragment's own `file:line`. Only that refusal reaches the entry, and a fragment that cannot be read (`cli.md` §1.1.2¶1a): a fragment broken for any other reason (a malformed line, a cycle, a repeated target) is still the harness's `[resolution]` class (§4), so the entry's own body still runs. Repeatable |
 | `vocabulary <key> <v1> <v2> …` | declares a CLOSED SET named `<key>`, whose members are the remaining words. It is how a FILE declares the members of a schema `closed` constraint whose row names no members (§1.13.1); the keys it can close are `tag`'s own keys, `under`'s convention and `variant`'s `kind`. The key is an identifier; a set with no members is refused by name, because a closed set nothing satisfies can only ever refuse. **One line per key**: a second `vocabulary` for a key already declared is refused, naming the earlier line. Its value may use the block-scalar continuation form (`vocabulary <key> \|` with the members on indented lines) |
 | `oracle <engine-ref>[/<version>]` | the file-level default oracle (§3.1). **At most ONE per file** |
 | `tag <item>{, <item>}` | file-level classification. Each item is a bare LABEL or a `key=value`, and neither half may carry whitespace. Repeatable |
@@ -502,13 +502,22 @@ off.
   included. A definition without a `features` line, or one that agrees on
   such modules, composes normally; a module of any other kind that the
   artifact's list leaves out refuses its construct by name.
-- <a id="s1-5-p6"></a>[1.5¶6] `perr` — asserts that the current pattern fails to compile. A `perr` block
+- <a id="s1-5-p6"></a>[1.5¶6] `perr [<offset>]` — asserts that the current pattern fails to compile. A `perr` block
   has no `m`/`n`/etc. lines; the pattern text is the entire test. **`pcrec`
   must exit exactly `1`** — `0` (accepted)
   fails as "expected pattern to fail to compile ... but pcrec succeeded",
   and any OTHER nonzero exit (timeout `>=124`, crash `139`, …) fails
   separately as "pcrec CRASHED or timed out ... instead of cleanly
   rejecting". A crash is never scored as a clean rejection.
+  A block has at most one `perr`; a second is refused.
+  With `<offset>`, a non-negative decimal integer, compared as written (no
+  leading zeros), the diagnostic must also
+  carry `(pattern offset <offset>)`, or the block fails as "refused elsewhere
+  than pattern offset ...". The offset is pcrec's own, counted in bytes of the
+  decoded pattern. It is compared only when the run adds no flags
+  (`RXTFLAGS` empty): under a forced engine another construct may be refused
+  first. No form pins the wording (D26). The `perr` column of `--dump` reads
+  `1`, or `1@<offset>`. Anything else after `perr` is refused by value shape.
 - <a id="s1-5-p7"></a>[1.5¶7] `m "<subject>" <start> <end>` — asserts that searching `<subject>` from
   byte offset 0 finds a match spanning bytes `[<start>, <end>)`.
 - <a id="s1-5-p8"></a>[1.5¶8] `n "<subject>"` — asserts that searching `<subject>` from byte offset 0
@@ -1257,7 +1266,7 @@ the output against the table, which would be the same source twice).
 |---|---|
 | `scope` | `file`, `block`, or a named child scope (`config`, `bundle`, `data`, `provenance`, `variant`) |
 | `kind` | the line's first token, as an author types it |
-| `value` | the value shape: `none`, `token`, `int`, `line`, `prose`, `list`, `pair`, `subject`, `case`, `qualified-line`, `raw` |
+| `value` | the value shape: `none`, `token`, `int`, `line`, `prose`, `list`, `pair`, `subject`, `case`, `qualified-line`, `raw`, `optional-int` |
 | `opens_group` | **structure-layer parameter 1** (S2) |
 | `children` | `none`, `prose`, `tree`, or the child scope this kind admits — the four real cases: takes nothing indented, takes BYTES, takes structurally-parsed lines with no scope and no rows, takes schema-checked lines in a named scope. With `value` it is **parameter 2**; alone, the value `tree` is **parameter 3** |
 | `cardinality` | `one`, `at-most-one`, `repeat`, `accumulate` |
@@ -1268,7 +1277,7 @@ the output against the table, which would be the same source twice).
 
 <a id="s1-13-p7"></a>[1.13¶7] **`value` is the SHAPE, and it is asserted at the level every row shares**.
 `none` takes no value; `int` takes digits and nothing
-else; every other shape takes a non-empty value, except `prose`, whose
+else; `optional-int` takes the same or no value; every other shape takes a non-empty value, except `prose`, whose
 empty form is legal. The precise grammar of a `token`, a `list` or a
 `qualified-line` belongs to the production that owns it and is stated
 where that production is — `lib "a path"` is a `token` row whose value

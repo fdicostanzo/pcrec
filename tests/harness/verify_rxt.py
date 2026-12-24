@@ -470,6 +470,7 @@ def parse_rxt(path):
     last_kind = None
     last_kind_line = 0
     cur_desc_line = 0
+    cur_perr_line = 0     # a block has at most one `perr` (§1.5¶6)
     # [DD-13b.W23.3] THE ATTACHMENT STACK (leg A's `RxtFrame` stack, S1) and
     # S3's OPAQUE REGION, in the same two shapes tests/harness/run.sh
     # carries them and for the same reasons. `att` is one entry per open
@@ -723,11 +724,21 @@ def parse_rxt(path):
         if line.startswith('pattern '):
             seen_pattern = True
             cur_desc_line = 0
+            cur_perr_line = 0
             pat = line[len('pattern '):]
             results.append((lineno, 'pattern', (pat, pcre2_only_next)))
             pcre2_only_next = False
-        elif line == 'perr':
-            results.append((lineno, 'perr', None))
+        elif re.fullmatch(r'perr([ \t]+[0-9]+)?[ \t]*', line):
+            # `perr N`: N is pcrec's own offset, carried for the dump only
+            if cur_perr_line:
+                _fail(path, lineno, 'schema-constraint',
+                      f"a pattern block has one 'perr' (already given on "
+                      f"line {cur_perr_line})")
+            cur_perr_line = lineno
+            results.append((lineno, 'perr', line[4:].strip()))
+        elif re.match(r'perr[ \t]', line):
+            _fail(path, lineno, 'value-shape',
+                  f"'perr' wants nothing or a non-negative integer: {line!r}")
         elif line.startswith('flags '):
             # [DD-13b.W1.1 r46sem finding 3] VALIDATED AT PARSE TIME, not
             # only in main()'s oracle-check loop below (which the `--dump`
@@ -951,6 +962,7 @@ def parse_rxt(path):
             # report success.
             seen_pattern = True
             cur_desc_line = 0
+            cur_perr_line = 0
             raw = line[len('pattern-esc '):].strip()
             if len(raw) < 2 or raw[0] != '"' or raw[-1] != '"':
                 _fail(path, lineno, 'value-shape',
@@ -1296,7 +1308,7 @@ def dump_file(path, entries):
         elif kind == 'engine':     blk['engine'] = data
         elif kind == 'budget':
             blk['steps' if data[0] == 'steps' else 'frames'] = str(data[1])
-        elif kind == 'perr':       blk['perr'] = '1'
+        elif kind == 'perr':       blk['perr'] = '1' + ('@' + data if data else '')
         elif kind in ('m', 'ms', 'n', 'ns', 'gu', 'mc', 'mg'):
             # leg B stores `ms`/`ns` under `m`/`n` with an explicit
             # startpos, which is not a loss: the format DEFINES m/n as

@@ -180,6 +180,7 @@
 | an include cycle, or a chain over `PCREC_MAX_FIND_CHAIN` | refused, naming the chain / the limit |
 | an `-I` file defining two or more bundles | refused, naming the file |
 | an `-I` file that fails to parse, or is over `PCREC_MAX_FIND_BUNDLE_BYTES` (1 MiB) | refused, with the parse's own diagnostic / by the limit's name |
+| an `-I` directory or file that is there and cannot be listed or read, or of which that is not known (`cli.md` §1.1.2¶1a) | refused, naming the path and the system's reason; no later stop is asked |
 | an `-I` file that defines no bundle, or one of another name | a note, and the search continues |
 | an `-I` file carrying a `#section` line named for a DERIVED listing section (`chain`, `resolution`, `declarations`, `targets`, `decoded`, `item`): a listing fed back as an input | refused, naming the file and the section and pointing at `--view=canonical` (§8.4) |
 | the selected chain declares no query at all under this compile's `-e` | a note (every reader takes its NONE answer) |
