@@ -1,0 +1,245 @@
+## D-1: git grep -nE CTXROW_ src
+src/ir/dfa.c:160:enum { CTXROW_CTX = 0, CTXROW_NOSTART = 1 };
+src/ir/dfa.c:192:    [CTXROW_CTX]     = { "ctx", "an A_CTX set (\\b/\\B's word set, a one-character lookaround's set, (?m)^/(?m)$'s newline set)",
+src/ir/dfa.c:194:    [CTXROW_NOSTART] = { "nostart", "bytes this encoding may not begin a character at (K50's gate)",
+src/ir/dfa.c:197:enum { CTXROW_N = (int)(sizeof ctx_rows / sizeof ctx_rows[0]) };
+src/ir/dfa.c:543:    for (int r = 0; r < CTXROW_N; r++) {
+src/ir/dfa.c:557:                if (r == CTXROW_CTX) { iv = st->wiv; niv = st->wn; }
+src/ir/dfa.c:581:            if (r == CTXROW_CTX) cbit[i] = (int8_t)k;
+src/ir/dfa.c:596:    knobbed |= 1u << CTXROW_CTX;
+src/ir/dfa.c:709:        if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_CTX)
+src/ir/dfa.c:800:        if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_CTX)
+src/ir/dfa.c:863:            if (d->ctx[k].row == CTXROW_NOSTART) {
+src/ir/dfa.c:4245:        if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_NOSTART)
+src/ir/dfa.c:4247:    if (!(readable & (1u << CTXROW_CTX)))   /* a knob cuts the A_CTX readers */
+## D-2: git grep -nE left_abs|up_abs src
+src/ir/CLAUDE.md:17:- Class axis = per-machine CONTEXT-SET LIST ([UCP] U2): `ctx_collect` fills `Dfa.ctx[]` (A_CTX sets, then newline set, then encoding non-start set); `
+src/ir/dfa.c:2592:     * `left_abs`). That difference is invisible here — the closure
+src/ir/dfa.c:2625:    bool      left_abs;
+src/ir/dfa.c:2644: * accept so far (-1: none); `adm` the accept admission; `up_abs`, r153
+src/ir/dfa.c:2657:    bool      up_abs;
+src/ir/dfa.c:2963:                unsigned p = (cl->left_abs && ctxfn_reads_absent_prev(st->ctxfn))
+src/ir/dfa.c:3002:                    pid = pay_edit(cl->p->pr, pid, cl->p->up_abs ? PE_START_END
+src/ir/dfa.c:3010:                                       : cl->p->up_abs ? PE_START_END : PE_START;
+src/ir/dfa.c:3035: * Clo.left/right/left_abs/right_abs). */
+src/ir/dfa.c:3038:    bool     left_abs, right_abs;
+src/ir/dfa.c:3039:    bool     up_abs;   /* the machine's upcoming side, see Clo.up_abs */
+src/ir/dfa.c:3076:               sd.left, sd.right, sd.left_abs, sd.right_abs,
+src/ir/dfa.c:3082:                   -1, adm, sd.up_abs };
+src/ir/dfa.c:3094:        if (pid != 0 && sd.up_abs) pid = pay_end(sc->pr, pid);
+src/ir/dfa.c:3379:    sd.left_abs  = m->reverse ? false : bot_ok;
+src/ir/dfa.c:3383:    sd.up_abs    = m->reverse ? sd.left_abs : sd.right_abs;
+src/ir/dfa.c:4099:             * reverse `left_abs` (ctx_span.md §4.2.3, R1's consequence). */
+## D-3: git grep -nE UPC_PLAIN src
+src/core/internal.h:3388: * values — UPC_PLAIN / UPC_WORD / UPC_NL / UPC_NOSTART — read off a priority
+src/core/internal.h:3413: * `UPC_PLAIN` keeps its name as atom 0. `PCREC_MAX_CTX_ATOMS` (limits.def)
+src/core/internal.h:3416:enum { UPC_PLAIN = 0 };
+src/core/internal.h:3493:     * `up[UPC_PLAIN]` is the base view every pre-wave site meant by "the
+src/core/internal.h:3510:     * `up[UPC_PLAIN].accept` on every state of a machine with no `\b` and no
+src/core/internal.h:3695:     * `s1u[UPC_PLAIN]` is what the pre-wave code called `s1`.
+src/gen/emit_dfa.c:4581:    return acc_kind_of(d)->cell(d, i, UPC_PLAIN);
+src/gen/emit_dfa.c:4618:        int v = avk->cell(d, i, UPC_PLAIN);
+src/gen/emit_dfa.c:4811: * §3.6.2 makes the UPC_PLAIN view's own accept (out of subject is neither a
+src/gen/emit_dfa.c:5022: * UPC_PLAIN, which is correct for it: nothing distinguishes the two views
+src/gen/emit_dfa.c:5029:    return UPC_PLAIN;
+src/gen/emit_dfa.c:5344:     * MEASURED, [M6.2] wave C: narrowing to `fd->st[fs].up[UPC_PLAIN].accept`
+src/gen/emit_dfa.c:6030:    for (int i = 0; i < d->n; i++) if (d->st[i].up[UPC_PLAIN].accept) nacc++;
+src/gen/emit_dfa.c:6038:            if (d->st[i].up[UPC_PLAIN].accept && dist[i] >= 0 &&
+src/gen/emit_dfa.c:6056:        bool acc = d->st[i].up[UPC_PLAIN].accept != 0;
+src/gen/emit_dfa.c:10904:    if (!f->views && f->d->st[K].up[UPC_PLAIN].accept)
+src/gen/emit_dfa.c:10930:    if (!f->views && f->d->st[K].up[UPC_PLAIN].accept)
+src/gen/emit_dfa.c:11245: * gst_ok = true` and `s1u[UPC_PLAIN]` with `false, false`, so with none of
+src/gen/emit_dfa.c:11254: * P1 — `fd->st[fs].up[UPC_PLAIN].accept != 0`. The start state accepts under
+src/gen/emit_dfa.c:11334:                        fd->s0, fd->s1u[UPC_PLAIN], pcrec_dfa_seed_rows(fd),
+src/gen/emit_dfa.c:11387:    if (!fd->st[fs].up[UPC_PLAIN].accept) return false;
+src/gen/emit_dfa.c:11397:            if (!fd->st[su].up[UPC_PLAIN].accept) return false;
+src/gen/emit_dfa.c:14768:    int acc  = st->up[UPC_PLAIN].accept != 0;
+src/gen/emit_dfa.c:14769:    int facc = (nx < 0) ? 0 : (f->d->st[nx].up[UPC_PLAIN].accept != 0);
+src/gen/emit_dfa.c:15134:    return 1 + pcrec_dfa_view_edge(d, i, UPC_PLAIN);
+src/gen/emit_dfa.c:16539:    for (k = 0; k < n; k++) v[k] = d->st[k].up[UPC_PLAIN].accept;
+src/gen/emit_dfa.c:17781:        else      emit_target(c, p, d->s1g[UPC_PLAIN]);
+src/gen/emit_dfa.c:17784:        else      emit_target(c, p, d->s1u[UPC_PLAIN]);
+src/gen/emit_dfa.c:17798:        emit_target(c, p, d->s1u[UPC_PLAIN]);
+src/gen/emit_dfa.c:17824:            att_record(c, d, endview, UPC_PLAIN, "            ");
+src/gen/emit_dfa.c:17841:                 * table lookup. `unl` is UPC_PLAIN on any machine without a
+src/gen/emit_dfa.c:17871:            att_record(c, d, st_emit_endvar(st), UPC_PLAIN, "            ");
+src/gen/emit_dfa.c:17881:            att_record(c, d, i, UPC_PLAIN, "        ");
+src/gen/emit_dfa.c:17900:             * no newline refinement (`unl == UPC_PLAIN`) emits the pre-wave
+src/gen/emit_dfa.c:17904:            if (avk->cell(d, st->eolvar, UPC_PLAIN) == avk->cell(d, st->eolvar, unl)) {
+src/gen/emit_dfa.c:17907:                att_record(c, d, st->eolvar, UPC_PLAIN, "            ");
+src/gen/emit_dfa.c:17914:                att_record(c, d, st->eolvar, UPC_PLAIN, "            ");
+src/gen/emit_dfa.c:17922:            att_record(c, d, i, UPC_PLAIN, "        ");
+src/gen/emit_dfa.c:17926:            att_record(c, d, i, UPC_PLAIN, "        ");
+src/gen/known.c:97:    return d->st[v].up[UPC_PLAIN].accept != 0;
+src/gen/known.c:105:    if (st->endvar >= 0 && d->st[st->endvar].up[UPC_PLAIN].accept) return true;
+src/gen/known.c:106:    if (st->eolvar >= 0 && d->st[st->eolvar].up[UPC_PLAIN].accept) return true;
+src/ir/CLAUDE.md:20:- [K50] unanchored wrap: `pcrec_nfa_wrap_unanchored` builds TWO splits; `nfa->start` stays UNGATED (caller's position), the self-loop returns to a spl
+src/ir/dfa.c:182: * and the one wave C's UPC_PLAIN gave it. */
+src/ir/dfa.c:3493:            vw[v][u].edge   = prod && m->edge && u == UPC_PLAIN
+src/ir/dfa.c:3498:            if (d->prio_probe && v == V_END && u == UPC_PLAIN && (acc & (acc - 1)))
+src/ir/dfa.c:3514:     * UPC_PLAIN half would merge a state whose `$` view differs from its base
+src/ir/dfa.c:3664:        tv[u].edge = rm->edge && u == UPC_PLAIN ? view_edge(sc->pr, nfa, &tv[u]) : 0;
+src/ir/dfa.c:3875: * accept read sees it as `up[UPC_PLAIN]`'s edge member). Reverse only: the
+src/ir/dfa.c:3879:    if (rd(d, v, 0) || pcrec_dfa_view_edge(d, v, UPC_PLAIN) > 0) return true;
+src/ir/dfa.c:4277:    d->s0 = make_state(cx, nfa, d, sm, &root, NULL, 1, 0, true, true, UPC_PLAIN,
+src/ir/dfa.c:4279:    d->s1u[UPC_PLAIN] =
+src/ir/dfa.c:4281:                   UPC_PLAIN, &sc);
+src/ir/dfa.c:4282:    for (int u = UPC_PLAIN + 1; u < m.natoms; u++)
+src/ir/dfa.c:4573:    for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
+src/ir/dfa.c:4574:        if (d->s1u[u] != d->s1u[UPC_PLAIN]) return true;
+src/ir/dfa.c:4611:    for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
+src/ir/dfa.c:4612:        if (d->s1g[u] != d->s1g[UPC_PLAIN]) return true;
+src/ir/dfa.c:4636:    return d->s0 != d->s1u[UPC_PLAIN];
+src/opt/dfamemo.c:395:        acc[q] = st->up[UPC_PLAIN].accept != 0;
+src/opt/scanedge.c:299:    const DView *pv = &st->up[UPC_PLAIN], *ev = &d->st[st->endvar].up[UPC_PLAIN];
+src/opt/scanedge.c:341:{ return s < 0 ? 0 : d->st[s].up[UPC_PLAIN].accept; }
+src/opt/scanedge.c:365:    const DView *a = s < 0 ? &acc_none : &d->st[s].up[UPC_PLAIN];
+src/opt/scanedge.c:366:    const DView *b = t < 0 ? &acc_none : &d->st[t].up[UPC_PLAIN];
+## D-4: git grep -nE fit_walk\(|fit_rungs\[ src
+src/core/NOTES.md:36:- Fit/size-cap ladder: `fit_rungs[]` (and T3 `pflw_rows[]`, T4 `st_whys[]`) is the ONE first-match dispatch; no rung tests `--size-cap=refuse` itself
+src/core/NOTES.md:72:- Fit/size-cap ladder: `fit_rungs[]` (+ `pflw_rows[]`, `st_whys[]`) is the ONE first-match dispatch; `fit_rung_denied` the one predicate; contract `d
+src/core/compile.c:1132:    /* [PF-DROP] `rescue_ok` is `fit_rungs[]`' own verdict on this row
+src/core/compile.c:1306: * of `fit_rungs[]`, which carries the order, each rung's deny bit
+src/core/compile.c:1688:static const FitRung fit_rungs[] = {
+src/core/compile.c:1902:    for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++)
+src/core/compile.c:1903:        if (fit_rungs[i].act == act) return &fit_rungs[i];
+src/core/compile.c:1904:    return &fit_rungs[sizeof fit_rungs / sizeof fit_rungs[0] - 1];
+src/core/compile.c:1923:static const FitRung *fit_walk(const FitSel *s, unsigned labels)
+src/core/compile.c:1925:    for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++) {
+src/core/compile.c:1926:        const FitRung *r = &fit_rungs[i];
+src/core/compile.c:1941:    for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++) {
+src/core/compile.c:1942:        retries += fit_rungs[i].retries;
+src/core/compile.c:1943:        restarts += fit_rungs[i].sets.restart;
+src/core/compile.c:1958:    for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++)
+src/core/compile.c:1959:        if (want != FIT_CR_UNSTATED && fit_rungs[i].sets.cr == want) return &fit_rungs[i];
+src/core/compile.c:2077:    for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++)
+src/core/compile.c:2078:        if (fit_rungs[i].ukw) return &fit_rungs[i];
+src/core/compile.c:2108:    for (size_t r = 0; r < sizeof fit_rungs / sizeof fit_rungs[0]; r++)
+src/core/compile.c:2109:        if ((h = fb_pick(fit_rungs[r].axlist, sizeof fit_rungs[r].axlist / sizeof fit_rungs[r].axlist[0],
+src/core/compile.c:2154:    if (i < 0 || (size_t)i >= sizeof fit_rungs / sizeof fit_rungs[0]) return false;
+src/core/compile.c:2155:    const FitRung *r = &fit_rungs[i];
+src/core/compile.c:2212:    for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++)
+src/core/compile.c:2213:        if (&fit_rungs[i].cells == c) return fit_rungs[i].name;
+src/core/compile.c:2237:    const size_t n = sizeof fit_rungs / sizeof fit_rungs[0];
+src/core/compile.c:2241:            const FitRung *r = &fit_rungs[i];
+src/core/compile.c:2249:        const FitRung *r = &fit_rungs[i];
+src/core/compile.c:2976:    const FitRung  *fit_seq_rows[sizeof fit_rungs / sizeof fit_rungs[0]];
+src/core/compile.c:2977:    const FitCells *fit_seq_cells[sizeof fit_rungs / sizeof fit_rungs[0]];
+src/core/compile.c:2983:     * of `fit_rungs[]` dropped); FORCED is the harness
+src/core/compile.c:3270:             * (r304 UNROLL-1). It is row 0 of `fit_rungs[]`; a new landing
+src/core/compile.c:3362:             * §1.3, §4.2 B3): an arrival takes the first row of `fit_rungs[]`
+src/core/compile.c:3378:            const FitRung *rung = fit_walk(&fs, labels);
+src/core/compile.c:4512:        for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++)
+src/core/compile.c:4513:            if (fit_rungs[i].note.what && (fit_fired >> i & 1u))
+src/core/compile.c:4514:                size_drop_note(fit_rungs[i].note.what, fit_rungs[i].note.cost);
+src/core/internal.h:4125:    /* [CHECKERS] U3 step 3 (D206) `fit_rungs[]`'s `decline-product`: a
+src/core/internal.h:4247: * docs/design/dec_fallback.md §1. The ladder table T1 (`fit_rungs[]`,
+src/core/internal.h:4315:/* [DEC-FALLBACK] B7: A TABLE ROW AS A LISTED CANDIDATE. T1 (`fit_rungs[]`) and
+src/core/internal.h:5627:     * ASSEMBLED compound: `fit_rungs[]`' `drop-compound` row reads it. */
+src/dump/axes_dump.c:1015:    /* [DEC-FALLBACK] B6: the eight routes above are T1's and T2's `axlist` cells (`fit_rungs[]`, src/core/compile.c;
+## D-5: git grep -nE pcrec_scanedge_dfa\(|build_anchored_dfa\(|revend_choose_form\(|lmwalk_build\( src
+src/core/compile.c:661:static void build_anchored_dfa(Ctx *cx)
+src/core/compile.c:694:    pcrec_scanedge_dfa(cx, &cx->job->adfa,
+src/core/compile.c:719:        pcrec_scanedge_dfa(cx, &cx->job->nedfa,
+src/core/compile.c:740:    pcrec_scanedge_dfa(cx, d, pcrec_dfa_scan_state_written(cx, d), forward);
+src/core/compile.c:825:static void lmwalk_build(Ctx *cx, Ast *root)
+src/core/compile.c:849:static void revend_choose_form(Ctx *cx, Ast *root)
+src/core/compile.c:4134:                    pcrec_scanedge_dfa(&cx, &cx.job->dfa,
+src/core/compile.c:4136:                    pcrec_scanedge_dfa(&cx, &cx.job->rdfa,
+src/core/compile.c:4139:                    build_anchored_dfa(&cx);
+src/core/compile.c:4142:                    if (pcrec_revend_form_asked(&cx)) revend_choose_form(&cx, root);
+src/core/compile.c:4145:                    lmwalk_build(&cx, root);
+src/core/internal.h:9963:void pcrec_scanedge_dfa(Ctx *cx, Dfa *dfa, bool prefilter_reseeds, bool end_is_exit);
+src/opt/scanedge.c:660:void pcrec_scanedge_dfa(Ctx *cx, Dfa *d, bool prefilter_reseeds, bool end_is_exit)
+## D-6: git grep -nE strcmp\([^;]*"all" src
+src/core/compound.c:247:           !strcmp(pcrec_cand_plain_selection(cx, CAND_SLOT_BOUND, CAND_ROUTE_ATTEMPT), "all") &&
+## D-7: git grep -nE PCREC_ENG_(ATTEMPT|UNANCH) src
+src/core/compile.c:4090:                cx.job->engine = PCREC_ENG_UNANCH;
+src/core/compile.c:4156:                cx.job->engine = PCREC_ENG_ATTEMPT;
+src/core/internal.h:3860:enum { PCREC_ENG_ATTEMPT, PCREC_ENG_UNANCH };
+src/facts/kset.c:708:    bool none = j->engine == PCREC_ENG_ATTEMPT
+src/gen/emit_dfa.c:4356:    return cx->job->engine == PCREC_ENG_ATTEMPT ? CAND_ROUTE_ATTEMPT : CAND_ROUTE_DFA;
+## D-8: git grep -nE pred-memchr|MLINE src/gen/memfn_sites.def tests/memfn tests/codegen
+src/gen/memfn_sites.def:19: *                MLINE ([MEMFN] M4) is the attempt engine's `(?m)^` skip, a
+src/gen/memfn_sites.def:43: *                hat; MLINE: ENG_ATTEMPT's seek), whose sites the PRE
+src/gen/memfn_sites.def:47: *                without MLINE), a FIND with no span 0; DELEG_ENTRY_NONE on
+src/gen/memfn_sites.def:75:DELEG_SITE(MLINE, MF_OP_FIND, DELEG_H(MF_H_ASSIGN),
+tests/codegen/cand_oracle_witnesses.tsv:106:pred-memchr	-	(?m)^ERROR
+tests/memfn/arm_fixtures.c:735:/* The MLINE hooks: the attempt loop's `start`, both lo and result, `floor`
+tests/memfn/arm_fixtures.c:1277:       POSITIVE: MLINE's own site (AT_N, floor == lo, `break;`) takes
+tests/memfn/arm_fixtures.c:1499:       miss and, on the DFA hat, its moved statement; MLINE's context stop
+tests/memfn/arm_fixtures.c:3546:    /* M4 prep (R-7): the reads-below FIND, twice. `pf-memchr-back` is MLINE's
+tests/memfn/c10_onebyte.tsv:6:#   - the site (PF or MLINE) holds a record of the fixture's kind with a finder
+tests/memfn/c10_onebyte.tsv:16:# until PRE routes (B3b); the PF/MLINE fixtures witness the same kind values at
+tests/memfn/c10_onebyte.tsv:26:assertions,modifiers	(?m)^ab	MLINE	DFA_ATTEMPT
+tests/memfn/c12_ceilings.tsv:31:# `(?m)^` skip is the kit's (MLINE, memfn/src/pffind.c's pf_memchr_back), so
+tests/memfn/pins/arms.tsv:148:# M4 prep (R-7, MF_SITE_ABI 6): the reads-below FIND. pf-memchr-back is MLINE's
+tests/memfn/proof_check.c:183:/* A context stop: MLINE's shape, `{\n\r}` at -1 (two members: the routed
+tests/memfn/proof_check.c:184: * one-byte row D1c takes MLINE's own one-byte stop only with its hooks,
+tests/memfn/run_arm_pins.sh:51:#      (MLINE's row) and find-back-reaches-n (the generic row) are compiled
+tests/memfn/run_arm_pins.sh:410:# c - 1 >= lo and s[c - 1] == '\n'. The MLINE row's text ends in `break;`
+tests/memfn/run_arm_reach.sh:48:# RUNS the search body while the site's parked test skips the site: MLINE's
+tests/memfn/run_deleg_sites.sh:25:#      unrouted (its records carry no finder row); the PF/MLINE fixtures
+tests/memfn/run_deleg_sites.sh:60:D91_SCAN="PF PRE OFS SETREST VERIFY MLINE COVER LMHIT"
+tests/memfn/run_finder.sh:136:# class of MLINE's context stop (`proven_prev`, row D1c), whose byte is the
+tests/memfn/site_census.py:81:    r'(?m)^item',                   # MLINE/DFA_ATTEMPT: multiline line-start find (tests/litscan/handoff.rxt)
+tests/memfn/site_manifest.tsv:55:PRE	req_site_define	ALL_PRESENT/ON_MISS|ASSIGN	DFA_SCAN,HYB_PF,VM_ATTEMPT,DFA_ATTEMPT	scan	M1 (R4c)	delegated	pcrec_emit_req_run_blocks,r
+tests/memfn/site_manifest.tsv:63:MLINE	emit_attempt,find_site,pcrec_emit_find	FIND/ASSIGN	DFA_ATTEMPT	scan	M4	delegated	attempt_cand,cand_from_live_seeds,pcrec_emit_req_b
+## D-9: git grep -nE ^SAB_ID=.*S(223|306|341|1157|1160|3032|3685|3794|3896|4006|4022|4193|4413|4530)|^[^#]*S(223|306|341|1157|1160|3032|3685|3794|3896|4006|4022|4193|4413|4530)[^0-9] tests/mech
+tests/mech/sabotages/S1151_ctx_s0_last_atom.sh:15:SAB_DOC_FIGURE='ctxnode arm: tests/ucp/ctxnode.rxt'"'"'s `(?<!a)b`/`(?<![a-c])\d`/`\b\w` cells at offset 0 disagree with
+tests/mech/sabotages/S1157_has_bot_ignores_mline_bol.sh:7:SAB_ID="S1157-has-bot-ignores-mline-bol"
+tests/mech/sabotages/S1157_has_bot_ignores_mline_bol.sh:15:SAB_AFTER='        if (pcrec_bot_node(nfa->st[i].k == N_GSTART, 0 && nfa->st[i].k == N_CTX,   /* SABOTAGE S1157
+tests/mech/sabotages/S1160_reverse_left_abs_from_bot.sh:8:SAB_ID="S1160-reverse-left-abs-from-bot"
+tests/mech/sabotages/S1160_reverse_left_abs_from_bot.sh:12:SAB_DOC_FIGURE='DECLARED UNREACHED by lane ctxbuild 2026-10-19: no artifact carries a reverse machine beside an
+tests/mech/sabotages/S1160_reverse_left_abs_from_bot.sh:19:SAB_AFTER='    sd.left_abs  = bot_ok;   /* SABOTAGE S1160 */'
+tests/mech/sabotages/S223_pinned_assert_routing_call_deleted.sh:45:SAB_ID="S223-pinned-assert-routing-call-deleted"
+tests/mech/sabotages/S223_pinned_assert_routing_call_deleted.sh:66:SAB_AFTER='    if (act == CRA_SEARCH_FROM)  { /* SABOTAGE S223: the P0/P3 routing assertion CALL is
+tests/mech/sabotages/S3032_charstep_scan_edge.sh:10:SAB_ID="S3032-charstep-scan-edge"
+tests/mech/sabotages/S3032_charstep_scan_edge.sh:14:SAB_DOC_FIGURE='charstep arm: 15 corpus cells red (measured at landing, lane ucpu3fix); read the current figure from a
+tests/mech/sabotages/S3032_charstep_scan_edge.sh:22:                    pcrec_scanedge_dfa(&cx, &cx.job->rdfa,   /* SABOTAGE S3032 */
+tests/mech/sabotages/S306_e3_sealed_on_attempt_route.sh:16:SAB_ID="S306-e3-sealed-on-attempt-route"
+tests/mech/sabotages/S306_e3_sealed_on_attempt_route.sh:20:SAB_DOC_FIGURE="MEASURED 2026-09-27 (lane pf34, single-row mech at 88f9729d): DETECTED -- pop 2 (want>=2), reac
+tests/mech/sabotages/S306_e3_sealed_on_attempt_route.sh:30:                pcrec_facts_seal_e3(&cx);   /* SABOTAGE S306 */
+tests/mech/sabotages/S341_ctx_absent_reads_in_set.sh:24:SAB_ID="S341-ctx-absent-reads-in-set"
+tests/mech/sabotages/S341_ctx_absent_reads_in_set.sh:28:SAB_DOC_FIGURE="HAND-MEASURED by lane ctxbuild 2026-10-19 (plant applied, tree rebuilt, the R1 cell run from the s
+tests/mech/sabotages/S341_ctx_absent_reads_in_set.sh:34:SAB_AFTER='                unsigned q = (cl->right_abs /* SABOTAGE S341 */)'
+tests/mech/sabotages/S3685_island_anchor_outcome_dropped.sh:13:SAB_ID='S3685-island-anchor-outcome-dropped'
+tests/mech/sabotages/S3685_island_anchor_outcome_dropped.sh:17:SAB_DOC_FIGURE='checkers.md §2.4 (the island plant). Hand-checked at lane gfu1: today rc 1 with ISLAND_ANCH
+tests/mech/sabotages/S3685_island_anchor_outcome_dropped.sh:23:SAB_AFTER='    { ISLAND_ANCHOR_WHY,  ix_start_anchor, ENGM_DFA },   /* SABOTAGE S3685 */'
+tests/mech/sabotages/S3794_rev_upcoming_right.sh:8:SAB_ID="S3794-rev-upcoming-right"
+tests/mech/sabotages/S3794_rev_upcoming_right.sh:12:SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3794."
+tests/mech/sabotages/S3794_rev_upcoming_right.sh:16:SAB_AFTER='    sd.up_abs    = sd.right_abs; /* SABOTAGE S3794 */'
+tests/mech/sabotages/S3896_product_dfa_route_open.sh:7:SAB_ID="S3896-product-dfa-route-open"
+tests/mech/sabotages/S3896_product_dfa_route_open.sh:11:SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3896."
+tests/mech/sabotages/S3896_product_dfa_route_open.sh:15:SAB_AFTER='    { ISLAND_PRODUCT_WHY, ix_product,      ENGM_DFA },   /* SABOTAGE S3896 */'
+tests/mech/sabotages/S4006_island_product_exclusion_removed.sh:8:SAB_ID="S4006-island-product-exclusion-removed"
+tests/mech/sabotages/S4006_island_product_exclusion_removed.sh:12:SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4006."
+tests/mech/sabotages/S4006_island_product_exclusion_removed.sh:16:SAB_AFTER='    /* SABOTAGE S4006: the product exclusion removed */'
+tests/mech/sabotages/S4022_attempt_look_row_removed.sh:11:SAB_ID="S4022-attempt-look-row-removed"
+tests/mech/sabotages/S4022_attempt_look_row_removed.sh:15:SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4022."
+tests/mech/sabotages/S4022_attempt_look_row_removed.sh:20:SAB_AFTER='    /* SABOTAGE S4022: the attempt-look row removed */'
+tests/mech/sabotages/S4193_rev_init_resolves_upcoming.sh:6:SAB_ID='S4193-rev-init-resolves-upcoming'
+tests/mech/sabotages/S4193_rev_init_resolves_upcoming.sh:10:SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4193.'
+tests/mech/sabotages/S4193_rev_init_resolves_upcoming.sh:16:SAB_AFTER='    sd.up_abs    = sd.right_abs; /* SABOTAGE S4193 */'
+tests/mech/sabotages/S4413_pinned_decline_and_assert_deleted.sh:14:SAB_ID='S4413-pinned-decline-and-assert-deleted'
+tests/mech/sabotages/S4413_pinned_decline_and_assert_deleted.sh:18:SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4413.'
+tests/mech/sabotages/S4413_pinned_decline_and_assert_deleted.sh:24:SAB_AFTER='      .decline = { PCREC_DSITE_PINNED, CDR_NONE },   /* SABOTAGE S4413 */'
+tests/mech/sabotages/S4413_pinned_decline_and_assert_deleted.sh:28:SAB_AFTER2='if (fd->s0 != fd->s1u[UPC_PLAIN] || pcrec_dfa_needs_gseed(fd))   /* SABOTAGE S4413 */'
+tests/mech/sabotages/S4530_why_names_hosted_lookaround.sh:13:SAB_ID="S4530-why-names-hosted-lookaround"
+tests/mech/sabotages/S4530_why_names_hosted_lookaround.sh:17:SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4530."
+tests/mech/sabotages/S4530_why_names_hosted_lookaround.sh:22:SAB_AFTER='        earliest_dfa_excluding(cx, root, true, &n); /* SABOTAGE S4530 */'
+## D-10: git grep -nE PCREC_XKEY\(VM_ANCHOR_BOUND\) src
+src/facts/facts.def:52:PF_FACT(START_ANCHOR,  "start_anchor",  2,PF_CORE,    0,                                   "src/facts/startanch.c", "", PCREC_XKEY(VM_ANCHOR_BOUND)
+src/gen/emit_dfa.c:12422:      .list = { [CAND_ROUTE_VM] = { "vm-anchor-bound", 1, "anchored", .fact_xdeny = PCREC_XKEY(VM_ANCHOR_BOUND) } },
+src/gen/emit_dfa.c:12428:      .list = { [CAND_ROUTE_VM] = { "vm-anchor-bound", 2, "gstart", .fact_xdeny = PCREC_XKEY(VM_ANCHOR_BOUND) } },
+## D-11: git grep -nE pcrec_start_anchor\(|pcrec_fact_start_anchor\( src
+src/facts/facts.c:461:        pf->start_anchor = pcrec_start_anchor(pf->root);
+src/facts/facts.c:728:int pcrec_fact_start_anchor(Ctx *cx)
+src/facts/facts.h:799:int            pcrec_fact_start_anchor(Ctx *cx);
+src/facts/facts_derive.h:50:int pcrec_start_anchor(const Ast *root);             /* src/facts/startanch.c */
+src/facts/startanch.c:179:int pcrec_start_anchor(const Ast *root)
+src/gen/emit_dfa.c:11928:{ return pcrec_fact_start_anchor(s->cx) == PCREC_SANCH_BOT; }
+src/gen/emit_dfa.c:11930:{ return pcrec_fact_start_anchor(s->cx) == PCREC_SANCH_GSTART; }
+src/gen/emit_dfa.c:17608:    if (pcrec_fact_start_anchor(cx) == PCREC_SANCH_BOT && !anchored &&
+src/gen/emit_dfa.c:17613:    if (pcrec_fact_start_anchor(cx) == PCREC_SANCH_GSTART && !a_bot)
+src/gen/emit_vm.c:14298:            pcrec_start_anchor_name(pcrec_fact_start_anchor(v->cx)));

@@ -1,0 +1,9 @@
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	a{0,4}\A
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	^\s*|\s*$
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	^|$
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	^|end$
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	^q|\s*?$
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	^|x$
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	\w*^\b
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	[a-c]*^a*
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	a{0,4}^

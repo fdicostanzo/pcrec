@@ -1,0 +1,9 @@
+== price_byte.tsv 54 patterns; answers different: 0
+largest over all texts   median 1.27  min 0.00  max 173.40 | over 1.05: 40, 1.25: 29, 1.5: 20, 2: 10 | max at (?<=key=)[a-z]+[^#]*d(?:$|^)
+same, today > 20,000 only median 1.27  min 0.00  max 3.92 | over 1.05: 40, 1.25: 29, 1.5: 20, 2: 10 | max at (?<=key=)[a-z]+[^#]*d(?:$|^)
+largest, at 256 KiB      median 1.27  min 0.00  max 288.04 | over 1.05: 40, 1.25: 29, 1.5: 20, 2: 10 | max at (?<=key=)[a-z]+[^#]*d(?:$|^)
+costliest text           median 1.23  min 0.00  max 2.55 | over 1.05: 37, 1.25: 25, 1.5: 17, 2: 6 | max at (?:^|[^\w])foo(?:[^\w]|$)
+ordinary text, find-all  median 0.38  min 0.00  max 1.22 | over 1.05: 5, 1.25: 0, 1.5: 0, 2: 0 | max at (?m)(\n^)
+ordinary text, one call  median 0.38  min 0.00  max 1.20 | over 1.05: 6, 1.25: 0, 1.5: 0, 2: 0 | max at (?m)^|a
+object bytes             median 1.12  min 0.64  max 1.62 | over 1.05: 36, 1.25: 18, 1.5: 4, 2: 0 | max at (?:^|\s)#\w+
+match-here               median 0.06  min 0.00  max 1.00 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at ^a\Kb|c$

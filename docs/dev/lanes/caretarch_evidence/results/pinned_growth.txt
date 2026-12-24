@@ -1,0 +1,4 @@
+^\w+ n1024 today 9281 match-here 6237 (1 1024) n8192 today 73793 match-here 49245 (1 8192) n65536 today 589889 match-here 393309 (1 65536)
+^[a-z]+$ n1024 today 11331 match-here 16480 (1 1024) n8192 today 90179 match-here 131168 (1 8192) n65536 today 720963 match-here 1048672 (1 65536)
+^(?:ab|a)*b? n1024 today 9287 match-here 11323 (1 1024) n8192 today 73799 match-here 90171 (1 8192) n65536 today 589895 match-here 720955 (1 65536)
+^a[^q]*q n1024 today 8255 match-here 6238 (0 -1) n8192 today 65599 match-here 49246 (0 -1) n65536 today 524351 match-here 393310 (0 -1)

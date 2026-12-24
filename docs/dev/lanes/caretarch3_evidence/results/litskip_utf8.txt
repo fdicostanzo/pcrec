@@ -1,0 +1,20 @@
+-4	-4	6b65793d[61-7a]@3	attempt-start -> reverse-pass	(?<=key=)[a-z]+[^#]*d(?:$|^)
+0	0	[4557][4152]52[4e4f]@2	attempt-start -> reverse-pass	(?m)^ERROR|WARN
+0	none	666f6f@2	attempt-start -> attempt-start	(?:^|\b)foo
+0	none	none	attempt-start -> end-minus-width	(?m)(\n^)
+0	none	610a@1	attempt-start -> end-minus-width	(?m)(a\n^)
+1	1	none	attempt-start -> end-minus-width	(?m)(?>^a|b)c
+0	none	6162@1	attempt-start -> end-minus-width	(^)*ab
+1	1	none	attempt-start -> reverse-pass	(?:^|,)x
+1	1	666f6f@2	attempt-start -> reverse-pass	(?:^|\s)foo(?:\s|$)
+4	4	666f6f@2	attempt-start -> reverse-pass	(?:^|[^\w])foo(?:[^\w]|$)
+2	2	[6174][6c72][7375]65@3	attempt-start -> reverse-pass	(?:^|[\s,;])(?:true|false)(?:$|[\s,;])
+1	1	none	attempt-start -> reverse-pass	(?:^|\s)#\w+
+2	2	2e2e[2f5c]@1	attempt-start -> reverse-pass	(?i)(?:^|[\x5c/])\.{2,3}[\x5c/]
+1	1	2e2e@1	attempt-start -> reverse-pass	(?:^|/)\.\.(?:/|$)
+3	3	[4750][454f][5354][2054]	attempt-start -> end-minus-width	^GET |POST
+0	none	6162@1	attempt-start -> attempt-start	(?:^)?ab
+1	1	none	attempt-start -> end-minus-width	(^a|b)c
+2	2	none	attempt-start -> reverse-pass	(?>^a|ab)c
+0	none	6162636465666768@7	attempt-start -> attempt-start	abcd(?:^)*efgh
+0	none	61620a6364@4	attempt-start -> attempt-start	(?m)ab\n^cd

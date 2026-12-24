@@ -1,0 +1,4 @@
+# answers, largest ratio at 8K, 64K, 256K, costliest-text ratio, find-all old new, call old new, object old new, match-here old new, largest over 20,000 only, largest's old new at 8K, at 256K, text, pattern
+same	1.00	1.00	1.00	1.00	139	139	110	110	3017	3017	130	130	0.00	139	139	139	139	0a0a20 -	a{0,4}\A
+same	1.00	1.00	1.00	1.00	131	131	102	102	3794	3802	122	122	1.00	131	131	131	131	0a6420 -	[a-c]*^a*
+same	1.00	1.00	1.00	1.00	139	139	110	110	3016	3016	130	130	0.00	139	139	139	139	0a -	a{0,4}^

@@ -1,0 +1,45 @@
+same	line	witness	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3232	5286	198553	157879	198560	157886	448154	857769	1701	88	(?m)^a[^q]*q$
+REFUSED	one	corpus	dfa/attempt/none/search-filter	\A\Gx
+stays	line	corpus	dfa/attempt/memchr/search-filter	(?m)^a|\Gb
+stays	line	corpus	dfa/attempt/memchr/search-filter	\Ga|(?m)^b
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/offset-set-bounded/-	5189	4774	119185	153807	119192	153814	303462	295333	77	77	(?m)^a\Kb
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped	2928	3079	219152	3516566	108	101	487893	381200	1710	80	(?m)^
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/offset-set-bounded/unwrapped	3757	3746	115789	89169	115796	89176	233534	320895	1703	88	(?m)^ERROR
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/offset-set-bounded/unwrapped	3870	3891	116086	89075	116093	89082	237629	315435	1703	83	(?m)^ERROR$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3033	3170	120461	138260	115151	131700	409947	527362	1701	83	(?m)^a
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3001	3210	190407	237645	117	137	491991	672292	1711	83	(?m)^.
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped	3025	2824	154536	3178108	192	1336	412557	281391	1711	80	(?m)^$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped	4333	6177	622240	3051209	1116	2374	262407	465128	1710	83	(?m)^[^c]*
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3003	4497	124817	143755	32312	35734	491976	860794	1711	90	(?m)^\w+
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3034	3171	120461	138260	115151	131700	409920	527329	1701	83	(?m:^a)
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3038	3175	120461	138260	115151	131700	614801	790905	1701	83	(?m)^a(?-m)
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3073	3218	120223	138029	115121	131671	396048	499762	1711	83	(?:(?m:^a)|^b)
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped	4148	5088	128940	3937151	33926	1004521	512355	631025	1712	83	(?m)^\bx*
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3070	3852	123876	136819	123883	136826	508312	831988	1712	83	(?m)^\w+\b$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped	3608	3682	140024	203581	140031	203588	305452	399677	1703	83	(?m)^\bfoo\b$
+stays	one	corpus	dfa/attempt/none/search-filter	(?m)^\Ga
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/offset-set-bounded/-	5462	4991	121429	153195	121436	153202	303462	295341	78	78	(?m)^a\Kb$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped	2985	3227	119810	216065	118997	215180	491794	569619	1701	83	(?m)^b
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/rev-end/none/unwrapped	3067	3092	104	90	111	97	232	169	136	90	(?m:^a)$
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/memchr-bounded/-	5368	5229	121039	129301	121046	129308	700795	840117	78	78	(?m)^(a|b)$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3035	3921	121033	133843	121040	133850	349164	501474	1701	83	(?m)^a+$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3102	3183	121038	129310	121045	129317	508282	647556	1712	83	(?m)^[a-c]$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3066	3219	121033	131565	121040	131572	211560	262299	1701	83	(?m)^a$
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/memchr-bounded/-	4589	5167	121067	132739	121074	132746	537036	776751	79	79	(?m)^(?>a+)$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/byte-class-bounded/unwrapped	6930	11996	24710	24713	24717	24720	131938	431682	1701	91	(?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/first-memchr-bounded/-	5519	5802	118715	951056	118722	951063	1180038	1392991	136	136	(?:\A|(?<=\n)(?!\z))x
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/offset-set-bounded/-	6393	6362	116694	306820	116701	306827	495987	651762	136	136	(?m)(?:\A|(?<=\n)(?!\z))ERROR$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/offset-set-bounded/unwrapped	4262	4704	83474	83480	83481	83487	364044	631543	639512	83	(?m)^x{2,5}(?i:cat)
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped	4519	4966	127571	127576	127578	127583	260069	481348	1705	83	(?m)^(?:a|bb)?catdog
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/run-pinned-bounded/unwrapped	3516	3633	128445	193422	128452	193429	260554	365336	1703	83	(?m)^item
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped	3122	3484	128724	272298	128731	272305	295430	295424	1702	83	(?m)^cd
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/memchr-bounded/unwrapped	3139	3809	121576	136492	121583	136499	467254	767643	1704	83	(?m)^a+b
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/memchr-bounded/-	7687	8169	120480	139320	120487	139327	385678	463582	78	78	((?m)^a+b)
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/offset-set-bounded/unwrapped	3882	3903	116086	89075	116093	89083	237629	315435	1703	83	(?m)^ERROR(?:(?=\n)|\z)
+# 1 REFUSED one
+# 508 not the attempt scan
+# 93 refused before
+# 34 same line
+# 409 skipped
+# 2 stays line
+# 1 stays one

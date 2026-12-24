@@ -1,0 +1,45 @@
+same	line	witness	dfa/attempt/memchr/search-filter -> dfa/landmark-walk/none/unwrapped jumps 1	3232	6725	198553	953650	198560	953657	448154	543642	1701	88	(?m)^a[^q]*q$
+REFUSED	one	corpus	dfa/attempt/none/search-filter	\A\Gx
+stays	line	corpus	dfa/attempt/memchr/search-filter	(?m)^a|\Gb
+stays	line	corpus	dfa/attempt/memchr/search-filter	\Ga|(?m)^b
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/handoff/- jumps 1	5189	5379	119185	149628	119192	149635	303462	303462	77	77	(?m)^a\Kb
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped jumps 1	2928	3239	219152	265346	108	119	713013	803159	1710	80	(?m)^
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	3757	3823	115789	130806	115796	130813	303493	311734	1703	88	(?m)^ERROR
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	3870	4008	116086	129066	116093	129073	303493	311743	1703	83	(?m)^ERROR$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	3033	3419	120461	148224	115151	141108	614951	590247	1701	83	(?m)^a
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped jumps 1	3001	3112	190407	237037	117	137	491991	536937	1711	83	(?m)^.
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped jumps 1	3025	2992	154536	168714	192	208	737473	786610	1711	80	(?m)^$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped jumps 1	4333	5985	622240	1674091	1116	2378	487888	655848	1710	83	(?m)^[^c]*
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped jumps 1	3003	4455	124817	153744	32312	38486	491976	729561	1711	90	(?m)^\w+
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	3034	3420	120461	148224	115151	141107	614951	590249	1701	83	(?m:^a)
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	3038	3424	120461	148224	115151	141107	614951	590247	1701	83	(?m)^a(?-m)
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped jumps 1	3073	3120	120223	136289	115121	129990	491856	536781	1711	84	(?:(?m:^a)|^b)
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped jumps 1	4148	5160	128940	141717	33926	36760	512340	712947	1712	83	(?m)^\bx*
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/none/unwrapped jumps 1	3070	3842	123876	138946	123883	138953	508312	684332	1712	83	(?m)^\w+\b$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	3608	3842	140024	157060	140031	157067	305452	416090	1703	83	(?m)^\bfoo\b$
+stays	one	corpus	dfa/attempt/none/search-filter	(?m)^\Ga
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/handoff/- jumps 1	5462	5516	121429	146908	121436	146915	162104	192779	78	78	(?m)^a\Kb$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	2985	3419	119810	147379	118997	146297	491896	590248	1701	83	(?m)^b
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/rev-end/none/unwrapped jumps 0	3067	3092	104	90	111	97	226	169	136	90	(?m:^a)$
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/none/- jumps 1	5368	5203	121039	133707	121046	133714	700795	696563	78	78	(?m)^(a|b)$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	3035	4106	121033	145888	121040	145895	631352	758185	1701	83	(?m)^a+$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/landmark-walk/none/unwrapped jumps 1	3102	4824	121038	2962053	121045	2962062	508205	635055	1712	83	(?m)^[a-c]$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	3066	3404	121033	144753	121040	144760	631352	582062	1701	83	(?m)^a$
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/handoff/- jumps 1	4589	5560	121067	143159	121074	143166	934484	1053123	79	79	(?m)^(?>a+)$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/byte-class-bounded/unwrapped jumps 1	6930	11756	24710	24713	24717	24720	133829	439269	1701	91	(?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/first-memchr-bounded/- jumps 1	5519	5562	118715	90100	118722	90107	1180175	1385037	136	136	(?:\A|(?<=\n)(?!\z))x
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/offset-set-bounded/- jumps 1	6393	6154	116694	89398	116701	89405	495997	642212	136	136	(?m)(?:\A|(?<=\n)(?!\z))ERROR$
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	4262	4917	83474	83482	83481	83489	354024	583527	639513	83	(?m)^x{2,5}(?i:cat)
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	4519	5190	127571	127578	127578	127585	188685	419147	1705	83	(?m)^(?:a|bb)?catdog
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	3516	3678	128445	146991	128452	146998	260635	381864	1703	83	(?m)^item
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	3122	3564	128724	148683	128731	148690	366135	491776	1702	83	(?m)^cd
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/landmark-walk/none/unwrapped jumps 1	3139	4882	121576	222837	121583	222844	467254	549107	1704	83	(?m)^a+b
+same	line	corpus	vm/attempt/memchr/- -> vm/unanchored/none/- jumps 1	7687	8223	120480	139828	120487	139835	385678	320060	78	78	((?m)^a+b)
+same	line	corpus	dfa/attempt/memchr/search-filter -> dfa/unanchored/handoff/unwrapped jumps 1	3882	4020	116086	129066	116093	129073	303493	311743	1703	83	(?m)^ERROR(?:(?=\n)|\z)
+# 1 REFUSED one
+# 508 not the attempt scan
+# 93 refused before
+# 34 same line
+# 409 skipped
+# 2 stays line
+# 1 stays one
