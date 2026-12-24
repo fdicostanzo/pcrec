@@ -3873,13 +3873,18 @@ lp_same() {   # LABEL SECOND-LIB
 }
 lp_same "a dot in the path" ./dd.rxt
 lp_same "a detour" sub/../dd.rxt
-lp_same "the absolute path" "$LP/dd.rxt"
+# The entry by a relative path, else both lines already read as one absolute path.
+lp_entry dd.rxt "$LP/dd.rxt" > "$LP/e.rxt"
+lp_abs="$(cd "$LP" && "$TIMEOUT_BIN" 60 "$PCREC" e.rxt -o - 2>&1)"
+if [ "$(printf '%s\n' "$lp_abs" | grep -v 'dd\.rxt' | sed 's/e\.rxt:[0-9]*/e.rxt/g')" = "$(printf '%s\n' "$lp_want" | grep -v 'dd\.rxt')" ]; then
+    pass "K247 (the absolute path): one library, the same matcher"
+else fail "K247 (the absolute path): lib \"$LP/dd.rxt\" beside lib \"dd.rxt\" is another build: $(printf '%s' "$lp_abs" | head -c 300)"; fi
 lp_same "a symbolic link beside it" link.rxt
 lp_same "a symbolic link in another directory" other/far.rxt
 lp_same "a library that names itself by a detour" self.rxt
 lp_lines="$(PCREC_WALK_TRACE=1 "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e.rxt" -o - 2>&1 >/dev/null | grep "^WALKWORK.reach.n=")"
 case "$lp_lines" in
-    *n=3*) pass "K247 (a library that names itself by a detour): read once, three lib lines in all" ;;
+    *n=3$'\t'*) pass "K247 (a library that names itself by a detour): read once, three lib lines in all" ;;
     *) fail "K247 (a library that names itself by a detour): the reach graph holds '$lp_lines', not 3 lines" ;;
 esac
 if "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e_fwd.rxt" -o "$W12/fwd.c" 2>"$W12/fwd.err"; then

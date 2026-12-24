@@ -156,6 +156,6 @@ done
 echo "checks passed: $pass"
 echo "checks failed: $fail"
 [ "$fail" -eq 0 ] && [ "$pass" -ge 17 ] && { echo "run_part_measures: PASS"; exit 0; }
-[ "$pass" -ge 17 ] || echo "FAIL: population: $pass checks passed, under the floor 16, seven per arm and two noise (K35)"
+[ "$pass" -ge 17 ] || echo "FAIL: population: $pass checks passed, under the floor 17, seven per arm, two noise and the lever's failed read (K35)"
 echo "run_part_measures: FAIL"
 exit 1

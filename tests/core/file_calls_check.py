@@ -15,7 +15,10 @@ used rightly; that is tests/core/alloc_check.c's and cli_alloc_check.py's, which
 make the calls fail.
 
 A READ that failed looks like the end of the file (K239), so a function that
-reads asks `ferror` after its last read. analyze/ and shared/ are scanned too:
+reads asks `ferror` after its last read. That is a text rule: it does not see
+whether the answer is used, is asked before the stream is closed, or is about
+the same stream; tests/findings/run_analyzer_tests.py (K239) runs the
+analyzer's reads that fail. analyze/ and shared/ are scanned too:
 they link no pcrec_ks_there, and no file there stands in for another, so the
 one place analyze/ opens a file is in NEED_NOT. Exit 1 on any finding.
 """

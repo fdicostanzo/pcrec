@@ -225,7 +225,7 @@ CLASS: a gate whose "cannot run" is a pass, and a self-test that does not go thr
 
 ## K240 — FIXED 2026-12-24 (lane inputfix; found by review r324 F8, 2026-12-23; no plan row: a bug, D203) — a path in a compile message is rewritten when it holds the prefix placeholder
 
-A directory named byte 0x01 then `q` reads `nomyfn` in the refusal. CLASS: caller text passes through the pass that puts the prefix into OUR text (`pcrec_ctx_fail`). Only the message is wrong, and only for such names; no artifact is affected.
+A directory named byte 0x01 then `q` reads `nomyfn` in the refusal. CLASS: caller text passes through the pass that puts the prefix into OUR text (`pcrec_ctx_fail`). Only the message is wrong here, and only for such names; the artifact's own case is K252.
 **Fixed (lane inputfix).** `pcrec_ctx_fail` renders the placeholder in an internal error alone. Counted: 462 calls, 132 that insert a string; 79 are internal errors, whose arguments are the compiler's own text, and the only ones that name an emitted identifier; 53 are refusals, and none does, so there was nothing of ours to render in a format string. Tests: tests/cli, the K240 rows; sabotage S5315.
 
 ## K239 — FIXED 2026-12-24 (lane inputfix; found by review r324 F10, 2026-12-23; no plan row: a bug, D203) — `pcrec-analyze` takes a failed read for the end of the file
@@ -234,7 +234,7 @@ REPRO: a directory, or `/proc/self/mem`, as input: exit 0 and a whole bundle wit
 CLASS: K234's, one step on: a failed READ is an answer (analyze/count.c reads to the end with no `ferror`). Siblings: `--check` says "not found" for a file it may not read (analyze/main.c); by reading only, the harness lever `harness_measures_load` in cli/main.c. `file_calls_check.py` scans neither analyze/ nor read calls.
 
 **Fixed (lane inputfix).** Seven functions of src/, cli/ and analyze/ read a file; five asked already, the analyzer's and the harness lever's did not. `pcrec-analyze` refuses with the system's reason in all six forms and on stdin; `--check` gives the reason for a file it may not read. `file_calls_check.py` scans analyze/ and shared/ too, and holds each function that reads to a `ferror` after its last read. Tests: tests/findings/run_analyzer_tests.py, tests/compound/run_part_measures.sh; sabotage S5314.
-STILL OPEN, wording only (none is one line): NEIGHBOURS (r324 F6, not one function): the refusal of an unreadable `include`d file or library names that file but not the file and line that asks for it (three askers: the `include` row, `read_fragments`, the `lib` search); an operand the command line's `path_stat` refuses has no `[value-shape]` tag, one the reader refuses has it.
+The refusal that does not name the asking line is K256. Left as it is: an operand the command line's `path_stat` refuses has no `[value-shape]` tag, one the reader refuses has it.
 **Fix shape (class level):** every read loop ends in one question, end or error, and an error refuses with path and reason; the check scans analyze/ and read calls too. After lane/notknown lands.
 
 ## K238 — OPEN (found by lane reread, 2026-12-23; repeated by main; no plan row: a bug, D203) — SPEED: `<prefix>_match` on an attempt-scan artifact reads the whole subject to say "not here"

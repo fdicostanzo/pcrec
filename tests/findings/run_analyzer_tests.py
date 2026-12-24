@@ -21,7 +21,9 @@ Usage: python3 tests/findings/run_analyzer_tests.py
 """
 from __future__ import annotations
 
+import ctypes
 import hashlib
+import mmap
 import os
 import itertools
 import random
@@ -405,6 +407,37 @@ def check_failed_reads() -> None:
             ok("K239 stdin: a read of it that fails is refused")
         else:
             bad(f"K239 stdin: rc={cp.returncode}, {len(cp.stdout)} bytes written")
+        cp = run_half_read(scan)
+        if cp is None:
+            info("K239: no /proc/self/mem here; no read that fails half way")
+        elif cp.returncode == 2 and not cp.stdout and b"Input/output error" in cp.stderr:
+            ok("K239 stdin: a read that gives a page and then fails is refused")
+        else:
+            bad(f"K239 stdin, half way: rc={cp.returncode}, {len(cp.stdout)} bytes written")
+
+
+def run_half_read(argv):
+    """The analyzer on a stdin whose first page reads and whose second fails: this
+    process's own memory, at a page with an unmapped one after it."""
+    if not os.path.exists("/proc/self/mem"):
+        return None
+    page = mmap.PAGESIZE
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.mmap.restype = ctypes.c_void_p
+    libc.mmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_long]
+    libc.munmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+    at = libc.mmap(None, 2 * page, mmap.PROT_READ | mmap.PROT_WRITE, mmap.MAP_PRIVATE | mmap.MAP_ANONYMOUS, -1, 0)
+    libc.munmap(at + page, page)
+    ctypes.memset(at, 0x41, page)
+    fd = os.open("/proc/self/mem", os.O_RDONLY)
+    try:
+        if os.pread(fd, page, at) != b"A" * page:
+            raise RuntimeError("the witness's first page does not read")
+        os.lseek(fd, at, 0)
+        return subprocess.run([str(ANALYZE), *argv], stdin=fd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    finally:
+        os.close(fd)
+        libc.munmap(at, page)
 
 
 # ---------------------------------------------------------------------------

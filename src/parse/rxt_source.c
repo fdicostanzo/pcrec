@@ -4891,7 +4891,8 @@ static const char *lib_resolve(RxtClosure *cl, const char *own,
 
 /* The real path of the library spelled `path`. It is asked for once a
  * spelling: a second `reach_real` could give the other answer, and the digest
- * a pin is held to would not be found. */
+ * a pin is held to would not be found. No test sees the memo go: the two
+ * answers differ only when `realpath` fails for one call and not the next. */
 static const char *closure_real(RxtClosure *cl, const char *path)
 {
     const size_t n = strlen(path);
