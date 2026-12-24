@@ -49,7 +49,14 @@ n=$(grep -vc '^#' "$T/manifests.txt")
 [ "$n" -ge 15 ] && ok "manifest population $n patterns" || bad "manifest population only $n"
 
 # -- THE POOL --------------------------------------------------------------
-POOL=6 JOBS=4
+# Sized to the cores this process may use, 1.5 processes a core (6 sweeps of 4
+# on 16). The bound of a sweep is wall time, so 24 processes on 4 cores ended
+# a sound sweep at its 300 s.
+CORES=$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
+JOBS=$(( CORES < 4 ? CORES : 4 ))
+POOL=$(( CORES * 3 / 2 / JOBS ))
+[ "$POOL" -gt 6 ] && POOL=6
+[ "$POOL" -lt 1 ] && POOL=1
 [ "${EMIT_SWEEP_TEST_SERIAL:-0}" = 1 ] && POOL=1
 Q_NAME=() Q_ARGS=()
 queue() {   # NAME KIND [ARG...]; KIND is msweep | csweep | tsweep
