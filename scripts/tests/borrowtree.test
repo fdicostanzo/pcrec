@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# scripts/borrowtree self-test: attacks, then planted faults. borrowtree_cases.py has it all.
+set -u
+exec python3 -I "$(dirname "$0")/borrowtree_cases.py" "$@"

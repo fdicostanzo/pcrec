@@ -7,7 +7,7 @@ Runs after the requirements are stable and BEFORE the design step; the design ro
 ## Setup
 
 - **AR-1** Freeze the note path AND its commit, plus `T`. Diff the note's cited sites between `T` and main HEAD; a moved site is a finding.
-- **AR-2** Build the review tree as a `git archive <T>` export under `R` with the denylisted files removed, and point EVERY lens at it; critics do not `git grep <T>` the repo. Build `build/pcrec` ONCE there before briefing; critics probe with it and never build.
+- **AR-2** Borrow the review tree (`scripts/borrowtree --ref <T> --keep review`, SKILL.md "Trees"), the denylisted files left out, and point EVERY lens at it; critics do not `git grep <T>` the repo. Build `build/pcrec` ONCE there before briefing; critics probe with it and never build.
 - **AR-3** Copy the note and its requirements read-only into `R/subject/`, pre-create the findings files (BR-22), give the site-map critic the requirements first, and deny the architect lane's report.
 - **AR-4** Build one compiler with the rule under review FORCED OPEN and put it in the kit. A stand-in flag used for a census is checked for what else it switches.
 - **AR-5** The note widens an existing search or re-entry path: run its witnesses at n, 2n, 4n on the forced-open build. The witness text must bring the machine back to its start state each time, or a quadratic reads linear.

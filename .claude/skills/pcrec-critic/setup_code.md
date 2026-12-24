@@ -4,8 +4,8 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 
 ## Trees
 
-- **SC-1** Export SUBJECT, BASE and any per-commit tree with `git archive` under `R`, delete every denylisted path from each, and build each CLEAN: a `build/` seeded from another tree outlives the archive's mtimes and silently yields that tree's binary. Only plant trees made from the SUBJECT are seeded. A tool that finds its repository by its own location may have a detached worktree, read only (r320).
-- **SC-2** Before running a checker that asks git for the tree's files (`scripts/m6read_check_sab_anchors.py`), run `git init -q` and `git add -A` in the export: without that it reports runner rows as NOT READ. The same before a whole suite runs in an export (r322).
+- **SC-1** Borrow SUBJECT, BASE and any per-commit tree (`scripts/borrowtree --keep WORD`, SKILL.md "Trees"), every denylisted path left out by `--paths ':!PATH'`, and build each CLEAN (`--build`): a `build/` seeded from another tree outlives the archive's mtimes and silently yields that tree's binary. Only plant trees made from the SUBJECT are seeded. A tool that finds its repository by its own location may have a detached worktree, read only (r320).
+- **SC-2** Before running a checker that asks git for the tree's files (`scripts/m6read_check_sab_anchors.py`), run `git init -q` and `git add -A` in the export: without that it reports runner rows as NOT READ. The same before a whole suite runs in an export (r322). A borrowed copy with a repository in it is not removed (borrowtree says so); name it in the hand-back.
 - **SC-3** Harness-only subject (`src/`, `lib/`, `cli/` byte-identical BASE vs SUBJECT): share the build tree and reuse the previous round's plants instead of rebuilding.
 - **SC-4** Fix-up round (the subject fixes a reviewed tree): also build the previously REVIEWED tree clean and give the kit a `reviewed` selector, so a fix's move is told from the original change's.
 - **SC-5** Test-only subject whose tested behaviour main has CHANGED since BASE: also build a main-HEAD tree with the subject's tests overlaid and run them there.
