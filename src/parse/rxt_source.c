@@ -4656,7 +4656,10 @@ static void reach_add(Arena *a, RxtReach *g, const RxtReachEdge *e)
 /* Adds the `include` edges of `s` and of every fragment under it to `g`,
  * depth first in line order, each file's lines once however many chains reach
  * it. A line that closes a cycle has the digest of the file it names, which
- * the parse read, so its pin is checked like any other. A fragment takes the
+ * the parse read, so its pin is checked like any other. A fragment whose own
+ * lines refused is no `file` to take a block from, and is here in every other
+ * way: its digest, and the `include` lines before the refusal, which were read.
+ * A fragment takes the
  * spelling of the first chain that reaches it here. `s->real` is set by the
  * caller; the walk's stack is `up`/`cur` in the sources. */
 static void reach_includes(Arena *a, RxtReach *g, RxtSource *s)
@@ -4668,12 +4671,12 @@ static void reach_includes(Arena *a, RxtReach *g, RxtSource *s)
         if (s->cur == s->nrows) { s = s->up; continue; }
         const RxtRow *r = &s->rows[s->cur++];
         if (r->kind != RXT_DECL_INCLUDE) continue;
-        RxtSource *f = r->file->failed ? NULL : r->file;
+        RxtSource *f = r->file;
         const RxtReachEdge e = { s->path, s->real, r->line, "include", r->pin,
-                                 r->value, r->name, f ? f->sha256 : NULL, f,
-                                 SIZE_MAX, SIZE_MAX };
+                                 r->value, r->name, *f->sha256 ? f->sha256 : NULL,
+                                 f->failed ? NULL : f, SIZE_MAX, SIZE_MAX };
         reach_add(a, g, &e);
-        if (!f || f->walked == g) continue;
+        if (f->walked == g) continue;
         f->walked = g;
         f->path = include_path(a, s->path, r->value);
         f->real = r->name;
@@ -4778,19 +4781,24 @@ static void reach_search(Arena *a, const RxtReach *g, PcrecNames *judged,
 }
 
 /* The graph is complete: every pinned edge's pin against its digest
- * (case-insensitively), then which files an unpinned chain reaches, once for
+ * (case-insensitively; a file whose bytes could not be read has none, and its
+ * pin is refused, never passed), then which files an unpinned chain reaches, once for
  * the whole graph (in `a`). 0, or -1 with `err` naming the file, both digests
  * and the line. */
 static int reach_verify(Arena *a, RxtReach *g, pcrec_error *err)
 {
     for (size_t i = 0; i < g->n; i++) {
         const RxtReachEdge *e = &g->e[i];
-        if (!e->pin || !e->digest || !strcasecmp(e->pin, e->digest)) continue;
+        if (!e->pin || (e->digest && !strcasecmp(e->pin, e->digest))) continue;
         /* The location and the file first, the digest it HAS (what the
          * fix needs) next, the advice last: `pcrec_error.msg` is 256
          * bytes, a truncation eats the tail, and the pin is on the named
          * line already. */
         RxtP fp = { .path = e->from, .err = err };
+        if (!e->digest)
+            return rxt_fail(&fp, RXTD_SCHEMA_CONSTRAINT, e->line,
+                            "%s %s: sha256 pin not verified, the file could "
+                            "not be read whole", e->kind, e->to);
         return rxt_fail(&fp, RXTD_SCHEMA_CONSTRAINT, e->line,
                         "%s %s: sha256 pin mismatch, the file hashes to %s; "
                         "re-inspect it, then update the pin",

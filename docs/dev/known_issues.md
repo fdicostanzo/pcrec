@@ -150,6 +150,17 @@ CLASS: K239's on the write side: a cut output taken as a success. **Fix shape:**
 REPRO: `pcrec -p myfn -o $'\x01qx.c' --pattern 'a+b'`: exit 0, writes `\x01qx.h`, and the `.c` says `#include "myfnx.h"`.
 CLASS: K240's: caller text put through the prefix rendering. K240 fixed it for messages; the artifact holds caller text in the header's name (and wherever a comment names a file). **Fix shape:** caller text enters the artifact after the rendering, or in a form the rendering cannot read; count every place where caller bytes enter an artifact.
 
+## K251 — FIXED 2026-12-24 (lane readfix; found by review r338 F1, 2026-12-24; no plan row: a bug, D203) — a wrong pin on an `include` line is accepted when the included file does not parse
+
+REPRO: `include "frag.rxt" sha256 000...0` with a good `frag.rxt`: refused, pin mismatch. With one malformed line added to it: exit 0. The same for the entry's own `include` and a library's. No code gets in this way: a file that does not parse gives none.
+CLASS: K246's: a failure left to a reader that never looks. `reach_includes` gave the failed file's edge no digest, and `reach_verify` passed an edge without one (src/parse/rxt_source.c).
+**Fixed (lane readfix).** The digest was already taken before the parse; the edge now keeps it when the file's lines refuse, and `reach_verify` refuses a pinned edge that has none. The ways an edge had no digest, or was no edge: (1) the file's lines refuse: verified now; (2) the lines of such a file, which were read and never became edges: they are edges now, up to the refusal; (3) a file that vanished, changed its length or states a false one (`/proc/version`) between the line and the read: refused when pinned; (4) a `lib` file that does not parse refuses the build itself; (5) a file already read has its first read's digest (S5078). A chain through a file that does not parse now counts for the every-chain rule too. Tests: tests/code, the K251 rows; sabotage S5334, S5335.
+
+## K252 — OPEN (review r338 F2, 2026-12-24; repeated by main; no plan row: a bug, D203) — an output name holding the prefix placeholder's bytes gives an artifact that does not compile
+
+REPRO: `pcrec -p myfn -o $'\x01qx.c' --pattern 'a+b'`: exit 0, writes `\x01qx.h`, and the `.c` says `#include "myfnx.h"`.
+CLASS: K240's: caller text put through the prefix rendering. K240 fixed it for messages; the artifact holds caller text in the header's name (and wherever a comment names a file). **Fix shape:** caller text enters the artifact after the rendering, or in a form the rendering cannot read; count every place where caller bytes enter an artifact.
+
 ## K251 — OPEN (review r338 F1, 2026-12-24; repeated by main; no plan row: a bug, D203) — a wrong pin on an `include` line is accepted when the included file does not parse
 
 REPRO: `include "frag.rxt" sha256 000...0` with a good `frag.rxt`: refused, pin mismatch. With one malformed line added to it: exit 0. The same for the entry's own `include` and a library's. No code gets in this way: a file that does not parse gives none.

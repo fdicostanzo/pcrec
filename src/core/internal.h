@@ -9047,8 +9047,9 @@ typedef struct {
     const char *kind;        /* "include" | "lib" */
     const char *pin;         /* as written, or NULL: an unpinned line */
     const char *to, *to_real;
-    const char *digest;      /* NULL: the target's own lines refused */
-    const struct RxtSource *file;   /* an `include` line's file, or NULL */
+    const char *digest;      /* NULL: the target could not be read whole */
+    const struct RxtSource *file;   /* an `include` line's file; NULL on a
+                                     * `lib` line and when its lines refused */
     size_t      next;        /* the writing file's next line, or SIZE_MAX */
     size_t      tail;        /* on its first line: its last one so far */
 } RxtReachEdge;
