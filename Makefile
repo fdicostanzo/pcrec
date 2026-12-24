@@ -2098,7 +2098,7 @@ strict:
 
 # D48 addendum 1: the clean-up tools' self-tests (scripts/saferemove.py and its three users) run with the suite, unlike the
 # other scripts' tests: they delete files, and no other run would notice a break. Reads and writes only directories of its own
-# under the scratch root. Text, git and python only, so it does not depend on `all`. ~3 min, most of it wtprune.test's.
+# under the scratch root. Text, git and python only, so it does not depend on `all`. ~4 min, most of it wtprune.test's.
 test-remover:
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-remover.ran"; fi
 	bash scripts/tests/wtprune.test
