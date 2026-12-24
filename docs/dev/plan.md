@@ -3118,6 +3118,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: PARKED (owner 2026-12-07: "save all this lookaround optimization information and then park these items"); trigger: a measured need, or the owner's word
   refs: [CHECKERS] U3; [LB-START]; [LAZY-TAIL-TRIM] (the same rule for atomic groups: build as one)
   The fact, for the design step to test (counterexamples first): a lookahead asks only whether its body can match HERE, so at the END of a lookahead body a quantifier `X{n,m}` may be cut to `X{n}` (`X+` -> `X`, `X*` -> nothing), positive and negative alike; conditions to check: no capture inside the lookahead (a capture set inside a positive lookahead is observable), no backreference to it, and the cut piece is the body's last element. A rewrite row in the existing simplification table, not a new mechanism.
+- [WORD-EDGE-AT-HIT] STATE:not-started — a Unicode word edge beside a found word is one check of one character
+  filed: 2026-12-24 manager (owner's observation, D232)
+  status (2026-12-24): not started; lane needbyte4 counts what it would gain, no build
+  next: from needbyte4's numbers: `\b` beside a known word character read as `(?<!\w)` or `(?!\w)` at the kit's found window, with an edge of 1 to 4 bytes; an architecture question first (does `cover` take a character edge?)
+  refs: D232, D172, [LOOK-LOCATE], K249; src/gen/emit_dfa.c `locate_cover_applies`
 - [LAZY-TAIL-TRIM] STATE:not-started — a lazy repeat that ends an atomic group is cut to its minimum count
   filed: 2026-12-22 owner, unscheduled: "Atomic lazy: yes but add as unscheduled item and do an investigation then on all potential applicable patterns"
   status (2026-12-22): not started. `(?>a*?)b` gets the VM and a pre-scan today, `b` a plain DFA. RUN on libpcre2, all texts of a, b, c up to 8 bytes (19,681 questions each, 0 differ): `(?>a*?)b` = `b`; `(?>a+?)b` = `ab`; `(?>a{2,5}?)b` = `aab`; `(?>(?:ab|a)*?)b` = `b`
