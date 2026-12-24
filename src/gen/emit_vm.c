@@ -8463,7 +8463,7 @@ static unsigned long long vm_build_region_saves(Vm *v, Ast *root,
              * AND 1 ARE NEVER MEMBERS (§3.4(b)'s `\K` measurement): groups
              * start at 1 and no family's base reaches below
              * `2 * (ngroups + 1)`. */
-            qsort(w.v, (size_t)w.n, sizeof *w.v, vm_int_cmp);
+            if (w.n) qsort(w.v, (size_t)w.n, sizeof *w.v, vm_int_cmp); /* K232: an empty list is NULL */
             if (w.n != n)
                 pcrec_ctx_fail(v->cx, 0, "internal error: a region's save list "
                                "was counted as %d slots and holds %d", n, w.n);

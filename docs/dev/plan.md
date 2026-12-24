@@ -1749,6 +1749,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: after [INLINE-C] stage 2 merges: build the `(?{ ... })` spelling ONCE, on the generated cscan matcher (Frank 2026-10-27: no throw-away hand-written scanner; stage 2 ships the tagged (?C`c:`) spelling only); cscan.rxt is its table; decision entry for the bootstrapping rule.
   refs: [INLINE-C]; docs/design/inline_c/inline_c.md §2.3; the corpus pattern from lane scandog
   Bootstrapping: the generated .c is COMMITTED and refreshed by a make gen-* target (third_party tables are the precedent); a check fails when the committed file differs from a fresh generation; the first build never needs a working pcrec.
+- [ALLOC-ONE-WRAPPER] STATE:not-started — three equal allocator wrappers and three equal "no memory" functions around `KsAlloc`
+  filed: 2026-12-23 session 163 (r318 F10)
+  status (2026-12-23): filed. One constructor removes six functions and the silent NULL default; a parsed source as a registry entry of the arena would let the scope unwind free it
+  trigger: the next foreign object held across an allocation in a compile's arena, or the next `KsAlloc` caller
+  refs: docs/dev/reviews/2026-12-23-r318-oom2-code.md; src/core/ksrc.h
 - [MECH-SCORE-REST] STATE:not-started — what review r314 left of the sabotage matrix's scoring
   filed: 2026-12-23 session 163 (r314 F5, F11, F14, ROWS-5, ROWS-9)
   status (2026-12-23): filed; the repairs themselves are lane armbasefix's. Left: one inert comment edit per arm and file it is used on; three two-site rows beside S150-S152 (no net holds the answer); two lints accept too much; no arm checks the table stamp's value; one ASCII check needs GNU grep
@@ -2176,12 +2181,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: decisions D77 D125
   Witness: JSON subjects carrying Russian strings. json-only leaves Cyrillic at the zero floor; russian-only ranks JSON structure (" : {) as RARE — worse than no data; today's `include` composes PER KIND by shadowing (first block along the chain answers), never by addition, so json + a russian cpfreq answers every -e utf8 question from the russian table alone. The right composition: rate = w·A + (1−w)·B, w = the subject's share of each source; w only matters on keys BOTH sources carry. Counts are the stored form (lossless, additive merge — design §0.1/R3-R4), so it is scale-then-add. BUILD ORDER: analyzer-side first (`pcrec-analyze --merge A:w B:(1−w)` emitting an ordinary bundle; no compiler change); an in-bundle `mix` line only on a measured need (D77). An exemplar analysis is the same thing with a MEASURED w.
   Distinct from [FINDINGS-SELINC] (a filter on which kinds a link contributes, not a mixture).
-- [K50-DD12AI-MANIFEST] STATE:not-started — DD12a(i) hot-loop shape identity: re-harvest the K50 manifest at full population
-  filed: 2026-09-25 lane varfollow
-  status (2026-10-12): a whole re-harvest at FULL population is OWED — ABSORBED [K50-HARVEST] (filed 2026-10-10, session 105, from lane revtri's class-(c) finding): main's DD12a(i) at full population (ENC_MAX_BLOCKS=0) does not match the manifest (87 strict texts vs 11 UNDECLARED…
-  next: GO by the owner 2026-12-23 ("encoding-check: yes"): group every difference by cause, teach the check the rules, rebuild the list, no compiler change. Lane k50harvest, at the next free slot after K230's
-  refs: docs/design/plan_row_bodies/K50-DD12AI-MANIFEST.md; docs/dev/lanes/silentred_report.md; tests/codegen/run_encoding_checks.sh; decisions D118; known_issues K35 K50
-  CHARTER: `tests/codegen/run_encoding_checks.sh`'s DD12a(i) (the hot-loop shape identity, [M5.0]'s structural proof that no encoding conditional reaches the VM/DFA hot path) went dead the day D118 retired `--source` (a bare operand means a file), read PAIRS=0 while printing green, and was revived by lane varmvp's `span_match` rename. Owed: the re-harvest (K50_HARVEST) at full population, each new row dispositioned; decide whether the slice should rotate or carry a full-population tier (a population nobody counts, learnings §3 / K35). FULL TEXT (long-form charter and history, moved 2026-10-12): docs/design/plan_row_bodies/K50-DD12AI-MANIFEST.md.
 - [CAP-STAMP-BYTES] STATE:not-started — D84's emitted-size caps count STAMP lines
   filed: 2026-10-09 lane rq2land
   status (2026-10-09): not started; FILED 2026-10-09 from lane rq2land's re-pin evidence, docs/dev/lanes/rq2_report.md §7; FOR EVALUATION
@@ -2651,6 +2650,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-08): not started. U3's one 16,384-cell budget (D206) declines 26 of 33 --ucp corpus patterns pairing a lookaround with \w/\d/\s/\b/\p (all \w ones), keeping today's artifact; wins lost, e.g. `a(?=bc)\w` lever 273 KB vs VM 930 KB (lane/u3enc).
   next: after U3's flip: cells vs bytes/time per encoding on the 33; then choose a Unicode-true cost unit, or the owner's idea: a large class LEAVES THE DFA for one character (decode, test, resume) = [CLS-TREE] (ii-b) island / [UCP] U4
   refs: [CHECKERS] U3; D206; [UCP] U4; docs/design/cls_tree_design.md §3.4; lane/u3enc u3enc_report.md
+- [WIDE-CLASS-STEP] STATE:not-started — large non-ASCII classes use the character-stepped DFA; the byte DFA only at --tune=2
+  filed: 2026-12-23 Frank ("I pre approve a slowdown for \p{L}. If it is slower, then have it only use the dfa form at the fastest speed dial setting"), D227
+  status (2026-12-23): not started. Today, utf8: `\p{L}{2,30}@` 1.7 s, 233 KB as a VM with a DFA pre-check; behind a UCP `\b` the character-stepped form takes it at 14 ms, 23 KB.
+  next: the timing of 2026-12-24 (today, VM alone, character-stepped, several languages); then the architecture note, the design, their reviews, a build go
+  refs: D227; D134; D129 item 4; K200; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/ucp_measurements/u3_island_twin.md; docs/dev/reviews/2026-12-23-r321-dfawork-design.md
 - [EMIT-COVERAGE] STATE:not-started — branch coverage of the GENERATED matchers over the corpus: which emitted branches no test takes
   filed: 2026-12-09 Frank ("Emit coverage: yes", answering emit-coverage: a one-time census of the emitted code's branch coverage across the corpus, a later lane turning uncovered branches into aimed witnesses)
   status (2026-12-09): not started. Motivated by K182: a default wrong answer sat ~3.5 months in the offset-set/run-pinned reseed while millions of generated patterns ran, because no test reached its "skip did not move, match in flight" branch (the corpus had no pattern of the shape).

@@ -15,6 +15,7 @@ building a `.rxt` source cannot be checked without building one.
 - **`esc_decode.py`** — C1 only: decodes leg B's `pattern-esc` rows (text as written) into leg A's decoded spelling with its own copy of the escape table, so the A-vs-B diff compares like with like (cired2, 2026-10-27).
 - **`build_c3_store.py`** — **[C3 THREE-WAY VERDICT, 2026-09-10/11, lane `pyrole`]** the store-capture script behind C3's redesign (below): populates ...
 - **`fixtures/*.rxtin`** — head-bearing `.rxt` files.
+- `oracle_none_hang.rxtin` — [K145] blocks whose pattern python `re` would never finish: `oracle none` must skip them unrun.
 - `name_dashdot.rxtin` — a definition named `cls-upto-64` and one named `ctx.lazy`, each built through `target = <name>`.
 - `target_prefix_collision.rxtin` — `a-b` and `a.b`, both mapping to `a_b`.
 - `compose_delivers.rxtin` — all three of D89's tiers in one artifact.

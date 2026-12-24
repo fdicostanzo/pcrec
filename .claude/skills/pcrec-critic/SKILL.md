@@ -131,7 +131,7 @@ Files: **D** = `lenses_design.md`, **C** = `lenses_code.md`, **A** = `arch_mode.
 1. Write ONE brief file `R/COMMON.md` from `briefs.md`: scope mandate, read-only rules, subject and paths, the guide files, design docs and spec sections the subject cites, the denylist, the run kit, the budget, the output format.
 2. Then one short prompt per lens: title `CRITIC <lens> (<model>): <topic>`, "read COMMON first", the ONE question with at most two sub-parts, the output file path.
 3. Write the shared run kit BEFORE briefing (`setup_code.md`, `setup_design.md`). Every evidence file COMMON promises is in place before launch.
-4. Launch all critics in one message, background, UNNAMED (a teammate cannot name agents). The launch call may block until all have ended: put your own checks and long jobs in the launch turn.
+4. Launch all critics in one message, background, UNNAMED (a teammate cannot name agents). The launch call may block until all have ended: start your own long jobs in the turn BEFORE it, so critics have their verdicts (r322).
 5. No addenda to a running critic; a missed input goes to a fresh critic.
 
 ## 6. Monitor, verify, draft (coordinator)

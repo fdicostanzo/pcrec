@@ -352,7 +352,7 @@ char *pcrec_limits_tsv(void);   /* lib/pcrec.h; caller frees with free() */
 <a id="s8-4"></a>
 ### 8.4 The size-cap ladder and `--size-cap=refuse`
 
-<a id="s8-4-p1"></a>[8.4¶1] Before either limit, or the VM-node limit (¶1c), refuses, pcrec tries a smaller form of the same artifact, one rung at a time. The rungs are one ordered table (`fit_rungs[]` in `src/core/compile.c`); the first row that applies to the refused artifact and is not denied is taken, and the compile re-emits. A rung applies only where its contributor exists. Every rung costs run time, never an answer, except rung 4b, which can cost a give-up (¶4a).
+<a id="s8-4-p1"></a>[8.4¶1] Before either limit, or the VM-node limit (¶1c), refuses, pcrec tries a smaller form of the same artifact, one rung at a time. The rungs are one ordered table (`fit_rungs[]` in `src/core/compile.c`); the first row that applies to the refused artifact and is not denied is taken, and the compile re-emits. A rung applies only where its contributor exists. Every rung costs run time, never an answer, except rung 4b, which can cost a give-up (¶4a). A pattern with an `&` (`pattern_language.md` §7.13) has only a DFA artifact: the DFA rungs apply to it except rung 4b, which would be the move to the VM, so where they do not make it fit it is refused (§3.3.3¶3).
 
 | order | rung | engine | gives up | own deny |
 |---|---|---|---|---|

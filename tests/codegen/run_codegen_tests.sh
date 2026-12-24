@@ -1770,7 +1770,7 @@ while IFS=$'\t' read -r nm feats pat; do
         dup_bad=$((dup_bad + 1)); continue
     fi
     dup_files=$((dup_files + 1)); dup_rows=$((dup_rows + n))
-    if [ "$(cut -f1 "$WORKDIR/$nm.rows" | LC_ALL=C sort | uniq -d | wc -l)" -gt 0 ]; then
+    if [ "$(cut -f1 "$WORKDIR/$nm.rows" | LC_ALL=C sort | LC_ALL=C uniq -d | wc -l)" -gt 0 ]; then
         dup_dupname=$((dup_dupname + 1))
     fi
     if ! out=$(awk -F'\t' '
@@ -3383,44 +3383,53 @@ else
 fi
 
 # ===========================================================================
-# [K35] THE LOCALE GUARD IS STRUCTURAL: no `sort` in tests/**/run_*.sh
-#       may run under the ambient locale
+# [K35] THE LOCALE GUARD IS STRUCTURAL: no `sort`, `uniq` or `comm` in a shell
+#       script under tests/ or scripts/ may run under the ambient locale
 # ===========================================================================
 #
-# WHY A CHECK AND NOT A CONVENTION. Under `en_US.UTF-8` `sort` collates at a
-# level that treats punctuation as IGNORABLE, so for a corpus of REGEXES
-# `a{0,0}b` and `(a){0,0}b` compare EQUAL and `sort -u` silently drops one --
-# and the survivor is the spelling WITHOUT punctuation, i.e. the STRUCTURED
-# half of every collision is what is lost. MEASURED on this tree 2026-08-25:
-# the corpus pattern extraction yields 1,784 patterns in the ambient locale
-# and 2,758 under LC_ALL=C.
+# WHY A CHECK AND NOT A CONVENTION. Two different wrong answers, both silent:
+#   * `sort -u` under a collation that ignores punctuation (measured
+#     2026-08-25: 1,784 patterns ambient against 2,758 under LC_ALL=C) drops
+#     the structured half of every colliding pair. A newer glibc (2.43, the
+#     Linux dev box 2026-12-23) collides none, so this half is per-box.
+#   * `comm` and `uniq` read their input's order: a `comm` run under en_US over
+#     files that `LC_ALL=C sort` wrote reports differences that are not there
+#     (GNU comm, 2026-12-23: 6,227 lines of a 3,161-line difference).
+# The hazard was written down once (tests/cli/run_cli_tests.sh) and recurred
+# five more times, then again in `comm` sites a `sort`-only sweep did not read.
+# So: every `sort`, `uniq` and `comm` used as a COMMAND WORD in a shell script
+# under tests/ or scripts/ is prefixed `LC_ALL=C` at its own site, or lives in
+# a script that exports LC_ALL=C ABOVE it. Anything else is named and fails.
+# The sabotage row files (tests/mech/sabotages/) are not read: their strings
+# are reach probes over one artifact's text, never a population.
 #
-# The hazard was WRITTEN DOWN ONCE, at tests/cli/run_cli_tests.sh:786, and
-# then recurred five more times in five different scripts (K35's own survey).
-# That is the "a lesson recorded in one file does not reach the next author"
-# shape, and the only thing that has ever stopped it in this tree is a check.
-# So: every `sort` used as a COMMAND WORD in a tests/**/run_*.sh is either
-# prefixed `LC_ALL=C` at its own site, or lives in a script that exports
-# LC_ALL=C ABOVE it. Anything else is named here and fails.
-#
-# A NOTE ON WHAT THIS CANNOT SEE, so nobody reads more into the green: it is
-# a TEXTUAL check over shell source. A `sort` reached through a variable, a
-# `python3 -c` that sorts internally, or a helper in another directory is
-# invisible to it. It covers the idiom that actually recurred.
+# A NOTE ON WHAT THIS CANNOT SEE: it is a TEXTUAL check over shell source. A
+# command reached through a variable, a python program that sorts internally,
+# or a `join` is invisible to it.
 k35_bad=""
 k35_scripts=0
 k35_sites=0
-# A `sort` used as a COMMAND WORD: at line start, or after a pipe / `;` /
-# `&&` / `(` / `$(`, with any number of leading VAR=value env assignments in
-# between. Counting SITES and GUARDED sites separately, per line, is what
-# lets a line carrying two sorts with only one of them guarded be caught --
-# a single "does this line mention LC_ALL=C" test would pass it.
-k35_site_re='(^|[|;&(])[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*sort\b'
-k35_guard_re='LC_ALL=C[[:space:]]+([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*sort\b'
+# A COMMAND WORD: at line start, or after a pipe / `;` / `&&` / `(` / `$(` / a
+# backquote (not an escaped one: prose in a message) / `{` / `!` / a case label's `)`, or after `then`, `do`, `else`, `elif`,
+# `if`, `while`, `until` or `xargs` (with its options), with any number of leading
+# VAR=value env assignments in between. SITES and
+# GUARDED sites are counted separately, per line, so a line carrying two
+# commands with only one of them guarded is caught. A variable NAMED like a
+# command (`uniq = ...` in an embedded python program) is removed first.
+# (The words are assembled here so that no line of this check is itself a site.)
+k35_w=$(printf '%s|%s|%s' sort uniq comm)
+k35_assign='([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*'
+k35_word='(^|[[:space:];])(then|do|else|elif|if|while|until|xargs([[:space:]]+(-[^[:space:]]*|[0-9]+))*)[[:space:]]'
+k35_site_re="(^|[|;&()]|(^|[^\\\\])\`|[{!][[:space:]]|$k35_word)[[:space:]]*$k35_assign($k35_w)\\b"
+k35_guard_re="LC_ALL=C[[:space:]]+$k35_assign($k35_w)\\b"
 while IFS= read -r k35_f; do
+    case "$k35_f" in
+        *.sh|*.test) ;;
+        *) head -1 "$k35_f" | grep -qE '^#!.*\b(ba)?sh\b' || continue ;;
+    esac
     k35_scripts=$((k35_scripts + 1))
     # The script-level export, and its POSITION: an export BELOW the first
-    # sort guards nothing above it, so the line number is load-bearing.
+    # command guards nothing above it, so the line number is load-bearing.
     k35_exp=$(grep -n '^[[:space:]]*export LC_ALL=C' "$k35_f" | head -1 | cut -d: -f1)
     [ -n "$k35_exp" ] || k35_exp=0
     while IFS= read -r k35_hit; do
@@ -3428,6 +3437,7 @@ while IFS= read -r k35_f; do
         k35_txt="${k35_hit#*:}"
         # comment lines are prose, not commands
         case "$(printf '%s' "$k35_txt" | sed 's/^[[:space:]]*//')" in '#'*) continue ;; esac
+        k35_txt=$(printf '%s\n' "$k35_txt" | sed -E "s/(^|[^A-Za-z0-9_])($k35_w)[[:space:]]*=/\\1/g")   # no \b: BSD sed has none
         k35_n=$(printf '%s\n' "$k35_txt" | grep -oE "$k35_site_re" | grep -c . || true)
         [ "$k35_n" -gt 0 ] || continue
         k35_sites=$((k35_sites + k35_n))
@@ -3436,15 +3446,15 @@ while IFS= read -r k35_f; do
         [ "$k35_g" -ge "$k35_n" ] && continue
         k35_bad="$k35_bad
     ${k35_f#$ROOT_DIR/}:$k35_ln  ($k35_g of $k35_n guarded)"
-    done < <(grep -n '\bsort\b' "$k35_f")
-done < <(find "$ROOT_DIR/tests" -name 'run_*.sh' | LC_ALL=C sort)
+    done < <(grep -nE "\\b($k35_w)\\b" "$k35_f")
+done < <(find "$ROOT_DIR/tests" "$ROOT_DIR/scripts" -type f -not -path "$ROOT_DIR/tests/mech/sabotages/*" \( -name '*.sh' -o -name '*.test' -o -path "$ROOT_DIR/scripts/*" \) | LC_ALL=C sort)
 
-if [ "$k35_scripts" -lt 40 ] || [ "$k35_sites" -lt 50 ]; then
-    bad "[K35] the locale-guard sweep found $k35_scripts run_*.sh and $k35_sites sort site(s), below its floors of 40 and 50 (measured 2026-08-25: 53 scripts, 62 sites). A population that collapses means the SWEEP broke, not that the tree got clean, and a check that cannot fail must not report a pass"
+if [ "$k35_scripts" -lt 300 ] || [ "$k35_sites" -lt 270 ]; then
+    bad "[K35] the locale-guard sweep found $k35_scripts shell script(s) and $k35_sites sort/uniq/comm site(s), below its floors of 300 and 270. A population that collapses means the SWEEP broke, not that the tree got clean, and a check that cannot fail must not report a pass"
 elif [ -n "$k35_bad" ]; then
-    bad "[K35] $(printf '%s' "$k35_bad" | grep -c .) sort site(s) run under the AMBIENT LOCALE, where punctuation is ignorable and \`sort -u\` silently drops the structured half of every collision (measured: 1,784 vs 2,758 patterns). Prefix each with LC_ALL=C, or export it above them:$k35_bad"
+    bad "[K35] $(printf '%s' "$k35_bad" | grep -c .) line(s) run sort, uniq or comm under the AMBIENT LOCALE. Prefix each with LC_ALL=C, or export it above them:$k35_bad"
 else
-    ok "[K35] every \`sort\` command word in tests/**/run_*.sh runs under LC_ALL=C ($k35_sites site(s) across $k35_scripts script(s): guarded at the site or by an export above it). Under the ambient locale this population loses 974 of 2,758 corpus patterns to collation, and the loss is silent"
+    ok "[K35] every sort/uniq/comm command word in the shell scripts of tests/ and scripts/ runs under LC_ALL=C ($k35_sites site(s) across $k35_scripts script(s): guarded at the site or by an export above it)"
 fi
 
 # ===========================================================================
@@ -3788,6 +3798,15 @@ fi
 # tree, each red with its own status word, the clean copy green, plus the
 # applier's decoder rows; it runs CONCURRENTLY with the live run (~15 s of
 # mostly-parallel work, the live run's mech half ~14 s).
+#
+# NOT IN A MECH PLANT TREE (K225). [SABANCHOR], [REACHARM] and [SABAFTER] check the
+# sabotage table against the tree, and a plant removes the text its own row is
+# anchored on, so [SABANCHOR] was red for EVERY plant: each codegen row read
+# DETECTED by it alone. The matrix's codegen arm says so with MECH_PLANT_TREE; a
+# checkout (a .git at the top) never skips. Row S5181, an inert plant, holds it.
+if [ -n "${MECH_PLANT_TREE:-}" ] && [ ! -e "$ROOT_DIR/.git" ]; then
+    echo "SKIP: [SABANCHOR] [REACHARM] [SABAFTER] did not run: this is a sabotage-matrix tree, whose plant moves its own row's anchor" >&2
+else
 sab_st_log="$WORKDIR/sabanchor_selftest.log"
 python3 -I "$ROOT_DIR/scripts/m6read_check_sab_anchors.py" --selftest >"$sab_st_log" 2>&1 &
 sab_st_pid=$!
@@ -3862,6 +3881,7 @@ $sabafter_st"
 else
     ok "[SABAFTER] all $sabafter_pop rows' AFTER texts name only identifiers the tree has; selftest green"
 fi
+fi    # not a mech plant tree
 
 # ---- [ARMBOUND] every mech arm / core checker run is wall-bounded ------------
 # (lane mechrot, class C) cloud shard 44 hung 3 h in an unbounded checker binary

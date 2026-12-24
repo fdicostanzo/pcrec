@@ -84,7 +84,7 @@ WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 # compiles `((a)|b){0,4000}c` under `-fno-prefilter-collapse`, which is the
 # 4,002-state machine this row exists to stop building by default.
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"
-export LC_ALL=C     # K35: `sort -u` over regexes drops `a{0,0}b` vs `(a){0,0}b`
+export LC_ALL=C     # K35: a sort -u over regexes drops `a{0,0}b` vs `(a){0,0}b`
                     # under a UTF-8 locale. Guarded per site per CLAUDE.md.
 
 pass=0; fail=0

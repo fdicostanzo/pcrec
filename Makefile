@@ -242,11 +242,13 @@ $(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/
 # the file: core/internal.h includes it (the lever ids).
 # src/core/raise_only.def joined at RAISE-ONLY-FAMILY (lane u3s3fix, r197 F1b)
 # WITH the file: limits.c, compile.c and cli/main.c expand its rows.
+# shared/ks_name.h joined at K230 (lane anafix2) WITH the file: ksrc.h includes it.
 FACTS_HDRS := src/facts/facts.h src/facts/facts_derive.h src/facts/facts.def \
               src/facts/walk_arms.def src/facts/desc.h src/facts/nfa_width.h \
               src/core/findings.h src/core/ksrc.h src/core/ctxfn.def \
               src/core/kindrow.def src/parse/codelang.def \
-              src/core/harness_levers.def src/core/raise_only.def
+              src/core/harness_levers.def src/core/raise_only.def \
+              shared/ks_name.h
 GEN_TABLES := src/parse/ucd_tables.inc src/core/fold_tables.inc \
               src/enc/utf8_fold_pairs.inc
 
@@ -393,7 +395,7 @@ KS_TABLE_measures     := src/core/measures_table.inc
 KS_ENV_measures       := EMBED_KIND=measures
 $(BUILD_DIR)/obj/core/findings.o: $(FIND_INCS)
 $(BUILD_DIR)/obj/core/measures.o: $(MEAS_INCS)
-$(FIND_STAGE0)/measures.o: src/core/measures.c src/core/internal.h src/core/ks_measures.h src/core/ksrc.h lib/pcrec.h
+$(FIND_STAGE0)/measures.o: src/core/measures.c src/core/internal.h src/core/ks_measures.h src/core/ksrc.h shared/ks_name.h lib/pcrec.h
 	@mkdir -p $(dir $@)
 	$(CC) $(ALLFLAGS) -DPCREC_MEAS_STAGE0 -c -o $@ $<
 $(FIND_STAGE0)/findings.o: src/core/findings.c src/core/internal.h src/core/ksrc.h src/core/ks_measures.h src/core/limits.h src/core/limits.def src/core/axes.def src/parse/rxt_schema.def $(FACTS_HDRS) lib/pcrec.h src/core/findings_store.inc
@@ -447,7 +449,7 @@ $(BUILD_DIR)/pcrec-harness: cli/main.c $(BUILD_DIR)/libpcrec.a lib/pcrec.h src/c
 # binary deliberately does not have). generate.py (third_party/*/) and
 # tests/findings/run_analyzer_tests.py both invoke it directly.
 ANALYZEFLAGS = $(CFLAGS) $(WARN) -std=gnu11
-$(BUILD_DIR)/pcrec-analyze: analyze/main.c analyze/count.c shared/sha256.c analyze/analyze.h shared/sha256.h
+$(BUILD_DIR)/pcrec-analyze: analyze/main.c analyze/count.c shared/sha256.c analyze/analyze.h shared/sha256.h shared/ks_name.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(ANALYZEFLAGS) -o $@ analyze/main.c analyze/count.c shared/sha256.c
 
@@ -898,16 +900,16 @@ test-cpset-structure: all
 	bash tests/codegen/run_clspack.sh
 
 # [M5.0 stage 2] `test-encoding-checks` is the encoding backend's
-# behavioural + structural acceptance (docs/design/utf8_design.md §8.5, §8.1.1
-# check 3, §9.2's DD-12(7)(a) pair). It WAS opt-in and IS NOW in TEST_SECTIONS
+# behavioural + structural acceptance (docs/design/utf8_design.md §8.5 and
+# §9.2's DD-12(7)(a) pair). It WAS opt-in and IS NOW in TEST_SECTIONS
 # (D136, 2026-09-30): it sat red on main unnoticed because nothing counted it.
 # Its §8.5 differential compiles and runs TWO artifacts per ASCII corpus
-# block, which at ENC_MAX_BLOCKS=0 is ~6,600 compiles — the full sweep rides a
-# Linux slot, and `make test` bounds it with ENC_MAX_BLOCKS (the default, 250,
-# ~10 min). CHK3/DD12a/S-U8 are compile-only and run in full either way.
+# block, which at ENC_MAX_BLOCKS=0 is ~6,600 compiles — the battery's `test` stage
+# (scripts/battery.sh) runs that sweep, and `make test` bounds it with ENC_MAX_BLOCKS (the default, 250,
+# ~10 min). DD12a and S-U8 only compile to C and run in full either way.
 #
 #     make test-encoding-checks                            # bounded local run
-#     ENC_MAX_BLOCKS=0 make test-encoding-checks           # whole corpus (slot)
+#     ENC_MAX_BLOCKS=0 make test-encoding-checks           # whole corpus (battery)
 test-encoding-checks: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-encoding-checks.ran"; fi
 	bash tests/codegen/run_encoding_checks.sh
@@ -2170,8 +2172,8 @@ ubsan-locked:
 # docs/dev/lanes/santriage2_report.md) after two multi-hour battery kills
 # (2026-09-09, 2026-09-14). So the leak tier is disabled ON DARWIN ONLY,
 # one derivation consumed by ASAN_ENV and SAN_ENV both (never two
-# hand-copies). Linux keeps detect_leaks=1 unchanged (K26 records it as a
-# measured no-op there, but that is LSan's own defect to keep visible).
+# hand-copies). Linux keeps detect_leaks=1 unchanged: the leak tier is live
+# there (K26, closed 2026-12-23 by a deliberate-leak control).
 # Revisit when a gcc release's Darwin LSan survives `int main(){}` at exit.
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Darwin)

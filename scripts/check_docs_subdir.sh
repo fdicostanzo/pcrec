@@ -74,7 +74,7 @@ while IFS=$'\t' read -r st p1 p2; do
 done < <(git -C "$root" diff --cached --name-status -M --diff-filter=ACR)
 
 if [ $rc -ne 0 ]; then
-    d="$(git -C "$root" ls-files docs/design docs/dev | sed -nE 's|^(docs/(design\|dev)/[^/]+)/.*|\1|p' | sort -u | tr '\n' ' ')"
+    d="$(git -C "$root" ls-files docs/design docs/dev | sed -nE 's|^(docs/(design\|dev)/[^/]+)/.*|\1|p' | LC_ALL=C sort -u | tr '\n' ' ')"
     echo "check_docs_subdir: put the file in the subdirectory of its related family. Existing family dirs: $d" >&2
     echo "check_docs_subdir: no family yet (a family of one)? Commit with PCREC_FAMILY_OF_ONE=\"<path> ...\" in the environment; the doc moves into a family dir when a second related doc arrives." >&2
     echo "check_docs_subdir: a tracker/hand-off/tool-written file belongs in scripts/docs_subdir_allow.txt (owner ruling needed)." >&2
