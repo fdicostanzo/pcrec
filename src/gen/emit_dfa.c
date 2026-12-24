@@ -11848,9 +11848,13 @@ static const CandNode cand_nodes[CAND_NNODES] = {
 };
 
 /* W1: does the pattern end-anchor within a finite window? (today
- * `pcrec_emit_end_window_clamp`'s `w < 0` return) */
+ * `pcrec_emit_end_window_clamp`'s `w < 0` return) Never where the emission
+ * request bounds the search to ONE attempt at `search_from`: the clamp MOVES
+ * that parameter, and there, as under `\G` (src/facts/endwin.c, decline 3),
+ * it names the one position asked about. A moved one answers for another
+ * position (K243: a split's `<p>_match` reported a match further on). */
 static bool cand_window_applies(const CandSel *s)
-{ return pcrec_fact_end_window(s->cx) >= 0; }
+{ return !pcrec_emit_one_attempt(s->cx) && pcrec_fact_end_window(s->cx) >= 0; }
 
 /* H1: is the whole pattern's minimum width at the analysis ceiling? (today
  * the VM entry's root-minw test) */
@@ -12120,7 +12124,7 @@ static const CandRow cand_rows[] = {
     { .c = { "window-none", 0, cand_always }, .slot = CAND_SLOT_WINDOW,
       .routes = CAND_ALL_ROUTES, .tok = "none", .map = CM_NONE, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "end-window", 2, "none" } },
-      .desc = "always (fallback) -- the pattern is not end-anchored, its width is unbounded, it contains \\G (which reads the parameter the clamp would move), the encoding has non-boundary positions, or the deny flag" },
+      .desc = "always (fallback) -- the pattern is not end-anchored, its width is unbounded, it contains \\G (which reads the parameter the clamp would move), the search is a compound part's one attempt (at that parameter), the encoding has non-boundary positions, or the deny flag" },
 
     /* PRESENCE (`req_admits[]` until C4; `req_admit` asks it) */
     { .c = { "presence-none", 0, req_none_applies }, .slot = CAND_SLOT_PRESENCE,
