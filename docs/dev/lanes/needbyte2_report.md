@@ -6,12 +6,13 @@ on the price table.**
 
 ## Summary
 
+- **Corrected by review r348 F1: the test ahead of the reach guard can cost 2 times; the table to read is needbyte3_report.md's.**
 - **The stop rule did not trigger on the walk.** On every text tried the walk now costs at most **1.31** times main
   (was up to 475), and at most 1.19 on texts of 1 KiB and more. K249's gain stays: 69 to 7.1 a byte.
 - The test is now **one `memchr` for one needed byte**, asked at two places: once a call, when the landmarks that failed have
   cost more walked bytes than a 32nd of the text; and ahead of the reach guard's break into the forward scan.
-- **The character walk is unchanged by this lane, and one of its losses is above 1.5**: up to 2.31 on `o` repeated for
-  `foo` patterns. A one-byte test there would end that loss and most of its gain on prose (see the table; the owner's choice).
+- **The character walk is unchanged by this lane, and one of its losses is above 1.5**: up to 3.25 on `o` repeated and ` foo` at the
+  end for `foo` patterns (corrected by review r348 F2; 2.31 without the `foo`). A one-byte test there would end that loss and most of its gain on prose (see the table; the owner's choice).
 - 114 of 11,840 corpus compiles move: 101 walks gain the test, 2 walks change a stamp only (`untestable`), 11 character walks.
 - Against the first form, this one gives up its gain on prose (it was as low as 0.24 there, now 1.00).
 
@@ -30,7 +31,8 @@ on the price table.**
 | loss, walk, needed byte only at the end | `(?<=x)q[^;]*;`, byte | 64 KiB | 2,032,883 | 2,366,765 | 1.16 |
 | loss, walk, worst of all cells | `[a-z]+@(?=x\n)x$`, utf8 | 16 bytes, `@` then `x` | 168 | 220 | 1.31 |
 | **loss, character walk**, dense | `(*UCP)\bfoo\b`, utf8 | `foo ` repeated | 1,016,081 | 1,340,323 | 1.32 |
-| the worst (F7's kind) | the same | `o` repeated, no match | 256,099 | 592,634 | **2.31** |
+| the worst (review r348 F2) | the same | 64 KiB of `o`, then ` foo` | 1,048,782 | 3,410,569 | **3.25** |
+| F7's kind | the same | `o` repeated, no match | 256,099 | 592,634 | 2.31 |
 | F7's own | `(*UCP)\bfoo\b$`, utf8 | the same | 288,119 | 592,634 | 2.06 |
 
 The character walk with a one-byte test (tried, not kept): `o` repeated 0.94 to 1.00, worst of all 1.19, dense `foo ` 1.09;

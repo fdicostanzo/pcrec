@@ -13,7 +13,9 @@ and no `perf`). SCANNED: the bytes its `memchr` calls read, by the driver's own
 answers in a few blocks at every length. The landmark walk asks it once the
 landmarks that failed have paid for it, so it may read the text about once. A
 text with ONE landmark is the control: the walk has nothing left to do there,
-and a test would read the text a second time. The level is held, never only
+and a test would read the text a second time. Where the walk goes over to its
+forward scan the test may read the text once more than that scan does, and
+never twice more. The level is held, never only
 the growth: a walk without the test is linear too.
 
 TEXT: REQ_WHY and REQ_HANDOFF by hand. The `dominated` rows are the control in
@@ -29,7 +31,8 @@ FEW = 0.02      # blocks a byte: the pre-check answers, the text is not walked
 ONCE = 4.0      # the walk's one verify over the text (2 measured; 12 without the test)
 PART = 1.0      # the walk up to a 32nd of the text read (0.2 to 0.4 measured; 6 and more without the test)
 ALL = 9.0       # every landmark walked: the needed byte is there (6 measured)
-# (pattern, encoding, prefix, unit, suffix, cap in blocks a byte, cap in bytes scanned a byte)
+# (pattern, encoding, prefix, unit, suffix, cap in blocks a byte, cap in bytes scanned a byte
+#  [, bytes `x` ahead of the search's start, for each byte of the text it searches])
 LEVEL = [
     # the landmark walk looks for its own byte alone: one verify reads the text and pays for the test
     (r"(?<=x)q[^;]*;", "byte", b"x", b"q", b"", ONCE, 1.1),
@@ -44,6 +47,13 @@ LEVEL = [
     (r"[a-z]+@xyz", "byte", b"a@ ", b"z", b"", FEW, 1.1),
     # the needed byte once, at the end: one test a call, never one a landmark
     (r"(?<=x)q[^;]*;", "byte", b"", b"q ", b";", ALL, 2.1),
+    # two landmarks, then the forward scan, which is a `memchr` that meets nothing: the test ahead
+    # of it doubles the call, and no more
+    (r"e[a-z]*@[a-z@]*;", "byte", b"e@e@", b"-", b";", FEW, 2.1),
+    # the same after a landmark that paid for the test: it is not asked again
+    (r"e[a-z]*@[a-z@]*;", "byte", b"b" * 1000 + b"@ e@e@", b"-", b";", ONCE, 2.3),
+    # a search that starts late: the 32nd is of the text it searches, not of the subject
+    (r"[a-z]+@x", "byte", b"", b"a@", b"", PART, 1.2, 63),
     # the character walk looks for no byte
     (r"(*UCP)\bx", "utf8", b"", b"a", b"", FEW, 1.1),
 ]
@@ -70,7 +80,7 @@ TEXT = [
     (r"[a-z]+@x$", "byte", "rev-end", "dominated", "none"),
     (r"a[bc]d", "byte", "cover", "dominated", "none"),
 ]
-LEVEL_FLOOR, TEXT_FLOOR = 8, 15
+LEVEL_FLOOR, TEXT_FLOOR = 11, 15
 DRV = r"""
 #include <stdio.h>
 #include <stdlib.h>
@@ -89,17 +99,18 @@ __attribute__((no_sanitize_coverage)) void *memchr(const void *s, int c, size_t 
 }
 int main(int ac, char **av)
 {
-    /* prefix, unit, repeats, suffix */
+    /* prefix, unit, repeats, suffix, bytes ahead of the search's start for each byte of the rest */
     size_t np = strlen(av[1]), nu = strlen(av[2]), k = strtoul(av[3], 0, 10), ns = strlen(av[4]);
-    size_t n = np + nu * k + ns;
-    unsigned char *s = malloc(n + 1);
+    size_t n = np + nu * k + ns, at = n * strtoul(av[5], 0, 10);
+    unsigned char *all = malloc(at + n + 1), *s = all + at;
     ptrdiff_t c[RX_NCAPS + 1][2];
     (void)ac;
+    memset(all, 'x', at);
     memcpy(s, av[1], np);
     for (size_t i = 0; i < k; i++) memcpy(s + np + i * nu, av[2], nu);
     memcpy(s + n - ns, av[4], ns);
     blocks = scanned = 0;
-    int rc = (int)rx_search(s, n, 0, c);
+    int rc = (int)rx_search(all, at + n, at, c);
     unsigned long b = blocks;
     printf("%d %zu %lu %lu\n", rc, n, b, scanned);
     return 0;
@@ -116,8 +127,11 @@ def emit(pcrec, d, pat, enc):
 
 
 def level(a):
-    pcrec, (pat, enc, prefix, unit, suffix, cap, scap) = a
-    name = "level %s (%s, %r)" % (pat, enc, "%s (%s)*%s" % (prefix.decode(), unit.decode(), suffix.decode()))
+    pcrec, (pat, enc, prefix, unit, suffix, cap, scap, *late) = a
+    late = late[0] if late else 0
+    name = "level %s (%s, %r)" % (pat, enc, "%s (%s)*%s" % (
+        prefix.decode() if len(prefix) < 40 else "%d bytes" % len(prefix), unit.decode(), suffix.decode()))
+    name += " from %d times its length" % late if late else ""
     with tempfile.TemporaryDirectory(prefix="needlevel.") as d:
         try:
             emit(pcrec, d, pat, enc)
@@ -127,7 +141,7 @@ def level(a):
             subprocess.run([CC, "-O1", "-w", "-I" + d, d + "/drv.c", d + "/rx.o", "-o", d + "/x"],
                            check=True)
             got = [tuple(map(int, subprocess.run(
-                [d + "/x", prefix, unit, str(N * m // len(unit)), suffix],
+                [d + "/x", prefix, unit, str(N * m // len(unit)), suffix, str(late)],
                 capture_output=True, timeout=120, check=True).stdout.split())) for m in (1, 2, 4)]
         except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as e:
             return False, "%s: %s" % (name, e)

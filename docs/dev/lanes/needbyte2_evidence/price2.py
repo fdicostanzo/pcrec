@@ -123,6 +123,13 @@ def texts(lm, need, u):
             if rng.random() < 0.1: t += raw[len(t):len(t) + rng.randint(1, 2000)].replace(L, b" ")
             else: t += rng.choice(pick) * rng.randint(1, 40)
         T["rand%d" % j, n] = t[:n]
+    for n in KIB + SHORT + (262144,):           # the reach guard: two landmarks touch, then the forward scan (r348 F1)
+        for h in ("a", "e") + (("z",) if u else ()):
+            h = h.encode() + L
+            T["guard-" + h[:1].decode(), n] = (h + h + b"-" * n)[:n - 1] + q
+        if u:                                   # ONE landmark, and it matches (r348 F4)
+            T["one-match-front", n] = (u + pr + b" " * n)[:n]
+            T["one-match-end", n] = (b" " * n)[:max(n - len(u) - 1, 0)] + b" " + u
     return T
 
 

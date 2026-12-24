@@ -137,8 +137,8 @@ scripts, any failing fails the section.
   seeded machine; [dfa-reseed] the re-seed is conditional; [dfa-table] the
   scanned set EQUALS the `start_set` fact and is a PROPER subset of the deny
   arm's `can_begin_match`; [dfa-deny] non-movers byte-identical, movers
-  identical outside the hat, a mover in one of three named cross-row classes
-  (G1's `REQ_WHY`, the hybrid `VM_RESEED`, `DFA_SCAN_EDGE`) re-compiled with
+  identical outside the hat, a mover in one of four named cross-row classes
+  (G1's `REQ_WHY`, the hybrid `VM_RESEED`, `DFA_SCAN` (NOTES.md), `DFA_SCAN_EDGE`) re-compiled with
   those rows denied on both arms, the classes counted; a VM-hat
   mover is left to `vmhat_checks.py`; [dfa-movers] movers == the manifest by
   ID; [dfa-wit] witnesses, including the hybrid re-seed row read over `T`

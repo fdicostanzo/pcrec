@@ -11864,10 +11864,19 @@ static const CandNode cand_nodes[CAND_NNODES] = {
                                          * prices the row below it
                                          * (`req_landmark_admits`), its own
                                          * slot under its own deny */
-                                        [CAND_SLOT_NEXT] = CAND_ON(CAND_ROUTE_DFA) },
+                                        [CAND_SLOT_NEXT] = CAND_ON(CAND_ROUTE_DFA),
+                                        /* [K249] and its K is read off the
+                                         * pre-check's site, whose spans are
+                                         * the body's locator's
+                                         * (`req_walk_set`). No circle: LOCATE
+                                         * reads NEXT only by `landmark-walk`,
+                                         * under that row's own deny, and in
+                                         * that world no LOCATE row reads NEXT */
+                                        [CAND_SLOT_LOCATE] = CAND_ON(CAND_ROUTE_DFA) },
                              .under = { [CAND_SLOT_NEXT] = PCREC_NO_REQ_HANDOFF },
                              .by = { [CAND_SLOT_FIRST] = PCREC_NO_REQ_HANDOFF,
-                                     [CAND_SLOT_NEXT] = PCREC_NO_REQ_HANDOFF },
+                                     [CAND_SLOT_NEXT] = PCREC_NO_REQ_HANDOFF,
+                                     [CAND_SLOT_LOCATE] = PCREC_NO_REQ_HANDOFF },
                              /* [MEMFN] R17-b' the K admission reads the start
                               * set from the same class fact R4 reads */
                              .kask = { [CAND_SLOT_NEXT] = CAND_ON(CAND_ROUTE_DFA) },
@@ -17096,17 +17105,20 @@ static bool req_walk_set(Ctx *cx, ReqSet *set)
  * most the next walk's span, and the guard hands the rest to one forward
  * pass.
  * THE PRE-CHECK, where one is admitted, is a `memchr` for one needed byte from
- * `search_from`, asked at two places, each of which the reading around it
- * pays for:
- *  - ahead of a landmark's search, once a call, when the landmarks that
- *    failed cost more than a 32nd of the text in walked bytes. A walked byte
- *    costs 4 instructions and up, a `memchr` byte about a tenth of one, so the
- *    test costs at most what the walk has cost by then, whatever the text.
+ * `search_from`, asked at one of two places, once a call:
+ *  - ahead of a landmark's search, when the landmarks that failed cost more
+ *    than a 32nd of the text in walked bytes. A walked byte costs 4
+ *    instructions and up, a `memchr` byte about a tenth of one, so the test
+ *    costs at most what the walk has cost by then, whatever the text.
  *    The count is of a failed verify, or of the walk back where that finds no
  *    start; a walk back that is followed by a verify is not counted, and all
  *    of them together read a byte once.
- *  - ahead of the reach guard's forward scan, which reads the rest of the text
- *    or up to a match's end, and the needed byte lies before that end. */
+ *  - ahead of the reach guard's forward scan, unless the count has asked: the
+ *    answer would be the same. The scan reads the rest of the text or up to a
+ *    match's end, and the needed byte lies before that end; where the scan is
+ *    itself a `memchr` that meets nothing, the test doubles the call's cost
+ *    (`e[a-z]*@[a-z@]*;` on `e@e@` followed by a long text without `e`). At
+ *    most one more pass a call. */
 static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
 {
     Job *job = cx->job;
@@ -17222,9 +17234,10 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
                "        // below the walk's start, so one forward scan from there\n");
     pcrec_sb_cmt_close(c);
     if (precheck) {
-        pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) {\n");
-        emit_presence_only(cx, c, "            ");
-        pcrec_sb_puts(c, "            break;\n        }\n");
+        pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) {\n"
+                   "            if (lmwalk_pays != (size_t)-1) {\n");
+        emit_presence_only(cx, c, "                ");
+        pcrec_sb_puts(c, "            }\n            break;\n        }\n");
     } else {
         pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) break;\n");
     }

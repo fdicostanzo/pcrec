@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """charwalk.py REF NEW MOVERS.tsv SCRATCH -- the character walk's pre-check: instructions of a find-all, NEW over
 REF, on 16,000 bytes of a unit that matches (dense), the unit among words, prose, each byte of the needed run
-repeated (F7 of review r344: the run's scan byte dense, no match), and prose without the unit's bytes."""
+repeated (F7 of review r344: the run's scan byte dense, no match), the same with the unit at the end (F2 of review
+r348: the pre-check reads all of the text and then the walk does), and prose without the unit's bytes."""
 import json, os, random, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import price2 as P
@@ -23,6 +24,7 @@ for l in open(movers):
     if (b"foo" in p): u = b"foo\n" if b"$" in p else b"foo "
     T = {"dense": u * (16000 // len(u)), "words": (b"the " + u + b"of it ") * (16000 // (len(u) + 10)), "prose": prose}
     T.update({"%s.." % chr(b): bytes([b]) * 16000 for b in sorted(bs)})
+    T.update({"%s..u" % chr(b): bytes([b]) * 16000 + b" " + u.rstrip(b" ") for b in sorted(bs) if b < 128})
     T["absent"] = bytes(32 if b in bs else b for b in prose)
     fs = []
     for i, t in enumerate(T.values()): fs.append("%s/t%d" % (d, i)); open(fs[-1], "wb").write(t)

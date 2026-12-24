@@ -11,6 +11,6 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(?<=x)q[
 SAB_REACH_EXPECT='REACH-S5363'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) {\n");
-        emit_presence_only(cx, c, "            ");'
-SAB_AFTER='        pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) {\n");   /* SABOTAGE S5363 */'
+SAB_BEFORE='                   "            if (lmwalk_pays != (size_t)-1) {\n");
+        emit_presence_only(cx, c, "                ");'
+SAB_AFTER='                   "            if (lmwalk_pays != (size_t)-1) {\n");   /* SABOTAGE S5363 */'
