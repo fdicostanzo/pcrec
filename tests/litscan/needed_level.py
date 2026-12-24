@@ -5,13 +5,16 @@ NEEDED BYTE STILL AHEAD?" UNLESS THE SEARCH IT RUNS PROVES IT
 
     needed_level.py PCREC      (run by tests/memfn/run_handoff_reach.sh)
 
-LEVEL: one `rx_search` over prefix . unit*k at n, 2n and 4n, a text without
-the needed byte, counted in the BASIC BLOCKS of the emitted C it enters
-(gcc -fsanitize-coverage=trace-pc: a count, no clock and no `perf`, and libc's
-own `memchr` adds nothing). A search that runs the pre-check first answers in a
-few blocks at every length. The landmark walk asks it after its first landmark
-gave no match, so it may read the text once: its cap is blocks a byte. The
-level is held, never only the growth: a walk without the test is linear too.
+LEVEL: one `rx_search` over prefix . unit*k . suffix at n, 2n and 4n, a text
+with no match, held to two counts a byte of text. BLOCKS: the BASIC BLOCKS of
+the emitted C it enters (gcc -fsanitize-coverage=trace-pc: a count, no clock
+and no `perf`). SCANNED: the bytes its `memchr` calls read, by the driver's own
+`memchr`, which stands in for libc's. A search that runs the pre-check first
+answers in a few blocks at every length. The landmark walk asks it once the
+landmarks that failed have paid for it, so it may read the text about once. A
+text with ONE landmark is the control: the walk has nothing left to do there,
+and a test would read the text a second time. The level is held, never only
+the growth: a walk without the test is linear too.
 
 TEXT: REQ_WHY and REQ_HANDOFF by hand. The `dominated` rows are the control in
 the other direction: what the search looks for IS the needed byte."""
@@ -24,21 +27,35 @@ CC = os.environ.get("CC", "gcc")
 N = 4096
 FEW = 0.02      # blocks a byte: the pre-check answers, the text is not walked
 ONCE = 4.0      # the walk's one verify over the text (2 measured; 12 without the test)
-# (pattern, encoding, prefix, unit, search_from, cap in blocks a byte)
+PART = 1.0      # the walk up to a 32nd of the text read (0.2 to 0.4 measured; 6 and more without the test)
+ALL = 9.0       # every landmark walked: the needed byte is there (6 measured)
+# (pattern, encoding, prefix, unit, suffix, cap in blocks a byte, cap in bytes scanned a byte)
 LEVEL = [
-    # the landmark walk looks for its own byte alone
-    (r"(?<=x)q[^;]*;", "byte", b"x", b"q", 0, ONCE),
-    (r"[a-z]+@x", "utf8", b"a", b"a@", 0, FEW),
-    (r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "utf8", b"", b"a@", 0, FEW),
+    # the landmark walk looks for its own byte alone: one verify reads the text, and the reach guard asks
+    (r"(?<=x)q[^;]*;", "byte", b"x", b"q", b"", ONCE, 1.1),
+    # landmarks that fail in the verify, and in the walk back
+    (r"[a-z]+@x", "utf8", b"a", b"a@", b"", PART, 1.2),
+    (r"[a-z]+@x", "byte", b"", b"@", b"", PART, 1.2),
+    (r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "utf8", b"", b"a@", b"", PART, 1.2),
+    # ONE landmark: its own search reads the text, and nothing else does
+    (r"[a-z]+@x", "byte", b"a@ ", b"a", b"", FEW, 1.1),
+    (r"[a-z]+@xyz", "byte", b"a@ ", b"z", b"", FEW, 1.1),
+    # the needed byte once, at the end: one test a call, never one a landmark
+    (r"(?<=x)q[^;]*;", "byte", b"", b"q ", b";", ALL, 2.1),
     # the character walk looks for no byte
-    (r"(*UCP)\bx", "utf8", b"", b"a", 0, FEW),
+    (r"(*UCP)\bx", "utf8", b"", b"a", b"", FEW, 1.1),
 ]
 # (pattern, encoding, DFA_SCAN, REQ_WHY, REQ_HANDOFF)
 TEXT = [
     (r"(?<=x)q[^;]*;", "byte", "landmark-walk", "emitted", "none"),
     (r"[a-z]+@x", "byte", "landmark-walk", "emitted", "none"),
-    (r"a(?:b|c)*d", "byte", "landmark-walk", "dominated", "none"),
+    # the landmark's byte is no reason to leave another needed byte untested
     (r"(?<=a)a*b", "byte", "landmark-walk", "dominated", "none"),
+    (r"[0-9]+-[0-9]+", "byte", "landmark-walk", "dominated", "none"),
+    # a landmark of two bytes proves neither of them
+    (r"(?<=x|;)\w{2}[@;][^;]*;(?<=;)", "byte", "landmark-walk", "emitted", "none"),
+    # a run is needed and no single byte: the walk tests no run
+    (r"(?i)sel(?:ab)*ect", "byte", "landmark-walk", "untestable", "none"),
     (r"(*UCP)\bx", "utf8", "char-step", "emitted", "none"),
     (r"(*UCP)\b\w+@", "utf8", "char-step", "emitted", "none"),
     (r"(*UCP)\bfoo\b", "utf8", "char-step", "emitted", "none"),
@@ -51,28 +68,38 @@ TEXT = [
     (r"[a-z]+@x$", "byte", "rev-end", "dominated", "none"),
     (r"a[bc]d", "byte", "cover", "dominated", "none"),
 ]
-LEVEL_FLOOR, TEXT_FLOOR = 4, 13
+LEVEL_FLOOR, TEXT_FLOOR = 8, 15
 DRV = r"""
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "rx.h"
-static unsigned long blocks;
+static unsigned long blocks, scanned;
 __attribute__((no_sanitize_coverage)) void __sanitizer_cov_trace_pc(void) { blocks++; }
+#undef memchr     /* a macro over the function in newer C libraries */
+__attribute__((no_sanitize_coverage)) void *memchr(const void *s, int c, size_t n)
+{
+    const unsigned char *p = s;
+    size_t i = 0;
+    while (i < n && p[i] != (unsigned char)c) i++;
+    scanned += i < n ? i + 1 : n;
+    return i < n ? (void *)(p + i) : 0;
+}
 int main(int ac, char **av)
 {
-    /* unit, repeats, from; the prefix is stdin's one line */
-    static unsigned char p[64];
-    size_t np = fread(p, 1, sizeof p, stdin), nu = strlen(av[1]), k = strtoul(av[2], 0, 10);
-    unsigned char *s = malloc(np + nu * k + 1);
+    /* prefix, unit, repeats, suffix */
+    size_t np = strlen(av[1]), nu = strlen(av[2]), k = strtoul(av[3], 0, 10), ns = strlen(av[4]);
+    size_t n = np + nu * k + ns;
+    unsigned char *s = malloc(n + 1);
     ptrdiff_t c[RX_NCAPS + 1][2];
     (void)ac;
-    memcpy(s, p, np);
-    for (size_t i = 0; i < k; i++) memcpy(s + np + i * nu, av[1], nu);
-    blocks = 0;
-    int rc = (int)rx_search(s, np + nu * k, strtoul(av[3], 0, 10), c);
+    memcpy(s, av[1], np);
+    for (size_t i = 0; i < k; i++) memcpy(s + np + i * nu, av[2], nu);
+    memcpy(s + n - ns, av[4], ns);
+    blocks = scanned = 0;
+    int rc = (int)rx_search(s, n, 0, c);
     unsigned long b = blocks;
-    printf("%d %zu %lu\n", rc, np + nu * k, b);
+    printf("%d %zu %lu %lu\n", rc, n, b, scanned);
     return 0;
 }
 """
@@ -87,8 +114,8 @@ def emit(pcrec, d, pat, enc):
 
 
 def level(a):
-    pcrec, (pat, enc, prefix, unit, frm, cap) = a
-    name = "level %s (%s, %r from %d)" % (pat, enc, (prefix + unit).decode() + "..", frm)
+    pcrec, (pat, enc, prefix, unit, suffix, cap, scap) = a
+    name = "level %s (%s, %r)" % (pat, enc, "%s (%s)*%s" % (prefix.decode(), unit.decode(), suffix.decode()))
     with tempfile.TemporaryDirectory(prefix="needlevel.") as d:
         try:
             emit(pcrec, d, pat, enc)
@@ -98,13 +125,15 @@ def level(a):
             subprocess.run([CC, "-O1", "-w", "-I" + d, d + "/drv.c", d + "/rx.o", "-o", d + "/x"],
                            check=True)
             got = [tuple(map(int, subprocess.run(
-                [d + "/x", unit.decode(), str(N * m // len(unit)), str(frm)], input=prefix,
+                [d + "/x", prefix, unit, str(N * m // len(unit)), suffix],
                 capture_output=True, timeout=120, check=True).stdout.split())) for m in (1, 2, 4)]
         except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as e:
             return False, "%s: %s" % (name, e)
     # a count of 0 is a build without the instrumentation, never a fast search
-    ok = all(rc == 0 and 0 < b <= cap * n for rc, n, b in got)
-    return ok, "%s: blocks %s, cap %.2f a byte" % (name, [b for _, _, b in got], cap)
+    # and one of 0 bytes scanned is a `memchr` the driver's did not stand in for
+    ok = all(rc == 0 and 0 < b <= cap * n and 0 < c <= scap * n for rc, n, b, c in got)
+    return ok, "%s: blocks %s, cap %.2f a byte; scanned %s, cap %.1f a byte" % (
+        name, [g[2] for g in got], cap, [g[3] for g in got], scap)
 
 
 def text(a):

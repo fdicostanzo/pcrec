@@ -1589,7 +1589,8 @@ static uint8_t site_kind_of(Ctx *cx, SiteKindSite site)
  * removed is empty, so its span is not stated (`-fno-req-byte`,
  * `-fno-req-run`). Read through the facts' NON-pass reads
  * (`pcrec_fact_req_set_stated`, Q-WR-12): nothing in this compile consumes
- * the statement before B3b, so `used` stays today's. The ONE constructor:
+ * the statement before B3b, so `used` stays today's. ON A LANDMARK WALK only
+ * single bytes are stated (`req_walk_set`). The ONE constructor:
  * the define states it, and the trace build's five-pick shadow describes a
  * declined pre-check with it. NULL with *n 0 where nothing is necessary. */
 /* The run is stated whole, positions 0 .. whole_len - 1, so the analysis's
@@ -1613,15 +1614,19 @@ static int req_ctx_width(const LcEntry *e, int cap, uint8_t *ex)
     return w;
 }
 
+static bool req_walk_set(Ctx *cx, ReqSet *set);
+
 static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
 {
-    const ReqSet *set = pcrec_fact_req_set_stated(cx);
+    ReqSet own = *pcrec_fact_req_set_stated(cx);
+    const ReqSet *set = &own;
     const ReqRun *run = pcrec_fact_req_whole_run_stated(cx);
+    const bool stated_run = !req_walk_set(cx, &own) && run->whole_len >= 2;
     const LandCtx *lc = pcrec_fact_landmark_ctx_stated(cx);
     mf_need need = site_kind_of(cx, SKS_PRE) == MF_SK_VM_ATTEMPT ? MF_REQUIRED : MF_OPTIONAL;
     int nm = 0, k = 0;
     for (int b = 0; b < 256; b++) nm += (set->bits[b >> 3] >> (b & 7)) & 1;
-    int np = nm + (run->whole_len >= 2);
+    int np = nm + stated_run;
     *n = (uint16_t)np;
     if (!np) return NULL;
     mf_pred *p = pcrec_memfn_preds(cx, np);
@@ -1638,7 +1643,7 @@ static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
         p[k].nterm = (uint8_t)(w + 1);
         k++;
     }
-    if (run->whole_len >= 2) {
+    if (stated_run) {
         /* the run's context: the span starts at -w, the whole stays inside
          * pcrec's statement bound (the nearest positions kept) */
         int w = req_ctx_width(lc->run, PCREC_WSTMT_POS - run->whole_len, &p[k].ctx_exact);
@@ -1658,7 +1663,7 @@ static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
         p[i].span_class = MF_SPAN_PRESENCE;
         /* one writer per entry (review r65 H): the run's entry (stated
          * last) carries its least offset, signed; every other entry 0 */
-        p[i].omin = run->whole_len >= 2 && i == np - 1 ? (int32_t)pcrec_run_omin(run) : 0;
+        p[i].omin = stated_run && i == np - 1 ? (int32_t)pcrec_run_omin(run) : 0;
     }
     return p;
 }
@@ -1890,7 +1895,7 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
          * stated run is declined the landmark is the head member itself and
          * its K is read from it (`req_landmark_k`), so no fact names it. */
         if (nrun) gate_need = (mf_need)s->pspans[head].need;
-        else if (run < 0 && gate != b)
+        else if (run < 0 && gate != b && cand_front_first(cx))
             pcrec_ctx_fail(cx, 0, "internal error: the memfn kit's presence links lead "
                            "with byte %d where the req_byte fact (the landmark the "
                            "handoff's K is read from) is %d", gate, b);
@@ -12282,7 +12287,7 @@ static const CandRow cand_rows[] = {
       .routes = CAND_ALL_ROUTES, .tok = "handoff", .map = CM_LOWERBOUND,
       .contract = CG_FIXED, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "req-use", 1, "handoff" } },
-      .desc = "a pre-check is emitted (req-admit `emitted` or `set-leads`), the artifact has a DFA scan to move (a DFA body or the VM hybrid's prefilter, not the empty machine), its landmark's maximum byte offset K from the attempt start (the run window where a run shipped, else the one necessary byte) is finite, the prefilter is not count-collapsed, and no VM hybrid with a \\G start family reads its prefilter-window ceiling: the gate's first landmark hit c becomes the scan start max(startpos, c - K), rounded up to a character start under a multibyte encoding; the forward scan's `handoff` prefilter row re-enters it",
+      .desc = "a pre-check is emitted (req-admit `emitted` or `set-leads`), the artifact has a DFA scan to move (a DFA body or the VM hybrid's prefilter, not the empty machine, nor a body that reads no first position: the landmark walk, the character walk, the walk back from the end), its landmark's maximum byte offset K from the attempt start (the run window where a run shipped, else the one necessary byte) is finite, the prefilter is not count-collapsed, and no VM hybrid with a \\G start family reads its prefilter-window ceiling: the gate's first landmark hit c becomes the scan start max(startpos, c - K), rounded up to a character start under a multibyte encoding; the forward scan's `handoff` prefilter row re-enters it",
       .u.use = { REQ_USE_HANDOFF } },
     /* [REQRUN-VM] THE HANDOFF ON THE VM ATTEMPT LOOP with no DFA scan: the
      * same behaviour (one site, one deny), its landmark the WHOLE run. Below
@@ -14216,11 +14221,9 @@ static void cand_path_finish(Ctx *cx, CandPath *p, CandRoute rt, unsigned hand,
 }
 
 /* Does the caller-facing body's front take the scan's first position from
- * FIRST: is FIRST among the entry slots its LOCATE row runs (`needs.front`)?
- * True on the VM route, whose own entry asks it. */
+ * FIRST: is FIRST among the entry slots its LOCATE row runs (`needs.front`)? */
 static bool cand_front_first(Ctx *cx)
 {
-    if (cand_finish_of(cx) == CAND_ROUTE_VM) return true;
     return (cand_locate_of(cx)->needs[cand_locate_route(cx)].front & CN(CAND_SLOT_FIRST)) != 0;
 }
 
@@ -16817,15 +16820,13 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
     if (!f->island || !r->island)
         pcrec_ctx_fail(cx, 0, "internal error: the island walk was emitted on "
                        "a byte machine");
-    /* behind a VM finisher the VM's own entry runs the pre-check */
-    bool entry = cand_finish_of(cx) != CAND_ROUTE_VM;
-    if (entry) pcrec_emit_req_run_blocks(cx, c);
+    pcrec_emit_req_run_blocks(cx, c);
     PCREC_CAND_TRACE_REC("ROUTE", "dfa", "entry", "entry-gate");
     emit_search_head(cx, c, fn, ent);
     pcrec_emit_start_zero(cx, c, "    ", "search_from", "subject",
                           "subject_length", PCREC_START0_SEEK);
     pcrec_sb_puts(c, "    if (search_from > subject_length) return 0;\n");
-    if (entry) emit_presence_only(cx, c, "    ");
+    emit_presence_only(cx, c, "    ");
     IslTabs tf, tr;
     isl_search_tables(cx, fn, &tf, &tr);
     isl_forward(cx, c, &tf, f);
@@ -17060,6 +17061,24 @@ static int lmwalk_proves(Ctx *cx)
     return cand_proven_byte(pcrec_lmwalk(cx)->set);
 }
 
+/* Cuts the necessary set `set` to what a landmark walk's pre-check may test,
+ * single bytes the walk does not look for itself; false, and `set` as it was,
+ * on every other body. A byte costs one `memchr` pass whatever the text holds.
+ * The run's search costs up to 40 instructions a byte where its scan byte is
+ * dense (`[a-z]+@xyz` on `@` and `z` repeated), more than the walk it stands
+ * ahead of, so no trigger in the walk could bound it. A set that holds only
+ * the landmark's byte is left whole: the walk's search proves it
+ * (`dominated`). */
+static bool req_walk_set(Ctx *cx, ReqSet *set)
+{
+    if (!pcrec_artifact_has_dfa_scan(cx) || cand_locate_of(cx)->u.locate.proves != lmwalk_proves)
+        return false;
+    int l = lmwalk_proves(cx), others = 0;
+    for (int b = 0; b < 256; b++) others += b != l && (set->bits[b >> 3] >> (b & 7) & 1);
+    if (l >= 0 && others) set->bits[l >> 3] &= (uint8_t)~(1u << (l & 7));
+    return true;
+}
+
 /* [LANDWALK] THE LANDMARK WALK, the LOCATE row `landmark-walk`'s body on
  * CAND_ROUTE_DFA (docs/dev/lanes/p1dsg3_report.md rev 2 §Mechanism, rev 3
  * SOUND-2). Per hit j of L, ascending (LMHIT, every occurrence): ML walked
@@ -17076,9 +17095,18 @@ static int lmwalk_proves(Ctx *cx)
  * stop at the previous hit (P consumes no byte of L), a verify re-reads at
  * most the next walk's span, and the guard hands the rest to one forward
  * pass.
- * THE PRE-CHECK, where one is admitted, runs ahead of the SECOND hit's search
- * and once a call: a call whose first landmark matches never pays for it, and
- * a text without the needed byte costs one walk and one verify at most. */
+ * THE PRE-CHECK, where one is admitted, is a `memchr` for one needed byte from
+ * `search_from`, asked at two places, each of which the reading around it
+ * pays for:
+ *  - ahead of a landmark's search, once a call, when the landmarks that
+ *    failed cost more than a 32nd of the text in walked bytes. A walked byte
+ *    costs 4 instructions and up, a `memchr` byte about a tenth of one, so the
+ *    test costs at most what the walk has cost by then, whatever the text.
+ *    The count is of a failed verify, or of the walk back where that finds no
+ *    start; a walk back that is followed by a verify is not counted, and all
+ *    of them together read a byte once.
+ *  - ahead of the reach guard's forward scan, which reads the rest of the text
+ *    or up to a match's end, and the needed byte lies before that end. */
 static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
 {
     Job *job = cx->job;
@@ -17163,11 +17191,18 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_puts(c, "    size_t landmark_position = search_from;\n"
                "    size_t lmwalk_reach = search_from;\n"
                "    size_t lmwalk_start;\n");
-    if (precheck) pcrec_sb_puts(c, "    int lmwalk_tested = 0;\n");
+    if (precheck) {
+        pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+        pcrec_sb_puts(c, "    // the bytes read for landmarks that gave no match, and how many\n"
+                   "    // pay for one search for a byte every match needs\n");
+        pcrec_sb_cmt_close(c);
+        pcrec_sb_puts(c, "    size_t lmwalk_read = 0;\n"
+                   "    size_t lmwalk_pays = (subject_length - search_from) / 32;\n");
+    }
     pcrec_sb_puts(c, "    for (;;) {\n");
     if (precheck) {
-        pcrec_sb_puts(c, "        if (landmark_position != search_from && !lmwalk_tested) {\n"
-                   "            lmwalk_tested = 1;\n");
+        pcrec_sb_puts(c, "        if (lmwalk_read > lmwalk_pays) {\n"
+                   "            lmwalk_pays = (size_t)-1;   // once a call\n");
         emit_presence_only(cx, c, "            ");
         pcrec_sb_puts(c, "        }\n");
     }
@@ -17178,15 +17213,22 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
                "            size_t rewind_position = match_end_position;\n");
     emit_reverse_block(c, &ml, dfa_dir_landmark.c.name,
                        "{ landmark_position++; continue; }", NULL);
-    pcrec_sb_puts(c, "            if (match_start_position == (size_t)-1) { landmark_position++; continue; }\n"
+    pcrec_sb_printf(c, "            if (match_start_position == (size_t)-1) { %slandmark_position++; continue; }\n"
                "            lmwalk_start = match_start_position;\n"
-               "        }\n");
+               "        }\n",
+               precheck ? "lmwalk_read += match_end_position - rewind_position; " : "");
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c, "        // the last verify read past this landmark: no match starts\n"
                "        // below the walk's start, so one forward scan from there\n");
     pcrec_sb_cmt_close(c);
-    pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) break;\n"
-               "        {\n"
+    if (precheck) {
+        pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) {\n");
+        emit_presence_only(cx, c, "            ");
+        pcrec_sb_puts(c, "            break;\n        }\n");
+    } else {
+        pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) break;\n");
+    }
+    pcrec_sb_puts(c, "        {\n"
                "            size_t scan_position = lmwalk_start;\n"
                "            size_t last_accept_position = (size_t)-1;\n"
                "            do {\n");
@@ -17194,7 +17236,9 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_puts(c, "            } while (0);\n"
                "            if (last_accept_position != (size_t)-1) {\n");
     emit_search_success(cx, c, "lmwalk_start", "last_accept_position", "                ");
-    pcrec_sb_puts(c, "            }\n"
+    pcrec_sb_puts(c, "            }\n");
+    if (precheck) pcrec_sb_puts(c, "            lmwalk_read += scan_position - lmwalk_start;\n");
+    pcrec_sb_puts(c,
                "            lmwalk_reach = scan_position;\n"
                "        }\n"
                "        landmark_position++;\n"

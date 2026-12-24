@@ -2507,7 +2507,7 @@ is a first-match table naming the position THIS artifact's search reads:
 |---|---|---|
 | 1 | the pre-check renders its run part and that part has a scan position | the scan position of the run decision the part was built from |
 | 2 | else a window-site search's find reads a run member (the `"cover"` window search, the `"run-pinned"` prefilter) | that member, an index into the whole run |
-| 3 | else (a window search whose find reads a position outside the run, as `abcdefg(?=x)`'s `x`; `"rev-end"`, `"one-attempt"`, `"landmark-walk"`, which scan `<PREFIX>_REQ_BYTE`; a run the memfn kit declines on the pre-check; a REQUIRED run the kit verifies at every candidate with no scan position) | no `@`: the value is the hex alone |
+| 3 | else (a window search whose find reads a position outside the run, as `abcdefg(?=x)`'s `x`; `"rev-end"`, `"one-attempt"`, which scan `<PREFIX>_REQ_BYTE`; `"landmark-walk"`, which scans its landmark and tests single bytes only, `tuning.md` §2.54¶1; a run the memfn kit declines on the pre-check; a REQUIRED run the kit verifies at every candidate with no scan position) | no `@`: the value is the hex alone |
 
 <a id="s6-3-7-p7a"></a>[6.3.7¶7a] `<PREFIX>_REQ_BYTE` is pcrec's own pick (¶5), not `bytes[idx]`, so the two
 stamps are not checkable against each other through `@`. A position is a byte SET
@@ -2534,7 +2534,7 @@ not; a closed token set (`tuning.md` §2.29).
 | `"none"` | nothing is necessary: no byte and no run (none found, or `-fno-req-byte`) |
 | `"one-attempt"` | declined: the search route tries ONE start position, so a whole-window pass in front of it only adds work |
 | `"dominated"` | declined: the search the artifact runs, its candidate-start `memchr` (or run-pinned test) or the landmark search of a `"landmark-walk"` scan, already looks for that byte, and the scan's byte or its run test proves the necessary set's pick (`tuning.md` §2.29¶5; under `--memfn=no-lone-byte`, a byte at least as rare is enough), or its scan asks for no pre-check (`<PREFIX>_DFA_SCAN "rev-end"`, `"cover"` or `"empty"`; `tuning.md` §2.29¶5): a `"cover"` window search finds the match or proves there is none, whatever form its jump takes (`memchr`, two streams, a byte walk, a skip table). A necessary byte other than the pick may then be tested nowhere: `z\d*e` needs `e`, scans for `z` and reads this value |
-| `"untestable"` | declined: a run is stated, the memfn kit's run decision declines it on the pre-check, and no necessary-set member leads, so the pre-check would test nothing |
+| `"untestable"` | declined: a run is stated, the memfn kit's run decision declines it on the pre-check, and no necessary-set member leads, so the pre-check would test nothing; or the scan is a `"landmark-walk"`, whose pre-check tests single bytes only, and no single byte is necessary |
 
 <a id="s6-3-7-p9"></a>[6.3.7¶9] `"none"` holds if and only if `<PREFIX>_REQ_BYTE` and `<PREFIX>_REQ_RUN` are
 both `"none"`. Any other value asserts that a byte or run was derived, and only
@@ -2561,7 +2561,9 @@ the value.
 <a id="s6-3-7-p11"></a>[6.3.7¶11] A decimal `K` where the `req-use` table's `handoff` row applies
 (`tuning.md` §2.41): an emitted pre-check (`_REQ_WHY "emitted"`) in a shape
 other than the lone test (`tuning.md` §2.59: `foo\d*,` reads `"none"`), a DFA scan
-in front of the body (a DFA artifact, or a hybrid's prefilter), a finite `K` of either sign,
+in front of the body (a DFA artifact, or a hybrid's prefilter) whose
+`<PREFIX>_DFA_SCAN` is none of `"landmark-walk"`, `"char-step"` and `"rev-end"`
+(those searches take no first position from the pre-check), a finite `K` of either sign,
 a prefilter that is not count-collapsed, and not a hybrid with a `\G` start
 family whose prefilter window is its match ceiling; or where one of its
 attempt-loop rows applies (`tuning.md` §2.41¶8b): a VM artifact with no DFA

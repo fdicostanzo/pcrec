@@ -61,15 +61,15 @@ while IFS='|' read -r enc scan row pat; do
         else bad "[witness] '$pat' ($enc): \"$got\" (walk text $(has_walk "$a" && echo present || echo absent)); expected \"landmark-walk\" ($row)"; fi
         nwalk=$((nwalk + 1))
         # [K249] the walk's search proves its landmark's own byte and nothing
-        # else, so the pre-check is declined only where that byte is the needed
-        # one (tuning.md §2.29); ROW's `admitted/VALUE` states which, by hand.
+        # else, so the pre-check is declined only where no other byte is needed
+        # (tuning.md §2.29); ROW's `admitted/VALUE` states which, by hand.
         # Where it is kept (`(?<=q)@(?:a|b)*z`: its bound is finite, so the handoff
-        # row would take it but for the walk) it stands inside the walk, ahead of the second
-        # landmark's search, and hands no start over.
+        # row would take it but for the walk) it stands inside the walk, behind what the
+        # failed landmarks have cost, and hands no start over.
         want="${row#admitted/}"
         why="$(sed -n 's/^#define RX_REQ_WHY "\(.*\)"$/\1/p' "$a")"
         hand="$(sed -n 's/^#define RX_REQ_HANDOFF "\(.*\)"$/\1/p' "$a")"
-        kept="$(grep -c 'if (landmark_position != search_from && !lmwalk_tested) {' "$a")"
+        kept="$(grep -c 'if (lmwalk_read > lmwalk_pays) {' "$a")"
         if [ "$why" = "$want" ] && [ "$hand" = none ] && [ "$kept" = "$([ "$want" = emitted ] && echo 1 || echo 0)" ]; then
             ok "[presence] '$pat' ($enc): RX_REQ_WHY \"$why\", $kept pre-check in the walk, no handoff"
         else bad "[presence] '$pat' ($enc): RX_REQ_WHY \"$why\", REQ_HANDOFF \"$hand\", $kept pre-check(s) in the walk; expected \"$want\", \"none\""; fi
@@ -88,7 +88,7 @@ while IFS='|' read -r enc scan row pat; do
         else bad "[deny] '$pat' ($enc): the deny moved a declining artifact"; fi
     fi
 done <<'EOF'
-b|landmark-walk|admitted/dominated|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
+b|landmark-walk|admitted/emitted|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
 u|landmark-walk|admitted/emitted|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
 b|landmark-walk|admitted/emitted|[a-z]+@x
 b|landmark-walk|admitted/emitted|a+b
