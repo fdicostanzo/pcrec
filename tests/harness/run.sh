@@ -3008,7 +3008,7 @@ for file in "${files[@]}"; do
             else
                 cur_route="$route_spec"
             fi
-        elif [[ "$line" =~ ^perr([[:space:]]+([0-9]+))?[[:space:]]*$ ]]; then
+        elif [[ "$line" =~ ^perr[[:space:]]*$ ]]; then
             # [DD-13b.W1.1] THE `have_block` GUARD, generalised. Six of the
             # directive arms above already carried it and the CASE arms did
             # not, so a case line with no open block was silently DROPPED
@@ -3023,10 +3023,7 @@ for file in "${files[@]}"; do
                 record_fail_class unknown-token-in-scope "$file" "$lineno" "'perr' line before any pattern block"
             else
                 cur_is_perr=1
-                cur_perr_at="${BASH_REMATCH[2]}"
             fi
-        elif [[ "$line" =~ ^perr[[:space:]] ]]; then
-            record_fail_class value-shape "$file" "$lineno" "'perr' wants nothing or a non-negative integer: $line"
         elif [[ "$line" =~ ^m[[:space:]]+\"(.*)\"[[:space:]]+([0-9]+)[[:space:]]+([0-9]+)[[:space:]]*$ ]]; then
             # [DD-13b.W1.1] the `have_block` guard (see the `perr` arm
             # above for why the case arms lacked it and what it makes loud).
@@ -3573,6 +3570,17 @@ for file in "${files[@]}"; do
         elif [[ "$line" =~ ^ext([[:space:]]|$) ]]; then
             record_fail_class value-shape "$file" "$lineno" \
                 "'ext' wants a consumer name — a letter or '_' then letters, digits, '_', '-' or '.'"
+        elif [[ "$line" =~ ^perr[[:space:]]+([0-9]+)[[:space:]]*$ ]]; then
+            # `perr N` (rxt_format.md §1.5¶6): a bare `perr` that also pins
+            # the refusal's pattern offset.
+            if [ "$have_block" != "1" ]; then
+                record_fail_class unknown-token-in-scope "$file" "$lineno" "'perr' line before any pattern block"
+            else
+                cur_is_perr=1
+                cur_perr_at="${BASH_REMATCH[1]}"
+            fi
+        elif [[ "$line" =~ ^perr[[:space:]] ]]; then
+            record_fail_class value-shape "$file" "$lineno" "'perr' wants nothing or a non-negative integer: $line"
         elif [[ "$line" =~ ^callout[[:space:]]+([0-9]+)[[:space:]]+([a-z]+(,[a-z]+)*)[[:space:]]*$ ]]; then
             # [INLINE-C] 1b `callout N ATTRS`: numbered callout N's
             # attributes, passed to pcrec as `--callout N:ATTRS`. The value's

@@ -727,7 +727,7 @@ def parse_rxt(path):
         elif re.fullmatch(r'perr([ \t]+[0-9]+)?[ \t]*', line):
             # `perr N`: N is pcrec's own offset, carried for the dump only
             results.append((lineno, 'perr', line[4:].strip()))
-        elif first == 'perr':
+        elif re.match(r'perr[ \t]', line):
             _fail(path, lineno, 'value-shape',
                   f"'perr' wants nothing or a non-negative integer: {line!r}")
         elif line.startswith('flags '):

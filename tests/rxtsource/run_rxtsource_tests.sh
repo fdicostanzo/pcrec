@@ -2150,7 +2150,11 @@ END_MARK='# --- END PINNED ARM REGION ---'
 # OUTSIDE the region, appended after the `ext` arms just ahead of the
 # catch-all, so no existing line reaches a different arm. Previous:
 # 278f4590... ([UCP] U1).
-ARM_PIN='e0fce035835dd90fc9a3232f2b022471bc0413d54fd032d8c8f280058f191a10'
+# [VLB-PERR-PIN] (lane lbcount, 2026-12-23) re-pin, [VAR] M10's shape again:
+# the region gained `cur_perr_at=""` at the `pattern` opener's reset block.
+# The `perr N` arms sit OUTSIDE it, ahead of the `callout` arms, so no
+# existing line reaches a different arm. Previous: e0fce035... ([INLINE-C] 1b).
+ARM_PIN='469911613aabf4825f141370ff7dde50286811d3754e10a5bff5926fae1d3f1b'
 
 region="$WORKDIR/armregion.txt"
 awk -v b="$BEGIN_MARK" -v e="$END_MARK" '
