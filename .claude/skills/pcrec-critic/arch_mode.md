@@ -71,3 +71,6 @@ Runs after the requirements are stable and BEFORE the design step; the design ro
 - **AR-23** Inputs refused today that the note UNLOCKS run on the forced-open build against libpcre2: a before/after comparison skips them (a wrong answer on the character-stepped form was hidden that way).
 - **AR-24** "These patterns stay" is a claim: compile the staying population with the feature in and compare bytes.
 - **AR-25** Read a two-compiler comparison in BOTH directions against the oracle: it checks today's compiler as well (it found K243).
+- **AR-26** Read every filter in a cost script (a floor, a skip, a cap) and re-run with it removed: the texts it drops can hold the largest loss (r332 G4: 3.00 became 254).
+- **AR-27** An oracle script sets a known bug apart only by its witness, never by the artifact's shape, and its texts include the pattern's own matches (r332 G1).
+- **AR-28** A gate that says "no pattern goes from X to Y" is run near every limit and under every public forcing option, on patterns made for it; a corpus count of 0 is no evidence (r332 G2).

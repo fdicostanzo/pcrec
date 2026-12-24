@@ -1,0 +1,23 @@
+diff -ru NEW/src/core/compile.c coord/V/src/core/compile.c
+--- NEW/src/core/compile.c	2026-12-23 23:04:39.777252342 -0500
++++ coord/V/src/core/compile.c	2026-12-23 23:16:31.250227803 -0500
+@@ -3380,7 +3380,7 @@
+                                 .comp_assembled = cx.comp_assembled };
+             const FitRung *rung = fit_walk(&fs, labels);
+             if (cx.caret_moved && !caret_deny && !caret_env("CARET_FIT", '0') &&
+-                (rung->act == FIT_SEL1_COLLAPSE || rung->act == FIT_SEL1_DROP || rung->act == FIT_DECLINE_DFA)) {
++                (rung->act == FIT_SEL1_COLLAPSE || rung->act == FIT_SEL1_DROP || rung->act == FIT_DECLINE_DFA || rung->act == FIT_DECLINE_PRODUCT || rung->act == FIT_DROP_PREFILTER || rung->act == FIT_REFUSE)) {
+                 caret_deny = true;
+                 defo.flags = caret_flags; xdeny = caret_xdeny; size_drop_rung = SDR_NONE; fit_nseq = 0; fit_fired = 0;   /* the rung starts the ladder again */
+                 if (caret_env("CARET_TRACE", '1')) fprintf(stderr, "CARETRUNG %s\n", rung->name);
+diff -ru NEW/src/opt/select_engine.c coord/V/src/opt/select_engine.c
+--- NEW/src/opt/select_engine.c	2026-12-23 23:04:39.832484898 -0500
++++ coord/V/src/opt/select_engine.c	2026-12-23 23:16:31.249326954 -0500
+@@ -605,6 +605,7 @@
+ bool caret_attempt(Ctx *cx, const Ast *a)
+ {
+     if (!bot_outside_looks(a)) return false;
++    if (!caret_env("V_ONE", '0') && pcrec_emit_one_attempt(cx)) return true;
+     if (caret_env("CARET_ROW", '0') || cx->caret_deny || caret_g(a)) return true;
+     if (caret_env("CARET_HOST", '1')) return false;
+     if (caret_env("CARET_ALL", '1')) return false;
