@@ -164,7 +164,7 @@ Repro: `pcrec-analyze --name x --retrieved 2026-12-23 TEXT > d/x.rxt`, then `pcr
 
 Reached from `pcrec_compile` with a file in `analysis_dirs`: 1 of 2,768 failed allocations. The substitution-template compiler has the same arena. Class: K7's rule (never `abort()` on the caller's process) on the half K99 did not cover: the text buffer has a sticky failed state now, the arena has none, and an arena's caller cannot go on with a NULL. **Fix shape (class level):** an error channel for a detached arena (a landing of its own, or a small compile context for these two paths); needs a design.
 
-## K225 — OPEN (found by lane oldchecks, 2026-12-23; confirmed by main; no plan row: a bug, D203) — FALSE DETECTION: the sabotage matrix's `codegen` arm is red on every plant tree, so 96 rows read DETECTED whatever they plant
+## K225 — FIXED 2026-12-23 (lane armbase, S5181; found by lane oldchecks, 2026-12-23; confirmed by main; no plan row: a bug, D203) — FALSE DETECTION: the sabotage matrix's `codegen` arm is red on every plant tree, so 96 rows read DETECTED whatever they plant
 
 Repro: `git archive main | tar -x -C D`, then `python3 -I scripts/m6read_check_sab_anchors.py` in D: exit 1 on a clean tree; exit 0 in the checkout. A plant tree is such an archive, `test-codegen` runs this script, and the arm counts its FAIL. SINCE 6d804513b (2026-11-24): `tree_files` calls `git ls-files` itself. A `make test` from a release archive has the same red.
 
@@ -175,6 +175,8 @@ Rows: 96 name `codegen`; those that also name another arm may still be caught th
 **Class (two halves).** (1) A check that lists the tree with its own `git ls-files`: the house rule is one lister, tests/lib/list_files.sh and list_files.py, and the grep in its header names the sites. (2) An arm scored on an absolute failure count, with no control that the clean tree passes it: K171, fixed for the `harness` arm only; every other arm but `encoding` is still scored so.
 
 **Fix shape (class level).** The script takes the shared lister. The matrix scores no arm as a detection unless the clean tree, unpacked the same way, passes that arm (`clean_baseline`, lane oldchecks, is the one home). Then all 96 rows run again and each row found blind gets a witness or a true verdict.
+
+**FIXED 2026-12-23 (lane armbase, S5181).** SINCE 961277e98 (2026-08-26): [SABANCHOR] asks whether each row's anchor is in the tree, and a plant removes its own row's anchor, so the codegen arm was red for every plant. The missing `.git` (6d804513b, 2026-11-24) was a second cause. FIX, both halves of the class: the script and its siblings list through the shared lister; the matrix counts an arm's red only where the clean tree passes that arm; and the codegen suite's checks of the sabotage table itself do not run in a plant tree. The inert plant ran once on every arm: codegen was the only one red because of a plant; `simdguarded` and `n2sample` were red on the clean tree. S5181 keeps it standing for `codegen`.
 
 ## K224 — FIXED 2026-12-23 (lane revend, S5151, S5152, S5153; review r311; found by the spec-first author andd27, 2026-12-23; no plan row: a bug, D203) — CRASH in generated code, default options: a counted run that ends dead steps from the dead state
 
