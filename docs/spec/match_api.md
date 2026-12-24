@@ -2179,7 +2179,7 @@ are the whole set:
 <!-- value-set: RX_DFA_PREFILTER -->
 | value | mechanism |
 |---|---|
-| `"none"` | no candidate-start filter: the start state accepts (`start_acc` — no skip is sound; the largest cause, e.g. `a*`, `.*`, `\bx*`), every position is a candidate, or the artifact provably matches nothing; or the scan is `"cover"` (¶2), whose window search is itself the candidate mechanism and the whole search, so no filter runs in front of it (and `_DFA_PREFILTER_OFFSETS` is `"none"`) |
+| `"none"` | no candidate-start filter: the start state accepts (`start_acc` — no candidate filter is sound; the largest cause, e.g. `a*`, `.*`, `\bx*`), every position is a candidate, or the artifact provably matches nothing; or the scan is `"cover"` (¶2), whose window search is itself the candidate mechanism and the whole search, so no filter runs in front of it (and `_DFA_PREFILTER_OFFSETS` is `"none"`) |
 | `"memchr"` | one candidate byte value at offset 0; a search for that one byte replaces the steps. The value names pcrec's row, not the search's form: the kit renders the search (`registry.md` §6¶8a, `fd-d1`) |
 | `"byte-class"` | several at offset 0; a 256-entry `<prefix>_can_begin_match` bitmap walk |
 | `"memchr-bounded"` | the `memchr` row's one-byte search under a `$`/`\Z`/`\z` view or a word context: bounded at `n - 1` and without the early `return 0` |
@@ -2449,7 +2449,8 @@ says a give-up may become the answer.
 
 <a id="s6-3-7-p3"></a>[6.3.7¶3] A string with a `"none"` member: `0` is a legal window (a `\z` pattern of
 maximum width 0 may begin only at the end). The value is the bound both
-search entries clamp to, from the same compile-time field as the clamp.
+search entries clamp to, from the same compile-time field as the clamp; a
+compound part that is one attempt answers from it instead (`tuning.md` [2.26¶4b]).
 `"none"` is reported by a pattern that is not end-anchored, one of unbounded
 width, one containing `\G`, one under a multi-byte encoding, and any build
 under the end-window denial (`tuning.md` §2.26). A non-`"none"` artifact does
@@ -3630,7 +3631,12 @@ and reads at most one byte of `s`.
   a leading NEGATIVE assertion that answer differs from both of PCRE2's UTF
   modes in the succeeding direction — `(?<!.)` at offset 1 of the four bytes
   `CE B1 CE B2` reports `(1,1)` — because a truncated leading character has no
-  path and a negative assertion succeeds where its body has none.
+  path and a negative assertion succeeds where its body has none. No reported
+  match begins before that position. The character-stepped scan
+  (`_DFA_SCAN "char-step"`, §6.3.4) reads what remains of the cut character
+  from the caller's position on as stray bytes, not as that character: `\b\w*\b` under `-e utf8 --ucp` over
+  `c3 a9 61` from 1 reports `(2,3)`. Every other form reads the character
+  whole when it looks back at it.
 - <a id="s9-2-p8"></a>[9.2¶8] **Neither arm ROUNDS a caller's `startpos > 0`.** A caller handed an answer
   for a position it did not ask about could not tell it from an answer for the
   one it did.
@@ -3746,9 +3752,9 @@ allowed exception to exact matching semantics).
 
 <a id="s9-5-p1"></a>[9.5¶1] **Every position the ENGINE generates is a character start of the encoding**,
 unconditionally and under every setting of the guard: an unanchored search's
-candidate match starts, a failed attempt's retry, and a search's first attempt
-at offset 0 (§9.3). A reported match span never begins inside a character, on
-any subject. The guard axis governs only where a CALLER may point an entry.
+candidate match starts (one it steps to and one it jumps to alike), a failed
+attempt's retry, and a search's first attempt at offset 0 (§9.3). A reported match span never begins inside a character, on
+any subject, but where `\K` sets the start: it reports the place the path crossed it, as PCRE2 does (`a\K` over `61 a9` is `(1,1)`). The guard axis governs only where a CALLER may point an entry.
 
 - <a id="s9-5-p2"></a>[9.5¶2] **No empty match at a stray continuation byte.** libpcre2 under
   `PCRE2_MATCH_INVALID_UTF` treats the offset of a stray continuation byte as

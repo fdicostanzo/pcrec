@@ -27,9 +27,10 @@ is a rule here, never a list of patterns:
    differs is asked once more with no handoff on either side. That excuses one
    direction only, the one NONE explains (utf8 hands over, byte does not), and
    only for lines some byte artifact emits.
-2. THE START GATE (K50, `pcrec_startgate_needed`). A pattern that can match
-   empty needs a gate under utf8 that keeps a match off a continuation byte.
-   Acceptance then depends on the next byte, so the utf8 machine has one more
+2. THE START GATE (K50). A pattern that can match empty carries the offset-0
+   rule under utf8; one that can match empty before a non-ASCII byte
+   (`pcrec_startgate_node_needed`, K237) also carries a gate in the machine
+   that keeps a match off a continuation byte. Acceptance then depends on the next byte, so the utf8 machine has one more
    byte class, and the table forms that follow from it (an end view, accept by
    class, no stop row). Admitted only where the utf8 artifact carries the
    offset-0 rule and the byte one does not, libpcre2 says the pattern can match
@@ -631,21 +632,16 @@ def check_pattern(pat):
 
 
 DEFINE_RE = re.compile(r'^#define RX_\w+ ')
-# A COMPILER FAULT THIS CHECK FOUND (docs/dev/lanes/k50fix_report.md): under the
-# start gate `$|a` loses the memchr skip that `\z|a` keeps. The gate does not
-# need that: two states are kept apart by a next byte the `$` view never meets.
-# Exempt BY NAME and for exactly these stamps; the caller fails when a named
-# pattern no longer shows them, so the exemption goes with the fault.
-GATE_LOSES_MEMCHR = ['$|a', '$|\\n']
-MEMCHR_LOST = sorted('#define RX_%s "%s"' % kv for kv in (
-    ('DFA_PREFILTER', 'memchr-bounded'), ('DFA_PREFILTER', 'none'), ('MEMFN_LIBC', 'memchr'), ('MEMFN_LIBC', 'none')))
 DENY_TAG = "\x01deny:"      # compiled under -fno-long-lookaround-dfa
 # What no corpus pattern reaches: the backward decoder, and the byte rows of the
 # retried lookbehind under the denial. The seam floor names a row that loses its
 # last pattern; its witness goes here. So do class ranges with an escaped end,
-# which hold an `s` or a `k` (widens_under_utf8).
+# which hold an `s` or a `k` (widens_under_utf8). `$|a` and `$|\n` are the
+# only patterns that go red when the gate node is built on bare nullability
+# (K237, S5282), so they do not depend on staying in the corpus.
 WITNESSES = [r'(*UCP)\b\w+\b', r'(?i)[A-\x5a]q', r'(?i)[\x72-t]q',
-             DENY_TAG + '(?<=a{1,2}|b)x', DENY_TAG + '(?<!a{1,2}|b)x']
+             DENY_TAG + '(?<=a{1,2}|b)x', DENY_TAG + '(?<!a{1,2}|b)x',
+             r'$|a', r'$|\n']
 
 
 def is_compound(text):
@@ -667,7 +663,7 @@ def main():
 def report(recs):
     n = dict.fromkeys(('PATTERNS', 'BYTEONLY', 'COMPOUND', 'STRICT', 'WIDENS', 'WIDENS_DIFFER',
                        'RATED', 'UNRATED', 'NOHANDOFF', 'GATE_DATA', 'GATE_FORM', 'FAULT',
-                       'STRICT_BAD', 'GATE_BAD', 'NO_ORACLE', 'MEMCHR_LOST'), 0)
+                       'STRICT_BAD', 'GATE_BAD', 'NO_ORACLE'), 0)
     print('ORACLE=%d' % (PCRE2 is not None))
     vocab, uvocab, seen, counts, finds = set(), set(), {'byte': set(), 'utf8': set()}, {}, []
     for r in recs:
@@ -704,9 +700,6 @@ def report(recs):
                 continue
             if r['empty'] is None:
                 n['NO_ORACLE'] += 1
-            if r['pat'] in GATE_LOSES_MEMCHR and p['stamps'] == MEMCHR_LOST:
-                n['MEMCHR_LOST'] += 1
-                p['stamps'] = []
             why = [(alien, 'no byte artifact emits: '),
                    ([ln for ln in p['lost'] if ln not in uvocab], 'no utf8 artifact emits: '),
                    (p['off'], "a number that is not the machine's moved: "),
@@ -720,7 +713,6 @@ def report(recs):
     for k, v in n.items():
         print('%s=%d' % (k, v))
     print('VOCAB=%d' % len(vocab))
-    print('MEMCHR_NAMED=%d' % len(GATE_LOSES_MEMCHR))
     # the derived floor: every (backend, row) reached on its own side, a row
     # recognised by a symbol no other row of its backend defines
     reached = 0

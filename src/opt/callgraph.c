@@ -482,12 +482,18 @@ static void cg_opaque_top(CgLoop *l, int i)
  * (`(a(?1){0})`) out of the condensation, so the saturation shortcut stays
  * exact: every cycle left passes through a count of at least 1. Recursion
  * is per spine ELEMENT, bounded by paren nesting (K20). */
+/* A name's member list, shared by its references: one NODE of the followed
+ * column's graph, so that n rows that refer to a name of m groups take n + m
+ * edges and not n * m (K223). */
+typedef struct { const int *refs; int nrefs, row; } CgList;
 typedef struct {
     Ctx  *cx;
-    int  *v;            /* the group numbers met, in order */
+    int  *v;            /* the nodes met, in order: a group number, or
+                         * -1 - i for list i */
     int   n, cap;
-    PcrecKeyMap lists;  /* a shared member list -> 1 + the last row that has it */
-    int   row;          /* the row whose edges are being read */
+    PcrecKeyMap lists;  /* a shared member list -> 1 + its index in `list` */
+    CgList *list;
+    int   nlist, listcap;
 } CgW;
 
 /* Appends group `g` to `w`, growing in the arena. */
@@ -503,6 +509,23 @@ static void cg_w_push(CgW *w, int g)
     w->v[w->n++] = g;
 }
 
+/* The index of the member list `refs[0..n)` in `w`, adding it when new. */
+static int cg_w_list(CgW *w, const int *refs, int n)
+{
+    void **c = pcrec_keymap_at(&w->cx->arena, &w->lists, (uintptr_t)refs);
+    if (*c) return (int)(uintptr_t)*c - 1;
+    if (w->nlist == w->listcap) {
+        int nc = w->listcap ? 2 * w->listcap : 8;
+        CgList *nv = pcrec_arena_alloc(&w->cx->arena, (size_t)nc * sizeof *nv);
+        if (w->nlist) memcpy(nv, w->list, (size_t)w->nlist * sizeof *nv);
+        w->list = nv;
+        w->listcap = nc;
+    }
+    w->list[w->nlist] = (CgList){ refs, n, -1 };
+    *c = (void *)((uintptr_t)w->nlist + 1);
+    return w->nlist++;
+}
+
 /* Collects into `w` every edge on the width path of `a` (the block above). */
 static void cg_wedges(const Ast *a, CgW *w)
 {
@@ -513,14 +536,10 @@ static void cg_wedges(const Ast *a, CgW *w)
         case A_CTX: case A_GSTART: case A_KRESET:
             switch (pcrec_ast_row(a).reads) {
             case KREADS_REFS:
-                if (a->u.bref.nrefs > 1) {   /* a name's references share its list */
-                    void **c = pcrec_keymap_at(&w->cx->arena, &w->lists,
-                                               (uintptr_t)a->u.bref.refs);
-                    void *const here = (void *)((uintptr_t)w->row + 1);
-                    if (*c == here) break;
-                    *c = here;
-                }
-                for (int i = 0; i < a->u.bref.nrefs; i++) cg_w_push(w, a->u.bref.refs[i]);
+                if (a->u.bref.nrefs > 1)     /* a name's references share its list */
+                    cg_w_push(w, -1 - cg_w_list(w, a->u.bref.refs, a->u.bref.nrefs));
+                else if (a->u.bref.nrefs == 1)
+                    cg_w_push(w, a->u.bref.refs[0]);
                 break;
             case KREADS_TARGET:
                 cg_w_push(w, a->u.call.target);
@@ -570,7 +589,7 @@ static void cg_src(void *ud, const Ast *a)
 /* The followed column's state. */
 typedef struct {
     PcrecGroupTab *tab;
-    const int     *grp;     /* row -> group number */
+    const int     *grp;     /* row -> group number; negative for a list's row */
     const Ast     *root;    /* the tree, group 0's region */
 } CgFollow;
 
@@ -589,6 +608,7 @@ static bool cg_follow_eval(CgLoop *l, int r)
     CgFollow *f = l->ud;
     PcrecGroupTab *t = f->tab;
     const int g = f->grp[r];
+    if (g < 0) return false;    /* a list has no value of its own */
     const Ast *b = cg_row_body(f, g);
     t->lo[g] = pcrec_lbw_lo(b, t);
     t->hi[g] = pcrec_lbw_hi(b, t);
@@ -604,10 +624,21 @@ static void cg_follow_top(CgLoop *l, int r)
     CgFollow *f = l->ud;
     PcrecGroupTab *t = f->tab;
     const int g = f->grp[r];
+    if (g < 0) return;
     t->lo[g] = PCREC_MINW_MAX;
     t->hi[g] = PCREC_W_UNBOUNDED;
     t->hs[g] = PCREC_W_UNBOUNDED;
     t->settled[g] = 1;
+}
+
+/* The row of node `h` (a group number, or a list's negative marker), queued
+ * in `node` when first met; -1 for a group out of range. */
+static int cg_follow_row(CgW *w, CgW *node, int *rid, int ncap, int h)
+{
+    if (h > ncap) return -1;
+    int *row = h < 0 ? &w->list[-1 - h].row : &rid[h];
+    if (*row < 0) { *row = node->n; cg_w_push(node, h); }
+    return *row;
 }
 
 /* THE FOLLOWED COLUMN (§6.2.1): the rows are the closure of the width-path
@@ -620,49 +651,50 @@ static void cg_follow(Ctx *cx, PcrecGroupTab *tab, Ast *root)
     const int ncap = tab->ncap;
     const size_t gz = (size_t)ncap + 1;
     int *rid = pcrec_arena_alloc(&cx->arena, gz * sizeof *rid);
-    int *grp = pcrec_arena_alloc(&cx->arena, gz * sizeof *grp);
     for (int g = 0; g <= ncap; g++) rid[g] = -1;
 
-    CgW src = { .cx = cx };
-    { CgSrc s = { &src }; pcrec_ast_visit(root, cg_src, &s); }
+    CgW ed = { .cx = cx };
+    { CgSrc s = { &ed }; pcrec_ast_visit(root, cg_src, &s); }
 
-    int nrow = 0;
+    /* Row -> node, and each row's first edge; both grow with the rows. */
+    CgW node = { .cx = cx }, eoff = { .cx = cx };
     /* Queue the sources' targets. */
-    for (int k = 0; k < src.n; k++) {
-        const int g = src.v[k];
-        if (g < 0 || g > ncap) continue;
-        if (rid[g] < 0) { rid[g] = nrow; grp[nrow++] = g; }
-    }
+    for (int k = 0; k < ed.n; k++) cg_follow_row(&ed, &node, rid, ncap, ed.v[k]);
+    ed.n = 0;
     /* The worklist: row r's edges are read when r is popped; `eoff` is
      * filled in pop order, which is row order (FIFO). */
-    int *eoff = pcrec_arena_alloc(&cx->arena, (gz + 1) * sizeof *eoff);
-    CgW ed = { .cx = cx };
-    for (int r = 0; r < nrow; r++) {
-        const int g = grp[r];
+    for (int r = 0; r < node.n; r++) {
+        const int g = node.v[r];
         if (g > 0 && !tab->root[g])
             pcrec_ctx_fail(cx, 0, "internal error: a lookbehind's length reaches "
                             "group %d, which has no region in the final tree", g);
-        eoff[r] = ed.n;
+        cg_w_push(&eoff, ed.n);
         const int from = ed.n;
-        ed.row = r;
-        cg_wedges(g == 0 ? root : tab->root[g], &ed);
+        if (g >= 0)
+            cg_wedges(g == 0 ? root : tab->root[g], &ed);
+        else
+            for (int i = 0; i < ed.list[-1 - g].nrefs; i++)
+                cg_w_push(&ed, ed.list[-1 - g].refs[i]);
         for (int k = from; k < ed.n; k++) {
-            const int h = ed.v[k];
-            if (h < 0 || h > ncap) { ed.v[k] = r; continue; }   /* unreachable */
-            if (rid[h] < 0) { rid[h] = nrow; grp[nrow++] = h; }
-            ed.v[k] = rid[h];
+            const int h = cg_follow_row(&ed, &node, rid, ncap, ed.v[k]);
+            ed.v[k] = h < 0 ? r : h;                           /* unreachable */
         }
     }
-    eoff[nrow] = ed.n;
+    const int nrow = node.n;
+    const int *grp = node.v;
+    cg_w_push(&eoff, ed.n);
     if (nrow) pcrec_walk_trace("lbedges", nrow, ed.n);
-    for (int r = 0; r < nrow; r++) tab->row[grp[r]] = 1;
+    for (int r = 0; r < nrow; r++)
+        if (grp[r] >= 0) tab->row[grp[r]] = 1;
 
     CgFollow f = { tab, grp, root };
-    CgLoop l = { .cx = cx, .nrow = nrow, .eoff = eoff, .edst = ed.v,
+    CgLoop l = { .cx = cx, .nrow = nrow, .eoff = eoff.v, .edst = ed.v,
                  .saturate = true, .eval = cg_follow_eval, .top = cg_follow_top,
                  .what = "lookbehind-width", .ud = &f };
     cg_condense(&l);
     cg_loop(&l);
+    if (tab->bref_memo->probes)
+        pcrec_walk_trace("lbreads", nrow, tab->bref_memo->probes);
 }
 
 /* ---- [DD-14 wave G] SPLICE ELIGIBILITY (design §6.3) ---------------------
@@ -1129,6 +1161,9 @@ void pcrec_callgraph_build(Ctx *cx, Ast *root)
     memset(tab, 0, sizeof *tab);
     tab->ncap    = ncap;
     tab->root    = groot;
+    tab->arena   = &cx->arena;
+    tab->bref_memo = pcrec_arena_alloc(&cx->arena, sizeof *tab->bref_memo);
+    memset(tab->bref_memo, 0, sizeof *tab->bref_memo);
     tab->row     = pcrec_arena_alloc(&cx->arena, gz);
     tab->settled = pcrec_arena_alloc(&cx->arena, gz);
     memset(tab->row, 0, gz);

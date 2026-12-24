@@ -7937,7 +7937,7 @@ bool pcrec_has_bref(const Ast *a);
  * a third trailed write per traverse — and an unmarked one emits exactly the
  * two writes it always did. `mark` has `ncap + 1` entries and the caller
  * zeroes it. src/opt/atomic.c. */
-void pcrec_bref_mark(const Ast *a, bool *mark, int nmark);
+void pcrec_bref_mark(Arena *ar, const Ast *a, bool *mark, int nmark);
 
 /* [DD-14] Does this tree carry a SUBROUTINE CALL? `pcrec_has_bref`'s sibling,
  * in the same file and for the same reason (subroutines_design.md §4.3).
@@ -9073,11 +9073,13 @@ RxtReach *pcrec_rxt_reach_fragments(RxtSource *src, pcrec_error *err);
  * declaration order. */
 const RxtReachEdge *pcrec_rxt_reach_unpinned(const RxtReach *g,
                                              const char *real);
+/* Every file's chain of lines in `g`, found by one search, in `a`. */
+const struct RxtChains *pcrec_rxt_reach_chains(Arena *a, const RxtReach *g);
 /* A chain of lines from the root to `real` into `path` (at most `max`
  * edges), root first: the first chain holding an unpinned line when one
  * exists (the one a build refuses), else the first chain. Returns its
- * length; 0 for the root itself. The search's scratch is `a`'s, given back. */
-size_t pcrec_rxt_reach_chain(Arena *a, const RxtReach *g, const char *real,
+ * length; 0 for the root itself. */
+size_t pcrec_rxt_reach_chain(const struct RxtChains *ch, const char *real,
                              const RxtReachEdge **path, size_t max);
 /* The fragment `real` that `g`'s `include` lines reach, or NULL. */
 const RxtSource *pcrec_rxt_frag_by_real(const RxtReach *g, const char *real);
@@ -9231,10 +9233,10 @@ int pcrec_rxt_source_resolve(RxtSource *src,
  * `.c`, which is why it is filed here and not with its two callers. */
 
 /* [K50-NULLGATE] IS A BOUNDARY GATE ON ENGINE-INVENTED START POSITIONS NEEDED
- * FOR THIS PATTERN AT ALL? ONE derivation, read by the three consumers that
- * would otherwise each decide it (`pcrec_nfa_wrap_unanchored`'s gate node,
- * `src/ir/dfa.c`'s `startcls`, and `src/gen/emit_dfa.c`'s ENG_ATTEMPT
- * `continue`).
+ * FOR THIS PATTERN AT ALL? ONE derivation, read by the consumers that decide
+ * which positions are ATTEMPTED (`src/gen/emit_dfa.c`'s offset-0 rule and
+ * ENG_ATTEMPT `continue`). The unanchored machine's gate node asks the
+ * narrower `pcrec_startgate_node_needed` below ([K237]).
  *
  * THE ARGUMENT, and it is a proof rather than a heuristic. A reported match
  * that CONSUMES a byte begins on a byte the encoding admits as a character
@@ -9277,13 +9279,28 @@ static inline bool pcrec_startgate_needed(Ctx *cx)
     return pcrec_fact_nullable(cx);
 }
 
+/* [K237] DOES THE UNANCHORED MACHINE NEED THE GATE NODE (N_CSTART)? A
+ * narrower question than the one above: the node only ever refuses a match
+ * that consumes nothing at a position whose next byte no character starts
+ * with, and a pattern whose every empty path holds only before an ASCII byte
+ * or at the end (`$|a`) has no such match. Without the node the machine does
+ * not split its start state on the next byte, so its start prefilter
+ * survives. The offset-0 rule and ENG_ATTEMPT's skip keep
+ * `pcrec_startgate_needed`: they also decide which positions are ATTEMPTED,
+ * which a give-up can observe. */
+static inline bool pcrec_startgate_node_needed(Ctx *cx)
+{
+    return pcrec_fact_nullable_before_high(cx);
+}
+
 /* [K50] The caller-startpos boundary guard, emitted by src/gen/emit_dfa.c and
  * called from BOTH emitters — one derivation, four call sites. Emits nothing
  * under an encoding that restricts no position, and nothing under
  * `-fno-startpos-guard`. See the function's own comment. */
 /* [OPT-ENDWIN] Raises `posvar` to `lenvar - end_window` where the
  * analysis proved every match must begin there or later; emits nothing where
- * it declined. ONE text for both engines' search entries — src/gen/emit_dfa.c
+ * it declined. Under a one-attempt request it answers NOMATCH there instead
+ * of raising. ONE text for both engines' search entries — src/gen/emit_dfa.c
  * carries the underflow guard's argument and the soundness sentence. */
 void pcrec_emit_end_window_clamp(Ctx *cx, StrBuf *c, const char *indent,
                                  const char *posvar, const char *lenvar);
@@ -9682,8 +9699,8 @@ static inline unsigned pcrec_look_erased(const PcrecLookRow *row,
 int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd);
 
 /* [CHECKERS] U2e the wrap's GATE, an input (checkers.md §3.1): COMPILE is
- * the artifact's, decided by the compile's own nullability
- * (`pcrec_startgate_needed`) and self-checked against the NFA it wraps;
+ * the artifact's, decided by the compile's own
+ * `pcrec_startgate_node_needed` and self-checked against the NFA it wraps;
  * NONE builds no character-boundary gate and checks nothing, the checker
  * build's, whose suffix machine is stepped only at the character boundaries
  * of valid input (a body's encoding cannot begin mid-character). */
@@ -10272,6 +10289,7 @@ long long pcrec_minw(const Ast *a);                  /* src/opt/mrl.c */
  * NULLABLE (safe) until `pcrec_callgraph_build` publishes it; since K69 it
  * agrees with `pcrec_minw(a) == 0` on every kind. */
 bool pcrec_nullable(const Ast *a);                   /* src/opt/mrl.c */
+bool pcrec_nullable_before_high(const Ast *a);       /* src/opt/mrl.c [K237] */
 
 /* [REVW.U L5-R2] / [PATFACTS] step 3.6 (R3, lane pf36) — THE SHARED
  * SATURATING-ARITHMETIC PRIMITIVE, DECLARED SO tests/core/sat_arith_check.c
@@ -10379,6 +10397,10 @@ struct PcrecGroupTab {
     unsigned char *row;     /* followed-column membership */
     unsigned char *settled; /* followed values final */
     long long   *lo, *hi, *hs;   /* the followed column, characters */
+    /* What a backreference by a name of several groups reads, per member list
+     * and column, once the members are final (src/opt/mrl.c `wm_bref`, K223). */
+    PcrecKeyMap *bref_memo;
+    Arena       *arena;
 };
 
 /* [VLOOKBEHIND] stage 2 THE LOOKBEHIND ENTRIES: a branch's least length

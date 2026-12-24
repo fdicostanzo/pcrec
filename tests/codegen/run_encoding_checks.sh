@@ -336,7 +336,7 @@ else
     sed -n 's/^EXCISED /    EXCISED /p' "$HL"
     hl_bad=0
     # floors: a population that collapsed certifies nothing (K35). Measured
-    # 2026-12-23: 4988 4381 607 4988 905 115 264 69 7870 16.
+    # 2026-12-23: 4988 4381 607 4988 905 115 193 65 7870 16.
     while read -r k floor; do
         v="$(hl "$k")"
         [ "${v:-0}" -ge "$floor" ] && continue
@@ -366,9 +366,6 @@ FLOORS
     elif [ "$(hl NO_ORACLE)" != 0 ]; then
         bad "DD12a(i) $(hl NO_ORACLE) start-gate pair(s) whose pattern libpcre2 refuses: nothing says it can match empty"; hl_bad=1
     fi
-    if [ "$(hl MEMCHR_LOST)" != "$(hl MEMCHR_NAMED)" ]; then
-        bad "DD12a(i) $(hl MEMCHR_LOST) of the $(hl MEMCHR_NAMED) patterns exempt by name (GATE_LOSES_MEMCHR) lose their memchr skip under utf8: if the compiler fault is fixed, delete the exemption"; hl_bad=1
-    fi
     while IFS='|' read -r k tag what; do
         v="$(hl "$k")"
         [ "${v:-missing}" = 0 ] && continue
@@ -380,7 +377,7 @@ STRICT_BAD|strict|pair(s) differ outside the encoding-owned regions at equal byt
 GATE_BAD|gate|start-gate pair(s) differ by more than the gated machine's tables and their forms
 FAULT|fault|pattern(s) whose encoding-owned text disagrees with its stamp or its seam row
 BARS
-    [ "$hl_bad" -eq 0 ] && ok "DD12a(i) no encoding decision in the hot loop: every shipped artifact agrees with the other encoding's compile at equal byte rates, over $(hl STRICT) patterns, but for the start gate's machine on $(( $(hl GATE_DATA) + $(hl GATE_FORM) )) pairs and the lost memchr skip of $(hl MEMCHR_LOST) named patterns; $(hl WIDENS) patterns with a wider alphabet and $(hl COMPOUND) compounds are NOT compared"
+    [ "$hl_bad" -eq 0 ] && ok "DD12a(i) no encoding decision in the hot loop: every shipped artifact agrees with the other encoding's compile at equal byte rates, over $(hl STRICT) patterns, but for the start gate's machine on $(( $(hl GATE_DATA) + $(hl GATE_FORM) )) pairs; $(hl WIDENS) patterns with a wider alphabet and $(hl COMPOUND) compounds are NOT compared"
 fi
 
 # ---------------------------------------------------------------------------

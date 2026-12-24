@@ -467,22 +467,84 @@ static int load_rows(const KsAlloc *a, const KsTsvSection *s, KsMeasSet *set,
     return 0;
 }
 
+/* A name and where it stood, for the two sorted indexes below (a set's cards
+ * and cells grow with the file, and each is asked for once per row or cell:
+ * K223). The quantity is NULL for a cell, whose id is the whole name. */
+typedef struct { const char *a, *b; size_t i; } NameAt;
+
+static int name_at_cmp(const void *x, const void *y)
+{
+    const NameAt *p = x, *q = y;
+    int r = strcmp(p->a, q->a);
+    if (!r && p->b) r = strcmp(p->b, q->b);
+    return r ? r : (p->i < q->i ? -1 : p->i > q->i);
+}
+
+/* `s` against the `n` bytes at `p`, as strcmp orders the two. */
+static int cmp_span(const char *s, const char *p, size_t n)
+{
+    int r = strncmp(s, p, n);
+    return r ? r : (s[n] != 0);
+}
+
+/* Is `q`'s name before (< 0), at (0) or after (> 0) `a[0..na)` and, when `b`
+ * is not NULL, `b[0..nb)`? */
+static int name_at_span(const NameAt *q, const char *a, size_t na,
+                        const char *b, size_t nb)
+{
+    int r = cmp_span(q->a, a, na);
+    return r || !b ? r : cmp_span(q->b, b, nb);
+}
+
+/* The first of `v[0..n)` not before that name, or `n`. */
+static size_t name_lower(const NameAt *v, size_t n, const char *a, size_t na,
+                         const char *b, size_t nb)
+{
+    size_t lo = 0, hi = n;
+    while (lo < hi) {
+        size_t mid = (lo + hi) / 2;
+        if (name_at_span(&v[mid], a, na, b, nb) < 0) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+/* The cards sorted by (owner, quantity), or the cells by id. */
+static const NameAt *card_index(const KsAlloc *a, const KsMeasSet *set)
+{
+    size_t n = set->cards.nrows;
+    NameAt *v = a->alloc(a->ctx, (n + 1) * sizeof *v);
+    for (size_t i = 0; i < n; i++) {
+        const char *const *c = set->cards.cells + i * KS_MEAS_NCARD;
+        v[i] = (NameAt){ c[0], c[1], i };
+    }
+    qsort(v, n, sizeof *v, name_at_cmp);
+    return v;
+}
+
+static const NameAt *cell_index(const KsAlloc *a, const KsMeasSet *set)
+{
+    size_t n = set->cells.nrows, w = pcrec_ks_meas_cell_w(set);
+    NameAt *v = a->alloc(a->ctx, (n + 1) * sizeof *v);
+    for (size_t i = 0; i < n; i++)
+        v[i] = (NameAt){ set->cells.cells[i * w], NULL, i };
+    qsort(v, n, sizeof *v, name_at_cmp);
+    return v;
+}
+
 /* The card for `owner.quantity`, or NULL; two cards for one quantity
  * refuse (a set is one method version). */
-static const char *const *card_of(const KsMeasSet *set, const char *k, size_t olen,
-                                  size_t qlen, bool *twice)
+static const char *const *card_of(const KsMeasSet *set, const NameAt *cards,
+                                  const char *k, size_t olen, size_t qlen,
+                                  bool *twice)
 {
-    const char *const *hit = NULL;
+    size_t n = set->cards.nrows;
+    const char *q = k + olen + 1;
+    size_t at = name_lower(cards, n, k, olen, q, qlen);
     *twice = false;
-    for (size_t i = 0; i < set->cards.nrows; i++) {
-        const char *const *c = set->cards.cells + i * KS_MEAS_NCARD;
-        if (strlen(c[0]) == olen && !memcmp(c[0], k, olen) &&
-            strlen(c[1]) == qlen && !memcmp(c[1], k + olen + 1, qlen)) {
-            if (hit) *twice = true;
-            hit = c;
-        }
-    }
-    return hit;
+    if (at == n || name_at_span(&cards[at], k, olen, q, qlen)) return NULL;
+    *twice = at + 1 < n && !name_at_span(&cards[at + 1], k, olen, q, qlen);
+    return set->cards.cells + cards[at].i * KS_MEAS_NCARD;
 }
 
 static bool is_row_key(const KsMeasSet *set, const char *k)
@@ -497,27 +559,30 @@ static bool is_row_key(const KsMeasSet *set, const char *k)
     return false;
 }
 
-static bool is_cell_id(const KsMeasSet *set, const char *id, size_t n)
+static bool is_cell_id(const KsMeasSet *set, const NameAt *cells,
+                       const char *id, size_t n)
 {
-    size_t w = pcrec_ks_meas_cell_w(set);
-    for (size_t i = 0; i < set->cells.nrows; i++) {
-        const char *c = set->cells.cells[i * w];
-        if (strlen(c) == n && !memcmp(c, id, n)) return true;
-    }
-    return false;
+    size_t nc = set->cells.nrows;
+    size_t at = name_lower(cells, nc, id, n, NULL, 0);
+    return at < nc && !name_at_span(&cells[at], id, n, NULL, 0);
 }
 
 /* The cells table's rules: each id once, and a noise format's `events` is
  * `-` or a non-negative integer in its one spelling, at most INT64_MAX. */
-static int check_cells(const KsMeasSet *set, const char *where, KsErr *err)
+static int check_cells(const KsAlloc *a, const KsMeasSet *set,
+                       const NameAt *cells, const char *where, KsErr *err)
 {
-    size_t w = pcrec_ks_meas_cell_w(set);
-    for (size_t i = 0; i < set->cells.nrows; i++) {
+    size_t w = pcrec_ks_meas_cell_w(set), n = set->cells.nrows;
+    /* again[i]: a later cell has cell i's id. */
+    bool *again = a->alloc(a->ctx, n + 1);
+    memset(again, 0, n + 1);
+    for (size_t k = 0; k + 1 < n; k++)
+        if (!strcmp(cells[k].a, cells[k + 1].a)) again[cells[k].i] = true;
+    for (size_t i = 0; i < n; i++) {
         const char *const *c = set->cells.cells + i * w;
         int64_t e;
-        for (size_t j = i + 1; j < set->cells.nrows; j++)
-            if (!strcmp(c[0], set->cells.cells[j * w]))
-                return mfail(err, where, "cell id '%s' appears twice", c[0]);
+        if (again[i])
+            return mfail(err, where, "cell id '%s' appears twice", c[0]);
         if (fmt_of(set)->noise && strcmp(c[KS_MC_events], "-") &&
             (!dec_i64(c[KS_MC_events], &e) || e < 0))
             return mfail(err, where, "cell '%s': events '%s' is neither '-' nor a "
@@ -539,6 +604,7 @@ static int check_rows(const KsAlloc *a, const KsMeasSet *set, const char *where,
         if (!in_list(meas_owners, NELEM(meas_owners), c[0]))
             return mfail(err, where, "card %s.%s: owner '%s' (kit, pcrec)", c[0], c[1], c[0]);
     }
+    const NameAt *cards = card_index(a, set), *cells = cell_index(a, set);
     for (size_t i = 0; i < set->nrows; i++) {
         const KsMeasRow *r = &set->rows[i];
         const char *k = r->col[KS_MR_key], *d = r->col[KS_MR_derivation];
@@ -560,7 +626,7 @@ static int check_rows(const KsAlloc *a, const KsMeasSet *set, const char *where,
             if (!in_list(meas_owners, NELEM(meas_owners), o))
                 return mfail(err, where, "key '%s': owner '%s' (kit, pcrec)", k, o);
         }
-        card = card_of(set, k, olen, qlen, &twice);
+        card = card_of(set, cards, k, olen, qlen, &twice);
         if (!card)
             return mfail(err, where, "key '%s' has no card for %.*s", k, (int)(olen + 1 + qlen), k);
         if (twice)
@@ -588,7 +654,7 @@ static int check_rows(const KsAlloc *a, const KsMeasSet *set, const char *where,
                     size_t n = e ? (size_t)(e - p) : strlen(p);
                     char *one = a->alloc(a->ctx, n + 1);
                     memcpy(one, p, n);
-                    if (!is_row_key(set, one) && !is_cell_id(set, p, n))
+                    if (!is_row_key(set, one) && !is_cell_id(set, cells, p, n))
                         return mfail(err, where, "key '%s': input '%s' is neither a "
                                      "row of this set nor a cell", k, one);
                     p += n + (e ? 1 : 0);
@@ -606,7 +672,7 @@ static int check_rows(const KsAlloc *a, const KsMeasSet *set, const char *where,
         (uint64_t)declared != set->nrows)
         return mfail(err, where, "header rows %s, but the rows section has %zu",
                      set->hdr[KS_MH_ROWS], set->nrows);
-    if (check_cells(set, where, err)) return -1;
+    if (check_cells(a, set, cells, where, err)) return -1;
     if (set->composite != (set->members.nrows > 0) ||
         set->composite != (*set->hdr[KS_MH_MEMBERS] != 0))
         return mfail(err, where, "composite %u with %zu member rows and members '%s' "
