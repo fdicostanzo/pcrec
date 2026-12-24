@@ -4842,3 +4842,4 @@ never edited afterwards.
 - `vmreachfix_report.md` — review r310 of K219 fixed: the order the call graph is asked in (a largest callee last), the inlined calls' blocks walk only what they reach, ten counted shapes (S5171-S5180; S5130 deleted).
 - `oldcrash_report.md` — K99, K184, K180: a listing out of memory returns NULL, a kept iterator compiles and answers, `--emit-ir` follows the shipped engine; two new bugs described (S5156-S5160).
 - `oldcrashfix_report.md` — the fixes of review r312 on K99/K184/K180: K227 closed at the parse entry, three failure carriers and the command line under the injector, the entry-answer check reads every group (S5191-S5194).
+- `stampabi_report.md` — K36, K209, K233, one abi event (118): the region exit tests before it reads, a ceiling of 0 means none, the table stamp is held to the tables written (S5256-S5260).
