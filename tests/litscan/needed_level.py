@@ -37,6 +37,8 @@ LEVEL = [
     (r"\bab(?:cab)*d", "byte", b"", b"a", 1, FEW),
     # the first attempt runs ahead of the scan
     (r"(?m)^a[^\n]*\n", "byte", b"", b"a", 0, FEW),
+    # ... and only an attempt at position 0 can run on
+    (r"(?m)^(?:a|\Ab[^\n]*)\n", "byte", b"", b"b", 0, FEW),
     # the character walk looks for no byte
     (r"(*UCP)\bx", "utf8", b"", b"a", 0, FEW),
 ]
@@ -56,7 +58,7 @@ TEXT = [
     (r"[a-z]+@x$", "byte", "rev-end", "dominated", "none"),
     (r"a[bc]d", "byte", "cover", "dominated", "none"),
 ]
-LEVEL_FLOOR, TEXT_FLOOR = 9, 13
+LEVEL_FLOOR, TEXT_FLOOR = 10, 13
 DRV = r"""
 #include <stdio.h>
 #include <stdlib.h>
