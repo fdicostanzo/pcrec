@@ -45,6 +45,12 @@
 # (BUILD-FAILED) from then until this re-aim. `v.` -> `v->`; intent unchanged.
 # RE-AIMED 2026-10-30 (lane vmrec, [VMREC] (a): the VM body as typed records):
 # the region return is VK_RETURN's renderer (vm_r_return), the one place a return is printed; the same shared-macro spelling there (FILE2, the macro's definition, unchanged). Same detector, same arm.
+# RE-AIMED 2026-12-23 (lane stampabi, K36): the return block's own frame test
+# is gone from the source (the region exit's one test precedes the restores).
+# Same plant, same detector, same arms.
+# NOTE 2026-12-23 (review r322 F8): the fixtures named above with non-recursive
+# calls ((a)(?1), (a)(b)(c)(?1)(?2)(?3)) are spliced now and emit no return. The
+# rows of DD-14-RECURSION rule 1 with two or three LINKED groups reach the plant.
 SAB_ID="S168-return-through-macro"
 SAB_FILE="src/gen/vm_stmt.c"
 SAB_SUITES="codegen recursion"
@@ -54,11 +60,10 @@ SAB_COUNT=1
 SAB_BEFORE='    pcrec_sb_printf(sb->b,
         "    {\n"
         "        const size_t %s_call_frame = run->call_top;\n"
-        "        if (%s_call_frame >= run->resume_cap) return %s_R_INTERNAL;\n"
         "        run->call_top = run->resume_stack[%s_call_frame].call_top;\n"
         "        goto *run->resume_stack[%s_call_frame].call_ret;\n"
         "    }\n",
-        sb->p, sb->p, sb->up, sb->p, sb->p);'
+        sb->p, sb->p, sb->p);'
 SAB_AFTER='    /* SABOTAGE S168: one shared macro instead of one inline return */
     pcrec_sb_printf(sb->b, "    %s_RETURN;\n", sb->up);'
 SAB_FILE2="src/gen/emit_vm.c"

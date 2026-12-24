@@ -389,9 +389,9 @@ static void emit_cand_axis(StrBuf *sb, const char *axis)
 /* [REG-SV] `table`'s TWO COMPOSITE ROWS. `RX_DFA_TABLE`'s real value set is
  * FOUR strings (`docs/spec/match_api.md` §6.3, the 2026-08-26 THIRD-machine
  * paragraph), not the two `pcrec_dfa_axis_table_cands()` reports above:
- * `dfa_table_name()` (src/gen/emit_dfa.c) answers `"none"` when the artifact
- * has no scan to have a table at all (a proven-empty engine, or ENG_ATTEMPT's
- * label-indexed dispatch, which has no transition table of this shape),
+ * `dfa_table_name()` (src/gen/emit_dfa.c) answers `"none"` when the scan has
+ * no numeric transition table (a proven-empty engine, ENG_ATTEMPT's
+ * label-indexed dispatch, or a cover scan with no anchored machine),
  * `"mixed"` when the forward and reverse (and, since [ENG-ABS], the anchored)
  * machines took DIFFERENT per-machine representations, and only otherwise
  * the shared representation name — which is exactly `emit_dfa_list_axis`'s
@@ -407,7 +407,7 @@ static void emit_table_composite_rows(StrBuf *sb)
 {
     axis_row(sb, "table", 3, "none", "predicate",
              "RX_DFA_TABLE", "none", "", "", "", "", "",
-             "the artifact has no DFA scan-table at all: a proven-empty engine (dfa_engine_is_empty), or the ENG_ATTEMPT label-dispatch engine, which is asked first (src/gen/CLAUDE.md's [DD-13c] #5)");
+             "the scan has no numeric transition table: a proven-empty engine (dfa_engine_is_empty), the ENG_ATTEMPT label-dispatch engine, which is asked first (src/gen/CLAUDE.md's [DD-13c] #5), or a cover scan with no anchored machine");
     axis_row(sb, "table", 4, "mixed", "predicate",
              "RX_DFA_TABLE", "mixed", "", "", "", "", "",
              "the artifact's own machines took DIFFERENT per-machine table representations (dfa_table_name(): forward vs. reverse, and since [ENG-ABS] the anchored machine, disagree) — a per-artifact composition, never a single machine's own selection");

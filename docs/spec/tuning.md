@@ -332,7 +332,7 @@
 
 <a id="s2-13-p2"></a>[2.13¶2] **The bound is not this flag.** The pre-multiplied form is declined per machine, at generation time, when the machine's `states * classes` exceeds 65,535 or an emitted seed cell would be negative: a cell must fit 16 bits and stay distinguishable from the dead sentinel. It is a correctness condition, not a budget, and declining it never refuses a pattern. The forward, reverse and anchored machines decide separately, which is why `"mixed"` exists.
 
-<a id="s2-13-p3"></a>[2.13¶3] **The stamp** is `<PREFIX>_DFA_TABLE` (§3), on every artifact that contains a DFA scan: `"premultiplied"`, `"indexed"`, `"mixed"` (the machines disagree) or `"none"` (no numeric table: an `attempt` or `empty` scan).
+<a id="s2-13-p3"></a>[2.13¶3] **The stamp** is `<PREFIX>_DFA_TABLE` (§3), on every artifact that contains a DFA scan: `"premultiplied"`, `"indexed"`, `"mixed"` (the machines disagree) or `"none"` (no numeric table: an `attempt` or `empty` scan, or a `cover` scan with no anchored machine). A `char-step` scan is `"indexed"` under either setting of this axis.
 
 <a id="s2-13-p4"></a>[2.13¶4] **pcrec may set this axis itself on a size-cap refusal.** The size-cap ladder's `drop-premul` rung (`limits.md` §8.4; `--list-axes` axis `fallback`) denies this axis for a DFA-engine artifact's retry, tried after §2.15's `drop-anchored` rung when that one did not clear the cap. The retry stamps `<PREFIX>_ENGINE_SEL "size-cap-retry"` and `<PREFIX>_DFA_TABLE` off `"premultiplied"`, and a non-fatal stderr note names the drop and points at `--max-emit-bytes` / `--max-emit-code-bytes`. A VM hybrid's prefilter table has no such rung.
 

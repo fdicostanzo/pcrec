@@ -320,6 +320,27 @@ else
     bad "[M4.5b] could not build the bounded-repeat stamp cases"
 fi
 
+# [K209] 0 MEANS "NO CEILING" AND NOTHING ELSE. An artifact with a limit
+# stamps at least 1: where one byte costs more than the capacity holds (three
+# nested {1,1000}: about 3,000 trail entries a byte), and where the need is
+# fixed and over the capacity, with no per-byte cost to divide by. The second
+# column is a subject the artifact really gives up on, so the limit is there.
+k209() {   # k209 <name> <pattern> <subject> <options...>
+    local name="$1" pat="$2" subj="$3" c out; shift 3
+    if ! build "$name" "$pat" "$@"; then bad "[K209] could not build '$pat'"; return; fi
+    c="$(info_field "$name" subject_ceiling)"
+    out="$(gen_run "$name" "$WORKDIR/$name/t" "$subj")"
+    if [ "$c" = "1" ] && [ "$out" = "err_frames" ]; then
+        ok "[K209] '$pat' gives up on a subject of ${#subj} bytes and stamps subject_ceiling 1, not 0 (\"no ceiling\")"
+    else
+        bad "[K209] '$pat': subject_ceiling=$c, answer '$out' on ${#subj} bytes; expected 1 and err_frames"
+    fi
+}
+k209 k209nest '(?:(?:(?:(a)|b){1,1000}){1,1000}){1,1000}' "$(printf 'a%.0s' $(seq 1 5000))"
+# One array under a byte and the other over it: the smaller one is the limit.
+k209 k209onearm '(?:(?:(((((((((a)))))))))|(b)){1,300}){1,20}c' "$(printf 'a%.0s' $(seq 1 6000))c"
+k209 k209fixed '(a|ab)(c|cd)(e|ef)(g|gh)x' acegx --backtrack-frames=2
+
 # The stamped ceiling must be a REAL floor on behaviour, not a decoration:
 # a subject comfortably under it must not hit the frame bound.
 # `--harness=no-revdet` for the reason its siblings above carry: the artifact whose

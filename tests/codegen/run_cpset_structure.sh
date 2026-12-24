@@ -1166,6 +1166,9 @@ fi
 # `(?<=foo)bar` EMITTED_BYTES 34269 -> 34368: +99 bytes, exactly the pre-check's stated context
 # check (kit PC1); under `--memfn=no-pres-ctx` the artifact is 99 bytes shorter, as before. The
 # other rows are unmoved (unit 4's make test went red here). Diff read, not bumped.
+# RE-RECORDED 2026-12-23, lane stampabi (K36/K209/K233, abi 117 -> 118): all twelve EMITTED_BYTES
+# rows, -10 (rx_info's comment on subject_ceiling, "unset/not applicable" -> "no ceiling"), and
+# -14 on `(a(?1)?b)`, whose region-exit test also moved out one indent level. Diff read, not bumped.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then

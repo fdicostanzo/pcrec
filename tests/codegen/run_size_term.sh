@@ -709,6 +709,34 @@ else
     bad "natural capacity-floor population is $natcap — a real pattern now reaches the floor; record the acceptance change, do not widen this pin"
 fi
 
+# --- 7c. [K209] a rung whose ceiling is under one byte declares 1, not "none" -
+# (review r322 F1). At K=1 these two declare 1, below the default K's ceiling, so
+# the floor drops the rung: the larger pattern is refused and names the factor
+# that compiles, its smaller sibling keeps the default factor. A rung declaring 0
+# read as "no limit" would be taken instead.
+K209B='(?:(?:a{1,3}+b?c?[d-f]?[g-j]{0,2}[k-m]{0,3}n?o?p?[qrs]?){4000}x?){1,500}z'
+K209S='(?:(?:a{1,3}+b?){4000}x?){1,500}z'
+if pcrec_run "$PCREC" -p rx --features all -o "$WORK/k209.c" --pattern "$K209B" 2>"$WORK/k209.err"; then
+    bad "[K209] the large witness compiles by default (K=$(stamp UNROLL_K "$WORK/k209.c")): the rung under one byte was taken"
+elif grep -q 'too large.*try --unroll=4' "$WORK/k209.err"; then
+    ok "[K209] the large witness is refused and names --unroll=4"
+else
+    bad "[K209] the large witness is refused by other text: $(head -c 200 "$WORK/k209.err")"
+fi
+if pcrec_run "$PCREC" -p rx --features all --unroll=4 -o "$WORK/k209.c" --pattern "$K209B" 2>"$WORK/k209.err"; then
+    ok "[K209] the large witness compiles at --unroll=4"
+else
+    bad "[K209] the large witness does not compile at --unroll=4: $(head -c 200 "$WORK/k209.err")"
+fi
+if pcrec_run "$PCREC" -p rx --features all -o "$WORK/k209.c" --pattern "$K209S" 2>"$WORK/k209.err"; then
+    k209="$(stamp UNROLL_K "$WORK/k209.c")/$(stamp UNROLL_K_WHY "$WORK/k209.c" | tr -d '"')/$(grep -oE '\.subject_ceiling = [0-9]+' "$WORK/k209.c" | grep -oE '[0-9]+$')"
+    [ "$k209" = "8/capacity-declined/6" ] \
+        && ok "[K209] the smaller sibling keeps the default K and its ceiling ($k209)" \
+        || bad "[K209] the smaller sibling ships K/why/ceiling $k209, expected 8/capacity-declined/6"
+else
+    bad "[K209] the smaller sibling does not compile: $(head -c 200 "$WORK/k209.err")"
+fi
+
 # --- 8. a RAISE must never make a build fail that would have succeeded ------
 # `limits.md` §8's promise, and it was briefly false (r42 critic-sem S1): the
 # size stop is `3 x cap` in uint64, and any --max-emit-bytes above

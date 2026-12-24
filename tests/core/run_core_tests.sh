@@ -735,8 +735,9 @@ fi
 # pcrec-harness against pcrec, compared one program with itself). Hash: the
 # sha256 (16 hex digits) of a.c + a.h, the abi NUMBER normalized (its four
 # spellings); pinned at abi 116 (normalized, so they held across 116 -> 117: the
-# deny restores the pre-unit-4 bytes), and every emitted-scaffolding change moves
-# them: an abi event re-pins them (D94; readers found by grep for this note).
+# deny restores the pre-unit-4 bytes); re-pinned at 118 (lane stampabi: the
+# rx_info comment on subject_ceiling is the one line that moved). Every
+# emitted-scaffolding change moves them: an abi event re-pins them (D94; readers found by grep for this note).
 # The tip's DEFAULT of the same patterns differs (the product), so the pins
 # discriminate.
 twin_hash() { # twin_hash DIR ARGS...: the normalized hash of $PUB ARGS -o DIR/a.c, or rcN
@@ -756,10 +757,10 @@ while read -r tflag tpat twant; do
     if [ "$tgot" = "$twant" ]; then twin_ok=$((twin_ok + 1))
     else bad "twin pin: $tflag $tpat hashes $tgot, pinned $twant (the pre-flip default's bytes, b95e667b9; an abi event re-pins)"; fi
 done <<'TWIN_PINS'
--fno-long-lookaround-dfa (?<=ab)c 8cc089f9ebba3b85
--fno-long-lookaround-dfa (?<=a|bc)c 0cf3b8827f7a7d08
--fprefilter (?<=ab)c 8cc089f9ebba3b85
--fprefilter (?<=a|bc)c 0cf3b8827f7a7d08
+-fno-long-lookaround-dfa (?<=ab)c bf19d8d98b019cff
+-fno-long-lookaround-dfa (?<=a|bc)c 12e17a8242c20526
+-fprefilter (?<=ab)c bf19d8d98b019cff
+-fprefilter (?<=a|bc)c 12e17a8242c20526
 TWIN_PINS
 [ "$twin_ok" -eq 4 ] && ok "twin pins: the deny and -fprefilter compile (?<=ab)c and (?<=a|bc)c to the pre-flip default's bytes (4 hashes from b95e667b9, abi-normalized)"
 
