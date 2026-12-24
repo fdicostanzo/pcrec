@@ -8,11 +8,14 @@
 #ifndef SM_K
 #define SM_K 12
 #endif
+#ifndef SM_W
+#define SM_W 8          /* states remembered at one position: scans that stand in different states there each keep theirs */
+#endif
 #define SM_GAP 64
 #define SM_NONE ((size_t)-1)
 typedef struct { size_t pos, acc, land; unsigned st; } SmF;
 typedef struct { size_t pos, min; unsigned st; } SmR;
-typedef struct { int nf, nr; size_t end, s0, s1; SmF f[SM_K]; SmR r[SM_K]; } ScanMem;
+typedef struct { int nf, nr; size_t end, s0, s1; SmF f[SM_K * SM_W]; SmR r[SM_K]; } ScanMem;
 #ifndef SM_USER
 ScanMem sm_mem;
 #else
@@ -30,18 +33,25 @@ static inline size_t sm_next(size_t at) { for (int i = 0; i < sm_mem.nf; i++) if
 #define SM_FWD_OPEN(from, n) SM_FWD_VARS; SM_FWD_AT(from, n)
 #define SM_ARM() if (!sm_armed) { sm_armed = 1; sm_np = sm_h = 0; sm_gap = SM_GAP; }
 #define SM_FWD_STOP(n) scan_stop = sm_min(n, sm_base + sm_gap); if (sm_h < sm_mem.nf) scan_stop = sm_min(scan_stop, sm_mem.f[sm_h].pos)
-/* at scan_stop <= scan_position < n; `break`s the scan when an earlier scan's future is this one's */
+/* at scan_stop <= scan_position < n; `break`s the scan when an earlier scan's future is this one's. An old mark serves for
+ * a new one: this scan adds its state there, and lays its next mark at four times the distance. */
 #define SM_FWD_MARK(n, LV) { SM_ARM() while (sm_h < sm_mem.nf && sm_mem.f[sm_h].pos < scan_position) sm_h++; \
-    if (sm_h < sm_mem.nf && sm_mem.f[sm_h].pos == scan_position) { \
-        if (sm_mem.f[sm_h].st == (unsigned)forward_state) { if (sm_mem.f[sm_h].acc != SM_NONE) { last_accept_position = sm_mem.f[sm_h].acc; \
-            if (sm_mem.f[sm_h].land != SM_NONE) LV = sm_mem.f[sm_h].land; } break; } sm_h++; } \
-    if (scan_position >= sm_base + sm_gap) { if (sm_np < SM_K) { sm_p[sm_np].pos = scan_position; sm_p[sm_np++].st = (unsigned)forward_state; } while (sm_base + sm_gap <= scan_position) sm_gap *= 4; } \
+    int sm_old = 0, sm_hit = 0; \
+    for (; sm_h < sm_mem.nf && sm_mem.f[sm_h].pos == scan_position; sm_h++) { sm_old = 1; if (sm_mem.f[sm_h].st == (unsigned)forward_state) { sm_hit = 1; break; } } \
+    if (sm_hit) { if (sm_mem.f[sm_h].acc != SM_NONE) { last_accept_position = sm_mem.f[sm_h].acc; if (sm_mem.f[sm_h].land != SM_NONE) LV = sm_mem.f[sm_h].land; } \
+        break; } \
+    if ((sm_old || scan_position >= sm_base + sm_gap) && sm_np < SM_K) { sm_p[sm_np].pos = scan_position; sm_p[sm_np++].st = (unsigned)forward_state; } \
+    while (sm_base + sm_gap <= scan_position || (sm_old && sm_gap < 4 * (scan_position - sm_base))) sm_gap *= 4; \
     SM_FWD_STOP(n); }
-#define SM_FWD_CLOSE(LV) if (__builtin_expect(sm_armed, 0)) { SmF sm_t[SM_K]; int k = 0; \
-    if (sm_np || sm_h) { for (int i = sm_h; i < sm_mem.nf; i++) sm_t[k++] = sm_mem.f[i]; if (sm_np + k > SM_K) sm_np = SM_K - k; \
-    for (int i = 0; i < sm_np; i++) { sm_mem.f[i] = sm_p[i]; sm_mem.f[i].acc = last_accept_position != SM_NONE && last_accept_position >= sm_p[i].pos ? last_accept_position : SM_NONE; \
-        sm_mem.f[i].land = LV >= sm_p[i].pos ? LV : SM_NONE; } \
-    for (int i = 0; i < k; i++) sm_mem.f[sm_np + i] = sm_t[i]; sm_mem.nf = sm_np + k; } }
+/* the new states join the old marks, newest first, SM_W to a position; marks behind this scan's start go */
+#define SM_FWD_CLOSE(LV) if (__builtin_expect(sm_armed, 0)) { SmF sm_t[SM_K * SM_W]; int k = 0, i = 0, j = 0; \
+    while (i < sm_mem.nf && sm_mem.f[i].pos <= sm_base) i++; \
+    while (k < SM_K * SM_W && (i < sm_mem.nf || j < sm_np)) { \
+        if (j < sm_np && (i >= sm_mem.nf || sm_p[j].pos <= sm_mem.f[i].pos)) { sm_t[k] = sm_p[j++]; \
+            sm_t[k].acc = last_accept_position != SM_NONE && last_accept_position >= sm_t[k].pos ? last_accept_position : SM_NONE; \
+            sm_t[k].land = LV >= sm_t[k].pos ? LV : SM_NONE; k++; } \
+        else { if (k < SM_W || sm_t[k - SM_W].pos != sm_mem.f[i].pos) sm_t[k++] = sm_mem.f[i]; i++; } } \
+    for (i = 0; i < k; i++) sm_mem.f[i] = sm_t[i]; sm_mem.nf = k; }
 /* reverse: marks in descending position, all for the end `sm_mem.end` */
 #define SM_REV_STOP(from) { rewind_stop = (from); if (sm_g && (from) + sm_g < rewind_position) rewind_stop = (from) + sm_g; }
 #define SM_REV_OPEN(from) size_t rewind_stop = (from), sm_g = 0; int sm_over = 0, sm_r = 0; \

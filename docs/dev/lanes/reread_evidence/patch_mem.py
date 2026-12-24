@@ -86,7 +86,10 @@ def patch(c):
     # the mark's test stands just before the end test, after the skips, which stop at the mark
     ends = [x for x in ("        if (scan_position >= subject_length) break;\n", "        if (scan_position >= subject_length) {\n") if x in loop]
     if len(ends) != 1 or loop.count(ends[0]) != 1: return None, "loop end"
-    loop = loop.replace(ends[0], "        if (scan_position >= scan_stop && scan_position < subject_length) %s\n" % mark + ends[0])
+    # one test a step, as before: the scan's bound is the next mark, and the end of the subject is told behind it
+    m = re.search(re.escape(ends[0].rstrip("\n")) + r"(?:\n(?:            .*\n)+        \})?", loop)
+    end = m[0].replace("if (scan_position >= subject_length)", "else", 1).lstrip()
+    loop = loop[:m.start()] + "        if (scan_position >= scan_stop) {\n        if (scan_position < subject_length) %s\n        %s\n        }" % (mark, end) + loop[m.end():]
     c = c[:i] + head + loop + ("sm_done:;\n" if "sm_done" in loop else "") + "    SM_FWD_CLOSE(%s)\n" % land + c[j:]
     r = c.find("        rx_reverse_state reverse_state = ", i)
     if r >= 0 and '#define RX_ENGINE "vm"' in c:   # only a VM asks again about an end it has seen; a find-all's reverse passes are disjoint

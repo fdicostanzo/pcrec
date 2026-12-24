@@ -45,11 +45,11 @@ def population(only):
 def ints(s): return [int(x) for x in re.findall(r"-?\d+", s)]
 
 
-def machines(c):
+def machines(c, pres=("rx_forward", "rx_retry")):
     """[(next rows with -1 dead, accepting set, start states, class -> bytes)] of the emitted scans."""
     arr = {m[1]: ints(m[2]) for m in re.finditer(r"static const (?:unsigned |signed )?\w+ (\w+)\[\d+\] = \{([^{}&]*)\};", c)}
     out = []
-    for pre in ("rx_forward", "rx_retry"):
+    for pre in pres:
         cls, nx, acc = (arr.get(pre + s) for s in ("_byte_class", "_next_state", "_is_accepting"))
         if not cls or not nx: continue
         nc = max(cls) + 1

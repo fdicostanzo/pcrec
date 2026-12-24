@@ -2,8 +2,8 @@
 """price.py PCREC [--only wild|corpus] [--every K] [--jobs J] -- what the scan memory costs where nothing is wrong.
 Every pattern the patch takes: instructions of a find-all over two ordinary texts (256 KiB of this repository's specification;
 as much of made log lines) before and after, object size, all spans compared on them and on 300 random texts.
-`needs`: the pattern's own machine can read on without end after an accept, or runs under a VM that asks again, or is an attempt
-scan with a loop: the others can be told at compile time and would carry nothing. FAIL on a different answer."""
+`needs` (its own comment has the rule): the artifact can re-read without end; the others are told at compile time and would
+carry nothing. FAIL on a different answer."""
 import collections, os, random, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,23 +17,36 @@ def sh(a, t=120):
 
 
 def needs(c):
-    """True: a loop of steps that record no accept lies past an accept (a find-all can read on without end), or, where the
-    scan is asked again after a failed attempt (a VM's pre-scan, the attempt scan), anywhere past the start."""
-    again = '#define RX_ENGINE "vm"' in c or "for (start = " in c
+    """True: the artifact can re-read without end. A find-all: a loop of steps that record no accept lies past an accept. The
+    attempt scan: such a loop lies past its start. A VM's pre-scan, asked again after a failed attempt: any loop at all, but
+    for the start state's own where a start search skips it, or a loop in the reverse machine (a candidate of any length).
+    None: no table to tell from."""
+    vm, att = '#define RX_ENGINE "vm"' in c, "for (start = " in c
+    skip = '#define RX_DFA_START "none"' not in c
     bc = re.search(r"rx_forward_is_accepting_by_class\[\d+\] = \{([^}]*)\}", c)
     bc = census.ints(bc[1]) if bc else None
-    for rows, ac, starts, cls in census.machines(c)[:1]:
+    ms = census.machines(c)
+    rev = census.machines(c, ("rx_reverse",))[:1] if "rx_reverse_next_state[" in c else []
+    if vm and not att and rev:
+        live = set(range(len(rev[0][0])))
+        while True:
+            cut = {q for q in live if not any(t in live for t in rev[0][0][q])}
+            if not cut: break
+            live -= cut
+        if live: return True
+    for rows, ac, starts, cls in ms[:1]:
         nc = len(rows[0])
         acc = lambda q, k: bool(bc[q * nc + k]) if bc and len(bc) == len(rows) * nc else q in ac
-        att = "for (start = " in c
-        nx = lambda q, plain: {t for k, t in enumerate(rows[q]) if t >= 0 and not (plain and acc(q, k)) and (att or t not in starts)}
-        src = set(starts) if again else {t for q in range(len(rows)) for k, t in enumerate(rows[q]) if t >= 0 and acc(q, k)}
-        seen, todo = set(src), list(src)
+        reask = vm and not att
+        def ok(q, t): return t >= 0 and (att or (not (q in starts and t in starts and skip) if reask else t not in starts))
+        nx = lambda q, plain: {t for k, t in enumerate(rows[q]) if ok(q, t) and not (plain and not reask and acc(q, k))}
+        seen = set(starts) if vm or att else {t for q in range(len(rows)) for k, t in enumerate(rows[q]) if t >= 0 and acc(q, k)}
+        todo = list(seen)
         while todo:
             for t in nx(todo.pop(), False):
                 if t not in seen: seen.add(t); todo.append(t)
         live = set(seen)
-        while True:                                  # peel states with no plain step left inside: what stays holds a loop
+        while True:                                  # peel states with no such step left inside: what stays holds a loop
             cut = {q for q in live if not nx(q, True) & live}
             if not cut: return bool(live)
             live -= cut
