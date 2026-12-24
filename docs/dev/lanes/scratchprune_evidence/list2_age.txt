@@ -1,0 +1,732 @@
+KEEP    scratch/unit4fix                0.4 GB  changed in the last 3 days
+KEEP    scratch/qmonfix                82.0 MB  changed in the last 3 days
+KEEP    scratch/crit-memfn-checkorder    0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-memfn-spanpick4    0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-memfn-spanpick5    0.0 MB  changed in the last 3 days
+KEEP    alloc_check.d.IEx3n2            0.0 MB  changed in the last 3 days
+KEEP    alloc_check.d.PiFEuJ            0.0 MB  changed in the last 3 days
+KEEP    alloc_check.d.pCYAPu            0.0 MB  changed in the last 3 days
+KEEP    cells_calib.c                   0.0 MB  changed in the last 3 days
+KEEP    cells_calib.h                   0.0 MB  changed in the last 3 days
+KEEP    claudemd_size.GN1fTw            0.0 MB  changed in the last 3 days
+KEEP    cloud_units_plan.465716.txt     0.0 MB  changed in the last 3 days
+KEEP    defchain_build.log              0.0 MB  changed in the last 3 days
+KEEP    dfacost_build.log               0.0 MB  changed in the last 3 days
+KEEP    edgesweep5el7cooi               0.0 MB  changed in the last 3 days
+KEEP    edgesweephwn_hsk1               0.0 MB  changed in the last 3 days
+KEEP    edgesweepltakzdmj               0.0 MB  changed in the last 3 days
+KEEP    edgesweepnfx0rnwf               0.0 MB  changed in the last 3 days
+KEEP    edgesweepnyq5z1b7               0.0 MB  changed in the last 3 days
+KEEP    edgesweepz6kqt_hn               0.0 MB  changed in the last 3 days
+KEEP    findreach.1pj5xi_a              0.0 MB  changed in the last 3 days
+KEEP    findreach.27gv9oaf              0.0 MB  changed in the last 3 days
+KEEP    findreach.6kin0tba              0.0 MB  changed in the last 3 days
+KEEP    findreach.7vf92l8q              0.0 MB  changed in the last 3 days
+KEEP    findreach.9ttpdtsh              0.0 MB  changed in the last 3 days
+KEEP    findreach._8ogifd_              0.0 MB  changed in the last 3 days
+KEEP    findreach._udb_24u              0.0 MB  changed in the last 3 days
+KEEP    findreach.autcjxjm              0.0 MB  changed in the last 3 days
+KEEP    findreach.bgd7916l              0.0 MB  changed in the last 3 days
+KEEP    findreach.d6ku1hsx              0.0 MB  changed in the last 3 days
+KEEP    findreach.h60ldqn8              0.0 MB  changed in the last 3 days
+KEEP    findreach.hhd3xj34              0.0 MB  changed in the last 3 days
+KEEP    findreach.iv6fzuph              0.0 MB  changed in the last 3 days
+KEEP    findreach.jze8avdk              0.0 MB  changed in the last 3 days
+KEEP    findreach.k1y3laf8              0.0 MB  changed in the last 3 days
+KEEP    findreach.kpgyq0mc              0.0 MB  changed in the last 3 days
+KEEP    findreach.mip2rbcy              0.0 MB  changed in the last 3 days
+KEEP    findreach.o28zk0mm              0.0 MB  changed in the last 3 days
+KEEP    findreach.orjlvwzt              0.0 MB  changed in the last 3 days
+KEEP    findreach.p4abu6zj              0.0 MB  changed in the last 3 days
+KEEP    findreach.p9mlw5_j              0.0 MB  changed in the last 3 days
+KEEP    findreach.pdi58cph              0.0 MB  changed in the last 3 days
+KEEP    findreach.ppfda6iu              0.0 MB  changed in the last 3 days
+KEEP    findreach.qbn843kk              0.0 MB  changed in the last 3 days
+KEEP    findreach.qc1lnj5i              0.0 MB  changed in the last 3 days
+KEEP    findreach.qnhs0gjb              0.0 MB  changed in the last 3 days
+KEEP    findreach.u1v6nh6_              0.0 MB  changed in the last 3 days
+KEEP    findreach.w2dshm7j              0.0 MB  changed in the last 3 days
+KEEP    findreach.w48z9u8r              0.0 MB  changed in the last 3 days
+KEEP    findreach.wbbg9tav              0.0 MB  changed in the last 3 days
+KEEP    findreach.yi7phl8t              0.0 MB  changed in the last 3 days
+KEEP    findreach.yk429bta              0.0 MB  changed in the last 3 days
+KEEP    findreach.yvzlrfzw              0.0 MB  changed in the last 3 days
+KEEP    findreach.zsrx76gr              0.0 MB  changed in the last 3 days
+KEEP    findwit.05cjzd1h                0.0 MB  changed in the last 3 days
+KEEP    findwit.0fsk8coc                0.0 MB  changed in the last 3 days
+KEEP    findwit.0n_vgl4r                0.0 MB  changed in the last 3 days
+KEEP    findwit.1qxfyou8                0.0 MB  changed in the last 3 days
+KEEP    findwit.20bi39cz                0.0 MB  changed in the last 3 days
+KEEP    findwit.2wf3p9db                0.0 MB  changed in the last 3 days
+KEEP    findwit.30w8949i                0.0 MB  changed in the last 3 days
+KEEP    findwit.3t1foyy1                0.0 MB  changed in the last 3 days
+KEEP    findwit.4prgmoox                0.0 MB  changed in the last 3 days
+KEEP    findwit.7f_3j4be                0.0 MB  changed in the last 3 days
+KEEP    findwit.80mgken2                0.0 MB  changed in the last 3 days
+KEEP    findwit.81iq6a5v                0.0 MB  changed in the last 3 days
+KEEP    findwit.84k92z39                0.0 MB  changed in the last 3 days
+KEEP    findwit._in7_akk                0.0 MB  changed in the last 3 days
+KEEP    findwit._swgcal_                0.0 MB  changed in the last 3 days
+KEEP    findwit.aju31_cr                0.0 MB  changed in the last 3 days
+KEEP    findwit.asi19dvx                0.0 MB  changed in the last 3 days
+KEEP    findwit.c61nb86k                0.0 MB  changed in the last 3 days
+KEEP    findwit.d6p9dd4x                0.0 MB  changed in the last 3 days
+KEEP    findwit.dwh6pjk2                0.0 MB  changed in the last 3 days
+KEEP    findwit.f9t9oze4                0.0 MB  changed in the last 3 days
+KEEP    findwit.i861upht                0.0 MB  changed in the last 3 days
+KEEP    findwit.it6u2fk5                0.0 MB  changed in the last 3 days
+KEEP    findwit.j7vvohuq                0.0 MB  changed in the last 3 days
+KEEP    findwit.kfn1fgyy                0.0 MB  changed in the last 3 days
+KEEP    findwit.kpap4gif                0.0 MB  changed in the last 3 days
+KEEP    findwit.n219ygvw                0.0 MB  changed in the last 3 days
+KEEP    findwit.o_kfmm2z                0.0 MB  changed in the last 3 days
+KEEP    findwit.p35hpnww                0.0 MB  changed in the last 3 days
+KEEP    findwit.pos49cb_                0.0 MB  changed in the last 3 days
+KEEP    findwit.qqpwczqu                0.0 MB  changed in the last 3 days
+KEEP    findwit.r66_kp30                0.0 MB  changed in the last 3 days
+KEEP    findwit.yenpbg6h                0.0 MB  changed in the last 3 days
+KEEP    findwit.ykobi4xu                0.0 MB  changed in the last 3 days
+KEEP    g2.c4JSa8                       0.0 MB  changed in the last 3 days
+KEEP    g2.tmHcFz                       0.0 MB  changed in the last 3 days
+KEEP    g2.yGDKlR                       0.0 MB  changed in the last 3 days
+KEEP    gestalt                         0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-23bdbd90e1.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-24b5103bc6.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-2e1bb2f8df.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-2ecd85a6e3.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-3baaf6e228.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-420e88ae2a.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-4611134291.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-49b28fccbb.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-4debb23481.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-72804fd14c.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-7f01cd817c.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-8ad04f472c.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-979a4b1571.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-995afbea63.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-9b638c2d4b.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-aa91126e05.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-b2544ee039.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-ba211e55b6.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-bdaaeb36c5.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-c3ef550a6f.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-d83adbaaed.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-e9dbbb8be7.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-ef2986525d.tsv      0.0 MB  changed in the last 3 days
+KEEP    growth-cpus-efc80f3830.tsv      0.0 MB  changed in the last 3 days
+KEEP    idcost._2wr9rno                 0.0 MB  changed in the last 3 days
+KEEP    idcost.w4ztdc2r                 0.0 MB  changed in the last 3 days
+KEEP    lever_art.1yfyPF.h              0.0 MB  changed in the last 3 days
+KEEP    lever_art.RcRfjB.h              0.0 MB  changed in the last 3 days
+KEEP    lever_art.ZazEW6.h              0.0 MB  changed in the last 3 days
+KEEP    lever_art.xW3qYx.h              0.0 MB  changed in the last 3 days
+KEEP    lever_art.zHHWXR.h              0.0 MB  changed in the last 3 days
+KEEP    oldcrash_build.log              0.0 MB  changed in the last 3 days
+KEEP    pcrec-axes.fA7zwW               0.0 MB  changed in the last 3 days
+KEEP    pcrec-compound.e9GcbP           0.0 MB  changed in the last 3 days
+KEEP    pcrec-fuzz-bev8mp9m             0.0 MB  changed in the last 3 days
+KEEP    pcrec-fuzz-fvcukjqk             0.0 MB  changed in the last 3 days
+KEEP    pcrec-fuzz-g4cal5rm             0.0 MB  changed in the last 3 days
+KEEP    pcrec-fuzz-mwysvdc6             0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.0ka6mZ      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.5GYI2A      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.I8xIKe      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.Kjvd9V      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.TMYMaX      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.ZeB4w3      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.gJXsJo      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.guTgVC      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.lhGl3r      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.o6WIvG      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.oIpvye      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.rVERSv      0.0 MB  changed in the last 3 days
+KEEP    pcrec-mech-sabotage.vcsIZg      0.0 MB  changed in the last 3 days
+KEEP    pcrec-rxtsource.TRXTez          0.0 MB  changed in the last 3 days
+KEEP    pymp-rqn9mz10                   0.0 MB  changed in the last 3 days
+KEEP    sabanchor-selftest.c79231mx     0.0 MB  changed in the last 3 days
+KEEP    sabanchor-selftest.up_b3wd6     0.0 MB  changed in the last 3 days
+KEEP    scratch_loops.txt               0.0 MB  changed in the last 3 days
+KEEP    statusline                      0.0 MB  changed in the last 3 days
+KEEP    summary_lint.7w1n049r           0.0 MB  changed in the last 3 days
+KEEP    targets-needs.27gYm1            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.6sNA80            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.82aLo1            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.BO0jHT            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.E1AuUF            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.NWTvcB            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.Nrrfff            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.S0jWDc            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.T2Op47            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.YLZy5J            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.agSwFd            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.h5echi            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.jV13nl            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.k9c394            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.n3ZdQ7            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.pI1fAS            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.zeK50M            0.0 MB  changed in the last 3 days
+KEEP    targets-needs.zvp4E7            0.0 MB  changed in the last 3 days
+KEEP    tmp.0TvFQaU7dL                  0.0 MB  changed in the last 3 days
+KEEP    tmp.0XiZsAhLhF                  0.0 MB  changed in the last 3 days
+KEEP    tmp.3YLda6IWau                  0.0 MB  changed in the last 3 days
+KEEP    tmp.3gYjxBfx4V                  0.0 MB  changed in the last 3 days
+KEEP    tmp.3kTJ0oJtu1                  0.0 MB  changed in the last 3 days
+KEEP    tmp.4lAWh0uJq7                  0.0 MB  changed in the last 3 days
+KEEP    tmp.5K2ucuJMkf                  0.0 MB  changed in the last 3 days
+KEEP    tmp.5ltLLf8zaY                  0.0 MB  changed in the last 3 days
+KEEP    tmp.7OKcSYeKaY                  0.0 MB  changed in the last 3 days
+KEEP    tmp.7VXNjC95XA                  0.0 MB  changed in the last 3 days
+KEEP    tmp.84JzIywieB                  0.0 MB  changed in the last 3 days
+KEEP    tmp.9UwB23VRml                  0.0 MB  changed in the last 3 days
+KEEP    tmp.B5QkVDbhuu                  0.0 MB  changed in the last 3 days
+KEEP    tmp.CDMC4gNWvx                  0.0 MB  changed in the last 3 days
+KEEP    tmp.CRxtJmJ3iF                  0.0 MB  in use by a process
+KEEP    tmp.D761ChRTEy                  0.0 MB  changed in the last 3 days
+KEEP    tmp.FGNZNpxEDI                  0.0 MB  changed in the last 3 days
+KEEP    tmp.FNvkoFl9ut                  0.0 MB  changed in the last 3 days
+KEEP    tmp.G8saaTMAdh                  0.0 MB  changed in the last 3 days
+KEEP    tmp.GywpuOCiHM                  0.0 MB  changed in the last 3 days
+KEEP    tmp.J2QzkKSAwn                  0.0 MB  changed in the last 3 days
+KEEP    tmp.JprHxmAfrQ                  0.0 MB  changed in the last 3 days
+KEEP    tmp.KoFmLQpPMj                  0.0 MB  changed in the last 3 days
+KEEP    tmp.LDUs4SSNdI                  0.0 MB  changed in the last 3 days
+KEEP    tmp.LPo2uXR0fh                  0.0 MB  changed in the last 3 days
+KEEP    tmp.Mp9Oh24AvU                  0.0 MB  changed in the last 3 days
+KEEP    tmp.NfpJLZL2WS                  0.0 MB  changed in the last 3 days
+KEEP    tmp.Nzhunc4cJW                  0.0 MB  changed in the last 3 days
+KEEP    tmp.OlhhIldJmj                  0.0 MB  changed in the last 3 days
+KEEP    tmp.Qypb15KiIl                  0.0 MB  changed in the last 3 days
+KEEP    tmp.RmhqtWvKJI                  0.0 MB  changed in the last 3 days
+KEEP    tmp.Rx9Swetr7D                  0.0 MB  changed in the last 3 days
+KEEP    tmp.SWFDFYHfPG                  0.0 MB  changed in the last 3 days
+KEEP    tmp.Sip0IlnR8Q                  0.0 MB  changed in the last 3 days
+KEEP    tmp.SjATnaMRfX                  0.0 MB  changed in the last 3 days
+KEEP    tmp.TW7hnWk9Xl                  0.0 MB  changed in the last 3 days
+KEEP    tmp.Thwi4lDBCC                  0.0 MB  changed in the last 3 days
+KEEP    tmp.To25xdhSYT                  0.0 MB  changed in the last 3 days
+KEEP    tmp.U04bvBsX4N                  0.0 MB  changed in the last 3 days
+KEEP    tmp.U3yZkQ5xj0                  0.0 MB  changed in the last 3 days
+KEEP    tmp.Ujt7q9ItDf                  0.0 MB  changed in the last 3 days
+KEEP    tmp.WkcULE5Mpa                  0.0 MB  changed in the last 3 days
+KEEP    tmp.WoPZxFwauv                  0.0 MB  changed in the last 3 days
+KEEP    tmp.Y5ODVVhrem                  0.0 MB  changed in the last 3 days
+KEEP    tmp.YEhPiIurcK                  0.0 MB  changed in the last 3 days
+KEEP    tmp.Yaevi9tRPd                  0.0 MB  changed in the last 3 days
+KEEP    tmp.ZzMpcTfd24                  0.0 MB  changed in the last 3 days
+KEEP    tmp.bANdtXm3p3                  0.0 MB  changed in the last 3 days
+KEEP    tmp.c42P9aJY1t                  0.0 MB  changed in the last 3 days
+KEEP    tmp.cGZogsbi64                  0.0 MB  changed in the last 3 days
+KEEP    tmp.dPxJ0Nt59B                  0.0 MB  changed in the last 3 days
+KEEP    tmp.efzROyIwJG                  0.0 MB  changed in the last 3 days
+KEEP    tmp.ekYsVmDUBN                  0.0 MB  changed in the last 3 days
+KEEP    tmp.hiTgafrTLV                  0.0 MB  changed in the last 3 days
+KEEP    tmp.i2X0t9zDHb                  0.0 MB  changed in the last 3 days
+KEEP    tmp.ihvYThPDBl                  0.0 MB  changed in the last 3 days
+KEEP    tmp.krqgsiWMyk                  0.0 MB  in use by a process
+KEEP    tmp.mAbdhUH602                  0.0 MB  changed in the last 3 days
+KEEP    tmp.oc0vlnj3mS                  0.0 MB  changed in the last 3 days
+KEEP    tmp.pFfOe5nn64                  0.0 MB  changed in the last 3 days
+KEEP    tmp.pSYlGJx2pG                  0.0 MB  changed in the last 3 days
+KEEP    tmp.uO0Hb8Y0Jf                  0.0 MB  changed in the last 3 days
+KEEP    tmp.v6Gi5cndqz                  0.0 MB  changed in the last 3 days
+KEEP    tmp.wQamAWBFN8                  0.0 MB  changed in the last 3 days
+KEEP    tmp.yd8E4RXope                  0.0 MB  changed in the last 3 days
+KEEP    tmp.ydmVyhTzkk                  0.0 MB  changed in the last 3 days
+KEEP    tmp.zIvD51g2A3                  0.0 MB  changed in the last 3 days
+KEEP    tmp.zP4TPkz9sF                  0.0 MB  changed in the last 3 days
+KEEP    tmpelhlstge                     0.0 MB  changed in the last 3 days
+KEEP    tmpflekezje                     0.0 MB  changed in the last 3 days
+KEEP    tmpl0i5w0_u                     0.0 MB  changed in the last 3 days
+KEEP    tmpnt_pbj_0                     0.0 MB  changed in the last 3 days
+KEEP    tmpqlem0d0s                     0.0 MB  changed in the last 3 days
+KEEP    tmpv7neao0t                     0.0 MB  changed in the last 3 days
+KEEP    tmpvoug_svi                     0.0 MB  changed in the last 3 days
+KEEP    tmpx6chygx_                     0.0 MB  changed in the last 3 days
+KEEP    tmpxee_nvqt                     0.0 MB  changed in the last 3 days
+KEEP    u7rev2_build.log                0.0 MB  changed in the last 3 days
+KEEP    upstream_watch                  0.0 MB  changed in the last 3 days
+KEEP    scratch/adm1221                 0.0 MB  changed in the last 3 days
+KEEP    scratch/adm1221fix              0.0 MB  changed in the last 3 days
+KEEP    scratch/altbound                0.0 MB  changed in the last 3 days
+KEEP    scratch/altboundfix             0.0 MB  changed in the last 3 days
+KEEP    scratch/altboundfix2            0.0 MB  changed in the last 3 days
+KEEP    scratch/anafix                  0.0 MB  changed in the last 3 days
+KEEP    scratch/anafix2                 0.0 MB  changed in the last 3 days
+KEEP    scratch/armbasefix              0.0 MB  changed in the last 3 days
+KEEP    scratch/attemptledger           0.0 MB  changed in the last 3 days
+KEEP    scratch/beta011                 0.0 MB  changed in the last 3 days
+KEEP    scratch/bool7a                  0.0 MB  changed in the last 3 days
+KEEP    scratch/bool7b                  0.0 MB  changed in the last 3 days
+KEEP    scratch/bool7bfix               0.0 MB  changed in the last 3 days
+KEEP    scratch/bool7c                  0.0 MB  changed in the last 3 days
+KEEP    scratch/bool7cfix               0.0 MB  changed in the last 3 days
+KEEP    scratch/bool7cmemo              0.0 MB  changed in the last 3 days
+KEEP    scratch/bool7d                  0.0 MB  changed in the last 3 days
+KEEP    scratch/bool7dfix               0.0 MB  changed in the last 3 days
+KEEP    scratch/bool7e                  0.0 MB  changed in the last 3 days
+KEEP    scratch/bool7efix               0.0 MB  changed in the last 3 days
+KEEP    scratch/classfold               0.0 MB  changed in the last 3 days
+KEEP    scratch/cloudalert              0.0 MB  changed in the last 3 days
+KEEP    scratch/cpset                   0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-adm1221            0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-altbound-code      0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-altboundfix-code    0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-anafix             0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-armbase            0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-attemptledger      0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-beta011            0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-bool7a             0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-bool7b             0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-bool7e             0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-classfold          0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-cpset              0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-dfacost-study      0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-dfawork            0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-earlyref           0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-eqclass            0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-fliprev2-sound     0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-k192code           0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-k195-code          0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-k195fix2-code      0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-k50                0.0 MB  a process names it
+KEEP    scratch/crit-keep-code          0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-keep-design        0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-langtext           0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-ledger-code        0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-lmspine            0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-looklocate         0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-looklocate2        0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-looklocdes-design    0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-looklocdes2-design    0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-looklocdes3-design    0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-lookrm-code        0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-loopctx            0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-memfn-bspan        0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-memfn-bspan3       0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-oldcrash           0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-oom2               0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-pairprice          0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-posmass            0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-possquadfix        0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-preddoc3           0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-predfold1121       0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-predfold1131       0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-predspec22         0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-predspec24         0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-quadwalk-code      0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-scratchprune       0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-stampabi           0.0 MB  a process names it
+KEEP    scratch/crit-subsetwide-code    0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-toolrows-code      0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-toolrowsfix        0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-u7span             0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-u7span2            0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-u7span3            0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-unrollfit          0.0 MB  changed in the last 3 days
+KEEP    scratch/crit-vmreach            0.0 MB  changed in the last 3 days
+KEEP    scratch/criticskill             0.0 MB  changed in the last 3 days
+KEEP    scratch/defchain                0.0 MB  changed in the last 3 days
+KEEP    scratch/defchainfix             0.0 MB  changed in the last 3 days
+KEEP    scratch/design_move             0.0 MB  changed in the last 3 days
+KEEP    scratch/dfacost                 0.0 MB  changed in the last 3 days
+KEEP    scratch/dfacost2                0.0 MB  changed in the last 3 days
+KEEP    scratch/dfacost3                0.0 MB  changed in the last 3 days
+KEEP    scratch/dfawork                 0.0 MB  changed in the last 3 days
+KEEP    scratch/earlyrefuse             0.0 MB  changed in the last 3 days
+KEEP    scratch/earlyrefuse2            0.0 MB  changed in the last 3 days
+KEEP    scratch/enctriage               0.0 MB  changed in the last 3 days
+KEEP    scratch/entry                   0.0 MB  changed in the last 3 days
+KEEP    scratch/eqclass                 0.0 MB  changed in the last 3 days
+KEEP    scratch/eqclassfix              0.0 MB  changed in the last 3 days
+KEEP    scratch/growthtri               0.0 MB  changed in the last 3 days
+KEEP    scratch/k192fix                 0.0 MB  changed in the last 3 days
+KEEP    scratch/k192fix2                0.0 MB  changed in the last 3 days
+KEEP    scratch/k195fix                 0.0 MB  changed in the last 3 days
+KEEP    scratch/k195fix2                0.0 MB  changed in the last 3 days
+KEEP    scratch/k195fix3                0.0 MB  changed in the last 3 days
+KEEP    scratch/k50fix                  0.0 MB  in use by a process
+KEEP    scratch/k50harvest              0.0 MB  a process names it
+KEEP    scratch/keepbyte                0.0 MB  changed in the last 3 days
+KEEP    scratch/keepbyte2               0.0 MB  changed in the last 3 days
+KEEP    scratch/keepbyte3               0.0 MB  changed in the last 3 days
+KEEP    scratch/landfix                 0.0 MB  changed in the last 3 days
+KEEP    scratch/landrm                  0.0 MB  changed in the last 3 days
+KEEP    scratch/landstack               0.0 MB  changed in the last 3 days
+KEEP    scratch/landu4                  0.0 MB  changed in the last 3 days
+KEEP    scratch/langtext                0.0 MB  changed in the last 3 days
+KEEP    scratch/langtext-lane           0.0 MB  changed in the last 3 days
+KEEP    scratch/langtext2               0.0 MB  changed in the last 3 days
+KEEP    scratch/lbcount                 0.0 MB  changed in the last 3 days
+KEEP    scratch/ledgerbuild             0.0 MB  changed in the last 3 days
+KEEP    scratch/ledgerfix               0.0 MB  changed in the last 3 days
+KEEP    scratch/lmspine                 0.0 MB  changed in the last 3 days
+KEEP    scratch/looklocarch             0.0 MB  changed in the last 3 days
+KEEP    scratch/looklocarch2            0.0 MB  changed in the last 3 days
+KEEP    scratch/looklocarch3            0.0 MB  changed in the last 3 days
+KEEP    scratch/looklocdes              0.0 MB  changed in the last 3 days
+KEEP    scratch/looklocdes2             0.0 MB  changed in the last 3 days
+KEEP    scratch/looklocdes3             0.0 MB  changed in the last 3 days
+KEEP    scratch/looklocdes4             0.0 MB  changed in the last 3 days
+KEEP    scratch/looklocdes5             0.0 MB  changed in the last 3 days
+KEEP    scratch/lookrm                  0.0 MB  changed in the last 3 days
+KEEP    scratch/lookrmfix               0.0 MB  changed in the last 3 days
+KEEP    scratch/loopctx                 0.0 MB  changed in the last 3 days
+KEEP    scratch/loopctx2                0.0 MB  changed in the last 3 days
+KEEP    scratch/mgr                     0.0 MB  a process names it
+KEEP    scratch/notknown                0.0 MB  in use by a process
+KEEP    scratch/oldchecks               0.0 MB  changed in the last 3 days
+KEEP    scratch/oldcrash                0.0 MB  changed in the last 3 days
+KEEP    scratch/oldcrashfix             0.0 MB  changed in the last 3 days
+KEEP    scratch/oom2                    0.0 MB  changed in the last 3 days
+KEEP    scratch/oom2fix                 0.0 MB  changed in the last 3 days
+KEEP    scratch/pairfix                 0.0 MB  a queued or running job names it
+KEEP    scratch/pairprice               0.0 MB  changed in the last 3 days
+KEEP    scratch/posmass                 0.0 MB  changed in the last 3 days
+KEEP    scratch/possquad                0.0 MB  changed in the last 3 days
+KEEP    scratch/possquadfix             0.0 MB  changed in the last 3 days
+KEEP    scratch/predlint                0.0 MB  changed in the last 3 days
+KEEP    scratch/quadwalk                0.0 MB  changed in the last 3 days
+KEEP    scratch/quadwalkfix             0.0 MB  changed in the last 3 days
+KEEP    scratch/revend                  0.0 MB  changed in the last 3 days
+KEEP    scratch/rowclose                0.0 MB  changed in the last 3 days
+KEEP    scratch/rowpass                 0.0 MB  changed in the last 3 days
+KEEP    scratch/scratchfix              0.0 MB  a process names it
+KEEP    scratch/scratchprune            0.0 MB  a process names it
+KEEP    scratch/size                    0.0 MB  the brief or a lane file of worktrees/anafix2 names it
+KEEP    scratch/slowfix                 0.0 MB  changed in the last 3 days
+KEEP    scratch/slowwalks               0.0 MB  changed in the last 3 days
+KEEP    scratch/smallfix                0.0 MB  changed in the last 3 days
+KEEP    scratch/snap                    0.0 MB  a process names it
+KEEP    scratch/stackfix                0.0 MB  changed in the last 3 days
+KEEP    scratch/stampabi                0.0 MB  a process names it
+KEEP    scratch/subsetwide              0.0 MB  changed in the last 3 days
+KEEP    scratch/subsetwide2             0.0 MB  changed in the last 3 days
+KEEP    scratch/sumfresh                0.0 MB  changed in the last 3 days
+KEEP    scratch/sweeppar                0.0 MB  changed in the last 3 days
+KEEP    scratch/sweeppar.build.log      0.0 MB  changed in the last 3 days
+KEEP    scratch/toolfix1                0.0 MB  changed in the last 3 days
+KEEP    scratch/toolrows                0.0 MB  changed in the last 3 days
+KEEP    scratch/toolrowsfix             0.0 MB  changed in the last 3 days
+KEEP    scratch/toolrowsfix2            0.0 MB  changed in the last 3 days
+KEEP    scratch/u4merge                 0.0 MB  changed in the last 3 days
+KEEP    scratch/u4verdict               0.0 MB  changed in the last 3 days
+KEEP    scratch/u7design                0.0 MB  changed in the last 3 days
+KEEP    scratch/u7rev                   0.0 MB  changed in the last 3 days
+KEEP    scratch/u7rev2                  0.0 MB  changed in the last 3 days
+KEEP    scratch/u7rev3                  0.0 MB  changed in the last 3 days
+KEEP    scratch/unrollfit               0.0 MB  changed in the last 3 days
+KEEP    scratch/vlbd27                  0.0 MB  changed in the last 3 days
+KEEP    scratch/vmreach                 0.0 MB  changed in the last 3 days
+KEEP    scratch/vmreachfix              0.0 MB  changed in the last 3 days
+KEEP    scratch/watchfix                0.0 MB  changed in the last 3 days
+KEEP    scratch/wclass                  0.0 MB  a queued or running job names it
+REMOVE  scratch/crit-flipcand-unit4     8.1 GB  nothing changed for 3 days
+REMOVE  scratch/lc1bland                0.9 GB  nothing changed for 3 days; what documents name stays
+REMOVE  pcrec-mech-sabotage.pnildY      0.8 GB  nothing changed for 3 days
+REMOVE  scratch/u4tri3                  0.7 GB  nothing changed for 3 days
+REMOVE  scratch/u4tri2                  0.4 GB  nothing changed for 3 days; what documents name stays
+REMOVE  scratch/u4tri                   0.4 GB  nothing changed for 3 days
+REMOVE  scratch/unit4                  55.1 MB  nothing changed for 3 days; what documents name stays
+REMOVE  scratch/cardsfix2              23.3 MB  nothing changed for 3 days
+REMOVE  scratch/cardsfix               20.7 MB  nothing changed for 3 days
+REMOVE  findreach.35b7_4_8              8.6 MB  nothing changed for 3 days
+REMOVE  findreach.keypt29w              8.6 MB  nothing changed for 3 days
+REMOVE  findreach.p5uaobgf              8.6 MB  nothing changed for 3 days
+REMOVE  findreach.ziv9afw6              8.6 MB  nothing changed for 3 days
+REMOVE  targets-needs.QiwKma            0.2 MB  nothing changed for 3 days
+REMOVE  scratch/sabfile                 0.1 MB  nothing changed for 3 days
+REMOVE  cards_levels.5mgidht_           0.1 MB  nothing changed for 3 days
+REMOVE  cards_levels.717ez2fr           0.1 MB  nothing changed for 3 days
+REMOVE  cards_levels.7mxu2ghv           0.1 MB  nothing changed for 3 days
+REMOVE  cards_levels._q70u_g8           0.1 MB  nothing changed for 3 days
+REMOVE  cards_levels.hpay8p8x           0.1 MB  nothing changed for 3 days
+REMOVE  cards_levels.rgqmznrs           0.1 MB  nothing changed for 3 days
+REMOVE  cards_levels.t8n3tguq           0.1 MB  nothing changed for 3 days
+REMOVE  cards_levels.xzqw04md           0.1 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.219          0.1 MB  nothing changed for 3 days
+REMOVE  findwit._dfgvqys                0.0 MB  nothing changed for 3 days
+REMOVE  findwit.du10k5s3                0.0 MB  nothing changed for 3 days
+REMOVE  findwit.ylzxebkq                0.0 MB  nothing changed for 3 days
+REMOVE  findwit.zytj1dhr                0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.153          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.160          0.0 MB  nothing changed for 3 days
+REMOVE  cloud_units_plan.2680746.txt    0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.147          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.157          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.220          0.0 MB  nothing changed for 3 days
+REMOVE  lever_art.37oqsn.h              0.0 MB  nothing changed for 3 days
+REMOVE  lever_art.L8LdKf.h              0.0 MB  nothing changed for 3 days
+REMOVE  lever_art.mwDAAs.h              0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.128          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.142          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.144          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.159          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.17           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.40           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.92           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.1            0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.10           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.100          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.101          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.102          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.103          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.104          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.105          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.106          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.107          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.108          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.109          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.110          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.111          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.112          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.113          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.114          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.115          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.116          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.117          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.118          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.119          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.12           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.120          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.121          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.122          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.123          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.124          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.125          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.126          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.129          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.13           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.130          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.131          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.132          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.133          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.134          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.135          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.136          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.137          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.138          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.139          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.14           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.140          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.141          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.143          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.145          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.146          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.148          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.149          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.15           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.150          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.151          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.152          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.154          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.155          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.156          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.16           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.161          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.162          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.163          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.164          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.165          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.166          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.167          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.168          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.169          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.170          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.171          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.172          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.173          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.174          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.175          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.176          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.177          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.178          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.179          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.18           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.180          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.181          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.182          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.183          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.184          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.185          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.186          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.188          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.189          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.19           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.190          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.191          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.192          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.193          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.194          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.195          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.196          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.197          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.198          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.199          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.2            0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.20           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.200          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.201          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.202          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.203          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.204          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.205          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.206          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.207          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.208          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.209          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.21           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.210          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.212          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.213          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.214          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.215          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.216          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.217          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.218          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.22           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.221          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.222          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.223          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.224          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.225          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.226          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.227          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.228          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.229          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.23           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.230          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.231          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.232          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.233          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.234          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.235          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.236          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.237          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.238          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.239          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.24           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.240          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.242          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.243          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.244          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.245          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.246          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.247          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.248          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.249          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.25           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.250          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.251          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.252          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.253          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.254          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.255          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.256          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.257          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.258          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.259          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.26           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.260          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.261          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.263          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.264          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.265          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.266          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.267          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.268          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.269          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.27           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.270          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.271          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.28           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.29           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.3            0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.30           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.31           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.32           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.33           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.34           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.35           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.36           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.37           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.38           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.4            0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.41           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.42           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.43           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.44           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.45           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.46           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.47           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.48           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.49           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.5            0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.50           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.52           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.53           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.54           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.55           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.56           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.57           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.58           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.59           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.6            0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.60           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.61           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.62           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.63           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.64           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.65           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.66           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.67           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.68           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.69           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.7            0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.70           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.71           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.72           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.73           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.74           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.75           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.76           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.77           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.78           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.79           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.8            0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.80           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.81           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.82           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.83           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.84           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.85           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.86           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.87           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.88           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.89           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.9            0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.90           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.91           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.93           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.94           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.95           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.96           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.97           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.98           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.99           0.0 MB  nothing changed for 3 days
+REMOVE  growth-cpus-4a167149f2.tsv      0.0 MB  nothing changed for 3 days
+REMOVE  growth-cpus-806897acf4.tsv      0.0 MB  nothing changed for 3 days
+REMOVE  growth-cpus-a170f82851.tsv      0.0 MB  nothing changed for 3 days
+REMOVE  growth-cpus-bad6c4a35e.tsv      0.0 MB  nothing changed for 3 days
+REMOVE  pcrec-test-trailer.oASWAT       0.0 MB  nothing changed for 3 days
+REMOVE  scratch/u4tri3-s1340.log        0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.11           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.127          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.158          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.187          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.211          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.241          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.262          0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.39           0.0 MB  nothing changed for 3 days
+REMOVE  artsize_raw.yQRn6c.51           0.0 MB  nothing changed for 3 days
+scratchprune: 308 to remove, 11.3 GB; 422 kept
+dry run, nothing changed. Next: scripts/scratchprune --mark-root (once), then scripts/scratchprune --age 3 --apply
