@@ -146,16 +146,6 @@ REPRO: `pcrec --help > /dev/full`, `--version`, `--list-limits`, `--list-source 
 CLASS: K239's on the write side: a cut output taken as a success.
 **Fixed (lane readfix).** `main` asks once, after every form (`output_done`, cli/main.c); the five forms that asked for themselves no longer do. `pcrec-analyze` asked already in every form (K250). Test: tests/cli/stdout_full_check.py runs every option `--help` lists in twelve contexts, and each run that prints again on `/dev/full`; sabotage S5337.
 
-## K254 — OPEN (review r338 F4, 2026-12-24; no plan row: a bug, D203) — a library's own text reaches the terminal raw
-
-REPRO: a library whose `lib` line holds a carriage return and an escape sequence: the refusal prints them, and the location on the screen is overwritten. A library's parse error does the same.
-CLASS: caller text printed without the escaping that code headers get. **Fix shape:** one escape where messages are composed (`rxt_fail`) or printed (`cli_err`), for control bytes only; UTF-8 text stays readable.
-
-## K253 — OPEN (review r338 F3, 2026-12-24; repeated by main; no plan row: a bug, D203) — a listing that could not be written exits 0
-
-REPRO: `pcrec --help > /dev/full`, `--version`, `--list-limits`, `--list-source FILE`: exit 0 and nothing said. (`-o /dev/full` is refused rightly.)
-CLASS: K239's on the write side: a cut output taken as a success. **Fix shape:** the command line's one exit asks `fflush` and `ferror` as `output_done` in analyze/main.c does; a test runs every printing form against a full disk, its list derived from `--help`.
-
 ## K252 — FIXED 2026-12-24 (lane readfix; found by review r338 F2, 2026-12-24; no plan row: a bug, D203) — an output name holding the prefix placeholder's bytes gives an artifact that does not compile
 
 REPRO: `pcrec -p myfn -o $'\x01qx.c' --pattern 'a+b'`: exit 0, writes `\x01qx.h`, and the `.c` says `#include "myfnx.h"`. With another byte after the 0x01: refused as an internal error.
@@ -163,31 +153,11 @@ CLASS: K240's: caller text put through the prefix rendering. K240 fixed it for m
 **Fixed (lane readfix).** `pcrec_sb_verbatim` (src/core/sb.c) writes such text so that the rendering gives back its bytes. The places where caller bytes enter an artifact, counted by reading and by a run of each with the placeholder in it: (1) the header's name in `#include "..."`: the one that was unsafe, since C has no escape there, and the one user of the new function; (2) the pattern in the provenance comment, `rx_info` and the listings, (3) the template text, (4) `#line` file names and the segment comments, (5) `rx_info.name`, a library caller's: all escaped (`pcrec_sb_ctext`, the string-literal writer), so no 0x01 is left; (6) embedded code: a control character is refused; (7) a `code-header`: printable ASCII only; (8) the prefix, group, definition, variable, callout, analysis and measurement-set names: identifiers or lowercase names, checked where read. The substitution artifact is not rendered at all.
 In the same place: a header name holding a `"` or a line break gave a `.c` that does not compile either; it is refused (`cli.md` §1.2¶1). Tests: tests/cli, the K252 rows; sabotage S5336.
 
-## K253 — OPEN (review r338 F3, 2026-12-24; repeated by main; no plan row: a bug, D203) — a listing that could not be written exits 0
-
-REPRO: `pcrec --help > /dev/full`, `--version`, `--list-limits`, `--list-source FILE`: exit 0 and nothing said. (`-o /dev/full` is refused rightly.)
-CLASS: K239's on the write side: a cut output taken as a success. **Fix shape:** the command line's one exit asks `fflush` and `ferror` as `output_done` in analyze/main.c does; a test runs every printing form against a full disk, its list derived from `--help`.
-
-## K252 — OPEN (review r338 F2, 2026-12-24; repeated by main; no plan row: a bug, D203) — an output name holding the prefix placeholder's bytes gives an artifact that does not compile
-
-REPRO: `pcrec -p myfn -o $'\x01qx.c' --pattern 'a+b'`: exit 0, writes `\x01qx.h`, and the `.c` says `#include "myfnx.h"`.
-CLASS: K240's: caller text put through the prefix rendering. K240 fixed it for messages; the artifact holds caller text in the header's name (and wherever a comment names a file). **Fix shape:** caller text enters the artifact after the rendering, or in a form the rendering cannot read; count every place where caller bytes enter an artifact.
-
 ## K251 — FIXED 2026-12-24 (lane readfix; found by review r338 F1, 2026-12-24; no plan row: a bug, D203) — a wrong pin on an `include` line is accepted when the included file does not parse
 
 REPRO: `include "frag.rxt" sha256 000...0` with a good `frag.rxt`: refused, pin mismatch. With one malformed line added to it: exit 0. The same for the entry's own `include` and a library's. No code gets in this way: a file that does not parse gives none.
 CLASS: K246's: a failure left to a reader that never looks. `reach_includes` gave the failed file's edge no digest, and `reach_verify` passed an edge without one (src/parse/rxt_source.c).
 **Fixed (lane readfix).** The digest was already taken before the parse; the edge now keeps it when the file's lines refuse, and `reach_verify` refuses a pinned edge that has none. The ways an edge had no digest, or was no edge: (1) the file's lines refuse: verified now; (2) the lines of such a file, which were read and never became edges: they are edges now, up to the refusal; (3) a file that vanished, changed its length or states a false one (`/proc/version`) between the line and the read: refused when pinned; (4) a `lib` file that does not parse refuses the build itself; (5) a file already read has its first read's digest (S5078). A chain through a file that does not parse now counts for the every-chain rule too. Tests: tests/code, the K251 rows; sabotage S5334, S5335.
-
-## K252 — OPEN (review r338 F2, 2026-12-24; repeated by main; no plan row: a bug, D203) — an output name holding the prefix placeholder's bytes gives an artifact that does not compile
-
-REPRO: `pcrec -p myfn -o $'\x01qx.c' --pattern 'a+b'`: exit 0, writes `\x01qx.h`, and the `.c` says `#include "myfnx.h"`.
-CLASS: K240's: caller text put through the prefix rendering. K240 fixed it for messages; the artifact holds caller text in the header's name (and wherever a comment names a file). **Fix shape:** caller text enters the artifact after the rendering, or in a form the rendering cannot read; count every place where caller bytes enter an artifact.
-
-## K251 — OPEN (review r338 F1, 2026-12-24; repeated by main; no plan row: a bug, D203) — a wrong pin on an `include` line is accepted when the included file does not parse
-
-REPRO: `include "frag.rxt" sha256 000...0` with a good `frag.rxt`: refused, pin mismatch. With one malformed line added to it: exit 0. The same for the entry's own `include` and a library's. No code gets in this way: a file that does not parse gives none.
-CLASS: K246's: a failure left to a reader that never looks. `reach_includes` gives the failed file's edge no digest, and `reach_verify` passes an edge without one (src/parse/rxt_source.c). **Fix shape:** the digest is taken before the parse and kept when it fails; a pinned edge that still has none refuses.
 
 ## K250 — FIXED 2026-12-24 (lane analyzemem; seen by lane inputfix, repeated by main; no plan row: a bug, D203) — CRASH: `pcrec-analyze` had no answer for a failed allocation
 
