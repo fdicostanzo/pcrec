@@ -1012,7 +1012,9 @@ typedef struct {
                                  PCREC_EMIT_MAIN: append a standalone main() to the .c. */
     const char *header_name; /* name used in the generated #include "...";
                                 NULL = self-contained .c (declarations inlined,
-                                h_src not produced) */
+                                h_src not produced). Written there byte for
+                                byte: an empty name, and one holding a '"' or a
+                                line break, is refused. */
     int         engine;      /* [M4.5b] PCREC_ENGINE_* (default AUTO) */
     int64_t     step_budget; /* [M4.5b] backtrack resumptions the emitted VM
                                  will spend before returning <PREFIX>_ERR_STEPS;
@@ -1406,7 +1408,9 @@ typedef enum {
 } pcrec_err_input;
 
 typedef struct {
-    char            msg[256];  /* human-readable diagnostic */
+    char            msg[256];  /* human-readable diagnostic; may quote the
+                                   pattern, a path or a file's text as it is,
+                                   control bytes included */
     size_t          pos;       /* byte offset into the input named by `input`,
                                    when applicable */
     pcrec_err_input input;     /* which input string `pos` indexes into */

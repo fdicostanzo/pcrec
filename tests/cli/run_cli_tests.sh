@@ -2964,6 +2964,11 @@ if [ "$(id -u)" != 0 ]; then
     assert_eq "K234 below a directory that may not be searched, a readable file builds" next "$(nk_shut -o - g.rxt)"
     assert_eq "K234 ... and one with a library" next "$(nk_shut -o - l.rxt)"
     assert_eq "K234 ... and lists its callouts" next "$(nk_shut --features all --list-callouts l.rxt)"
+    # an include line needs the real path, which is not to be had here: its refusal names the line
+    printf 'pattern a\nname q\n' > "${nk}/next/inc.rxt"; ln -s "${nk}/next/inc.rxt" "${nk}/shut/in/link.rxt"
+    printf '# line 1\ninclude "link.rxt"\n\npattern z\n' > "${nk}/shut/in/i.rxt"
+    nk_inc="$(cd "${nk}/shut/in" && { chmod 600 "${nk}/shut"; "${PCREC}" -o - i.rxt 2>&1; chmod 700 "${nk}/shut"; })"
+    assert_eq "K256 an include line whose real path cannot be learned" "pcrec: [value-shape] i.rxt:2: link.rxt: cannot be read: ${nk_perm}" "${nk_inc%% (*}"
     # the library's own embedded code, reached without a pin: refused in the same words, so that the key that
     # stands in for the missing real path still tells the library from the file that names it (review r331 K2)
     printf 'pattern a(?C{c: return 0; })b\nname cc\nfeatures all\n' > "${nk}/shut/in/code.rxt"
@@ -3038,8 +3043,14 @@ for hn_c in '"' $'\n' $'\r'; do
 done
 
 # K253 every form that prints, against a full disk.
-if full_out="$(python3 -I "$(dirname "${BASH_SOURCE[0]}")/stdout_full_check.py" "${PCREC}" 2>&1)"; then pass "K253 ${full_out#PASS: }"
+if full_out="$(python3 -I "$(dirname "${BASH_SOURCE[0]}")/stdout_full_check.py" "${PCREC}" 2>&1)"; then
+    case "$full_out" in SKIP*) echo "K253: ${full_out}" >&2 ;; *) pass "K253 ${full_out#PASS: }" ;; esac
 else fail "K253 a cut output is never exit 0" "$(printf '%s\n' "$full_out" | head -20)"; fi
+# ... and a file cut at a size limit: refused, with no file left behind.
+cut="${WORKDIR}/cutfile"; mkdir -p "${cut}"
+cut_out="$( ( ulimit -f 4; trap '' XFSZ; "${PCREC}" --pattern 'a+b(c|d)' -o "${cut}/big.c" ) 2>&1 )"; cut_rc=$?
+assert_eq "K253 an output file that could not be written whole is refused, and none is left" "1, said, 0 files" \
+    "${cut_rc}, $(case "$cut_out" in *"write error"*|*"File too large"*) echo said ;; *) printf '%s' "$cut_out" ;; esac), $(find "${cut}" -type f | wc -l | tr -d ' ') files"
 
 # K254 a file's own bytes in a message.
 if msg_out="$(python3 -I "$(dirname "${BASH_SOURCE[0]}")/message_check.py" "${PCREC}" "$(dirname "${PCREC}")/pcrec-analyze" 2>&1)"; then pass "K254 ${msg_out#PASS: }"

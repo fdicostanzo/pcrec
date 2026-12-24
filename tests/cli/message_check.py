@@ -7,7 +7,7 @@ A library, a bundle or a path that holds a carriage return and an escape
 sequence can overwrite the location a refusal began with. Each case makes one
 program print one message that quotes such text and compares the quoted bytes
 with a spelling written here by hand; UTF-8 text must come through unchanged.
-Then stderr as a whole must hold no control byte but the line ends.
+Then the output as a whole must hold no control byte but the line ends.
 """
 import os, subprocess, sys, tempfile
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
@@ -41,14 +41,15 @@ def main():
                 f.write(text)
             return path
 
-        def says(what, argv, want):
+        def says(what, argv, want, out=False):   # out: the message is the one line of stdout
             nonlocal rows
             rows += 1
-            cp = subprocess.run(argv, cwd=d, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-            raw = [c for c in cp.stderr if (c < 32 and c != 10) or c == 127]
-            if want not in cp.stderr or raw or b"\xc2\x9b" in cp.stderr or not cp.stderr.endswith(b"\n"):
+            cp = subprocess.run(argv, cwd=d, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE if out else subprocess.DEVNULL, stderr=subprocess.PIPE)
+            text = cp.stdout if out else cp.stderr
+            raw = [c for c in text if (c < 32 and c != 10) or c == 127]
+            if want not in text or raw or b"\xc2\x9b" in text or not text.endswith(b"\n"):
                 bad.append("%s: want %r in the message, and no control byte: exit %d, %r"
-                           % (what, want, cp.returncode, cp.stderr[:300]))
+                           % (what, want, cp.returncode, text[:300]))
 
         entry = b'lib "l.rxt"\n\npattern a\n'
         for text, said in TEXTS:
@@ -73,6 +74,13 @@ def main():
         put(b"t.txt", b"abc\n")
         says("pcrec-analyze --check", [analyze, "--check", "b.rxt", "t.txt"], SAID)
         says("pcrec-analyze, an extra operand", [analyze, "a", HOSTILE], SAID)
+        put(HOSTILE + b"/u.txt", b"abc\n")
+        ok = subprocess.run([analyze, "--name", "n", "--retrieved", "2026-01-01", HOSTILE + b"/u.txt"], cwd=d, stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        head, _, rows_text = ok.stdout.partition(b"analysis n")
+        put(b"ok.rxt", head + b"analysis n" + HOSTILE + rows_text)
+        says("pcrec-analyze --check, a bundle that reproduces", [analyze, "--check", "ok.rxt", HOSTILE + b"/u.txt"],
+             b"--check OK: 'n" + SAID + b"' reproduces its rows from " + SAID + b"/u.txt", out=True)
         # a note, which the library prints itself
         put(HOSTILE + b"/log.rxt", b"pattern a\n")
         says("a note", [pcrec, "-I", HOSTILE, "--analysis", "log", "-o", "-", "--pattern", "a"],

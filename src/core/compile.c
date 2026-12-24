@@ -525,12 +525,13 @@ bool pcrec_prefix_acceptable(const char *p, char *why, size_t whysz)
 }
 
 /* A header name goes into its `#include` as written, C having no escape for
- * one, so a byte that ends the name or the line there is refused. */
+ * one, so an empty name and a byte that ends the name or the line there are
+ * refused. */
 bool pcrec_header_name_acceptable(const char *name, char *why, size_t whysz)
 {
-    if (!name || !strpbrk(name, "\"\n\r")) return true;
-    snprintf(why, whysz, "invalid output name: the header's name holds a '\"' or a "
-             "line break, which #include cannot name");
+    if (!name || (*name && !strpbrk(name, "\"\n\r"))) return true;
+    snprintf(why, whysz, "invalid output name: the header's name is empty or holds a "
+             "'\"' or a line break, which #include cannot name");
     return false;
 }
 
