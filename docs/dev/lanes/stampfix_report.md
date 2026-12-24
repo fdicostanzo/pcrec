@@ -64,4 +64,13 @@ above. The new figure is true and weak: at 1 and 2 bytes it answers, and `1` pro
 
 ## Cloud dispatch
 
-CLOUDLINES
+Dispatched at 4dcdbd6ff (test, asan, ubsan, recidentity, mechrows on S5256-S5260, S5281, S145, S146, S168, S693, S744);
+not waited for, no verdict read. `git ls-remote` after the pushes:
+
+```
+4dcdbd6ff933af9cb993fb1f65866f9d57f94f9e	refs/heads/cloud/main/asan/stampfix
+4dcdbd6ff933af9cb993fb1f65866f9d57f94f9e	refs/heads/cloud/main/mechrows/stampfix.rows.S5256_S5257_S5258_S5259_S5260_S5281_S145_S146_S168_S693_S744
+4dcdbd6ff933af9cb993fb1f65866f9d57f94f9e	refs/heads/cloud/main/recidentity/stampfix
+4dcdbd6ff933af9cb993fb1f65866f9d57f94f9e	refs/heads/cloud/main/test/stampfix
+4dcdbd6ff933af9cb993fb1f65866f9d57f94f9e	refs/heads/cloud/main/ubsan/stampfix
+```
