@@ -48,7 +48,7 @@ This worktree, before the last merge of main unless said.
 
 ## State at handoff
 
-Rulings file: header only, no entry applied. Main merged at c51494d5c or later (documents and scripts only, no compiler source); after it the build, `make strict`, the doc lints, the population checks and the new check ran again.
+Rulings file: header only, no entry applied. Main merged at 03878a9e4 (documents and scripts only, no compiler source); after it the build, `make strict`, the doc lints, the population checks and the new check ran again.
 
 Cloud runs dispatched for main at the branch head, verdicts not awaited: `cloud/main/test/compmatchfix`, `cloud/main/asan/compmatchfix`, `cloud/main/ubsan/compmatchfix`, `cloud/main/mechrows/compmatchfix.rows.S5290_S5291_S5292_S5293`.
 
