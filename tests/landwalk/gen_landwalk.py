@@ -38,7 +38,7 @@ HEADER = """# [LANDWALK] stage 1 THE `landmark-walk` ANSWER NET (lane p1build;
 # the axes sweep runs the same cells under `-fno-landmark-walk` and
 # `--harness=no-anchored-dfa` (the forward-then-reverse search) and `--engine=vm`.
 #
-# FAMILIES: N the needed byte (K249; its last five blocks are other scans
+# FAMILIES: N the needed byte (K249; its last seven blocks are other scans
 # whose pre-check the same rule keeps); W the walk (dead hits, several hits, the floor at the start
 # position, the landmark at 0 and at the end); R the reach guard (an anchored
 # run that reads past the next landmark relocates); B word context and
@@ -121,6 +121,11 @@ C(r"(?m)^a[^\n]*\n", "N: the first attempt runs ahead of the scan for the newlin
   S("aaaa", "aaa\n", "b\naa\n", "b\naa", "\na") + SP("aa\naa\n", 0, 1, 2, 3, 4))
 C(r"(*UCP)\bfoo\b", "N: the character walk with its pre-check ahead of it",
   S("foo", "éfoo", "é foo é", "fo", "ofofo", "foofoo foo") + SP("foo foo", 0, 1, 3, 4, 5), utf8=True)
+C(r"(*UCP)\b\w+@", "N: the character walk, a word of any script before the needed byte",
+  S("ab@", "é1@", " é@ b@", "éé", "@", "-@a@", "@@ßx") + SP("ab@cd@", 0, 1, 2, 3, 4, 6) + SP("ab@cd", 0, 3), utf8=True)
+C(r"(*UCP)x\b\w+@", "N: the character walk of a pattern that never matches",
+  S("x@", "xa@", "x a@", "éx@"), utf8=True)
+
 # ---- D: declines (the same answers by another scan) ----------------------------
 C(r"[^@]+@x", "D: rarity: the prefix is almost every byte, the expected walk is long",
   S("abc@x", "@x", "a@y@x"))

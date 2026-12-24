@@ -47,13 +47,16 @@ TEXT = [
     (r"a(?:b|c)*d", "byte", "landmark-walk", "dominated", "none"),
     (r"(?<=a)a*b", "byte", "landmark-walk", "dominated", "none"),
     (r"(*UCP)\bx", "utf8", "char-step", "emitted", "none"),
+    (r"(*UCP)\b\w+@", "utf8", "char-step", "emitted", "none"),
+    (r"(*UCP)\bfoo\b", "utf8", "char-step", "emitted", "none"),
+    (r"(*UCP)x\b\w+@", "utf8", "char-step", "emitted", "none"),   # matches nothing
     (r"(?>(?<!a)z)", "byte", "unanchored", "emitted", "0"),
     (r"x\d*", "byte", "unanchored", "dominated", "none"),
     (r"(?m)^a[^\n]*\n", "byte", "attempt", "emitted", "none"),
     (r"[a-z]+@x$", "byte", "rev-end", "dominated", "none"),
     (r"a[bc]d", "byte", "cover", "dominated", "none"),
 ]
-LEVEL_FLOOR, TEXT_FLOOR = 9, 10
+LEVEL_FLOOR, TEXT_FLOOR = 9, 13
 DRV = r"""
 #include <stdio.h>
 #include <stdlib.h>

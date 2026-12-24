@@ -8,7 +8,7 @@
 # the axes sweep runs the same cells under `-fno-landmark-walk` and
 # `--harness=no-anchored-dfa` (the forward-then-reverse search) and `--engine=vm`.
 #
-# FAMILIES: N the needed byte (K249; its last five blocks are other scans
+# FAMILIES: N the needed byte (K249; its last seven blocks are other scans
 # whose pre-check the same rule keeps); W the walk (dead hits, several hits, the floor at the start
 # position, the landmark at 0 and at the end); R the reach guard (an anchored
 # run that reads past the next landmark relocates); B word context and
@@ -441,6 +441,37 @@ ms 1 "foo foo" 4 7
 ms 3 "foo foo" 4 7
 ms 4 "foo foo" 4 7
 ns 5 "foo foo"
+
+# N: the character walk, a word of any script before the needed byte
+# pcre2-only
+pattern (*UCP)\b\w+@
+encoding utf8
+features all
+m "ab@" 0 3
+m "\xc3\xa91@" 0 4
+m " \xc3\xa9@ b@" 1 4
+n "\xc3\xa9\xc3\xa9"
+n "@"
+m "-@a@" 2 4
+n "@@\xc3\x9fx"
+m "ab@cd@" 0 3
+ms 1 "ab@cd@" 3 6
+ms 2 "ab@cd@" 3 6
+ms 3 "ab@cd@" 3 6
+ns 4 "ab@cd@"
+ns 6 "ab@cd@"
+m "ab@cd" 0 3
+ns 3 "ab@cd"
+
+# N: the character walk of a pattern that never matches
+# pcre2-only
+pattern (*UCP)x\b\w+@
+encoding utf8
+features all
+n "x@"
+n "xa@"
+n "x a@"
+n "\xc3\xa9x@"
 
 # D: rarity: the prefix is almost every byte, the expected walk is long
 # pcre2-only
