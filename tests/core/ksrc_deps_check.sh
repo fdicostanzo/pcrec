@@ -2,12 +2,13 @@
 # tests/core/ksrc_deps_check.sh ROOT [WORKDIR] — [KNOW-SRC] the knowledge
 # module's DEPENDENCY RULE (docs/design/measure_sets.md rev 3 §9.2, sabotage
 # S989): the kind-independent parts, src/core/ksrc.c and src/core/ksrc.h,
-# include libc/POSIX headers and `core/ksrc.h` ONLY, so a tool that links
+# include libc/POSIX headers, `core/ksrc.h` and the leaf `shared/ks_name.h`
+# (the name rule, inline, libc only; K230) ONLY, so a tool that links
 # them (`pcrec-measure`, §7.1) links nothing else of src/.
 #
 # Two independent halves, because each is blind where the other sees:
 #   (a) the INCLUDE LINES, read as text: every `#include "..."` must be
-#       "core/ksrc.h" (a `<...>` header is the platform's);
+#       "core/ksrc.h" or "../shared/ks_name.h", and that leaf quotes none (a `<...>` header is the platform's);
 #   (b) the OBJECT: ksrc.c compiled ALONE with `-Isrc` and no `-Ilib`
 #       (core/internal.h needs lib/pcrec.h, so a hidden include fails here
 #       even if (a)'s text scan were fooled, e.g. by a macro include), and
@@ -30,22 +31,22 @@ ok()  { echo "PASS: $1"; pass=$((pass + 1)); }
 bad() { echo "FAIL: $1"; fail=$((fail + 1)); }
 
 # (a) the include lines of a file, as `file: include` rows for every quoted
-# include other than core/ksrc.h; prints the population on stderr.
+# include other than core/ksrc.h and ../shared/ks_name.h; prints the population on stderr.
 quoted_offenders() {
     local n
     n="$(grep -cE '^[[:space:]]*#[[:space:]]*include' "$@" | awk -F: '{s+=$NF} END {print s+0}')"
     echo "$n" > "$W/ninc"
     grep -HE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"' "$@" |
-        grep -vE '#[[:space:]]*include[[:space:]]*"core/ksrc\.h"'
+        grep -vE '#[[:space:]]*include[[:space:]]*"(core/ksrc|\.\./shared/ks_name)\.h"'
 }
-off="$(quoted_offenders "$ROOT/src/core/ksrc.c" "$ROOT/src/core/ksrc.h")"
+off="$(quoted_offenders "$ROOT/src/core/ksrc.c" "$ROOT/src/core/ksrc.h" "$ROOT/shared/ks_name.h")"
 ninc="$(cat "$W/ninc")"
 if [ "$ninc" -lt 3 ]; then
     bad "ksrc deps (a): only $ninc include line(s) read in ksrc.c/ksrc.h — the scan has stopped matching (K35)"
 elif [ -n "$off" ]; then
-    bad "ksrc deps (a): the parts include outside libc + core/ksrc.h: $(echo "$off" | tr '\n' ' ')"
+    bad "ksrc deps (a): the parts include outside libc + core/ksrc.h + shared/ks_name.h: $(echo "$off" | tr '\n' ' ')"
 else
-    ok "ksrc deps (a): $ninc include lines in ksrc.c/ksrc.h, every quoted one core/ksrc.h"
+    ok "ksrc deps (a): $ninc include lines in ksrc.c/ksrc.h, every quoted one core/ksrc.h or the leaf shared/ks_name.h, which quotes none"
 fi
 # [MEASURE-SET] M0: the measures row is held to the same rule, with its own
 # header beside ksrc.h (a tool that links the parts links this row too).
