@@ -41,3 +41,5 @@ One run was thrown away: the first `early` build failed to compile and measured 
 - Not looked into: why the floor costs up to 1.16 on a few texts; why `[a-z]?error: [^#]*;` in utf8 only halves.
 - For the review: the first hostile family did not catch the wrong floor, the corpus did; the second (`fam2.py`), written from that witness, does: 72 of its 288 patterns go red.
 - Open for the owner: `jump-rule`, restated in the design's first section.
+
+Main, 2026-12-24: R-1 (the owner's answer to `jump-rule`, D229 add. 1) reached the rulings file after the lane had read it. Main folded it into the design's first section and "The jump rule".

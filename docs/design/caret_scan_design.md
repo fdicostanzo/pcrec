@@ -1,6 +1,6 @@
 # `^` on some branches, on the ordinary scan: design
 STATUS: DRAFT rev 1 (lane caretdesign, 2026-12-24). No build before the owner has seen it (D228).
-FROM: `caret_scan_arch.md` (ACCEPTED; "the note"), D228, D229. EVIDENCE: `docs/dev/lanes/caretdesign_evidence/` (`E4`; the note's `E2`, `E3` keep their names).
+FROM: `caret_scan_arch.md` (ACCEPTED; "the note"), D228, D229 and its addendum 1. EVIDENCE: `docs/dev/lanes/caretdesign_evidence/` (`E4`; the note's `E2`, `E3` keep their names).
 Numbers are instruction counts from this box on trial compilers, not times. Each names its probe `Q-n`; the commands are at the end.
 
 ## For the owner
@@ -27,11 +27,9 @@ Patterns with `^` in front of everything (`^abc`) and line starts (`(?m)^abc`) k
 
 **Your exception is not needed any more.** You ruled that a pattern that today skips by a fixed text keeps today's search. The reason was one pattern that would have cost up to 288 times.
 That cost came from the way back reading past the place the search had jumped to. We tried stopping it there: the 288 becomes 1.85, and none of 75 new patterns written to provoke the loss costs more than 2.7 times (24 of them cost more than 4 times without the stop, one 290).
-So the design proposes no exception. If you want the ruling kept as written, it is one line, and 20 of the 54 patterns stay as they are.
+So the design has no exception, as you ruled on 2026-12-24 for this case (`jump-rule`).
 
 **Before it lands** both searches are timed, a CSV text included, against limits written down in this document before any measurement.
-
-**Question `jump-rule`, restated.** *With the way back stopped at the jump, may the patterns that skip by a fixed text move with the others?* Leaning: yes. The most they lose on the texts we tried is 2.7 times, inside what you were told (3.0, and 4.8 outside our lists), and the switch covers it.
 
 ## Goals
 
@@ -107,7 +105,7 @@ This leaves a cost: a text with an early false `key=` and the match far behind i
 - **Sabotage rows:** floor = last landing (red on `(?<=YZQW)...`); floor = `handoff_position + 1` (red on the match at the jump); assignment dropped (red on the growth check only: answers stay right, which is why (b) exists).
 - **Size:** S.
 
-If the timing refuses U-F, the feature goes back to D229 as written: see "The jump rule".
+If the timing refuses U-F, the fallback of D229 add. 1 applies: see "The jump rule".
 
 ## Unit RM-1: two questions and a table
 
@@ -276,15 +274,9 @@ The timing below replaces these figures before the text is published.
 The medians of the 54 do not move: 1.27 on the worst text and 0.38 on ordinary text in byte.
 In utf8 K199's pattern still differs from today in one way: today gives up on a long text of near-matches, the new search answers.
 
-**The rule, so that either answer is one line.** One table row above `ordinary`, `skips-to-text`, on the attempt scan. Its predicate is a fact: *today's search would hand a required text's place to its first attempt* (`req_use` for the attempt route is the handoff, K bounded). In the corpus that is 20 patterns in each encoding.
+**RULED** (D229 add. 1, 2026-12-24, given while this design was written): no exception if the backward read can stop where the jump landed. It can, so none is built.
 
-| the owner's answer to `jump-rule` | what is built |
-|---|---|
-| the others may move too (the leaning) | U-F; no row |
-| the ruling as written | U-F, and the row `skips-to-text`: 34 patterns move and 20 stay |
-| U-F is refused, by the timing or by him, and the answer is still "only where it reads everything back" | the row, for lack of a tested narrower fact: 20 stay |
-
-The row costs something besides. The bound must ask the same fact, so K199's pattern stays on the VM and stays quadratic on near-matches, and `(?:^|\s)foo(?:\s|$)`, the example the owner was asked about, does not change.
+**If the timing refuses U-F,** the same ruling keeps today's search only for a pattern whose backward read can pass the fixed text and go on without limit. That fact is not designed or tried here. The nearest one tried is wider: one table row above `ordinary`, `skips-to-text`, whose predicate is *today's search would hand a required text's place to its first attempt* (`req_use` for the attempt route is the handoff, K bounded). In the corpus it holds for 20 patterns in each encoding, the example the owner was asked about among them, so it is not what he ruled: the narrower fact comes first, in a revision.
 
 ## The timing that decides the landing
 
@@ -314,7 +306,7 @@ Two known answers must come out: T2n has T0's search text and must lie within th
 | # | if | then |
 |---|---|---|
 | 1 | the run is void | no verdict; run again |
-| 2 | U-F: an ordinary cell over 1.05, or any cell over 1.10 | U-F does not land; back to this design. U-A does not land without it, unless with the row `skips-to-text` |
+| 2 | U-F: an ordinary cell over 1.05, or any cell over 1.10 | U-F does not land; back to this design. U-A does not land without it, unless with the fallback of D229 add. 1 |
 | 3 | U-F: a one-match-at-the-end cell over 0.20 | the same: it does not do what it is for |
 | 4 | U-A: the blank-lines cell over 5.0, or any other cell over 4.0 | stop; to the owner with the numbers |
 | 5 | U-A: the median over the ordinary cells above 0.70, or one of them over 1.25 | stop; to the owner: the gain he was told of is not there |
@@ -337,11 +329,11 @@ The note's "Corrected elsewhere at landing" list stands. With U-F, K199's entry 
 1. **Regime.** Relevant. Everything here is instructions, single calls and find-all on one box. A table walk and a jump to a computed label differ in time per instruction, so the ratios can shift either way; that is why the timing decides and not these figures. The cells most at risk are the 1.8 to 2.7 ones and U-F's 1.16.
 2. **Independent control.** Relevant. Answers are held against libpcre2, which shares nothing with pcrec, and the check was seen to fail: the last-landing floor went red in both encodings. The first hostile family did not catch that floor and the corpus did; the second family was then written from the corpus witness, and does (72 of 288).
    Costs are held against today's compiler, which is what is being compared. The populations are counted by `census.population` (6,520 patterns); the 75 patterns of Q-4 were written by this lane to provoke the loss, and the review should write its own.
-3. **What moves on regeneration.** Relevant. There is no calibrated number in the design: no threshold, no table of costs. `req_use` reads the byte-rate prior, so a new prior can change which patterns get U-F's line and, if it is built, the row `skips-to-text`. That moves program text and strategy pins; it is no `abi` event.
+3. **What moves on regeneration.** Relevant. There is no calibrated number in the design: no threshold, no table of costs. `req_use` reads the byte-rate prior, so a new prior can change which patterns get U-F's line . That moves program text and strategy pins; it is no `abi` event.
 
 ## Not run
 
-- Any timing. `make test`. RM-3's new walk, the three ladder rows in the places given here (the trial asks from one spot in the driver), `Nfa.lower.present` (the trial keeps the bit on `Ctx`), the switch itself (the trial has a test variable), and the predicate of `skips-to-text` asked where the fork and selection stand (the count of 20 is read off today's stamps).
+- Any timing. `make test`. RM-3's new walk, the three ladder rows in the places given here (the trial asks from one spot in the driver), `Nfa.lower.present` (the trial keeps the bit on `Ctx`), the switch itself (the trial has a test variable); the count of 20 for `skips-to-text` is read off today's stamps.
 - `make test-axes`; the character-stepped form.
 
 ## Commands
