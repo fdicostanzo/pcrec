@@ -46,7 +46,7 @@ it, which differs in one condition of `file_key`.
 
 | check | result |
 |---|---|
-| repros of the four on the starting build | all repeat; the K246 and K247 rows run on that build: 8 of 13 red, the other 5 are controls or build there too |
+| repros of the four on the starting build | all repeat; the K246 and K247 rows run on that build: 9 of 13 red, the other 4 are controls or build there too |
 | `make strict` | clean, final |
 | test-rxtsource, test-core, test-cli, test-code, test-resource | green, final |
 | test-alloc | green, final. It was red on the commit before: a fragment's `lstat` had gone, and with it a trial; the last source commit puts it back |
