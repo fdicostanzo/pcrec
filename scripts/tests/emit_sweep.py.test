@@ -595,7 +595,7 @@ got=$("$TIMEOUT_BIN" 60 python3 "$tests/endmark/mover_census.py" "$PCREC" "$PCRE
     && ok "endmark: an unlistable corpus file ends the run, by name" || bad "endmark: an unlistable corpus file: rc=$rc $got"
 # The scripts that run --list-source themselves: the shared reader, the oracle's
 # include lookup (a failure there keeps the file), and three that test the option.
-got=$(cd "$here/.." && grep -rlE "\"--list-source\"|'--list-source'" --include='*.py' scripts tests | sort | tr '\n' ' ')
+got=$(cd "$here/.." && grep -rlE "\"--list-source\"|'--list-source'" --include='*.py' scripts tests | LC_ALL=C sort | tr '\n' ' ')
 want='scripts/emit_sweep.py tests/cli/message_check.py tests/core/cli_alloc_check.py tests/harness/verify_rxt.py tests/subst/cli_option_census.py '
 [ "$got" = "$want" ] && ok "no script but the shared reader lists the corpus itself" || bad "scripts that run --list-source: $got"
 
