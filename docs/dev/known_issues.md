@@ -125,6 +125,17 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K240 — OPEN (found by review r324 F8, 2026-12-23; no plan row: a bug, D203) — a path in a compile message is rewritten when it holds the prefix placeholder
+
+A directory named byte 0x01 then `q` reads `nomyfn` in the refusal. CLASS: caller text passes through the pass that puts the prefix into OUR text (`pcrec_ctx_fail`). Only the message is wrong, and only for such names; no artifact is affected.
+**Fix shape (class level):** the placeholder is rendered in the format string, before caller text is inserted. Count the messages that insert caller text first.
+
+## K239 — OPEN (found by review r324 F10, 2026-12-23; no plan row: a bug, D203) — `pcrec-analyze` takes a failed read for the end of the file
+
+REPRO: a directory, or `/proc/self/mem`, as input: exit 0 and a whole bundle with `bytes 0`. A real file whose read fails half way gives a frequency table of the first half, with no word said.
+CLASS: K234's, one step on: a failed READ is an answer (analyze/count.c reads to the end with no `ferror`). Siblings: `--check` says "not found" for a file it may not read (analyze/main.c); by reading only, the harness lever `harness_measures_load` in cli/main.c. `file_calls_check.py` scans neither analyze/ nor read calls.
+**Fix shape (class level):** every read loop ends in one question, end or error, and an error refuses with path and reason; the check scans analyze/ and read calls too. After lane/notknown lands.
+
 ## K238 — OPEN (found by lane reread, 2026-12-23; repeated by main; no plan row: a bug, D203) — SPEED: `<prefix>_match` on an attempt-scan artifact reads the whole subject to say "not here"
 
 REPRO: `(?:^|b)[a-c]+\d`, one `rx_match` at position 1 of a subject of `x`: about 328,000 instructions at 16 KiB, 1,311,000 at 64 KiB (20 a byte). The same pattern without the `^` arm: about 100, flat.
@@ -147,7 +158,7 @@ CLASS: a capacity divided by a cost per BYTE, over work that is not paid per byt
 
 CLASS: the compound build reads EVERY failure of a part as "this part declines". K228 was the same for want of memory (fixed on lane/oom2); an internal error, the compiler's own broken invariant, is the second kind. Site: src/core/compound.c.
 Effect: a compiler fault is hidden behind a slower artifact, and a guard placed in the emitters does not go red on a part. No wrong answer is known.
-**Fix (ruled by main, 2026-12-23):** the list the other way round, as K234's: only a refusal the part raises as a DECLINE falls back to the plain form; every other failure is the compile's own. After lane/oom2 and lane/stampabi land. Test: an internal error raised by a test lever in each kind of part refuses the compile.
+**Fix (ruled by main, 2026-12-23):** the list the other way round, as K234's: only a refusal the part raises as a DECLINE falls back to the plain form; every other failure is the compile's own. After lane/oom2 and lane/stampabi land. With it (r324 F9): the three booleans `failed_nomem`, `failed_internal`, `failed_unread` become one cause that `PcrecBroke` shares, so the compiler names a reader that forgot a value. Test: an internal error raised by a test lever in each kind of part refuses the compile.
 
 ## K234 — OPEN (found by lane oom2fix 2026-12-23; no plan row: a bug, D203) — with no free file descriptor a compile silently uses another file than the one the caller has
 

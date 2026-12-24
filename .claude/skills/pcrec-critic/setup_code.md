@@ -65,3 +65,4 @@ A commit uniting two lanes' branches.
 - **SC-54** A dual build for a new CACHE ignores the cache's size cap, so small corpus machines reach it (r289).
 - **SC-55** A STATUS file is appended by the jobs only; nobody edits it in place (r299).
 - **SC-57** No planted copy lies inside a tree while a suite runs in it: suites enumerate files, and the plant turns them red (r326).
+- **SC-58** An injector subject: time ONE plant run before queueing the batch, and run only the mode the row's suite uses (r324: 6 to 7 minutes a plant against 2).
