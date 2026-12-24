@@ -8,7 +8,7 @@ SAB_ID="S5281-region-exit-guard-only-with-restores"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="codegen"
 SAB_DESC="the region exit bounds test is emitted only for a region that restores captures"
-SAB_DOC_FIGURE="PREDICTED: codegen [K36] red on the 'a(?R)?b' witness only."
+SAB_DOC_FIGURE="MEASURED 2026-12-23: codegen 1fail/363pass, the 'a(?R)?b' [K36] witness."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    pcrec_vm_b_branch(v->sb, vm_condf(v, "run->call_top >= run->resume_cap"),
