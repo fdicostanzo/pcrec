@@ -4850,3 +4850,4 @@ never edited afterwards.
 - `stampabi_report.md` — K36, K209, K233, one abi event (118): the region exit tests before it reads, a ceiling of 0 means none, the table stamp is held to the tables written (S5256-S5260).
 - `anafix_report.md` — K230 (2026-12-23, lane anafix): the analyzer's default scan is what the compiler reads, its usage text, the guide chapter on analyses (S5241).
 - `anafix2_report.md` — the fixes of review r317: K230's class (every analyzer form that ends rc 0 loads in the compiler, or usage names it) and K231, the merge's dead stack read (S5247-S5250).
+- `stampfix_report.md` — the fixes of review r322 on lane/stampabi: the K209 refusal told and celled, the [K36] check counts the return's read (S5281), one reader of `_DFA_TABLE`, the ceiling spec text, one IR baseline re-pinned.
