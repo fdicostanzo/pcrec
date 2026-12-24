@@ -10352,6 +10352,10 @@ struct PcrecGroupTab {
     unsigned char *row;     /* followed-column membership */
     unsigned char *settled; /* followed values final */
     long long   *lo, *hi, *hs;   /* the followed column, characters */
+    /* What a backreference by a name of several groups reads, per member list
+     * and column, once the members are final (src/opt/mrl.c `wm_bref`, K223). */
+    PcrecKeyMap *bref_memo;
+    Arena       *arena;
 };
 
 /* [VLOOKBEHIND] stage 2 THE LOOKBEHIND ENTRIES: a branch's least length
