@@ -14,12 +14,10 @@ no product code. Instructions against today, mean / patterns worse by more than 
 | no match, 4 KB | 0.73 / 6 (x2.33) | 0.73 / 6 (x2.33) |
 | match-here at a match / wrong first byte | 1.20 / 315; 1.07 / 305 | 0.97 / 0; 0.96 / 0 |
 
-The review's 44 patterns: match-here x1.40 -> x1.00, search x0.51 in both. All five tunes agree. The split does not cost more
-than it saves: it gives up a tenth of the size (3.29 MB against 3.09; today 4.92) and loses no match-here cell but two long-run ones (at most 9 %, same C text).
+The review's 44 patterns: match-here x1.40 -> x1.00, search x0.51 in both. All five tunes agree. The split saves more than it
+costs: 3.29 MB against the full move's 3.09 (today 4.92); match-here loses only on 2 long runs (at most 9 %, same C text).
 
 ## Decisions
-
-For main to confirm; each is reasoned in the design.
 
 1. DIFFERS FROM YOUR RULING ON F1: every resolved non-nullable pattern is split, not only those needing no resume stack. "Needs
    no resume stack" is known only after the VM program is emitted (a second compile attempt); the rule as ruled was measured too
@@ -38,16 +36,15 @@ THE OWNER'S QUESTIONS are now `captures-build-go`, `class-string-search` (NEW: s
 text without a match, as their group-free twins do today) and `group-zero-reach`. `match-here-cost` is withdrawn.
 
 ## Checks run
-
 - Census: 503 patterns, 7,764 rows at each of 5 tunes: every match and slot equal to today's.
 - Generated: 3,600 patterns, 41,172,483 calls, 4,347,451 matches against libpcre2 10.46: 0 wrong; 1,334 patterns never matched.
 - Match-here's C text equal to today's on 463 of 471; the other 8 never match and become empty DFA artifacts.
 - NOT run: any timing; `make test` (no product change); UCP patterns under the split; the literal sweep of the tests (U4d's).
   gcc warns of one unused static in some trial artifacts; the build must drop it.
-- `summary_lint.py --drift`, `make test-doc-lint test-plan-lint`, `scripts/lanecheck`: run on the committed text.
+- Clean (two summaries drift, not from this lane): `summary_lint.py --drift`, `make test-doc-lint test-plan-lint`, `scripts/lanecheck`: run on the committed text.
 
 ## State at handoff
 
 Complete; branch lane/capdesign, docs and evidence only. Rulings file read before the commit: empty, no entry applied. Scratch
-(`/var/tmp/pcrec-pcrec/scratch/capdesign2/`, 1.3 GB) can go; the trial rebuilds from the patch (§11). Next: main's review of
-decision 1, then the page to the owner. I also added the missing history-index line of lane capdesign's report.
+(`/var/tmp/pcrec-pcrec/scratch/capdesign2/`, 1.3 GB) can go; the trial rebuilds from the patch (§11). Next: main rules
+decision 1, then the page to the owner. Added too: the missing history-index line of lane capdesign's report.
