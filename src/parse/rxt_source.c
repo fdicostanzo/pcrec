@@ -4731,8 +4731,9 @@ typedef struct {
 
 /* `path`'s real path, arena-owned; `path` itself when it does not resolve
  * (a node keyed on its spelling still equals itself). It asks for the KEY of a
- * file already read, never whether a file is there, so K234's list is not for
- * it: only want of memory refuses. A relative path below a directory that may
+ * file already read, or for another name of that file's directory (`line_dir`),
+ * never whether a file is there, so K234's list is not for it: only want of
+ * memory refuses. A relative path below a directory that may
  * not be searched has no real path, and its file reads well. */
 static const char *reach_real(Arena *a, const char *path)
 {
