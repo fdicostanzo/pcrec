@@ -1818,7 +1818,7 @@ static const FitRung fit_rungs[] = {
        * own comment states why `ESEL_SIZE_CAP_RETRY` sits outside the
        * DFA-overflow range at the C level). */
       .axlist = { { "engine-route", 8, "size-cap-retry", 0, 0, "",
-                    "auto, an emitted-size cap (--max-emit-code-bytes/--max-emit-bytes) or the VM-node limit REFUSED the exact artifact, and the size-cap ladder (docs/spec/tuning.md §2.17) shipped a smaller one: [OPT-4]'s size rung rebuilt it with a prefilter from the count-collapsed language that SURVIVED, or a later [PF-DROP] rung dropped the optional anchored machine, the landmark walk, the VM's alternation islands, the premultiplied table or the prefilter, or declined the DFA engine for the VM (K177). Distinct from collapsed-prefilter, which is the [SEL-1] DFA-state-cap rung's own success" } } },
+                    "auto, an emitted-size cap (--max-emit-code-bytes/--max-emit-bytes) or the VM-node limit REFUSED the exact artifact, and the size-cap ladder (docs/spec/tuning.md §2.17) shipped a smaller one: [OPT-4]'s size rung rebuilt it with a prefilter from the count-collapsed language that SURVIVED, or a later [PF-DROP] rung dropped the optional anchored machine, the landmark walk, the VM's alternation islands, the premultiplied table or the prefilter, or declined the DFA engine for the VM (K177); or no artifact fitted at the --tune position asked for and the one built at min-size did (tuning.md §5.5), which reads this value ahead of the four before it. Distinct from collapsed-prefilter, which is the [SEL-1] DFA-state-cap rung's own success" } } },
     /* [LANDWALK] ahead of `drop-anchored`: the walk's own machine ML is the
      * cheaper loss (the composite's per-byte scan comes back, the anchored
      * fast path stays); then A, then the table. */
@@ -1947,6 +1947,7 @@ static void broke_say(const PcrecEmitIn *in, PcrecBroke how)
 typedef enum { RUN_REFUSED, RUN_OVER_SIZE, RUN_BROKEN } RunEnd;
 typedef struct {
     bool   again;   /* in: the second run of one compile; its notes are not said twice */
+    int    asked;   /* in: the caller's `--tune` position, where `again` */
     RunEnd end;     /* out: read only where the run returned nonzero */
 } CompileRun;
 
@@ -3143,6 +3144,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.err = err;
         cx.opt = &defo;
         cx.xdeny = xdeny;
+        cx.tune_asked = this_run->again ? this_run->asked : defo.tune;
+        cx.tune_returned = this_run->again;
         cx.user_prefix = user_prefix;
         /* [EMIT-ENTRIES] the driver-tier emission input (NULL: the default
          * request), the same on every attempt of this compile. */
@@ -4695,8 +4698,9 @@ static bool tune_return_applies(const CompileRun *run, const pcrec_options *opt,
  * §5.5). The second run is a whole compile from the caller's own request with
  * only the position replaced, never a rung of the first run's ladder, so no
  * state of the first reaches it, every cell of the dial is asked at once, and
- * its artifact is byte for byte `--tune=min-size`'s. Every other option stays
- * the caller's. If it is refused too, the FIRST refusal is the answer: it
+ * its artifact is `--tune=min-size`'s but for two stamps: `<PREFIX>_TUNE` says
+ * the position asked for and `<PREFIX>_ENGINE_SEL` that a size limit forced
+ * another artifact. Every other option stays the caller's. If it is refused too, the FIRST refusal is the answer: it
  * speaks of the position that was asked for. A second run that BROKE reports
  * its own failure, since it gave no verdict. */
 static int compile_fitted(const char *pattern, const pcrec_options *opt,
@@ -4705,7 +4709,7 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
                           PcrecFactsHook facts_hook, void *facts_ud,
                           const PcrecEmitIn *emit_in, int *describe_ncap)
 {
-    CompileRun run = { false, RUN_REFUSED };
+    CompileRun run = { .again = false, .end = RUN_REFUSED };
     int rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
                             facts_hook, facts_ud, emit_in, describe_ncap, &run);
     pcrec_options small;
@@ -4713,7 +4717,7 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
     if (opt) small = *opt;
     if (rc == 0 || !tune_return_applies(&run, &small, emit_in)) return rc;
 
-    const char *asked = pcrec_tune_token(small.tune);
+    run.asked = small.tune;
     small.tune = PCREC_TUNE_MIN_SIZE;
     pcrec_error first;
     if (err) first = *err;
@@ -4724,7 +4728,7 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
         fprintf(stderr,
                 "pcrec: note: the artifact is over a size limit at --tune=%s; "
                 "built at --tune=%s instead, which fits.\n",
-                asked, pcrec_tune_token(small.tune));
+                pcrec_tune_token(run.asked), pcrec_tune_token(small.tune));
     else if (err && run.end != RUN_BROKEN)
         *err = first;
     return rc;

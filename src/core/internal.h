@@ -5401,6 +5401,13 @@ struct Ctx {
      * the first attempt wanted. Recorded where it is still true, carried like
      * `dfa_overflow_why` and for the same reason. */
     bool                 dfa_was_engine;
+    /* The caller's `--tune` position, what `<PREFIX>_TUNE` says. `opt->tune`
+     * is the position whose cells this attempt reads: another one, `min-size`,
+     * only in the second run of a compile refused for its size
+     * (`compile_fitted`), which `tune_returned` marks and `<PREFIX>_ENGINE_SEL`
+     * says. */
+    int                  tune_asked;
+    bool                 tune_returned;
     /* [DEC-FALLBACK] B2 THE FIRED RECORD (docs/design/dec_fallback.md §1.3):
      * the token payload of every ATTRIBUTING T1 row fired so far on this
      * compile, in FIRING order (each fires at most once), seeded by

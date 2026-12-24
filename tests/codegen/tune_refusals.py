@@ -4,8 +4,8 @@
 usage: tune_refusals.py PCREC [--every N] [--jobs N]     (run by run_tune_dial.sh §7; prints PASS:/FAIL: lines)
 
 THE RULE, held at every position against `min-size`: both compile or both refuse. Three populations, each counted:
-  SECOND  patterns only min-size's cells fit: every other position must ship min-size's own bytes, say so once on
-          stderr, and say nothing about another position under --size-cap=refuse, which keeps the refusal;
+  SECOND  patterns only min-size's cells fit: every other position must ship min-size's artifact with its own token
+          in RX_TUNE and `size-cap-retry` in RX_ENGINE_SEL, say so once on stderr, and say nothing about another position under --size-cap=refuse, which keeps the refusal;
   LARGE   shapes stepped over the size limits, and the growth sweep's explicit emitted-size, node and product cells;
   CORPUS  one distinct corpus pattern in N, in both encodings (--every 1: all of them, about 65,000 compiles).
 The corpus alone cannot see the fault: no pattern of it fits at one position only. So a SECOND row that stops
@@ -13,6 +13,7 @@ needing a second run fails here and is to be re-aimed, never dropped.
 """
 import argparse
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -41,6 +42,7 @@ GROWTH_LIMITS = {"PCREC_MAX_VM_EMIT_CODE_BYTES", "PCREC_MAX_EMIT_BYTES", "PCREC_
 ARG_MAX = 100000            # one argv string holds 128 KB
 FLOOR_LARGE, FLOOR_REFUSED, FLOOR_CORPUS = 45, 15, 6000
 NOTE = "built at --tune=min-size instead"
+STAMPS = re.compile(rb'#define RX_(TUNE|ENGINE_SEL) "([^"]*)"\n')
 npass = nfail = 0
 
 
@@ -91,8 +93,10 @@ def second_runs(pool):
         for (_, tok), (art, err) in zip(POSITIONS[1:], got[1:]):
             if art is None:
                 bad.append("%s refuses it: %s" % (tok, err.strip()[-160:]))
-            elif art != small:
+            elif STAMPS.sub(b"", art) != STAMPS.sub(b"", small):
                 bad.append("%s ships other bytes than min-size (or it fits there now: re-aim this row)" % tok)
+            elif STAMPS.findall(art) != [(b"TUNE", tok.encode()), (b"ENGINE_SEL", b"size-cap-retry")]:
+                bad.append("%s stamps %s" % (tok, STAMPS.findall(art)))
             elif err.count(NOTE) != 1 or "--tune=%s;" % tok not in err:
                 bad.append("%s does not say once that it was built at min-size" % tok)
         say(not bad, "%s: every position ships min-size's artifact and says so%s" % (what, ": " + "; ".join(bad) if bad else ""))
