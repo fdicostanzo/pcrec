@@ -2909,10 +2909,11 @@ for nk_f in log dd; do
     ln -s /proc/self/mem "${nk}/io/${nk_f}.rxt"
     for nk_d in noread nosearch nofile; do printf 'pattern a+\nname dd\n' > "${nk}/${nk_d}/${nk_f}.rxt"; done
 done
-nk_ask() {   # WANT-TEXT-WHEN-FOUND ARG... : "next", "other", or "1:<the path>: <the reason>"
+nk_ask() {   # WANT-TEXT-WHEN-FOUND ARG... : "next", "other", or "1:<the path>: <the reason>", after "by <file in src/>:<line>: "
+             # when the refusal names the line that asks for the file (K256)
     local want="$1" out rc; shift
     out="$("${PCREC}" "$@" 2>&1)"; rc=$?
-    if [ "$rc" -ne 0 ]; then echo "$rc:$(printf '%s\n' "$out" | sed -n 's/^pcrec: \(\[value-shape\] \)\{0,1\}\(.*: \)cannot be read: \([^(]*[^( ]\).*/\2\3/p')"
+    if [ "$rc" -ne 0 ]; then echo "$rc:$(printf '%s\n' "$out" | sed -n 's/^pcrec: \(\[value-shape\] \)\{0,1\}\(.*: \)cannot be read: \([^(]*[^( ]\).*/\2\3/p' | sed 's|^[^:]*/src/\([a-z]*\.rxt:[0-9]*: \)|by \1|')"
     elif [ "$out" = "$want" ]; then echo next; else echo other; fi
 }
 nk_an="$("${PCREC}" -I "${nk}/next" --analysis log --pattern abc -o - 2>&1)"
@@ -2921,7 +2922,7 @@ assert_eq "K234 fixtures: the second directory's analysis is not the built-in on
     "$(nk_ask "${nk_an}" --analysis log --pattern abc -o -)"
 nk_case() {  # LABEL DIR WANT-ANALYSIS WANT-LIBRARY
     assert_eq "K234 $1, an analysis" "$3" "$(nk_ask "${nk_an}" -I "$2" -I "${nk}/next" --analysis log --pattern abc -o -)"
-    assert_eq "K234 $1, a library" "$4" "$(nk_ask "${nk_lib}" -I "$2" -I "${nk}/next" -o - "${nk}/src/e.rxt")"
+    assert_eq "K234 $1, a library" "${4/#1:/1:by e.rxt:1: }" "$(nk_ask "${nk_lib}" -I "$2" -I "${nk}/next" -o - "${nk}/src/e.rxt")"
 }
 nk_case "a missing directory is skipped" "${nk}/absent" next next
 nk_case "a plain file for a directory is skipped" "${nk}/plain" next next
@@ -2943,9 +2944,11 @@ if [ "$(id -u)" != 0 ]; then
     nk_case "a directory that may not be listed (a library's needs no listing)" "${nk}/noread" "1:${nk}/noread: ${nk_perm}" other
     nk_case "a directory that may not be searched is refused" "${nk}/nosearch" "1:${nk}/nosearch/log.rxt: ${nk_perm}" "1:${nk}/nosearch/dd.rxt: ${nk_perm}"
     nk_case "a file that may not be read is refused" "${nk}/nofile" "1:${nk}/nofile/log.rxt: ${nk_perm}" "1:${nk}/nofile/dd.rxt: ${nk_perm}"
-    assert_eq "K234 a fragment that may not be read refuses its entry" "1:${nk}/src/f.rxt: ${nk_perm}" "$(nk_ask x -o - "${nk}/src/i.rxt")"
-    assert_eq "K234 ... and its listing" "1:${nk}/src/f.rxt: ${nk_perm}" "$(nk_ask x --list-source "${nk}/src/i.rxt")"
+    assert_eq "K234 a fragment that may not be read refuses its entry" "1:by i.rxt:1: ${nk}/src/f.rxt: ${nk_perm}" "$(nk_ask x -o - "${nk}/src/i.rxt")"
+    assert_eq "K234 ... and its listing" "1:by i.rxt:1: ${nk}/src/f.rxt: ${nk_perm}" "$(nk_ask x --list-source "${nk}/src/i.rxt")"
     assert_eq "K234 an operand in a directory that may not be searched" "1:${nk}/nosearch/dd.rxt: ${nk_perm}" "$(nk_ask x -o - "${nk}/nosearch/dd.rxt")"
+    printf 'lib "g.rxt"\n\npattern z\n' > "${nk}/src/lg.rxt"; printf 'pattern a\n' > "${nk}/src/g.rxt"; chmod 000 "${nk}/src/g.rxt"
+    assert_eq "K256 a library that is there and may not be read" "1:by lg.rxt:1: ${nk}/src/g.rxt: ${nk_perm}" "$(nk_ask x -o - "${nk}/src/lg.rxt")"
     chmod 755 "${nk}/noread" "${nk}/nosearch"
     # a shell below a directory it may not search: every file is readable by its relative path, and none has a
     # real path. The build is the one the same files give elsewhere.
@@ -2976,6 +2979,21 @@ fi
 nk_deep="${nk}/$(printf '%0120d' 0)/$(printf '%0120d' 0)"
 mkdir -p "${nk_deep}"; ln -s loop "${nk_deep}/loop"
 assert_eq "K234 the reason is there after a long path" "1:...${nk_deep: -123}/loop: ${nk_loop}" "$(nk_ask x -o - "${nk_deep}/loop")"
+
+# K256 the line that asks for an unreadable file is named, at any depth and by every reader: an "include" line (its
+# file looked up, then read), a "lib" line (the same), and each below a file that another line reached.
+ln -s loop.rxt "${nk}/src/loop.rxt"
+printf '# a comment\n\ninclude "loop.rxt"\n\npattern a\n' > "${nk}/src/il.rxt"
+printf '# a comment\nlib "loop.rxt"\n\npattern a\n' > "${nk}/src/ll.rxt"
+printf 'include "il.rxt"\n\npattern z\n' > "${nk}/src/iil.rxt"; printf 'lib "ll.rxt"\n\npattern z\n' > "${nk}/src/lll.rxt"
+printf 'lib "il.rxt"\n\npattern z\n' > "${nk}/src/lil.rxt"
+nk_by="${nk}/src/loop.rxt: ${nk_loop}"
+for nk_f in il iil lil; do assert_eq "K256 the include line, from ${nk_f}.rxt" "1:by il.rxt:3: ${nk_by}" "$(nk_ask x -o - "${nk}/src/${nk_f}.rxt")"; done
+for nk_f in ll lll; do assert_eq "K256 the lib line, from ${nk_f}.rxt" "1:by ll.rxt:2: ${nk_by}" "$(nk_ask x -o - "${nk}/src/${nk_f}.rxt")"; done
+# two long paths: each gives its end, the asking line's number and the reason are whole
+cp "${nk}/src/ll.rxt" "${nk_deep}/ll.rxt"; ln -s loop.rxt "${nk_deep}/loop.rxt"
+nk_long2="$("${PCREC}" -o - "${nk_deep}/ll.rxt" 2>&1)"
+case "$nk_long2" in "pcrec: [value-shape] ..."*"0/ll.rxt:2: ..."*"0/loop.rxt: cannot be read: ${nk_loop}") pass "K256 two long paths" ;; *) fail "K256 two long paths" "$nk_long2" ;; esac
 
 # ---------------------------------------------------------------------------
 # K240 a refusal gives the caller's own text as it is, the bytes that stand for

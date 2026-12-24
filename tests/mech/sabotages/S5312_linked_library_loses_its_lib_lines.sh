@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/rxtsource/run_rxtsource_tests.sh|"\$LP/e_fwd\.rxt" -o|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        const char *key = file_key(&cl->root->arena, rp, rreal, &klen);'
+SAB_BEFORE='        const char *key = file_key(&cl->root->arena, &by, rp, rreal, &klen);'
 SAB_AFTER='        const char *key = rreal; klen = strlen(rreal);   /* SABOTAGE S5312 */'

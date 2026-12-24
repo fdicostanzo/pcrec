@@ -125,10 +125,11 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
-## K256 — OPEN (K239's open part, given its own entry by review r338 F8, 2026-12-24; no plan row: a bug, D203) — a refusal of an unreadable file does not name the line that asks for it
+## K256 — FIXED 2026-12-24 (lane readfix; K239's open part, given its own entry by review r338 F8, 2026-12-24; no plan row: a bug, D203) — a refusal of an unreadable file does not name the line that asks for it
 
 REPRO: `lib "locked.rxt"` with the file at mode 000: `locked.rxt: cannot be read: Permission denied`, with no file and line of the `lib` or `include` line. A missing file is refused with both. Three such refusals.
-CLASS: a refusal about a file raised where the asking line is not known. **Fix shape:** the reader returns the reason, and the line's own reader raises the refusal (`rxt_fail`), for all three.
+CLASS: a refusal about a file raised where the asking line is not known.
+**Fixed (lane readfix).** The asking line (`RxtAsk`, src/parse/rxt_source.c) goes with the file to every place that looks one up or reads one for a `lib` or `include` line, and the one composer of the refusal (`lib_unread`) puts it first: `entry.rxt:1: locked.rxt: cannot be read: Permission denied`, the innermost line at any depth. The refusal stays a failure of the read and not the line's own (`rxt_fail`, the entry's first fix shape): a reader of fragments passes over a line's own refusal, and K234 rests on this one never being passed over. Tests: tests/cli, the K256 rows, and the K234 rows for libraries and fragments; sabotage S5339.
 
 ## K255 — OPEN, low (review r338 F5, F6, F19, 2026-12-24; no plan row: a bug, D203) — a library's path grows with each `lib` line, and a linked library is parsed twice
 
