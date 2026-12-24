@@ -125,6 +125,18 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K247 — OPEN (found by review r331 K7, 2026-12-23; no plan row: a bug, D203) — one library named by two spellings is read twice, and refused as defining its names twice
+
+REPRO (the critic's, the same on main's build): `lib "dd.rxt"` and `lib "./dd.rxt"`, or the second through a symlink: refused, "'dd' dup". A library that names itself as `"sub/../selfd.rxt"` is read again under a longer path each time, until the path is too long to exist; exit 0 after about 0.35 s.
+CLASS: a file's identity asked of its spelling. `closure_seen` (src/parse/rxt_source.c) keys on the path as spelled; the embedded-code gate and `read_fragments` key on the real path.
+**Fix shape (class level):** the visited set keys on the real path, which lane/notknown keeps beside the key. After it lands, with K246.
+
+## K246 — OPEN (found by review r331 K8, 2026-12-23; repeated by main; no plan row: a bug, D203) — a library's own `lib` line that names no file is passed over without a word
+
+REPRO: `hroot.rxt` has `lib "hole.rxt"`, `hole.rxt` has `lib "nowhere.rxt"`, which does not exist: exit 0. A name it should have defined is refused only where it is called. docs/spec/rxt_format.md's `lib` row says such a line is refused by name.
+CLASS: a failure left to "the caller" that no caller sees. `closure_walk` (src/parse/rxt_source.c) skips a line that resolves to nothing, twice (`<store>` and `"path"`), with the comment "refused by the caller"; the caller checks only the entry file's own lines.
+**Fix shape (class level):** the walk refuses each line it cannot resolve, naming the file and line that holds it; the entry's own check then goes. After lane/notknown lands.
+
 ## K245 — OPEN (found by review r330 F2, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER with `-fno-startpos-guard`: the character-stepped form can report a match that begins before the caller's start
 
 REPRO: `-e utf8 --ucp -fno-startpos-guard`, `\b\w*\b`, `rx_search` from 1 over `c3 a9 61`: (0,3). Also `\bfoo|\w+`. The byte-stepped form answers (2,3). The default guard refuses that start (-7), so default builds are not affected.
