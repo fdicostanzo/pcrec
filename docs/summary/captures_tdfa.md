@@ -16,10 +16,12 @@ fixed-offset, 217 operation-free finish, 113 tagged finish.
 
 **Stage 1 = fixed-offset captures only** (D208 add. 6: "the capture optimization that doesn't require an extra
 pass of any kind ... puts the rest on even footing"). Design of record
-docs/design/dfa_engine/fixcap_design.md, rewritten 2026-12-24 (lane capdesign; PROPOSED, not reviewed): of 877
-captures-only patterns 503 have every group at a fixed place, and 458 pass its admission rule (§5: resolved, not
-nullable, match-here one bounded attempt). Instruction counts: search and size about halve, match-here gets 18 % worse
-on the mean. Owner BUILD GO for U1-U3 only ("fixcap3: go"); U4 waits on his answer to the note's page.
+docs/design/dfa_engine/fixcap_design.md, revised 2026-12-24 after review r354 (lane capdesign2; PROPOSED): of 877
+captures-only patterns 503 have every group at a fixed place, and 471 of them get the SPLIT (§4): search and find-all end at
+the DFA's span and fill the groups by addition, match-here keeps today's VM code. Instruction counts: search and size about
+halve, match-here unchanged; six class strings search up to x2.3 slower on text without a match, as their group-free twins
+do. The whole-artifact move to the DFA stays only for `--engine=dfa`, `&` and the UCP boundary. Owner BUILD GO for U1-U3
+only ("fixcap3: go"); U4 waits on his answer to the note's page.
 
 **Units** (docs/design/dfa_engine/fixcap_design.md §9):
 - U1 = RF-2 + K188: override and island refusal read row 1's recorded verdict. LANDED 7f3f7f591; r231 READY WITH
@@ -30,11 +32,10 @@ on the mean. Owner BUILD GO for U1-U3 only ("fixcap3: go"); U4 waits on his answ
   group 0 only through the writer) and F10 (emit_compound.c's part-group UNSET fill).
 - U3 the fact, dark: LANDED 9d3f6fb0b (r240 READY WITH LISTED FIXES; fixes by tdfau3fix, u3tri's wide-class arm).
   `facts.def` row `group_offsets`, the kind bit derived from it; no emitted byte moved.
-- U4 the DFA consumer, NOT started, proposed as four landings: U4a groundwork (register row 54, r233 F2 and F10), U4b
-  the listing of a `.rxt` composition (§12), U4c the programs refused today (`&` or a UCP boundary beside a fixed
-  group), U4d the move of the 458, with the `no-group-offsets` lever; only U4d waits for the timing rule (§6: 58
-  patterns, one night window, per-regime geometric means with a floor measured in the window, bench O-129). No abi
-  step expected (D207).
+- U4 the consumer, NOT started, proposed as four landings: U4a groundwork (register row 54, `cand_finish_of` takes its asker,
+  r233 F2), U4b the listing of a `.rxt` composition (§12), U4c the full move where there is no VM or `--engine=dfa` asks,
+  U4d the split of the 471, with a public deny flag and the new stamp `RX_VM_SEARCH` (one abi step); only U4d waits for the
+  timing rule (§6: 69 patterns, one night window, five classes judged each by itself, a floor measured in the window).
 - Next after U4: group 0 at a fixed place, `(?<0>B)` (§7), then tag edges (§8).
 - U5 the VM consumer: DEFERRED (D77).
 

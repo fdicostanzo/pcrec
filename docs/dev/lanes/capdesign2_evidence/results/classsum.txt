@@ -1,0 +1,22 @@
+patterns 503 today's prefilter Counter({'hybrid': 471, 'none': 32})
+match-here text, today against split: Counter({'same': 463, 'differs': 8})
+  RX_ENGINE changes on 8 of 471
+  RX_ENGINE_WHY changes on 8 of 471
+  RX_RESUME_FRAMES changes on 8 of 471
+  RX_TRAIL_FRAMES changes on 8 of 471
+  RX_STEP_BUDGET changes on 8 of 471
+  RX_WORK_BUDGET changes on 8 of 471
+  RX_VM_FRAMELESS changes on 8 of 471
+  RX_VM_PROGRAM_BYTES changes on 8 of 471
+  RX_VM_ENTRY_SHAPE changes on 8 of 471
+  RX_DFA_SCAN changes on 171 of 471
+  RX_DFA_START changes on 168 of 471
+  RX_DFA_PREFILTER changes on 179 of 471
+[(('unanchored', 'cover'), 160), (('unanchored', 'unanchored'), 143), (('attempt', 'attempt'), 93), (('rev-end', 'rev-end'), 64), (('unanchored', 'empty'), 8), (('unanchored', 'landmark-walk'), 3)]
+differs: ['((?=abc)z)', '((?=ab|cd)z)', '((?=a|bc)z)', '((?!)z)', '((?<!)z)', '((?*abc)z)']
+class attempt           93 | size n93 0.50 max 0.93 worse 0 | one n93 0.47 max 1.14 worse 3 | sparse4096 n3 0.92 max 1.00 worse 0 | none4096 n93 0.55 max 1.00 worse 0 | dense4096 n3 0.50 max 0.74 worse 0 | here n93 0.98 max 1.00 worse 0
+class cover            160 | size n160 0.45 max 0.75 worse 0 | one n160 0.44 max 1.11 worse 2 | sparse4096 n147 0.63 max 2.30 worse 6 | none4096 n160 0.77 max 2.33 worse 6 | dense4096 n147 0.45 max 1.31 worse 3 | here n160 0.99 max 1.01 worse 0
+class empty              8 | size n8 0.14 max 0.16 worse 0 | one n8 0.37 max 0.58 worse 0 | sparse4096 - | none4096 n8 0.07 max 0.08 worse 0 | dense4096 - | here n8 0.54 max 1.00 worse 0
+class landmark-walk      3 | size n3 0.61 max 0.61 worse 0 | one n3 0.60 max 0.62 worse 0 | sparse4096 n3 0.54 max 0.54 worse 0 | none4096 n3 0.99 max 1.00 worse 0 | dense4096 n3 0.65 max 0.66 worse 0 | here n3 1.00 max 1.00 worse 0
+class rev-end           64 | size n64 0.62 max 0.99 worse 0 | one n64 0.54 max 0.75 worse 0 | sparse4096 - | none4096 n60 0.70 max 0.81 worse 0 | dense4096 - | here n64 0.98 max 1.00 worse 0
+class unanchored       143 | size n143 0.68 max 1.02 worse 0 | one n143 0.64 max 0.92 worse 0 | sparse4096 n122 0.87 max 1.00 worse 0 | none4096 n140 0.96 max 1.01 worse 0 | dense4096 n122 0.67 max 0.88 worse 0 | here n143 0.97 max 1.00 worse 0
