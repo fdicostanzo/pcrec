@@ -105,6 +105,25 @@ git -C "$R" rev-parse -q --verify lane/dirty >/dev/null && bad "lane/dirty branc
 [ -d worktrees/unmerged ] && git -C "$R" rev-parse -q --verify lane/unmerged >/dev/null && ok "unmerged untouched" || bad "unmerged touched"
 out=$(run --apply --dir scratchdir)
 [ ! -e worktrees/scratchdir ] && ok "--dir removed scratchdir" || bad "--dir: $out"
+ls worktrees/.wtprune.lists/scratchdir-*.gz >/dev/null 2>&1 && ok "--dir kept the list of what went" || bad "--dir: no list"
+# --dir goes by list, file by file (scripts/saferemove.py, D226): a link is removed as a link, a tree it may not write or
+# that holds a registered worktree stays whole.
+mkdir -p precious/d worktrees/linky/a worktrees/closed/a worktrees/closed/open worktrees/wthold; for i in 1 2 3; do echo $i > worktrees/closed/open/$i; done; echo p > precious/d/f; echo x > worktrees/closed/a/f; echo x > worktrees/linky/a/f
+ln -s "$R/precious" worktrees/linky/a/l; ln -s ../../precious/d worktrees/linky/l2; echo x > "worktrees/linky/a/two words"; echo x > worktrees/linky/-rf
+git -C "$R" worktree add -q -b lane/inhold worktrees/wthold/w main; echo "precious/" >> "$R/.git/info/exclude"
+for d in linky closed wthold; do find "$R/worktrees/$d" -exec touch -h -t 202001010000 {} +; done
+chmod 555 worktrees/closed/a
+out=$(run --apply --dir linky); [ ! -e worktrees/linky ] && [ "$(cat precious/d/f)" = p ] && ok "--dir removes links, not what they point to" || bad "--dir linky: $out"
+out=$(run --apply --dir closed); rc=$?; [ $rc = 1 ] && [ -f worktrees/closed/a/f ] && [ "$(ls worktrees/closed/open | wc -l)" = 3 ] && [ "$(stat -c %a worktrees/closed/a)" = 555 ] && printf '%s\n' "$out" | grep -q '^FAILED *closed' && ok "--dir leaves a closed tree whole, its mode too" || bad "--dir closed rc=$rc: $out"
+# somebody else's: another repository's worktree with an uncommitted file, a repository with commits of its own. A cell's stub goes.
+git init -q -b main "$T/other"; git -C "$T/other" -c user.name=n -c user.email=me@example.com commit -q --allow-empty -m x
+mkdir worktrees/foreign worktrees/owner; git -C "$T/other" worktree add -q "$R/worktrees/foreign/w"; echo mine > worktrees/foreign/w/uncommitted; git clone -q "$T/other" worktrees/owner/r
+git init -q worktrees/stub-cell; echo c > worktrees/stub-cell/c
+for d in foreign owner stub-cell; do find "$R/worktrees/$d" -exec touch -h -t 202001010000 {} +; done
+out=$(run --apply --dir foreign --dir owner); rc=$?
+[ $rc = 1 ] && [ -f worktrees/foreign/w/uncommitted ] && [ -d worktrees/owner/r/.git ] && ok "--dir refuses another repository's worktree and a repository with commits of its own" || bad "--dir foreign rc=$rc: $out"
+out=$(run --apply --dir stub-cell); [ ! -e worktrees/stub-cell ] && ok "--dir removes a cell with its stub .git/" || bad "--dir stub-cell: $out"
+out=$(run --apply --dir wthold); printf '%s\n' "$out" | grep -q '^KEEP *wthold .*registered worktree' && [ -d worktrees/wthold/w ] && ok "--dir keeps a directory with a registered worktree inside" || bad "--dir wthold: $out"
 # A D27 cell's stub .git/: git run inside it refreshes the DIR mtime only; gate 5 must
 # not read it (2026-12-12, g2n-cell kept forever). Paired: a fresh FILE under .git/ keeps.
 mkdir -p worktrees/gcell/.git/sub && echo s > worktrees/gcell/.git/HEAD && echo c > worktrees/gcell/c
@@ -139,6 +158,9 @@ printf '%s\n' "$out" | grep -q '^KEEP *qfoo .*200-kit-b' && [ -d worktrees/qfoo 
 out=$(env -u PCREC_BOXQUEUE_DIR bash "$WT" -C "$R" qfoo 2>&1); expect qfoo REMOVE "$out"   # another queue: not this one
 mkdir -p worktrees/.boxqueue/pending; printf 'cd %s/worktrees/qfoo\n' "$R" > worktrees/.boxqueue/pending/300-main-c
 out=$(env -u PCREC_BOXQUEUE_DIR bash "$WT" -C "$R" qfoo 2>&1); expect qfoo KEEP "$out"    # the default queue, worktrees/.boxqueue
+mv "$Q/running/200-kit-b/job" "$T/aside"
+out=$(run qfoo);                    expect qfoo KEEP "$out"       # ...which counts beside the variable's
+mv "$T/aside" "$Q/running/200-kit-b/job"
 rm worktrees/.boxqueue/pending/300-main-c
 mkdir "$Q/done/1-200-kit-b" "$Q/failed/2-200-kit-b"
 cp "$Q/running/200-kit-b/job" "$Q/done/1-200-kit-b/job"; mv "$Q/running/200-kit-b/job" "$Q/failed/2-200-kit-b/job"
@@ -204,13 +226,21 @@ printf '%s\n' "$out" | grep -q '^REMOVED fquiet' && ok "fquiet passes once quiet
 git -C "$R" worktree unlock worktrees/flock
 out=$(run --apply --force flock); printf '%s\n' "$out" | grep -q '^REMOVED flock' && ok "flock passes once unlocked (paired control)" || bad "flock unlocked: $out"
 
+# a submodule is refused with --force too, and git's record goes only for the worktree that went
+mk fsub; git -C worktrees/fsub update-index --add --cacheinfo "160000,$(git rev-parse HEAD),sub"; git -C worktrees/fsub commit -qm sub; mkdir worktrees/fsub/sub; age_all fsub
+out=$(run --apply --force fsub); rc=$?
+[ $rc = 1 ] && printf '%s\n' "$out" | grep -q 'submodule' && [ -d worktrees/fsub ] && ok "--force refuses a worktree with a submodule" || bad "fsub rc=$rc: $out"
+mk frec; mk faway; age_all frec; mv worktrees/faway "$T/faway"
+out=$(run --apply frec); [ ! -e worktrees/frec ] && [ -d .git/worktrees/faway ] && printf '%s\n' "$out" | grep -q 'keeps its record' && ok "a worktree that is away keeps its record" || bad "frec: $out"
+mv "$T/faway" worktrees/faway
+
 if [ "$(id -u)" != 0 ]; then
     out=$(run --apply --force fbad); rc=$?
-    if [ $rc = 1 ] && printf '%s\n' "$out" | grep -q '^FAILED *fbad' && printf '%s\n' "$out" | grep -q 'no rm -rf fallback' \
-        && [ -f worktrees/fbad/sub/f ] && [ -d worktrees/fbad ]; then
-        ok "failed forced removal reports FAILED and leaves the directory (no rm -rf)"
+    if [ $rc = 1 ] && printf '%s\n' "$out" | grep -q '^FAILED *fbad' && printf '%s\n' "$out" | grep -q 'may not read, write or enter' \
+        && [ -f worktrees/fbad/sub/f ] && git -C worktrees/fbad status > /dev/null; then
+        ok "a tree we may not take whole reports FAILED and nothing of it goes"
     else bad "fbad rc=$rc: $out"; fi
-    grep -q 'FAILED fbad (force)' worktrees/.wtprune.log && ok "failure audit line written" || bad "no failure audit line"
+    grep -q 'FAILED fbad' worktrees/.wtprune.log && ok "failure audit line written" || bad "no failure audit line"
 else
     echo "SKIP: failure-path case needs a non-root user"
 fi

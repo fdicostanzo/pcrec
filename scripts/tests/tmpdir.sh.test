@@ -1,19 +1,15 @@
 #!/usr/bin/env bash
-# tmpdir.sh self-test: default root + mode, PCREC_TMPDIR override, TMPDIR forced
-# (a caller's TMPDIR=/tmp must not win), and the prune: an old idle entry goes;
-# a recent entry, an old entry holding a recent file, an old entry some process
-# has as cwd, and an old entry a process holds open all stay; nothing outside the
-# root is touched; an empty / relative / "/" root prunes nothing. Then the drills
-# of reviews r285 and r288: a guard that cannot look keeps the entry, whichever
-# guard it is.
-# The prune reads ctime, which no test can set back, so `aged` runs it with a
-# `find` that reads mtime instead; the cases that say "real find" do not.
+# tmpdir.sh self-test: default root + mode, PCREC_TMPDIR override, TMPDIR forced (a caller's TMPDIR=/tmp must not win), and
+# that the prune reaches scratchprune's age rule, under bash and under sh, and says what it should. WHAT the rule keeps and
+# removes, and every attack on it, is scratchprune.test's (D226; the drills of reviews r285 and r288 moved there).
+# The prune reads ctime, which no test can set back: `aged` runs it through a python3 whose tool has its clock 5 days on.
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
-R=$(mktemp -d "${TMPDIR:-/var/tmp}/tmpdir.test.XXXXXX")
-trap 'kill $P1 $P2 $BUSY 2>/dev/null; chmod -R u+rwx "$R" 2>/dev/null; rm -rf "$R"' EXIT
-P1= P2= BUSY=
+S=/var/tmp/pcrec-$(id -un)/scratch; mkdir -p "$S"
+R=$(mktemp -d "$S/sptmpdir.XXXXXX")    # a test root is accepted only under scratch/, with its own marker
+BUSY=
+trap 'kill $BUSY 2>/dev/null; python3 -I "$here/tests/wipe.py" "$R"' EXIT
 pass=0 fail=0
 ok()  { echo "PASS: $*"; pass=$((pass+1)); }
 bad() { echo "FAIL: $*"; fail=$((fail+1)); }
@@ -24,154 +20,73 @@ eq "override root" "$(PCREC_TMPDIR=$R/o sh "$here/tmpdir.sh" --print)" "$R/o"
 eq "override mode 0700" "$(stat -c %a "$R/o")" 700
 eq "TMPDIR forced" "$(PCREC_TMPDIR=$R/o TMPDIR=/tmp bash -c ". '$here/tmpdir.sh'; echo \$TMPDIR")" "$R/o"
 
-old() { touch -h -d '10 days ago' "$@"; }
-F=$(command -v find); mkdir "$R/aged"
-cat > "$R/aged/find" <<SH
-#!/usr/bin/env bash
-a=(); for x; do [ "\$x" = -ctime ] && x=-mtime; a+=("\$x"); done
-exec $F "\${a[@]}"
+# a copy of the three scripts in a repository of its own, with an empty queue
+P=$R/repo; mkdir -p "$P/scripts" "$P/docs/dev/cleanup" "$P/worktrees/.boxqueue/pending" "$R/bin"
+cp "$here/tmpdir.sh" "$here/scratchprune" "$here/saferemove.py" "$P/scripts/"
+echo '# none' > "$P/docs/dev/cleanup/scratch_keep.txt"
+git -C "$P" init -q -b main; git -C "$P" add scripts docs
+git -C "$P" -c user.name=n -c user.email=t@t commit -qm init
+unset PCREC_BOXQUEUE_DIR
+cat > "$R/bin/python3" <<SH
+#!/bin/sh
+shift; exec $(command -v python3) -I "$R/bin/later.py" "\$@"
 SH
-chmod +x "$R/aged/find"
-prune() { PCREC_TMPDIR=$1 bash -c ". '$here/tmpdir.sh'; pcrec_tmp_prune" 2>&1; }    # the real find
-aged() { PATH="$R/aged:$PATH" prune "$1"; }
-root=$R/root; mkdir -p "$root/scratch"
-mkdir "$root/ref"; touch "$root/ref/f"; old "$root/ref/f" "$root/ref"
-mkdir "$root/old" "$root/new" "$root/oldfresh" "$root/oldcwd" "$root/oldopen" "$root/scratch/lane_old" "$root/scratch/lane_new"
-touch "$root/old/f" "$root/oldfresh/f" "$root/oldcwd/f" "$root/oldopen/f" "$root/scratch/lane_old/f"
-old "$root/old/f" "$root/old" "$root/oldcwd/f" "$root/oldcwd" "$root/oldopen/f" "$root/oldopen" "$root/scratch/lane_old/f" "$root/scratch/lane_old" "$root/oldfresh"
-( cd "$root/oldcwd" && exec sleep 60 ) & P1=$!
-( exec sleep 60 < "$root/oldopen/f" ) & P2=$!
-mkdir "$R/outside"; touch -d '10 days ago' "$R/outside"
-# an old read-only tree (with a link out of the root)
-mkdir -p "$root/oldro/a/b" "$root/oldro/c" "$R/outside/ro"; touch "$root/oldro/a/b/f" "$root/oldro/c/f"
-ln -s "$R/outside/ro" "$root/oldro/a/link"
-old "$root/oldro/a/b/f" "$root/oldro/c/f" "$root/oldro/a/b" "$root/oldro/c" "$root/oldro/a" "$root/oldro"; touch -h -d '10 days ago' "$root/oldro/a/link"
-chmod a-w "$root/oldro/a/b" "$root/oldro/a" "$root/oldro" "$R/outside/ro"; chmod a-w "$root/oldro/c"
-sleep 0.3
-noise=$(aged "$root")
-[ -e "$root/oldro" ] && bad "old read-only tree survived" || ok "old read-only tree pruned"
-eq "prune says nothing" "$noise" ""
-eq "a link's target outside the root keeps its mode" "$(stat -c %a "$R/outside/ro")" "$(printf '%o' $((0777 & ~0$(umask) & ~0222)))"
-[ -e "$root/old" ] && bad "old idle entry survived" || ok "old idle entry pruned"
-[ -e "$root/scratch/lane_old" ] && bad "old scratch lane survived" || ok "old scratch lane pruned"
-[ -e "$root/ref" ] && ok "old ref child kept ([TMP-PRUNE-REF])" || bad "ref child pruned"
-[ -e "$root/new" ] && ok "recent entry kept" || bad "recent entry pruned"
-[ -e "$root/scratch/lane_new" ] && ok "recent scratch lane kept" || bad "recent scratch lane pruned"
-[ -e "$root/oldfresh" ] && ok "old entry with a recent file kept" || bad "old entry with recent file pruned"
-[ -e "$root/oldcwd" ] && ok "entry that is a process cwd kept" || bad "cwd entry pruned"
-[ -e "$root/oldopen" ] && ok "entry held open kept" || bad "open entry pruned"
-[ -e "$R/outside" ] && ok "outside the root untouched" || bad "outside pruned"
-[ -d "$root/scratch" ] && ok "scratch/ itself kept" || bad "scratch/ pruned"
-# roots that are refused. "/" by any spelling: every tool the prune could use only writes its name down
-mkdir "$R/dry" "$R/cwd" "$R/cwd/e"; old "$R/cwd/e"
-for t in find chmod rm; do printf '#!/bin/sh\necho "$0 $*" >> "%s/dry.log"\nexit 1\n' "$R" > "$R/dry/$t"; chmod +x "$R/dry/$t"; done
-for bogus in / // /var/..; do
-    ( cd "$R" && PATH="$R/dry:$PATH" bash -c ". '$here/tmpdir.sh' 2>/dev/null; PCREC_TMPDIR='$bogus'; pcrec_tmp_prune" ) > /dev/null 2>&1
-    [ ! -e "$R/dry.log" ] && ok "root '$bogus' is refused before anything is looked at" || { bad "root '$bogus': $(head -n 1 "$R/dry.log")"; mv "$R/dry.log" "$R/dry.seen"; }
+chmod +x "$R/bin/python3"
+cat > "$R/bin/later.py" <<'PY'
+import importlib.machinery, importlib.util, sys, time
+sys.argv = sys.argv[1:]
+l = importlib.machinery.SourceFileLoader('sp', sys.argv[0])
+m = importlib.util.module_from_spec(importlib.util.spec_from_loader('sp', l))
+l.exec_module(m)
+m.now = lambda: time.time() + 5 * 86400
+opened = m.R.open_root
+def fence(path):    # whatever the tool lets through, it never comes to a root that is not this test's
+    if not path.startswith(sys.argv[0][:-len('repo/scripts/scratchprune')]):
+        raise RuntimeError('THE TOOL WENT FOR %r' % path)
+    return opened(path)
+m.R.open_root = fence
+try:
+    sys.exit(m.main())
+except m.Refused as x:
+    print('scratchprune: refused, nothing done: %s' % x, file=sys.stderr)
+    sys.exit(2)
+PY
+n=0 q=$(mktemp -u kXXXXXX)    # names no command line on the box can hold: a folder that a process names is kept
+newroot() { n=$((n+1)); root=$R/r$n; mkdir -p "$root/scratch/$q$n.lane" "$root/$q$n.e/d"; echo x > "$root/$q$n.e/d/f"; echo x > "$root/scratch/$q$n.lane/f"; printf '%s\n%s\n' "$root" "$P" > "$root/.pcrec-scratch-root"; }
+there() { [ -e "$root/$q$n.e/d/f" ] && [ -e "$root/scratch/$q$n.lane/f" ]; }
+gone() { [ ! -e "$root/$q$n.e" ] && [ ! -e "$root/scratch/$q$n.lane" ] && [ -d "$root/scratch" ]; }
+bashprune() { PCREC_TMPDIR=$1 bash -c ". '$P/scripts/tmpdir.sh'; pcrec_tmp_prune" 2>&1; }
+aged() { PATH="$R/bin:$PATH" "$@"; }
+
+newroot; out=$(bashprune "$root"); there && ok "a fresh entry stays" || bad "a fresh entry went"
+eq "and nothing is said" "$out" ""
+out=$(aged bashprune "$root"); gone && ok "sourced by bash: old entries go, scratch/ stays" || bad "bash: $(ls -R "$root")"
+eq "a clean prune says nothing" "$out" ""
+eq "they are in the holding area" "$(ls -d "$root"/.scratchprune/runs/*/held/* | wc -l)" 2
+newroot; out=$(cd "$P" && PCREC_TMPDIR=$root aged sh scripts/tmpdir.sh --prune 4 2>&1); gone && ok "sh scripts/tmpdir.sh --prune 4, relative path" || bad "sh: $out"
+newroot; PCREC_TMPDIR=$root aged sh "$P/scripts/tmpdir.sh" --prune 6; there && ok "--prune 6 keeps what is 5 days old" || bad "--prune 6 pruned"
+newroot; PCREC_TMPDIR=$root PCREC_TMP_PRUNE_DAYS=6 aged bashprune "$root" > /dev/null; there && ok "PCREC_TMP_PRUNE_DAYS counts" || bad "PCREC_TMP_PRUNE_DAYS ignored"
+for d in 3x -5 0; do
+    out=$(PCREC_TMPDIR=$root aged sh "$P/scripts/tmpdir.sh" --prune "$d" 2>&1)
+    there && [ -n "$out" ] && ok "day count '$d' prunes nothing, aloud" || bad "day count '$d': '$out'"
 done
-for bogus in "" .; do
-    ( cd "$R/cwd" && PATH="$R/aged:$PATH" bash -c ". '$here/tmpdir.sh' 2>/dev/null; PCREC_TMPDIR='$bogus'; pcrec_tmp_prune" ) > /dev/null 2>&1
-    [ -e "$R/cwd/e" ] && ok "root '$bogus' is not the current directory" || { bad "root '$bogus' pruned the current directory"; mkdir -p "$R/cwd/e"; old "$R/cwd/e"; }
+sleep 60 < "$root/$q$n.e/d/f" & BUSY=$!
+sleep 0.3; aged bashprune "$root" > /dev/null
+[ -e "$root/$q$n.e/d/f" ] && [ ! -e "$root/scratch/$q$n.lane" ] && ok "an entry held open stays, its idle neighbour goes" || bad "held open: $(ls "$root" "$root/scratch")"
+newroot; mkfifo "$root/$q$n.e/p"; out=$(aged bashprune "$root")
+[ -e "$root/$q$n.e/p" ] && [ "$(wc -l <<<"$out")" = 1 ] && grep -q "^scratchprune: 1 entries kept (could not be checked or removed), first: '$q$n.e': " <<<"$out" \
+    && ok "what cannot be checked stays and is said in one line" || bad "fifo: '$out'"
+
+# roots that are refused, aloud, and nothing in them moves
+newroot; rm -f "$root/.pcrec-scratch-root"; out=$(aged bashprune "$root"); there && grep -q refused <<<"$out" && ok "a root without its marker is refused" || bad "no marker: '$out'"
+newroot; ln -s "$root" "$R/ln"
+for as in "$R/ln" "$root/" / // /var/..; do
+    out=$(aged bashprune "$as"); there && grep -q refused <<<"$out" && ok "root '$as' is refused" || bad "root '$as': '$out'"
 done
-
-# --- review r285: what the prune must KEEP because it cannot rule it out
-kept() { [ -e "$2" ] && ok "$1" || bad "$1: deleted"; }
-modes() { find "$1" -printf '%m ' 2>/dev/null; }
-# a file written NOW under old directories the first look cannot read (TOOL-1); young, busy and ref trees made read-only (TOOL-11)
-root=$R/k; mkdir -p "$root/scratch"
-for d in young000 young311 youngro busyro ref; do mkdir -p "$root/$d/d"; echo a > "$root/$d/d/f"; done
-old "$root/busyro/d/f" "$root/ref/d/f"
-for d in young000 young311 youngro busyro ref; do old "$root/$d/d" "$root/$d"; done
-chmod 000 "$root/young000/d"; chmod 311 "$root/young311/d"; chmod 555 "$root"/{youngro,busyro,ref}{/d,}
-sleep 60 < "$root/busyro/d/f" & BUSY="$BUSY $!"
-sleep 0.3
-m1=$(modes "$root/youngro") m2=$(modes "$root/busyro") m3=$(modes "$root/ref")
-noise=$(aged "$root")
-eq "the two unreadable trees keep their modes" "$(stat -c %a "$root"/young*/d | tr '\n' ' ')" "0 311 555 "
-chmod 755 "$root/young000/d" 2>/dev/null
-kept "a new file in an unreadable (000) old directory is kept" "$root/young000/d/f"
-kept "a new file in an unlistable (311) old directory is kept" "$root/young311/d/f"
-eq "a young read-only tree keeps its modes" "$(modes "$root/youngro")" "$m1"
-eq "a busy read-only tree keeps its modes" "$(modes "$root/busyro")" "$m2"
-eq "a read-only ref keeps its modes" "$(modes "$root/ref")" "$m3"
-eq "the two unreadable trees are said, the entries in use are not" "$noise" \
-    "tmpdir.sh: prune: 2 expired entries kept (could not be checked or removed), first: $root/young000"
-
-# the busy guard, however the root is spelled (TOOL-9): a held file, a held name with a backslash, a running program; and an
-# idle old entry that must still go (the prune did run)
-mkfifo "$R/fifo"
-for how in plain slash link; do
-    root=$R/b_$how; mkdir -p "$root/scratch" "$root/held" "$root/bs\\tb" "$root/exe" "$root/idle"
-    echo a > "$root/held/f"; echo a > "$root/bs\\tb/f"; cp "$(command -v bash)" "$root/exe/b"
-    old "$root/held/f" "$root/bs\\tb/f" "$root/exe/b" "$root/held" "$root/bs\\tb" "$root/exe" "$root/idle"
-    sleep 60 < "$root/held/f" & BUSY="$BUSY $!"
-    sleep 60 < "$root/bs\\tb/f" & BUSY="$BUSY $!"
-    ( cd / && exec "$root/exe/b" -c 'read -t 60 <>"$1"' b "$R/fifo" ) & BUSY="$BUSY $!"
-    sleep 0.3
-    case $how in plain) as=$root ;; slash) as=$root/ ;; link) ln -s "$root" "$R/ln"; as=$R/ln ;; esac
-    aged "$as" > /dev/null
-    kept "$how root: an entry held open" "$root/held"
-    kept "$how root: a held entry with a backslash in its name" "$root/bs\\tb"
-    kept "$how root: an entry whose program is running" "$root/exe"
-    [ -e "$root/idle" ] && bad "$how root: the idle entry survived" || ok "$how root: the idle entry is pruned"
-done
-# scratch/ that is a link out of the root: its children are not ours
-root=$R/sl; mkdir -p "$root" "$R/elsewhere/x"; old "$R/elsewhere/x"; ln -s "$R/elsewhere" "$root/scratch"
-aged "$root" > /dev/null; kept "a scratch/ linked out of the root is not walked" "$R/elsewhere/x"
-
-# scratch/ itself, old and empty, is never a candidate
-root=$R/se; mkdir -p "$root/scratch"; old "$root/scratch"; aged "$root" > /dev/null; kept "an old empty scratch/ is kept" "$root/scratch"
-
-# a guard made BLIND keeps everything and says so in one line. Each shim breaks one tool the prune uses.
-blind() {   # blind NAME SHIM-NAME SHIM-BODY: two expired entries, each a read-only tree
-    local root=$R/blind_$1 out
-    mkdir -p "$root/one/d" "$root/two/d" "$R/bin_$1"; touch "$root/one/d/f" "$root/two/d/f"
-    old "$root"/{one,two}{/d/f,/d,}; chmod 555 "$root/one/d" "$root/two/d"
-    printf '#!/bin/sh\n%s\n' "$3" > "$R/bin_$1/$2"; chmod +x "$R/bin_$1/$2"
-    out=$(PATH="$R/bin_$1:$R/aged:$PATH" prune "$root")
-    [ -d "$root/one" ] && [ -d "$root/two" ] && ok "blind ($1): both entries kept" || bad "blind ($1): deleted, left: $(ls "$root")"
-    [ "$(grep -c . <<<"$out")" = 1 ] && grep -q '^tmpdir.sh: prune: 2 expired entries kept .*, first: .*/one$' <<<"$out" \
-        && ok "blind ($1): said in one line" || bad "blind ($1): said '$out'"
-}
-A=$R/aged/find
-proc() { printf 'case "$*" in */proc/*) %s ;; esac; exec "%s" "$@"' "$1" "$A"; }    # a find that differs for the process list only
-blind closed_directories chmod 'exit 1'
-blind no_process_list find "$(proc 'exit 1')"
-blind empty_process_list find "$(proc 'exit 0')"
-blind cut_process_list find "$(proc "\"$A\" \"\$@\" | head -n 5; exit 0")"
-blind too_many_open_files find "$(proc "echo \"find: '/proc/9/fd/': Too many open files\"; exec \"$A\" \"\$@\"")"
-blind no_awk awk 'exit 127'
-blind awk_fails_with_1 awk 'exit 1'
-blind failed_removal rm "echo \"\$*\" >> '$R/rm.args'; exit 1"
-[ "$(grep -c -- '--one-file-system --preserve-root=all /' "$R/rm.args")" = 2 ]; eq "the removal enters no other mount (its flags)" $? 0
-
-# --- review r288
-root=$R/r288; mkdir -p "$root/held" "$root/idle" "$root/sock" "$R/src/tree"
-echo a > "$root/held/f"; echo a > "$R/src/tree/f"; old "$root/held/f" "$root/held" "$root/idle" "$R/src/tree/f" "$R/src/tree"
-( cd "$root/sock" && python3 -I -c 'import socket; socket.socket(socket.AF_UNIX).bind("s")' ); old "$root/sock/s" "$root/sock"
-sleep 60 < "$root/held/f" & BUSY="$BUSY $!"
-sleep 0.3
-out=$(ulimit -f 1; aged "$root")
-kept "a file size limit does not hide a held entry" "$root/held"
-[ -e "$root/idle" ] && bad "file size limit: the idle entry survived" || ok "file size limit: the idle entry is pruned"
-kept "an entry with a socket file is kept" "$root/sock/s"
-eq "and is said" "$out" "tmpdir.sh: prune: 1 expired entries kept (could not be checked or removed), first: $root/sock"
-root=$R/copied; mkdir "$root"; cp -a "$R/src/tree" "$root/cp"; tar -C "$R/src" -cf - tree | tar -C "$root" -xf -
-prune "$root" > /dev/null    # the real find
-kept "a tree copied just now with old mtimes is kept" "$root/cp"; kept "a tree unpacked just now with old mtimes is kept" "$root/tree"
-sleep 2; PCREC_TMPDIR=$root sh "$here/tmpdir.sh" --prune 0
-[ -e "$root/cp" ] || [ -e "$root/tree" ] && bad "real find: --prune 0 kept an idle entry" || ok "real find: --prune 0 under sh prunes both"
-mkdir -p "$R/a/mine" "$R/a"$'\n'; old "$R/a/mine"
-out=$(aged "$R/a"$'\n'); kept "a root whose name ends in a newline does not prune its sibling" "$R/a/mine"
-eq "and is refused aloud" "$out" "tmpdir.sh: prune: a newline in the root's name; nothing pruned"
-
-root=$R/nl; mkdir -p "$root/"$'n\nx'; old "$root/"$'n\nx'
-out=$(aged "$root")
-[ -d "$root/"$'n\nx' ] && [ "$(wc -l <<<"$out")" = 1 ] && grep -q 'first: .*/n?x$' <<<"$out" \
-    && ok "a name the process list cannot spell (a newline) is kept, said in one line" || bad "newline name: '$out'"
-root=$R/days; mkdir -p "$root/e"; old "$root/e"
-for d in 3x -5; do PATH="$R/aged:$PATH" PCREC_TMPDIR=$root sh "$here/tmpdir.sh" --prune $d 2>/dev/null; kept "day count '$d' prunes nothing" "$root/e"; done
-PATH="$R/aged:$PATH" PCREC_TMPDIR=$root sh "$here/tmpdir.sh" --prune 3; [ -e "$root/e" ] && bad "--prune 3 under sh kept an expired entry" || ok "--prune 3 under sh prunes"
+out=$(cd "$root" && aged bashprune .); there && grep -q refused <<<"$out" && ok "root '.' is refused" || bad "root '.': '$out'"
+out=$(PCREC_TMPDIR=$root bash -c ". '$P/scripts/tmpdir.sh'; PCREC_TMPDIR=; pcrec_tmp_prune" 2>&1); grep -q refused <<<"$out" && ok "an empty root is refused" || bad "empty root: '$out'"
+mkdir "$R/alone"; cp "$here/tmpdir.sh" "$R/alone/"
+out=$(PCREC_TMPDIR=$root aged sh "$R/alone/tmpdir.sh" --prune 3 2>&1); there && grep -q 'scratchprune not found' <<<"$out" && ok "without scratchprune beside it nothing is pruned, aloud" || bad "alone: '$out'"
 
 echo "tmpdir.sh.test: $pass passed, $fail failed"
 [ "$fail" = 0 ]
