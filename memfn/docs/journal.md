@@ -5385,3 +5385,9 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - `kit_pos_count` and `kit_mass` were rewritten by PAIR's build and its commit did not say so (F16). Equivalent on 308,192 inputs, not needed by the price; they cut compile work by 6 to 44%.
 - `mf_pair_price` replaces `mf_opt_denied`: the price is written once, in `kit_pos.c`. The window's candidate list holds each position's `cost` (`wf_pos.cost`, trace field `cost=`), so A-mass prices nothing itself.
 - Which run of bytes is stated is pcrec's choice and is not priced (F1); no kit rule moves.
+
+## 2026-12-24 — PAIR's two repairs built by main's lane pairland (no kit session open)
+- `mf_search_cost(price, ppm, members)` is the one formula and `kit_pos.c` the one home of its five numbers; `kit_find_cost` and pcrec's estimate both call it. `mf_search_price(opts)` replaces `mf_pair_price`: MF_PRICE_CYCLES, or MF_PRICE_RATE denied. MF_CLASS_V stays 13 (never shipped with the old name).
+- Three members or more are priced as the table walk. That was the unbuilt general form of R-60; a price in cycles needs some number there, and the member count is none.
+- Option row `text-first` (MF_OPT_DENY), T-VERIFY's C-text, read once in the window's plan: the registry floor is 20.
+- Not done: the offset-skip function's `verify_chain` (ofsskip.c) also tests a set in front before the run. PAIR did not move it.

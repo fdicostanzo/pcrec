@@ -12,5 +12,5 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '"'"'(?i:
 SAB_REACH_EXPECT='REACH-RUN-CHOICE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='pcrec_find_pos_mass(w->rate, p, 1), pcrec_req_info(p) };'
-SAB_AFTER='pcrec_find_pos_mass(w->rate, p, pcrec_pair_price(w->cx)), pcrec_req_info(p) };   /* SABOTAGE S5236 */'
+SAB_BEFORE='pcrec_find_pos_mass(w->rate, p), pcrec_req_info(p) };'
+SAB_AFTER='pcrec_find_pos_cost(w->rate, p, pcrec_search_price(w->cx)), pcrec_req_info(p) };   /* SABOTAGE S5236 */'

@@ -142,8 +142,8 @@ verify offsets.
 - `alt`: the alternative's index in the site's list; `off`: the position's
   offset from the candidate;
 - `members`, `cost`: the meet's member count and what a search for it costs
-  under the handed rates (`kit_find_cost`: its SUM mass, times `members` unless
-  the site denies `pair-price`; the NONE table without rates);
+  under the handed rates (`kit_find_cost`: in cycles, 1e-7 a byte of text, or its
+  SUM mass where the site denies `pair-price`; the NONE table without rates);
 - `core`: 1 iff the position lies in a span's core; `stop_ok`: 1 iff it may
   be a STOP (core, not the full set: A-mass's domain);
 - `stretch`: 1 iff the position lies inside a stated run stretch (the TIE

@@ -11,5 +11,5 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '"'"'e(?i
 SAB_REACH_EXPECT='REACH-PAIR-PRICE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return (uint32_t)(k > 1 ? m * (1u + (unsigned)(k - 1) * (unsigned)(price - 1)) : m);'
+SAB_BEFORE='    return mf_search_cost(price, m, (unsigned)k);'
 SAB_AFTER='    (void)price; return (uint32_t)m;   /* SABOTAGE S5205 */'

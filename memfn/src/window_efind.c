@@ -171,6 +171,7 @@ int wf_find_prepare(mf_arena *al, const wf_dec *d, struct wf_plan *w,
         return 0;
     }
     find_groups(d, w);
+    w->text_first = !kit_opt_denied(d->s->opts, "text-first");
     if (build && build_runs(d->art, al, w)) return -1;
     if (w->srch->prepare) w->srch->prepare(w, fx);
     if (w->strm->prepare) w->strm->prepare(w, fx);

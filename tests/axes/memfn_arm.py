@@ -188,13 +188,18 @@ MEMFN_CLASS = {
     **{("lone-byte", ly): ("DIFFER",
         {("byte", "c-default"): 29, ("byte", "c-vm"): 0, ("utf8", "c-default"): 51, ("utf8", "c-vm"): 0},
         [(e, "c-default", b"foo\\d*,") for e in ("byte", "utf8")]) for ly in ("default", "simd")},
-    # pair-price ([PAIR], R-60; tuning.md 2.60; lane pairfix, 2026-12-23): MEASURED
-    # over 6,440 patterns, both layers identical. utf8's 0 is a FLOOR and checks nothing here
+    # pair-price ([PAIR], R-60; tuning.md 2.60; lane pairland, 2026-12-24, the price in
+    # cycles; 15 and 13 before, when a pair counted double): MEASURED, both layers identical. utf8's 0 is a FLOOR and checks nothing here
     # (this table's class is per row, not per cell): emit_sweep.py's ASSERT_ZERO holds the two
     # utf8 cells to an exact 0 (no byte-rate there).
     **{("pair-price", ly): ("DIFFER",
-        {("byte", "c-default"): 15, ("byte", "c-vm"): 13, ("utf8", "c-default"): 0, ("utf8", "c-vm"): 0},
+        {("byte", "c-default"): 5, ("byte", "c-vm"): 5, ("utf8", "c-default"): 0, ("utf8", "c-vm"): 0},
         [("byte", "c-default", b"(ab|cd)e"), ("byte", "c-vm", b"(ab|cd)e")]) for ly in ("default", "simd")},
+    # text-first (D221 addendum 3; tuning.md 2.61; lane pairland, 2026-12-24): MEASURED,
+    # both layers identical. c-vm 0: no window search on the VM engine.
+    **{("text-first", ly): ("DIFFER",
+        {("byte", "c-default"): 27, ("byte", "c-vm"): 0, ("utf8", "c-default"): 24, ("utf8", "c-vm"): 0},
+        [("byte", "c-default", b".{3}cat"), ("utf8", "c-default", b"(?:(?<=b)|(?<=x))cd")]) for ly in ("default", "simd")},
     # D172 S3's two window-search denies (window-search: the search itself, so `cover` declines;
     # window-skip: its skip for a common byte set), absent from this table since S3 while
     # `--list-axes` listed them (code review r2 R2-4: the population check above could only

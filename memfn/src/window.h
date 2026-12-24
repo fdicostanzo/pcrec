@@ -235,6 +235,9 @@ struct wf_plan {
                                            function's site and predicate       */
     int8_t   *grp;                      /* C-run's compare: a run term of
                                            `runs`, -1 a lone position          */
+    uint8_t  text_first;                /* C-text: the test's run compares go
+                                           before its other positions (0: the
+                                           floor, or `no-text-first`)          */
     unsigned nrun;
     mf_pred *runs;                      /* the run compares' terms (runcmp.c),
                                            built at define only                */

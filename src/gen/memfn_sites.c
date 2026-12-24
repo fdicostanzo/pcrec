@@ -495,7 +495,7 @@ void pcrec_memfn_opts_check(Ctx *cx)
 
 void pcrec_memfn_price_derive(Ctx *cx)
 {
-    cx->pair_price = mf_pair_price(cx->opt->memfn);
+    cx->search_price = mf_search_price(cx->opt->memfn);
 }
 
 mf_site *pcrec_memfn_site(Ctx *cx, DelegSite id)

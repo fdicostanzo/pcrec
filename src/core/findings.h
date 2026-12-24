@@ -367,7 +367,7 @@ int pcrec_find_pick(const uint32_t *rate, const unsigned char *cand,
                     const unsigned char *care, int n, int rightmost);
 /* PICK over candidates that are member SETS ([RUN-POS-SET] stage 3): the
  * same argmin, tie and NONE rules as `pcrec_find_pick`, candidate i costing
- * `pcrec_find_pos_mass(rate, cand[i], price)`. On one-byte candidates the two
+ * `pcrec_find_pos_cost(rate, cand[i], price)`. On one-byte candidates the two
  * answer alike; on a pair they do not, since `pcrec_find_pick` compares the
  * summed rate alone (its callers hand it bytes only). */
 int pcrec_find_pos_pick(const uint32_t *rate, const unsigned char *const *cand,
@@ -384,15 +384,17 @@ bool pcrec_find_no_commoner(const uint32_t *rate, int p, int q);
  * under both arms. (The SEQUENCE mass retired at [RUN-POS-SET] stage 3: its
  * one reader, the run choice's scan mass, reads a position's set.) */
 uint32_t pcrec_find_set_mass(const uint32_t *rate, const uint8_t set[256]);
-/* What a search for a run POSITION costs, the 256-bit member set `pos` (bit
- * `b` of byte `b >> 3`): MASS over its members, UNCAPPED, times their number,
- * since a pair of bytes is found by two searches; NONE takes the uniform mass
- * of the member count, and then orders positions by that count at either
- * price. The memfn kit chooses the search and owns the rule (kit_find_cost,
- * D146); this is pcrec's ESTIMATE of that choice and must price as the kit
- * does. `price` is `pcrec_pair_price` (core/internal.h): 2, or 1 where
- * `--memfn=no-pair-price` leaves the mass alone. */
-uint32_t pcrec_find_pos_mass(const uint32_t *rate, const unsigned char *pos,
+/* MASS over a run POSITION, the 256-bit member set `pos` (bit `b` of byte
+ * `b >> 3`), UNCAPPED: how much of the text its bytes make up. NONE takes the
+ * uniform mass of the member count. */
+uint32_t pcrec_find_pos_mass(const uint32_t *rate, const unsigned char *pos);
+/* What a search for that position COSTS: the kit's own answer
+ * (`mf_search_cost`) to pcrec's facts, the position's mass and its member
+ * count. The memfn kit chooses the search and prices it (D146, D157); this is
+ * pcrec's ESTIMATE of that choice and holds no number of its own. `price` is
+ * `pcrec_search_price` (core/internal.h). Under NONE the cost orders positions
+ * by member count at either price. */
+uint32_t pcrec_find_pos_cost(const uint32_t *rate, const unsigned char *pos,
                              int price);
 
 /* ---- THE RATE READERS (design §6.1 "Where the rate readers live") --------
@@ -413,7 +415,7 @@ int pcrec_find_set_pick(const uint32_t *rate, const unsigned char bits[32],
  * member set, `pcrec_find_pos_mass`'s layout; n >= 2, n <=
  * PCREC_MAX_REQ_RUN_SCAN) pcrec's own pick tests. PICK over the positions'
  * sets in the order `[n-1, n-2, ..., 0]` (`pcrec_find_set_pick`'s own
- * `[rightmost, ...]` shape): the cheapest by `pcrec_find_pos_mass`, ties to the
+ * `[rightmost, ...]` shape): the cheapest by `pcrec_find_pos_cost`, ties to the
  * RIGHTMOST — its own positional rightmost position, which is also the NONE
  * answer [FIND-TIE]. */
 int pcrec_find_run_scan_index(const uint32_t *rate, const unsigned char *const *pos,

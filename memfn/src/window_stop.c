@@ -119,7 +119,7 @@ static void a_model_choose(wf_x *x)
 }
 
 /* A-mass: over the STOP candidates (`cands`: core, not the full set), the
- * cheapest search (kit_find_cost: the mass, a pair's counted twice), ties
+ * cheapest search (kit_find_cost), ties
  * per the TIE table (a stretch position to the higher offset, a set position
  * to the lower).
  * THE IN-RUN STOP (R-38 K38-2a, the kit ruling [r1.3 K7]): inside a stated

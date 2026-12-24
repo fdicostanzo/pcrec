@@ -41,7 +41,7 @@
  *
  * SECOND FILTER POSITION (KB): the kit's reading of pcrec's ranking (D157:
  * `rank_n`/`rank_pos`/`rank_ppm`, the RUN term's positions, the cheapest to
- * search for first, a pair's rate counted twice; requests RQ-2, R-60). That
+ * search for first, priced as its scalar search; requests RQ-2, R-60). That
  * price is the scalar search's: here a pair costs one compare as a byte does,
  * so the order may name the commoner of two positions (review r313 F2; a wash
  * on the texts counted, [MEMFN-POSCOST]). KB is the FIRST ranked

@@ -5,7 +5,8 @@
 # for a `byte` block, libpcre2 alone for a `utf8` block or one python cannot
 # compile). Cells at every character-boundary start position. The default route
 # runs it in the corpus; tests/memfn/run_presence.sh [deny-answers] runs it under
-# --memfn=no-fd-pres-pick / no-fd-pres-g1 / no-pres-set-lead / no-lone-byte / no-pair-price.
+# --memfn=no-fd-pres-pick / no-fd-pres-g1 / no-pres-set-lead / no-lone-byte / no-pair-price /
+# no-text-first.
 
 # byte landmark `b` (K = 2), the set member `a` BEFORE it: decoy landmarks first, so the forward scan RE-ENTERS the handoff, and P9 tests `a` from the re-entry's scan position: the review's necessary-byte-below-posvar scenario
 pattern a.?b
@@ -1830,7 +1831,7 @@ ns 9 "cbe ade cde"
 ns 10 "cbe ade cde"
 ns 11 "cbe ade cde"
 
-# PAIR: pcrec's own estimate prices the pair `[Tt]` twice too, so REQ_BYTE is `e` (`y` under --memfn=no-pair-price)
+# PAIR: pcrec's own estimate prices the pair `[Tt]` too, so REQ_BYTE is `e` (`y` under --memfn=no-pair-price)
 pattern e(?i:t)(\d+)y
 features all
 encoding byte
@@ -1884,7 +1885,7 @@ ns 1 "yyy"
 ns 2 "yyy"
 ns 3 "yyy"
 
-# PAIR: a caseless run beside one exact byte, which is searched for
+# PAIR: a caseless run beside one exact byte: either is searched for, by the rates
 pattern (?i)ab(?-i:c)
 features all
 encoding byte
@@ -1928,3 +1929,128 @@ ms 2 "bcAbc" 2 5
 ns 3 "bcAbc"
 ns 4 "bcAbc"
 ns 5 "bcAbc"
+
+# pcre2-only
+# the text is tested before the byte in front (tuning.md §2.61; --memfn=no-text-first)
+pattern (?:(?<=b)|(?<=x))cd
+features all
+encoding utf8
+ms 0 "bcd" 1 3
+ms 1 "bcd" 1 3
+ns 2 "bcd"
+ns 3 "bcd"
+ms 0 "xcd" 1 3
+ms 1 "xcd" 1 3
+ns 2 "xcd"
+ns 3 "xcd"
+ms 0 "cd bcd" 4 6
+ms 1 "cd bcd" 4 6
+ms 2 "cd bcd" 4 6
+ms 3 "cd bcd" 4 6
+ms 4 "cd bcd" 4 6
+ns 5 "cd bcd"
+ns 6 "cd bcd"
+ms 0 "cdcdxcd" 5 7
+ms 1 "cdcdxcd" 5 7
+ms 2 "cdcdxcd" 5 7
+ms 3 "cdcdxcd" 5 7
+ms 4 "cdcdxcd" 5 7
+ms 5 "cdcdxcd" 5 7
+ns 6 "cdcdxcd"
+ns 7 "cdcdxcd"
+ns 0 "acd"
+ns 1 "acd"
+ns 2 "acd"
+ns 3 "acd"
+ns 0 "cd"
+ns 1 "cd"
+ns 2 "cd"
+ms 0 "b xc bcd" 6 8
+ms 1 "b xc bcd" 6 8
+ms 2 "b xc bcd" 6 8
+ms 3 "b xc bcd" 6 8
+ms 4 "b xc bcd" 6 8
+ms 5 "b xc bcd" 6 8
+ms 6 "b xc bcd" 6 8
+ns 7 "b xc bcd"
+ns 8 "b xc bcd"
+ms 0 "\xc3\xa9xcd\xc3\xa9" 3 5
+ms 2 "\xc3\xa9xcd\xc3\xa9" 3 5
+ms 3 "\xc3\xa9xcd\xc3\xa9" 3 5
+ns 4 "\xc3\xa9xcd\xc3\xa9"
+ns 5 "\xc3\xa9xcd\xc3\xa9"
+ns 7 "\xc3\xa9xcd\xc3\xa9"
+ms 0 "bbcxcd" 4 6
+ms 1 "bbcxcd" 4 6
+ms 2 "bbcxcd" 4 6
+ms 3 "bbcxcd" 4 6
+ms 4 "bbcxcd" 4 6
+ns 5 "bbcxcd"
+ns 6 "bbcxcd"
+
+# the same with three classes in front, near the subject's start and its end
+pattern .{3}cat
+features all
+encoding byte
+ms 0 "abccat" 0 6
+ns 1 "abccat"
+ns 2 "abccat"
+ns 3 "abccat"
+ns 4 "abccat"
+ns 5 "abccat"
+ns 6 "abccat"
+ns 0 "cat"
+ns 1 "cat"
+ns 2 "cat"
+ns 3 "cat"
+ns 0 "xxcat"
+ns 1 "xxcat"
+ns 2 "xxcat"
+ns 3 "xxcat"
+ns 4 "xxcat"
+ns 5 "xxcat"
+ms 0 "\x0acat abcat" 4 10
+ms 1 "\x0acat abcat" 4 10
+ms 2 "\x0acat abcat" 4 10
+ms 3 "\x0acat abcat" 4 10
+ms 4 "\x0acat abcat" 4 10
+ns 5 "\x0acat abcat"
+ns 6 "\x0acat abcat"
+ns 7 "\x0acat abcat"
+ns 8 "\x0acat abcat"
+ns 9 "\x0acat abcat"
+ns 10 "\x0acat abcat"
+ms 0 "a\x0accat xyzcat" 7 13
+ms 1 "a\x0accat xyzcat" 7 13
+ms 2 "a\x0accat xyzcat" 7 13
+ms 3 "a\x0accat xyzcat" 7 13
+ms 4 "a\x0accat xyzcat" 7 13
+ms 5 "a\x0accat xyzcat" 7 13
+ms 6 "a\x0accat xyzcat" 7 13
+ms 7 "a\x0accat xyzcat" 7 13
+ns 8 "a\x0accat xyzcat"
+ns 9 "a\x0accat xyzcat"
+ns 10 "a\x0accat xyzcat"
+ns 11 "a\x0accat xyzcat"
+ns 12 "a\x0accat xyzcat"
+ns 13 "a\x0accat xyzcat"
+ms 0 "catcat" 0 6
+ns 1 "catcat"
+ns 2 "catcat"
+ns 3 "catcat"
+ns 4 "catcat"
+ns 5 "catcat"
+ns 6 "catcat"
+ms 0 "ccccat" 0 6
+ns 1 "ccccat"
+ns 2 "ccccat"
+ns 3 "ccccat"
+ns 4 "ccccat"
+ns 5 "ccccat"
+ns 6 "ccccat"
+ns 0 "abcca"
+ns 1 "abcca"
+ns 2 "abcca"
+ns 3 "abcca"
+ns 4 "abcca"
+ns 5 "abcca"

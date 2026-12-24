@@ -11,5 +11,5 @@ SAB_REACH='"$PCREC" --features all -p rx --memfn=no-pair-price -o "$REACH_TMP/o.
 SAB_REACH_EXPECT='REACH-PAIR-PRICE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    cx->pair_price = mf_pair_price(cx->opt->memfn);'
-SAB_AFTER='    cx->pair_price = mf_pair_price(NULL);   /* SABOTAGE S5206 */'
+SAB_BEFORE='    cx->search_price = mf_search_price(cx->opt->memfn);'
+SAB_AFTER='    cx->search_price = mf_search_price(NULL);   /* SABOTAGE S5206 */'

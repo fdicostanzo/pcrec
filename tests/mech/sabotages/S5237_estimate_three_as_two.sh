@@ -5,11 +5,11 @@
 SAB_ID='S5237-estimate_three_as_two'
 SAB_FILE='src/core/findings.c'
 SAB_SUITES='memfnreach'
-SAB_DESC='pcrec'"'"'s own estimate counts three members or more as two searches and parts from the kit, which counts each member'
+SAB_DESC='pcrec'"'"'s own estimate prices three members or more as a pair and parts from the kit, which prices the table walk they are'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5237.'
 SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '"'"'[jqz]vve\d*X'"'"' && grep -qF '"'"'REQ_BYTE "118"'"'"' "$REACH_TMP/o.c" && echo REACH-THREE'
 SAB_REACH_EXPECT='REACH-THREE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return (uint32_t)(k > 1 ? m * (1u + (unsigned)(k - 1) * (unsigned)(price - 1)) : m);'
-SAB_AFTER='    return (uint32_t)(k > 1 ? m * (unsigned)price : m);   /* SABOTAGE S5237 */'
+SAB_BEFORE='    return mf_search_cost(price, m, (unsigned)k);'
+SAB_AFTER='    return mf_search_cost(price, m, k > 2 ? 2u : (unsigned)k);   /* SABOTAGE S5237 */'

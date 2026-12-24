@@ -186,7 +186,7 @@ def draw(rng):
         tail = "(?:%s)" % tail
     pat = form + mid + tail if rng.random() < .8 else tail + mid + form
     enc = rng.choice(["byte", "byte", "utf8"])
-    flags = rng.choice([[], [], [], P9, ["--memfn=no-pres-set-lead"], ["--memfn=no-lone-byte"], ["--memfn=no-pair-price"]])
+    flags = rng.choice([[], [], [], P9, ["--memfn=no-pres-set-lead"], ["--memfn=no-lone-byte"], ["--memfn=no-pair-price"], ["--memfn=no-text-first"]])
     pieces = [run, run, run.upper(), run + g, g, g + "w", " ", "x", "c", "1", run[:-1], run[1:]]
     if enc == "utf8":
         pieces.append("\u00e9")

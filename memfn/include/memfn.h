@@ -787,8 +787,8 @@ typedef struct mf_pred {            /* a CONJUNCTION of terms                 */
      * renderer interface since MF_SITE_ABI 20): the ranking of the RUN term
      * plan_hint names, written by the translation. rank_n positions
      * of that term (offsets within it), the cheapest to search for first,
-     * ties to the higher offset. The cost of a position is its rate times the
-     * number of its members (a pair is two searches; under
+     * ties to the higher offset. The cost of a position is
+     * mf_search_cost's, from its rate and the number of its members (under
      * `--memfn=no-pair-price` the rate alone), so the order is NOT that of
      * rank_ppm: rank_ppm[i] is rank_pos[i]'s RATE, in ppm summed over the
      * position's members (both members of a masked position), under the
@@ -1298,8 +1298,9 @@ extern const char mf_miss_n[];
                           indices move for P2, PD, P3, P4 and P9. 13 (no
                           MF_SITE_ABI move, no layout move; R-60): `run.scan`,
                           P4's lead and rank_pos's order are the CHEAPEST
-                          position's, a pair's rate counted twice, where 12
-                          said the least rate; mf_pair_price added */
+                          position's (mf_search_cost), where 12 said the
+                          least rate; mf_search_price and mf_search_cost
+                          added */
 /* Presence spans one site states (npspan) and one class answers (npres). A
  * SHAPE BOUND, not a tuning constant, DERIVED at B3a (PR-5's unpicked
  * spans): a necessary set has at most 256 members, each its own span, and a
@@ -1589,7 +1590,8 @@ typedef struct mf_analysis {
 #define mf_vocab_has      MF_NS(vocab_has)
 #define mf_options        MF_NS(options)
 #define mf_opts_check     MF_NS(opts_check)
-#define mf_pair_price     MF_NS(pair_price)
+#define mf_search_price   MF_NS(search_price)
+#define mf_search_cost    MF_NS(search_cost)
 #define mf_run_rows       MF_NS(run_rows)
 #define mf_ask            MF_NS(ask)
 #define mf_form_hash      MF_NS(form_hash)
@@ -1824,8 +1826,8 @@ int      mf_lever(mf_art *, const char *name);
  *               stretch the exact run around it) or, where none is stated,
  *               a verify-YES span the kit compares whole (two or more
  *               positions, each one member or a cube; member the
- *               position of all of it that is cheapest to search for, a
- *               pair's rate counted twice, stretch the span whole); 0 where R has no one-member
+ *               position of all of it that is cheapest to search for,
+ *               mf_search_cost, stretch the span whole); 0 where R has no one-member
  *               position. Then run_member is the MEMBER and [run_lo,
  *               run_lo + run_len) its stretch. The reply is the ONE owner
  *               of both (MF_SITE_ABI 29: R by role, part_d.md §2.2)
@@ -2056,7 +2058,7 @@ void mf_finder_rows(mf_finder_listing *out);
  *               to the member last in pattern order, then to the larger
  *               byte); -1 for an empty set.
  *   set_leads   P4: 1 iff the set's pick is STRICTLY cheaper to search
- *               for than the run's scan member (mf_pair_price; a tie keeps the run alone), 0 iff not; -1
+ *               for than the run's scan member (mf_search_cost; a tie keeps the run alone), 0 iff not; -1
  *               without both a run WITH A SCAN and a member (a run with no
  *               position the kit finds has no scan to compare: MF_CLASS_V
  *               10).
@@ -2111,12 +2113,22 @@ const mf_option *mf_options(size_t *n);
  * unchanged, D26). */
 int mf_opts_check(const char *str, char *err, size_t n);
 
-/* What a search for a PAIR of bytes counts as, in searches for one byte, under
- * the `--memfn=` string `opts` (NULL: none; validated by mf_opts_check): 2, or
- * 1 where the row `pair-price` is denied. The kit's own price, for a host whose
- * ESTIMATE of the kit's search position must follow it: the number and its
- * switch are the kit's, and the host writes neither. */
-int mf_pair_price(const char *opts);
+/* THE PRICE OF A SEARCH, for a host whose ESTIMATE of the kit's search
+ * position must follow the kit's own choice: the formula, its numbers and its
+ * switch are the kit's, and the host hands in facts and compares answers.
+ *   mf_search_price  the price in force under the `--memfn=` string `opts`
+ *                    (NULL: none; validated by mf_opts_check):
+ *                    MF_PRICE_CYCLES, or MF_PRICE_RATE where the row
+ *                    `pair-price` is denied; never 0;
+ *   mf_search_cost   what a search for a position costs at `price`: `members`
+ *                    bytes that together make up `ppm` millionths of the text.
+ *                    At MF_PRICE_CYCLES, CPU cycles a byte of text in a unit
+ *                    of its own (compare, never add): each memchr passes over
+ *                    the text once, and each hit is then tested. At
+ *                    MF_PRICE_RATE, `ppm`. */
+enum { MF_PRICE_RATE = 1, MF_PRICE_CYCLES = 2 };
+int      mf_search_price(const char *opts);
+uint32_t mf_search_cost(int price, uint32_t ppm, unsigned members);
 
 /* ---- the kit's ISA levels (R4e' batch 1; memfn/src/levels.def) ---------
  *

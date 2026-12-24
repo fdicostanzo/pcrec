@@ -403,7 +403,7 @@ static const RnPosRow *rn_pos_row(const RbWalk *w, const unsigned char *p)
     }
     t->n++;
     t->scans++;
-    *r = (RnPosRow){ p, pcrec_find_pos_mass(w->rate, p, 1), pcrec_req_info(p) };
+    *r = (RnPosRow){ p, pcrec_find_pos_mass(w->rate, p), pcrec_req_info(p) };
     return r;
 }
 
@@ -534,8 +534,8 @@ static int rn_more_info(const RbWalk *w, const RbRun *a, const RbRun *b)
 
 /* How RARE run `r` can be found: the least summed byte-rate over EVERY run
  * position, read off the position table (the scan may be on any of them,
- * D191.2). The summed rate, not the price of a search (`pcrec_find_pos_mass`
- * at 1, whatever `pcrec_pair_price` says): the price decides where in a run to
+ * D191.2). The summed rate (`pcrec_find_pos_mass`), not the price of a search
+ * (`pcrec_find_pos_cost`): the price decides where in a run to
  * search, and which run is stated is another question. Priced, it bought
  * nothing (30 of 277 drawn patterns changed run, x1.005 on average) and could
  * give up a run that hands its position on for one that cannot, quadratic on
@@ -2018,7 +2018,7 @@ int pcrec_req_pick(Ctx *cx, const ReqSet *set, const ReqRun *run,
     if (run->whole_len >= 2) {
         int lo, hi, i;
         pcrec_run_cons(run, &lo, &hi);
-        i = pcrec_run_scan_index(rate, run, lo, hi, pcrec_pair_price(cx));   /* -1: an empty extent */
+        i = pcrec_run_scan_index(rate, run, lo, hi, pcrec_search_price(cx));   /* -1: an empty extent */
         int x = i < 0 ? -1 : pcrec_run_byte(run, i);
         if (x >= 0) return x;
     }

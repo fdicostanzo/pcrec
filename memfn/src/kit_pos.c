@@ -131,24 +131,50 @@ uint32_t kit_mass(const uint32_t *rate, const uint8_t *set, unsigned n, kit_mass
     return cap == KIT_MASS_CAP && t > 1000000u ? 1000000u : t;
 }
 
-/* What a search for the one position `set` costs at `price` (kit.h): the
- * mass, and for each further member (price - 1) times as much again. At most
- * 256 x 1e6. */
-uint32_t kit_find_cost(const uint32_t *rate, const uint8_t set[32], int price)
+/* THE PRICE'S NUMBERS, their one home, in ten-millionths of a CPU cycle a byte
+ * of text (so a hit's share in ppm times 199 is 19.9 cycles times the share).
+ * MEASURED 2026-12-24 on the dev box (Ryzen 7 7700X, gcc 15.2 -O2, glibc
+ * memchr): cycles:u over the 522 programs of PAIR's 261 timed cells, a least
+ * squares fit (docs/dev/lanes/pairwhy_evidence/price.py; pairwhy_report.md "A
+ * price that would have ranked them"; the owner's ruling D221 addendum 3). The
+ * walk's number rests on three cells of one pattern whose set is rare, and
+ * says no more than "about one cycle a byte"; a hit of it was not separable
+ * and takes the pair's. Not in it: what starting a search costs, and a search
+ * that ends at its first hit. */
+enum {
+    PRICE_STREAM   = 410000,    /* one memchr passing over one byte: 0.041   */
+    PRICE_WALK     = 11000000,  /* the table walk over one byte: 1.1         */
+    PRICE_HIT_ONE  = 199,       /* one hit of a one-byte search: 19.9        */
+    PRICE_HIT_MORE = 248        /* one hit of a pair's, or of a walk: 24.8   */
+};
+
+/* What a search costs for a position of `members` bytes that together make up
+ * `ppm` millionths of the text (memfn.h): in cycles at MF_PRICE_CYCLES, else
+ * the share itself. Saturates, so an order at the top is a tie and never a
+ * wrap. */
+uint32_t mf_search_cost(int price, uint32_t ppm, unsigned members)
 {
-    unsigned k = kit_pos_count(set);
-    uint32_t m = kit_mass(rate, set, 1, KIT_MASS_SUM);
-    return k > 1 ? m * (1u + (k - 1u) * (unsigned)(price - 1)) : m;
+    if (price != MF_PRICE_CYCLES) return ppm;
+    uint64_t c = members <= 1 ? PRICE_STREAM + (uint64_t)ppm * PRICE_HIT_ONE
+                              : (members == 2 ? 2 * PRICE_STREAM : PRICE_WALK) +
+                                    (uint64_t)ppm * PRICE_HIT_MORE;
+    return c > UINT32_MAX ? UINT32_MAX : (uint32_t)c;
 }
 
-int mf_pair_price(const char *opts)
+/* The cost of a search for the one position `set` at `price` (kit.h). */
+uint32_t kit_find_cost(const uint32_t *rate, const uint8_t set[32], int price)
 {
-    return kit_opt_denied(opts, "pair-price") ? 1 : 2;
+    return mf_search_cost(price, kit_mass(rate, set, 1, KIT_MASS_SUM), kit_pos_count(set));
+}
+
+int mf_search_price(const char *opts)
+{
+    return kit_opt_denied(opts, "pair-price") ? MF_PRICE_RATE : MF_PRICE_CYCLES;
 }
 
 int kit_find_price(const mf_site *s)
 {
-    return mf_pair_price(s->opts);
+    return mf_search_price(s->opts);
 }
 
 void kit_run_set(const mf_term *t, unsigned j, uint8_t set[32])

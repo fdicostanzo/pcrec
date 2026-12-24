@@ -301,6 +301,8 @@ test-lookaround was cut by a limit of 420 s, on N and on the prototype alike, wi
 
 ## PAIR: a pair of bytes is priced as two searches
 
+**Changed after its timing (D221 addendum 3, 2026-12-24; lane pairland).** The price is in cycles, not "rate times the number of bytes": 0.041 a byte for each pass over the text, 19.9 a hit for one byte and 24.8 for a pair, and three bytes or more as the table walk they are, 1.1 a byte (`mf_search_cost`, asked where this section says `kit_find_cost`; `mf_search_price` replaces `mf_pair_price`). And after a hit the text is tested before the byte in front (`text-first`). `docs/spec/tuning.md` §2.60 and §2.61 are the contract; the counts below are those of the first price.
+
 New in rev 3 (r277 F5). A departure from the architecture note, which has the kit's pick (its site S8) as it is: **accepted by main at the price of 2** (r278). Its losses and its build go are the owner's (D186), and are in the question at the end.
 **It needs KEEP**, which lands first: without it `(?i:t)e +y` loses its test for `y` (17.0 instructions a byte for 0.09).
 

@@ -618,10 +618,8 @@ tests/litscan/d27/partd_required.rxt:48	--features all	285b612d7a5d295c315c647b3
 tests/litscan/d27/partd_required.rxt:58	--features all	285c77295c315b612d7a5d7b367d
 tests/litscan/d27/partd_required.rxt:66	--features all	285c64295b612d665d7b367d5c31
 tests/litscan/d27/partd_required.rxt:75	--features all	2861295c313f5b302d375d7b347d
-tests/litscan/presence_deny.rxt:838	--features all --encoding=byte --engine=vm	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
 # lane l3feat2 (2026-11-20): +22 rows, every one a NEW block of span_arms L3 (tests/litscan/spanarms.rxt's Unit L3 section,
 # past base line 1178; tests/litscan/presence_deny.rxt's W-T3 blocks, past base line 951), found by vmhat_checks [vm-movers]; no existing row moved.
-tests/litscan/presence_deny.rxt:1124	--features all --encoding=byte --engine=vm	283f3c3d617b32307d29627b32307d
 # lane l3tri3 (2026-11-21): +123 rows, every one a block of the new corpus file d27_l3 (L3 blinded witnesses, tests/lookaround/d27_l3/l3d27_witnesses.rxt), found by vmhat_checks [vm-movers]; no existing row moved.
 tests/lookaround/d27_l3/l3d27_witnesses.rxt:59	--features lookaround --engine=vm	283f3c3d666f6f29626172
 tests/lookaround/d27_l3/l3d27_witnesses.rxt:291	--features lookaround --engine=vm	283f3c3d666f6f2962
@@ -898,7 +896,6 @@ tests/lookaround/d27/vlb2_match.rxt:1947	--features all	28283f3c3d78283f3a5c3129
 tests/lookaround/d27/vlb2_match.rxt:1958	--features all	283f4a29283f3c6e3e6129283f3c6e3e62293f283f3c3d78283f3a5c6b3c6e3e297b307d2979
 # lane l2build (2026-12-01): +6 rows, every one a block span_arms L2 added (spanarms.rxt's L2 answer blocks,
 # presence_deny.rxt's W-T2); no existing row moved (tests/startset/vmhat_checks.py, every mover listed).
-tests/litscan/presence_deny.rxt:1499	--features all --encoding=byte --engine=vm	617b32307d283f3d626262626262626262626262626262626262626229
 # lane l2fix2 (2026-12-01): +2 rows, every one a block lane l2fix added (spanarms.rxt's review r140 CHECK-2/CHECK-4
 # witnesses, engine vm blocks); no existing row moved (tests/startset/vmhat_checks.py, every mover listed).
 # pinregen pinregenfix-hexfix (2026-12-06): +4 rows (corpus, census_s1.py NO_BENCH=1), -4 gone (0 re-keyed same options and hex, 4 lost)
@@ -997,3 +994,7 @@ tests/backrefs/shared_names.rxt:58	--features backrefs,modifiers,named-groups	28
 tests/backrefs/shared_names.rxt:74	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e6229283f3c6e3e61297b307d423f283f693a5c6b3c6e3e295b41625d2a5c6b3c6e3e3f
 tests/backrefs/shared_names.rxt:86	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e617c62293f283f3c6e3e6229427b312c337d283f693a5c6b7b6e7d29422a283f693a5c6b3c6e3e29
 tests/backrefs/shared_names.rxt:98	--features backrefs,modifiers,named-groups	283f4a29283f3c6e3e617c62297b307d283f3c6e3e61293f412b283f693a5c6b3c6e3e292e2b283f3a5c6b7b6e7d7c4229
+# pinregen lane pairland (2026-12-24): +3 rows (corpus, census_s1.py NO_BENCH=1), -3 gone (3 re-keyed same options and hex, 0 lost)
+tests/litscan/presence_deny.rxt:1125	--features all --encoding=byte --engine=vm	283f3c3d617b32307d29627b32307d
+tests/litscan/presence_deny.rxt:1500	--features all --encoding=byte --engine=vm	617b32307d283f3d626262626262626262626262626262626262626229
+tests/litscan/presence_deny.rxt:839	--features all --encoding=byte --engine=vm	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e

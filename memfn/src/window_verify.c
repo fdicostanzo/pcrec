@@ -15,11 +15,11 @@
  *
  * Its rows in step order, each applied where it holds, in listed order within
  * a step, over the chosen alternative and its stop; C-floor or C-yes, C-model
- * or C-none, C-table or C-own hold exclusively. Three rows are not applied by
+ * or C-none, C-table or C-own hold exclusively. Four rows are not applied by
  * this list: C-meet by `merge` in the candidate builder `cands` (BEFORE Table
  * A, which reads the meet; so before C-member, which runs after M), and
  * C-table/C-own by `plan_of` (phase 2, where the hooks say whether pcrec
- * names its tables). C-bound is the subtraction after each adder (two rows:
+ * names its tables), and C-text by the test's renderer. C-bound is the subtraction after each adder (two rows:
  * its set is the adder's), where the design lists it first as the rule. */
 
 /* 1 iff offset `off` is in the plan so far. */
@@ -300,6 +300,9 @@ static const struct {
       "an offered table, pcrec's name (`plan_of`, phase 2: the hooks name it)" },
     { 6, "C-own",   c_always,      NULL,    "else the kit's own set test (`plan_of`)" },
     { 7, "C-asc",   c_always,      c_asc,   "ascending offset (today's)" },
+    { 8, "C-text",  c_always,      NULL,
+      "the TEXT's order, over C-asc's: the run compares first, then the other positions; the "
+      "deny `text-first` leaves C-asc's (`wf_test_to`, phase 2)" },
 };
 #define WF_NCROWS (sizeof wf_crows / sizeof wf_crows[0])
 

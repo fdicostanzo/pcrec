@@ -150,6 +150,7 @@ candidate, so the S4 L-sweep carries a forced-VM copy of each run.)
 - **gates.rxt** / **gates.gen.py** — [K192] the re-entered handoff's kept gates: answers, mid-subject starts, find-all.
 - **gate_growth.py** — [K192] their cost: counted loads at n/2n/4n (run by `make test-memfn-reach`; `--fuzz N SEED` opt-in).
 - **lone_byte.py** — the needed byte's early test (tuning.md §2.59): counted loads as emitted and under `--memfn=no-lone-byte`, and the emitted tests by hand (run by `make test-memfn-reach`).
-- **pair_price.py** — a pair of bytes priced as two searches (tuning.md §2.60): each place that prices a position, as emitted and under `--memfn=no-pair-price`, and counted loads (run by `make test-memfn-reach`).
+- **pair_price.py** — a search priced in cycles (tuning.md §2.60): each place that prices a position, as emitted and under `--memfn=no-pair-price`, and counted loads (run by `make test-memfn-reach`).
+- **text_first.py** — the order of a window search's tests at a hit, as emitted and under `--memfn=no-text-first` (tuning.md §2.61; same runner).
 
 Maintenance: update this file when files are added/removed or change roles.

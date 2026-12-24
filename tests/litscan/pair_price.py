@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""tests/litscan/pair_price.py -- [PAIR, R-60] A PAIR OF BYTES IS PRICED AS TWO
-SEARCHES (docs/spec/tuning.md §2.60; docs/design/memfn/look_locate.md, PAIR).
+"""tests/litscan/pair_price.py -- [PAIR, R-60] A SEARCH IS PRICED IN CYCLES, ITS
+PASSES OVER THE TEXT AND ITS HITS (docs/spec/tuning.md §2.60; docs/design/memfn/look_locate.md, PAIR).
 
     pair_price.py PCREC [ROOT]      (run by tests/memfn/run_handoff_reach.sh)
 
@@ -37,7 +37,12 @@ TEXT = [
     ("the window's stop", r"[0-9]e", OFF, "101", "none", {"e": 0}),
     ("pcrec's estimate", r"e(?i:t)(\d+)y", "", "101", "65[5474][30-39]@0", {}),
     ("pcrec's estimate", r"e(?i:t)(\d+)y", OFF, "121", "65[5474][30-39]@1", {}),
-    # three members cost three times, not twice: priced as a pair, `X` (88) wins
+    # a pair whose bytes are less than 0.8 as common as the byte keeps the search
+    # (priced at twice a byte's hit, `c` at 2 would win: the price before D221 addendum 3)
+    ("a pair that is worth it", r"(?i)ab(?-i:c)", "", "99", "414263@1/dfdfff", {"b": 1, "B": 1, "c": 0}),
+    # two rare bytes against one not so rare: the second pass over the text decides
+    ("the passes over the text", r"a[\18]b", "", "98", "61[0138]62@2", {"b": 1}),
+    # three members are a table walk, not a pair: priced as a pair, the class (0.22%) beats `v` (0.65%)
     ("pcrec's estimate, three members", r"[jqz]vve\d*X", "", "118", "[6a717a]767665@2", {}),
     ("the run choice", r"(?i:z)ee.*qq(?i:e)", "", "113", "5a6565@0/dfffff", {}),
     ("the run choice", r"(?i:z)ee.*qq(?i:e)", OFF, "113", "5a6565@0/dfffff", {}),
@@ -45,7 +50,7 @@ TEXT = [
 SAME = [r"(ab|cd)e", r"et(?i:z)[^c]*j", r"at (?i:z)[^c]*j", r"[0-9]e", r"e(?i:t)(\d+)y"]
 # (pattern, one unit, the text's end); every size is a find-all from 0
 GROWTH = [(r" *(?i:g)e +(?i:e)c(?:(\w+)\1)?", b" ", b"ecx")]
-COST = [(r"(ab|cd)e", b"xyz "), (r"(?i)ab(?-i:c)", b"xyz ")]
+COST = [(r"(ab|cd)e", b"xyz "), (r"(?:x(?<=ax)|y)cd", b"abz ")]
 
 
 def emit(pcrec, pat, enc, opts):

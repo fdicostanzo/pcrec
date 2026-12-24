@@ -101,12 +101,21 @@ MF_OPT("pres-set-lead", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
  * CALLER-FACING row, D195: the new pick is slower on a text where its byte is
  * the commoner one): THE PRICE OF A PAIR (kit_pos.c kit_find_cost). Every
  * reader of the kit's one price reads this row through kit_find_price, and a
- * host that estimates the kit's pick asks for the price, mf_pair_price. It moves
+ * host that estimates the kit's pick asks for it, mf_search_price and mf_search_cost. It moves
  * nothing where the art states no byte rates. */
 MF_OPT("pair-price", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
-       "the choice of the position a search looks for counts a position of two bytes (a letter in "
-       "both cases) as two searches: byte rates are compared times the number of bytes; denied, "
-       "the summed rates alone are compared")
+       "the choice of the position a search looks for compares what each search costs in CPU "
+       "cycles, from the summed byte rate and the number of bytes: a position of two bytes (a "
+       "letter in both cases) is two searches; denied, the summed rates alone are compared")
+/* D221 addendum 3 (docs/dev/lanes/pairland_report.md; a CALLER-FACING row,
+ * D195: a text whose hits mostly hold the run and fail beside it is tested
+ * faster the other way round): THE ORDER OF A HIT'S TESTS, C-text
+ * (window_test.c wf_test_to, its one reader). Denied, the text of the build
+ * before the rule. */
+MF_OPT("text-first", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
+       "the window search tests a hit's literal text before the other positions, the byte in "
+       "front of a match and the classes beside it; denied, every position is tested in the "
+       "pattern's order")
 /* D172 S3 (window_site.md §5.2's deny rows): the window family's two
  * byte-moving rows, each its change's alpha OFF arm. `window-search` denies
  * Table E's E-find row: the family declines a REPORT site (the floor serves

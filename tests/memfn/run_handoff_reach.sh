@@ -228,7 +228,15 @@ else
     bad "the needed byte's early test: $(grep '^FAIL\|Error' "$work/lone.log" | head -n 12 | tr '\n' ';')"
 fi
 
-# [PAIR, R-60] A PAIR OF BYTES IS PRICED AS TWO SEARCHES (tuning.md §2.60): one
+# [PAIR] AFTER A HIT THE TEXT IS TESTED FIRST (tuning.md §2.61): the order of a
+# candidate's tests, both ways of --memfn=no-text-first.
+if python3 "$root/tests/litscan/text_first.py" "$pcrec" >"$work/text.log" 2>&1; then
+    ok "$(tail -n 1 "$work/text.log")"
+else
+    bad "the order of a hit's tests: $(grep '^FAIL\|Error' "$work/text.log" | head -n 12 | tr '\n' ';')"
+fi
+
+# [PAIR, R-60] A SEARCH IS PRICED IN CYCLES (tuning.md §2.60): one
 # row per place that prices a position, both ways of --memfn=no-pair-price.
 if python3 "$root/tests/litscan/pair_price.py" "$pcrec" "$root" >"$work/pair.log" 2>&1; then
     ok "$(tail -n 1 "$work/pair.log")"

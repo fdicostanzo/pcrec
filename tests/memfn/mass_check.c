@@ -31,7 +31,7 @@
  *         `after` walking the whole order (translate's ranking);
  *   PRICE kit_find_cost: the mass times the member count at price 2, the mass
  *         at price 1; the member order and the run decision's walk at both;
- *         kit_find_price's switch and mf_pair_price's (the host's reading);
+ *         kit_find_price's switch and mf_search_price's (the host's reading);
  *   NORMAL kit_presence_check refuses a presence RUN byte outside its mask and
  *         accepts the same span in normal form (its control: the refusal is
  *         not firing on every run).
@@ -203,7 +203,7 @@ int main(void)
         kit_member m = kit_run_member(rate1, sets_at, r, 4, KIT_CAND_FINDABLE, NULL, T_MASS_STRETCH, 2);
         /* positions 1 and 3 tie at 1097: the HIGHER (3) takes the tie */
         expect("MEMBER the least mass, a tie to the higher position", (uint32_t)m.pos, 3);
-        expect("MEMBER its cost, one byte: its mass", m.cost, 1097);
+        expect("MEMBER its cost, one byte: a pass and its hits", m.cost, 628303);
         m = kit_run_member(NULL, sets_at, r, 4, KIT_CAND_FINDABLE, NULL, T_MASS_STRETCH, 2);
         /* NONE: every position 3906, so the highest position (3) */
         expect("MEMBER under NONE: the highest position", (uint32_t)m.pos, 3);
@@ -212,8 +212,11 @@ int main(void)
                                                            cube (0x61 ^ 0x62 = 3): WIDE, never a
                                                            FINDABLE candidate (R-38 Part D) */
         m = kit_run_member(rate3, sets_at, r, 5, KIT_CAND_FINDABLE, NULL, T_MASS_STRETCH, 2);
-        /* rate3: 0 1099, 1 1097, 2 1098, 3 2195, 4 {0x00,0x01} = 2: 4 */
-        expect("MEMBER rate3 all positions: the two-member least", (uint32_t)m.pos, 4);
+        /* rate3: 0 1099, 1 1097, 2 1098, 3 2195, 4 {0x00,0x01} = 2. In cycles
+           4 costs its two passes, 820000 + 496, and 1 costs 628303: 1 */
+        expect("MEMBER rate3 all positions, in cycles: the least byte", (uint32_t)m.pos, 1);
+        m = kit_run_member(rate3, sets_at, r, 5, KIT_CAND_FINDABLE, NULL, T_MASS_STRETCH, 1);
+        expect("MEMBER rate3 all positions, by rate: the two-member least", (uint32_t)m.pos, 4);
         m = kit_run_member(rate3, sets_at, r, 5, KIT_CAND_EXACT, NULL, T_MASS_STRETCH, 2);
         /* exact: positions 3 and 4 are not candidates; 1 (1097) is least */
         expect("MEMBER exact keeps one-member positions only", (uint32_t)m.pos, 1);
@@ -253,26 +256,36 @@ int main(void)
         expect("MEMBER `after` on equal masses: higher positions first", (uint32_t)ok, 1);
     }
 
-    /* ---- PRICE: kit_find_cost, the mass times the member count ------------- */
+    /* ---- PRICE: kit_find_cost, a search in cycles (1e-7 a byte of text): the
+       passes over the text and the hits, each worked out by hand from tuning.md
+       2.60: 410000 a pass, 199 a ppm of hits for one byte, 248 for a pair or
+       a table walk, whose pass is 11000000 ------------------------------- */
     {
         uint8_t r[3][32];
         byte_of(r[0], 'a');                             /* 1097 */
         set_of(r[1], "Aa");                             /* 1065 + 1097 = 2162 */
         memcpy(r[2], abc, 32);                          /* 1097 + 1098 + 1099 = 3294 */
-        expect("PRICE one member at 2: its mass", kit_find_cost(rate1, r[0], 2), 1097);
+        expect("PRICE one member at 2: one pass and its hits", kit_find_cost(rate1, r[0], 2), 628303);
         expect("PRICE one member at 1: its mass", kit_find_cost(rate1, r[0], 1), 1097);
-        expect("PRICE a pair at 2: twice its mass", kit_find_cost(rate1, r[1], 2), 4324);
+        expect("PRICE a pair at 2: two passes and its dearer hits", kit_find_cost(rate1, r[1], 2), 1356176);
         expect("PRICE a pair at 1: its mass", kit_find_cost(rate1, r[1], 1), 2162);
-        expect("PRICE three members at 2: three times", kit_find_cost(rate1, r[2], 2), 9882);
+        expect("PRICE three members at 2: a table walk and its hits", kit_find_cost(rate1, r[2], 2), 11816912);
         expect("PRICE three members at 1: their mass", kit_find_cost(rate1, r[2], 1), 3294);
         /* NONE: floor(2e6 / 256) = 7812 */
-        expect("PRICE a pair under NONE at 2", kit_find_cost(NULL, r[1], 2), 15624);
+        expect("PRICE a pair under NONE at 2", kit_find_cost(NULL, r[1], 2), 2757376);
         expect("PRICE a pair under NONE at 1", kit_find_cost(NULL, r[1], 1), 7812);
         memset(r[2], 0, 32);
-        expect("PRICE the empty set", kit_find_cost(rate1, r[2], 2), 0);
+        expect("PRICE the empty set at 1", kit_find_cost(rate1, r[2], 1), 0);
+        /* a pair of 1000 ppm costs 1068000: a byte of 3306 ppm (1067894) is
+           cheaper, one of 3307 (1068093) is not */
+        uint32_t pair = mf_search_cost(2, 1000, 2);
+        expect("PRICE a pair of 0.1% loses to a byte of 0.3306%", mf_search_cost(2, 3306, 1) < pair, 1);
+        expect("PRICE a pair of 0.1% beats a byte of 0.3307%", mf_search_cost(2, 3307, 1) > pair, 1);
+        expect("PRICE a cost past 32 bits stops at the top", mf_search_cost(2, 20000000, 2), UINT32_MAX);
 
-        /* A pair RARER than each single byte, dearer than one of them:
-           0 {'A','a'} = 1200 (2400 at 2), 1 'q' = 1300, 2 'z' = 2500 */
+        /* A pair RARER than each single byte, dearer than both of them:
+           0 {'A','a'} = 1200 (1117600), 1 'q' = 1300 (668700),
+           2 'z' = 2500 (907500; "a pair counts double" would put it last) */
         uint32_t rt[256];
         for (unsigned b = 0; b < 256; b++) rt[b] = 9000;
         rt['A'] = rt['a'] = 600;
@@ -281,7 +294,7 @@ int main(void)
         byte_of(r[1], 'q');
         byte_of(r[2], 'z');
         set_of(r[0], "Aa");
-        static const int want[2][4] = { { 0, 1, 2, -1 }, { 1, 0, 2, -1 } };
+        static const int want[2][4] = { { 0, 1, 2, -1 }, { 1, 2, 0, -1 } };
         for (int price = 1; price <= 2; price++) {
             kit_member a = { -1, 0 };
             int ok = 1;
@@ -290,7 +303,7 @@ int main(void)
                 if (a.pos != want[price - 1][k]) ok = 0;
                 if (a.pos < 0) break;
             }
-            expect(price == 1 ? "PRICE 1 the member order: the pair first" : "PRICE 2 the member order: the byte first, then the pair",
+            expect(price == 1 ? "PRICE 1 the member order: the pair first" : "PRICE 2 the member order: both bytes, then the pair",
                    (uint32_t)ok, 1);
         }
         /* the RUN DECISION's walk hands the previous answer's cost on */
@@ -298,9 +311,9 @@ int main(void)
         kit_run_reply rr = kit_run_decide(rt, o, sets_at, r, 3, NULL);
         expect("PRICE 2 the run decision's scan", rr.scan, 1);
         rr = kit_run_decide(rt, o, sets_at, r, 3, &rr);
-        expect("PRICE 2 the run decision's second", rr.has_scan ? rr.scan : 9u, 0);
+        expect("PRICE 2 the run decision's second", rr.has_scan ? rr.scan : 9u, 2);
         rr = kit_run_decide(rt, o, sets_at, r, 3, &rr);
-        expect("PRICE 2 the run decision's third", rr.has_scan ? rr.scan : 9u, 2);
+        expect("PRICE 2 the run decision's third", rr.has_scan ? rr.scan : 9u, 0);
 
         /* the switch, and the price a host reads */
         mf_site s;
@@ -308,11 +321,11 @@ int main(void)
         expect("PRICE no switch: 2", (uint32_t)kit_find_price(&s), 2);
         s.opts = "no-lone-byte,no-pair-price";
         expect("PRICE under no-pair-price: 1", (uint32_t)kit_find_price(&s), 1);
-        expect("PRICE the host's, no string: 2", (uint32_t)mf_pair_price(NULL), 2);
-        expect("PRICE the host's, an empty string: 2", (uint32_t)mf_pair_price(""), 2);
-        expect("PRICE the host's, another row denied: 2", (uint32_t)mf_pair_price("no-lone-byte"), 2);
-        expect("PRICE the host's, denied: 1", (uint32_t)mf_pair_price("no-pair-price"), 1);
-        expect("PRICE the host's, denied among others: 1", (uint32_t)mf_pair_price(s.opts), 1);
+        expect("PRICE the host's, no string: 2", (uint32_t)mf_search_price(NULL), 2);
+        expect("PRICE the host's, an empty string: 2", (uint32_t)mf_search_price(""), 2);
+        expect("PRICE the host's, another row denied: 2", (uint32_t)mf_search_price("no-lone-byte"), 2);
+        expect("PRICE the host's, denied: 1", (uint32_t)mf_search_price("no-pair-price"), 1);
+        expect("PRICE the host's, denied among others: 1", (uint32_t)mf_search_price(s.opts), 1);
     }
 
     /* ---- RUNFORM: the presence run in SET FORM (R-38 K38-2, MF_SITE_ABI 27;

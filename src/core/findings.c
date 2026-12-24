@@ -50,6 +50,7 @@
 #include "core/internal.h"
 #include "core/findings.h"
 #include "enc/enc.h"
+#include "../memfn/include/memfn.h"   /* mf_search_cost: what a search costs */
 
 /* One bundle of the embedded store: its name and its `.rxt` text. */
 typedef struct {
@@ -652,24 +653,38 @@ int pcrec_find_pick(const uint32_t *rate, const unsigned char *cand,
     return best;
 }
 
-uint32_t pcrec_find_pos_mass(const uint32_t *rate, const unsigned char *pos,
-                             int price)
+/* The summed rate of position `pos`'s members, *k their number; NONE the
+ * uniform mass of that number. */
+static uint32_t pos_mass(const uint32_t *rate, const unsigned char *pos, int *k)
 {
     unsigned long long m = 0;
-    int k = 0;
+    *k = 0;
     for (int b = 0; b < 256; b++)
-        if ((pos[b >> 3] >> (b & 7)) & 1) { k++; if (rate) m += rate[b]; }
-    if (!rate) m = uniform_mass(k);
-    return (uint32_t)(k > 1 ? m * (1u + (unsigned)(k - 1) * (unsigned)(price - 1)) : m);
+        if ((pos[b >> 3] >> (b & 7)) & 1) { ++*k; if (rate) m += rate[b]; }
+    return rate ? (uint32_t)m : uniform_mass(*k);
+}
+
+uint32_t pcrec_find_pos_mass(const uint32_t *rate, const unsigned char *pos)
+{
+    int k;
+    return pos_mass(rate, pos, &k);
+}
+
+uint32_t pcrec_find_pos_cost(const uint32_t *rate, const unsigned char *pos,
+                             int price)
+{
+    int k;
+    uint32_t m = pos_mass(rate, pos, &k);
+    return mf_search_cost(price, m, (unsigned)k);
 }
 
 int pcrec_find_pos_pick(const uint32_t *rate, const unsigned char *const *cand,
                         int n, int rightmost, int price)
 {
     int best = rightmost;
-    uint32_t lo = pcrec_find_pos_mass(rate, cand[best], price);
+    uint32_t lo = pcrec_find_pos_cost(rate, cand[best], price);
     for (int i = 0; i < n; i++) {
-        uint32_t m = pcrec_find_pos_mass(rate, cand[i], price);
+        uint32_t m = pcrec_find_pos_cost(rate, cand[i], price);
         if (m < lo) { lo = m; best = i; }
     }
     return best;
