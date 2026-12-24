@@ -1,0 +1,14 @@
+# S5312 -- lane inputfix, 2026-12-24. K247: the key drops the directory of a link.
+# Witness: tests/rxtsource/run_rxtsource_tests.sh, the K247 rows.
+# Read the current figure from a run:
+#   bash tests/mech/run_sabotage_matrix.sh S5312
+SAB_ID="S5312-linked-library-loses-its-lib-lines"
+SAB_FILE="src/parse/rxt_source.c"
+SAB_SUITES="rxtsource"
+SAB_DESC='a library reached through a link in another directory counts as read, so the lib line that resolves beside the link is never followed'
+SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5312."
+SAB_REACH_POP='tests/rxtsource/run_rxtsource_tests.sh|lp_same "a|5'
+SAB_EXPECT=DETECTED
+SAB_COUNT=1
+SAB_BEFORE='        const char *key = file_key(&cl->root->arena, rp, rreal, &klen);'
+SAB_AFTER='        const char *key = rreal; klen = strlen(rreal);   /* SABOTAGE S5312 */'

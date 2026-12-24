@@ -2862,20 +2862,23 @@ static void source_lost(const Arena *a, const char *path, pcrec_error *err)
  * not shared. */
 struct RxtFrags {
     Arena       arena;
-    PcrecNames  at;            /* frag_key -> index in `v` */
+    PcrecNames  at;            /* file_key -> index in `v` */
     RxtSource **v;
     size_t      n, cap;
     bool        entry_cycle;
 };
 
-/* The key of the fragment spelled `cand` with real path `rp`, `*len` bytes:
- * the real path, and after a NUL the directory the file's own `include`
- * lines resolve in when `cand` is a symlink from another one. */
-static const char *frag_key(Arena *a, const char *cand, const char *rp,
+/* The identity of the file spelled `cand` with real path `rp`, `*len` bytes:
+ * the real path, and after a NUL the directory the file's own `include` and
+ * `lib` lines resolve in when `cand` is a symlink from another one. A `cand`
+ * that is `rp` is no symlink, or has no real path and is its own key
+ * (`reach_real`). */
+static const char *file_key(Arena *a, const char *cand, const char *rp,
                             size_t *len)
 {
     struct stat st;
     *len = strlen(rp);
+    if (!strcmp(cand, rp)) return rp;
     const KsThere there = pcrec_ks_there(lstat(cand, &st) == 0);
     if (there.is == KS_NOT_KNOWN) rxt_unread(a, cand, there.why);
     if (there.is == KS_NOT_THERE || !S_ISLNK(st.st_mode)) return rp;
@@ -2929,7 +2932,7 @@ static int read_fragments(RxtSource *entry, RxtFrags *fr, pcrec_error *err)
         }
         const char *cand = include_path(&fr->arena, s->path, r->value);
         size_t klen;
-        const char *key = frag_key(&fr->arena, cand, r->name, &klen);
+        const char *key = file_key(&fr->arena, cand, r->name, &klen);
         const size_t k = pcrec_names_add(&fr->arena, &fr->at, key, klen, fr->n);
         if (k < fr->n) { r->file = fr->v[k]; continue; }
 
@@ -4567,10 +4570,13 @@ int pcrec_rxt_flags_from_letters(const char *letters, unsigned long long *out,
  * W1.2 resolved a `lib` reference as far as EXISTENCE and deliberately read
  * nothing: a library's CONTENTS were "the composer's, W1.3". This is that.
  *
- * THE WALK IS A FIXPOINT WITH A VISITED SET KEYED ON THE RESOLVED PATH, and
- * both halves of that matter. Keyed on the RESOLVED path so a diamond — two
- * files each `lib`-ing a third — reads the third once and its definitions
- * are one set of definitions rather than two with colliding names; a visited
+ * THE WALK IS A FIXPOINT WITH A VISITED SET KEYED ON THE FILE, NOT ITS
+ * SPELLING (`file_key`), and both halves of that matter. Keyed on the file so
+ * a diamond — two files each `lib`-ing a third, by whatever path — reads the
+ * third once and its definitions are one set of definitions rather than two
+ * with colliding names. The one file read twice is a symlink from another
+ * directory: its own `lib` lines resolve beside the link, so they are walked
+ * again, and its definitions, the same ones, are not entered again. A visited
  * SET so a cycle terminates, which format_design §2.5 makes legal (a library
  * may reasonably `lib` a file that `lib`s it back, and refusing that would
  * be a rule about file layout rather than about meaning).
@@ -4595,7 +4601,8 @@ typedef struct {
     const char *const  *dirs;
     size_t              ndirs;
     const char         *chain;    /* the search, in words, for a refusal  */
-    PcrecNames          seen_at;  /* a resolved path read -> its real path */
+    PcrecNames          real_at;  /* a path as spelled -> its real path   */
+    PcrecNames          seen_at;  /* `file_key` of each file read         */
     PcrecNames          def_at;   /* definition name -> index in `defs`   */
     PcrecNames          digest_at; /* a read file's real path -> its digest */
     RxtDef             *defs;
@@ -4609,8 +4616,7 @@ typedef struct {
  * One edge per `include`/`lib` line read for a build. It is built from
  * what the reader already holds — the fragments the parse kept, the lib
  * files the closure parsed — so every digest is of the bytes the parse that
- * read the file saw (one read). Nodes are REAL paths: the closure's own
- * visited set keys on the resolver's spelling, and the every-chain rule
+ * read the file saw (one read). Nodes are REAL paths: the every-chain rule
  * must see one file reached by two spellings as one file. */
 
 /* `path`'s real path, arena-owned; `path` itself when it does not resolve
@@ -4863,11 +4869,15 @@ static const char *closure_digest(const RxtClosure *cl, const char *real)
     return v == SIZE_MAX ? NULL : (const char *)(uintptr_t)v;
 }
 
-/* Records that the closure read the file at `real`; the first read wins. */
-static void closure_read(RxtClosure *cl, const char *real, const char *digest)
+/* Records that the closure read the file at `real`; the first read wins.
+ * True for that one. */
+static bool closure_read(RxtClosure *cl, const char *real, const char *digest)
 {
-    pcrec_names_add(&cl->root->arena, &cl->digest_at, real, strlen(real),
+    const size_t n = strlen(real);
+    const bool first = pcrec_names_get(&cl->digest_at, real, n, NULL) == SIZE_MAX;
+    pcrec_names_add(&cl->root->arena, &cl->digest_at, real, n,
                     (size_t)(uintptr_t)digest);
+    return first;
 }
 
 
@@ -4880,15 +4890,18 @@ static const char *lib_resolve(RxtClosure *cl, const char *own,
     return lib_find(&cl->root->arena, own, cl->dirs, cl->ndirs, ref);
 }
 
-/* The real path of the file read as `path`, or NULL when `path` is not in the
- * lib-closure's visited set `cl->seen_at` (keyed on the RESOLVED path, so a
- * diamond reads a shared library once -- see the comment above). The key is
- * asked for once a path: a second `reach_real` could give the other spelling,
- * and the digest a pin is held to would not be found. */
-static const char *closure_seen(const RxtClosure *cl, const char *path)
+/* The real path of the library spelled `path`. It is asked for once a
+ * spelling: a second `reach_real` could give the other answer, and the digest
+ * a pin is held to would not be found. */
+static const char *closure_real(RxtClosure *cl, const char *path)
 {
-    const size_t v = pcrec_names_get(&cl->seen_at, path, strlen(path), NULL);
-    return v == SIZE_MAX ? NULL : (const char *)(uintptr_t)v;
+    const size_t n = strlen(path);
+    size_t v = pcrec_names_get(&cl->real_at, path, n, NULL);
+    if (v == SIZE_MAX) {
+        v = (size_t)(uintptr_t)reach_real(&cl->root->arena, path);
+        pcrec_names_add(&cl->root->arena, &cl->real_at, path, n, v);
+    }
+    return (const char *)(uintptr_t)v;
 }
 
 /* A `lib` row's `"path"` reference, unquoted. */
@@ -4901,12 +4914,14 @@ static const char *lib_ref_text(Arena *a, const char *value)
 }
 
 /* Adds `s`, read as `respath`, to the visited set, and its named blocks to the
- * definitions. -1 with the refusal raised on a name declared twice or a bad
- * flag letter. */
+ * definitions unless the same file gave them under another key. -1 with the
+ * refusal raised on a name declared twice or a bad flag letter. */
 static int closure_enter(RxtClosure *cl, RxtSource *s, const char *respath)
 {
-    pcrec_names_add(&cl->root->arena, &cl->seen_at, respath, strlen(respath),
-                    (size_t)(uintptr_t)s->real);
+    size_t klen;
+    const char *key = file_key(&cl->root->arena, respath, s->real, &klen);
+    pcrec_names_add(&cl->root->arena, &cl->seen_at, key, klen, 0);
+    if (!closure_read(cl, s->real, s->sha256)) return 0;
 
     RxtP fp = *cl->p;
     fp.path = s->path;
@@ -4982,8 +4997,8 @@ static int closure_enter(RxtClosure *cl, RxtSource *s, const char *respath)
 /* Reads the LIBRARY CLOSURE of `s`, itself read as `respath`: each file's
  * named blocks, then its `lib` lines in declaration order, depth first — a
  * fixpoint over the
- * `lib`-reaches-`lib` graph, keyed on the RESOLVED PATH so a diamond is read
- * once and a cycle terminates (`closure_seen`). The files read become the
+ * `lib`-reaches-`lib` graph, keyed on the file (`file_key`) so a diamond is
+ * read once and a cycle terminates. The files read become the
  * root's kids. The stack is `up`/`cur` in the sources, so the length of a
  * chain of files is not a C stack depth ([K218]). Returns nonzero on the
  * first line that names no file this build can read, or a malformed one,
@@ -5020,11 +5035,12 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         /* [INLINE-C] stage 3 EVERY `lib` line is an edge, a file already
          * read included: the every-chain rule (T7) is about the lines that
          * reach a file, not the one read of it. */
-        const char *seen = closure_seen(cl, rp);
-        const char *rreal = seen ? seen : reach_real(&cl->root->arena, rp);
+        const char *rreal = closure_real(cl, rp);
+        size_t klen;
+        const char *key = file_key(&cl->root->arena, rp, rreal, &klen);
         RxtReachEdge le = { s->path, s->real, r->line, "lib", r->pin, r->value, rreal,
                             closure_digest(cl, rreal), NULL, SIZE_MAX, SIZE_MAX };
-        if (seen) {
+        if (pcrec_names_get(&cl->seen_at, key, klen, NULL) != SIZE_MAX) {
             reach_add(&cl->root->arena, cl->reach, &le);
             continue;
         }
@@ -5052,7 +5068,6 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
         if (kid->frags) cl->frags = kid->frags;
         kid->real = rreal;
         le.digest = kid->sha256;
-        closure_read(cl, rreal, kid->sha256);
         reach_add(&cl->root->arena, cl->reach, &le);
         reach_includes(&cl->root->arena, cl->reach, kid);
         if (closure_enter(cl, kid, rp) != 0) return -1;
@@ -5101,7 +5116,6 @@ static int resolve_in(RxtSource *src, const char *const *libdirs, size_t nlib,
         RxtReach *reach = reach_root(src);
         RxtClosure cl = { .p = &p, .root = src, .dirs = libdirs, .ndirs = nlib,
                           .chain = chain, .reach = reach, .frags = src->frags };
-        closure_read(&cl, src->real, src->sha256);
         if (closure_walk(&cl, src, src->path) != 0) return -1;
         if (reach->n)
             pcrec_walk_trace("reach", (int)reach->n, (long long)reach->n);

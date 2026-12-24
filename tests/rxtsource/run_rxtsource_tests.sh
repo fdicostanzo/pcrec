@@ -3833,16 +3833,61 @@ lp_entry dd.rxt store.rxt > "$LP/e_store.rxt"
 lp_refuse() {   # LABEL ENTRY NEEDLE...
     local label="$1" entry="$2" out need miss=""; shift 2
     if out="$("$TIMEOUT_BIN" 60 "$PCREC" "$LP/$entry" -o - 2>&1 >/dev/null)"; then
-        fail "K246 ($label): accepted; it must refuse"; return
+        fail "$label: accepted; it must refuse"; return
     fi
     for need in "$@"; do case "$out" in *"$need"*) ;; *) miss="$miss '$need'" ;; esac; done
-    if [ -z "$miss" ]; then pass "K246 ($label): refused, naming $*"
-    else fail "K246 ($label): the refusal does not name:$miss
+    if [ -z "$miss" ]; then pass "$label: refused, naming $*"
+    else fail "$label: the refusal does not name:$miss
   message: $out"; fi
 }
-lp_refuse "a library's lib line" e_hole.rxt "$LP/hole.rxt:2: " nowhere.rxt 'no readable file' searched
-lp_refuse "a library's library's lib line" e_mid.rxt "$LP/hole.rxt:2: " nowhere.rxt 'no readable file' searched
-lp_refuse "a library's store line" e_store.rxt "$LP/store.rxt:1: " '<store>' 'NOT IN THIS BUILD'
+lp_refuse "K246 a library's lib line" e_hole.rxt "$LP/hole.rxt:2: " nowhere.rxt 'no readable file' searched
+lp_refuse "K246 a library's library's lib line" e_mid.rxt "$LP/hole.rxt:2: " nowhere.rxt 'no readable file' searched
+lp_refuse "K246 a library's store line" e_store.rxt "$LP/store.rxt:1: " '<store>' 'NOT IN THIS BUILD'
+
+# --- K247: a library is one file, however its lines spell it ----------
+#
+# Each entry names one library twice; the artifact's matcher is the one the
+# single line gives. Only the comments that name the source file may differ.
+ln -s dd.rxt "$LP/link.rxt"; ln -s ../dd.rxt "$LP/other/far.rxt"
+printf 'lib "sub/../self.rxt"\n' > "$LP/self.rxt"
+# a library reached through a link in another directory: its lib line resolves
+# beside the link, so the two readings bring two different files
+printf 'lib "side.rxt"\n' > "$LP/fwd.rxt"; ln -s ../fwd.rxt "$LP/other/fwd.rxt"
+printf 'pattern c\nname here\n' > "$LP/side.rxt"; printf 'pattern d\nname there\n' > "$LP/other/side.rxt"
+lp_entry fwd.rxt other/fwd.rxt | sed 's/(?&dd)/(?\&here)(?\&there)/' > "$LP/e_fwd.rxt"
+lp_sha="$(sha256sum "$LP/dd.rxt" 2>/dev/null || shasum -a 256 "$LP/dd.rxt")"; lp_sha="${lp_sha%% *}"
+{ printf 'lib "dd.rxt" sha256 %s\nlib "./dd.rxt" sha256 %s\n' "$lp_sha" "$(printf '%064d' 0)"; lp_entry dd.rxt; } > "$LP/e_pin.rxt"
+lp_build() {   # LIB... : the matcher text of an entry (one fixed name) with these lib lines, or the refusal
+    lp_entry "$@" > "$LP/e.rxt"
+    "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e.rxt" -o - 2>&1
+}
+lp_text() { lp_build "$@" | grep -v "$LP" | sed 's/e\.rxt:[0-9]*/e.rxt/g'; }
+lp_want="$(lp_text dd.rxt)"
+case "$lp_want" in
+    *t_search*) pass "K247 control: one lib line builds a matcher" ;;
+    *) fail "K247 control: one lib line built no matcher: $(printf '%s' "$lp_want" | head -c 300)" ;;
+esac
+lp_same() {   # LABEL SECOND-LIB
+    if [ "$(lp_text dd.rxt "$2")" = "$lp_want" ]; then pass "K247 ($1): one library, the same matcher"
+    else fail "K247 ($1): lib \"$2\" beside lib \"dd.rxt\" is another build: $(lp_build dd.rxt "$2" | head -c 300)"; fi
+}
+lp_same "a dot in the path" ./dd.rxt
+lp_same "a detour" sub/../dd.rxt
+lp_same "the absolute path" "$LP/dd.rxt"
+lp_same "a symbolic link beside it" link.rxt
+lp_same "a symbolic link in another directory" other/far.rxt
+lp_same "a library that names itself by a detour" self.rxt
+lp_lines="$(PCREC_WALK_TRACE=1 "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e.rxt" -o - 2>&1 >/dev/null | grep "^WALKWORK.reach.n=")"
+case "$lp_lines" in
+    *n=3*) pass "K247 (a library that names itself by a detour): read once, three lib lines in all" ;;
+    *) fail "K247 (a library that names itself by a detour): the reach graph holds '$lp_lines', not 3 lines" ;;
+esac
+if "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e_fwd.rxt" -o "$W12/fwd.c" 2>"$W12/fwd.err"; then
+    pass "K247 (a link in another directory): its own lib line resolves beside the link"
+else
+    fail "K247 (a link in another directory): its lib line did not resolve beside the link: $(cat "$W12/fwd.err")"
+fi
+lp_refuse "K247 a wrong pin on the second spelling" e_pin.rxt 'lib "./dd.rxt"' 'sha256 pin mismatch'
 
 # --- NO REFUSAL MAY BE TRUNCATED, which is a CLASS check --------------
 #
