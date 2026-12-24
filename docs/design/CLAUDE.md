@@ -64,6 +64,7 @@ Option sets, selection, cost
 - `opt_dial_inventory.md` — [OPT-DIAL] step 0 inventory; `opt_dial_design.md` — [OPT-DIAL] step 1 design (paneled r60).
 - `search_reread.md` — STUDY (2026-12-23): searches that read the same text again (K195, K199, K201, K202): reach, cures, the scan memory; evidence `docs/dev/lanes/reread_evidence/`.
 - `caret_scan_arch.md` — [ENG-ABS-CARET] (D228) architecture note: `^` on some branches takes the ordinary scan (ACCEPTED 2026-12-23, rev 3; owner question `jump-rule` open); evidence `docs/dev/lanes/caretarch_evidence/`, `caretarch2_evidence/`, `caretarch3_evidence/`.
+- `caret_scan_design.md` — its design (DRAFT rev 1): the backward pass's nearer floor first (U-F), then the table, the row, the switch; evidence `docs/dev/lanes/caretdesign_evidence/`.
 - `regime_tables.md` — search-form selection by regime (draft rev 0).
 - `prior_cost_unify.md` — [PRIOR-COST-UNIFY] one priced scan decision; `prior_cost_unify/` — instruments.
 - `measure_sets.md` — [MEASURE-SET] measurement-set format/store/loading (rev 3); store lives in `measure_store/`.
