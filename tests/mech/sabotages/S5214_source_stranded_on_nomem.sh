@@ -11,6 +11,6 @@ SAB_REACH_POP='tests/core/alloc_check.c|"pcrec_compile with an analysis text"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    pcrec_rxt_source_free(owned);
-    if (!ran) pcrec_arena_nomem(&cx->arena);'
-SAB_AFTER='    if (!ran) pcrec_arena_nomem(&cx->arena);   /* SABOTAGE S5214 */
+    if (!ran) pcrec_arena_lose(&cx->arena, cx->arena.why, cx->arena.said);'
+SAB_AFTER='    if (!ran) pcrec_arena_lose(&cx->arena, cx->arena.why, cx->arena.said);   /* SABOTAGE S5214 */
     pcrec_rxt_source_free(owned);'

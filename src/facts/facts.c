@@ -886,6 +886,7 @@ static void pf_force_one(Ctx *cx, PfFactId f)
         if (cx->err) cx->err->msg[0] = 0;
         cx->failed_nomem = false;
         cx->failed_internal = false;
+        cx->failed_unread = false;
         return;
     }
     pf_ask(cx, f, false);

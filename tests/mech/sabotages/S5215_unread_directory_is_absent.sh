@@ -11,4 +11,4 @@ SAB_REACH_POP='tests/core/alloc_check.c|"pcrec_compile with an analysis file"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    KsThere t = pcrec_ks_there(d != NULL);'
-SAB_AFTER='    KsThere t = d ? KS_THERE : KS_NOT_THERE;   /* SABOTAGE S5215 */'
+SAB_AFTER='    KsThere t = d ? (KsThere){ KS_THERE, 0 } : (KsThere){ KS_NOT_THERE, 0 };   /* SABOTAGE S5215 */'

@@ -10,7 +10,7 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/cli_alloc_check.py|"--include-block: out of memory"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (there == KS_NOT_KNOWN)
-            cli_err("--include-block: out'
-SAB_AFTER='        if (there == KS_NOT_KNOWN && !frag && real)   /* SABOTAGE S5261 */
-            cli_err("--include-block: out'
+SAB_BEFORE='        if (there.is == KS_NOT_KNOWN)
+            cli_err("--include-block: %s finding'
+SAB_AFTER='        if (there.is == KS_NOT_KNOWN && !frag && real)   /* SABOTAGE S5261 */
+            cli_err("--include-block: %s finding'

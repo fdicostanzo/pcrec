@@ -186,6 +186,7 @@
 #include <unistd.h>
 #include <malloc.h>
 #include <signal.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 
@@ -243,6 +244,19 @@ static int inject_should_fail(const char *file, int line)
         snprintf(fail_site, sizeof fail_site, "%s:%d", base ? base + 1 : file, line);
     }
     errno = ENOMEM;
+    return 1;
+}
+
+/* K234 a FILE call of the injected tree: one more call that can fail for want
+ * of memory, and the call numbered `file_fail_at` among the file calls alone
+ * fails with `file_errno`. */
+static long long file_n = 0, file_fail_at = 0;
+static int file_errno = 0;
+static int file_call_fails(const char *file, int line)
+{
+    call_n++;
+    if (++file_n != file_fail_at) return inject_should_fail(file, line);
+    errno = file_errno;
     return 1;
 }
 
@@ -460,15 +474,13 @@ char *pcrec_inject_strndup_at(const char *s, size_t n, const char *file, int lin
 }
 char *pcrec_inject_realpath_at(const char *path, char *buf, const char *file, int line)
 {
-    call_n++;
-    if (inject_should_fail(file, line)) return NULL;
+    if (file_call_fails(file, line)) return NULL;
     char *r = realpath(path, buf);
     return buf ? r : live_add(r);
 }
 FILE *pcrec_inject_fopen_at(const char *path, const char *mode, const char *file, int line)
 {
-    call_n++;
-    if (inject_should_fail(file, line)) return NULL;
+    if (file_call_fails(file, line)) return NULL;
     FILE *f = fopen(path, mode);
     if (f) live_files++;
     return f;
@@ -481,8 +493,7 @@ int pcrec_inject_fclose_at(FILE *f, const char *file, int line)
 }
 DIR *pcrec_inject_opendir_at(const char *path, const char *file, int line)
 {
-    call_n++;
-    if (inject_should_fail(file, line)) return NULL;
+    if (file_call_fails(file, line)) return NULL;
     DIR *d = opendir(path);
     if (d) live_files++;
     return d;
@@ -495,18 +506,15 @@ int pcrec_inject_closedir_at(DIR *d, const char *file, int line)
 }
 struct dirent *pcrec_inject_readdir_at(DIR *d, const char *file, int line)
 {
-    call_n++;
-    return inject_should_fail(file, line) ? NULL : readdir(d);
+    return file_call_fails(file, line) ? NULL : readdir(d);
 }
 int pcrec_inject_stat_at(const char *path, struct stat *st, const char *file, int line)
 {
-    call_n++;
-    return inject_should_fail(file, line) ? -1 : stat(path, st);
+    return file_call_fails(file, line) ? -1 : stat(path, st);
 }
 int pcrec_inject_lstat_at(const char *path, struct stat *st, const char *file, int line)
 {
-    call_n++;
-    return inject_should_fail(file, line) ? -1 : lstat(path, st);
+    return file_call_fails(file, line) ? -1 : lstat(path, st);
 }
 
 /* The kit's own words for an allocation of its own that failed (K222). */
@@ -1749,9 +1757,14 @@ static void public_entries(void)
 }
 
 /* How a W10 trial fails its allocation. */
-typedef enum { W10_ONE, W10_REST, W10_ARENA, W10_NMODES } W10Mode;
+typedef enum { W10_ONE, W10_REST, W10_ARENA, W10_FILE, W10_NMODES } W10Mode;
 static int w10_rest = 0;   /* the sustained sweep was asked for */
-static const char *const w10_mode[] = { "alone", "with every later one", "under a landing" };
+static const char *const w10_mode[] = { "alone", "with every later one", "under a landing", "as a file call" };
+/* K234 what W10_FILE fails each file call with, in turn: errors that say
+ * nothing about whether the file is there. */
+static long long w10_file_calls = 0;   /* over every row */
+static const int w10_errnos[] = { EACCES, ELOOP, EIO, EMFILE };
+enum { W10_NERRNO = sizeof w10_errnos / sizeof w10_errnos[0] };
 /* An arena sweep of more points than this is strided down to it. */
 #define W10_ARENA_TRIALS 500
 
@@ -1769,16 +1782,20 @@ static pid_t w10_start(const W10Row *r, W10Mode mode, long long n, const char *w
     if (pid == 0) {
         memset(&w10_err, 0, sizeof w10_err);
         fail_site[0] = 0;
-        fail_at = mode == W10_ARENA ? 0 : n;
+        fail_at = mode == W10_ARENA || mode == W10_FILE ? 0 : n;
+        file_n = 0;
+        file_fail_at = mode == W10_FILE ? 1 + (n - 1) / W10_NERRNO : 0;
+        file_errno = w10_errnos[(n - 1) % W10_NERRNO];
+        const char *why = mode == W10_FILE ? strerror(file_errno) : "out of memory";
         arena_fail_at = mode == W10_ARENA ? n : 0;
         land_only = 1; arena_n = 0;
         sustained = mode == W10_REST; call_n = 0; trace_on = 0;
         char *t = r->fn();
-        fail_at = arena_fail_at = 0; sustained = 0;
+        fail_at = arena_fail_at = file_fail_at = 0; sustained = 0;
         int code = 0;
         if (t) code = strcmp(t, want) ? 2 : 1;
         else if (r->has_err && !w10_err.msg[0]) code = 3;
-        else if (r->has_err && !strstr(w10_err.msg, "out of memory"))
+        else if (r->has_err && !strstr(w10_err.msg, why))
             code = kit_nomem(fail_site, w10_err.msg) ? 8 : 7;
         pcrec_inject_free_at(t, __FILE__, __LINE__);
         if (code == 7) fprintf(stderr, "  TEXT W10 %s N=%lld: %s\n", r->name, n, w10_err.msg);
@@ -1815,7 +1832,7 @@ static const char *w10_said(int code)
          : code == 3 ? "returned NULL with no message"
          : code == 4 ? "left a block allocated or a file open"
          : code == 5 ? "answered differently when asked again"
-         : code == 7 ? "returned NULL with another message than out of memory"
+         : code == 7 ? "returned NULL with a message that does not name the reason"
          : code == 9 ? "allocated from an arena with no landing" : "had a wait() anomaly";
 }
 
@@ -1823,21 +1840,22 @@ static void w10_sweep(const W10Row *r)
 {
     memset(&w10_err, 0, sizeof w10_err);
     fail_at = arena_fail_at = 0; sustained = 0; call_n = 0; trace_on = 1;
-    land_only = 1; arena_n = 0;
+    land_only = 1; arena_n = 0; file_n = file_fail_at = 0;
     char *want = r->fn();
     trace_on = 0;
-    const long long k = call_n, ka = arena_n;
+    const long long k = call_n, ka = arena_n, kf = file_n * W10_NERRNO;
     if (!want || k < 1 || k > TRACE_CAP) {
         bad("W10 %s: the unfailed run gave %s in %lld allocations (trace holds %d): %s", r->name,
             want ? "a text" : "NULL", k, TRACE_CAP, w10_err.msg);
         pcrec_inject_free_at(want, __FILE__, __LINE__);
         return;
     }
+    w10_file_calls += kf / W10_NERRNO;
     live_reset();
     long long diag = 0, kit = 0, wrong = 0, trials = 0;
     for (int m = 0; m < W10_NMODES; m++) {
         if (m == W10_REST && !w10_rest) continue;
-        const long long top = m == W10_ARENA ? ka : k;
+        const long long top = m == W10_ARENA ? ka : m == W10_FILE ? kf : k;
         const long long step = m == W10_ARENA ? 1 + top / W10_ARENA_TRIALS : 1;
         const long long count = (top + step - 1) / step;
         pid_t run[JOBS_MAX];
@@ -1852,7 +1870,8 @@ static void w10_sweep(const W10Row *r)
             else if (code == 8) kit++;
             else if (wrong++ < 8)
                 bad("W10 %s: allocation %lld of %lld (%s:%d) failed %s and the entry %s (code %d)", r->name, n, top,
-                    m == W10_ARENA ? "arena" : tr_file[n - 1], m == W10_ARENA ? 0 : tr_line[n - 1],
+                    m == W10_ARENA ? "arena" : m == W10_FILE ? strerror(w10_errnos[(n - 1) % W10_NERRNO]) : tr_file[n - 1],
+                    m == W10_ARENA || m == W10_FILE ? 0 : tr_line[n - 1],
                     w10_mode[m], w10_said(code), code);
         }
     }
@@ -1862,9 +1881,58 @@ static void w10_sweep(const W10Row *r)
     else if (wrong)
         bad("W10 %s: %lld of %lld trials misbehaved", r->name, wrong, trials);
     else
-        ok("W10 %s: %lld allocations (%lld more under a landing) failed in %lld trials: %lld diagnosed, none answered, 0 killed, nothing left behind",
-           r->name, k, ka, trials, diag);
+        ok("W10 %s: %lld allocations (%lld more under a landing, %lld file calls by %d errors) failed in %lld trials: %lld diagnosed, none answered, 0 killed, nothing left behind",
+           r->name, k, ka, kf / W10_NERRNO, W10_NERRNO, trials, diag);
     if (kit) printf("NOTE: W10 %s: %lld trials failed in the memfn kit's window ask and read \"internal error\" (K222)\n", r->name, kit);
+}
+
+/* K234 A PROCESS AT ITS DESCRIPTOR LIMIT, met for real: the limit from 3 (none
+ * free) up, until the entry answers. Every answer is the right file's text or a
+ * refusal that names the limit; the search that a later directory, or the
+ * built-in store, could answer is where another file's text would show. */
+static void w11_run(void)
+{
+    enum { LIMITS = 16 };   /* the entry holds one file at a time */
+    static const struct { const char *name; char *(*fn)(void); } rows[] = {
+        { "an analysis file that shadows a built-in one", w10_compile_shadow },
+        { "a library that two directories hold", w10_found },
+        { "a measurement set file", w10_compile_set },
+        { "a file operand's build", w10_build },
+    };
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; i++) {
+        int refused = 0, answered = 0, wrong = 0;
+        char *want = rows[i].fn();
+        if (!want) { bad("W11 %s: the unlimited run gave no text: %s", rows[i].name, w10_err.msg); continue; }
+        for (int lim = 3; lim < LIMITS && !answered && !wrong; lim++) {
+            fflush(stdout);
+            fflush(stderr);
+            const pid_t pid = fork();
+            if (pid == 0) {
+                struct rlimit rl = { (rlim_t)lim, (rlim_t)lim };
+                memset(&w10_err, 0, sizeof w10_err);
+                if (setrlimit(RLIMIT_NOFILE, &rl) != 0) _exit(3);
+                const char *t = rows[i].fn();
+                if (t) _exit(strcmp(t, want) ? 2 : 0);
+                fprintf(stderr, "  TEXT W11 %s, limit %d: %s\n", rows[i].name, lim, w10_err.msg);
+                _exit(strstr(w10_err.msg, strerror(EMFILE)) ? 1 : 4);
+            }
+            const int code = w10_end(pid);
+            if (code == 0) answered = 1;
+            else if (code == 1) refused++;
+            else {
+                wrong = 1;
+                bad("W11 %s: with %d descriptors the entry %s (code %d)", rows[i].name, lim,
+                    code == 2 ? "returned ANOTHER file's text" : code == 4 ? "refused without naming the reason"
+                                                               : "had an anomaly", code);
+            }
+        }
+        pcrec_inject_free_at(want, __FILE__, __LINE__);
+        if (wrong) continue;
+        if (!refused || !answered)
+            bad("W11 %s: %d limits refused and %d answered: the row no longer meets the limit (K35)", rows[i].name, refused, answered);
+        else
+            ok("W11 %s: refused by name at %d descriptor limits, then the same text", rows[i].name, refused);
+    }
 }
 
 /* A measurement set file: the first the store's own index lists. */
@@ -1892,6 +1960,10 @@ static void w10_run(void)
     if (!w10_src) { bad("W10: the .rxt fixture did not parse: %s", w10_err.msg); return; }
     public_entries();
     for (size_t i = 0; i < sizeof w10_rows / sizeof w10_rows[0]; i++) w10_sweep(&w10_rows[i]);
+    enum { MIN_FILE_CALLS = 150 };   /* measured 347 (2026-12-23) */
+    if (w10_file_calls < MIN_FILE_CALLS)
+        bad("W10: the rows make only %lld file calls (floor %d): the errors of W10_FILE reach too little", w10_file_calls, MIN_FILE_CALLS);
+    w11_run();
     land_only = 0;
     pcrec_rxt_source_free(w10_src);
     for (size_t i = 0; i < W10_NFILES; i++) {

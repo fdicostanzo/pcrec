@@ -9,9 +9,14 @@ allocation of each row's run is failed in turn. A trial must end with exit 1
 and a message that names memory (exit 0 only with the whole text), never a
 signal, never a short listing and never an empty quoted value. Each row
 names the texts that some trial must print, so it cannot pass without reaching
-the paths it is here for. Exit 1 on any failure.
+the paths it is here for. K234: each file call of each row is then failed in
+turn with each error of FILE_ERRORS, which say nothing about whether the file is
+there: exit 1 and a message that gives the error. Exit 1 on any failure.
 """
-import os, subprocess, sys
+import errno, os, subprocess, sys
+
+FILE_ERRORS = (errno.EACCES, errno.ELOOP, errno.EIO, errno.EMFILE)
+MIN_FILE_TRIALS = 100   # measured below; far fewer means the rows reach no file call
 
 NOMEM = "out of memory building this listing"
 HIDDEN = "a value not shown: out of memory"
@@ -64,27 +69,50 @@ def rows(work):
         ("a library and its fragment", ["--features", "all", "--list-callouts", user],
          "user.rxt:0: " + SOURCE, "deep.rxt:0: " + SOURCE, "frag.rxt:0: " + SOURCE),
         ("two files into a directory", ["-o", outdir] + pair,
-         pair[0] + ": out of memory reading it", outdir + ": out of memory reading it"),
+         pair[0] + ": cannot be read: out of memory", outdir + ": cannot be read: out of memory"),
         ("a prefix clash", ["-o", work] + clash, CLASH),
         ("a template", ["--subst", "\\U$1\\E", "--features", "subst-extended", "-e", "utf8", "-o", "-"],
          "out of memory compiling this template"),
     ]
 
 
-def run(binary, args, fail_at, work):
+def run(binary, args, fail_at, work, err=0):
     """(returncode, stdout, stderr, the failed site or '')."""
     site = os.path.join(work, "site")
     with open(site, "w") as s:
         r = subprocess.run(["bash", "-c", 'exec 3>"$0"; exec "$@"', site, binary] + args,
-                           env=dict(os.environ, PCREC_FAIL_AT=str(fail_at)),
+                           env=dict(os.environ, PCREC_FAIL_AT=str(fail_at), PCREC_FAIL_ERRNO=str(err)),
                            capture_output=True, text=True, errors="replace", timeout=60)
     with open(site) as s:
         return r.returncode, r.stdout, r.stderr, s.read().strip()
 
 
+def file_errors(binary, work):
+    """(findings, trials) of the file calls failed by FILE_ERRORS."""
+    bad, trials = [], 0
+    for label, args, *_ in rows(work):
+        for e in FILE_ERRORS:
+            for n in range(1, LIMIT):
+                rc, _, err, site = run(binary, args, n, work, e)
+                if not site:
+                    break
+                trials += 1
+                if rc != 1 or os.strerror(e) not in err:
+                    bad.append("%s: file call %d (%s) fails with %s: exit %d, message %r"
+                               % (label, n, site, errno.errorcode[e], rc, err))
+    if trials < MIN_FILE_TRIALS:
+        bad.append("only %d file calls failed (floor %d)" % (trials, MIN_FILE_TRIALS))
+    return bad, trials
+
+
 def main():
     binary, work = sys.argv[1:3]
-    failed = 0
+    bad, trials = file_errors(binary, work)
+    for b in bad[:8]:
+        print("FAIL: cli files: " + b)
+    if not bad:
+        print("PASS: cli files: %d failed file calls, each refused by name" % trials)
+    failed = bool(bad)
     for label, args, *musts in rows(work):
         whole = run(binary, args, 0, work)
         bad, seen, n = [], dict.fromkeys(musts, 0), 0

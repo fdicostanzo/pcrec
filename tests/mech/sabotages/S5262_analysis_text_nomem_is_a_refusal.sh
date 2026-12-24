@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/alloc_check.c|"pcrec_compile, an analysis text in the unroll ladder"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (nomem) pcrec_ctx_nomem(cx);'
-SAB_AFTER='        (void)nomem;   /* SABOTAGE S5262 */'
+SAB_BEFORE='        if (why) pcrec_arena_lose(&cx->arena, why, ferr.msg);'
+SAB_AFTER='        (void)why;   /* SABOTAGE S5262 */'
