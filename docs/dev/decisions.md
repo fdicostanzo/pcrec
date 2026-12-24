@@ -10754,3 +10754,10 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **What he was told** (scratch copy, one pattern, instructions, 64 KB; today / as built / from the found word): prose without the word 1,085,180 / 107,365 / 107,364; the word at the end 1,085,440 / 1,127,633 / 107,633; every 500 bytes 1,119,275 / 1,172,464 / 148,366; `foo ` repeated 3,981,354 / 5,424,353 / 5,145,825; `o` repeated, then ` foo` 1,048,862 / 3,410,629 / 2,427,565.
 - **OBSERVATION, his.** > Also, \b is two different checks in my mind for the different directions it can take. Because we know the foo is to the right of the first one, we know what the first one searches for. Admittedly tricky with utf.
   So next to a known word character `\b` is `(?<!\w)` before it and `(?!\w)` after it: one character each, read at the found word, and no walk. The search named `cover` does this where the edges are bytes; a UTF-8 character before the word is 1 to 4 bytes, which its fixed window does not take. Filed as [WORD-EDGE-AT-HIT]; the lane measures it.
+
+### D232 addendum 1 — `unicode-word-worst`: it lands with the higher worst case (Frank, 2026-12-24, session 163)
+
+- **The question he answered.** "May this land with a worst case of about 3.7 times today's cost on texts of one repeated letter, instead of the 2.3 I told you?"
+- **His words.** > land it
+- **RULING.** Yes. The worst is 3.72 where the word is at no fixed distance from the start of the match (`(*UCP)(?m)\bx*fo{2,3}(?:é|x)?\b`), 2.93 where it is, both on one repeated letter, and linear. A loss of another kind still goes back to him.
+- **What he was told** (171 patterns, texts of 1 KB and up, instructions against main): ordinary prose, 1,002 readings, 896 at least 10 % cheaper, 8 dearer, worst 1.20; the word back to back, 334 readings, worst 1.59; one repeated letter, 948 readings, 300 cheaper, 456 dearer. Not taken: the test only where the distance is fixed.
