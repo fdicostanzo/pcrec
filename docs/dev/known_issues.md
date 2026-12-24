@@ -43,7 +43,7 @@ SIBLINGS (same class, no shared writer, so reported and not fixed): four other r
 
 ## K199 — OPEN (found by review r277 looklocdes2, F1, 2026-12-22; no plan row: a bug, D203) — a lookbehind before a pattern with a reachable `^` can search quadratically
 
-STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; what is built first is the owner's question `repeat-scan`.
+STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; D228: `^` on the ordinary scan is being designed ([ENG-ABS-CARET], cures K199 and K238); the memory is parked ([SCAN-MEMORY]).
 
 REPRO (re-run by the manager on main 400d989d6's compiler): `(?<=key=)[a-z]+[^#]*d(?:$|^)`, default options, on `key=ab ` repeated (no `d`, so no match): 48.0, 191.8, 767.0, 3,067.8 million instructions at 4, 8, 16, 32 KiB, x4.0 per doubling. Linear controls: `--engine=vm`; the same pattern without the lookbehind, or with `(?:key=)`; with `(?m)...$` for the `(?:$|^)`. No answer moves.
 
@@ -93,7 +93,7 @@ CLASS: work done before a size refusal (K151, K154).
 
 ## K195 — OPEN (found by lane k192fix's sibling survey, 2026-12-21; no plan row: a bug, D203) — PERFORMANCE CLIFF: a VM artifact with a DFA pre-scan runs that scan again after every failed attempt, quadratic in the subject
 
-STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; what is built first is the owner's question `repeat-scan`.
+STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; D228: `^` on the ordinary scan is being designed ([ENG-ABS-CARET], cures K199 and K238); the memory is parked ([SCAN-MEMORY]).
 
 REPRO (RUN on main 78630e9f0, `--features all --emit-main`, gcc -O2, `perf stat -e instructions:u`, whole process). Answers are the same with and without the pre-scan.
 
@@ -514,7 +514,7 @@ Checks: tests/resource section 1g (`cube`, `dup`, `bucket`, `clash`: counts agai
 
 ## K202 — OPEN (found by review r286, FORM-2, 2026-12-22; no plan row: a bug, D203) — PERFORMANCE CLIFF: a line-anchored pattern whose body crosses lines reads the rest of the subject once per line, in one call
 
-STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; what is built first is the owner's question `repeat-scan`.
+STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; D228: `^` on the ordinary scan is being designed ([ENG-ABS-CARET], cures K199 and K238); the memory is parked ([SCAN-MEMORY]).
 
 REPRO: `(?m)^a[^q]*q$` on `a\n` * k + `qx`: the instructions of one search grow x3.99 and x4.00 a doubling, on main 5dda845f5 and on lane/k195fix2 alike (docs/dev/reviews/2026-12-22-r286-k195fix2-code/FORM.md).
 
@@ -524,7 +524,7 @@ CLASS: K195's class (the same text read again with no memory of it), inside one 
 
 ## K201 — OPEN (found by review r284, GROWTH-5 and GROWTH-6, 2026-12-22; no plan row: a bug, D203) — PERFORMANCE CLIFF: a find-all loop repeats the pre-scan with no memory between calls, quadratic in the subject
 
-STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; what is built first is the owner's question `repeat-scan`.
+STUDY (2026-12-23): docs/design/search_reread.md gives this and its three relatives one cause (a scan repeats a scan that stood in the same state at the same place) and one cure tried by hand; D228: `^` on the ordinary scan is being designed ([ENG-ABS-CARET], cures K199 and K238); the memory is parked ([SCAN-MEMORY]).
 
 REPRO: `a(?:(?>b|bc)d[^q]*)?` on `abcd` * N, find-all, instructions of the whole run: 12.4 / 48.8 / 193.5 M at N = 1,000 / 2,000 / 4,000, on 7c51a1388 and on lane/k195fix alike, with no failed attempt at all (docs/dev/reviews/2026-12-22-r284-k195-code/GROWTH.md).
 
