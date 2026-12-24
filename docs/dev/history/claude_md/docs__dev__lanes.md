@@ -4857,3 +4857,4 @@ never edited afterwards.
 - `reread_report.md` — study of searches that read the same text again (K195, K199, K201, K202): census, PCRE2 growth, a hand-made scan memory on emitted C; note `docs/design/search_reread.md`, scripts `reread_evidence/`.
 - `anafix_report.md` — K230 (2026-12-23, lane anafix): the analyzer's default scan is what the compiler reads, its usage text, the guide chapter on analyses (S5241).
 - `anafix2_report.md` — the fixes of review r317: K230's class (every analyzer form that ends rc 0 loads in the compiler, or usage names it) and K231, the merge's dead stack read (S5247-S5250).
+- `charstart_report.md` — K242 and K245 (2026-12-23, lane charstart, opus): the character-start test follows every act that moves a start; the stepped reverse walk has a floor; tests/utf8/start_moves.py, the check over every row that moves a start; the list of acts.

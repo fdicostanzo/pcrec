@@ -4,7 +4,7 @@
 # is red and named (a re-pin must show what it absorbs). Re-pin: `D3FLOOR_REPIN=1 bash tests/memfn/run_d3floor.sh` rewrites
 # this file and prints the member diff plus the d3_floor.tsv numbers; review the diff, then commit both. d3_floor.tsv's
 # census_floor column must equal the row count here (checked).
-# Provenance of this pin: pinregen landstack7: bool7efix, tests/bool_ops/pages.rxt (four new blocks); anafix2, no corpus change 2026-12-23
+# Provenance of this pin: pinregen lane charstart: K242 rows in k73_startskip.rxt 2026-12-23
 # columns (tab-separated): cell, pat_hex
 byte/c-default	28283f3a28283f3a5b61625d637c61783f297b312c377d63297b347d63297b347d783f297b357d3f71
 byte/c-default	282849297c4a297b327d4b
