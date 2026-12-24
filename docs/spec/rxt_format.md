@@ -1572,7 +1572,9 @@ VERSION half, when written, is letters, digits, `.`, `-` or `_`; a `/` with
 nothing after it is refused by name, class `value-shape`. A second spelling,
 `oracle none <reason>`, declares a counted skip with a stated reason, legal at
 file and block scope alike; the reason is required, and a bare `oracle none`
-is refused, class `value-shape`.
+is refused, class `value-shape`. `tests/harness/verify_rxt.py` never compiles
+or runs the pattern of a block that carries it: every expectation of the block
+is a counted skip (`oracle-none` in its summary).
 
 - <a id="s3-1-p3"></a>[3.1¶3] **`oracle python` and `oracle pcre2`** are engine-refs with no version.
 - <a id="s3-1-p4"></a>[3.1¶4] **A version PINS what a correctness claim was checked against**:

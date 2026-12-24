@@ -20,9 +20,9 @@ check() {
     n=$(bash "$here/cloud_table.sh" count "$t") || return 1
     bash "$here/cloud_table.sh" rows "$t" | LC_ALL=C sort > "$T/rows"
     [ -s "$T/manifest" ] || { echo "FAIL: the manifest is empty (a check over nothing)"; return 1; }
-    comm -23 "$T/manifest" <(uniq "$T/rows") | sed 's/^/  DROPPED (in no shard): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
-    comm -13 "$T/manifest" <(uniq "$T/rows") | sed 's/^/  EXTRA (no such sabotage on disk): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
-    uniq -d "$T/rows" | sed 's/^/  DUPLICATED (more than one row): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
+    LC_ALL=C comm -23 "$T/manifest" <(LC_ALL=C uniq "$T/rows") | sed 's/^/  DROPPED (in no shard): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
+    LC_ALL=C comm -13 "$T/manifest" <(LC_ALL=C uniq "$T/rows") | sed 's/^/  EXTRA (no such sabotage on disk): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
+    LC_ALL=C uniq -d "$T/rows" | sed 's/^/  DUPLICATED (more than one row): /' > "$T/d"; [ -s "$T/d" ] && { cat "$T/d"; bad=1; }
     for k in $(seq 1 "$n"); do
         [ -n "$(bash "$here/cloud_table.sh" rows "$t" "$k/$n")" ] || { echo "  EMPTY shard $k/$n"; bad=1; }
     done

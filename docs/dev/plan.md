@@ -1749,6 +1749,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: after [INLINE-C] stage 2 merges: build the `(?{ ... })` spelling ONCE, on the generated cscan matcher (Frank 2026-10-27: no throw-away hand-written scanner; stage 2 ships the tagged (?C`c:`) spelling only); cscan.rxt is its table; decision entry for the bootstrapping rule.
   refs: [INLINE-C]; docs/design/inline_c/inline_c.md §2.3; the corpus pattern from lane scandog
   Bootstrapping: the generated .c is COMMITTED and refreshed by a make gen-* target (third_party tables are the precedent); a check fails when the committed file differs from a fresh generation; the first build never needs a working pcrec.
+- [ALLOC-ONE-WRAPPER] STATE:not-started — three equal allocator wrappers and three equal "no memory" functions around `KsAlloc`
+  filed: 2026-12-23 session 163 (r318 F10)
+  status (2026-12-23): filed. One constructor removes six functions and the silent NULL default; a parsed source as a registry entry of the arena would let the scope unwind free it
+  trigger: the next foreign object held across an allocation in a compile's arena, or the next `KsAlloc` caller
+  refs: docs/dev/reviews/2026-12-23-r318-oom2-code.md; src/core/ksrc.h
+- [MECH-SCORE-REST] STATE:not-started — what review r314 left of the sabotage matrix's scoring
+  filed: 2026-12-23 session 163 (r314 F5, F11, F14, ROWS-5, ROWS-9)
+  status (2026-12-23): filed; the repairs themselves are lane armbasefix's. Left: one inert comment edit per arm and file it is used on; three two-site rows beside S150-S152 (no net holds the answer); two lints accept too much; no arm checks the table stamp's value; one ASCII check needs GNU grep
+  trigger: a new arm, or a row whose file is new to its arm
+  refs: docs/dev/reviews/2026-12-23-r314-armbase-code.md; tests/mech/run_sabotage_matrix.sh
 - [TMP-PRUNE-AGE] STATE:not-started — scratch data is lost after 3 days by the temp-root prune
   filed: 2026-11-03 file1103 (session 128 carry-over)
   status (2026-11-03): filed; the 3-day default (PCREC_TMP_PRUNE_DAYS) is labelled UNMEASURED in scripts/tmpdir.sh; nobody measured how long a legitimate run keeps scratch.
@@ -2646,6 +2656,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-08): not started. U3's one 16,384-cell budget (D206) declines 26 of 33 --ucp corpus patterns pairing a lookaround with \w/\d/\s/\b/\p (all \w ones), keeping today's artifact; wins lost, e.g. `a(?=bc)\w` lever 273 KB vs VM 930 KB (lane/u3enc).
   next: after U3's flip: cells vs bytes/time per encoding on the 33; then choose a Unicode-true cost unit, or the owner's idea: a large class LEAVES THE DFA for one character (decode, test, resume) = [CLS-TREE] (ii-b) island / [UCP] U4
   refs: [CHECKERS] U3; D206; [UCP] U4; docs/design/cls_tree_design.md §3.4; lane/u3enc u3enc_report.md
+- [WIDE-CLASS-STEP] STATE:not-started — large non-ASCII classes use the character-stepped DFA; the byte DFA only at --tune=2
+  filed: 2026-12-23 Frank ("I pre approve a slowdown for \p{L}. If it is slower, then have it only use the dfa form at the fastest speed dial setting"), D227
+  status (2026-12-23): not started. Today, utf8: `\p{L}{2,30}@` 1.7 s, 233 KB as a VM with a DFA pre-check; behind a UCP `\b` the character-stepped form takes it at 14 ms, 23 KB.
+  next: the timing of 2026-12-24 (today, VM alone, character-stepped, several languages); then the architecture note, the design, their reviews, a build go
+  refs: D227; D134; D129 item 4; K200; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/ucp_measurements/u3_island_twin.md; docs/dev/reviews/2026-12-23-r321-dfawork-design.md
 - [EMIT-COVERAGE] STATE:not-started — branch coverage of the GENERATED matchers over the corpus: which emitted branches no test takes
   filed: 2026-12-09 Frank ("Emit coverage: yes", answering emit-coverage: a one-time census of the emitted code's branch coverage across the corpus, a later lane turning uncovered branches into aimed witnesses)
   status (2026-12-09): not started. Motivated by K182: a default wrong answer sat ~3.5 months in the offset-set/run-pinned reseed while millions of generated patterns ran, because no test reached its "skip did not move, match in flight" branch (the corpus had no pattern of the shape).
