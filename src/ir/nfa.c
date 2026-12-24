@@ -1541,22 +1541,37 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
  * one state for state, and every `byte` artifact is unmoved. A tautological
  * gate is not emitted.
  *
- * [K50-NULLGATE] AND NEITHER IS A REDUNDANT ONE. `pcrec_startgate_needed`
- * (internal.h, which carries the proof) is the second conjunct: a match that
- * CONSUMES a byte already begins on a byte the backend's `start_cls` admits,
- * so only a NULLABLE pattern can ever answer at a position this loop would
- * otherwise have to gate. A non-nullable pattern's artifact is therefore the
- * pre-K50 one under every encoding, not just under `byte`. */
+ * [K50-NULLGATE] AND NEITHER IS A REDUNDANT ONE. `pcrec_startgate_node_needed`
+ * (internal.h) is the second conjunct: a match that CONSUMES a byte already
+ * begins on a byte the backend's `start_cls` admits, and [K237] an empty one
+ * that holds only before an ASCII byte or at the end cannot lie inside a
+ * character, so only a pattern that can match empty before a non-ASCII byte
+ * has a position this loop would otherwise have to gate. Every other
+ * pattern's machine is therefore the pre-K50 one under every encoding, not
+ * just under `byte`. */
+/* [K237] Can the context assertion `st` hold where the next byte is one that
+ * starts no character (`scls`)? Any previous side. */
+static bool ctx_holds_before_nonstart(const NState *st, const unsigned char *scls)
+{
+    for (unsigned b = 0; b < 256; b++) {
+        if (cls_has(scls, b)) continue;
+        for (unsigned p = 0; p < 3; p++)
+            if (ctxfn_cell(st->ctxfn, p, cls_has(st->cls, b))) return true;
+    }
+    return false;
+}
+
 /* [K50-NULLGATE] THE OMISSION'S OWN SOUNDNESS ARGUMENT, CHECKED RATHER THAN
  * ASSERTED IN PROSE, at the exact site that would commit the miscompile.
  *
- * `pcrec_startgate_needed` says the gate is unnecessary because a match that
+ * `pcrec_startgate_node_needed` says the gate is unnecessary because a match that
  * CONSUMES a byte begins on a byte `start_cls` admits — so every class the
  * pattern can reach WITHOUT consuming must be a subset of `start_cls`, and no
- * accept may be reachable without consuming at all. Both are properties of the
+ * accept may be reachable without consuming through assertions that can hold
+ * before a byte no character starts with ([K237]). Both are properties of the
  * MACHINE; the predicate is a property of the AST. Checking one against the
  * other here is two independent derivations meeting, not a restatement:
- * `pcrec_minw` walks `Ast` nodes and this walks `NState`s.
+ * `pcrec_nullable_before_high` walks `Ast` nodes and this walks `NState`s.
  *
  * `pcrec_ctx_fail` and not `assert`: K7's rule that a library must not kill its
  * caller, and the same choice `pcrec_cls_bits` makes for the same reason — a
@@ -1603,6 +1618,13 @@ static void cstart_check_omission(Ctx *cx, Nfa *nfa, const unsigned char *scls)
                      "without consuming — the nullability predicate and the "
                      "machine disagree");
 
+        /* [K237] an assertion that cannot hold where the next byte is one no
+         * character starts at stops the walk: no match through it begins
+         * mid-character. Asked of the machine's own bytes, not of the AST
+         * fact that omitted the gate. */
+        if (st->k == N_EOL && cls_has(scls, '\n')) continue;
+        if (st->k == N_CTX && !ctx_holds_before_nonstart(st, scls)) continue;
+
         /* Every other kind is an epsilon or an assertion: it advances the
          * walk without consuming a byte. Assertions are passed AS THOUGH THEY
          * HELD, which is the sound direction here — it can only widen the set
@@ -1617,7 +1639,8 @@ static void cstart_check_omission(Ctx *cx, Nfa *nfa, const unsigned char *scls)
 /* Wraps `nfa` with the lowest-priority start self-loop (a SPLIT preferring the
  * pattern over an any-byte loop back to itself), so an unanchored search is
  * one machine rather than a re-attempt per position; adds the encoding's own
- * start-class gate (N_CSTART) in front of the loop when pcrec_startgate_needed
+ * start-class gate (N_CSTART) in front of the loop when
+ * pcrec_startgate_node_needed
  * says the pattern can start mid-character, or checks that omitting it is
  * sound otherwise. nfa->start moves to the new wrapper; nfa->anch_start
  * deliberately does not (prefix_k.c needs the pattern's own original start). */
@@ -1648,10 +1671,10 @@ void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate wgate)
     nfa->st[sp].t2 = any;
     nfa->st[any].t1 = sp;
 
-    if (e && e->start_cls && !pcrec_startgate_needed(cx))
+    if (e && e->start_cls && !pcrec_startgate_node_needed(cx))
         cstart_check_omission(cx, nfa, e->start_cls);
 
-    if (e && e->start_cls && pcrec_startgate_needed(cx)) {
+    if (e && e->start_cls && pcrec_startgate_node_needed(cx)) {
         /* The loop's own split, and the gate in front of its pattern branch.
          * `sp` above keeps naming the caller's ungated entry and stays
          * `nfa->start`; the self-loop is re-pointed at `sp1`. */

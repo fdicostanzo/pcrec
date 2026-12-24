@@ -113,6 +113,7 @@ static void pf_store_empty(PatFacts *pf, PfFactId f)
     switch (f) {
     case PF_KINDS:        pf->kinds = 0; break;
     case PF_NULLABLE:     pf->nullable = false; break;
+    case PF_NULLABLE_BEFORE_HIGH: pf->nullable_before_high = true; break;
     case PF_EMPTY_ADMITS: pf->empty_masks = 0; break;
     case PF_REPORTS_EMPTY: pf->reports_empty = false; break;
     case PF_GROUP_OFFSETS: pf->group_offsets = (GroupOffsets){ 0, NULL }; break;
@@ -445,6 +446,9 @@ static void pf_derive(Ctx *cx, PfFactId f)
     case PF_NULLABLE:
         pf->nullable = pcrec_pattern_nullable(pf->root);
         break;
+    case PF_NULLABLE_BEFORE_HIGH:
+        pf->nullable_before_high = pcrec_pattern_nullable_before_high(pf->root);
+        break;
     case PF_EMPTY_ADMITS:
         pf->empty_masks = pcrec_pattern_empty_masks(pf->root);
         break;
@@ -699,6 +703,12 @@ unsigned pcrec_fact_kinds(Ctx *cx)
 {
     pf_ask(cx, PF_KINDS, true);
     return cx->job->pf.kinds;
+}
+
+bool pcrec_fact_nullable_before_high(Ctx *cx)
+{
+    pf_ask(cx, PF_NULLABLE_BEFORE_HIGH, true);
+    return cx->job->pf.nullable_before_high;
 }
 
 bool pcrec_fact_nullable(Ctx *cx)
@@ -1132,6 +1142,8 @@ const char *pcrec_fact_render(Ctx *cx, PfFactId f)
     }
     case PF_NULLABLE:
         return pf->nullable ? "yes" : "no";
+    case PF_NULLABLE_BEFORE_HIGH:
+        return pf->nullable_before_high ? "yes" : "no";
     case PF_EMPTY_ADMITS:
         return pcrec_empty_masks_admit(pf->empty_masks) ? "yes" : "no";
     case PF_REPORTS_EMPTY:

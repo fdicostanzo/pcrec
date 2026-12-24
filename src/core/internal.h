@@ -9221,6 +9221,20 @@ static inline bool pcrec_startgate_needed(Ctx *cx)
     return pcrec_fact_nullable(cx);
 }
 
+/* [K237] DOES THE UNANCHORED MACHINE NEED THE GATE NODE (N_CSTART)? A
+ * narrower question than the one above: the node only ever refuses a match
+ * that consumes nothing at a position whose next byte no character starts
+ * with, and a pattern whose every empty path holds only before an ASCII byte
+ * or at the end (`$|a`) has no such match. Without the node the machine does
+ * not split its start state on the next byte, so its start prefilter
+ * survives. The offset-0 rule and ENG_ATTEMPT's skip keep
+ * `pcrec_startgate_needed`: they also decide which positions are ATTEMPTED,
+ * which a give-up can observe. */
+static inline bool pcrec_startgate_node_needed(Ctx *cx)
+{
+    return pcrec_fact_nullable_before_high(cx);
+}
+
 /* [K50] The caller-startpos boundary guard, emitted by src/gen/emit_dfa.c and
  * called from BOTH emitters — one derivation, four call sites. Emits nothing
  * under an encoding that restricts no position, and nothing under
@@ -10216,6 +10230,7 @@ long long pcrec_minw(const Ast *a);                  /* src/opt/mrl.c */
  * NULLABLE (safe) until `pcrec_callgraph_build` publishes it; since K69 it
  * agrees with `pcrec_minw(a) == 0` on every kind. */
 bool pcrec_nullable(const Ast *a);                   /* src/opt/mrl.c */
+bool pcrec_nullable_before_high(const Ast *a);       /* src/opt/mrl.c [K237] */
 
 /* [REVW.U L5-R2] / [PATFACTS] step 3.6 (R3, lane pf36) — THE SHARED
  * SATURATING-ARITHMETIC PRIMITIVE, DECLARED SO tests/core/sat_arith_check.c

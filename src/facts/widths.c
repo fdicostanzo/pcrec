@@ -46,6 +46,13 @@ bool pcrec_pattern_nullable(const Ast *root)
     return pcrec_nullable(root);
 }
 
+/* [K237] True iff `root` can match empty where the next byte is not ASCII, by
+ * `pcrec_nullable_before_high`. */
+bool pcrec_pattern_nullable_before_high(const Ast *root)
+{
+    return pcrec_nullable_before_high(root);
+}
+
 /* [NULLABLE-ANCH] THE EMPTY-PATH ANCHOR MASKS: which absolute anchors every
  * way of matching the empty string must cross (docs/dev/lanes/
  * nullanch0_report.md §1). A path's MASK ORs `EM_S` where it crosses a

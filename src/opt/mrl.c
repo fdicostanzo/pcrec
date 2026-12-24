@@ -322,7 +322,17 @@ long long pcrec_minw(const Ast *a)
  * agrees on every kind, `A_CALL` included since K69 (the published field is
  * `minw != 0`), so the E1 `nullable` fact composes THIS function at the root
  * (src/facts/widths.c). */
-bool pcrec_nullable(const Ast *a)
+/* THE ONE NULLABILITY WALK, asked two ways. `before_high` false is
+ * `pcrec_nullable`. True is [K237]'s question: can the empty string be matched
+ * at a position whose NEXT byte is not ASCII? A position inside a character of
+ * a multi-byte encoding is such a position, so a pattern that answers false
+ * cannot match empty there and needs no character-boundary gate. Only two
+ * leaves differ: `$`/`\Z` hold only at the end or before a final newline, and
+ * a context assertion holds there only if its truth function passes a next
+ * character outside its set for some previous one (a set with a non-ASCII
+ * member is not asked: true). Every other arm over-reports, which costs a
+ * gate and never a match. */
+static bool nullable_walk(const Ast *a, bool before_high)
 {
     /* A_CAT and A_ALT spines are walked ITERATIVELY, not recursed on. That is
      * R1's R-2 hardening and D10/DD-10's rule, and this function violated it
@@ -341,14 +351,22 @@ bool pcrec_nullable(const Ast *a)
             a = a->l;
             continue;
         case A_CLASS: return false;
-        case A_EMPTY: case A_EOL: return true;
+        case A_EMPTY: return true;
+        case A_EOL: return !before_high;
+        case A_CTX:
+            if (!before_high) return true;
+            for (int i = 0; i < a->u.ctx.n; i++)
+                if (a->u.ctx.iv[i].hi >= 0x80) return true;
+            for (unsigned p = 0; p < 3; p++)
+                if (ctxfn_cell(a->u.ctx.fn, p, 0)) return true;
+            return false;
         /* [M6.2 wave B] zero-width, hence nullable. [M6.2 wave D] `\G` too.
          * NULLABLE is about the BYTES a node can consume, not about whether
          * it can succeed — an assertion that fails still consumes nothing. */
         /* [M6.2 wave E] `\K` is nullable in the strongest sense in this
          * switch: it is not merely a test that consumes nothing, it is an
          * epsilon (src/ir/nfa.c). */
-        case A_CTX: case A_GSTART: case A_KRESET: return true;
+        case A_GSTART: case A_KRESET: return true;
         /* [M6.5.2] TRUE, and getting it wrong is a HANG rather than a wrong
          * answer. A referenced group can publish an EMPTY capture, and the
          * reference then consumes nothing: `^(x?)y\1z$` on "yz" is (0,2) with
@@ -472,14 +490,14 @@ bool pcrec_nullable(const Ast *a)
         case A_CAT:
             /* nullable iff EVERY element is */
             while (a->k == A_CAT) {
-                if (!pcrec_nullable(a->r)) return false;
+                if (!nullable_walk(a->r, before_high)) return false;
                 a = a->l;
             }
             continue;
         case A_ALT:
             /* nullable iff ANY branch is */
             while (a->k == A_ALT) {
-                if (pcrec_nullable(a->r)) return true;
+                if (nullable_walk(a->r, before_high)) return true;
                 a = a->l;
             }
             continue;
@@ -487,6 +505,13 @@ bool pcrec_nullable(const Ast *a)
         return true;
     }
 }
+
+/* True iff `a` can match the empty string (the arms above). */
+bool pcrec_nullable(const Ast *a) { return nullable_walk(a, false); }
+
+/* [K237] True iff `a` can match the empty string where the next byte is not
+ * ASCII (`nullable_walk`). */
+bool pcrec_nullable_before_high(const Ast *a) { return nullable_walk(a, true); }
 
 /* [VLOOKBEHIND] stage 2 (vlookbehind.md §6.2.1, "The clamp's FORM") THE
  * CLAMPED PAIR: `pcrec_sat_add`/`pcrec_sat_mul` with a FINITE ceiling one

@@ -39,5 +39,5 @@ SAB_DOC_FIGURE="docs/dev/known_issues.md K50 (site 1); docs/design/utf8_design.m
 SAB_COUNT=1
 SAB_REACH='"$PCREC" -p rx -e utf8 --features assertions -o - --pattern "\\B" | grep -o "forward_next_state" | head -1'
 SAB_REACH_EXPECT='forward_next_state'
-SAB_BEFORE='    if (e && e->start_cls && pcrec_startgate_needed(cx)) {'
-SAB_AFTER='    if (0 && e && e->start_cls && pcrec_startgate_needed(cx)) {   /* SABOTAGE S234 */'
+SAB_BEFORE='    if (e && e->start_cls && pcrec_startgate_node_needed(cx)) {'
+SAB_AFTER='    if (0 && e && e->start_cls && pcrec_startgate_node_needed(cx)) {   /* SABOTAGE S234 */'
