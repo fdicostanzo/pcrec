@@ -32,7 +32,7 @@ def one(a):
     top, cost, bad = (0.0, None), (0, 0.0), False
     for t in sorted(t for t in ts if t[0]):
         r = find(t, 8192); bad |= r.returncode == 1; x = num(r.stdout)
-        if x[0] > 20000: top = max(top, (x[1] / x[0], t), key=lambda z: z[0])
+        if x[0] > 20000: top = max(top, (round(x[1] / x[0], 2), t), key=lambda z: z[0])   # rounded: a tie goes to the first text in order
         if x[0]: cost = max(cost, (max(x), x[1] / x[0]))
     big = [num(find(top[1], n).stdout) if top[1] else (1, 0) for n in (65536, 262144)]
     f = run([d + "/cmp", "file", TEXT]); m = run([d + "/cmp", "match", "78", "16384"]); bad |= 1 in (f.returncode, m.returncode)

@@ -1,0 +1,8 @@
+== price_utf8.tsv 54 patterns; answers different: 1
+largest over all texts   median 1.22  min 0.00  max 3.00 | over 1.05: 34, 1.25: 23, 1.5: 19, 2: 8 | max at \x00|^\s*$
+largest, at 256 KiB      median 1.22  min 0.00  max 3.00 | over 1.05: 34, 1.25: 23, 1.5: 19, 2: 8 | max at \x00|^\s*$
+costliest text           median 1.17  min 0.00  max 2.15 | over 1.05: 31, 1.25: 20, 1.5: 16, 2: 5 | max at (?:^|[\s,;])(?:true|false)(?:$|[\s,;])
+ordinary text, find-all  median 0.38  min 0.00  max 1.20 | over 1.05: 3, 1.25: 0, 1.5: 0, 2: 0 | max at (?:^|\b)foo
+ordinary text, one call  median 0.38  min 0.00  max 1.20 | over 1.05: 5, 1.25: 0, 1.5: 0, 2: 0 | max at (?:^|\b)foo
+object bytes             median 1.18  min 0.54  max 2.05 | over 1.05: 36, 1.25: 24, 1.5: 15, 2: 2 | max at (?:^|/)\.\.(?:/|$)
+match-here               median 0.07  min 0.00  max 1.00 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at ^a\Kb|c$

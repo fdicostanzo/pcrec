@@ -1,7 +1,8 @@
-# 98 patterns, 372488 questions, {'same': 98}
-== hand
+== unlocked and moved corpus patterns under (*UCP), the set of every character
+# 96 patterns, 364100 questions, {'same': 96}
+== ten by hand, the same
 # 10 patterns, 35814 questions, {'same': 10}
-== hand, the set of every byte only
+== ten by hand, the set of every byte only
 DIFFERENT	(*UCP)(?:^|a)\Bb	search 81, match-here 23; search c2a131c3a961c3a962 from 0: pcre2 None, trial (8, 9)
 DIFFERENT	(*UCP)(?:^|x)\b\w+	search 370, match-here 122; search 3178c3a9e282ac61c2a131 from 1: pcre2 None, trial (7, 8)
 DIFFERENT	(*UCP)(?:^|\W)\w+\b	search 333, match-here 271; search c3a9c3a961c3a961c3a9 from 2: pcre2 None, trial (2, 10)
