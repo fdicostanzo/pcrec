@@ -733,9 +733,9 @@ def main():
     out = []
     out.append('# vlb2_refuse.rxt -- stage-2 lookbehind: what is REFUSED (perr blocks).')
     out.append('# D27 spec-first cells, lane vlbd27, from docs/design/vlb_d27_extract.md (rev 5.4 cut).')
-    out.append('# A perr block pins ONLY "pcrec exits 1" (rxt_format.md 1.5 para 6): the format cannot state the refusal SHAPE or')
-    out.append('# the pattern OFFSET.  Both are promised, so each block carries tag shape=... and offset=... and the TSV')
-    out.append('# (vlb2_oracle.tsv) states them; vlb2_gen.py re-checks them against a build (the "today" column shows how).')
+    out.append('# `perr N` pins the promised pattern OFFSET (rxt_format.md 1.5 para 6). The refusal SHAPE is a `# tag shape=` note')
+    out.append('# (wording is not pinned, D26) and the TSV (vlb2_oracle.tsv) states both; vlb2_gen.py re-checks them against a build')
+    out.append('# (the "today" column). The offset is pcrec\'s own promise, whatever libpcre2 does; only a latent cell keeps a bare `perr`.')
     out.append('description stage-2 lookbehind references: refusal cells (D27, blinded author)')
     out.append('tag suite=vlb-stage2, author=d27-blinded')
     out.append('')
@@ -780,9 +780,12 @@ def main():
         out.append('pattern ' + pat if pe_ascii else 'pattern-esc "%s"' % esc_subj(pat))
         out.append('features all')
         if cell['enc'] == 'utf8': out.append('encoding utf8')
-        out.append('perr')
+        pin = off is not None and not cell['latent']
+        if pin and p2.code is None and p2.off != off:
+            out.append('# both refuse, at different places: the pin is pcrec\'s own offset, @%d' % off)
+        out.append('perr %d' % off if pin else 'perr')
         tg = ['shape=%s' % cell['shape']]
-        if off is not None: tg.append('offset=%d' % off)
+        if off is not None and not pin: tg.append('offset=%d' % off)
         if cell['latent']: tg.append('latent')
         out.append('tag ' + ', '.join(tg))
         out.append('oracle ' + ('pcre2/10.46' if p2.code is None else 'none libpcre2 accepts; refusal is pcrec-specific per extract'))

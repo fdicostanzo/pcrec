@@ -6,7 +6,7 @@
 # "only output items that pass threshold so that you're not considering noise"). When none holds it prints
 # NOTHING (not even the DONE line); exit 0 either way. `--all` prints every NON-EMPTY line (a row whose line is empty prints nothing), then the DONE line.
 # Threshold rows: load (load1 > nproc), session (a registered role with no live session), disk (a filesystem
-# >= 85%), context (the OWNER's own session > 80% of its compaction point; Frank 2026-11-12), ci (latest main run not success, or
+# >= 85%), cleanup (main only: a clean-up run held 24 h waits for its delete, or the holding area cannot be read), context (the OWNER's own session > 80% of its compaction point; Frank 2026-11-12), ci (latest main run not success, or
 # gh unavailable; a cancelled-latest prints as completed/cancelled), cloud-red (a failed cloud/<owner>/ run nobody has
 # dealt with, or gh unavailable), queue (box idle while a ready job waits),
 # idle-held (a hand `boxlock run` holder alive while load1 stayed < 1.5 across two readings >= 60 s apart),
@@ -36,6 +36,7 @@
 #   sessions  ONE line: live Claude sessions (socket under /run/user/UID/cc-socks/ whose owner pid is alive):
 #             pid, `claude -n` name, [role] (pid -> ~/.claude/sessions/PID.json sessionId -> worktrees/.mgr/roles/ID)
 #   disk      use% and free of the repo fs, $PCREC_TMPDIR fs and /tmp ('!' at >= 85%); scratch/snap du if <2 s
+#   cleanup   the runs scripts/scratchprune holds, how many are due for deletion, when the next one is (nothing held = no line)
 #   context   per registered manager role: tokens from its statusline snapshot
 #             $PCREC_TMPDIR/statusline/session-<id>.json when < 10 min old, else the LAST assistant message's usage
 #             of its transcript (input + cache creation + cache read; numbers only, no content is ever printed)
@@ -178,6 +179,27 @@ done
 sc=$($TO 1 du -sh "${PCREC_TMPDIR:-/var/tmp}/scratch" 2>/dev/null | cut -f1)
 sn=$($TO 1 du -sh "${PCREC_TMPDIR:-/var/tmp}/snap" 2>/dev/null | cut -f1)
 L_disk="disk: $dl${sc:+; scratch $sc}${sn:+, snap $sn}"
+
+# --- cleanup (main's): the holding area of scripts/scratchprune. It has no timer: a run held its day waits for someone to
+# start the delete, so this line is the reminder. An undo that did not finish keeps its run, and is shown too.
+L_cleanup="" cleanbad=""
+if [ "$owner" = main ]; then
+    if cr=$($TO 3 "${GESTALT_SCRATCHPRUNE:-$here/scratchprune}" --runs 2>/dev/null); then
+        # the words are scratchprune's `state_of`; a run in any other state is counted, so none is lost
+        L_cleanup=$(printf '%s\n' "$cr" | awk '
+            !NF { next }
+            { n++ }
+            /  delete in [0-9.]+ h$/ { h = $(NF - 1) + 0; if (!m || h < m) m = h; next }
+            /  delete due$/ { d++; next }
+            { u++ }
+            END { if (!n) exit
+                  printf "cleanup: %d clean-up run(s) held", n
+                  if (d) printf "; %d DUE for deletion: scripts/scratchprune --purge", d
+                  if (u) printf "; %d kept by an unfinished undo (scripts/scratchprune --runs)", u
+                  if (m) printf "; next due in %.1f h", m }')
+        case $L_cleanup in *DUE*|*undo*) cleanbad=1 ;; esac
+    else L_cleanup="cleanup: unavailable (scripts/scratchprune --runs failed)"; cleanbad=1; fi
+fi
 
 # --- context: last assistant usage line of each registered manager session's transcript (numbers only)
 projects=${GESTALT_PROJECTS:-$claude_home/projects}
@@ -544,6 +566,7 @@ queue        | [ "$qidle_ready" -gt 0 ]           | L_queue
 lanes        | false                              | L_lanes
 session      | [ -n "$goneroles" ]                | L_session
 disk         | [ -n "$diskhot" ]                  | L_disk
+cleanup      | [ -n "$cleanbad" ]                 | L_cleanup
 context      | [ -n "$ctxhot" ]                   | L_context
 subscription | false                              | L_subscription
 git          | false                              | L_git

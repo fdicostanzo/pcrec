@@ -125,6 +125,25 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K248 — OPEN (found by review r334 SL-1, 2026-12-24; repeated by main; no plan row: a bug, D203) — many code blocks on one line of a pattern: the emitted C grows with the square of their number
+
+REPRO: the text ``a(?C`c: return RX_PASS;`)`` n times on one line, `--features all --allow-code=c`, both size limits raised to 400,000,000: n = 250 / 500 / 1,000 costs 325 / 937 / 3,127 M instructions and writes 1.2 / 3.9 / 14.0 MB of C, at 1,000 91 % of it spaces. `--list-callouts` pays the same (292 / 828 / 2,656 M). At the default limits such a pattern is refused for its size, after the same work.
+CAUSE: `code_segment` (src/gen/emit_code.c) puts each block under a `#line` and pads it with spaces to its column in the pattern, so that a compiler's message names the right column. The padding is the column, and the columns add up.
+CLASS: text whose length is a position. A grep for the shape (a loop that writes `col` spaces) finds this one site in src/.
+**Fix shape (class level):** a column past a limit is not padded, as a line with a tab or a byte above 0x7F already is not (docs/spec/match_api.md gives such a block its line without a column); the limit goes in limits.def and the spec says it. Emitted text moves only for blocks beyond the limit. A growth case beside K223's.
+
+## K247 — OPEN (found by review r331 K7, 2026-12-23; no plan row: a bug, D203) — one library named by two spellings is read twice, and refused as defining its names twice
+
+REPRO (the critic's, the same on main's build): `lib "dd.rxt"` and `lib "./dd.rxt"`, or the second through a symlink: refused, "'dd' dup". A library that names itself as `"sub/../selfd.rxt"` is read again under a longer path each time, until the path is too long to exist; exit 0 after about 0.35 s.
+CLASS: a file's identity asked of its spelling. `closure_seen` (src/parse/rxt_source.c) keys on the path as spelled; the embedded-code gate and `read_fragments` key on the real path.
+**Fix shape (class level):** the visited set keys on the real path, which lane/notknown keeps beside the key. After it lands, with K246.
+
+## K246 — OPEN (found by review r331 K8, 2026-12-23; repeated by main; no plan row: a bug, D203) — a library's own `lib` line that names no file is passed over without a word
+
+REPRO: `hroot.rxt` has `lib "hole.rxt"`, `hole.rxt` has `lib "nowhere.rxt"`, which does not exist: exit 0. A name it should have defined is refused only where it is called. docs/spec/rxt_format.md's `lib` row says such a line is refused by name.
+CLASS: a failure left to "the caller" that no caller sees. `closure_walk` (src/parse/rxt_source.c) skips a line that resolves to nothing, twice (`<store>` and `"path"`), with the comment "refused by the caller"; the caller checks only the entry file's own lines.
+**Fix shape (class level):** the walk refuses each line it cannot resolve, naming the file and line that holds it; the entry's own check then goes. After lane/notknown lands.
+
 ## K245 — OPEN (found by review r330 F2, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER with `-fno-startpos-guard`: the character-stepped form can report a match that begins before the caller's start
 
 REPRO: `-e utf8 --ucp -fno-startpos-guard`, `\b\w*\b`, `rx_search` from 1 over `c3 a9 61`: (0,3). Also `\bfoo|\w+`. The byte-stepped form answers (2,3). The default guard refuses that start (-7), so default builds are not affected.
@@ -820,7 +839,7 @@ CLASS: out-of-tree measurement programs linked to compiler INTERNALS (`#include 
 **Repro:** `gcc -std=gnu11 -w -Ilib -Isrc -c studies/lim2_m1/lim2_m1.c -o /dev/null`.
 Fix shape (class level): a probe is a RECORD of a measurement at a revision, and the tree gives its reader no signal of which. Either (a) each such directory's CLAUDE.md/README names "built against REV; re-port to re-run" (the measurement figures stay valid for that rev), or (b) the probes the plan still re-runs move to an opt-in compile-only target (the `make strict`/`lint` shape: separate output tree, writes nothing under build/) and the rest are marked frozen. (a) first: the harness-minimal rule says build the least; (b) only for a probe a plan row names as re-run. Not fixed here.
 
-## K168 — OPEN (found by review 2026-12-02 r146 vlbcode, CONTRACT-5, by measurement; filed by lane vlbfix per the manager's ruling; no plan row: a bug, D203; [VLOOKBEHIND] closed 2026-12-21) — `rx_VALID_LB` counts a lookbehind held in a `(?(DEFINE)...)` body inside another lookbehind; libpcre2's MAXLOOKBEHIND does not
+## K168 — CLOSED as a STATED DIVERGENCE (ruled 2026-12-23, main; lane lbtrim; no code change; found by review 2026-12-02 r146 vlbcode, CONTRACT-5, by measurement; filed by lane vlbfix per the manager's ruling; no plan row: a bug, D203; [VLOOKBEHIND] closed 2026-12-21) — `rx_VALID_LB` counts a lookbehind held in a `(?(DEFINE)...)` body inside another lookbehind; libpcre2's MAXLOOKBEHIND does not
 
 CLASS: the LB fold does not apply libpcre2's DEFINE-in-lookbehind skip (the same skip pattern_language.md §9¶2 describes for refusals, U26). PRE-EXISTING at stage 1 for reference-free patterns; stage 2 extends it to reference lookbehinds, which stage 1 refused. Siblings: every LB reader (the `-futf-check` validity window, the startpos back-reads). Gate 3 compares VALID_LB with MAXLOOKBEHIND but holds no cell of this shape.
 **Repro** (lane vlbfix tree, 2026-12-02; libpcre2 10.46 via docs/design/eng_brep_measurements/probes/pcre2_ctypes.py `max_lookbehind()`):
@@ -828,6 +847,7 @@ CLASS: the LB fold does not apply libpcre2's DEFINE-in-lookbehind skip (the same
 - `(ab|b)(?<=\1a(?(DEFINE)(?<=\g{1}bc)))x`: pcrec 4, libpcre2 3 (new with stage 2).
 - Observable (critic-measured): under `-e utf8 -futf-check`, `rx_search("\xff\xffax", 4, 3, caps)` on the first pattern gives PCREC_ERR_UTF; libpcre2 (PCRE2_UTF) from 3 matches (3,4). A top-level `(?(DEFINE)(?<=bcd))x` agrees (3 vs 3).
 Fix shape: skip a DEFINE-held lookbehind inside a lookbehind in the LB fold (or state the divergence); add a gate-3 EXTRA cell. match_api.md §9.4¶2 ("dead code (a `(?(DEFINE)…)` body) counts") is corrected WITH this fix, not before (manager, r146).
+**Closed (2026-12-23): pcrec keeps its count.** libpcre2's skip is U26, a bug we reported and upstream labelled one, and the rule is to be compatible unless PCRE2 is wrong (D26 addendum): every lookbehind as written counts, dead code included (match_api.md §9.4¶2; the "Fix shape" above was not taken). Measured on 10.46 over 47,180 generated patterns (tests/lookaround/lb_count_check.py, opt-in): 4,117 differ, pcrec the larger by 1 to 3 characters on each, every one a lookbehind in a DEFINE body in another lookbehind's text; pcrec's LB is never the smaller.
 
 ## K169 — OPEN (leg B FIXED, lane toolrows, 2026-12-22: tests/rxtsource/esc_decode.py writes the byte; C1 asks the decoder directly. tests/harness/verify_rxt.py is OPEN: see the addendum) (found by lane vlbbuild 2026-12-01, test-rxtsource C1; filed by lane vlbfix per review r146's rulings; no plan row: a bug, D203; [VLOOKBEHIND] closed 2026-12-21) — the harness's own `pattern-esc` decoders read a `\xHH` byte >= 0x80 as a latin-1 CHARACTER and re-encode it in UTF-8
 
@@ -1019,10 +1039,11 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 
 **Witness:** `\B` (UCP or not) over `61 c3 c3 61` under `-e utf8`: pcrec gives (2,2) from startpos 0, 1 or 2; libpcre2 10.46 under MATCH_INVALID_UTF gives no match from 0 or 1, and (2,2) from 2. Every engine and the char-step DFA alike; pre-existing (the BASE non-UCP `\B` is identical). Arguably a PCRE2 inconsistency: a search from 0 misses what a search from 2 finds. Spec: match_api.md §9.5¶2a. Repro cells: the header of tests/utf8/island_illformed.rxt. **Owner:** a pcre2-reader note on whether it is a PCRE2 bug (D26 addendum: compatible unless a PCRE2 bug); then follow the standard and file upstream if so.
 
-## K143 — OPEN (found by review 2026-11-10 r6 vlb4 RDY-3; drafted by lane vlbrev52; fix rides [VLOOKBEHIND] stage 2 V1) — a call cycle through a lookbehind nested in a LOOKAHEAD compiles; libpcre2 refuses it, and the matcher gives up
+## K143 — FIXED (f6b360cfe, 2026-12-01, lane vlbbuild, on main with the merge of [VLOOKBEHIND] stage 2; triaged by lane lbcount, 2026-12-23; found by review 2026-11-10 r6 vlb4 RDY-3; drafted by lane vlbrev52; fix rides [VLOOKBEHIND] stage 2 V1) — a call cycle through a lookbehind nested in a LOOKAHEAD compiles; libpcre2 refuses it, and the matcher gives up
 
 **Witness:** `((?=(?<=(?2))))(a(?=(?<=(?1))))`: libpcre2 10.46 REJECT 125 @4. pcrec at main d600e06fc COMPILES it (K127's length walk, `cg_length_calls`, returns at every lookaround, so it never meets the lookbehind inside the lookahead). The `--emit-main` matcher (gcc -O1) answers no match on `a` and `ba`, and GIVES UP (`frames`, rc 3) on `aa` and `aaa`: the call cycle at match time stops at the frame budget. Offset twin: `((?<=(?2)))(a(?=(?<=(?1))))` is libpcre2 @1, pcrec @16. docs/dev/lanes/vlbrev52_evidence/k_calltwin_run.out, cells52_rdy3.out. Accept-set tier (G1). **Fix:** [VLOOKBEHIND] stage 2's judging walk meets lookbehinds nested in lookaheads (vlookbehind.md §6.2.1, §6.2.2); gate 7 pins both cells, SV17 plants the descent.
 Note 2026-12-21 (lane rowclose): the witness and its offset twin are now refused at libpcre2's offsets (@4, @1) by the main tree's build of 2026-12-20; the fixing commit was not identified and the title is unchanged, so this needs a triage look. [VLOOKBEHIND] is closed.
+**Triage (lane lbcount, 2026-12-23): fixed by f6b360cfe** (the judging walk): built at that commit both cells refuse at @4 and @1; at its parent 8ff7e28c9 the witness compiles and the twin refuses at @16. A family of 10,128 two- and three-group call cycles through lookbehinds in lookaheads (tests/lookaround/lb_cycle_check.py, opt-in) agrees with libpcre2 10.46 on every verdict and every offset; 8ff7e28c9 is wrong on 3,006 of them. Pinned by tests/reject (both cells, with their offsets) and `perr 4` in tests/lookaround/d27/vlb2_refuse.rxt.
 
 ## K142 — OPEN (found by review 2026-11-10 r5 vlb3 G17 and r6 vlb4 DC-3; drafted by lanes vlbrev51, vlbrev52; not scheduled) — a lookbehind's refusal reason follows pcrec's rule-table order, not libpcre2's first-written branch
 

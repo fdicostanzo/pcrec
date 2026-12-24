@@ -3683,7 +3683,9 @@ it). Otherwise the call answers exactly as the default artifact does.
 
 - <a id="s9-4-p2"></a>[9.4¶2] **LB is PCRE2's `max_lookbehind` fact** (measured on 10.46): the widest
   lookbehind branch in characters, and 1 for `\b`, `\B` and `\A`; never summed
-  through nesting; dead code (a `(?(DEFINE)…)` body) counts. `^`, `$`, `\G`,
+  through nesting; dead code (a `(?(DEFINE)…)` body) counts. libpcre2 skips a
+  lookbehind in a DEFINE body inside another lookbehind (U26, a PCRE2 bug), so
+  there its figure can be the smaller; pcrec counts it. `^`, `$`, `\G`,
   `\z`, `\Z` and `\K` count 0. So `b` on `\xffab` from 2 answers `(2,3)` while
   `(?<=..)b` there is refused.
 - <a id="s9-4-p3"></a>[9.4¶3] **The step-back is PCRE2's raw walk**: per character, one byte back and then

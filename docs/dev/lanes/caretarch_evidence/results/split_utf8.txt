@@ -1,0 +1,35 @@
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/none/unwrapped	3976	5318	162	3932335	121	118	186	123209	140	108	a{0,4}\A
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/memchr-bounded/unwrapped	4669	5368	159	1670871	166	1670878	255	213183	134	120	^a|b$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/byte-class-bounded/unwrapped	5521	8109	287	3120511	220	3120431	333	213462	134	118	^\s+|\s+$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/byte-class-bounded/unwrapped	4991	8115	262	3074209	203	3074131	298	213434	134	118	^[ \t]+|[ \t]+$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/none/unwrapped	7209	10751	367	3065475	120	135	391	184864	135	123	^\s*|\s*$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/byte-class-bounded/unwrapped	4977	6301	252	3137120	195	3137045	74004	278999	135	117	^[\s\x{a0}]+|[\s\x{a0}]+$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/byte-class-bounded/unwrapped	5269	6809	254	3038511	197	3038431	74021	278997	137	120	^[\s\x{200c}]+|[\s\x{200c}]+$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/byte-class-bounded/unwrapped	7489	8965	297	3582433	141	205	82177	279056	136	120	^\W+|\W+$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/byte-class-bounded/unwrapped	4869	6857	176	1839212	183	1839219	263	211179	135	117	^\s*\{|\}\s*$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/memchr-bounded/unwrapped	4671	5370	159	1597457	166	1597464	255	213183	134	120	^\[|\]$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/memchr-bounded/unwrapped	4637	5168	159	1629384	166	1629390	272	213307	134	117	^"|"$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/byte-class-bounded/unwrapped	4643	5178	159	1659222	166	1659229	272	213307	134	117	^['"]|['"]$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/memchr-bounded/unwrapped	4671	5370	159	1633869	166	1633875	172	213160	134	120	^\(|\)$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/memchr-bounded/unwrapped	4727	7015	162	1610120	169	1610127	297	213445	134	115	^/+|/+$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/memchr-bounded/unwrapped	4729	7017	162	1692085	169	1692093	298	213450	134	115	^\.+|\.+$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/memchr-bounded/unwrapped	6880	8776	520	1610241	131	171	98519	270726	136	117	^#|//.*$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/byte-class-bounded/unwrapped	9726	12930	174	4816039	181	4816047	160	275745	139	116	(?i)^(?:select|union)\b|\bor\s+1=1\s*$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/memchr-bounded/unwrapped	7020	9204	164	1571223	171	1571230	406	160528	136	121	^(?:GET|POST)\s|HTTP/\d\.\d$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/none/unwrapped	3747	5052	185	1835265	103	117	248	57711	121	94	^|$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/none/unwrapped	6222	8636	206	2366659	127	141	208	205087	139	122	^|end$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/memchr-bounded/unwrapped	4834	6602	161	2121453	168	2121460	209	213301	135	117	^q|a$|a\n$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/memchr-bounded/unwrapped	4669	5368	159	2121430	166	2121437	251	213223	134	120	^x|a$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/byte-class-bounded/unwrapped	5139	9103	281	3715575	212	3715502	321	254365	133	121	\A\s+|\s+\z
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/memchr-bounded/unwrapped	4659	5302	137	2107371	144	2107379	148	209047	134	116	^x|a$(?=\n)
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/byte-class-bounded/unwrapped	7072	9260	332	3091045	227	3090885	363	188884	139	119	^q|\s*?$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/none/unwrapped	5988	8218	203	1611205	124	137	284	205202	147	139	^|x$
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/none/unwrapped	3862	6244	108	3407961	115	3407970	65701	155893	131192	98397	\w*^\b
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/handoff/unwrapped	3609	6130	101	1359682	108	1359689	144	374512	131	106	[a-c]?\Aa
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/none/unwrapped	4817	7631	152	1835229	111	129	65704	114990	130	122	[a-c]*^a*
+same	split	corpus	dfa/compound/compound/compound -> dfa/landmark-walk/none/unwrapped	3638	7879	101	898843	108	898849	144	508495	131	122	\d*\Aa
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/none/unwrapped	3580	5506	101	3407991	108	3407998	101	107533	131	122	[a-c]{0,}?^a
+same	split	corpus	dfa/compound/compound/compound -> dfa/unanchored/none/unwrapped	3911	5253	162	3932335	121	118	186	123209	140	108	a{0,4}^
+# 933 not the attempt scan
+# 83 refused before
+# 32 same split

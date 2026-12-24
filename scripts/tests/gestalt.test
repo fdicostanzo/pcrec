@@ -13,6 +13,8 @@ printf '#!/bin/sh\nexit 0\n' > "$T/uw.quiet"; chmod +x "$T/uw.quiet"
 export GESTALT_UPSTREAM_WATCH="$T/uw.quiet"   # never the real upstream_watch (it would call gh); the upstream cases below override it
 printf 'print("cloud_red: DONE rc=0")\n' > "$T/cr.quiet"
 export GESTALT_CLOUD_RED="$T/cr.quiet"   # never the real cloud_red (gh, ls-remote); its own cases below override it
+printf '#!/bin/sh\nexit 0\n' > "$T/sp.quiet"; chmod +x "$T/sp.quiet"
+export GESTALT_SCRATCHPRUNE="$T/sp.quiet"   # never the real holding area; the cleanup cases below override it
 pass=0 fail=0
 ok()  { echo "PASS: $*"; pass=$((pass+1)); }
 bad() { echo "FAIL: $*"; fail=$((fail+1)); }
@@ -353,6 +355,36 @@ crplant "cancelled read as green" 's/("success", "skipped")/("success", "skipped
 printf '11\t0\tx\n' > "$T/crgh/ack"
 crplant "ack file ignored" 's/and x\[3\] not in done/and True/' "$RED1"
 rm -f "$T/crgh/ack"
+# the cleanup row: silent with nothing held or nothing due, one line when a delete is due, an undo is unfinished or the area cannot be read
+R1='finished-20261224T020000-000001  held 3.0 h  90 folders' R2='aged-20261224T020100-000002  held 25.0 h  4 folders'
+sp() { # N GESTALT-SCRIPT FLAGS ROW... : the cleanup line over those `scratchprune --runs` rows, into sp.N.out, in the background
+    local n=$1 g=$2 fl=$3; shift 3
+    { echo '#!/bin/sh'; echo "cat <<'X'"; printf '%s\n' "$@"; echo X; } > "$T/sp.$n"; chmod +x "$T/sp.$n"
+    { GESTALT_SCRATCHPRUNE="$T/sp.$n" "$TO" 60 bash "$g" $fl 2>&1 | grep '^cleanup:' > "$T/sp.$n.out"; } & }
+DUE="cleanup: 2 clean-up run(s) held; 1 DUE for deletion: scripts/scratchprune --purge; next due in 21.0 h"
+G0="$here/gestalt" N1="$R1  delete in 21.0 h" D2="$R2  delete due"
+sp 1 "$G0" "" "$N1"; sp 2 "$G0" --all "$N1"; sp 3 "$G0" "" "$N1" "$D2"; sp 4 "$G0" "" "$R2  an undo was asked for: stays"
+sp 5 "$G0" --all ""; sp 6 "$G0" "--owner kit" "$D2"
+printf '#!/bin/sh\nexit 2\n' > "$T/sp.dead"; chmod +x "$T/sp.dead"
+{ GESTALT_SCRATCHPRUNE="$T/sp.dead" "$TO" 60 bash "$G0" 2>&1 | grep '^cleanup:' > "$T/sp.7.out"; } &
+n=10; for ed in 's/^\( *\)case \$L_cleanup in .*/\1:/' 's/delete due\$/delete overdue$/' 's/delete in \[0-9/delete at [0-9/'; do    # plants
+    sed "$ed" "$G0" > "$G0.plant.$$.$n"
+    cmp -s "$G0.plant.$$.$n" "$G0" && bad "cleanup plant '$ed' changed nothing"
+    sp $n "$G0.plant.$$.$n" "" "$N1" "$D2"; n=$((n+1))
+done
+wait
+for k in 10 11 12; do
+    unlink "$G0.plant.$$.$k"
+    [ "$(cat "$T/sp.$k.out")" != "$DUE" ] && ok "cleanup plant $k goes red" || bad "cleanup plant $k not caught"
+done
+spcase() { local o; o=$(cat "$T/sp.$1.out"); [ "$o" = "$3" ] && ok "cleanup: $2" || bad "cleanup: $2: [$o]"; }
+spcase 1 "a held run not yet due is silent" ""
+spcase 2 "--all shows it, with its time" "cleanup: 1 clean-up run(s) held; next due in 21.0 h"
+spcase 3 "a run past its day is named, beside the next one" "$DUE"
+spcase 4 "an unfinished undo is named" "cleanup: 1 clean-up run(s) held; 1 kept by an unfinished undo (scripts/scratchprune --runs)"
+spcase 5 "nothing held is no line, --all too" ""
+spcase 6 "another owner is not told" ""
+spcase 7 "a tool that fails prints unavailable" "cleanup: unavailable (scripts/scratchprune --runs failed)"
 # the log line is written on a silent run too
 [ -s "$T/tmproot/gestalt/log.tsv" ] && ok "log.tsv written" || bad "log.tsv missing"
 echo "gestalt.test: $pass pass, $fail fail"

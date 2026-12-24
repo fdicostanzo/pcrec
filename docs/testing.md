@@ -5107,7 +5107,7 @@ POSITION.**
 ### What lives elsewhere, and why
 
 - **Refusal wordings** — `tests/reject/` (twelve `reject_gated unicode-props`
-  rows). A `perr` block asserts only that compilation failed.
+  rows). A `perr` block asserts only that compilation failed, and `perr <offset>` also where (rxt_format.md §1.5¶6).
 - **The name axis over a generated space** — PC-3
   (`tests/registry/pcre2_check.c`). Its CLOSED-gate uprops differential still
   reads green and stopped certifying what its name claims the day a producer

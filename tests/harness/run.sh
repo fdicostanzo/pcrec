@@ -1123,7 +1123,7 @@ rxt_dump_block() {
     rxt_escape "$cur_description"; desc=$REPLY
     rxt_escape "$cur_pattern";     pat=$REPLY
     only=""; [ "$cur_features_only" = "1" ] && only=1
-    perr=""; [ "$cur_is_perr" = "1" ] && perr=1
+    perr=""; [ "$cur_is_perr" = "1" ] && perr="1${cur_perr_at:+@$cur_perr_at}"
     # [DD-13b.W1.3] `export` is APPENDED after `perr`, not inserted before
     # it: the A-vs-B projection selects fields explicitly (it always dropped
     # `perr`, which leg A cannot know), so appending keeps every existing
@@ -2090,6 +2090,15 @@ flush_block() {
         # accepted, >=124 = timeout, 139 = crash, ...) is a failure — a crash
         # must never satisfy a perr expectation (R1 review P-C1)
         if [ $pcrec_rc -eq 1 ]; then
+            # `perr N` also pins WHERE (rxt_format.md §1.5¶6). A glob, not
+            # `=~`: this runs between the parser's match of the NEXT opener
+            # line and its read of BASH_REMATCH, which `=~` would overwrite.
+            if [ -n "$cur_perr_at" ] && [ -z "$RXTFLAGS" ] &&
+               [[ "$pcrec_err" != *"(pattern offset $cur_perr_at)"* ]]; then
+                record_fail "$cur_file" "$cur_pattern_line" \
+                    "refused elsewhere than pattern offset $cur_perr_at (perr): '$cur_pattern': $pcrec_err"
+                return 0
+            fi
             [ "$VERBOSE" = "1" ] && echo "PASS $cur_file:$cur_pattern_line: perr '$cur_pattern'"
             record_pass
         elif [ $pcrec_rc -eq 0 ]; then
@@ -2442,6 +2451,7 @@ for file in "${files[@]}"; do
     cur_file="$file"
     cur_pattern=""
     cur_pattern_line=0
+    cur_perr_at=""
     cur_is_perr=0
     cur_flags=""
     cur_features=""
@@ -2876,6 +2886,7 @@ for file in "${files[@]}"; do
             blocks_in_file=$((blocks_in_file + 1))
             cur_pattern="${BASH_REMATCH[1]}"
             cur_pattern_line=$lineno
+            cur_perr_at=""
             cur_is_perr=0
             cur_flags=""
             cur_features=""
@@ -3010,6 +3021,8 @@ for file in "${files[@]}"; do
             # reported too late, several blocks" case LOUD instead of silent.
             if [ "$have_block" != "1" ]; then
                 record_fail_class unknown-token-in-scope "$file" "$lineno" "'perr' line before any pattern block"
+            elif [ "$cur_is_perr" = "1" ]; then
+                record_fail_class schema-constraint "$file" "$lineno" "a pattern block has one 'perr'"
             else
                 cur_is_perr=1
             fi
@@ -3352,6 +3365,7 @@ for file in "${files[@]}"; do
             cur_pattern="${BASH_REMATCH[1]}"
             cur_pattern_line=$lineno
             cur_pattern_esc=1
+            cur_perr_at=""
             cur_is_perr=0
             cur_flags=""
             cur_features=""
@@ -3558,6 +3572,19 @@ for file in "${files[@]}"; do
         elif [[ "$line" =~ ^ext([[:space:]]|$) ]]; then
             record_fail_class value-shape "$file" "$lineno" \
                 "'ext' wants a consumer name — a letter or '_' then letters, digits, '_', '-' or '.'"
+        elif [[ "$line" =~ ^perr[[:space:]]+([0-9]+)[[:space:]]*$ ]]; then
+            # `perr N` (rxt_format.md §1.5¶6): a bare `perr` that also pins
+            # the refusal's pattern offset.
+            if [ "$have_block" != "1" ]; then
+                record_fail_class unknown-token-in-scope "$file" "$lineno" "'perr' line before any pattern block"
+            elif [ "$cur_is_perr" = "1" ]; then
+                record_fail_class schema-constraint "$file" "$lineno" "a pattern block has one 'perr'"
+            else
+                cur_is_perr=1
+                cur_perr_at="${BASH_REMATCH[1]}"
+            fi
+        elif [[ "$line" =~ ^perr[[:space:]] ]]; then
+            record_fail_class value-shape "$file" "$lineno" "'perr' wants nothing or a non-negative integer: $line"
         elif [[ "$line" =~ ^callout[[:space:]]+([0-9]+)[[:space:]]+([a-z]+(,[a-z]+)*)[[:space:]]*$ ]]; then
             # [INLINE-C] 1b `callout N ATTRS`: numbered callout N's
             # attributes, passed to pcrec as `--callout N:ATTRS`. The value's

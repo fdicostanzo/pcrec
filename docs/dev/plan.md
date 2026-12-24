@@ -40,8 +40,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [ENG-ABS-CARET] STATE:started — ENG_UNANCH ABSORBS `^` (the DD-7 absorption half, re-homed under D42.7)
   filed: 2026-09-30 lane parkmeas
-  status (2026-12-23): the architecture note is being written (D228); refiled 2026-09-30 out of [ENG-ABS]'s closed first mechanism, D137
-  next: the architecture note (lane caretarch, 2026-12-23), its review, the design; no build before the owner has seen it (D228). Bar of 2 % met by one count: every position is attempted by 83 of 3,587 corpus DFA artifacts (2.3 %); cures K199, K238
+  status (2026-12-23): the architecture note is ACCEPTED (docs/design/caret_scan_arch.md, r332); the design is being written (lane caretdesign); refiled 2026-09-30 out of [ENG-ABS]'s closed first mechanism, D137
+  next: the design (D229 add. 1) and its round; no build before the owner has seen the design (D228). Bar of 2 % met by one count: every position is attempted by 83 of 3,587 corpus DFA artifacts (2.3 %); cures K199, K238
   refs: docs/design/search_reread.md §5.2; decisions D8 D42 D81 D137 D228; known_issues K199 K238
   WITNESS (2026-12-13, lossread, window 12-13 pin 8ebbb8813, capability@0.4, ratio = pcrec/engine): C6: wild-waf-crs-942360-concat-sqli large vs x5.7 / re2 x3.0 / rust x2.7 (short rust x1.3): one `^(?:json\.)?` arm in an unanchored alternation forces the attempt route, a 522-state DFA started at every position (39.3 instr/B). Suggestion 5, size L, lowest rank (loss mass 2.88, score 1.0). Not scheduled. docs/dev/lanes/lossread_report.md.
   D8 left `^` on ENG_ATTEMPT because the reverse machine has no position-dependent BOT variant; the slow shape is `^` on only SOME branches (`(^a|b)c`). GATE MET (correcting ph3_reassessment_2026-09-28.md #7): [BENCH-1]'s witness exists — cycle 1's wild-waf-crs-942360-concat-sqli (thr 5.41x vs re2-longest, srch 1.53x; RX_DFA_SCAN attempt, prefilter/table/edge none, start_max = subject_length, 8.83 ns/B; cycle1_analysis.md M5) and cycle1_profile.md M5.b measured the upper bound x3.51 (8.42 -> 2.40 ns/B, 48% short of the 1.62 target) at a SUMMED 537,078 B.
@@ -2172,6 +2172,20 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-22): not designed, not counted. SPAN makes 6 of 8 JSON lookbehinds slower (x47 at worst): the default table rates `"` rare, and it is 12.8% of the JSON file measured
   next: after SPAN lands: a source by D215's rules, counts, then the eight JSON lookbehinds with and without it
   refs: src/findings/log.rxt and weblog.rxt (the two built-in tables today); [UTF8-LANG-TABLES]; docs/dev/lanes/looklocdes5_evidence/results5.txt; JSON structure mixed with a language's letters is the per-kind `include` question
+- [COMPILE-HINTS] STATE:not-started — advice from the compiler about options that may suit a pattern, off unless asked for
+  filed: 2026-12-23 owner, unscheduled: "Compiler hints should be a switched service if it's provided. Save an item."
+  status (2026-12-23): an idea, not designed. RULED: if hints exist, a switch turns them on; a plain compile says nothing new
+  next: the owner's word
+  refs: D229 (its question: how does a user learn that an off switch would help?); [ENG-ABS-CARET] (first customer); [TUNE-DRIVER]; docs/guide/tuning-and-limits.md
+  First example: a pattern with `^` on some branches takes the one-pass search; a hint names the switch that keeps the other search, and when to try it (most of the text inside matches, or many short ones).
+  To settle in a design: where a hint is declared (beside the selection row it speaks of, so that no hint outlives its row), and what it may claim: that a choice exists, never which is faster without a sample.
+- [TUNE-DRIVER] STATE:not-started — a script that drives the compiler to find the best options for a pattern and a sample text
+  filed: 2026-12-23 owner, unscheduled: "perhaps a script could be written that drives compiling. It uses various heuristics and trial and error to find best options."
+  status (2026-12-23): an idea, not designed. Nothing in the compiler changes: the script compiles with several option sets, runs each on the user's sample, and prints the command line that won
+  next: the owner's word
+  refs: [ENG-PGO] (the same question answered inside the compiler, from a profile); [COMPILE-HINTS]; D229; `pcrec-analyze`; `--list-axes` (the options to try)
+  To settle in a design: which options are tried first (the pattern's own stamps say which can matter); instruction counts or times, and how a small difference is told from noise; a limit on the time spent; every candidate must give the same matches on the sample, or the run stops and reports it.
+  Its wins on real patterns would show which choices the compiler makes badly by itself.
 - [ANALYSIS-SPAN] STATE:not-started — an analysis that holds for one part of a pattern: pattern syntax plus an option flag
   filed: 2026-12-22 owner, unscheduled: "I may have mentioned this. A pattern syntax and option flag that allows an analysis that is true for a span. (Illustrative:)  (?&persian)blah"
   status (2026-12-22): an idea, not designed; no earlier record found. The spelling is illustrative: PCRE2 already reads `(?&name)` as a call to the group of that name
@@ -2711,11 +2725,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: by cost; the depths form replaces the kept/fresh pair, so it is also the simpler code
   refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [COVER-WALK-QUAD]
 
-- [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
-  filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
-  status (2026-12-02): filed; today only `vlb2_gen.py` (outside `make test`) checks the shape and offset the d27 refusal cells promise in their `# tag` lines; the 7 DISPUTED cells of r146 are what that hid
-  next: design a `perr` form that pins the offset (and, where promised, a sentence substring), spec it in rxt_format.md §1.5¶6, then promote the vlb2_refuse.rxt tags
-  refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; docs/dev/lanes/vlbbuild_report.md (author finding 1); tests/lookaround/d27/vlb2_gen.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
 - [VLB-WIDTH-EDGES] STATE:not-started — one `pcrec_width_edges` step for the width path's edges, spelled three times today
   filed: 2026-12-02 manager (review r146 STRUCTURE-9, ruled PLAN)
   status (2026-12-02): filed; `cg_wedges` (by the READS column), `lj_walk` and `lj_dupname` (by kind) agree because only A_BREF and A_CALL carry REFS/TARGET; the saturation shortcut's D1 rests on that agreement
@@ -2729,7 +2738,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [VLB-REFUSE-WHY] STATE:not-started — vlb_accept.py compares each `refuse:WHY` label with pcrec's sentence
   filed: 2026-12-02 manager (review r146 PINS-3, ruled PLAN, small)
   status (2026-12-02): filed; 74 of the 107 refusal cells pin only "exits 1"; all 57 sentences measured are right today; about 10 lines (a WHY -> sentence-substring table)
-  next: when the next lookbehind refusal row is added or re-ordered, or with [VLB-PERR-PIN]
+  next: when the next lookbehind refusal row is added or re-ordered
   refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; tests/lookaround/vlb_accept.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
 - [LANDWALK-CARD] STATE:not-started — the walk's measurement card in time units (lwhit, lwcall), and its wlen sweep
   filed: 2026-10-29 lane p1dsg2

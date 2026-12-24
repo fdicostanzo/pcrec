@@ -1527,7 +1527,8 @@ static int refuse_cardinality(RxtP *p, size_t line, const RxtSchemaRow *row,
 /* THE VALUE SHAPE, CHECKED GENERICALLY AND HONESTLY.
  *
  * It asserts what is UNIFORM across every row carrying a shape and nothing
- * more: `none` takes no value, `int` takes digits, every other shape takes
+ * more: `none` takes no value, `int` takes digits, `optional-int` digits
+ * or nothing, every other shape takes
  * a non-empty value — except `prose`, whose empty form is legal and shipped
  * (a block `description` with a trailing space and no text, the r46
  * finding-13 cell). The PRECISE grammar of a `token`, a `list` or a
@@ -1546,6 +1547,9 @@ static int check_value_shape(RxtP *p, const RxtSchemaRow *row, size_t line,
                 return rxt_fail(p, RXTD_VALUE_SHAPE, line,
                                 "'%s' takes no value (got '%s')", row->kind, v);
             return 0;
+        case RXT_VAL_OPT_INT:
+            if (!*v) return 0;
+            /* fall through */
         case RXT_VAL_INT:
             if (!*v || !isdigit((unsigned char)*v))
                 return rxt_fail(p, RXTD_VALUE_SHAPE, line,

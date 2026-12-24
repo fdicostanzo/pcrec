@@ -8494,7 +8494,7 @@ typedef enum {
 typedef enum {
     RXT_VAL_NONE, RXT_VAL_TOKEN, RXT_VAL_INT, RXT_VAL_LINE, RXT_VAL_PROSE,
     RXT_VAL_LIST, RXT_VAL_PAIR, RXT_VAL_SUBJECT, RXT_VAL_CASE,
-    RXT_VAL_QUALIFIED, RXT_VAL_RAW
+    RXT_VAL_QUALIFIED, RXT_VAL_RAW, RXT_VAL_OPT_INT
 } RxtValueShape;
 
 /* The four real cases: takes nothing indented; takes BYTES (the indented

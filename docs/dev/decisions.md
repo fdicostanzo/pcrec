@@ -10664,6 +10664,12 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **The manager's additions.** A day's holding area with an undo before anything is really deleted; files a committed document cites stay.
 - **Home.** docs/dev/cleanup/scratchprune.md (written by the lane); plan row [TMP-PRUNE-AGE] is absorbed when it lands.
 
+### D226 addendum 1 — `first-cleanup`: the first run is approved, both lists (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** "May I mark `/var/tmp/pcrec-pcrec` as the area the tool may clean, move everything on both lists into the holding area, and have it permanently deleted once it has been held for 24 hours?"
+- **His words.** > first-cleanup: yes to both
+- **RULING.** The lists of 2026-12-23 22:51 (90 folders of finished work, 144.6 GB; 307 entries unchanged for 3 days, 10.6 GB). They are made again before the run, and an entry he has not seen is shown to him before it moves. Later runs follow the rules without asking (D226).
+
 ## D227 — `wide-class-form`: `\p{L}` is matched by the character-stepped form; the byte DFA for it only at the fastest dial setting (Frank, 2026-12-23, session 163)
 
 - **His words.** > I pre approve a slowdown for \p{L}. If it is slower, then have it only use the dfa form at the fastest speed dial setting
@@ -10694,3 +10700,17 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING 2.** The scan memory is a parked row under [OPTLOOP], [SCAN-MEMORY]: wanted, not declined. K195, K201 and K202 stay open and point there.
 - **What he was told, and the note must hold to.** The general form: `^` is a one-character lookbehind like `\b` and `(?<!x)`, a row of the same table, and stops being a special case. The patterns that lose by it (some `(?m)^`) keep today's route by a general rule, not a list.
 - **Study.** docs/design/search_reread.md.
+
+## D229 — `worst-text`: patterns with `^` on only some branches move to the one-pass search by default, with an off switch (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** "May patterns with `^` on only some branches use the new search by default, with a switch to turn it off and today's search kept for patterns that jump to a fixed text?"
+- **His words.** > worst-text: yes do it.
+- **RULING.** On by default; a public per-pattern option keeps today's search; a pattern that today skips by a fixed text keeps today's search, by a general rule (D228).
+- **What he was told first.** The gains (typically 62 % less work on ordinary text, a square turned into a line) and the losses: the median pattern 1.27 times on its worst text, up to 3.0 in the corpus, 4.8 outside it; a match is read twice when long and costs a fixed amount more when short. These are instruction counts.
+- **The manager's reading:** D228 ruling 1 stands: he sees the design before a build. A timing that includes a CSV text comes before the landing.
+- **Asked for beside it.** He asked how a user would know to use the switch. The design answers it: the artifact names the search taken, and the tuning guide says when to try the switch.
+- **Follow-up, an idea and not ruled:** choose by running the pattern on the user's sample and measuring how much of it lies inside matches. Today's analysis counts bytes only.
+- **Evidence.** docs/dev/reviews/2026-12-23-r332-caretarch-rev2-arch.md. **Plan row:** [ENG-ABS-CARET].
+- **D229 addendum 1 (`jump-rule`, Frank, 2026-12-24).** As worded above, the exception for a pattern that skips by a fixed text covered 20 of the 54 patterns; one of them needs it. He asked "what's the rule to decide this?", and was asked: "is it all right for all 20 patterns to move to the new search if the limit on the backward read proves correct, and otherwise to keep today's search only for the patterns that first rule picks out?" His words: > jump-rule: yes
+  RULING, in this order: (1) if the backward read can be limited to the place the jump gave, no pattern is an exception; (2) else today's search is kept only where the backward read can go past the fixed text and carry on without limit, a fact read from the pattern's machine, never a list. It replaces the exception in the RULING above.
+  He was told that both are reasoned on paper only. The design lane (caretdesign) tests (1) first.

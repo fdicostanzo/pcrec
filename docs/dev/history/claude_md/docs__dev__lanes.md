@@ -4847,6 +4847,8 @@ never edited afterwards.
 - `vmreachfix_report.md` — review r310 of K219 fixed: the order the call graph is asked in (a largest callee last), the inlined calls' blocks walk only what they reach, ten counted shapes (S5171-S5180; S5130 deleted).
 - `oldcrash_report.md` — K99, K184, K180: a listing out of memory returns NULL, a kept iterator compiles and answers, `--emit-ir` follows the shipped engine; two new bugs described (S5156-S5160).
 - `oldcrashfix_report.md` — the fixes of review r312 on K99/K184/K180: K227 closed at the parse entry, three failure carriers and the command line under the injector, the entry-answer check reads every group (S5191-S5194).
+- `lbcount_report.md` — K168 (which lookbehinds count toward `rx_VALID_LB`), K143 closed (f6b360cfe), [VLB-PERR-PIN] built as `perr <offset>` (S5264-S5267).
+- `lbtrim_report.md` — K168's code taken back out of lbcount (closed as a stated divergence, U26; S5264-S5266 gone); [VLB-PERR-PIN] closed.
 - `scratchprune_report.md` — D226: `scripts/scratchprune` and the one remover `scripts/saferemove.py`; tmpdir.sh and wtprune --dir use it; first list in `scratchprune_evidence/`.
 - `scratchfix_report.md` — D226, review r320's fixes F1 to F13 on `scripts/scratchprune`, `saferemove.py` and `wtprune`; new lists `list2_scratch.txt` and `list2_age.txt` in `scratchprune_evidence/`; `make test-remover`.
 - `scratchfix2_report.md` — D226, review r323's fixes: one `judge()` for the list, the move and the deletion; `wtprune --dir` takes the named directory only, `--force` copies before it removes; lists `list3_scratch.txt`, `list3_age.txt`.
@@ -4858,3 +4860,6 @@ never edited afterwards.
 - `anafix_report.md` — K230 (2026-12-23, lane anafix): the analyzer's default scan is what the compiler reads, its usage text, the guide chapter on analyses (S5241).
 - `anafix2_report.md` — the fixes of review r317: K230's class (every analyzer form that ends rc 0 loads in the compiler, or usage names it) and K231, the merge's dead stack read (S5247-S5250).
 - `slowlist_report.md` — K223 (2026-12-23, lane slowlist, sonnet): the lists still read once per item are keyed, sorted or made a graph node; only the kit's `mf_art_begin` is left (S5298-S5303); evidence in `slowlist_evidence/`.
+- `caretarch_report.md`, `caretarch_evidence/` — architecture note for `^` on the ordinary scan ([ENG-ABS-CARET], D228; 2026-12-23, lane caretarch, opus): the row tried in a scratch copy, population by group, the split and start-pinned patterns that must stay; note docs/design/caret_scan_arch.md.
+- `caretarch2_report.md`, `caretarch2_evidence/` — revision 2 of that note after review r329 (2026-12-23, lane caretarch2, opus): the scan-choice table with its fallback tried in a scratch copy, every corpus pattern drilled, answers against libpcre2, the largest slowdown over all texts, one line per finding.
+- `caretarch3_report.md`, `caretarch3_evidence/` — revision 3 of that note, text and numbers after review r332 (2026-12-23, lane caretarch3, opus): costs with the cheap texts kept, an oracle that plants the pattern's own matches, the limit witnesses.

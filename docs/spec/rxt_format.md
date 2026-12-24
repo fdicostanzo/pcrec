@@ -502,13 +502,22 @@ off.
   included. A definition without a `features` line, or one that agrees on
   such modules, composes normally; a module of any other kind that the
   artifact's list leaves out refuses its construct by name.
-- <a id="s1-5-p6"></a>[1.5¶6] `perr` — asserts that the current pattern fails to compile. A `perr` block
+- <a id="s1-5-p6"></a>[1.5¶6] `perr [<offset>]` — asserts that the current pattern fails to compile. A `perr` block
   has no `m`/`n`/etc. lines; the pattern text is the entire test. **`pcrec`
   must exit exactly `1`** — `0` (accepted)
   fails as "expected pattern to fail to compile ... but pcrec succeeded",
   and any OTHER nonzero exit (timeout `>=124`, crash `139`, …) fails
   separately as "pcrec CRASHED or timed out ... instead of cleanly
   rejecting". A crash is never scored as a clean rejection.
+  A block has at most one `perr`; a second is refused.
+  With `<offset>`, a non-negative decimal integer, compared as written (no
+  leading zeros), the diagnostic must also
+  carry `(pattern offset <offset>)`, or the block fails as "refused elsewhere
+  than pattern offset ...". The offset is pcrec's own, counted in bytes of the
+  decoded pattern. It is compared only when the run adds no flags
+  (`RXTFLAGS` empty): under a forced engine another construct may be refused
+  first. No form pins the wording (D26). The `perr` column of `--dump` reads
+  `1`, or `1@<offset>`. Anything else after `perr` is refused by value shape.
 - <a id="s1-5-p7"></a>[1.5¶7] `m "<subject>" <start> <end>` — asserts that searching `<subject>` from
   byte offset 0 finds a match spanning bytes `[<start>, <end>)`.
 - <a id="s1-5-p8"></a>[1.5¶8] `n "<subject>"` — asserts that searching `<subject>` from byte offset 0
@@ -1257,7 +1266,7 @@ the output against the table, which would be the same source twice).
 |---|---|
 | `scope` | `file`, `block`, or a named child scope (`config`, `bundle`, `data`, `provenance`, `variant`) |
 | `kind` | the line's first token, as an author types it |
-| `value` | the value shape: `none`, `token`, `int`, `line`, `prose`, `list`, `pair`, `subject`, `case`, `qualified-line`, `raw` |
+| `value` | the value shape: `none`, `token`, `int`, `line`, `prose`, `list`, `pair`, `subject`, `case`, `qualified-line`, `raw`, `optional-int` |
 | `opens_group` | **structure-layer parameter 1** (S2) |
 | `children` | `none`, `prose`, `tree`, or the child scope this kind admits — the four real cases: takes nothing indented, takes BYTES, takes structurally-parsed lines with no scope and no rows, takes schema-checked lines in a named scope. With `value` it is **parameter 2**; alone, the value `tree` is **parameter 3** |
 | `cardinality` | `one`, `at-most-one`, `repeat`, `accumulate` |
@@ -1268,7 +1277,7 @@ the output against the table, which would be the same source twice).
 
 <a id="s1-13-p7"></a>[1.13¶7] **`value` is the SHAPE, and it is asserted at the level every row shares**.
 `none` takes no value; `int` takes digits and nothing
-else; every other shape takes a non-empty value, except `prose`, whose
+else; `optional-int` takes the same or no value; every other shape takes a non-empty value, except `prose`, whose
 empty form is legal. The precise grammar of a `token`, a `list` or a
 `qualified-line` belongs to the production that owns it and is stated
 where that production is — `lib "a path"` is a `token` row whose value

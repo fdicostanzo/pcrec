@@ -214,7 +214,7 @@ PCREC_RXT_SCHEMA(BLOCK, "encoding",       TOKEN, 0, NONE,  AT_MOST_ONE, "", FORM
 PCREC_RXT_SCHEMA(BLOCK, "engine",         TOKEN, 0, NONE,  AT_MOST_ONE, "", FORMAT, ALL_READERS, 1)
 PCREC_RXT_SCHEMA(BLOCK, "budget",         PAIR,  0, NONE,  ACCUMULATE,  "", FORMAT, PCREC,       1)
 PCREC_RXT_SCHEMA(BLOCK, "frames-buffer=", TOKEN, 0, NONE,  REPEAT,      "", FORMAT, PCREC,       1)
-PCREC_RXT_SCHEMA(BLOCK, "perr",           NONE,  0, NONE,  REPEAT,      "", FORMAT, PCREC,       1)
+PCREC_RXT_SCHEMA(BLOCK, "perr",           OPT_INT, 0, NONE, AT_MOST_ONE, "", FORMAT, PCREC,       1)
 PCREC_RXT_SCHEMA(BLOCK, "m",              CASE,  0, NONE,  REPEAT,      "", FORMAT, NONE,        1)
 PCREC_RXT_SCHEMA(BLOCK, "n",              CASE,  0, NONE,  REPEAT,      "", FORMAT, NONE,        1)
 PCREC_RXT_SCHEMA(BLOCK, "ms",             CASE,  0, NONE,  REPEAT,      "", FORMAT, NONE,        1)
