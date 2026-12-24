@@ -6296,10 +6296,14 @@ enum {
     CLP_NEXT = 0,   /* NEXT's candidate-start scan, where it runs on every call */
     CLP_OWN,        /* the walk's own search, for the byte `proves` names */
     CLP_SELF        /* the row asks for no pre-check, whatever its search looks
-                     * for: `empty` reads nothing, `rev-end` reads the text's
-                     * tail alone (a pre-check would read all of it), and
-                     * `cover` tests at most its window's width a position, and
-                     * a pre-check would search for the same window again */
+                     * for. `empty` reads nothing. `rev-end` reads back from
+                     * the text's end until its machine dies, mostly a short
+                     * tail, where a pre-check would read the whole text.
+                     * `cover` tests a window of fixed width at each position
+                     * its search stops on, so its cost a byte is bounded, and
+                     * a second search ahead of it is dear where matches are
+                     * dense. A text without the needed byte can still cost
+                     * the last two their whole walk (K249's open part) */
 };
 typedef struct CandLocate {
     void       (*emit[3])(Ctx *cx, const char *fn, PcrecEntry ent);
@@ -12252,7 +12256,7 @@ static const CandRow cand_rows[] = {
     { .c = { "dominated", 0, req_dominated_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "dominated", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 3, "dominated" } },
-      .desc = "the body asks for no pre-check (rev-end, which reads the text's tail alone; the cover window search; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search that runs on every call (the candidate-start scan where no call can run past it, the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
+      .desc = "the body asks for no pre-check (rev-end, which reads back from the text's end; the cover window search, whose test is one window of fixed width; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search that runs on every call (the candidate-start scan where no call can run past it, the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
       .u.admit = { REQ_ADMIT_DOMINATED } },
     { .c = { "lone-test", 0, req_lone_test_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "lone-test", .map = CM_PRESENCE,
