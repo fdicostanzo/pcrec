@@ -3977,34 +3977,34 @@ lp_fit "one name in two libraries of long paths" e_v5.rxt "u2.rxt:1: 'twice' dup
 ln -s loop.rxt "$LP/$lp_v/loop.rxt"; lp_entry "$lp_v/loop.rxt" > "$LP/e_v6.rxt"
 lp_fit "a library of a long path that cannot be read" e_v6.rxt 'e_v6.rxt:1: ' 'loop.rxt: cannot be read: '
 
-# --- NO REFUSAL MAY BE TRUNCATED, which is a CLASS check --------------
+# --- NO REFUSAL IS CUT AT AN ORDINARY SIZE, which is a CLASS check ------
 #
-# `pcrec_error.msg` is a FIXED 256 bytes and already holds a path and a
-# line number, so a refusal that spends its budget on prose loses its TAIL
-# — and §1.3 puts CONTRACT content (the definition name, the `lib` chain
-# searched) in exactly the place that is lost. MEASURED before this check
-# existed: the no-such-definition refusal was cut off at EVERY path length
-# tried, including a 20-byte one, so it never met its contract on any
-# input and the truncation hid that rather than announcing it.
-#
-# The instance was caught by a proxy needle; this is the CLASS, and it is
-# the check that would have found it directly. It bounds the whole message
-# (pcrec's own "pcrec: " prefix included) below the buffer, so a refusal
-# that grows past it fails HERE rather than silently shedding whatever it
-# was contractually required to say.
+# `pcrec_error.msg` holds 256 bytes. A message past that gives up the middle of
+# what it quotes, `...` in its place (shared/message_fit.h), and §1.3 puts
+# CONTRACT content there: the definition's name, the `lib` chain searched. So
+# the sentence itself must leave room for them. Each file is named without a
+# directory, so its message has one length wherever the suite runs. The control
+# is one of the four with a name no message can hold.
+w12_cut() {   # FILE: is its refusal cut?
+    local out
+    out="$(cd "$FIXRUN" && "$TIMEOUT_BIN" 60 "$PCREC" "$1" -o "$W12/trunc.c" 2>&1 >/dev/null)"
+    [ -n "$out" ] || return 0
+    case "$out" in *...*) return 0 ;; esac
+    [ "${#out}" -ge 262 ]
+}
 w12_trunc_bad=""
 for w12_fx in no_such_definition lib_missing lib_store config_pcrec_escape; do
-    w12_n=$("$TIMEOUT_BIN" 60 "$PCREC" "$FIXRUN/$w12_fx.rxt" \
-                -o "$W12/trunc.c" 2>&1 >/dev/null | wc -c)
-    [ "$w12_n" -lt 263 ] || \
-        w12_trunc_bad="$w12_trunc_bad  $w12_fx: $w12_n bytes (limit 263)"
+    if w12_cut "$w12_fx.rxt"; then w12_trunc_bad="$w12_trunc_bad $w12_fx"; fi
 done
-if [ -z "$w12_trunc_bad" ]; then
-    pass "W1.2: no resolution refusal reaches pcrec_error.msg's 256-byte buffer — the CONTRACT half of each message survives, since truncation eats the tail"
+w12_long="$(printf 'q%.0s' {1..240})"
+sed "s/extra_defs/$w12_long/" "$FIXRUN/lib_missing.rxt" > "$FIXRUN/lib_missing_long.rxt"
+if [ -n "$w12_trunc_bad" ]; then
+    fail "W1.2: a resolution refusal is CUT, so part of what §1.3 requires it to name may be gone:$w12_trunc_bad
+  Shorten the sentence; do not raise the buffer."
+elif ! w12_cut lib_missing_long.rxt; then
+    fail "W1.2: a refusal that quotes 240 bytes is not seen as cut: this check cannot fail"
 else
-    fail "W1.2: a resolution refusal is TRUNCATED, so whatever §1.3 requires it to name may be the part that was cut:$w12_trunc_bad
-  rxt_fail truncates the TAIL (keeping file:line), so contract content must
-  come BEFORE prose. Shorten the message; do not raise the buffer."
+    pass "W1.2: no resolution refusal is cut at an ordinary size, and one that quotes 240 bytes is seen as cut"
 fi
 
 # `--list-source` still ACCEPTS the file whose lib does not resolve. The

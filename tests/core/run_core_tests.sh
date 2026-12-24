@@ -98,10 +98,10 @@ fi
 OUTM="$WORKDIR/message_fit_check.out"
 "$TIMEOUT_BIN" 60 "$BINM" | tee "$OUTM"
 binm_rc="${PIPESTATUS[0]}"
-if [ "$binm_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTM")" -eq 14 ]; then
-    ok "message_fit_check: 14 sub-checks green"
+if [ "$binm_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTM")" -eq 17 ]; then
+    ok "message_fit_check: 17 sub-checks green"
 else
-    bad "message_fit_check: rc $binm_rc, $(grep -c '^PASS' "$OUTM") of 14 passed, $(grep -c '^FAIL' "$OUTM") failed — see above"
+    bad "message_fit_check: rc $binm_rc, $(grep -c '^PASS' "$OUTM") of 17 passed, $(grep -c '^FAIL' "$OUTM") failed — see above"
 fi
 
 # ---------------------------------------------------------------------------

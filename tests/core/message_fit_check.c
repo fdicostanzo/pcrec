@@ -42,6 +42,7 @@ static void row(const char *what, const char *want, const char *fmt, ...)
 
 static void rows(void)
 {
+    const char *volatile none = NULL;
     row("a message that fits is printf's", "a.c:12: 'x' -3 7f 4294967296 50% q",
         "%s:%zu: '%s' %d %02x %llu 50%% %c", "a.c", (size_t)12, "x", -3, 0x7fu, 4294967296ULL, 'q');
     row("39 bytes fit", AZ ": no such fil", "%s: no such fil", AZ);
@@ -58,7 +59,23 @@ static void rows(void)
     row("a quoted message loses its long words' middles", "abcd...rstuvwxyz: abcd...stuvwxyz: gone", "%s: " PCREC_MESSAGE_SAID "%s", AZ, AZ ": gone");
     row("a sentence too long for the buffer loses its end", "a sentence of more than the forty bytes",
         "a sentence of more than the forty bytes there are");
+    row("an argument keeps 16 bytes, and then the end goes", "abcd...rstuvwxyz abcd...rstuvwxyz abcd.", "%s %s %s", AZ, AZ, AZ);
+    row("a text that is not there", "x (null) y", "x %s y", none);
     row("... and no character is cut there", "a " E5 E5 E5 "\u00e9\u00e9\u00e9", "a " E5 E5 E5 E5);
+}
+
+/* What 40 bytes cannot show: a quoted message of 14 words longer than an
+ * argument's least keeps its last word: 13 pieces of text and 14 words are not too many parts. */
+static void many(void)
+{
+    static const char w[] = "aaaaaaaaaaaaaaaaaaaa";
+    char said[400], out[256];
+    size_t at = 0;
+    for (int i = 0; i < 14; i++) at += (size_t)sprintf(said + at, "%s ", w);
+    sprintf(said + at, "END");
+    pcrec_message_fit(out, sizeof out, PCREC_MESSAGE_SAID "%s", said);
+    say(strlen(out) == 14 * 18 + 3 && !strcmp(out + 14 * 18, "END"),
+        "a quoted message of 14 long words keeps its last word");
 }
 
 /* `n` characters of `unit` bytes each, no two neighbours alike. */
@@ -110,6 +127,7 @@ static void sweep(void)
 int main(void)
 {
     rows();
+    many();
     sweep();
     return fails != 0;
 }

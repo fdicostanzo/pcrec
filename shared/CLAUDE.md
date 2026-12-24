@@ -34,7 +34,8 @@ SHA-256 home).
   hand.
 - `message_fit.h` / `message_fit.c` — a message composed into a buffer of a
   fixed size: the quoted text gives way, never the sentence. Every writer of
-  `pcrec_error.msg` whose message quotes a path or a caller's value uses it
+  `pcrec_error.msg` whose message quotes a path or a caller's value uses it,
+  but for the kit's CPU-list refusals (`src/gen/memfn_targets.c`)
   (`src/core/compile.c`, `src/parse/ext.c`, `src/parse/rxt_source.c`,
   `src/core/ksrc.c` and others). Checked by `tests/core/message_fit_check.c`.
 - `ks_name.h` — the one name rule for an analysis (and every knowledge kind),

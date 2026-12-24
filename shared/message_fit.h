@@ -15,8 +15,13 @@
  *   3. its end, once every argument is at its least.
  * No UTF-8 character is cut in two.
  *
- * The formats are `printf`'s, without a field width on `%s`. Nothing here
- * allocates. A leaf (shared/CLAUDE.md). */
+ * The formats are `printf`'s, with these limits: no field width on `%s`; a
+ * written precision on `%s` is what the text KEEPS when the message is cut, not
+ * a limit on one that fits, so the text must end in a NUL; a number of at most
+ * 39 bytes; no negative precision as an argument; at most 48 parts (a format's
+ * runs of text and its arguments, a quoted message two for each long word), the
+ * rest is lost. One ADVICE mark at most; a SAID mark stands right before its
+ * `%s`. Nothing here allocates. A leaf (shared/CLAUDE.md). */
 #ifndef PCREC_SHARED_MESSAGE_FIT_H
 #define PCREC_SHARED_MESSAGE_FIT_H
 
