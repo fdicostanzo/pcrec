@@ -11,5 +11,5 @@ SAB_DESC='the analysis note is printed on every attempt of the compile'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4789."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        pcrec_find_resolve(&cx, attempt == 0);'
+SAB_BEFORE='        pcrec_find_resolve(&cx, attempt == 0 && !run->again);'
 SAB_AFTER='        pcrec_find_resolve(&cx, true);   /* SABOTAGE S4789 */'

@@ -1939,6 +1939,17 @@ static void broke_say(const PcrecEmitIn *in, PcrecBroke how)
     if (in && in->broke) *in->broke = how;
 }
 
+/* How one run of `compile_driver` ended, for the caller that may run it again.
+ * BROKEN is no verdict on the pattern (`FIT_L_BROKEN`); OVER_SIZE is a refusal
+ * for the size of what was emitted, the one kind a `--tune` cell can move,
+ * since no cell is read before emission. A cell that a machine limit depends
+ * on makes `FIT_L_OVERFLOW` such a refusal too. */
+typedef enum { RUN_REFUSED, RUN_OVER_SIZE, RUN_BROKEN } RunEnd;
+typedef struct {
+    bool   again;   /* in: the second run of one compile; its notes are not said twice */
+    RunEnd end;     /* out: read only where the run returned nonzero */
+} CompileRun;
+
 /* [DEC-FALLBACK] the arrival's LABEL SET (§1.1), from the flags the failed
  * attempt left in `cx`; `FIT_L_OTHER` when it set none. */
 static unsigned fit_labels(const Ctx *cx)
@@ -2738,14 +2749,19 @@ __attribute__((noreturn)) static void ir_refuse(Ctx *cx)
  * program is past the node limit (`pcrec_size_stop_nodes`), so what a limit
  * refuses is refused in memory the limit bounds. A stopped attempt has a
  * reason, a figure that is a lower bound, and its declared capacity; it never
- * has sizes, and nothing that ships is chosen by the ones it lacks. */
+ * has sizes, and nothing that ships is chosen by the ones it lacks.
+ *
+ * `run` says which run of the compile this is and is told how it ended
+ * (`compile_fitted`, below, is the one caller). */
 static int compile_driver(const char *pattern, const pcrec_options *opt,
                           pcrec_output *out, pcrec_error *err, char **ir_out,
                           const RxtDefs *defs, PcrecComposeFn compose,
                           PcrecFactsHook facts_hook, void *facts_ud,
-                          const PcrecEmitIn *emit_in, int *describe_ncap)
+                          const PcrecEmitIn *emit_in, int *describe_ncap,
+                          CompileRun *run)
 {
     broke_say(emit_in, PCREC_BROKE_NOT);
+    run->end = RUN_REFUSED;
     pcrec_options defo;
     pcrec_default_options(&defo);
     if (opt) defo = *opt;   /* local copy: keeps params setjmp-safe */
@@ -3255,7 +3271,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * cannot go through `pcrec_ctx_nomem` */
             const bool nomem = !cx.job;
             job_cleanup(&cx);
-            if (nomem) broke_say(emit_in, PCREC_BROKE_NOMEM);
+            if (nomem) { broke_say(emit_in, PCREC_BROKE_NOMEM); run->end = RUN_BROKEN; }
             if (err) snprintf(err->msg, sizeof(err->msg), "%s",
                               nomem ? NOMEM_TEXT : "invalid arguments");
             pcrec_dfa_memo_free(&dmemo);
@@ -3328,6 +3344,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * No stored state:
                  * `cx.failed_nomem` is per-arrival by construction (its own
                  * comment, internal.h). */
+                run->end = RUN_BROKEN;
                 FIT_TRACE(&cx, fit_rung_of(FIT_PROPAGATE)->name, 0, "fb-nomem");
                 broke_say(emit_in, labels & FIT_L_NOMEM ? PCREC_BROKE_NOMEM
                                                         : PCREC_BROKE_INTERNAL);
@@ -3455,6 +3472,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             case FIT_PROPAGATE:       /* taken at the top of this landing */
             case FIT_UNROLL_RESCUE:   /* chosen inside `size_term_choose`, never by an arrival */
             case FIT_REFUSE: {
+                /* Written before the late ladder below: a probe that follows
+                 * ends the run on this refusal, not on its own. */
+                run->end = labels & FIT_L_SIZE ? RUN_OVER_SIZE : RUN_REFUSED;
                 const bool own = cx.job && (cx.job->fit.chosen != ENGM_VM || cx.job->vm_nodes_fit) &&
                                  (cx.size_ref.code || cx.size_ref.source);
                 /* K207 NOTHING THAT KEEPS THE DEFAULT FACTOR FITS, and no
@@ -3684,9 +3704,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * never ask a query (design §4.3's "eager"), and after the encoding
          * gate, whose name the no-query note quotes. Per attempt because the
          * chain lives in this attempt's arena; its notes print on the
-         * first attempt only, since every attempt resolves the same
-         * inputs to the same chain. */
-        pcrec_find_resolve(&cx, attempt == 0);
+         * first attempt of the first run only, since every attempt resolves
+         * the same inputs to the same chain. */
+        pcrec_find_resolve(&cx, attempt == 0 && !run->again);
         /* [MEASURE-SET] M0 THE MEASUREMENT SET, resolved beside the analysis
          * and for the same reason (a bad `--measures` refuses before the
          * parse): the named set, else the build's default (the LATEST set,
@@ -4646,6 +4666,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
      * entry: a caller sees failure with no diagnostic at all, which is the
      * one outcome this driver is built never to produce. Name it instead. */
     broke_say(emit_in, PCREC_BROKE_INTERNAL);
+    run->end = RUN_BROKEN;
     if (err && err->msg[0] == 0)
         snprintf(err->msg, sizeof err->msg,
                  "internal error: compile attempts exhausted (%d) without a "
@@ -4656,13 +4677,66 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     return -1;
 }
 
-/* The public one-shot compile entry: forwards to compile_driver with no IR
+/* May a compile that ended as `run` says be run once more with the smallest
+ * `--tune` position's cells? Not at that position; not under
+ * `--size-cap=refuse`, which asks for the refusal instead of a slower artifact;
+ * not a compound's part, whose refusal is a decline its compound answers. */
+static bool tune_return_applies(const CompileRun *run, const pcrec_options *opt,
+                                const PcrecEmitIn *emit_in)
+{
+    return run->end == RUN_OVER_SIZE && opt->tune != PCREC_TUNE_MIN_SIZE &&
+           !pcrec_flags_has(opt->flags, PCREC_SIZE_CAP_REFUSE) &&
+           !(emit_in && emit_in->part_role);
+}
+
+/* Compiles a pattern at the caller's `--tune` position and, where that is
+ * refused for its size, once more at `min-size`: a position chooses among
+ * artifacts and never decides which patterns compile (docs/spec/tuning.md
+ * §5.5). The second run is a whole compile from the caller's own request with
+ * only the position replaced, never a rung of the first run's ladder, so no
+ * state of the first reaches it, every cell of the dial is asked at once, and
+ * its artifact is byte for byte `--tune=min-size`'s. Every other option stays
+ * the caller's. If it is refused too, the FIRST refusal is the answer: it
+ * speaks of the position that was asked for. A second run that BROKE reports
+ * its own failure, since it gave no verdict. */
+static int compile_fitted(const char *pattern, const pcrec_options *opt,
+                          pcrec_output *out, pcrec_error *err, char **ir_out,
+                          const RxtDefs *defs, PcrecComposeFn compose,
+                          PcrecFactsHook facts_hook, void *facts_ud,
+                          const PcrecEmitIn *emit_in, int *describe_ncap)
+{
+    CompileRun run = { false, RUN_REFUSED };
+    int rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
+                            facts_hook, facts_ud, emit_in, describe_ncap, &run);
+    pcrec_options small;
+    pcrec_default_options(&small);
+    if (opt) small = *opt;
+    if (rc == 0 || !tune_return_applies(&run, &small, emit_in)) return rc;
+
+    const char *asked = pcrec_tune_token(small.tune);
+    small.tune = PCREC_TUNE_MIN_SIZE;
+    pcrec_error first;
+    if (err) first = *err;
+    run.again = true;
+    rc = compile_driver(pattern, &small, out, err, ir_out, defs, compose,
+                        facts_hook, facts_ud, emit_in, describe_ncap, &run);
+    if (rc == 0)
+        fprintf(stderr,
+                "pcrec: note: the artifact is over a size limit at --tune=%s; "
+                "built at --tune=%s instead, which fits.\n",
+                asked, pcrec_tune_token(small.tune));
+    else if (err && run.end != RUN_BROKEN)
+        *err = first;
+    return rc;
+}
+
+/* The public one-shot compile entry: forwards to compile_fitted with no IR
  * capture, no RxtDefs and no composer -- the plain single-pattern path every
  * other entry point in this file builds on. */
 int pcrec_compile(const char *pattern, const pcrec_options *opt,
                   pcrec_output *out, pcrec_error *err)
 {
-    return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
+    return compile_fitted(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
                           NULL, NULL);
 }
 
@@ -4678,7 +4752,7 @@ int pcrec_harness_compile(const char *pattern, const pcrec_options *opt,
                           pcrec_error *err)
 {
     const PcrecEmitIn in = { .bound = PCREC_PB_UNSTATED, .harness = hopt };
-    return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
+    return compile_fitted(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
                           hopt ? &in : NULL, NULL);
 }
 
@@ -4692,7 +4766,7 @@ int pcrec_compile_in(const char *pattern, const pcrec_options *opt,
                      const PcrecEmitIn *in, pcrec_output *out,
                      pcrec_error *err)
 {
-    return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
+    return compile_fitted(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
                           in, NULL);
 }
 
@@ -4714,7 +4788,7 @@ int pcrec_compile_driver(const char *pattern, const pcrec_options *opt,
                          PcrecFactsHook facts_hook, void *facts_ud,
                          const PcrecEmitIn *emit_in)
 {
-    return compile_driver(pattern, opt, out, err, ir_out, defs, compose,
+    return compile_fitted(pattern, opt, out, err, ir_out, defs, compose,
                           facts_hook, facts_ud, emit_in, NULL);
 }
 
@@ -4739,7 +4813,7 @@ char *pcrec_emit_ir(const char *pattern, const pcrec_options *opt,
      * it compiles is thrown away, so it needs no grant from the caller. */
     defo.allow_code = pcrec_code_describe_grant();
 
-    if (compile_driver(pattern, &defo, &out, err, &text, NULL,
+    if (compile_fitted(pattern, &defo, &out, err, &text, NULL,
                              NULL, NULL, NULL, in, NULL) != 0) {
         free(text);
         return NULL;
@@ -4777,7 +4851,7 @@ int pcrec_count_groups(const char *pattern, const char *features,
     defo.features = features;
     defo.allow_code = pcrec_code_describe_grant();
     int n = -1;
-    if (compile_driver(pattern, &defo, NULL, err, NULL, NULL, NULL, NULL,
+    if (compile_fitted(pattern, &defo, NULL, err, NULL, NULL, NULL, NULL,
                        NULL, NULL, &n) != 0)
         return -1;
     return n;
