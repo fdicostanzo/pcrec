@@ -10715,3 +10715,13 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **D229 addendum 1 (`jump-rule`, Frank, 2026-12-24).** As worded above, the exception for a pattern that skips by a fixed text covered 20 of the 54 patterns; one of them needs it. He asked "what's the rule to decide this?", and was asked: "is it all right for all 20 patterns to move to the new search if the limit on the backward read proves correct, and otherwise to keep today's search only for the patterns that first rule picks out?" His words: > jump-rule: yes
   RULING, in this order: (1) if the backward read can be limited to the place the jump gave, no pattern is an exception; (2) else today's search is kept only where the backward read can go past the fixed text and carry on without limit, a fact read from the pattern's machine, never a list. It replaces the exception in the RULING above.
   He was told that both are reasoned on paper only. The design lane (caretdesign) tests (1) first.
+
+## D230 — `borrow a tree`: a command makes the source copies our tests need and removes each when its test ends (Frank, 2026-12-24, session 163)
+
+- **What he asked for.** > Also, process wise, can we have our usage remove their own tmp files as they are finished with them so not as much needs to be cleaned up?
+- **The question he answered.** "Shall I build that command, which deletes its own source copies as soon as each test ends, and make it the rule for all our agents?"
+- **His words.** > borrow a tree: yes
+- **RULING.** (1) A command makes a copy of the source at a commit, runs the test in it, and removes the copy when the test ends. (2) It removes only a copy it made itself in that same run, through `scripts/saferemove.py`'s checked list, one file at a time; anything unexpected keeps the copy and says so (D226, D216). (3) A copy is kept only when asked for by name. (4) It is the rule for all our agents, with a check at delivery that lists copies left behind.
+- **Why.** Measured the same day: of the ten largest scratch folders (61 GB) 56 GB, 91 %, was 169 built copies of the source tree.
+- **To be measured, not ruled:** smaller copies that share unchanged build files.
+- **Beside it.** `scripts/scratchprune` (D226) stays as the net under it, unchanged.
