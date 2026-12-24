@@ -111,7 +111,7 @@ def generated(seed, count):
 
 if sys.argv[4].isdigit(): pats = generated(int(sys.argv[4]), int(sys.argv[5]))
 else: pats = [(l.split("\t")[0], json.loads(l.split("\t")[1])) for l in open(sys.argv[4]) if not l.startswith(("#", "enc\t"))]
-with cf.ThreadPoolExecutor(3) as ex: R = list(ex.map(one, enumerate(pats)))
+with cf.ThreadPoolExecutor(int(os.environ.get("PROCS", 3))) as ex: R = list(ex.map(one, enumerate(pats)))
 bad = [r for r in R if r[1]]
 print("%d patterns, %d calls, %d with a match, %d patterns without one; %d bad" % (
     len(R), sum(r[2] for r in R), sum(r[3] for r in R), sum(not r[3] for r in R), len(bad)))
