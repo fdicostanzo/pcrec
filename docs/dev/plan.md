@@ -2172,6 +2172,20 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-22): not designed, not counted. SPAN makes 6 of 8 JSON lookbehinds slower (x47 at worst): the default table rates `"` rare, and it is 12.8% of the JSON file measured
   next: after SPAN lands: a source by D215's rules, counts, then the eight JSON lookbehinds with and without it
   refs: src/findings/log.rxt and weblog.rxt (the two built-in tables today); [UTF8-LANG-TABLES]; docs/dev/lanes/looklocdes5_evidence/results5.txt; JSON structure mixed with a language's letters is the per-kind `include` question
+- [COMPILE-HINTS] STATE:not-started — advice from the compiler about options that may suit a pattern, off unless asked for
+  filed: 2026-12-23 owner, unscheduled: "Compiler hints should be a switched service if it's provided. Save an item."
+  status (2026-12-23): an idea, not designed. RULED: if hints exist, a switch turns them on; a plain compile says nothing new
+  next: the owner's word
+  refs: D229 (its question: how does a user learn that an off switch would help?); [ENG-ABS-CARET] (first customer); [TUNE-DRIVER]; docs/guide/tuning-and-limits.md
+  First example: a pattern with `^` on some branches takes the one-pass search; a hint names the switch that keeps the other search, and when to try it (most of the text inside matches, or many short ones).
+  To settle in a design: where a hint is declared (beside the selection row it speaks of, so that no hint outlives its row), and what it may claim: that a choice exists, never which is faster without a sample.
+- [TUNE-DRIVER] STATE:not-started — a script that drives the compiler to find the best options for a pattern and a sample text
+  filed: 2026-12-23 owner, unscheduled: "perhaps a script could be written that drives compiling. It uses various heuristics and trial and error to find best options."
+  status (2026-12-23): an idea, not designed. Nothing in the compiler changes: the script compiles with several option sets, runs each on the user's sample, and prints the command line that won
+  next: the owner's word
+  refs: [ENG-PGO] (the same question answered inside the compiler, from a profile); [COMPILE-HINTS]; D229; `pcrec-analyze`; `--list-axes` (the options to try)
+  To settle in a design: which options are tried first (the pattern's own stamps say which can matter); instruction counts or times, and how a small difference is told from noise; a limit on the time spent; every candidate must give the same matches on the sample, or the run stops and reports it.
+  Its wins on real patterns would show which choices the compiler makes badly by itself.
 - [ANALYSIS-SPAN] STATE:not-started — an analysis that holds for one part of a pattern: pattern syntax plus an option flag
   filed: 2026-12-22 owner, unscheduled: "I may have mentioned this. A pattern syntax and option flag that allows an analysis that is true for a span. (Illustrative:)  (?&persian)blah"
   status (2026-12-22): an idea, not designed; no earlier record found. The spelling is illustrative: PCRE2 already reads `(?&name)` as a call to the group of that name
@@ -2711,11 +2725,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: by cost; the depths form replaces the kept/fresh pair, so it is also the simpler code
   refs: docs/dev/reviews/2026-12-22-r282-quadwalk-code.md; [COVER-WALK-QUAD]
 
-- [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
-  filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
-  status (2026-12-02): filed; today only `vlb2_gen.py` (outside `make test`) checks the shape and offset the d27 refusal cells promise in their `# tag` lines; the 7 DISPUTED cells of r146 are what that hid
-  next: design a `perr` form that pins the offset (and, where promised, a sentence substring), spec it in rxt_format.md §1.5¶6, then promote the vlb2_refuse.rxt tags
-  refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; docs/dev/lanes/vlbbuild_report.md (author finding 1); tests/lookaround/d27/vlb2_gen.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
 - [VLB-WIDTH-EDGES] STATE:not-started — one `pcrec_width_edges` step for the width path's edges, spelled three times today
   filed: 2026-12-02 manager (review r146 STRUCTURE-9, ruled PLAN)
   status (2026-12-02): filed; `cg_wedges` (by the READS column), `lj_walk` and `lj_dupname` (by kind) agree because only A_BREF and A_CALL carry REFS/TARGET; the saturation shortcut's D1 rests on that agreement
@@ -2729,7 +2738,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [VLB-REFUSE-WHY] STATE:not-started — vlb_accept.py compares each `refuse:WHY` label with pcrec's sentence
   filed: 2026-12-02 manager (review r146 PINS-3, ruled PLAN, small)
   status (2026-12-02): filed; 74 of the 107 refusal cells pin only "exits 1"; all 57 sentences measured are right today; about 10 lines (a WHY -> sentence-substring table)
-  next: when the next lookbehind refusal row is added or re-ordered, or with [VLB-PERR-PIN]
+  next: when the next lookbehind refusal row is added or re-ordered
   refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; tests/lookaround/vlb_accept.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
 - [LANDWALK-CARD] STATE:not-started — the walk's measurement card in time units (lwhit, lwcall), and its wlen sweep
   filed: 2026-10-29 lane p1dsg2

@@ -6947,6 +6947,14 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   status (2026-12-23): DONE, landed with KEEP (b3a7800cf): the D-hors floor over pcrec's sites is 2768, from the full census (tests/memfn/row_floors.tsv); its g2 column, the kit's own tests, stays PLACEHOLDER as for every `fd` row
   next: none
   refs: docs/dev/reviews/2026-11-05-r2-memfn-sp1e.md (F10)
+
+## Completed 2026-12-23 (lane lbtrim; row verbatim, a `completed` line and a DONE status line added)
+
+- [VLB-PERR-PIN] STATE:completed — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
+  filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
+  completed: 2026-12-23
+  status (2026-12-23): DONE: `perr <offset>` (rxt_format.md §1.5¶6), offset only, no sentence (D26); 88 of the 95 vlb2_refuse.rxt blocks pin pcrec's own offset (the 7 latent ones are bare); spelling accepted by main
+  refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; docs/dev/lanes/vlbbuild_report.md (author finding 1); tests/lookaround/d27/vlb2_gen.py; [VLOOKBEHIND] (closed parent, plan_completed.md)
 - [K50-DD12AI-MANIFEST] STATE:completed — DD12a(i) hot-loop shape identity: re-harvest the K50 manifest at full population
   filed: 2026-09-25 lane varfollow
   status (2026-12-23): DONE (lanes k50harvest, k50fix; review r319): no manifest is harvested any more. The check knows the rules by which the two encodings may differ, runs over the whole corpus in every `make test-codegen` (about 50 s at 3 workers) and has 18 sabotage rows. Not compared, and named in its PASS line: 607 `dominated` patterns and the 34 compounds, whose own suite does not see such a decision either (k50fix_report.md, F14)
