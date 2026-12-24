@@ -687,6 +687,10 @@
 #     scripts/tests/trace_diff.py.test (pure python). Its own arm because both
 #     are facts about the sweep TOOLING, which no compiler suite reads: a row
 #     here scores `corpus:0fail` by design. Registered before its rows.
+#   precommit — runs scripts/tests/pre_commit_gates.test: commits through the
+#     sabotaged tree's own pre-commit hook in a throwaway repository (K241).
+#     Its own arm because no compiler suite runs a hook. Registered before
+#     S5330-S5333.
 #   candoracle — added 2026-10-07 ([START-TABLE] C2, lane stc2); runs
 #     tests/codegen/run_cand_oracle.sh: builds the sabotaged tree's sources
 #     with -DPCREC_CAND_TRACE into the row's work dir (twice until C5, old
@@ -4242,6 +4246,13 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/candoracle.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/candoracle.log" | grep -oE '[0-9]+')"
                 score_arm "$work/candoracle.log" "$f" "candoracle:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            precommit)
+                TMPDIR="$work" "${ARMT[@]}" bash "$tree/scripts/tests/pre_commit_gates.test" \
+                    > "$work/precommit.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/precommit.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/precommit.log" | grep -oE '[0-9]+')"
+                score_arm "$work/precommit.log" "$f" "precommit:${f:-ERR}fail/${p:-?}pass"
                 ;;
             emitsweep)
                 # [START-TABLE] C0 — see the vocabulary entry above. Both

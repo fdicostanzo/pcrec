@@ -187,11 +187,13 @@ CLASS: a scan that JUMPS to its next start (here from newline to newline, NEXT r
 
 **Fixed (lane charstart).** `emit_attempt` asks the character-start test after every act that moves `start`, the step and the jump alike; it stood ahead of the jump. No other row had it (the list of acts and the test each relies on: docs/dev/lanes/charstart_report.md). Check: `make test-startbnd` section 7 (tests/utf8/start_moves.py), one witness per row; a new row that `--list-axes` lists is red without one. This bug's row and K245's are not listed and stand in the check's hand list (r335 CS-1). Rows: tests/utf8/k73_startskip.rxt. Sabotage S5294.
 
-## K241 — OPEN (found by main, 2026-12-23; no plan row: a bug, D203) — a commit check has never run: `scripts/check_docs_subdir.sh` is not executable, and the hook reads that as "missing"
+## K241 — FIXED (found by main, 2026-12-23; no plan row: a bug, D203) — a commit check has never run: `scripts/check_docs_subdir.sh` is not executable, and the hook reads that as "missing"
 
 D205 (new documents go into a family subdirectory). The script was committed with mode 644 on 2026-12-06; `scripts/hooks/pre-commit` asks `[ ! -x ... ]`, prints "is missing in this tree; D205 check skipped" and lets the commit through. Its own self-test runs it through `bash`, so it stayed green.
 CLASS: a gate whose "cannot run" is a pass, and a self-test that does not go through the hook. Look at every other skip in the hooks for the same shape.
 **Fix shape (class level):** the hook runs the script with `bash`, asks only whether the file exists, and a file that exists but cannot run REFUSES; one test commits through the real hook. Before it is switched on: move or list the documents that slipped past, and give the architecture notes' ruled home (`docs/design/<topic>_arch.md`) a family directory or an allowed form, else every note is refused.
+**FIXED** on lane/smallchecks. The hook runs its three shell checks with `bash` and skips one only when the file does not exist (7 skip sites in pre-commit, 3 had this shape; pre-push-light's 2 skip a missing file without a word, but a present one that cannot run still fails it). `docs/design/<topic>_arch.md`, and `<topic>_design.md` beside it, are admitted forms. Test: scripts/tests/pre_commit_gates.test; rows S5330-S5333. Takes effect after `make hooks HOOKS=pre-commit`.
+Added while the check was off and left where they are (additions only are judged): `docs/design/checkers_d27_extract.md`, `docs/design/search_reread.md`, `docs/dev/u3_fallback_compile_measurement.md`.
 
 ## K240 — OPEN (found by review r324 F8, 2026-12-23; no plan row: a bug, D203) — a path in a compile message is rewritten when it holds the prefix placeholder
 

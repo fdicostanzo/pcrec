@@ -38,7 +38,7 @@ report (`.DELETE_ON_ERROR`) — a red run must not leave a green artifact.
   verified to go red against a deliberately sabotaged copy of the script
   before landing — a test that cannot fail is not a test.
 
-- **tmpdir.sh.test** — tmpdir.sh root + prune cases.
+- **pre_commit_gates.test** — real-hook commits (K241).
 - **design_move.test** — design_move, scratch repo (102 checks). Refusal drills + `design_move_adequacy.py` (mutation drill, opt-in): NOTES.md.
 - **regen_pins.py.test** — K191: a d3 re-pin keeps, and marks, a hand note in d3_floor.tsv.
 - **branchprune.test** — branchprune's 59 checks; see NOTES.md here.

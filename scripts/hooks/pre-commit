@@ -10,6 +10,10 @@
 # and running `make`/`make test` must never trip a hook the stranger didn't ask
 # for. Unlike pre-push it never runs `make test`.
 #
+# A check is skipped, loudly, ONLY when its file does not exist. A file that
+# exists is run through its interpreter (it needs no execute bit), and one that
+# cannot run refuses the commit.
+#
 # It runs the linter ONLY when docs/dev/plan.md, docs/dev/plan_completed.md or
 # something under docs/design/plan_row_bodies/ is staged, and it lints the
 # STAGED content (`git show :path`, via scripts/plan_lint.sh --staged), never
@@ -51,9 +55,9 @@ staged="$(git diff --cached --name-only --diff-filter=ACMR)"
 rc=0
 
 if printf '%s\n' "$staged" | grep -qE '^(docs/dev/plan\.md|docs/dev/plan_completed\.md|docs/design/plan_row_bodies/)'; then
-    if [ ! -x scripts/plan_lint.sh ]; then
+    if [ ! -e scripts/plan_lint.sh ]; then
         echo "pre-commit: scripts/plan_lint.sh is missing in this tree; plan lint skipped" >&2
-    elif ! scripts/plan_lint.sh --staged; then
+    elif ! bash scripts/plan_lint.sh --staged; then
         echo "pre-commit: the staged plan files violate the plan.md row format — commit blocked." >&2
         echo "pre-commit: fix the lines above (the format is defined in docs/dev/plan.md's Policy)," >&2
         echo "pre-commit:   or bypass once with 'git commit --no-verify' (a deliberate choice)." >&2
@@ -79,9 +83,9 @@ fi
 # (3) CLAUDE.md size: orientation guides, not history (12 KB; root 20 KB; the
 # table is in scripts/check_claudemd_size.sh). Judges the STAGED content.
 if printf '%s\n' "$staged" | grep -qE '(^|/)CLAUDE\.md$'; then
-    if [ ! -x scripts/check_claudemd_size.sh ]; then
+    if [ ! -e scripts/check_claudemd_size.sh ]; then
         echo "pre-commit: scripts/check_claudemd_size.sh is missing in this tree; size check skipped" >&2
-    elif ! scripts/check_claudemd_size.sh --staged; then
+    elif ! bash scripts/check_claudemd_size.sh --staged; then
         echo "pre-commit: a staged CLAUDE.md is over its size limit — commit blocked (or bypass once with 'git commit --no-verify')." >&2
         rc=1
     fi
@@ -133,9 +137,9 @@ fi
 # escape live in scripts/check_docs_subdir.sh). Judges the staged name-status.
 if git diff --cached --name-only --diff-filter=ACR | grep -qE '^docs/(design|dev)/[^/]+$' || \
    git diff --cached --name-status -M --diff-filter=R | grep -qE '\tdocs/(design|dev)/[^/]+$'; then
-    if [ ! -x scripts/check_docs_subdir.sh ]; then
+    if [ ! -e scripts/check_docs_subdir.sh ]; then
         echo "pre-commit: scripts/check_docs_subdir.sh is missing in this tree; D205 check skipped" >&2
-    elif ! scripts/check_docs_subdir.sh --staged; then
+    elif ! bash scripts/check_docs_subdir.sh --staged; then
         echo "pre-commit: a new top-level docs/design or docs/dev file — commit blocked (D205; the escape is named above)." >&2
         rc=1
     fi
