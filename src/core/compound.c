@@ -67,7 +67,7 @@ static int part_compile(const char *pattern, const pcrec_options *parent,
                         const PcrecHarnessOptions *harness,
                         PcrecXSet xdeny,
                         const RxtDefs *defs, PcrecComposeFn compose,
-                        pcrec_output *out, pcrec_error *err)
+                        PcrecBroke *broke, pcrec_output *out, pcrec_error *err)
 {
     pcrec_options o;
     pcrec_default_options(&o);
@@ -81,7 +81,7 @@ static int part_compile(const char *pattern, const pcrec_options *parent,
                              .bound = part->bound, .derive = part->derive->fn,
                              .derive_report = report, .unrendered = unrendered,
                              .facts = facts, .harness = harness, .meas = meas,
-                             .xdeny = xdeny };
+                             .xdeny = xdeny, .broke = broke };
     return pcrec_compile_driver(pattern, &o, out, err, NULL, defs, compose, NULL,
                                 NULL, &in);
 }
@@ -123,7 +123,7 @@ int pcrec_compile_part(const char *pattern, const pcrec_options *parent,
     }
     const PcrecXSet none = { 0 };
     return part_compile(pattern, parent, part, report, NULL, false,
-                        PCREC_ENTRY_COMP_A, NULL, NULL, none, NULL, NULL, out, err);
+                        PCREC_ENTRY_COMP_A, NULL, NULL, none, NULL, NULL, NULL, out, err);
 }
 
 /* ---- [COMPOUND] B4: THE ROW TABLE, THE PLACEMENT TABLE AND THE WALK -------
@@ -138,8 +138,8 @@ int pcrec_compile_part(const char *pattern, const pcrec_options *parent,
  * machines built and nothing emitted, so a conjunct reads the plain
  * compile's selections (`pcrec_cand_plain_selection`); a row that admits
  * becomes the attempt's SHELL, which the DFA emitter writes in place of the
- * plain artifact. Nothing here refuses the compile: a failing conjunct, a
- * part that refuses, ends the row. */
+ * plain artifact. No answer refuses the compile: a failing conjunct, a part
+ * that refuses, ends the row. A part that broke (`PcrecBroke`) gave none. */
 
 /* split's parts: both DFA, guards-off and check-clear (the controller owns
  * P's one prologue, §A.6), each the parent's groups by identity. The
@@ -173,7 +173,7 @@ struct CompWalk {
 };
 
 /* Part `i` of the walk's row, compiled on its first ask: 0, or -1 (the part
- * refused). Its parent options are P's own (the placeholder prefix: the text
+ * refused the pattern; one that BROKE refuses this compile, K228). Its parent options are P's own (the placeholder prefix: the text
  * is spliced unrendered, so K79 holds across the compound), and so is its
  * measurement set: this attempt's resolved one, never resolved again. Its
  * two heap results, its text (the part compile's output) and its facts'
@@ -198,6 +198,7 @@ static int walk_part(CompWalk *w, int i)
         void **forms = pcrec_arena_hold(&w->cx->arena);
         void **text = pcrec_arena_hold(&w->cx->arena);
         w->facts[i].hold = forms;
+        PcrecBroke broke;
         pcrec_ctx_lend(w->cx);
         w->rc[i] = part_compile(w->cx->pat, w->cx->opt, &w->row->parts[i],
                                 &w->rep[i], &w->facts[i], true,
@@ -220,13 +221,20 @@ static int walk_part(CompWalk *w, int i)
                                  * with: the target's own text calls `(?&d)`
                                  * and cannot resolve it without them */
                                 w->cx->defs, w->cx->compose,
-                                &w->out[i],
+                                &broke, &w->out[i],
                                 &w->err[i]);
         unsigned uses = pcrec_ctx_unlend(w->cx);
         if (w->rc[i] == 0) *text = w->out[i].c_src;
         if (uses)
             pcrec_ctx_fail(w->cx, 0, "internal error: a part compile used the "
                            "enclosing compile's error channel %u time(s) [K163]", uses);
+        /* K228 a part that broke is no answer to a conjunct, so it is this
+         * compile's failure too; `forms` and `text` hold all it left. */
+        switch (broke) {
+        case PCREC_BROKE_NOT:      break;
+        case PCREC_BROKE_NOMEM:    pcrec_ctx_nomem(w->cx);
+        case PCREC_BROKE_INTERNAL: pcrec_ctx_fail(w->cx, w->err[i].pos, "%s", w->err[i].msg);
+        }
     }
     return w->rc[i];
 }

@@ -75,6 +75,7 @@ tests/compound/run_part_analysis.sh	NO-C-RUN	no compiler invocation: reads files
 tests/compound/run_part_measures.sh	NO-C-RUN	no compiler invocation: reads files, emitted text or CLI output
 tests/compound/run_shell_checks.sh	DEFER-PLAIN	compiles with plain $CC, no $GENCFLAGS (compiler axis only if wired)
 tests/core/run_alloc_tests.sh	DEFER-PLAIN	compiles with plain $CC, no $GENCFLAGS (compiler axis only if wired)
+tests/core/run_cli_alloc.sh	DEFER-PLAIN	compiles with plain $CC, no $GENCFLAGS (compiler axis only if wired)
 tests/counterk/run_counterk_tests.sh	DEFER-PLAIN	compiles with plain $CC, no $GENCFLAGS (compiler axis only if wired)
 tests/counterk/run_counterkdiff.sh	TODO-WIRE	takes $GENCFLAGS but is absent from the manifest
 tests/definitions/run_definitions_tests.sh	TODO-WIRE	takes $GENCFLAGS but is absent from the manifest

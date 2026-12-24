@@ -4847,6 +4847,8 @@ never edited afterwards.
 - `vmreachfix_report.md` — review r310 of K219 fixed: the order the call graph is asked in (a largest callee last), the inlined calls' blocks walk only what they reach, ten counted shapes (S5171-S5180; S5130 deleted).
 - `oldcrash_report.md` — K99, K184, K180: a listing out of memory returns NULL, a kept iterator compiles and answers, `--emit-ir` follows the shipped engine; two new bugs described (S5156-S5160).
 - `oldcrashfix_report.md` — the fixes of review r312 on K99/K184/K180: K227 closed at the parse entry, three failure carriers and the command line under the injector, the entry-answer check reads every group (S5191-S5194).
+- `oom2_report.md` — K226 and K228: a landing for an arena no compile owns, a compound part that broke refuses the compile, every function of lib/pcrec.h driven through failing allocations (S5211-S5220).
+- `oom2fix_report.md` — review r318's fixes: one probe for every file call that can fail for want of memory, a swallowed failure is a red, the command line under the injector in the `resource` arm (S5253-S5255, S5261-S5263).
 - `widearch_report.md` — the architecture note for [WIDE-CLASS-STEP], D227 (docs/design/wide_class_arch.md): the machine form as a declared table, one key as the way back.
 - `widearch2_report.md` — rev 2 of that note after review r325: the condition on the preferred row, the form table asked in the driver, one line per finding W1-W30.
 - `reread_report.md` — study of searches that read the same text again (K195, K199, K201, K202): census, PCRE2 growth, a hand-made scan memory on emitted C; note `docs/design/search_reread.md`, scripts `reread_evidence/`.

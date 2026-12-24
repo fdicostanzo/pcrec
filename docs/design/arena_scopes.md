@@ -189,6 +189,8 @@ Rules; each has its check in "Discipline and checks".
   measured at +29% peak for 4,000 `\p{L}` and refused under R-3 (the upropfix report), so that form stays closed. The
   scope opens on the attempt arena (`&cx->arena`, never a child: L5), is closed on the function's one return path, and
   its ARENA entry is the child arena `pcrec_ucd_find` allocates into.
+  A second client since K226: `reach_search` (src/parse/rxt_source.c), whose three tables answer with the trust graph's
+  own edges, never with a table.
 - L5 No scope opens on a child arena (an ARENA entry). REASON, corrected (B25): rev 1's "keeps the release order a single
   list" is false, because an ARENA entry's release is `pcrec_arena_free`, which already walks the child's own
   registry. The true reason is D77: no client needs a scope inside a child, and the check is one line. TRIGGER to
