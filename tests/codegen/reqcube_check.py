@@ -319,7 +319,7 @@ for tag, pat, flags in WIT:
         bad(f"'{pat}' {' '.join(flags)}: refused")
         continue
     path, text = got
-    st = dict(re.findall(r'^#define RX_(REQ_\w+|DFA_PREFILTER) "(.*)"$', text, re.M))
+    st = dict(re.findall(r'^#define RX_(REQ_\w+|DFA_PREFILTER|DFA_SCAN) "(.*)"$', text, re.M))
     whole = parse_run(fx.get("req_whole_run"))   # the `req_run` row retired (F5)
     rset = set() if fx.get("req_set") in ("none", None) else {int(x) for x in fx["req_set"].split(",")}
     lbl = f"'{pat}'" + (" " + " ".join(flags) if flags else "")
@@ -346,7 +346,14 @@ for tag, pat, flags in WIT:
     # FACTS listing (the engine and VM_PREFILTER decisions), never from the
     # text checked.
     whole_route = bool(whole and fx.get("RX_ENGINE") == "vm" and fx.get("RX_VM_PREFILTER") == "none")
-    if whole and why == "emitted":
+    if whole and why == "emitted" and st.get("DFA_SCAN") == "landmark-walk":
+        # the walk tests one needed byte, never the run (tuning.md §2.54¶1)
+        t = re.search(r"if \(lmwalk_read > lmwalk_pays\) \{.*?!memchr\(subject \+ search_from, (\d+),", text, re.S)
+        if block(text, "rx_reqrun") is not None or srun is None or srun[2] is not None or not t or int(t.group(1)) not in rset:
+            bad(f"{lbl}: a landmark walk's pre-check is not one memchr for a req_set member (run {st.get('REQ_RUN')})")
+        else:
+            ok(f"{lbl}: the landmark walk tests byte {t.group(1)}, no run block and no @")
+    elif whole and why == "emitted":
         b0 = block(text, "rx_reqrun")
         if block(text, "rx_reqrun_whole") is not None:
             bad(f"{lbl}: a second run part (rx_reqrun_whole) is still emitted (K38-2: one run part)")

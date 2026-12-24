@@ -1,0 +1,12 @@
+(?i)sel(?:ab)*ect    utf8 'select'                    2666 matches,   212 a match first 1.10 now 1.00
+(?i)sel(?:ab)*ect    utf8 'the select of a row '       800 matches,   366 a match first 1.65 now 1.00
+[0-9]*aa[bc]         byte 'aab'                       5333 matches,   214 a match first 1.05 now 1.05
+[0-9]*aa[bc]         byte 'the quick aab of a row '    695 matches,   439 a match first 1.47 now 1.04
+(?<=q)@(?:a|b)*z     byte 'q@z'                       5333 matches,   212 a match first 1.08 now 1.05
+[a-z]+@x             byte 'see bob@x now '            1142 matches,   275 a match first 1.05 now 1.04
+[a-z]+@x             byte 'a@x'                       5333 matches,   213 a match first 1.04 now 1.04
+[a-z]+@x             byte 'see bob@y or bob@x now '    695 matches,   463 a match first 1.28 now 1.05
+\b[a-z]+@x\b         utf8 'a@x '                      4000 matches,   194 a match first 1.04 now 1.06
+\b[a-z]+@x\b         utf8 'see bob@x now '            1142 matches,   242 a match first 1.05 now 1.06
+(?<=x)q[^;]*;        byte 'xq;'                       5333 matches,   211 a match first 1.02 now 1.02
+(?<=x)q[^;]*;        byte 'the xq; of a row '          941 matches,   211 a match first 1.02 now 1.02
