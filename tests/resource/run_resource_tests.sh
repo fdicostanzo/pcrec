@@ -1859,10 +1859,10 @@ for i in range(n):
     cards.append("kit\tq%d\t1\tform\tratio\tx\t-\t5\t5\tr\t30000\t-\t-" % i)
     rows.append("kit.q%d.WALK\tratio\t1\t1\t1\t25\tmeasured\t-\t-\t-\t-\tr" % i)
     rows.append("kit.g.f%d\tratio\t1\t1\t1\t25\tderived\tinterp-log2\tc%07d\t-\t-\tr" % (i, n - 1))
-head = dict(format="1", id="fx", rev="1", isa="x86-64", tier="scratch", composite="0", members="",
+head = dict(format="1", id="fx", rev="1", isa="fx", tier="scratch", composite="0", members="",
             unit_key="kit.beta.WALK", method="m", run="r", box="b", compiler="c", libc="",
             code_commit="1", counters="x", partial="0", rows=str(len(rows)), values_digest="0" * 16)
-head["class"] = "x86_64/x"
+head["class"] = "fx/x"
 text = "#section header\n#key\tvalue\n" + "".join("%s\t%s\n" % kv for kv in head.items())
 text += "#section cards\n#owner\tquantity\tver\tdims\tunit\tsubject\tlengths\tlaunches\trounds\taa_rule\tgate_e6\tenv\tdeps\n" + "\n".join(cards) + "\n"
 text += "#section rows\n#key\tunit\tvalue_e6\tabs_ns_e6\tnoise_e6\tn\tstatus\tderivation\tinputs\tdeps\ttags\tsource\n" + "\n".join(rows) + "\n"

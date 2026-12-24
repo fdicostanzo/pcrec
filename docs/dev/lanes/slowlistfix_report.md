@@ -12,7 +12,8 @@ SL-1 to SL-4 are done on lane/slowlist (269f663b4), then main was merged (9c26f1
 ## Decisions
 
 1. Adding one `${i+1}` per n to the template would not have caught the critic's plant: a keymap counts its looks on insertion too, so a number that appears once costs the same with a linear search in front of it. Hence the 8 asks per number.
-2. No new sabotage row. The sabotage texts S5298 to S5303 do not name the changed cases, so none was edited.
+2. R-1: the measurement set in tests/resource named `x86-64` as its isa, which `test-memfn-arch` counts as an architecture noun. The fixture's isa and class are now `fx` and `fx/x`; the reader loads it and `tests/memfn/run_arch_blind.sh` is 32 passed, 0 failed.
+3. No new sabotage row. The sabotage texts S5298 to S5303 do not name the changed cases, so none was edited.
 
 ## Checks run
 
@@ -33,4 +34,4 @@ Owed: test-resource, test-core, test-registry and test-rxtsource were not run he
 
 ## State at handoff
 
-Branch lane/slowlist, main merged. Rulings file: empty. Cloud test, asan, ubsan and mechrows (S5298, S5299, S5300, S5301, S5302, S5303, S5114, S5121, S1763) are dispatched at the final sha with owner main. Owed to main: those verdicts and the emit sweep (log `$PCREC_TMPDIR/scratch/slowlistfix/sweep.log`; to run it again, `python3 -I scripts/emit_sweep.py --ref b0bda5029 --bin` with a build of 269f663b4).
+Branch lane/slowlist, main merged. Rulings file: R-1 applied (last entry). Cloud test, asan, ubsan and mechrows (S5298, S5299, S5300, S5301, S5302, S5303, S5114, S5121, S1763) are dispatched at the final sha with owner main. Owed to main: those verdicts and the emit sweep (log `$PCREC_TMPDIR/scratch/slowlistfix/sweep.log`; to run it again, `python3 -I scripts/emit_sweep.py --ref b0bda5029 --bin` with a build of 269f663b4).
