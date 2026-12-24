@@ -1,5 +1,5 @@
 # `^` on the ordinary scan: architecture note
-STATUS: DRAFT, revision 3 (2026-12-23, lane caretarch3): the text and number fixes G1 to G9 of review r332 (docs/dev/reviews/2026-12-23-r332-caretarch-rev2-arch.md), which found that the architecture stands. No third round; main reads this diff
+STATUS: ACCEPTED 2026-12-23 by main (revision 3, lane caretarch3; review r332, docs/dev/reviews/2026-12-23-r332-caretarch-rev2-arch.md), but for the width of design item 8's rule: owner question `jump-rule`
 FORM: full   (trigger: 22 site-map rows, 13 of them changed; mechanisms added: one declared table, the scan-choice table; one context row; one fallback rung)
 TREE: T = 2445eaca0c3335d18cd9cc05e3d5534e37322da8. Main was merged for this revision: both grep scripts print the same lines on the merged tree, line numbers aside, so T stays.
 REQUIREMENTS: D228 (decisions.md @T); D229 (decisions.md, merged tree); [ENG-ABS-CARET], [LINE-START-LOCATE], [MATCH-SPLIT] (plan.md @T); K199, K202, K238 (known_issues.md @T), K242, K243 (merged tree); docs/design/search_reread.md §5.2 @T
@@ -298,7 +298,10 @@ The mirror, "no character AFTER", still has its own mechanism (the end views, wh
 
 ## Open questions for the owner
 
-None open. **`line-start-go`** is not asked now; it comes when the line-start step is ready.
+**`jump-rule`** (open, main, 2026-12-23). *D229 keeps today's search for a pattern that skips by a fixed text. May it be kept only where the new search would read the whole text back?* Read as ruled, 20 of the 54 patterns stay as they are; the note's narrower wording (item 8) keeps one.
+Over ordinary text the other 19 cost from 0.01 to 1.22 times today's instructions, and at most 2.55 times on their worst text (`E3/results/price_byte.tsv`, `litskip_byte.txt`). Leaning: yes. Until he answers, the ruling holds as written.
+
+**`line-start-go`** is not asked now; it comes when the line-start step is ready.
 
 **Answered: `worst-text`** (D229, 2026-12-23: "worst-text: yes do it."). *May patterns with `^` on only some branches change to the one-pass search, with a switch to go back?* RULED: yes, on by default, with the off switch; today's search is kept for a pattern that skips by a fixed text.
 The owner sees the design before a build. The facts behind it, as corrected by the review:

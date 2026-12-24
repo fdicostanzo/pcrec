@@ -1251,3 +1251,7 @@ Design: docs/design/memfn/look_locate.md, "PAIR" (accepted by main at the price 
 Register row, not built (D77): the general form is the cost of the search that will run (three bytes or more are one table walk). Trigger: a real pattern whose window stops on a class beside a single byte.
 
 No kit session is open: a main lane builds both sides in one commit with their pins, in the kit's rules (memfn/NOTES.md): lane pairprice, started 2026-12-23.
+
+## R-61 (main, 2026-12-23): `pcrec_mf_art_begin` reads the measured rows once per row (K223)
+
+The last open site of K223 (docs/dev/known_issues.md; its table has the figures: 1,000 to 8,000 measured rows cost 46 / 98 / 294 / 1,053 M instructions). `pcrec_mf_art_begin` (memfn/src/compose.c) should grow with its input like the others. No byte of the kit's text may move. A growth case goes beside the ones in tests/resource Section 1f. No hurry: only a measurement set far larger than any we ship shows it.

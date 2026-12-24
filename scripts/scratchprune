@@ -3,7 +3,7 @@
 
   scripts/scratchprune                  dry run: KEEP or REMOVE, size and reason per folder; changes nothing
   scripts/scratchprune --apply [--count N]   move the REMOVE folders to the holding area; delete what was held 24 h
-  scripts/scratchprune --runs           the runs held now
+  scripts/scratchprune --runs           the runs held now, and when each may be deleted
   scripts/scratchprune --undo RUN       put a run's folders back where they were; what stays held is then safe from --purge
   scripts/scratchprune --purge [RUN [--now]]   delete what was held 24 h (all runs, or RUN; --now: RUN whatever its age)
   scripts/scratchprune --age DAYS [--apply] [--quiet]   the age rule (scripts/tmpdir.sh's prune), same stages
@@ -697,6 +697,13 @@ def purge_due(w, runs, now=False):
     return bad
 
 
+def state_of(rfd, s):
+    """What `purge_due` would do with a run held for `s` seconds, in words (scripts/gestalt reads them)."""
+    if R.there(rfd, WANTED):
+        return 'an undo was asked for: stays'
+    return 'delete due' if s >= HOLD_H * 3600 else 'delete in %.1f h' % (HOLD_H - s / 3600)
+
+
 def undo(root, run, rfd):
     n, bad, lost = 0, 0, {l[8:] for l in marks(rfd).splitlines() if l.startswith('missing ')}    # what earlier undos found
 
@@ -804,7 +811,7 @@ def main():
             return min(1, undo(root, *mine[0][:2]))
         if a.runs:
             for n, fd, s in mine:
-                print('%s  held %.1f h  %d folders' % (n, s / 3600, len(lists(fd))))
+                print('%s  held %.1f h  %d folders  %s' % (n, s / 3600, len(lists(fd)), state_of(fd, s)))
             return 0
         return min(1, purge_due(World(root, repo), mine, a.now))
     w = World(root, repo)
