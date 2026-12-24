@@ -293,7 +293,7 @@
 
 <a id="s2-10-p2"></a>[2.10¶2] ANSWER-IDENTICAL in the language, not in the depth. A smaller `K` raises the per-iteration frame need, so the same capacity carries a shorter subject (`^(a(?1)?b)$`'s `.subject_ceiling` is 512 at `--unroll=8` and 341 at `--unroll=1`); `limits.md` §8a states the rule and the numbers. **The stamp** is `<PREFIX>_UNROLL_K`, beside `<PREFIX>_UNROLL_K_WHY`, whose `option` value records an explicit `--unroll` (§2.16).
 
-<a id="s2-10-p3"></a>[2.10¶3] **The dial never sets `K`.** `--tune=N` moves the size-term ladder's bar and threshold (§2.16), and the ladder derives `K` per pattern from them. The ladder's declared-capacity floor is a precondition of both size-side dial cells: a candidate `K` whose artifact declares less capacity than the default `K`'s — on `.frame_capacity` or on `.subject_ceiling` — is not a candidate, and the artifact stamps `capacity-declined` (design `docs/design/artifact_size_term.md` §3.3a). Without the floor a lower threshold would turn a match into a give-up.
+<a id="s2-10-p3"></a>[2.10¶3] **The dial never sets `K`.** `--tune=N` moves the size-term ladder's bar and threshold (§2.16), and the ladder derives `K` per pattern from them. The ladder's declared-capacity floor is a precondition of both size-side dial cells: a candidate `K` whose artifact declares less capacity than the default `K`'s — on `.frame_capacity` or on `.subject_ceiling`, or, where both ceilings are `1`, by a higher cost per byte — is not a candidate, and the artifact stamps `capacity-declined` (design `docs/design/artifact_size_term.md` §3.3a). Without the floor a lower threshold would turn a match into a give-up.
 
 <a id="s2-11"></a>
 ### 2.11 `--engine=dfa|vm|auto` — the engine request

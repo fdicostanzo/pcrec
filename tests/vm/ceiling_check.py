@@ -13,7 +13,7 @@ The populations are held to floors (K35): artifacts that stamp more than 1,
 artifacts per shape, artifacts that really give up past the stamp (a check in
 which nothing can give up proves nothing), and answers compared.
 
-Env: CC, PROCS, CEIL_N (patterns), CEIL_SEED, CEIL_PAST (lengths past the
+Env: CC, GENCFLAGS, PROCS, CEIL_N (patterns), CEIL_SEED, CEIL_PAST (lengths past the
 stamp), CEIL_CFLAGS/CEIL_LIBS (libpcre2), CEIL_OUT (one TSV row a pattern)."""
 import os
 import random
@@ -31,6 +31,7 @@ PAST = os.environ.get('CEIL_PAST', '60')
 PROCS = int(os.environ.get('PROCS', '4'))
 TIMEOUT = os.environ.get('TIMEOUT_BIN', 'timeout')
 LIBS = os.environ.get('CEIL_LIBS', '')
+GENCFLAGS = os.environ.get('GENCFLAGS', '').split()
 FULL = N >= 1500 and SEED == 236 and PAST != '0'
 BATCH = 25
 
@@ -93,7 +94,8 @@ class Gen:
 
 
 FIXED = [  # (pattern, options): shapes every run holds, default capacities last
-    ('(?:(a)?){40}x', 24), ('(?:(a)?){20}x', 60), ('(?:a?b?){20}x', 24), ('(?:a?b?){20}(?:c|cc)*x', 24), ('(?:(?:(a)?){6}b?){7}x', 40), ('((?=a|b)(?1)?(a)|b)', 40),
+    ('(?:(a)?){40}x', 24), ('(?:(a)?){20}x', 60), ('(?:|a){30}x', 24),
+    ('()()()()()()()()()(?>(?:(a)|b|ab)*)cccccccccc', 40), ('(?:(?:(a)?){6}b?){7}x', 40), ('((?=a|b)(?1)?(a)|b)', 40),
     ('(a(?1)?b)', 60), ('(a(?1)?b|)c', 60), (r'\((?:[^()]|(?R))*\)', 60),
     ('(?:(?=(?:(a)|b)*)[ab])*', 60), ('(?:(?=(?:(a)|b)*+)[ab])*', 60),
     ('(?:[ac]c|[ab]){9,}+', 24), ('(?:((a))|b){9,}', 60), ('(?(DEFINE)(?<v>(?&o)|a)(?<o>b(?&v)*c))(?&v)+', 60),
@@ -143,11 +145,11 @@ def batch(args):
             f.write('CEIL_UNIT(%s, %s, %d, "%s")\n' % (n, cstr(p), len(p.encode()), a))
     exe = os.path.join(d, 't')
     flags = (['-DCEIL_PCRE2'] + os.environ.get('CEIL_CFLAGS', '').split()) if LIBS else []
-    r = subprocess.run([TIMEOUT, '300', CC, '-O1', '-w', '-std=gnu11', *flags, '-I', d, '-o', exe, DRIVER,
+    r = subprocess.run([TIMEOUT, '900', CC, '-O1', '-w', '-std=gnu11', *GENCFLAGS, *flags, '-I', d, '-o', exe, DRIVER,
                         *srcs, *LIBS.split()], capture_output=True, text=True)
     if r.returncode:
         return rows, 'FAILED batch %d does not build: %s' % (no, r.stderr[:300])
-    r = subprocess.run([TIMEOUT, '300', exe, PAST], capture_output=True, text=True, errors='replace')
+    r = subprocess.run([TIMEOUT, '900', exe, PAST], capture_output=True, text=True, errors='replace')
     return rows, r.stdout + ('' if r.returncode == 0 else '\nFAILED batch %d rc %d' % (no, r.returncode))
 
 

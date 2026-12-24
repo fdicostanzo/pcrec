@@ -8986,7 +8986,8 @@ static long long vm_held(Vm *v, const Ast *root, long long len,
 /* The ceiling an artifact that has a limit declares, at least 1: `most`, the
  * per-byte figure, lowered to what the arrays really hold on a subject that
  * long (K236) and never raised. No figure at all (LLONG_MAX: the need is over
- * the capacity and does not grow with the subject) declares the least. Only a lookaround whose body
+ * the capacity and does not grow with the subject) declares the least. Only a
+ * lookaround whose body
  * grows makes the price depend on the subject's length; the price then only
  * rises with it, so the longest length it covers is found by halving. */
 static long long vm_plan_ceiling(Vm *v, const Ast *root, long long most,
@@ -9017,6 +9018,7 @@ static long long vm_plan_ceiling(Vm *v, const Ast *root, long long most,
  * no reader. */
 typedef struct {
     long long bt_frames, trail_frames, ceiling;
+    long long per_byte;   /* the ceiling by the per-byte cost alone, for the K ladder */
     long long budget, work_budget;
     bool      has_budget;
 } VmCaps;
@@ -9042,7 +9044,7 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
     Ctx *cx = v->cx;
     VmCaps c;
     const Cost cost = vm_cost(v, root, false);
-    long long bt_frames, trail_frames, ceiling = 0;
+    long long bt_frames, trail_frames, ceiling = 0, per_byte = 0;
     bool fits;
     if (cx->opt->frame_capacity > 0) {
         bt_frames = cx->opt->frame_capacity;
@@ -9076,7 +9078,9 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
     if (!fits) {
         long long a = cost.growable ? vm_ceiling(bt_frames, cost.pf) : LLONG_MAX;
         long long b = cost.growable ? vm_ceiling(trail_frames, cost.pt) : LLONG_MAX;
-        ceiling = vm_plan_ceiling(v, root, a < b ? a : b, bt_frames, trail_frames);
+        per_byte = a < b ? a : b;
+        ceiling = vm_plan_ceiling(v, root, per_byte, bt_frames, trail_frames);
+        if (per_byte < 1 || per_byte == LLONG_MAX) per_byte = 1;
     }
 
     long long budget = cx->opt->step_budget;
@@ -9129,6 +9133,7 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
     c.bt_frames = bt_frames;
     c.trail_frames = trail_frames;
     c.ceiling = ceiling;
+    c.per_byte = per_byte;
     c.budget = budget;
     c.work_budget = work_budget;
     c.has_budget = has_budget;
@@ -11779,7 +11784,7 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
      * may be the one that stops (K196). They are the two variables
      * `pcrec_emit_info` prints, so the ladder and `rx_info` cannot disagree. */
     job->vm_frame_capacity  = pl->caps.bt_frames;
-    job->vm_subject_ceiling = pl->caps.ceiling;
+    job->vm_subject_ceiling = (SubjectReach){ pl->caps.ceiling, pl->caps.per_byte };
     /* THE PRE-PASS' OWN SIZE STOPS, first for the limit the slot counts are
      * proof against, before a byte of the program is written. */
     if (v->repl_over) pcrec_size_stop_count(cx, SIZE_REF_PRODUCT, v->repl_over, 0);

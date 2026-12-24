@@ -4540,6 +4540,12 @@ typedef struct {
                                 edges, PcrecEdgeRank + 1, 0 = no edge */
 } PcrecPartLayout;
 
+/* How long a subject an artifact carries, 0 where it has no limit: the stamped
+ * `subject_ceiling`, and the same by the per-byte cost alone. */
+typedef struct {
+    long long stamp, per_byte;
+} SubjectReach;
+
 typedef struct {
     /* heap-held so longjmp cleanup sees consistent pointers */
     Nfa    nfa;      /* forward NFA (unanchored-wrapped for ENG_UNANCH) */
@@ -4736,11 +4742,10 @@ typedef struct {
      *
      * Sentinels are the emitter's: `frame_capacity` -1 = unbounded,
      * `subject_ceiling` 0 = no ceiling (a limit under one byte is 1, K209).
-     * BOTH mean "no bound" and
-     * therefore compare as +infinity, never as zero — a rung that declares a
+     * BOTH mean "no bound" and therefore compare as +infinity, never as zero — a rung that declares a
      * ceiling where the default declared none has LOWERED it. */
     long long vm_frame_capacity;
-    long long vm_subject_ceiling;
+    SubjectReach vm_subject_ceiling;
     /* [K64] Whether this attempt's VM program never pushes a resume frame —
      * `!Vm.has_push`, the value `<PREFIX>_VM_FRAMELESS` stamps, published by
      * `vm_plan_entry` BEFORE `pcrec_emit_prologue` runs (unlike the three

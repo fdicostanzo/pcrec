@@ -13,6 +13,7 @@ tests/harness/run.sh	1	1731	runner apportioned
 tests/known_fail/run_known_fail.sh	1	1	runner apportioned
 tests/lib/run_gen_timeout_tests.sh	1	20.1	runner apportioned
 tests/utf8/run_startbnd_diff.sh	1	22.1	runner apportioned
+tests/vm/run_subject_ceiling.sh	1	240	ESTIMATE four times the plain run on the dev box
 tests/altcls/run_altcls_tests.sh	2	17.9	runner apportioned
 tests/assertions/run_assertions_tests.sh	2	134.5	runner apportioned
 tests/assertions/run_gstart_diff.sh	2	191.6	runner apportioned
