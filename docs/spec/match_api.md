@@ -2178,7 +2178,7 @@ are the whole set:
 <!-- value-set: RX_DFA_PREFILTER -->
 | value | mechanism |
 |---|---|
-| `"none"` | no candidate-start filter: the start state accepts (`start_acc` — no skip is sound; the largest cause, e.g. `a*`, `.*`, `\bx*`), every position is a candidate, or the artifact provably matches nothing; or the scan is `"cover"` (¶2), whose window search is itself the candidate mechanism and the whole search, so no filter runs in front of it (and `_DFA_PREFILTER_OFFSETS` is `"none"`) |
+| `"none"` | no candidate-start filter: the start state accepts (`start_acc` — no candidate filter is sound; the largest cause, e.g. `a*`, `.*`, `\bx*`), every position is a candidate, or the artifact provably matches nothing; or the scan is `"cover"` (¶2), whose window search is itself the candidate mechanism and the whole search, so no filter runs in front of it (and `_DFA_PREFILTER_OFFSETS` is `"none"`) |
 | `"memchr"` | one candidate byte value at offset 0; a search for that one byte replaces the steps. The value names pcrec's row, not the search's form: the kit renders the search (`registry.md` §6¶8a, `fd-d1`) |
 | `"byte-class"` | several at offset 0; a 256-entry `<prefix>_can_begin_match` bitmap walk |
 | `"memchr-bounded"` | the `memchr` row's one-byte search under a `$`/`\Z`/`\z` view or a word context: bounded at `n - 1` and without the early `return 0` |

@@ -14984,10 +14984,13 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
     if (f->pf->u.pf.scan_set) pf_scan_set_of(cx, d, us, f->pf, &f->cand);
     else f->cand = us->cand;
     ofs_test_of(cx, us, f->pf, &f->ofs);
-    /* The SEARCH scan never skips out of its own start state — the prefilter
-     * owns that position. The reverse machine and [ENG-ABS]'s anchored
-     * MATCH-HERE machine have no prefilter, so nothing owns theirs. */
-    f->nskip   = pick_skip_states(d, dir->prefilter_owns_start ? d->s0 : -1,
+    /* A stay skip leaves the start state alone only where a prefilter OWNS
+     * it: the SEARCH scan with a prefilter form that emits something. Where
+     * the chosen form emits nothing, nothing skips there, and the start state
+     * is as eligible as any other. The reverse machine and [ENG-ABS]'s
+     * anchored MATCH-HERE machine have no prefilter at all. */
+    f->nskip   = pick_skip_states(d, dir->prefilter_owns_start && f->pf->u.pf.emit
+                                     ? d->s0 : -1,
                                   f->skip);
     /* [OPT-5] and the scan edges, which are a READ rather than a selection:
      * src/opt/scanedge.c annotated the machine, and a second choice here is

@@ -112,6 +112,19 @@ if gen skip '.*=.*' -fno-scan-edge; then
     fi
 fi
 
+# Where the chosen prefilter emits nothing, the start state is as eligible
+# for a stay skip as any other ('$[^\n]*' starts in a state no prefilter
+# serves).
+if gen startskip '$[^\n]*'; then
+    s0=$(sed -n 's/^ *rx_forward_state forward_state = \([0-9]*\);.*/\1/p' "$WORKDIR/startskip.body" | head -1)
+    if [ -n "$s0" ] && grep -qE "if \(forward_state == $s0\) \{" "$WORKDIR/startskip.body" \
+       && grep -qE 'rx_forward_stay[0-9]+\[subject\[scan_position\]\]' "$WORKDIR/startskip.body"; then
+        ok "skip states: a start state no prefilter owns gets its stay skip"
+    else
+        bad "skip states: '\$[^\\n]*' emitted no stay skip at its start state (s0 excluded with no prefilter?)"
+    fi
+fi
+
 # a long-literal pattern should NOT waste tables on skip states
 #
 # [OPT-K] THE memchr MOVED OUT OF THE BODY AND INTO THE ACCESSOR BLOCK, and
