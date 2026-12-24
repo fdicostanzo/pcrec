@@ -2983,6 +2983,7 @@ assert_eq "K234 the reason is there after a long path" "1:...${nk_deep: -123}/lo
 # the pattern came from, and a name in the pattern.
 # ---------------------------------------------------------------------------
 ph="${WORKDIR}/no"$'\001'"q"$'\001'"Q"
+ph_shown="${WORKDIR}/no\\x01q\\x01Q"   # as a message prints it (K254)
 mkdir -p "${ph}"
 printf 'pattern b+\nname dd\nexport zz\n' > "${ph}/dd.rxt"
 printf 'lib "dd.rxt"\n\ntarget t = one\n\npattern x(?&dd)y\nname one\nfeatures all\n' > "${ph}/e.rxt"
@@ -2991,8 +2992,8 @@ ph_says() {   # NEEDLE ARG... : "as written" when the refusal holds NEEDLE, else
     if out="$("${PCREC}" "$@" -o - 2>&1 >/dev/null)"; then echo "not refused"; return; fi
     case "$out" in *"$want"*) echo "as written" ;; *) printf '%s\n' "$out" | cat -v ;; esac
 }
-assert_eq "K240 a path in a compile's refusal" "as written" "$(ph_says "capture group for (${ph}/dd.rxt:1)" -p myfn "${ph}/e.rxt")"
-assert_eq "K240 ... and with the default prefix" "as written" "$(ph_says "capture group for (${ph}/dd.rxt:1)" "${ph}/e.rxt")"
+assert_eq "K240 a path in a compile's refusal" "as written" "$(ph_says "capture group for (${ph_shown}/dd.rxt:1)" -p myfn "${ph}/e.rxt")"
+assert_eq "K240 ... and with the default prefix" "as written" "$(ph_says "capture group for (${ph_shown}/dd.rxt:1)" "${ph}/e.rxt")"
 
 # ---------------------------------------------------------------------------
 # K252 the artifact includes the header under the name it was written to, the
@@ -3021,6 +3022,10 @@ done
 # K253 every form that prints, against a full disk.
 if full_out="$(python3 -I "$(dirname "${BASH_SOURCE[0]}")/stdout_full_check.py" "${PCREC}" 2>&1)"; then pass "K253 ${full_out#PASS: }"
 else fail "K253 a cut output is never exit 0" "$(printf '%s\n' "$full_out" | head -20)"; fi
+
+# K254 a file's own bytes in a message.
+if msg_out="$(python3 -I "$(dirname "${BASH_SOURCE[0]}")/message_check.py" "${PCREC}" "$(dirname "${PCREC}")/pcrec-analyze" 2>&1)"; then pass "K254 ${msg_out#PASS: }"
+else fail "K254 a message holds no control byte" "$(printf '%s\n' "$msg_out" | head -20)"; fi
 
 echo "cases failed: $total_fail"
 

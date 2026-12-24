@@ -25,7 +25,7 @@ def build(root, work, cc):
     core = os.path.join(root, "tests/core")
     flags = [cc, "-O1", "-g", "-std=gnu11"]
     objs = []
-    for src in ("analyze/main.c", "analyze/count.c", "shared/sha256.c"):
+    for src in ("analyze/main.c", "analyze/count.c", "shared/sha256.c", "shared/message.c"):
         objs.append(os.path.join(work, os.path.basename(src)[:-2] + ".o"))
         subprocess.run(flags + ["-include", os.path.join(core, "alloc_inject.h"), "-c", "-o", objs[-1],
                                 os.path.join(root, src)], check=True)

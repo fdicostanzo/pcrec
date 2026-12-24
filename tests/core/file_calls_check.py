@@ -31,7 +31,7 @@ READ = re.compile(r"(?<![\w.>])(fread|fgetc|getc|getchar|fgets|gets|getline|getd
                   r"(?:fread|fgetc|getc|getchar|fgets)_unlocked|read|pread|readv|recv|mmap)\s*\(")
 ASKS_READ = re.compile(r"(?<![\w.>])ferror\s*\(")
 ASK = re.compile(r"\bpcrec_ks_there\s*\(")
-SAYS = "its message is perror's, which names the cause, and the run ends there"
+SAYS = "its message is strerror's, which names the cause, and the run ends there"
 NEED_NOT = {
     ("cli/main.c", "write_in_place"): SAYS,
     ("cli/main.c", "file_equals"): SAYS,

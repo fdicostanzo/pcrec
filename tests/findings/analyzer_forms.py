@@ -95,7 +95,7 @@ FULL = ["--source", "sample", "--url", "http://x/y", "--ref", "v1", "--license",
         "--fidelity", "adapted", "--adaptation", "cut at 1 MB"]
 
 r = run([CC, "-std=gnu11", "-O0", "-g", "-fsanitize=address,undefined", "-o", SAN] +
-        [os.path.join(ROOT, p) for p in ("analyze/main.c", "analyze/count.c", "shared/sha256.c")])
+        [os.path.join(ROOT, p) for p in ("analyze/main.c", "analyze/count.c", "shared/sha256.c", "shared/message.c")])
 if r.returncode or run([SAN, "--help"], env=SAN_ENV).returncode:
     print("SKIP: this compiler builds no sanitized analyzer; the forms run plain only")
     SAN = None

@@ -487,6 +487,8 @@ pcrec --pattern-esc -o out.c --pattern '"a\tb\x41"'   # compiles a<TAB>bA
 
 <a id="s3-1-p1"></a>[3.1¶1] These are `pcrec`'s own exit codes. They are a separate vocabulary from an `--emit-main` binary's exit codes (§1.10) and from a give-up code (`PCREC_ERR_STEPS` and the others, a C-level return value of a generated function, `match_api.md` §4): three numbering schemes that share small integers and nothing else.
 
+<a id="s3-1-p2"></a>[3.1¶2] A message, of `pcrec` or of `pcrec-analyze`, may quote a file's text, a path or an option's value. Its control characters (below 0x20, 0x7f, and U+0080 to U+009F) and every byte that is not part of well-formed UTF-8 are printed as escapes: `\r`, `\n`, `\t`, else `\xNN`. All other text, a backslash included, is printed as it is, so the quoted form is for reading and is not unambiguous. A message over 8191 bytes is cut there and ends in ` ...`.
+
 <a id="s3-2"></a>
 ### 3.2 The diagnostic class tag
 

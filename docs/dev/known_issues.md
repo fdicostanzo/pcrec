@@ -135,10 +135,11 @@ CLASS: a refusal about a file raised where the asking line is not known. **Fix s
 REPRO: 800 libraries, each `lib "../d<i+1>/x.rxt"`: refused as "names no readable file" past about 525 though every file exists (the spelling passes the system's path limit; before lane inputfix the rest was dropped silently). At 40 levels a missing file is refused without its name, the message being full. 100 links that name each other take 2.4 s, between square and cube.
 CLASS: a path kept as the sum of its spellings. **Fix shape:** a library's lines resolve beside its real directory and the spelling is kept for messages, cut in the middle; a link from another directory reuses the first parse, so its names and its `lib` lines come from the same bytes.
 
-## K254 — OPEN (review r338 F4, 2026-12-24; no plan row: a bug, D203) — a library's own text reaches the terminal raw
+## K254 — FIXED 2026-12-24 (lane readfix; found by review r338 F4, 2026-12-24; no plan row: a bug, D203) — a library's own text reaches the terminal raw
 
 REPRO: a library whose `lib` line holds a carriage return and an escape sequence: the refusal prints them, and the location on the screen is overwritten. A library's parse error does the same.
-CLASS: caller text printed without the escaping that code headers get. **Fix shape:** one escape where messages are composed (`rxt_fail`) or printed (`cli_err`), for control bytes only; UTF-8 text stays readable.
+CLASS: caller text printed without the escaping that code headers get.
+**Fixed (lane readfix).** One printer (`pcrec_message_line` and `pcrec_message_text`, shared/message.c) escapes control characters and bytes that are not UTF-8 as a message is printed. Every message that can quote such text goes through it: `cli_err`, the messages about an output or input path, the two that name targets and files piece by piece, the library's one note about a file, and every message of `pcrec-analyze`, which had the same defect. A caller of the library gets `pcrec_error.msg` as it was: escaping is the printer's. Test: tests/cli/message_check.py; sabotage S5338. The two K240 rows of tests/cli now expect the placeholder's byte escaped.
 
 ## K253 — FIXED 2026-12-24 (lane readfix; found by review r338 F3, 2026-12-24; no plan row: a bug, D203) — a listing that could not be written exits 0
 
