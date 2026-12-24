@@ -6746,7 +6746,7 @@ violated by the DFA's start-anywhere self-loop, reachable from an ordinary
 `startpos=0`, and closing it is a structural change this lane did not have
 the charter for.
 
-## K52 — INFRASTRUCTURE (2026-09-05, found by the FULL §8.5 sweep's first LINUX run): DD12a(i), the byte-vs-utf8 hot-loop shape-identity check, is VACUOUS ON DARWIN and MIS-SCOPED FOR ITS CLAIM everywhere — it has never made its measurement. **STATUS: FIXED on branch `lane/encchk` ([ENCCHK-DD12A], 2026-09-06); CLOSES AT MERGE.**
+## K52 — INFRASTRUCTURE (2026-09-05, found by the FULL §8.5 sweep's first LINUX run): DD12a(i), the byte-vs-utf8 hot-loop shape-identity check, is VACUOUS ON DARWIN and MIS-SCOPED FOR ITS CLAIM everywhere — it has never made its measurement. **STATUS: FIXED on branch `lane/encchk` ([ENCCHK-DD12A], 2026-09-06); CLOSES AT MERGE.** The instrument described below was itself replaced on 2026-12-23: `tests/codegen/enc_hot_loop.py`, whose header states today's rules.
 
 TWO DEFECTS, one instrument. (1) VACUITY: the compare extracts `.text`/
 `.rodata` via `objdump -s -j .text` — on Mach-O the section is
@@ -6854,12 +6854,12 @@ COMPILE time — the utf8 lowering inflates their emitted code past the
 500,000-byte cap (measured: the {0,2} sibling is 781,605 B under utf8
 where byte fits), so byte COMPILES and utf8 REFUSES. One mechanism, two
 surfaces: match-time typed give-up where the artifact fits, compile-time
-cap refusal where it does not. All four patterns are manifest rows.
+cap refusal where it does not.
 
-HELD BY: tests/codegen/manifests/k51_giveup_divergers.txt — §8.5's named
-give-up-divergence manifest (this pattern, exactly; excused in exactly one
-direction — byte answers, utf8 typed give-up — with staleness and
-now-agrees guards so the row expires loudly, never silently).
+HELD BY: nothing special since 2026-12-23. All four patterns compile and agree
+under both encodings today, so §8.5's named give-up list and its excuses are
+deleted (review r319 F15): a new divergence of this kind is an ordinary §8.5
+failure over the whole corpus (the battery's `test` stage).
 
 FIX DIRECTION (unscheduled): generalize the cursor rung to byte-sequence
 bodies (a bounded scan over a lowered sequence alternation is still a scan —
@@ -6867,8 +6867,7 @@ the cluster-bitmap candidate in plan row [UTF-RW]'s census is the same
 territory), or an MRL/possessify precondition that survives the lowering.
 Revisit at stage 3's opening (whose \p corpus will multiply the lowered-class
 population) or when [UTF-RW]'s harvest says whether real patterns reach the
-class. A fix retires the manifest row deliberately (the NOW-AGREES guard
-fires the day it lands).
+class.
 
 ## K50 — [M5.0] STAGE 2 (2026-09-05, lane k49fix, found while fixing K49 by asking whether the OTHER engine's "try the next start" mechanism had the same hazard): under `-e utf8` the DFA's start-anywhere self-loop steps one BYTE, so an unanchored search can report a match at a byte offset INSIDE a multi-byte character — **from an ordinary `startpos=0`, with no mid-character `startpos` anywhere in the call.**
 

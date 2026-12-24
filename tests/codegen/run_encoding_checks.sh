@@ -4,11 +4,11 @@
 # structurally cannot make.
 #
 # Design: docs/design/utf8_design.md §8.5 (the ASCII-corpus encoding
-# differential), §8.1.1 check 3 (the stamp census), §9.2 stage 2 (which lists
+# differential), §9.2 stage 2 (which lists
 # DD-12(7)(a)'s two M5-time structural checks), §2.4.1/§5.6.1 (the clamp
 # stride).
 #
-# FOUR SECTIONS, and each is here for the reason this directory exists — a
+# THREE SECTIONS, and each is here for the reason this directory exists — a
 # fact no answer comparison can reach:
 #
 #   §8.5  THE ASCII-CORPUS ENCODING DIFFERENTIAL. Every ASCII-only corpus
@@ -22,15 +22,6 @@
 #         is the exclusion COUNT: the non-ASCII blocks must be excluded by the
 #         harness's own DECODE, not by a text scan (§8.5's method note — a
 #         text scan reads a `\xNN` subject escape as ASCII and undercounts).
-#
-#   CHK3  THE STAMP CENSUS (§8.1.1 check 3). Over the corpus compiled under
-#         BOTH encodings: no `byte`-encoding artifact's stamps move (that is
-#         the identity gate's job and this only re-confirms it cheaply), and
-#         every `utf8` artifact whose stamps DIFFER from its `byte` twin is
-#         listed with its reason. It is a MANIFEST reviewed as a diff (r49),
-#         never a threshold — the only instrument that would see §2.4.1's
-#         premultiplied decline, §6.2.1's `[SEL-1]` engine change or §6.4's
-#         island claim, none of which changes an answer.
 #
 #   DD12a THE TWO DD-12(7)(a) STRUCTURAL CHECKS (§9.2). (i) HOT-LOOP SHAPE
 #         IDENTITY: an ASCII pattern's `utf8` engine body is byte-identical to
@@ -52,14 +43,14 @@
 #         per class on the LOWERED tree). Sabotage row S-U8's detector.
 #
 # THE CONTROL DOES NOT SHARE A SOURCE WITH WHAT IT CONTROLS (learnings §3):
-# §8.5 and CHK3 derive answers/stamps from the EMITTED ARTIFACTS of two
+# §8.5 derives answers from the EMITTED ARTIFACTS of two
 # encodings; the differential's oracle is the OTHER encoding, not pcrec
 # reading its own analysis.
 #
 # LOCAL vs SLOT: the full §8.5 sweep compiles and runs two artifacts per ASCII
 # block (~6,600 compiles). ENC_MAX_BLOCKS bounds it for a light local run
 # (Frank's rule); ENC_MAX_BLOCKS=0 is the whole corpus, which the battery's
-# `test` stage runs. CHK3/DD12a/S-U8 are compile-only and always run in full.
+# `test` stage runs. DD12a and S-U8 only compile to C and always run in full.
 set -u
 
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
@@ -217,14 +208,6 @@ int main(int argc, char **argv)
 }
 DRV
 
-# [K51] the give-up divergence manifest (see the manifest's own header):
-# byte-answers-vs-utf8-typed-give-up on a NAMED pattern is excused, counted
-# and printed; everything else on those patterns still fails.
-K51_MANIFEST="$ROOT_DIR/tests/codegen/manifests/k51_giveup_divergers.txt"
-grep -v '^#' "$K51_MANIFEST" | grep -v '^$' > "$WORKDIR/k51_rows.txt" || true
-: > "$WORKDIR/k51_excused_pats.txt"
-k51cells=0
-
 # [K70] `(?r)` REFUSES under utf8 (spec pattern_language.md §9¶2) while byte
 # accepts it as a no-op: that one diagnostic is a documented refusal, not a
 # divergence. It is counted, and the full sweep requires at least one, so the
@@ -236,7 +219,7 @@ K70_REFUSAL="inline option 'r' (caseless-restrict) is not implemented under enco
 # $d/r.out and $d/r.err and its counts to $d/r.n, replayed in corpus order.
 enc_block() {   # <dir> <patb> <subs>
     local d="$1" patb="$2" subs="$3" pat cell sb subj slen out arr
-    local n_diff=0 n_div=0 n_cc=0 n_k51=0 n_r=0 fail=0
+    local n_diff=0 n_div=0 n_cc=0 n_r=0 fail=0
     pat="$(printf '%s' "$patb" | base64 -d)"
     # emit both encodings with features all (ASCII patterns may use modules);
     # a byte refusal is not this check's subject (perr already filtered; a
@@ -247,13 +230,6 @@ enc_block() {   # <dir> <patb> <subs>
             if grep -qF "$K70_REFUSAL" "$d/u.err"; then
                 echo "  §8.5 documented utf8 refusal (K70, (?r)): $pat"
                 n_r=1
-            elif grep -qxF "$pat" "$WORKDIR/k51_rows.txt"; then
-                # [K51] the manifest's SECOND face: a rung loss can inflate the
-                # utf8 artifact past the code-bytes cap, so byte COMPILES and
-                # utf8 REFUSES -- excused only for a named manifest pattern.
-                echo "  §8.5 K51-excused utf8 cap-refusal (byte compiles): $pat"
-                n_k51=$((n_k51 + 1))
-                printf '%s\n' "$pat" >> "$d/r.k51"
             else
                 bad "§8.5 pattern compiled under byte but NOT utf8: $pat"
                 n_div=$((n_div + 1))
@@ -270,27 +246,19 @@ enc_block() {   # <dir> <patb> <subs>
                     slen="$(printf '%s' "$subj" | wc -c | tr -d ' ')"
                     out="$(gen_cell "$d/t" "$subj" "$slen" 2>/dev/null)"
                     [ "$out" = "ok" ] && continue
-                    # [K51] excuse ONLY byte-answers / utf8-typed-give-up on a
-                    # manifest pattern; the regex pins that exact shape.
-                    if grep -qxF "$pat" "$WORKDIR/k51_rows.txt" \
-                       && printf '%s' "$out" | grep -qE '^R [0-9]+ -[0-9]+$'; then
-                        echo "  §8.5 K51-excused give-up divergence: pat=[$pat] subj=[$subj] -> $out"
-                        n_k51=$((n_k51 + 1))
-                        printf '%s\n' "$pat" >> "$d/r.k51"
-                    else
-                        bad "§8.5 byte/utf8 DIVERGE on ASCII: pat=[$pat] subj=[$subj] -> $out"
-                        n_div=$((n_div + 1))
-                    fi
+                    bad "§8.5 byte/utf8 DIVERGE on ASCII: pat=[$pat] subj=[$subj] -> $out"
+                    n_div=$((n_div + 1))
                 done
             fi
         fi
     fi
-    echo "$n_diff $n_div $n_cc $n_k51 $n_r $fail" > "$d/r.n"
+    echo "$n_diff $n_div $n_cc $n_r $fail" > "$d/r.n"
 }
 
-# ENC_PROCS workers (the box rule allows 3 busy processes); 1 is the serial
-# control, and the output does not depend on the value.
-ENC_PROCS="${ENC_PROCS:-3}"
+# ENC_PROCS workers (default: the PROCS make was given, else 3); 1 is the
+# serial control, and the output does not depend on the value.
+ENC_PROCS="${ENC_PROCS:-${PROCS:-3}}"
+[ "$ENC_PROCS" -ge 1 ] 2>/dev/null || { bad "ENC_PROCS='$ENC_PROCS' is not a worker count of 1 or more"; finish; }
 nblocks=0
 while IFS=$'\t' read -r patb subs; do
     [ -z "$patb" ] && continue
@@ -305,68 +273,23 @@ diffn=0; diverge=0; ccfail=0; k70n=0
 for ((i = 0; i < nblocks; i++)); do
     d="$WORKDIR/b_$i"
     cat "$d/r.out"; cat "$d/r.err" >&2
-    [ -f "$d/r.k51" ] && cat "$d/r.k51" >> "$WORKDIR/k51_excused_pats.txt"
-    if ! read -r n_diff n_div n_cc n_k51 n_r n_fail 2>/dev/null < "$d/r.n"; then
+    if ! read -r n_diff n_div n_cc n_r n_fail 2>/dev/null < "$d/r.n"; then
         bad "§8.5 the worker for block $i left no result"
         continue
     fi
     diffn=$((diffn + n_diff)); diverge=$((diverge + n_div)); ccfail=$((ccfail + n_cc))
-    k51cells=$((k51cells + n_k51)); k70n=$((k70n + n_r)); fail=$((fail + n_fail))
+    k70n=$((k70n + n_r)); fail=$((fail + n_fail))
 done
 echo "  §8.5 documented utf8 (?r) refusals: $k70n"
 if [ "$ENC_MAX_BLOCKS" = 0 ] && [ "$k70n" -eq 0 ]; then
     bad "§8.5 the full sweep met no utf8 (?r) refusal -- if K70's refusal is gone, delete the K70 excuse"
 fi
 
-# [K51] manifest accounting: every row is a claim with two expiry guards.
-k51n=$(grep -c '' "$WORKDIR/k51_rows.txt")    # prints 0 (and exits 1) when empty
-k51pats=$(LC_ALL=C sort -u "$WORKDIR/k51_excused_pats.txt" | grep -c '' || true)
-while IFS= read -r row; do
-    [ -z "$row" ] && continue
-    rowb64="$(printf '%s' "$row" | base64 | tr -d '\n')"
-    if ! grep -q "^$rowb64	" "$WORKDIR/blocks.tsv"; then
-        if grep -rqxF "pattern $row" "$ROOT_DIR/tests" --include='*.rxt' 2>/dev/null; then
-            echo "  §8.5 K51 manifest row not reached in this slice (ENC_MAX_BLOCKS=$ENC_MAX_BLOCKS; the full sweep covers it)"
-        else
-            bad "§8.5 K51 manifest row names a pattern no longer in the corpus (STALE — retire or re-point it): $row"
-        fi
-    elif ! grep -qxF "$row" "$WORKDIR/k51_excused_pats.txt"; then
-        bad "§8.5 K51 manifest row was SWEPT and produced no excused give-up cell — K51 may be (partly) fixed: re-measure, then retire the row deliberately: $row"
-    fi
-done < "$WORKDIR/k51_rows.txt"
-echo "  §8.5 K51-excused: $k51cells cell(s) across $k51pats pattern(s) (manifest rows: $k51n)"
 echo "  §8.5 ran $diffn ASCII blocks ($ccfail cc-skipped), $diverge divergences"
 if [ "$diverge" -eq 0 ]; then
     ok "§8.5 byte and utf8 artifacts agree on every ASCII subject ($diffn blocks)"
 else
     bad "§8.5 $diverge byte/utf8 divergences on ASCII input — likeliest cause: the length-split boundary at 0x7F (§8.5 P-11)"
-fi
-
-# ---------------------------------------------------------------------------
-# CHK3  THE STAMP CENSUS
-#
-# For each ASCII pattern already emitted above: record the byte and utf8
-# stamps and confirm the byte stamps are unchanged from the identity gate's
-# expectation implicitly (they are the same compiler); the interesting half
-# is that on an ASCII pattern the utf8 stamps EQUAL the byte ones, since the
-# lowering is the identity below 0x7F. A utf8 artifact of an ASCII pattern
-# that stamps differently would mean an encoding conditional reached a path
-# it must not.
-# ---------------------------------------------------------------------------
-stamp_of() { grep -oE "#define (RX_ENGINE|RX_ENGINE_SEL|RX_DFA_TABLE|RX_VM_STRATS|RX_VM_RUNGS) [^ ]*.*" "$1" 2>/dev/null | LC_ALL=C sort; }
-stamp_diff=0
-for d in "$WORKDIR"/b_*; do
-    [ -f "$d/b.c" ] && [ -f "$d/u.c" ] || continue
-    if ! diff -q <(stamp_of "$d/b.c") <(stamp_of "$d/u.c") >/dev/null 2>&1; then
-        stamp_diff=$((stamp_diff + 1))
-        echo "  CHK3 stamp differs (ASCII pattern, byte vs utf8): $d" >> "$WORKDIR/stampdiff.txt"
-    fi
-done
-echo "  CHK3 ASCII stamp differences: $stamp_diff (expected 0 — lowering is identity below 0x7F)"
-if [ "$stamp_diff" -eq 0 ]; then
-    ok "CHK3 every ASCII pattern's utf8 stamps equal its byte stamps"
-else
-    bad "CHK3 $stamp_diff ASCII patterns stamp differently under utf8 (see stampdiff.txt) — an encoding conditional reached the stamp"
 fi
 
 # ---------------------------------------------------------------------------
@@ -397,20 +320,19 @@ elif ! "$TIMEOUT_BIN" "$(gen_run_secs)" "$eel" > "$WORKDIR/entries.tsv"; then
 fi
 HL="$WORKDIR/dd12ai.out"
 hl() { sed -n "s/^$1=//p" "$HL"; }      # one counter of the comparison's output
-if ! PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT_DIR/tests/codegen/enc_hot_loop.py" "$PCREC" "$ROOT_DIR" \
+if ! PYTHONDONTWRITEBYTECODE=1 "$TIMEOUT_BIN" 1800 python3 "$ROOT_DIR/tests/codegen/enc_hot_loop.py" "$PCREC" "$ROOT_DIR" \
         "$WORKDIR/patterns.b64" "$WORKDIR/entries.tsv" "$WORKDIR/hl" "$ENC_PROCS" \
         > "$HL" 2>"$WORKDIR/dd12ai.err"; then
-    # EXTRACT-FAIL prints to stdout, a traceback to stderr: show both.
-    bad "DD12a(i) the comparison itself failed to run: $(grep -h '^EXTRACT-FAIL' "$HL" | head -3) $(tail -3 "$WORKDIR/dd12ai.err")"
+    bad "DD12a(i) the comparison itself failed to run: $(tail -3 "$WORKDIR/dd12ai.err")"
 else
     [ -n "${ENC_HOT_LOOP_OUT:-}" ] && cp "$HL" "$ENC_HOT_LOOP_OUT"
-    echo "  DD12a(i) patterns: $(hl PATTERNS) compared $(hl STRICT); exempt: wider alphabet $(hl WIDENS) ($(hl WIDENS_DIFFER) pairs differ), byte-only $(hl BYTEONLY), compound $(hl COMPOUND)"
+    echo "  DD12a(i) patterns: $(hl PATTERNS) compared $(hl STRICT); NOT compared: wider alphabet $(hl WIDENS) ($(hl WIDENS_DIFFER) pairs differ), byte-only $(hl BYTEONLY), compound $(hl COMPOUND)"
     echo "  DD12a(i) pairs: $(hl RATED) at the shipped rates, $(hl UNRATED) at uniform rates ($(hl NOHANDOFF) of them settled with no handoff on either side)"
-    echo "  DD12a(i) start-gate pairs: $(hl GATE_DATA) differ in table data only, $(hl GATE_FORM) also in table form ($(hl NO_ORACLE) unjudged by libpcre2; byte vocabulary $(hl VOCAB) lines)"
+    echo "  DD12a(i) start-gate pairs: $(hl GATE_DATA) differ in table data only, $(hl GATE_FORM) also in table form (byte vocabulary $(hl VOCAB) lines)"
     sed -n 's/^EXCISED /    EXCISED /p' "$HL"
     hl_bad=0
     # floors: a population that collapsed certifies nothing (K35). Measured
-    # 2026-12-23: 4964 4361 603 4964 789 115 264 69 7831 16.
+    # 2026-12-23: 4988 4381 607 4988 905 115 264 69 7870 16.
     while read -r k floor; do
         v="$(hl "$k")"
         [ "${v:-0}" -ge "$floor" ] && continue
@@ -434,6 +356,15 @@ FLOORS
     if [ -n "$vacant" ] || ! grep -q '^EXCISED ' "$HL"; then
         bad "DD12a(i) region(s) never excised across the whole run — dead code, certifying nothing: ${vacant:-all}"; hl_bad=1
     fi
+    # the start gate's oracle: with no libpcre2 its class is not judged, and the run says so
+    if [ "$(hl ORACLE)" != 1 ]; then
+        echo "SKIP: DD12a(i) libpcre2-8 did not load: $(hl NO_ORACLE) start-gate pair(s) NOT judged on whether the pattern can match empty"
+    elif [ "$(hl NO_ORACLE)" != 0 ]; then
+        bad "DD12a(i) $(hl NO_ORACLE) start-gate pair(s) whose pattern libpcre2 refuses: nothing says it can match empty"; hl_bad=1
+    fi
+    if [ "$(hl MEMCHR_LOST)" != "$(hl MEMCHR_NAMED)" ]; then
+        bad "DD12a(i) $(hl MEMCHR_LOST) of the $(hl MEMCHR_NAMED) patterns exempt by name (GATE_LOSES_MEMCHR) lose their memchr skip under utf8: if the compiler fault is fixed, delete the exemption"; hl_bad=1
+    fi
     while IFS='|' read -r k tag what; do
         v="$(hl "$k")"
         [ "${v:-missing}" = 0 ] && continue
@@ -445,7 +376,7 @@ STRICT_BAD|strict|pair(s) differ outside the encoding-owned regions at equal byt
 GATE_BAD|gate|start-gate pair(s) differ by more than the gated machine's tables and their forms
 FAULT|fault|pattern(s) whose encoding-owned text disagrees with its stamp or its seam row
 BARS
-    [ "$hl_bad" -eq 0 ] && ok "DD12a(i) no encoding decision in the hot loop: every shipped artifact agrees with the other encoding's compile at equal byte rates, over $(hl STRICT) patterns, but for the start gate's machine on $(( $(hl GATE_DATA) + $(hl GATE_FORM) )) pairs"
+    [ "$hl_bad" -eq 0 ] && ok "DD12a(i) no encoding decision in the hot loop: every shipped artifact agrees with the other encoding's compile at equal byte rates, over $(hl STRICT) patterns, but for the start gate's machine on $(( $(hl GATE_DATA) + $(hl GATE_FORM) )) pairs and the lost memchr skip of $(hl MEMCHR_LOST) named patterns; $(hl WIDENS) patterns with a wider alphabet and $(hl COMPOUND) compounds are NOT compared"
 fi
 
 # ---------------------------------------------------------------------------
