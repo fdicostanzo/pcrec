@@ -900,16 +900,16 @@ test-cpset-structure: all
 	bash tests/codegen/run_clspack.sh
 
 # [M5.0 stage 2] `test-encoding-checks` is the encoding backend's
-# behavioural + structural acceptance (docs/design/utf8_design.md §8.5, §8.1.1
-# check 3, §9.2's DD-12(7)(a) pair). It WAS opt-in and IS NOW in TEST_SECTIONS
+# behavioural + structural acceptance (docs/design/utf8_design.md §8.5 and
+# §9.2's DD-12(7)(a) pair). It WAS opt-in and IS NOW in TEST_SECTIONS
 # (D136, 2026-09-30): it sat red on main unnoticed because nothing counted it.
 # Its §8.5 differential compiles and runs TWO artifacts per ASCII corpus
-# block, which at ENC_MAX_BLOCKS=0 is ~6,600 compiles — the full sweep rides a
-# Linux slot, and `make test` bounds it with ENC_MAX_BLOCKS (the default, 250,
-# ~10 min). CHK3/DD12a/S-U8 are compile-only and run in full either way.
+# block, which at ENC_MAX_BLOCKS=0 is ~6,600 compiles — the battery's `test` stage
+# (scripts/battery.sh) runs that sweep, and `make test` bounds it with ENC_MAX_BLOCKS (the default, 250,
+# ~10 min). DD12a and S-U8 only compile to C and run in full either way.
 #
 #     make test-encoding-checks                            # bounded local run
-#     ENC_MAX_BLOCKS=0 make test-encoding-checks           # whole corpus (slot)
+#     ENC_MAX_BLOCKS=0 make test-encoding-checks           # whole corpus (battery)
 test-encoding-checks: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-encoding-checks.ran"; fi
 	bash tests/codegen/run_encoding_checks.sh

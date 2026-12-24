@@ -6947,3 +6947,9 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   status (2026-12-23): DONE, landed with KEEP (b3a7800cf): the D-hors floor over pcrec's sites is 2768, from the full census (tests/memfn/row_floors.tsv); its g2 column, the kit's own tests, stays PLACEHOLDER as for every `fd` row
   next: none
   refs: docs/dev/reviews/2026-11-05-r2-memfn-sp1e.md (F10)
+- [K50-DD12AI-MANIFEST] STATE:completed — DD12a(i) hot-loop shape identity: re-harvest the K50 manifest at full population
+  filed: 2026-09-25 lane varfollow
+  status (2026-12-23): DONE (lanes k50harvest, k50fix; review r319): no manifest is harvested any more. The check knows the rules by which the two encodings may differ, runs over the whole corpus in every `make test-codegen` (about 50 s at 3 workers) and has 18 sabotage rows. Not compared, and named in its PASS line: 607 `dominated` patterns and the 34 compounds, whose own suite does not see such a decision either (k50fix_report.md, F14)
+  next: none
+  refs: docs/design/plan_row_bodies/K50-DD12AI-MANIFEST.md; docs/dev/lanes/silentred_report.md; docs/dev/lanes/k50fix_report.md; tests/codegen/run_encoding_checks.sh; decisions D118; known_issues K35 K50
+  CHARTER: `tests/codegen/run_encoding_checks.sh`'s DD12a(i) (the hot-loop shape identity, [M5.0]'s structural proof that no encoding conditional reaches the VM/DFA hot path) went dead the day D118 retired `--source` (a bare operand means a file), read PAIRS=0 while printing green, and was revived by lane varmvp's `span_match` rename. Owed: the re-harvest (K50_HARVEST) at full population, each new row dispositioned; decide whether the slice should rotate or carry a full-population tier (a population nobody counts, learnings §3 / K35). FULL TEXT (long-form charter and history, moved 2026-10-12): docs/design/plan_row_bodies/K50-DD12AI-MANIFEST.md.
