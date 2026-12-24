@@ -2,9 +2,9 @@
 SAB_ID='S5298-measures_lookup_linear'
 SAB_FILE='src/core/ks_measures.c'
 SAB_SUITES='resource'
-SAB_DESC='the measurement reader finds a card or a cell by reading its sorted table from the start: same answers, quadratic; tests/resource Section 1f counts instructions'
+SAB_DESC='the measurement reader finds a card or a cell by reading its sorted table from the start: same answers, quadratic; tests/resource Section 1f bounds the CPU time of a set of 48000'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5298.'
-SAB_REACH_POP='tests/resource/run_resource_tests.sh|^mc1=.*meas_count 2000|1'
+SAB_REACH_POP='tests/resource/run_resource_tests.sh|^meas_set 48000|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    size_t lo = 0, hi = n;

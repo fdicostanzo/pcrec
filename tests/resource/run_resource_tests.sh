@@ -1845,10 +1845,11 @@ if [ "$lcr1" = 2 ] && [ "$lcr2" = 2 ]; then
 else
     bad "[K223] --list-callouts over 20 and 40 files with code: $lcr1 and $lcr2 searches, expected 2 — a search per site"
 fi
-# THE MEASUREMENT READER links without the trace, so it is counted from
-# outside: instructions of one `--list-measurements` of a set with N cards, N
-# cells and N rows derived from a cell, at N, 2N, 4N, x2.6 a doubling (S5298).
-# Where `perf` cannot count (a hosted runner), one CPU ceiling at 8N instead.
+# THE MEASUREMENT READER links without the trace, so its time is bounded from
+# outside: one `--list-measurements` of a set with N cards, N cells and N rows
+# derived from a cell (S5298). 0.1 s of CPU as it is, 14 s with a lookup that
+# reads its table from the start. One form on every box: a hosted runner has no
+# `perf`, and a second form for it had an input too small to fail.
 meas_set() {   # $1 n $2 file
     python3 -I - "$1" "$2" "$ROOT_DIR/tests/knowledge" <<'PY'
 import sys
@@ -1874,34 +1875,11 @@ d = ks_ref.digest(ks_ref.load(p))   # read before the file is reopened
 open(p, "w").write(text.replace("0" * 16, d))
 PY
 }
-meas_count() {   # $1 n -> instructions, or "nocount" where perf cannot count, or "rcN"
-    local f="$WORKDIR/meas.$1" rc=0
-    meas_set "$1" "$f"
-    perf stat -x, -e instructions:u -o "$f.perf" -- true > /dev/null 2>&1 || { echo nocount; return; }
-    "$ROOT_DIR/scripts/watchdog" -l "meas $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- perf stat -x, -e instructions:u -o "$f.perf" -- "$PCREC" "--list-measurements=$f" > "$f.log" 2>&1 || rc=$?   # [K37]
-    [ "$rc" = 0 ] || { echo "rc$rc"; return; }
-    awk -F, '/instructions/ { print ($1 ~ /^[0-9]+$/) ? $1 : "nocount"; f = 1 } END { if (!f) print "nocount" }' "$f.perf"
-}
-mc1="$(meas_count 2000)"
-case "$mc1" in
-    nocount)
-        meas_set 16000 "$WORKDIR/meas.16000"
-        rc=0
-        "$ROOT_DIR/scripts/watchdog" -l "meas 16000" -s "$K7_SECS" -c 2 -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" "--list-measurements=$WORKDIR/meas.16000" > "$WORKDIR/meas.log" 2>&1 || rc=$?
-        if [ "$rc" = 0 ]; then ok "[K223] a measurement set of 16000 cards, cells and derived rows loads within 2 s of CPU (perf cannot count here)"
-        else bad "[K223] a measurement set of 16000 cards, cells and derived rows: rc=$rc within 2 s of CPU — a lookup reads its table for each row"; fi ;;
-    *[!0-9]*) bad "[K223] the measurement set did not load ($mc1)" ;;
-    *)
-        mc2="$(meas_count 4000)"; mc4="$(meas_count 8000)"
-        case "$mc2$mc4" in
-            *[!0-9]*) bad "[K223] the measurement set did not load ($mc2, $mc4)" ;;
-            *) if [ $((10 * mc2)) -le $((26 * mc1)) ] && [ $((10 * mc4)) -le $((26 * mc2)) ]; then
-                   ok "[K223] a measurement set at N=2000, 4000, 8000: $mc1 -> $mc2 -> $mc4 instructions"
-               else
-                   bad "[K223] a measurement set at N=2000, 4000, 8000: $mc1 -> $mc2 -> $mc4 instructions (over x2.6 a doubling) — a lookup reads its table for each row"
-               fi ;;
-        esac ;;
-esac
+meas_set 48000 "$WORKDIR/meas.48000"
+rc=0
+"$ROOT_DIR/scripts/watchdog" -l "meas 48000" -s "$K7_SECS" -c 2 -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" "--list-measurements=$WORKDIR/meas.48000" > "$WORKDIR/meas.log" 2>&1 || rc=$?
+if [ "$rc" = 0 ]; then ok "[K223] a measurement set of 48000 cards, cells and derived rows loads within 2 s of CPU"
+else bad "[K223] a measurement set of 48000 cards, cells and derived rows: rc=$rc within 2 s of CPU — a lookup reads its table for each row"; fi
 # The rules the resolution keeps, each against what it gave before the index:
 # the nesting limit of `config ... from`,
 # binding order and delivered slots, and the three refusals of a name.

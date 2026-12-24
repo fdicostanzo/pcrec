@@ -316,7 +316,7 @@ LEFT: the two-names family is still x2.4 at 8,000 and is `vm_slot_name` (32% of 
 
 Measured and not slow: n `analysis` bundles none of which the target names, 178 / 343 / 673 at 2,000 / 4,000 / 8,000; `qf_walk` (src/opt/derive.c), which would read all members per reference but runs only for a pattern on the DFA, and a reference puts a pattern on the VM.
 
-WHAT HOLDS IT: tests/resource Section 1f (`brmark`, `lbreads`, `lbedges`, `vmcls`, `vmwcls`, `vmtabrd`, `varsel`, `macros`, `substnames`, `substnums`, `substvars`, the listing's search count, and an instruction count of the measurement reader). `lc_chain`'s include-clique has no count of its own.
+WHAT HOLDS IT: tests/resource Section 1f (`brmark`, `lbreads`, `lbedges`, `vmcls`, `vmwcls`, `vmtabrd`, `varsel`, `macros`, `substnames`, `substnums`, `substvars`, the listing's search count, and a CPU ceiling on the measurement reader). `lc_chain`'s include-clique has no count of its own.
 
 ## K222 — OPEN (found by lane stackfix with review r304's alloc_check witnesses, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: an allocation that fails inside the search-code kit is reported as an internal error
 
