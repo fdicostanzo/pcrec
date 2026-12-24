@@ -52,6 +52,7 @@
 #include <string.h>
 
 #include "core/internal.h"
+#include "../shared/message_fit.h"
 
 /* THE GATE (§5.4/§15, the ASK contract — see ExtWant in internal.h): demote
  * RESULT to VERDICT for a row whose module is not in the enabled set,
@@ -101,7 +102,7 @@ ExtWant pcrec_ext_gate(unsigned enabled_mask, const RegRow *r, ExtWant want)
 
 /* [DD-10] dd10b: the refusal text leaves the ExtResult for the arena, so the
  * parser's per-group frames stop carrying 256 bytes each (internal.h's
- * `ExtResult.msg`). Cut at `pcrec_error.msg`'s size, so the text a probe
+ * `ExtResult.msg`). Fitted to `pcrec_error.msg`'s size, so the text a probe
  * channel prints is the text pcrec_ctx_fail would have reported. */
 const char *pcrec_ext_msgf(Ctx *cx, const char *fmt, ...)
 {
@@ -109,7 +110,7 @@ const char *pcrec_ext_msgf(Ctx *cx, const char *fmt, ...)
     char *m = pcrec_arena_alloc(&cx->arena, n);
     va_list ap;
     va_start(ap, fmt);
-    vsnprintf(m, n, fmt, ap);
+    pcrec_message_vfit(m, n, fmt, ap);
     va_end(ap);
     return m;
 }

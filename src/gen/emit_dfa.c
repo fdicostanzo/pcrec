@@ -52,7 +52,7 @@
  * abi ritual fires next, bump this ONE constant; grep for its old value
  * finds both emission sites plus every out-of-tree reader the ritual's own
  * site list already enumerates. */
-#define PCREC_ARTIFACT_ABI 118
+#define PCREC_ARTIFACT_ABI 119
 
 /* Writes the PROVENANCE line: a C comment naming pcrec, the compiler's abi, and the pattern this artifact matches.
  *
@@ -18516,8 +18516,8 @@ void pcrec_emit_prologue(Ctx *cx, const GenNames *g, int ncaps,
                  !pcrec_enc_has_entry(pcrec_enc_by_id(cx->opt->encoding),
                                       PCREC_ENCE_VAR_VALID) ? "inert"
                  : pcrec_utf_check_on(cx) ? "whole" : "off");
-    /* [OPT-DIAL] `<PREFIX>_TUNE` — THE DIAL POSITION THE ARTIFACT WAS BUILT
-     * AT. A §6.3 family-(a) SELECTION FACT: unconditional, on every artifact
+    /* [OPT-DIAL] `<PREFIX>_TUNE` — THE DIAL POSITION THE CALLER ASKED FOR
+     * (`Ctx.tune_asked`). A §6.3 family-(a) SELECTION FACT: unconditional, on every artifact
      * of both engines, with the same value shape on each, riding the SHARED
      * prologue because the dial is neither engine's.
      *
@@ -18675,7 +18675,7 @@ void pcrec_emit_prologue(Ctx *cx, const GenNames *g, int ncaps,
      * engine family, never by presence within one). A DFA artifact or a
      * hybrid always reads `"none"`; a hybrid's start test is its prefilter. */
     pcrec_sb_stamp_str(c, g->upper, "VM_START_SCAN", pcrec_vm_start_scan_name(cx));
-    pcrec_sb_stamp_str(c, g->upper, "TUNE", pcrec_tune_token(cx->opt->tune));
+    pcrec_sb_stamp_str(c, g->upper, "TUNE", pcrec_tune_token(cx->tune_asked));
     /* [ENTRY-TABLE] E1 `<PREFIX>_PART_LAYOUT` / `_PART_LAYOUT_WHY`
      * (docs/spec/tuning.md §5.3): a mark, rendered after every length
      * decision; nothing at all where no control resolved to a layout and no

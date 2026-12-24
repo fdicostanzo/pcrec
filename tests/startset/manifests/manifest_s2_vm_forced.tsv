@@ -5697,3 +5697,16 @@ tests/backrefs/shared_names.rxt:98	--features backrefs,modifiers,named-groups	28
 # pinregen landstack7: bool7efix, tests/bool_ops/pages.rxt (four new blocks); anafix2, no corpus change (2026-12-23): +2 rows (corpus, census_s1.py NO_BENCH=1), -2 gone (2 re-keyed same options and hex, 0 lost)
 tests/bool_ops/pages.rxt:100	--features all,bool-ops	785c26795b7e5d
 tests/bool_ops/pages.rxt:128	--features all,bool-ops	5c62283f21283f3a69667c656c73657c7768696c65295c62295c772b5c62
+# pinregen (2026-12-24): +4 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/size/tune_return.rxt:25	--features unicode-props --encoding=utf8	283f3a5c707b4c7d7b312c38307d20297b327d5c707b4c757d
+tests/size/tune_return.rxt:38	--features unicode-props,assertions --encoding=utf8	5c625c707b4c7d7b312c3136307d5c625c707b507d
+tests/size/tune_return.rxt:51	--features unicode-props --encoding=utf8	285c707b4c7d7b312c3136307d29205c707b4c757d
+tests/size/tune_return.rxt:9	--features unicode-props --encoding=utf8	283f3a5c707b4c7d7b312c35307d20297b337d
+# pinregen lane lazystar: K258 (2026-12-24): +7 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/atomic_groups/lazy_open_tail.rxt:20	--features atomic-groups	283f3e6161297b382c7d3f63
+tests/atomic_groups/lazy_open_tail.rxt:42	--features atomic-groups	28617c6261297b31362c7d3f63
+tests/atomic_groups/lazy_open_tail.rxt:56	--features atomic-groups	2878293f283f3e61627c6161297b392c7d3f5b63645d
+tests/atomic_groups/lazy_open_tail.rxt:68	--features atomic-groups	283f3e61297b372c7d3f63
+tests/atomic_groups/lazy_open_tail.rxt:79	--features atomic-groups	283f3e61297b382c33307d3f63
+tests/atomic_groups/lazy_open_tail.rxt:9	--features atomic-groups	283f3e61297b382c7d3f63
+tests/atomic_groups/lazy_open_tail.rxt:90	--features atomic-groups	283f3e283f3e61297b382c7d3f2963

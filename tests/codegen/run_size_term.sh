@@ -285,7 +285,8 @@ site() {
     k="$(stamp UNROLL_K "$WORK/s.c")/$(stamp UNROLL_K_WHY "$WORK/s.c" | tr -d '"')"
     [ "$k" = 1/size-model ] && ok "$l: ships at K=1, size-model" || bad "$l: ships as $k, expected 1/size-model"
     for f in ${NO_LADDER:---size-cap=refuse -fno-size-term --unroll=8}; do
-        if pcrec_run "$PCREC" -p rx --features all "$@" "$f" -o "$WORK/s.c" --pattern "$p" 2>"$WORK/s.err"; then
+        # Without --size-cap=refuse a refusal is asked at up to four --tune positions.
+        if PCRECTIMEOUT="${PCRECTIMEOUT:-80}" pcrec_run "$PCREC" -p rx --features all "$@" "$f" -o "$WORK/s.c" --pattern "$p" 2>"$WORK/s.err"; then
             bad "$l, $f: ships K=$(stamp UNROLL_K "$WORK/s.c"), expected a refusal"
         elif grep -qE "too large$re.*try --unroll=1[^0-9]" "$WORK/s.err"; then
             ok "$l, $f: refused, and the text names --unroll=1"
@@ -1094,7 +1095,7 @@ print("|".join(sorted({"".join(r.choice("abcdefghijklmnopqrstuvwxyz") for _ in r
             corpus_patterns | tr '\n' '\0' | CHK="$CHK" ENC="$enc" COM="$com" WORK="$WORK" TB="$TIMEOUT_BIN" xargs -0 -P "$NP" -n 20 bash -c '
                 o="$WORK/fc.$$.c"
                 for p in "$@"; do
-                    e="$("$TB" 60 "$CHK" -p rx --features all --engine=vm -e "$ENC" "$COM" -o "$o" --pattern "$p" 2>&1)"; rc=$?
+                    e="$("$TB" 240 "$CHK" -p rx --features all --engine=vm -e "$ENC" "$COM" -o "$o" --pattern "$p" 2>&1)"; rc=$?
                     case "$rc:$e" in
                         *"internal error"*) r=PREMISE ;; 0:*) r=ok ;; 1:*) r=refused ;; *) r="RC$rc" ;;
                     esac

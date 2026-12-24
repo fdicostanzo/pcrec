@@ -1486,6 +1486,12 @@ static const char w10_entry[] =
     "lib \"l.rxt\"\ninclude \"f.rxt\"\n\ntarget t = one\n\n"
     "pattern (?&two)x|c\nname one\nfeatures all\nm \"bx\" 0 2\n";
 static const char w10_lib[] = "include \"g.rxt\"\n\npattern b+\nname two\nm \"b\" 0 1\n";
+/* the same library, by a spelling so long that its lines resolve from the real
+ * path of its directory (`line_dir`) */
+#define DOTS "././././././././././././././././././././././././././././././././"
+static const char w10_far[] =
+    "lib \"" DOTS DOTS DOTS DOTS DOTS "l.rxt\"\n\ntarget t = one\n\n"
+    "pattern (?&two)x|c\nname one\nfeatures all\nm \"bx\" 0 2\n";
 static const char w10_frag_f[] = "pattern c|d\nname three\nm \"c\" 0 1\n";
 static const char w10_frag_g[] = "pattern z\nname four\nm \"z\" 0 1\n";
 /* A file that two directories of a search hold, and one that shadows a
@@ -1495,12 +1501,13 @@ static const char w10_search[] =
 static const char w10_dd_a[] = "pattern a+\nname dd\nm \"a\" 0 1\n";
 static const char w10_dd_b[] = "pattern b+\nname dd\nm \"b\" 0 1\n";
 static const struct { const char *file, *text; } w10_files[] = {
+    { "w.rxt", w10_far },
     { "s.rxt", w10_search }, { "la/dd.rxt", w10_dd_a }, { "lb/dd.rxt", w10_dd_b },
     { "incd.rxt", w10_bundle }, { "t.rxt", w10_target }, { "e.rxt", w10_entry },
     { "l.rxt", w10_lib }, { "f.rxt", w10_frag_f }, { "g.rxt", w10_frag_g },
 };
 enum { W10_NFILES = sizeof w10_files / sizeof w10_files[0] };
-static char w10_dir[400], w10_target_path[480], w10_entry_path[480];
+static char w10_dir[400], w10_target_path[480], w10_entry_path[480], w10_far_path[480];
 static const char *w10_incdirs[] = { w10_dir, NULL };
 static const char *const w10_subdirs[] = { "la", "lb", "sh" };
 enum { W10_NSUB = sizeof w10_subdirs / sizeof w10_subdirs[0] };
@@ -1524,6 +1531,7 @@ static int w10_fixtures(void)
     snprintf(w10_target_path, sizeof w10_target_path, "%s/t.rxt", w10_dir);
     snprintf(w10_entry_path, sizeof w10_entry_path, "%s/e.rxt", w10_dir);
     snprintf(w10_search_path, sizeof w10_search_path, "%s/s.rxt", w10_dir);
+    snprintf(w10_far_path, sizeof w10_far_path, "%s/w.rxt", w10_dir);
     for (size_t i = 0; i < W10_NSUB; i++) {
         snprintf(w10_sub[i], sizeof w10_sub[i], "%s/%s", w10_dir, w10_subdirs[i]);
         if (mkdir(w10_sub[i], 0700)) return -1;
@@ -1653,6 +1661,7 @@ static char *w10_build_of(const char *path, const char *const *dirs, size_t ndir
     return w10_build_src(pcrec_rxt_source_parse(path, &w10_err, NULL), dirs, ndirs);
 }
 static char *w10_build(void)  { return w10_build_of(w10_entry_path, NULL, 0); }
+static char *w10_build_far(void) { return w10_build_of(w10_far_path, NULL, 0); }
 /* a library that two `--lib-path` directories hold: the first one's is built */
 static char *w10_found(void)  { return w10_build_of(w10_search_path, w10_libdirs, 2); }
 /* `--include-block`'s graph: the fragment it names, by its real path */
@@ -1683,6 +1692,7 @@ static const W10Row w10_rows[] = {
     { "pcrec_compile, a measurement set file in the unroll ladder", w10_ladder_set, 1, "pcrec_compile", 14 },
     { "pcrec_compile, an analysis file that shadows a built-in one", w10_compile_shadow, 1, "pcrec_compile", 11 },
     { "a file operand's build", w10_build,             1, NULL, 20 },
+    { "a build whose library has a long spelling", w10_build_far, 1, NULL, 14 },
     { "a build whose library two directories hold", w10_found, 1, NULL, 10 },
     { "pcrec_rxt_reach_fragments", w10_reach,          1, NULL, 9 },
     { "pcrec_limits_tsv (public)",      pcrec_limits_tsv,      0, "pcrec_limits_tsv", 0 },
@@ -1951,10 +1961,10 @@ static void w11_run(void)
         int refused = 0, answered = 0, wrong = 0;
         if (rows[i].before) rows[i].before();
         char *want = rows[i].fn();
-        /* the refusal, from the path's end (a long path is cut at its front) */
+        /* the refusal, from the path's end (a long path is cut in its middle) */
         char said[200];
         const size_t np = strlen(rows[i].path);
-        snprintf(said, sizeof said, "%s: cannot be read: %s", rows[i].path + (np > 100 ? np - 100 : 0), strerror(EMFILE));
+        snprintf(said, sizeof said, "%s: cannot be read: %s", rows[i].path + (np > 50 ? np - 50 : 0), strerror(EMFILE));
         if (!want) { bad("W11 %s: the unlimited run gave no text: %s", rows[i].name, w10_err.msg); continue; }
         for (int lim = 3; lim < LIMITS && !answered && !wrong; lim++) {
             fflush(stdout);

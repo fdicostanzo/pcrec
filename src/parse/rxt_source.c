@@ -57,6 +57,7 @@
 #include "core/internal.h"
 #include "core/ksrc.h"
 #include "enc/enc.h"
+#include "../shared/message_fit.h"
 #include "../shared/sha256.h"
 
 /* [LIM-1] (D90, 2026-08-30) THE FOUR CAPS THIS HEAD PARSER HAS ALWAYS HAD
@@ -346,58 +347,24 @@ static int rxt_fail(RxtP *p, RxtDiagClass cls, size_t line,
                     const char *fmt, ...)
     __attribute__((format(printf, 4, 5)));
 
-/* A path as a message shows it, in at most `max` bytes (8 or more): whole, or
- * with its middle cut out: `%.*s%s%s` of `head`, `path`, `dots`, `tail`. The
- * tail is the larger part, since it holds the file's own name. No character is
- * cut in two. */
-typedef struct { int head; const char *dots, *tail; } PathCut;
-static PathCut path_cut(const char *path, size_t max)
-{
-    const size_t n = strlen(path);
-    if (n <= max) return (PathCut){ (int)n, "", path + n };
-    size_t head = (max - 3) / 3, tail = n - (max - 3 - head);
-    while (head && ((unsigned char)path[head] & 0xC0) == 0x80) head--;
-    while (((unsigned char)path[tail] & 0xC0) == 0x80) tail++;
-    return (PathCut){ (int)head, "...", path + tail };
-}
-
-/* Formats a `[<class>] <path>:<line>: <fmt>` diagnostic straight into
- * `p->err->msg` (composed in place, never spliced from a scratch buffer -- see
- * the comment above for why), marks the parse failed, and returns -1 for a
- * caller to propagate. */
+/* Formats a `[<class>] <path>:<line>: <fmt>` diagnostic into `p->err->msg`,
+ * the path and the arguments giving way to the sentence where it is too long
+ * (shared/message_fit.h), marks the parse failed, and returns -1 for a caller
+ * to propagate. */
 static int rxt_fail(RxtP *p, RxtDiagClass cls, size_t line,
                     const char *fmt, ...)
 {
-    /* The prefix is written FIRST and the body straight after it, rather
-     * than formatting the body into a scratch buffer and splicing the two.
-     * The splice needs a scratch as large as the destination, so gcc's
-     * -Wformat-truncation is right to say the result may not fit — and
-     * `make strict` is -Werror. Composing in place has nothing to warn
-     * about, allocates nothing, and truncates in the one direction that
-     * keeps the file and line (which is what a reader acts on) rather
-     * than losing them to a long sentence. */
-    char *out = p->err->msg;
-    size_t cap = sizeof p->err->msg;
     /* THE TAG LEADS, which is the whole of "a stable, machine-parseable
      * position": a reader takes the bracketed word at the front and stops
      * caring about the rest, and the file:line an author acts on is still
      * the next thing they see. */
-    const char *tag = rxt_diag_class_name(cls);
+    PcrecMessage m = { 0 };
     va_list ap;
-    /* A long path gives way to the sentence, which names what is wrong, down
-     * to a quarter of the message. */
+    pcrec_message_add(&m, "[%s] %s:%zu: ", rxt_diag_class_name(cls), p->path, line);
     va_start(ap, fmt);
-    const int body = vsnprintf(NULL, 0, fmt, ap);
+    pcrec_message_vadd(&m, fmt, ap);
     va_end(ap);
-    const size_t rest = strlen(tag) + strlen("[] :: ") +
-                        (size_t)snprintf(NULL, 0, "%zu", line) + (size_t)(body < 0 ? 0 : body);
-    const PathCut c = path_cut(p->path, rest + cap / 4 < cap ? cap - 1 - rest : cap / 4);
-    int n = snprintf(out, cap, "[%s] %.*s%s%s:%zu: ", tag, c.head, p->path, c.dots, c.tail, line);
-    size_t at = (n < 0) ? 0 : (size_t)n;
-    if (at > cap - 1) at = cap - 1;
-    va_start(ap, fmt);
-    vsnprintf(out + at, cap - at, fmt, ap);
-    va_end(ap);
+    pcrec_message_put(&m, p->err->msg, sizeof p->err->msg);
     p->err->pos = 0;
     p->err->input = PCREC_ERR_INPUT_PATTERN;
     p->failed = 1;
@@ -413,8 +380,7 @@ typedef struct RxtAsk {
 
 /* The knowledge module's allocator over a source's arena, and its refusal of a
  * file that could not be read, under this reader's class tag and naming the
- * line that asks for the file (K256). The reason ends the text and must fit in
- * `pcrec_error.msg`, so a long path of the asking file gives its end. */
+ * line that asks for the file (K256). */
 typedef struct {
     Arena        *a;
     const RxtAsk *by;
@@ -427,16 +393,13 @@ static void lib_unread(void *ctx, int why, const char *said)
 {
     const LibCtx *c = ctx;
     const char *tag = rxt_diag_class_name(RXTD_VALUE_SHAPE);
-    if (!c->by)
-        pcrec_arena_lose(c->a, why, pcrec_sb_fragf(c->a, "[%s] %s", tag, said));
-    const char *rest = pcrec_sb_fragf(c->a, ":%zu: %s", c->by->line, said);
-    const size_t used = strlen(tag) + strlen("[] ...") + strlen(rest) + 1,
-                 cap = sizeof ((pcrec_error *)0)->msg, n = strlen(c->by->path),
-                 room = used < cap ? cap - used : 0;
-    pcrec_arena_lose(c->a, why, pcrec_sb_fragf(c->a, "[%s] %s%s%s", tag,
-                                               n > room ? "..." : "",
-                                               c->by->path + (n > room ? n - room : 0),
-                                               rest));
+    char *msg = pcrec_arena_alloc(c->a, sizeof ((pcrec_error *)0)->msg);
+    PcrecMessage m = { 0 };
+    pcrec_message_add(&m, "[%s] ", tag);
+    if (c->by) pcrec_message_add(&m, "%s:%zu: ", c->by->path, c->by->line);
+    pcrec_message_add(&m, PCREC_MESSAGE_SAID "%s", said);
+    pcrec_message_put(&m, msg, sizeof ((pcrec_error *)0)->msg);
+    pcrec_arena_lose(c->a, why, msg);
 }
 
 /* `path`, which the line `by` names, could not be read, for `why` (an
@@ -2771,21 +2734,12 @@ static int config_walk(RxtP *p, RxtSource *src, RxtRow *r,
     for (size_t d = 0; d < depth; d++) {
         if (stack[d] != r) continue;
         /* name every member from the point the cycle closes */
-        char members[512];
-        size_t at = 0;
-        for (size_t k = d; k < depth && at + 1 < sizeof members; k++) {
-            int w = snprintf(members + at, sizeof members - at, "%s -> ",
-                             stack[k]->name);
-            /* snprintf returns what it WOULD have written; letting that
-             * past `at` would make the next `sizeof members - at` wrap to
-             * an enormous size_t and hand snprintf a bogus bound. */
-            if (w < 0) break;
-            at += (size_t)w;
-            if (at >= sizeof members) { at = sizeof members - 1; break; }
-        }
-        snprintf(members + at, sizeof members - at, "%s", r->name);
+        StrBuf members = pcrec_sb_scratch(p->arena);
+        for (size_t k = d; k < depth; k++)
+            pcrec_sb_printf(&members, "%s -> ", stack[k]->name);
+        pcrec_sb_puts(&members, r->name);
         return rxt_fail(p, RXTD_SCHEMA_CONSTRAINT, r->line,
-                        "'config %s from' is a cycle: %s", r->name, members);
+                        "'config %s from' is a cycle: %s", r->name, members.p);
     }
     if (depth >= RXT_FROM_NEST_MAX)
         return rxt_fail(p, RXTD_SCHEMA_CONSTRAINT, r->line,
@@ -4573,18 +4527,31 @@ static char *join_path(Arena *a, const char *dir, const char *rest)
     return p;
 }
 
+/* The real path of the directory spelled `dir`, or `dir` where that path does
+ * not lead to it. */
+static const char *usable_real(Arena *a, const char *dir)
+{
+    const char *real = reach_real(a, dir);
+    struct stat st;
+    const KsThere there = pcrec_ks_there(stat(real, &st) == 0);
+    if (there.why == ENOMEM) rxt_unread(a, NULL, real, there.why);
+    return there.is == KS_THERE ? real : dir;
+}
+
 /* The directory a line of `s` resolves `ref` in: the one `s` is spelled in, so
  * that a file is named as the lines spell it, until that spelling with `ref`
  * would be longer than a message can show; then the same directory's real path.
  * A chain of files that each go through `..` would otherwise add up its
  * spellings until the system's path limit refuses files that are there (K255).
  * The two name one directory, `..` included: the system resolves `..` in the
- * real one. Where the real path cannot be learned the spelling stays. */
+ * real one. Where the real path cannot be learned, or cannot be used (it goes
+ * through every directory above, and one of them may not be searched), the
+ * spelling stays. */
 static const char *line_dir(Arena *a, RxtSource *s, const char *ref)
 {
     const char *own = path_dir(a, s->path);
     if (strlen(own) + strlen(ref) < sizeof ((pcrec_error *)0)->msg) return own;
-    if (!s->dir) s->dir = *own ? reach_real(a, own) : own;
+    if (!s->dir) s->dir = *own ? usable_real(a, own) : own;
     return s->dir;
 }
 
@@ -4902,18 +4869,16 @@ static int reach_verify(Arena *a, RxtReach *g, pcrec_error *err)
     for (size_t i = 0; i < g->n; i++) {
         const RxtReachEdge *e = &g->e[i];
         if (!e->pin || (e->digest && !strcasecmp(e->pin, e->digest))) continue;
-        /* The location and the file first, the digest it HAS (what the
-         * fix needs) next, the advice last: `pcrec_error.msg` is 256
-         * bytes, a truncation eats the tail, and the pin is on the named
-         * line already. */
+        /* The digest the file HAS is what the fix needs, so it stays whole;
+         * the pin is on the named line already. */
         RxtP fp = { .path = e->from, .err = err };
         if (!e->digest)
             return rxt_fail(&fp, RXTD_SCHEMA_CONSTRAINT, e->line,
                             "%s %s: sha256 pin not verified, the file could "
                             "not be read whole", e->kind, e->to);
         return rxt_fail(&fp, RXTD_SCHEMA_CONSTRAINT, e->line,
-                        "%s %s: sha256 pin mismatch, the file hashes to %s; "
-                        "re-inspect it, then update the pin",
+                        "%s %s: sha256 pin mismatch, the file hashes to %.64s"
+                        PCREC_MESSAGE_ADVICE "; re-inspect it, then update the pin",
                         e->kind, e->to, e->digest);
     }
     reach_search(a, g, &g->unpinned, NULL);
@@ -5073,24 +5038,9 @@ static int closure_enter(RxtClosure *cl, RxtSource *s, const char *respath)
         const size_t prior = pcrec_names_add(&cl->root->arena, &cl->def_at, r->name,
                                          strlen(r->name), cl->ndefs);
         if (prior != cl->ndefs)
-                /* THE WORST CASE OF THE FOUR: TWO full paths under one
-                 * `pcrec_error.msg`, `rxt_fail`'s own `<path>:<line>: `
-                 * prefix (this file) plus `cl->defs[k].file:line` (the
-                 * OTHER file) in the body — both grow with `TMPDIR`, so
-                 * this is the only one of the four paying the TMPDIR tax
-                 * TWICE and needs the tightest prose. "'%s' dup: %s:%zu"
-                 * is the two locations and nothing else; "is declared
-                 * twice in the lib closure" (the original wording) was
-                 * measured truncating the SECOND path's own extension on
-                 * this box's own TMPDIR, which is what W1.3's
-                 * `compose_dup_definition.rxt` needle exists to catch. */
-            {
-                const char *of = cl->defs[prior].file;
-                const PathCut c = path_cut(of, sizeof cl->p->err->msg / 2);
-                return rxt_fail(&fp, RXTD_SCHEMA_CONSTRAINT, r->line,
-                                "'%s' dup: %.*s%s%s:%zu", r->name, c.head, of,
-                                c.dots, c.tail, cl->defs[prior].line);
-            }
+            return rxt_fail(&fp, RXTD_SCHEMA_CONSTRAINT, r->line,
+                            "'%s' dup: %s:%zu", r->name,
+                            cl->defs[prior].file, cl->defs[prior].line);
         unsigned long long f = 0;
         char badc = 0;
         if (pcrec_rxt_flags_from_letters(r->flags, &f, &badc) != 0)
@@ -5182,7 +5132,7 @@ static int closure_walk(RxtClosure *cl, RxtSource *s, const char *respath)
                              arena_strdup(&cl->root->arena, kerr.msg));
         if (!kid)
             return rxt_fail(&fp, RXTD_VALUE_SHAPE, r->line,
-                            "'lib %s' does not parse: %s", r->value, kerr.msg);
+                            "'lib %s' does not parse: " PCREC_MESSAGE_SAID "%s", r->value, kerr.msg);
         if (cl->root->nkids == cl->root->kidcap) {
             size_t nc = cl->root->kidcap ? cl->root->kidcap * 2 : 4;
             RxtSource **nv = realloc(cl->root->kids, nc * sizeof *nv);

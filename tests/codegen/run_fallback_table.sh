@@ -240,6 +240,10 @@ fi
 # `ok` or `refused`. A trace compiler that prints NO fallback record on a
 # witness expected to arrive is a FAIL like any other mismatch: a record
 # site that stopped printing reads as "(none)" and never as a pass.
+# A pattern refused for its emitted bytes is run again at `min-size`, then at
+# `max-speed` (docs/spec/tuning.md §5.5¶2): the three runs' rows are listed,
+# each run ending in its `refuse@size`. One that no byte limit refused
+# (seq-nodes, past the VM's node limit) has one run.
 fseq() {
     local id="$1" key="$2" erc="$3" want="$4" pat="$5"; shift 5
     local bin="REF_$key" rc got
@@ -414,7 +418,7 @@ fseq seq-cmppart  trlowsize ok 'drop-premul@size > refuse@size > drop-premul@siz
 W_DECL='[ab]*a[ab]{13}c?d?e?f?'
 fseq seq-decl     trplain ok 'drop-premul@size > decline-dfa-size@size'         "$W_DECL"
 fstate seq-decl 2 'dd=1'
-fseq seq-decldfa  trplain refused 'drop-premul@size > refuse@size'              "$W_DECL" --engine=dfa
+fseq seq-decldfa  trplain refused 'drop-premul@size > refuse@size > refuse@size > drop-premul@size > refuse@size'              "$W_DECL" --engine=dfa
 fseq seq-declref  trplain refused 'refuse@size'                                 "$W_DECL" --size-cap=refuse
 # [K177, r183 CHK-1] the declined artifact's ENGINE_WHY, read: the refused
 # figure (total bytes, over the 1,000,000 B cap), the cap, and the offset suffix.
@@ -435,7 +439,7 @@ fwhy seq-decl '^dfa over the emitted-size cap: [0-9]+ bytes \(limit 1000000\) at
 # decline: the figure and cap are the VM artifact's own (code bytes against the
 # code cap, limits.md section 8.4 paragraph 4), never the declined DFA's.
 W_DECLBOTH='kemubcrd|lsbqgbcn|nchcrnbs|dhuusbss|mbhbrejn|erdsjrvf|dssugldr|wcsbtgpv|rnykosol|jhzfwyhc|sjqpkxoj|tcdqnfyk|epnbvcyr|szkkwltp|szoccipw|vcbxwjus|vojwmvla|olftdpbg|yjexhmmp|cfomrien|riwnlvmh|ecfehvha|psfijaen|rltskewq|tuvxboyv|zrmmmmdp|umbgcgof|dktbdase|rdltacgt|meuiltlp|ddpoppjc|edxkxipw|fqagqlew|rayqjucw|iqlflyhr|ryqkuhtz|zygzhmxz|hgqplxaa|zipigwtl|ozxllchd|hpgkgptt|apulzucv|dmzwygpf|nzukczxm|omxcxffe|aesozuet|tpvlerre|aazxudqx|enggaigj|qhyskirn|ebxlovsq|nqereqqa|oyftayze|feptxdrb|kvqqrpzy|drbhgiby|dqorayco|ktqtqgwi|oqrzpqhw'
-fseq seq-declboth trlowsize refused 'drop-anchored@size > drop-premul@size > decline-dfa-size@size > drop-handoff@size > drop-islands@size > refuse@size' "$W_DECLBOTH"
+fseq seq-declboth trlowsize refused 'drop-anchored@size > drop-premul@size > decline-dfa-size@size > drop-handoff@size > drop-islands@size > refuse@size > drop-anchored@size > decline-dfa-size@size > drop-handoff@size > drop-islands@size > refuse@size > drop-anchored@size > drop-premul@size > decline-dfa-size@size > drop-handoff@size > drop-islands@size > refuse@size' "$W_DECLBOTH"
 frefmsg() {
     local id="$1" want="$2"
     if grep -Eq -- "$want" "$WORK/$id.trace"; then ok "refusal $id: text matches /$want/"
@@ -540,11 +544,11 @@ fseq seq-early    trplain ok 'size-term-trial@size > size-term-trial@size > size
 # finish and are over the total cap. The backreferences keep the prefilter and the handoff out of the program; the
 # stopped final attempt has drop-islands asked as seq-earlyref's does.
 W_NEST8R="$W_NEST8$(printf '(?:.\\1)%.0s' 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)"
-fseq seq-trialref trlowsize refused 'size-term-trial@size > drop-islands@size > size-term-trial@size > refuse@size' \
+fseq seq-trialref trlowsize refused 'size-term-trial@size > drop-islands@size > size-term-trial@size > refuse@size > size-term-trial@size > drop-islands@size > size-term-trial@size > refuse@size > size-term-trial@size > drop-islands@size > size-term-trial@size > refuse@size' \
                   "$W_NEST8R" --max-emit-code-bytes=130000
 # the same stop on a compile that ends refused: `drop-islands` is asked as if the stopped program had islands (it is IN
 # the program, and the attempt never stamped it), which costs one more run of the ladder and no answer
-fseq seq-earlyref trlowsize refused 'size-term-trial@size > size-term-trial@size > size-term-trial@size > drop-islands@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > refuse@size' "$W_NEST8"
+fseq seq-earlyref trlowsize refused 'size-term-trial@size > size-term-trial@size > size-term-trial@size > drop-islands@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > refuse@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > drop-islands@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > refuse@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > drop-islands@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > refuse@size' "$W_NEST8"
 # T1 row 10 (refuse) under every label it is asked on
 fseq seq-refovf   trplain refused 'refuse@overflow'                            '(?:ab){0,16000}' --engine=dfa
 fseq seq-refsize  trplain refused 'refuse@size'                                '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --size-cap=refuse --harness=no-start-landing

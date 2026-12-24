@@ -13,8 +13,9 @@
  * differences are listed rather than copied (§9.5).
  *
  * DEPENDENCY RULE (§9.2, sabotage S989): `ksrc.c` and this header include
- * libc, POSIX `<dirent.h>`/`<sys/stat.h>`, this header and the leaf
- * `shared/ks_name.h` (the name rule, itself libc only) ONLY — never
+ * libc, POSIX `<dirent.h>`/`<sys/stat.h>`, this header and two leaves of
+ * shared/, themselves libc only (`ks_name.h`, the name rule; `message_fit.h`,
+ * a refusal's text cut to its buffer) ONLY — never
  * `core/internal.h`, which pulls in `Arena`, `StrBuf`, `Ctx` and the whole
  * compiler. They allocate through a caller's `KsAlloc` and report through a
  * fixed `KsErr`, so a tool that links the parts (`pcrec-measure`, §7.1)

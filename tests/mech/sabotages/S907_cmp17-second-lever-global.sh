@@ -9,10 +9,10 @@ SAB_DESC='a second global under the lever'\''s reserved prefix, so the lever is 
 SAB_DOC_FIGURE='HAND-MEASURED by lane cpb4 2026-10-12 (plant applied to the lane tip, tree rebuilt): compound arm 3 FAIL lines (run_lever_fence.sh (a): 2 globals under pcrec_harness_ in libpcrec.a; its planted-second-global control no longer differs from the shipped input). The matrix figure is owed at the slot.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
+SAB_BEFORE='    return compile_fitted(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
                           hopt ? &in : NULL, NULL);
 }'
-SAB_AFTER='    return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
+SAB_AFTER='    return compile_fitted(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
                           hopt ? &in : NULL, NULL);
 }
 int pcrec_harness_compile_s907(void);

@@ -362,7 +362,9 @@ static void code_line_dir(StrBuf *c, size_t line, const char *file)
     pcrec_sb_puts(c, "\"\n");
 }
 
-const char *pcrec_code_source_pos(PcrecCodePos *at, const Ast *a, size_t *line, size_t *col)
+/* The position of `a`'s first byte: the source file, its line and, when the
+ * bytes map one to one onto the line, its column (0 otherwise). */
+static PcrecCodeAt code_source_pos(PcrecCodePos *at, const Ast *a)
 {
     /* F38: the source is the NODE's (a definition's own text and file
      * inside a definition), never the target's. */
@@ -372,8 +374,8 @@ const char *pcrec_code_source_pos(PcrecCodePos *at, const Ast *a, size_t *line, 
 
     /* The segment's first byte, as a source position: the pattern's own
      * lines below its first (a `pattern-esc` value is ONE source line). */
-    *line = a->u.callout->line ? a->u.callout->line : 1;
-    *col = 0;
+    PcrecCodeAt r = { a, a->u.callout->file ? a->u.callout->file : "<pattern>",
+                      a->u.callout->line ? a->u.callout->line : 1, 0 };
     if (!esc) {
         if (at->src != src || to < at->at)
             *at = (PcrecCodePos){ .src = src, .read = at->read };
@@ -383,21 +385,36 @@ const char *pcrec_code_source_pos(PcrecCodePos *at, const Ast *a, size_t *line, 
             if (b == '\n') { at->newlines++; at->bol = at->at + 1; at->uneven = false; }
             else if (b == '\t' || b >= 0x80) at->uneven = true;
         }
-        *line += at->newlines;
+        r.line += at->newlines;
         const size_t c = at->bol > 0 || !a->u.callout->file ? 1 : a->u.callout->col;
         if (a->u.callout->code_exact && c > 0 && !at->uneven)
-            *col = c + (to - at->bol);
+            r.col = c + (to - at->bol);
     }
-    return a->u.callout->file ? a->u.callout->file : "<pattern>";
+    return r;
+}
+
+const PcrecCodeAt *pcrec_code_segments(Ctx *cx)
+{
+    PcrecCodeAt *segs = pcrec_arena_alloc(&cx->arena, (size_t)(cx->ncodesegs + 1) * sizeof *segs);
+    memset(segs, 0, (size_t)(cx->ncodesegs + 1) * sizeof *segs);
+    for (int i = 1; i <= cx->ncallouts; i++)
+        if (cx->callout_nodes[i]->u.callout->bind == CO_CODE)
+            segs[cx->callout_nodes[i]->u.callout->seg].node = cx->callout_nodes[i];
+    PcrecCodePos at = { 0 };
+    for (int s = 1; s <= cx->ncodesegs; s++)
+        if (segs[s].node) segs[s] = code_source_pos(&at, segs[s].node);
+    if (cx->ncodesegs) pcrec_walk_trace("codepos", cx->ncodesegs, at.read);
+    return segs;
 }
 
 /* One segment: its comment and its function, the user's text under its
- * `#line`. */
-static void code_segment(Ctx *cx, StrBuf *c, PcrecCodePos *at, const Ast *a)
+ * `#line`. Returns the spaces written before it. */
+static long long code_segment(Ctx *cx, StrBuf *c, const PcrecCodeAt *seg)
 {
+    const Ast *a = seg->node;
     const bool esc = a->u.callout->esc;
-    size_t line, col;
-    const char *file = pcrec_code_source_pos(at, a, &line, &col);
+    const size_t line = seg->line, col = seg->col;
+    const char *file = seg->file;
     const size_t pad = col > 0 && col <= PCREC_MAX_CODE_PAD_COLUMN ? col - 1 : 0;
 
     pcrec_sb_putc(c, '\n');
@@ -425,7 +442,6 @@ static void code_segment(Ctx *cx, StrBuf *c, PcrecCodePos *at, const Ast *a)
     if (!esc) {
         code_line_dir(c, line, file);
         for (size_t i = 0; i < pad; i++) pcrec_sb_putc(c, ' ');
-        at->read += (long long)pad;
         pcrec_sb_printf(c, "%.*s", (int)tn, t);
     } else {
         /* Every decoded line maps to the opener's line; no column. */
@@ -443,6 +459,7 @@ static void code_segment(Ctx *cx, StrBuf *c, PcrecCodePos *at, const Ast *a)
         code_gnames(cx, c, a->u.callout->view_names, false);
         code_gnames(cx, c, cx->named_groups, true);
     }
+    return esc ? 0 : (long long)pad;
 }
 
 /* One `code-header` line, unless an earlier one (its text in `seen`)
@@ -488,18 +505,15 @@ void pcrec_emit_code_block(Ctx *cx, StrBuf *c)
     for (int i = 0; i < nh; i++)
         code_header(cx, c, &in->code_headers[i], in->code_file, &seen);
     /* The segments by number; one the tree no longer holds has no node. */
-    const Ast **segs = pcrec_arena_alloc(&cx->arena, (size_t)(cx->ncodesegs + 1) * sizeof *segs);
-    for (int i = 1; i <= cx->ncallouts; i++)
-        if (cx->callout_nodes[i]->u.callout->bind == CO_CODE)
-            segs[cx->callout_nodes[i]->u.callout->seg] = cx->callout_nodes[i];
+    const PcrecCodeAt *segs = pcrec_code_segments(cx);
     for (int s = 1; s <= cx->ncodesegs; s++)
-        for (int h = 0; segs[s] && h < segs[s]->u.callout->nheaders; h++)
-            code_header(cx, c, &segs[s]->u.callout->headers[h],
-                        segs[s]->u.callout->file, &seen);
-    PcrecCodePos at = { 0 };
+        for (int h = 0; segs[s].node && h < segs[s].node->u.callout->nheaders; h++)
+            code_header(cx, c, &segs[s].node->u.callout->headers[h],
+                        segs[s].node->u.callout->file, &seen);
+    long long pads = 0;
     for (int s = 1; s <= cx->ncodesegs; s++)
-        if (segs[s]) code_segment(cx, c, &at, segs[s]);
-    pcrec_walk_trace("codepos", cx->ncodesegs, at.read);
+        if (segs[s].node) pads += code_segment(cx, c, &segs[s]);
+    pcrec_walk_trace("codepad", cx->ncodesegs, pads);
     if (cx->ncodesegs) code_macros(cx, c, false);
     size_t lines = 0;
     for (size_t i = from; i < c->len; i++) lines += c->p[i] == '\n';

@@ -20,6 +20,7 @@
 
 #include "core/ks_measures.h"
 #include "core/ksrc.h"
+#include "../shared/message_fit.h"
 
 /* ---- the spec's closed vocabularies ---------------------------------- */
 
@@ -107,11 +108,12 @@ static int mfail(KsErr *err, const char *where, const char *fmt, ...)
 static int mfail(KsErr *err, const char *where, const char *fmt, ...)
 {
     va_list ap;
-    int n = snprintf(err->msg, sizeof err->msg, "%s: ", where);
-    if (n < 0 || (size_t)n >= sizeof err->msg) n = 0;
+    PcrecMessage m = { 0 };
+    pcrec_message_add(&m, "%s: ", where);
     va_start(ap, fmt);
-    vsnprintf(err->msg + n, sizeof err->msg - (size_t)n, fmt, ap);
+    pcrec_message_vadd(&m, fmt, ap);
     va_end(ap);
+    pcrec_message_put(&m, err->msg, sizeof err->msg);
     return -1;
 }
 
@@ -697,7 +699,7 @@ int pcrec_ks_meas_parse(const KsAlloc *a, const char *text, size_t len,
     KsMeasSet *set = a->alloc(a->ctx, sizeof *set);
     KsErr terr;
     if (pcrec_ks_tsv_read(a, text, len, &t, &terr))
-        return mfail(err, where, "%s", terr.msg);
+        return mfail(err, where, PCREC_MESSAGE_SAID "%s", terr.msg);
     for (size_t i = 0; i < t.nsec; i++) {
         const KsTsvSection *s = &t.sec[i];
         if (!*s->name) {
