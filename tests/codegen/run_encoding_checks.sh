@@ -219,7 +219,7 @@ K70_REFUSAL="inline option 'r' (caseless-restrict) is not implemented under enco
 # $d/r.out and $d/r.err and its counts to $d/r.n, replayed in corpus order.
 enc_block() {   # <dir> <patb> <subs>
     local d="$1" patb="$2" subs="$3" pat cell sb subj slen out arr
-    local n_diff=0 n_div=0 n_cc=0 n_r=0 fail=0
+    local n_diff=0 n_div=0 n_ask=0 n_r=0 fail=0
     pat="$(printf '%s' "$patb" | base64 -d)"
     # emit both encodings with features all (ASCII patterns may use modules);
     # a byte refusal is not this check's subject (perr already filtered; a
@@ -234,10 +234,14 @@ enc_block() {   # <dir> <patb> <subs>
                 bad "§8.5 pattern compiled under byte but NOT utf8: $pat"
                 n_div=$((n_div + 1))
             fi
+        # an artifact that asks its caller for a callout function or a variable
+        # does not build with this driver: counted. Any other refusal by gcc fails.
+        elif grep -qE '^#define B_(CALLOUTS|NVARS) ' "$d/b.h"; then
+            n_ask=1
         else
             cp "$WORKDIR/drv.c" "$d/drv.c"
-            if ! gen_cc "encchk ${d##*_}" "$CC" -O1 -w -I "$d" -o "$d/t" "$d/drv.c" "$d/b.c" "$d/u.c" >/dev/null 2>&1; then
-                n_cc=1
+            if ! gen_cc "encchk ${d##*_}" "$CC" -O1 -w -I "$d" -o "$d/t" "$d/drv.c" "$d/b.c" "$d/u.c" >"$d/cc.log" 2>&1; then
+                bad "§8.5 gcc refuses the pair of pat=[$pat]: $(grep -m1 error "$d/cc.log" || tail -1 "$d/cc.log")"
             elif [ "$subs" != "-" ]; then
                 IFS=';' read -ra arr <<< "$subs"
                 for cell in "${arr[@]}"; do
@@ -252,7 +256,7 @@ enc_block() {   # <dir> <patb> <subs>
             fi
         fi
     fi
-    echo "$n_diff $n_div $n_cc $n_r $fail" > "$d/r.n"
+    echo "$n_diff $n_div $n_ask $n_r $fail" > "$d/r.n"
 }
 
 # ENC_PROCS workers (default: the PROCS make was given, else 3); 1 is the
@@ -269,15 +273,15 @@ while IFS=$'\t' read -r patb subs; do
 done < "$WORKDIR/blocks.tsv"
 wait
 
-diffn=0; diverge=0; ccfail=0; k70n=0
+diffn=0; diverge=0; asks=0; k70n=0
 for ((i = 0; i < nblocks; i++)); do
     d="$WORKDIR/b_$i"
     cat "$d/r.out"; cat "$d/r.err" >&2
-    if ! read -r n_diff n_div n_cc n_r n_fail 2>/dev/null < "$d/r.n"; then
+    if ! read -r n_diff n_div n_ask n_r n_fail 2>/dev/null < "$d/r.n"; then
         bad "§8.5 the worker for block $i left no result"
         continue
     fi
-    diffn=$((diffn + n_diff)); diverge=$((diverge + n_div)); ccfail=$((ccfail + n_cc))
+    diffn=$((diffn + n_diff)); diverge=$((diverge + n_div)); asks=$((asks + n_ask))
     k70n=$((k70n + n_r)); fail=$((fail + n_fail))
 done
 echo "  §8.5 documented utf8 (?r) refusals: $k70n"
@@ -285,7 +289,7 @@ if [ "$ENC_MAX_BLOCKS" = 0 ] && [ "$k70n" -eq 0 ]; then
     bad "§8.5 the full sweep met no utf8 (?r) refusal -- if K70's refusal is gone, delete the K70 excuse"
 fi
 
-echo "  §8.5 ran $diffn ASCII blocks ($ccfail cc-skipped), $diverge divergences"
+echo "  §8.5 ran $diffn ASCII blocks ($asks not run: they ask the caller for a callout function or a variable), $diverge divergences"
 if [ "$diverge" -eq 0 ]; then
     ok "§8.5 byte and utf8 artifacts agree on every ASCII subject ($diffn blocks)"
 else

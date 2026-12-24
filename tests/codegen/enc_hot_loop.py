@@ -396,16 +396,17 @@ def widens_under_utf8(pat):
             code = next(int(g, b) for g, b in zip(m.groups(), (16, 16, 8, 8)) if g)
             if code >= 0x80:
                 return True
-            i, prev = m.end(), chr(code)
-            if folds(lo or prev, prev):
+            if folds(lo or chr(code), chr(code)):
                 return True
-            lo = None
+            i, prev, lo = m.end(), None if lo else chr(code), None
             continue
         if c == '\\':
             e = pat[i + 1:i + 2]
             if e and (e in WIDENING_ESCAPES or (ucp and e in UCP_ESCAPES)):
                 return True
-            i, prev, lo = i + 2, None, None
+            if lo and not e.isalnum() and folds(lo, e):
+                return True
+            i, prev, lo = i + 2, None if lo or e.isalnum() else e, None
             continue
         if in_class:
             if c == ']':
@@ -418,7 +419,7 @@ def widens_under_utf8(pat):
                 continue
             elif folds(lo or c, c):
                 return True
-            prev, lo = c, None
+            prev, lo = None if lo else c, None
         elif c == '[':
             in_class, prev = True, None
             if pat[i + 1:i + 2] == '^':
@@ -630,10 +631,11 @@ def check_pattern(pat):
 
 
 DEFINE_RE = re.compile(r'^#define RX_\w+ ')
-# A compiler fault this check found (k50fix_report.md): under the start gate `$|a` loses
-# the memchr skip that `\z|a` keeps. The gate does not ask for it (two states
-# that differ only on a next byte the `$` view never meets). Exempt BY NAME, for
-# exactly these stamps; a pattern that stops showing them is a fault here.
+# A COMPILER FAULT THIS CHECK FOUND (docs/dev/lanes/k50fix_report.md): under the
+# start gate `$|a` loses the memchr skip that `\z|a` keeps. The gate does not
+# need that: two states are kept apart by a next byte the `$` view never meets.
+# Exempt BY NAME and for exactly these stamps; the caller fails when a named
+# pattern no longer shows them, so the exemption goes with the fault.
 GATE_LOSES_MEMCHR = ['$|a', '$|\\n']
 MEMCHR_LOST = sorted('#define RX_%s "%s"' % kv for kv in (
     ('DFA_PREFILTER', 'memchr-bounded'), ('DFA_PREFILTER', 'none'), ('MEMFN_LIBC', 'memchr'), ('MEMFN_LIBC', 'none')))
@@ -642,7 +644,8 @@ DENY_TAG = "\x01deny:"      # compiled under -fno-long-lookaround-dfa
 # retried lookbehind under the denial. The seam floor names a row that loses its
 # last pattern; its witness goes here. So do class ranges with an escaped end,
 # which hold an `s` or a `k` (widens_under_utf8).
-WITNESSES = [r'(*UCP)\b\w+\b', r'(?i)[A-\x5a]q', r'(?i)[\x72-t]q', DENY_TAG + '(?<=a{1,2}|b)x', DENY_TAG + '(?<!a{1,2}|b)x']
+WITNESSES = [r'(*UCP)\b\w+\b', r'(?i)[A-\x5a]q', r'(?i)[\x72-t]q',
+             DENY_TAG + '(?<=a{1,2}|b)x', DENY_TAG + '(?<!a{1,2}|b)x']
 
 
 def is_compound(text):
