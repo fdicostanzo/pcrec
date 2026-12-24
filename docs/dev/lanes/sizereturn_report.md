@@ -6,7 +6,7 @@ The fault is confirmed on 6cbedcd2e: `-e utf8 --features=all`, `(?:\p{L}{1,50} )
 
 Fix: a compile refused for its SIZE at any position but `min-size` is run once more, whole, with only the position replaced (`compile_fitted`, src/core/compile.c, around the unchanged attempt loop `compile_driver`; all six library entries go through it). Every cell of the dial moves at once; nothing names a cell or a wide class. If the second run fits, it ships; if not, the first refusal is the answer.
 
-The artifact is `min-size`'s but for two stamps (ruling R-1a): `<PREFIX>_TUNE` keeps the position asked for, `<PREFIX>_ENGINE_SEL` reads `"size-cap-retry"`. One stderr line names both positions. No option, no new stamp, no `rx_info` field, no row in `--list-axes`, no abi step.
+The artifact is `min-size`'s but for two stamps (ruling R-1a): `<PREFIX>_TUNE` keeps the position asked for, `<PREFIX>_ENGINE_SEL` reads `"size-cap-retry"`. One stderr line names both positions. No option, no new stamp, no `rx_info` field, no row in `--list-axes` (the text of the existing `size-cap-retry` row says it), no abi step.
 
 ### State from one run to the next
 
@@ -42,7 +42,8 @@ Final code is f9b94bafe; the reference is 6cbedcd2e.
 |---|---|
 | corpus, 6,463 distinct patterns, both encodings, five positions (`sweep.py`) | 59,184 cells that compiled before: 0 bytes moved; 5,430 refused in both: 0 texts moved; uneven patterns 4 before (the new `.rxt` file's), 0 after |
 | 1,499 rows of stepped shapes and growth cells times flag sets, five positions (`pool.py`) | uneven 101 before, 20 after, all 20 under `--size-cap=refuse`; 3,021 cells that compiled before: 0 moved; 81 rows newly compile: 80 are `min-size`'s bytes but for the two stamps, 1 also quotes a size 2 to 7 bytes larger |
-| @EMIT@ |
+| `scripts/emit_sweep.py`, final code | `--tune=-2`, utf8 and byte: 0 artifacts moved in every stream; 4 rows of the new `.rxt` file in the facts stream now compile; 1 dump moved, the `--list-axes` text of `size-cap-retry`, which I extended. Each pass ends rc 1 for those and for `--extra` arms having no pinned floor. The other eight passes are OWED (below) |
+| the same on the build before R-1 | -2 and 0 in both encodings: 0 artifacts moved, only the new file's 4 patterns compile |
 | answers of the new artifacts | tests/size/tune_return.rxt, 4 patterns, 39 cases, expectations from libpcre2: 39 passed |
 | `run_tune_dial.sh` | 127 passed, 0 failed; new §7: 7 patterns only `min-size` fits, 56 large shapes, 1 corpus pattern in 20 (`TUNE_EVERY=1`: all), 8 failed allocations |
 | §7's Python check on the unfixed compiler, before R-1's stamps | 3 passed, 13 failed |
@@ -57,6 +58,7 @@ Not covered: no witness for a compound's part (4c), and none for a second run un
 ## State at handoff
 
 - K244 is marked FIXED in known_issues.md, with the 7-byte margin and the `--size-cap=refuse` exception.
+- Owed: eight `emit_sweep.py` passes (-1, 0, +1, +2, both encodings), running as I end; read `/var/tmp/pcrec-pcrec/scratch/sizereturn/es2.log` for ten `rc` lines and no mover but the `--list-axes` text and the four patterns of tune_return.rxt. `sweep.py` has already compared the `.c` output at all ten on the final code. Keep this worktree until it is done.
 - Owed: the full suite (main's, in the cloud). `make test-codegen` was run only through the scripts named above.
 - test-tune-dial grew from about 3 s to about 50 s at 3 jobs; the cloud test shard table still carries its old weight.
 - Pins moved for the new `.rxt` file only (rxtsource, startset, d3).
