@@ -4850,5 +4850,10 @@ never edited afterwards.
 - `scratchprune_report.md` — D226: `scripts/scratchprune` and the one remover `scripts/saferemove.py`; tmpdir.sh and wtprune --dir use it; first list in `scratchprune_evidence/`.
 - `scratchfix_report.md` — D226, review r320's fixes F1 to F13 on `scripts/scratchprune`, `saferemove.py` and `wtprune`; new lists `list2_scratch.txt` and `list2_age.txt` in `scratchprune_evidence/`; `make test-remover`.
 - `scratchfix2_report.md` — D226, review r323's fixes: one `judge()` for the list, the move and the deletion; `wtprune --dir` takes the named directory only, `--force` copies before it removes; lists `list3_scratch.txt`, `list3_age.txt`.
+- `oom2_report.md` — K226 and K228: a landing for an arena no compile owns, a compound part that broke refuses the compile, every function of lib/pcrec.h driven through failing allocations (S5211-S5220).
+- `oom2fix_report.md` — review r318's fixes: one probe for every file call that can fail for want of memory, a swallowed failure is a red, the command line under the injector in the `resource` arm (S5253-S5255, S5261-S5263).
+- `widearch_report.md` — the architecture note for [WIDE-CLASS-STEP], D227 (docs/design/wide_class_arch.md): the machine form as a declared table, one key as the way back.
+- `widearch2_report.md` — rev 2 of that note after review r325: the condition on the preferred row, the form table asked in the driver, one line per finding W1-W30.
+- `reread_report.md` — study of searches that read the same text again (K195, K199, K201, K202): census, PCRE2 growth, a hand-made scan memory on emitted C; note `docs/design/search_reread.md`, scripts `reread_evidence/`.
 - `anafix_report.md` — K230 (2026-12-23, lane anafix): the analyzer's default scan is what the compiler reads, its usage text, the guide chapter on analyses (S5241).
 - `anafix2_report.md` — the fixes of review r317: K230's class (every analyzer form that ends rc 0 loads in the compiler, or usage names it) and K231, the merge's dead stack read (S5247-S5250).

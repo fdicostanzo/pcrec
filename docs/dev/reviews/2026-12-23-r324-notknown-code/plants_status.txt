@@ -1,0 +1,38 @@
+S5277 alloc_check rc=1 cli_alloc rc=1 secs=391 ac-FAIL=103 cli-FAIL=8 k234 block pass=12 fail=15
+S5278 alloc_check rc=1 cli_alloc rc=1 secs=459 ac-FAIL=15 cli-FAIL=9 k234 block pass=25 fail=2
+FIX alloc_check rc=1 cli_alloc rc=1 secs=199 k234 block pass=27 fail=0
+C1 alloc_check rc=0 cli_alloc rc=0 secs=166 ac-FAIL=0 cli-FAIL=0 k234 block pass=27 fail=0
+C2 alloc_check rc=0 cli_alloc rc=0 secs=160 ac-FAIL=0 cli-FAIL=0 k234 block pass=27 fail=0
+S5279 alloc_check rc=1 cli_alloc rc=0 secs=151 ac-FAIL=18 cli-FAIL=0 k234 block pass=27 fail=0
+S5280 alloc_check rc=1 cli_alloc rc=1 secs=124 ac-FAIL=102 cli-FAIL=8 k234 block pass=12 fail=15
+P1 alloc_check rc=1 cli_alloc rc=0 secs=123 ac-FAIL=63 cli-FAIL=0 k234 block pass=27 fail=0
+P2 alloc_check rc=1 cli_alloc rc=1 secs=135 ac-FAIL=15 cli-FAIL=8 k234 block pass=27 fail=0
+P3 alloc_check rc=1 cli_alloc rc=1 secs=142 ac-FAIL=66 cli-FAIL=19 k234 block pass=27 fail=0
+P4 alloc_check rc=0 cli_alloc rc=0 secs=124 ac-FAIL=0 cli-FAIL=0 k234 block pass=26 fail=1
+P5 alloc_check rc=1 cli_alloc rc=0 secs=142 ac-FAIL=20 cli-FAIL=0 k234 block pass=27 fail=0
+P6 alloc_check rc=0 cli_alloc rc=0 secs=148 ac-FAIL=0 cli-FAIL=0 k234 block pass=27 fail=0
+P7 alloc_check rc=1 cli_alloc rc=0 secs=120 ac-FAIL=29 cli-FAIL=0 k234 block pass=27 fail=0
+P8 alloc_check rc=0 cli_alloc rc=0 secs=118 ac-FAIL=0 cli-FAIL=0 k234 block pass=27 fail=0
+P9 alloc_check rc=1 cli_alloc rc=0 secs=130 ac-FAIL=18 cli-FAIL=0 k234 block pass=27 fail=0
+P10 alloc_check rc=1 cli_alloc rc=0 secs=140 ac-FAIL=9 cli-FAIL=0 k234 block pass=27 fail=0
+P11 alloc_check rc=1 cli_alloc rc=0 secs=146 ac-FAIL=33 cli-FAIL=0 k234 block pass=27 fail=0
+P12 alloc_check rc=0 cli_alloc rc=1 secs=150 ac-FAIL=0 cli-FAIL=8 k234 block pass=25 fail=2
+P13 alloc_check rc=1 cli_alloc rc=0 secs=113 ac-FAIL=47 cli-FAIL=0 k234 block pass=21 fail=6
+P14 alloc_check rc=0 cli_alloc rc=0 secs=123 ac-FAIL=0 cli-FAIL=0 k234 block pass=23 fail=4
+P15 alloc_check rc=0 cli_alloc rc=0 secs=132 ac-FAIL=0 cli-FAIL=0 k234 block pass=25 fail=2
+P16 alloc_check rc=0 cli_alloc rc=0 secs=156 ac-FAIL=0 cli-FAIL=0 k234 block pass=26 fail=1
+P17 alloc_check rc=1 cli_alloc rc=1 secs=137 ac-FAIL=73 cli-FAIL=11 k234 block pass=20 fail=7
+P18 alloc_check rc=1 cli_alloc rc=0 secs=113 ac-FAIL=28 cli-FAIL=0 k234 block pass=21 fail=6
+P19 alloc_check rc=1 cli_alloc rc=1 secs=134 ac-FAIL=87 cli-FAIL=8 k234 block pass=19 fail=8
+S5214 alloc_check rc=1 cli_alloc rc=0 secs=120 ac-FAIL=18 cli-FAIL=0 k234 block pass=27 fail=0
+S5215 alloc_check rc=1 cli_alloc rc=0 secs=138 ac-FAIL=46 cli-FAIL=0 k234 block pass=25 fail=2
+S5218 alloc_check rc=1 cli_alloc rc=1 secs=128 ac-FAIL=36 cli-FAIL=12 k234 block pass=27 fail=0
+S5219 alloc_check rc=1 cli_alloc rc=0 secs=121 ac-FAIL=9 cli-FAIL=0 k234 block pass=27 fail=0
+S5253 alloc_check rc=1 cli_alloc rc=1 secs=145 ac-FAIL=24 cli-FAIL=12 k234 block pass=24 fail=3
+S5254 alloc_check rc=1 cli_alloc rc=0 secs=127 ac-FAIL=44 cli-FAIL=0 k234 block pass=27 fail=0
+S5255 alloc_check rc=1 cli_alloc rc=1 secs=231 ac-FAIL=18 cli-FAIL=10 k234 block pass=25 fail=2
+S5261 alloc_check rc=0 cli_alloc rc=1 secs=185 ac-FAIL=0 cli-FAIL=7 k234 block pass=27 fail=0
+S5262 alloc_check rc=1 cli_alloc rc=0 secs=143 ac-FAIL=9 cli-FAIL=0 k234 block pass=27 fail=0
+S5263 alloc_check rc=1 cli_alloc rc=0 secs=120 ac-FAIL=9 cli-FAIL=0 k234 block pass=27 fail=0
+BATCH DONE C1 C2 S5279 S5280 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16 P17 P18 P19 S5214 S5215 S5218 S5219 S5253 S5254 S5255 S5261 S5262 S5263
+ALL DONE

@@ -87,18 +87,10 @@ else
 fi
 
 # [K99] the command line's half: the same injector around cli/main.c
-CLI="$WORKDIR/cli_alloc"
-INC="-I$ROOT_DIR/lib -I$ROOT_DIR/src"
-# shellcheck disable=SC2086
-if "$CC" -O1 -g -std=gnu11 $INC -include "$SCRIPT_DIR/alloc_inject.h" -c -o "$CLI.main.o" "$ROOT_DIR/cli/main.c" &&
-   "$CC" -O1 -g -std=gnu11 -o "$CLI" "$SCRIPT_DIR/cli_alloc_shim.c" "$CLI.main.o" "$LIBPCREC"; then
-    if python3 -I "$SCRIPT_DIR/cli_alloc_check.py" "$CLI" "$WORKDIR"; then
-        ok "cli_alloc_check: every forced allocation failure of the command line was diagnosed"
-    else
-        bad "cli_alloc_check — see above"
-    fi
+if LIBPCREC="$LIBPCREC" CC="$CC" bash "$SCRIPT_DIR/run_cli_alloc.sh"; then
+    ok "cli_alloc_check: every forced allocation failure of the command line was diagnosed"
 else
-    bad "cli_alloc_check: the command line did not build against the injected library"
+    bad "cli_alloc_check — see above"
 fi
 
 echo

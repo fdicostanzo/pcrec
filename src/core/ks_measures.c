@@ -11,6 +11,7 @@
  * compile's stamp; this file knows none of them, so the embed generator and
  * a future `pcrec-measure` link it alone. */
 
+#include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -793,16 +794,30 @@ int pcrec_ks_meas_read_file(const KsAlloc *a, const char *path,
                             const KsMeasSet **out, KsErr *err)
 {
     struct stat st;
-    if (stat(path, &st)) return mfail(err, path, "cannot open");
+    const KsThere there = pcrec_ks_there(stat(path, &st) == 0);
+    if (there == KS_NOT_KNOWN) {
+        pcrec_ks_unread(a, path, err);
+        return -1;
+    }
+    if (there == KS_NOT_THERE) return mfail(err, path, "cannot open");
     if (!S_ISREG(st.st_mode) || st.st_size < 0)
         return mfail(err, path, "cannot read");
     size_t sz = (size_t)st.st_size;
     char *buf = a->alloc(a->ctx, sz + 1);
+    errno = 0;
     FILE *f = fopen(path, "rb");
+    bool nomem = pcrec_ks_there(f != NULL) == KS_NOT_KNOWN;
+    size_t got = f ? fread(buf, 1, sz, f) : 0;
+    int more = f && getc(f) != EOF;
+    if (f) {
+        nomem = ferror(f) && pcrec_ks_there(false) == KS_NOT_KNOWN;
+        fclose(f);
+    }
+    if (nomem) {
+        pcrec_ks_unread(a, path, err);
+        return -1;
+    }
     if (!f) return mfail(err, path, "cannot open");
-    size_t got = fread(buf, 1, sz, f);
-    int more = getc(f) != EOF;
-    fclose(f);
     if (got != sz || more) return mfail(err, path, "cannot read");
     return pcrec_ks_meas_parse(a, buf, got, path, out, err);
 }
