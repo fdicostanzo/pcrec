@@ -27,7 +27,8 @@ from concurrent.futures import ThreadPoolExecutor
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [os.path.join(ROOT, "scripts"), os.path.join(ROOT, "tests", "growth")]
+sys.path[:0] = [os.path.join(ROOT, "scripts"), os.path.join(ROOT, "tests", "growth"), os.path.join(ROOT, "tests", "lib")]
+import pcrec_tmproot   # noqa: E402,F401  roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import emit_sweep   # noqa: E402  the corpus reader
 import run_growth   # noqa: E402  the growth cells
 

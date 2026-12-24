@@ -786,7 +786,7 @@ fi
 # ---------------------------------------------------------------------------
 echo "== §7 — no position decides which patterns compile =="
 
-python3 "$SCRIPT_DIR/tune_refusals.py" "$PCREC" --every "${TUNE_EVERY:-20}" \
+"$TIMEOUT_BIN" 1800 python3 "$SCRIPT_DIR/tune_refusals.py" "$PCREC" --every "${TUNE_EVERY:-20}" \
     --jobs "${PROCS:-$PROCS_DEFAULT}" > "$WORKDIR/refusals.txt" 2>&1
 refusals_rc=$?
 cat "$WORKDIR/refusals.txt"
