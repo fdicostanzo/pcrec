@@ -1,0 +1,862 @@
+#!/usr/bin/env -S python3 -I
+"""scratchprune: scratch of finished work goes, by a standing tool that cannot delete too much (D226).
+
+  scripts/scratchprune                  dry run: KEEP or REMOVE, size and reason per folder; changes nothing
+  scripts/scratchprune --apply [--count N]   move the REMOVE folders to the holding area; delete what was held 24 h
+  scripts/scratchprune --runs           the runs held now, and when each may be deleted
+  scripts/scratchprune --undo RUN       put a run's folders back where they were; what stays held is then safe from --purge
+  scripts/scratchprune --purge [RUN [--now]]   delete what was held 24 h (all runs, or RUN; --now: RUN whatever its age)
+  scripts/scratchprune --age DAYS [--apply] [--quiet]   the age rule (scripts/tmpdir.sh's prune), same stages
+  scripts/scratchprune --mark-root      write the root's marker file, once; without it --apply refuses
+  -C REPO                               another repository: only with a marked test root (PCREC_TMPDIR)
+
+Rules, stages, undo and the keep list: docs/dev/cleanup/scratchprune.md. The act of removing is scripts/saferemove.py's,
+this file only decides. ANY error, unknown or doubt is a KEEP.
+Exit: 0 done, 1 something listed stayed, 2 refused (nothing was moved), 75 another run holds the lock.
+"""
+import argparse, fcntl, fnmatch, functools, glob, importlib.util, itertools, multiprocessing, os, pwd, re, stat, sys, time
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+_spec = importlib.util.spec_from_file_location('saferemove', HERE + '/saferemove.py')
+sys.dont_write_bytecode = True
+R = importlib.util.module_from_spec(_spec)
+sys.modules['saferemove'] = R    # the workers' answers name it
+_spec.loader.exec_module(R)
+Refused = R.Refused
+
+MARKER, STATE, WANTED, KEEPLIST = '.pcrec-scratch-root', '.scratchprune', 'wanted', 'docs/dev/cleanup/scratch_keep.txt'
+QUIET_MIN, HOLD_H, MGR_DAYS, PROCS = 120, 24, 3, 3
+# UNMEASURED: a run above either cap needs the exact number of folders typed (--count). 2026-12-23: about 35 folders and
+# 85 GB finish in a busy day. The age rule counts the many small files of the root too.
+CAPS = {'finished': (40, 100 << 30), 'aged': (1000, 100 << 30)}
+SUFFIXES = re.compile('-(code|design|arch|both|pages)$')    # the round crit-foo-code reviewed lane foo
+MAGIC = re.compile(r'[*?[]')
+now = time.time
+
+
+def gb(n):
+    return '%.1f GB' % (n / 2**30) if n >= 2**30 / 10 else '%.1f MB' % (n / 2**20)
+
+
+class Root:
+    """The checked root: base (/var/tmp/pcrec-<user>, or a marked test root under its scratch/) and base/scratch."""
+
+    def __init__(self):
+        real = '/var/tmp/pcrec-' + pwd.getpwuid(os.getuid()).pw_name
+        self.base = os.environ.get('PCREC_TMPDIR', real)
+        self.real = self.base == real
+        if not self.real and not self.base.startswith(real + '/scratch/'):
+            raise Refused('the root %r is neither %s nor a test root under its scratch/' % (self.base, real))
+        self.fd, self._state, self.lock = R.open_root(self.base), None, None
+        self.marked = self._marked()
+        if not self.real and not self.marked:
+            raise Refused('%s: a test root needs its marker file %s' % (self.base, MARKER))
+        self.scratch = R.descend(self.fd, ['scratch'])
+        s = os.fstat(self.scratch)
+        if s.st_uid != os.getuid() or s.st_dev != os.fstat(self.fd).st_dev:
+            raise Refused('scratch/ is not ours or is another file system')
+        if any(R.there(d, n) for d in (self.fd, self.scratch) for n in ('.git', 'objects')):
+            raise Refused('the root is a repository')
+        if R.mounts_under(self.base):
+            raise Refused('a file system is mounted at or under the root')
+
+    def _marked(self):
+        """The repository the marker names, whose facts decide here; None without a marker, '' when it names none."""
+        try:
+            fd = os.open(MARKER, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self.fd)
+        except FileNotFoundError:
+            return None
+        with os.fdopen(fd, 'rb') as f:
+            s = os.fstat(fd)
+            base, _, repo = os.fsdecode(f.read(9999)).partition('\n')
+            if not stat.S_ISREG(s.st_mode) or s.st_uid != os.getuid() or base != self.base:
+                raise Refused('the marker file does not name this root')
+        return repo[:-1]
+
+    def mark(self, repo):
+        fd = os.open(MARKER, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=self.fd)
+        with os.fdopen(fd, 'wb') as f:
+            f.write(os.fsencode('%s\n%s\n' % (self.base, repo)))
+
+    def state(self, make=False):
+        """The state directory (lock, audit.log, runs/); None when there is none yet."""
+        if make:
+            for at in ([], [STATE]):
+                fd = R.descend(self.fd, at)
+                if R.there(fd, 'runs' if at else STATE) is None:
+                    os.mkdir('runs' if at else STATE, 0o700, dir_fd=fd)
+                os.close(fd)
+        if self._state is None and R.there(self.fd, STATE):
+            self._state = R.descend(self.fd, [STATE])
+        return self._state
+
+
+# ---------------------------------------------------------------- what we know
+
+class World:
+    """Everything the rules ask, each fact read once. A fact that cannot be read raises, and the rule that asked keeps."""
+
+    def __init__(self, root, repo):
+        self.root, self.repo = root, repo
+
+    def git(self, *a, ok=(0,)):
+        return R.git(['-C', self.repo], *a, ok=ok).decode('utf8', 'surrogateescape')
+
+    @functools.cached_property
+    def keep(self):
+        """The keep list beside this copy of the tool, the main checkout's and main's: a name on any of them stays. A line
+        we cannot read as a name raises: whoever wrote it wanted something kept."""
+        text = open(HERE + '/../' + KEEPLIST).read() + '\n'
+        if os.path.lexists(self.repo + '/' + KEEPLIST):
+            text += open(self.repo + '/' + KEEPLIST).read() + '\n'
+        if self.git('ls-tree', 'refs/heads/main', '--', KEEPLIST):
+            text += self.git('show', 'refs/heads/main:' + KEEPLIST)
+        out = {}
+        for l in text.splitlines():
+            if l.strip() and l.split()[0][0] != '#':
+                n = re.sub(r'^(\./)?(scratch/)?(mgr/)?', '', l.split()[0].rstrip('/'))
+                if not R.NAME.match(n) or n[-1] == '.':
+                    raise Refused('the keep list has a line that does not start with a plain name: %s' % ascii(l[:60]))
+                out[n] = ' '.join(l.split()[1:])
+        return out
+
+    def held(self):
+        """The paths under the root that some process has as cwd, runs or holds open, and all command lines. Not cached.
+        A process we may not read is another user's or one of ours that dropped privileges (systemd --user): skipped."""
+        paths, text, saw = set(), [], False
+        for p in os.listdir('/proc'):
+            if not p.isdigit():
+                continue
+            d = '/proc/%s/' % p
+            try:
+                for l in ['cwd', 'exe'] + ['fd/' + x for x in os.listdir(d + 'fd')]:
+                    try:
+                        t = os.readlink(d + l)
+                        saw = saw or (l == 'cwd' and int(p) == os.getpid())
+                        if t.startswith(self.root.base + '/'):
+                            paths.add(t)
+                    except (FileNotFoundError, ProcessLookupError, PermissionError):
+                        pass
+            except (FileNotFoundError, ProcessLookupError, PermissionError):
+                pass
+            try:
+                with open(d + 'cmdline', encoding='utf8', errors='replace') as f:
+                    text.append(f.read())
+            except (FileNotFoundError, ProcessLookupError, PermissionError):
+                pass
+        if not saw:
+            raise Refused('the process list cannot be read')
+        return paths, named('\0'.join(text))
+
+    def queued(self):
+        """The words of every job still to run. Not cached. pending/ is read again last: a job can move meanwhile."""
+        text = []
+        for q in {self.repo + '/worktrees/.boxqueue', os.environ.get('PCREC_BOXQUEUE_DIR') or self.repo + '/worktrees/.boxqueue'}:
+            os.listdir(q + '/pending')    # no queue, no answer
+            for f in [f for d in ('/pending/*', '/.incoming/*', '/running/*/job', '/pending/*') for f in glob.glob(glob.escape(q) + d)]:
+                try:
+                    with open(f, encoding='utf8', errors='replace') as h:
+                        text.append(h.read())
+                except FileNotFoundError:
+                    pass
+        return named('\n'.join(text))
+
+    @functools.cached_property
+    def worktrees(self):
+        out = [os.path.realpath(l[9:]) for l in self.git('worktree', 'list', '--porcelain', '-z').split('\0') if l.startswith('worktree ')]
+        if self.repo not in out:
+            raise Refused('git does not name its own main checkout')
+        return out
+
+    @functools.cached_property
+    def branches(self):
+        return dict(l.split() for l in self.git('for-each-ref', 'refs/heads', '--format=%(refname) %(objectname)').splitlines())
+
+    @functools.cached_property
+    def merged(self):
+        return set(self.git('for-each-ref', 'refs/heads', '--merged', 'refs/heads/main', '--format=%(refname)').split())
+
+    @functools.cached_property
+    def mainline(self):
+        return set(self.git('rev-list', '--first-parent', 'refs/heads/main').split())
+
+    @functools.cached_property
+    def reports(self):
+        """lane -> the paths of its report on main"""
+        out = {}
+        for f in self.git('ls-tree', '-r', '-z', '--name-only', 'refs/heads/main', '--', 'docs/dev/lanes/', 'memfn/docs/').split('\0'):
+            if f.endswith('_report.md'):
+                out.setdefault(os.path.basename(f)[:-10], []).append(f)
+        return out
+
+    @functools.cached_property
+    def reviews(self):
+        """topic -> [(when its file first came to main, rN, the lanes its subject lines name)], for reviews that are on main
+        and that the index names."""
+        first, when, lanes = {}, 0, {}
+        index = self.git('grep', '-h', '-E', 'r[0-9]+', 'refs/heads/main', '--', 'docs/dev/reviews/INDEX.md', 'docs/dev/reviews/NOTES.md')
+        name = re.compile(r'docs/dev/reviews/\d{4}-\d\d-\d\d-(r\d+[a-z]?)-([^/]+)\.md\Z')
+        there = {m.groups() for m in map(name.match, self.git('ls-tree', '--name-only', 'refs/heads/main', 'docs/dev/reviews/').splitlines()) if m}
+        for l in self.git('log', '--diff-filter=A', '--no-renames', '--name-only', '--format=@%ct', 'refs/heads/main', '--', 'docs/dev/reviews').splitlines():
+            m = name.match(l)
+            if l[:1] == '@':
+                when = int(l[1:])
+            elif m:
+                first[m.groups()] = min(when, first.get(m.groups(), when))    # a file moved later is not newly filed
+        for l in self.git('grep', '-z', '-i', '-A2', '-e', 'subject', 'refs/heads/main', '--', 'docs/dev/reviews/*.md', ok=(0, 1)).splitlines():
+            path, _, l = l.partition('\0')
+            m = name.match(path.removeprefix('refs/heads/main:'))
+            if m:
+                lanes.setdefault(m.groups(), set()).update(n.rstrip('.') for n in re.findall(r'\blane/([\w.-]+)', l))
+        out = {}
+        for r, topic in there & set(first):    # one that a merge brought has no date: not known
+            if re.search(r'\b%s[ -]%s(?![\w-])' % (r, re.escape(topic)), index):
+                out.setdefault(topic, []).append((first[r, topic], r, lanes.get((r, topic), set())))
+        return out
+
+    @functools.cached_property
+    def briefs(self):
+        """[(worktree, the words of its lane's brief or lane file)] for every worktree that still stands. A lane file is a file
+        directly in its docs/dev/lanes/ that main does not have or that bears its name; a brief may name another worktree."""
+        out, main = [], set(self.git('ls-tree', '--name-only', 'refs/heads/main', 'docs/dev/lanes/').split('\n'))
+        live = {os.path.basename(t): t for t in self.worktrees if t != self.repo and os.path.isdir(t)}
+        files = [(n, f) for n, t in live.items() for f in glob.glob(glob.escape(t) + '/docs/dev/lanes/*')
+                 if 'docs/dev/lanes/' + os.path.basename(f) not in main or os.path.basename(f).startswith(n + '_')]
+        for f in glob.glob(glob.escape(self.repo) + '/worktrees/.mgr/*brief*'):
+            with open(f, encoding='utf8', errors='replace') as h:
+                text = h.read()
+            files += [(n, f) for n in live if os.path.basename(f).startswith(n + '_') or re.search(r'worktrees/%s(?![\w-])' % re.escape(n), text)]
+        for n, f in files:
+            if os.path.isfile(f):
+                with open(f, encoding='utf8', errors='replace') as h:
+                    out.append((n, named(h.read())))
+        return out
+
+    @functools.cached_property
+    def names(self):
+        """folder -> the paths in it (relative to the root) that files committed on main name, there or not; a variable, a
+        brace, `%s` or a wildcard is a `*`. On the line that names a folder or a file in it, and on the two after it, every
+        word counts as a path in that folder (or beside that file)."""
+        user = re.escape(os.path.basename(self.root.base))
+        pre = r'(scratch|PCREC_TMPDIR\}?|%s)/' % user
+        word = r'(?:[^\s`\'"()<>|;,{}\\]|\{[^}\s]*\}|<[^>\s]*>)+'
+        one, words, out, near = re.compile(r'(?<![\w-])' + pre + '(' + word + ')'), re.compile(word), {}, {}
+
+        def cite(p):
+            parts = p.split('/')
+            if not ('..' in parts or '' in parts or '*' in folder(p)):    # else it names no folder of ours
+                out.setdefault(folder(p), set()).add(p)
+
+        def clean(p):
+            p = re.sub(r'(:\d+(-\d+)?)+$', '', p.rstrip('.:/')).rstrip('.:/')
+            return re.sub(r'\$\{[^}]*\}|\{[^}]*\}|<[^>]*>|\$\w+|%(-?[\d.]*[a-z])?', '*', p)
+        for l in self.git('grep', '-I', '-h', '-n', '-A2', '-E', pre, 'refs/heads/main', ok=(0, 1)).splitlines():
+            m = re.match(r'\d+([:-])', l)
+            if not m:    # `--`: another place
+                near = {}
+                continue
+            l, near = l[m.end():], {d: k - 1 for d, k in near.items() if k > 1}
+            for kind, p in one.findall(l) if m[1] == ':' else ():
+                p = ('scratch/' if kind == 'scratch' else '') + clean(p)
+                cite(p)
+                parts = p.split('/')
+                if parts[0] == 'scratch' and len(parts) > 1 and '*' not in parts[1]:
+                    near.update(('/'.join(parts[:i]), 3) for i in range(2, len(parts) + 1))
+            for p in {clean(p).removeprefix('./') for p in words.findall(l)} if near else ():
+                if p.strip('*'):
+                    for d in near:
+                        cite(d + '/' + p)
+        return out
+
+    @functools.cached_property
+    def cited(self):
+        """Those of names() that exist, wildcards resolved. The name of a whole folder of scratch/ alone is no citation."""
+        out, base = set(), self.root.base + '/'
+        for top, ps in self.names.items():
+            for p in ps if MAGIC.search(top) or os.path.lexists(base + top) else ():
+                for x in glob.glob(base + p, include_hidden=True) if MAGIC.search(p) else [base + p] if os.path.lexists(base + p) else []:
+                    for y in (x, os.path.realpath(x)):
+                        y = y[len(base):] if y.startswith(base) else ''
+                        if y and y != 'scratch' and not (y.count('/') == 1 and y.startswith('scratch/') and os.path.isdir(x)):
+                            out.add(y)
+        return frozenset(out)
+
+    def cited_in(self, c):
+        """A path of the held folder c that a document names. What was named when c moved stayed in place: this came since."""
+        for p in {p for top, ps in self.names.items() if fnmatch.fnmatchcase(folder(c.path), top) for p in ps}:
+            start = MAGIC.split(p)[0]
+            for x in [p] if start == p else [x for x in c.listed if x.startswith(start) and x.count('/') == p.count('/')]:
+                if x in c.listed and all(map(fnmatch.fnmatchcase, x.split('/'), p.split('/'))) and not (x == c.path and c.isdir and x.count('/') == 1):
+                    return x
+
+
+def folder(p):
+    """The folder of scratch/, or the child of the root, that the path p is in or is."""
+    return '/'.join(p.split('/')[:2 if p.startswith('scratch/') else 1])
+
+
+def named(text):
+    """The words of a text, and the beginnings of names (`scratch/foo*`, `scratch/$X` has none)."""
+    words = set(re.findall(r'[A-Za-z0-9_.-]+', text))
+    return words | {w.strip('.') for w in words}, set(re.findall(r'scratch/([A-Za-z0-9_.-]+)[*?$\[{]', text))
+
+
+# ---------------------------------------------------------------- the rules
+
+def r_shape(w, c, f):
+    if not R.NAME.match(c.name):
+        return 'not a plain name'
+    if c.rule == 'finished' and not c.isdir:
+        return 'not a folder (the age rule only)'
+
+
+def r_list(w, c, f):
+    for n in c.path.split('/'):
+        if n in w.keep:
+            return 'on the keep list: ' + w.keep[n]
+
+
+def r_use(w, c, f):
+    paths, (words, starts) = c.live[0]
+    full = [w.root.base + '/' + p for p in c.places]
+    if any(p in full or p.startswith(tuple(x + e for x in full for e in ('/', ' (deleted)'))) for p in paths):
+        return 'in use by a process'
+    if c.name in words or c.name.startswith(tuple(starts)):
+        return 'a process names it'
+
+
+def r_queue(w, c, f):
+    words, starts = c.live[1]
+    if c.name in words or c.name.startswith(tuple(starts)):
+        return 'a queued or running job names it'
+
+
+def unfinished(w, name):
+    """Why the lane of that name (or the kit's lane of that name) is not finished."""
+    if os.path.lexists(w.repo + '/worktrees/' + name):
+        return 'its worktree is still there'
+    if any(ref in w.branches and ref not in w.merged for ref in ('refs/heads/lane/' + name, 'refs/heads/lane/memfn-' + name)):
+        return 'its branch is not merged'
+
+
+def r_done(w, c, f):
+    if c.rule == 'aged':
+        c.why = 'nothing changed for %g days' % c.days
+        return 'changed in the last %g days' % c.days if f.newest >= now() - c.days * 86400 else None
+    crit = c.name.startswith('crit-')
+    topic = c.name[5:] if crit else c.name
+    lanes = {topic, SUFFIXES.sub('', topic)}.union(*(l for _, _, l in w.reviews.get(topic, ()))) if crit else {topic}
+    open_ = next(filter(None, (unfinished(w, n) for n in sorted(lanes))), None)
+    if open_:
+        return 'the lane it reviewed: ' + open_ if crit else open_
+    ref = 'refs/heads/lane/' + c.name
+    if crit:
+        if topic not in w.reviews:
+            return 'no filed review of that name'
+        when, r = max(x[:2] for x in w.reviews[topic])
+        c.why, end = 'review %s filed' % r, 'its review was filed'
+    elif ref in w.branches and w.branches[ref] not in w.mainline:    # main's own commit that brought the branch in
+        since = w.git('log', '--ancestry-path', '--topo-order', '--reverse', '--format=%H %ct', w.branches[ref] + '..refs/heads/main')
+        when = next(l.split()[1] for l in since.splitlines() if l.split()[0] in w.mainline)
+        c.why, end = 'lane merged', 'its lane was merged'
+    elif c.name in w.reports:
+        when = w.git('log', '-1', '--format=%ct', 'refs/heads/main', '--', *w.reports[c.name])
+        c.why, end = 'lane merged' if ref in w.branches else 'branch gone, report on main', 'its report was filed'
+    elif ref in w.branches:    # a branch just made is "merged" too: its tip is a commit of main itself
+        return 'its branch has no commit of its own yet'
+    else:
+        return 'no lane of that name is known'
+    if int(when) < f.newest:    # the name is in use again, or somebody still works in it
+        return 'changed after ' + end
+
+
+def r_brief(w, c, f):
+    for n, (words, starts) in w.briefs:
+        if c.name in words or c.name.startswith(tuple(starts)):
+            return 'the brief or a lane file of worktrees/%s names it' % n
+
+
+def r_quiet(w, c, f):
+    if f.newest >= now() - QUIET_MIN * 60:
+        return 'changed in the last %d minutes' % QUIET_MIN
+
+
+def r_whole(w, c, f):
+    if f.problem:
+        return f.problem
+
+
+def r_worktree(w, c, f):
+    full = [w.root.base + '/' + p for p in c.places]
+    for t in w.worktrees:
+        if t in full or t.startswith(tuple(x + '/' for x in full)):
+            return 'a git worktree is in it: ' + ascii(t[len(w.root.base) + 1:])
+    return R.pointer(w.root.base, c.at, f)
+
+
+def r_repo(w, c, f):
+    return R.repository(w.root.base, f)
+
+
+def r_cited(w, c, f):
+    if c.listed is not None:
+        p = w.cited_in(c)
+        return p and 'a committed document names %s now' % ascii(p)
+    if c.path in w.cited:
+        return 'a committed document names it'
+    if any(p.startswith(c.path + '/') for p in w.cited):
+        c.why += '; what documents name stays'
+        if not f.n:
+            return 'only what committed documents name is left'
+
+
+# The one place where a protection is asked, for the list, before the move and before the deletion (the page has the table).
+# First match decides. The second field: said aloud by the quiet age run (we could not tell, or it cannot go).
+RULES = ((r_shape, 0), (r_list, 0), (r_use, 0), (r_queue, 0), (r_done, 0), (r_brief, 0), (r_quiet, 0), (r_whole, 1),
+         (r_worktree, 1), (r_repo, 1), (r_cited, 0))
+
+
+class Cand:
+    def __init__(self, w, path, rule, days=0):
+        self.path, self.rule, self.days, self.why, self.live = path, rule, days, '', None
+        self.name = path.rpartition('/')[2]
+        self.facts, self.loud = None, 0
+        d = R.descend(w.root.fd, path.split('/')[:-1])
+        s = os.stat(self.name, dir_fd=d, follow_symlinks=False)
+        os.close(d)
+        self.isdir = stat.S_ISDIR(s.st_mode)
+        self.at, self.places, self.listed = path, [path], None    # where it stands, where a process may see it
+
+
+class Held(Cand):
+    """A folder in the holding area, for the same judge(): all its parts, [(name in held/, unit, entries, None)] of one list. Its
+    times are the list's, for our rename moved the ctime; anything new or changed since the list is a problem."""
+
+    def __init__(self, w, run, parts):
+        u = parts[0][1].split('/')
+        self.path, self.days = '/'.join(u[:1 if u[0] != 'scratch' else 3 if u[1] == 'mgr' else 2]), 0
+        self.name = self.path.rpartition('/')[2]
+        self.rule = 'aged' if run.startswith('aged') or self.path.startswith('scratch/mgr/') else 'finished'
+        self.why, self.loud, self.live, self.facts = '', 0, (w.held(), w.queued()), R.Facts()
+        self.isdir = parts[0][1] != self.path or parts[0][2][0][1] == 'd'
+        self.at, self.places = '%s/runs/%s/held' % (STATE, run), [self.path]
+        self.listed = {e[0] for p in parts for e in p[2]}
+        self.facts.newest = max(e[6] for p in parts for e in p[2]) / 1e9
+        for name, unit, entries, _ in parts:
+            self.places.append(self.at + '/' + name)
+            _, other, f = R.compare(w.root.fd, self.places[-1], unit, entries)
+            self.facts.problem = self.facts.problem or other and '%s: %s' % (other[0][1], ascii(other[0][0])) or None
+            self.facts.repos += f.repos
+            self.facts.pointers += f.pointers
+
+
+def look(w, c, emit=None):
+    """scan() for a candidate; the age rule stops at the first entry that is too young."""
+    stop = now() - c.days * 86400 if c.rule == 'aged' and not emit else None
+    return R.scan(w.root.fd, c.path, frozenset(p for p in w.cited if p.startswith(c.path + '/')), emit, stop)
+
+
+def judge(w, c):
+    """None = REMOVE (c.why says why); else the reason to KEEP."""
+    for rule, c.loud in RULES:
+        try:
+            why = rule(w, c, c.facts)
+        except Exception as x:
+            c.loud = 1
+            why = 'could not be checked: %s' % (x or type(x).__name__)
+        if why:
+            return why
+    return None
+
+
+# ---------------------------------------------------------------- the stages
+
+def candidates(w, days):
+    """The finished rule looks at scratch/* (mgr/: its children, by age); the age rule at the root's children and scratch/*."""
+    for d, fd in (('', w.root.fd), ('scratch/', w.root.scratch)):
+        for n in sorted(os.listdir(fd)):
+            if days is not None:
+                # ref: the read-only PCRE2 copy ([TMP-PRUNE-REF]); mgr: kept notes are in it, the plain run asks child by child
+                if n[0] != '.' and d + n not in ('scratch', 'ref', 'scratch/mgr'):
+                    yield d + n, 'aged', days
+            elif d and n == 'mgr' and stat.S_ISDIR(R.there(fd, n).st_mode):
+                for m in sorted(os.listdir(R.descend(fd, [n]))):
+                    yield d + n + '/' + m, 'aged', MGR_DAYS
+            elif d:
+                yield d + n, 'finished', 0
+
+
+_w = None
+
+
+def _look(c):
+    try:
+        return look(_w, c)
+    except (OSError, Refused, RecursionError) as x:
+        return 'could not be looked at: %s' % x
+
+
+def plan(w, days):
+    """[(candidate, None or the reason to keep)]"""
+    global _w
+    _w, out, cands = w, [], []
+    for a in candidates(w, days):
+        try:
+            cands.append(Cand(w, *a))
+        except FileNotFoundError:
+            pass
+    try:
+        w.cited, w.keep, w.worktrees    # before the workers start
+        live = w.held(), w.queued()
+        if days is None:
+            w.branches, w.merged, w.mainline, w.reports, w.reviews
+            # a worker must not keep our lock when we are killed
+            with multiprocessing.get_context('fork').Pool(PROCS, os.close if w.root.lock else None, (w.root.lock,) if w.root.lock else ()) as p:
+                facts = p.map(_look, cands, chunksize=1)
+        else:
+            facts = map(_look, cands)
+    except Exception as x:
+        why = 'everything is kept: %s' % (x or type(x).__name__)
+        for c in cands:
+            c.facts, c.loud = R.Facts(), 1
+        return [(c, why) for c in cands]
+    for c, f in zip(cands, facts):
+        c.live, c.facts, c.loud = live, f, 1
+        if isinstance(f, str):
+            c.facts = R.Facts()
+        out.append((c, f if isinstance(f, str) else judge(w, c)))
+    return out
+
+
+def audit(root, *words, must=False):
+    """A line in the log. Only a hold must have its line before it acts: a full disk stops no purge and no undo."""
+    try:
+        fd = os.open('audit.log', os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600, dir_fd=root.state())
+        os.write(fd, ('%s pid=%d %s\n' % (time.strftime('%Y-%m-%dT%H:%M:%S%z'), os.getpid(), ' '.join(map(str, words)))).encode('utf8', 'backslashreplace'))
+        os.fsync(fd)
+        os.close(fd)
+    except OSError as x:
+        if must:
+            raise
+        print('scratchprune: no line in audit.log: %s' % x, file=sys.stderr)
+
+
+def hold(w, todo, kind):
+    """Stage 1: each folder is judged and scanned again, its list is written, then its units are renamed into the run."""
+    run = '%s-%s-%06d' % (kind, time.strftime('%Y%m%dT%H%M%S'), time.time_ns() // 1000 % 10**6)
+    bad, st = 0, w.root.state()
+    runs = R.descend(st, ['runs'])
+    os.mkdir(run, 0o700, dir_fd=runs)
+    rfd = R.descend(runs, [run])
+    os.mkdir('held', 0o700, dir_fd=rfd)
+    held = R.descend(rfd, ['held'])
+    if os.fstat(held).st_dev != os.fstat(w.root.scratch).st_dev:
+        raise Refused('the holding area is on another disk')
+    for i, c in enumerate(todo):
+        n = 0
+        try:
+            before, lname = c.facts.key(), '%04d.list.gz' % i
+            c.facts, c.live = look(w, c), (w.held(), w.queued())
+            why = judge(w, c)
+            if why or c.facts.key() != before:
+                raise Refused(why or 'changed since the list')
+            f = R.ListFile.write(rfd, lname, lambda emit: look(w, c, emit))
+            if f.key() != before:
+                raise Refused('changed since the list')
+            units, entries = R.ListFile.read(rfd, lname)
+            top = {e[0]: e for e in entries if e[0] in set(units)}
+            audit(w.root, 'hold', run, lname, ascii(c.path), 'entries=%d bytes=%d units=%d' % (f.n, f.bytes, len(units)), 'why:', c.why, must=True)
+            for k, u in enumerate(units):
+                src = R.descend(w.root.fd, u.split('/')[:-1])
+                try:
+                    R.move(src, u.rpartition('/')[2], held, '%04d.%d' % (i, k), top[u])
+                finally:
+                    os.close(src)
+                n += 1
+            print('HELD    %-28s %9s  %s' % (c.path, gb(f.bytes), c.why))
+        except (OSError, Refused) as x:
+            bad += 1
+            audit(w.root, 'stays', run, ascii(c.path), x)
+            print('%s    %-28s %s' % ('PART' if n else 'KEEP', c.path, '%d pieces held, the rest stays: %s' % (n, x) if n else x))
+    tidy(w.root, run, rfd)
+    print('scratchprune: run %s; undo: scripts/scratchprune --undo %s' % (run, run))
+    return bad
+
+
+def runs_of(root):
+    """[(name, descriptor, seconds held)]. Held since the last change of the run's directory or of one of its lists: the
+    kernel's times, which nothing after the run moves."""
+    st, out = root.state(), []
+    if st is None:
+        return out
+    runs = R.descend(st, ['runs'])
+    for n in sorted(os.listdir(runs)):
+        if not re.match(r'(finished|aged)-\d{8}T\d{6}-\d{6}\Z', n):
+            continue
+        fd = R.descend(runs, [n])
+        times = [os.fstat(fd).st_ctime] + [R.there(fd, x).st_ctime for x in os.listdir(fd)]
+        out.append((n, fd, now() - max(times)))
+    return out
+
+
+def lists(rfd):
+    return sorted(n for n in os.listdir(rfd) if re.match(r'\d{4,}\.list\.gz\Z', n))
+
+
+def each_unit(rfd, held, back=False):
+    """(name in held/, unit path, the list's entries of that unit, None) for what a run still holds (`back`: and for what its
+    lists name and it does not hold), and (list or name, None, [], why) for what cannot be read: the others go on."""
+    have = set(os.listdir(held)) if held else set()    # no held/: killed before the first act or after the last
+    for l in lists(rfd):
+        mine = {h for h in have if h.startswith(l[:-8] + '.')}
+        have -= mine
+        if not mine and not back:
+            continue
+        try:
+            units, entries = R.ListFile.read(rfd, l)
+            by = {u: [] for u in units}
+            for e in entries:
+                u = e[0]
+                while u not in by:
+                    if not u:
+                        raise Refused('the list %s names a path outside its folder' % l)
+                    u = u.rpartition('/')[0]
+                by[u].append(e)
+        except Exception as x:
+            yield l, None, [], x or type(x).__name__
+            continue
+        for k, u in enumerate(units):
+            if back or '%s.%d' % (l[:-8], k) in mine:
+                yield '%s.%d' % (l[:-8], k), u, by[u], None
+    for h in sorted(have):
+        yield h, None, [], 'it is on no list'
+
+
+def marks(rfd):
+    """What undos noted in the run: `back UNIT` and `missing PATH` lines."""
+    if R.there(rfd, WANTED) is None:
+        return ''
+    with os.fdopen(os.open(WANTED, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=rfd)) as f:
+        return f.read()
+
+
+def tidy(root, run, rfd):
+    """A run that holds nothing any more goes: its lists, held/ and its own directory. Not asked for a run that an undo found
+    incomplete or could not read: its lists are the only record of what is missing, until --purge RUN --now."""
+    names, held = os.listdir(rfd), R.there(rfd, 'held')
+    if set(names) <= set(lists(rfd)) | {'held', WANTED} and not (held and os.listdir(R.descend(rfd, ['held']))):
+        R.forget(rfd, [n for n in names if n != 'held'], 'held')
+        os.rmdir(run, dir_fd=R.descend(root.state(), ['runs']))
+        audit(root, 'run over', run)
+
+
+def purge(w, run, rfd):
+    """Stage 2: delete by list. Each folder is judged again, all its parts as one, by the rules that took it: a KEEP keeps it held."""
+    root, n, stay = w.root, 0, 0
+    audit(root, 'purge', run)
+    try:
+        held = R.descend(rfd, ['held']) if R.there(rfd, 'held') else None
+        for _, parts in itertools.groupby(each_unit(rfd, held), lambda p: p[0].partition('.')[0]):
+            parts, left = list(parts), []
+            what = parts[0][1] or parts[0][0]
+            try:
+                why = parts[0][3]
+                if not why:
+                    c = Held(w, run, parts)
+                    what, why = c.path, judge(w, c)
+                if why:
+                    raise Refused(why)
+                for name, unit, entries, _ in parts:
+                    gone, stays = R.remove(held, name, unit, entries, moved=True)
+                    n, left = n + gone, left + stays
+                    audit(root, 'purged', run, ascii(unit), 'gone=%d stays=%d' % (gone, len(stays)), *(ascii(l) for l in stays[:5]))
+            except Exception as x:
+                left.append((what, x))
+                audit(root, 'stays held', run, ascii(what), x)
+            stay += len(left)
+            for p, why in left[:5]:
+                print('STAYS   %s: %s' % (ascii(p), why))
+        tidy(root, run, rfd)
+    except (OSError, Refused) as x:
+        stay += 1
+        print('STAYS   the rest of %s: %s' % (run, x))
+    print('scratchprune: purged %s: %d entries deleted, %d stay held%s' % (run, n, stay, stay and '; to have them back: scripts/scratchprune --undo ' + run or ''))
+    return stay
+
+
+def purge_due(w, runs, now=False):
+    """The runs held long enough, except those the owner asked back; `now`: whatever their age, asked back or not."""
+    bad = 0
+    for n, fd, s in runs:
+        if s < HOLD_H * 3600 and not now:
+            print('scratchprune: %s is held %.1f h, not yet %d; it stays' % (n, s / 3600, HOLD_H))
+        elif R.there(fd, WANTED) and not now:
+            print('scratchprune: %s stays: an undo was asked for. To delete it: scripts/scratchprune --purge %s --now' % (n, n))
+        else:
+            bad += purge(w, n, fd)
+    return bad
+
+
+def state_of(rfd, s):
+    """What `purge_due` would do with a run held for `s` seconds, in words (scripts/gestalt reads them)."""
+    if R.there(rfd, WANTED):
+        return 'an undo was asked for: stays'
+    return 'delete due' if s >= HOLD_H * 3600 else 'delete in %.1f h' % (HOLD_H - s / 3600)
+
+
+def undo(root, run, rfd):
+    n, bad, lost = 0, 0, {l[8:] for l in marks(rfd).splitlines() if l.startswith('missing ')}    # what earlier undos found
+
+    def note(*lines):
+        try:
+            fd = os.open(WANTED, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600, dir_fd=rfd)
+            os.write(fd, ''.join(l + '\n' for l in lines).encode())
+            os.close(fd)
+        except OSError as x:
+            print('scratchprune: %s could not be written: %s' % (WANTED, x), file=sys.stderr)
+
+    def missing(paths):
+        new = [p for p in map(ascii, paths) if p not in lost]
+        for p in new[:5]:
+            print('MISSING %s: on the list, not in the holding area' % p)
+        lost.update(new)
+        note(*('missing ' + p for p in new))
+    note()    # from here on no purge takes the run unasked
+    try:
+        held = R.descend(rfd, ['held']) if R.there(rfd, 'held') else None
+        for name, unit, entries, why in each_unit(rfd, held, back=True):
+            try:
+                if why:
+                    raise Refused(why)
+                if held and R.there(held, name):
+                    missing(R.compare(held, name, unit, entries)[0])    # before the rename: killed after it, the next undo knows
+                    dst = R.descend(root.fd, unit.split('/')[:-1])
+                    try:
+                        R.move(held, name, dst, unit.rpartition('/')[2], entries[0], moved=True)
+                    finally:
+                        os.close(dst)
+                    audit(root, 'undo', run, ascii(unit))
+                    note('back ' + ascii(unit))
+                    n += 1
+                elif 'back %s\n' % ascii(unit) in marks(rfd):
+                    continue
+                else:    # it never left (or came back unnoted), or a purge took all of it
+                    at = root.base + '/' + unit
+                    back = os.path.lexists(at) and os.lstat(at).st_ino == entries[0][3]
+                    missing(e[0] for e in entries if not (back and os.path.lexists(root.base + '/' + e[0])))
+            except (OSError, Refused) as x:
+                bad += 1
+                print('STAYS HELD %s: %s' % (ascii(unit or name), x))
+        if not (lost or bad):
+            tidy(root, run, rfd)
+    except (OSError, Refused) as x:
+        bad += 1
+        print('STAYS HELD the rest of %s: %s' % (run, x))
+    print('scratchprune: %d back in place, %d still held. To keep a folder for good, name it in %s' % (n, bad, KEEPLIST))
+    if lost:
+        print('scratchprune: %d entries are missing; the run keeps its lists, and their names as far as they could be written: %s/%s/runs/%s/%s' % (
+            len(lost), root.base, STATE, run, WANTED))
+    return bad + len(lost)
+
+
+def own_repository(a):
+    """The main checkout of -C or of the repository this file is in, by its physical path."""
+    return os.path.realpath(a.repo or os.path.dirname(R.git(['-C', HERE], 'rev-parse', '--path-format=absolute', '--git-common-dir').decode().strip()))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
+    what = ap.add_mutually_exclusive_group()
+    what.add_argument('--apply', action='store_true')
+    what.add_argument('--runs', action='store_true')
+    what.add_argument('--undo', metavar='RUN')
+    what.add_argument('--purge', metavar='RUN', nargs='?', const='')
+    what.add_argument('--mark-root', action='store_true')
+    ap.add_argument('--now', action='store_true')
+    ap.add_argument('--age', type=int, metavar='DAYS')
+    ap.add_argument('--count', type=int)
+    ap.add_argument('--quiet', action='store_true')
+    ap.add_argument('-C', dest='repo')
+    a = ap.parse_args()
+    if a.age is not None and a.age < 1 or a.now and not a.purge or a.count is not None and not a.apply:
+        ap.error('--age wants 1 or more, --now goes with --purge RUN, --count with --apply')
+    try:
+        root = Root()
+    except OSError as x:
+        raise Refused('the root cannot be checked: %s' % x)
+    if a.repo and root.real:
+        raise Refused('-C is for a test root only')
+    repo = own_repository(a)
+    if repo.startswith(root.base + '/') or root.marked and root.marked != repo:
+        raise Refused('this is %s, a clone in the root or not the repository the marker names (%s)' % (repo, root.marked))
+    if a.mark_root:
+        root.mark(repo)
+        return 0
+    if a.runs or not (a.apply or a.undo or a.purge is not None):
+        pass
+    else:
+        if not root.marked:
+            raise Refused('the root has no marker file; read the dry run, then scripts/scratchprune --mark-root')
+        root.lock = os.open('lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600, dir_fd=root.state(make=True))
+        try:
+            fcntl.flock(root.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print('scratchprune: another run is working; nothing done', file=sys.stderr)
+            return 75
+    if a.runs or a.undo or a.purge is not None:
+        mine = [r for r in runs_of(root) if r[0] == (a.undo or a.purge or r[0])]
+        if (a.undo or a.purge) and not mine:
+            raise Refused('no run of that name is held')
+        if a.undo:
+            return min(1, undo(root, *mine[0][:2]))
+        if a.runs:
+            for n, fd, s in mine:
+                print('%s  held %.1f h  %d folders  %s' % (n, s / 3600, len(lists(fd)), state_of(fd, s)))
+            return 0
+        return min(1, purge_due(World(root, repo), mine, a.now))
+    w = World(root, repo)
+    judged = plan(w, a.age)
+    kind = 'finished' if a.age is None else 'aged'
+    todo, kept = [c for c, why in judged if why is None], [(c, why) for c, why in judged if why]
+    size, cap = sum(c.facts.bytes for c in todo), CAPS[kind]
+    over = len(todo) > cap[0] or size > cap[1]
+    if a.quiet:
+        doubt = [c for c, why in kept if c.loud]
+        if doubt:
+            print('scratchprune: %d entries kept (could not be checked or removed), first: %s: %s' % (
+                len(doubt), ascii(doubt[0].path), dict(kept)[doubt[0]]), file=sys.stderr)
+        sys.stdout = open(os.devnull, 'w')
+    else:
+        for c, why in sorted(kept, key=lambda x: -x[0].facts.bytes):
+            if kind == 'aged' or c.rule != 'aged':
+                print('KEEP    %-28s %9s  %s' % (ascii(c.path)[1:-1], gb(c.facts.bytes), why))
+        mgr = [c for c, _ in kept if kind == 'finished' and c.rule == 'aged']
+        if mgr:
+            print('KEEP    %-28s %9s  %d children: the age rule, %d days' % ('scratch/mgr/*', 'at least ' + gb(sum(c.facts.bytes for c in mgr)), len(mgr), MGR_DAYS))
+        for c in sorted(todo, key=lambda x: -x.facts.bytes) if not a.apply else ():
+            print('REMOVE  %-28s %9s  %s' % (c.path, gb(c.facts.bytes), c.why))
+        print('scratchprune: %d to remove, %s; %d kept' % (len(todo), gb(size), len(kept)))
+    if not a.apply:
+        for n, _, s in runs_of(root):
+            print('held: %s, %.1f h (undo: scripts/scratchprune --undo %s)' % (n, s / 3600, n))
+        if todo:
+            print('dry run, nothing changed. Next: %sscripts/scratchprune%s --apply%s' % (
+                '' if root.marked else 'scripts/scratchprune --mark-root (once), then ', '' if a.age is None else ' --age %d' % a.age,
+                ' --count %d' % len(todo) if over else ''))
+        return 0
+    bad = purge_due(w, [r for r in runs_of(root) if r[0].startswith(kind)])
+    if bad and a.quiet:
+        print('scratchprune: %d held things could not be deleted; scripts/scratchprune --purge says which' % bad, file=sys.stderr)
+    if (over or a.count is not None) and a.count != len(todo):
+        print('scratchprune: refused, nothing moved: %d folders, %s to remove, the cap is %d and %s: read the dry run and give its number as --count' % (
+            len(todo), gb(size), cap[0], gb(cap[1])), file=sys.stderr)
+        return 2
+    return min(1, bad + (hold(w, todo, kind) if todo else 0))
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except Refused as x:
+        print('scratchprune: refused, nothing done: %s' % x, file=sys.stderr)
+        sys.exit(2)

@@ -92,7 +92,11 @@ char *pcrec_meas_list(const char *ref, const char *const *dirs, const char *view
         list_index(&j.sb);
         return pcrec_sb_take_err(&j.sb, err);
     }
-    if (!pcrec_arena_run(&j.a, meas_list_body, &j)) pcrec_sb_nomem(&j.sb);
+    if (!pcrec_arena_run(&j.a, meas_list_body, &j)) {
+        j.rc = j.a.said ? -1 : 0;
+        if (j.a.said) snprintf(err->msg, sizeof err->msg, "%s", j.a.said);
+        else pcrec_sb_nomem(&j.sb);
+    }
     pcrec_arena_free(&j.a);
     if (j.rc != 0) {
         pcrec_sb_free(&j.sb);

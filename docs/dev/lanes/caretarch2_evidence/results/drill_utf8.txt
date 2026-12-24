@@ -1,0 +1,13 @@
+# 6520 patterns, utf8 
+   56  row gstart                   C same                 -
+    5  row gstart                   C same                 split
+   36  row line-start               C same                 -
+  504  row no fork                  C refused both         -
+  932  row no fork                  C same                 -
+ 4556  row no-anchor                C same                 -
+   64  row ordinary                 C moved                -
+    9  row ordinary                 C moved                split
+   16  row ordinary                 C moved (an include)   split
+    7  row ordinary                 C same                 split
+  335  row pinned                   C same                 -
+    2  engine vm -> dfa

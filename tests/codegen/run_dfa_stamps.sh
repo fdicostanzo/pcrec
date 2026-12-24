@@ -671,16 +671,12 @@ while IFS= read -r pat; do
     # on a plain VM artifact.
     echo STARTCMP
     [ "$s_start" = "$d_start" ] || { echo STARTBAD; echo "BAD: START: stamp '$s_start' vs text '$d_start': $pat"; }
-    # (K225, S744) RX_DFA_TABLE against the scan the TEXT carries: "none" exactly
-    # where it has no numeric transition table, an attempt loop (states are
-    # labels) or the empty engine (docs/spec/tuning.md 2.13).
+    # (K225, S744) RX_DFA_TABLE against the tables in the text: the one reader is
+    # table_stamp_check.py, which is given this artifact's stamp and table
+    # declaration lines and runs once after the sweep.
     if [ "$d_scan" != "-" ]; then
-        echo TABLECMP
-        s_table=$(sed -n 's/^#define RX_DFA_TABLE "\(.*\)"$/\1/p' "$art")
-        case "$d_scan" in attempt|empty) t_none=1; echo TABLENONE ;; *) t_none=0 ;; esac
-        if [ -z "$s_table" ] || [ "$t_none" != "$([ "$s_table" = none ] && echo 1 || echo 0)" ]; then
-            echo TABLEBAD; echo "BAD: TABLE: stamp '$s_table' on a '$d_scan' scan: $pat"
-        fi
+        printf '@@ %s\n' "$pat" >> "$WORKDIR/decls.$$"
+        grep -E '_DFA_TABLE |^typedef (int|unsigned) .*_state;$|_next_state\[|_(f|r)_nxt\[' "$art" >> "$WORKDIR/decls.$$"
     fi
     # [DD-13c] THE RUNTIME MIRRORS, on EVERY artifact of BOTH engines and
     # BEFORE the engine fork below, because the claim is not engine-specific:
@@ -786,7 +782,6 @@ nvmsilent=$(tok VM_SILENT); nvmpfbad=$(tok VMPFBAD); nvmhyempty=$(tok VMHYEMPTY)
 # RED rather than a number a reader has to notice.
 nscancmp=$(tok SCANCMP); npfcmp=$(tok PFCMP)
 nstartcmp=$(tok STARTCMP); nstartbad=$(tok STARTBAD)
-ntablecmp=$(tok TABLECMP); ntablebad=$(tok TABLEBAD); ntablenone=$(tok TABLENONE)
 nmirror=$(tok MIRRORCMP); nmirrorbad=$(tok MIRRORBAD); nmirrormiss=$(tok MIRRORMISS)
 ncomp=$(tok COMPOUND); ncompbad=$(tok COMPBAD)
 # [DD-13c] THE TWO ARTIFACT KINDS ARE TALLIED SEPARATELY AND THEN TOGETHER.
@@ -871,10 +866,11 @@ fi
                    || bad "[agreement] $nscan artifact(s) stamp a scan shape their emitted body does not have"
 [ "$npf"   -eq 0 ] && ok "[agreement] RX_DFA_PREFILTER matches the emitted prefilter on all $npfcmp artifacts it was compared on" \
                    || bad "[agreement] $npf artifact(s) stamp a prefilter their emitted loop does not have"
-if [ "$ntablebad" -eq 0 ] && [ "$ntablenone" -gt 0 ] && [ "$ntablecmp" -gt "$ntablenone" ]; then
-    ok "[agreement] RX_DFA_TABLE is \"none\" on exactly the $ntablenone of $ntablecmp DFA scans with no numeric table (attempt loops, the empty engine)"
+if "$TIMEOUT_BIN" 600 python3 -I "$SCRIPT_DIR/table_stamp_check.py" --decls "$((ndfa + nvmhy))" "$WORKDIR"/decls.* > "$WORKDIR/table_decls" 2>&1; then
+    ok "[agreement] $(tail -1 "$WORKDIR/table_decls")"
 else
-    bad "[agreement] $ntablebad of $ntablecmp artifact(s) stamp an RX_DFA_TABLE their scan does not have ($ntablenone have no numeric table; both sides must be populated)"
+    head -20 "$WORKDIR/table_decls" >&2
+    bad "[agreement] $(tail -1 "$WORKDIR/table_decls")"
 fi
 # ...and the COMPARED population is the one that should have been compared.
 # Anything that routes an artifact past a comparison (a missing stamp, a
@@ -1453,6 +1449,15 @@ else
 fi
 [ "$nvalue" -eq 0 ] && ok "[values] every stamped value is one of the documented set (scan: $SCAN_VALUES; prefilter: $PF_VALUES)" \
                     || bad "[values] $nvalue stamp(s) carry a value outside the documented set — a new mechanism needs its match_api.md §6.3 hunk and a line in this file"
+
+# [K233] <PREFIX>_DFA_TABLE against the tables in the text, the utf8 character
+# walk and a compound's parts included (table_stamp_check.py says how).
+if "$TIMEOUT_BIN" 600 python3 -I "$SCRIPT_DIR/table_stamp_check.py" "$PCREC" "$ROOT_DIR" > "$WORKDIR/table_stamp" 2>&1; then
+    ok "[table] $(tail -1 "$WORKDIR/table_stamp")"
+else
+    head -20 "$WORKDIR/table_stamp" >&2
+    bad "[table] $(tail -1 "$WORKDIR/table_stamp")"
+fi
 
 if [ -s "$WORKDIR/bad" ]; then echo; echo "FAILURES:" >&2; head -30 "$WORKDIR/bad" >&2; fi
 echo

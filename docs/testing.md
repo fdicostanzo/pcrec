@@ -199,12 +199,13 @@ once in `scripts/tmpdir.sh`.
   `timeout` prefixes, python aliases beyond `import ... as`/`from tempfile import`,
   hard-coded `/tmp/...` paths.
 - Lane scratch is `$PCREC_TMPDIR/scratch/<lane>/`.
-- PRUNE: the queue runner, at each job start, removes entries (the root's
-  children and `scratch/`'s children) in which nothing changed (ctime) for
-  `PCREC_TMP_PRUNE_DAYS` (UNMEASURED default: 3 days), that hold no socket file
-  and that no process has as cwd, open or running. An entry it cannot check is
-  kept and said in one line. Nothing outside the root is touched. Self-test:
-  `scripts/tests/tmpdir.sh.test`.
+- PRUNE: the queue runner, at each job start, runs `scripts/scratchprune --age`
+  over the root's children and `scratch/`'s children but `mgr`: what did not change
+  (ctime) for `PCREC_TMP_PRUNE_DAYS` (UNMEASURED default: 3 days) and nothing
+  keeps goes to a holding area and is deleted a day later. Scratch of finished
+  work goes sooner, by the plain `scripts/scratchprune`. Rules, undo and the
+  marker file the root needs: `docs/dev/cleanup/scratchprune.md` (D226).
+  Self-tests: `scripts/tests/tmpdir.sh.test`, `scripts/tests/scratchprune.test`.
 - Claude Code's own task/output files (`/tmp/claude-<uid>`) are not ours.
 
 ## The `.rxt` test format and driver protocol
@@ -5106,7 +5107,7 @@ POSITION.**
 ### What lives elsewhere, and why
 
 - **Refusal wordings** — `tests/reject/` (twelve `reject_gated unicode-props`
-  rows). A `perr` block asserts only that compilation failed.
+  rows). A `perr` block asserts only that compilation failed, and `perr <offset>` also where (rxt_format.md §1.5¶6).
 - **The name axis over a generated space** — PC-3
   (`tests/registry/pcre2_check.c`). Its CLOSED-gate uprops differential still
   reads green and stopped certifying what its name claims the day a producer
@@ -5349,7 +5350,9 @@ tests/core/alloc_inject.h` ahead of every source file redirects
 `malloc`/`calloc`/`realloc`/`strdup`, and since K226 the libc calls that
 allocate on their own account (`strndup`, `realpath`, `fopen`, `opendir`), to
 functions `tests/core/alloc_check.c` defines, which can force the Nth allocation in a real
-`pcrec_compile()` call to return NULL. One `fork()` per trial (SIGABRT is
+`pcrec_compile()` call to return NULL. Since K234 each file call of the W10 rows
+also fails in turn with EACCES, ELOOP, EIO and EMFILE, and the W11 rows meet the
+descriptor limit for real (`RLIMIT_NOFILE` from 3 up). One `fork()` per trial (SIGABRT is
 one of the outcomes under audit and cannot run in-process without ending
 the sweep), K measured per witness by a profiling pass, over three fixed
 witnesses — nothing under `src/`/`cli`/`lib` is edited, `build/` is never

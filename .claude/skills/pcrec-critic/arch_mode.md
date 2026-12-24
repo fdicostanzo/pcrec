@@ -64,3 +64,13 @@ Runs after the requirements are stable and BEFORE the design step; the design ro
 
 - **AR-20** MOVE design (a file split, a code relocation): the kit carries a CUT ASSEMBLER that builds each proposed file from the design's ranges, and a readiness lens runs `gcc -fsyntax-only` on every assembled file. The gates lens asks which gate EXECUTES each re-pointed binder and checks that every identity-gate arm REACHES the moved code.
 - **AR-21** Every gate a design lists FOR A BOX is checked GREEN at the base ON THAT BOX before the design is called ready; one that cannot be green there is a finding.
+
+## Evidence (r329)
+
+- **AR-22** Re-run each evidence script under a second PYTHONHASHSEED; a headline number that moves is a finding. A "worst case" is the largest RATIO over all texts, never the ratio on the costliest text.
+- **AR-23** Inputs refused today that the note UNLOCKS run on the forced-open build against libpcre2: a before/after comparison skips them (a wrong answer on the character-stepped form was hidden that way).
+- **AR-24** "These patterns stay" is a claim: compile the staying population with the feature in and compare bytes.
+- **AR-25** Read a two-compiler comparison in BOTH directions against the oracle: it checks today's compiler as well (it found K243).
+- **AR-26** Read every filter in a cost script (a floor, a skip, a cap) and re-run with it removed: the texts it drops can hold the largest loss (r332 G4: 3.00 became 254).
+- **AR-27** An oracle script sets a known bug apart only by its witness, never by the artifact's shape, and its texts include the pattern's own matches (r332 G1).
+- **AR-28** A gate that says "no pattern goes from X to Y" is run near every limit and under every public forcing option, on patterns made for it; a corpus count of 0 is no evidence (r332 G2).

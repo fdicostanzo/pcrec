@@ -67,6 +67,10 @@
  *       every function lib/pcrec.h declares (`public_entries`), each
  *       allocation failed alone and with every later one, and every arena
  *       allocation made under a landing (`pcrec_arena_run`) in its own right
+ *       [K234] Its file calls also fail with the errors of `w10_errnos`: each
+ *       refuses by name, but the calls of file_call_fallbacks.tsv, which
+ *       answer whole.
+ *   W11 [K234] a process at its descriptor limit; `w11_run()`
  *   W6  the COMPOUND WALK: nested part compiles whose heap results the
  *       arena owns ("^abc|x+$"; [K155], its row's comment)
  *   W7  [ARENA-SCOPES] THE ARENA WINDOW, over each of W1-W4 and W6: a second
@@ -186,6 +190,7 @@
 #include <unistd.h>
 #include <malloc.h>
 #include <signal.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 
@@ -243,6 +248,36 @@ static int inject_should_fail(const char *file, int line)
         snprintf(fail_site, sizeof fail_site, "%s:%d", base ? base + 1 : file, line);
     }
     errno = ENOMEM;
+    return 1;
+}
+
+/* K234 a FILE call of the injected tree: one more call that can fail for want
+ * of memory, and the call numbered `file_fail_at` among the file calls alone
+ * fails with `file_errno`. */
+static long long file_n = 0, file_fail_at = 0;
+static int file_errno = 0;
+/* The rows of file_call_fallbacks.tsv, and per file call of the last unfailed
+ * run (`file_trace`) the row it is under, 0 for none. */
+const char *pcrec_inject_func = "";
+#define FILE_CAP 4096
+static struct { char file[96], func[64]; long long met; } fallbacks[8];
+static int nfallbacks = 0, file_trace = 0;
+static unsigned char file_row[FILE_CAP + 1];
+static int fallback_row(const char *file)
+{
+    for (int i = 0; i < nfallbacks; i++) {
+        const size_t n = strlen(file), k = strlen(fallbacks[i].file);
+        if (n >= k && !strcmp(file + (n - k), fallbacks[i].file) && !strcmp(pcrec_inject_func, fallbacks[i].func))
+            return i + 1;
+    }
+    return 0;
+}
+static int file_call_fails(const char *file, int line)
+{
+    call_n++;
+    if (file_trace && file_n < FILE_CAP) file_row[file_n + 1] = (unsigned char)fallback_row(file);
+    if (++file_n != file_fail_at) return inject_should_fail(file, line);
+    errno = file_errno;
     return 1;
 }
 
@@ -460,15 +495,13 @@ char *pcrec_inject_strndup_at(const char *s, size_t n, const char *file, int lin
 }
 char *pcrec_inject_realpath_at(const char *path, char *buf, const char *file, int line)
 {
-    call_n++;
-    if (inject_should_fail(file, line)) return NULL;
+    if (file_call_fails(file, line)) return NULL;
     char *r = realpath(path, buf);
     return buf ? r : live_add(r);
 }
 FILE *pcrec_inject_fopen_at(const char *path, const char *mode, const char *file, int line)
 {
-    call_n++;
-    if (inject_should_fail(file, line)) return NULL;
+    if (file_call_fails(file, line)) return NULL;
     FILE *f = fopen(path, mode);
     if (f) live_files++;
     return f;
@@ -481,8 +514,7 @@ int pcrec_inject_fclose_at(FILE *f, const char *file, int line)
 }
 DIR *pcrec_inject_opendir_at(const char *path, const char *file, int line)
 {
-    call_n++;
-    if (inject_should_fail(file, line)) return NULL;
+    if (file_call_fails(file, line)) return NULL;
     DIR *d = opendir(path);
     if (d) live_files++;
     return d;
@@ -495,18 +527,15 @@ int pcrec_inject_closedir_at(DIR *d, const char *file, int line)
 }
 struct dirent *pcrec_inject_readdir_at(DIR *d, const char *file, int line)
 {
-    call_n++;
-    return inject_should_fail(file, line) ? NULL : readdir(d);
+    return file_call_fails(file, line) ? NULL : readdir(d);
 }
 int pcrec_inject_stat_at(const char *path, struct stat *st, const char *file, int line)
 {
-    call_n++;
-    return inject_should_fail(file, line) ? -1 : stat(path, st);
+    return file_call_fails(file, line) ? -1 : stat(path, st);
 }
 int pcrec_inject_lstat_at(const char *path, struct stat *st, const char *file, int line)
 {
-    call_n++;
-    return inject_should_fail(file, line) ? -1 : lstat(path, st);
+    return file_call_fails(file, line) ? -1 : lstat(path, st);
 }
 
 /* The kit's own words for an allocation of its own that failed (K222). */
@@ -1605,12 +1634,11 @@ static char *w10_ladder_set(void)
 static char *w10_meas_set(void) { return pcrec_meas_list(w10_set_path, NULL, "canonical", &w10_err); }
 /* what a file operand runs: the entry, its fragments and its library read and
  * resolved, the target compiled with the definitions it calls */
-static char *w10_build_of(const char *path, const char *const *dirs, size_t ndirs)
+static char *w10_build_src(RxtSource *src, const char *const *dirs, size_t ndirs)
 {
     RxtTarget *ts = NULL;
     size_t nt = 0;
     pcrec_output out = { 0 };
-    RxtSource *src = pcrec_rxt_source_parse(path, &w10_err, NULL);
     if (src && pcrec_rxt_source_resolve(src, dirs, ndirs, &ts, &nt, &w10_err) == 0 && nt == 1) {
         pcrec_options o; pcrec_default_options(&o);
         o.features = "all";
@@ -1618,6 +1646,10 @@ static char *w10_build_of(const char *path, const char *const *dirs, size_t ndir
     }
     pcrec_rxt_source_free(src);
     return out.c_src;
+}
+static char *w10_build_of(const char *path, const char *const *dirs, size_t ndirs)
+{
+    return w10_build_src(pcrec_rxt_source_parse(path, &w10_err, NULL), dirs, ndirs);
 }
 static char *w10_build(void)  { return w10_build_of(w10_entry_path, NULL, 0); }
 /* a library that two `--lib-path` directories hold: the first one's is built */
@@ -1633,43 +1665,45 @@ static char *w10_reach(void)
     return g ? pcrec_sb_take_err(&sb, &w10_err) : NULL;
 }
 
-/* `entry`: the function of lib/pcrec.h the row drives, or NULL. */
-typedef struct { const char *name; char *(*fn)(void); int has_err; const char *entry; } W10Row;
+/* `entry`: the function of lib/pcrec.h the row drives, or NULL. `files`: the
+ * file calls it makes, at least: measured 2026-12-23, less the entries a
+ * directory may give before the one looked for. A row of 0 makes none. */
+typedef struct { const char *name; char *(*fn)(void); int has_err; const char *entry; int files; } W10Row;
 static const W10Row w10_rows[] = {
-    { "pcrec_find_list_file",   w10_file,              1, NULL },
-    { "pcrec_find_list_view decoded, included", w10_included, 1, NULL },
-    { "pcrec_emit_facts with parts", w10_facts,        1, NULL },
-    { "pcrec_subst_compile, utf8 case region", w10_region, 1, NULL },
-    { "pcrec_compile with an analysis file", w10_compile, 1, "pcrec_compile" },
-    { "pcrec_compile with an analysis text", w10_compile_source, 1, "pcrec_compile" },
-    { "pcrec_compile, an analysis file in the unroll ladder", w10_compile_ladder, 1, "pcrec_compile" },
-    { "pcrec_compile with a measurement set file", w10_compile_set, 1, "pcrec_compile" },
-    { "pcrec_compile, an analysis text in the unroll ladder", w10_ladder_source, 1, "pcrec_compile" },
-    { "pcrec_compile, a measurement set file in the unroll ladder", w10_ladder_set, 1, "pcrec_compile" },
-    { "pcrec_compile, an analysis file that shadows a built-in one", w10_compile_shadow, 1, "pcrec_compile" },
-    { "a file operand's build", w10_build,             1, NULL },
-    { "a build whose library two directories hold", w10_found, 1, NULL },
-    { "pcrec_rxt_reach_fragments", w10_reach,          1, NULL },
-    { "pcrec_limits_tsv (public)",      pcrec_limits_tsv,      0, "pcrec_limits_tsv" },
-    { "pcrec_cpu_targets_tsv (public)", pcrec_cpu_targets_tsv, 0, "pcrec_cpu_targets_tsv" },
-    { "pcrec_axes_tsv",         pcrec_axes_tsv,        0, NULL },
-    { "pcrec_rxt_schema_tsv",   pcrec_rxt_schema_tsv,  0, NULL },
-    { "pcrec_syntax_tsv",       w10_syntax,            0, NULL },
-    { "pcrec_definitions_tsv",  w10_defs,              0, NULL },
-    { "pcrec_syntax_verbs",     pcrec_syntax_verbs,    0, NULL },
-    { "pcrec_syntax_families",  pcrec_syntax_families, 0, NULL },
-    { "pcrec_syntax_explain",   w10_explain,           1, NULL },
-    { "pcrec_probe_ask",        w10_probe,             1, NULL },
-    { "pcrec_list_callouts",    w10_callouts,          1, NULL },
-    { "pcrec_emit_support",     pcrec_emit_support,    0, NULL },
-    { "pcrec_subst_compile",    w10_subst,             1, NULL },
-    { "pcrec_find_list_names",  pcrec_find_list_names, 0, NULL },
-    { "pcrec_find_list_name",   w10_name,              1, NULL },
-    { "pcrec_find_list_view canonical", w10_canon,     1, NULL },
-    { "pcrec_find_list_view decoded",   w10_decoded,   1, NULL },
-    { "pcrec_meas_list",        w10_meas,              1, NULL },
-    { "pcrec_meas_list of a file", w10_meas_set,       1, NULL },
-    { "pcrec_rxt_source_tsv",   w10_rxt,               0, NULL },
+    { "pcrec_find_list_file",   w10_file,              1, NULL, 23 },
+    { "pcrec_find_list_view decoded, included", w10_included, 1, NULL, 22 },
+    { "pcrec_emit_facts with parts", w10_facts,        1, NULL, 0 },
+    { "pcrec_subst_compile, utf8 case region", w10_region, 1, NULL, 0 },
+    { "pcrec_compile with an analysis file", w10_compile, 1, "pcrec_compile", 20 },
+    { "pcrec_compile with an analysis text", w10_compile_source, 1, "pcrec_compile", 0 },
+    { "pcrec_compile, an analysis file in the unroll ladder", w10_compile_ladder, 1, "pcrec_compile", 140 },
+    { "pcrec_compile with a measurement set file", w10_compile_set, 1, "pcrec_compile", 2 },
+    { "pcrec_compile, an analysis text in the unroll ladder", w10_ladder_source, 1, "pcrec_compile", 0 },
+    { "pcrec_compile, a measurement set file in the unroll ladder", w10_ladder_set, 1, "pcrec_compile", 14 },
+    { "pcrec_compile, an analysis file that shadows a built-in one", w10_compile_shadow, 1, "pcrec_compile", 11 },
+    { "a file operand's build", w10_build,             1, NULL, 20 },
+    { "a build whose library two directories hold", w10_found, 1, NULL, 10 },
+    { "pcrec_rxt_reach_fragments", w10_reach,          1, NULL, 9 },
+    { "pcrec_limits_tsv (public)",      pcrec_limits_tsv,      0, "pcrec_limits_tsv", 0 },
+    { "pcrec_cpu_targets_tsv (public)", pcrec_cpu_targets_tsv, 0, "pcrec_cpu_targets_tsv", 0 },
+    { "pcrec_axes_tsv",         pcrec_axes_tsv,        0, NULL, 0 },
+    { "pcrec_rxt_schema_tsv",   pcrec_rxt_schema_tsv,  0, NULL, 0 },
+    { "pcrec_syntax_tsv",       w10_syntax,            0, NULL, 0 },
+    { "pcrec_definitions_tsv",  w10_defs,              0, NULL, 0 },
+    { "pcrec_syntax_verbs",     pcrec_syntax_verbs,    0, NULL, 0 },
+    { "pcrec_syntax_families",  pcrec_syntax_families, 0, NULL, 0 },
+    { "pcrec_syntax_explain",   w10_explain,           1, NULL, 0 },
+    { "pcrec_probe_ask",        w10_probe,             1, NULL, 0 },
+    { "pcrec_list_callouts",    w10_callouts,          1, NULL, 0 },
+    { "pcrec_emit_support",     pcrec_emit_support,    0, NULL, 0 },
+    { "pcrec_subst_compile",    w10_subst,             1, NULL, 0 },
+    { "pcrec_find_list_names",  pcrec_find_list_names, 0, NULL, 0 },
+    { "pcrec_find_list_name",   w10_name,              1, NULL, 0 },
+    { "pcrec_find_list_view canonical", w10_canon,     1, NULL, 0 },
+    { "pcrec_find_list_view decoded",   w10_decoded,   1, NULL, 0 },
+    { "pcrec_meas_list",        w10_meas,              1, NULL, 0 },
+    { "pcrec_meas_list of a file", w10_meas_set,       1, NULL, 2 },
+    { "pcrec_rxt_source_tsv",   w10_rxt,               0, NULL, 0 },
 };
 
 /* The entries that allocate nothing, so have nothing to fail: each is called
@@ -1749,9 +1783,14 @@ static void public_entries(void)
 }
 
 /* How a W10 trial fails its allocation. */
-typedef enum { W10_ONE, W10_REST, W10_ARENA, W10_NMODES } W10Mode;
+typedef enum { W10_ONE, W10_REST, W10_ARENA, W10_FILE, W10_NMODES } W10Mode;
 static int w10_rest = 0;   /* the sustained sweep was asked for */
-static const char *const w10_mode[] = { "alone", "with every later one", "under a landing" };
+static const char *const w10_mode[] = { "alone", "with every later one", "under a landing", "as a file call" };
+/* K234 what W10_FILE fails each file call with, in turn: errors that say
+ * nothing about whether the file is there. The refusal names the reason after
+ * the path; want of memory is one of them, and no fallback answers for it. */
+static const int w10_errnos[] = { EACCES, ELOOP, EIO, EMFILE, ENOMEM };
+enum { W10_NERRNO = sizeof w10_errnos / sizeof w10_errnos[0] };
 /* An arena sweep of more points than this is strided down to it. */
 #define W10_ARENA_TRIALS 500
 
@@ -1759,7 +1798,9 @@ static const char *const w10_mode[] = { "alone", "with every later one", "under 
  * text; 3 NULL with no message; 4 something left allocated or open; 5 the
  * entry's next answer is another one; 7 NULL with a message that is not the
  * allocation's; 8 the same from the kit's own heap (K222); 9 an arena
- * allocation with no landing; 100+sig killed; -1 anomaly. */
+ * allocation with no landing; 10 the whole text, by the fallback that
+ * file_call_fallbacks.tsv declares for the call; 11 NULL from such a call;
+ * 100+sig killed; -1 anomaly. */
 static pid_t w10_start(const W10Row *r, W10Mode mode, long long n, const char *want)
 {
     fflush(stdout);
@@ -1769,20 +1810,28 @@ static pid_t w10_start(const W10Row *r, W10Mode mode, long long n, const char *w
     if (pid == 0) {
         memset(&w10_err, 0, sizeof w10_err);
         fail_site[0] = 0;
-        fail_at = mode == W10_ARENA ? 0 : n;
+        fail_at = mode == W10_ARENA || mode == W10_FILE ? 0 : n;
+        file_n = 0;
+        file_fail_at = mode == W10_FILE ? 1 + (n - 1) / W10_NERRNO : 0;
+        file_errno = w10_errnos[(n - 1) % W10_NERRNO];
+        const int fallback = mode == W10_FILE && file_errno != ENOMEM && file_row[file_fail_at];
+        char why[128];
+        snprintf(why, sizeof why, "%s%s", mode == W10_FILE ? ": cannot be read: " : "",
+                 mode == W10_FILE && file_errno != ENOMEM ? strerror(file_errno) : "out of memory");
         arena_fail_at = mode == W10_ARENA ? n : 0;
         land_only = 1; arena_n = 0;
         sustained = mode == W10_REST; call_n = 0; trace_on = 0;
         char *t = r->fn();
-        fail_at = arena_fail_at = 0; sustained = 0;
+        fail_at = arena_fail_at = file_fail_at = 0; sustained = 0;
         int code = 0;
-        if (t) code = strcmp(t, want) ? 2 : 1;
+        if (t) code = strcmp(t, want) ? 2 : fallback ? 10 : 1;
+        else if (fallback) code = 11;
         else if (r->has_err && !w10_err.msg[0]) code = 3;
-        else if (r->has_err && !strstr(w10_err.msg, "out of memory"))
+        else if (r->has_err && !strstr(w10_err.msg, why))
             code = kit_nomem(fail_site, w10_err.msg) ? 8 : 7;
         pcrec_inject_free_at(t, __FILE__, __LINE__);
-        if (code == 7) fprintf(stderr, "  TEXT W10 %s N=%lld: %s\n", r->name, n, w10_err.msg);
-        if (code == 0 || code == 8) {
+        if (code == 7 || code == 11) fprintf(stderr, "  TEXT W10 %s N=%lld: %s\n", r->name, n, w10_err.msg);
+        if (code == 0 || code == 8 || code == 10) {
             const int as_was = code;
             if (left_behind()) {
                 code = 4;
@@ -1815,7 +1864,8 @@ static const char *w10_said(int code)
          : code == 3 ? "returned NULL with no message"
          : code == 4 ? "left a block allocated or a file open"
          : code == 5 ? "answered differently when asked again"
-         : code == 7 ? "returned NULL with another message than out of memory"
+         : code == 7 ? "returned NULL with a message that does not name the reason"
+         : code == 11 ? "refused, where file_call_fallbacks.tsv has an answer for the call"
          : code == 9 ? "allocated from an arena with no landing" : "had a wait() anomaly";
 }
 
@@ -1823,21 +1873,24 @@ static void w10_sweep(const W10Row *r)
 {
     memset(&w10_err, 0, sizeof w10_err);
     fail_at = arena_fail_at = 0; sustained = 0; call_n = 0; trace_on = 1;
-    land_only = 1; arena_n = 0;
+    land_only = 1; arena_n = 0; file_n = file_fail_at = 0; file_trace = 1;
     char *want = r->fn();
-    trace_on = 0;
-    const long long k = call_n, ka = arena_n;
+    trace_on = file_trace = 0;
+    const long long k = call_n, ka = arena_n, kf = file_n * W10_NERRNO;
     if (!want || k < 1 || k > TRACE_CAP) {
         bad("W10 %s: the unfailed run gave %s in %lld allocations (trace holds %d): %s", r->name,
             want ? "a text" : "NULL", k, TRACE_CAP, w10_err.msg);
         pcrec_inject_free_at(want, __FILE__, __LINE__);
         return;
     }
+    const long long nf = kf / W10_NERRNO;
+    if (nf < r->files || nf > FILE_CAP || (nf && !r->files))
+        bad("W10 %s: the row makes %lld file calls and its figure is %d (0: none; else at least, and at most %d)", r->name, nf, r->files, FILE_CAP);
     live_reset();
-    long long diag = 0, kit = 0, wrong = 0, trials = 0;
+    long long diag = 0, kit = 0, wrong = 0, trials = 0, fell = 0;
     for (int m = 0; m < W10_NMODES; m++) {
         if (m == W10_REST && !w10_rest) continue;
-        const long long top = m == W10_ARENA ? ka : k;
+        const long long top = m == W10_ARENA ? ka : m == W10_FILE ? kf : k;
         const long long step = m == W10_ARENA ? 1 + top / W10_ARENA_TRIALS : 1;
         const long long count = (top + step - 1) / step;
         pid_t run[JOBS_MAX];
@@ -1850,9 +1903,11 @@ static void w10_sweep(const W10Row *r)
             trials++;
             if (code == 0) diag++;
             else if (code == 8) kit++;
+            else if (code == 10) { fell++; fallbacks[file_row[1 + (n - 1) / W10_NERRNO] - 1].met++; }
             else if (wrong++ < 8)
                 bad("W10 %s: allocation %lld of %lld (%s:%d) failed %s and the entry %s (code %d)", r->name, n, top,
-                    m == W10_ARENA ? "arena" : tr_file[n - 1], m == W10_ARENA ? 0 : tr_line[n - 1],
+                    m == W10_ARENA ? "arena" : m == W10_FILE ? strerror(w10_errnos[(n - 1) % W10_NERRNO]) : tr_file[n - 1],
+                    m == W10_ARENA || m == W10_FILE ? 0 : tr_line[n - 1],
                     w10_mode[m], w10_said(code), code);
         }
     }
@@ -1862,9 +1917,75 @@ static void w10_sweep(const W10Row *r)
     else if (wrong)
         bad("W10 %s: %lld of %lld trials misbehaved", r->name, wrong, trials);
     else
-        ok("W10 %s: %lld allocations (%lld more under a landing) failed in %lld trials: %lld diagnosed, none answered, 0 killed, nothing left behind",
-           r->name, k, ka, trials, diag);
+        ok("W10 %s: %lld allocations (%lld more under a landing, %lld file calls by %d errors) failed in %lld trials: %lld diagnosed, %lld answered whole by a declared fallback and no other, 0 killed, nothing left behind",
+           r->name, k, ka, nf, W10_NERRNO, trials, diag, fell);
     if (kit) printf("NOTE: W10 %s: %lld trials failed in the memfn kit's window ask and read \"internal error\" (K222)\n", r->name, kit);
+}
+
+/* W11's library row: the source is read first, so that the limit is met where
+ * the library is, in the search's first directory. */
+static RxtSource *w11_src;
+static char w11_lib_path[500];
+static void w11_parse(void)
+{
+    snprintf(w11_lib_path, sizeof w11_lib_path, "%s/dd.rxt", w10_sub[0]);
+    w11_src = pcrec_rxt_source_parse(w10_search_path, &w10_err, NULL);
+}
+static char *w11_found(void) { return w10_build_src(w11_src, w10_libdirs, 2); }
+
+/* K234 A PROCESS AT ITS DESCRIPTOR LIMIT, met for real: the limit from 3 (none
+ * free) up, until the entry answers. Every answer is the right file's text or a
+ * refusal that names the file (`path`) and the limit; the search that a later directory, or the
+ * built-in store, could answer is where another file's text would show. */
+static void w11_run(void)
+{
+    enum { LIMITS = 16 };   /* the entry holds one file at a time */
+    static const struct { const char *name; char *(*fn)(void); const char *path; void (*before)(void); } rows[] = {
+        { "an analysis file that shadows a built-in one", w10_compile_shadow, w10_sub[2], NULL },
+        { "a library that two directories hold", w11_found, w11_lib_path, w11_parse },
+        { "a measurement set file", w10_compile_set, w10_set_path, NULL },
+        { "a file operand's build", w10_build, w10_entry_path, NULL },
+    };
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; i++) {
+        int refused = 0, answered = 0, wrong = 0;
+        if (rows[i].before) rows[i].before();
+        char *want = rows[i].fn();
+        /* the refusal, from the path's end (a long path is cut at its front) */
+        char said[200];
+        const size_t np = strlen(rows[i].path);
+        snprintf(said, sizeof said, "%s: cannot be read: %s", rows[i].path + (np > 100 ? np - 100 : 0), strerror(EMFILE));
+        if (!want) { bad("W11 %s: the unlimited run gave no text: %s", rows[i].name, w10_err.msg); continue; }
+        for (int lim = 3; lim < LIMITS && !answered && !wrong; lim++) {
+            fflush(stdout);
+            fflush(stderr);
+            const pid_t pid = fork();
+            if (pid == 0) {
+                struct rlimit rl = { (rlim_t)lim, (rlim_t)lim };
+                memset(&w10_err, 0, sizeof w10_err);
+                if (rows[i].before) rows[i].before();
+                if (setrlimit(RLIMIT_NOFILE, &rl) != 0) _exit(3);
+                const char *t = rows[i].fn();
+                if (t) _exit(strcmp(t, want) ? 2 : 0);
+                fprintf(stderr, "  TEXT W11 %s, limit %d: %s\n", rows[i].name, lim, w10_err.msg);
+                _exit(strstr(w10_err.msg, said) ? 1 : 4);
+            }
+            const int code = w10_end(pid);
+            if (code == 0) answered = 1;
+            else if (code == 1) refused++;
+            else {
+                wrong = 1;
+                bad("W11 %s: with %d descriptors the entry %s (code %d)", rows[i].name, lim,
+                    code == 2 ? "returned ANOTHER file's text" : code == 4 ? "refused without naming the file and the reason"
+                                                               : "had an anomaly", code);
+            }
+        }
+        pcrec_inject_free_at(want, __FILE__, __LINE__);
+        if (wrong) continue;
+        if (!refused || !answered)
+            bad("W11 %s: %d limits refused and %d answered: the row no longer meets the limit (K35)", rows[i].name, refused, answered);
+        else
+            ok("W11 %s: refused by name at %d descriptor limits, then the same text", rows[i].name, refused);
+    }
 }
 
 /* A measurement set file: the first the store's own index lists. */
@@ -1883,8 +2004,29 @@ static int w10_first_set(void)
     return 0;
 }
 
+/* The rows of file_call_fallbacks.tsv, into `fallbacks`. */
+static int read_fallbacks(void)
+{
+    char path[600], line[600];
+    tree_path(path, sizeof path, "tests/core/file_call_fallbacks.tsv");
+    FILE *f = fopen(path, "r");
+    if (!f) return -1;
+    while (fgets(line, sizeof line, f)) {
+        if (line[0] == '#') continue;
+        if (nfallbacks == (int)(sizeof fallbacks / sizeof fallbacks[0]) ||
+            sscanf(line, "%95[^\t]\t%63[^\t]\t", fallbacks[nfallbacks].file, fallbacks[nfallbacks].func) != 2) {
+            fclose(f);
+            return -1;
+        }
+        nfallbacks++;
+    }
+    fclose(f);
+    return 0;
+}
+
 static void w10_run(void)
 {
+    if (read_fallbacks() != 0) { bad("W10: cannot read tests/core/file_call_fallbacks.tsv"); return; }
     if (w10_fixtures() != 0) { bad("W10: cannot write the fixtures under %s", w10_dir); return; }
     if (w10_first_set() != 0) { bad("W10: measure_store/index.tsv lists no set"); return; }
     /* the `.rxt` listing's source, parsed outside the failing window */
@@ -1892,6 +2034,10 @@ static void w10_run(void)
     if (!w10_src) { bad("W10: the .rxt fixture did not parse: %s", w10_err.msg); return; }
     public_entries();
     for (size_t i = 0; i < sizeof w10_rows / sizeof w10_rows[0]; i++) w10_sweep(&w10_rows[i]);
+    for (int i = 0; i < nfallbacks; i++)
+        if (!fallbacks[i].met)
+            bad("W10: %s of %s is in file_call_fallbacks.tsv and no trial meets it", fallbacks[i].func, fallbacks[i].file);
+    w11_run();
     land_only = 0;
     pcrec_rxt_source_free(w10_src);
     for (size_t i = 0; i < W10_NFILES; i++) {

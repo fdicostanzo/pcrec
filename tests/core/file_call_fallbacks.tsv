@@ -1,0 +1,8 @@
+# file_call_fallbacks.tsv -- the file calls whose failure has a right answer of its own (K234, review r324 F1).
+# K234 governs the calls whose failure decides WHICH file answers: they refuse. A call listed here asks another
+# question of a file that was already read; its failure (any error but want of memory) leaves the whole right text.
+# Read by alloc_check.c (W10) and cli_alloc_check.py, where a listed call must answer whole and at least one trial must
+# meet each row, and by file_calls_check.py: the function makes exactly ONE file call, so that no other hides behind it,
+# and is called from `callers` places, so that no lookup borrows the fallback.
+#file	function	callers	reason
+src/parse/rxt_source.c	reach_real	2	a KEY for a file already read; the path as spelled is a key too

@@ -10,6 +10,6 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/alloc_check.c|"pcrec_compile, a measurement set file in the unroll ladder"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    KsAlloc al = { meas_alloc, a, meas_nomem };'
-SAB_AFTER='    (void)meas_nomem;   /* SABOTAGE S5263 */
+SAB_BEFORE='    KsAlloc al = { meas_alloc, a, meas_unread };'
+SAB_AFTER='    (void)meas_unread;   /* SABOTAGE S5263 */
     KsAlloc al = { meas_alloc, a, NULL };'

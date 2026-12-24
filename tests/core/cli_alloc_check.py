@@ -9,9 +9,14 @@ allocation of each row's run is failed in turn. A trial must end with exit 1
 and a message that names memory (exit 0 only with the whole text), never a
 signal, never a short listing and never an empty quoted value. Each row
 names the texts that some trial must print, so it cannot pass without reaching
-the paths it is here for. Exit 1 on any failure.
+the paths it is here for. K234: each file call of each row is then failed in
+turn with each error of FILE_ERRORS, which say nothing about whether the file is
+there: exit 1 and a message that gives the error, or, for a call listed in
+file_call_fallbacks.tsv, the whole answer. Exit 1 on any failure.
 """
-import os, subprocess, sys
+import errno, os, subprocess, sys
+
+FILE_ERRORS = (errno.EACCES, errno.ELOOP, errno.EIO, errno.EMFILE)
 
 NOMEM = "out of memory building this listing"
 HIDDEN = "a value not shown: out of memory"
@@ -48,44 +53,83 @@ def rows(work):
     os.makedirs(outdir, exist_ok=True)
     pair = [put("u%d.rxt" % i, "target u%d = one\n\npattern a\nname one\n" % i) for i in range(2)]
     clash = [put("t%d.rxt" % i, "target p = one\n\npattern a\nname one\n") for i in range(2)]
-    # label, argv, the texts some trial must print
+    # label, argv, the file calls it makes (at least; 0: none), the texts some trial must print
     return [
-        ("a library listing that is NULL", ["--list-limits"], NOMEM),
+        ("a library listing that is NULL", ["--list-limits"], 0, NOMEM),
         ("the callout rows the command line collects",
-         ["--features", "all", "--list-callouts", calls], NOMEM),
-        ("--callout's echo", ["--callout", "bad value", "--pattern", "a", "-o", out], HIDDEN),
-        ("--code-header's echo", ["--code-header", "bad value", "--pattern", "a", "-o", out], HIDDEN),
-        ("a callout line's echo", ["--list-source", bad_callout], HIDDEN),
-        ("a code-header line's echo", ["--list-source", bad_header], HIDDEN),
-        ("--pattern-esc", ["--pattern-esc", "--pattern", '"a\\tb"', "--count-groups"],
+         ["--features", "all", "--list-callouts", calls], 4, NOMEM),
+        ("--callout's echo", ["--callout", "bad value", "--pattern", "a", "-o", out], 0, HIDDEN),
+        ("--code-header's echo", ["--code-header", "bad value", "--pattern", "a", "-o", out], 0, HIDDEN),
+        ("a callout line's echo", ["--list-source", bad_callout], 2, HIDDEN),
+        ("a code-header line's echo", ["--list-source", bad_header], 2, HIDDEN),
+        ("--pattern-esc", ["--pattern-esc", "--pattern", '"a\\tb"', "--count-groups"], 0,
          "--pattern-esc: out of memory"),
-        ("--include-block", ["--include-block", os.path.join(work, "frag.rxt") + ":1", "--count-groups", entry],
+        ("--include-block", ["--include-block", os.path.join(work, "frag.rxt") + ":1", "--count-groups", entry], 10,
          "entry.rxt:0: " + SOURCE, "frag.rxt:0: " + SOURCE, "--include-block: out of memory"),
-        ("a library and its fragment", ["--features", "all", "--list-callouts", user],
+        ("a library and its fragment", ["--features", "all", "--list-callouts", user], 15,
          "user.rxt:0: " + SOURCE, "deep.rxt:0: " + SOURCE, "frag.rxt:0: " + SOURCE),
-        ("two files into a directory", ["-o", outdir] + pair,
-         pair[0] + ": out of memory reading it", outdir + ": out of memory reading it"),
-        ("a prefix clash", ["-o", work] + clash, CLASH),
-        ("a template", ["--subst", "\\U$1\\E", "--features", "subst-extended", "-e", "utf8", "-o", "-"],
+        ("two files into a directory", ["-o", outdir] + pair, 17,
+         pair[0] + ": cannot be read: out of memory", outdir + ": cannot be read: out of memory"),
+        ("a prefix clash", ["-o", work] + clash, 8, CLASH),
+        ("a template", ["--subst", "\\U$1\\E", "--features", "subst-extended", "-e", "utf8", "-o", "-"], 0,
          "out of memory compiling this template"),
     ]
 
 
-def run(binary, args, fail_at, work):
+def run(binary, args, fail_at, work, err=0):
     """(returncode, stdout, stderr, the failed site or '')."""
     site = os.path.join(work, "site")
     with open(site, "w") as s:
         r = subprocess.run(["bash", "-c", 'exec 3>"$0"; exec "$@"', site, binary] + args,
-                           env=dict(os.environ, PCREC_FAIL_AT=str(fail_at)),
+                           env=dict(os.environ, PCREC_FAIL_AT=str(fail_at), PCREC_FAIL_ERRNO=str(err)),
                            capture_output=True, text=True, errors="replace", timeout=60)
     with open(site) as s:
         return r.returncode, r.stdout, r.stderr, s.read().strip()
 
 
+def fallbacks():
+    """{(file, function): 0} of file_call_fallbacks.tsv."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "file_call_fallbacks.tsv")) as f:
+        return {tuple(r.split("\t")[:2]): 0 for r in f if r.strip() and r[0] != "#"}
+
+
+def file_errors(binary, work):
+    """(findings, trials, trials answered by a declared fallback) of the file calls failed by FILE_ERRORS."""
+    bad, trials, met = [], 0, fallbacks()
+    for label, args, files, *_ in rows(work):
+        whole, n = run(binary, args, 0, work)[:3], 0
+        for e in FILE_ERRORS:
+            for n in range(1, LIMIT):
+                rc, out, err, site = run(binary, args, n, work, e)
+                if not site:
+                    break
+                trials += 1
+                where, fn = site.split(" ")
+                row = next((k for k in met if k[1] == fn and where.rsplit(":", 1)[0].endswith(k[0])), None)
+                if row:
+                    met[row] += 1
+                    if (rc, out, err) != whole:
+                        bad.append("%s: file call %d (%s) has a declared fallback and fails with %s: exit %d, "
+                                   "message %r" % (label, n, site, errno.errorcode[e], rc, err))
+                elif rc != 1 or os.strerror(e) not in err:
+                    bad.append("%s: file call %d (%s) fails with %s: exit %d, message %r"
+                               % (label, n, site, errno.errorcode[e], rc, err))
+        if n - 1 < files or (n - 1 and not files):
+            bad.append("%s: makes %d file calls, its row says %d" % (label, n - 1, files))
+    bad += ["%s of %s is in file_call_fallbacks.tsv and no trial meets it" % k[::-1] for k in met if not met[k]]
+    return bad, trials, sum(met.values())
+
+
 def main():
     binary, work = sys.argv[1:3]
-    failed = 0
-    for label, args, *musts in rows(work):
+    bad, trials, fell = file_errors(binary, work)
+    for b in bad[:8]:
+        print("FAIL: cli files: " + b)
+    if not bad:
+        print("PASS: cli files: %d failed file calls, %d answered whole by a declared fallback, every other refused by "
+              "name" % (trials, fell))
+    failed = bool(bad)
+    for label, args, _, *musts in rows(work):
         whole = run(binary, args, 0, work)
         bad, seen, n = [], dict.fromkeys(musts, 0), 0
         for n in range(1, LIMIT):

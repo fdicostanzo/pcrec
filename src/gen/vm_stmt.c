@@ -346,18 +346,19 @@ static void vm_r_call(VmBody *sb, const VmStmt *s)
                     sb->up, sb->p, s->u.call.ret);
 }
 
-/* RETURN: the region exit through the activation's own return label. */
+/* RETURN: the region exit through the activation's own return label. The
+ * test that a live activation exists is `vm_region`'s, ahead of the first
+ * read through `call_top` (K36), so none is repeated here. */
 static void vm_r_return(VmBody *sb, const VmStmt *s)
 {
     vm_renders(sb, s, VK_RETURN);
     pcrec_sb_printf(sb->b,
         "    {\n"
         "        const size_t %s_call_frame = run->call_top;\n"
-        "        if (%s_call_frame >= run->resume_cap) return %s_R_INTERNAL;\n"
         "        run->call_top = run->resume_stack[%s_call_frame].call_top;\n"
         "        goto *run->resume_stack[%s_call_frame].call_ret;\n"
         "    }\n",
-        sb->p, sb->p, sb->up, sb->p, sb->p);
+        sb->p, sb->p, sb->p);
 }
 
 /* STEP: one step charged, the give-up on an exhausted budget. */

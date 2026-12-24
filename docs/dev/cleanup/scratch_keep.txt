@@ -1,0 +1,18 @@
+# scratch_keep.txt: folders and files scripts/scratchprune never takes, by either rule. One name per line (the plain name
+# under scratch/, under scratch/mgr/ or under the temp root), then the reason. A name counts when it is on this file beside
+# the running tool, in the main checkout, or on main.
+# Ten notes in scratch/mgr/ whose text is nowhere on main (review r320, F10); the manager drops a line once it is.
+flagdemote_owed.txt text not on main, r320 F10
+graphform_rulings_inputs.md text not on main, r320 F10
+journal_pending.txt text not on main, r320 F10
+owner_before_trim_20261214.md text not on main, r320 F10
+ubsantri_report.md text not on main, r320 F10
+wake_s157.md text not on main, r320 F10
+wake_s158_close.md text not on main, r320 F10
+wake_s158_inflight.md text not on main, r320 F10
+wake_s159_close.md text not on main, r320 F10
+wake_s160_close.md text not on main, r320 F10
+# Review r323's rulings (main, 2026-12-23).
+attemptledger crit-attemptledger, which stays, has links into it
+crit-k195-code its review's lane k195fix is not merged; r323 F9
+keepbyte3 the night census of 2026-12-23, r323 F13
