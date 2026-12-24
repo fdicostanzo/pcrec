@@ -248,7 +248,7 @@ static bool ctx_same(const PcrecCtxSet *cs, const uint8_t bits[32],
  * runs and no truncated list or partition is ever observed; a MANDATORY
  * machine writes [SEL-1]'s overflow record (read only by `compile_driver`'s
  * auto retry, `forces_dfa_overflow`) and the trace's refused line, and
- * refuses through `pcrec_ctx_decline` (the compile's FAIL frame). So the record
+ * refuses through `decline_raise` (the compile's FAIL frame). So the record
  * means "the DFA ENGINE cannot compile this pattern" and nothing else: an
  * optional decline writes none (no caller unwinds one), and an internal error
  * on the optional path (`mandatory_only` met, no decline frame armed) lands in
@@ -301,8 +301,7 @@ typedef struct {
     bool        nfa_cap;
     bool        unframed;
     void      (*why)(char *buf, size_t n, const char *prefix, const DeclineArg *a);
-    void      (*refuse)(Ctx *cx, const char *advice, const DeclineArg *a)
-                  __attribute__((noreturn));
+    void      (*say)(char *buf, size_t n, const char *advice, const DeclineArg *a);
     const char *advice[ROUTE_N];
 } DeclineKind;
 
@@ -312,32 +311,34 @@ static void why_count(char *buf, size_t n, const char *prefix, const DeclineArg 
     snprintf(buf, n, "%s>%lld %s", prefix, a->limit, a->what);
 }
 
-static __attribute__((noreturn)) void refuse_list(Ctx *cx, const char *advice,
-                                                  const DeclineArg *a)
+static void say_list(char *buf, size_t n, const char *advice,
+                     const DeclineArg *a)
 {
-    pcrec_ctx_decline(cx, 0, "pattern too complex for the DFA engine (more than %lld "
+    snprintf(buf, n, "pattern too complex for the DFA engine (more than %lld "
                    "%s on one machine; %s)", a->limit, a->what, advice);
 }
 
-static __attribute__((noreturn)) void refuse_states(Ctx *cx, const char *advice,
-                                                    const DeclineArg *a)
+static void say_states(char *buf, size_t n, const char *advice,
+                       const DeclineArg *a)
 {
-    pcrec_ctx_decline(cx, 0, "pattern too complex for the DFA engine (>%lld states; "
+    snprintf(buf, n, "pattern too complex for the DFA engine (>%lld states; "
              "%s)", a->limit, advice);
 }
 
 /* The table machines' state limit, which no option raises: on a program with
  * an `&` ([CHECKERS] U7d) only a smaller program helps. The `&` need not be
  * what the states go to, so the text does not say so (r309 F6). */
-static __attribute__((noreturn)) void refuse_table_states(Ctx *cx, const char *advice,
-                                                          const DeclineArg *a)
+static void say_table_states(char *buf, size_t n, const char *advice,
+                             const DeclineArg *a)
 {
-    if (cx->span)
-        pcrec_ctx_decline(cx, 0, "this pattern needs more than %lld DFA states, and "
+    if (!*advice) {     /* ADVICE_OWN: the `&` route's cell */
+        snprintf(buf, n, "this pattern needs more than %lld DFA states, and "
                        "a pattern with '&' has no other engine; shorten a "
                        "counted repeat, use fewer filters, or match the part "
                        "without '&' in a pattern of its own", a->limit);
-    refuse_states(cx, advice, a);
+        return;
+    }
+    say_states(buf, n, advice, a);
 }
 
 /* K7, the subset construction's element cap. */
@@ -347,10 +348,10 @@ static void why_k7(char *buf, size_t n, const char *prefix, const DeclineArg *a)
              "state-set elements (K7)", prefix, a->limit);
 }
 
-static __attribute__((noreturn)) void refuse_k7(Ctx *cx, const char *advice,
-                                                const DeclineArg *a)
+static void say_k7(char *buf, size_t n, const char *advice,
+                   const DeclineArg *a)
 {
-    pcrec_ctx_decline(cx, 0, "pattern too complex for the DFA engine (subset "
+    snprintf(buf, n, "pattern too complex for the DFA engine (subset "
              "construction exceeds %lld state-set elements; "
              "%s)", a->limit, advice);
 }
@@ -362,11 +363,11 @@ static void why_auto(char *buf, size_t n, const char *prefix, const DeclineArg *
              "elements (N1 auto budget)", prefix, a->limit);
 }
 
-static __attribute__((noreturn)) void refuse_auto(Ctx *cx, const char *advice,
-                                                  const DeclineArg *a)
+static void say_auto(char *buf, size_t n, const char *advice,
+                     const DeclineArg *a)
 {
     (void)advice;
-    pcrec_ctx_decline(cx, 0, "auto-route DFA attempt exceeds the work budget "
+    snprintf(buf, n, "auto-route DFA attempt exceeds the work budget "
              "(%lld state-set elements; raise with "
              "--max-auto-dfa-elems, or use --engine=dfa for the "
              "full %lld-element cap)", a->limit, a->limit2);
@@ -374,11 +375,11 @@ static __attribute__((noreturn)) void refuse_auto(Ctx *cx, const char *advice,
 
 /* K179 the NFA state cap (`--max-nfa-states`): the count rows' record text
  * (noun "NFA states"); the refusal is the one the cap always gave (D26). */
-static __attribute__((noreturn)) void refuse_nfa(Ctx *cx, const char *advice,
-                                                 const DeclineArg *a)
+static void say_nfa(char *buf, size_t n, const char *advice,
+                    const DeclineArg *a)
 {
     (void)advice;
-    pcrec_ctx_decline(cx, 0, "pattern too large (NFA exceeds %lld states; "
+    snprintf(buf, n, "pattern too large (NFA exceeds %lld states; "
                    "raise with --max-nfa-states)", a->limit);
 }
 
@@ -395,11 +396,11 @@ static void why_look_cells(char *buf, size_t n, const char *prefix,
              a->what ? "lower bound " : "", a->limit2, a->limit);
 }
 
-static __attribute__((noreturn)) void refuse_look_cells(Ctx *cx, const char *advice,
-                                                        const DeclineArg *a)
+static void say_look_cells(char *buf, size_t n, const char *advice,
+                           const DeclineArg *a)
 {
     (void)advice;
-    pcrec_ctx_decline(cx, 0, "the lookaround DFA exceeds its cells budget (%s%lld "
+    snprintf(buf, n, "the lookaround DFA exceeds its cells budget (%s%lld "
                    "cells > %lld; raise with --max-lookaround-dfa-cells, or "
                    "deny it with -fno-long-lookaround-dfa)",
                    a->what ? "lower bound " : "", a->limit2, a->limit);
@@ -416,28 +417,39 @@ typedef enum {
 #define OWN_TEXT     { ADVICE_OWN, ADVICE_OWN, ADVICE_OWN }
 #define FEWER        "use fewer different ones"
 static const DeclineKind decline_kinds[DK_N] = {
-    [DK_CTX_SETS]  = { "context-sets",  false, false, false, false, why_count, refuse_list,   ADVICE(FEWER) },
-    [DK_CTX_ATOMS] = { "context-atoms", false, false, false, false, why_count, refuse_list,   ADVICE(FEWER) },
-    [DK_ISL_SETS]  = { "island-sets",   false, false, false, false, why_count, refuse_list,
+    [DK_CTX_SETS]  = { "context-sets",  false, false, false, false, why_count, say_list,   ADVICE(FEWER) },
+    [DK_CTX_ATOMS] = { "context-atoms", false, false, false, false, why_count, say_list,   ADVICE(FEWER) },
+    [DK_ISL_SETS]  = { "island-sets",   false, false, false, false, why_count, say_list,
                        { [ROUTE_ISLAND] = ADVICE_ISLAND } },
-    [DK_ISL_ATOMS] = { "island-atoms",  false, false, false, false, why_count, refuse_list,
+    [DK_ISL_ATOMS] = { "island-atoms",  false, false, false, false, why_count, say_list,
                        { [ROUTE_ISLAND] = ADVICE_ISLAND } },
-    [DK_STATES]    = { "states",        false, false, false, false, why_count, refuse_table_states,
+    [DK_STATES]    = { "states",        false, false, false, false, why_count, say_table_states,
                        ADVICE(ADVICE_OWN) },
-    [DK_STATES_GOTO] = { "states-goto", false, false, false, false, why_count, refuse_states,
+    [DK_STATES_GOTO] = { "states-goto", false, false, false, false, why_count, say_states,
                        { [ROUTE_VM] = ADVICE_VM, [ROUTE_SPAN] = "raise with --max-dfa-states-goto" } },
-    [DK_K7]        = { "k7",            false, false, false, false, why_k7,    refuse_k7,
+    [DK_K7]        = { "k7",            false, false, false, false, why_k7,    say_k7,
                        { [ROUTE_VM]     = ADVICE_VM ", or raise with --max-subset-elems",
                          [ROUTE_ISLAND] = ADVICE_ISLAND ", or raise with --max-subset-elems",
                          [ROUTE_SPAN]   = "raise with --max-subset-elems" } },
-    [DK_AUTO]      = { "auto-budget",   true,  true,  false, false, why_auto,  refuse_auto,   OWN_TEXT },
-    [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count, refuse_nfa,    OWN_TEXT },
+    [DK_AUTO]      = { "auto-budget",   true,  true,  false, false, why_auto,  say_auto,   OWN_TEXT },
+    [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count, say_nfa,    OWN_TEXT },
     [DK_LOOK_CELLS] = { "lookaround-cells", false, true, false, false, why_look_cells,
-                        refuse_look_cells, { [ROUTE_VM] = ADVICE_OWN, [ROUTE_ISLAND] = ADVICE_OWN } },
+                        say_look_cells, { [ROUTE_VM] = ADVICE_OWN, [ROUTE_ISLAND] = ADVICE_OWN } },
 };
 #undef ADVICE
 #undef OWN_TEXT
 #undef FEWER
+
+/* [K235] THE ONE RAISE of the table: a limit crossed is a decline, on every
+ * row, so a row writes its refusal's words and never raises. A row that raised
+ * for itself could refuse a pattern whose compound part crossed that limit. */
+static __attribute__((noreturn)) void decline_raise(Ctx *cx, const DeclineKind *r,
+        const char *advice, const DeclineArg *a)
+{
+    char said[sizeof ((pcrec_error *)0)->msg];
+    r->say(said, sizeof said, advice, a);
+    pcrec_ctx_decline(cx, 0, "%s", said);
+}
 
 /* THE decline function (above). Never returns. `optional`/`island` are the
  * machine's own facts (`Dfa.optional`, `Dfa.island`), passed by value so an
@@ -456,7 +468,7 @@ static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
             pcrec_ctx_fail(cx, 0, "internal error: an optional machine met a "
                            "mandatory-only cap (%s)", r->name);
         if (r->unframed)    /* no decline frame is armed here: refuse, no record */
-            r->refuse(cx, advice, &a);
+            decline_raise(cx, r, advice, &a);
         pcrec_frame_decline(cx);
     }
     cx->dfa_overflowed = true;
@@ -470,7 +482,7 @@ static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
     r->why(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why, "dfa overflowed: ", &a);
     if (!r->unframed)   /* an NFA build is no machine build: no site to name */
         pcrec_build_trace_refused(cx);
-    r->refuse(cx, advice, &a);
+    decline_raise(cx, r, advice, &a);
 }
 
 static __attribute__((noreturn)) void dfa_decline(Ctx *cx, const Dfa *d,

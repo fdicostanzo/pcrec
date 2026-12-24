@@ -1703,9 +1703,13 @@ static bool fit_decline_dfa_applies(const FitSel *s)
  * port and the latched DFA choice, `pcrec_look_product_bearing`), whatever
  * its engine request: under `--engine=dfa` the retry ends as the deny's
  * compile ends (today's refusal), and under `-fprefilter` row 2 yields at
- * the port, so no attempt is product-bearing and the row is never asked. */
+ * the port, so no attempt is product-bearing and the row is never asked.
+ * [K235] Never for a compound part bound to the DFA: the retry could only end
+ * in "requires the VM engine", a REFUSED cause that hides the limit the part
+ * crossed, and only a crossed limit lets the whole pattern take its plain form. */
 static bool fit_decline_product_applies(const FitSel *s)
 {
+    if (pcrec_is_part(s->cx) && s->cx->opt->engine == PCREC_ENGINE_DFA) return false;
     return pcrec_look_product_bearing(s->cx);
 }
 
@@ -4324,7 +4328,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * parent's definition set and composer (the same two this compile
          * holds, `walk_part`), and a target calling a definition decides the
          * split as the inline `(?(DEFINE)...)` spelling does; a part compile
-         * that fails is the named decline A1b. */
+         * that DECLINES is the named decline A1b, and one that fails for any
+         * other cause fails this compile (K235). */
         if (comp_state == COMP_WALK && !cx.job->nfa.lower.island) {
             pcrec_compound_walk(&cx, root);
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;

@@ -78,7 +78,8 @@ k175_hook defs admit    # the part carries the parent's definition set record it
 k175_hook decline A1b   # a part compile that declines is named A1b, never read as A2
 k175_hook fail refused  # a part refused where its whole pattern was not is the compile's failure (K235)
 echo "== K235: only a part that declines falls back to the plain form =="
-"$DRIVE" walk-faults '^abc|x+$' '^abc|(?:a|b)*a(?:a|b){10}$' 2>/dev/null || rc=1
+"$DRIVE" walk-faults '^abc|x+$' '^abc|(?:a|b)*a(?:a|b){10}$' \
+    '^#|(?!https?:)[\w:/.]{1,200}$' 2>/dev/null || rc=1
 echo "== B4: the admitted population, by ID =="
 python3 "$SCRIPT_DIR/check_admitted.py" "$PCREC" "$ROOT_DIR" "$SCRIPT_DIR/admitted.tsv" \
     --jobs "$JOBS" || rc=1

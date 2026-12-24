@@ -406,14 +406,16 @@ static int drive_walk_hook(int argc, char **argv)
     return 0;
 }
 
-/* `walk-faults PATTERN LIMIT_PATTERN` (K235): a part's failure is an answer to
+/* `walk-faults PATTERN LIMIT_PATTERN LOOK_PATTERN` (K235): a part's failure is an answer to
  * the walk only where the part DECLINED. For every part of every compound row
  * and every cause, a stand-in composer raises that cause in that part's
  * compile of PATTERN, which admits; the compile must ship the plain artifact
  * for a decline, byte for byte the one the `no-compound` lever writes but for
  * the stamp that says which, and must fail with the part's own text for every
  * other cause. LIMIT_PATTERN is a decline nothing planted: the first row's
- * first part, compiled alone, is over the emitted-size limit. One line a cell; exit 1 on a wrong one. */
+ * first part, compiled alone, is over the emitted-size limit. LOOK_PATTERN is
+ * one more: the machine of a part's lookahead is over a limit, and the retry
+ * without that machine is no way out for a part (r343 F1). One line a cell; exit 1 on a wrong one. */
 static const char *fault_role;
 static PcrecCause fault_cause;
 static int fault_hits;
@@ -521,9 +523,36 @@ static int fault_causes(void)
     return bad;
 }
 
+/* Does a compile of `pat` ship the plain form because a part, compiled alone,
+ * crosses a limit whose text holds `limit`? */
+static bool fault_limit(const char *what, const char *pat, const char *limit)
+{
+    pcrec_output out, plain, part;
+    pcrec_error err, perr;
+    const char *verdict = NULL;
+    const char *lever = fault_compile(pat, true, NULL, &plain, &err, NULL);
+    const char *got = fault_compile(pat, false, NULL, &out, &err, &verdict);
+    pcrec_options o;
+    pcrec_default_options(&o);
+    o.features = "all";
+    bool crossed = false;
+    for (int p = 0; p < pcrec_compound_row(0)->nparts; p++) {
+        if (!pcrec_compile_part(pat, &o, &pcrec_compound_row(0)->parts[p], NULL, &part, &perr))
+            pcrec_output_free(&part);
+        else
+            crossed |= strstr(perr.msg, limit) != NULL;
+    }
+    const bool ok = crossed && lever && got && fault_same_plain(got, lever);
+    printf("%s: walk-faults: a part over %s: %s\n", ok ? "ok" : "FAIL", what,
+           !crossed ? "no part crosses it" : got ? "the compile ships the plain form" : err.msg);
+    if (lever) pcrec_output_free(&plain);
+    if (got) pcrec_output_free(&out);
+    return ok;
+}
+
 static int drive_walk_faults(int argc, char **argv)
 {
-    if (argc != 2) return 2;
+    if (argc != 3) return 2;
     int bad = fault_causes(), cells = 0;
     pcrec_output out, plain;
     pcrec_error err;
@@ -549,22 +578,10 @@ static int drive_walk_faults(int argc, char **argv)
                 if (got) pcrec_output_free(&out);
             }
     pcrec_output_free(&plain);
-    lever = fault_compile(argv[1], true, NULL, &plain, &err, NULL);
-    const char *got = fault_compile(argv[1], false, NULL, &out, &err, &verdict);
-    pcrec_options o;
-    pcrec_default_options(&o);
-    pcrec_output part;
-    pcrec_error perr;
-    const int prc = pcrec_compile_part(argv[1], &o, &pcrec_compound_row(0)->parts[0], NULL, &part, &perr);
-    if (!prc) pcrec_output_free(&part);
-    bool ok = prc && !strncmp(perr.msg, "pattern too large", 17) &&
-              lever && got && fault_same_plain(got, lever);
-    printf("%s: walk-faults: a part over the size limit (%.17s): %s\n", ok ? "ok" : "FAIL",
-           prc ? perr.msg : "it compiled", got ? "the compile ships the plain form" : err.msg);
-    if (lever) pcrec_output_free(&plain);
-    if (got) pcrec_output_free(&out);
-    printf("walk-faults: %d planted cells, %d wrong\n", cells, bad + !ok);
-    return bad || !ok;
+    bad += !fault_limit("the size limit", argv[1], "pattern too large");
+    bad += !fault_limit("a limit of its lookahead's machine", argv[2], "lookaround DFA exceeds");
+    printf("walk-faults: %d planted cells, %d wrong\n", cells, bad);
+    return bad != 0;
 }
 
 /* `ranks` (E0): the derived edge relation and its ranks, per case. */

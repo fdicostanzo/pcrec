@@ -14878,7 +14878,7 @@ void pcrec_emit_vm(Ctx *cx, Ast *root)
     VmReseed rs;
 
     /* [COMPOUND] a one-attempt bound needs the DFA attempt loop (compound.md
-     * §A.5); a VM search bounded that way is B6's, so here the compile REFUSES. */
+     * §A.5); a VM search bounded that way is B6's, so here the compile DECLINES. */
     if (pcrec_emit_one_attempt(cx))
         pcrec_ctx_decline(cx, 0, "a one-attempt bound needs the DFA attempt "
                           "route, and this pattern takes the VM");

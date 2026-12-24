@@ -19182,7 +19182,7 @@ void pcrec_emit_dfa(Ctx *cx)
     const PcrecCompShell *shell = cx->job->comp_shell;
     if (shell) cx->stamp_filter = pcrec_stamp_compound_filter;
     /* [COMPOUND] a search bounded to one attempt needs the attempt loop to
-     * bound (compound.md §A.5): on any other route the compile REFUSES, which
+     * bound (compound.md §A.5): on any other route the compile DECLINES, which
      * declines a part's row. */
     if (pcrec_emit_one_attempt(cx) && cand_route_of(cx) != CAND_ROUTE_ATTEMPT)
         pcrec_ctx_decline(cx, 0, "a one-attempt bound needs the DFA attempt "

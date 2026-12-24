@@ -278,7 +278,8 @@ checked by `pcrec_comp_part_check`; `groups`, `CompConj` and the `conj` list are
 first commit (they touch no emitted byte).
 
 `engine = DFA` on both is the first build's A4 (§B.4) stated as an option: a part that cannot
-compile on the DFA refuses, and a refusing part declines the row.
+compile on the DFA declines, and a declining part declines the row (K235: a part that
+fails for any other cause fails the whole compile).
 
 ### A.2 Controllers are combinators over the locate × finish vocabulary (arch M2)
 
@@ -354,7 +355,7 @@ The table lives in a new `src/core/compound.c`, the driver tier beside `compile_
    pass, the parts compile (each through `compile_driver` with part mode, §A.5), then the
    `CC_POST` conjuncts read the parts' own selections (A4 and A5 for split). The first
    conjunct that fails is the decline reason, by `id`.
-3. **A part's own failure declines the row** (refusal, cap overflow, a degraded ladder rung:
+3. **A part's own decline declines the row** (a limit crossed, a degraded ladder rung; any other failure of a part fails the whole compile, K235:
    chk S12). The walk continues; if no row succeeds, the plain output ships.
 4. **The choice is attempt-level state** (arch M4). The current `compound_rows[]` selection is
    a field of the attempt loop's state in `compile_driver`, and T1 (`fit_rungs[]`) can retry
@@ -452,7 +453,7 @@ changes emission only (revision 1 §A.3, kept), plus:
   payload (`start_max = search_from`) whatever P's own BOUND would be. It is a part option
   read by the start table as a fact deny on the other BOUND rows, not a tree edit (§B.1).
   As built (B1): the BOUND row `attempt-gstart` takes it and the `bot` row is denied; a
-  part whose route is not the DFA attempt route refuses (so the row declines).
+  part whose route is not the DFA attempt route declines (so the row declines).
   **Soft item, B4's lane, before the controller (alignment §14.3, §10.3, unlock U1):** the
   option is built as a general EMISSION option, and as built it is not yet: the start table
   reads it through `pcrec_part_one_attempt(cx)`, which is `pcrec_is_part(cx) &&

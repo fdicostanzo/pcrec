@@ -11093,8 +11093,10 @@ const char *pcrec_comp_part_check(const CompPart *part);
 
 /* Compiles `pattern` as part `part` of a compound whose parent options are
  * `parent` (its `prefix` the compound's), into `out->c_src` (self-contained
- * text, no header); the part's derivation reports to `report` (or NULL). Returns 0, or -1 with `err` filled: a part the pattern
- * cannot compile under its options REFUSES, which declines its row. An
+ * text, no header); the part's derivation reports to `report` (or NULL).
+ * Returns 0, or -1 with `err` filled: a part that crosses a limit under its
+ * options DECLINES, which declines its row; any other failure is the whole
+ * compile's (K235). An
  * unstated or inconsistent part is an internal-error refusal. */
 int pcrec_compile_part(const char *pattern, const pcrec_options *parent,
                        const CompPart *part, PcrecDeriveReport *report,
