@@ -1,0 +1,36 @@
+== line_jump.tsv 34 patterns; answers different: 0
+largest over all texts   median 1.46  min 0.91  max 646.03 | over 1.05: 33, 1.25: 30, 1.5: 15, 2: 12 | max at (?m)^a[^q]*q$
+same, today > 20,000 only median 1.46  min 0.00  max 8.65 | over 1.05: 33, 1.25: 30, 1.5: 15, 2: 12 | max at (?m)^a[^q]*q$
+largest, at 256 KiB      median 1.46  min 0.91  max 753.66 | over 1.05: 33, 1.25: 30, 1.5: 15, 2: 12 | max at (?m)^a[^q]*q$
+costliest text           median 1.23  min 0.00  max 3.20 | over 1.05: 26, 1.25: 16, 1.5: 6, 2: 2 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+ordinary text, find-all  median 1.16  min 0.76  max 24.47 | over 1.05: 28, 1.25: 5, 1.5: 4, 2: 3 | max at (?m)^[a-c]$
+ordinary text, one call  median 1.15  min 0.76  max 24.47 | over 1.05: 28, 1.25: 5, 1.5: 4, 2: 3 | max at (?m)^[a-c]$
+object bytes             median 1.12  min 0.96  max 2.08 | over 1.05: 21, 1.25: 8, 1.5: 4, 2: 1 | max at (?m)^a[^q]*q$
+match-here               median 0.05  min 0.00  max 1.00 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at (?m)^a\Kb$
+== line_park.tsv 34 patterns; answers different: 0
+largest over all texts   median 26.41  min 0.91  max 464.67 | over 1.05: 33, 1.25: 32, 1.5: 25, 2: 25 | max at (?m)^b
+same, today > 20,000 only median 1.44  min 0.00  max 5.34 | over 1.05: 32, 1.25: 28, 1.5: 14, 2: 11 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+largest, at 256 KiB      median 39.34  min 0.91  max 632.92 | over 1.05: 33, 1.25: 32, 1.5: 25, 2: 25 | max at (?m)^b
+costliest text           median 1.31  min 0.00  max 3.21 | over 1.05: 30, 1.25: 23, 1.5: 9, 2: 2 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+ordinary text, find-all  median 1.15  min 0.77  max 30.53 | over 1.05: 26, 1.25: 12, 1.5: 9, 2: 7 | max at (?m)^\bx*
+ordinary text, one call  median 1.13  min 0.77  max 29.61 | over 1.05: 25, 1.25: 11, 1.5: 8, 2: 6 | max at (?m)^\bx*
+object bytes             median 1.05  min 0.91  max 1.73 | over 1.05: 17, 1.25: 6, 1.5: 2, 2: 0 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+match-here               median 0.05  min 0.00  max 1.00 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at (?m)^a\Kb$
+== better of the two, chosen by largest over all texts 34 patterns; answers different: 0
+largest over all texts   median 1.44  min 0.91  max 5.34 | over 1.05: 33, 1.25: 29, 1.5: 14, 2: 11 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+same, today > 20,000 only median 1.44  min 0.00  max 5.34 | over 1.05: 33, 1.25: 29, 1.5: 14, 2: 11 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+largest, at 256 KiB      median 1.44  min 0.91  max 5.35 | over 1.05: 33, 1.25: 29, 1.5: 14, 2: 11 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+costliest text           median 1.31  min 0.00  max 3.21 | over 1.05: 31, 1.25: 22, 1.5: 8, 2: 2 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+ordinary text, find-all  median 1.12  min 0.76  max 2.69 | over 1.05: 27, 1.25: 2, 1.5: 1, 2: 1 | max at (?m)^[^c]*
+ordinary text, one call  median 1.12  min 0.76  max 2.13 | over 1.05: 27, 1.25: 2, 1.5: 1, 2: 1 | max at (?m)^[^c]*
+object bytes             median 1.05  min 0.96  max 1.73 | over 1.05: 16, 1.25: 6, 1.5: 2, 2: 0 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+match-here               median 0.05  min 0.00  max 1.00 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at (?m)^a\Kb$
+== better of the two, chosen by ordinary text, find-all 34 patterns; answers different: 0
+largest over all texts   median 1.46  min 0.91  max 230.29 | over 1.05: 33, 1.25: 29, 1.5: 16, 2: 15 | max at (?m)^ERROR(?:(?=\n)|\z)
+same, today > 20,000 only median 1.44  min 0.00  max 5.50 | over 1.05: 33, 1.25: 29, 1.5: 13, 2: 11 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+largest, at 256 KiB      median 1.46  min 0.91  max 350.50 | over 1.05: 33, 1.25: 29, 1.5: 16, 2: 15 | max at (?m)^x{2,5}(?i:cat)
+costliest text           median 1.31  min 0.00  max 3.20 | over 1.05: 31, 1.25: 22, 1.5: 9, 2: 2 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+ordinary text, find-all  median 1.11  min 0.76  max 2.69 | over 1.05: 24, 1.25: 2, 1.5: 1, 2: 1 | max at (?m)^[^c]*
+ordinary text, one call  median 1.10  min 0.76  max 2.13 | over 1.05: 24, 1.25: 2, 1.5: 1, 2: 1 | max at (?m)^[^c]*
+object bytes             median 1.05  min 0.96  max 1.70 | over 1.05: 16, 1.25: 6, 1.5: 2, 2: 0 | max at (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+match-here               median 0.05  min 0.00  max 1.00 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at (?m)^a\Kb$

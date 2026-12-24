@@ -1,0 +1,4 @@
+report: docs/dev/lanes/caretarch3_report.md
+sections: Summary; Findings answered; Checks run; State at handoff
+nonempty: all
+commit: yes

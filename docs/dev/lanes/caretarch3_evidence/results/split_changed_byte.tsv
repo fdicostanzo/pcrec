@@ -1,0 +1,3 @@
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	a{0,4}\A
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	[a-c]*^a*
+ordinary	moved	corpus	dfa/compound/compound/compound/split/selected/search_from	dfa/compound/compound/compound/split/selected/search_from	a{0,4}^
