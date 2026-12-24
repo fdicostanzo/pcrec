@@ -1,0 +1,5 @@
+report: docs/dev/lanes/caretdesign_report.md
+sections: Summary; Decisions; Checks run; State at handoff
+nonempty: all
+files: docs/design/caret_scan_design.md
+commit: yes

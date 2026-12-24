@@ -90,7 +90,9 @@ This leaves a cost: a text with an early false `key=` and the match far behind i
 | object bytes, median (largest) | 1.00 (1.02) | 1.00 (1.05) | Q-3 |
 
 - One pattern in each encoding differs from libpcre2 before and after: `a?(?:b){0,4}+a`, a recorded PCRE2 bug (upstream_issues.md).
-- A hostile family of 237 patterns (an optional copy of the fixed text in front of the real one): 1,285,728 questions, 0 different (Q-2).
+- Two hostile families (Q-2). 237 patterns with an optional copy of the fixed text in front of the real one: 1,285,728 questions, 0 different. 288 patterns with the fixed text in a look-behind and again in a repeat: 1,534,444 questions, 0 different.
+  The second is the one that can fail: on the last-landing floor 72 of its 288 patterns go red.
+- The corpus suite on the trial with the `^` feature and the floor in: 122,606 cases pass, 0 fail (Q-9).
 - The corpus census counts patterns the trial compiled with the `^` feature in, so it includes the moved patterns that hand off.
 - The gain, 256 KiB with one match at the end (Q-5): `(?<=key=)[a-z]+[^#]*d(?:$|\b)` 6,775,384 to 25,189; `\s?foo[^#]*;` 1,860,081 to 25,060; `\d{4}-\d\d[^#]*z` 1,884,768 to 49,769. One of the ten cells, `[a-z]?error: [^#]*;` in utf8, only halves; not looked into.
 - **The cost of up to 1.16:** its cause was not found. The first guess, one more value kept alive across the forward scan, is not it: with the assignment moved to the entry, where nothing extra stays alive in the source, the figures are the same (Q-3, `early`). So the place next to the backward pass is taken, and the timing judges the cost.
@@ -100,7 +102,7 @@ This leaves a cost: a text with an early false `key=` and the match far behind i
 - **Changes:** `unanch_scan`; one internal axis `rev-floor` (`PCREC_XAXIS`, the next key; `--harness=no-rev-floor`). A test lever and no public option: its risk is a wrong answer, not a slower one. A caller already has `-fno-req-handoff`, which removes the jump and the floor with it.
 - **Gate:** a mover list: every corpus artifact whose C changes has `RX_DFA_START "reverse-pass"` and a number in `RX_REQ_HANDOFF`, and changes by that line. No `abi` step: program text (D207).
 - **Spec:** tuning.md §2.41¶8 says today "the DFA's reverse pass keeps `startpos` as its lower bound". That sentence changes.
-- **Checks:** (a) an `.rxt` file: `(?<=YZQW)(?:bYZQW)*[^b]`, `(?<=foobar)\d*x`, the 237-pattern family's shapes (one row each), a match that begins exactly at the jump, one that begins K before the fixed text, utf8 with a multi-byte character in front, and a `startpos` above 0 on both sides of the jump. Expectations from libpcre2 (`tests/lib/p2gen.py`).
+- **Checks:** (a) an `.rxt` file: `(?<=YZQW)(?:bYZQW)*[^b]`, `(?<=foobar)\d*x`, one row for each shape of the second hostile family, a match that begins exactly at the jump, one that begins K before the fixed text, utf8 with a multi-byte character in front, and a `startpos` above 0 on both sides of the jump. Expectations from libpcre2 (`tests/lib/p2gen.py`).
   (b) A growth check: `\bkey=[a-z]+[^#]*d\b`, one match at the end, 64 KiB against 256 KiB, reverse steps counted, must not grow. The lever's arm must grow, or the check is not looking.
 - **Sabotage rows:** floor = last landing (red on `(?<=YZQW)...`); floor = `handoff_position + 1` (red on the match at the jump); assignment dropped (red on the growth check only: answers stay right, which is why (b) exists).
 - **Size:** S.
@@ -333,14 +335,13 @@ The note's "Corrected elsewhere at landing" list stands. With U-F, K199's entry 
 ## The standing questions of docs/design
 
 1. **Regime.** Relevant. Everything here is instructions, single calls and find-all on one box. A table walk and a jump to a computed label differ in time per instruction, so the ratios can shift either way; that is why the timing decides and not these figures. The cells most at risk are the 1.8 to 2.7 ones and U-F's 1.16.
-2. **Independent control.** Relevant. Answers are held against libpcre2, which shares nothing with pcrec, and the check was seen to fail: the last-landing floor went red in both encodings. The hostile family did NOT catch that floor (237 patterns, 0 different), and the corpus did; so the corpus witness is the binding one.
+2. **Independent control.** Relevant. Answers are held against libpcre2, which shares nothing with pcrec, and the check was seen to fail: the last-landing floor went red in both encodings. The first hostile family did not catch that floor and the corpus did; the second family was then written from the corpus witness, and does (72 of 288).
    Costs are held against today's compiler, which is what is being compared. The populations are counted by `census.population` (6,520 patterns); the 75 patterns of Q-4 were written by this lane to provoke the loss, and the review should write its own.
 3. **What moves on regeneration.** Relevant. There is no calibrated number in the design: no threshold, no table of costs. `req_use` reads the byte-rate prior, so a new prior can change which patterns get U-F's line and, if it is built, the row `skips-to-text`. That moves program text and strategy pins; it is no `abi` event.
 
 ## Not run
 
 - Any timing. `make test`. RM-3's new walk, the three ladder rows in the places given here (the trial asks from one spot in the driver), `Nfa.lower.present` (the trial keeps the bit on `Ctx`), the switch itself (the trial has a test variable), and the predicate of `skips-to-text` asked where the fork and selection stand (the count of 20 is read off today's stamps).
-- The corpus under U-F: see the lane report for the run's result.
 - `make test-axes`; the character-stepped form.
 
 ## Commands
@@ -350,10 +351,11 @@ The note's "Corrected elsewhere at landing" list stands. With U-F, K199's entry 
 | probe | command | output |
 |---|---|---|
 | Q-1 | `python3 E4/movers.py byte OUT cured entry last`, and `utf8` | `mov_byte.tsv`, `mov_utf8.tsv` |
-| Q-2 | `python3 E3/orc.py cured entry ENC --file MOVERS ordinary`; `last` likewise; `python3 E4/fam.py`, then the same on its patterns with `--n 200` | `orc_*.txt` |
+| Q-2 | `python3 E3/orc.py cured entry ENC --file MOVERS ordinary`; `last` likewise; `python3 E4/fam.py` and `E4/fam2.py`, then the same on their patterns with `--n 200` | `orc_*.txt` |
 | Q-3 | `python3 E3/price.py cured entry MOVERS ordinary OUT --enc ENC`; `OLD entry` on the note's drill with `--skip-split`; summed by `E3/psum.py` | `price_mov_*`, `price_early_*`, `price54_*`, `psum.txt` |
 | Q-4 | `python3 E4/jump.py OUT OLD cured entry` (utf8: the same with `-e utf8`) | `jump.txt`, `jump_utf8.txt` |
 | Q-5 | `python3 E4/probe.py cured entry` | `probe.txt` |
 | Q-6 | `python3 E3/price.py OLD nl E4/nlpats.txt ordinary OUT`; `E3/orc.py` on the same (24,060 questions, 0 different); `E4/movers.py byte OUT entry nl` | `price_nl.tsv` |
 | Q-7 | `python3 E3/witness.py OLD entry`; `OLD` and `entry` with `--engine=dfa` on K199's pattern | `witness_entry.txt` |
 | Q-8 | `python3 E4/share.py OLD entry` | `share.txt` |
+| Q-9 | in the trial tree: `FLOOR_ENTRY=1 PROCS=3 bash tests/harness/run.sh` | quoted above |

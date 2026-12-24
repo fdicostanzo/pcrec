@@ -3,7 +3,7 @@
 ## Summary
 
 - Delivered: `docs/design/caret_scan_design.md`, DRAFT rev 1. No edit outside docs/. Rulings file: no entry for this lane; caretarch3's R-1 and R-2 are applied.
-- **The nearer floor was tried first, and it holds.** The ordinary scan's backward pass stops at the place the entry's jump gave. 0 new differences from libpcre2 on 2,428,448 questions over every corpus artifact it changes (173 byte, 224 utf8), and 1,285,728 on a hostile family.
+- **The nearer floor was tried first, and it holds.** The ordinary scan's backward pass stops at the place the entry's jump gave. 0 new differences from libpcre2 on 2,428,448 questions over every corpus artifact it changes (173 byte, 224 utf8), and 2,820,172 on two hostile families.
   K199's pattern goes from 288 times today to 1.85. So D229's exception is not needed, and the design proposes none; `jump-rule` is restated for the owner.
 - **A nearer floor still, at the last landing of the jump, is wrong:** `(?<=YZQW)(?:bYZQW)*[^b]`, a corpus pattern, reports a late start. The design says so and keeps it as a sabotage row.
 - It also gains for patterns without `^`: `\bkey=[a-z]+[^#]*d\b`, 256 KiB with one match at the end, 4.48 million instructions to 25 thousand.
@@ -31,7 +31,7 @@ Commands and outputs: the design's "Commands"; `caretdesign_evidence/`.
 | 75 hostile patterns | largest 2.66 byte, 2.14 utf8 (290 and 204 without the floor) |
 | newline-only line-start test | 24,060 questions, 0 different; costs as above |
 | limit witnesses of the note with the floor in | as in the note |
-| corpus suite on the floor trial | CORPUS_RESULT |
+| corpus suite (`tests/harness/run.sh`, all 346 files) on the trial with the `^` feature and the floor | 122,606 cases pass, 0 fail |
 
 One run was thrown away: the first `early` build failed to compile and measured the old binary. It was repeated in its own tree; only the repeat is in the evidence.
 
@@ -39,5 +39,5 @@ One run was thrown away: the first `early` build failed to compile and measured 
 
 - Not run: any timing, `make test`, `make test-axes`. The design's "Not run" lists the parts no trial has.
 - Not looked into: why the floor costs up to 1.16 on a few texts; why `[a-z]?error: [^#]*;` in utf8 only halves.
-- For the review: the hostile family did not catch the wrong floor, the corpus did. A family that does is worth writing.
+- For the review: the first hostile family did not catch the wrong floor, the corpus did; the second (`fam2.py`), written from that witness, does: 72 of its 288 patterns go red.
 - Open for the owner: `jump-rule`, restated in the design's first section.
