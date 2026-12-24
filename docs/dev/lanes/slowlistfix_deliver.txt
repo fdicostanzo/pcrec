@@ -1,0 +1,4 @@
+report: docs/dev/lanes/slowlistfix_report.md
+sections: Summary; Decisions; Checks run; State at handoff
+nonempty: all
+commit: yes

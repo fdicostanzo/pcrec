@@ -4701,7 +4701,21 @@ const RxtSource *pcrec_rxt_frag_by_real(const RxtReach *g, const char *real)
 typedef struct {
     size_t              state;
     const RxtReachEdge *first;
+    size_t              link;   /* the chain to it (`RxtChains`), or SIZE_MAX */
 } ReachAt;
+
+/* One line of a chain: its edge, the chain before it and the chain's length. */
+typedef struct { const RxtReachEdge *e; size_t up, depth; } ReachLink;
+
+/* Every file's chain, from one search (K223: a listing asked for a chain per
+ * site, each a search from the root). `any` is the first chain that reaches a
+ * file, `unpinned` the first holding an unpinned line. */
+struct RxtChains {
+    const RxtReach *g;
+    ReachLink      *link;
+    size_t          n;
+    PcrecNames      any, unpinned;
+};
 
 /* The chain search from the root, depth first in edge (declaration) order.
  * `seen[2i + t]` marks edge i taken with (t = 1) or without an unpinned line
@@ -4710,34 +4724,26 @@ typedef struct {
  * chains reach it (`next`: a line read before is marked, so a later arrival
  * goes on where the last one stopped; K220).
  *
- * With `want`, the search stops there: the first chain, or the first holding
- * an unpinned line (`need_unpinned`). The chain goes to `path` (`*depth` edges
- * deep, `max` room). Returns the chain's first unpinned edge when
- * `need_unpinned`, else its last edge; NULL when there is no such chain.
- * Without `want` it reads the whole graph and
- * records in `judged` (in `a`), for every file some chain with an unpinned
- * line reaches, the first such chain's first unpinned edge: what a search for
- * that file would return. Returns NULL. Its scratch is a scope's on `a`. */
-static const RxtReachEdge *reach_search(Arena *a, const RxtReach *g,
-                                        const char *want, bool need_unpinned,
-                                        const RxtReachEdge **path, size_t max,
-                                        size_t *depth, PcrecNames *judged)
+ * It reads the whole graph. With `judged` (in `a`) it records, for every file
+ * some chain with an unpinned line reaches, the first such chain's first
+ * unpinned edge; with `ch`, each file's chains. Its scratch is a scope's on
+ * `a`, and `ch`'s links are the caller's. */
+static void reach_search(Arena *a, const RxtReach *g, PcrecNames *judged,
+                         struct RxtChains *ch)
 {
     Scope sc = pcrec_scope_open(a);
     unsigned char *seen = pcrec_scope_calloc(&sc, 2 * g->n + 1, 1);
     size_t *next = pcrec_scope_malloc(&sc, (2 * g->n + 1) * sizeof *next);
     ReachAt *st = pcrec_scope_malloc(&sc, (2 * g->n + 1) * sizeof *st);
-    const RxtReachEdge *hit = NULL;
     size_t n = 0;                          /* nodes on the stack */
     long long lines = 0;                   /* lines looked at, for the trace */
-    *depth = 0;
     const size_t root = pcrec_names_get(&g->from_at, g->root_real,
                                         strlen(g->root_real), NULL);
     if (root != SIZE_MAX) {
         for (size_t i = 0; i < 2 * g->n; i++) next[i] = i / 2;
-        st[n++] = (ReachAt){ 2 * root, NULL };
+        st[n++] = (ReachAt){ 2 * root, NULL, SIZE_MAX };
     }
-    while (n && !hit) {
+    while (n) {
         const ReachAt *t = &st[n - 1];
         const size_t i = next[t->state];
         if (i == SIZE_MAX) { n--; continue; }
@@ -4749,20 +4755,20 @@ static const RxtReachEdge *reach_search(Arena *a, const RxtReach *g,
         if (*mark) continue;
         *mark = 1;
         const size_t len = strlen(e->to_real);
-        if (n - 1 < max) path[n - 1] = e;
-        if (want && !strcmp(e->to_real, want) && (f || !need_unpinned)) {
-            hit = need_unpinned ? f : e;
-            *depth = n;
-            continue;
+        size_t link = SIZE_MAX;
+        if (ch) {
+            link = ch->n++;
+            ch->link[link] = (ReachLink){ e, t->link, n };
+            pcrec_names_add(a, &ch->any, e->to_real, len, link);
+            if (f) pcrec_names_add(a, &ch->unpinned, e->to_real, len, link);
         }
-        if (!want && f)
+        if (judged && f)
             pcrec_names_add(a, judged, e->to_real, len, (size_t)(f - g->e));
         const size_t to = pcrec_names_get(&g->from_at, e->to_real, len, NULL);
-        if (to != SIZE_MAX) st[n++] = (ReachAt){ 2 * to + (f != NULL), f };
+        if (to != SIZE_MAX) st[n++] = (ReachAt){ 2 * to + (f != NULL), f, link };
     }
     pcrec_scope_close(&sc);
     if (g->n) pcrec_walk_trace("reachwalk", (int)g->n, lines);
-    return hit;
 }
 
 /* The graph is complete: every pinned edge's pin against its digest
@@ -4784,8 +4790,7 @@ static int reach_verify(Arena *a, RxtReach *g, pcrec_error *err)
                         "re-inspect it, then update the pin",
                         e->kind, e->to, e->digest);
     }
-    size_t depth;
-    reach_search(a, g, NULL, true, NULL, 0, &depth, &g->unpinned);
+    reach_search(a, g, &g->unpinned, NULL);
     g->judged = true;
     return 0;
 }
@@ -4825,14 +4830,27 @@ const RxtReachEdge *pcrec_rxt_reach_unpinned(const RxtReach *g,
     return i == SIZE_MAX ? NULL : &g->e[i];
 }
 
-size_t pcrec_rxt_reach_chain(Arena *a, const RxtReach *g, const char *real,
+const struct RxtChains *pcrec_rxt_reach_chains(Arena *a, const RxtReach *g)
+{
+    struct RxtChains *ch = pcrec_arena_alloc(a, sizeof *ch);
+    memset(ch, 0, sizeof *ch);
+    ch->g = g;
+    ch->link = pcrec_arena_alloc(a, (2 * g->n + 1) * sizeof *ch->link);
+    reach_search(a, g, NULL, ch);
+    return ch;
+}
+
+size_t pcrec_rxt_reach_chain(const struct RxtChains *ch, const char *real,
                              const RxtReachEdge **path, size_t max)
 {
-    size_t depth = 0;
-    if (!g || !strcmp(real, g->root_real)) return 0;
-    if (!reach_search(a, g, real, true, path, max, &depth, NULL) &&
-        !reach_search(a, g, real, false, path, max, &depth, NULL))
-        return 0;
+    if (!strcmp(real, ch->g->root_real)) return 0;
+    const size_t len = strlen(real);
+    size_t at = pcrec_names_get(&ch->unpinned, real, len, NULL);
+    if (at == SIZE_MAX) at = pcrec_names_get(&ch->any, real, len, NULL);
+    if (at == SIZE_MAX) return 0;
+    const size_t depth = ch->link[at].depth;
+    for (size_t i = depth; i; i--, at = ch->link[at].up)
+        if (i - 1 < max) path[i - 1] = ch->link[at].e;
     return depth < max ? depth : max;
 }
 

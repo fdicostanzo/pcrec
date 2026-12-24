@@ -310,29 +310,34 @@ IN THE RELEASES, by running them (main, 2026-12-23): built from their tags, 0.1.
 
 WHY MISSED: tests/fuzz/fuzz.py draws the shape rarely and its subjects almost never fill the run (3,000 patterns on the broken compiler: 0 found); one template in its extended set now finds it within 600. The generated check is tests/fuzz/edge_sweep.py: 23,687 patterns compared with libpcre2 under both sanitizers, 330 hold such an edge, 223 were filled, 0 findings.
 
-## K223 — OPEN (found by review r308 and lanes slowwalks and slowfix, 2026-12-23; no plan row: a bug, D203) — slow compiles left of the class of K216 and K220
+## K223 — OPEN for the search-code kit's one site (request R-61) and the emitted C's padding (K248); pcrec's list searches FIXED 2026-12-23 (lane slowlist, S5121, S5298 to S5303; found by review r308 and lanes slowwalks and slowfix; no plan row: a bug, D203) — slow compiles of the class of K216 and K220
 
-Each site reads a whole list once per name, reference or line. M instructions of one whole invocation, the size doubling from left to right; x4 at a doubling is the square. None gives a wrong answer.
+Each site read a whole list once per name, reference or line. M instructions of one whole invocation, the size doubling from left to right; x4 at a doubling is the square. None gave a wrong answer.
 
-| site | family | sizes | M instructions |
-|---|---|---|---|
-| `lc_chain`, src/dump/callouts_dump.c | `--list-callouts`, one file with n calls | 250 to 2,000 | 345 / 825 / 2,220 / 6,851 |
-| the same | `--list-callouts`, n files that all include each other | 40 / 80 / 160 | 87 / 329 / 1,797 |
-| the lookbehind width table (K216) | n groups that each refer to one shared name, all reached from a lookbehind; always refused | 500 / 1,000 / 2,000 | 55 / 180 / 640, 45 MB |
-| `wm_bref`, src/opt/mrl.c | K216's repro with `(?<=(?&w)y)` around the references; refused | 2,000 / 4,000 / 8,000 | 399 / 1,501 / 5,817 |
-| `bref_mark`, src/opt/atomic.c | two names of n groups, referenced in turn | 2,000 / 4,000 / 8,000 | 282 / 614 / 1,473 |
-| `st_ref`, src/parse/subst_template.c | n distinct `${name}` in a substitution template | 1,000 to 8,000 | 31 / 92 / 366 / 1,527 |
-| `st_intern`, the same file | n distinct `${!name}` | 1,000 / 2,000 / 4,000 | 29 / 83 / 328 |
-| `check_cells`, src/core/ks_measures.c | `--measures` file with n cells | 1,000 to 8,000 | 41 / 90 / 280 / 1,037 |
-| `card_of`, the same file | n cards and a row for each | 1,000 to 8,000 | 134 / 403 / 1,547 / 6,264 |
-| `is_cell_id`, the same file | n rows derived from n cells | 1,000 to 8,000 | 85 / 233 / 855 / 3,406 |
-| `pcrec_mf_art_begin`, memfn/src/compose.c (the kit's) | n measured rows | 1,000 to 8,000 | 46 / 98 / 294 / 1,053 |
+| site | family | sizes | before | after |
+|---|---|---|---|---|
+| `lc_chain`, src/dump/callouts_dump.c | `--list-callouts`, n files that all include each other (the input is n x n) | 40 / 80 / 160 | 87 / 329 / 1,797 | 80 / 193 / 529 |
+| one file with n code blocks in one pattern, `--list-callouts` (OPEN: not `lc_chain`; the emitted C's own padding, K248) | n code blocks | 250 / 500 / 1,000 / 2,000 | 293 / 830 / 2,660 / 9,353 | 292 / 828 / 2,656 / 9,345 |
+| the lookbehind width table | n groups that each refer to one shared name of n groups, reached from a lookbehind; refused | 500 / 1,000 / 2,000 | 52 / 172 / 621 | 17 / 32 / 60 |
+| `wm_bref`, src/opt/mrl.c | K216's repro with `(?<=(?&w)y)` around the references; refused | 2,000 / 4,000 / 8,000 | 401 / 1,503 / 5,819 | 49 / 96 / 190 |
+| `bref_mark`, src/opt/atomic.c | two names of n groups, referenced in turn | 2,000 / 4,000 / 8,000 | 531 / 1,308 / 3,632 | 451 / 988 / 2,352 (below) |
+| `st_ref`, src/parse/subst_template.c | n distinct `${name}` in a substitution template | 2,000 to 8,000 | 95 / 370 / 1,532 | 20 / 37 / 73 |
+| `st_intern`, the same file | n distinct `${!name}` | 1,000 to 4,000 | 32 / 86 / 331 | 11 / 20 / 39 |
+| `check_cells`, src/core/ks_measures.c | `--measures` file with n cells | 2,000 to 8,000 | 72 / 266 / 1,029 | 10 / 18 / 35 |
+| `card_of`, the same file | n cards and a row for each | 2,000 to 8,000 | 318 / 1,279 / 5,265 | 30 / 58 / 116 |
+| `is_cell_id`, the same file | n rows derived from n cells | 2,000 to 8,000 | 275 / 1,050 / 4,101 | 27 / 53 / 105 |
+| `vm_cls`, `vm_wcls`, `vm_cls_note_read`, src/gen/emit_vm.c | n distinct classes (narrow; wide) | 2,000 to 8,000; 1,000 to 4,000 | 441 / 921 / 1,882; 337 / 728 / 1,567 | 417 / 814 / 1,513; 323 / 669 / 1,330 |
+| the `${...}` name of a resolve step, the same file | n distinct variables | 1,000 to 4,000 | 224 / 473 / 1,063 | 209 / 413 / 822 |
+| `code_undef_live`, src/gen/emit_code.c | n named groups and a code block | 1,000 to 4,000 | 371 / 790 / 2,063 | 315 / 615 / 1,269 |
+| `pcrec_mf_art_begin`, memfn/src/compose.c (the kit's, OPEN) | n measured rows | 1,000 to 8,000 | 46 / 98 / 294 / 1,053 | not touched |
 
-WHY EACH IS STILL HERE. The width table: refuse before the table is built. `wm_bref` reads the members per reference for a pattern that is then refused. `bref_mark`: a full skip needs an arena in `pcrec_bref_mark`, whose caller is src/gen/emit_vm.c. The measurement reader has its own allocator and no arena, which `PcrecNames` needs. `lc_chain` walks the include graph from the start for each call.
+FIX: the two existing mechanisms, `PcrecNames` (a name, or any bytes) and `PcrecKeyMap` (an address or a number); the measurement reader, which links without an arena, sorts an index with its own allocator, as it already sorts its rows. In the width table a shared member list is one NODE of the followed column (n + m edges, not n x m) and what a reference reads from it is kept once the members are final. Where main's view was to refuse before that table is built: it was not done, because which refusal comes first in written order needs the table's widths.
 
-Measured and NOT slow: n `analysis` bundles none of which the target names, 178 / 343 / 673 at 2,000 / 4,000 / 8,000; `qf_walk` (src/opt/derive.c), which would read all members per reference but runs only for a pattern on the DFA, and a reference puts a pattern on the VM.
+LEFT: the two-names family is still x2.4 at 8,000 and is `vm_slot_name` (32% of it, K219 LEFT (2)). Bounded, so not changed: `tblpool`'s tables (a fixed number per artifact's machines) and the claims of one `analysis` block (one per query and encoding; a second is refused). The kit's site is a request to the kit.
 
-**Fix shape (class level):** a linear search in a list that grows with the input, run once per item. No house rule names it; the mechanism is `PcrecNames` (a name) or `PcrecKeyMap` (an address), both arena-owned. The table is what was measured, not a full sweep. `grep -rnE -A3 "^\s*(for|while) \(" src cli --include=*.c | grep -E "str(n)?cmp\(|memcmp\("` gives 137 lines, nearly all over a fixed table of the compiler. Lists there that grow with the input and were not measured: `vm_cls`, `vm_wcls` and the variable names of `vm_emit_vars_resolve` in src/gen/emit_vm.c, src/gen/tblpool.c (equal tables), the macro count of src/gen/emit_code.c, the claims of one `analysis` block in src/parse/rxt_source.c.
+Measured and not slow: n `analysis` bundles none of which the target names, 178 / 343 / 673 at 2,000 / 4,000 / 8,000; `qf_walk` (src/opt/derive.c), which would read all members per reference but runs only for a pattern on the DFA, and a reference puts a pattern on the VM.
+
+WHAT HOLDS IT: tests/resource Section 1f (`brmark`, `lbreads`, `lbedges`, `vmcls`, `vmwcls`, `vmtabrd`, `varsel`, `macros`, `substnames`, `substnums`, `substvars`, the listing's search count, and a CPU ceiling on the measurement reader). `lc_chain`'s include-clique has no count of its own.
 
 ## K222 — OPEN (found by lane stackfix with review r304's alloc_check witnesses, 2026-12-23; no plan row: a bug, D203) — WRONG DIAGNOSTIC: an allocation that fails inside the search-code kit is reported as an internal error
 
@@ -365,7 +370,7 @@ Whole compile, M instructions, before and after:
 
 FIX: `PcrecNames` answers whether a config is in the set, whether a group name is declared and which groups have it, and which target has a prefix. The reach graph links the lines of each file, and one walk judges every file (`reach_search`); a site of embedded code reads that verdict. The last family is what the entry had not seen: the trust search ran once per SITE.
 
-The `unique-by` check, the vocabulary lookup, the headers of `code-header` and the variables of a pattern (`${name}`, with and without a default) were linear lists too, found by review r308; lane slowfix keyed them (2,000 / 4,000 lines: `under` 93 / 298, now 32 / 52; `code-header` 122 / 363, now 61 / 114; a tag per vocabulary line 171 / 656, now 36 / 68; variables 544 / 1,448, now 424 / 967). Sites not keyed: K223.
+The `unique-by` check, the vocabulary lookup, the headers of `code-header` and the variables of a pattern (`${name}`, with and without a default) were linear lists too, found by review r308; lane slowfix keyed them (2,000 / 4,000 lines: `under` 93 / 298, now 32 / 52; `code-header` 122 / 363, now 61 / 114; a tag per vocabulary line 171 / 656, now 36 / 68; variables 544 / 1,448, now 424 / 967). The rest: K223.
 
 ## K219 — FIXED 2026-12-23 for chains, with or without helpers (lanes slowwalks, vmreach and vmreachfix, S5126 to S5133 and S5171 to S5180; found by review r306, DCH-8, 2026-12-23, and review r310; no plan row: a bug, D203); OPEN for the graphs under LEFT — SLOW COMPILE: a long chain of groups that call each other, in one pattern
 
@@ -400,7 +405,7 @@ FIX: a name's groups are kept once, ascending as they are declared (`Ctx.group_n
 
 A group that holds a reference to its own name reads the list half way and starts again for each such group. The FIRST fold now keeps what it has added up so far and how far it read (review r308 F1, lane slowfix, S5136, S5143): `(?<a>x\k<a>)` x n, 1,000 / 2,000 / 4,000 / 8,000: 196 / 578 / 1,941 / 7,070, now 100 / 191 / 391 / 865.
 
-`bref_mark` (src/opt/atomic.c) skips a reference whose list is the one it read last. No check holds that skip: without it the marks are the same, so no answer can move, and this entry's repro costs 15% more. What it does not skip: K223.
+`bref_mark` (src/opt/atomic.c) skips a reference whose list is the one it read last. No check holds that skip: without it the marks are the same, so no answer can move, and this entry's repro costs 15% more. What it did not skip went with K223.
 
 ## K215 — FIXED 2026-12-23 (lane slowwalks, S5120; found by review r302, F8, no plan row: a bug, D203) — SLOW COMPILE: n atomic groups, one search of the discharge list each
 

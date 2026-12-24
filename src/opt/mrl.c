@@ -595,12 +595,32 @@ static long long wm_row(const WMode *m, int g)
  * duplicated name's run the widest (the narrowest for the minimum). */
 static long long wm_bref(const WMode *m, const Ast *a)
 {
+    /* A name's references share one list (`pcrec_bref_resolve`): what it
+     * reads is kept by (list, column) once every member is final (K223). The
+     * list is int-aligned, so the column fits the address's low bits. */
+    const PcrecGroupTab *t = m->tab;
+    const uint64_t key = (uint64_t)(uintptr_t)a->u.bref.refs + (uint64_t)m->col;
+    const bool shared = a->u.bref.nrefs > 1;
+    if (shared) {
+        const long long *kept = pcrec_keymap_get(t->bref_memo, key);
+        if (kept) return *kept;
+    }
     long long v = m->col == WCOL_LO ? LLONG_MAX : 0;
+    bool final = true;
     for (int i = 0; i < a->u.bref.nrefs; i++) {
-        long long r = wm_row(m, a->u.bref.refs[i]);
+        const int g = a->u.bref.refs[i];
+        if (g >= 0 && g <= t->ncap && t->row[g] && !t->settled[g]) final = false;
+        t->bref_memo->probes++;     /* the walk record counts members read */
+        long long r = wm_row(m, g);
         if (m->col == WCOL_LO ? r < v : r > v) v = r;
     }
-    return a->u.bref.nrefs > 0 ? v : 0;
+    if (a->u.bref.nrefs <= 0) return 0;
+    if (shared && final) {
+        long long *keep = pcrec_arena_alloc(t->arena, sizeof *keep);
+        *keep = v;
+        *pcrec_keymap_at(t->arena, t->bref_memo, key) = keep;
+    }
+    return v;
 }
 
 /* An inline group `a` (an `A_CAP`) that is a SETTLED row of the table and
