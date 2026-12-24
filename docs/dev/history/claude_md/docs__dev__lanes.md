@@ -4847,6 +4847,9 @@ never edited afterwards.
 - `vmreachfix_report.md` — review r310 of K219 fixed: the order the call graph is asked in (a largest callee last), the inlined calls' blocks walk only what they reach, ten counted shapes (S5171-S5180; S5130 deleted).
 - `oldcrash_report.md` — K99, K184, K180: a listing out of memory returns NULL, a kept iterator compiles and answers, `--emit-ir` follows the shipped engine; two new bugs described (S5156-S5160).
 - `oldcrashfix_report.md` — the fixes of review r312 on K99/K184/K180: K227 closed at the parse entry, three failure carriers and the command line under the injector, the entry-answer check reads every group (S5191-S5194).
+- `scratchprune_report.md` — D226: `scripts/scratchprune` and the one remover `scripts/saferemove.py`; tmpdir.sh and wtprune --dir use it; first list in `scratchprune_evidence/`.
+- `scratchfix_report.md` — D226, review r320's fixes F1 to F13 on `scripts/scratchprune`, `saferemove.py` and `wtprune`; new lists `list2_scratch.txt` and `list2_age.txt` in `scratchprune_evidence/`; `make test-remover`.
+- `scratchfix2_report.md` — D226, review r323's fixes: one `judge()` for the list, the move and the deletion; `wtprune --dir` takes the named directory only, `--force` copies before it removes; lists `list3_scratch.txt`, `list3_age.txt`.
 - `oom2_report.md` — K226 and K228: a landing for an arena no compile owns, a compound part that broke refuses the compile, every function of lib/pcrec.h driven through failing allocations (S5211-S5220).
 - `oom2fix_report.md` — review r318's fixes: one probe for every file call that can fail for want of memory, a swallowed failure is a red, the command line under the injector in the `resource` arm (S5253-S5255, S5261-S5263).
 - `widearch_report.md` — the architecture note for [WIDE-CLASS-STEP], D227 (docs/design/wide_class_arch.md): the machine form as a declared table, one key as the way back.

@@ -16,24 +16,12 @@
 # defines pcrec_tmp_prune; executed with --print it prints the root (created);
 # executed with --prune [DAYS] it runs the prune.
 #
-# PRUNE: removes entries in which nothing changed for PCREC_TMP_PRUNE_DAYS
-# (UNMEASURED default 3 days; nobody has measured how long a legitimate run
-# keeps scratch) and that no process has as cwd, open or running. "Changed" is
-# ctime: a copied or unpacked tree brings its old mtimes along. Candidates are
-# the root's direct children and, inside scratch/, its direct children. It
-# touches nothing outside the root, never the root's 'ref' child (the read-only
-# PCRE2 reference copy; [TMP-PRUNE-REF]), and refuses an empty / relative / "/"
-# root and one with a newline in its name.
-# A GUARD THAT CANNOT LOOK ANSWERS "KEEP" (reviews r285, r288). Each entry is
-# judged once, as it stands: a directory that cannot be read, a socket file (its
-# listener shows no path), a process list that did not reach its end (no /proc:
-# the Mac), a name the list cannot spell (a newline) all keep the entry. What
-# was expired but kept that way, or would not go, is said in ONE line on stderr;
-# a clean prune is silent.
-# NOT SEEN: a process whose /proc entry we may not read. That is other users'
-# (the root is mode 0700) and those of our own that dropped or hold privileges
-# (prctl non-dumpable, a capability). They cannot keep everything instead: the
-# session's own `systemd --user` and `(sd-pam)` are always two of them.
+# PRUNE: entries in which nothing changed (ctime) for PCREC_TMP_PRUNE_DAYS (UNMEASURED default 3 days; nobody has
+# measured how long a legitimate run keeps scratch) go. Candidates are the root's direct children and scratch/'s, never
+# 'ref' (the read-only PCRE2 reference copy; [TMP-PRUNE-REF]) or a dot name. Since D226 this file only asks:
+# `scratchprune --age DAYS --apply --quiet` decides, moves them to its holding area (undo) and deletes them a day later,
+# by list, never recursively. What keeps an entry, and which roots are refused: docs/dev/cleanup/scratchprune.md. A clean
+# prune is silent; what was expired but could not be checked or removed is said in ONE line on stderr.
 
 pcrec_tmp_root() {
     if [ -z "${PCREC_TMPDIR:-}" ]; then
@@ -43,53 +31,16 @@ pcrec_tmp_root() {
     export PCREC_TMPDIR
 }
 
-# _pp_judge ENTRY: sets _pp_v to `free`, `used`, or anything else = could not tell
-_pp_judge() {
-    # r = something changed lately, s = a socket file, ? = find could not look everywhere
-    _pp_v=$(find "$1" -ctime "-$_pp_days" -printf r -quit -o -type s -printf s 2>/dev/null || echo '?')
-    case "$_pp_v" in *r*) _pp_v=used; return ;; ?*) return ;; esac
-    case "$1" in *"
-"*) return ;; esac
-    # Every link of every process, and find's errors among them (it flushes its output before each). /proc/self/cwd is
-    # named LAST: its line proves that find saw /proc and got to the end. Processes that ended or that we may not read
-    # are normal; any other error is not. (find, not readlink: uutils readlink drops all but one operand)
-    _pp_v=$(LC_ALL=C find /proc/[0-9]*/cwd /proc/[0-9]*/exe /proc/[0-9]*/fd/ /proc/self/cwd -maxdepth 1 -type l -printf '%l\t%p\n' 2>&1 |
-        _PP_E=$1 LC_ALL=C awk '
-            BEGIN { e = ENVIRON["_PP_E"] }
-            index($0, e "/") == 1 || index($0, e "\t") == 1 { held = 1 }
-            /^find: / && !/: (No such file or directory|No such process|Permission denied)$/ { blind = 1 }
-            { last = /\t\/proc\/self\/cwd$/ }
-            END { print held ? "used" : last && !blind ? "free" : "blind" }')
-}
+# Where this file is: bash says it when sourced; a plain sh knows only when it runs this file itself.
+_pp_self=${BASH_SOURCE:-$0}
+case "$_pp_self" in /*) ;; *) _pp_self=$PWD/$_pp_self ;; esac
 
 pcrec_tmp_prune() {
-    _pp_days=${1:-${PCREC_TMP_PRUNE_DAYS:-3}}    # UNMEASURED default
-    case "${PCREC_TMPDIR:-}" in /?*) ;; *) return 0 ;; esac
-    case "$_pp_days" in *[!0-9]*) echo "tmpdir.sh: prune: '$_pp_days' is not a number of days; nothing pruned" >&2; return 0 ;; esac
-    # the PHYSICAL root: /proc spells every path that way. The x keeps a newline at its end.
-    _pp_root=$(cd "$PCREC_TMPDIR" 2>/dev/null && pwd -P && echo x) || return 0
-    _pp_root=${_pp_root%??}
-    case "$_pp_root" in /|//|'') return 0 ;; *"
-"*) echo "tmpdir.sh: prune: a newline in the root's name; nothing pruned" >&2; return 0 ;; esac
-    _pp_left=0 _pp_first=
-    for _pp_e in "$_pp_root"/* "$_pp_root"/scratch/*; do
-        [ -e "$_pp_e" ] || continue
-        [ "$_pp_e" = "$_pp_root/scratch" ] && continue
-        [ "$_pp_e" = "$_pp_root/ref" ] && continue    # the read-only PCRE2 reference copy
-        case "$_pp_e" in "$_pp_root"/scratch/*) [ -h "$_pp_root/scratch" ] && continue ;; esac    # a linked scratch/ is outside
-        _pp_judge "$_pp_e"
-        [ "$_pp_v" = used ] && continue
-        if [ "$_pp_v" = free ]; then
-            # Only now open its directories (read-only trees). Neither command follows a link or enters another mount.
-            find "$_pp_e" -xdev -type d ! -perm -u=rwx -exec chmod u+rwx {} \; 2>/dev/null
-            rm -rf --one-file-system --preserve-root=all "$_pp_e" 2>/dev/null
-        fi
-        if [ -e "$_pp_e" ] || [ -h "$_pp_e" ]; then
-            _pp_left=$((_pp_left + 1)); [ -n "$_pp_first" ] || _pp_first=$_pp_e
-        fi
-    done
-    [ "$_pp_left" = 0 ] || printf 'tmpdir.sh: prune: %s expired entries kept (could not be checked or removed), first: %s\n' \
-        "$_pp_left" "$(printf '%s' "$_pp_first" | tr '\n' '?')" >&2
+    _pp_tool=${_pp_self%/*}/scratchprune
+    if [ "${_pp_self##*/}" != tmpdir.sh ] || [ ! -f "$_pp_tool" ]; then
+        echo "tmpdir.sh: prune: scratchprune not found beside this file; nothing pruned" >&2; return 0
+    fi
+    python3 -I "$_pp_tool" --age "${1:-${PCREC_TMP_PRUNE_DAYS:-3}}" --apply --quiet || :
 }
 
 pcrec_tmp_root
