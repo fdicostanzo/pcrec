@@ -8,5 +8,5 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_REACH='"$PCREC" -p rx -e utf8 --features=all --pattern "(?:\p{L}{1,50} ){3}" -o - 2>&1 | grep -oE "built at --tune=min-size instead"'
 SAB_REACH_EXPECT='built at --tune=min-size instead'
-SAB_BEFORE='        pcrec_find_resolve(&cx, attempt == 0 && !run->again);'
+SAB_BEFORE='        pcrec_find_resolve(&cx, attempt == 0 && !this_run->again);'
 SAB_AFTER='        pcrec_find_resolve(&cx, attempt == 0);   /* SABOTAGE S5324 */'

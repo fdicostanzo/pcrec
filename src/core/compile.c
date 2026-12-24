@@ -2751,17 +2751,17 @@ __attribute__((noreturn)) static void ir_refuse(Ctx *cx)
  * reason, a figure that is a lower bound, and its declared capacity; it never
  * has sizes, and nothing that ships is chosen by the ones it lacks.
  *
- * `run` says which run of the compile this is and is told how it ended
+ * `this_run` says which run of the compile this is and is told how it ended
  * (`compile_fitted`, below, is the one caller). */
 static int compile_driver(const char *pattern, const pcrec_options *opt,
                           pcrec_output *out, pcrec_error *err, char **ir_out,
                           const RxtDefs *defs, PcrecComposeFn compose,
                           PcrecFactsHook facts_hook, void *facts_ud,
                           const PcrecEmitIn *emit_in, int *describe_ncap,
-                          CompileRun *run)
+                          CompileRun *this_run)
 {
     broke_say(emit_in, PCREC_BROKE_NOT);
-    run->end = RUN_REFUSED;
+    this_run->end = RUN_REFUSED;
     pcrec_options defo;
     pcrec_default_options(&defo);
     if (opt) defo = *opt;   /* local copy: keeps params setjmp-safe */
@@ -3271,7 +3271,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * cannot go through `pcrec_ctx_nomem` */
             const bool nomem = !cx.job;
             job_cleanup(&cx);
-            if (nomem) { broke_say(emit_in, PCREC_BROKE_NOMEM); run->end = RUN_BROKEN; }
+            if (nomem) { broke_say(emit_in, PCREC_BROKE_NOMEM); this_run->end = RUN_BROKEN; }
             if (err) snprintf(err->msg, sizeof(err->msg), "%s",
                               nomem ? NOMEM_TEXT : "invalid arguments");
             pcrec_dfa_memo_free(&dmemo);
@@ -3344,7 +3344,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * No stored state:
                  * `cx.failed_nomem` is per-arrival by construction (its own
                  * comment, internal.h). */
-                run->end = RUN_BROKEN;
+                this_run->end = RUN_BROKEN;
                 FIT_TRACE(&cx, fit_rung_of(FIT_PROPAGATE)->name, 0, "fb-nomem");
                 broke_say(emit_in, labels & FIT_L_NOMEM ? PCREC_BROKE_NOMEM
                                                         : PCREC_BROKE_INTERNAL);
@@ -3474,7 +3474,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             case FIT_REFUSE: {
                 /* Written before the late ladder below: a probe that follows
                  * ends the run on this refusal, not on its own. */
-                run->end = labels & FIT_L_SIZE ? RUN_OVER_SIZE : RUN_REFUSED;
+                this_run->end = labels & FIT_L_SIZE ? RUN_OVER_SIZE : RUN_REFUSED;
                 const bool own = cx.job && (cx.job->fit.chosen != ENGM_VM || cx.job->vm_nodes_fit) &&
                                  (cx.size_ref.code || cx.size_ref.source);
                 /* K207 NOTHING THAT KEEPS THE DEFAULT FACTOR FITS, and no
@@ -3706,7 +3706,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * chain lives in this attempt's arena; its notes print on the
          * first attempt of the first run only, since every attempt resolves
          * the same inputs to the same chain. */
-        pcrec_find_resolve(&cx, attempt == 0 && !run->again);
+        pcrec_find_resolve(&cx, attempt == 0 && !this_run->again);
         /* [MEASURE-SET] M0 THE MEASUREMENT SET, resolved beside the analysis
          * and for the same reason (a bad `--measures` refuses before the
          * parse): the named set, else the build's default (the LATEST set,
@@ -4666,7 +4666,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
      * entry: a caller sees failure with no diagnostic at all, which is the
      * one outcome this driver is built never to produce. Name it instead. */
     broke_say(emit_in, PCREC_BROKE_INTERNAL);
-    run->end = RUN_BROKEN;
+    this_run->end = RUN_BROKEN;
     if (err && err->msg[0] == 0)
         snprintf(err->msg, sizeof err->msg,
                  "internal error: compile attempts exhausted (%d) without a "
