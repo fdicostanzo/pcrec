@@ -6,7 +6,7 @@ SAB_ID="S5368-ceiling-zero-byte-recursion-priced"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="ceiling"
 SAB_DESC="a cycle that can go round with no byte consumed gets a finite price"
-SAB_DOC_FIGURE="OWED"
+SAB_DOC_FIGURE="ceiling:1fail/0pass -- DETECTED (2026-12-24)"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    const bool ends = vm_zero_order(v, zero, n, order);'

@@ -49,14 +49,18 @@ up: median 2.50 before, 2.60 after; ninth decile 6.5 and 7.0. The stamp was loos
   cut off by the CPU limit and 5 (callouts) do not link, so those are not fully checked.
 - strict, test-core, test-possessify, test-rungselect, test-counterk, test-recursion, test-registry, test-codegen: green.
 - test-gentimeout: red once (my check's temporary directory was not rooted), fixed, green on the re-run.
-- test-vm: every script green but run_ir_listing.sh, red on the two listings above. IRLINE
+- test-vm: every script green but run_ir_listing.sh, red on the two listings above. Re-run after the re-pin: 164 of 164.
 - test-cloud-population green. Compile time on nested, recursive and lookaround patterns: unchanged.
 - Plants by hand, each red by a give-up below the stamp: S5366 (81), S5367 (1), S5368 (25), S5369 (3), S5370 (2), S5371 (1).
-  S5367 and S5371 were NOT caught at first; the check got a pattern for each. MECHLINE
-- SWEEPLINE
+  S5367 and S5371 were NOT caught at first; the check got a pattern for each.
+  Then through the matrix at 3a1d8c3e2: all six DETECTED, and S87, S95, S5257 DETECTED again.
+- emit_sweep against the start (692a9f076): self-check 0 movers; 208 default and 276 VM movers of 8,341, and the listings;
+  none in composition, dumps, facts or stderr. My own byte comparison over the 6,462 patterns: 164 and 223 artifacts differ,
+  every one ONLY in the number after `subject_ceiling`.
 - For a while early on I ran two jobs at once, about six processes against the brief's three, at load near 20; I stopped one
   when I saw it. Nothing here is a timing, so no result depends on it.
 
 ## State at handoff
-Branch `lane/ceiling`, all committed. OWEDLINE
+Branch `lane/ceiling`, all committed. Owed: nothing of the brief's local list. The sanitizer run
+  of the new script is unmeasured (its shard weight is an estimate).
 Next for main: decisions 1 and 2, the abi number and its changelog line, a code critic round, the cloud suite.
