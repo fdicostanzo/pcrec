@@ -2,7 +2,7 @@
 # D27 spec-first cells, lane vlbd27, from docs/design/vlb_d27_extract.md (rev 5.4 cut).
 # `perr N` pins the promised pattern OFFSET (rxt_format.md 1.5 para 6). The refusal SHAPE is a `# tag shape=` note
 # (wording is not pinned, D26) and the TSV (vlb2_oracle.tsv) states both; vlb2_gen.py re-checks them against a build
-# (the "today" column). A latent cell, and one where libpcre2 does not refuse at that offset, keeps a bare `perr`.
+# (the "today" column). The offset is pcrec's own promise, whatever libpcre2 does; only a latent cell keeps a bare `perr`.
 # description stage-2 lookbehind references: refusal cells (D27, blinded author)
 # tag suite=vlb-stage2, author=d27-blinded
 
@@ -588,8 +588,8 @@ perr 0
 # r146 ruling: @6, extract §2 'at the lookbehind's own offset'
 pattern (${v})(?<=\1)x
 features all
-perr
-# tag shape=var, offset=6
+perr 6
+# tag shape=var
 # oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout
@@ -597,8 +597,8 @@ perr
 # pcre2-only
 pattern (a)(?<=\1${v})x
 features all
-perr
-# tag shape=var, offset=3
+perr 3
+# tag shape=var
 # oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout
@@ -607,8 +607,8 @@ perr
 # r146 ruling: @6, extract §2 'at the lookbehind's own offset'
 pattern (${v})(?<=(?1))x
 features all
-perr
-# tag shape=var, offset=6
+perr 6
+# tag shape=var
 # oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout
@@ -616,8 +616,8 @@ perr
 # pcre2-only
 pattern (?(DEFINE)(?<g>${v}))(?<=(?&g))x
 features all
-perr
-# tag shape=var, offset=21
+perr 21
+# tag shape=var
 # oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout
@@ -625,8 +625,8 @@ perr
 # pcre2-only
 pattern (?<=${v})x
 features all
-perr
-# tag shape=var, offset=0
+perr 0
+# tag shape=var
 # oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout -- a consuming callout, direct
@@ -634,8 +634,8 @@ perr
 # pcre2-only
 pattern (?<=a(?C"c,consume"))x
 features all
-perr
-# tag shape=var, offset=0
+perr 0
+# tag shape=var
 # oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-first-fault-offset -- inner fault written first
@@ -806,8 +806,8 @@ perr 0
 # pcre2-only
 pattern (?<=a(?(DEFINE)(?<=b+)))x
 features all
-perr
-# tag shape=unbounded, offset=15
+perr 15
+# tag shape=unbounded
 # oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-first-fault-offset -- 5.5: libpcre2 accepts and answers wrongly; pcrec refuses at the inner lookbehind
@@ -816,8 +816,8 @@ perr
 # r146 ruling: @20, extract §5 class 5 'at the inner lookbehind's offset'
 pattern (?<=a(?(DEFINE)(?<g>(?<=b+))))x(?&g)
 features all
-perr
-# tag shape=unbounded, offset=20
+perr 20
+# tag shape=unbounded
 # oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-first-fault-offset -- cycle through a group holding a nested lookbehind (the inner)
@@ -844,8 +844,9 @@ perr 0
 # r146 ruling: pcrec's reference error at the escape (@7; libpcre2 err 115 @8), extract §2, pattern_language.md §7.3¶3
 pattern (a)(?<=\2)x
 features all
-perr
-# tag shape=refnum, offset=7
+# both refuse, at different places: the pin is pcrec's own offset, @7
+perr 7
+# tag shape=refnum
 # oracle pcre2/10.46
 
 # R-first-fault-offset
@@ -854,8 +855,9 @@ perr
 # r146 ruling: pcrec's reference error at the escape (@7; libpcre2 err 115 @11), extract §2, pattern_language.md §7.3¶3
 pattern (a)(?<=\g{3})x
 features all
-perr
-# tag shape=refnum, offset=7
+# both refuse, at different places: the pin is pcrec's own offset, @7
+perr 7
+# tag shape=refnum
 # oracle pcre2/10.46
 
 # R-first-fault-offset -- unknown group name
@@ -864,7 +866,8 @@ perr
 # r146 ruling: pcrec's reference error at the escape (@4; libpcre2 err 115 @7), extract §2, pattern_language.md §7.3¶3
 pattern (?<=\k<nope>)x
 features all
-perr
-# tag shape=refnum, offset=4
+# both refuse, at different places: the pin is pcrec's own offset, @4
+perr 4
+# tag shape=refnum
 # oracle pcre2/10.46
 

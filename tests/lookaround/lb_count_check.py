@@ -8,8 +8,10 @@ PCRE2_INFO_MAXLOOKBEHIND over a generated family (match_api.md §9.4¶2). Opt-in
 pcrec counts every lookbehind as written; libpcre2 skips one in a DEFINE body
 inside another lookbehind (U26, a PCRE2 bug). So pcrec's LB is never BELOW
 libpcre2's, and each pattern where they differ is of that class BY A RULE ON
-THE PATTERN (`u26_class`), never by a list. A fixed libpcre2 release turns
-`u26` into `agree` and moves the pin.
+THE PATTERN (`u26_class`), never by a list, and pcrec's figure equals
+libpcre2's own for the same pattern with `(?(DEFINE)` written `(?=|` (the same
+text, counted and never skipped): a larger count alone is not enough. A fixed
+libpcre2 release turns `u26` into `agree` and moves the pin.
 
 THE FAMILY: an inner assertion (INNER) in a holder (HOLD: a named group, a
 `{0}`, a lookahead, a nested DEFINE), itself in a DEFINE body or written
@@ -120,7 +122,8 @@ def main():
         if lb == ref:
             k = "agree" if ref is not None else "refused"
         elif (isinstance(lb, int) and ref is not None and lb > ref
-              and u26_class(pat)):
+              and u26_class(pat)
+              and lb == pcre2_lb(pat.replace("(?(DEFINE)", "(?=|"))):
             k = "u26"
         else:
             k = "bad"

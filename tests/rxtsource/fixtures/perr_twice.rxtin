@@ -1,0 +1,5 @@
+# A block takes at most one `perr`: a second is refused by all three legs, so
+# a pinned offset is never dropped without a word.
+pattern a(b
+perr 3
+perr

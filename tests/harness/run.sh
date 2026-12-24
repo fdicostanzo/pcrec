@@ -3021,6 +3021,8 @@ for file in "${files[@]}"; do
             # reported too late, several blocks" case LOUD instead of silent.
             if [ "$have_block" != "1" ]; then
                 record_fail_class unknown-token-in-scope "$file" "$lineno" "'perr' line before any pattern block"
+            elif [ "$cur_is_perr" = "1" ]; then
+                record_fail_class schema-constraint "$file" "$lineno" "a pattern block has one 'perr'"
             else
                 cur_is_perr=1
             fi
@@ -3575,6 +3577,8 @@ for file in "${files[@]}"; do
             # the refusal's pattern offset.
             if [ "$have_block" != "1" ]; then
                 record_fail_class unknown-token-in-scope "$file" "$lineno" "'perr' line before any pattern block"
+            elif [ "$cur_is_perr" = "1" ]; then
+                record_fail_class schema-constraint "$file" "$lineno" "a pattern block has one 'perr'"
             else
                 cur_is_perr=1
                 cur_perr_at="${BASH_REMATCH[1]}"

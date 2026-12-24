@@ -2977,6 +2977,7 @@ check_refusal_all3 oracle_bad_engine.rxt     oracle-bad-engine     value-shape "
 check_refusal_all3 oracle_empty_version.rxt  oracle-empty-version  value-shape "no version after it"
 check_refusal_all3 var_bad_name.rxt          var-bad-name          value-shape "'var' wants a variable name"
 check_refusal_all3 perr_bad_offset.rxt       perr-bad-offset       value-shape "'perr' wants a non-negative integer"
+check_refusal_all3 perr_twice.rxt            perr-twice            schema-constraint "one 'perr'"
 check_refusal_all3 var_unquoted.rxt          var-unquoted          value-shape "'var' wants a name then a double-quoted value"
 check_refusal_all3 var_unset_extra.rxt       var-unset-extra       value-shape "'var-unset' wants a bare variable name"
 

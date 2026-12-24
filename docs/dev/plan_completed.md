@@ -6953,5 +6953,5 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
 - [VLB-PERR-PIN] STATE:completed — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
   filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
   completed: 2026-12-23
-  status (2026-12-23): DONE: `perr <offset>` (rxt_format.md §1.5¶6), offset only, no sentence (D26); 77 of the 95 vlb2_refuse.rxt blocks pin an offset equal to libpcre2's; spelling accepted by main
+  status (2026-12-23): DONE: `perr <offset>` (rxt_format.md §1.5¶6), offset only, no sentence (D26); 88 of the 95 vlb2_refuse.rxt blocks pin pcrec's own offset (the 7 latent ones are bare); spelling accepted by main
   refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; docs/dev/lanes/vlbbuild_report.md (author finding 1); tests/lookaround/d27/vlb2_gen.py; [VLOOKBEHIND] (closed parent, plan_completed.md)

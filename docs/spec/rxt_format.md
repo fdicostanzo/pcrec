@@ -506,7 +506,9 @@ off.
   and any OTHER nonzero exit (timeout `>=124`, crash `139`, …) fails
   separately as "pcrec CRASHED or timed out ... instead of cleanly
   rejecting". A crash is never scored as a clean rejection.
-  With `<offset>`, a non-negative decimal integer, the diagnostic must also
+  A block has at most one `perr`; a second is refused.
+  With `<offset>`, a non-negative decimal integer, compared as written (no
+  leading zeros), the diagnostic must also
   carry `(pattern offset <offset>)`, or the block fails as "refused elsewhere
   than pattern offset ...". The offset is pcrec's own, counted in bytes of the
   decoded pattern. It is compared only when the run adds no flags
