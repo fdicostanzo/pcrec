@@ -53,6 +53,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CPLX-11** A function generalised from one item to k is measured on its OLD callers with many items pending, BASE against SUBJECT; a clean byte sweep says nothing about its speed.
 - **CPLX-12** A cap per unit where the user chooses the number of units: state the bound of the SUM, and build the input that keeps each unit just under its cap (r309 F2: 17 KB of pattern, 3.6 GB).
 - **CPLX-13** A cost that depends on the ORDER things are visited in is measured with the order they are DECLARED in changed too (helpers before, after, in between), not only the shape (r310: one graph, x0.30 or x1.87).
+- **CPLX-14** A change that SHRINKS a counted object is measured just below, at and above every cap on that object, BASE against SUBJECT: a cap is also an early exit (r321 F5, F8).
 
 ## contract
 
@@ -80,6 +81,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **GEN-1** Is the defect a special case of a house rule, a mechanism or a declared table? Give a grep count of sibling sites. Does the fix rely on a mechanism that actually exists on this path (D203)?
 - **GEN-2** A JOINER census (a primitive replacing inline tests): grep the local-variable spelling too (`x = ..tr[..]; if (x == s)`) and the question's words in comments.
 - **GEN-3** Grep docs/spec and live comments for every emitted string the fix removes.
+- **GEN-4** A new kind that gives an existing FIELD a new meaning takes its reader list from a grep of that field, not of the kind names (r321 F1).
 
 ## parallelism
 
