@@ -7,8 +7,62 @@
 #include "analyze.h"
 
 #include <errno.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* ---------------------------------------------------------------------
+ * Allocation: the ONE place analyze/ asks for memory (K250;
+ * tests/core/alloc_calls_check.py holds it so). A failure ends the run here,
+ * rc 2. Nothing may allocate after the first byte of a command's output,
+ * which is what leaves stdout empty (render_bundle, dump_doc).
+ * --------------------------------------------------------------------- */
+
+static void *checked(void *p)
+{
+    if (!p) out_of_memory();
+    return p;
+}
+
+void out_of_memory(void)
+{
+    fputs("pcrec-analyze: out of memory\n", stderr);
+    exit(2);
+}
+
+/* `n * size`, or the end of the run when no size_t holds it; never 0. */
+static size_t array_bytes(size_t n, size_t size)
+{
+    if (size && n > SIZE_MAX / size) out_of_memory();
+    size_t bytes = n * size;
+    return bytes ? bytes : 1;
+}
+
+void *xmalloc(size_t n, size_t size)
+{
+    return checked(malloc(array_bytes(n, size)));
+}
+
+void *xcalloc(size_t n, size_t size)
+{
+    return checked(calloc(n, size));
+}
+
+void *xrealloc(void *p, size_t n, size_t size)
+{
+    return checked(realloc(p, array_bytes(n, size)));
+}
+
+char *xstrdup(const char *s)
+{
+    return checked(strdup(s));
+}
+
+size_t xdouble(size_t cap)
+{
+    if (cap > SIZE_MAX / 2) out_of_memory();
+    return cap * 2;
+}
 
 /* ---------------------------------------------------------------------
  * Kind identity
@@ -67,9 +121,9 @@ static size_t cp_hash(uint32_t cp, size_t cap)
 
 static void cp_table_grow(CpTable *t)
 {
-    size_t newcap = t->cap ? t->cap * 2 : 64;
-    uint32_t *nk = malloc(newcap * sizeof(uint32_t));
-    uint64_t *nc = malloc(newcap * sizeof(uint64_t));
+    size_t newcap = t->cap ? xdouble(t->cap) : 64;
+    uint32_t *nk = xmalloc(newcap, sizeof(uint32_t));
+    uint64_t *nc = xmalloc(newcap, sizeof(uint64_t));
     for (size_t i = 0; i < newcap; i++) nk[i] = PCREC_ANALYZE_CP_EMPTY;
     for (size_t i = 0; i < t->cap; i++) {
         if (t->keys[i] == PCREC_ANALYZE_CP_EMPTY) continue;
@@ -108,7 +162,7 @@ static int cprow_cmp(const void *a, const void *b)
 
 size_t cp_table_sorted(const CpTable *t, CpRow **out)
 {
-    CpRow *rows = t->used ? malloc(t->used * sizeof(CpRow)) : NULL;
+    CpRow *rows = t->used ? xmalloc(t->used, sizeof(CpRow)) : NULL;
     size_t n = 0;
     for (size_t i = 0; i < t->cap; i++) {
         if (t->keys && t->keys[i] != PCREC_ANALYZE_CP_EMPTY && t->counts[i] != 0) {
@@ -140,7 +194,7 @@ void kind_block_add_freq(KindBlock *b, unsigned byte, uint64_t count)
 
 void kind_block_add_bigram(KindBlock *b, unsigned a, unsigned bb, uint64_t count)
 {
-    if (!b->bigram) b->bigram = calloc(65536, sizeof(uint64_t));
+    if (!b->bigram) b->bigram = xcalloc(65536, sizeof(uint64_t));
     b->bigram[(a & 0xFF) * 256 + (bb & 0xFF)] += count;
 }
 
@@ -161,7 +215,7 @@ void kind_block_merge_from(KindBlock *dst, const KindBlock *src)
         break;
     case KIND_BIGRAM:
         if (src->bigram) {
-            if (!dst->bigram) dst->bigram = calloc(65536, sizeof(uint64_t));
+            if (!dst->bigram) dst->bigram = xcalloc(65536, sizeof(uint64_t));
             for (int i = 0; i < 65536; i++) dst->bigram[i] += src->bigram[i];
         }
         break;
@@ -435,7 +489,8 @@ void derive_serves(Kind kind, const char *encoding, int has_freq, int has_cpfreq
  * --------------------------------------------------------------------- */
 
 static void render_kind_block(FILE *out, const KindBlock *b, int has_freq, int has_cpfreq,
-                               const char *scan_csv, const char *shard)
+                               const char *scan_csv, const char *shard,
+                               const CpRow *rows, size_t nrows)
 {
     char when[16], via[16];
     derive_serves(b->kind, b->encoding, has_freq, has_cpfreq, when, via);
@@ -478,14 +533,11 @@ static void render_kind_block(FILE *out, const KindBlock *b, int has_freq, int h
             }
         }
     } else {
-        CpRow *rows = NULL;
-        size_t n = cp_table_sorted(&b->cp, &rows);
-        for (size_t i = 0; i < n; i++) {
+        for (size_t i = 0; i < nrows; i++) {
             char ck[16];
             cp_key(rows[i].cp, ck);
             fprintf(out, "        row %s %llu\n", ck, (unsigned long long)rows[i].count);
         }
-        free(rows);
     }
 
     fprintf(out, "        provenance\n");
@@ -514,12 +566,16 @@ void render_bundle(FILE *out, const char *name, const Bundle *bd)
         strcat(csv, pcrec_analyze_kind_name(k));
     }
 
+    CpRow *rows = NULL;
+    size_t nrows = has_cpfreq ? cp_table_sorted(&bd->blocks[KIND_CPFREQ].cp, &rows) : 0;
+
     fprintf(out, "analysis %s\n", name);
     for (int i = 0; i < KIND__COUNT; i++) {
         Kind k = PCREC_ANALYZE_CANONICAL_KINDS[i];
         if (bd->blocks[k].present) 
-            render_kind_block(out, &bd->blocks[k], has_freq, has_cpfreq, csv, bd->shard);
+            render_kind_block(out, &bd->blocks[k], has_freq, has_cpfreq, csv, bd->shard, rows, nrows);
     }
+    free(rows);
 }
 
 /* ---------------------------------------------------------------------
@@ -554,7 +610,7 @@ typedef struct {
 
 static char *dup_n(const unsigned char *p, size_t n)
 {
-    char *s = malloc(n + 1);
+    char *s = xmalloc(n + 1, 1);
     memcpy(s, p, n);
     s[n] = '\0';
     return s;
@@ -563,7 +619,7 @@ static char *dup_n(const unsigned char *p, size_t n)
 static size_t split_lines(const unsigned char *text, size_t len, PLine **out)
 {
     size_t cap = 64, n = 0;
-    PLine *lines = malloc(cap * sizeof(PLine));
+    PLine *lines = xmalloc(cap, sizeof(PLine));
     size_t i = 0;
     while (i < len) {
         size_t start = i;
@@ -582,7 +638,7 @@ static size_t split_lines(const unsigned char *text, size_t len, PLine **out)
         else if (text[start] == '#') cls = PL_COMMENT;
         else if (q <= p) cls = PL_WS;
 
-        if (n == cap) { cap *= 2; lines = realloc(lines, cap * sizeof(PLine)); }
+        if (n == cap) { cap = xdouble(cap); lines = xrealloc(lines, cap, sizeof(PLine)); }
         lines[n].indent = p - start;
         lines[n].token = cls == PL_CONTENT ? dup_n(text + p, q - p) : dup_n(text, 0);
         lines[n].raw = dup_n(text + start, end - start);
@@ -596,7 +652,7 @@ static size_t split_lines(const unsigned char *text, size_t len, PLine **out)
 static void set_str(char **dst, const char *val)
 {
     free(*dst);
-    *dst = strdup(val);
+    *dst = xstrdup(val);
 }
 
 /* The value of a CONTENT line: the bytes after its indent, its first word
@@ -626,17 +682,17 @@ static char *prose_value(PLine *lines, size_t n, size_t *i)
     size_t opener = lines[*i].indent, j = *i + 1, dedent = 0, total = 0;
     if (strcmp(t, "|") != 0) {
         free(t);
-        return strdup(v);
+        return xstrdup(v);
     }
     free(t);
     while (j < n && lines[j].cls != PL_BLANK && lines[j].cls != PL_COMMENT &&
            !(lines[j].cls == PL_CONTENT && lines[j].indent <= opener))
         j++;
-    if (j == *i + 1) return strdup("");
+    if (j == *i + 1) return xstrdup("");
     while (lines[*i + 1].raw[dedent] == ' ' || lines[*i + 1].raw[dedent] == '\t')
         dedent++;
     for (size_t k = *i + 1; k < j; k++) total += strlen(lines[k].raw) + 1;
-    char *out = malloc(total + 1), *at = out;
+    char *out = xmalloc(total + 1, 1), *at = out;
     for (size_t k = *i + 1; k < j; k++) {
         size_t len = strlen(lines[k].raw), skip = len < dedent ? len : dedent;
         memcpy(at, lines[k].raw + skip, len - skip);
@@ -728,16 +784,16 @@ static void parse_row_line(KindBlock *blk, const char *rest)
 static void add_serves(KindBlock *blk, const char *v)
 {
     char q[128] = "", w[128] = "", d[128] = "", kw1[16] = "", kw2[16] = "";
-    blk->serves = realloc(blk->serves, (blk->nserves + 1) * sizeof *blk->serves);
+    blk->serves = xrealloc(blk->serves, blk->nserves + 1, sizeof *blk->serves);
     if (sscanf(v, "%127s %15s %127s %15s %127s", q, kw1, w, kw2, d) == 5 &&
         !strcmp(kw1, "when") && !strcmp(kw2, "via")) {
-        blk->serves[blk->nserves].query = strdup(q);
-        blk->serves[blk->nserves].when = strdup(w);
-        blk->serves[blk->nserves].via = strdup(d);
+        blk->serves[blk->nserves].query = xstrdup(q);
+        blk->serves[blk->nserves].when = xstrdup(w);
+        blk->serves[blk->nserves].via = xstrdup(d);
     } else {
-        blk->serves[blk->nserves].query = strdup(v);
-        blk->serves[blk->nserves].when = strdup("");
-        blk->serves[blk->nserves].via = strdup("");
+        blk->serves[blk->nserves].query = xstrdup(v);
+        blk->serves[blk->nserves].when = xstrdup("");
+        blk->serves[blk->nserves].via = xstrdup("");
     }
     blk->nserves++;
 }
@@ -751,7 +807,7 @@ int parse_bundle(const char *text, size_t len, Bundle *bd, char **err_out)
 
     while (i < n && lines[i].cls != PL_CONTENT) i++; /* comments, blanks */
     if (i == n) {
-        if (err_out) *err_out = strdup("empty bundle");
+        if (err_out) *err_out = xstrdup("empty bundle");
         free(lines);
         return -1;
     }
@@ -759,7 +815,7 @@ int parse_bundle(const char *text, size_t len, Bundle *bd, char **err_out)
         if (err_out) {
             char buf[256];
             snprintf(buf, sizeof(buf), "expected 'analysis NAME' header, got: %s", lines[i].token);
-            *err_out = strdup(buf);
+            *err_out = xstrdup(buf);
         }
         free(lines);
         return -1;
@@ -768,7 +824,7 @@ int parse_bundle(const char *text, size_t len, Bundle *bd, char **err_out)
     bundle_init(bd);
     const char *namep = lines[i].token + 9;
     while (*namep == ' ') namep++;
-    bd->name = strdup(namep);
+    bd->name = xstrdup(namep);
 
     i++;
     while (i < n) {
@@ -777,7 +833,7 @@ int parse_bundle(const char *text, size_t len, Bundle *bd, char **err_out)
             if (err_out) {
                 char buf[256];
                 snprintf(buf, sizeof(buf), "expected a kind header at indent 4: %s", lines[i].token);
-                *err_out = strdup(buf);
+                *err_out = xstrdup(buf);
             }
             free(lines);
             return -1;
@@ -813,7 +869,7 @@ int parse_bundle(const char *text, size_t len, Bundle *bd, char **err_out)
             if (err_out) {
                 char buf[64];
                 snprintf(buf, sizeof(buf), "unknown kind '%s'", kindbuf);
-                *err_out = strdup(buf);
+                *err_out = xstrdup(buf);
             }
             free(lines);
             return -1;
@@ -866,7 +922,7 @@ int parse_bundle(const char *text, size_t len, Bundle *bd, char **err_out)
                 if (err_out) {
                     char buf[256];
                     snprintf(buf, sizeof(buf), "unexpected indent: %s", ftoken);
-                    *err_out = strdup(buf);
+                    *err_out = xstrdup(buf);
                 }
                 free(lines);
                 return -1;
@@ -910,6 +966,9 @@ static void doc_row(FILE *out, const char *scope, const char *field, const char 
 
 void dump_doc(FILE *out, const Bundle *bd)
 {
+    CpRow *rows = NULL;
+    size_t nr = bd->blocks[KIND_CPFREQ].present ? cp_table_sorted(&bd->blocks[KIND_CPFREQ].cp, &rows) : 0;
+
     fprintf(out, "#section decoded\n"
                  "# one row per field of the loaded document, in document order\n"
                  "#scope\tfield\tvalue\n");
@@ -925,13 +984,14 @@ void dump_doc(FILE *out, const Bundle *bd)
         if (b->analyzer) doc_row(out, k, "analyzer", b->analyzer);
         if (b->encoding[0]) doc_row(out, k, "encoding", b->encoding);
         for (size_t j = 0; j < b->nserves; j++) {
-            size_t sl = strlen(b->serves[j].query) + strlen(b->serves[j].when) +
-                        strlen(b->serves[j].via) + 16;
-            char *sv = malloc(sl);
-            snprintf(sv, sl, "%s when %s via %s", b->serves[j].query,
-                     b->serves[j].when, b->serves[j].via);
-            doc_row(out, k, "serves", sv);
-            free(sv);
+            put_cell(out, k);
+            fputs("\tserves\t", out);
+            put_cell(out, b->serves[j].query);
+            fputs(" when ", out);
+            put_cell(out, b->serves[j].when);
+            fputs(" via ", out);
+            put_cell(out, b->serves[j].via);
+            fputc('\n', out);
         }
         if (b->kind == KIND_FREQ) {
             for (int x = 0; x < 256; x++) {
@@ -940,15 +1000,12 @@ void dump_doc(FILE *out, const Bundle *bd)
                 doc_row(out, k, "row", buf);
             }
         } else if (b->kind == KIND_CPFREQ) {
-            CpRow *rows = NULL;
-            size_t nr = cp_table_sorted(&b->cp, &rows);
             for (size_t r = 0; r < nr; r++) {
                 char ck[16];
                 cp_key(rows[r].cp, ck);
                 snprintf(buf, sizeof buf, "%s %llu", ck, (unsigned long long)rows[r].count);
                 doc_row(out, k, "row", buf);
             }
-            free(rows);
         } else if (b->bigram) {
             for (int idx = 0; idx < 65536; idx++) {
                 char pk[8];
@@ -974,6 +1031,7 @@ void dump_doc(FILE *out, const Bundle *bd)
         }
         if (b->have_sha256) doc_row(out, k, "provenance.sha256", b->sha256_val);
     }
+    free(rows);
 }
 
 /* ---------------------------------------------------------------------
@@ -992,12 +1050,12 @@ int read_whole_file(const char *path, unsigned char **out, size_t *len)
     }
 
     size_t cap = 65536, n = 0;
-    unsigned char *buf = malloc(cap);
+    unsigned char *buf = xmalloc(cap, 1);
     for (;;) {
         n += fread(buf + n, 1, cap - n, f);
         if (n < cap) break;               /* the end, or a read that failed */
-        cap *= 2;
-        buf = realloc(buf, cap);
+        cap = xdouble(cap);
+        buf = xrealloc(buf, cap, 1);
     }
     const int why = ferror(f) ? errno : 0;
     if (!is_stdin) fclose(f);

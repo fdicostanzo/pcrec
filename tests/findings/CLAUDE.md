@@ -49,6 +49,7 @@ Two halves, both run by `make test-findings`, which is part of `make test`
 
 ## Files
 
+- `analyzer_alloc.py` — §17 (K250): every allocation of every form failed.
 - `run_findings_tests.sh` — [B1] five sections: §1 VALUES (the embedded
   default normalizes to `default_ppm.tsv`, sums to 1,000,000 with every byte
   at or above the floor, and the §2.5 test vectors agree with

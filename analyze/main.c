@@ -275,13 +275,13 @@ static int cmd_scan(const ScanArgs *a)
     for (int i = 0; i < KIND__COUNT; i++) {
         KindBlock *b = &bd.blocks[i];
         if (!b->present) continue;
-        b->source = strdup(a->source ? a->source : "exemplar");
-        if (a->retrieved) b->retrieved = strdup(a->retrieved);
-        if (a->url) b->url = strdup(a->url);
-        if (a->ref) b->ref = strdup(a->ref);
-        if (a->license) b->license = strdup(a->license);
-        if (a->fidelity) b->fidelity = strdup(a->fidelity);
-        if (a->adaptation) b->adaptation = strdup(a->adaptation);
+        b->source = xstrdup(a->source ? a->source : "exemplar");
+        if (a->retrieved) b->retrieved = xstrdup(a->retrieved);
+        if (a->url) b->url = xstrdup(a->url);
+        if (a->ref) b->ref = xstrdup(a->ref);
+        if (a->license) b->license = xstrdup(a->license);
+        if (a->fidelity) b->fidelity = xstrdup(a->fidelity);
+        if (a->adaptation) b->adaptation = xstrdup(a->adaptation);
         b->have_bytes = 1;
         b->bytes_val = (long long)data_len;
         b->have_sha256 = 1;
@@ -389,7 +389,7 @@ static int cmd_merge(const char *name, char **parts, int nparts, const char *byt
             };
             for (int f = 0; f < NFIELDS; f++) {
                 if (!vals[f]) continue;
-                if (!acc[k].field[f]) acc[k].field[f] = strdup(vals[f]);
+                if (!acc[k].field[f]) acc[k].field[f] = xstrdup(vals[f]);
                 else if (strcmp(acc[k].field[f], vals[f]) != 0) {
                     fprintf(stderr,
                             "pcrec-analyze: --merge: parts disagree on provenance '%s' for kind '%s'\n",
@@ -568,7 +568,7 @@ int main(int argc, char **argv)
         { "--bytes", &opt_bytes }, { "--sha256", &opt_sha256 },
     };
 
-    char **pos = malloc(sizeof(char *) * (size_t)(argc + 1));
+    char **pos = xmalloc((size_t)argc + 1, sizeof(char *));
     int npos = 0;
 
     for (int i = 1; i < argc; i++) {

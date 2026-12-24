@@ -857,6 +857,22 @@ done < "$J/forms.out"
 [ "$frc" -eq 0 ] && grep -q '^PASS: rows run ' "$J/forms.out" \
     || bad "§16 analyzer_forms.py did not finish (rc=$frc): $(tail -3 "$J/forms.out" | tr '\n' ' ')"
 
+# =========================================================================
+# §17 K250: every allocation of every form of the analyzer failed in turn:
+# rc 2, one message, nothing on stdout. analyzer_alloc.py's header.
+# =========================================================================
+"$TIMEOUT_BIN" 600 python3 -I "$SCRIPT_DIR/analyzer_alloc.py" "$ROOT_DIR" "$WORKDIR/alloc" "$CC" \
+    > "$WORKDIR/alloc.out" 2>&1
+arc=$?
+while IFS= read -r ln; do
+    case "$ln" in
+        PASS:*) ok "§17 ${ln#PASS: }" ;;
+        FAIL:*) bad "§17 ${ln#FAIL: }" ;;
+    esac
+done < "$WORKDIR/alloc.out"
+[ "$arc" -eq 0 ] && grep -q '^PASS: analyzer alloc: ' "$WORKDIR/alloc.out" \
+    || bad "§17 analyzer_alloc.py did not pass (rc=$arc): $(tail -3 "$WORKDIR/alloc.out" | tr '\n' ' ')"
+
 echo "== Summary =="
 echo "checks passed: $pass"
 echo "checks failed: $fail"
