@@ -25,6 +25,7 @@
   - [§3.10](#s3-10) The compiler's C stack
   - [§3.11](#s3-11) Lookbehind length
   - [§3.12](#s3-12) The window search's width
+  - [§3.13](#s3-13) Embedded code: the padded column
 - [§4](#s4) Worked example: `^(a(?1)?b)$`
 - [§5](#s5) The default entries and the C stack
 - [§6](#s6) Left recursion: a documented divergence
@@ -269,6 +270,11 @@ char *pcrec_limits_tsv(void);   /* lib/pcrec.h; caller frees with free() */
 
 <a id="s3-12-p4"></a>[3.12¶4] The emitted-size cap (§8.1) is not a second cliff at the shipped value: at the shipped `PCREC_MAX_EMIT_BYTES` (1,000,000) no legal width reaches it (the widest, `[0-9a-f]{4095}` at `--window-search-width=4095`, emits 23,830 B). A builder who lowers the cap by `-D` below a cover's size gets a FAILED compile for that width, `pattern too large: N bytes of emitted C source (limit M ...)`: no rung of the size-cap ladder (§8.4) drops the cover (with `-DPCREC_MAX_EMIT_BYTES=20000`, that pattern at width 4095 exits 1 with 28,577 bytes over the limit). A route that is not a cover and exceeds a lowered cap still retries through the ladder, stamped `<PREFIX>_ENGINE_SEL "size-cap-retry"`.
 
+<a id="s3-13"></a>
+### 3.13 Embedded code: the padded column
+
+<a id="s3-13-p1"></a>[3.13¶1] `PCREC_MAX_CODE_PAD_COLUMN` = 1,000 (columns, kind `selection knee`, no override) is the last source column a code segment is padded to in the emitted C, so that a compiler's message names the column in the pattern (`match_api.md` §11.9¶4). Past it the segment keeps its line and loses its column (§11.9¶4a). It refuses nothing and changes no answer. It bounds the padding to one line's worth per segment: without it the emitted C grows with the square of the number of segments on one line.
+
 <a id="s4"></a>
 ## 4. Worked example: `^(a(?1)?b)$`
 
@@ -474,7 +480,7 @@ warning with --warn-emit-bytes.
 <a id="s8b"></a>
 ## 8b. Three `limits.def` knees `--tune=N` moves
 
-<a id="s8b-p1"></a>[8b¶1] A selection knee, a `limits.def` row that steers which lowering the emitter takes rather than what pcrec accepts, carries no anchor in this document (`tuning.md` §2.20), except that a knee with its own caller option is anchored where that option is documented (§3.12). Three earn one here because `--tune=N` (`tuning.md` §5) sets each per position:
+<a id="s8b-p1"></a>[8b¶1] A selection knee, a `limits.def` row that steers which lowering the emitter takes rather than what pcrec accepts, carries no anchor in this document (`tuning.md` §2.20), except that a knee with its own caller option is anchored where that option is documented (§3.12), and the column embedded code is padded to, which a caller sees in a compiler's message, in §3.13. Three earn one here because `--tune=N` (`tuning.md` §5) sets each per position:
 
 | constant | override | −2 | −1 | 0 (default) | +1 | +2 |
 |---|---|---:|---:|---:|---:|---:|

@@ -1804,6 +1804,22 @@ walkwork_case vmwcls 'N distinct wide classes' 500 "$(wide_cls 500)" "$(wide_cls
 walkwork_case varsel 'N variables' 500 "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(500)), end="")')" "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(1000)), end="")')" 3
 WALK_ARGS="$K223_BIG --allow-code=c"
 walkwork_case macros 'N named groups and a code block' 500 "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(500)) + "(?C`c: return RX_PASS;`)", end="")')" "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(1000)) + "(?C`c: return RX_PASS;`)", end="")')" 3
+# K248: the emitted C of N code blocks on one line. steps = the pattern bytes read
+# to place them and the spaces written before them; the size check holds the file
+# itself, whose blocks are otherwise all alike.
+code_blocks() { walkwork_rep 'a(?C`c: return RX_PASS;`)' "$1"; }
+walkwork_case codepos 'N code blocks on one line' 500 "$(code_blocks 500)" "$(code_blocks 1000)" 100
+k248=()
+for n in 500 1000; do
+    rm -f "$WORKDIR/k248.c"
+    "$ROOT_DIR/scripts/watchdog" -l "k248 $n" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $WALK_ARGS -o "$WORKDIR/k248.c" --pattern "$(code_blocks "$n")" > /dev/null 2>&1 || :
+    k248+=("$(grep -c '^static ptrdiff_t rx__code[0-9]*(const rx_ctx \*ctx)$' "$WORKDIR/k248.c")" "$(wc -c < "$WORKDIR/k248.c")")
+done
+if [ "${k248[0]}" = 500 ] && [ "${k248[2]}" = 1000 ] && [ $((10 * k248[3])) -le $((22 * k248[1])) ]; then
+    ok "[K248] the emitted C of 500 and 1000 code blocks on one line: ${k248[1]} and ${k248[3]} bytes"
+else
+    bad "[K248] 500 and 1000 code blocks on one line: ${k248[0]:-0} and ${k248[2]:-0} functions, ${k248[1]:-0} and ${k248[3]:-0} bytes (over x2.2) — the padding adds up again"
+fi
 WALK_ARGS="$K223_BIG" WALK_RC=1 WALK_SAYS='lookbehind'
 walkwork_case lbreads 'N groups referring to a name of N groups' 500 "$(lb_width 500)" "$(lb_width 1000)" 6
 walkwork_case lbedges 'N groups referring to a name of N groups' 500 "$(lb_width 500)" "$(lb_width 1000)" 2

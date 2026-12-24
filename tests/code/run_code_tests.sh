@@ -388,6 +388,10 @@ diag() {   # diag WHAT EXPECT SRC-FILE-OR-PATTERN...
 diag "a segment's error names its .rxt line and column" "err.rxt:3:25: error" err.rxt
 diag "a pattern-esc segment's error names the opener's line" "pe.rxt:3:" pe.rxt
 diag "a --pattern segment's error names <command line>" "<command line>:1:17: error" --pattern 'xy(?C`c: return undeclared_cl;`)'
+# The last column that is padded to, and the first that is not (match_api.md §11.9¶4a).
+wide() { python3 -I -c 'import sys; print("x" * (int(sys.argv[1]) - 7) + "(?C`c: return undeclared_wd;`)", end="")' "$1"; }
+diag "K248: code at column 1000 is padded to it" "<command line>:1:1008: error" --pattern "$(wide 1000)"
+diag "K248: code at column 1001 keeps its line, its column counted from the code" "<command line>:1:9: error" --pattern "$(wide 1001)"
 diag "a missing header is reported at its code-header line" "miss.rxt:1:" miss.rxt
 # F12 (review 2026-10-27-r1-ic2): an error inside a macro-set expansion names
 # no line past the end of the .rxt (a code-header's #line once stayed in force

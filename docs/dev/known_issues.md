@@ -180,12 +180,12 @@ REPRO: `(?<=x)q[^;]*;`, byte, on `x` followed by `q` repeated, no `;` in the tex
 CLASS: a row that says "another scan already proves the needed byte is there" (`dominated`) where that scan proves another byte. The walk finds its own landmark (`q`), never `;`. The same row is wrong a second way for a caller-supplied start: the scan that proves presence sits in one start state, and only some calls begin there (r336 F1, seen so far only on a trial of [ENG-ABS-CARET]). Ask it of every scan that counts as proving presence: which byte, and on which calls.
 **Fix shape (class level):** the row holds only when the scan that runs on EVERY call of the entry looks for the needed byte (or run) itself. The walk refuses a pre-check with an internal error today, so its emission has to admit one.
 
-## K248 — OPEN (found by review r334 SL-1, 2026-12-24; repeated by main; no plan row: a bug, D203) — many code blocks on one line of a pattern: the emitted C grows with the square of their number
+## K248 — FIXED 2026-12-24 (lane bugset3; found by review r334 SL-1, 2026-12-24; repeated by main; no plan row: a bug, D203) — many code blocks on one line of a pattern: the emitted C grows with the square of their number
 
-REPRO: the text ``a(?C`c: return RX_PASS;`)`` n times on one line, `--features all --allow-code=c`, both size limits raised to 400,000,000: n = 250 / 500 / 1,000 costs 325 / 937 / 3,127 M instructions and writes 1.2 / 3.9 / 14.0 MB of C, at 1,000 91 % of it spaces. `--list-callouts` pays the same (292 / 828 / 2,656 M). At the default limits such a pattern is refused for its size, after the same work.
+REPRO: the text ``a(?C`c: return RX_PASS;`)`` n times on one line, `--features all --allow-code=c`, both size limits raised to 400,000,000: n = 250 / 500 / 1,000 / 2,000 cost 325 / 938 / 3,128 / 11,393 M instructions and wrote 1.2 / 3.9 / 14.0 / 53.1 MB of C, at 1,000 91 % of it spaces. `--list-callouts` paid the same. At the default limits such a pattern is refused for its size, after the same work.
 CAUSE: `code_segment` (src/gen/emit_code.c) puts each block under a `#line` and pads it with spaces to its column in the pattern, so that a compiler's message names the right column. The padding is the column, and the columns add up.
 CLASS: text whose length is a position. A grep for the shape (a loop that writes `col` spaces) finds this one site in src/.
-**Fix shape (class level):** a column past a limit is not padded, as a line with a tab or a byte above 0x7F already is not (docs/spec/match_api.md gives such a block its line without a column); the limit goes in limits.def and the spec says it. Emitted text moves only for blocks beyond the limit. A growth case beside K223's.
+**Fixed (lane bugset3).** Code past column 1,000 is not padded (`PCREC_MAX_CODE_PAD_COLUMN`, src/core/limits.def, with its reason; `limits.md` §3.13, `match_api.md` §11.9¶4 and ¶4a): it keeps its line, and the compiler's column counts from the code. The segment's comment still gives the column in the pattern. In the same place two smaller squares: each segment's position was counted from the pattern's first byte, and each segment was searched for among all callouts; the source is now read once and the segments are listed once. n as above: 169 / 299 / 559 / 1,082 M instructions, 0.4 / 0.8 / 1.6 / 3.1 MB; `--list-callouts` 176 / 312 / 584 / 1,129 M. Up to column 1,000 no byte moves. Tests: tests/resource Section 1f (`codepos`, and the size of the C), tests/code (columns 1,000 and 1,001); sabotage S5355.
 
 ## K247 — FIXED 2026-12-24 (lane inputfix; found by review r331 K7, 2026-12-23; no plan row: a bug, D203) — one library named by two spellings is read twice, and refused as defining its names twice
 
@@ -363,14 +363,14 @@ IN THE RELEASES, by running them (main, 2026-12-23): built from their tags, 0.1.
 
 WHY MISSED: tests/fuzz/fuzz.py draws the shape rarely and its subjects almost never fill the run (3,000 patterns on the broken compiler: 0 found); one template in its extended set now finds it within 600. The generated check is tests/fuzz/edge_sweep.py: 23,687 patterns compared with libpcre2 under both sanitizers, 330 hold such an edge, 223 were filled, 0 findings.
 
-## K223 — OPEN for the search-code kit's one site (request R-61) and the emitted C's padding (K248); pcrec's list searches FIXED 2026-12-23 (lane slowlist, S5121, S5298 to S5303; found by review r308 and lanes slowwalks and slowfix; no plan row: a bug, D203) — slow compiles of the class of K216 and K220
+## K223 — OPEN for the search-code kit's one site (request R-61); pcrec's list searches FIXED 2026-12-23 (lane slowlist, S5121, S5298 to S5303; found by review r308 and lanes slowwalks and slowfix; no plan row: a bug, D203) — slow compiles of the class of K216 and K220
 
 Each site read a whole list once per name, reference or line. M instructions of one whole invocation, the size doubling from left to right; x4 at a doubling is the square. None gave a wrong answer.
 
 | site | family | sizes | before | after |
 |---|---|---|---|---|
 | `lc_chain`, src/dump/callouts_dump.c | `--list-callouts`, n files that all include each other (the input is n x n) | 40 / 80 / 160 | 87 / 329 / 1,797 | 80 / 193 / 529 |
-| one file with n code blocks in one pattern, `--list-callouts` (OPEN: not `lc_chain`; the emitted C's own padding, K248) | n code blocks | 250 / 500 / 1,000 / 2,000 | 293 / 830 / 2,660 / 9,353 | 292 / 828 / 2,656 / 9,345 |
+| one file with n code blocks in one pattern, `--list-callouts` (not `lc_chain`; the emitted C's own padding, fixed as K248) | n code blocks | 250 / 500 / 1,000 / 2,000 | 293 / 830 / 2,660 / 9,353 | 292 / 828 / 2,656 / 9,345 |
 | the lookbehind width table | n groups that each refer to one shared name of n groups, reached from a lookbehind; refused | 500 / 1,000 / 2,000 | 52 / 172 / 621 | 17 / 32 / 60 |
 | `wm_bref`, src/opt/mrl.c | K216's repro with `(?<=(?&w)y)` around the references; refused | 2,000 / 4,000 / 8,000 | 401 / 1,503 / 5,819 | 49 / 96 / 190 |
 | `bref_mark`, src/opt/atomic.c | two names of n groups, referenced in turn | 2,000 / 4,000 / 8,000 | 531 / 1,308 / 3,632 | 451 / 988 / 2,352 (below) |

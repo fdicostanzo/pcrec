@@ -362,38 +362,43 @@ static void code_line_dir(StrBuf *c, size_t line, const char *file)
     pcrec_sb_puts(c, "\"\n");
 }
 
-const char *pcrec_code_source_pos(const Ast *a, size_t *line, size_t *col)
+const char *pcrec_code_source_pos(PcrecCodePos *at, const Ast *a, size_t *line, size_t *col)
 {
     /* F38: the source is the NODE's (a definition's own text and file
      * inside a definition), never the target's. */
     const bool esc = a->u.callout->esc;
     const char *src = a->u.callout->src;
-    const size_t at = a->u.callout->code_at;
+    const size_t to = a->u.callout->code_at;
 
     /* The segment's first byte, as a source position: the pattern's own
      * lines below its first (a `pattern-esc` value is ONE source line). */
     *line = a->u.callout->line ? a->u.callout->line : 1;
-    size_t c = a->u.callout->file ? a->u.callout->col : 1;
-    size_t bol = 0;
-    if (!esc)
-        for (size_t i = 0; i < at; i++)
-            if (src[i] == '\n') { (*line)++; bol = i + 1; }
-    if (bol > 0) c = 1;
-    bool pad = !esc && a->u.callout->code_exact && c > 0;
-    for (size_t i = bol; pad && i < at; i++)
-        if (src[i] == '\t' || (unsigned char)src[i] >= 0x80) pad = false;
-    *col = pad ? c + (at - bol) : 0;
+    *col = 0;
+    if (!esc) {
+        if (at->src != src || to < at->at)
+            *at = (PcrecCodePos){ .src = src, .read = at->read };
+        at->read += (long long)(to - at->at);
+        for (; at->at < to; at->at++) {
+            const unsigned char b = (unsigned char)src[at->at];
+            if (b == '\n') { at->newlines++; at->bol = at->at + 1; at->uneven = false; }
+            else if (b == '\t' || b >= 0x80) at->uneven = true;
+        }
+        *line += at->newlines;
+        const size_t c = at->bol > 0 || !a->u.callout->file ? 1 : a->u.callout->col;
+        if (a->u.callout->code_exact && c > 0 && !at->uneven)
+            *col = c + (to - at->bol);
+    }
     return a->u.callout->file ? a->u.callout->file : "<pattern>";
 }
 
 /* One segment: its comment and its function, the user's text under its
  * `#line`. */
-static void code_segment(Ctx *cx, StrBuf *c, const Ast *a)
+static void code_segment(Ctx *cx, StrBuf *c, PcrecCodePos *at, const Ast *a)
 {
     const bool esc = a->u.callout->esc;
     size_t line, col;
-    const char *file = pcrec_code_source_pos(a, &line, &col);
-    const bool pad = col > 0;
+    const char *file = pcrec_code_source_pos(at, a, &line, &col);
+    const size_t pad = col > 0 && col <= PCREC_MAX_CODE_PAD_COLUMN ? col - 1 : 0;
 
     pcrec_sb_putc(c, '\n');
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
@@ -401,7 +406,7 @@ static void code_segment(Ctx *cx, StrBuf *c, const Ast *a)
                     a->u.callout->lang);
     pcrec_sb_ctext(c, (const unsigned char *)file, strlen(file),
                    PCREC_CTEXT_COMMENT);
-    if (pad) pcrec_sb_printf(c, " line %zu, column %zu */\n", line, col);
+    if (col) pcrec_sb_printf(c, " line %zu, column %zu */\n", line, col);
     else     pcrec_sb_printf(c, " line %zu */\n", line);
     pcrec_sb_cmt_close(c);
     /* [INLINE-C] stage 3 a site inside a definition names the
@@ -419,7 +424,8 @@ static void code_segment(Ctx *cx, StrBuf *c, const Ast *a)
     const size_t tn = a->u.callout->textlen;
     if (!esc) {
         code_line_dir(c, line, file);
-        for (size_t i = 1; pad && i < col; i++) pcrec_sb_putc(c, ' ');
+        for (size_t i = 0; i < pad; i++) pcrec_sb_putc(c, ' ');
+        at->read += (long long)pad;
         pcrec_sb_printf(c, "%.*s", (int)tn, t);
     } else {
         /* Every decoded line maps to the opener's line; no column. */
@@ -481,21 +487,19 @@ void pcrec_emit_code_block(Ctx *cx, StrBuf *c)
     PcrecNames seen = { 0 };
     for (int i = 0; i < nh; i++)
         code_header(cx, c, &in->code_headers[i], in->code_file, &seen);
+    /* The segments by number; one the tree no longer holds has no node. */
+    const Ast **segs = pcrec_arena_alloc(&cx->arena, (size_t)(cx->ncodesegs + 1) * sizeof *segs);
+    for (int i = 1; i <= cx->ncallouts; i++)
+        if (cx->callout_nodes[i]->u.callout->bind == CO_CODE)
+            segs[cx->callout_nodes[i]->u.callout->seg] = cx->callout_nodes[i];
     for (int s = 1; s <= cx->ncodesegs; s++)
-        for (int i = 1; i <= cx->ncallouts; i++) {
-            const Ast *a = cx->callout_nodes[i];
-            if (a->u.callout->bind != CO_CODE || a->u.callout->seg != s)
-                continue;
-            for (int h = 0; h < a->u.callout->nheaders; h++)
-                code_header(cx, c, &a->u.callout->headers[h],
-                            a->u.callout->file, &seen);
-        }
+        for (int h = 0; segs[s] && h < segs[s]->u.callout->nheaders; h++)
+            code_header(cx, c, &segs[s]->u.callout->headers[h],
+                        segs[s]->u.callout->file, &seen);
+    PcrecCodePos at = { 0 };
     for (int s = 1; s <= cx->ncodesegs; s++)
-        for (int i = 1; i <= cx->ncallouts; i++) {
-            const Ast *a = cx->callout_nodes[i];
-            if (a->u.callout->bind == CO_CODE && a->u.callout->seg == s)
-                code_segment(cx, c, a);
-        }
+        if (segs[s]) code_segment(cx, c, &at, segs[s]);
+    pcrec_walk_trace("codepos", cx->ncodesegs, at.read);
     if (cx->ncodesegs) code_macros(cx, c, false);
     size_t lines = 0;
     for (size_t i = from; i < c->len; i++) lines += c->p[i] == '\n';

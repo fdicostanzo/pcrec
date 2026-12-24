@@ -7696,8 +7696,16 @@ const char          *pcrec_code_header_check(const char *lang, const char *hdr);
 /* [INLINE-C] stage 3 a code segment's source position (its file, line
  * and, when its bytes map one to one onto the line, column; 0 otherwise):
  * the `#line` the artifact writes and the `--list-callouts` source column,
- * one computation (src/gen/emit_code.c). */
-const char *pcrec_code_source_pos(const Ast *a, size_t *line, size_t *col);
+ * one computation (src/gen/emit_code.c). `at` is the caller's, zeroed before
+ * its first segment: how far one source has been read, so that the segments of
+ * a pattern, asked in order, read it once. */
+typedef struct {
+    const char *src;
+    size_t at, bol, newlines;   /* read up to here; its line's first byte; lines before it */
+    bool uneven;                /* a tab or a non-ASCII byte on that line so far */
+    long long read;             /* WALKWORK codepos: bytes read here, spaces written by the emitter */
+} PcrecCodePos;
+const char *pcrec_code_source_pos(PcrecCodePos *at, const Ast *a, size_t *line, size_t *col);
 void pcrec_emit_span_helpers(StrBuf *sb);
 void pcrec_emit_code_protos(Ctx *cx, StrBuf *c);
 void pcrec_emit_code_block(Ctx *cx, StrBuf *c);

@@ -4382,7 +4382,8 @@ fragment for an `--include-block` pattern; `--pattern` text as
 `<command line>`; a library pattern as `<pattern>`) and the line of the
 segment's first byte, and the first line is padded to its column when the
 text maps one-to-one onto its source line (no undone delimiter doubling, and
-no tab or non-ASCII byte before the code on that line). Under `pattern-esc`
+no tab or non-ASCII byte before the code on that line) and the column is at most
+1,000 (`PCREC_MAX_CODE_PAD_COLUMN`, `limits.md` §3.13). Under `pattern-esc`
 or `--pattern-esc`, every decoded line carries its own `#line` naming the
 opener's line, with no column. So a compiler diagnostic in the user's code
 names the user's file and line. The name is written as a C string literal
@@ -4391,8 +4392,8 @@ file name reaches the compiler's diagnostics raw, as it reaches pcrec's own.
 `ctx->user` is `NULL` at a code site.
 
 <a id="s11-9-p4a"></a>[11.9¶4a] When the first line is not padded (an undone delimiter doubling, a tab
-or a non-ASCII byte before the code on its line, or `pattern-esc`), gcc's
-column counts from the first byte of the code (the byte after the tag's `:`,
+or a non-ASCII byte before the code on its line, a column past 1,000, or
+`pattern-esc`), gcc's column counts from the first byte of the code (the byte after the tag's `:`,
 column 1), not from the column in the source.
 
 <a id="s11-9-p5"></a>[11.9¶5] **The macro set**, defined once before the `code-header` lines and the
