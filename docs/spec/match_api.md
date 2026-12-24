@@ -4396,6 +4396,15 @@ or a non-ASCII byte before the code on its line, a column past 1,000, or
 `pattern-esc`), gcc's column counts from the first byte of the code (the byte after the tag's `:`,
 column 1), not from the column in the source.
 
+<a id="s11-9-p4b"></a>[11.9¶4b] A file of the closure is named in `#line` as the lines that reach it
+spell it, relative to the directory pcrec runs in where they are relative.
+A spelling of 256 bytes or more starts again from the real path of the
+directory that holds the line: the name is then an ABSOLUTE path of the
+machine that ran pcrec, and the emitted C depends on where the tree lies. A
+build that compares the C of two trees keeps its paths shorter. Where that
+real path does not lead to the directory (one above it may not be searched),
+the spelling stays.
+
 <a id="s11-9-p5"></a>[11.9¶5] **The macro set**, defined once before the `code-header` lines and the
 first segment's function and `#undef`ed after the last. Every accessor taking `n` evaluates it once and is guarded: an
 unset, not-yet-closed or out-of-range group reads `-1` / `NULL`. Slot 0 is not

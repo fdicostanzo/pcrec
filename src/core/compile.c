@@ -14,6 +14,7 @@
 
 #include "core/internal.h"
 #include "enc/enc.h"
+#include "../shared/message_fit.h"
 
 /* Is this refusal a broken invariant of the compiler's own? By its text, which
  * every such site opens with "internal error": in the format, or in a message
@@ -40,7 +41,7 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
     if (cx->err) {
         va_list ap;
         va_start(ap, fmt);
-        vsnprintf(cx->err->msg, sizeof(cx->err->msg), fmt, ap);
+        pcrec_message_vfit(cx->err->msg, sizeof(cx->err->msg), fmt, ap);
         va_end(ap);
         /* [K79] a diagnostic that names an emitted identifier names it at
          * the caller's prefix, never the placeholder. Only a broken invariant
@@ -2947,7 +2948,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             const PcrecCodeLang *L = pcrec_code_lang_by_tag(h->lang,
                                                             strlen(h->lang));
             if (!L || !(grant & L->feature)) {
-                if (err) snprintf(err->msg, sizeof(err->msg),
+                if (err) pcrec_message_fit(err->msg, sizeof(err->msg),
                                   "code-header %s %s requires module "
                                   "'code-%s', which only the command-line "
                                   "option --allow-code=%s (or the library's "

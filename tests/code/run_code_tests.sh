@@ -392,6 +392,12 @@ diag "a --pattern segment's error names <command line>" "<command line>:1:17: er
 wide() { python3 -I -c 'import sys; print("x" * (int(sys.argv[1]) - 7) + "(?C`c: return undeclared_wd;`)", end="")' "$1"; }
 diag "K248: code at column 1000 is padded to it" "<command line>:1:1008: error" --pattern "$(wide 1000)"
 diag "K248: code at column 1001 keeps its line, its column counted from the code" "<command line>:1:9: error" --pattern "$(wide 1001)"
+# A tab takes the padding from the blocks after it on its own line only.
+diag "a tab on an earlier line leaves a block its column" "<command line>:2:16: error" --pattern $'a\t(?C`c: return RX_PASS;`)\nb(?C`c: return undeclared_tb;`)'
+# A definition's `code-header` lines are all written, each at its line.
+printf 'code-header c <ctype.h>\ncode-header c "nothere_second.h"\n\npattern x%s\nname gg\nfeatures all\n' "$SEG" > "$G/hdef.rxt"
+printf 'lib "hdef.rxt" sha256 %s\n\ntarget t = one\n\npattern (?&gg)\nname one\nfeatures all\n' "$(sha256sum "$G/hdef.rxt" | cut -c1-64)" > "$G/hent.rxt"
+diag "a definition's second header is written, at its line" "hdef.rxt:2:" hent.rxt
 diag "a missing header is reported at its code-header line" "miss.rxt:1:" miss.rxt
 # F12 (review 2026-10-27-r1-ic2): an error inside a macro-set expansion names
 # no line past the end of the .rxt (a code-header's #line once stayed in force
@@ -867,6 +873,10 @@ yes_build "an unpinned lib whose definitions hold no code still compiles" "$P3/l
 refuse "an unpinned lib line: the definition's code is refused, naming the line" \
     "lib_code.rxt:1 refused: the lib line at $P3/l_none.rxt:1 carries no sha256 pin" \
     --allow-code=c -o "$R" "$P3/l_none.rxt"
+p3_long="$(printf 'w%.0s' {1..120})"; mkdir -p "$P3/$p3_long"; cp "$P3/lib_code.rxt" "$P3/$p3_long/"
+sed "s|lib_code.rxt|$p3_long/lib_code.rxt|" "$P3/l_none.rxt" > "$P3/$p3_long.rxt"
+refuse "... and it says why where the paths are too long for a message" "carries no sha256 pin" \
+    --allow-code=c -o "$R" "$P3/$p3_long.rxt"
 refuse "a lib pin that does not match is refused, naming the digest" \
     "lib \"lib_code.rxt\": sha256 pin mismatch, the file hashes to $hl" \
     --allow-code=c -o "$R" "$P3/l_bad.rxt"
@@ -926,11 +936,11 @@ printf 'lib "k_lib.rxt"\n\npattern z\n' > "$P3/k_by_lib.rxt"
 printf 'include "lib_plain.rxt" sha256 %s\n\npattern z\nbogus\n' "$zero" > "$P3/k_inner.rxt"
 printf 'include "k_inner.rxt"\n\npattern z\n' > "$P3/k_in.rxt"
 refuse "K251 a wrong pin on an included file that does not parse is refused" \
-    "$P3/k_own.rxt:1: include \"broken.rxt\": sha256 pin mismatch, the file hashes to $hb" -o "$R" "$P3/k_own.rxt"
+    "k_own.rxt:1: include \"broken.rxt\": sha256 pin mismatch, the file hashes to $hb" -o "$R" "$P3/k_own.rxt"
 refuse "K251 ... and on a library's include line" \
-    "$P3/k_lib.rxt:1: include \"broken.rxt\": sha256 pin mismatch" -o "$R" "$P3/k_by_lib.rxt"
+    "k_lib.rxt:1: include \"broken.rxt\": sha256 pin mismatch" -o "$R" "$P3/k_by_lib.rxt"
 refuse "K251 ... and on an include line inside the file that does not parse" \
-    "$P3/k_inner.rxt:1: include \"lib_plain.rxt\": sha256 pin mismatch" -o "$R" "$P3/k_in.rxt"
+    "k_inner.rxt:1: include \"lib_plain.rxt\": sha256 pin mismatch" -o "$R" "$P3/k_in.rxt"
 yes_build "K251 control: the right pin on a file that does not parse still builds" "$P3/k_ok.rxt"
 # A file with no digest (its length is not its stated size) is refused where it
 # is pinned, never passed.

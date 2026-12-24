@@ -88,6 +88,22 @@ else
     bad "sb_fragf_check: $(grep -c '^FAIL' "$OUT2") sub-check(s) failed — see above"
 fi
 
+# A message too long for `pcrec_error.msg` (shared/message_fit.h): what gives
+# way, by hand-written results and a sweep. Sabotage S5357, S5377.
+BINM="$WORKDIR/message_fit_check"
+if ! unit_build "$BINM" "$SCRIPT_DIR/message_fit_check.c"; then
+    echo "core: FAILED TO BUILD message_fit_check.c" >&2
+    exit 1
+fi
+OUTM="$WORKDIR/message_fit_check.out"
+"$TIMEOUT_BIN" 60 "$BINM" | tee "$OUTM"
+binm_rc="${PIPESTATUS[0]}"
+if [ "$binm_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTM")" -eq 14 ]; then
+    ok "message_fit_check: 14 sub-checks green"
+else
+    bad "message_fit_check: rc $binm_rc, $(grep -c '^PASS' "$OUTM") of 14 passed, $(grep -c '^FAIL' "$OUTM") failed — see above"
+fi
+
 # ---------------------------------------------------------------------------
 # [ARENA-SCOPES] F1 — the arena registry's LIFO rules on a detached arena:
 # the stale-handle and free-the-mark drills (docs/design/arena_scopes.md D-2),

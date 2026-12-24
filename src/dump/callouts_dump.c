@@ -93,16 +93,15 @@ static void lc_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
     (void)artifact; (void)len;
     LcRows *r = ud;
     LcChains chains = { NULL, NULL };
-    PcrecCodePos at = { 0 };
+    const PcrecCodeAt *segs = pcrec_code_segments(cx);
     for (int i = 1; i <= cx->ncallouts; i++) {
         const Ast *a = cx->callout_nodes[i];
         const bool code = a->u.callout->bind == CO_CODE;
         const char *src = "-";
         if (code) {
-            size_t line, col;
-            const char *file = pcrec_code_source_pos(&at, a, &line, &col);
-            src = col ? pcrec_sb_fragf(&cx->arena, "%s:%zu:%zu", file, line, col)
-                      : pcrec_sb_fragf(&cx->arena, "%s:%zu", file, line);
+            const PcrecCodeAt *s = &segs[a->u.callout->seg];
+            src = s->col ? pcrec_sb_fragf(&cx->arena, "%s:%zu:%zu", s->file, s->line, s->col)
+                         : pcrec_sb_fragf(&cx->arena, "%s:%zu", s->file, s->line);
         }
         const char *cells[LC_NCOLS] = {
             r->target,

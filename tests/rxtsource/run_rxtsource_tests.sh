@@ -3928,7 +3928,54 @@ printf 'include "part.rxt" sha256 %s\n\npattern g\nname dd\n' "${lp_sha%% *}" > 
 lp_entry inc.rxt > "$LP/e_inc.rxt"; lp_entry inc.rxt other/inc.rxt > "$LP/e_inc2.rxt"
 if "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e_inc.rxt" -o - >/dev/null 2>&1; then pass "K255 control: the library's own include line is pinned right"
 else fail "K255 control: the library's own include line is refused"; fi
-lp_refuse "K255 a linked library's include line is the file beside the link" e_inc2.rxt "$LP/other/inc.rxt:1: " 'sha256 pin mismatch'
+lp_refuse "K255 a linked library's include line is the file beside the link" e_inc2.rxt 'other/inc.rxt:1: ' 'sha256 pin mismatch'
+# What the library itself is refused for, the link is refused for too: an
+# include line with no file beside the link, and two that name one file there.
+printf 'include "only.rxt"\n\npattern g\nname gg\n' > "$LP/gone.rxt"; ln -s ../gone.rxt "$LP/other/gone.rxt"
+printf 'pattern e\n' > "$LP/only.rxt"
+printf 'include "only.rxt"\ninclude "part.rxt"\n\npattern g\nname gg\n' > "$LP/two.rxt"; ln -s ../two.rxt "$LP/other/two.rxt"
+for kw in gone two; do
+    lp_entry dd.rxt $kw.rxt > "$LP/e_link.rxt"; lp_entry dd.rxt $kw.rxt other/$kw.rxt > "$LP/e_$kw.rxt"
+    if "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e_link.rxt" -o - >/dev/null 2>&1; then pass "K255 control: $kw.rxt itself is read"
+    else fail "K255 control: $kw.rxt itself is refused"; fi
+done
+lp_refuse "K255 a linked library's missing include" e_gone.rxt 'include "only.rxt"' 'names no readable file'
+ln -s part.rxt "$LP/other/only.rxt"
+lp_refuse "K255 a linked library's include lines that name one file" e_two.rxt 'include "part.rxt"' "names the same file as line 1's"
+# ... and its digest is the file's: the right pin on the link's line passes.
+lp_sha="$(sha256sum "$LP/fwd.rxt" 2>/dev/null || shasum -a 256 "$LP/fwd.rxt")"
+sed "s|^lib \"other/fwd.rxt\"|& sha256 ${lp_sha%% *}|" "$LP/e_fwd.rxt" > "$LP/e_fpin.rxt"
+if ! grep -q 'sha256 [0-9a-f]\{64\}$' "$LP/e_fpin.rxt"; then fail "K255 the right pin on a link: the fixture holds no pin"
+elif lp_err="$("$TIMEOUT_BIN" 60 "$PCREC" "$LP/e_fpin.rxt" -o - 2>&1 >/dev/null)"; then pass "K255 the right pin on a link to a library already read"
+else fail "K255 the right pin on a link to a library already read: $lp_err"; fi
+
+# --- A long path or value never hides what is wrong ---------------------
+#
+# Each value is longer than the message holds, in two-byte characters. What is
+# wrong and a digest are whole, and the message is whole characters.
+lp_v="$(printf 'é%.0s' {1..60})/$(printf 'é%.0s' {1..60})"; mkdir -p "$LP/$lp_v"
+lp_fit() {   # LABEL ENTRY NEEDLE... : lp_refuse, and the message is UTF-8 of at most 255 bytes, cut
+    lp_refuse "$@" ...
+    if "$TIMEOUT_BIN" 60 "$PCREC" "$LP/$2" -o - 2>&1 >/dev/null | python3 -I -c 'import sys
+b = sys.stdin.buffer.read().rstrip(b"\n"); b.decode()
+sys.exit(not 200 < len(b) <= 255 + len(b"pcrec: "))' 2>/dev/null; then pass "$1: whole characters, in the message's size"
+    else fail "$1: not whole characters, or not the message's size"; fi
+}
+lp_entry "$lp_v/none.rxt" > "$LP/e_v1.rxt"
+lp_fit "a long lib value with no file" e_v1.rxt 'none.rxt"' 'names no readable file'
+printf 'include "%s/none.rxt"\n\npattern z\n' "$lp_v" > "$LP/e_v2.rxt"
+lp_fit "a long include value with no file" e_v2.rxt 'none.rxt"' 'names no readable file'
+cp "$LP/dd.rxt" "$LP/$lp_v/dd.rxt"
+lp_entry "$lp_v/dd.rxt\" sha256 $(printf '%064d' 0)" | sed 's/^\(lib .*\)"$/\1/' > "$LP/e_v3.rxt"
+lp_sha="$(sha256sum "$LP/dd.rxt" 2>/dev/null || shasum -a 256 "$LP/dd.rxt")"
+lp_fit "a wrong pin on a long lib value" e_v3.rxt 'dd.rxt"' "sha256 pin mismatch, the file hashes to ${lp_sha%% *}"
+printf 'pattern b+\nbogus\n' > "$LP/$lp_v/bad.rxt"; lp_entry "$lp_v/bad.rxt" > "$LP/e_v4.rxt"
+lp_fit "a long lib value whose file does not parse" e_v4.rxt 'e_v4.rxt:1: ' 'does not parse' "'bogus'"
+printf 'pattern b+\nname twice\n' > "$LP/$lp_v/u1.rxt"; cp "$LP/$lp_v/u1.rxt" "$LP/$lp_v/u2.rxt"
+lp_entry "$lp_v/u1.rxt" "$lp_v/u2.rxt" > "$LP/e_v5.rxt"
+lp_fit "one name in two libraries of long paths" e_v5.rxt "u2.rxt:1: 'twice' dup: " 'u1.rxt:1'
+ln -s loop.rxt "$LP/$lp_v/loop.rxt"; lp_entry "$lp_v/loop.rxt" > "$LP/e_v6.rxt"
+lp_fit "a library of a long path that cannot be read" e_v6.rxt 'e_v6.rxt:1: ' 'loop.rxt: cannot be read: '
 
 # --- NO REFUSAL MAY BE TRUNCATED, which is a CLASS check --------------
 #

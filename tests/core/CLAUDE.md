@@ -15,6 +15,7 @@ be a second home for something that already has one, for zero gain.
 
 - **sat_arith_check.c** / **run_core_tests.sh** — [REVW.U L5-R2]: THE SATURATING-ARITHMETIC AGREEMENT between ...
 - **sb_fragf_check.c** — [REVW.2] wave 2 stage 3: `pcrec_sb_fragf`'s own property, below any emitted artifact.
+- **message_fit_check.c** -- how `shared/message_fit.h` cuts a long message.
 - **sb_stamp_check.c** — [REVW.2] wave 2, EP2 step 10 / lens 1 X8: `pcrec_sb_stampf`/`pcrec_sb_stampwf`/`pcrec_sb_stamp_str`, the artifact-stamp primitives, which emit ...
 - **alloc_inject.h** / **alloc_check.c** / **run_alloc_tests.sh** — the allocation-failure injector: every allocation and file call of a set of witnesses failed in turn (W1 to W10, the file header describes each). `--decline` runs W8 (the decline window of an optional DFA build), `--w5-only` W5 and W10 (every listing and file-reading compile, every lib/pcrec.h function).
 - **cli_alloc_shim.c** / **cli_alloc_check.py** / **run_cli_alloc.sh** -- [K99] the command line under the same injector; run by run_alloc_tests.sh and by tests/resource.
@@ -54,7 +55,7 @@ future population.
 Every check here builds through `tests/lib/unit_cc.sh`'s `unit_build`
 function — the ONE way an internal-property check is compiled (`-Ilib
 -Isrc`, `$SANFLAGS` threaded, `$LIBPCREC` linked, `-Werror` unconditionally).
-See that file's own header for the policy argument.
+Its header argues the policy.
 
 ## The cost budget (R0.4)
 
@@ -62,7 +63,6 @@ A shape, not a stopwatch: **one gcc invocation and one process spawn per
 SUBJECT.** No check in this tier may invoke `pcrec` or `gcc` per case (that
 is a differential driver and belongs in the suite that owns the feature,
 under D45's gen-timeout budgets), and no check in this tier may read the
-`.rxt` corpus. `sat_arith_check.c` is one binary holding several sub-checks,
-`cwmax_check.c`'s own established pattern.
+`.rxt` corpus. `sat_arith_check.c` is one binary of several sub-checks.
 
 History (long narrative moved verbatim, not auto-injected): `docs/dev/history/claude_md/tests__core.md`.

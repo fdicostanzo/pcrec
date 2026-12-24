@@ -49,6 +49,8 @@ def rows(work):
     entry = put("entry.rxt", 'include "frag.rxt"\n\npattern z\nname z\n')
     put("deep.rxt", 'include "frag.rxt"\n\npattern b+\nname two\nm "b" 0 1\n')
     user = put("user.rxt", 'lib "deep.rxt"\n\ntarget t = one\n\npattern (?&two)x\nname one\nfeatures all\n')
+    # its own lines and its fragment's resolve from the real path of the directory (`line_dir`, src/parse/rxt_source.c)
+    far = put("far.rxt", 'lib "%sdeep.rxt"\n\ntarget t = one\n\npattern (?&two)x\nname one\nfeatures all\n' % ("./" * 140))
     outdir = os.path.join(work, "outdir")
     os.makedirs(outdir, exist_ok=True)
     pair = [put("u%d.rxt" % i, "target u%d = one\n\npattern a\nname one\n" % i) for i in range(2)]
@@ -68,6 +70,8 @@ def rows(work):
          "entry.rxt:0: " + SOURCE, "frag.rxt:0: " + SOURCE, "--include-block: out of memory"),
         ("a library and its fragment", ["--features", "all", "--list-callouts", user], 15,
          "user.rxt:0: " + SOURCE, "deep.rxt:0: " + SOURCE, "frag.rxt:0: " + SOURCE),
+        ("a library by a long spelling", ["--features", "all", "--list-callouts", far], 17,
+         "far.rxt:0: " + SOURCE, "deep.rxt:0: " + SOURCE, "frag.rxt:0: " + SOURCE),
         ("two files into a directory", ["-o", outdir] + pair, 17,
          pair[0] + ": cannot be read: out of memory", outdir + ": cannot be read: out of memory"),
         ("a prefix clash", ["-o", work] + clash, 8, CLASH),

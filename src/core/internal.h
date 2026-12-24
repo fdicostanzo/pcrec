@@ -7693,19 +7693,27 @@ const char          *pcrec_code_header_check(const char *lang, const char *hdr);
  * the span helpers (in every callout artifact's surface), each segment's
  * prototype and file-local binding (before the VM function), and the
  * segment block (LAST in the `.c`). */
-/* [INLINE-C] stage 3 a code segment's source position (its file, line
- * and, when its bytes map one to one onto the line, column; 0 otherwise):
- * the `#line` the artifact writes and the `--list-callouts` source column,
- * one computation (src/gen/emit_code.c). `at` is the caller's, zeroed before
- * its first segment: how far one source has been read, so that the segments of
- * a pattern, asked in order, read it once. */
+/* [INLINE-C] stage 3 a code segment's source position: its file, its line
+ * and, when its bytes map one to one onto the line, its column (0 otherwise),
+ * which the `#line` the artifact writes and the `--list-callouts` source column
+ * both read. */
+typedef struct {
+    const Ast  *node;           /* the segment; NULL: the tree no longer holds it */
+    const char *file;
+    size_t      line, col;
+} PcrecCodeAt;
+/* How far one source has been read, so that its segments, asked in order, read
+ * it once (src/gen/emit_code.c). */
 typedef struct {
     const char *src;
     size_t at, bol, newlines;   /* read up to here; its line's first byte; lines before it */
     bool uneven;                /* a tab or a non-ASCII byte on that line so far */
-    long long read;             /* WALKWORK codepos: bytes read here, spaces written by the emitter */
+    long long read;             /* WALKWORK codepos: bytes read */
 } PcrecCodePos;
-const char *pcrec_code_source_pos(PcrecCodePos *at, const Ast *a, size_t *line, size_t *col);
+/* Every code segment's position, at its number (1 to `Ctx.ncodesegs`), in the
+ * compile's arena. All are found together: segment order visits each source
+ * once, and site order can alternate between two and read them again. */
+const PcrecCodeAt *pcrec_code_segments(Ctx *cx);
 void pcrec_emit_span_helpers(StrBuf *sb);
 void pcrec_emit_code_protos(Ctx *cx, StrBuf *c);
 void pcrec_emit_code_block(Ctx *cx, StrBuf *c);

@@ -1805,10 +1805,11 @@ walkwork_case varsel 'N variables' 500 "$(python3 -I -c 'print("".join("${v%d}" 
 WALK_ARGS="$K223_BIG --allow-code=c"
 walkwork_case macros 'N named groups and a code block' 500 "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(500)) + "(?C`c: return RX_PASS;`)", end="")')" "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(1000)) + "(?C`c: return RX_PASS;`)", end="")')" 3
 # K248: the emitted C of N code blocks on one line. steps = the pattern bytes read
-# to place them and the spaces written before them; the size check holds the file
-# itself, whose blocks are otherwise all alike.
+# to place them (codepos) and the spaces written before them (codepad); the size
+# check holds the file itself, whose blocks are otherwise all alike.
 code_blocks() { walkwork_rep 'a(?C`c: return RX_PASS;`)' "$1"; }
-walkwork_case codepos 'N code blocks on one line' 500 "$(code_blocks 500)" "$(code_blocks 1000)" 100
+walkwork_case codepos 'N code blocks on one line' 500 "$(code_blocks 500)" "$(code_blocks 1000)" 60
+walkwork_case codepad 'N code blocks on one line' 500 "$(code_blocks 500)" "$(code_blocks 1000)" 60
 k248=()
 for n in 500 1000; do
     rm -f "$WORKDIR/k248.c"
@@ -1855,6 +1856,28 @@ lc_records() {   # $1 n: n files with code that one pattern calls -> the reachwa
     [ "$rc" = 0 ] || { echo "rc$rc"; return; }
     awk -F'\t' '$1 == "WALKWORK" && $2 == "reachwalk" { r++ } END { print r + 0 }' "$d/log"
 }
+# Blocks of the pattern alternating with calls of definitions that hold one: the
+# listing goes by site, so its source changes at each, and it places them all in
+# one read of each source, as the compile does.
+lc_alternate() {   # $1 n, $2 the output's arguments: "blocks steps" of codepos
+    local f="$WORKDIR/lcalt.rxt" rc=0
+    python3 -I -c 'import sys
+n = int(sys.argv[1]); c = "(?C`c: return RX_PASS;`)"
+print("target t = one\n\npattern %s\nname one\nfeatures all" % "".join("a%s(?&d%d)" % (c, i) for i in range(n)))
+for i in range(n): print("\npattern b%s\nname d%d\nfeatures all" % (c, i))' "$1" > "$f"
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "lcalt $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all --allow-code=c $K223_BIG "${@:2}" "$f" > "$f.log" 2>&1 || rc=$?   # [K37]
+    [ "$rc" = 0 ] || { echo "rc$rc 0"; return; }
+    awk -F'\t' '$1 == "WALKWORK" && $2 == "codepos" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1; exit } END { if (!f) print "none 0" }' "$f.log"
+}
+for lca in "-o $WORKDIR/lcalt.c" --list-callouts; do
+    read -r lcn1 lcs1 <<< "$(lc_alternate 250 $lca)"
+    read -r lcn2 lcs2 <<< "$(lc_alternate 500 $lca)"
+    if [ "$lcn1" = 500 ] && [ "$lcn2" = 1000 ] && [ "$lcs1" -ge 500 ] && [ $((2 * lcs2)) -le $((5 * lcs1)) ]; then
+        ok "[K248] ${lca%% *}: blocks alternating with calls, 500 and 1000 of them placed in $lcs1 and $lcs2 bytes read"
+    else
+        bad "[K248] ${lca%% *}: blocks alternating with calls: $lcs1 and $lcs2 bytes read for $lcn1 and $lcn2 blocks (over x2.5, or the witness shrank) — a source is read again at each change"
+    fi
+done
 lcr1="$(lc_records 20)"; lcr2="$(lc_records 40)"
 if [ "$lcr1" = 2 ] && [ "$lcr2" = 2 ]; then
     ok "[K223] --list-callouts over 20 and 40 files with code: two searches each"

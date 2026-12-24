@@ -34,6 +34,7 @@
 #include "core/internal.h"
 #include "core/ksrc.h"
 #include "enc/enc.h"
+#include "../shared/message_fit.h"
 #include "pcrec.h"
 
 /* The three kinds, in the canonical order every listing uses (§5.2). */
@@ -89,7 +90,7 @@ static int resolution_cells(const PcrecFindChain *chain, const char *query,
         uint32_t ppm[256];
         unsigned long long dropped = 0;
         if (pcrec_find_block_byte_rate(fb, sv->via, ppm, &dropped) != 0) {
-            snprintf(err->msg, sizeof err->msg, "analysis '%s': its '%s' block "
+            pcrec_message_fit(err->msg, sizeof err->msg, "analysis '%s': its '%s' block "
                      "at line %zu counts nothing via %s, so it has no "
                      "byte-rate", fb->bundle, fb->kind, fb->line, sv->via);
             return -1;
@@ -461,7 +462,7 @@ static void list_file_body(void *ud)
         if (pcrec_find_chain_build(&j->a, name, src, dirs, i == 0, &chains[i],
                                    err) != 0) {
             char m[sizeof err->msg];
-            snprintf(m, sizeof m, "%s:%zu: target '%s': %.200s", path,
+            pcrec_message_fit(m, sizeof m, "%s:%zu: target '%s': " PCREC_MESSAGE_SAID "%s", path,
                      ts[i].line, ts[i].prefix, err->msg);
             memcpy(err->msg, m, sizeof m);
             return;

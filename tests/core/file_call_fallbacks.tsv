@@ -5,4 +5,5 @@
 # meet each row, and by file_calls_check.py: the function makes exactly ONE file call, so that no other hides behind it,
 # and is called from `callers` places, so that no lookup borrows the fallback.
 #file	function	callers	reason
-src/parse/rxt_source.c	reach_real	3	a KEY for a file already read, or another name for the directory of one (line_dir); the path as spelled is a key too, and names that directory
+src/parse/rxt_source.c	reach_real	3	a KEY for a file already read, or another name for the directory of one (usable_real); the path as spelled is a key too, and names that directory
+src/parse/rxt_source.c	usable_real	1	whether the REAL path leads to a directory that was already read from; the spelled path names the same one
