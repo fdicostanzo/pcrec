@@ -335,6 +335,17 @@ def ignored_signals(b):
     eq(b.end(pid), 8, b.out())
     b.clean()
 
+    def late(m):    # and one that comes while the files go
+        hook(m)
+        real = m.R.remove
+
+        def f(*a):
+            os.kill(os.getpid(), signal.SIGHUP)
+            return real(*a)
+        m.R.remove = f
+    eq(b.sh('exit 8', hook=late), 8, b.out())
+    b.clean()
+
 
 @case
 def signal_between(b):
@@ -552,7 +563,7 @@ def odd_things(b):
         rec = json.loads(open(glob.glob(b.L + '/.borrowtree/*.json')[0]).read().split('\n')[0])
         eq(rec['state'], 'stayed')
         eq(b.sh('true'), 0)
-        said(b, 'still there: ' + c, 'left over')
+        said(b, 'still there: ' + c, 'left over: ' + (why % os.path.basename(c) if '%s' in why else why))
         eq(b.one(), c, 'the next run does not touch it')
         with contextlib.suppress(FileNotFoundError):
             os.chmod(c + '/no', 0o700)
@@ -863,6 +874,66 @@ def half_made(b):
     eq(b.sh('mv "$BORROW_TREE" "$BORROW_TREE/../mine"', '--keep', 'm'), 0)
     stays(b, 'it was renamed or replaced')
     assert 'kept: ' not in b.out(), b.out()
+
+
+@case
+def return_stopped(b):
+    """A return ends once files go, whatever comes; one that did not end leaves a copy that nobody takes for a whole one, and the word takes the rest."""
+    def at_removal(do):
+        def hook(m):
+            real = m.R.remove
+
+            def f(*a):
+                do()
+                return real(*a)
+            m.R.remove = f
+        return hook
+
+    def left(why):
+        eq(b.run('--list', 'lane'), 0)
+        assert re.search('^w .* left over: .*' + why, b.out(), re.M), b.out()
+        eq(b.run('--left', 'lane'), 0)
+        assert 'kept (' not in b.out() and '1 left over' in b.out(), b.out()
+        eq(b.run('--return', 'lane', 'w'), 0, b.out())
+        b.clean()
+    for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        eq(b.sh('true', '--keep', 'w'), 0)
+        eq(b.run('--return', 'lane', 'w', hook=at_removal(lambda: os.kill(os.getpid(), s))), 0, b.out())
+        b.clean()
+
+    def killed(m):
+        real, n = os.unlink, [2]
+
+        def f(*a, **k):
+            n[0] -= 1
+            if n[0] < 0:
+                os.kill(os.getpid(), signal.SIGKILL)
+            return real(*a, **k)
+        os.unlink = f
+    eq(b.sh('true', '--keep', 'w'), 0)
+    eq(b.end(b.start('--return', 'lane', 'w', hook=killed)), -9)
+    assert 1 < len(snap(b.one())) < len(FULL)
+    left('its return was stopped')
+    eq(b.sh('true', '--keep', 'w'), 0)
+    eq(b.run('--return', 'lane', 'w', hook=at_removal(lambda: put(b.one() + '/docs/late', 'theirs'))), 1)
+    stays(b, 'the rest stays')
+    left('the rest stays')
+
+
+@case
+def odd_record(b):
+    """A record that is no record of ours is named; nothing goes for it, and the others are still listed."""
+    eq(b.sh('true', '--keep', 'w'), 0)
+    before = snap(b.one(), True)
+    for text in ('{"copy": 5, "commit": "a", "state": "kept"}', '{"copy": null, "commit": "a", "state": "kept"}', '[]', '5', '{}', '{"copy": "x", "commit": "a", "state": ["kept"]}'):
+        with open(b.L + '/.borrowtree/keep-b.json', 'w') as f:
+            f.write(text + '\n')
+        eq(b.run('--list', 'lane'), 0, text)
+        said(b, 'its record keep-b.json cannot be read')
+        assert re.search('^w .* kept$', b.out(), re.M), b.out()
+        eq(b.run('--left', 'lane'), 0, text)
+        eq(b.run('--return', 'lane', 'b'), 1, text)
+        eq(snap(b.one(), True), before)
 
 
 @case
@@ -1224,6 +1295,12 @@ FAULTS = [
     ("    if rc or bad:", "    if bad:", 'prepares'),
     ("    if rc or bad:", "    if rc:", 'prepares'),
     ("        if not R.NAME.match(name):", "        if False:", 'roots'),
+    ("        if rec.facts['state'] == 'kept':    # from", "        if False:    # from", 'return_stopped'),
+    (", 'going': 'left over: its return was stopped'}", ", 'going': 'kept'}", 'return_stopped'),
+    ("            signal.signal(s, lambda s, _: None)", "            pass", 'return_stopped'),
+    ("            if not all(isinstance(facts[k], str) for k in ('copy', 'commit', 'state')):", "            if None in (facts['copy'], facts['commit'], facts['state']):", 'odd_record'),
+    ("            if signal.getsignal(s) != signal.SIG_IGN:\n                signal.signal(s, lambda s, _: setattr", "            if True:\n                signal.signal(s, lambda s, _: setattr", 'ignored_signals'),
+    ("else 'stayed', why=why)", "else 'stayed')", 'odd_things'),
     ("            rc = 128 - rc if rc < 0 else rc", "            pass", 'codes'),
 ]
 

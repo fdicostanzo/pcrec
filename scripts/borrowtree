@@ -156,7 +156,8 @@ class Record:
         line = os.pread(fd, 2 * LONGEST, 0).partition(b'\n')[0]
         try:
             facts = json.loads(line)
-            facts['copy'], facts['commit'], facts['state']
+            if not all(isinstance(facts[k], str) for k in ('copy', 'commit', 'state')):
+                raise TypeError(key)
         except (ValueError, KeyError, TypeError):
             if running or not line:
                 os.close(fd)    # its maker may be waiting for the lock
@@ -184,7 +185,7 @@ class Record:
             return 'running'
         if self.gone():
             return 'gone'
-        return {'running': 'left by a killed run', 'kept': 'kept'}.get(self.facts['state'], 'left over: %s' % self.facts.get('why'))
+        return {'running': 'left by a killed run', 'kept': 'kept', 'going': 'left over: its return was stopped'}.get(self.facts['state'], 'left over: %s' % self.facts.get('why'))
 
 
 # ---------------------------------------------------------------- taking a copy back
@@ -235,6 +236,8 @@ def take_back(rec, held):
         why = used(lane, path) and 'a process is in it' or R.mounts_under(path) and 'a file system is mounted in it' or moved(lane, name, held)
         if why:
             return why
+        if rec.facts['state'] == 'kept':    # from here on it is not whole
+            rec.save(state='going')
         n, left = R.remove(lane.fd, name, name, entries)
         if left:
             return '%d of %d entries are gone, the rest stays: %s: %s' % (n, len(entries), left[0][1], ascii(left[0][0]))
@@ -450,6 +453,9 @@ def give(name, word):
         mark = None
     if not mark or mark != rec.facts.get('mark'):
         raise Refused('%s/%s does not carry the mark of its record: nothing done' % (lane.path, rec.facts['copy']))
+    for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):    # as in lend(): the removal ends, whoever calls
+        if signal.getsignal(s) != signal.SIG_IGN:
+            signal.signal(s, lambda s, _: None)
     if finish(rec, held):
         return 1
     say('%s is gone, %s' % (rec.facts['copy'], SP.gb(rec.facts.get('bytes', 0))))
