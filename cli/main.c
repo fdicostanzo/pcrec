@@ -72,6 +72,15 @@ static int cli_err(const char *fmt, ...)
     return 1;
 }
 
+/* The exit code `rc`, or 1 when something this run wrote to stdout was lost (a
+ * full disk): a cut output is never exit 0. `main` asks it once, after every
+ * form that prints. */
+static int output_done(int rc)
+{
+    if (fflush(stdout) == 0 && !ferror(stdout)) return rc;
+    return cli_err("write error on stdout");
+}
+
 /* Writes a listing the library built to stdout and frees it. NULL is a
  * listing that ran out of memory (K99): diagnosed. Returns the exit code. */
 static int cli_print_listing(char *text)
@@ -2639,19 +2648,11 @@ static int compile_sources(const CliState *cli)
     if (rc == 0 && listing) {
         fputs(pcrec_list_callouts_header(), stdout);
         if (lrows.p) fputs(lrows.p, stdout);
-        if (fflush(stdout) != 0 || ferror(stdout)) {
-            cli_err("write error on stdout");
-            rc = 1;
-        }
     }
     pcrec_sb_free(&lrows);
     for (size_t i = 0; rc == 0 && i < ncompiled; i++) {
         if (to_stdout) {
             fputs(outs[i].c_src, stdout);
-            if (fflush(stdout) != 0 || ferror(stdout)) {
-                cli_err("write error on stdout");
-                rc = 1;
-            }
         } else if (write_file(cpaths[i], outs[i].c_src) != 0 ||
                    write_file(hpaths[i], outs[i].h_src) != 0) {
             rc = 1;
@@ -2758,10 +2759,6 @@ static int cli_subst(const CliState *st, const char *unadmitted)
     } else {
         if (to_stdout) {
             fputs(out.c_src, stdout);
-            if (fflush(stdout) != 0 || ferror(stdout)) {
-                cli_err("write error on stdout");
-                rc = 1;
-            }
         } else if (write_file(st->outpath, out.c_src) != 0 ||
                    write_file(hpath, out.h_src) != 0)
             rc = 1;
@@ -2791,10 +2788,6 @@ static int cli_emit_support(const CliState *st, const char *unadmitted)
     int rc = 0;
     if (!st->outpath || !strcmp(st->outpath, "-")) {
         fputs(text, stdout);
-        if (fflush(stdout) != 0 || ferror(stdout)) {
-            cli_err("write error on stdout");
-            rc = 1;
-        }
     } else if (write_file(st->outpath, text) != 0)
         rc = 1;
     free(text);
@@ -3020,7 +3013,8 @@ static int cli_include_block(CliState *st, RxtSource **keep)
 
 /* Parses the command line via `cli_parse`, runs it (`cli_run`), and is the
  * ONE cleanup path: this CLI's heap allocations (`st.libdirs`, `st.callouts`,
- * `st.files`, the `--pattern-esc` arena) are released here once, after
+ * `st.files`, the `--pattern-esc` arena) are released here once, and what was
+ * written to stdout is asked for (`output_done`), after
  * every exit -- parse refusal, `--help`, `--version`, a mode's refusal, a
  * compile -- and nowhere else. */
 int main(int argc, char **argv)
@@ -3042,6 +3036,7 @@ int main(int argc, char **argv)
         rc = 1;
     else
         rc = cli_run(st, &unadmitted, &esc);
+    rc = output_done(rc);
     pcrec_arena_free(&esc);
     pcrec_rxt_source_free(block_src);
     free(st.libdirs);
@@ -3742,10 +3737,6 @@ static int cli_dispatch(CliState st)
     int rc = 0;
     if (to_stdout) {
         fputs(out.c_src, stdout);
-        if (fflush(stdout) != 0 || ferror(stdout)) {
-            cli_err("write error on stdout");
-            rc = 1;
-        }
     } else {
         if (write_file(outpath, out.c_src) != 0 ||
             write_file(hpath, out.h_src) != 0)

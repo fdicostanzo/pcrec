@@ -482,7 +482,7 @@ pcrec --pattern-esc -o out.c --pattern '"a\tb\x41"'   # compiles a<TAB>bA
 | exit | when |
 |---|---|
 | `0` | success: a compile that wrote its files, or a query that answered |
-| `1` | a usage error, a compile refusal, or a query that could not be answered (an unclosed group, an unknown option, an unwritable output path) |
+| `1` | a usage error, a compile refusal, or a query that could not be answered (an unclosed group, an unknown option, an unwritable output path), and any form whose output to stdout could not be written whole (a full disk: `write error on stdout`) |
 | `3` | `--explain` dissent only: the registry's declared attribution disagrees with what the live doorway parser answers |
 
 <a id="s3-1-p1"></a>[3.1¶1] These are `pcrec`'s own exit codes. They are a separate vocabulary from an `--emit-main` binary's exit codes (§1.10) and from a give-up code (`PCREC_ERR_STEPS` and the others, a C-level return value of a generated function, `match_api.md` §4): three numbering schemes that share small integers and nothing else.

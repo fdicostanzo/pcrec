@@ -3018,6 +3018,10 @@ for hn_c in '"' $'\n' $'\r'; do
     assert_eq "K252 ... of a template" refused "$(hn_try "a${hn_c}b" --subst '<$1>')"
 done
 
+# K253 every form that prints, against a full disk.
+if full_out="$(python3 -I "$(dirname "${BASH_SOURCE[0]}")/stdout_full_check.py" "${PCREC}" 2>&1)"; then pass "K253 ${full_out#PASS: }"
+else fail "K253 a cut output is never exit 0" "$(printf '%s\n' "$full_out" | head -20)"; fi
+
 echo "cases failed: $total_fail"
 
 if [ $((total_pass + total_fail)) -eq 0 ]; then

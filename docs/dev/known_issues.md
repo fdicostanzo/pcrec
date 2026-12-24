@@ -140,6 +140,17 @@ CLASS: a path kept as the sum of its spellings. **Fix shape:** a library's lines
 REPRO: a library whose `lib` line holds a carriage return and an escape sequence: the refusal prints them, and the location on the screen is overwritten. A library's parse error does the same.
 CLASS: caller text printed without the escaping that code headers get. **Fix shape:** one escape where messages are composed (`rxt_fail`) or printed (`cli_err`), for control bytes only; UTF-8 text stays readable.
 
+## K253 — FIXED 2026-12-24 (lane readfix; found by review r338 F3, 2026-12-24; no plan row: a bug, D203) — a listing that could not be written exits 0
+
+REPRO: `pcrec --help > /dev/full`, `--version`, `--list-limits`, `--list-source FILE`: exit 0 and nothing said. (`-o /dev/full` was refused rightly.)
+CLASS: K239's on the write side: a cut output taken as a success.
+**Fixed (lane readfix).** `main` asks once, after every form (`output_done`, cli/main.c); the five forms that asked for themselves no longer do. `pcrec-analyze` asked already in every form (K250). Test: tests/cli/stdout_full_check.py runs every option `--help` lists in twelve contexts, and each run that prints again on `/dev/full`; sabotage S5337.
+
+## K254 — OPEN (review r338 F4, 2026-12-24; no plan row: a bug, D203) — a library's own text reaches the terminal raw
+
+REPRO: a library whose `lib` line holds a carriage return and an escape sequence: the refusal prints them, and the location on the screen is overwritten. A library's parse error does the same.
+CLASS: caller text printed without the escaping that code headers get. **Fix shape:** one escape where messages are composed (`rxt_fail`) or printed (`cli_err`), for control bytes only; UTF-8 text stays readable.
+
 ## K253 — OPEN (review r338 F3, 2026-12-24; repeated by main; no plan row: a bug, D203) — a listing that could not be written exits 0
 
 REPRO: `pcrec --help > /dev/full`, `--version`, `--list-limits`, `--list-source FILE`: exit 0 and nothing said. (`-o /dev/full` is refused rightly.)
