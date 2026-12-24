@@ -1,145 +1,119 @@
-# scripts/emit_sweep.py, stream c-default, against f92ce4e3a with its abi number set to 119
-enc	pattern
-byte	"((?<![ab])z)"
-byte	"((?<!a)z)"
-byte	"(?:(?<=x)ab|cb)d"
-byte	"(?:\\b(?1)|x)(a+)"
-byte	"(?:\\b|a)*a"
-byte	"(?:a+)+b"
-byte	"(?:a+?)+?b"
-byte	"(?:ab|cd)+@x"
-byte	"(?:a{0,2}a)+c"
-byte	"(?<![a-z])abc(?:dabc)*e"
-byte	"(?<!a)A+\\b"
-byte	"(?<=q)@(?:a|b)*z"
-byte	"(?<=x)q[^;]*;"
-byte	"(?>(?<![ab])z)"
-byte	"(?>(?<!a)z)"
-byte	"(?>(?<=x)y|z)w"
-byte	"(?>[a-z]+)@x"
-byte	"(?>a+)b"
-byte	"(?>a+)c"
-byte	"(?i)[a-z]+@X"
-byte	"(?i)sel(?:ab)*ect"
-byte	"(?m)^(?>a+)$"
-byte	"(?m)^a+$"
-byte	"(?m)^a[^\\n]*\\n"
-byte	"(\\b)x"
-byte	"[0-9]*aa[bc]"
-byte	"[0-9]+-[0-9]+"
-byte	"[0-9]+ABC"
-byte	"[0-9]+ABCD"
-byte	"[0-9]+ABCDE"
-byte	"[0-9]+ABCDEF"
-byte	"[0-9]+ABCDEFG"
-byte	"[0-9]+ABCDEFGH"
-byte	"[0-9]+ABCDEFGHI"
-byte	"[0-9]+ABCDEFGHIJ"
-byte	"[0-9]+ABCDEFGHIJK"
-byte	"[0-9]+ABCDEFGHIJKL"
-byte	"[0-9]+ABCDEFGHIJKLM"
-byte	"[0-9]+ABCDEFGHIJKLMN"
-byte	"[0-9]+ABCDEFGHIJKLMNO"
-byte	"[0-9]+ABCDEFGHIJKLMNOP"
-byte	"[0-9]+ABCDEFGHIJKLMNOPQ"
-byte	"[0-9]+ABCDEFGHIJKLMNOPQR"
-byte	"[0-9]+ABCDEFGHIJKLMNOPQRS"
-byte	"[0-9]+ABCDEFGHIJKLMNOPQRST"
-byte	"[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde"
-byte	"[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef"
-byte	"[^@ ]+@x"
-byte	"[a-z]+(?<=a)@x"
-byte	"[a-z]++@x"
-byte	"[a-z]+@(?=x\\n)x$"
-byte	"[a-z]+@x"
-byte	"[a-z\u00c3\u00a9]+@x"
-byte	"[ab]{2,}(?:\\B|)-"
-byte	"\\B[a-z]+@x"
-byte	"\\b(?:\\w+&~(?:if|else|while))\\b"
-byte	"\\bAB(?:_AB)*c"
-byte	"\\b[a-z]+@x\\b"
-byte	"\\ba\\Kb\\b"
-byte	"\\bab(?:cab)*d"
-byte	"\\d*xyz(?=abcd)"
-byte	"\\d+&~7\\d*"
-byte	"\\w+&~(?:if|else|while)"
-byte	"\\w+@a{1,3}[^a]"
-byte	"a*ab"
-byte	"a+&(?:aa)*"
-byte	"a+&aa"
-byte	"a++\\b\\x{e9}"
-byte	"a++b"
-byte	"a++c"
-byte	"a+?&(?:aa)*"
-byte	"a+?(?:)b"
-byte	"a+?b"
-byte	"a+?c"
-byte	"a+\\b\\x{e9}"
-byte	"a+b"
-byte	"a+xyz"
-utf8	"((?<![ab])z)"
-utf8	"((?<!a)z)"
-utf8	"(*UCP)(?i)\\bstra\\w+e\\b"
-utf8	"(*UCP)(?m)\\bfoo$"
-utf8	"(*UCP)\\b\\w+@"
-utf8	"(*UCP)\\bfoo\\b"
-utf8	"(*UCP)\\bfoo\\b$"
-utf8	"(*UCP)\\bfoo\\b\\z"
-utf8	"(*UCP)\\bx"
-utf8	"(*UCP)x\\B"
-utf8	"(*UCP)x\\b"
-utf8	"(*UCP)x\\b\\w+@"
-utf8	"(*UCP)\u00c3\u00a9\\b"
-utf8	"(?:\\b(?1)|x)(a+)"
-utf8	"(?:\\b|a)*a"
-utf8	"(?:ab|cd)+@x"
-utf8	"(?<!a)A+\\b"
-utf8	"(?>(?<![ab])z)"
-utf8	"(?>(?<!a)z)"
-utf8	"(?>(?<=x)y|z)w"
-utf8	"(?>[a-z]+)@x"
-utf8	"(?i)[a-z]+@X"
-utf8	"(?i)sel(?:ab)*ect"
-utf8	"(?m)^a[^\\n]*\\n"
-utf8	"(\\b)x"
-utf8	"[0-9]+-[0-9]+"
-utf8	"[0-9]+ABC"
-utf8	"[0-9]+ABCD"
-utf8	"[0-9]+ABCDE"
-utf8	"[0-9]+ABCDEF"
-utf8	"[0-9]+ABCDEFG"
-utf8	"[0-9]+ABCDEFGH"
-utf8	"[0-9]+ABCDEFGHI"
-utf8	"[0-9]+ABCDEFGHIJ"
-utf8	"[0-9]+ABCDEFGHIJK"
-utf8	"[0-9]+ABCDEFGHIJKL"
-utf8	"[0-9]+ABCDEFGHIJKLM"
-utf8	"[0-9]+ABCDEFGHIJKLMN"
-utf8	"[0-9]+ABCDEFGHIJKLMNO"
-utf8	"[0-9]+ABCDEFGHIJKLMNOP"
-utf8	"[0-9]+ABCDEFGHIJKLMNOPQ"
-utf8	"[0-9]+ABCDEFGHIJKLMNOPQR"
-utf8	"[0-9]+ABCDEFGHIJKLMNOPQRS"
-utf8	"[0-9]+ABCDEFGHIJKLMNOPQRST"
-utf8	"[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde"
-utf8	"[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef"
-utf8	"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
-utf8	"[^@ ]+@x"
-utf8	"[^@]+@x"
-utf8	"[a-z]++@x"
-utf8	"[a-z]+@(?:[a-z]+@)*[a-z]+ "
-utf8	"[a-z]+@(?:[a-z]+@)*[a-z]+!"
-utf8	"[a-z]+@(?=x\\n)x$"
-utf8	"[a-z]+@...x"
-utf8	"[a-z]+@x"
-utf8	"[a-z\u00c3\u00a9]+@x"
-utf8	"[ab]{2,}(?:\\B|)-"
-utf8	"\\B[a-z]+@x"
-utf8	"\\b(?:\\w+&~(?:if|else|while))\\b"
-utf8	"\\bAB(?:_AB)*c"
-utf8	"\\b[a-z]+@x\\b"
-utf8	"\\ba\\Kb\\b"
-utf8	"\\bab(?:cab)*d"
-utf8	"\\d+&~7\\d*"
-utf8	"\\w+&~(?:if|else|while)"
-utf8	"\\w+@a{1,3}[^a]"
+# scripts/emit_sweep.py, stream c-default, against main 422da8aa9 with its abi number set to 119
+enc	pattern	scan
+byte	"(?:a+)+b"	landmark-walk
+byte	"(?:a+?)+?b"	landmark-walk
+byte	"(?:ab|cd)+@x"	landmark-walk
+byte	"(?:a{0,2}a)+c"	landmark-walk
+byte	"(?<=q)@(?:a|b)*z"	landmark-walk
+byte	"(?<=x)q[^;]*;"	landmark-walk
+byte	"(?>[a-z]+)@x"	landmark-walk
+byte	"(?>a+)b"	landmark-walk
+byte	"(?>a+)c"	landmark-walk
+byte	"(?i)[a-z]+@X"	landmark-walk
+byte	"(?i)sel(?:ab)*ect"	landmark-walk
+byte	"(?m)^(?>a+)$"	attempt
+byte	"(?m)^a+$"	attempt
+byte	"(?m)^a[^\\n]*\\n"	attempt
+byte	"[0-9]*aa[bc]"	landmark-walk
+byte	"[0-9]+-[0-9]+"	landmark-walk
+byte	"[0-9]+ABC"	landmark-walk
+byte	"[0-9]+ABCD"	landmark-walk
+byte	"[0-9]+ABCDE"	landmark-walk
+byte	"[0-9]+ABCDEF"	landmark-walk
+byte	"[0-9]+ABCDEFG"	landmark-walk
+byte	"[0-9]+ABCDEFGH"	landmark-walk
+byte	"[0-9]+ABCDEFGHI"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJ"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJK"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJKL"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJKLM"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJKLMN"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJKLMNO"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJKLMNOP"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJKLMNOPQ"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJKLMNOPQR"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJKLMNOPQRS"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJKLMNOPQRST"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde"	landmark-walk
+byte	"[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef"	landmark-walk
+byte	"[^@ ]+@x"	landmark-walk
+byte	"[a-z]+(?<=a)@x"	landmark-walk
+byte	"[a-z]++@x"	landmark-walk
+byte	"[a-z]+@(?=x\\n)x$"	landmark-walk
+byte	"[a-z]+@x"	landmark-walk
+byte	"[a-z\u00c3\u00a9]+@x"	landmark-walk
+byte	"[ab]{2,}(?:\\B|)-"	landmark-walk
+byte	"\\B[a-z]+@x"	landmark-walk
+byte	"\\b(?:\\w+&~(?:if|else|while))\\b"	landmark-walk
+byte	"\\b[a-z]+@x\\b"	landmark-walk
+byte	"\\d*xyz(?=abcd)"	landmark-walk
+byte	"\\d+&~7\\d*"	landmark-walk
+byte	"\\w+&~(?:if|else|while)"	landmark-walk
+byte	"\\w+@a{1,3}[^a]"	landmark-walk
+byte	"a*ab"	landmark-walk
+byte	"a+&(?:aa)*"	landmark-walk
+byte	"a+&aa"	landmark-walk
+byte	"a++\\b\\x{e9}"	landmark-walk
+byte	"a++b"	landmark-walk
+byte	"a++c"	landmark-walk
+byte	"a+?&(?:aa)*"	landmark-walk
+byte	"a+?(?:)b"	landmark-walk
+byte	"a+?b"	landmark-walk
+byte	"a+?c"	landmark-walk
+byte	"a+\\b\\x{e9}"	landmark-walk
+byte	"a+b"	landmark-walk
+byte	"a+xyz"	landmark-walk
+utf8	"(*UCP)(?i)\\bstra\\w+e\\b"	char-step
+utf8	"(*UCP)(?m)\\bfoo$"	char-step
+utf8	"(*UCP)\\b\\w+@"	char-step
+utf8	"(*UCP)\\bfoo\\b"	char-step
+utf8	"(*UCP)\\bfoo\\b$"	char-step
+utf8	"(*UCP)\\bfoo\\b\\z"	char-step
+utf8	"(*UCP)\\bx"	char-step
+utf8	"(*UCP)x\\B"	char-step
+utf8	"(*UCP)x\\b"	char-step
+utf8	"(*UCP)x\\b\\w+@"	char-step
+utf8	"(*UCP)\u00c3\u00a9\\b"	char-step
+utf8	"(?:ab|cd)+@x"	landmark-walk
+utf8	"(?>[a-z]+)@x"	landmark-walk
+utf8	"(?i)[a-z]+@X"	landmark-walk
+utf8	"(?i)sel(?:ab)*ect"	landmark-walk
+utf8	"(?m)^a[^\\n]*\\n"	attempt
+utf8	"[0-9]+-[0-9]+"	landmark-walk
+utf8	"[0-9]+ABC"	landmark-walk
+utf8	"[0-9]+ABCD"	landmark-walk
+utf8	"[0-9]+ABCDE"	landmark-walk
+utf8	"[0-9]+ABCDEF"	landmark-walk
+utf8	"[0-9]+ABCDEFG"	landmark-walk
+utf8	"[0-9]+ABCDEFGH"	landmark-walk
+utf8	"[0-9]+ABCDEFGHI"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJ"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJK"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJKL"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJKLM"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJKLMN"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJKLMNO"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJKLMNOP"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJKLMNOPQ"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJKLMNOPQR"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJKLMNOPQRS"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJKLMNOPQRST"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde"	landmark-walk
+utf8	"[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef"	landmark-walk
+utf8	"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"	landmark-walk
+utf8	"[^@ ]+@x"	landmark-walk
+utf8	"[^@]+@x"	landmark-walk
+utf8	"[a-z]++@x"	landmark-walk
+utf8	"[a-z]+@(?:[a-z]+@)*[a-z]+ "	landmark-walk
+utf8	"[a-z]+@(?:[a-z]+@)*[a-z]+!"	landmark-walk
+utf8	"[a-z]+@(?=x\\n)x$"	landmark-walk
+utf8	"[a-z]+@...x"	landmark-walk
+utf8	"[a-z]+@x"	landmark-walk
+utf8	"[a-z\u00c3\u00a9]+@x"	landmark-walk
+utf8	"[ab]{2,}(?:\\B|)-"	landmark-walk
+utf8	"\\B[a-z]+@x"	landmark-walk
+utf8	"\\b(?:\\w+&~(?:if|else|while))\\b"	landmark-walk
+utf8	"\\b[a-z]+@x\\b"	landmark-walk
+utf8	"\\d+&~7\\d*"	landmark-walk
+utf8	"\\w+&~(?:if|else|while)"	landmark-walk
+utf8	"\\w+@a{1,3}[^a]"	landmark-walk

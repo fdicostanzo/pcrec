@@ -90,6 +90,7 @@ def one(ix):
     if us:
         best=max(((fa(c,((u+s)*40))/len((u+s)*40),(u+s)) for u in us[:12] for s in (b'',b' ',b'x',b'a',b'\n')),key=lambda x:x[0])[1]
         tx['dense']=(best*(16000//len(best)))
+        w=b'the quick '+best+b' of a row '; tx['words']=w*(16000//len(w))
         tx['mixed']=b''.join(rng.choice(us)+rng.choice([b' ',b'x ',b' foo ']) for _ in range(3000))[:16000]
         tx['sparse']=b''.join(prose[j*400:j*400+400]+b' '+best+b' ' for j in range(40))
         tx['far']=prose[:16000]+b' '+best
@@ -99,6 +100,7 @@ def one(ix):
         fn=f'{D}/{i}.t'; open(fn,'wb').write(s)
         v=[subprocess.run([x,fn,'0','all'],capture_output=True).stdout.split() for x in exe]
         res[n]=(int(v[0][0]),int(v[1][0]),int(v[0][1]),v[0][1]==v[1][1])
+    res['unit']=best.decode('latin1') if us else ''; res['first']={n:s[:60].decode('latin1') for n,s in tx.items()}
     return (k,a[k]['DFA_SCAN'],a[k]['DFA_PREFILTER'],a[k]['REQ_BYTE'],a[k]['REQ_RUN'],res)
 with ThreadPoolExecutor(3) as ex: R=list(ex.map(one,enumerate(mv)))
 json.dump(R,open(out,'w'))
@@ -107,6 +109,6 @@ for r in R:
     if len(r)==2: print('BUILD',r); continue
 for scan in sorted({r[1] for r in R if len(r)>2}):
     print('==',scan)
-    for t in('dense','mixed','sparse','far','absent'):
+    for t in('dense','words','mixed','sparse','far','absent'):
         x=sorted((r[5][t][1]/r[5][t][0],r[0],r[5][t][2],r[5][t][3]) for r in R if len(r)>2 and r[1]==scan and t in r[5])
         if x: print('  %-7s n=%d min %.2f med %.2f max %.2f >1.05: %d  bad:%d'%(t,len(x),x[0][0],x[len(x)//2][0],x[-1][0],sum(y[0]>1.05 for y in x),sum(not y[3] for y in x)), '%.2f %s %d matches'%(x[-1][0],x[-1][1],x[-1][2]))

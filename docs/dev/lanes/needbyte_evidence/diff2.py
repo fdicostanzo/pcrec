@@ -3,7 +3,7 @@ sys.argv=['x','b','n','a','b','o'];
 src=open('/var/tmp/pcrec-pcrec/scratch/needbyte/price.py').read().split("a={(r['enc']")[0].replace("base,new,A,B,out=sys.argv[1:6]","")
 exec(src)
 S='/var/tmp/pcrec-pcrec/scratch/needbyte'
-a={(r['enc'],r['p']):r for r in json.load(open(S+'/base.json'))}; b={(r['enc'],r['p']):r for r in json.load(open(S+'/fin.json'))}
+a={(r['enc'],r['p']):r for r in json.load(open(S+'/base119.json'))}; b={(r['enc'],r['p']):r for r in json.load(open(S+'/r2.json'))}
 mv=sorted(k for k in a if a[k]['h']!=b[k]['h'])
 DR='''#include <stdio.h>
 #include <string.h>
@@ -16,7 +16,7 @@ open(S+'/dd.c','w').write(DR)
 D=tempfile.mkdtemp(dir=S)
 def one(ix):
     i,k=ix; enc,ps=k; p=ps.encode('latin1'); u8=enc=='utf8'; rng=random.Random(1000+i); c0=f'{D}/{i}'
-    subprocess.run([S+'/pcrec.fin','-p','rx','--features','all','-e',enc,'-o',c0+'.c','--pattern',p],check=True,capture_output=True)
+    subprocess.run([S+'/pcrec.r2','-p','rx','--features','all','-e',enc,'-o',c0+'.c','--pattern',p],check=True,capture_output=True)
     subprocess.run(['nice','gcc','-O1','-w','-fsanitize=address,undefined','-DRX_U8=%d'%u8,f'-DART="{c0}.c"','-o',c0,S+'/dd.c'],check=True,capture_output=True)
     c,us=units(p,u8,rng)
     al=[ch.encode('utf8' if u8 else 'latin1') for ch in sorted(set(re.sub(r'\\.|[()\[\]{}?*+|^$.]','',p.decode('utf8' if u8 else 'latin1')))|set('a \nzX1'))]
