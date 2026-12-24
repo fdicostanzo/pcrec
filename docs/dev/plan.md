@@ -569,7 +569,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-12-15 manager (owner "negspan-design: let's start kit on spans. Write it up and I'll start kit to take it on"; generalisation agreed in discussion)
   status (2026-12-15): kit request R-54 filed (memfn/docs/requests.md); pcrec half not started
   next: pcrec half per D211 = the STAY set once per eligible state, the kit's per-state skip-or-step verdict via `mf_ask` (192 rule to the kit; `pick_skip_states` keeps eligibility, order, the 4 cap), RM-5 before the delegation; fail-fast census of run lengths per consumer (= [FLIP-LOSSES] C-E1)
-  refs: R-54, R-53 (composed, k=1); [FLIP-LOSSES] (E) first consumer; instances [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN]; lossread_report.md C4; D146/D157/D186/D210
+  refs: R-54, R-53 (composed, k=1); [FLIP-LOSSES] (E) first consumer; instances [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN]; lossread_report.md C4; D231 (the owner's `(?<=x)q[^;]*;`: 7 instructions a byte today); D146/D157/D186/D210
   ruling: owner 2026-12-15 `flip-recovery-bar` applies: a losing regime is discussed with the owner before the condition narrows
 - [SUBSET-WIDE] STATE:started — subset construction make_state grows n^1.7 on wide literal alternations
   filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")

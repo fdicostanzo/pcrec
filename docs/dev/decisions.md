@@ -10735,3 +10735,12 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Why.** Measured the same day: of the ten largest scratch folders (61 GB) 56 GB, 91 %, was 169 built copies of the source tree.
 - **To be measured, not ruled:** smaller copies that share unchanged build files.
 - **Beside it.** `scripts/scratchprune` (D226) stays as the net under it, unchanged.
+
+## D231 — `early-test-price`: the early test for a needed byte lands at its price (Frank, 2026-12-24, session 163)
+
+- **The question he answered.** "May the early check land at this price, including the doubling on that one rare shape?"
+- **His words.** > early-test-price: yes.
+- **RULING.** Yes, the code as it stands (review r348). K249's repair: the landmark walk tests whether a byte the match needs is still ahead, once the walk has spent about as much as the test costs.
+- **What he was told** (counted instructions against today): text with false starts and no needed byte, typically 10 to 50 times fewer, one case about 200; text full of matches 1.04, at worst 1.09; under 100 bytes at worst 1.57, about 60 instructions; one rare shape at worst 2.0 (2 of 402 generated patterns, none in the corpus), linear and on a cheap search. No answer moved in 28 million compared calls.
+- **Beside it, his OBSERVATION and not a ruling,** on `(?<=x)q[^;]*;`: > If xq were found, then search for ;  but that's the match, not just a predicate that's its possible
+  He is right, by a run (instructions a search, 16 KiB of `q`): once `xq` is found the first `;` ahead ends the match, and if there is none the whole search is over, since no later start can have one. Today the attempt steps to it byte by byte: 114,847 for a match, 7 a byte, where a jump to one byte costs about 0.1 a byte. The separate test is still needed where no attempt gets that far: with no `x` in the text 1,016,469 today, 20,142 with the test. Two parts for [CLASS-RUN-SKIP]: the jump over `[^;]*`, and "an attempt that ran to the end without the needed byte ends the search". No build go was asked or given (D212 addendum 1).
