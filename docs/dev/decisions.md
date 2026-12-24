@@ -10694,3 +10694,14 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING 2.** The scan memory is a parked row under [OPTLOOP], [SCAN-MEMORY]: wanted, not declined. K195, K201 and K202 stay open and point there.
 - **What he was told, and the note must hold to.** The general form: `^` is a one-character lookbehind like `\b` and `(?<!x)`, a row of the same table, and stops being a special case. The patterns that lose by it (some `(?m)^`) keep today's route by a general rule, not a list.
 - **Study.** docs/design/search_reread.md.
+
+## D229 — `worst-text`: patterns with `^` on only some branches move to the one-pass search by default, with an off switch (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** "May patterns with `^` on only some branches use the new search by default, with a switch to turn it off and today's search kept for patterns that jump to a fixed text?"
+- **His words.** > worst-text: yes do it.
+- **RULING.** On by default; a public per-pattern option keeps today's search; a pattern that today skips by a fixed text keeps today's search, by a general rule (D228).
+- **What he was told first.** The gains (typically 62 % less work on ordinary text, a square turned into a line) and the losses: the median pattern 1.27 times on its worst text, up to 3.0 in the corpus, 4.8 outside it; a match is read twice when long and costs a fixed amount more when short. These are instruction counts.
+- **The manager's reading:** D228 ruling 1 stands: he sees the design before a build. A timing that includes a CSV text comes before the landing.
+- **Asked for beside it.** He asked how a user would know to use the switch. The design answers it: the artifact names the search taken, and the tuning guide says when to try the switch.
+- **Follow-up, an idea and not ruled:** choose by running the pattern on the user's sample and measuring how much of it lies inside matches. Today's analysis counts bytes only.
+- **Evidence.** docs/dev/reviews/2026-12-23-r332-caretarch-rev2-arch.md. **Plan row:** [ENG-ABS-CARET].
