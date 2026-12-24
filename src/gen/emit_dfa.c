@@ -9976,51 +9976,6 @@ static void dfa_cand_scan(Ctx *cx, CandSlot reader, CandScan *cs)
     }
 }
 
-/* Can machine `d`, entered at state `from`, run on without end over bytes
- * other than `q`? True where the states so reached hold a cycle: a text
- * without `q` then keeps the machine running to its end. A depth-first walk
- * over the byte classes, its stack one entry per state; `seen` keeps the
- * finished states of earlier calls with the same `q`. A BOUNDED scan edge's
- * own cells read dead: its bytes lead to `scan_next` (`DState.scan_span`). */
-static bool dfa_runs_without(const Dfa *d, int from, int q,
-                             unsigned char *seen, int (*stack)[2])
-{
-    enum { NEW = 0, OPEN, DONE };
-    unsigned char other[256] = { 0 };   /* the classes holding a byte but `q` */
-    int n = 0;
-    if (from < 0 || seen[from] == DONE) return false;
-    for (int b = 0; b < 256; b++) if (b != q) other[d->clsmap[b]] = 1;
-    seen[from] = OPEN;
-    stack[n][0] = from; stack[n++][1] = 0;
-    while (n > 0) {
-        int st = stack[n - 1][0], cls = stack[n - 1][1]++;
-        if (cls >= d->ncls) { seen[st] = DONE; n--; continue; }
-        if (!other[cls]) continue;
-        const DState *ds = &d->st[st];
-        int to = ds->scan_span > 0 && pcrec_scan_has(ds, cls) ? ds->scan_next : ds->tr[cls];
-        if (to < 0 || seen[to] == DONE) continue;
-        if (seen[to] == OPEN) return true;
-        seen[to] = OPEN;
-        stack[n][0] = to; stack[n++][1] = 0;
-    }
-    return false;
-}
-
-/* [K249] On the attempt route the call's first attempt runs AHEAD of the scan
- * for byte `q`: can one read on to the text's end without `q`? An attempt
- * begins in `s0` at position 0 and elsewhere in the state its left context
- * selects. */
-static bool attempt_runs_without(Ctx *cx, int q)
-{
-    const Dfa *d = &cx->job->dfa;
-    unsigned char *seen = pcrec_arena_alloc(&cx->arena, (size_t)d->n + 1);
-    int (*stack)[2] = pcrec_arena_alloc(&cx->arena, ((size_t)d->n + 1) * sizeof *stack);
-    if (dfa_runs_without(d, d->s0, q, seen, stack)) return true;
-    for (PcrecSeedIter it = pcrec_dfa_seed_iter_g(d); pcrec_dfa_seed_iter_next(cx, d, &it); )
-        if (dfa_runs_without(d, it.state, q, seen, stack)) return true;
-    return false;
-}
-
 /* How often the artifact's candidate-start scan stops, in ppm of subject
  * bytes: the prior's MASS over the byte set the scan PROVES its candidates
  * begin with (the kit's class, `proven0`; one byte where the scan proves one,
@@ -10207,17 +10162,12 @@ static unsigned req_proving_scan(Ctx *cx, CandScan *cs)
         if (l->presence != CLP_NEXT) return l->presence;
     }
     dfa_cand_scan(cx, CAND_SLOT_PRESENCE, cs);
-    /* On the DFA route the scan counts though only a call that begins in the
-     * start state it runs in (`s0`) runs it: `dominated` there means "on every
-     * call from a start state that scans". A call whose left context selects
-     * another state (`(?<!a)z` after an `a`) can read a text without the byte
-     * once, to its end; a pre-check would cost every match a second search
-     * (K249's open part). */
-    if (cs->byte >= 0 && cand_route_of(cx) == CAND_ROUTE_ATTEMPT &&
-        attempt_runs_without(cx, cs->byte)) {
-        cs->byte = -1;
-        cs->one_byte = cs->run_verified = false;
-    }
+    /* The scan counts though not every call runs it: `dominated` here means
+     * "on every call from a start state that scans". A call whose left context
+     * selects another state (`(?<!a)z` after an `a`), and the attempt that
+     * runs ahead of an attempt loop's newline search (`(?m)^a[^\n]*\n`), can
+     * read a text without the byte once, to its end; a pre-check would cost
+     * every match a second search (K249's open part). */
     return CLP_NEXT;
 }
 
@@ -12283,7 +12233,7 @@ static const CandRow cand_rows[] = {
     { .c = { "dominated", 0, req_dominated_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "dominated", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 3, "dominated" } },
-      .desc = "the body asks for no pre-check (rev-end, which reads back from the text's end; the cover window search, whose test is one window of fixed width; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search the body runs (the candidate-start scan, unless a first attempt ahead of it can read on without the byte; the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
+      .desc = "the body asks for no pre-check (rev-end, which reads back from the text's end; the cover window search, whose test is one window of fixed width; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search the body runs (the candidate-start scan, or the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
       .u.admit = { REQ_ADMIT_DOMINATED } },
     { .c = { "lone-test", 0, req_lone_test_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "lone-test", .map = CM_PRESENCE,

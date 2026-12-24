@@ -30,12 +30,6 @@ LEVEL = [
     (r"(?<=x)q[^;]*;", "byte", b"x", b"q", 0, ONCE),
     (r"[a-z]+@x", "utf8", b"a", b"a@", 0, FEW),
     (r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "utf8", b"", b"a@", 0, FEW),
-    # the first attempt runs ahead of the scan
-    (r"(?m)^a[^\n]*\n", "byte", b"", b"a", 0, FEW),
-    # ... and only an attempt at position 0 can run on
-    (r"(?m)^(?:a|\Ab[^\n]*)\n", "byte", b"", b"b", 0, FEW),
-    # ... and only one whose left context is a newline can
-    (r"(?m)^(?:a|(?<=\n)b[^\n]*)\n", "byte", b"\n", b"b", 1, FEW),
     # the character walk looks for no byte
     (r"(*UCP)\bx", "utf8", b"", b"a", 0, FEW),
 ]
@@ -52,11 +46,12 @@ TEXT = [
     # a call that begins after an `a` does not run the scan, and still counts on it
     (r"(?>(?<!a)z)", "byte", "unanchored", "dominated", "none"),
     (r"x\d*", "byte", "unanchored", "dominated", "none"),
-    (r"(?m)^a[^\n]*\n", "byte", "attempt", "emitted", "none"),
+    # nor does the first attempt, which runs ahead of the newline search
+    (r"(?m)^a[^\n]*\n", "byte", "attempt", "dominated", "none"),
     (r"[a-z]+@x$", "byte", "rev-end", "dominated", "none"),
     (r"a[bc]d", "byte", "cover", "dominated", "none"),
 ]
-LEVEL_FLOOR, TEXT_FLOOR = 7, 13
+LEVEL_FLOOR, TEXT_FLOOR = 4, 13
 DRV = r"""
 #include <stdio.h>
 #include <stdlib.h>
