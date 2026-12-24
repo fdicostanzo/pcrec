@@ -3618,8 +3618,8 @@ and reads at most one byte of `s`.
   `CE B1 CE B2` reports `(1,1)` — because a truncated leading character has no
   path and a negative assertion succeeds where its body has none. No reported
   match begins before that position. The character-stepped scan
-  (`_DFA_SCAN "char-step"`, §6.3.4) reads the bytes left of the cut character
-  as stray bytes, not as that character: `\b\w*\b` under `-e utf8 --ucp` over
+  (`_DFA_SCAN "char-step"`, §6.3.4) reads what remains of the cut character
+  from the caller's position on as stray bytes, not as that character: `\b\w*\b` under `-e utf8 --ucp` over
   `c3 a9 61` from 1 reports `(2,3)`. Every other form reads the character
   whole when it looks back at it.
 - <a id="s9-2-p8"></a>[9.2¶8] **Neither arm ROUNDS a caller's `startpos > 0`.** A caller handed an answer
@@ -3737,7 +3737,7 @@ allowed exception to exact matching semantics).
 unconditionally and under every setting of the guard: an unanchored search's
 candidate match starts (one it steps to and one it jumps to alike), a failed
 attempt's retry, and a search's first attempt at offset 0 (§9.3). A reported match span never begins inside a character, on
-any subject. The guard axis governs only where a CALLER may point an entry.
+any subject, but where `\K` sets the start: it reports the place the path crossed it, as PCRE2 does (`a\K` over `61 a9` is `(1,1)`). The guard axis governs only where a CALLER may point an entry.
 
 - <a id="s9-5-p2"></a>[9.5¶2] **No empty match at a stray continuation byte.** libpcre2 under
   `PCRE2_MATCH_INVALID_UTF` treats the offset of a stray continuation byte as

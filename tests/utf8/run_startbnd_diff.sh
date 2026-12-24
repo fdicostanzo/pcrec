@@ -24,13 +24,8 @@
 #       against the reference answer rather than against the other arm.
 #
 #   §7  every act that MOVES a match start keeps it on a character start and at
-#       or after the caller's: one witness per row of the compiler's own tables,
-#       over every short text from every position, under the three guard
-#       settings (start_moves.py; K242 and K245 are what it was built on).
-#
-#   §7  every act that MOVES a match start keeps it on a character start and at
-#       or after the caller's: one witness per row of the compiler's own tables,
-#       over every short text from every position, under the three guard
+#       or after the caller's: one witness per row `--list-axes` lists and per row
+#       of a short hand list (the rows it does not list), over every short text from every position, under the three guard
 #       settings (start_moves.py; K242 and K245 are what it was built on).
 #
 # §1-§3 are the driver's job and its own header explains why the boundary

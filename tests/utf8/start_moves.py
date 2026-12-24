@@ -8,7 +8,9 @@ the caller's start; both were rows of a table no test asked from every
 position over ill-formed text. So the population here is the TABLE'S: each
 WITNESS names the row it is there for, the artifact's own stamp must say it
 took that row, and every row `--list-axes` lists on AXES must have a witness
-(a new row is red until it gets one). start_moves_driver.c compiles the three
+(a new listed row is red until it gets one). A row the axes do not list, as
+both of these were, is seen only if someone adds it to UNLISTED (r335 CS-1).
+start_moves_driver.c compiles the three
 startpos-guard settings of one pattern into one program and asks the rules in
 its header over every short text from every position.
 
