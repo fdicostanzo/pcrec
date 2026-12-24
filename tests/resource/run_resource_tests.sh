@@ -326,9 +326,12 @@ echo
 # shape compiles (VM, `size-cap-retry`, MEASURED). Under `--engine=dfa` the
 # DFA was the caller's demand and the cap still refuses (1,037,298 B,
 # MEASURED): the CAP still works, the WITNESS needs the engine named.
+# Row 2 carries `--size-cap=refuse`: `min-size` builds this shape under the cap
+# (937,168 B), and a compile refused for its size is run once more there
+# (docs/spec/tuning.md §5.5), so without the switch it compiles.
 size_moved=(
     '(?:[a-z][0-9]){1,13000}:1034779:--engine=dfa'
-    '(a|b){5,30000}:1335297:-fno-scan-edge -fno-prefilter-collapse -fprefilter --harness=no-start-pinned'
+    '(a|b){5,30000}:1335297:-fno-scan-edge -fno-prefilter-collapse -fprefilter --harness=no-start-pinned --size-cap=refuse'
 )
 # [K59RUNG] 2026-09-17 (lane btriage, triage of the dial+K59 train's own
 # merge battery, cf0962e3) — ROW 1 MOVED AGAIN, and ROW 2 IS GONE FROM THIS

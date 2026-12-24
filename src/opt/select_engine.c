@@ -1481,13 +1481,14 @@ static void prefilter_decision(Ctx *cx, EngineFit *fit, size_t why_pos)
 }
 
 /* Where the attribution walk's token came from, for the trace's `attrib`
- * record: one of the first three, or `ESEL_FROM_ROW + i` for the fired
+ * record: one of the first four, or `ESEL_FROM_ROW + i` for the fired
  * record's entry `i` (`Ctx.fit_seq`). */
-enum { ESEL_FROM_FORCED, ESEL_FROM_ADMIT, ESEL_FROM_NONE, ESEL_FROM_ROW };
+enum { ESEL_FROM_FORCED, ESEL_FROM_TUNE, ESEL_FROM_ADMIT, ESEL_FROM_NONE, ESEL_FROM_ROW };
 
 /* [DEC-FALLBACK] THE ATTRIBUTION WALK (docs/design/dec_fallback.md §1.7):
  * the `<PREFIX>_ENGINE_SEL` token read off the tables' cells. A named engine
- * is `forced`; else the admission row's cell (T2 rows 4-5); else the LATEST
+ * is `forced`; else, in a later run of a compile refused for its size
+ * (`Ctx.tune_returned`), `size-cap-retry`; else the admission row's cell (T2 rows 4-5); else the LATEST
  * fired ladder row whose cell for the final prefilter's survival
  * (`FIT_KEPT`/`FIT_OFF`) is not PASS, ROLE spelled by the latched
  * `dfa_was_engine`; else `selected`. Reads the fired record
@@ -1514,6 +1515,11 @@ static unsigned char fit_attrib_walk(const Ctx *cx, const EngineFit *fit, int *f
             *from = ESEL_FROM_ROW + i;
             return c;
         }
+    /* A run at another `--tune` position: the artifact exists because a size
+     * limit refused the one asked for, and no other stamp says so. The values this
+     * hides stay legible from `_ENGINE_WHY` and the prefilter stamps. */
+    *from = ESEL_FROM_TUNE;
+    if (cx->tune_returned) return ESEL_SIZE_CAP_RETRY;
     *from = ESEL_FROM_ADMIT;
     if (fit->pf_admit->esel != ESEL_PASS) return fit->pf_admit->esel;
     for (int i = cx->fit_nseq; i-- > 0; ) {
@@ -1668,6 +1674,7 @@ static void fit_trace_admit_attrib(Ctx *cx)
     (void)fit_attrib_walk(cx, fit, &src);
     const char *from = src >= ESEL_FROM_ROW    ? pcrec_fit_cells_row_name(cx->fit_seq[src - ESEL_FROM_ROW])
                      : src == ESEL_FROM_FORCED ? "forced"
+                     : src == ESEL_FROM_TUNE   ? "tune-return"
                      : src == ESEL_FROM_ADMIT  ? "admit"
                      :                           "none";
     PCREC_CAND_TRACE_RECF("attrib", "-", "attrib", "%s from=%s",

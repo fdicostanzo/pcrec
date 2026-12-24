@@ -73,6 +73,11 @@
 #                closes the refusal-set-move gate 2 violation; asserted live
 #                (compiles at all five positions, stamps distinguish which
 #                rung(s) fired, the verbose note fires exactly there).
+#   §7           K244 — NO POSITION DECIDES WHICH PATTERNS COMPILE: every
+#                position against `min-size` over patterns only `min-size`
+#                fits, shapes at the size limits and one corpus pattern in
+#                TUNE_EVERY (tune_refusals.py); and an allocation that fails
+#                in the second run reads as one (tune_return_nomem.c).
 #
 # =========================================================================
 # WHAT THIS FILE DOES NOT COVER, named rather than left to be discovered
@@ -133,7 +138,8 @@
 # between them.
 #
 # Usage: bash tests/codegen/run_tune_dial.sh
-# Env: PCREC (default <root>/build/pcrec), KEEP=1
+# Env: PCREC (default <root>/build/pcrec), KEEP=1, PROCS (§7's workers),
+#      TUNE_EVERY (§7: one corpus pattern in this many, default 20; 1 = all)
 
 set -u
 
@@ -144,6 +150,8 @@ PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 KEEP="${KEEP:-0}"
 SPEC="$ROOT_DIR/docs/spec/tuning.md"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run / gen_cc / gen_run
+. "$ROOT_DIR/tests/lib/unit_cc.sh"       # unit_build (§7's C driver)
+. "$ROOT_DIR/tests/lib/procs_default.sh" # PROCS_DEFAULT (§7's workers)
 
 WORKDIR="$(mktemp -d)"
 cleanup() {
@@ -771,6 +779,32 @@ done
 
 if [ "$k59_bad_compile" -eq 0 ] && [ "$k59_bad_stamp" -eq 0 ] && [ "$k59_bad_note" -eq 0 ]; then
     ok "§6: K59 is FIXED and verified live — '$K59_PATTERN' compiles at all five positions; ESEL/DFA_MATCH/DFA_TABLE distinguish which rung(s) fired at each; the verbose note fires exactly where a rung ran and nowhere else"
+fi
+
+# ---------------------------------------------------------------------------
+# §7 — K244: the refusal set does not follow the position (tuning.md §5.5¶2).
+# ---------------------------------------------------------------------------
+echo "== §7 — no position decides which patterns compile =="
+
+"$TIMEOUT_BIN" 1800 python3 "$SCRIPT_DIR/tune_refusals.py" "$PCREC" --every "${TUNE_EVERY:-20}" \
+    --jobs "${PROCS:-$PROCS_DEFAULT}" > "$WORKDIR/refusals.txt" 2>&1
+refusals_rc=$?
+cat "$WORKDIR/refusals.txt"
+pass=$((pass + $(grep -c '^PASS: ' "$WORKDIR/refusals.txt")))
+refusals_bad=$(grep -c '^FAIL: ' "$WORKDIR/refusals.txt")
+fail=$((fail + refusals_bad))
+# a run that ended early printed no summary line, whatever it had passed
+if ! grep -q '^tune-refusals: ' "$WORKDIR/refusals.txt" ||
+   { [ "$refusals_rc" -ne 0 ] && [ "$refusals_bad" -eq 0 ]; }; then
+    bad "§7: tune_refusals.py did not finish (rc $refusals_rc)"
+fi
+
+if ! unit_build "$WORKDIR/nomem" "$SCRIPT_DIR/tune_return_nomem.c" -Wl,--wrap=malloc,--wrap=calloc; then
+    bad "§7: tune_return_nomem.c does not build"
+elif "$WORKDIR/nomem" > "$WORKDIR/nomem.txt" 2>/dev/null; then
+    ok "§7: an allocation that fails in a later run is reported as out of memory ($(cat "$WORKDIR/nomem.txt"))"
+else
+    bad "§7: an allocation that fails in a later run: $(tr '\n' ' ' < "$WORKDIR/nomem.txt")"
 fi
 
 # ---------------------------------------------------------------------------
