@@ -10664,6 +10664,12 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **The manager's additions.** A day's holding area with an undo before anything is really deleted; files a committed document cites stay.
 - **Home.** docs/dev/cleanup/scratchprune.md (written by the lane); plan row [TMP-PRUNE-AGE] is absorbed when it lands.
 
+### D226 addendum 1 — `first-cleanup`: the first run is approved, both lists (Frank, 2026-12-23, session 163)
+
+- **The question he answered.** "May I mark `/var/tmp/pcrec-pcrec` as the area the tool may clean, move everything on both lists into the holding area, and have it permanently deleted once it has been held for 24 hours?"
+- **His words.** > first-cleanup: yes to both
+- **RULING.** The lists of 2026-12-23 22:51 (90 folders of finished work, 144.6 GB; 307 entries unchanged for 3 days, 10.6 GB). They are made again before the run, and an entry he has not seen is shown to him before it moves. Later runs follow the rules without asking (D226).
+
 ## D227 — `wide-class-form`: `\p{L}` is matched by the character-stepped form; the byte DFA for it only at the fastest dial setting (Frank, 2026-12-23, session 163)
 
 - **His words.** > I pre approve a slowdown for \p{L}. If it is slower, then have it only use the dfa form at the fastest speed dial setting
