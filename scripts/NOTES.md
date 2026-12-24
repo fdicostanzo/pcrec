@@ -62,8 +62,10 @@ file is the index and the standing rules.
   clean; quiet `--quiet-min` 120; no cwd inside — unreadable evidence = exit
   2; not `.mac-suite.lock` owner; not in `worktrees/.wtprune.keep` nor
   containing another worktree; not named by a pending or running box-queue job,
-  2026-12-22: job 230 lost its pruned tree while it waited); plain
-  `git worktree remove` without --force.
+  2026-12-22: job 230 lost its pruned tree while it waited). It goes by a
+  written list through `saferemove.py` (D226), never git's own removal, and
+  not at all with a submodule, another repository's worktree or a repository
+  no test made in it.
   Dirty/unmerged/nested: `--apply --force NAME..` (named only; relaxes only
   gates 1/3/4, saves diff to `worktrees/.wtprune.force/`; a failed removal is
   left on disk, never `rm -rf`). `--delete-branches` = `git branch -d`.

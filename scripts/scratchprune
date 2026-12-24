@@ -543,7 +543,7 @@ def lists(rfd):
 def each_unit(rfd, held, back=False):
     """(name in held/, unit path, the list's entries of that unit, None) for what a run still holds (`back`: and for what its
     lists name and it does not hold), and (list or name, None, [], why) for what cannot be read: the others go on."""
-    have = set(os.listdir(held))
+    have = set(os.listdir(held)) if held else set()    # no held/: killed before the first act or after the last
     for l in lists(rfd):
         mine = {h for h in have if h.startswith(l[:-8] + '.')}
         have -= mine
@@ -592,8 +592,8 @@ def purge(root, run, rfd, now=False):
     n = stay = 0
     audit(root, 'purge', run)
     try:
-        held = R.descend(rfd, ['held']) if R.there(rfd, 'held') else None    # none: killed before its first act
-        for name, unit, entries, why in each_unit(rfd, held) if held else ():
+        held = R.descend(rfd, ['held']) if R.there(rfd, 'held') else None
+        for name, unit, entries, why in each_unit(rfd, held):
             left = []
             try:
                 if why:
@@ -646,11 +646,11 @@ def undo(root, run, rfd):
     note()    # from here on no purge takes the run unasked
     try:
         held = R.descend(rfd, ['held']) if R.there(rfd, 'held') else None
-        for name, unit, entries, why in each_unit(rfd, held, back=True) if held else ():
+        for name, unit, entries, why in each_unit(rfd, held, back=True):
             try:
                 if why:
                     raise Refused(why)
-                if R.there(held, name):
+                if held and R.there(held, name):
                     gone = R.compare(held, name, unit, entries)[0]
                     dst = R.descend(root.fd, unit.split('/')[:-1])
                     try:

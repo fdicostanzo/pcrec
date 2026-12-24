@@ -4205,6 +4205,11 @@ already builds (the delegation would then need ordering); or the .test
 population grows enough that `make testscripts` deserves a suite-style
 summary line.
 
+### D48 addendum 1 — the remover's tests run in `make test` too (manager, 2026-12-23, review r320)
+
+- **RULING.** `scripts/tests/scratchprune.test`, `tmpdir.sh.test` and `wtprune.test` are a section of `make test` (`test-remover`), and of `make testscripts` as before. D48 stands for every other script.
+- **Why.** D48 keeps a script's test out of the suite because an unchanged script needs no second test. These scripts delete files (D226), and no other run would notice a break: an edit to `scripts/saferemove.py` landed unseen as long as only `make testscripts` ran the test, by hand.
+
 ## D47 ADDENDUM — F-1 ruled: K does NOT vary per-quantifier in v1; the clamp is DEFERRED to its own row (Frank, 2026-08-16, twenty-seventh session, on the R25 panel)
 
 The counter-K design note proposed a downward-only per-quantifier clamp

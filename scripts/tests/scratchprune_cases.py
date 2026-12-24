@@ -990,6 +990,13 @@ def undo_incomplete(b):
     eq([os.path.basename(p) for p in b.held()], ['0001.0'])
     eq(b.run('--undo', b.runname()), 1, b.out)
     assert "MISSING 'scratch/zqa'" in b.out, b.out
+    b.run('--purge', b.runname(), '--now')
+    # a purge killed when all was deleted and only its lists were left
+    b.run('--apply')
+    assert killed(b, ['--purge'], 'unlink', 1, 25 * H)
+    eq(b.held(), [])
+    eq(b.run('--undo', b.runname()), 1, b.out)
+    assert '2 entries are missing' in b.out, b.out
 
 
 @case
@@ -1625,6 +1632,7 @@ FAULTS = [
     (SP, "                for p, why in R.compare(held, name, unit, entries)[1][:1]:", "                for p, why in ():", 'changed_in_hold'),
     (SP, " and (now or 'missing ' not in marks(rfd)):", ":", 'undo_incomplete'),
     (SP, "                elif 'back %s\\n' % ascii(unit) in marks(rfd):", "                elif False:", 'undo_taken'),
+    (SP, "in each_unit(rfd, held, back=True):", "in each_unit(rfd, held, back=True) if held else ():", 'undo_incomplete'),
     (SP, "    return bad + lost\n", "    return bad\n", 'undo_incomplete'),
     (SP, "            yield l, None, [], x or type(x).__name__\n            continue", "            raise", 'one_list_lost'),
     (SP, "        yield h, None, [], 'it is on no list'", "        pass", 'one_list_lost'),
@@ -1721,13 +1729,13 @@ def one(name):
 
 
 def main(args):
-    if args[:1] == ['--fault']:
+    if args[:1] in (['--fault'], ['--fault-after-green']):    # the second: the full run has just seen its case green
         f = FAULTS[int(args[1])]
         t = open(SCRIPTS + '/' + f[0]).read()
         if t.count(f[1]) != 1:
             print('the fault does not apply: %r occurs %d times' % (f[1], t.count(f[1])))
             return 2
-        r = one(f[3])
+        r = one(f[3]) if args[0] == '--fault' else None
         if r:
             print('its case %s is red without the fault: %s' % (f[3], r.splitlines()[0][:150]))
             return 2
@@ -1735,7 +1743,7 @@ def main(args):
         r = one(f[3])
         print((r or 'NOT CAUGHT').splitlines()[0][:150])
         return 0 if r else 1
-    names, bad = args or list(CASES), 0
+    names, bad, red = args or list(CASES), 0, set()
 
     def child(*a):
         p = subprocess.run([sys.executable, '-I', __file__, *a], capture_output=True, text=True, timeout=120)
@@ -1747,11 +1755,13 @@ def main(args):
     with ThreadPoolExecutor(3) as ex:
         for n, (rc, out) in zip(names, ex.map(child, names)):
             print(out.strip() if rc in (0, 1) and out.strip() else 'FAIL: %s: rc=%d %s' % (n, rc, out))
-            bad += rc != 0
+            if rc:
+                bad += 1
+                red.add(n)
         print('scratchprune.test: %d cases, %d failed' % (len(names), bad))
         if not args:
             miss = 0
-            for i, (rc, out) in enumerate(ex.map(lambda i: child('--fault', str(i)), range(len(FAULTS)))):
+            for i, (rc, out) in enumerate(ex.map(lambda i: child('--fault' if FAULTS[i][3] in red else '--fault-after-green', str(i)), range(len(FAULTS)))):
                 miss += rc != 0
                 f = FAULTS[i]
                 print('%s: fault %d (%s, %s: %s): %s' % ('PASS' if rc == 0 else 'FAIL', i, f[0], f[3], f[1].strip().splitlines()[0][:60], out.strip()[:200]))
