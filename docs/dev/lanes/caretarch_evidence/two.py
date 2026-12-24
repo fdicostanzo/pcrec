@@ -50,10 +50,12 @@ def one(a):
     os.mkdir(d + "/o")
     o = emit(OLD, p, d + "/o/rx.c")
     if o is None: return ("refused before",)
-    if '"attempt"' not in o: return ("not the attempt scan",)
+    split = '#define RX_COMPOUND "split"' in o   # --class split: the compound of [MATCH-SPLIT], whose parts take the attempt scan
+    if split != (CLS == "split") or not split and '"attempt"' not in o: return ("not the attempt scan",)
     m = re.search(r"const size_t start_max = (\w+)", o)
     cls = "some" if m and m[1] == "subject_length" else "one"
     if cls == "some" and re.search(r'RX_DFA_PREFILTER "memchr"', o): cls = "line"
+    if split: cls = "split"
     n = emit(NEW, p, d + "/rx.c")
     if n is None: return ("REFUSED", cls, tag, st(o), p)
     if st(n).split("/")[1] == "attempt": return ("stays", cls, tag, st(o), p)

@@ -1,0 +1,31 @@
+C-1      5  pcrec_bot_node\(                               src/core/internal.h src/ir/nfa.c src/opt/select_engine.c 
+C-2      4  pcrec_nfa_has_bot\(                            src/core/compile.c src/core/internal.h src/ir/nfa.c 
+C-3      3  pcrec_start_anchor_of\(                        src/core/internal.h src/ir/nfa.c src/opt/select_engine.c 
+C-4      5  bot_outside_looks\(                            src/opt/select_engine.c 
+C-5      5  ctx_rows\[                                     src/ir/dfa.c 
+C-6      9  left_abs                                       src/ir/dfa.c 
+C-7      6  ctxfn_reads_absent_prev\(                      src/core/internal.h src/ir/dfa.c src/opt/possessify.c 
+C-8     10  pcrec_dfa_interior_dead\(                      src/core/internal.h src/facts/startanch.c src/gen/emit_dfa.c src/ir/dfa.c 
+C-9      3  dfa_gstart_dead\(                              src/facts/startanch.c src/gen/emit_dfa.c 
+C-10    62  CAND_ROUTE_ATTEMPT                             src/core/compound.c src/core/internal.h src/gen/emit_dfa.c 
+C-11     2  emit_attempt\(                                 src/gen/emit_dfa.c 
+C-12     6  pred-memchr                                    src/gen/emit_dfa.c 
+C-13     6  mline_find_of                                  src/gen/emit_dfa.c src/gen/NOTES.md 
+C-14     1  DELEG_SITE\(MLINE                              src/gen/memfn_sites.def 
+C-15     2  cand_bound_bot_applies                         src/gen/emit_dfa.c 
+C-16    15  unanch_start\(                                 src/gen/emit_dfa.c 
+C-17     4  dfa_s0_cell\(                                  src/gen/emit_dfa.c 
+C-18     2  dfa_s0_reentered\(                             src/gen/emit_dfa.c 
+C-19     2  pick_skip_states\(                             src/gen/emit_dfa.c 
+C-20     3  a1_attempt_all|"all"                           src/core/compound.c 
+C-21     7  PCREC_PB_ONE_ATTEMPT                           src/core/compound.c src/core/internal.h 
+C-22    10  ix_start_anchor|attempt-look                   src/opt/select_engine.c 
+C-23     2  start_pinned_assert_routing\(                  src/gen/emit_dfa.c 
+C-24     2  cc_entry                                       src/gen/known.c 
+C-25     7  pcrec_fact_start_anchor\(                      src/facts/facts.c src/facts/facts.h src/gen/emit_dfa.c src/gen/emit_vm.c 
+C-26     2  build_anchored_dfa\(                           src/core/compile.c 
+C-27     6  pcrec_emit_one_attempt\(                       src/core/internal.h src/gen/emit_dfa.c src/gen/emit_vm.c 
+C-28     1  dir_rev_bound_accept\(                         src/gen/emit_dfa.c 
+C-29    21  PCREC_MAX_CTX_(SETS|ATOMS)                     src/core/internal.h src/core/limits.def src/ir/CLAUDE.md src/ir/dfa.c src/ir/NOTES.md 
+C-30    32  "attempt"|attempt-start|search-filter          docs/spec/facts_listing.md docs/spec/limits.md docs/spec/match_api.md docs/spec/tuning.md 
+C-31    13  CTX_PIN_START                                  src/core/internal.h src/facts/endwin.c src/facts/startanch.c src/facts/widths.c src/opt/callout.c src/opt/derive.c src/opt/possessify.c src/opt/span.c src/parse/definitions.c 
