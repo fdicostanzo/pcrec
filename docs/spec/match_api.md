@@ -2102,6 +2102,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 | `"declined-nullable"` | `auto`, a retry offered the count-collapsed prefilter and it was declined because the collapsed language is nullable; no prefilter survives, and the artifact is the one this compile produced without that retry (`tuning.md` §2.17) |
 | `"size-cap-retry"` | an emitted-SIZE cap or the VM-node limit (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`); on a VM artifact whose `RX_ENGINE_WHY` reads `"dfa over the emitted-size cap: …"`, the DFA itself was declined (`limits.md` §8.4 rung 4b): that artifact reads `RX_ENGINE "vm"`, `RX_VM_PREFILTER "none"` and carries NO `RX_VM_PREFILTER_WHY` (no prefilter was built and then dropped; the declined VM ships without one), so a consumer keys that rung on `RX_ENGINE_WHY`, never on `RX_VM_PREFILTER_WHY` |
 
+- <a id="s6-3-3-p3a"></a>[6.3.3¶3a] **A pattern with an `&`** (module `bool-ops`, `pattern_language.md` §7.13) has no VM form, so it never falls back: its artifact stamps `<PREFIX>_ENGINE "dfa"` and no `_ENGINE_WHY`, and `_ENGINE_SEL` is `"selected"`, `"forced"` (`--engine=dfa`) or `"size-cap-retry"`. Where another pattern's compile would move to the VM, this one is refused (`limits.md` §3.3.3¶3).
 - <a id="s6-3-3-p4"></a>[6.3.3¶4] **The last five are all "fell back"**, which `_ENGINE_WHY` cannot express (one exception: a `"size-cap-retry"` VM artifact whose DFA was declined, `limits.md` §8.4 rung 4b, carries `"dfa over the emitted-size cap: …"` in `_ENGINE_WHY`):
   the four overflow values share one prose string (`"dfa overflowed: …"`) and
   differ in what survived; `"size-cap-retry"` differs in which CAP fell back.
@@ -3497,7 +3498,10 @@ language refuses the compile through `pcrec_error`.
 `pcrec --list-syntax`'s `module` column, the frozen named set `"std1"` (D37) and
 `"all"` (`"all,bool-ops"`; `cli.md` §1.17). An unknown
 name is refused by name, through `pcrec_error`, with the wording the CLI's
-`--features: <text>` line quotes minus that prefix.
+`--features: <text>` line quotes minus that prefix. Module `bool-ops` is enabled
+only by its own name (`pattern_language.md` §7.13); a pattern with one of its
+operators is refused under `engine = PCREC_ENGINE_VM` and under
+`PCREC_FORCE_PREFILTER`.
 
 - <a id="s8-2-p9"></a>[8.2¶9] **`NULL` means "make no request"** and is NOT the CLI's bare-invocation
   default: a caller that never sets the field gets the ungated compile with no

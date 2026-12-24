@@ -66,7 +66,7 @@ ledger() { # ledger MARK SUMMARY-FILE LOGDIR: append under `## Runs`, commit the
     git -C "$ROOT" commit -q -m "ledger: full suite $([ "$mark" = RED ] && echo red || echo green)" -- docs/dev/full_suite_ledger.md >/dev/null 2>&1 || true
 }
 simulated() { [ -e "$1/SIMULATED" ] || case $1 in *full_suite_sim*) return 0 ;; *) return 1 ;; esac; }
-q_running() { local q; q=${QUEUEMON_Q:-$(bash "$ms/boxqueue" path 2>/dev/null)}; ls "$q/running" 2>/dev/null | sort | tr '\n' ',' ; }
+q_running() { local q; q=${QUEUEMON_Q:-$(bash "$ms/boxqueue" path 2>/dev/null)}; ls "$q/running" 2>/dev/null | LC_ALL=C sort | tr '\n' ',' ; }
 
 handle() { # handle LINE (queuewatch's line, `queuewatch: ` stripped): the first-match table
     local l=$1 ld rc st sum key

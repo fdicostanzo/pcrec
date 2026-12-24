@@ -278,7 +278,10 @@ plant_spec() {
         *) echo "src/ir/dfa.c@@$from@@$(printf '%s' "$from" | sed -E 's/, +[A-Z0-9_ |]+,$/, 0,/')" ;;
     esac
 }
-tracked_files() { (cd "$ROOT" && git ls-files -z); }
+# the one lister (K225: `git ls-files` lists nothing in a tree with no .git); floor 100:
+# the plant pass's self-test copies hold about 300 files
+. "$ROOT/tests/lib/list_files.sh"
+tracked_files() { list_files "$ROOT" 100 . | tr '\n' '\0'; }
 if [ "${1:-}" = "--plant-check" ]; then
     case "${2:-check}" in check|dump) ;; *) echo "--plant-check [check|dump]" >&2; exit 2 ;; esac
     args=()

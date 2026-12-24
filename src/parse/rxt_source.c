@@ -518,7 +518,7 @@ static int var_line_ok(RxtP *p, size_t line, const char *tok, int has_value)
  * matched byte for byte, so `Log` and `log` must never both be spellable:
  * on a case-insensitive filesystem they would name one file. Narrower than
  * `defname_ok` on purpose (no uppercase, no `.`). [FINDINGS] B2: the rule's
- * one home is `pcrec_ks_name_ok` (src/core/ksrc.c, [KNOW-SRC]), which the
+ * one home is `pcrec_ks_name_ok` (shared/ks_name.h, [KNOW-SRC]), which the
  * resolver and the CLI's `--analysis` ask too. */
 /* Refuses a malformed analysis name on `line`, naming WHICH rule failed —
  * an uppercase letter gets the lowercase rule by name, since that is the
@@ -1480,14 +1480,15 @@ static int refuse_wave(RxtP *p, size_t line, const RxtSchemaRow *row,
                     PCREC_RXT_WAVE_BUILT);
 }
 
-/* Formats "'<token>' is not a %s directive" for a kind with no schema row in
+/* Formats "'<token>' is not a(n) %s directive" for a kind with no schema row in
  * `scope` -- RXTD_UNKNOWN_TOKEN. */
 static int unknown_token(RxtP *p, size_t line, const char *l,
                          RxtSchemaScope scope)
 {
     size_t n = tok_len(l);
-    return rxt_fail(p, RXTD_UNKNOWN_TOKEN, line, "'%.*s' is not a %s directive",
-                    (int)n, l, pcrec_rxt_scope_context(scope));
+    const char *ctx = pcrec_rxt_scope_context(scope);
+    return rxt_fail(p, RXTD_UNKNOWN_TOKEN, line, "'%.*s' is not %s %s directive",
+                    (int)n, l, strchr("aeiou", ctx[0]) ? "an" : "a", ctx);
 }
 
 /* CARDINALITY, ENFORCED GENERICALLY FROM THE COLUMN. Six settings kinds
