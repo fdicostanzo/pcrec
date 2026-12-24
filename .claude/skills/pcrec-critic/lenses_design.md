@@ -121,6 +121,8 @@ Machines:
 - **FIX-17** A revision that SPLITS or moves a function: grep the tests/mech SAB_BEFORE anchors on the split lines and name every moved row in the unit's gate.
 - **FIX-18** A ruling that MOVES a piece between units gets its "what moves" sweep from ONE lens.
 - **FIX-19** A computation moved to an EARLIER row of a first-match table now runs on inputs the skipped rows used to stop: what was the later position protecting, for answers and for cost?
+- **FIX-20** A fix that switches a rule OFF at some setting is run on every client of that rule at that setting (r337 G9: a compound that lived on it turned quadratic).
+- **FIX-21** A design that moves patterns to ANOTHER search form lists each quick test the old form has and the new one drops, and measures a text that needs it; "largest loss" over our own list is a fact about the list (r336 F1, F2).
 
 ## readiness
 
@@ -134,6 +136,8 @@ Machines:
 - **READY-8** A design that predates a ride-along register row naming it as its event: run the register question (REG-1) on the re-check.
 - **READY-9** Sabotage rows the subject cites are this lens's to check; other lenses report only a false premise sentence. The per-FUNCTION anchor map (`scripts/anchor_map.py`, row -> enclosing function) is a standard kit item.
 - **READY-10** A timing or verdict table for a NEW unit is named in one lens's brief as its own sub-part.
+- **READY-11** A frozen verdict table is first run on the figures already known: a table they decide is not a test (r336 F4).
+- **READY-12** A section addressed to the OWNER is read sentence by sentence against the RAW evidence, not its summary, and each question shows its price beside its gain (r337 G1 to G4).
 
 ## mode closure
 
