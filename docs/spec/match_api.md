@@ -3086,8 +3086,9 @@ comma-separated modules. Every enabled module's name is listed, whether or not
 the pattern uses it; under `--features all` that is every module `all` holds,
 which leaves out `bool-ops` and the embedded-code modules (`cli.md` §1.17¶3). `PCREC_*`-named but per-artifact, in the `.c`.
 
-<a id="s6-3-11-p2"></a>[6.3.11¶2] **`<PREFIX>_TUNE`** — the `--tune` position, a closed five-token string
-(`tuning.md` §5.3). At the default `"balanced"` nothing else differs from a
+<a id="s6-3-11-p2"></a>[6.3.11¶2] **`<PREFIX>_TUNE`** — the `--tune` position the artifact was built at, a
+closed five-token string (`tuning.md` §5.3): the one asked for, or `"min-size"`
+where only that fits the size limits (`tuning.md` §5.5¶2). At the default `"balanced"` nothing else differs from a
 build with no `--tune` flag; at no position does an answer move
 (`tuning.md` §5.5).
 
@@ -3324,7 +3325,7 @@ larger.
   returns success with a degraded artifact: an allocation failure on a
   non-final internal attempt (the size-term ladder, an `--engine=auto` DFA
   overflow retry, a size-cap retry rung, the extra attempt a refusal makes to
-  learn its advice) is reported as `-1` with a message that says "out of memory",
+  learn its advice, the second run at `--tune=min-size`, `tuning.md` §5.5¶2) is reported as `-1` with a message that says "out of memory",
   never absorbed by a later attempt and never told as a size refusal (K60,
   D109); an internal error in such an attempt is reported the same way, in its
   own words (one gap: an allocation that fails inside the search-code kit reads

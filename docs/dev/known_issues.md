@@ -157,11 +157,14 @@ CLASS: a reverse walk that steps a whole CHARACTER back tests its bound before t
 
 **Fixed (lane charstart).** The stepped reverse walk reads the character that holds `search_from` as the forward walk read it, one stray byte at a time (`isl_back_floor`, src/gen/emit_dfa.c); written only under the flag, whose artifacts alone can start inside a character. The bug also LOST matches (`\b`, `--ucp`, from 1 over `c3 a9 7a`: nothing, where (2,2) is right). Siblings: none; every other reverse walk steps one byte and tests its bound at each. Check and survey: K242's. Sabotages S5295, S5296.
 
-## K244 — OPEN (found by lane wclassdesign, 2026-12-23; repeated by main; no plan row: a bug, D203) — the `--tune` position changes which patterns compile
+## K244 — FIXED 2026-12-24 (lane sizereturn; found by lane wclassdesign, 2026-12-23; repeated by main; no plan row: a bug, D203) — the `--tune` position changes which patterns compile
 
 REPRO: `-e utf8 --features=all`, `(?:\p{L}{1,50} ){3}`: compiles at `--tune=min-size` (521 KB of C); refused at the other four ("pattern too large", about 1,088 KB against the 1,000,000 limit). The lane's run found 52 such cells in 6,120 compiles, 51 of them with a flag beside the dial. docs/spec/tuning.md section 5.5 paragraph 1 says no position may move the refusal set.
 CLASS: K59's (fixed 2026-09-17 by one more rung of the retry ladder): a position's cell makes the artifact smaller, and no retry tries that cell before the compile is refused. A rung per cell is the wrong grain; ask it of every cell of the dial's table.
 **Fix shape (class level):** a compile about to be refused for size is tried once more with the smallest position's cells, for every cell at once. docs/design/wide_class_design.md section 8 proposes such a return for its own form; the general one is to be weighed first. `make test-axes` did not see it: its corpus holds no such pattern (say so when the check is widened).
+
+**Fixed (lane sizereturn).** A compile refused for its size at any position but `min-size` is run once more, whole, with only the position replaced (`compile_fitted`, src/core/compile.c; docs/spec/tuning.md §5.5¶2). What ships is `min-size`'s own artifact, stamped so, with one stderr line; if both runs refuse, the first refusal stands. No option, no abi step. Not under `--size-cap=refuse`, which asks for the refusal: there the positions still differ (20 of the 101 uneven rows), and the spec says so. Not for a DFA or NFA limit: no dial cell is read before the machines are built.
+Measured: 1,499 rows of stepped shapes and growth cells (pattern times flag set) over five positions, 101 uneven before, 0 now outside that switch; 6,459 corpus patterns in both encodings at five positions, 0 bytes moved. Check: tests/codegen/run_tune_dial.sh §7 (`TUNE_EVERY=1` for the whole corpus). Answers: tests/size/tune_return.rxt. Sabotage S5320 to S5325.
 
 ## K243 — FIXED 2026-12-23 (lane compmatch; found by review r329 F1, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER: `<prefix>_match` on some split artifacts reports a match that starts further on
 

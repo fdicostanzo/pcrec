@@ -1387,7 +1387,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 <a id="s5-3"></a>
 ### 5.3 The stamp
 
-<a id="s5-3-p1"></a>[5.3¶1] `<PREFIX>_TUNE`, a closed five-token string — the alias, never the number — on every artifact of both engines, in the shared prologue, including at `balanced`:
+<a id="s5-3-p1"></a>[5.3¶1] `<PREFIX>_TUNE`, the position the artifact was built at (the one asked for, except after §5.5¶2's second run), a closed five-token string — the alias, never the number — on every artifact of both engines, in the shared prologue, including at `balanced`:
 
 ```c
 #define RX_TUNE "balanced"
@@ -1468,4 +1468,13 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 <a id="s5-5"></a>
 ### 5.5 Acceptance
 
-<a id="s5-5-p1"></a>[5.5¶1] The dial's acceptance is answer identity across all five positions over the whole corpus: `make test-axes` sweeps the dial as one more axis, and no position may move the refusal set in either direction. `tests/codegen/run_tune_dial.sh` checks that every position stamps its own token under both spellings, that `balanced` is byte-identical to no flag, and that each moving cell's mechanism state, recovered from the emitted text, is the cell §5.4 states. The check IDs and sabotage rows are `docs/design/opt_dial_design.md` §6 and §8.
+<a id="s5-5-p1"></a>[5.5¶1] The dial's acceptance is answer identity across all five positions over the whole corpus: `make test-axes` sweeps the dial as one more axis, and no position may move the refusal set in either direction (¶2). `tests/codegen/run_tune_dial.sh` checks that every position stamps its own token under both spellings, that `balanced` is byte-identical to no flag, and that each moving cell's mechanism state, recovered from the emitted text, is the cell §5.4 states. The check IDs and sabotage rows are `docs/design/opt_dial_design.md` §6 and §8.
+
+<a id="s5-5-p2"></a>[5.5¶2] **A position chooses among artifacts; it does not decide which patterns compile.** A compile that is about to be refused for its size (`limits.md` §8.1: either emitted-size limit, the VM-node limit, the replication product, the save slots) at any position but `min-size` is run once more, whole, with only the position replaced by `min-size`. If that fits it ships, byte for byte the artifact `--tune=min-size` builds from the same request, so `<PREFIX>_TUNE` reads `"min-size"`, the position it was built at; and one stderr line names both positions. If it is refused too, the refusal is the first run's, for the position that was asked for.
+
+<a id="s5-5-p3"></a>[5.5¶3] What the second run does not do:
+
+- <a id="s5-5-p3a"></a>[5.5¶3a] It changes no option but the position. An explicit flag, `--unroll=`, `--engine=`, `--vm-entry-shape=` or a raised limit is the caller's and holds in both runs, as it holds beside `--tune=min-size`; a pattern that only such a choice makes too large is refused at every position.
+- <a id="s5-5-p3b"></a>[5.5¶3b] It is not made under `--size-cap=refuse`, which asks for the refusal instead of a slower artifact (`limits.md` §8.4¶3). Under that switch alone, a pattern can compile at a smaller position and be refused at a larger one.
+- <a id="s5-5-p3c"></a>[5.5¶3c] It is not made for any other refusal: a syntax error, an unsupported construct, a DFA or NFA limit (no cell of §5.4 is read before the machines are built), a pattern whose own text is over a limit, an allocation that failed. An allocation that fails in the second run is reported as such, never as the first run's size refusal.
+- <a id="s5-5-p3d"></a>[5.5¶3d] It is not made for a part of a compound artifact, whose refusal only declines the compound (`match_api.md` §3.7).

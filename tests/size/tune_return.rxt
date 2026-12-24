@@ -1,0 +1,66 @@
+# tests/size/tune_return.rxt -- K244: patterns only `--tune=min-size` fits.
+#
+# At the default position each artifact is over an emitted-size limit after
+# every row of the size-cap ladder, so the compile is run once more at
+# min-size and that artifact ships (docs/spec/tuning.md §5.5¶2). These
+# cells hold its answers; which position shipped, the note and the refusals
+# are tests/codegen/run_tune_dial.sh §7's.
+# three words of letters
+pattern (?:\p{L}{1,50} ){3}
+features unicode-props
+encoding utf8
+m "eins zwei drei " 0 15
+m "12 eins zwei drei x" 3 18
+n "eins zwei drei"
+m "eins  zwei drei vier " 6 21
+m "\xc3\xa4 \xc3\xb6 \xc3\xbc " 0 9
+m "\xd0\xaf \xd0\xb8 \xd1\x82\xd1\x8b " 0 11
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b c " 0 55
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b c " 1 56
+n "a b ccccccccccccccccccccccccccccccccccccccccccccccccccc "
+n ""
+m "\xe6\x97\xa5\xe6\x9c\xac \xe8\xaa\x9e \xe6\x96\x87 " 0 15
+
+# two words, then a capital
+pattern (?:\p{L}{1,80} ){2}\p{Lu}
+features unicode-props
+encoding utf8
+m "der grosse Wald" 0 12
+n "der grosse wald"
+m "x y \xc3\x84" 0 6
+n "x y \xc3\xa4"
+m "1 der grosse \xce\xa9" 2 15
+m "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb c D" 0 84
+m "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb c D" 1 85
+n ""
+
+# a whole word, then punctuation
+pattern \b\p{L}{1,160}\b\p{P}
+features unicode-props,assertions
+encoding utf8
+m "ein Wort." 4 9
+n "ein Wort"
+m "x1y, z!" 5 7
+n "\xc3\xa9\xc2\xbb"
+n "\xd0\x96\xe2\x80\x94"
+n "_a."
+m "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq;" 0 161
+n "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq;"
+
+# a captured word, then a capital
+pattern (\p{L}{1,160}) \p{Lu}
+features unicode-props
+encoding utf8
+m "das Haus" 0 5
+g 1 0 3
+n "das haus"
+m "\xc3\x9f \xc3\x89" 0 5
+g 1 0 2
+n "1 A"
+m "7x A" 1 4
+g 1 1 2
+m "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk Z" 0 162
+g 1 0 160
+m "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk Z" 1 163
+g 1 1 161
+
