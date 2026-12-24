@@ -43,7 +43,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-39** Under a box hold, plants become mutations of the EMITTED C, not rebuilds.
 - **SC-46** Before the plant runs, run the section in ONE plant tree with NO edit applied and require green. A plant tree is a copy of the whole export, never a list of directories (r309: trees without `studies/` made every plant red).
 - **SC-47** At hand-back, fetch and trial-merge main (`git merge-tree`): main can take code during a round whose launch text said documents only. Name the conflicts and the counts to retake (r313).
-- **SC-48** A subject that deletes, moves or kills is reviewed only inside a sandbox where the real target cannot be seen (r320: bwrap, the machine read-only, a private directory mounted as /var/tmp).
+- **SC-48** A subject that deletes, moves or kills is reviewed only inside a sandbox where the real target cannot be seen (r320: bwrap, the machine read-only, a private directory mounted as /var/tmp). Prove the sandbox first with a canary of the SAME path outside it (r323).
 
 ## The run kit
 
@@ -64,3 +64,4 @@ A commit uniting two lanes' branches.
 - **SC-53** A sweep counts TIMEOUTS in their own column, never as movers, and a paused sweep re-runs whatever timed out.
 - **SC-54** A dual build for a new CACHE ignores the cache's size cap, so small corpus machines reach it (r289).
 - **SC-55** A STATUS file is appended by the jobs only; nobody edits it in place (r299).
+- **SC-57** No planted copy lies inside a tree while a suite runs in it: suites enumerate files, and the plant turns them red (r326).
