@@ -13218,14 +13218,16 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
         const ReqSet *set = pcrec_fact_req_set_stated(cx);
         int nm = 0;
         for (int b = 0; b < 256; b++) nm += (set->bits[b >> 3] >> (b & 7)) & 1;
-        /* the K admission's start set, where NEXT prices it */
+        /* the K admission's start set, where NEXT prices it (a body without
+           a NEXT, the character walk, prices none) */
         UnanchStart us;
         CandSel ns = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                        .route = CAND_ROUTE_DFA };
         bool priced = false;
         uint8_t disp[32], *dp = NULL;
         if (site->handoff == MF_H_ASSIGN && cand_route_of(cx) == CAND_ROUTE_DFA &&
-            pcrec_artifact_has_dfa_scan(cx) && cand_finish_of(cx) != CAND_ROUTE_VM) {
+            pcrec_artifact_has_dfa_scan(cx) && cand_body_next(cx) &&
+            cand_finish_of(cx) != CAND_ROUTE_VM) {
             unanch_start(cx, &us);
             if (!us.empty) {
                 ns.d = &cx->job->dfa;
