@@ -150,10 +150,12 @@ REPRO: `hroot.rxt` has `lib "hole.rxt"`, `hole.rxt` has `lib "nowhere.rxt"`, whi
 CLASS: a failure left to "the caller" that no caller sees. `closure_walk` (src/parse/rxt_source.c) skips a line that resolves to nothing, twice (`<store>` and `"path"`), with the comment "refused by the caller"; the caller checks only the entry file's own lines.
 **Fix shape (class level):** the walk refuses each line it cannot resolve, naming the file and line that holds it; the entry's own check then goes. After lane/notknown lands.
 
-## K245 — OPEN (found by review r330 F2, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER with `-fno-startpos-guard`: the character-stepped form can report a match that begins before the caller's start
+## K245 — FIXED 2026-12-23 (lane charstart; found by review r330 F2; repeated by main; no plan row: a bug, D203) — WRONG ANSWER with `-fno-startpos-guard`: the character-stepped form can report a match that begins before the caller's start
 
 REPRO: `-e utf8 --ucp -fno-startpos-guard`, `\b\w*\b`, `rx_search` from 1 over `c3 a9 61`: (0,3). Also `\bfoo|\w+`. The byte-stepped form answers (2,3). The default guard refuses that start (-7), so default builds are not affected.
 CLASS: a reverse walk that steps a whole CHARACTER back tests its bound before the step and not after it, so it can pass `search_from` when that lies inside a character. Ask it of every walk that moves by characters. docs/spec/match_api.md section 9.2 paragraph 7 lets the caller name any position; no match may begin before it. Goes with K242 (lane charstart): both are a start position no test looked at.
+
+**Fixed (lane charstart).** The stepped reverse walk reads the character that holds `search_from` as the forward walk read it, one stray byte at a time (`isl_back_floor`, src/gen/emit_dfa.c); written only under the flag, whose artifacts alone can start inside a character. The bug also LOST matches (`\b`, `--ucp`, from 1 over `c3 a9 7a`: nothing, where (2,2) is right). Siblings: none; every other reverse walk steps one byte and tests its bound at each. Check and survey: K242's. Sabotages S5295, S5296.
 
 ## K244 — OPEN (found by lane wclassdesign, 2026-12-23; repeated by main; no plan row: a bug, D203) — the `--tune` position changes which patterns compile
 
@@ -171,11 +173,13 @@ No test saw it: 0 of the 36 corpus splits have the shape, and nothing asks match
 **The general form (review r333 F2):** a bound that says "no match begins before here" MOVES a search's start and ANSWERS a pinned question; the answer is also the cheapest form (`(?:^|b)q{1,200}$`, `rx_search`: 114 instructions before the fix, 73 now, where declining the window cost up to 2,505).
 **Unlock, not built (D77):** a verdict lands on no position, so the declines for utf8 (an offset inside a character) and `\G` (its truth reads the moved parameter) need not apply to it. Under utf8 the width counts characters, so the bound would have to be in bytes. Trigger: a measured one-attempt body under utf8 or `\G` that pays for reading its width.
 
-## K242 — OPEN (found by lane caretarch, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER on ill-formed UTF-8: `(?m)^` can report a match that begins inside a character
+## K242 — FIXED 2026-12-23 (lane charstart; found by lane caretarch; repeated by main; no plan row: a bug, D203) — WRONG ANSWER on ill-formed UTF-8: `(?m)^` can report a match that begins inside a character
 
 REPRO: `-e utf8`, `(?m)^`, `rx_search` from 1 over the bytes `61 0a a9`: (2,2), a stray continuation byte. docs/spec/match_api.md section 9.5 says no reported span ever begins there. `(?<=\n)`, `(?m)^|x` and `(?m)$` answer right. Well-formed text is not affected.
 CLASS: a scan that JUMPS to its next start (here from newline to newline, NEXT row `pred-memchr`) skips the character-start test the stepping scans make. Ask it of every row that moves the start by a search.
 **Fix shape (class level):** the start test belongs to the act that moves the start, not to one stepping loop. The feature of docs/design/caret_scan_arch.md removes this jump later; the bug does not wait for it. Test: every NEXT row over ill-formed text from every position, against section 9.5.
+
+**Fixed (lane charstart).** `emit_attempt` asks the character-start test after every act that moves `start`, the step and the jump alike; it stood ahead of the jump. No other row had it (the list of acts and the test each relies on: docs/dev/lanes/charstart_report.md). Check: `make test-startbnd` section 7 (tests/utf8/start_moves.py), one witness per row; a new row that `--list-axes` lists is red without one. This bug's row and K245's are not listed and stand in the check's hand list (r335 CS-1). Rows: tests/utf8/k73_startskip.rxt. Sabotage S5294.
 
 ## K241 — OPEN (found by main, 2026-12-23; no plan row: a bug, D203) — a commit check has never run: `scripts/check_docs_subdir.sh` is not executable, and the hook reads that as "missing"
 

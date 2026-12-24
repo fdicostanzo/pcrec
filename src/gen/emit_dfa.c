@@ -16733,6 +16733,21 @@ static void isl_helpers(Ctx *cx, StrBuf *c, const char *fn)
     pcrec_tbl_emit(cx, c);
 }
 
+/* [K245] THE REVERSE WALK'S FLOOR, a line after its step back of one character
+ * (length `l`). The forward walk read its units FROM `search_from`; where the
+ * caller may point inside a character (`-fno-startpos-guard`), the character
+ * that holds `search_from` was no character to it, only stray bytes. Read back
+ * whole, that character would carry the walk below `search_from` and show it a
+ * context the forward walk did not have, so it is read as the forward walk
+ * read it: one byte, no character. AT `search_from` the character before it is
+ * context to both walks and stays whole. Nothing is written under the other
+ * two guard settings, whose `search_from` is always a character start. */
+static const char *isl_back_floor(Ctx *cx)
+{
+    if (!pcrec_opt_has(cx->opt, PCREC_NO_STARTPOS_GUARD)) return "";
+    return "        if (pos > search_from && l > pos - search_from) l = 0;\n";
+}
+
 static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
 {
     StrBuf *c = &cx->job->csb;
@@ -16782,6 +16797,7 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
         "            continue;\n"
         "        }\n"
         "        l = %s_decode_back(subject, pos, &cp);\n"
+        "%s"
         "        {\n"
         "            unsigned a = %s;\n"
         "            if (%s[v * %d + a]) start = pos;\n"
@@ -16791,7 +16807,8 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
         "        pos -= l ? l : 1;\n"
         "    }\n"
         "    if (start == (size_t)-1) return 0;\n",
-        tr.aend, tr.cls, tr.accn, r->ncls, tr.nxt, r->ncls, p, ra, tr.acci,
+        tr.aend, tr.cls, tr.accn, r->ncls, tr.nxt, r->ncls, p,
+        isl_back_floor(cx), ra, tr.acci,
         r->nchr, tr.tgt, r->nchr);
     emit_search_success(cx, c, "start", "last", "    ");
     pcrec_sb_puts(c, "}\n");
@@ -17730,38 +17747,6 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
      * witness — is nullable and keeps its guard; `(?m)^a` alone is not and no
      * longer pays for one. The measured 1.33x ENG_ATTEMPT regression this
      * guard cost is a nullable-pattern-only price now. */
-    {
-        char sbnd[256];
-        /* Initialised because the short-circuit below can leave
-         * `pcrec_enc_start_guard` — its only writer — uncalled. */
-        bool trunc = false;
-        if (pcrec_startgate_needed(cx) &&
-            pcrec_enc_start_guard(pcrec_enc_by_id(cx->opt->encoding),
-                                  sbnd, sizeof sbnd, "start", "subject",
-                                  "subject_length", &trunc)) {
-            pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
-            pcrec_sb_puts(c,
-                "        /* [K50] A match may begin only at a character\n"
-                "         * boundary of this artifact's encoding. The first\n"
-                "         * iteration is the caller's own start position and\n"
-                "         * is skipped only at offset 0 (the [K73] line\n"
-                "         * below); every later one is a position this loop\n"
-                "         * invented. */\n");
-            pcrec_sb_cmt_close(c);
-            pcrec_sb_printf(c,
-                "        if (start > search_from && !(%s)) continue;\n", sbnd);
-            /* [K73] ...unless the caller's position is offset 0, which is
-             * never refused and is skipped here when it is not a start. It
-             * SKIPs `start` rather than seeking `search_from`, because the
-             * `\G` dispatch below compares `start` against `search_from`. */
-            pcrec_emit_start_zero(cx, c, "        ", "start", "subject",
-                                  "subject_length", PCREC_START0_SKIP);
-        } else if (trunc)
-            pcrec_ctx_fail(cx, 0,
-                     "internal error: this encoding's character-start guard "
-                     "does not fit the emitter's buffer");
-    }
-
     if (cpre) {
         /* [D63] LOOP INTEGRATION, ENG_ATTEMPT's shape: an advance BETWEEN
          * attempts, not a skip inside one. It composes with the three-way
@@ -17820,6 +17805,45 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
         pcrec_emit_find(c, "            ", &fd);
         pcrec_sb_puts(c, "        }\n");
     }
+
+    /* [K242] THE TEST BELOW FOLLOWS EVERY ACT THAT MOVES `start`: the loop's
+     * own `start++` and the jump above. Written ahead of the jump it saw only
+     * the step, and `(?m)^` over `61 0A A9` reported the stray continuation
+     * byte the jump had landed on. A new act that moves `start` goes ABOVE
+     * this block. The jump needs no test of its own: it reads one byte behind
+     * `start` and never moves it back. Sabotage S5294. */
+    {
+        char sbnd[256];
+        /* Initialised because the short-circuit below can leave
+         * `pcrec_enc_start_guard` — its only writer — uncalled. */
+        bool trunc = false;
+        if (pcrec_startgate_needed(cx) &&
+            pcrec_enc_start_guard(pcrec_enc_by_id(cx->opt->encoding),
+                                  sbnd, sizeof sbnd, "start", "subject",
+                                  "subject_length", &trunc)) {
+            pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+            pcrec_sb_puts(c,
+                "        /* [K50] A match may begin only at a character\n"
+                "         * boundary of this artifact's encoding. The first\n"
+                "         * iteration is the caller's own start position and\n"
+                "         * is skipped only at offset 0 (the [K73] line\n"
+                "         * below); every later one is a position this loop\n"
+                "         * invented. */\n");
+            pcrec_sb_cmt_close(c);
+            pcrec_sb_printf(c,
+                "        if (start > search_from && !(%s)) continue;\n", sbnd);
+            /* [K73] ...unless the caller's position is offset 0, which is
+             * never refused and is skipped here when it is not a start. It
+             * SKIPs `start` rather than seeking `search_from`, because the
+             * `\G` dispatch below compares `start` against `search_from`. */
+            pcrec_emit_start_zero(cx, c, "        ", "start", "subject",
+                                  "subject_length", PCREC_START0_SKIP);
+        } else if (trunc)
+            pcrec_ctx_fail(cx, 0,
+                     "internal error: this encoding's character-start guard "
+                     "does not fit the emitter's buffer");
+    }
+
     pcrec_sb_puts(c, "        size_t scan_position = start;\n"
                "        size_t last_accept_position = (size_t)-1;\n");
 
