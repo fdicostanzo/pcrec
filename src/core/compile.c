@@ -1818,7 +1818,7 @@ static const FitRung fit_rungs[] = {
        * own comment states why `ESEL_SIZE_CAP_RETRY` sits outside the
        * DFA-overflow range at the C level). */
       .axlist = { { "engine-route", 8, "size-cap-retry", 0, 0, "",
-                    "auto, an emitted-size cap (--max-emit-code-bytes/--max-emit-bytes) or the VM-node limit REFUSED the exact artifact, and the size-cap ladder (docs/spec/tuning.md §2.17) shipped a smaller one: [OPT-4]'s size rung rebuilt it with a prefilter from the count-collapsed language that SURVIVED, or a later [PF-DROP] rung dropped the optional anchored machine, the landmark walk, the VM's alternation islands, the premultiplied table or the prefilter, or declined the DFA engine for the VM (K177); or no artifact fitted at the --tune position asked for and the one built at min-size did (tuning.md §5.5), which reads this value ahead of the four before it. Distinct from collapsed-prefilter, which is the [SEL-1] DFA-state-cap rung's own success" } } },
+                    "auto, an emitted-size cap (--max-emit-code-bytes/--max-emit-bytes) or the VM-node limit REFUSED the exact artifact, and the size-cap ladder (docs/spec/tuning.md §2.17) shipped a smaller one: [OPT-4]'s size rung rebuilt it with a prefilter from the count-collapsed language that SURVIVED, or a later [PF-DROP] rung dropped the optional anchored machine, the landmark walk, the VM's alternation islands, the premultiplied table or the prefilter, or declined the DFA engine for the VM (K177); or no artifact fitted at the --tune position asked for and one built at another position did (tuning.md §5.5), which reads this value ahead of every value but forced and declined-lookaround-dfa. Distinct from collapsed-prefilter, which is the [SEL-1] DFA-state-cap rung's own success" } } },
     /* [LANDWALK] ahead of `drop-anchored`: the walk's own machine ML is the
      * cheaper loss (the composite's per-byte scan comes back, the anchored
      * fast path stays); then A, then the table. */
@@ -1940,13 +1940,16 @@ static void broke_say(const PcrecEmitIn *in, PcrecBroke how)
 }
 
 /* How one run of `compile_driver` ended, for the caller that may run it again.
- * BROKEN is no verdict on the pattern (`FIT_L_BROKEN`); OVER_SIZE is a refusal
- * for the size of what was emitted, the one kind a `--tune` cell can move,
- * since no cell is read before emission. A cell that a machine limit depends
- * on makes `FIT_L_OVERFLOW` such a refusal too. */
-typedef enum { RUN_REFUSED, RUN_OVER_SIZE, RUN_BROKEN } RunEnd;
+ * BROKEN is no verdict on the pattern (`FIT_L_BROKEN`). OVER_BYTES: some attempt
+ * that could have shipped had nothing against it but the two limits on emitted
+ * bytes. That is the one refusal a `--tune` cell can move: a cell chooses how a
+ * program is WRITTEN, so it changes bytes, while every other limit counts the
+ * program or the machines, which no cell is read for (the unroll ladder answers
+ * the program's limits at every position alike). A cell read for a machine or
+ * for the program makes that limit's refusal such a one too. */
+typedef enum { RUN_REFUSED, RUN_OVER_BYTES, RUN_BROKEN } RunEnd;
 typedef struct {
-    bool   again;   /* in: the second run of one compile; its notes are not said twice */
+    bool   again;   /* in: a later run of one compile; its notes are not said twice */
     int    asked;   /* in: the caller's `--tune` position, where `again` */
     RunEnd end;     /* out: read only where the run returned nonzero */
 } CompileRun;
@@ -2606,6 +2609,12 @@ static void size_raise_note(SizeRaise *r, const Ctx *cx, bool capacity_ok)
     if (cx->job->fit.chosen == ENGM_VM && !cx->job->vm_nodes_fit) return;
     r->code |= f->code;
     r->source |= f->source;
+}
+
+/* How a run whose byte-limit refusals are `r` ends (`RunEnd`). */
+static RunEnd size_run_end(const SizeRaise *r)
+{
+    return r->code || r->source ? RUN_OVER_BYTES : RUN_REFUSED;
 }
 
 /* K207 THE COMPILE'S LAST WORD on a size refusal: its text again, with the
@@ -3369,6 +3378,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             }
             size_raise_note(&raise_any, &cx, st_phase != ST_LADDER ||
                             size_term_capacity_holds(st_fc, st_sc, st_idx + 1));
+            this_run->end = size_run_end(&raise_any);
             /* K196: a DEFAULT attempt stopped for its size cannot ship, so
              * where the unroll ladder applies it runs, whatever the size
              * term's threshold. EXCEPT past the NODE limit under
@@ -3475,9 +3485,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             case FIT_PROPAGATE:       /* taken at the top of this landing */
             case FIT_UNROLL_RESCUE:   /* chosen inside `size_term_choose`, never by an arrival */
             case FIT_REFUSE: {
-                /* Written before the late ladder below: a probe that follows
-                 * ends the run on this refusal, not on its own. */
-                this_run->end = labels & FIT_L_SIZE ? RUN_OVER_SIZE : RUN_REFUSED;
                 const bool own = cx.job && (cx.job->fit.chosen != ENGM_VM || cx.job->vm_nodes_fit) &&
                                  (cx.size_ref.code || cx.size_ref.source);
                 /* K207 NOTHING THAT KEEPS THE DEFAULT FACTOR FITS, and no
@@ -3519,6 +3526,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                           SIZE_TERM_LADDER_N + 1,
                           pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)),
                           pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)), &raise_any);
+                this_run->end = size_run_end(&raise_any);
                 size_refusal_final(err, &cx.size_ref, own, &raise_any, fits);
                 job_cleanup(&cx);
                 pcrec_dfa_memo_free(&dmemo);
@@ -4680,29 +4688,48 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     return -1;
 }
 
-/* May a compile that ended as `run` says be run once more with the smallest
- * `--tune` position's cells? Not at that position; not under
- * `--size-cap=refuse`, which asks for the refusal instead of a slower artifact;
- * not a compound's part, whose refusal is a decline its compound answers. */
+/* The `--tune` positions a compile refused for its BYTES is run at, in order,
+ * the one asked for left out. No position's artifact is always the smallest:
+ * a cell priced in object bytes can turn round in the source bytes the limits
+ * count. So every cell that can turn round takes each of its values at a
+ * position of this list, and the two positions not in it are covered cell by
+ * cell:
+ *   `size`   reads `min-size`'s rows of the class-form tables. It differs in
+ *            the premultiplied table, which only adds text, and in the unroll
+ *            ladder's bar and threshold: `min-size`'s ladder runs wherever
+ *            `size`'s does, and over a limit takes any factor that fits.
+ *   `speed`  reads `balanced`'s rows of those tables. It differs in the VM
+ *            entry chain's term, whose larger value only adds text.
+ * tests/core/tune_return_check.py holds this against the tables: a cell or a
+ * value it does not name is red until this list has been looked at. */
+static const int TUNE_RETURN[] = {
+    PCREC_TUNE_MIN_SIZE, PCREC_TUNE_BALANCED, PCREC_TUNE_MAX_SPEED
+};
+
+/* May a compile that ended as `run` says be run at the positions of
+ * `TUNE_RETURN`? Not under `--size-cap=refuse`, which asks for the refusal
+ * instead of a slower artifact; not a compound's part, whose refusal is a
+ * decline its compound answers. */
 static bool tune_return_applies(const CompileRun *run, const pcrec_options *opt,
                                 const PcrecEmitIn *emit_in)
 {
-    return run->end == RUN_OVER_SIZE && opt->tune != PCREC_TUNE_MIN_SIZE &&
+    return run->end == RUN_OVER_BYTES &&
            !pcrec_flags_has(opt->flags, PCREC_SIZE_CAP_REFUSE) &&
            !(emit_in && emit_in->part_role);
 }
 
 /* Compiles a pattern at the caller's `--tune` position and, where that is
- * refused for its size, once more at `min-size`: a position chooses among
- * artifacts and never decides which patterns compile (docs/spec/tuning.md
- * §5.5). The second run is a whole compile from the caller's own request with
- * only the position replaced, never a rung of the first run's ladder, so no
- * state of the first reaches it, every cell of the dial is asked at once, and
- * its artifact is `--tune=min-size`'s but for two stamps: `<PREFIX>_TUNE` says
- * the position asked for and `<PREFIX>_ENGINE_SEL` that a size limit forced
- * another artifact. Every other option stays the caller's. If it is refused too, the FIRST refusal is the answer: it
- * speaks of the position that was asked for. A second run that BROKE reports
- * its own failure, since it gave no verdict. */
+ * refused for its emitted bytes, at each position of `TUNE_RETURN` until one fits: a
+ * position chooses among artifacts and never decides which patterns compile
+ * (docs/spec/tuning.md §5.5). Each run is a whole compile from the caller's own
+ * request with only the position replaced, never a rung of the first run's
+ * ladder, so no state of an earlier run reaches it, every cell of the dial
+ * moves at once, and its artifact is that position's own but for two stamps:
+ * `<PREFIX>_TUNE` says the position asked for and `<PREFIX>_ENGINE_SEL` that a
+ * size limit forced another artifact. Every other option stays the caller's.
+ * If none fits, the FIRST refusal is the answer: it speaks of the position
+ * that was asked for. A run that BROKE ends the compile and reports its own
+ * failure, since it gave no verdict. */
 static int compile_fitted(const char *pattern, const pcrec_options *opt,
                           pcrec_output *out, pcrec_error *err, char **ir_out,
                           const RxtDefs *defs, PcrecComposeFn compose,
@@ -4712,23 +4739,27 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
     CompileRun run = { .again = false, .end = RUN_REFUSED };
     int rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
                             facts_hook, facts_ud, emit_in, describe_ncap, &run);
-    pcrec_options small;
-    pcrec_default_options(&small);
-    if (opt) small = *opt;
-    if (rc == 0 || !tune_return_applies(&run, &small, emit_in)) return rc;
+    pcrec_options other;
+    pcrec_default_options(&other);
+    if (opt) other = *opt;
+    if (rc == 0 || !tune_return_applies(&run, &other, emit_in)) return rc;
 
-    run.asked = small.tune;
-    small.tune = PCREC_TUNE_MIN_SIZE;
     pcrec_error first;
     if (err) first = *err;
+    run.asked = other.tune;
     run.again = true;
-    rc = compile_driver(pattern, &small, out, err, ir_out, defs, compose,
-                        facts_hook, facts_ud, emit_in, describe_ncap, &run);
+    for (size_t i = 0; i < sizeof TUNE_RETURN / sizeof TUNE_RETURN[0]; i++) {
+        if (TUNE_RETURN[i] == run.asked) continue;
+        other.tune = TUNE_RETURN[i];
+        rc = compile_driver(pattern, &other, out, err, ir_out, defs, compose,
+                            facts_hook, facts_ud, emit_in, describe_ncap, &run);
+        if (rc == 0 || run.end == RUN_BROKEN) break;
+    }
     if (rc == 0)
         fprintf(stderr,
                 "pcrec: note: the artifact is over a size limit at --tune=%s; "
                 "built at --tune=%s instead, which fits.\n",
-                pcrec_tune_token(run.asked), pcrec_tune_token(small.tune));
+                pcrec_tune_token(run.asked), pcrec_tune_token(other.tune));
     else if (err && run.end != RUN_BROKEN)
         *err = first;
     return rc;

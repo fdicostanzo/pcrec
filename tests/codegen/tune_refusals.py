@@ -3,19 +3,25 @@
 
 usage: tune_refusals.py PCREC [--every N] [--jobs N]     (run by run_tune_dial.sh §7; prints PASS:/FAIL: lines)
 
-THE RULE, held at every position against `min-size`: both compile or both refuse. Three populations, each counted:
-  SECOND  patterns only min-size's cells fit: every other position must ship min-size's artifact with its own token
-          in RX_TUNE and `size-cap-retry` in RX_ENGINE_SEL, say so once on stderr, and say nothing about another position under --size-cap=refuse, which keeps the refusal;
+THE RULE, held at every position: all five compile or all five refuse. Three populations, each counted:
+  RETURN  patterns that fit at some positions only. Each row names the position whose artifact the others ship (`min-size`,
+          `balanced` or `max-speed`: one row or more for each that src/core/compile.c's TUNE_RETURN asks) and the positions that
+          fit by themselves. The others must ship that artifact with their own token in RX_TUNE and `size-cap-retry` in
+          RX_ENGINE_SEL, and say so once on stderr; under --size-cap=refuse they keep the refusal;
   LARGE   shapes stepped over the size limits, and the growth sweep's explicit emitted-size, node and product cells;
   CORPUS  one distinct corpus pattern in N, in both encodings (--every 1: all of them, about 65,000 compiles).
-The corpus alone cannot see the fault: no pattern of it fits at one position only. So a SECOND row that stops
-needing a second run fails here and is to be re-aimed, never dropped.
+The corpus alone cannot see the fault: no pattern of it fits at some positions only. So a RETURN row whose positions
+fit otherwise than it says fails here and is to be re-aimed, never dropped.
+
+THE ORDER TUNE_RETURN rests on is measured too, over LARGE and CORPUS, in the bytes of source the limits count: `size` never
+writes less than `min-size`, nor `speed` less than `balanced`, so those two are not asked.
 """
 import argparse
 import os
 import re
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 sys.dont_write_bytecode = True
@@ -28,21 +34,43 @@ import run_growth   # noqa: E402  the growth cells
 POSITIONS = (("-2", "min-size"), ("-1", "size"), ("0", "balanced"), ("1", "speed"), ("2", "max-speed"))
 U = ["-e", "utf8"]
 WORDS = r"(?:\p{L}{1,50} ){3}"
-SECOND = [(WORDS, U), (WORDS, U + ["--unroll=8"]), (WORDS, U + ["-fno-size-term"]), (WORDS, U + ["--no-captures"]),
-          (r"(?:\p{L}{1,80} ){2}\p{Lu}", U), (r"\b\p{L}{1,160}\b\p{P}", U), (r"(\p{L}{1,160}) \p{Lu}", U)]
-# refused at every position, with other figures at min-size than at the position asked for
+MIN, BAL, MAX = "-2", "0", "2"
+
+
+def letters(n):
+    """n distinct classes, each `\\p{L}` and one arrow: their matcher is less text at `balanced` than at `min-size`."""
+    return "(" + "".join(r"[\p{L}\x{%x}]" % (0x2190 + i) for i in range(n)) + ")"
+
+
+def steps(n):
+    """n distinct classes of every third character from U+0100 on: the matcher `max-speed` takes is the least text."""
+    return "(" + "".join("[" + "".join(chr(0x100 + k + 3 * i) for i in range(1000)) + "]" for k in range(n)) + r")\1"
+
+
+# (pattern, flags, the position whose artifact the others ship, the positions that fit by themselves)
+RETURN = [(WORDS, U, MIN, (MIN,)), (WORDS, U + ["--unroll=8"], MIN, (MIN,)), (WORDS, U + ["-fno-size-term"], MIN, (MIN,)),
+          (WORDS, U + ["--no-captures"], MIN, (MIN,)), (r"(?:\p{L}{1,80} ){2}\p{Lu}", U, MIN, (MIN,)),
+          (r"\b\p{L}{1,160}\b\p{P}", U, MIN, (MIN,)), (r"(\p{L}{1,160}) \p{Lu}", U, MIN, (MIN,)),
+          # the first run ends in the one attempt more that asks whether --unroll=1 helps
+          (r"(\p{L}{1,2000}) \p{Lu}", U + ["-fno-size-term"], MIN, (MIN,)),
+          (letters(72), U, BAL, (BAL, "1")), (letters(86), U, BAL, (BAL, "1")), (steps(47), U, MAX, (MAX,))]
+# refused at every position, with other figures at min-size than at the others
 BOTH_REFUSE = (r"(?:(?:(?:(?:(?:(ab|c)){4}){4}){4}){4}){4}", ["-fprefilter"])
 STEPPED = [(r"(?:\p{L}{1,N} ){3}", U, (4, 10, 30, 120)), (r"\p{L}{1,N}@", U, (5, 200, 400)),
            (r"(?:\p{Greek}|\p{Cyrillic}x|\p{Han}{2}){1,N}", U, (2, 5)),
            (r"(\p{L})(?:[^\p{Lu}]\1){N}", U, (20, 120, 480)),
            (r"(?:(?:(a|b)c{1,N}){N}){N}", [], (8, 14, 20)), (r"(?:(?:(?:(a|bc|d[ef])){N}x){N}y){N}\1", [], (5, 8, 12)),
            (r"(?:[a-z]+\d|x[^ ]y){N}z", [], (10, 200, 800)), (r"a.{N}b", ["--engine=dfa"], (8, 12)),
-           (r"(a)(?:\w+\d\1|[^x]y){N}", [], (20, 140, 300))]
+           (r"(a)(?:\w+\d\1|[^x]y){N}", [], (20, 140, 300)),
+           (letters, U, (40, 71, 73, 80, 87, 120)), (steps, U, (20, 46, 48))]
 GROWTH_LIMITS = {"PCREC_MAX_VM_EMIT_CODE_BYTES", "PCREC_MAX_EMIT_BYTES", "PCREC_MAX_VM_NODES"}
 ARG_MAX = 100000            # one argv string holds 128 KB
-FLOOR_LARGE, FLOOR_REFUSED, FLOOR_CORPUS = 45, 15, 6000
-NOTE = "built at --tune=min-size instead"
-STAMPS = re.compile(rb'#define RX_(TUNE|ENGINE_SEL) "([^"]*)"\n')
+FLOOR_LARGE, FLOOR_REFUSED, FLOOR_CORPUS, FLOOR_ORDER = 54, 15, 6000, 20
+NOTE = "instead, which fits"
+TOKEN = dict(POSITIONS)
+NOT_LESS = (("size", "min-size"), ("speed", "balanced"))
+RXT = "target w = words\n\npattern %s\nname words\nencoding utf8\nfeatures unicode-props\n" % WORDS
+STAMPS = re.compile(rb'#define RX_(?:_[A-Z0-9]+_)?(TUNE|ENGINE_SEL) "([^"]*)"\n')
 npass = nfail = 0
 
 
@@ -68,8 +96,8 @@ def row(job):
 
 
 def even(name, jobs, pool):
-    """Holds the rule over `jobs`; returns (patterns refused everywhere, uneven)."""
-    refused = uneven = 0
+    """Holds the rule and the order over `jobs`; returns (patterns refused everywhere, uneven)."""
+    refused = uneven = held = less = 0
     for (pattern, flags), got in pool.map(row, jobs):
         fits = [a is not None for a, _ in got]
         refused += not any(fits)
@@ -78,30 +106,42 @@ def even(name, jobs, pool):
             say(False, "%s: %s %r compiles at some positions only: %s" % (
                 name, " ".join(flags), pattern[:80], ", ".join("%s %s" % (t, "yes" if f else "no")
                                                                for (_, t), f in zip(POSITIONS, fits))))
+        text = {t: len(STAMPS.sub(b"", a)) for (_, t), (a, e) in zip(POSITIONS, got) if a is not None and NOTE not in e}
+        for more, base in NOT_LESS:
+            if more in text and base in text:
+                held += 1
+                if text[more] < text[base]:
+                    less += 1
+                    say(False, "%s: %s %r: %s writes %d bytes, %s %d" % (
+                        name, " ".join(flags), pattern[:80], more, text[more], base, text[base]))
+    say(held >= 2 * FLOOR_ORDER and not less, "%s: `size` never writes less than `min-size`, nor `speed` less than `balanced` "
+        "(%d pairs, floor %d)" % (name, held, 2 * FLOOR_ORDER))
     return refused, uneven
 
 
-def second_runs(pool):
-    for (pattern, flags), got in pool.map(row, SECOND):
-        what = "%s %r" % (" ".join(flags), pattern)
-        small = got[0][0]
-        bad = []
-        if small is None or b'#define RX_TUNE "min-size"' not in small:
-            bad.append("min-size itself does not ship it")
-        if NOTE in got[0][1]:
-            bad.append("min-size says it was built at another position")
-        for (_, tok), (art, err) in zip(POSITIONS[1:], got[1:]):
+def returned(pool):
+    for (pattern, flags, at, fit), (_, got) in zip(RETURN, pool.map(row, [r[:2] for r in RETURN])):
+        art_at = dict(zip(TOKEN, got))[at][0]
+        bad = [] if art_at is not None else ["%s itself does not ship it" % TOKEN[at]]
+        for (pos, tok), (art, err) in zip(POSITIONS, got):
+            told = [w for w in err.splitlines() if NOTE in w]
             if art is None:
                 bad.append("%s refuses it: %s" % (tok, err.strip()[-160:]))
-            elif STAMPS.sub(b"", art) != STAMPS.sub(b"", small):
-                bad.append("%s ships other bytes than min-size (or it fits there now: re-aim this row)" % tok)
+            elif pos in fit:
+                if told:
+                    bad.append("%s no longer fits by itself: re-aim this row" % tok)
+            elif not told:
+                bad.append("%s fits by itself: re-aim this row" % tok)
+            elif len(told) != 1 or "--tune=%s; built at --tune=%s instead" % (tok, TOKEN[at]) not in told[0]:
+                bad.append("%s does not say once that it was built at %s: %s" % (tok, TOKEN[at], told))
+            elif art_at is not None and STAMPS.sub(b"", art) != STAMPS.sub(b"", art_at):
+                bad.append("%s ships other bytes than %s" % (tok, TOKEN[at]))
             elif STAMPS.findall(art) != [(b"TUNE", tok.encode()), (b"ENGINE_SEL", b"size-cap-retry")]:
                 bad.append("%s stamps %s" % (tok, STAMPS.findall(art)))
-            elif err.count(NOTE) != 1 or "--tune=%s;" % tok not in err:
-                bad.append("%s does not say once that it was built at min-size" % tok)
-        say(not bad, "%s: every position ships min-size's artifact and says so%s" % (what, ": " + "; ".join(bad) if bad else ""))
+        say(not bad, "%s %s: the positions it is too large at ship %s's artifact and say so%s" % (
+            " ".join(flags), pattern[:60], TOKEN[at], ": " + "; ".join(bad) if bad else ""))
 
-    pattern, flags = SECOND[0]
+    pattern, flags, _, fit = RETURN[0]
     got = row((pattern, flags + ["--size-cap=refuse"]))[1]
     say(got[0][0] is not None and all(a is None and "pattern too large" in e and NOTE not in e for a, e in got[1:]),
         "--size-cap=refuse keeps the refusal of the position asked for")
@@ -109,16 +149,25 @@ def second_runs(pool):
     say(err.count("declares no query") == 1 and err.count(NOTE) == 1, "a compile of two runs prints the analysis note once")
     small, asked = (compile_at(p, pattern, flags, ("--emit-ir",)) for p in ("-2", "0"))
     say(small[0] is not None and small[0] == asked[0] and asked[1].count(NOTE) == 1, "--emit-ir lists the program of the artifact that ships")
+    facts = compile_at("0", pattern, flags, ("--emit-facts",))
+    say(facts[0] is not None and facts[1].count(NOTE) == 1, "--emit-facts lists a pattern only another position fits")
+    with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as d:
+        src = os.path.join(d, "words.rxt")
+        with open(src, "w", encoding="utf-8") as f:
+            f.write(RXT)
+        r = subprocess.run([ARGS.pcrec, "-o", "-", src], capture_output=True, timeout=600)
+        say(r.returncode == 0 and r.stderr.count(NOTE.encode()) == 1 and b'_TUNE "balanced"' in r.stdout,
+            "a .rxt target only another position fits compiles%s" % ("" if r.returncode == 0 else ": " + r.stderr.decode()[-200:]))
     got = row(BOTH_REFUSE)[1]
     say(all(a is None and "pattern too large" in e for a, e in got) and all(e != got[0][1] for _, e in got[1:]),
-        "a pattern both runs refuse gets the refusal of the position asked for")
+        "a pattern every run refuses gets the refusal of the position asked for")
 
 
 def main():
     with ThreadPoolExecutor(ARGS.jobs) as pool:
-        second_runs(pool)
+        returned(pool)
 
-        large = [(t.replace("N", str(n)), f) for t, f, ns in STEPPED for n in ns]
+        large = [(t(n) if callable(t) else t.replace("N", str(n)), f) for t, f, ns in STEPPED for n in ns]
         large += [(c.pattern, []) for c in run_growth.build_cells(0, 250)
                   if c.limit in GROWTH_LIMITS and c.family in ("spine", "memory") and len(c.pattern) < ARG_MAX]
         refused, uneven = even("large", large, pool)

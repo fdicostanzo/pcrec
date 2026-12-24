@@ -1487,7 +1487,7 @@ enum { ESEL_FROM_FORCED, ESEL_FROM_TUNE, ESEL_FROM_ADMIT, ESEL_FROM_NONE, ESEL_F
 
 /* [DEC-FALLBACK] THE ATTRIBUTION WALK (docs/design/dec_fallback.md §1.7):
  * the `<PREFIX>_ENGINE_SEL` token read off the tables' cells. A named engine
- * is `forced`; else, in the second run of a compile refused for its size
+ * is `forced`; else, in a later run of a compile refused for its size
  * (`Ctx.tune_returned`), `size-cap-retry`; else the admission row's cell (T2 rows 4-5); else the LATEST
  * fired ladder row whose cell for the final prefilter's survival
  * (`FIT_KEPT`/`FIT_OFF`) is not PASS, ROLE spelled by the latched
@@ -1515,8 +1515,8 @@ static unsigned char fit_attrib_walk(const Ctx *cx, const EngineFit *fit, int *f
             *from = ESEL_FROM_ROW + i;
             return c;
         }
-    /* The second run at `min-size`: the artifact exists because a size limit
-     * refused the one asked for, and no other stamp says so. The values this
+    /* A run at another `--tune` position: the artifact exists because a size
+     * limit refused the one asked for, and no other stamp says so. The values this
      * hides stay legible from `_ENGINE_WHY` and the prefilter stamps. */
     *from = ESEL_FROM_TUNE;
     if (cx->tune_returned) return ESEL_SIZE_CAP_RETRY;

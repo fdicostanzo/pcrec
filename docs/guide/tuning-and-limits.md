@@ -17,8 +17,8 @@ size-leaning positions favor a smaller artifact, speed-leaning positions
 favor a faster one. Every position answers **identically**: `--tune`
 never changes what a pattern matches or whether it's accepted, only how
 much size or speed pcrec spends getting there. (A pattern whose artifact
-is over a size limit at your position is built at `min-size` if it fits
-there, and pcrec says so on stderr.) The exact policy table is
+is over a size limit at your position is built at another one if it fits
+there, and pcrec says which on stderr.) The exact policy table is
 pinned in [`docs/spec/tuning.md`](../spec/tuning.md) §5 and changes only
 by a deliberate, documented ruling — never silently as measurements come
 in — so a given `--tune` value keeps meaning the same thing across

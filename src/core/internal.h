@@ -5402,9 +5402,9 @@ struct Ctx {
      * `dfa_overflow_why` and for the same reason. */
     bool                 dfa_was_engine;
     /* The caller's `--tune` position, what `<PREFIX>_TUNE` says. `opt->tune`
-     * is the position whose cells this attempt reads: another one, `min-size`,
-     * only in the second run of a compile refused for its size
-     * (`compile_fitted`), which `tune_returned` marks and `<PREFIX>_ENGINE_SEL`
+     * is the position whose cells this attempt reads: another one only in a
+     * later run of a compile refused for its size (`TUNE_RETURN`,
+     * src/core/compile.c), which `tune_returned` marks and `<PREFIX>_ENGINE_SEL`
      * says. */
     int                  tune_asked;
     bool                 tune_returned;

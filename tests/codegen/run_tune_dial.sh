@@ -799,12 +799,12 @@ if ! grep -q '^tune-refusals: ' "$WORKDIR/refusals.txt" ||
     bad "§7: tune_refusals.py did not finish (rc $refusals_rc)"
 fi
 
-if ! unit_build "$WORKDIR/nomem" "$SCRIPT_DIR/tune_return_nomem.c" -Wl,--wrap=malloc; then
+if ! unit_build "$WORKDIR/nomem" "$SCRIPT_DIR/tune_return_nomem.c" -Wl,--wrap=malloc,--wrap=calloc; then
     bad "§7: tune_return_nomem.c does not build"
 elif "$WORKDIR/nomem" > "$WORKDIR/nomem.txt" 2>/dev/null; then
-    ok "§7: an allocation that fails in the second run is reported as out of memory ($(cat "$WORKDIR/nomem.txt"))"
+    ok "§7: an allocation that fails in a later run is reported as out of memory ($(cat "$WORKDIR/nomem.txt"))"
 else
-    bad "§7: an allocation that fails in the second run: $(tr '\n' ' ' < "$WORKDIR/nomem.txt")"
+    bad "§7: an allocation that fails in a later run: $(tr '\n' ' ' < "$WORKDIR/nomem.txt")"
 fi
 
 # ---------------------------------------------------------------------------

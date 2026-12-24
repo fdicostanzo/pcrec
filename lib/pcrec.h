@@ -1229,7 +1229,7 @@ typedef struct {
      * `rx_info` mirror — nothing at run time behaves differently because of
      * it, so a mirror would be a field no consumer can act on. The artifact
      * records the request in the compile-time stamp `<PREFIX>_TUNE`. A pattern
-     * too large here that fits at `min-size` is built there
+     * too large here that fits at another position is built there
      * (docs/spec/tuning.md §5.5). */
     int         tune;
     /* [REL-1.11] (2026-09-21) THE ENABLED FEATURE-MODULE SET, the library's

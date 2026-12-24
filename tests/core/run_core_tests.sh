@@ -778,6 +778,18 @@ else
     done <<<"$srout"
 fi
 
+# K244: the `--tune` positions a compile refused for its bytes is run at
+# (TUNE_RETURN, src/core/compile.c) cover every cell of the dial, read from
+# TUNE_TABLE and the class-form tables: a cell, value, column or reader the
+# check does not name is red until that list is looked at (sabotage S5349).
+if trout="$(python3 -I "$SCRIPT_DIR/tune_return_check.py" "$ROOT_DIR" 2>&1)"; then
+    while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$trout"
+else
+    while IFS= read -r l; do
+        case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
+    done <<<"$trout"
+fi
+
 # [CHECKERS] U2e-2 R3 (checkers.md (h)): THE LEVER TABLE's structural check:
 # every PcrecHarnessOptions member is exactly one src/core/harness_levers.def
 # row of the right kind, and every row has a reader under src/ (the dead-lever

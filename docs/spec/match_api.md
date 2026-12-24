@@ -908,7 +908,9 @@ no search loop.
   machine was dropped to fit an emitted-size cap (`limits.md` §8, "The
   optional-contributor drop") — the only one of the five where a size limit
   rather than the pattern's shape cost the faster form. It is identified by
-  `<PREFIX>_ENGINE_SEL "size-cap-retry"`, and raising `--max-emit-bytes` gets
+  `<PREFIX>_ENGINE_SEL "size-cap-retry"` on an artifact whose compile printed
+  the note that names the drop (the value alone says only that a size limit
+  refused another artifact, §6.3.3), and raising `--max-emit-bytes` gets
   the anchored machine back.
 - <a id="s3-2-p6a"></a>[3.2¶6a] **`"nomatch"`**: the artifact matches nothing
   (`<PREFIX>_DFA_SCAN "empty"`), so the entry answers `-1` without a scan,
@@ -2100,7 +2102,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 | `"overflowed-prefilter"` | `auto`, the VM was already chosen for another reason, and only its auto-selected prefilter's DFA overflowed, so the prefilter was dropped |
 | `"collapsed-prefilter"` | `auto`, a DFA build or its NFA overflowed a STATE cap, and the retry kept a prefilter by rebuilding it from the count-collapsed language (`tuning.md` §2.5, §2.17) |
 | `"declined-nullable"` | `auto`, a retry offered the count-collapsed prefilter and it was declined because the collapsed language is nullable; no prefilter survives, and the artifact is the one this compile produced without that retry (`tuning.md` §2.17) |
-| `"size-cap-retry"` | an emitted-SIZE cap or the VM-node limit (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`); on a VM artifact whose `RX_ENGINE_WHY` reads `"dfa over the emitted-size cap: …"`, the DFA itself was declined (`limits.md` §8.4 rung 4b): that artifact reads `RX_ENGINE "vm"`, `RX_VM_PREFILTER "none"` and carries NO `RX_VM_PREFILTER_WHY` (no prefilter was built and then dropped; the declined VM ships without one), so a consumer keys that rung on `RX_ENGINE_WHY`, never on `RX_VM_PREFILTER_WHY`. It is also the value of every artifact built at `min-size` because it was over a size limit at the position `<PREFIX>_TUNE` names (`tuning.md` §5.5¶2), where it stands in place of any value of this table but `"forced"` and `"declined-lookaround-dfa"`: a DFA that also overflowed a state cap reads from `_ENGINE_WHY`, and a collapsed prefilter from `RX_VM_PREFILTER_LANG` |
+| `"size-cap-retry"` | an emitted-SIZE cap or the VM-node limit (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`); on a VM artifact whose `RX_ENGINE_WHY` reads `"dfa over the emitted-size cap: …"`, the DFA itself was declined (`limits.md` §8.4 rung 4b): that artifact reads `RX_ENGINE "vm"`, `RX_VM_PREFILTER "none"` and carries NO `RX_VM_PREFILTER_WHY` (no prefilter was built and then dropped; the declined VM ships without one), so a consumer keys that rung on `RX_ENGINE_WHY`, never on `RX_VM_PREFILTER_WHY`. It is also the value of every artifact built at another `--tune` position because it was over a size limit at the one `<PREFIX>_TUNE` names (`tuning.md` §5.5¶2), whichever rung that artifact took or none, where it stands in place of any value of this table but `"forced"` and `"declined-lookaround-dfa"`: a DFA that also overflowed a state cap reads from `_ENGINE_WHY`, and a collapsed prefilter from `RX_VM_PREFILTER_LANG` |
 
 - <a id="s6-3-3-p3a"></a>[6.3.3¶3a] **A pattern with an `&`** (module `bool-ops`, `pattern_language.md` §7.13) has no VM form, so it never falls back: its artifact stamps `<PREFIX>_ENGINE "dfa"` and no `_ENGINE_WHY`, and `_ENGINE_SEL` is `"selected"`, `"forced"` (`--engine=dfa`) or `"size-cap-retry"`. Where another pattern's compile would move to the VM, this one is refused (`limits.md` §3.3.3¶3).
 - <a id="s6-3-3-p4"></a>[6.3.3¶4] **The last five are all "fell back"**, which `_ENGINE_WHY` cannot express (one exception: a `"size-cap-retry"` VM artifact whose DFA was declined, `limits.md` §8.4 rung 4b, carries `"dfa over the emitted-size cap: …"` in `_ENGINE_WHY`):
@@ -3087,9 +3089,9 @@ the pattern uses it; under `--features all` that is every module `all` holds,
 which leaves out `bool-ops` and the embedded-code modules (`cli.md` §1.17¶3). `PCREC_*`-named but per-artifact, in the `.c`.
 
 <a id="s6-3-11-p2"></a>[6.3.11¶2] **`<PREFIX>_TUNE`** — the `--tune` position asked for, a closed
-five-token string (`tuning.md` §5.3). Where only `min-size` fits the size limits
-the artifact is built there, and `<PREFIX>_ENGINE_SEL` says so (`tuning.md`
-§5.5¶2). At the default `"balanced"` nothing else differs from a
+five-token string (`tuning.md` §5.3). Where that position does not fit the size limits
+and another does, the artifact is built there, and `<PREFIX>_ENGINE_SEL` says
+so (`tuning.md` §5.5¶2). At the default `"balanced"` nothing else differs from a
 build with no `--tune` flag; at no position does an answer move
 (`tuning.md` §5.5).
 
@@ -3326,7 +3328,7 @@ larger.
   returns success with a degraded artifact: an allocation failure on a
   non-final internal attempt (the size-term ladder, an `--engine=auto` DFA
   overflow retry, a size-cap retry rung, the extra attempt a refusal makes to
-  learn its advice, the second run at `--tune=min-size`, `tuning.md` §5.5¶2) is reported as `-1` with a message that says "out of memory",
+  learn its advice, a later run at another `--tune` position, `tuning.md` §5.5¶2) is reported as `-1` with a message that says "out of memory",
   never absorbed by a later attempt and never told as a size refusal (K60,
   D109); an internal error in such an attempt is reported the same way, in its
   own words (one gap: an allocation that fails inside the search-code kit reads
