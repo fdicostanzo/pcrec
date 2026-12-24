@@ -693,6 +693,8 @@ static void cg_follow(Ctx *cx, PcrecGroupTab *tab, Ast *root)
                  .what = "lookbehind-width", .ud = &f };
     cg_condense(&l);
     cg_loop(&l);
+    if (tab->bref_memo->probes)
+        pcrec_walk_trace("lbreads", nrow, tab->bref_memo->probes);
 }
 
 /* ---- [DD-14 wave G] SPLICE ELIGIBILITY (design §6.3) ---------------------

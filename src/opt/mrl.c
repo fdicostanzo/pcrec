@@ -584,6 +584,7 @@ static long long wm_bref(const WMode *m, const Ast *a)
     for (int i = 0; i < a->u.bref.nrefs; i++) {
         const int g = a->u.bref.refs[i];
         if (g >= 0 && g <= t->ncap && t->row[g] && !t->settled[g]) final = false;
+        t->bref_memo->probes++;     /* the walk record counts members read */
         long long r = wm_row(m, g);
         if (m->col == WCOL_LO ? r < v : r > v) v = r;
     }

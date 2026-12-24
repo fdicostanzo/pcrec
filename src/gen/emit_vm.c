@@ -868,6 +868,7 @@ typedef struct {
      * ranges, `tabrd` by class and subject byte), each asked for once per
      * node (K223). */
     PcrecNames cls_at, wcls_at, tabrd_at;
+    size_t     pool_probes;     /* the walk record: their slots looked at */
     ClsTabChoice clstab;
     int      *clsatom;
     /* [CLS-TREE] S2 how each pool class's table-or-kit test is finally
@@ -1639,7 +1640,8 @@ static const PcrecCpRange *vm_cls_runs(Vm *v, const uint8_t *bits, int *n)
  * rows through `pcrec_clskit_deny_of`. */
 static int vm_cls(Vm *v, const uint8_t *bits)
 {
-    const size_t at = pcrec_names_get(&v->cls_at, (const char *)bits, 32, NULL);
+    const size_t at = pcrec_names_get(&v->cls_at, (const char *)bits, 32,
+                                      &v->pool_probes);
     if (at != SIZE_MAX) return (int)at;
     if (v->ncls == v->clscap) {
         int ncap = v->clscap ? v->clscap * 2 : 16;
@@ -1714,7 +1716,8 @@ static int vm_wcls(Vm *v, const Ast *a)
     int n;
     const PcrecCpRange *iv = pcrec_wcls_set(v->cx, a, &n);
     const size_t key_len = (size_t)n * sizeof *iv;
-    const size_t at = pcrec_names_get(&v->wcls_at, (const char *)iv, key_len, NULL);
+    const size_t at = pcrec_names_get(&v->wcls_at, (const char *)iv, key_len,
+                                      &v->pool_probes);
     if (at != SIZE_MAX) return (int)at;
     if (v->nwcls == v->wclscap) {
         int ncap = v->wclscap ? v->wclscap * 2 : 8;
@@ -1798,7 +1801,7 @@ static void vm_cls_note_read(Vm *v, int ci, const char *byte)
 {
     const char *key = pcrec_sb_fragf(&v->cx->arena, "%d %s", ci, byte);
     const size_t len = strlen(key);
-    if (pcrec_names_get(&v->tabrd_at, key, len, NULL) != SIZE_MAX) return;
+    if (pcrec_names_get(&v->tabrd_at, key, len, &v->pool_probes) != SIZE_MAX) return;
     pcrec_names_add(&v->cx->arena, &v->tabrd_at, key, len, 0);
     if (v->ntabrd == v->tabrdcap) {
         int ncap = v->tabrdcap ? v->tabrdcap * 2 : 16;
@@ -13261,10 +13264,11 @@ static void vm_emit_vars_resolve(Vm *v, const VmEntry *en)
         "    (void)raw_p; (void)raw_len;\n",
         en->ai, v->p, v->p, v->up, v->up, v->up, v->p, v->p);
 
+    size_t name_probes = 0;
     for (unsigned i = 0; i < cx->n_var_exps; i++) {
         const VarExp *x = cx->var_exps[i];
         const size_t nameidx = pcrec_names_get(&cx->var_name_at, x->name,
-                                               strlen(x->name), NULL);
+                                               strlen(x->name), &name_probes);
         if (nameidx == SIZE_MAX)
             pcrec_ctx_fail(cx, x->at,
                      "internal error: a ${...} selector has no resolved name "
@@ -13306,6 +13310,7 @@ static void vm_emit_vars_resolve(Vm *v, const VmEntry *en)
     }
 
     pcrec_sb_puts(c, "    return 0;\n}\n\n");
+    pcrec_walk_trace("varsel", (int)cx->n_var_exps, (long long)name_probes);
 }
 
 /* The ONE LINE that turns `<prefix>_vars_resolve` on at a call site, or `""`
@@ -14934,4 +14939,7 @@ void pcrec_emit_vm(Ctx *cx, Ast *root)
 #ifdef PCREC_CAND_TRACE
     pcrec_cand_path_trace(cx);   /* [OPT-REVEND] L0's `CANDPATH` record */
 #endif
+    if (v.ncls + v.nwcls + v.ntabrd)
+        pcrec_walk_trace("vmpool", v.ncls + v.nwcls + v.ntabrd,
+                         (long long)v.pool_probes);
 }

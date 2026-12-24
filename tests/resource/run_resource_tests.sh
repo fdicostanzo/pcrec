@@ -1780,6 +1780,117 @@ work_case reachwalk sites 60 2
 work_case possess shared 300 8
 work_case kept shared 300 4
 work_case lbedges lookbehind 300 2
+# K223 — THE REST OF THE LISTS READ ONCE PER ITEM. Same shape as above: what
+# one walk or index inspects at N and 2N. `brmark`: two names of N groups,
+# referenced in turn, each member list is read once (S5300). `lbreads`: N
+# groups that each refer to one name of N groups, reached from a lookbehind:
+# the members are read once per column (S5299), and `lbedges` takes the list as
+# one node (S5121). `vmpool`, `varsel`, `macros`: the emitter's pools of classes,
+# the variable a `${...}` names, the macros a code block undefines. `substrefs`:
+# a template's references and variables (S5301). A lookup that goes back to
+# reading its list records no step here, which reads as a witness that shrank.
+two_names() { printf '(?J)(z)(?:q%s%s%s){0}b' "$(walkwork_rep '(?<a>x)' "$1")" "$(walkwork_rep '(?<b>x)' "$1")" "$(walkwork_rep '(?:\k<a>\k<b>)' "$1")"; }
+lb_width() { python3 -I -c 'import sys; n = int(sys.argv[1]); print("(?J)" + "(?<a>x)" * n + "(\\k<a>\\k<a>)" * n + "(?<=" + "".join("(?%d)" % (n + i + 1) for i in range(n)) + "y)b", end="")' "$1"; }
+K223_BIG='--features all --max-emit-code-bytes=400000000 --max-emit-bytes=400000000'
+WALK_ARGS="$K223_BIG"
+walkwork_case brmark 'two names of N groups, referenced in turn' 500 "$(two_names 500)" "$(two_names 1000)" 2
+walkwork_case vmpool 'N distinct classes' 500 "$(python3 -I -c 'print("(x)\\1" + "".join("[\\x%02x\\x%02x\\xb5]" % (1 + i % 80, 90 + i // 80) for i in range(500)), end="")')" "$(python3 -I -c 'print("(x)\\1" + "".join("[\\x%02x\\x%02x\\xb5]" % (1 + i % 80, 90 + i // 80) for i in range(1000)), end="")')" 4
+walkwork_case varsel 'N variables' 500 "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(500)), end="")')" "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(1000)), end="")')" 3
+WALK_ARGS="$K223_BIG --allow-code=c"
+walkwork_case macros 'N named groups and a code block' 500 "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(500)) + "(?C`c: return RX_PASS;`)", end="")')" "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(1000)) + "(?C`c: return RX_PASS;`)", end="")')" 3
+WALK_ARGS="$K223_BIG" WALK_RC=1 WALK_SAYS='lookbehind'
+walkwork_case lbreads 'N groups referring to a name of N groups' 500 "$(lb_width 500)" "$(lb_width 1000)" 6
+walkwork_case lbedges 'N groups referring to a name of N groups' 500 "$(lb_width 500)" "$(lb_width 1000)" 2
+WALK_ARGS='--features all' WALK_RC= WALK_SAYS=
+subst_steps() {   # $1 n -> "n steps" of the substrefs record of a template of n references and n variables
+    local f="$WORKDIR/subst.$1" rc=0
+    python3 -I -c 'import sys; print("".join("${n%d}${!v%d}" % (i, i) for i in range(int(sys.argv[1]))), end="")' "$1" > "$f"
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "subst $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx --features subst-extended --subst-file "$f" -o "$WORKDIR/subst.c" > "$f.log" 2>&1 || rc=$?   # [K37]
+    [ "$rc" = 0 ] || { echo "rc$rc 0"; return; }
+    awk -F'\t' '$1 == "WALKWORK" && $2 == "substrefs" { sub(/^n=/, "", $3); sub(/^steps=/, "", $4); print $3, $4; f = 1 } END { if (!f) print "none 0" }' "$f.log"
+}
+read -r sbn1 sbs1 <<< "$(subst_steps 500)"
+read -r sbn2 sbs2 <<< "$(subst_steps 1000)"
+case "$sbn1$sbn2" in
+    *[!0-9]*) bad "[K223] substrefs: no record (got '$sbn1', '$sbn2')" ;;
+    *) if [ "$sbn1" -ge 1000 ] && [ "$sbs1" -ge "$sbn1" ] && [ "$sbs2" -ge "$sbn2" ] && [ "$sbs2" -le $((3 * sbn2)) ] && [ $((2 * sbs2)) -le $((5 * sbs1)) ]; then
+           ok "[K223] a template of N references and variables: $sbs1 -> $sbs2 steps over $sbn1 -> $sbn2"
+       else
+           bad "[K223] a template of N references and variables: $sbs1 -> $sbs2 steps over $sbn1 -> $sbn2 (under 1 or over 3 each, or over x2.5) — a list is read for each reference"
+       fi ;;
+esac
+# `--list-callouts` finds every file's chain in one search beside the reach
+# graph's own check, however many sites ask (S5302).
+lc_records() {   # $1 n: n files with code that one pattern calls -> the reachwalk records of the listing
+    local d rc=0; d="$(mktemp -d "$WORKDIR/lc.XXXXXX")"
+    work_source sites "$1" "$d" > /dev/null
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "lc $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" --features all $K223_BIG --list-callouts "$d/e.rxt" > "$d/log" 2>&1 || rc=$?   # [K37]
+    [ "$rc" = 0 ] || { echo "rc$rc"; return; }
+    awk -F'\t' '$1 == "WALKWORK" && $2 == "reachwalk" { r++ } END { print r + 0 }' "$d/log"
+}
+lcr1="$(lc_records 20)"; lcr2="$(lc_records 40)"
+if [ "$lcr1" = 2 ] && [ "$lcr2" = 2 ]; then
+    ok "[K223] --list-callouts over 20 and 40 files with code: two searches each"
+else
+    bad "[K223] --list-callouts over 20 and 40 files with code: $lcr1 and $lcr2 searches, expected 2 — a search per site"
+fi
+# THE MEASUREMENT READER links without the trace, so it is counted from
+# outside: instructions of one `--list-measurements` of a set with N cards, N
+# cells and N rows derived from a cell, at N, 2N, 4N, x2.6 a doubling (S5298).
+# Where `perf` cannot count (a hosted runner), one CPU ceiling at 8N instead.
+meas_set() {   # $1 n $2 file
+    python3 -I - "$1" "$2" "$ROOT_DIR/tests/knowledge" <<'PY'
+import sys
+n, p = int(sys.argv[1]), sys.argv[2]
+sys.path.insert(0, sys.argv[3])
+import ks_ref
+cards = ["kit\tbeta\t1\tform\tratio\tx\t-\t5\t5\tr\t30000\t-\t-", "kit\tg\t1\tform\tratio\tx\t-\t5\t5\tr\t30000\t-\t-"]
+rows = ["kit.beta.WALK\tratio\t1000000\t1\t1\t25\tmeasured\t-\t-\t-\t-\tunit"]
+for i in range(n):
+    cards.append("kit\tq%d\t1\tform\tratio\tx\t-\t5\t5\tr\t30000\t-\t-" % i)
+    rows.append("kit.q%d.WALK\tratio\t1\t1\t1\t25\tmeasured\t-\t-\t-\t-\tr" % i)
+    rows.append("kit.g.f%d\tratio\t1\t1\t1\t25\tderived\tinterp-log2\tc%07d\t-\t-\tr" % (i, n - 1))
+head = dict(format="1", id="fx", rev="1", isa="x86-64", tier="scratch", composite="0", members="",
+            unit_key="kit.beta.WALK", method="m", run="r", box="b", compiler="c", libc="",
+            code_commit="1", counters="x", partial="0", rows=str(len(rows)), values_digest="0" * 16)
+head["class"] = "x86_64/x"
+text = "#section header\n#key\tvalue\n" + "".join("%s\t%s\n" % kv for kv in head.items())
+text += "#section cards\n#owner\tquantity\tver\tdims\tunit\tsubject\tlengths\tlaunches\trounds\taa_rule\tgate_e6\tenv\tdeps\n" + "\n".join(cards) + "\n"
+text += "#section rows\n#key\tunit\tvalue_e6\tabs_ns_e6\tnoise_e6\tn\tstatus\tderivation\tinputs\tdeps\ttags\tsource\n" + "\n".join(rows) + "\n"
+text += "#section cells\n#cell\tgroup\tarm\tlength\tlaunch\tround\tns_e6\n" + "".join("c%07d\tg%d\ta\t64\t1\t25\t1\n" % (i, i) for i in range(n))
+open(p, "w").write(text)
+d = ks_ref.digest(ks_ref.load(p))   # read before the file is reopened
+open(p, "w").write(text.replace("0" * 16, d))
+PY
+}
+meas_count() {   # $1 n -> instructions, or "nocount" where perf cannot count, or "rcN"
+    local f="$WORKDIR/meas.$1" rc=0
+    meas_set "$1" "$f"
+    perf stat -x, -e instructions:u -o "$f.perf" -- true > /dev/null 2>&1 || { echo nocount; return; }
+    "$ROOT_DIR/scripts/watchdog" -l "meas $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- perf stat -x, -e instructions:u -o "$f.perf" -- "$PCREC" "--list-measurements=$f" > "$f.log" 2>&1 || rc=$?   # [K37]
+    [ "$rc" = 0 ] || { echo "rc$rc"; return; }
+    awk -F, '/instructions/ { print ($1 ~ /^[0-9]+$/) ? $1 : "nocount"; f = 1 } END { if (!f) print "nocount" }' "$f.perf"
+}
+mc1="$(meas_count 2000)"
+case "$mc1" in
+    nocount)
+        meas_set 16000 "$WORKDIR/meas.16000"
+        rc=0
+        "$ROOT_DIR/scripts/watchdog" -l "meas 16000" -s "$K7_SECS" -c 2 -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" "--list-measurements=$WORKDIR/meas.16000" > "$WORKDIR/meas.log" 2>&1 || rc=$?
+        if [ "$rc" = 0 ]; then ok "[K223] a measurement set of 16000 cards, cells and derived rows loads within 2 s of CPU (perf cannot count here)"
+        else bad "[K223] a measurement set of 16000 cards, cells and derived rows: rc=$rc within 2 s of CPU — a lookup reads its table for each row"; fi ;;
+    *[!0-9]*) bad "[K223] the measurement set did not load ($mc1)" ;;
+    *)
+        mc2="$(meas_count 4000)"; mc4="$(meas_count 8000)"
+        case "$mc2$mc4" in
+            *[!0-9]*) bad "[K223] the measurement set did not load ($mc2, $mc4)" ;;
+            *) if [ $((10 * mc2)) -le $((26 * mc1)) ] && [ $((10 * mc4)) -le $((26 * mc2)) ]; then
+                   ok "[K223] a measurement set at N=2000, 4000, 8000: $mc1 -> $mc2 -> $mc4 instructions"
+               else
+                   bad "[K223] a measurement set at N=2000, 4000, 8000: $mc1 -> $mc2 -> $mc4 instructions (over x2.6 a doubling) — a lookup reads its table for each row"
+               fi ;;
+        esac ;;
+esac
 # The rules the resolution keeps, each against what it gave before the index:
 # the nesting limit of `config ... from`,
 # binding order and delivered slots, and the three refusals of a name.

@@ -205,6 +205,7 @@ static void code_undef_live(Ctx *cx, StrBuf *c)
     Mac *mac = NULL;
     size_t nmac = 0, cap = 0;
     PcrecNames mac_at = { 0 };   /* name -> its index in `mac` (K223) */
+    size_t probes = 0;           /* the walk record: its slots looked at */
     const char *s = c->p ? c->p : "";
     const char *end = s + c->len;
     for (const char *l = s; l < end;) {
@@ -223,7 +224,7 @@ static void code_undef_live(Ctx *cx, StrBuf *c)
                 const char *nm = q;
                 while (q < le && code_ident_byte((unsigned char)*q)) q++;
                 const size_t n = (size_t)(q - nm);
-                size_t k = n ? pcrec_names_get(&mac_at, nm, n, NULL) : SIZE_MAX;
+                size_t k = n ? pcrec_names_get(&mac_at, nm, n, &probes) : SIZE_MAX;
                 if (k == SIZE_MAX && n) {
                     k = nmac;
                     if (nmac == cap) {
@@ -243,6 +244,7 @@ static void code_undef_live(Ctx *cx, StrBuf *c)
         }
         l = nl ? nl + 1 : end;
     }
+    if (nmac) pcrec_walk_trace("macros", (int)nmac, (long long)probes);
     for (size_t k = 0; k < nmac; k++)
         if (mac[k].live && !code_keep_name(cx, mac[k].p, mac[k].n))
             pcrec_sb_printf(c, "#undef %.*s\n", (int)mac[k].n, mac[k].p);
