@@ -39,6 +39,12 @@ l = importlib.machinery.SourceFileLoader('sp', sys.argv[0])
 m = importlib.util.module_from_spec(importlib.util.spec_from_loader('sp', l))
 l.exec_module(m)
 m.now = lambda: time.time() + 5 * 86400
+opened = m.R.open_root
+def fence(path):    # whatever the tool lets through, it never comes to a root that is not this test's
+    if not path.startswith(sys.argv[0][:-len('repo/scripts/scratchprune')]):
+        raise RuntimeError('THE TOOL WENT FOR %r' % path)
+    return opened(path)
+m.R.open_root = fence
 try:
     sys.exit(m.main())
 except m.Refused as x:
@@ -46,7 +52,7 @@ except m.Refused as x:
     sys.exit(2)
 PY
 n=0 q=$(mktemp -u kXXXXXX)    # names no command line on the box can hold: a folder that a process names is kept
-newroot() { n=$((n+1)); root=$R/r$n; mkdir -p "$root/scratch/$q$n.lane" "$root/$q$n.e/d"; echo x > "$root/$q$n.e/d/f"; echo x > "$root/scratch/$q$n.lane/f"; echo "$root" > "$root/.pcrec-scratch-root"; }
+newroot() { n=$((n+1)); root=$R/r$n; mkdir -p "$root/scratch/$q$n.lane" "$root/$q$n.e/d"; echo x > "$root/$q$n.e/d/f"; echo x > "$root/scratch/$q$n.lane/f"; printf '%s\n%s\n' "$root" "$P" > "$root/.pcrec-scratch-root"; }
 there() { [ -e "$root/$q$n.e/d/f" ] && [ -e "$root/scratch/$q$n.lane/f" ]; }
 gone() { [ ! -e "$root/$q$n.e" ] && [ ! -e "$root/scratch/$q$n.lane" ] && [ -d "$root/scratch" ]; }
 bashprune() { PCREC_TMPDIR=$1 bash -c ". '$P/scripts/tmpdir.sh'; pcrec_tmp_prune" 2>&1; }

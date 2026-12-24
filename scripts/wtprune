@@ -30,12 +30,22 @@
 #   9. no box-queue job still to run names it: no file among the queue's
 #      pending/, running/NAME/job and .incoming/ (a requeue on its way back)
 #      holds `worktrees/<name>` as whole path components (`worktrees/foo` is
-#      not `worktrees/foo2`). The queue is worktrees/.boxqueue, or
-#      PCREC_BOXQUEUE_DIR. done/ and failed/ do not keep. An unreadable job
+#      not `worktrees/foo2`). The queues are worktrees/.boxqueue and
+#      PCREC_BOXQUEUE_DIR's. done/ and failed/ do not keep. An unreadable job
 #      file keeps everything it is asked about. A job that only builds the
 #      path from parts (`$D/foo` with D=../worktrees) is not seen.
-# Removal itself is `git worktree remove` WITHOUT --force, so git re-checks
-# cleanliness at the moment of removal.
+# Removal is scripts/saferemove.py's (D226: by a written list, file by file, at
+# once, no holding area; never git's own one-call removal). Just before it acts
+# it asks again what git would ask: record and tree name each other, no lock, no
+# submodule, nothing modified or untracked. It also refuses a tree with another
+# repository's worktree, a repository that no test made, a socket, another
+# owner's file or a directory we may not write. Refused = nothing went. When
+# something changed after the list was written, that stays (FAILED), the rest is
+# gone, and the .git file stays too: git still knows the worktree, its branch and
+# commits are untouched, and `git -C worktrees/NAME checkout -- .` brings the
+# tracked files back; ignored files (build/) that went are not to be had again.
+# When all went, git drops its record of that one worktree; if other worktrees
+# are missing on disk too, the record stays and that is said.
 #
 # --force (Frank, 2026-10-18: dirty or nested worktrees are removed through
 # this switch, friendly removal first, NEVER rm -rf). Only with --apply and
@@ -47,25 +57,23 @@
 #     never under it);
 #   * gate 3 (merged): unmerged commits are printed (`git log main..HEAD
 #     --oneline`) and saved before the removal is attempted;
-#   * gate 4 (clean): plain `git worktree remove` is tried FIRST; only if git
-#     refuses for modified/untracked files does it print `git status -s`,
-#     save `git status -s`, `git diff HEAD` and the untracked list to
+#   * gate 4 (clean): the plain removal is tried FIRST; only if it refuses for
+#     modified/untracked files does it print `git status -s`, save
+#     `git status -s`, `git diff HEAD` and the untracked list to
 #     worktrees/.wtprune.force/<NAME>-<timestamp>.diff, audit-log the
-#     escalation and run `git worktree remove --force`.
+#     escalation and remove those files too.
 # Gates 2, 5, 6, 7, 8 and 9 (lock, quiet, cwd, mac-suite lock, keep-list /
 # contains-another-worktree, queued job) still apply in full; a target kept
-# by gate 9 is reported with the job's name (cancel or let it run first). If `--force` removal fails
-# the target is reported FAILED and its directory left on disk (git may have
-# unregistered it already): there is no rm -rf fallback.
+# by gate 9 is reported with the job's name (cancel or let it run first). A removal that fails is
+# reported FAILED and what stayed is left on disk: there is no other way to remove it.
 #
 # Non-git directories under worktrees/ (NAME-scratch, NAME-cell, logs) are
 # only LISTED as "unmanaged": they can hold a D27 author's undelivered work
 # or evidence a report cites, which no artifact check can rule out. Remove
 # one explicitly with --dir NAME (gates 5, 6, 7, 9 still apply; one with a
-# registered worktree inside stays). It goes by list, file by file
-# (scripts/saferemove.py, D226: no recursive remove); the list is kept in
-# worktrees/.wtprune.lists/. A tree with an unwritable directory, a socket or
-# another owner's file stays whole.
+# registered worktree inside stays). It goes by the same remover, with the same
+# refusals (a D27 cell's stub .git/ without commits is none). The lists of both
+# forms are kept in worktrees/.wtprune.lists/.
 #
 # Usage:
 #   scripts/wtprune                 dry run: one KEEP/REMOVE line per worktree
@@ -165,14 +173,13 @@ if [ -f "$wtdir/.mac-suite.lock" ]; then lock_owner=$(awk 'NR==1{print $1}' "$wt
 elif [ -f "$wtdir/.mac-suite.lock/owner" ]; then lock_owner=$(awk 'NR==1{print $1}' "$wtdir/.mac-suite.lock/owner")
 fi
 
-qdir=${PCREC_BOXQUEUE_DIR:-$wtdir/.boxqueue}
-
 # Gate 9: print why if a job still to run names worktrees/NAME. Read at each
 # call, not once. pending/ is read again last: a job can move between the
 # directories while they are being read.
 queued() {
-    local name=$1 f job where
-    for f in "$qdir"/pending/* "$qdir"/running/*/job "$qdir"/.incoming/* "$qdir"/pending/*; do
+    local name=$1 q f job where
+    for q in "$wtdir/.boxqueue" ${PCREC_BOXQUEUE_DIR:+"$PCREC_BOXQUEUE_DIR"}; do
+      for f in "$q"/pending/* "$q"/running/*/job "$q"/.incoming/* "$q"/pending/*; do
         [ -f "$f" ] || continue
         case $f in
             */running/*) job=${f%/job}; job=${job##*/}; where=running ;;
@@ -186,6 +193,7 @@ queued() {
             END { exit !found }' "$f" 2>/dev/null; then
             echo "queued job $job ($where) names it"; return 0
         fi
+      done
     done
     return 1
 }
@@ -222,6 +230,9 @@ force_log_path() {
     mkdir -p "$wtdir/.wtprune.force" || exit 2
     printf '%s/.wtprune.force/%s-%s.diff' "$wtdir" "$(printf '%s' "$1" | tr / _)" "$(date '+%Y%m%dT%H%M%S')"
 }
+
+# Worktree NAME goes: 0 gone, 3 refused for modified/untracked files, 1 anything else (its text says what).
+gone() { python3 -I "$here/saferemove.py" --worktree "$wtdir" "$@" 2>&1; }
 
 # Report one successful removal (NAME BRANCH SUFFIX), then the optional branch delete.
 removed_ok() {
@@ -289,22 +300,23 @@ for j in $(seq 0 "$i"); do
         git -C "$p" log main..HEAD --oneline | sed 's/^/          /'
         audit "FORCE $name unmerged-commits=$(git -C "$p" rev-list --count main..HEAD) log=${fl#$repo/}"
     fi
-    if out=$(g worktree remove "$p" 2>&1); then
-        removed_ok "$name" "${wt_branch[j]}" ""
-    elif [ $force = 1 ] && printf '%s\n' "$out" | grep -q 'modified or untracked'; then
+    out=$(gone "$name"); why=$?
+    if [ $why = 0 ]; then
+        printf '%s\n' "$out"; removed_ok "$name" "${wt_branch[j]}" ""
+    elif [ $force = 1 ] && [ $why = 3 ]; then
         [ -n "$fl" ] || { fl=$(force_log_path "$name"); echo "# wtprune --force $name head=${wt_head[j]} $(date '+%Y-%m-%dT%H:%M:%S%z')" >> "$fl"; }
-        echo "        git refuses $name for modified/untracked files; escalating. git status -s:"
+        echo "        $name has modified/untracked files; escalating. git status -s:"
         git -C "$p" status -s | sed 's/^/          /'
         { echo "## git status -s"; git -C "$p" status -s
           echo "## git diff HEAD"; git -C "$p" diff HEAD
           echo "## untracked (git ls-files --others --exclude-standard)"
           git -C "$p" ls-files --others --exclude-standard; } >> "$fl"
         echo "        saved to ${fl#$repo/}"
-        audit "FORCE $name escalating to worktree remove --force dirty=$dirt unmerged=$unm log=${fl#$repo/}"
-        if out=$(g worktree remove --force "$p" 2>&1); then
-            removed_ok "$name" "${wt_branch[j]}" " (forced)"
+        audit "FORCE $name escalating to modified/untracked files dirty=$dirt unmerged=$unm log=${fl#$repo/}"
+        if out=$(gone "$name" --dirty); then
+            printf '%s\n' "$out"; removed_ok "$name" "${wt_branch[j]}" " (forced)"
         else
-            printf 'FAILED  %-28s %s\n' "$name" "$out"; echo "        directory left on disk: no rm -rf fallback (git may already have unregistered it); report it to the manager — never rm -rf"
+            printf 'FAILED  %-28s %s\n' "$name" "$out"; echo "        what is left stays on disk: no other way to remove it; report it to the manager"
             audit "FAILED $name (force): $out"; rc=1
         fi
     else
@@ -336,9 +348,8 @@ for n in ${dirs[@]+"${dirs[@]}"}; do
     if why=$(busy "$d" "$n"); then printf 'KEEP    %-28s %s\n' "$n" "$why"; continue; fi
     if [ $apply = 0 ]; then printf 'REMOVE  %-28s (dry run) non-git dir\n' "$n"; continue; fi
     audit "remove dir $n"
-    if python3 -I "$here/saferemove.py" --worktrees-dir "$wtdir" "$n"; then echo "REMOVED $n"; else echo "FAILED  $n"; rc=1; fi
+    if python3 -I "$here/saferemove.py" --dir "$wtdir" "$n"; then echo "REMOVED $n"; else echo "FAILED  $n"; rc=1; fi
 done
 
-[ $apply = 1 ] && g worktree prune
 echo "wtprune: $nrm $([ $apply = 1 ] && echo removed || echo removable), $nkeep kept$([ $apply = 0 ] && echo ' — dry run; re-run with --apply')"
 exit $rc

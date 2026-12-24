@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
 """saferemove.py: the ONE place in our clean-up tools that removes anything (D226).
 
-Users: scripts/scratchprune (and through it scripts/tmpdir.sh's age prune) and scripts/wtprune --dir. They DECIDE; this
+Users: scripts/scratchprune (and through it scripts/tmpdir.sh's age prune) and scripts/wtprune. They DECIDE; this
 module acts. There is no rm, no shell, no recursive remove and no "find and delete" here or in them:
   * scan() walks a tree without following a link and reports every entry: path, type, device, inode, size, times, links.
   * a list of those entries is written to disk (ListFile) BEFORE anything moves or goes.
-  * move() renames one listed entry into a holding area; remove() unlinks the files of a list one at a time, relative to an
+  * move() renames one listed entry into a holding area, never over something; remove() unlinks the files of a list one at a time, relative to an
     open directory, each re-checked just before; a directory goes by rmdir, which fails unless it is empty.
 So what is not on the list, or is no longer what the list says, stays, and every folder above it stays with it.
 Never chmod: a tree we may not read, write or enter is a PROBLEM, and a problem keeps the whole candidate.
 What remains open: between the re-check and the unlink of ONE file there is no lock; the holding area is closed to others.
 
-Command line, for wtprune only:  saferemove.py --worktrees-dir REPO/worktrees NAME
+Command line, for wtprune only (at once, no holding area):
+  saferemove.py --dir REPO/worktrees NAME                  a directory that is no worktree
+  saferemove.py --worktree REPO/worktrees NAME [--dirty]   a git worktree; --dirty: with modified or untracked files
+Exit: 0 gone, 1 refused or something stayed, 3 refused only because it has modified or untracked files.
 """
-import errno, gzip, json, os, re, stat, sys, time, zlib
+import ctypes, errno, gzip, json, os, re, stat, subprocess, sys, time, zlib
 
 NAME = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]*\Z')    # a candidate's name: one plain component
 DIRF = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 MAXDEPTH = 200    # deeper is a problem (one open descriptor per level)
+TESTERS = {'t@t', 'c@x', 'x@x', 'a@b', 'selftest@invalid', 't@example.invalid'}    # who commits in a repository a test made
 
 
 class Refused(Exception):
@@ -77,6 +81,7 @@ class Facts:
         self.ino = None
         self.units = []              # the subtrees that can go as one (all of it, unless some paths stay)
         self.repos, self.pointers = [], []    # git repositories; .git files and links
+        self.own = None              # repository(): the first of repos that no test made, '' for none, None: not asked
 
     def key(self):
         return (self.n, self.bytes, self.newest, self.ino, self.units, self.problem)
@@ -84,6 +89,13 @@ class Facts:
 
 class Stop(Exception):
     pass
+
+
+def row(path, s):
+    """A list entry: path, type ('?': no file, directory or link, or not ours), device, inode, size, mtime, ctime, links."""
+    m = s.st_mode
+    kind = 'd' if stat.S_ISDIR(m) else 'l' if stat.S_ISLNK(m) else 'f' if stat.S_ISREG(m) else '?'
+    return [path, kind if s.st_uid == os.getuid() else '?', s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_nlink]
 
 
 def scan(base, rel, stay=frozenset(), emit=None, stop=None):
@@ -118,8 +130,7 @@ def scan(base, rel, stay=frozenset(), emit=None, stop=None):
                 f.units.append(path)
                 inside = True
             if emit:
-                emit([path, 'd' if d else 'l' if islnk(mode) else 'f', s.st_dev, s.st_ino, s.st_size,
-                      s.st_mtime_ns, s.st_ctime_ns, s.st_nlink])
+                emit(row(path, s))
         if name == '.git' and not d and not stays:
             f.pointers.append(path)
         if not d:
@@ -193,20 +204,19 @@ class ListFile:
         end = rows.pop() if rows else None
         if not isinstance(end, dict) or end['n'] != len(rows):
             raise Refused('the list %s is not whole' % name)
+        if any(c in ('', '.', '..') for p in end['units'] + [e[0] for e in rows] for c in p.split('/')):
+            raise Refused('the list %s holds a path that leaves its folder' % name)
         return end['units'], rows
 
 
-def same(e, s, moved=False):
-    """Is what stands there (s) still what the list says (e)? A directory is its inode: its times move as its files go."""
-    kind = 'd' if stat.S_ISDIR(s.st_mode) else 'l' if stat.S_ISLNK(s.st_mode) else 'f' if stat.S_ISREG(s.st_mode) else '?'
-    if (kind, s.st_dev, s.st_ino, s.st_uid) != (e[1], e[2], e[3], os.getuid()):
+def same(e, r, moved=False):
+    """Is what stands there (r, its row) still what the list says (e)? A directory is its inode: its times move as its files go."""
+    if r[1:4] != e[1:4] or r[1] == '?':
         return False
-    if kind == 'd':
+    if r[1] == 'd':
         return True
-    if (s.st_size, s.st_mtime_ns) != (e[4], e[5]):
-        return False
     # our own rename, and the removal of another name of the same file, move the ctime
-    return s.st_ctime_ns == e[6] or moved or s.st_nlink < e[7]
+    return r[4:6] == e[4:6] and (r[6] == e[6] or moved or r[7] < e[7])
 
 
 def there(dfd, name):
@@ -216,22 +226,46 @@ def there(dfd, name):
         return None
 
 
+def rename(sfd, sname, dfd, dname):
+    """A rename that never replaces what stands at the new place, whoever put it there and when."""
+    f = getattr(ctypes.CDLL(None, use_errno=True), 'renameat2', None)
+    if f is None:
+        raise Refused('this system has no rename that never replaces')
+    if f(sfd, os.fsencode(sname), dfd, os.fsencode(dname), 1):    # 1: RENAME_NOREPLACE
+        e = ctypes.get_errno()
+        raise Refused('the place is taken: %s' % ascii(dname)) if e == errno.EEXIST else OSError(e, os.strerror(e))
+
+
 def move(sfd, sname, dfd, dname, entry, moved=False):
     """Rename one listed entry (same disk, no copy) to a place that must be free."""
     s = there(sfd, sname)
-    if s is None or not same(entry, s, moved):
+    if s is None or not same(entry, row('', s), moved):
         raise Refused('changed since the list: %s' % ascii(entry[0]))
-    if there(dfd, dname) is not None:
-        raise Refused('the place is taken: %s' % ascii(dname))
-    os.rename(sname, dname, src_dir_fd=sfd, dst_dir_fd=dfd)
-    if not same(entry, os.stat(dname, dir_fd=dfd, follow_symlinks=False), True):
-        os.rename(dname, sname, src_dir_fd=dfd, dst_dir_fd=sfd)
+    rename(sfd, sname, dfd, dname)
+    if not same(entry, row('', os.stat(dname, dir_fd=dfd, follow_symlinks=False)), True):
+        rename(dfd, dname, sfd, sname)
         raise Refused('replaced while we moved it: %s' % ascii(entry[0]))
 
 
-def remove(dfd, top, unit, entries, moved=False):
+def compare(dfd, top, unit, entries):
+    """The tree at dfd/top against the list of `unit`: ([paths that are gone], [(path, what is new or changed there)])."""
+    was, other = {e[0]: e for e in entries}, []
+
+    def see(r):
+        path = unit + r[0][len(top):]
+        e = was.pop(path, None)
+        if e is None or not same(e, r, moved=path == unit):
+            other.append((path, 'new since the list' if e is None else 'changed since the list'))
+    f = scan(dfd, top, emit=see)
+    if f.problem:
+        other.append((unit, f.problem))
+    return list(was), other
+
+
+def remove(dfd, top, unit, entries, moved=False, last=None):
     """Remove the listed tree `unit`, which stands at dfd/top. `entries`: the list's entries at or below unit, in list
-    order (a directory before what is in it). Returns (gone, [what stays and why])."""
+    order (a directory before what is in it). `last`: a path that goes only when all before it went. Returns (gone, [what
+    stays and why])."""
     dirs = {e[0]: (e[2], e[3]) for e in entries if e[1] == 'd'}
     stack, gone, left = [], 0, []    # stack: the open directories from the unit down to the one we work in
 
@@ -255,6 +289,8 @@ def remove(dfd, top, unit, entries, moved=False):
         for e in reversed(entries):
             path = e[0]
             try:
+                if path == last and left:
+                    raise Refused('stays with the rest')
                 if path == unit:
                     while stack:
                         os.close(stack.pop()[1])
@@ -264,7 +300,7 @@ def remove(dfd, top, unit, entries, moved=False):
                 s = there(at, name)
                 if s is None:
                     continue
-                if not same(e, s, moved and path == unit):
+                if not same(e, row(path, s), moved and path == unit):
                     raise Refused('changed since the list')
                 if e[1] == 'd':
                     os.rmdir(name, dir_fd=at)
@@ -289,36 +325,129 @@ def forget(run_fd, names, subdir):
         os.unlink(n, dir_fd=run_fd)
 
 
-def worktrees_dir(root, name):
-    """wtprune --dir: the directory root/name, root being REPO/worktrees. wtprune has judged it."""
-    if not NAME.match(name):
+# ---------------------------------------------------------------- somebody else's work in a tree
+
+def git(where, *a, given=None, env=(), ok=(0,)):
+    """git's answer; a failure or a word on stderr is a refusal."""
+    rest = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+    p = subprocess.run(['git', *where, *a], input=given, capture_output=True, timeout=120, env=dict(rest, LC_ALL='C', GIT_OPTIONAL_LOCKS='0', **dict(env)))
+    if p.returncode not in ok or p.stderr:
+        raise Refused('git %s failed: %s' % (a[0], p.stderr.decode('utf8', 'replace').strip()[:100]))
+    return p.stdout
+
+
+def pointer(base, path, f):
+    """Why base/path stays: a .git file or link in it is somebody's worktree, unless its target is gone or in here too."""
+    for p in f.pointers:
+        g = base + '/' + p
+        with open(g, errors='surrogateescape') if not os.path.islink(g) else open(os.devnull) as h:
+            t = os.readlink(g) if os.path.islink(g) else h.read(9999).strip().removeprefix('gitdir: ')
+        t = os.path.realpath(os.path.join(os.path.dirname(g), t))
+        if os.path.lexists(t) and not t.startswith(base + '/' + path + '/'):
+            return 'another repository\'s worktree is in it: ' + ascii(p)
+
+
+def repository(base, f):
+    """Why the tree stays: a repository in it that no test made."""
+    if f.own is None:
+        f.own = next((p for p in f.repos if not made_by_a_test(base + '/' + p)), '')
+    if f.own:
+        return 'a repository that no test made is in it: ' + ascii(f.own)
+
+
+def made_by_a_test(gitdir):
+    """Every commit object in it, reachable or not, is by a tester's address (none at all: nothing to lose)."""
+    at = ['--git-dir=' + gitdir]
+    env = {'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_NO_LAZY_FETCH': '1'}
+    ids = [l.split()[0] for l in git(at, 'cat-file', '--batch-all-objects', '--batch-check', env=env).splitlines() if l.split()[1] == b'commit']
+    if len(ids) > 500:
+        return False
+    text = git(at, 'cat-file', '--batch', given=b'\n'.join(ids) + b'\n', env=env) if ids else b''
+    who = re.findall(rb'^(?:author|committer) .*<([^>\n]*)> \d+ [-+]\d+$', text, re.M)
+    return len(who) >= 2 * len(ids) and all(a.decode('utf8', 'replace') in TESTERS for a in who)
+
+
+# ---------------------------------------------------------------- wtprune's two acts
+
+class Dirty(Refused):
+    pass
+
+
+def record_of(repo, path, dirty):
+    """What `git worktree remove` asks before it removes, asked of git just before we do. Returns the worktree's record."""
+    with open(path + '/.git') as h:
+        rec = os.path.realpath(os.path.join(path, h.read(9999).strip().removeprefix('gitdir: ')))
+    if os.path.dirname(rec) != os.path.realpath(repo + '/.git/worktrees'):
+        raise Refused('not a worktree of this repository')
+    with open(rec + '/gitdir') as h:
+        if os.path.realpath(os.path.join(rec, h.read(9999).strip())) != path + '/.git':
+            raise Refused('its record names another place')
+    if os.path.lexists(rec + '/locked'):
+        raise Refused('git worktree locked')
+    if b'\n160000 ' in b'\n' + git(['-C', path], 'ls-files', '-s') or os.path.isdir(rec + '/modules') and os.listdir(rec + '/modules'):
+        raise Refused('it has a submodule')
+    if not dirty and git(['-C', path], 'status', '--porcelain', '--untracked-files=normal', '--ignore-submodules=none'):
+        raise Dirty('it has modified or untracked files')
+    return rec
+
+
+def drop_record(repo, rec):
+    """git forgets the one worktree that is gone. `git worktree prune` takes every record without a directory, so it runs
+    only when ours is the only one."""
+    def prune(*a):
+        p = subprocess.run(['git', '-C', repo, 'worktree', 'prune', *a], capture_output=True, text=True, timeout=120, env=dict(os.environ, LC_ALL='C'))
+        return [l for l in (p.stdout + p.stderr).splitlines() if l]
+    gone = prune('-n', '-v')
+    if len(gone) == 1 and gone[0].startswith('Removing worktrees/%s: ' % os.path.basename(rec)):
+        gone = prune()
+    if os.path.lexists(rec):
+        print('  it is gone, but git keeps its record. Look, then run git worktree prune: %s' % '; '.join(gone))
+
+
+def for_wtprune(root, name, worktree=False, dirty=False):
+    """The tree root/name goes, root being REPO/worktrees. wtprune has judged it. True when all of it went."""
+    parts, repo = name.split('/'), os.path.dirname(root)
+    if not all(NAME.match(p) for p in parts) or len(parts) > 1 and not worktree:
         raise Refused('bad name %r' % name)
-    if os.path.basename(root) != 'worktrees' or not os.path.isdir(os.path.dirname(root) + '/.git'):
+    if os.path.basename(root) != 'worktrees' or not os.path.isdir(repo + '/.git'):
         raise Refused('%s is not the worktrees/ of a repository' % root)
     fd = open_root(root)
     if mounts_under(root + '/' + name):
         raise Refused('a file system is mounted in it')
-    s = there(fd, name)
+    at = descend(fd, parts[:-1])
+    s = there(at, parts[-1])
     if s is None or not stat.S_ISDIR(s.st_mode):
         raise Refused('not a directory')
     if there(fd, '.wtprune.lists') is None:
         os.mkdir('.wtprune.lists', 0o700, dir_fd=fd)
-    lists, lname = descend(fd, ['.wtprune.lists']), '%s-%s.gz' % (name, time.strftime('%Y%m%dT%H%M%S'))
+    lists, lname = descend(fd, ['.wtprune.lists']), '%s-%s-%09d.gz' % ('_'.join(parts), time.strftime('%Y%m%dT%H%M%S'), time.time_ns() % 10**9)
     f = ListFile.write(lists, lname, lambda emit: scan(fd, name, emit=emit))
-    if f.problem:
-        raise Refused(f.problem)
-    gone, left = remove(fd, name, name, ListFile.read(lists, lname)[1])
+    own = name + '/.git'    # a worktree's own .git file goes last: until then git still knows the worktree
+    if worktree and own in f.pointers:
+        f.pointers.remove(own)
+    why = f.problem or pointer(root, name, f) or repository(root, f)
+    if why:
+        raise Refused(why)
+    rec = record_of(repo, root + '/' + name, dirty) if worktree else None
+    entries = ListFile.read(lists, lname)[1]
+    entries.sort(key=lambda e: 0 if e[0] == name else 1 if e[0] == own else 2)
+    gone, left = remove(at, parts[-1], name, entries, last=own)
     for path, why in left[:5]:
         print('  stays: %s: %s' % (ascii(path), why))
     print('  %d of %d entries removed, list worktrees/.wtprune.lists/%s' % (gone, f.n, lname))
-    return 1 if left else 0
+    if left and worktree:
+        print('  git still knows it as a worktree: `git -C worktrees/%s checkout -- .` brings its tracked files back' % name)
+    if rec and not left:
+        drop_record(repo, rec)
+    return not left
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 4 or sys.argv[1] != '--worktrees-dir':
-        sys.exit('usage: saferemove.py --worktrees-dir REPO/worktrees NAME (for scripts/wtprune --dir)')
+    a = sys.argv[1:]
+    if len(a) not in (3, 4) or a[0] not in ('--dir', '--worktree') or a[3:] not in ([], ['--dirty']) or a[3:] and a[0] == '--dir':
+        sys.exit('usage: saferemove.py --dir|--worktree REPO/worktrees NAME [--dirty] (for scripts/wtprune)')
     try:
-        sys.exit(worktrees_dir(sys.argv[2], sys.argv[3]))
-    except (Refused, OSError) as x:
-        print('  refused, nothing more removed: %s' % x)
-        sys.exit(1)
+        sys.exit(0 if for_wtprune(a[1], a[2], a[0] == '--worktree', bool(a[3:])) else 1)
+    except (Refused, OSError, subprocess.SubprocessError) as x:
+        print('  refused: %s' % x)
+        sys.exit(3 if isinstance(x, Dirty) else 1)

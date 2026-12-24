@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""wipe(DIR): a self-test's own fresh directory under the scratch root (its name begins with `sp`) goes, by list, with
-scripts/saferemove.py. The test's stand-in for a recursive remove (D216, D226). Command line: wipe.py DIR"""
-import importlib.util, os, pwd, stat, sys
+"""wipe(DIR): a self-test's own fresh directory under the scratch root, or one below it, goes, by list, with
+scripts/saferemove.py. Only the names that the tests' mkdtemp and mktemp calls make are taken. The test's stand-in for a
+recursive remove (D216, D226). Command line: wipe.py DIR"""
+import importlib.util, os, pwd, re, stat, sys
 
 
 def wipe(top):
@@ -9,7 +10,7 @@ def wipe(top):
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     root = '/var/tmp/pcrec-%s/' % pwd.getpwuid(os.getuid()).pw_name
-    if not top.startswith((root + 'scratch/sp', root + 'sptest')) or os.path.realpath(top) != top:
+    if not re.match(re.escape(root) + r'(scratch/sptest\.\w{8}|scratch/sptmpdir\.\w{6}|sptest_outside\.\w{8})(/|\Z)', top) or os.path.realpath(top) != top:
         raise SystemExit('wipe: not a test directory: %r' % top)
     for d, ds, fs in os.walk(top):    # open what a case closed, and drop what the remover will not touch
         for n in ds + fs:
