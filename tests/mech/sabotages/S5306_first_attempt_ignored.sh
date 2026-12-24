@@ -10,5 +10,5 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(?m)^(?:
 SAB_REACH_EXPECT='REACH-S5306'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (attempt && dfa_runs_without(d, d->s0, q, parked, seen, stack)) return false;'
-SAB_AFTER='    if (0 && attempt && dfa_runs_without(d, d->s0, q, parked, seen, stack)) return false;   /* SABOTAGE S5306 */'
+SAB_BEFORE='    if (dfa_runs_without(d, d->s0, q, seen, stack)) return true;'
+SAB_AFTER='    if (0 && dfa_runs_without(d, d->s0, q, seen, stack)) return true;   /* SABOTAGE S5306 */'

@@ -6293,7 +6293,7 @@ typedef struct CandPf {
  * (`empty`; the meet `caller ⊓ body` reads it, §1.1). A NULL emitter is a
  * route whose walk another emitter writes (the VM's composite). */
 enum {
-    CLP_NEXT = 0,   /* NEXT's candidate-start scan, where it runs on every call */
+    CLP_NEXT = 0,   /* NEXT's candidate-start scan (`req_proving_scan` says of which calls) */
     CLP_OWN,        /* the walk's own search, for the byte `proves` names */
     CLP_SELF        /* the row asks for no pre-check, whatever its search looks
                      * for. `empty` reads nothing. `rev-end` reads back from
@@ -9952,20 +9952,18 @@ static void dfa_cand_scan(Ctx *cx, CandSlot reader, CandScan *cs)
 }
 
 /* Can machine `d`, entered at state `from`, run on without end over bytes
- * other than `q` without entering `parked` (-1: no such state)? True where
- * the states so reached hold a cycle: a text without `q` then keeps the
- * machine running to its end, and a scan that runs in `parked` alone never
- * starts. A depth-first walk over the byte classes, its stack one entry per
- * state; `seen` keeps the finished states of earlier calls with the same
- * `parked` and `q`. A BOUNDED scan edge's own cells read dead: its bytes lead
- * to `scan_next` (`DState.scan_span`). */
-static bool dfa_runs_without(const Dfa *d, int from, int q, int parked,
+ * other than `q`? True where the states so reached hold a cycle: a text
+ * without `q` then keeps the machine running to its end. A depth-first walk
+ * over the byte classes, its stack one entry per state; `seen` keeps the
+ * finished states of earlier calls with the same `q`. A BOUNDED scan edge's
+ * own cells read dead: its bytes lead to `scan_next` (`DState.scan_span`). */
+static bool dfa_runs_without(const Dfa *d, int from, int q,
                              unsigned char *seen, int (*stack)[2])
 {
     enum { NEW = 0, OPEN, DONE };
     unsigned char other[256] = { 0 };   /* the classes holding a byte but `q` */
     int n = 0;
-    if (from < 0 || from == parked || seen[from] == DONE) return false;
+    if (from < 0 || seen[from] == DONE) return false;
     for (int b = 0; b < 256; b++) if (b != q) other[d->clsmap[b]] = 1;
     seen[from] = OPEN;
     stack[n][0] = from; stack[n++][1] = 0;
@@ -9975,7 +9973,7 @@ static bool dfa_runs_without(const Dfa *d, int from, int q, int parked,
         if (!other[cls]) continue;
         const DState *ds = &d->st[st];
         int to = ds->scan_span > 0 && pcrec_scan_has(ds, cls) ? ds->scan_next : ds->tr[cls];
-        if (to < 0 || to == parked || seen[to] == DONE) continue;
+        if (to < 0 || seen[to] == DONE) continue;
         if (seen[to] == OPEN) return true;
         seen[to] = OPEN;
         stack[n][0] = to; stack[n++][1] = 0;
@@ -9983,23 +9981,19 @@ static bool dfa_runs_without(const Dfa *d, int from, int q, int parked,
     return false;
 }
 
-/* [K249] Does the candidate-start scan for byte `q` settle every call,
- * wherever the caller starts it? On the unanchored route the scan runs in the
- * forward machine's start state `s0`, and a call from an interior position
- * begins in the state its left context selects (`(?<!a)z` after an `a`); on
- * the attempt route the first attempt runs ahead of the scan. It settles the
- * call unless the machine can run on without `q` and without that state. */
-static bool cand_scan_every_call(Ctx *cx, int q)
+/* [K249] On the attempt route the call's first attempt runs AHEAD of the scan
+ * for byte `q`: can one read on to the text's end without `q`? An attempt
+ * begins in `s0` at position 0 and elsewhere in the state its left context
+ * selects. */
+static bool attempt_runs_without(Ctx *cx, int q)
 {
     const Dfa *d = &cx->job->dfa;
-    bool attempt = cand_route_of(cx) == CAND_ROUTE_ATTEMPT;
-    int parked = attempt ? -1 : d->s0;
     unsigned char *seen = pcrec_arena_alloc(&cx->arena, (size_t)d->n + 1);
     int (*stack)[2] = pcrec_arena_alloc(&cx->arena, ((size_t)d->n + 1) * sizeof *stack);
-    if (attempt && dfa_runs_without(d, d->s0, q, parked, seen, stack)) return false;
+    if (dfa_runs_without(d, d->s0, q, seen, stack)) return true;
     for (PcrecSeedIter it = pcrec_dfa_seed_iter_g(d); pcrec_dfa_seed_iter_next(cx, d, &it); )
-        if (dfa_runs_without(d, it.state, q, parked, seen, stack)) return false;
-    return true;
+        if (dfa_runs_without(d, it.state, q, seen, stack)) return true;
+    return false;
 }
 
 /* How often the artifact's candidate-start scan stops, in ppm of subject
@@ -10167,9 +10161,8 @@ static const mf_class *req_walk_pres(const CandSel *s, const mf_pres_proof *proo
     return w->pres;
 }
 /* [K249] THE SEARCH THAT STANDS FOR THE PRE-CHECK: what the search the body
- * runs on EVERY call proves of the needed byte or run, into `cs` (nothing
- * proven: `byte` -1), and whose search it is, the body's LOCATE row's
- * `CLP_*`. The one reader of `presence`: G1 (`dominated`), the quiet re-read
+ * runs proves of the needed byte or run, into `cs` (nothing proven: `byte`
+ * -1), and whose search it is, the body's LOCATE row's `CLP_*`. The one reader of `presence`: G1 (`dominated`), the quiet re-read
  * of its proof and the trace build's shadow all ask here.
  *
  * LOCATE is read on the body's route, whatever route PRESENCE is asked on, so
@@ -10189,7 +10182,14 @@ static unsigned req_proving_scan(Ctx *cx, CandScan *cs)
         if (l->presence != CLP_NEXT) return l->presence;
     }
     dfa_cand_scan(cx, CAND_SLOT_PRESENCE, cs);
-    if (cs->byte >= 0 && !cand_scan_every_call(cx, cs->byte)) {
+    /* On the DFA route the scan counts though only a call that begins in the
+     * start state it runs in (`s0`) runs it: `dominated` there means "on every
+     * call from a start state that scans". A call whose left context selects
+     * another state (`(?<!a)z` after an `a`) can read a text without the byte
+     * once, to its end; a pre-check would cost every match a second search
+     * (K249's open part). */
+    if (cs->byte >= 0 && cand_route_of(cx) == CAND_ROUTE_ATTEMPT &&
+        attempt_runs_without(cx, cs->byte)) {
         cs->byte = -1;
         cs->one_byte = cs->run_verified = false;
     }
@@ -12256,7 +12256,7 @@ static const CandRow cand_rows[] = {
     { .c = { "dominated", 0, req_dominated_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "dominated", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 3, "dominated" } },
-      .desc = "the body asks for no pre-check (rev-end, which reads back from the text's end; the cover window search, whose test is one window of fixed width; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search that runs on every call (the candidate-start scan where no call can run past it, the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
+      .desc = "the body asks for no pre-check (rev-end, which reads back from the text's end; the cover window search, whose test is one window of fixed width; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search the body runs (the candidate-start scan, unless a first attempt ahead of it can read on without the byte; the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
       .u.admit = { REQ_ADMIT_DOMINATED } },
     { .c = { "lone-test", 0, req_lone_test_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "lone-test", .map = CM_PRESENCE,

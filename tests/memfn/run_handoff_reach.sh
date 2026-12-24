@@ -228,7 +228,7 @@ else
     bad "the needed byte's early test: $(grep '^FAIL\|Error' "$work/lone.log" | head -n 12 | tr '\n' ';')"
 fi
 
-# [K249] AND ON EVERY CALL (tuning.md §2.29): the level in basic blocks a byte
+# [K249] AND THE NEEDED BYTE IS TESTED (tuning.md §2.29): the level in basic blocks a byte
 # on texts without the needed byte, and the stamps by hand.
 if python3 "$root/tests/litscan/needed_level.py" "$pcrec" >"$work/level.log" 2>&1; then
     ok "$(tail -n 1 "$work/level.log")"

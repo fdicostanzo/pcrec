@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tests/litscan/needed_level.py -- [K249] A SEARCH KEEPS THE TEST "IS THE
-NEEDED BYTE STILL AHEAD?" UNLESS WHAT IT RUNS ON EVERY CALL PROVES IT
+NEEDED BYTE STILL AHEAD?" UNLESS THE SEARCH IT RUNS PROVES IT
 (docs/spec/tuning.md §2.29).
 
     needed_level.py PCREC      (run by tests/memfn/run_handoff_reach.sh)
@@ -30,15 +30,12 @@ LEVEL = [
     (r"(?<=x)q[^;]*;", "byte", b"x", b"q", 0, ONCE),
     (r"[a-z]+@x", "utf8", b"a", b"a@", 0, FEW),
     (r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "utf8", b"", b"a@", 0, FEW),
-    # the start scan runs in one start state, and this call begins in another
-    (r"(?>(?<!a)z)", "byte", b"", b"a", 1, FEW),
-    (r"\bz\w*", "byte", b"", b"a", 1, FEW),
-    (r"(?:\b|a)*a", "byte", b"", b"b", 1, FEW),
-    (r"\bab(?:cab)*d", "byte", b"", b"a", 1, FEW),
     # the first attempt runs ahead of the scan
     (r"(?m)^a[^\n]*\n", "byte", b"", b"a", 0, FEW),
     # ... and only an attempt at position 0 can run on
     (r"(?m)^(?:a|\Ab[^\n]*)\n", "byte", b"", b"b", 0, FEW),
+    # ... and only one whose left context is a newline can
+    (r"(?m)^(?:a|(?<=\n)b[^\n]*)\n", "byte", b"\n", b"b", 1, FEW),
     # the character walk looks for no byte
     (r"(*UCP)\bx", "utf8", b"", b"a", 0, FEW),
 ]
@@ -52,13 +49,14 @@ TEXT = [
     (r"(*UCP)\b\w+@", "utf8", "char-step", "emitted", "none"),
     (r"(*UCP)\bfoo\b", "utf8", "char-step", "emitted", "none"),
     (r"(*UCP)x\b\w+@", "utf8", "char-step", "emitted", "none"),   # matches nothing
-    (r"(?>(?<!a)z)", "byte", "unanchored", "emitted", "0"),
+    # a call that begins after an `a` does not run the scan, and still counts on it
+    (r"(?>(?<!a)z)", "byte", "unanchored", "dominated", "none"),
     (r"x\d*", "byte", "unanchored", "dominated", "none"),
     (r"(?m)^a[^\n]*\n", "byte", "attempt", "emitted", "none"),
     (r"[a-z]+@x$", "byte", "rev-end", "dominated", "none"),
     (r"a[bc]d", "byte", "cover", "dominated", "none"),
 ]
-LEVEL_FLOOR, TEXT_FLOOR = 10, 13
+LEVEL_FLOOR, TEXT_FLOOR = 7, 13
 DRV = r"""
 #include <stdio.h>
 #include <stdlib.h>
@@ -138,7 +136,7 @@ def main():
     if len(lv) < LEVEL_FLOOR or len(tx) < TEXT_FLOOR:
         print("FAIL a row list lost a member: %d level, %d text" % (len(lv), len(tx)))
         bad += 1
-    print("the needed byte is tested on every call that does not prove it: %d levels, %d stamps, %d bad"
+    print("the needed byte is tested where the search does not prove it: %d levels, %d stamps, %d bad"
           % (len(lv), len(tx), bad))
     return bad != 0
 

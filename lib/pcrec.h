@@ -601,8 +601,7 @@ enum {
  * member at that offset, the prefilter tests the WHOLE run on each candidate
  * — one constant-length compare in its `<PREFIX>_ofsskip` block — instead of
  * leaving the run to a separate whole-window pre-check that scans the same
- * byte a second time. Where every call runs that scan, the pre-check is then
- * dominated and not emitted
+ * byte a second time. The pre-check is then dominated and not emitted
  * (`<PREFIX>_REQ_WHY "dominated"`). `<PREFIX>_DFA_PREFILTER` reads
  * `"run-pinned"` or `"run-pinned-bounded"` on such an artifact
  * (docs/design/literal_scan/litscan_s1.md).

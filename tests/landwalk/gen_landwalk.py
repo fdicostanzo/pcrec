@@ -38,8 +38,8 @@ HEADER = """# [LANDWALK] stage 1 THE `landmark-walk` ANSWER NET (lane p1build;
 # the axes sweep runs the same cells under `-fno-landmark-walk` and
 # `--harness=no-anchored-dfa` (the forward-then-reverse search) and `--engine=vm`.
 #
-# FAMILIES: N the needed byte (K249; its last seven blocks are other scans
-# whose pre-check the same rule keeps); W the walk (dead hits, several hits, the floor at the start
+# FAMILIES: N the needed byte (K249; its last seven blocks are other scans:
+# start scans, which drop the pre-check, an attempt and character walks, which keep it); W the walk (dead hits, several hits, the floor at the start
 # position, the landmark at 0 and at the end); R the reach guard (an anchored
 # run that reads past the next landmark relocates); B word context and
 # lookbehind at the walked-to start; U utf8 prefixes; D declines (the same

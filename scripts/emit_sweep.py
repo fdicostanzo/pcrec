@@ -646,7 +646,7 @@ DIFFER_PINS = {
     # movers of the row, MEASURED by lane keepbyte 2026-12-22 (6,262 patterns).
     # c-vm an exact 0: every span there is REQUIRED (P0 decides first). The
     # witness is a corpus pattern in both lists of movers (`foo\\d*,` is none).
-    ("byte", "--memfn=no-lone-byte", "c-default"): (26, 0, b"(?:alpha|alps|alp)x"),    # K249 re-pin (was 29): `(?m)^a+$`, `(?m)^(?>a+)$` and `[ab]*(?<=b)a` keep the plain pre-check under the deny (needbyte_report.md)
+    ("byte", "--memfn=no-lone-byte", "c-default"): (27, 0, b"(?:alpha|alps|alp)x"),    # K249 re-pin (was 29): `(?m)^a+$` and `(?m)^(?>a+)$` keep the plain pre-check under the deny (needbyte_report.md)
     ("utf8", "--memfn=no-lone-byte", "c-default"): (51, 0, b"(?:alpha|alps|alp)x"),
     ("byte", "--memfn=no-lone-byte", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-lone-byte", "c-vm"): (0, 0, None),
