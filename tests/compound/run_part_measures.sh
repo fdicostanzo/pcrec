@@ -76,6 +76,12 @@ compile() {
     return $rc
 }
 
+# K239: a set file whose read fails is refused for that, never taken for one that ends there
+why="$("$TIMEOUT_BIN" 60 "$H" "--harness=measures=$W" --pattern abc -o - 2>&1 >/dev/null)"; rc=$?
+if [ "$rc" -eq 1 ] && [ "$why" = "pcrec: --harness=measures=$W: Is a directory" ]; then
+    ok "K239: the lever refuses a file it cannot read, with the reason"
+else bad "K239: the lever on a directory gave rc=$rc and '$why'"; fi
+
 for arm in "H --harness=measures=$W/h.tsv $W/h.tsv" "F --measures=$W/f.tsv $W/f.tsv"; do
     set -- $arm
     name=$1 flag=$2 exp="$(want "$3")"
@@ -149,7 +155,7 @@ done
 
 echo "checks passed: $pass"
 echo "checks failed: $fail"
-[ "$fail" -eq 0 ] && [ "$pass" -ge 16 ] && { echo "run_part_measures: PASS"; exit 0; }
-[ "$pass" -ge 16 ] || echo "FAIL: population: $pass checks passed, under the floor 16, seven per arm and two noise (K35)"
+[ "$fail" -eq 0 ] && [ "$pass" -ge 17 ] && { echo "run_part_measures: PASS"; exit 0; }
+[ "$pass" -ge 17 ] || echo "FAIL: population: $pass checks passed, under the floor 16, seven per arm and two noise (K35)"
 echo "run_part_measures: FAIL"
 exit 1

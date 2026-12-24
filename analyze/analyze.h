@@ -177,8 +177,9 @@ int parse_bundle(const char *text, size_t len, Bundle *bd, char **err_out);
 void dump_doc(FILE *out, const Bundle *bd);
 
 /* Reads a whole file (or stdin when path is NULL or "-") into a malloc'd
- * buffer; *len is set. Returns 0 on success, -1 on error (errno set for a
- * named file). Caller frees *out. */
+ * buffer; *len is set. Returns 0 on success, -1 with errno set when the file
+ * cannot be opened or a read of it fails, however much came before. Caller
+ * frees *out. */
 int read_whole_file(const char *path, unsigned char **out, size_t *len);
 
 #endif

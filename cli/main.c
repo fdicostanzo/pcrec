@@ -112,7 +112,7 @@ static char *hm_dup(const char *p, size_t n)
 static const mf_measures *harness_measures_load(const char *path)
 {
     FILE *f = fopen(path, "r");
-    if (!f) { cli_err("--harness=measures=%s: cannot open", path); return NULL; }
+    if (!f) { cli_err("--harness=measures=%s: %s", path, strerror(errno)); return NULL; }
     mf_measures *ms = calloc(1, sizeof *ms);
     if (!ms) { perror("calloc"); exit(1); }
     mf_measure *rows = NULL;
@@ -186,6 +186,11 @@ static const mf_measures *harness_measures_load(const char *path)
                                               get[5] ? hm_dup(get[5], gl[5]) : NULL,
                                               MF_NOISE_UNMEASURED, 0 };
         }
+    }
+    if (ferror(f)) {
+        cli_err("--harness=measures=%s: %s", path, strerror(errno));
+        fclose(f);
+        return NULL;
     }
     fclose(f);
     ms->rows = rows;

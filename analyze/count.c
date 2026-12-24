@@ -994,12 +994,18 @@ int read_whole_file(const char *path, unsigned char **out, size_t *len)
     size_t cap = 65536, n = 0;
     unsigned char *buf = malloc(cap);
     for (;;) {
-        if (n == cap) { cap *= 2; buf = realloc(buf, cap); }
-        size_t r = fread(buf + n, 1, cap - n, f);
-        n += r;
-        if (r == 0) break;
+        n += fread(buf + n, 1, cap - n, f);
+        if (n < cap) break;               /* the end, or a read that failed */
+        cap *= 2;
+        buf = realloc(buf, cap);
     }
+    const int why = ferror(f) ? errno : 0;
     if (!is_stdin) fclose(f);
+    if (why) {
+        free(buf);
+        errno = why;
+        return -1;
+    }
 
     *out = buf;
     *len = n;

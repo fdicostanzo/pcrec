@@ -451,19 +451,9 @@ static int cmd_merge(const char *name, char **parts, int nparts, const char *byt
 
 static int cmd_check(const char *bundle_path, const char *file)
 {
-    FILE *probe = fopen(bundle_path, "rb");
-    if (!probe) {
-        fprintf(stderr, "pcrec-analyze: --check: %s not found\n", bundle_path);
-        return 2;
-    }
-    fclose(probe);
-
     unsigned char *btext;
     size_t blen;
-    if (read_whole_file(bundle_path, &btext, &blen) != 0) {
-        fprintf(stderr, "pcrec-analyze: --check: cannot read %s\n", bundle_path);
-        return 2;
-    }
+    if (read_whole_file(bundle_path, &btext, &blen) != 0) return cannot_read(bundle_path);
     Bundle bd;
     char *err = NULL;
     if (parse_bundle((const char *)btext, blen, &bd, &err) != 0) {
@@ -471,24 +461,15 @@ static int cmd_check(const char *bundle_path, const char *file)
         return 2;
     }
 
-    /* [r2 A-5]'s analyzer-level analogue: a NAMED, missing FILE fails
-     * CLOSED, loudly. Stdin ("-"/omitted) is always available. */
-    if (file != NULL && strcmp(file, "-") != 0) {
-        FILE *sf = fopen(file, "rb");
-        if (!sf) {
-            fprintf(stderr,
-                    "pcrec-analyze: --check: source '%s' not found -- cannot recount "
-                    "(manifest-only sources fail CLOSED, never skip)\n",
-                    file);
-            return 2;
-        }
-        fclose(sf);
-    }
-
+    /* [r2 A-5]'s analyzer-level analogue: a source that is missing, or that
+     * cannot be read, fails CLOSED, loudly. */
     unsigned char *data;
     size_t data_len;
     if (read_whole_file(file, &data, &data_len) != 0) {
-        fprintf(stderr, "pcrec-analyze: --check: %s\n", strerror(errno));
+        fprintf(stderr,
+                "pcrec-analyze: --check: source '%s': %s -- cannot recount "
+                "(manifest-only sources fail CLOSED, never skip)\n",
+                file ? file : "-", strerror(errno));
         return 2;
     }
 
