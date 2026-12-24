@@ -1,5 +1,5 @@
 # Captures on the DFA: [ENG-TDFA]
-verified: bbe2319ef418ac902ed6d89a026142a3a367a5d4 2026-12-22
+verified: a4258586a0fd8d72f03325f1897c1a5566b196e9 2026-12-23
 
 **Goal.** Tags in DFA states: START tags recover a match start in the forward scan (no reverse pass; subsumes
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
@@ -33,8 +33,8 @@ for U1-U3 only ("fixcap3: go"); U4 waits on a timing rule frozen before data.
   RE-SIZING; the reason order as built; U4 pins the gate floor (236 compile / 210 refuse) and the WHY movers 105/26/783.
 - U4 the DFA consumer: row 1 reads the fact; answer identity; movers = the manifest's arms; the timing check
   (docs/design/dfa_engine/fixcap_design.md §6) gates the merge; carries r233 F2/F10 and U3's sabotage (10) first
-  clause. Possibly an abi event if per-group lines read as scaffolding (D207). NOT started: [CHECKERS] U7
-  (build go D222) has priority (D212 add. 1). Timing gate: bench O-129 answered I-187 (recommends set-grain geometric-mean cells
+  clause. Possibly an abi event if per-group lines read as scaffolding (D207). NOT started: it waited
+  for [CHECKERS] U7, now landed (D212 add. 1). Timing gate: bench O-129 answered I-187 (recommends set-grain geometric-mean cells
   with an A/A-measured floor, not x1.044 per cell; sizing 11-25 h = two windows); the rule is still to be frozen
   before data (D186, D206 add. 4).
 - U5 the VM consumer: DEFERRED (D77).

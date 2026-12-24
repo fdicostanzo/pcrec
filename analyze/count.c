@@ -265,17 +265,24 @@ int is_continuation_byte(unsigned char b)
     return b >= 0x80 && b <= 0xBF;
 }
 
+/* A nominal cut moved past the continuation bytes at it. ONE function for a
+ * shard's start and its neighbour's end, so the windows tile the file: a
+ * shard that lies inside one character is empty, and a stray continuation
+ * byte at offset 0 stays in shard 1. */
+static size_t cp_cut(const unsigned char *data, size_t size, size_t at)
+{
+    if (at == 0) return 0;
+    while (at < size && is_continuation_byte(data[at])) at++;
+    return at;
+}
+
 void cpfreq_shard_range(const unsigned char *data, size_t size, long k, long n,
                          size_t *start, size_t *end)
 {
     size_t s, e;
     shard_bounds(size, k, n, &s, &e);
-    size_t cp_start = s;
-    while (cp_start < e && is_continuation_byte(data[cp_start])) cp_start++;
-    size_t cp_end = e;
-    while (cp_end < size && is_continuation_byte(data[cp_end])) cp_end++;
-    *start = cp_start;
-    *end = cp_end;
+    *start = cp_cut(data, size, s);
+    *end = cp_cut(data, size, e);
 }
 
 /* ---------------------------------------------------------------------
@@ -347,18 +354,36 @@ const char *classify_encoding(const unsigned char *data, size_t len)
     return "ascii";
 }
 
-static int enc_rank(const char *e)
+static const char *const ENCODING_CLASS[] = { "ascii", "utf8", "bytes" };
+
+int encoding_class(const char *name)
 {
-    if (!strcmp(e, "ascii")) return 0;
-    if (!strcmp(e, "utf8")) return 1;
-    return 2; /* "bytes" */
+    for (int i = 0; i < 3; i++)
+        if (!strcmp(name, ENCODING_CLASS[i])) return i;
+    return -1;
 }
 
-const char *combine_encoding(const char *a, const char *b)
+const char *encoding_class_name(int cls)
 {
-    if (!a || !a[0]) return b;
-    if (!b || !b[0]) return a;
-    return (enc_rank(a) >= enc_rank(b)) ? a : b;
+    return ENCODING_CLASS[cls];
+}
+
+uint64_t kind_block_input_size(const KindBlock *b, uint64_t size)
+{
+    uint64_t n = 0;
+    if (b->kind == KIND_FREQ) {
+        for (int i = 0; i < 256; i++) n += b->freq[i];
+    } else if (b->kind == KIND_CPFREQ) {
+        for (size_t i = 0; i < b->cp.cap; i++) {
+            uint32_t cp = b->cp.keys[i];
+            if (cp == PCREC_ANALYZE_CP_EMPTY) continue;
+            n += b->cp.counts[i] * (cp < 0x80 ? 1u : cp < 0x800 ? 2u : cp < 0x10000 ? 3u : 4u);
+        }
+    } else {
+        for (int i = 0; b->bigram && i < 65536; i++) n += b->bigram[i];
+        n = n ? n + 1 : (size <= 1 ? size : 0);
+    }
+    return n;
 }
 
 /* ---------------------------------------------------------------------
@@ -410,7 +435,7 @@ void derive_serves(Kind kind, const char *encoding, int has_freq, int has_cpfreq
  * --------------------------------------------------------------------- */
 
 static void render_kind_block(FILE *out, const KindBlock *b, int has_freq, int has_cpfreq,
-                               const char *scan_csv)
+                               const char *scan_csv, const char *shard)
 {
     char when[16], via[16];
     derive_serves(b->kind, b->encoding, has_freq, has_cpfreq, when, via);
@@ -431,7 +456,8 @@ static void render_kind_block(FILE *out, const KindBlock *b, int has_freq, int h
         break;
     }
     fprintf(out, "        reader %s (docs/spec/findings.md §4)\n", query);
-    fprintf(out, "        analyzer pcrec-analyze %s --scan %s\n", PCREC_ANALYZE_VERSION, scan_csv);
+    fprintf(out, "        analyzer pcrec-analyze %s --scan %s%s%s\n", PCREC_ANALYZE_VERSION, scan_csv,
+            shard ? " --shard " : "", shard ? shard : "");
     fprintf(out, "        encoding %s\n", b->encoding);
     fprintf(out, "        serves %s when %s via %s\n", query, when, via);
 
@@ -491,7 +517,8 @@ void render_bundle(FILE *out, const char *name, const Bundle *bd)
     fprintf(out, "analysis %s\n", name);
     for (int i = 0; i < KIND__COUNT; i++) {
         Kind k = PCREC_ANALYZE_CANONICAL_KINDS[i];
-        if (bd->blocks[k].present) render_kind_block(out, &bd->blocks[k], has_freq, has_cpfreq, csv);
+        if (bd->blocks[k].present) 
+            render_kind_block(out, &bd->blocks[k], has_freq, has_cpfreq, csv, bd->shard);
     }
 }
 
