@@ -2961,6 +2961,14 @@ if [ "$(id -u)" != 0 ]; then
     assert_eq "K234 below a directory that may not be searched, a readable file builds" next "$(nk_shut -o - g.rxt)"
     assert_eq "K234 ... and one with a library" next "$(nk_shut -o - l.rxt)"
     assert_eq "K234 ... and lists its callouts" next "$(nk_shut --features all --list-callouts l.rxt)"
+    # the library's own embedded code, reached without a pin: refused in the same words, so that the key that
+    # stands in for the missing real path still tells the library from the file that names it (review r331 K2)
+    printf 'pattern a(?C{c: return 0; })b\nname cc\nfeatures all\n' > "${nk}/shut/in/code.rxt"
+    printf 'lib "code.rxt"\n\ntarget t = one\n\npattern x(?&cc)y\nname one\nfeatures all\n' > "${nk}/shut/in/nopin.rxt"
+    nk_nopin() { ( cd "${nk}/shut/in" || exit 1; chmod "$1" "${nk}/shut"; "${PCREC}" --allow-code=c -o - nopin.rxt 2>&1 | grep -o 'code.rxt:1 refused: .* no sha256 pin' ); chmod 700 "${nk}/shut"; }
+    nk_pin="code.rxt:1 refused: the lib line at nopin.rxt:1 carries no sha256 pin"
+    assert_eq "K234 a library's code without a pin is refused" "${nk_pin}" "$(nk_nopin 700)"
+    assert_eq "K234 ... and below a directory that may not be searched" "${nk_pin}" "$(nk_nopin 600)"
 else
     echo "K234: SKIP the files and directories without permission (root may read them all)" >&2
 fi
