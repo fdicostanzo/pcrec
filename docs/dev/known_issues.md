@@ -148,11 +148,13 @@ REPRO: `(?:^|b)[a-c]+\d`, one `rx_match` at position 1 of a subject of `x`: abou
 CLASS: match-here answered by a search (`RX_DFA_MATCH "search-filter"`, stated in match_api.md §3.2¶6, so no answer and no promise is wrong). A caller who asks at many positions reads the subject once per question. 83 corpus patterns, 1 of 79 realistic ones. The same form serves the character-stepped machine, whose anchored entry is part of [WIDE-CLASS-STEP] (r327 X4).
 **Fix shape (class level):** an anchored entry on every search machine that has none, or `^` on the ordinary scan ([ENG-ABS-CARET]), after which these patterns build an unwrapped match-here like any other. docs/design/search_reread.md §3.1, §7.
 
-## K237 — OPEN (found by lane k50fix, 2026-12-23, answering review r319 F5; no plan row: a bug, D203) — SPEED: under utf8 `$|a` and `$|\n` lose their memchr for no reason
+## K237 — FIXED (found by lane k50fix, 2026-12-23, answering review r319 F5; no plan row: a bug, D203) — SPEED: under utf8 `$|a` and `$|\n` lose their memchr for no reason
 
 REPRO: `-e utf8`, `$|a`: the search steps byte by byte; the byte compile of the same pattern uses memchr. With memchr put back by hand, 937,924 calls of each pattern give the same answers; about 3.4 ms against 0.4 ms on 16 MB (one rough run on a busy box).
 CLASS: a utf8 rule applied where every searched byte is ASCII and every start it finds is a character boundary. The two patterns are exempt BY NAME in the encoding check (tests/, lane k50harvest); the exemptions go with the fix.
 **Fix shape (class level):** the admission asks whether the set can start inside a character, not whether the encoding is utf8. Count the corpus patterns it would move before building.
+**FIXED 2026-12-23** on lane/utfmemchr (review r328): the machine's start gate node is built only where an empty match can lie before a non-ASCII byte (fact `nullable_before_high`), and a start state no prefilter owns may carry a stay skip (it takes a skip slot only when no other state wants it, and not where every step has one target). The exemptions by name are gone.
+MEASURED (instructions, find-all over 20,000 bytes of English, the 114 corpus movers: 23 byte, 91 utf8): 40 faster by over 2 percent, 68 within 2 percent, 6 slower, ACCEPTED (main, 2026-12-23: slower only where runs are under about 3 bytes or candidates dense, up to x1.35 on ordinary text): `(?m)\bx*$` byte x1.341, utf8 x1.124; `\w*(?<=\w\w)\b` byte x1.039, utf8 x1.033; `(?m)$` utf8 x1.074; `(?:$|[^abc]){2,}` utf8 x1.112 (x1.50 on `xa` repeated). Outside the corpus, on dense text: `(?<=[a-z])(?=[A-Z])` utf8 x1.19, `(?<=a)` byte x1.26, `$|a` utf8 on `a` repeated x1.29.
 
 ## K236 — OPEN (found by review r322 F2, 2026-12-23; older than the change it reviewed; no plan row: a bug, D203) — STAMP: `subject_ceiling` promises bytes, but iterations that match empty cost frames and no bytes
 
