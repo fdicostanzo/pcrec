@@ -3316,7 +3316,9 @@ larger.
 3. <a id="s8-0-p6"></a>[8.0¶6] **`h_src` is non-NULL exactly when `header_name` was set.** Test `h_src`.
 4. <a id="s8-0-p7"></a>[8.0¶7] **Check the return value, not the error struct.** `pcrec_compile()` returns
    `0` on success (`out` filled) and `-1` on failure, filling `err` (if
-   non-NULL) only on failure.
+   non-NULL) only on failure. `err.msg` may quote the pattern, a path or a
+   file's text as it is, control bytes included; a program that prints it to a
+   terminal escapes them itself, as `pcrec` does (`cli.md` §3.1¶2).
 
 <a id="s8-1"></a>
 ### 8.1 What `pcrec_compile()` guarantees its caller (D56)
@@ -3463,7 +3465,8 @@ typedef struct {
   Values and semantics: §9.1.
 - <a id="s8-2-p4"></a>[8.2¶4] **`frame_capacity`'s `0`** means "let the compiler size it"
   ([sentinel](#s6-p15)).
-- <a id="s8-2-p5"></a>[8.2¶5] **`name`** is what `rx_info.name` reports; `NULL` uses the prefix.
+- <a id="s8-2-p5"></a>[8.2¶5] **`name`** is what `rx_info.name` reports; `NULL` uses the prefix. **`header_name`** is
+  written into the `.c`'s `#include "..."` byte for byte; an empty name, and one holding a `"` or a line break, is refused.
 - <a id="s8-2-p6"></a>[8.2¶6] **`analysis`, `analysis_dirs`, `analysis_source`, `analysis_source_len`**
   choose the findings analysis a compile reads its byte rates from, resolved
   `analysis_source` first, then `DIR/<name>.rxt` for each of `analysis_dirs`,

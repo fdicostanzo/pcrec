@@ -16,6 +16,17 @@
 
 #define PCREC_ANALYZE_VERSION "0.1"
 
+/* The allocator: every allocation of this binary (K250). Each returns a
+ * usable pointer or ends the run, "out of memory", rc 2; `n * size` and a
+ * doubled capacity that no size_t holds end it the same way. No command may
+ * call one after it has begun to print. */
+_Noreturn void out_of_memory(void);
+void *xmalloc(size_t n, size_t size);
+void *xcalloc(size_t n, size_t size);
+void *xrealloc(void *p, size_t n, size_t size);
+char *xstrdup(const char *s);
+size_t xdouble(size_t cap);
+
 /* design.md §2.2/§1 row 4: the closed kind set, in CANONICAL order (§5.2,
  * §8.1's "kinds in canonical order") -- both the render order AND the
  * order the "analyzer ... --scan ..." line lists whichever kinds are
@@ -177,8 +188,9 @@ int parse_bundle(const char *text, size_t len, Bundle *bd, char **err_out);
 void dump_doc(FILE *out, const Bundle *bd);
 
 /* Reads a whole file (or stdin when path is NULL or "-") into a malloc'd
- * buffer; *len is set. Returns 0 on success, -1 on error (errno set for a
- * named file). Caller frees *out. */
+ * buffer; *len is set. Returns 0 on success, -1 with errno set when the file
+ * cannot be opened or a read of it fails, however much came before. Caller
+ * frees *out. */
 int read_whole_file(const char *path, unsigned char **out, size_t *len);
 
 #endif

@@ -419,7 +419,8 @@ void *__wrap_pcrec_arena_alloc(Arena *a, size_t sz)
     if (counting_internal && a->cx && a == &a->cx->arena) {
         if (!a->head) internal_ctxs++;     /* an attempt's first block */
         if (++internal_n == internal_at)
-            pcrec_ctx_fail(a->cx, 0, "internal error: planted at arena allocation %lld", internal_at);
+            pcrec_ctx_fail(a->cx, 0, "internal error: planted in " PCREC_PREFIX_PLACEHOLDER
+                           "_match at arena allocation %lld", internal_at);
     }
     int lent = pcrec_ctx_lent_p(a->cx);
     if (land_only ? a->land != NULL
@@ -2102,7 +2103,9 @@ static int w7_plant(pcrec_error *err)
  * W9_POINTS points spread over a compile: the one with the probe, and the
  * default one, whose unroll ladder drops a trial that is refused. Each must
  * return -1 and that text; a "too large" or a shipped artifact is a landing
- * or a trial catch that took it for a verdict on the pattern. The unplanted
+ * or a trial catch that took it for a verdict on the pattern. The planted text
+ * names an identifier by the prefix placeholder, and the answer must hold the
+ * caller's prefix there (K240's other half). The unplanted
  * compile's own count of attempts is the reach control: the points must span
  * more than one (the first alone hides nothing). */
 enum { W9_POINTS = 60 };
@@ -2121,6 +2124,7 @@ static void w9_internal_run(void)
             pcrec_default_options(&o);
             o.engine = PCREC_ENGINE_VM;
             o.unroll_k = rows[r].unroll_k;
+            o.prefix = "myfn";
             pcrec_output out;
             pcrec_error err;
             memset(&out, 0, sizeof out);
@@ -2141,7 +2145,8 @@ static void w9_internal_run(void)
                 continue;
             }
             asked++;
-            if (rc == -1 && !strncmp(err.msg, "internal error: planted", 23)) continue;
+            static const char want[] = "internal error: planted in myfn_match at ";
+            if (rc == -1 && !strncmp(err.msg, want, sizeof want - 1)) continue;
             if (!wrong++) { first = at; snprintf(msg, sizeof msg, "%s", rc == 0 ? "(it compiled)" : err.msg); }
         }
         if (!asked) continue;

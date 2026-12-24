@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/file_call_fallbacks.tsv|src/parse/rxt_source.c	reach_real|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (there.why == ENOMEM) rxt_unread(a, path, there.why);'
-SAB_AFTER='    if (there.is == KS_NOT_KNOWN) rxt_unread(a, path, there.why);   /* SABOTAGE S5286 */'
+SAB_BEFORE='    if (there.why == ENOMEM) rxt_unread(a, NULL, path, there.why);'
+SAB_AFTER='    if (there.is == KS_NOT_KNOWN) rxt_unread(a, NULL, path, there.why);   /* SABOTAGE S5286 */'

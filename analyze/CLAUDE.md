@@ -42,6 +42,13 @@ feeds every form to the compiler and repeats every run under ASan/UBSan.
 A part names its WHOLE file (`bytes`, `sha256`); `--merge` joins parts that
 agree and whose counts cover the file once (`kind_block_input_size`).
 
+## Memory (K250)
+
+Allocate only through `xmalloc`/`xcalloc`/`xrealloc`/`xstrdup`/`xdouble`
+(`count.c`): a failure ends the run, rc 2. No allocation after a command's
+first byte of output, so a failed run leaves stdout empty. Held by
+`tests/core/alloc_calls_check.py` and `tests/findings/analyzer_alloc.py`.
+
 ## Files
 
 - `analyze.h` — the shared data model: `Kind`/`KindBlock`/`Bundle`, the

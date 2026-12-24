@@ -21,7 +21,9 @@ Usage: python3 tests/findings/run_analyzer_tests.py
 """
 from __future__ import annotations
 
+import ctypes
 import hashlib
+import mmap
 import os
 import itertools
 import random
@@ -357,10 +359,85 @@ def check_check_command() -> None:
         # source must FAIL CLOSED, never silently pass.
         missing = tmpd / "does_not_exist.txt"
         cp = run(["--check", str(bundle), str(missing)])
-        if cp.returncode != 0 and b"not found" in cp.stderr:
+        if cp.returncode != 0 and b"No such file" in cp.stderr and b"cannot recount" in cp.stderr:
             ok("--check [r2 A-5 analogue]: a missing (manifest-only) source fails CLOSED, loudly")
         else:
             bad("--check: a missing source did not fail closed with a named reason")
+
+
+# ---------------------------------------------------------------------------
+# 7b. K239: a read that fails is not the end of the file, in every form. A
+# directory opens and does not read, for any user; so does /proc/self/mem.
+# ---------------------------------------------------------------------------
+
+def check_failed_reads() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        tmpd = Path(tmp)
+        src = FIXTURES / "basic.txt"
+        bundle = tmpd / "bundle.rxt"
+        scan = ["--name", "fr", "--retrieved", "d"]
+        bundle.write_bytes(analyze(*scan, str(src)))
+        unreadable = [(tmp, b"Is a directory")]
+        if os.path.exists("/proc/self/mem"):
+            unreadable.append(("/proc/self/mem", b"Input/output error"))
+        else:
+            info("K239: no /proc/self/mem here; the directory stands alone")
+        forms = {
+            "scan": lambda p: [*scan, p],
+            "--digest-only": lambda p: ["--digest-only", p],
+            "--dump-doc": lambda p: ["--dump-doc", p],
+            "--merge": lambda p: ["--merge", "--name", "fr", p],
+            "--check, the bundle": lambda p: ["--check", p, str(src)],
+            "--check, the source": lambda p: ["--check", str(bundle), p],
+        }
+        for form, argv in forms.items():
+            for path, why in unreadable:
+                cp = run(argv(path))
+                if cp.returncode == 2 and not cp.stdout and path.encode() in cp.stderr and why in cp.stderr:
+                    ok(f"K239 {form}: {path} is refused with its reason, nothing written")
+                else:
+                    bad(f"K239 {form}: {path}: rc={cp.returncode}, {len(cp.stdout)} bytes written, "
+                        f"{cp.stderr.decode(errors='replace').strip()!r}")
+        fd = os.open(tmp, os.O_RDONLY)
+        try:
+            cp = subprocess.run([str(ANALYZE), *scan], stdin=fd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        finally:
+            os.close(fd)
+        if cp.returncode == 2 and not cp.stdout and b"Is a directory" in cp.stderr:
+            ok("K239 stdin: a read of it that fails is refused")
+        else:
+            bad(f"K239 stdin: rc={cp.returncode}, {len(cp.stdout)} bytes written")
+        cp = run_half_read(scan)
+        if cp is None:
+            info("K239: no /proc/self/mem here; no read that fails half way")
+        elif cp.returncode == 2 and not cp.stdout and b"Input/output error" in cp.stderr:
+            ok("K239 stdin: a read that gives a page and then fails is refused")
+        else:
+            bad(f"K239 stdin, half way: rc={cp.returncode}, {len(cp.stdout)} bytes written")
+
+
+def run_half_read(argv):
+    """The analyzer on a stdin whose first page reads and whose second fails: this
+    process's own memory, at a page with an unmapped one after it."""
+    if not os.path.exists("/proc/self/mem"):
+        return None
+    page = mmap.PAGESIZE
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.mmap.restype = ctypes.c_void_p
+    libc.mmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_long]
+    libc.munmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+    at = libc.mmap(None, 2 * page, mmap.PROT_READ | mmap.PROT_WRITE, mmap.MAP_PRIVATE | mmap.MAP_ANONYMOUS, -1, 0)
+    libc.munmap(at + page, page)
+    ctypes.memset(at, 0x41, page)
+    fd = os.open("/proc/self/mem", os.O_RDONLY)
+    try:
+        if os.pread(fd, page, at) != b"A" * page:
+            raise RuntimeError("the witness's first page does not read")
+        os.lseek(fd, at, 0)
+        return subprocess.run([str(ANALYZE), *argv], stdin=fd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    finally:
+        os.close(fd)
+        libc.munmap(at, page)
 
 
 # ---------------------------------------------------------------------------
@@ -571,6 +648,7 @@ def main() -> int:
     check_cpfreq_seam()
     check_python_equals_c()
     check_check_command()
+    check_failed_reads()
     check_r26()
     check_collision_free_declarations()
     check_r27a()

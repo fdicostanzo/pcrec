@@ -49,6 +49,7 @@
 #include "core/internal.h"
 #include "core/ksrc.h"
 #include "enc/enc.h"
+#include "../shared/message.h"
 
 /* One resolution in progress: where to look, where to put the answer, and
  * where a refusal goes. */
@@ -180,7 +181,9 @@ static bool find_has(void *ctx, KsAt at, const char *name)
 static void find_note(void *ctx, const char *text)
 {
     (void)ctx;
-    fprintf(stderr, "pcrec: note: %s\n", text);
+    fputs("pcrec: note: ", stderr);
+    pcrec_message_text(stderr, text);
+    fputc('\n', stderr);
 }
 
 

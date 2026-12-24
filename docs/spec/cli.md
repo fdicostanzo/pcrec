@@ -100,7 +100,7 @@ pcrec [options] -o OUT.c --pattern 'PATTERN'
 
 <a id="s1-1-2-p1"></a>[1.1.2¶1] `-I DIR` and `--lib-path DIR` are two spellings of one option: a directory added to the search path a `lib "path"` reference resolves against. It is repeatable, the order given is the search order after each source file's own directory, and it is the one option that accumulates rather than replaces. A `lib <store-name>` reference is refused as not in this build. `-I` is also the analysis search path: an analysis `N` is looked up as `DIR/N.rxt` in each `-I` directory in order (`findings.md` §7). So `-I` is legal wherever a bundle is resolved (a file operand, a `--pattern` compile, `--list-analysis`) and is refused with every other query.
 
-<a id="s1-1-2-p1a"></a>[1.1.2¶1a] A search goes on past a directory only when that directory does not hold the file: the path names nothing (a missing directory, a library's name that is a dangling link), a component of it is not a directory, a name in it is too long to exist, or, for a library, it names something that is not a regular file. Where that cannot be learned, because a directory may not be listed or searched, links form a loop, the process has no free file descriptor or no memory for the call, or a read fails, the invocation is refused, exit 1, with a message that names the path and the system's reason (`DIR: cannot be read: Permission denied`); no later directory and no built-in analysis answers in its place. The rule covers every file pcrec looks up or reads: a file operand, an `include`d fragment, a `lib` file, an analysis, a measurement set. A path of more than 128 bytes is named by its end. A library is looked up by its path, an analysis by its name among the directory's entries, so a directory that may be searched but not listed serves a library and refuses an analysis, and an analysis' name that is a dangling link is refused. A file that can be read is built even where its absolute path cannot be learned (a relative path, in a working directory below one that may not be searched); only an `include` line needs that path, and is refused there.
+<a id="s1-1-2-p1a"></a>[1.1.2¶1a] A search goes on past a directory only when that directory does not hold the file: the path names nothing (a missing directory, a library's name that is a dangling link), a component of it is not a directory, a name in it is too long to exist, or, for a library, it names something that is not a regular file. Where that cannot be learned, because a directory may not be listed or searched, links form a loop, the process has no free file descriptor or no memory for the call, or a read fails, the invocation is refused, exit 1, with a message that names the path and the system's reason (`DIR: cannot be read: Permission denied`); no later directory and no built-in analysis answers in its place. The rule covers every file pcrec looks up or reads: a file operand, an `include`d fragment, a `lib` file, an analysis, a measurement set. Where a `lib` or `include` line asks for the file, the message names that line too (§3.2¶2). A path of more than 128 bytes is named by its end, after `...`; so is the path of the asking line's file where the message would not hold it whole. A library is looked up by its path, an analysis by its name among the directory's entries, so a directory that may be searched but not listed serves a library and refuses an analysis, and an analysis' name that is a dangling link is refused. A file that can be read is built even where its absolute path cannot be learned (a relative path, in a working directory below one that may not be searched); only an `include` line needs that path, and is refused there.
 
 <a id="s1-1-2-p2"></a>[1.1.2¶2] `--analysis NAME` (or `--analysis=NAME`) names the analysis a compile reads its subject-aware rates from (`findings.md` §7). It applies to a `--pattern` compile and to each target of a file operand whose configs name none (§1.1.4). Names match `[a-z][a-z0-9_-]*`; an unknown name refuses the compile, naming the stops searched. It is legal with a compile and with `--list-analysis FILE` and refused elsewhere. An analysis moves speed and never an answer; the artifact records it in `<PREFIX>_FINDINGS`.
 
@@ -154,7 +154,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 <a id="s1-2"></a>
 ### 1.2 `-o FILE`: where the C goes
 
-<a id="s1-2-p1"></a>[1.2¶1] `-o FILE` writes `FILE` and a header of the same basename with the extension `.h`: `FILE` ending `.c` has it replaced; otherwise `.h` is appended. The header's basename becomes `pcrec_options.header_name` (`match_api.md` §8.2), which the `.c` file `#include`s.
+<a id="s1-2-p1"></a>[1.2¶1] `-o FILE` writes `FILE` and a header of the same basename with the extension `.h`: `FILE` ending `.c` has it replaced; otherwise `.h` is appended. The header's basename becomes `pcrec_options.header_name` (`match_api.md` §8.2), which the `.c` file `#include`s by exactly those bytes. A header basename holding a `"` or a line break (LF or CR), which `#include` cannot name, is refused and nothing is written.
 
 <a id="s1-2-p2"></a>[1.2¶2] `-o -` is a mode, not a filename: it prints one self-contained `.c` to stdout and writes no header, and the text contains no `#include` of a generated header. It is the form to use to compare two artifacts byte for byte.
 
@@ -482,10 +482,12 @@ pcrec --pattern-esc -o out.c --pattern '"a\tb\x41"'   # compiles a<TAB>bA
 | exit | when |
 |---|---|
 | `0` | success: a compile that wrote its files, or a query that answered |
-| `1` | a usage error, a compile refusal, or a query that could not be answered (an unclosed group, an unknown option, an unwritable output path) |
+| `1` | a usage error, a compile refusal, or a query that could not be answered (an unclosed group, an unknown option, an unwritable output path), and any form whose output to stdout could not be written whole (a full disk: `write error on stdout`) |
 | `3` | `--explain` dissent only: the registry's declared attribution disagrees with what the live doorway parser answers |
 
 <a id="s3-1-p1"></a>[3.1¶1] These are `pcrec`'s own exit codes. They are a separate vocabulary from an `--emit-main` binary's exit codes (§1.10) and from a give-up code (`PCREC_ERR_STEPS` and the others, a C-level return value of a generated function, `match_api.md` §4): three numbering schemes that share small integers and nothing else.
+
+<a id="s3-1-p2"></a>[3.1¶2] A message, of `pcrec` or of `pcrec-analyze`, may quote a file's text, a path or an option's value. Its control characters (below 0x20, 0x7f, and U+0080 to U+009F) and every byte that is not part of well-formed UTF-8 are printed as escapes: `\r`, `\n`, `\t`, else `\xNN`. All other text, a backslash included, is printed as it is, so the quoted form is for reading and is not unambiguous. A message over 8191 bytes is cut there and ends in ` ...`. Where a length limit cuts a character in two, the bytes left of it are printed as escapes.
 
 <a id="s3-2"></a>
 ### 3.2 The diagnostic class tag
@@ -496,7 +498,7 @@ pcrec --pattern-esc -o out.c --pattern '"a\tb\x41"'   # compiles a<TAB>bA
 pcrec: [structure-attachment] path/to/file.rxt:12: indented line continues nothing (...)
 ```
 
-<a id="s3-2-p2"></a>[3.2¶2] The tag's position is stable (first, in square brackets, before the `file:line:`; a file that could not be read has no line, and reads `[value-shape] file: cannot be read: <reason>`) and its set is closed:
+<a id="s3-2-p2"></a>[3.2¶2] The tag's position is stable (first, in square brackets, before the `file:line:`; a file that could not be read reads `[value-shape] file:line: path: cannot be read: <reason>` where a `lib` or `include` line asks for it, `file:line` being that line, and `[value-shape] path: cannot be read: <reason>` where it is the operand) and its set is closed:
 
 | class | what was violated |
 |---|---|

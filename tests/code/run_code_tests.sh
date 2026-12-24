@@ -910,6 +910,31 @@ printf 'include "cyc1.rxt"\n\npattern b\n' > "$P3/cyc2.rxt"
 yes_build "an include cycle with no pins still builds" "$P3/i_cyc.rxt"
 refuse "a stale include pin refuses a file-operand build too" "sha256 pin mismatch" \
     -o "$R" "$P3/i_bad.rxt"
+# K251: a file whose own lines refuse was read, so its pin is checked: on the
+# entry's line, on a library's, and on a line inside the file that refuses. The
+# entry builds when the pin is right.
+printf 'pattern z\nbogus\n' > "$P3/broken.rxt"
+hb="$(sha256sum "$P3/broken.rxt" | cut -c1-64)"
+printf 'include "broken.rxt" sha256 %s\n\npattern z\n' "$zero" > "$P3/k_own.rxt"
+printf 'include "broken.rxt" sha256 %s\n\npattern z\n' "$hb" > "$P3/k_ok.rxt"
+printf 'include "broken.rxt" sha256 %s\n\npattern z\nname kl\n' "$zero" > "$P3/k_lib.rxt"
+printf 'lib "k_lib.rxt"\n\npattern z\n' > "$P3/k_by_lib.rxt"
+printf 'include "lib_plain.rxt" sha256 %s\n\npattern z\nbogus\n' "$zero" > "$P3/k_inner.rxt"
+printf 'include "k_inner.rxt"\n\npattern z\n' > "$P3/k_in.rxt"
+refuse "K251 a wrong pin on an included file that does not parse is refused" \
+    "$P3/k_own.rxt:1: include \"broken.rxt\": sha256 pin mismatch, the file hashes to $hb" -o "$R" "$P3/k_own.rxt"
+refuse "K251 ... and on a library's include line" \
+    "$P3/k_lib.rxt:1: include \"broken.rxt\": sha256 pin mismatch" -o "$R" "$P3/k_by_lib.rxt"
+refuse "K251 ... and on an include line inside the file that does not parse" \
+    "$P3/k_inner.rxt:1: include \"lib_plain.rxt\": sha256 pin mismatch" -o "$R" "$P3/k_in.rxt"
+yes_build "K251 control: the right pin on a file that does not parse still builds" "$P3/k_ok.rxt"
+# A file with no digest (its length is not its stated size) is refused where it
+# is pinned, never passed.
+if [ -f /proc/version ]; then
+    printf 'include "/proc/version" sha256 %s\n\npattern z\n' "$zero" > "$P3/k_none.rxt"
+    refuse "K251 a pin on a file that could not be read whole is refused" \
+        "include \"/proc/version\": sha256 pin not verified" -o "$R" "$P3/k_none.rxt"
+else echo "INFO: K251: no /proc/version here; no witness of a pinned file without a digest"; fi
 # The corpus's three-file chain with an unpinned middle (S-IC13's witness).
 # pcrec_error.msg is 256 bytes and a long sentence truncates from the TAIL
 # (limits.md 3.5 p5), so the refusal's tail ("... carries no sha256 pin")

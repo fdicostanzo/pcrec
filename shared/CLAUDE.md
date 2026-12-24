@@ -10,7 +10,8 @@ SHA-256 home).
 
 - LEAF FILES ONLY: a file here includes nothing from `src/`, `lib/`, `cli/`,
   `analyze/` or `memfn/`, and depends on nothing beyond the C library
-  (`stddef.h`, `stdint.h`, `string.h`). That is what lets `analyze/` keep
+  (`stdarg.h`, `stddef.h`, `stdint.h`, `stdio.h`, `string.h`), and allocates nothing
+  (`tests/core/alloc_calls_check.py`). That is what lets `analyze/` keep
   its "reads nothing under src/" rule verbatim and `src/` never reach into
   `analyze/`.
 - A file's control is an outside one (published vectors, a system tool),
@@ -26,6 +27,11 @@ SHA-256 home).
   `include`/`lib` line, computed over the buffer the reader parses).
   Checked by `tests/code/run_code_tests.sh`'s pin arm (NIST vectors and
   `sha256sum` agreement over the corpus's pinned files).
+- `message.h` / `message.c` — a message's text on its way to a terminal, with
+  control bytes escaped (K254), `pcrec_message_line`. Readers: `cli/main.c`
+  (`cli_err`), `src/parse/rxt_find.c` (its notes), `analyze/main.c` (`say`).
+  Checked by `tests/cli/message_check.py`, whose expected bytes are written by
+  hand.
 - `ks_name.h` — the one name rule for an analysis (and every knowledge kind),
   `pcrec_ks_name_ok`, inline. Readers: `src/core/ksrc.h` (so the whole
   compiler) and `analyze/main.c`. A header alone because `ksrc.c` may call
