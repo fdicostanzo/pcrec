@@ -161,3 +161,43 @@ m "\x80\x80b" 2 2
 m "\xff" 0 0
 m "\xe3\x80" 0 0
 m "b" 0 0
+
+# [K242] The same rule for a start the search JUMPS to: after a newline a stray
+# continuation byte is no line start. Asked from 1 (from 0 each pattern matches
+# at 0). Same oracle and options; every cell is libpcre2 10.46's own answer.
+
+# pcre2-only
+pattern (?m)^
+encoding utf8
+features assertions,lookaround,modifiers
+ns 1 "a\n\xa9"
+ns 1 "a\n\xa9\n"
+ms 1 "a\n\xa9\xa9\n\xc3\xa9" 5 5
+ms 1 "a\n\xa9b\nb" 5 5
+
+# pcre2-only
+pattern (?m)^(?<!a)é?
+encoding utf8
+features assertions,lookaround,modifiers
+ns 1 "a\n\xa9"
+ns 1 "a\n\xa9\n"
+ms 1 "a\n\xa9\xa9\n\xc3\xa9" 5 7
+ms 1 "a\n\xa9b\nb" 5 5
+
+# pcre2-only
+pattern (?m)^(?!a)
+encoding utf8
+features assertions,lookaround,modifiers
+ns 1 "a\n\xa9"
+ns 1 "a\n\xa9\n"
+ms 1 "a\n\xa9\xa9\n\xc3\xa9" 5 5
+ms 1 "a\n\xa9b\nb" 5 5
+
+# pcre2-only
+pattern (?m)^(?:bab)*
+encoding utf8
+features assertions,lookaround,modifiers
+ns 1 "a\n\xa9"
+ns 1 "a\n\xa9\n"
+ms 1 "a\n\xa9\xa9\n\xc3\xa9" 5 5
+ms 1 "a\n\xa9b\nb" 5 5
