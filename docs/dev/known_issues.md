@@ -125,6 +125,11 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K257 — OPEN (review r340 F5, 2026-12-24; no plan row: a bug, D203) — four corpus readers drop a file that `--list-source` refuses, without a word
+
+SITES: scripts/cls_identity.py, tests/startset/startset_lib.py, tests/endmark/mover_census.py (`corpus()`), tests/codegen/reqcube_check.py: `rc != 0` on `--list-source` and the file is passed over. scripts/emit_sweep.py had the same: with a binary older than the corpus its 95 blocks of one file left the population, and a floor read 577 for 672 (fixed on lane/smallchecks: the run ends, naming the file).
+CLASS: a population read that treats "cannot read" as "holds nothing"; K239's and K246's, in the checks. **Fix shape (class level):** the four use emit_sweep's `list_source_patterns` and its list of the three files that hold no patterns; a population check then cannot shrink in silence.
+
 ## K256 — FIXED 2026-12-24 (lane readfix; K239's open part, given its own entry by review r338 F8, 2026-12-24; no plan row: a bug, D203) — a refusal of an unreadable file does not name the line that asks for it
 
 REPRO: `lib "locked.rxt"` with the file at mode 000: `locked.rxt: cannot be read: Permission denied`, with no file and line of the `lib` or `include` line. A missing file is refused with both. Three such refusals.
@@ -223,11 +228,13 @@ CLASS: a scan that JUMPS to its next start (here from newline to newline, NEXT r
 
 **Fixed (lane charstart).** `emit_attempt` asks the character-start test after every act that moves `start`, the step and the jump alike; it stood ahead of the jump. No other row had it (the list of acts and the test each relies on: docs/dev/lanes/charstart_report.md). Check: `make test-startbnd` section 7 (tests/utf8/start_moves.py), one witness per row; a new row that `--list-axes` lists is red without one. This bug's row and K245's are not listed and stand in the check's hand list (r335 CS-1). Rows: tests/utf8/k73_startskip.rxt. Sabotage S5294.
 
-## K241 — OPEN (found by main, 2026-12-23; no plan row: a bug, D203) — a commit check has never run: `scripts/check_docs_subdir.sh` is not executable, and the hook reads that as "missing"
+## K241 — FIXED (found by main, 2026-12-23; no plan row: a bug, D203) — a commit check has never run: `scripts/check_docs_subdir.sh` is not executable, and the hook reads that as "missing"
 
 D205 (new documents go into a family subdirectory). The script was committed with mode 644 on 2026-12-06; `scripts/hooks/pre-commit` asks `[ ! -x ... ]`, prints "is missing in this tree; D205 check skipped" and lets the commit through. Its own self-test runs it through `bash`, so it stayed green.
 CLASS: a gate whose "cannot run" is a pass, and a self-test that does not go through the hook. Look at every other skip in the hooks for the same shape.
 **Fix shape (class level):** the hook runs the script with `bash`, asks only whether the file exists, and a file that exists but cannot run REFUSES; one test commits through the real hook. Before it is switched on: move or list the documents that slipped past, and give the architecture notes' ruled home (`docs/design/<topic>_arch.md`) a family directory or an allowed form, else every note is refused.
+**FIXED** on lane/smallchecks. The hook runs its three shell checks with `bash` and skips one only when the file does not exist (7 skip sites in pre-commit, 3 had this shape; pre-push-light's 2 skip a missing file without a word, but a present one that cannot run still fails it). `docs/design/<topic>_arch.md`, and `<topic>_design.md` beside it, are admitted forms. Test: scripts/tests/pre_commit_gates.test; rows S5330-S5332. Takes effect after `make hooks HOOKS=pre-commit`.
+Added while the check was off and left where they are (additions only are judged): `docs/design/checkers_d27_extract.md`, `docs/design/search_reread.md`, `docs/dev/u3_fallback_compile_measurement.md`.
 
 ## K240 — FIXED 2026-12-24 (lane inputfix; found by review r324 F8, 2026-12-23; no plan row: a bug, D203) — a path in a compile message is rewritten when it holds the prefix placeholder
 

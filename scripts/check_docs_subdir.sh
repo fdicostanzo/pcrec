@@ -9,7 +9,9 @@
 # Judged: status A (also C) of a path matching docs/{design,dev}/<name>, and
 # status R whose NEW path is top-level and whose OLD path was not in the same
 # top-level dir (a rename INTO the top level; a rename within it is untouched).
-# Admitted: a path named EXACTLY in scripts/docs_subdir_allow.txt (the
+# Admitted by form: an architecture note docs/design/<topic>_arch.md, and
+# docs/design/<topic>_design.md when that note is in the index.
+# Also admitted: a path named EXACTLY in scripts/docs_subdir_allow.txt (the
 # exceptions; no override exists: the self-test plants its own allowlist copy
 # beside its own copy of this script), or a path named in PCREC_FAMILY_OF_ONE (space/comma-separated exact paths): the
 # family-of-one escape. An env var, not a commit trailer, because pre-commit
@@ -19,8 +21,8 @@
 # error, and so is an entry whose file is absent from the tree/index (stale),
 # unless that file is gitignored (wake.md, owner.md) or is being added now.
 # Merge commits: an auto-merge runs no pre-commit; a CONFLICT-resolved merge
-# commit does, and re-judges the lane's additions as A -- the landing sets
-# PCREC_FAMILY_OF_ONE for those paths (or they were already in a subdir).
+# commit does, and sees every file of the merged-in side as an addition: a path
+# that side already holds is not judged again.
 # Exit 0 clean, 1 refused ("refused: <path>"), 2 check error (allowlist
 # unreadable/wildcard/stale entry, no repo).
 set -u
@@ -43,6 +45,11 @@ done < "$allow"
 # "${globs[@]+...}": an empty array is unbound under set -u on bash < 4.4
 is_allowed() { local g; for g in ${globs[@]+"${globs[@]}"}; do [ "$1" = "$g" ] && return 0; done; return 1; }
 is_f1() { local f; for f in $(printf "%s" "${PCREC_FAMILY_OF_ONE:-}" | tr , " "); do [ "$f" = "$1" ] && return 0; done; return 1; }
+ruled_form() {
+    [[ $1 =~ ^docs/design/[^/]+_arch\.md$ ]] && return 0
+    [[ $1 =~ ^docs/design/([^/]+)_design\.md$ ]] || return 1
+    [ -n "$(git -C "$root" ls-files -- "docs/design/${BASH_REMATCH[1]}_arch.md")" ]
+}
 
 staged_adds="$(git -C "$root" diff --cached --name-only --diff-filter=ACR)"
 for g in ${globs[@]+"${globs[@]}"}; do
@@ -65,6 +72,8 @@ while IFS=$'\t' read -r st p1 p2; do
     esac
     printf '%s\n' "$new" | grep -qE "$top_re" || continue
     if is_allowed "$new"; then continue; fi
+    if ruled_form "$new"; then continue; fi
+    if git -C "$root" cat-file -e "MERGE_HEAD:$new" 2>/dev/null; then continue; fi   # the merged-in side added it
     if is_f1 "$new"; then
         echo "check_docs_subdir: $new admitted as a FAMILY OF ONE (PCREC_FAMILY_OF_ONE); when a second related doc arrives, move both into a family dir (scripts/design_move)." >&2
         continue
