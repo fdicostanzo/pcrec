@@ -1,0 +1,70 @@
+main byte      patterns 32 cells 224 cycles mean x0.871, over 1.05 12, under 94; instructions mean x0.820, over 1.05 9
+     (?:x(?<=ax)|y)cd synthlog cyc x5.53 ins x4.39
+     (?:x(?<=ax)|y)cd keyvalue cyc x3.78 ins x3.48
+     a[\\18]b csource cyc x2.79 ins x2.45
+     (?:x(?<=ax)|y)cd csource cyc x2.54 ins x1.35
+     a[\\18]b english cyc x2.44 ins x2.21
+     (?:x(?<=ax)|y)cd json cyc x1.82 ins x1.49
+main u8flat    patterns 13 cells 91 cycles mean x0.684, over 1.05 26, under 53; instructions mean x0.617, over 1.05 22
+     (?:x(?<=ax)|y)cd synthlog cyc x6.82 ins x4.49
+     a[*/]b keyvalue cyc x5.32 ins x4.29
+     (?i)ab(?-i:c) synthlog cyc x4.37 ins x2.95
+     (a(?i)b)c synthlog cyc x4.29 ins x2.95
+     (?i)x/1234 synthlog cyc x4.19 ins x3.33
+     (?:x(?<=ax)|y)cd keyvalue cyc x3.98 ins x3.54
+main u8flatvm  patterns 10 cells 70 cycles mean x0.765, over 1.05 22, under 44; instructions mean x0.684, over 1.05 19
+     (?:x(?<=ax)|y)cd synthlog cyc x5.72 ins x4.31
+     (?i)ab(?-i:c) synthlog cyc x4.27 ins x2.95
+     (a(?i)b)c synthlog cyc x4.24 ins x2.95
+     (?i)x/1234 synthlog cyc x3.75 ins x3.34
+     (?:x(?<=ax)|y)cd keyvalue cyc x3.71 ins x3.42
+     (?i)x/1234 apache cyc x3.48 ins x2.61
+main utf8      patterns 24 cells 168 cycles mean x0.950, over 1.05 12, under 60; instructions mean x0.914, over 1.05 0
+     [ab]/user apache cyc x1.18 ins x0.96
+     \\bfoo\\B synthlog cyc x1.09 ins x0.85
+     (?(DEFINE)(?<g>\\bab))(?&g) randprint cyc x1.08 ins x0.88
+     (?:(?<=b)|(?<=x))cd keyvalue cyc x1.06 ins x0.95
+     (?<=[a-z])\\x{e9} randprint cyc x1.06 ins x1.00
+     (?<=q)a: json cyc x1.06 ins x1.03
+main vm        patterns 5 cells 35 cycles mean x0.790, over 1.05 8, under 21; instructions mean x0.707, over 1.05 8
+     (?:x(?<=ax)|y)cd synthlog cyc x6.37 ins x4.29
+     (?:x(?<=ax)|y)cd keyvalue cyc x4.53 ins x3.42
+     (?:(?<=xw)a|(?<=yw)b)cd keyvalue cyc x3.50 ins x3.13
+     (?:x(?<=ax)|y)cd csource cyc x2.23 ins x1.32
+     (?:x(?<=ax)|y)cd json cyc x1.72 ins x1.46
+     e(?i:t)(\\d+)y synthlog cyc x1.46 ins x1.37
+pair byte      patterns 37 cells 259 cycles mean x1.041, over 1.05 54, under 98; instructions mean x1.051, over 1.05 52
+     (ab|ac){2,4} synthlog cyc x3.95 ins x3.79
+     (ab|ac){2,4}? synthlog cyc x3.92 ins x3.78
+     a{2,4}(?:bb|c) synthlog cyc x3.74 ins x4.03
+     (a(b|c)(d|e)) synthlog cyc x3.52 ins x4.09
+     (?:cat|bat)(?<=[cb]at|a{1,3}t)s synthlog cyc x2.84 ins x3.22
+     a{2,4}(?:bb|c) randprint cyc x2.67 ins x2.90
+pair u8flat    patterns 6 cells 42 cycles mean x1.386, over 1.05 31, under 10; instructions mean x1.392, over 1.05 32
+     a[*/]b keyvalue cyc x5.92 ins x4.29
+     (ab|ac){2,4} synthlog cyc x4.26 ins x3.85
+     (?i)x/1234 synthlog cyc x4.16 ins x3.33
+     (ab|ac){2,4}? synthlog cyc x4.13 ins x3.79
+     (?i)x/1234 apache cyc x4.01 ins x2.60
+     a{2,4}(?:bb|c) synthlog cyc x3.74 ins x3.94
+pair u8flatvm  patterns 6 cells 42 cycles mean x1.649, over 1.05 35, under 5; instructions mean x1.725, over 1.05 37
+     (ab|ac){2,4} synthlog cyc x4.30 ins x3.85
+     (?i)x/1234 synthlog cyc x3.92 ins x3.33
+     (ab|ac){2,4}? synthlog cyc x3.89 ins x3.79
+     (a(b|c)(d|e)) synthlog cyc x3.72 ins x4.11
+     a{2,4}(?:bb|c) synthlog cyc x3.65 ins x3.96
+     (?i)x/1234 apache cyc x3.60 ins x2.61
+pair utf8      patterns 24 cells 168 cycles mean x0.950, over 1.05 9, under 57; instructions mean x0.914, over 1.05 0
+     [ab]foo|[cd]foo synthlog cyc x1.15 ins x0.95
+     (?<=a)(?<=a)bc apache cyc x1.14 ins x1.02
+     (?<=[a-z])\\x{e9} english cyc x1.11 ins x1.00
+     (?<!x)ab(?<!xb) csource cyc x1.08 ins x0.95
+     [ab]foo|[cd]foo json cyc x1.07 ins x0.96
+     (?<=a)(?<=a)bc csource cyc x1.07 ins x1.02
+pair vm        patterns 8 cells 56 cycles mean x1.461, over 1.05 42, under 11; instructions mean x1.661, over 1.05 45
+     (ab|ac){2,4}? synthlog cyc x4.02 ins x3.85
+     (ab|ac){2,4} synthlog cyc x3.99 ins x3.85
+     a{2,4}(?:bb|c) synthlog cyc x3.86 ins x4.01
+     (a(b|c)(d|e)) synthlog cyc x3.83 ins x4.09
+     [0-9]*aa[bc] synthlog cyc x3.82 ins x4.02
+     (?:cat|bat)(?<=[cb]at|a{1,3}t)s synthlog cyc x2.89 ins x3.22
