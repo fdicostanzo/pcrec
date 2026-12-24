@@ -18775,7 +18775,9 @@ void pcrec_emit_prologue(Ctx *cx, const GenNames *g, int ncaps,
         pcrec_sb_stamp_str(c, g->upper, "TARGETS", pcrec_memfn_targets_stamp(cx));
     pcrec_emit_target_guard(cx, c);
     if (cx->opt->header_name) {
-        pcrec_sb_printf(c, "#include \"%s\"\n", cx->opt->header_name);
+        pcrec_sb_puts(c, "#include \"");
+        pcrec_sb_verbatim(c, cx->opt->header_name);
+        pcrec_sb_puts(c, "\"\n");
         /* [EMIT-ENTRIES] the header declares the exported entries; a kept
          * STATIC one is forward-declared here, in the `.c` only (nothing
          * under the default request). */

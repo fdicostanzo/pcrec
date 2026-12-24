@@ -437,6 +437,19 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# K250: analyze/ links none of libpcrec, so it has an allocator of its own, and
+# no allocation is made beside it. A source scan; what a failure then does is
+# tests/findings/analyzer_alloc.py's.
+# ---------------------------------------------------------------------------
+OUTAC="$WORKDIR/alloc_calls_check.out"
+if python3 -I "$SCRIPT_DIR/alloc_calls_check.py" "$ROOT_DIR" >"$OUTAC"; then
+    ok "$(sed 's/^PASS: //' "$OUTAC")"
+else
+    cat "$OUTAC"
+    bad "alloc_calls_check: $(grep -c '^FAIL' "$OUTAC") finding(s) — see above"
+fi
+
+# ---------------------------------------------------------------------------
 # [K155] no heap builder on the compile path: every compile-path StrBuf is a
 # scratch (arena) builder, every private Arena and raw heap call is on the
 # allowlist with its reason, and every Job StrBuf is freed by job_cleanup.

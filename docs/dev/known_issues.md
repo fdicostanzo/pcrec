@@ -130,41 +130,47 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 SITES: scripts/cls_identity.py, tests/startset/startset_lib.py, tests/endmark/mover_census.py (`corpus()`), tests/codegen/reqcube_check.py: `rc != 0` on `--list-source` and the file is passed over. scripts/emit_sweep.py had the same: with a binary older than the corpus its 95 blocks of one file left the population, and a floor read 577 for 672 (fixed on lane/smallchecks: the run ends, naming the file).
 CLASS: a population read that treats "cannot read" as "holds nothing"; K239's and K246's, in the checks. **Fix shape (class level):** the four use emit_sweep's `list_source_patterns` and its list of the three files that hold no patterns; a population check then cannot shrink in silence.
 
-## K256 — OPEN (K239's open part, given its own entry by review r338 F8, 2026-12-24; no plan row: a bug, D203) — a refusal of an unreadable file does not name the line that asks for it
+## K256 — FIXED 2026-12-24 (lane readfix; K239's open part, given its own entry by review r338 F8, 2026-12-24; no plan row: a bug, D203) — a refusal of an unreadable file does not name the line that asks for it
 
 REPRO: `lib "locked.rxt"` with the file at mode 000: `locked.rxt: cannot be read: Permission denied`, with no file and line of the `lib` or `include` line. A missing file is refused with both. Three such refusals.
-CLASS: a refusal about a file raised where the asking line is not known. **Fix shape:** the reader returns the reason, and the line's own reader raises the refusal (`rxt_fail`), for all three.
+CLASS: a refusal about a file raised where the asking line is not known.
+**Fixed (lane readfix).** The asking line (`RxtAsk`, src/parse/rxt_source.c) goes with the file to every place that looks one up or reads one for a `lib` or `include` line, and the one composer of the refusal (`lib_unread`) puts it first: `entry.rxt:1: locked.rxt: cannot be read: Permission denied`, the innermost line at any depth. The refusal stays a failure of the read and not the line's own (`rxt_fail`, the entry's first fix shape): a reader of fragments passes over a line's own refusal, and K234 rests on this one never being passed over. Tests: tests/cli, the K256 rows, and the K234 rows for libraries and fragments; sabotage S5339.
 
 ## K255 — OPEN, low (review r338 F5, F6, F19, 2026-12-24; no plan row: a bug, D203) — a library's path grows with each `lib` line, and a linked library is parsed twice
 
 REPRO: 800 libraries, each `lib "../d<i+1>/x.rxt"`: refused as "names no readable file" past about 525 though every file exists (the spelling passes the system's path limit; before lane inputfix the rest was dropped silently). At 40 levels a missing file is refused without its name, the message being full. 100 links that name each other take 2.4 s, between square and cube.
 CLASS: a path kept as the sum of its spellings. **Fix shape:** a library's lines resolve beside its real directory and the spelling is kept for messages, cut in the middle; a link from another directory reuses the first parse, so its names and its `lib` lines come from the same bytes.
 
-## K254 — OPEN (review r338 F4, 2026-12-24; no plan row: a bug, D203) — a library's own text reaches the terminal raw
+## K254 — FIXED 2026-12-24 (lane readfix; found by review r338 F4, 2026-12-24; no plan row: a bug, D203) — a library's own text reaches the terminal raw
 
 REPRO: a library whose `lib` line holds a carriage return and an escape sequence: the refusal prints them, and the location on the screen is overwritten. A library's parse error does the same.
-CLASS: caller text printed without the escaping that code headers get. **Fix shape:** one escape where messages are composed (`rxt_fail`) or printed (`cli_err`), for control bytes only; UTF-8 text stays readable.
+CLASS: caller text printed without the escaping that code headers get.
+**Fixed (lane readfix).** One printer (`pcrec_message_line` and `pcrec_message_text`, shared/message.c) escapes control characters and bytes that are not UTF-8 as a message is printed. Every message that can quote such text goes through it: `cli_err`, the messages about an output or input path, the two that name targets and files piece by piece, the library's one note about a file, and every message of `pcrec-analyze`, which had the same defect. A caller of the library gets `pcrec_error.msg` as it was: escaping is the printer's. Test: tests/cli/message_check.py; sabotage S5338. The two K240 rows of tests/cli now expect the placeholder's byte escaped.
 
-## K253 — OPEN (review r338 F3, 2026-12-24; repeated by main; no plan row: a bug, D203) — a listing that could not be written exits 0
+## K253 — FIXED 2026-12-24 (lane readfix; found by review r338 F3, 2026-12-24; no plan row: a bug, D203) — a listing that could not be written exits 0
 
-REPRO: `pcrec --help > /dev/full`, `--version`, `--list-limits`, `--list-source FILE`: exit 0 and nothing said. (`-o /dev/full` is refused rightly.)
-CLASS: K239's on the write side: a cut output taken as a success. **Fix shape:** the command line's one exit asks `fflush` and `ferror` as `output_done` in analyze/main.c does; a test runs every printing form against a full disk, its list derived from `--help`.
+REPRO: `pcrec --help > /dev/full`, `--version`, `--list-limits`, `--list-source FILE`: exit 0 and nothing said. (`-o /dev/full` was refused rightly.)
+CLASS: K239's on the write side: a cut output taken as a success.
+**Fixed (lane readfix).** `main` asks once, after every form (`output_done`, cli/main.c); the five forms that asked for themselves no longer do. `pcrec-analyze` asked already in every form (K250). Test: tests/cli/stdout_full_check.py runs every option `--help` lists in twelve contexts, and each run that prints again on `/dev/full`; sabotage S5337.
 
-## K252 — OPEN (review r338 F2, 2026-12-24; repeated by main; no plan row: a bug, D203) — an output name holding the prefix placeholder's bytes gives an artifact that does not compile
+## K252 — FIXED 2026-12-24 (lane readfix; found by review r338 F2, 2026-12-24; no plan row: a bug, D203) — an output name holding the prefix placeholder's bytes gives an artifact that does not compile
 
-REPRO: `pcrec -p myfn -o $'\x01qx.c' --pattern 'a+b'`: exit 0, writes `\x01qx.h`, and the `.c` says `#include "myfnx.h"`.
-CLASS: K240's: caller text put through the prefix rendering. K240 fixed it for messages; the artifact holds caller text in the header's name (and wherever a comment names a file). **Fix shape:** caller text enters the artifact after the rendering, or in a form the rendering cannot read; count every place where caller bytes enter an artifact.
+REPRO: `pcrec -p myfn -o $'\x01qx.c' --pattern 'a+b'`: exit 0, writes `\x01qx.h`, and the `.c` says `#include "myfnx.h"`. With another byte after the 0x01: refused as an internal error.
+CLASS: K240's: caller text put through the prefix rendering. K240 fixed it for messages; the artifact holds caller text in the header's name.
+**Fixed (lane readfix).** `pcrec_sb_verbatim` (src/core/sb.c) writes such text so that the rendering gives back its bytes. The places where caller bytes enter an artifact, counted by reading and by a run of each with the placeholder in it: (1) the header's name in `#include "..."`: the one that was unsafe, since C has no escape there, and the one user of the new function; (2) the pattern in the provenance comment, `rx_info` and the listings, (3) the template text, (4) `#line` file names and the segment comments, (5) `rx_info.name`, a library caller's: all escaped (`pcrec_sb_ctext`, the string-literal writer), so no 0x01 is left; (6) embedded code: a control character is refused; (7) a `code-header`: printable ASCII only; (8) the prefix, group, definition, variable, callout, analysis and measurement-set names: identifiers or lowercase names, checked where read. The substitution artifact is not rendered at all.
+In the same place: a header name holding a `"` or a line break gave a `.c` that does not compile either; it is refused (`cli.md` §1.2¶1). Tests: tests/cli, the K252 rows; sabotage S5336.
 
-## K251 — OPEN (review r338 F1, 2026-12-24; repeated by main; no plan row: a bug, D203) — a wrong pin on an `include` line is accepted when the included file does not parse
+## K251 — FIXED 2026-12-24 (lane readfix; found by review r338 F1, 2026-12-24; no plan row: a bug, D203) — a wrong pin on an `include` line is accepted when the included file does not parse
 
 REPRO: `include "frag.rxt" sha256 000...0` with a good `frag.rxt`: refused, pin mismatch. With one malformed line added to it: exit 0. The same for the entry's own `include` and a library's. No code gets in this way: a file that does not parse gives none.
-CLASS: K246's: a failure left to a reader that never looks. `reach_includes` gives the failed file's edge no digest, and `reach_verify` passes an edge without one (src/parse/rxt_source.c). **Fix shape:** the digest is taken before the parse and kept when it fails; a pinned edge that still has none refuses.
+CLASS: K246's: a failure left to a reader that never looks. `reach_includes` gave the failed file's edge no digest, and `reach_verify` passed an edge without one (src/parse/rxt_source.c).
+**Fixed (lane readfix).** The digest was already taken before the parse; the edge now keeps it when the file's lines refuse, and `reach_verify` refuses a pinned edge that has none. The ways an edge had no digest, or was no edge: (1) the file's lines refuse: verified now; (2) the lines of such a file, which were read and never became edges: they are edges now, up to the refusal; (3) a file that vanished, changed its length or states a false one (`/proc/version`) between the line and the read: refused when pinned; (4) a `lib` file that does not parse refuses the build itself; (5) a file already read has its first read's digest (S5078). A chain through a file that does not parse now counts for the every-chain rule too. Tests: tests/code, the K251 rows; sabotage S5334, S5335.
 
-## K250 — OPEN (seen by lane inputfix, repeated by main, 2026-12-24; no plan row: a bug, D203) — CRASH: `pcrec-analyze` has no answer for a failed allocation
+## K250 — FIXED 2026-12-24 (lane analyzemem; seen by lane inputfix, repeated by main; no plan row: a bug, D203) — CRASH: `pcrec-analyze` had no answer for a failed allocation
 
-REPRO: a 60 MB text of one letter, `ulimit -v 60000`, `--digest-only` or the scan form: signal 11 (at 90,000 KB both pass). `--check` with a 57 MB bundle: signal 11 at 200,000 KB. Exit 139, nothing said, and what stdout holds by then is not a bundle.
-CLASS: an allocation whose failure nobody asks about: about 45 `malloc`, `calloc`, `realloc` and `strdup` calls in analyze/ (grep), none tested. libpcrec has its rule for this (src/core/NOTES.md: a failed allocation ends the call with a message); this binary links none of it and has none of its own.
-**Fix shape (class level):** one checked allocator in analyze/ that every call goes through, ending the run with "out of memory", exit 2 and no partial bundle; a check that no other allocation call is left in analyze/ or shared/ (as `file_calls_check.py` does for reads), and a test that fails each allocation in turn.
+REPRO: a 60 MB text of one letter, `ulimit -v 60000`, `--digest-only` or the scan form: signal 11 (at 90,000 KB both pass). `--check` with a 57 MB bundle: signal 11 at 200,000 KB. Exit 139, nothing said, and what stdout holds by then is not a bundle. After lane inputfix's read check the two read forms said "Bad address" instead; `--check` and `--dump-doc` still died by signal.
+CLASS: an allocation whose failure nobody asks about: every `malloc`, `calloc`, `realloc` and `strdup` call in analyze/, none tested. libpcrec has its rule for this (src/core/NOTES.md); this binary links none of it and had none of its own.
+**Fixed.** One allocator (`xmalloc` and its siblings, analyze/count.c): "pcrec-analyze: out of memory", exit 2, sizes that would overflow included; a file that cannot be opened for want of memory is said with its path and the system's reason. Every command allocates before its first byte of output, so stdout stays empty (`render_bundle` and `dump_doc` sort their rows first). tests/core/alloc_calls_check.py holds that no allocation is made beside it (analyze/, shared/); tests/findings/analyzer_alloc.py fails each in turn in every form. shared/ allocates nothing. Sabotage S5326-S5328.
 
 ## K249 — OPEN, narrowed (lane needbyte, 2026-12-24, abi 119) to the start scans, the attempt scan, `cover` and `rev-end`; FIXED for the landmark walk and the character walk (found by review r336 F2, 2026-12-24; no plan row: a bug, D203) — SLOW SEARCH: a search drops the test "is the needed byte still ahead?"
 
@@ -184,17 +190,17 @@ CAUSE: `code_segment` (src/gen/emit_code.c) puts each block under a `#line` and 
 CLASS: text whose length is a position. A grep for the shape (a loop that writes `col` spaces) finds this one site in src/.
 **Fix shape (class level):** a column past a limit is not padded, as a line with a tab or a byte above 0x7F already is not (docs/spec/match_api.md gives such a block its line without a column); the limit goes in limits.def and the spec says it. Emitted text moves only for blocks beyond the limit. A growth case beside K223's.
 
-## K247 — OPEN (found by review r331 K7, 2026-12-23; no plan row: a bug, D203) — one library named by two spellings is read twice, and refused as defining its names twice
+## K247 — FIXED 2026-12-24 (lane inputfix; found by review r331 K7, 2026-12-23; no plan row: a bug, D203) — one library named by two spellings is read twice, and refused as defining its names twice
 
 REPRO (the critic's, the same on main's build): `lib "dd.rxt"` and `lib "./dd.rxt"`, or the second through a symlink: refused, "'dd' dup". A library that names itself as `"sub/../selfd.rxt"` is read again under a longer path each time, until the path is too long to exist; exit 0 after about 0.35 s.
 CLASS: a file's identity asked of its spelling. `closure_seen` (src/parse/rxt_source.c) keys on the path as spelled; the embedded-code gate and `read_fragments` key on the real path.
-**Fix shape (class level):** the visited set keys on the real path, which lane/notknown keeps beside the key. After it lands, with K246.
+**Fixed (lane inputfix).** The closure and the fragment reader share one identity (`file_key`, src/parse/rxt_source.c): the real path. A symbolic link from ANOTHER directory is read once more, for its own `lib` lines alone, which resolve beside the link; its names are entered once. A refusal spells a library as the first line that reached it. Siblings: 3 visited sets in that file, this one alone asked the spelling. docs/spec/rxt_format.md's `lib` row. Tests: tests/rxtsource, the K247 rows; sabotages S5311 to S5313.
 
-## K246 — OPEN (found by review r331 K8, 2026-12-23; repeated by main; no plan row: a bug, D203) — a library's own `lib` line that names no file is passed over without a word
+## K246 — FIXED 2026-12-24 (lane inputfix; found by review r331 K8, 2026-12-23; repeated by main; no plan row: a bug, D203) — a library's own `lib` line that names no file is passed over without a word
 
 REPRO: `hroot.rxt` has `lib "hole.rxt"`, `hole.rxt` has `lib "nowhere.rxt"`, which does not exist: exit 0. A name it should have defined is refused only where it is called. docs/spec/rxt_format.md's `lib` row says such a line is refused by name.
 CLASS: a failure left to "the caller" that no caller sees. `closure_walk` (src/parse/rxt_source.c) skips a line that resolves to nothing, twice (`<store>` and `"path"`), with the comment "refused by the caller"; the caller checks only the entry file's own lines.
-**Fix shape (class level):** the walk refuses each line it cannot resolve, naming the file and line that holds it; the entry's own check then goes. After lane/notknown lands.
+**Fixed (lane inputfix).** `closure_walk` refuses each line it cannot resolve, missing file and `<store>` alike, naming the file and line that holds it; the entry's own check is gone. Lines are now refused in the order they are read, so a bad library named before a missing one is the one reported. Tests: tests/rxtsource, the K246 rows; sabotage S5310.
 
 ## K245 — FIXED 2026-12-23 (lane charstart; found by review r330 F2; repeated by main; no plan row: a bug, D203) — WRONG ANSWER with `-fno-startpos-guard`: the character-stepped form can report a match that begins before the caller's start
 
@@ -235,16 +241,18 @@ CLASS: a gate whose "cannot run" is a pass, and a self-test that does not go thr
 **FIXED** on lane/smallchecks. The hook runs its three shell checks with `bash` and skips one only when the file does not exist (7 skip sites in pre-commit, 3 had this shape; pre-push-light's 2 skip a missing file without a word, but a present one that cannot run still fails it). `docs/design/<topic>_arch.md`, and `<topic>_design.md` beside it, are admitted forms. Test: scripts/tests/pre_commit_gates.test; rows S5330-S5332. Takes effect after `make hooks HOOKS=pre-commit`.
 Added while the check was off and left where they are (additions only are judged): `docs/design/checkers_d27_extract.md`, `docs/design/search_reread.md`, `docs/dev/u3_fallback_compile_measurement.md`.
 
-## K240 — OPEN (found by review r324 F8, 2026-12-23; no plan row: a bug, D203) — a path in a compile message is rewritten when it holds the prefix placeholder
+## K240 — FIXED 2026-12-24 (lane inputfix; found by review r324 F8, 2026-12-23; no plan row: a bug, D203) — a path in a compile message is rewritten when it holds the prefix placeholder
 
-A directory named byte 0x01 then `q` reads `nomyfn` in the refusal. CLASS: caller text passes through the pass that puts the prefix into OUR text (`pcrec_ctx_fail`). Only the message is wrong, and only for such names; no artifact is affected.
-**Fix shape (class level):** the placeholder is rendered in the format string, before caller text is inserted. Count the messages that insert caller text first.
+A directory named byte 0x01 then `q` reads `nomyfn` in the refusal. CLASS: caller text passes through the pass that puts the prefix into OUR text (`pcrec_ctx_fail`). Only the message is wrong here, and only for such names; the artifact's own case is K252.
+**Fixed (lane inputfix).** `pcrec_ctx_fail` renders the placeholder in an internal error alone. Counted: 462 calls, 132 that insert a string; 79 are internal errors, whose arguments are the compiler's own text, and the only ones that name an emitted identifier; 53 are refusals, and none does, so there was nothing of ours to render in a format string. Tests: tests/cli, the K240 rows; sabotage S5315.
 
-## K239 — OPEN (found by review r324 F10, 2026-12-23; no plan row: a bug, D203) — `pcrec-analyze` takes a failed read for the end of the file
+## K239 — FIXED 2026-12-24 (lane inputfix; found by review r324 F10, 2026-12-23; no plan row: a bug, D203) — `pcrec-analyze` takes a failed read for the end of the file
 
 REPRO: a directory, or `/proc/self/mem`, as input: exit 0 and a whole bundle with `bytes 0`. A real file whose read fails half way gives a frequency table of the first half, with no word said.
 CLASS: K234's, one step on: a failed READ is an answer (analyze/count.c reads to the end with no `ferror`). Siblings: `--check` says "not found" for a file it may not read (analyze/main.c); by reading only, the harness lever `harness_measures_load` in cli/main.c. `file_calls_check.py` scans neither analyze/ nor read calls.
-NEIGHBOURS (r324 F6, wording only, not one function): the refusal of an unreadable `include`d file or library names that file but not the file and line that asks for it (three askers: the `include` row, `read_fragments`, the `lib` search); an operand the command line's `path_stat` refuses has no `[value-shape]` tag, one the reader refuses has it.
+
+**Fixed (lane inputfix).** Seven functions of src/, cli/ and analyze/ read a file; five asked already, the analyzer's and the harness lever's did not. `pcrec-analyze` refuses with the system's reason in all six forms and on stdin; `--check` gives the reason for a file it may not read. `file_calls_check.py` scans analyze/ and shared/ too, and holds each function that reads to a `ferror` after its last read. Tests: tests/findings/run_analyzer_tests.py, tests/compound/run_part_measures.sh; sabotage S5314.
+The refusal that does not name the asking line is K256. Left as it is: an operand the command line's `path_stat` refuses has no `[value-shape]` tag, one the reader refuses has it.
 **Fix shape (class level):** every read loop ends in one question, end or error, and an error refuses with path and reason; the check scans analyze/ and read calls too. After lane/notknown lands.
 
 ## K238 — OPEN (found by lane reread, 2026-12-23; repeated by main; no plan row: a bug, D203) — SPEED: `<prefix>_match` on an attempt-scan artifact reads the whole subject to say "not here"

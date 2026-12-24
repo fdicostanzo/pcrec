@@ -4,9 +4,11 @@
  */
 #include "analyze.h"
 #include "../shared/ks_name.h"
+#include "../shared/message.h"
 #include "../shared/sha256.h"
 
 #include <errno.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -49,6 +51,17 @@ static void usage(FILE *f)
           f);
 }
 
+/* One message on stderr. It may quote a bundle or a path, so its control bytes
+ * are escaped (shared/message.h). */
+static void say(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void say(const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    pcrec_message_line(stderr, "pcrec-analyze: ", fmt, ap);
+    va_end(ap);
+}
+
 typedef struct {
     const char *name, *retrieved, *scan, *source, *url, *ref, *license;
     const char *fidelity, *adaptation, *shard, *file;
@@ -66,9 +79,8 @@ typedef struct {
 static int name_refused(const char *name)
 {
     if (pcrec_ks_name_ok(name, strlen(name))) return 0;
-    fprintf(stderr,
-            "pcrec-analyze: --name '%s': an analysis name is a lowercase letter, then "
-            "lowercase letters, digits, '_' or '-'\n", name);
+    say("--name '%s': an analysis name is a lowercase letter, then "
+            "lowercase letters, digits, '_' or '-'", name);
     return 1;
 }
 
@@ -94,36 +106,35 @@ static int fields_refused(const char *const v[NFIELDS])
     for (int f = 0; f < NFIELDS; f++) {
         if (!v[f]) continue;
         if (trimmed_is(v[f], "")) {
-            fprintf(stderr, "pcrec-analyze: '%s' needs a value\n", FIELD_NAMES[f]);
+            say("'%s' needs a value", FIELD_NAMES[f]);
             return 1;
         }
         if (strpbrk(v[f], "\r\n")) {
-            fprintf(stderr, "pcrec-analyze: '%s' must be one line\n", FIELD_NAMES[f]);
+            say("'%s' must be one line", FIELD_NAMES[f]);
             return 1;
         }
     }
     if (!v[F_RETRIEVED]) {
-        fprintf(stderr, "pcrec-analyze: 'retrieved' is missing\n");
+        say("'retrieved' is missing");
         return 1;
     }
     if (v[F_FIDELITY] && !trimmed_is(v[F_FIDELITY], "verbatim")) {
         if (!trimmed_is(v[F_FIDELITY], "adapted") && !trimmed_is(v[F_FIDELITY], "synthesized")) {
-            fprintf(stderr,
-                    "pcrec-analyze: --fidelity: invalid choice '%s' "
-                    "(choose from verbatim, adapted, synthesized)\n", v[F_FIDELITY]);
+            say("--fidelity: invalid choice '%s' "
+                    "(choose from verbatim, adapted, synthesized)", v[F_FIDELITY]);
             return 1;
         }
         if (!v[F_ADAPTATION]) {
-            fprintf(stderr, "pcrec-analyze: --fidelity %s needs --adaptation\n", v[F_FIDELITY]);
+            say("--fidelity %s needs --adaptation", v[F_FIDELITY]);
             return 1;
         }
     }
     if (v[F_ADAPTATION] && trimmed_is(v[F_ADAPTATION], "|")) {
-        fprintf(stderr, "pcrec-analyze: 'adaptation' may not be a lone '|'\n");
+        say("'adaptation' may not be a lone '|'");
         return 1;
     }
     if (v[F_SOURCE] && trimmed_is(v[F_SOURCE], "authored") && (v[F_URL] || v[F_REF])) {
-        fprintf(stderr, "pcrec-analyze: 'source authored' takes no url and no ref\n");
+        say("'source authored' takes no url and no ref");
         return 1;
     }
     return 0;
@@ -134,13 +145,13 @@ static int fields_refused(const char *const v[NFIELDS])
 static int output_done(void)
 {
     if (fflush(stdout) == 0 && !ferror(stdout)) return 0;
-    fprintf(stderr, "pcrec-analyze: writing the output failed: %s\n", strerror(errno));
+    say("writing the output failed: %s", strerror(errno));
     return 2;
 }
 
 static int cannot_read(const char *path)
 {
-    fprintf(stderr, "pcrec-analyze: %s: %s\n", path ? path : "-", strerror(errno));
+    say("%s: %s", path ? path : "-", strerror(errno));
     return 2;
 }
 
@@ -179,7 +190,7 @@ static int cmd_scan(const ScanArgs *a)
             if (*tok) {
                 Kind k;
                 if (pcrec_analyze_kind_from_name(tok, &k) != 0) {
-                    fprintf(stderr, "pcrec-analyze: unknown --scan kind '%s'\n", tok);
+                    say("unknown --scan kind '%s'", tok);
                     return 2;
                 }
                 if (k == KIND_FREQ) req_freq = 1;
@@ -197,7 +208,7 @@ static int cmd_scan(const ScanArgs *a)
         int used = 0;
         if (sscanf(a->shard, "%ld/%ld%n", &shard_k, &shard_n, &used) != 2 || a->shard[used] ||
             shard_n < 1 || shard_k < 1 || shard_k > shard_n) {
-            fprintf(stderr, "pcrec-analyze: shard '%s' is not K/N with 1 <= K <= N\n", a->shard);
+            say("shard '%s' is not K/N with 1 <= K <= N", a->shard);
             return 2;
         }
         has_shard = 1;
@@ -206,7 +217,7 @@ static int cmd_scan(const ScanArgs *a)
 
     int is_stdin = (a->file == NULL || !strcmp(a->file, "-"));
     if (has_shard && is_stdin) {
-        fprintf(stderr, "pcrec-analyze: --shard cannot be used with stdin (design.md §10.4)\n");
+        say("--shard cannot be used with stdin (design.md §10.4)");
         return 2;
     }
 
@@ -239,9 +250,8 @@ static int cmd_scan(const ScanArgs *a)
     if (req_cpfreq) {
         size_t bad_pos = 0;
         if (!utf8_decode_strict(data + cs, ce - cs, &cp_scanned, &bad_pos)) {
-            fprintf(stderr,
-                    "pcrec-analyze: --scan cpfreq requires valid UTF-8 input (R26); "
-                    "decode failed at byte offset %zu\n",
+            say("--scan cpfreq requires valid UTF-8 input (R26); "
+                    "decode failed at byte offset %zu",
                     cs + bad_pos);
             return 2;
         }
@@ -275,13 +285,13 @@ static int cmd_scan(const ScanArgs *a)
     for (int i = 0; i < KIND__COUNT; i++) {
         KindBlock *b = &bd.blocks[i];
         if (!b->present) continue;
-        b->source = strdup(a->source ? a->source : "exemplar");
-        if (a->retrieved) b->retrieved = strdup(a->retrieved);
-        if (a->url) b->url = strdup(a->url);
-        if (a->ref) b->ref = strdup(a->ref);
-        if (a->license) b->license = strdup(a->license);
-        if (a->fidelity) b->fidelity = strdup(a->fidelity);
-        if (a->adaptation) b->adaptation = strdup(a->adaptation);
+        b->source = xstrdup(a->source ? a->source : "exemplar");
+        if (a->retrieved) b->retrieved = xstrdup(a->retrieved);
+        if (a->url) b->url = xstrdup(a->url);
+        if (a->ref) b->ref = xstrdup(a->ref);
+        if (a->license) b->license = xstrdup(a->license);
+        if (a->fidelity) b->fidelity = xstrdup(a->fidelity);
+        if (a->adaptation) b->adaptation = xstrdup(a->adaptation);
         b->have_bytes = 1;
         b->bytes_val = (long long)data_len;
         b->have_sha256 = 1;
@@ -328,7 +338,7 @@ static int cmd_merge(const char *name, char **parts, int nparts, const char *byt
 {
     if (name_refused(name)) return 2;
     if (nparts == 0) {
-        fprintf(stderr, "pcrec-analyze: --merge needs at least one PART.rxt\n");
+        say("--merge needs at least one PART.rxt");
         return 2;
     }
 
@@ -347,7 +357,7 @@ static int cmd_merge(const char *name, char **parts, int nparts, const char *byt
         Bundle part;
         char *err = NULL;
         if (parse_bundle((const char *)text, tlen, &part, &err) != 0) {
-            fprintf(stderr, "pcrec-analyze: %s: %s\n", parts[pi], err ? err : "parse error");
+            say("%s: %s", parts[pi], err ? err : "parse error");
             return 2;
         }
         for (int k = 0; k < KIND__COUNT; k++) {
@@ -355,9 +365,8 @@ static int cmd_merge(const char *name, char **parts, int nparts, const char *byt
             if (!pk->present) continue;
 
             if (!pk->have_bytes || !pk->have_sha256) {
-                fprintf(stderr,
-                        "pcrec-analyze: --merge: %s: its '%s' block does not name its file "
-                        "(no 'bytes' or no 'sha256'); count the part again\n",
+                say("--merge: %s: its '%s' block does not name its file "
+                        "(no 'bytes' or no 'sha256'); count the part again",
                         parts[pi], pcrec_analyze_kind_name((Kind)k));
                 return 2;
             }
@@ -366,15 +375,14 @@ static int cmd_merge(const char *name, char **parts, int nparts, const char *byt
                 file_bytes = pk->bytes_val;
                 memcpy(file_sha256, pk->sha256_val, sizeof(file_sha256));
             } else if (file_bytes != pk->bytes_val || strcmp(file_sha256, pk->sha256_val) != 0) {
-                fprintf(stderr,
-                        "pcrec-analyze: --merge: %s: not a part of the same file as the parts "
-                        "before it ('bytes' or 'sha256' differs)\n", parts[pi]);
+                say("--merge: %s: not a part of the same file as the parts "
+                        "before it ('bytes' or 'sha256' differs)", parts[pi]);
                 return 2;
             }
 
             int enc = encoding_class(pk->encoding);
             if (enc < 0) {
-                fprintf(stderr, "pcrec-analyze: --merge: %s: encoding '%s' is not ascii, utf8 or bytes\n",
+                say("--merge: %s: encoding '%s' is not ascii, utf8 or bytes",
                         parts[pi], pk->encoding);
                 return 2;
             }
@@ -389,10 +397,9 @@ static int cmd_merge(const char *name, char **parts, int nparts, const char *byt
             };
             for (int f = 0; f < NFIELDS; f++) {
                 if (!vals[f]) continue;
-                if (!acc[k].field[f]) acc[k].field[f] = strdup(vals[f]);
+                if (!acc[k].field[f]) acc[k].field[f] = xstrdup(vals[f]);
                 else if (strcmp(acc[k].field[f], vals[f]) != 0) {
-                    fprintf(stderr,
-                            "pcrec-analyze: --merge: parts disagree on provenance '%s' for kind '%s'\n",
+                    say("--merge: parts disagree on provenance '%s' for kind '%s'",
                             FIELD_NAMES[f], pcrec_analyze_kind_name((Kind)k));
                     return 2;
                 }
@@ -404,13 +411,13 @@ static int cmd_merge(const char *name, char **parts, int nparts, const char *byt
         char *end;
         long long want = strtoll(bytes_opt, &end, 10);
         if (end == bytes_opt || *end || !have_file || want != file_bytes) {
-            fprintf(stderr, "pcrec-analyze: --merge: the parts are of a file of %lld bytes, not --bytes %s\n",
+            say("--merge: the parts are of a file of %lld bytes, not --bytes %s",
                     file_bytes, bytes_opt);
             return 2;
         }
     }
     if (sha256_opt && strcmp(sha256_opt, file_sha256) != 0) {
-        fprintf(stderr, "pcrec-analyze: --merge: the parts are of a file with sha256 %s, not --sha256 %s\n",
+        say("--merge: the parts are of a file with sha256 %s, not --sha256 %s",
                 file_sha256, sha256_opt);
         return 2;
     }
@@ -421,9 +428,8 @@ static int cmd_merge(const char *name, char **parts, int nparts, const char *byt
         if (fields_refused((const char *const *)acc[k].field)) return 2;
         uint64_t counted = kind_block_input_size(b, (uint64_t)file_bytes);
         if (counted != (uint64_t)file_bytes) {
-            fprintf(stderr,
-                    "pcrec-analyze: --merge: the parts' '%s' rows count %llu bytes of a file of %lld "
-                    "(a part is missing, or given twice)\n",
+            say("--merge: the parts' '%s' rows count %llu bytes of a file of %lld "
+                    "(a part is missing, or given twice)",
                     pcrec_analyze_kind_name((Kind)k), (unsigned long long)counted, file_bytes);
             return 2;
         }
@@ -451,44 +457,24 @@ static int cmd_merge(const char *name, char **parts, int nparts, const char *byt
 
 static int cmd_check(const char *bundle_path, const char *file)
 {
-    FILE *probe = fopen(bundle_path, "rb");
-    if (!probe) {
-        fprintf(stderr, "pcrec-analyze: --check: %s not found\n", bundle_path);
-        return 2;
-    }
-    fclose(probe);
-
     unsigned char *btext;
     size_t blen;
-    if (read_whole_file(bundle_path, &btext, &blen) != 0) {
-        fprintf(stderr, "pcrec-analyze: --check: cannot read %s\n", bundle_path);
-        return 2;
-    }
+    if (read_whole_file(bundle_path, &btext, &blen) != 0) return cannot_read(bundle_path);
     Bundle bd;
     char *err = NULL;
     if (parse_bundle((const char *)btext, blen, &bd, &err) != 0) {
-        fprintf(stderr, "pcrec-analyze: --check: %s\n", err ? err : "parse error");
+        say("--check: %s", err ? err : "parse error");
         return 2;
     }
 
-    /* [r2 A-5]'s analyzer-level analogue: a NAMED, missing FILE fails
-     * CLOSED, loudly. Stdin ("-"/omitted) is always available. */
-    if (file != NULL && strcmp(file, "-") != 0) {
-        FILE *sf = fopen(file, "rb");
-        if (!sf) {
-            fprintf(stderr,
-                    "pcrec-analyze: --check: source '%s' not found -- cannot recount "
-                    "(manifest-only sources fail CLOSED, never skip)\n",
-                    file);
-            return 2;
-        }
-        fclose(sf);
-    }
-
+    /* [r2 A-5]'s analyzer-level analogue: a source that is missing, or that
+     * cannot be read, fails CLOSED, loudly. */
     unsigned char *data;
     size_t data_len;
     if (read_whole_file(file, &data, &data_len) != 0) {
-        fprintf(stderr, "pcrec-analyze: --check: %s\n", strerror(errno));
+        say("--check: source '%s': %s -- cannot recount "
+                "(manifest-only sources fail CLOSED, never skip)",
+                file ? file : "-", strerror(errno));
         return 2;
     }
 
@@ -508,7 +494,7 @@ static int cmd_check(const char *bundle_path, const char *file)
             rows_ok = kind_block_rows_equal(&recount, pk);
         } else {
             if (!utf8_decode_strict(data, data_len, &recount.cp, NULL)) {
-                fprintf(stderr, "pcrec-analyze: --check FAILED: cpfreq: source no longer decodes as UTF-8\n");
+                say("--check FAILED: cpfreq: source no longer decodes as UTF-8");
                 nmismatch++;
                 rows_ok = 1; /* already reported; do not double-report the rows-mismatch */
             } else {
@@ -516,12 +502,12 @@ static int cmd_check(const char *bundle_path, const char *file)
             }
         }
         if (!rows_ok) {
-            fprintf(stderr, "pcrec-analyze: --check FAILED: %s: recount does not match the bundle's rows\n",
+            say("--check FAILED: %s: recount does not match the bundle's rows",
                     pcrec_analyze_kind_name((Kind)i));
             nmismatch++;
         }
         if (pk->have_bytes && pk->bytes_val != (long long)data_len) {
-            fprintf(stderr, "pcrec-analyze: --check FAILED: %s: provenance bytes %lld != source length %zu (drift)\n",
+            say("--check FAILED: %s: provenance bytes %lld != source length %zu (drift)",
                     pcrec_analyze_kind_name((Kind)i), pk->bytes_val, data_len);
             nmismatch++;
         }
@@ -529,7 +515,7 @@ static int cmd_check(const char *bundle_path, const char *file)
             char hex[65];
             pcrec_sha256_hex(data, data_len, hex);
             if (strcmp(hex, pk->sha256_val) != 0) {
-                fprintf(stderr, "pcrec-analyze: --check FAILED: %s: provenance sha256 %s != recomputed %s (drift)\n",
+                say("--check FAILED: %s: provenance sha256 %s != recomputed %s (drift)",
                         pcrec_analyze_kind_name((Kind)i), pk->sha256_val, hex);
                 nmismatch++;
             }
@@ -537,8 +523,12 @@ static int cmd_check(const char *bundle_path, const char *file)
     }
 
     if (nmismatch > 0) return 1;
-    printf("pcrec-analyze: --check OK: '%s' reproduces its rows from %s\n", bd.name, file ? file : "-");
-    return 0;
+    fputs("pcrec-analyze: --check OK: '", stdout);
+    pcrec_message_text(stdout, bd.name);
+    fputs("' reproduces its rows from ", stdout);
+    pcrec_message_text(stdout, file ? file : "-");
+    fputc('\n', stdout);
+    return output_done();
 }
 
 /* ---------------------------------------------------------------------
@@ -559,7 +549,7 @@ static int cmd_dump_doc(const char *file)
     char *err = NULL;
     if (read_whole_file(file, &text, &len) != 0) return cannot_read(file);
     if (parse_bundle((const char *)text, len, &bd, &err) != 0) {
-        fprintf(stderr, "pcrec-analyze: %s: %s\n", file ? file : "-", err);
+        say("%s: %s", file ? file : "-", err);
         free(err);
         free(text);
         return 2;
@@ -587,7 +577,7 @@ int main(int argc, char **argv)
         { "--bytes", &opt_bytes }, { "--sha256", &opt_sha256 },
     };
 
-    char **pos = malloc(sizeof(char *) * (size_t)(argc + 1));
+    char **pos = xmalloc((size_t)argc + 1, sizeof(char *));
     int npos = 0;
 
     for (int i = 1; i < argc; i++) {
@@ -596,7 +586,7 @@ int main(int argc, char **argv)
         while (o < sizeof valued / sizeof valued[0] && strcmp(a, valued[o].opt)) o++;
         if (o < sizeof valued / sizeof valued[0]) {
             if (i + 1 >= argc) {
-                fprintf(stderr, "pcrec-analyze: missing value for %s\n", a);
+                say("missing value for %s", a);
                 return 2;
             }
             *valued[o].to = argv[++i];
@@ -607,7 +597,7 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--digest-only")) opt_digest_only = 1;
         else if (!strcmp(a, "--dump-doc")) opt_dump_doc = 1;
         else if (a[0] == '-' && a[1]) { /* a lone "-" is stdin */
-            fprintf(stderr, "pcrec-analyze: unknown option '%s'\n", a);
+            say("unknown option '%s'", a);
             usage(stderr);
             return 2;
         } else {
@@ -616,13 +606,16 @@ int main(int argc, char **argv)
     }
 
     if (opt_merge) {
-        if (!opt_name) { fprintf(stderr, "pcrec-analyze: --merge requires --name\n"); return 2; }
+        if (!opt_name) { say("--merge requires --name"); return 2; }
         return cmd_merge(opt_name, pos, npos, opt_bytes, opt_sha256);
     }
 
     if (npos > 1) {
         fprintf(stderr, "pcrec-analyze: unexpected extra arguments:");
-        for (int i = 1; i < npos; i++) fprintf(stderr, " %s", pos[i]);
+        for (int i = 1; i < npos; i++) {
+            fputc(' ', stderr);
+            pcrec_message_text(stderr, pos[i]);
+        }
         fprintf(stderr, "\n");
         return 2;
     }
@@ -633,7 +626,7 @@ int main(int argc, char **argv)
     if (opt_check) return cmd_check(opt_check, file);
 
     if (!opt_name || !opt_retrieved) {
-        fprintf(stderr, "pcrec-analyze: the scan form requires --name and --retrieved\n");
+        say("the scan form requires --name and --retrieved");
         usage(stderr);
         return 2;
     }

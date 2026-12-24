@@ -8,7 +8,5 @@ SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/code/run_code_tests.sh|a wrong pin on the second line naming a library|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        closure_read(cl, rreal, kid->sha256);
-'
-SAB_AFTER='        /* SABOTAGE S5078 */
-'
+SAB_BEFORE='    if (!closure_read(cl, s->real, s->sha256)) return 0;'
+SAB_AFTER='    if (!closure_read(cl, s->real, s == cl->root ? s->sha256 : NULL)) return 0;   /* SABOTAGE S5078 */'
