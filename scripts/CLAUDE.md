@@ -1,18 +1,19 @@
 # scripts — project process tooling
 
-Process tooling, not for building or testing pcrec (the Makefile does that). Each
-script's header is its contract; this file is the index and the standing rules. Full rule detail and per-tool
+Process tooling (the Makefile builds and tests pcrec). Each
+script's header is its contract; this file is the index and the rules. Full rule detail and per-tool
 entries (verbatim): NOTES.md here.
 
 ## Standing rules
 
 - Update this file when a script is added, removed or re-roled.
-- Self-tests: `scripts/tests/`, run ON CHANGE (`make testscripts`), NEVER in `make test` (D48); bound every case by coreutils `timeout`, never by watchdog.
+- Self-tests: `scripts/tests/`, run ON CHANGE (`make testscripts`), NEVER in `make test` (D48) but `test-remover`; bound every case by coreutils `timeout`, never by watchdog.
 - Kill only with `scripts/safekill PID`; never `pkill -f`/`pgrep -f`.
 - Bound a run with `scripts/watchdog -s WALL -m MEM -c CPU -S label -- cmd` (a bare `-m` number is BYTES); not inside per-case loops; keep `tests/lib/gen_timeout.sh` in sync with its flags/log format.
-- Remove worktrees only with `scripts/wtprune` (dry run, `--apply`), never raw `git worktree remove`/`rm -rf`; branches: `branchprune` (`--archive NAME..` if unmerged). Daemons exec MAIN's scripts (NOTES.md).
+- Remove worktrees only by `scripts/wtprune` (dry run, `--apply`), never raw; branches: `branchprune` (`--archive NAME..` if unmerged). Daemons exec MAIN's scripts (NOTES.md).
+- Scratch: `scratchprune` (D226).
 - Heavy runs: `boxlock` (a non-`queue:` run YIELDS to ready pending queue jobs; `PCREC_BOXLOCK_JUMP=1` overrides, audited; `status` lists the WAITERS, label runs `<lane>-<what>`), `boxqueue` (shortest ready run first: `boxqueue: est S`), `chainrun`, `watchrun`, `verdict`; do not hand-write chain.sh/waiters/watchers.
-- A tool that ends a run prints ONE `TOOL: DONE rc=N` line on every ending; new long-running tools must follow it.
+- A tool that ends a run prints ONE `TOOL: DONE rc=N` line on every ending; new long-running tools too.
 - `mk_d27_cell.sh` needs an explicit allowlist per invocation.
 - Hooks are opt-in via `make hooks`; no CI auto-install (D2).
 - An emitter refactor claiming "moves no emitted byte" is proved with `emit_sweep.py`; a new deny/force flag needs a DIFFER_PINS cell and a mech sabotage.
@@ -20,7 +21,7 @@ entries (verbatim): NOTES.md here.
 
 ## Files
 
-- Process control: `safekill`, `watchdog`, `wtprune`, `branchprune`, `mk_d27_cell.sh`; run-control family `boxlock`, `chainrun`, `watchrun`, `verdict`, `boxqueue` (+`_window`,`.inboxes`; NOTES.md), `perfrun` (+`perfrun.shapes`, `cpusample.sh`, `sectiontimes`), `battery.sh`; `fullsuite_job.sh` (battery.sh as a box-queue job, D177; `--dry-run` is the only safe check); `fullsuite_resume RUNDIR` (stage resume of a red full run, [SUITE-RESUME]); `queuewatch` (event watcher: one line per event; CI and cloud runs via `gh`, `--no-ci` skips; `/pcrec-monitor`); `cloudrun` ([CLOUD-SUITE] cloud `make test`, then exit; `--rows` named rows); `queuemon`/`monread`/`hooks/monitor_unread.sh` ([MON-SCRIPT], header of queuemon); `session_role` (hook roles); `monitor_rehearsal`; `monitor_preflight`.
+- Process control: `safekill`, `watchdog`, `wtprune`, `branchprune`, `scratchprune`+`saferemove.py`, `mk_d27_cell.sh`; run-control family `boxlock`, `chainrun`, `watchrun`, `verdict`, `boxqueue` (+`_window`,`.inboxes`; NOTES.md), `perfrun` (+`perfrun.shapes`, `cpusample.sh`, `sectiontimes`), `battery.sh`; `fullsuite_job.sh` (battery.sh as a box-queue job, D177; `--dry-run` is the only safe check); `fullsuite_resume RUNDIR` (stage resume of a red full run, [SUITE-RESUME]); `queuewatch` (event watcher: one line per event; CI and cloud runs via `gh`, `--no-ci` skips; `/pcrec-monitor`); `cloudrun` ([CLOUD-SUITE] cloud `make test`, then exit; `--rows` named rows); `queuemon`/`monread`/`hooks/monitor_unread.sh` ([MON-SCRIPT], header of queuemon); `session_role` (hook roles); `monitor_rehearsal`; `monitor_preflight`.
 - `lanecheck`/`lanewatch` — [LANECHECK] DELIVER self-check / the manager's watcher; `lanewatch --follow NAME` reports one lane's state; NOTES.md.
 - `INDEX.md` — one `when:`/`does:` line per script (`scripts/entry NAME -l 2` adds its header). A new script needs its line in the same change (`entry --lint-scripts`, in `make test-doc-lint`).
 - Checkers: `plan_lint.*`, `pred_doc_lint.py`, `entry` + `doc_profiles.py` ([DOC-INDEX] D192: one item at a level, `--work`, `--over-cap`; docs/dev/doc_format.md), `check_claudemd_size.sh` (guide shape, D209), `spec_toc.py`, `measure.sh`, `tmpdir.sh`, `doc_census.py`/`doc_control.py`/`doc_cites.py`, `summary_lint.py`

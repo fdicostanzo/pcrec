@@ -125,6 +125,29 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K245 — OPEN (found by review r330 F2, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER with `-fno-startpos-guard`: the character-stepped form can report a match that begins before the caller's start
+
+REPRO: `-e utf8 --ucp -fno-startpos-guard`, `\b\w*\b`, `rx_search` from 1 over `c3 a9 61`: (0,3). Also `\bfoo|\w+`. The byte-stepped form answers (2,3). The default guard refuses that start (-7), so default builds are not affected.
+CLASS: a reverse walk that steps a whole CHARACTER back tests its bound before the step and not after it, so it can pass `search_from` when that lies inside a character. Ask it of every walk that moves by characters. docs/spec/match_api.md section 9.2 paragraph 7 lets the caller name any position; no match may begin before it. Goes with K242 (lane charstart): both are a start position no test looked at.
+
+## K244 — OPEN (found by lane wclassdesign, 2026-12-23; repeated by main; no plan row: a bug, D203) — the `--tune` position changes which patterns compile
+
+REPRO: `-e utf8 --features=all`, `(?:\p{L}{1,50} ){3}`: compiles at `--tune=min-size` (521 KB of C); refused at the other four ("pattern too large", about 1,088 KB against the 1,000,000 limit). The lane's run found 52 such cells in 6,120 compiles, 51 of them with a flag beside the dial. docs/spec/tuning.md section 5.5 paragraph 1 says no position may move the refusal set.
+CLASS: K59's (fixed 2026-09-17 by one more rung of the retry ladder): a position's cell makes the artifact smaller, and no retry tries that cell before the compile is refused. A rung per cell is the wrong grain; ask it of every cell of the dial's table.
+**Fix shape (class level):** a compile about to be refused for size is tried once more with the smallest position's cells, for every cell at once. docs/design/wide_class_design.md section 8 proposes such a return for its own form; the general one is to be weighed first. `make test-axes` did not see it: its corpus holds no such pattern (say so when the check is widened).
+
+## K243 — OPEN (found by review r329 F1, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER: `<prefix>_match` on some split artifacts reports a match that starts further on
+
+REPRO: `(?:^|b)a$`, default options, subject `xxxxxba\n`: `rx_match` at positions 0 to 4 returns 2; only position 5 matches (libpcre2 anchored there: no match). Also `^a$|ba$`, `(?:^|b)a\z`. `rx_search` is right. The published 0.1.0, 0.1.1 and 0.2.0 betas answer right.
+CLASS: an entry pinned to a position calls a search whose prologue MOVES the start (here to the end window, when every arm ends at the end of the text and has a bounded length) and does not test where the match began: `pcrec_emit_compound_match` (src/gen/emit_compound.c). docs/spec/match_api.md section 3.2 forbids it. Ask it of every entry that answers "here" through a part or a search.
+No test saw it: 0 of the 36 corpus splits have the shape, and nothing asks match-here at every position. Lane compmatch.
+
+## K242 — OPEN (found by lane caretarch, 2026-12-23; repeated by main; no plan row: a bug, D203) — WRONG ANSWER on ill-formed UTF-8: `(?m)^` can report a match that begins inside a character
+
+REPRO: `-e utf8`, `(?m)^`, `rx_search` from 1 over the bytes `61 0a a9`: (2,2), a stray continuation byte. docs/spec/match_api.md section 9.5 says no reported span ever begins there. `(?<=\n)`, `(?m)^|x` and `(?m)$` answer right. Well-formed text is not affected.
+CLASS: a scan that JUMPS to its next start (here from newline to newline, NEXT row `pred-memchr`) skips the character-start test the stepping scans make. Ask it of every row that moves the start by a search.
+**Fix shape (class level):** the start test belongs to the act that moves the start, not to one stepping loop. The feature of docs/design/caret_scan_arch.md removes this jump later; the bug does not wait for it. Test: every NEXT row over ill-formed text from every position, against section 9.5.
+
 ## K241 — OPEN (found by main, 2026-12-23; no plan row: a bug, D203) — a commit check has never run: `scripts/check_docs_subdir.sh` is not executable, and the hook reads that as "missing"
 
 D205 (new documents go into a family subdirectory). The script was committed with mode 644 on 2026-12-06; `scripts/hooks/pre-commit` asks `[ ! -x ... ]`, prints "is missing in this tree; D205 check skipped" and lets the commit through. Its own self-test runs it through `bash`, so it stayed green.

@@ -4849,6 +4849,9 @@ never edited afterwards.
 - `oldcrashfix_report.md` — the fixes of review r312 on K99/K184/K180: K227 closed at the parse entry, three failure carriers and the command line under the injector, the entry-answer check reads every group (S5191-S5194).
 - `lbcount_report.md` — K168 (which lookbehinds count toward `rx_VALID_LB`), K143 closed (f6b360cfe), [VLB-PERR-PIN] built as `perr <offset>` (S5264-S5267).
 - `lbtrim_report.md` — K168's code taken back out of lbcount (closed as a stated divergence, U26; S5264-S5266 gone); [VLB-PERR-PIN] closed.
+- `scratchprune_report.md` — D226: `scripts/scratchprune` and the one remover `scripts/saferemove.py`; tmpdir.sh and wtprune --dir use it; first list in `scratchprune_evidence/`.
+- `scratchfix_report.md` — D226, review r320's fixes F1 to F13 on `scripts/scratchprune`, `saferemove.py` and `wtprune`; new lists `list2_scratch.txt` and `list2_age.txt` in `scratchprune_evidence/`; `make test-remover`.
+- `scratchfix2_report.md` — D226, review r323's fixes: one `judge()` for the list, the move and the deletion; `wtprune --dir` takes the named directory only, `--force` copies before it removes; lists `list3_scratch.txt`, `list3_age.txt`.
 - `oom2_report.md` — K226 and K228: a landing for an arena no compile owns, a compound part that broke refuses the compile, every function of lib/pcrec.h driven through failing allocations (S5211-S5220).
 - `oom2fix_report.md` — review r318's fixes: one probe for every file call that can fail for want of memory, a swallowed failure is a red, the command line under the injector in the `resource` arm (S5253-S5255, S5261-S5263).
 - `widearch_report.md` — the architecture note for [WIDE-CLASS-STEP], D227 (docs/design/wide_class_arch.md): the machine form as a declared table, one key as the way back.

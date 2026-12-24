@@ -66,3 +66,4 @@ A commit uniting two lanes' branches.
 - **SC-55** A STATUS file is appended by the jobs only; nobody edits it in place (r299).
 - **SC-57** No planted copy lies inside a tree while a suite runs in it: suites enumerate files, and the plant turns them red (r326).
 - **SC-58** An injector subject: time ONE plant run before queueing the batch, and run only the mode the row's suite uses (r324: 6 to 7 minutes a plant against 2).
+- **SC-59** Run the kit's sweep once on 5 patterns with EACH flag set the round will use before leaving its jobs alone (r328: three of six died on an argument).
