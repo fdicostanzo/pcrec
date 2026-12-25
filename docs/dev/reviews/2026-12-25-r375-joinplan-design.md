@@ -83,3 +83,54 @@ known since the 2026-10-23 axes triage. No new number; correct "no condition say
 
 ## Not verified
 Time (instructions only); realistic texts; patterns without a group across engines; answers of the paths against libpcre2; the line estimates; the clash counts of phase 4 and the 6,300 flag runs; 24 of the 34 bug verdicts; section 3.4's build times; the split of captures step 4 as a path.
+
+
+---
+
+RE-CHECK of revision 2, RULINGS (main, 2026-12-25): finding 1 applied to the page; 2 to 5 are conditions on the builder in the plan's ORDER block (the form list waits for D235); 6 rewritten.
+
+### Re-check of lane/joinplan bff552013 (join plan, revision 2), crit-joinplan2, 2026-12-25
+**VERDICT: the question may go to the owner AFTER THE EDITS in finding 1.** Main's order is sound. No builder should start before findings 2 to 4 are in the plan. RUN unless marked "by reading".
+
+### Findings, ranked
+**1 (HIGH). The page asks for phase 1 with the numbers of all four phases, and calls a design a go.** Replacements:
+- "prevented 1, made 7 visible, and done nothing for 26": right for the four phases (bugs.tsv). Phase 1 alone: 0 prevented, 3 visible (K199, K249, K262). Add: "Phase 1 alone, which is what I ask for now, would have prevented none and made 3 visible."
+- "the character DFA you approved has its place" -> "the character DFA, whose design you approved, has its place". D235: "NO build go".
+- "An option that leaves an answer out would not compile ... nine ways to forget an answer, and each one stops a plain `make`" -> "I tried that in a copy of our real start table of 57 rows. The build then asks two of the ten kinds of row for answers, 20 rows in all. I tried nine ways to forget one, and each stops a plain `make`. It does not notice a row's other fields left out, or a new question added in the old way."
+- "from then on a new option that leaves an answer out does not build" -> "from then on a new way to search that does not say what it proves does not build".
+- "a question asked too early stops the compile" stays only if finding 2 is mended in the plan.
+- "Phase 1 makes sure the next reader finds both." -> r375's wording, not applied: "Phase 1 puts both questions side by side, so the next reader sees there are two."
+- "two bugs of this kind were found this month" -> "three bugs of this kind were found this month (one makes a wrong give-up, two make a search slow)". K199's entry names the same mistake, and the plan counts it under phase 1.
+- "keep only the repaired bugs" -> "keep only the repairs". K249 is OPEN, narrowed, on main and on K262's branch; K199 is OPEN.
+- "for the other two the wrong answer cannot show today" -> "for one of the other two that wrong answer cannot show; for the last I found no pattern, because another condition hides it".
+- "no other choice compiles them" -> "none of the nine other settings I tried compiles them".
+- Not plain: "ties every row of the start table to its answers" -> "makes every way to search state what it proves".
+
+**2 (HIGH, plan 2.1). The facts record already has a step for the machine, and it does the opposite of what is promised.** The plan says the steps "end before the machines are built, so one is added". `PF_E3_MACHINE` exists (facts.h:538), sealed at compile.c:4242 when the search NFA is final. A fact of that step asked after lowering and before the seal is NOT an error: `pf_route_unsealed` (facts.c:166) caches the empty value and says "absent", because the attempt scan never seals it. So facts A and B, put there, would answer a quiet "no" when asked too early, and always on the attempt scan. The plan must say: a new step, sealed on BOTH branches and where there is no scan, outside that rule; or why the present step is enough.
+
+**3 (HIGH, plan, by reading). A and B are not facts of the kind the record holds.** facts.h: each derivation is "a pure function of the tree sealed at its epoch and `cx->opt`". Both ask who finishes (`cand_finish_of`) and whether a scan exists; B also reads two other facts. That is a choice's result. Either the record's rule is widened, with its check (`run_facts_checks.sh`) and the `--emit-facts` force loop, or only the machine's half (`pcrec_nfa_needs_run`) becomes a fact and the rest stays one accessor in emit_dfa.c. The second is smaller. The spec of the facts listing moves with either; the plan names only `--emit-ir`.
+
+**4 (MEDIUM). "Nine ways" holds; these were not tried** (tied file, plain flags; clang builds it too, with the same 113 warnings as the untied file):
+| planted | build |
+|---|---|
+| new row with the macro and nothing else: no `.routes`, `.hands`, `.needs` | **compiles, 0 warnings** |
+| new question added as a plain field of the row (K249's own history) | **compiles, 0 warnings** |
+| new form of machine with its answer, `form_of()` not taught it | **compiles, 0 warnings; its machines get the byte form's proof, the unsafe side** |
+| `SAYS_WINDOW()` on a row meant for FINISH | compiles (the plan says so) |
+| one bare row, and another that says its macro twice | compiles, 2 warnings (contrived) |
+| last answer blank; `SAYS_NEXT()` | stops; stops |
+The first is caught by the table's self-check (by reading), which only the trace build runs. Cure for the third: the form is stored in the machine and has no default.
+
+**5 (MEDIUM). Can a builder start? Not yet.** Missing besides 2 and 3: the order of the steps inside the phase; whether the 48 `island` lines in 8 files are inside "260 / 170" (the tie alone used 132 / 103); where the forced-answer test build lives; whether the listing change is an abi event (section 8 leaves it open). `cand_rows[]`'s file is also changed by unmerged lanes capu4d2, backfloor, landstack10 and k262, so "lands alone" needs a named slot.
+Can be left out: the forms list and the 48 lines, until D235's design is accepted (D77, main's own reason for moving phase 3; the page's third promise goes with it); the macro on the 37 rows that are asked nothing buys only the row count. Cannot be left out: the listing, since "visible" for all three bugs IS the listing.
+
+**6 (LOW). The plan still argues against main's ORDER block:** "Phase 3 goes first" (answer 2), "Which goes first: 3", the phase table, and the report's "3, 1, 4, 6". Rewrite them; a builder reads the body.
+
+### r375's findings
+Closed: F1, F2, F3, F4, F6, F7, F9. F5: closed for the start table, but its form list has the hole of finding 4. F8: applied but for the sentence in finding 1. F11 closed.
+
+### Main's order: sound
+Phase 1 first is right for the open class (K249, K262, K199). Phase 3 with the character DFA is right: `fit_sel1_eligible` refuses a way back to every `island_route` (compile.c:1702), so its first large pattern would be refused. Condition: phase 3 lands before or with that DFA's build, never after; D235 has no build go, so phase 3 has no date, and the page should not suggest one.
+
+### Held, and not checked
+Held: 34 = 1 + 7 + 26; four missing retries this month (K177, K179, K207, K244); 7 of 6,760 and 2 of 143 (holes.out; both refusals run again; the unroll factor each error names compiles it); five of twelve plants unnoticed (readers.out); the price table agrees with prices.out. NOT run again: the sweeps, the instruction counts, the 6,232 same artifacts, the 48 lines, 24 bug verdicts, all line estimates.
