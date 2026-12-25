@@ -4086,31 +4086,14 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * and made the pattern DFA-only, so there is no prefilter
              * customer and the collapse below never fires. */
             const bool island = cx.island_route;
-            /* [CHECKERS] U2 the exact pair's lowering record (checkers.md
-             * §3.1's build-site table): PRODUCT where the DFA is the engine
-             * (the search, and the match-here and retry machines built over
-             * the same NFA), ERASE where the pair is a VM artifact's
-             * prefilter (a superset, today's). The island builds keep
-             * today's lowering: 6.1's island row excludes the product. */
-            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
-                                       ? &pcrec_nfa_lower_product
-                                       : &pcrec_nfa_lower_erase;
-            /* K179 THE EXACT NFA IS THE MACHINE THAT CROSSED THE NFA CAP: on a
-             * [SEL-1] retry whose arrival was that cap (`dfa_overflow_nfa_cap`,
-             * latched from the first overflow) it is not rebuilt first, since
-             * it could only cross again; the collapse below builds the
-             * count-collapsed one directly, and `prefilter_nfa_states` then
-             * reads the cap, a lower bound (`prefilter_nfa_over`). A retry
-             * whose collapse gate declines still builds the exact NFA. */
-            const bool exact_unbuilt = cx.dfa_overflow_nfa_cap != 0 &&
-                                       cx.collapse_reason == CR_SEL1;
-            if (!exact_unbuilt)
-                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
-                                island ? &pcrec_nfa_lower_island : exact_lo, false);
             /* [OPT-4] THE PREFILTER'S LANGUAGE (K39; docs/design/
              * prefilter_count_independence.md §4, as re-ruled). The decision
-             * sits HERE, between the exact build and everything downstream,
-             * because nothing after this point may see two machines.
+             * sits HERE, above the choice of the exact NFA's lowering and its
+             * build ([ENG-TDFA] U4d-ii, fixcap_design.md §4.2): every input
+             * exists before any machine does, and whether the prefilter's
+             * language is exact is itself an input of which engine may finish
+             * the search. The machines it asks for are built below, and
+             * nothing after that build may see two.
              *
              * FRANK'S RULING B (2026-08-29): THE DEFAULT IS THE EXACT
              * LANGUAGE. There is no state-count knee any more — the collapsed
@@ -4200,22 +4183,45 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * A RUNG BEATS THE FLAG when both apply (T3's row 1 before row 2),
              * because the rung is the more specific fact: a caller who passed
              * `-fprefilter-collapse` AND hit the size cap is better served by
-             * "the cap refused the exact artifact" than by "you asked for it".
-             *
-             * The exact NFA size is recorded on every path, including the ones
-             * that never consult it, because a stamp that omits the number
-             * where it did not fire cannot be told from one where the
-             * measurement never happened. */
+             * "the cap refused the exact artifact" than by "you asked for it". */
             const PflwSel pfls = { &cx, pfc_wanted, pfc_prefilter_forced, pfc_rep,
                                    cx.collapse_reason };
             const PflwRow *pflw = pflw_walk(&pfls);
             const bool collapse = pflw->collapse;
+            cx.job->fit.prefilter_lang_why = pflw_value(pflw, cx.collapse_reason);
+            /* [CHECKERS] U2 the exact pair's lowering record (checkers.md
+             * §3.1's build-site table): PRODUCT where the DFA is the engine
+             * (the search, and the match-here and retry machines built over
+             * the same NFA), ERASE where the pair is a VM artifact's
+             * prefilter (a superset, today's). The island builds keep
+             * today's lowering: 6.1's island row excludes the product. */
+            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
+                                       ? &pcrec_nfa_lower_product
+                                       : &pcrec_nfa_lower_erase;
+            /* K179 THE EXACT NFA IS THE MACHINE THAT CROSSED THE NFA CAP: on a
+             * [SEL-1] retry whose arrival was that cap (`dfa_overflow_nfa_cap`,
+             * latched from the first overflow) it is not rebuilt first, since
+             * it could only cross again; the collapse below builds the
+             * count-collapsed one directly, and `prefilter_nfa_states` then
+             * reads the cap, a lower bound (`prefilter_nfa_over`). A retry
+             * whose collapse gate declines still builds the exact NFA. */
+            const bool exact_unbuilt = cx.dfa_overflow_nfa_cap != 0 &&
+                                       cx.collapse_reason == CR_SEL1;
+            if (!exact_unbuilt)
+                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
+                                island ? &pcrec_nfa_lower_island : exact_lo, false);
+            /* The exact NFA size is recorded on every path, including the ones
+             * that never consult it, because a stamp that omits the number
+             * where it did not fire cannot be told from one where the
+             * measurement never happened. `prefilter_collapsed` below is a
+             * fact about the machines BUILT, so it is written with them: an
+             * attempt whose exact build refuses was never collapsed, which
+             * the ladder's collapse rung reads (`fit_collapse_applies`). */
             cx.job->fit.prefilter_nfa_over = exact_unbuilt;
             cx.job->fit.prefilter_nfa_states = exact_unbuilt
                 ? (unsigned)cx.dfa_overflow_nfa_cap : (unsigned)cx.job->nfa.n;
             cx.job->fit.prefilter_sizecap_bytes = cx.size_cap_bytes;
             cx.job->fit.prefilter_sizecap_limit = cx.size_cap_limit;
-            cx.job->fit.prefilter_lang_why = pflw_value(pflw, cx.collapse_reason);
             /* [DEC-FALLBACK] B1: the `gate` record, T3's row (§1.5) and the
              * PFLW it wrote; route = the collapse reason. Until B5 the row
              * was read off the PFLW, so the trace compare against a pre-B5

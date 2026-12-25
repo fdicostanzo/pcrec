@@ -11530,10 +11530,11 @@ typedef struct PcrecLmwalk {
     const char   *cf_tok;
     bool          cf_has_set;
     uint8_t       cf_set[256];
-    /* the memo key: the machines the decision read */
-    bool          key_ok;
+    /* the memo key: the machines the decision read, and whether the DFA
+     * finishes the search */
+    bool          key_ok, key_fin;
     const void   *key_st, *key_ast, *key_fst;
-    int           key_n, key_fin, key_fn;
+    int           key_n, key_fn;
 } PcrecLmwalk;
 /* The decision, walked on first ask (src/gen/lmwalk.c). Reads `Job.lm_root`. */
 const PcrecLmwalk *pcrec_lmwalk(Ctx *cx);

@@ -5705,7 +5705,9 @@ static unsigned dfa_walk_bit(const Job *job, const Dfa *d)
 /* Is role `bit` in the artifact's walked set (declared at the top, with its
  * readers)? The path's members for the forward, reverse and anchored
  * machines, the `_match` VERIFY body for the anchored, the iterator's retry
- * need for the notempty machine. */
+ * need for the notempty machine. The VERIFY body walks the anchored machine
+ * only where the DFA emitter writes `_match`: the VM's `_match` is finished
+ * by a FINISH row of the same name and runs its program ([ENG-TDFA] U4d-ii). */
 static bool dfa_walks(Ctx *cx, unsigned bit)
 {
     switch (bit) {
@@ -5713,7 +5715,8 @@ static bool dfa_walks(Ctx *cx, unsigned bit)
     case DFA_WALK_REV:  return (cand_path_members(cx) & CAND_MR) != 0;
     case DFA_WALK_ANCH:
         return (cand_path_members(cx) & CAND_MA) != 0 ||
-               (dfa_match_entries_emitted(cx) && dfa_match_form(cx) == PCREC_FIN_VERIFY);
+               (dfa_writes_entries(cx) && dfa_match_entries_emitted(cx) &&
+                dfa_match_form(cx) == PCREC_FIN_VERIFY);
     case DFA_WALK_RETRY:
         return pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
                (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0;
@@ -12179,10 +12182,14 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent);
  * pre-check and its handoff. */
 #define CAND_FRONT_DFA (CN(CAND_SLOT_WINDOW) | CN(CAND_SLOT_WIDTH) |              \
                         CN(CAND_SLOT_PRESENCE) | CN(CAND_SLOT_FIRST))
-/* The cells the VM search entry asks (`search-from`'s VM hat): its front
- * (the code at the VM entry's head), its seek (NEXT on the VM route, the
- * start-set hat where no prefilter exists) and BOUND. Where a prefilter
- * exists its RETRY re-enters the inlined body too (`cand_path_of`). */
+/* The cells the VM's SEARCH entry asks: its front (the code at the VM
+ * entry's head), its seek (NEXT on the VM route, the start-set hat where no
+ * prefilter exists) and BOUND. Where a prefilter exists its RETRY re-enters
+ * the inlined body too. [ENG-TDFA] U4d-ii they belong to the search, not to
+ * a FINISH row: the VM's match-here takes the same `verify-at` row and runs
+ * none of them, so the path adds them where the VM finishes the search
+ * (`cand_path_of`, the one reader) and a FINISH row's VM need is the program
+ * alone. */
 #define CAND_VM_ENTRY_CELLS (CN(CAND_SLOT_WINDOW) | CN(CAND_SLOT_PRESENCE) |  \
                              CN(CAND_SLOT_WIDTH) | CN(CAND_SLOT_FIRST) |      \
                              CN(CAND_SLOT_NEXT) | CN(CAND_SLOT_BOUND))
@@ -12743,7 +12750,7 @@ static const CandRow cand_rows[] = {
       .list = { [CAND_ROUTE_DFA] = { "match", 1, "unwrapped", .fact_xdeny = PCREC_XKEY(ANCHORED_DFA) } },
       .desc = "the artifact's own ENG_UNANCH _match, and its anchored machine built inside the DFA caps ([ENG-ABS])",
       .needs = { [CAND_ROUTE_DFA] = { CAND_MA },
-                 [CAND_ROUTE_VM]  = { CAND_MVM, CAND_VM_ENTRY_CELLS } },
+                 [CAND_ROUTE_VM]  = { CAND_MVM } },
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_AT, CAND_HAND_ENDSET },
                 [CAND_ROUTE_VM]  = { CAND_HAND_SPAN, CAND_HAND_AT } },
       .u.finish = { CAND_FIN_VERIFY, CAND_ASKER(CAND_ASK_CALLER) | CAND_ASKER(CAND_ASK_SEED) } },
@@ -12754,7 +12761,7 @@ static const CandRow cand_rows[] = {
       .desc = "always (fallback) -- ENG_ATTEMPT, an anchored machine over a cap, or the deny flag",
       .needs = { [CAND_ROUTE_DFA]     = { 0, CN(CAND_SLOT_LOCATE) },
                  [CAND_ROUTE_ATTEMPT] = { 0, CN(CAND_SLOT_LOCATE) },
-                 [CAND_ROUTE_VM]      = { CAND_MVM, CAND_VM_ENTRY_CELLS } },
+                 [CAND_ROUTE_VM]      = { CAND_MVM } },
       /* [LANDWALK] the DFA LOWER cell: the landmark walk's reach guard
        * hands the bound below which no match starts, and the relocate to
        * the composite from it is E-FL for LOWER (the VM cell's meaning) */
@@ -14388,9 +14395,12 @@ static CandPath cand_path_of(Ctx *cx)
 
     cand_path_visit(cx, &p, CAND_SLOT_LOCATE, p.locate);
     if (p.finish == CAND_ROUTE_VM) {
-        /* The VM entry's FINISH asks (`pcrec_cand_finish_vm`): its search
-         * entry's projected hand and NOMATCH (its `_match`'s `AT` is below);
-         * and an inlined walk's tie, whose relocate runs on the BODY's route. */
+        /* The VM's search: the cells its entry asks; its FINISH asks
+         * (`pcrec_cand_finish_vm`), the entry's projected hand and NOMATCH
+         * (its `_match`'s `AT` is below); and an inlined walk's tie, whose
+         * relocate runs on the BODY's route. */
+        for (int sl = 0; sl < CAND_NSLOTS; sl++)
+            if (CAND_VM_ENTRY_CELLS & CN(sl)) cand_path_visit(cx, &p, (CandSlot)sl, CAND_ROUTE_VM);
         cand_path_finish(cx, &p, CAND_ROUTE_VM, cand_vm_search_hand(cx), CAND_ASK_BODY, -1);
         cand_path_finish(cx, &p, CAND_ROUTE_VM, CAND_HAND_NOMATCH, CAND_ASK_BODY, -1);
         if (p.body && revend_tie_asked(cx))
