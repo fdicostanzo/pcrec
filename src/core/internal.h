@@ -2157,7 +2157,8 @@ struct Ast {
      * node (the free atomic discharge, a spliced call) takes the offset with
      * it -- which is what a parse-time `first-wins` counter could not do, and
      * why `RX_ENGINE_WHY` named a construct the tree no longer carried at an
-     * offset belonging to another. Meaningful only where `reg` is non-NULL;
+     * offset belonging to another. Without a `reg` it is meaningful on the
+     * kinds whose producer writes it: a group, an anchor, a context node.
      * `engine_why`'s offset is the surviving DFA-excluding node's own. */
     size_t        reg_at;
 
@@ -4035,9 +4036,12 @@ typedef struct {
     const struct PfAdmit *pf_admit;
     /* [ENG-TDFA] RF-2 the `captures` row's ONE recorded verdict: the row
      * (`forces_captures`) states it at each of its own exits, and
-     * `pcrec_select_engine` copies it here from the row's record. Three
-     * readers and no re-derivation: the `--engine=dfa` override's captures
-     * branch, `island_refuse`, and `--emit-ir`'s refusal text (K188). */
+     * `pcrec_select_engine` copies it here from the row's record. Its
+     * readers, none of which re-derives it: the full move and the
+     * `--engine=dfa` override's captures branch, the `&` refusal's captures
+     * row and `island_refuse` (all in `pcrec_select_engine`), `--emit-ir`'s
+     * refusal text (K188), and the DFA success writer's fill
+     * (`group_fill_rows[]`, src/gen/emit_dfa.c). */
     unsigned char caps_verdict;
 } EngineFit;
 
@@ -4049,7 +4053,10 @@ enum {
     CAPV_UNWRITTEN, /* the row has not recorded a verdict: a reader refuses it */
     CAPV_NONE,   /* the artifact promises no capture slots (no groups, or --no-captures) */
     CAPV_DEAD,   /* it promises slots and none can ever be set: the DFA can report them */
-    CAPV_LIVE    /* a slot can be set: the row excludes the DFA ("capture group") */
+    CAPV_FIXED,  /* every slot that can be set is a constant from the match's start or
+                  * end: the row still answers "VM", and the DFA reports them where
+                  * there is no VM or the caller asked (`pcrec_select_engine`) */
+    CAPV_LIVE    /* a slot must be tracked: the row excludes the DFA ("capture group") */
 };
 
 /* [OPT-4] `EngineFit.engine_sel` — `<PREFIX>_ENGINE_SEL`'s closed value set.
@@ -11353,14 +11360,14 @@ bool pcrec_emit_entry(Ctx *cx, const GenNames *g, PcrecEntry e,
 void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c);
 
 /* [ENG-TDFA] RF-3 THE ONE DFA SUCCESS WRITER's caller shape: how a success
- * site writes group 0 and fills the groups the artifact cannot set. Every
+ * site writes group 0 and fills the groups above it (`group_fill_rows[]`). Every
  * DFA success site (the search body's, both retry writers', the attempt
  * loop's, and the anchored `_match_caps` delegate's) passes one of these to
  * `pcrec_emit_dfa_success` (src/gen/emit_dfa.c); the fields are the ways the
  * sites' emitted bytes differ, nothing else.
  *
- * `guard` sets BOTH the group-0 line shape and whether the fill loop carries
- * its own `if (A)`. The three guard x fill combinations in use are the legal
+ * `guard` sets BOTH the group-0 line shape and whether the fill carries its
+ * own `if (A)`. The three guard x fill combinations in use are the legal
  * ones: EACH + SEARCH (the search body's success, `emit_search_success`),
  * FILL + SEARCH (both retry writers), BLOCK + ALWAYS (the anchored
  * `_match_caps` delegate); a new site picks one of these, and a fourth
@@ -11382,7 +11389,9 @@ typedef struct {
     const char    *spans;   /* the array written: `capture_spans`, ... */
     PcrecSuccGuard guard;
     PcrecSuccFill  fill;    /* the FILL GATE */
-    const char    *start, *end;  /* group 0's emitted expressions, spliced
+    const char    *start, *end;  /* the MATCHED span's emitted expressions: group
+                                  * 0, and what a fixed group is counted from
+                                  * (`start + k`, `end - k`); spliced
                                   * UNPARENTHESISED after `(ptrdiff_t)`: a
                                   * single operand, or a sum whose FIRST operand's
                                   * type already makes it ptrdiff_t

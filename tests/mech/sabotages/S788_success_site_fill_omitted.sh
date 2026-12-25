@@ -13,6 +13,6 @@ SAB_COUNT=1
 # RE-ANCHORED by r233 F3 (lane tdfau2fix): the one-line shape's group-0 write
 # is now `emit_group0(..., true)`, the one group-0 helper; same arm, same plant.
 SAB_BEFORE='        emit_group0(cx, c, s, ind, true);
-        emit_dead_group_fill(cx, c, s, ind);'
+        emit_group_fill(cx, c, s, ind);'
 SAB_AFTER='        emit_group0(cx, c, s, ind, true);
-        /* SABOTAGE S788: emit_dead_group_fill omitted */'
+        /* SABOTAGE S788: emit_group_fill omitted */'

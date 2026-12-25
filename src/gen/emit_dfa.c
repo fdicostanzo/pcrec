@@ -702,9 +702,9 @@ static void emit_search_decl(StrBuf *sb, Ctx *cx, bool twin)
  * it cannot force an engine — but PCRE2 still COUNTS it and still reports it
  * UNSET (MEASURED on 10.46: `(?(DEFINE)(?<g>a))(?&g)` has CAPTURECOUNT 1 and
  * answers g1 = unset after a match), so the artifact must still promise it.
- * A DFA artifact with `ncaps > 1` is exactly that pattern: every group above 0
- * is PERMANENTLY unset, which the one success writer's fill
- * (`pcrec_emit_dfa_success` -> `emit_dead_group_fill`) writes on each
+ * A DFA artifact with `ncaps > 1` is that pattern, or one whose groups all sit
+ * at fixed places ([ENG-TDFA] U4c): the one success writer's fill
+ * (`pcrec_emit_dfa_success` -> `emit_group_fill`) writes each group on each
  * success path (never on a no-match: K78). */
 static int dfa_artifact_ncaps(Ctx *cx)
 {
@@ -2133,45 +2133,12 @@ static void emit_req_reentry_use(Ctx *cx, StrBuf *c, const char *indent,
     pcrec_memfn_check_use(cx, pre->site, true);
 }
 
-/* Writes the dead groups' PCREC_UNSET fill into a DFA SUCCESS path (the one
- * success writer's fill, `pcrec_emit_dfa_success`), at indent `ind`, just
- * after the whole-match write and before the return; under the search FILL
- * GATE it emits nothing unless this artifact promises more than group 0,
- * under the ALWAYS gate (the anchored `_match_caps` delegate, emit_comb.c)
- * it is always written. `s` gives the array's name and whether the loop
- * carries its own `if (A)` guard.
- *
- * [DD-14 wave G] On this engine a promised group above 0 is always DEAD (a
- * live one would have forced the VM): reached only through a subroutine call
- * or under a `{0}`, so no match can set it and PCRE2 reports it unset. The
- * fill lives in the search entry rather than in `rx_match_caps` so a caller
- * driving `rx_search` directly gets it too (tests/codegen's K27 fixture does).
- *
- * [K78] IT IS WRITTEN ON SUCCESS ONLY, BESIDE THE caps[0] WRITE, never at
- * entry. match_api.md §3.1 leaves `caps` untouched on every non-positive
- * return; the pre-K78 fill ran once at the top of the entry and so wrote
- * slots 1..NCAPS-1 on a no-match (`(?(DEFINE)(?<x>\b))b(?&x)` over "zz").
- * It is called only from the one success writer, so every DFA success site
- * reaches it: the search body's (`emit_search_success`: the reverse-pass and
- * pinned forms, the per-start attempt loop), both retry writers' (the
- * GUARD_FILL shape) and the anchored `_match_caps` delegate's (the BLOCK
- * shape). The empty-engine exit has no success path and writes nothing.
- *
- * The search gate's VM-route test (`cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM`:
- * no fill on the VM hybrid's prefilter) IS LOAD-BEARING AND WAS MEASURED THE
- * HARD WAY.
- * These emitters have TWO customers: the artifact's own engine, and the VM
- * hybrid's internal DFA PREFILTER (`static` storage), whose search function
- * takes the same `capture_spans` parameter and never reports a group — the
- * VM does that. Filling there put this loop into every capture-bearing VM
- * artifact: the first version of the fill moved 558 of the identity gate's
- * 2442 call-free patterns, including `(((a)))`. */
+/* Writes the loop that sets every group above 0 to PCREC_UNSET (row
+ * `unset-loop` of `group_fill_rows[]`), at indent `ind`. `s` gives the
+ * array's name and whether the loop carries its own `if (A)` guard. */
 static void emit_dead_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
                                  const char *ind)
 {
-    if (s->fill == PCREC_SUCC_FILL_SEARCH &&
-        (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM || dfa_artifact_ncaps(cx) <= 1))
-        return;
     const bool guarded = s->guard != PCREC_SUCC_GUARD_BLOCK;
     const char *in = guarded ? "    " : "";   /* the loop's extra indent */
     GenNames gn;
@@ -2193,6 +2160,107 @@ static void emit_dead_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
         "%s%s}\n", ind, in, s->spans, ind, in, s->spans, ind, in);
 }
 
+/* Writes one line pair per group above 0 (row `per-group`), at indent `ind`:
+ * PCREC_UNSET for a dead group, for a fixed one each boundary as the site's
+ * own start or end expression plus or minus the fact's constant (the anchor
+ * table PF_GO_ANCHOR_ROWS; no term where the constant is 0). */
+static void emit_fixed_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
+                                  const char *ind)
+{
+    const GroupOffsets *go = pcrec_fact_group_offsets(cx);
+    const bool guarded = s->guard != PCREC_SUCC_GUARD_BLOCK;
+    const char *in = guarded ? "    " : "";   /* the lines' extra indent */
+    if (guarded)
+        pcrec_sb_printf(c, "%sif (%s) {\n", ind, s->spans);
+    for (int n = 1; n <= go->ngroups; n++) {
+        const PfGoBound *const b[2] = { &go->g[n].start, &go->g[n].end };
+        for (int j = 0; j < 2; j++) {
+            const char *v = "PCREC_UNSET";
+            if (go->g[n].value != PF_GV_DEAD) {
+                const bool from_start = b[j]->anchor == PF_GO_AT_MATCH_START;
+                v = pcrec_sb_fragf(&cx->arena, "(ptrdiff_t)%s", from_start ? s->start : s->end);
+                if (b[j]->k)
+                    v = pcrec_sb_fragf(&cx->arena, "%s %c %lld", v, from_start ? '+' : '-', b[j]->k);
+            }
+            pcrec_sb_printf(c, "%s%s%s[%d][%d] = %s;\n", ind, in, s->spans, n, j, v);
+        }
+    }
+    if (guarded)
+        pcrec_sb_printf(c, "%s}\n", ind);
+}
+
+/* WHAT A DFA SUCCESS SITE WRITES FOR THE GROUPS ABOVE 0, first match wins
+ * (fixcap_design.md section 4.4). A row reads the site's fill gate and the
+ * `captures` row's recorded verdict, never the pattern.
+ *
+ * `none`: the search gate, with nothing to report or not this engine's to
+ * report. ITS VM-ROUTE TEST IS LOAD-BEARING AND WAS MEASURED THE HARD WAY:
+ * these emitters have TWO customers, the artifact's own engine and the VM
+ * hybrid's internal DFA PREFILTER (`static` storage), whose search function
+ * takes the same `capture_spans` parameter and never reports a group (the VM
+ * does that). The first version of the fill, without the test, moved 558 of
+ * the identity gate's 2442 call-free patterns, `(((a)))` among them.
+ *
+ * `unset-loop`: no group can be set (every one is reached only through a
+ * subroutine call or sits under a `{0}`; [DD-14 wave G]), or no match
+ * exists, whatever the groups; or there is no group and the ALWAYS gate (the
+ * anchored `_match_caps` delegate, emit_comb.c) writes a loop that runs zero
+ * times.
+ *
+ * `per-group`: each group's own constant. A tracked group on a DFA success
+ * path takes no row: an internal error. */
+static bool gf_none(Ctx *cx, const PcrecSuccess *s)
+{
+    return s->fill == PCREC_SUCC_FILL_SEARCH &&
+           (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM || dfa_artifact_ncaps(cx) <= 1);
+}
+static bool gf_unset(Ctx *cx, const PcrecSuccess *s)
+{
+    (void)s;
+    return cx->job->fit.caps_verdict == CAPV_DEAD || cx->job->fit.caps_verdict == CAPV_NONE ||
+           pcrec_fact_never_matches(cx) == PF_NEVER_MACHINE;
+}
+static bool gf_fixed(Ctx *cx, const PcrecSuccess *s)
+{
+    (void)s;
+    return cx->job->fit.caps_verdict == CAPV_FIXED;
+}
+static const struct GroupFillRow {
+    const char *name;
+    bool (*applies)(Ctx *cx, const PcrecSuccess *s);
+    void (*write)(Ctx *cx, StrBuf *c, const PcrecSuccess *s, const char *ind);
+} group_fill_rows[] = {
+    { "none",       gf_none,  NULL },
+    { "unset-loop", gf_unset, emit_dead_group_fill },
+    { "per-group",  gf_fixed, emit_fixed_group_fill },
+};
+
+/* Writes the groups above 0 on a DFA SUCCESS path, at indent `ind`, just
+ * after the whole-match write and before the return: `group_fill_rows[]`.
+ *
+ * [K78] ON SUCCESS ONLY, BESIDE THE caps[0] WRITE, never at entry.
+ * match_api.md §3.1 leaves `caps` untouched on every non-positive return; the
+ * pre-K78 fill ran once at the top of the entry and so wrote slots
+ * 1..NCAPS-1 on a no-match (`(?(DEFINE)(?<x>\b))b(?&x)` over "zz"). It is
+ * called only from the one success writer, so every DFA success site reaches
+ * it: the search body's (`emit_search_success`: the reverse-pass and pinned
+ * forms, the per-start attempt loop), both retry writers' (the GUARD_FILL
+ * shape) and the anchored `_match_caps` delegate's (the BLOCK shape). The
+ * empty-engine exit has no success path and writes nothing. It lives in the
+ * search entry rather than in `rx_match_caps` so a caller driving `rx_search`
+ * directly gets it too (tests/codegen's K27 fixture does). */
+static void emit_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
+                            const char *ind)
+{
+    const struct GroupFillRow *r =
+        PCREC_FIRST_ROW_OR_NONE(group_fill_rows, q, q->applies(cx, s));
+    if (!r)
+        pcrec_ctx_fail(cx, 0, "internal error: a DFA success site with captures verdict "
+                       "%d: a tracked group has no place to be written from",
+                       (int)cx->job->fit.caps_verdict);
+    if (r->write) r->write(cx, c, s, ind);
+}
+
 /* THE ONE SPELLING of group 0's write, `A[0][0] = (ptrdiff_t)start;` and
  * `A[0][1] = (ptrdiff_t)end;`, at indent `ind` (r233 F3): `one_line` puts
  * both inside one `if (A) { ... }` line (the GUARD_EACH shape), otherwise
@@ -2212,8 +2280,8 @@ static void emit_group0(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
 }
 
 /* `pcrec_emit_dfa_success` (internal.h): writes one DFA success site, group
- * 0's span `[start, end)`, the fill of the groups this artifact promises and
- * cannot set (behind the caller's FILL GATE), and the caller's `return`.
+ * 0's span `[start, end)`, the groups above it (`emit_group_fill`, behind the
+ * caller's FILL GATE), and the caller's `return`.
  * [ENG-TDFA] RF-3 (docs/design/dfa_engine/tdfa_arch.md): every DFA success
  * site writes through here, so the capture write a tagged artifact needs is
  * one addition (in `emit_group0`); the fill is the caller's gate's (the
@@ -2230,17 +2298,17 @@ void pcrec_emit_dfa_success(Ctx *cx, StrBuf *c, const PcrecSuccess *s)
     switch (s->guard) {
     case PCREC_SUCC_GUARD_EACH:
         emit_group0(cx, c, s, ind, true);
-        emit_dead_group_fill(cx, c, s, ind);
+        emit_group_fill(cx, c, s, ind);
         break;
     case PCREC_SUCC_GUARD_FILL:
         emit_group0(cx, c, s, ind, false);
-        emit_dead_group_fill(cx, c, s, ind);
+        emit_group_fill(cx, c, s, ind);
         break;
     case PCREC_SUCC_GUARD_BLOCK: {
         const char *inner = pcrec_sb_fragf(&cx->arena, "%s    ", ind);
         pcrec_sb_printf(c, "%sif (%s) {\n", ind, s->spans);
         emit_group0(cx, c, s, inner, false);
-        emit_dead_group_fill(cx, c, s, inner);
+        emit_group_fill(cx, c, s, inner);
         pcrec_sb_printf(c, "%s}\n", ind);
         break;
     }

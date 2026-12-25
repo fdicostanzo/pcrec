@@ -80,9 +80,8 @@ typedef struct {
 /* WHO KEEPS A ROW's ANSWER beyond the AND of the masks (register row 54,
  * docs/dev/guide/architecture.md part 3): the `rec` column. The analysis
  * loop stores a recorded row's answer under its own value here, so a reader
- * takes it from the record and never re-asks the row's predicate, except
- * `sr_captures` (same answer today; U4c hands it the record). Each slot is
- * written by exactly ONE row, and the loop refuses any other count. */
+ * takes it from the record and never re-asks the row's predicate. Each slot
+ * is written by exactly ONE row, and the loop refuses any other count. */
 typedef enum {
     REC_NONE,       /* read through its mask and its why alone */
     REC_CAPTURES,   /* `.value`: `EngineFit.caps_verdict` and its readers */
@@ -132,10 +131,10 @@ typedef struct {
  * asking the question the design's way keeps the trigger honest if a future
  * construct produces capture slots without an A_CAP node. */
 /* [ENG-TDFA] RF-2 THE ROW STATES ITS OWN VERDICT: each exit below returns
- * its `value` (NONE / DEAD / LIVE), which the analysis loop keeps
- * (`REC_CAPTURES`). A new exit (U4's live fixed-offset groups,
- * fixcap_design.md §4.2 site 1) states its own value here; nothing beside
- * the row re-derives one (r231 F1). */
+ * its `value` (NONE / DEAD / FIXED / LIVE), which the analysis loop keeps
+ * (`REC_CAPTURES`); nothing beside the row re-derives one (r231 F1). FIXED
+ * answers as LIVE does, mask, text and offset: which artifact may drop the VM
+ * for it is `pcrec_select_engine`'s question (the full move). */
 static RowAnswer forces_captures(Ctx *cx, const Ast *a)
 {
     if (!cx->want_caps || cx->ncap == 0)
@@ -173,7 +172,9 @@ static RowAnswer forces_captures(Ctx *cx, const Ast *a)
     if (!(pcrec_fact_kinds(cx) & PF_KIND_LIVE_CAPTURE))
         return (RowAnswer){ .mask = ENGM_DFA | ENGM_VM, .value = CAPV_DEAD };
     return (RowAnswer){ .mask = ENGM_VM, .why = "capture group",
-                        .pos = cx->first_cap_pos, .value = CAPV_LIVE };
+                        .pos = cx->first_cap_pos,
+                        .value = pcrec_group_offsets_resolved(pcrec_fact_group_offsets(cx))
+                               ? CAPV_FIXED : CAPV_LIVE };
 }
 
 /* ---- SR-8: THE GENERIC ENGINE-CAPABILITY CONSULTATION ([M6.4.2], D67) ----
@@ -670,7 +671,8 @@ static void island_refuse(Ctx *cx, const RowAnswer *iv, unsigned mask,
 typedef struct { const RxtDef *def; size_t at; } SpanPlaceOf;
 typedef struct {
     const char *name;
-    const char *(*says)(Ctx *cx, const Ast *root, SpanPlaceOf *at);
+    /* `caps`: the `captures` row's recorded verdict (CAPV_*) */
+    const char *(*says)(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at);
     const char *tail;
 } SpanRefusal;
 
@@ -697,10 +699,24 @@ static bool is_node(Ctx *cx, const Ast *a, const void *ud)
     (void)cx;
     return a == ud;
 }
+/* `a` is a group, or a call delivering into one, that the DFA cannot report:
+ * `ud` is the group record, and the group is `tracked` in it. */
+static bool sets_tracked(Ctx *cx, const Ast *a, const void *ud)
+{
+    const GroupOffsets *go = ud;
+    (void)cx;
+    if (a->k == A_CAP) return go->g[a->u.cap.no].value == PF_GV_TRACKED;
+    if (a->k != A_CALL || !a->u.call.delivers) return false;
+    const AstDeliver dl = pcrec_call_deliver(a);
+    for (int i = 0; i < dl.n; i++)
+        if (go->g[dl.to[i]].value == PF_GV_TRACKED) return true;
+    return false;
+}
 
 /* Named as the pattern writes it: a possessive quantifier is no group. */
-static const char *sr_atomic(Ctx *cx, const Ast *root, SpanPlaceOf *at)
+static const char *sr_atomic(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
 {
+    (void)caps;
     const SpanHit h = pcrec_first_in_text(cx, root, is_atomic, NULL);
     if (!h.a) return NULL;
     *at = place_of(cx, h);
@@ -714,8 +730,9 @@ static SpanHit first_vm_only(Ctx *cx, const Ast *root)
 }
 /* A call the splice limits (or `-fno-splice-calls`) left to the VM, where
  * writing the group out by hand would do: not a recursive one. */
-static const char *sr_unspliced(Ctx *cx, const Ast *root, SpanPlaceOf *at)
+static const char *sr_unspliced(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
 {
+    (void)caps;
     const SpanHit h = first_vm_only(cx, root);
     if (!h.a || h.a->k != A_CALL) return NULL;
     const int i = pcrec_callgraph_index(cx->callgraph, h.a->u.call.target);
@@ -725,8 +742,9 @@ static const char *sr_unspliced(Ctx *cx, const Ast *root, SpanPlaceOf *at)
     *at = (SpanPlaceOf){ pcrec_hit_def(cx, h), pos };
     return what;
 }
-static const char *sr_vm_only(Ctx *cx, const Ast *root, SpanPlaceOf *at)
+static const char *sr_vm_only(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
 {
+    (void)caps;
     const SpanHit h = first_vm_only(cx, root);
     if (!h.a) return NULL;
     size_t pos;
@@ -734,23 +752,29 @@ static const char *sr_vm_only(Ctx *cx, const Ast *root, SpanPlaceOf *at)
     *at = (SpanPlaceOf){ pcrec_hit_def(cx, h), pos };
     return what;
 }
-static const char *sr_captures(Ctx *cx, const Ast *root, SpanPlaceOf *at)
+/* The DFA reports a group at a fixed place, so the message is about the first
+ * group that is not at one: `(a)b&(c|a)b` points at `(c|a)`. */
+static const char *sr_captures(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
 {
-    const RowAnswer r = forces_captures(cx, root);
-    if (r.mask & ENGM_DFA) return NULL;
-    at->at = r.pos;
+    if (caps != CAPV_LIVE) return NULL;
+    const SpanHit h = pcrec_first_in_text(cx, root, sets_tracked, pcrec_fact_group_offsets(cx));
+    if (!h.a)
+        pcrec_ctx_fail(cx, 0, "internal error: a tracked group with no node to name");
+    *at = place_of(cx, h);
     return "captures";
 }
-static const char *sr_option(Ctx *cx, const Ast *root, SpanPlaceOf *at)
+static const char *sr_option(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
 {
+    (void)caps;
     *at = place_of(cx, pcrec_first_in_text(cx, root, is_node, cx->span));
     return cx->opt->engine == PCREC_ENGINE_VM             ? "--engine=vm"
          : pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER) ? "-fprefilter"
          : cx->want_ir                                    ? "--emit-ir"
                                                           : NULL;
 }
-static const char *sr_island(Ctx *cx, const Ast *root, SpanPlaceOf *at)
+static const char *sr_island(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
 {
+    (void)caps;
     const SpanHit h = pcrec_first_in_text(cx, root, is_island, NULL);
     if (!h.a) return NULL;
     *at = place_of(cx, h);
@@ -771,12 +795,12 @@ static const SpanRefusal span_refusals[] = {
 };
 
 /* Refuses program `root`, which holds an `&`, by the first row that applies. */
-static void span_refuse(Ctx *cx, const Ast *root)
+static void span_refuse(Ctx *cx, const Ast *root, unsigned char caps)
 {
     SpanPlaceOf at = { NULL, 0 };
     const char *what = NULL;
     const SpanRefusal *r = PCREC_FIRST_ROW_OR_NONE(span_refusals, q,
-                               (what = q->says(cx, root, &at)) != NULL);
+                               (what = q->says(cx, root, caps, &at)) != NULL);
     if (r) pcrec_span_refuse(cx, at.def, at.at, what, r->tail);
 }
 
@@ -1747,11 +1771,14 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
      * used to wrap this provably ran exactly once. The file header has the
      * deletion's argument. */
     /* THE RECORDED ANSWERS (the `rec` column): read as the ROW's result,
-     * never by re-asking its predicate (`sr_captures` excepted). `writes`
+     * never by re-asking its predicate. `writes`
      * counts each slot's writers; a slot not written exactly once is refused
      * below, so no reader sees a default or a silent second answer. */
     RowAnswer rec[REC_N] = { { 0 } };
     unsigned writes[REC_N] = { 0 };
+    /* the AND over every row but the captures one: what the pattern allows
+     * if its groups are no reason */
+    unsigned others = ENGM_DFA | ENGM_VM;
     bool why_nd = false, node_fired = false, node_walk = false;
     for (size_t i = 0; i < sizeof analyses / sizeof analyses[0]; i++) {
         const EngineAnalysis *row = &analyses[i];
@@ -1769,6 +1796,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
             node_fired = true; node_walk = row->why_from_walk;
         }
         mask &= ans.mask;
+        if (row->rec != REC_CAPTURES) others &= ans.mask;
     }
     for (int k = REC_NONE + 1; k < REC_N; k++)
         if (writes[k] != 1)
@@ -1800,7 +1828,19 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
         pcrec_ctx_fail(cx, 0, "internal error: the captures row recorded "
                        "no verdict");
 
-    if (cx->span) span_refuse(cx, root);
+    /* [ENG-TDFA] U4c THE FULL MOVE (fixcap_design.md section 4.6): groups at
+     * fixed places are written from the match span, so they are no reason for
+     * the VM where the caller asked for the DFA or no VM can run the pattern
+     * (an `&`, a UCP boundary in utf8). `others` holding the DFA means the
+     * captures row alone excluded it, so its `why` goes with it. */
+    if (caps_verdict == CAPV_FIXED && (others & ENGM_DFA) &&
+        (cx->opt->engine == PCREC_ENGINE_DFA || !(others & ENGM_VM))) {
+        mask = others;
+        why = NULL;
+        why_pos = 0;
+    }
+
+    if (cx->span) span_refuse(cx, root, caps_verdict);
     cx->island_route = iv.mask != (ENGM_DFA | ENGM_VM);
     if (cx->island_route) island_refuse(cx, &iv, mask, caps_verdict, why, why_pos, node_why, node_why_pos);
     if (mask == 0)

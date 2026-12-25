@@ -24,5 +24,5 @@ SAB_BEFORE='        pcrec_emit_startpos_guard(cx, c, "    ", "search_from", "sub
 }'
 SAB_AFTER='        pcrec_emit_startpos_guard(cx, c, "    ", "search_from", "subject",
                                   "subject_length", false);
-    emit_dead_group_fill(cx, c, &(PcrecSuccess){ .spans = "capture_spans", .guard = PCREC_SUCC_GUARD_EACH, .fill = PCREC_SUCC_FILL_SEARCH }, "    ");   /* SABOTAGE S439 */
+    emit_group_fill(cx, c, &(PcrecSuccess){ .spans = "capture_spans", .guard = PCREC_SUCC_GUARD_EACH, .fill = PCREC_SUCC_FILL_SEARCH }, "    ");   /* SABOTAGE S439 */
 }'
