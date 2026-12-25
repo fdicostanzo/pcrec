@@ -22,10 +22,11 @@
 #     a disagreement), the lookaround and start-reset reasons, and the
 #     ruled reason ORDER (r240 F1: path reasons before `width`/`repeated`,
 #     the outer construct's path reason winning).
-# (c) ROUTES of the delivered and {0}-call compositions (R-2: the listing
-#     cannot take a `.rxt` file; U4 asserts their listings): selfcall stays
+# (c) ROUTES of the delivered and {0}-call compositions: selfcall stays
 #     on the VM with 6 slots, zerocall is a DFA with 6 slots, zerocallplain a
 #     DFA with 2.
+# (d) THE LISTINGS of the same compositions, `--emit-facts FILE --target T`
+#     ([ENG-TDFA] U4b): which slots are delivered, by number (sabotage S5431).
 #
 # =========================================================================
 # 1-2. WHO MAY REACH A DERIVATION (design §4.2.3)
@@ -392,10 +393,53 @@ refuse "with --emit-ir" --emit-facts --emit-ir --pattern abc
 refuse "with --count-groups" --emit-facts --count-groups --pattern abc
 refuse "with --list-syntax" --emit-facts --list-syntax
 refuse "refused pattern" --emit-facts --pattern 'a('
+# A file operand ([ENG-TDFA] U4b, fixcap_design.md section 12): one target.
+FFIX="$TREE/tests/rxtsource/fixtures/deliver_forms.rxtin"
+printf 'pattern a\nname lib\n' > "$WORKDIR/lib.rxtin"
+printf 'target = one\npattern a(b|c)+\\x{e9}\nname one\nflags i\nencoding utf8\n' > "$WORKDIR/one.rxtin"
+refuse "file, several targets, no --target" --features all --emit-facts "$FFIX"
+grep -qF '(plaincall, sitecall, selfcall, flatcall)' "$WORKDIR/c.err" ||
+    cbad="$cbad several targets: the refusal does not list them;"
+refuse "file, unknown --target" --features all --emit-facts "$FFIX" --target nosuch
+refuse "file, no target declared" --emit-facts "$WORKDIR/lib.rxtin"
+refuse "file with -o" --emit-facts "$WORKDIR/one.rxtin" -o "$WORKDIR/x.c"
+refuse "file with --emit-ir" --emit-facts "$WORKDIR/one.rxtin" --emit-ir
+refuse "file with --count-groups" --emit-facts "$WORKDIR/one.rxtin" --count-groups
+refuse "file with --list-syntax" --emit-facts "$WORKDIR/one.rxtin" --list-syntax
+refuse "file with --flavour" --emit-facts "$WORKDIR/one.rxtin" --flavour pcre2
+refuse "file with --pattern" --emit-facts "$WORKDIR/one.rxtin" --pattern a
+refuse "file with --callout" --emit-facts "$WORKDIR/one.rxtin" --callout 1:once
+refuse "another query with a file" --count-groups "$WORKDIR/one.rxtin"
+# The file's listing is the listing of the same compile by --pattern, with the
+# target's own prefix and options (flags, encoding) applied: byte for byte.
+"$TIMEOUT_BIN" 60 "$PCREC" --emit-facts "$WORKDIR/one.rxtin" > "$WORKDIR/fl.file" 2>"$WORKDIR/c.err"
+frc=$?
+"$TIMEOUT_BIN" 60 "$PCREC" -p one -i -e utf8 --emit-facts --pattern 'a(b|c)+\x{e9}' > "$WORKDIR/fl.pat" 2>>"$WORKDIR/c.err"
+prc=$?
+if [ "$frc" -ne 0 ] || [ "$prc" -ne 0 ] || [ ! -s "$WORKDIR/fl.file" ] || ! cmp -s "$WORKDIR/fl.file" "$WORKDIR/fl.pat"; then
+    cbad="$cbad a file target's listing differs from the same compile by --pattern (rc $frc/$prc);"
+fi
+# An `=ENC` list replaces the target's `encoding`, and a target's `callout`
+# lines reach the compile as --callout does. Both byte for byte.
+filecmp_pat() { # filecmp_pat <label> <file> <enc-flag> <pattern-args...>
+    local label="$1" file="$2" ef="$3" a b; shift 3
+    "$TIMEOUT_BIN" 60 "$PCREC" --features all "$ef" "$file" > "$WORKDIR/fc.file" 2>"$WORKDIR/c.err"
+    a=$?
+    "$TIMEOUT_BIN" 60 "$PCREC" --features all "$ef" "$@" > "$WORKDIR/fc.pat" 2>>"$WORKDIR/c.err"
+    b=$?
+    if [ "$a" -ne 0 ] || [ "$b" -ne 0 ] || [ ! -s "$WORKDIR/fc.file" ] || ! cmp -s "$WORKDIR/fc.file" "$WORKDIR/fc.pat"; then
+        cbad="$cbad $label: the file's listing differs from the same compile by --pattern (rc $a/$b);"
+    fi
+}
+filecmp_pat "=ENC list over a file" "$WORKDIR/one.rxtin" --emit-facts=byte,utf8 \
+    -p one -i --pattern 'a(b|c)+\x{e9}'
+printf 'target = co\npattern a(?C1)bc(x|y)+(?C2)def\nname co\ncallout 1 once\ncallout 2 consume\n' > "$WORKDIR/co.rxtin"
+filecmp_pat "a file target's callout lines" "$WORKDIR/co.rxtin" --emit-facts \
+    -p co --callout 1:once --callout 2:consume --pattern 'a(?C1)bc(x|y)+(?C2)def'
 if [ -n "$cbad" ]; then
     bad "[facts-cli]$cbad"
 else
-    ok "[facts-cli] --emit-facts refuses -o, a missing pattern, an unknown or empty encoding, the other query modes and a refused pattern (8 cases)"
+    ok "[facts-cli] --emit-facts refuses -o, a missing pattern, an unknown or empty encoding, the other query modes and a refused pattern, and with a file operand a missing or unknown --target (19 cases); a file target lists what --pattern lists, with an =ENC list and with callout lines too"
 fi
 
 # 7. the E1 facts. One witness per line, TAB-separated (a pattern holds `|`):
@@ -1567,6 +1611,28 @@ if [ "$nrt" -ne 5 ] || [ -n "$rtbad" ]; then
     bad "[facts-groups] composition routes ($nrt read):${rtbad:- fewer rows than written}"
 else
     ok "[facts-groups] $nrt composition routes: the delivered call keeps the VM, the {0}-call is a DFA with every slot"
+fi
+# (d) THE LISTINGS of the composition targets (section 12), written by hand
+# from design 2.3 and 4.5: TARGET <TAB> FILE <TAB> VALUE. The delivered set
+# is keyed on the SITE's destination slots (g4, g5), never the callee's
+# groups; a call every path to which crosses a {0} delivers nothing.
+nls=0; lsbad=
+while IFS=$'\t' read -r lt lf lwant; do
+    [ -z "$lt" ] && continue
+    nls=$((nls + 1))
+    lgot=$("$TIMEOUT_BIN" 120 "$PCREC" --features all --emit-facts "$TREE/tests/rxtsource/fixtures/$lf" \
+               --target "$lt" 2>"$WORKDIR/ls_err" | awk -F'\t' '$2 == "group_offsets" { print $7 }')
+    [ "$lgot" = "$lwant" ] ||
+        lsbad="$lsbad $lt: want $lwant, got '${lgot}'$( [ -s "$WORKDIR/ls_err" ] && printf ' (%s)' "$(head -1 "$WORKDIR/ls_err")")"
+done <<'LSEOF'
+selfcall	deliver_forms.rxtin	g1=dead;g2=dead;g3=dead;g4=tracked(read:delivered);g5=tracked(read:delivered)
+sitecall	deliver_forms.rxtin	g1=dead;g2=dead;g3=dead;g4=tracked(read:delivered);g5=tracked(read:delivered)
+zerocall	deliver_zerocall.rxtin	g1=dead;g2=dead;g3=dead;g4=dead;g5=dead
+LSEOF
+if [ "$nls" -ne 3 ] || [ -n "$lsbad" ]; then
+    bad "[facts-groups] composition listings ($nls read):${lsbad:- fewer rows than written}"
+else
+    ok "[facts-groups] $nls composition listings: the delivered slots read read:delivered, a {0}-call's are dead"
 fi
 
 # [FLIP-LOSSES] unit 4 [facts-landctx]: the `lookbehind_descs` and

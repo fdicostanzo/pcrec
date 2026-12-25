@@ -218,8 +218,8 @@ static void fd_rows_free(FactsRows *r)
 }
 
 char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
-                       const PcrecEmitIn *in, const int *encs, int nenc,
-                       pcrec_error *err)
+                       const RxtDefs *defs, const PcrecEmitIn *in,
+                       const int *encs, int nenc, pcrec_error *err)
 {
     FactsRows r;
     pcrec_options defo;
@@ -242,7 +242,8 @@ char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
         pcrec_options o = defo;
         pcrec_output out;
         o.encoding = encs[i];
-        if (pcrec_compile_driver(pattern, &o, &out, err, NULL, NULL, NULL,
+        if (pcrec_compile_driver(pattern, &o, &out, err, NULL, defs,
+                                 defs ? pcrec_rxt_compose : NULL,
                                  fd_hook, &r, in) != 0) {
             fd_rows_free(&r);
             return NULL;
