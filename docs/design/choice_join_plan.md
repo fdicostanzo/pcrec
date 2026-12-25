@@ -17,6 +17,8 @@ EVIDENCE: `docs/dev/lanes/joinplan_evidence/`; section 9 says what each file is
 
 Numbers are RUN unless "by reading" stands beside them. Line counts of code to come are estimates by reading, unless a trial is named.
 
+> ORDER, main (2026-12-25; wins over the text below): phase 1 first, once K262 is merged; phase 3 rides with the character DFA (D235), its first customer, since it mends nothing today (D77: build at a need); 4 when a tie is to be cut; 6 last.
+
 ## 1. Goals
 
 In priority order on conflict.
