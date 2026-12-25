@@ -385,6 +385,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   Negative lookarounds give exclusions only and stay walls. The SAME holds for the span check (Frank, 2026-11-05: "Which is also true of the span check"): the span facts handed to the kit (D172: per-position sets, negative start offsets allowed) include the lookaround's fixed positions, so a found candidate is verified against them too, not only searched by the run.
   Frank, 2026-11-06 ("record it somewhere"): the forward-vs-lookbehind-first question is answered HERE, not by a separate ordering decision. A positive lookaround's fixed part, with its offset (a set, D187/D172), joins the one find-the-span choice set, and pricing picks the window (e.g. `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). Negative lookarounds only veto at FINISH. The in-FINISH check order is left to the reverse-DFA work (A-REV). Cheap trigger: a compile-only census of corpus/bench patterns whose rarest bytes sit inside a positive lookaround; likely after A-REV (same facts).
   NOTE (2026-11-18): architecture note docs/design/req_lookaround_arch.md ACCEPTED (review r50); Frank ruled context-producer-home (ONE span, one producer); remodel-go is the manager's call; both in docs/design/plan_row_bodies/REQ-LOOKAROUND.md
+  - [REQ-LOOKAHEAD-BYTE] STATE:not-started — a byte that a positive lookahead needs joins the needed set
+    filed: 2026-12-25 main (lane k262's question)
+    status (2026-12-25): not started, no go
+    trigger: the next edit of src/facts/req.c for its own reason, or the owner's word
+    witness: `(?=([a-z]+)+@)a` on 30 `a`s gives up (-2), with and without `^`; the needed `@` is never tested. A change of the FACT (src/facts/req.c), not of a reader; the byte may stand past the match's end, so every reader that places it inside the match is checked first
   - [L3-CONS-REENTRY] STATE:not-started — the forward scan re-enters on a BACK run's consumed extent (K' >= 0)
     filed: 2026-11-20 manager (review 2026-11-20-r65-l3feat A step 2, HOUSE-6 unlock 1; lane l3r65 wrote the row)
     status (2026-11-20): filed; nothing designed. L3's pick rule keeps BASE's run where a re-entry exists; this would let BACK keep it too
@@ -537,7 +542,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [ENG-TDFA] STATE:started — tagged DFA: carry match-position tags in DFA states
   filed: 2026-10-09 Frank
   status (2026-12-16): U3 LANDED 9d3f6fb0b (the group_offsets fact, dark, no emitted byte moved; r240 READY WITH LISTED FIXES, fixes by lane tdfau3fix; u3tri's wide-class arm fix; make test on the merge green, job 100-main-u3land-test)
-  next: U1-U3, U4a-U4c LANDED. NEXT U4d, after one small critic round on fixcap_design.md §4.1, §4.2, §4.5, §4.7. BUILD GO 2026-12-24 (D208 add. 7); [CHECKERS] to U7 has priority (D212 add. 1)
+  next: U1-U3, U4a-U4c LANDED. NEXT U4d, after one small critic round on fixcap_design.md §4.1, §4.2, §4.5, §4.7. BUILD GO 2026-12-24 (D208 add. 7); [CHECKERS] to U7 has priority (D212 add. 1); U4d-iii's gate asserts that nothing after the reverse floor's line reads the caller's own start (r371 F4)
   U4 CARRIES (review r233, 2026-12-14; trigger: U4 design/build go): (F2) the census gate that enforces "every DFA success site writes group 0 through the one success writer": a one-line check that the `[0][0] = (ptrdiff_t)` spelling occurs in the src/gen/ DFA emitters only inside `emit_group0`, red on S1135's hand-write shape; U4 adds the per-group capture write, the point where a bypass first becomes an answer bug. (F10) the tag-table fill names emit_compound.c's part-group UNSET fill (a fifth fill spelling outside the writer): fold it into the writer, or state why not.
   U4 CARRIES (lane tdfau3 R-1/R-2 and review r240, 2026-12-15; trigger: U4 design/build go): U4 owns the composition listing gap (lane tdfau3 R-2, 2026-12-15): --emit-facts cannot list a .rxt composition, so the delivered/zerocall LISTING witnesses wait for a listing surface U4 adds (a NEW surface, CLI + facts_listing.md hunk, not in U4's M-L sizing: fixcap_design.md section 12); until then U3's sabotage rows (9) S4552, (10)'s pruning-walk clause S4553 and the `pcrec_live_arm` DELIVERS arm S4554 are caught by [facts-groups] (c)'s ROUTES (review r240 F3), and (10)'s `deliver_from` clause, which moves no route, is U4's with that surface. U4 adds the `no-group-offsets` lever row (lane tdfau3 R-1: a lever with no reader is a dead row; U4's row 1 is its first reader).
   PLAN (review r240, 2026-12-15): (F10; trigger: the `callout` reason narrowed, or conditions implemented) src/facts/groups.c hand-spells two kind-row columns: `go_width` gives every A_CALLOUT width 0 while `pcrec_ast_row` gives a `consume` callout TEXT ANY, and `go_note`'s A_BREF arm reads `u.bref.refs`, not the row's `.reads`; masked today (any callout makes every group `tracked(callout)`), a wrong FIXED offset once a trigger lands; fix: the leaf arms read `pcrec_ast_row(a)`. (F11; folded into the r228 S10 register row, its trigger unchanged, or a third encoding) `go_cp_bytes` tests `e->id != PCREC_ENC_UTF8`, an encoding conditional inside a fact derivation (src/CLAUDE.md), loud for a third encoding; fix: one per-node width primitive with a UNIT column.
@@ -668,6 +673,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-10): ruled, not scheduled; `--no-captures` already strips every group no backreference or call names (br_strip_caps); this makes it per group and adds the label spelling (a PCRE2 compile error today, so an extension)
   next: when the predicate front end needs labels or a measured caller does (D77): design the per-group input (syntax + whether an option joins [IFACE-PUSH]), then build
   refs: D208; [BACKREF-FINITE]; [BREF-SPAN]; [IFACE-PUSH]; docs/dev/pred/building_blocks.md (label-tags-runtime, pcre-literal-parse)
+- [CHAR-DFA] STATE:not-started — DESIGN: a DFA that steps by kind of character, each state as code
+  filed: 2026-12-25 Frank: "character-step-design: yes." (D235)
+  status (2026-12-25): DESIGN GO, queued; no build go
+  next: an architecture note, once the shared predicate blocks and [CHOICE-TIES]'s plan are through; the step table and the skip loop (4 cells at 3 times) first
+  refs: decisions D235, D227; docs/dev/lanes/charspan_report.md; [LOCATE-CHARSTEP-ROW]; [CHOICE-TIES]
 - [BREF-OPT] STATE:not-started — RESEARCH: faster backreferences (a DFA for the part in front, a pure DFA for small groups)
   filed: 2026-12-24 Frank: "don't start it next. i'd rather work on shared block items. but create a backreference optimization research item. another piece could be converting backreferences to smaller captures into pure dfa"
   status (2026-12-24): not started, no go; behind the shared predicate blocks. Umbrella; members keep their own rows
@@ -832,6 +842,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: selected by measurement when an [OPTLOOP] cycle opens (D119/D137); no row-specific trigger recorded
   refs: docs/dev/optloop/cycle2_close.md; docs/dev/plan.md
   RE-RENDER `cycle1_caps_view.md`'s CAPS table under the bench's frozen I-99/I-100 classification, at the CURRENT pin. `[OPTLOOP.2.analysis]`'s own text has carried this as OWED since 2026-09-23 ("re-rendered by cycle 2's re-rank at the batch-2 pin, both views under the frozen table") and it was never done — `nocapsview` rendered the NOCAPS half only; `capsview`'s CAPS half still scores `rust` as a caps competitor, which I-100 ruling 2 overturned (`rust` is a NOCAPS config by its own declared per-call `captures_at` cost). A rendering task over data `build_nocaps_view.py`'s sibling script already has the shape for (`capsview_data.json`'s own reproduction pieces), not a measurement. `grep -n "capsview\|CAPSVIEW" docs/dev/plan.md` finds no other row.
+- [REV-FLOOR-REENTRY] STATE:not-started — the backward pass's floor follows a later jump, not only the first
+  filed: 2026-12-25 main (review r371 F1)
+  status (2026-12-25): FILED, not started; no go
+  trigger: a count of the movers (186 byte, 234 utf8) that qualify, or a bench text with a false hit
+  refs: docs/dev/reviews/2026-12-25-r371-backfloor-code.md; docs/spec/tuning.md 2.62; [HOT-REGISTERS]
+  WITNESS: `(?i)error: .+` on 256 KiB, one match at the end: 25 k instructions, but 4.12 M with `error: ` and a newline in front. SAFE ONLY where no earlier match can be in flight in the start state (S5457's witness shows the unsafe case)
 - [HOT-REGISTERS] STATE:not-started — study how emitted C spends registers: inner-loop values first
   filed: 2026-12-25 main (session 164), the owner's idea
   status (2026-12-25): FILED, not started; no study or build go

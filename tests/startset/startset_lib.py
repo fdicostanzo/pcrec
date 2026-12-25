@@ -98,6 +98,40 @@ def _table(src, name):
     return v if len(v) == int(m.group(1)) else None
 
 
+PF_HEAD = re.compile(r"^ *if \(forward_state == \d+ && last_accept_position == \(size_t\)-1\) \{$", re.M)
+RELOCATE = re.compile(r"^    search_from = (\w+);$", re.M)
+
+
+def _written(v, text):
+    """Whether `text` writes `v` in any form: `=`, `+=` and its kin, `++`, `--`."""
+    v = re.escape(v)
+    return re.search(r"\b%s\s*(?:[-+*/%%|&^]|<<|>>)?=(?!=)|\b%s\s*(?:\+\+|--)|(?:\+\+|--)\s*%s\b"
+                     % (v, v, v), text) is not None
+
+
+def proved_start_scan(text):
+    """Does the ONE scan of `text` that carries the forward start skip begin at
+    a start already PROVED (K261 R-4)? Read off the emitted text, never off a
+    scan's name: the nearest `search_from = V;` above the skip, in the same
+    function, where `V` was tested `if (V == (size_t)-1) return 0;` (no match,
+    no re-scan) and not written since, and the scan starts at `search_from`.
+    A skip in any other scan, or in two, answers False."""
+    heads = list(PF_HEAD.finditer(text))
+    if len(heads) != 1:
+        return False
+    rel = [m for m in RELOCATE.finditer(text) if m.end() < heads[0].start()]
+    if not rel:
+        return False
+    v, between = rel[-1].group(1), text[rel[-1].end():heads[0].start()]
+    if "\n}\n" in between or _written("search_from", between):
+        return False
+    if "size_t scan_position = search_from;" not in between:
+        return False
+    test = text.rfind("    if (%s == (size_t)-1) return 0;\n" % v, 0, rel[-1].start())
+    since = text[test:rel[-1].start()]
+    return test >= 0 and "\n}\n" not in since and not _written(v, since)
+
+
 def machine_sets(src, pfx="rx"):
     """The forward machine's start-context sets, or {'status': why-unread}."""
     cls = _table(src, pfx + "_forward_byte_class")

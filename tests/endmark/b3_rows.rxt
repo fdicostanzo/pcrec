@@ -206,6 +206,18 @@ m "ax" 1 2
 m "a x\n" 2 3
 ms 1 "ax\n" 1 3
 
+# S2, the shorter arm first: a tie missed here is a wrong end (K261)
+# pcre2-only
+pattern (?:x|\Bx\n)$
+features assertions
+m "ax\n" 1 2
+m " x\n" 1 2
+m "x\n" 0 1
+m "xx\n" 1 2
+m "ax" 1 2
+m "a x\n" 2 3
+ms 1 "ax\n" 1 2
+
 # S3: distance sets differ along the run
 # pcre2-only
 pattern \n{1,4}$
@@ -283,6 +295,547 @@ m "aa\n\n" 0 4
 m "" 0 0
 mc "a\n" 3
 mc "\n\n\n" 3
+
+# K261 F3: the only tie is one no text produces
+# pcre2-only
+pattern \w$|x\s\b$|\s$
+features assertions,classes
+m "x\n" 0 1
+m "x \n" 1 2
+m "x " 1 2
+m "ax\n" 1 2
+m " \n" 0 1
+m "\n" 0 1
+m "\n\n" 0 1
+m "x\n\n" 1 2
+m "x \n\n" 2 3
+m "bb\n" 1 2
+m "ab" 1 2
+n "-"
+ms 1 "x \n" 1 2
+ms 2 "x \n" 2 3
+ns 3 "x \n"
+
+# K261 F3: the only tie is one no text produces
+# pcre2-only
+pattern \n\s\b$|\s(?<!b)$
+features assertions,classes,lookaround
+m "x\n" 1 2
+m "x \n" 1 2
+m "x " 1 2
+m "ax\n" 2 3
+m " \n" 0 1
+m "\n" 0 1
+m "\n\n" 0 1
+m "x\n\n" 1 2
+m "x \n\n" 2 3
+m "bb\n" 2 3
+n "ab"
+n "-"
+ms 1 "x \n" 1 2
+ms 2 "x \n" 2 3
+ns 3 "x \n"
+
+# K261 F3: the only tie is one no text produces
+# pcre2-only
+pattern \w$|x\s\b\z|\s$
+features assertions,classes
+m "x\n" 0 1
+m "x \n" 1 2
+m "x " 1 2
+m "ax\n" 1 2
+m " \n" 0 1
+m "\n" 0 1
+m "\n\n" 0 1
+m "x\n\n" 1 2
+m "x \n\n" 2 3
+m "bb\n" 1 2
+m "ab" 1 2
+n "-"
+ms 1 "x \n" 1 2
+ms 2 "x \n" 2 3
+ns 3 "x \n"
+
+# K261 F3: the only tie is one no text produces
+# pcre2-only
+pattern \w\Z|x\s\b\Z|\s\Z
+features assertions,classes
+m "x\n" 0 1
+m "x \n" 1 2
+m "x " 1 2
+m "ax\n" 1 2
+m " \n" 0 1
+m "\n" 0 1
+m "\n\n" 0 1
+m "x\n\n" 1 2
+m "x \n\n" 2 3
+m "bb\n" 1 2
+m "ab" 1 2
+n "-"
+ms 1 "x \n" 1 2
+ms 2 "x \n" 2 3
+ns 3 "x \n"
+
+# K261 F3: the only tie is one no text produces
+# pcre2-only
+pattern \n$|\s\s\b$|\w+[ab]b$
+features assertions,classes
+m "x\n" 1 2
+m "x \n" 2 3
+n "x "
+m "ax\n" 2 3
+m " \n" 1 2
+m "\n" 0 1
+m "\n\n" 0 1
+m "x\n\n" 1 2
+m "x \n\n" 2 3
+m "bb\n" 2 3
+n "ab"
+n "-"
+ms 1 "x \n" 2 3
+ms 2 "x \n" 2 3
+ns 3 "x \n"
+
+# K261 F3: the only tie is one no text produces
+# pcre2-only
+pattern \w$|(?:x|b)\s\b$|\s$
+features assertions,classes
+m "x\n" 0 1
+m "x \n" 1 2
+m "x " 1 2
+m "ax\n" 1 2
+m " \n" 0 1
+m "\n" 0 1
+m "\n\n" 0 1
+m "x\n\n" 1 2
+m "x \n\n" 2 3
+m "bb\n" 1 2
+m "ab" 1 2
+n "-"
+ms 1 "x \n" 1 2
+ms 2 "x \n" 2 3
+ns 3 "x \n"
+
+# K261 F3: the only tie is one no text produces
+# pcre2-only
+pattern \w$|x\n\b$|\n$
+features assertions,classes
+m "x\n" 0 1
+m "x \n" 2 3
+n "x "
+m "ax\n" 1 2
+m " \n" 1 2
+m "\n" 0 1
+m "\n\n" 0 1
+m "x\n\n" 1 2
+m "x \n\n" 2 3
+m "bb\n" 1 2
+m "ab" 1 2
+n "-"
+ms 1 "x \n" 2 3
+ms 2 "x \n" 2 3
+ns 3 "x \n"
+
+# K261 F3: the only tie is one no text produces
+# pcre2-only
+pattern \w$|x\s(?=\n)\b$|\s$
+features assertions,classes,lookaround
+m "x\n" 0 1
+m "x \n" 1 2
+m "x " 1 2
+m "ax\n" 1 2
+m " \n" 0 1
+m "\n" 0 1
+m "\n\n" 0 1
+m "x\n\n" 1 2
+m "x \n\n" 2 3
+m "bb\n" 1 2
+m "ab" 1 2
+n "-"
+ms 1 "x \n" 1 2
+ms 2 "x \n" 2 3
+ns 3 "x \n"
+
+# K261 F3: the only tie is one no text produces
+# pcre2-only
+pattern (\w)$|x\s\b$|(\s)$
+features assertions,classes
+m "x\n" 0 1
+g 1 0 1
+g 2 -1 -1
+m "x \n" 1 2
+g 1 -1 -1
+g 2 1 2
+m "x " 1 2
+g 1 -1 -1
+g 2 1 2
+m "ax\n" 1 2
+g 1 1 2
+g 2 -1 -1
+m " \n" 0 1
+g 1 -1 -1
+g 2 0 1
+m "\n" 0 1
+g 1 -1 -1
+g 2 0 1
+m "\n\n" 0 1
+g 1 -1 -1
+g 2 0 1
+m "x\n\n" 1 2
+g 1 -1 -1
+g 2 1 2
+m "x \n\n" 2 3
+g 1 -1 -1
+g 2 2 3
+m "bb\n" 1 2
+g 1 1 2
+g 2 -1 -1
+m "ab" 1 2
+g 1 1 2
+g 2 -1 -1
+n "-"
+ms 1 "x \n" 1 2
+g 1 -1 -1
+g 2 1 2
+ms 2 "x \n" 2 3
+g 1 -1 -1
+g 2 2 3
+ns 3 "x \n"
+
+# K261 F3: the only tie is one no text produces
+# pcre2-only
+pattern (?<=x)\n\b$|x$|\n$
+features assertions,lookaround
+m "x\n" 0 1
+m "x \n" 2 3
+n "x "
+m "ax\n" 1 2
+m " \n" 1 2
+m "\n" 0 1
+m "\n\n" 0 1
+m "x\n\n" 1 2
+m "x \n\n" 2 3
+m "bb\n" 2 3
+n "ab"
+n "-"
+ms 1 "x \n" 2 3
+ms 2 "x \n" 2 3
+ns 3 "x \n"
+
+# K261 F3: utf8
+# pcre2-only
+pattern \w$|x\s\b$|\s$
+encoding utf8
+features assertions,classes
+m "\xc3\xa9\n" 2 3
+m "\xc3\xa9x\n" 2 3
+m "x \n" 1 2
+m "\n" 0 1
+m "\xc3\xa9 \n\n" 3 4
+
+# K261 F2: a real tie beside the arm that never matches
+# pcre2-only
+pattern \s+$|x\s\b$
+features assertions,classes
+m "x\n" 1 2
+m "x \n" 1 3
+m "x " 1 2
+m "ax\n" 2 3
+m " \n" 0 2
+m "\n" 0 1
+m "\n\n" 0 2
+m "x\n\n" 1 3
+m "x \n\n" 1 4
+m "bb\n" 2 3
+n "ab"
+n "-"
+ms 1 "x \n" 1 3
+ms 2 "x \n" 2 3
+ns 3 "x \n"
+
+# K261 F2: `\B` in its place: the tie is real
+# pcre2-only
+pattern \w$|x\s\B$|\s$
+features assertions,classes
+m "x\n" 0 1
+m "x \n" 0 2
+m "x " 0 2
+m "ax\n" 1 2
+m " \n" 0 1
+m "\n" 0 1
+m "\n\n" 0 1
+m "x\n\n" 0 2
+m "x \n\n" 2 3
+m "bb\n" 1 2
+m "ab" 1 2
+n "-"
+ms 1 "x \n" 1 2
+ms 2 "x \n" 2 3
+ns 3 "x \n"
+
+# K261 H: a scan edge and the prefilter's reseed on one state
+# pcre2-only
+pattern (\B(?<=ab)\s+?$)
+features assertions,classes,lookaround
+n "ab \n"
+n "ab\n"
+n "ab  "
+n "a  \n"
+n "b \n"
+n " \n"
+n "\n\n"
+n "\n"
+n "abab\n\n"
+n "ab x \n"
+n "x"
+ns 1 "ab  \n"
+ns 2 "ab  \n"
+ns 3 "ab  \n"
+ns 4 "ab  \n"
+
+# K261 H: a scan edge and the prefilter's reseed on one state
+# pcre2-only
+pattern (\B\n?\s+?$)
+features assertions,classes
+m "ab \n" 3 4
+g 1 3 4
+n "ab\n"
+m "ab  " 3 4
+g 1 3 4
+m "a  \n" 2 3
+g 1 2 3
+m "b \n" 2 3
+g 1 2 3
+m " \n" 0 1
+g 1 0 1
+m "\n\n" 0 2
+g 1 0 2
+m "\n" 0 1
+g 1 0 1
+m "abab\n\n" 5 6
+g 1 5 6
+m "ab x \n" 5 6
+g 1 5 6
+n "x"
+ms 1 "ab  \n" 3 4
+g 1 3 4
+ms 2 "ab  \n" 3 4
+g 1 3 4
+ms 3 "ab  \n" 3 4
+g 1 3 4
+ms 4 "ab  \n" 4 5
+g 1 4 5
+
+# K261 H: a scan edge and the prefilter's reseed on one state
+# pcre2-only
+pattern ((?<!b)\s+?\n?$)
+features classes,lookaround
+m "ab \n" 3 4
+g 1 3 4
+n "ab\n"
+m "ab  " 3 4
+g 1 3 4
+m "a  \n" 1 4
+g 1 1 4
+m "b \n" 2 3
+g 1 2 3
+m " \n" 0 2
+g 1 0 2
+m "\n\n" 0 2
+g 1 0 2
+m "\n" 0 1
+g 1 0 1
+m "abab\n\n" 5 6
+g 1 5 6
+m "ab x \n" 4 6
+g 1 4 6
+n "x"
+ms 1 "ab  \n" 3 5
+g 1 3 5
+ms 2 "ab  \n" 3 5
+g 1 3 5
+ms 3 "ab  \n" 3 5
+g 1 3 5
+ms 4 "ab  \n" 4 5
+g 1 4 5
+
+# K261 H: a scan edge and the prefilter's reseed on one state
+# pcre2-only
+pattern ((?<!b)\s\s+?\n?$)
+features classes,lookaround
+n "ab \n"
+n "ab\n"
+n "ab  "
+m "a  \n" 1 4
+g 1 1 4
+n "b \n"
+m " \n" 0 2
+g 1 0 2
+m "\n\n" 0 2
+g 1 0 2
+n "\n"
+n "abab\n\n"
+m "ab x \n" 4 6
+g 1 4 6
+n "x"
+ms 1 "ab  \n" 3 5
+g 1 3 5
+ms 2 "ab  \n" 3 5
+g 1 3 5
+ms 3 "ab  \n" 3 5
+g 1 3 5
+ns 4 "ab  \n"
+
+# K261 H: a scan edge and the prefilter's reseed on one state
+# pcre2-only
+pattern (\B(?<=ab)\n?\s+?\Z)
+features assertions,classes,lookaround
+n "ab \n"
+n "ab\n"
+n "ab  "
+n "a  \n"
+n "b \n"
+n " \n"
+n "\n\n"
+n "\n"
+n "abab\n\n"
+n "ab x \n"
+n "x"
+ns 1 "ab  \n"
+ns 2 "ab  \n"
+ns 3 "ab  \n"
+ns 4 "ab  \n"
+
+# K261 R-4: the start-byte skip in a re-scan from a proved start, as main always emitted it
+# pcre2-only
+pattern ((?<=\W)\n?\s+?$)
+features classes,lookaround
+m ", \n" 1 2
+g 1 1 2
+m ",\n" 1 2
+g 1 1 2
+m ", " 1 2
+g 1 1 2
+m ",  \n" 1 3
+g 1 1 3
+m "a \n" 2 3
+g 1 2 3
+m " \n" 1 2
+g 1 1 2
+m "\n\n" 1 2
+g 1 1 2
+n "\n"
+m ",\n\n\n" 1 3
+g 1 1 3
+n "a, \n x"
+n "x"
+ms 1 ",  \n" 1 3
+g 1 1 3
+ms 2 ",  \n" 2 3
+g 1 2 3
+ms 3 ",  \n" 3 4
+g 1 3 4
+ns 4 ",  \n"
+
+# K261 R-4: the start-byte skip in a re-scan from a proved start, as main always emitted it
+# pcre2-only
+pattern ((?<=\W)\s\s??(?:\n|$)$)
+features classes,lookaround
+m ", \n" 1 3
+g 1 1 3
+m ",\n" 1 2
+g 1 1 2
+m ", " 1 2
+g 1 1 2
+m ",  \n" 1 4
+g 1 1 4
+m "a \n" 2 3
+g 1 2 3
+m " \n" 1 2
+g 1 1 2
+m "\n\n" 1 2
+g 1 1 2
+n "\n"
+m ",\n\n\n" 1 3
+g 1 1 3
+n "a, \n x"
+n "x"
+ms 1 ",  \n" 1 4
+g 1 1 4
+ms 2 ",  \n" 2 4
+g 1 2 4
+ms 3 ",  \n" 3 4
+g 1 3 4
+ns 4 ",  \n"
+
+# K261 R-5: the edge and the reseed on one state, under a longer-run prefilter (critic r371's patterns)
+# pcre2-only
+pattern (?s)\b_{0,2}(?>__).*\Z
+features assertions,modifiers,atomic-groups
+m "__" 0 2
+m "__\n" 0 3
+m "___\n" 0 4
+m "____" 0 4
+m "_____ \n" 0 7
+n "_"
+n "_\n"
+m " __ x\n" 1 6
+n "X__\n"
+m "-__\n" 1 4
+n "b__\n"
+m "__\n\n" 0 4
+m "\n__" 1 3
+n ""
+ms 1 " ____\n" 1 6
+ns 2 " ____\n"
+ns 3 " ____\n"
+ns 4 " ____\n"
+
+# K261 R-5: the edge and the reseed on one state, under a longer-run prefilter (critic r371's patterns)
+# pcre2-only
+pattern (?s)(?:X|)\b_{0,2}(?>__).*$
+features assertions,modifiers,atomic-groups
+m "__" 0 2
+m "__\n" 0 3
+m "___\n" 0 4
+m "____" 0 4
+m "_____ \n" 0 7
+n "_"
+n "_\n"
+m " __ x\n" 1 6
+n "X__\n"
+m "-__\n" 1 4
+n "b__\n"
+m "__\n\n" 0 4
+m "\n__" 1 3
+n ""
+ms 1 " ____\n" 1 6
+ns 2 " ____\n"
+ns 3 " ____\n"
+ns 4 " ____\n"
+
+# K261 R-5: the edge and the reseed on one state, under a longer-run prefilter (critic r371's patterns)
+# pcre2-only
+pattern (?s)(?:-|)\ba{0,2}(?>aa).*\Z
+features assertions,modifiers,atomic-groups
+m "aa" 0 2
+m "aa\n" 0 3
+m "aaa\n" 0 4
+m "aaaa" 0 4
+m "aaaaa \n" 0 7
+n "a"
+n "a\n"
+m " aa x\n" 1 6
+n "Xaa\n"
+m "-aa\n" 0 4
+n "baa\n"
+m "aa\n\n" 0 4
+m "\naa" 1 3
+n ""
+ms 1 " aaaa\n" 1 6
+ns 2 " aaaa\n"
+ns 3 " aaaa\n"
+ns 4 " aaaa\n"
 
 # N: the sweep's family
 # pcre2-only

@@ -1,0 +1,89 @@
+n	names	form_a	form_b	datum	sure	note
+1	F	none	price	who fills groups (exclusion)	yes	DFA-first is preference; group exclusion is data
+2	U,M	value	price	who fills groups	unsure	VM preferred where available; no safety reason
+3	F,R,U	value	exception:forced engine/-fprefilter is do-or-die	which machine exists	unsure	proof itself is data: superset machine empty
+4	U	none	exception:caller asked pure VM mode	-	yes	no method property replaces the flag
+5	F	pair	data	which machine exists	yes	DFA finisher needs no prefilter
+6	-	none	data	can match nothing	yes	names no method
+7	S	none	data	can match nothing	yes	collapsed language; names no method
+8	-	none	price	-	unsure	code comment: hybrid would be sound
+9	F,L,S,R	value	data	exact; call may give up (frameless)	yes	K64: VM attempt must be linear
+10	O,R	value	data	what the search looks for	yes	G1 byte/run identity and rate
+11	O	pair	data	LOCATE row's declared presence need	yes	line is CLP_SELF, not same byte
+12	M,R	none	exception:VM pre-check is its no-match step bound	-	unsure	VM NEXT rows declare no proof
+13	L,M	value	data	which machine exists	yes	no other scan proves byte; REQUIRED
+14	R	pair	data	hit of a needed word (hand)	unsure	needs emitted verdict
+15	R	pair	data	place of a needed word	unsure	lone-test also hands CT_HIT
+16	O	pair	data	caller's position (needs.front)	yes	already a row declaration
+17	S	value	data	exact or finds too much	yes	
+18	F,M	value	data	exact; caller's position (\G)	unsure	three-way conjunction
+19	M,R,L	value	data	which machine; one start or many; needed word	yes	also dropped-rung flag, admit verdict
+20	R	pair	data	what the search looks for	unsure	rides unanch_start proof (kind != NONE)
+21	R	pair	data	what the search looks for	unsure	same clause
+22	L,R,M	value	data	which machine exists; what search looks for	unsure	also needs views and E
+23	F,R,M	value	data	which machine exists; one start or many	yes	
+24	L	none	data	code for this host is written	unsure	not at 9676; follows from masks 58-70
+25	L	value	price	one start or many; memchr-only charter	yes	one-attempt half is data; one-byte half charter
+26	R	value	price	hand (lower bound) + rate	yes	need for first jump is data
+27	S	pair	data	exact	yes	reads Vm.mrl_win
+28	-	none	data	a call may give up	yes	reads VM program clamp count
+29	-	none	data	one start or many	yes	
+30	R	value	data	what the search looks for, how common	yes	choice itself is a price
+31	F	pair	data	exact; who fills groups	yes	
+32	M	value	data	which machine exists	yes	also refuses erased, island NFA
+33	F	pair	data	exact; who fills groups	yes	
+34	M	value	data	which machine exists	yes	
+35	R	pair	price	what the search looks for	unsure	walk stays sound beside those rows
+36	R	value	price	what the search looks for, how common	yes	
+37	O,R	value	data	caller needs a start (needs cells)	yes	
+38	R	value	data	what the search looks for (NEXT block)	yes	reads kit class exists
+39	M	value	data	which machine exists	yes	VM route always available
+40	F	pair	data	needs declaration of FINISH row	yes	already data-driven
+41	R,M	value	data	which machine exists (tagged form)	unsure	also mark_prio MP_CONST
+42	F	pair	data	which machine exists; exact	unsure	code for artifact kind
+43	F	pair	price	exact or finds too much	unsure	erase is allowed, not required, for VM
+44	S	value	data	exact or finds too much	unsure	also end_mark_dropped, form overflow
+45	F	pair	price	which machine exists	unsure	VM hybrid drops prefilter instead
+46	O,R,L	value	data	one start or many	yes	strcmp "all" plus LOCATE asks NEXT
+47	F	value	data	a call may give up	unsure	also degraded-fallback clause
+48	O	pair	price	caller's position (end_seeded)	yes	cost conjunct pending B5
+49	F,L	value	exception:kit interface is a consumer kind	which machine exists	unsure	
+50	R	value	data	what the search looks for	yes	
+51	-	none	data	exact; hit is a start	unsure	cited line 315 is cc_finisher; REPORT at 748
+52	L	pair	data	code for this host is written	yes	island walk text only
+53	L	pair	data	code for this host is written	yes	no VM text
+54	L	pair	data	code for this host is written	yes	DFA text only
+55	L	pair	data	code for this host is written	yes	DFA text only
+56	L	pair	data	code for this host is written	yes	DFA text only
+57	L	pair	data	code for this host is written	unsure	reads VM root_minw; min-width covers others
+58	L	pair	data	code for this host is written	yes	no VM/ATTEMPT text
+59	L	pair	data	code for this host is written	yes	no VM/ATTEMPT text
+60	L	pair	data	code for this host is written	yes	no VM/ATTEMPT text
+61	L	pair	data	code for this host is written	yes	no VM/ATTEMPT text
+62	L	pair	data	code for this host is written	yes	hybrid reaches it via DFA route
+63	L	pair	data	code for this host is written	yes	hat text DFA only
+64	L	pair	data	code for this host is written	yes	hat text DFA only
+65	L	pair	data	code for this host is written	yes	emit_vm only; DFA hat separate
+66	L	pair	data	code for this host is written	yes	no VM/ATTEMPT text
+67	L	pair	data	code for this host is written	yes	no VM/ATTEMPT text
+68	L	pair	data	code for this host is written	yes	no VM/ATTEMPT text
+69	L	pair	data	code for this host is written	yes	no VM/ATTEMPT text
+70	L	pair	data	code for this host is written	yes	predecessor byte; emit_attempt writes loop
+71	L	pair	data	code for this host is written	yes	retry exists only in VM loop
+72	L	pair	data	code for this host is written	yes	retry exists only in VM loop
+73	L	pair	data	code for this host is written	yes	retry exists only in VM loop
+74	L	pair	data	code for this host is written	yes	retry exists only in VM loop
+75	L	pair	data	code for this host is written	yes	retry exists only in VM loop
+76	L	pair	data	code for this host is written	yes	retry exists only in VM loop
+77	L	pair	data	code for this host is written	yes	start_max payload only
+78	L	pair	data	code for this host is written	yes	start_max payload only
+79	L	pair	data	code for this host is written	yes	attempt_max payload only
+80	L	pair	data	code for this host is written	yes	attempt_max payload only
+81	L	pair	data	one start or many	unsure	unanchored DFA scan has no loop bound
+82	L	pair	data	hand: start needed	yes	attempt loop knows its start
+83	L	pair	data	hand: start needed	yes	attempt loop knows its start
+84	L	pair	data	hand: start needed	yes	attempt loop knows its start
+85	L	pair	data	which machine exists	yes	needs reverse machine
+86	L	pair	data	ENDSET hand (take cell)	unsure	no ENDSET on ATTEMPT
+87	L	pair	data	which machine exists	yes	no anchored machine on ATTEMPT
+88	F	pair	data	who fills the groups	yes	VM fills groups by verify

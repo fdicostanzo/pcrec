@@ -29,3 +29,10 @@ Denying the start set changes the filter the landmark walk's margin is priced ag
 admit the walk where the default does not (`RX_DFA_SCAN` differs): another search altogether, not the hat. Until
 K249 the check saw those movers through `REQ_WHY` (the walk read `dominated`); now both arms read `emitted`, so
 `classify` in `dfahat_checks.py` names the class by the scan itself, and re-compares with the walk denied on both arms.
+
+## [dfa-route] and a scan from a proved start (K261 R-4, 2026-12-25)
+
+The rule named two scans, `unanchored` and `landmark-walk`. Main also put the skip in the `rev-end` walk's tie
+re-scan (11 of 504 probed patterns at default settings), and no corpus pattern showed it. The check and
+`census_s1.py` now also admit a scan that begins at a start already proved, read off the text by
+`startset_lib.proved_start_scan` and not by the name `rev-end` (S5468). The skip cannot move there: a match begins at that byte.

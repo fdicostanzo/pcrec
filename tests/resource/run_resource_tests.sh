@@ -773,10 +773,13 @@ elif [ "$rc" -eq 0 ] && printf '%s' "$log" | grep -q 'dropped the premultiplied 
     # minimum-width stop's entry check and the skip landing's check (width 5).
     # RE-PINNED 767073 -> 767075, 2026-11-11 (lane pffix2, abi 99 -> 100): +2 raw bytes, the abi number
     # gained a digit in the artifact's two abi texts; nothing else in this artifact moved.
-    if [ "$sz" -eq 768067 ]; then
-        ok "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned is rescued by [K59-PREMUL]'s drop ladder at 768067 bytes (767195 before U3 3d-C's private body + forwarders, abi 114 -> 115; 767075 before [FIND-MINW]'s width stop; 767073 before the abi 99 -> 100 digit; 766218 before span arms R1; 766184 before the joint U2+U3 landing's RX_TARGETS line; 766980 before the iterfix2 review fixes; 766307 before [FINDALL-NEXT] iteropt2's cursor entry; 765616 before [FINDALL-NEXT] I4's next_n; 762954 before [FINDALL-NEXT] I1's iterator scaffold; 762911 before [MEASURE-SET] M0's RX_MEASURES stamp and rx_info.measures; 762884 before [COMPOUND] B4's RX_COMPOUND stamp; 762832 before [MEMFN] RQ-3's SIMD_GUARDED_BYTES stamp; 762691 before [MEMFN] R4e'.0b's routing; was 1104674 before the rung existed; 769835 before emitted comments went off by default; 762105 before the abi joined the generated-by line; 762114 before the version joined it; 762125 before [OPTLOOP.1] batch 1's two stamps and its memchr pre-check; 762312 before [OPTLOOP.2] batch 2's REQ_RUN stamp; 762338 before [OPT-PRECHECK-ADMIT]'s REQ_WHY stamp; 762367 before [VAR]'s two rx_info members; 762401 before [OPT-LITSCAN] S1's G1 conjunct elided this witness's own require-byte pre-check; 762270 before [FINDINGS] B1's stamp and rx_info mirror; 762381 before [UTF-VALID]'s subject validator; 762551 before [OPT-LITSCAN] S4 C1's RUN_WORDS stamp; 762574 before [K82] (B)'s REQ_HANDOFF stamp; 762604 before [START-SET] stage 2's VM_START_SCAN stamp; 762636 before [MEMFN] R4a′'s two kit stamps) — the cap still works, this witness no longer reaches it"
+    # RE-PINNED 768067 -> 768103, 2026-12-25 (lane backfloor, r371 F5): +36, the one line
+    # `    search_from = handoff_position;` (the reverse walk's floor); the artifact's diff against 49bf07b9f
+    # is that line alone.
+    if [ "$sz" -eq 768103 ]; then
+        ok "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned is rescued by [K59-PREMUL]'s drop ladder at 768103 bytes (768067 before the reverse floor's line; 767195 before U3 3d-C's private body + forwarders, abi 114 -> 115; 767075 before [FIND-MINW]'s width stop; 767073 before the abi 99 -> 100 digit; 766218 before span arms R1; 766184 before the joint U2+U3 landing's RX_TARGETS line; 766980 before the iterfix2 review fixes; 766307 before [FINDALL-NEXT] iteropt2's cursor entry; 765616 before [FINDALL-NEXT] I4's next_n; 762954 before [FINDALL-NEXT] I1's iterator scaffold; 762911 before [MEASURE-SET] M0's RX_MEASURES stamp and rx_info.measures; 762884 before [COMPOUND] B4's RX_COMPOUND stamp; 762832 before [MEMFN] RQ-3's SIMD_GUARDED_BYTES stamp; 762691 before [MEMFN] R4e'.0b's routing; was 1104674 before the rung existed; 769835 before emitted comments went off by default; 762105 before the abi joined the generated-by line; 762114 before the version joined it; 762125 before [OPTLOOP.1] batch 1's two stamps and its memchr pre-check; 762312 before [OPTLOOP.2] batch 2's REQ_RUN stamp; 762338 before [OPT-PRECHECK-ADMIT]'s REQ_WHY stamp; 762367 before [VAR]'s two rx_info members; 762401 before [OPT-LITSCAN] S1's G1 conjunct elided this witness's own require-byte pre-check; 762270 before [FINDINGS] B1's stamp and rx_info mirror; 762381 before [UTF-VALID]'s subject validator; 762551 before [OPT-LITSCAN] S4 C1's RUN_WORDS stamp; 762574 before [K82] (B)'s REQ_HANDOFF stamp; 762604 before [START-SET] stage 2's VM_START_SCAN stamp; 762636 before [MEMFN] R4a′'s two kit stamps) — the cap still works, this witness no longer reaches it"
     else
-        bad "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned rescued at $sz bytes, pinned 768067 — the rung's own byte count moved; re-measure and re-pin in the same commit if intended"
+        bad "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned rescued at $sz bytes, pinned 768103 — the rung's own byte count moved; re-measure and re-pin in the same commit if intended"
     fi
 else
     bad "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned expected the [K59-PREMUL] rescue (rc 0, dropped-premultiplied-table note); got rc=$rc: $log"
@@ -1857,6 +1860,39 @@ if unit_build "$WORKDIR/strstr_work" "$SCRIPT_DIR/strstr_work.c" 2> "$WORKDIR/st
     strstr_case 'one class read N times' "$(walkwork_rep '[a-cx-z]' 500)" "$(walkwork_rep '[a-cx-z]' 1000)"
 else
     bad "[K158] strstr_work.c does not build: $(head -c 300 "$WORKDIR/strstr.build")"
+fi
+# K260: the heap of a wide class written N times, in bytes (heap_peak.c). Equal
+# classes share one lowered tree, and the necessary-run walk folds it once.
+# MEASURED, bytes a copy between N = 500 and 1000: 56 KB and 40 KB; 240 and
+# 244 KB with the tree folded per copy (S5452), 1,027 and 1,374 KB with a
+# tree per copy (S5450). The ceiling is twice what stands today.
+# Its own memory cap: a tree per copy needs about 1 GB at 1,000 copies, past
+# K7_MEM, and a killed run would give no byte count to judge.
+HEAP_MEM=2g
+heap_case() {   # $1 label, $2 pattern at 500 copies, $3 at 1000
+    local r p1 o1 p2 o2 got=()
+    for r in "$2" "$3"; do
+        printf '%s' "$r" > "$WORKDIR/heap.pat"
+        "$ROOT_DIR/scripts/watchdog" -l heap -s "$K7_SECS" -c "$K7_CPU" -m "$HEAP_MEM" -L "$WORKDIR/watchdog.log" -- "$WORKDIR/heap_peak" "$WORKDIR/heap.pat" > "$WORKDIR/heap.log" 2>/dev/null || :
+        got+=("$(sed -n 's/^HEAP rc=0 peak=\([0-9]*\) out=\([0-9]*\)$/\1 \2/p' "$WORKDIR/heap.log")")
+    done
+    read -r p1 o1 <<< "${got[0]}"
+    read -r p2 o2 <<< "${got[1]}"
+    if [ -z "$o1" ] || [ -z "$o2" ]; then
+        bad "[K260] '$1': no count at 500 or 1000 copies (got '${got[0]}', '${got[1]}'): $(head -c 120 "$WORKDIR/heap.log")"
+    elif [ $((2 * (o2 - o1))) -lt "$o1" ] || [ "$p2" -le "$p1" ]; then
+        bad "[K260] '$1': $p1 -> $p2 bytes of heap for $o1 -> $o2 of C text: the second 500 copies cost nothing, so this counts nothing"
+    elif [ $((p2 - p1)) -gt $((500 * 120000)) ]; then
+        bad "[K260] '$1': $p1 -> $p2 bytes of heap from 500 to 1000 copies, $(((p2 - p1) / 500)) a copy (over 120000): each copy builds or keeps its own"
+    else
+        ok "[K260] '$1': $p1 -> $p2 bytes of heap from 500 to 1000 copies, $(((p2 - p1) / 500)) a copy"
+    fi
+}
+if unit_build "$WORKDIR/heap_peak" "$SCRIPT_DIR/heap_peak.c" -Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free 2> "$WORKDIR/heap.build"; then
+    heap_case '[\p{L}] N times' "$(walkwork_rep '[\p{L}]' 500)" "$(walkwork_rep '[\p{L}]' 1000)"
+    heap_case '(*UCP) \w N times' "(*UCP)$(walkwork_rep '\w' 500)" "(*UCP)$(walkwork_rep '\w' 1000)"
+else
+    bad "[K260] heap_peak.c does not build: $(head -c 300 "$WORKDIR/heap.build")"
 fi
 walkwork_case varsel 'N variables' 500 "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(500)), end="")')" "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(1000)), end="")')" 3
 WALK_ARGS="$K223_BIG --allow-code=c"

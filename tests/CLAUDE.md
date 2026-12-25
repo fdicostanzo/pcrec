@@ -81,4 +81,5 @@ editing here: read NOTES.md first (binding rules: every test expectation is orac
 - examples/ — tests of the buildable `examples/` tree (`make test-examples`).
 - families/ — [FEAT-FAMILIES] pre-move differentials (quoting, named groups).
 - growth/ — [GROWTH-SWEEP] extreme depth, length and memory cells.
+- shown/ — every example pattern shown to the owner, as answers (libpcre2).
 - quoting/ — module `quoting` (`\Q...\E`) corpus, D27-blinded.

@@ -12477,11 +12477,10 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
                      "frames: %lld */\n", bt_frames);
     pcrec_sb_cmt_close(c);
     pcrec_emit_engine_stamp(c, v->up, "vm", pcrec_engine_sel_name(cx));
-    pcrec_sb_puts(c, "#define ");
-    pcrec_sb_printf(c, "%s_ENGINE_WHY ", v->up);
+    const size_t why_at = pcrec_sb_stamp_open(c, v->up, "ENGINE_WHY", 0);
     pcrec_emit_c_string_literal(c, job->fit.why ? job->fit.why : "--engine=vm",
                                 strlen(job->fit.why ? job->fit.why : "--engine=vm"));
-    pcrec_sb_puts(c, "\n");
+    pcrec_sb_stamp_close(c, v->up, "ENGINE_WHY", why_at);
     /* [M4.6f] THE PREFILTER STAMP: D46's observability half for
      * select_engine.c's fit.prefilter, in the SAME PLACEMENT as
      * RX_ENGINE/RX_ENGINE_WHY immediately above and for the same reason -- a
@@ -12579,7 +12578,8 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
          * NO SECOND DERIVATION HERE. Both halves come off `EngineFit`, written
          * once at `src/core/compile.c`'s gate; this site formats and does not
          * decide. `prefilter_lang_why >= PFLW_FORCED` iff
-         * `prefilter_collapsed` (internal.h), which is the cross-check
+         * `prefilter_collapsed` on an attempt whose machines were built
+         * (internal.h), which is the cross-check
          * tests/codegen/run_prefilter_collapse.sh §2 asserts on the artifact
          * rather than on the predicate. */
         switch (job->fit.prefilter_lang_why) {

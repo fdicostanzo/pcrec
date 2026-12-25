@@ -103,9 +103,13 @@ termination boundary at `startpos`, assertions_design.md §3.8.3.1) — define
     D(q, a) = { d : (ACCEPT, d) is in q's closure under context a }.
 
 The walk reads D(q, a) where it reads today's accept cell. **The tie fact** is
-"some reachable q and some a have |D(q, a)| ≥ 2". It is a property of the BUILT
-tagged machine, computed while building it (one OR over the accept cells), never
-a separate walk. Measured on the 43: every tie occurs under every atom including
+"some reachable q and some a have |D(q, a)| ≥ 2", where REACHABLE means by a
+run: from the start at the subject's end, on real bytes (K261). It is a property
+of the BUILT tagged machine, computed when it is built (`PcrecDfaFacts.ties`, a
+third row of the walk that answers `dist_accepts` and `accepts_nowhere`), never
+an OR over the whole state table: the table also holds the interior starts' END
+views, closed for "a word byte stands at `n`", and `\w$|x\s\b$|\s$` ties only
+there. Measured on the 43: every tie occurs under every atom including
 the absent one (class-dependent ties: 0); the S2 witness `(?:\Bx\n|x)$` is
 class-dependent (a tie under the word atom only) and must be in the witness file
 (§R.6), since the population has none.

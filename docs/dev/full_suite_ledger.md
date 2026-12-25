@@ -625,3 +625,8 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-25 merge lane/k262 (sha at the merge) minor — K262: a needed-byte test dropped behind a scan that does not prove the bytes is kept, behind the scan; give-ups become answers; one accepted loss, `^(?!([a-z]+)+#)a(?=(@))` where the scan accepts and the attempt fails at once (556 to 6,351 instructions on 64 KB); no corpus artifact moved, no abi event (D207); R-3; S5464, S5465, S5466, S5469.
 
 2026-12-25 e70a75292 alloc=green lint=green log=build/alloclint/20261225_e70a75292
+- 2026-12-25 merge lane/rangemem a24a70d8b minor — K260 narrowed: equal wide classes are lowered once (memory before a refusal); no emitted byte, answer or refusal text moves; S5450-S5452, S5467; r369.
+- 2026-12-25 merge lane/backfloor 8c161802a minor — U-F (D208 add. 10): a DFA search's backward pass stops where the handoff started the forward scan; 166 byte and 224 utf8 corpus patterns move, no answer, no abi event; S5453-S5457; r371.
+- 2026-12-25 merge lane/k261 5b409a781 minor — K261: end-pinned patterns refused with an internal error compile; no other artifact moves, no abi event; S5458-S5460, S5468; r372.
+- 2026-12-25 merge lane/capu4d2 64656103f none — [ENG-TDFA] U4d-ii groundwork: no emitted byte moved; S5471; r373.
+- 2026-12-25 merge lanes corpwalk 54e2ef2b0 and shownpat 6c25996a2 none — tests only (captures check reads through the shared corpus walk, S5470; tests/shown); r374.

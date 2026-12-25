@@ -17,7 +17,7 @@ recorded transcript.
 - **memfn_arm.py** — [RUNAXES] the `--memfn=` ARM's reach (below, "The `--memfn=` arm").
 - **dump_diff.awk** — the comparator: two `RXTDUMP` files keyed by `<.rxt file>:<line>` (unique — one case per source line), classifying every case CCFAIL (generated C failed to compile, a named red) / AGREE / REFUSED / ...
 - **startset_arm.py** — the product arm's mover count (above).
-- **xaxis_manifest.tsv** — [FLAG-DEMOTE] hand-written arm manifest: the 20 demoted axes, their `x<n>` index, batch and landed state (`docs/design/flag_demote_map.md` 6.2 / rev 2.1 G9).
+- **xaxis_manifest.tsv** — [FLAG-DEMOTE] hand-written arm manifest: the internal axes (20 demoted, 2 added as levers), their `x<n>` index, batch and landed state (`docs/design/flag_demote_map.md` 6.2 / rev 2.1 G9).
 
 ## The classification rule (manager's ruling, 2026-08-26, from the first
 full-corpus sweep's own findings)

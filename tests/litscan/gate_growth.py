@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""tests/litscan/gate_growth.py -- [K192] A RE-ASKED GATE READS THE SUBJECT ONCE.
+"""tests/litscan/gate_growth.py -- [K192] A RE-ASKED GATE READS THE SUBJECT ONCE,
+and the reverse pass stops where the forward scan started (tuning.md 2.62).
 
     gate_growth.py PCREC [ROOT]                  the declared cells (memfn-reach)
     gate_growth.py PCREC [ROOT] --fuzz N SEED    opt-in: N generated patterns
@@ -18,7 +19,13 @@ every subject byte the artifact loads or hands to memchr/memcmp, over
            has passed its last hit, ends the search there. A kept hit never
            asked again scans the text to its end, with no answer moved.
 
-Each cell must also REACH the mechanism: its artifact holds a kept gate
+  back     one match at the end of a long text: the bytes read BACKWARDS are at
+           most the match and a few more, the same at n and 4n; with the
+           pass's floor denied (--harness=no-rev-floor) they are the text, or
+           the cell is not looking. No answer moves with that floor, so only
+           a count sees it.
+
+A `linear` or `stop` cell must also REACH the mechanism: its artifact holds a kept gate
 (`size_t gate_<byte>_position`) or, for a control, holds none. CELL_FLOOR is a
 literal, so a cell deleted from the table is a red.
 
@@ -43,10 +50,11 @@ CFLAGS = ["-O0", "-fno-pie", "-no-pie", "-fsanitize=kernel-address", "--param",
           "-fno-builtin-memcmp", "-fno-builtin-memmem", "-w", "-fcf-protection=none"]
 CC = os.environ.get("CC", "gcc")
 N = 4096
-CELL_FLOOR = 17
+CELL_FLOOR = 24
+BACK_SLACK = 8        # the context byte below the floor, a lookbehind's bytes, the pre-check's own compare
 STOP_PER_BYTE = 1.5
 
-# (kind, kept gates, pattern, encoding, extra flags, unit, suffix or for `stop` the prefix)
+# (kind, kept gates, pattern, encoding, extra flags, unit, suffix or for `stop` the prefix; `back` reads no gate count)
 P9 = ["--memfn=no-fd-pres-pick"]
 CELLS = [
     ("linear", 1, r"(?<=ab)ab[a-z]*q", "byte", [], b"abab ", b"q"),
@@ -71,6 +79,14 @@ CELLS = [
     ("stop", 1, r"(?i:cat)[a-z]*7", "byte", [], b"cat ", b"7 "),
     # three gates; the byte that runs out (x) is not the first one asked
     ("stop", 3, r"x.{0,3}ab.{0,3}q[0-9]*7", "byte", P9, b"ab q 7 ", b"x "),
+    ("back", 0, r"(?i)error: (.*)", "byte", ["--no-captures"], b"d ab c. ", b"error: disk"),
+    ("back", 0, r"\bkey=[a-z]+[^#]*d\b", "byte", ["--no-captures"], b"d ab c. ", b"key=ad"),
+    ("back", 0, r"\bkey=[a-z]+[^#]*d\b", "utf8", ["--no-captures"], b"d ab c. ", b"key=ad"),
+    ("back", 0, r"(?<=key=)[a-z]+[^#]*d\b", "byte", [], b"d ab c. ", b"key=ad"),   # K < 0
+    ("back", 0, r"[a-z]{0,3}foo[^#]*;", "byte", [], b"d ab c. ", b"abfoo;"),        # K > 0, re-entered
+    # the character walk has its own two loop breaks: a one-byte and a longer character read back
+    ("back", 0, r"(*UCP)\bfoo[^#]*;", "utf8", [], b"d ab c. ", b"foo;"),
+    ("back", 0, r"(*UCP)\bfoo[^#]*;", "utf8", [], "é aé. ".encode(), b"foo;"),
 ]
 
 
@@ -99,6 +115,28 @@ def loads(d, prefix, unit, n, suffix):
     return int(out[0]), int(out[3])
 
 
+def back(d, unit, suffix, n):
+    """(matches, bytes read backwards) of the find-all over unit*k . suffix."""
+    out = subprocess.run([d + "/loads", "", unit.hex(), str(n // len(unit)), suffix.hex()],
+                         capture_output=True, text=True, timeout=120, check=True).stdout.split()
+    return int(out[2]), int(out[4])
+
+
+def back_cell(pcrec, root, d, pat, enc, flags, unit, suffix):
+    """The floor's cell: (ok, why) from the compiler and from its harness twin with the floor denied."""
+    harness = os.environ.get("PCREC_HARNESS") or os.path.join(os.path.dirname(pcrec), "pcrec-harness")
+    got = []
+    for b, x in ((pcrec, []), (harness, ["--harness=no-rev-floor"])):
+        if build(b, root, d, pat, enc, flags + x) is None:
+            return False, "does not compile " + " ".join(x)
+        counter(root, d)
+        got += [back(d, unit, suffix, N), back(d, unit, suffix, 4 * N)]
+    m, b = zip(*got)
+    cap = len(suffix) + BACK_SLACK
+    return (m == (1, 1, 1, 1) and b[0] <= cap and b[1] <= cap and b[2] > N * 0.5 and b[3] > 4 * N * 0.5,
+            "%d / %d bytes read back at n, 4n (at most %d); without the floor %d / %d; matches %s" % (*b[:2], cap, *b[2:], m))
+
+
 def linear(d, unit, suffix):
     t = [loads(d, b"", unit, N * m, suffix)[1] for m in (1, 2, 4)]
     return t[1] <= 2.2 * t[0] and t[2] <= 4.4 * t[0], "loads %d / %d / %d at n, 2n, 4n" % tuple(t)
@@ -109,6 +147,9 @@ def cell(a):
     name = "%s %s (%s%s)" % (kind, pat, enc, " " + " ".join(flags) if flags else "")
     with tempfile.TemporaryDirectory(prefix="gategrow.") as d:
         try:
+            if kind == "back":
+                ok, why = back_cell(pcrec, root, d, pat, enc, flags, unit, edge)
+                return ok, "%s: %s" % (name, why)
             c = build(pcrec, root, d, pat, enc, flags)
             if c is None:
                 return False, name + ": does not compile"

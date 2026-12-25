@@ -1,0 +1,222 @@
+# tests/utf8/wide_share.rxt -- K260 (lane rangemem): the encoding lowering
+# gives classes with EQUAL sets one byte tree. These patterns write wide
+# classes more than once, equal and different (as many ranges, other members),
+# through every spelling that makes a set: a literal, a negation, `(?i)`,
+# `(*UCP)`, a property; and at the places that read the tree: a repeat, a
+# capture, both lookaround directions, an alternation. A class that got
+# another set's tree answers wrongly here (sabotage S5451).
+#
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 at PCRE2_UTF (tests/lib/
+# p2gen.py over p2probe); python's `re` reads these as Latin-1 and is no oracle.
+
+# Two literals of one range each.
+# pcre2-only
+pattern \x{e9}\x{df}
+encoding utf8
+m "\xc3\xa9\xc3\x9f" 0 4
+n "\xc3\xa9\xc3\xa9"
+n "\xc3\x9f\xc3\x9f"
+n "\xc3\x9f\xc3\xa9"
+
+# Two literals of one range each.
+# pcre2-only
+pattern \x{e9}\x{df}
+encoding utf8
+engine vm
+m "\xc3\xa9\xc3\x9f" 0 4
+n "\xc3\xa9\xc3\xa9"
+n "\xc3\x9f\xc3\x9f"
+n "\xc3\x9f\xc3\xa9"
+
+# Equal, different, equal.
+# pcre2-only
+pattern [éà][ñö][éà]
+encoding utf8
+m "\xc3\xa9\xc3\xb1\xc3\xa0" 0 6
+n "\xc3\xa9\xc3\xb1\xc3\xb6"
+n "\xc3\xb1\xc3\xa9\xc3\xa0"
+m "\xc3\xa0\xc3\xb6\xc3\xa9" 0 6
+
+# Equal, different, equal.
+# pcre2-only
+pattern [éà][ñö][éà]
+encoding utf8
+engine vm
+m "\xc3\xa9\xc3\xb1\xc3\xa0" 0 6
+n "\xc3\xa9\xc3\xb1\xc3\xb6"
+n "\xc3\xb1\xc3\xa9\xc3\xa0"
+m "\xc3\xa0\xc3\xb6\xc3\xa9" 0 6
+
+# A set and its complement.
+# pcre2-only
+pattern [é][^é][é]
+encoding utf8
+m "\xc3\xa9\xc3\xa0\xc3\xa9" 0 6
+n "\xc3\xa9\xc3\xa9\xc3\xa9"
+m "\xc3\xa9a\xc3\xa9" 0 5
+
+# A set and its complement.
+# pcre2-only
+pattern [é][^é][é]
+encoding utf8
+engine vm
+m "\xc3\xa9\xc3\xa0\xc3\xa9" 0 6
+n "\xc3\xa9\xc3\xa9\xc3\xa9"
+m "\xc3\xa9a\xc3\xa9" 0 5
+
+# Two properties and one again.
+# pcre2-only
+pattern \p{Lu}\p{Ll}\p{Lu}
+features unicode-props
+encoding utf8
+m "\xc3\x89\xc3\xa9\xc3\x80" 0 6
+n "\xc3\xa9\xc3\x89\xc3\xa0"
+n "\xc3\x89\xc3\x89\xc3\x89"
+
+# Two properties and one again.
+# pcre2-only
+pattern \p{Lu}\p{Ll}\p{Lu}
+features unicode-props
+encoding utf8
+engine vm
+m "\xc3\x89\xc3\xa9\xc3\x80" 0 6
+n "\xc3\xa9\xc3\x89\xc3\xa0"
+n "\xc3\x89\xc3\x89\xc3\x89"
+
+# A property and its complement.
+# pcre2-only
+pattern \p{L}\P{L}\p{L}
+features unicode-props
+encoding utf8
+m "\xc3\xa91\xc3\xa9" 0 5
+n "\xc3\xa9\xc3\xa9\xc3\xa9"
+n "1\xc3\xa91"
+m "\xc3\xa9\xe2\x82\xac\xc3\xa9" 0 7
+
+# A property and its complement.
+# pcre2-only
+pattern \p{L}\P{L}\p{L}
+features unicode-props
+encoding utf8
+engine vm
+m "\xc3\xa91\xc3\xa9" 0 5
+n "\xc3\xa9\xc3\xa9\xc3\xa9"
+n "1\xc3\xa91"
+m "\xc3\xa9\xe2\x82\xac\xc3\xa9" 0 7
+
+# A caseless letter beside the same letter in one case.
+# pcre2-only
+pattern (?i:é)é(?i:é)
+features modifiers
+encoding utf8
+m "\xc3\x89\xc3\xa9\xc3\x89" 0 6
+n "\xc3\x89\xc3\x89\xc3\x89"
+m "\xc3\xa9\xc3\xa9\xc3\xa9" 0 6
+
+# A caseless letter beside the same letter in one case.
+# pcre2-only
+pattern (?i:é)é(?i:é)
+features modifiers
+encoding utf8
+engine vm
+m "\xc3\x89\xc3\xa9\xc3\x89" 0 6
+n "\xc3\x89\xc3\x89\xc3\x89"
+m "\xc3\xa9\xc3\xa9\xc3\xa9" 0 6
+
+# (*UCP) word and digit sets.
+# pcre2-only
+pattern (*UCP)\w\d\w\D
+features classes,ucp
+encoding utf8
+m "\xc3\xa91\xc3\xa9-" 0 6
+n "\xc3\xa9\xc3\xa9\xc3\xa9-"
+m "\xc3\xa9\xd9\xa3\xc3\xa9-" 0 7
+n "\xc3\xa91\xc3\xa91"
+
+# (*UCP) word and digit sets.
+# pcre2-only
+pattern (*UCP)\w\d\w\D
+features classes,ucp
+encoding utf8
+engine vm
+m "\xc3\xa91\xc3\xa9-" 0 6
+n "\xc3\xa9\xc3\xa9\xc3\xa9-"
+m "\xc3\xa9\xd9\xa3\xc3\xa9-" 0 7
+n "\xc3\xa91\xc3\xa91"
+
+# The same set in a repeat, a capture and bare.
+# pcre2-only
+pattern [α-ω]+([α-ω])x[α-ω]
+encoding utf8
+m "\xce\xb1\xce\xb2\xce\xb3x\xce\xb4" 0 9
+g 1 4 6
+n "\xce\xb1x\xce\xb2"
+n "\xce\xb1\xce\xb2x\xce\x91"
+
+# The same set in a repeat, a capture and bare.
+# pcre2-only
+pattern [α-ω]+([α-ω])x[α-ω]
+encoding utf8
+engine vm
+m "\xce\xb1\xce\xb2\xce\xb3x\xce\xb4" 0 9
+g 1 4 6
+n "\xce\xb1x\xce\xb2"
+n "\xce\xb1\xce\xb2x\xce\x91"
+
+# A lookbehind and the consumed class of one set.
+# pcre2-only
+pattern (?<=[éà])[éà](?=[éà])
+features lookaround
+encoding utf8
+m "\xc3\xa9\xc3\xa0\xc3\xa9" 2 4
+n "x\xc3\xa0\xc3\xa9"
+n "\xc3\xa9\xc3\xa0x"
+
+# A lookbehind and the consumed class of one set.
+# pcre2-only
+pattern (?<=[éà])[éà](?=[éà])
+features lookaround
+encoding utf8
+engine vm
+m "\xc3\xa9\xc3\xa0\xc3\xa9" 2 4
+n "x\xc3\xa0\xc3\xa9"
+n "\xc3\xa9\xc3\xa0x"
+
+# A lookbehind of another set.
+# pcre2-only
+pattern (?<=[ñö])[éà](?![éà])
+features lookaround
+encoding utf8
+m "\xc3\xb1\xc3\xa0" 2 4
+n "\xc3\xa9\xc3\xa0"
+n "\xc3\xb1\xc3\xa0\xc3\xa9"
+
+# A lookbehind of another set.
+# pcre2-only
+pattern (?<=[ñö])[éà](?![éà])
+features lookaround
+encoding utf8
+engine vm
+m "\xc3\xb1\xc3\xa0" 2 4
+n "\xc3\xa9\xc3\xa0"
+n "\xc3\xb1\xc3\xa0\xc3\xa9"
+
+# Branches that begin with equal and different sets.
+# pcre2-only
+pattern (?:[éà]1|[ñö]2|[éà]3)
+encoding utf8
+m "\xc3\xa03" 0 3
+m "\xc3\xb12" 0 3
+n "\xc3\xa92"
+n "\xc3\xb61"
+
+# Branches that begin with equal and different sets.
+# pcre2-only
+pattern (?:[éà]1|[ñö]2|[éà]3)
+encoding utf8
+engine vm
+m "\xc3\xa03" 0 3
+m "\xc3\xb12" 0 3
+n "\xc3\xa92"
+n "\xc3\xb61"
+

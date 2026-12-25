@@ -54,6 +54,10 @@ W = [                                    # row, pattern, flags, tokens
     # the round-up decides (a start inside a character reads its tail as no word character, accepts
     # there, and the search ends on a match that is none: the next word is lost)
     ('locate:char-step', r'\bfoo\b', '--ucp', WORD),
+    # its reverse pass stops at that start and still reads the character that holds the caller's one as
+    # stray bytes (K245): with the caller's start overwritten, `foo` behind the tail of an e-acute is lost
+    ('locate:char-step', r'\bfoo', '--ucp', WORD),
+    ('locate:char-step', r'\Bfoo[a-z]+?', '--ucp', WORD),
     ('locate:char-step', r'\b\w{2}foo', '--ucp', WIDE),
     # two letters of 4 bytes in front of `foo` use all of K: a start that stops short of K bytes back
     # is seen only there. It does not replace the row above, which alone sees the dropped round-up

@@ -1,5 +1,5 @@
 # Testing: what runs where
-verified: 769ea77ac435954d40ee142dffca520ce8fe5795 2026-12-25
+verified: 6107fc01410632a7ae3a52af6c4c9bc1cac2ca9f 2026-12-25
 
 **The full suite runs in the CLOUD. Never ask the owner for a box window for it** (his reminders: 2026-12-14 "Why not
 run in cloud?", 2026-12-25). One command: `scripts/cloudrun --suite --owner main --ref main`. When D177's triggers fire
@@ -28,7 +28,7 @@ progress, so read CI first, push second.
 
 **Fallback only**: the whole battery on the box, `scripts/fullsuite_job.sh`, 12 to 13 hours.
 
-**Known now (2026-12-25)**: tests/codegen/run_landmark_walk.sh section 3 judges wall time and went red once on a busy CI
-machine; it is to count steps. S668 and S689 are the kit's known reds (K229).
+**Known now (2026-12-25)**: tests/codegen/run_landmark_walk.sh section 3 counts the blocks a search enters, not
+time, so a busy machine cannot turn it red. S668 and S689 are the kit's known reds (K229).
 
 Depth: docs/testing.md; box rules and templates docs/dev/lanes/RUNS.md; the skill `pcrec-test`; planted bugs D69.

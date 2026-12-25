@@ -13,9 +13,9 @@
 #      BYTE-IDENTICAL to its default artifact (the deny is masked out of
 #      `rx_info.flags` and moves nothing else);
 #   §3 THE REACH GUARD, as a cost: a subject of landmarks every one of which
-#      starts an anchored run to the subject's end; the search time grows
-#      linearly from n to 4n landmarks, and (the control) quadratically once
-#      the guard is cut out of the artifact's text.
+#      starts an anchored run to the subject's end; the steps a search takes
+#      (a count, never a time) grow linearly from n to 4n landmarks, and (the
+#      control) quadratically once the guard is cut out of the artifact's text.
 #   §4 the measurement card (tests/landwalk/card_lwalk.sh) builds and runs
 #      in its smoke form (never a timing).
 #
@@ -123,11 +123,12 @@ EOF
 [ "$ndecl" -ge 17 ] && ok "[floor] $ndecl declining witnesses (floor 17)" || bad "[floor] $ndecl declining witnesses, floor 17"
 
 # ---- §3 the reach guard as a cost ------------------------------------------
-# Judged by GROWTH, never by seconds (a faster machine passed the old 2 s
-# bound with the guard gone): the time of one search over n and over 4n
-# landmarks, best of 5, each sample repeating the search for 20 ms. The
-# guarded walk is linear (about x4), the unguarded one quadratic (about x16);
-# the line between them is x8. THE CONTROL builds the same artifact with the
+# Judged by the growth of a COUNT, which no busy or fast machine can move: the
+# basic blocks of the emitted C that one search over n and over 4n landmarks
+# enters (gcc -fsanitize-coverage=trace-pc). The bytes `memchr` reads are not in
+# it: each landmark's search stops at the next one, and the test for the needed
+# byte runs once a call. The guarded walk is linear (x4), the unguarded one quadratic
+# (x16); the line between them is x8. THE CONTROL builds the same artifact with the
 # guard disarmed in its text and must be over the line: if it is not, the
 # witness no longer reaches the guard and this cell certifies nothing. The cut
 # is the one place that moves the guard's bound, which every form of the guard
@@ -140,32 +141,29 @@ guard='lmwalk_reach = scan_position;'
 cat > "$WORKDIR/reach.c" <<'DRIVER'
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include LWART
-static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
-int main(int argc, char **argv) {
+static volatile unsigned long blocks;   /* volatile: gcc takes its own callback to touch nothing */
+__attribute__((no_sanitize_coverage)) void __sanitizer_cov_trace_pc(void) { blocks = blocks + 1; }
+__attribute__((no_sanitize_coverage)) int main(int argc, char **argv) {
     size_t n = argc > 1 ? strtoul(argv[1], 0, 10) : 0;
     unsigned char *s = malloc(2 * n + 1);
     if (!s) return 2;
     for (size_t i = 0; i < n; i++) { s[2 * i] = 'a'; s[2 * i + 1] = '@'; }
     s[2 * n] = ' ';
     ptrdiff_t caps[1][2];
-    double best = 0;
-    for (int k = 0; k < 5; k++) {
-        double t0 = now(), t;
-        long calls = 0;
-        do { if (rx_search(s, 2 * n + 1, 0, caps) != 0) return 3; calls++; } while ((t = now() - t0) < 0.02);
-        if (!k || t / calls < best) best = t / calls;
-    }
-    printf("%.0f\n", best * 1e9);
+    blocks = 0;
+    if (rx_search(s, 2 * n + 1, 0, caps) != 0) return 3;
+    printf("%lu\n", blocks);
     return 0;
 }
 DRIVER
-reach_growth() {   # $1 = artifact .c, $2 = label -> "t1 t2" in ns per search at n and 4n
-    "$TIMEOUT_BIN" 120 "$CC" -O2 -DLWART="\"$1\"" -o "$WORKDIR/reach_$2" "$WORKDIR/reach.c" 2>"$WORKDIR/reach_$2.log" || return 1
+reach_growth() {   # $1 = artifact .c, $2 = label -> "b1 b2", the blocks of one search at n and 4n
+    "$TIMEOUT_BIN" 120 "$CC" -O1 -fsanitize-coverage=trace-pc -DLWART="\"$1\"" -o "$WORKDIR/reach_$2" "$WORKDIR/reach.c" 2>"$WORKDIR/reach_$2.log" || return 1
     local a b
     a="$("$TIMEOUT_BIN" 30 "$WORKDIR/reach_$2" 2000)" || return 1
     b="$("$TIMEOUT_BIN" 30 "$WORKDIR/reach_$2" 8000)" || return 1
+    # fewer blocks than landmarks is a build without the instrumentation, never a fast search
+    [ "$a" -ge 2000 ] && [ "$b" -ge 8000 ] || { echo "only $a and $b blocks counted" > "$WORKDIR/reach_$2.log"; return 1; }
     echo "$a $b"
 }
 while IFS='|' read -r form pat; do
@@ -175,8 +173,8 @@ if "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx -o "$WORKDIR/g.c" --pattern "
     else bad "[reach $form] '$pat' writes the guard in the $have form: this cell no longer holds its own"; fi
     if g="$(reach_growth "$WORKDIR/g.c" guarded)"; then
         read -r t1 t2 <<< "$g"
-        if [ "$t2" -lt $((8 * t1)) ]; then ok "[reach $form] 2,000 -> 8,000 landmarks, no match: $t1 -> $t2 ns (under x8: linear)"
-        else bad "[reach $form] 2,000 -> 8,000 landmarks: $t1 -> $t2 ns (x8 or more): the reach guard does not hold the walk linear"; fi
+        if [ "$t2" -lt $((8 * t1)) ]; then ok "[reach $form] 2,000 -> 8,000 landmarks, no match: $t1 -> $t2 blocks (under x8: linear)"
+        else bad "[reach $form] 2,000 -> 8,000 landmarks: $t1 -> $t2 blocks (x8 or more): the reach guard does not hold the walk linear"; fi
     else
         bad "[reach $form] the witness did not build, or did not answer no match: $(head -3 "$WORKDIR/reach_guarded.log" 2>/dev/null)"
     fi
@@ -187,8 +185,8 @@ if "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx -o "$WORKDIR/g.c" --pattern "
         sed 's/lmwalk_reach = scan_position;/(void)scan_position;/' "$WORKDIR/g.c" > "$WORKDIR/u.c"
         if u="$(reach_growth "$WORKDIR/u.c" unguarded)"; then
             read -r u1 u2 <<< "$u"
-            if [ "$u2" -ge $((8 * u1)) ]; then ok "[reach $form] control, reached: with the guard cut out $u1 -> $u2 ns (x8 or more)"
-            else bad "[reach $form] control: with the guard cut out $u1 -> $u2 ns (under x8): the witness no longer reaches the guard"; fi
+            if [ "$u2" -ge $((8 * u1)) ]; then ok "[reach $form] control, reached: with the guard cut out $u1 -> $u2 blocks (x8 or more)"
+            else bad "[reach $form] control: with the guard cut out $u1 -> $u2 blocks (under x8): the witness no longer reaches the guard"; fi
         else
             bad "[reach $form] control: the cut artifact did not build or run"
         fi

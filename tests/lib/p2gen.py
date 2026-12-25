@@ -12,10 +12,11 @@ SPEC defines HEAD (the file's leading comment) and BLOCKS, a list of
 dict(c=comment, p=pattern, f=features, fl=flags, e=encoding, eng=engine,
 bg=steps for `budget steps=`,
 po=1 for `# pcre2-only`, s=[subjects] or 'perr', mg=[subjects]). A subject is
-a str/bytes, or (startpos, subject). An `mg` subject's count is libpcre2's
+a str/bytes, or (startpos, subject). limit=1 raises libpcre2's match limit
+(a subject it otherwise gives up on). An `mg` subject's count is libpcre2's
 global iteration, asked of the probe one search at a time from each match's
 end (after an empty match, first the non-empty match there, then the next
-position; refused under utf8, where that step is not one byte). A `perr` block asserts libpcre2 refuses it too
+position; refused under utf8, where that step is not one byte). A `perr` block (optional `off`: the refusal offset) asserts libpcre2 refuses it too
 (`ok=1`: libpcre2 accepts it, for pcrec's documented capability refusals).
 
 The probe is built on demand into build/p2gen/ (gitignored) with plain `gcc`
@@ -74,7 +75,7 @@ def main():
     for b in spec['BLOCKS']:
         enc = b.get('e')
         fl = b.get('fl', '')
-        opts = ('u' if enc == 'utf8' else '') + ('i' if 'i' in fl else '')
+        opts = ('u' if enc == 'utf8' else '') + ('i' if 'i' in fl else '') + ('L' if b.get('limit') else '')
         pb = b['p'].encode()
         if b['c']:
             out.append('\n'.join('# ' + l if l else '#' for l in b['c'].split('\n')))
@@ -106,7 +107,7 @@ def main():
                            capture_output=True, text=True).stdout.split('\n')
         if subs == 'perr':
             assert r[0].startswith('OK' if b.get('ok') else 'ERR'), (b['p'], r[0])
-            out.append('perr')
+            out.append('perr %d' % b['off'] if 'off' in b else 'perr')
             out.append('')
             continue
         assert r[0].startswith('OK'), (b['p'], r[0])

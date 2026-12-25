@@ -69,6 +69,9 @@ static void part_splice(StrBuf *c, const char *text, const PcrecPartFacts *f)
                  .scaf_guarded = f->scaf_guarded, .scaf_size = f->scaf_size,
                  .layout_bytes = f->layout_bytes };
     pcrec_sb_splice(c, &t);
+    /* and its decision rows, whose stamps the text carries */
+    for (const PcrecDecision *d = f->decs; d; d = d->next)
+        pcrec_dec_note(c->cx, d->stamp, d->value);
 }
 
 /* ---- the combinator ------------------------------------------------------- */

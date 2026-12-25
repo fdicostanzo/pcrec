@@ -40,11 +40,10 @@ typedef struct Ast *(*PcrecComposeFn)(Ctx *cx, struct Ast *root);
 /* [PATFACTS] `--emit-facts`' HOOK (design §11): called by the driver once, on
  * the FINAL attempt's success path, after the artifact and its stamps are
  * complete and the record's unasked facts have been forced — with that
- * attempt's `Ctx` and its finished `.c` text. The listing lives in
+ * attempt's `Ctx`, whose records it reads. The listing lives in
  * `src/dump/`, above the driver, so the driver names no dump symbol: the
  * composer hook's shape one line up. NULL on every other entry. */
-typedef void (*PcrecFactsHook)(Ctx *cx, const char *artifact, size_t len,
-                               void *ud);
+typedef void (*PcrecFactsHook)(Ctx *cx, void *ud);
 
 /* ---- [EMIT-ENTRIES] the artifact's entry table (src/gen/entries.c) -------
  *
@@ -1362,6 +1361,41 @@ void pcrec_sb_stampwf(StrBuf *c, const char *upper, const char *name, int namew,
  * another, which is the point of it not being 11 separate `\"%s\"` formats. */
 void pcrec_sb_stamp_str(StrBuf *c, const char *upper, const char *name,
                   const char *value);
+/* The same line in two halves, for a value the caller streams into `c`
+ * itself: `open` writes up to the value and returns where it begins, `close`
+ * ends the line and records it. The stamp filter does not see such a value. */
+size_t pcrec_sb_stamp_open(StrBuf *c, const char *upper, const char *name, int namew);
+void   pcrec_sb_stamp_close(StrBuf *c, const char *upper, const char *name, size_t at);
+
+/* ---- THE DECISION RECORD (docs/dev/guide/architecture.md register row 7a)
+ *
+ * Every stamp the primitives above write into a buffer whose `.cx` is a
+ * compile is also a row of that compile's `Job.decs`, in the order the
+ * finished artifact carries them: `--emit-facts`' `decisions` section lists
+ * the rows and reads no emitted text. Names and values hold the prefix
+ * placeholder, as the text does until its last step.
+ *
+ * Three groups of stamps are written late, over a mark in the text (the
+ * part-layout pair, the memfn kit's lines, the knowledge stamps). The mark's
+ * writer calls `pcrec_dec_mark`, and its render writes the stamps between
+ * `pcrec_dec_at_mark` and `pcrec_dec_at_end`, so their rows land at the
+ * mark's place too. */
+typedef struct PcrecDecision {
+    const char           *stamp;   /* the macro's whole name; NULL: a mark */
+    const char           *value;   /* its replacement text as written */
+    struct PcrecDecision *next;
+} PcrecDecision;
+typedef enum {
+    PCREC_DEC_LAYOUT = 0,   /* `pcrec_part_stamp_mark` */
+    PCREC_DEC_MEMFN,        /* `pcrec_emit_memfn_mark` */
+    PCREC_DEC_KNOWLEDGE,    /* `pcrec_emit_ks_mark`, the DEFINE mark */
+    PCREC_DEC_NMARKS
+} PcrecDecMark;
+/* Adds a row at the cursor (the strings live as long as the compile). */
+void pcrec_dec_note(Ctx *cx, const char *stamp, const char *value);
+void pcrec_dec_mark(Ctx *cx, PcrecDecMark m);
+void pcrec_dec_at_mark(Ctx *cx, PcrecDecMark m);
+void pcrec_dec_at_end(Ctx *cx);
 
 /* ---- AST ---- */
 
@@ -3723,6 +3757,12 @@ typedef struct {
      * rewrites `tr`; read through `pcrec_dfa_accepts_nowhere`. False = no
      * proof, so a zeroed record claims nothing. */
     bool accepts_nowhere;
+    /* D164 B3 THE TIE FACT (endmark.md §R.1.2): on a tagged REVERSE machine,
+     * some RUN-reachable view accepts at two mark distances (the same walk
+     * again: K261). Derived at the build, before any pass rewrites `tr`;
+     * minimization keeps it (it merges only states of equal accept output).
+     * False elsewhere. */
+    bool ties;
     /* [CHECKERS] U2e-2 r175 ANSWERS-2: on a `resolves` machine, the
      * population `dist_accepts` is a fact about, per state: 1 where a
      * REVERSE run reads that state as a view (`pcrec_dfa_edge_views`).
@@ -3994,8 +4034,9 @@ typedef struct {
      *                 emitted-size cap, and the collapsed prefilter is what
      *                 makes it shippable. Frank's ruling B in one value.
      *
-     * `prefilter_lang_why >= PFLW_FORCED` iff `prefilter_collapsed`, and it is
-     * STRUCTURAL rather than agreed: `src/core/compile.c`'s ladder branches on
+     * `prefilter_lang_why >= PFLW_FORCED` iff `prefilter_collapsed` on an
+     * attempt whose machines were built (a refused exact build leaves the
+     * reason written and the other not), and it is STRUCTURAL rather than agreed: `src/core/compile.c`'s ladder branches on
      * the decision it just made, not on a re-walk of the conjuncts.
      *
      * THERE IS NO `denied` VALUE, and its absence is a measurement rather than
@@ -4697,13 +4738,10 @@ typedef struct {
      * seam as well as for the engine. */
     unsigned enc_mask;
     StrBuf csb, hsb;
-    /* [INLINE-C] the number of lines the code segment block (emit_code.c),
-     * LAST in `csb`, takes, counted once it is written: what `--emit-facts`
-     * stops reading before, so a segment's own `#define`s are never shown as
-     * pcrec's decisions (review 2026-10-27-r1-ic2 F4). A line count from the
-     * end, because the renders that run after the block rewrite bytes before
-     * it and inside it but add no line to it. 0 with no block. */
-    size_t code_block_lines;
+    /* The attempt's decision stamps as rows, in the artifact's order
+     * (`PcrecDecision`): the first row, the row the next one goes in after
+     * (NULL: at the head), and the late groups' places. */
+    PcrecDecision *decs, *dec_at, *dec_mark[PCREC_DEC_NMARKS];
     /* [M4.5b] the VM emitter's scratch buffer for the matcher's BODY. It is
      * Job-owned rather than a local in pcrec_emit_vm for one reason: the body
      * must be produced BEFORE the text that precedes it (the class pool, the
@@ -5386,6 +5424,7 @@ struct Ctx {
     bool                 size_stopped, size_stopped_nodes, size_rung_past_nodes;
     bool                 size_ask_nodes;
     SizeRefusal          size_ref;          /* K207: what the final diagnostic says */
+    struct PcrecWideMade *wide_made;   /* the lowering's byte trees (lower_enc.c, K260) */
 #ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_driver) */
     bool                 size_floor_asked, size_floor_handoff;
     unsigned long long   size_floor_max, size_floor_total_max;
@@ -8137,6 +8176,9 @@ void pcrec_postresolve(Ctx *cx, Ast *root);
  * carries the derivation and the call site restates which constraints it
  * satisfies. Returns the (possibly new) root, which `compile.c` PUBLISHES. */
 Ast *pcrec_lower_enc(Ctx *cx, Ast *root);
+/* K260: an internal error where a byte tree that equal wide classes share was
+ * written to after the lowering built it. Asked at the end of an attempt. */
+void pcrec_lower_shared_check(Ctx *cx);
 /* [M5.0 stage 2] Decode ONE pattern character at byte offset `at`, per the
  * compile's encoding; `*len` gets its byte length (>= 1). Under `byte` this
  * is the byte itself; under `utf8` a full decode that `pcrec_ctx_fail`s on
@@ -11192,6 +11234,9 @@ struct PcrecPartFacts {
                                `walk_part` writes it before the part compiles,
                                the part's compile_driver stores into it) */
     const char *memfn_forms;/* its `MEMFN_FORMS` value (heap, in `*hold`) */
+    void **dec_hold;        /* in: a second hold, for the rows below */
+    const PcrecDecision *decs;/* its decision rows, for the shell's record
+                               (heap, one block in `*dec_hold`) */
     unsigned find_consulted;/* the queries any of its attempts consulted
                                (a bit per `PCREC_FQ_*` row), for the shell's
                                knowledge stamp (window_contract.md §3.7.3a) */
@@ -11533,10 +11578,11 @@ typedef struct PcrecLmwalk {
     const char   *cf_tok;
     bool          cf_has_set;
     uint8_t       cf_set[256];
-    /* the memo key: the machines the decision read */
-    bool          key_ok;
+    /* the memo key: the machines the decision read, and whether the DFA
+     * finishes the search */
+    bool          key_ok, key_fin;
     const void   *key_st, *key_ast, *key_fst;
-    int           key_n, key_fin, key_fn;
+    int           key_n, key_fn;
 } PcrecLmwalk;
 /* The decision, walked on first ask (src/gen/lmwalk.c). Reads `Job.lm_root`. */
 const PcrecLmwalk *pcrec_lmwalk(Ctx *cx);
