@@ -3281,7 +3281,7 @@ static PCREC_OWN_FRAME void vm_cost_look(Vm *v, const Ast *a, Cost *c)
      * pays that again at every iteration. The cut drops its frames, never its
      * trail. A call back into the cycle from here re-reads bytes, and nothing
      * bounds how often. */
-    if (c->unbounded && (c->hf.per > 0 || c->ht.per > 0)) v->hold_reads_len = true;
+    if (c->hf.per > 0 || c->ht.per > 0) v->hold_reads_len = true;
     Hold *const h[] = { &c->hf, &c->ht };
     const long long most[] = { c->frames, c->trail };
     for (int i = 0; i < 2; i++) {

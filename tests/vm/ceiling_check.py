@@ -128,8 +128,11 @@ FIXED = [  # (pattern, --backtrack-frames, None for the default, or a list of op
     ('(?:' + z(8) + '[ab]){7}+(?:[ab]' + z(1) + ')*z', ['--backtrack-frames=43', '--harness=no-length-prune']),
     ('(?>(?:' + z(8) + '[ab]){12})(?:[ab]' + z(1) + ')*z', ['--backtrack-frames=60', '--harness=no-length-prune']),
 ]
-AT_LEAST = {  # stamps that may not fall: a loop whose body never consumes has no price per byte (r350 F3)
+AT_LEAST = {  # stamps that may not fall
+    # a loop whose body never consumes has no price per byte (r350 F3)
     ('(?=(a)|b(?=(a)|b(?=(a)|b)*)*)*[ab]*c', 200): 13,
+    # a lookahead over a bounded loop is priced for the subject's length, found by halving (r358 F6)
+    ('(?=(?:(a)|b){0,45}c)(?:(a)|b)*c', 100): 30,
 }
 
 
