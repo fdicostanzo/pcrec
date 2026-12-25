@@ -998,3 +998,17 @@ tests/backrefs/shared_names.rxt:98	--features backrefs,modifiers,named-groups	28
 tests/litscan/presence_deny.rxt:1125	--features all --encoding=byte --engine=vm	283f3c3d617b32307d29627b32307d
 tests/litscan/presence_deny.rxt:1500	--features all --encoding=byte --engine=vm	617b32307d283f3d626262626262626262626262626262626262626229
 tests/litscan/presence_deny.rxt:839	--features all --encoding=byte --engine=vm	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
+# pinregen (2026-12-25): +12 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+# pinregen (2026-12-25): +12 rows (corpus, census_s1.py NO_BENCH=1), -12 gone (12 re-keyed same options and hex, 0 lost)
+tests/utf8/wide_share.rxt:118	--features modifiers --encoding=utf8 --engine=vm	283f693ac3a929c3a9283f693ac3a929
+tests/utf8/wide_share.rxt:138	--features classes,ucp --encoding=utf8 --engine=vm	282a554350295c775c645c775c44
+tests/utf8/wide_share.rxt:158	--encoding=utf8 --engine=vm	5bceb12dcf895d2b285bceb12dcf895d29785bceb12dcf895d
+tests/utf8/wide_share.rxt:177	--features lookaround --encoding=utf8 --engine=vm	283f3c3d5bc3a9c3a05d295bc3a9c3a05d283f3d5bc3a9c3a05d29
+tests/utf8/wide_share.rxt:196	--features lookaround --encoding=utf8 --engine=vm	283f3c3d5bc3b1c3b65d295bc3a9c3a05d283f215bc3a9c3a05d29
+tests/utf8/wide_share.rxt:215	--encoding=utf8 --engine=vm	283f3a5bc3a9c3a05d317c5bc3b1c3b65d327c5bc3a9c3a05d3329
+tests/utf8/wide_share.rxt:23	--encoding=utf8 --engine=vm	5c787b65397d5c787b64667d
+tests/utf8/wide_share.rxt:42	--encoding=utf8 --engine=vm	5bc3a9c3a05d5bc3b1c3b65d5bc3a9c3a05d
+tests/utf8/wide_share.rxt:60	--encoding=utf8 --engine=vm	5bc3a95d5b5ec3a95d5bc3a95d
+tests/utf8/wide_share.rxt:78	--features unicode-props --encoding=utf8 --engine=vm	5c707b4c757d5c707b4c6c7d5c707b4c757d
+tests/utf8/wide_share.rxt:88	--features unicode-props --encoding=utf8	5c707b4c7d5c507b4c7d5c707b4c7d
+tests/utf8/wide_share.rxt:98	--features unicode-props --encoding=utf8 --engine=vm	5c707b4c7d5c507b4c7d5c707b4c7d

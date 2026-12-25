@@ -318,6 +318,8 @@ typedef struct {
     long long lb_bytes;
     /* l2fix R-3: `ReqWalkParams.handoff`, read by `rb_top_rg` only */
     bool handoff;
+    /* K260: a wide class's byte alternation -> its value (`rb_wide_val`) */
+    PcrecKeyMap wide;
 } RbWalk;
 
 /* How many members the position set `p` has. */
@@ -1622,6 +1624,33 @@ static void rb_row_into(RbWalk *w, RbVal *acc, const Ast *a, RbVal *t)
     rb_gap_into(w, acc, a, PCREC_W_UNBOUNDED);
 }
 
+/* `t[0]` := the value of the alternation `a`; `t[1]` holds the next branch. */
+static void rb_alt_fold(RbWalk *w, const Ast *a, RbVal *t)
+{
+    bool first = true;
+    PCREC_SPINE_EACH(b, a, A_ALT) {
+        rb_walk(w, b, &t[first ? 0 : 1]);
+        if (!first) rb_alt_into(w, &t[0], &t[1]);
+        first = false;
+    }
+}
+
+/* The value of `alt`, the byte alternation of a wide class: folded the first
+ * time this walk meets it, since equal classes share one (lower_enc.c). It
+ * depends on nothing outside `alt` but `w->ahead` (whether the head is
+ * built), which is the key's low bit. `t` is `rb_alt_fold`'s. */
+static const RbVal *rb_wide_val(RbWalk *w, const Ast *alt, RbVal *t)
+{
+    void **c = pcrec_keymap_at(&w->cx->arena, &w->wide,
+                               (uintptr_t)alt | (w->ahead != 0));
+    if (!*c) {
+        RbVal *v = *c = pcrec_arena_alloc(&w->cx->arena, sizeof *v);
+        rb_alt_fold(w, alt, t);   /* holds no wide class: `wide` stands still */
+        *v = t[0];
+    }
+    return *c;
+}
+
 /* The bytes and the runs EVERY match of `a` must contain, into `*acc`; `t` is
  * this level's two child slots.
  *
@@ -1649,28 +1678,28 @@ static void rb_walk_at(RbWalk *w, const Ast *a, RbVal *acc, RbVal *t)
             rb_cat_into(w, acc, &t[0]);
             a = a->l;
             continue;
-        case A_CAP:
-        case A_BOOL: case A_ATOMIC:
         /* [CLS-TREE] S3: TRANSPARENT to its byte child, which is exactly
          * what sat in this slot before the kind existed, so the walk
-         * continues as it did then. */
+         * continues as it did then; an alternation there is folded once per
+         * walk, however many classes share it. */
         case A_WCLASS:
+            if (a->l->k == A_ALT) {
+                rb_cat_into(w, acc, rb_wide_val(w, a->l, t));
+                return;
+            }
+            a = a->l;
+            continue;
+        case A_CAP:
+        case A_BOOL: case A_ATOMIC:
             /* Transparent: a group matches what its body matches, and an
              * atomic cut removes MATCHES rather than bytes, so every string
              * the group matches is one the body matches. */
             a = a->l;
             continue;
-        case A_ALT: {
-            /* `t[0]` the branches so far, `t[1]` the next one. */
-            bool first = true;
-            PCREC_SPINE_EACH(b, a, A_ALT) {
-                rb_walk(w, b, &t[first ? 0 : 1]);
-                if (!first) rb_alt_into(w, &t[0], &t[1]);
-                first = false;
-            }
+        case A_ALT:
+            rb_alt_fold(w, a, t);
             rb_cat_into(w, acc, &t[0]);
             return;
-        }
         case A_REP:
             /* T2's rows (`rb_rep_rows`), first match on the body's value,
              * each building the repeat's value into `t[1]`, which then

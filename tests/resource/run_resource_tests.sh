@@ -1858,6 +1858,39 @@ if unit_build "$WORKDIR/strstr_work" "$SCRIPT_DIR/strstr_work.c" 2> "$WORKDIR/st
 else
     bad "[K158] strstr_work.c does not build: $(head -c 300 "$WORKDIR/strstr.build")"
 fi
+# K260: the heap of a wide class written N times, in bytes (heap_peak.c). Equal
+# classes share one lowered tree, and the necessary-run walk folds it once.
+# MEASURED, bytes a copy between N = 500 and 1000: 56 KB and 40 KB; 240 and
+# 244 KB with the tree folded per copy (S5452), 1,027 and 1,374 KB with a
+# tree per copy (S5450). The ceiling is twice what stands today.
+# Its own memory cap: a tree per copy needs about 1 GB at 1,000 copies, past
+# K7_MEM, and a killed run would give no byte count to judge.
+HEAP_MEM=2g
+heap_case() {   # $1 label, $2 pattern at 500 copies, $3 at 1000
+    local r p1 o1 p2 o2 got=()
+    for r in "$2" "$3"; do
+        printf '%s' "$r" > "$WORKDIR/heap.pat"
+        "$ROOT_DIR/scripts/watchdog" -l heap -s "$K7_SECS" -c "$K7_CPU" -m "$HEAP_MEM" -L "$WORKDIR/watchdog.log" -- "$WORKDIR/heap_peak" "$WORKDIR/heap.pat" > "$WORKDIR/heap.log" 2>/dev/null || :
+        got+=("$(sed -n 's/^HEAP rc=0 peak=\([0-9]*\) out=\([0-9]*\)$/\1 \2/p' "$WORKDIR/heap.log")")
+    done
+    read -r p1 o1 <<< "${got[0]}"
+    read -r p2 o2 <<< "${got[1]}"
+    if [ -z "$o1" ] || [ -z "$o2" ]; then
+        bad "[K260] '$1': no count at 500 or 1000 copies (got '${got[0]}', '${got[1]}'): $(head -c 120 "$WORKDIR/heap.log")"
+    elif [ $((2 * (o2 - o1))) -lt "$o1" ] || [ "$p2" -le "$p1" ]; then
+        bad "[K260] '$1': $p1 -> $p2 bytes of heap for $o1 -> $o2 of C text: the second 500 copies cost nothing, so this counts nothing"
+    elif [ $((p2 - p1)) -gt $((500 * 120000)) ]; then
+        bad "[K260] '$1': $p1 -> $p2 bytes of heap from 500 to 1000 copies, $(((p2 - p1) / 500)) a copy (over 120000): each copy builds or keeps its own"
+    else
+        ok "[K260] '$1': $p1 -> $p2 bytes of heap from 500 to 1000 copies, $(((p2 - p1) / 500)) a copy"
+    fi
+}
+if unit_build "$WORKDIR/heap_peak" "$SCRIPT_DIR/heap_peak.c" -Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free 2> "$WORKDIR/heap.build"; then
+    heap_case '[\p{L}] N times' "$(walkwork_rep '[\p{L}]' 500)" "$(walkwork_rep '[\p{L}]' 1000)"
+    heap_case '(*UCP) \w N times' "(*UCP)$(walkwork_rep '\w' 500)" "(*UCP)$(walkwork_rep '\w' 1000)"
+else
+    bad "[K260] heap_peak.c does not build: $(head -c 300 "$WORKDIR/heap.build")"
+fi
 walkwork_case varsel 'N variables' 500 "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(500)), end="")')" "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(1000)), end="")')" 3
 WALK_ARGS="$K223_BIG --allow-code=c"
 walkwork_case macros 'N named groups and a code block' 500 "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(500)) + "(?C`c: return RX_PASS;`)", end="")')" "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(1000)) + "(?C`c: return RX_PASS;`)", end="")')" 3

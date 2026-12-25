@@ -30,6 +30,9 @@
 # RE-ANCHORED 2026-11-06 (lane altfix, review r5 altcode SLOT-2/SLOT-4): the
 # box alternation is built by the shared `pcrec_spine_build`; the plant is
 # unchanged.
+# RE-ANCHORED 2026-12-25 (lane rangemem, K260): the finished tree is recorded
+# for the pattern's other classes of that set before it is returned; the
+# plant stands before the record, so every sharer gets the loosened tree.
 SAB_ID="S-U8-mrl-bound-loosened-utf8"
 SAB_FILE="src/opt/lower_enc.c"
 SAB_SUITES="codegen encoding"
@@ -40,7 +43,7 @@ SAB_REACH_EXPECT='RX_PRUNE_CLAMP_SPAN(scan_position, 1, 2)'
 SAB_REACH_POP='tests/codegen/run_encoding_checks.sh|RX_PRUNE_CLAMP_SPAN|1'
 SAB_COUNT=1
 SAB_BEFORE='        Ast *res = pcrec_spine_build(lc->cx, A_ALT, bl.br, bl.n);
-        return wclass_of(lc, a, res);'
+        made_add(lc, key, a, res);'
 SAB_AFTER='        Ast *res = pcrec_spine_build(lc->cx, A_ALT, bl.br, bl.n);
         {   /* SABOTAGE S-U8: a matches-nothing branch — language
              * identical, minw of the alternation loosened to 1 */
@@ -51,4 +54,4 @@ SAB_AFTER='        Ast *res = pcrec_spine_build(lc->cx, A_ALT, bl.br, bl.n);
             pcrec_cpset_publish(&ds, dead);
             alt->l = res; alt->r = dead; res = alt;
         }
-        return wclass_of(lc, a, res);'
+        made_add(lc, key, a, res);'

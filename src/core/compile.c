@@ -4730,6 +4730,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         /* [ARENA-SCOPES] L2: no scope open on a successful attempt, checked
          * before the first take so a refusal strands no taken string */
         pcrec_scope_check_closed(&cx.arena);
+        pcrec_lower_shared_check(&cx);
         /* [CHECKERS] U2c-2 and the frame stack balanced: every frame armed
          * above the attempt's was popped (an internal error otherwise) */
         pcrec_frame_pop(&cx, &top);
