@@ -21,7 +21,7 @@ SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "[a-z]+@x" | grep -F "#d
 SAB_REACH_EXPECT='#define RX_DFA_SCAN "landmark-walk"'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if ((r->needs[rt].cells & CN(CAND_SLOT_RECOVER)) || cand_finish_of(cx) == CAND_ROUTE_VM)
+SAB_BEFORE='    if ((r->needs[rt].cells & CN(CAND_SLOT_RECOVER)) || cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM)
         return r;'
 SAB_AFTER='    if (1)   /* SABOTAGE S1820 */
         return r;'

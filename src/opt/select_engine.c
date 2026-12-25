@@ -62,16 +62,42 @@
 
 #include "core/internal.h"
 
+/* One row's whole answer, returned by its `forces`: which engines can still
+ * compile the pattern (an ENGM_* mask), the construct that decided it and its
+ * pattern offset (read only where the mask excludes an engine), and `value`,
+ * the row's own verdict, which only a row with a `rec` column states (the
+ * `captures` row's CAPV_*; 0 is UNWRITTEN there, never an answer). */
+typedef struct {
+    unsigned      mask;
+    const char   *why;
+    size_t        pos;
+    unsigned char value;
+} RowAnswer;
+
+/* The answer of a row that constrains nothing. */
+#define ROW_NO_CONSTRAINT ((RowAnswer){ .mask = ENGM_DFA | ENGM_VM })
+
+/* WHO KEEPS A ROW's ANSWER beyond the AND of the masks (register row 54,
+ * docs/dev/guide/architecture.md part 3): the `rec` column. The analysis
+ * loop stores a recorded row's answer under its own value here, so a reader
+ * takes it from the record and never re-asks the row's predicate, except
+ * `sr_captures` (same answer today; U4c hands it the record). Each slot is
+ * written by exactly ONE row, and the loop refuses any other count. */
+typedef enum {
+    REC_NONE,       /* read through its mask and its why alone */
+    REC_CAPTURES,   /* `.value`: `EngineFit.caps_verdict` and its readers */
+    REC_ISLAND,     /* `.mask`, `.why`, `.pos`: `island_refuse`, `Ctx.island_route` */
+    REC_N
+} RowRec;
+
 /* One row of §5.2's analysis table: a named rule that answers which engines
  * can still compile a given pattern, plus the flag the `--engine=dfa`
  * refusal needs to word itself. [TOUR-5] removed the `discharge` rewrite
  * hook (see the file header). */
 typedef struct {
     const char *name;
-    /* Does this construct force an engine, and where? Returns an ENGM_* mask
-     * of the engines that can still compile the pattern. */
-    unsigned  (*forces)(Ctx *cx, const Ast *a, size_t *why_pos,
-                        const char **why);
+    /* Does this construct force an engine, and where? */
+    RowAnswer (*forces)(Ctx *cx, const Ast *a);
     /* [M6.4.2 / D67 contract note 1] IS THIS ROW NODE-DERIVED?
      *
      * Two kinds of forcing remain after SR-8 and the `--engine=dfa` override
@@ -93,6 +119,8 @@ typedef struct {
      * row true here may leave `why` unwritten (`attempt-look` names none).
      * Only a node-derived row is ever true. */
     bool        why_from_walk;
+    /* who keeps this row's answer (`RowRec`) */
+    RowRec      rec;
 } EngineAnalysis;
 
 /* ---- the one registered analysis: captures ---- */
@@ -103,18 +131,15 @@ typedef struct {
  * cx->want_caps was true at parse time (parse.c's capturing-`(` hook) — but
  * asking the question the design's way keeps the trigger honest if a future
  * construct produces capture slots without an A_CAP node. */
-/* [ENG-TDFA] RF-2 THE ROW RECORDS ITS OWN VERDICT: each exit below writes
- * `cx->caps_verdict` (NONE / DEAD / LIVE), the out-record the analysis loop
- * takes, as it takes `IslandVerdict` from `forces_island`. A new exit (U4's
- * live fixed-offset groups, fixcap_design.md §4.2 site 1) writes its own
- * value here; nothing beside the row re-derives one (r231 F1). */
-static unsigned forces_captures(Ctx *cx, const Ast *a, size_t *why_pos,
-                                const char **why)
+/* [ENG-TDFA] RF-2 THE ROW STATES ITS OWN VERDICT: each exit below returns
+ * its `value` (NONE / DEAD / LIVE), which the analysis loop keeps
+ * (`REC_CAPTURES`). A new exit (U4's live fixed-offset groups,
+ * fixcap_design.md §4.2 site 1) states its own value here; nothing beside
+ * the row re-derives one (r231 F1). */
+static RowAnswer forces_captures(Ctx *cx, const Ast *a)
 {
-    if (!cx->want_caps || cx->ncap == 0) {
-        cx->caps_verdict = CAPV_NONE;
-        return ENGM_DFA | ENGM_VM;
-    }
+    if (!cx->want_caps || cx->ncap == 0)
+        return (RowAnswer){ .mask = ENGM_DFA | ENGM_VM, .value = CAPV_NONE };
     /* [DD-14 wave G] THE DEAD-CAPTURE ELISION, and it is the one place this
      * row looks at the TREE — through the E1 kind mask's live-capture bit
      * ([PATFACTS] step 3.2), so `a` itself goes unread.
@@ -145,14 +170,10 @@ static unsigned forces_captures(Ctx *cx, const Ast *a, size_t *why_pos,
      * case for a fact that is not about `recursion`. The identity gate names
      * the affected call-free patterns rather than filtering them. */
     (void)a;
-    if (!(pcrec_fact_kinds(cx) & PF_KIND_LIVE_CAPTURE)) {
-        cx->caps_verdict = CAPV_DEAD;
-        return ENGM_DFA | ENGM_VM;
-    }
-    cx->caps_verdict = CAPV_LIVE;
-    *why_pos = cx->first_cap_pos;
-    *why = "capture group";
-    return ENGM_VM;
+    if (!(pcrec_fact_kinds(cx) & PF_KIND_LIVE_CAPTURE))
+        return (RowAnswer){ .mask = ENGM_DFA | ENGM_VM, .value = CAPV_DEAD };
+    return (RowAnswer){ .mask = ENGM_VM, .why = "capture group",
+                        .pos = cx->first_cap_pos, .value = CAPV_LIVE };
 }
 
 /* ---- SR-8: THE GENERIC ENGINE-CAPABILITY CONSULTATION ([M6.4.2], D67) ----
@@ -331,20 +352,20 @@ static void earliest_dfa_excluding(Ctx *cx, const Ast *a, bool attempt_form,
 
 /* Engine mask contributed by the first VM-only registry row reached in the
  * tree (earliest_dfa_excluding): ENGM_DFA|ENGM_VM (no constraint) if none, else
- * ENGM_VM with `*why`/`*why_pos` set to the row's own `syntax` text (or
+ * ENGM_VM with `why`/`pos` set to the row's own `syntax` text (or
  * "possessive quantifier" for an RK_QUANTSUFFIX row, whose `syntax` is an
  * EXAMPLE atom rather than the construct itself) -- the generic mechanism that
  * reproduces [M6.2] wave E's hand-written \K diagnostic byte for byte. */
 static const char *node_why_text(Ctx *cx, const Ast *n, size_t *why_pos);
 
-static unsigned forces_registry(Ctx *cx, const Ast *a, size_t *why_pos,
-                                const char **why)
+static RowAnswer forces_registry(Ctx *cx, const Ast *a)
 {
     const Ast *n = NULL;
     earliest_dfa_excluding(cx, a, false, &n);
-    if (!n) return ENGM_DFA | ENGM_VM;
-    *why = node_why_text(cx, n, why_pos);
-    return engine_answer(cx, n);
+    if (!n) return ROW_NO_CONSTRAINT;
+    RowAnswer r = { .mask = engine_answer(cx, n) };
+    r.why = node_why_text(cx, n, &r.pos);
+    return r;
 }
 
 /* The WHY a VM-bound node gives: its registry row's own `syntax` (or
@@ -412,14 +433,11 @@ static const char *node_why_text(Ctx *cx, const Ast *n, size_t *why_pos)
  * compile_driver's one-shot retry has set cx->dfa_disabled -- the general
  * "feed the result back through the one FAIL setjmp" mechanism, not a special case
  * (see the comment above). */
-static unsigned forces_dfa_overflow(Ctx *cx, const Ast *a, size_t *why_pos,
-                                    const char **why)
+static RowAnswer forces_dfa_overflow(Ctx *cx, const Ast *a)
 {
     (void)a;
-    if (!cx->dfa_disabled) return ENGM_DFA | ENGM_VM;
-    *why_pos = 0;
-    *why = cx->dfa_overflow_why;
-    return ENGM_VM;
+    if (!cx->dfa_disabled) return ROW_NO_CONSTRAINT;
+    return (RowAnswer){ .mask = ENGM_VM, .why = cx->dfa_overflow_why };
 }
 
 /* [UCP] U3 (D134 item 1, ucp_design.md §0.1 T4 row 1): a pattern whose
@@ -477,16 +495,14 @@ static const IslandExcl island_excls[] = {
     { ISLAND_WHY,         NULL,            ENGM_DFA },   /* fallback: at the island node */
 };
 
-static unsigned forces_island(Ctx *cx, const Ast *a, size_t *why_pos,
-                              const char **why)
+static RowAnswer forces_island(Ctx *cx, const Ast *a)
 {
     const Ast *n = pcrec_island_needed(cx, a);
-    if (!n) return ENGM_DFA | ENGM_VM;
+    if (!n) return ROW_NO_CONSTRAINT;
     const Ast *x = NULL;
     const IslandExcl *e = PCREC_FIRST_ROW(island_excls, r, (x = r->node(cx, a)) != NULL);
-    *why_pos = (x ? x : n)->reg_at;   /* x is set exactly when an exclusion answered */
-    *why = e->why;
-    return e->mask;
+    return (RowAnswer){ .mask = e->mask, .why = e->why,
+                        .pos = (x ? x : n)->reg_at };   /* x is set exactly when an exclusion answered */
 }
 
 /* ORDER MATTERS ONLY FOR THE DIAGNOSTIC, and it is captures-first on purpose.
@@ -541,12 +557,11 @@ static bool bot_outside_looks(const Ast *a)
 /* `attempt-look`'s verdict: a BOT-family node outside the lookaround
  * bodies beside a product LOOKBEHIND (the record's `first_lb`) answers the
  * VM. */
-static unsigned forces_attempt_look(Ctx *cx, const Ast *a, size_t *why_pos,
-                                    const char **why)
+static RowAnswer forces_attempt_look(Ctx *cx, const Ast *a)
 {
-    (void)why_pos; (void)why;   /* its `why_from_walk` column: the walk names the node */
-    if (!bot_outside_looks(a)) return ENGM_DFA | ENGM_VM;
-    return pcrec_look_product_first_lb(cx) ? ENGM_VM : ENGM_DFA | ENGM_VM;
+    if (!bot_outside_looks(a) || !pcrec_look_product_first_lb(cx))
+        return ROW_NO_CONSTRAINT;
+    return (RowAnswer){ .mask = ENGM_VM };   /* `why_from_walk`: the walk names the node */
 }
 
 /* [CHECKERS] U3 step 3 THE DECLINED LOOKAROUND DFA's WHY: on the retry
@@ -554,40 +569,36 @@ static unsigned forces_attempt_look(Ctx *cx, const Ast *a, size_t *why_pos,
  * is the arrival's own render, at offset 0, as `dfa_overflow`'s. The retry
  * is the compile with the product row denied, where the lookaround is
  * VM-only (`attempt-look`), so excluding the DFA here moves no engine. */
-static unsigned forces_look_declined(Ctx *cx, const Ast *a, size_t *why_pos,
-                                     const char **why)
+static RowAnswer forces_look_declined(Ctx *cx, const Ast *a)
 {
     (void)a;
-    if (!cx->look_decline_why[0]) return ENGM_DFA | ENGM_VM;
-    *why_pos = 0;
-    *why = cx->look_decline_why;
-    return ENGM_VM;
+    if (!cx->look_decline_why[0]) return ROW_NO_CONSTRAINT;
+    return (RowAnswer){ .mask = ENGM_VM, .why = cx->look_decline_why };
 }
 
 /* [CHECKERS] U7b THE SPAN ROW: only the DFA carries a filter beside a
  * thread's state, so a program with an `&` excludes the VM. Its `why` is
  * never read: `span_refuse` words every conflict. */
-static unsigned forces_span(Ctx *cx, const Ast *a, size_t *why_pos,
-                            const char **why)
+static RowAnswer forces_span(Ctx *cx, const Ast *a)
 {
-    (void)a; (void)why_pos; (void)why;
-    return cx->span ? ENGM_DFA : ENGM_DFA | ENGM_VM;
+    (void)a;
+    return cx->span ? (RowAnswer){ .mask = ENGM_DFA } : ROW_NO_CONSTRAINT;
 }
 
 static const EngineAnalysis analyses[] = {
     /* [CHECKERS] U3 step 3 FIRST: a declined lookaround DFA's WHY outranks
      * every reason the retry's own compile would give (`captures` included);
      * not node-derived, so `--engine=dfa`'s refusal keeps the node's text. */
-    { "look-declined", forces_look_declined, false, false },
-    { "captures", forces_captures, false, false },
+    { "look-declined", forces_look_declined, false, false, REC_NONE },
+    { "captures", forces_captures, false, false, REC_CAPTURES },
     /* [CHECKERS] U2e-2 R2 after `captures` (r135 FIXCHECK-3: a capture-
      * bearing pattern's WHY stays "capture group", and `--engine=dfa` takes
      * the node branch, never the captures advice); node-derived. */
-    { "attempt-look", forces_attempt_look, true, true },
+    { "attempt-look", forces_attempt_look, true, true, REC_NONE },
     /* [M6.4.2] ONE row where `\K`'s was, and every future VM_ONLY module's
      * forcing falls out of its registry rows with no per-module analysis —
      * backrefs' twelve ([M6.5]) are the next customer and need no line here. */
-    { "registry", forces_registry, true, true },
+    { "registry", forces_registry, true, true, REC_NONE },
     /* [SEL-1] LAST, deliberately: it is the least fundamental of the three
      * reasons a pattern can be VM-only, and first-wins order already does the
      * right thing when it co-occurs with one of the rows above. A pattern
@@ -605,21 +616,16 @@ static const EngineAnalysis analyses[] = {
      * text in place instead of splicing this row's build-outcome sentence
      * into the "%s requires the VM engine" template, which reads oddly for
      * a fact that is not a constructs's name. */
-    { "dfa_overflow", forces_dfa_overflow, false, false },
+    { "dfa_overflow", forces_dfa_overflow, false, false, REC_NONE },
     /* [UCP] U3 the one row that EXCLUDES THE VM. Its `why` is read only by
-     * the two refusals below that name a VM-excluding row, never the walk. */
-    { "island", forces_island, true, false },
-    { "span", forces_span, true, false },
+     * the two refusals below that name a VM-excluding row, never the walk,
+     * and never by a stamp: where it excludes the DFA as well,
+     * `island_refuse` refuses before any stamp is written. */
+    { "island", forces_island, true, false, REC_ISLAND },
+    { "span", forces_span, true, false, REC_NONE },
 };
 
 /* ---- the pass ---- */
-
-/* [UCP] U3 the `island` row's result: its mask, and its reason and offset. */
-typedef struct {
-    unsigned    mask;
-    const char *why;
-    size_t      pos;
-} IslandVerdict;
 
 static const char *why_text(Ctx *cx, const char *what, size_t pos);
 
@@ -628,7 +634,7 @@ static const char *why_text(Ctx *cx, const char *what, size_t pos);
  * engine), a VM-only need from another row (captures, a VM-only construct),
  * or `--engine=vm`. Each refusal names the reason and the way out, `(?aW)`
  * (the ASCII word set is byte-expressible); returns where the DFA can run. */
-static void island_refuse(Ctx *cx, const IslandVerdict *iv, unsigned mask,
+static void island_refuse(Ctx *cx, const RowAnswer *iv, unsigned mask,
                           unsigned char caps_verdict,
                           const char *why, size_t why_pos,
                           const char *node_why, size_t node_why_pos)
@@ -730,8 +736,10 @@ static const char *sr_vm_only(Ctx *cx, const Ast *root, SpanPlaceOf *at)
 }
 static const char *sr_captures(Ctx *cx, const Ast *root, SpanPlaceOf *at)
 {
-    const char *why = NULL;
-    return forces_captures(cx, root, &at->at, &why) & ENGM_DFA ? NULL : "captures";
+    const RowAnswer r = forces_captures(cx, root);
+    if (r.mask & ENGM_DFA) return NULL;
+    at->at = r.pos;
+    return "captures";
 }
 static const char *sr_option(Ctx *cx, const Ast *root, SpanPlaceOf *at)
 {
@@ -1738,38 +1746,36 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
      * deleted nothing can change the tree between rounds, so the loop that
      * used to wrap this provably ran exactly once. The file header has the
      * deletion's argument. */
-    /* [UCP] U3 the `island` row's own verdict, for `island_refuse` and the
-     * driver (`Ctx.island_route`). Read as the ROW's result, never by
-     * re-asking its predicate. Its `why` is not taken as the DFA-excluding
-     * one: that names a construct the VM reads, and every shipped stamp
-     * reads `why`. */
-    IslandVerdict iv = { ENGM_DFA | ENGM_VM, NULL, 0 };
+    /* THE RECORDED ANSWERS (the `rec` column): read as the ROW's result,
+     * never by re-asking its predicate (`sr_captures` excepted). `writes`
+     * counts each slot's writers; a slot not written exactly once is refused
+     * below, so no reader sees a default or a silent second answer. */
+    RowAnswer rec[REC_N] = { { 0 } };
+    unsigned writes[REC_N] = { 0 };
     bool why_nd = false, node_fired = false, node_walk = false;
-    /* [ENG-TDFA] RF-2 the `captures` row's out-record: UNWRITTEN until the
-     * row writes it, and refused below if it never does. */
-    cx->caps_verdict = CAPV_UNWRITTEN;
-    unsigned char caps_verdict = CAPV_UNWRITTEN;
     for (size_t i = 0; i < sizeof analyses / sizeof analyses[0]; i++) {
-        size_t p = 0;
-        const char *w = NULL;
-        unsigned m = analyses[i].forces(cx, root, &p, &w);
-        if (analyses[i].forces == forces_island) {
-            iv = (IslandVerdict){ m, w, p };
-            mask &= m;
-            continue;
+        const EngineAnalysis *row = &analyses[i];
+        const RowAnswer ans = row->forces(cx, root);
+        if (row->rec != REC_NONE) {
+            rec[row->rec] = ans;
+            writes[row->rec]++;
         }
-        if (analyses[i].forces == forces_captures)
-            caps_verdict = cx->caps_verdict;
-        const bool fired = !(m & ENGM_DFA);
-        const bool walked = analyses[i].why_from_walk;
+        const bool fired = !(ans.mask & ENGM_DFA);
         if (fired && !why && !why_nd) {
-            why = w; why_pos = p; why_nd = walked;
+            why = ans.why; why_pos = ans.pos; why_nd = row->why_from_walk;
         }
-        if (fired && analyses[i].node_derived && !node_fired) {
-            node_why = w; node_why_pos = p; node_fired = true; node_walk = walked;
+        if (fired && row->node_derived && !node_fired) {
+            node_why = ans.why; node_why_pos = ans.pos;
+            node_fired = true; node_walk = row->why_from_walk;
         }
-        mask &= m;
+        mask &= ans.mask;
     }
+    for (int k = REC_NONE + 1; k < REC_N; k++)
+        if (writes[k] != 1)
+            pcrec_ctx_fail(cx, 0, "internal error: recorded analysis answer "
+                           "%d was written %u times, not once", k, writes[k]);
+    const RowAnswer iv = rec[REC_ISLAND];
+    const unsigned char caps_verdict = rec[REC_CAPTURES].value;
     /* [CHECKERS] U2e-2 R2 THE ONE WHY WALK (checkers.md (e), r135 ruled):
      * when a NODE-derived row decided a WHY, its node is the earliest one
      * the DFA really excludes (`dfa_excludes_node`), whichever row fired
@@ -1789,6 +1795,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
         if (node_walk) { node_why = w; node_why_pos = p; }
     }
 
+    /* the slot was written; this is the row's exit that states no `value` */
     if (caps_verdict == CAPV_UNWRITTEN)
         pcrec_ctx_fail(cx, 0, "internal error: the captures row recorded "
                        "no verdict");

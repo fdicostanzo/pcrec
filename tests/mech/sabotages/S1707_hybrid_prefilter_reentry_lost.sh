@@ -16,5 +16,5 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    if (!s->forward) return false;
     u = req_use_read(cx, CAND_SLOT_NEXT);'
-SAB_AFTER='    if (!s->forward || cand_finish_of(cx) == CAND_ROUTE_VM) return false;   /* SABOTAGE S1707 */
+SAB_AFTER='    if (!s->forward || cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM) return false;   /* SABOTAGE S1707 */
     u = req_use_read(cx, CAND_SLOT_NEXT);'

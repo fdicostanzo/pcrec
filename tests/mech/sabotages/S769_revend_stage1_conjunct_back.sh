@@ -15,4 +15,4 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    return pcrec_fact_end_pin(s->cx) != PCREC_EPIN_NONE;               /* R1 */'
 SAB_AFTER='    return pcrec_fact_end_pin(s->cx) != PCREC_EPIN_NONE &&
-           cand_finish_of(s->cx) != CAND_ROUTE_VM;   /* SABOTAGE S769: stage 1 again */'
+           cand_finish_of(s->cx, CAND_ASK_BODY) != CAND_ROUTE_VM;   /* SABOTAGE S769: stage 1 again */'

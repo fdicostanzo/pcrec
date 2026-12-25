@@ -4034,8 +4034,8 @@ typedef struct {
      * record. */
     const struct PfAdmit *pf_admit;
     /* [ENG-TDFA] RF-2 the `captures` row's ONE recorded verdict: the row
-     * (`forces_captures`) writes it at each of its own exits into
-     * `Ctx.caps_verdict`, and `pcrec_select_engine` copies it here. Three
+     * (`forces_captures`) states it at each of its own exits, and
+     * `pcrec_select_engine` copies it here from the row's record. Three
      * readers and no re-derivation: the `--engine=dfa` override's captures
      * branch, `island_refuse`, and `--emit-ir`'s refusal text (K188). */
     unsigned char caps_verdict;
@@ -5266,11 +5266,6 @@ struct Ctx {
      * the driver (src/core/compile.c builds island NFAs on it, and offers
      * no [SEL-1] retry: the VM cannot read the set). */
     bool                 island_route;
-    /* [ENG-TDFA] RF-2 the `captures` row's OUT-RECORD (a CAPV_* value):
-     * `pcrec_select_engine` sets it CAPV_UNWRITTEN before its row loop and
-     * `forces_captures` writes it at each of its own exits; the loop takes it
-     * into `EngineFit.caps_verdict`. Nothing else reads it. */
-    unsigned char        caps_verdict;
     /* [CHECKERS] U3 step 1 PRODUCT-NODE-RECORD (checkers.md U3 step 1,
      * r193 F2 ruling 1; r170 ruling 3 (a)): THE ATTEMPT's PRODUCT RECORD,
      * written where the lowering row is recorded (src/parse/ctxnode.c

@@ -11,5 +11,5 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(?>a|ab)
 SAB_REACH_EXPECT='REACH-SUPERSET'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return cand_finish_of(cx) != CAND_ROUTE_VM || pcrec_vm_prefilter_window(cx);'
-SAB_AFTER='    return cand_finish_of(cx) != CAND_ROUTE_VM || cx->job->fit.prefilter;   /* SABOTAGE S742 */'
+SAB_BEFORE='    return cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM || pcrec_vm_prefilter_window(cx);'
+SAB_AFTER='    return cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM || cx->job->fit.prefilter;   /* SABOTAGE S742 */'
