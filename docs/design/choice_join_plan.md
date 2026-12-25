@@ -1,6 +1,6 @@
 # The join on data, in phases that each pay: plan
 STATUS: DRAFT, revision 2, 2026-12-25, lane joinplan2, after review r375 (F1 to F9 and F11 applied, F10 rejected there). Not re-checked. NO BUILD GO; nothing under `src/` was changed.
-TREE: sections 3, 4.4: c099031a8. Phase 1 and section 2: K262's branch at 4debcc6e8, not merged.
+TREE: section 3 and phase 4: c099031a8. Phase 1 and section 2: K262's branch at 4debcc6e8, not merged.
 REQUIREMENTS: D234 and addenda 1 and 2, D235, D186, D158, D203 (decisions.md); `choice_ties_arch.md` with its corrections N1 to N5; reviews r370 and r375; `dfa_engine/fixcap_design.md` section 4
 EVIDENCE: `docs/dev/lanes/joinplan_evidence/`; section 9 says what each file is
 
@@ -9,10 +9,10 @@ EVIDENCE: `docs/dev/lanes/joinplan_evidence/`; section 9 says what each file is
 **The answer in short**
 
 1. **Two phases to build, one that waits for a reason, one at the end.** Phase 1: what does the scan prove. Phase 3: every choice names its way back. Phase 4 waits until a tie is to be cut. Phase 6 deletes the hand-kept lists. The old phase 5 is inside phase 1; what was left of phase 2 goes with captures step 4.
-2. **@@FIRST@@**
+2. **Phase 3 goes first.** It waits for nothing, and the character DFA needs it. It is the only phase that concerns what a user can meet, a legal pattern refused; but I looked for such a hole today and found only the one the spec already states.
 3. **The choice is made slot by slot, in today's order, among what is possible.** The SHAPE of the choice costs little; the PRICES decide, and simple prices are worse than today's order (3.3).
 4. **What costs speed is today's fixed order.** On 33 of 489 patterns, another path that exists today is over 10 % cheaper. That is pricing work under D186, and no phase here does it.
-5. **A forgotten answer can stop the build on our real table.** Tried in a borrowed copy: 57 rows tied, eight kinds of forgetting, each stops a plain `make`; the compiler built from it writes the same C (section 2).
+5. **A forgotten answer can stop the build on our real table.** Tried in a borrowed copy: 57 rows tied, nine kinds of forgetting, each stops a plain `make`; the compiler built from it writes the same C (section 2).
 6. **The plan is not a bug cure.** Of 34 bugs of the month about a search, a choice or a refusal, it would have prevented 1, shown 7 and done nothing for 26.
 
 Numbers are RUN unless "by reading" stands beside them. Line counts of code to come are estimates by reading, unless a trial is named.
@@ -198,7 +198,7 @@ It keeps today's order, so nothing gets faster or slower. The 33 patterns are me
 
 | | phase | what it gives by itself | can a user feel it | waits for | new / deleted lines, about | sabotage rows that name its code |
 |---|---|---|---|---|---|---|
-| **3** | every choice names its way back, for each kind of refusal | closes the class of K177: a legal pattern refused because nobody wrote the retry | **yes, the only one**: @@FEEL@@ | nothing | 220 / 160, of which 85 are limit rows rewritten in place | 16 |
+| **3** | every choice names its way back, for each kind of refusal | closes the class of K177: a legal pattern refused because nobody wrote the retry | **only if a way back is missing.** None that is not already known was found today; it guards the next engine | nothing | 220 / 160, of which 85 are limit rows rewritten in place | 16 |
 | **1** | what does the scan prove, and what machine is it | one owner for K262's and K249's question; the tie of 2.3 on the real table; a question asked too early stops the compile; the forms of a machine for D235 | no. One listing tells the truth | K262 merged | 260 / 170, of which 132 / 103 were tried | 22, and 12 on fields of the rows |
 | **4** | pairs that cannot stand together | a listing of every path with the reason against each; the sweep that finds such clashes | no | **the day someone wants to cut a tie** | 250 / 30 | 13 |
 | **6** | the masks go, and the check that keeps new ties out | 34 hand-kept masks deleted | no | 1 and 3 | 240 / 60 | 28 |
@@ -208,7 +208,7 @@ Phases keep their old numbers. **2 is gone:** the value, its table and the wrong
 Sabotage rows were counted by function name; they are floors, and a phase re-aims those whose text it moves.
 For scale: the code of K262's fix, 142 added lines, was written and tried by its lane in 26 minutes. Suites and critic rounds come on top and are not estimated.
 
-**Which goes first: 3.** It waits for nothing, it is the only one a user can feel, and it touches other files than phase 1 (`compile.c` and `limits.def`; phase 1 is in `emit_dfa.c`, `emit_vm.c` and the facts). The case for 1 is that the character DFA (D235) is designed on it; but that design needs the lists of 2.2 settled, not built, and of the two phases it is 3 that keeps its patterns from being refused (2.4). If K262 is merged before 3 starts, the two can run side by side.
+**Which goes first: 3.** It waits for nothing, it guards the one thing a user would feel, and it touches other files than phase 1 (`compile.c` and `limits.def`; phase 1 is in `emit_dfa.c`, `emit_vm.c` and the facts). The case for 1 is that the character DFA (D235) is designed on it; but that design needs the lists of 2.2 settled, not built, and of the two phases it is 3 that keeps its patterns from being refused (2.4). If K262 is merged before 3 starts, the two can run side by side.
 
 ### Phase 3: every choice names its way back
 
@@ -226,7 +226,15 @@ Today only two places give a refusal its label (`dfa.c`, the build's limits; `si
 - **Deleted:** the half "is it not off already" of nine tests, the separate record of the last size drop, the fall-through label.
 - **Limit:** K244's root, the class forms, is open and is not this phase's. A dial position is not a thing on the list; `TUNE_RETURN` handles it today.
 - **If it finds a hole,** that is a bug with its own number and its own change.
-- @@HOLES@@
+- **Is there a hole today? None that is new** (`holes.py`). Every pattern refused by default for a limit was asked again in nine other ways (engine, unroll factor, prefilter, dial).
+
+  | patterns | refused for a limit | another choice compiles it |
+  |---|---|---|
+  | corpus and pcrec-bench, 6,760 | 7 | 0 |
+  | made up to be large, 143 | 7 | 2: `[ab]c?` in six and in eight nested `{7}` |
+
+  Both compile with `--unroll=1`. This is the part K207 left on purpose: at the default factor the first artifact has no limit on the length of the text, at a smaller one it has, and the compiler may not lower that by itself (limits.md §8a¶5; checked for the first of the two). The refusal names the factor that works. Such a cell reads "no way back, by §8a¶5".
+  So the value of the phase today is for whoever builds next, not for a user.
 - **Stop here and:** the retry list is complete by construction, and the next engine cannot be built without its ways back.
 
 ### Phase 1: what does the scan prove, and what machine is it

@@ -1,34 +1,31 @@
-# Lane joinplan: the join on data, in phases (2026-12-25, opus)
+# Lane joinplan, revision 2 (joinplan2): the join on data, in phases (2026-12-25, opus)
 
 ## Summary
 
-Plan: `docs/design/choice_join_plan.md`. Owner's page: `joinplan_owner.md`. Nothing under `src/` changed; no build go.
+Plan: `docs/design/choice_join_plan.md`, revision 2 after review r375. Owner's page: `joinplan_owner.md`. Nothing under `src/` changed; no build go.
 
-- Six phases, each lands alone. First: what does the scan prove, after K262 is merged. Second: who fills the groups.
-- Whole paths per pattern: median 6, 95 % 18, worst 34 (6,232 patterns).
-- Slot by slot loses over 10 % to the best whole path on 2 of 489 patterns; today's fixed order on 33.
-- No order of the slots reproduces today's choice: at best 203 patterns differ, because 18 rows say yes only when another row is struck.
-- The retry list fired on 51 patterns. It is already "a late no strikes one option"; about 60 lines of its tests could go.
-- Bugs K164 to K262: 34 judged, 3 prevented, 6 shown, 25 neither; the other 65 are not about a search, a choice or a refusal.
+- Four phases, in the order 3, 1, 4, 6. The old 5 is inside 1; the rest of 2 goes with captures unit U4d-iii; 4 waits until a tie is to be cut.
+- Prices sentence (F1) repeated: over 10 % behind the best, of 489: known costs 2, today's order 33, one average price per row 79.
+- The option list is settled (four lists), and the tie is tried on the real 57 rows: nine ways to forget, each stops a plain `make`; the compiler so built writes the same C on 6,232 of 6,232 patterns.
+- Readers of phase 1: twelve planted on 4debcc6e8. New witnesses for `dominated` and the end marks; two readers have none, with the reason.
+- Bugs: 1 prevented, 7 shown, 26 neither.
 
 ## Decisions
 
-- **Against main's leaning on one point:** the compiler does not compare whole paths. The note says when to reopen that. Prices between engines were not taken.
-- Nine data (1 to 7, 11, 12) are not worth a phase; 10 waits for a second engine that gives up. Phases 3 and 4 come from the measurements, not from the list of 15.
-- Leads for main, not filed: (a) `((?<=(?2)))(a(?=(?1)))` gives up without the VM's start table, and no condition says the table is needed. (b) The 33 cheaper paths (`steps.out`), instructions on generated texts only.
+- An answer the pattern decides goes in the facts record, not in a cell with "ask" and "once built": the record has that guard already.
+- "Form of the machine" is a list of its own, so D235's design has its place. Phase 3 matters to it most: today's rule that the character form never goes back would refuse patterns the byte form compiles.
+- K188 and K180 count as "neither": the first belongs to the captures work now, the second asked the wrong attempt.
+- **For main to weigh:** phase 3 mends nothing today. The search for a hole found only K207's stated remainder (limits.md 8a, paragraph 5). The page says so and offers "not now".
 
 ## Checks run
 
-- Path census, whole population; each path's row set and text hash. The probe with nothing struck equals main: 1,690 of 1,690.
-- 3,634 paths built and run: answers equal between paths, except the give-up in (a). Not compared with libpcre2.
-- Wrong questions planted on lane/k262 (47f5f30aa): K262's bug put back moves 0 artifacts; the two swaps move 42 and 508.
-- Empty cell: three plants, none compiles.
-- Clashes of phase 4 through pairs of 14 public flags, 60 patterns, 6,300 compiles: none reached.
-- NOT run: any `make test-*` section (forbidden by the brief), timing, realistic texts.
+- `realtable.py`, `readers.py`, `prices.py`, `holes.py`: outputs beside them in `joinplan_evidence/`. The two sweeps ran through the box queue.
+- `holes.py` failed once (a pattern longer than one argument may be); the largest list went from 20,000 words to 8,000, and over 120,000 bytes is not asked.
+- The two refusals repeat on the main tree's compiler of 12:57.
+- NOT run: any `make test-*` section (forbidden by the brief), clang on the tied table, timing.
 
 ## State at handoff
 
-- Last ruling applied: none; the rulings file is empty.
-- By reading only: line counts of the phases, bug verdicts, which retry tests can go.
-- Outside the allowed area: the first probe aborted, and the system's crash handler wrote two files, `/var/crash/_var_tmp_pcrec-pcrec_scratch_joinplan_borrow.*_build_pcrec.1001.crash`. Not removed. The probe then exits without aborting.
-- Both borrowed copies are returned. Next: the critic round, then the owner.
+- Last ruling applied: r375's; the rulings file is empty.
+- By reading only: line counts except the tie's 132/103, 24 of the 34 bug verdicts, the walk through the two DFAs.
+- Both borrowed copies are returned. Next: the short re-check, then the owner.

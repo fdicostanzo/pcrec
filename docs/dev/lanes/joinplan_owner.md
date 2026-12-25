@@ -2,7 +2,7 @@
 
 You asked for a plan in which each phase gives something by itself. Here it is, corrected after a review. The compiler was not changed.
 
-**The idea.** Every option says, for the pattern in hand, what it can provide. An option that leaves an answer out does not compile. I tried that in a copy of our real start table: 57 rows, eight ways to forget an answer, and each one stops a plain `make`. Today nothing stops it: a new row with three fields filled in builds without a word.
+**The idea.** Every option says, for the pattern in hand, what it can provide. An option that leaves an answer out would not compile. I tried that in a copy of our real start table: 57 rows, nine ways to forget an answer, and each one stops a plain `make`. Today nothing stops it: a new row with three fields filled in builds without a word.
 
 The build can stop a forgotten answer. It cannot stop a wrong one; only a test does that.
 
@@ -26,14 +26,14 @@ So how we choose hardly matters; knowing the prices does, and simple prices are 
 
 | | what it does | what we get | would a user notice? | size, in lines | when |
 |---|---|---|---|---|---|
-| 3 | every choice names its way back, for each kind of limit it can hit | a legal pattern is no longer refused because somebody forgot the retry | yes, the only one | 220 new, 160 gone | now |
+| 3 | every choice names its way back, for each kind of limit it can hit | a legal pattern is no longer refused because somebody forgot the retry | only where a retry is missing, and I found no new case today | 220 new, 160 gone | now |
 | 1 | asks "what does the fast scan prove?" in one place, and ties every row of the start table to its answers | the give-up bug's cause has one owner; a question asked too early stops the compile; the character DFA you approved has its place | no | 260 new, 170 gone | after the give-up fix is merged |
 | 4 | pairs of options that cannot work together say so | a listing of every path, with the reason against each | no | 250 new, 30 gone | only when we want to cut a tie |
 | 6 | the tables' hand-kept engine lists go, and a check refuses new ties without a reason | 34 lists deleted | no | 240 new, 60 gone | last |
 
 We can stop after any of them. The sizes are estimates. Phase 2, "who fills the groups", is mostly built already with the captures work, so its rest goes there. Phase 5 is now part of 1.
 
-@@PAGEHOLES@@
+**Is a pattern refused today for want of a retry?** I looked. Of our 6,760 patterns 7 are refused for a limit, and no other choice compiles them. Of 143 made-up large ones, two compile with a smaller unroll factor. That case is known: the smaller factor would limit how long a text can be, so the compiler does not take it by itself, and the error names it. So phase 3 mends nothing today. It stops the next missing retry; there were four such bugs this month.
 
 **What is never built.** You called the join on data the gold standard. This plan stops short of it. Of the 15 facts, five get one answer in one place. The other ten stay as they are, because each already has one owner. No engine is picked by matching what it needs against what others give, and no path is priced. I think that is the right place to stop. A bug or a new engine that has to touch one of the ten in three places would change my mind.
 
@@ -43,6 +43,6 @@ We can stop after any of them. The sizes are estimates. Phase 2, "who fills the 
 
 The compiler asked "was a repeat loosened to make this scan?" when it should have asked "does this scan need the `@`?". A person had to see that these are two questions. Phase 1 makes sure the next reader finds both.
 
-**The main risk.** Unchanged output does not prove that the right question is asked. I planted a wrong answer in each of the twelve places phase 1 touches. In four of them our 6,232 test patterns did not notice. For two of those four I found patterns that do; for the other two the wrong answer cannot show today, and the plan says why.
+**The main risk.** Unchanged output does not prove that the right question is asked. I planted a wrong answer in each of the twelve places phase 1 touches. In five of them our 6,232 test patterns did not notice. For three of those five there are now patterns that do; for the other two the wrong answer cannot show today, and the plan says why.
 
-**One question, `join-phase-3`: may phase 3 be built now?** I lean to yes. It is the one a user can feel, it waits for nothing, and stopping after it leaves nothing half done. Phase 1 would be asked for when the give-up fix is in.
+**One question, `join-phase-3`: may phase 3 be built now?** I lean to yes. It waits for nothing, and stopping after it leaves nothing half done. The character DFA needs it: some of its patterns are ones where we must be able to go back to stepping by byte, and today no retry does that. If you want no work that only guards, the answer is "not now", and it is built together with that DFA. Phase 1 would be asked for when the give-up fix is in.
