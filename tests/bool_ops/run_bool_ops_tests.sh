@@ -96,11 +96,11 @@ grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | tr '\n' '\0' | xargs -0 -P "$JOBS" -I{
 want_n="$(grep -vc '^#' "$SCRIPT_DIR/refusals.tsv")"
 got_n="$(grep -c '^OK ' "$RES")"
 rows="$(sed -n 's/^OK //p' "$RES" | LC_ALL=C sort -u | tr '\n' ' ')"
-if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 94 ] && [ "$rows" = "1 10 11 12 13 2 3 4 5 6 7 8 9 empty tilde " ]; then
+if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 96 ] && [ "$rows" = "1 10 11 12 13 2 3 4 5 6 7 8 9 empty tilde " ]; then
     ok "refusals: $got_n texts, whole, over all 13 rows and the two of the grammar"
 else
     grep '^BAD' "$RES" >&2
-    bad "refusals: $got_n of $want_n texts (pinned 94); rows with a passing case: $rows"
+    bad "refusals: $got_n of $want_n texts (pinned 96); rows with a passing case: $rows"
 fi
 # No refusal of an `&` program may offer the VM; row 12 names the option the caller gave.
 if grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | awk -F'\t' '$1 != 12 && $5 ~ /--engine=vm/ { f = 1 } END { exit !f }'; then
@@ -125,8 +125,8 @@ export WORKDIR CC GENCFLAGS SANFLAGS
 RES="$WORKDIR/runs.out"
 grep -v '^#' "$SCRIPT_DIR/runs.tsv" | awk '{ printf "%s%c%d%c", $0, 0, NR, 0 }' | xargs -0 -P "$JOBS" -n 2 bash -c 'run_one "$@"' _ >"$RES"
 got_n="$(grep -c '^OK' "$RES")"
-if [ "$got_n" -eq 30 ] && [ "$(grep -vc '^#' "$SCRIPT_DIR/runs.tsv")" -eq 30 ]; then ok "runs: 30 programs beside the refusals compile and answer"
-else grep -v '^OK' "$RES" >&2; bad "runs: $got_n of 30"; fi
+if [ "$got_n" -eq 31 ] && [ "$(grep -vc '^#' "$SCRIPT_DIR/runs.tsv")" -eq 31 ]; then ok "runs: 31 programs beside the refusals compile and answer"
+else grep -v '^OK' "$RES" >&2; bad "runs: $got_n of 31"; fi
 
 # ---- 3c. every size limit: the last program that fits builds on the DFA, the next is refused by a text that helps ----
 limit_one() {   # one limits.tsv line, $2 its number

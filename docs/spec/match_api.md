@@ -525,10 +525,8 @@ int <prefix>_search(const unsigned char *s, size_t n, size_t startpos,
 - <a id="s3-1-p4"></a>[3.1¶4] **Every return other than `1` leaves the whole `caps` array untouched**, on
   every engine and through every entry that takes one (`_search`,
   `_search_in`, `_match_caps`, `_match_caps_in`). That includes a DFA artifact
-  with `<PREFIX>_NCAPS >= 2` whose groups above 0 can never be set (each is
-  reached only through a subroutine call, or sits under a `{0}`): those slots
-  are written `PCREC_UNSET` on a success only (`tests/codegen/
-  run_nomatch_caps.sh`).
+  with `<PREFIX>_NCAPS >= 2` (§5¶3): its groups' slots are written on a
+  success only, `PCREC_UNSET` for a group no match can set.
 - <a id="s3-1-p5"></a>[3.1¶5] **`caps` may be `NULL`** (an existence-only search).
 - <a id="s3-1-p6"></a>[3.1¶6] **`startpos > n` returns `0`.** Every position at or beyond `n` counts as a
   character boundary.
@@ -1402,11 +1400,18 @@ const ptrdiff_t (*caps)[2];         /* rx_ctx field; half-open [start, end) pair
   sufficient unset test.
 - <a id="s5-p2"></a>[5¶2] **Index 0 is always the whole match**, so `<PREFIX>_NCAPS >= 1`.
 - <a id="s5-p3"></a>[5¶3] **`<PREFIX>_NCAPS` is a property of the ARTIFACT, not of the pattern text.**
-  A DFA artifact always has `<PREFIX>_NCAPS 1`, capture-bearing pattern or
-  not, so `<PREFIX>_NCAPS > 1` implies the VM engine. `'a(b|c)+d'` compiled
-  `--no-captures` emits `RX_NCAPS 1` with `rx_info.ngroups == 1`; compiled
+  `'a(b|c)+d'` compiled `--no-captures` emits `RX_NCAPS 1` with `rx_info.ngroups == 1`; compiled
   with captures on (the default) it emits `RX_NCAPS 2`. `rx_info.ncaps ==
-  <PREFIX>_NCAPS` always.
+  <PREFIX>_NCAPS` always. It does not name the engine: a DFA artifact delivers
+  slots too, where every group of the pattern either can never be set (it is
+  reached only through a subroutine call, or sits under a `{0}`) or is **at a
+  fixed place**: set in every match, each of its two ends a constant number of
+  bytes from the match's start or from its end. `foo(bar)`, `x([a-z]*)` and
+  `(a)+b` are such patterns; `(a)|b` (a match may leave the group unset) and
+  `(a+)(b+)` (the place between them varies) are not. `--emit-facts` lists each
+  group's place (`facts_listing.md` §4.1.2¶5b). When such a pattern is compiled
+  to the DFA is `cli.md` §1.13¶1's; the groups reported are the same on either
+  engine, on every entry.
 - <a id="s5-p4"></a>[5¶4] **Every pair `0..<PREFIX>_NCAPS-1` is written on a completed match**; no
   watermark is needed at read time.
 - <a id="s5-p5"></a>[5¶5] **On a failed match the caller's array is left untouched**, and a give-up or
@@ -1549,8 +1554,7 @@ matching the same subject on the same thread.
   and `'(?<g>a)'` is refused with `requires module 'named-groups'`; with
   `--features named-groups` it compiles with `nnames = 1`.
 - <a id="s5-4-p3"></a>[5.4¶3] **`slot`** is the group's caps index when the build delivers one, and `-1`
-  otherwise. A named group forces the VM on a captures-on build, so a
-  delivering row is never on a DFA artifact. Measured on `'a(?<b>b|c)+d'`
+  otherwise, on either engine (§5¶3). Measured on `'a(?<b>b|c)+d'`
   with `--features named-groups`: captures-on emits `{ "b", 1, 1, NULL }`;
   `--no-captures` emits `{ "b", 1, -1, NULL }` and selects the DFA
   (`.engine = 1`). The captures-on artifact's `rx_info` reads
@@ -1699,12 +1703,12 @@ compile time, where one exists.
 
 <a id="s6-p3"></a>[6¶3] **`ncaps`, `ngroups`, `nnames` and `nentries` are four different counts.**
 `ngroups` is a fact about the pattern's text; `ncaps` about what THIS build
-delivers (pinned to `1` on any DFA or `--no-captures` build however many
-groups the text has); `nnames` and `nentries` about the named-group index.
+delivers (`1` on any `--no-captures` build however many groups the text
+has); `nnames` and `nentries` about the named-group index.
 `'a(b|c)+d'` compiled `--no-captures` has `ngroups = 1, ncaps = 1` — the
 pattern has a group and the artifact delivers no slot for it, which a reader
 of `ncaps` alone would miss; captures-on, `ngroups = 1, ncaps = 2`. The two
-coincide (`ncaps - 1 == ngroups`) on a VM, captures-on, single-pattern
+coincide (`ncaps - 1 == ngroups`) on a captures-on, single-pattern
 artifact.
 
 - <a id="s6-p4"></a>[6¶4] **`ngroups` is a PERMANENT PREFIX-LENGTH promise** (D61). On any captures-on

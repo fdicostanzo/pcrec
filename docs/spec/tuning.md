@@ -1418,7 +1418,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | `-fno-scan-edge` | — | — | **allow** | — | — | §2.18; flat: no size fraction to compare against `y` |
 | `-fno-altcls-merge` | — | — | **allow** | — | — | §2.6; wrong-signed, and GATE 2 |
 | `-fno-altcls-factor` | — | — | **allow** | — | — | §2.7; wrong-signed |
-| `--engine` | — | — | **auto** | — | — | §2.11; GATE 5 and GATE 2 (`--engine=dfa` refuses a pattern with captures) |
+| `--engine` | — | — | **auto** | — | — | §2.11; GATE 5 and GATE 2 (`--engine=dfa` refuses a pattern with a capture group at no fixed place) |
 | possessify (internal key x6) | — | — | — | — | — | §2.1; GATE 3: size wrong-signed, time unmeasured |
 | revdet (internal key x2) | — | — | — | — | — | §2.2; GATE 3: size a wash, time unmeasured |
 | `-fno-prefilter` | — | — | — | — | — | §2.5; GATE 3: measured only through an engine-changing proxy |

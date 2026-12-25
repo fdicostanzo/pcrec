@@ -1085,7 +1085,7 @@ reject_char_step "the state cap, --engine=dfa" 'R:>32000 states; restrict the wo
 reject_char_step "the state cap, --engine=auto" 'R:>32000 states; restrict the word set with (?aW)' '(*UCP)\b\w*a\w{14}\b'
 reject_char_step "--engine=vm" 'R:which --engine=vm excludes: the VM cannot read that word set yet; restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\bx' --engine=vm
 reject_char_step "a start anchor in a later branch, at its own offset" 'R:is not supported yet; restrict the word set with (?aW) (pattern offset 10)' '(*UCP)\bx|^y'
-reject_char_step "the leftmost Unicode word context named" 'R:needs the character-stepped DFA, which has no captures; pass --no-captures, or restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\b(\w+)\B'
+reject_char_step "the leftmost Unicode word context named" 'R:needs the character-stepped DFA, which has no captures; pass --no-captures, or restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\b(\w+)x?\B'
 
 echo
 echo "== unicode properties, quoting, misc escapes =="
@@ -1787,7 +1787,7 @@ accept '(*UCP)[^[:alpha:]]' '(*UCP)[^[:alpha:]] (U3)' std1 utf8
 accept '(*UCP)\b' '(*UCP)\b (U3: the character-stepped DFA)' all utf8
 accept '(*UCP)\b' '(*UCP)\b (U2: the byte tier builds UCP \b)' all byte
 accept '(*UCP)x\B' '(*UCP)x\B (U3: the character-stepped DFA)' assertions utf8
-reject_gated all '(*UCP)\b(a)' "needs the character-stepped DFA, which has no captures; pass --no-captures" utf8
+reject_gated all '(*UCP)\b(a)?' "needs the character-stepped DFA, which has no captures; pass --no-captures" utf8
 reject_gated all '(*UCP)\bx\Ky' "and \K at pattern offset 9 needs the VM engine" utf8
 reject_gated all '(*UCP)^\bfoo' "a start anchor (^, \A, \G or (?m)^) beside a word boundary over the Unicode word set is not supported yet" utf8
 accept '(*UCP)\d[[:xdigit:]]\s' '(*UCP)\d[[:xdigit:]]\s' std1 utf8
