@@ -9,5 +9,8 @@ SAB_DESC="a linked call's own frame is left out of what the frames hold"
 SAB_DOC_FIGURE="ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    c->hf.empty += a->u.call.link != CALL_SPLICE;'
-SAB_AFTER='   /* SABOTAGE S5407 */'
+SAB_BEFORE='    cost_charge(c, a->u.call.link != CALL_SPLICE,
+'
+SAB_AFTER='    c->frames += a->u.call.link != CALL_SPLICE;   /* SABOTAGE S5407 */
+    cost_charge(c, 0,
+'

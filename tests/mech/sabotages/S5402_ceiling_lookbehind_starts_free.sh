@@ -9,5 +9,6 @@ SAB_DESC="the nearest-start writes of a lookbehind are left out of what the trai
 SAB_DOC_FIGURE="ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    c->ht.empty += 2 + vm_lb_nvaries(a);'
-SAB_AFTER='    c->ht.empty += 2;   /* SABOTAGE S5402 */'
+SAB_BEFORE='    cost_charge(c, 1 + a->u.look.nbranch, 2 + vm_lb_nvaries(a));'
+SAB_AFTER='    cost_charge(c, 1 + a->u.look.nbranch, 2 + vm_lb_nvaries(a));
+    c->ht.empty -= vm_lb_nvaries(a);   /* SABOTAGE S5402 */'

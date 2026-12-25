@@ -2484,6 +2484,17 @@ static void cost_clamp(Cost *c)
         if (*more[i] > VM_COST_MOST) *more[i] = VM_COST_MOST;
 }
 
+/* A node's own entries, `frames` and `trail` of them, that it pushes once
+ * whatever it consumes: into both tallies, so that a construct cannot be
+ * priced in one and forgotten in the other. */
+static void cost_charge(Cost *c, long long frames, long long trail)
+{
+    c->frames   += frames;
+    c->hf.empty += frames;
+    c->trail    += trail;
+    c->ht.empty += trail;
+}
+
 /* What two nodes that run one after the other hold: both leave their constant
  * part, and each byte goes to one of them. The second can hold the first byte
  * where the first can be `empty`. */
@@ -2947,10 +2958,7 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
          * frame requirement of 0, and pcrec_emit_vm's `fits` test then finds
          * nothing to declare a ceiling for. Under-reporting here would be a
          * silent cap, so the branch has to mirror the emitter exactly. */
-        c->frames = cuts ? 0 : 1;
-        c->trail  = (cuts ? 0 : 1) + (v->nocap ? 0 : 2 * nc);
-        c->hf.empty = c->frames;
-        c->ht.empty = c->trail;
+        cost_charge(c, cuts ? 0 : 1, (cuts ? 0 : 1) + (v->nocap ? 0 : 2 * nc));
         c->fixed = c->bytes = a->u.rep.rmin * body.fixed;
         return;
     }
@@ -3047,7 +3055,7 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
  * this write is suppressed. */
 static void vm_cost_kreset(Cost *c)
 {
-    c->trail = c->ht.empty = 1;
+    cost_charge(c, 0, 1);
 }
 
 /* Computes an `A_CAP` capture group's cost as its body's cost plus the
@@ -3067,8 +3075,7 @@ static PCREC_OWN_FRAME void vm_cost_cap(Vm *v, const Ast *a, Cost *c)
      * number of writes the artifact makes are one decision, not two. */
     if (!v->nocap) {
         const int w = vm_marked(v, a->u.cap.no) ? 3 : 2;
-        c->trail    += w;
-        c->ht.empty += w;
+        cost_charge(c, 0, w);
     }
 }
 
@@ -3146,7 +3153,7 @@ static PCREC_OWN_FRAME void vm_cost_alt(Vm *v, const Ast *a, Cost *c)
 {
     const int isl_frames = vm_cost_alt_island(v, a);
     if (isl_frames >= 0) {
-        c->frames = c->hf.empty = isl_frames;
+        cost_charge(c, isl_frames, 0);
         c->fixed = c->bytes = pcrec_minw(a);
         return;
     }
@@ -3199,8 +3206,7 @@ static PCREC_OWN_FRAME void vm_cost_atomic(Vm *v, const Ast *a, Cost *c)
     vm_cost(v, a->l, lifts, c);
     cost_open(c);
     if (lifts) return;
-    c->trail += 1;
-    c->ht.empty += 1;
+    cost_charge(c, 0, 1);
     hold_cut(&c->hf);
 }
 
@@ -3286,13 +3292,10 @@ static PCREC_OWN_FRAME void vm_cost_look(Vm *v, const Ast *a, Cost *c)
         if (!c->unbounded && most[i] < all) all = most[i];
         *h[i] = (Hold){ .empty = c->recurs ? VM_COST_MOST : all };
     }
-    c->hf.empty += 1 + a->u.look.nbranch;
-    c->ht.empty += 2 + vm_lb_nvaries(a);
+    cost_charge(c, 1 + a->u.look.nbranch, 2 + vm_lb_nvaries(a));
     if (vm_look_needs_mark(a)) hold_cut(&c->hf);
     c->fixed = c->bytes = 0;
     c->open  = false;
-    c->frames += 1 + a->u.look.nbranch;
-    c->trail  += 2 + vm_lb_nvaries(a);
 }
 
 /* Computes an `A_CALL` subroutine call's cost as the callee region's own
@@ -3362,11 +3365,8 @@ static PCREC_OWN_FRAME void vm_cost_call(Vm *v, const Ast *a, Cost *c)
         return;
     }
     *c = v->rgn_cost[idx];
-    if (a->u.call.link != CALL_SPLICE) c->frames += 1;
-    c->trail  += 2LL * a->u.call.nsave;
-    c->trail  += 2LL * pcrec_call_deliver(a).n;
-    c->hf.empty += a->u.call.link != CALL_SPLICE;
-    c->ht.empty += 2LL * a->u.call.nsave + 2LL * pcrec_call_deliver(a).n;
+    cost_charge(c, a->u.call.link != CALL_SPLICE,
+                2LL * a->u.call.nsave + 2LL * pcrec_call_deliver(a).n);
     if (a->u.call.link != CALL_SPLICE) cost_open(c);
     if (pcrec_callgraph_cyclic(v->cg, idx))
         c->unbounded = c->growable = true;

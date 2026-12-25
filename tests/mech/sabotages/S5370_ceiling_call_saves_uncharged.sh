@@ -9,5 +9,6 @@ SAB_DESC="a call's 2*|W| trail entries are not in the bound the ceiling is held 
 SAB_DOC_FIGURE="ceiling:1fail/0pass -- DETECTED (2026-12-24)"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    c->ht.empty += 2LL * a->u.call.nsave + '
-SAB_AFTER='    c->ht.empty += 0LL * a->u.call.nsave +    /* SABOTAGE S5370 */'
+SAB_BEFORE='                2LL * a->u.call.nsave + 2LL * pcrec_call_deliver(a).n);'
+SAB_AFTER='                2LL * a->u.call.nsave + 2LL * pcrec_call_deliver(a).n);
+    c->ht.empty -= 2LL * a->u.call.nsave;   /* SABOTAGE S5370 */'

@@ -9,5 +9,9 @@ SAB_DESC="a \\K's trail entry is left out of what the trail holds"
 SAB_DOC_FIGURE="ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    c->trail = c->ht.empty = 1;'
-SAB_AFTER='    c->trail = 1;   /* SABOTAGE S5404 */'
+SAB_BEFORE='{
+    cost_charge(c, 0, 1);
+}'
+SAB_AFTER='{
+    c->trail += 1;   /* SABOTAGE S5404 */
+}'

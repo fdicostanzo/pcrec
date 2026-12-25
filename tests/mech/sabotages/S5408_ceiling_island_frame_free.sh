@@ -9,5 +9,5 @@ SAB_DESC="an alternation island's frame is left out of what the frames hold"
 SAB_DOC_FIGURE="ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        c->frames = c->hf.empty = isl_frames;'
-SAB_AFTER='        c->frames = isl_frames;   /* SABOTAGE S5408 */'
+SAB_BEFORE='        cost_charge(c, isl_frames, 0);'
+SAB_AFTER='        c->frames += isl_frames;   /* SABOTAGE S5408 */'
