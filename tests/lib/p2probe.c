@@ -1,5 +1,5 @@
 /* libpcre2 oracle: p2probe OPTS PATHEX [[r]startpos:SUBJHEX ...] (r: the global loop's retry after an empty match, NOTEMPTY_ATSTART|ANCHORED)
-   OPTS letters: u=UTF i=CASELESS p=UCP m=MULTILINE s=DOTALL x=EXTENDED n=NO_AUTO_CAPTURE U=UNGREEDY J=DUPNAMES I=MATCH_INVALID_UTF(match) */
+   OPTS letters: u=UTF i=CASELESS p=UCP m=MULTILINE s=DOTALL x=EXTENDED n=NO_AUTO_CAPTURE U=UNGREEDY J=DUPNAMES I=MATCH_INVALID_UTF(match) L=match limit raised to the maximum (the match context) */
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>
 #include <stdio.h>
@@ -16,8 +16,9 @@ int main(int argc,char**argv){
   if(!re){PCRE2_UCHAR m[256];pcre2_get_error_message(en,m,256);printf("ERR %d %zu %s\n",en,(size_t)eo,m);return 0;}
   uint32_t cc; pcre2_pattern_info(re,PCRE2_INFO_CAPTURECOUNT,&cc); printf("OK %u\n",cc);
   pcre2_match_data*md=pcre2_match_data_create_from_pattern(re,NULL);
+  pcre2_match_context*mc=NULL; if(strchr(f,'L')){mc=pcre2_match_context_create(NULL);pcre2_set_match_limit(mc,0xffffffffu);}
   for(int a=3;a<argc;a++){char*c=strchr(argv[a],':');int r=*argv[a]=='r';size_t sp=strtoul(argv[a]+r,0,10);size_t sl;unsigned char*s=unhex(c+1,&sl);
-    int rc=pcre2_match(re,s,sl,sp,r?PCRE2_NOTEMPTY_ATSTART|PCRE2_ANCHORED:0,md,NULL);
+    int rc=pcre2_match(re,s,sl,sp,r?PCRE2_NOTEMPTY_ATSTART|PCRE2_ANCHORED:0,md,mc);
     if(rc==PCRE2_ERROR_NOMATCH){printf("N\n");continue;}
     if(rc<0){printf("E %d\n",rc);continue;}
     PCRE2_SIZE*ov=pcre2_get_ovector_pointer(md);printf("M");

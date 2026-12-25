@@ -1,0 +1,17 @@
+# tests/shown -- every pattern shown to the owner
+
+Purpose: a permanent answer test for each example pattern a manager put in front of the owner and that no other corpus
+held as a whole pattern (the owner, 2026-12-25). A new one goes here (or in its module's directory) as a ROWS line.
+
+## Files
+
+- shown_spec.py -- expands a row (pattern, matching fragment, near miss, options) into byte and utf8 blocks.
+- `<theme>.gen.py` -> `<theme>.rxt` -- spec and generated corpus (`python3 -I tests/lib/p2gen.py`); edit the spec.
+  - unicode_props -- `\p{..}`; non_ascii -- literal non-ASCII classes; words -- `\b`, `\w`, UCP
+  - backrefs; literals_alt; fields (dates, ids, log fields); long_text (long subjects and traps)
+  - lookaround -- lookaround, `\K`, recursion
+  - refused -- the `(?<0>...)` family (design only): `perr` with the offset
+
+Expectations are libpcre2's. Engines and captures: `make test-axes` sweeps these files like the rest of the corpus.
+The 30-`a` subject of `(?=([a-z]+)+@)a` is tests/known_fail/req_lookahead_byte.rxt. `(a)&a` has no libpcre2 answer:
+it is held by tests/bool_ops_d27 (make_cases.py, the 'fixed' group).

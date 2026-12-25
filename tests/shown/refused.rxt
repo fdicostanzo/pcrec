@@ -1,0 +1,48 @@
+# The `(?<0>...)` family: a design, not built. libpcre2 refuses each (error 144) and so does pcrec,
+# at the same offset. Generated from the .gen.py beside this file.
+
+pattern (?<0>...)
+features all
+perr 3
+
+pattern (?<0>...)
+features all
+encoding utf8
+perr 3
+
+pattern \d(?<0>\d)
+features all
+perr 5
+
+pattern \d(?<0>\d)
+features all
+encoding utf8
+perr 5
+
+pattern key=(?<0>\w+)
+features all
+perr 7
+
+pattern key=(?<0>\w+)
+features all
+encoding utf8
+perr 7
+
+pattern \w(?<0>\w)\w
+features all
+perr 5
+
+pattern \w(?<0>\w)\w
+features all
+encoding utf8
+perr 5
+
+pattern (?<0>)b
+features all
+perr 3
+
+pattern (?<0>)b
+features all
+encoding utf8
+perr 3
+

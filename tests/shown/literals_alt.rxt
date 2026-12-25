@@ -1,0 +1,282 @@
+# Literals, alternations and small captures.
+# Patterns shown to the owner (tests/shown/CLAUDE.md). Generated from the .gen.py beside this file;
+# every expectation is libpcre2 10.46's.
+
+pattern foo(bar)
+m "-- foobar --" 3 9
+g 1 6 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foobar \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 13 16
+n "fooba"
+n ""
+mg "foobar ; foobar ; foobar" 3
+
+# pcre2-only
+pattern foo(bar)
+encoding utf8
+m "-- foobar --" 3 9
+g 1 6 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foobar \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 13 16
+n "fooba"
+n ""
+mg "foobar ; foobar ; foobar" 3
+
+pattern foo|bar
+m "-- bar --" 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bar \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+n "fob ba"
+n ""
+mg "bar ; bar ; bar" 3
+
+# pcre2-only
+pattern foo|bar
+encoding utf8
+m "-- bar --" 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bar \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+n "fob ba"
+n ""
+mg "bar ; bar ; bar" 3
+
+pattern (?:a|ab)c
+m "-- abc --" 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+n "ab a b c"
+n ""
+mg "abc ; abc ; abc" 3
+
+# pcre2-only
+pattern (?:a|ab)c
+encoding utf8
+m "-- abc --" 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+n "ab a b c"
+n ""
+mg "abc ; abc ; abc" 3
+
+pattern aa|bb|cc
+m "-- bb --" 3 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bb \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 12
+n "abcabc"
+n ""
+mg "bb ; bb ; bb" 3
+
+# pcre2-only
+pattern aa|bb|cc
+encoding utf8
+m "-- bb --" 3 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bb \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 12
+n "abcabc"
+n ""
+mg "bb ; bb ; bb" 3
+
+pattern true=true|false=false
+m "-- false=false --" 3 14
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 false=false \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 21
+n "true=false"
+n ""
+mg "false=false ; false=false ; false=false" 3
+
+# pcre2-only
+pattern true=true|false=false
+encoding utf8
+m "-- false=false --" 3 14
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 false=false \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 21
+n "true=false"
+n ""
+mg "false=false ; false=false ; false=false" 3
+
+pattern (cat)
+m "-- cat --" 3 6
+g 1 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 cat \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+g 1 10 13
+n "ca t cot"
+n ""
+mg "cat ; cat ; cat" 3
+
+# pcre2-only
+pattern (cat)
+encoding utf8
+m "-- cat --" 3 6
+g 1 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 cat \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+g 1 10 13
+n "ca t cot"
+n ""
+mg "cat ; cat ; cat" 3
+
+pattern (xyzzy)
+m "-- xyzzy --" 3 8
+g 1 3 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xyzzy \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 10 15
+n "xyzz y"
+n ""
+mg "xyzzy ; xyzzy ; xyzzy" 3
+
+# pcre2-only
+pattern (xyzzy)
+encoding utf8
+m "-- xyzzy --" 3 8
+g 1 3 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xyzzy \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 10 15
+n "xyzz y"
+n ""
+mg "xyzzy ; xyzzy ; xyzzy" 3
+
+pattern (a|ab)(c|bcd)?(d*)
+m "-- abcd --" 3 7
+g 1 3 4
+g 2 4 7
+g 3 7 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abcd \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 10 11
+g 2 11 14
+g 3 14 14
+n "zzz"
+n ""
+mg "abcd ; abcd ; abcd" 3
+
+# pcre2-only
+pattern (a|ab)(c|bcd)?(d*)
+encoding utf8
+m "-- abcd --" 3 7
+g 1 3 4
+g 2 4 7
+g 3 7 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abcd \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 10 11
+g 2 11 14
+g 3 14 14
+n "zzz"
+n ""
+mg "abcd ; abcd ; abcd" 3
+
+pattern (a)b(c|d)?
+m "-- abd --" 3 6
+g 1 3 4
+g 2 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abd \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+g 1 10 11
+g 2 12 13
+n "ac"
+n ""
+mg "abd ; abd ; abd" 3
+
+# pcre2-only
+pattern (a)b(c|d)?
+encoding utf8
+m "-- abd --" 3 6
+g 1 3 4
+g 2 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abd \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+g 1 10 11
+g 2 12 13
+n "ac"
+n ""
+mg "abd ; abd ; abd" 3
+
+pattern "(GET) 
+m "-- \x22GET  --" 3 8
+g 1 4 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x22GET  \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 11 14
+n "\x22GET/ GET "
+n ""
+mg "\x22GET  ; \x22GET  ; \x22GET " 3
+
+# pcre2-only
+pattern "(GET) 
+encoding utf8
+m "-- \x22GET  --" 3 8
+g 1 4 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x22GET  \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 11 14
+n "\x22GET/ GET "
+n ""
+mg "\x22GET  ; \x22GET  ; \x22GET " 3
+
+pattern "([^"]*)"
+m "-- \x22\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x\x22 --" 3 16
+g 1 4 15
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x22\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x\x22 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 23
+g 1 11 22
+n "\x22open"
+n ""
+mg "\x22\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x\x22 ; \x22\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x\x22 ; \x22\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x\x22" 3
+mg "\x22\x22 \x22a\x22 \x22b" 2
+
+# pcre2-only
+pattern "([^"]*)"
+encoding utf8
+m "-- \x22\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x\x22 --" 3 16
+g 1 4 15
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x22\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x\x22 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 23
+g 1 11 22
+n "\x22open"
+n ""
+mg "\x22\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x\x22 ; \x22\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x\x22 ; \x22\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x\x22" 3
+mg "\x22\x22 \x22a\x22 \x22b" 2
+
+pattern ([^a-z ])
+m "-- \xc3\xa9 --" 0 1
+g 1 0 1
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \xc3\xa9 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+g 1 0 1
+n "abc def"
+n ""
+mg "\xc3\xa9 \xc3\xa9 \xc3\xa9" 6
+
+# pcre2-only
+pattern ([^a-z ])
+encoding utf8
+m "-- \xc3\xa9 --" 0 1
+g 1 0 1
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \xc3\xa9 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 2
+g 1 0 2
+n "abc def"
+n ""
+mg "\xc3\xa9 \xc3\xa9 \xc3\xa9" 3
+
+pattern ([+-])\d
+m "-- -7 --" 3 5
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 -7 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 12
+g 1 10 11
+n "- 7 +x"
+n ""
+mg "-7 ; -7 ; -7" 3
+
+# pcre2-only
+pattern ([+-])\d
+encoding utf8
+m "-- -7 --" 3 5
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 -7 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 12
+g 1 10 11
+n "- 7 +x"
+n ""
+mg "-7 ; -7 ; -7" 3
+
+pattern ([aeiou])[bcdfg][hjklm]...
+m "-- abhxyz --" 3 9
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abhxyz \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 10 11
+n "abhxy"
+n ""
+mg "abhxyz ; abhxyz ; abhxyz" 3
+
+# pcre2-only
+pattern ([aeiou])[bcdfg][hjklm]...
+encoding utf8
+m "-- abhxyz --" 3 9
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abhxyz \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 10 11
+n "abhxy"
+n ""
+mg "abhxyz ; abhxyz ; abhxyz" 3
+
