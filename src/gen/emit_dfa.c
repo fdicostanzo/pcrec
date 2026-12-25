@@ -10402,6 +10402,10 @@ static const char *req_why_name(ReqAdmit a)
  *     `rev-end` rows run a forward machine too, but only from the start they
  *     relocate to, never from the pre-check's answer. The character walk's
  *     front asks it (D232), though its machines are no member of the path.
+ *     The first two tests are belt and braces: with either one removed no
+ *     artifact's bytes moved over the corpus (review r357 F4: default engine
+ *     and `--engine=vm`, byte and utf8 with UCP), `cand_front_first` covering
+ *     both there. Not proved redundant, so they stay.
  *   - (b) A BOUND: K finite. A saturated K reads as unbounded, which is the
  *     safe direction.
  *   - Q10 (Frank, 2026-10-05): not on a COUNT-COLLAPSED prefilter. Its
