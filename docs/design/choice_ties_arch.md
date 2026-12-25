@@ -52,13 +52,13 @@ K262 (open, lane k262): the worked example of this note, section 1.
 
 Vocabulary. A **hand** is what a way of finding a start gives (`CT_*`: a lower bound, an upper bound, a candidate, a verdict, a hit of a needed word, a start, a set of ends). A **route** is
 one of three hosts whose loop the text is written into (`DFA`, `ATTEMPT`, `VM`). A **finisher** is who confirms the match and reports it. A **row** is one method in a declared table.
-"Property" is this note's word; the stream roadmap calls the same thing a field of the seam's card (`accepts`, `offers`, `demands`, `proves`). It has no type in the tree at T.
+A **datum** is one entry of the list in section 1; the stream roadmap has the same thing as a field of the seam's card (`accepts`, `offers`, `demands`, `proves`), which has no type in the tree at T.
 
 REQ-OPEN: none. Whether an untied search needs a price first is answered: D186 asks evidence per regime for every choice change, and no regime may lose (the question `untie-price` is withdrawn).
 
 Rulings crossed: none. Relied on: D124 (organize by the question; "the engine appears only as a ROW PREDICATE and a CONSUMER HOOK"; an engine-local copy of a shared decision is a defect),
 D153 (remodel first), D156 (LOCATE x FINISH), D158 (an optimization never turns an answer into a give-up: the reason behind four ties), D185 (steps ride along), D186 (a choice change is a row with evidence; no regime loses),
-D122 and D163 (one kit; a split is composed from parts). "Revisit when" triggers of D122, D124, D156, D163, D185 and D186 were read: none is met by this note. D156's (a result no typed hand can express) is not met: all 13 position items fit the hands that exist.
+D122 and D163 (one kit; a split is composed from parts). "Revisit when" triggers of D122, D124, D156, D163, D185 and D186 were read: none is met by this note. D156's (a result no typed hand can express) is not met: every position the ties ask for fits a hand that exists.
 
 ## 1. The data
 
