@@ -39,7 +39,8 @@ is a rule here, never a list of patterns:
    other encoding emits in this run (`vocab`).
 3. A WIDER ALPHABET (widens_under_utf8). `.`, `[^a]`, `\\p{..}` name characters
    above 0x7F, so the utf8 machine is another automaton. Its text is NOT
-   compared, and the PASS line says how many; its answers are §8.5's. One
+   compared, and the PASS line says how many; its answers are §8.5's. It may
+   call an entry of the seam that byte does not need, never lack one byte has. One
    selection is held: utf8 may drop the pre-check (`dominated`) where byte
    keeps it only if its scan is another one, which asks for no pre-check.
 
@@ -546,7 +547,9 @@ def compare(pat, name, tb, tu, rec):
         if (cb[k], cu[k]) != (1, 1):
             bad.append('%s not exactly 1 per side (byte %d, utf8 %d)' % (k, cb[k], cu[k]))
     for k in ENTRY_KEYS:
-        if (cb[k] > 0) != (cu[k] > 0) and k not in ONE_SIDED:
+        # rule 3: a set wider under utf8 may need an entry byte has no use for
+        # (`((?<=\W)x)`: byte tests s[i-1], utf8 steps back); never the reverse
+        if (cb[k] > 0) != (cu[k] > 0) and k not in ONE_SIDED and not (rec['wide'] and cu[k]):
             bad.append('asymmetric entry %s (byte %d, utf8 %d)' % (k, cb[k], cu[k]))
     if cb['advance'] != cu['advance'] and not rec['wide']:
         bad.append('asymmetric advance (byte %d, utf8 %d)' % (cb['advance'], cu['advance']))
