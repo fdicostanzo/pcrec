@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """saferemove.py: the ONE place in our clean-up tools that removes anything (D226).
 
-Users: scripts/scratchprune (and through it scripts/tmpdir.sh's age prune) and scripts/wtprune. They DECIDE; this
+Users: scripts/scratchprune (and through it scripts/tmpdir.sh's age prune), scripts/wtprune and scripts/borrowtree. They DECIDE; this
 module acts. There is no rm, no shell, no recursive remove and no "find and delete" here or in them:
   * scan() walks a tree without following a link and reports every entry: path, type, device, inode, size, times, links.
   * a list of those entries is written to disk (ListFile) BEFORE anything moves or goes.

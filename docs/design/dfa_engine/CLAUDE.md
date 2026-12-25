@@ -12,7 +12,7 @@ dated record resolves through docs/design/MOVES.tsv.
 - `dfa_captures_research.md` — [ENG-TDFA] captures without the VM.
 - `tdfa_arch.md` — [ENG-TDFA] architecture note: tagged DFA registers (site map, remodels first, owner questions).
 - `tdfa_eval.md` — [ENG-TDFA] evaluation of the shared-sentinel tagged finish (pipeline, Moore cost, top range, loop class, fixed-offset unit, prototype answers; lane tdfaeval).
-- `fixcap_design.md` — [ENG-TDFA] stage 1 design: fixed-offset captures, no extra pass (the per-group fact, the DFA consumer, the VM consumer deferred, the timing check; lane fixcap).
+- `fixcap_design.md` — [ENG-TDFA] stage 1 design: fixed-offset captures, no extra pass (owner's page, the per-group fact, the split: search ends at the DFA's span and match-here stays on the VM, gains and losses, the timing rule, units U4a-U4d, what group 0 and labels keep; lanes capdesign, capdesign2, capdesign3).
 - `min_fast.md` + `min_fast/` — [DFA-MIN-FAST] design (PR-1).
 - `flipcand_arch.md` — [FLIP-LOSSES] architecture note: the candidate pre-verify (left-context facts on the kit's landmark site) and the skip from every fresh-start state (site map, remodels first, owner questions).
 - `flipcand_design.md` — [FLIP-LOSSES] design: the landmark-context FILTER (b) (LC, a derived fact on the PRE site from the lookbehind-descriptions fact, branch B, positive members, gap union for K > 0) and pcrec's side of the seed-state skip (E) on R-54's STAY seam; census, refactors, answer-risk tests, kit request drafts.

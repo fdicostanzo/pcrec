@@ -1,0 +1,264 @@
+diff -ru src/core/compile.c trial/src/core/compile.c
+--- src/core/compile.c	2026-12-24 11:10:20.334414822 -0500
++++ trial/src/core/compile.c	2026-12-24 11:53:09.726128842 -0500
+@@ -2667,6 +2667,7 @@
+     return pcrec_fact_never_matches((Ctx *)cx) == PF_NEVER_MACHINE;
+ }
+ static bool irr_dead(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_DEAD; }
++static bool irr_fixed(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_FIXED; }
+ static bool irr_none(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_NONE; }
+ #define IR_REFUSAL(ENGINE, CAUSE, ACTION)                                    \
+     "--emit-ir lists a VM program; this pattern compiles to the " ENGINE     \
+@@ -2687,6 +2688,7 @@
+                              "UNSET (every group is under a zero-count repeat "
+                              "or in a DEFINE group; calls set none)",
+                              "Pass --engine=vm") },
++    { irr_fixed,  IR_REFUSAL("DFA engine", "every group is a fixed offset", "Pass --engine=vm") },
+     { irr_none,   IR_REFUSAL("DFA engine",
+                              "it promises no capture slots and nothing in it "
+                              "needs the VM", "Pass --engine=vm") },
+@@ -4003,7 +4005,7 @@
+              * the same NFA), ERASE where the pair is a VM artifact's
+              * prefilter (a superset, today's). The island builds keep
+              * today's lowering: 6.1's island row excludes the product. */
+-            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
++            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA || cx.job->fit.dfa_search
+                                        ? &pcrec_nfa_lower_product
+                                        : &pcrec_nfa_lower_erase;
+             /* K179 THE EXACT NFA IS THE MACHINE THAT CROSSED THE NFA CAP: on a
+diff -ru src/core/internal.h trial/src/core/internal.h
+--- src/core/internal.h	2026-12-24 11:10:20.337414871 -0500
++++ trial/src/core/internal.h	2026-12-24 11:51:36.634589146 -0500
+@@ -4039,15 +4039,19 @@
+      * readers and no re-derivation: the `--engine=dfa` override's captures
+      * branch, `island_refuse`, and `--emit-ir`'s refusal text (K188). */
+     unsigned char caps_verdict;
++    bool dfa_search; /* TRIAL: the search body is the DFA artifact's own; match-here is the VM's */
++    bool span_finish; /* TRIAL: the hybrid's search fills the groups from the prefilter's span */
+ } EngineFit;
+ 
+ /* [ENG-TDFA] RF-2 `EngineFit.caps_verdict`'s value set. Zero is UNWRITTEN,
+  * never an answer: a zeroed fit or a skipped write is refused as an internal
+  * error by every reader, so it cannot tell a live pattern "no capture slots"
+  * (the no-silent-defaults rule; r231 F1). */
++int pcrec_trial_capmode(void); /* TRIAL: 0 today, 1 move, 2 split */
+ enum {
+     CAPV_UNWRITTEN, /* the row has not recorded a verdict: a reader refuses it */
+     CAPV_NONE,   /* the artifact promises no capture slots (no groups, or --no-captures) */
++    CAPV_FIXED,  /* TRIAL: every group dead or a fixed offset */
+     CAPV_DEAD,   /* it promises slots and none can ever be set: the DFA can report them */
+     CAPV_LIVE    /* a slot can be set: the row excludes the DFA ("capture group") */
+ };
+diff -ru src/gen/emit_dfa.c trial/src/gen/emit_dfa.c
+--- src/gen/emit_dfa.c	2026-12-24 11:10:20.347415032 -0500
++++ trial/src/gen/emit_dfa.c	2026-12-24 11:53:31.158544918 -0500
+@@ -2167,6 +2167,23 @@
+     const char *in = guarded ? "    " : "";   /* the loop's extra indent */
+     GenNames gn;
+     pcrec_gen_names(cx, &gn);
++    if ((cx->job->fit.caps_verdict == CAPV_FIXED || cx->job->fit.dfa_search) &&
++        pcrec_fact_never_matches(cx) != PF_NEVER_MACHINE) {
++        const GroupOffsets *go = pcrec_fact_group_offsets(cx);
++        if (guarded) pcrec_sb_printf(c, "%sif (%s) {\n", ind, s->spans);
++        for (int n = 1; n <= go->ngroups; n++)
++            for (int j = 0; j < 2; j++) {
++                const PfGoBound *b = j ? &go->g[n].end : &go->g[n].start;
++                if (go->g[n].value == PF_GV_DEAD)
++                    pcrec_sb_printf(c, "%s%s%s[%d][%d] = PCREC_UNSET;\n", ind, in, s->spans, n, j);
++                else
++                    pcrec_sb_printf(c, "%s%s%s[%d][%d] = (ptrdiff_t)%s %c %lld;\n", ind, in, s->spans, n, j,
++                        b->anchor == PF_GO_AT_MATCH_START ? s->start : s->end,
++                        b->anchor == PF_GO_AT_MATCH_START ? '+' : '-', b->k);
++            }
++        if (guarded) pcrec_sb_printf(c, "%s}\n", ind);
++        return;
++    }
+     if (guarded)
+         pcrec_sb_printf(c, "%sif (%s)\n", ind, s->spans);
+     pcrec_sb_printf(c, "%s%sfor (int rx_g = 1; rx_g < %s_NCAPS; rx_g++) {\n",
+@@ -4376,7 +4393,7 @@
+  * a DFA finisher on this entry?" */
+ static CandRoute cand_finish_of(Ctx *cx)
+ {
+-    return cx->job->fit.chosen == ENGM_DFA ? cand_route_of(cx) : CAND_ROUTE_VM;
++    return cx->job->fit.chosen == ENGM_DFA || cx->job->fit.dfa_search ? cand_route_of(cx) : CAND_ROUTE_VM;
+ }
+ 
+ /* The route the search entry asks LOCATE on: the body's where a DFA-shaped
+@@ -5607,7 +5624,7 @@
+     case DFA_WALK_REV:  return (cand_path_members(cx) & CAND_MR) != 0;
+     case DFA_WALK_ANCH:
+         return (cand_path_members(cx) & CAND_MA) != 0 ||
+-               (dfa_match_entries_emitted(cx) && dfa_match_form(cx) == PCREC_FIN_VERIFY);
++               (!cx->job->fit.dfa_search && dfa_match_entries_emitted(cx) && dfa_match_form(cx) == PCREC_FIN_VERIFY);
+     case DFA_WALK_RETRY:
+         return pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
+                (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0;
+@@ -18857,7 +18874,7 @@
+ {
+     static const char *const form[] = { "none", "premultiplied", "indexed", "mixed" };
+     const char *wrote = form[cx->job->dfa_tr_written], *said = cx->job->dfa_table_said;
+-    if (cx->job->comp_shell || !said) return;   /* `said` is NULL: no DFA scan */
++    if (cx->job->comp_shell || !said || cx->job->fit.dfa_search) return;   /* `said` is NULL: no DFA scan */
+     if (strcmp(wrote, said))
+         pcrec_ctx_fail(cx, 0, "internal error: the DFA_TABLE stamp says \"%s\" and the "
+                        "scan's transition tables were written \"%s\"", said, wrote);
+@@ -19154,6 +19171,7 @@
+  * its mask is the unconditional entry alone. The buffer surface is INERT on
+  * this engine — no resume stack and no trail, so the four sizing facts are 0
+  * and the three `_in` entries accept a descriptor and ignore it. */
++void pcrec_trial_prime_pool(Ctx *cx) { prime_pool_emit(cx, &cx->job->csb); }
+ void pcrec_emit_dfa(Ctx *cx)
+ {
+     StrBuf *c = &cx->job->csb;
+diff -ru src/gen/emit_vm.c trial/src/gen/emit_vm.c
+--- src/gen/emit_vm.c	2026-12-24 11:10:20.351415097 -0500
++++ trial/src/gen/emit_vm.c	2026-12-24 11:53:31.162365236 -0500
+@@ -13367,7 +13367,7 @@
+         "static %sint %s_run(const unsigned char *subject, size_t subject_length,\n"
+         "       size_t search_from, ptrdiff_t (*capture_spans)[2], %s_run_state *run%s)\n"
+         "{\n",
+-        en->ai, g->searchfn, v->p, pcrec_vars_param_text(v->cx));
++        v->cx->job->fit.span_finish ? pcrec_attr_text(PCREC_ATTR_INLINE) : en->ai, g->searchfn, v->p, pcrec_vars_param_text(v->cx));
+     pcrec_sb_puts(c, "    if (search_from > subject_length) return 0;\n");
+     pcrec_emit_startpos_guard(v->cx, c, "    ", "search_from", "subject",
+                               "subject_length", false);
+@@ -13760,6 +13760,8 @@
+             /* [COMPOUND] E0c: the embedded search through its row's
+              * `locate-then-finish` emitter (src/gen/emit_comb.c). */
+             const PcrecEntryText t = { .body = prefn };
++            extern void pcrec_trial_prime_pool(Ctx *cx);
++            if (cx->job->fit.dfa_search) pcrec_trial_prime_pool(cx);
+             pcrec_emit_entry(cx, g, PCREC_ENTRY_PREFILTER, &t);
+         }
+         pcrec_sb_puts(c, "\n");
+@@ -13897,6 +13899,15 @@
+     /* [OPT-LITSCAN] S1 step 6 the run pre-check's search blocks, at file
+      * scope above the one search loop whose pre-check below calls them
+      * ([REQRUN-VM] already above the prefilter where its scan re-enters). */
++    if (cx->job->fit.dfa_search) {
++        const bool sp = pcrec_entry_emitted(cx, PCREC_ENTRY_FIND);
++        if (cx->job->nfa.erased) pcrec_ctx_fail(cx, 0, "internal error: the split's scan is not exact");
++        pcrec_sb_printf(c, "static inline __attribute__((always_inline)) int %s%s(const unsigned char *subject, size_t subject_length,\n"
++            "       size_t search_from, ptrdiff_t (*capture_spans)[2], %s_run_state *run)\n{\n    (void)run;\n"
++            "    return %s(subject, subject_length, search_from, capture_spans);\n}\n\n", sp ? v->p : g->searchfn, sp ? "__find" : "_run", v->p, prefn);
++        if (sp) vm_emit_search_run_prologue(v, g, en);
++        return;
++    }
+     if (!pcrec_req_site_in_prefilter(v->cx)) pcrec_emit_req_run_blocks(v->cx, c);
+     /* [MEMFN] R17-a the VM hat's FIND, defined here for both of its seeks. */
+     pcrec_emit_vm_start_define(v->cx, c, v->p,
+@@ -13915,20 +13926,21 @@
+      * this function's head was. Elsewhere the loop is the `_run` static
+      * itself, today's one function, and the iterator calls it. */
+     const bool split = pcrec_entry_emitted(cx, PCREC_ENTRY_FIND);
++    const bool TSF = cx->job->fit.span_finish;
+     if (split) {
+         pcrec_sb_scaffold_open(c);
+         pcrec_sb_printf(c,
+             "static %sint %s__find(const unsigned char *subject, size_t subject_length,\n"
+             "       size_t search_from, ptrdiff_t (*capture_spans)[2], %s_run_state *run%s)\n"
+             "{\n",
+-            en->ai, v->p, v->p, pcrec_vars_param_text(cx));
++            TSF ? pcrec_attr_text(PCREC_ATTR_INLINE) : en->ai, v->p, v->p, pcrec_vars_param_text(cx));
+         pcrec_sb_scaffold_close(c);
+     } else
+         pcrec_sb_printf(c,
+             "static %sint %s_run(const unsigned char *subject, size_t subject_length,\n"
+             "       size_t search_from, ptrdiff_t (*capture_spans)[2], %s_run_state *run%s)\n"
+             "{\n",
+-            en->ai, g->searchfn, v->p, pcrec_vars_param_text(cx));
++            TSF ? pcrec_attr_text(PCREC_ATTR_INLINE) : en->ai, g->searchfn, v->p, pcrec_vars_param_text(cx));
+     pcrec_sb_printf(c,
+         "    rx_ctx ctx;\n"
+         "    ptrdiff_t result;\n"
+@@ -14248,6 +14260,25 @@
+     /* [K82] where a DFA scan is in front (`prefn`) the handoff moves its first
+      * call; [REQRUN-VM] with none, the attempt loop's own first start
+      * (`handoff-attempts`), and `\G` keeps reading `search_from`. */
++    if (prefn && TSF) {
++        const GroupOffsets *go = pcrec_fact_group_offsets(cx);
++        pcrec_sb_printf(c, "    (void)run; (void)ctx; (void)result; (void)attempt_position;\n"
++            "    if (%s(subject, subject_length, %s, capture_spans) != 1) return 0;\n"
++            "    if (capture_spans) {\n", prefn, first);
++        for (int n = 1; n <= go->ngroups; n++)
++            for (int j = 0; j < 2; j++) {
++                const PfGoBound *b = j ? &go->g[n].end : &go->g[n].start;
++                if (go->g[n].value == PF_GV_DEAD)
++                    pcrec_sb_printf(c, "        capture_spans[%d][%d] = PCREC_UNSET;\n", n, j);
++                else
++                    pcrec_sb_printf(c, "        capture_spans[%d][%d] = capture_spans[0][%d] %c %lld;\n", n, j,
++                        b->anchor == PF_GO_AT_MATCH_START ? 0 : 1,
++                        b->anchor == PF_GO_AT_MATCH_START ? '+' : '-', b->k);
++            }
++        pcrec_sb_puts(c, "    }\n    return 1;\n}\n\n");
++        if (split) vm_emit_search_run_prologue(v, g, en);
++        return;
++    }
+     if (prefn) {
+         pcrec_sb_printf(c,
+             "    {\n"
+diff -ru src/opt/select_engine.c trial/src/opt/select_engine.c
+--- src/opt/select_engine.c	2026-12-24 11:10:20.356415177 -0500
++++ trial/src/opt/select_engine.c	2026-12-24 11:53:09.726855132 -0500
+@@ -108,6 +108,20 @@
+  * takes, as it takes `IslandVerdict` from `forces_island`. A new exit (U4's
+  * live fixed-offset groups, fixcap_design.md §4.2 site 1) writes its own
+  * value here; nothing beside the row re-derives one (r231 F1). */
++#include <stdlib.h>
++#include <string.h>
++int pcrec_trial_capmode(void)
++{
++    const char *e = getenv("CAPMODE");
++    return !e ? 0 : !strcmp(e, "move") ? 1 : !strcmp(e, "split") ? 2 : !strcmp(e, "splitb") ? 3 : 0;
++}
++static bool trial_resolved(Ctx *cx)
++{
++    const GroupOffsets *go = pcrec_fact_group_offsets(cx);
++    for (int n = 1; n <= go->ngroups; n++)
++        if (go->g[n].value == PF_GV_TRACKED) return false;
++    return true;
++}
+ static unsigned forces_captures(Ctx *cx, const Ast *a, size_t *why_pos,
+                                 const char **why)
+ {
+@@ -149,6 +163,7 @@
+         cx->caps_verdict = CAPV_DEAD;
+         return ENGM_DFA | ENGM_VM;
+     }
++    if (pcrec_trial_capmode() == 1 && trial_resolved(cx)) { cx->caps_verdict = CAPV_FIXED; return ENGM_DFA | ENGM_VM; }
+     cx->caps_verdict = CAPV_LIVE;
+     *why_pos = cx->first_cap_pos;
+     *why = "capture group";
+@@ -1742,6 +1757,7 @@
+      * row writes it, and refused below if it never does. */
+     cx->caps_verdict = CAPV_UNWRITTEN;
+     unsigned char caps_verdict = CAPV_UNWRITTEN;
++    bool trial_other = false;
+     for (size_t i = 0; i < sizeof analyses / sizeof analyses[0]; i++) {
+         size_t p = 0;
+         const char *w = NULL;
+@@ -1754,6 +1770,7 @@
+         if (analyses[i].forces == forces_captures)
+             caps_verdict = cx->caps_verdict;
+         const bool fired = !(m & ENGM_DFA);
++        if (fired && analyses[i].forces != forces_captures) trial_other = true;
+         const bool walked = analyses[i].why_from_walk;
+         if (fired && !why && !why_nd) {
+             why = w; why_pos = p; why_nd = walked;
+@@ -1856,11 +1873,14 @@
+ 
+     prefilter_decision(cx, &fit, why_pos);
+     fit.engine_sel = esel_of(cx, &fit);
++    fit.span_finish = pcrec_trial_capmode() >= 2 && fit.chosen == ENGM_VM && fit.prefilter &&
++        !fit.prefilter_collapsed && !trial_other && caps_verdict == CAPV_LIVE && trial_resolved(cx);
++    fit.dfa_search = fit.span_finish && pcrec_trial_capmode() == 3;
+ 
+     cx->job->fit = fit;
+     /* [CHECKERS] U3 step 3 the product-bearing bit's DFA conjunct, LATCHED
+      * here and only here (internal.h `Ctx.product.dfa`, r194 F5) */
+-    cx->product.dfa = fit.chosen == ENGM_DFA;
++    cx->product.dfa = fit.chosen == ENGM_DFA || fit.dfa_search;
+ #ifdef PCREC_CAND_TRACE
+     fit_trace_admit_attrib(cx);
+ #endif

@@ -1,0 +1,251 @@
+src	enc	ncaps	prefilter	cell	kind	len	matches	base	trial	same	pattern_esc
+hand		2	-	size	-	0	0	11883	15581	same	[ab]*a[ab]{8}(c)
+hand		2	-	one	s	10	1	800	515	same	[ab]*a[ab]{8}(c)
+hand		2	-	one	f	10	1	937	606	same	[ab]*a[ab]{8}(c)
+hand		2	-	here	m	10	1	289	220	same	[ab]*a[ab]{8}(c)
+hand		2	-	one-mid	s	12	1	855	554	same	[ab]*a[ab]{8}(c)
+hand		2	-	here-mid	m	12	1	305	246	same	[ab]*a[ab]{8}(c)
+hand		2	-	none256	s	256	0	167	144	same	[ab]*a[ab]{8}(c)
+hand		2	-	none4096	s	4096	0	529	506	same	[ab]*a[ab]{8}(c)
+hand		2	-	here-no	m	32	0	163	84	same	[ab]*a[ab]{8}(c)
+hand		2	-	here-no4096	m	4096	0	163	84	same	[ab]*a[ab]{8}(c)
+hand		2	-	small	s	26	1	825	540	same	[ab]*a[ab]{8}(c)
+hand		2	-	small	f	26	1	962	631	same	[ab]*a[ab]{8}(c)
+hand		2	-	sparse256	s	256	1	920	635	same	[ab]*a[ab]{8}(c)
+hand		2	-	sparse4096	s	4096	1	1651	1366	same	[ab]*a[ab]{8}(c)
+hand		2	-	dense4096	f	4096	372	309275	202096	same	[ab]*a[ab]{8}(c)
+hand		2	-	dense4096	s	4096	1	807	522	same	[ab]*a[ab]{8}(c)
+hand		2	-	prose4096	s	4012	1	23421	23932	same	[ab]*a[ab]{8}(c)
+hand		2	-	prose4096	f	4012	1	23558	24023	same	[ab]*a[ab]{8}(c)
+hand		2	-	long	s	307	1	9740	7079	same	[ab]*a[ab]{8}(c)
+hand		2	-	long	f	307	1	9877	7170	same	[ab]*a[ab]{8}(c)
+hand		2	-	herelong	m	307	1	2665	4081	same	[ab]*a[ab]{8}(c)
+hand		2	-	long-in	s	323	1	9775	7114	same	[ab]*a[ab]{8}(c)
+hand		2	-	size	-	0	0	30380	52478	same	[ab]*a[ab]{10}(c)
+hand		2	-	one	s	12	1	876	575	same	[ab]*a[ab]{10}(c)
+hand		2	-	one	f	12	1	1013	666	same	[ab]*a[ab]{10}(c)
+hand		2	-	here	m	12	1	305	246	same	[ab]*a[ab]{10}(c)
+hand		2	-	one-mid	s	14	1	931	614	same	[ab]*a[ab]{10}(c)
+hand		2	-	here-mid	m	14	1	321	272	same	[ab]*a[ab]{10}(c)
+hand		2	-	none256	s	256	0	167	144	same	[ab]*a[ab]{10}(c)
+hand		2	-	none4096	s	4096	0	529	506	same	[ab]*a[ab]{10}(c)
+hand		2	-	here-no	m	32	0	166	84	same	[ab]*a[ab]{10}(c)
+hand		2	-	here-no4096	m	4096	0	166	84	same	[ab]*a[ab]{10}(c)
+hand		2	-	small	s	28	1	901	600	same	[ab]*a[ab]{10}(c)
+hand		2	-	small	f	28	1	1038	691	same	[ab]*a[ab]{10}(c)
+hand		2	-	sparse256	s	256	1	996	695	same	[ab]*a[ab]{10}(c)
+hand		2	-	sparse4096	s	4096	1	1727	1426	same	[ab]*a[ab]{10}(c)
+hand		2	-	dense4096	f	4096	315	285843	190040	same	[ab]*a[ab]{10}(c)
+hand		2	-	dense4096	s	4096	1	883	582	same	[ab]*a[ab]{10}(c)
+hand		2	-	prose4096	s	4014	1	23497	23992	same	[ab]*a[ab]{10}(c)
+hand		2	-	prose4096	f	4014	1	23634	24083	same	[ab]*a[ab]{10}(c)
+hand		2	-	long	s	309	1	9816	7139	same	[ab]*a[ab]{10}(c)
+hand		2	-	long	f	309	1	9953	7230	same	[ab]*a[ab]{10}(c)
+hand		2	-	herelong	m	309	1	2681	4107	same	[ab]*a[ab]{10}(c)
+hand		2	-	long-in	s	325	1	9851	7174	same	[ab]*a[ab]{10}(c)
+hand		2	-	size	-	0	0	7284	40460	same	([a-z]{1,2000})@
+hand		2	-	one	s	2	1	292	193	same	([a-z]{1,2000})@
+hand		2	-	one	f	2	1	392	284	same	([a-z]{1,2000})@
+hand		2	-	here	m	2	1	98	115	same	([a-z]{1,2000})@
+hand		2	-	one-mid	s	4	1	373	245	same	([a-z]{1,2000})@
+hand		2	-	here-mid	m	4	1	122	141	same	([a-z]{1,2000})@
+hand		2	-	none256	s	256	0	145	143	same	([a-z]{1,2000})@
+hand		2	-	none4096	s	4096	0	507	505	same	([a-z]{1,2000})@
+hand		2	-	here-no	m	32	0	70	84	same	([a-z]{1,2000})@
+hand		2	-	here-no4096	m	4096	0	70	84	same	([a-z]{1,2000})@
+hand		2	-	small	s	18	1	364	218	same	([a-z]{1,2000})@
+hand		2	-	small	f	18	1	493	357	same	([a-z]{1,2000})@
+hand		2	-	sparse256	s	256	1	1841	267	same	([a-z]{1,2000})@
+hand		2	-	sparse4096	s	4096	1	12726	634	same	([a-z]{1,2000})@
+hand		2	-	dense4096	f	4096	1365	439700	301848	same	([a-z]{1,2000})@
+hand		2	-	dense4096	s	4096	1	299	201	same	([a-z]{1,2000})@
+hand		2	-	prose4096	s	4004	1	27544	626	same	([a-z]{1,2000})@
+hand		2	-	prose4096	f	4004	1	27644	765	same	([a-z]{1,2000})@
+hand		2	-	long	s	301	1	11719	7433	same	([a-z]{1,2000})@
+hand		2	-	long	f	301	1	11819	7524	same	([a-z]{1,2000})@
+hand		2	-	herelong	m	301	1	3686	4002	same	([a-z]{1,2000})@
+hand		2	-	long-in	s	317	1	11798	7465	same	([a-z]{1,2000})@
+hand		2	-	size	-	0	0	7280	7682	same	([a-z]{1,500})@
+hand		2	-	one	s	2	1	305	208	same	([a-z]{1,500})@
+hand		2	-	one	f	2	1	404	298	same	([a-z]{1,500})@
+hand		2	-	here	m	2	1	98	115	same	([a-z]{1,500})@
+hand		2	-	one-mid	s	4	1	390	265	same	([a-z]{1,500})@
+hand		2	-	here-mid	m	4	1	122	141	same	([a-z]{1,500})@
+hand		2	-	none256	s	256	0	145	136	same	([a-z]{1,500})@
+hand		2	-	none4096	s	4096	0	507	498	same	([a-z]{1,500})@
+hand		2	-	here-no	m	32	0	70	84	same	([a-z]{1,500})@
+hand		2	-	here-no4096	m	4096	0	70	84	same	([a-z]{1,500})@
+hand		2	-	small	s	18	1	564	456	same	([a-z]{1,500})@
+hand		2	-	small	f	18	1	692	588	same	([a-z]{1,500})@
+hand		2	-	sparse256	s	256	1	6612	7169	same	([a-z]{1,500})@
+hand		2	-	sparse4096	s	4096	1	13335	14620	same	([a-z]{1,500})@
+hand		2	-	dense4096	f	4096	1365	529787	359143	same	([a-z]{1,500})@
+hand		2	-	dense4096	s	4096	1	313	215	same	([a-z]{1,500})@
+hand		2	-	prose4096	s	4004	1	10643	10244	same	([a-z]{1,500})@
+hand		2	-	prose4096	f	4004	1	10742	10334	same	([a-z]{1,500})@
+hand		2	-	long	s	301	1	12330	8047	same	([a-z]{1,500})@
+hand		2	-	long	f	301	1	12429	8137	same	([a-z]{1,500})@
+hand		2	-	herelong	m	301	1	3686	4002	same	([a-z]{1,500})@
+hand		2	-	long-in	s	317	1	12664	8302	same	([a-z]{1,500})@
+hand		2	-	size	-	0	0	8102	4174	same	"([^"]{0,100})"
+hand		2	-	one	s	2	1	310	219	same	"([^"]{0,100})"
+hand		2	-	one	f	2	1	406	309	same	"([^"]{0,100})"
+hand		2	-	here	m	2	1	97	131	same	"([^"]{0,100})"
+hand		2	-	one-mid	s	4	1	386	263	same	"([^"]{0,100})"
+hand		2	-	here-mid	m	4	1	127	149	same	"([^"]{0,100})"
+hand		2	-	none256	s	256	0	191	156	same	"([^"]{0,100})"
+hand		2	-	none4096	s	4096	0	553	518	same	"([^"]{0,100})"
+hand		2	-	here-no	m	32	0	56	92	same	"([^"]{0,100})"
+hand		2	-	here-no4096	m	4096	0	56	92	same	"([^"]{0,100})"
+hand		2	-	small	s	18	1	330	239	same	"([^"]{0,100})"
+hand		2	-	small	f	18	1	504	391	same	"([^"]{0,100})"
+hand		2	-	sparse256	s	256	1	379	288	same	"([^"]{0,100})"
+hand		2	-	sparse4096	s	4096	1	746	655	same	"([^"]{0,100})"
+hand		2	-	dense4096	f	4096	1057	381776	277233	same	"([^"]{0,100})"
+hand		2	-	dense4096	s	4096	1	320	229	same	"([^"]{0,100})"
+hand		2	-	prose4096	s	4004	1	738	647	same	"([^"]{0,100})"
+hand		2	-	prose4096	f	4004	1	834	737	same	"([^"]{0,100})"
+hand		2	-	size	-	0	0	9738	4863	same	key=([0-9a-f]{32})\\b
+hand		2	-	one	s	36	1	1432	805	same	key=([0-9a-f]{32})\\b
+hand		2	-	one	f	36	1	1537	896	same	key=([0-9a-f]{32})\\b
+hand		2	-	here	m	36	1	579	522	same	key=([0-9a-f]{32})\\b
+hand		2	-	one-mid	s	36	1	1438	811	same	key=([0-9a-f]{32})\\b
+hand		2	-	here-mid	m	36	1	579	522	same	key=([0-9a-f]{32})\\b
+hand		2	-	none256	s	256	0	144	140	same	key=([0-9a-f]{32})\\b
+hand		2	-	none4096	s	4096	0	516	512	same	key=([0-9a-f]{32})\\b
+hand		2	-	here-no	m	32	0	57	84	same	key=([0-9a-f]{32})\\b
+hand		2	-	here-no4096	m	4096	0	57	84	same	key=([0-9a-f]{32})\\b
+hand		2	-	small	s	52	1	1455	814	same	key=([0-9a-f]{32})\\b
+hand		2	-	small	f	52	1	1560	905	same	key=([0-9a-f]{32})\\b
+hand		2	-	sparse256	s	256	1	1494	853	same	key=([0-9a-f]{32})\\b
+hand		2	-	sparse4096	s	4096	1	1871	1230	same	key=([0-9a-f]{32})\\b
+hand		2	-	dense4096	f	4096	110	160998	90256	same	key=([0-9a-f]{32})\\b
+hand		2	-	dense4096	s	4096	1	1455	814	same	key=([0-9a-f]{32})\\b
+hand		2	-	prose4096	s	4038	1	1868	1227	same	key=([0-9a-f]{32})\\b
+hand		2	-	prose4096	f	4038	1	1973	1318	same	key=([0-9a-f]{32})\\b
+hand		2	-	size	-	0	0	11343	9017	same	(\\w{1,64})@example\\.com
+hand		2	-	one	s	13	1	681	566	same	(\\w{1,64})@example\\.com
+hand		2	-	one	f	13	1	778	657	same	(\\w{1,64})@example\\.com
+hand		2	-	here	m	13	1	113	258	same	(\\w{1,64})@example\\.com
+hand		2	-	one-mid	s	15	1	775	628	same	(\\w{1,64})@example\\.com
+hand		2	-	here-mid	m	15	1	145	284	same	(\\w{1,64})@example\\.com
+hand		2	-	none256	s	256	0	153	145	same	(\\w{1,64})@example\\.com
+hand		2	-	none4096	s	4096	0	515	507	same	(\\w{1,64})@example\\.com
+hand		2	-	here-no	m	32	0	74	84	same	(\\w{1,64})@example\\.com
+hand		2	-	here-no4096	m	4096	0	74	84	same	(\\w{1,64})@example\\.com
+hand		2	-	small	s	29	1	955	831	same	(\\w{1,64})@example\\.com
+hand		2	-	small	f	29	1	1052	922	same	(\\w{1,64})@example\\.com
+hand		2	-	sparse256	s	256	1	2500	2582	same	(\\w{1,64})@example\\.com
+hand		2	-	sparse4096	s	4096	1	2864	2946	same	(\\w{1,64})@example\\.com
+hand		2	-	dense4096	f	4096	292	222850	180228	same	(\\w{1,64})@example\\.com
+hand		2	-	dense4096	s	4096	1	690	575	same	(\\w{1,64})@example\\.com
+hand		2	-	prose4096	s	4015	1	2504	2424	same	(\\w{1,64})@example\\.com
+hand		2	-	prose4096	f	4015	1	2601	2515	same	(\\w{1,64})@example\\.com
+hand		2	-	size	-	0	0	5902	3284	same	^(\\d{1,3}(?:\\.\\d{1,3}){3})$
+hand		2	-	one	s	7	1	414	145	same	^(\\d{1,3}(?:\\.\\d{1,3}){3})$
+hand		2	-	one	f	7	1	554	250	same	^(\\d{1,3}(?:\\.\\d{1,3}){3})$
+hand		2	-	here	m	7	1	265	190	same	^(\\d{1,3}(?:\\.\\d{1,3}){3})$
+hand		2	-	one-mid	s	11	1	491	186	same	^(\\d{1,3}(?:\\.\\d{1,3}){3})$
+hand		2	-	here-mid	m	11	1	301	231	same	^(\\d{1,3}(?:\\.\\d{1,3}){3})$
+hand		2	-	none256	s	256	0	115	56	same	^(\\d{1,3}(?:\\.\\d{1,3}){3})$
+hand		2	-	none4096	s	4096	0	115	56	same	^(\\d{1,3}(?:\\.\\d{1,3}){3})$
+hand		2	-	here-no	m	32	0	126	89	same	^(\\d{1,3}(?:\\.\\d{1,3}){3})$
+hand		2	-	here-no4096	m	4096	0	126	89	same	^(\\d{1,3}(?:\\.\\d{1,3}){3})$
+hand		2	-	size	-	0	0	4304	2175	same	foo(bar)
+hand		2	-	one	s	6	1	284	105	same	foo(bar)
+hand		2	-	one	f	6	1	372	207	same	foo(bar)
+hand		2	-	here	m	6	1	74	165	same	foo(bar)
+hand		2	-	one-mid	s	6	1	284	105	same	foo(bar)
+hand		2	-	here-mid	m	6	1	74	165	same	foo(bar)
+hand		2	-	none256	s	256	0	177	135	same	foo(bar)
+hand		2	-	none4096	s	4096	0	539	497	same	foo(bar)
+hand		2	-	here-no	m	32	0	56	90	same	foo(bar)
+hand		2	-	here-no4096	m	4096	0	56	90	same	foo(bar)
+hand		2	-	small	s	22	1	294	105	same	foo(bar)
+hand		2	-	small	f	22	1	458	236	same	foo(bar)
+hand		2	-	sparse256	s	256	1	343	154	same	foo(bar)
+hand		2	-	sparse4096	s	4096	1	710	521	same	foo(bar)
+hand		2	-	dense4096	f	4096	585	168594	63299	same	foo(bar)
+hand		2	-	dense4096	s	4096	1	294	105	same	foo(bar)
+hand		2	-	prose4096	s	4008	1	3064	2827	same	foo(bar)
+hand		2	-	prose4096	f	4008	1	3152	2929	same	foo(bar)
+hand		2	-	size	-	0	0	8261	4408	same	user=(\\w+)
+hand		2	-	one	s	6	1	459	383	same	user=(\\w+)
+hand		2	-	one	f	6	1	569	474	same	user=(\\w+)
+hand		2	-	here	m	6	1	96	182	same	user=(\\w+)
+hand		2	-	one-mid	s	8	1	527	428	same	user=(\\w+)
+hand		2	-	here-mid	m	8	1	120	196	same	user=(\\w+)
+hand		2	-	none256	s	256	0	144	144	same	user=(\\w+)
+hand		2	-	none4096	s	4096	0	506	506	same	user=(\\w+)
+hand		2	-	here-no	m	32	0	57	94	same	user=(\\w+)
+hand		2	-	here-no4096	m	4096	0	57	94	same	user=(\\w+)
+hand		2	-	small	s	22	1	482	406	same	user=(\\w+)
+hand		2	-	small	f	22	1	631	546	same	user=(\\w+)
+hand		2	-	sparse256	s	256	1	531	455	same	user=(\\w+)
+hand		2	-	sparse4096	s	4096	1	898	822	same	user=(\\w+)
+hand		2	-	dense4096	f	4096	585	288179	239750	same	user=(\\w+)
+hand		2	-	dense4096	s	4096	1	482	398	same	user=(\\w+)
+hand		2	-	prose4096	s	4008	1	890	814	same	user=(\\w+)
+hand		2	-	prose4096	f	4008	1	1000	905	same	user=(\\w+)
+hand		2	-	long	s	305	1	9734	6071	same	user=(\\w+)
+hand		2	-	long	f	305	1	9842	6162	same	user=(\\w+)
+hand		2	-	herelong	m	305	1	3684	1978	same	user=(\\w+)
+hand		2	-	long-in	s	321	1	9760	6096	same	user=(\\w+)
+hand		2	-	size	-	0	0	9485	5654	same	<a href="([^"]*)">
+hand		2	-	one	s	11	1	695	590	same	<a href="([^"]*)">
+hand		2	-	one	f	11	1	784	680	same	<a href="([^"]*)">
+hand		2	-	here	m	11	1	105	259	same	<a href="([^"]*)">
+hand		2	-	one-mid	s	13	1	750	617	same	<a href="([^"]*)">
+hand		2	-	here-mid	m	13	1	129	274	same	<a href="([^"]*)">
+hand		2	-	none256	s	256	0	145	137	same	<a href="([^"]*)">
+hand		2	-	none4096	s	4096	0	507	499	same	<a href="([^"]*)">
+hand		2	-	here-no	m	32	0	60	94	same	<a href="([^"]*)">
+hand		2	-	here-no4096	m	4096	0	60	94	same	<a href="([^"]*)">
+hand		2	-	small	s	27	1	717	610	same	<a href="([^"]*)">
+hand		2	-	small	f	27	1	806	700	same	<a href="([^"]*)">
+hand		2	-	sparse256	s	256	1	812	705	same	<a href="([^"]*)">
+hand		2	-	sparse4096	s	4096	1	1543	1436	same	<a href="([^"]*)">
+hand		2	-	dense4096	f	4096	318	232411	198932	same	<a href="([^"]*)">
+hand		2	-	dense4096	s	4096	1	707	600	same	<a href="([^"]*)">
+hand		2	-	prose4096	s	4013	1	1205	1098	same	<a href="([^"]*)">
+hand		2	-	prose4096	f	4013	1	1294	1188	same	<a href="([^"]*)">
+hand		2	-	long	s	311	1	8265	4556	same	<a href="([^"]*)">
+hand		2	-	long	f	311	1	8352	4646	same	<a href="([^"]*)">
+hand		2	-	herelong	m	311	1	3705	2062	same	<a href="([^"]*)">
+hand		2	-	long-in	s	327	1	8290	4579	same	<a href="([^"]*)">
+hand		2	-	size	-	0	0	4698	2032	same	^(\\w+)$
+hand		2	-	one	s	1	1	133	72	same	^(\\w+)$
+hand		2	-	one	f	1	1	228	160	same	^(\\w+)$
+hand		2	-	here	m	1	1	85	117	same	^(\\w+)$
+hand		2	-	one-mid	s	3	1	181	96	same	^(\\w+)$
+hand		2	-	here-mid	m	3	1	109	141	same	^(\\w+)$
+hand		2	-	none256	s	256	0	90	61	same	^(\\w+)$
+hand		2	-	none4096	s	4096	0	90	61	same	^(\\w+)$
+hand		2	-	here-no	m	32	0	72	94	same	^(\\w+)$
+hand		2	-	here-no4096	m	4096	0	72	94	same	^(\\w+)$
+hand		2	-	long	s	300	1	7012	3363	same	^(\\w+)$
+hand		2	-	long	f	300	1	7107	3451	same	^(\\w+)$
+hand		2	-	herelong	m	300	1	3673	3408	same	^(\\w+)$
+hand		2	-	long-in	s	316	0	90	61	same	^(\\w+)$
+hand		2	-	size	-	0	0	9738	9738	same	(?:GET|POST) (\\S+)
+hand		2	-	one	s	5	1	449	449	same	(?:GET|POST) (\\S+)
+hand		2	-	one	f	5	1	550	550	same	(?:GET|POST) (\\S+)
+hand		2	-	here	m	5	1	117	117	same	(?:GET|POST) (\\S+)
+hand		2	-	one-mid	s	8	1	526	526	same	(?:GET|POST) (\\S+)
+hand		2	-	here-mid	m	8	1	153	153	same	(?:GET|POST) (\\S+)
+hand		2	-	none256	s	256	0	150	150	same	(?:GET|POST) (\\S+)
+hand		2	-	none4096	s	4096	0	512	512	same	(?:GET|POST) (\\S+)
+hand		2	-	here-no	m	32	0	64	64	same	(?:GET|POST) (\\S+)
+hand		2	-	here-no4096	m	4096	0	64	64	same	(?:GET|POST) (\\S+)
+hand		2	-	small	s	21	1	574	574	same	(?:GET|POST) (\\S+)
+hand		2	-	small	f	21	1	714	714	same	(?:GET|POST) (\\S+)
+hand		2	-	sparse256	s	256	1	623	623	same	(?:GET|POST) (\\S+)
+hand		2	-	sparse4096	s	4096	1	990	990	same	(?:GET|POST) (\\S+)
+hand		2	-	dense4096	f	4096	682	392489	392489	same	(?:GET|POST) (\\S+)
+hand		2	-	dense4096	s	4096	1	472	472	same	(?:GET|POST) (\\S+)
+hand		2	-	prose4096	s	4007	1	1501	1501	same	(?:GET|POST) (\\S+)
+hand		2	-	prose4096	f	4007	1	1602	1602	same	(?:GET|POST) (\\S+)
+hand		2	-	long	s	305	1	7951	7951	same	(?:GET|POST) (\\S+)
+hand		2	-	long	f	305	1	8052	8052	same	(?:GET|POST) (\\S+)
+hand		2	-	herelong	m	305	1	3717	3717	same	(?:GET|POST) (\\S+)
+hand		2	-	long-in	s	321	1	8078	8078	same	(?:GET|POST) (\\S+)

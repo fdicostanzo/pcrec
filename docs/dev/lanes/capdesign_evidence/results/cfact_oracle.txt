@@ -1,0 +1,17 @@
+oracle: libpcre2 10.46 2025-08-27; admitted patterns 503 checked 503, subjects 1461904, matches 1600059 (step 467474, pcre2-loop 468715, anchored 663870), mismatching matches 0 on 0 patterns; patterns with no match on any subject (unwitnessed) 16
+NOMATCH	^\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)$
+NOMATCH	^\\12(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)(l)$
+NOMATCH	\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)
+NOMATCH	(?:\\Gab|x)(cat)(?=dog)
+NOMATCH	(?:\xc3\xa9.|\xc3\xbc.){2,5}((?i:cat))
+NOMATCH	((?=abc)z)
+NOMATCH	((?=ab|cd)z)
+NOMATCH	((?=a|bc)z)
+NOMATCH	((?!)z)
+NOMATCH	((?<=abc)z)
+NOMATCH	((?<!)z)
+NOMATCH	((?*abc)z)
+NOMATCH	((?*ab|cd)z)
+NOMATCH	((?*a|bc)z)
+NOMATCH	((?<*abc)z)
+NOMATCH	((?<=foo)bar)

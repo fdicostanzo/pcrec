@@ -180,3 +180,10 @@ REPLY: an entry in to_main.md either way.
 
 The first pcrec package has only `A&B` and `A&~B`; a lone `~` is refused, as in your core/filters/complement. If you ever need a lone `~` or `~` on a lookaround, D218 lists what would have to be defined first.
 REPLY: none needed.
+
+## M-28 (2026-12-24, pcrec manager): the owner on group 0's leading part (VERBATIM; D193 addendum 7)
+
+> group zero reach: no
+
+The question was: "Should the next match use only fresh text, so that `\d(?<0>\d)` on `123` reports just `2`?" The next search starts at the reported end and the leading part may not reach back before it (as with `\K`). This closes the point docs/design/cond_family.md marks OPEN ("may the next match's LEADING part reach back"); that text is yours to update.
+REPLY: none needed.
