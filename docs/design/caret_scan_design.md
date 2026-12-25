@@ -1,353 +1,430 @@
 # `^` on some branches, on the ordinary scan: design
-STATUS: DRAFT rev 1 (lane caretdesign, 2026-12-24). No build before the owner has seen it (D228).
-FROM: `caret_scan_arch.md` (ACCEPTED; "the note"), D228, D229 and its addendum 1. EVIDENCE: `docs/dev/lanes/caretdesign_evidence/` (`E4`; the note's `E2`, `E3` keep their names).
-Numbers are instruction counts from this box on trial compilers, not times. Each names its probe `Q-n`; the commands are at the end.
+STATUS: DRAFT rev 2 (lane caretdesign2, 2026-12-25), after review r336. No build before the owner has seen it (D228): his page is `docs/dev/lanes/caretdesign2_owner.md`.
+FROM: `caret_scan_arch.md` (ACCEPTED; "the note"), D228, D229 and its addendum 1. EVIDENCE: `docs/dev/lanes/caretdesign2_evidence/` (`E5`; the older `E2`, `E3`, `E4` are the note's and revision 1's).
+Numbers are instruction counts of trial compilers against main at 8e2904663, not times. Every run compared the answers. Each names its probe `P-n`; the commands are at the end.
 
-## For the owner
+**The words used here.** The *attempt scan* tries a match at every position. The *ordinary scan* reads forward to where a match ends, then backward to where it starts. A pattern *moves* when it goes from the first to the second.
 
-**What changes.** A pattern with `^` on only some of its branches, such as `(?:^|\s)foo(?:\s|$)`, is searched today by trying a match at every position in turn.
-It gets the search most other patterns have: one pass forward to where a match ends, then back to where it starts. The answers do not change.
-Patterns with `^` in front of everything (`^abc`) and line starts (`(?m)^abc`) keep today's code to the byte.
+## What changed since revision 1
 
-**The gains.**
+| r336 | what it said | here |
+|---|---|---|
+| F1, F2 | two searches lose the test for a needed byte | main's fix does not reach the moved patterns (63 and 60 times are still there); the `front` cell of the scan-choice table keeps today's test |
+| F3 | one match over the whole text costs 4 to 8 times | up to 8.9 found; on the owner's page |
+| F4 | the timing table refuses itself | rebuilt; a script runs it, and its output on today's figures is in this document |
+| F5 to F8 | the owner section | replaced by the owner's page |
+| F9, F21 | the cause of the 1.16; the calibrated number | stated in U-F and in standing question 3 |
+| F10 to F14 | the bound's walk, the machines, the ladder, the byte test | "The bound", "Which machines", "When the machines do not fit", the table |
+| F15 to F18 | RM-3, the header, the checks, the readers | in each unit |
+| F19 | why the handoff never meets the relocated walks | U-F, "Where it applies" |
+| F20 | a nearer floor | stands in [ENG-ABS-CARET] with its trigger; not here |
 
-- On ordinary text the typical pattern of this kind does about 0.4 of today's work. A long ModSecurity rule does a third.
-- Some searches whose time grows with the square of the text become linear. `(?:^|b)[a-c]+\d` on 16 KiB of `a`: from 1,074 million instructions to 131 thousand.
-- A by-product for patterns you already have, with no `^` in them: `\bkey=[a-z]+[^#]*d\b` on 256 KiB with one match at the end goes from 4.5 million instructions to 25 thousand.
-  Today the way back reads the whole text again, although the search had already jumped to `key=`.
-
-**The losses.**
-
-- Where most of the text lies inside matches, each match is read twice. `(?:^|,)[^,\n]*` on a CSV file does 1.8 times today's work; a text of nothing but blank lines, with `(?:^|\n)\s*(?:\n|$)`, 4.8 times.
-- Where a pattern holds a fixed text and nearly every occurrence of it is a match, 1.5 to 2.5 times, however rare the matches are: today already jumps from one to the next.
-- Over the 54 patterns of our lists that change, the worst text we found for each costs 1.27 times at the median and 3.0 times at most.
-- The compiled code grows by about a tenth.
-
-**The switch.** `-fno-one-pass-caret`, per pattern, brings today's search back exactly.
-
-**Your exception is not needed any more.** You ruled that a pattern that today skips by a fixed text keeps today's search. The reason was one pattern that would have cost up to 288 times.
-That cost came from the way back reading past the place the search had jumped to. We tried stopping it there: the 288 becomes 1.85, and none of 75 new patterns written to provoke the loss costs more than 2.7 times (24 of them cost more than 4 times without the stop, one 290).
-So the design has no exception, as you ruled on 2026-12-24 for this case (`jump-rule`).
-
-**Before it lands** both searches are timed, a CSV text included, against limits written down in this document before any measurement.
+Three things are new. **The ladder rows are gone:** a compile that does not fit runs again from the start. **A split part can refuse a whole compile** since K235, so the split asks one more question first. **U-F is the unit U4d-i** of the captures design: one mechanism, landed once.
 
 ## Goals
 
 In order; the higher one wins a conflict.
 
 1. **No answer moves.** For every caller: 0 differences against libpcre2, search and match-here, both encodings.
-2. **No pattern outside the moved set gets slower.** For users who do not know this feature: the C of every pattern on the table's `no-anchor`, `gstart`, `pinned`, `one-byte-before` and `does-not-fit` rows is byte-identical in unit U-A; in unit U-F at most 1.05 times on ordinary text, timed.
-3. **The moved patterns gain on ordinary text and are bounded elsewhere.** Median at most 0.70 of today's time on ordinary text; no cell over 4 times.
-4. **`^` is one row, not a case.** For maintainers: no `if` about `^` outside the context row, the scan-choice table and the tree walk beside it.
+2. **No pattern outside the moved set changes,** but for the one line of U-F. For users who do not know this feature: the C of every pattern on the table's other rows is byte-identical in U-A.
+3. **U-F: at most a fifth of today's work** where one match ends a long text and the search had jumped to its fixed text.
+4. **The moved patterns gain on ordinary text** (he was told 0.4 at the median), and every kind of loss is one the owner has been shown with its figure.
+5. **`^` is one row, not a case.** For maintainers: no `if` about `^` outside the context row, the scan-choice table and the tree walks beside it.
 
 **Not goals:** line starts (U-B, later); `\G`; start anchors on the character-stepped form; choosing the search from a sample of the user's text (D229's follow-up idea); faster find-all on dense matches.
 
-## What this design changes in the note
-
-The site map and the first units stand, with three exceptions, each forced by a trial.
-
-| the note | here | why |
-|---|---|---|
-| units RM-1, RM-3, U-A | **U-F comes before them**: the nearer floor of the backward pass | it removes the reason for item 8's exception, and is right and useful without `^` |
-| `line-start` asks for the NEWLINE; any other one-byte look-behind beside `^` goes to `ordinary` (r332 G6, "not run") | the row asks for ONE byte value, any; it is named `one-byte-before` | run now (Q-6): the newline-only test costs 53 to 297 times today at 8 KiB, on texts without that byte, in all four patterns tried |
-| K199's pattern is the only one that loses by the jump | true of the corpus only: 24 of 75 new patterns lose over 4 times without U-F, `(?:^\|\s)foo[a-z]+[^#]*d` among them (195) | Q-4 |
-
 ## Unit U-F: the backward pass stops where the jump landed
 
-### The rule
+### The rule, and its one owner
 
-Today a search that jumps to a fixed text runs its forward pass from there (`handoff_position`, `pcrec_emit_req_byte_check`), and its backward pass down to where the caller asked (`search_from`).
-**The backward pass's floor becomes `handoff_position`.** In `unanch_scan`, before `emit_reverse_block`, where the RECOVER row is `reverse-pass`, the body is the caller-facing one and `req_use` is the handoff with a bounded K:
+Today a search that jumps to a fixed text runs its forward pass from there (`handoff_position`), and its backward pass down to where the caller asked (`search_from`).
+**The backward pass's floor becomes `handoff_position`:** the line `search_from = handoff_position;` in front of the backward pass.
 
-    search_from = handoff_position;
+`fixcap_design.md` section 9 has the same change as **U4d-i**: the same variable, the same value, the same place, for every artifact with a handoff and a backward pass. They are ONE mechanism.
+It lands **once, first, as U-F**, before U4d-iii and before U-A; both need it and neither needs the other. The row U4d-i becomes a pointer, proposed text for its owner: "landed as U-F of `caret_scan_design.md`; U4d-iii requires it". Its cells come here: see "Checks".
 
-The form is not new: `rev-end` and the landmark walk already write `search_from = revend_start;` and `search_from = lmwalk_start;`.
+### Where it applies
+
+Two emitters write a handoff and a backward pass in one body. Both take the line:
+
+| emitter | site | since |
+|---|---|---|
+| the byte scan | `unanch_scan`, before `emit_reverse_block` | always |
+| the character walk | `emit_island`, before its backward loop | D232, which gave it the handoff. It adds 9 utf8 corpus patterns, 131 when the whole corpus is read under `(*UCP)` |
+
+The condition is one function both ask, `rev_floor_at_handoff(cx)`: RECOVER runs the backward pass, the body is the caller-facing one, and `req_use` is the handoff. A VM hybrid's internal pre-filter is out: its caller already starts it at the jump.
+`unanch_scan` is also entered by the relocations of the rev-end and landmark walks, which have moved `search_from` themselves. No handoff reaches them, because only a body whose front asks FIRST can take one (`cand_front_first`). `emit_presence_only` asserts that; the unit adds the same internal error at the three relocated calls.
 
 ### Is it always right?
 
 Yes, for the jump made at the ENTRY.
 
-- The entry's claim (tuning.md §2.41¶1) is that no match begins in `[search_from, handoff_position)`. So a search from `handoff_position` gives the same answer as one from `search_from`: same end, same start.
-- The backward pass, given an end and a floor, returns the leftmost start at or after that floor. It is right for every floor a caller may pass, and `handoff_position` is such a value: at or before the subject's end, and rounded to a character start under utf8 (§2.41¶8).
-- What lies below the floor is still read where it must be: a look-behind's bytes through the RESOLVE phase, which goes to 0 from any floor. It does so today for every `startpos` above 0.
-- Not touched: the VM hybrid's internal pre-filter. Its caller already starts it at the jump.
+- The entry's claim (tuning.md §2.41¶1) is that no match begins in `[search_from, handoff_position)`. So a search from `handoff_position` gives the answer of one from `search_from`.
+- The backward pass, given an end and a floor, returns the leftmost start at or after that floor, for every floor a caller may pass. `handoff_position` is such a value: at or before the subject's end, and on a character start under utf8 (§2.41¶8).
+- What lies below the floor is still read where it must be: a look-behind's bytes, in the RESOLVE phase, as for every `startpos` above 0 today.
 
-**The tempting next step is wrong.** The forward scan jumps AGAIN each time it is back in its start state (§2.41¶8a). Moving the floor to the last such landing would save more, and gives wrong starts:
-`(?<=YZQW)(?:bYZQW)*[^b]`, a corpus pattern, on `b1bYZQWbYZQWYZQW`: libpcre2 (7,13), that trial (12,13). A match begun earlier can be in flight while the machine stands in its start state, because the start state's future already covers the rest of it.
-The existing fact `s0-fresh` does not help: it says the STATE after a restart is right, not that no earlier start is alive. No fact we have says that, so the floor is the entry's jump and nothing nearer.
-This leaves a cost: a text with an early false `key=` and the match far behind is read back to the false one. It is at most one read back per search, and Q-4's texts with a false hit in front or every 1 KiB stay under 1.4 times today.
+**The tempting next step is wrong.** The forward scan jumps AGAIN each time it is back in its start state (§2.41¶8a). Moving the floor to the last such landing gives wrong starts:
+`(?<=YZQW)(?:bYZQW)*[^b]`, a corpus pattern, on `b1bYZQWbYZQWYZQW`: libpcre2 (7,13), that trial (12,13). A match begun earlier can still be in flight.
 
-### What it does to patterns without `^`
+### What it does
 
 | | byte | utf8 | probe |
 |---|---|---|---|
-| corpus artifacts whose C changes (all: one added line) | 173 of 5,942 | 224 of 6,016 | Q-1 |
-| answers against libpcre2 | 1,056,730 questions, 0 new differences | 1,371,718, 0 new | Q-2 |
-| ordinary text, median (largest) | 1.00 (1.07) | 1.00 (1.03) | Q-3 |
-| largest over all texts; patterns over 1.05 | 1.16; 5 | 1.11; 10 | Q-3 |
-| object bytes, median (largest) | 1.00 (1.02) | 1.00 (1.05) | Q-3 |
+| corpus artifacts without `^` that change, each by exactly the one line | 166 of 6,543 | 224 of 6,543 | P-1 |
+| answers against libpcre2 | 1,014,470 questions, 0 new differences | 1,366,418, 0 new | P-2 |
+| control: the floor one byte late | 157 of 166 patterns red | - | P-2 |
+| ordinary text, median (largest) | 1.00 (1.07) | 1.00 (1.03) | P-3 |
+| largest over all texts; patterns over 1.05 | 1.16; 5 | 1.11; 10 | P-3 |
+| object bytes, median (largest) | 1.00 (1.02) | 1.00 (1.05) | P-3 |
 
-- One pattern in each encoding differs from libpcre2 before and after: `a?(?:b){0,4}+a`, a recorded PCRE2 bug (upstream_issues.md).
-- Two hostile families (Q-2). 237 patterns with an optional copy of the fixed text in front of the real one: 1,285,728 questions, 0 different. 288 patterns with the fixed text in a look-behind and again in a repeat: 1,534,444 questions, 0 different.
-  The second is the one that can fail: on the last-landing floor 72 of its 288 patterns go red.
-- The corpus suite on the trial with the `^` feature and the floor in: 122,606 cases pass, 0 fail (Q-9).
-- The corpus census counts patterns the trial compiled with the `^` feature in, so it includes the moved patterns that hand off.
-- The gain, 256 KiB with one match at the end (Q-5): `(?<=key=)[a-z]+[^#]*d(?:$|\b)` 6,775,384 to 25,189; `\s?foo[^#]*;` 1,860,081 to 25,060; `\d{4}-\d\d[^#]*z` 1,884,768 to 49,769. One of the ten cells, `[a-z]?error: [^#]*;` in utf8, only halves; not looked into.
-- **The cost of up to 1.16:** its cause was not found. The first guess, one more value kept alive across the forward scan, is not it: with the assignment moved to the entry, where nothing extra stays alive in the source, the figures are the same (Q-3, `early`). So the place next to the backward pass is taken, and the timing judges the cost.
+- One pattern in each encoding differs from libpcre2 before and after: `a?(?:b){0,4}+a`, a recorded PCRE2 bug (upstream_issues.md). The same one differs under `(*UCP)` (317 patterns, 1,837,704 questions).
+- The hostile family with the fixed text in a look-behind and again in a repeat: 288 patterns, 768,700 questions, 0 different. In revision 1 it went red on the last-landing floor in 72 of its 288.
+- **The gain,** 256 KiB with one match at the end (P-4), byte: `\bkey=[a-z]+[^#]*d\b` 4,481,554 to 25,133; `\s?foo[^#]*;` 1,860,081 to 25,060; `\d{4}-\d\d[^#]*z` 1,884,768 to 49,769. One of ten cells, `[a-z]?error: [^#]*;` in utf8, only halves; not looked into.
+- **The cost of up to 1.16 is one register** (r336 F9, read off the machine code of `frank|fred`): `handoff_position` stays alive across the forward scan, a table's address loses its register, and one instruction is added to each forward step. The 1.16 pattern itself, `\bat (?:[A-Za-z_$]...`, was not read.
 
 ### The unit
 
-- **Changes:** `unanch_scan`; one internal axis `rev-floor` (`PCREC_XAXIS`, the next key; `--harness=no-rev-floor`). A test lever and no public option: its risk is a wrong answer, not a slower one. A caller already has `-fno-req-handoff`, which removes the jump and the floor with it.
-- **Gate:** a mover list: every corpus artifact whose C changes has `RX_DFA_START "reverse-pass"` and a number in `RX_REQ_HANDOFF`, and changes by that line. No `abi` step: program text (D207).
-- **Spec:** tuning.md §2.41¶8 says today "the DFA's reverse pass keeps `startpos` as its lower bound". That sentence changes.
-- **Checks:** (a) an `.rxt` file: `(?<=YZQW)(?:bYZQW)*[^b]`, `(?<=foobar)\d*x`, one row for each shape of the second hostile family, a match that begins exactly at the jump, one that begins K before the fixed text, utf8 with a multi-byte character in front, and a `startpos` above 0 on both sides of the jump. Expectations from libpcre2 (`tests/lib/p2gen.py`).
-  (b) A growth check: `\bkey=[a-z]+[^#]*d\b`, one match at the end, 64 KiB against 256 KiB, reverse steps counted, must not grow. The lever's arm must grow, or the check is not looking.
-- **Sabotage rows:** floor = last landing (red on `(?<=YZQW)...`); floor = `handoff_position + 1` (red on the match at the jump); assignment dropped (red on the growth check only: answers stay right, which is why (b) exists).
-- **Size:** S.
+- **Contract:** where a search body holds a handoff and a backward pass, the pass reads no byte below the entry's jump but a look-behind's; the answer is that of today.
+- **Lever:** one internal axis `rev-floor` (`PCREC_XAXIS`, the next key; `--harness=no-rev-floor`). A test lever and no public option: its risk is a wrong answer. A caller has `-fno-req-handoff`, which removes the jump and the floor with it, and is slower.
+- **Gate, both ways:** every corpus artifact whose C changes holds a handoff and a backward pass, and changes by that line; and every artifact that holds both changes. The counts, 166 and 224 here, are taken again at the landing and pinned. No `abi` step: program text (D207).
+- **Spec:** tuning.md §2.41¶8 says "the DFA's reverse pass keeps `startpos` as its lower bound". That sentence changes. So do the comments that say the same in `emit_unanchored` and `emit_island`.
+- **Checks:**
+  (a) An `.rxt` file, expectations from libpcre2 (`tests/lib/p2gen.py`): `(?<=YZQW)(?:bYZQW)*[^b]`; one row for each shape of the hostile family; a match that begins exactly at the jump; one that begins K before the fixed text; utf8 with a multi-byte character in front; `(*UCP)\bfoo\b` on the character walk; a `startpos` above 0 on both sides of the jump.
+  From U4d-i: `(?i)error: (.*)` and `"code":(.+)`, one match after 4,000 bytes with no newline; a `\b` at the floor; a re-entered handoff; `_search_in`.
+  The first row and the hostile family are marked in the file as the ONLY rows that catch a floor at the last landing: 180 patterns of another generator did not (r336).
+  (b) A level check, a new kind of cell in `tests/litscan/gate_growth.py`: loads per byte of `\bkey=[a-z]+[^#]*d\b` with one match at the end. At most 1.1 with the floor, at least 2 under the lever, or the check is not looking (r336 measured 1.00 and 2.20). Growth would not show it: both arms are linear.
+- **Sabotage rows:** the floor at the last landing; the floor one byte late; the line dropped (red on (b) only, answers stay right); the line dropped from the character walk alone.
+- **Readers of the new axis,** same change: its `--list-axes` row, tuning.md's internal-key heading, `tests/axes/xaxis_manifest.tsv`, the registry's `AXES_PIN`, `cloud_axes_shards.tsv`.
+- **Size:** S. **Deleted:** nothing; U4d-i is not built a second time.
 
-If the timing refuses U-F, the fallback of D229 add. 1 applies: see "The jump rule".
+If the owner or the timing refuses U-F, U-A does not land either, and both go back to him: without the floor K199's pattern costs 288 times (P-5).
 
 ## Unit RM-1: two questions and a table
 
 As in the note. Settled here:
 
-- **Home:** `src/opt/scan_choice.c`, new: the table, its walk (the shared first-row walker) and the tree-level bound. The driver, the emitter, `compound.c` and selection ask downward.
+- **Home:** `src/opt/scan_choice.c` with its own header: the table, its walk (the shared first-row walker) and the tree-level bound. The start-anchor walks, today's and RM-3's, stay in `src/facts/startanch.c` and are declared in a header beside it, as `nfa_width.h` is; no caller writes an `extern`. The driver, the emitter, `compound.c` and selection ask downward.
 - **The record:** the winning row, written once to `EngineFit` by the fork, read through `pcrec_scan_choice_of(cx)`.
-- **Names:** `pcrec_bot_node`'s two askers become `pcrec_nfa_has_start_anchor` ("is there one?") and `pcrec_scan_choice_of` ("which scan?").
-- Rows at this unit: `no-anchor`, `any-anchor`. **Gate:** byte identity, corpus and realistic list, both encodings.
-- **Checks:** the binding ones the note lists (S1157, S3032, S306, S440), re-aimed where a line moves. New sabotage row: the first row answers for every pattern (the assertion on absent-before rows in a reverse machine goes red).
-- **Size:** S-M.
+- **Names:** the askers of `pcrec_nfa_has_bot` split into `pcrec_nfa_has_start_anchor` ("is there one?") and `pcrec_scan_choice_of` ("which scan?"). Two of them are test programs, `tests/core/product_check.c` and `tests/bool_ops/span_check.c`: both ask "which scan?".
+- Rows at this unit: `no-anchor`, `any-anchor`. **Gate:** byte identity, corpus and realistic list, both encodings. The trial with RM-1 and RM-3 alone moves 0 of 6,543 patterns in either encoding (P-1).
+- **Checks:** the binding ones the note lists (S1157, S3032, S306, S440), re-aimed where a line moves. New sabotage row: the first row answers for every pattern.
+- **Size:** S-M. **Deleted:** `pcrec_nfa_has_bot`.
 
 ## Unit RM-3: the split's admission asks the property
 
-As in the note: the DFA was chosen; some but not every way to match passes a start anchor; the plain compile is not proven empty.
+As in the note: the DFA was chosen; SOME but not EVERY way to match passes a start anchor; the plain compile is not proven empty. Three conjuncts of `split_conj[]`, declared, not one function.
 
-- **"Every way passes SOME start anchor"** is one new walk, `pcrec_start_anchor_all`, beside `pcrec_start_anchor`: the same recursion with one bit for `^`, `\A` and `\G` together. It is not the old walk's answer reread, because that keeps the two kinds apart and says "none" for `(?:^|\G)a+`.
-- **Gate:** byte identity over the corpus, plus four hand patterns the corpus lacks, since its patterns never mix the two kinds: `(?:^|\G)a+` and `^a+|\Gb$` (the C of today; Q-7 shows the trial without the walk turns both into splits), `a\Gb`, `ab\A`.
-- **Sabotage rows:** the new bit reads `pcrec_start_anchor` (red on `(?:^|\G)a+`); the proven-empty conjunct dropped (red on `ab\A`).
-- **Size:** S.
+- **"Some way":** `(?m)^` counts, since it is a start anchor to today's admission. **"Every way":** a new walk, `pcrec_start_anchor_all`, beside `pcrec_start_anchor`: the same recursion with one bit for `^`, `\A` and `\G` together. The old walk keeps the two kinds apart and says "none" for `(?:^|\G)a+`.
+- **Gate:** byte identity over the corpus, plus hand patterns: `(?:^|\G)a+`, `^a+|\Gb$`, `a\Gb`, `ab\A`, and for `(?m)^` on the "some" side `(?m)^a|b$` and `x(?m:^)a|b$`. `tests/compound/check_declines.py` joins the gate, its list of declines taken again.
+- **Sabotage rows:** the new bit reads `pcrec_start_anchor` (red on `(?:^|\G)a+`); "some" asks `^` without its multiline form (red on `(?m)^a|b$`); the proven-empty conjunct dropped (red on `ab\A`).
+- **Size:** S. **Deleted:** the split's test of the compiled body's route and of the plain compile's row name.
 
 ## Unit U-A: the feature
 
 ### The table
 
-First match. Rows two to six concern a pattern whose NFA holds a start anchor.
+First match. Every row but the first concerns a pattern whose NFA holds a start anchor.
 
-| row | asks | scan | deny |
-|---|---|---|---|
-| `no-anchor` | the NFA holds none | ordinary | - |
-| `gstart` | the NFA holds a `\G` | attempt | - |
-| `pinned` | every match begins at the start, or the caller asked for one attempt | one attempt | - |
-| `one-byte-before` | every start after the first follows ONE byte value | attempt, with its jump to that byte | - |
-| `does-not-fit` | the ladder says the ordinary scan's machines passed a limit | attempt | - |
-| `ordinary` | the rest | ordinary | the switch |
-| `denied` | always | attempt | cannot be denied |
+| row | asks | scan | `front` | deny |
+|---|---|---|---|---|
+| `no-anchor` | the NFA holds none | ordinary | by its own rows | - |
+| `gstart` | the NFA holds a `\G` | attempt | - | - |
+| `pinned` | every match begins at the start, or the caller asked for one attempt | one attempt | - | - |
+| `one-byte-before` | every start after the first follows ONE byte value | attempt, with its jump to that byte | - | - |
+| `does-not-fit` | this is the second run of a compile whose one-pass machines passed a limit | attempt | - | - |
+| `ordinary` | the rest | ordinary | the needed byte is tested | the switch |
+| `denied` | always | attempt | - | cannot be denied |
 
-`denied` is new against the note: the note wants the table to end in a row that cannot be denied, and `ordinary` is the row the switch denies. `does-not-fit` and the switch thus end in the same artifact, today's.
+One pattern is taken out ahead of `pinned`: a look-behind longer than one character can be hosted by the ordinary scan only, so such a pattern goes to `ordinary` although the caller asked for one attempt. That is a conjunct of `pinned`, not a row.
 
-**Item 1, the test of `one-byte-before`.**
+**The `front` cell** is new. A moved pattern tests its needed byte once a call, ahead of the scan, exactly as its attempt scan does today.
 
-- *One byte value, any.* Today's attempt scan jumps from one such byte to the next (`mline_find_of`), whichever byte it is. A text without the byte costs today one `memchr`. The ordinary scan steps through it. Q-6, with the newline-only test:
+- *Why it is needed.* K249 lets the ordinary scan's own jump stand for the test where the call's first state has that jump. A pattern with `^` on some branches has at least two first states, one at position 0 and one elsewhere, and only one has the jump. K249 left such patterns as they were (its ruling R-2), because for them the test would be a NEW cost.
+  For a moved pattern it is today's cost, and dropping it is a new loss:
 
-  | pattern | largest at 8 KiB | at 256 KiB |
+  | pattern | text | without the cell | with it |
+  |---|---|---|---|
+  | `(?:^\|,)[^,;]*;` | `ab;`, then 256 KiB with no `;` | 63.4 | 1.00 |
+  | `(?:^\|x)q[^;]*;` | 16 KiB of `q` | 60 | 1.00 |
+  | 162 generated patterns, byte: over 10 times | texts written against each | 52 | 0 |
+  | the same, largest | | 79.8 | 8.87 |
+
+  (P-6, P-7.) It costs up to a tenth where matches are dense (1.76 to 1.91 on the first pattern).
+- *How.* `req_proving_scan` reads the cell through `pcrec_scan_choice_of`: where it is set and the machine's first state varies (`pcrec_dfa_needs_seed`), no scan stands for the test. The landmark walk places its own test in front of its loop by the same answer. Nothing asks about `^`; patterns on `no-anchor` keep K249's rulings to the byte.
+
+**`one-byte-before`: any byte value,** not the newline only. Today's attempt scan jumps from one such byte to the next, and a text without the byte costs one `memchr`. With the newline-only test `(?:\A|(?<=/))\.\.` costs 297 times today at 8 KiB and three others 53 to 238 (revision 1's Q-6).
+The value is any of 256 under the byte encoding, and one below 0x80 under utf8, where a single byte above it is no character. The walk is given the encoding. Witness: `(?:^|(?<=\xe9))[a-c]+\d` in byte must read `"attempt"`; the trial, which stopped at 0x80 for both, moved it.
+The price: `(?:^|(?<=a))[a-c]+\d` stays quadratic, as it is today. It belongs to U-B with `(?m)^a[^q]*q$`.
+
+### The bound: what selection may assume
+
+Selection asks before an NFA exists. `pcrec_scan_choice_bound(cx, root)` asks the table's questions over the tree, in the table's order.
+
+- **It follows a call into its target.** The walk stops at a lookaround, whose body is not the scan's, but the NFA carries a CALLED group's body wherever the group stands. `(?=(\Ga|b)c)(?1)x`, `(?!(\Ga|b)c)(?1)x|z` and `(?<=(\Ga|b))(?1)x` hold a `\G` only there, and the fork finds it.
+  Each callee is entered once a walk, so recursion ends. These three, and `(?=(^a|b)c)(?1)x` under the switch, are the check's own test.
+- **Which way it may be wrong.** An anchor in the tree and not in the NFA, such as `(?:\G){0}`, makes it say `attempt` where the table says `ordinary`. That is today's answer. The other way is an internal error, asserted on every compile: the bound said `ordinary` and the table `attempt`.
+- **Its readers move together.** `forces_attempt_look` and the two walks that write why the VM was chosen all ask `bot_outside_looks` today. All three ask the bound; `bot_outside_looks` is deleted. The trial that moved one of them named the wrong reason.
+
+### The split asks one more question
+
+Since K235 a part that is REFUSED fails the whole compile; only a DECLINED one falls back. A split's start part is a single attempt, which cannot host a look-behind longer than one character, and it says so by refusing: K199's pattern then ends in an internal error.
+So `split_conj[]` gains a conjunct, asked before any part is compiled: **no look-behind that only the ordinary scan can host** (`pcrec_look_product_first_lb`). Such a pattern is not split and moves whole. Witness: `(?<=key=)[a-z]+[^#]*d(?:$|^)`; sabotage: the conjunct dropped.
+
+### Which machines take the row
+
+- `ctx_rows[]` gains `present`: every byte. On the character-stepped form U-A keeps today's refusal of a start anchor.
+- **The bit is a member of the lowering record,** `NfaLower.present`, set by the fork when the table answers `ordinary`, and handed to EVERY later NFA build of that compile. The builds, found by grep (`pcrec_build_nfa`), and what each does:
+
+  | build | site | takes the bit from |
   |---|---|---|
-  | `(?:^\|(?<=a))[a-c]+\d` | 238 | 306 |
-  | `(?:^\|(?<=,))[^,\n]+;` | 60 | 74 |
-  | `(?:^\|(?<= ))foo\w*` | 53 | 74 |
-  | `(?:\A\|(?<=/))\.\.` | 297 | 411 |
-- The price is that `(?:^|(?<=a))[a-c]+\d` stays quadratic, as it is today. It is the same trade as for `(?m)^a[^q]*q$`, and belongs to U-B with it. The corpus holds no such pattern: 0 of 5,942 artifacts move between the two tests.
-- *An NFA question cannot replace the walk.* Selection asks before an NFA exists. If the table asked the NFA and selection the tree, a pattern on which the NFA saw more would be promised the ordinary scan and then sent to the attempt scan, with a look-behind only the ordinary scan can host: an internal error. One walk over the tree's leading factors serves both.
+  | forward, exact and collapsed | the driver, three calls | the fork's own record; the forward NFA is built first, so the fork sets it before the backward build |
+  | backward | the driver | the same record |
+  | the rev-end walk, both directions | `compile.c`, the marked lowering's literal | copied from the forward NFA's record |
+  | the landmark walk's backward machine | `compile.c` | the same |
+  | the landmark walk's prefix facts | `lmwalk.c`, which passes a constant record today | a copy of the constant with the bit |
+  | a checker's body, two | `dfamemo.c` | the host's record, as the other members are |
 
-**Item 4, the tree-level bound.** `pcrec_scan_choice_bound(cx, root)` asks the same functions in the same order: `\G` in the tree, `pinned`, one attempt asked for, `one-byte-before`, the `does-not-fit` bit, the switch. It can differ from the table in one way only: an anchor that is in the tree and not in the NFA, such as `(?:\G){0}`.
-There it says `attempt` where the table says `ordinary`. That is the allowed direction; today's answer is the same (six corpus patterns). A check compares the two on every compile: bound `ordinary` with a table row `attempt` is an internal error.
-
-### Which machines take the row (item 5; S3, S4, S22)
-
-- `ctx_rows[]` gains `present`: byte-stepped, every byte. On the character-stepped form the set is every character plus the two atoms of an undecodable byte; U-A keeps that form's refusal, so the row states its set there and no machine asks for it yet.
-- **The bit is on the NFA:** `Nfa.lower.present`, set by the fork when the table answers `ordinary`. Not on `Ctx`: a machine's inputs are its NFA and its parameters, and the memo's key already compares a field of `Nfa.lower`. `entry_matches` compares this one too.
-- Every machine built from such a pattern's NFA takes the row: forward, backward, match-here, the not-empty retry, a VM hybrid's pre-filter.
+- The memo's key compares `NfaLower.look`; it compares `present` beside it. Since a run never holds both kinds of machine this is a defence, tagged like `look`, and has no sabotage row.
+- Witnesses for the builds the list of revision 1 missed: `(?:a|^)+b`, `(?(DEFINE)(^d|e))(?1)f`, `(*UCP)(?:^|a)\Bb`.
 - `sides_of`: where the machine has the row, its atom answers "no character before"; otherwise the walk's own flag, as today. Backward, "absent on the upcoming side" stays false.
+- **The three readers of atom 0** stay as they are. `pcrec_dfa_needs_seed` says "varies", and the entry reads the start table, right everywhere. `pcrec_dfa_boundary_start` says "no", and the entry uses `s0` at position 0. `pcrec_dfa_interior_dead` errs to "not dead", the safe side.
+- **The unneeded `#include <string.h>` stays** on proven-empty bodies and splits: leaving it out needs a test about `^`. The movers are named in the gate.
 
-**The three readers of atom 0 (S5).** On these machines atom 0 means "no character". All three stay as they are:
+### When the machines do not fit: the compile runs again
 
-| reader | answers | why it is right |
-|---|---|---|
-| `pcrec_dfa_needs_seed` | "varies" when the start of the text differs from any other place | the entry then reads the start table, which is right at every position |
-| `pcrec_dfa_boundary_start` | "no": `s0` is atom 0's start | the entry uses `s0` at position 0 and the table elsewhere |
-| `pcrec_dfa_interior_dead` | "not dead" as long as the start of the text can match | the safe side; the pair proof asks `s0` beside it, so a proven-empty pattern is still found |
+Revision 1 put three rows into the ladder, each restoring the ladder's state. That state has grown to over a dozen variables since (the late unroll, the compound state, the size term), and each row had to reset them all.
+`compile_fitted` already has the right shape: since K244 a compile refused for its bytes runs again, whole, at another `--tune` position. "No state of an earlier run reaches it."
 
-`needs_seed` may say "varies" for a machine whose real characters all start alike. That costs one table load per call.
+**The rule.** The first run of a pattern that moved ends as soon as the ladder reaches a row that costs more than the one-pass search is worth. `compile_fitted` then runs the whole compile again with the table's `does-not-fit` bit set. That run is today's compile, byte for byte, its refusals included.
 
-**The unneeded `#include <string.h>` (S7): it stays.** `need_string_h` says yes for every body on the ordinary route, the proven-empty ones included, and such bodies without `^` carry the line today.
-Leaving it out for the new ones means a test about `^`; leaving it out for all moves artifacts this feature does not touch. The movers are named instead: 10 proven-empty in each encoding, and 21 splits in byte, 16 in utf8.
+- **Which rows:** a new column of `fit_rungs[]`, `ends_one_pass`.
 
-### When the machines do not fit (items 2, 3; S18)
+  | value | rows | why |
+  |---|---|---|
+  | no | `nomem` | no verdict on the pattern |
+  | no | `drop-compound`, `drop-end-mark`, `drop-landmark-walk`, `drop-anchored`, `drop-premul` | they shrink the artifact and keep a one-pass search |
+  | yes | every other row: `size-term-trial`'s start, `decline-product`, `sel1-collapse`, `sel1-drop`, `unroll-rescue`, `prefilter-collapse`, `decline-dfa-size`, `drop-handoff`, `drop-prefilter`, `drop-islands`, `refuse` | they change the engine, the pre-filter or the VM's program, or give up |
 
-Three rows in `fit_rungs[]`, on the model of `decline-product`: not degrading, so `--size-cap=refuse` does not skip them, and written as "retry with the scan-choice row denied". Each applies only to a pattern that moved.
+  The ladder's self-check gains: every row states the column.
+- **The unroll factor.** A moved hybrid stopped by a size limit must not enter the ladder that chooses a smaller factor. That start is no row's `applies` but the driver's own test (`to_ladder`), so it reads the same column through `size-term-trial`.
+- **The parts:** `RunEnd` gains `RUN_ONE_PASS_OVER`; `CompileRun` gains the input `one_pass_denied`, which stays set for the `--tune` runs that may follow. `CompileRun.again` means two things today, "do not say the notes twice" and "stamp the position asked for". The second run needs the first only, so the field is split.
+- **The bit is internal,** a member of `CompileRun`, never the public switch: `rx_info.flags` and the options echo must be today's.
+- **The bound on attempts does not move,** since each run has its own.
+- **The stamp:** `<PREFIX>_ENGINE_SEL` is what today's compile says. The trace names the row that ended the first run, and `--list-axes` shows the column.
+- **What was tried** (P-8): 13 patterns near a limit, each with nine option sets, among them `--size-cap=refuse`, `--engine=dfa`, `-fprefilter` and two `--tune` positions. All 62 compiles that fell back are byte-identical to today's, refusals included. `(?:^|\s)\p{L}+\d` in utf8 keeps the one-pass search without its match-here machine.
+- **The price is compile time:** the first run is wasted. `^[ab]{14}a[ab]*c|d` takes 137 million instructions against 16 (8.8 times), `(?:^|a)(?=[ab]{10}\d)\w+z` 2.2 times.
+- **A size witness.** `--max-emit-bytes` only raises the limit, so the tests use a reference compiler built with `-DPCREC_MAX_EMIT_BYTES=N`, as `tests/resource` does, beside the utf8 patterns `(?:^|\s)(\p{L}{2,5})\d\p{L}+` and `(?:^|\s)(\p{L}{2,9})\d\w+`, which reach `prefilter-collapse` at the default limits.
 
-| row | place | arrives on | artifact |
-|---|---|---|---|
-| `decline-one-pass` | directly after `size-term-trial`, before `decline-product` | a machine limit; a size limit too where `decline-product` would take it | any |
-| `decline-one-pass-hybrid` | directly before `prefilter-collapse` | a size limit | a VM hybrid |
-| `decline-one-pass-size` | directly before `decline-dfa-size` | a size limit | a DFA artifact |
+### The switch
 
-- **Why three places.** At a machine limit every later row changes the engine, drops a pre-filter or refuses. At a size limit the two engines meet different rows.
-  For a VM hybrid the first is `prefilter-collapse`, which swaps the exact pre-filter for a wider one and so can turn a search that answers into one that gives up. For a DFA artifact `drop-landmark-walk`, `drop-anchored` and `drop-premul` only shrink it, and come first.
-- **Item 3, the smaller ordinary form or the attempt scan?** The smaller ordinary form. The one corpus pattern that gets there is the ModSecurity rule in utf8, which loses its separate match-here machine.
-  Match-here in it still costs 213,113 instructions at 16 KiB against 606,286 today, and its search on ordinary text gains as in byte (the note, (d)).
-- **What the trial did:** it asked from one spot in the driver, before `decline-product`, the two pre-filter rows for a machine limit, `decline-dfa-size`, `drop-prefilter` and `refuse`. It did not ask before `prefilter-collapse`. The build needs a witness for that row: a moved hybrid with a counted repeat and a lowered `--max-emit-bytes`.
-- **The ladder starts again.** All three rows restore the options, internal keys and rung record of the first attempt, clear an armed late unroll, and add the switch's bit. A new `fresh` cell in `FitSets` says so; the restore is the one the late unroll already does. The next attempt is today's compile, byte for byte.
-- **The stamp:** `<PREFIX>_ENGINE_SEL` keeps what today's compile says, because the artifact must be today's. The rung is in the trace and in `--list-axes` (axis `fallback`), and `<PREFIX>_DFA_SCAN "attempt"` shows the result.
-
-### The switch (S20, item 6)
-
-- **Name:** `-fno-one-pass-caret`, `PCREC_NO_ONE_PASS_CARET`. It names what the caller loses: `^` on some branches searched in one pass. "Attempt", "ordinary" and "scan choice" are our words.
-- **A public bit, by [FLAG-DEMOTE]'s rule (D195):** the mechanism can be slower, so its deny is public. The bit is the first never-used position at landing (59 today). A freed position would need an `abi` step (D195 addendum 1). `pcrec_options.flags` already is the per-pattern option; nothing else is added.
-- **No force twin.** The other rows of the table are there because the ordinary scan is wrong for them, too big or slower.
-- **Class (tuning.md §1):** ENGINE-SELECTING, answers identical, masked out of `rx_info.flags` like the two others of its kind (§2.32, §2.57). Not give-up-preserving, in one direction: denied, `(?<=key=)[a-z]+[^#]*d(?:$|^)` runs on the VM and can give up where the default answers.
-- **Beside `--engine=dfa`:** a pattern with `^` on some branches and a longer look-behind has a DFA only through the ordinary scan. By default `--engine=dfa` now ACCEPTS it (today it is refused: Q-7). With the switch it is refused as today, with today's message. The switch does not add a refusal to any pattern today's compiler takes.
-  `tests/axes/run_axes.sh` runs one flag at a time, so its refusal list gains nothing; one CLI row pins the pair.
-- **Beside `-fno-long-lookaround-dfa`:** both hold. That one removes the look-behind's DFA, so there is nothing left to move for such a pattern.
-- **Dial:** no cell, not a rung (§5.4). The object grows by a median of 1.12 times (at most 1.62) in byte, 1.20 (2.05) in utf8, and the gain is speed; a size position may be asked for later with its own numbers.
+- **Name:** `-fno-one-pass-caret`, `PCREC_NO_ONE_PASS_CARET`. It names what the caller loses.
+- **A public bit** (D195: it can be slower). The first never-used position at the landing (59 today); a freed position would need an `abi` step.
+- **No force twin.** The other rows are there because the ordinary scan is wrong for them, too big or slower.
+- **What it brings back:** for a pattern that moved, today's C, to the byte. It does not undo U-F's line in a pattern without `^`.
+- **Class (tuning.md §1):** ENGINE-SELECTING, answers identical, masked out of `rx_info.flags` like the others of its kind (§2.32, §2.57). Denied, `(?<=key=)[a-z]+[^#]*d(?:$|^)` runs on the VM and can give up on a long text where the default answers.
+- **Beside `--engine=dfa`:** a pattern with `^` on some branches and a longer look-behind is now ACCEPTED (today it is refused). With the switch it is refused as today. One CLI row pins the pair.
+- **Dial:** no cell (§5.4).
 
 ### What the artifact says, and how a user learns of the switch
 
-- **Nothing new is stamped.** `<PREFIX>_DFA_SCAN` and `rx_info.scan` already name the search: `"unanchored"` is the one-pass search, `"attempt"` tries positions. An added stamp would change every artifact and break U-A's own gate. `--list-axes` lists the table; the decision trace prints the row.
-- **The guide,** `docs/guide/tuning-and-limits.md`, after "The `-f`/`-fno-` flag family". No compiler message ([COMPILE-HINTS] is not scheduled). Proposed text:
+- **Nothing new is stamped.** `<PREFIX>_DFA_SCAN` and `rx_info.scan` name the search: `"attempt"` tries positions, any other value is a one-pass form (`"unanchored"`, `"cover"`, `"landmark-walk"`, `"compound"` all occur on moved patterns).
+- **The guide,** `docs/guide/tuning-and-limits.md`, after "The `-f`/`-fno-` flag family". Proposed text:
 
 > ## A `^` on only some branches
 >
 > pcrec searches a pattern such as `(?:^|,)[^,\n]*` in one pass over the text: forward to the end of a match, then back to its start. That is much faster where matches are few. Where most of your text lies inside matches, each match is read twice, and trying one position after another can be faster.
 >
 > Rule of thumb: try `-fno-one-pass-caret` when
-> - more than about a quarter of the text lies inside matches (every field of a CSV file, runs of blank lines), or
-> - the pattern contains a fixed word and nearly every place that word occurs is a match.
+> - more than about a quarter of the text lies inside matches: every field of a CSV file, runs of blank lines, or a `.*` that takes in whole lines; or
+> - the pattern contains a fixed word or character that is frequent in your text, whether it matches there or not.
 >
-> The generated file says which search it has: `<PREFIX>_DFA_SCAN "unanchored"` is the one-pass search, `"attempt"` the other; `rx_info.scan` says the same at run time. If the option does not change that line, it does not apply to your pattern. Measure both on your own text. The answers are the same.
+> The generated file says which search it has: `<PREFIX>_DFA_SCAN "attempt"` tries positions, any other value is a one-pass form; `rx_info.scan` says the same at run time. If the option does not change that line, it does not apply to your pattern. Measure both on your own text. The answers are the same.
 
-**Where the rule of thumb comes from** (Q-8: instructions against today, by the share of the text inside matches):
+**Where the rule of thumb comes from** (P-9: new against today, by the share of the text inside matches):
 
-| pattern, length of a match | 1 % | 10 % | 25 % | 50 % | 75 % | 100 % |
-|---|---|---|---|---|---|---|
-| `(?:^\|,)[^,\n.]*;`, 4 bytes | 0.35 | 0.62 | 0.90 | 1.26 | 1.59 | 1.89 |
-| the same, 80 bytes | 0.31 | 0.41 | 0.58 | 0.94 | 1.41 | 2.27 |
-| `(?:^\|\\\|)\d+`, 3 bytes | 0.33 | 0.59 | 0.96 | 1.46 | 1.86 | 2.19 |
-| the same, 81 bytes | 0.31 | 0.40 | 0.57 | 0.94 | 1.45 | 2.22 |
-| `(?:^\|\s)foo(?:\s\|$)`, 5 bytes | 2.04 | 2.42 | 2.52 | 2.52 | 2.52 | 2.52 |
-| `(?:^\|\s)#\w+`, 5 bytes | 1.65 | 1.87 | 1.92 | 1.94 | 1.94 | 1.94 |
+| pattern, length of a match | 0 % | 1 % | 10 % | 25 % | 50 % | 75 % | 100 % |
+|---|---|---|---|---|---|---|---|
+| `(?:^\|,)[^,\n.]*;`, 4 bytes | 1.00 | 0.35 | 0.62 | 0.90 | 1.26 | 1.59 | 1.89 |
+| the same, 80 bytes | 1.00 | 0.31 | 0.41 | 0.58 | 0.94 | 1.41 | 2.27 |
+| `(?:^\|\\\|)\d+`, 3 bytes | 0.30 | 0.33 | 0.59 | 0.96 | 1.46 | 1.86 | 2.19 |
+| the same, 81 bytes | 0.30 | 0.31 | 0.40 | 0.57 | 0.94 | 1.45 | 2.22 |
+| `(?:^\|\s)foo(?:\s\|$)`, 5 bytes | 1.00 | 2.04 | 2.42 | 2.52 | 2.52 | 2.52 | 2.52 |
+| `(?:^\|\s)#\w+`, 5 bytes | 1.00 | 1.65 | 1.87 | 1.92 | 1.94 | 1.94 | 1.94 |
 
-The even point is about 25 % for short matches and 50 % for long ones. For the last two there is none: today jumps from hit to hit, and in these texts every hit is a match. Where the word occurs without matching, the new search wins instead.
+The even point is about 25 % for short matches and 50 % for long ones. For the last two there is none: today jumps from one fixed text to the next. The loss does not need matches: ` foox` repeated costs 1.26, ` #` repeated 1.55. With one hit in several KB it is gone (1.01, r336).
 The timing below replaces these figures before the text is published.
+
+### What it does to the moved patterns
+
+54 corpus patterns change their search in each encoding (P-1, P-3, P-10):
+
+| | byte: median (largest) | utf8: median (largest) |
+|---|---|---|
+| ordinary text, find-all | 0.38 (1.21) | 0.38 (1.16) |
+| the worst text found for each | 1.27 (3.00) | 1.23 (3.00) |
+| match-here, 16 KiB | 0.06 (1.00) | 0.07 (1.00) |
+| object bytes | 1.12 (1.62) | 1.20 (2.05) |
+| compile, instructions | 1.39 (5.59) | 1.27 (4.82) |
+| answers against libpcre2 | 444,454 questions, 0 different | 443,682, 0 different |
+
+- On ordinary text 4 byte and 2 utf8 patterns are more than 5 % slower. Objects grow more outside our lists: r336's 149 short patterns by 1.58 at the median and 2.29 at most.
+- In utf8 K199's pattern differs from today in one way: today gives up on a long text of near-matches, the new search answers.
+- **Outside our lists the losses are larger** (P-7: 162 generated patterns, 16 KiB texts written against each; the medians are of each pattern's worst text). Kinds as the timing table names them:
+
+| kind of text | largest, byte | largest, utf8 | example of the largest |
+|---|---|---|---|
+| one match covers the text | 8.87 | 5.38 | `(?:^\|\W).*=\d(?:$\|\s)` on `=a=a...=7` |
+| matches back to back | 5.49 | 4.55 | `(?:^\|x).*=\d(?:$\|\s)` |
+| matches or fixed text between words | 4.83 | 4.71 | `(?:^\|x)[a-z ]*zq(?:$\|\s)` |
+| the needed byte absent, or only in front | 3.58 | 3.05 | `(?:^\|\W)\w+@\w+(?:$\|\s)` |
+| all: the median pattern's worst | 2.66 | 2.94 | 39 and 33 of 162 are over 4 |
+
+  All are constant in the length of the text. Two costs add up: the match is read twice, and a false hit of a needed byte is one more library call. Among real shapes: a text of blank lines 4.77, a CSV file of quoted 80-byte fields 1.80 in byte and 3.22 in utf8, of short fields 1.84.
 
 ### Gate, checks, sabotage
 
-- **Gate, as the note states it:** byte identity on every row but `ordinary`; the exceptions are the `#include` movers named above. The movers: 54 patterns in each encoding, plus the splits that change inside (3 and 9). No `abi` step: no interface or scaffolding text changes (D207); a public bit is added, which is a line in CHANGELOG and lib/pcrec.h.
-- **Near a limit:** the note's S18 witnesses, run on the trial with U-F in: each is today's artifact, except `(?:^|\s)\p{L}+\d` in utf8, which keeps the ordinary scan without its match-here machine and is refused by no option (Q-7).
-- **Answers:** `E3/orc.py` becomes an opt-in check; a sample of its patterns lands as `.rxt` rows. It must stay able to fail: its control is the build without the one-attempt question, red on K199's pattern.
-- **The corpus under the switch:** `make test-axes` picks the new flag up from `axes.def`.
+- **Contract:** a pattern with `^` on some branches gives today's answers from a one-pass search, or today's artifact where that search is wrong for it, does not fit or is denied.
+- **Gate:** byte identity on every row but `ordinary`. The movers are named: 54 searches in each encoding, plus the `#include` line on proven-empty artifacts and splits, plus the splits whose parts change inside. No `abi` step (D207); a public bit is added, which is a line in CHANGELOG and lib/pcrec.h.
+- **Answers:** `E5/orc.py` becomes an opt-in check; a sample of its patterns lands as `.rxt` rows. Its control is the build whose `pinned` row forgets the caller's one attempt, red on K199's pattern.
+- **The corpus under the switch:** `make test-axes` picks the flag up from `axes.def`.
 
-| new sabotage row | what it breaks | caught by |
-|---|---|---|
-| `present` answers for atom 0 as well | `^` never holds | `.rxt`, `(?:^\|b)[a-c]+\d` at 0 |
-| `sides_of` ignores the row | the backward pass misses the start of the text | the same, find-all |
-| the memo's key without `present` | a denied retry gets the wrong machine | the S18 witness `^[ab]{14}a[ab]*c\|d` |
-| the bound without the one-attempt question | match-here loses matches | `(?<=key=)[a-z]+[^#]*d(?:$\|^)` on `key=ad` at 4 |
-| `one-byte-before` tests for the newline only | the jump is lost | stamp row: `(?:\A\|(?<=/))\.\.` must read `"attempt"` |
-| each new ladder row removed | an engine, a pre-filter or a compile is lost | the S18 witnesses, one per effect |
-| the ladder rows without `fresh` | the retry is not today's artifact | byte comparison with the switch's artifact |
+| new sabotage row | caught by |
+|---|---|
+| `present` answers for atom 0 as well | `.rxt`, `(?:^\|b)[a-c]+\d` at 0 |
+| `sides_of` ignores the row | the same, find-all |
+| one build is handed a record without the bit | the three witnesses under "Which machines", one row each |
+| the bound does not follow a call | `(?=(\Ga\|b)c)(?1)x`: internal error |
+| the bound without the one-attempt question | match-here of `(?<=key=)[a-z]+[^#]*d(?:$\|^)` on `key=ad` at 4 |
+| the split without its new conjunct | the same pattern: internal error |
+| `one-byte-before` tests for the newline only | `(?:\A\|(?<=/))\.\.` must read `"attempt"` |
+| its walk stops at 0x80 in byte | `(?:^\|(?<=\xe9))[a-c]+\d` must read `"attempt"` |
+| the `front` cell cleared | a new cell in `tests/litscan/needed_level.py`: `(?:^\|,)[^,;]*;`, one match then a tail; and `(?:^\|x)q[^;]*;` |
+| `ends_one_pass` false, one row each for `sel1-collapse`, `decline-product`, `prefilter-collapse`, `decline-dfa-size`, `size-term-trial`, `refuse` | byte comparison with the switch's artifact on P-8's patterns |
+| the second run without the bit | the compile does not end: the run count is asserted at two |
 
-- **Existing rows and pins that move:** the note's list (S1160 re-aimed; S3794, S4193, S341, S4022, S4428, S71; the 18 rows in `fit_rungs[]`, S238 first; `tests/core/start_readers.tsv`; the start-set manifests and the rxtsource counts).
-- **Spec, same change:** a new tuning.md section for the switch and its row in §2¶4; §3's reading of `"attempt"`; limits.md §8.4's rung table; match_api.md and facts_listing.md where they say `^` is searched by attempts; cli.md's option list.
-- **Size:** L. One lane for the row, table and ladder; the tests and spec in the same change.
+- **Existing rows and pins that move:** the note's list (S1160 re-aimed; S3794, S4193, S341, S4022, S4428, S71; `tests/core/start_readers.tsv`; the start-set manifests and the rxtsource counts); the attempt-look section of `tests/core/run_core_tests.sh`. The 18 sabotage rows aimed at `fit_rungs[]` move by a column, not by a row.
+- **Spec, same change.** A new tuning.md section for the switch and its row in §2¶4. Sentences that say a `^` pattern has no one-pass search: §2.15¶2, §2.32 row 2, §2.46¶2, §3's reading of `"attempt"`. limits.md §3.3.3¶3 (the row for states behind a start anchor) and §8.4 (the second run). match_api.md where it reads `"attempt"` as "a `^`-bearing pattern". cli.md's option list.
+- **Size:** L. Landable in two steps: **U-A1**, the table, the row, the bound, the `front` cell and the second run, with the table's default for `ordinary` set to denied (gate: 0 movers; the feature reachable by the harness lever only); **U-A2**, the default turned, the switch, the spec, the guide and the pins. The timing runs between them.
+- **Deleted:** `bot_outside_looks`; the "attempt because it holds `^`" branch of the driver; the reverse builder's assertion that no such machine exists (replaced by "none without the row").
 
-## The jump rule (item 8, D229)
+## The jump rule (D229 addendum 1)
 
-**With U-F in, no exception is needed.** The predicate the narrow answer asks for is "the jump's place is known and the backward pass would read below it". U-F makes that empty: where the place is known, it is the floor. What is measured, with U-F (Q-3, Q-4, Q-7):
+**With U-F in, no exception is needed.** Where the jump's place is known, it is the floor. Measured with U-F:
 
 | | without U-F | with U-F |
 |---|---|---|
-| K199's pattern, largest over all its texts, byte / utf8 | 288 / 119 | 1.85 / 2.18 |
-| the 54 patterns, largest at 8 to 256 KiB, byte / utf8 | 288 / 119 | 3.00 / 3.00 |
-| 75 new patterns on texts written for this loss, largest, byte / utf8 | 290 / 204 | 2.66 / 2.14 |
-| of these, over 4 times | 24 / 24 | 0 / 0 |
+| K199's pattern, largest over its texts, byte | 288 (revision 1) | 1.85 |
+| 75 patterns on texts written for this loss, byte: largest | 290 | 2.66 |
+| of these, over 4 times | 24 | 0 |
 
-The medians of the 54 do not move: 1.27 on the worst text and 0.38 on ordinary text in byte.
-In utf8 K199's pattern still differs from today in one way: today gives up on a long text of near-matches, the new search answers.
-
-**RULED** (D229 add. 1, 2026-12-24, given while this design was written): no exception if the backward read can stop where the jump landed. It can, so none is built.
-
-**If the timing refuses U-F,** the same ruling keeps today's search only for a pattern whose backward read can pass the fixed text and go on without limit. That fact is not designed or tried here. The nearest one tried is wider: one table row above `ordinary`, `skips-to-text`, whose predicate is *today's search would hand a required text's place to its first attempt* (`req_use` for the attempt route is the handoff, K bounded). In the corpus it holds for 20 patterns in each encoding, the example the owner was asked about among them, so it is not what he ruled: the narrower fact comes first, in a revision.
+(P-5.) So the first half of his ruling holds and no exception is built. If the timing refuses U-F, this design does not fall back to the second half on its own: that is a new question, and it goes to him.
 
 ## The timing that decides the landing
 
-Written before any data. It runs in an owner-cleared window, through the box queue.
+**Run on the figures first** (r336 F4). `E5/verdict.py` is the table: the same script reads the instruction figures now and the timed cells later. No limit was set to let a figure pass; what is over a limit goes to the owner by name.
 
-**Arms.** T0 main before U-F; T1 with U-F; T2 with U-F and U-A; T2n is T2 with the switch. Each twice over: the kit's vector forms off (the default) and on (`-fmemfn-simd`). The two sets are read and judged apart; landing needs the first.
+**Where each limit comes from**
 
-**Cells.** Find-all over 256 KiB, except where a size is named.
+| limit | value | source |
+|---|---|---|
+| a loss of any kind, before he has answered | 1.03: noise, replaced by the band the twin pair measures | D208 addendum 4: no regime loses beyond noise |
+| U-F's gain | at most 0.20 | goal 3 |
+| U-F, after his answer | each pattern named to him: the figure he saw, times noise | his answer to `caret-price` |
+| U-A, after his answer | each KIND of loss: the figure he saw, times 1.25 | his answer; the quarter is this lane's choice, because a table walk and a computed jump differ in time per instruction. Its consequence is a message to him, not a refusal |
+| U-A's gain, ordinary text | the median he was told, 0.38, times 1.25 | D229 |
 
-| patterns | texts |
-|---|---|
-| the ModSecurity rule; `(?:^\|\s)foo(?:\s\|$)`; `(?:^\|\s)#\w+`; `(?:^\|[\s,;])(?:true\|false)(?:$\|[\s,;])`; `(?:^\|,)x`; `(^a\|b)c`; `(?:^\|/)\.\.(?:/\|$)`; `\x20*\|^x+` | ordinary: our own specification text, C source, a log file |
-| the same eight | each one's worst text from `price54_byte.tsv` |
-| `(?:^\|,)[^,\n]*`; `(?:^\|,)"[^"\n]*"` | a CSV file with short fields, one with quoted fields of about 80 bytes |
-| `(?:^\|\n)\s*(?:\n\|$)` | blank lines; C source |
-| `(?:^\|\\\|)\d+` | 5, 25, 50, 75 and 100 % of the text in matches, for the rule of thumb |
-| `(?:^\|b)[a-c]+\d`; `(?<=key=)[a-z]+[^#]*d(?:$\|^)`; `(?:^\|\s)foo[a-z]+[^#]*d` | their quadratic text at 4 KiB; one match at the end |
-| for U-F, T0 against T1: the five byte movers over 1.05 in Q-3, `\bkey=[a-z]+[^#]*d\b`, `\s?foo[^#]*;` | ordinary; dense hits; one match at the end |
-
-**Method.** One pinned core; arms interleaved; 9 rounds; the median of the rounds' ratios. The C is built once per arm by the same gcc at `-O2`.
-
-**Validity first.** The control shares nothing with the change: T0 built and linked a second time, in another place in the program. A cell counts if this pair lies within 0.97 to 1.03; otherwise it is run once more, then marked void. More than one void cell in ten voids the run.
-Two known answers must come out: T2n has T0's search text and must lie within the same band (it also proves the switch reaches the code), and T0 over a text of twice the length must read 1.9 to 2.1.
-
-**Verdict, first match.** A ratio is new time over T0's.
+**Verdict, first match**
 
 | # | if | then |
 |---|---|---|
-| 1 | the run is void | no verdict; run again |
-| 2 | U-F: an ordinary cell over 1.05, or any cell over 1.10 | U-F does not land; back to this design. U-A does not land without it, unless with the fallback of D229 add. 1 |
-| 3 | U-F: a one-match-at-the-end cell over 0.20 | the same: it does not do what it is for |
-| 4 | U-A: the blank-lines cell over 5.0, or any other cell over 4.0 | stop; to the owner with the numbers |
-| 5 | U-A: the median over the ordinary cells above 0.70, or one of them over 1.25 | stop; to the owner: the gain he was told of is not there |
-| 6 | U-A: the median of the patterns' worst cells over 1.5 | stop; to the owner: he was told 1.27 |
-| 7 | a cell passes 4.0 only with the vector forms on | lands; that cell is reported and listed in the switch's spec section |
-| 8 | otherwise | lands |
+| V1 | a control is outside its band, or a deciding cell is void | no verdict; the run is repeated |
+| V2 | a U-F cell is over its limit | to the owner, by name |
+| V3 | a U-F cell with one match at the end is over 0.20 | U-F does not do its job: back to this design |
+| V4 | a U-A cell is over the limit of its kind | to the owner, by kind |
+| V5 | the median of the ordinary cells is over its limit in one encoding | to the owner: the gain he was told of is not there |
+| V6 | otherwise | lands |
 
-No limit is adjusted after the data. The guide's rule of thumb takes its two shares from the 5 to 100 % cells, wherever they fall.
+**What the script says today**
 
-## Order, and what is not in it
+Before his answer:
 
-1. K242 and K243, their own fixes. K243 before U-A, because U-A adds splits.
-2. **U-F** (S), then **RM-1** (S-M), **RM-3** (S), **U-A** (L). U-F is timed when it lands; U-A before it lands.
-3. Later, each on its own event: the set of every character on the character-stepped form (six corpus patterns), after U-A; U-B with RM-4, on the owner's `line-start-go`. U-B's questions (the note's item 7) are handed on to its own design. U-B also takes the non-newline members of `one-byte-before`.
+    V2     41 cells over  to the owner, by name
+    V3      0 cells over  -
+    V4   1481 cells over  to the owner, by kind
+    V5   ordinary median, byte, 54 patterns: 0.38 (limit 0.47)
+    V5   ordinary median, utf8, 54 patterns: 0.38 (limit 0.47)
+    cells 3592; first row that fires: V2
 
+So U-F has 41 readings over noise, each another pattern or encoding (`uf_named.tsv`; 15 of them over 1.05), and every kind of loss of U-A is over it. These are the known figures over a limit, and they go to him now, on his page, not after the timing.
+With `--answered`, no row but V6 fires. That is so by construction on the figures he is shown, and it is all the run can prove: the table can pass, and each of V1 to V5 was seen to fire on a planted cell.
+
+**Arms.** T0 main before U-F; T1 with U-F; T2 with U-F and U-A; T2n is T2 with the switch. The kit's vector forms are off (the default). A second set with them on is reported and decides nothing (D210).
+
+**Cells.** Find-all over 256 KiB, byte and utf8, except where said.
+
+| kind | patterns | texts |
+|---|---|---|
+| ordinary | all 54 movers of each encoding: V5 is their median | our specification, C source, a log file |
+| listed worst | the 54 | each one's worst text of P-3 |
+| covered | `(?:^\|\W).*=\d(?:$\|\s)`; `(?:^\|\s).*(?:;\|$)`; `(?:^\|\n)\s*(?:\n\|$)`; `(?:^\|,)"[^"\n]*"` | one match over the text; blank lines; quoted CSV fields of 80 bytes |
+| dense | `(?:^\|x).*=\d(?:$\|\s)`; `(?:^\|,)[^,\n]*`; `(?:^\|\\\|)\d+` | matches back to back; a CSV file; 5 to 100 % for the rule of thumb |
+| words | `(?:^\|x)[a-z ]*zq(?:$\|\s)`; `(?:^\|\s)#\w+`; `(?:^\|\s)foo(?:\s\|$)` | matches between words; the fixed text without a match |
+| needed byte absent | `(?:^\|,)[^,;]*;`; `(?:^\|x)q[^;]*;`; `(?:^\|\W)\w+@\w+(?:$\|\s)` | one match, then a tail without the byte |
+| short calls, reported only | `(?:^\|,)[^,\n]*` on `ab,cd`; `(?:^\|\s)foo(?:\s\|$)` on ` foo ` | one call each, a million times |
+| U-F, T0 against T1 | every pattern in `uf_named.tsv` (it holds `(?i:cat)[a-z]*7`), and as many drawn from the rest by a fixed seed | its worst text; ordinary |
+| U-F, one match at the end | `\bkey=[a-z]+[^#]*d\b`; `\s?foo[^#]*;` | 256 KiB |
+
+**Method.** An owner-cleared window, through the box queue. One pinned core; arms interleaved; 9 rounds; the median of the rounds' ratios. The C is built once per arm by the same gcc at `-O2`.
+
+**Controls (V1).** The twin: T0 built and linked a second time, elsewhere in the program; its band is the run's noise, and a band wider than 0.97 to 1.03 is outside. T2n has T0's search text and must lie in the band: the switch reaches the code. T0 over twice the text must read 1.9 to 2.1, asked of `(?:^|,)x` on ordinary text, which is linear.
+A cell whose twin is outside is run once more, then void. Every cell of V3, and the largest of each kind, is a deciding cell.
+
+No limit is adjusted after the data. The guide's rule of thumb takes its shares from the 5 to 100 % cells, wherever they fall.
+
+## Order
+
+| # | unit | size | needs | what it changes for users |
+|---|---|---|---|---|
+| 1 | U-F, which is also U4d-i | S | his answer | one line in some searches that jump to a fixed text; timed when it lands |
+| 2 | RM-1 | S-M | - | nothing |
+| 3 | RM-3 | S | RM-1 | nothing |
+| 4 | U-A1 | L | 1 to 3 | nothing |
+| 5 | the timing | - | 4, a cleared window | - |
+| 6 | U-A2 | S-M | 5's verdict | the feature |
+
+RM-1 and RM-3 are refactors with identical output (D191 addendum 2 asks that he hears of them; his page names them).
+Later, each on its own event: the set of every character on the character-stepped form, after U-A; U-B with RM-4, on the owner's `line-start-go`. U-B also takes the non-newline members of `one-byte-before`.
 The note's "Corrected elsewhere at landing" list stands. With U-F, K199's entry adds that the pattern's cost on one match at the end is cured.
 
 ## The standing questions of docs/design
 
-1. **Regime.** Relevant. Everything here is instructions, single calls and find-all on one box. A table walk and a jump to a computed label differ in time per instruction, so the ratios can shift either way; that is why the timing decides and not these figures. The cells most at risk are the 1.8 to 2.7 ones and U-F's 1.16.
-2. **Independent control.** Relevant. Answers are held against libpcre2, which shares nothing with pcrec, and the check was seen to fail: the last-landing floor went red in both encodings. The first hostile family did not catch that floor and the corpus did; the second family was then written from the corpus witness, and does (72 of 288).
-   Costs are held against today's compiler, which is what is being compared. The populations are counted by `census.population` (6,520 patterns); the 75 patterns of Q-4 were written by this lane to provoke the loss, and the review should write its own.
-3. **What moves on regeneration.** Relevant. There is no calibrated number in the design: no threshold, no table of costs. `req_use` reads the byte-rate prior, so a new prior can change which patterns get U-F's line . That moves program text and strategy pins; it is no `abi` event.
+1. **Regime.** Relevant. Everything here is instructions, single calls and find-all on one box. A table walk and a jump to a computed label differ in time per instruction, so ratios can shift either way; that is why the timing decides. Short calls are a regime of their own: ` foo ` with `(?:^|\s)foo(?:\s|$)` costs 555 instructions against 227.
+2. **Independent control.** Relevant. Answers are held against libpcre2, which shares nothing with pcrec, and the check was seen to fail (the floor one byte late: 157 of 166 red). Costs are held against today's compiler, which is what is being compared. The loss probe's 162 patterns were written by this lane to provoke losses the corpus does not show; r336's critic wrote 149 others and found 8.3 where this one found 8.9. Neither is a proved bound.
+3. **What moves on regeneration.** Relevant. The design holds one calibrated number, the guide's "about a quarter"; it comes from one box's figures and is measured again when the one-pass scan's emitted loop changes shape. `req_use` reads the byte-rate prior, so a new prior can change which patterns get U-F's line. That moves program text and strategy pins; it is no `abi` event.
 
 ## Not run
 
-- Any timing. `make test`. RM-3's new walk, the three ladder rows in the places given here (the trial asks from one spot in the driver), `Nfa.lower.present` (the trial keeps the bit on `Ctx`), the switch itself (the trial has a test variable); the count of 20 for `skips-to-text` is read off today's stamps.
-- `make test-axes`; the character-stepped form.
+- Any timing; `make test`; `make test-axes`; a mech row.
+- Built differently in the trial: `present` is on `Ctx` and not in the lowering record; `front` is a test variable; the bound does not follow a call (the `\G` witnesses were compiled and take today's scan by the table); the byte test stops at 0x80; the notes field is not split.
+- RM-3's walk for `(?:^|\G)a+` and `^a+|\Gb$`: the trial turns both into splits.
+- U-F's line under the kit's test levers that change the run decision.
+- Why `(?:^|\W).*=\d` costs 62 instructions a byte in byte and 34 in utf8. In byte the scan's start state searches for `=` by `memchr`, and in that text it is called again every other byte. A cut-over there would be the search kit's matter and would lower the largest figure on the owner's page.
 
 ## Commands
 
-`S` = the lane's scratch directory; OLD = the note's OLD; `cured` = the note's CURED; `entry` = `cured` + `E4/floor.patch` with `FLOOR_ENTRY=1`; `last` adds `FLOOR_LAST=1` (the refuted floor); `early` = `FLOOR_EARLY=1`; `nl` = `entry` with `LINE_NL=1` (the newline-only test). Outputs are in `E4/results/`.
+`B` = `/var/tmp/pcrec-pcrec/scratch/caretdesign2/bin` during the lane: `old` = main at 8e2904663; `rm` = RM-1 and RM-3 alone; `uf2` = U-F in both emitters; `ufbad` = the floor one byte late; `nofloor` = the feature without U-F; `new` = the feature with U-F, no `front` cell; `newf1` = with it; `rerun` = with the second run; `rungs` = with the full `ends_one_pass` column.
+The trial is main plus, in this order, `caretarch2_evidence/feature_patch.py`, `E5/r332_fixes.patch`, `E5/floor2_patch.py`, `E5/rerun_patch.py`, `E5/rungs_patch.py`. Outputs are in `E5/results/`; those of the last arms in `final/`.
 
 | probe | command | output |
 |---|---|---|
-| Q-1 | `python3 E4/movers.py byte OUT cured entry last`, and `utf8` | `mov_byte.tsv`, `mov_utf8.tsv` |
-| Q-2 | `python3 E3/orc.py cured entry ENC --file MOVERS ordinary`; `last` likewise; `python3 E4/fam.py` and `E4/fam2.py`, then the same on their patterns with `--n 200` | `orc_*.txt` |
-| Q-3 | `python3 E3/price.py cured entry MOVERS ordinary OUT --enc ENC`; `OLD entry` on the note's drill with `--skip-split`; summed by `E3/psum.py` | `price_mov_*`, `price_early_*`, `price54_*`, `psum.txt` |
-| Q-4 | `python3 E4/jump.py OUT OLD cured entry` (utf8: the same with `-e utf8`) | `jump.txt`, `jump_utf8.txt` |
-| Q-5 | `python3 E4/probe.py cured entry` | `probe.txt` |
-| Q-6 | `python3 E3/price.py OLD nl E4/nlpats.txt ordinary OUT`; `E3/orc.py` on the same (24,060 questions, 0 different); `E4/movers.py byte OUT entry nl` | `price_nl.tsv` |
-| Q-7 | `python3 E3/witness.py OLD entry`; `OLD` and `entry` with `--engine=dfa` on K199's pattern | `witness_entry.txt` |
-| Q-8 | `python3 E4/share.py OLD entry` | `share.txt` |
-| Q-9 | in the trial tree: `FLOOR_ENTRY=1 PROCS=3 bash tests/harness/run.sh` | quoted above |
+| P-1 | `E5/sweep.py ENC OUT B` (`B/new` = `rerun` for `final/`) | `sweep_*.txt`, `.tsv` |
+| P-2 | `E5/orc.py old uf2 ENC --file SWEEP no-anchor`; `ufbad`; the hostile family of `E4/fam2.py`; `(*UCP)` | `orc_uf_*.txt`, `orc_ufbad_byte.txt` |
+| P-3 | `E5/price.py old uf2 SWEEP no-anchor OUT`; `old rerun ... ordinary ... --skip-split`; summed by `caretarch2_evidence/psum.py` | `psum_uf.txt`, `final/psum54.txt` |
+| P-4 | `E5/probe.py old uf2` | `probe.txt` |
+| P-5 | `E5/jump.py OUT old nofloor new`; `E5/witness.py old new` | `jump_byte.txt`, `witness.txt` |
+| P-6 | `E5/cells.py B old,new,newf1 < f123.cells`; `short.cells`, `other.cells` | `f123.txt`, `short.txt`, `other.txt` |
+| P-7 | `E5/loss.py B OUT ENC old new newf1` | `loss_*.txt`, `.tsv` |
+| P-8 | `E5/limits.py B old rungs`; `E5/ctime.py B SWEEP ENC old newf1` | `limits_rungs.txt`, `ctime.txt` |
+| P-9 | `E5/share.py old rerun` | `final/share.txt` |
+| P-10 | `E5/orc.py old rerun ENC --file SWEEP ordinary` | `final/orc_*.txt` |
+| - | `E5/verdict.py`, `--answered` | `verdict.txt` |

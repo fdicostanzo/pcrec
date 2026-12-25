@@ -4,7 +4,7 @@ Without --times it reads the INSTRUCTION figures in results/ (the run the design
 tab separated `unit kind encoding ratio pattern`, one line a cell, plus lines `control NAME LOW HIGH VALUE` for the validity rules.
 --answered: the owner has said yes to `caret-price`, so the losses he was shown are the limits; without it the limit of every losing cell is noise (D208 add. 4).
 Prints every row's cells over its limit, then the first row that fires."""
-import os, statistics, sys
+import os, re, statistics, sys
 R = os.path.dirname(os.path.abspath(__file__)) + "/results/"
 NOISE = 1.03      # the twin pair's band; the timed run replaces it by the band it measures
 SLACK = 1.25      # U-A only: a time may exceed its instruction figure by a quarter before it is news (this lane's choice, named in the design)
@@ -34,8 +34,8 @@ else:
                 if k and v: cells.append(("U-A", k, enc, float(v), x[0]))
     for l in open(R + "probe.txt", encoding="latin1"):
         if l.startswith((r"\bkey=", r"\s?foo")):
-            n = [int(s) for s in __import__("re").findall(r"'(\d+)'", l)]; p = l.split(" ((")[0]
-            cells += [("U-F", "one match at the end", "byte", n[2] / n[1], p), ("U-F", "one match at the end", "utf8", n[5] / n[4], p)]
+            n = re.findall(r"\('\d+', '(\d+)', '(\d+)'\)", l); p = l.split(" ((")[0]
+            cells += [("U-F", "one match at the end", e, int(b) / int(a), p) for e, (a, b) in zip(("byte", "utf8"), n)]
 yes = "--answered" in sys.argv; uf = {}
 if yes:   # the U-F patterns named to him, each with its own figure
     for l in rows("uf_named.tsv"): uf[l[0], l[1], l[3]] = float(l[2])

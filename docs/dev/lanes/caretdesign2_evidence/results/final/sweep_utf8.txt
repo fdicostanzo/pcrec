@@ -1,0 +1,20 @@
+# utf8 6543 patterns
+   45 	gstart	-	-			dfa>dfa
+   11 	gstart	-	-			vm>vm
+    5 	gstart	-	-	split		dfa>dfa
+   33 	line-start	-	-			dfa>dfa
+    7 	line-start	-	-			vm>vm
+  504 	no fork	-	-			refused:>refused:
+  932 	no fork	-	-			vm>vm
+ 3170 	no-anchor	-	-			dfa>dfa
+ 1180 	no-anchor	-	-			vm>vm
+  215 	no-anchor	uf,uf2,new	one line			dfa>dfa
+    9 	no-anchor	uf2,new	one line			dfa>dfa
+    7 	ordinary	-	-	split		dfa>dfa
+   17 	ordinary	include	-	split		dfa>dfa
+   50 	ordinary	new	-			dfa>dfa
+    2 	ordinary	new	-			vm>dfa
+   12 	ordinary	new	-			vm>vm
+    8 	ordinary	new	-	split		dfa>dfa
+  156 	pinned	-	-			dfa>dfa
+  180 	pinned	-	-			vm>vm

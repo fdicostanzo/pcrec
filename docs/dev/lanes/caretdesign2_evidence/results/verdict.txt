@@ -1,0 +1,32 @@
+V2     41 cells over  to the owner, by name
+        1.16  worst, byte, \bat (?:[A-Za-z_$][A-Za-z0-9_$]*\.){2,}[A-Za-z_$][A-Za-z0-9_$]*\((?:[A
+        1.11  worst, utf8, frank|zred|brad
+        1.11  worst, utf8, [a[.b]c]d.]
+V3      0 cells over  -
+V4   1481 cells over  to the owner, by kind
+        8.87  covered, byte, (?:^|\W).*=\d(?:$|\s)
+        8.87  covered, byte, (?:^|\W).*=\d(?:$|\s)
+        7.74  covered, byte, (?:^|\s).*=\d(?:$|\s)
+V5   ordinary median, byte, 54 patterns: 0.38 (limit 0.47)
+V5   ordinary median, utf8, 54 patterns: 0.38 (limit 0.47)
+cells 3592; first row that fires: V2
+  kind ordinary             n  108  median 0.38  largest 1.21  byte (?m)(\n^)
+  kind covered              n  648  median 2.36  largest 8.87  byte (?:^|\W).*=\d(?:$|\s)
+  kind dense                n  324  median 1.95  largest 5.49  byte (?:^|,).*=\d(?:$|\s)
+  kind words                n  972  median 1.00  largest 4.83  byte (?:^|x)[a-z ]*zq(?:$|\s)
+  kind needed byte absent   n  648  median 1.06  largest 3.58  byte (?:^|\W)\w+@\w+(?:$|\s)
+  kind listed worst         n  108  median 1.24  largest 3.00  byte \x00|^\s*$
+
+== --answered
+V2      0 cells over  -
+V3      0 cells over  -
+V4      0 cells over  -
+V5   ordinary median, byte, 54 patterns: 0.38 (limit 0.47)
+V5   ordinary median, utf8, 54 patterns: 0.38 (limit 0.47)
+cells 3592; first row that fires: V6, lands
+  kind ordinary             n  108  median 0.38  largest 1.21  byte (?m)(\n^)
+  kind covered              n  648  median 2.36  largest 8.87  byte (?:^|\W).*=\d(?:$|\s)
+  kind dense                n  324  median 1.95  largest 5.49  byte (?:^|,).*=\d(?:$|\s)
+  kind words                n  972  median 1.00  largest 4.83  byte (?:^|x)[a-z ]*zq(?:$|\s)
+  kind needed byte absent   n  648  median 1.06  largest 3.58  byte (?:^|\W)\w+@\w+(?:$|\s)
+  kind listed worst         n  108  median 1.24  largest 3.00  byte \x00|^\s*$

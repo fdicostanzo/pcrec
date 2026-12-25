@@ -1,0 +1,150 @@
+(?<=key=)[a-z]+[^#]*d(?:$|^)	vm/-4/none/attempt-start | dfa/-4/handoff/reverse-pass
+	V1 worst end-d 1.01 (6683 -> 6743)  all: end-z=1.00 front-end-z=0.00 every-z=0.00 end-n=1.00 front-end-n=0.36 every-n=0.03 end-d=1.01 front-end-d=0.00 every-d=0.00 dense=0.88
+(?<=key=)[a-z]+[^#]*d(?:\z|^x)	vm/-4/none/attempt-start | dfa/-4/handoff/reverse-pass
+	V1 worst end-d 1.00 (6685 -> 6709)  all: end-z=1.00 front-end-z=0.00 every-z=0.00 end-n=1.00 front-end-n=0.36 every-n=0.03 end-d=1.00 front-end-d=0.00 every-d=0.00 dense=0.96
+(?<=key=)[a-z]+\d[^#]*d(?:$|^)	vm/-4/none/attempt-start | dfa/-4/handoff/reverse-pass
+	V1 worst dense 1.23 (1416115 -> 1746699)  all: end-z=1.01 front-end-z=0.27 every-z=0.28 end-n=1.01 front-end-n=0.36 every-n=0.38 end-d=1.02 front-end-d=0.00 every-d=0.00 dense=1.23
+(?<=key=)[a-z]+\d[^#]*d(?:\z|^x)	vm/-4/none/attempt-start | dfa/-4/handoff/reverse-pass
+	V1 worst dense 1.25 (1398113 -> 1752702)  all: end-z=1.00 front-end-z=0.27 every-z=0.28 end-n=1.00 front-end-n=0.36 every-n=0.38 end-d=1.01 front-end-d=0.00 every-d=0.00 dense=1.25
+(?<=key=)\w+\s[^#]*;(?:$|^)	vm/-4/none/attempt-start | dfa/-4/handoff/reverse-pass
+	V1 worst every-n 1.36 (1133131 -> 1541979)  all: end-z=1.01 front-end-z=0.00 every-z=0.00 end-n=1.01 front-end-n=1.36 every-n=1.36 end-d=1.01 front-end-d=0.00 every-d=0.00 dense=1.03
+(?<=key=)\w+\s[^#]*;(?:\z|^x)	vm/-4/none/attempt-start | dfa/-4/handoff/reverse-pass
+	V1 worst every-n 1.07 (1133136 -> 1213716)  all: end-z=1.01 front-end-z=0.00 every-z=0.00 end-n=1.01 front-end-n=1.06 every-n=1.07 end-d=1.01 front-end-d=0.00 every-d=0.00 dense=1.05
+(?<=key=)[a-z]*[0-9][^#]*(?:$|^)	vm/none/none/attempt-start | dfa/none/memchr-bounded/reverse-pass
+	V1 worst dense 0.70 (1800132 -> 1266412)  all: end-z=0.26 front-end-z=0.26 every-z=0.27 end-n=0.36 front-end-n=0.36 every-n=0.37 end-d=0.00 front-end-d=0.00 every-d=0.00 dense=0.70
+(?<=key=)[a-z]*[0-9][^#]*(?:\z|^x)	vm/none/none/attempt-start | dfa/none/memchr-bounded/reverse-pass
+	V1 worst dense 0.91 (1692130 -> 1536411)  all: end-z=0.26 front-end-z=0.26 every-z=0.27 end-n=0.36 front-end-n=0.36 every-n=0.37 end-d=0.00 front-end-d=0.00 every-d=0.00 dense=0.91
+(?<=key=)\d+(?:$|^)	vm/none/none/attempt-start | dfa/none/memchr-bounded/reverse-pass
+	V1 worst dense 0.99 (1014134 -> 1008493)  all: end-z=0.01 front-end-z=0.01 every-z=0.02 end-n=0.01 front-end-n=0.01 every-n=0.02 end-d=0.01 front-end-d=0.01 every-d=0.01 dense=0.99
+(?<=key=)\d+(?:\z|^x)	vm/none/none/attempt-start | dfa/none/memchr-bounded/reverse-pass
+	V1 worst dense 1.42 (960132 -> 1362498)  all: end-z=0.01 front-end-z=0.01 every-z=0.02 end-n=0.01 front-end-n=0.01 every-n=0.02 end-d=0.01 front-end-d=0.01 every-d=0.02 dense=1.42
+(?:^|\s)foo[a-z]+[^#]*d(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-d 1.00 (1179936 -> 1179937)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|\s)foo[a-z]+[^#]*d(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (1209120 -> 1209120)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|\s)foo[a-z]+[^#]*d	dfa/1/none/attempt-start | dfa/1/offset-set-bounded/reverse-pass
+	V1 worst dense 2.58 (1128406 -> 2916693)  all: end-z=1.05 front-end-z=0.63 every-z=0.03 end-n=1.05 front-end-n=0.22 every-n=0.02 end-d=1.05 front-end-d=0.73 every-d=0.03 dense=2.58
+(?:^|\s)foo[a-z]+\d[^#]*d(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (459080 -> 459080)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|\s)foo[a-z]+\d[^#]*d(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (393576 -> 393576)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|\s)foo[a-z]+\d[^#]*d	dfa/1/none/attempt-start | dfa/1/offset-set-bounded/reverse-pass
+	V1 worst dense 2.66 (1188328 -> 3162600)  all: end-z=1.05 front-end-z=0.27 every-z=0.28 end-n=1.05 front-end-n=0.22 every-n=0.22 end-d=1.05 front-end-d=0.59 every-d=0.60 dense=2.66
+(?:^|\s)foo\w+\s[^#]*;(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (1012503 -> 1012503)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|\s)foo\w+\s[^#]*;(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (1092666 -> 1092666)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|\s)foo\w+\s[^#]*;	dfa/1/none/attempt-start | dfa/1/offset-set-bounded/reverse-pass
+	V1 worst dense 2.41 (1524727 -> 3672951)  all: end-z=1.03 front-end-z=0.55 every-z=0.57 end-n=1.03 front-end-n=0.45 every-n=0.45 end-d=1.03 front-end-d=0.57 every-d=0.58 dense=2.41
+(?:^|\s)foo[a-z]*[0-9][^#]*(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (459145 -> 459145)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|\s)foo[a-z]*[0-9][^#]*(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (393625 -> 393625)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|\s)foo[a-z]*[0-9][^#]*	dfa/1/none/attempt-start | dfa/1/offset-set-bounded/reverse-pass
+	V1 worst dense 2.49 (1230310 -> 3066587)  all: end-z=1.05 front-end-z=0.27 every-z=0.28 end-n=1.05 front-end-n=0.22 every-n=0.23 end-d=1.05 front-end-d=0.65 every-d=0.65 dense=2.49
+(?:^|\s)foo\d+(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (290 -> 290)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|\s)foo\d+(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (337 -> 337)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|\s)foo\d+	dfa/1/none/attempt-start | dfa/1/offset-set-bounded/reverse-pass
+	V1 worst dense 2.26 (1134406 -> 2562677)  all: end-z=1.04 front-end-z=1.04 every-z=1.02 end-n=1.04 front-end-n=1.04 every-n=1.02 end-d=1.04 front-end-d=1.04 every-d=1.02 dense=2.26
+(?:^|,)id:[a-z]+[^#]*d(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (1070719 -> 1070719)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|,)id:[a-z]+[^#]*d(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-d 1.00 (1376592 -> 1376594)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|,)id:[a-z]+[^#]*d	dfa/1/none/attempt-start | dfa/1/handoff/reverse-pass
+	V1 worst dense 2.35 (1128238 -> 2652248)  all: end-z=1.04 front-end-z=0.99 every-z=0.31 end-n=1.04 front-end-n=0.58 every-n=0.30 end-d=1.04 front-end-d=1.08 every-d=0.31 dense=2.35
+(?:^|,)id:[a-z]+\d[^#]*d(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (459080 -> 459080)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|,)id:[a-z]+\d[^#]*d(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-d 1.00 (1048918 -> 1048919)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|,)id:[a-z]+\d[^#]*d	dfa/1/none/attempt-start | dfa/1/handoff/reverse-pass
+	V1 worst dense 2.43 (1188300 -> 2892311)  all: end-z=1.05 front-end-z=0.61 every-z=0.62 end-n=1.05 front-end-n=0.61 every-n=0.62 end-d=1.05 front-end-d=0.96 every-d=0.96 dense=2.43
+(?:^|,)id:\w+\s[^#]*;(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (1012507 -> 1012507)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|,)id:\w+\s[^#]*;(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (1092658 -> 1092659)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|,)id:\w+\s[^#]*;	dfa/1/none/attempt-start | dfa/1/handoff/reverse-pass
+	V1 worst dense 2.23 (1518718 -> 3384679)  all: end-z=1.02 front-end-z=0.92 every-z=0.92 end-n=1.02 front-end-n=0.92 every-n=0.92 end-d=1.02 front-end-d=0.92 every-d=0.92 dense=2.23
+(?:^|,)id:[a-z]*[0-9][^#]*(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (459145 -> 459145)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|,)id:[a-z]*[0-9][^#]*(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst front-end-z 1.00 (393683 -> 393683)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|,)id:[a-z]*[0-9][^#]*	dfa/1/none/attempt-start | dfa/1/handoff/reverse-pass
+	V1 worst dense 2.20 (1224310 -> 2688319)  all: end-z=1.04 front-end-z=0.61 every-z=0.61 end-n=1.04 front-end-n=0.61 every-n=0.61 end-d=1.04 front-end-d=0.99 every-d=0.99 dense=2.20
+(?:^|,)id:\d+(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (290 -> 290)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|,)id:\d+(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (337 -> 337)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|,)id:\d+	dfa/1/none/attempt-start | dfa/1/handoff/reverse-pass
+	V1 worst dense 2.04 (1140238 -> 2322231)  all: end-z=1.03 front-end-z=1.03 every-z=1.02 end-n=1.03 front-end-n=1.03 every-n=1.02 end-d=1.03 front-end-d=1.03 every-d=1.02 dense=2.04
+(?<=[ab]key=)[a-z]+[^#]*d(?:$|^)	vm/-5/none/attempt-start | dfa/-5/handoff/reverse-pass
+	V1 worst end-d 1.02 (6696 -> 6800)  all: end-z=1.01 front-end-z=0.00 every-z=0.00 end-n=1.01 front-end-n=0.36 every-n=0.03 end-d=1.02 front-end-d=0.00 every-d=0.00 dense=0.77
+(?<=[ab]key=)[a-z]+[^#]*d(?:\z|^x)	vm/-5/none/attempt-start | dfa/-5/handoff/reverse-pass
+	V1 worst end-d 1.01 (6698 -> 6743)  all: end-z=1.00 front-end-z=0.00 every-z=0.00 end-n=1.00 front-end-n=0.36 every-n=0.03 end-d=1.01 front-end-d=0.00 every-d=0.00 dense=0.80
+(?<=[ab]key=)[a-z]+\d[^#]*d(?:$|^)	vm/-5/none/attempt-start | dfa/-5/handoff/reverse-pass
+	V1 worst dense 1.08 (1710069 -> 1848762)  all: end-z=1.01 front-end-z=0.27 every-z=0.28 end-n=1.01 front-end-n=0.36 every-n=0.38 end-d=1.02 front-end-d=0.00 every-d=0.00 dense=1.08
+(?<=[ab]key=)[a-z]+\d[^#]*d(?:\z|^x)	vm/-5/none/attempt-start | dfa/-5/handoff/reverse-pass
+	V1 worst dense 1.10 (1692067 -> 1854768)  all: end-z=1.01 front-end-z=0.27 every-z=0.28 end-n=1.01 front-end-n=0.36 every-n=0.38 end-d=1.01 front-end-d=0.00 every-d=0.00 dense=1.10
+(?<=[ab]key=)\w+\s[^#]*;(?:$|^)	vm/-5/none/attempt-start | dfa/-5/handoff/reverse-pass
+	V1 worst every-n 1.36 (1136289 -> 1543630)  all: end-z=1.01 front-end-z=0.00 every-z=0.00 end-n=1.01 front-end-n=1.36 every-n=1.36 end-d=1.01 front-end-d=0.00 every-d=0.00 dense=0.94
+(?<=[ab]key=)\w+\s[^#]*;(?:\z|^x)	vm/-5/none/attempt-start | dfa/-5/handoff/reverse-pass
+	V1 worst every-n 1.07 (1136290 -> 1215171)  all: end-z=1.01 front-end-z=0.00 every-z=0.00 end-n=1.01 front-end-n=1.06 every-n=1.07 end-d=1.01 front-end-d=0.00 every-d=0.00 dense=0.96
+(?<=[ab]key=)[a-z]*[0-9][^#]*(?:$|^)	vm/none/none/attempt-start | dfa/none/byte-class-bounded/reverse-pass
+	V1 worst every-z 0.81 (1538631 -> 1245594)  all: end-z=0.81 front-end-z=0.81 every-z=0.81 end-n=0.76 front-end-n=0.76 every-n=0.77 end-d=0.00 front-end-d=0.00 every-d=0.00 dense=0.61
+(?<=[ab]key=)[a-z]*[0-9][^#]*(?:\z|^x)	vm/none/none/attempt-start | dfa/none/byte-class-bounded/reverse-pass
+	V1 worst every-z 0.94 (1538624 -> 1451898)  all: end-z=0.94 front-end-z=0.94 every-z=0.94 end-n=0.82 front-end-n=0.82 every-n=0.83 end-d=0.00 front-end-d=0.00 every-d=0.00 dense=0.79
+(?<=[ab]key=)\d+(?:$|^)	vm/none/none/attempt-start | dfa/none/byte-class-bounded/reverse-pass
+	V1 worst dense 0.89 (1116134 -> 990144)  all: end-z=0.69 front-end-z=0.69 every-z=0.69 end-n=0.41 front-end-n=0.41 every-n=0.42 end-d=0.35 front-end-d=0.35 every-d=0.36 dense=0.89
+(?<=[ab]key=)\d+(?:\z|^x)	vm/none/none/attempt-start | dfa/none/byte-class-bounded/reverse-pass
+	V1 worst dense 1.16 (1062133 -> 1236136)  all: end-z=0.82 front-end-z=0.82 every-z=0.83 end-n=0.41 front-end-n=0.41 every-n=0.42 end-d=0.37 front-end-d=0.37 every-d=0.37 dense=1.16
+[a-z]{0,3}key=[a-z]+[^#]*d(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (1070732 -> 1070732)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+[a-z]{0,3}key=[a-z]+[^#]*d(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-n 1.00 (393551 -> 393552)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+[a-z]{0,3}key=[a-z]+\d[^#]*d(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (459103 -> 459103)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+[a-z]{0,3}key=[a-z]+\d[^#]*d(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst front-end-n 1.00 (393667 -> 393668)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+[a-z]{0,3}key=\w+\s[^#]*;(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst front-end-z 1.00 (1019899 -> 1019900)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+[a-z]{0,3}key=\w+\s[^#]*;(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-n 1.00 (1114487 -> 1114488)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+[a-z]{0,3}key=[a-z]*[0-9][^#]*(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (459169 -> 459169)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+[a-z]{0,3}key=[a-z]*[0-9][^#]*(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst every-d 1.00 (1051281 -> 1051282)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+[a-z]{0,3}key=\d+(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (317 -> 317)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+[a-z]{0,3}key=\d+(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (374 -> 374)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|/)\.\.[a-z]+[^#]*d(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (1070702 -> 1070702)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|/)\.\.[a-z]+[^#]*d(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (1209090 -> 1209090)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|/)\.\.[a-z]+[^#]*d	dfa/1/none/attempt-start | dfa/1/offset-set-bounded/reverse-pass
+	V1 worst dense 2.23 (1302521 -> 2910789)  all: end-z=1.00 front-end-z=1.03 every-z=0.32 end-n=1.04 front-end-n=0.61 every-n=0.31 end-d=1.04 front-end-d=1.13 every-d=0.32 dense=2.23
+(?:^|/)\.\.[a-z]+\d[^#]*d(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (459063 -> 459063)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|/)\.\.[a-z]+\d[^#]*d(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (393582 -> 393582)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|/)\.\.[a-z]+\d[^#]*d	dfa/1/none/attempt-start | dfa/1/offset-set-bounded/reverse-pass
+	V1 worst dense 2.34 (1350646 -> 3156924)  all: end-z=1.00 front-end-z=0.58 every-z=0.59 end-n=1.05 front-end-n=0.58 every-n=0.59 end-d=1.05 front-end-d=0.92 every-d=0.92 dense=2.34
+(?:^|/)\.\.\w+\s[^#]*;(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (1012490 -> 1012490)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|/)\.\.\w+\s[^#]*;(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (1092658 -> 1092659)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|/)\.\.\w+\s[^#]*;	dfa/1/none/attempt-start | dfa/1/offset-set-bounded/reverse-pass
+	V1 worst dense 2.16 (1692922 -> 3649146)  all: end-z=0.98 front-end-z=0.88 every-z=0.88 end-n=1.03 front-end-n=0.88 every-n=0.88 end-d=1.03 front-end-d=0.88 every-d=0.88 dense=2.16
+(?:^|/)\.\.[a-z]*[0-9][^#]*(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (459123 -> 459123)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|/)\.\.[a-z]*[0-9][^#]*(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (393593 -> 393593)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|/)\.\.[a-z]*[0-9][^#]*	dfa/1/none/attempt-start | dfa/1/offset-set-bounded/reverse-pass
+	V1 worst dense 2.21 (1368569 -> 3030784)  all: end-z=0.97 front-end-z=0.64 every-z=0.64 end-n=1.04 front-end-n=0.64 every-n=0.64 end-d=1.04 front-end-d=1.06 every-d=1.06 dense=2.21
+(?:^|/)\.\.\d+(?:$|^)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (276 -> 276)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|/)\.\.\d+(?:\z|^x)	dfa/compound/compound/compound | dfa/compound/compound/compound
+	V1 worst end-z 1.00 (312 -> 312)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.00 front-end-n=1.00 every-n=1.00 end-d=1.00 front-end-d=1.00 every-d=1.00 dense=1.00
+(?:^|/)\.\.\d+	dfa/1/none/attempt-start | dfa/1/offset-set-bounded/reverse-pass
+	V1 worst dense 2.00 (1290521 -> 2574781)  all: end-z=1.00 front-end-z=1.00 every-z=1.00 end-n=1.03 front-end-n=1.03 every-n=1.02 end-d=1.03 front-end-d=1.03 every-d=1.02 dense=2.00
