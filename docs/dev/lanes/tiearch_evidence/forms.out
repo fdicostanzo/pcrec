@@ -1,0 +1,11 @@
+this reader, all 88: {'data': 76, 'exception': 7, 'price': 5}  conditions: {'data': 40, 'exception': 6, 'price': 5}  masks: {'data': 36, 'exception': 1}
+second reader, all 88: {'price': 10, 'exception': 4, 'data': 74}  unsure 23
+the two readers differ on 12 lines (n, this, second): [(1, 'data', 'price'), (2, 'exception', 'price'), (8, 'exception', 'price'), (12, 'data', 'exception'), (15, 'price', 'data'), (17, 'exception', 'data'), (25, 'data', 'price'), (26, 'data', 'price'), (28, 'exception', 'data'), (43, 'data', 'price'), (49, 'data', 'exception'), (57, 'exception', 'data')]
+ties found needed for a right answer: {'data': 43, 'exception': 4}
+what the line asks, in EVERY road: {'fixed': 47, 'reason': 12, 'value': 29}  conditions: {'fixed': 11, 'reason': 11, 'value': 29}
+T3: conditions to restate: 15 [5, 9, 13, 18, 23, 31, 33, 35, 40, 42, 43, 44, 45, 46, 47]
+lines that ask "widened": [6, 7, 9, 10, 17, 18, 27, 31, 32, 43, 44]
+moving-groups DFA: lines 17, changed today 3; data 10 ['caller-position', 'candidate', 'gives-up', 'groups', 'machine', 'one-start', 'start', 'start+end', 'text', 'widened']; exceptions and prices 3 [2, 3, 45]; READ after any road 13
+captures step 4: lines 17, changed today 2; data 10 ['caller-position', 'candidate', 'gives-up', 'groups', 'machine', 'one-start', 'start', 'start+end', 'text', 'widened']; exceptions and prices 3 [2, 3, 45]; READ after any road 13
+window search, then the VM: lines 4, changed today 2; data 4 ['looked-for', 'machine', 'start+end', 'widened']; exceptions and prices 0 []; READ after any road 4
+an engine nobody planned: lines 59, changed today -; data 12 ['caller-position', 'candidate', 'gives-up', 'groups', 'looked-for', 'machine', 'one-start', 'start', 'start+end', 'text', 'widened', 'word-place']; exceptions and prices 4 [2, 3, 45, 57]; READ after any road 16
