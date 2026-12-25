@@ -110,6 +110,9 @@ scaffolding version, which changes far more often than a release does. See
   an internal error**: where one branch can never match, as in
   `\w$|x\s\b$|\s$`, and a few with a group and a lazy repeat before the end,
   as in `(\B(?<=ab)\s+?$)`. They compile now. No other artifact changes.
+- **The same large class written many times no longer costs about 1 MB a
+  copy of memory** before the pattern is refused for size: 10,000 copies of
+  `[\p{L}]` need 574 MB instead of 10 GB. No artifact changes.
 - **A pattern with many large character classes compiles in steady time.**
   The finished code was read again from every class it uses, so 4,000
   different classes took 2.6 times the work they take now, and a compiler
