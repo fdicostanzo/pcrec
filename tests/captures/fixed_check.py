@@ -232,7 +232,7 @@ def main():
                 except subprocess.TimeoutExpired as e: return Verdict('ran out of time: %s' % e.cmd[0], 0, False, 0)
             return list(pool.map(one, enumerate(rows)))
         if 'cases' in only:
-            rows, refuse, arms = [], [], set()
+            rows, arm_of, refuse, arms = [], [], [], set()
             for l in open(os.path.join(HERE, 'fixed_cases.tsv'), encoding='utf8'):
                 if l.startswith('#') or not l.strip(): continue
                 arm, opts, pat, subs = l.rstrip('\n').split('\t')
@@ -240,6 +240,7 @@ def main():
                 arms.add(arm)
                 if arm == 'refused': refuse.append((opts, p, subs)); continue
                 text = [x.encode('latin-1', 'backslashreplace').decode('unicode_escape') for x in subs.split('|')]
+                arm_of.append(arm)
                 rows.append((opts, p, near([x.encode('utf8') for x in text], opts, p), 'auto' if arm == 'no-vm' else 'dfa'))
             v = run('case', rows)
             quiet = [r[1] for r, x in zip(rows, v) if not x.matches]
@@ -249,6 +250,11 @@ def main():
             elif not w:
                 ok('cases: %d patterns in %d arms, %d subjects, %d matches: every group as libpcre2 has it' %
                    (len(rows), len(arms) - 1, sum(x.nsub for x in v), sum(x.matches for x in v)))
+            # nobody asked: the VM keeps the pattern, unless no match can set a group
+            asked = [r for r, arm in zip(rows, arm_of) if arm not in ('no-vm', 'never', 'dead-only')]
+            moved = [r[1] for r in asked if b'\n#define RX_ENGINE "vm"' not in t.emit('rx', r[0], r[1], None, engine='auto')[1]]
+            if moved or len(asked) < 35: bad('unasked: not on the VM by default: %r (of %d)' % (moved, len(asked)))
+            else: ok('unasked: %d of the same patterns are on the VM where nobody asks for the DFA' % len(asked))
             n = 0
             for opts, p, want in refuse:
                 rc, _, msg = t.emit('rx', opts, p, None)
