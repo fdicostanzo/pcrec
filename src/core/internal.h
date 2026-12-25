@@ -4742,8 +4742,9 @@ typedef struct {
      *
      * Sentinels are the emitter's: `frame_capacity` -1 = unbounded,
      * `subject_ceiling` 0 = no ceiling (a limit under one byte is 1, K209).
-     * BOTH mean "no bound" and therefore compare as +infinity, never as zero — a rung that declares a
-     * ceiling where the default declared none has LOWERED it. */
+     * BOTH mean "no bound" and therefore compare as +infinity, never as zero:
+     * a rung that declares a ceiling where the default declared none has
+     * LOWERED it. */
     long long vm_frame_capacity;
     SubjectReach vm_subject_ceiling;
     /* [K64] Whether this attempt's VM program never pushes a resume frame —

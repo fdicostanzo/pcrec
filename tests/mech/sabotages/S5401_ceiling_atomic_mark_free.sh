@@ -6,7 +6,7 @@ SAB_ID="S5401-ceiling-atomic-mark-free"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="ceiling"
 SAB_DESC="an atomic group's trailed mark is left out of what the trail holds"
-SAB_DOC_FIGURE="PREDICTED: ceiling 1fail/0pass"
+SAB_DOC_FIGURE="ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    c->ht.empty += 1;

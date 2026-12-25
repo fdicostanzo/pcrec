@@ -6,7 +6,7 @@ SAB_ID="S5405-ceiling-still-body-a-byte"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="ceiling"
 SAB_DESC="a loop whose body never consumes is charged to the subject's bytes"
-SAB_DOC_FIGURE="PREDICTED: ceiling 1fail/0pass"
+SAB_DOC_FIGURE="ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='null && pcrec_cwmax(a->l) == 0;'

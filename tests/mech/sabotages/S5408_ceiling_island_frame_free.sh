@@ -6,7 +6,7 @@ SAB_ID="S5408-ceiling-island-frame-free"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="ceiling"
 SAB_DESC="an alternation island's frame is left out of what the frames hold"
-SAB_DOC_FIGURE="PREDICTED: ceiling 1fail/0pass"
+SAB_DOC_FIGURE="ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        c->frames = c->hf.empty = isl_frames;'

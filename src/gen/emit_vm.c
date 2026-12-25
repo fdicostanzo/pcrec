@@ -2760,8 +2760,8 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
      * honesty the possessive arm below already carries). Suppressed captures
      * cost nothing per iteration, so a body like `((a)|b)` grows nothing; a
      * body containing a nested quantifier that owns slots of its own still
-     * writes them once per iteration, and that case earns a real ceiling from a
-     * real per-iteration divisor. */
+     * writes them once per iteration, and that case is bounded, by what
+     * `vm_hold_rep` prices. */
     /* [ENG-BREP counter-K] §3.1's mandatory phase, costed BEFORE the frames
      * arm for the same ladder-order reason the revdet arm below is.
      *
@@ -2871,12 +2871,10 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
                   * writes the counter not at all. */
                  + (mm >= K ? 1 + mm / K : 0)
                  + (nn >= K ? 1 + nn / K : 0);
-        /* The per-iteration divisors the ceiling machinery uses. Taken from
-         * the frames arm for the same reason, with the counter rounded UP from
-         * its true 1/K to 1: over-counting here tightens a stamped ceiling,
-         * while under-counting is a SILENT CAP — the failure the revdet arm
-         * below records finding the hard way, and the asymmetry that decides
-         * which way to round when the honest number is fractional. */
+        /* Per iteration, as the frames arm, with the counter rounded UP from
+         * its true 1/K to 1. These bound the first guess of a ceiling only
+         * (`per_byte` of `vm_plan_ceiling`); that it is kept is the work of
+         * the held costs, `vm_hold_rep`. */
         c->pf     = 1 + body.frames + body.pf;
         c->pt     = 1 + body.trail + body.pt;
         c->unbounded = body.unbounded;
@@ -2923,8 +2921,7 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
                 c->unbounded = body.unbounded;
             } else {
                 /* No static iteration bound, so no exact requirement exists
-                 * when the body writes anything: the ceiling machinery takes
-                 * over from `pt`. */
+                 * when the body writes anything: the stamp bounds it. */
                 c->trail = base + periter;
                 c->unbounded = body.unbounded || periter > 0;
             }
@@ -2969,9 +2966,8 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
      * body that writes captures still adds entries per iteration. That is why
      * `growable` is decided on the trail here rather than assumed false: for a
      * capture-free body nothing grows and the artifact stamps "no limit"
-     * truthfully (§7's prediction), while for a capture-bearing one the
-     * ceiling machinery still has a real per-iteration divisor to work from —
-     * just no longer a frames one. */
+     * truthfully (§7's prediction), while a capture-bearing one is bounded
+     * by its trail. */
     if (cuts) {
         long long peak_mandatory = (long long)a->u.rep.rmin * body.frames;
         long long peak_loop      = 1 + body.frames;
@@ -3017,8 +3013,8 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
      * satisfies the first and not the second. Stamping subject_ceiling = 0
      * ("no ceiling") for such an artifact says there is no limit when
      * there is one, which is exactly the silent cap D44.1's honest stamp
-     * exists to replace. The per-iteration costs below let pcrec_emit_vm
-     * stamp a real ceiling whenever the requirement does not fit. */
+     * exists to replace. The ceiling is stamped whenever the requirement does
+     * not fit, from the held costs; `pf` and `pt` only cap it. */
     c->frames = (long long)a->u.rep.rmin * body.frames
              + (long long)(a->u.rep.rmax - a->u.rep.rmin) * (1 + body.frames);
     c->trail = (long long)a->u.rep.rmax * body.trail;

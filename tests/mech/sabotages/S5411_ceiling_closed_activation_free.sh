@@ -6,7 +6,7 @@ SAB_ID="S5411-ceiling-closed-activation-free"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="ceiling"
 SAB_DESC="a recursion's finished activations are priced as if still open"
-SAB_DOC_FIGURE="PREDICTED: ceiling 1fail/0pass"
+SAB_DOC_FIGURE="ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='byte = live > over ? live : over;'

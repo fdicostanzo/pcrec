@@ -6,7 +6,7 @@ SAB_ID="S5402-ceiling-lookbehind-starts-free"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="ceiling"
 SAB_DESC="the nearest-start writes of a lookbehind are left out of what the trail holds"
-SAB_DOC_FIGURE="PREDICTED: ceiling 1fail/0pass"
+SAB_DOC_FIGURE="ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    c->ht.empty += 2 + vm_lb_nvaries(a);'

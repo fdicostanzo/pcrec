@@ -6,7 +6,7 @@ SAB_ID="S5410-ceiling-open-activation-one-byte"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="ceiling"
 SAB_DESC="a recursion's live activations are paid by the bytes that follow the call"
-SAB_DOC_FIGURE="PREDICTED: ceiling 1fail/0pass"
+SAB_DOC_FIGURE="ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='byte = live > over ? live : over;'

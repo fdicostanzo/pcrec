@@ -6,7 +6,7 @@ SAB_ID="S5407-ceiling-call-frame-free"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="ceiling"
 SAB_DESC="a linked call's own frame is left out of what the frames hold"
-SAB_DOC_FIGURE="PREDICTED: ceiling 1fail/0pass"
+SAB_DOC_FIGURE="ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    c->hf.empty += a->u.call.link != CALL_SPLICE;'
