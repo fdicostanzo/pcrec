@@ -1,129 +1,119 @@
 #!/usr/bin/env python3
-"""The 88 ties put through three forms, and the count for methods to come (tiearch, 2026-12-25).
-  forms.py TIES.TSV > forms.tsv     (the totals go to stderr)
-The verdicts below are JUDGMENTS made by reading, one line a condition, in the order of
-ties.tsv; the masks are judged by rule from masks.py. The totals are computed.
-
-names: whose name the condition tests today: F who finishes / the engine; L the loop
-  (route); S the kind of scan in front (exact or widened); O the LOCATE row; R another
-  selected row; M whether a machine was built; U the caller's option; - none of them.
-a (pairs of methods):  pair = the pair says it all; value = the pair needs a hand-written
-  test of a value beside it; none = no method is named, a pair has nothing to say.
-b (gives / needs joined by data): data; exception; price = only a preference is left.
-c (conditions stay, but each asks one named question): as b, and a mask stays by hand.
-datum: what the condition really asks for."""
+"""The 88 ties by the data they ask for, both readers, and three roads scored by one rule
+(tiearch, revision 2, 2026-12-25, after review r370).
+  forms.py TIES.TSV READER2.TSV > forms.tsv     (the totals go to stderr)
+The verdicts are JUDGMENTS made by reading, in the order of ties.tsv; the totals are computed.
+names: whose name the condition tests today: F who finishes / the engine; L the loop (route);
+  S the kind of scan in front; O the LOCATE row; R another selected row; M whether a machine
+  was built; U the caller's option; - none.
+kind: data = it can ask for its data; exception:<reason> = stays, with the reason;
+  price = only a preference is left.
+restate: 1 = after the masks are gone, the code still reads an engine, a loop, a kind of scan
+  or a row's name where it wants the datum (what step T3 edits)."""
 import csv, sys
-C = """F|value|data|groups
-FU|value|exception:switch of a step not turned on|groups
-FU|value|exception:a named engine is do-or-die|never-matches
-U|pair|exception:the VM alone is the control on the DFA|-
-F|pair|data|start+end
--|none|data|can-match-empty
-S|value|data|can-match-empty
--|none|exception:a stage not built|-
-FSR|value|data|one-start,gives-up
-O|pair|price|looked-for
-R|value|data|looked-for
-L|value|data|looked-for
-FL|pair|data|gives-up
-R|pair|data|word-place
-R|pair|price|word-place
-O|pair|data|lower-bound
-S|pair|exception:a ruling on where a call gives up|-
-FS|value|data|caller-position,exact
-LR|value|data|one-start,word-place
-R|value|data|can-match-empty
-R|value|data|can-match-empty
-LR|value|data|machine
-FSR|value|data|candidate,one-start
-L|pair|data|text
-LR|pair|data|text
-R|value|data|word-place
-S|pair|data|exact
-S|value|exception:a ruling on where a call gives up|-
-R|pair|data|one-start
-R|value|data|looked-for
-F|pair|data|start+end
-M|value|data|machine
-F|pair|data|start
-M|value|data|machine
-R|pair|data|looked-for
-R|value|data|looked-for
-O|pair|data|start+end
-R|pair|data|candidate
-M|value|data|machine
-F|pair|data|machine
-O|value|data|end-set
-F|pair|data|groups
-F|pair|data|exact
-S|pair|data|exact
-F|pair|price|machine
-FLRO|pair|data|one-start
-F|pair|data|gives-up
-O|pair|price|end-set
-FL|pair|data|gives-up,one-start
-RO|value|data|looked-for
-O|pair|data|start""".split('\n')
+C = """F|data|groups|0
+FU|exception:switch of a step not turned on|groups|0
+FU|exception:a named engine is do-or-die|never-matches|0
+U|exception:the VM alone is the control on the DFA|-|0
+F|data|start+end|1
+-|data|can-match-empty,widened|0
+S|data|can-match-empty,widened|0
+-|exception:a condition with no reason but "not built yet"|-|0
+FSR|data|one-start,gives-up,widened|1
+O|data|looked-for,widened|0
+R|data|looked-for|0
+L|data|looked-for,gives-up|0
+FL|data|gives-up|1
+R|data|word-place|0
+R|price|word-place|0
+O|data|lower-bound|0
+S|exception:a ruling on where a call gives up|widened|0
+FS|data|caller-position,widened|1
+LR|data|one-start,word-place|0
+R|data|can-match-empty|0
+R|data|can-match-empty|0
+LR|data|machine|0
+FSR|data|candidate,one-start|1
+L|data|text|0
+LR|data|text|0
+R|data|word-place|0
+S|data|widened|0
+S|exception:a ruling on where a call gives up|-|0
+R|data|one-start|0
+R|data|looked-for|0
+F|data|start+end,widened|1
+M|data|machine,widened|0
+F|data|start,text|1
+M|data|machine|0
+R|price|looked-for|1
+R|price|looked-for|0
+O|data|start+end|0
+R|data|candidate|0
+M|data|machine|0
+F|data|machine|1
+O|data|end-set|0
+F|data|groups|1
+F|data|widened|1
+S|data|widened|1
+F|price|machine|1
+FLRO|data|one-start|1
+F|data|gives-up|1
+O|price|end-set|0
+FL|data|gives-up,one-start|0
+RO|data|looked-for|0
+O|data|start|0""".split('\n')
+# the 15 data. FIXED: the method alone decides it. VALUE: the pattern or this compile decides it.
+FIXED = 'lower-bound candidate start start+end end-set word-place caller-position text'.split()
+VALUE = 'widened gives-up one-start can-match-empty machine groups looked-for'.split()
 rows = list(csv.DictReader(open(sys.argv[1]), delimiter='\t', quoting=csv.QUOTE_NONE))
+r2 = list(csv.DictReader(open(sys.argv[2]), delimiter='\t', quoting=csv.QUOTE_NONE))
 cond = [r for r in rows if not r['component'].startswith('mask:')]
 mask = [r for r in rows if r['component'].startswith('mask:')]
-assert len(rows) == 88 and len(cond) == len(C) == 51 and len(mask) == 37
+assert len(rows) == len(r2) == 88 and len(cond) == len(C) == 51 and len(mask) == 37
 out = []
 for r, c in zip(cond, C):
-    n, a, b, d = c.split('|')
-    out.append(dict(r=r, names=n, a=a, b=b, c=b, datum=d))
+    n, k, d, t = c.split('|')
+    out.append(dict(r=r, names=n, kind=k, datum=d, t=int(t)))
 for r in mask:
     slot = r['component'][5:]
-    b, d = 'data', {'recover': 'start+end', 'finish': 'start+end', 'retry': 'candidate'}.get(slot, 'text')
-    if slot == 'width': b, d = 'exception:only a stamp spelling', '-'
-    out.append(dict(r=r, names='L', a='pair', b=b, c='mask by hand', datum=d))
+    k, d = 'data', {'recover': 'start+end', 'finish': 'start+end', 'retry': 'candidate'}.get(slot, 'text')
+    if slot == 'width': k, d = 'exception:only a stamp spelling', '-'
+    out.append(dict(r=r, names='L', kind=k, datum=d, t=0))
+seen = {x for o in out if o['kind'] == 'data' for x in o['datum'].split(',')}
+assert seen == set(FIXED + VALUE), seen ^ set(FIXED + VALUE)
+def group(o):
+    if o['kind'] != 'data': return 'reason'
+    return 'fixed' if all(x in FIXED for x in o['datum'].split(',')) else 'value'
 w = csv.writer(sys.stdout, delimiter='\t', lineterminator='\n')
-w.writerow('n component reader condition verdict_choiceties names datum form_a form_b form_c'.split())
-for i, o in enumerate(out, 1):
+w.writerow('n component reader condition verdict_choiceties names datum kind asks restate reader2'.split())
+for i, (o, q) in enumerate(zip(out, r2), 1):
     w.writerow([i, o['r']['component'], o['r']['reader'], o['r']['condition'], o['r']['verdict'],
-                o['names'], o['datum'], o['a'], o['b'], o['c']])
-def tally(k):
-    t = {}
-    for o in out:
-        v = o[k].split(':')[0]; t[v] = t.get(v, 0) + 1
-    return t
+                o['names'], o['datum'], o['kind'], group(o), o['t'], q['form_b']])
 p = lambda *a: print(*a, file=sys.stderr)
-for k in 'abc': p('form', k, tally(k), 'conditions only:', {v: sum(1 for o in out[:51] if o[k].split(':')[0] == v) for v in tally(k)})
-for v in ('RIGHT', 'SPEED', 'NEITHER'):
-    p('choiceties', v, 'under b:', {x: sum(1 for o in out if o['r']['verdict'] == v and o['b'].split(':')[0] == x) for x in ('data', 'exception', 'price')})
-dat = {}
-for o in out:
-    if o['b'] == 'data':
-        for d in o['datum'].split(','): dat[d] = dat.get(d, 0) + 1
-p('data asked (form b):', dict(sorted(dat.items(), key=lambda x: -x[1])))
-def places(letters, gives):
-    hit = [o for o in out if set(letters) & set(o['names'])]
-    left = [o for o in hit if o['b'] != 'data']
-    q = {d for o in hit[:] if o['b'] == 'data' and o['c'] != 'mask by hand' for d in o['datum'].split(',')}
-    m = sum(o['c'] == 'mask by hand' for o in hit)
-    lc = sum(o['c'] != 'mask by hand' for o in left)
-    return dict(a=len(hit), b=gives + len(left), c=len(q) + lc + m)
-p('a DFA that writes moving groups   ', places('F', 1))
-p('captures step 4 (two finishers)   ', places('F', 2))
-p('an engine nobody planned          ', places('FL', 1))
-# The brief's three words. a: a pair that needs a value test beside it is an exception, a
-# condition with no method in it is not carried. b: an exception or a price left is an
-# exception. c: a mask kept by hand is not carried.
-W3 = {'a': {'pair': 0, 'value': 1, 'none': 2}, 'b': {'data': 0, 'exception': 1, 'price': 1},
-      'c': {'data': 0, 'exception': 1, 'price': 1, 'mask by hand': 2}}
-for k in 'abc':
-    t = [0, 0, 0]
-    for o in out: t[W3[k][o[k].split(':')[0]]] += 1
-    p('form', k, 'carried %d, by an exception %d, not carried %d' % tuple(t), 'sum', sum(t))
-HAND = {'lower-bound', 'candidate', 'start', 'start+end', 'end-set', 'word-place', 'caller-position'}
-h = {'position': 0, 'property': 0, 'both': 0}
-for o in out[:51]:
-    if o['b'] != 'data': continue
-    d = [x in HAND for x in o['datum'].split(',')]
-    h['position' if all(d) else 'both' if any(d) else 'property'] += 1
-p('the conditions form b carries ask for:', h, 'sum', sum(h.values()))
-p('exceptions of form b:', [(i, o['b']) for i, o in enumerate(out, 1) if o['b'] != 'data'])
-for l in ('F', 'FL'):
-    q = sorted({d for o in out if set(l) & set(o['names']) and o['b'] == 'data' and o['c'] != 'mask by hand' for d in o['datum'].split(',')})
-    p('questions a new engine must answer', l, len(q), q)
-p('lines naming F:', [i for i, o in enumerate(out, 1) if 'F' in o['names']])
+def tally(f, L=out):
+    t = {}
+    for o in L: t[f(o)] = t.get(f(o), 0) + 1
+    return dict(sorted(t.items()))
+K = lambda o: o['kind'].split(':')[0]
+p('this reader, all 88:', tally(K), ' conditions:', tally(K, out[:51]), ' masks:', tally(K, out[51:]))
+t2 = {}
+for q in r2: v = q['form_b'].split(':')[0]; t2[v] = t2.get(v, 0) + 1
+p('second reader, all 88:', t2, ' unsure', sum(q['sure'] == 'unsure' for q in r2))
+bad = [(i, K(o), q['form_b'].split(':')[0]) for i, (o, q) in enumerate(zip(out, r2), 1) if K(o) != q['form_b'].split(':')[0]]
+p('the two readers differ on', len(bad), 'lines (n, this, second):', bad)
+p('ties found needed for a right answer:', tally(K, [o for o in out if o['r']['verdict'] == 'RIGHT']))
+p('what the line asks, in EVERY road:', tally(group), ' conditions:', tally(group, out[:51]))
+p('T3: conditions to restate:', sum(o['t'] for o in out), [i for i, o in enumerate(out, 1) if o['t']])
+p('lines that ask "widened":', [i for i, o in enumerate(out, 1) if 'widened' in o['datum']])
+# Four methods to come. L: the lines whose condition names what the method changes.
+# `now` = lines to change in today's code for that method, by the notes cited in the text.
+def lines(letters): return [i for i, o in enumerate(out, 1) if set(letters) & set(o['names'])]
+M = {'moving-groups DFA': (lines('F'), [1, 2, 42]),
+     'captures step 4': (lines('F'), [2, 43]),
+     'window search, then the VM': ([10, 31, 32, 40], [31, 40]),
+     'an engine nobody planned': (lines('FL'), None)}
+for m, (L, now) in M.items():
+    D = sorted({x for i in L if out[i-1]['kind'] == 'data' for x in out[i-1]['datum'].split(',')})
+    X = [i for i in L if out[i-1]['kind'] != 'data']
+    p('%s: lines %d, changed today %s; data %d %s; exceptions and prices %d %s; READ after any road %d'
+      % (m, len(L), '-' if now is None else len(now), len(D), D, len(X), X, len(D) + len(X)))

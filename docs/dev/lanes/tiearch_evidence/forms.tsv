@@ -1,89 +1,89 @@
-n	component	reader	condition	verdict_choiceties	names	datum	form_a	form_b	form_c
-1	engine	src/opt/select_engine.c:1915	the DFA is taken wherever it is allowed; a group that must be reported takes it off the list	NEITHER	F	groups	value	data	data
-2	engine	src/opt/select_engine.c:1842	the fixed-groups reading is used only when the DFA is asked for by name or the VM is ruled out	NEITHER	FU	groups	value	exception:switch of a step not turned on	exception:switch of a step not turned on
-3	engine	src/core/compile.c:4336	a pattern proved to match nothing goes to the DFA only where the VM had a prefilter and no engine was named	RIGHT	FU	never-matches	value	exception:a named engine is do-or-die	exception:a named engine is do-or-die
-4	prefilter	src/opt/select_engine.c:1514	off under --engine=vm	RIGHT	U	-	pair	exception:the VM alone is the control on the DFA	exception:the VM alone is the control on the DFA
-5	prefilter	src/opt/select_engine.c:1514	only where the VM was chosen	RIGHT	F	start+end	pair	data	data
-6	prefilter	src/opt/select_engine.c:937	no scan in front where the pattern can match empty	NEITHER	-	can-match-empty	none	data	data
-7	prefilter	src/opt/select_engine.c:962	no widened scan where the widened pattern can match empty	SPEED	S	can-match-empty	value	data	data
-8	prefilter	src/opt/select_engine.c:928	no scan in front of a pattern with a callout	NEITHER	-	-	none	exception:a stage not built	exception:a stage not built
-9	presence	src/gen/emit_dfa.c:10154	one-attempt: the test is dropped where one start is tried AND the scan in front is exact, or the program keeps no frames	RIGHT	FSR	one-start,gives-up	value	data	data
-10	presence	src/gen/emit_dfa.c:10257	"dominated: the test is dropped where the chosen search ""stands for"" it"	NEITHER	O	looked-for	pair	price	price
-11	presence	src/gen/emit_dfa.c:10282	dominated: the test is dropped where the start search looks for the same byte	SPEED	R	looked-for	value	data	data
-12	presence	src/gen/emit_dfa.c:10249	the reader looks only at a DFA scan: the VM's own start seek is never seen	NEITHER	L	looked-for	value	data	data
-13	presence	src/gen/emit_dfa.c:1636	on a VM with no scan in front every needed byte is REQUIRED, elsewhere optional	RIGHT	FL	gives-up	pair	data	data
-14	first	src/gen/emit_dfa.c:10535	the jump to the needed byte is made only where the test was kept	RIGHT	R	word-place	pair	data	data
-15	first	src/gen/emit_dfa.c:10535	no jump after a lone-byte test	NEITHER	R	word-place	pair	price	price
-16	first	src/gen/emit_dfa.c:10535	no jump unless the path begins with the jump	RIGHT	O	lower-bound	pair	data	data
-17	first	src/gen/emit_dfa.c:10535	no jump where the scan in front is a widened one	RIGHT	S	-	pair	exception:a ruling on where a call gives up	exception:a ruling on where a call gives up
-18	first	src/gen/emit_dfa.c:10535	no jump on a VM whose scan in front is seeded by \G and has a window	RIGHT	FS	caller-position,exact	value	data	data
-19	first	src/gen/emit_dfa.c:10596	the attempt-loop jump: only with no DFA scan, more than one attempt, a run tested by the kit	RIGHT	LR	one-start,word-place	value	data	data
-20	next	src/gen/emit_dfa.c:8731	the word-at-a-distance search is asked only where the first byte already narrows	NEITHER	R	can-match-empty	value	data	data
-21	next	src/gen/emit_dfa.c:8772	the same for the pinned word	NEITHER	R	can-match-empty	value	data	data
-22	next	src/gen/emit_dfa.c:9537	the narrowed start set needs the first-byte search, the DFA and a seeded machine	RIGHT	LR	machine	value	data	data
-23	next	src/gen/emit_dfa.c:9676	the VM's start table: only without a scan in front, only with more than one attempt	SPEED	FSR	candidate,one-start	value	data	data
-24	next	src/gen/emit_dfa.c:9676	and there it is the ONLY seek: no word search, no memchr, no two-byte search	NEITHER	L	text	pair	data	data
-25	next	src/gen/emit_dfa.c:5265	the attempt loop seeks only one byte before the start; none with one attempt	NEITHER	LR	text	pair	data	data
-26	next	src/gen/emit_dfa.c:10903	the re-jump needs the first jump and beats the row below it by a price	RIGHT	R	word-place	value	data	data
-27	retry	src/gen/emit_dfa.c:12113	exact: the end of the window found is where the next attempt set is counted from	RIGHT	S	exact	pair	data	data
-28	retry	src/gen/emit_dfa.c:12114	clamped: step by one after a failure	SPEED	S	-	value	exception:a ruling on where a call gives up	exception:a ruling on where a call gives up
-29	retry	src/gen/emit_dfa.c:12119	anchored: no loop where one start is tried	RIGHT	R	one-start	pair	data	data
-30	retry	src/gen/emit_dfa.c:12121	adaptive-dense: reads what the start search looks for and how common it is	SPEED	R	looked-for	value	data	data
-31	locate	src/gen/known.c:572	cover needs the DFA to finish	NEITHER	F	start+end	pair	data	data
-32	locate	src/gen/known.c:574	cover needs the match-here machine built	RIGHT	M	machine	value	data	data
-33	locate	src/gen/lmwalk.c:310	the landmark walk needs the DFA to finish	NEITHER	F	start	pair	data	data
-34	locate	src/gen/lmwalk.c:311	the landmark walk needs the match-here machine	RIGHT	M	machine	value	data	data
-35	locate	src/gen/lmwalk.c:317	the landmark walk is refused where the start search already jumps to a word, by row NAME	NEITHER	R	looked-for	pair	data	data
-36	locate	src/gen/lmwalk.c:318	the landmark walk must beat the start search's set	SPEED	R	looked-for	value	data	data
-37	recover	src/gen/emit_dfa.c:14248	the three short ways to the start are asked only where the path asks for a start	RIGHT	O	start+end	pair	data	data
-38	recover	src/gen/emit_dfa.c:11635	landing needs a start search	RIGHT	R	candidate	pair	data	data
-39	finish	src/gen/emit_dfa.c:11387	match-here runs its own machine only where it was built	RIGHT	M	machine	value	data	data
-40	finish	src/core/compile.c:724	the match-here machine is built only where the DFA finishes	NEITHER	F	machine	pair	data	data
-41	finish	src/gen/emit_dfa.c:11395	the constant priority reads the form of the backward search	RIGHT	O	end-set	value	data	data
-42	find-all	src/gen/emit_iter.c:28	which retry refuses an empty match: a second machine or the guarded program	RIGHT	F	groups	pair	data	data
-43	lowering	src/core/compile.c:4095	lookarounds are built exactly only for the DFA	RIGHT	F	exact	pair	data	data
-44	lowering	src/core/compile.c:924	the marked end forms are off under a widened scan	RIGHT	S	exact	pair	data	data
-45	lowering	src/core/compile.c:1601	one size rung (smaller tables) is offered to the DFA only	NEITHER	F	machine	pair	price	price
-46	compound	src/core/compound.c:269	A1: a split asks for an attempt loop over all starts, read by row name	SPEED	FLRO	one-start	pair	data	data
-47	compound	src/core/compound.c:308	A4: every part must be a DFA	RIGHT	F	gives-up	pair	data	data
-48	compound	src/core/compound.c:319	A5: the second part must be the backward search	NEITHER	O	end-set	pair	price	price
-49	kit facts	src/gen/emit_dfa.c:1563	site_kind: which kind of asker	RIGHT	FL	gives-up,one-start	pair	data	data
-50	kit facts	src/gen/emit_dfa.c:10405	pres_proof: what the start search proves	SPEED	RO	looked-for	value	data	data
-51	kit facts	src/gen/known.c:315	cover states its site as REPORT: the find's hit is the answer	RIGHT	O	start	pair	data	data
-52	mask:locate	src/gen/emit_dfa.c:12231	char-step: only on CR_DFA	RIGHT	L	text	pair	data	mask by hand
-53	mask:locate	src/gen/emit_dfa.c:12240	empty: only on CR_DFA | CR_ATTEMPT	NEITHER	L	text	pair	data	mask by hand
-54	mask:locate	src/gen/emit_dfa.c:12262	rev-end: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-55	mask:locate	src/gen/emit_dfa.c:12285	cover: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-56	mask:locate	src/gen/emit_dfa.c:12312	landmark-walk: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-57	mask:width	src/gen/emit_dfa.c:12400	ceiling: only on CR_VM	RIGHT	L	-	pair	exception:only a stamp spelling	mask by hand
-58	mask:next	src/gen/emit_dfa.c:12464	run-pinned-bounded: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-59	mask:next	src/gen/emit_dfa.c:12473	run-pinned: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-60	mask:next	src/gen/emit_dfa.c:12480	offset-set-bounded: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-61	mask:next	src/gen/emit_dfa.c:12488	offset-set: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-62	mask:next	src/gen/emit_dfa.c:12498	handoff: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-63	mask:next	src/gen/emit_dfa.c:12505	first-memchr-bounded: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-64	mask:next	src/gen/emit_dfa.c:12513	first-class-bounded: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-65	mask:next	src/gen/emit_dfa.c:12523	first-class: only on CR_VM	SPEED	L	text	pair	data	mask by hand
-66	mask:next	src/gen/emit_dfa.c:12529	memchr-bounded: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-67	mask:next	src/gen/emit_dfa.c:12535	memchr: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-68	mask:next	src/gen/emit_dfa.c:12541	byte-class-bounded: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-69	mask:next	src/gen/emit_dfa.c:12548	byte-class: only on CR_DFA	NEITHER	L	text	pair	data	mask by hand
-70	mask:next	src/gen/emit_dfa.c:12559	pred-memchr: only on CR_ATTEMPT	RIGHT	L	text	pair	data	mask by hand
-71	mask:retry	src/gen/emit_dfa.c:12587	exact: only on CR_VM	RIGHT	L	candidate	pair	data	mask by hand
-72	mask:retry	src/gen/emit_dfa.c:12595	clamped: only on CR_VM	RIGHT	L	candidate	pair	data	mask by hand
-73	mask:retry	src/gen/emit_dfa.c:12603	anchored: only on CR_VM	RIGHT	L	candidate	pair	data	mask by hand
-74	mask:retry	src/gen/emit_dfa.c:12611	adaptive-dense: only on CR_VM	RIGHT	L	candidate	pair	data	mask by hand
-75	mask:retry	src/gen/emit_dfa.c:12620	adaptive: only on CR_VM	RIGHT	L	candidate	pair	data	mask by hand
-76	mask:retry	src/gen/emit_dfa.c:12627	fixed: only on CR_VM	RIGHT	L	candidate	pair	data	mask by hand
-77	mask:bound	src/gen/emit_dfa.c:12638	bot: only on CR_ATTEMPT	RIGHT	L	text	pair	data	mask by hand
-78	mask:bound	src/gen/emit_dfa.c:12641	gstart: only on CR_ATTEMPT	RIGHT	L	text	pair	data	mask by hand
-79	mask:bound	src/gen/emit_dfa.c:12646	anchored: only on CR_VM	RIGHT	L	text	pair	data	mask by hand
-80	mask:bound	src/gen/emit_dfa.c:12652	gstart: only on CR_VM	RIGHT	L	text	pair	data	mask by hand
-81	mask:bound	src/gen/emit_dfa.c:12658	all: only on CR_ATTEMPT | CR_VM	RIGHT	L	text	pair	data	mask by hand
-82	mask:recover	src/gen/emit_dfa.c:12682	pinned: only on CR_DFA	RIGHT	L	start+end	pair	data	mask by hand
-83	mask:recover	src/gen/emit_dfa.c:12689	end-minus-width: only on CR_DFA	RIGHT	L	start+end	pair	data	mask by hand
-84	mask:recover	src/gen/emit_dfa.c:12697	landing: only on CR_DFA	RIGHT	L	start+end	pair	data	mask by hand
-85	mask:recover	src/gen/emit_dfa.c:12704	reverse-pass: only on CR_DFA	RIGHT	L	start+end	pair	data	mask by hand
-86	mask:finish	src/gen/emit_dfa.c:12732	prio-const: only on CR_DFA | CR_VM	RIGHT	L	start+end	pair	data	mask by hand
-87	mask:finish	src/gen/emit_dfa.c:12741	unwrapped: only on CR_DFA | CR_VM	RIGHT	L	start+end	pair	data	mask by hand
-88	mask:finish	src/gen/emit_dfa.c:12773	report: only on CR_DFA | CR_ATTEMPT	RIGHT	L	start+end	pair	data	mask by hand
+n	component	reader	condition	verdict_choiceties	names	datum	kind	asks	restate	reader2
+1	engine	src/opt/select_engine.c:1915	the DFA is taken wherever it is allowed; a group that must be reported takes it off the list	NEITHER	F	groups	data	value	0	price
+2	engine	src/opt/select_engine.c:1842	the fixed-groups reading is used only when the DFA is asked for by name or the VM is ruled out	NEITHER	FU	groups	exception:switch of a step not turned on	reason	0	price
+3	engine	src/core/compile.c:4336	a pattern proved to match nothing goes to the DFA only where the VM had a prefilter and no engine was named	RIGHT	FU	never-matches	exception:a named engine is do-or-die	reason	0	exception:forced engine/-fprefilter is do-or-die
+4	prefilter	src/opt/select_engine.c:1514	off under --engine=vm	RIGHT	U	-	exception:the VM alone is the control on the DFA	reason	0	exception:caller asked pure VM mode
+5	prefilter	src/opt/select_engine.c:1514	only where the VM was chosen	RIGHT	F	start+end	data	fixed	1	data
+6	prefilter	src/opt/select_engine.c:937	no scan in front where the pattern can match empty	NEITHER	-	can-match-empty,widened	data	value	0	data
+7	prefilter	src/opt/select_engine.c:962	no widened scan where the widened pattern can match empty	SPEED	S	can-match-empty,widened	data	value	0	data
+8	prefilter	src/opt/select_engine.c:928	no scan in front of a pattern with a callout	NEITHER	-	-	"exception:a condition with no reason but ""not built yet"""	reason	0	price
+9	presence	src/gen/emit_dfa.c:10154	one-attempt: the test is dropped where one start is tried AND the scan in front is exact, or the program keeps no frames	RIGHT	FSR	one-start,gives-up,widened	data	value	1	data
+10	presence	src/gen/emit_dfa.c:10257	"dominated: the test is dropped where the chosen search ""stands for"" it"	NEITHER	O	looked-for,widened	data	value	0	data
+11	presence	src/gen/emit_dfa.c:10291	dominated: the test is dropped where the start search looks for the same byte	SPEED	R	looked-for	data	value	0	data
+12	presence	src/gen/emit_dfa.c:10249	the reader looks only at a DFA scan: the VM's own start seek is never seen	NEITHER	L	looked-for,gives-up	data	value	0	exception:VM pre-check is its no-match step bound
+13	presence	src/gen/emit_dfa.c:1636	on a VM with no scan in front every needed byte is REQUIRED, elsewhere optional	RIGHT	FL	gives-up	data	value	1	data
+14	first	src/gen/emit_dfa.c:10535	the jump to the needed byte is made only where the test was kept	RIGHT	R	word-place	data	fixed	0	data
+15	first	src/gen/emit_dfa.c:10535	no jump after a lone-byte test	NEITHER	R	word-place	price	reason	0	data
+16	first	src/gen/emit_dfa.c:10535	no jump unless the path begins with the jump	RIGHT	O	lower-bound	data	fixed	0	data
+17	first	src/gen/emit_dfa.c:10535	no jump where the scan in front is a widened one	RIGHT	S	widened	exception:a ruling on where a call gives up	reason	0	data
+18	first	src/gen/emit_dfa.c:10535	no jump on a VM whose scan in front is seeded by \G and has a window	RIGHT	FS	caller-position,widened	data	value	1	data
+19	first	src/gen/emit_dfa.c:10596	the attempt-loop jump: only with no DFA scan, more than one attempt, a run tested by the kit	RIGHT	LR	one-start,word-place	data	value	0	data
+20	next	src/gen/emit_dfa.c:8731	the word-at-a-distance search is asked only where the first byte already narrows	NEITHER	R	can-match-empty	data	value	0	data
+21	next	src/gen/emit_dfa.c:8772	the same for the pinned word	NEITHER	R	can-match-empty	data	value	0	data
+22	next	src/gen/emit_dfa.c:9537	the narrowed start set needs the first-byte search, the DFA and a seeded machine	RIGHT	LR	machine	data	value	0	data
+23	next	src/gen/emit_dfa.c:9676	the VM's start table: only without a scan in front, only with more than one attempt	SPEED	FSR	candidate,one-start	data	value	1	data
+24	next	src/gen/emit_dfa.c:9676	and there it is the ONLY seek: no word search, no memchr, no two-byte search (said by the masks of the other NEXT rows, not by a condition here: counted twice, r370)	NEITHER	L	text	data	fixed	0	data
+25	next	src/gen/emit_dfa.c:5265	the attempt loop seeks only one byte before the start; none with one attempt	NEITHER	LR	text	data	fixed	0	price
+26	next	src/gen/emit_dfa.c:10903	the re-jump needs the first jump and beats the row below it by a price	RIGHT	R	word-place	data	fixed	0	price
+27	retry	src/gen/emit_dfa.c:12113	exact: the end of the window found is where the next attempt set is counted from	RIGHT	S	widened	data	value	0	data
+28	retry	src/gen/emit_dfa.c:12114	clamped: step by one after a failure	SPEED	S	-	exception:a ruling on where a call gives up	reason	0	data
+29	retry	src/gen/emit_dfa.c:12119	anchored: no loop where one start is tried	RIGHT	R	one-start	data	value	0	data
+30	retry	src/gen/emit_dfa.c:12121	adaptive-dense: reads what the start search looks for and how common it is	SPEED	R	looked-for	data	value	0	data
+31	locate	src/gen/known.c:572	cover needs the DFA to finish	NEITHER	F	start+end,widened	data	value	1	data
+32	locate	src/gen/known.c:574	cover needs the match-here machine built	RIGHT	M	machine,widened	data	value	0	data
+33	locate	src/gen/lmwalk.c:310	the landmark walk needs the DFA to finish	NEITHER	F	start,text	data	fixed	1	data
+34	locate	src/gen/lmwalk.c:311	the landmark walk needs the match-here machine	RIGHT	M	machine	data	value	0	data
+35	locate	src/gen/lmwalk.c:317	the landmark walk is refused where the start search already jumps to a word, by row NAME	NEITHER	R	looked-for	price	reason	1	price
+36	locate	src/gen/lmwalk.c:318	the landmark walk must beat the start search's set	SPEED	R	looked-for	price	reason	0	price
+37	recover	src/gen/emit_dfa.c:14248	the three short ways to the start are asked only where the path asks for a start	RIGHT	O	start+end	data	fixed	0	data
+38	recover	src/gen/emit_dfa.c:11635	landing needs a start search	RIGHT	R	candidate	data	fixed	0	data
+39	finish	src/gen/emit_dfa.c:11387	match-here runs its own machine only where it was built	RIGHT	M	machine	data	value	0	data
+40	finish	src/core/compile.c:724	the match-here machine is built only where the DFA finishes	NEITHER	F	machine	data	value	1	data
+41	finish	src/gen/emit_dfa.c:11395	the constant priority reads the form of the backward search	RIGHT	O	end-set	data	fixed	0	data
+42	find-all	src/gen/emit_iter.c:28	which retry refuses an empty match: a second machine or the guarded program	RIGHT	F	groups	data	value	1	data
+43	lowering	src/core/compile.c:4095	lookarounds are built exactly only for the DFA	RIGHT	F	widened	data	value	1	price
+44	lowering	src/core/compile.c:924	the marked end forms are off under a widened scan	RIGHT	S	widened	data	value	1	data
+45	lowering	src/core/compile.c:1601	one size rung (smaller tables) is offered to the DFA only	NEITHER	F	machine	price	reason	1	price
+46	compound	src/core/compound.c:269	A1: a split asks for an attempt loop over all starts, read by row name	SPEED	FLRO	one-start	data	value	1	data
+47	compound	src/core/compound.c:308	A4: every part must be a DFA	RIGHT	F	gives-up	data	value	1	data
+48	compound	src/core/compound.c:319	A5: the second part must be the backward search	NEITHER	O	end-set	price	reason	0	price
+49	kit facts	src/gen/emit_dfa.c:1563	site_kind: which kind of asker	RIGHT	FL	gives-up,one-start	data	value	0	exception:kit interface is a consumer kind
+50	kit facts	src/gen/emit_dfa.c:10405	pres_proof: what the start search proves	SPEED	RO	looked-for	data	value	0	data
+51	kit facts	src/gen/known.c:748	cover states its site as REPORT: the find's hit is the answer	RIGHT	O	start	data	fixed	0	data
+52	mask:locate	src/gen/emit_dfa.c:12231	char-step: only on CR_DFA	RIGHT	L	text	data	fixed	0	data
+53	mask:locate	src/gen/emit_dfa.c:12240	empty: only on CR_DFA | CR_ATTEMPT	NEITHER	L	text	data	fixed	0	data
+54	mask:locate	src/gen/emit_dfa.c:12262	rev-end: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+55	mask:locate	src/gen/emit_dfa.c:12285	cover: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+56	mask:locate	src/gen/emit_dfa.c:12312	landmark-walk: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+57	mask:width	src/gen/emit_dfa.c:12400	ceiling: only on CR_VM	RIGHT	L	-	exception:only a stamp spelling	reason	0	data
+58	mask:next	src/gen/emit_dfa.c:12464	run-pinned-bounded: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+59	mask:next	src/gen/emit_dfa.c:12473	run-pinned: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+60	mask:next	src/gen/emit_dfa.c:12480	offset-set-bounded: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+61	mask:next	src/gen/emit_dfa.c:12488	offset-set: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+62	mask:next	src/gen/emit_dfa.c:12498	handoff: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+63	mask:next	src/gen/emit_dfa.c:12505	first-memchr-bounded: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+64	mask:next	src/gen/emit_dfa.c:12513	first-class-bounded: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+65	mask:next	src/gen/emit_dfa.c:12523	first-class: only on CR_VM	SPEED	L	text	data	fixed	0	data
+66	mask:next	src/gen/emit_dfa.c:12529	memchr-bounded: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+67	mask:next	src/gen/emit_dfa.c:12535	memchr: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+68	mask:next	src/gen/emit_dfa.c:12541	byte-class-bounded: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+69	mask:next	src/gen/emit_dfa.c:12548	byte-class: only on CR_DFA	NEITHER	L	text	data	fixed	0	data
+70	mask:next	src/gen/emit_dfa.c:12559	pred-memchr: only on CR_ATTEMPT	RIGHT	L	text	data	fixed	0	data
+71	mask:retry	src/gen/emit_dfa.c:12587	exact: only on CR_VM	RIGHT	L	candidate	data	fixed	0	data
+72	mask:retry	src/gen/emit_dfa.c:12595	clamped: only on CR_VM	RIGHT	L	candidate	data	fixed	0	data
+73	mask:retry	src/gen/emit_dfa.c:12603	anchored: only on CR_VM	RIGHT	L	candidate	data	fixed	0	data
+74	mask:retry	src/gen/emit_dfa.c:12611	adaptive-dense: only on CR_VM	RIGHT	L	candidate	data	fixed	0	data
+75	mask:retry	src/gen/emit_dfa.c:12620	adaptive: only on CR_VM	RIGHT	L	candidate	data	fixed	0	data
+76	mask:retry	src/gen/emit_dfa.c:12627	fixed: only on CR_VM	RIGHT	L	candidate	data	fixed	0	data
+77	mask:bound	src/gen/emit_dfa.c:12638	bot: only on CR_ATTEMPT	RIGHT	L	text	data	fixed	0	data
+78	mask:bound	src/gen/emit_dfa.c:12641	gstart: only on CR_ATTEMPT	RIGHT	L	text	data	fixed	0	data
+79	mask:bound	src/gen/emit_dfa.c:12646	anchored: only on CR_VM	RIGHT	L	text	data	fixed	0	data
+80	mask:bound	src/gen/emit_dfa.c:12652	gstart: only on CR_VM	RIGHT	L	text	data	fixed	0	data
+81	mask:bound	src/gen/emit_dfa.c:12658	all: only on CR_ATTEMPT | CR_VM	RIGHT	L	text	data	fixed	0	data
+82	mask:recover	src/gen/emit_dfa.c:12682	pinned: only on CR_DFA	RIGHT	L	start+end	data	fixed	0	data
+83	mask:recover	src/gen/emit_dfa.c:12689	end-minus-width: only on CR_DFA	RIGHT	L	start+end	data	fixed	0	data
+84	mask:recover	src/gen/emit_dfa.c:12697	landing: only on CR_DFA	RIGHT	L	start+end	data	fixed	0	data
+85	mask:recover	src/gen/emit_dfa.c:12704	reverse-pass: only on CR_DFA	RIGHT	L	start+end	data	fixed	0	data
+86	mask:finish	src/gen/emit_dfa.c:12732	prio-const: only on CR_DFA | CR_VM	RIGHT	L	start+end	data	fixed	0	data
+87	mask:finish	src/gen/emit_dfa.c:12741	unwrapped: only on CR_DFA | CR_VM	RIGHT	L	start+end	data	fixed	0	data
+88	mask:finish	src/gen/emit_dfa.c:12773	report: only on CR_DFA | CR_ATTEMPT	RIGHT	L	start+end	data	fixed	0	data

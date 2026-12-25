@@ -1,0 +1,151 @@
+=== 1. window search in front of the VM, exact scan
+## b'(cat)'  
+   base vm/unanchored/hybrid/exact/exact/dominated/none/unanchored
+   today              vm/unanchored/hybrid/exact/exact/dominated/none/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+   c1                 unmoved
+   c1,ma              NOT-OK pcrec: internal error: the cover walk's SPAN or NOMATCH is finished by a row that is not `report`/`nomatch` (pattern offset 0)
+   c1,ma,span         vm/cover/hybrid/exact/exact/dominated/none/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+## b'(a)b'  
+   base vm/unanchored/hybrid/exact/exact/dominated/none/unanchored
+   today              vm/unanchored/hybrid/exact/exact/dominated/none/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+   c1                 unmoved
+   c1,ma              NOT-OK pcrec: internal error: the cover walk's SPAN or NOMATCH is finished by a row that is not `report`/`nomatch` (pattern offset 0)
+   c1,ma,span         vm/cover/hybrid/exact/exact/dominated/none/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+## b'(a|b)c'  
+   base vm/unanchored/hybrid/exact/exact/dominated/none/unanchored
+   today              vm/unanchored/hybrid/exact/exact/dominated/none/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+   c1                 unmoved
+   c1,ma              NOT-OK pcrec: internal error: the cover walk's SPAN or NOMATCH is finished by a row that is not `report`/`nomatch` (pattern offset 0)
+   c1,ma,span         vm/cover/hybrid/exact/exact/dominated/none/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+## b'\\b(a1)\\b'  
+   base vm/unanchored/hybrid/exact/exact/dominated/none/unanchored
+   today              vm/unanchored/hybrid/exact/exact/dominated/none/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+   c1                 unmoved
+   c1,ma              NOT-OK pcrec: internal error: the cover walk's SPAN or NOMATCH is finished by a row that is not `report`/`nomatch` (pattern offset 0)
+   c1,ma,span         vm/cover/hybrid/exact/exact/dominated/none/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+## b'(a)(?=b)'  
+   base vm/unanchored/hybrid/exact/exact/emitted/0/unanchored
+   today              vm/unanchored/hybrid/exact/exact/emitted/0/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+   c1                 unmoved
+   c1,ma              NOT-OK pcrec: internal error: the cover walk's SPAN or NOMATCH is finished by a row that is not `report`/`nomatch` (pattern offset 0)
+   c1,ma,span         vm/cover/hybrid/exact/exact/dominated/none/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+## b'(a)\\Kb'  
+   base vm/unanchored/hybrid/exact/exact/dominated/none/unanchored
+   today              vm/unanchored/hybrid/exact/exact/dominated/none/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+   c1                 unmoved
+   c1,ma              NOT-OK pcrec: internal error: the cover walk's SPAN or NOMATCH is finished by a row that is not `report`/`nomatch` (pattern offset 0)
+   c1,ma,span         vm/cover/hybrid/exact/exact/dominated/none/unanchored checks=4430 diff_today=0 diff_pcre2=0  
+=== 3. scan in front of a pattern that can match nothing
+## b'(b)?'  
+   base vm/-/none/-/-/none/none/unanchored
+   today              vm/-/none/-/-/none/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+   nullex             vm/unanchored/hybrid/exact/exact/none/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+## b'(a{0,4})$'  
+   base vm/-/none/-/-/none/none/unanchored
+   today              vm/-/none/-/-/none/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+   nullex             vm/rev-end/hybrid/exact/exact/none/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+## b'(?:(?>(a)|a[^c]*)c)?'  
+   base vm/-/none/-/-/none/none/unanchored
+   today              vm/-/none/-/-/none/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+   nullex             vm/unanchored/hybrid/exact/clamped/none/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+=== 4. backward search, today
+## b'(ab)$'  
+   base vm/rev-end/hybrid/exact/exact/dominated/none/unanchored
+   today              vm/rev-end/hybrid/exact/exact/dominated/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+## b'(a)\\z'  
+   base vm/rev-end/hybrid/exact/exact/dominated/none/unanchored
+   today              vm/rev-end/hybrid/exact/exact/dominated/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+=== 5. landmark walk in front of the VM
+## b'(\\d+)-(\\d+)'  
+   base vm/unanchored/hybrid/exact/exact/emitted/none/unanchored
+   today              vm/unanchored/hybrid/exact/exact/emitted/none/unanchored checks=2474 diff_today=0 diff_pcre2=0  
+   lm                 unmoved
+   lm,ma              NOT-OK 
+## b'(a+)b'  
+   base vm/unanchored/hybrid/exact/exact/emitted/none/unanchored
+   today              vm/unanchored/hybrid/exact/exact/emitted/none/unanchored checks=2474 diff_today=0 diff_pcre2=0  
+   lm                 unmoved
+   lm,ma              NOT-OK 
+=== 6. a callout with a scan in front (function: pass; then: fail at odd positions)
+veto 0
+## b'(a+)(?C"pass")ab'  
+   base vm/-/none/-/-/emitted/unbounded/unanchored
+   today              vm/-/none/-/-/emitted/unbounded/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+   callout            vm/unanchored/hybrid/exact/clamped/emitted/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+## b'(a|b)(?C"pass")c'  
+   base vm/-/none/-/-/emitted/none/unanchored
+   today              vm/-/none/-/-/emitted/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+   callout            vm/unanchored/hybrid/exact/adaptive/dominated/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+veto 1
+## b'(a+)(?C"pass")ab'  
+   base vm/-/none/-/-/emitted/unbounded/unanchored
+   today              vm/-/none/-/-/emitted/unbounded/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+   callout            vm/unanchored/hybrid/exact/clamped/emitted/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+## b'(a|b)(?C"pass")c'  
+   base vm/-/none/-/-/emitted/none/unanchored
+   today              vm/-/none/-/-/emitted/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+   callout            vm/unanchored/hybrid/exact/adaptive/dominated/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+=== 2. widened scan, window search
+   (?=([a-z]+)+@)a(?=(@)) () today vm/unanchored/hybrid/exact/clamped/emitted/0/unanchored 
+      10:none:0.0072ms 14:none:0.0014ms 18:none:0.00085ms 22:none:0.00059ms 26:none:0.00059ms 30:none:0.00051ms
+   (?=([a-z]+)+@)a(?=(@)) () c1,ma,span vm/unanchored/hybrid/exact/clamped/emitted/0/unanchored 
+      10:none:0.0067ms 14:none:0.0011ms 18:none:0.00064ms 22:none:0.0005ms 26:none:0.00056ms 30:none:0.00054ms
+   (?=([a-z]+)+@)a(?=(@)) () c1,ma,span,c4 vm/cover/hybrid/exact/clamped/dominated/none/unanchored 
+      10:none:0.021ms 14:none:0.18ms 18:none:2.9ms 22:none:42ms 26:none:4.6e+02ms 30:('ERR', -2):2.2e+03ms
+=== 7. K262 today
+   ^(?=([a-z]+)+@)a(?=(@)) () today vm/attempt/hybrid/exact/clamped/one-attempt/none/anchored 
+      10:none:0.011ms 14:none:0.076ms 18:none:1.1ms 22:none:13ms 26:none:2.1e+02ms 30:('ERR', -2):2.2e+03ms
+   (?=([a-z]+)+@)a(?=(@)) () today vm/unanchored/hybrid/exact/clamped/emitted/0/unanchored 
+      10:none:0.007ms 14:none:0.0011ms 18:none:0.00071ms 22:none:0.00059ms 26:none:0.00057ms 30:none:0.0005ms
+=== 8. tie 12: a VM start table and the test, no scan in front
+   (a)([a-z]+)+@\1 () today vm/-/none/-/-/emitted/none/unanchored 
+      10:none:0.0061ms 14:none:0.0016ms 18:none:0.0011ms 22:none:0.00098ms 26:none:0.00088ms 30:none:0.00083ms
+   (a)([a-z]+)+@\1 ('-fno-req-byte', '-fno-req-run') today vm/-/none/-/-/none/none/unanchored 
+      10:none:0.014ms 14:none:0.052ms 18:none:0.8ms 22:none:13ms 26:none:2.1e+02ms 30:('ERR', -2):2.2e+03ms
+=== 9. the start-search rows of the DFA in the loop of the VM
+## b'(a)([b-z]+)\\1'  
+   base vm/-/none/-/-/emitted/none/unanchored
+   today              vm/-/none/-/-/emitted/none/unanchored checks=4546 diff_today=0 diff_pcre2=0  
+   masks              NOT-OK 
+## b'(["\\x27])(?:(?!\\1)[^\\\\]|\\\\.)*\\1'  
+   base vm/-/none/-/-/none/none/unanchored
+   today              vm/-/none/-/-/none/none/unanchored checks=4546 diff_today=0 diff_pcre2=0  
+   masks              NOT-OK 
+## b'(ab+)c\\1'  
+   base vm/-/none/-/-/emitted/0/unanchored
+   today              vm/-/none/-/-/emitted/0/unanchored checks=4546 diff_today=0 diff_pcre2=0  
+   masks              NOT-OK 
+## b'(foo|fob)\\1'  
+   base vm/-/none/-/-/emitted/0/unanchored
+   today              vm/-/none/-/-/emitted/0/unanchored checks=4546 diff_today=0 diff_pcre2=0  
+   masks              NOT-OK 
+=== 10. a split with a part the VM runs
+## b'^a|b$'  
+   base dfa/compound/-/-/-/compound/compound/-
+   today              dfa/compound/-/-/-/compound/compound/- checks=2909 diff_today=0 diff_pcre2=0  
+   a4                 unmoved
+   a1,a4              unmoved
+## b'^(a)|b$'  
+   base vm/attempt/hybrid/exact/exact/none/none/unanchored
+   today              vm/attempt/hybrid/exact/exact/none/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+   a4                 unmoved
+   a1,a4              NOT-OK pcrec: internal error: compound part 'f' was refused where its whole pattern was not: this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 1)
+## b'^a|(b)$'  
+   base vm/attempt/hybrid/exact/exact/none/none/unanchored
+   today              vm/attempt/hybrid/exact/exact/none/none/unanchored checks=2909 diff_today=0 diff_pcre2=0  
+   a4                 unmoved
+   a1,a4              NOT-OK pcrec: internal error: compound part 'f' was refused where its whole pattern was not: this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 3)
+=== exit codes (crash.sh)
+lift=lm,ma pattern=(\d+)-(\d+) exit=139 
+lift=lm,ma pattern=(a+)b exit=139 
+lift=masks pattern=(ab+)c\1 exit=139 
+lift=masks pattern=(["'])(?:(?!\1)[^\\]|\\.)*\1 exit=139 
+lift=masks pattern=(a)([b-z]+)\1 exit=139 
+lift=c1,ma pattern=(cat) exit=1 pcrec: internal error: the cover walk's SPAN or NOMATCH is finished by a row that is not `report`/`nomatch` (pattern offset 0)
+lift=c1,ma,span pattern=(cat) exit=0 
+lift= pattern=(cat) exit=0 
+=== find-all growth, user instructions, millions, harness included (grow.py)
+(?:(?>(a)|a[^z]*)z)? today ['4000: 21.3M', '8000: 43.0M', '16000: 84.3M']
+(?:(?>(a)|a[^z]*)z)? nullex ['4000: 69.4M', '8000: 234.1M', '16000: 854.8M']
+(b)? today ['4000: 19.7M', '8000: 39.1M', '16000: 80.8M']
+(b)? nullex ['4000: 19.8M', '8000: 38.7M', '16000: 77.8M']
