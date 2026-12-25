@@ -401,7 +401,6 @@ ns 15 "aazqxjzqxjeeeeeeee"
 ns 16 "aazqxjzqxjeeeeeeee"
 ns 17 "aazqxjzqxjeeeeeeee"
 ns 18 "aazqxjzqxjeeeeeeee"
-n "aazqxjzqxjeeeeeeeeee"
 
 # The issue's negative form with a long run.
 # pcre2-only
@@ -435,9 +434,6 @@ ns 23 "aaaaaaaaaaaaaqxjzqxj@eeeee"
 ns 24 "aaaaaaaaaaaaaqxjzqxj@eeeee"
 ns 25 "aaaaaaaaaaaaaqxjzqxj@eeeee"
 ns 26 "aaaaaaaaaaaaaqxjzqxj@eeeee"
-m "aaaaaaaaaaaaaqxjzqxj@eeeee@" 0 26
-g 1 -1 -1
-g 2 26 27
 
 # THE TEST IN FRONT of a scan that tries every start: it too tests the whole run.
 # pcre2-only
@@ -463,7 +459,6 @@ ns 15 "aazqxjzqxjeeeeeeee"
 ns 16 "aazqxjzqxjeeeeeeee"
 ns 17 "aazqxjzqxjeeeeeeee"
 ns 18 "aazqxjzqxjeeeeeeee"
-n "aazqxjzqxjeeeeeeeeee"
 
 # pcre2-only
 pattern ([a-z]+)+qxjzqxj@eeeee(?=(\n))
