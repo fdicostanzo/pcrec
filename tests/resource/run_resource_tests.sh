@@ -1297,7 +1297,9 @@ minfast_case '(?:a|b){1,31000}'
 # reversed members a scan stops at the first interval. Copied and moved
 # intervals are NOT counted. The Unicode fold walk adds one step per fold link
 # it looks at: the caseless word holds it under 8 per operation (probing the
-# whole table per character was thousands). Reach proofs S4881-S4883, S4922.
+# whole table per character was thousands). Reach proofs S4881, S4882, S4922. (S4883, the whole-copy
+# arm of add_set removed, was retired: after K211 no set is copied more than
+# once, so it costs only a constant.)
 # ---------------------------------------------------------------------------
 echo "== [COVER-WALK-QUAD]/[KSET-QUAD] WALK WORK WITNESSES (states expanded, no clock) =="
 # THE `comin`/`cohas` CASES (K205) are on a REFUSAL: the callout pass's
