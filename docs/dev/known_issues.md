@@ -125,6 +125,11 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K260 — OPEN (found by critic r366, 2026-12-25; measured by main; no plan row: a bug, D203) — MEMORY BEFORE A REFUSAL: a wide Unicode class written many times costs about 1 MB a copy
+
+REPRO: `[\p{L}]` written n times, `--features=all -e utf8`, default limits, main 5047a0e00: n = 500 / 1,000 / 2,000: 502 MB 2.8 s / 1,000 MB 5.1 s / 2,009 MB 26.7 s; the first two compile, the third is refused as too large. n = 10,000 (a 70 KB pattern): 10 GB and still running at 60 s (the critic's run). `[a-z]` 2,000 times: 27 MB, 0.1 s.
+Linear in n, so no term is quadratic. CLASS: work done before a size refusal (siblings K151, K197 and [REFUSE-EARLY]); each copy is lowered to its own byte states (about 298 for `\p{L}`). Which pass holds the memory is NOT traced. Fix shape, to be checked against it: refuse from a count (copies times the class's states) before the machines are built, or share one lowered class among its copies; the character-kind step (docs/dev/lanes/charspan_report.md) would need 3 states in place of 298.
+
 ## K259 — FIXED 2026-12-24 (lane cutsuite; found by main on cloud run 51712866515, S3908; no plan row: a bug, D203) — FALSE VERDICT: a sabotage arm whose runner stops early is scored "0 failed"
 
 S3908 read `core:0fail/8pass`, UNDETECTED. Its log has three FAIL lines from product_check; then decline_refusal_check.c does not build (the plant leaves `maxrows` unused under -Werror), the runner exits 1 before its total, and the arm's `tail -1` reads a sub-binary's `checks failed: 0`. Repro (before the fix): `bash tests/mech/run_sabotage_matrix.sh S3908`.

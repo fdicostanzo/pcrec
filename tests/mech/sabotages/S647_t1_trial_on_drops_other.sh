@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # S647 ([DEC-FALLBACK] B3, lane decfbB3) -- T1 row 2 (size-term-trial) is no longer asked on the other label (S-F2): a size-term trial that fails for an ordinary reason refuses the compile instead of ruling its K out
 # Live from B3 (the walk is the dispatch, the sets routine the writer).
-# Detector: tests/codegen/run_fallback_table.sh (a) seq-trial: the 6-deep tower under --engine=vm refuses where it compiles (also run_size_term.sh's R1 cell).
+# Detector: tests/codegen/run_fallback_table.sh (a) seq-trialother: the tower plus a mixed `${...}` default, whose refusal a
+# smaller K meets once it gets past the size stop (label `other`); planted, the compile reports that text, not the size one.
+# (seq-trial stopped reaching this at K196, c53face81, which made the node stop a size refusal.)
 SAB_ID='S647-t1_trial_on_drops_other'
 SAB_FILE='src/core/compile.c'
 SAB_SUITES='fallbacktable'

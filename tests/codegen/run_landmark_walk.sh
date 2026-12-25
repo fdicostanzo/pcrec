@@ -12,10 +12,10 @@
 #      `"unanchored"` with no walk text, and a declining witness is
 #      BYTE-IDENTICAL to its default artifact (the deny is masked out of
 #      `rx_info.flags` and moves nothing else);
-#   §3 THE REACH GUARD, as a cost: a subject of 50,000 landmarks every one of
-#      which starts an anchored run to the subject's end answers inside a
-#      bound the quadratic walk (no guard) exceeds by a wide margin (measured
-#      at n = 65,536: 0.00 s guarded, 5.5 s unguarded; p1build_report.md).
+#   §3 THE REACH GUARD, as a cost: a subject of landmarks every one of which
+#      starts an anchored run to the subject's end; the search time grows
+#      linearly from n to 4n landmarks, and (the control) quadratically once
+#      the guard is cut out of the artifact's text.
 #   §4 the measurement card (tests/landwalk/card_lwalk.sh) builds and runs
 #      in its smoke form (never a timing).
 #
@@ -123,19 +123,68 @@ EOF
 [ "$ndecl" -ge 17 ] && ok "[floor] $ndecl declining witnesses (floor 17)" || bad "[floor] $ndecl declining witnesses, floor 17"
 
 # ---- §3 the reach guard as a cost ------------------------------------------
+# Judged by GROWTH, never by seconds (a faster machine passed the old 2 s
+# bound with the guard gone): the time of one search over n and over 4n
+# landmarks, best of 5, each sample repeating the search for 20 ms. The
+# guarded walk is linear (about x4), the unguarded one quadratic (about x16);
+# the line between them is x8. THE CONTROL builds the same artifact with the
+# guard taken out of its text and must be over the line: if it is not, the
+# witness no longer reaches the guard and this cell certifies nothing.
 pat='[a-z]+@(?:[a-z]+@)*[a-z]+ '
-subj="$(python3 -c 'import sys; sys.stdout.write("a@" * 50000)')"
-if "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx --emit-main -o "$WORKDIR/g.c" --pattern "$pat" 2>/dev/null \
-   && "$TIMEOUT_BIN" 120 "$CC" -O2 -o "$WORKDIR/g" "$WORKDIR/g.c" 2>"$WORKDIR/g.log"; then
-    t0=$(date +%s%N)
-    "$TIMEOUT_BIN" 10 "$WORKDIR/g" "$subj" >/dev/null; rc=$?
-    ms=$(( ($(date +%s%N) - t0) / 1000000 ))
-    # 2 s: the guarded walk is linear (milliseconds); the unguarded one is
-    # quadratic (about 3 s at this size by the n = 65,536 measurement).
-    if [ "$rc" = 1 ] && [ "$ms" -lt 2000 ]; then ok "[reach] 50,000 landmarks, no match, ${ms} ms (bound 2,000)"
-    else bad "[reach] rc=$rc (expected 1, no match) in ${ms} ms (bound 2,000): the reach guard does not hold the walk linear"; fi
+guard='if (landmark_position < lmwalk_reach) break;'
+cat > "$WORKDIR/reach.c" <<'DRIVER'
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include LWART
+static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
+int main(int argc, char **argv) {
+    size_t n = argc > 1 ? strtoul(argv[1], 0, 10) : 0;
+    unsigned char *s = malloc(2 * n);
+    if (!s) return 2;
+    for (size_t i = 0; i < n; i++) { s[2 * i] = 'a'; s[2 * i + 1] = '@'; }
+    ptrdiff_t caps[1][2];
+    double best = 0;
+    for (int k = 0; k < 5; k++) {
+        double t0 = now(), t;
+        long calls = 0;
+        do { if (rx_search(s, 2 * n, 0, caps) != 0) return 3; calls++; } while ((t = now() - t0) < 0.02);
+        if (!k || t / calls < best) best = t / calls;
+    }
+    printf("%.0f\n", best * 1e9);
+    return 0;
+}
+DRIVER
+reach_growth() {   # $1 = artifact .c, $2 = label -> "t1 t2" in ns per search at n and 4n
+    "$TIMEOUT_BIN" 120 "$CC" -O2 -DLWART="\"$1\"" -o "$WORKDIR/reach_$2" "$WORKDIR/reach.c" 2>"$WORKDIR/reach_$2.log" || return 1
+    local a b
+    a="$("$TIMEOUT_BIN" 30 "$WORKDIR/reach_$2" 2000)" || return 1
+    b="$("$TIMEOUT_BIN" 30 "$WORKDIR/reach_$2" 8000)" || return 1
+    echo "$a $b"
+}
+if "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx -o "$WORKDIR/g.c" --pattern "$pat" 2>/dev/null; then
+    if g="$(reach_growth "$WORKDIR/g.c" guarded)"; then
+        read -r t1 t2 <<< "$g"
+        if [ "$t2" -lt $((8 * t1)) ]; then ok "[reach] 2,000 -> 8,000 landmarks, no match: $t1 -> $t2 ns (under x8: linear)"
+        else bad "[reach] 2,000 -> 8,000 landmarks: $t1 -> $t2 ns (x8 or more): the reach guard does not hold the walk linear"; fi
+    else
+        bad "[reach] the witness did not build, or did not answer no match: $(head -3 "$WORKDIR/reach_guarded.log" 2>/dev/null)"
+    fi
+    # the control: the case is reached only if taking the guard out of the text makes the growth quadratic
+    if [ "$(grep -cF "$guard" "$WORKDIR/g.c")" != 1 ]; then
+        bad "[reach] control: the artifact does not hold the guard line '$guard' exactly once"
+    else
+        sed 's/if (landmark_position < lmwalk_reach) break;/if (0 \&\& landmark_position < lmwalk_reach) break;/' "$WORKDIR/g.c" > "$WORKDIR/u.c"
+        if u="$(reach_growth "$WORKDIR/u.c" unguarded)"; then
+            read -r u1 u2 <<< "$u"
+            if [ "$u2" -ge $((8 * u1)) ]; then ok "[reach] control, reached: with the guard cut out $u1 -> $u2 ns (x8 or more)"
+            else bad "[reach] control: with the guard cut out $u1 -> $u2 ns (under x8): the witness no longer reaches the guard"; fi
+        else
+            bad "[reach] control: the cut artifact did not build or run"
+        fi
+    fi
 else
-    bad "[reach] the witness does not compile"; cat "$WORKDIR/g.log" >&2
+    bad "[reach] the witness does not compile"
 fi
 
 # ---- §4 the measurement card builds and runs (smoke: never a timing) ------

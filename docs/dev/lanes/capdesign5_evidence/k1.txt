@@ -1,0 +1,1 @@
+(a)x*foo[a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d](?:(?:[a-c]x|[b-d]y){2,30}(?:[a-c]x|[b-d]y){2,30}){1,3}

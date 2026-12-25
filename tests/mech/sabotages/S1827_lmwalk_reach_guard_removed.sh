@@ -5,8 +5,8 @@
 # anchored verify, which on a subject where each verify reads to the end
 # makes the search quadratic (measured at n = 65,536: 5.5 s against 0.00 s).
 #
-# WHERE IT IS SEEN. tests/codegen/run_landmark_walk.sh §3 (50,000 landmarks
-# under a 2 s bound).
+# WHERE IT IS SEEN. tests/codegen/run_landmark_walk.sh §3: the search time from 2,000
+# to 8,000 landmarks grows x8 or more (quadratic).
 SAB_ID='S1827-lmwalk-reach-guard-removed'
 SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='landwalk'
