@@ -102,6 +102,13 @@ PF_HEAD = re.compile(r"^ *if \(forward_state == \d+ && last_accept_position == \
 RELOCATE = re.compile(r"^    search_from = (\w+);$", re.M)
 
 
+def _written(v, text):
+    """Whether `text` writes `v` in any form: `=`, `+=` and its kin, `++`, `--`."""
+    v = re.escape(v)
+    return re.search(r"\b%s\s*(?:[-+*/%%|&^]|<<|>>)?=(?!=)|\b%s\s*(?:\+\+|--)|(?:\+\+|--)\s*%s\b"
+                     % (v, v, v), text) is not None
+
+
 def proved_start_scan(text):
     """Does the ONE scan of `text` that carries the forward start skip begin at
     a start already PROVED (K261 R-4)? Read off the emitted text, never off a
@@ -116,13 +123,13 @@ def proved_start_scan(text):
     if not rel:
         return False
     v, between = rel[-1].group(1), text[rel[-1].end():heads[0].start()]
-    if "\n}\n" in between or re.search(r"\bsearch_from = ", between):
+    if "\n}\n" in between or _written("search_from", between):
         return False
     if "size_t scan_position = search_from;" not in between:
         return False
     test = text.rfind("    if (%s == (size_t)-1) return 0;\n" % v, 0, rel[-1].start())
     since = text[test:rel[-1].start()]
-    return test >= 0 and "\n}\n" not in since and not re.search(r"\b%s = " % v, since)
+    return test >= 0 and "\n}\n" not in since and not _written(v, since)
 
 
 def machine_sets(src, pfx="rx"):

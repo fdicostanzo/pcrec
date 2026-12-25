@@ -420,16 +420,17 @@ def witness_checks():
                 bad("[dfa-bot] %r -> RX_DFA_SCAN %s, expected attempt: the unanchored scan now admits a start-of-subject read, so s0 is no longer s1u[UPC_PLAIN] there (sound-F2)" % (pat.decode(), got))
         # K261 R-4: the proved-start reading is about the text. The artifact as
         # emitted passes; without its relocate, without the test of the start,
-        # or with a second skip it must not.
+        # with a second skip, or with the start moved by `+=` it must not.
         t = compile_c(b"((?<=\\W)\\n?\\s+?$)", FA, os.path.join(td, "pv")) or ""
         m = re.search(r"^    search_from = (\w+);\n", t, re.M)
         forms = [t, t.replace(m.group(0), ""), t.replace("if (%s == (size_t)-1) return 0;" % m.group(1), ""),
-                 t + (PF_BLOCK.search(t) or m).group(0)] if m else []
+                 t + (PF_BLOCK.search(t) or m).group(0),
+                 t.replace(m.group(0), m.group(0) + "    search_from += search_from < subject_length;\n")] if m else []
         got = [L.proved_start_scan(x) for x in forms]
-        if got == [True, False, False, False]:
-            ok("[dfa-proved] the re-scan from a proved start is read off the text; its three broken forms are refused")
+        if got == [True, False, False, False, False]:
+            ok("[dfa-proved] the re-scan from a proved start is read off the text; its four broken forms are refused")
         else:
-            bad("[dfa-proved] proved_start_scan on the artifact and its three broken forms: %s, expected [True, False, False, False]" % got)
+            bad("[dfa-proved] proved_start_scan on the artifact and its four broken forms: %s, expected [True, False, False, False, False]" % got)
         t = compile_c(b"\\b(?:true|false|null)\\b", FA, os.path.join(td, "t"))
         tb = None if t is None else table(t, "start_bytes")
         if tb == {ord("t"), ord("f"), ord("n")}:
