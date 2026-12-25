@@ -14,6 +14,7 @@
 
 #include "core/internal.h"
 #include "enc/enc.h"
+#include "opt/scan_choice.h"
 #include "../shared/message_fit.h"
 
 /* Is this refusal a broken invariant of the compiler's own? By its text, which
@@ -4272,9 +4273,12 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
                                 island ? &pcrec_nfa_lower_island : exact_lo, false);
             cx.job->fit.prefilter_collapsed = collapse;
-            if (!pcrec_nfa_has_bot(&cx.job->nfa)) {   /* M2.7: `$` is fine here now */
+            /* WHICH SCAN: the scan-choice table's row (src/opt/scan_choice.c),
+             * recorded here once an attempt; the shape follows from it. */
+            cx.job->fit.scan_row = pcrec_scan_choice(&cx.job->nfa);
+            cx.job->engine = pcrec_scan_choice_of(&cx)->scan;
+            if (cx.job->engine == PCREC_ENG_UNANCH) {
                 /* D7 fast path: O(n) unanchored forward + reverse machines */
-                cx.job->engine = PCREC_ENG_UNANCH;
                 pcrec_nfa_wrap_unanchored(&cx, &cx.job->nfa, PCREC_WRAP_GATE_COMPILE);
                 /* [PATFACTS] E3: the wrapped forward NFA is final here and
                  * nowhere else (design §3) — the ENG_ATTEMPT arm below never
@@ -4340,7 +4344,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                     pcrec_ctx_fail(&cx, 0, "internal error: a start anchor "
                                    "reached the character-stepped DFA past "
                                    "selection's `island` row");
-                cx.job->engine = PCREC_ENG_ATTEMPT;
                 /* [LIM-2] N1: the cap is the GOTO row's, with the
                  * raise-only per-compile override (`pcrec_limit_value`). */
                 pcrec_build_min_dfa(&cx, &pcrec_bs_attempt, &cx.job->nfa,

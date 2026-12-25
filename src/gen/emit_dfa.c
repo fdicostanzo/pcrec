@@ -959,7 +959,7 @@ bool pcrec_startpos_prologue_on(Ctx *cx)
  * argument), and libpcre2 answers `\G` FALSE after the advance (`\G` on
  * `\x80` finds nothing, `\G|b` on `\x80\x80b` reports (2,3)). So SEEK moves
  * `search_from` only in the unanchored scan body, which never carries `\G`
- * (`pcrec_nfa_has_bot` routes it to ENG_ATTEMPT), and the VM seeks its own
+ * (the scan choice sends it to ENG_ATTEMPT), and the VM seeks its own
  * `attempt_position` instead.
  *
  * GATED ON `pcrec_startgate_needed` FOR [K50-NULLGATE]'s PROOF: a match that
@@ -11453,7 +11453,7 @@ static bool finish_prio_const(const CandSel *s)
  *
  * P0 — THE ROUTING DEPENDENCY, INHERITED AND THEREFORE STATED. The predicate
  * reads `fs = fd->s0`. That is the right state at `search_from == 0` only
- * because `ENG_UNANCH` implies `!pcrec_nfa_has_bot` (`src/core/compile.c`), i.e. no
+ * because `ENG_UNANCH` implies no start anchor (`src/opt/scan_choice.c`), i.e. no
  * `N_GSTART` or absent-prev context row: `s0` is closed with `bot_ok = true,
  * gst_ok = true` and `s1u[UPC_PLAIN]` with `false, false`, so with none of
  * those nodes present the two closures coincide and intern to the same id.
@@ -19227,7 +19227,7 @@ void pcrec_emit_artifact_end(Ctx *cx, const GenNames *g)
  * SCALARS, NOT MASKS, and the test is emit_vm.c's: a mask is for an axis
  * decided PER QUANTIFIER, where a scalar would lie on a mixed artifact. Both
  * facts below are decided ONCE per artifact — `job->engine` at src/core/
- * compile.c's `pcrec_nfa_has_bot` fork, the prefilter at `unanch_start`/
+ * compile.c's scan-choice fork, the prefilter at `unanch_start`/
  * `attempt_cand` — so there is no mixing axis and nothing for a mask to say.
  *
  * THE VALUES ARE READ OFF THE SAME DERIVATIONS THE LOOP IS EMITTED FROM,

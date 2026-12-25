@@ -5,7 +5,7 @@
 # P2d planted `frag_ctx_row`, the one-state fragment the two retired AST kinds
 # lowered through; P2e deleted it (the pins are A_CTX nodes and take the A_CTX
 # arm), so the plant moves there, keeping its intent: every DFA-routed pin dies
-# in the closure and `pcrec_nfa_has_bot` stops seeing `^`. `^a` on "a" is
+# in the closure and `pcrec_nfa_has_start_anchor` stops seeing `^`. `^a` on "a" is
 # (0,1) in libpcre2, nomatch under the plant; the VM is untouched.
 SAB_ID="S1176-ctx-row-frag-drops-fn"
 SAB_FILE="src/ir/nfa.c"

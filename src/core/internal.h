@@ -1967,7 +1967,7 @@ static inline bool ctxfn_reads_absent_prev(uint16_t fn)
 /* Is a node a BOT-family node, the routing's own per-node predicate: `\G`
  * (`gstart`), or a context (`ctx`) whose truth function reads "no previous
  * character" (`^`, `\A`, `(?m)^`)? ONE predicate, asked by two walks: the
- * NFA's (`pcrec_nfa_has_bot`, routing to ENG_ATTEMPT) and the AST's
+ * NFA's (`pcrec_nfa_has_start_anchor`) and the AST's
  * (`start_anchor_visit`, src/ir/nfa.c, behind `pcrec_start_anchor_of`), so
  * "has a start anchor" has one definition. */
 static inline bool pcrec_bot_node(bool gstart, bool ctx, uint16_t fn)
@@ -4102,6 +4102,10 @@ typedef struct {
      * refusal text (K188), and the DFA success writer's fill
      * (`group_fill_rows[]`, src/gen/emit_dfa.c). */
     unsigned char caps_verdict;
+    /* The scan-choice table's row (src/opt/scan_choice.h), written once by
+     * the driver's fork on the attempt's forward NFA; NULL before the fork and
+     * where the artifact has no DFA scan. Read through `pcrec_scan_choice_of`. */
+    const struct PcrecScanRow *scan_row;
 } EngineFit;
 
 /* [ENG-TDFA] RF-2 `EngineFit.caps_verdict`'s value set. Zero is UNWRITTEN,
@@ -9361,7 +9365,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
  * start closure, and it would keep the gate off `\b` (a continuation byte is
  * no word character on either side). It is NOT USABLE AS THE PREDICATE:
  * `pcrec_nfa_wrap_unanchored` runs only inside `src/core/compile.c`'s
- * `!pcrec_nfa_has_bot(...)` branch, so an ENG_ATTEMPT pattern has no gate node and
+ * ENG_UNANCH branch, so an ENG_ATTEMPT pattern has no gate node and
  * no unanchored start closure at all, while the ENG_ATTEMPT `continue` — the
  * site carrying the measured cost — reads no machine state whatsoever. A
  * machine-level predicate could narrow one engine and would leave the other
@@ -9747,7 +9751,7 @@ const Ast *pcrec_island_needed(Ctx *cx, const Ast *root);
  * byte? The test `pcrec_island_needed` asks of every node (src/ir/nfa.c). */
 bool pcrec_island_node(const Ctx *cx, const Ast *a);
 /* [UCP] U3 the leftmost start anchor of `root` (`\G`, `^`, `\A`,
- * `(?m)^`: what `pcrec_nfa_has_bot` finds in an NFA), or NULL. Selection's
+ * `(?m)^`: what `pcrec_nfa_has_start_anchor` finds in an NFA), or NULL. Selection's
  * `island` row reads it (src/opt/select_engine.c). */
 const Ast *pcrec_start_anchor_of(const Ast *root);
 /* The records of a build that lowers no end-mark tail: by its `look`, and
@@ -9818,7 +9822,9 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd);
 typedef enum { PCREC_WRAP_GATE_COMPILE, PCREC_WRAP_GATE_NONE } PcrecWrapGate;
 void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate gate);   /* lowest-priority start self-loop */
 
-bool pcrec_nfa_has_bot(const Nfa *nfa);
+/* Does `nfa` hold a start anchor: `^`, `\A`, `(?m)^` or `\G`? A fact, not a
+ * route: which scan such a pattern takes is src/opt/scan_choice.h's. */
+bool pcrec_nfa_has_start_anchor(const Nfa *nfa);
 /* [CHECKERS] U2e-2 R4 (checkers.md (b) "Reads", r167 D5): THE BYTE REACH of
  * one side of a product build: the widest `side` checker's
  * `PcrecChkMachine.reach` (measured on the BUILT body, so a fact of the
@@ -9826,7 +9832,7 @@ bool pcrec_nfa_has_bot(const Nfa *nfa);
  * per side: the priming walk's `before` (CHK_CONSUMED); CHK_UPCOMING has
  * no src reader since the resolve floor was deleted (lane u2e2b5, r173b
  * NETS-1; product_check's R4 agreement check reads it). Not the CHARACTER reach (`pcrec_look_reach_chars`): two questions. */
-int pcrec_nfa_side_reach(const Nfa *nfa, ChkSide side);   /* ^ present: still needs ENG_ATTEMPT */
+int pcrec_nfa_side_reach(const Nfa *nfa, ChkSide side);
 
 /* [ENG-ABS] `root` and `optional` are PARAMETERS rather than a second
  * construction. `root` used to be `nfa->start` implicitly; every call site now
