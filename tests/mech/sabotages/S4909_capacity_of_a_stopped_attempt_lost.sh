@@ -13,4 +13,5 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='                st_fc[0] = cx.job->vm_frame_capacity;
                 st_sc[0] = cx.job->vm_subject_ceiling;'
-SAB_AFTER='                st_fc[0] = st_sc[0] = 1;   /* SABOTAGE S4909 */'
+SAB_AFTER='                st_fc[0] = 1;
+                st_sc[0] = (SubjectReach){ 1, 1 };   /* SABOTAGE S4909 */'
