@@ -279,10 +279,15 @@ static bool a1p_partly_anchored(CompWalk *w)
 }
 
 /* A1m: P's plain compile is not proven to match nothing (`ab\A`): the empty
- * matcher answers at once, and two parts cannot be cheaper. */
+ * matcher answers at once, and two parts cannot be cheaper. Asked in a quiet
+ * window (`PatFacts.quiet`): the question used to be put to the LOCATE row,
+ * which marks no fact, and `--emit-facts`' `used` column stays as it was. */
 static bool a1m_may_match(CompWalk *w)
 {
-    return pcrec_fact_never_matches(w->cx) == PF_NEVER_NO;
+    w->cx->job->pf.quiet++;   /* the ask below marks no `used` bit */
+    PfNever never = pcrec_fact_never_matches(w->cx);
+    w->cx->job->pf.quiet--;
+    return never == PF_NEVER_NO;
 }
 
 /* A1b [K175]: Q's part compile did not decline for a reason of its own (a size
