@@ -1,0 +1,105 @@
+--- emit_dfa.c
++++ emit_dfa.c
+@@ -43,6 +43,9 @@
+ #include "gen/clskit.h"
+ #include "gen/memfn_sites.h"
+ #include "gen/known.h"
++#include <stdlib.h>
++#include <string.h>
++static int lift_on(const char *n) { const char *e = getenv("PCREC_LIFT"); return e && !strcmp(e, n); }
+ 
+ /* [EMIT-VERB rider, D112 item 2 / D76 / D94] THE ABI NUMBER IS ONE VALUE.
+  * Two sites in this file spell it into the emitted artifact -- the
+@@ -5538,7 +5541,7 @@
+        so `_FINDINGS`' consulted line and the UNDERIVABLE/BROKEN diagnostics
+        do not move; then the walk, and the family's decision over the
+        statement */
+-    if (o->kind != DFA_PF_NONE) {
++    if (o->kind != DFA_PF_NONE || (lift_on("ofsfull") && !start_acc)) {
+         (void)pcrec_find_byte_rate(cx);
+         o->walk = pcrec_fact_kset_walk(cx);
+         window_reply_ask(cx, o);
+@@ -5618,6 +5621,7 @@
+  * arm: `composite`). */
+ static bool locate_cover_applies(const CandSel *s)
+ {
++    if (lift_on("nocover")) return false;
+     return pcrec_cover(s->cx)->why == NULL;
+ }
+ 
+@@ -8731,7 +8735,7 @@
+ static bool pf_ofs_applies_common(const CandSel *s)
+ {
+     const UnanchStart *u = s->us;
+-    return s->forward && u->kind != DFA_PF_NONE && next_key_holds(s, NK_OFFSET_SET);
++    return s->forward && (u->kind != DFA_PF_NONE || (lift_on("ofsfull") && u->wr_stated)) && next_key_holds(s, NK_OFFSET_SET);
+ }
+ /* The bounded offset-set form: that, plus the D11 bound. */
+ static bool pf_ofs_bounded_applies(const CandSel *s)
+@@ -10279,6 +10283,7 @@
+ static bool req_dominated_applies(const CandSel *s)
+ {
+     CandScan cs;
++    if (lift_on("nodom")) return false;
+     if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;
+     /* [MEMFN] R17-b' B3b G1 IS THE KIT'S PRES ROW P2 (r17b_prime.md §1.4,
+      * §4.5's table: "at B3b G1 IS the kit's row P2 and pcrec's reader
+@@ -10544,7 +10549,7 @@
+         return false;
+     k = req_landmark_k(cx);
+     if (!pcrec_bound_bounded(k)) return false;
+-    if (cx->job->fit.prefilter_collapsed) return false;
++    if (cx->job->fit.prefilter_collapsed && !lift_on("collhand")) return false;
+     if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM && pcrec_dfa_needs_gseed(&cx->job->dfa) &&
+         pcrec_vm_prefilter_window(cx))
+         return false;
+--- lmwalk.c
++++ lmwalk.c
+@@ -28,6 +28,9 @@
+ #include "core/internal.h"
+ #include "core/findings.h"
+ #include "enc/enc.h"
++#include <stdlib.h>
++#include <string.h>
++static int lift_on(const char *n) { const char *e = getenv("PCREC_LIFT"); return e && !strcmp(e, n); }
+ 
+ /* the cost per hit the card prices before a set carries it: `k_hit`, rev 2
+  * §Measurement card's intercept, in walked bytes. UNMEASURED default (D149,
+@@ -250,6 +253,7 @@
+ {
+     PcrecLmwalk *lw = st->lw;
+     if (!lw->cf_done) pcrec_cand_lmwalk_next_cf(st->cx, lw);
++    if (lift_on("lmnext")) return true;
+     for (size_t i = 0; i < sizeof lm_next_declines / sizeof lm_next_declines[0]; i++)
+         if (!strcmp(lw->cf_tok, lm_next_declines[i])) {
+             st->detail = lm_next_declines[i];
+--- sel.c
++++ select_engine.c
+@@ -61,6 +61,9 @@
+ #include <string.h>
+ 
+ #include "core/internal.h"
++#include <stdlib.h>
++#include <string.h>
++static int lift_on(const char *n) { const char *e = getenv("PCREC_LIFT"); return e && !strcmp(e, n); }
+ 
+ /* One row's whole answer, returned by its `forces`: which engines can still
+  * compile the pattern (an ENGM_* mask), the construct that decided it and its
+@@ -925,7 +928,7 @@
+ static bool pfa_bref(const PfAdmitSel *s) { return (s->kinds & PF_KIND_BREF) != 0; }
+ static bool pfa_call(const PfAdmitSel *s) { return (s->kinds & PF_KIND_LINKED_CALL) != 0; }
+ static bool pfa_var(const PfAdmitSel *s)  { return (s->kinds & PF_KIND_VAR) != 0; }
+-static bool pfa_callout(const PfAdmitSel *s) { return (s->kinds & PF_KIND_CALLOUT) != 0; }
++static bool pfa_callout(const PfAdmitSel *s) { return !lift_on("callout") && (s->kinds & PF_KIND_CALLOUT) != 0; }
+ 
+ /* The DEFAULT scope's decline is asked of: no rung, no overflow, a VM hybrid
+  * that would build a prefilter, and no `-fprefilter` (which outranks it). */
+@@ -935,7 +938,7 @@
+            s->would_prefilter && !s->force_on;
+ }
+ static bool pfa_nullable_exact(const PfAdmitSel *s)
+-{
++{ if (lift_on("nullex")) return false;
+     return pfa_default_scope(s) && pcrec_fact_empty_admits(s->cx);
+ }
+ /* [OPT-4.1] THE RUNG SCOPE's decline. Its collapsible-repeat conjunct IS
