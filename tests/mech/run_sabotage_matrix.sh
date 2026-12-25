@@ -854,11 +854,11 @@ set -u
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)/timeout_bin.sh"
 # [MECHROT-C] THE ONE WALL BOUND every suite arm runs under (lane mechrot; s44tri: S3789 hung
 # a cloud shard 3 h in an unbounded checker). Each arm's command is written
-# `"${ARMT[@]}" bash "$tree/..."`; rc 124 leaves no scraped count, which score_arm reads as
-# an UNMEASURED arm (never a detection and never UNDETECTED). 3600 s is generous against the
+# `"${ARMT[@]}" bash "$tree/..."`; ARMT (defined beside score_arm) also records every
+# command that ends non-zero, so a killed or stopped-early runner is never read as
+# "0 failed" (K259). 3600 s is generous against the
 # heaviest measured row (S896, 1086 s per units.tsv); override with MECH_ARM_WALL. The per-PR
 # census scripts/check_matrix_arm_bounds.py fails a new unbounded arm.
-ARMT=("$TIMEOUT_BIN" "${MECH_ARM_WALL:-3600}")
 # How long a row waits for another row's clean run of the same arm (clean_baseline).
 CLEAN_WAIT="${MECH_CLEAN_WAIT:-$((${MECH_ARM_WALL:-3600} + 600))}"
 # Every arm runs in a sabotage-matrix tree. A check of the TREE'S OWN TEXT (the sabotage
@@ -1201,7 +1201,7 @@ if [ "$needs_clean" -eq 1 ]; then
     # reachable when the CALLER supplied MECH_SCRATCH; a mktemp'd root is
     # fresh by construction and takes the build every time. The stamp also names
     # what a cached clean run was measured under: another CC or wall measures again.
-    clean_stamp="$SHA CC=$CC wall=${ARMT[1]} g2pwall=${MECH_G2P_REC_WALL:-}"
+    clean_stamp="$SHA CC=$CC wall=${MECH_ARM_WALL:-3600} g2pwall=${MECH_G2P_REC_WALL:-}"
     if [ "$MADE_SCRATCH" != "1" ] \
        && [ -x "$CLEAN_TREE/build/pcrec" ] \
        && [ "$(cat "$MECH_SCRATCH/_clean/SHA" 2>/dev/null || true)" = "$clean_stamp" ]; then
@@ -1341,7 +1341,7 @@ clean_arm_run() (
     lib="$tree/build/libpcrec.a"
     mkdir -p "$MECH_SCRATCH/_clean/arm"
     work="$(mktemp -d "$MECH_SCRATCH/_clean/arm/$suite.XXXXXX")" || exit 1
-    run_arm
+    arm_run
     if [ "$suite" = harness ]; then
         cat "$work/harness.log"
     else
@@ -1575,10 +1575,44 @@ _sab_bt_selftest
 # ahead of DETECTED: the plant must compile before its witness can count. A compile
 # failure the clean tree's harness run has too is not the plant's.
 NOCOMPILE_ERE='[A-Za-z0-9_./-]+\.(c|h|inc):[0-9]+:[0-9]+: (fatal )?error: '
+
+# A RUNNER THAT STOPPED EARLY HAS NO ZERO (K259). A runner that dies part-way (a
+# check that no longer builds, a crash, the wall) may leave a sub-check's own
+# `checks failed: 0` as the last such line, so a count of 0 is a measurement only
+# where the runner ended with status 0. The status is taken where every arm
+# already passes: `"${ARMT[@]}"`, which scripts/check_matrix_arm_bounds.py
+# requires of each suite an arm runs, so an arm added later cannot miss it.
+# `arm_run` empties the record; score_arm reads it. A count above 0 is unchanged:
+# the failures were printed.
+arm_bounded() {
+    "$TIMEOUT_BIN" "${MECH_ARM_WALL:-3600}" "$@"
+    local rc=$?
+    [ "$rc" -eq 0 ] || echo "$rc" >> "$work/arm_rc"
+    return "$rc"
+}
+ARMT=(arm_bounded)
+arm_run() { : > "$work/arm_rc"; run_arm; }
+
+# arm_stopped: prints `rcN` for the first status of this arm that is not excused.
+# The excused ones, each a status the suite gives by design with nothing failed:
+#   pc4:1          run on an empty population, whose pinned-size checks always fail
+#   framebuffer:3  no ASan: its sections that need none did run and count
+arm_stopped() {
+    local rc
+    [ -s "$work/arm_rc" ] || return 1
+    while read -r rc; do
+        case "$suite:$rc" in pc4:1|framebuffer:3) continue ;; esac
+        echo "rc$rc"
+        return 0
+    done < "$work/arm_rc"
+    return 1
+}
+
 score_arm() {
-    local log="$1" fc="$2" cell="$3" name="${3%%:*}" cv note
+    local log="$1" fc="$2" cell="$3" name="${3%%:*}" cv note stop
     if [ -n "$CLEAN_RUN" ]; then      # clean_arm_run: record, never score
         [ -s "$log" ] || fc="no-count"
+        [ "$fc" != 0 ] || ! arm_stopped > /dev/null || fc="no-count"
         printf 'arm\t%s\t%s\n' "$name" "$fc"
         return 0
     fi
@@ -1592,6 +1626,12 @@ score_arm() {
         suite_bits+=("$cell")
         any_unmeasured=1
         unmeasured_arms+=("$name:no-count-scraped:${log##*/}")
+        return 0
+    fi
+    if [ "$fc" -eq 0 ] && stop="$(arm_stopped)"; then
+        suite_bits+=("$cell(stopped-$stop)")
+        any_unmeasured=1
+        unmeasured_arms+=("$name:stopped-$stop:${log##*/}")
         return 0
     fi
     if [ "$fc" -gt 0 ]; then
@@ -1622,8 +1662,9 @@ CLEAN_RUN=""
 # else would notice it going blind. A stub arm runs on a stub plant tree and a stub
 # clean tree. It takes its count from a file under each of `$tree`, `$pcrec` and
 # `$lib` (three that differ = no count) and prints the tree's `log`, where @T@ is
-# the tree as spelled and @P@ with its symlink resolved.
-#   scored SUITE PLANT-COUNT PLANT-LOG CLEAN-COUNT CLEAN-LOG WANT LABEL
+# the tree as spelled and @P@ with its symlink resolved. The log comes from a stub
+# suite run through `"${ARMT[@]}"`, which then runs the tree's `rc` line (how that suite ends).
+#   scored SUITE PLANT-COUNT PLANT-LOG CLEAN-COUNT CLEAN-LOG WANT LABEL [PLANT-END [CLEAN-END]]
 # WANT: fail, ran, unmeasured, does-not-compile, arms named as not passing.
 _clean_arm_selftest() (
     d="$(mktemp -d "$MECH_SCRATCH/armsel.XXXXXX")" || exit 1
@@ -1631,15 +1672,18 @@ _clean_arm_selftest() (
     MECH_SCRATCH="$d/lnk" bad=0 SAB_HARNESS_TARGET="" SAB_HARNESS_RXTFLAGS=""
     tree="$MECH_SCRATCH/plant" work="$MECH_SCRATCH/w" CLEAN_TREE="$MECH_SCRATCH/clean"
     pcrec="$tree/build/pcrec" lib="$tree/build/libpcrec.a"
+    TIMEOUT_BIN="${TIMEOUT_BIN:-timeout}"
     mkdir -p "$work" "$tree/build" "$CLEAN_TREE/build"
     run_arm() {
         local n
         n="$(cat "$tree/n" "$pcrec" "$lib" | LC_ALL=C sort -u)"
         case "$n" in *$'\n'*) n=mixed ;; esac
-        sed -e "s|@T@|$tree|g" -e "s|@P@|$(cd "$tree" && pwd -P)|g" "$tree/log" > "$work/harness.log"
+        "${ARMT[@]}" bash -c 'sed -e "s|@T@|$1|g" -e "s|@P@|$(cd "$1" && pwd -P)|g" "$1/log"
+            . "$1/rc"' stub "$tree" > "$work/harness.log"
         score_arm "$work/harness.log" "$n" "stub:${n}fail"
     }
-    stub_tree() {      # ROOT COUNT LOG
+    stub_tree() {      # ROOT COUNT LOG RC
+        printf '%s\n' "$4" > "$1/rc"
         printf '%s\n' "$2" | tee "$1/n" "$1/build/pcrec" > "$1/build/libpcrec.a"
         printf '%b' "$3" > "$1/log"
     }
@@ -1650,12 +1694,12 @@ _clean_arm_selftest() (
     }
     scored() {
         suite="$1"
-        stub_tree "$tree" "$2" "$3"
-        stub_tree "$CLEAN_TREE" "$4" "$5"
+        stub_tree "$tree" "$2" "$3" "${8:-exit 0}"
+        stub_tree "$CLEAN_TREE" "$4" "$5" "${9:-exit 0}"
         suite_bits=(); unmeasured_arms=(); nocompile_arms=(); red_arms=()
         any_fail=0 any_ran=0 any_unmeasured=0 any_nocompile=0
         rm -rf "$MECH_SCRATCH/_clean"
-        run_arm
+        arm_run
         check "$any_fail$any_ran$any_unmeasured$any_nocompile${#red_arms[@]}" "$6" "$7"
     }
     F='FAIL: stub\n'
@@ -1666,6 +1710,18 @@ _clean_arm_selftest() (
     scored plain 2 "$F" 0 ""      00101 "the clean run left an empty log"
     scored encoding 2 "$F" 1 "$F" 00101 "encoding is an arm like any other"
     scored plain 0 "ok\n" 1 "$F"  01000 "a green arm asks nothing"
+    Z='checks failed: 0\n'
+    scored plain 0 "$Z" 0 "$Z"     00100 "K259: \`checks failed: 0\` from a suite that exits 1 is not measured" "exit 1"
+    scored plain 0 "$Z" 0 "$Z"     01000 "the next arm does not inherit that status"
+    scored plain 0 "$Z" 0 "$Z"     00100 "killed by its bound" "exit 124"
+    MECH_ARM_WALL=0.2
+    scored plain 0 "$Z" 0 "$Z"     00100 "really killed by its bound" "sleep 5"
+    MECH_ARM_WALL=60
+    scored plain 2 "$F" 0 "$Z"     11000 "failures counted before a non-zero end stay a detection" "exit 1"
+    scored plain 2 "$F" 0 "$Z"     00101 "the clean run stopped early" "exit 1" "exit 1"
+    scored pc4 0 "$Z" 0 "$Z"       01000 "pc4 ends 1 by design" "exit 1"
+    scored pc4 0 "$Z" 0 "$Z"       00100 "pc4 excuses no other status" "exit 139"
+    scored framebuffer 0 "$Z" 0 "$Z" 01000 "framebuffer ends 3 without ASan" "exit 3"
     A='@T@/t/a.rxt' R='cases passed: 3\ncases failed: 1\n' G='cases passed: 4\ncases failed: 0\n'
     C='x.c:1:2: error: no'
     scored harness 1 "$A:5: x\n$R" 0 "$G" 11000 "harness: the whole target is clean (an included file's failure too)"
@@ -3619,8 +3675,10 @@ run_one() {
                 # text for build history; no binary involved (vocabulary note).
                 ROOT_DIR="$tree" "${ARMT[@]}" bash "$tree/tests/spec_history/run_spec_history.sh" \
                     > "$work/spechistory.log" 2>&1
-                p="$(grep -m1 '^checks passed:' "$work/spechistory.log" | grep -oE '[0-9]+')"
-                f="$(grep -m1 '^checks failed:' "$work/spechistory.log" | grep -oE '[0-9]+')"
+                # the runner prints TWO totals (the checker's, then the hook
+                # self-test's) and none over both: their sum (review r362 F5)
+                p="$(awk '/^checks passed: /{s+=$3;n++} END{if(n)print s}' "$work/spechistory.log")"
+                f="$(awk '/^checks failed: /{s+=$3;n++} END{if(n)print s}' "$work/spechistory.log")"
                 score_arm "$work/spechistory.log" "$f" "spechistory:${f:-ERR}fail/${p:-?}pass"
                 ;;
             prodemit)
@@ -4114,19 +4172,18 @@ run_one() {
                 # [MEMFN] span_pick 3.0b tests/memfn/d27_frame/run.sh — see
                 # the vocabulary entry above. Links the sabotaged tree's own
                 # build/libpcrec.a and the libpcrec_mftrace.a built here.
-                rc=1
                 if "$TIMEOUT_BIN" 900 make -C "$tree" build/libpcrec_mftrace.a > "$work/memfnd27frame.log" 2>&1; then
                     D27_OUT="$work/d27frame" D27_QUICK=1 TMPDIR="$work" \
                         "${ARMT[@]}" bash "$tree/tests/memfn/d27_frame/run.sh" >> "$work/memfnd27frame.log" 2>&1
-                    rc=$?
                 fi
                 p="$(sed -n 's/^checks passed: //p' "$work/memfnd27frame.log" | tail -1)"
                 f="$(sed -n 's/^checks failed: //p' "$work/memfnd27frame.log" | tail -1)"
-                # a red run with no failed check is a broken floor (run.sh's
-                # own verdict): one failure, never a pass
-                # (killed at the wall: no count, never a failure)
-                if [ "$rc" -ne 0 ] && [ "${f:-x}" = 0 ]; then
-                    if [ "$rc" -eq 124 ]; then f=""; else f=1; fi
+                # A BROKEN FLOOR is a check that ran and failed, which run.sh does
+                # not count (its `bad` flag): one failure. Any other non-zero end
+                # with 0 failed (a driver that did not build or gave no verdict)
+                # keeps its 0, which score_arm reads as stopped (review r362 F6).
+                if [ "${f:-x}" = 0 ] && grep -q '^d27: .*, floors BROKEN' "$work/memfnd27frame.log"; then
+                    f=1
                 fi
                 score_arm "$work/memfnd27frame.log" "$f" "memfnd27frame:${f:-ERR}fail/${p:-?}pass"
                 ;;
@@ -4383,7 +4440,7 @@ run_one() {
                 ;;
             esac
         }
-        for suite in $SAB_SUITES; do run_arm; done
+        for suite in $SAB_SUITES; do arm_run; done
 
         # THE SKIP MUST NEVER READ AS A PASS. TWO arms can decline to run —
         # `pc3` and, since [M6.6.2] wave E2, `laexpand`; both need libpcre2 —

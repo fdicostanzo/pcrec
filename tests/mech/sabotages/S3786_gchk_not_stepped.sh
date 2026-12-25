@@ -14,4 +14,4 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP="tests/core/product_check.c|\(\?<=ab\)c|1"
 SAB_COUNT=1
 SAB_BEFORE='    *gchk = gchk_step(sc->pr, st->gchk, b);'
-SAB_AFTER='    *gchk = st->gchk; /* SABOTAGE S3786 */'
+SAB_AFTER='    *gchk = ((void)gchk_step, st->gchk); /* SABOTAGE S3786 */'

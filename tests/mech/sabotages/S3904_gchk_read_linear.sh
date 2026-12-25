@@ -17,4 +17,4 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/product_check.c|apz\(\?<=apz\)\)\*q", "\(\?:aaz|1'
 SAB_COUNT=1
 SAB_BEFORE='    return slot_live(pr, sl) ? pr->cq[sl] : pr->start_q[sl];'
-SAB_AFTER='    for (int i = 0; i < sl; i++) if (slot_live(pr, i) && pr->cq[i] < -1) return -1; /* SABOTAGE S3904 */ return slot_live(pr, sl) ? pr->cq[sl] : pr->start_q[sl];'
+SAB_AFTER='    { for (int i = 0; i < sl; i++) if (slot_live(pr, i) && pr->cq[i] < -1) return -1; } /* SABOTAGE S3904 */ return slot_live(pr, sl) ? pr->cq[sl] : pr->start_q[sl];'

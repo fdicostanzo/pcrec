@@ -52,7 +52,7 @@ class Box:
         put(self.base + '/.pcrec-scratch-root', self.base + '\n' + self.repo + '\n')
         for n in ('f', 'd/g'):
             put(self.T + '/precious/' + n, 'precious ' + n)
-        self.precious, self.procs, self.n = snap(self.T + '/precious', True), [], 0
+        self.precious, self.procs, self.pids, self.n = snap(self.T + '/precious', True), [], [], 0
         for n in ('borrowtree', 'scratchprune', 'saferemove.py', 'lanecheck'):
             t = open(SCRIPTS + '/' + n).read()
             if n == 'borrowtree':
@@ -78,6 +78,7 @@ class Box:
         pid = os.fork()
         if pid:
             self.log = log
+            self.pids.append(pid)
             return pid
         rc = 99
         try:
@@ -174,6 +175,11 @@ class Box:
         for p in self.procs:
             p.kill()
             p.wait()
+        for pid in self.pids:    # a case that failed did not wait for the tool: still writing its words, it made the wipe refuse
+            with contextlib.suppress(ChildProcessError):    # waited for already: the number may be another's by now
+                os.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT | os.WNOHANG)
+                os.kill(pid, signal.SIGKILL)
+                self.end(pid)
         for d in os.listdir('/proc'):    # what a command of ours left running: by its cwd in this test's own directory
             with contextlib.suppress(OSError, ValueError):
                 if os.readlink('/proc/%s/cwd' % d).startswith(self.T + '/'):

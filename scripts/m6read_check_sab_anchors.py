@@ -17,10 +17,14 @@ Modes (lane plantfix2, review r94):
   --plant-only   the runner plant pass alone (the self-test's per-case run; same exit rule).
   --selftest     the plant pass's STANDING CONTROL (r94 CA-5): planted faults in copies of
                  the tracked tree, each red with its own status word, the clean copy green;
-                 plus the applier's decoder/apply rows. `--serial` runs the cases one by
-                 one (the default is a pool; the output is identical). Run by [SABANCHOR].
+                 plus the applier's decoder/apply rows and the compile pass's rows.
+                 `--serial` runs the cases one by one (the default is a pool; the output is
+                 identical). Run by [SABANCHOR].
+  --compile      the compile pass alone (below): every mech row's plant still compiles.
+                 `--jobs N` compiler processes at once (default min(16, cores));
+                 `--shard I/N` takes every Nth row from the Ith (1-based). Run by [SABANCHOR].
 """
-import json, os, re, shutil, signal, subprocess, sys, tempfile, time
+import contextlib, io, itertools, json, os, re, shutil, signal, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sabdir = os.path.join(root, "tests/mech/sabotages")
@@ -30,15 +34,16 @@ import list_files  # noqa: E402  (tests/lib/list_files.py)
 
 def read_row(path):
     """One mech row's SAB_* values, asked of bash (the shell that will run them):
-    (None, [FILE, BEFORE, COUNT, FILE2, BEFORE2, COUNT2, AFTER, AFTER2, SUITES, '']) or
-    (why, None). The mech half and the plant pass's twin check both read rows through this."""
+    (None, [FILE, BEFORE, COUNT, FILE2, BEFORE2, COUNT2, AFTER, AFTER2, SUITES, EXPECT, '']) or
+    (why, None). The mech half, the compile pass and the twin check read rows through this."""
     out = subprocess.run(
         ["bash", "-c",
          'set -a; SAB_ID=; SAB_FILE=; SAB_BEFORE=; SAB_AFTER=; SAB_COUNT=; '
-         'SAB_FILE2=; SAB_BEFORE2=; SAB_AFTER2=; SAB_COUNT2=; SAB_SUITES=; . "%s"; '
-         'printf "%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00" '
+         'SAB_FILE2=; SAB_BEFORE2=; SAB_AFTER2=; SAB_COUNT2=; SAB_SUITES=; SAB_EXPECT=; . "%s"; '
+         'printf "%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00" '
          '"$SAB_FILE" "$SAB_BEFORE" "${SAB_COUNT:-1}" '
-         '"$SAB_FILE2" "$SAB_BEFORE2" "${SAB_COUNT2:-1}" "$SAB_AFTER" "$SAB_AFTER2" "$SAB_SUITES"' % path],
+         '"$SAB_FILE2" "$SAB_BEFORE2" "${SAB_COUNT2:-1}" "$SAB_AFTER" "$SAB_AFTER2" "$SAB_SUITES" '
+         '"$SAB_EXPECT"' % path],
         capture_output=True, text=True)
     if out.returncode != 0 or out.stderr.strip():
         why = (out.stderr.strip().splitlines() or ["exit %d" % out.returncode])[-1]
@@ -565,6 +570,330 @@ def plant_pass():
 
 
 # ---------------------------------------------------------------------------
+# THE COMPILE PASS (lane plantcheck, review r360 F1; repairs r362, lane mechtrust).
+# The anchor halves read a plant's OLD text only, so a plant whose NEW text stopped
+# compiling stayed green while its mech row measured nothing (S4984, S4889). Every
+# row's edits are applied to a private copy of the tree's C sources, and the plant's
+# new text is put to EVERY LOADER that will read it: the one table LOADERS.
+#
+#   LOADERS    (unit ERE, flags, mode, when). `syntax` = gcc -fsyntax-only (the front
+#              end: arity, types, undeclared names, _Static_assert). `build` = gcc -c,
+#              which also runs what -Wunused-function and friends need (a `-Werror`
+#              unit check: -fsyntax-only misses those). `bash` = bash -n, `python` =
+#              compile(). `when`: None always; GUARDED only when a planted file holds
+#              a trace/probe guard (the second build, TRACE_D); a suite word only when
+#              the row's SAB_SUITES names that arm (a check's own unit).
+#   units      a planted C file that a product row matches is its own unit; a file no
+#              product row matches (a header) is compiled through every unit that
+#              includes it (`gcc -MM`), stopping at the first red. A .c that nothing
+#              in the table covers is compiled with every include directory; if the
+#              CLEAN file does not compile that way the row has no recipe.
+#   not read   a link error (a plant removes a definition another unit calls) and what
+#              the middle end raises in a unit no `build` row covers: mech's BUILD-FAILED.
+#   classes    every row ends in exactly ONE: ok, RED, no loader, meant not to build
+#              (SAB_EXPECT=BUILD-REFUSED), no compile recipe. A row with no class is
+#              RED, and so is a no-recipe row that NO_RECIPE_OK does not name.
+C_EXT = (".c", ".h", ".def", ".inc")
+ALL_I = ["-Ilib", "-Isrc", "-Imemfn/include", "-Imemfn/src", "-Ishared"]
+BASE_FLAGS = ["-O2", "-Wall", "-Wextra", "-std=gnu11"]     # Makefile: CFLAGS (less -g) WARN -std
+TRACE_MACROS = ("PCREC_CAND_TRACE", "MF_TRACE", "PCREC_KS_TRACE", "PCREC_RANK_PROBE")
+TRACE_D = ["-D" + m for m in TRACE_MACROS]                 # the trace and probe builds the suites make
+TRACE_GUARD = re.compile(r"^[ \t]*#[ \t]*(?:if|ifdef|ifndef|elif)\b.*\b(?:%s)\b" % "|".join(TRACE_MACROS), re.M)
+GUARDED = "guarded"
+_LIBSRC = ["-Ilib", "-Isrc"]
+_UNITCHK = _LIBSRC + ["-O1", "-Werror"]                    # tests/lib/unit_cc.sh's unit_build
+PRODUCT = (     # the units of `make all` (cli/main.c twice, as the Makefile builds it)
+    (r"src/(core|parse|ir|facts|opt|gen|enc|dump)/[^/]+\.c", _LIBSRC),
+    (r"cli/main\.c", _LIBSRC),
+    (r"cli/main\.c", _LIBSRC + ["-DPCREC_HARNESS"]),
+    (r"(memfn/src|shared|analyze)/[^/]+\.c", []),
+)
+LOADERS = (
+    tuple((e, f, "syntax", None) for e, f in PRODUCT)
+    + tuple((e, f + TRACE_D, "syntax", GUARDED) for e, f in PRODUCT)
+    + (
+        (r"tests/registry/pc4_check\.c", _LIBSRC + ["-Itests/fuzz", "-Itests/registry"], "syntax", "pc4"),
+        (r"tests/core/product_check\.c", _UNITCHK, "build", "core"),
+        (r"tests/core/decline_refusal_check\.c", _UNITCHK, "build", "core"),   # includes src/ir/dfa.c
+        (r".*\.sh", [], "bash", None),
+        (r".*\.py", [], "python", None),
+    )
+)
+NO_RECIPE_OK = {    # row file -> why no loader here can read it
+    "S407_findall_nonempty_arm_unaligned_c.sh":
+        "tests/harness/driver.c includes a gen.h the compiler writes per case",
+}
+NOT_READ, REFUSED, NO_RECIPE = "no loader", "meant not to build", "no compile recipe"
+CLASSES = ("ok", "RED", NOT_READ, REFUSED, NO_RECIPE)
+
+
+def loaders(rel):
+    return [r for r in LOADERS if re.fullmatch(r[0], rel)]
+
+
+def is_product(rel):
+    return any(re.fullmatch(e, rel) for e, _ in PRODUCT)
+
+
+class Compiler:
+    """One private copy of the C sources per worker: a plant is written into the worker's copy,
+    loaded there, and the original text put back."""
+    def __init__(self, src, files, scratch):
+        self.src, self.files, self.scratch = src, files, scratch
+        self.local = threading.local()
+        self.n = itertools.count()
+        self.clean = {}
+        self.cc = os.environ.get("CC") or "gcc"
+
+    def tree(self):
+        t = getattr(self.local, "tree", None)
+        if t is None:
+            t = os.path.join(self.scratch, "w%d" % next(self.n))
+            for f in self.files:
+                os.makedirs(os.path.dirname(os.path.join(t, f)), exist_ok=True)
+                shutil.copyfile(os.path.join(self.src, f), os.path.join(t, f))
+            self.local.tree = t
+        return t
+
+    def run(self, argv, cwd):
+        return subprocess.run([self.cc] + BASE_FLAGS + argv, cwd=cwd, capture_output=True,
+                              text=True, errors="replace", timeout=300)
+
+    def error(self, cwd, rel, flags, mode):
+        """None, or the first error line."""
+        if mode == "python":
+            try:
+                compile(open(os.path.join(cwd, rel), errors="surrogateescape").read(), rel, "exec")
+                return None
+            except (SyntaxError, ValueError) as e:
+                return ("%s: %s" % (type(e).__name__, e))[:160]
+        if mode == "bash":
+            r = subprocess.run(["bash", "-n", rel], cwd=cwd, capture_output=True, text=True,
+                               errors="replace", timeout=300)
+        else:
+            tail = ["-fsyntax-only"] if mode == "syntax" else ["-c", "-o", os.devnull]
+            r = self.run(list(flags) + tail + [rel], cwd)
+        if r.returncode == 0:
+            return None
+        errs = [l for l in r.stderr.split("\n") if "error:" in l]
+        return (errs or r.stderr.strip().split("\n") or ["exit %d" % r.returncode])[0][:160]
+
+    def clean_error(self, rel, flags, mode="syntax"):
+        key = (rel, tuple(flags), mode)
+        if key not in self.clean:
+            self.clean[key] = self.error(self.src, rel, flags, mode)
+        return self.clean[key]
+
+    def deps(self, unit):
+        rel, flags = unit
+        r = self.run(list(flags) + ["-MM", rel], self.src)
+        if r.returncode:
+            raise RuntimeError("gcc -MM %s: %s" % (rel, r.stderr.strip()[:200]))
+        words = r.stdout.replace("\\\n", " ").split()[1:]
+        return rel, {os.path.normpath(w) for w in words}
+
+
+def compile_row(cc, incl, parts):
+    """(class, detail) of one row whose values read_row returned."""
+    if parts[9].strip() == "BUILD-REFUSED":
+        return REFUSED, ""
+    sites = [(parts[0].strip(), parts[1], parts[6], parts[2])]
+    if parts[3].strip():
+        sites.append((parts[3].strip(), parts[4], parts[7], parts[5]))
+    texts = {}
+    for f, before, after, count in sites:
+        p = os.path.join(cc.src, f)
+        if not f or not os.path.isfile(p):
+            return "RED", "TARGET MISSING: %s" % (f or "SAB_FILE IS EMPTY")
+        body = texts[f] if f in texts else open(p, errors="surrogateescape").read()
+        try:
+            want = int(count.strip() or "1")
+        except ValueError:
+            want = 1
+        if not before or before == after or body.count(before) != want:
+            return "RED", "PLANT DOES NOT APPLY to %s (the anchor half names why)" % f
+        texts[f] = body.replace(before, after)
+    suites = set(parts[8].split())
+    guarded = any(TRACE_GUARD.search(t) for t in texts.values())
+
+    def wanted(when):
+        return when is None or (guarded if when == GUARDED else when in suites)
+
+    units, unread = [], []      # units: (path, flags, mode), in the order tried
+    for f, text in texts.items():
+        mine = []
+        if f.endswith(C_EXT):
+            through = [f] if is_product(f) else []
+            stem = os.path.splitext(f)[0]
+            # the header's own .c first: it usually has the error
+            for u in sorted(incl.get(f, ()), key=lambda u: (os.path.splitext(u)[0] != stem, u)):
+                if u != f and not (is_product(f) and is_product(u)):
+                    through.append(u)
+            if f not in through and loaders(f):
+                through.append(f)
+            for u in through:
+                mine += [(u, fl, mode) for _, fl, mode, when in loaders(u) if wanted(when)]
+            if not mine and os.path.isfile(os.path.join(cc.src, stem + ".c")) \
+                    and cc.clean_error(stem + ".c", ALL_I) is None:
+                mine = [(stem + ".c", ALL_I, "syntax")]
+            if not mine:
+                unread.append(f)
+        else:
+            mine = [(f, fl, mode) for _, fl, mode, when in loaders(f) if wanted(when)]
+        units += mine
+    if unread:
+        return NO_RECIPE, " ".join(unread)
+    if not units:
+        return NOT_READ, ""
+    tree = cc.tree()
+    try:
+        for f, text in texts.items():
+            os.makedirs(os.path.dirname(os.path.join(tree, f)), exist_ok=True)
+            open(os.path.join(tree, f), "w", errors="surrogateescape").write(text)
+        for rel, flags, mode in units:
+            why = cc.error(tree, rel, flags, mode)
+            if why:
+                if cc.clean_error(rel, flags, mode):
+                    return "RED", "THE CLEAN %s DOES NOT COMPILE: the check is broken" % rel
+                return "RED", "DOES NOT COMPILE (%s%s): %s" % (rel, " traced" if TRACE_D[0] in flags else "", why)
+        return "ok", ""
+    finally:
+        for f in texts:
+            shutil.copyfile(os.path.join(cc.src, f), os.path.join(tree, f))
+
+
+def compile_rows(src, rows, files, jobs, scratch):
+    """{row file name: (class, detail)} for the row paths `rows` over the tree `src`,
+    whose C sources are `files`."""
+    cc = Compiler(src, files, scratch)
+    with ThreadPoolExecutor(max_workers=jobs) as ex:
+        read = list(ex.map(read_row, rows))
+        incl = {}
+        if any(p and any(x.strip().endswith(C_EXT) for x in (p[0], p[3])) for _, p in read):
+            asked = [(f, fl) for f in files for _, fl, mode, _ in loaders(f) if mode in ("syntax", "build")]
+            for rel, deps in ex.map(cc.deps, asked):
+                for d in deps - {rel}:
+                    incl.setdefault(d, set()).add(rel)
+
+        def one(row):
+            why, parts = row
+            if why:
+                return "RED", why
+            try:
+                return compile_row(cc, incl, parts)
+            except (OSError, subprocess.TimeoutExpired) as e:
+                return "RED", "CHECK FAILED: %s" % str(e)[:160]
+
+        return {os.path.basename(r): v for r, v in zip(rows, ex.map(one, read))}
+
+
+def compile_report(names, verdicts):
+    """Print the population and every red row; True when red. `names` is what had to be judged."""
+    bad = [(n, verdicts[n][1]) for n in names if n in verdicts and verdicts[n][0] == "RED"]
+    bad += [(n, "NO VERDICT: the row was not judged") for n in names if n not in verdicts]
+    bad += [(n, "UNKNOWN CLASS %r" % v[0]) for n, v in verdicts.items() if v[0] not in CLASSES]
+    bad += [(n, "NO COMPILE RECIPE and not named in NO_RECIPE_OK: %s" % v[1])
+            for n, v in verdicts.items() if v[0] == NO_RECIPE and n not in NO_RECIPE_OK]
+    bad += [(n, "NAMED IN NO_RECIPE_OK BUT IS %r: drop the entry" % v[0])
+            for n, v in verdicts.items() if v[0] != NO_RECIPE and n in NO_RECIPE_OK]
+    n = {c: sum(v[0] == c for v in verdicts.values()) for c in CLASSES}
+    print("plant compile rows: %d (%d compile, %d red; %d with no loader, %d meant not to build, "
+          "%d with no compile recipe)" % (len(names), n["ok"], len(bad), n[NOT_READ], n[REFUSED], n[NO_RECIPE]))
+    for name, (cls, detail) in sorted(verdicts.items()):
+        if cls == NO_RECIPE:
+            print("  no recipe: %-42s %s  (%s)" % (name, detail, NO_RECIPE_OK.get(name, "UNNAMED")))
+    if bad:
+        print("PLANTS THAT FAIL THE COMPILE PASS:", len(bad))
+        for name, why in bad:
+            print("  %-42s %s" % (name, why))
+    else:
+        print("every compiled plant compiles")
+    return bool(bad)
+
+
+def compile_pass(jobs, shard):
+    i, n = shard
+    rows = [os.path.join(sabdir, f) for f in sorted(os.listdir(sabdir)) if f.endswith(".sh")][i - 1::n]
+    files = [f for f in tree_files() if f.endswith(C_EXT) and os.path.isfile(os.path.join(root, f))]
+    scratch = os.environ.get("TMPDIR") or "/var/tmp/pcrec-%s" % os.environ.get("USER", "user")
+    os.makedirs(scratch, exist_ok=True)
+    t0 = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="sabcompile.", dir=scratch) as top:
+        verdicts = compile_rows(root, rows, files, jobs, top)
+    print("compile pass wall: %.1f s at %d job(s), shard %d/%d" % (time.monotonic() - t0, jobs, i, n),
+          file=sys.stderr)
+    return compile_report([os.path.basename(r) for r in rows], verdicts)
+
+
+def compile_unit_rows(t):
+    """The compile pass's controls, on a synthetic tree: [(name, ok, detail)]."""
+    chk = '#include "../../src/core/c.c"\nint main(void) { return api(); }\n'
+    files = {
+        "src/core/a.h": "#define TWICE(x) ((x) * 2)\nint two(int a, int b);\n",
+        "src/core/a.c": '#include "a.h"\nint two(int a, int b) { return a + b; }\n',
+        "src/core/b.c": '#include "a.h"\nint use(void);\nint use(void) { return two(1, TWICE(2)); }\n'
+                        '#ifdef PCREC_CAND_TRACE\nint traced(void);\nint traced(void) { return two(3, 4); }\n#endif\n',
+        "src/core/c.c": "static int helper(void) { return 1; }\nint api(void);\nint api(void) { return helper(); }\n",
+        "tests/core/decline_refusal_check.c": chk,
+        "tests/core/product_sim.h": "static inline int sim(int x) { return x; }\n",
+        "tests/core/product_check.c": '#include "product_sim.h"\nint main(void) { return sim(0); }\n',
+        "tests/fuzz/z.h": "#define Z 0\n",
+        "tests/registry/pc4_check.c": '#include "z.h"\nint main(void) { return Z; }\n',
+        "tests/core/t.c": "int main(void) { return 0; }\n",
+        "tests/harness/driver.c": '#include "gen.h"\nint main(void) { return 0; }\n',
+        "notes.py": "x = 1\n",
+        "run.sh": "if true; then :; fi\n",
+        "data.tsv": "a\t1\n",
+    }
+    for rel, body in files.items():
+        os.makedirs(os.path.dirname(os.path.join(t, rel)), exist_ok=True)
+        open(os.path.join(t, rel), "w").write(body)
+    cases = [   # id, file, before, after, extra line, class, a word of its detail
+        ("S1", "src/core/b.c", "two(1, TWICE(2))", "two(2, TWICE(1))", "", "ok", ""),
+        ("S2", "src/core/b.c", "two(1, TWICE(2))", "two(1, TWICE(2), 1)", "", "RED", "too many arguments"),
+        ("S3", "src/core/a.h", "((x) * 2)", "((x) * nothing)", "", "RED", "(src/core/b.c)"),
+        ("S4", "src/core/b.c", "two(1,", "three(1,", "SAB_EXPECT=BUILD-REFUSED", REFUSED, ""),
+        ("S5", "data.tsv", "a", "b", "", NOT_READ, ""),
+        ("S6", "tests/core/t.c", "return 0", "return zz", "", "RED", "DOES NOT COMPILE"),
+        ("S7", "src/core/gone.c", "a", "b", "", "RED", "TARGET MISSING"),
+        ("S8", "src/core/b.c", "no such text", "x", "", "RED", "DOES NOT APPLY"),
+        ("S9", "src/core/b.c", "two(3, 4)", "two(3, 4, 5)", "", "RED", "traced"),
+        ("S10", "src/core/c.c", "return helper();", "return 1;", "SAB_SUITES=core", "RED", "decline_refusal_check.c"),
+        ("S11", "src/core/c.c", "return helper();", "return 1;", "SAB_SUITES=other", "ok", ""),
+        ("S12", "tests/core/product_sim.h", "return x;", "return zz;", "SAB_SUITES=core", "RED", "product_check.c"),
+        ("S13", "tests/registry/pc4_check.c", "return Z", "return zz", "SAB_SUITES=pc4", "RED", "zz"),
+        ("S14", "tests/registry/pc4_check.c", "return Z", "return Z + 1", "SAB_SUITES=pc4", "ok", ""),
+        ("S15", "notes.py", "x = 1", "x = (", "", "RED", "SyntaxError"),
+        ("S16", "run.sh", "; fi", "", "", "RED", "run.sh"),
+        ("S17", "run.sh", "true", "false", "", "ok", ""),
+        ("S18", "tests/harness/driver.c", "return 0", "return 1", "", NO_RECIPE, "driver.c"),
+    ]
+    rows = []
+    for pid, f, before, after, more, _, _ in cases:
+        rows.append(os.path.join(t, pid + "_x.sh"))
+        open(rows[-1], "w").write("SAB_ID=%s\nSAB_FILE=%s\nSAB_BEFORE='%s'\nSAB_AFTER='%s'\n%s\n"
+                                  % (pid, f, before, after, more))
+    got = compile_rows(t, rows, sorted(f for f in files if f.endswith(C_EXT)), 2, os.path.join(t, "work"))
+    out = []
+    for pid, f, _, _, _, cls, word in cases:
+        v = got.get(pid + "_x.sh", ("<no verdict>", ""))
+        out.append(("compile: %s %s -> %s" % (pid, f, cls), v[0] == cls and word in v[1], "%s: %s" % v))
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        red = compile_report(["S1_x.sh", "S9_missing.sh"], {"S1_x.sh": got["S1_x.sh"]})
+    out.append(("compile: a row with no verdict is red",
+                red and "S9_missing.sh" in buf.getvalue() and "NO VERDICT" in buf.getvalue(), buf.getvalue()))
+    named = sorted(NO_RECIPE_OK)[0]
+    for label, name, verdict, want in (
+            ("an unnamed no-recipe row is red", "S18_x.sh", got["S18_x.sh"], True),
+            ("a named no-recipe row is not", named, got["S18_x.sh"], False),
+            ("a named row that has a recipe again is red", named, ("ok", ""), True)):
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            red = compile_report([name], {name: verdict})
+        out.append(("compile: " + label, red == want, buf.getvalue()))
+    return out
+
+
+# ---------------------------------------------------------------------------
 # THE SELF-TEST (r94 CA-5/CA-6): the plant pass's standing control, run by
 # [SABANCHOR]. A copy of the tracked files this pass reads (SELFTEST_TREE, as
 # they stand in the working tree, so an edited checker is the one tested), one
@@ -901,6 +1230,7 @@ def selftest(serial):
         print("selftest: base copy %.1f s, cases %.1f s" % (t1 - t0, time.monotonic() - t1), file=sys.stderr)
         if serial:
             units = unit_rows(os.path.join(top, "units"))
+        units = units + compile_unit_rows(os.path.join(top, "compile"))
     finally:
         shutil.rmtree(top, ignore_errors=True)
     nbad = 0
@@ -917,10 +1247,24 @@ def selftest(serial):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    usage = ("usage: m6read_check_sab_anchors.py [--plant-only | --selftest [--serial] | "
+             "--compile [--jobs N] [--shard I/N]]")
     if args[:1] == ["--selftest"]:
         sys.exit(1 if selftest("--serial" in args) else 0)
+    if args[:1] == ["--compile"]:
+        opts = dict(zip(args[1::2], args[2::2]))
+        try:
+            if len(args) % 2 != 1 or set(opts) - {"--jobs", "--shard"}:
+                raise ValueError
+            jobs = int(opts.get("--jobs") or min(16, os.cpu_count() or 1))
+            i, n = (int(x) for x in opts.get("--shard", "1/1").split("/"))
+            if jobs < 1 or not 1 <= i <= n:
+                raise ValueError
+        except ValueError:
+            sys.exit(usage)
+        sys.exit(1 if compile_pass(jobs, (i, n)) else 0)
     if args not in ([], ["--plant-only"]):
-        sys.exit("usage: m6read_check_sab_anchors.py [--plant-only | --selftest [--serial]]")
+        sys.exit(usage)
     mech_fail = mech_pass() if not args else False
     p_fail = plant_pass()
     sys.exit(1 if (mech_fail or p_fail) else 0)

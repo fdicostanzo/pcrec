@@ -11,4 +11,4 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP="tests/core/product_check.c|\(\?<=ab\)c|1"
 SAB_COUNT=1
 SAB_BEFORE='            int g = gchk_of_dense(sc.pr, pt->tup + (size_t)r * (size_t)pt->ncons);'
-SAB_AFTER='            int g = 0; /* SABOTAGE S3839 */'
+SAB_AFTER='            int g = ((void)gchk_of_dense, 0); /* SABOTAGE S3839 */'
