@@ -1407,9 +1407,10 @@ done < <(sed -n 's/^pattern //p' "$ROOT_DIR/tests/base/literals.rxt" \
 # §5.6 — [K64] G2's VM ARM NEEDS A LINEAR ATTEMPT. On the VM route "one
 # attempt" is not enough: a backtracking program's one attempt can cost the
 # whole step budget, and there the pre-check is the no-match proof that bounds
-# the call. G2 may decline only where an EXACT-language hybrid DFA runs in
-# front (it is that proof itself) or the program is frameless (it cannot
-# backtrack). The rows are the same pattern shape through every arm, so each
+# the call. G2 may decline only where a hybrid DFA runs in front that itself
+# refuses a text without the needed bytes (K262: a scan that finds too much may
+# not) or the program is frameless (it cannot backtrack). The `dominated` rows
+# ask the same of the backward scan. The rows are the same pattern shape through every arm, so each
 # pair differs by exactly the fact the arm reads; the flags are the route.
 # The answer-level witness is tests/base/k64_precheck_forced_vm.rxt.
 while IFS='%' read -r pat flags want why; do
@@ -1426,6 +1427,13 @@ done <<'ROWS'
 ^([a-z]+)+@%%one-attempt%the same pattern on the auto route: an exact-language hybrid runs in front
 ^([a-z]+)+[0-9]{3}@%-fprefilter-collapse%emitted%a COUNT-COLLAPSED hybrid is a superset language, not a no-match proof — keeps the check
 ^([a-z]+)+[0-9]{3}@%%one-attempt%the same pattern with the exact language in front
+^(?=([a-z]+)+@)a(?=(@))%%emitted%K262: both lookaheads are erased from the hybrid in front, so it accepts a text without the run a@
+^(?>([a-z]+)+)@%%one-attempt%an erased atomic group: the scan finds too much and still needs the @
+^(?=([a-z]+)+#)a@%%one-attempt%an erased lookahead that says nothing of the needed run, which the scan consumes
+^([a-z]+)+@{3}$%%one-attempt%end-pinned and exact: nothing to prove
+([a-z]+)+@{3}$%%dominated%the backward scan of the exact language refuses a text without @@@
+([a-z]+)+@{3}$%-fprefilter-collapse%emitted%K262: the backward scan of the collapsed language takes one @ for three
+(?>([a-z]+)+)@$%%dominated%the backward scan with an atomic group erased still needs the @
 ^[a-z]+@%--engine=vm%one-attempt%frameless forced VM: the program never pushes a frame, so the attempt is linear
 ROWS
 # ... and each row really took the route its reason names, or the pair above
@@ -1449,6 +1457,16 @@ if emit "$WORKDIR/s56r.c" '^([a-z]+)+[0-9]{3}@' -fprefilter-collapse; then
         && ok "[5.6r] the -fprefilter-collapse row is a framed count-collapsed hybrid" \
         || bad "[5.6r] the -fprefilter-collapse row is no longer a framed count-collapsed hybrid — [5.6]'s superset row tests nothing"
 fi
+
+for w in '([a-z]+)+@{3}$|-fprefilter-collapse' '(?>([a-z]+)+)@$|'; do
+    # shellcheck disable=SC2086  # the flags are a word list
+    if emit "$WORKDIR/s56r.c" "${w%|*}" ${w##*|}; then
+        [ "$(stamp "$WORKDIR/s56r.c" DFA_SCAN)" = "rev-end" ] \
+          && [ "$(stamp "$WORKDIR/s56r.c" VM_PREFILTER)" = "hybrid" ] \
+            && ok "[5.6r] $w runs the backward scan in front of the VM" \
+            || bad "[5.6r] $w no longer runs the backward scan in front of the VM — [5.6]'s K262 row tests nothing"
+    fi
+done
 
 # =========================================================================
 # SECTION 5.7 — [chkgaps] 2026-09-25: G2's ANSWER, ON A FORCED-VM ROUTE

@@ -12,5 +12,7 @@ SAB_REACH_EXPECT='REACH-DOMINATED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 # RE-AIMED 2026-12-24 (lane needbyte, K249): the deference is the answer CLP_SELF of `req_proving_scan`. Intent unchanged.
-SAB_BEFORE='    if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;'
+SAB_BEFORE='    if (req_proving_scan(s->cx, &cs) == CLP_SELF && scan_proves_needed(s->cx)) return true;'
 SAB_AFTER='    req_proving_scan(s->cx, &cs);   /* SABOTAGE S775: the CLP_SELF deference dropped */'
+
+# RE-AIMED 2026-12-25 (lane k262, K262), intent re-verified: the anchor carries the new conjunct; the plant is unchanged.

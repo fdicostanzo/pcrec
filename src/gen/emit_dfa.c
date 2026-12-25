@@ -43,6 +43,7 @@
 #include "gen/clskit.h"
 #include "gen/memfn_sites.h"
 #include "gen/known.h"
+#include "facts/nfa_width.h"
 
 /* [EMIT-VERB rider, D112 item 2 / D76 / D94] THE ABI NUMBER IS ONE VALUE.
  * Two sites in this file spell it into the emitted artifact -- the
@@ -6426,7 +6427,8 @@ enum {
     CLP_NEXT = 0,   /* NEXT's candidate-start scan (`req_proving_scan` says of which calls) */
     CLP_OWN,        /* the walk's own search, for the byte `proves` names */
     CLP_SELF        /* the row asks for no pre-check, whatever its search looks
-                     * for. `empty` reads nothing. `rev-end` reads back from
+                     * for (in front of the VM only where the scan proves the
+                     * needed bytes, `scan_proves_needed`). `empty` reads nothing. `rev-end` reads back from
                      * the text's end until its machine dies, mostly a short
                      * tail, where a pre-check would read the whole text.
                      * `cover` tests a window of fixed width at each position
@@ -10115,6 +10117,39 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
     return dfa_cand_ppm_of(cx);
 }
 
+/* [K262] Does the DFA scan in front of the finisher refuse, by itself, every
+ * text the pre-check would refuse: one without some byte of the necessary
+ * set, or without the necessary run? THE FACT A READER NEEDS THAT DROPS THE
+ * PRE-CHECK BECAUSE A SCAN RUNS (`req_route_one_attempt`, `dominated`'s
+ * CLP_SELF rows). Without it a text the test refuses at once reaches a
+ * backtracking attempt, and an answer becomes a give-up (D158).
+ *
+ * It is not `pcrec_cand_lang_exact`, which asks whether the scan's span is
+ * the match's: a scan can find too much and still need the byte (an atomic
+ * group made transparent; a lookaround erased that says nothing of it).
+ * Nor is it read off which erasure was applied: the machine is asked
+ * (`pcrec_nfa_needs_run`), so a relaxation added to the lowering later is
+ * covered. A DFA finisher reads the text once, so it needs no proof. */
+static bool scan_proves_needed(Ctx *cx)
+{
+    const Job *j = cx->job;
+    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) return true;
+    if (!pcrec_artifact_has_dfa_scan(cx)) return false;
+    if (pcrec_cand_lang_exact(cx)) return true;
+    const ReqRun *run = pcrec_fact_req_whole_run(cx);
+    if (run->whole_len >= 2 && !pcrec_nfa_needs_run(cx, &j->nfa, run->pos, run->whole_len))
+        return false;
+    const ReqSet *set = pcrec_fact_req_set_stated(cx);
+    for (int b = 0; b < 256; b++) {
+        unsigned char one[32] = { 0 };
+        const unsigned char *pos[1] = { one };
+        if (!((set->bits[b >> 3] >> (b & 7)) & 1)) continue;
+        one[b >> 3] = (unsigned char)(1u << (b & 7));
+        if (!pcrec_nfa_needs_run(cx, &j->nfa, pos, 1)) return false;
+    }
+    return true;
+}
+
 /* Does the artifact's search route try exactly ONE start position?
  *
  * ONE QUESTION, TWO MACHINES, and that is not a parallel mechanism: the two
@@ -10147,17 +10182,17 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
  * false for a backtracking program: there the pre-check is also the NO-MATCH
  * PROOF that bounds the call, and without it `^([a-z]+)+@` on 30 `a`s spends
  * the whole step budget and gives up where PCRE2 answers NOMATCH. Two facts
- * the emitter already holds make the attempt linear: an EXACT-language hybrid
- * DFA in front (it is itself that proof — a count-collapsed superset is not),
- * or a frameless program, which cannot backtrack. Anything else keeps the
- * check. */
+ * the emitter already holds make the check redundant: a hybrid DFA in front
+ * that refuses such a text itself (`scan_proves_needed`: not every scan does,
+ * K262), or a frameless program, which cannot backtrack. Anything else keeps
+ * the check. */
 static bool req_route_one_attempt(Ctx *cx)
 {
     if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM) {
         CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                       .route = CAND_ROUTE_VM };
         return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound") &&
-               ((cx->job->fit.prefilter && !cx->job->fit.prefilter_collapsed) ||
+               (scan_proves_needed(cx) ||
                 cx->job->vm_frameless);
     }
     CandSel a = { .cx = cx, .d = &cx->job->dfa, .us = NULL, .forward = true, .st = -1,
@@ -10279,7 +10314,7 @@ static unsigned req_proving_scan(Ctx *cx, CandScan *cs)
 static bool req_dominated_applies(const CandSel *s)
 {
     CandScan cs;
-    if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;
+    if (req_proving_scan(s->cx, &cs) == CLP_SELF && scan_proves_needed(s->cx)) return true;
     /* [MEMFN] R17-b' B3b G1 IS THE KIT'S PRES ROW P2 (r17b_prime.md §1.4,
      * §4.5's table: "at B3b G1 IS the kit's row P2 and pcrec's reader
      * retires"): the proving search, read here as it was (the PF site's class
@@ -12357,12 +12392,12 @@ static const CandRow cand_rows[] = {
     { .c = { "one-attempt", 0, req_one_attempt_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "one-attempt", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 2, "one-attempt" } },
-      .desc = "G2: the route tries exactly one start position, and on the VM that one attempt is linear (an exact hybrid DFA in front, or a frameless program), so the check would scan the window the attempt reads anyway",
+      .desc = "G2: the route tries exactly one start position, and on the VM that one attempt is linear (a hybrid DFA in front that itself refuses a text without the needed bytes, or a frameless program), so the check would scan the window the attempt reads anyway",
       .u.admit = { REQ_ADMIT_ONE_ATTEMPT } },
     { .c = { "dominated", 0, req_dominated_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "dominated", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 3, "dominated" } },
-      .desc = "the body asks for no pre-check (rev-end, which reads back from the text's end; the cover window search, whose test is one window of fixed width; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search the body runs (the candidate-start scan, or the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
+      .desc = "the body asks for no pre-check and, in front of the VM, its scan itself refuses a text without the needed bytes (rev-end, which reads back from the text's end; the cover window search, whose test is one window of fixed width; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search the body runs (the candidate-start scan, or the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
       .u.admit = { REQ_ADMIT_DOMINATED } },
     { .c = { "lone-test", 0, req_lone_test_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "lone-test", .map = CM_PRESENCE,

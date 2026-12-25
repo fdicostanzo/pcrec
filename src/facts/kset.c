@@ -536,6 +536,54 @@ void pcrec_width_walk(Ctx *cx, const Nfa *nfa, long long *bmin, long long *bmax)
     pcrec_walk_trace("width", nfa->n, w.steps);
 }
 
+/* `pcrec_nfa_needs_run` (nfa_width.h). A forward walk to a fixpoint: `must[s]`
+ * has bit i where EVERY path into `s` so far ends in i + 1 bytes that lie in
+ * `pos[0..i]`. A step that completes the run is not followed (its paths hold
+ * it), two paths meeting keep the bits they share, so a state is visited at
+ * most `len` + 1 times; the run is shown where accept is never entered. */
+bool pcrec_nfa_needs_run(Ctx *cx, const Nfa *nfa, const unsigned char *const *pos,
+                         int len)
+{
+    if (nfa->n <= 0 || nfa->anch_start < 0 || nfa->lower.island || len < 1 || len > 32)
+        return false;
+    const size_t nz = (size_t)nfa->n;
+    uint32_t *must = pcrec_arena_alloc(&cx->arena, nz * sizeof *must);
+    uint8_t *mark = pcrec_arena_alloc(&cx->arena, nz);      /* 1 entered, 2 queued */
+    int *todo = pcrec_arena_alloc(&cx->arena, nz * sizeof *todo), ntodo = 0;
+    memset(mark, 0, nz);
+    must[nfa->anch_start] = 0;
+    mark[nfa->anch_start] = 3;
+    todo[ntodo++] = nfa->anch_start;
+    while (ntodo) {
+        const int s = todo[--ntodo];
+        const NState *st = &nfa->st[s];
+        uint32_t m = must[s];
+        int to[2], k = width_succ(st, to);
+        mark[s] = 1;
+        if (st->k == N_ACCEPT) return false;
+        if (width_eats(st)) {
+            uint32_t fit = 0;
+            for (int i = 0; i < len; i++) {
+                int j = 0;
+                while (j < 32 && !(st->cls[j] & ~pos[i][j])) j++;
+                if (j == 32) fit |= 1u << i;
+            }
+            m = (m << 1 | 1u) & fit;
+            if (m >> (len - 1) & 1u) continue;
+        }
+        for (int i = 0; i < k; i++) {
+            const int t = to[i];
+            if (t < 0) continue;
+            const uint32_t both = mark[t] ? must[t] & m : m;
+            if (mark[t] && both == must[t]) continue;
+            must[t] = both;
+            if (!(mark[t] & 2)) todo[ntodo++] = t;
+            mark[t] = 3;
+        }
+    }
+    return true;
+}
+
 /* ---- [START-LANDING] THE ONE-CHARACTER FACT, Λ ----------------------------
  *
  * Fact `land_char` (E3, docs/design/start_landing.md §2.4): from the

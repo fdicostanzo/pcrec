@@ -10,6 +10,7 @@ the Linux dev box (docs/testing.md "The boxes").
 
 SPEC defines HEAD (the file's leading comment) and BLOCKS, a list of
 dict(c=comment, p=pattern, f=features, fl=flags, e=encoding, eng=engine,
+bg=steps for `budget steps=`,
 po=1 for `# pcre2-only`, s=[subjects] or 'perr', mg=[subjects]). A subject is
 a str/bytes, or (startpos, subject). An `mg` subject's count is libpcre2's
 global iteration, asked of the probe one search at a time from each match's
@@ -88,6 +89,8 @@ def main():
             out.append('flags ' + fl)
         if b.get('eng'):
             out.append('engine ' + b['eng'])
+        if b.get('bg'):
+            out.append('budget steps=%d' % b['bg'])
         subs = b['s']
         args = []
         sl = []

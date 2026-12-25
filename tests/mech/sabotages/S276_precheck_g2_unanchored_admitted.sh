@@ -46,7 +46,7 @@ SAB_BEFORE='static bool req_route_one_attempt(Ctx *cx)
         CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                       .route = CAND_ROUTE_VM };
         return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound") &&
-               ((cx->job->fit.prefilter && !cx->job->fit.prefilter_collapsed) ||
+               (scan_proves_needed(cx) ||
                 cx->job->vm_frameless);
     }
     CandSel a = { .cx = cx, .d = &cx->job->dfa, .us = NULL, .forward = true, .st = -1,
@@ -71,3 +71,5 @@ SAB_AFTER='static bool req_route_one_attempt(Ctx *cx)
 # RE-AIMED 2026-09-29 BY [UCP] U2 (lane ucpu2), intent re-verified: signature only: `dfa_interior_dead(&cx->job->dfa, ...)`; the plant still admits every VM route.
 
 # RE-AIMED 2026-10-08 BY [START-TABLE] C5b (lane stc5b), intent re-verified: the VM arm's anchor conjunct is BOUND(CR_VM) read through the walk; the plant still admits every VM route, the DFA arm unchanged.
+
+# RE-AIMED 2026-12-25 (lane k262, K262), intent re-verified: the exactness conjunct is `scan_proves_needed`; the plant is unchanged.

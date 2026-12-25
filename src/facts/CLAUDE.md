@@ -27,7 +27,7 @@ ONE organized record of what a pattern HAS (kind mask, nullability, necessary by
 - walk_arms.def — the req walk's RESTORED ARMS (span_arms §3.7, test-only): one row per arm (name, the walk facts it can change; `empty` E1, `zero` E2, `rep` R1, `tie` R1's tie rule, `look` L1); read into `ReqWalkParams.restored` at the one walk entry (`pf_derive_req_walk`) from `--harness=restore=` (build/pcrec-harness only), listed as `harness:<arm>` (facts_listing.md §4.1.3¶4a), inherited by derived facts through `pf_ask`.
 - facts.h — consumer header: value types (`ReqRun`, `ReqSet`, `PCREC_SANCH_*`, `PfBound` the offset bound with its state: K, span_arms RM-2, made by `pcrec_bound_of`), `PatFacts` (`Job.pf`), seals, accessors, renderers; no derivation; included by `core/internal.h`.
 - facts.c — the record: `req_whole_run`'s choice between the walk's two candidates (`run_choice_rows`; it, and so `req_byte`, `req_landmark_maxoff`, `run_pin`, `landmark_ctx`, may be asked only once the engine is chosen and any forward machine is built: refused earlier), accessors, memo/deny/epoch, seals, `used` bit, renderers, force loop (one FAIL frame per forced ask, `pf_force_one`); the trace build's hull check on the cover's stretch.
-- nfa_width.h — the NFA-grain byte width walk's public declaration (`pcrec_width_walk`).
+- nfa_width.h — the NFA-grain surface: `pcrec_width_walk`, `pcrec_nfa_needs_run` (K262).
 - facts_derive.h — facts-private derivation declarations (`RbSet`, `RbRun`, `rb_has`).
 - kinds.c — E1 kind mask `pcrec_pattern_kinds` (`PF_KIND_*` bits; `pcrec_has_call` has no bit, D77).
 - groups.c — [ENG-TDFA] U3 fact `group_offsets` (dead/fixed/tracked per group; walks `pcrec_live_arm`'s arms; E2-checked; derives `live_capture`; dark until U4; S4546-S4551).

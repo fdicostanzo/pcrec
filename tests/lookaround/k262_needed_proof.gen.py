@@ -1,0 +1,39 @@
+HEAD='''# tests/lookaround/k262_needed_proof.rxt -- K262 (lane k262, 2026-12-25): the
+# needed-byte test is dropped behind a DFA scan only where that scan itself
+# refuses a text without the needed bytes. The scan in front of the VM erases a
+# lookaround, so it can accept such a text; the attempts then backtrack through
+# the step budget, and the search gave up where the answer is no match.
+#
+# Every block carries `budget steps=10000`, so a dropped test is a give-up here
+# in microseconds; the texts are short enough for libpcre2's default limits.
+# A pattern whose needed byte the text HOLDS (`^(?=([a-z]+)+@)a`: the needed
+# byte is `a`) still gives up and is not here.
+#
+# Generated: python3 tests/lib/p2gen.py tests/lookaround/k262_needed_proof.gen.py
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe).
+'''
+F = 'all'
+A = 'a' * 18
+def every(s): return [(i, s) for i in range(len(s) + 1)]
+def b(c, p, s): return dict(c=c, p=p, f=F, bg=10000, po=1, s=s)
+STARTS = every(A) + ['a@', 'xa@', (1, 'xa@'), (1, 'aa@'), 'a@' + A, '']
+BLOCKS = [
+ b('THE WITNESS: the needed run `a@` reaches into the second lookahead; both\nlookaheads are erased from the scan. Every start.',
+   '^(?=([a-z]+)+@)a(?=(@))', STARTS),
+ b('`\\A`, and `\\G`, whose one start is the caller\'s: the test must not move it.',
+   '\\A(?=([a-z]+)+@)a(?=(@))', STARTS),
+ b('', '\\G(?=([a-z]+)+@)a(?=(@))', STARTS),
+ b('A negative lookahead erased.', '^(?!([a-z]+)+#)a(?=(@))', STARTS),
+ b('CONTROL, no anchor: the test was always there.', '(?=([a-z]+)+@)a(?=(@))', STARTS),
+ b('The needed run is held by ONE branch of the scan only (both orders): the proof\nkeeps what the two paths share.',
+   '^(?=([ab]+)+#)[ab]*(?:a|[ab](?<=(a)))@', every('a' * 17 + 'b@') + ['aaa@', 'aa@#']),
+ b('', '^(?=([ab]+)+#)[ab]*(?:[ab](?<=(a))|a)@', every('a' * 17 + 'b@') + ['aaa@', 'aa@#']),
+ b('THE BACKWARD SCAN (`$`): it asks for no test of its own, and reads `@` where\nthe needed run is `@` and a newline.',
+   '(?:a+)+(?=([ab]*a)+b)(@)$(?=(\\n))', every(A + '@') + ['aa@\n']),
+ b('', '([a-z]+)+@$(?=(\\n))', every(A + '@') + [A + '@\n', (3, A + '@\n')]),
+ b('CONTROL: an atomic group is erased too, and the scan still needs the `@`.',
+   '^(?>([a-z]+)+)@', every(A) + ['ab@', A + '@']),
+ b('CONTROL: an erased lookahead that says nothing of the needed run.',
+   '^(?=([a-z]+)+@)a@', every(A) + ['a@', 'ab@']),
+]
