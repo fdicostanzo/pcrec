@@ -809,7 +809,7 @@ static bool revend_build_one(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,
  * the end mark's tails lowered to `T` and each thread's mark distance as
  * state (a tails record, `pcrec_nfa_mark_distances`), all OPTIONAL
  * (§R.5), into the Job's `x*` set; then the tie fact off the tagged reverse
- * machine (§R.1.2: some state and context atom with two or more distances)
+ * machine (§R.1.2: some view its walk can read holds two or more distances)
  * and, where it holds, `mark_prio` off the unpruned anchored machine
  * (§R.1.4). Writes `revend_built`/`revend_fit`/`revend_tie` and `mark_prio`.
  * The subset budget is restored afterwards: optional builds are charged to
@@ -842,12 +842,7 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
         !revend_build_one(cx, &pcrec_bs_revend_match_here, &job->xnfa, &job->xadfa,
                           job->xnfa.anch_start, true, job->nfa.erased)) goto out;
     job->revend_fit = true;
-    job->revend_tie = false;
-    for (int s = 0; s < job->xrdfa.n && !job->revend_tie; s++)
-        for (int u = 0; u < job->xrdfa.natoms; u++) {
-            unsigned a = job->xrdfa.st[s].up[u].accept;
-            if (a & (a - 1)) { job->revend_tie = true; break; }
-        }
+    job->revend_tie = job->xrdfa.facts.ties;
     if (job->revend_tie) {
         /* `mark_prio`: the probe's build is unpruned and never minimized, so
          * every pre-set's END closure is seen; an overflow answers
@@ -858,9 +853,10 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
                         (int)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_TABLE_ENTRIES)),
                         job->xnfa.anch_start, true);
         unsigned seen = job->xprio.prio_seen;
-        /* The tie fact says two distances accept at some start: a complete
-         * probe that saw no END closure holding two is two constructions
-         * disagreeing about one language, never a fact to act on. */
+        /* The tie fact says two distances accept at some start of some text
+         * (a RUN fact, K261): a complete probe that saw no END closure
+         * holding two is two constructions disagreeing about one language,
+         * never a fact to act on. */
         if (!job->xprio.overflowed && seen == 0)
             pcrec_ctx_fail(cx, 0, "internal error: mark_prio found no tie on a "
                            "machine the tie fact says ties (endmark.md R.1.4)");
