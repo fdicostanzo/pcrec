@@ -4889,3 +4889,6 @@ never edited afterwards.
 - `capu4b2_report.md` — [ENG-TDFA] U4b, the r361 repairs (2026-12-25, lane capu4b2): two compare rows, spec sentences.
 - `landu4b_report.md` — landing of U4b into main (2026-12-25, lane landu4b, sonnet): merge 21d1fe2ac, mech shard table regenerated.
 - `blockstate_report.md` — the 15 main-built category-1 predicate blocks: 3 built, 9 in part, 3 not; next is tag edges (2026-12-25, lane blockstate, sonnet; facts only).
+- `plantcheck_report.md` — every mech plant still compiles (2026-12-24, lane plantcheck, sonnet): `m6read_check_sab_anchors.py --compile`, `[SABCOMPILE]` in test-codegen, S4793 repaired.
+- `cutsuite_report.md` — K259: a mech arm whose runner ends non-zero with 0 failures is unmeasured; seven plants keep their symbol used (2026-12-24, lane cutsuite, sonnet).
+- `mechtrust_report.md` — review r362 repaired on the joined K259 and compile-pass branches: one `LOADERS` table, two mech arms (2026-12-24, lane mechtrust, sonnet).
