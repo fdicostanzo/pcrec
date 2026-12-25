@@ -1,0 +1,60 @@
+file:line	what it decides	tie|not	why
+gen/emit_dfa.c:17233	req_walk_set drops the landmark byte from the needed set when the LOCATE row is landmark-walk (.proves==lmwalk_proves)	tie	pre-check content depends on locate method, by fn pointer
+gen/emit_dfa.c:1746	req_gates_kept: kept pre-check gates only where the forward scan re-enters	tie	reads NEXT row scan kind
+gen/emit_dfa.c:10931	req_scan_reentered: does the NEXT row re-enter the handoff (PF_SCAN_LANDMARK)	tie	selected NEXT row; feeds 1234,1746,9434,16187,10959
+gen/emit_dfa.c:10940	req_reentered: VM loop re-entry from FIRST row .reenter	tie	reads finisher and FIRST row
+gen/emit_dfa.c:10720	req_handoff_k: whole-run K or window K	tie	reads FIRST row use.whole
+core/compile.c:138	early size stop predicts req_handoff_vm (stored copy, with 9356, 1237)	tie	predicts FIRST/NEXT text; checked by refusal at 4447
+gen/emit_dfa.c:10542	handoff refused where LOCATE row is nomatch or body has no DFA scan	tie	conjunct not on lines 14-18
+gen/emit_dfa.c:10548	handoff VM clause	not	line 18
+gen/emit_dfa.c:12820	window_reseed_admitted: kit ask admits RESEED only if some NEXT OFS row is not declined	tie	reads the NEXT table rows before selection
+gen/emit_dfa.c:13333	K admission start set priced and stated to kit only for DFA route with DFA finisher and a NEXT	tie	kit fact keyed on finisher/route; not on lines 49-51
+gen/emit_dfa.c:16345	revend form table applies only where LOCATE emit==emit_rev_end (drives compile.c:4289 lowering)	tie	machine lowering follows locate method, by fn pointer
+gen/emit_dfa.c:18664	req_run_at: @ position from the cover site when LOCATE emit==emit_cover, else from NEXT row run_term	tie	two method identities
+gen/emit_dfa.c:17098	rev-end reverse form compiles views at compile time unless the tie row relocates	tie	reverse form depends on FINISH row act
+gen/emit_dfa.c:16410	dfa_search_calls_match: entry chain calls _match on a tie verified by verify-at	tie	reads finisher and FINISH row
+gen/emit_dfa.c:16429	VM search hand is SPAN with a DFA body else LOWER	tie	which machine exists
+gen/emit_dfa.c:16461	cand_project: superset body turns SPAN/ENDSET into LOWER for the VM	tie	finisher + exactness; datum is exact
+gen/emit_dfa.c:14315	LOCATE front cells run only when finisher is not VM	tie	path derivation; which entry slots exist
+gen/emit_dfa.c:14399	RETRY asked only on VM finisher with a body (also emit_vm.c:12410)	tie	retry exists only behind a prefilter
+gen/emit_dfa.c:14392	VM path FINISH hands (cand_vm_search_hand, projected ENDSET)	not	path bookkeeping of 16429/16461
+gen/emit_dfa.c:2223	group fill none for VM finisher or <=1 capture	tie	who fills groups decided by finisher
+gen/emit_dfa.c:2350	find body may not be split on the DFA attempt route (computed goto)	tie	emission shape keyed on route; exception-class
+gen/emit_dfa.c:15169	refusal: a primed machine on a VM finisher	tie	refusal forbidding a pair
+gen/emit_dfa.c:15224	refusal: kit reply wants RE-SEED but NEXT row does not re-seed	tie	refusal forbidding a pair
+gen/emit_dfa.c:16448	refusal: VM entry FINISH rows must be verify-at iff window armed with DFA scan, and nomatch	tie	refusal forbidding pairs
+gen/emit_dfa.c:16603	refusals: rev-end NOMATCH/SPAN must be nomatch/report (16603,16629,17158,17182,18309)	tie	expected-method refusals
+gen/emit_dfa.c:16683	refusals: cover SPAN/NOMATCH must be report/nomatch; no pre-check admitted	tie	forbids pairs
+gen/emit_dfa.c:16686	refusal: pre-check admitted ahead of cover (same at 17104 for rev-end)	tie	forbids LOCATE x PRESENCE
+gen/emit_dfa.c:17079	refusal: rev-end RECOVER must be reverse-pass; relocate must not be start-pinned (17082)	tie	forbids LOCATE x RECOVER; safety (X3)
+gen/emit_dfa.c:17286	refusals: landmark walk seed AT=verify-at, LOWER=search-from, NOMATCH=nomatch	tie	forbids LOCATE x FINISH
+gen/emit_dfa.c:15887	refusal: handoff with start-pinned RECOVER or a \\G start family (16189, 16988)	tie	forbids FIRST x RECOVER; safety
+gen/emit_dfa.c:16963	refusal: a pre-check hands its hit to a presence-only body (walk)	tie	forbids FIRST handoff x landmark walk
+gen/emit_dfa.c:9842	refusals: VM hat row must be set scan, artifact must have no DFA scan	tie	forbids VM NEXT x DFA body
+gen/emit_dfa.c:1909	refusal: kit lead byte must equal req_byte where the LOCATE row takes FIRST	tie	invariant conditional on locate front
+gen/emit_dfa.c:19476	one-attempt bound declines the compile off the DFA attempt route (also emit_vm.c:15404)	tie	compound part forbids VM and unanchored routes
+core/compile.c:3989	refusal: '&' program without the DFA engine	tie	forbids construct x VM; also selection row forces_span
+core/compile.c:1446	drop-collapse rung: only VM with prefilter, not yet collapsed	tie	ladder rung reads engine and prefilter
+core/compile.c:1504	drop-end-mark rung: only where the tagged form was built	tie	reads selected reverse form
+core/compile.c:1513	drop-landmark-walk rung: only where the walk is the body	tie	reads LOCATE selection
+core/compile.c:1547	drop-anchored rung: only where anchored machine built and drop shrinks the path	tie	reads FINISH needs
+core/compile.c:1623	drop-handoff rung: only where a VM handoff was written	tie	reads FIRST/NEXT stored copy
+core/compile.c:1640	drop-prefilter rung: only VM with prefilter	tie	ladder reads engine
+core/compile.c:1717	decline-dfa-size rung: only where DFA was the engine	tie	ladder reads engine
+core/compile.c:1731	decline-product never for a part forced to DFA	tie	ladder reads requested engine
+core/compile.c:2604	size term (unroll K search) only for VM artifacts (also 2615, 2672, 3561)	tie	size ladder keyed on finisher
+core/compile.c:4172	collapsed prefilter wanted only off the DFA engine	tie	lowering reads finisher
+opt/select_engine.c:864	possessify runs only when the VM was chosen (883 revdet the same)	tie	an optimisation pass gated on the engine
+opt/select_engine.c:1398	refusal: -fprefilter needs the VM engine	tie	forbids request x DFA
+facts/facts.c:375	run-fact choice: no re-entry under --engine=vm without -fprefilter	tie	a fact predicts whether a method will exist
+gen/known.c:334	cover refuses erased or character-stepped (island) NFA	tie	second half names the island lowering; C4 line 32 omits it
+core/compile.c:4597	--emit-ir refused on non-VM artifacts	not	listing exists only for VM; translation
+gen/emit_vm.c:15444	entry shape: prefilter retry from RETRY row action	not	linkage/emission
+gen/emit_dfa.c:19502	match_own / search_match entry shape from FINISH row	not	linkage emission (decision at 16410)
+gen/emit_dfa.c:5687	which DFA tables are emitted (also 5712)	not	emission from path members
+gen/emit_dfa.c:3938	rx_info scan/match_form/search_form fields	not	stamps
+gen/emit_dfa.c:10060	dfa_cand_scan reads the ATTEMPT skip differently	not	translation of the NEXT row; feeds lines 10, 30
+gen/emit_dfa.c:11045	scan state written for re-seeding NEXT row (also 11039)	not	emission
+gen/emit_dfa.c:12088	min width: VM root_minw or width fact by route	not	two derivations of one value
+gen/entries.c:101	entry linkage rows keyed vm/hybrid/compound	not	emission
+gen/lmwalk.c:350	memo keys include fit.chosen (known.c:595)	not	cache key

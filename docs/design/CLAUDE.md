@@ -65,6 +65,8 @@ Option sets, selection, cost
 - `search_reread.md` — STUDY (2026-12-23): searches that read the same text again (K195, K199, K201, K202): reach, cures, the scan memory; evidence `docs/dev/lanes/reread_evidence/`.
 - `caret_scan_arch.md` — [ENG-ABS-CARET] (D228) architecture note: `^` on some branches takes the ordinary scan (ACCEPTED 2026-12-23, rev 3); evidence `docs/dev/lanes/caretarch_evidence/`, `caretarch2_evidence/`, `caretarch3_evidence/`.
 - `caret_scan_design.md` — its design (DRAFT rev 2): the backward pass's nearer floor first (U-F, also U4d-i of `dfa_engine/fixcap_design.md`), then the table, the row, the second run, the switch; evidence `docs/dev/lanes/caretdesign2_evidence/`, `caretdesign_evidence/`.
+- `choice_ties_arch.md` — [CHOICE-TIES] (D234 add. 1) architecture note: a choice depends on the data it needs, not on the method that made it (DRAFT); evidence `docs/dev/lanes/tiearch_evidence/`.
+- `choice_join_plan.md` — [CHOICE-TIES] (D234 add. 2) plan: the join on data in four phases, the choice algorithm measured (DRAFT, rev 2); evidence `docs/dev/lanes/joinplan_evidence/`.
 - `regime_tables.md` — search-form selection by regime (draft rev 0).
 - `prior_cost_unify.md` — [PRIOR-COST-UNIFY] one priced scan decision; `prior_cost_unify/` — instruments.
 - `measure_sets.md` — [MEASURE-SET] measurement-set format/store/loading (rev 3); store lives in `measure_store/`.

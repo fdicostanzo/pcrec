@@ -68,6 +68,10 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-21): batch B1 complete: kit_notes + literal_scan moved too (8688d7872, decisions census --check in test-doc-lint); code-dir map code_map_2026-12-11.md
   next: batches B2-B4 per the map; a code-tree mode for scripts/design_move (design round first) before any code move (the kit's memfn/ moves wait on it); predicates/ is the pred session's (M-15)
   refs: docs/dev/design_dirs/; [pred-in] M-15
+- [CHOICE-TIES] STATE:started — which choices of a search depend on another choice, and which of those ties are needed
+  filed: 2026-12-25 main (session 164)
+  status (2026-12-25): the list is DONE (88 ties: 47 needed, 9 with a speed reason, 32 with none found); the owner wants an ARCHITECTURAL fix (D234 addendum 1): an architecture note next, no build go
+  refs: docs/dev/lanes/choiceties_owner.md, choiceties_report.md, choiceties_evidence/ties.tsv; decisions D234, D233, D208 addenda 9 and 10; [ROWCONJ]; [START-TABLE]; docs/dev/guide/architecture.md part 3 rows 1, 2 and 30
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-14): U3 step 4 (lookaround default flip) LANDED at merge 0ee804f35 (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
@@ -381,6 +385,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   Negative lookarounds give exclusions only and stay walls. The SAME holds for the span check (Frank, 2026-11-05: "Which is also true of the span check"): the span facts handed to the kit (D172: per-position sets, negative start offsets allowed) include the lookaround's fixed positions, so a found candidate is verified against them too, not only searched by the run.
   Frank, 2026-11-06 ("record it somewhere"): the forward-vs-lookbehind-first question is answered HERE, not by a separate ordering decision. A positive lookaround's fixed part, with its offset (a set, D187/D172), joins the one find-the-span choice set, and pricing picks the window (e.g. `(?<=\x00\x01)[a-z]+` locates on the lookbehind's bytes). Negative lookarounds only veto at FINISH. The in-FINISH check order is left to the reverse-DFA work (A-REV). Cheap trigger: a compile-only census of corpus/bench patterns whose rarest bytes sit inside a positive lookaround; likely after A-REV (same facts).
   NOTE (2026-11-18): architecture note docs/design/req_lookaround_arch.md ACCEPTED (review r50); Frank ruled context-producer-home (ONE span, one producer); remodel-go is the manager's call; both in docs/design/plan_row_bodies/REQ-LOOKAROUND.md
+  - [REQ-LOOKAHEAD-BYTE] STATE:not-started — a byte that a positive lookahead needs joins the needed set
+    filed: 2026-12-25 main (lane k262's question)
+    status (2026-12-25): not started, no go
+    trigger: the next edit of src/facts/req.c for its own reason, or the owner's word
+    witness: `(?=([a-z]+)+@)a` on 30 `a`s gives up (-2), with and without `^`; the needed `@` is never tested. A change of the FACT (src/facts/req.c), not of a reader; the byte may stand past the match's end, so every reader that places it inside the match is checked first
   - [L3-CONS-REENTRY] STATE:not-started — the forward scan re-enters on a BACK run's consumed extent (K' >= 0)
     filed: 2026-11-20 manager (review 2026-11-20-r65-l3feat A step 2, HOUSE-6 unlock 1; lane l3r65 wrote the row)
     status (2026-11-20): filed; nothing designed. L3's pick rule keeps BASE's run where a re-entry exists; this would let BACK keep it too
@@ -533,7 +542,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [ENG-TDFA] STATE:started — tagged DFA: carry match-position tags in DFA states
   filed: 2026-10-09 Frank
   status (2026-12-16): U3 LANDED 9d3f6fb0b (the group_offsets fact, dark, no emitted byte moved; r240 READY WITH LISTED FIXES, fixes by lane tdfau3fix; u3tri's wide-class arm fix; make test on the merge green, job 100-main-u3land-test)
-  next: U1-U3, U4a-U4c LANDED. NEXT U4d, after one small critic round on fixcap_design.md §4.1, §4.2, §4.5, §4.7. BUILD GO 2026-12-24 (D208 add. 7); [CHECKERS] to U7 has priority (D212 add. 1)
+  next: U1-U3, U4a-U4c LANDED. NEXT U4d, after one small critic round on fixcap_design.md §4.1, §4.2, §4.5, §4.7. BUILD GO 2026-12-24 (D208 add. 7); [CHECKERS] to U7 has priority (D212 add. 1); U4d-iii's gate asserts that nothing after the reverse floor's line reads the caller's own start (r371 F4)
   U4 CARRIES (review r233, 2026-12-14; trigger: U4 design/build go): (F2) the census gate that enforces "every DFA success site writes group 0 through the one success writer": a one-line check that the `[0][0] = (ptrdiff_t)` spelling occurs in the src/gen/ DFA emitters only inside `emit_group0`, red on S1135's hand-write shape; U4 adds the per-group capture write, the point where a bypass first becomes an answer bug. (F10) the tag-table fill names emit_compound.c's part-group UNSET fill (a fifth fill spelling outside the writer): fold it into the writer, or state why not.
   U4 CARRIES (lane tdfau3 R-1/R-2 and review r240, 2026-12-15; trigger: U4 design/build go): U4 owns the composition listing gap (lane tdfau3 R-2, 2026-12-15): --emit-facts cannot list a .rxt composition, so the delivered/zerocall LISTING witnesses wait for a listing surface U4 adds (a NEW surface, CLI + facts_listing.md hunk, not in U4's M-L sizing: fixcap_design.md section 12); until then U3's sabotage rows (9) S4552, (10)'s pruning-walk clause S4553 and the `pcrec_live_arm` DELIVERS arm S4554 are caught by [facts-groups] (c)'s ROUTES (review r240 F3), and (10)'s `deliver_from` clause, which moves no route, is U4's with that surface. U4 adds the `no-group-offsets` lever row (lane tdfau3 R-1: a lever with no reader is a dead row; U4's row 1 is its first reader).
   PLAN (review r240, 2026-12-15): (F10; trigger: the `callout` reason narrowed, or conditions implemented) src/facts/groups.c hand-spells two kind-row columns: `go_width` gives every A_CALLOUT width 0 while `pcrec_ast_row` gives a `consume` callout TEXT ANY, and `go_note`'s A_BREF arm reads `u.bref.refs`, not the row's `.reads`; masked today (any callout makes every group `tracked(callout)`), a wrong FIXED offset once a trigger lands; fix: the leaf arms read `pcrec_ast_row(a)`. (F11; folded into the r228 S10 register row, its trigger unchanged, or a third encoding) `go_cp_bytes` tests `e->id != PCREC_ENC_UTF8`, an encoding conditional inside a fact derivation (src/CLAUDE.md), loud for a third encoding; fix: one per-node width primitive with a UNIT column.
@@ -664,6 +673,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-10): ruled, not scheduled; `--no-captures` already strips every group no backreference or call names (br_strip_caps); this makes it per group and adds the label spelling (a PCRE2 compile error today, so an extension)
   next: when the predicate front end needs labels or a measured caller does (D77): design the per-group input (syntax + whether an option joins [IFACE-PUSH]), then build
   refs: D208; [BACKREF-FINITE]; [BREF-SPAN]; [IFACE-PUSH]; docs/dev/pred/building_blocks.md (label-tags-runtime, pcre-literal-parse)
+- [CHAR-DFA] STATE:not-started — DESIGN: a DFA that steps by kind of character, each state as code
+  filed: 2026-12-25 Frank: "character-step-design: yes." (D235)
+  status (2026-12-25): DESIGN GO, queued; no build go
+  next: an architecture note, once the shared predicate blocks and [CHOICE-TIES]'s plan are through; the step table and the skip loop (4 cells at 3 times) first
+  refs: decisions D235, D227; docs/dev/lanes/charspan_report.md; [LOCATE-CHARSTEP-ROW]; [CHOICE-TIES]
 - [BREF-OPT] STATE:not-started — RESEARCH: faster backreferences (a DFA for the part in front, a pure DFA for small groups)
   filed: 2026-12-24 Frank: "don't start it next. i'd rather work on shared block items. but create a backreference optimization research item. another piece could be converting backreferences to smaller captures into pure dfa"
   status (2026-12-24): not started, no go; behind the shared predicate blocks. Umbrella; members keep their own rows
@@ -828,6 +842,22 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: selected by measurement when an [OPTLOOP] cycle opens (D119/D137); no row-specific trigger recorded
   refs: docs/dev/optloop/cycle2_close.md; docs/dev/plan.md
   RE-RENDER `cycle1_caps_view.md`'s CAPS table under the bench's frozen I-99/I-100 classification, at the CURRENT pin. `[OPTLOOP.2.analysis]`'s own text has carried this as OWED since 2026-09-23 ("re-rendered by cycle 2's re-rank at the batch-2 pin, both views under the frozen table") and it was never done — `nocapsview` rendered the NOCAPS half only; `capsview`'s CAPS half still scores `rust` as a caps competitor, which I-100 ruling 2 overturned (`rust` is a NOCAPS config by its own declared per-call `captures_at` cost). A rendering task over data `build_nocaps_view.py`'s sibling script already has the shape for (`capsview_data.json`'s own reproduction pieces), not a measurement. `grep -n "capsview\|CAPSVIEW" docs/dev/plan.md` finds no other row.
+- [REV-FLOOR-REENTRY] STATE:not-started — the backward pass's floor follows a later jump, not only the first
+  filed: 2026-12-25 main (review r371 F1)
+  status (2026-12-25): FILED, not started; no go
+  trigger: a count of the movers (186 byte, 234 utf8) that qualify, or a bench text with a false hit
+  refs: docs/dev/reviews/2026-12-25-r371-backfloor-code.md; docs/spec/tuning.md 2.62; [HOT-REGISTERS]
+  WITNESS: `(?i)error: .+` on 256 KiB, one match at the end: 25 k instructions, but 4.12 M with `error: ` and a newline in front. SAFE ONLY where no earlier match can be in flight in the start state (S5457's witness shows the unsafe case)
+- [HOT-REGISTERS] STATE:not-started — study how emitted C spends registers: inner-loop values first
+  filed: 2026-12-25 main (session 164), the owner's idea
+  status (2026-12-25): FILED, not started; no study or build go
+  trigger: the owner's word, or the next loss traced to a reload or spill inside an inner loop
+  refs: decisions D233, D208 addendum 10; docs/design/caret_scan_design.md (lane/caretdesign2, unit U-F); [CHOICE-TIES]
+  THE OWNER'S WORDS (2026-12-25): "can we study our register strategy. I understand register spill. But looking at register lifetime, if we prioritize inner look registers over outer loop, or less frequently accessed, we might mitigate. Can be filed as item"
+  WITNESS: `frank|fred` with the backward-search floor costs 16% more instructions on its worst text: gcc 15 gives the floor a register and reloads one table address at every step of the inner loop (review r368 part A, A3). Three spellings (floor set after the scan; before it; held in memory) had worst cases 1.16, 1.16, 1.20, on DIFFERENT patterns: moving one value to memory by hand is not a cure by itself.
+  EVIDENCE (lane backfloor, 2026-12-25, from the assembly): 33 of the 166 byte artifacts and 5 of the 224 utf8 ones that move with the floor reload a table address in the inner loop TODAY (35 and 10 with it). The owner's idea holds on the losers: the floor kept in memory over the loop brings 14 of 15 losing rows to 1.000; the 15th is 1.000 with `-fno-pie` (the address then needs no register). Against r368, where the same move put a loss on other patterns: so per loop, not as a blanket rule.
+  WHAT WE CONTROL (main's reading, to be tested): gcc allocates and ignores the `register` keyword when optimizing, so the levers are the values LIVE ACROSS the inner loop: scope and lifetime of outer values, cold paths moved out of line, tables sharing one base address, branch-weight hints.
+  STUDY SHAPE: census first: over corpus and bench patterns, the inner loops whose machine code loads from the stack or reloads an address each step, with gcc and clang; then one lever at a time on the worst, in instructions and cycles. Stop if few patterns have such a loop.
 - [CAPTURES-DFA-MB] STATE:not-started — finish the M-B match-regime measurement of VM capture share at larger subjects
   filed: 2026-09-28 lane admin88
   status (2026-09-28): not started; FILED 2026-09-28, admin88, on `[OPTLOOP.2.analysis]`'s own residual #5, `docs/dev/optloop/cycle2_close.md` §2 item 5 — proposed, not ruled
@@ -968,7 +998,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [ENG-CUT] STATE:not-started — the full cut construction: replace A_ATOMIC with a cut-free sub-automaton
   filed: 2026-08-22 (first appearance in plan.md, git; author unrecorded)
   status (2026-08-22): not started
-  next: selected by measurement when an [OPTLOOP] cycle opens (D119/D137); no row-specific trigger recorded
+  next: selected by measurement when an [OPTLOOP] cycle opens (D119/D137); no row-specific trigger recorded; FIRST PIECE (r376 F4): a cut over a body with one way to match IS that body (`(?>abc)d`, `(?>)` select the VM today), in `pcrec_discharge_atomic`; trigger: a count in the corpora
   refs: src/ir/dfa.c; docs/dev/optloop/cycle1_analysis.md; decisions D4 D50 D67 D77 D137
   THE FULL CUT CONSTRUCTION (chartered by the [M6.4.1] design, atomic_groups_design.md §5.5, 2026-08-22; plan row added at the design's merge per R31 D4): replace `A_ATOMIC(X)` with an equivalent cut-free sub-automaton — run X's own priority-first-accept determinisation to fix, per entry state, the single endpoint the cut commits to, and splice that deterministic prefix into the enclosing machine (the primitive is src/ir/dfa.c's priority prune). Plugs into engine_m4.md §5.2's `discharge` socket and therefore BUILDS that socket's plumbing FROM SCRATCH: [TOUR-5] (2026-09-20) DELETED the scaffolding under D77, because since [M4.6] shipped the socket (2026-08) nothing registered a hook and the rewrite arm could not have served one anyway — it set a local `rewrote` flag without ever publishing a new root, which is the live defect in unused code this row used to cite.
   So this row now owns the analysis fixpoint, its round bound and the root-publishing path as well as the hook body; engine_m4.md §5.2 keeps the design record. D67's contract still applies: output born ANY_ENGINE, copied nodes keep stamps. SIZE ESTIMATE (analytic, unmeasured on real patterns): worst-case exponential, `|D(X)| × |D(rest)|` states against PCREC_MAX_NFA_STATES and the 32,000/10,000 DFA caps — the rewrite must ESTIMATE BEFORE COMMITTING and DECLINE past the cap; a declining rewrite falls back to the VM, i.e. to module atomic-groups. What it buys: capture-free atomic patterns from VM to DFA — the population is the cut-changes-the-language class MINUS what the free discharge rescues, and it is UNMEASURED on real inputs.

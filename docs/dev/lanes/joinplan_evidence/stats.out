@@ -1,0 +1,33 @@
+patterns 6760 compile 6232 capped 0
+whole paths that give different C text: median 6, 90 % 14, 95 % 18, worst 34
+one path only: 782
+the same, counting search choices only (verify-at not struck): median 3, 90 % 8, 95 % 11, worst 21
+paths tried 90030 the compiler refused 23672
+    4586 internal error: the memfn kit's presence links verify nothing on an admitted pre-check (the admi
+    3803 internal error: the selected path asks slot FINISH and its selection is empty (a row's hand or c
+    3786 internal error: the window family's reply sets RE-SEED (path reseed) and NEXT took `memchr`, whi
+    3282 internal error: the window family's reply sets RE-SEED (path reseed) and NEXT took `none`, which
+    1733 internal error: a whole-window pre-check was admitted ahead of the cover walk, whose row asks fo
+    1142 internal error: the window family's reply sets RE-SEED (path parked+pin) and NEXT took `memchr`,
+    1023 internal error: the window family's reply sets RE-SEED (path reseed+pin) and NEXT took `memchr`,
+    894 internal error: the window family's reply sets RE-SEED (path reseed+pin) and NEXT took `none`, w
+    620 internal error: the window family's reply sets RE-SEED (path parked+pin) and NEXT took `none`, w
+patterns with at least one refused path 2200
+rows 57
+least path by row order, slots LOCA,WIND,PRES,WIDT,FIRS,NEXT,RETR,BOUN,RECO,FINI : differs from today on 224 {'LOCATE': 144, 'NEXT': 42, 'PRESENCE': 38} ['(?:a||b)c', '(?:a|b||c|d)x', '(?<=Ã©a|Ã©b|Ã§{1,2})x', 'x(?:a|b|cd|e|f)y']
+least path by row order, slots LOCA,BOUN,NEXT,WIND,PRES,WIDT,FIRS,RETR,RECO,FINI : differs from today on 647 {'NEXT': 495, 'LOCATE': 144, 'PRESENCE': 8} ['frank|f', '(?:a||b)c', '(?:a|b||c|d)x', '(?<=(a{1,2})(?:bc|bd|b{1,2}e))']
+least path by row order, slots LOCA,BOUN,FIRS,NEXT,PRES,WIND,WIDT,RETR,RECO,FINI : differs from today on 1071 {'FIRST': 885, 'LOCATE': 144, 'NEXT': 42} ['frank|f', '(?:a||b)c', '(?:a|b||c|d)x', '(?<=(a{1,2})(?:bc|bd|b{1,2}e))']
+machine builds, CPU us at default:
+    attempt 624 median 17.813, 90 % 26.911, 95 % 35.887, worst 3901.856 sum ms 21
+    checker-forward 694 median 13.115, 90 % 19.767, 95 % 23.884, worst 1092.315 sum ms 13
+    checker-reverse 687 median 9.768, 90 % 13.976, 95 % 16.14, worst 1064.503 sum ms 9
+    landmark 193 median 12.674, 90 % 22.081, 95 % 28.002, worst 157.665 sum ms 3
+    match-here 3609 median 14.558, 90 % 63.349, 95 % 344.746, worst 5947.425 sum ms 366
+    retry 515 median 14.717, 90 % 23.364, 95 % 36.929, worst 16701.098 sum ms 66
+    revend-forward 67 median 18.415, 90 % 37.53, 95 % 51.185, worst 101.811 sum ms 2
+    revend-match-here 53 median 16.381, 90 % 25.187, 95 % 28.633, worst 30.948 sum ms 1
+    revend-reverse 67 median 16.421, 90 % 32.671, 95 % 37.4, worst 59.15 sum ms 1
+    reverse 4933 median 14.577, 90 % 148.578, 95 % 411.3, worst 170898.678 sum ms 1533
+    search 4935 median 24.656, 90 % 185.226, 95 % 488.064, worst 933988.232 sum ms 5417
+retries per compile {0: 6140, 1: 74, 2: 11, 4: 3, 3: 3, 5: 1}
+by rung [('other refuse', 41), ('overflow sel1-collapse', 23), ('size drop-anchored', 16), ('size drop-premul', 8), ('size unroll-rescue', 7), ('size decline-dfa-size', 5), ('size size-term-trial', 5), ('overflow decline-product', 4), ('size refuse', 4), ('size prefilter-collapse', 3), ('size drop-prefilter', 3), ('overflow sel1-drop', 2), ('size drop-islands', 1)]

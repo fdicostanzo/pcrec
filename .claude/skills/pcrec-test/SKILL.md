@@ -1,6 +1,6 @@
 ---
 name: pcrec-test
-description: Run pcrec's test suites as a delegated, monitored box-queue job. `full` = the whole battery (scripts/battery.sh via scripts/fullsuite_job.sh, D177) on main at a frozen commit; `normal` = make test on a branch or main. The manager queues the job; the standing /pcrec-monitor session (Frank's separate haiku session, scripts/queuewatch) keeps the run going and alerts only on a problem or the verdict, with a per-run monitor agent as the fallback when no session is up; the manager never watches the log. Args: full|normal [branch], plus an optional note.
+description: Run pcrec's test suites as a delegated, monitored box-queue job. `full` = the CLOUD full suite, `scripts/cloudrun --suite` (D177; no box window; the box battery is only the fallback); `normal` = make test on a branch or main. The manager queues the job; the standing /pcrec-monitor session (Frank's separate haiku session, scripts/queuewatch) keeps the run going and alerts only on a problem or the verdict, with a per-run monitor agent as the fallback when no session is up; the manager never watches the log. Args: full|normal [branch], plus an optional note.
 ---
 
 # pcrec test run (delegated)

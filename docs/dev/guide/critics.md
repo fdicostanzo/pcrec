@@ -71,6 +71,8 @@ applies, beyond `architecture.md`:
 
 ## Lessons from review rounds
 
+2026-12-25, round r370 (choiceties-arch), accepted (manager): **an "already allowed" or "only one condition stands in the way" claim is OPENED: lift the condition in a borrowed compiler (`scripts/borrowtree --patch`), show the artifact moved, compare answers with libpcre2 and today's artifact, and run a text that can make a call give up or grow; else the claim is marked "by reading".** Reading had found one condition where there were three, and missed a give-up and a quadratic find-all.
+
 2026-12-24, round r358 (ceiling2-code), accepted (manager): **a struct returned by value from a walk that recurses per nesting level is a stack cost: when it grows, run `run_growth.py --depth-only` in the lane** (under a minute); two reviews had read the struct and neither had measured the stack.
 
 2026-12-24, round r338 (inputfix-code), accepted at its landing (manager): (1) a fix that closes a bug entry reads the entry's CLASS sentence against the write side and the artifact too: two findings were the classes of K240 and K239 one step over; (2) a reach floor counts the row that goes red, not its neighbours.

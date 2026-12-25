@@ -58,6 +58,7 @@ Always on, whatever the situation:
 - **Hand-worked examples are marked as such, and a number-comparing example is run under the draft's own rule
   sentence, QUOTED** (2026-11-17: I showed Frank `10:00` against `(9, 30)`, false under the draft's numeral rule,
   and paraphrased that rule wrongly in a critic brief).
+- **Every pattern shown to the owner becomes a test** (Frank 2026-12-25: "Make sure these are all added to the test suite."): before the session ends, each pattern used in chat is in a `.rxt` block with libpcre2's answers (home: `tests/shown/`, once lane shownpat lands), on a named unmerged branch, or listed as not built yet; check through `pcrec --list-source`, never by memory.
 - **A REASON given to the owner is run too, and a manager reading goes to a lane to be tested** (2026-11-18, session 139: I told Frank
   "every spelling of anything agrees as a whole value" (false: `/.*/` stops at a newline) and that the export rule
   "settled" the caller's read-out (undefined); three of 24 marked readings failed their runs): a factual sentence
@@ -158,7 +159,7 @@ changes.
 | state (read it, do not recall it) | the line |
 |---|---|
 | owner.md "Questions for you" holds a question that blocks a lane or a build, or 3 or more open questions | "N questions are waiting (the oldest blocks X): /q when you have a minute." |
-| a D177 trigger fired at a landing (landing.md) | "A full suite is due (why). Tell me a window, or /pcrec-test full." |
+| a D177 trigger fired at a landing (landing.md) | no offer and NO box window: send it to the cloud, `scripts/cloudrun --suite --owner main --ref main`, and tell him it is running (docs/summary/testing.md) |
 | context above ~35% at a natural point (memory pcrec-keep-lanes-full) | "Context is at N%; this is a clean point for /close." |
 | nothing of ours in flight but you keep the heartbeat for a reason Frank may not share | "Only X is in flight (watched by Y); /idle if you want the session to idle." |
 | the kit or the bench has relayed a question for Frank | "The kit has a question for you: /q kit." |

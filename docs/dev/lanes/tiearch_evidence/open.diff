@@ -1,0 +1,173 @@
+--- a/src/gen/known.c
++++ b/src/gen/known.c
+@@ -27,6 +27,9 @@
+ 
+ #include "gen/known.h"
+ #include "enc/enc.h"
++#include <stdlib.h>
++#include <string.h>
++static int lift_on(const char *n) { const char *e = getenv("PCREC_LIFT"), *p = e ? strstr(e, n) : 0; size_t k = strlen(n); return p && (p == e || p[-1] == ',') && (p[k] == 0 || p[k] == ','); }
+ 
+ typedef struct { int s, c; } KnVs;   /* a state and its count inside s's chain */
+ 
+@@ -314,6 +317,7 @@
+ 
+ static bool cc_finisher(CoverSt *st)
+ {
++    if (lift_on("c1")) return true;
+     return pcrec_cand_finisher_dfa(st->cx);
+ }
+ 
+@@ -333,7 +337,7 @@
+ static bool cc_anchored(CoverSt *st)
+ {
+     Job *job = st->cx->job;
+-    if (job->nfa.erased) { st->detail = "erased"; return false; }
++    if (job->nfa.erased && !lift_on("c4")) { st->detail = "erased"; return false; }
+     if (job->nfa.lower.island) { st->detail = "island"; return false; }
+     if (!job->anchored_ok || job->adfa.n <= 0) return false;
+     st->d = &job->adfa;
+--- a/src/gen/lmwalk.c
++++ b/src/gen/lmwalk.c
+@@ -28,6 +28,9 @@
+ #include "core/internal.h"
+ #include "core/findings.h"
+ #include "enc/enc.h"
++#include <stdlib.h>
++#include <string.h>
++static int lift_on(const char *n) { const char *e = getenv("PCREC_LIFT"), *p = e ? strstr(e, n) : 0; size_t k = strlen(n); return p && (p == e || p[-1] == ',') && (p[k] == 0 || p[k] == ','); }
+ 
+ /* the cost per hit the card prices before a set carries it: `k_hit`, rev 2
+  * §Measurement card's intercept, in walked bytes. UNMEASURED default (D149,
+@@ -144,7 +147,7 @@
+ /* 1 `finisher-dfa` (r5 SLOT-4): the FINISHER's route is CR_DFA, so a VM
+  * hybrid's erased prefilter body (whose language is a superset) never
+  * reaches the walk; `cover_conj[]` C1's function. */
+-static bool lc_finisher(LmSt *st) { return pcrec_cand_finisher_dfa(st->cx); }
++static bool lc_finisher(LmSt *st) { return lift_on("lm") || pcrec_cand_finisher_dfa(st->cx); }
+ 
+ /* 2 `anchored-A`: the anchored machine is built, the seed AT's taker
+  * (`verify-at`); `--harness=no-anchored-dfa` and the `drop-anchored` rung decline
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -15,6 +15,9 @@
+ #include "core/internal.h"
+ #include "enc/enc.h"
+ #include "../shared/message_fit.h"
++#include <stdlib.h>
++#include <string.h>
++static int lift_on(const char *n) { const char *e = getenv("PCREC_LIFT"), *p = e ? strstr(e, n) : 0; size_t k = strlen(n); return p && (p == e || p[-1] == ',') && (p[k] == 0 || p[k] == ','); }
+ 
+ /* Is this refusal a broken invariant of the compiler's own? By its text, which
+  * every such site opens with "internal error": in the format, or in a message
+@@ -729,7 +732,7 @@
+      * ENG_UNANCH branch it is called from). The deny below is the one reader
+      * of the anchored-DFA denial: it removes the build, and `verify-at` is
+      * available exactly where the machine was built. */
+-    if (!pcrec_cand_finish_needs(cx, CAND_MA)) return;
++    if (!lift_on("ma") && !pcrec_cand_finish_needs(cx, CAND_MA)) return;
+     if (pcrec_cx_xhas(cx, PCREC_XKEY(ANCHORED_DFA))) return;
+     /* [OPT-REVEND] L2 (LR-S12): the drop row FIRED, not the ladder's ordinal
+      * passing it (the row declines where dropping grows the member set). */
+--- a/src/opt/select_engine.c
++++ b/src/opt/select_engine.c
+@@ -61,6 +61,9 @@
+ #include <string.h>
+ 
+ #include "core/internal.h"
++#include <stdlib.h>
++#include <string.h>
++static int lift_on(const char *n) { const char *e = getenv("PCREC_LIFT"), *p = e ? strstr(e, n) : 0; size_t k = strlen(n); return p && (p == e || p[-1] == ',') && (p[k] == 0 || p[k] == ','); }
+ 
+ /* One row's whole answer, returned by its `forces`: which engines can still
+  * compile the pattern (an ENGM_* mask), the construct that decided it and its
+@@ -925,7 +928,7 @@
+ static bool pfa_bref(const PfAdmitSel *s) { return (s->kinds & PF_KIND_BREF) != 0; }
+ static bool pfa_call(const PfAdmitSel *s) { return (s->kinds & PF_KIND_LINKED_CALL) != 0; }
+ static bool pfa_var(const PfAdmitSel *s)  { return (s->kinds & PF_KIND_VAR) != 0; }
+-static bool pfa_callout(const PfAdmitSel *s) { return (s->kinds & PF_KIND_CALLOUT) != 0; }
++static bool pfa_callout(const PfAdmitSel *s) { return !lift_on("callout") && (s->kinds & PF_KIND_CALLOUT) != 0; }
+ 
+ /* The DEFAULT scope's decline is asked of: no rung, no overflow, a VM hybrid
+  * that would build a prefilter, and no `-fprefilter` (which outranks it). */
+@@ -936,6 +939,7 @@
+ }
+ static bool pfa_nullable_exact(const PfAdmitSel *s)
+ {
++    if (lift_on("nullex")) return false;
+     return pfa_default_scope(s) && pcrec_fact_empty_admits(s->cx);
+ }
+ /* [OPT-4.1] THE RUNG SCOPE's decline. Its collapsible-repeat conjunct IS
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ -43,6 +43,9 @@
+ #include "gen/clskit.h"
+ #include "gen/memfn_sites.h"
+ #include "gen/known.h"
++#include <stdlib.h>
++#include <string.h>
++static int lift_on(const char *n) { const char *e = getenv("PCREC_LIFT"), *p = e ? strstr(e, n) : 0; size_t k = strlen(n); return p && (p == e || p[-1] == ',') && (p[k] == 0 || p[k] == ','); }
+ 
+ /* [EMIT-VERB rider, D112 item 2 / D76 / D94] THE ABI NUMBER IS ONE VALUE.
+  * Two sites in this file spell it into the emitted artifact -- the
+@@ -10544,8 +10547,8 @@
+         return false;
+     k = req_landmark_k(cx);
+     if (!pcrec_bound_bounded(k)) return false;
+-    if (cx->job->fit.prefilter_collapsed) return false;
+-    if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM && pcrec_dfa_needs_gseed(&cx->job->dfa) &&
++    if (cx->job->fit.prefilter_collapsed && !lift_on("collhand")) return false;
++    if (!lift_on("gwin") && cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM && pcrec_dfa_needs_gseed(&cx->job->dfa) &&
+         pcrec_vm_prefilter_window(cx))
+         return false;
+     return true;
+@@ -16679,7 +16682,7 @@
+     if (cv->why)
+         pcrec_ctx_fail(cx, 0, "internal error: the cover walk was emitted on an "
+                        "artifact cover_conj[] declines (%s)", cv->why);
+-    if (cand_finish_ask(cx, CAND_HAND_SPAN)->u.finish.act != CAND_FIN_REPORT ||
++    if (lift_on("span")) { } else if (cand_finish_ask(cx, CAND_HAND_SPAN)->u.finish.act != CAND_FIN_REPORT ||
+         cand_finish_ask(cx, CAND_HAND_NOMATCH)->u.finish.act != CAND_FIN_NOMATCH)
+         pcrec_ctx_fail(cx, 0, "internal error: the cover walk's SPAN or NOMATCH is "
+                        "finished by a row that is not `report`/`nomatch`");
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ -12974,7 +12974,7 @@
+         const CandRow *r = &cand_rows[i];
+         if (r->slot != slot) continue;
+         if (pcrec_denied(d, r->c.deny, r->c.xdeny)) continue;
+-        if (!(r->routes & CAND_ON(s->route))) continue;
++        if (!(r->routes & CAND_ON(s->route)) && !(lift_on("masks") && slot == CAND_SLOT_NEXT && s->route == CAND_ROUTE_VM)) continue;
+         if ((CN(slot) & CAND_HANDED_SLOTS) && !cand_takes(r, s)) continue;
+         /* [CHECKERS] U2e-2 R7 THE DECLINE COLUMN, asked ONCE here, BEFORE
+          * the predicate (the hat's assertions follow its declines,
+--- a/src/core/compound.c
++++ b/src/core/compound.c
+@@ -25,6 +25,9 @@
+ 
+ #include <stdio.h>
+ #include <string.h>
++#include <stdlib.h>
++#include <string.h>
++static int lift_on(const char *n) { const char *e = getenv("PCREC_LIFT"), *p = e ? strstr(e, n) : 0; size_t k = strlen(n); return p && (p == e || p[-1] == ',') && (p[k] == 0 || p[k] == ','); }
+ 
+ const PcrecDerive pcrec_derive_none = { "none", NULL };
+ 
+@@ -269,7 +272,7 @@
+ static bool a1_attempt_all(CompWalk *w)
+ {
+     Ctx *cx = w->cx;
+-    return cx->job->fit.chosen == ENGM_DFA &&
++    return (lift_on("a1") || cx->job->fit.chosen == ENGM_DFA) &&
+            pcrec_cand_body_route(cx) == CAND_ROUTE_ATTEMPT &&
+            !strcmp(pcrec_cand_plain_selection(cx, CAND_SLOT_BOUND, CAND_ROUTE_ATTEMPT), "all") &&
+            pcrec_cand_plain_locate_asks_next(cx, CAND_ROUTE_ATTEMPT);
+@@ -308,7 +311,7 @@
+ static bool a4_parts_dfa(CompWalk *w)
+ {
+     for (int i = 0; i < w->row->nparts; i++)
+-        if (w->rc[i] != 0 || !w->facts[i].dfa || w->facts[i].degraded) return false;
++        if (w->rc[i] != 0 || (!w->facts[i].dfa && !lift_on("a4")) || w->facts[i].degraded) return false;
+     return true;
+ }
+ 

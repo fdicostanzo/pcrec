@@ -47,6 +47,10 @@ Read-only critics work in the main tree and never run make.
 ## Process rules (each has cost a lane before)
 - BUG ROWS (D203 add. 1): a bug-fix lane lands, in the fix's change, every pattern its investigation showed WRONG as `.rxt` rows (one per distinct shape, expectations via tests/lib/p2gen.py against libpcre2; a huge yield: a sample of about 100 plus the generator as an opt-in check) and commits the generator that found them; scratch-only evidence is lost at cleanup.
 - LOOK THINGS UP, DO NOT GREP FOR THEM: (run `scripts/entry` directly, it is Python: `bash scripts/entry` leaves an empty file `NEW` in the root, twice on 2026-12-22) `scripts/entry ID|slug|script-name` (a ruling, plan row, bug, upstream issue or script; `-l 0/1/2` = line / working fields / whole), `scripts/entry -g WORD [-p scripts]`, `--work`; `scripts/INDEX.md` has one "when:" line per script (which tool a situation calls for); `scripts/entry --help`.
+- A LOSS NEEDS ITS CAUSE (D233, the owner): a timing or count that shows a
+  method losing is delivered with the exact reason, read from the emitted C
+  (which loop, which row chose it), checked by changing one thing, and with
+  whether the same loss exists on another route today.
 - STOP RULE: a lane asked to build (edit `src/`, `cli/`, `lib/` or
   `memfn/src/`) without the owner's build go QUOTED in its brief stops
   and asks the manager; it does design/measure only (BRIEF_TEMPLATE.md).

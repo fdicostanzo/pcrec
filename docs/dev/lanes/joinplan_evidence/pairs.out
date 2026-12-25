@@ -1,0 +1,9 @@
+9935 826 reseed/next [('handoff,offset-set', 239), ('handoff,run-pinned', 62), ('offset-set', 46), ('dominated,offset-set', 6)]
+3478 1099 test/kit [('dominated', 660), ('cover,dominated', 290), ('dominated,end-minus-width', 252), ('adaptive,dominated', 206)]
+1099 907 test/backward or window search [('dominated', 907), ('dominated,one-attempt', 17), ('dominated,handoff', 16), ('dominated,prio-const', 10)]
+288 63 one-byte [('cover,first-memchr-bounded', 21), ('first-memchr-bounded', 8), ('end-minus-width,first-memchr-bounded', 6), ('first-memchr-bounded,rev-end', 4)]
+120 27 pcrec: internal error: the reply's plan tests offset 5, which the walk does not state (src [('cover,run-pinned', 21), ('run-pinned', 3), ('dominated,run-pinned', 3), ('end-minus-width,run-pinned', 3)]
+49 14 pcrec: internal error: the memfn kit refuses the start-search site a selection reads (its  [('offset-set,offset-set-bounded', 8)]
+20 5 pcrec: internal error: the reply's plan tests offset 4, which the walk does not state (src [('cover,run-pinned', 3), ('run-pinned', 2), ('dominated,run-pinned', 2), ('end-minus-width,run-pinned', 2)]
+4 2 pcrec: internal error: the reply's plan tests offset 6, which the walk does not state (src [('run-pinned', 2), ('handoff,run-pinned', 2)]
+patterns with one, match-here choice left alone: 2073

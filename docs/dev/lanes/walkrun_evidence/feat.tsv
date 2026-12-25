@@ -1,0 +1,5 @@
+byte	"a+xyz"	landmark-walk	a	b
+byte	"[a-z]+@[^;]*xyz"	landmark-walk	a	b
+utf8	"[a-z]+@.*-->"	landmark-walk	a	b
+byte	"a+b.*zz"	landmark-walk	a	b
+byte	"[a-z]+#[^#]*##"	landmark-walk	a	b

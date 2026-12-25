@@ -1,0 +1,74 @@
+6760
+
+== ofsfull {} {}
+
+== callout {'corpus': 33, 'bench': 1} {}
+   14 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->unanchored ; DFA_PREFILTER:-->offset-set ; REQ_WHY:emitted->dominated ; VM_START_SCAN:first-class->none ; REQ_HANDOFF:0->none ['(a(?C"aftera")b)+', '(a(?C"notb")b)+', 'a(?C)b']
+   4 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->unanchored ; DFA_PREFILTER:-->memchr ; REQ_WHY:emitted->dominated ; VM_START_SCAN:first-class->none ['(a|ab)(?C"g1ab")', '(?:(?C"g1set")(a))+', '(?:(a)(?C"g1set"))+']
+   3 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->unanchored ; DFA_PREFILTER:-->byte-class ; VM_START_SCAN:first-class->none ['(\\d+)(?C"le255")', '(\\d+)(?C"pass")x|(\\d+)y', '(?:(a)|b)+(?C"g1set")c']
+   3 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->unanchored ; DFA_PREFILTER:-->memchr ; REQ_WHY:emitted->dominated ['(?s).*(?C"vetostart")x', '(?C"digits,consume")x', '(?:(?C"onea,consume"))+b']
+   2 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->unanchored ; DFA_PREFILTER:-->offset-set ; VM_START_SCAN:first-class->none ; REQ_HANDOFF:unbounded->none ['(a+)(?C"pass")ab', '(a+)(?C"veto")ab']
+   1 1 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->unanchored ; DFA_PREFILTER:-->run-pinned ; REQ_WHY:emitted->dominated ; VM_START_SCAN:first-class->none ; REQ_HANDOFF:0->none ['ca(?C1)t', 'a\\Kb(?C"notone")c']
+   2 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->unanchored ; DFA_PREFILTER:-->memchr ; VM_START_SCAN:first-class->none ; REQ_HANDOFF:unbounded->none ['(?>a+(?C"odd"))b', 'a+?(?C"odd")b']
+   1 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->unanchored ; DFA_PREFILTER:-->handoff ; VM_START_SCAN:first-class->none ; REQ_HANDOFF:none->3 ['(\\d{1,3})(?C"le255")\\.']
+   1 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->attempt ; DFA_PREFILTER:-->none ; REQ_WHY:emitted->one-attempt ['^(\\d{1,3})(?C"le255")\\.']
+
+== nullex {'corpus': 132} {}
+   86 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->unanchored ; DFA_PREFILTER:-->none ['(\\z)*', '(?<n>\\b)*', '\\K']
+   31 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->rev-end ; DFA_PREFILTER:-->none ['(a{0,4})$', '([^c]{0,4}?)$', '(?:()|a)+?$']
+   12 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->attempt ; DFA_PREFILTER:-->none ['(\\A)*', '(\\G)*', '(x)?a{0,4}\\G']
+   2 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->unanchored ; DFA_PREFILTER:-->byte-class-bounded ['(?:bx|by|(b)*|b[xy])(?:y|$)', '(a)?(?:b|$)']
+   1 0 VM_PREFILTER:none->hybrid ; DFA_SCAN:-->attempt ; DFA_PREFILTER:-->memchr ['(?m)(^)$']
+
+== lmnext {'corpus': 110, 'bench': 18} {}
+   18 7 DFA_SCAN:unanchored->landmark-walk ; REQ_HANDOFF:0->none ['colou?r', 'item(?= done)', 'item\\v+done']
+   22 2 DFA_SCAN:unanchored->landmark-walk ; REQ_WHY:dominated->emitted ['item(?! done)', '(?i)/\\*[\\s\\x0b]*?[!\\+](?:[\\s\\x0b\\(\\)\\-0-9=A-Z', '(?:for|fo|fox)']
+   14 1 DFA_SCAN:unanchored->landmark-walk ['a+ab', '(?:aa|a)+ab', 'a{2,}+b']
+   5 0 DFA_SCAN:unanchored->landmark-walk ; REQ_HANDOFF:2->none ['a{2,4}+b', 'a{2,4}b', 'a{2,4}?b']
+   5 0 DFA_SCAN:unanchored->landmark-walk ; DFA_PREFILTER:handoff->memchr-bounded ; REQ_HANDOFF:1->none ['[0-9]?xyz(?=abc)', '(?<=q)[aÃ©]bc', '(?=[ab])bd|q(?=[ab])bd']
+   1 3 DFA_SCAN:unanchored->landmark-walk ; DFA_PREFILTER:handoff->memchr ; REQ_HANDOFF:0->none ['ð\x9f\x98\x80{2,4}', 'æ\x97¥æ\x9c¬èª\x9e|æ\x97¥æ\x9c¬å\x9b½', 'æ\x97¥æ\x9c¬|æ\x97¥æ\x9b\x9c|æ\x97¥ä»\x98']
+   3 0 DFA_SCAN:unanchored->landmark-walk ; DFA_PREFILTER:handoff->memchr ; REQ_HANDOFF:2->none ['ab?c', '(?:a|bb)?catdog', 'a{1,3}?c']
+   1 2 DFA_SCAN:unanchored->landmark-walk ; REQ_WHY:emitted->dominated ; REQ_HANDOFF:0->none ['\\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[8', '[A-Fa-f0-9]{8}-(?:[A-Fa-f0-9]{4}-){3}[A-Fa-f0', '(?i:id-)(?:[a-z]+&(?i:b).*)']
+   2 0 DFA_SCAN:unanchored->landmark-walk ; DFA_PREFILTER:handoff->memchr ; REQ_HANDOFF:4->none ['(?:abcd|abc|ab|a)z', 'xy(?:ab){1,2}zw']
+
+== nodom {'corpus': 60} {('0', '1', 'pcrec: internal error: a whole-window pre-check was admitted ahead of the cover walk, whose row asks for none '): 798, ('0', '1', "pcrec: internal error: the memfn kit's presence links verify nothing on an admitted pre-chec
+   60 0 REQ_WHY:dominated->emitted ['(ab)(c)$', 'a\\Gb', 'x\\G']
+
+== collhand {'corpus': 6, 'bench': 5} {}
+   0 4 DFA_PREFILTER:first-class-bounded->handoff ; REQ_HANDOFF:none->1 ['\\b(?:fail|abort|panic)\\b.{0,64}?\\b(?:disk|mem', '\\b(?:fail|abort|panic)\\b.{0,256}?\\b(?:disk|me', '\\b(?:fail|abort|panic)\\b.{0,1024}?\\b(?:disk|m']
+   1 0 REQ_HANDOFF:none->50001 ['a.{1,50000}z']
+   1 0 DFA_PREFILTER:byte-class-bounded->handoff ; REQ_HANDOFF:none->104 ['(?:((?:(?:a(?=b)|c){7}|y){5,5}+){3}?c){6}']
+   1 0 DFA_PREFILTER:byte-class->handoff ; REQ_HANDOFF:none->59 ['((?:((?:[ab]c|ax?){1,7}c){4}c){4}x?){5}?q']
+   1 0 DFA_PREFILTER:byte-class->handoff ; REQ_HANDOFF:none->200 ['(?:\\p{L}{1,50} ){3}']
+   1 0 REQ_HANDOFF:none->320 ['(?:\\p{L}{1,80} ){2}\\p{Lu}']
+   1 0 REQ_HANDOFF:none->640 ['(\\p{L}{1,160}) \\p{Lu}']
+   0 1 REQ_HANDOFF:none->208 ['\\b(?:ERROR|FATAL|CRIT)\\b.{0,200}?\\b(?:timeout']
+
+== nocover {'corpus': 1024, 'bench': 65} {}
+   209 5 DFA_SCAN:cover->unanchored ; DFA_PREFILTER:none->byte-class ['(?i)i', '(?i)[^Ã©]', '(?i)s']
+   180 6 DFA_SCAN:cover->unanchored ; DFA_PREFILTER:none->memchr ['Î±|Î²|Î³', 'c[^aeiou]t', 'c.t']
+   117 7 DFA_SCAN:cover->unanchored ; DFA_PREFILTER:none->offset-set ; REQ_WHY:dominated->emitted ; REQ_HANDOFF:none->0 ['StraÃ\x9fe', 'cafÃ©', 'user@ä¾\x8bã\x81\x88.jp']
+   95 17 DFA_SCAN:cover->unanchored ; DFA_PREFILTER:none->handoff ; REQ_WHY:dominated->emitted ; REQ_HANDOFF:none->0 ['(?m)èª\x9e$', 'Ã©+?', '(?i)Ï\x83']
+   79 18 DFA_SCAN:cover->unanchored ; DFA_PREFILTER:none->run-pinned ['(?x) c a t # comment', '(?i)c(?-i)at', '(?s)item.done']
+   82 0 DFA_SCAN:cover->unanchored ; DFA_PREFILTER:none->memchr-bounded ['(?:ab\\b|ad\\b)', '(?m)a$', '(?m:a$)']
+   56 3 DFA_SCAN:cover->unanchored ; DFA_PREFILTER:none->offset-set ['(*UCP)(?i)Ã©', '(?(DEFINE)(?<d>\\d{2}))(?&d):(?&d)', 'in|instanceof']
+   30 4 DFA_SCAN:cover->unanchored ; DFA_PREFILTER:none->byte-class ; REQ_WHY:dominated->untestable ['(*UCP)\\d{4}', '\\d{4}', '\\d{8}']
+   28 3 DFA_SCAN:cover->unanchored ; DFA_PREFILTER:none->offset-set-bounded ; REQ_WHY:dominated->emitted ; REQ_HANDOFF:none->0 ['(*UCP)\\bÐ\x9cÐ¾Ñ\x81ÐºÐ²Ð°\\b', '\\bÐ\x9cÐ¾Ñ\x81ÐºÐ²Ð°\\b', '(?m)done$']
+
+== norev {'corpus': 332, 'bench': 6} {}
+   117 2 DFA_SCAN:rev-end->unanchored ; DFA_PREFILTER:none->byte-class-bounded ['\\w+\\z', '(?:[a-z]{0,1024})\\z', '[^c]{1,3}\\z']
+   79 0 DFA_SCAN:rev-end->unanchored ; DFA_PREFILTER:none->memchr-bounded ['b\\Z', 'b$', 'a\\Z']
+   36 0 DFA_SCAN:rev-end->unanchored ['\\z', '\\Z', 'a*\\z']
+   24 0 DFA_SCAN:compound->attempt ; DFA_PREFILTER:compound->none ; REQ_WHY:compound->none ; VM_START_SCAN:compound->none ; REQ_HANDOFF:compound->none ['\\Ga$|b$', '^a|b$', '^\\s+|\\s+$']
+   16 0 DFA_SCAN:rev-end->unanchored ; DFA_PREFILTER:none->offset-set-bounded ['[^a]aa?$', '[^a]a{1,3}$', '[^a]a{1,3}\\Z']
+   10 1 DFA_SCAN:rev-end->cover ['done\\z', 'b\\z', 'a\\z']
+   8 1 DFA_SCAN:rev-end->unanchored ; DFA_PREFILTER:none->memchr-bounded ; REQ_WHY:dominated->emitted ['.*\\.txt$', '[ab]+(?<=ab)$', '(a*)ab$']
+   5 2 DFA_SCAN:rev-end->unanchored ; DFA_PREFILTER:none->offset-set-bounded ; REQ_WHY:dominated->emitted ; REQ_HANDOFF:none->0 ['done\\Z', 'done$', '\\bfoo$']
+   6 0 DFA_SCAN:rev-end->unanchored ; DFA_PREFILTER:none->handoff ; REQ_WHY:dominated->emitted ; REQ_HANDOFF:none->0 ['(?<=[^a]a)a{1,2}$', '(?:foo|barbaz)$', 'a\\Z(?=\\n)']
+
+== nolm {'corpus': 79, 'bench': 2} {}
+   56 1 DFA_SCAN:landmark-walk->unanchored ['key\\h*=\\h*value', '\\w+@a{1,3}[^a]', 'a++c']
+   20 1 DFA_SCAN:landmark-walk->unanchored ; REQ_WHY:dominated->emitted ['(?<![\\d.])\\d+\\.\\d+(?![\\d.])', '(?:x(?:y)*z|w(?:y)*z)', '[0-9]+-[0-9]+']
+   1 0 DFA_SCAN:landmark-walk->unanchored ; REQ_HANDOFF:none->-1 ['(?<=q)@(?:a|b)*z']
+   1 0 DFA_SCAN:landmark-walk->unanchored ; REQ_WHY:dominated->emitted ; REQ_HANDOFF:none->151 ['[a-y]\\d{0,150}:']
+   1 0 DFA_SCAN:landmark-walk->unanchored ; REQ_WHY:untestable->emitted ['(?i)sel(?:ab)*ect']
