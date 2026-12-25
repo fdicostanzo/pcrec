@@ -419,10 +419,27 @@ prc=$?
 if [ "$frc" -ne 0 ] || [ "$prc" -ne 0 ] || [ ! -s "$WORKDIR/fl.file" ] || ! cmp -s "$WORKDIR/fl.file" "$WORKDIR/fl.pat"; then
     cbad="$cbad a file target's listing differs from the same compile by --pattern (rc $frc/$prc);"
 fi
+# An `=ENC` list replaces the target's `encoding`, and a target's `callout`
+# lines reach the compile as --callout does. Both byte for byte.
+filecmp_pat() { # filecmp_pat <label> <file> <enc-flag> <pattern-args...>
+    local label="$1" file="$2" ef="$3" a b; shift 3
+    "$TIMEOUT_BIN" 60 "$PCREC" --features all "$ef" "$file" > "$WORKDIR/fc.file" 2>"$WORKDIR/c.err"
+    a=$?
+    "$TIMEOUT_BIN" 60 "$PCREC" --features all "$ef" "$@" > "$WORKDIR/fc.pat" 2>>"$WORKDIR/c.err"
+    b=$?
+    if [ "$a" -ne 0 ] || [ "$b" -ne 0 ] || [ ! -s "$WORKDIR/fc.file" ] || ! cmp -s "$WORKDIR/fc.file" "$WORKDIR/fc.pat"; then
+        cbad="$cbad $label: the file's listing differs from the same compile by --pattern (rc $a/$b);"
+    fi
+}
+filecmp_pat "=ENC list over a file" "$WORKDIR/one.rxtin" --emit-facts=byte,utf8 \
+    -p one -i --pattern 'a(b|c)+\x{e9}'
+printf 'target = co\npattern a(?C1)bc(x|y)+(?C2)def\nname co\ncallout 1 once\ncallout 2 consume\n' > "$WORKDIR/co.rxtin"
+filecmp_pat "a file target's callout lines" "$WORKDIR/co.rxtin" --emit-facts \
+    -p co --callout 1:once --callout 2:consume --pattern 'a(?C1)bc(x|y)+(?C2)def'
 if [ -n "$cbad" ]; then
     bad "[facts-cli]$cbad"
 else
-    ok "[facts-cli] --emit-facts refuses -o, a missing pattern, an unknown or empty encoding, the other query modes and a refused pattern, and with a file operand a missing or unknown --target (19 cases); a file target lists what --pattern lists"
+    ok "[facts-cli] --emit-facts refuses -o, a missing pattern, an unknown or empty encoding, the other query modes and a refused pattern, and with a file operand a missing or unknown --target (19 cases); a file target lists what --pattern lists, with an =ENC list and with callout lines too"
 fi
 
 # 7. the E1 facts. One witness per line, TAB-separated (a pattern holds `|`):
