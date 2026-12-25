@@ -16,5 +16,5 @@ SAB_REACH='"$PCREC" --features all -e utf8 -p rx -o - --pattern "(\p{Xwd}|\p{Nd}
 SAB_REACH_EXPECT='1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (cx->req_handoff_dropped && cand_finish_of(cx) == CAND_ROUTE_VM) return false;'
+SAB_BEFORE='    if (cx->req_handoff_dropped && cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM) return false;'
 SAB_AFTER='    if (false && cx->req_handoff_dropped) return false;   /* SABOTAGE S1712 */'

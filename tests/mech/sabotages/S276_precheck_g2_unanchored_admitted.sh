@@ -42,7 +42,7 @@ SAB_REACH_EXPECT="REACH-UNANCHORED-VM-EMITS"
 SAB_COUNT=1
 SAB_BEFORE='static bool req_route_one_attempt(Ctx *cx)
 {
-    if (cx->job->fit.chosen == ENGM_VM) {
+    if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM) {
         CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                       .route = CAND_ROUTE_VM };
         return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound") &&
@@ -60,7 +60,7 @@ SAB_AFTER='static bool req_route_one_attempt(Ctx *cx)
      * dropping the BOUND read AND K64 fix A'"'"'s linearity conjunct
      * entirely -- an UNANCHORED route is no longer bounded to one start
      * position at all. */
-    if (cx->job->fit.chosen == ENGM_VM)
+    if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM)
         return true;
     CandSel a = { .cx = cx, .d = &cx->job->dfa, .us = NULL, .forward = true, .st = -1,
                   .route = cand_route_of(cx) };

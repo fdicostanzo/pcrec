@@ -15,4 +15,4 @@ SAB_COUNT=1
 SAB_BEFORE='        pcrec_sb_printf(c, "    if (revend_dist & (revend_dist - 1)) revend_end = subject_length - %d;\n",
                         cx->job->mark_prio_c);'
 SAB_AFTER='        pcrec_sb_printf(c, "    if (revend_dist & (revend_dist - 1)) revend_end = subject_length - %d;\n",
-                        cx->job->mark_prio_c + (cand_finish_of(cx) == CAND_ROUTE_VM));   /* SABOTAGE S886 */'
+                        cx->job->mark_prio_c + (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM));   /* SABOTAGE S886 */'

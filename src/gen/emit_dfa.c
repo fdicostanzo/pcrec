@@ -278,9 +278,18 @@ static bool revend_ties(Ctx *cx);
 static unsigned cand_vm_search_hand(Ctx *cx);
 static unsigned cand_project(Ctx *cx, unsigned hand);
 static bool revend_tie_asked(Ctx *cx);
-/* [OPT-REVEND] L0 the path's finisher route, a field read without a
- * selection (defined beside `cand_route_of`). */
-static CandRoute cand_finish_of(Ctx *cx);
+/* [LANDWALK] the ASKERS of a FINISH hand (`CandSel.asker`, a LOCATE row's
+ * `CandGive.asker`) and of the finisher's route (`cand_finish_of`): the
+ * search body, the caller at a position (the match-here entry), and a LOCATE
+ * row's per-seed point request, which the search body makes. 0 is UNSTATED,
+ * never an answer. */
+enum { CAND_ASK_UNSTATED = 0, CAND_ASK_BODY, CAND_ASK_CALLER, CAND_ASK_SEED };
+#define CAND_ASKER(a) (1u << (a))
+/* [OPT-REVEND] L0 the path's finisher route for one asker, a field read
+ * without a selection (defined beside `cand_route_of`). */
+static CandRoute cand_finish_of(Ctx *cx, unsigned char asker);
+/* Does the DFA emitter write this artifact's public entries (beside it)? */
+static bool dfa_writes_entries(Ctx *cx);
 /* the route of the artifact's DFA-shaped body (defined with it; read by the
  * pre-check's consumer kind, R17-b' B2) */
 static CandRoute cand_route_of(Ctx *cx);
@@ -1551,7 +1560,7 @@ static bool site_kind_fact(SiteKindFact t, bool v)
  * the kind, so the pre-check and the PF site cannot disagree on it. */
 static uint8_t site_kind_of(Ctx *cx, SiteKindSite site)
 {
-    bool finish_vm = cand_finish_of(cx) == CAND_ROUTE_VM;
+    bool finish_vm = cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM;
     bool hybrid = finish_vm && pcrec_artifact_has_dfa_scan(cx);
     bool attempt = cand_route_of(cx) == CAND_ROUTE_ATTEMPT;
     for (size_t k = 0; k < sizeof site_kinds / sizeof site_kinds[0]; k++) {
@@ -2148,7 +2157,7 @@ static void emit_req_reentry_use(Ctx *cx, StrBuf *c, const char *indent,
  * GUARD_FILL shape) and the anchored `_match_caps` delegate's (the BLOCK
  * shape). The empty-engine exit has no success path and writes nothing.
  *
- * The search gate's VM-route test (`cand_finish_of(cx) == CAND_ROUTE_VM`:
+ * The search gate's VM-route test (`cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM`:
  * no fill on the VM hybrid's prefilter) IS LOAD-BEARING AND WAS MEASURED THE
  * HARD WAY.
  * These emitters have TWO customers: the artifact's own engine, and the VM
@@ -2161,7 +2170,7 @@ static void emit_dead_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
                                  const char *ind)
 {
     if (s->fill == PCREC_SUCC_FILL_SEARCH &&
-        (cand_finish_of(cx) == CAND_ROUTE_VM || dfa_artifact_ncaps(cx) <= 1))
+        (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM || dfa_artifact_ncaps(cx) <= 1))
         return;
     const bool guarded = s->guard != PCREC_SUCC_GUARD_BLOCK;
     const char *in = guarded ? "    " : "";   /* the loop's extra indent */
@@ -2336,8 +2345,7 @@ static void emit_search_head(Ctx *cx, StrBuf *c, const char *fn,
                   * entries take the pair" living in one engine's emitter. */
                  pcrec_vars_param_text(cx));
     if (body) pcrec_sb_scaffold_close(c);
-    /* [K50] `fit.chosen == ENGM_DFA` is the same discriminator the dead-group
-     * fill below uses, and for the same reason: this emitter has TWO customers
+    /* [K50] `dfa_writes_entries`: this emitter has TWO customers
      * and only one of them is a caller-facing entry. The other is the VM
      * hybrid's internal `static <prefix>_prefilter`, whose `search_from` comes
      * from the VM's own retry loop — a position K49's advance already makes a
@@ -2348,7 +2356,7 @@ static void emit_search_head(Ctx *cx, StrBuf *c, const char *fn,
      * all six public entries: `<prefix>_match`/`_match_caps` reach the guard
      * through the body they call, and the three `_in` entries through their
      * un-suffixed siblings. */
-    if (cand_finish_of(cx) != CAND_ROUTE_VM && !body)
+    if (dfa_writes_entries(cx) && !body)
         pcrec_emit_startpos_guard(cx, c, "    ", "search_from", "subject",
                                   "subject_length", false);
 }
@@ -3851,7 +3859,7 @@ static void emit_info_def(Ctx *cx, StrBuf *c, const char *infoname,
      * [OPT-REVEND] L0: spelled as the path's finisher route. */
     if (cx->job->comp_shell)
         pcrec_sb_puts(c, "    .match_form = \"compound\",\n");
-    else if (cand_finish_of(cx) != CAND_ROUTE_VM)
+    else if (cand_finish_of(cx, CAND_ASK_CALLER) != CAND_ROUTE_VM)
         pcrec_sb_printf(c, "    .match_form = \"%s\",\n", dfa_match_name(cx));
     else
         pcrec_sb_puts(c, "    .match_form = NULL,\n");
@@ -4333,11 +4341,6 @@ typedef struct CandSel {
     CandWalk   *walk;
 } CandSel;
 
-/* [LANDWALK] the ASKERS of a FINISH hand (`CandSel.asker`, a LOCATE row's
- * `CandGive.asker`); 0 is UNSTATED (memory pcrec-no-silent-defaults). */
-enum { CAND_ASK_UNSTATED = 0, CAND_ASK_BODY, CAND_ASK_CALLER, CAND_ASK_SEED };
-#define CAND_ASKER(a) (1u << (a))
-
 /* [LANDWALK] ONE HAND a LOCATE row's walk gives FINISH, and who asks it
  * (`CandLocate.gives`, 0-terminated by `hand`). */
 typedef struct CandGive {
@@ -4370,13 +4373,33 @@ static CandRoute cand_route_of(Ctx *cx)
 
 /* [OPT-REVEND] L0 THE PATH's TWO ROUTE FIELDS (locate_finish.md §2.6-§2.7),
  * read without a selection, so a reader may ask them before any machine
- * exists. The FINISHER's route: the body's where the DFA emitter writes the
- * caller-facing entries (`fit.chosen == ENGM_DFA`), else the VM's. It is the
- * one question the eleven `fit.chosen` reads of §3.3 asked: "is the finisher
- * a DFA finisher on this entry?" */
-static CandRoute cand_finish_of(Ctx *cx)
+ * exists. The FINISHER's route for `asker`: the body's where a DFA finishes
+ * that asker's match, else the VM's. It is the one question the eleven
+ * `fit.chosen` reads of §3.3 asked: "is the finisher a DFA finisher on this
+ * entry?"
+ *
+ * [ENG-TDFA] U4a WHO ASKS IS STATED (fixcap_design.md §4.2's reader table):
+ * CAND_ASK_BODY for the search, CAND_ASK_CALLER for the match-here entry.
+ * One engine finishes both today (`fit.chosen`), so the answers are equal
+ * and no check can see a wrong asker; a captures split (U4d) gives the
+ * search its own engine, and a reader naming the wrong asker is then a wrong
+ * artifact. A reader that asks neither, but who writes the public entries,
+ * reads `dfa_writes_entries`. */
+static CandRoute cand_finish_of(Ctx *cx, unsigned char asker)
 {
+    if (asker == CAND_ASK_UNSTATED)
+        pcrec_ctx_fail(cx, 0, "internal error: the finisher's route was asked "
+                       "with no asker stated");
     return cx->job->fit.chosen == ENGM_DFA ? cand_route_of(cx) : CAND_ROUTE_VM;
+}
+
+/* Whether the DFA emitter writes this artifact's public entries, so a body it
+ * writes IS one; false where the VM writes them and the DFA body is a static
+ * behind them. No asker's route: it is about the artifact's text, not about
+ * which engine finishes a match (fixcap_design.md §4.2, "NEITHER"). */
+static bool dfa_writes_entries(Ctx *cx)
+{
+    return cx->job->fit.chosen == ENGM_DFA;
 }
 
 /* The route the search entry asks LOCATE on: the body's where a DFA-shaped
@@ -9232,7 +9255,7 @@ static void pf_emit_handoff(StrBuf *c, const DfaForm *f)
 {
     Ctx *cx = f->cx;
     const char *ind = f->dir->bind;
-    if (cand_finish_of(cx) == CAND_ROUTE_VM) cx->job->req_handoff_vm = true;
+    if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM) cx->job->req_handoff_vm = true;
     const PfBound kb = req_handoff_k(cx);
     /* the row is declined at K < 0 on an unprimed machine
      * (`req_k_reentry_sound`); its text there would state the refuted
@@ -10032,7 +10055,7 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
  * check. */
 static bool req_route_one_attempt(Ctx *cx)
 {
-    if (cx->job->fit.chosen == ENGM_VM) {
+    if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM) {
         CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                       .route = CAND_ROUTE_VM };
         return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound") &&
@@ -10399,7 +10422,7 @@ static bool req_handoff_applies(const CandSel *s)
     k = req_landmark_k(cx);
     if (!pcrec_bound_bounded(k)) return false;
     if (cx->job->fit.prefilter_collapsed) return false;
-    if (cx->job->fit.chosen == ENGM_VM && pcrec_dfa_needs_gseed(&cx->job->dfa) &&
+    if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM && pcrec_dfa_needs_gseed(&cx->job->dfa) &&
         pcrec_vm_prefilter_window(cx))
         return false;
     return true;
@@ -10760,7 +10783,7 @@ static bool pf_handoff_applies(const CandSel *s)
     const CandUse *u;
     if (!s->forward) return false;
     u = req_use_read(cx, CAND_SLOT_NEXT);
-    if (cx->req_handoff_dropped && cand_finish_of(cx) == CAND_ROUTE_VM) return false;
+    if (cx->req_handoff_dropped && cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM) return false;
     if (u->use != REQ_USE_HANDOFF || u->whole) return false;
     PfBound k = req_landmark_k(cx);
     if (!req_k_reentry_sound(s->d, k)) return false;
@@ -10787,7 +10810,7 @@ static bool req_scan_reentered(Ctx *cx)
  * prefilter keeps its own (`pcrec_req_site_in_prefilter`). */
 static bool req_reentered(Ctx *cx)
 {
-    if (cand_finish_of(cx) != CAND_ROUTE_VM) return req_scan_reentered(cx);
+    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) return req_scan_reentered(cx);
     return !pcrec_artifact_has_dfa_scan(cx) && req_use(cx) == REQ_USE_HANDOFF &&
            req_use_row(cx)->reenter;
 }
@@ -10797,7 +10820,7 @@ static bool req_reentered(Ctx *cx)
  * scan uses it, and the VM's search loop uses the same site after it. */
 bool pcrec_req_site_in_prefilter(Ctx *cx)
 {
-    return cand_finish_of(cx) == CAND_ROUTE_VM && req_scan_reentered(cx);
+    return cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM && req_scan_reentered(cx);
 }
 
 /* Whether the VM artifact's text will set `Job.req_handoff_vm`, from the two
@@ -10806,7 +10829,7 @@ bool pcrec_req_site_in_prefilter(Ctx *cx)
  * (`pf_emit_handoff`). The early size stop asks it before that text exists. */
 bool pcrec_req_handoff_in_vm(Ctx *cx)
 {
-    return cand_finish_of(cx) == CAND_ROUTE_VM &&
+    return cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM &&
            (req_use_whole(cx) || req_scan_reentered(cx));
 }
 
@@ -12870,7 +12893,7 @@ static const CandRow *cand_finish_sel(Ctx *cx, CandRoute rt, unsigned hand,
 static const CandRow *cand_finish_ask_as(Ctx *cx, unsigned hand, unsigned char asker)
 {
     CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = false, .st = -1,
-                  .route = cand_finish_of(cx), .asker = asker, .hand = hand };
+                  .route = cand_finish_of(cx, asker), .asker = asker, .hand = hand };
     const CandRow *r = cand_select(CAND_SLOT_FINISH, &s, pcrec_cx_denies(cx));
     CAND_HIT(CAND_SLOT_FINISH, &s, r, "finish-search");
     PCREC_CAND_TRACE_REC("FINISH", CAND_ROUTE_NAME(s.route), r->tok, "finish-search");
@@ -12898,7 +12921,7 @@ static int cand_locate_hands(Ctx *cx, const CandRow *r, CandGive g[4])
 static const CandRow *dfa_match_of(Ctx *cx)
 {
     CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = false, .st = -1,
-                  .route = cand_finish_of(cx), .asker = CAND_ASK_CALLER,
+                  .route = cand_finish_of(cx, CAND_ASK_CALLER), .asker = CAND_ASK_CALLER,
                   .hand = dfa_match_hand(cx) };
     const CandRow *r = cand_select(CAND_SLOT_FINISH, &s, pcrec_cx_denies(cx));
     /* The hit FIRST: in the trace build it holds the hand mandatory and the
@@ -13162,7 +13185,7 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
         bool priced = false;
         uint8_t disp[32], *dp = NULL;
         if (site->handoff == MF_H_ASSIGN && cand_route_of(cx) == CAND_ROUTE_DFA &&
-            pcrec_artifact_has_dfa_scan(cx) && cand_finish_of(cx) != CAND_ROUTE_VM) {
+            pcrec_artifact_has_dfa_scan(cx) && cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
             unanch_start(cx, &us);
             if (!us.empty) {
                 ns.d = &cx->job->dfa;
@@ -13868,14 +13891,19 @@ void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw)
 
 /* `pcrec_cand_finish_needs` (internal.h): the path derivation's NEEDS half,
  * the static half of the FINISH declarations on the finisher's route, read
- * before any selection exists (src/core/compile.c's anchored build). */
+ * before any selection exists (src/core/compile.c's anchored build). The
+ * UNION over both askers: a machine either one's finisher may run is built. */
 bool pcrec_cand_finish_needs(Ctx *cx, unsigned m)
 {
-    CandRoute rt = cand_finish_of(cx);
-    for (size_t i = 0; i < CAND_NROWS; i++)
-        if (cand_rows[i].slot == CAND_SLOT_FINISH && (cand_rows[i].routes & CAND_ON(rt)) &&
-            (cand_rows[i].needs[rt].mach & m))
-            return true;
+    const CandRoute route[2] = { cand_finish_of(cx, CAND_ASK_BODY),
+                                 cand_finish_of(cx, CAND_ASK_CALLER) };
+    for (int k = 0; k < 2; k++) {
+        const CandRoute rt = route[k];
+        for (size_t i = 0; i < CAND_NROWS; i++)
+            if (cand_rows[i].slot == CAND_SLOT_FINISH && (cand_rows[i].routes & CAND_ON(rt)) &&
+                (cand_rows[i].needs[rt].mach & m))
+                return true;
+    }
     return false;
 }
 
@@ -13906,7 +13934,7 @@ bool pcrec_cand_lmwalk_member(Ctx *cx)
  * prefilter exists and its lowering recorded no erasure. */
 bool pcrec_cand_lang_exact(Ctx *cx)
 {
-    return cand_finish_of(cx) != CAND_ROUTE_VM || pcrec_vm_prefilter_window(cx);
+    return cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM || pcrec_vm_prefilter_window(cx);
 }
 
 /* ---- [OPT-REVEND] L0 LOCATE's SELECTION AND THE PATH DERIVATION ---------
@@ -13999,7 +14027,7 @@ int pcrec_cand_body_route(Ctx *cx)
 
 bool pcrec_cand_finisher_dfa(Ctx *cx)
 {
-    return cand_finish_of(cx) == CAND_ROUTE_DFA;
+    return cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_DFA;
 }
 
 int pcrec_dfa_ncaps(Ctx *cx)
@@ -14056,11 +14084,11 @@ static const CandRow *cand_recover_asker(Ctx *cx)
     const CandRow *r = cand_locate_of(cx);
     CandGive g[4];
     int n;
-    if ((r->needs[rt].cells & CN(CAND_SLOT_RECOVER)) || cand_finish_of(cx) == CAND_ROUTE_VM)
+    if ((r->needs[rt].cells & CN(CAND_SLOT_RECOVER)) || cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM)
         return r;
     n = cand_locate_hands(cx, r, g);
     for (int k = 0; k < n; k++) {
-        const CandRow *f = cand_finish_sel(cx, cand_finish_of(cx), g[k].hand, g[k].asker);
+        const CandRow *f = cand_finish_sel(cx, cand_finish_of(cx, CAND_ASK_BODY), g[k].hand, g[k].asker);
         if (f && f->u.finish.act == CAND_FIN_SEARCH && g[k].hand != CAND_HAND_AT)
             return cand_fallback(CAND_SLOT_LOCATE, rt);
     }
@@ -14179,15 +14207,16 @@ static void cand_path_finish(Ctx *cx, CandPath *p, CandRoute rt, unsigned hand,
 }
 
 /* Computes the selected path of this compile (§2.7), from three roots: the
- * search entry's LOCATE ask, and the FINISH asks of the hands its walk gives;
- * on a VM finisher, the VM search entry; on a DFA finisher, the match-here
- * entry's FINISH ask. Quiet in the trace build: the derivation prints no
- * record and counts no hit, so the trace holds the EMITTERS' asks, which is
- * what `CANDPATH` is compared against. */
+ * search entry's LOCATE ask; the FINISH asks of the hands its walk gives, or
+ * the VM search entry's where the VM finishes the search; and the match-here
+ * entry's FINISH ask, on the CALLER's route. Quiet in the trace build: the
+ * derivation prints no record and counts no hit, so the trace holds the
+ * EMITTERS' asks, which is what `CANDPATH` is compared against. */
 static CandPath cand_path_of(Ctx *cx)
 {
     CandPath p = { .body = pcrec_artifact_has_dfa_scan(cx),
-                   .locate = cand_locate_route(cx), .finish = cand_finish_of(cx) };
+                   .locate = cand_locate_route(cx), .finish = cand_finish_of(cx, CAND_ASK_BODY) };
+    const CandRoute here = cand_finish_of(cx, CAND_ASK_CALLER);   /* match-here's */
 #ifdef PCREC_CAND_TRACE
     pcrec_cand_trace_quiet++;
 #endif
@@ -14195,16 +14224,15 @@ static CandPath cand_path_of(Ctx *cx)
         p.built |= cand_route_of(cx) == CAND_ROUTE_ATTEMPT ? CAND_MATT : CAND_MF | CAND_MR;
     if (cx->job->anchored_ok) p.built |= CAND_MA;
     if (cx->job->lm_built) p.built |= CAND_ML;
-    if (cx->job->fit.chosen == ENGM_VM) p.built |= CAND_MVM;
+    if (here == CAND_ROUTE_VM) p.built |= CAND_MVM;
 
     cand_path_visit(cx, &p, CAND_SLOT_LOCATE, p.locate);
     if (p.finish == CAND_ROUTE_VM) {
         /* The VM entry's FINISH asks (`pcrec_cand_finish_vm`): its search
-         * entry's projected hand and NOMATCH, its `_match`'s `AT`; and an
-         * inlined walk's tie, whose relocate runs on the BODY's route. */
+         * entry's projected hand and NOMATCH (its `_match`'s `AT` is below);
+         * and an inlined walk's tie, whose relocate runs on the BODY's route. */
         cand_path_finish(cx, &p, CAND_ROUTE_VM, cand_vm_search_hand(cx), CAND_ASK_BODY, -1);
         cand_path_finish(cx, &p, CAND_ROUTE_VM, CAND_HAND_NOMATCH, CAND_ASK_BODY, -1);
-        cand_path_finish(cx, &p, CAND_ROUTE_VM, CAND_HAND_AT, CAND_ASK_CALLER, -1);
         if (p.body && revend_tie_asked(cx))
             cand_path_finish(cx, &p, CAND_ROUTE_VM, cand_project(cx, CAND_HAND_ENDSET),
                              CAND_ASK_BODY, p.locate);
@@ -14214,8 +14242,11 @@ static CandPath cand_path_of(Ctx *cx)
         int nh = cand_locate_hands(cx, cand_locate_of(cx), g);
         for (int k = 0; k < nh; k++)
             cand_path_finish(cx, &p, p.finish, g[k].hand, g[k].asker, p.finish);
-        cand_path_finish(cx, &p, p.finish, dfa_match_hand(cx), CAND_ASK_CALLER, p.finish);
     }
+    if (here == CAND_ROUTE_VM)
+        cand_path_finish(cx, &p, here, CAND_HAND_AT, CAND_ASK_CALLER, -1);
+    else
+        cand_path_finish(cx, &p, here, dfa_match_hand(cx), CAND_ASK_CALLER, here);
     p.members = p.needs & p.built;
 #ifdef PCREC_CAND_TRACE
     pcrec_cand_trace_quiet--;
@@ -14975,7 +15006,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      * (`req_k_reentry_sound`) in force, so it is asserted here through the
      * FINISHER's route (a fact of `fit.chosen`), not through the lowering's
      * own choice: a primed hybrid is a lowering bug, never a decline. */
-    if (pcrec_dfa_primed(d) && cand_finish_of(cx) == CAND_ROUTE_VM)
+    if (pcrec_dfa_primed(d) && cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM)
         pcrec_ctx_fail(cx, 0, "internal error: a VM hybrid's DFA machine is primed "
                        "(an exact product outside the erased prefilter's scope; "
                        "src/gen/emit_dfa.c, dfa_form_derive)");
@@ -15726,7 +15757,7 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent);
  * `return 0` both empty bodies end in. */
 static void empty_finish_ask(Ctx *cx)
 {
-    if (cand_finish_of(cx) != CAND_ROUTE_VM &&
+    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM &&
         cand_finish_ask(cx, CAND_HAND_NOMATCH)->u.finish.act != CAND_FIN_NOMATCH)
         pcrec_ctx_fail(cx, 0, "internal error: the empty engine's NOMATCH is finished "
                        "by a row that is not `nomatch`");
@@ -15765,7 +15796,7 @@ static void unanch_scan(Ctx *cx, StrBuf *c, DfaForm *fwd, DfaForm *rev,
      * `report` finishes on a DFA-hat route (its text is the success tail
      * below). A hybrid's inlined body hands its span to the VM entry, which
      * asks FINISH itself. */
-    if (cand_finish_of(cx) != CAND_ROUTE_VM &&
+    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM &&
         cand_finish_ask(cx, CAND_HAND_SPAN)->u.finish.act != CAND_FIN_REPORT)
         pcrec_ctx_fail(cx, 0, "internal error: the composite's SPAN is finished by "
                        "a row that is not `report` (locate_finish.md section 2.3)");
@@ -15958,13 +15989,14 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
     if (fwd.pf->u.pf.emit_block) fwd.pf->u.pf.emit_block(c, &fwd);
     /* [OPT-LITSCAN] S1 step 6 the run pre-check's blocks, under the same
      * condition as its call below. */
-    if (cand_finish_of(cx) != CAND_ROUTE_VM) pcrec_emit_req_run_blocks(cx, c);
+    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) pcrec_emit_req_run_blocks(cx, c);
     /* [REQRUN-VM] and above the VM hybrid's prefilter where its forward scan
      * re-enters the handoff: the VM's search loop, below, uses the same
      * site (the two conditions are disjoint). */
     if (pcrec_req_site_in_prefilter(cx)) pcrec_emit_req_run_blocks(cx, c);
     if (fwd.pf->u.pf.emit_define) fwd.pf->u.pf.emit_define(c, &fwd);
-    PCREC_CAND_TRACE_REC("ROUTE", "dfa", cand_finish_of(cx) != CAND_ROUTE_VM ? "entry" : "inlined",
+    PCREC_CAND_TRACE_REC("ROUTE", "dfa",
+                         cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM ? "entry" : "inlined",
                          "entry-gate");
 
     emit_search_head(cx, c, fn, ent);
@@ -15979,7 +16011,7 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
      * `static <prefix>_prefilter`, whose caller (`<prefix>_search_run`) has
      * already clamped the position it passes. One clamp per search, on the
      * caller-facing entry. */
-    if (cand_finish_of(cx) != CAND_ROUTE_VM) {
+    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
         pcrec_emit_end_window_clamp(cx, c, "    ", "search_from", "subject_length");
         /* [FIND-MINW] after the clamp, which only narrows the window, and
          * before the pre-check, which scans it. */
@@ -16215,9 +16247,9 @@ static bool revend_tie_asked(Ctx *cx)
  * stream stays the walk's own. */
 static bool dfa_search_calls_match(Ctx *cx)
 {
-    if (cand_finish_of(cx) == CAND_ROUTE_VM || !revend_tie_asked(cx)) return false;
+    if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM || !revend_tie_asked(cx)) return false;
     CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = false, .st = -1,
-                  .route = cand_finish_of(cx), .asker = CAND_ASK_BODY,
+                  .route = cand_finish_of(cx, CAND_ASK_BODY), .asker = CAND_ASK_BODY,
                   .hand = cand_project(cx, CAND_HAND_ENDSET) };
 #ifdef PCREC_CAND_TRACE
     pcrec_cand_trace_quiet++;
@@ -16266,7 +16298,7 @@ void pcrec_cand_finish_vm(Ctx *cx, bool mrl_win)
  * LOWER. NOMATCH survives. A DFA-hat route's body is exact by routing. */
 static unsigned cand_project(Ctx *cx, unsigned hand)
 {
-    if (cand_finish_of(cx) != CAND_ROUTE_VM || pcrec_cand_lang_exact(cx)) return hand;
+    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM || pcrec_cand_lang_exact(cx)) return hand;
     return hand == CAND_HAND_NOMATCH ? hand : CAND_HAND_LOWER;
 }
 
@@ -16417,7 +16449,7 @@ static void emit_rev_end_tagged(Ctx *cx, DfaForm *rev, DfaForm *fwd, bool entry,
     if (act == CAND_FIN_PRIO) {
         pcrec_sb_printf(c, "    if (revend_dist & (revend_dist - 1)) revend_end = subject_length - %d;\n",
                         cx->job->mark_prio_c);
-    } else if (act == CAND_FIN_VERIFY && cand_finish_of(cx) != CAND_ROUTE_VM) {
+    } else if (act == CAND_FIN_VERIFY && cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
         pcrec_sb_puts(c, "    if (revend_dist & (revend_dist - 1)) {\n"
                    "        rx_ctx revend_ctx = { .subject = subject, .len = subject_length,"
                    " .pos = revend_start };\n"
@@ -16840,7 +16872,7 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
 {
     Job *job = cx->job;
     StrBuf *c = &job->csb;
-    bool entry = cand_finish_of(cx) != CAND_ROUTE_VM;
+    bool entry = cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM;
     bool eol = pcrec_fact_end_pin(cx) == PCREC_EPIN_EOL;
     const CandRow *tie = revend_ties(cx) ? cand_finish_ask(cx, cand_project(cx, CAND_HAND_ENDSET))
                                          : NULL;
@@ -16938,7 +16970,7 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
                        "finished by a row that is not `nomatch`");
     pcrec_sb_puts(c, "    if (revend_start == (size_t)-1) return 0;\n");
     /* THE TIE ARM: FINISH's row for ENDSET, by its action. */
-    if (tie && tie->u.finish.act == CAND_FIN_VERIFY && cand_finish_of(cx) != CAND_ROUTE_VM) {
+    if (tie && tie->u.finish.act == CAND_FIN_VERIFY && cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
         pcrec_sb_puts(c, "    if (revend_tie) {\n"
                    "        rx_ctx revend_ctx = { .subject = subject, .len = subject_length,"
                    " .pos = revend_start };\n"
@@ -17382,9 +17414,9 @@ static const char *attempt_entry(Ctx *cx, const char *fn, PcrecEntry ent)
 
     /* [OPT-LITSCAN] S1 step 6 the run pre-check's blocks, at file scope and
      * under the same condition as its call below. */
-    if (cand_finish_of(cx) != CAND_ROUTE_VM) pcrec_emit_req_run_blocks(cx, c);
+    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) pcrec_emit_req_run_blocks(cx, c);
     PCREC_CAND_TRACE_REC("ROUTE", "attempt",
-                         cand_finish_of(cx) != CAND_ROUTE_VM ? "entry" : "inlined", "entry-gate");
+                         cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM ? "entry" : "inlined", "entry-gate");
     emit_search_head(cx, c, fn, ent);
     /* [OPT-ENDWIN] the clamp, on the caller-facing entry only — the sibling
      * site in `emit_unanchored` carries the reason. It composes with
@@ -17397,7 +17429,7 @@ static const char *attempt_entry(Ctx *cx, const char *fn, PcrecEntry ent)
      * kept candidate. The `\G` dispatch below keeps comparing `start` with
      * `search_from` itself (Claim 2'). */
     const char *first = "search_from";
-    if (cand_finish_of(cx) != CAND_ROUTE_VM) {
+    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
         pcrec_emit_end_window_clamp(cx, c, "    ", "search_from", "subject_length");
         /* [FIND-MINW] `emit_unanchored`'s order: after the clamp, before
          * the pre-check. No width is known on this route today (the `width`
@@ -18020,7 +18052,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
 
     /* [OPT-REVEND] L2 the attempt loop's SPAN crosses to FINISH (E-LF),
      * finished by `report` on a DFA-hat route: the success tail below. */
-    if (cand_finish_of(cx) != CAND_ROUTE_VM &&
+    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM &&
         cand_finish_ask(cx, CAND_HAND_SPAN)->u.finish.act != CAND_FIN_REPORT)
         pcrec_ctx_fail(cx, 0, "internal error: the attempt loop's SPAN is finished "
                        "by a row that is not `report`");
@@ -18114,11 +18146,11 @@ void pcrec_emit_comment_bytes(StrBuf *sb, const char *s, size_t len)
  * that described a shape the file does not have would be worse than none. */
 static void emit_orientation_block(Ctx *cx, StrBuf *c, const GenNames *g)
 {
-    /* [OPT-REVEND] L0 THE PATH's FIELDS (locate_finish.md §2.7): the
-     * finisher's route (`vm`: the VM writes the caller-facing entries), the
+    /* [OPT-REVEND] L0 THE PATH's FIELDS (locate_finish.md §2.7): who writes
+     * the public entries (`vm`: the VM does), the
      * body bit (a DFA-shaped body exists; on a VM artifact, the hybrid's
      * prefilter), and RECOVER's selected row where the path asks RECOVER. */
-    bool vm = cand_finish_of(cx) == CAND_ROUTE_VM;
+    bool vm = !dfa_writes_entries(cx);
     bool body = pcrec_artifact_has_dfa_scan(cx);
     /* [OPT-5 STEP 2] AXIS J, for the map paragraphs below. Asked only where
      * the path asks RECOVER — on a plain VM artifact `job->dfa` was never
