@@ -1,0 +1,26 @@
+# the named texts of the owner's page: each has its own limit
+byte	(?:^|,)[^,\n]*		ab,cd,efg,h\n		65536
+utf8	(?:^|,)[^,\n]*		ab,cd,efg,h\n		65536
+byte	(?:^|,)"[^"\n]*"		"abcdefgh ijklmnop qrstuvwx abcdefgh ijklmnop qrstuvwx abcdefgh ijklmnop qrstuvwx",		65536
+utf8	(?:^|,)"[^"\n]*"		"abcdefgh ijklmnop qrstuvwx abcdefgh ijklmnop qrstuvwx abcdefgh ijklmnop qrstuvwx",		65536
+byte	(?:^|\n)\s*(?:\n|$)		\n		16384
+utf8	(?:^|\n)\s*(?:\n|$)		\n		16384
+byte	(?:^|\s)foo(?:\s|$)		 foo 		5
+utf8	(?:^|\s)foo(?:\s|$)		 foo 		5
+byte	(?:^|,)[^,\n]*		ab,cd		5
+utf8	(?:^|,)[^,\n]*		ab,cd		5
+byte	(?:^|\W).*=\d(?:$|\s)		=a	=7	16384
+utf8	(?:^|\W).*=\d(?:$|\s)		=a	=7	16384
+byte	(?:^|b)[a-c]+\d		b		16384
+utf8	(?:^|b)[a-c]+\d		b		16384
+byte	(?:^|b)[a-c]+\d		b		4096
+byte	(?:^|b)[a-c]+\d		b		65536
+# F4's witnesses, three sizes
+byte	(?:^|,)a.*zz		a	,az	4096
+byte	(?:^|,)a.*zz		a	,az	65536
+utf8	(?:^|x)[^#]*##(?=;)		x#a#		32768
+byte	(?:^|x)\s*#.*-->		x# 	>	65536
+byte	(?:^|x)y.*zz		xy	z	65536
+# K199
+byte	(?<=key=)[a-z]+[^#]*d(?:$|^)	key=a	mmmd		65536
+utf8	(?<=key=)[a-z]+[^#]*d(?:$|^)	key=a	mmmd		4096

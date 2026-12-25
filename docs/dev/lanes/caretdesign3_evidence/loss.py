@@ -13,6 +13,8 @@ bodies = [("byte", "[^,;]*;", "ab", ";", "."), ("byte", "q[^;]*;", "qa", ";", "q
           ("run", "a.*zz", "ab", "zz", "a"), ("run", "[^#]*##", "ab", "##", "b"), ("run", "\\s*#.*-->", "# ", "-->", " "), ("run", "[a-z ]*zq", "ab ", "zq", "z"), ("run", "y.*?end", "yb", "end", "y"),
           ("run", "id=\\d+;end", "id=1", ";end", "1"), ("run", "\\w+==", "ab", "==", "a"), ("run", "[^,]*\\r\\n", "ab", "\r\n", "b"),
           ("set", "[a-z]+[0-9]", "ab", "7", "a"), ("set", ".*=\\d", "=a", "=7", "=a"), ("set", "[^#]*#[a-z]", "ab", "#a", "#"), ("set", "q[^;!]*[;!]", "qa", ";", "q"), ("set", "\\w+\\s[0-9]", "ab", " 7", "a")]
+if os.environ.get("FIXED") == "1":   # bodies of fixed width, for the window search (`cover`), which tests nothing in front
+    bodies = [("run", "foobar", "fo", "foobar", "o"), ("run", "(?:cat|bat)s", "cat", "cats", "a"), ("run", "[a-z]==", "a=", "a==", "="), ("run", "\\d\\d-\\d\\d", "12", "12-34", "1"), ("set", "[ab][0-9][xy]", "a1", "a1x", "a"), ("byte", "[a-z]{3};", "abc", "abc;", "a")]
 tails = ["", "(?:$|\\s)", "\\b", "(?=;)", "$"]
 P = [(k, h + b + t, hs, m, e, f) for (h, hs), (k, b, m, e, f), t in itertools.product(heads, bodies, tails)]
 def texts(hs, m, e, f, N):
