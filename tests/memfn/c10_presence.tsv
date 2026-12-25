@@ -10,8 +10,8 @@
 # from the pattern and the design, never from a record: `members` the
 # distinct bytes every match contains (PR-5: one span each), `runlen` the
 # longest guaranteed contiguous literal run (the whole run, one span), `need`
-# REQUIRED exactly on the route with no DFA scan in front (VM_ATTEMPT,
-# §4.6), `head_max` the handoff's K (the run window's largest offset from a
+# REQUIRED exactly on a VM route where no DFA scan proves the needed bytes
+# (VM_ATTEMPT, §4.6; HYB_PF whose scan can accept a text without them, K262), `head_max` the handoff's K (the run window's largest offset from a
 # match start) where the site hands its landmark on, else 0.
 #
 # [FLIP-LOSSES] unit 4 appends THE LANDMARK CONTEXT, each column a SUM over
