@@ -24,7 +24,7 @@ Five rows: four re-witnessed and DETECTED through the matrix, one retired. Tests
 - Matrix (committed HEAD, local, `PCREC_BOXLOCK=0`, 4 rows, not the cloud `mechrows` run): 4 DETECTED, 0 undetected, 0 anomalies (revend 1fail/34pass twice, fallbacktable 2fail/191pass, landwalk 2fail/77pass).
 - Clean tree, three rounds of the four sections side by side on a box another lane was loading: revend 35/0, landwalk 79/0, fbt 193/0, resource 183/0 (0 inconclusive), each three times; load 5 to 11.
 - `make strict` clean; `test-doc-lint`, `test-claudemd-size`, sabotage anchors, `cloud_population.sh`, `check_sab_reach_arms.py --selftest` green.
-- `summary_lint --drift`: 2 summaries drifted (pred_mapping, search_kit), neither by this lane.
+- `summary_lint --drift`: 3 summaries drifted (checkers_lookaround, pred_mapping, search_kit), none by this lane.
 - No `.rxt` change, so no pins moved.
 
 ## State at handoff
