@@ -11,16 +11,27 @@ EMITTED text, the string literals of every .c/.h under src/, and finds each
 WRITE into a span array in it:
 
     A[i][j] = ...     and     (*A)[j] = ...     (no `==`, no declaration)
+    the same with `+=` and the other compound forms, `++`, `--`
+    mem{cpy,move,set}(capture_spans.., ..)      *capture_spans[i] = ...
 
-whatever the array is called, with a `%s` or `%d` in any place. Adjacent
+the two-subscript forms whatever the array is called (an index may hold one
+bracket pair), with a `%s` or `%d` in any place. Adjacent
 literals are joined first, as C joins them. Every write must stand in a
 function that WRITERS below names, with exactly the count it states, so a new
 write in any file is red until a person says there what it is.
 
+A green run says only that no write it reads stands outside WRITERS. It does
+not say every success writes: one that writes NO span stays green (answers
+catch that), and so does a swap inside a listed function that keeps its count.
+
 What it cannot see: a write whose text is put together from several calls or
 from arguments (`"%s = "` with "capture_spans[0][0]" as an argument literal of
-its own), one through a helper the artifact calls, and memfn/'s text (the kit
-is handed no span array).
+its own, or a row name from an argument), a pointer alias of the array or of
+a row, a macro joined between literals, an emitted comment or line
+continuation before the `=`, a prefix `++`/`--`, a parenthesised row
+`(A[0])[0]`, a mem call or `*A[i]` on an array not named capture_spans*, a
+file that is not .c or .h, one through a helper the artifact calls, and
+memfn/'s text (the kit is handed no span array).
 
 Usage: success_writer_scan.py ROOT [EXPECTED_FILES]   (the caller's own count
 of the same files). Prints `PASS:`/`FAIL:` lines; exit 1 on any FAIL."""
@@ -44,7 +55,15 @@ WRITERS = {
 }
 
 LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"', re.S)
-WRITE = re.compile(r'(?:\[[^\[\]]*\]|\(\s*\*+\s*[\w%]+\s*\))\s*\[[^\[\]]*\]\s*=(?!=)(?!\s*\{)')
+_SUB = r'\[(?:[^\[\]]|\[[^\[\]]*\])*\]'          # a subscript, one bracket pair inside
+WRITE = re.compile(
+    # A[i][j] and (*A)[j]: assigned, compound-assigned or stepped
+    r'(?:' + _SUB + r'|\(\s*\*+\s*[\w%]+\s*\))\s*' + _SUB +
+    r'\s*(?:(?:[-+*/%&|^]|<<|>>)?=(?!=)(?!\s*\{)|\+\+|--)'
+    # a mem call into the array
+    r'|mem(?:cpy|move|set)\s*\(\s*&?\(?\*?\s*capture_spans\w*'
+    # *capture_spans[i] = (not a declaration's `*`)
+    r'|(?<![\w)] )(?<!\w)\*\s*capture_spans\w*\s*\[[^\[\]]*\]\s*=(?!=)')
 SKIP = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'', re.S)
 
 
@@ -154,8 +173,8 @@ def main():
     for b in bad:
         print("FAIL: success-writer: " + b)
     if not bad:
-        print("PASS: every DFA success is written by the one writer; each of "
-              f"{len(PLANTS)} planted hand writes is seen")
+        print("PASS: no span write the scan reads stands outside the listed writers; "
+              f"each of {len(PLANTS)} planted hand writes is seen")
     return 1 if bad else 0
 
 
@@ -167,6 +186,14 @@ PLANTS = [
      '    pcrec_sb_puts(c, "capture_spans[0]" "[0] = 0;\\n");\n'),
     ("per-group write by a format", '    pcrec_sb_printf(c, "%s[%d][1] = PCREC_UNSET;\\n", s->spans, 1);\n'),
     ("write through a row pointer", '    pcrec_sb_puts(c, "(*capture_spans)[0] = 0;\\n");\n'),
+    ("compound assignment", '    pcrec_sb_puts(c, "capture_spans[0][1] += 3;\\n");\n'),
+    ("increment", '    pcrec_sb_puts(c, "capture_spans[0][1]++;\\n");\n'),
+    ("decrement", '    pcrec_sb_puts(c, "capture_spans[0][1]--;\\n");\n'),
+    ("memcpy", '    pcrec_sb_puts(c, "memcpy(capture_spans[0], t, sizeof t);\\n");\n'),
+    ("memmove", '    pcrec_sb_puts(c, "memmove(&capture_spans[0], t, sizeof t);\\n");\n'),
+    ("memset", '    pcrec_sb_puts(c, "memset(capture_spans, 0, 8);\\n");\n'),
+    ("deref of a row", '    pcrec_sb_puts(c, "*capture_spans[0] = 0;\\n");\n'),
+    ("bracketed index", '    pcrec_sb_puts(c, "capture_spans[g[0]][0] = 0;\\n");\n'),
 ]
 
 if __name__ == '__main__':

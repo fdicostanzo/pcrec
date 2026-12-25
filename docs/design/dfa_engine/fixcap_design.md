@@ -272,6 +272,7 @@ The same check on the previous trial finds 7 and 7 among the reviewer's patterns
 |---|---|---|
 | search body | DFA route if `chosen` is the DFA, else VM | DFA route if the SEARCH's engine is the DFA, else VM |
 | caller at a position | the same | DFA route if `chosen` is the DFA, else VM |
+| seed (the landmark walk's point request, made by the search body) | the same | the search's: DFA route if the SEARCH's engine is the DFA, else VM |
 
 Everything below reads its own asker's route, as it does today. No second selection stands beside this one, which is review
 r354's condition. WHICH ASKER each reader has (main's tree: 35 calls of `cand_finish_of` in 28 functions of `emit_dfa.c`, and

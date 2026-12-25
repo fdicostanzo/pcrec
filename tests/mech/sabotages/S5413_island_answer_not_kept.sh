@@ -1,13 +1,12 @@
 # S5413 ([ENG-TDFA] U4a, lane capu4a, 2026-12-24) -- THE ISLAND ROW KEEPS NO ANSWER.
 #
-# Its slot then reads "constrains nothing", so `island_refuse` and
-# `Ctx.island_route` never learn that the row fired: the refusals that name the
-# Unicode word set are lost. Unlike S5412 nothing refuses the empty slot,
-# because a pattern without an island leaves the same answer there.
+# Its slot is then unwritten, which the analysis loop refuses by name after
+# the pass: `island_refuse` and `Ctx.island_route` never read a default, so
+# every compile is an internal error (r359 REC-1).
 SAB_ID='S5413-island-answer-not-kept'
 SAB_FILE='src/opt/select_engine.c'
 SAB_SUITES='reject'
-SAB_DESC='the `island` row of analyses[] names no record, so island_refuse is never reached and (*UCP)^\bfoo under -e utf8 loses its own diagnostic'
+SAB_DESC='the `island` row of analyses[] names no record, so its slot is written by no row and every compile is an internal error'
 SAB_DOC_FIGURE='docs/dev/lanes/capu4a_report.md, "Checks run". Exact re-run: bash tests/mech/run_sabotage_matrix.sh S5413'
 SAB_REACH='"$PCREC" -p rx -e utf8 --features all -o "$REACH_TMP/o.c" --pattern "(*UCP)^\\bfoo" 2>&1 | grep -qF "beside a word boundary over the Unicode word set" && echo REACH-ISLAND-RECORD'
 SAB_REACH_EXPECT='REACH-ISLAND-RECORD'

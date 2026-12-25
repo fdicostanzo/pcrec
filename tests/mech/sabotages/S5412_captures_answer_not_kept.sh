@@ -1,7 +1,7 @@
 # S5412 ([ENG-TDFA] U4a, lane capu4a, 2026-12-24) -- THE CAPTURES ROW KEEPS NO ANSWER.
 #
 # The `rec` column is what hands the row's verdict to its readers. Without it
-# the record stays CAPV_UNWRITTEN, which selection refuses by name: a reader
+# no row writes the slot, which the analysis loop refuses by name: a reader
 # never sees a default.
 SAB_ID='S5412-captures-answer-not-kept'
 SAB_FILE='src/opt/select_engine.c'

@@ -2218,9 +2218,10 @@ static void emit_group0(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
  * site writes through here, so the capture write a tagged artifact needs is
  * one addition (in `emit_group0`); the fill is the caller's gate's (the
  * SEARCH gate skips it by design on the VM hybrid's prefilter and at NCAPS
- * 1). That every site calls this is held by tests/codegen/
- * success_writer_scan.py: a hand-written span write in emitted text is red
- * wherever it stands (r233 F2). The
+ * 1). tests/codegen/success_writer_scan.py holds the writes: a span write in
+ * emitted text outside its listed writers is red, in the spellings it reads
+ * (r233 F2). A success that writes NO span stays green there; answers catch
+ * that. The
  * PcrecSuccess fields are exactly the ways the sites' bytes differ (guard,
  * line shape, naming, return); a new site picks values, never new text. */
 void pcrec_emit_dfa_success(Ctx *cx, StrBuf *c, const PcrecSuccess *s)
@@ -4379,7 +4380,9 @@ static CandRoute cand_route_of(Ctx *cx)
  * entry?"
  *
  * [ENG-TDFA] U4a WHO ASKS IS STATED (fixcap_design.md §4.2's reader table):
- * CAND_ASK_BODY for the search, CAND_ASK_CALLER for the match-here entry.
+ * CAND_ASK_BODY for the search, CAND_ASK_CALLER for the match-here entry,
+ * CAND_ASK_SEED for the landmark walk's per-seed point request, which the
+ * search body makes and so takes the search's route.
  * One engine finishes both today (`fit.chosen`), so the answers are equal
  * and no check can see a wrong asker; a captures split (U4d) gives the
  * search its own engine, and a reader naming the wrong asker is then a wrong
@@ -4387,10 +4390,15 @@ static CandRoute cand_route_of(Ctx *cx)
  * reads `dfa_writes_entries`. */
 static CandRoute cand_finish_of(Ctx *cx, unsigned char asker)
 {
-    if (asker == CAND_ASK_UNSTATED)
+    switch (asker) {
+    case CAND_ASK_BODY:
+    case CAND_ASK_SEED:     /* the search body makes it: the search's route */
+    case CAND_ASK_CALLER:
+        return cx->job->fit.chosen == ENGM_DFA ? cand_route_of(cx) : CAND_ROUTE_VM;
+    default:
         pcrec_ctx_fail(cx, 0, "internal error: the finisher's route was asked "
                        "with no asker stated");
-    return cx->job->fit.chosen == ENGM_DFA ? cand_route_of(cx) : CAND_ROUTE_VM;
+    }
 }
 
 /* Whether the DFA emitter writes this artifact's public entries, so a body it

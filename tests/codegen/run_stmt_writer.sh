@@ -4,8 +4,8 @@
 # light (no compiles); in `make test-codegen`. The run-time half is the
 # body's own tiling check (src/gen/vm_stmt.c, vm_tile), which every VM
 # compile in the suite exercises. [ENG-TDFA] U4a: and the DFA side's
-# one-writer rule, every DFA success is written by pcrec_emit_dfa_success
-# (success_writer_scan.py has the rule).
+# one-writer rule, a span write in emitted text stands in a listed writer
+# (success_writer_scan.py has the rule and what it cannot see).
 #
 # Usage: bash tests/codegen/run_stmt_writer.sh
 set -u

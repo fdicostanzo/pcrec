@@ -80,7 +80,9 @@ typedef struct {
 /* WHO KEEPS A ROW's ANSWER beyond the AND of the masks (register row 54,
  * docs/dev/guide/architecture.md part 3): the `rec` column. The analysis
  * loop stores a recorded row's answer under its own value here, so a reader
- * takes it from the record and never re-asks the row's predicate. */
+ * takes it from the record and never re-asks the row's predicate, except
+ * `sr_captures` (same answer today; U4c hands it the record). Each slot is
+ * written by exactly ONE row, and the loop refuses any other count. */
 typedef enum {
     REC_NONE,       /* read through its mask and its why alone */
     REC_CAPTURES,   /* `.value`: `EngineFit.caps_verdict` and its readers */
@@ -1745,14 +1747,19 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
      * used to wrap this provably ran exactly once. The file header has the
      * deletion's argument. */
     /* THE RECORDED ANSWERS (the `rec` column): read as the ROW's result,
-     * never by re-asking its predicate. The `captures` slot starts at
-     * CAPV_UNWRITTEN and is refused below if no row wrote it. */
-    RowAnswer rec[REC_N] = { [REC_ISLAND] = ROW_NO_CONSTRAINT };
+     * never by re-asking its predicate (`sr_captures` excepted). `writes`
+     * counts each slot's writers; a slot not written exactly once is refused
+     * below, so no reader sees a default or a silent second answer. */
+    RowAnswer rec[REC_N] = { { 0 } };
+    unsigned writes[REC_N] = { 0 };
     bool why_nd = false, node_fired = false, node_walk = false;
     for (size_t i = 0; i < sizeof analyses / sizeof analyses[0]; i++) {
         const EngineAnalysis *row = &analyses[i];
         const RowAnswer ans = row->forces(cx, root);
-        if (row->rec != REC_NONE) rec[row->rec] = ans;
+        if (row->rec != REC_NONE) {
+            rec[row->rec] = ans;
+            writes[row->rec]++;
+        }
         const bool fired = !(ans.mask & ENGM_DFA);
         if (fired && !why && !why_nd) {
             why = ans.why; why_pos = ans.pos; why_nd = row->why_from_walk;
@@ -1763,6 +1770,10 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
         }
         mask &= ans.mask;
     }
+    for (int k = REC_NONE + 1; k < REC_N; k++)
+        if (writes[k] != 1)
+            pcrec_ctx_fail(cx, 0, "internal error: recorded analysis answer "
+                           "%d was written %u times, not once", k, writes[k]);
     const RowAnswer iv = rec[REC_ISLAND];
     const unsigned char caps_verdict = rec[REC_CAPTURES].value;
     /* [CHECKERS] U2e-2 R2 THE ONE WHY WALK (checkers.md (e), r135 ruled):
@@ -1784,6 +1795,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
         if (node_walk) { node_why = w; node_why_pos = p; }
     }
 
+    /* the slot was written; this is the row's exit that states no `value` */
     if (caps_verdict == CAPV_UNWRITTEN)
         pcrec_ctx_fail(cx, 0, "internal error: the captures row recorded "
                        "no verdict");
