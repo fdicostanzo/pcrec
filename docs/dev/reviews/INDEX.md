@@ -269,3 +269,4 @@ Older entries: NOTES.md "Index entries moved out of CLAUDE.md" sections, and the
 - 2026-12-24 r360 pair-code (three critics): lane/pairfix 65fc1509c (D221) -- no wrong answer in 145 M cells; one new kind of loss, a text dense with matches (up to x6.8), to the owner; a floor, two spec texts and two descriptions to fix.
 - 2026-12-24 r361 capu4b-code (one critic): lane/capu4b e1aacbfd3 (U4b) -- the listing equals the compile on 112 comparisons; two spec sentences and two missing checks.
 - 2026-12-24 r362 mechtrust-code (one critic): lane/cutsuite a1f7432f1 (K259) and lane/plantcheck 4b7bb0fbd -- the scoring rule holds; the compile check misses plants under trace guards.
+- 2026-12-25 r363 ceiling3-code (one critic): lane/ceiling b1256866d (K236) -- no give-up at or below a stamp in about 3,000 patterns; one live cost term had no witness.
