@@ -57,3 +57,24 @@ Source at c132dbaf1; later commits are docs. For a code round; not merged. OWED,
   S1295, S1898, S3653, S3654, S4481) and 12 near them (S298, S642, S739, S742, S1141, S1820, S1822, S3683, S4410, S4411, S4427, S5414).
   No sabotage row was run here.
 - `make test`, for main to queue. Resource (alloc) and the sanitizers were not run; `part_decs_copy` is new heap code.
+
+## Repairs of r373 (lane capu4d2fix, 2026-12-25)
+- F1: `alloc_check.c`'s two hooks take `(Ctx *cx, void *ud)`.
+- F2: the compound witness is `^abc|x+$`; [facts-decisions] also fails if its artifact is not a compound. Sabotage row S5471
+  drops `part_splice`'s copy of the rows.
+- F3: `dfa_walks`'s anchored case is the path's members alone. F4: the listing's sentence. F5: the three comments.
+- Design: 4.2 and 4.5 put the search's cells in `cand_path_of`; F6 is one bullet of 4.7's U4d-iii gate.
+- main merged (docs only). `captures_tdfa.md` re-read and bumped. The mech shard table was reweighted for S5471 (whole file rewritten).
+  Summary drift left, not this lane's: `checkers_lookaround.md`, `pred_mapping.md`.
+
+Checks at 800f03307: `make strict` green; `run_facts_checks` 25 of 25, 388 stamps; S5471 DETECTED (facts 1 fail, 24 pass,
+clean tree green); `alloc-locked` green; anchors, reach-arm selftest, cloud population, doc, plan, spec-history and
+CLAUDE.md-size lints green.
+
+OWED:
+- box queue `300-capu4d2fix-sweep`: `emit_sweep.py` main 3ad4072d1 against 800f03307, byte and utf8. Wanted `DONE rc=0` twice,
+  no movers. Logs under the queue's run directory, output under `scratch/capu4d2fix/sweep-{byte,utf8}`. A direct one-process
+  run yielded the box lock to queued jobs and was stopped with no result.
+- box queue `300-capu4d2-sweep` (source c132dbaf1): not yet run.
+- cloud `mechrows` `capu4d2` (21 rows at 71a11f3bb): still queued on GitHub when looked at.
+- `make test`: main sends it to the cloud.
