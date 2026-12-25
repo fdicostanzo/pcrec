@@ -40,6 +40,7 @@ UNLISTED = ['attempt:memchr', 'attempt:none', 'locate:char-step', 'locate:empty'
 SHORT = '61 0a c3a9 a9 c3 e282ac 62'     # a \n e-acute, a stray, a cut lead, euro, b
 WORD = '61 0a c3a9 a9 c3 666f6f 62'      # with `foo` for the euro
 WIDE = 'f09d92b3 c3a9e0a495666f6f 0a a9'  # a letter of 4 bytes, letters of 2 and 3 with `foo`, \n, a stray
+FULL = 'f09d92b3 c3a9 666f6f 0a a9'      # a letter of 4 bytes alone, so that two can stand in front of `foo`
 W = [                                    # row, pattern, flags, tokens
     ('attempt:memchr', '(?m)^', '', SHORT),
     ('attempt:memchr', '(?m)^(?<!a)é?', '', SHORT),
@@ -54,6 +55,9 @@ W = [                                    # row, pattern, flags, tokens
     # there, and the search ends on a match that is none: the next word is lost)
     ('locate:char-step', r'\bfoo\b', '--ucp', WORD),
     ('locate:char-step', r'\b\w{2}foo', '--ucp', WIDE),
+    # two letters of 4 bytes in front of `foo` use all of K: a start that stops short of K bytes back
+    # is seen only there. It does not replace the row above, which alone sees the dropped round-up
+    ('locate:char-step', r'\b\w{2}foo', '--ucp', FULL),
     ('locate:rev-end', r'\B$', '', SHORT),
     ('locate:rev-end', '[^a]*$', '', SHORT),
     ('locate:cover', 'foo', '', WORD),

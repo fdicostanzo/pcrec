@@ -239,8 +239,14 @@ static void one_text(const unsigned char *t, size_t n)
     }
 }
 
-static size_t unhex(const char *h, size_t hn, unsigned char *out)
+/* a token longer than its `cap` bytes is refused: written on, it would run into
+ * the next one and the texts asked would not be the ones named */
+static size_t unhex(const char *h, size_t hn, unsigned char *out, size_t cap)
 {
+    if (hn / 2 > cap) {
+        fprintf(stderr, "start_moves_driver: token %s is longer than %zu bytes\n", h, cap);
+        exit(2);
+    }
     for (size_t i = 0; i + 1 < hn; i += 2) {
         char b[3] = { h[i], h[i + 1], 0 };
         out[i / 2] = (unsigned char)strtoul(b, NULL, 16);
@@ -256,9 +262,9 @@ int main(int argc, char **argv)
     if (argc != 7) return 2;
     pattern = argv[1];
     for (char *s = strtok(argv[3], " "); s && nt < 16; s = strtok(NULL, " "), nt++)
-        tl[nt] = unhex(s, strlen(s), tok[nt]);
+        tl[nt] = unhex(s, strlen(s), tok[nt], sizeof tok[nt]);
     const int longest = atoi(argv[4]);
-    fl = unhex(argv[5], strlen(argv[5]), fill);
+    fl = unhex(argv[5], strlen(argv[5]), fill, sizeof fill);
     gstart = strchr(argv[6], 'g') != NULL;
     stepped = strchr(argv[6], 's') != NULL;
     if (G_NCAPS > MAXCAP) return 2;
