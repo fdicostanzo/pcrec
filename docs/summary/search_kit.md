@@ -1,9 +1,9 @@
 # Search sites and the memfn kit
-verified: 8dd599d6ec95b0e8404660ecfb82b810d493d4d6 2026-12-25
+verified: 5a52812b18df578eb609b165f972bdf5f45e340f 2026-12-25
 
 **Delegation** (D146): pcrec describes a search SITE to the kit: operation, operands,
 proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns C text and owns
-every choice (SIMD forms, the scalar fallback, libc calls). The seam carries facts, never methods (D157). Targets are opaque tokens pcrec validates by asking the kit (D146 add. 1).
+every choice (SIMD forms, the scalar fallback, libc calls). The seam carries facts, never methods (D157).
 Umbrella [MEMFN]; only main files kit requests (memfn/docs/requests.md).
 
 **Layers** (D147): the scalar algorithm stays live and improvable forever; SIMD is a layer that must beat the
@@ -14,13 +14,16 @@ end-stage lever. glibc memchr is SIMD, so the "scalar" arm gets it too.
 **Closed: walk vs V1** (Frank 2026-10-21; docs/design/memfn/walk_vs_v1_record.md): set-FIND uses the
 walk when the subject is unknown. V1 (8-byte SWAR set search, mask kept between calls), M64, flatten and the
 adaptive twin were measured and CLOSED: dense predictable stops make per-stop bookkeeping cost more than the
-skip saves. No retry without new evidence (§6 there). flipspike's (d), a resumable SWAR mask search, repeated it: REFUTED in scalar form, SIMD not measured (D210).
+skip saves. flipspike's (d), a resumable SWAR mask search, repeated it: REFUTED in scalar form, SIMD not measured (D210).
 
 **Open search-cost evidence: [OPT-A]** (rare-byte pick, memchr2/3, multi-byte literal search; not started,
 picked by measurement in [OPTLOOP]).
 - jitloss (docs/dev/lanes/jitloss_report.md): most syntax@0.2 losses to pcre2-jit: memchr restarted per candidate on a frequent first byte; evidence on [OPT-A], NOT widened into [FLIP-LOSSES].
 - flipspike (c) memchr2/3: WEAK (3 of 25 K1 patterns).
 - Kit request R-53 (byte-set find, k=1; scalar first, D210) is designed with R-54 on the kit branch. 2026-12-20: owner "spans u1 go: go"; U1 (byte-identical seam refactor) BUILT there, its code round owed; D212 add. 4 lifts the opt hold for pcrec hunks of steps through U5 (not a build go); D186 add. 3: regime rows read only a caller-named `--analysis`.
+
+**Reverse floor** (D208 add. 10; docs/spec/tuning.md §2.62; pcrec's): the pass back to a match's
+start stops where the forward scan started.
 
 **Search work now.** Kit request R-54 (amendment 1, the STAY seam, D211 DIS-1..6; D211 add. 1: pcrec
 states the STAY SET once, the kit derives exit/count and returns a per-state skip-or-step verdict via `mf_ask`;

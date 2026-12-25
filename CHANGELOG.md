@@ -38,6 +38,11 @@ scaffolding version, which changes far more often than a release does. See
   and before the classes beside it (`docs/spec/tuning.md` §2.61): `[ab]/user`
   tests `user` first. About 9% less work where it applies;
   `--memfn=no-text-first` gives the previous order. No answer changes.
+- **A search that jumps to its fixed text finds the match's start without
+  reading the skipped text again** (`docs/spec/tuning.md` §2.62). One match
+  of `\bkey=[a-z]+[^#]*d\b` at the end of 256 KiB takes 25,000 instructions
+  instead of 4.5 million. On texts dense in matches 13 of 236 patterns of the
+  test corpus cost over 5% more, 16% at worst. No answer changes.
 - **`rx_info.subject_ceiling` is a promise now** (`docs/spec/match_api.md`
   §6): with a figure over 1, no search gives up for want of frames on a text
   of at most that many bytes, on the default storage. It used to leave out
