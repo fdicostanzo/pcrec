@@ -62,6 +62,8 @@ tilde	-	a&(?i)~b	6	'~' stands only at the very start of an operand of '&', befor
 9	-	(?>a+)(?:a&a)b	0	this atomic group needs the VM engine, which cannot run '&'
 9	-	\d+&(?>a|ab)c	4	this atomic group needs the VM engine, which cannot run '&'
 9	-	(a)a++(?:a&a)	5	this possessive quantifier needs the VM engine, which cannot run '&'
+9	-	(?>a+)(?:(?:a&a)\b|x)c	0	this atomic group needs the VM engine, which cannot run '&'
+9	--count-groups	(a)a++(?:a&a)	5	this possessive quantifier needs the VM engine, which cannot run '&'
 9	-	a++&a	2	this possessive quantifier needs the VM engine, which cannot run '&'
 9	-	\d+&~(?>\d+)	5	this atomic group needs the VM engine, which cannot run '&'
 10	-	(a)\1&aa	3	\1 needs the VM engine, which cannot run '&'

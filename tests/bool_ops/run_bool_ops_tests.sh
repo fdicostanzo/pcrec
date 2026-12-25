@@ -96,11 +96,11 @@ grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | tr '\n' '\0' | xargs -0 -P "$JOBS" -I{
 want_n="$(grep -vc '^#' "$SCRIPT_DIR/refusals.tsv")"
 got_n="$(grep -c '^OK ' "$RES")"
 rows="$(sed -n 's/^OK //p' "$RES" | LC_ALL=C sort -u | tr '\n' ' ')"
-if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 96 ] && [ "$rows" = "1 10 11 12 13 2 3 4 5 6 7 8 9 empty tilde " ]; then
+if [ "$got_n" = "$want_n" ] && [ "$want_n" -eq 98 ] && [ "$rows" = "1 10 11 12 13 2 3 4 5 6 7 8 9 empty tilde " ]; then
     ok "refusals: $got_n texts, whole, over all 13 rows and the two of the grammar"
 else
     grep '^BAD' "$RES" >&2
-    bad "refusals: $got_n of $want_n texts (pinned 96); rows with a passing case: $rows"
+    bad "refusals: $got_n of $want_n texts (pinned 98); rows with a passing case: $rows"
 fi
 # No refusal of an `&` program may offer the VM; row 12 names the option the caller gave.
 if grep -v '^#' "$SCRIPT_DIR/refusals.tsv" | awk -F'\t' '$1 != 12 && $5 ~ /--engine=vm/ { f = 1 } END { exit !f }'; then
