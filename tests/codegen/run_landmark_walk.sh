@@ -133,7 +133,9 @@ EOF
 # is the one place that moves the guard's bound, which every form of the guard
 # reads. The text ends in the needed byte (a space no match can use): without
 # it the needed-byte test (D232) answers first and hides the guard.
-pat='[a-z]+@(?:[a-z]+@)*[a-z]+ '
+# TWO CELLS, one for each form the guard is written in: with the needed-byte
+# test's own cost account beside it (`lmwalk_pays`), and without. Each cell
+# asserts its form, so neither can move onto the other unseen (r367 F1).
 guard='lmwalk_reach = scan_position;'
 cat > "$WORKDIR/reach.c" <<'DRIVER'
 #include <stdio.h>
@@ -166,30 +168,38 @@ reach_growth() {   # $1 = artifact .c, $2 = label -> "t1 t2" in ns per search at
     b="$("$TIMEOUT_BIN" 30 "$WORKDIR/reach_$2" 8000)" || return 1
     echo "$a $b"
 }
+while IFS='|' read -r form pat; do
 if "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx -o "$WORKDIR/g.c" --pattern "$pat" 2>/dev/null; then
+    if grep -q lmwalk_pays "$WORKDIR/g.c"; then have=needed-byte; else have=plain; fi
+    if [ "$have" = "$form" ]; then ok "[reach $form] '$pat' writes the guard in this form"
+    else bad "[reach $form] '$pat' writes the guard in the $have form: this cell no longer holds its own"; fi
     if g="$(reach_growth "$WORKDIR/g.c" guarded)"; then
         read -r t1 t2 <<< "$g"
-        if [ "$t2" -lt $((8 * t1)) ]; then ok "[reach] 2,000 -> 8,000 landmarks, no match: $t1 -> $t2 ns (under x8: linear)"
-        else bad "[reach] 2,000 -> 8,000 landmarks: $t1 -> $t2 ns (x8 or more): the reach guard does not hold the walk linear"; fi
+        if [ "$t2" -lt $((8 * t1)) ]; then ok "[reach $form] 2,000 -> 8,000 landmarks, no match: $t1 -> $t2 ns (under x8: linear)"
+        else bad "[reach $form] 2,000 -> 8,000 landmarks: $t1 -> $t2 ns (x8 or more): the reach guard does not hold the walk linear"; fi
     else
-        bad "[reach] the witness did not build, or did not answer no match: $(head -3 "$WORKDIR/reach_guarded.log" 2>/dev/null)"
+        bad "[reach $form] the witness did not build, or did not answer no match: $(head -3 "$WORKDIR/reach_guarded.log" 2>/dev/null)"
     fi
     # the control: the case is reached only if taking the guard out of the text makes the growth quadratic
     if [ "$(grep -cF "$guard" "$WORKDIR/g.c")" != 1 ]; then
-        bad "[reach] control: the artifact does not hold the guard line '$guard' exactly once"
+        bad "[reach $form] control: the artifact does not hold the guard line '$guard' exactly once"
     else
         sed 's/lmwalk_reach = scan_position;/(void)scan_position;/' "$WORKDIR/g.c" > "$WORKDIR/u.c"
         if u="$(reach_growth "$WORKDIR/u.c" unguarded)"; then
             read -r u1 u2 <<< "$u"
-            if [ "$u2" -ge $((8 * u1)) ]; then ok "[reach] control, reached: with the guard cut out $u1 -> $u2 ns (x8 or more)"
-            else bad "[reach] control: with the guard cut out $u1 -> $u2 ns (under x8): the witness no longer reaches the guard"; fi
+            if [ "$u2" -ge $((8 * u1)) ]; then ok "[reach $form] control, reached: with the guard cut out $u1 -> $u2 ns (x8 or more)"
+            else bad "[reach $form] control: with the guard cut out $u1 -> $u2 ns (under x8): the witness no longer reaches the guard"; fi
         else
-            bad "[reach] control: the cut artifact did not build or run"
+            bad "[reach $form] control: the cut artifact did not build or run"
         fi
     fi
 else
-    bad "[reach] the witness does not compile"
+    bad "[reach $form] the witness does not compile"
 fi
+done <<'EOF'
+needed-byte|[a-z]+@(?:[a-z]+@)*[a-z]+[ ]
+plain|[a-z]+@(?:[a-z]+@)*[0-9]
+EOF
 
 # ---- §4 the measurement card builds and runs (smoke: never a timing) ------
 if PCREC="$PCREC" CC="$CC" TMPDIR="$WORKDIR" bash "$ROOT_DIR/tests/landwalk/card_lwalk.sh" --smoke \
