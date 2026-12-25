@@ -5,9 +5,8 @@ verified: bd7858ee119098b525e07656762d453611a75cd0 2026-12-24
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
 Owner rulings D208 adds. 2-6: a pattern whose only VM reason is captures gets a DFA artifact reporting them
 (`RX_ENGINE` "dfa", `RX_NCAPS` > 1); DEFAULT ON for admitted patterns (add. 3); the timing check GATES the
-landing under D186 + D206 add. 4's frozen noise floor (add. 4); and add. 5: the owner said "tag-cap-dial: agree (a) with lean", the lean being "yes in principle,
-raise-only, the design choosing the cap's unit, no dial if the cap is structural"; main recorded it as agreement
-with the lean, to be confirmed at the design round, so the dial is conditional, not a settled raise-only dial.
+landing under D186 + D206 add. 4's frozen noise floor (add. 4); and add. 5: a tag cap's dial is agreed in principle
+(raise-only, the design choosing the unit, none if the cap is structural), to be confirmed at the design round.
 
 **Architecture.** docs/design/dfa_engine/tdfa_arch.md rev 3, ACCEPTED 2026-12-12 (reviews r226 NOT READY,
 r227 READY WITH TEXT FIXES). Spike evidence: studies/dfacap_spike/ (priority-ordered TDFA matched PCRE2 capture
@@ -16,12 +15,13 @@ fixed-offset, 217 operation-free finish, 113 tagged finish.
 
 **Stage 1 = fixed-offset captures only** (D208 add. 6: "the capture optimization that doesn't require an extra
 pass of any kind ... puts the rest on even footing"). Design of record
-docs/design/dfa_engine/fixcap_design.md, revised 2026-12-24 after review r354 (lane capdesign2; PROPOSED): of 877
+docs/design/dfa_engine/fixcap_design.md, revised 2026-12-24 after reviews r354 and r356 (lanes capdesign2, capdesign3; PROPOSED): of 877
 captures-only patterns 503 have every group at a fixed place, and 471 of them get the SPLIT (§4): search and find-all end at
 the DFA's span and fill the groups by addition, match-here keeps today's VM code. Instruction counts: search and size about
 halve, match-here unchanged; six class strings search up to x2.3 slower on text without a match, as their group-free twins
 do. The whole-artifact move to the DFA stays only for `--engine=dfa`, `&` and the UCP boundary. Owner BUILD GO for U1-U3
-only ("fixcap3: go"); U4 waits on his answer to the note's page.
+only ("fixcap3: go"); U4 waits on his answer to the note's page. A split that crosses a cap
+is dropped unrecorded (§4.2).
 
 **Units** (docs/design/dfa_engine/fixcap_design.md §9):
 - U1 = RF-2 + K188: override and island refusal read row 1's recorded verdict. LANDED 7f3f7f591; r231 READY WITH
@@ -35,7 +35,7 @@ only ("fixcap3: go"); U4 waits on his answer to the note's page.
 - U4 the consumer, NOT started, proposed as four landings: U4a groundwork (register row 54, `cand_finish_of` takes its asker,
   r233 F2), U4b the listing of a `.rxt` composition (§12), U4c the full move where there is no VM or `--engine=dfa` asks,
   U4d the split of the 471, with a public deny flag and the new stamp `RX_VM_SEARCH` (one abi step); only U4d waits for the
-  timing rule (§6: 69 patterns, one night window, five classes judged each by itself, a floor measured in the window).
+  timing rule (§6: 69 patterns, one night window, five classes judged each by itself). r356: U4a-U4c ready, U4d after main's re-check.
 - Next after U4: group 0 at a fixed place, `(?<0>B)` (§7), then tag edges (§8).
 - U5 the VM consumer: DEFERRED (D77).
 

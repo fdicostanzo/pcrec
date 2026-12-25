@@ -1,0 +1,48 @@
+{'split': 463, 'text of the trial2 split': 463, 'match-here text of today': 463, 'empty DFA artifact': 8}
+moves (count, name, first example: pattern, today, split)
+  171 RX_DFA_PREFILTER ('(b|c)', '"byte-class"', '"none"')
+  171 .prefilter ('(b|c)', '"byte-class"', '"none"')
+  163 RX_DFA_SCAN ('a(b|c)+d', '"unanchored"', '"landmark-walk"')
+  163 .scan ('a(b|c)+d', '"unanchored"', '"landmark-walk"')
+  160 .search_form ('(b|c)', '"end-minus-width"', '"attempt-start"')
+  160 RX_DFA_START ('(b|c)', '"end-minus-width"', '"attempt-start"')
+  93 RX_DFA_PREFILTER_OFFSETS ('(\\\\bfoo)', '"0,1*"', '"none"')
+  57 RX_REQ_WHY ('a(b|c)+d', '"emitted"', '"dominated"')
+  49 RX_REQ_HANDOFF ('(\\\\bfoo)', '"0"', '"none"')
+  39 RX_MEMFN_LIBC ('(b|c)', '"none"', '"memchr"')
+  30 RX_END_WINDOW ('(ab)(c)$', '"4"', '"none"')
+  28 RX_DFA_UNIFORM_FOLDS ('(a|b)\\\\g<1>', '0', '1')
+  23 RX_DFA_TABLE ('((?<=xa)b|(?<=b)[bc]){2}d', '"premultiplied"', '"mixed"')
+  22 RX_VM_RESEED ('(\\\\w{1,2})(?:(?=)|)$', '"adaptive-dense"', '"exact"')
+  20 RX_REQ_RUN ('(a)\\\\10', '"6108"', '"6108@1"')
+  10 RX_DFA_SCAN_EDGE ('(\\\\bfoo)', '"none"', '"range"')
+  6 RX_RUN_WORDS ('([ac])x', '0', '1')
+  2 RX_VM_PRUNE_CEILING ('((?<=xa)b|(?<=b)[bc]){2}d', '"subject-end"', '"prefilter-window"')
+RX_VM_RESEED {('"exact"', '"exact"'): 441, ('"adaptive-dense"', '"exact"'): 2, ('"clamped"', '"exact"'): 2, ('"adaptive"', '"exact"'): 18}
+RX_VM_PRUNE_CEILING {('"prefilter-window"', '"prefilter-window"'): 117, ('"none"', '"none"'): 344, ('"subject-end"', '"prefilter-window"'): 2}
+.match_form {('NULL', 'NULL'): 463}
+RX_UNROLL_K_WHY {('"default"', '"default"'): 463}
+object bytes, today -> split
+  (a[bc]{6})(?=(?:x|yz){1,40}q) 9260 48783 x5.27
+  (foo)(?=.{0,10}bar)(?!.{0,10}baz) 5541 14845 x2.68
+  ([ab]*a[ab]{9})c 18091 30218 x1.67
+  (\w)\b 4828 2343 x0.49
+size term: pattern, today's K and reason, the split's, match-here text equal
+  ((?:(?:(?:a|b){41}){41}){41})x ('8', '"default"', '"hybrid"') ('8', '"default"', '"hybrid"') not split True
+  (?:(?:(?:a|b){41}){41}){41}(x) ('8', '"default"', '"hybrid"') ('8', '"default"', '"hybrid"') not split True
+  ((?:(?:[a-z][0-9]|xy){1,60}q){1,60})z ('1', '"size-model"', '"hybrid"') ('1', '"size-model"', '"hybrid"') not split True
+  ((?:(?:(?:a[bc]|de|f){1,9}g){1,30}h){1,30})z ('4', '"size-model"', '"hybrid"') ('4', '"size-model"', '"hybrid"') not split True
+  ((?:(?:ab|c){3,50}d){2,50})e ('8', '"default"', '"hybrid"') ('8', '"default"', '"hybrid"') split True
+
+== --tune=2
+differs: utf8 (\\p{Xwd})x ('#define RX_VM_PREFILTER_WHY "size cap retry, hybrid 1012139 > 1000000"', '#define RX_VM_PREFILTER_WHY "size cap retry, hybrid 1013650 > 1000000"')
+differs: utf8 x(\\p{Xwd})y ('#define RX_VM_PREFILTER_WHY "size cap retry, hybrid 1008160 > 1000000"', '#define RX_VM_PREFILTER_WHY "size cap retry, hybrid 1008719 > 1000000"')
+{'split': 461, 'text of the trial2 split': 461, 'match-here text of today': 463, 'empty DFA artifact': 8, 'not split, equal to today': 2, 'TEXT DIFFERS from the trial2 split': 2}
+moves (count, name, first example: pattern, today, split)
+== --tune=-2
+{'split': 463, 'text of the trial2 split': 463, 'match-here text of today': 463, 'empty DFA artifact': 8}
+  ((?:(?:(?:a|b){41}){41}){41})x ('1', '"size-model"', '"hybrid"') ('1', '"size-model"', '"hybrid"') not split True
+  (?:(?:(?:a|b){41}){41}){41}(x) ('1', '"size-model"', '"hybrid"') ('1', '"size-model"', '"hybrid"') not split True
+  ((?:(?:[a-z][0-9]|xy){1,60}q){1,60})z ('1', '"size-model"', '"hybrid"') ('1', '"size-model"', '"hybrid"') not split True
+  ((?:(?:(?:a[bc]|de|f){1,9}g){1,30}h){1,30})z ('4', '"size-model"', '"hybrid"') ('4', '"size-model"', '"hybrid"') not split True
+  ((?:(?:ab|c){3,50}d){2,50})e ('1', '"size-model"', '"hybrid"') ('1', '"size-model"', '"hybrid"') split True

@@ -10,7 +10,7 @@ lengths), nor does `(a)|b` (the group is not always set); those stay exactly as 
 
 **What changed since the first version of this page.** That version moved these patterns off the backtracking engine
 completely, and "does it match HERE?" (no search) got slower for two patterns in three. Now only search and find-all
-change. "Does it match HERE?" keeps today's code.
+change. "Does it match HERE?" keeps today's code, so nothing is left to decide about it.
 
 **Who it reaches.** Of the 877 patterns in our test and bench sets that use the backtracking engine only because of a
 group, 471 change. The other 406 stay as they are.
@@ -28,9 +28,8 @@ by more than 4.4 %):
 | "does it match HERE?" | 3 % fewer | no change | none; on a 300-character run, 2 by at most 9 % |
 
 On 44 ordinary short patterns chosen by the reviewer (`foo(bar)`, `^(\d+)$`, `"([^"]*)"`) search takes half the
-instructions and match-here is unchanged. All five `--tune` positions give the same picture.
-
-**What is left of the match-here loss:** nothing to decide; the source of that code is the same as today's.
+instructions and match-here is unchanged. The five `--tune` positions agree but for one row: at +1 and +2, search on the
+match alone is worse for 7 patterns, by at most 29 %. Outside our sets a matcher CAN grow: x1.7, x2.7, x5.3 on three odd ones.
 
 **What it opens.** Some patterns pcrec REFUSES today would compile: a group beside `&` (`(a+)b&a*b`), and a group beside a
 Unicode word boundary (`(*UCP)\b(ab)\b`). For the predicate work this is groundwork more than result: of 52
@@ -44,11 +43,12 @@ varying length). Those need the later step, which builds on this one.
    2 to 4 hours in one night. A "no" costs the gains above and leaves the refused patterns refused, and the later step for
    varying places would have to build the same groundwork first. My recommendation: yes.
 2. `class-string-search`: your rule is that no kind of use may get slower, and six patterns do, when the text holds no
-   match or a rare one: strings of wide character classes like `([aeiou])[bcdfg][hjklm]...`, x1.5 to x2.3. (The same six
-   take half to three quarters fewer instructions when matches are dense.) The same pattern WITHOUT its group already
-   searches this way today: the choice of search is at fault, not the group. May they land with the rest, if the timing
-   confirms them, with an option that restores today's code? The other side: leaving them out needs a rule about search
-   choice inside the capture code. My recommendation: yes, and mend the search choice for both kinds later.
+   match or a rare one, x1.5 to x2.3: four strings of wide character classes like `([aeiou])[bcdfg][hjklm]...`, and two with a
+   single wide class at a word edge (the everyday `(\w)\b`, not in our sets, is x2.4). When matches are dense the six take
+   half to three quarters fewer. The same pattern WITHOUT its group already searches this way today: the choice of search
+   is at fault, not the group. May they land with the rest, if the timing confirms them, with an option that restores
+   today's code? The other side: leaving them out needs a rule about search choice inside the capture code. My
+   recommendation: yes, and mend the search choice for both kinds later.
 3. `group-zero-reach` (for the step after this one, `(?<0>...)`; nothing here waits for it): with `\d(?<0>\d)` on `123`,
    the first match reports the `2`. May the next match use that `2` as its leading digit and report `3`? PCRE2 has both
    behaviours. "No", like `\d\K\d`: each character is used once, and the next search is a plain scan from the end of the
@@ -59,10 +59,12 @@ varying length). Those need the later step, which builds on this one.
 
 ---
 
-STATUS: DESIGN, PROPOSED, revised from review r354 (docs/dev/reviews/2026-12-24-r354-capdesign-design.md); NO BUILD GO for
-section 9's U4 (lane capdesign2, 2026-12-24). U1, U2, U3 are on main. Earlier reviews: r228, r230, r231, r233, r240.
+STATUS: DESIGN, PROPOSED, revised from reviews r354 and r356 (docs/dev/reviews/2026-12-24-r354-capdesign-design.md,
+2026-12-24-r356-capdesign2-design.md); NO BUILD GO for section 9's U4 (lanes capdesign2, capdesign3, 2026-12-24).
+U1, U2, U3 are on main. Earlier reviews: r228, r230, r231, r233, r240.
 SCOPE (D208 add. 6, the owner): "the capture optimization that doesn't require an extra pass of any kind". No finish
-pass, no tag in any machine, no backreference on the DFA. Evidence: `docs/dev/lanes/capdesign2_evidence/` (the split),
+pass, no tag in any machine, no backreference on the DFA. Evidence: `docs/dev/lanes/capdesign3_evidence/` (where the split
+is decided, what a declined one leaves, the timing rule), `docs/dev/lanes/capdesign2_evidence/` (the split),
 `docs/dev/lanes/capdesign_evidence/` (the full move, the recount), `dfa_captures/fixcap_*` (the model and its oracle).
 
 WORDS: TODAY is main's compiler. The SPLIT is this proposal: search and find-all end at the DFA's span, match-here stays on
@@ -75,7 +77,7 @@ the caller asked for the DFA (4.6).
 |---|---|---|---|
 | G1 | a search never runs the VM only to write constants | callers of search and find-all | 471 census patterns; section 6 shows no class of patterns slower than its floor in any timed regime |
 | G2 | match-here does not lose | callers of match-here | its C text equals today's on every split artifact (463 of 463 in the trial) |
-| G3 | every other artifact is untouched | everyone | the identity gate's movers equal the manifest exactly (one declared new stamp aside) |
+| G3 | every other artifact is untouched, one whose split was tried and declined included | everyone | the identity gate's movers equal the manifest exactly (one declared new stamp aside) |
 | G4 | programs refused today only for a fixed group compile | predicate track, `bool-ops`, UCP users | section 3.3's witnesses compile and answer right |
 | G5 | one engine-neutral per-group record, read by every consumer | the later tagged stage, group 0, predicate labels | no second derivation (grep at review) |
 
@@ -183,6 +185,9 @@ which read `\10`, `\12` before the groups as backreferences; PCRE2 and pcrec rea
 group. The full move would have changed it on 110 of the 921. The only `RX_ENGINE` movers are the 8 never-matching patterns
 of 4.5.
 
+AN ARTIFACT THAT IS NOT SPLIT is today's, byte for byte, the new stamp `RX_VM_SEARCH "vm"` aside. That holds where a split was
+tried and declined too (4.2): no other stamp says so. No mover is allowed by name.
+
 ### 3.3 Programs refused today that compile
 
 These are not in the census: it counts what compiles. They have no VM twin, so nothing can get slower.
@@ -208,47 +213,102 @@ A pattern is split when all of these hold; else its artifact is today's:
 
 1. the only reason it is on the VM is its captures (the `captures` row alone excludes the DFA);
 2. every group is dead or fixed (the fact of section 2);
-3. its artifact has a prefilter, and that prefilter's language is the pattern's own (not count-collapsed).
+3. its artifact has a prefilter;
+4. that prefilter's language is the pattern's own (not count-collapsed);
+5. no earlier attempt of this compile was a split that failed (4.2, "A split that fails").
 
-Condition 3 is today's admission decision (T2, `pf_admits[]`), read, not repeated: a pattern that can match the empty text
-has no prefilter by default, `--engine=vm` and `-fno-prefilter` have none, and an overflowed DFA has a collapsed one or
-none (`x([a-z]{20})y`). All of them stay as they are with no row of their own. Of the 503 resolved patterns 32 are nullable
-and 471 are split.
+Conditions 3 and 4 are two decisions of today, read, not repeated, and they are made at DIFFERENT places:
+
+| fact | decided by | when |
+|---|---|---|
+| 3, there is a prefilter | T2, `pf_admits[]` | in `pcrec_select_engine` |
+| 4, its language is exact | T3, `pflw_rows[]` (`pflw_walk`, `compile.c`), from the retry state (`collapse_reason`), `-fprefilter-collapse` and the pattern's counted repeats | later, where the machines are built |
+
+A pattern that can match the empty text has no prefilter by default, `--engine=vm` and `-fno-prefilter` have none; an
+overflow or a size cap gives a collapsed one or none, `-fprefilter-collapse` a collapsed one where there is a counted
+repeat. All stay as they are with no row of their own. Of the 503 resolved patterns 32 are nullable and 471 are split.
 
 ### 4.2 It is one value, at the seam that exists
 
-`EngineFit` gains the search entry's finish engine beside `chosen`, written once in `pcrec_select_engine`, after the
-prefilter decision. `cand_finish_of` takes the asker:
+`EngineFit` gains the search entry's finish engine beside `chosen`. `pcrec_select_engine` records whether conditions 1 to 3
+hold. The value itself is written ONCE, at T3 in `compile_driver`, the place where the last fact it needs exists:
+
+- T3's walk moves up, above the choice of the exact NFA's lowering. All its inputs exist there (`chosen`, two option bits, the
+  repeat bit, the nullable fact, the retry state); only the recorded NFA size waits for the build, and stays where it is.
+- The next statement writes the search's engine: the DFA where conditions 1 to 5 hold. The one after it picks the lowering from
+  that value. Between the decision and its use there is no other step, so the two cannot disagree on any input.
+- `Ctx.product.dfa` (the latch "this attempt's lookarounds run on the DFA", set in `pcrec_select_engine` when `chosen` is the
+  DFA) is set here too for a split. Its readers (the cells budget in `dfa.c` and `dfamemo.c`, `decline-product`, the
+  driver's checker test) all run after this point.
+- [NEVER-MATCH] writes `chosen` once more, after the machines are built (`compile.c`). A split it turns into an empty DFA
+  artifact answers as a DFA artifact for BOTH askers, so the caller's asker tests `chosen` and never "is it split"
+  (`(a)\b(b)`, whose `match_form` must stay `"nomatch"`; the trial had this wrong once and the check below caught it).
+
+The previous text decided it in `pcrec_select_engine`, before T3, and left an assertion to catch the difference. User input
+reached it (r356 F1): `(\p{L}{4})x`, `^(\p{L}{3})$`, `(\p{L}{3}\p{N}{3})`, `(\w{30})\p{L}{10}` in utf8 and `x([a-z]{3})y
+-fprefilter-collapse` compile today and were refused.
+
+A SPLIT THAT FAILS. A split attempt can cross a cap that today's hybrid does not: its machines carry the lookarounds, and its
+text can be larger. The attempt is then DROPPED: the compile starts again with the split denied and with nothing else
+changed, so the next attempt IS today's first attempt and everything after it is today's. Rules:
+- It is asked first at the driver's recovery point, after `nomem` (an allocation failure or an internal error is still the
+  compile's answer) and BEFORE the refused attempt's figures are noted, the unroll ladder is entered or `fit_rungs[]` is
+  walked. In the table it is a row `decline-split`, `once`, every state cell KEEP, no carry, no stamp cell, no drop note.
+- Any refusal takes it, on a default attempt. A trial of the unroll ladder keeps its meaning ("this factor is out"): the default
+  split has compiled by then.
+- `COMPILE_MAX_ATTEMPTS` grows by one. So the ladder's own rows (`sel1-collapse`, `sel1-drop`, `decline-product`,
+  `prefilter-collapse`, the drops) never see a refused split.
+- The cost is one wasted attempt, only where a split fails: none of the 471 at the default dial, 2 at `--tune=+2`.
+
+Checked on the trial (`same3.py`): 0 patterns newly refused and 0 artifacts moved without being split, over
+the census at the default dial and at `--tune=+2` and `-2` (6,740 patterns each), the 5,815 of them written for bytes read as
+utf8 as well (the utf8 and UCP test files' wide classes are in both), and 60 patterns of the reviewer's kind under 53 options.
+On 463 census patterns the split stands at the default dial; at `+2` two are declined and are today's artifacts (`(\p{Xwd})x`).
+The same check on the previous trial finds 7 and 7 among the reviewer's patterns, so it can fail.
+
+`cand_finish_of` takes the asker:
 
 | asker | today | split |
 |---|---|---|
 | search body | DFA route if `chosen` is the DFA, else VM | DFA route if the SEARCH's engine is the DFA, else VM |
 | caller at a position | the same | DFA route if `chosen` is the DFA, else VM |
 
-Everything below reads its own asker's route, as it does today (about 35 readers of the route in `emit_dfa.c`; the build
-walks each and names its asker). No second selection stands beside this one, which is review r354's condition.
+Everything below reads its own asker's route, as it does today. No second selection stands beside this one, which is review
+r354's condition. WHICH ASKER each reader has (main's tree: 35 calls of `cand_finish_of` in 28 functions of `emit_dfa.c`, and
+the readers of `chosen` itself). This table is U4a's review item, because U4a's own gate cannot see a wrong asker (section 9):
+
+| asks about | readers |
+|---|---|
+| the CALLER at a position | `dfa_match_of` (hence `dfa_match_form`, `dfa_match_name`); `emit_info_def` (`match_form`); in `cand_path_of` the match-here root and the VM-program bit (reads `chosen`); `emit_iter.c`'s `retry_machine_applies` and `retry_matcher_applies` (read `chosen`) |
+| BOTH, the union of the two answers | `pcrec_cand_finish_needs`: it decides whether the anchored machine is built, and on a split artifact the window search and the landmark walk need that machine though match-here does not |
+| NEITHER: "is this body the public entry?" | `emit_search_head` (the start-position guard), `emit_orientation_block` (the comments). ITS OWN READER, new: on a split artifact the DFA body is a static behind the VM's entry, which already writes the guard. The trial asked the search's engine here and wrote the utf8 guard twice, once inside the body `_next` runs, which [FINDALL-NEXT] keeps free of it (`x(é+)y`) |
+| the SEARCH | `site_kind_of`, `emit_dead_group_fill`, `pf_emit_handoff`, `pf_handoff_applies`, `req_reentered`, `pcrec_req_site_in_prefilter`, `pcrec_req_handoff_in_vm`, `cand_finish_ask_as` (it has an asker parameter already, and takes the route of that one), `req_pick_shadow`, `pcrec_cand_lang_exact`, `pcrec_cand_finisher_dfa`, `cand_recover_asker`, the search root of `cand_path_of`, `dfa_form_derive`, `empty_finish_ask`, `unanch_scan`, `emit_unanchored`, `dfa_search_calls_match`, `cand_project`, `emit_rev_end_tagged`, `emit_rev_end`, `attempt_entry`, `emit_attempt`; and `cc_finisher` (`known.c`), `lc_finisher` (`lmwalk.c`) through them |
+| the SEARCH, but read `chosen` today, so the trial still answers "VM" | `req_route_one_attempt`, `req_handoff_applies`, and the memo keys `lm_key_holds` and `cover_key_holds`, which must add the search's engine to the key |
+| the ARTIFACT: right as they are | `pfc_wanted` (it runs before the value exists and is one of its inputs), `pf_vm_start_applies`, `PcrecPartFacts.dfa`, `a1_attempt_all`, `size_term_applies`, `unroll_could_fit`, `ir_refuse`'s caller; `fit_prefilter_applies`, `fit_collapse_applies`, `fit_premul_applies`, `fit_decline_dfa_applies`, `dfa_was_engine` (the retry ladder: it never sees a refused split, above) |
 
 | site | what | in the trial |
 |---|---|---|
-| `captures` row, `forces_captures` | records a new `caps_verdict` value, FIXED; still answers "VM" for the artifact. Its text and offset do not change | yes |
+| `captures` row, `forces_captures` | records a new `caps_verdict` value, FIXED (condition 2); still answers "VM" for the artifact. Its text and offset do not change | yes |
 | the selection loop's per-row pointer tests | REMODEL FIRST: register row 54, whose trigger is a new verdict: the analyses table gains a recorded-value column (U4a) | bypassed |
-| `EngineFit`, `cand_finish_of` | above | yes |
+| `EngineFit`, T3's place, `Ctx.product.dfa`, the row `decline-split`, `cand_finish_of` | above | yes (the row as a plain test) |
 | the exact lowering (`compile.c`) | the PRODUCT lowering wherever the search's engine is the DFA (4.3) | yes |
 | the success writer's group fill | 4.4's table | yes |
 | VM search body (`emit_vm.c`) | returns the DFA search's answer; the VM's own pre-check and seek blocks are not emitted | yes |
 | the prime pool; the walk set's anchored member; the DFA_TABLE stamp check | each asks "is this a DFA artifact"; each must ask about its own asker. Found by running, not by reading: 2 internal errors in the trial | yes |
 | `emit_iter.c`, lowering choice, `_match*` | AS-IS | yes |
 
-The trial is 19 hunks (`trial2.patch`). It leaves one unused static, `rx_reset_for_next_attempt`, in some artifacts (a gcc
-`-Wall` warning); the build must not emit it.
+The trial is `capdesign3_evidence/trial3.patch`. At the default dial its 463 split artifacts have the text of the earlier
+trial's (`trial2.patch`), `match_form` aside, so sections 5 and 6's counts hold for it. It leaves one unused static,
+`rx_reset_for_next_attempt`, in some artifacts (a gcc `-Wall` warning); the build must not emit it.
 
 ### 4.3 The scan must be exact
 
 The hybrid's scan is allowed to accept too much, because the VM runs after it: its lowering ERASES lookarounds. With no VM
 behind it the scan must accept the pattern's own language. A first trial kept the hybrid's own scan and gave 12 wrong rows
 on two patterns, `((?:a(?*!q)|aq)(?:xy){0,4}q)` and `((?<!a|bc)z)`. So the search is the DFA ARTIFACT'S search, built by the
-product lowering, exactly as the pattern's `--no-captures` twin has it. The build asserts it: a split artifact whose scan
-is marked erased is an internal error.
+product lowering, as the pattern's `--no-captures` twin has it (3 of the 463 choose another scan form than the twin:
+`(a+?c)` scans unanchored where the twin has the landmark walk). A split artifact whose scan is marked erased is an internal
+error; since the lowering is picked from the decision itself (4.2) no input can reach it, and only the sabotage does.
 
 It is also the cheaper form (471 patterns, mean against today): size 0.53 against 0.68 with the hybrid's own scan,
 search 0.51 against 0.67, no match in 4 KB 0.73 against 0.90. The price: the hybrid's own scan loses in no search cell
@@ -270,13 +330,16 @@ a row whose source is a register; group 0 becomes a row too (section 7).
 
 ### 4.5 What a split artifact answers
 
-Checked by comparing stamps on the 471 (`classes.py`).
+Checked by comparing every `#define` and every `rx_info` field on the 463 (`stamps3.py`).
 
 | question | answer |
 |---|---|
 | `RX_ENGINE`, `_ENGINE_WHY`, `_ENGINE_SEL` | unchanged: "vm", "capture group at pattern offset n". The spec defines "vm" as "a VM artifact, hybrids included" (match_api.md §6.3.3) |
-| frame, trail, step and work-budget stamps, `RX_VM_*` program stamps | unchanged; they now describe match-here ONLY. Search cannot give up, and `_search_in` ignores its buffers |
-| `RX_DFA_SCAN`, `_START`, `_PREFILTER` and the other scan stamps | the DFA artifact's own values: they change on 171, 168 and 179 of the 471 |
+| frame, trail, step and work-budget stamps, the other `RX_VM_*` stamps | unchanged; they now describe match-here ONLY. Search cannot give up, and `_search_in` ignores its buffers |
+| `RX_DFA_SCAN`, `_START`, `_PREFILTER` and the other scan stamps | the DFA artifact's own values: they change on 163, 160 and 171 of the 463 (171, 168 and 179 of the 471) |
+| `rx_info.match_form` | `NULL`, unchanged on 463 of 463: it describes match-here, which is the VM's (match_api.md §6¶11, tuning.md §3.1¶2). It needs the CALLER asker: the earlier trial read the search's engine here and wrote `"unwrapped"` or `"search-filter"` on all 463 |
+| `RX_VM_RESEED`, `RX_VM_PRUNE_CEILING` | they describe the VM's SEARCH, which a split artifact does not run. RESEED reads `"exact"` on every split artifact (moves on 22); PRUNE_CEILING follows the exact prefilter (moves on 2, `"subject-end"` -> `"prefilter-window"`). The spec gets one sentence at each: "where `RX_VM_SEARCH` is `"dfa"` no VM search runs, and this value describes nothing the artifact does" |
+| `RX_REQ_WHY`, `_REQ_HANDOFF`, `_REQ_RUN`, `RX_END_WINDOW`, `RX_MEMFN_LIBC`, `RX_DFA_UNIFORM_FOLDS`, `RX_RUN_WORDS` | follow the search and are right: they change on 57, 49, 20, 30, 39, 28 and 6 of the 463 |
 | `RX_VM_PREFILTER` | "hybrid", unchanged: about 35 test and script files read it |
 | NEW `RX_VM_SEARCH`, on every VM artifact: `"dfa"` or `"vm"` | which engine finishes a search. Needed because the choice must be observable (D46) and nothing else shows it |
 | `--engine=dfa` | 4.6 |
@@ -318,11 +381,14 @@ every row as ASSERTED (236 of 446, a floor), REFUSED (210, exact) or UNREAD (13,
 
 - MATCH-HERE IDENTITY, new and the check behind G2: on every split artifact the C text of the match-here functions equals the
   `-fno-fixed-groups` build's. In the trial: 463 of 463, the never-matching 8 aside. Sabotage: the caller's asker reads
-  the search's engine.
+  the search's engine; `match_form` catches it too (`tests/codegen/run_anchored_match.sh` section 5).
+- NOT-SPLIT IDENTITY, new and the check behind G3: every artifact with `RX_VM_SEARCH "vm"` equals the `-fno-fixed-groups`
+  build's, over the corpus and over the DECLINED witnesses below, which no corpus pattern supplies.
 - THE READERS OF "CAPTURES MEAN THE VM". Under the split most stay true, because `RX_ENGINE` does not move. What does:
 
 | reader | moves because |
 |---|---|
+| `tests/codegen/run_anchored_match.sh` section 5 | must NOT move: `match_form` is `NULL` on a VM artifact |
 | `tests/core/run_core_tests.sh` `rf2_chk "override: a live group..."` | `--engine=dfa '(a)b'` compiles (4.6) |
 | `tests/codegen/run_vm_identity.sh` 4.7, `(a*)b` | the count of `_prefilter` lines (3 -> 2; 0 under the full move) |
 | `tests/codegen/run_vm_identity.sh` check (3), `run_recursion_identity.sh` | the manifest; FILEPIN and ABASEPIN |
@@ -337,13 +403,18 @@ every row as ASSERTED (236 of 446, a floor), REFUSED (210, exact) or UNREAD (13,
 - WITNESSES, one per arm of the arithmetic: S-fixed, E-fixed, mixed, last iteration, fixed count, zero-width body
   (`a(?:())+b?`, under `--engine=dfa`), utf8 classes of 2, 3, 4 bytes, `x(.)y`, caseless, dead beside fixed; 4.3's two
   lookaround patterns; one per condition of 4.1 dropped; 3.3's programs; the delivered and zero-count calls.
+  U4d also has r356's: the five patterns of 4.2 (compile, and equal today's artifact), and for a split that is
+  tried and declined `(foo)(?=.{0,20}bar)`, `(a)(?=.{100}b)`, `(a)(?<!q.{0,12}a)c`, utf8 `(\w)(?=.{0,20}é)`; `x(é+)y` in utf8
+  (one start-position guard, none in the body `_next` runs).
 - SABOTAGE owed: the span row writes unset; the flag ignored; the search built from the erased lowering (4.3); each condition
-  of 4.1 dropped; the delivered set keyed on the callee's groups (caught by U4b's listing). Landed with U3: S4546-S4555.
+  of 4.1 dropped; `decline-split` records its attempt (a stamp cell, or placed after the size figures are noted); the
+  delivered set keyed on the callee's groups (caught by U4b's listing). Landed with U3: S4546-S4555.
 - SPEC HUNKS found by grep (`NCAPS|forces the VM|cannot run captures|needs captures|captures is refused|refuses a pattern
   with captures` over docs/spec, docs/guide, lib, cli, README.md). For U4c: `match_api.md` §5¶3, §5.4¶3, §6¶3, §3.3¶1;
   `pattern_language.md` §4.5¶1 and §7.13¶3a-¶4; `cli.md` §1.13¶1; `lib/pcrec.h`'s NCAPS comment; addenda to D42 item 2 and
   D44 item 6. For U4d: `match_api.md` §6.3.3 (`RX_VM_SEARCH`, what "hybrid" means, what the frame and budget stamps
-  cover); `tuning.md` (the flag); the guide's and README's "captures need the VM"; CHANGELOG.
+  cover, the sentence at §6.3.5¶7 and §6.3.8¶7); `tuning.md` (the flag); the guide's and README's "captures need the VM";
+  CHANGELOG.
 
 ## 5. Gains and losses
 
@@ -370,7 +441,8 @@ SPLIT EVERYWHERE is proposed, a simplification of the ruling:
   selection. The earlier estimate, `RX_RESUME_FRAMES` = 1, is also made inside VM planning, and disagrees on 13 patterns. MIXED
   would need a second compile attempt.
 - It needs none of the full move's exceptions: K238's patterns (match-here as a search) and the nullable ones need no
-  decline row, and no pattern grows. `(\p{L}+)$` goes 140 -> 139 KB instead of 219, `(\p{Xwd})` 115 -> 112 instead of 207.
+  decline row, and none of the 471 grows (others can, 5.2). `(\p{L}+)$` goes 140 -> 139 KB instead of 219, `(\p{Xwd})` 115
+  -> 112 instead of 207.
 - What MIXED would add: on the 137 patterns with a resume stack, match-here at 0.69 instead of 0.91 and 86 KB. That can be a
   later row of the same value, if a reader of match-here asks for it.
 
@@ -391,13 +463,17 @@ SPLIT EVERYWHERE is proposed, a simplification of the ruling:
 
 (Mean = geometric. A cell is missing where the pattern has no such text.)
 
+- SIZE OUTSIDE THE CENSUS. "None" is true of the 471, not of the rule (r356 F5; object bytes, today -> split):
+  `(a[bc]{6})(?=(?:x|yz){1,40}q)` 9,260 -> 48,783 (x5.3), `(foo)(?=.{0,10}bar)(?!.{0,10}baz)` 5,541 -> 14,845 (x2.7),
+  `([ab]*a[ab]{9})c` 18,091 -> 30,218 (x1.7). The exact lookaround machine and the landmark walk are the cause, and the
+  group-free twins are larger still. No size rule is proposed: no user pattern is known to need one, and the flag undoes it.
 - MATCH-HERE. Same C text; gcc allocates its registers differently once the rest of the file changes. That is the whole of
   the two worse cells, `(\p{L}+)$` 10,255 -> 11,155 and `(a+?)$` 18,995 -> 20,185 over a long run.
 - SEARCH, no or rare match, x1.5 to x2.3: six patterns of one fixed length made of wide classes
-  (`([aeiou])[bcdfg][hjklm]...`, `(?<g>\b\w)(?&g)*`, `(\w+?(?:\b|))`). The window search tests every position where the
-  hybrid's walk takes one step per byte. The group-free twin makes the same choice today, so this is a question about THAT
-  choice, not about captures. Two more, outside the census (r354): `(\w)\b`, x1.41 on 16 bytes and x2.42 on 4 KB, and
-  `(?:(\d+))px`, x1.33 on prose.
+  (`([aeiou])[bcdfg][hjklm]...`, `(?<g>\b\w)(?&g)*`, `(\w+?(?:\b|))`: four strings of classes, and two with a single wide
+  class at a word edge). The window search tests every position where the hybrid's walk takes one step per byte. The
+  group-free twin makes the same choice today, so this is a question about THAT choice, not about captures. Two more,
+  outside the census (r354): `(\w)\b`, x1.41 on 16 bytes and x2.42 on 4 KB, and `(?:(\d+))px`, x1.33 on prose.
 - FIND-ALL pays 14 to 15 instructions more per call than the full move on short texts (`(.{3})cat` 102 -> 117): the VM
   iterator's call into the search. The cheapest patterns show it as a loss; 11 are over the line.
 
@@ -437,7 +513,8 @@ form, `RX_DFA_SCAN`, because that is what replaces today's search:
 
 The class means are over byte corpus patterns without the guards (`timeset.py`). Each 12 are the lowest by sha256 of the
 pattern text. The window class's 12 gain LESS than the class, so that cell errs towards finding a loss; the others are
-within 0.05. `landmark-walk` (3 patterns) and `empty` (8) are too few to judge and are not timed.
+within 0.05. `landmark-walk` (3 patterns) and `empty` (8) are too few to judge and are not timed. The bench's 10 are also
+counted in their own classes: 93 + 160 + 64 + 143 + 3 + 8 = 471.
 
 **Guards, 11, each judged alone in ONE regime.** No match: the two worst class strings, `(?<g>\b\w)(?&g)*`,
 `(\w+?(?:\b|))`, `(\w)\b`. Dense find-all: `(b|c)`, `(?i)(q)r`. One match in 4 KB: `(a)(?=b)`,
@@ -455,15 +532,31 @@ the patterns 10,000 times; the floor is the 95th percentile of its distance from
 
 | row | applies | verdict |
 |---|---|---|
-| 0 | the control fails: TWIN2's trial sums multiplied by 1.06 do not read SLOWER in a cell; or TWIN2 against TWIN1 reads SLOWER | that cell decides nothing; re-run it once, then the owner |
+| 0 | the control fails: TWIN2's trial sums multiplied by 1.06 do not read SLOWER in a cell; or TWIN2 against TWIN1 reads SLOWER; or the cell's floor is above 3 % | that cell decides nothing; re-run it once, then the owner |
 | 1 | a cell's mean above 1 + floor | SLOWER: U4d does not land as it is. The class is taken out of 4.1 by its search form, or goes to the owner |
 | 2 | a guard: SPLIT median > TWIN median + TWIN's IQR AND ratio > 1.044, in the run and in one re-run | that pattern and its like go to the owner, UNLESS it is one of the five no-match guards and the owner has said yes to `class-string-search` |
-| 3 | otherwise | passes |
+| 3 | a pattern of a cell, whatever the cell's own verdict (row 0 included): SPLIT/TWIN above 1.2 in the run and in one re-run | that pattern and its like go to the owner: his rule is that no kind of use gets slower, and a mean hides it |
+| 4 | otherwise | passes |
 
 No line is chosen by hand any more: the earlier 1.35 for match-here is gone with the loss it allowed. The five no-match guards
-are EXPECTED to read slower (x1.5 to x2.4 in instructions). ALSO REPORTED, never a verdict: every pattern above 1.2, and the
-multiplied record at 1.08 and 1.10. Fifteen cells at 2.5 % each would false-alarm in about a third of windows, so row 1
-also needs the cell SLOWER in one re-run of that cell.
+are EXPECTED to read slower (x1.5 to x2.4 in instructions). No timed pattern of the four
+search forms counts above 1.044 in instructions (`timeset.py` keeps those out), so row 3 has no expected hit there. ALSO
+REPORTED, never a verdict: each cell's floor, and the multiplied record at 1.08 and 1.10. Fifteen cells at 2.5 % each would false-alarm in
+about a third of windows, so row 1 also needs the cell SLOWER in one re-run of that cell.
+
+**What a cell can see** (`rule3.py`, the rule on made-up results, 12 patterns; "noise" is that of one pattern's ratio):
+
+| made-up result | noise 0.5 % | noise 2 % | noise 4 % | noise 6 % |
+|---|---|---|---|---|
+| all equal | passes | passes | passes 89 %, undecided 11 % | undecided 72 % |
+| class 3 % slower | SLOWER | SLOWER 98 % | SLOWER 32 %, passes 57 % | undecided 72 %, passes 25 % |
+| class 5 % slower | SLOWER | SLOWER | SLOWER 81 %, passes 9 % | undecided 72 %, passes 12 % |
+| one bad launch in either arm | passes | passes 99 % or more | never SLOWER above 2 % | undecided 72 % or more |
+| one or two patterns x3, the rest 0.79 | to the owner | to the owner | to the owner | to the owner |
+
+So a cell shows a class loss of 3 % only in a window quieter than about 2 % a pattern, and one of 5 % in most windows; the
+report prints each floor beside the verdict. The earlier rule let one pattern at x3 among
+eleven at 0.79 pass (r356 F6).
 
 **Machine time.** The bench measured 0.5 to 1.1 minutes per pattern and arm for 2 to 3 regimes at `--trials 5 --budget 20`:
 69 patterns, 3 arms = **1.7 to 3.8 hours, one night window**, plus the re-runs. A scratch-tier run of two patterns first
@@ -528,7 +621,7 @@ A label's start and end are two tags on the edges of B, the same as a capture gr
 | the split's rule (4.1) | becomes a first-match list: resolved / tagged / VM |
 | the search's engine as its own value, the recorded-verdict column, the flag, the listing, the one-writer gate, the manifest's method | KEPT |
 | "a tracked group on a success path is an internal error" | REPLACED by the register row |
-| `RX_VM_SEARCH` | KEPT; the full-DFA artifacts then have several routes that read "dfa" and need a stamp too (register row 7a) |
+| `RX_VM_SEARCH` | KEPT. It is a new decision stamp, so it is itself the event register row 7a waits for (decisions listed from the Job): 7a rides with U4d, not with the later stage. The full-DFA artifacts then have several routes that read "dfa" and need a stamp too |
 
 No U4 code is thrown away. A label's own rules (reset on entering a branching, the last pass's value) do not conflict
 with `fixed`: such a boundary is set on every path, by the last iteration. Left open for that step: the cap on tags, the
@@ -545,14 +638,20 @@ U1 (recorded verdict), U2 (one success writer) and U3 (the fact) are on main.
 
 | unit | what | size | gate | witnesses, sabotage | movers |
 |---|---|---|---|---|---|
-| **U4a** groundwork | register row 54: the analyses table's recorded-value column; `cand_finish_of` takes its asker, both answering as today; the one-writer census gate (r233 F2) | S-M | byte identity over the corpus (`scripts/emit_sweep.py`, comments on) | the gate red on S1135's shape; re-run the rows anchored in `pcrec_select_engine`, `emit_dead_group_fill` (S510), `emit_search_success` (S788), S174, S739 | none |
+| **U4a** groundwork | register row 54: the analyses table's recorded-value column; `cand_finish_of` takes its asker, both answering as today; the one-writer census gate (r233 F2) | S-M | byte identity over the corpus (`scripts/emit_sweep.py`, comments on) | the gate red on S1135's shape; re-run the rows anchored in `pcrec_select_engine`, `emit_dead_group_fill` (S510), `emit_search_success` (S788), the fill's call and text (S190, S4538), S174, S739 | none |
 | **U4b** the listing of a composition | section 12: `--emit-facts` takes a `.rxt` file and `--target` | S-M | CLI tests; `cli.md` and `facts_listing.md` hunks | `selfcall` (g4, g5 `read:delivered`), `zerocall` (all `dead`); sabotage: the delivered set keyed on the callee's groups | none in artifacts; a CLI refusal becomes output |
 | **U4c** the full move where there is no VM or the caller asked (4.6) | the FIXED verdict, read by the `&` refusal row, the island row and the `--engine=dfa` override; 4.4's `per-group` rows; the `--emit-ir` text (reached by `--engine=dfa --emit-ir`); spec hunks | M | `--engine=dfa` over all 503 and the UCP boundary against libpcre2, `&` against the brute-force model; the identity gate shows no mover | 3.3's patterns, one per arithmetic arm; span row writes unset; `_match_caps` bypasses the writer | none: refused -> compiles |
-| **U4d** the split | the search's engine value (4.2), the product lowering for it (4.3), `RX_VM_SEARCH`, the flag and its axis, the manifest, re-pins and spec hunks | M | make test, axes, 4.7's match-here identity and literal sweep, `run_nomatch_caps.sh`; movers = the manifest; SECTION 6 GATES THE MERGE | one per condition of 4.1; flag ignored; erased lowering; the caller reads the search's engine | 471 census artifacts, and the new stamp on every VM artifact |
+| **U4d** the split | the search's engine value, decided at T3 (4.2), `decline-split`, the "public entry" reader, the product lowering (4.3), `RX_VM_SEARCH` with register row 7a, the flag and its axis, the manifest, re-pins and spec hunks | M | make test, axes, 4.7's match-here identity and literal sweep, `run_nomatch_caps.sh`; movers = the manifest; SECTION 6 GATES THE MERGE | one per condition of 4.1; flag ignored; erased lowering; the caller reads the search's engine | 471 census artifacts, and the new stamp on every VM artifact |
 
 WHY THIS ORDER. U4c gives the writer's new rows a real client with no possible loss, so they are reviewed and in use before the
 split, and the predicate and `&` work do not wait for a night window. U4b depends on neither U4a nor U4c and may go in
 parallel; it must land before U4d, whose manifest check reads the listing. U4c's own witnesses check routes, not the listing.
+
+WHAT U4a's GATE CANNOT SEE (r356 F7): both askers answer alike in U4a, so a reader given the WRONG asker leaves every byte in
+place and shows only in U4d. The review of U4a therefore checks each reader against 4.2's table.
+
+READY (r356's ruling): U4a, U4b and U4c once this text is accepted; U4d after main has checked its text again. All wait for the
+owner's `captures-build-go`.
 
 LEFT OUT of U4a (r354 F7): folding `emit_compound.c`'s part-group fill into the writer (r233 F10). No artifact reaches that code
 (sabotage S895 is declared UNREACHED), so no gate could fail on the change. It stays with S895 until a pattern reaches it.
@@ -590,8 +689,15 @@ Each unit gets its design check against this text and a code round before landin
     SCR=$S/h44 python3 $E/hand44.py [--tune=N] > hand44.tsv; python3 $E/hand44.py --sum hand44.tsv    # the 44
     python3 $E/fzsplit.py $TRIAL SEED BATCHES OUTDIR                               # 5.3; EXTRA= for compiler flags
 
-Raw output: `capdesign2_evidence/results/`. The full move, the `&` model, group 0 and the fact's oracle: `capdesign_evidence/`.
-The model, its selftest and the older census: `dfa_captures/fixcap_*`; `fixcap_fact.py gatearm` makes the gate arm.
+Section 4.2 and 4.5's checks and 6's table (`T` = capdesign3_evidence; trees are lent by `scripts/borrowtree --keep`, BASE
+plain, TRIAL with `trial3.patch`, OLD with `trial2.patch`):
+
+    BASE=.. TRIAL=.. TESTS=tests BENCH=../pcrec-bench/bench OUT=dir J=3 [X=--tune=2] python3 $T/same3.py > same3.tsv
+    BASE=.. TRIAL=.. OLD=.. OUT=dir python3 $T/stamps3.py $E/results/classes.tsv.gz; python3 -I $T/rule3.py
+
+Raw output: `capdesign2_evidence/results/`, `capdesign3_evidence/`. The full move, the `&` model, group 0 and the fact's
+oracle: `capdesign_evidence/`. The model, its selftest and the older census: `dfa_captures/fixcap_*`; `fixcap_fact.py
+gatearm` makes the gate arm.
 
 ## 12. The listing of a composition (U4b)
 
