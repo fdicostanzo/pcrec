@@ -1,0 +1,74 @@
+a  \p{L}+
+   NEXT      dfa/byte-class
+   RECOVER   dfa/landing
+   FINISH    dfa/unwrapped
+   PRESENCE  dfa/none
+   FIRST     dfa/scan-from-startpos
+   LOCATE    dfa/composite
+   WINDOW    -/none
+   WIDTH     dfa/none
+ END_WINDOW "none"; REQ_BYTE "none"; REQ_RUN "none"; REQ_WHY "none"; REQ_HANDOFF "none"; ENGINE "dfa"; ENGINE_SEL "selected"; DFA_PREFILTER "byte-class"; DFA_PREFILTER_OFFSETS "none"; DFA_TABLE "premultiplied"; DFA_SCAN_EDGE "none"; DFA_START "landing"; DFA_MATCH "unwrapped";
+b  \p{L}+@
+   LOCATE    dfa/composite
+   NEXT      dfa/byte-class
+   PRESENCE  dfa/emitted
+   FIRST     dfa/scan-from-startpos
+   RECOVER   dfa/reverse-pass
+   FINISH    dfa/search-filter
+   WINDOW    -/none
+   WIDTH     dfa/min-width
+ END_WINDOW "none"; REQ_BYTE "64"; REQ_RUN "none"; REQ_WHY "emitted"; REQ_HANDOFF "none"; ENGINE "dfa"; ENGINE_SEL "size-cap-retry"; DFA_PREFILTER "byte-class"; DFA_PREFILTER_OFFSETS "none"; DFA_TABLE "premultiplied"; DFA_SCAN_EDGE "none"; DFA_START "reverse-pass"; DFA_MATCH "search-filter";
+c  (?:\p{L}+[ ,.]*){3,8}\?
+   RECOVER   dfa/reverse-pass
+   RETRY     vm/clamped
+   BOUND     vm/all
+   LOCATE    dfa/composite
+   NEXT      dfa/byte-class
+   PRESENCE  dfa/emitted
+   FIRST     dfa/scan-from-startpos
+   FINISH    vm/unwrapped
+   WINDOW    -/none
+   WIDTH     vm/min-width
+ END_WINDOW "none"; REQ_BYTE "63"; REQ_RUN "none"; REQ_WHY "emitted"; REQ_HANDOFF "none"; ENGINE "vm"; ENGINE_SEL "collapsed-prefilter"; DFA_PREFILTER "byte-class"; DFA_PREFILTER_OFFSETS "none"; DFA_TABLE "premultiplied"; DFA_SCAN_EDGE "none"; DFA_START "reverse-pass";
+d  \p{L}+[é.]
+   RECOVER   dfa/reverse-pass
+   FINISH    dfa/search-filter
+   PRESENCE  dfa/none
+   FIRST     dfa/scan-from-startpos
+   NEXT      dfa/byte-class
+   LOCATE    dfa/composite
+   WINDOW    -/none
+   WIDTH     dfa/min-width
+ END_WINDOW "none"; REQ_BYTE "none"; REQ_RUN "none"; REQ_WHY "none"; REQ_HANDOFF "none"; ENGINE "dfa"; ENGINE_SEL "size-cap-retry"; DFA_PREFILTER "byte-class"; DFA_PREFILTER_OFFSETS "none"; DFA_TABLE "indexed"; DFA_SCAN_EDGE "none"; DFA_START "reverse-pass"; DFA_MATCH "search-filter";
+e  [à-ö]+@
+   LOCATE    dfa/composite
+   NEXT      dfa/memchr
+   PRESENCE  dfa/emitted
+   FIRST     dfa/scan-from-startpos
+   RECOVER   dfa/reverse-pass
+   FINISH    dfa/unwrapped
+   WINDOW    -/none
+   WIDTH     dfa/min-width
+ END_WINDOW "none"; REQ_BYTE "64"; REQ_RUN "c3[a0-b6]40@2"; REQ_WHY "emitted"; REQ_HANDOFF "none"; ENGINE "dfa"; ENGINE_SEL "selected"; DFA_PREFILTER "memchr"; DFA_PREFILTER_OFFSETS "none"; DFA_TABLE "premultiplied"; DFA_SCAN_EDGE "none"; DFA_START "reverse-pass"; DFA_MATCH "unwrapped";
+f  \p{L}{2,30}@
+   RECOVER   dfa/reverse-pass
+   RETRY     vm/clamped
+   BOUND     vm/all
+   LOCATE    dfa/composite
+   NEXT      dfa/byte-class
+   PRESENCE  dfa/emitted
+   FIRST     dfa/scan-from-startpos
+   FINISH    vm/unwrapped
+   WINDOW    -/none
+   WIDTH     vm/min-width
+ END_WINDOW "none"; REQ_BYTE "64"; REQ_RUN "none"; REQ_WHY "emitted"; REQ_HANDOFF "none"; ENGINE "vm"; ENGINE_SEL "collapsed-prefilter"; DFA_PREFILTER "byte-class"; DFA_PREFILTER_OFFSETS "none"; DFA_TABLE "premultiplied"; DFA_SCAN_EDGE "none"; DFA_START "reverse-pass";
+g  \p{Lu}\p{L}+
+   RECOVER   dfa/reverse-pass
+   FINISH    dfa/search-filter
+   PRESENCE  dfa/none
+   FIRST     dfa/scan-from-startpos
+   NEXT      dfa/byte-class
+   LOCATE    dfa/composite
+   WINDOW    -/none
+   WIDTH     dfa/min-width
+ END_WINDOW "none"; REQ_BYTE "none"; REQ_RUN "none"; REQ_WHY "none"; REQ_HANDOFF "none"; ENGINE "dfa"; ENGINE_SEL "size-cap-retry"; DFA_PREFILTER "byte-class"; DFA_PREFILTER_OFFSETS "none"; DFA_TABLE "indexed"; DFA_SCAN_EDGE "none"; DFA_START "reverse-pass"; DFA_MATCH "search-filter";
