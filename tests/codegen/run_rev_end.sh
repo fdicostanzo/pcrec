@@ -184,7 +184,12 @@ grep '^BAD: ' "$WORKDIR/verdicts" | head -10 >&2
 # DERIVED from the witness's own sizes on the default build (the comment-
 # excluded artifact size `--warn-emit-bytes` reports, the cap's own measure), and the three sizes'
 # order is asserted first, so a witness whose sizes stop straddling reads as
-# its own failure rather than as a pass. A reference compiler is built with
+# its own failure rather than as a pass. The pass is the artifact ITSELF: the
+# capped one must be the premul-dropped build byte for byte (but for its
+# ENGINE_SEL line), with the premul rung's note and no further-position run
+# ([K244]: a refused ladder is run again at `--tune=min-size`, which ships an
+# `unwrapped`, `size-cap-retry` artifact too, so stamps alone read a broken
+# ladder as a pass; S776, S781). A reference compiler is built with
 # that cap (`PCREC_MAX_EMIT_BYTES`, FLAG_D), run_size_term.sh's shape.
 . "$ROOT_DIR/tests/lib/lib_srcs.sh"
 # D164 B3: the tie walk this clause guards is the TWO-SEED one (a `tagged`
@@ -211,13 +216,19 @@ else
     if ${CC:-gcc} -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
            -DPCREC_MAX_EMIT_BYTES=$cap -DPCREC_HARNESS -o "$REF" "$ROOT_DIR/cli/main.c" \
            $(pcrec_lib_srcs "$ROOT_DIR" | tr '\n' ' ') 2>"$WORKDIR/ref.err"; then
-        if "$TIMEOUT_BIN" 60 "$REF" --features all -p rx --harness=no-rev-end-onewalk -o "$WORKDIR/lad.c" --pattern "$LADDER" 2>/dev/null &&
-           grep -qF '#define RX_DFA_MATCH "unwrapped"' "$WORKDIR/lad.c" &&
-           grep -qF '#define RX_ENGINE_SEL "size-cap-retry"' "$WORKDIR/lad.c" &&
-           ! grep -q 'rx_forward_' "$WORKDIR/lad.c"; then
-            ok "[ladder] under a cap of $cap (built $s_def, premul-dropped $s_np, grown $s_grow) the tie witness skips the anchored rung: unwrapped, size-cap-retry, no forward machine"
+        # the same file name in two directories: the artifact includes its header by name
+        mkdir -p "$WORKDIR/capped" "$WORKDIR/premul"
+        if "$TIMEOUT_BIN" 60 "$REF" --features all -p rx --harness=no-rev-end-onewalk -o "$WORKDIR/capped/lad.c" --pattern "$LADDER" 2>"$WORKDIR/lad.err" &&
+           pcrec_run "$PCREC" --features all -p rx --harness=no-rev-end-onewalk --harness=no-premul-table -o "$WORKDIR/premul/lad.c" --pattern "$LADDER" 2>/dev/null &&
+           grep -qF '#define RX_DFA_MATCH "unwrapped"' "$WORKDIR/capped/lad.c" &&
+           grep -qF '#define RX_ENGINE_SEL "size-cap-retry"' "$WORKDIR/capped/lad.c" &&
+           grep -qF 'dropped the premultiplied DFA transition table' "$WORKDIR/lad.err" &&
+           ! grep -qF 'built at --tune=' "$WORKDIR/lad.err" &&
+           cmp -s <(grep -v '^#define RX_ENGINE_SEL ' "$WORKDIR/capped/lad.c") <(grep -v '^#define RX_ENGINE_SEL ' "$WORKDIR/premul/lad.c") &&
+           ! grep -q 'rx_forward_' "$WORKDIR/capped/lad.c"; then
+            ok "[ladder] under a cap of $cap (built $s_def, premul-dropped $s_np, grown $s_grow) the premul rung is reached and the anchored one skipped: the premul-dropped artifact, no further-position run"
         else
-            bad "[ladder] under a cap of $cap the tie witness '$LADDER' took the anchored rung (or refused): $(grep -E 'RX_DFA_MATCH|RX_ENGINE_SEL' "$WORKDIR/lad.c" 2>/dev/null | tr '\n' ' ')"
+            bad "[ladder] under a cap of $cap the tie witness '$LADDER' is not the premul-dropped artifact: $(grep -E 'RX_DFA_MATCH|RX_ENGINE_SEL' "$WORKDIR/capped/lad.c" 2>/dev/null | tr '\n' ' ') $(grep -F 'pcrec:' "$WORKDIR/lad.err" | cut -c1-120 | tr '\n' ' ')"
         fi
     else
         bad "[ladder] the reference compiler (PCREC_MAX_EMIT_BYTES=$cap) did not build: $(head -3 "$WORKDIR/ref.err")"
