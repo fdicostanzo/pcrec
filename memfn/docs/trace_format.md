@@ -134,19 +134,20 @@ Together they carry every fact Table A's KEY rows (A-mass, A-model) and
 C-model read, so two decisions with equal records pick the same stop and
 verify offsets.
 
-    MFTRACE WCAND table=wfA art=A site=H phase=define src=pos alt=I off=D members=K mass=M core=C stop_ok=S stretch=T walked=W key=Y incumbent=N
+    MFTRACE WCAND table=wfA art=A site=H phase=define src=pos alt=I off=D members=K cost=M core=C stop_ok=S stretch=T walked=W key=Y incumbent=N
     MFTRACE WCAND table=wfA art=A site=H phase=define src=f0 alt=I off=0 own_members=K own_mass=M
     MFTRACE WCAND table=wfA art=A site=H phase=define src=walk alt=I idx=J off=D own_members=K own_mass=M scan=S
 
 `src=pos`:
 - `alt`: the alternative's index in the site's list; `off`: the position's
   offset from the candidate;
-- `members`, `mass`: the meet's member count and its SUM mass under the
-  handed rates (`kit_mass`; the NONE table without rates);
+- `members`, `cost`: the meet's member count and what a search for it costs
+  under the handed rates (`kit_find_cost`: in cycles, 1e-7 a byte of text, or its
+  SUM mass where the site denies `pair-price`; the NONE table without rates);
 - `core`: 1 iff the position lies in a span's core; `stop_ok`: 1 iff it may
   be a STOP (core, not the full set: A-mass's domain);
 - `stretch`: 1 iff the position lies inside a stated run stretch (the TIE
-  table's first row): A-mass breaks a mass tie at a stretch position to the
+  table's first row): A-mass breaks a cost tie at a stretch position to the
   HIGHER offset (T_MASS_STRETCH), at any other to the LOWER (T_MASS_SET);
 - `walked`: 1 iff the alternative lists a walked span there (a one-position
   span at an offset other than 0), whatever its entry;

@@ -1,0 +1,13 @@
+B first   64 KiB: hits  2000  2000 | cycles ratio 1.000 null 1.000 | instructions ratio 1.000 | misses a hit 0.002 0.002
+B first  128 KiB: hits  3946  3946 | cycles ratio 0.999 null 0.998 | instructions ratio 1.000 | misses a hit 0.003 0.003
+B first  256 KiB: hits  7856  7856 | cycles ratio 1.001 null 1.000 | instructions ratio 1.000 | misses a hit 0.005 0.005
+B first  512 KiB: hits 15353 15353 | cycles ratio 1.001 null 1.001 | instructions ratio 1.000 | misses a hit 0.012 0.013
+B first 1020 KiB: hits 30868 30868 | cycles ratio 1.034 null 1.011 | instructions ratio 1.000 | misses a hit 0.438 0.479
+D first   64 KiB: hits   756  2000 | cycles ratio 1.597 null 1.003 | instructions ratio 1.243 | misses a hit 0.002 0.002
+D first  128 KiB: hits  1473  3946 | cycles ratio 1.622 null 1.010 | instructions ratio 1.268 | misses a hit 0.003 0.003
+D first  256 KiB: hits  2914  7856 | cycles ratio 1.806 null 0.996 | instructions ratio 1.274 | misses a hit 0.004 0.004
+D first  512 KiB: hits  5775 15353 | cycles ratio 1.662 null 1.019 | instructions ratio 1.261 | misses a hit 0.011 0.012
+D first 1020 KiB: hits 10514 30868 | cycles ratio 2.803 null 0.999 | instructions ratio 1.359 | misses a hit 0.047 0.454
+A read once: cycles 448912 425187 ratio 0.947 null 0.996 | misses 7010 5825
+B read once: cycles 1297284 1292937 ratio 0.997 null 0.990 | misses 22663 22889
+D read once: cycles 950501 1339866 ratio 1.410 null 0.954 | misses 17728 22786

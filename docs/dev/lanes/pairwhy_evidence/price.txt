@@ -1,0 +1,40 @@
+byte-mode table read: True
+fit: s 0.0407 cycles a byte a search; h one byte 19.9, pair 24.8 cycles a hit; class walk 1.096
+slower 97 faster 131; mean with every new choice x0.938
+price 2 (PAIR's), the text's share                         turns 67 of 97, loses   5 of 131, mean x0.800
+price 1 (today's sum), the text's share                    turns 95 of 97, loses  38 of 131, mean x0.808
+fitted s, h1, h2, the text's share                         turns 95 of 97, loses   2 of 131, mean x0.765
+    left out apache   turns 3 loses 0
+    left out cs       turns 10 loses 0
+    left out csource  turns 3 loses 2
+    left out de       turns 3 loses 0
+    left out english  turns 5 loses 0
+    left out es       turns 6 loses 0
+    left out fr       turns 13 loses 0
+    left out pl       turns 8 loses 0
+    left out pt       turns 11 loses 0
+    left out tr       turns 6 loses 0
+    left out vi       turns 27 loses 0
+  the same, each group scored by a fit without it, the text's share turns 95 of 97, loses   2 of 131, mean x0.765
+price 2 (PAIR's), the table's rate                         turns  4 of 97, loses   5 of 131, mean x0.963
+price 1 (today's sum), the table's rate                    turns 96 of 97, loses 131 of 131, mean x1.000
+fitted s, h1, h2, the table's rate                         turns 55 of 97, loses  57 of 131, mean x0.935
+  the same, each group scored by a fit without it, the table's rate turns 48 of 97, loses  44 of 131, mean x0.924
+  h + 6 cycles of miss a hit (text's share)                turns 95 of 97, loses   5 of 131, mean x0.766
+  h + 12 cycles of miss a hit (text's share)               turns 95 of 97, loses   5 of 131, mean x0.766
+  h + 20 cycles of miss a hit (text's share)               turns 95 of 97, loses   6 of 131, mean x0.767
+  h + 30 cycles of miss a hit (text's share)               turns 95 of 97, loses  10 of 131, mean x0.769
+best possible (the slower cells kept old, nothing lost): mean x0.762
+the same fit on instructions: s 0.1596 a byte a search; h one byte 41.2, pair 63.2 a hit
+  round constants s 0.04 h1 20 h2 25 (text)                turns 95 of 97, loses   2 of 131, mean x0.765
+  the same (table)                                         turns 55 of 97, loses  57 of 131, mean x0.935
+  round constants s 0.04 h1 20 h2 20 (text)                turns 95 of 97, loses  26 of 131, mean x0.783
+  the same (table)                                         turns 77 of 97, loses  95 of 131, mean x0.959
+  round constants s 0.08 h1 20 h2 25 (text)                turns 94 of 97, loses   2 of 131, mean x0.766
+  the same (table)                                         turns  7 of 97, loses  14 of 131, mean x0.956
+  round constants s 0.00 h1 100 h2 125 (text)              turns 95 of 97, loses   5 of 131, mean x0.766
+  the same (table)                                         turns 88 of 97, loses 121 of 131, mean x0.980
+text formula wrong: tr-phrase-4 tr timed 1.102, says 0.741, misses 39 26
+text formula wrong: (?:(?<=b)|(?<=x))cd csource timed 1.063, says 1.000, misses 11095 12317
+text formula wrong: (?:ab\b|ad\b) csource timed 0.613, says 4.051, misses 46049 13152
+text formula wrong: ab|abc|ad csource timed 0.610, says 4.051, misses 46075 13678

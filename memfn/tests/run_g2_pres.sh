@@ -193,6 +193,9 @@ CELL_FLOORS="amd64/w16:163:75:158 amd64/w32:100:72:455"   # family/level:U:L:A  
 # rungs with it, and so does one wide-stream site: vrun serves a site with one
 # predicate only. Cause shown by a build of this kit with PL's fact never
 # set: it writes the seven files pinned before, byte for byte.
+# 2026-12-24 (lane pairland): R-60 had moved 2 of the 354 sites while a pair
+# counted double; priced in cycles (tuning.md §2.60) both scan their pair again,
+# and the seven files are byte for byte the ones pinned on 2026-12-22.
 SITE_HASHES="x86-64-v3.0.1:5cbff1bfb75c163d0fa729546c6a2d5833d2db85eb92e8db80db23530cceda4c
 x86-64-v3.1.1:3bf9a8f80ae6070c2a8b5f0a38826c125bad1760fa8009382ddeaa19054c6d86
 x86-64.0.1:eafefd7fa87b61f8637bed2bd085356d39dca51ad4e6cb57b737ed0568aab2b8
@@ -262,7 +265,7 @@ plant_spec() {
         echo 'ofsskip.c@@    o->puts(o->u,   ") return cand;\\n");@@    o->puts(o->u,   ") { if (cand == lo0) { pos = cand + 1; continue; } return cand; }\\n");' ;;
     S3009) # C: the lever leaves the run decision's ties rightmost (kit_run_opts_of
         # ignores run-tie-left): the witnesses' text scan does not move
-        echo 'presence.c@@    return (kit_run_opts){ st, left ? T_RUN_LEFT : T_MASS_STRETCH, clip };@@    (void)left;\n    return (kit_run_opts){ st, T_MASS_STRETCH, clip };' ;;
+        echo 'presence.c@@    return (kit_run_opts){ st, left ? T_RUN_LEFT : T_MASS_STRETCH, clip, kit_find_price(s) };@@    (void)left;\n    return (kit_run_opts){ st, T_MASS_STRETCH, clip, kit_find_price(s) };' ;;
     S3010) # ORC-1: every use passes its run part the attempt start + 1 (the
         # position at the attempt start is never asked): the part's own call
         # is honest in its own frame, so only a record taken at the CALLER

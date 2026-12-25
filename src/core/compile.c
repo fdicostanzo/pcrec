@@ -3729,6 +3729,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         /* [MEMFN] RQ-1 the `--memfn=` string, validated ONCE per compile by
          * the kit (every attempt carries the same string). */
         if (attempt == 0) pcrec_memfn_opts_check(&cx);
+        pcrec_memfn_price_derive(&cx);
         /* [XARCH-DEV] U3 the CPU target, derived once per attempt (it lives
          * in this attempt's arena) from the set the check above refused or
          * passed before any pass; every reader reads this one value. */

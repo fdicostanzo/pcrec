@@ -367,10 +367,11 @@ int pcrec_find_pick(const uint32_t *rate, const unsigned char *cand,
                     const unsigned char *care, int n, int rightmost);
 /* PICK over candidates that are member SETS ([RUN-POS-SET] stage 3): the
  * same argmin, tie and NONE rules as `pcrec_find_pick`, candidate i costing
- * `pcrec_find_pos_mass(rate, cand[i])`; on cube candidates the two answer
- * alike (a cube's mass is its members' sum either way). */
+ * `pcrec_find_pos_cost(rate, cand[i], price)`. On one-byte candidates the two
+ * answer alike; on a pair they do not, since `pcrec_find_pick` compares the
+ * summed rate alone (its callers hand it bytes only). */
 int pcrec_find_pos_pick(const uint32_t *rate, const unsigned char *const *cand,
-                        int n, int rightmost);
+                        int n, int rightmost, int price);
 
 /* COMPARE: is `p` no commoner than `q` (rate[p] <= rate[q])? NONE: false —
  * unknown, so no density claim. Identity (p == q) is not a density fact and
@@ -384,9 +385,17 @@ bool pcrec_find_no_commoner(const uint32_t *rate, int p, int q);
  * one reader, the run choice's scan mass, reads a position's set.) */
 uint32_t pcrec_find_set_mass(const uint32_t *rate, const uint8_t set[256]);
 /* MASS over a run POSITION, the 256-bit member set `pos` (bit `b` of byte
- * `b >> 3`), UNCAPPED (the PICK kind's per-candidate cost: a cube's is the
- * sum `pcrec_find_pick` reads); NONE the uniform mass of its member count. */
+ * `b >> 3`), UNCAPPED: how much of the text its bytes make up. NONE takes the
+ * uniform mass of the member count. */
 uint32_t pcrec_find_pos_mass(const uint32_t *rate, const unsigned char *pos);
+/* What a search for that position COSTS: the kit's own answer
+ * (`mf_search_cost`) to pcrec's facts, the position's mass and its member
+ * count. The memfn kit chooses the search and prices it (D146, D157); this is
+ * pcrec's ESTIMATE of that choice and holds no number of its own. `price` is
+ * `pcrec_search_price` (core/internal.h). Under NONE the cost orders positions
+ * by member count at either price. */
+uint32_t pcrec_find_pos_cost(const uint32_t *rate, const unsigned char *pos,
+                             int price);
 
 /* ---- THE RATE READERS (design §6.1 "Where the rate readers live") --------
  *
@@ -406,11 +415,11 @@ int pcrec_find_set_pick(const uint32_t *rate, const unsigned char bits[32],
  * member set, `pcrec_find_pos_mass`'s layout; n >= 2, n <=
  * PCREC_MAX_REQ_RUN_SCAN) pcrec's own pick tests. PICK over the positions'
  * sets in the order `[n-1, n-2, ..., 0]` (`pcrec_find_set_pick`'s own
- * `[rightmost, ...]` shape): the cheapest by member-set mass, ties to the
+ * `[rightmost, ...]` shape): the cheapest by `pcrec_find_pos_cost`, ties to the
  * RIGHTMOST — its own positional rightmost position, which is also the NONE
  * answer [FIND-TIE]. */
 int pcrec_find_run_scan_index(const uint32_t *rate, const unsigned char *const *pos,
-                              int n);
+                              int n, int price);
 
 /* MASS over `set` (`set[b]` nonzero for a member), in ppm, capped at
  * 1,000,000: a per-set cost input (the DFA candidate rate,

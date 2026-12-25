@@ -92,7 +92,8 @@
 # claims. PAIR (code review r1 C1, lane s3) decides the stop of a window site
 # E-find renders (fd_find); its FDROUTE record names `arm=E-find`, its control
 # the same pattern under E-find's deny (the composite path, no window stop).
-# Its witness is `x[Q%]y` (the S3 final review's CHECK-5): a stop of two
+# Its witness is `e[Q%]t` (the S3 final review's CHECK-5; `x[Q%]y` until the price
+# in cycles, lane pairland, took its `x`, a byte rare enough): a stop of two
 # unrelated bytes, the widened scope, which no one-bit cube row could decide;
 # the cube is fn-pair's witness `(?i)cat` below. D-hors (span_pick 1e, lane
 # sp1e: window.c's Table D row `wfD`/D-hors joined T-FIND as its FIRST row,
@@ -161,7 +162,7 @@ fd	D-hors	pcrec	pattern	-	[0-9a-f]{8}	 row=D-hors arm=E-find	--memfn=no-window-s
 fd	D1	pcrec	pattern	-	x+y	 row=D1 arm=pf_memchr	--memfn=no-fd-d1	=
 fd	D1c	pcrec:trace-only	pattern	-	(?m)^ab	 row=D1c arm=pf_memchr_back	-	ab
 fd	D1w	pcrec:trace-only	pattern	-	(x[a-z]+)y\1	 row=D1w arm=pf_walk	-	([xy][a-z]+)y\1
-fd	PAIR	pcrec	pattern	-	x[Q%]y	 row=PAIR arm=E-find	--memfn=no-window-search	=
+fd	PAIR	pcrec	pattern	-	e[Q%]t	 row=PAIR arm=E-find	--memfn=no-window-search	=
 fd	R7w	pcrec:trace-only	pattern	-fno-offset-skip	[a-z]+@[a-z]+\.com	 row=R7w arm=pf_walk	-	x+y
 fd	P0	pcrec	pattern	-	(x?)([a-z]+)+Z.@\1	 row=P0 link=v1p0m0o0	-	a.{1,5}z
 fd	PL	pcrec	pattern	-	foo\d*,	 row=PL link=v1p0m3o0	--memfn=no-lone-byte	=

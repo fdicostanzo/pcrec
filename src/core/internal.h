@@ -5049,6 +5049,11 @@ struct Ctx {
      * (`pcrec_memfn_target_derive`, src/gen/memfn_sites.h's type) and read
      * through `pcrec_memfn_target`; NULL before. */
     const struct PcrecCpuTarget *cpu_target;
+    /* the price in which the memfn kit compares search positions,
+     * MF_PRICE_CYCLES or (under `--memfn=no-pair-price`) MF_PRICE_RATE: the
+     * kit's own answer, asked once per attempt (`pcrec_memfn_price_derive`)
+     * and read through `pcrec_search_price`; 0 before. */
+    int                  search_price;
     /* [CHECKERS] U3 step 3d-A which sides' priming walk `prime_pool_emit`
      * emitted (index 0 forward, 1 reverse; src/gen/emit_dfa.c): the seed
      * site's call is checked against THIS record, not against the
@@ -5768,6 +5773,18 @@ static inline const PcrecHarnessOptions *pcrec_harness_of(const Ctx *cx)
 static inline bool pcrec_kit_proof_routed(const Ctx *cx)
 {
     return pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_KIT_PROOF);
+}
+
+/* The price pcrec's estimates of the kit's search position are asked in
+ * (`pcrec_find_pos_cost`'s `price`), so that the estimate and the
+ * kit's pick part under neither spelling of the switch. A read before intake
+ * derived it is refused, never answered with a presumed price. */
+static inline int pcrec_search_price(Ctx *cx)
+{
+    if (cx->search_price == 0)
+        pcrec_ctx_fail(cx, 0, "internal error: the price of a search was read "
+                       "before it was derived");
+    return cx->search_price;
 }
 
 /* [UTF-VALID] Raises `Ctx.lb_max` (PCRE2's `max_lookbehind` fact) to `n`
@@ -9436,6 +9453,9 @@ uint32_t pcrec_memfn_art_includes(Ctx *cx);   /* the kit art's MF_INC_* facts */
 /* [MEMFN] RQ-1: validates `opt->memfn` (the `--memfn=` string) with the
  * kit's `mf_opts_check` and refuses the compile with the kit's own text. */
 void pcrec_memfn_opts_check(Ctx *cx);
+/* Asks the kit which price it compares searches in (`Ctx.search_price`), once per
+ * attempt, after the string was checked and before any fact is derived. */
+void pcrec_memfn_price_derive(Ctx *cx);
 /* [WINDOW-E1] Builds this attempt's analysis object into `Job.analysis`
  * (src/gen/memfn_sites.c): every findings query's offer mapped onto the
  * kit's `mf_analysis`, its invariant checked. Called by `compile_driver`

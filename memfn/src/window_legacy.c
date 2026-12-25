@@ -90,7 +90,7 @@ int run_bytes(const mf_art *art, kit_pos_at *at, const void *src, unsigned from,
 
 /* THE RUN TERM's RANKING (RQ-2): the run decision's order over the term's
  * `n` positions (consecutive 32-byte sets at `sets`), each answer asked again
- * from the last: least mass first, ties per the options `o` its caller
+ * from the last: the cheapest search first (kit_find_cost), ties per the options `o` its caller
  * states (the art's run options; a pinned R's term its member's tie,
  * translate), as pcrec_find_run_rank. ONE function, its two callers
  * translate and run_part_terms (part_d.md §2.1 item 3), so S3006's target is
@@ -193,9 +193,9 @@ void translate(const wf_dec *d, const struct wf_plan *w, unsigned eb, wf_legacy 
     /* the scanned RUN term's ranking (RQ-2): THE RUN DECISION's order over
        its positions' sets (the plan's own, of which the term's run and mask
        are the derived cube; K38-1: kit_run_decide, option A of
-       span_runs_sheet.md §5), each answer asked again from the last: least
-       mass first, ties to the higher position (T_MASS_STRETCH), as
-       pcrec_find_run_rank. rank_pos[0] is the plan term's least-mass
+       span_runs_sheet.md §5), each answer asked again from the last: the
+       cheapest search first, ties to the higher position (T_MASS_STRETCH), as
+       pcrec_find_run_rank. rank_pos[0] is the plan term's cheapest
        position; where C-pin fired the stop IS the run member, so it must be
        the member (a loud check, not an assumption: the member ranks R's own
        spans, the ranking the plan's sets). */

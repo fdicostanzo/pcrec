@@ -156,7 +156,7 @@ LEVER_PROBE = 'pcrec-harness'
 # K35 FLOORS, literal: each population a reader needs, counted over the run.
 # PER_SAMPLE names a floor counted over the 1-in-10 corpus sample alone; a thinner
 # --every scales it (the mech arm's 1-in-40 was red on every tree without it, K225).
-PER_SAMPLE = ('scaffold-copy',)
+PER_SAMPLE = ('scaffold-copy', 'simd-form')    # simd-form's control that no sample moves: 'simd-form-named'
 FLOORS = {
     'compiled': 600,        # PLAIN artifacts checked
     'vm': 200,              # artifacts carrying VM_PROGRAM_BYTES (the knee)

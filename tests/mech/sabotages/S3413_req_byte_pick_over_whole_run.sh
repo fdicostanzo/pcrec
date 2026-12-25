@@ -13,5 +13,5 @@ SAB_REACH='"$PCREC" --features all -p rx --engine=vm -o "$REACH_TMP/o.c" --patte
 SAB_REACH_EXPECT='REACH-WS4C'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        i = pcrec_run_scan_index(rate, run, lo, hi);    /* -1: an empty extent */'
-SAB_AFTER='        i = pcrec_run_scan_index(rate, run, 0, run->whole_len);    /* SABOTAGE S3413 */'
+SAB_BEFORE='        i = pcrec_run_scan_index(rate, run, lo, hi, pcrec_search_price(cx));   /* -1: an empty extent */'
+SAB_AFTER='        i = pcrec_run_scan_index(rate, run, 0, run->whole_len, pcrec_search_price(cx));    /* SABOTAGE S3413 */'

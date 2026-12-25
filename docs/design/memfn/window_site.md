@@ -304,6 +304,7 @@ from it, a trace build asserts rendered = plan. The text shape is the E rows'.
 | 5 group | C-run | a maximal stretch of consecutive one-member or cube positions inside ONE stated span is one run compare; never across one-position spans, whose positions stay SEPARATE terms, including a position C-meet merged with any one-position span `[rev3.1 W2]` (`ofs_test_model`, one term per selected offset) unless C-pin made the stretch whole `[rev3 bB4, rev3.1 V3]` |
 | 6 test | C-table / C-own | an offered table (pcrec's name), else the kit's own `set_test` |
 | 7 order | C-asc | ascending offset (today's) |
+| 8 text | C-text | over C-asc's order: the run compares first, then the other positions (D221 addendum 3; deny `text-first`) |
 
 `[code]` C-pin is a PLAN row after the choice, not a third alternative: today's `run-pinned` with
 `nsel == 0` is PARKED + C-pin, rendered by the re-seeding emitter with no margin; MARGIN ignores C-pin.

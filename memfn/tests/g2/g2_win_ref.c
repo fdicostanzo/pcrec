@@ -58,6 +58,19 @@ static unsigned long long mass(const uint32_t *rate, const uint8_t s[32], int ca
     return t;
 }
 
+/* THE PRICE OF A STOP (R-60, D221 addendum 3; tuning.md §2.60), stated here
+ * from the document and never from the kit: thousandths of a cycle over a
+ * million bytes of text. One byte: a pass at 0.041 a byte, 19.9 a hit. A pair:
+ * two passes, 24.8 a hit. More: a walk at 1.1 a byte, 24.8 a hit. The model's
+ * cost row and the densities keep `mass`. */
+static unsigned long long price(const uint32_t *rate, const uint8_t s[32])
+{
+    int k = card(s);
+    unsigned long long hits = mass(rate, s, 0);
+    if (k <= 1) return 41000000ull + 19900ull * hits;
+    return (k == 2 ? 82000000ull : 1100000000ull) + 24800ull * hits;
+}
+
 /* ---- one alternative's offsets --------------------------------------------------- */
 
 typedef struct {
@@ -156,7 +169,7 @@ typedef struct {
 
 /* THE IN-RUN STOP (span_runs_sheet.md §5 K38-2a's kit ruling [r1.3 K7], its
  * witness PLAN (e)): inside a verify-YES run R, the run decision orders R's
- * positions by the mass of each position's set (`own` 0: the MEET at its
+ * positions by the price of each position's set (`own` 0: the MEET at its
  * offset, as C-meet left it; 1: R's own stated set, the reach census's
  * contrast only), ties to the HIGHER offset, or to the LOWER under the lever
  * run-tie-left (`left`); the stop candidate inside R is the first, in that
@@ -172,7 +185,7 @@ static int in_run_stop(const g2w_alt *a, int R, const uint32_t *rate, int left, 
         uint8_t set[32];
         if (!meet(a, off, 0, set, &core) || !core || is_full(set)) continue;
         if (!(long_cover(a, off) && kind_of(set))) continue;
-        unsigned long long m = mass(rate, own ? sp->set[j] : set, 0);
+        unsigned long long m = price(rate, own ? sp->set[j] : set);
         if (bo == G2W_REACH || m < bm || (m == bm && !left)) { bo = off; bm = m; }
     }
     return bo;
@@ -277,11 +290,11 @@ static void table_a(const g2w_alt *a, const uint32_t *rate, int left, arow *r)
             r->inrun_meet = rs != in_run_stop(a, R, rate, left, 1);
         }
         unsigned long long rsm = 0;
-        if (rs != G2W_REACH) { meet(a, rs, 0, set, &core); rsm = mass(rate, set, 0); }
+        if (rs != G2W_REACH) { meet(a, rs, 0, set, &core); rsm = price(rate, set); }
         for (int off = G2W_LO; off < G2W_REACH; off++) {
             /* a full-set position is no stop: the bound alone (wsc3 ruling 1) */
             if (!meet(a, off, 0, set, &core) || !core || is_full(set)) continue;
-            unsigned long long m = mass(rate, set, 0);
+            unsigned long long m = price(rate, set);
             int stretch = long_cover(a, off) && kind_of(set);
             if (bk2 == 1 << 30 || m < bm2) { bk2 = off; bm2 = m; }
             else if (m == bm2 && stretch) bk2 = off;
@@ -350,7 +363,7 @@ void g2w_decide(const g2w_site *x, const uint32_t *rate, g2w_dec *d)
     int R = run_of(a);
     /* R's member and stretch, by R's verify (the kit manager's wsc3 rulings
        3-4): NO, the least PICK mass over its exact positions (ties to the
-       higher) and the exact run around it; YES, over all of R (cube mass)
+       higher) and the exact run around it; YES, over all of R (its price)
        and R whole, its ties to the LOWER under the lever run-tie-left (the
        run decision's; the verify-NO member stays behind on purpose) */
     if (R >= 0) {
@@ -360,7 +373,7 @@ void g2w_decide(const g2w_site *x, const uint32_t *rate, g2w_dec *d)
         unsigned long long bm = 0;
         for (int j = 0; j < sp->len; j++) {
             if (exact && card(sp->set[j]) != 1) continue;
-            unsigned long long m = mass(rate, sp->set[j], 0);
+            unsigned long long m = price(rate, sp->set[j]);
             if (bj < 0 || m < bm || (m == bm && !(x->run_left && !exact))) { bj = j; bm = m; }
         }
         if (bj >= 0) {

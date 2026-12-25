@@ -4901,3 +4901,5 @@ never edited afterwards.
 - `capu4c_report.md` — [ENG-TDFA] U4c: a full DFA artifact reports groups at fixed places (2026-12-25, lane capu4c).
 - `capu4c2_report.md` — U4c, the r364 fixes F1-F7: D27 cases regenerated, NULL asks, two witnesses, S5446 (2026-12-25, lane capu4c2, sonnet).
 - `capdesign5_report.md`, `capdesign5_evidence/` — fixcap_design.md repaired for U4d after review r365 (2026-12-25, lane capdesign5, sonnet): two more split conditions, a long-line floor as its own unit, U4d as four units, the flag `-fno-vm-free-search`, the owner's page with the wider loss count.
+- `pairland_report.md`, `pairland_evidence/` — PAIR's two repairs (D221 addendum 3; 2026-12-24, lane pairland, opus): the text is tested first, a search is priced in cycles; pairwhy's table by the real compiler, every corpus mover counted, the second timing prepared with its verdict rule (S5389-S5392).
+- `pairland2_report.md` — PAIR merged with main, the timing rule takes D221 addenda 4 and 5, pins regenerated, five cloud kinds sent (2026-12-24, lane pairland2, sonnet).

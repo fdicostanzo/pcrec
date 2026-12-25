@@ -1,0 +1,123 @@
+drill: 22 outcomes, rows reached ['1', '2', '3', '4', '5', '6', '7', '8'], wrong []
+drill: 13 outcomes of this script's rule, wrong []
+cells asked 705, whose C moves 270 (named 9, population 261)
+the counts, through the verdict table: 8 GO; OWNER 2 named cell(s) above x1.65 (D221 add. 1) ; answers differ in 0
+re-reads and row 4 by count: []
+commit c0d2592de84979053854fa967e6110f017383d5e; compiler sha256 beaa211fd04a1068; counted.tsv sha256 04217390f590cce3
+load at the start: 2.74 1.14 1.64 1/915 2306080; loadshame --present: watched applications (present whether or not a window is visible; a closed window may leave processes):
+  none present
+null cells 42, min 0.998 max 1.003, noise rule met
+real	(ab|cd)e	english	rarer	O 8.88 N 8.67	ratio 0.982	counted 0.957
+real	(ab|cd)e	csource	rarer	O 7.15 N 6.77	ratio 0.921	counted 0.921
+random	(ab|cd)e	randprint	rarer	O 2.07 N 1.04	ratio 0.417	counted 0.336
+crafted	(ab|cd)e	c-etilde	new-dense	O 0.00 N 50.00	ratio 138.753	counted 105.722
+crafted	(ab|cd)e	c-ctilde	old-dense	O 50.00 N 0.00	ratio 0.003	counted 0.003
+real	a[\18]b	csource	commoner	O 0.04 N 0.88	ratio 2.713	counted 2.450
+real	(?i)ab(?-i:c)	english	commoner	O 1.01 N 3.35	ratio 2.190	counted 1.507
+real	(?i)ab(?-i:c)	csource	commoner	O 1.01 N 2.95	ratio 2.690	counted 1.359
+real	(?:x(?<=ax)|y)cd	english	commoner	O 1.48 N 3.35	ratio 1.499	counted 1.100
+pop	cs-word-3	cs	commoner	O 1.38 N 2.69	ratio 1.306	counted 1.013
+pop	cs-word-8	cs	new-dense	O 2.28 N 5.07	ratio 1.606	counted 1.256
+pop	cs-word-9	cs	new-dense	O 2.28 N 5.07	ratio 1.517	counted 1.222
+pop	cs-word-16	cs	new-dense	O 2.74 N 5.07	ratio 1.313	counted 1.133
+pop	cs-word-28	cs	new-dense	O 2.74 N 5.07	ratio 1.313	counted 1.133
+pop	cs-word-32	cs	new-dense	O 2.28 N 5.07	ratio 1.558	counted 1.241
+pop	cs-word-35	cs	new-dense	O 2.28 N 5.07	ratio 1.625	counted 1.059
+pop	cs-phrase-0	cs	new-dense	O 2.28 N 5.07	ratio 1.511	counted 1.219
+pop	cs-phrase-10	cs	new-dense	O 2.28 N 5.07	ratio 1.599	counted 1.199
+pop	cs-phrase-12	cs	new-dense	O 2.28 N 5.07	ratio 1.579	counted 1.142
+pop	pl-word-10	pl	commoner	O 1.11 N 2.48	ratio 1.477	counted 1.158
+pop	pl-word-11	pl	commoner	O 1.11 N 2.48	ratio 1.438	counted 1.152
+pop	pl-word-13	pl	commoner	O 1.11 N 2.48	ratio 1.071	counted 1.012
+pop	pl-word-16	pl	commoner	O 1.11 N 3.75	ratio 2.080	counted 1.380
+pop	pl-word-18	pl	commoner	O 2.15 N 3.75	ratio 1.247	counted 1.012
+pop	pl-word-23	pl	commoner	O 1.11 N 2.48	ratio 1.517	counted 1.145
+pop	pl-word-24	pl	commoner	O 1.11 N 3.75	ratio 1.440	counted 1.307
+pop	pl-phrase-15	pl	commoner	O 2.15 N 3.75	ratio 1.293	counted 1.011
+pop	tr-word-12	tr	commoner	O 0.80 N 1.32	ratio 1.134	counted 0.830
+pop	tr-word-22	tr	commoner	O 0.80 N 4.30	ratio 3.251	counted 2.183
+pop	tr-word-35	tr	commoner	O 0.80 N 4.30	ratio 3.172	counted 2.424
+pop	tr-phrase-2	tr	commoner	O 0.43 N 1.32	ratio 1.520	counted 1.264
+pop	tr-phrase-4	tr	rarer	O 3.66 N 3.49	ratio 1.102	counted 0.961
+pop	tr-phrase-14	tr	commoner	O 0.80 N 2.49	ratio 1.977	counted 1.518
+pop	tr-phrase-17	tr	commoner	O 2.66 N 4.30	ratio 1.185	counted 0.930
+pop	pt-word-0	pt	commoner	O 0.79 N 2.82	ratio 2.117	counted 1.583
+pop	pt-word-1	pt	commoner	O 0.79 N 2.82	ratio 2.176	counted 1.658
+pop	pt-word-4	pt	commoner	O 0.79 N 2.82	ratio 2.056	counted 1.365
+pop	pt-word-8	pt	commoner	O 1.91 N 2.82	ratio 1.102	counted 0.759
+pop	pt-word-13	pt	commoner	O 0.93 N 2.82	ratio 2.003	counted 1.293
+pop	pt-word-17	pt	commoner	O 1.91 N 2.82	ratio 1.064	counted 0.878
+pop	pt-word-18	pt	commoner	O 0.93 N 2.82	ratio 1.868	counted 1.458
+pop	pt-word-20	pt	commoner	O 0.93 N 2.82	ratio 1.832	counted 1.412
+pop	pt-word-27	pt	commoner	O 0.79 N 2.82	ratio 2.188	counted 1.598
+pop	pt-word-31	pt	commoner	O 1.91 N 2.82	ratio 1.102	counted 0.759
+pop	pt-phrase-19	pt	commoner	O 1.91 N 2.82	ratio 1.071	counted 0.816
+pop	de-word-18	de	commoner	O 0.69 N 1.27	ratio 1.177	counted 0.947
+pop	de-word-28	de	commoner	O 0.69 N 1.27	ratio 1.198	counted 0.845
+pop	de-word-32	de	commoner	O 0.69 N 1.27	ratio 1.225	counted 0.965
+pop	fr-word-1	fr	commoner	O 0.74 N 2.44	ratio 2.035	counted 1.500
+pop	fr-word-6	fr	commoner	O 0.62 N 2.44	ratio 2.150	counted 1.556
+pop	fr-word-18	fr	commoner	O 0.62 N 2.44	ratio 2.169	counted 1.486
+pop	fr-word-25	fr	commoner	O 0.62 N 2.44	ratio 2.123	counted 1.379
+pop	fr-word-26	fr	commoner	O 0.62 N 2.44	ratio 2.183	counted 1.623
+pop	fr-word-27	fr	commoner	O 0.74 N 2.44	ratio 2.098	counted 1.549
+pop	fr-word-32	fr	commoner	O 0.62 N 2.44	ratio 2.246	counted 1.651
+pop	fr-word-38	fr	commoner	O 0.74 N 2.44	ratio 2.036	counted 1.348
+pop	fr-phrase-7	fr	commoner	O 0.62 N 2.44	ratio 2.257	counted 1.596
+pop	fr-phrase-11	fr	commoner	O 0.74 N 2.44	ratio 2.085	counted 1.506
+pop	fr-phrase-12	fr	commoner	O 0.74 N 2.44	ratio 2.024	counted 1.491
+pop	fr-phrase-15	fr	commoner	O 0.62 N 2.44	ratio 2.233	counted 1.440
+pop	fr-phrase-17	fr	commoner	O 0.14 N 2.44	ratio 4.975	counted 3.267
+pop	es-word-0	es	commoner	O 0.83 N 1.73	ratio 1.349	counted 1.032
+pop	es-word-4	es	commoner	O 0.40 N 1.73	ratio 2.087	counted 1.425
+pop	es-word-5	es	commoner	O 0.83 N 1.73	ratio 1.345	counted 1.093
+pop	es-word-12	es	commoner	O 0.40 N 1.73	ratio 2.247	counted 1.537
+pop	es-word-21	es	commoner	O 0.40 N 1.73	ratio 2.210	counted 1.710
+pop	es-word-26	es	commoner	O 0.83 N 1.73	ratio 1.326	counted 0.959
+pop	vi-word-1	vi	commoner	O 2.21 N 4.59	ratio 1.521	counted 1.233
+pop	vi-word-3	vi	new-dense	O 3.25 N 5.88	ratio 1.334	counted 1.081
+pop	vi-word-8	vi	commoner	O 3.19 N 4.59	ratio 1.054	counted 0.853
+pop	vi-word-9	vi	new-dense	O 2.21 N 5.88	ratio 1.799	counted 1.424
+pop	vi-word-11	vi	new-dense	O 3.19 N 5.88	ratio 1.363	counted 1.102
+pop	vi-word-14	vi	new-dense	O 0.51 N 5.88	ratio 5.822	counted 4.047
+pop	vi-word-20	vi	new-dense	O 2.21 N 5.88	ratio 1.872	counted 1.498
+pop	vi-word-25	vi	commoner	O 0.88 N 4.59	ratio 3.076	counted 2.307
+pop	vi-word-26	vi	new-dense	O 3.25 N 5.88	ratio 1.363	counted 1.123
+pop	vi-word-27	vi	new-dense	O 3.25 N 5.88	ratio 1.372	counted 1.039
+pop	vi-word-28	vi	new-dense	O 3.25 N 5.88	ratio 1.373	counted 1.018
+pop	vi-word-29	vi	new-dense	O 3.19 N 5.88	ratio 1.313	counted 1.149
+pop	vi-word-30	vi	commoner	O 3.19 N 4.59	ratio 1.069	counted 0.868
+pop	vi-word-33	vi	commoner	O 0.88 N 4.59	ratio 3.080	counted 2.296
+pop	vi-word-34	vi	new-dense	O 1.11 N 5.88	ratio 3.208	counted 2.123
+pop	vi-word-35	vi	new-dense	O 2.21 N 5.88	ratio 1.809	counted 1.529
+pop	vi-word-37	vi	commoner	O 1.11 N 4.59	ratio 2.686	counted 1.795
+pop	vi-word-38	vi	new-dense	O 0.51 N 5.88	ratio 5.312	counted 3.285
+pop	vi-word-39	vi	new-dense	O 3.25 N 5.88	ratio 1.372	counted 1.009
+pop	vi-phrase-2	vi	commoner	O 0.88 N 4.59	ratio 3.184	counted 2.358
+pop	vi-phrase-3	vi	commoner	O 3.19 N 4.59	ratio 1.079	counted 0.867
+pop	vi-phrase-4	vi	commoner	O 0.51 N 4.59	ratio 4.782	counted 2.996
+pop	vi-phrase-8	vi	commoner	O 2.21 N 3.40	ratio 1.092	counted 0.752
+pop	vi-phrase-13	vi	new-dense	O 2.21 N 5.88	ratio 1.852	counted 1.241
+pop	vi-phrase-16	vi	commoner	O 3.19 N 4.59	ratio 1.150	counted 0.964
+pop	vi-phrase-18	vi	commoner	O 3.19 N 4.59	ratio 1.073	counted 0.799
+pop	vi-phrase-19	vi	commoner	O 0.51 N 4.59	ratio 4.703	counted 3.410
+pop	(?:(?<=b)|(?<=x))cd	csource	same	O 2.95 N 2.95	ratio 1.063	counted 1.000
+pop	(?:ab\b|ad\b)	english	new-dense	O 0.95 N 5.53	ratio 1.114	counted 0.776
+pop	(?:ab\b|ad\b)	apache	commoner	O 0.85 N 2.69	ratio 1.139	counted 0.809
+pop	(?:x(?<=ax)|y)cd	english	commoner	O 1.48 N 3.35	ratio 1.498	counted 1.100
+pop	(?:x(?<=ax)|y)cd	csource	commoner	O 1.01 N 2.95	ratio 2.723	counted 1.351
+pop	(a(?i)b)c	english	commoner	O 1.01 N 3.35	ratio 2.148	counted 1.504
+pop	(a(?i)b)c	csource	commoner	O 1.01 N 2.95	ratio 2.730	counted 1.360
+pop	(a(?i)b)c	apache	commoner	O 0.92 N 1.84	ratio 1.308	counted 1.020
+pop	a[\18]b	english	commoner	O 0.05 N 0.95	ratio 3.251	counted 2.237
+pop	a[\18]b	csource	commoner	O 0.04 N 0.88	ratio 2.696	counted 2.450
+pop	ab|abc|ad	english	new-dense	O 0.95 N 5.53	ratio 1.080	counted 0.782
+pop	ab|abc|ad	apache	commoner	O 0.85 N 2.69	ratio 1.123	counted 0.826
+population 261 cells, mean x0.938, slower 97, faster 131
+not judged: null cells again at the end 42, min 0.999 max 1.011, outside 0.97..1.03: 0
+not judged: timed over counted, median 1.271
+not judged: row 4 cell pop tr-phrase-4 tr, timed 1.102, counted 0.961
+not judged: row 4 cell pop (?:(?<=b)|(?<=x))cd csource, timed 1.063, counted 1.000: counted within 1% of 1
+load at the end: 1.18 1.13 1.53 2/916 2331738; loadshame --present: watched applications (present whether or not a window is visible; a closed window may leave processes):
+  none present
+VERDICT 4 STOP unexplained loss

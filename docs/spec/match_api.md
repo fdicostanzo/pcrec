@@ -2475,8 +2475,8 @@ of the necessary set a subject is least likely to contain, by the resolved
 analysis's `byte-rate` answer, with the rightmost rule as tiebreak and as the
 whole answer where the answer is NONE (`tuning.md` §2.27;
 `docs/spec/findings.md` §4 for which analysis answers). Where the necessary
-RUN has an exact position, it is pcrec's own pick: the least-mass exact
-position among the run's CONSUMED positions (a run that begins inside a
+RUN has an exact position, it is pcrec's own pick: the cheapest position
+(`tuning.md` §2.28¶5, §2.60; where it is an exact one) among the run's CONSUMED positions (a run that begins inside a
 lookbehind holds positions no match consumes, ¶6; where it consumes none,
 as `(?<=foo)`, there is no run pick), else the set's pick (`tuning.md` §2.28); where the
 run has no exact position (every position a set of two or more members,

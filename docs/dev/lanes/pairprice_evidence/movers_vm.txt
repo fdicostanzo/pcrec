@@ -1,0 +1,10 @@
+(?:(?<=xw)a|(?<=yw)b)cd
+(?:cat|bat)(?<=[cb]at|a{1,3}t)s
+(?:x(?<=ax)|y)cd
+(?<=foo)(?i)bar
+(a(?i)b)c
+(a(b|c)(d|e))
+(ab|ac){2,4}
+(ab|ac){2,4}?
+[0-9]*aa[bc]
+a{2,4}(?:bb|c)

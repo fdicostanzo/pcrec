@@ -786,11 +786,13 @@ typedef struct mf_pred {            /* a CONJUNCTION of terms                 */
     /* THE POSITION RANKING (RQ-2, D157, MF_SITE_ABI 9; appended LAST; the
      * renderer interface since MF_SITE_ABI 20): the ranking of the RUN term
      * plan_hint names, written by the translation. rank_n positions
-     * of that term (offsets within it), ordered by pcrec's prior rate,
-     * lowest first, ties to the higher offset; rank_ppm[i] is rank_pos[i]'s
-     * rate, in ppm summed over the position's members (both members of a
-     * masked position), under the art's byte-rate or, where it has none,
-     * the uniform rate. rank_n 0 = no ranking: a predicate whose
+     * of that term (offsets within it), the cheapest to search for first,
+     * ties to the higher offset. The cost of a position is
+     * mf_search_cost's, from its rate and the number of its members (under
+     * `--memfn=no-pair-price` the rate alone), so the order is NOT that of
+     * rank_ppm: rank_ppm[i] is rank_pos[i]'s RATE, in ppm summed over the
+     * position's members (both members of a masked position), under the
+     * art's byte-rate or, where it has none, the uniform rate. rank_n 0 = no ranking: a predicate whose
      * plan_hint names no RUN term. Entries past rank_n are unspecified and
      * never read. */
     uint8_t  rank_n;                /* 0..MF_RANK_MAX                         */
@@ -1254,7 +1256,7 @@ extern const char mf_miss_n[];
  * the OFF (SIMD-off) variant, which every layer inherits (§1.5 rule 1): a
  * SIMD rendering is the SIMD-off one plus guarded text, so it proves the
  * same. */
-#define MF_CLASS_V 12  /* 2 (MF_SITE_ABI 13): proven_prev, appended LAST.
+#define MF_CLASS_V 13  /* 2 (MF_SITE_ABI 13): proven_prev, appended LAST.
                           3 (MF_SITE_ABI 16, B3a): npres uint16_t over
                           MF_MAX_PRES 257. 4 (inside MF_SITE_ABI 17, B3b,
                           unreleased; b3brev U5): pres_row and pres_led,
@@ -1293,7 +1295,12 @@ extern const char mf_miss_n[];
                           move: nothing in the request changed; R-58):
                           pres_lone, appended LAST; the row PL joins the
                           PRES slot between P0 and P2, so pres_row/pres_led's
-                          indices move for P2, PD, P3, P4 and P9 */
+                          indices move for P2, PD, P3, P4 and P9. 13 (no
+                          MF_SITE_ABI move, no layout move; R-60): `run.scan`,
+                          P4's lead and rank_pos's order are the CHEAPEST
+                          position's (mf_search_cost), where 12 said the
+                          least rate; mf_search_price and mf_search_cost
+                          added */
 /* Presence spans one site states (npspan) and one class answers (npres). A
  * SHAPE BOUND, not a tuning constant, DERIVED at B3a (PR-5's unpicked
  * spans): a necessary set has at most 256 members, each its own span, and a
@@ -1583,6 +1590,8 @@ typedef struct mf_analysis {
 #define mf_vocab_has      MF_NS(vocab_has)
 #define mf_options        MF_NS(options)
 #define mf_opts_check     MF_NS(opts_check)
+#define mf_search_price   MF_NS(search_price)
+#define mf_search_cost    MF_NS(search_cost)
 #define mf_run_rows       MF_NS(run_rows)
 #define mf_ask            MF_NS(ask)
 #define mf_form_hash      MF_NS(form_hash)
@@ -1817,8 +1826,8 @@ int      mf_lever(mf_art *, const char *name);
  *               stretch the exact run around it) or, where none is stated,
  *               a verify-YES span the kit compares whole (two or more
  *               positions, each one member or a cube; member the
- *               least-mass position of all of it, PICK's position mass,
- *               stretch the span whole); 0 where R has no one-member
+ *               position of all of it that is cheapest to search for,
+ *               mf_search_cost, stretch the span whole); 0 where R has no one-member
  *               position. Then run_member is the MEMBER and [run_lo,
  *               run_lo + run_len) its stretch. The reply is the ONE owner
  *               of both (MF_SITE_ABI 29: R by role, part_d.md §2.2)
@@ -2048,8 +2057,8 @@ void mf_finder_rows(mf_finder_listing *out);
  *               chosen member (the rarest by the frequency kind; a tie goes
  *               to the member last in pattern order, then to the larger
  *               byte); -1 for an empty set.
- *   set_leads   P4: 1 iff the set's pick is STRICTLY rarer than the run's
- *               scan member (a tie keeps the run alone), 0 iff not; -1
+ *   set_leads   P4: 1 iff the set's pick is STRICTLY cheaper to search
+ *               for than the run's scan member (mf_search_cost; a tie keeps the run alone), 0 iff not; -1
  *               without both a run WITH A SCAN and a member (a run with no
  *               position the kit finds has no scan to compare: MF_CLASS_V
  *               10).
@@ -2103,6 +2112,23 @@ const mf_option *mf_options(size_t *n);
  * Returns 0, or -1 with the kit's refusal text in err[0..n) (pcrec shows it
  * unchanged, D26). */
 int mf_opts_check(const char *str, char *err, size_t n);
+
+/* THE PRICE OF A SEARCH, for a host whose ESTIMATE of the kit's search
+ * position must follow the kit's own choice: the formula, its numbers and its
+ * switch are the kit's, and the host hands in facts and compares answers.
+ *   mf_search_price  the price in force under the `--memfn=` string `opts`
+ *                    (NULL: none; validated by mf_opts_check):
+ *                    MF_PRICE_CYCLES, or MF_PRICE_RATE where the row
+ *                    `pair-price` is denied; never 0;
+ *   mf_search_cost   what a search for a position costs at `price`: `members`
+ *                    bytes that together make up `ppm` millionths of the text.
+ *                    At MF_PRICE_CYCLES, CPU cycles a byte of text in a unit
+ *                    of its own (compare, never add): each memchr passes over
+ *                    the text once, and each hit is then tested. At
+ *                    MF_PRICE_RATE, `ppm`. */
+enum { MF_PRICE_RATE = 1, MF_PRICE_CYCLES = 2 };
+int      mf_search_price(const char *opts);
+uint32_t mf_search_cost(int price, uint32_t ppm, unsigned members);
 
 /* ---- the kit's ISA levels (R4e' batch 1; memfn/src/levels.def) ---------
  *

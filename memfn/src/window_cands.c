@@ -102,13 +102,13 @@ static void merge(const mf_walt *alt, wf_alt *m, wf_pos *store)
  *
  * ONE builder of what Table A's rows (KEY) pick among, so no row enumerates
  * the statement itself: per alternative, every position after C-meet with
- * its mass under the handed rates and whether it may be a STOP (core, and
- * not the full set: C-bound), and the walked offsets AS STATED (A-model's and
+ * its cost under the handed rates (kit_find_cost: what a search for it costs)
+ * and whether it may be a STOP (core, and not the full set: C-bound), and the walked offsets AS STATED (A-model's and
  * C-model's input is prefix_k's: each walked span's OWN set, in listed
  * order, F0's own set beside them; a meet may narrow a walked set where R
- * covers its offset, so the meet is not their input in stage 1). The list
- * carries no price: the rows price (A-parked, A-model) or compare masses
- * (A-mass) as before. */
+ * covers its offset, so the meet is not their input in stage 1). A-mass
+ * compares the positions' costs; the walked rows (A-parked, A-model) price
+ * their own offsets. */
 
 /* F0, the first verify-YES span starting at offset 0 (its position 0 is F0;
  * a D11 bound rides it as a core `{1: any}`, window_site.md §1.2's bounded
@@ -145,14 +145,15 @@ static int in_stretch(const wf_pos *p)
 }
 
 /* THE CANDIDATE BUILDER: alternative `alt`'s C-meet into `m`, then its
- * candidate list under the handed rates `rate` (NULL: the NONE row). */
-void cands(const mf_walt *alt, const uint32_t *rate, wf_alt *m, wf_pos *store)
+ * candidate list under the handed rates `rate` (NULL: the NONE row), a pair
+ * counted at `price` where the position may be searched for. */
+void cands(const mf_walt *alt, const uint32_t *rate, int price, wf_alt *m, wf_pos *store)
 {
     merge(alt, m, store);
     for (unsigned k = 0; k < m->npos; k++) {
         wf_pos *p = &m->p[k];
         if (!p->present) continue;
-        p->mass = kit_mass(rate, p->set, 1, KIT_MASS_SUM);
+        p->cost = kit_find_cost(rate, p->set, price);
         p->stretch = (uint8_t)in_stretch(p);
         p->stop_ok = p->core && !kit_pos_full(p->set);
         m->any_stop |= p->stop_ok;

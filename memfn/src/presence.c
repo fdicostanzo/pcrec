@@ -14,7 +14,8 @@
  *       pattern order, then to the larger byte); the run's scan and its
  *       verified extent are THE RUN DECISION's (kit_run_decide, below),
  *       answered on the class (mf_class.run) since R-38 K38-2, no port;
- *   P4  set-leads (the set's pick STRICTLY rarer than the run's scan member);
+ *   P4  set-leads (the set's pick STRICTLY cheaper to search for than the
+ *       run's scan member, kit_find_cost);
  *   P2  G1 (the start search's proof stands for the leading check: identity,
  *       the run verified, or a no-commoner stop byte);
  *   and the FIFTH, the landmark admission, which is not a kit row (framing
@@ -284,9 +285,9 @@ kit_run_reply kit_run_decide(const uint32_t *rate, kit_run_opts o, kit_pos_at *a
     kit_member prev = { -1, 0 };
     if (after) {
         uint8_t buf[32];
-        prev = (kit_member){ after->scan, kit_mass(rate, at(src, after->scan, buf), 1, KIT_MASS_SUM) };
+        prev = (kit_member){ after->scan, kit_find_cost(rate, at(src, after->scan, buf), o.price) };
     }
-    kit_member sc = kit_run_member(rate, at, src, n, run_modes[m].cand, after ? &prev : NULL, o.tie);
+    kit_member sc = kit_run_member(rate, at, src, n, run_modes[m].cand, after ? &prev : NULL, o.tie, o.price);
     kit_run_reply r = KIT_RUN_NONE;
     if (sc.pos < 0) return r;
     r.has_scan = 1;
@@ -306,8 +307,8 @@ kit_run_reply kit_run_decide(const uint32_t *rate, kit_run_opts o, kit_pos_at *a
 kit_run_opts kit_run_opts_of(const mf_art *art, const mf_site *s, kit_run_stretch st)
 {
     int left = art && (art->levers & KIT_LEVER_RUN_LEFT);
-    int clip = s && kit_opt_denied(s->opts, "run-verify-wide");
-    return (kit_run_opts){ st, left ? T_RUN_LEFT : T_MASS_STRETCH, clip };
+    int clip = kit_opt_denied(s->opts, "run-verify-wide");
+    return (kit_run_opts){ st, left ? T_RUN_LEFT : T_MASS_STRETCH, clip, kit_find_price(s) };
 }
 
 /* ---- the ports ---------------------------------------------------------------- */
@@ -361,19 +362,20 @@ void kit_pres_picks(const mf_art *art, const mf_site *s, const mf_pres_proof *pr
        with no position the kit finds (part_d.md §2.4 items 2, 4) is read as
        absent by P4 and P2, and its fact is handed back (`run_noscan`) */
     kit_run_reply rr = KIT_RUN_NONE;
-    uint32_t scan_mass = 0;
+    uint32_t scan_cost = 0;
+    int price = kit_find_price(s);
     if (rs) {
         rr = kit_run_decide(rate, kit_run_opts_of(art, s, KIT_RUN_WHOLE), kit_wspan_at, rs,
                             rs->len, NULL);
-        if (rr.has_scan) scan_mass = kit_mass(rate, rs->set[rr.scan], 1, KIT_MASS_SUM);
+        if (rr.has_scan) scan_cost = kit_find_cost(rate, rs->set[rr.scan], price);
         else if (run_noscan) *run_noscan = 1;
     }
     int rsc = rs && rr.has_scan;
 
     /* P4: set-leads, the set's pick against the run's scan member */
     if (rsc && q >= 0)
-        out->set_leads = kit_mass(rate, kit_pres_member_term(&s->pspans[best])->set, 1,
-                                  KIT_MASS_SUM) < scan_mass;
+        out->set_leads = kit_find_cost(rate, kit_pres_member_term(&s->pspans[best])->set, price) <
+                         scan_cost;
 
     /* P2 (G1): the proof against the leading check (an exact scan position's
        byte, else the set's pick); a run with no scan is RUN-LESS here (the
