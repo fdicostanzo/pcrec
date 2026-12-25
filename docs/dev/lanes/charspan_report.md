@@ -8,11 +8,11 @@ Study, 2026-12-24, lane charspan. No compiler code changed. Counts are instructi
 
 *What the gain is made of.*
 - **Size.** The object is a tenth of today's (median) where the table picks the new form; 13 of 168 measured patterns grow, at worst to twice (one that can never match, more).
-- **Work, only in places.** On the six test patterns the two forms execute about the same number of instructions (1.10 of today; 0.95 on texts with no word lists). Where today already steps by character (`\b` with `--ucp`) the new form does 0.29 of the work, and on negated sets (`\P{Lu}`) 0.6. Elsewhere it is equal.
-- **State as code, not as a table row.** This is the largest single choice: a row per state costs 1.33 times as much. The span loop you asked about gives 5 %.
+- **Work, only in places.** On the six test patterns the two forms execute about the same number of instructions (1.04 of today; 0.95 on texts with no word lists). Where today already steps by character (`\b` with `--ucp`) the new form does 0.29 of the work, and on negated sets (`\P{Lu}`) 0.6. Elsewhere it is equal.
+- **State as code, not as a table row.** This is the largest single choice: a row per state costs 1.31 times as much. The span loop you asked about gives 5 %.
 - The prototype's 0.82 is a time, and I count equal instructions, so that gain is cheaper instructions (no chain of table loads), not fewer. That is an inference until the queued run is read.
 
-*Why the paused trial costs 1.1 to 2.6 of today.* Two things: it reads a table row per state, and it finds a three-byte character by a binary search (Thai, Japanese). Putting its class test, rows and no span loop into my generator gives 1.55; the trial itself measures 1.49. Its paged table for two-byte characters is slightly better than the prototype's test (0.94) and is worth keeping.
+*Why the paused trial costs 1.1 to 2.6 of today.* Two things: it reads a table row per state, and it finds a three-byte character by a binary search (Thai, Japanese). Putting its class test, rows and no span loop into my generator gives 1.58; the trial itself measures 1.59. Its paged table for two-byte characters is slightly better than the prototype's test (0.93) and is worth keeping.
 
 *What does not fit.* Values of inner groups (`(\p{L}+)@` finds the span, not group 1). Patterns such as `\p{Lu}.{0,14}x`, which need too many states in any alphabet. Text that changes script at every character: 332 branch misses a KB against 114 today; whole words of mixed scripts are near today (124 against 101).
 
@@ -95,7 +95,7 @@ The 10 are mostly a counted or positive set that is rare in the text. The 8 are 
 |---|---|
 | 56 patterns, 3 forms, every start, legal and broken text, 3,816,432 calls | 0 differ from today; 4 patterns differ from libpcre2 10.46 on broken text only, exactly as today does |
 | planted fault (a broken byte made a member) | red on broken text: 4279, 5022, 1361. A first plant stayed green: a second guard hid it |
-| one choice at a time, 6 patterns, first texts | code-point test 1.41, trial's test 1.01 (2.62 worst), table row 1.33, no span loop 1.05 |
+| one choice at a time, 6 patterns, first texts | code-point test 1.51, trial's test 1.00 (2.68 worst), table row 1.31, no span loop 1.05 |
 | second text set (random letters, 7 scripts; one natural text), 48 cells | form over today 0.95, 0.83 to 1.07 by text; all answers equal but `vm`, which gives up once |
 | fronts, 14 patterns, 6 texts | 0 answers differ |
 | pick against best, 239 patterns | 9 patterns' counts set aside: 7 my parser reads wrongly (`(?i)[[:lower:]]`, a leading `(*UTF)`), 2 where today gives up at its step limit |
