@@ -882,18 +882,20 @@ fi
 # 44 -> 45 ([CHECKERS] U3 step 3, lane u3s3): PCREC_MAX_LOOKAROUND_DFA_CELLS, a new
 # anchored row (limits.md §3.3, one [doc] check); its raise-only lever rides the
 # existing table checks. Read from a run (45).
+# 45 -> 46 (K248, lane bugset3): PCREC_MAX_CODE_PAD_COLUMN, a new anchored row
+# (limits.md §3.13, one [doc] check).
 limitsn="$(grep -c '^PASS: ' "$LIMITSOUT" || true)"
-if [ "$limitsn" -ne 45 ]; then
+if [ "$limitsn" -ne 46 ]; then
     if grep -q "^checks failed: 0" "$LIMITSOUT"; then
-        echo "registry: limits_check COVERAGE CHANGED — $limitsn passing checks, expected 45." >&2
+        echo "registry: limits_check COVERAGE CHANGED — $limitsn passing checks, expected 46." >&2
         echo "registry:   if you added/removed a limits.def row, an anchor or a part-3 arm" >&2
         echo "registry:   on purpose, update this number in the same commit; if not," >&2
         echo "registry:   coverage was removed" >&2
     else
         limitsnf="$(sed -n 's/^checks failed: //p' "$LIMITSOUT" | tail -1)"
-        echo "registry: limits_check shows $limitsn passing checks (45 expected; ${limitsnf:-?} failed," >&2
+        echo "registry: limits_check shows $limitsn passing checks (46 expected; ${limitsnf:-?} failed," >&2
         echo "registry:   so a lower count is expected here). Fix the failures first; then this" >&2
-        echo "registry:   number must return to 45 — if it does not, coverage was removed too" >&2
+        echo "registry:   number must return to 46 — if it does not, coverage was removed too" >&2
     fi
     rc=1
 fi

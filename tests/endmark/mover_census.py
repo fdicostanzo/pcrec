@@ -21,38 +21,16 @@ with the reference's `PCREC_ARTIFACT_ABI`), or every artifact moves.
 Usage: mover_census.py REF_PCREC WORK_PCREC TREE OUT_TSV [--jobs N]"""
 import concurrent.futures as cf, os, subprocess, sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts"))
+import emit_sweep  # noqa: E402  (corpus_rows, decode_escape)
+
 def run(argv):
     r = subprocess.run(argv, capture_output=True, timeout=120)
     return r.returncode, r.stdout, r.stderr
 
-def decode_escape(s):
-    out = bytearray(); i = 0
-    while i < len(s):
-        c = s[i]
-        if c == "\\" and i + 1 < len(s):
-            n = s[i + 1]
-            if n == "t": out += b"\t"; i += 2; continue
-            if n == "n": out += b"\n"; i += 2; continue
-            if n == "r": out += b"\r"; i += 2; continue
-            if n == "\\": out += b"\\"; i += 2; continue
-            if n == "x": out.append(int(s[i + 2:i + 4], 16)); i += 4; continue
-        out += c.encode("utf-8", "surrogateescape"); i += 1
-    return bytes(out)
-
 def corpus(pcrec, tree):
-    rows = []
-    for d, _, fs in os.walk(os.path.join(tree, "tests")):
-        for fn in sorted(fs):
-            if not fn.endswith(".rxt"): continue
-            f = os.path.join(d, fn)
-            rc, out, _ = run([pcrec, "--list-source", f])
-            if rc: continue
-            for line in out.decode("utf-8", "surrogateescape").splitlines():
-                if line.startswith("#") or not line.strip(): continue
-                v = line.split("\t")
-                if len(v) < 5 or v[0] not in ("pattern", "pattern-esc"): continue
-                rows.append(("%s:%s" % (os.path.relpath(f, tree), v[1]), decode_escape(v[4])))
-    return rows
+    return [("%s:%s" % (rel, r["line"]), emit_sweep.decode_escape(r["pattern"]))
+            for rel, r in emit_sweep.corpus_rows(pcrec, tree, 120)]
 
 def form_of(pcrec, pat, base, eng):
     rc, out, _ = run([pcrec, "--emit-facts", "--features", "all"] + base + eng +

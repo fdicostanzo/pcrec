@@ -17,7 +17,8 @@ change on the box moves both columns together rather than one.
 It also reads two stamps off each emitted artifact, because the retry
 ladders are what [OPT-RETRY-REUSE] is about and the artifact is the only
 place that says a ladder ran:
-  <P>_ENGINE_SEL    `size-cap-retry` = the DFA drop ladder fired
+  <P>_ENGINE_SEL    `size-cap-retry` = a size limit refused the exact artifact: a row of the drop ladder
+                   fired, or the artifact was built at another `--tune` position (tuning.md §5.5)
   <P>_UNROLL_K_WHY  anything but `default`/`option`/`denied` = the VM
                     size-term ladder ran
 Each row's `ladder` column is the union ("-" when neither fired).

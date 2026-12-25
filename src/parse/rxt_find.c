@@ -50,6 +50,7 @@
 #include "core/ksrc.h"
 #include "enc/enc.h"
 #include "../shared/message.h"
+#include "../shared/message_fit.h"
 
 /* One resolution in progress: where to look, where to put the answer, and
  * where a refusal goes. */
@@ -69,7 +70,7 @@ static int find_fail(FindWalk *w, const char *fmt, ...)
 {
     va_list ap;
     va_start(ap, fmt);
-    vsnprintf(w->err->msg, sizeof w->err->msg, fmt, ap);
+    pcrec_message_vfit(w->err->msg, sizeof w->err->msg, fmt, ap);
     va_end(ap);
     w->err->pos = 0;
     return -1;
@@ -281,14 +282,11 @@ int pcrec_find_chain_build(Arena *a, const char *name, const RxtSource *s1,
             if (find_bundle(&w, inc, start, &next, &s) != 0) return -1;
             for (size_t i = 0; i < n; i++)
                 if (at[i] == s && !strcmp(links[i].bundle, next.bundle)) {
-                    char msg[sizeof err->msg];
-                    size_t k = 0;
-                    msg[0] = 0;
-                    for (size_t j = i; j < n && k + 1 < sizeof msg; j++)
-                        k += (size_t)snprintf(msg + k, sizeof msg - k, "%s -> ",
-                                              links[j].bundle);
+                    StrBuf round = pcrec_sb_scratch(a);
+                    for (size_t j = i; j < n; j++)
+                        pcrec_sb_printf(&round, "%s -> ", links[j].bundle);
                     return find_fail(&w, "analysis include cycle: %s%s",
-                                     msg, next.bundle);
+                                     round.p, next.bundle);
                 }
             if (n == PCREC_MAX_FIND_CHAIN)
                 return find_fail(&w, "analysis '%s': its include chain "

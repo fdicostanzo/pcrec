@@ -1,0 +1,99 @@
+# K258: a lazy open loop that can never give back is run to the top and cut.
+# On the counter rung (a minimum of 8 or more) the tail took the loop as it is
+# written, lazy, left it at once, and the cut dropped the frame that would have
+# gone on: `(?>a){8,}?c` answered 22..31 for 0..31. The controls that were right
+# before: a minimum of 7, a bounded maximum, and the loop at the end of an
+# atomic group, which must stop at its minimum. Expectations: python re, equal
+# to libpcre2 10.46.
+
+pattern (?>a){8,}?c
+features atomic-groups
+n "aaaaaaac"
+m "aaaaaaaac" 0 9
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 0 31
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 0 32
+n "xaaaaaaaaaaaaaaaaaaaad"
+n "abababababababababaac"
+n "bababababababababababababababababac"
+n "aaaaaaaaaaaaaaaaaaaa"
+
+pattern (?>aa){8,}?c
+features atomic-groups
+n "aaaaaaac"
+n "aaaaaaaac"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 0 31
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 1 32
+n "xaaaaaaaaaaaaaaaaaaaad"
+n "abababababababababaac"
+n "bababababababababababababababababac"
+n "aaaaaaaaaaaaaaaaaaaa"
+
+pattern ^(?>aa){8,}?c
+features atomic-groups
+n "aaaaaaac"
+n "aaaaaaaac"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 0 31
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac"
+n "xaaaaaaaaaaaaaaaaaaaad"
+n "abababababababababaac"
+n "bababababababababababababababababac"
+n "aaaaaaaaaaaaaaaaaaaa"
+
+pattern (a|ba){16,}?c
+features atomic-groups
+n "aaaaaaac"
+n "aaaaaaaac"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 0 31
+g 1 29 30
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 0 32
+g 1 30 31
+n "xaaaaaaaaaaaaaaaaaaaad"
+n "abababababababababaac"
+m "bababababababababababababababababac" 0 35
+g 1 32 34
+n "aaaaaaaaaaaaaaaaaaaa"
+
+pattern (x)?(?>ab|aa){9,}?[cd]
+features atomic-groups
+n "aaaaaaac"
+n "aaaaaaaac"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 0 31
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 1 32
+m "xaaaaaaaaaaaaaaaaaaaad" 0 22
+g 1 0 1
+m "abababababababababaac" 0 21
+n "bababababababababababababababababac"
+n "aaaaaaaaaaaaaaaaaaaa"
+
+pattern (?>a){7,}?c
+features atomic-groups
+m "aaaaaaac" 0 8
+m "aaaaaaaac" 0 9
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 0 31
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 0 32
+n "xaaaaaaaaaaaaaaaaaaaad"
+n "abababababababababaac"
+n "bababababababababababababababababac"
+n "aaaaaaaaaaaaaaaaaaaa"
+
+pattern (?>a){8,30}?c
+features atomic-groups
+n "aaaaaaac"
+m "aaaaaaaac" 0 9
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 0 31
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 1 32
+n "xaaaaaaaaaaaaaaaaaaaad"
+n "abababababababababaac"
+n "bababababababababababababababababac"
+n "aaaaaaaaaaaaaaaaaaaa"
+
+pattern (?>(?>a){8,}?)c
+features atomic-groups
+n "aaaaaaac"
+m "aaaaaaaac" 0 9
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 22 31
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 23 32
+n "xaaaaaaaaaaaaaaaaaaaad"
+n "abababababababababaac"
+n "bababababababababababababababababac"
+n "aaaaaaaaaaaaaaaaaaaa"

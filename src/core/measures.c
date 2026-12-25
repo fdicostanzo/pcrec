@@ -25,6 +25,7 @@
 #include "core/internal.h"
 #include "core/ks_measures.h"
 #include "core/ksrc.h"
+#include "../shared/message_fit.h"
 
 /* One committed set's TEXT, `scripts/embed_text.sh`'s entry shape: the
  * name is `<id>@<rev>`. */
@@ -129,7 +130,7 @@ static int meas_fail(pcrec_error *err, const char *fmt, ...)
 {
     va_list ap;
     va_start(ap, fmt);
-    vsnprintf(err->msg, sizeof err->msg, fmt, ap);
+    pcrec_message_vfit(err->msg, sizeof err->msg, fmt, ap);
     va_end(ap);
     return -1;
 }

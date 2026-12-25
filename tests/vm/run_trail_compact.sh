@@ -198,7 +198,7 @@ if [ "${TRAIL_CORPUS:-1}" != "0" ]; then
     if out="$("$TIMEOUT_BIN" 600 python3 -I "$CHECKER" --corpus "$PCREC" "$ROOT_DIR" 2>&1)"; then
         ok "[K134] corpus: $(printf '%s\n' "$out" | tail -1)"
     else
-        bad "[K134] corpus: $(printf '%s\n' "$out" | grep -m5 -E 'FAIL|trail_checkpoints' | tr '\n' ' ')"
+        bad "[K134] corpus: $(printf '%s\n' "$out" | grep -m5 -E 'FAIL|CANNOT LIST|trail_checkpoints' | tr '\n' ' ')"
     fi
 fi
 

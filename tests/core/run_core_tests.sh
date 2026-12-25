@@ -88,6 +88,22 @@ else
     bad "sb_fragf_check: $(grep -c '^FAIL' "$OUT2") sub-check(s) failed — see above"
 fi
 
+# A message too long for `pcrec_error.msg` (shared/message_fit.h): what gives
+# way, by hand-written results and a sweep. Sabotage S5357, S5377.
+BINM="$WORKDIR/message_fit_check"
+if ! unit_build "$BINM" "$SCRIPT_DIR/message_fit_check.c"; then
+    echo "core: FAILED TO BUILD message_fit_check.c" >&2
+    exit 1
+fi
+OUTM="$WORKDIR/message_fit_check.out"
+"$TIMEOUT_BIN" 60 "$BINM" | tee "$OUTM"
+binm_rc="${PIPESTATUS[0]}"
+if [ "$binm_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTM")" -eq 17 ]; then
+    ok "message_fit_check: 17 sub-checks green"
+else
+    bad "message_fit_check: rc $binm_rc, $(grep -c '^PASS' "$OUTM") of 17 passed, $(grep -c '^FAIL' "$OUTM") failed — see above"
+fi
+
 # ---------------------------------------------------------------------------
 # [ARENA-SCOPES] F1 — the arena registry's LIFO rules on a detached arena:
 # the stale-handle and free-the-mark drills (docs/design/arena_scopes.md D-2),
@@ -789,6 +805,18 @@ else
     while IFS= read -r l; do
         case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
     done <<<"$srout"
+fi
+
+# K244: the `--tune` positions a compile refused for its bytes is run at
+# (TUNE_RETURN, src/core/compile.c) cover every cell of the dial, read from
+# TUNE_TABLE and the class-form tables: a cell, value, column or reader the
+# check does not name is red until that list is looked at (sabotage S5349).
+if trout="$(python3 -I "$SCRIPT_DIR/tune_return_check.py" "$ROOT_DIR" 2>&1)"; then
+    while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$trout"
+else
+    while IFS= read -r l; do
+        case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
+    done <<<"$trout"
 fi
 
 # [CHECKERS] U2e-2 R3 (checkers.md (h)): THE LEVER TABLE's structural check:

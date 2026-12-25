@@ -23,29 +23,12 @@
       shares no code with the start-set walk; the port keeps its two
       instrument repairs (the initializer parse; the strided/signed table).
 """
-import os, re, subprocess
+import os, re, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts"))
+import emit_sweep  # noqa: E402  (corpus_rows, decode_escape)
 
 FLAG_MAP = {"i": "-i", "u": "--ucp"}
-
-
-def dec_field(b):
-    """--list-source's escape vocabulary (\\t \\n \\r \\\\ \\xNN) -> bytes."""
-    out = bytearray(); i = 0
-    while i < len(b):
-        c = b[i]
-        if c == 0x5c and i + 1 < len(b):
-            n = b[i + 1]
-            if n == 0x5c: out.append(0x5c); i += 2; continue
-            if n == 0x74: out.append(9); i += 2; continue
-            if n == 0x6e: out.append(10); i += 2; continue
-            if n == 0x72: out.append(13); i += 2; continue
-            if n == 0x78 and i + 3 < len(b):
-                try:
-                    out.append(int(b[i + 2:i + 4], 16)); i += 4; continue
-                except ValueError:
-                    pass
-        out.append(c); i += 1
-    return bytes(out)
 
 
 def block_args(row):
@@ -60,46 +43,23 @@ def block_args(row):
     return a
 
 
-def rxt_files(tree):
-    out = []
-    for root, _d, fs in os.walk(os.path.join(tree, "tests")):
-        out += [os.path.join(root, f) for f in fs if f.endswith(".rxt")]
-    return sorted(out)
-
-
 def corpus_blocks(pcrec, tree):
     """(blocks, counts): blocks deduplicated on (pattern, options)."""
-    seen, blocks = set(), []
-    n_rows = n_nul = n_dup = n_files = 0
-    for f in rxt_files(tree):
-        r = subprocess.run([pcrec, "--list-source", f], capture_output=True, timeout=120)
-        if r.returncode:
-            continue
-        n_files += 1
-        hdr = None
-        for ln in r.stdout.split(b"\n"):
-            if ln.startswith(b"#kind\t"):
-                hdr = ln[1:].decode().split("\t"); continue
-            if ln.startswith(b"#section"):
-                break
-            if hdr is None or not ln or ln.startswith(b"#"):
-                continue
-            fl = ln.split(b"\t")
-            if fl[0] not in (b"pattern", b"pattern-esc"):
-                continue
-            row = {h: (fl[i] if i < len(fl) else b"") for i, h in enumerate(hdr)}
-            n_rows += 1
-            pat = dec_field(row["pattern"])
-            if b"\x00" in pat:
-                n_nul += 1; continue
-            args = block_args({k: v.decode("utf-8", "replace") for k, v in row.items() if k != "pattern"})
-            key = (pat, tuple(args))
-            if key in seen:
-                n_dup += 1; continue
-            seen.add(key)
-            blocks.append({"id": "%s:%s" % (os.path.relpath(f, tree), row["line"].decode()),
-                           "pattern": pat, "args": args})
-    return blocks, {"files": n_files, "rows": n_rows, "nul": n_nul, "dup": n_dup}
+    seen, blocks, files = set(), [], set()
+    n_rows = n_nul = n_dup = 0
+    for rel, row in emit_sweep.corpus_rows(pcrec, tree, 120):
+        files.add(rel)
+        n_rows += 1
+        pat = emit_sweep.decode_escape(row["pattern"])
+        if b"\x00" in pat:
+            n_nul += 1; continue
+        args = block_args(row)
+        key = (pat, tuple(args))
+        if key in seen:
+            n_dup += 1; continue
+        seen.add(key)
+        blocks.append({"id": "%s:%s" % (rel, row["line"]), "pattern": pat, "args": args})
+    return blocks, {"files": len(files), "rows": n_rows, "nul": n_nul, "dup": n_dup}
 
 
 def facts(text):
