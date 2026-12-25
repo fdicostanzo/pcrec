@@ -125,10 +125,17 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
-## K262 — OPEN (found by critic round r370, 2026-12-25; repeated by main; no plan row: a bug, D203) — GIVES UP INSTEAD OF NO MATCH: the needed-byte test is dropped behind a scan that finds too much
+## K262 — FIXED 2026-12-25 (lane k262; found by critic round r370, repeated by main; no plan row: a bug, D203) — GIVES UP INSTEAD OF NO MATCH: the needed-byte test is dropped behind a scan that finds too much
 
-REPRO: `^(?=([a-z]+)+@)a`, `--features all`, default options, `rx_search` on 30 `a`s: -2 (steps exhausted); on 12: no match. Without the `^`: no match at both. PCRE2 semantics: no match. A sibling of K64, whose own witness `^([a-z]+)+@` is still right.
-WHERE: `req_route_one_attempt`, src/gen/emit_dfa.c: the VM arm drops the test where the DFA in front "is itself the no-match proof", and asks for that `!fit.prefilter_collapsed`. A scan is also too wide where a lookaround was ERASED from it; then it proves nothing about the byte the lookaround needs. CLASS: a reader asks HOW THE SCAN WAS MADE instead of whether it is EXACT (`pcrec_cand_lang_exact`); the ties note counts four such readers; this artifact stamps `RX_VM_PREFILTER_LANG "exact"`. The owner's rule (D234 addendum 1): depend on the data, not the method.
+REPRO (before the fix): `^(?=([a-z]+)+@)a(?=(@))`, `--features all`, default options, `rx_search` on 30 `a`s: -2 (steps exhausted); on 12: no match. Without the `^`: no match at both. The right answer is no match (libpcre2 with a raised match limit; at its default limit it stops too, from 22 `a`s). A second reader, found by the lane: `([a-z]+)+@$(?=(\n))` on 18 `a`s and `@` under a step budget of 10,000, by the backward scan.
+
+CLASS: a reader asks HOW THE SCAN WAS MADE and not what the scan PROVES. "Exact" is two facts: (A) the scan's span is the match's (`pcrec_cand_lang_exact`); (B) the scan refuses by itself a text without the needed bytes. A scan from which a lookaround was erased can lack B, and so can a count-collapsed one. Readers that needed B: `req_route_one_attempt` (asked "not count-collapsed") and `req_dominated_applies` (asked nothing of the scan, for `rev-end`). The other readers ask the right thing (the lane report's table).
+
+**Fixed.** `scan_proves_needed` (src/gen/emit_dfa.c) is the one owner of B and asks the scan's machine (`pcrec_nfa_needs_run`, src/facts/kset.c). Where it says no, the test is kept, and `pcrec_req_test_after_scan` puts it behind the scan and before the first attempt, once a call, so a text the scan refuses does not pay for it.
+
+COST, accepted (R-3): where the scan accepts and the attempt would have failed at once, the test's one pass over the text is new: `^(?!([a-z]+)+#)a(?=(@))` on 18 `a`s and 65,518 `#`, 556 instructions before, 6,351 now.
+
+WHAT REMAINS: a give-up where the text holds every needed byte, or the pattern has none; a lookahead's byte does not join the needed set (`(?=([a-z]+)+@)a`, with and without `^`: plan row [REQ-LOOKAHEAD-BYTE]). Rows S5464, S5465, S5466, S5469; cases tests/lookaround/k262_needed_proof.rxt, tests/codegen/run_prechecks.sh 5.6; the generated sweep tests/lookaround/k262_giveup_sweep.py.
 
 ## K261 — OPEN (found by critic round r368, 2026-12-25; repeated by main; no plan row: a bug, D203) — LEGAL PATTERN REFUSED: an end-pinned alternation whose tie no text can produce ends in an internal error
 

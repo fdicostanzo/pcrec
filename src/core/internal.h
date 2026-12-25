@@ -9388,6 +9388,9 @@ void pcrec_emit_min_width_check(StrBuf *c, const char *indent, const char *posva
 const char *pcrec_emit_req_byte_check(Ctx *cx, StrBuf *c, const char *indent,
                                       const char *posvar, const char *subjvar,
                                       const char *lenvar);
+/* [K262] Does the pre-check, where one is emitted, stand after the VM
+ * hybrid's scan and before its first attempt (src/gen/emit_dfa.c)? */
+bool pcrec_req_test_after_scan(Ctx *cx);
 /* [K82] Is the VM hybrid's prefilter span END a bound on the match's end
  * (`Vm.mrl_win`, the `prefilter-window` ceiling)? ONE derivation, read by the
  * VM emitter's ceiling and by the handoff's (d') decline

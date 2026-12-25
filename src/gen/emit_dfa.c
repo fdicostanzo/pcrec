@@ -10311,6 +10311,28 @@ static unsigned req_proving_scan(Ctx *cx, CandScan *cs)
     return CLP_NEXT;
 }
 
+/* [K262] WHERE THE TEST STANDS: after the scan, before the first attempt, on
+ * an artifact whose scan reads little of the text (one start, or a walk that
+ * asks for no pre-check) and does not prove the needed bytes. The test is
+ * there to keep a text without them from the backtracking attempts, and it
+ * reads the whole text; asked first it would cost that pass on every text the
+ * scan refuses at once. The scan has then run, so the test's hit moves no
+ * start (`req_handoff_applies` declines).
+ *
+ * It answers for a pre-check the admission emits. A count-collapsed scan at
+ * one start had its test in front before K262 and keeps it there: a cost
+ * choice, no part of the proof. */
+bool pcrec_req_test_after_scan(Ctx *cx)
+{
+    CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
+                  .route = CAND_ROUTE_VM };
+    CandScan cs;
+    if (!pcrec_artifact_has_dfa_scan(cx) || scan_proves_needed(cx)) return false;
+    if (req_proving_scan(cx, &cs) == CLP_SELF) return true;
+    return !cx->job->fit.prefilter_collapsed &&
+           CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound");
+}
+
 static bool req_dominated_applies(const CandSel *s)
 {
     CandScan cs;
@@ -10540,6 +10562,8 @@ static const char *req_why_name(ReqAdmit a)
  *     artifact's bytes moved over the corpus (review r357 F4: default engine
  *     and `--engine=vm`, byte and utf8 with UCP), `cand_front_first` covering
  *     both there. Not proved redundant, so they stay.
+ *   - [K262] THE TEST COMES FIRST: `pcrec_req_test_after_scan` puts it
+ *     behind the scan, where no scan start is left to move.
  *   - (b) A BOUND: K finite. A saturated K reads as unbounded, which is the
  *     safe direction.
  *   - Q10 (Frank, 2026-10-05): not on a COUNT-COLLAPSED prefilter. Its
@@ -10577,6 +10601,7 @@ static bool req_handoff_applies(const CandSel *s)
     if (!pcrec_artifact_has_dfa_scan(cx) || cand_locate_of(cx)->u.locate.nomatch ||
         !cand_front_first(cx))
         return false;
+    if (pcrec_req_test_after_scan(cx)) return false;
     k = req_landmark_k(cx);
     if (!pcrec_bound_bounded(k)) return false;
     if (cx->job->fit.prefilter_collapsed) return false;
@@ -12446,7 +12471,7 @@ static const CandRow cand_rows[] = {
       .routes = CAND_ALL_ROUTES, .tok = "handoff", .map = CM_LOWERBOUND,
       .contract = CG_FIXED, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "req-use", 1, "handoff" } },
-      .desc = "a pre-check is emitted (req-admit `emitted` or `set-leads`), the artifact has a DFA scan to move (a DFA body or the VM hybrid's prefilter, not the empty machine, nor a body that reads no first position: the landmark walk, the walk back from the end), its landmark's maximum byte offset K from the attempt start (the run window where a run shipped, else the one necessary byte) is finite, the prefilter is not count-collapsed, and no VM hybrid with a \\G start family reads its prefilter-window ceiling: the gate's first landmark hit c becomes the scan start max(startpos, c - K), rounded up to a character start under a multibyte encoding; the forward scan's `handoff` prefilter row re-enters it",
+      .desc = "a pre-check is emitted (req-admit `emitted` or `set-leads`), the artifact has a DFA scan to move (a DFA body or the VM hybrid's prefilter, not the empty machine, nor a body that reads no first position: the landmark walk, the walk back from the end), its landmark's maximum byte offset K from the attempt start (the run window where a run shipped, else the one necessary byte) is finite, the prefilter is not count-collapsed, the test does not stand behind the scan (a VM hybrid that tries one start, or walks back from the end, and whose scan does not prove the needed bytes), and no VM hybrid with a \\G start family reads its prefilter-window ceiling: the gate's first landmark hit c becomes the scan start max(startpos, c - K), rounded up to a character start under a multibyte encoding; the forward scan's `handoff` prefilter row re-enters it",
       .u.use = { REQ_USE_HANDOFF } },
     /* [REQRUN-VM] THE HANDOFF ON THE VM ATTEMPT LOOP with no DFA scan: the
      * same behaviour (one site, one deny), its landmark the WHOLE run. Below

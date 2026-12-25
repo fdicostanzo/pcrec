@@ -101,6 +101,12 @@ scaffolding version, which changes far more often than a release does. See
 
 ### Fixed
 
+- **Some searches gave up where the answer is no match**
+  (`docs/spec/tuning.md` §2.29). A pattern that starts with `^`, `\A` or
+  `\G`, or ends with `$`, and holds a lookaround could skip the quick test for a
+  byte every match needs, and then spend its whole step budget on a text
+  without that byte: `^(?=([a-z]+)+@)a(?=(@))` on thirty `a`s. The test is
+  back, after the first scan, so most texts do not pay for it.
 - **A pattern with many large character classes compiles in steady time.**
   The finished code was read again from every class it uses, so 4,000
   different classes took 2.6 times the work they take now, and a compiler

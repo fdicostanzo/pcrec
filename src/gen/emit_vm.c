@@ -14540,8 +14540,11 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
      * prefilter call starts at it; the VM's own `search_from`, which `\G`
      * reads, does not move, and every retry already calls the prefilter at
      * `attempt_position` (litscan_k82h.md Claim 2'). */
-    const char *first = pcrec_emit_req_byte_check(v->cx, c, "    ", "search_from",
-                                                  "subject", "subject_length");
+    const char *first = "search_from";
+    const bool test_after = pcrec_req_test_after_scan(v->cx);
+    if (!test_after)
+        first = pcrec_emit_req_byte_check(v->cx, c, "    ", "search_from",
+                                          "subject", "subject_length");
 
     /* [DD-14.EMPTY] THE ROOT MINIMUM-WIDTH CHECK, AS THE CEILING'S STAMPED
      * SPELLING (the general [FIND-MINW] check is `pcrec_emit_min_width_check`;
@@ -14849,6 +14852,13 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
         pcrec_sb_printf(c, "    const size_t attempt_max = subject_length - %lluULL;\n",
                         (unsigned long long)v->root_minw);
     }
+
+    /* [K262] The pre-check behind the scan: over the same window, so a needed
+     * byte past the match's end still counts, and once a call, outside the
+     * attempt loop. */
+    if (test_after)
+        pcrec_emit_req_byte_check(v->cx, c, "    ", "search_from", "subject",
+                                  "subject_length");
 
     pcrec_sb_printf(c,
         "    %s_run_state_init(run);\n"

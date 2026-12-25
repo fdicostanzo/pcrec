@@ -1468,6 +1468,32 @@ for w in '([a-z]+)+@{3}$|-fprefilter-collapse' '(?>([a-z]+)+)@$|'; do
     fi
 done
 
+# ... and WHERE the test stands (K262): behind the scan where the scan reads
+# little and proves nothing of the needed bytes (`after`), else in front of it
+# (`before`). A cost only, so no answer case sees it. The body is read up to
+# its attempt loop, so a test asked once an attempt reads `absent`.
+while IFS='%' read -r pat flags want why; do
+    [ -n "$pat" ] || continue
+    a="$WORKDIR/s56p_$RANDOM$RANDOM.c"
+    # shellcheck disable=SC2086  # $flags is a word list on purpose
+    if ! emit "$a" "$pat" $flags; then bad "[5.6p] $pat [$flags]: refused"; continue; fi
+    got="$(awk '/^static int rx_search_run\(/ { body = 1 }
+        body && /for \(;;\)/ { exit }
+        body && /rx_reqrun\(subject,/ { t = ++n }
+        body && /rx_prefilter\(subject,/ { s = ++n }
+        END { print ((!t || !s) ? "absent" : (t > s) ? "after" : "before") }' "$a")"
+    [ "$got" = "$want" ] \
+        && ok "[5.6p] $pat [$flags]: the test stands $got the scan ($why)" \
+        || bad "[5.6p] $pat [$flags]: the test is \"$got\" the scan, expected \"$want\" ($why)"
+done <<'ROWS'
+^(?=([a-z]+)+@)a(?=(@))%%after%one start, a lookahead erased
+\G(?=([a-z]+)+@)a(?=(@))%%after%one start, the caller's
+([a-z]+)+@$(?=(\n))%%after%the backward scan
+([a-z]+)+@{3}$%-fprefilter-collapse%after%the backward scan of the collapsed language
+(?=([a-z]+)+@)a(?=(@))%%before%every start: the test moves the scan's
+^([a-z]+)+[0-9]{3}@%-fprefilter-collapse%before%one start, count-collapsed
+ROWS
+
 # =========================================================================
 # SECTION 5.7 — [chkgaps] 2026-09-25: G2's ANSWER, ON A FORCED-VM ROUTE
 # =========================================================================
