@@ -3,6 +3,7 @@ import sys,os,subprocess;sys.path.insert(0,os.path.dirname(os.path.abspath(__fil
 import cs,one,cases
 O=sys.argv[1];os.makedirs(O,exist_ok=True);one.O=O;T=one.T;U=('utf8','code',1)
 L=[('e',r'[à-ö]+@',[U]),('b',r'\p{L}+@',[U,U+('lm',)]),('f',r'\p{L}{2,30}@',[U,U+('lm',)]),('z',r'\p{L}+\z',[U,U+('end',)]),('w',r'\p{Lu}\p{L}+ \p{L}+\?',[U,U+('lm',)]),
+   *[(k,p,[U,U+('seek',)]) for k,p in(('s',r'foo\p{L}+'),('t',r'(?<!\p{L})foo(?:[\p{L}\d_]é){2,4}'),('u',r'(?<!\p{L})an\p{L}+'),('v',r'[\p{L}\d_]*foo\p{Han}{2,30}'),('x',r'ж\p{Ll}+[.?!]'),('y',r'(?<!\p{L})é[^@]{0,8}'))],
    ('A',r'[a-z]+@',[U,('utf8','row',1),('utf8','row',0)]),('B',r'[a-z]+ [a-z]+',[U,('utf8','row',1),('utf8','row',0)]),('C',r'(?:[a-z]+[ ,.]*){3,8}\?',[U,('utf8','row',1),('utf8','row',0)])]
 for k,p,f in L:
     x,i=one.build(k,p,f,today='only');cases.texts(O+'/t',5,pat=p);bad=0

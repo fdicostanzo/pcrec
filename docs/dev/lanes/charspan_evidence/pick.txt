@@ -1,0 +1,168 @@
+239 patterns; answers unlike today's: 25 [(('(*UCP)(?i)[[:lower:]]', 'ucp'), 'english', ['73.253', '43.528!', '110.764!']), (('(*UCP)(?i)[[:lower:]]', 'ucp'), 'russian', ['61.928', '36.924!', '77.385!']), (('(*UCP)(?i)[[:lower:]]', 'ucp'), 'mixed', ['48.889', '30.026!', '67.053!']), (('(*UCP)(?i)[^[:lower:]]', 'ucp'), 'english', ['26.748', '16.691!', '35.237!']), (('(*UCP)(?i)[^[:lower:]]', 'ucp'), 'russian', ['28.926', '12.317!', '25.497!']), (('(*UCP)(?i)[^[:lower:]]', 'ucp'), 'mixed', ['37.978', '22.625!', '45.642!'])]
+230 left
+table says character: code over today        n=168  median 1.00  over 1.5: 31  over 4 on some text: 33
+      worst 493.5 on russian: \p{Lu}+[à-ö]?\p{Han}*é\z | dfa;dominated;none;rev-end
+      worst 409.1 on nolett: \w+$ --ucp | dfa;none;rev-end
+      worst 397.8 on russian: \p{L}{2,30}$ | none;rev-end;vm
+      worst 263.4 on mixed: \p{Greek}{2,5}(?:[à-ö]{3}@){2,4}é$ --ucp | dfa;dominated;none;rev-end
+      worst 262.3 on mixed: \p{Greek}{2,5}.{0,8}@$ | dfa;dominated;none;rev-end
+table says byte: code over today             n= 62  median 1.00  over 1.5: 9  over 4 on some text: 11
+      worst 409.1 on nolett: \d+$ --ucp | dfa;none;rev-end
+      worst 407.3 on nolett: \d+$(?=\n) --ucp | dfa;none;rev-end
+      worst 365.5 on nolett: \S{0,2}\s$ --ucp | dfa;none;rev-end
+      worst 247.7 on russian: (?<!\p{L})é[^@]{0,8} | dominated;none;offset-set;unanchored;vm
+      worst 222.1 on english: [a-z]\p{Sc}+?[а-я]ж --ucp | byte-class;dfa;emitted;none;unanchored
+code over rows, all                          n=230  median 1.00  over 1.5: 13  over 4 on some text: 0
+      worst 2.2 on english: \d+$(?=\n) --ucp | dfa;none;rev-end
+      worst 2.0 on english: \d+$ --ucp | dfa;none;rev-end
+      worst 1.8 on english: \p{Han}+?foo | byte-class;dfa;dominated;landmark-walk;none
+      worst 1.8 on english: \p{Greek}{2,5}(?:[à-ö]{3}@){2,4}é$ --ucp | dfa;dominated;none;rev-end
+      worst 1.8 on nolett: \p{L}+\d | byte-class;dfa;none;unanchored
+
+by today's locate form or front (code over today)
+  VM engine                                  n= 44  median 0.99  over 1.5: 9  over 4 on some text: 12
+      worst 247.7 on russian: (?<!\p{L})é[^@]{0,8} | dominated;none;offset-set;unanchored;vm
+      worst 235.0 on thai: (?:\p{P}+?ж){2,4}[^\p{L}]{3}(?:[а-я]{2,5}\n)* | emitted;first-class;vm
+      worst 233.1 on thai: (?:[^\p{L}]{3}ж){3,8}\d\p{N}+?  | emitted;first-class;vm
+      worst 231.2 on russian: @[^@]+?x\p{Ll}{2,5}@\p{Greek}{2,30}é --ucp | emitted;first-class;vm
+      worst 230.1 on russian: [\p{L}\d_]{2,30}(?:[\p{L}\d_]*é){2,4}[a-z] | byte-class;emitted;none;unanchored;vm
+  scan                                       n=135  median 1.00  over 1.5: 16  over 4 on some text: 16
+      worst 222.1 on english: [a-z]\p{Sc}+?[а-я]ж --ucp | byte-class;dfa;emitted;none;unanchored
+      worst 211.9 on nolett:  (?i:ж)\p{Ll}+[.?!] | dfa;emitted;none;run-pinned;unanchored
+      worst 200.4 on thai: .*\p{Greek}{2,30}ж | byte-class;dfa;emitted;none;unanchored
+      worst 197.9 on russian: (?i:ж)+\p{Han}{2,5}.+x | dfa;emitted;memchr;none;unanchored
+      worst 190.6 on russian: \w+?(?<=a) --ucp | dfa;dominated;memchr-bounded;none;unanchored
+  landmark-walk                              n= 10  median 1.00  over 1.5: 2  over 4 on some text: 3
+      worst 127.4 on english: \b\p{Han}+@ | byte-class-bounded;dfa;dominated;landmark-walk;none
+      worst 107.3 on russian: \p{Ll}+@ --ucp | byte-class;dfa;dominated;landmark-walk;none
+      worst 39.6 on mixed: \p{Han}+?foo | byte-class;dfa;dominated;landmark-walk;none
+      worst 2.4 on russian: (?:[à-ö]+->)*\p{Lu}[.?!] | byte-class;dfa;landmark-walk;none
+      worst 2.4 on english: [a-z][а-я]*[.?!]\p{Greek}{0,8}\b | byte-class-bounded;dfa;landmark-walk;none
+  char-step                                  n= 25  median 0.22  over 1.5: 0  over 4 on some text: 0
+      worst 1.2 on nolett: (*UCP)(?i)\bstra\w+e\b | char-step;dfa;dominated;none
+      worst 1.2 on nolett: \bé[éèê]\p{Ll}+ --ucp | char-step;dfa;dominated;none
+      worst 1.2 on nolett: \d?(?:|\b)$ --ucp | char-step;dfa;none
+      worst 1.1 on nolett: (*UCP)\b\p{Greek}+\b | char-step;dfa;none
+      worst 1.1 on nolett: (*UCP)\b\p{Greek} --ucp | char-step;dfa;none
+  rev-end                                    n= 12  median 214.77  over 1.5: 12  over 4 on some text: 9
+      worst 493.5 on russian: \p{Lu}+[à-ö]?\p{Han}*é\z | dfa;dominated;none;rev-end
+      worst 409.1 on nolett: \w+$ --ucp | dfa;none;rev-end
+      worst 409.1 on nolett: \d+$ --ucp | dfa;none;rev-end
+      worst 407.3 on nolett: \d+$(?=\n) --ucp | dfa;none;rev-end
+      worst 397.8 on russian: \p{L}{2,30}$ | none;rev-end;vm
+  empty                                      n=  1  median 160.00  over 1.5: 1  over 4 on some text: 1
+      worst 179.2 on english: [ab]*\z\W --ucp | dfa;empty;none
+  cover                                      n=  3  median 1.00  over 1.5: 0  over 4 on some text: 3
+      worst 26.2 on mixed: [éèê]{3} | cover;dfa;dominated;none
+      worst 9.4 on mixed: [à-ö]+? --ucp | cover;dfa;dominated;none
+      worst 9.4 on mixed: [à-ö]+? | cover;dfa;dominated;none
+
+bytes of object, code against rows, by states
+  states 0..4 n=102: object bytes today 27681, code 4829, rows 5527 (medians); instructions code/rows 0.78; branch misses/KB code 91 rows 91; code larger than rows in 5
+  states 5..16 n=75: object bytes today 34610, code 11230, rows 8151 (medians); instructions code/rows 1.00; branch misses/KB code 0 rows 0; code larger than rows in 61
+  states 17..64 n=36: object bytes today 85061, code 25536, rows 9280 (medians); instructions code/rows 1.00; branch misses/KB code 0 rows 0; code larger than rows in 36
+  states 65..256 n=14: object bytes today 21111, code 65631, rows 10668 (medians); instructions code/rows 1.00; branch misses/KB code 4 rows 5; code larger than rows in 14
+  states 257..9999 n=3: object bytes today 37093, code 323581, rows 21844 (medians); instructions code/rows 1.00; branch misses/KB code 0 rows 0; code larger than rows in 3
+
+object bytes with the table's own code-or-rows pick, over today: picked character median 0.09, larger than today 13 of 168; worst [(5.87, [1796, 10549, 11559], '[ab]*\\z\\W'), (2.01, [10873, 323581, 21844], 'x.{0,8}[.?!](?i:ж){0,8}\\d'), (1.69, [13070, 22041, 16602], '[\\p{L}\\d_]{2,5}[a-z]\\p{Han}?$'), (1.64, [13983, 29959, 22986], '[^\\p{L}]{2,5}[à-ö]+(?i:ж)+ж|\\p{Sc}[a-z]')]
+
+object bytes, character code over today: picked character 0.12, picked byte 0.24; larger than today: 31 of 168 and 8 of 62
+  cost 0..5 n=5: code/today instructions 1.00, object bytes 0.62
+  cost 6..12 n=6: code/today instructions 1.00, object bytes 0.55
+  cost 13..30 n=33: code/today instructions 1.00, object bytes 0.25
+  cost 31..68 n=24: code/today instructions 1.00, object bytes 0.19
+  cost 69..227 n=57: code/today instructions 1.00, object bytes 0.09
+  cost 228..9999 n=104: code/today instructions 0.99, object bytes 0.26
+
+--- patterns whose answers differ
+[('(*UCP)(?i)[[:lower:]]', 'ucp'), ('(*UCP)(?i)[[:lower:]x]', 'ucp'), ('(*UCP)(?i)[[:upper:]]', '-'), ('(*UCP)(?i)[[:upper:]]', 'ucp'), ('(*UCP)(?i)[^[:lower:]]', '-'), ('(*UCP)(?i)[^[:lower:]]', 'ucp'), ('(*UTF)(*UCP)\\d', '-'), ('.+?\\P{Lu}{2,5}\\p{Han}+?', 'ucp'), ('\\P{Lu}+[^\\p{L}]{3}(?=@)', '-')]
+
+--- only texts where BOTH forms really walk (today and code over 2 instructions a byte)
+picked character n=101 median 0.66 quartiles 0.35 1.19; code cheaper in 63, over 1.25 in 25
+    6.09 [\p{L}\d_]*foo\p{Han}{2,30} --ucp | emitted;first-class;vm
+    5.49 (?:\p{Han}* )*(?:\p{Lu}+\n)*foo | dfa;emitted;memchr;none;unanchored
+    4.88 [^\p{L}]{3}foo --ucp | emitted;first-class;vm
+    4.55 (?<!\p{L})foo\p{N}[a-z] | emitted;none;offset-set;unanchored;vm
+    4.55 (?<!\p{L})foo(?:[\p{L}\d_]é){2,4} | emitted;first-class;vm
+    3.09 (?<=\w)\s*?a --ucp | dominated;memchr;none;unanchored;vm
+    2.86 (?:\d{1,3}\.){3}\d{1,3} --ucp | dfa;emitted;handoff;none;unanchored
+    2.61 \w+?(?<=a) --ucp | dfa;dominated;memchr-bounded;none;unanchored
+    2.20  (?i:ж)\p{Ll}+[.?!] | dfa;emitted;none;run-pinned;unanchored
+    2.10 [а-я]{2,5} \p{Greek}{2,5} | dfa;emitted;handoff;none;unanchored
+picked byte      n=30 median 1.00 quartiles 0.59 1.00; code cheaper in 12, over 1.25 in 3
+    2.58 [à-ö]{2,5}(?i:ж)+?\d | dfa;emitted;none;offset-set;unanchored
+    1.67 [a-z]{4}\d+ --ucp | byte-class;dfa;none;unanchored
+    1.58 [a-z]\p{Sc}+?[а-я]ж --ucp | byte-class;dfa;emitted;none;unanchored
+    1.04 [^@]+\p{Sc}+ | byte-class;dfa;none;unanchored
+    1.03 [\D]+ --ucp | byte-class;dfa;none;unanchored
+    1.00 \p{Sm} | byte-class;dfa;none;unanchored
+    1.00 \p{Pe} | byte-class;dfa;none;unanchored
+    1.00 \p{Pd} --ucp | byte-class;dfa;none;unanchored
+    1.00 \p{Han}+ | byte-class;dfa;none;unanchored
+    1.00 \p{Greek}+ | byte-class;dfa;none;unanchored
+code over rows where both walk, by states:
+  0..4 n=90 instructions 0.74, extra branch misses/KB -0.0
+  5..16 n=48 instructions 0.82, extra branch misses/KB -0.0
+  17..64 n=14 instructions 0.98, extra branch misses/KB -0.0
+  65..9999 n=11 instructions 0.96, extra branch misses/KB -0.0
+--- texts where today skips (under 2) and the code form walks (over 2): by today's mechanism
+   7 ('wide-class', 'emitted;first-class;vm')
+   3 ('byte-step', 'dfa;none;rev-end')
+   3 ('wide-class', 'dfa;emitted;handoff;none;unanchored')
+   3 ('wide-class', 'dfa;dominated;none;rev-end')
+   3 ('byte-step', 'cover;dfa;dominated;none')
+   3 ('wide-class', 'dfa;emitted;none;offset-set;unanchored')
+   2 ('wide-class', 'dfa;none;rev-end')
+   2 ('wide-class', 'byte-class;dfa;emitted;none;unanchored')
+   2 ('wide-class', 'dfa;emitted;memchr;none;unanchored')
+   1 ('wide-class', 'dfa;empty;none')
+   1 ('wide-class', 'dfa;dominated;memchr-bounded;none;unanchored')
+   1 ('wide-class', 'dfa;dominated;memchr;none;unanchored')
+   1 ('wide-class', 'dfa;emitted;none;offset-set-bounded;unanchored')
+   1 ('wide-class', 'dfa;emitted;none;run-pinned;unanchored')
+   1 ('byte-step', 'dominated;none;offset-set;unanchored;vm')
+   1 ('wide-class', 'emitted;memchr;none;unanchored;vm')
+   1 ('wide-class', 'none;rev-end;vm')
+   1 ('wide-class', 'byte-class;dfa;dominated;landmark-walk;none')
+   1 ('byte-step', 'byte-class;dfa;dominated;landmark-walk;none')
+   1 ('wide-class', 'emitted;none;offset-set;unanchored;vm')
+   1 ('wide-class', 'byte-class;emitted;none;unanchored;vm')
+   1 ('byte-step', 'byte-class-bounded;dfa;dominated;landmark-walk;none')
+   1 ('byte-step', 'dfa;emitted;memchr;none;unanchored')
+   1 ('byte-step', 'byte-class;dfa;emitted;none;unanchored')
+
+--- every pattern over 1.25 where both walk, by today's front
+10 byte-class;dfa;none;unanchored [(1.83, 'b*\\d{1,3}\\D+', 'wide-class', 8), (1.83, '\\p{Greek}{2,5}', 'wide-class', 6), (1.8, '[.?!]\\p{Ll}+', 'wide-class', 3), (1.67, '\\p{Greek}{3}[.?!][\\p{L}\\d_]+', 'wide-class', 12), (1.67, '\\d{32}', 'wide-class', 66), (1.67, '[a-z]{4}\\d+', 'byte-step', 12)]
+4 emitted;first-class;vm [(6.09, '[\\p{L}\\d_]*foo\\p{Han}{2,30}', 'wide-class', 71), (4.88, '[^\\p{L}]{3}foo', 'wide-class', 14), (4.55, '(?<!\\p{L})foo(?:[\\p{L}\\d_]é){2,4}', 'wide-class', 15), (1.89, '(?:\\p{Han}{2,30}x){3,8}foo\\p{N}{3}', 'wide-class', 330)]
+2 dfa;emitted;handoff;none;unanchored [(2.86, '(?:\\d{1,3}\\.){3}\\d{1,3}', 'wide-class', 30), (2.1, '[а-я]{2,5} \\p{Greek}{2,5}', 'wide-class', 21)]
+2 dfa;emitted;none;offset-set;unanchored [(2.58, '[à-ö]{2,5}(?i:ж)+?\\d', 'byte-step', 13), (1.66, '(?:[à-ö]{3}ж){3,8} ', 'wide-class', 48)]
+1 dfa;dominated;memchr-bounded;none;unanchored [(2.61, '\\w+?(?<=a)', 'wide-class', 3)]
+1 dominated;memchr;none;unanchored;vm [(3.09, '(?<=\\w)\\s*?a', 'wide-class', 4)]
+1 byte-class;none;unanchored;vm [(1.67, '[a-]{2}(?!\\w)', 'wide-class', 7)]
+1 byte-class;emitted;none;unanchored;vm [(1.7, '(?<![\\d.])\\d+\\.\\d+(?![\\d.])', 'wide-class', 5)]
+1 dfa;emitted;none;run-pinned;unanchored [(2.2, ' (?i:ж)\\p{Ll}+[.?!]', 'wide-class', 5)]
+1 byte-class-bounded;dfa;none;unanchored [(1.42, '[^\\p{L}]*\\p{Han}?[.?!]\\b', 'wide-class', 12)]
+1 dfa;emitted;memchr;none;unanchored [(5.49, '(?:\\p{Han}* )*(?:\\p{Lu}+\\n)*foo', 'wide-class', 8)]
+1 emitted;none;offset-set;unanchored;vm [(4.55, '(?<!\\p{L})foo\\p{N}[a-z]', 'wide-class', 7)]
+1 first-class;none;vm [(1.67, '\\p{Han}+\\p{Sc}{2,30}\\p{Ll}*', 'wide-class', 32)]
+1 byte-class;dfa;emitted;none;unanchored [(1.58, '[a-z]\\p{Sc}+?[а-я]ж', 'byte-step', 5)]
+
+--- where both walk, by the class cost (states of one character's byte machine, summed)
+  cost 13..30, DFA with the same front n=24: instructions 1.00, extra branch misses/KB 0.0
+  cost 31..68, DFA with the same front n=7: instructions 1.00, extra branch misses/KB 0.0
+  cost 69..227, DFA with the same front n=25: instructions 1.00, extra branch misses/KB 0.0
+  cost 228..9999, DFA with the same front n=35: instructions 0.59, extra branch misses/KB -0.0
+
+--- the pick against the best measured form (instructions where both walk; the same front only)
+character n 65 median 0.59 within 1/1.25..1.25: 15 | character better: 40 [(0.1377866799224149, '\\w\\B\\w'), (0.14214997128883433, '\\w+(?:\\b|)'), (0.14214997128883433, '\\w+?(?:)\\b'), (0.148508167064314, '\\w+(?<!b)\\b'), (0.17739932973310876, '\\w?\\B\\w')] | byte better: 10 [(1.8333333333333333, 'b*\\d{1,3}\\D+'), (1.8333333333333333, '\\p{Greek}{2,5}'), (1.7982667308618199, '[.?!]\\p{Ll}+'), (1.6666666666666667, '\\p{Greek}{3}[.?!][\\p{L}\\d_]+'), (1.6666666666666667, '\\d{32}'), (1.6666666666666667, '(*UCP)\\d{4}'), (1.6666666666666667, '(*UCP)\\d{4}'), (1.5, '\\p{Lu}+?@|\\p{Ll}->'), (1.4220833333333334, '[^\\p{L}]*\\p{Han}?[.?!]\\b'), (1.3026719473419983, '[.?!]\\p{P}+|[^\\p{L}]ж')]
+byte n 25 median 1.00 within 1/1.25..1.25: 16 | character better: 8 [(0.5851063829787234, '(*UCP)[[:^digit:]]'), (0.5851063829787234, '(*UCP)[[:^digit:]]'), (0.5851063829787234, '[^\\p{Greek}]'), (0.5851063829787234, '\\P{Lm}'), (0.5851063829787234, '\\P{Pc}')] | byte better: 1 [(1.6666666666666667, '[a-z]{4}\\d+')]
+
+--- the same, by row: forced (today steps by character already) apart from wide-class
+  forced     cost 0..68 n=5 median 0.33; under 0.8 5, over 1.25 0; e.g. [(0.22, '(*UCP)\\b\\S+\\b'), (0.29, '\\d{0,}?(?<=a)\\b'), (0.33, '(*UCP)\\b\\p{Greek}'), (0.33, '(*UCP)\\b\\p{Greek}+\\b'), (0.34, '\\d?(?:|\\b)$')]
+  forced     cost 69..227 n=3 median 0.38; under 0.8 3, over 1.25 0; e.g. [(0.37, '\\b\\p{N}*[.?!]\\p{Sc}{2,5}'), (0.38, '(?:\\d{0,2}\\D[^b]{2}){1,2}\\B'), (0.38, '\\bé[éèê]\\p{Ll}+')]
+  forced     cost 228..9999 n=14 median 0.20; under 0.8 14, over 1.25 0; e.g. [(0.14, '\\w\\B\\w'), (0.14, '\\w+?(?:)\\b'), (0.18, '\\w?\\B\\w'), (0.2, '(*UCP)\\B\\w\\B'), (0.27, '\\W{0,2}?(?:\\b|)$'), (0.32, '\\W??(?:\\B|)$'), (0.35, '(*UCP)(?i)\\bstra\\w+e\\b')]
+  wide-class cost 69..227 n=22 median 1.00; under 0.8 7, over 1.25 6; e.g. [(0.59, '\\P{No}'), (0.59, '\\P{Lu}'), (0.66, '\\P{Ll}'), (1.0, '(*UCP)[[:upper:]]'), (1.0, '\\p{Lu}'), (1.0, '\\p{S}'), (1.67, '(*UCP)\\d{4}'), (1.83, 'b*\\d{1,3}\\D+')]
+  wide-class cost 228..9999 n=21 median 0.77; under 0.8 11, over 1.25 4; e.g. [(0.57, '\\P{C}'), (0.59, '\\P{Cn}'), (0.59, '(*UCP)[[:alpha:]]'), (0.71, '[^\\p{L}]'), (0.86, '(?=[ab])\\w+'), (1.0, '\\p{Lo}'), (1.42, '[^\\p{L}]*\\p{Han}?[.?!]\\b')]
+  byte-step  cost 0..68 n=25 median 1.00; under 0.8 8, over 1.25 1; e.g. [(0.59, '(*UCP)[[:^digit:]]'), (0.59, '\\P{Pc}'), (0.84, '\\H+'), (1.0, '(*UCP)\\d+'), (1.0, '\\d'), (1.0, '\\p{Pe}'), (1.67, '[a-z]{4}\\d+')]
+  wide-class, all 43 median 0.88
+  forced, all 22 median 0.29 over 1.25 0

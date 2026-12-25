@@ -2,7 +2,7 @@
 import sys,os,subprocess
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H)
 import cs
-O=sys.argv[1];os.makedirs(O,exist_ok=True);keys=sys.argv[2] if len(sys.argv)>2 else'abcdefg'
+O=None;keys='abcdefg'
 W=os.path.abspath(H+'/../../../..');T=os.environ.get('CS_TEXTS','/var/tmp/pcrec-pcrec/scratch/charspan/t')
 TR='/var/tmp/pcrec-pcrec/scratch/wclassdesign4/proto11/build/pcrec'
 TE={**os.environ,"WC_A3":"1","WC_LINES":"12,12,68,227,0","WC_SEGIX":"1","WC_GRET":"1","WC_YSIZE":"both","WC_S14F":"1","WC_A2":"p","WC_LAND":"1"}
@@ -23,6 +23,7 @@ def build(k,p,forms=FORMS,today=True,ucp=False):
     open(d+'/list.h','w').write(''.join(f'V({f})\n' for f in fs))
     subprocess.run(['gcc','-O2','-w','-I'+d,H+'/drv.c',*ob,'-lpcre2-8','-o',d+'/x'],check=True);return d+'/x',i
 if __name__=='__main__':
+    O=sys.argv[1];os.makedirs(O,exist_ok=True);keys=sys.argv[2] if len(sys.argv)>2 else keys
     out=open(O+'/counts.tsv','a')
     for k in keys:
         x,i=build(k,cs.SEVEN[k])

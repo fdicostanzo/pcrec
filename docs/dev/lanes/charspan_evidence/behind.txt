@@ -1,53 +1,95 @@
-e [à-ö]+@ answers unlike today: 0 | source bytes 22027 -> 6498
+e [à-ö]+@ answers unlike today: 0 | source bytes 22027 -> 6759
    english       0 matches  today 0.11  utf8_code_span 0.11
    russian       0 matches  today 0.11  utf8_code_span 0.10
    thai          0 matches  today 0.10  utf8_code_span 0.10
    mixed         0 matches  today 0.11  utf8_code_span 0.11
    onerun        0 matches  today 0.09  utf8_code_span 0.09
    nolett        0 matches  today 0.09  utf8_code_span 0.09
-b \p{L}+@ answers unlike today: 0 | source bytes 729790 -> 15831
+b \p{L}+@ answers unlike today: 0 | source bytes 729790 -> 16092
    english      71 matches  today 16.14  utf8_code_span 14.99  utf8_code_span_lm 0.15
    russian      45 matches  today 15.64  utf8_code_span 17.59  utf8_code_span_lm 0.16
    thai         22 matches  today 15.69  utf8_code_span 17.89  utf8_code_span_lm 0.13
    mixed        46 matches  today 15.52  utf8_code_span 16.55  utf8_code_span_lm 0.14
    onerun        0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_lm 0.09
    nolett        0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_lm 0.09
-f \p{L}{2,30}@ answers unlike today: 0 | source bytes 762980 -> 21360
+f \p{L}{2,30}@ answers unlike today: 0 | source bytes 762980 -> 21621
    english      71 matches  today 15.52  utf8_code_span 16.19  utf8_code_span_lm 0.15
    russian      44 matches  today 15.31  utf8_code_span 17.74  utf8_code_span_lm 0.16
    thai         13 matches  today 15.23  utf8_code_span 18.00  utf8_code_span_lm 0.13
    mixed        42 matches  today 15.08  utf8_code_span 17.00  utf8_code_span_lm 0.14
    onerun        0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_lm 0.09
    nolett        0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_lm 0.09
-z \p{L}+\z answers unlike today: 0 | source bytes 784087 -> 15704
+z \p{L}+\z answers unlike today: 0 | source bytes 784087 -> 15965
    english       0 matches  today 0.00  utf8_code_span 15.40  utf8_code_span_end 0.00
    russian       0 matches  today 0.00  utf8_code_span 17.79  utf8_code_span_end 0.00
    thai          0 matches  today 0.00  utf8_code_span 17.98  utf8_code_span_end 0.00
    mixed         0 matches  today 0.00  utf8_code_span 17.07  utf8_code_span_end 0.00
    onerun        1 matches  today 15.00  utf8_code_span 17.00  utf8_code_span_end 30.50
    nolett        0 matches  today 0.00  utf8_code_span 10.00  utf8_code_span_end 0.00
-w \p{Lu}\p{L}+ \p{L}+\? answers unlike today: 0 | source bytes 45600 -> 19812
+w \p{Lu}\p{L}+ \p{L}+\? answers unlike today: 0 | source bytes 45600 -> 20073
    english      43 matches  today 15.71  utf8_code_span 11.17  utf8_code_span_lm 0.72
    russian      33 matches  today 66.43  utf8_code_span 20.47  utf8_code_span_lm 1.15
    thai          0 matches  today 6.00  utf8_code_span 10.00  utf8_code_span_lm 0.64
    mixed        44 matches  today 36.65  utf8_code_span 17.52  utf8_code_span_lm 0.92
    onerun        0 matches  today 0.10  utf8_code_span 0.09  utf8_code_span_lm 0.09
    nolett        0 matches  today 0.10  utf8_code_span 0.09  utf8_code_span_lm 0.09
-A [a-z]+@ answers unlike today: 0 | source bytes 30657 -> 5996
+s foo\p{L}+ answers unlike today: 0 | source bytes 453863 -> 16583
+   english       0 matches  today 2.96  utf8_code_span 0.99  utf8_code_span_seek 2.44
+   russian       0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   thai          0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   mixed         0 matches  today 0.79  utf8_code_span 0.37  utf8_code_span_seek 0.69
+   onerun        0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   nolett        0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+t (?<!\p{L})foo(?:[\p{L}\d_]é){2,4} answers unlike today: 0 | source bytes 56172 -> 20877
+   english       0 matches  today 2.88  utf8_code_span 13.13  utf8_code_span_seek 2.44
+   russian       0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   thai          0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   mixed         0 matches  today 0.78  utf8_code_span 19.80  utf8_code_span_seek 0.69
+   onerun        0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   nolett        0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+u (?<!\p{L})an\p{L}+ answers unlike today: 0 | source bytes 42849 -> 17167
+   english     829 matches  today 3.49  utf8_code_span 13.86  utf8_code_span_seek 4.70
+   russian       0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   thai          0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   mixed       149 matches  today 1.21  utf8_code_span 17.91  utf8_code_span_seek 1.88
+   onerun        0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   nolett        0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+v [\p{L}\d_]*foo\p{Han}{2,30} answers unlike today: 0 | source bytes 46754 -> 36177
+   english       0 matches  today 2.88  utf8_code_span 17.56  utf8_code_span_seek 2.44
+   russian       0 matches  today 0.10  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   thai          0 matches  today 0.10  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   mixed         0 matches  today 0.78  utf8_code_span 20.29  utf8_code_span_seek 0.69
+   onerun        0 matches  today 0.10  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   nolett        0 matches  today 0.10  utf8_code_span 0.09  utf8_code_span_seek 0.09
+x ж\p{Ll}+[.?!] answers unlike today: 0 | source bytes 251663 -> 9778
+   english       0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   russian      58 matches  today 0.74  utf8_code_span 19.23  utf8_code_span_seek 0.79
+   thai          0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+   mixed        10 matches  today 0.43  utf8_code_span 16.73  utf8_code_span_seek 0.45
+   onerun        0 matches  today 18.00  utf8_code_span 21.00  utf8_code_span_seek 20.00
+   nolett        0 matches  today 0.09  utf8_code_span 0.09  utf8_code_span_seek 0.09
+y (?<!\p{L})é[^@]{0,8} answers unlike today: 0 | source bytes 55902 -> 19672
+   english       0 matches  today 0.10  utf8_code_span 13.55  utf8_code_span_seek 0.09
+   russian       0 matches  today 0.10  utf8_code_span 23.53  utf8_code_span_seek 0.09
+   thai          0 matches  today 0.10  utf8_code_span 22.36  utf8_code_span_seek 0.09
+   mixed         0 matches  today 0.18  utf8_code_span 20.26  utf8_code_span_seek 0.17
+   onerun        0 matches  today 0.10  utf8_code_span 22.00  utf8_code_span_seek 0.09
+   nolett        0 matches  today 0.10  utf8_code_span 6.00  utf8_code_span_seek 0.09
+A [a-z]+@ answers unlike today: 0 | source bytes 30657 -> 6257
    english      71 matches  today 0.18  utf8_code_span 11.27  utf8_row_span 21.59  utf8_row_flat 26.68
    russian       0 matches  today 0.11  utf8_code_span 7.00  utf8_row_span 6.00  utf8_row_flat 6.00
    thai          0 matches  today 0.11  utf8_code_span 7.00  utf8_row_span 6.00  utf8_row_flat 6.00
    mixed        24 matches  today 0.13  utf8_code_span 8.44  utf8_row_span 11.19  utf8_row_flat 12.51
    onerun        0 matches  today 0.09  utf8_code_span 0.09  utf8_row_span 0.09  utf8_row_flat 0.09
    nolett        0 matches  today 0.09  utf8_code_span 0.09  utf8_row_span 0.09  utf8_row_flat 0.09
-B [a-z]+ [a-z]+ answers unlike today: 0 | source bytes 33170 -> 6017
+B [a-z]+ [a-z]+ answers unlike today: 0 | source bytes 33170 -> 6278
    english   20372 matches  today 34.36  utf8_code_span 16.05  utf8_row_span 29.72  utf8_row_flat 35.59
    russian       0 matches  today 8.08  utf8_code_span 7.00  utf8_row_span 6.00  utf8_row_flat 6.00
    thai          0 matches  today 5.88  utf8_code_span 7.00  utf8_row_span 6.00  utf8_row_flat 6.00
    mixed      3417 matches  today 15.61  utf8_code_span 9.41  utf8_row_span 13.31  utf8_row_flat 14.55
    onerun        0 matches  today 0.09  utf8_code_span 0.09  utf8_row_span 0.09  utf8_row_flat 0.09
    nolett        0 matches  today 19.65  utf8_code_span 7.00  utf8_row_span 6.00  utf8_row_flat 6.00
-C (?:[a-z]+[ ,.]*){3,8}\? answers unlike today: 0 | source bytes 33793 -> 6961
+C (?:[a-z]+[ ,.]*){3,8}\? answers unlike today: 0 | source bytes 33793 -> 7222
    english     688 matches  today 2.85  utf8_code_span 12.02  utf8_row_span 17.39  utf8_row_flat 29.03
    russian       0 matches  today 0.24  utf8_code_span 8.00  utf8_row_span 6.00  utf8_row_flat 6.00
    thai          0 matches  today 0.22  utf8_code_span 8.00  utf8_row_span 6.00  utf8_row_flat 6.00

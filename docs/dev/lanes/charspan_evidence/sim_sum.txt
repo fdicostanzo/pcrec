@@ -1,0 +1,85 @@
+1408 patterns: Counter({'corpus': 980, 'generated': 400, 'prop': 22, 'wild': 6})
+
+## byte or character, at min-size
+  wide-class       corpus  838  generated  308   e.g. \w --ucp
+  forced           corpus  132  generated    6   e.g. \b\w --ucp
+  start-anchored   corpus   26  generated   29   e.g. ^\H$
+  settled          corpus   12  generated    0   e.g. \d\b\w --ucp
+  byte-step        corpus    0  generated   33   e.g. .: --ucp
+  declined         corpus    0  generated   24   e.g. @.{2,30}[à-ö]{0,8}\z
+
+## byte or character, at size
+  wide-class       corpus  838  generated  308   e.g. \w --ucp
+  forced           corpus  132  generated    6   e.g. \b\w --ucp
+  start-anchored   corpus   26  generated   29   e.g. ^\H$
+  settled          corpus   12  generated    0   e.g. \d\b\w --ucp
+  byte-step        corpus    0  generated   33   e.g. .: --ucp
+  declined         corpus    0  generated   24   e.g. @.{2,30}[à-ö]{0,8}\z
+
+## byte or character, at balanced
+  wide-class       corpus  418  generated  255   e.g. \w --ucp
+  byte-step        corpus  420  generated   86   e.g. \d --ucp
+  forced           corpus  132  generated    6   e.g. \b\w --ucp
+  start-anchored   corpus   26  generated   29   e.g. ^\H$
+  settled          corpus   12  generated    0   e.g. \d\b\w --ucp
+  declined         corpus    0  generated   24   e.g. @.{2,30}[à-ö]{0,8}\z
+
+## byte or character, at speed
+  wide-class       corpus  247  generated  174   e.g. \w --ucp
+  byte-step        corpus  591  generated  167   e.g. \d --ucp
+  forced           corpus  132  generated    6   e.g. \b\w --ucp
+  start-anchored   corpus   26  generated   29   e.g. ^\H$
+  settled          corpus   12  generated    0   e.g. \d\b\w --ucp
+  declined         corpus    0  generated   24   e.g. @.{2,30}[à-ö]{0,8}\z
+
+## byte or character, at max-speed
+  byte-step        corpus  838  generated  341   e.g. \w --ucp
+  forced           corpus  132  generated    6   e.g. \b\w --ucp
+  start-anchored   corpus   26  generated   29   e.g. ^\H$
+  settled          corpus   12  generated    0   e.g. \d\b\w --ucp
+  declined         corpus    0  generated   24   e.g. @.{2,30}[à-ö]{0,8}\z
+
+of the 811 that step by character at balanced:
+
+## start
+  landing          corpus  287  generated   12   e.g. \w --ucp
+  one-start        corpus  168  generated   99   e.g. \w+$ --ucp
+  end-minus-width  corpus   11  generated    0   e.g. (?<=\w)x --ucp
+  reverse-pass     corpus   81  generated  138   e.g. \d{4} --ucp
+  pinned           corpus    3  generated   12   e.g. \w* --ucp
+
+## state as code or table
+  state-code       corpus  523  generated  125   e.g. \w --ucp
+  premultiplied    corpus   27  generated  136   e.g. \d{32} --ucp
+
+## a state's own loop
+  self-loop        corpus  546  generated  254   e.g. \w --ucp
+  table-walk       corpus    4  generated    7   e.g. \w*?\B --ucp
+
+## class test
+  char-kinds       corpus  550  generated  261   e.g. \w --ucp
+
+all 1383 whose character machine builds:
+
+## start (all)
+  landing          corpus  677  generated   26   e.g. \w --ucp
+  one-start        corpus  218  generated  173   e.g. \d+$ --ucp
+  end-minus-width  corpus   14  generated    6   e.g. (?<=\w)x --ucp
+  reverse-pass     corpus   95  generated  154   e.g. \d{4} --ucp
+  pinned           corpus    4  generated   16   e.g. \w* --ucp
+
+## state as code or table (all)
+  state-code       corpus  975  generated  217   e.g. \w --ucp
+  premultiplied    corpus   33  generated  158   e.g. \d{32} --ucp
+
+## a state's own loop (all)
+  self-loop        corpus 1004  generated  365   e.g. \w --ucp
+  table-walk       corpus    4  generated   10   e.g. \w*?\B --ucp
+
+## class test (all)
+  char-kinds       corpus 1008  generated  375   e.g. \w --ucp
+
+states (forward+reverse) of those that step: median 3, 90% 36, 95% 72, largest 998
+over the limit: [('generated', '(?:.{2,30}[.?!]){2,4}\\p{Han}*\\P{Lu}\\z', 'states'), ('generated', '(?:[^@]{0,8}é){2,4}\\n', 'states'), ('generated', '(?:[^@]{2,30}foo){3,8}\\d', 'states'), ('generated', '(?:[^@]{2,30}é){3,8}[a-z]\\P{Lu}{2,5}\\p{Han}+|[^@][.?!]', 'states'), ('generated', '(?:[^@]{2,5}x){2,4}->[à-ö]*|\\P{Lu}:', 'states'), ('generated', '(?:\\p{Greek}\\d)+[^\\p{L}]{2,30}x', 'states'), ('generated', '(?:\\p{Ll}{2,30}é)+foo\\p{Han}{3}\\n', 'states'), ('generated', '(?<!\\p{L})\\d\\p{P}*(?:[^@]{2,30}@)*->', 'states'), ('generated', '-(?:[а-я]+x)*\\p{L}{2,30}[.?!]\\p{P}{2,5}', 'states'), ('generated', '-\\p{P}{2,5}[\\p{L}\\d_]+foo(?:[^\\p{L}]{0,8}->){3,8}', 'states'), ('generated', '@(?:\\p{Ll}{2,30}foo)+\\p{Han}{2,5}', 'states'), ('generated', '@.{2,30}[à-ö]{0,8}\\z', 'states')] 25
+today, of the corpus patterns that step: Counter({'unanchored': 378, 'char-step': 132, 'vm': 23, 'rev-end': 17})
+today, of those that stay: Counter({'unanchored': 410, 'rev-end': 8, 'landmark-walk': 1, 'vm': 1})

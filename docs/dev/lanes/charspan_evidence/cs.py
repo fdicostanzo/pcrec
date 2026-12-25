@@ -36,6 +36,7 @@ for l in open(UC+'CaseFolding.txt'):
 _cls={}
 for a,b in _fold.items():_cls.setdefault(b,{b}).add(a)
 _eq={c:s for s in _cls.values() for c in s}
+STAND=None
 def prop(n,ci=False):
     if n=='Any':return ALL
     if n=='L&':r=_gc['Lu']|_gc['Ll']|_gc['Lt']
@@ -45,6 +46,8 @@ def prop(n,ci=False):
     elif n=='Xan':r=prop('L')|prop('N')
     elif n=='Xwd':r=prop('L')|prop('N')|_gc['Mn']|_gc['Pc']
     elif n in _script:r=_script[n]&ALL
+    elif STAND is not None:                      # simulation of the tables only: a property this parser does not know is a set of its own
+        STAND[n]=STAND.get(n,0)+1;h=0x3400+64*(sum(map(ord,n))%90);r=[*range(h,h+40),*range(0x100+n.__len__(),0x140+n.__len__())]
     else:raise ValueError('property '+n)
     return frozenset(r)
 HS=frozenset([9,32,0xa0,0x1680,0x180e,*range(0x2000,0x200b),0x202f,0x205f,0x3000]);VS=frozenset([10,11,12,13,0x85,0x2028,0x2029])
@@ -251,13 +254,15 @@ def build(t,nx,ns):
     for _ in range(m):r=build(x,r,ns)
     return r
 class TooMany(Exception):pass
+PLANT=False                                    # plant.py only: lets a broken byte be a member
 def machine(tree,K,rev=False,anch=False,cap=60000):
     """states and steps. A step on kind a: (next or -1, acc, accfresh, pin). forward: unanchored, leftmost-first.
     'one start' holds when no state ever carries two starts. rev: from a match's end, leftwards, longest."""
     ns=[];acc=N(ns);s0=build(flip(tree) if rev else tree,acc,ns)
     vec=K.vec;si={S:i for i,S in enumerate(K.sets)};nl=si.get(frozenset({10}))
     NK=K.n;END,BC,LAST=K.END,K.BADC,K.LAST
-    memb=[None if n.on is None else [vec[a][si[n.on[0]]] and a<K.charkinds for a in range(NK)] for n in ns]
+    lim=K.charkinds if not PLANT else NK
+    memb=[None if n.on is None else [vec[a][si[n.on[0]]] and a<lim for a in range(NK)] for n in ns]
     prevs=[n.cond for n in ns if n.cond and (n.cond[3] in(('prev','wb','bolm','bot') if not rev else('next','wb','eol','eolm','end')))]
     need=sorted(set(si[c[1]] for c in prevs if c[1] is not None)|({nl} if any(c[3] in('bolm','eolm','eol') for c in prevs) else set()));ends=any(c[3] in('bot','bolm','end','eol','eolm') for c in prevs)
     def ctx(a):return tuple(vec[a][i] for i in need)+((a==END,a==LAST) if ends else ())
@@ -437,6 +442,23 @@ def needrun(t):
         if x[0]=='c' and len(x[1])<65 and all(0x80<=c<0x800 for c in x[1]) and len(set(c>>6 for c in x[1]))==1:
             m=sorted(c&63 for c in x[1])
             if m[-1]-m[0]==len(m)-1:return 0xC0|min(x[1])>>6,0x80|m[0],0x80|m[-1],min(t[1][-1][1])
+def runs(t):
+    """(the bytes every match starts with, the longest byte run every match holds): what today's offset-set / memchr start rows and `emitted` search for"""
+    xs=t[1] if t[0]=='cat' else [t];L=[];cur=b'';pre=None
+    def flat(xs):
+        for x in xs:
+            if x[0]=='cat':yield from flat(x[1])
+            elif x[0]=='rep' and x[2]==x[3] and x[2]<9:
+                for _ in range(x[2]):yield from flat([x[1]])
+            else:yield x
+    for x in flat(xs):
+        if x[0]=='k':continue
+        if x[0]=='c' and len(x[1])==1:cur+=chr(min(x[1])).encode();continue
+        if pre is None:pre=cur
+        L.append(cur);cur=b''
+        if x[0]=='rep' and x[2]>0 and x[1][0]=='c' and len(x[1][1])==1:L.append(chr(min(x[1][1])).encode())
+    if pre is None:pre=cur
+    L.append(cur);return pre,max(L,key=len)
 def width(t):
     """the least number of bytes of a match"""
     if t[0]=='c':m=min(t[1],default=0);return 1 if m<128 else 2 if m<0x800 else 3 if m<0x10000 else 4
@@ -462,7 +484,8 @@ def emit(pat,nm,test='utf8',rep='code',span=1,front=1,cap=60000,ucp=False,min_=T
     if not one or lm is not None or en:R,rs,_=machine(tree,K,rev=True,cap=cap);R,rs=minimize(R,rs,False)
     if info is not None:info.update(kinds=K.n,charkinds=K.charkinds,planes=len(K.planes),fwd=len(F),raw=nf0,rev=len(R) if R else 0,one=one)
     T=Test(nm,K,test);nb=needbyte(tree) if front else None
-    w=[f'/* {pat} : {K.n} kinds, {len(F)} forward states, {len(R) if R else 0} reverse; test={test} rep={rep} span={span} front={front} */','#include <stddef.h>\n#include <string.h>',T.c]
+    w=[f'/* {pat} : {K.n} kinds, {len(F)} forward states, {len(R) if R else 0} reverse; test={test} rep={rep} span={span} front={front} */','#include <stddef.h>\n#include <string.h>\nstatic inline const unsigned char*fnd(const unsigned char*s,size_t n,const char*t,size_t k){size_t i=k-1;for(;i<n;i++){const unsigned char*z=memchr(s+i,(unsigned char)t[k-1],n-i);if(!z)return 0;i=(size_t)(z-s);if(!memcmp(z-(k-1),t,k))return z-(k-1);}return 0;}',T.c]
+    pre,run=runs(tree);seek=pre if front=='seek' else b'';hexs=lambda b:''.join('\\x%02x'%c for c in b)
     B=lambda ks:sum(1<<a for a in ks)
     # the state a skip may stand in: its self loop, with no action, on every kind it does not leave by
     def quiet(r,i,ks):return [a for a in ks if r[a][0]==i and not r[a][1] and not(one and r[a][3])]
@@ -484,7 +507,9 @@ def emit(pat,nm,test='utf8',rep='code',span=1,front=1,cap=60000,ucp=False,min_=T
                 o.append(f' {tag}{i}:;')
                 if front and not rev and any(i==z for z in sd):
                     qs=quiet(r,i,chars);lv=[a for a in chars if a not in qs]
-                    if len(qs)>0 and not r[K.END][1]:
+                    if len(qs)>0 and not r[K.END][1] and seek:
+                        o.append(f'  if(p<n){{const unsigned char*z=fnd(s+p,n-p,"{hexs(seek)}",{len(seek)});size_t y=z?(size_t)(z-s):n;if(y!=p){{p=y;'+(f'a={nm}_kb(s,n,p,&l);switch(a){{'+' '.join(' '.join(f'case {a}:' for a in range(K.n) if sd[a]==v)+f' goto S{v};' for v in sorted(set(sd)))+' default:__builtin_unreachable();}' if len(set(sd))>1 else '')+'}}')
+                    elif len(qs)>0 and not r[K.END][1]:
                         if (i,) not in fr:
                             fr[(i,)]=firstbytes(K,lv);o_pre.append(f'static const unsigned char {nm}_F{i}[256]={{{J(fr[(i,)])}}};')
                         one1=[b for b in range(256) if fr[(i,)][b]]
@@ -562,7 +587,8 @@ def emit(pat,nm,test='utf8',rep='code',span=1,front=1,cap=60000,ucp=False,min_=T
     if front and width(tree):ft+=f' if(from>n||n-from<{width(tree)})return 0;\n'
     nr=needrun(tree) if front else None
     if lm is not None or en:nb=nr=None
-    if nr:ft+=f' {{size_t z=from+2;for(;;z++){{const unsigned char*y=z<n?memchr(s+z,{nr[3]},n-z):0;if(!y)return 0;z=(size_t)(y-s);if(s[z-2]=={nr[0]}&&s[z-1]>={nr[1]}&&s[z-1]<={nr[2]})break;}}}}\n'
+    if front=='seek' and len(run)>1:ft+=f' if(n<=from||!fnd(s+from,n-from,"{hexs(run)}",{len(run)}))return 0;\n'
+    elif nr:ft+=f' {{size_t z=from+2;for(;;z++){{const unsigned char*y=z<n?memchr(s+z,{nr[3]},n-z):0;if(!y)return 0;z=(size_t)(y-s);if(s[z-2]=={nr[0]}&&s[z-1]>={nr[1]}&&s[z-1]<={nr[2]})break;}}}}\n'
     elif nb is not None:ft+=f' {{const unsigned char*z=n>from?memchr(s+from,{nb},n-from):0;if(!z)return 0;}}\n'
     w.append(f'int {nm}_s(const unsigned char*s,size_t n,size_t from,ptrdiff_t o[1][2]){{ size_t p=from,l=1,q=from,b=0,e=(size_t)-1,lo=from,m=0;int a=0;unsigned st=0;(void)q;(void)b;(void)lo;(void)st;(void)m;\n'
       +ft)
