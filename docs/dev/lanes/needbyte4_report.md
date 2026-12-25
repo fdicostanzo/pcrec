@@ -43,7 +43,7 @@ All on this branch, at most 3 processes. Green: strict, test-core, test-codegen,
 - Traced against product compiler: 33,247 compiles, same C, no undeclared read (`trace_rc.py`).
 - Plants DETECTED by my run, 9 of 9: S5393 to S5396, and S471, S5295, S5296, S5307, S5309, whose text or suites moved.
 - Reach-only pass over all 2,235 rows: one unreached, **S4950, not this branch's**: it wants 3 lines with `--count-groups` in `tests/bool_ops/refusals.tsv`, main's file has 1.
-- SWEEPLINE
+- emit_sweep against `3c4997a91` over 8,352 patterns (run by main after the power loss of 2026-12-24, which cut this lane's own run): byte, no C, IR or stderr moves. utf8 default engine: 19 records move, all `(*UCP)` character walks whose hand-off goes from `"none"` to 0 or 1; forced VM: 0. The facts listing moves for 97 patterns: only its `used` column (which facts were asked) and, for those 19, the hand-off stamp. `--list-axes` moves by its one sentence. No refusal appears or goes.
 
 ## State at handoff
 
