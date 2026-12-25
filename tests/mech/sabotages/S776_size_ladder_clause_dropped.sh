@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # S776 ([OPT-REVEND] L2, lane revbuild; docs/design/locate_finish.md §5 L2 (LR-S12); docs/dev/lanes/revbuild_report.md) -- the size ladder drops the anchored machine of a tie-capable walk, which then relocates through the composite and GROWS.
 # Detector: run_rev_end.sh §3: under an emitted-size cap between the walk's premul-dropped and built sizes the tie witness must keep `RX_DFA_MATCH "unwrapped"` and no forward machine (with the clause dropped it takes the anchored rung, grows past the cap and refuses).
+# The premul-dropped artifact itself is the pass: since [K244] the refused ladder is run again at --tune=min-size, which stamps the same.
 SAB_ID='S776-size-ladder-clause-dropped'
 SAB_FILE='src/core/compile.c'
 SAB_SUITES='revend'
