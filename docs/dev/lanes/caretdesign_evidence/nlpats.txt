@@ -1,0 +1,5 @@
+ordinary	-	-	-	-	(?:^|(?<=a))[a-c]+\d
+ordinary	-	-	-	-	(?:^|(?<=,))[^,\n]+;
+ordinary	-	-	-	-	(?:^|(?<= ))foo\w*
+ordinary	-	-	-	-	(?:\A|(?<=/))\.\.
+ordinary	-	-	-	-	(?:^|(?<=\n))x\d

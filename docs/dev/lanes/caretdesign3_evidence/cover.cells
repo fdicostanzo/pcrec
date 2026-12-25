@@ -1,0 +1,10 @@
+# moved patterns whose search is the window search (`cover`), which leaves out the test in front: the run there in part, or absent
+byte	(?:^|\b)foo		fo 		16384
+byte	(?:^|\b)foo		o 		16384
+byte	(?:^|\b)foo		fofo.oo 		16384
+byte	(?:^|\b)foo		.		16384
+byte	(?:^)?ab		b		16384
+byte	(?:^)?ab		a		16384
+byte	(?:^|\b)foo\d		foo 		16384
+utf8	(?:^|\b)foo		fo 		16384
+utf8	(?:^|\b)foo		o 		16384

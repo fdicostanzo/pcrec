@@ -1,0 +1,11 @@
+byte 540 patterns {'byte moved': 120, 'byte not': 30, 'run moved': 240, 'set moved': 132, 'set not': 18} answers different: 0
+cells with no reading: 0 []
+held  one             n 410 median of worst 1.88  max 8.87  over 1.5: 240, 4: 68, 10: 0  at (?:^|\W).*=\d(?:$|\s) on one
+held  none            n 492 median of worst 1.00  max 3.35  over 1.5: 56, 4: 0, 10: 0  at (?:^|x)q[^;]*;(?:$|\s) on none
+held  long            n 242 median of worst 2.61  max 7.49  over 1.5: 205, 4: 29, 10: 0  at (?:^|\W).*=\d(?:$|\s) on long
+held  short           n 217 median of worst 2.03  max 3.16  over 1.5: 216, 4: 0, 10: 0  at (?:^|,)\w+\s[0-9](?:$|\s) on short
+held  ends in a byte  n 120 median of worst 2.47  max 5.32  over 1.5: 103, 4: 2, 10: 0  at (?:^|\W)\w+@\w+(?:$|\s) on cover-mid
+held  ALL             n 492 median of worst 2.31  max 8.87  over 1.5: 325, 4: 68, 10: 0  at (?:^|\W).*=\d(?:$|\s) on cover-mid
+held  ends in a run   n 240 median of worst 1.87  max 4.95  over 1.5: 132, 4: 30, 10: 0  at (?:^|,)\w+==(?:$|\s) on cover-mid
+held  ends in a set   n 132 median of worst 2.63  max 8.87  over 1.5: 90, 4: 36, 10: 0  at (?:^|\W).*=\d(?:$|\s) on cover-mid
+ratio at 64 KiB over ratio at 4 KiB above 1.25: 0

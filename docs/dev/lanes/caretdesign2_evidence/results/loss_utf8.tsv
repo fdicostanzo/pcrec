@@ -1,0 +1,324 @@
+(?:^|,)[^,;]*;	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.48 on cover-mid (165608 -> 411429)	absent=1.05 far=0.00 front=1.03 cover=2.48 dense=1.56 words=0.65 nohit=1.01 heads=1.01
+(?:^|,)[^,;]*;	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.48 on cover-mid (165608 -> 411429)	absent=1.05 far=0.00 front=1.03 cover=2.48 dense=1.56 words=0.65 nohit=1.01 heads=1.01
+(?:^|,)[^,;]*;(?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on cover-mid (149221 -> 509761)	absent=1.01 far=0.00 front=0.00 cover=3.42 dense=1.81 words=0.89 nohit=1.01 heads=1.01
+(?:^|,)[^,;]*;(?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on cover-mid (149221 -> 509761)	absent=1.01 far=0.00 front=0.00 cover=3.42 dense=1.81 words=0.89 nohit=1.01 heads=1.01
+(?:^|,)[^,;]*;\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 1.26 on dense (573556 -> 725203)	absent=1.04 far=0.00 front=0.00 cover=0.71 dense=1.26 words=0.50 nohit=1.01 heads=1.01
+(?:^|,)[^,;]*;\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 1.26 on dense (573556 -> 725203)	absent=1.04 far=0.00 front=0.00 cover=0.71 dense=1.26 words=0.50 nohit=1.01 heads=1.01
+(?:^|,)q[^;]*;	new	landmark-walk/byte-class-bounded/emitted/none	worst 138.26 on nohit (1672 -> 231171)	absent=138.25 far=1.54 front=2.90 cover=1.54 dense=1.58 words=0.69 nohit=138.26 heads=1.01
+(?:^|,)q[^;]*;	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491692 -> 1311496)	absent=1.05 far=1.44 front=2.67 cover=1.44 dense=1.62 words=0.72 nohit=1.00 heads=1.00
+(?:^|,)q[^;]*;(?:$|\s)	new	landmark-walk/byte-class-bounded/emitted/none	worst 187.27 on nohit (1672 -> 313108)	absent=187.26 far=2.09 front=2.97 cover=2.09 dense=1.74 words=0.85 nohit=187.27 heads=1.01
+(?:^|,)q[^;]*;(?:$|\s)	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.91 on absent-fill (344315 -> 1000336)	absent=2.91 far=2.10 front=2.67 cover=2.10 dense=1.80 words=0.89 nohit=1.00 heads=1.00
+(?:^|,)q[^;]*;\b	new	landmark-walk/byte-class-bounded/emitted/none	worst 128.46 on nohit (1672 -> 214783)	absent=128.45 far=2.86 front=2.87 cover=2.86 dense=1.35 words=0.53 nohit=128.46 heads=1.01
+(?:^|,)q[^;]*;\b	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.63 on front-fill (491692 -> 1295108)	absent=1.04 far=2.63 front=2.63 cover=2.63 dense=1.25 words=0.49 nohit=1.00 heads=1.00
+(?:^|,)[a-z]+[0-9]	new	landmark-walk/byte-class-bounded/none/none	worst 4.12 on cover-mid (131252 -> 540922)	absent=0.40 far=0.40 front=0.40 cover=4.12 dense=2.20 words=1.08 nohit=0.29 heads=0.29
+(?:^|,)[a-z]+[0-9]	newf1	landmark-walk/byte-class-bounded/none/none	worst 4.12 on cover-mid (131252 -> 540922)	absent=0.40 far=0.40 front=0.40 cover=4.12 dense=2.20 words=1.08 nohit=0.29 heads=0.29
+(?:^|,)[a-z]+[0-9](?:$|\s)	new	landmark-walk/byte-class-bounded/none/none	worst 4.75 on cover-mid (131258 -> 622867)	absent=0.40 far=0.40 front=0.40 cover=4.75 dense=2.32 words=1.24 nohit=0.29 heads=0.29
+(?:^|,)[a-z]+[0-9](?:$|\s)	newf1	landmark-walk/byte-class-bounded/none/none	worst 4.75 on cover-mid (131258 -> 622867)	absent=0.40 far=0.40 front=0.40 cover=4.75 dense=2.32 words=1.24 nohit=0.29 heads=0.29
+(?:^|,)[a-z]+[0-9]\b	new	landmark-walk/byte-class-bounded/none/none	worst 4.00 on cover-mid (131253 -> 524533)	absent=0.40 far=0.40 front=0.40 cover=4.00 dense=2.05 words=1.04 nohit=0.29 heads=0.29
+(?:^|,)[a-z]+[0-9]\b	newf1	landmark-walk/byte-class-bounded/none/none	worst 4.00 on cover-mid (131253 -> 524533)	absent=0.40 far=0.40 front=0.40 cover=4.00 dense=2.05 words=1.04 nohit=0.29 heads=0.29
+(?:^|,).*=\d	new	unanchored/byte-class-bounded/emitted/none	worst 3.80 on far-fill (164070 -> 622947)	absent=1.99 far=3.80 front=1.99 cover=3.80 dense=3.23 words=3.21 nohit=0.00 heads=1.00
+(?:^|,).*=\d	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.80 on far-fill (164070 -> 622947)	absent=1.99 far=3.80 front=1.99 cover=3.80 dense=3.23 words=3.21 nohit=0.00 heads=1.00
+(?:^|,).*=\d(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 5.38 on far-fill (147680 -> 795064)	absent=1.12 far=5.38 front=0.86 cover=5.38 dense=4.10 words=4.23 nohit=0.00 heads=1.00
+(?:^|,).*=\d(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 5.38 on far-fill (147680 -> 795064)	absent=1.12 far=5.38 front=0.86 cover=5.38 dense=4.10 words=4.23 nohit=0.00 heads=1.00
+(?:^|,).*=\d\b	new	unanchored/byte-class-bounded/emitted/none	worst 4.15 on cover-fill (164051 -> 680231)	absent=2.09 far=4.15 front=2.09 cover=4.15 dense=3.20 words=3.26 nohit=0.00 heads=1.00
+(?:^|,).*=\d\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.15 on far-fill (164071 -> 680313)	absent=2.09 far=4.15 front=2.09 cover=4.15 dense=3.20 words=3.26 nohit=0.00 heads=1.00
+(?:^|,)\w+@\w+	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.98 on cover-mid (149232 -> 444223)	absent=1.07 far=0.01 front=0.00 cover=2.98 dense=1.76 words=0.79 nohit=1.01 heads=1.01
+(?:^|,)\w+@\w+	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.98 on cover-mid (149232 -> 444223)	absent=1.07 far=0.01 front=0.00 cover=2.98 dense=1.76 words=0.79 nohit=1.01 heads=1.01
+(?:^|,)\w+@\w+(?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.84 on cover-mid (132843 -> 509780)	absent=1.58 far=0.01 front=0.01 cover=3.84 dense=1.89 words=0.96 nohit=1.01 heads=1.01
+(?:^|,)\w+@\w+(?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.84 on cover-mid (132843 -> 509780)	absent=1.58 far=0.01 front=0.01 cover=3.84 dense=1.89 words=0.96 nohit=1.01 heads=1.01
+(?:^|,)\w+@\w+\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.65 on cover-mid (149234 -> 395052)	absent=1.04 far=0.00 front=0.00 cover=2.65 dense=1.48 words=0.64 nohit=1.01 heads=1.01
+(?:^|,)\w+@\w+\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.65 on cover-mid (149234 -> 395052)	absent=1.04 far=0.00 front=0.00 cover=2.65 dense=1.48 words=0.64 nohit=1.01 heads=1.01
+(?:^|,)[a-z ]*zq	new	unanchored/byte-class-bounded/emitted/none	worst 3.96 on cover-fill (132852 -> 526162)	absent=2.48 far=0.72 front=1.06 cover=3.96 dense=1.97 words=1.36 nohit=1.01 heads=1.01
+(?:^|,)[a-z ]*zq	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.96 on cover-fill (132852 -> 526162)	absent=2.48 far=0.72 front=1.06 cover=3.96 dense=1.97 words=1.36 nohit=1.01 heads=1.01
+(?:^|,)[a-z ]*zq(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 4.82 on cover-fill (132862 -> 640934)	absent=1.01 far=0.86 front=0.86 cover=4.82 dense=2.22 words=1.62 nohit=1.01 heads=1.01
+(?:^|,)[a-z ]*zq(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.82 on cover-fill (132862 -> 640934)	absent=1.01 far=0.86 front=0.86 cover=4.82 dense=2.22 words=1.62 nohit=1.01 heads=1.01
+(?:^|,)[a-z ]*zq\b	new	unanchored/byte-class-bounded/emitted/none	worst 4.21 on cover-fill (132861 -> 558941)	absent=1.08 far=0.79 front=1.06 cover=4.21 dense=1.98 words=1.42 nohit=1.01 heads=1.01
+(?:^|,)[a-z ]*zq\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.21 on cover-fill (132861 -> 558940)	absent=1.08 far=0.79 front=1.06 cover=4.21 dense=1.98 words=1.42 nohit=1.01 heads=1.01
+(?:^|,)"[^"]*"	new	unanchored/handoff/emitted/1	worst 1.90 on nohit (393427 -> 745679)	absent=1.08 far=1.08 front=0.67 cover=0.99 dense=1.87 words=1.81 nohit=1.90 heads=1.00
+(?:^|,)"[^"]*"	newf1	unanchored/handoff/emitted/1	worst 1.90 on nohit (393427 -> 745679)	absent=1.08 far=1.08 front=0.67 cover=0.99 dense=1.87 words=1.81 nohit=1.90 heads=1.00
+(?:^|,)"[^"]*"(?:$|\s)	new	unanchored/handoff/emitted/1	worst 2.13 on dense-sp (508136 -> 1084173)	absent=1.00 far=1.12 front=0.67 cover=1.01 dense=2.13 words=2.07 nohit=0.57 heads=1.00
+(?:^|,)"[^"]*"(?:$|\s)	newf1	unanchored/handoff/emitted/1	worst 2.13 on dense-sp (508136 -> 1084174)	absent=1.00 far=1.12 front=0.67 cover=1.01 dense=2.13 words=2.07 nohit=0.57 heads=1.00
+(?:^|,)"[^"]*"\b	new	unanchored/handoff/emitted/1	worst 1.90 on nohit (395475 -> 749772)	absent=1.08 far=0.98 front=0.60 cover=0.99 dense=0.96 words=0.65 nohit=1.90 heads=1.00
+(?:^|,)"[^"]*"\b	newf1	unanchored/handoff/emitted/1	worst 1.90 on nohit (395475 -> 749772)	absent=1.08 far=0.98 front=0.60 cover=0.99 dense=0.96 words=0.65 nohit=1.90 heads=1.00
+(?:^|,)k[^\n]*!	new	landmark-walk/byte-class-bounded/emitted/none	worst 138.26 on nohit (1672 -> 231171)	absent=138.25 far=1.54 front=2.90 cover=1.54 dense=1.52 words=1.54 nohit=138.26 heads=1.01
+(?:^|,)k[^\n]*!	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491692 -> 1311496)	absent=1.44 far=1.44 front=2.67 cover=1.44 dense=1.41 words=1.43 nohit=1.00 heads=1.00
+(?:^|,)k[^\n]*!(?:$|\s)	new	landmark-walk/byte-class-bounded/emitted/none	worst 187.27 on nohit (1672 -> 313110)	absent=187.26 far=2.09 front=2.97 cover=2.09 dense=1.95 words=2.04 nohit=187.27 heads=1.01
+(?:^|,)k[^\n]*!(?:$|\s)	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491692 -> 1311528)	absent=2.67 far=2.10 front=2.67 cover=2.10 dense=1.95 words=2.04 nohit=1.00 heads=1.00
+(?:^|,)k[^\n]*!\b	new	landmark-walk/byte-class-bounded/emitted/none	worst 128.46 on nohit (1672 -> 214783)	absent=128.45 far=2.86 front=2.87 cover=2.86 dense=0.00 words=0.01 nohit=128.46 heads=1.01
+(?:^|,)k[^\n]*!\b	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.63 on front-fill (491692 -> 1295108)	absent=1.33 far=2.63 front=2.63 cover=2.63 dense=0.00 words=0.01 nohit=1.00 heads=1.00
+(?:^|,)[^#]*#[a-z]	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.79 on absent0-fill (393354 -> 1098471)	absent=2.79 far=2.79 front=2.79 cover=2.79 dense=1.55 words=0.96 nohit=1.01 heads=1.01
+(?:^|,)[^#]*#[a-z]	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.79 on absent0-fill (393354 -> 1098471)	absent=2.79 far=2.79 front=2.79 cover=2.79 dense=1.55 words=0.96 nohit=1.01 heads=1.01
+(?:^|,)[^#]*#[a-z](?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-dot (149248 -> 509836)	absent=2.91 far=3.42 front=2.91 cover=3.42 dense=1.82 words=1.21 nohit=1.00 heads=1.00
+(?:^|,)[^#]*#[a-z](?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-mid (149248 -> 509836)	absent=2.91 far=3.42 front=2.91 cover=3.42 dense=1.82 words=1.21 nohit=1.00 heads=1.00
+(?:^|,)[^#]*#[a-z]\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.71 on absent0-fill (393355 -> 1065698)	absent=2.71 far=2.71 front=2.71 cover=2.71 dense=1.45 words=0.92 nohit=1.01 heads=1.01
+(?:^|,)[^#]*#[a-z]\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.71 on absent0-fill (393355 -> 1065698)	absent=2.71 far=2.71 front=2.71 cover=2.71 dense=1.45 words=0.92 nohit=1.01 heads=1.01
+(?:^|\s)[^,;]*;	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.48 on cover-fill (165608 -> 411430)	absent=1.05 far=2.48 front=1.03 cover=2.48 dense=1.62 words=1.90 nohit=1.01 heads=1.01
+(?:^|\s)[^,;]*;	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.48 on far-fill (165628 -> 411479)	absent=1.05 far=2.48 front=1.03 cover=2.48 dense=1.62 words=1.90 nohit=1.01 heads=1.01
+(?:^|\s)[^,;]*;(?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-fill (149239 -> 509821)	absent=1.00 far=3.42 front=1.04 cover=3.42 dense=1.79 words=1.79 nohit=1.00 heads=1.00
+(?:^|\s)[^,;]*;(?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-fill (149239 -> 509821)	absent=1.00 far=3.42 front=1.04 cover=3.42 dense=1.79 words=1.79 nohit=1.00 heads=1.00
+(?:^|\s)[^,;]*;\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 1.26 on dense (573556 -> 725203)	absent=1.04 far=0.71 front=0.00 cover=0.71 dense=1.26 words=0.62 nohit=1.01 heads=1.01
+(?:^|\s)[^,;]*;\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 1.26 on dense (573556 -> 725203)	absent=1.04 far=0.71 front=0.00 cover=0.71 dense=1.26 words=0.62 nohit=1.01 heads=1.01
+(?:^|\s)q[^;]*;	new	landmark-walk/byte-class-bounded/emitted/none	worst 138.26 on nohit (1672 -> 231171)	absent=138.25 far=1.54 front=2.90 cover=1.54 dense=1.58 words=0.64 nohit=138.26 heads=1.01
+(?:^|\s)q[^;]*;	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491692 -> 1311496)	absent=1.05 far=1.44 front=2.67 cover=1.44 dense=1.62 words=0.67 nohit=1.00 heads=1.00
+(?:^|\s)q[^;]*;(?:$|\s)	new	landmark-walk/byte-class-bounded/emitted/none	worst 187.27 on nohit (1672 -> 313110)	absent=187.26 far=2.09 front=2.97 cover=2.09 dense=1.75 words=0.81 nohit=187.27 heads=1.01
+(?:^|\s)q[^;]*;(?:$|\s)	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.91 on absent-fill (344315 -> 1000338)	absent=2.91 far=2.10 front=2.67 cover=2.10 dense=1.82 words=0.85 nohit=1.00 heads=1.00
+(?:^|\s)q[^;]*;\b	new	landmark-walk/byte-class-bounded/emitted/none	worst 128.46 on nohit (1672 -> 214783)	absent=128.45 far=2.86 front=2.87 cover=2.86 dense=1.35 words=0.49 nohit=128.46 heads=1.01
+(?:^|\s)q[^;]*;\b	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.63 on front-fill (491692 -> 1295108)	absent=1.04 far=2.63 front=2.63 cover=2.63 dense=1.25 words=0.45 nohit=1.00 heads=1.00
+(?:^|\s)[a-z]+[0-9]	new	landmark-walk/byte-class-bounded/none/none	worst 4.12 on cover-mid (131252 -> 540923)	absent=0.40 far=0.40 front=0.40 cover=4.12 dense=2.20 words=0.87 nohit=0.29 heads=0.29
+(?:^|\s)[a-z]+[0-9]	newf1	landmark-walk/byte-class-bounded/none/none	worst 4.12 on cover-mid (131252 -> 540922)	absent=0.40 far=0.40 front=0.40 cover=4.12 dense=2.20 words=0.87 nohit=0.29 heads=0.29
+(?:^|\s)[a-z]+[0-9](?:$|\s)	new	landmark-walk/byte-class-bounded/none/none	worst 4.87 on cover-mid (131258 -> 639244)	absent=0.40 far=0.40 front=0.40 cover=4.87 dense=2.33 words=1.09 nohit=0.29 heads=0.29
+(?:^|\s)[a-z]+[0-9](?:$|\s)	newf1	landmark-walk/byte-class-bounded/none/none	worst 4.87 on cover-mid (131258 -> 639244)	absent=0.40 far=0.40 front=0.40 cover=4.87 dense=2.33 words=1.09 nohit=0.29 heads=0.29
+(?:^|\s)[a-z]+[0-9]\b	new	landmark-walk/byte-class-bounded/none/none	worst 4.00 on cover-fill (131253 -> 524533)	absent=0.40 far=0.40 front=0.40 cover=4.00 dense=2.05 words=0.83 nohit=0.29 heads=0.29
+(?:^|\s)[a-z]+[0-9]\b	newf1	landmark-walk/byte-class-bounded/none/none	worst 4.00 on cover-mid (131253 -> 524533)	absent=0.40 far=0.40 front=0.40 cover=4.00 dense=2.05 words=0.83 nohit=0.29 heads=0.29
+(?:^|\s).*=\d	new	unanchored/byte-class-bounded/emitted/none	worst 4.22 on far-fill (147681 -> 622947)	absent=2.21 far=4.22 front=2.21 cover=4.22 dense=3.59 words=3.57 nohit=0.00 heads=1.00
+(?:^|\s).*=\d	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.22 on far-fill (147681 -> 622947)	absent=2.21 far=4.22 front=2.21 cover=4.22 dense=3.59 words=3.57 nohit=0.00 heads=1.00
+(?:^|\s).*=\d(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 5.38 on cover-mid (147662 -> 794961)	absent=1.12 far=5.38 front=2.65 cover=5.38 dense=4.10 words=4.23 nohit=0.00 heads=1.00
+(?:^|\s).*=\d(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 5.38 on far-fill (147680 -> 795057)	absent=1.12 far=5.38 front=2.65 cover=5.38 dense=4.10 words=4.23 nohit=0.00 heads=1.00
+(?:^|\s).*=\d\b	new	unanchored/byte-class-bounded/emitted/none	worst 4.61 on far-fill (147681 -> 680313)	absent=2.32 far=4.61 front=2.32 cover=4.61 dense=3.61 words=3.64 nohit=0.00 heads=1.00
+(?:^|\s).*=\d\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.61 on far-fill (147681 -> 680313)	absent=2.32 far=4.61 front=2.32 cover=4.61 dense=3.61 words=3.64 nohit=0.00 heads=1.00
+(?:^|\s)\w+@\w+	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.98 on cover-mid (149232 -> 444223)	absent=1.07 far=0.01 front=0.00 cover=2.98 dense=1.76 words=0.65 nohit=1.01 heads=1.01
+(?:^|\s)\w+@\w+	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.98 on cover-mid (149232 -> 444223)	absent=1.07 far=0.01 front=0.00 cover=2.98 dense=1.76 words=0.65 nohit=1.01 heads=1.01
+(?:^|\s)\w+@\w+(?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.84 on cover-mid (132843 -> 509774)	absent=1.58 far=0.01 front=0.01 cover=3.84 dense=1.87 words=0.85 nohit=1.00 heads=1.00
+(?:^|\s)\w+@\w+(?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.84 on cover-mid (132843 -> 509774)	absent=1.58 far=0.01 front=0.01 cover=3.84 dense=1.87 words=0.85 nohit=1.00 heads=1.00
+(?:^|\s)\w+@\w+\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.65 on cover-fill (149234 -> 395053)	absent=1.04 far=0.00 front=0.00 cover=2.65 dense=1.48 words=0.53 nohit=1.01 heads=1.01
+(?:^|\s)\w+@\w+\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.65 on cover-mid (149234 -> 395052)	absent=1.04 far=0.00 front=0.00 cover=2.65 dense=1.48 words=0.53 nohit=1.01 heads=1.01
+(?:^|\s)[a-z ]*zq	new	unanchored/byte-class-bounded/emitted/none	worst 3.98 on words (132379 -> 526521)	absent=2.48 far=3.96 front=2.48 cover=3.96 dense=3.96 words=3.98 nohit=1.01 heads=1.01
+(?:^|\s)[a-z ]*zq	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.98 on words (132379 -> 526521)	absent=2.48 far=3.96 front=2.48 cover=3.96 dense=3.96 words=3.98 nohit=1.01 heads=1.01
+(?:^|\s)[a-z ]*zq(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 4.82 on cover-fill (132862 -> 640918)	absent=1.01 far=4.82 front=2.97 cover=4.82 dense=4.47 words=4.67 nohit=1.01 heads=1.01
+(?:^|\s)[a-z ]*zq(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.82 on cover-fill (132862 -> 640918)	absent=1.01 far=4.82 front=2.97 cover=4.82 dense=4.47 words=4.67 nohit=1.01 heads=1.01
+(?:^|\s)[a-z ]*zq\b	new	unanchored/byte-class-bounded/emitted/none	worst 4.21 on cover-fill (132861 -> 558940)	absent=1.08 far=4.21 front=2.73 cover=4.21 dense=4.05 words=4.15 nohit=1.01 heads=1.01
+(?:^|\s)[a-z ]*zq\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.21 on cover-fill (132861 -> 558940)	absent=1.08 far=4.21 front=2.73 cover=4.21 dense=4.05 words=4.15 nohit=1.01 heads=1.01
+(?:^|\s)"[^"]*"	new	unanchored/handoff/emitted/1	worst 1.90 on nohit (393427 -> 745679)	absent=1.08 far=1.08 front=0.67 cover=0.99 dense=1.87 words=1.81 nohit=1.90 heads=1.00
+(?:^|\s)"[^"]*"	newf1	unanchored/handoff/emitted/1	worst 1.90 on nohit (393427 -> 745680)	absent=1.08 far=1.08 front=0.67 cover=0.99 dense=1.87 words=1.81 nohit=1.90 heads=1.00
+(?:^|\s)"[^"]*"(?:$|\s)	new	unanchored/handoff/emitted/1	worst 2.13 on dense-sp (508136 -> 1081445)	absent=1.00 far=1.13 front=0.67 cover=1.01 dense=2.13 words=2.07 nohit=0.57 heads=1.00
+(?:^|\s)"[^"]*"(?:$|\s)	newf1	unanchored/handoff/emitted/1	worst 2.13 on dense-sp (508136 -> 1081445)	absent=1.00 far=1.13 front=0.67 cover=1.01 dense=2.13 words=2.07 nohit=0.57 heads=1.00
+(?:^|\s)"[^"]*"\b	new	unanchored/handoff/emitted/1	worst 1.90 on nohit (395475 -> 749772)	absent=1.08 far=0.98 front=0.60 cover=0.99 dense=0.92 words=0.50 nohit=1.90 heads=1.00
+(?:^|\s)"[^"]*"\b	newf1	unanchored/handoff/emitted/1	worst 1.90 on nohit (395475 -> 749772)	absent=1.08 far=0.98 front=0.60 cover=0.99 dense=0.92 words=0.50 nohit=1.90 heads=1.00
+(?:^|\s)k[^\n]*!	new	landmark-walk/byte-class-bounded/emitted/none	worst 138.26 on nohit (1672 -> 231171)	absent=138.25 far=1.54 front=2.90 cover=1.54 dense=1.52 words=1.54 nohit=138.26 heads=1.01
+(?:^|\s)k[^\n]*!	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491693 -> 1311496)	absent=1.44 far=1.44 front=2.67 cover=1.44 dense=1.41 words=1.43 nohit=1.00 heads=1.00
+(?:^|\s)k[^\n]*!(?:$|\s)	new	landmark-walk/byte-class-bounded/emitted/none	worst 187.27 on nohit (1672 -> 313108)	absent=187.26 far=2.09 front=2.97 cover=2.09 dense=1.94 words=2.04 nohit=187.27 heads=1.01
+(?:^|\s)k[^\n]*!(?:$|\s)	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491692 -> 1311528)	absent=2.67 far=2.10 front=2.67 cover=2.10 dense=1.94 words=2.04 nohit=1.00 heads=1.00
+(?:^|\s)k[^\n]*!\b	new	landmark-walk/byte-class-bounded/emitted/none	worst 128.46 on nohit (1672 -> 214783)	absent=128.45 far=2.86 front=2.87 cover=2.86 dense=0.00 words=0.01 nohit=128.46 heads=1.01
+(?:^|\s)k[^\n]*!\b	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.63 on front-fill (491692 -> 1295108)	absent=1.33 far=2.63 front=2.63 cover=2.63 dense=0.00 words=0.01 nohit=1.00 heads=1.00
+(?:^|\s)[^#]*#[a-z]	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.79 on absent0-fill (393354 -> 1098472)	absent=2.79 far=2.79 front=2.79 cover=2.79 dense=1.61 words=1.89 nohit=1.01 heads=1.01
+(?:^|\s)[^#]*#[a-z]	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.79 on absent0-fill (393354 -> 1098471)	absent=2.79 far=2.79 front=2.79 cover=2.79 dense=1.61 words=1.89 nohit=1.01 heads=1.01
+(?:^|\s)[^#]*#[a-z](?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-mid (149248 -> 509842)	absent=2.95 far=3.42 front=2.95 cover=3.42 dense=1.84 words=1.81 nohit=1.01 heads=1.01
+(?:^|\s)[^#]*#[a-z](?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-mid (149248 -> 509842)	absent=2.95 far=3.42 front=2.95 cover=3.42 dense=1.84 words=1.81 nohit=1.01 heads=1.01
+(?:^|\s)[^#]*#[a-z]\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.71 on absent0-fill (393355 -> 1065698)	absent=2.71 far=2.71 front=2.71 cover=2.71 dense=1.50 words=1.78 nohit=1.01 heads=1.01
+(?:^|\s)[^#]*#[a-z]\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.71 on absent0-fill (393355 -> 1065698)	absent=2.71 far=2.71 front=2.71 cover=2.71 dense=1.50 words=1.78 nohit=1.01 heads=1.01
+(?:^|x)[^,;]*;	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.48 on far-fill (165628 -> 411479)	absent=1.05 far=2.48 front=1.03 cover=2.48 dense=1.56 words=0.95 nohit=1.01 heads=1.01
+(?:^|x)[^,;]*;	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.48 on far-fill (165628 -> 411480)	absent=1.05 far=2.48 front=1.03 cover=2.48 dense=1.56 words=0.95 nohit=1.01 heads=1.01
+(?:^|x)[^,;]*;(?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-fill (149239 -> 509823)	absent=1.01 far=3.42 front=0.00 cover=3.42 dense=1.81 words=1.19 nohit=1.01 heads=1.01
+(?:^|x)[^,;]*;(?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-fill (149239 -> 509823)	absent=1.01 far=3.42 front=0.00 cover=3.42 dense=1.81 words=1.19 nohit=1.01 heads=1.01
+(?:^|x)[^,;]*;\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 1.47 on dense (655596 -> 966809)	absent=1.04 far=0.71 front=1.02 cover=0.71 dense=1.47 words=0.80 nohit=1.01 heads=1.01
+(?:^|x)[^,;]*;\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 1.47 on dense (655596 -> 966808)	absent=1.04 far=0.71 front=1.02 cover=0.71 dense=1.47 words=0.80 nohit=1.01 heads=1.01
+(?:^|x)q[^;]*;	new	landmark-walk/byte-class-bounded/emitted/none	worst 138.26 on nohit (1672 -> 231171)	absent=138.25 far=1.54 front=2.90 cover=1.54 dense=1.58 words=0.69 nohit=138.26 heads=1.01
+(?:^|x)q[^;]*;	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491692 -> 1311497)	absent=1.05 far=1.44 front=2.67 cover=1.44 dense=1.62 words=0.72 nohit=1.00 heads=1.00
+(?:^|x)q[^;]*;(?:$|\s)	new	landmark-walk/byte-class-bounded/emitted/none	worst 187.27 on nohit (1672 -> 313108)	absent=187.26 far=2.09 front=2.97 cover=2.09 dense=1.74 words=0.85 nohit=187.27 heads=1.01
+(?:^|x)q[^;]*;(?:$|\s)	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.91 on absent-fill (344315 -> 1000336)	absent=2.91 far=2.10 front=2.67 cover=2.10 dense=1.80 words=0.89 nohit=1.00 heads=1.00
+(?:^|x)q[^;]*;\b	new	landmark-walk/byte-class-bounded/emitted/none	worst 128.46 on nohit (1672 -> 214783)	absent=128.45 far=2.86 front=2.87 cover=2.86 dense=1.51 words=0.53 nohit=128.46 heads=1.01
+(?:^|x)q[^;]*;\b	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.63 on front-fill (491692 -> 1295109)	absent=1.04 far=2.63 front=2.63 cover=2.63 dense=1.55 words=0.49 nohit=1.00 heads=1.00
+(?:^|x)[a-z]+[0-9]	new	landmark-walk/none/none/none	worst 4.12 on far-mid (131264 -> 540989)	absent=0.40 far=4.12 front=0.40 cover=4.12 dense=2.24 words=1.09 nohit=0.00 heads=0.00
+(?:^|x)[a-z]+[0-9]	newf1	landmark-walk/none/none/none	worst 4.12 on far-fill (131264 -> 540988)	absent=0.40 far=4.12 front=0.40 cover=4.12 dense=2.24 words=1.09 nohit=0.00 heads=0.00
+(?:^|x)[a-z]+[0-9](?:$|\s)	new	landmark-walk/none/none/none	worst 4.75 on far-fill (131271 -> 622943)	absent=0.40 far=4.75 front=0.40 cover=4.75 dense=2.35 words=1.25 nohit=0.00 heads=0.00
+(?:^|x)[a-z]+[0-9](?:$|\s)	newf1	landmark-walk/none/none/none	worst 4.75 on cover-mid (131255 -> 622868)	absent=0.40 far=4.75 front=0.40 cover=4.75 dense=2.35 words=1.25 nohit=0.00 heads=0.00
+(?:^|x)[a-z]+[0-9]\b	new	landmark-walk/none/none/none	worst 4.00 on far-fill (131272 -> 524596)	absent=0.40 far=4.00 front=0.40 cover=4.00 dense=1.78 words=1.03 nohit=0.00 heads=0.00
+(?:^|x)[a-z]+[0-9]\b	newf1	landmark-walk/none/none/none	worst 4.00 on far-mid (131272 -> 524597)	absent=0.40 far=4.00 front=0.40 cover=4.00 dense=1.78 words=1.03 nohit=0.00 heads=0.00
+(?:^|x).*=\d	new	unanchored/byte-class-bounded/emitted/none	worst 3.80 on far-fill (164070 -> 622947)	absent=1.99 far=3.80 front=1.99 cover=3.80 dense=3.23 words=3.21 nohit=0.00 heads=1.00
+(?:^|x).*=\d	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.80 on cover-fill (164050 -> 622872)	absent=1.99 far=3.80 front=1.99 cover=3.80 dense=3.23 words=3.21 nohit=0.00 heads=1.00
+(?:^|x).*=\d(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 5.38 on far-fill (147680 -> 795064)	absent=1.12 far=5.38 front=0.86 cover=5.38 dense=4.10 words=4.23 nohit=0.00 heads=1.00
+(?:^|x).*=\d(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 5.38 on far-fill (147680 -> 795064)	absent=1.12 far=5.38 front=0.86 cover=5.38 dense=4.10 words=4.23 nohit=0.00 heads=1.00
+(?:^|x).*=\d\b	new	unanchored/byte-class-bounded/emitted/none	worst 4.15 on far-fill (164071 -> 680313)	absent=2.09 far=4.15 front=0.67 cover=4.15 dense=3.20 words=3.26 nohit=0.00 heads=1.00
+(?:^|x).*=\d\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.15 on far-fill (164071 -> 680313)	absent=2.09 far=4.15 front=0.67 cover=4.15 dense=3.20 words=3.26 nohit=0.00 heads=1.00
+(?:^|x)\w+@\w+	new	landmark-walk/none/dominated/none	worst 3.34 on far-mid (132849 -> 444278)	absent=1.08 far=3.34 front=0.01 cover=3.34 dense=1.81 words=0.87 nohit=1.01 heads=1.01
+(?:^|x)\w+@\w+	newf1	landmark-walk/none/dominated/none	worst 3.34 on far-fill (132849 -> 444277)	absent=1.08 far=3.34 front=0.01 cover=3.34 dense=1.81 words=0.87 nohit=1.01 heads=1.01
+(?:^|x)\w+@\w+(?:$|\s)	new	landmark-walk/none/dominated/none	worst 3.84 on far-fill (132859 -> 509846)	absent=1.73 far=3.84 front=0.01 cover=3.84 dense=1.92 words=0.97 nohit=1.01 heads=1.01
+(?:^|x)\w+@\w+(?:$|\s)	newf1	landmark-walk/none/dominated/none	worst 3.84 on far-fill (132859 -> 509846)	absent=1.73 far=3.84 front=0.01 cover=3.84 dense=1.92 words=0.97 nohit=1.01 heads=1.01
+(?:^|x)\w+@\w+\b	new	landmark-walk/none/dominated/none	worst 2.97 on far-fill (132860 -> 395102)	absent=1.09 far=2.97 front=0.01 cover=2.97 dense=1.58 words=0.73 nohit=1.01 heads=1.01
+(?:^|x)\w+@\w+\b	newf1	landmark-walk/none/dominated/none	worst 2.97 on far-fill (132860 -> 395102)	absent=1.09 far=2.97 front=0.01 cover=2.97 dense=1.58 words=0.73 nohit=1.01 heads=1.01
+(?:^|x)[a-z ]*zq	new	unanchored/byte-class-bounded/emitted/none	worst 3.98 on words (132377 -> 526521)	absent=2.48 far=3.96 front=2.48 cover=3.96 dense=3.96 words=3.98 nohit=1.01 heads=1.01
+(?:^|x)[a-z ]*zq	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.98 on words (132377 -> 526521)	absent=2.48 far=3.96 front=2.48 cover=3.96 dense=3.96 words=3.98 nohit=1.01 heads=1.01
+(?:^|x)[a-z ]*zq(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 4.82 on cover-fill (132862 -> 640934)	absent=1.01 far=4.82 front=0.67 cover=4.82 dense=4.54 words=4.71 nohit=1.01 heads=1.01
+(?:^|x)[a-z ]*zq(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.82 on cover-fill (132862 -> 640934)	absent=1.01 far=4.82 front=0.67 cover=4.82 dense=4.54 words=4.71 nohit=1.01 heads=1.01
+(?:^|x)[a-z ]*zq\b	new	unanchored/byte-class-bounded/emitted/none	worst 4.21 on cover-fill (132859 -> 558940)	absent=1.08 far=4.21 front=0.61 cover=4.21 dense=4.05 words=4.15 nohit=1.01 heads=1.01
+(?:^|x)[a-z ]*zq\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.21 on cover-fill (132859 -> 558941)	absent=1.08 far=4.21 front=0.61 cover=4.21 dense=4.05 words=4.15 nohit=1.01 heads=1.01
+(?:^|x)"[^"]*"	new	unanchored/handoff/emitted/1	worst 1.90 on nohit (393427 -> 745679)	absent=1.08 far=1.08 front=0.67 cover=0.99 dense=1.87 words=1.81 nohit=1.90 heads=1.00
+(?:^|x)"[^"]*"	newf1	unanchored/handoff/emitted/1	worst 1.90 on nohit (393427 -> 745679)	absent=1.08 far=1.08 front=0.67 cover=0.99 dense=1.87 words=1.81 nohit=1.90 heads=1.00
+(?:^|x)"[^"]*"(?:$|\s)	new	unanchored/handoff/emitted/1	worst 2.13 on dense-sp (508136 -> 1084173)	absent=1.00 far=1.12 front=0.67 cover=1.01 dense=2.13 words=2.07 nohit=0.57 heads=1.00
+(?:^|x)"[^"]*"(?:$|\s)	newf1	unanchored/handoff/emitted/1	worst 2.13 on dense-sp (508136 -> 1084173)	absent=1.00 far=1.12 front=0.67 cover=1.01 dense=2.13 words=2.07 nohit=0.57 heads=1.00
+(?:^|x)"[^"]*"\b	new	unanchored/handoff/emitted/1	worst 1.90 on nohit (395475 -> 749772)	absent=1.08 far=0.98 front=0.60 cover=0.99 dense=1.88 words=0.65 nohit=1.90 heads=1.00
+(?:^|x)"[^"]*"\b	newf1	unanchored/handoff/emitted/1	worst 1.90 on nohit (395475 -> 749772)	absent=1.08 far=0.98 front=0.60 cover=0.99 dense=1.88 words=0.65 nohit=1.90 heads=1.00
+(?:^|x)k[^\n]*!	new	landmark-walk/byte-class-bounded/emitted/none	worst 138.26 on nohit (1672 -> 231171)	absent=138.25 far=1.54 front=2.90 cover=1.54 dense=1.52 words=1.54 nohit=138.26 heads=1.01
+(?:^|x)k[^\n]*!	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491692 -> 1311496)	absent=1.44 far=1.44 front=2.67 cover=1.44 dense=1.41 words=1.43 nohit=1.00 heads=1.00
+(?:^|x)k[^\n]*!(?:$|\s)	new	landmark-walk/byte-class-bounded/emitted/none	worst 187.27 on nohit (1672 -> 313110)	absent=187.26 far=2.09 front=2.97 cover=2.09 dense=1.95 words=2.04 nohit=187.27 heads=1.01
+(?:^|x)k[^\n]*!(?:$|\s)	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491692 -> 1311528)	absent=2.67 far=2.10 front=2.67 cover=2.10 dense=1.95 words=2.04 nohit=1.00 heads=1.00
+(?:^|x)k[^\n]*!\b	new	landmark-walk/byte-class-bounded/emitted/none	worst 128.46 on nohit (1672 -> 214783)	absent=128.45 far=2.86 front=2.87 cover=2.86 dense=1.38 words=0.01 nohit=128.46 heads=1.01
+(?:^|x)k[^\n]*!\b	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.63 on front-fill (491692 -> 1295108)	absent=1.33 far=2.63 front=2.63 cover=2.63 dense=1.28 words=0.01 nohit=1.00 heads=1.00
+(?:^|x)[^#]*#[a-z]	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.79 on absent0-fill (393354 -> 1098471)	absent=2.79 far=2.79 front=2.79 cover=2.79 dense=1.55 words=0.96 nohit=1.01 heads=1.01
+(?:^|x)[^#]*#[a-z]	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.79 on absent0-fill (393354 -> 1098471)	absent=2.79 far=2.79 front=2.79 cover=2.79 dense=1.55 words=0.96 nohit=1.01 heads=1.01
+(?:^|x)[^#]*#[a-z](?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-mid (149248 -> 509836)	absent=2.91 far=3.42 front=2.91 cover=3.42 dense=1.82 words=1.21 nohit=1.00 heads=1.00
+(?:^|x)[^#]*#[a-z](?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-mid (149248 -> 509836)	absent=2.91 far=3.42 front=2.91 cover=3.42 dense=1.82 words=1.21 nohit=1.00 heads=1.00
+(?:^|x)[^#]*#[a-z]\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.71 on absent0-fill (393355 -> 1065698)	absent=2.71 far=2.71 front=2.71 cover=2.71 dense=1.34 words=0.92 nohit=1.01 heads=1.01
+(?:^|x)[^#]*#[a-z]\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.71 on absent0-fill (393355 -> 1065698)	absent=2.71 far=2.71 front=2.71 cover=2.71 dense=1.34 words=0.92 nohit=1.01 heads=1.01
+(?:^|\W)[^,;]*;	new	unanchored/byte-class-bounded/emitted/none	worst 1.89 on far-fill (165628 -> 313142)	absent=1.03 far=1.89 front=1.02 cover=1.89 dense=1.51 words=1.64 nohit=1.00 heads=1.00
+(?:^|\W)[^,;]*;	newf1	unanchored/byte-class-bounded/emitted/none	worst 1.89 on far-fill (165628 -> 313142)	absent=1.03 far=1.89 front=1.02 cover=1.89 dense=1.51 words=1.64 nohit=1.00 heads=1.00
+(?:^|\W)[^,;]*;(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 2.43 on far-fill (149239 -> 362341)	absent=1.00 far=2.43 front=0.18 cover=2.43 dense=1.77 words=1.85 nohit=1.00 heads=1.00
+(?:^|\W)[^,;]*;(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 2.43 on far-fill (149239 -> 362341)	absent=1.00 far=2.43 front=0.18 cover=2.43 dense=1.77 words=1.85 nohit=1.00 heads=1.00
+(?:^|\W)[^,;]*;\b	new	unanchored/byte-class-bounded/emitted/none	worst 1.04 on absent-mid (1824 -> 1894)	absent=1.04 far=0.24 front=0.18 cover=0.24 dense=0.32 words=0.17 nohit=1.00 heads=1.00
+(?:^|\W)[^,;]*;\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 1.04 on absent-mid (1824 -> 1894)	absent=1.04 far=0.24 front=0.18 cover=0.24 dense=0.32 words=0.17 nohit=1.00 heads=1.00
+(?:^|\W)q[^;]*;	new	landmark-walk/byte-class-bounded/emitted/none	worst 138.26 on nohit (1672 -> 231171)	absent=138.25 far=1.54 front=2.90 cover=1.54 dense=1.58 words=0.64 nohit=138.26 heads=1.01
+(?:^|\W)q[^;]*;	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491701 -> 1311496)	absent=1.05 far=1.44 front=2.67 cover=1.44 dense=1.62 words=0.67 nohit=1.00 heads=1.00
+(?:^|\W)q[^;]*;(?:$|\s)	new	landmark-walk/byte-class-bounded/emitted/none	worst 187.27 on nohit (1672 -> 313108)	absent=187.26 far=2.09 front=2.97 cover=2.09 dense=1.74 words=0.80 nohit=187.27 heads=1.01
+(?:^|\W)q[^;]*;(?:$|\s)	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491701 -> 1311526)	absent=1.00 far=2.10 front=2.67 cover=2.10 dense=1.80 words=0.84 nohit=1.00 heads=1.00
+(?:^|\W)q[^;]*;\b	new	landmark-walk/byte-class-bounded/emitted/none	worst 128.46 on nohit (1672 -> 214783)	absent=128.45 far=2.86 front=2.87 cover=2.86 dense=1.26 words=0.48 nohit=128.46 heads=1.01
+(?:^|\W)q[^;]*;\b	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.63 on front-fill (491701 -> 1295108)	absent=1.04 far=2.63 front=2.63 cover=2.63 dense=1.17 words=0.44 nohit=1.00 heads=1.00
+(?:^|\W)[a-z]+[0-9]	new	landmark-walk/byte-class-bounded/none/none	worst 3.66 on cover-mid (147645 -> 540922)	absent=0.38 far=0.27 front=0.27 cover=3.66 dense=2.05 words=0.81 nohit=0.27 heads=0.27
+(?:^|\W)[a-z]+[0-9]	newf1	landmark-walk/byte-class-bounded/none/none	worst 3.66 on cover-mid (147645 -> 540922)	absent=0.38 far=0.27 front=0.27 cover=3.66 dense=2.05 words=0.81 nohit=0.27 heads=0.27
+(?:^|\W)[a-z]+[0-9](?:$|\s)	new	landmark-walk/byte-class-bounded/none/none	worst 4.22 on cover-mid (147644 -> 622867)	absent=0.38 far=0.27 front=0.27 cover=4.22 dense=2.23 words=1.03 nohit=0.27 heads=0.27
+(?:^|\W)[a-z]+[0-9](?:$|\s)	newf1	landmark-walk/byte-class-bounded/none/none	worst 4.22 on cover-fill (147644 -> 622868)	absent=0.38 far=0.27 front=0.27 cover=4.22 dense=2.23 words=1.03 nohit=0.27 heads=0.27
+(?:^|\W)[a-z]+[0-9]\b	new	landmark-walk/byte-class-bounded/none/none	worst 3.55 on cover-mid (147645 -> 524534)	absent=0.38 far=0.27 front=0.27 cover=3.55 dense=1.95 words=0.78 nohit=0.27 heads=0.27
+(?:^|\W)[a-z]+[0-9]\b	newf1	landmark-walk/byte-class-bounded/none/none	worst 3.55 on cover-mid (147645 -> 524534)	absent=0.38 far=0.27 front=0.27 cover=3.55 dense=1.95 words=0.78 nohit=0.27 heads=0.27
+(?:^|\W).*=\d	new	unanchored/byte-class-bounded/emitted/none	worst 3.72 on far-fill (147681 -> 549207)	absent=1.77 far=3.72 front=0.00 cover=3.72 dense=3.13 words=3.12 nohit=0.00 heads=0.00
+(?:^|\W).*=\d	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.72 on far-fill (147681 -> 549207)	absent=1.77 far=3.72 front=0.00 cover=3.72 dense=3.13 words=3.12 nohit=0.00 heads=0.00
+(?:^|\W).*=\d(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 4.22 on far-fill (147680 -> 623005)	absent=1.00 far=4.22 front=0.00 cover=4.22 dense=3.59 words=3.69 nohit=0.00 heads=0.00
+(?:^|\W).*=\d(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.22 on far-fill (147680 -> 623006)	absent=1.00 far=4.22 front=0.00 cover=4.22 dense=3.59 words=3.69 nohit=0.00 heads=0.00
+(?:^|\W).*=\d\b	new	unanchored/byte-class-bounded/emitted/none	worst 3.72 on far-fill (147681 -> 549208)	absent=1.55 far=3.72 front=0.00 cover=3.72 dense=2.83 words=2.86 nohit=0.00 heads=0.00
+(?:^|\W).*=\d\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.72 on cover-fill (147663 -> 549142)	absent=1.55 far=3.72 front=0.00 cover=3.72 dense=2.83 words=2.86 nohit=0.00 heads=0.00
+(?:^|\W)\w+@\w+	new	unanchored/byte-class-bounded/emitted/none	worst 3.31 on cover-mid (149230 -> 493372)	absent=2.00 far=0.60 front=0.60 cover=3.31 dense=2.04 words=1.17 nohit=1.00 heads=1.00
+(?:^|\W)\w+@\w+	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.31 on cover-mid (149230 -> 493372)	absent=2.00 far=0.60 front=0.60 cover=3.31 dense=2.04 words=1.17 nohit=1.00 heads=1.00
+(?:^|\W)\w+@\w+(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 3.75 on cover-mid (149229 -> 558949)	absent=2.83 far=0.64 front=0.63 cover=3.75 dense=2.14 words=1.34 nohit=1.00 heads=1.00
+(?:^|\W)\w+@\w+(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.75 on cover-mid (149229 -> 558949)	absent=2.83 far=0.64 front=0.63 cover=3.75 dense=2.14 words=1.34 nohit=1.00 heads=1.00
+(?:^|\W)\w+@\w+\b	new	unanchored/byte-class-bounded/emitted/none	worst 2.87 on cover-mid (149230 -> 427824)	absent=2.60 far=0.47 front=0.47 cover=2.87 dense=1.84 words=1.03 nohit=1.00 heads=1.00
+(?:^|\W)\w+@\w+\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 2.87 on cover-mid (149230 -> 427823)	absent=2.60 far=0.47 front=0.47 cover=2.87 dense=1.84 words=1.03 nohit=1.00 heads=1.00
+(?:^|\W)[a-z ]*zq	new	unanchored/byte-class-bounded/emitted/none	worst 3.09 on cover-fill (149250 -> 460603)	absent=1.77 far=0.54 front=1.04 cover=3.09 dense=1.70 words=0.88 nohit=1.00 heads=1.00
+(?:^|\W)[a-z ]*zq	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.09 on cover-fill (149250 -> 460603)	absent=1.77 far=0.54 front=1.04 cover=3.09 dense=1.70 words=0.88 nohit=1.00 heads=1.00
+(?:^|\W)[a-z ]*zq(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 3.75 on cover-fill (149249 -> 558962)	absent=1.00 far=0.64 front=0.63 cover=3.75 dense=1.95 words=1.28 nohit=1.00 heads=1.00
+(?:^|\W)[a-z ]*zq(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.75 on cover-fill (149250 -> 558962)	absent=1.00 far=0.64 front=0.63 cover=3.75 dense=1.95 words=1.28 nohit=1.00 heads=1.00
+(?:^|\W)[a-z ]*zq\b	new	unanchored/byte-class-bounded/emitted/none	worst 2.87 on cover-fill (149250 -> 427835)	absent=1.06 far=0.47 front=1.04 cover=2.87 dense=1.70 words=0.85 nohit=1.00 heads=1.00
+(?:^|\W)[a-z ]*zq\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 2.87 on cover-fill (149250 -> 427835)	absent=1.06 far=0.47 front=1.04 cover=2.87 dense=1.70 words=0.85 nohit=1.00 heads=1.00
+(?:^|\W)"[^"]*"	new	unanchored/handoff/emitted/4	worst 1.72 on dense (570423 -> 979869)	absent=1.36 far=1.36 front=1.36 cover=1.36 dense=1.72 words=1.43 nohit=1.60 heads=1.00
+(?:^|\W)"[^"]*"	newf1	unanchored/handoff/emitted/4	worst 1.72 on dense (570423 -> 979869)	absent=1.36 far=1.36 front=1.36 cover=1.36 dense=1.72 words=1.43 nohit=1.60 heads=1.00
+(?:^|\W)"[^"]*"(?:$|\s)	new	unanchored/handoff/emitted/4	worst 2.02 on dense-sp (510878 -> 1032295)	absent=1.39 far=1.39 front=1.39 cover=1.39 dense=2.02 words=1.67 nohit=0.47 heads=1.00
+(?:^|\W)"[^"]*"(?:$|\s)	newf1	unanchored/handoff/emitted/4	worst 2.02 on dense-sp (510878 -> 1032294)	absent=1.39 far=1.39 front=1.39 cover=1.39 dense=2.02 words=1.67 nohit=0.47 heads=1.00
+(?:^|\W)"[^"]*"\b	new	unanchored/handoff/emitted/4	worst 1.64 on nohit (458930 -> 753852)	absent=1.39 far=1.39 front=1.39 cover=1.39 dense=0.81 words=0.62 nohit=1.64 heads=1.00
+(?:^|\W)"[^"]*"\b	newf1	unanchored/handoff/emitted/4	worst 1.64 on nohit (458930 -> 753852)	absent=1.39 far=1.39 front=1.39 cover=1.39 dense=0.81 words=0.62 nohit=1.64 heads=1.00
+(?:^|\W)k[^\n]*!	new	landmark-walk/byte-class-bounded/emitted/none	worst 138.26 on nohit (1672 -> 231171)	absent=138.25 far=1.54 front=2.90 cover=1.54 dense=1.52 words=1.54 nohit=138.26 heads=1.01
+(?:^|\W)k[^\n]*!	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491701 -> 1311496)	absent=1.44 far=1.44 front=2.67 cover=1.44 dense=1.41 words=1.43 nohit=1.00 heads=1.00
+(?:^|\W)k[^\n]*!(?:$|\s)	new	landmark-walk/byte-class-bounded/emitted/none	worst 187.27 on nohit (1672 -> 313110)	absent=187.26 far=2.09 front=2.97 cover=2.09 dense=1.95 words=2.04 nohit=187.27 heads=1.01
+(?:^|\W)k[^\n]*!(?:$|\s)	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491701 -> 1311531)	absent=1.00 far=2.10 front=2.67 cover=2.10 dense=1.95 words=2.04 nohit=1.00 heads=1.00
+(?:^|\W)k[^\n]*!\b	new	landmark-walk/byte-class-bounded/emitted/none	worst 128.46 on nohit (1672 -> 214783)	absent=128.45 far=2.86 front=2.87 cover=2.86 dense=0.00 words=0.00 nohit=128.46 heads=1.01
+(?:^|\W)k[^\n]*!\b	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.63 on front-fill (491701 -> 1295108)	absent=1.33 far=2.63 front=2.63 cover=2.63 dense=0.00 words=0.00 nohit=1.00 heads=1.00
+(?:^|\W)[^#]*#[a-z]	new	unanchored/byte-class-bounded/emitted/none	worst 2.10 on far-mid (149248 -> 313169)	absent=1.05 far=2.10 front=1.03 cover=2.10 dense=1.75 words=1.86 nohit=1.00 heads=1.00
+(?:^|\W)[^#]*#[a-z]	newf1	unanchored/byte-class-bounded/emitted/none	worst 2.10 on far-mid (149248 -> 313169)	absent=1.05 far=2.10 front=1.03 cover=2.10 dense=1.75 words=1.86 nohit=1.00 heads=1.00
+(?:^|\W)[^#]*#[a-z](?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 2.43 on far-mid (149247 -> 362373)	absent=1.00 far=2.43 front=0.49 cover=2.43 dense=1.98 words=1.95 nohit=1.00 heads=1.00
+(?:^|\W)[^#]*#[a-z](?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 2.43 on far-mid (149247 -> 362373)	absent=1.00 far=2.43 front=0.49 cover=2.43 dense=1.98 words=1.95 nohit=1.00 heads=1.00
+(?:^|\W)[^#]*#[a-z]\b	new	unanchored/byte-class-bounded/emitted/none	worst 2.10 on far-mid (149249 -> 313172)	absent=1.06 far=2.10 front=1.04 cover=2.10 dense=1.77 words=1.87 nohit=1.00 heads=1.00
+(?:^|\W)[^#]*#[a-z]\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 2.10 on far-mid (149249 -> 313172)	absent=1.06 far=2.10 front=1.04 cover=2.10 dense=1.77 words=1.87 nohit=1.00 heads=1.00
+(?:^|foo)[^,;]*;	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-fill (149258 -> 509864)	absent=1.09 far=3.42 front=1.03 cover=3.42 dense=1.81 words=1.16 nohit=1.00 heads=1.00
+(?:^|foo)[^,;]*;	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-fill (149258 -> 509864)	absent=1.09 far=3.42 front=1.03 cover=3.42 dense=1.81 words=1.16 nohit=1.00 heads=1.00
+(?:^|foo)[^,;]*;(?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.09 on far-fill (149257 -> 460707)	absent=1.00 far=3.09 front=0.00 cover=3.09 dense=1.76 words=1.19 nohit=1.00 heads=1.00
+(?:^|foo)[^,;]*;(?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.09 on far-fill (149257 -> 460707)	absent=1.00 far=3.09 front=0.00 cover=3.09 dense=1.76 words=1.19 nohit=1.00 heads=1.00
+(?:^|foo)[^,;]*;\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 1.66 on dense (464322 -> 770095)	absent=1.07 far=0.83 front=1.02 cover=0.83 dense=1.66 words=0.89 nohit=1.00 heads=1.00
+(?:^|foo)[^,;]*;\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 1.66 on dense (464322 -> 770093)	absent=1.07 far=0.83 front=1.02 cover=0.83 dense=1.66 words=0.89 nohit=1.00 heads=1.00
+(?:^|foo)q[^;]*;	new	landmark-walk/none/emitted/none	worst 157.86 on nohit (1672 -> 263950)	absent=157.85 far=1.76 front=2.93 cover=1.76 dense=1.76 words=0.82 nohit=157.86 heads=1.01
+(?:^|foo)q[^;]*;	newf1	landmark-walk/none/emitted/none	worst 2.73 on front-fill (491751 -> 1344311)	absent=1.07 far=1.66 front=2.73 cover=1.66 dense=1.80 words=0.85 nohit=1.00 heads=1.00
+(?:^|foo)q[^;]*;(?:$|\s)	new	landmark-walk/none/emitted/none	worst 167.67 on nohit (1672 -> 280347)	absent=167.66 far=1.87 front=2.97 cover=1.87 dense=1.75 words=0.90 nohit=167.67 heads=1.01
+(?:^|foo)q[^;]*;(?:$|\s)	newf1	landmark-walk/none/emitted/none	worst 3.00 on absent-fill (344374 -> 1033134)	absent=3.00 far=1.77 front=2.63 cover=1.77 dense=1.77 words=0.92 nohit=1.00 heads=1.00
+(?:^|foo)q[^;]*;\b	new	landmark-walk/none/emitted/none	worst 138.26 on nohit (1672 -> 231175)	absent=138.25 far=2.89 front=2.90 cover=2.89 dense=1.63 words=0.57 nohit=138.26 heads=1.01
+(?:^|foo)q[^;]*;\b	newf1	landmark-walk/none/emitted/none	worst 2.57 on front-fill (491751 -> 1262383)	absent=1.06 far=2.56 front=2.57 cover=2.56 dense=1.67 words=0.53 nohit=1.00 heads=1.00
+(?:^|foo)[a-z]+[0-9]	new	landmark-walk/none/none/none	worst 4.22 on far-fill (147683 -> 623000)	absent=0.36 far=4.22 front=0.36 cover=4.22 dense=2.29 words=1.15 nohit=0.00 heads=0.00
+(?:^|foo)[a-z]+[0-9]	newf1	landmark-walk/none/none/none	worst 4.22 on cover-fill (147665 -> 622926)	absent=0.36 far=4.22 front=0.36 cover=4.22 dense=2.29 words=1.15 nohit=0.00 heads=0.00
+(?:^|foo)[a-z]+[0-9](?:$|\s)	new	landmark-walk/none/none/none	worst 4.50 on far-fill (131290 -> 590235)	absent=0.40 far=4.50 front=0.40 cover=4.50 dense=2.35 words=1.32 nohit=0.00 heads=0.00
+(?:^|foo)[a-z]+[0-9](?:$|\s)	newf1	landmark-walk/none/none/none	worst 4.50 on cover-mid (131274 -> 590164)	absent=0.40 far=4.50 front=0.40 cover=4.50 dense=2.35 words=1.32 nohit=0.00 heads=0.00
+(?:^|foo)[a-z]+[0-9]\b	new	landmark-walk/none/none/none	worst 3.66 on far-fill (147684 -> 541056)	absent=0.35 far=3.66 front=0.35 cover=3.66 dense=1.88 words=1.07 nohit=0.00 heads=0.00
+(?:^|foo)[a-z]+[0-9]\b	newf1	landmark-walk/none/none/none	worst 3.66 on cover-mid (147666 -> 540991)	absent=0.35 far=3.66 front=0.35 cover=3.66 dense=1.88 words=1.07 nohit=0.00 heads=0.00
+(?:^|foo).*=\d	new	unanchored/byte-class-bounded/emitted/none	worst 4.22 on far-fill (147699 -> 622985)	absent=2.21 far=4.22 front=2.21 cover=4.22 dense=3.58 words=3.56 nohit=0.00 heads=1.00
+(?:^|foo).*=\d	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.22 on far-fill (147699 -> 622985)	absent=2.21 far=4.22 front=2.21 cover=4.22 dense=3.58 words=3.56 nohit=0.00 heads=1.00
+(?:^|foo).*=\d(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 5.38 on far-fill (147698 -> 795104)	absent=1.12 far=5.38 front=0.86 cover=5.38 dense=4.16 words=4.24 nohit=0.00 heads=1.00
+(?:^|foo).*=\d(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 5.38 on far-fill (147698 -> 795104)	absent=1.12 far=5.38 front=0.86 cover=5.38 dense=4.16 words=4.24 nohit=0.00 heads=1.00
+(?:^|foo).*=\d\b	new	unanchored/byte-class-bounded/emitted/none	worst 4.61 on far-fill (147699 -> 680351)	absent=2.32 far=4.61 front=0.76 cover=4.61 dense=3.63 words=3.64 nohit=0.00 heads=1.00
+(?:^|foo).*=\d\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.61 on far-fill (147699 -> 680351)	absent=2.32 far=4.61 front=0.76 cover=4.61 dense=3.63 words=3.64 nohit=0.00 heads=1.00
+(?:^|foo)\w+@\w+	new	landmark-walk/none/dominated/none	worst 3.75 on cover-fill (149251 -> 559004)	absent=1.11 far=3.75 front=0.00 cover=3.75 dense=1.71 words=0.90 nohit=1.01 heads=1.01
+(?:^|foo)\w+@\w+	newf1	landmark-walk/none/dominated/none	worst 3.75 on far-fill (149269 -> 559070)	absent=1.11 far=3.75 front=0.00 cover=3.75 dense=1.71 words=0.90 nohit=1.01 heads=1.01
+(?:^|foo)\w+@\w+(?:$|\s)	new	landmark-walk/none/dominated/none	worst 3.47 on far-fill (132876 -> 460729)	absent=1.33 far=3.47 front=0.01 cover=3.47 dense=1.82 words=0.95 nohit=1.00 heads=1.00
+(?:^|foo)\w+@\w+(?:$|\s)	newf1	landmark-walk/none/dominated/none	worst 3.47 on far-fill (132876 -> 460729)	absent=1.33 far=3.47 front=0.01 cover=3.47 dense=1.82 words=0.95 nohit=1.00 heads=1.00
+(?:^|foo)\w+@\w+\b	new	landmark-walk/none/dominated/none	worst 2.76 on cover-fill (149252 -> 411491)	absent=1.08 far=2.76 front=0.00 cover=2.76 dense=1.49 words=0.72 nohit=1.00 heads=1.00
+(?:^|foo)\w+@\w+\b	newf1	landmark-walk/none/dominated/none	worst 2.76 on far-fill (149270 -> 411540)	absent=1.08 far=2.76 front=0.00 cover=2.76 dense=1.49 words=0.72 nohit=1.00 heads=1.00
+(?:^|foo)[a-z ]*zq	new	unanchored/byte-class-bounded/emitted/none	worst 3.54 on words (148622 -> 526299)	absent=2.21 far=3.53 front=2.21 cover=3.53 dense=3.53 words=3.54 nohit=1.01 heads=1.01
+(?:^|foo)[a-z ]*zq	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.54 on words (148622 -> 526299)	absent=2.21 far=3.53 front=2.21 cover=3.53 dense=3.53 words=3.54 nohit=1.01 heads=1.01
+(?:^|foo)[a-z ]*zq(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 4.82 on cover-fill (132879 -> 640955)	absent=1.01 far=4.82 front=0.65 cover=4.82 dense=4.55 words=4.70 nohit=1.01 heads=1.01
+(?:^|foo)[a-z ]*zq(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.82 on cover-fill (132879 -> 640955)	absent=1.01 far=4.82 front=0.65 cover=4.82 dense=4.55 words=4.70 nohit=1.01 heads=1.01
+(?:^|foo)[a-z ]*zq\b	new	unanchored/byte-class-bounded/emitted/none	worst 3.74 on cover-fill (149272 -> 558978)	absent=1.08 far=3.74 front=0.54 cover=3.74 dense=3.37 words=3.38 nohit=1.01 heads=1.01
+(?:^|foo)[a-z ]*zq\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.74 on cover-fill (149272 -> 558978)	absent=1.08 far=3.74 front=0.54 cover=3.74 dense=3.37 words=3.38 nohit=1.01 heads=1.01
+(?:^|foo)"[^"]*"	new	unanchored/handoff/emitted/3	worst 2.18 on nohit (308817 -> 671853)	absent=1.10 far=1.11 front=0.67 cover=0.98 dense=2.05 words=1.99 nohit=2.18 heads=1.00
+(?:^|foo)"[^"]*"	newf1	unanchored/handoff/emitted/3	worst 2.18 on nohit (308817 -> 671853)	absent=1.10 far=1.11 front=0.67 cover=0.98 dense=2.05 words=1.99 nohit=2.18 heads=1.00
+(?:^|foo)"[^"]*"(?:$|\s)	new	unanchored/handoff/emitted/3	worst 2.24 on dense-sp (413822 -> 927898)	absent=1.00 far=1.14 front=0.67 cover=0.98 dense=2.24 words=2.18 nohit=0.55 heads=1.00
+(?:^|foo)"[^"]*"(?:$|\s)	newf1	unanchored/handoff/emitted/3	worst 2.24 on dense-sp (413822 -> 927898)	absent=1.00 far=1.14 front=0.67 cover=0.98 dense=2.24 words=2.18 nohit=0.55 heads=1.00
+(?:^|foo)"[^"]*"\b	new	unanchored/handoff/emitted/3	worst 2.13 on nohit (311547 -> 663662)	absent=1.10 far=0.97 front=0.60 cover=0.98 dense=2.03 words=0.65 nohit=2.13 heads=1.00
+(?:^|foo)"[^"]*"\b	newf1	unanchored/handoff/emitted/3	worst 2.13 on nohit (311547 -> 663662)	absent=1.10 far=0.97 front=0.60 cover=0.98 dense=2.03 words=0.65 nohit=2.13 heads=1.00
+(?:^|foo)k[^\n]*!	new	landmark-walk/none/emitted/none	worst 157.86 on nohit (1672 -> 263950)	absent=157.85 far=1.76 front=2.93 cover=1.76 dense=1.75 words=1.76 nohit=157.86 heads=1.01
+(?:^|foo)k[^\n]*!	newf1	landmark-walk/none/emitted/none	worst 2.73 on front-fill (491751 -> 1344311)	absent=1.66 far=1.66 front=2.73 cover=1.66 dense=1.64 words=1.65 nohit=1.00 heads=1.00
+(?:^|foo)k[^\n]*!(?:$|\s)	new	landmark-walk/none/emitted/none	worst 167.67 on nohit (1672 -> 280345)	absent=167.66 far=1.87 front=2.97 cover=1.87 dense=1.78 words=1.83 nohit=167.67 heads=1.01
+(?:^|foo)k[^\n]*!(?:$|\s)	newf1	landmark-walk/none/emitted/none	worst 2.63 on front-fill (491751 -> 1295175)	absent=2.63 far=1.77 front=2.63 cover=1.77 dense=1.67 words=1.73 nohit=1.00 heads=1.00
+(?:^|foo)k[^\n]*!\b	new	landmark-walk/none/emitted/none	worst 138.26 on nohit (1672 -> 231175)	absent=138.25 far=2.89 front=2.90 cover=2.89 dense=1.47 words=0.01 nohit=138.26 heads=1.01
+(?:^|foo)k[^\n]*!\b	newf1	landmark-walk/none/emitted/none	worst 2.57 on front-fill (491751 -> 1262383)	absent=1.44 far=2.56 front=2.57 cover=2.56 dense=1.37 words=0.00 nohit=1.00 heads=1.00
+(?:^|foo)[^#]*#[a-z]	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-mid (149267 -> 509883)	absent=3.00 far=3.42 front=3.00 cover=3.42 dense=1.83 words=1.18 nohit=1.00 heads=1.00
+(?:^|foo)[^#]*#[a-z]	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-mid (149267 -> 509884)	absent=3.00 far=3.42 front=3.00 cover=3.42 dense=1.83 words=1.18 nohit=1.00 heads=1.00
+(?:^|foo)[^#]*#[a-z](?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.09 on far-mid (149266 -> 460729)	absent=3.00 far=3.09 front=3.00 cover=3.09 dense=1.78 words=1.21 nohit=1.00 heads=1.00
+(?:^|foo)[^#]*#[a-z](?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.09 on far-mid (149266 -> 460729)	absent=3.00 far=3.09 front=3.00 cover=3.09 dense=1.78 words=1.21 nohit=1.00 heads=1.00
+(?:^|foo)[^#]*#[a-z]\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.05 on absent0-fill (344201 -> 1049320)	absent=3.05 far=3.05 front=3.05 cover=3.05 dense=1.56 words=1.11 nohit=1.00 heads=1.00
+(?:^|foo)[^#]*#[a-z]\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.05 on absent0-fill (344201 -> 1049320)	absent=3.05 far=3.05 front=3.05 cover=3.05 dense=1.56 words=1.11 nohit=1.00 heads=1.00
+(?:^|[ab])[^,;]*;	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.48 on far-fill (165628 -> 411479)	absent=1.05 far=2.48 front=1.03 cover=2.48 dense=1.56 words=0.95 nohit=1.01 heads=1.01
+(?:^|[ab])[^,;]*;	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.48 on far-dot (165628 -> 411480)	absent=1.05 far=2.48 front=1.03 cover=2.48 dense=1.56 words=0.95 nohit=1.01 heads=1.01
+(?:^|[ab])[^,;]*;(?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-fill (149239 -> 509823)	absent=1.01 far=3.42 front=0.00 cover=3.42 dense=1.81 words=1.19 nohit=1.01 heads=1.01
+(?:^|[ab])[^,;]*;(?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-fill (149239 -> 509823)	absent=1.01 far=3.42 front=0.00 cover=3.42 dense=1.81 words=1.19 nohit=1.01 heads=1.01
+(?:^|[ab])[^,;]*;\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 1.47 on dense (655630 -> 966808)	absent=1.04 far=0.71 front=1.02 cover=0.71 dense=1.47 words=0.69 nohit=1.01 heads=1.01
+(?:^|[ab])[^,;]*;\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 1.47 on dense (655630 -> 966808)	absent=1.04 far=0.71 front=1.02 cover=0.71 dense=1.47 words=0.69 nohit=1.01 heads=1.01
+(?:^|[ab])q[^;]*;	new	landmark-walk/byte-class-bounded/emitted/none	worst 138.26 on nohit (1672 -> 231171)	absent=138.25 far=1.54 front=2.90 cover=1.54 dense=1.58 words=0.69 nohit=138.26 heads=1.01
+(?:^|[ab])q[^;]*;	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491692 -> 1311496)	absent=1.05 far=1.44 front=2.67 cover=1.44 dense=1.62 words=0.72 nohit=1.00 heads=1.00
+(?:^|[ab])q[^;]*;(?:$|\s)	new	landmark-walk/byte-class-bounded/emitted/none	worst 187.27 on nohit (1672 -> 313108)	absent=187.26 far=2.09 front=2.97 cover=2.09 dense=1.74 words=0.85 nohit=187.27 heads=1.01
+(?:^|[ab])q[^;]*;(?:$|\s)	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.91 on absent-fill (344324 -> 1000336)	absent=2.91 far=2.10 front=2.67 cover=2.10 dense=1.80 words=0.89 nohit=1.00 heads=1.00
+(?:^|[ab])q[^;]*;\b	new	landmark-walk/byte-class-bounded/emitted/none	worst 128.46 on nohit (1672 -> 214783)	absent=128.45 far=2.86 front=2.87 cover=2.86 dense=1.51 words=0.52 nohit=128.46 heads=1.01
+(?:^|[ab])q[^;]*;\b	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.63 on front-fill (491692 -> 1295108)	absent=1.04 far=2.63 front=2.63 cover=2.63 dense=1.55 words=0.48 nohit=1.00 heads=1.00
+(?:^|[ab])[a-z]+[0-9]	new	landmark-walk/none/none/none	worst 4.12 on far-fill (131264 -> 540988)	absent=0.40 far=4.12 front=0.40 cover=4.12 dense=2.24 words=1.09 nohit=0.00 heads=0.00
+(?:^|[ab])[a-z]+[0-9]	newf1	landmark-walk/none/none/none	worst 4.12 on far-fill (131264 -> 540988)	absent=0.40 far=4.12 front=0.40 cover=4.12 dense=2.24 words=1.09 nohit=0.00 heads=0.00
+(?:^|[ab])[a-z]+[0-9](?:$|\s)	new	landmark-walk/none/none/none	worst 4.75 on far-fill (131271 -> 622943)	absent=0.40 far=4.75 front=0.40 cover=4.75 dense=2.35 words=1.25 nohit=0.00 heads=0.00
+(?:^|[ab])[a-z]+[0-9](?:$|\s)	newf1	landmark-walk/none/none/none	worst 4.75 on far-fill (131271 -> 622943)	absent=0.40 far=4.75 front=0.40 cover=4.75 dense=2.35 words=1.25 nohit=0.00 heads=0.00
+(?:^|[ab])[a-z]+[0-9]\b	new	landmark-walk/none/none/none	worst 4.00 on far-fill (131272 -> 524596)	absent=0.40 far=4.00 front=0.40 cover=4.00 dense=1.78 words=1.03 nohit=0.00 heads=0.00
+(?:^|[ab])[a-z]+[0-9]\b	newf1	landmark-walk/none/none/none	worst 4.00 on cover-mid (131256 -> 524533)	absent=0.40 far=4.00 front=0.40 cover=4.00 dense=1.78 words=1.03 nohit=0.00 heads=0.00
+(?:^|[ab]).*=\d	new	unanchored/byte-class-bounded/emitted/none	worst 3.80 on far-fill (164070 -> 622947)	absent=1.99 far=3.80 front=1.99 cover=3.80 dense=3.23 words=3.21 nohit=0.00 heads=1.00
+(?:^|[ab]).*=\d	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.80 on far-fill (164070 -> 622948)	absent=1.99 far=3.80 front=1.99 cover=3.80 dense=3.23 words=3.21 nohit=0.00 heads=1.00
+(?:^|[ab]).*=\d(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 5.38 on cover-fill (147662 -> 794969)	absent=1.00 far=5.38 front=0.18 cover=5.38 dense=4.10 words=4.23 nohit=0.00 heads=1.00
+(?:^|[ab]).*=\d(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 5.38 on far-fill (147680 -> 795064)	absent=1.00 far=5.38 front=0.18 cover=5.38 dense=4.10 words=4.23 nohit=0.00 heads=1.00
+(?:^|[ab]).*=\d\b	new	unanchored/byte-class-bounded/emitted/none	worst 4.15 on far-fill (164071 -> 680313)	absent=2.09 far=4.15 front=0.16 cover=4.15 dense=3.20 words=3.26 nohit=0.00 heads=1.00
+(?:^|[ab]).*=\d\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.15 on far-fill (164071 -> 680314)	absent=2.09 far=4.15 front=0.16 cover=4.15 dense=3.20 words=3.26 nohit=0.00 heads=1.00
+(?:^|[ab])\w+@\w+	new	landmark-walk/none/dominated/none	worst 3.34 on far-fill (132849 -> 444277)	absent=1.08 far=3.34 front=0.01 cover=3.34 dense=1.99 words=0.87 nohit=1.01 heads=1.01
+(?:^|[ab])\w+@\w+	newf1	landmark-walk/none/dominated/none	worst 3.34 on far-fill (132849 -> 444277)	absent=1.08 far=3.34 front=0.01 cover=3.34 dense=1.99 words=0.87 nohit=1.01 heads=1.01
+(?:^|[ab])\w+@\w+(?:$|\s)	new	landmark-walk/none/dominated/none	worst 3.84 on far-fill (132859 -> 509846)	absent=1.73 far=3.84 front=0.01 cover=3.84 dense=1.92 words=0.97 nohit=1.01 heads=1.01
+(?:^|[ab])\w+@\w+(?:$|\s)	newf1	landmark-walk/none/dominated/none	worst 3.84 on far-fill (132859 -> 509846)	absent=1.73 far=3.84 front=0.01 cover=3.84 dense=1.92 words=0.97 nohit=1.01 heads=1.01
+(?:^|[ab])\w+@\w+\b	new	landmark-walk/none/dominated/none	worst 2.97 on far-fill (132860 -> 395102)	absent=1.09 far=2.97 front=0.01 cover=2.97 dense=1.72 words=0.73 nohit=1.01 heads=1.01
+(?:^|[ab])\w+@\w+\b	newf1	landmark-walk/none/dominated/none	worst 2.97 on far-fill (132860 -> 395102)	absent=1.09 far=2.97 front=0.01 cover=2.97 dense=1.72 words=0.73 nohit=1.01 heads=1.01
+(?:^|[ab])[a-z ]*zq	new	unanchored/byte-class-bounded/emitted/none	worst 3.98 on words (132377 -> 526521)	absent=2.48 far=3.96 front=2.48 cover=3.96 dense=3.96 words=3.98 nohit=1.01 heads=1.01
+(?:^|[ab])[a-z ]*zq	newf1	unanchored/byte-class-bounded/emitted/none	worst 3.98 on words (132377 -> 526521)	absent=2.48 far=3.96 front=2.48 cover=3.96 dense=3.96 words=3.98 nohit=1.01 heads=1.01
+(?:^|[ab])[a-z ]*zq(?:$|\s)	new	unanchored/byte-class-bounded/emitted/none	worst 4.82 on cover-fill (132862 -> 640934)	absent=1.01 far=4.82 front=0.67 cover=4.82 dense=4.54 words=4.71 nohit=1.01 heads=1.01
+(?:^|[ab])[a-z ]*zq(?:$|\s)	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.82 on cover-fill (132862 -> 640934)	absent=1.01 far=4.82 front=0.67 cover=4.82 dense=4.54 words=4.71 nohit=1.01 heads=1.01
+(?:^|[ab])[a-z ]*zq\b	new	unanchored/byte-class-bounded/emitted/none	worst 4.21 on cover-fill (132859 -> 558940)	absent=1.08 far=4.21 front=0.61 cover=4.21 dense=4.05 words=4.15 nohit=1.01 heads=1.01
+(?:^|[ab])[a-z ]*zq\b	newf1	unanchored/byte-class-bounded/emitted/none	worst 4.21 on cover-fill (132859 -> 558940)	absent=1.08 far=4.21 front=0.61 cover=4.21 dense=4.05 words=4.15 nohit=1.01 heads=1.01
+(?:^|[ab])"[^"]*"	new	unanchored/handoff/emitted/1	worst 1.90 on nohit (393427 -> 745679)	absent=1.81 far=1.81 front=1.81 cover=1.81 dense=1.87 words=1.81 nohit=1.90 heads=1.00
+(?:^|[ab])"[^"]*"	newf1	unanchored/handoff/emitted/1	worst 1.90 on nohit (393427 -> 745679)	absent=1.81 far=1.81 front=1.81 cover=1.81 dense=1.87 words=1.81 nohit=1.90 heads=1.00
+(?:^|[ab])"[^"]*"(?:$|\s)	new	unanchored/handoff/emitted/1	worst 2.13 on dense-sp (508147 -> 1084173)	absent=1.00 far=1.12 front=0.67 cover=0.99 dense=2.13 words=2.07 nohit=0.50 heads=1.00
+(?:^|[ab])"[^"]*"(?:$|\s)	newf1	unanchored/handoff/emitted/1	worst 2.13 on dense-sp (508147 -> 1084173)	absent=1.00 far=1.12 front=0.67 cover=0.99 dense=2.13 words=2.07 nohit=0.50 heads=1.00
+(?:^|[ab])"[^"]*"\b	new	unanchored/handoff/emitted/1	worst 2.25 on words (299898 -> 673801)	absent=1.83 far=1.83 front=1.83 cover=1.83 dense=1.88 words=2.25 nohit=1.90 heads=1.00
+(?:^|[ab])"[^"]*"\b	newf1	unanchored/handoff/emitted/1	worst 2.25 on words (299898 -> 673801)	absent=1.83 far=1.83 front=1.83 cover=1.83 dense=1.88 words=2.25 nohit=1.90 heads=1.00
+(?:^|[ab])k[^\n]*!	new	landmark-walk/byte-class-bounded/emitted/none	worst 138.26 on nohit (1672 -> 231171)	absent=138.25 far=1.54 front=2.90 cover=1.54 dense=1.52 words=1.54 nohit=138.26 heads=1.01
+(?:^|[ab])k[^\n]*!	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491692 -> 1311496)	absent=1.44 far=1.44 front=2.67 cover=1.44 dense=1.41 words=1.43 nohit=1.00 heads=1.00
+(?:^|[ab])k[^\n]*!(?:$|\s)	new	landmark-walk/byte-class-bounded/emitted/none	worst 187.27 on nohit (1672 -> 313110)	absent=187.26 far=2.09 front=2.97 cover=2.09 dense=1.95 words=2.04 nohit=187.27 heads=1.01
+(?:^|[ab])k[^\n]*!(?:$|\s)	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.67 on front-fill (491692 -> 1311528)	absent=2.67 far=2.10 front=2.67 cover=2.10 dense=1.95 words=2.04 nohit=1.00 heads=1.00
+(?:^|[ab])k[^\n]*!\b	new	landmark-walk/byte-class-bounded/emitted/none	worst 128.46 on nohit (1672 -> 214783)	absent=128.45 far=2.86 front=2.87 cover=2.86 dense=1.38 words=0.01 nohit=128.46 heads=1.01
+(?:^|[ab])k[^\n]*!\b	newf1	landmark-walk/byte-class-bounded/emitted/none	worst 2.63 on front-fill (491692 -> 1295108)	absent=1.33 far=2.63 front=2.63 cover=2.63 dense=1.28 words=0.01 nohit=1.00 heads=1.00
+(?:^|[ab])[^#]*#[a-z]	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.79 on absent0-fill (393354 -> 1098471)	absent=2.79 far=2.79 front=2.79 cover=2.79 dense=1.55 words=0.96 nohit=1.01 heads=1.01
+(?:^|[ab])[^#]*#[a-z]	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.79 on absent0-fill (393354 -> 1098471)	absent=2.79 far=2.79 front=2.79 cover=2.79 dense=1.55 words=0.96 nohit=1.01 heads=1.01
+(?:^|[ab])[^#]*#[a-z](?:$|\s)	new	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-mid (149248 -> 509836)	absent=2.91 far=3.42 front=2.91 cover=3.42 dense=1.82 words=1.21 nohit=1.00 heads=1.00
+(?:^|[ab])[^#]*#[a-z](?:$|\s)	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 3.42 on far-mid (149248 -> 509836)	absent=2.91 far=3.42 front=2.91 cover=3.42 dense=1.82 words=1.21 nohit=1.00 heads=1.00
+(?:^|[ab])[^#]*#[a-z]\b	new	landmark-walk/byte-class-bounded/dominated/none	worst 2.71 on absent0-fill (393355 -> 1065699)	absent=2.71 far=2.71 front=2.71 cover=2.71 dense=1.34 words=0.92 nohit=1.01 heads=1.01
+(?:^|[ab])[^#]*#[a-z]\b	newf1	landmark-walk/byte-class-bounded/dominated/none	worst 2.71 on absent0-fill (393355 -> 1065698)	absent=2.71 far=2.71 front=2.71 cover=2.71 dense=1.34 words=0.92 nohit=1.01 heads=1.01

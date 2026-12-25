@@ -1,0 +1,22 @@
+# the two forms K249 leaves open, reached by a `^` branch
+byte  (?:^|,)[a-z]+@[a-z]+$  | x + a x16384 + 
+    new        1.00  344207 -> 344207, 21.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+    newf1      1.00  344207 -> 344207, 21.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|,)[a-z]+@[a-z]+$  |  + b@a, x16384 + 
+    new        1.00  177 -> 177, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+    newf1      1.00  177 -> 177, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|\s)[a-z]*\z  |  + a x16384 + 
+    new        1.00  131257 -> 131257, 8.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+    newf1      1.00  131257 -> 131257, 8.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+byte  (?:^|x)(?:cat|bat)s  |  + cat x16384 + 
+    new        0.98  340970 -> 335523, 20.5 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+    newf1      0.98  340970 -> 335523, 20.5 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+byte  (?:^|\b)foo  |  + foo  x16384 + 
+    new        0.68  581883 -> 393498, 24.0 a byte, 4096 matches  dfa/cover/none/dominated/none
+    newf1      0.68  581883 -> 393498, 24.0 a byte, 4096 matches  dfa/cover/none/dominated/none
+byte  (?:^|\b)(?:cat|bat)(?:s|\b)  |  + caty  x16384 + 
+    new        0.90  540740 -> 488354, 29.8 a byte, 0 matches  dfa/unanchored/run-pinned-bounded/dominated/none
+    newf1      0.92  540740 -> 498291, 30.4 a byte, 0 matches  dfa/unanchored/run-pinned-bounded/emitted/0
+utf8  (?:^|,)[a-z]+@[a-z]+$  | x + a x16384 + 
+    new        1.00  344218 -> 344218, 21.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+    newf1      1.00  344218 -> 344218, 21.0 a byte, 0 matches  dfa/compound/compound/compound/compound

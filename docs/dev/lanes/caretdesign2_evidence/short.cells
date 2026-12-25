@@ -1,0 +1,23 @@
+# single short texts, and the shares the owner page quotes
+byte	(?:^|,)[^,\n]*		ab,cd		5
+byte	(?:^|\s)foo(?:\s|$)		 foo 		5
+byte	(?:^|\s)foo(?:\s|$)		see the x 		10
+byte	(?:^|,)[^,;]*;		ab;		3
+byte	(?:^|\n)\s*(?:\n|$)		\n		16384
+byte	(?:^|b)[a-c]+\d		b		16384
+byte	(?:^|b)[a-c]+\d		a		16384
+byte	(?:^|\s)foo(?:\s|$)		 foox		65536
+byte	(?:^|\s).*(?:;|$)		; ;w		16384
+byte	(?:^|\W).*=\d		=a	=7	16384
+byte	(?:^|,)"[^"\n]*"		"abcdefgh ijklmnop qrstuvwx abcdefgh ijklmnop qrstuvwx abcdefgh ijklmnop qrstuvwx",		65536
+utf8	(?:^|,)[^,\n]*		ab,cd		5
+utf8	(?:^|\s)foo(?:\s|$)		 foo 		5
+utf8	(?:^|\s)foo(?:\s|$)		see the x 		10
+utf8	(?:^|,)[^,;]*;		ab;		3
+utf8	(?:^|\n)\s*(?:\n|$)		\n		16384
+utf8	(?:^|b)[a-c]+\d		b		16384
+utf8	(?:^|b)[a-c]+\d		a		16384
+utf8	(?:^|\s)foo(?:\s|$)		 foox		65536
+utf8	(?:^|\s).*(?:;|$)		; ;w		16384
+utf8	(?:^|\W).*=\d		=a	=7	16384
+utf8	(?:^|,)"[^"\n]*"		"abcdefgh ijklmnop qrstuvwx abcdefgh ijklmnop qrstuvwx abcdefgh ijklmnop qrstuvwx",		65536

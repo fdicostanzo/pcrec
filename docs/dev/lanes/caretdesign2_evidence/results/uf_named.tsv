@@ -1,0 +1,42 @@
+# kind, encoding, ratio, pattern: U-F's patterns over noise, the list the owner is shown
+ordinary	byte	1.07	(?i:cat)[a-z]*7
+worst	byte	1.04	(*UCP)\b\p{Greek}+\b
+worst	byte	1.04	(?:(?<=xa)b|(?<=b)[bc]){1,2}d
+worst	byte	1.04	(?<=ab)a*
+worst	byte	1.04	(?<=ab)c?d
+worst	byte	1.04	\b(?=a)\w+\b
+worst	byte	1.05	(?<!ab)c+
+worst	byte	1.05	(?<!b)XYZ(?:bXYZ)*c
+worst	byte	1.05	(?<!x{300})c+
+worst	byte	1.05	\bXYZ(?:bXYZ)*c
+worst	byte	1.05	qz\w*x(?=yz)
+worst	byte	1.06	(?x)a +b
+worst	byte	1.06	a\dbcdefg\d+
+worst	byte	1.06	frank|fred
+worst	byte	1.08	\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:[.,]\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?
+worst	byte	1.16	\bat (?:[A-Za-z_$][A-Za-z0-9_$]*\.){2,}[A-Za-z_$][A-Za-z0-9_$]*\((?:[A-Za-z0-9_$]+\.java:[0-9]+|Native Method|Unknown Source)\)
+worst	utf8	1.04	(?<=ab)c+
+worst	utf8	1.04	(?<=ab)c?d
+worst	utf8	1.04	(?<=ab)d|xd
+worst	utf8	1.04	(?<=xy)abc+
+worst	utf8	1.04	b?(?<=ab)c
+worst	utf8	1.05	(?:\b(?<!a)a|a[xy]a|\ba)z
+worst	utf8	1.05	(?<![a-z])abc(?:dabc)*e
+worst	utf8	1.05	(?<!ab)c+
+worst	utf8	1.05	(?<!b)XYZ(?:bXYZ)*c
+worst	utf8	1.05	(?<!x)hello(?:xhello)*world
+worst	utf8	1.05	(?<!x{300})c+
+worst	utf8	1.05	\bXYZ(?:bXYZ)*c
+worst	utf8	1.05	\b[a-z_][a-z0-9_]{0,31}="(?:[^"\\]|\\.)*"
+worst	utf8	1.05	\b[a-z_][a-z0-9_]{0,31}=\"(?:[^\"\\]|\\.)*\"
+worst	utf8	1.05	\bat (?:[A-Za-z_$][A-Za-z0-9_$]*\.){2,}[A-Za-z_$][A-Za-z0-9_$]*\((?:[A-Za-z0-9_$]+\.java:[0-9]+|Native Method|Unknown Source)\)
+worst	utf8	1.06	(?<=xy)xy/users\d+
+worst	utf8	1.06	a\dbcdefg\d+
+worst	utf8	1.06	ab(?<=b)[bc]d\w*e
+worst	utf8	1.06	ab[0-9a-f]cdefgh[xy]+
+worst	utf8	1.06	frank|fred
+worst	utf8	1.06	xy/users\d+
+worst	utf8	1.06	xy[a-z]users\d+
+worst	utf8	1.11	(?i:id-)(?:[a-z]+&(?i:b).*)
+worst	utf8	1.11	[a[.b]c]d.]
+worst	utf8	1.11	frank|zred|brad

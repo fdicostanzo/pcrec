@@ -1,0 +1,180 @@
+run	(?:^|,)foobar	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.54 on lines-fill (377441 -> 580720)	none=1.54 one=1.12
+run	(?:^|,)foobar(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.81 on front-fill (344422 -> 623506)	none=1.81
+run	(?:^|,)foobar\b	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.54 on lines-fill (377441 -> 580928)	none=1.54 one=1.11
+run	(?:^|,)foobar(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00
+run	(?:^|,)foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@5	worst 1.00 on absent-fill (190 -> 190)	none=1.00
+run	(?:^|,)(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.93 on partall-last (516177 -> 993930)	none=1.01 one=1.09 short=1.93
+run	(?:^|,)(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.14 on part-last-fill (1815 -> 2068)	none=1.12 one=1.14
+run	(?:^|,)(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.92 on partall-last (524367 -> 1007576)	none=1.01 one=1.09 short=1.92
+run	(?:^|,)(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00 one=0.33
+run	(?:^|,)(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@3/feffffff	worst 1.00 on absent-fill (193 -> 193)	none=1.00 one=1.00
+run	(?:^|,)[a-z]==	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.87 on partall-last (734366 -> 1370263)	none=1.66 one=1.09 short=1.87
+run	(?:^|,)[a-z]==(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.90 on front-fill (327950 -> 623437)	none=1.90 one=1.25
+run	(?:^|,)[a-z]==\b	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.65 on front-fill (377120 -> 623422)	none=1.65
+run	(?:^|,)[a-z]==(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 1.00 on absent-fill (1675 -> 1679)	none=1.00 one=0.35
+run	(?:^|,)[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on absent-fill (210 -> 210)	none=1.00 one=1.00
+run	(?:^|,)\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1871 -> 2043)	none=1.01 one=1.09
+run	(?:^|,)\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1673 -> 1682)	none=1.01
+run	(?:^|,)\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1873 -> 2040)	none=1.01 one=1.09
+run	(?:^|,)\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00
+run	(?:^|,)\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (219 -> 219)	none=1.00
+set	(?:^|,)[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.60 on dense (434379 -> 693506)	none=1.60 one=1.03 short=1.58
+set	(?:^|,)[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.82 on dense (393424 -> 715342)	none=1.82 one=1.40
+set	(?:^|,)[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.59 on partall-last (946480 -> 1506817)	none=1.56 one=1.03 short=1.59
+set	(?:^|,)[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00 one=0.35
+set	(?:^|,)[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (184 -> 184)	none=1.00 one=1.00
+byte	(?:^|,)[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.86 on partall-last (551668 -> 1026689)	none=1.00 one=1.09 short=1.86
+byte	(?:^|,)[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.21 on partall-last (464373 -> 562615)	none=1.21 one=1.13
+byte	(?:^|,)[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on part-first-fill (1675 -> 1682)	none=1.00
+byte	(?:^|,)[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.00 on front-fill (1675 -> 1682)	none=1.00 one=0.33
+byte	(?:^|,)[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (198 -> 198)	none=1.00 one=1.00
+run	(?:^|\s)foobar	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.57 on lines-fill (379511 -> 594392)	none=1.57 one=1.12
+run	(?:^|\s)foobar(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.72 on lines-fill (346470 -> 595625)	none=1.72 one=1.16
+run	(?:^|\s)foobar\b	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.56 on lines-fill (379511 -> 593565)	none=1.56 one=1.11
+run	(?:^|\s)foobar(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00
+run	(?:^|\s)foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@5	worst 1.00 on absent-fill (190 -> 190)	none=1.00
+run	(?:^|\s)(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.93 on partall-last (516177 -> 993930)	none=1.01 one=1.09 short=1.93
+run	(?:^|\s)(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.13 on part-last-fill (1815 -> 2060)	none=1.12 one=1.13
+run	(?:^|\s)(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.92 on partall-last (524367 -> 1007576)	none=1.01 one=1.09 short=1.92
+run	(?:^|\s)(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00 one=0.33
+run	(?:^|\s)(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@3/feffffff	worst 1.00 on absent-fill (193 -> 193)	none=1.00 one=1.00
+run	(?:^|\s)[a-z]==	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.87 on partall-last (734366 -> 1370262)	none=1.69 one=1.09 short=1.87
+run	(?:^|\s)[a-z]==(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.86 on lines-fill (332633 -> 617477)	none=1.86 one=1.26
+run	(?:^|\s)[a-z]==\b	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.65 on front-fill (377121 -> 623422)	none=1.65
+run	(?:^|\s)[a-z]==(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 1.00 on absent-fill (1675 -> 1679)	none=1.00 one=0.35
+run	(?:^|\s)[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on absent-fill (210 -> 210)	none=1.00 one=1.00
+run	(?:^|\s)\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1871 -> 2043)	none=1.01 one=1.09
+run	(?:^|\s)\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.12 on front-fill (1877 -> 2100)	none=1.01 one=1.12
+run	(?:^|\s)\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1873 -> 2040)	none=1.01 one=1.09
+run	(?:^|\s)\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00
+run	(?:^|\s)\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (219 -> 219)	none=1.00
+set	(?:^|\s)[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.60 on dense (434379 -> 693506)	none=1.60 one=1.03 short=1.58
+set	(?:^|\s)[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.82 on dense (393424 -> 715342)	none=1.82 one=1.40
+set	(?:^|\s)[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.59 on partall-last (946480 -> 1506817)	none=1.56 one=1.03 short=1.59
+set	(?:^|\s)[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00 one=0.35
+set	(?:^|\s)[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (184 -> 184)	none=1.00 one=1.00
+byte	(?:^|\s)[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.86 on partall-last (551668 -> 1026689)	none=1.00 one=1.09 short=1.86
+byte	(?:^|\s)[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.21 on partall-last (464373 -> 559885)	none=1.21 one=1.12
+byte	(?:^|\s)[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on part-first-fill (1675 -> 1682)	none=1.00
+byte	(?:^|\s)[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.00 on front-fill (1675 -> 1682)	none=1.00 one=0.33
+byte	(?:^|\s)[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (198 -> 198)	none=1.00 one=1.00
+run	(?:^|x)foobar	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.54 on lines-fill (377441 -> 580720)	none=1.54 one=1.12
+run	(?:^|x)foobar(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.81 on front-fill (344422 -> 623505)	none=1.81
+run	(?:^|x)foobar\b	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.65 on front-fill (377213 -> 623477)	none=1.65
+run	(?:^|x)foobar(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00
+run	(?:^|x)foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@5	worst 1.00 on absent-fill (190 -> 190)	none=1.00
+run	(?:^|x)(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.93 on partall-last (516177 -> 993930)	none=1.01 one=1.09 short=1.93
+run	(?:^|x)(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.14 on part-last-fill (1815 -> 2068)	none=1.12 one=1.14
+run	(?:^|x)(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.92 on partall-last (524367 -> 1007576)	none=1.01 one=1.09 short=1.92
+run	(?:^|x)(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00 one=0.33
+run	(?:^|x)(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@3/feffffff	worst 1.00 on absent-fill (193 -> 193)	none=1.00 one=1.00
+run	(?:^|x)[a-z]==	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.70 on front-fill (377189 -> 639986)	none=1.10 one=1.70 short=1.63
+run	(?:^|x)[a-z]==(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.86 on front-fill (344339 -> 639778)	none=1.86 one=1.25
+run	(?:^|x)[a-z]==\b	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.63 on front-fill (393577 -> 639987)	none=1.57 one=1.63
+run	(?:^|x)[a-z]==(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00 one=0.33
+run	(?:^|x)[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on absent-fill (211 -> 211)	none=1.00 one=1.00
+run	(?:^|x)\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1871 -> 2043)	none=1.01 one=1.09
+run	(?:^|x)\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1673 -> 1682)	none=1.01
+run	(?:^|x)\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1673 -> 1682)	none=1.01
+run	(?:^|x)\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00
+run	(?:^|x)\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (219 -> 219)	none=1.00
+set	(?:^|x)[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.36 on partall-semi (397661 -> 937958)	none=1.46 one=2.36 short=1.85
+set	(?:^|x)[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.71 on partall-semi (360628 -> 978599)	none=2.71 one=1.33
+set	(?:^|x)[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.32 on partall-semi (414045 -> 962529)	none=1.43 one=2.32 short=1.59
+set	(?:^|x)[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.30 on partall-semi (413955 -> 536977)	none=1.00 one=1.30
+set	(?:^|x)[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (184 -> 184)	none=1.00 one=1.00
+byte	(?:^|x)[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.84 on partall-last (557127 -> 1026682)	none=1.00 one=1.08 short=1.84
+byte	(?:^|x)[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.20 on partall-last (467103 -> 562604)	none=1.20 one=1.13
+byte	(?:^|x)[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.07 on front-fill (1865 -> 2001)	none=1.00 one=1.07
+byte	(?:^|x)[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.00 on front-fill (1675 -> 1682)	none=1.00 one=0.35
+byte	(?:^|x)[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (194 -> 194)	none=1.00 one=1.00
+run	(?:^|\W)foobar	held	dfa/unanchored/handoff/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.09 on front-fill (1861 -> 2036)	none=1.07 one=1.09
+run	(?:^|\W)foobar(?:$|\s)	held	dfa/unanchored/handoff/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.09 on dense (391560 -> 427927)	none=1.09
+run	(?:^|\W)foobar\b	held	dfa/unanchored/handoff/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.10 on front-fill (1862 -> 2039)	none=1.05 one=1.10
+run	(?:^|\W)foobar(?=;)	held	dfa/unanchored/handoff/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1675 -> 1680)	none=1.00
+run	(?:^|\W)foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@5	worst 1.00 on absent-fill (190 -> 190)	none=1.00
+run	(?:^|\W)(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.92 on partall-semi (586775 -> 1124163)	none=1.04 one=1.08 short=1.92
+run	(?:^|\W)(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.11 on part-last-fill (1883 -> 2083)	none=1.07 one=1.11
+run	(?:^|\W)(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.93 on partall-semi (590051 -> 1140543)	none=1.03 one=1.08 short=1.93
+run	(?:^|\W)(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 2.02 on partall-semi (599739 -> 1209040)	none=1.00 short=2.02
+run	(?:^|\W)(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@3/feffffff	worst 1.00 on absent-fill (195 -> 195)	none=1.00 one=1.00
+run	(?:^|\W)[a-z]==	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.96 on nohit (614631 -> 1207372)	one=1.06 none=1.00 long=1.04 short=1.96
+run	(?:^|\W)[a-z]==(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.45 on dense-sp (781990 -> 1137684)	none=1.30 one=1.26 long=1.06 short=1.45
+run	(?:^|\W)[a-z]==\b	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 2.00 on nohit (617397 -> 1231818)	none=1.32 one=0.98 short=2.00
+run	(?:^|\W)[a-z]==(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 1.84 on partall-semi (725219 -> 1335487)	none=1.00 short=1.84
+run	(?:^|\W)[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on lines (200 -> 201)	none=1.00 one=1.00
+run	(?:^|\W)\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1865 -> 2027)	none=1.06 one=1.09
+run	(?:^|\W)\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on dense (450718 -> 489603)	none=1.09
+run	(?:^|\W)\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1866 -> 2036)	none=1.06 one=1.09
+run	(?:^|\W)\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1675 -> 1680)	none=1.00
+run	(?:^|\W)\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (220 -> 220)	none=1.00
+set	(?:^|\W)[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.88 on dense (415327 -> 780921)	none=1.88 one=1.03 short=1.56
+set	(?:^|\W)[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.99 on dense (415327 -> 824605)	none=1.99 one=1.93
+set	(?:^|\W)[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.87 on dense (415327 -> 778194)	none=1.87 one=1.03 short=1.58
+set	(?:^|\W)[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.83 on partall-semi (741603 -> 1355968)	none=1.00 short=1.83
+set	(?:^|\W)[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (187 -> 187)	none=1.00 one=1.00
+byte	(?:^|\W)[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.86 on partall-semi (622822 -> 1160210)	none=1.09 one=1.08 short=1.86
+byte	(?:^|\W)[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.14 on dense (432283 -> 493757)	none=1.14 one=1.11
+byte	(?:^|\W)[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.09 on dense (432283 -> 473273)	none=1.09
+byte	(?:^|\W)[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.75 on partall-semi (757073 -> 1323791)	none=1.00 short=1.75
+byte	(?:^|\W)[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (200 -> 200)	none=1.00 one=1.00
+run	(?:^|foo)foobar	held	dfa/unanchored/handoff/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.10 on front-fill (1863 -> 2054)	none=1.00 one=1.10
+run	(?:^|foo)foobar(?:$|\s)	held	dfa/unanchored/handoff/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.00 on part-first-fill (1675 -> 1682)	none=1.00
+run	(?:^|foo)foobar\b	held	dfa/unanchored/handoff/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.00 on part-first-fill (1675 -> 1681)	none=1.00
+run	(?:^|foo)foobar(?=;)	held	dfa/unanchored/handoff/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1675 -> 1680)	none=1.00
+run	(?:^|foo)foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@5	worst 1.00 on absent-fill (207 -> 207)	none=1.00
+run	(?:^|foo)(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 2.10 on partall-last (428181 -> 899214)	none=1.00 one=1.12 short=2.10
+run	(?:^|foo)(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.15 on part-last-fill (1832 -> 2113)	none=1.03 one=1.15
+run	(?:^|foo)(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 2.08 on partall-last (434324 -> 901260)	none=1.01 one=1.12 short=2.08
+run	(?:^|foo)(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00 one=0.35
+run	(?:^|foo)(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@3/feffffff	worst 1.00 on absent-fill (214 -> 214)	none=1.00 one=1.00
+run	(?:^|foo)[a-z]==	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.79 on partall-last (575933 -> 1029891)	none=1.70 one=1.70 short=1.79
+run	(?:^|foo)[a-z]==(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.86 on cover-fill (344410 -> 640011)	none=1.86 one=0.98
+run	(?:^|foo)[a-z]==\b	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.70 on cover-fill (377195 -> 639982)	none=1.70 one=1.70
+run	(?:^|foo)[a-z]==(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00 one=0.35
+run	(?:^|foo)[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on absent-fill (234 -> 234)	none=1.00 one=1.00
+run	(?:^|foo)\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1873 -> 2042)	none=1.01 one=1.09
+run	(?:^|foo)\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1673 -> 1682)	none=1.01
+run	(?:^|foo)\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on part-last-fill (1673 -> 1681)	none=1.00
+run	(?:^|foo)\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00
+run	(?:^|foo)\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (237 -> 237)	none=1.00
+set	(?:^|foo)[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.71 on partall-last (715793 -> 1225914)	none=1.39 one=1.05 short=1.71
+set	(?:^|foo)[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.60 on dense (426166 -> 683984)	none=1.60 one=1.07
+set	(?:^|foo)[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.71 on partall-last (722813 -> 1237611)	none=1.38 one=1.05 short=1.71
+set	(?:^|foo)[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00 one=0.33
+set	(?:^|foo)[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (205 -> 205)	none=1.00 one=1.00
+byte	(?:^|foo)[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 2.07 on partall-last (438421 -> 909432)	none=1.00 one=1.11 short=2.07
+byte	(?:^|foo)[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.16 on part-last-fill (1848 -> 2137)	none=1.07 one=1.16
+byte	(?:^|foo)[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.08 on front-fill (1858 -> 2003)	none=1.00 one=1.08
+byte	(?:^|foo)[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.00 on front-fill (1675 -> 1682)	none=1.00 one=0.38
+byte	(?:^|foo)[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (215 -> 215)	none=1.00 one=1.00
+run	(?:^|[ab])foobar	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.65 on absent-fill (377171 -> 623481)	none=1.65 one=1.12
+run	(?:^|[ab])foobar(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.81 on absent-fill (344386 -> 623476)	none=1.81
+run	(?:^|[ab])foobar\b	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@5 was attempt/666f6f626172@5	worst 1.65 on absent-fill (377171 -> 623477)	none=1.65
+run	(?:^|[ab])foobar(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00
+run	(?:^|[ab])foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@5	worst 1.00 on absent-fill (190 -> 190)	none=1.00
+run	(?:^|[ab])(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.92 on partall-last (518907 -> 993931)	none=1.01 one=1.09 long=1.84 short=1.92
+run	(?:^|[ab])(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 2.13 on lines-fill (43559 -> 92628)	none=1.13 one=1.14 long=2.13
+run	(?:^|[ab])(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@3/feffffff was attempt/62617473@3/feffffff	worst 1.91 on partall-last (527097 -> 1007576)	none=1.01 one=1.09 long=1.84 short=1.91
+run	(?:^|[ab])(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 1.01 on partall-semi (426214 -> 429598)	none=1.00 one=1.01
+run	(?:^|[ab])(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@3/feffffff	worst 1.00 on absent-fill (194 -> 194)	none=1.00 one=1.00
+run	(?:^|[ab])[a-z]==	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.70 on lines-fill (382029 -> 649457)	none=1.70 one=1.70 short=1.63
+run	(?:^|[ab])[a-z]==(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.87 on lines-fill (347559 -> 649538)	none=1.87 one=1.18
+run	(?:^|[ab])[a-z]==\b	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.63 on lines-fill (397128 -> 647871)	none=1.63 one=1.63
+run	(?:^|[ab])[a-z]==(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 1.19 on partall-semi (430328 -> 512364)	none=1.00 one=1.19
+run	(?:^|[ab])[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on absent-fill (211 -> 211)	none=1.00 one=1.00
+run	(?:^|[ab])\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1871 -> 2043)	none=1.01 one=1.09
+run	(?:^|[ab])\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1673 -> 1682)	none=1.01
+run	(?:^|[ab])\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1673 -> 1682)	none=1.01
+run	(?:^|[ab])\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1675 -> 1681)	none=1.00
+run	(?:^|[ab])\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (219 -> 219)	none=1.00
+set	(?:^|[ab])[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.28 on partall-semi (414044 -> 942205)	none=1.25 one=2.28 long=1.54 short=1.57
+set	(?:^|[ab])[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.70 on partall-semi (360621 -> 974658)	none=2.70 one=1.33 long=1.72
+set	(?:^|[ab])[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.23 on partall-semi (430426 -> 958589)	none=1.24 one=2.23 long=1.55 short=1.59
+set	(?:^|[ab])[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.23 on partall-semi (430336 -> 528756)	none=1.00 one=1.23
+set	(?:^|[ab])[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (190 -> 190)	none=1.00 one=1.00
+byte	(?:^|[ab])[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.84 on partall-last (557127 -> 1026682)	none=1.00 one=1.08 long=1.78 short=1.84
+byte	(?:^|[ab])[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 2.04 on lines (46458 -> 94904)	none=1.24 one=1.13 long=2.04
+byte	(?:^|[ab])[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.08 on partall-semi (537580 -> 580238)	none=1.08 one=1.07
+byte	(?:^|[ab])[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.03 on partall-semi (537657 -> 554179)	none=1.00 one=1.03
+byte	(?:^|[ab])[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (194 -> 194)	none=1.00 one=1.00

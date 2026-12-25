@@ -1,0 +1,19 @@
+utf8 162 patterns {'': 162} answers different: 0
+new     absent   n 162 median of worst 1.35  max 187.26  over 1.5: 78, 4: 36, 10: 36  at (?:^|x)k[^\n]*!(?:$|\s)
+new     far      n 162 median of worst 2.48  max 5.38  over 1.5: 114, 4: 26, 10: 0  at (?:^|x).*=\d(?:$|\s)
+new     front    n 162 median of worst 1.03  max 3.05  over 1.5: 67, 4: 0, 10: 0  at (?:^|foo)[^#]*#[a-z]\b
+new     cover    n 162 median of worst 2.89  max 5.38  over 1.5: 140, 4: 33, 10: 0  at (?:^|[ab]).*=\d(?:$|\s)
+new     dense    n 162 median of worst 1.82  max 4.55  over 1.5: 139, 4: 12, 10: 0  at (?:^|foo)[a-z ]*zq(?:$|\s)
+new     words    n 162 median of worst 1.19  max 4.71  over 1.5: 65, 4: 12, 10: 0  at (?:^|x)[a-z ]*zq(?:$|\s)
+new     nohit    n 162 median of worst 1.01  max 187.27  over 1.5: 48, 4: 36, 10: 36  at (?:^|x)k[^\n]*!(?:$|\s)
+new     heads    n 162 median of worst 1.01  max 1.01  over 1.5: 0, 4: 0, 10: 0  at (?:^|x)q[^;]*;\b
+new     ALL      n 162 median of worst 3.82  max 187.27  over 1.5: 157, 4: 69, 10: 36  at (?:^|x)k[^\n]*!(?:$|\s)
+newf1   absent   n 162 median of worst 1.08  max 3.05  over 1.5: 53, 4: 0, 10: 0  at (?:^|foo)[^#]*#[a-z]\b
+newf1   far      n 162 median of worst 2.48  max 5.38  over 1.5: 104, 4: 26, 10: 0  at (?:^|x).*=\d(?:$|\s)
+newf1   front    n 162 median of worst 1.03  max 3.05  over 1.5: 67, 4: 0, 10: 0  at (?:^|foo)[^#]*#[a-z]\b
+newf1   cover    n 162 median of worst 2.87  max 5.38  over 1.5: 130, 4: 33, 10: 0  at (?:^|x).*=\d(?:$|\s)
+newf1   dense    n 162 median of worst 1.82  max 4.55  over 1.5: 134, 4: 12, 10: 0  at (?:^|foo)[a-z ]*zq(?:$|\s)
+newf1   words    n 162 median of worst 1.19  max 4.71  over 1.5: 60, 4: 12, 10: 0  at (?:^|x)[a-z ]*zq(?:$|\s)
+newf1   nohit    n 162 median of worst 1.00  max 2.18  over 1.5: 12, 4: 0, 10: 0  at (?:^|foo)"[^"]*"
+newf1   heads    n 162 median of worst 1.00  max 1.01  over 1.5: 0, 4: 0, 10: 0  at (?:^|x)[a-z ]*zq
+newf1   ALL      n 162 median of worst 2.94  max 5.38  over 1.5: 157, 4: 33, 10: 0  at (?:^|x).*=\d(?:$|\s)

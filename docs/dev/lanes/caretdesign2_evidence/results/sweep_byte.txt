@@ -1,0 +1,20 @@
+# byte 6543 patterns
+   45 	gstart	-	-			dfa>dfa
+   11 	gstart	-	-			vm>vm
+    5 	gstart	-	-	split		dfa>dfa
+   33 	line-start	-	-			dfa>dfa
+    7 	line-start	-	-			vm>vm
+  578 	no fork	-	-			refused:>refused:
+  926 	no fork	-	-			vm>vm
+ 3182 	no-anchor	-	-			dfa>dfa
+ 1161 	no-anchor	-	-			vm>vm
+  166 	no-anchor	uf,uf2,new	one line			dfa>dfa
+    7 	ordinary	-	-	split		dfa>dfa
+   10 	ordinary	include	-			dfa>dfa
+   21 	ordinary	include	-	split		dfa>dfa
+   41 	ordinary	new	-			dfa>dfa
+    1 	ordinary	new	-			vm>dfa
+   12 	ordinary	new	-			vm>vm
+    3 	ordinary	new	-	split		dfa>dfa
+  154 	pinned	-	-			dfa>dfa
+  180 	pinned	-	-			vm>vm

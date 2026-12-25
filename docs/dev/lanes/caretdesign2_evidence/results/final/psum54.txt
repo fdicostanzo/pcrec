@@ -1,0 +1,16 @@
+== price54_byte.tsv 54 patterns; answers different: 0
+largest over all texts   median 1.27  min 0.00  max 3.00 | over 1.05: 39, 1.25: 28, 1.5: 20, 2: 9 | max at \x00|^\s*$
+largest, at 256 KiB      median 1.27  min 0.00  max 3.00 | over 1.05: 39, 1.25: 28, 1.5: 20, 2: 9 | max at \x00|^\s*$
+costliest text           median 1.23  min 0.00  max 2.54 | over 1.05: 35, 1.25: 25, 1.5: 17, 2: 6 | max at (?:^|[^\w])foo(?:[^\w]|$)
+ordinary text, find-all  median 0.38  min 0.00  max 1.21 | over 1.05: 4, 1.25: 0, 1.5: 0, 2: 0 | max at (?m)(\n^)
+ordinary text, one call  median 0.38  min 0.00  max 1.20 | over 1.05: 5, 1.25: 0, 1.5: 0, 2: 0 | max at (?m)^|a
+object bytes             median 1.12  min 0.64  max 1.62 | over 1.05: 36, 1.25: 18, 1.5: 2, 2: 0 | max at (?:^|\s)#\w+
+match-here               median 0.06  min 0.00  max 1.00 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at ^a\Kb|c$
+== price54_utf8.tsv 54 patterns; answers different: 1
+largest over all texts   median 1.23  min 0.00  max 3.00 | over 1.05: 36, 1.25: 25, 1.5: 19, 2: 8 | max at \x00|^\s*$
+largest, at 256 KiB      median 1.23  min 0.00  max 3.00 | over 1.05: 36, 1.25: 25, 1.5: 19, 2: 9 | max at \x00|^\s*$
+costliest text           median 1.17  min 0.00  max 2.15 | over 1.05: 31, 1.25: 20, 1.5: 16, 2: 5 | max at (?:^|\s)foo(?:\s|$)
+ordinary text, find-all  median 0.38  min 0.00  max 1.16 | over 1.05: 2, 1.25: 0, 1.5: 0, 2: 0 | max at (?m)(\n^)
+ordinary text, one call  median 0.38  min 0.00  max 1.13 | over 1.05: 4, 1.25: 0, 1.5: 0, 2: 0 | max at (?m)^|a
+object bytes             median 1.20  min 0.71  max 2.05 | over 1.05: 37, 1.25: 25, 1.5: 15, 2: 1 | max at (?:^|/)\.\.(?:/|$)
+match-here               median 0.07  min 0.00  max 1.00 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at ^a\Kb|c$

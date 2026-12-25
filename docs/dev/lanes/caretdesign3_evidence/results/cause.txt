@@ -1,0 +1,35 @@
+byte (?:^|\W).*=\d(?:$|\s)
+  as it is             today 8.0, here 71.0 a byte (8.87)
+  no start-state memchr today 8.0, here 49.0 a byte (6.12)
+  and no backward pass  today 8.0, here 25.0 a byte (3.12)
+  without ^, on main today: (?:\b|\W).*=\d(?:$|\s) today 50.0, here 50.0 a byte (1.00)
+utf8 (?:^|\W).*=\d(?:$|\s)
+  as it is             today 9.0, here 38.0 a byte (4.22)
+  no start-state memchr today 9.0, here 32.0 a byte (3.55)
+  and no backward pass  today 9.0, here 17.0 a byte (1.89)
+  without ^, on main today: (?:\b|\W).*=\d(?:$|\s) today 34.0, here 34.0 a byte (1.00)
+the largest of the other kinds, and the named texts
+byte (?:^|x)[a-z ]*zq(?:$|\s) attempt/none -> unanchored/byte-class-bounded
+  as it is             today 8.3, here 40.0 a byte (4.83)
+  no start-state search today 8.3, here 33.0 a byte (3.99)
+  and no backward pass  today 8.3, here 18.0 a byte (2.18)
+byte (?:^|\W)\w+@\w+(?:$|\s) attempt/none -> unanchored/byte-class-bounded
+  as it is             today 12.0, here 43.0 a byte (3.58)
+  no start-state search today 12.0, here 33.0 a byte (2.75)
+  and no backward pass  today 12.0, here 20.0 a byte (1.67)
+byte (?:^|\n)\s*(?:\n|$) attempt/none -> unanchored/byte-class-bounded
+  as it is             today 9.0, here 43.0 a byte (4.77)
+  no start-state search today 9.0, here 33.0 a byte (3.66)
+  and no backward pass  today 9.0, here 18.0 a byte (2.00)
+byte (?:^|,)[^,\n]* attempt/none -> unanchored/none
+  as it is             today 27.5, here 46.6 a byte (1.69)
+  no start-state search - the emitted C holds no such line
+  and no backward pass  today 27.5, here 32.8 a byte (1.19)
+utf8 (?:^|,)"[^"\n]*" attempt/none -> unanchored/handoff
+  as it is             today 10.6, here 34.0 a byte (3.20)
+  no start-state search today 10.6, here 29.9 a byte (2.82)
+  and no backward pass  today 10.6, here 17.7 a byte (1.67)
+byte (?:^|\s)#\w+ attempt/none -> unanchored/handoff
+  as it is             today 31.2, here 60.6 a byte (1.94)
+  no start-state search today 31.2, here 58.4 a byte (1.87)
+  and no backward pass  today 31.2, here 42.2 a byte (1.35)

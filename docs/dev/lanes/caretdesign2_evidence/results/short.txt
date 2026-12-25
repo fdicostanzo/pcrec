@@ -1,0 +1,45 @@
+# single short texts, and the shares the owner page quotes
+byte  (?:^|,)[^,\n]*  |  + ab,cd x5 + 
+    rungs      1.61  252 -> 405, 81.0 a byte, 2 matches  dfa/unanchored/none/none/none
+byte  (?:^|\s)foo(?:\s|$)  |  +  foo  x5 + 
+    rungs      2.44  227 -> 555, 111.0 a byte, 1 matches  dfa/unanchored/offset-set-bounded/emitted/1
+byte  (?:^|\s)foo(?:\s|$)  |  + see the x  x10 + 
+    rungs      1.07  102 -> 109, 10.9 a byte, 0 matches  dfa/unanchored/offset-set-bounded/emitted/1
+byte  (?:^|,)[^,;]*;  |  + ab; x3 + 
+    rungs      1.34  187 -> 251, 83.7 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+byte  (?:^|\n)\s*(?:\n|$)  |  + \n x16384 + 
+    rungs      4.77  147610 -> 704726, 43.0 a byte, 1 matches  dfa/unanchored/byte-class-bounded/none/none
+byte  (?:^|b)[a-c]+\d  |  + b x16384 + 
+    rungs      0.00  1074036877 -> 131156, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+byte  (?:^|b)[a-c]+\d  |  + a x16384 + 
+    rungs      0.29  458836 -> 131156, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+byte  (?:^|\s)foo(?:\s|$)  |  +  foox x65536 + 
+    rungs      1.26  1782702 -> 2242025, 34.2 a byte, 0 matches  dfa/unanchored/offset-set-bounded/emitted/1
+byte  (?:^|\s).*(?:;|$)  |  + ; ;w x16384 + 
+    rungs      4.90  163997 -> 803069, 49.0 a byte, 1 matches  dfa/unanchored/memchr-bounded/none/none
+byte  (?:^|\W).*=\d  |  + =a x16384 + =7
+    rungs      7.74  131251 -> 1016384, 62.0 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+byte  (?:^|,)"[^"\n]*"  |  + op qrstuvwx abcdefgh ijklmnop qrstuvwx", x65536 + 
+    rungs      1.80  613973 -> 1107803, 16.9 a byte, 789 matches  dfa/unanchored/handoff/emitted/1
+utf8  (?:^|,)[^,\n]*  |  + ab,cd x5 + 
+    rungs      1.28  328 -> 420, 84.0 a byte, 2 matches  dfa/unanchored/none/none/none
+utf8  (?:^|\s)foo(?:\s|$)  |  +  foo  x5 + 
+    rungs      2.10  288 -> 605, 121.0 a byte, 1 matches  dfa/unanchored/offset-set-bounded/emitted/1
+utf8  (?:^|\s)foo(?:\s|$)  |  + see the x  x10 + 
+    rungs      1.07  106 -> 113, 11.3 a byte, 0 matches  dfa/unanchored/offset-set-bounded/emitted/1
+utf8  (?:^|,)[^,;]*;  |  + ab; x3 + 
+    rungs      1.36  210 -> 286, 95.3 a byte, 1 matches  dfa/landmark-walk/byte-class-bounded/dominated/none
+utf8  (?:^|\n)\s*(?:\n|$)  |  + \n x16384 + 
+    rungs      4.66  147626 -> 688357, 42.0 a byte, 1 matches  dfa/unanchored/byte-class-bounded/none/none
+utf8  (?:^|b)[a-c]+\d  |  + b x16384 + 
+    rungs      0.00  1074036887 -> 131165, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+utf8  (?:^|b)[a-c]+\d  |  + a x16384 + 
+    rungs      0.29  458838 -> 131165, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+utf8  (?:^|\s)foo(?:\s|$)  |  +  foox x65536 + 
+    rungs      1.26  1782743 -> 2242056, 34.2 a byte, 0 matches  dfa/unanchored/offset-set-bounded/emitted/1
+utf8  (?:^|\s).*(?:;|$)  |  + ; ;w x16384 + 
+    rungs      3.82  180406 -> 688358, 42.0 a byte, 1 matches  dfa/unanchored/byte-class-bounded/none/none
+utf8  (?:^|\W).*=\d  |  + =a x16384 + =7
+    rungs      3.72  147654 -> 549112, 33.5 a byte, 1 matches  dfa/unanchored/byte-class-bounded/emitted/none
+utf8  (?:^|,)"[^"\n]*"  |  + op qrstuvwx abcdefgh ijklmnop qrstuvwx", x65536 + 
+    rungs      3.22  691298 -> 2225838, 34.0 a byte, 789 matches  dfa/unanchored/handoff/emitted/1

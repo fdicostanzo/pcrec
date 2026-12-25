@@ -1,0 +1,4 @@
+byte 6543 patterns; new against held differ on 0
+
+utf8 6543 patterns; new against held differ on 1
+(?i)\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|sc)|(?:inser|selec)t|load)[\s\x0b]+(?:char|group_concat|load_file)\b[\s\x0b]*\(?|end[\s\x0b]*?\);)|[\

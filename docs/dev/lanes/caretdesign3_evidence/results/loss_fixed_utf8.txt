@@ -1,0 +1,10 @@
+utf8 180 patterns {'byte moved': 30, 'run moved': 120, 'set moved': 30} answers different: 0
+cells with no reading: 0 []
+held  none            n 180 median of worst 1.01  max 2.71  over 1.5: 38, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy](?:$|\s) on none
+held  one             n 131 median of worst 1.09  max 2.36  over 1.5: 11, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy] on one
+held  ends in a run   n 120 median of worst 1.09  max 2.13  over 1.5: 44, 4: 0, 10: 0  at (?:^|[ab])(?:cat|bat)s(?:$|\s) on lines-fill
+held  ALL             n 180 median of worst 1.09  max 2.71  over 1.5: 71, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy](?:$|\s) on partall-semi
+held  short           n 42 median of worst 1.86  max 2.10  over 1.5: 41, 4: 0, 10: 0  at (?:^|foo)(?:cat|bat)s on short
+held  ends in a set   n 30 median of worst 1.60  max 2.71  over 1.5: 19, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy](?:$|\s) on partall-semi
+held  ends in a byte  n 30 median of worst 1.08  max 2.07  over 1.5: 8, 4: 0, 10: 0  at (?:^|foo)[a-z]{3}; on partall-last
+held  long            n 10 median of worst 1.75  max 2.13  over 1.5: 8, 4: 0, 10: 0  at (?:^|[ab])(?:cat|bat)s(?:$|\s) on long
