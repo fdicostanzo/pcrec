@@ -1,5 +1,5 @@
 # Search sites and the memfn kit
-verified: a7e3bfff857dc6002ad079fdf451215701f35762 2026-12-24
+verified: 96d19f5d3c5831736edfce36159fcb1043fddd06 2026-12-24
 
 **Delegation** (D146): pcrec describes a search SITE to the kit: operation, operands,
 proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns C text and owns
@@ -29,5 +29,5 @@ CLASS-RUN SKIP site (first byte outside a state's stay set; composes R-53 k=1; t
 stay skip, still pcrec-emitted, delegated first), pcrec umbrella [CLASS-RUN-SKIP]; instances
 [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN] (scheduled); pcrec's half not started; R-55 ([FLIP-LOSSES] unit 3: landmark context on PRE entries; landctx_design.md rev 3.1; LC-0/LC-1a/LC-1b and main's unit 4 LANDED; public deny `--memfn=no-pres-ctx`, D212 add. 3). S3061 (kit) bounded-open. First consumer: [FLIP-LOSSES] (E). Rest of [SPAN-ISEL] unscheduled.
 
-**Search choice: BUILD GO** for KEEP, PAIR, SPAN, TABLE in that order (D221, an exception to the opt hold; docs/design/memfn/look_locate.md; RM landed 71e5379cc). One at a time: recount, full tests, code round, timing; a loss of an unaccepted kind goes back to the owner. KEEP = a needed byte's early test stays (kit R-58), LANDED 2026-12-23 (b3a7800cf, one named loss accepted by D221 add. 1); PAIR = a byte pair priced as two searches (R-60; built, reviewed, NOT landed: two losses accepted, D221 add. 2, but its 12-24 timing STOPPED on two others; owner question pair-stop); SPAN = search a lookbehind's rarer byte; TABLE = the `-e utf8` rate table, one rate for continuation bytes (D215 add. 2). Accepted losses: D220, D186 add. 4, D221 (JSON, x47 at worst). K199 stays open. R-61 (kit compile-time growth, K223) open, no hurry.
+**Search choice: BUILD GO** for KEEP, PAIR, SPAN, TABLE in that order (D221, an exception to the opt hold; docs/design/memfn/look_locate.md; RM landed 71e5379cc). One at a time: recount, full tests, code round, timing; a loss of an unaccepted kind goes back to the owner. KEEP = a needed byte's early test stays (kit R-58), LANDED 2026-12-23 (b3a7800cf, one named loss accepted by D221 add. 1); PAIR = a search is priced in CPU cycles, and a hit's text is tested first (R-60, D221 add. 3, docs/spec/tuning.md §2.60, §2.61; built, NOT landed: text-first (owner), timing, review); SPAN = search a lookbehind's rarer byte; TABLE = the `-e utf8` rate table, one rate for continuation bytes (D215 add. 2). Accepted losses: D220, D186 add. 4, D221 (JSON, worst x47). K199 stays open. R-61 (kit compile-time growth, K223) open, no hurry.
 **Language tables** (D215, D223; [UTF8-LANG-TABLES], after TABLE): counts kept, text not stored; korean, russian, greek, tamil, thai, czech, persian go in; spanish, german, burmese do not for now.
