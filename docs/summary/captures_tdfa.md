@@ -1,5 +1,5 @@
 # Captures on the DFA: [ENG-TDFA]
-verified: b11bc675d17a5330fc938d12db3abeae6d7585fe 2026-12-24
+verified: 1236e8543e1e684a9cb80d8263cac355b75f5f2a 2026-12-24
 
 **Goal.** Tags in DFA states: START tags recover a match start in the forward scan (no reverse pass; subsumes
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
@@ -15,13 +15,13 @@ fixed-offset, 217 operation-free finish, 113 tagged finish.
 
 **Stage 1 = fixed-offset captures only** (D208 add. 6: "the capture optimization that doesn't require an extra
 pass of any kind ... puts the rest on even footing"). Design of record
-docs/design/dfa_engine/fixcap_design.md, revised 2026-12-24 after reviews r354 and r356 (lanes capdesign2, capdesign3; PROPOSED): of 877
+docs/design/dfa_engine/fixcap_design.md, revised 2026-12-24 after reviews r354, r356 and r359 (lanes capdesign2 to capdesign4): of 877
 captures-only patterns 503 have every group at a fixed place, and 471 of them get the SPLIT (§4): search and find-all end at
 the DFA's span and fill the groups by addition, match-here keeps today's VM code. Instruction counts: search and size about
 halve, match-here unchanged; six class strings search up to x2.3 slower on text without a match, as their group-free twins
 do. The whole-artifact move to the DFA stays only for `--engine=dfa`, `&` and the UCP boundary. Owner BUILD GO for U1-U3
-only ("fixcap3: go"); U4 waits on his answer to the note's page. A split that crosses a cap
-is dropped unrecorded (§4.2).
+("fixcap3: go") and U4a-U4d (D208 add. 7). A split that crosses a cap is dropped unrecorded, and a split's search
+never calls match-here (§4.2).
 
 **Units** (docs/design/dfa_engine/fixcap_design.md §9):
 - U1 = RF-2 + K188: override and island refusal read row 1's recorded verdict. LANDED 7f3f7f591; r231 READY WITH
@@ -32,10 +32,10 @@ is dropped unrecorded (§4.2).
   group 0 only through the writer) and F10 (emit_compound.c's part-group UNSET fill).
 - U3 the fact, dark: LANDED 9d3f6fb0b (r240 READY WITH LISTED FIXES; fixes by tdfau3fix, u3tri's wide-class arm).
   `facts.def` row `group_offsets`, the kind bit derived from it; no emitted byte moved.
-- U4 the consumer, NOT started, proposed as four landings: U4a groundwork (register row 54, `cand_finish_of` takes its asker,
+- U4 the consumer, four landings: U4a groundwork (register row 54, `cand_finish_of` takes its asker,
   r233 F2), U4b the listing of a `.rxt` composition (§12), U4c the full move where there is no VM or `--engine=dfa` asks,
   U4d the split of the 471, with a public deny flag and the new stamp `RX_VM_SEARCH` (one abi step); only U4d waits for the
-  timing rule (§6: 69 patterns, one night window, five classes judged each by itself). r356: U4a-U4c ready, U4d after main's re-check.
+  timing rule (§6: 69 patterns, one night window, five classes judged each by itself). U4d waits for main's re-check of the note (r359).
 - Next after U4: group 0 at a fixed place, `(?<0>B)` (§7), then tag edges (§8).
 - U5 the VM consumer: DEFERRED (D77).
 
