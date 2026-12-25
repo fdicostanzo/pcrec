@@ -5738,9 +5738,15 @@ tests/endmark/b3_rows.rxt:598	--features assertions,classes	285c425c6e3f5c732b3f
 tests/endmark/b3_rows.rxt:631	--features classes,lookaround	28283f3c2162295c732b3f5c6e3f2429
 tests/endmark/b3_rows.rxt:664	--features classes,lookaround	28283f3c2162295c735c732b3f5c6e3f2429
 tests/endmark/b3_rows.rxt:691	--features assertions,classes,lookaround	285c42283f3c3d6162295c6e3f5c732b3f5c5a29
-tests/endmark/b3_rows.rxt:753	--features classes	285c732b2924
-tests/endmark/b3_rows.rxt:778	--features classes	283f3a285c732b297c78285c732a3f292924
-tests/endmark/b3_rows.rxt:816	--features assertions,classes	5c735c7a
-tests/endmark/b3_rows.rxt:826	--features assertions,classes,modifiers	283f6d295c7324
-tests/endmark/b3_rows.rxt:835	--features classes --encoding=utf8	5c732b24
-tests/endmark/b3_rows.rxt:845	--features classes --encoding=utf8	285b5e2f5d2b2924
+# pinregen (2026-12-25): +11 rows (corpus, census_s1.py NO_BENCH=1), -6 gone (6 re-keyed same options and hex, 0 lost)
+tests/endmark/b3_rows.rxt:711	--features classes,lookaround	28283f3c3d5c57295c6e3f5c732b3f2429
+tests/endmark/b3_rows.rxt:742	--features classes,lookaround	28283f3c3d5c57295c735c733f3f283f3a5c6e7c24292429
+tests/endmark/b3_rows.rxt:773	--features assertions,modifiers,atomic-groups	283f73295c625f7b302c327d283f3e5f5f292e2a5c5a
+tests/endmark/b3_rows.rxt:796	--features assertions,modifiers,atomic-groups	283f7329283f3a587c295c625f7b302c327d283f3e5f5f292e2a24
+tests/endmark/b3_rows.rxt:819	--features assertions,modifiers,atomic-groups	283f7329283f3a2d7c295c62617b302c327d283f3e6161292e2a5c5a
+tests/endmark/b3_rows.rxt:884	--features classes	285c732b2924
+tests/endmark/b3_rows.rxt:909	--features classes	283f3a285c732b297c78285c732a3f292924
+tests/endmark/b3_rows.rxt:947	--features assertions,classes	5c735c7a
+tests/endmark/b3_rows.rxt:957	--features assertions,classes,modifiers	283f6d295c7324
+tests/endmark/b3_rows.rxt:966	--features classes --encoding=utf8	5c732b24
+tests/endmark/b3_rows.rxt:976	--features classes --encoding=utf8	285b5e2f5d2b2924
