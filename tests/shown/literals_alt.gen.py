@@ -13,11 +13,11 @@ ROWS = [
     (r'true=true|false=false', 'false=false', 'true=false'),
     (r'(cat)', 'cat', 'ca t cot'),
     (r'(xyzzy)', 'xyzzy', 'xyzz y'),
-    (r'(a|ab)(c|bcd)?(d*)', 'abcd', 'zzz'),
-    (r'(a)b(c|d)?', 'abd', 'ac'),
+    (r'(a|ab)(c|bcd)?(d*)', 'abcd', 'zzz', {'more': ['a', 'abc', 'abd']}),  # groups 2, 3 unset or empty
+    (r'(a)b(c|d)?', 'abd', 'ac', {'more': ['ab', '-- ab --']}),  # group 2 unset
     (r'"(GET) ', '"GET ', '"GET/ GET '),
     (r'"([^"]*)"', '"é€😀 x"', '"open', {'mg': ['"" "a" "b']}),
-    (r'([^a-z ])', 'é', 'abc def', {'sep': ' '}),
+    (r'([^a-z ])', 'é', 'abc def', {'sep': ' ', 'more': ['abc é def', 'abc def+ghi']}),
     (r'([+-])\d', '-7', '- 7 +x'),
     (r'([aeiou])[bcdfg][hjklm]...', 'abhxyz', 'abhxy'),
 ]

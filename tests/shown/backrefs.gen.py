@@ -9,7 +9,7 @@ ROWS = [
     (r'([a-z]+)[0-9]\1', 'abc7abc', 'abc7abd'),
     (r'([a-z])[a-z]*\1[0-9]', 'xyzx4', 'xyz4'),
     (r'(\bfoo)\1', 'foofoo', 'xfoofoo foo foo'),
-    (r'(\w+)\s+\1', 'the  the', 'the then', {'mg': ['a a b b c c']}),
+    (r'(\w+)\s+\1', 'the  the', 'the thn', {'more': ['the then'], 'mg': ['a a b b c c']}),
     (r'(\w+)=\1', 'on=on', 'on=off'),
     (r"""(["']).*?\1""", '"a\'é€"', '"abc\'', {'mg': ["'x' \"y\" ''"]}),
     (r'<(\w+)>[^<]*</\1>', '<b>é 😀</b>', '<b>x</i>'),

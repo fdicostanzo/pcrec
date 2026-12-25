@@ -137,6 +137,18 @@ g 2 11 14
 g 3 14 14
 n "zzz"
 n ""
+m "a" 0 1
+g 1 0 1
+g 2 -1 -1
+g 3 1 1
+m "abc" 0 1
+g 1 0 1
+g 2 -1 -1
+g 3 1 1
+m "abd" 0 1
+g 1 0 1
+g 2 -1 -1
+g 3 1 1
 mg "abcd ; abcd ; abcd" 3
 
 # pcre2-only
@@ -152,6 +164,18 @@ g 2 11 14
 g 3 14 14
 n "zzz"
 n ""
+m "a" 0 1
+g 1 0 1
+g 2 -1 -1
+g 3 1 1
+m "abc" 0 1
+g 1 0 1
+g 2 -1 -1
+g 3 1 1
+m "abd" 0 1
+g 1 0 1
+g 2 -1 -1
+g 3 1 1
 mg "abcd ; abcd ; abcd" 3
 
 pattern (a)b(c|d)?
@@ -163,6 +187,12 @@ g 1 10 11
 g 2 12 13
 n "ac"
 n ""
+m "ab" 0 2
+g 1 0 1
+g 2 -1 -1
+m "-- ab --" 3 5
+g 1 3 4
+g 2 -1 -1
 mg "abd ; abd ; abd" 3
 
 # pcre2-only
@@ -176,6 +206,12 @@ g 1 10 11
 g 2 12 13
 n "ac"
 n ""
+m "ab" 0 2
+g 1 0 1
+g 2 -1 -1
+m "-- ab --" 3 5
+g 1 3 4
+g 2 -1 -1
 mg "abd ; abd ; abd" 3
 
 pattern "(GET) 
@@ -227,6 +263,10 @@ m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \xc3\xa9 \xc3\xa9\xe2\x82\xac\xf0\x9f\x9
 g 1 0 1
 n "abc def"
 n ""
+m "abc \xc3\xa9 def" 4 5
+g 1 4 5
+m "abc def+ghi" 7 8
+g 1 7 8
 mg "\xc3\xa9 \xc3\xa9 \xc3\xa9" 6
 
 # pcre2-only
@@ -238,6 +278,10 @@ m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \xc3\xa9 \xc3\xa9\xe2\x82\xac\xf0\x9f\x9
 g 1 0 2
 n "abc def"
 n ""
+m "abc \xc3\xa9 def" 4 6
+g 1 4 6
+m "abc def+ghi" 7 8
+g 1 7 8
 mg "\xc3\xa9 \xc3\xa9 \xc3\xa9" 3
 
 pattern ([+-])\d

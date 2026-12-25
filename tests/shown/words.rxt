@@ -88,8 +88,9 @@ pattern (*UCP)\bfoo
 features all
 m "-- foo --" 3 6
 m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
-m "\xc3\xa9foo xfoo" 2 5
+n "xfoo afoo _foo"
 n ""
+m "\xc3\xa9foo xfoo" 2 5
 mg "foo ; foo ; foo" 3
 mg "\xc3\xa9foo foo -foo" 3
 
@@ -99,8 +100,9 @@ features all
 encoding utf8
 m "-- foo --" 3 6
 m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
-n "\xc3\xa9foo xfoo"
+n "xfoo afoo _foo"
 n ""
+n "\xc3\xa9foo xfoo"
 mg "foo ; foo ; foo" 3
 mg "\xc3\xa9foo foo -foo" 2
 
@@ -126,8 +128,9 @@ pattern (?:^|b)[a-c]+\d
 features all
 m "-bac7 --" 1 5
 m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bac7 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
-m "ac7x" 0 3
+n "xac7"
 n ""
+m "ac7x" 0 3
 m "ac7" 0 3
 mg "bac7 ; bac7 ; bac7" 3
 
@@ -137,8 +140,9 @@ features all
 encoding utf8
 m "-bac7 --" 1 5
 m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bac7 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
-m "ac7x" 0 3
+n "xac7"
 n ""
+m "ac7x" 0 3
 m "ac7" 0 3
 mg "bac7 ; bac7 ; bac7" 3
 

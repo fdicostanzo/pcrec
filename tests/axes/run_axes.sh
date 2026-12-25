@@ -591,6 +591,10 @@ declare -A REFUSAL_PATTERN=(
     # `build/pcrec -p rx --engine=dfa --pattern '[ab]*a[ab]{13}c?d?e?f?'`
     # exits 1 with that text (1,071,140 B). Substring is the tail of the
     # message, not the `-fno-size-term` row's "bytes of emitted code (limit".
+    # "bytes of emitted code (limit" is also here (r374 F4): forcing the DFA on
+    # tests/shown/long_text.rxt's `(?:^|x)[ab]*a[ab]{12}c` passes the 500,000-byte
+    # emitted-CODE cap (1,372,140 B, "pattern too large: N bytes of emitted code"),
+    # the same do-or-die refusal, worded as the code cap rather than the source cap.
     ["--engine=dfa"]="bytes of emitted code (limit${REFUSAL_DELIM}requires the VM engine${REFUSAL_DELIM}requires captures (on by default)${REFUSAL_DELIM}pattern too large (NFA exceeds${REFUSAL_DELIM}pattern too complex for the DFA engine${REFUSAL_DELIM}bytes of emitted C source (limit"
     # K45 (2026-09-03): these two axes had NO entry at all before — every
     # REFUSED case under them was unconditionally promoted to a failure,
