@@ -301,6 +301,8 @@ test-lookaround was cut by a limit of 420 s, on N and on the prototype alike, wi
 
 ## PAIR: a pair of bytes is priced as two searches
 
+**Changed after its timing (D221 addendum 3, 2026-12-24; lane pairland).** The price is in cycles, not "rate times the number of bytes": 0.041 a byte for each pass over the text, 19.9 a hit for one byte and 24.8 for a pair, and three bytes or more as the table walk they are, 1.1 a byte (`mf_search_cost`, asked where this section says `kit_find_cost`; `mf_search_price` replaces `mf_pair_price`). And after a hit the text is tested before the byte in front (`text-first`). `docs/spec/tuning.md` §2.60 and §2.61 are the contract; the counts below are those of the first price.
+
 New in rev 3 (r277 F5). A departure from the architecture note, which has the kit's pick (its site S8) as it is: **accepted by main at the price of 2** (r278). Its losses and its build go are the owner's (D186), and are in the question at the end.
 **It needs KEEP**, which lands first: without it `(?i:t)e +y` loses its test for `y` (17.0 instructions a byte for 0.09).
 
@@ -312,8 +314,10 @@ Counted on 695 one-byte and 624 pair searches: an extra 0.364 instructions a byt
 The number of bytes is the number of searches **for one byte and for two**. Three or more are one table walk, whatever their number, and there the rule is only a rough guide: `x[\x01-\x08]y` keeps searching for the class at 8.0 instructions a byte, before and after, where `x` alone is under 0.7. The general form is the cost of the search that will run. It is not built (D77); the kit request carries it as a register row, and its trigger is a real pattern whose window stops on a class beside a single byte.
 
 **Who owns it.** The kit chooses the method and pcrec states facts (D146, D157), so the rule is the **kit's**: one function, `kit_find_cost`, asked by `kit_run_member`, by `kit_run_decide`'s "after" member, by the set-leads compare in `presence.c`, and by the window's mass pick in `window_stop.c`.
-pcrec states the same rates as before. Its own **estimate** of the pick (`pcrec_find_pos_mass`, src/core/findings.c) uses the same price, or the estimate and the pick would part; `req_byte`, the run choice and SPAN's row 8 ask that estimate. One rule then serves TABLE's pick and SPAN's row 8.
-**The estimate reads the switch** through one new kit function, `mf_opt_denied(opts, id)`, over the same table `mf_opts_check` parses. pcrec asks it once at intake and keeps the price, 1 or 2, beside the options; `pcrec_find_pos_mass` and the picks over it take that price as an argument. SPAN asks the kit one more question the same way, `mf_pos_findable`. In both the kit answers and pcrec copies nothing.
+pcrec states the same rates as before. Its own **estimate** of the pick (`pcrec_find_pos_mass`, src/core/findings.c) uses the same price, or the estimate and the pick would part; `req_byte` and SPAN's row 8 ask that estimate.
+**The run choice does not** (r313 F1, ruled by main 2026-12-23; this text had it ask the priced estimate). Which run of equal information is stated stays with the summed rate. Priced, it bought nothing: of 277 drawn patterns 30 changed run, x1.005 on average, 82 cells slower and 75 faster. And it can give up a run whose find hands its position on: ` *(?i:g)e +(?i:e)c(?:(\w+)\1)?` on spaces then `ecx` went from 0.3 instructions a byte to 12,300, 24,600 and 49,200 at 4, 8 and 16 KiB.
+One rule then serves TABLE's pick and SPAN's row 8.
+**The estimate takes the price from the kit** through one new kit function, `mf_pair_price(opts)`: 2, or 1 with the row denied (r313 F5; it was `mf_opt_denied(opts, id)`, which left the number written on both sides). pcrec asks it once at intake and keeps it beside the options; `pcrec_find_pos_mass` and the picks over it take that price as an argument. SPAN asks the kit one more question the same way, `mf_pos_findable`. In both the kit answers and pcrec copies nothing.
 
 **How it was chosen.** Three forms: today's; *refuse* (never trade a byte for a pair); *price*. The first criterion was written before any count (`pair_rule.txt`).
 
@@ -371,6 +375,7 @@ Green on it: test-memfn-rank, -finder, -stamps, -forms, -deleg, test-cand-oracle
 | `kit_run_decide`'s "after" member ignores it | the builder finds a pattern whose `after` member changes; if there is none, the row is recorded as unreached |
 | the set-leads compare ignores it | the same rule. KEEP decides most of these first, so its witness takes `--memfn=no-lone-byte` |
 | the window's mass pick ignores it | `[0-9]e` |
+| the run choice asks the price (r313 F1) | `(?i:z)ee.*qq(?i:e)`: the run stated is `zee` |
 | pcrec's estimate ignores it | `e(?i:t)(\d+)y`: `REQ_BYTE` 101, and 121 without the price. (`(ab\|cd)e` and `(?i)panną` give the same `REQ_BYTE` both ways and catch nothing) |
 | pcrec's estimate ignores the switch | the same pattern with the switch: 121 |
 
@@ -942,7 +947,7 @@ tests/ci/cloud_axes_shards.tsv, regenerated; floors in `scripts/emit_sweep.py`, 
 SPAN: before is the build with its switch set, after without. TABLE: the same with its own switch, so either way one binary and one difference, with PAIR on both sides. PAIR and KEEP: the same, each with its own kit row; PAIR with KEEP on both sides. RM is not timed.
 **A cell whose C differs in the findings stamp only is not timed.**
 
-**Each cell's class is computed from its file before any timing.** O and N are the percent of the file's bytes in the set the first search looks for, before and after; where nothing is searched for, the set is all 256 bytes.
+**Each cell's class is computed from its file before any timing.** O and N are the percent of the file's bytes in the set the first search looks for, before and after; where nothing is searched for, the set is all 256 bytes. "The first search" is the one the necessary run's scan makes (`<PREFIX>_REQ_RUN`'s `@`), and the first `memchr` of the C only where there is none (r313 F20): the early test of a lone needed byte that runs before it does not give the class.
 
 | class | condition, first match |
 |---|---|
@@ -968,7 +973,7 @@ SPAN: before is the build with its switch set, after without. TABLE: the same wi
 - **Re-reads.** A cell between 1.02 and 1.08, **and every cell that would give row 4**, is read once more with 27 pairs, and the second reading stands. No other cell is re-read.
 - **Repeats.** A run without a verdict may be repeated twice. After the third the unit goes to main with the three null tables; no verdict is made from them. A run with a verdict is never repeated.
 - **Not known:** the noise of this protocol on the quiet box. The two null limits are choices, not measurements. The first run's null cells are reported whichever way it goes.
-- **Population** (row 6; never the named cells, or whoever picks them decides): TABLE, the 1,280 drawn words on their own language's file; SPAN, its movers and the 15 everyday patterns on the real files; PAIR, the 660 fresh caseless searches of `pairb.py`, **with table (b) given by `--analysis` on both sides**, since it lands before the table and moves nothing without rates, plus its 13 byte-mode movers on English, C source and the web log.
+- **Population** (row 6; never the named cells, or whoever picks them decides): TABLE, the 1,280 drawn words on their own language's file; SPAN, its movers and the 15 everyday patterns on the real files; PAIR, the 660 fresh caseless searches of `pairb.py`, **with table (b) given by `--analysis` on both sides**, since it lands before the table and moves nothing without rates, plus its 12 byte-mode movers on English, C source and the web log (13 until r313 F18: `(dog|cat|bird|fish)` moved by the run choice alone, and only in a stamp).
 
 **Files.** `cells3.txt` lists all 47 with length, sha256 and address; a different hash voids the run. Nothing is taken from a working tree or from the box's own system files.
 
@@ -1004,7 +1009,7 @@ Row 6's second half is r280 F8's: with the first half alone a dense cell counted
 
 **The drill** (`keepverdict.py`): the counts give row 7, GO. With 18 other constructed outcomes all seven rows are reached, and each outcome gave the row written beside it.
 
-**Named cells, PAIR**, table (b) and KEEP on both sides. The counted population is 225 utf8 cells that move, x0.76, 60 slower, and 39 byte-mode ones, x0.68, 6 slower; every loss is to a commoner byte.
+**Named cells, PAIR**, table (b) and KEEP on both sides. The predicted column was counted on the ASCII bytes of the English and C source files, cut at 256 KiB; `counted.tsv`, which the verdict uses, is counted on the whole files, and the C source is another revision, so the two differ in the second digit (r313 F20). The counted population is 225 utf8 cells that move, x0.76, 60 slower, and 39 byte-mode ones, x0.68, 6 slower; every loss is to a commoner byte.
 
 | pattern | file | O to N, % | class | predicted |
 |---|---|---|---|---:|

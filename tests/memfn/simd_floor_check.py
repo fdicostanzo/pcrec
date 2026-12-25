@@ -140,10 +140,15 @@ from target_text import (DiffError, admitted, cut, diff_branch, diff_lines, diff
 # The target seam (lane u3floor) splits it per target and per level: 55 and
 # 55 measured at both targets on the full corpus (2026-11-08, 5095 patterns;
 # the corpus grew since r1 C1), every selector at its target's top level.
+# RAISED by lane pairland, 2026-12-24 (66 -> 81, 98 -> 113): a search is priced in
+# cycles (tuning.md 2.60) and no longer a pair at double, which had cost the corpus
+# 16 cells a target (lane pairfix); all but one, `(?<=foo)(?i)bar` on the VM, search
+# their pair again. Three of the 81 are NAMED's witnesses for the kinds that had
+# lost theirs.
 FLOORS = {
     # target: (movers, SIMD FUNCs, {level stamp: selectors calling it})
-    'x86-64': (74, 74, {'w16': 74}),
-    'x86-64-v3': (105, 105, {'w32': 105}),
+    'x86-64': (81, 81, {'w16': 81}),
+    'x86-64-v3': (113, 113, {'w32': 113}),
     'armv8-a': (32, 32, {'q16': 32}),
 }
 # NEON V N2 pin, at the measure (lane neonn2, 2026-12-11, the Mac, `make CC=gcc-16
@@ -152,11 +157,13 @@ FLOORS = {
 # V sites of tests/memfn/span_seed.rxt plus the armv8-a span NAMED witness.
 # R-47 U4 re-pin, at the measure (lane bsu4p, 2026-11-22, 5700 corpus patterns x 2 engines + the
 # named witnesses): x86-64 74 (the corpus grew since the 55 above; the vector span adds none: it
-# renders no mover there, block_span.md §11); x86-64-v3 105 = those 74 + the 28 vector span sites
-# of tests/memfn/span_seed.rxt at the default engine + the 3 span NAMED witnesses.
+# renders no mover there, block_span.md §11); x86-64-v3 = x86-64's movers + the
+# 28 vector span sites of tests/memfn/span_seed.rxt at the default engine + the span NAMED
+# witnesses, 3 and since NEON V N2 the armv8-a one.
 LEVELS_FLOOR = 3       # mf_levels() rows: w16, w32 (R-13), q16 (NEON V N2)
 TARGETS_FLOOR = 3      # targets whose family has a level (U2; armv8-a from NEON V N2)
-# NAMED is (name, pattern, extra flags [, targets]): the optional fourth column names the
+# NAMED is (name, pattern, extra flags [, targets [, stamps]]): the optional fifth column is
+# the KIND the witness stands for, stamps its scalar text must carry (an issue otherwise). The optional fourth column names the
 # targets a witness is NAMED at (None: every target). The vector span's witnesses are
 # NAMED per FAMILY at the family's span target: x86-64-v3 (x86-64 renders no V mover,
 # §11, so a span witness there would read "NOT a mover" on correct text; R-47 U4,
@@ -174,6 +181,15 @@ NAMED = [
     # stays outside the run, so the run is the cube pair cat again.
     ('no-DFA ON_MISS', '(?i).+cat', ['--engine=vm'], ('x86-64', 'x86-64-v3')),
     ('VM hybrid', '(?i)(.)+cat', [], ('x86-64', 'x86-64-v3')),
+    # [PAIR] (lane pairfix): the three kinds whose corpus witnesses searched a single
+    # byte while a pair counted double (`a{2,4}(?:bb|c)`; `(ab|ac){2,4}` and two more; `(?<=foo)(?i)bar`), each with a
+    # pair rare enough to win at either price
+    ('run in front of an offset set (DFA)', 'e{2,4}(?:zz|x)', [], ('x86-64', 'x86-64-v3'),
+     ('RX_ENGINE "dfa"', 'RX_REQ_HANDOFF "2"', 'RX_DFA_PREFILTER "offset-set"')),
+    ('run in front of an offset set (VM hybrid)', '(ex|ez){2,4}', [], ('x86-64', 'x86-64-v3'),
+     ('RX_VM_PREFILTER "hybrid"', 'RX_REQ_HANDOFF "0"', 'RX_DFA_PREFILTER "offset-set"')),
+    ('run that starts before the match (VM)', '(?<=foo)(?i)qar', ['--engine=vm'], ('x86-64', 'x86-64-v3'),
+     ('RX_ENGINE "vm"', 'RX_REQ_HANDOFF "-3"')),
     # R-47 U4: the vector span's three witnesses (block_span.md §10.2): HORS k 16 at B 16,
     # R7w k 24 at B 16, and HORS k 40 at width 4095, the one B = 32 witness
     ('span HORS k16 (B16)', '[0-9a-f]{17}', [], ('x86-64-v3',)),
@@ -247,10 +263,10 @@ LEVEL_INSN = {'amd64': ('pshufb', re.compile(r'\bv?pshufb\b')),   # any register
 # compile cells (compiler x cell x mover) and (b) cells run. arm64 measured on the
 # Mac (NEON V N2, lane neonn2, 2026-12-11, `make CC=gcc-16 test-memfn-simdfloor`: "arm64 (host
 # family): (b) 32 cells run, C9 256 compile cells run") less ~10% (256 -> 230, 32 -> 29); amd64 DERIVED from the
-# FLOORS rows (x86-64 74 + x86-64-v3 105 movers, x 7 cells x 1 compiler), the
-# measure OWED on the dev box.
+# FLOORS rows (x86-64 81 + x86-64-v3 113 movers, x 7 cells x 1 compiler), as
+# measured on the dev box (lane pairland, 2026-12-24).
 TOOL_FLOORS = {
-    'amd64': {'C9 cells': 1253, '(b) cells': 179},
+    'amd64': {'C9 cells': 1358, '(b) cells': 194},
     'arm64': {'C9 cells': 230, '(b) cells': 29},
 }
 
@@ -844,6 +860,9 @@ def main():
             rec['mover'], rec['sel'] = mover, sel
             if not mover:
                 continue
+            kind = next((e[4] for e in NAMED if 'named:' + e[0] == key and len(e) > 4), ())
+            rec['issues'] += ['not the kind it is named for: no `#define %s`' % s for s in kind
+                              if '#define %s\n' % s not in toff]
             rec['toff'], rec['ton'], rec['raw'] = toffm, ton, raw
             rec['hdr'] = hoff   # the artifact's own a.h: it #includes it
             fam = t['family']

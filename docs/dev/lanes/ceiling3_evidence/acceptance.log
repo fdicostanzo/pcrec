@@ -1,0 +1,10 @@
+tree lane/ceiling ec1b12c00
+counted n=1200 seed=101 rc=0 299s below=0 differ=0 population: stamped over 1 1184, of them give up past the stamp 994, with a call 1184, with a lookaround 0, stamped 1 16, stamped 0 0, caseless 0, utf8 0, answers compared 500573
+counted n=1200 seed=102 rc=0 330s below=0 differ=0 population: stamped over 1 1184, of them give up past the stamp 979, with a call 1184, with a lookaround 0, stamped 1 16, stamped 0 0, caseless 0, utf8 0, answers compared 505203
+own n=1500 seed=201 rc=0 123s below=0 differ=0 population: stamped over 1 356, of them give up past the stamp 52, with a call 61, with a lookaround 65, stamped 1 359, stamped 0 147, caseless 83, utf8 93, answers compared 4375311
+counted n=1200 seed=103 rc=0 297s below=0 differ=0 population: stamped over 1 1184, of them give up past the stamp 989, with a call 1184, with a lookaround 0, stamped 1 16, stamped 0 0, caseless 0, utf8 0, answers compared 508652
+cycle n=1200 seed=301 rc=0 137s below=0 differ=0 population: stamped over 1 137, of them give up past the stamp 95, with a call 0, with a lookaround 43, stamped 1 1063, stamped 0 0, caseless 0, utf8 0, answers compared 172483
+own n=1500 seed=202 rc=0 382s below=0 differ=0 population: stamped over 1 336, of them give up past the stamp 52, with a call 57, with a lookaround 62, stamped 1 400, stamped 0 117, caseless 72, utf8 77, answers compared 4035421
+own n=1500 seed=203 rc=0 200s below=0 differ=0 population: stamped over 1 324, of them give up past the stamp 43, with a call 50, with a lookaround 65, stamped 1 384, stamped 0 116, caseless 81, utf8 108, answers compared 3794426
+cycle n=800 seed=302 rc=0 93s below=0 differ=0 population: stamped over 1 80, of them give up past the stamp 57, with a call 0, with a lookaround 22, stamped 1 720, stamped 0 0, caseless 0, utf8 0, answers compared 107913
+done

@@ -1,0 +1,367 @@
+# commit c0d2592de84979053854fa967e6110f017383d5e; compiler sha256 beaa211fd04a1068; counted.tsv sha256 04217390f590cce3
+# load at the start: 2.74 1.14 1.64 1/915 2306080; loadshame --present: watched applications (present whether or not a window is visible; a closed window may leave processes):
+#     none present
+# kind	pattern	file	O %	N %	class	counted	timed	pairs	answers	first reading (9 pairs), where it was read again
+null	0	apache					0.9995	9		
+null	1	apache					1.0021	9		
+null	2	apache					0.9978	9		
+null	0	c-ctilde					0.9996	9		
+null	1	c-ctilde					0.9978	9		
+null	2	c-ctilde					1.0035	9		
+null	0	c-etilde					0.9994	9		
+null	1	c-etilde					1.0002	9		
+null	2	c-etilde					1.0002	9		
+null	0	cs					0.9999	9		
+null	1	cs					0.9995	9		
+null	2	cs					1.0002	9		
+null	0	csource					1.0006	9		
+null	1	csource					0.9998	9		
+null	2	csource					1.0005	9		
+null	0	de					0.9988	9		
+null	1	de					0.9999	9		
+null	2	de					0.9991	9		
+null	0	english					0.9996	9		
+null	1	english					1.0008	9		
+null	2	english					0.9999	9		
+null	0	es					1.0000	9		
+null	1	es					0.9999	9		
+null	2	es					1.0013	9		
+null	0	fr					1.0003	9		
+null	1	fr					1.0004	9		
+null	2	fr					1.0003	9		
+null	0	pl					1.0005	9		
+null	1	pl					1.0002	9		
+null	2	pl					1.0002	9		
+null	0	pt					0.9991	9		
+null	1	pt					0.9999	9		
+null	2	pt					0.9998	9		
+null	0	randprint					1.0001	9		
+null	1	randprint					1.0003	9		
+null	2	randprint					1.0000	9		
+null	0	tr					0.9999	9		
+null	1	tr					1.0004	9		
+null	2	tr					1.0000	9		
+null	0	vi					1.0003	9		
+null	1	vi					0.9997	9		
+null	2	vi					1.0004	9		
+# null cells 42, min 0.998 max 1.003, noise rule met
+real	(ab|cd)e	english	8.884	8.670	rarer	0.9566	0.9817	9	equal	
+real	(ab|cd)e	csource	7.149	6.771	rarer	0.9213	0.9211	9	equal	
+random	(ab|cd)e	randprint	2.070	1.041	rarer	0.3362	0.4174	9	equal	
+crafted	(ab|cd)e	c-etilde	0.000	50.000	new-dense	105.7216	138.7529	9	equal	
+crafted	(ab|cd)e	c-ctilde	50.000	0.000	old-dense	0.0029	0.0032	9	equal	
+real	a[\18]b	csource	0.035	0.881	commoner	2.4497	2.7130	9	equal	
+real	(?i)ab(?-i:c)	english	1.007	3.354	commoner	1.5068	2.1901	9	equal	
+real	(?i)ab(?-i:c)	csource	1.006	2.953	commoner	1.3588	2.6897	9	equal	
+real	(?:x(?<=ax)|y)cd	english	1.482	3.354	commoner	1.0997	1.4990	9	equal	
+pop	cs-word-3	cs	1.376	2.695	commoner	1.0131	1.3059	9	equal	
+pop	cs-word-8	cs	2.279	5.074	new-dense	1.2565	1.6064	9	equal	
+pop	cs-word-9	cs	2.279	5.074	new-dense	1.2215	1.5174	9	equal	
+pop	cs-word-10	cs	2.736	2.695	rarer	0.6446	0.7555	9	equal	
+pop	cs-word-12	cs	2.302	2.081	rarer	0.5304	0.6818	9	equal	
+pop	cs-word-16	cs	2.736	5.074	new-dense	1.1330	1.3126	9	equal	
+pop	cs-word-18	cs	2.736	2.695	rarer	0.6032	0.7101	9	equal	
+pop	cs-word-25	cs	2.279	2.695	commoner	0.6097	0.9212	9	equal	
+pop	cs-word-26	cs	2.736	2.695	rarer	0.5476	0.7345	9	equal	
+pop	cs-word-28	cs	2.736	5.074	new-dense	1.1333	1.3130	9	equal	
+pop	cs-word-32	cs	2.279	5.074	new-dense	1.2413	1.5578	9	equal	
+pop	cs-word-33	cs	2.736	2.081	rarer	0.4973	0.6053	9	equal	
+pop	cs-word-35	cs	2.279	5.074	new-dense	1.0594	1.6249	9	equal	
+pop	cs-phrase-0	cs	2.279	5.074	new-dense	1.2195	1.5112	9	equal	
+pop	cs-phrase-2	cs	2.279	2.081	rarer	0.5514	0.6861	9	equal	
+pop	cs-phrase-10	cs	2.279	5.074	new-dense	1.1994	1.5989	9	equal	
+pop	cs-phrase-12	cs	2.279	5.074	new-dense	1.1417	1.5786	9	equal	
+pop	pl-word-0	pl	2.153	2.485	commoner	0.7210	0.8672	9	equal	
+pop	pl-word-1	pl	2.795	3.747	commoner	0.8338	1.0273	27	equal	1.0267
+pop	pl-word-8	pl	2.764	3.747	commoner	0.7845	1.0063	9	equal	
+pop	pl-word-10	pl	1.115	2.485	commoner	1.1584	1.4774	9	equal	
+pop	pl-word-11	pl	1.115	2.485	commoner	1.1520	1.4376	9	equal	
+pop	pl-word-13	pl	1.115	2.485	commoner	1.0124	1.0710	27	equal	1.0702
+pop	pl-word-16	pl	1.115	3.747	commoner	1.3798	2.0804	9	equal	
+pop	pl-word-17	pl	2.795	3.747	commoner	0.8153	1.0296	27	equal	1.0303
+pop	pl-word-18	pl	2.153	3.747	commoner	1.0115	1.2468	9	equal	
+pop	pl-word-21	pl	2.764	2.485	rarer	0.5703	0.6532	9	equal	
+pop	pl-word-23	pl	1.115	2.485	commoner	1.1451	1.5174	9	equal	
+pop	pl-word-24	pl	1.115	3.747	commoner	1.3072	1.4404	9	equal	
+pop	pl-word-25	pl	1.115	3.747	commoner	1.0040	1.0072	9	equal	
+pop	pl-word-26	pl	2.153	2.485	commoner	0.7047	0.8649	9	equal	
+pop	pl-word-27	pl	2.764	0.535	rarer	0.2114	0.1933	9	equal	
+pop	pl-word-35	pl	2.564	3.747	commoner	0.9266	1.0107	9	equal	
+pop	pl-word-38	pl	2.916	3.747	commoner	0.8720	0.9654	9	equal	
+pop	pl-phrase-0	pl	2.764	2.485	rarer	0.5716	0.7057	9	equal	
+pop	pl-phrase-4	pl	2.916	2.485	rarer	0.5625	0.6572	9	equal	
+pop	pl-phrase-15	pl	2.153	3.747	commoner	1.0113	1.2935	9	equal	
+pop	pl-phrase-16	pl	2.795	3.747	commoner	0.8258	0.9935	9	equal	
+pop	pl-phrase-17	pl	2.153	2.485	commoner	0.6555	0.8573	9	equal	
+pop	pl-phrase-18	pl	2.764	3.747	commoner	0.8413	1.0373	27	equal	1.0358
+pop	tr-word-1	tr	2.659	3.488	commoner	0.7614	0.9893	9	equal	
+pop	tr-word-8	tr	3.461	4.295	commoner	0.7248	0.9595	9	equal	
+pop	tr-word-9	tr	3.461	1.317	rarer	0.2970	0.3141	9	equal	
+pop	tr-word-10	tr	3.461	1.317	rarer	0.2415	0.3072	9	equal	
+pop	tr-word-12	tr	0.796	1.317	commoner	0.8304	1.1337	9	equal	
+pop	tr-word-15	tr	3.461	3.488	commoner	0.6558	0.7369	9	equal	
+pop	tr-word-20	tr	3.461	3.461	same	1.0010	1.0010	9	equal	
+pop	tr-word-22	tr	0.796	4.295	commoner	2.1827	3.2507	9	equal	
+pop	tr-word-23	tr	2.659	3.488	commoner	0.6492	0.9176	9	equal	
+pop	tr-word-24	tr	3.461	3.488	commoner	0.6610	0.8110	9	equal	
+pop	tr-word-25	tr	2.659	3.488	commoner	0.7040	1.0133	9	equal	
+pop	tr-word-28	tr	2.659	3.488	commoner	0.7932	0.9055	9	equal	
+pop	tr-word-29	tr	3.461	1.317	rarer	0.2777	0.3321	9	equal	
+pop	tr-word-31	tr	3.657	3.488	rarer	0.5351	0.7183	9	equal	
+pop	tr-word-33	tr	2.659	2.659	same	1.0013	1.0040	9	equal	
+pop	tr-word-35	tr	0.796	4.295	commoner	2.4243	3.1715	9	equal	
+pop	tr-word-36	tr	2.659	2.492	rarer	0.5787	0.6857	9	equal	
+pop	tr-word-37	tr	3.051	1.317	rarer	0.3352	0.3420	9	equal	
+pop	tr-word-38	tr	3.461	1.317	rarer	0.2425	0.3032	9	equal	
+pop	tr-phrase-1	tr	2.659	2.492	rarer	0.5808	0.7221	9	equal	
+pop	tr-phrase-2	tr	0.433	1.317	commoner	1.2642	1.5205	9	equal	
+pop	tr-phrase-4	tr	3.657	3.488	rarer	0.9606	1.1017	27	equal	1.1021
+pop	tr-phrase-7	tr	3.461	3.488	commoner	0.6301	0.7410	9	equal	
+pop	tr-phrase-11	tr	2.659	2.492	rarer	0.5158	0.7065	9	equal	
+pop	tr-phrase-13	tr	3.657	3.488	rarer	0.5283	0.7272	9	equal	
+pop	tr-phrase-14	tr	0.796	2.492	commoner	1.5176	1.9774	9	equal	
+pop	tr-phrase-15	tr	3.051	1.317	rarer	0.3632	0.3749	9	equal	
+pop	tr-phrase-17	tr	2.659	4.295	commoner	0.9304	1.1854	9	equal	
+pop	tr-phrase-18	tr	2.659	3.488	commoner	0.7419	0.9925	9	equal	
+pop	tr-phrase-19	tr	0.796	2.492	commoner	1.0056	1.0129	9	equal	
+pop	pt-word-0	pt	0.788	2.824	commoner	1.5827	2.1168	9	equal	
+pop	pt-word-1	pt	0.788	2.824	commoner	1.6581	2.1756	9	equal	
+pop	pt-word-2	pt	3.051	2.824	rarer	0.4959	0.6947	9	equal	
+pop	pt-word-4	pt	0.788	2.824	commoner	1.3653	2.0562	9	equal	
+pop	pt-word-7	pt	2.946	2.824	rarer	0.5258	0.7827	9	equal	
+pop	pt-word-8	pt	1.913	2.824	commoner	0.7591	1.1024	9	equal	
+pop	pt-word-10	pt	3.481	2.824	rarer	0.4442	0.6145	9	equal	
+pop	pt-word-13	pt	0.934	2.824	commoner	1.2930	2.0031	9	equal	
+pop	pt-word-17	pt	1.913	2.824	commoner	0.8785	1.0639	27	equal	1.0637
+pop	pt-word-18	pt	0.934	2.824	commoner	1.4583	1.8685	9	equal	
+pop	pt-word-20	pt	0.934	2.824	commoner	1.4120	1.8320	9	equal	
+pop	pt-word-21	pt	2.946	2.824	rarer	0.6087	0.6958	9	equal	
+pop	pt-word-23	pt	3.051	2.824	rarer	0.5324	0.7254	9	equal	
+pop	pt-word-24	pt	3.051	2.824	rarer	0.4960	0.6949	9	equal	
+pop	pt-word-25	pt	3.481	2.824	rarer	0.4953	0.6413	9	equal	
+pop	pt-word-27	pt	0.788	2.824	commoner	1.5975	2.1883	9	equal	
+pop	pt-word-31	pt	1.913	2.824	commoner	0.7591	1.1017	9	equal	
+pop	pt-word-33	pt	3.051	2.824	rarer	0.5875	0.7071	9	equal	
+pop	pt-word-35	pt	3.051	2.824	rarer	0.5017	0.7448	9	equal	
+pop	pt-word-36	pt	3.481	2.824	rarer	0.4442	0.6146	9	equal	
+pop	pt-word-38	pt	3.051	2.824	rarer	0.5207	0.6537	9	equal	
+pop	pt-word-39	pt	1.913	2.824	commoner	0.7262	1.0219	27	equal	1.0217
+pop	pt-phrase-0	pt	3.051	2.824	rarer	0.5496	0.6987	9	equal	
+pop	pt-phrase-1	pt	3.481	3.481	same	1.0000	1.0004	9	equal	
+pop	pt-phrase-4	pt	3.481	2.824	rarer	0.5043	0.6366	9	equal	
+pop	pt-phrase-11	pt	3.051	3.051	same	1.0001	1.0007	9	equal	
+pop	pt-phrase-15	pt	3.481	2.824	rarer	0.4783	0.6398	9	equal	
+pop	pt-phrase-19	pt	1.913	2.824	commoner	0.8160	1.0711	27	equal	1.0721
+pop	de-word-0	de	2.221	1.273	rarer	0.8257	0.8685	9	equal	
+pop	de-word-2	de	2.269	1.273	rarer	0.4056	0.4841	9	equal	
+pop	de-word-4	de	2.221	1.273	rarer	0.4459	0.4897	9	equal	
+pop	de-word-5	de	2.221	1.273	rarer	0.7912	0.8117	9	equal	
+pop	de-word-6	de	2.221	1.273	rarer	0.4135	0.4695	9	equal	
+pop	de-word-7	de	2.221	1.273	rarer	0.4020	0.4927	9	equal	
+pop	de-word-8	de	2.221	1.273	rarer	0.3499	0.4576	9	equal	
+pop	de-word-10	de	2.813	1.273	rarer	0.3835	0.3982	9	equal	
+pop	de-word-11	de	1.417	1.273	rarer	0.5405	0.7191	9	equal	
+pop	de-word-13	de	2.269	1.273	rarer	0.4120	0.4801	9	equal	
+pop	de-word-16	de	2.221	1.273	rarer	0.3763	0.4768	9	equal	
+pop	de-word-17	de	1.417	1.273	rarer	0.5797	0.6844	9	equal	
+pop	de-word-18	de	0.691	1.273	commoner	0.9473	1.1769	9	equal	
+pop	de-word-20	de	2.221	1.273	rarer	0.3874	0.4769	9	equal	
+pop	de-word-21	de	2.221	1.273	rarer	0.3438	0.4589	9	equal	
+pop	de-word-22	de	2.221	1.273	rarer	0.3999	0.4481	9	equal	
+pop	de-word-24	de	1.204	1.273	commoner	0.5550	0.7698	9	equal	
+pop	de-word-27	de	2.269	1.273	rarer	0.3853	0.4895	9	equal	
+pop	de-word-28	de	0.691	1.273	commoner	0.8448	1.1980	9	equal	
+pop	de-word-31	de	2.696	1.273	rarer	0.3660	0.4042	9	equal	
+pop	de-word-32	de	0.691	1.273	commoner	0.9645	1.2255	9	equal	
+pop	de-word-34	de	2.221	1.273	rarer	0.3907	0.4478	9	equal	
+pop	de-word-37	de	1.204	1.273	commoner	0.5998	0.7880	9	equal	
+pop	de-word-39	de	2.269	1.273	rarer	0.3535	0.4640	9	equal	
+pop	de-phrase-0	de	2.813	2.813	same	1.0001	1.0001	9	equal	
+pop	de-phrase-7	de	1.204	1.273	commoner	0.5855	0.7822	9	equal	
+pop	de-phrase-9	de	1.417	1.273	rarer	0.5681	0.7023	9	equal	
+pop	de-phrase-10	de	2.221	1.273	rarer	0.4098	0.4560	9	equal	
+pop	de-phrase-11	de	2.269	1.273	rarer	0.4136	0.4622	9	equal	
+pop	de-phrase-14	de	1.417	1.273	rarer	0.5366	0.7018	9	equal	
+pop	de-phrase-16	de	2.221	1.273	rarer	0.4160	0.4698	9	equal	
+pop	fr-word-0	fr	2.231	2.444	commoner	0.6474	0.8701	9	equal	
+pop	fr-word-1	fr	0.736	2.444	commoner	1.5004	2.0345	9	equal	
+pop	fr-word-2	fr	2.231	2.444	commoner	0.5829	0.8144	9	equal	
+pop	fr-word-3	fr	2.231	2.444	commoner	0.5829	0.8280	9	equal	
+pop	fr-word-4	fr	4.379	2.444	rarer	0.3999	0.4522	9	equal	
+pop	fr-word-6	fr	0.616	2.444	commoner	1.5557	2.1502	9	equal	
+pop	fr-word-8	fr	4.379	2.444	rarer	0.4270	0.4514	9	equal	
+pop	fr-word-10	fr	2.231	2.444	commoner	0.6473	0.8703	9	equal	
+pop	fr-word-11	fr	2.231	2.444	commoner	0.8981	0.9557	9	equal	
+pop	fr-word-12	fr	3.249	2.444	rarer	0.4157	0.6111	9	equal	
+pop	fr-word-16	fr	2.231	2.444	commoner	0.6261	0.8680	9	equal	
+pop	fr-word-18	fr	0.616	2.444	commoner	1.4863	2.1686	9	equal	
+pop	fr-word-21	fr	2.231	2.444	commoner	0.5829	0.8142	9	equal	
+pop	fr-word-23	fr	2.231	2.444	commoner	0.6968	0.8661	9	equal	
+pop	fr-word-25	fr	0.616	2.444	commoner	1.3794	2.1231	9	equal	
+pop	fr-word-26	fr	0.616	2.444	commoner	1.6227	2.1831	9	equal	
+pop	fr-word-27	fr	0.736	2.444	commoner	1.5494	2.0981	9	equal	
+pop	fr-word-29	fr	4.379	2.444	rarer	0.3559	0.4587	9	equal	
+pop	fr-word-31	fr	3.249	2.444	rarer	0.4884	0.5956	9	equal	
+pop	fr-word-32	fr	0.616	2.444	commoner	1.6511	2.2459	9	equal	
+pop	fr-word-34	fr	2.246	2.444	commoner	0.6542	0.7837	9	equal	
+pop	fr-word-37	fr	2.246	2.444	commoner	0.5747	0.8404	9	equal	
+pop	fr-word-38	fr	0.736	2.444	commoner	1.3478	2.0356	9	equal	
+pop	fr-word-39	fr	2.231	2.444	commoner	0.6031	0.8772	9	equal	
+pop	fr-phrase-0	fr	2.246	2.444	commoner	0.5562	0.7979	9	equal	
+pop	fr-phrase-7	fr	0.616	2.444	commoner	1.5960	2.2568	9	equal	
+pop	fr-phrase-8	fr	3.249	2.444	rarer	0.4017	0.5794	9	equal	
+pop	fr-phrase-11	fr	0.736	2.444	commoner	1.5058	2.0846	9	equal	
+pop	fr-phrase-12	fr	0.736	2.444	commoner	1.4915	2.0239	9	equal	
+pop	fr-phrase-14	fr	3.249	2.444	rarer	0.3934	0.5838	9	equal	
+pop	fr-phrase-15	fr	0.616	2.444	commoner	1.4398	2.2334	9	equal	
+pop	fr-phrase-17	fr	0.144	2.444	commoner	3.2674	4.9751	9	equal	
+pop	fr-phrase-18	fr	2.231	2.444	commoner	0.5829	0.8284	9	equal	
+pop	es-word-0	es	0.832	1.725	commoner	1.0316	1.3490	9	equal	
+pop	es-word-1	es	1.860	1.725	rarer	0.6024	0.6722	9	equal	
+pop	es-word-3	es	1.860	1.725	rarer	0.6005	0.7130	9	equal	
+pop	es-word-4	es	0.405	1.725	commoner	1.4247	2.0875	9	equal	
+pop	es-word-5	es	0.832	1.725	commoner	1.0932	1.3453	9	equal	
+pop	es-word-7	es	2.869	1.725	rarer	0.3773	0.4867	9	equal	
+pop	es-word-9	es	1.860	1.725	rarer	0.5186	0.6924	9	equal	
+pop	es-word-10	es	2.404	1.725	rarer	0.4127	0.5514	9	equal	
+pop	es-word-12	es	0.405	1.725	commoner	1.5365	2.2467	9	equal	
+pop	es-word-13	es	2.404	1.725	rarer	0.4113	0.5516	9	equal	
+pop	es-word-20	es	1.860	1.725	rarer	0.5056	0.6738	9	equal	
+pop	es-word-21	es	0.405	1.725	commoner	1.7104	2.2103	9	equal	
+pop	es-word-26	es	0.832	1.725	commoner	0.9592	1.3263	9	equal	
+pop	es-word-30	es	2.404	1.725	rarer	0.4747	0.5721	9	equal	
+pop	es-word-31	es	1.860	1.725	rarer	0.6021	0.7128	9	equal	
+pop	es-word-37	es	1.860	1.725	rarer	0.5621	0.6894	9	equal	
+pop	es-phrase-7	es	2.404	1.725	rarer	0.4874	0.5425	9	equal	
+pop	es-phrase-8	es	3.187	1.725	rarer	0.4089	0.4553	9	equal	
+pop	es-phrase-9	es	2.869	1.725	rarer	0.3846	0.4953	9	equal	
+pop	es-phrase-11	es	0.832	0.832	same	1.0004	0.9998	9	equal	
+pop	es-phrase-17	es	2.404	1.725	rarer	0.4127	0.5518	9	equal	
+pop	es-phrase-18	es	1.860	1.725	rarer	0.5263	0.7274	9	equal	
+pop	vi-word-1	vi	2.210	4.587	commoner	1.2334	1.5205	9	equal	
+pop	vi-word-2	vi	3.190	4.587	commoner	0.9190	1.0462	27	equal	1.0467
+pop	vi-word-3	vi	3.249	5.880	new-dense	1.0809	1.3335	9	equal	
+pop	vi-word-4	vi	3.190	1.356	rarer	0.3597	0.3837	9	equal	
+pop	vi-word-7	vi	3.190	4.587	commoner	0.9332	1.0499	27	equal	1.0485
+pop	vi-word-8	vi	3.190	4.587	commoner	0.8528	1.0535	27	equal	1.0528
+pop	vi-word-9	vi	2.210	5.880	new-dense	1.4238	1.7992	9	equal	
+pop	vi-word-10	vi	3.190	1.641	rarer	0.3902	0.4189	9	equal	
+pop	vi-word-11	vi	3.190	5.880	new-dense	1.1021	1.3634	9	equal	
+pop	vi-word-12	vi	3.190	3.396	commoner	0.6660	0.8056	9	equal	
+pop	vi-word-14	vi	0.509	5.880	new-dense	4.0471	5.8223	9	equal	
+pop	vi-word-16	vi	3.190	4.587	commoner	0.9265	1.0486	27	equal	1.0459
+pop	vi-word-17	vi	3.190	4.587	commoner	0.9120	1.0436	27	equal	1.0427
+pop	vi-word-19	vi	3.190	1.356	rarer	0.3493	0.3597	9	equal	
+pop	vi-word-20	vi	2.210	5.880	new-dense	1.4978	1.8721	9	equal	
+pop	vi-word-22	vi	3.190	3.396	commoner	0.7018	0.7935	9	equal	
+pop	vi-word-23	vi	3.190	1.641	rarer	0.3750	0.4262	9	equal	
+pop	vi-word-24	vi	3.190	1.641	rarer	0.3882	0.4056	9	equal	
+pop	vi-word-25	vi	0.883	4.587	commoner	2.3067	3.0762	9	equal	
+pop	vi-word-26	vi	3.249	5.880	new-dense	1.1233	1.3633	9	equal	
+pop	vi-word-27	vi	3.249	5.880	new-dense	1.0395	1.3718	9	equal	
+pop	vi-word-28	vi	3.249	5.880	new-dense	1.0179	1.3727	9	equal	
+pop	vi-word-29	vi	3.190	5.880	new-dense	1.1487	1.3130	9	equal	
+pop	vi-word-30	vi	3.190	4.587	commoner	0.8683	1.0692	27	equal	1.0697
+pop	vi-word-32	vi	3.190	4.587	commoner	0.9006	1.0455	27	equal	1.0441
+pop	vi-word-33	vi	0.883	4.587	commoner	2.2960	3.0805	9	equal	
+pop	vi-word-34	vi	1.114	5.880	new-dense	2.1233	3.2077	9	equal	
+pop	vi-word-35	vi	2.210	5.880	new-dense	1.5292	1.8086	9	equal	
+pop	vi-word-37	vi	1.114	4.587	commoner	1.7945	2.6861	9	equal	
+pop	vi-word-38	vi	0.509	5.880	new-dense	3.2852	5.3124	9	equal	
+pop	vi-word-39	vi	3.249	5.880	new-dense	1.0094	1.3722	9	equal	
+pop	vi-phrase-2	vi	0.883	4.587	commoner	2.3581	3.1843	9	equal	
+pop	vi-phrase-3	vi	3.190	4.587	commoner	0.8669	1.0792	27	equal	1.0798
+pop	vi-phrase-4	vi	0.509	4.587	commoner	2.9964	4.7825	9	equal	
+pop	vi-phrase-8	vi	2.210	3.396	commoner	0.7520	1.0918	9	equal	
+pop	vi-phrase-11	vi	3.190	1.356	rarer	0.3539	0.3903	9	equal	
+pop	vi-phrase-13	vi	2.210	5.880	new-dense	1.2410	1.8522	9	equal	
+pop	vi-phrase-14	vi	3.190	4.587	commoner	0.7424	1.0057	9	equal	
+pop	vi-phrase-16	vi	3.190	4.587	commoner	0.9644	1.1496	9	equal	
+pop	vi-phrase-18	vi	3.190	4.587	commoner	0.7989	1.0728	27	equal	1.0728
+pop	vi-phrase-19	vi	0.509	4.587	commoner	3.4102	4.7028	9	equal	
+pop	(?:(?<=b)|(?<=x))cd	english	3.354	3.354	same	0.9997	1.0127	9	equal	
+pop	(?:(?<=b)|(?<=x))cd	csource	2.953	2.953	same	0.9996	1.0626	27	equal	1.0529
+pop	(?:(?<=b)|(?<=x))cd	apache	1.837	1.837	same	0.9990	1.0044	9	equal	
+pop	(?:ab\b|ad\b)	english	0.954	5.530	new-dense	0.7762	1.1144	9	equal	
+pop	(?:ab\b|ad\b)	csource	0.881	4.196	commoner	0.6786	0.6129	9	equal	
+pop	(?:ab\b|ad\b)	apache	0.850	2.687	commoner	0.8088	1.1394	9	equal	
+pop	(?:cat|bat)(?<=[cb]at|a{1,3}t)s	english	4.308	4.640	commoner	0.6275	0.8043	9	equal	
+pop	(?:cat|bat)(?<=[cb]at|a{1,3}t)s	csource	3.835	4.342	commoner	0.6578	0.6130	9	equal	
+pop	(?:cat|bat)(?<=[cb]at|a{1,3}t)s	apache	2.687	2.531	rarer	0.5520	0.5037	9	equal	
+pop	(?:x(?<=ax)|y)cd	english	1.482	3.354	commoner	1.0995	1.4977	9	equal	
+pop	(?:x(?<=ax)|y)cd	csource	1.005	2.953	commoner	1.3512	2.7230	9	equal	
+pop	(?:x(?<=ax)|y)cd	apache	1.238	1.837	commoner	0.7630	0.9844	9	equal	
+pop	(a(?i)b)c	english	1.007	3.354	commoner	1.5041	2.1476	9	equal	
+pop	(a(?i)b)c	csource	1.006	2.953	commoner	1.3596	2.7298	9	equal	
+pop	(a(?i)b)c	apache	0.921	1.837	commoner	1.0200	1.3076	9	equal	
+pop	(a(b|c)(d|e))	english	4.308	5.530	new-dense	0.7315	0.9814	9	equal	
+pop	(a(b|c)(d|e))	csource	3.835	4.196	commoner	0.6390	0.5867	9	equal	
+pop	(a(b|c)(d|e))	apache	2.687	2.687	rarer	0.5797	0.5223	9	equal	
+pop	(ab|ac){2,4}	english	4.308	5.530	new-dense	0.7893	0.9755	9	equal	
+pop	(ab|ac){2,4}	csource	3.835	4.196	commoner	0.6860	0.4773	9	equal	
+pop	(ab|ac){2,4}	apache	2.687	2.687	rarer	0.6152	0.5454	9	equal	
+pop	(ab|ac){2,4}?	english	4.308	5.530	new-dense	0.7964	0.9892	9	equal	
+pop	(ab|ac){2,4}?	csource	3.835	4.196	commoner	0.6917	0.4798	9	equal	
+pop	(ab|ac){2,4}?	apache	2.687	2.687	rarer	0.6201	0.5494	9	equal	
+pop	a[\18]b	english	0.053	0.954	commoner	2.2371	3.2506	9	equal	
+pop	a[\18]b	csource	0.035	0.881	commoner	2.4500	2.6958	9	equal	
+pop	a[\18]b	apache	1.096	0.850	rarer	0.5748	0.6448	9	equal	
+pop	ab|abc|ad	english	0.954	5.530	new-dense	0.7817	1.0798	27	equal	1.0786
+pop	ab|abc|ad	csource	0.881	4.196	commoner	0.6672	0.6104	9	equal	
+pop	ab|abc|ad	apache	0.850	2.687	commoner	0.8259	1.1234	9	equal	
+pop	a{2,4}(?:bb|c)	english	4.308	5.530	new-dense	0.7299	0.9092	9	equal	
+pop	a{2,4}(?:bb|c)	csource	3.835	4.196	commoner	0.8035	0.7500	9	equal	
+pop	a{2,4}(?:bb|c)	apache	2.687	2.687	rarer	0.5753	0.5139	9	equal	
+pop	x[\x{e0}-\x{ff}]y	english	0.269	0.505	commoner	0.0616	0.1242	9	equal	
+pop	x[\x{e0}-\x{ff}]y	csource	0.060	0.426	commoner	0.0532	0.1192	9	equal	
+pop	x[\x{e0}-\x{ff}]y	apache	0.000	0.565	commoner	0.0647	0.1487	9	equal	
+# population 261 cells, mean x0.938, slower 97, faster 131
+null-end	0	apache					0.9997	9		
+null-end	1	apache					1.0010	9		
+null-end	2	apache					1.0002	9		
+null-end	0	c-ctilde					0.9986	9		
+null-end	1	c-ctilde					1.0003	9		
+null-end	2	c-ctilde					0.9993	9		
+null-end	0	c-etilde					0.9997	9		
+null-end	1	c-etilde					0.9997	9		
+null-end	2	c-etilde					0.9999	9		
+null-end	0	cs					1.0011	9		
+null-end	1	cs					1.0001	9		
+null-end	2	cs					1.0002	9		
+null-end	0	csource					1.0000	9		
+null-end	1	csource					1.0002	9		
+null-end	2	csource					1.0115	9		
+null-end	0	de					0.9987	9		
+null-end	1	de					1.0001	9		
+null-end	2	de					1.0000	9		
+null-end	0	english					1.0005	9		
+null-end	1	english					1.0001	9		
+null-end	2	english					1.0003	9		
+null-end	0	es					0.9997	9		
+null-end	1	es					1.0006	9		
+null-end	2	es					1.0003	9		
+null-end	0	fr					0.9997	9		
+null-end	1	fr					0.9998	9		
+null-end	2	fr					1.0001	9		
+null-end	0	pl					1.0011	9		
+null-end	1	pl					0.9998	9		
+null-end	2	pl					1.0000	9		
+null-end	0	pt					0.9996	9		
+null-end	1	pt					0.9994	9		
+null-end	2	pt					1.0004	9		
+null-end	0	randprint					1.0001	9		
+null-end	1	randprint					1.0004	9		
+null-end	2	randprint					1.0000	9		
+null-end	0	tr					0.9996	9		
+null-end	1	tr					0.9999	9		
+null-end	2	tr					1.0006	9		
+null-end	0	vi					1.0005	9		
+null-end	1	vi					1.0001	9		
+null-end	2	vi					0.9994	9		
+# not judged: null cells again at the end 42, min 0.999 max 1.011, outside 0.97..1.03: 0
+# not judged: timed over counted, median 1.271
+# not judged: row 4 cell pop tr-phrase-4 tr, timed 1.102, counted 0.961
+# not judged: row 4 cell pop (?:(?<=b)|(?<=x))cd csource, timed 1.063, counted 1.000: counted within 1% of 1
+# load at the end: 1.18 1.13 1.53 2/916 2331738; loadshame --present: watched applications (present whether or not a window is visible; a closed window may leave processes):
+#     none present
+# VERDICT 4 STOP unexplained loss

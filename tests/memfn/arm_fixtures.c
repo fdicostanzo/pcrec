@@ -1776,7 +1776,9 @@ static int fd_load_set(const char *path, mf_measures *ms)
  * mf_art_begin so a kit row that READ the digest would show it (finder_check.py
  * L: the same site renders identically whatever the digest; span_pick R22,
  * the rates held fixed). Each kind is PRESENT with the payload. */
-static const uint32_t an_rates[256] = { 1000000 };
+/* `q` 0.5%: dearer to search for than the run's pairs, of rate 0, which without
+ * rates are dearer than it (pre-lead, pre-lead-run) */
+static const uint32_t an_rates[256] = { [0] = 1000000, ['q'] = 5000 };
 static mf_akind an_kinds[2];
 static mf_analysis an_obj;
 

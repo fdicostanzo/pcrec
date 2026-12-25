@@ -194,7 +194,7 @@ for i, (kind, fl, pat) in enumerate(PR8):
 harness = os.path.join(tree, "tests", "harness", "run.sh")
 base = [os.path.join(tree, "tests", f) for f in
         ("litscan/presence_deny.rxt", "base/k65_precheck_whole_set.rxt", "base/k66_precheck_whole_run.rxt")]
-for deny in ("no-fd-pres-pick", "no-fd-pres-g1", "no-pres-set-lead", "no-lone-byte"):
+for deny in ("no-fd-pres-pick", "no-fd-pres-g1", "no-pres-set-lead", "no-lone-byte", "no-pair-price", "no-text-first"):
     files = base + ([os.path.join(tree, "tests", "litscan", f) for f in ("handoff.rxt", "gates.rxt")]
                     if deny == "no-fd-pres-pick" else [])
     r = subprocess.run(["bash", harness] + files, capture_output=True, text=True, timeout=1800,

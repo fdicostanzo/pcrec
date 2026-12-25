@@ -1,0 +1,27 @@
+(*UCP)(?m)\bfoo$
+(*UCP)\bfoo\b
+(?(DEFINE)(?<g>\bab))(?&g)
+(?<![a-z])cat
+(?<!x)ab(?<!xb)
+(?<=a)(?<=a)bc
+(?<=q)[aé]bc
+(?i)\bcat\b
+(?m)\Bfoo
+.{3}cat
+[=a]x=]
+[a[.b]c]d.]
+[ab]/user
+[ab]foo|[cd]foo
+\Bcat
+\Bcat\B
+\Bfoo
+\Bfoo\B
+\Bfoo\b
+\bat [a-z]
+\bcat
+\bcat\b
+\bfoo
+\bfoo\B
+\bfoo\b
+abcdefghij|abcdefghik|abcdefghil
+x.{3}abcde

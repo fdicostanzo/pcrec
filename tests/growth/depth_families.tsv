@@ -31,10 +31,9 @@
 #   BASE and guard headroom against another compiler (litpost died on CI);
 #   capwrap/longwrap (r67 F3) are the CAPTURING nest under the same `^…|b$`
 #   wrapper (not the compound route: the reach check in run_compile_stack.sh does not cover
-#   them) and its long distinct-letter-atoms form, the measured WORST of
-#   every family (319,504 bytes at depth 250, gcc 15.2.0, the same before
-#   and after K152: a wrapper alternative and distinct letters in the atoms
-#   cost most);
+#   them) and its long distinct-letter-atoms form, the measured worst until
+#   K236 (litcompound's 331,264 bytes at depth 250 is, gcc 15.2.0;
+#   limits.md §3.10¶3);
 #   compound puts the nest in an arm of a pattern the compound route takes
 #   (two compiles, one inside the other: compile_driver -> pcrec_compound_walk
 #   -> part_compile -> compile_driver), checked in run_compile_stack.sh to reach that route.

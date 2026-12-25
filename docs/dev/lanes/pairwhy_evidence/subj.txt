@@ -1,0 +1,33 @@
+A subject at  0: before  221858 after  237510 ratio 1.071 null 0.973 | misses 57 42
+A subject at  8: before  220949 after  238628 ratio 1.080 null 1.006 | misses 41 31
+A subject at 16: before  222760 after  238746 ratio 1.072 null 1.006 | misses 45 31
+A subject at 24: before  221655 after  238922 ratio 1.078 null 1.005 | misses 53 42
+A subject at 32: before  211355 after  232538 ratio 1.100 null 1.001 | misses 69 65
+A subject at 40: before  223130 after  239343 ratio 1.073 null 1.000 | misses 65 48
+A subject at 48: before  215752 after  239005 ratio 1.108 null 1.032 | misses 57 45
+A subject at 56: before  220572 after  235139 ratio 1.066 null 1.001 | misses 60 48
+A subject at  1: before  219624 after  235883 ratio 1.074 null 0.999 | misses 47 34
+A subject at 13: before  220240 after  235679 ratio 1.070 null 1.002 | misses 51 33
+A SUMMARY ratio min 1.066 median 1.073 max 1.108
+B subject at  0: before  964455 after 1033989 ratio 1.072 null 0.997 | misses 10912 13190
+B subject at  8: before 1062120 after 1107840 ratio 1.043 null 0.997 | misses 14162 15281
+B subject at 16: before  967041 after  970714 ratio 1.004 null 0.999 | misses 11903 12144
+B subject at 24: before 1086356 after 1110188 ratio 1.022 null 1.008 | misses 14046 14837
+B subject at 32: before  924084 after  976335 ratio 1.057 null 1.005 | misses 10619 12343
+B subject at 40: before  937014 after  979465 ratio 1.045 null 0.984 | misses 11254 12640
+B subject at 48: before  960550 after 1015360 ratio 1.057 null 0.999 | misses 10697 12596
+B subject at 56: before  919999 after  966091 ratio 1.050 null 1.000 | misses 10574 12061
+B subject at  1: before  916082 after  973297 ratio 1.062 null 1.002 | misses 10486 12423
+B subject at 13: before  921558 after  987846 ratio 1.072 null 1.003 | misses 10623 12742
+B SUMMARY ratio min 1.004 median 1.053 max 1.072
+D subject at  0: before  342478 after  935599 ratio 2.732 null 1.001 | misses 350 10639
+D subject at  8: before  342158 after  935648 ratio 2.735 null 1.000 | misses 347 10806
+D subject at 16: before  343156 after  926341 ratio 2.699 null 1.000 | misses 375 10420
+D subject at 24: before  347166 after  937276 ratio 2.700 null 0.992 | misses 348 10562
+D subject at 32: before  343223 after  934089 ratio 2.722 null 0.997 | misses 377 10553
+D subject at 40: before  343069 after  927217 ratio 2.703 null 0.999 | misses 352 10569
+D subject at 48: before  343341 after  929151 ratio 2.706 null 0.997 | misses 345 10642
+D subject at 56: before  340947 after  930368 ratio 2.729 null 1.002 | misses 337 10631
+D subject at  1: before  342069 after  932143 ratio 2.725 null 1.000 | misses 351 10671
+D subject at 13: before  342131 after  944170 ratio 2.760 null 1.000 | misses 350 10511
+D SUMMARY ratio min 2.699 median 2.723 max 2.760

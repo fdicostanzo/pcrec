@@ -47,5 +47,7 @@ SAB_REACH='"$PCREC" --features all --memfn=no-window-search -fno-landmark-walk -
 SAB_REACH_EXPECT="REACH-PICK-NONE-MASS"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return rate ? (uint32_t)m : uniform_mass(k);'
-SAB_AFTER='    return rate ? (uint32_t)m : uniform_mass(1);   /* SABOTAGE S461 */'
+# RE-ANCHORED 2026-12-23 (lane pairprice, R-60 PAIR): the NONE answer is priced like a rated one, so the plant drops the
+# member count from both factors (`*k = 1`): every position priced as one member, as before.
+SAB_BEFORE='    return rate ? (uint32_t)m : uniform_mass(*k);'
+SAB_AFTER='    if (!rate) { *k = 1; return uniform_mass(1); } return (uint32_t)m;   /* SABOTAGE S461 */'

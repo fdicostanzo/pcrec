@@ -21,8 +21,8 @@ question table or named exception, against the kit's sources:
   C  THE PLANTS (the check's failing direction; skipped by --no-plants):
      two byte-identical copies of a member's decider loop, each pasted into
      an UNLISTED function of a scratch copy of the sources -- the first loop
-     holding a_mass_choose's pick (window.c's `kit_pick_takes(&best,
-     p->mass`), the run decision's window loop (presence.c's
+     holding a_mass_choose's pick (window_stop.c's `kit_pick_takes(&best,
+     cost, row`), the run decision's window loop (presence.c's
      `kit_pick_takes(&bw, wm`, kit_pres_picks' until K38-1) and kit_run_member's own (window.c's
      `kit_pick_takes(&b, c.v`); since unit 1d every argmin asks the one
      before-relation kit_pick_takes, so its call `pick_takes(` is a LIVE
@@ -455,7 +455,7 @@ def main():
     if not a.no_plants:
         # D's plants: a reader asking the run member directly; one asking the
         # window's row beside the run decision
-        for label, body in (("kit_run_member", "    (void)kit_run_member(NULL, NULL, NULL, 0, 0, NULL, 0);\n"),
+        for label, body in (("kit_run_member", "    (void)kit_run_member(NULL, NULL, NULL, 0, 0, NULL, 0, 1);\n"),
                             ("kit_run_member alias", "    void *census_alias = (void *)kit_run_member;\n"),
                             ("T_WINDOW", "    (void)kit_pick_takes(&b, 0, T_WINDOW, 0);\n")):
             text = ("\nstatic void census_reader(void)\n{\n    kit_pick b = KIT_PICK_NONE;\n" + body + "}\n")
@@ -467,7 +467,7 @@ def main():
                 (ok() if any("census_reader" in e for e in perr) else
                  bad("run-callers plant %s (a direct call in an unlisted function) did not turn D red" % label))
                 print("run-callers plant %s: %d error(s)" % (label, len(perr)))
-        for anchor, opener in (("kit_pick_takes(&best, p->mass", "for ("),
+        for anchor, opener in (("kit_pick_takes(&best, p->cost, row", "for ("),
                                ("kit_pick_takes(&bw, wm", "for (int w"),
                                ("kit_pick_takes(&b, c.v", "for (")):
             fname = holder(src, anchor)

@@ -50,6 +50,7 @@
 #include "core/internal.h"
 #include "core/findings.h"
 #include "enc/enc.h"
+#include "../memfn/include/memfn.h"   /* mf_search_cost: what a search costs */
 
 /* One bundle of the embedded store: its name and its `.rxt` text. */
 typedef struct {
@@ -652,22 +653,38 @@ int pcrec_find_pick(const uint32_t *rate, const unsigned char *cand,
     return best;
 }
 
-uint32_t pcrec_find_pos_mass(const uint32_t *rate, const unsigned char *pos)
+/* The summed rate of position `pos`'s members, *k their number; NONE the
+ * uniform mass of that number. */
+static uint32_t pos_mass(const uint32_t *rate, const unsigned char *pos, int *k)
 {
     unsigned long long m = 0;
-    int k = 0;
+    *k = 0;
     for (int b = 0; b < 256; b++)
-        if ((pos[b >> 3] >> (b & 7)) & 1) { k++; if (rate) m += rate[b]; }
-    return rate ? (uint32_t)m : uniform_mass(k);
+        if ((pos[b >> 3] >> (b & 7)) & 1) { ++*k; if (rate) m += rate[b]; }
+    return rate ? (uint32_t)m : uniform_mass(*k);
+}
+
+uint32_t pcrec_find_pos_mass(const uint32_t *rate, const unsigned char *pos)
+{
+    int k;
+    return pos_mass(rate, pos, &k);
+}
+
+uint32_t pcrec_find_pos_cost(const uint32_t *rate, const unsigned char *pos,
+                             int price)
+{
+    int k;
+    uint32_t m = pos_mass(rate, pos, &k);
+    return mf_search_cost(price, m, (unsigned)k);
 }
 
 int pcrec_find_pos_pick(const uint32_t *rate, const unsigned char *const *cand,
-                        int n, int rightmost)
+                        int n, int rightmost, int price)
 {
     int best = rightmost;
-    uint32_t lo = pcrec_find_pos_mass(rate, cand[best]);
+    uint32_t lo = pcrec_find_pos_cost(rate, cand[best], price);
     for (int i = 0; i < n; i++) {
-        uint32_t m = pcrec_find_pos_mass(rate, cand[i]);
+        uint32_t m = pcrec_find_pos_cost(rate, cand[i], price);
         if (m < lo) { lo = m; best = i; }
     }
     return best;
@@ -755,7 +772,7 @@ int pcrec_find_set_pick(const uint32_t *rate, const unsigned char bits[32],
  * found in ZERO of 912 real `-e utf8` runs, so the rightmost rule closes it
  * with no byte-range logic (D77). */
 int pcrec_find_run_scan_index(const uint32_t *rate, const unsigned char *const *pos,
-                              int n)
+                              int n, int price)
 {
     /* `bytes[0..n)`, n <= PCREC_MAX_REQ_RUN_SCAN by its one caller's own
      * bound (RbRun/ReqRun's `whole` array, src/facts/facts_derive.h,
@@ -770,7 +787,7 @@ int pcrec_find_run_scan_index(const uint32_t *rate, const unsigned char *const *
     const unsigned char *cand[PCREC_MAX_REQ_RUN_SCAN];
     int i;
     for (i = 0; i < n; i++) cand[i] = pos[n - 1 - i];
-    return n - 1 - pcrec_find_pos_pick(rate, cand, n, 0);
+    return n - 1 - pcrec_find_pos_pick(rate, cand, n, 0, price);
 }
 
 /* A per-set cost input (the DFA candidate rate; the offset-k selection's

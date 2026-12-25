@@ -42,9 +42,8 @@ COST = [
     (r"(?m)^ab*c", "byte", b"ab\n", b"", 1.01, "more"),
     (r"foo\d*,", "byte", b"foo12 ", b"", 1.01, "more"),
     (r"(?:alpha|alps|alp)x", "utf8", b"alpha ", b"", 1.01, "more"),
-    # tested by an older row today; PAIR and SPAN (look_locate.md) would drop
-    # them without this one
-    (r"(?i:t)e +y", "byte", b"te ", b"", 1.01, "same"),
+    # tested by an older row today; SPAN (look_locate.md) would drop it without
+    # this one
     (r"(?<=id=)[a-z ]*,", "byte", b"id=on ", b"", 1.01, "same"),
     (r"foo\d*,", "byte", b"foo12, ", b"", 4.0, "price"),
     (r"foo\d*,", "byte", b"aaaaaaaa", b",", 2.01, "price"),
@@ -60,11 +59,15 @@ TEXT = [
     (r"(?<=ab|b)a", "byte", OFF + "," + G1, "emitted", "0", {}, None),
     (r"(?<=ab|b)a", "byte", G1, "emitted", "0", {}, None),
     (r"foo.*bar", "byte", "", "emitted", "none", {"b": 1, "f": 1}, None),
+    # an older row's until a pair was priced as two searches (tuning.md §2.60):
+    # the search stops on `e` now, and only the lone test keeps `y`
+    (r"(?i:t)e +y", "byte", "", "emitted", "none", {"y": 1}, None),
+    (r"(?i:t)e +y", "byte", OFF, "dominated", "none", {"y": 0}, None),
     (r"x\d*", "byte", "", "dominated", "none", {"x": 1}, None),
     (r"(?:alpha|alps|alp)x", "utf8", "", "emitted", "0", {"x": 1}, "x"),
     (r"(?:alpha|alps|alp)x", "utf8", OFF, "emitted", "0", {"x": 0}, ""),
 ]
-COST_FLOOR, TEXT_FLOOR = 9, 12
+COST_FLOOR, TEXT_FLOOR = 8, 14
 
 
 def loads3(pcrec, root, pat, enc, flags, unit, suffix):

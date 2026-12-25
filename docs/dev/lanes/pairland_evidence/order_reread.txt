@@ -1,0 +1,33 @@
+byte  (?<!x)ab(?<!xb)                  csource   first 1.053 | x0.993 (null 1.005) miss 541->549  x0.762 (null 0.769) miss 2584->646  x0.998 (null 1.001) miss 622->604
+byte  (?<!x)ab(?<!xb)                  apache    first 1.071 | x0.976 (null 1.033) miss 712->664  x0.979 (null 1.017) miss 872->657  x0.979 (null 1.014) miss 1032->836
+byte  (?<!x)ab(?<!xb)                  keyvalue  first 1.066 | x1.123 (null 1.013) miss 2258->3844  x1.154 (null 0.982) miss 2152->3980  x1.152 (null 1.021) miss 1968->3791
+utf8  (?(DEFINE)(?<g>\\bab))(?&g)      randprint first 1.078 | x0.980 (null 1.002) miss 51->28  x0.967 (null 0.998) miss 52->32  x0.946 (null 0.993) miss 59->30
+utf8  (?:(?<=b)|(?<=x))cd              json      first 1.054 | x1.027 (null 0.992) miss 1132->1382  x1.055 (null 1.032) miss 775->1264  x1.014 (null 0.991) miss 815->1394
+utf8  (?:(?<=b)|(?<=x))cd              keyvalue  first 1.065 | x0.989 (null 0.983) miss 9892->9776  x0.993 (null 1.000) miss 10259->10356  x1.001 (null 0.996) miss 9922->9912
+utf8  (?<!x)ab(?<!xb)                  json      first 1.053 | x1.035 (null 1.062) miss 1987->2765  x1.035 (null 0.985) miss 1850->2669  x0.985 (null 0.956) miss 2593->2785
+utf8  (?<=[a-z])\\x{e9}                randprint first 1.064 | x1.006 (null 0.989) miss 8->8  x0.999 (null 1.064) miss 8->8  x0.964 (null 0.987) miss 8->8
+utf8  (?<=a)(?<=a)bc                   apache    first 1.059 | x1.081 (null 1.012) miss 3493->4582  x1.117 (null 1.022) miss 3108->4342  x1.109 (null 0.993) miss 3478->4595
+utf8  (?<=a)\\x{100}                   csource   first 1.060 | x1.021 (null 1.030) miss 38->35  x1.019 (null 1.003) miss 33->30  x1.053 (null 0.984) miss 36->39
+utf8  (?<=q)a:                         json      first 1.062 | x1.019 (null 0.999) miss 1908->1880  x1.011 (null 0.994) miss 1816->1819  x1.016 (null 1.009) miss 1908->1778
+utf8  [ab]/user                        apache    first 1.181 | x1.042 (null 0.995) miss 4115->3678  x1.184 (null 1.019) miss 4073->5313  x1.093 (null 0.995) miss 3594->3990
+utf8  [ab]foo|[cd]foo                  synthlog  first 1.053 | x1.141 (null 1.000) miss 1709->3578  x1.164 (null 1.004) miss 1593->3460  x1.118 (null 0.981) miss 1570->3572
+utf8  \\bfoo\\B                        synthlog  first 1.089 | x0.925 (null 0.917) miss 4262->3724  x1.056 (null 0.984) miss 2081->3660  x1.005 (null 0.987) miss 2859->3853
+byte  .{3}cat                          apache    first 1.123 | x1.090 (null 0.950) miss 2911->4859  x1.164 (null 1.040) miss 2652->4830  x1.133 (null 1.011) miss 2708->5023
+byte  .{3}cat                          keyvalue  first 1.058 | x1.034 (null 0.959) miss 1369->1800  x1.078 (null 1.028) miss 1400->2138  x1.075 (null 1.065) miss 1120->1835
+byte  [a[.b]c]d.]                      apache    first 1.077 | x0.977 (null 0.991) miss 422->353  x1.010 (null 1.005) miss 407->422  x0.962 (null 0.980) miss 480->479
+byte  [ab]/user                        csource   first 1.051 | x1.011 (null 0.998) miss 118->124  x0.999 (null 1.013) miss 108->121  x0.970 (null 0.942) miss 112->125
+byte  [ab]foo|[cd]foo                  csource   first 1.377 | x0.882 (null 0.963) miss 6999->5481  x0.910 (null 0.945) miss 6796->4934  x0.926 (null 1.044) miss 6800->5006
+byte  \\Bfoo\\b                        json      first 1.065 | x1.035 (null 0.995) miss 1070->1633  x1.043 (null 0.994) miss 885->1607  x1.054 (null 1.013) miss 871->1715
+utf8  (?<![a-z])cat                    english   first 1.053 | x1.020 (null 1.003) miss 29->78  x1.007 (null 1.000) miss 28->74  x1.000 (null 0.999) miss 30->78
+utf8  (?<!x)ab(?<!xb)                  csource   first 1.079 | x1.010 (null 0.999) miss 681->745  x1.014 (null 0.996) miss 622->797  x1.001 (null 0.997) miss 532->618
+utf8  (?<=[a-z])\\x{e9}                english   first 1.114 | x1.005 (null 1.007) miss 8->8  x1.003 (null 1.005) miss 8->8  x1.016 (null 1.062) miss 8->8
+utf8  (?<=a)(?<=a)bc                   csource   first 1.068 | x0.950 (null 0.991) miss 19140->16683  x0.967 (null 0.942) miss 18177->15814  x0.938 (null 0.956) miss 18616->15958
+utf8  [ab]foo|[cd]foo                  json      first 1.071 | x1.027 (null 1.000) miss 1178->1272  x1.038 (null 0.994) miss 1230->1332  x1.041 (null 0.997) miss 1179->1356
+crafted (?<![a-z])cat                              on xcat                   cyc x1.030 (null 1.002) ins x1.073
+crafted \bfoo                                      on xfoo                   cyc x1.000 (null 0.998) ins x1.091
+crafted b'(?:(?<=b)|(?<=x))cd' does not move
+crafted [ab]/user                                  on c/user                 cyc x1.039 (null 0.996) ins x1.051
+crafted [ab]/user/home/directory                   on c/user/home/directory  cyc x0.985 (null 1.000) ins x1.032
+crafted b'(?<!x)abcdefghijklmnopqrstuvwxyz0123456789' does not move
+crafted \bfoo                                      on xfab                   cyc x0.994 (null 1.003) ins x0.841
+crafted [ab]/user                                  on b/usex                 cyc x1.004 (null 1.008) ins x0.878

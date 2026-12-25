@@ -1,0 +1,14 @@
+cells 270; nulls outside 0.97..1.03 after up to 3 reads: 3, worst ['1.041', '1.043', '1.080']; timed/cycles ratio: median 1.005, 5%..95% 0.987..1.095
+forms (population):  {'cover/none': 154, 'unanchored/handoff': 53, 'unanchored/offset-set': 51, 'unanchored/run-pinned': 3}
+cycles = 0.371 instr + 29.8 misses + 0.0070 bytes; fitted/true 5%..95% 0.79..1.23
+slower 97: hands over earlier (>5% of the text) 1, later 0; has an automaton after the search 35; more hits 95; misses carry over half of the cycles moved 4, over a tenth 4; counted <= 1.05: 31; median misses a hit 0.004 -> 0.004
+faster 131: hands over earlier (>5% of the text) 1, later 0; has an automaton after the search 54; more hits 39; misses carry over half of the cycles moved 0, over a tenth 0; counted <= 1.05: 131; median misses a hit 0.007 -> 0.005
+all    261: hands over earlier (>5% of the text) 2, later 0; has an automaton after the search 107; more hits 159; misses carry over half of the cycles moved 4, over a tenth 8; counted <= 1.05: 195; median misses a hit 0.006 -> 0.005
+hands over earlier: 2 cells, slower 1, faster 1, mean timed x0.708
+   tr-phrase-4   timed 1.102 counted 0.961 share 3.66->3.49 first part  42% ->   2%, unanchored/offset-set
+   es-phrase-8   timed 0.455 counted 0.409 share 3.19->1.73 first part 100% ->  23%, unanchored/handoff
+one pass by a fresh process against trained: ratio of ratios median 1.028; slower/faster by one pass 76/163; misses a hit after: trained 0.005 once 0.901
+slower and the new byte NOT commoner: [('tr-phrase-4', 'tr', 1.1017), ('(?:(?<=b)|(?<=x))cd', 'csource', 1.0626)]
+slower, extra misses x 30 cycles over a tenth of the extra cycles: [('pt-phrase-19', 'pt', 1.25), ('(?:(?<=b)|(?<=x))cd', 'csource', 0.95), ('(?:x(?<=ax)|y)cd', 'csource', 0.52), ('(a(?i)b)c', 'csource', 0.52)]
+over 5% of the text left to the automaton: before 24 after 25
+faster and the new byte commoner in the text: 38

@@ -1,0 +1,13 @@
+B k0   before   922302 after   970713 ratio 1.052 null 0.997 | misses  10542  12305 | orig ratio 1.052
+B k8   before   999049 after  1101348 ratio 1.102 null 1.042 | misses  12997  13884 | orig ratio 0.915
+B k16  before  1020714 after   974290 ratio 0.955 null 0.906 | misses  12022  12412 | orig ratio 1.062
+B k24  before   944912 after  1138465 ratio 1.205 null 1.048 | misses  10948  16375 | orig ratio 1.057
+B k32  before  1076622 after  1112318 ratio 1.033 null 0.992 | misses  13601  14979 | orig ratio 1.040
+B k40  before  1083544 after  1117657 ratio 1.031 null 1.010 | misses  13680  14950 | orig ratio 1.027
+B k48  before  1063249 after  1116426 ratio 1.050 null 1.001 | misses  13333  14840 | orig ratio 1.027
+B k56  before  1068379 after  1116689 ratio 1.045 null 0.994 | misses  13563  14811 | orig ratio 1.040
+B f0   before   927449 after   971935 ratio 1.048 null 1.007 | misses  10697  12056 | orig ratio 1.060
+B f16  before  1087014 after  1111828 ratio 1.023 null 0.982 | misses  13997  14959 | orig ratio 1.018
+B f32  before  1076286 after  1121549 ratio 1.042 null 1.015 | misses  13555  15112 | orig ratio 1.030
+B f48  before  1076000 after  1123091 ratio 1.044 null 1.002 | misses  14135  15295 | orig ratio 1.025
+B SUMMARY placements 12 ratio min 0.955 median 1.044 max 1.205 | before min/med/max 922302 1065814 1087014 | after 970713 1114372 1138465 | worst null 0.906

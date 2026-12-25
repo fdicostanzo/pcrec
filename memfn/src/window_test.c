@@ -12,37 +12,17 @@
 #include "window.h"
 
 
-/* THE CANDIDATE TEST at C into `t`: the bound's lower half (where `lower`;
- * E-find raises C past it once, before its loop: wf_raise), then every plan
- * position but the lone index `w->skip` (-1: none) in ascending offset, a
- * C-run stretch (E-find's `grp`) as ONE run compare at its first position,
- * and each stored ONE-CLASS stretch by its chosen row's render column. A run
- * compare is the sink's (runcmp.c writes C-string literals), so where one is
- * met the text so far goes to `o` first and `t` starts again; the floor
- * forms none (its `grp` is -1 throughout) and passes no sink. */
-static int wf_test_to(wf_rc *rc, kb *t, mf_sink *o, int lower)
+/* One plan entry's test into `t`: a C-run stretch (E-find's `grp`) as ONE run
+ * compare at its first position, through the sink (runcmp.c writes C-string
+ * literals, so the text so far goes to `o` first and `t` starts again); the
+ * stored ONE-CLASS stretch *si where it begins at `i`, by its chosen row's
+ * render column; else the position alone. The entries tested, or -1 after
+ * kit_fail. */
+static int entry_test(wf_rc *rc, kb *t, mf_sink *o, unsigned i, unsigned *si)
 {
     const struct wf_plan *w = rc->w;
     mf_art *art = rc->art;
-    kb_puts(t, "(");
-    int first = !(lower && wf_lower(rc, t));
-    unsigned si = 0;                    /* the next stored stretch           */
-    for (unsigned i = 0; i < w->n; i++) {
-        if ((int)i == w->skip) continue;
-        if (w->grp[i] >= 0 && i && w->grp[i - 1] == w->grp[i]) continue;
-        if (!first) kb_puts(t, " && ");
-        first = 0;
-        if (si < w->nstr && w->str[si].i == i) {
-            const struct wf_stretch *st = &w->str[si++];
-            if (wf_span_render(rc, t, st)) return -1;
-            i += st->k - 1;
-            continue;
-        }
-        if (w->grp[i] < 0) {
-            if (wf_pos_test(rc, t, i)) return -1;
-            continue;
-        }
-        /* C-run: one compare of the stretch, every position core */
+    if (w->grp[i] >= 0) {               /* C-run: every position core        */
         if (!o) return kit_fail(art, "window family: a run compare with no sink");
         kb base;
         kb_init(&base, art->a);
@@ -51,7 +31,47 @@ static int wf_test_to(wf_rc *rc, kb *t, mf_sink *o, int lower)
         if (base.oom || wf_put(art, o, t)) return kit_fail(art, "window family: out of memory");
         if (run_cmp_render(art, &w->runs->term[w->grp[i]], base.p, 0, o)) return -1;
         kb_init(t, art->a);
+        return 1;
     }
+    if (*si < w->nstr && w->str[*si].i == i) {
+        const struct wf_stretch *st = &w->str[(*si)++];
+        return wf_span_render(rc, t, st) ? -1 : (int)st->k;
+    }
+    return wf_pos_test(rc, t, i) ? -1 : 1;
+}
+
+/* THE CANDIDATE TEST at C into `t`: the bound's lower half (where `lower`;
+ * E-find raises C past it once, before its loop: wf_raise), then every plan
+ * position but the lone index `w->skip` (-1: none), in ascending offset within
+ * each of two passes: THE TEXT FIRST (C-text), the C-run compares, then the
+ * rest (the byte in front of a match, a class beside the run). Denied
+ * (`no-text-first`), one pass takes every entry in ascending offset.
+ * The order is a speed and never an answer: the bound was tested before, so
+ * every byte read here lies inside the subject. The run's compare refuses
+ * nearly every false hit in one branch; tested first, a class or the byte in
+ * front costs a branch or two at every hit and spoils the guess of the run's
+ * (docs/dev/lanes/pairwhy_report.md, cell B). The floor forms no run compare
+ * (its `grp` is -1 throughout) and passes no sink. */
+static int wf_test_to(wf_rc *rc, kb *t, mf_sink *o, int lower)
+{
+    const struct wf_plan *w = rc->w;
+    kb_puts(t, "(");
+    int first = !(lower && wf_lower(rc, t));
+    unsigned si = 0;                    /* the next stored stretch           */
+    for (int pass = w->text_first ? 0 : 1; pass < 2; pass++)
+        for (unsigned i = 0; i < w->n;) {
+            int run = w->grp[i] >= 0;
+            if ((int)i == w->skip || (run && i && w->grp[i - 1] == w->grp[i]) ||
+                (w->text_first && run != (pass == 0))) {
+                i++;
+                continue;
+            }
+            if (!first) kb_puts(t, " && ");
+            first = 0;
+            int k = entry_test(rc, t, o, i, &si);
+            if (k < 0) return -1;
+            i += (unsigned)k;
+        }
     kb_puts(t, first ? "1)" : ")");
     return 0;
 }

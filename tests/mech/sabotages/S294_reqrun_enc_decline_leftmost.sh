@@ -45,9 +45,10 @@ SAB_DOC_FIGURE="tests/codegen/run_prechecks.sh is the whole detector: §3.6/§3.
 SAB_REACH='"$PCREC" --features all -p rx -e utf8 -o "$REACH_TMP/o.c" --pattern "é@" && grep -q "^#define RX_REQ_BYTE \"64\"" "$REACH_TMP/o.c" && grep -q "^#define RX_REQ_RUN \"c3a940@2\"" "$REACH_TMP/o.c" && echo REACH-REQRUN-ENC-RIGHTMOST'
 SAB_REACH_EXPECT="REACH-REQRUN-ENC-RIGHTMOST"
 SAB_COUNT=1
-SAB_BEFORE='        uint32_t m = pcrec_find_pos_mass(rate, cand[i]);
+# RE-ANCHORED 2026-12-23 (lane pairprice, R-60 PAIR): pcrec_find_pos_mass takes the price of a pair; same plant, same intent.
+SAB_BEFORE='        uint32_t m = pcrec_find_pos_cost(rate, cand[i], price);
         if (m < lo) { lo = m; best = i; }'
-SAB_AFTER='        uint32_t m = pcrec_find_pos_mass(rate, cand[i]);
+SAB_AFTER='        uint32_t m = pcrec_find_pos_cost(rate, cand[i], price);
         if (m <= lo) { lo = m; best = i; }   /* SABOTAGE S294: ties to the LAST candidate, the leftmost */'
 SAB_FILE2="src/core/findings.c"
 SAB_BEFORE2='        uint32_t m = cube_mass(rate, cand[i], care ? care[i] : 0xFF);

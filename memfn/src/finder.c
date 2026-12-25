@@ -98,8 +98,8 @@ enum {
     /* bit 8: SF_COVER_R2, retired with R0 (B4') */
     SF_PRES_SPLIT   = 1u << 9,  /* one member of a necessary set, or a run's
                                    window (PR-5's unpicked spans, B3a)        */
-    SF_SET_RARER    = 1u << 10, /* the set's pick strictly rarer than the run's
-                                   scan member (B3a)                          */
+    SF_SET_RARER    = 1u << 10, /* the set's pick strictly cheaper to search for
+                                   than the run's scan member (B3a, R-60)     */
     SF_REQUIRED     = 1u << 11, /* the span's need is REQUIRED (slot PRES)     */
     /* bits 12, 13: retired, never reused (memfn/docs/finder_history.md) */
     SF_TWO_MEMBER   = 1u << 14, /* the stop is two bytes, any two              */
@@ -364,7 +364,7 @@ static const fd_row fd_rows[] = {
       "a measured cell where another member or window verifies cheaper", &ct_p3 },
     { "P4", FD_PRES, KN_P | KN_E, SF_SET_RARER, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
       FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, "pres-set-lead", FB_UNMEASURED_DEFAULT, "B3b",
-      "set-leads, ported: the set's pick strictly rarer than the run's scan member leads",
+      "set-leads, ported: the set's pick strictly cheaper to search for than the run's scan member leads",
       "a measured cell where the run leading is cheaper", &ct_p4 },
     { "P9", FD_PRES, KN_P, 0, 0, { { FL_NONE, NULL, 0, NULL, NULL } },
       FF_UNSTATED, FF_UNSTATED, { 1, 0, 0, 0 }, NULL, FB_UNMEASURED_DEFAULT, "B3b",

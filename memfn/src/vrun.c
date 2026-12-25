@@ -40,8 +40,11 @@
  * below the next untested candidate masked off.
  *
  * SECOND FILTER POSITION (KB): the kit's reading of pcrec's ranking (D157:
- * `rank_n`/`rank_pos`/`rank_ppm`, the RUN term's positions ordered by
- * pcrec's prior rate, rarest first; request RQ-2). KB is the FIRST ranked
+ * `rank_n`/`rank_pos`/`rank_ppm`, the RUN term's positions, the cheapest to
+ * search for first, priced as its scalar search; requests RQ-2, R-60). That
+ * price is the scalar search's: here a pair costs one compare as a byte does,
+ * so the order may name the commoner of two positions (review r313 F2; a wash
+ * on the texts counted, [MEMFN-POSCOST]). KB is the FIRST ranked
  * position other than KA, and its compare is ANDed with KA's before the
  * movemask (R-1's `ffl`: `vmask(vand(eq_KA, eq_KB))`). No KB (KA alone,
  * R-13's filter) at a level that reads one position (w16, below), or where

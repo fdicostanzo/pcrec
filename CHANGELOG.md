@@ -26,6 +26,26 @@ scaffolding version, which changes far more often than a release does. See
 
 ### Changed
 
+- **What to look for is picked by its price in processor cycles**, so a
+  search for either of two bytes costs more than one for a single byte
+  (`docs/spec/tuning.md` §2.60). `(ab|cd)e` now looks for `e`, not for `a` or
+  `c`. A few patterns with a letter in both cases or a two-way class change,
+  about 40% less work on average and up to x2.5 more on the three texts
+  counted (x4.4 on another log), where the single byte is much commoner in
+  the text. `--memfn=no-pair-price` gives the previous choice. No answer
+  changes.
+- **After a hit, the literal text is tested before the byte in front of it**
+  and before the classes beside it (`docs/spec/tuning.md` §2.61): `[ab]/user`
+  tests `user` first. About 9% less work where it applies;
+  `--memfn=no-text-first` gives the previous order. No answer changes.
+- **`rx_info.subject_ceiling` is a promise now** (`docs/spec/match_api.md`
+  §6): with a figure over 1, no search gives up for want of frames on a text
+  of at most that many bytes, on the default storage. It used to leave out
+  work that consumes no byte (a repeat that matches empty, a call, a
+  lookaround's body), so some patterns gave up below it: `(?:(a)?){4000}x`
+  said 768 and gave up on one byte. About one in four of the test corpus's
+  patterns with a limit says a lower figure, some of them 1; none says a
+  higher one. No answer changes.
 - **`pcrec-analyze` refuses what the compiler would refuse, and `--merge`
   needs no digest.** Every part names its whole file by size and sha256, so
   `--shard` and `--merge` write a loadable analysis on their own; parts must be

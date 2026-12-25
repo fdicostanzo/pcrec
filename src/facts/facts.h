@@ -160,7 +160,8 @@ bool pcrec_req_cube(const unsigned char *pos, int *t, int *k);
  * the `req_byte` fact (src/facts/req.c `pcrec_req_pick`, over the consumed
  * extent) and the trace build's set-leads shadow (over the whole run) ask
  * (span_arms §14.3 D-6, RM-4). */
-int pcrec_run_scan_index(const uint32_t *rate, const ReqRun *run, int lo, int hi);
+int pcrec_run_scan_index(const uint32_t *rate, const ReqRun *run, int lo, int hi,
+                         int price);
 
 /* Is byte `b` a member of the run's position `i`? */
 static inline bool pcrec_run_has(const ReqRun *r, int i, int b)

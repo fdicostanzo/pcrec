@@ -119,15 +119,16 @@ static void a_model_choose(wf_x *x)
 }
 
 /* A-mass: over the STOP candidates (`cands`: core, not the full set), the
- * least mass (PICK's position mass), ties per the TIE table (a stretch
- * position to the higher offset, a set position to the lower).
+ * cheapest search (kit_find_cost), ties
+ * per the TIE table (a stretch position to the higher offset, a set position
+ * to the lower).
  * THE IN-RUN STOP (R-38 K38-2a, the kit ruling [r1.3 K7]): inside a stated
  * verify-YES run R, the stretch candidates are THE RUN DECISION's to order
  * (kit_run_decide over R's positions as C-meet left them, asked from each
  * answer as translate's ranking asks it): only the first of them in its
  * order is a candidate here, so a re-ruled run tie (the lever run-tie-left)
  * moves the stop with the member C-pin holds it to. Under the incumbent tie
- * that first one is the walk's own pick among them (the least mass, the
+ * that first one is the walk's own pick among them (the least cost, the
  * higher offset), so the stop is today's. A verify-NO R keeps the stretch
  * row: its member is that site's own decision (run_member). */
 static int a_mass_holds(const wf_x *x)
@@ -169,8 +170,8 @@ static void a_mass_choose(wf_x *x)
         if (r && p->stretch && o >= r->start && o < r->start + r->len && o != rs)
             continue;                   /* inside R: the run decision's one */
         int row = p->stretch ? T_MASS_STRETCH : T_MASS_SET;
-        if (kit_pick_takes(&best, p->mass, row, (int32_t)k + WF_LO))
-            best = (kit_pick){ (int)k, (int32_t)k + WF_LO, p->mass };
+        if (kit_pick_takes(&best, p->cost, row, (int32_t)k + WF_LO))
+            best = (kit_pick){ (int)k, (int32_t)k + WF_LO, p->cost };
     }
     m->has_stop = 1;
     m->stop = best.key;

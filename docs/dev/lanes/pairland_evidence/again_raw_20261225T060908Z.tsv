@@ -1,0 +1,401 @@
+# commit 4db3035d06de438299a0224f05aeb0d1066a9ee8; compiler sha256 611d554e09f99256; again_counted.tsv sha256 822e4b28afaffcd6
+# load at the start: 2.32 1.36 1.33 1/847 3358231; loadshame --present: watched applications (present whether or not a window is visible; a closed window may leave processes):
+#     none present
+# kind	pattern	file	group	class	counted	timed	pairs	answers	first reading (9 pairs), where it was read again	PAIR's ratio in the first run
+null	0	apache				1.0012	9			
+null	1	apache				1.0001	9			
+null	2	apache				1.0001	9			
+null	0	c-ctilde				1.0013	9			
+null	1	c-ctilde				1.0006	9			
+null	2	c-ctilde				0.9988	9			
+null	0	c-etilde				0.9998	9			
+null	1	c-etilde				1.0001	9			
+null	2	c-etilde				0.9999	9			
+null	0	cs				1.0002	9			
+null	1	cs				1.0002	9			
+null	2	cs				0.9993	9			
+null	0	csource				1.0017	9			
+null	1	csource				1.0038	9			
+null	2	csource				0.9947	9			
+null	0	de				1.0000	9			
+null	1	de				1.0001	9			
+null	2	de				1.0001	9			
+null	0	english				1.0001	9			
+null	1	english				0.9997	9			
+null	2	english				0.9999	9			
+null	0	es				1.0010	9			
+null	1	es				1.0003	9			
+null	2	es				1.0003	9			
+null	0	fr				1.0004	9			
+null	1	fr				1.0002	9			
+null	2	fr				1.0001	9			
+null	0	pl				1.0005	9			
+null	1	pl				1.0000	9			
+null	2	pl				1.0009	9			
+null	0	pt				0.9994	9			
+null	1	pt				1.0001	9			
+null	2	pt				1.0002	9			
+null	0	randprint				1.0002	9			
+null	1	randprint				1.0000	9			
+null	2	randprint				1.0001	9			
+null	0	tr				1.0001	9			
+null	1	tr				1.0001	9			
+null	2	tr				1.0006	9			
+null	0	vi				1.0010	9			
+null	1	vi				0.9997	9			
+null	2	vi				0.9998	9			
+# null cells 42, min 0.995 max 1.004, noise rule met
+real	(ab|cd)e	english	price	rarer	0.9568	0.9810	9	equal		0.9817
+real	(ab|cd)e	csource	price	rarer	0.9212	0.9232	9	equal		0.9211
+random	(ab|cd)e	randprint	price	rarer	0.3362	0.4182	9	equal		0.4174
+crafted	(ab|cd)e	c-etilde	price	new-dense	105.7237	136.5274	9	equal		138.7529
+crafted	(ab|cd)e	c-ctilde	price	old-dense	0.0029	0.0032	9	equal		0.0032
+real	a[\18]b	csource	price	commoner	2.4498	2.6864	9	equal		2.7130
+real	(?i)ab(?-i:c)	english	price	same	1.0000	1.0000	0	equal	one program	2.1901
+real	(?i)ab(?-i:c)	csource	price	same	1.0000	1.0000	0	equal	one program	2.6897
+real	(?:x(?<=ax)|y)cd	english	price	commoner	1.0997	1.4997	9	equal		1.4990
+pop	cs-word-3	cs	price	same	1.0000	1.0000	0	equal	one program	1.3059
+pop	cs-word-8	cs	price	same	1.0000	1.0000	0	equal	one program	1.6064
+pop	cs-word-9	cs	price	same	1.0000	1.0000	0	equal	one program	1.5174
+pop	cs-word-10	cs	price	rarer	0.6445	0.7555	9	equal		0.7555
+pop	cs-word-12	cs	price	rarer	0.5304	0.6812	9	equal		0.6818
+pop	cs-word-16	cs	price	new-dense	1.1330	1.3125	9	equal		1.3126
+pop	cs-word-18	cs	price	rarer	0.6032	0.7101	9	equal		0.7101
+pop	cs-word-25	cs	price	same	1.0000	1.0000	0	equal	one program	0.9212
+pop	cs-word-26	cs	price	rarer	0.5477	0.7342	9	equal		0.7345
+pop	cs-word-28	cs	price	new-dense	1.1335	1.3139	9	equal		1.3130
+pop	cs-word-32	cs	price	same	1.0000	1.0000	0	equal	one program	1.5578
+pop	cs-word-33	cs	price	rarer	0.4970	0.6056	9	equal		0.6053
+pop	cs-word-35	cs	price	same	1.0000	1.0000	0	equal	one program	1.6249
+pop	cs-phrase-0	cs	price	same	1.0000	1.0000	0	equal	one program	1.5112
+pop	cs-phrase-2	cs	price	same	1.0000	1.0000	0	equal	one program	0.6861
+pop	cs-phrase-10	cs	price	same	1.0000	1.0000	0	equal	one program	1.5989
+pop	cs-phrase-12	cs	price	same	1.0000	1.0000	0	equal	one program	1.5786
+pop	pl-word-0	pl	price	same	1.0000	1.0000	0	equal	one program	0.8672
+pop	pl-word-1	pl	price	same	0.9807	0.9753	9	equal		1.0273
+pop	pl-word-8	pl	price	commoner	0.7845	1.0076	9	equal		1.0063
+pop	pl-word-10	pl	price	same	1.0000	1.0000	0	equal	one program	1.4774
+pop	pl-word-11	pl	price	same	1.0000	1.0000	0	equal	one program	1.4376
+pop	pl-word-13	pl	price	same	1.0000	1.0000	0	equal	one program	1.0710
+pop	pl-word-16	pl	price	same	1.0000	1.0000	0	equal	one program	2.0804
+pop	pl-word-17	pl	price	same	0.9806	0.9777	9	equal		1.0296
+pop	pl-word-18	pl	price	same	1.0000	1.0000	0	equal	one program	1.2468
+pop	pl-word-21	pl	price	rarer	0.5703	0.6539	9	equal		0.6532
+pop	pl-word-23	pl	price	same	0.9986	0.9981	9	equal		1.5174
+pop	pl-word-24	pl	price	same	1.0000	1.0000	0	equal	one program	1.4404
+pop	pl-word-25	pl	price	same	1.0000	1.0000	0	equal	one program	1.0072
+pop	pl-word-26	pl	price	same	1.0000	1.0000	0	equal	one program	0.8649
+pop	pl-word-27	pl	price	rarer	0.2115	0.1933	9	equal		0.1933
+pop	pl-word-35	pl	price	commoner	0.9267	1.0112	9	equal		1.0107
+pop	pl-word-38	pl	price	commoner	0.8721	0.9675	9	equal		0.9654
+pop	pl-phrase-0	pl	price	rarer	0.5717	0.7054	9	equal		0.7057
+pop	pl-phrase-4	pl	price	rarer	0.5625	0.6578	9	equal		0.6572
+pop	pl-phrase-15	pl	price	same	0.9999	1.0001	9	equal		1.2935
+pop	pl-phrase-16	pl	price	same	1.0000	1.0000	0	equal	one program	0.9935
+pop	pl-phrase-17	pl	price	same	1.0000	1.0000	0	equal	one program	0.8573
+pop	pl-phrase-18	pl	price	commoner	0.8413	1.0386	27	equal	1.0367	1.0373
+pop	tr-word-1	tr	price	commoner	0.7614	0.9874	9	equal		0.9893
+pop	tr-word-8	tr	price	commoner	0.7248	0.9599	9	equal		0.9595
+pop	tr-word-9	tr	price	rarer	0.2970	0.3145	9	equal		0.3141
+pop	tr-word-10	tr	price	rarer	0.2416	0.3066	9	equal		0.3072
+pop	tr-word-12	tr	price	same	1.0000	1.0000	0	equal	one program	1.1337
+pop	tr-word-15	tr	price	commoner	0.6557	0.7370	9	equal		0.7369
+pop	tr-word-20	tr	price	same	1.0010	1.0008	9	equal		1.0010
+pop	tr-word-22	tr	price	same	1.0000	1.0000	0	equal	one program	3.2507
+pop	tr-word-23	tr	price	commoner	0.6492	0.9190	9	equal		0.9176
+pop	tr-word-24	tr	price	commoner	0.6611	0.8114	9	equal		0.8110
+pop	tr-word-25	tr	price	commoner	0.7041	1.0137	9	equal		1.0133
+pop	tr-word-28	tr	price	commoner	0.7932	0.9057	9	equal		0.9055
+pop	tr-word-29	tr	price	rarer	0.2778	0.3326	9	equal		0.3321
+pop	tr-word-31	tr	price	rarer	0.5352	0.7182	9	equal		0.7183
+pop	tr-word-33	tr	price	same	1.0012	1.0049	9	equal		1.0040
+pop	tr-word-35	tr	price	same	1.0000	1.0000	0	equal	one program	3.1715
+pop	tr-word-36	tr	price	same	1.0000	1.0000	0	equal	one program	0.6857
+pop	tr-word-37	tr	price	rarer	0.3352	0.3418	9	equal		0.3420
+pop	tr-word-38	tr	price	rarer	0.2425	0.3031	9	equal		0.3032
+pop	tr-phrase-1	tr	price	same	1.0000	1.0000	0	equal	one program	0.7221
+pop	tr-phrase-2	tr	price	same	1.0000	1.0000	0	equal	one program	1.5205
+pop	tr-phrase-4	tr	price	rarer	0.9606	1.1025	9	equal		1.1017
+pop	tr-phrase-7	tr	price	commoner	0.6301	0.7400	9	equal		0.7410
+pop	tr-phrase-11	tr	price	same	1.0000	1.0000	0	equal	one program	0.7065
+pop	tr-phrase-13	tr	price	rarer	0.5283	0.7266	9	equal		0.7272
+pop	tr-phrase-14	tr	price	same	1.0000	1.0000	0	equal	one program	1.9774
+pop	tr-phrase-15	tr	price	rarer	0.3632	0.3747	9	equal		0.3749
+pop	tr-phrase-17	tr	price	same	1.0000	1.0000	0	equal	one program	1.1854
+pop	tr-phrase-18	tr	price	commoner	0.7418	0.9941	9	equal		0.9925
+pop	tr-phrase-19	tr	price	same	1.0000	1.0000	0	equal	one program	1.0129
+pop	pt-word-0	pt	price	commoner	1.5824	2.1171	9	equal		2.1168
+pop	pt-word-1	pt	price	commoner	1.6580	2.1791	9	equal		2.1756
+pop	pt-word-2	pt	price	rarer	0.4960	0.6955	9	equal		0.6947
+pop	pt-word-4	pt	price	commoner	1.3653	2.0578	9	equal		2.0562
+pop	pt-word-7	pt	price	rarer	0.5258	0.7831	9	equal		0.7827
+pop	pt-word-8	pt	price	same	1.0000	1.0000	0	equal	one program	1.1024
+pop	pt-word-10	pt	price	rarer	0.4442	0.6160	9	equal		0.6145
+pop	pt-word-13	pt	price	same	1.0000	1.0000	0	equal	one program	2.0031
+pop	pt-word-17	pt	price	same	1.0000	1.0000	0	equal	one program	1.0639
+pop	pt-word-18	pt	price	same	1.0000	1.0000	0	equal	one program	1.8685
+pop	pt-word-20	pt	price	same	1.0000	1.0000	0	equal	one program	1.8320
+pop	pt-word-21	pt	price	rarer	0.6087	0.6946	9	equal		0.6958
+pop	pt-word-23	pt	price	rarer	0.5324	0.7249	9	equal		0.7254
+pop	pt-word-24	pt	price	rarer	0.4960	0.6946	9	equal		0.6949
+pop	pt-word-25	pt	price	rarer	0.4952	0.6407	9	equal		0.6413
+pop	pt-word-27	pt	price	commoner	1.5974	2.1869	9	equal		2.1883
+pop	pt-word-31	pt	price	same	1.0000	1.0000	0	equal	one program	1.1017
+pop	pt-word-33	pt	price	rarer	0.5874	0.7076	9	equal		0.7071
+pop	pt-word-35	pt	price	rarer	0.5017	0.7448	9	equal		0.7448
+pop	pt-word-36	pt	price	rarer	0.4442	0.6159	9	equal		0.6146
+pop	pt-word-38	pt	price	rarer	0.5206	0.6549	9	equal		0.6537
+pop	pt-word-39	pt	price	same	1.0000	1.0000	0	equal	one program	1.0219
+pop	pt-phrase-0	pt	price	rarer	0.5495	0.6973	9	equal		0.6987
+pop	pt-phrase-1	pt	price	same	1.0001	1.0004	9	equal		1.0004
+pop	pt-phrase-4	pt	price	rarer	0.5043	0.6372	9	equal		0.6366
+pop	pt-phrase-11	pt	price	same	1.0000	0.9995	9	equal		1.0007
+pop	pt-phrase-15	pt	price	rarer	0.4782	0.6408	9	equal		0.6398
+pop	pt-phrase-19	pt	price	same	1.0000	1.0000	0	equal	one program	1.0711
+pop	de-word-0	de	price	same	1.0000	1.0000	0	equal	one program	0.8685
+pop	de-word-2	de	price	rarer	0.4056	0.4842	9	equal		0.4841
+pop	de-word-4	de	price	same	1.0000	1.0000	0	equal	one program	0.4897
+pop	de-word-5	de	price	same	1.0000	1.0000	0	equal	one program	0.8117
+pop	de-word-6	de	price	same	1.0000	1.0000	0	equal	one program	0.4695
+pop	de-word-7	de	price	same	1.0000	1.0000	0	equal	one program	0.4927
+pop	de-word-8	de	price	same	1.0000	1.0000	0	equal	one program	0.4576
+pop	de-word-10	de	price	rarer	0.3835	0.3985	9	equal		0.3982
+pop	de-word-11	de	price	rarer	0.5406	0.7188	9	equal		0.7191
+pop	de-word-13	de	price	rarer	0.4120	0.4794	9	equal		0.4801
+pop	de-word-16	de	price	same	1.0000	1.0000	0	equal	one program	0.4768
+pop	de-word-17	de	price	rarer	0.5797	0.6844	9	equal		0.6844
+pop	de-word-18	de	price	same	1.0000	1.0000	0	equal	one program	1.1769
+pop	de-word-20	de	price	same	1.0000	1.0000	0	equal	one program	0.4769
+pop	de-word-21	de	price	same	1.0000	1.0000	0	equal	one program	0.4589
+pop	de-word-22	de	price	same	1.0000	1.0000	0	equal	one program	0.4481
+pop	de-word-24	de	price	commoner	0.5550	0.7727	9	equal		0.7698
+pop	de-word-27	de	price	rarer	0.3853	0.4886	9	equal		0.4895
+pop	de-word-28	de	price	same	1.0000	1.0000	0	equal	one program	1.1980
+pop	de-word-31	de	price	rarer	0.3660	0.4046	9	equal		0.4042
+pop	de-word-32	de	price	same	1.0000	1.0000	0	equal	one program	1.2255
+pop	de-word-34	de	price	same	1.0000	1.0000	0	equal	one program	0.4478
+pop	de-word-37	de	price	commoner	0.5998	0.7899	9	equal		0.7880
+pop	de-word-39	de	price	rarer	0.3535	0.4638	9	equal		0.4640
+pop	de-phrase-0	de	price	same	1.0001	0.9988	9	equal		1.0001
+pop	de-phrase-7	de	price	commoner	0.5855	0.7817	9	equal		0.7822
+pop	de-phrase-9	de	price	rarer	0.5682	0.7047	9	equal		0.7023
+pop	de-phrase-10	de	price	same	1.0000	1.0000	0	equal	one program	0.4560
+pop	de-phrase-11	de	price	rarer	0.4135	0.4621	9	equal		0.4622
+pop	de-phrase-14	de	price	rarer	0.5366	0.7037	9	equal		0.7018
+pop	de-phrase-16	de	price	same	1.0000	1.0000	0	equal	one program	0.4698
+pop	fr-word-0	fr	price	same	1.0000	1.0000	0	equal	one program	0.8701
+pop	fr-word-1	fr	price	commoner	1.5003	2.0355	9	equal		2.0345
+pop	fr-word-2	fr	price	same	1.0000	1.0000	0	equal	one program	0.8144
+pop	fr-word-3	fr	price	same	1.0000	1.0000	0	equal	one program	0.8280
+pop	fr-word-4	fr	price	rarer	0.3999	0.4530	9	equal		0.4522
+pop	fr-word-6	fr	price	same	1.0000	1.0000	0	equal	one program	2.1502
+pop	fr-word-8	fr	price	rarer	0.4270	0.4515	9	equal		0.4514
+pop	fr-word-10	fr	price	same	1.0000	1.0000	0	equal	one program	0.8703
+pop	fr-word-11	fr	price	same	1.0000	1.0000	0	equal	one program	0.9557
+pop	fr-word-12	fr	price	rarer	0.4158	0.6112	9	equal		0.6111
+pop	fr-word-16	fr	price	same	1.0000	1.0000	0	equal	one program	0.8680
+pop	fr-word-18	fr	price	same	1.0000	1.0000	0	equal	one program	2.1686
+pop	fr-word-21	fr	price	same	1.0000	1.0000	0	equal	one program	0.8142
+pop	fr-word-23	fr	price	same	1.0000	1.0000	0	equal	one program	0.8661
+pop	fr-word-25	fr	price	same	1.0000	1.0000	0	equal	one program	2.1231
+pop	fr-word-26	fr	price	same	1.0000	1.0000	0	equal	one program	2.1831
+pop	fr-word-27	fr	price	commoner	1.5495	2.0992	9	equal		2.0981
+pop	fr-word-29	fr	price	rarer	0.3560	0.4600	9	equal		0.4587
+pop	fr-word-31	fr	price	rarer	0.4883	0.5963	9	equal		0.5956
+pop	fr-word-32	fr	price	same	1.0000	1.0000	0	equal	one program	2.2459
+pop	fr-word-34	fr	price	commoner	0.6542	0.7842	9	equal		0.7837
+pop	fr-word-37	fr	price	commoner	0.5746	0.8405	9	equal		0.8404
+pop	fr-word-38	fr	price	commoner	1.3479	2.0356	9	equal		2.0356
+pop	fr-word-39	fr	price	same	1.0000	1.0000	0	equal	one program	0.8772
+pop	fr-phrase-0	fr	price	commoner	0.5561	0.7978	9	equal		0.7979
+pop	fr-phrase-7	fr	price	same	1.0000	1.0000	0	equal	one program	2.2568
+pop	fr-phrase-8	fr	price	rarer	0.4018	0.5797	9	equal		0.5794
+pop	fr-phrase-11	fr	price	commoner	1.5060	2.0818	9	equal		2.0846
+pop	fr-phrase-12	fr	price	commoner	1.4915	2.0250	9	equal		2.0239
+pop	fr-phrase-14	fr	price	rarer	0.3934	0.5832	9	equal		0.5838
+pop	fr-phrase-15	fr	price	same	1.0000	1.0000	0	equal	one program	2.2334
+pop	fr-phrase-17	fr	price	same	1.0000	1.0000	0	equal	one program	4.9751
+pop	fr-phrase-18	fr	price	same	1.0000	1.0000	0	equal	one program	0.8284
+pop	es-word-0	es	price	same	1.0000	1.0000	0	equal	one program	1.3490
+pop	es-word-1	es	price	same	1.0000	1.0000	0	equal	one program	0.6722
+pop	es-word-3	es	price	same	1.0000	1.0000	0	equal	one program	0.7130
+pop	es-word-4	es	price	commoner	1.4249	2.0921	9	equal		2.0875
+pop	es-word-5	es	price	same	1.0000	1.0000	0	equal	one program	1.3453
+pop	es-word-7	es	price	rarer	0.3773	0.4864	9	equal		0.4867
+pop	es-word-9	es	price	same	1.0000	1.0000	0	equal	one program	0.6924
+pop	es-word-10	es	price	rarer	0.4126	0.5501	9	equal		0.5514
+pop	es-word-12	es	price	commoner	1.5364	2.2452	9	equal		2.2467
+pop	es-word-13	es	price	rarer	0.4113	0.5504	9	equal		0.5516
+pop	es-word-20	es	price	same	1.0000	1.0000	0	equal	one program	0.6738
+pop	es-word-21	es	price	commoner	1.7107	2.2111	9	equal		2.2103
+pop	es-word-26	es	price	same	1.0000	1.0000	0	equal	one program	1.3263
+pop	es-word-30	es	price	rarer	0.4747	0.5704	9	equal		0.5721
+pop	es-word-31	es	price	same	1.0000	1.0000	0	equal	one program	0.7128
+pop	es-word-37	es	price	same	1.0000	1.0000	0	equal	one program	0.6894
+pop	es-phrase-7	es	price	rarer	0.4874	0.5404	9	equal		0.5425
+pop	es-phrase-8	es	price	rarer	0.4089	0.4549	9	equal		0.4553
+pop	es-phrase-9	es	price	rarer	0.3846	0.4943	9	equal		0.4953
+pop	es-phrase-11	es	price	same	1.0000	1.0000	0	equal	one program	0.9998
+pop	es-phrase-17	es	price	rarer	0.4127	0.5500	9	equal		0.5518
+pop	es-phrase-18	es	price	same	1.0000	1.0000	0	equal	one program	0.7274
+pop	vi-word-1	vi	price	commoner	1.2336	1.5221	9	equal		1.5205
+pop	vi-word-2	vi	price	commoner	0.9190	1.0493	27	equal	1.0493	1.0462
+pop	vi-word-3	vi	price	new-dense	1.0808	1.3309	9	equal		1.3335
+pop	vi-word-4	vi	price	same	1.0000	1.0000	0	equal	one program	0.3837
+pop	vi-word-7	vi	price	commoner	0.9330	1.0500	27	equal	1.0499	1.0499
+pop	vi-word-8	vi	price	commoner	0.8530	1.0544	27	equal	1.0538	1.0535
+pop	vi-word-9	vi	price	new-dense	1.4239	1.7997	9	equal		1.7992
+pop	vi-word-10	vi	price	same	1.0000	1.0000	0	equal	one program	0.4189
+pop	vi-word-11	vi	price	same	1.0000	1.0000	0	equal	one program	1.3634
+pop	vi-word-12	vi	price	commoner	0.6660	0.8068	9	equal		0.8056
+pop	vi-word-14	vi	price	same	1.0000	1.0000	0	equal	one program	5.8223
+pop	vi-word-16	vi	price	commoner	0.9265	1.0490	27	equal	1.0495	1.0486
+pop	vi-word-17	vi	price	commoner	0.9121	1.0445	27	equal	1.0442	1.0436
+pop	vi-word-19	vi	price	same	1.0000	1.0000	0	equal	one program	0.3597
+pop	vi-word-20	vi	price	new-dense	1.4979	1.8712	9	equal		1.8721
+pop	vi-word-22	vi	price	commoner	0.7018	0.7942	9	equal		0.7935
+pop	vi-word-23	vi	price	same	1.0000	1.0000	0	equal	one program	0.4262
+pop	vi-word-24	vi	price	same	1.0000	1.0000	0	equal	one program	0.4056
+pop	vi-word-25	vi	price	commoner	2.3062	3.0770	9	equal		3.0762
+pop	vi-word-26	vi	price	new-dense	1.1235	1.3633	9	equal		1.3633
+pop	vi-word-27	vi	price	new-dense	1.0393	1.3728	9	equal		1.3718
+pop	vi-word-28	vi	price	new-dense	1.0181	1.3736	9	equal		1.3727
+pop	vi-word-29	vi	price	same	1.0000	1.0000	0	equal	one program	1.3130
+pop	vi-word-30	vi	price	commoner	0.8682	1.0717	27	equal	1.0723	1.0692
+pop	vi-word-32	vi	price	commoner	0.9005	1.0480	27	equal	1.0481	1.0455
+pop	vi-word-33	vi	price	commoner	2.2957	3.0786	9	equal		3.0805
+pop	vi-word-34	vi	price	same	1.0000	1.0000	0	equal	one program	3.2077
+pop	vi-word-35	vi	price	new-dense	1.5290	1.8116	9	equal		1.8086
+pop	vi-word-37	vi	price	commoner	1.7946	2.6837	9	equal		2.6861
+pop	vi-word-38	vi	price	same	1.0000	1.0000	0	equal	one program	5.3124
+pop	vi-word-39	vi	price	new-dense	1.0095	1.3709	9	equal		1.3722
+pop	vi-phrase-2	vi	price	commoner	2.3052	3.0822	9	equal		3.1843
+pop	vi-phrase-3	vi	price	commoner	0.8433	1.0810	9	equal		1.0792
+pop	vi-phrase-4	vi	price	commoner	2.9960	4.7833	9	equal		4.7825
+pop	vi-phrase-8	vi	price	commoner	0.7522	1.0933	9	equal		1.0918
+pop	vi-phrase-11	vi	price	same	1.0000	0.9999	9	equal		0.3903
+pop	vi-phrase-13	vi	price	new-dense	1.2410	1.8486	9	equal		1.8522
+pop	vi-phrase-14	vi	price	commoner	0.7425	1.0081	9	equal		1.0057
+pop	vi-phrase-16	vi	price	commoner	0.9644	1.1520	9	equal		1.1496
+pop	vi-phrase-18	vi	price	commoner	0.7989	1.0739	27	equal	1.0745	1.0728
+pop	vi-phrase-19	vi	price	commoner	3.3934	4.6978	9	equal		4.7028
+pop	(?:(?<=b)|(?<=x))cd	english	price	same	1.0000	1.0000	0	equal	one program	1.0127
+pop	(?:(?<=b)|(?<=x))cd	csource	price	same	1.0000	1.0000	0	equal	one program	1.0626
+pop	(?:(?<=b)|(?<=x))cd	apache	price	same	1.0000	1.0000	0	equal	one program	1.0044
+pop	(?:ab\b|ad\b)	english	price	same	1.0000	1.0000	0	equal	one program	1.1144
+pop	(?:ab\b|ad\b)	csource	price	same	1.0000	1.0000	0	equal	one program	0.6129
+pop	(?:ab\b|ad\b)	apache	price	same	1.0000	1.0000	0	equal	one program	1.1394
+pop	(?:cat|bat)(?<=[cb]at|a{1,3}t)s	english	price	same	1.0000	1.0000	0	equal	one program	0.8043
+pop	(?:cat|bat)(?<=[cb]at|a{1,3}t)s	csource	price	same	1.0000	1.0000	0	equal	one program	0.6130
+pop	(?:cat|bat)(?<=[cb]at|a{1,3}t)s	apache	price	same	1.0000	1.0000	0	equal	one program	0.5037
+pop	(?:x(?<=ax)|y)cd	english	price	commoner	1.1003	1.5003	9	equal		1.4977
+pop	(?:x(?<=ax)|y)cd	csource	price	commoner	1.3512	2.7167	9	equal		2.7230
+pop	(?:x(?<=ax)|y)cd	apache	price	commoner	0.7630	0.9816	9	equal		0.9844
+pop	(a(?i)b)c	english	price	same	1.0000	1.0000	0	equal	one program	2.1476
+pop	(a(?i)b)c	csource	price	same	1.0000	1.0000	0	equal	one program	2.7298
+pop	(a(?i)b)c	apache	price	same	1.0000	1.0000	0	equal	one program	1.3076
+pop	(a(b|c)(d|e))	english	price	same	1.0000	1.0000	0	equal	one program	0.9814
+pop	(a(b|c)(d|e))	csource	price	same	1.0000	1.0000	0	equal	one program	0.5867
+pop	(a(b|c)(d|e))	apache	price	same	1.0000	1.0000	0	equal	one program	0.5223
+pop	(ab|ac){2,4}	english	price	same	1.0000	1.0000	0	equal	one program	0.9755
+pop	(ab|ac){2,4}	csource	price	same	1.0000	1.0000	0	equal	one program	0.4773
+pop	(ab|ac){2,4}	apache	price	same	1.0000	1.0000	0	equal	one program	0.5454
+pop	(ab|ac){2,4}?	english	price	same	1.0000	1.0000	0	equal	one program	0.9892
+pop	(ab|ac){2,4}?	csource	price	same	1.0000	1.0000	0	equal	one program	0.4798
+pop	(ab|ac){2,4}?	apache	price	same	1.0000	1.0000	0	equal	one program	0.5494
+pop	a[\18]b	english	price	commoner	2.2595	3.2540	9	equal		3.2506
+pop	a[\18]b	csource	price	commoner	2.4501	2.6814	9	equal		2.6958
+pop	a[\18]b	apache	price	rarer	0.5748	0.6472	9	equal		0.6448
+pop	ab|abc|ad	english	price	same	1.0000	1.0000	0	equal	one program	1.0798
+pop	ab|abc|ad	csource	price	same	1.0000	1.0000	0	equal	one program	0.6104
+pop	ab|abc|ad	apache	price	same	1.0000	1.0000	0	equal	one program	1.1234
+pop	a{2,4}(?:bb|c)	english	price	same	1.0000	1.0000	0	equal	one program	0.9092
+pop	a{2,4}(?:bb|c)	csource	price	same	1.0000	1.0000	0	equal	one program	0.7500
+pop	a{2,4}(?:bb|c)	apache	price	same	1.0000	1.0000	0	equal	one program	0.5139
+pop	x[\x{e0}-\x{ff}]y	english	price	commoner	0.0616	0.1260	9	equal		0.1242
+pop	x[\x{e0}-\x{ff}]y	csource	price	commoner	0.0532	0.1196	9	equal		0.1192
+pop	x[\x{e0}-\x{ff}]y	apache	price	commoner	0.0647	0.1489	9	equal		0.1487
+order	(*UCP)(?m)\bfoo$	english	order	same	0.8421	0.9825	9	equal		
+order	(*UCP)(?m)\bfoo$	csource	order	same	0.8359	0.9352	9	equal		
+order	(*UCP)(?m)\bfoo$	apache	order	same	0.8754	0.9851	9	equal		
+order	(*UCP)\bfoo\b	english	order	same	0.8414	0.9834	9	equal		
+order	(*UCP)\bfoo\b	csource	order	same	0.8358	0.9417	9	equal		
+order	(*UCP)\bfoo\b	apache	order	same	0.8742	0.9884	9	equal		
+order	(?(DEFINE)(?<g>\bab))(?&g)	english	order	same	0.9034	1.0450	27	equal	1.0431	
+order	(?(DEFINE)(?<g>\bab))(?&g)	csource	order	same	0.9115	1.0437	27	equal	1.0415	
+order	(?(DEFINE)(?<g>\bab))(?&g)	apache	order	same	0.8978	1.0441	27	equal	1.0451	
+order	(?<![a-z])cat	english	order	same	0.8824	1.0023	9	equal		
+order	(?<![a-z])cat	csource	order	same	0.8825	0.7448	9	equal		
+order	(?<![a-z])cat	apache	order	same	0.8944	0.9982	9	equal		
+order	(?<!x)ab(?<!xb)	english	order	same	0.9458	1.0520	27	equal	1.0512	
+order	(?<!x)ab(?<!xb)	csource	order	same	0.9496	1.0457	27	equal	1.0487	
+order	(?<!x)ab(?<!xb)	apache	order	same	0.9409	1.0525	27	equal	1.0530	
+order	(?<=a)(?<=a)bc	english	order	same	0.9965	0.9927	9	equal		
+order	(?<=a)(?<=a)bc	csource	order	same	0.9950	0.9940	9	equal		
+order	(?<=a)(?<=a)bc	apache	order	same	0.9993	0.9931	9	equal		
+order	(?<=q)[aé]bc	english	order	same	0.9779	0.9880	9	equal		
+order	(?<=q)[aé]bc	csource	order	same	0.9627	0.9901	9	equal		
+order	(?<=q)[aé]bc	apache	order	same	0.9808	0.9953	9	equal		
+order	(?i)\bcat\b	english	order	same	0.9272	0.9793	9	equal		
+order	(?i)\bcat\b	csource	order	same	0.9260	0.8386	9	equal		
+order	(?i)\bcat\b	apache	order	same	0.9319	1.0080	9	equal		
+order	(?m)\Bfoo	english	order	same	0.8997	0.9969	9	equal		
+order	(?m)\Bfoo	csource	order	same	0.8895	0.9819	9	equal		
+order	(?m)\Bfoo	apache	order	same	0.9153	0.9953	9	equal		
+order	.{3}cat	english	order	same	0.8651	0.9678	9	equal		
+order	.{3}cat	csource	order	same	0.8657	0.8664	9	equal		
+order	.{3}cat	apache	order	same	0.8753	0.9706	9	equal		
+order	[=a]x=]	english	order	same	0.9452	0.9876	9	equal		
+order	[=a]x=]	csource	order	same	0.9472	0.9907	9	equal		
+order	[=a]x=]	apache	order	same	0.9442	0.9841	9	equal		
+order	[a[.b]c]d.]	english	order	same	0.9696	1.0100	9	equal		
+order	[a[.b]c]d.]	csource	order	same	0.9700	1.0106	9	equal		
+order	[a[.b]c]d.]	apache	order	same	0.9782	1.0173	9	equal		
+order	[ab]/user	english	order	same	0.9547	0.9888	9	equal		
+order	[ab]/user	csource	order	same	0.9632	0.9906	9	equal		
+order	[ab]/user	apache	order	same	0.9231	1.0832	9	equal		
+order	[ab]foo|[cd]foo	english	order	same	0.9428	0.9809	9	equal		
+order	[ab]foo|[cd]foo	csource	order	same	0.9400	0.9835	9	equal		
+order	[ab]foo|[cd]foo	apache	order	same	0.9509	0.9860	9	equal		
+order	\Bcat	english	order	same	0.8671	0.9989	9	equal		
+order	\Bcat	csource	order	same	0.8760	0.7592	9	equal		
+order	\Bcat	apache	order	same	0.8798	0.9998	9	equal		
+order	\Bcat\B	english	order	same	0.8495	0.9985	9	equal		
+order	\Bcat\B	csource	order	same	0.8585	0.7474	9	equal		
+order	\Bcat\B	apache	order	same	0.8637	0.9976	9	equal		
+order	\Bfoo	english	order	same	0.8997	0.9960	9	equal		
+order	\Bfoo	csource	order	same	0.8894	0.9768	9	equal		
+order	\Bfoo	apache	order	same	0.9154	0.9965	9	equal		
+order	\Bfoo\B	english	order	same	0.8831	0.9944	9	equal		
+order	\Bfoo\B	csource	order	same	0.8737	0.9772	9	equal		
+order	\Bfoo\B	apache	order	same	0.9033	0.9883	9	equal		
+order	\Bfoo\b	english	order	same	0.9020	0.9918	9	equal		
+order	\Bfoo\b	csource	order	same	0.8915	0.9679	9	equal		
+order	\Bfoo\b	apache	order	same	0.9165	0.9814	9	equal		
+order	\bat [a-z]	english	order	same	0.8364	0.9753	9	equal		
+order	\bat [a-z]	csource	order	same	0.8409	0.7357	9	equal		
+order	\bat [a-z]	apache	order	same	0.8546	0.9678	9	equal		
+order	\bcat	english	order	same	0.8490	0.9761	9	equal		
+order	\bcat	csource	order	same	0.8525	0.7102	9	equal		
+order	\bcat	apache	order	same	0.8651	0.9603	9	equal		
+order	\bcat\b	english	order	same	0.8489	0.9798	9	equal		
+order	\bcat\b	csource	order	same	0.8527	0.7141	9	equal		
+order	\bcat\b	apache	order	same	0.8650	0.9705	9	equal		
+order	\bfoo	english	order	same	0.8663	0.9574	9	equal		
+order	\bfoo	csource	order	same	0.8682	0.7966	9	equal		
+order	\bfoo	apache	order	same	0.9075	0.9430	9	equal		
+order	\bfoo\B	english	order	same	0.8659	0.9608	9	equal		
+order	\bfoo\B	csource	order	same	0.8681	0.8003	9	equal		
+order	\bfoo\B	apache	order	same	0.9074	0.9535	9	equal		
+order	\bfoo\b	english	order	same	0.8656	0.9698	9	equal		
+order	\bfoo\b	csource	order	same	0.8681	0.8166	9	equal		
+order	\bfoo\b	apache	order	same	0.9074	0.9660	9	equal		
+order	abcdefghij|abcdefghik|abcdefghil	english	order	same	0.9806	0.9848	9	equal		
+order	abcdefghij|abcdefghik|abcdefghil	csource	order	same	0.9784	0.9836	9	equal		
+order	abcdefghij|abcdefghik|abcdefghil	apache	order	same	0.9830	0.9817	9	equal		
+order	x.{3}abcde	english	order	same	0.9252	0.9765	9	equal		
+order	x.{3}abcde	csource	order	same	0.9285	0.9783	9	equal		
+order	x.{3}abcde	apache	order	same	0.9197	0.9832	9	equal		
+# load at the end: 1.10 1.21 1.27 1/846 3374302; loadshame --present: watched applications (present whether or not a window is visible; a closed window may leave processes):
+#     none present
+# VERDICT 8 GO population x0.935, 41 slower; order x0.957

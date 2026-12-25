@@ -493,6 +493,11 @@ void pcrec_memfn_opts_check(Ctx *cx)
         pcrec_ctx_fail(cx, 0, "%s", err);
 }
 
+void pcrec_memfn_price_derive(Ctx *cx)
+{
+    cx->search_price = mf_search_price(cx->opt->memfn);
+}
+
 mf_site *pcrec_memfn_site(Ctx *cx, DelegSite id)
 {
     mf_site *s = pcrec_arena_alloc(&cx->arena, sizeof *s);

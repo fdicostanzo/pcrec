@@ -1,0 +1,11 @@
+cells 261, slower 97, faster 131; every new choice: timed x0.938, on the counters x0.898; no mistake x0.762
+cycles, the timing's table       | of the slower  56 old  41 new   0 third | of the faster  57 old  74 new   0 third | counters: mean x0.912, over 1.05  37, under 1/1.05  77, worst x4.30 vi-phrase-19 vi
+                                   the table's own score (old 1, new its timed ratio, third its counted one): x0.935
+cycles, the text's own rates     | of the slower  34 old   0 new  63 third | of the faster   0 old  29 new 102 third | counters: mean x0.433, over 1.05   0, under 1/1.05 217, worst x1.00 tr-word-20 tr
+                                   the table's own score (old 1, new its timed ratio, third its counted one): x0.436
+cycles, own rates, text first    | of the slower  33 old   0 new  64 third | of the faster   0 old  28 new 103 third | counters: mean x0.433, over 1.05   0, under 1/1.05 217, worst x1.01 vi-phrase-19 vi
+                                   the table's own score (old 1, new its timed ratio, third its counted one): x0.436
+a pair counts double, own rates  | of the slower  22 old  11 new  64 third | of the faster   1 old  42 new  88 third | counters: mean x0.445, over 1.05  10, under 1/1.05 214, worst x1.37 (?:x(?<=ax)|y)cd english
+                                   the table's own score (old 1, new its timed ratio, third its counted one): x0.449
+the summed rate, own rates       | of the slower  35 old   0 new  62 third | of the faster  15 old  13 new 103 third | counters: mean x0.454, over 1.05   0, under 1/1.05 200, worst x1.00 tr-word-20 tr
+                                   the table's own score (old 1, new its timed ratio, third its counted one): x0.455

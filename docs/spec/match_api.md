@@ -1676,7 +1676,7 @@ compile time, where one exists.
 | 8 | `step_budget` | `int64_t` | the step budget; `-1` = none (every DFA artifact) | `<PREFIX>_STEP_BUDGET` |
 | 9 | `work_budget` | `int64_t` | the work budget — the third bound (D47 second addendum): per-iteration forward work the fail label never sees, in work units, counted separately from steps; `-1` = none | `<PREFIX>_WORK_BUDGET` |
 | 10 | `frame_capacity` | `int64_t` | the resume-frame capacity; `-1` = no bound (every DFA artifact) ([sentinel](#s6-p15)) | `<PREFIX>_RESUME_FRAMES` in the bounded case (a DFA artifact stamps `0` there) |
-| 11 | `subject_ceiling` | `int64_t` | `0` = no ceiling: the artifact's frame and trail need fits its default arrays on every subject (or it has none, a DFA artifact). Otherwise at least `1`: the subject length, in bytes, up to which the default arrays are sure to be enough. This excepts bodies that can match empty: a repeat or a recursion pass that consumes no byte costs frames and no bytes, so such an artifact can give up below the figure (K236). `1` promises nothing: an artifact that can run out on a subject of any length, down to the empty one, stamps `1`, never `0` | — |
+| 11 | `subject_ceiling` | `int64_t` | `0` = no ceiling: the artifact's frame and trail need fits its default arrays on every subject (or it has none, a DFA artifact). Otherwise at least `1`: the subject length, in bytes, up to which the default arrays are sure to be enough: with a figure over `1`, no entry gives up with `PCREC_ERR_FRAMES` on a subject of at most that many bytes, whatever its bytes and the start position. It speaks for the frames and the trail, on the default storage only: not for the step and work budgets, and not for a caller's buffers (§10). Work that consumes no byte is counted too: an iteration that matches empty, a call, a lookaround's body. The figure can be far below the real reach. `1` promises nothing: an artifact that can run out on a subject of any length, down to the empty one, stamps `1`, never `0`; so does a recursion that can call itself with no byte consumed | — |
 | 12 | `resume_frames` | `int64_t` | the stamped DEFAULT resume capacity, in frames; `0` = no resume stack (every DFA artifact) | `<PREFIX>_RESUME_FRAMES` |
 | 13 | `trail_frames` | `int64_t` | the stamped default trail capacity, in entries; `0` on a DFA artifact | `<PREFIX>_TRAIL_FRAMES` |
 | 14 | `resume_frame_size` | `int32_t` | bytes per resume frame, THIS artifact; `0` on a DFA artifact | `<PREFIX>_RESUME_FRAME_SIZE` |
@@ -2475,8 +2475,8 @@ of the necessary set a subject is least likely to contain, by the resolved
 analysis's `byte-rate` answer, with the rightmost rule as tiebreak and as the
 whole answer where the answer is NONE (`tuning.md` §2.27;
 `docs/spec/findings.md` §4 for which analysis answers). Where the necessary
-RUN has an exact position, it is pcrec's own pick: the least-mass exact
-position among the run's CONSUMED positions (a run that begins inside a
+RUN has an exact position, it is pcrec's own pick: the cheapest position
+(`tuning.md` §2.28¶5, §2.60; where it is an exact one) among the run's CONSUMED positions (a run that begins inside a
 lookbehind holds positions no match consumes, ¶6; where it consumes none,
 as `(?<=foo)`, there is no run pick), else the set's pick (`tuning.md` §2.28); where the
 run has no exact position (every position a set of two or more members,

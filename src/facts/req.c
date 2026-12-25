@@ -532,11 +532,14 @@ static int rn_more_info(const RbWalk *w, const RbRun *a, const RbRun *b)
     return rn_info(w, a) - rn_info(w, b);
 }
 
-/* What the emitted scan of run `r` costs: the byte-rate mass of the members
- * of its scan position, the one `pcrec_find_run_scan_index` picks over EVERY
- * run position. That pick is a position of the LEAST mass (its tie rule only
- * says which one), so the cost is the minimum, read off the position table.
- * It is the scan the kit may place on any of them (D191.2). Since
+/* How RARE run `r` can be found: the least summed byte-rate over EVERY run
+ * position, read off the position table (the scan may be on any of them,
+ * D191.2). The summed rate (`pcrec_find_pos_mass`), not the price of a search
+ * (`pcrec_find_pos_cost`): the price decides where in a run to
+ * search, and which run is stated is another question. Priced, it bought
+ * nothing (30 of 277 drawn patterns changed run, x1.005 on average) and could
+ * give up a run that hands its position on for one that cannot, quadratic on
+ * the VM (docs/dev/reviews/2026-12-23-r313-pairprice-code.md F1). Since
  * span_arms L3 this is not the `req_byte` pick, which reads only the run's
  * consumed extent (§14.3 D-4, D-6); the ranking follows the kit's scan. 0 for
  * the empty run, which has none. */
@@ -550,9 +553,9 @@ static uint32_t rn_scan_mass(const RbWalk *w, const RbRun *r)
     return lo;
 }
 
-/* Row 2, at equal information: the RARER run, its scan position's mass
+/* Row 2, at equal information: the RARER run, its rarest position's mass
  * the smaller. Under NONE the mass is the member count, so it ties wherever
- * both scan positions are exact bytes. */
+ * both runs hold an exact byte. */
 static int rn_rarer(const RbWalk *w, const RbRun *a, const RbRun *b)
 {
     uint32_t ma = rn_scan_mass(w, a), mb = rn_scan_mass(w, b);
@@ -1977,10 +1980,11 @@ PfWhyCode pcrec_req_rate_why(Ctx *cx)
  * (`pcrec_find_run_scan_index`, src/core/findings.c) over the stretch
  * `run->pos[lo..hi)`, as a run index; -1 for an empty stretch, which has no
  * pick (the primitive is never asked over zero positions). */
-int pcrec_run_scan_index(const uint32_t *rate, const ReqRun *run, int lo, int hi)
+int pcrec_run_scan_index(const uint32_t *rate, const ReqRun *run, int lo, int hi,
+                         int price)
 {
     if (lo >= hi) return -1;
-    return lo + pcrec_find_run_scan_index(rate, run->pos + lo, hi - lo);
+    return lo + pcrec_find_run_scan_index(rate, run->pos + lo, hi - lo, price);
 }
 
 /* THE NECESSARY BYTE — the `req_byte` fact — at ONE return: pcrec's own
@@ -2014,7 +2018,7 @@ int pcrec_req_pick(Ctx *cx, const ReqSet *set, const ReqRun *run,
     if (run->whole_len >= 2) {
         int lo, hi, i;
         pcrec_run_cons(run, &lo, &hi);
-        i = pcrec_run_scan_index(rate, run, lo, hi);    /* -1: an empty extent */
+        i = pcrec_run_scan_index(rate, run, lo, hi, pcrec_search_price(cx));   /* -1: an empty extent */
         int x = i < 0 ? -1 : pcrec_run_byte(run, i);
         if (x >= 0) return x;
     }

@@ -737,6 +737,17 @@ if pcrec_run "$PCREC" -p rx --features all -o "$WORK/k209.c" --pattern "$K209S" 
 else
     bad "[K209] the smaller sibling does not compile: $(head -c 200 "$WORK/k209.err")"
 fi
+# [K236] an empty branch under a count makes every factor's artifact declare 1,
+# and the factors still differ in depth: the floor reads the per-byte figure too.
+K236W='(?:(?:a{1,3}+b?){4000}x?){1,500}(?:|c){3000}z'
+if pcrec_run "$PCREC" -p rx --features all -o "$WORK/k236.c" --pattern "$K236W" 2>"$WORK/k236.err"; then
+    k236="$(stamp UNROLL_K "$WORK/k236.c")/$(stamp UNROLL_K_WHY "$WORK/k236.c" | tr -d '"')/$(grep -oE '\.subject_ceiling = [0-9]+' "$WORK/k236.c" | grep -oE '[0-9]+$')"
+    [ "$k236" = "8/capacity-declined/1" ] \
+        && ok "[K236] a pattern that declares 1 at every factor keeps the default K ($k236)" \
+        || bad "[K236] a pattern that declares 1 at every factor ships K/why/ceiling $k236, expected 8/capacity-declined/1"
+else
+    bad "[K236] the ladder witness does not compile: $(head -c 200 "$WORK/k236.err")"
+fi
 
 # --- 8. a RAISE must never make a build fail that would have succeeded ------
 # `limits.md` §8's promise, and it was briefly false (r42 critic-sem S1): the

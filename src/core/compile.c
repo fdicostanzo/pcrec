@@ -1090,11 +1090,13 @@ static unsigned long long cap_or_inf(long long v)
 }
 
 /* Rung `i` may be chosen only if the artifact it produced declares at least as
- * much capacity as the DEFAULT attempt's did, on BOTH facts. */
-static bool size_term_capacity_holds(const long long *fc, const long long *sc, int i)
+ * much capacity as the DEFAULT attempt's did, and costs no more per byte: two
+ * rungs that both declare 1 still differ in how deep they reach. */
+static bool size_term_capacity_holds(const long long *fc, const SubjectReach *sc, int i)
 {
     return cap_or_inf(fc[i]) >= cap_or_inf(fc[0]) &&
-           cap_or_inf(sc[i]) >= cap_or_inf(sc[0]);
+           cap_or_inf(sc[i].stamp) >= cap_or_inf(sc[0].stamp) &&
+           cap_or_inf(sc[i].per_byte) >= cap_or_inf(sc[0].per_byte);
 }
 
 /* [ART-SIZE] THE MATERIALITY BAR, in PERCENT of the default K's bytes: a
@@ -1118,7 +1120,7 @@ static bool size_term_fewer(const int *k, const bool *ok, const size_t *nodes,
 
 static void size_term_choose(const int *k, const bool *ok, const size_t *nodes,
                              const size_t *code, const size_t *total,
-                             const long long *fc, const long long *sc, int n,
+                             const long long *fc, const SubjectReach *sc, int n,
                              unsigned long long cap_code,
                              unsigned long long cap_total, int bar,
                              bool rescue_ok,
@@ -2609,7 +2611,8 @@ typedef struct {
     unsigned           fit_fired;
     bool               ok;              /* the attempt completed: sizes below are real */
     size_t             code, total, nodes, whylen;
-    long long          fc, sc;
+    long long          fc;
+    SubjectReach       sc;
     int                first;           /* `size_ladder_first` */
 } LateLadder;
 
@@ -2653,7 +2656,7 @@ static void size_refusal_final(pcrec_error *err, const SizeRefusal *ref, bool ow
  * denies the rescue), or 0. A factor that is over a byte limit and otherwise
  * eligible is added to `r`: with that limit raised it would have shipped. */
 static int size_ladder_advice(const int *k, const bool *ok, const size_t *code,
-                              const size_t *total, const long long *fc, const long long *sc,
+                              const size_t *total, const long long *fc, const SubjectReach *sc,
                               int n, unsigned long long cap_code,
                               unsigned long long cap_total, SizeRaise *r)
 {
@@ -3140,7 +3143,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     size_t st_nodes[SIZE_TERM_LADDER_N + 1];
     /* [ART-SIZE] the declared-capacity facts per attempt, the floor
      * `size_term_choose` applies before anything else looks at size. */
-    long long st_fc[SIZE_TERM_LADDER_N + 1], st_sc[SIZE_TERM_LADDER_N + 1];
+    long long st_fc[SIZE_TERM_LADDER_N + 1];
+    SubjectReach st_sc[SIZE_TERM_LADDER_N + 1];
     /* [ART-SIZE] The length of the `_UNROLL_K_WHY` string THIS attempt
      * stamped. The size term's own verdict is part of the artifact (D81), so
      * an attempt that has not yet made the decision stamps a different value —
@@ -3729,6 +3733,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         /* [MEMFN] RQ-1 the `--memfn=` string, validated ONCE per compile by
          * the kit (every attempt carries the same string). */
         if (attempt == 0) pcrec_memfn_opts_check(&cx);
+        pcrec_memfn_price_derive(&cx);
         /* [XARCH-DEV] U3 the CPU target, derived once per attempt (it lives
          * in this attempt's arena) from the set the check above refused or
          * passed before any pass; every reader reads this one value. */

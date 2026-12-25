@@ -5374,3 +5374,20 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - Texts: finder.c's header on the presence decision names PL and PD and no longer says that a proven site tests nothing; memfn.h's `pres_lone` no longer says that the search finds the same landmark; the switch text of `pres-set-lead` says what is left when it is denied.
 - rows.tsv: P3's witness denies PL, so its line shows P3 testing the pick again (C10).
 - Owed: the N2 census fills PL's floor and re-reads P3's and P4's (C11).
+
+## 2026-12-23 — R-60 (PAIR) built by main's lane pairprice (no kit session open)
+- `kit_find_cost(rate, set, price)` prices a search position, `kit_find_price(site)` reads the switch; `kit_run_member`, `kit_run_decide`, the P4 compare and `a_mass_choose` ask it. `kit_member.mass` is `cost` now. Densities stay on `kit_mass`.
+- Interface: `mf_pair_price(opts)`, the price itself (2, or 1 denied), so pcrec's estimate reads the kit's number and its switch (review r313 F5; first built as `mf_opt_denied(opts, id)`); `rank_pos`/`rank_n` order by cost, `rank_ppm` is still the raw sum. MF_CLASS_V 12 -> 13. MF_SITE_ABI does not move.
+- Option row `pair-price` (MF_OPT_DENY): the registry floor is 19.
+- Not built: the cost of the search that will really run, for three members or more. Trigger: a real pattern whose window stops on a class beside a single byte.
+
+## 2026-12-23 — R-60 (PAIR), the kit's part of review r313 (lane pairfix)
+- `kit_pos_count` and `kit_mass` were rewritten by PAIR's build and its commit did not say so (F16). Equivalent on 308,192 inputs, not needed by the price; they cut compile work by 6 to 44%.
+- `mf_pair_price` replaces `mf_opt_denied`: the price is written once, in `kit_pos.c`. The window's candidate list holds each position's `cost` (`wf_pos.cost`, trace field `cost=`), so A-mass prices nothing itself.
+- Which run of bytes is stated is pcrec's choice and is not priced (F1); no kit rule moves.
+
+## 2026-12-24 — PAIR's two repairs built by main's lane pairland (no kit session open)
+- `mf_search_cost(price, ppm, members)` is the one formula and `kit_pos.c` the one home of its five numbers; `kit_find_cost` and pcrec's estimate both call it. `mf_search_price(opts)` replaces `mf_pair_price`: MF_PRICE_CYCLES, or MF_PRICE_RATE denied. MF_CLASS_V stays 13 (never shipped with the old name).
+- Three members or more are priced as the table walk. That was the unbuilt general form of R-60; a price in cycles needs some number there, and the member count is none.
+- Option row `text-first` (MF_OPT_DENY), T-VERIFY's C-text, read once in the window's plan: the registry floor is 20.
+- Not done: the offset-skip function's `verify_chain` (ofsskip.c) also tests a set in front before the run. PAIR did not move it.

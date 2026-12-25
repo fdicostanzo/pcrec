@@ -15,11 +15,11 @@
  *
  * Its rows in step order, each applied where it holds, in listed order within
  * a step, over the chosen alternative and its stop; C-floor or C-yes, C-model
- * or C-none, C-table or C-own hold exclusively. Three rows are not applied by
+ * or C-none, C-table or C-own hold exclusively. Four rows are not applied by
  * this list: C-meet by `merge` in the candidate builder `cands` (BEFORE Table
  * A, which reads the meet; so before C-member, which runs after M), and
  * C-table/C-own by `plan_of` (phase 2, where the hooks say whether pcrec
- * names its tables). C-bound is the subtraction after each adder (two rows:
+ * names its tables), and C-text by the test's renderer. C-bound is the subtraction after each adder (two rows:
  * its set is the adder's), where the design lists it first as the rule. */
 
 /* 1 iff offset `off` is in the plan so far. */
@@ -63,7 +63,7 @@ const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32])
  *               exact position, no member;
  *   verify YES  R must hold whole (a pre-check part's run): the member and
  *               the stretch are THE RUN DECISION's (kit_run_decide, R whole:
- *               the least-mass position of all of R, PICK's position mass,
+ *               the cheapest position of all of R (kit_find_cost),
  *               the same tie, pcrec_find_run_scan_index's rule, the part's
  *               scan and `@idx`; a masked part is one compare today).
  * The verify-NO member is this site's own decision (span_runs_sheet.md
@@ -77,7 +77,8 @@ const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32])
  * behind, §2.5); verify YES, the whole run, the art's tie. */
 kit_run_opts member_opts(const wf_dec *d, const mf_wspan *r)
 {
-    return r->verify == MF_VERIFY_NO ? (kit_run_opts){ KIT_RUN_EXACT_AROUND, T_MASS_STRETCH, 0 }
+    return r->verify == MF_VERIFY_NO ? (kit_run_opts){ KIT_RUN_EXACT_AROUND, T_MASS_STRETCH, 0,
+                                                       kit_find_price(d->s) }
                                      : kit_run_opts_of(d->art, d->s, KIT_RUN_WHOLE);
 }
 
@@ -269,7 +270,7 @@ static const struct {
       "over the spans the plan may read (`merge`, in the candidate builder `cands`, BEFORE "
       "Table A: not applied by this list)" },
     { 1, "C-member", c_always,     run_member,
-      "THE RUN MEMBER first, an output of the plan (mf_wreply.run_member): R's least-mass "
+      "THE RUN MEMBER first, an output of the plan (mf_wreply.run_member): R's cheapest "
       "position and its stretch (kit_run_decide for a verify-YES run, ties per its options "
       "(T_MASS_STRETCH, T_RUN_LEFT under the lever run-tie-left); its EXACT_AROUND mode "
       "for a verify-NO one, ties per T_MASS_STRETCH; wsc3 rulings 3-4)" },
@@ -299,6 +300,9 @@ static const struct {
       "an offered table, pcrec's name (`plan_of`, phase 2: the hooks name it)" },
     { 6, "C-own",   c_always,      NULL,    "else the kit's own set test (`plan_of`)" },
     { 7, "C-asc",   c_always,      c_asc,   "ascending offset (today's)" },
+    { 8, "C-text",  c_always,      NULL,
+      "the TEXT's order, over C-asc's: the run compares first, then the other positions; the "
+      "deny `text-first` leaves C-asc's (`wf_test_to`, phase 2)" },
 };
 #define WF_NCROWS (sizeof wf_crows / sizeof wf_crows[0])
 
