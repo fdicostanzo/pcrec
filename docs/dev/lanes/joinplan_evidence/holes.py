@@ -18,14 +18,16 @@ def big():
     for n in(10,20,31,60):
         yield '(?<=[^a]{%d})a|(?<=[^b]{%d})b|(?<=[^c]{%d})c|d'%(n,n,n),'';yield '(?:[ab]*a[ab]{%d}|(x))c?d?e?f?'%n,'';yield '[ab]*a[ab]{%d}c?d?e?f?'%n,'';yield '([ab]*)a[ab]{%d}c?d?e?f?'%n,''
         yield '(?:\\p{L}{1,%d} ){3}'%n,'utf8';yield '(\\p{L}{1,%d} ){3}'%n,'utf8';yield '\\b\\w{%d}\\b.{0,%d}x'%(n,n),'utf8';yield '(?=(\\p{Lu}{%d}))\\w+'%n,'utf8'
-    for n in(300,3000,20000):
+    for n in(300,3000,8000):
         w='|'.join('w%dx%d'%(i,i*7919%1009) for i in range(n));yield '(?:%s)'%w,'';yield '(%s)+z'%w,'';yield '(?=(%s))w'%w,''
     for n in(100,1000,8000):yield '(a(b)?c){%d}\\1'%n,'';yield '(?<x>a|b(?&x)c)'+'(?&x)'*n,'';yield '(?:(a)|b){%d}(?=(c))'%n,'';yield '^(?:(a)|b){%d}$'%n,''
 def nest(a,x,y):
     for _ in range(y):a='(?:%s){%d}'%(a,x)
     return a
-def one(it):
-    src,k=it;rc,m=sh(k)
+def one(it):   # one argument of a command holds 128 KB: a longer pattern is not asked
+    src,k=it
+    if len(k[0])>120000:return src,None
+    rc,m=sh(k)
     if rc==0:return src,None
     if rc!='timeout' and not re.search(r'too large|exceed|limit|budget|raise|internal|memory',m):return src,('syntax',)
     return src,(k[0].decode('latin-1'),k[2],m[:170],[' '.join(o) for o in ALT if sh(k,o)[0]==0])
