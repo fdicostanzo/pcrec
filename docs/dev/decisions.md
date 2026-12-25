@@ -10644,6 +10644,13 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Checked by a run, before he was asked:** naming an analysis of the text (`pcrec-analyze --scan freq`, `--analysis`) gives x0.85 to x1.02 on all seven cells, answers equal. This is the third loss of the kind he leans to accept (addendum 2); still a lean, not a rule.
 - **Not answered here:** `text-first`, the test order; the landing waits for it.
 
+### D221 addendum 5 — `text-first`: the text is tested first in every pattern, as an interim step (Frank, 2026-12-24, session 164)
+
+- **The question he answered.** After the search finds a candidate, may the rest of the fixed word be tested before the character in front of it in every pattern (28 byte patterns move, 27 to an order they never had; 5 % less processor time on average, up to 16 to 18 % more on a few)?
+- **His words.** > text-first: is this an always check the text first? can it be based on rarity? i approve as an interrim step
+- **RULING.** Yes, as an INTERIM step. The order cells' losses as shown to him are accepted (`.{3}cat` and `[ab]/user` on a web log, `[ab]foo|[cd]foo` on a log, `(?<!x)ab(?<!xb)` on key-value lines). `--memfn=no-text-first` restores today's order.
+- **What it is interim to:** an order decided by rarity, filed as [TEST-ORDER-RATE]. Not a go for it.
+
 ## D222 — `intersection-go`: build `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
 
 - **His words.** > intersection-go: go
