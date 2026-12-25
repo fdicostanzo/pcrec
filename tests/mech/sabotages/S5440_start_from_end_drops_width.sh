@@ -5,7 +5,7 @@ SAB_FILE="src/facts/groups.c"
 SAB_SUITES="fixedcaps"
 SAB_DESC='group_offsets: a group'"'"'s start, counted from the match'"'"'s end, forgets the group'"'"'s own width'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5440."
-SAB_REACH='"$PCREC" --features all --engine=dfa -p rx -o "$REACH_TMP/o.c" --pattern "x[a-z]*(ab)" && grep -q "^#define RX_NCAPS [23]" "$REACH_TMP/o.c" && echo REACH-GROUP-ON-DFA'
+SAB_REACH='"$PCREC" --features all --engine=dfa -p rx -o - --pattern "x[a-z]*(ab)" | grep "^#define RX_NCAPS [23]" >/dev/null && echo REACH-GROUP-ON-DFA'
 SAB_REACH_EXPECT="REACH-GROUP-ON-DFA"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

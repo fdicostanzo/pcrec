@@ -5,7 +5,7 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="fixedcaps"
 SAB_DESC='the per-group fill writes a place for a group no match can set, beside a fixed one'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5444."
-SAB_REACH='"$PCREC" --features all --engine=dfa -p rx -o "$REACH_TMP/o.c" --pattern "(a){0}b(c)" && grep -q "^#define RX_NCAPS [23]" "$REACH_TMP/o.c" && echo REACH-GROUP-ON-DFA'
+SAB_REACH='"$PCREC" --features all --engine=dfa -p rx -o - --pattern "(a){0}b(c)" | grep "^#define RX_NCAPS [23]" >/dev/null && echo REACH-GROUP-ON-DFA'
 SAB_REACH_EXPECT="REACH-GROUP-ON-DFA"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

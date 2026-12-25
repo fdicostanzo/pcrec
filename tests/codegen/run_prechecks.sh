@@ -385,15 +385,15 @@ fi
 
 # §2.3 — BOTH ENGINES CARRY IT, which is the half a DFA-only sweep would
 # miss: the stamp is family (a) and the clamp is one emitter read from two
-# search entries. `(ab)(c)$` forces the VM through its captures.
+# search entries. Both engines run `(ab)(c)$` (its groups are at fixed places).
 for e in dfa vm; do
-    if emit "$WORKDIR/s2_$e.c" '(ab)(c)$' --engine=$e; then
+    if emit "$WORKDIR/s2_$e.c" '(ab)(c)$' --engine=$e -fno-rev-end; then
         [ "$(stamp "$WORKDIR/s2_$e.c" END_WINDOW)" = "4" ] \
             && grep -q 'search_from = subject_length - 4ULL;' "$WORKDIR/s2_$e.c" \
             && ok "[2.3] --engine=$e: (ab)(c)\$ stamps 4 and clamps to it" \
             || bad "[2.3] --engine=$e: (ab)(c)\$ does not carry the window in both the stamp and the clamp"
     else
-        ok "[2.3] --engine=$e: (ab)(c)\$ refused by this engine (do-or-die), nothing to check"
+        bad "[2.3] --engine=$e: (ab)(c)\$ refused"
     fi
 done
 

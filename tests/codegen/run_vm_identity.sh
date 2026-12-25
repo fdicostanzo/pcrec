@@ -417,18 +417,18 @@ else
 fi
 
 # ---- the override's refusals (§5.6, D44.6) -------------------------------
-# --engine=dfa on a captures-default group-bearing pattern REFUSES; it does
+# --engine=dfa on a captures-default pattern with a group a match may leave unset REFUSES; it does
 # not silently imply --no-captures. The message must name --no-captures, since
 # the caller asked for captures merely by not passing it.
-if out="$(pcrec_run "$PCREC" -p rx --engine=dfa -o "$WORKDIR/x.c" --pattern 'a(b|c)+d' 2>&1)"; then
-    bad "[M4.5b] §5.6/D44.6: --engine=dfa on 'a(b|c)+d' COMPILED; it must refuse"
+if out="$(pcrec_run "$PCREC" -p rx --engine=dfa -o "$WORKDIR/x.c" --pattern 'a(b|c)*d' 2>&1)"; then
+    bad "[M4.5b] §5.6/D44.6: --engine=dfa on 'a(b|c)*d' COMPILED; it must refuse"
 elif printf '%s' "$out" | grep -q -- '--no-captures'; then
     ok "[M4.5b] §5.6/D44.6: --engine=dfa refuses a captures-default group-bearing pattern, naming --no-captures"
 else
     bad "[M4.5b] §5.6/D44.6: --engine=dfa refused but the message does not name --no-captures: $out"
 fi
 
-if pcrec_run "$PCREC" -p rx --engine=dfa --no-captures -o "$WORKDIR/x.c" --pattern 'a(b|c)+d' >/dev/null 2>&1; then
+if pcrec_run "$PCREC" -p rx --engine=dfa --no-captures -o "$WORKDIR/x.c" --pattern 'a(b|c)*d' >/dev/null 2>&1; then
     ok "[M4.5b] §5.6: --engine=dfa --no-captures compiles the same pattern (the refusal names a real way out)"
 else
     bad "[M4.5b] §5.6: --engine=dfa --no-captures was refused too — the diagnostic's advice does not work"

@@ -5,7 +5,7 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="fixedcaps"
 SAB_DESC='the E - k arm of the per-group fill adds the constant instead of taking it off, so a group counted from the match'"'"'s end lands past it'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5436."
-SAB_REACH='"$PCREC" --features all --engine=dfa -p rx -o "$REACH_TMP/o.c" --pattern "x[a-z]*(ab)" && grep -q "^#define RX_NCAPS [23]" "$REACH_TMP/o.c" && echo REACH-GROUP-ON-DFA'
+SAB_REACH='"$PCREC" --features all --engine=dfa -p rx -o - --pattern "x[a-z]*(ab)" | grep "^#define RX_NCAPS [23]" >/dev/null && echo REACH-GROUP-ON-DFA'
 SAB_REACH_EXPECT="REACH-GROUP-ON-DFA"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
