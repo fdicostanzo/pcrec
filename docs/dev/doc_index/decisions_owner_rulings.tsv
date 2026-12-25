@@ -70,3 +70,4 @@ D208	Addendum 3 (2026-12-12, owner `tag-default`).	D208	-	-	-	-	inside its own e
 D208	Addendum 4 (2026-12-12, owner `tag-loss-bar`).	D208	-	-	-	-	inside its own entry D208, after addendum 3
 D208	Addendum 5 (2026-12-12, owner `tag-cap-dial`, and an observation).	D208	-	-	-	-	inside its own entry D208, after addendum 4
 D208	Addendum 6 (2026-12-12, owner DIRECTION after the tdfaeval evaluation).	D208	-	-	-	-	inside its own entry D208, after addendum 5
+D208	Addendum 7 (2026-12-24, owner BUILD GO, `captures-build-go`).	D208	-	-	-	-	inside its own entry D208, after addendum 6

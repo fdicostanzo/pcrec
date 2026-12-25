@@ -243,12 +243,13 @@ $(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/
 # src/core/raise_only.def joined at RAISE-ONLY-FAMILY (lane u3s3fix, r197 F1b)
 # WITH the file: limits.c, compile.c and cli/main.c expand its rows.
 # shared/ks_name.h joined at K230 (lane anafix2) WITH the file: ksrc.h includes it.
+# shared/message_fit.h: the files that write a refusal include it.
 FACTS_HDRS := src/facts/facts.h src/facts/facts_derive.h src/facts/facts.def \
               src/facts/walk_arms.def src/facts/desc.h src/facts/nfa_width.h \
               src/core/findings.h src/core/ksrc.h src/core/ctxfn.def \
               src/core/kindrow.def src/parse/codelang.def \
               src/core/harness_levers.def src/core/raise_only.def \
-              shared/ks_name.h
+              shared/ks_name.h shared/message_fit.h
 GEN_TABLES := src/parse/ucd_tables.inc src/core/fold_tables.inc \
               src/enc/utf8_fold_pairs.inc
 
@@ -395,7 +396,7 @@ KS_TABLE_measures     := src/core/measures_table.inc
 KS_ENV_measures       := EMBED_KIND=measures
 $(BUILD_DIR)/obj/core/findings.o: $(FIND_INCS)
 $(BUILD_DIR)/obj/core/measures.o: $(MEAS_INCS)
-$(FIND_STAGE0)/measures.o: src/core/measures.c src/core/internal.h src/core/ks_measures.h src/core/ksrc.h shared/ks_name.h lib/pcrec.h
+$(FIND_STAGE0)/measures.o: src/core/measures.c src/core/internal.h src/core/ks_measures.h src/core/ksrc.h shared/ks_name.h shared/message_fit.h lib/pcrec.h
 	@mkdir -p $(dir $@)
 	$(CC) $(ALLFLAGS) -DPCREC_MEAS_STAGE0 -c -o $@ $<
 $(FIND_STAGE0)/findings.o: src/core/findings.c src/core/internal.h src/core/ksrc.h src/core/ks_measures.h src/core/limits.h src/core/limits.def src/core/axes.def src/parse/rxt_schema.def $(FACTS_HDRS) lib/pcrec.h src/core/findings_store.inc
@@ -2097,14 +2098,14 @@ strict:
 	@TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh >/dev/null || { echo "strict: the kit's target table check did not pass:"; TARGETS_GCC="$(CC)" LIBPCREC="$(BUILD_DIR)/libpcrec.a" bash memfn/tests/check_targets.sh; exit 1; }
 	@echo "strict: whole tree compiles clean with -Werror -Wshadow; the kit's target table check passes"
 
-# D48 addendum 1: the clean-up tools' self-tests (scripts/saferemove.py and its three users) run with the suite, unlike the
+# D48 addendum 1: the clean-up tools' self-tests (scripts/saferemove.py and its four users) run with the suite, unlike the
 # other scripts' tests: they delete files, and no other run would notice a break. Reads and writes only directories of its own
 # under the scratch root. Text, git and python only, so it does not depend on `all`. ~4 min, most of it wtprune.test's.
 test-remover:
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-remover.ran"; fi
 	bash scripts/tests/wtprune.test
-	@if [ ! -r /proc/self/cwd ]; then echo "SKIP: test-remover: no /proc here, scratchprune keeps everything (tmpdir.sh.test, scratchprune.test)"; \
-	else bash scripts/tests/tmpdir.sh.test && bash scripts/tests/scratchprune.test; fi
+	@if [ ! -r /proc/self/cwd ]; then echo "SKIP: test-remover: no /proc here, the tools keep everything (tmpdir.sh.test, scratchprune.test, borrowtree.test)"; \
+	else bash scripts/tests/tmpdir.sh.test && bash scripts/tests/scratchprune.test && bash scripts/tests/borrowtree.test; fi
 
 # Self-tests for scripts/ (watchdog today), run ON CHANGE via make dependency
 # rather than per suite run — opt-in like strict, never part of `make test`

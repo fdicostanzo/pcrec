@@ -640,19 +640,13 @@ declare -A REFUSAL_PATTERN=(
     # code-bytes ceiling directly ("pattern too large: N bytes of emitted
     # code (limit 500000)").
     ["-fno-size-term"]="bytes of emitted code (limit"
-    # `-fno-cls-kit` RETIRED ([RUN-POS-SET] stage 1, lane altbuild,
-    # 2026-11-06): this axis carried "bytes of emitted code (limit" for the
-    # wide classes its byte alternation pushed past the code cap (`\p{Xwd}`,
-    # `\P{Unknown}`, `\p{L}+`, `\P{C}`, ...; 104 refusal lines, 123 failed
-    # cases at the base 80341284e over the eight files that held them). The
-    # UTF-8 lowering now merges a class's boxes through the alternation owner
-    # (`\p{L}` 827 -> 330 boxes), and every one of those artifacts fits:
-    # measured 0 refusals, 3138/3138 cases passing on the same files (the
-    # design's FIX-3 row, "only FEWER refusals"). The entry and its K35 floor
-    # are DELETED rather than kept, the K55 precedent below: a documented-
-    # refusal substring nothing reaches would read green on a regression that
-    # brought the refusal back. `-fno-cls-kit -fno-altcls-merge` restores the
-    # boxes and the refusals (docs/dev/lanes/altbuild_report.md).
+    # `-fno-cls-kit`: the byte alternation of a wide class can pass the
+    # emitted-code limit (tuning.md §2.33¶7). The population is
+    # tests/size/tune_return.rxt's two patterns whose compile stops at three
+    # times the limit, 16 cases. The substring is that stop's own text ("at
+    # least 1500025 bytes"), so a class that is refused at a figure of its own,
+    # which none is since the lowering merges a class's boxes, stays a failure.
+    ["-fno-cls-kit"]="pattern too large: at least 1500"
     # K55 RETIRED ([CLS-TREE] S4, abi 48): `--engine=vm` carried ONE entry
     # here, "bytes of emitted code (limit", for `\P{Unknown}` under
     # `-e utf8` (tests/utf8/axis12_scripts.rxt), whose VM body was a
@@ -682,6 +676,7 @@ declare -A REFUSAL_FLOOR=(
     ["-fprefilter"]=12000      # measured 70950 (keys) on BOTH the pre-flip base b95e667b9 and the [CHECKERS] U3 flip tree (lane u3fix, r232 F3): the product row yields to -fprefilter, so the flip moves none of its refusals
     ["--engine=dfa"]=12370     # half the 24740 measured on the [CHECKERS] U3 step 4c tree (was 8000)
     ["--engine=vm"]=4000       # half the 8728 measured (run 43053543333)
+    ["-fno-cls-kit"]=16        # measured 16, all in tests/size/tune_return.rxt (run 51588112052)
     ["--harness=no-ctx-node"]=43       # half the 87 measured (87 again on the [CHECKERS] U3 step 4c tree, every one the exclusion text; was 40)
 )
 

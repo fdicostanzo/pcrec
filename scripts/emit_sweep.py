@@ -1223,37 +1223,48 @@ NOT_PATTERN_FILES = (
 )
 
 
-def list_source_patterns(pcrec_bin, rxt_file, timeout):
-    """The pattern rows of one `.rxt` file. A file `pcrec_bin` cannot list ends
-    the run: its rows would otherwise leave the population without a word."""
+def list_source_rows(pcrec_bin, rxt_file, timeout):
+    """The `pattern` / `pattern-esc` rows of one `.rxt` file, each a dict keyed
+    by --list-source's own column names, the values as printed (escaped). A file
+    `pcrec_bin` cannot list ends the run: its rows would otherwise leave the
+    population without a word."""
     rc, out, err = run([pcrec_bin, "--list-source", rxt_file], timeout)
     if rc != 0:
         raise SystemExit(f"emit_sweep: CANNOT LIST {rxt_file} with {pcrec_bin} (rc={rc}): "
                          f"{_err_tail(err)} (is the binary older than the corpus?)")
-    rows = []
-    for line in out.decode("utf-8", errors="surrogateescape").splitlines():
-        if line.startswith("#") or not line.strip():
-            continue
-        fields = line.split("\t")
-        if len(fields) < 5:
-            continue
-        kind = fields[0]
-        if kind not in ("pattern", "pattern-esc"):
-            continue
-        rows.append((kind, decode_escape(fields[4])))
+    header, rows = None, []
+    # Rows end at "\n" alone: str.splitlines() also cuts at U+0085 and U+2028,
+    # which a pattern may hold and the listing prints as they are.
+    for line in out.decode("utf-8", errors="surrogateescape").split("\n"):
+        if line.startswith("#kind\t"):
+            header = line[1:].split("\t")
+        elif line.startswith(("pattern\t", "pattern-esc\t")):
+            fields = line.split("\t")
+            if header is None or len(fields) != len(header):
+                raise SystemExit(f"emit_sweep: CANNOT LIST {rxt_file} with {pcrec_bin}: "
+                                 f"a row does not fit the header: {line[:120]!r}")
+            rows.append(dict(zip(header, fields)))
     return rows
 
 
-def enumerate_corpus(list_source_bin, tree_dir, timeout):
-    files = find_files(tree_dir, (".rxt",))
-    all_patterns = []
-    for f in files:
+def list_source_patterns(pcrec_bin, rxt_file, timeout):
+    """(kind, pattern bytes) of each block of one `.rxt` file."""
+    return [(r["kind"], decode_escape(r["pattern"])) for r in list_source_rows(pcrec_bin, rxt_file, timeout)]
+
+
+def corpus_rows(list_source_bin, tree_dir, timeout):
+    """(relative path, list_source_rows row) of every block under tests/. The
+    one walk every corpus population is read through (known_issues K257)."""
+    for f in find_files(tree_dir, (".rxt",)):
         rel = os.path.relpath(f, tree_dir)
-        if rel in NOT_PATTERN_FILES:
-            continue
-        for kind, pat in list_source_patterns(list_source_bin, f, timeout):
-            all_patterns.append((rel, kind, pat))
-    return all_patterns
+        if rel not in NOT_PATTERN_FILES:
+            for r in list_source_rows(list_source_bin, f, timeout):
+                yield rel, r
+
+
+def enumerate_corpus(list_source_bin, tree_dir, timeout):
+    return [(rel, r["kind"], decode_escape(r["pattern"]))
+            for rel, r in corpus_rows(list_source_bin, tree_dir, timeout)]
 
 
 # ---------------------------------------------------------------------------
@@ -3318,6 +3329,10 @@ def run_variants(args, variants, bases, patterns, full_population, flag_args, tr
 #   `--engine=vm -e utf8` at the lowered caps; the flip a5d3b4417 moves both (a forced-VM artifact now hosts
 #   its lookaround as the DFA checker product, tuning.md §2.32¶1 row 2, so its emitted VM code is smaller and
 #   fits the cap); `-fno-long-lookaround-dfa` restores both.
+# LOWERED 2026-12-24 (lane bugset3, K257), 12 leaves: plain/lowdfa/lowthr `refused-default` and `refused-vm`, byte
+#   670 -> 669 and utf8 565 -> 562, 614 -> 611. Three of tests/modifiers/xmode_utf8.rxt's patterns (`(?x)a\\`, `(?x)[`,
+#   `(?xx)[`) were refused only because the reader cut them at U+2028; read whole, they compile. Measured with
+#   `--variant all --bases byte,utf8 --streams stderr`: 0 movers, no other floor below its pin.
 VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                                     'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?'
                                                                                        b'!f)(?!g)(?!h)(?!i)(?!j)(?!k)'
@@ -3472,8 +3487,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                                'no-variable': 45,
                                                                                'refused': 5363},
                                               'emit-ir-auto[-fprefilter]': {'refused': 5623, 'yes': 2465},
-                                              'stderr': {'refused-default': 670,
-                                                         'refused-vm': 670,
+                                              'stderr': {'refused-default': 669,
+                                                         'refused-vm': 669,
                                                          'stderr-default': 48}}},
                 ('lowdfa', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                                    'no-nullable-collapsed': b'[^c]{0,4}$',
@@ -3516,8 +3531,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                                'no-variable': 45,
                                                                                'refused': 5007},
                                               'emit-ir-auto[-fprefilter]': {'refused': 5575, 'yes': 2513},
-                                              'stderr': {'refused-default': 565,
-                                                         'refused-vm': 614,
+                                              'stderr': {'refused-default': 562,
+                                                         'refused-vm': 611,
                                                          'stderr-default': 341,
                                                          'stderr-vm': 1}}},
                 ('lowsize', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
@@ -3684,8 +3699,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                                'no-variable': 45,
                                                                                'refused': 5425},
                                               'emit-ir-auto[-fprefilter]': {'refused': 5591, 'yes': 2497},
-                                              'stderr': {'refused-default': 670,
-                                                         'refused-vm': 670,
+                                              'stderr': {'refused-default': 669,
+                                                         'refused-vm': 669,
                                                          'stderr-default': 8}}},
                 ('lowthr', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                                    'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?'
@@ -3735,8 +3750,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                                'no-variable': 45,
                                                                                'refused': 5397},
                                               'emit-ir-auto[-fprefilter]': {'refused': 5527, 'yes': 2561},
-                                              'stderr': {'refused-default': 565,
-                                                         'refused-vm': 614,
+                                              'stderr': {'refused-default': 562,
+                                                         'refused-vm': 611,
                                                          'stderr-default': 158,
                                                          'stderr-vm': 1}}},
                 ('plain', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
@@ -3786,8 +3801,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                               'no-variable': 45,
                                                                               'refused': 5425},
                                              'emit-ir-auto[-fprefilter]': {'refused': 5591, 'yes': 2497},
-                                             'stderr': {'refused-default': 670,
-                                                        'refused-vm': 670,
+                                             'stderr': {'refused-default': 669,
+                                                        'refused-vm': 669,
                                                         'stderr-default': 8}}},
                 ('plain', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                                   'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)('
@@ -3837,8 +3852,8 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                               'no-variable': 45,
                                                                               'refused': 5397},
                                              'emit-ir-auto[-fprefilter]': {'refused': 5527, 'yes': 2561},
-                                             'stderr': {'refused-default': 565,
-                                                        'refused-vm': 614,
+                                             'stderr': {'refused-default': 562,
+                                                        'refused-vm': 611,
                                                         'stderr-default': 158,
                                                         'stderr-vm': 1}}}}
 

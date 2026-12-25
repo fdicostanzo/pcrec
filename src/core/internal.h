@@ -5413,6 +5413,13 @@ struct Ctx {
      * the first attempt wanted. Recorded where it is still true, carried like
      * `dfa_overflow_why` and for the same reason. */
     bool                 dfa_was_engine;
+    /* The caller's `--tune` position, what `<PREFIX>_TUNE` says. `opt->tune`
+     * is the position whose cells this attempt reads: another one only in a
+     * later run of a compile refused for its size (`TUNE_RETURN`,
+     * src/core/compile.c), which `tune_returned` marks and `<PREFIX>_ENGINE_SEL`
+     * says. */
+    int                  tune_asked;
+    bool                 tune_returned;
     /* [DEC-FALLBACK] B2 THE FIRED RECORD (docs/design/dec_fallback.md §1.3):
      * the token payload of every ATTRIBUTING T1 row fired so far on this
      * compile, in FIRING order (each fires at most once), seeded by
@@ -7710,11 +7717,27 @@ const char          *pcrec_code_header_check(const char *lang, const char *hdr);
  * the span helpers (in every callout artifact's surface), each segment's
  * prototype and file-local binding (before the VM function), and the
  * segment block (LAST in the `.c`). */
-/* [INLINE-C] stage 3 a code segment's source position (its file, line
- * and, when its bytes map one to one onto the line, column; 0 otherwise):
- * the `#line` the artifact writes and the `--list-callouts` source column,
- * one computation (src/gen/emit_code.c). */
-const char *pcrec_code_source_pos(const Ast *a, size_t *line, size_t *col);
+/* [INLINE-C] stage 3 a code segment's source position: its file, its line
+ * and, when its bytes map one to one onto the line, its column (0 otherwise),
+ * which the `#line` the artifact writes and the `--list-callouts` source column
+ * both read. */
+typedef struct {
+    const Ast  *node;           /* the segment; NULL: the tree no longer holds it */
+    const char *file;
+    size_t      line, col;
+} PcrecCodeAt;
+/* How far one source has been read, so that its segments, asked in order, read
+ * it once (src/gen/emit_code.c). */
+typedef struct {
+    const char *src;
+    size_t at, bol, newlines;   /* read up to here; its line's first byte; lines before it */
+    bool uneven;                /* a tab or a non-ASCII byte on that line so far */
+    long long read;             /* WALKWORK codepos: bytes read */
+} PcrecCodePos;
+/* Every code segment's position, at its number (1 to `Ctx.ncodesegs`), in the
+ * compile's arena. All are found together: segment order visits each source
+ * once, and site order can alternate between two and read them again. */
+const PcrecCodeAt *pcrec_code_segments(Ctx *cx);
 void pcrec_emit_span_helpers(StrBuf *sb);
 void pcrec_emit_code_protos(Ctx *cx, StrBuf *c);
 void pcrec_emit_code_block(Ctx *cx, StrBuf *c);
@@ -8952,6 +8975,8 @@ struct RxtSource {
     bool         failed;       /* its own lines refused; a fragment only */
     pcrec_error *refusal;      /* that refusal, when it refuses the entry */
     const char  *real;         /* its real path, once in a reach graph */
+    const char  *dir;          /* the real path of the directory it is spelled in, once
+                                * a line of it needed that (`line_dir`) */
     const struct RxtReach *walked;   /* the reach graph holding its lines */
     /* the walk in progress over the files: the one this was reached from and
      * the next row to look at. One walk runs at a time. */

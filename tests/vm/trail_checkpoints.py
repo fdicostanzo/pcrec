@@ -55,6 +55,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts"))
+import emit_sweep  # noqa: E402  (corpus_rows)
+
 sys.setrecursionlimit(100000)
 
 
@@ -220,22 +223,10 @@ def check_text(text, label):
 
 
 def corpus(pcrec, tree, limit):
-    pats = []
-    for root, _, files in os.walk(os.path.join(tree, "tests")):
-        for f in sorted(files):
-            if not f.endswith(".rxt"):
-                continue
-            r = subprocess.run([pcrec, "--list-source", os.path.join(root, f)],
-                               capture_output=True, timeout=60)
-            for ln in r.stdout.split(b"\n"):
-                fl = ln.split(b"\t")
-                if len(fl) >= 5 and fl[0] in (b"pattern", b"pattern-esc"):
-                    pats.append(fl[4])
-    seen = set()
-    uniq = [x for x in pats if not (x in seen or seen.add(x))]
-    if limit:
-        uniq = uniq[:limit]
-    return uniq
+    """The distinct corpus patterns, in --list-source's escapes, as bytes."""
+    uniq = list(dict.fromkeys(r["pattern"].encode("utf-8", "surrogateescape")
+                              for _rel, r in emit_sweep.corpus_rows(pcrec, tree, 60)))
+    return uniq[:limit] if limit else uniq
 
 
 def main(argv):

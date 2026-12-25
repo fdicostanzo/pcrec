@@ -211,9 +211,7 @@ ExtResult pcrec_rcport_num(Ctx *cx, const RegRow *rw, ExtWant want,
             REFUSE(at, "a subroutine call (?N) must be followed by ')'");
 
         long v = rc_decimal(p, ds, d);
-        char what[40];
-        snprintf(what, sizeof what, "(?%.*s)", (int)(d - ds), p + ds);
-        const char *wh = rc_strndup(cx, what, strlen(what));
+        const char *wh = pcrec_sb_fragf(&cx->arena, "(?%.*s)", (int)(d - ds), p + ds);
 
         /* §2.4a: the whole run as decimal, and the value ZERO is the ROOT. */
         if (v == 0)
@@ -260,9 +258,7 @@ ExtResult pcrec_rcport_rel(Ctx *cx, const RegRow *rw, ExtWant want,
     if (v == 0)
         REFUSE(at, "a relative reference of zero is not allowed");
 
-    char what[40];
-    snprintf(what, sizeof what, "(?%c%.*s)", rw->sel, (int)(d - ds), p + ds);
-    const char *wh = rc_strndup(cx, what, strlen(what));
+    const char *wh = pcrec_sb_fragf(&cx->arena, "(?%c%.*s)", rw->sel, (int)(d - ds), p + ds);
 
     long base = (long)cx->ncap;
     long num  = sign < 0 ? base - v + 1 : base + v;
@@ -368,7 +364,7 @@ static ExtResult rc_name_call(Ctx *cx, const RegRow *rw, ExtWant want, size_t at
     }
     Ast *node = rc_node(cx, rw, at, false, 0,
                         rc_strndup(cx, body, blen),
-                        rc_strndup(cx, what, strlen(what)));
+                        what);
     /* WRITTEN ON EVERY CALL, true and false alike — N3's rule. The arena zero
      * is the unsound direction: a missed write reads "not delivering", which
      * is delivery that quietly does not happen. */
@@ -394,11 +390,10 @@ ExtResult pcrec_rcport_name(Ctx *cx, const RegRow *rw, ExtWant want,
     if (c >= n)
         REFUSE(at, "missing closing ) after (?%s", rw->sel == '&' ? "&" : "P>");
     {
-        char what[160];
-        snprintf(what, sizeof what, "(?%s%.*s)",
+        const char *what = pcrec_sb_fragf(&cx->arena, "(?%s%.*s)",
                  rw->sel == '&' ? "&" : "P>", (int)(c - from), p + from);
         return rc_name_call(cx, rw, want, at, p + from, c - from, c + 1,
-                            rc_strndup(cx, what, strlen(what)));
+                            what);
     }
 }
 

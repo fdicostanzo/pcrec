@@ -75,6 +75,9 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts"))
+import emit_sweep  # noqa: E402  (corpus_rows, decode_escape)
+
 PCREC, WORK, CC = sys.argv[1], sys.argv[2], sys.argv[3] or "cc"
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 npass = nfail = 0
@@ -498,43 +501,16 @@ else:
 
 
 # 8. the canonical form over the whole corpus, as written
-def dec_field(b):
-    out = bytearray(); i = 0
-    while i < len(b):
-        c = b[i]
-        if c == 0x5c and i + 1 < len(b):
-            n = b[i + 1]
-            if n == 0x5c: out.append(0x5c); i += 2; continue
-            if n == 0x74: out.append(9); i += 2; continue
-            if n == 0x6e: out.append(10); i += 2; continue
-            if n == 0x72: out.append(13); i += 2; continue
-            if n == 0x78 and i + 3 < len(b):
-                try: out.append(int(b[i + 2:i + 4], 16)); i += 4; continue
-                except ValueError: pass
-        out.append(c); i += 1
-    return bytes(out)
-
-
 rows = set()
-for r_, _d, fs in os.walk(os.path.join(ROOT, "tests")):
-    for f in fs:
-        if not f.endswith(".rxt"):
-            continue
-        r = subprocess.run([PCREC, "--list-source", os.path.join(r_, f)], capture_output=True, timeout=120)
-        if r.returncode:
-            continue
-        for ln in r.stdout.split(b"\n"):
-            fl = ln.split(b"\t")
-            if len(fl) < 9 or fl[0] not in (b"pattern", b"pattern-esc"):
-                continue
-            pat = dec_field(fl[4])
-            if not pat or b"\0" in pat:
-                continue
-            args = []
-            if b"i" in fl[5]: args.append("-i")
-            if b"u" in fl[5]: args.append("--ucp")
-            if fl[8]: args += ["-e", fl[8].decode()]
-            rows.add((pat, tuple(args)))
+for _rel, r in emit_sweep.corpus_rows(PCREC, ROOT, 120):
+    pat = emit_sweep.decode_escape(r["pattern"])
+    if not pat or b"\0" in pat:
+        continue
+    args = []
+    if "i" in r["flags"]: args.append("-i")
+    if "u" in r["flags"]: args.append("--ucp")
+    if r["encoding"]: args += ["-e", r["encoding"]]
+    rows.add((pat, tuple(args)))
 
 with ThreadPoolExecutor(int(os.environ.get("PROCS", "4"))) as ex:
     res = list(ex.map(lambda pa: facts(pa[0], *pa[1]), sorted(rows)))

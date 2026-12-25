@@ -1,0 +1,28 @@
+all equal                          sd 0.005 median floor 0.010 | undecided 0 %  slower 0 %  owner 0 %  ok 100 %
+class 3 % slower                   sd 0.005 median floor 0.010 | undecided 0 %  slower 100 %  owner 0 %  ok 0 %
+class 5 % slower                   sd 0.005 median floor 0.010 | undecided 0 %  slower 100 %  owner 0 %  ok 0 %
+a bad launch in TWIN2              sd 0.005 median floor 0.106 | undecided 0 %  slower 0 %  owner 0 %  ok 100 %
+a bad launch in SPLIT              sd 0.005 median floor 0.010 | undecided 0 %  slower 0 %  owner 0 %  ok 100 %
+one pattern x3, 11 at 0.79         sd 0.005 median floor 0.010 | undecided 0 %  slower 0 %  owner 100 %  ok 0 %
+two patterns x3, 10 at 0.79        sd 0.005 median floor 0.010 | undecided 0 %  slower 0 %  owner 100 %  ok 0 %
+all equal                          sd 0.020 median floor 0.013 | undecided 0 %  slower 0 %  owner 0 %  ok 100 %
+class 3 % slower                   sd 0.020 median floor 0.013 | undecided 0 %  slower 98 %  owner 0 %  ok 2 %
+class 5 % slower                   sd 0.020 median floor 0.013 | undecided 0 %  slower 100 %  owner 0 %  ok 0 %
+a bad launch in TWIN2              sd 0.020 median floor 0.105 | undecided 0 %  slower 0 %  owner 0 %  ok 100 %
+a bad launch in SPLIT              sd 0.020 median floor 0.013 | undecided 0 %  slower 1 %  owner 0 %  ok 99 %
+one pattern x3, 11 at 0.79         sd 0.020 median floor 0.013 | undecided 0 %  slower 0 %  owner 100 %  ok 0 %
+two patterns x3, 10 at 0.79        sd 0.020 median floor 0.013 | undecided 0 %  slower 0 %  owner 100 %  ok 0 %
+all equal                          sd 0.040 median floor 0.026 | undecided 11 %  slower 0 %  owner 0 %  ok 89 %
+class 3 % slower                   sd 0.040 median floor 0.026 | undecided 11 %  slower 32 %  owner 0 %  ok 57 %
+class 5 % slower                   sd 0.040 median floor 0.026 | undecided 11 %  slower 81 %  owner 0 %  ok 9 %
+a bad launch in TWIN2              sd 0.040 median floor 0.104 | undecided 34 %  slower 0 %  owner 0 %  ok 66 %
+a bad launch in SPLIT              sd 0.040 median floor 0.026 | undecided 11 %  slower 2 %  owner 0 %  ok 87 %
+one pattern x3, 11 at 0.79         sd 0.040 median floor 0.026 | undecided 0 %  slower 0 %  owner 100 %  ok 0 %
+two patterns x3, 10 at 0.79        sd 0.040 median floor 0.026 | undecided 0 %  slower 0 %  owner 100 %  ok 0 %
+all equal                          sd 0.060 median floor 0.039 | undecided 72 %  slower 0 %  owner 0 %  ok 28 %
+class 3 % slower                   sd 0.060 median floor 0.039 | undecided 72 %  slower 3 %  owner 0 %  ok 25 %
+class 5 % slower                   sd 0.060 median floor 0.039 | undecided 72 %  slower 15 %  owner 0 %  ok 12 %
+a bad launch in TWIN2              sd 0.060 median floor 0.105 | undecided 87 %  slower 0 %  owner 0 %  ok 13 %
+a bad launch in SPLIT              sd 0.060 median floor 0.039 | undecided 72 %  slower 0 %  owner 0 %  ok 27 %
+one pattern x3, 11 at 0.79         sd 0.060 median floor 0.039 | undecided 0 %  slower 0 %  owner 100 %  ok 0 %
+two patterns x3, 10 at 0.79        sd 0.060 median floor 0.039 | undecided 0 %  slower 0 %  owner 100 %  ok 0 %

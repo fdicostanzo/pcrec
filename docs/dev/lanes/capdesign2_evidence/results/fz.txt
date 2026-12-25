@@ -1,0 +1,1 @@
+seeds 101 202 (balanced), 303 (--tune=+2), 404 (--tune=-2): patterns 3600 texts 2669280 calls 41172483 matches 4347451 wrong 0 patterns with no match 1334
