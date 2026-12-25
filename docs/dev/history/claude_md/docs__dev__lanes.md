@@ -4889,3 +4889,5 @@ never edited afterwards.
 - `capu4b2_report.md` — [ENG-TDFA] U4b, the r361 repairs (2026-12-25, lane capu4b2): two compare rows, spec sentences.
 - `landu4b_report.md` — landing of U4b into main (2026-12-25, lane landu4b, sonnet): merge 21d1fe2ac, mech shard table regenerated.
 - `blockstate_report.md` — the 15 main-built category-1 predicate blocks: 3 built, 9 in part, 3 not; next is tag edges (2026-12-25, lane blockstate, sonnet; facts only).
+- `capu4c_report.md` — [ENG-TDFA] U4c: a full DFA artifact reports groups at fixed places (2026-12-25, lane capu4c).
+- `capu4c2_report.md` — U4c, the r364 fixes F1-F7: D27 cases regenerated, NULL asks, two witnesses, S5446 (2026-12-25, lane capu4c2, sonnet).
