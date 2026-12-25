@@ -39,8 +39,12 @@ All at one process, on this box, before 01:00. Evidence scripts: docs/dev/lanes/
 - Stack, every depth family at 250 on the final code: none over budget, none under the 1.2 margin (worst 1.33).
 - Rows S5419 to S5430, S5370, S5371 and S5400 to S5411: each applied by hand to a copy, red in the fixed cells.
   NOT through the matrix: figures of S5419 to S5430 are PREDICTED. S87, S95, S154 and S1972 were re-anchored and not run.
-- `make strict` green; sabotage anchors 0 stale; `cloud_population.sh`, reach-arm lint, doc lints green.
+- `make strict`: NO verdict. It ran once at c6d57da92 with only its times kept; the push gate then refused it as STALE (`build/` older than its sources).
+- Green: sabotage anchors 0 stale; `cloud_population.sh`, reach-arm lint, doc lints green.
 
 ## State at handoff
-All committed on `lane/ceiling`; no queued job on the box. Cloud runs test, asan, ubsan, recidentity and mech are dispatched on the final sha (in the message to
-main); no result was read here, and no `make test-*` section was run, by the box line. Owed: their verdicts, the abi number, the changelog line, a code round.
+All committed on `lane/ceiling`; no job of this lane runs or is queued. The five cloud runs are NOT dispatched: the push gate wants a fresh build, and the quiet
+window began at 00:58. OPEN, from the worktree root, once 290, 295 and 297 are gone:
+- `make CC=gcc && make strict`
+- `for k in test asan ubsan recidentity mech; do scripts/cloudrun --owner ceiling3 --kind $k --name ceiling3 --ref $(git rev-parse HEAD); done`, then `git ls-remote origin 'refs/heads/cloud/ceiling3/*'`
+No `make test-*` section was run here, by the box line. For main: the runs' verdicts, the abi number, the changelog line, a code round.
