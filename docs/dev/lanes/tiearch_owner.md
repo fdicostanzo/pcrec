@@ -7,7 +7,7 @@ You asked for an architectural fix: a choice should depend on the data it needs,
     ^(?=([a-z]+)+@)a(?=(@))
 
 There is no `@` in the text, so the answer is "no match", and a quick look for an `@` would say so at once. pcrec skips that look when it trusts the fast scan in front to prove there is no match. Its condition asks: was a repeat count loosened to build that scan?
-None was. But the scan had left out the lookahead, so it proved nothing about the `@`. The search tries every way to split the letters and gives up. Without the `^` the look is made, and the answer comes at once.
+None was. But the scan had left out the lookaheads, so it proved nothing about the `@`. The search tries every way to split the letters and gives up. Without the `^` the look is made, and the answer comes at once.
 Our own list of 88 had this condition as needed and still true. It asked how the scan was made. It should ask whether the scan finds too much. The bug is being fixed on its own.
 
 **What the 88 ask for**
