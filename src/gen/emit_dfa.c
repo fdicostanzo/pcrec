@@ -1078,9 +1078,9 @@ void pcrec_emit_min_width_check(StrBuf *c, const char *indent, const char *posva
  * cannot test the run in two different shapes (that function's own stated
  * reason for existing).
  *
- * WHAT IT COMPUTES. `memchr` for the run's rarest member `A = R[i]`, and at
- * each hit one constant-length `memcmp` of the whole run at the position the
- * hit implies. No run in the window means no match in the window, so the
+ * WHAT IT COMPUTES. A search for the run's member `A = R[i]` that is cheapest
+ * to search for (a byte, or a pair of bytes), and at each hit one
+ * constant-length `memcmp` of the whole run at the position the hit implies. No run in the window means no match in the window, so the
  * whole call answers 0 from here.
  *
  * [OPT-LITSCAN] S1 step 6: THE SEARCH IS THE OFFSET-SKIP BLOCK'S, not a loop
