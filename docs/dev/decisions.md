@@ -10653,6 +10653,16 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING.** Yes, as an INTERIM step. The order cells' losses as shown to him are accepted (`.{3}cat` and `[ab]/user` on a web log, `[ab]foo|[cd]foo` on a log, `(?<!x)ab(?<!xb)` on key-value lines). `--memfn=no-text-first` restores today's order.
 - **What it is interim to:** an order decided by rarity, filed as [TEST-ORDER-RATE]. Not a go for it.
 
+### D221 addendum 6 — `dense-match-loss`: PAIR may land with a loss on texts packed with matches (Frank, 2026-12-24, session 164)
+
+- **The question he answered.** "Shall I land both parts of the two-byte search on main, with pricing on by default, once tonight's timing and the last cloud test pass?"
+- **His words.** > dense-match-loss: yes
+- **RULING.** Yes. Accepted as shown to him: the price can move a pattern from the window search to the table scan, which costs more at each true match: `(?<=[gG])[jkq]t` on `gjt ` repeated x5.0, on `gjt abcdefgh ` repeated x1.9; `(?:(?<=q)|(?<=v))[QXZ]on[dD]` on `vXond ` repeated x6.8 (the worst found, not a bound). No corpus pattern does it.
+- **What he asked first.** "whats the win?" (32 of 6,477 byte patterns change, mean x0.87) and "is there a turn off for this or at least the portion with the loss?" (yes: `--memfn=no-pair-price` alone brings the three cells back to today's cycles, run 2026-12-24; it denies the price for the whole pattern).
+- **An analysis of the text** wins most of it back, not all: x1.7, x0.9 and x1.5.
+- **Conditions he was told:** timing job 297 and the last cloud run (mech). A loss of a kind he has not accepted still goes to him.
+- **Evidence.** docs/dev/reviews/2026-12-24-r360-pair-code.md F2.
+
 ## D222 — `intersection-go`: build `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
 
 - **His words.** > intersection-go: go
