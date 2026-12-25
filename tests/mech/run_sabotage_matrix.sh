@@ -3675,8 +3675,10 @@ run_one() {
                 # text for build history; no binary involved (vocabulary note).
                 ROOT_DIR="$tree" "${ARMT[@]}" bash "$tree/tests/spec_history/run_spec_history.sh" \
                     > "$work/spechistory.log" 2>&1
-                p="$(grep -m1 '^checks passed:' "$work/spechistory.log" | grep -oE '[0-9]+')"
-                f="$(grep -m1 '^checks failed:' "$work/spechistory.log" | grep -oE '[0-9]+')"
+                # the runner prints TWO totals (the checker's, then the hook
+                # self-test's) and none over both: their sum (review r362 F5)
+                p="$(awk '/^checks passed: /{s+=$3;n++} END{if(n)print s}' "$work/spechistory.log")"
+                f="$(awk '/^checks failed: /{s+=$3;n++} END{if(n)print s}' "$work/spechistory.log")"
                 score_arm "$work/spechistory.log" "$f" "spechistory:${f:-ERR}fail/${p:-?}pass"
                 ;;
             prodemit)
@@ -4170,19 +4172,18 @@ run_one() {
                 # [MEMFN] span_pick 3.0b tests/memfn/d27_frame/run.sh — see
                 # the vocabulary entry above. Links the sabotaged tree's own
                 # build/libpcrec.a and the libpcrec_mftrace.a built here.
-                rc=1
                 if "$TIMEOUT_BIN" 900 make -C "$tree" build/libpcrec_mftrace.a > "$work/memfnd27frame.log" 2>&1; then
                     D27_OUT="$work/d27frame" D27_QUICK=1 TMPDIR="$work" \
                         "${ARMT[@]}" bash "$tree/tests/memfn/d27_frame/run.sh" >> "$work/memfnd27frame.log" 2>&1
-                    rc=$?
                 fi
                 p="$(sed -n 's/^checks passed: //p' "$work/memfnd27frame.log" | tail -1)"
                 f="$(sed -n 's/^checks failed: //p' "$work/memfnd27frame.log" | tail -1)"
-                # a red run with no failed check is a broken floor (run.sh's
-                # own verdict): one failure, never a pass
-                # (killed at the wall: no count, never a failure)
-                if [ "$rc" -ne 0 ] && [ "${f:-x}" = 0 ]; then
-                    if [ "$rc" -eq 124 ]; then f=""; else f=1; fi
+                # A BROKEN FLOOR is a check that ran and failed, which run.sh does
+                # not count (its `bad` flag): one failure. Any other non-zero end
+                # with 0 failed (a driver that did not build or gave no verdict)
+                # keeps its 0, which score_arm reads as stopped (review r362 F6).
+                if [ "${f:-x}" = 0 ] && grep -q '^d27: .*, floors BROKEN' "$work/memfnd27frame.log"; then
+                    f=1
                 fi
                 score_arm "$work/memfnd27frame.log" "$f" "memfnd27frame:${f:-ERR}fail/${p:-?}pass"
                 ;;
