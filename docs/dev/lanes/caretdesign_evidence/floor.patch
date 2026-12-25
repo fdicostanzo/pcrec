@@ -1,0 +1,41 @@
+--- ../crit-caretarch-rev2/coord/V/src/facts/startanch.c	2026-12-23 23:16:30.876770500 -0500
++++ FLOOR/src/facts/startanch.c	2026-12-24 00:03:18.748503841 -0500
+@@ -223,7 +223,7 @@
+     case A_CTX:
+         if (pcrec_ctx_class(a) == CTX_PIN_START) return LW_ANY;
+         for (unsigned q = 0; q < 3; q++) if (ctxfn_cell(a->u.ctx.fn, 0, q)) return LW_NO;
+-        return a->u.ctx.n == 1 && a->u.ctx.iv[0].lo == a->u.ctx.iv[0].hi && a->u.ctx.iv[0].lo < 0x80 ? (int)a->u.ctx.iv[0].lo : LW_NO;
++        return a->u.ctx.n == 1 && a->u.ctx.iv[0].lo == a->u.ctx.iv[0].hi && a->u.ctx.iv[0].lo < 0x80 && (!caret_env("LINE_NL",'1') || a->u.ctx.iv[0].lo == 10) ? (int)a->u.ctx.iv[0].lo : LW_NO;
+     default: return LW_NO;
+     }
+ }
+--- ../crit-caretarch-rev2/coord/V/src/gen/emit_dfa.c	2026-12-23 23:16:30.877327530 -0500
++++ FLOOR2/src/gen/emit_dfa.c	2026-12-24 00:07:58.578026292 -0500
+@@ -9234,6 +9234,7 @@
+                        "subject_length", k);
+     if (round.len > 0) pcrec_sb_splice(c, &round);
+     if (f) pf_emit_ofs_reseed(c, f, dfa_fragf(cx, "%s        ", ind));
++    if (f && getenv("FLOOR_ENTRY") && getenv("FLOOR_LAST") && cand_finish_of(cx) != CAND_ROUTE_VM) pcrec_sb_printf(c, "%s        floor_position = %s;\n", ind, pos);
+     pcrec_sb_printf(c, "%s    }\n", ind);
+     pcrec_sb_free(&round);
+ }
+@@ -15818,6 +15819,9 @@
+         pcrec_ctx_fail(cx, 0, "internal error: RECOVER row '%s' names no action",
+                        rr->tok);
+     }
++    if (getenv("FLOOR_ENTRY") && cand_finish_of(cx) != CAND_ROUTE_VM && req_use(cx) == REQ_USE_HANDOFF &&
++        pcrec_bound_bounded(req_handoff_k(cx)))
++        pcrec_sb_puts(c, getenv("FLOOR_LAST") && req_scan_reentered(cx) ? "    search_from = floor_position;\n" : "    search_from = handoff_position;\n");
+     pcrec_sb_puts(c, "    if (last_accept_position == (size_t)-1) return 0;\n"
+                "    {\n"
+                "        size_t match_end_position = last_accept_position;\n"
+@@ -15932,6 +15936,9 @@
+                                              "subject", "subject_length");
+         if (req_use(cx) == REQ_USE_HANDOFF)
+             req_handoff_assert_body(cx, &job->dfa, act);
++        if (getenv("FLOOR_EARLY") && act == CRA_REVERSE && req_use(cx) == REQ_USE_HANDOFF && pcrec_bound_bounded(req_handoff_k(cx)))
++            pcrec_sb_puts(c, "    search_from = handoff_position;\n");
++        if (getenv("FLOOR_ENTRY") && getenv("FLOOR_LAST") && req_scan_reentered(cx)) pcrec_sb_puts(c, "    size_t floor_position = handoff_position;\n");
+     } else if (pcrec_req_site_in_prefilter(cx)) {
+         /* [REQRUN-VM] the prefilter's own kept hit for its re-entry. Nothing
+          * is found yet, so it starts at the call's lower bound: a position no

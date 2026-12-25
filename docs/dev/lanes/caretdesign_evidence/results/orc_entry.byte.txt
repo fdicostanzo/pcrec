@@ -1,0 +1,2 @@
+DIFFERENT	a?(?:b){0,4}+a	search 575, match-here 357; search 310a340a343461 from 0: pcre2 None, trial (6, 7), today (1, 6, 7)
+# 173 patterns, 1056730 questions, {'DIFFERENT': 1, 'same': 172} no text held a match: ['(*UCP)\\b\\p{Greek}+\\b', '(?:abcd|abc|ab|a){17}z', '(?<=a{300})c+', 'a{200,500}', 'a{200,500}?', 'a{50,60}']
