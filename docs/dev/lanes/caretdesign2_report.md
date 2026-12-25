@@ -40,11 +40,11 @@ All instruction counts or answer comparisons against main at 8e2904663, trial co
 - Losses: 162 generated patterns in each encoding, 75 jump patterns, named cells. Compile cost: `ctime.txt`.
 - Near a limit: 13 patterns, nine option sets; all 62 compiles that fell back are today's to the byte.
 - `verdict.py` on the figures; each row V1 to V5 seen to fire on a planted cell.
-- @LINT@
+- Lints: plan_lint 0 violations; doc_census 0 problems; spec_history 11 passed; CLAUDE.md sizes within limits. `summary_lint --drift` names two summaries, `captures_tdfa.md` and `checkers_lookaround.md`; neither comes from this lane.
 
 ## State at handoff
 
 - **Waits for:** the owner's `caret-price`; a critic round on revision 2 before a build go.
 - **Not run:** any timing, any `make test` section, axes, mech. The design's "Not run" names what the trial does differently from the design.
 - **For the search kit, if wanted:** the largest loss is a `memchr` called again every other byte.
-- Borrowed copies: @BORROW@
+- Borrowed copies: all four returned.

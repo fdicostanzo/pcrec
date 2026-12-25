@@ -300,7 +300,7 @@ The timing below replaces these figures before the text is published.
 | its walk stops at 0x80 in byte | `(?:^\|(?<=\xe9))[a-c]+\d` must read `"attempt"` |
 | the `front` cell cleared | a new cell in `tests/litscan/needed_level.py`: `(?:^\|,)[^,;]*;`, one match then a tail; and `(?:^\|x)q[^;]*;` |
 | `ends_one_pass` false, one row each for `sel1-collapse`, `decline-product`, `prefilter-collapse`, `decline-dfa-size`, `size-term-trial`, `refuse` | byte comparison with the switch's artifact on P-8's patterns |
-| the second run without the bit | the compile does not end: the run count is asserted at two |
+| the second run without the bit | P-8's patterns, which must compile: that run ends as the first did, with no artifact and no message |
 
 - **Existing rows and pins that move:** the note's list (S1160 re-aimed; S3794, S4193, S341, S4022, S4428, S71; `tests/core/start_readers.tsv`; the start-set manifests and the rxtsource counts); the attempt-look section of `tests/core/run_core_tests.sh`. The 18 sabotage rows aimed at `fit_rungs[]` move by a column, not by a row.
 - **Spec, same change.** A new tuning.md section for the switch and its row in §2¶4. Sentences that say a `^` pattern has no one-pass search: §2.15¶2, §2.32 row 2, §2.46¶2, §3's reading of `"attempt"`. limits.md §3.3.3¶3 (the row for states behind a start anchor) and §8.4 (the second run). match_api.md where it reads `"attempt"` as "a `^`-bearing pattern". cli.md's option list.
@@ -417,7 +417,7 @@ The trial is main plus, in this order, `caretarch2_evidence/feature_patch.py`, `
 
 | probe | command | output |
 |---|---|---|
-| P-1 | `E5/sweep.py ENC OUT B` (`B/new` = `rerun` for `final/`) | `sweep_*.txt`, `.tsv` |
+| P-1 | `E5/sweep.py ENC OUT B` (`B/new` = `rerun` for `final/`; with `rungs` the output is the same to the byte) | `sweep_*.txt`, `.tsv` |
 | P-2 | `E5/orc.py old uf2 ENC --file SWEEP no-anchor`; `ufbad`; the hostile family of `E4/fam2.py`; `(*UCP)` | `orc_uf_*.txt`, `orc_ufbad_byte.txt` |
 | P-3 | `E5/price.py old uf2 SWEEP no-anchor OUT`; `old rerun ... ordinary ... --skip-split`; summed by `caretarch2_evidence/psum.py` | `psum_uf.txt`, `final/psum54.txt` |
 | P-4 | `E5/probe.py old uf2` | `probe.txt` |
