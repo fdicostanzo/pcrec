@@ -186,7 +186,7 @@ grep '^BAD: ' "$WORKDIR/verdicts" | head -10 >&2
 # order is asserted first, so a witness whose sizes stop straddling reads as
 # its own failure rather than as a pass. The pass is the artifact ITSELF: the
 # capped one must be the premul-dropped build byte for byte (but for its
-# ENGINE_SEL line), with the premul rung's note and no further-position run
+# ENGINE_SEL and cap lines), with the premul rung's note and no further-position run
 # ([K244]: a refused ladder is run again at `--tune=min-size`, which ships an
 # `unwrapped`, `size-cap-retry` artifact too, so stamps alone read a broken
 # ladder as a pass; S776, S781). A reference compiler is built with
@@ -224,7 +224,7 @@ else
            grep -qF '#define RX_ENGINE_SEL "size-cap-retry"' "$WORKDIR/capped/lad.c" &&
            grep -qF 'dropped the premultiplied DFA transition table' "$WORKDIR/lad.err" &&
            ! grep -qF 'built at --tune=' "$WORKDIR/lad.err" &&
-           cmp -s <(grep -v '^#define RX_ENGINE_SEL ' "$WORKDIR/capped/lad.c") <(grep -v '^#define RX_ENGINE_SEL ' "$WORKDIR/premul/lad.c") &&
+           cmp -s <(grep -vE '^#define RX_(ENGINE_SEL|MAX_EMIT_BYTES) ' "$WORKDIR/capped/lad.c") <(grep -vE '^#define RX_(ENGINE_SEL|MAX_EMIT_BYTES) ' "$WORKDIR/premul/lad.c") &&
            ! grep -q 'rx_forward_' "$WORKDIR/capped/lad.c"; then
             ok "[ladder] under a cap of $cap (built $s_def, premul-dropped $s_np, grown $s_grow) the premul rung is reached and the anchored one skipped: the premul-dropped artifact, no further-position run"
         else
