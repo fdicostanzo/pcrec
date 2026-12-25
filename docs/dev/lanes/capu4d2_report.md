@@ -39,9 +39,9 @@ The five items of fixcap_design.md section 9's U4d-ii row. No emitted byte moved
 - Direct compare, base 83324a34d against the build with all five items, 6,482 distinct corpus patterns, comments on, stdout, stderr
   and exit code: default, `--engine=vm`, `--engine=dfa`, `--no-captures`, `-fprefilter`, `-fprefilter-collapse`, `--tune=+2`,
   `--tune=-2`, each at byte and utf8, and `--emit-ir` (default, vm): 0 differ. Four `--emit-facts` arms: only the rows above.
-  Two size-cap arms were refused on both sides and show nothing. After this run two lines changed (the order of two
+  The size-cap arms (two values, byte and utf8) were refused on both sides and show nothing. After this run two lines changed (the order of two
   assignments, the channel of an internal error); the queued sweep is of the final source.
-- 5 prefixes x 9 patterns x 3 arms: C text equal. 3 `.rxt` targets' listings: equal.
+- 4 prefixes x 9 patterns x 3 arms: C text equal. 3 `.rxt` targets' listings: equal.
 - Trace records of 2 patterns: equal, in order too.
 - Green: `make strict`; sections core, code, callouts, compound (`EVERY=8`); `run_facts_checks`, `run_cand_rows`,
   `run_cand_oracle`, `run_stmt_writer`; `start_readers_check`, `first_row_check`; anchors, summary lint, cloud population.
