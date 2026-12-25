@@ -29,7 +29,7 @@ corpus, the realistic list or the hand patterns, but 7 of 6,000 GENERATED patter
 ## Checks run
 - Bytes (exit code, C, stderr) against the merge base `5e98b8300`, with `caretrm_evidence/bytecmp.py`, not `emit_sweep.py`:
   RM-1, 6,688 corpus and realistic patterns, byte and utf8, by default, `--engine=dfa`, `--engine=vm`: 0 moved.
-  RM-3, the same patterns, default engine only: 0 moved; 32 hand patterns: 0; 6,000 generated: 7.
+  RM-3, the same patterns, default engine only: 0 moved; 33 hand patterns: 0; 5,999 generated (the empty one skipped): 7.
 - `--emit-facts` and `--emit-ir`, 12,720 patterns: 7 moved in all (the count equals the movers'; not matched by name).
 - S5475 to S5480 planted by hand: each red for its reason (S5475 by one compile, the others by `check_declines.py`, which is
   green unplanted: 17 controls, 114 candidates). S5478 again after its line changed.
