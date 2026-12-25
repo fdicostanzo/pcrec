@@ -1,0 +1,72 @@
+# F1: a call that does not begin in the state that searches for the needed byte
+byte  (?:^|,)[^,;]*;  | ab; + . x262144 + 
+    new       63.36  24829 -> 1573138, 6.0 a byte, 1 matches  dfa/unanchored/memchr-bounded/dominated/none
+    newf1      1.00  24829 -> 24907, 0.1 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+    newg1      1.00  24829 -> 24907, 0.1 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+byte  (?:^|,)[^,;]*;  | ab; + .,  x262144 + 
+    new        1.01  24829 -> 24968, 0.1 a byte, 1 matches  dfa/unanchored/memchr-bounded/dominated/none
+    newf1      1.00  24829 -> 24907, 0.1 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+    newg1      1.00  24829 -> 24907, 0.1 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+byte  (?:^|,)[^,;]*;  |  + ,ab; x65536 + 
+    new        1.76  2163312 -> 3801764, 58.0 a byte, 16384 matches  dfa/unanchored/memchr-bounded/dominated/none
+    newf1      1.91  2163311 -> 4129981, 63.0 a byte, 16384 matches  dfa/unanchored/memchr-bounded/emitted/none
+    newg1      1.91  2163313 -> 4129979, 63.0 a byte, 16384 matches  dfa/unanchored/memchr-bounded/emitted/none
+byte  (?:^|,)[^,;]*;  |  + ab,cd;x x65536 + 
+    new        1.32  1798072 -> 2378388, 36.3 a byte, 9362 matches  dfa/unanchored/memchr-bounded/dominated/none
+    newf1      1.43  1798072 -> 2566105, 39.2 a byte, 9362 matches  dfa/unanchored/memchr-bounded/emitted/none
+    newg1      1.43  1798074 -> 2566105, 39.2 a byte, 9362 matches  dfa/unanchored/memchr-bounded/emitted/none
+utf8  (?:^|,)[^,;]*;  | ab; + . x262144 + 
+    new        1.00  24859 -> 24937, 0.1 a byte, 1 matches  dfa/landmark-walk/byte-class-bounded/dominated/none
+    newf1      1.00  24859 -> 24937, 0.1 a byte, 1 matches  dfa/landmark-walk/byte-class-bounded/dominated/none
+    newg1      1.00  24859 -> 24937, 0.1 a byte, 1 matches  dfa/landmark-walk/byte-class-bounded/dominated/none
+# F2: the landmark walk
+byte  (?:^|x)q[^;]*;  | x + q x16384 + 
+    new       60.14  1665 -> 100132, 6.1 a byte, 0 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+    newf1     60.14  1665 -> 100132, 6.1 a byte, 0 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+    newg1     60.14  1665 -> 100132, 6.1 a byte, 0 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+byte  (?:^|x)q[^;]*;  |  + q x16384 + 
+    new       60.09  1666 -> 100103, 6.1 a byte, 0 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+    newf1     60.09  1666 -> 100103, 6.1 a byte, 0 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+    newg1     60.09  1666 -> 100103, 6.1 a byte, 0 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+byte  (?:^|x)q[^;]*;  | ;x + q x16384 + 
+    new        2.72  458915 -> 1246001, 76.0 a byte, 0 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+    newf1      2.72  458915 -> 1246001, 76.0 a byte, 0 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+    newg1      2.72  458915 -> 1246001, 76.0 a byte, 0 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+byte  (?:^|x)q[^;]*;  |  + xqa; x65536 + 
+    new        1.93  2163311 -> 4178549, 63.8 a byte, 16384 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+    newf1      1.93  2163311 -> 4178549, 63.8 a byte, 16384 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+    newg1      1.93  2163311 -> 4178549, 63.8 a byte, 16384 matches  dfa/landmark-walk/byte-class-bounded/emitted/none
+# F3: one match covers the text
+byte  (?:^|\W).*=\d  |  + =a x16384 + =7
+    new        8.31  131251 -> 1090092, 66.5 a byte, 1 matches  dfa/unanchored/memchr-bounded/dominated/none
+    newf1      7.74  131251 -> 1016384, 62.0 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+    newg1      7.74  131251 -> 1016384, 62.0 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+byte  (?:^|\W).*=\d  |  + =w x16384 + =7
+    new        8.31  131251 -> 1090092, 66.5 a byte, 1 matches  dfa/unanchored/memchr-bounded/dominated/none
+    newf1      7.74  131251 -> 1016384, 62.0 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+    newg1      7.74  131251 -> 1016384, 62.0 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+utf8  (?:^|\W).*=\d  |  + =a x16384 + =7
+    new        3.72  147654 -> 549112, 33.5 a byte, 1 matches  dfa/unanchored/byte-class-bounded/emitted/none
+    newf1      3.72  147654 -> 549113, 33.5 a byte, 1 matches  dfa/unanchored/byte-class-bounded/emitted/none
+    newg1      3.72  147654 -> 549112, 33.5 a byte, 1 matches  dfa/unanchored/byte-class-bounded/emitted/none
+byte  (?:^|\W).*=\d  |  + =a x262144 + =7
+    new        8.31  2097331 -> 17437633, 66.5 a byte, 1 matches  dfa/unanchored/memchr-bounded/dominated/none
+    newf1      7.75  2097331 -> 16258006, 62.0 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+    newg1      7.75  2097331 -> 16258006, 62.0 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+# headline cells
+byte  (?:^|b)[a-c]+\d  |  + a x16384 + 
+    new        0.29  458836 -> 131156, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+    newf1      0.29  458836 -> 131156, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+    newg1      0.29  458836 -> 131156, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+byte  (?:^|b)[a-c]+\d  |  + b x16384 + 
+    new        0.00  1074036888 -> 131156, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+    newf1      0.00  1074036888 -> 131156, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+    newg1      0.00  1074036889 -> 131156, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+byte  (?:^|,)x  |  + blank # x65536 + 
+    new        1.00  6276 -> 6278, 0.1 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+    newf1      1.00  6276 -> 6278, 0.1 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+    newg1      1.00  6276 -> 6278, 0.1 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+byte  (?:^|\s)#\w+  |  +  # x65536 + 
+    new        1.55  1835137 -> 2852180, 43.5 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+    newf1      1.55  1835137 -> 2852180, 43.5 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+    newg1      1.55  1835137 -> 2852180, 43.5 a byte, 0 matches  dfa/unanchored/handoff/emitted/1

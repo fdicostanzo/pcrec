@@ -1,0 +1,8 @@
+# the two forms K249 leaves open, reached by a `^` branch
+byte	(?:^|,)[a-z]+@[a-z]+$	x	a		16384
+byte	(?:^|,)[a-z]+@[a-z]+$		b@a,		16384
+byte	(?:^|\s)[a-z]*\z		a		16384
+byte	(?:^|x)(?:cat|bat)s		cat		16384
+byte	(?:^|\b)foo		foo 		16384
+byte	(?:^|\b)(?:cat|bat)(?:s|\b)		caty 		16384
+utf8	(?:^|,)[a-z]+@[a-z]+$	x	a		16384

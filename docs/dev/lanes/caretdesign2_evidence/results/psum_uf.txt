@@ -1,0 +1,20 @@
+== byte
+== price_uf_byte.tsv 166 patterns; answers different: 0
+largest over all texts   median 1.01  min 1.00  max 1.16 | over 1.05: 5, 1.25: 0, 1.5: 0, 2: 0 | max at \bat (?:[A-Za-z_$][A-Za-z0-9_$]*\.){2,}[A-Za-z_$][A-Za-z0-9_$]*\((?:[A
+same, today > 20,000 only median 1.00  min 0.98  max 1.16 | over 1.05: 5, 1.25: 0, 1.5: 0, 2: 0 | max at \bat (?:[A-Za-z_$][A-Za-z0-9_$]*\.){2,}[A-Za-z_$][A-Za-z0-9_$]*\((?:[A
+largest, at 256 KiB      median 1.00  min 1.00  max 1.16 | over 1.05: 5, 1.25: 0, 1.5: 0, 2: 0 | max at \bat (?:[A-Za-z_$][A-Za-z0-9_$]*\.){2,}[A-Za-z_$][A-Za-z0-9_$]*\((?:[A
+costliest text           median 1.00  min 0.77  max 1.07 | over 1.05: 1, 1.25: 0, 1.5: 0, 2: 0 | max at \bat (?:[A-Za-z_$][A-Za-z0-9_$]*\.){2,}[A-Za-z_$][A-Za-z0-9_$]*\((?:[A
+ordinary text, find-all  median 1.00  min 0.96  max 1.07 | over 1.05: 1, 1.25: 0, 1.5: 0, 2: 0 | max at (?i:cat)[a-z]*7
+ordinary text, one call  median 1.00  min 0.96  max 1.07 | over 1.05: 1, 1.25: 0, 1.5: 0, 2: 0 | max at (?i:cat)[a-z]*7
+object bytes             median 1.00  min 0.98  max 1.02 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at -{1,2}(?:(?!a)|)a
+match-here               median 1.00  min 1.00  max 1.00 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at ð{1,2}
+== utf8
+== price_uf_utf8.tsv 224 patterns; answers different: 0
+largest over all texts   median 1.00  min 1.00  max 1.11 | over 1.05: 10, 1.25: 0, 1.5: 0, 2: 0 | max at frank|zred|brad
+same, today > 20,000 only median 1.00  min 0.00  max 1.11 | over 1.05: 10, 1.25: 0, 1.5: 0, 2: 0 | max at frank|zred|brad
+largest, at 256 KiB      median 1.00  min 1.00  max 1.11 | over 1.05: 10, 1.25: 0, 1.5: 0, 2: 0 | max at frank|zred|brad
+costliest text           median 1.00  min 0.94  max 1.06 | over 1.05: 1, 1.25: 0, 1.5: 0, 2: 0 | max at ab(?<=b)[bc]d\w*e
+ordinary text, find-all  median 1.00  min 0.92  max 1.03 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at \b[a-z_][a-z0-9_]{0,31}=\"(?:[^\"\\]|\\.)*\"
+ordinary text, one call  median 1.00  min 0.92  max 1.03 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at \b[a-z_][a-z0-9_]{0,31}=\"(?:[^\"\\]|\\.)*\"
+object bytes             median 1.00  min 0.98  max 1.05 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at (?:ab){2,4}
+match-here               median 1.00  min 1.00  max 1.00 | over 1.05: 0, 1.25: 0, 1.5: 0, 2: 0 | max at (*UCP)x\B

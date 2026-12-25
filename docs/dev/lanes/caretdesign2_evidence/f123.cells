@@ -1,0 +1,21 @@
+# F1: a call that does not begin in the state that searches for the needed byte
+byte	(?:^|,)[^,;]*;	ab;	.		262144
+byte	(?:^|,)[^,;]*;	ab;	., 		262144
+byte	(?:^|,)[^,;]*;		,ab;		65536
+byte	(?:^|,)[^,;]*;		ab,cd;x		65536
+utf8	(?:^|,)[^,;]*;	ab;	.		262144
+# F2: the landmark walk
+byte	(?:^|x)q[^;]*;	x	q		16384
+byte	(?:^|x)q[^;]*;		q		16384
+byte	(?:^|x)q[^;]*;	;x	q		16384
+byte	(?:^|x)q[^;]*;		xqa;		65536
+# F3: one match covers the text
+byte	(?:^|\W).*=\d		=a	=7	16384
+byte	(?:^|\W).*=\d		=w	=7	16384
+utf8	(?:^|\W).*=\d		=a	=7	16384
+byte	(?:^|\W).*=\d		=a	=7	262144
+# headline cells
+byte	(?:^|b)[a-c]+\d		a		16384
+byte	(?:^|b)[a-c]+\d		b		16384
+byte	(?:^|,)x		blank #		65536
+byte	(?:^|\s)#\w+		 #		65536
