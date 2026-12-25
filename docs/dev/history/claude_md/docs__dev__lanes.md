@@ -4888,3 +4888,4 @@ never edited afterwards.
 - `capu4b_report.md` — [ENG-TDFA] U4b (2026-12-25, lane capu4b): `--emit-facts FILE.rxt --target NAME` lists one target of a `.rxt` file; [facts-cli] and [facts-groups] (d) checks, sabotage S5431.
 - `capu4b2_report.md` — [ENG-TDFA] U4b, the r361 repairs (2026-12-25, lane capu4b2): two compare rows, spec sentences.
 - `landu4b_report.md` — landing of U4b into main (2026-12-25, lane landu4b, sonnet): merge 21d1fe2ac, mech shard table regenerated.
+- `blockstate_report.md` — the 15 main-built category-1 predicate blocks: 3 built, 9 in part, 3 not; next is tag edges (2026-12-25, lane blockstate, sonnet; facts only).
