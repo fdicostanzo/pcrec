@@ -2662,8 +2662,9 @@ static Hold hold_loop(Hold body, long long empty, long long peak, long long step
  *  an iteration UNDER WAY that  the byte it will consume, where the rung tests
  *  has consumed nothing yet     the length before each iteration (`tested`):
  *                               the byte is there. Else nobody (`late`): it is
- *                               one more while the loop runs, unless the count
- *                               is priced whole and has it already.
+ *                               one more while the loop runs, unless it is
+ *                               counted already: in a count priced whole, or
+ *                               as the empty iteration of a nullable body.
  *  a body that cannot consume   every iteration is an empty one (`never`): the
  *                               loop has no price per byte.
  *  a cut loop                   the frames go; the mandatory iterations' and
@@ -2695,7 +2696,7 @@ static void vm_hold_rep(Vm *v, Cost *c, const Ast *a, const Cost *b, RepOwn own)
     const long long step = (opt > 0 && !lazy) + b->hf.empty;
     const long long note = own.each + b->ht.empty;
     const bool untested = !(v->mrl && own.tested);
-    const bool late = untested && !whole;
+    const bool late = untested && !whole && !null;
 
     if (own.scan) {
         c->hf = hold_loop(b->hf, c->frames - b->frames, b->hf.empty, 0);
@@ -2725,6 +2726,7 @@ static void vm_hold_rep(Vm *v, Cost *c, const Ast *a, const Cost *b, RepOwn own)
 
     c->fixed  = c->hf.per > 0 || c->ht.per > 0 ? 0 : m * b->fixed;
     c->open   = b->open;
+    if (!v->mrl) cost_open(c);    /* no test keeps the follow's bytes from it */
     c->bytes  = m * b->bytes;
     c->recurs = b->recurs;
     c->before = b->before;
@@ -9008,13 +9010,13 @@ static long long vm_ceiling(long long cap, long long per)
 /* The longest subject whose need, `h` over the whole pattern `c`, a capacity of
  * `cap` entries covers, at least 1; LLONG_MAX where no byte adds to it. The
  * constant part comes off first. The pattern's `fixed` bytes no loop can take
- * are not paid for at `per`, which only the prune tests make sure of. */
-static long long vm_hold_reach(const Vm *v, const Cost *c, Hold h, long long cap)
+ * are not paid for at `per`. */
+static long long vm_hold_reach(const Cost *c, Hold h, long long cap)
 {
     const long long left = cap - h.empty - h.peak;
     if (left < 0) return 1;
     if (h.per == 0) return LLONG_MAX;
-    const long long n = left / h.per + (v->mrl ? c->fixed : 0);
+    const long long n = left / h.per + c->fixed;
     return n < 1 ? 1 : n;
 }
 
@@ -9031,8 +9033,8 @@ static long long vm_held(Vm *v, const Ast *root, long long len,
         if (v->has_calls) vm_memo_region_costs(v);
         Cost c;
         vm_cost(v, root, false, &c);
-        const long long f = vm_hold_reach(v, &c, c.hf, frames);
-        const long long t = vm_hold_reach(v, &c, c.ht, trail);
+        const long long f = vm_hold_reach(&c, c.hf, frames);
+        const long long t = vm_hold_reach(&c, c.ht, trail);
         const long long n = f < t ? f : t;
         if (n > best) best = n;
     }
