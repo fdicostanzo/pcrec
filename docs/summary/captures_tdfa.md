@@ -1,5 +1,5 @@
 # Captures on the DFA: [ENG-TDFA]
-verified: 63e34429ddff713f7e451c2f8fc2ea15219fd74a 2026-12-24
+verified: e3ef54361c74ae67dc1ccfae70831fb5d956fc39 2026-12-25
 
 **Goal.** Tags in DFA states: START tags recover a match start in the forward scan (no reverse pass; subsumes
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
@@ -32,8 +32,8 @@ never calls match-here (§4.2).
   group 0 only through the writer) and F10 (emit_compound.c's part-group UNSET fill).
 - U3 the fact, dark: LANDED 9d3f6fb0b (r240 READY WITH LISTED FIXES; fixes by tdfau3fix, u3tri's wide-class arm).
   `facts.def` row `group_offsets`, the kind bit derived from it; no emitted byte moved.
-- U4 the consumer, four landings: U4a groundwork (register row 54, `cand_finish_of` takes its asker,
-  r233 F2), U4b the listing of a `.rxt` composition (§12), U4c the full move where there is no VM or `--engine=dfa` asks,
+- U4 the consumer, four landings: U4a groundwork LANDED (2026-12-25; register row 54 closed, `cand_finish_of` takes
+  its asker, r233 F2's one-writer census; r359 fixed; no emitted byte moved), U4b the listing of a `.rxt` composition (§12), U4c the full move where there is no VM or `--engine=dfa` asks,
   U4d the split of the 471, with a public deny flag and the new stamp `RX_VM_SEARCH` (one abi step); only U4d waits for the
   timing rule (§6: 69 patterns, one night window, five classes judged each by itself). U4d waits for main's re-check of the note (r359).
 - Next after U4: group 0 at a fixed place, `(?<0>B)` (§7), then tag edges (§8).
