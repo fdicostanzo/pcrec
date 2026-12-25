@@ -17,10 +17,13 @@ THE RULE, written 2026-12-24 before any run. First line that holds; it is the ve
   2 none    the null rule fails (at most three runs; then the unit goes to main with their null cells)
   3 OWNER   a cell above x1.65 that is not accepted. Accepted, up to 1.25 times the ratio he was shown: `a[\\18]b` on C source (2.71) and
             `(ab|cd)e` on `e~` text (138.8 timed, 106 counted), addendum 2; `(?i)ab(?-i:c)` on English (2.19) and C source (2.69), addendum 3;
-            the population's cells, the worst x5.8 a Vietnamese word, addendum 3: each up to 1.25 times its OWN ratio of that run
+            the population's cells, the worst x5.8 a Vietnamese word, addendum 3: each up to 1.25 times its OWN ratio of that run.
+            Addendum 4's cells, each up to 1.25 times the ratio he was shown (SHOWN): `(?:x(?<=ax)|y)cd` on a log 6.4, key-value lines 3.7, C source
+            2.7, JSON 1.9; `(?:(?<=xw)a|(?<=yw)b)cd` on key-value lines under the backtracking engine 3.3. Of these the run times ONE, C source (a
+            population cell): it has no log, key-value or JSON cell of these patterns and no backtracking-engine cell
   4 STOP    a loss (above x1.05) of a kind not accepted: a price cell whose new byte is NOT commoner in the text than the old one, but for
             `tr-phrase-4` up to x1.38 (addendum 3); or `(?:(?<=b)|(?<=x))cd` above x1.05 (the order was to repair it)
-  5 OWNER   an order cell above x1.05 (the loss main was told of on 2026-12-24 and nobody has accepted; struck if it is)
+  5 OWNER   an order cell above x1.25 (addendum 5, `text-first`, accepts the order's losses as shown to him, the worst x1.18)
   6 STOP    the price population's mean is above x0.96 (it was x0.938, 97 slower) or more than 97 of its cells are slower; or the order cells' mean
             is above x1.00
   8 GO      else. A run with a verdict is never repeated."""
@@ -29,6 +32,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = Tru
 import pair_timing as P
 K = P.K; BAND = 1.05; OWNER = 1.65; ROOM = 1.25; WIT = r"(?:(?<=b)|(?<=x))cd"
 OLD = "no-pair-price,no-text-first"
+ORDER = 1.25      # D221 addendum 5: an order cell above this goes to the owner
+XAX = r"(?:x(?<=ax)|y)cd"
+SHOWN = {(XAX, "synthlog"): 6.4, (XAX, "keyvalue"): 3.7, (XAX, "csource"): 2.7, (XAX, "json"): 1.9,     # D221 addendum 4
+         (r"(?:(?<=xw)a|(?<=yw)b)cd", "keyvalue, backtracking engine"): 3.3}
 FIRST = HERE + "/../pairprice_evidence/timing_raw_20261224T060205Z.tsv"
 ACCEPTED = {("real", r"a[\18]b", "csource"), ("crafted", r"(ab|cd)e", "c-etilde"), ("real", r"(?i)ab(?-i:c)", "english"), ("real", r"(?i)ab(?-i:c)", "csource")}
 
@@ -42,12 +49,12 @@ def verdict(out, noise=True):
     w = lambda c: "%s %s %s x%.3f" % (*c[0], c[3])
     if any(not c[4] for c in out): return "1 STOP answers differ: " + "; ".join(w(c) for c in out if not c[4])
     if not noise: return "2 none, too noisy"
-    ok = lambda c: c[5] is not None and (c[0] in ACCEPTED or c[0][0] == "pop") and c[3] <= ROOM * c[5]
+    ok = lambda c: c[5] is not None and (c[0] in ACCEPTED or c[0][0] == "pop") and c[3] <= ROOM * c[5] or c[1] == "price" and c[3] <= ROOM * SHOWN.get(c[0][1:], 0)
     b = [c for c in out if c[3] > OWNER and not ok(c)]
     if b: return "3 OWNER above x1.65 and not accepted: " + "; ".join(map(w, b))
     b = [c for c in out if c[1] == "price" and c[3] > BAND and (c[2] not in ("commoner", "new-dense") and not (c[0][1] == "tr-phrase-4" and c[3] <= 1.38) or c[0][1] == WIT)]
     if b: return "4 STOP a loss of a kind not accepted: " + "; ".join(map(w, b))
-    b = [c for c in out if c[1] == "order" and c[3] > BAND]
+    b = [c for c in out if c[1] == "order" and c[3] > ORDER]
     if b: return "5 OWNER the test order's loss: " + "; ".join(map(w, b))
     g = lambda v: math.exp(sum(map(math.log, v)) / len(v))
     p = [c[3] for c in out if c[0][0] == "pop"]; o = [c[3] for c in out if c[1] == "order"]
@@ -61,7 +68,8 @@ def drill():
     vi = ("pop", "vi-word-14", "vi"); wit = ("pop", WIT, "csource"); tr = ("pop", "tr-phrase-4", "tr"); a18 = ("real", r"a[\18]b", "csource")
     D = [("8", B), ("1", c(vi, 1, eq=0)), ("8", c(vi, 5.9, "new-dense", 5.82)), ("3", c(vi, 7.3, "new-dense", 5.82)), ("3", c(vi, 1.7, was=1.2)), ("8", c(vi, 1.64, was=1.2)), ("8", c(a18, 2.8, was=2.713)), ("3", c(a18, 3.5, was=2.713)),
          ("3", c(("real", r"(?:x(?<=ax)|y)cd", "english"), 1.7, was=1.499)), ("4", c(wit, 1.06, "same", 1.063)), ("8", c(wit, 1.05, "same", 1.063)), ("8", c(tr, 1.10, "rarer", 1.10)), ("4", c(tr, 1.39, "rarer", 1.38)), ("4", c(vi, 1.06, "rarer", 1.0)),
-         ("5", c(("order", "q", "apache"), 1.06, "same", None, "order")), ("3", c(("order", "q", "apache"), 1.7, "same", None, "order")), ("6", [(k, g, cl, 1.0, e, w) for k, g, cl, r, e, w in B]), ("6", B + [(("order", "q", "apache"), "order", "same", 1.05, 1, None)] * 9)]
+         ("8", c(("real", XAX, "synthlog"), 7.9)), ("3", c(("real", XAX, "synthlog"), 8.1)), ("3", c(("real", XAX, "english"), 7.9)),
+         ("8", B + od * 8 + [(("order", "q", "apache"), "order", "same", 1.25, 1, None)]), ("5", B + od * 8 + [(("order", "q", "apache"), "order", "same", 1.26, 1, None)]), ("3", c(("order", "q", "apache"), 1.7, "same", None, "order")), ("6", [(k, g, cl, 1.0, e, w) for k, g, cl, r, e, w in B]), ("6", B + [(("order", "q", "apache"), "order", "same", 1.05, 1, None)] * 9)]
     bad = [(w, verdict(o)) for w, o in D if not verdict(o).startswith(w)] + ([] if verdict(B, False).startswith("2") else ["noise"])
     print("drill: %d outcomes, wrong %s" % (len(D) + 1, bad)); return not bad
 
