@@ -217,7 +217,7 @@ def batch(args):
     if r.returncode:
         return rows, 'FAILED batch %d does not build: %s' % (no, r.stderr[:300])
     r = subprocess.run([TIMEOUT, '900', exe, PAST, os.environ.get('CEIL_WORD', '4')], capture_output=True, text=True, errors='replace')
-    return rows, r.stdout + ('' if r.returncode == 0 else '\nFAILED batch %d rc %d' % (no, r.returncode))
+    return rows, r.stdout + ('' if r.returncode == 0 else '\nFAILED batch %d rc %d %s' % (no, r.returncode, r.stderr[:300]))
 
 
 def draw(r, n):

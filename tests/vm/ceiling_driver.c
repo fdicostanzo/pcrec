@@ -175,6 +175,10 @@ int main(int argc, char **argv)
         printf("U %s %ld %ld %ld %ld\n", u->name, stamp, first, ran, compared);
         fflush(stdout);
         free(text);
+#ifdef CEIL_PCRE2
+        pcre2_match_data_free(md);
+        pcre2_code_free(re);
+#endif
     }
     return 0;
 }
