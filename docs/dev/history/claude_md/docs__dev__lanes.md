@@ -4897,3 +4897,4 @@ never edited afterwards.
 - `cutsuite_report.md` — K259: a mech arm whose runner ends non-zero with 0 failures is unmeasured; seven plants keep their symbol used (2026-12-24, lane cutsuite, sonnet).
 - `mechtrust_report.md` — review r362 repaired on the joined K259 and compile-pass branches: one `LOADERS` table, two mech arms (2026-12-24, lane mechtrust, sonnet).
 - `needbyte5_report.md` — review r357 fixes on the Unicode word search (2026-12-24, lane needbyte5, sonnet): the second longest-distance witness and S5418, the driver refuses a long token, K249 states the worst cases found so far, main merged, abi 120.
+- `landnb_report.md` — landing of the needed-byte test and the Unicode word search (K249, D232, abi 120) over captures U4a and U4b (2026-12-25, lane landnb, opus): merge f047b50bf, byte sweeps against the branch.

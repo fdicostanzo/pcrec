@@ -24,7 +24,7 @@ and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
 - **`rx_info.abi` is `120` on every artifact today (K249, lanes needbyte and needbyte2 2026-12-24; 119 -> 120,
-  provisional until the landing assigns it; `match_api.md` §6.3.7¶7-¶8 and ¶11, `tuning.md` §2.29¶5, §2.41¶4,
+  assigned at the landing, lane landnb 2026-12-25; `match_api.md` §6.3.7¶7-¶8 and ¶11, `tuning.md` §2.29¶5, §2.41¶4,
   §2.54¶1 and ¶4).** THE PRE-CHECK STAYS WHERE THE SEARCH LOOKS FOR ANOTHER BYTE. `<PREFIX>_REQ_WHY` reads
   `"emitted"` where it read `"dominated"`, and the pre-check is written, on two scans. (1) `"landmark-walk"`, where
   a byte other than the landmark is necessary: one `memchr` for that byte, never the run's search, inside the

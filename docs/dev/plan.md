@@ -3132,7 +3132,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   The fact, for the design step to test (counterexamples first): a lookahead asks only whether its body can match HERE, so at the END of a lookahead body a quantifier `X{n,m}` may be cut to `X{n}` (`X+` -> `X`, `X*` -> nothing), positive and negative alike; conditions to check: no capture inside the lookahead (a capture set inside a positive lookahead is observable), no backreference to it, and the cut piece is the body's last element. A rewrite row in the existing simplification table, not a new mechanism.
 - [WORD-EDGE-AT-HIT] STATE:not-started — a Unicode word edge beside a found word is one check of one character
   filed: 2026-12-24 manager (owner's observation, D232)
-  status (2026-12-24): not started; lane needbyte4 counts what it would gain, no build
+  status (2026-12-25): not started; the gain is counted (docs/dev/lanes/needbyte4_report.md, "Measured, not built"), no build
   next: from needbyte4's numbers: `\b` beside a known word character read as `(?<!\w)` or `(?!\w)` at the kit's found window, with an edge of 1 to 4 bytes; an architecture question first (does `cover` take a character edge?)
   refs: D232, D172, [LOOK-LOCATE], K249; src/gen/emit_dfa.c `locate_cover_applies`
   From review r357 F5 (2026-12-24): the hand-off moves the character walk once, so one false hit (`seafood` for `\bfoo\b`) gives the rest of the text to the walk; the general form re-enters the pre-check as NEXT's `handoff` row does. TRIGGER: a bench cell of `(*UCP)\bword\b` whose word also occurs inside other words; compare with this row first
