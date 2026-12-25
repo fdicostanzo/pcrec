@@ -3914,13 +3914,13 @@ wait "$sab_cc_pid"
 sab_cc_rc=$?
 sab_cc_pop="$(sed -n 's/^plant compile rows: [0-9]* (\([0-9]*\) compile,.*/\1/p' "$sab_cc_log")"
 if [ -z "$sab_cc_pop" ] || [ "$sab_cc_pop" -lt 2000 ]; then
-    bad "[SABCOMPILE] m6read_check_sab_anchors.py --compile judged '${sab_cc_pop:-<none>}' compiling plants, below its floor of 2000 (measured 2026-12-24: 2154) -- the pass did not run or its population collapsed:
+    bad "[SABCOMPILE] m6read_check_sab_anchors.py --compile judged '${sab_cc_pop:-<none>}' compiling plants, below its floor of 2000 (measured 2026-12-24: 2215) -- the pass did not run or its population collapsed:
 $(cat "$sab_cc_log")"
 elif [ "$sab_cc_rc" -ne 0 ]; then
     bad "[SABCOMPILE] a sabotage row's plant does not compile (or does not apply), so its mech row measures nothing -- repair the row's SAB_AFTER against the live signature:
 $(cat "$sab_cc_log")"
 else
-    ok "[SABCOMPILE] $(sed -n 's/^plant compile rows: //p' "$sab_cc_log"): every compiled plant compiles (-fsyntax-only; a link error stays mech's BUILD-FAILED)"
+    ok "[SABCOMPILE] $(sed -n 's/^plant compile rows: //p' "$sab_cc_log"): every plant loads by its row of LOADERS (a link error stays mech's BUILD-FAILED)"
 fi
 sab_anchor_pop="$(printf '%s\n' "$sab_anchor_out" | sed -n 's/^sabotages checked: \([0-9]*\).*/\1/p')"
 sab_plant_pop="$(printf '%s\n' "$sab_anchor_out" | sed -n 's/^runner plants checked: \([0-9]*\).*/\1/p')"

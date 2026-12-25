@@ -570,47 +570,74 @@ def plant_pass():
 
 
 # ---------------------------------------------------------------------------
-# THE COMPILE PASS (lane plantcheck, review r360 F1). The anchor halves read a
-# plant's OLD text only, so a plant whose NEW text stopped compiling stayed green
-# while its mech row measured nothing (S4984, S4889). Every row's edits are applied
-# to a private copy of the tree's C sources and each translation unit that holds an
-# edited file is compiled with the Makefile's flags for it, `-fsyntax-only`.
+# THE COMPILE PASS (lane plantcheck, review r360 F1; repairs r362, lane mechtrust).
+# The anchor halves read a plant's OLD text only, so a plant whose NEW text stopped
+# compiling stayed green while its mech row measured nothing (S4984, S4889). Every
+# row's edits are applied to a private copy of the tree's C sources, and the plant's
+# new text is put to EVERY LOADER that will read it: the one table LOADERS.
 #
-#   scope      the front end's errors: arity, types, undeclared names, syntax,
-#              _Static_assert. NOT a link error (a plant that removes a definition
-#              another unit calls) and nothing the middle end raises: those stay
-#              mech's BUILD-FAILED anomaly.
-#   units      BUILD_UNITS, the units of `make all` (cli/main.c twice, as the
-#              Makefile builds it); a header's plant compiles every unit that
-#              includes it (`gcc -MM`), stopping at the first red. A .c outside
-#              `make all` (a check's or a driver's source) is compiled with every
-#              include directory; if the CLEAN file does not compile that way it is
-#              classed, not judged.
-#   classes    every row ends in exactly ONE: ok, RED, not a C source, meant not to
-#              build (SAB_EXPECT=BUILD-REFUSED), no compile recipe. A row with no
-#              class is RED, so none is skipped silently.
+#   LOADERS    (unit ERE, flags, mode, when). `syntax` = gcc -fsyntax-only (the front
+#              end: arity, types, undeclared names, _Static_assert). `build` = gcc -c,
+#              which also runs what -Wunused-function and friends need (a `-Werror`
+#              unit check: -fsyntax-only misses those). `bash` = bash -n, `python` =
+#              compile(). `when`: None always; GUARDED only when a planted file holds
+#              a trace/probe guard (the second build, TRACE_D); a suite word only when
+#              the row's SAB_SUITES names that arm (a check's own unit).
+#   units      a planted C file that a product row matches is its own unit; a file no
+#              product row matches (a header) is compiled through every unit that
+#              includes it (`gcc -MM`), stopping at the first red. A .c that nothing
+#              in the table covers is compiled with every include directory; if the
+#              CLEAN file does not compile that way the row has no recipe.
+#   not read   a link error (a plant removes a definition another unit calls) and what
+#              the middle end raises in a unit no `build` row covers: mech's BUILD-FAILED.
+#   classes    every row ends in exactly ONE: ok, RED, no loader, meant not to build
+#              (SAB_EXPECT=BUILD-REFUSED), no compile recipe. A row with no class is
+#              RED, and so is a no-recipe row that NO_RECIPE_OK does not name.
 C_EXT = (".c", ".h", ".def", ".inc")
 ALL_I = ["-Ilib", "-Isrc", "-Imemfn/include", "-Imemfn/src", "-Ishared"]
 BASE_FLAGS = ["-O2", "-Wall", "-Wextra", "-std=gnu11"]     # Makefile: CFLAGS (less -g) WARN -std
-BUILD_UNITS = (     # (ERE over a tree-relative path, the flag sets it is compiled with)
-    (r"src/(core|parse|ir|facts|opt|gen|enc|dump)/[^/]+\.c", (["-Ilib", "-Isrc"],)),
-    (r"cli/main\.c", (["-Ilib", "-Isrc"], ["-Ilib", "-Isrc", "-DPCREC_HARNESS"])),
-    (r"(memfn/src|shared|analyze)/[^/]+\.c", ([],)),
+TRACE_MACROS = ("PCREC_CAND_TRACE", "MF_TRACE", "PCREC_KS_TRACE", "PCREC_RANK_PROBE")
+TRACE_D = ["-D" + m for m in TRACE_MACROS]                 # the trace and probe builds the suites make
+TRACE_GUARD = re.compile(r"^[ \t]*#[ \t]*(?:if|ifdef|ifndef|elif)\b.*\b(?:%s)\b" % "|".join(TRACE_MACROS), re.M)
+GUARDED = "guarded"
+_LIBSRC = ["-Ilib", "-Isrc"]
+_UNITCHK = _LIBSRC + ["-O1", "-Werror"]                    # tests/lib/unit_cc.sh's unit_build
+PRODUCT = (     # the units of `make all` (cli/main.c twice, as the Makefile builds it)
+    (r"src/(core|parse|ir|facts|opt|gen|enc|dump)/[^/]+\.c", _LIBSRC),
+    (r"cli/main\.c", _LIBSRC),
+    (r"cli/main\.c", _LIBSRC + ["-DPCREC_HARNESS"]),
+    (r"(memfn/src|shared|analyze)/[^/]+\.c", []),
 )
-NOT_C, REFUSED, NO_RECIPE = "not a C source", "meant not to build", "no compile recipe"
-CLASSES = ("ok", "RED", NOT_C, REFUSED, NO_RECIPE)
+LOADERS = (
+    tuple((e, f, "syntax", None) for e, f in PRODUCT)
+    + tuple((e, f + TRACE_D, "syntax", GUARDED) for e, f in PRODUCT)
+    + (
+        (r"tests/registry/pc4_check\.c", _LIBSRC + ["-Itests/fuzz", "-Itests/registry"], "syntax", "pc4"),
+        (r"tests/core/product_check\.c", _UNITCHK, "build", "core"),
+        (r"tests/core/decline_refusal_check\.c", _UNITCHK, "build", "core"),   # includes src/ir/dfa.c
+        (r".*\.sh", [], "bash", None),
+        (r".*\.py", [], "python", None),
+    )
+)
+NO_RECIPE_OK = {    # row file -> why no loader here can read it
+    "S407_findall_nonempty_arm_unaligned_c.sh":
+        "tests/harness/driver.c includes a gen.h the compiler writes per case",
+}
+NOT_READ, REFUSED, NO_RECIPE = "no loader", "meant not to build", "no compile recipe"
+CLASSES = ("ok", "RED", NOT_READ, REFUSED, NO_RECIPE)
 
 
-def unit_flags(rel):
-    for ere, flags in BUILD_UNITS:
-        if re.fullmatch(ere, rel):
-            return flags
-    return ()
+def loaders(rel):
+    return [r for r in LOADERS if re.fullmatch(r[0], rel)]
+
+
+def is_product(rel):
+    return any(re.fullmatch(e, rel) for e, _ in PRODUCT)
 
 
 class Compiler:
     """One private copy of the C sources per worker: a plant is written into the worker's copy,
-    compiled there, and the original text put back."""
+    loaded there, and the original text put back."""
     def __init__(self, src, files, scratch):
         self.src, self.files, self.scratch = src, files, scratch
         self.local = threading.local()
@@ -632,18 +659,29 @@ class Compiler:
         return subprocess.run([self.cc] + BASE_FLAGS + argv, cwd=cwd, capture_output=True,
                               text=True, errors="replace", timeout=300)
 
-    def error(self, cwd, rel, flags):
+    def error(self, cwd, rel, flags, mode):
         """None, or the first error line."""
-        r = self.run(list(flags) + ["-fsyntax-only", rel], cwd)
+        if mode == "python":
+            try:
+                compile(open(os.path.join(cwd, rel), errors="surrogateescape").read(), rel, "exec")
+                return None
+            except (SyntaxError, ValueError) as e:
+                return ("%s: %s" % (type(e).__name__, e))[:160]
+        if mode == "bash":
+            r = subprocess.run(["bash", "-n", rel], cwd=cwd, capture_output=True, text=True,
+                               errors="replace", timeout=300)
+        else:
+            tail = ["-fsyntax-only"] if mode == "syntax" else ["-c", "-o", os.devnull]
+            r = self.run(list(flags) + tail + [rel], cwd)
         if r.returncode == 0:
             return None
         errs = [l for l in r.stderr.split("\n") if "error:" in l]
         return (errs or r.stderr.strip().split("\n") or ["exit %d" % r.returncode])[0][:160]
 
-    def clean_error(self, rel, flags):
-        key = (rel, tuple(flags))
+    def clean_error(self, rel, flags, mode="syntax"):
+        key = (rel, tuple(flags), mode)
         if key not in self.clean:
-            self.clean[key] = self.error(self.src, rel, flags)
+            self.clean[key] = self.error(self.src, rel, flags, mode)
         return self.clean[key]
 
     def deps(self, unit):
@@ -652,7 +690,7 @@ class Compiler:
         if r.returncode:
             raise RuntimeError("gcc -MM %s: %s" % (rel, r.stderr.strip()[:200]))
         words = r.stdout.replace("\\\n", " ").split()[1:]
-        return unit, {os.path.normpath(w) for w in words}
+        return rel, {os.path.normpath(w) for w in words}
 
 
 def compile_row(cc, incl, parts):
@@ -675,33 +713,52 @@ def compile_row(cc, incl, parts):
         if not before or before == after or body.count(before) != want:
             return "RED", "PLANT DOES NOT APPLY to %s (the anchor half names why)" % f
         texts[f] = body.replace(before, after)
-    cfiles = [f for f in texts if f.endswith(C_EXT)]
-    if not cfiles:
-        return NOT_C, ""
-    units = []
-    for f in cfiles:
-        stem = os.path.splitext(f)[0]
-        if unit_flags(f):
-            units += [(f, fl) for fl in unit_flags(f)]
-        elif f in incl:     # the header's own .c first: it usually has the error
-            units += sorted(incl[f], key=lambda u: os.path.splitext(u[0])[0] != stem)
-        elif os.path.isfile(os.path.join(cc.src, stem + ".c")) and cc.clean_error(stem + ".c", ALL_I) is None:
-            units.append((stem + ".c", ALL_I))
+    suites = set(parts[8].split())
+    guarded = any(TRACE_GUARD.search(t) for t in texts.values())
+
+    def wanted(when):
+        return when is None or (guarded if when == GUARDED else when in suites)
+
+    units, unread = [], []      # units: (path, flags, mode), in the order tried
+    for f, text in texts.items():
+        mine = []
+        if f.endswith(C_EXT):
+            through = [f] if is_product(f) else []
+            stem = os.path.splitext(f)[0]
+            # the header's own .c first: it usually has the error
+            for u in sorted(incl.get(f, ()), key=lambda u: (os.path.splitext(u)[0] != stem, u)):
+                if u != f and not (is_product(f) and is_product(u)):
+                    through.append(u)
+            if f not in through and loaders(f):
+                through.append(f)
+            for u in through:
+                mine += [(u, fl, mode) for _, fl, mode, when in loaders(u) if wanted(when)]
+            if not mine and os.path.isfile(os.path.join(cc.src, stem + ".c")) \
+                    and cc.clean_error(stem + ".c", ALL_I) is None:
+                mine = [(stem + ".c", ALL_I, "syntax")]
+            if not mine:
+                unread.append(f)
+        else:
+            mine = [(f, fl, mode) for _, fl, mode, when in loaders(f) if wanted(when)]
+        units += mine
+    if unread:
+        return NO_RECIPE, " ".join(unread)
     if not units:
-        return NO_RECIPE, " ".join(cfiles)
+        return NOT_READ, ""
     tree = cc.tree()
     try:
-        for f in cfiles:
-            open(os.path.join(tree, f), "w", errors="surrogateescape").write(texts[f])
-        for rel, flags in units:
-            why = cc.error(tree, rel, flags)
+        for f, text in texts.items():
+            os.makedirs(os.path.dirname(os.path.join(tree, f)), exist_ok=True)
+            open(os.path.join(tree, f), "w", errors="surrogateescape").write(text)
+        for rel, flags, mode in units:
+            why = cc.error(tree, rel, flags, mode)
             if why:
-                if cc.clean_error(rel, flags):
+                if cc.clean_error(rel, flags, mode):
                     return "RED", "THE CLEAN %s DOES NOT COMPILE: the check is broken" % rel
-                return "RED", "DOES NOT COMPILE (%s): %s" % (rel, why)
+                return "RED", "DOES NOT COMPILE (%s%s): %s" % (rel, " traced" if TRACE_D[0] in flags else "", why)
         return "ok", ""
     finally:
-        for f in cfiles:
+        for f in texts:
             shutil.copyfile(os.path.join(cc.src, f), os.path.join(tree, f))
 
 
@@ -712,10 +769,11 @@ def compile_rows(src, rows, files, jobs, scratch):
     with ThreadPoolExecutor(max_workers=jobs) as ex:
         read = list(ex.map(read_row, rows))
         incl = {}
-        if any(p and any(x.strip().endswith(C_EXT[1:]) for x in (p[0], p[3])) for _, p in read):
-            for (rel, flags), deps in ex.map(cc.deps, [(f, fl) for f in files for fl in unit_flags(f)]):
+        if any(p and any(x.strip().endswith(C_EXT) for x in (p[0], p[3])) for _, p in read):
+            asked = [(f, fl) for f in files for _, fl, mode, _ in loaders(f) if mode in ("syntax", "build")]
+            for rel, deps in ex.map(cc.deps, asked):
                 for d in deps - {rel}:
-                    incl.setdefault(d, []).append((rel, flags))
+                    incl.setdefault(d, set()).add(rel)
 
         def one(row):
             why, parts = row
@@ -734,12 +792,16 @@ def compile_report(names, verdicts):
     bad = [(n, verdicts[n][1]) for n in names if n in verdicts and verdicts[n][0] == "RED"]
     bad += [(n, "NO VERDICT: the row was not judged") for n in names if n not in verdicts]
     bad += [(n, "UNKNOWN CLASS %r" % v[0]) for n, v in verdicts.items() if v[0] not in CLASSES]
+    bad += [(n, "NO COMPILE RECIPE and not named in NO_RECIPE_OK: %s" % v[1])
+            for n, v in verdicts.items() if v[0] == NO_RECIPE and n not in NO_RECIPE_OK]
+    bad += [(n, "NAMED IN NO_RECIPE_OK BUT IS %r: drop the entry" % v[0])
+            for n, v in verdicts.items() if v[0] != NO_RECIPE and n in NO_RECIPE_OK]
     n = {c: sum(v[0] == c for v in verdicts.values()) for c in CLASSES}
-    print("plant compile rows: %d (%d compile, %d red; %d not a C source, %d meant not to build, "
-          "%d with no compile recipe)" % (len(names), n["ok"], len(bad), n[NOT_C], n[REFUSED], n[NO_RECIPE]))
+    print("plant compile rows: %d (%d compile, %d red; %d with no loader, %d meant not to build, "
+          "%d with no compile recipe)" % (len(names), n["ok"], len(bad), n[NOT_READ], n[REFUSED], n[NO_RECIPE]))
     for name, (cls, detail) in sorted(verdicts.items()):
         if cls == NO_RECIPE:
-            print("  no recipe: %-42s %s" % (name, detail))
+            print("  no recipe: %-42s %s  (%s)" % (name, detail, NO_RECIPE_OK.get(name, "UNNAMED")))
     if bad:
         print("PLANTS THAT FAIL THE COMPILE PASS:", len(bad))
         for name, why in bad:
@@ -765,12 +827,23 @@ def compile_pass(jobs, shard):
 
 def compile_unit_rows(t):
     """The compile pass's controls, on a synthetic tree: [(name, ok, detail)]."""
+    chk = '#include "../../src/core/c.c"\nint main(void) { return api(); }\n'
     files = {
         "src/core/a.h": "#define TWICE(x) ((x) * 2)\nint two(int a, int b);\n",
         "src/core/a.c": '#include "a.h"\nint two(int a, int b) { return a + b; }\n',
-        "src/core/b.c": '#include "a.h"\nint use(void);\nint use(void) { return two(1, TWICE(2)); }\n',
+        "src/core/b.c": '#include "a.h"\nint use(void);\nint use(void) { return two(1, TWICE(2)); }\n'
+                        '#ifdef PCREC_CAND_TRACE\nint traced(void);\nint traced(void) { return two(3, 4); }\n#endif\n',
+        "src/core/c.c": "static int helper(void) { return 1; }\nint api(void);\nint api(void) { return helper(); }\n",
+        "tests/core/decline_refusal_check.c": chk,
+        "tests/core/product_sim.h": "static inline int sim(int x) { return x; }\n",
+        "tests/core/product_check.c": '#include "product_sim.h"\nint main(void) { return sim(0); }\n',
+        "tests/fuzz/z.h": "#define Z 0\n",
+        "tests/registry/pc4_check.c": '#include "z.h"\nint main(void) { return Z; }\n',
         "tests/core/t.c": "int main(void) { return 0; }\n",
+        "tests/harness/driver.c": '#include "gen.h"\nint main(void) { return 0; }\n',
         "notes.py": "x = 1\n",
+        "run.sh": "if true; then :; fi\n",
+        "data.tsv": "a\t1\n",
     }
     for rel, body in files.items():
         os.makedirs(os.path.dirname(os.path.join(t, rel)), exist_ok=True)
@@ -780,10 +853,20 @@ def compile_unit_rows(t):
         ("S2", "src/core/b.c", "two(1, TWICE(2))", "two(1, TWICE(2), 1)", "", "RED", "too many arguments"),
         ("S3", "src/core/a.h", "((x) * 2)", "((x) * nothing)", "", "RED", "(src/core/b.c)"),
         ("S4", "src/core/b.c", "two(1,", "three(1,", "SAB_EXPECT=BUILD-REFUSED", REFUSED, ""),
-        ("S5", "notes.py", "x = 1", "x = (", "", NOT_C, ""),
+        ("S5", "data.tsv", "a", "b", "", NOT_READ, ""),
         ("S6", "tests/core/t.c", "return 0", "return zz", "", "RED", "DOES NOT COMPILE"),
         ("S7", "src/core/gone.c", "a", "b", "", "RED", "TARGET MISSING"),
         ("S8", "src/core/b.c", "no such text", "x", "", "RED", "DOES NOT APPLY"),
+        ("S9", "src/core/b.c", "two(3, 4)", "two(3, 4, 5)", "", "RED", "traced"),
+        ("S10", "src/core/c.c", "return helper();", "return 1;", "SAB_SUITES=core", "RED", "decline_refusal_check.c"),
+        ("S11", "src/core/c.c", "return helper();", "return 1;", "SAB_SUITES=other", "ok", ""),
+        ("S12", "tests/core/product_sim.h", "return x;", "return zz;", "SAB_SUITES=core", "RED", "product_check.c"),
+        ("S13", "tests/registry/pc4_check.c", "return Z", "return zz", "SAB_SUITES=pc4", "RED", "zz"),
+        ("S14", "tests/registry/pc4_check.c", "return Z", "return Z + 1", "SAB_SUITES=pc4", "ok", ""),
+        ("S15", "notes.py", "x = 1", "x = (", "", "RED", "SyntaxError"),
+        ("S16", "run.sh", "; fi", "", "", "RED", "run.sh"),
+        ("S17", "run.sh", "true", "false", "", "ok", ""),
+        ("S18", "tests/harness/driver.c", "return 0", "return 1", "", NO_RECIPE, "driver.c"),
     ]
     rows = []
     for pid, f, before, after, more, _, _ in cases:
@@ -799,6 +882,14 @@ def compile_unit_rows(t):
         red = compile_report(["S1_x.sh", "S9_missing.sh"], {"S1_x.sh": got["S1_x.sh"]})
     out.append(("compile: a row with no verdict is red",
                 red and "S9_missing.sh" in buf.getvalue() and "NO VERDICT" in buf.getvalue(), buf.getvalue()))
+    named = sorted(NO_RECIPE_OK)[0]
+    for label, name, verdict, want in (
+            ("an unnamed no-recipe row is red", "S18_x.sh", got["S18_x.sh"], True),
+            ("a named no-recipe row is not", named, got["S18_x.sh"], False),
+            ("a named row that has a recipe again is red", named, ("ok", ""), True)):
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            red = compile_report([name], {name: verdict})
+        out.append(("compile: " + label, red == want, buf.getvalue()))
     return out
 
 
