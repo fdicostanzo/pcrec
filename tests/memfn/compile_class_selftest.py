@@ -19,7 +19,7 @@ EXPECTED_FAILURES row is named EXPECTED and does not red.
 Standalone: python3 -I tests/memfn/compile_class_selftest.py [--pcrec BIN]; also run by
 simd_floor_check.py (run_simd_floor.sh, `make test`) through run(ok, bad, pcrec).
 """
-import os, stat, subprocess, sys, tempfile
+import os, resource, stat, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'scripts'))
@@ -81,6 +81,9 @@ ARGV_STREAMS = ('c-default', 'c-vm', 'emit-ir-vm', 'facts', 'emit-ir-auto', 'std
 
 
 def run_sweep(ok, bad):
+    # no crash dump for the SEGV stub: the system's dump handler took 1 to 2 s a crash, the sweep's
+    # own bound here, and the cell then read `timeout` (a piped handler ignores 0, not 1)
+    resource.setrlimit(resource.RLIMIT_CORE, (1, 1))
     d = tempfile.mkdtemp(prefix='k187b.')
     stub = os.path.join(d, 'stub')
     open(stub, 'w').write(SWEEP_STUB)
