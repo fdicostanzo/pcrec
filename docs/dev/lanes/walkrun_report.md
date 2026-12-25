@@ -42,7 +42,7 @@ The allowance tried is (bytes walked + 8 for each landmark) / 8: a first guess, 
 
 ## Checks run
 
-- `run_landmark_walk.sh`: 87 passed, 0 failed, twice. S1827: DETECTED (2 fail, 85 pass). S4909: still running at this commit.
+- `run_landmark_walk.sh`: 87 passed, 0 failed, twice. S1827: DETECTED (2 fail, 85 pass). S4909: OWED, still running after 12 minutes (its suite, sizeterm, reads nothing this lane changed); verdict in /var/tmp/pcrec-pcrec/scratch/walkrun/mech.log, last line `== mech run COMPLETE`.
 - Every priced form gives main's match counts on every text (102 patterns). Answers against libpcre2: not run, since nothing is built.
 - Not run, for the same reason: strict, the test-* sections, the identity gate, asan and ubsan, `emit_sweep.py` (movers are from needbyte2's `moved.py`), n against 4n on the movers.
 
