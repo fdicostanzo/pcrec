@@ -14,8 +14,8 @@ The start-set rules allowed the DFA start-byte skip in an `unanchored` or `landm
 
 - (a) `dfahat_checks.py` and `census_s1.py` admit a scan that begins at a start already proved, read off the emitted text (`startset_lib.proved_start_scan`): the skip is in one scan, entered at a start tested for "no match" just before. The name `rev-end` is not read. `[dfa-proved]` holds that three broken forms of the text are refused.
 - (b) Two of the 11 are in `b3_rows.rxt`, with libpcre2's answers.
-- (c) S5468 takes the re-scan off the proved start. The answers stay the same, so only this rule can see it. SEE_S5468
-- (d) SEE_MANIFEST
+- (c) S5468 takes the re-scan off the proved start. The answers stay the same, so only this rule can see it. DETECTED, 3 checks fail.
+- (d) The S3 manifest has seven new rows, none gone, all `tests/endmark/b3_rows.rxt`: 578, 598, 631, 664, 691 (the second cause's), 711, 742 (main's two).
 - Sound: main's 11 patterns differ from libpcre2 in 0 of 1,259,176 cells, the lane's 28 cases in 0 of 1,712,264.
 - Declining the skip there (R-1's choice B) is not built: it gains nothing measured and moves working patterns.
 
@@ -46,11 +46,13 @@ The start-set rules allowed the DFA start-byte skip in an `unanchored` or `landm
 | `run_b3_checks.sh`; `b3_rows.rxt` under asan and ubsan | 54 pass, 0 fail; 628 cases clean under each |
 | rows S5458, S5459, S5460, S884, S4250 | all DETECTED |
 | queued: strict, registry, rxtsource, endmark, revend-twin, core, cloud-population, three doc sections | no error line |
-| queued after R-4: SEE_SECTIONS2 |
+| after R-4: `run_dfahat_checks.sh`, structural part; `run_b3_checks.sh` again | 33 pass, 0 fail; 54 pass, 0 fail |
 | queued: test-codegen | **RED**, 2 timing controls in `run_landmark_walk.sh` (7.5x and 6.0x growth, 8x wanted). Other jobs shared the box, mine among them: known, not this lane's (R-3) |
 
 ## State at handoff
 
-- Branch `lane/k261`, not merged. `make test` not run (a code round comes first). Rulings: last read R-3; R-1 stopped at its own condition, R-2 applied, R-3 noted.
-- OWED, queued: `k261-recid3`, the identity gate. The codegen re-run is dropped (R-3: the two timing controls are known).
-- OWED after the ruling: test-startset; for choice B also movers, sweeps and pins again.
+- Branch `lane/k261`, not merged. `make test` not run (a code round comes first). Rulings: last applied R-4.
+- No source change since the sweeps and the first section run; R-4 touched tests, the census script and documents.
+- OWED, queued, in this order: `k261-recid3` (the identity gate), `k261-pins2`, `k261-sections2` (all of test-startset with its answers part, registry, rxtsource, endmark, core, cloud-population, three doc sections).
+- `k261-pins2` WRITES the tree: the two corpus blocks added under R-4 move the rxtsource, D3 and `s2_vm_forced` pins (forced: 2 new, 6 re-keyed). Its diff must be committed; until then test-rxtsource is expected red on the branch as committed.
+- `d3_floor.tsv` still carries the `[RE-READ]` marks it had before this lane.
