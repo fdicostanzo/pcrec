@@ -8,13 +8,18 @@
 - **A second cause, found by the sweep**: `(\B(?<=ab)\s+?$)` ended in "carries a scan edge and is named by seed family". Fixed too, and written into K261.
 - **One gate is red and needs main's ruling**: `test-startset`, next section.
 
-## The open question
+## The open question (R-1's choice B is NOT built: its stop condition is met)
 
-The start-set rules allow the DFA start-byte skip (`first-class-bounded`) in an `unanchored` or `landmark-walk` scan only. Patterns of the second cause now carry it in the forward re-scan of a `rev-end` artifact, a pair I did not find on main: in a 100-pattern probe the 8 main refuses are the 8 that have it. `[dfa-route]` and `[dfa-movers]` fail on five new blocks of `b3_rows.rxt`.
+The start-set rules allow the DFA start-byte skip in an `unanchored` or `landmark-walk` scan only, and `test-startset` fails on five new blocks of `b3_rows.rxt` that carry it in the re-scan of a `rev-end` artifact.
 
-- **It looks sound.** The re-scan begins at a start the reverse walk has proved, so its first byte is in the start set and the skip does not move. 28 such cases (byte and utf8) agree with libpcre2 on 1,712,264 cells.
-- **Choice A**: allow `rev-end` in `dfahat_checks.py` and `census_s1.py`, regenerate the S3 manifest. No source change.
-- **Choice B (my leaning)**: decline this skip in the tie re-scan, where it does nothing useful; the rule stays as written. A small source change that should move only patterns main refuses. Not built or measured.
+**Correction: main has this pair already.** My first probes were too narrow and I reported it as new. Over 504 patterns (7 prefixes, 12 bodies, 6 ends), main at default settings emits it for 11 byte patterns and 0 utf8, and with `--harness=no-rev-end-onewalk` for 335 byte and 275 utf8. No corpus pattern has it, so the check never met it. Choice B would move the 11 (all `first-class-bounded`, in a capture group):
+
+- `(?<=\W)\s+?`, `(?<=\W)\s\s??`, `(?<=\W)\s{1,3}?`, each before `\n{0,8}$` and `(?:\n|$)$` (6)
+- `(?<=\W)\n?\s+?` before `$`, `\Z`, `(?:$|\z)`, `\n{0,8}$`, `(?:\n|$)$` (5)
+
+- Main's 11 are right: 0 of 1,259,176 cells differ from libpcre2, and the lane emits the same bytes. The lane's 28 cases: 0 of 1,712,264.
+- **Choice A (my leaning now)**: the check's rule describes less than main does. Admit a scan that begins at a proved start in `dfahat_checks.py` and `census_s1.py`, regenerate the S3 manifest. No source change, no mover.
+- **Choice B**: still possible as a separate change with its own movers. It only removes a skip that cannot move. S5468 is unused.
 
 ## Decisions
 
@@ -44,11 +49,10 @@ The start-set rules allow the DFA start-byte skip (`first-class-bounded`) in an 
 | rows S5458, S5459, S5460, S884, S4250 | all DETECTED |
 | queued: strict, registry, rxtsource, endmark, revend-twin, core, cloud-population, three doc sections | no error line |
 | queued: test-startset | **RED**, 2 checks (the open question) |
-| queued: test-codegen | **RED**, 2 timing controls in `run_landmark_walk.sh` (7.5x and 6.0x growth, 8x wanted). Other jobs shared the box, mine among them: probably load, not shown |
+| queued: test-codegen | **RED**, 2 timing controls in `run_landmark_walk.sh` (7.5x and 6.0x growth, 8x wanted). Other jobs shared the box, mine among them: known, not this lane's (R-3) |
 
 ## State at handoff
 
-- Branch `lane/k261`, not merged. `make test` not run (a code round comes first). Rulings file: no entries.
-- OWED, queued: `k261-codegen` (batch b202612251437502813629) and `k261-recid2`, the identity gate (batch b202612251437502813912).
+- Branch `lane/k261`, not merged. `make test` not run (a code round comes first). Rulings: last read R-3; R-1 stopped at its own condition, R-2 applied, R-3 noted.
+- OWED, queued: `k261-recid3`, the identity gate. The codegen re-run is dropped (R-3: the two timing controls are known).
 - OWED after the ruling: test-startset; for choice B also movers, sweeps and pins again.
-- Also for main: does the second cause get its own K number?
