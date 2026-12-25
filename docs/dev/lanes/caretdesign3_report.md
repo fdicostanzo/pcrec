@@ -33,7 +33,8 @@ Before the owner's answer the limit is noise (1.03). Over it: 16 named-text cell
 - Limits: 24 patterns by 9 option sets; none refused that compiles today.
 - lane/k262: its diff applies to the trial. It touches one place, which test runs in front of a hybrid; no circle ("Order").
 - The first oracle run on the witnesses read the wrong column and asked about the pattern `-`. It was caught and repeated; the figures above are the repeat's.
-- Not run: any timing, make test, mech, axes. Doc lints: see the commit.
+- Not run: any timing, make test, mech, axes. Doc lints (plan, census, CLAUDE.md size, summary drift): no red from this lane.
+- lanecheck passes against caretdesign2_deliver.txt, which names the old report; no caretdesign3_deliver.txt exists, so this report was not checked by it.
 
 ## State at handoff
 OWED: none. Last ruling read: R-1 (caretdesign_rulings.md).
