@@ -6,7 +6,8 @@
 # makes the search quadratic (measured at n = 65,536: 5.5 s against 0.00 s).
 #
 # WHERE IT IS SEEN. tests/codegen/run_landmark_walk.sh §3: the search time from 2,000
-# to 8,000 landmarks grows x8 or more (quadratic).
+# to 8,000 landmarks grows x8 or more (quadratic), in both forms of the guard. The plant keeps
+# the line the control looks for, so only the cost can turn it red (r367 F2).
 SAB_ID='S1827-lmwalk-reach-guard-removed'
 SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='landwalk'
@@ -15,4 +16,5 @@ SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='               "            lmwalk_reach = scan_position;\n"'
-SAB_AFTER='               "            (void)scan_position;\n"   /* SABOTAGE S1827: the guard is never armed */'
+SAB_AFTER='               "            lmwalk_reach = scan_position;\n"
+               "            lmwalk_reach = search_from;\n"   /* SABOTAGE S1827: the bound is put back */'
