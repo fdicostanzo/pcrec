@@ -1,0 +1,1336 @@
+lower	small	today	7368	6256	0	0	0
+lower	small	code	7368	6256	0	0	1831
+lower	small	rows	7368	6256	0	0	1831
+lower	small	flat	7368	6256	0	0	1831
+lower	text	prose	today	19599	ok
+lower	text	prose	code	19599	ok
+lower	text	prose	rows	19599	ok
+lower	text	prose	flat	19599	ok
+lower	text	log	today	13900	ok
+lower	text	log	code	13900	ok
+lower	text	log	rows	13900	ok
+lower	text	log	flat	13900	ok
+lower	text	csrc	today	18799	ok
+lower	text	csrc	code	18799	ok
+lower	text	csrc	rows	18799	ok
+lower	text	csrc	flat	18799	ok
+lower	text	lower.pred	today	26215	ok
+lower	text	lower.pred	code	26215	ok
+lower	text	lower.pred	rows	26215	ok
+lower	text	lower.pred	flat	26215	ok
+lower	text	lower.scram	today	32524	ok
+lower	text	lower.scram	code	32524	ok
+lower	text	lower.scram	rows	32524	ok
+lower	text	lower.scram	flat	32524	ok
+lower	text	lower.rare	today	1	ok
+lower	text	lower.rare	code	1	ok
+lower	text	lower.rare	rows	1	ok
+lower	text	lower.rare	flat	1	ok
+lower	text	lower.g1	today	0	ok
+lower	text	lower.g1	code	0	ok
+lower	text	lower.g1	rows	0	ok
+lower	text	lower.g1	flat	0	ok
+lower	text	lower.g2	today	0	ok
+lower	text	lower.g2	code	0	ok
+lower	text	lower.g2	rows	0	ok
+lower	text	lower.g2	flat	0	ok
+lower	text	lower.g4	today	0	ok
+lower	text	lower.g4	code	0	ok
+lower	text	lower.g4	rows	0	ok
+lower	text	lower.g4	flat	0	ok
+nondig	small	today	7502	6935	0	0	0
+nondig	small	code	7502	6935	0	0	3230
+nondig	small	rows	7502	6935	0	0	3230
+nondig	small	flat	7502	6935	0	0	3230
+nondig	text	prose	today	2144	ok
+nondig	text	prose	code	2144	ok
+nondig	text	prose	rows	2144	ok
+nondig	text	prose	flat	2144	ok
+nondig	text	log	today	13984	ok
+nondig	text	log	code	13984	ok
+nondig	text	log	rows	13984	ok
+nondig	text	log	flat	13984	ok
+nondig	text	csrc	today	1332	ok
+nondig	text	csrc	code	1332	ok
+nondig	text	csrc	rows	1332	ok
+nondig	text	csrc	flat	1332	ok
+nondig	text	nondig.pred	today	32768	ok
+nondig	text	nondig.pred	code	32768	ok
+nondig	text	nondig.pred	rows	32768	ok
+nondig	text	nondig.pred	flat	32768	ok
+nondig	text	nondig.scram	today	32406	ok
+nondig	text	nondig.scram	code	32406	ok
+nondig	text	nondig.scram	rows	32406	ok
+nondig	text	nondig.scram	flat	32406	ok
+nondig	text	nondig.rare	today	1	ok
+nondig	text	nondig.rare	code	1	ok
+nondig	text	nondig.rare	rows	1	ok
+nondig	text	nondig.rare	flat	1	ok
+nondig	text	nondig.g1	today	0	ok
+nondig	text	nondig.g1	code	0	ok
+nondig	text	nondig.g1	rows	0	ok
+nondig	text	nondig.g1	flat	0	ok
+nondig	text	nondig.g2	today	0	ok
+nondig	text	nondig.g2	code	0	ok
+nondig	text	nondig.g2	rows	0	ok
+nondig	text	nondig.g2	flat	0	ok
+nondig	text	nondig.g4	today	0	ok
+nondig	text	nondig.g4	code	0	ok
+nondig	text	nondig.g4	rows	0	ok
+nondig	text	nondig.g4	flat	0	ok
+dig8	small	today	7391	5625	0	0	0
+dig8	small	code	7391	5625	0	0	1676
+dig8	small	rows	7391	5625	0	0	1676
+dig8	small	flat	7391	5625	0	0	1676
+dig8	text	prose	today	2143	ok
+dig8	text	prose	code	2143	ok
+dig8	text	prose	rows	2143	ok
+dig8	text	prose	flat	2143	ok
+dig8	text	log	today	14041	ok
+dig8	text	log	code	14041	ok
+dig8	text	log	rows	14041	ok
+dig8	text	log	flat	14041	ok
+dig8	text	csrc	today	1331	ok
+dig8	text	csrc	code	1331	ok
+dig8	text	csrc	rows	1331	ok
+dig8	text	csrc	flat	1331	ok
+dig8	text	dig8.pred	today	32768	ok
+dig8	text	dig8.pred	code	32768	ok
+dig8	text	dig8.pred	rows	32768	ok
+dig8	text	dig8.pred	flat	32768	ok
+dig8	text	dig8.scram	today	32743	ok
+dig8	text	dig8.scram	code	32743	ok
+dig8	text	dig8.scram	rows	32743	ok
+dig8	text	dig8.scram	flat	32743	ok
+dig8	text	dig8.rare	today	1	ok
+dig8	text	dig8.rare	code	1	ok
+dig8	text	dig8.rare	rows	1	ok
+dig8	text	dig8.rare	flat	1	ok
+dig8	text	dig8.g1	today	0	ok
+dig8	text	dig8.g1	code	0	ok
+dig8	text	dig8.g1	rows	0	ok
+dig8	text	dig8.g1	flat	0	ok
+dig8	text	dig8.g2	today	0	ok
+dig8	text	dig8.g2	code	0	ok
+dig8	text	dig8.g2	rows	0	ok
+dig8	text	dig8.g2	flat	0	ok
+dig8	text	dig8.g4	today	0	ok
+dig8	text	dig8.g4	code	0	ok
+dig8	text	dig8.g4	rows	0	ok
+dig8	text	dig8.g4	flat	0	ok
+sp2	small	today	7474	6933	0	0	0
+sp2	small	code	7474	6933	0	0	3208
+sp2	small	rows	7474	6933	0	0	3208
+sp2	small	flat	7474	6933	0	0	3208
+sp2	text	prose	today	109253	ok
+sp2	text	prose	code	109253	ok
+sp2	text	prose	rows	109253	ok
+sp2	text	prose	flat	109253	ok
+sp2	text	log	today	116764	ok
+sp2	text	log	code	116764	ok
+sp2	text	log	rows	116764	ok
+sp2	text	log	flat	116764	ok
+sp2	text	csrc	today	98445	ok
+sp2	text	csrc	code	98445	ok
+sp2	text	csrc	rows	98445	ok
+sp2	text	csrc	flat	98445	ok
+sp2	text	sp2.pred	today	32768	ok
+sp2	text	sp2.pred	code	32768	ok
+sp2	text	sp2.pred	rows	32768	ok
+sp2	text	sp2.pred	flat	32768	ok
+sp2	text	sp2.scram	today	72803	ok
+sp2	text	sp2.scram	code	72803	ok
+sp2	text	sp2.scram	rows	72803	ok
+sp2	text	sp2.scram	flat	72803	ok
+sp2	text	sp2.rare	today	1	ok
+sp2	text	sp2.rare	code	1	ok
+sp2	text	sp2.rare	rows	1	ok
+sp2	text	sp2.rare	flat	1	ok
+sp2	text	sp2.g1	today	0	ok
+sp2	text	sp2.g1	code	0	ok
+sp2	text	sp2.g1	rows	0	ok
+sp2	text	sp2.g1	flat	0	ok
+sp2	text	sp2.g2	today	0	ok
+sp2	text	sp2.g2	code	0	ok
+sp2	text	sp2.g2	rows	0	ok
+sp2	text	sp2.g2	flat	0	ok
+sp2	text	sp2.g4	today	0	ok
+sp2	text	sp2.g4	code	0	ok
+sp2	text	sp2.g4	rows	0	ok
+sp2	text	sp2.g4	flat	0	ok
+eqword	small	today	7159	4999	0	0	0
+eqword	small	code	7159	4999	0	0	1629
+eqword	small	rows	7159	4999	0	0	1629
+eqword	small	flat	7159	4999	0	0	1629
+eqword	text	prose	today	68	ok
+eqword	text	prose	code	68	ok
+eqword	text	prose	rows	68	ok
+eqword	text	prose	flat	68	ok
+eqword	text	log	today	1122	ok
+eqword	text	log	code	1122	ok
+eqword	text	log	rows	1122	ok
+eqword	text	log	flat	1122	ok
+eqword	text	csrc	today	939	ok
+eqword	text	csrc	code	939	ok
+eqword	text	csrc	rows	939	ok
+eqword	text	csrc	flat	939	ok
+eqword	text	eqword.pred	today	26214	ok
+eqword	text	eqword.pred	code	26214	ok
+eqword	text	eqword.pred	rows	26214	ok
+eqword	text	eqword.pred	flat	26214	ok
+eqword	text	eqword.scram	today	52466	ok
+eqword	text	eqword.scram	code	52466	ok
+eqword	text	eqword.scram	rows	52466	ok
+eqword	text	eqword.scram	flat	52466	ok
+eqword	text	eqword.rare	today	1	ok
+eqword	text	eqword.rare	code	1	ok
+eqword	text	eqword.rare	rows	1	ok
+eqword	text	eqword.rare	flat	1	ok
+eqline	small	today	7529	5376	0	0	0
+eqline	small	code	7529	5376	0	0	1967
+eqline	small	rows	7529	5376	0	0	1967
+eqline	small	flat	7529	5376	0	0	1967
+eqline	text	prose	today	49	ok
+eqline	text	prose	code	49	ok
+eqline	text	prose	rows	49	ok
+eqline	text	prose	flat	49	ok
+eqline	text	log	today	500	ok
+eqline	text	log	code	500	ok
+eqline	text	log	rows	500	ok
+eqline	text	log	flat	500	ok
+eqline	text	csrc	today	694	ok
+eqline	text	csrc	code	694	ok
+eqline	text	csrc	rows	694	ok
+eqline	text	csrc	flat	694	ok
+eqline	text	eqline.pred	today	16384	ok
+eqline	text	eqline.pred	code	16384	ok
+eqline	text	eqline.pred	rows	16384	ok
+eqline	text	eqline.pred	flat	16384	ok
+eqline	text	eqline.scram	today	21635	ok
+eqline	text	eqline.scram	code	21635	ok
+eqline	text	eqline.scram	rows	21635	ok
+eqline	text	eqline.scram	flat	21635	ok
+eqline	text	eqline.rare	today	1	ok
+eqline	text	eqline.rare	code	1	ok
+eqline	text	eqline.rare	rows	1	ok
+eqline	text	eqline.rare	flat	1	ok
+wdig	small	today	11548	6609	0	0	0
+wdig	small	code	11548	6609	0	0	358
+wdig	small	rows	11548	6609	0	0	358
+wdig	small	flat	11548	6609	0	0	358
+wdig	text	prose	today	34	ok
+wdig	text	prose	code	34	ok
+wdig	text	prose	rows	34	ok
+wdig	text	prose	flat	34	ok
+wdig	text	log	today	61	ok
+wdig	text	log	code	61	ok
+wdig	text	log	rows	61	ok
+wdig	text	log	flat	61	ok
+wdig	text	csrc	today	103	ok
+wdig	text	csrc	code	103	ok
+wdig	text	csrc	rows	103	ok
+wdig	text	csrc	flat	103	ok
+wdig	text	wdig.pred	today	9362	ok
+wdig	text	wdig.pred	code	9362	ok
+wdig	text	wdig.pred	rows	9362	ok
+wdig	text	wdig.pred	flat	9362	ok
+wdig	text	wdig.scram	today	6452	ok
+wdig	text	wdig.scram	code	6452	ok
+wdig	text	wdig.scram	rows	6452	ok
+wdig	text	wdig.scram	flat	6452	ok
+wdig	text	wdig.rare	today	2	ok
+wdig	text	wdig.rare	code	2	ok
+wdig	text	wdig.rare	rows	2	ok
+wdig	text	wdig.rare	flat	2	ok
+wdig	text	wdig.g1	today	0	ok
+wdig	text	wdig.g1	code	0	ok
+wdig	text	wdig.g1	rows	0	ok
+wdig	text	wdig.g1	flat	0	ok
+wdig	text	wdig.g2	today	0	ok
+wdig	text	wdig.g2	code	0	ok
+wdig	text	wdig.g2	rows	0	ok
+wdig	text	wdig.g2	flat	0	ok
+wdig	text	wdig.g4	today	0	ok
+wdig	text	wdig.g4	code	0	ok
+wdig	text	wdig.g4	rows	0	ok
+wdig	text	wdig.g4	flat	0	ok
+abcd	small	today	8519	5103	0	0	0
+abcd	small	code	8519	5103	0	0	2145
+abcd	small	rows	8519	5103	0	0	2145
+abcd	small	flat	8519	5103	0	0	2145
+abcd	text	prose	today	0	ok
+abcd	text	prose	code	0	ok
+abcd	text	prose	rows	0	ok
+abcd	text	prose	flat	0	ok
+abcd	text	log	today	21	ok
+abcd	text	log	code	21	ok
+abcd	text	log	rows	21	ok
+abcd	text	log	flat	21	ok
+abcd	text	csrc	today	0	ok
+abcd	text	csrc	code	0	ok
+abcd	text	csrc	rows	0	ok
+abcd	text	csrc	flat	0	ok
+abcd	text	abcd.pred	today	6553	ok
+abcd	text	abcd.pred	code	6553	ok
+abcd	text	abcd.pred	rows	6553	ok
+abcd	text	abcd.pred	flat	6553	ok
+abcd	text	abcd.scram	today	17253	ok
+abcd	text	abcd.scram	code	17253	ok
+abcd	text	abcd.scram	rows	17253	ok
+abcd	text	abcd.scram	flat	17253	ok
+abcd	text	abcd.rare	today	1	ok
+abcd	text	abcd.rare	code	1	ok
+abcd	text	abcd.rare	rows	1	ok
+abcd	text	abcd.rare	flat	1	ok
+abcd	text	abcd.g1	today	0	ok
+abcd	text	abcd.g1	code	0	ok
+abcd	text	abcd.g1	rows	0	ok
+abcd	text	abcd.g1	flat	0	ok
+abcd	text	abcd.g2	today	0	ok
+abcd	text	abcd.g2	code	0	ok
+abcd	text	abcd.g2	rows	0	ok
+abcd	text	abcd.g2	flat	0	ok
+abcd	text	abcd.g4	today	0	ok
+abcd	text	abcd.g4	code	0	ok
+abcd	text	abcd.g4	rows	0	ok
+abcd	text	abcd.g4	flat	0	ok
+dot864	small	today	13213	8641	0	0	0
+dot864	small	code	13213	8641	0	0	1646
+dot864	small	rows	13213	8641	0	0	1646
+dot864	small	flat	13213	8641	0	0	1646
+dot864	text	prose	today	3203	ok
+dot864	text	prose	code	3203	ok
+dot864	text	prose	rows	3203	ok
+dot864	text	prose	flat	3203	ok
+dot864	text	log	today	2694	ok
+dot864	text	log	code	2694	ok
+dot864	text	log	rows	2694	ok
+dot864	text	log	flat	2694	ok
+dot864	text	csrc	today	3175	ok
+dot864	text	csrc	code	3175	ok
+dot864	text	csrc	rows	3175	ok
+dot864	text	csrc	flat	3175	ok
+dot864	text	dot864.pred	today	3640	ok
+dot864	text	dot864.pred	code	3640	ok
+dot864	text	dot864.pred	rows	3640	ok
+dot864	text	dot864.pred	flat	3640	ok
+dot864	text	dot864.scram	today	5009	ok
+dot864	text	dot864.scram	code	5009	ok
+dot864	text	dot864.scram	rows	5009	ok
+dot864	text	dot864.scram	flat	5009	ok
+dot864	text	dot864.rare	today	1	ok
+dot864	text	dot864.rare	code	1	ok
+dot864	text	dot864.rare	rows	1	ok
+dot864	text	dot864.rare	flat	1	ok
+dot864	text	dot864.g1	today	0	ok
+dot864	text	dot864.g1	code	0	ok
+dot864	text	dot864.g1	rows	0	ok
+dot864	text	dot864.g1	flat	0	ok
+dot864	text	dot864.g2	today	0	ok
+dot864	text	dot864.g2	code	0	ok
+dot864	text	dot864.g2	rows	0	ok
+dot864	text	dot864.g2	flat	0	ok
+dot864	text	dot864.g4	today	0	ok
+dot864	text	dot864.g4	code	0	ok
+dot864	text	dot864.g4	rows	0	ok
+dot864	text	dot864.g4	flat	0	ok
+hex0x	small	today	9357	5300	0	0	0
+hex0x	small	code	9357	5300	0	0	222
+hex0x	small	rows	9357	5300	0	0	222
+hex0x	small	flat	9357	5300	0	0	222
+hex0x	text	prose	today	7	ok
+hex0x	text	prose	code	7	ok
+hex0x	text	prose	rows	7	ok
+hex0x	text	prose	flat	7	ok
+hex0x	text	log	today	0	ok
+hex0x	text	log	code	0	ok
+hex0x	text	log	rows	0	ok
+hex0x	text	log	flat	0	ok
+hex0x	text	csrc	today	28	ok
+hex0x	text	csrc	code	28	ok
+hex0x	text	csrc	rows	28	ok
+hex0x	text	csrc	flat	28	ok
+hex0x	text	hex0x.pred	today	9362	ok
+hex0x	text	hex0x.pred	code	9362	ok
+hex0x	text	hex0x.pred	rows	9362	ok
+hex0x	text	hex0x.pred	flat	9362	ok
+hex0x	text	hex0x.scram	today	10679	ok
+hex0x	text	hex0x.scram	code	10679	ok
+hex0x	text	hex0x.scram	rows	10679	ok
+hex0x	text	hex0x.scram	flat	10679	ok
+hex0x	text	hex0x.rare	today	1	ok
+hex0x	text	hex0x.rare	code	1	ok
+hex0x	text	hex0x.rare	rows	1	ok
+hex0x	text	hex0x.rare	flat	1	ok
+hex0x	text	hex0x.g1	today	0	ok
+hex0x	text	hex0x.g1	code	0	ok
+hex0x	text	hex0x.g1	rows	0	ok
+hex0x	text	hex0x.g1	flat	0	ok
+hex0x	text	hex0x.g2	today	0	ok
+hex0x	text	hex0x.g2	code	0	ok
+hex0x	text	hex0x.g2	rows	0	ok
+hex0x	text	hex0x.g2	flat	0	ok
+hex0x	text	hex0x.g4	today	0	ok
+hex0x	text	hex0x.g4	code	0	ok
+hex0x	text	hex0x.g4	rows	0	ok
+hex0x	text	hex0x.g4	flat	0	ok
+quoted	small	today	8243	4756	0	0	0
+quoted	small	code	8243	4756	0	0	788
+quoted	small	rows	8243	4756	0	0	788
+quoted	small	flat	8243	4756	0	0	788
+quoted	text	prose	today	107	ok
+quoted	text	prose	code	107	ok
+quoted	text	prose	rows	107	ok
+quoted	text	prose	flat	107	ok
+quoted	text	log	today	539	ok
+quoted	text	log	code	539	ok
+quoted	text	log	rows	539	ok
+quoted	text	log	flat	539	ok
+quoted	text	csrc	today	107	ok
+quoted	text	csrc	code	107	ok
+quoted	text	csrc	rows	107	ok
+quoted	text	csrc	flat	107	ok
+quoted	text	quoted.pred	today	9362	ok
+quoted	text	quoted.pred	code	9362	ok
+quoted	text	quoted.pred	rows	9362	ok
+quoted	text	quoted.pred	flat	9362	ok
+quoted	text	quoted.scram	today	16974	ok
+quoted	text	quoted.scram	code	16974	ok
+quoted	text	quoted.scram	rows	16974	ok
+quoted	text	quoted.scram	flat	16974	ok
+quoted	text	quoted.rare	today	1	ok
+quoted	text	quoted.rare	code	1	ok
+quoted	text	quoted.rare	rows	1	ok
+quoted	text	quoted.rare	flat	1	ok
+quoted	text	quoted.g1	today	0	ok
+quoted	text	quoted.g1	code	0	ok
+quoted	text	quoted.g1	rows	0	ok
+quoted	text	quoted.g1	flat	0	ok
+quoted	text	quoted.g2	today	0	ok
+quoted	text	quoted.g2	code	0	ok
+quoted	text	quoted.g2	rows	0	ok
+quoted	text	quoted.g2	flat	0	ok
+quoted	text	quoted.g4	today	0	ok
+quoted	text	quoted.g4	code	0	ok
+quoted	text	quoted.g4	rows	0	ok
+quoted	text	quoted.g4	flat	0	ok
+mail	small	today	8597	5326	0	0	0
+mail	small	code	8597	5326	0	0	650
+mail	small	rows	8597	5326	0	0	650
+mail	small	flat	8597	5326	0	0	650
+mail	text	prose	today	1	ok
+mail	text	prose	code	1	ok
+mail	text	prose	rows	1	ok
+mail	text	prose	flat	1	ok
+mail	text	log	today	0	ok
+mail	text	log	code	0	ok
+mail	text	log	rows	0	ok
+mail	text	log	flat	0	ok
+mail	text	csrc	today	0	ok
+mail	text	csrc	code	0	ok
+mail	text	csrc	rows	0	ok
+mail	text	csrc	flat	0	ok
+mail	text	mail.pred	today	10922	ok
+mail	text	mail.pred	code	10922	ok
+mail	text	mail.pred	rows	10922	ok
+mail	text	mail.pred	flat	10922	ok
+mail	text	mail.scram	today	12990	ok
+mail	text	mail.scram	code	12990	ok
+mail	text	mail.scram	rows	12990	ok
+mail	text	mail.scram	flat	12990	ok
+mail	text	mail.rare	today	1	ok
+mail	text	mail.rare	code	1	ok
+mail	text	mail.rare	rows	1	ok
+mail	text	mail.rare	flat	1	ok
+mail	text	mail.g1	today	0	ok
+mail	text	mail.g1	code	0	ok
+mail	text	mail.g1	rows	0	ok
+mail	text	mail.g1	flat	0	ok
+mail	text	mail.g2	today	0	ok
+mail	text	mail.g2	code	0	ok
+mail	text	mail.g2	rows	0	ok
+mail	text	mail.g2	flat	0	ok
+mail	text	mail.g4	today	0	ok
+mail	text	mail.g4	code	0	ok
+mail	text	mail.g4	rows	0	ok
+mail	text	mail.g4	flat	0	ok
+xy	small	today	8576	5421	0	0	0
+xy	small	code	8576	5421	0	0	1408
+xy	small	rows	8576	5421	0	0	1408
+xy	small	flat	8576	5421	0	0	1408
+xy	text	prose	today	125	ok
+xy	text	prose	code	125	ok
+xy	text	prose	rows	125	ok
+xy	text	prose	flat	125	ok
+xy	text	log	today	30	ok
+xy	text	log	code	30	ok
+xy	text	log	rows	30	ok
+xy	text	log	flat	30	ok
+xy	text	csrc	today	89	ok
+xy	text	csrc	code	89	ok
+xy	text	csrc	rows	89	ok
+xy	text	csrc	flat	89	ok
+xy	text	xy.pred	today	10082	ok
+xy	text	xy.pred	code	10082	ok
+xy	text	xy.pred	rows	10082	ok
+xy	text	xy.pred	flat	10082	ok
+xy	text	xy.scram	today	11305	ok
+xy	text	xy.scram	code	11305	ok
+xy	text	xy.scram	rows	11305	ok
+xy	text	xy.scram	flat	11305	ok
+xy	text	xy.rare	today	1	ok
+xy	text	xy.rare	code	1	ok
+xy	text	xy.rare	rows	1	ok
+xy	text	xy.rare	flat	1	ok
+xy	text	xy.g1	today	0	ok
+xy	text	xy.g1	code	0	ok
+xy	text	xy.g1	rows	0	ok
+xy	text	xy.g1	flat	0	ok
+xy	text	xy.g2	today	0	ok
+xy	text	xy.g2	code	0	ok
+xy	text	xy.g2	rows	0	ok
+xy	text	xy.g2	flat	0	ok
+xy	text	xy.g4	today	0	ok
+xy	text	xy.g4	code	0	ok
+xy	text	xy.g4	rows	0	ok
+xy	text	xy.g4	flat	0	ok
+mail5	small	today	10290	5901	0	0	0
+mail5	small	code	10290	5901	0	0	589
+mail5	small	rows	10290	5901	0	0	589
+mail5	small	flat	10290	5901	0	0	589
+mail5	text	prose	today	0	ok
+mail5	text	prose	code	0	ok
+mail5	text	prose	rows	0	ok
+mail5	text	prose	flat	0	ok
+mail5	text	log	today	0	ok
+mail5	text	log	code	0	ok
+mail5	text	log	rows	0	ok
+mail5	text	log	flat	0	ok
+mail5	text	csrc	today	0	ok
+mail5	text	csrc	code	0	ok
+mail5	text	csrc	rows	0	ok
+mail5	text	csrc	flat	0	ok
+mail5	text	mail5.pred	today	5461	ok
+mail5	text	mail5.pred	code	5461	ok
+mail5	text	mail5.pred	rows	5461	ok
+mail5	text	mail5.pred	flat	5461	ok
+mail5	text	mail5.scram	today	8579	ok
+mail5	text	mail5.scram	code	8579	ok
+mail5	text	mail5.scram	rows	8579	ok
+mail5	text	mail5.scram	flat	8579	ok
+mail5	text	mail5.rare	today	1	ok
+mail5	text	mail5.rare	code	1	ok
+mail5	text	mail5.rare	rows	1	ok
+mail5	text	mail5.rare	flat	1	ok
+mail5	text	mail5.g1	today	0	ok
+mail5	text	mail5.g1	code	0	ok
+mail5	text	mail5.g1	rows	0	ok
+mail5	text	mail5.g1	flat	0	ok
+mail5	text	mail5.g2	today	0	ok
+mail5	text	mail5.g2	code	0	ok
+mail5	text	mail5.g2	rows	0	ok
+mail5	text	mail5.g2	flat	0	ok
+mail5	text	mail5.g4	today	0	ok
+mail5	text	mail5.g4	code	0	ok
+mail5	text	mail5.g4	rows	0	ok
+mail5	text	mail5.g4	flat	0	ok
+pairs	small	today	8306	5118	0	0	0
+pairs	small	code	8306	5118	0	0	120
+pairs	small	rows	8306	5118	0	0	120
+pairs	small	flat	8306	5118	0	0	120
+pairs	text	prose	today	190	ok
+pairs	text	prose	code	190	ok
+pairs	text	prose	rows	190	ok
+pairs	text	prose	flat	190	ok
+pairs	text	log	today	371	ok
+pairs	text	log	code	371	ok
+pairs	text	log	rows	371	ok
+pairs	text	log	flat	371	ok
+pairs	text	csrc	today	444	ok
+pairs	text	csrc	code	444	ok
+pairs	text	csrc	rows	444	ok
+pairs	text	csrc	flat	444	ok
+pairs	text	pairs.pred	today	6553	ok
+pairs	text	pairs.pred	code	6553	ok
+pairs	text	pairs.pred	rows	6553	ok
+pairs	text	pairs.pred	flat	6553	ok
+pairs	text	pairs.scram	today	18449	ok
+pairs	text	pairs.scram	code	18449	ok
+pairs	text	pairs.scram	rows	18449	ok
+pairs	text	pairs.scram	flat	18449	ok
+pairs	text	pairs.rare	today	1	ok
+pairs	text	pairs.rare	code	1	ok
+pairs	text	pairs.rare	rows	1	ok
+pairs	text	pairs.rare	flat	1	ok
+pairs	text	pairs.g1	today	0	ok
+pairs	text	pairs.g1	code	0	ok
+pairs	text	pairs.g1	rows	0	ok
+pairs	text	pairs.g1	flat	0	ok
+pairs	text	pairs.g2	today	0	ok
+pairs	text	pairs.g2	code	0	ok
+pairs	text	pairs.g2	rows	0	ok
+pairs	text	pairs.g2	flat	0	ok
+pairs	text	pairs.g4	today	0	ok
+pairs	text	pairs.g4	code	0	ok
+pairs	text	pairs.g4	rows	0	ok
+pairs	text	pairs.g4	flat	0	ok
+colour	small	today	20409	10756	0	0	0
+colour	small	code	20409	10756	0	0	211
+colour	small	rows	20409	10756	0	0	211
+colour	small	flat	20409	10756	0	0	211
+colour	text	prose	today	0	ok
+colour	text	prose	code	0	ok
+colour	text	prose	rows	0	ok
+colour	text	prose	flat	0	ok
+colour	text	log	today	0	ok
+colour	text	log	code	0	ok
+colour	text	log	rows	0	ok
+colour	text	log	flat	0	ok
+colour	text	csrc	today	0	ok
+colour	text	csrc	code	0	ok
+colour	text	csrc	rows	0	ok
+colour	text	csrc	flat	0	ok
+colour	text	colour.pred	today	5461	ok
+colour	text	colour.pred	code	5461	ok
+colour	text	colour.pred	rows	5461	ok
+colour	text	colour.pred	flat	5461	ok
+colour	text	colour.scram	today	2491	ok
+colour	text	colour.scram	code	2491	ok
+colour	text	colour.scram	rows	2491	ok
+colour	text	colour.scram	flat	2491	ok
+colour	text	colour.rare	today	1	ok
+colour	text	colour.rare	code	1	ok
+colour	text	colour.rare	rows	1	ok
+colour	text	colour.rare	flat	1	ok
+colour	text	colour.g1	today	0	ok
+colour	text	colour.g1	code	0	ok
+colour	text	colour.g1	rows	0	ok
+colour	text	colour.g1	flat	0	ok
+colour	text	colour.g2	today	0	ok
+colour	text	colour.g2	code	0	ok
+colour	text	colour.g2	rows	0	ok
+colour	text	colour.g2	flat	0	ok
+colour	text	colour.g4	today	0	ok
+colour	text	colour.g4	code	0	ok
+colour	text	colour.g4	rows	0	ok
+colour	text	colour.g4	flat	0	ok
+catsat	small	today	22877	10117	0	0	0
+catsat	small	code	22877	10117	0	0	176
+catsat	small	rows	22877	10117	0	0	176
+catsat	small	flat	22877	10117	0	0	176
+catsat	text	prose	today	0	ok
+catsat	text	prose	code	0	ok
+catsat	text	prose	rows	0	ok
+catsat	text	prose	flat	0	ok
+catsat	text	log	today	0	ok
+catsat	text	log	code	0	ok
+catsat	text	log	rows	0	ok
+catsat	text	log	flat	0	ok
+catsat	text	csrc	today	0	ok
+catsat	text	csrc	code	0	ok
+catsat	text	csrc	rows	0	ok
+catsat	text	csrc	flat	0	ok
+catsat	text	catsat.pred	today	1927	ok
+catsat	text	catsat.pred	code	1927	ok
+catsat	text	catsat.pred	rows	1927	ok
+catsat	text	catsat.pred	flat	1927	ok
+catsat	text	catsat.scram	today	1942	ok
+catsat	text	catsat.scram	code	1942	ok
+catsat	text	catsat.scram	rows	1942	ok
+catsat	text	catsat.scram	flat	1942	ok
+catsat	text	catsat.rare	today	1	ok
+catsat	text	catsat.rare	code	1	ok
+catsat	text	catsat.rare	rows	1	ok
+catsat	text	catsat.rare	flat	1	ok
+catsat	text	catsat.g1	today	0	ok
+catsat	text	catsat.g1	code	0	ok
+catsat	text	catsat.g1	rows	0	ok
+catsat	text	catsat.g1	flat	0	ok
+catsat	text	catsat.g2	today	0	ok
+catsat	text	catsat.g2	code	0	ok
+catsat	text	catsat.g2	rows	0	ok
+catsat	text	catsat.g2	flat	0	ok
+catsat	text	catsat.g4	today	0	ok
+catsat	text	catsat.g4	code	0	ok
+catsat	text	catsat.g4	rows	0	ok
+catsat	text	catsat.g4	flat	0	ok
+abatc	small	today	16583	10636	0	0	0
+abatc	small	code	16583	10636	0	0	968
+abatc	small	rows	16583	10636	0	0	968
+abatc	small	flat	16583	10636	0	0	968
+abatc	text	prose	today	0	ok
+abatc	text	prose	code	0	ok
+abatc	text	prose	rows	0	ok
+abatc	text	prose	flat	0	ok
+abatc	text	log	today	0	ok
+abatc	text	log	code	0	ok
+abatc	text	log	rows	0	ok
+abatc	text	log	flat	0	ok
+abatc	text	csrc	today	0	ok
+abatc	text	csrc	code	0	ok
+abatc	text	csrc	rows	0	ok
+abatc	text	csrc	flat	0	ok
+abatc	text	abatc.pred	today	2114	ok
+abatc	text	abatc.pred	code	2114	ok
+abatc	text	abatc.pred	rows	2114	ok
+abatc	text	abatc.pred	flat	2114	ok
+abatc	text	abatc.scram	today	3186	ok
+abatc	text	abatc.scram	code	3186	ok
+abatc	text	abatc.scram	rows	3186	ok
+abatc	text	abatc.scram	flat	3186	ok
+abatc	text	abatc.rare	today	1	ok
+abatc	text	abatc.rare	code	1	ok
+abatc	text	abatc.rare	rows	1	ok
+abatc	text	abatc.rare	flat	1	ok
+abatc	text	abatc.g1	today	0	ok
+abatc	text	abatc.g1	code	0	ok
+abatc	text	abatc.g1	rows	0	ok
+abatc	text	abatc.g1	flat	0	ok
+abatc	text	abatc.g2	today	0	ok
+abatc	text	abatc.g2	code	0	ok
+abatc	text	abatc.g2	rows	0	ok
+abatc	text	abatc.g2	flat	0	ok
+abatc	text	abatc.g4	today	0	ok
+abatc	text	abatc.g4	code	0	ok
+abatc	text	abatc.g4	rows	0	ok
+abatc	text	abatc.g4	flat	0	ok
+aws	small	today	19847	10247	0	0	0
+aws	small	code	19847	10247	0	0	243
+aws	small	rows	19847	10247	0	0	243
+aws	small	flat	19847	10247	0	0	243
+aws	text	prose	today	0	ok
+aws	text	prose	code	0	ok
+aws	text	prose	rows	0	ok
+aws	text	prose	flat	0	ok
+aws	text	log	today	0	ok
+aws	text	log	code	0	ok
+aws	text	log	rows	0	ok
+aws	text	log	flat	0	ok
+aws	text	csrc	today	0	ok
+aws	text	csrc	code	0	ok
+aws	text	csrc	rows	0	ok
+aws	text	csrc	flat	0	ok
+aws	text	aws.pred	today	2340	ok
+aws	text	aws.pred	code	2340	ok
+aws	text	aws.pred	rows	2340	ok
+aws	text	aws.pred	flat	2340	ok
+aws	text	aws.scram	today	2700	ok
+aws	text	aws.scram	code	2700	ok
+aws	text	aws.scram	rows	2700	ok
+aws	text	aws.scram	flat	2700	ok
+aws	text	aws.rare	today	1	ok
+aws	text	aws.rare	code	1	ok
+aws	text	aws.rare	rows	1	ok
+aws	text	aws.rare	flat	1	ok
+aws	text	aws.g1	today	0	ok
+aws	text	aws.g1	code	0	ok
+aws	text	aws.g1	rows	0	ok
+aws	text	aws.g1	flat	0	ok
+aws	text	aws.g2	today	0	ok
+aws	text	aws.g2	code	0	ok
+aws	text	aws.g2	rows	0	ok
+aws	text	aws.g2	flat	0	ok
+aws	text	aws.g4	today	0	ok
+aws	text	aws.g4	code	0	ok
+aws	text	aws.g4	rows	0	ok
+aws	text	aws.g4	flat	0	ok
+kw4	small	today	19259	10522	0	0	0
+kw4	small	code	19259	10522	0	0	123
+kw4	small	rows	19259	10522	0	0	123
+kw4	small	flat	19259	10522	0	0	123
+kw4	text	prose	today	53	ok
+kw4	text	prose	code	53	ok
+kw4	text	prose	rows	53	ok
+kw4	text	prose	flat	53	ok
+kw4	text	log	today	0	ok
+kw4	text	log	code	0	ok
+kw4	text	log	rows	0	ok
+kw4	text	log	flat	0	ok
+kw4	text	csrc	today	14	ok
+kw4	text	csrc	code	14	ok
+kw4	text	csrc	rows	14	ok
+kw4	text	csrc	flat	14	ok
+kw4	text	kw4.pred	today	2259	ok
+kw4	text	kw4.pred	code	2259	ok
+kw4	text	kw4.pred	rows	2259	ok
+kw4	text	kw4.pred	flat	2259	ok
+kw4	text	kw4.scram	today	2722	ok
+kw4	text	kw4.scram	code	2722	ok
+kw4	text	kw4.scram	rows	2722	ok
+kw4	text	kw4.scram	flat	2722	ok
+kw4	text	kw4.rare	today	1	ok
+kw4	text	kw4.rare	code	1	ok
+kw4	text	kw4.rare	rows	1	ok
+kw4	text	kw4.rare	flat	1	ok
+kw4	text	kw4.g1	today	0	ok
+kw4	text	kw4.g1	code	0	ok
+kw4	text	kw4.g1	rows	0	ok
+kw4	text	kw4.g1	flat	0	ok
+kw4	text	kw4.g2	today	0	ok
+kw4	text	kw4.g2	code	0	ok
+kw4	text	kw4.g2	rows	0	ok
+kw4	text	kw4.g2	flat	0	ok
+kw4	text	kw4.g4	today	0	ok
+kw4	text	kw4.g4	code	0	ok
+kw4	text	kw4.g4	rows	0	ok
+kw4	text	kw4.g4	flat	0	ok
+quad3	small	today	15600	9035	0	0	0
+quad3	small	code	15600	9035	0	0	499
+quad3	small	rows	15600	9035	0	0	499
+quad3	small	flat	15600	9035	0	0	499
+quad3	text	prose	today	0	ok
+quad3	text	prose	code	0	ok
+quad3	text	prose	rows	0	ok
+quad3	text	prose	flat	0	ok
+quad3	text	log	today	48	ok
+quad3	text	log	code	48	ok
+quad3	text	log	rows	48	ok
+quad3	text	log	flat	48	ok
+quad3	text	csrc	today	0	ok
+quad3	text	csrc	code	0	ok
+quad3	text	csrc	rows	0	ok
+quad3	text	csrc	flat	0	ok
+quad3	text	quad3.pred	today	2621	ok
+quad3	text	quad3.pred	code	2621	ok
+quad3	text	quad3.pred	rows	2621	ok
+quad3	text	quad3.pred	flat	2621	ok
+quad3	text	quad3.scram	today	4026	ok
+quad3	text	quad3.scram	code	4026	ok
+quad3	text	quad3.scram	rows	4026	ok
+quad3	text	quad3.scram	flat	4026	ok
+quad3	text	quad3.rare	today	1	ok
+quad3	text	quad3.rare	code	1	ok
+quad3	text	quad3.rare	rows	1	ok
+quad3	text	quad3.rare	flat	1	ok
+quad3	text	quad3.g1	today	0	ok
+quad3	text	quad3.g1	code	0	ok
+quad3	text	quad3.g1	rows	0	ok
+quad3	text	quad3.g1	flat	0	ok
+quad3	text	quad3.g2	today	0	ok
+quad3	text	quad3.g2	code	0	ok
+quad3	text	quad3.g2	rows	0	ok
+quad3	text	quad3.g2	flat	0	ok
+quad3	text	quad3.g4	today	0	ok
+quad3	text	quad3.g4	code	0	ok
+quad3	text	quad3.g4	rows	0	ok
+quad3	text	quad3.g4	flat	0	ok
+kw2	small	today	23528	10041	0	0	0
+kw2	small	code	23528	10041	0	0	158
+kw2	small	rows	23528	10041	0	0	158
+kw2	small	flat	23528	10041	0	0	158
+kw2	text	prose	today	0	ok
+kw2	text	prose	code	0	ok
+kw2	text	prose	rows	0	ok
+kw2	text	prose	flat	0	ok
+kw2	text	log	today	0	ok
+kw2	text	log	code	0	ok
+kw2	text	log	rows	0	ok
+kw2	text	log	flat	0	ok
+kw2	text	csrc	today	0	ok
+kw2	text	csrc	code	0	ok
+kw2	text	csrc	rows	0	ok
+kw2	text	csrc	flat	0	ok
+kw2	text	kw2.pred	today	1956	ok
+kw2	text	kw2.pred	code	1956	ok
+kw2	text	kw2.pred	rows	1956	ok
+kw2	text	kw2.pred	flat	1956	ok
+kw2	text	kw2.scram	today	1836	ok
+kw2	text	kw2.scram	code	1836	ok
+kw2	text	kw2.scram	rows	1836	ok
+kw2	text	kw2.scram	flat	1836	ok
+kw2	text	kw2.rare	today	1	ok
+kw2	text	kw2.rare	code	1	ok
+kw2	text	kw2.rare	rows	1	ok
+kw2	text	kw2.rare	flat	1	ok
+kw2	text	kw2.g1	today	0	ok
+kw2	text	kw2.g1	code	0	ok
+kw2	text	kw2.g1	rows	0	ok
+kw2	text	kw2.g1	flat	0	ok
+kw2	text	kw2.g2	today	0	ok
+kw2	text	kw2.g2	code	0	ok
+kw2	text	kw2.g2	rows	0	ok
+kw2	text	kw2.g2	flat	0	ok
+kw2	text	kw2.g4	today	0	ok
+kw2	text	kw2.g4	code	0	ok
+kw2	text	kw2.g4	rows	0	ok
+kw2	text	kw2.g4	flat	0	ok
+kw5	small	today	22759	10094	0	0	0
+kw5	small	code	22759	10094	0	0	167
+kw5	small	rows	22759	10094	0	0	167
+kw5	small	flat	22759	10094	0	0	167
+kw5	text	prose	today	0	ok
+kw5	text	prose	code	0	ok
+kw5	text	prose	rows	0	ok
+kw5	text	prose	flat	0	ok
+kw5	text	log	today	0	ok
+kw5	text	log	code	0	ok
+kw5	text	log	rows	0	ok
+kw5	text	log	flat	0	ok
+kw5	text	csrc	today	0	ok
+kw5	text	csrc	code	0	ok
+kw5	text	csrc	rows	0	ok
+kw5	text	csrc	flat	0	ok
+kw5	text	kw5.pred	today	2016	ok
+kw5	text	kw5.pred	code	2016	ok
+kw5	text	kw5.pred	rows	2016	ok
+kw5	text	kw5.pred	flat	2016	ok
+kw5	text	kw5.scram	today	2057	ok
+kw5	text	kw5.scram	code	2057	ok
+kw5	text	kw5.scram	rows	2057	ok
+kw5	text	kw5.scram	flat	2057	ok
+kw5	text	kw5.rare	today	1	ok
+kw5	text	kw5.rare	code	1	ok
+kw5	text	kw5.rare	rows	1	ok
+kw5	text	kw5.rare	flat	1	ok
+kw5	text	kw5.g1	today	0	ok
+kw5	text	kw5.g1	code	0	ok
+kw5	text	kw5.g1	rows	0	ok
+kw5	text	kw5.g1	flat	0	ok
+kw5	text	kw5.g2	today	0	ok
+kw5	text	kw5.g2	code	0	ok
+kw5	text	kw5.g2	rows	0	ok
+kw5	text	kw5.g2	flat	0	ok
+kw5	text	kw5.g4	today	0	ok
+kw5	text	kw5.g4	code	0	ok
+kw5	text	kw5.g4	rows	0	ok
+kw5	text	kw5.g4	flat	0	ok
+union	small	today	24230	9828	0	0	0
+union	small	code	24230	9828	0	0	156
+union	small	rows	24230	9828	0	0	156
+union	small	flat	24230	9828	0	0	156
+union	text	prose	today	0	ok
+union	text	prose	code	0	ok
+union	text	prose	rows	0	ok
+union	text	prose	flat	0	ok
+union	text	log	today	0	ok
+union	text	log	code	0	ok
+union	text	log	rows	0	ok
+union	text	log	flat	0	ok
+union	text	csrc	today	0	ok
+union	text	csrc	code	0	ok
+union	text	csrc	rows	0	ok
+union	text	csrc	flat	0	ok
+union	text	union.pred	today	1724	ok
+union	text	union.pred	code	1724	ok
+union	text	union.pred	rows	1724	ok
+union	text	union.pred	flat	1724	ok
+union	text	union.scram	today	1625	ok
+union	text	union.scram	code	1625	ok
+union	text	union.scram	rows	1625	ok
+union	text	union.scram	flat	1625	ok
+union	text	union.rare	today	1	ok
+union	text	union.rare	code	1	ok
+union	text	union.rare	rows	1	ok
+union	text	union.rare	flat	1	ok
+union	text	union.g1	today	0	ok
+union	text	union.g1	code	0	ok
+union	text	union.g1	rows	0	ok
+union	text	union.g1	flat	0	ok
+union	text	union.g2	today	0	ok
+union	text	union.g2	code	0	ok
+union	text	union.g2	rows	0	ok
+union	text	union.g2	flat	0	ok
+union	text	union.g4	today	0	ok
+union	text	union.g4	code	0	ok
+union	text	union.g4	rows	0	ok
+union	text	union.g4	flat	0	ok
+runs5	small	today	23765	9831	0	0	0
+runs5	small	code	23765	9831	0	0	164
+runs5	small	rows	23765	9831	0	0	164
+runs5	small	flat	23765	9831	0	0	164
+runs5	text	prose	today	0	ok
+runs5	text	prose	code	0	ok
+runs5	text	prose	rows	0	ok
+runs5	text	prose	flat	0	ok
+runs5	text	log	today	0	ok
+runs5	text	log	code	0	ok
+runs5	text	log	rows	0	ok
+runs5	text	log	flat	0	ok
+runs5	text	csrc	today	0	ok
+runs5	text	csrc	code	0	ok
+runs5	text	csrc	rows	0	ok
+runs5	text	csrc	flat	0	ok
+runs5	text	runs5.pred	today	1927	ok
+runs5	text	runs5.pred	code	1927	ok
+runs5	text	runs5.pred	rows	1927	ok
+runs5	text	runs5.pred	flat	1927	ok
+runs5	text	runs5.scram	today	1755	ok
+runs5	text	runs5.scram	code	1755	ok
+runs5	text	runs5.scram	rows	1755	ok
+runs5	text	runs5.scram	flat	1755	ok
+runs5	text	runs5.rare	today	1	ok
+runs5	text	runs5.rare	code	1	ok
+runs5	text	runs5.rare	rows	1	ok
+runs5	text	runs5.rare	flat	1	ok
+runs5	text	runs5.g1	today	0	ok
+runs5	text	runs5.g1	code	0	ok
+runs5	text	runs5.g1	rows	0	ok
+runs5	text	runs5.g1	flat	0	ok
+runs5	text	runs5.g2	today	0	ok
+runs5	text	runs5.g2	code	0	ok
+runs5	text	runs5.g2	rows	0	ok
+runs5	text	runs5.g2	flat	0	ok
+runs5	text	runs5.g4	today	0	ok
+runs5	text	runs5.g4	code	0	ok
+runs5	text	runs5.g4	rows	0	ok
+runs5	text	runs5.g4	flat	0	ok
+quad	small	today	15588	8663	0	0	0
+quad	small	code	15588	8663	0	0	113
+quad	small	rows	15588	8663	0	0	113
+quad	small	flat	15588	8663	0	0	113
+quad	text	prose	today	0	ok
+quad	text	prose	code	0	ok
+quad	text	prose	rows	0	ok
+quad	text	prose	flat	0	ok
+quad	text	log	today	48	ok
+quad	text	log	code	48	ok
+quad	text	log	rows	48	ok
+quad	text	log	flat	48	ok
+quad	text	csrc	today	0	ok
+quad	text	csrc	code	0	ok
+quad	text	csrc	rows	0	ok
+quad	text	csrc	flat	0	ok
+quad	text	quad.pred	today	2148	ok
+quad	text	quad.pred	code	2148	ok
+quad	text	quad.pred	rows	2148	ok
+quad	text	quad.pred	flat	2148	ok
+quad	text	quad.scram	today	3533	ok
+quad	text	quad.scram	code	3533	ok
+quad	text	quad.scram	rows	3533	ok
+quad	text	quad.scram	flat	3533	ok
+quad	text	quad.rare	today	1	ok
+quad	text	quad.rare	code	1	ok
+quad	text	quad.rare	rows	1	ok
+quad	text	quad.rare	flat	1	ok
+quad	text	quad.g1	today	0	ok
+quad	text	quad.g1	code	0	ok
+quad	text	quad.g1	rows	0	ok
+quad	text	quad.g1	flat	0	ok
+quad	text	quad.g2	today	0	ok
+quad	text	quad.g2	code	0	ok
+quad	text	quad.g2	rows	0	ok
+quad	text	quad.g2	flat	0	ok
+quad	text	quad.g4	today	0	ok
+quad	text	quad.g4	code	0	ok
+quad	text	quad.g4	rows	0	ok
+quad	text	quad.g4	flat	0	ok
+uuid	small	today	25270	480	0	0	0
+uuid	small	code	25270	480	0	0	9
+uuid	small	rows	25270	480	0	0	9
+uuid	small	flat	25270	480	0	0	9
+uuid	text	prose	today	0	ok
+uuid	text	prose	code	0	ok
+uuid	text	prose	rows	0	ok
+uuid	text	prose	flat	0	ok
+uuid	text	log	today	24	ok
+uuid	text	log	code	24	ok
+uuid	text	log	rows	24	ok
+uuid	text	log	flat	24	ok
+uuid	text	csrc	today	0	ok
+uuid	text	csrc	code	0	ok
+uuid	text	csrc	rows	0	ok
+uuid	text	csrc	flat	0	ok
+uuid	text	uuid.pred	today	1409	ok
+uuid	text	uuid.pred	code	1409	ok
+uuid	text	uuid.pred	rows	1409	ok
+uuid	text	uuid.pred	flat	1409	ok
+uuid	text	uuid.scram	today	1315	ok
+uuid	text	uuid.scram	code	1315	ok
+uuid	text	uuid.scram	rows	1315	ok
+uuid	text	uuid.scram	flat	1315	ok
+uuid	text	uuid.rare	today	1	ok
+uuid	text	uuid.rare	code	1	ok
+uuid	text	uuid.rare	rows	1	ok
+uuid	text	uuid.rare	flat	1	ok
+uuid	text	uuid.g1	today	0	ok
+uuid	text	uuid.g1	code	0	ok
+uuid	text	uuid.g1	rows	0	ok
+uuid	text	uuid.g1	flat	0	ok
+uuid	text	uuid.g2	today	0	ok
+uuid	text	uuid.g2	code	0	ok
+uuid	text	uuid.g2	rows	0	ok
+uuid	text	uuid.g2	flat	0	ok
+uuid	text	uuid.g4	today	0	ok
+uuid	text	uuid.g4	code	0	ok
+uuid	text	uuid.g4	rows	0	ok
+uuid	text	uuid.g4	flat	0	ok
+foobar	small	today	24104	10055	0	0	0
+foobar	small	code	24104	10055	0	0	159
+foobar	small	rows	24104	10055	0	0	159
+foobar	small	flat	24104	10055	0	0	159
+foobar	text	prose	today	0	ok
+foobar	text	prose	code	0	ok
+foobar	text	prose	rows	0	ok
+foobar	text	prose	flat	0	ok
+foobar	text	log	today	0	ok
+foobar	text	log	code	0	ok
+foobar	text	log	rows	0	ok
+foobar	text	log	flat	0	ok
+foobar	text	csrc	today	0	ok
+foobar	text	csrc	code	0	ok
+foobar	text	csrc	rows	0	ok
+foobar	text	csrc	flat	0	ok
+foobar	text	foobar.pred	today	1747	ok
+foobar	text	foobar.pred	code	1747	ok
+foobar	text	foobar.pred	rows	1747	ok
+foobar	text	foobar.pred	flat	1747	ok
+foobar	text	foobar.scram	today	1645	ok
+foobar	text	foobar.scram	code	1645	ok
+foobar	text	foobar.scram	rows	1645	ok
+foobar	text	foobar.scram	flat	1645	ok
+foobar	text	foobar.rare	today	1	ok
+foobar	text	foobar.rare	code	1	ok
+foobar	text	foobar.rare	rows	1	ok
+foobar	text	foobar.rare	flat	1	ok
+foobar	text	foobar.g1	today	0	ok
+foobar	text	foobar.g1	code	0	ok
+foobar	text	foobar.g1	rows	0	ok
+foobar	text	foobar.g1	flat	0	ok
+foobar	text	foobar.g2	today	0	ok
+foobar	text	foobar.g2	code	0	ok
+foobar	text	foobar.g2	rows	0	ok
+foobar	text	foobar.g2	flat	0	ok
+foobar	text	foobar.g4	today	0	ok
+foobar	text	foobar.g4	code	0	ok
+foobar	text	foobar.g4	rows	0	ok
+foobar	text	foobar.g4	flat	0	ok
+isots	small	today	24583	9835	0	0	0
+isots	small	code	24583	9835	0	0	156
+isots	small	rows	24583	9835	0	0	156
+isots	small	flat	24583	9835	0	0	156
+isots	text	prose	today	0	ok
+isots	text	prose	code	0	ok
+isots	text	prose	rows	0	ok
+isots	text	prose	flat	0	ok
+isots	text	log	today	24	ok
+isots	text	log	code	24	ok
+isots	text	log	rows	24	ok
+isots	text	log	flat	24	ok
+isots	text	csrc	today	0	ok
+isots	text	csrc	code	0	ok
+isots	text	csrc	rows	0	ok
+isots	text	csrc	flat	0	ok
+isots	text	isots.pred	today	1638	ok
+isots	text	isots.pred	code	1638	ok
+isots	text	isots.pred	rows	1638	ok
+isots	text	isots.pred	flat	1638	ok
+isots	text	isots.scram	today	1551	ok
+isots	text	isots.scram	code	1551	ok
+isots	text	isots.scram	rows	1551	ok
+isots	text	isots.scram	flat	1551	ok
+isots	text	isots.rare	today	1	ok
+isots	text	isots.rare	code	1	ok
+isots	text	isots.rare	rows	1	ok
+isots	text	isots.rare	flat	1	ok
+isots	text	isots.g1	today	0	ok
+isots	text	isots.g1	code	0	ok
+isots	text	isots.g1	rows	0	ok
+isots	text	isots.g1	flat	0	ok
+isots	text	isots.g2	today	0	ok
+isots	text	isots.g2	code	0	ok
+isots	text	isots.g2	rows	0	ok
+isots	text	isots.g2	flat	0	ok
+isots	text	isots.g4	today	0	ok
+isots	text	isots.g4	code	0	ok
+isots	text	isots.g4	rows	0	ok
+isots	text	isots.g4	flat	0	ok
+kw8	small	today	22840	9992	0	0	0
+kw8	small	code	22840	9992	0	0	30
+kw8	small	rows	22840	9992	0	0	30
+kw8	small	flat	22840	9992	0	0	30
+kw8	text	prose	today	0	ok
+kw8	text	prose	code	0	ok
+kw8	text	prose	rows	0	ok
+kw8	text	prose	flat	0	ok
+kw8	text	log	today	0	ok
+kw8	text	log	code	0	ok
+kw8	text	log	rows	0	ok
+kw8	text	log	flat	0	ok
+kw8	text	csrc	today	0	ok
+kw8	text	csrc	code	0	ok
+kw8	text	csrc	rows	0	ok
+kw8	text	csrc	flat	0	ok
+kw8	text	kw8.pred	today	2016	ok
+kw8	text	kw8.pred	code	2016	ok
+kw8	text	kw8.pred	rows	2016	ok
+kw8	text	kw8.pred	flat	2016	ok
+kw8	text	kw8.scram	today	1933	ok
+kw8	text	kw8.scram	code	1933	ok
+kw8	text	kw8.scram	rows	1933	ok
+kw8	text	kw8.scram	flat	1933	ok
+kw8	text	kw8.rare	today	1	ok
+kw8	text	kw8.rare	code	1	ok
+kw8	text	kw8.rare	rows	1	ok
+kw8	text	kw8.rare	flat	1	ok
+kw8	text	kw8.g1	today	0	ok
+kw8	text	kw8.g1	code	0	ok
+kw8	text	kw8.g1	rows	0	ok
+kw8	text	kw8.g1	flat	0	ok
+kw8	text	kw8.g2	today	0	ok
+kw8	text	kw8.g2	code	0	ok
+kw8	text	kw8.g2	rows	0	ok
+kw8	text	kw8.g2	flat	0	ok
+kw8	text	kw8.g4	today	0	ok
+kw8	text	kw8.g4	code	0	ok
+kw8	text	kw8.g4	rows	0	ok
+kw8	text	kw8.g4	flat	0	ok
+ipv6	small	today	8872	5024	0	0	0
+ipv6	small	code	8872	5024	0	0	549
+ipv6	small	rows	8872	5024	0	0	549
+ipv6	small	flat	8872	5024	0	0	549
+ipv6	text	prose	today	0	ok
+ipv6	text	prose	code	0	ok
+ipv6	text	prose	rows	0	ok
+ipv6	text	prose	flat	0	ok
+ipv6	text	log	today	24	ok
+ipv6	text	log	code	24	ok
+ipv6	text	log	rows	24	ok
+ipv6	text	log	flat	24	ok
+ipv6	text	csrc	today	0	ok
+ipv6	text	csrc	code	0	ok
+ipv6	text	csrc	rows	0	ok
+ipv6	text	csrc	flat	0	ok
+ipv6	text	ipv6.pred	today	8192	ok
+ipv6	text	ipv6.pred	code	8192	ok
+ipv6	text	ipv6.pred	rows	8192	ok
+ipv6	text	ipv6.pred	flat	8192	ok
+ipv6	text	ipv6.scram	today	11934	ok
+ipv6	text	ipv6.scram	code	11934	ok
+ipv6	text	ipv6.scram	rows	11934	ok
+ipv6	text	ipv6.scram	flat	11934	ok
+ipv6	text	ipv6.rare	today	1	ok
+ipv6	text	ipv6.rare	code	1	ok
+ipv6	text	ipv6.rare	rows	1	ok
+ipv6	text	ipv6.rare	flat	1	ok
+ipv6	text	ipv6.g1	today	0	ok
+ipv6	text	ipv6.g1	code	0	ok
+ipv6	text	ipv6.g1	rows	0	ok
+ipv6	text	ipv6.g1	flat	0	ok
+ipv6	text	ipv6.g2	today	0	ok
+ipv6	text	ipv6.g2	code	0	ok
+ipv6	text	ipv6.g2	rows	0	ok
+ipv6	text	ipv6.g2	flat	0	ok
+ipv6	text	ipv6.g4	today	0	ok
+ipv6	text	ipv6.g4	code	0	ok
+ipv6	text	ipv6.g4	rows	0	ok
+ipv6	text	ipv6.g4	flat	0	ok
+hexgz	small	today	24965	96	0	0	0
+hexgz	small	code	24965	96	0	0	2
+hexgz	small	rows	24965	96	0	0	2
+hexgz	small	flat	24965	96	0	0	2
+hexgz	text	prose	today	0	ok
+hexgz	text	prose	code	0	ok
+hexgz	text	prose	rows	0	ok
+hexgz	text	prose	flat	0	ok
+hexgz	text	log	today	0	ok
+hexgz	text	log	code	0	ok
+hexgz	text	log	rows	0	ok
+hexgz	text	log	flat	0	ok
+hexgz	text	csrc	today	0	ok
+hexgz	text	csrc	code	0	ok
+hexgz	text	csrc	rows	0	ok
+hexgz	text	csrc	flat	0	ok
+hexgz	text	hexgz.pred	today	1323	ok
+hexgz	text	hexgz.pred	code	1323	ok
+hexgz	text	hexgz.pred	rows	1323	ok
+hexgz	text	hexgz.pred	flat	1323	ok
+hexgz	text	hexgz.scram	today	1260	ok
+hexgz	text	hexgz.scram	code	1260	ok
+hexgz	text	hexgz.scram	rows	1260	ok
+hexgz	text	hexgz.scram	flat	1260	ok
+hexgz	text	hexgz.rare	today	1	ok
+hexgz	text	hexgz.rare	code	1	ok
+hexgz	text	hexgz.rare	rows	1	ok
+hexgz	text	hexgz.rare	flat	1	ok
+hexgz	text	hexgz.g1	today	0	ok
+hexgz	text	hexgz.g1	code	0	ok
+hexgz	text	hexgz.g1	rows	0	ok
+hexgz	text	hexgz.g1	flat	0	ok
+hexgz	text	hexgz.g2	today	0	ok
+hexgz	text	hexgz.g2	code	0	ok
+hexgz	text	hexgz.g2	rows	0	ok
+hexgz	text	hexgz.g2	flat	0	ok
+hexgz	text	hexgz.g4	today	0	ok
+hexgz	text	hexgz.g4	code	0	ok
+hexgz	text	hexgz.g4	rows	0	ok
+hexgz	text	hexgz.g4	flat	0	ok
+alt8	small	today	24393	9992	0	0	0
+alt8	small	code	24393	9992	0	0	159
+alt8	small	rows	24393	9992	0	0	159
+alt8	small	flat	24393	9992	0	0	159
+alt8	text	prose	today	0	ok
+alt8	text	prose	code	0	ok
+alt8	text	prose	rows	0	ok
+alt8	text	prose	flat	0	ok
+alt8	text	log	today	0	ok
+alt8	text	log	code	0	ok
+alt8	text	log	rows	0	ok
+alt8	text	log	flat	0	ok
+alt8	text	csrc	today	0	ok
+alt8	text	csrc	code	0	ok
+alt8	text	csrc	rows	0	ok
+alt8	text	csrc	flat	0	ok
+alt8	text	alt8.pred	today	1702	ok
+alt8	text	alt8.pred	code	1702	ok
+alt8	text	alt8.pred	rows	1702	ok
+alt8	text	alt8.pred	flat	1702	ok
+alt8	text	alt8.scram	today	1591	ok
+alt8	text	alt8.scram	code	1591	ok
+alt8	text	alt8.scram	rows	1591	ok
+alt8	text	alt8.scram	flat	1591	ok
+alt8	text	alt8.rare	today	1	ok
+alt8	text	alt8.rare	code	1	ok
+alt8	text	alt8.rare	rows	1	ok
+alt8	text	alt8.rare	flat	1	ok
+alt8	text	alt8.g1	today	0	ok
+alt8	text	alt8.g1	code	0	ok
+alt8	text	alt8.g1	rows	0	ok
+alt8	text	alt8.g1	flat	0	ok
+alt8	text	alt8.g2	today	0	ok
+alt8	text	alt8.g2	code	0	ok
+alt8	text	alt8.g2	rows	0	ok
+alt8	text	alt8.g2	flat	0	ok
+alt8	text	alt8.g4	today	0	ok
+alt8	text	alt8.g4	code	0	ok
+alt8	text	alt8.g4	rows	0	ok
+alt8	text	alt8.g4	flat	0	ok
+sleep	small	today	23511	9990	0	0	0
+sleep	small	code	23511	9990	0	0	158
+sleep	small	rows	23511	9990	0	0	158
+sleep	small	flat	23511	9990	0	0	158
+sleep	text	prose	today	0	ok
+sleep	text	prose	code	0	ok
+sleep	text	prose	rows	0	ok
+sleep	text	prose	flat	0	ok
+sleep	text	log	today	0	ok
+sleep	text	log	code	0	ok
+sleep	text	log	rows	0	ok
+sleep	text	log	flat	0	ok
+sleep	text	csrc	today	0	ok
+sleep	text	csrc	code	0	ok
+sleep	text	csrc	rows	0	ok
+sleep	text	csrc	flat	0	ok
+sleep	text	sleep.pred	today	1927	ok
+sleep	text	sleep.pred	code	1927	ok
+sleep	text	sleep.pred	rows	1927	ok
+sleep	text	sleep.pred	flat	1927	ok
+sleep	text	sleep.scram	today	1803	ok
+sleep	text	sleep.scram	code	1803	ok
+sleep	text	sleep.scram	rows	1803	ok
+sleep	text	sleep.scram	flat	1803	ok
+sleep	text	sleep.rare	today	2	ok
+sleep	text	sleep.rare	code	2	ok
+sleep	text	sleep.rare	rows	2	ok
+sleep	text	sleep.rare	flat	2	ok
+sleep	text	sleep.g1	today	0	ok
+sleep	text	sleep.g1	code	0	ok
+sleep	text	sleep.g1	rows	0	ok
+sleep	text	sleep.g1	flat	0	ok
+sleep	text	sleep.g2	today	0	ok
+sleep	text	sleep.g2	code	0	ok
+sleep	text	sleep.g2	rows	0	ok
+sleep	text	sleep.g2	flat	0	ok
+sleep	text	sleep.g4	today	0	ok
+sleep	text	sleep.g4	code	0	ok
+sleep	text	sleep.g4	rows	0	ok
+sleep	text	sleep.g4	flat	0	ok
