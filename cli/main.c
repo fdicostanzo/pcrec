@@ -351,7 +351,8 @@ static void usage(FILE *f)
           "                 one #section per table with its own column header\n"
           "                 (docs/spec/ir_listing.md); a DEBUG listing, VM-only\n"
           "  --emit-facts[=ENC,...]\n"
-          "                 print the PATTERN-FACTS record for the pattern and\n"
+          "                 print the PATTERN-FACTS record for the pattern (or\n"
+          "                 one target of a .rxt FILE: --target NAME) and\n"
           "                 exit: every fact (necessary byte/run/set, start\n"
           "                 anchor, end window), its status, whether a pass\n"
           "                 asked for it, and WHY, plus the artifact's own\n"
@@ -1031,12 +1032,13 @@ static int cli_modes_count(unsigned modes)
 /* [PATFACTS] `--emit-facts` is a pattern-bearing query that composes with
  * NONE of the others — `--emit-ir` and `--probe-ask` included, unlike that
  * pair's own block-order arrangement — so it refuses the pattern-query set
- * (minus itself) plus both. `CLI_MODES_VS_PATTERN_QUERY` carries its bit so
+ * (minus itself) plus both; not FILES, because it reads a `.rxt` file operand
+ * (`--emit-facts FILE --target NAME`). `CLI_MODES_VS_PATTERN_QUERY` carries its bit so
  * the `--probe-ask`/`--emit-ir` blocks, which run first, refuse it too
  * rather than silently answering and ignoring it. */
 #define CLI_MODES_VS_EMIT_FACTS                                           \
     ((CLI_MODES_VS_PATTERN_QUERY & ~CMB(EMIT_FACTS)) | CMB(EMIT_IR) |     \
-     CMB(PROBE_ASK) | CMB(LIST_SOURCE) | CMB(FILES))
+     CMB(PROBE_ASK) | CMB(LIST_SOURCE))
 
 /* `--list-source` READS a `.rxt` file: it refuses every query above plus the
  * other two pattern-bearing ones and compiling from a FILE OPERAND.
@@ -1047,7 +1049,8 @@ static int cli_modes_count(unsigned modes)
 
 /* [REL-1.10] A FILE OPERAND COMPILES a `.rxt` file (D118 — the retired
  * `--source FILE`'s own mechanism, now the positional operand) and refuses
- * every query surface there is. `--flavour` refuses against it too (checked
+ * every query surface there is but one (`--emit-facts`, which compiles one
+ * target; its own block). `--flavour` refuses against it too (checked
  * at that site directly, since [REVW.5.1] it is not a table mode any
  * `CMB()` can name), and this is the one site where that refusal is worded
  * like a MODE conflict ("does not compose with a query surface") rather
@@ -2384,11 +2387,16 @@ static void clash_body(void *ud)
  * target is a SEPARATE `pcrec_compile()` call writing its own translation
  * unit, so there is no code path that could produce a multi-artifact TU
  * even if someone wanted one. */
-static int compile_sources(const CliState *cli)
+static int compile_sources(const CliState *cli, const int *fencs, int nfencs)
 {
     /* [INLINE-C] stage 3 `--list-callouts` runs this same resolution and
      * these same per-target inputs, and lists instead of writing. */
     const bool listing = cli->list_callouts != NULL;
+    /* [ENG-TDFA] U4b (fixcap_design.md section 12) `--emit-facts FILE`
+     * runs it too, for exactly one target, under `fencs` (none: the
+     * target's own encoding), and prints the record instead of writing. */
+    const bool facts = cli->emit_facts != NULL;
+    char *ftext = NULL;
     StrBuf lrows = { 0 };
     RxtSource **srcs = calloc(cli->nfiles, sizeof *srcs);
     if (!srcs) { perror("calloc"); return 1; }
@@ -2482,6 +2490,21 @@ static int compile_sources(const CliState *cli)
      * what a set of pure-library files means — but it is surprising enough
      * at a build step that it says so, on stderr, at exit 0, where a
      * script that meant it is unaffected. */
+    if (rc == 0 && facts && nall != 1) {
+        if (!nall)
+            fprintf(stderr, "pcrec: --emit-facts lists one target, and %zu "
+                    "input file%s declare%s none\n", cli->nfiles,
+                    cli->nfiles == 1 ? "" : "s", cli->nfiles == 1 ? "s" : "");
+        else {
+            fprintf(stderr, "pcrec: %zu targets across %zu input file%s (",
+                    nall, cli->nfiles, cli->nfiles == 1 ? "" : "s");
+            for (size_t i = 0; i < nall; i++)
+                fprintf(stderr, "%s%s", i ? ", " : "", all[i].t->prefix);
+            fputs("); --emit-facts lists one target, so name it with "
+                  "`--target <prefix>`\n", stderr);
+        }
+        rc = 1;
+    }
     if (rc == 0 && nall == 0)
         fprintf(stderr, "pcrec: %zu input file%s declared no target, so "
                 "this build builds nothing (each is a library of "
@@ -2498,16 +2521,17 @@ static int compile_sources(const CliState *cli)
      * A directory is an existing directory. Anything else is a file name,
      * which is what makes `-o out.c` on a fresh checkout behave the same
      * whether or not `out.c` exists yet. */
-    int to_stdout = rc == 0 && !listing && !strcmp(cli->outpath, "-");
+    const bool writes = !listing && !facts;
+    int to_stdout = rc == 0 && writes && !strcmp(cli->outpath, "-");
     int to_dir    = 0;
-    if (rc == 0 && !listing && !to_stdout) {
+    if (rc == 0 && writes && !to_stdout) {
         struct stat sb;
         const int there = path_stat(cli->outpath, &sb);
         if (there < 0) rc = 1;
         to_dir = there > 0 && S_ISDIR(sb.st_mode);
     }
 
-    if (rc == 0 && nall > 1 && !to_dir && !listing) {
+    if (rc == 0 && nall > 1 && !to_dir && writes) {
         fprintf(stderr, "pcrec: %zu targets across %zu input file%s (",
                 nall, cli->nfiles, cli->nfiles == 1 ? "" : "s");
         for (size_t i = 0; i < nall; i++)
@@ -2537,7 +2561,7 @@ static int compile_sources(const CliState *cli)
         if (apply_target(cli, ot->t, ot->owner, &topt) != 0) { rc = 1; break; }
 
         char *cpath = NULL, *hpath = NULL;
-        if (!to_stdout && !listing) {
+        if (!to_stdout && writes) {
             size_t n;
             if (to_dir) {
                 n = strlen(cli->outpath) + 1 + strlen(ot->t->prefix) + 3;
@@ -2619,8 +2643,20 @@ static int compile_sources(const CliState *cli)
                                   , .harness = &cli->harness
 #endif
                                   };
+        const PcrecEmitIn *cin = (ndecl || nh || topt.allow_code
+#ifdef PCREC_HARNESS
+                                  || harness_any(&cli->harness)
+#endif
+                                  ) ? &tin : NULL;
         int crc;
-        if (listing) {
+        if (facts) {
+            ftext = pcrec_emit_facts(ot->t->pattern, &topt, ot->t->defs, cin,
+                                     fencs, nfencs, &cerr);
+            crc = ftext ? 0 : 1;
+            free(cbuf);
+            free(hdrs);
+            if (crc == 0) continue;
+        } else if (listing) {
             char *rows = pcrec_list_callouts(ot->t->pattern, &topt,
                                              ot->t->defs, &tin, ot->t->prefix,
                                              &cerr);
@@ -2631,14 +2667,9 @@ static int compile_sources(const CliState *cli)
             free(hdrs);
             if (crc == 0) continue;
         } else
-            crc = pcrec_compile_defs(ot->t->pattern, &topt, ot->t->defs,
-                                     (ndecl || nh || topt.allow_code
-#ifdef PCREC_HARNESS
-                                      || harness_any(&cli->harness)
-#endif
-                                      ) ? &tin : NULL,
+            crc = pcrec_compile_defs(ot->t->pattern, &topt, ot->t->defs, cin,
                                      &out, &cerr);
-        if (!listing) {
+        if (writes) {
             free(cbuf);
             free(hdrs);
         }
@@ -2666,6 +2697,8 @@ static int compile_sources(const CliState *cli)
         if (lrows.p) fputs(lrows.p, stdout);
     }
     pcrec_sb_free(&lrows);
+    if (rc == 0 && ftext) fputs(ftext, stdout);
+    free(ftext);
     for (size_t i = 0; rc == 0 && i < ncompiled; i++) {
         if (to_stdout) {
             fputs(outs[i].c_src, stdout);
@@ -2688,6 +2721,27 @@ static int compile_sources(const CliState *cli)
         if (srcs[fi]) pcrec_rxt_source_free(srcs[fi]);
     free(srcs);
     return rc;
+}
+
+/* 1, diagnosed, when a `--pattern`-only declaration was given beside a file
+ * operand (the compile and `--emit-facts` share the rule). */
+static int cli_file_owns_decls(const CliState *st)
+{
+    if (st->ncallouts) {
+        /* [INLINE-C] 1b a declaration belongs to ONE pattern: a file's
+         * blocks declare their own (`callout N ATTRS`). */
+        cli_err("--callout applies to --pattern; a .rxt block declares "
+                "its own numbered callouts with 'callout N ATTRS'");
+        return 1;
+    }
+    if (st->ncode_headers) {
+        /* [INLINE-C] stage 2 the same rule for the code's headers: a
+         * file names its own (`code-header LANG HEADER`). */
+        cli_err("--code-header applies to --pattern; a .rxt file names "
+                "its own headers with 'code-header LANG HEADER'");
+        return 1;
+    }
+    return 0;
 }
 
 static int cli_dispatch(CliState st);
@@ -3203,7 +3257,7 @@ static int cli_dispatch(CliState st)
         lc.files = &st.list_callouts;
         lc.nfiles = 1;
         lc.allow_code = opt.allow_code;
-        return compile_sources(&lc);
+        return compile_sources(&lc, NULL, 0);
     }
 
     /* [DD-13b.W1.2][REL-1.10] A FILE OPERAND VERSUS EVERY QUERY, CHECKED
@@ -3214,7 +3268,11 @@ static int cli_dispatch(CliState st)
      * file. The test is one place, above all of them, and it names both
      * surfaces — and, per D118 addendum item (i), this is also where "a
      * positional operand in a query mode is an error" is enforced. */
-    if (st.nfiles && ((modes & CLI_MODES_VS_FILES) || flavour)) {
+    /* [ENG-TDFA] U4b: `--emit-facts` is the one query that reads a file
+     * operand (it compiles one of its targets); its own block below
+     * refuses the rest. */
+    if (st.nfiles &&
+        ((modes & CLI_MODES_VS_FILES & ~CMB(EMIT_FACTS)) || flavour)) {
         cli_err("a file operand COMPILES a .rxt file; it does not "
                         "compose with a query surface (--list-source READS "
                         "one)");
@@ -3384,7 +3442,7 @@ static int cli_dispatch(CliState st)
                             "listing, not C)");
             return 1;
         }
-        if (!pattern) {
+        if (!pattern && !st.nfiles) {
             cli_err("--emit-facts needs a pattern");
             return 1;
         }
@@ -3410,10 +3468,16 @@ static int cli_dispatch(CliState st)
             if (!q) break;
             p = q + 1;
         }
+        if (st.nfiles) {
+            if (cli_file_owns_decls(&st)) return 1;
+            CliState lf = st;
+            lf.allow_code = opt.allow_code;
+            return compile_sources(&lf, encs, nenc);
+        }
         {
             pcrec_error err;
-            char *text = pcrec_emit_facts(pattern, &opt, &pin, encs, nenc,
-                                          &err);
+            char *text = pcrec_emit_facts(pattern, &opt, NULL, &pin, encs,
+                                          nenc, &err);
             if (!text) {
                 cli_err("%s (pattern offset %zu)",
                         err.msg, err.pos);
@@ -3680,20 +3744,7 @@ static int cli_dispatch(CliState st)
         /* the query conflict, and the --pattern-combining conflict, were
          * both refused above before any query could return or any file was
          * read; what is left is this mode's own one requirement. */
-        if (st.ncallouts) {
-            /* [INLINE-C] 1b a declaration belongs to ONE pattern: a file's
-             * blocks declare their own (`callout N ATTRS`). */
-            cli_err("--callout applies to --pattern; a .rxt block declares "
-                    "its own numbered callouts with 'callout N ATTRS'");
-            return 1;
-        }
-        if (st.ncode_headers) {
-            /* [INLINE-C] stage 2 the same rule for the code's headers: a
-             * file names its own (`code-header LANG HEADER`). */
-            cli_err("--code-header applies to --pattern; a .rxt file names "
-                    "its own headers with 'code-header LANG HEADER'");
-            return 1;
-        }
+        if (cli_file_owns_decls(&st)) return 1;
         if (!outpath) {
             cli_err("compiling from a file needs -o: a FILE for "
                             "one target total, an existing DIRECTORY for "
@@ -3702,7 +3753,7 @@ static int cli_dispatch(CliState st)
             return 1;
         }
         {
-            int rc = compile_sources(&st);
+            int rc = compile_sources(&st, NULL, 0);
             return rc;
         }
     }

@@ -32,8 +32,8 @@
 <a id="s2"></a>
 ## 2. The query
 
-- <a id="s2-p1"></a>[2¶1] The form is `pcrec --emit-facts[=ENC,...] [compile options] --pattern P`.
-- <a id="s2-p2"></a>[2¶2] It is a QUERY, like `--emit-ir`: it takes a pattern, takes no `-o`, runs the ordinary compile to completion in memory, prints the listing and exits. It composes with no other query mode (`--emit-facts --emit-ir` is refused).
+- <a id="s2-p1"></a>[2¶1] The form is `pcrec --emit-facts[=ENC,...] [compile options] --pattern P`, or `pcrec --emit-facts[=ENC,...] [compile options] FILE.rxt [--target NAME]` for one target of a `.rxt` file (`cli.md` §2.11¶2): the composed pattern, its groups and called definitions, as the file's compile builds it.
+- <a id="s2-p2"></a>[2¶2] It is a QUERY, like `--emit-ir`: it takes a pattern (or a file's target), takes no `-o`, runs the ordinary compile to completion in memory, prints the listing and exits. It composes with no other query mode (`--emit-facts --emit-ir` is refused).
 - <a id="s2-p3"></a>[2¶3] Every compile option (`-e`, every `-f`/`-fno-` axis, `--engine`, `--features`, and the rest) applies unchanged, so the listing describes the compile the caller would have got.
 - <a id="s2-p4"></a>[2¶4] The bare flag lists one compile under the `-e` in effect. `=ENC,...` (for example `--emit-facts=byte,utf8`) runs one complete, ordinary compile per listed encoding and concatenates their rows under each section, every row carrying its `encoding`.
 - <a id="s2-p5"></a>[2¶5] A pattern pcrec refuses is refused with the ordinary compile's diagnostic (exit 1).

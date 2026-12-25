@@ -11576,15 +11576,16 @@ int pcrec_compile_in(const char *pattern, const pcrec_options *opt,
 /* src/dump/facts_dump.c — [PATFACTS] `--emit-facts`: the pattern-facts
  * record as a `docs/spec/table_contract.md` listing
  * (`docs/spec/facts_listing.md`). One ordinary compile per encoding in
- * `encs[0..nenc)` (the caller's own `-e` when `nenc` is 0), rows
+ * `encs[0..nenc)` (the caller's own `-e` when `nenc` is 0), with `defs` (a
+ * `.rxt` target's definition set, else NULL) composed as a compile does, rows
  * concatenated under each section. malloc'd, caller frees; NULL with `err`
  * filled when a compile refuses. `in` (NULL: none) carries what the CLI's
  * compile would pass, today the numbered callouts' declarations, so the
  * listing describes the pattern the compile builds. Internal, like
  * `pcrec_emit_ir`. */
 char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
-                       const PcrecEmitIn *in, const int *encs, int nenc,
-                       pcrec_error *err);
+                       const RxtDefs *defs, const PcrecEmitIn *in,
+                       const int *encs, int nenc, pcrec_error *err);
 
 
 /* ---- dump -- defined under src/dump/ --------------------------------*/

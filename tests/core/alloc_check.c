@@ -1175,7 +1175,7 @@ static long long w5_profile(int mode, Trace *t)
     fail_at = 0; sustained = 0; call_n = 0; trace_on = 1; hooked_at = -1;
     int ok_run;
     if (mode == 2) {
-        char *txt = pcrec_emit_facts(w5_pattern, &o, NULL, NULL, 0, &err);
+        char *txt = pcrec_emit_facts(w5_pattern, &o, NULL, NULL, NULL, 0, &err);
         ok_run = txt != NULL;
         free(txt);
     } else {
@@ -1229,7 +1229,7 @@ static int w5_trial(long long n, char *site_out, size_t site_cap, int *on_want)
         pcrec_options o; pcrec_default_options(&o);
         if (w5_row->engine) o.engine = w5_row->engine;
         pcrec_error err; memset(&err, 0, sizeof err);
-        char *txt = pcrec_emit_facts(w5_pattern, &o, NULL, NULL, 0, &err);
+        char *txt = pcrec_emit_facts(w5_pattern, &o, NULL, NULL, NULL, 0, &err);
         int code, want = 0;
         if (txt) {
             int rows = 0;
@@ -1390,7 +1390,7 @@ static void w5_eol_run(void)
         o.engine = w5_row->engine;
         pcrec_error err; memset(&err, 0, sizeof err);
         arena_fail_at = 0; arena_n = 0; fail_at = 0;
-        char *txt = pcrec_emit_facts(w5_pattern, &o, NULL, NULL, 0, &err);
+        char *txt = pcrec_emit_facts(w5_pattern, &o, NULL, NULL, NULL, 0, &err);
         n_sub = txt ? (int)arena_n : -1;
         free(txt);
     }
@@ -1558,7 +1558,7 @@ static char *w10_included(void) { return pcrec_find_list_view("incd", w10_incdir
 static char *w10_facts(void)
 {
     pcrec_options o; pcrec_default_options(&o);
-    return pcrec_emit_facts("a(b|c)+d", &o, NULL, NULL, 0, &w10_err);
+    return pcrec_emit_facts("a(b|c)+d", &o, NULL, NULL, NULL, 0, &w10_err);
 }
 /* a template whose case region is written through the utf8 helpers */
 static char *w10_region(void)
