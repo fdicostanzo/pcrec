@@ -40,7 +40,7 @@ The last two rows are about three times the branch report's figures, on both sid
 | check | result |
 |---|---|
 | `make CC=gcc`, `make strict` | rc 0 |
-| `emit_sweep.py`, main against each merge, all streams; again with `-e utf8` | rc 0 four times, 0 movers, 0 asymmetric |
+| `emit_sweep.py`, main against each merge, all streams; the five over argv patterns again with `-e utf8` | rc 0 four times, 0 movers, 0 asymmetric |
 | `wrapcmp.py` (`landstack9_evidence/`) | above; numbers in `results.txt` |
 | `cyc.py`, 3,000 compiles of random recursive and class patterns | 0 moved |
 | sabotage anchors, cloud population, plan, doc, spec-history and CLAUDE.md lints, `doc_census.py --check` | green |
