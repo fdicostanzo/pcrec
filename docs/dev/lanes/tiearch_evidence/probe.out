@@ -1,0 +1,17 @@
+cat  => DFA_MATCH "unwrapped";DFA_PREFILTER "none";DFA_SCAN "cover";DFA_START "attempt-start";ENGINE "dfa";REQ_HANDOFF "none";REQ_WHY "dominated";
+(cat)  => DFA_PREFILTER "run-pinned";DFA_SCAN "unanchored";DFA_START "end-minus-width";ENGINE "vm";REQ_HANDOFF "none";REQ_WHY "dominated";VM_PREFILTER "hybrid";VM_RESEED "exact";VM_START "unanchored";
+(cat) --engine=dfa => DFA_MATCH "unwrapped";DFA_PREFILTER "none";DFA_SCAN "cover";DFA_START "attempt-start";ENGINE "dfa";REQ_HANDOFF "none";REQ_WHY "dominated";
+(cat) --no-captures => DFA_MATCH "unwrapped";DFA_PREFILTER "none";DFA_SCAN "cover";DFA_START "attempt-start";ENGINE "dfa";REQ_HANDOFF "none";REQ_WHY "dominated";
+\d+-\d+  => DFA_MATCH "unwrapped";DFA_PREFILTER "byte-class";DFA_SCAN "landmark-walk";DFA_START "reverse-pass";ENGINE "dfa";REQ_HANDOFF "none";REQ_WHY "dominated";
+(\d+)-(\d+)  => DFA_PREFILTER "byte-class";DFA_SCAN "unanchored";DFA_START "reverse-pass";ENGINE "vm";REQ_HANDOFF "none";REQ_WHY "emitted";VM_PREFILTER "hybrid";VM_RESEED "exact";VM_START "unanchored";
+(\d+)-(\d+) --engine=dfa => REFUSED: pcrec: this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
+a{0,4}$  => DFA_MATCH "unwrapped";DFA_PREFILTER "none";DFA_SCAN "rev-end";DFA_START "reverse-pass";ENGINE "dfa";REQ_HANDOFF "none";REQ_WHY "none";
+(a{0,4})$  => ENGINE "vm";REQ_HANDOFF "none";REQ_WHY "none";VM_PREFILTER "none";VM_START "unanchored";
+(ab)$  => DFA_PREFILTER "none";DFA_SCAN "rev-end";DFA_START "reverse-pass";ENGINE "vm";REQ_HANDOFF "none";REQ_WHY "dominated";VM_PREFILTER "hybrid";VM_RESEED "exact";VM_START "unanchored";
+(?<p>\((?:[^()]|(?&p))*\))  => ENGINE "vm";REQ_HANDOFF "none";REQ_WHY "emitted";VM_PREFILTER "none";VM_START "unanchored";
+(a+)x\1  => ENGINE "vm";REQ_HANDOFF "unbounded";REQ_WHY "emitted";VM_PREFILTER "none";VM_START "unanchored";
+(a+)x  => DFA_PREFILTER "memchr";DFA_SCAN "unanchored";DFA_START "reverse-pass";ENGINE "vm";REQ_HANDOFF "none";REQ_WHY "emitted";VM_PREFILTER "hybrid";VM_RESEED "exact";VM_START "unanchored";
+colou?r  => DFA_MATCH "unwrapped";DFA_PREFILTER "offset-set";DFA_SCAN "unanchored";DFA_START "reverse-pass";ENGINE "dfa";REQ_HANDOFF "0";REQ_WHY "emitted";
+(colou?r)  => DFA_PREFILTER "offset-set";DFA_SCAN "unanchored";DFA_START "reverse-pass";ENGINE "vm";REQ_HANDOFF "0";REQ_WHY "emitted";VM_PREFILTER "hybrid";VM_RESEED "exact";VM_START "unanchored";
+(?m)^ERROR  => DFA_MATCH "search-filter";DFA_PREFILTER "memchr";DFA_SCAN "attempt";DFA_START "attempt-start";ENGINE "dfa";REQ_HANDOFF "0";REQ_WHY "emitted";
+^(a)b  => DFA_PREFILTER "none";DFA_SCAN "attempt";DFA_START "attempt-start";ENGINE "vm";REQ_HANDOFF "none";REQ_WHY "one-attempt";VM_PREFILTER "hybrid";VM_RESEED "exact";VM_START "anchored";
