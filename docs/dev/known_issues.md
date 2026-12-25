@@ -125,6 +125,11 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K261 — OPEN (found by critic round r368, 2026-12-25; repeated by main; no plan row: a bug, D203) — LEGAL PATTERN REFUSED: an end-pinned alternation whose tie no text can produce ends in an internal error
+
+REPRO: `build/pcrec -p rx --features all --pattern '\w$|x\s\b$|\s$'` and `'\n\s\b$|\s(?<!b)$'`: "internal error: mark_prio found no tie on a machine the tie fact says ties (endmark.md R.1.4)", rc 1. `--engine=vm` compiles both; libpcre2 accepts them (the critic). No wrong match. Rare: 2 of 9,722 random end-pinned alternations.
+WHERE: `revend_build_marked`, src/core/compile.c, the `seen == 0` failure. SUSPECTED, not traced: the tie fact counts a tie in a context no text produces, where one branch can never match, and the check takes the over-count for a contradiction. The `^` design would bring it to patterns that compile today (`\w$|^x\s\b$|\s$`), so this is fixed first. Fix shape and sibling sites: owed by the fixing lane.
+
 ## K260 — OPEN (found by critic r366, 2026-12-25; measured by main; no plan row: a bug, D203) — MEMORY BEFORE A REFUSAL: a wide Unicode class written many times costs about 1 MB a copy
 
 REPRO: `[\p{L}]` written n times, `--features=all -e utf8`, default limits, main 5047a0e00: n = 500 / 1,000 / 2,000: 502 MB 2.8 s / 1,000 MB 5.1 s / 2,009 MB 26.7 s; the first two compile, the third is refused as too large. n = 10,000 (a 70 KB pattern): 10 GB and still running at 60 s (the critic's run). `[a-z]` 2,000 times: 27 MB, 0.1 s.
