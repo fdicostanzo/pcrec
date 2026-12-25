@@ -532,14 +532,16 @@ fseq seq-isl1000  trplain ok 'drop-prefilter@size > drop-handoff@size > drop-isl
 # T1 row 2 (the size term's trial catch), label `size`: a trial stopped by a size
 # limit. The VM-node limit is one (K196), so with the code cap raised until no
 # attempt passes 3x of it the same three trials are caught under the same label.
-# The label `other` on this row has no cheap witness: the ladder runs on a VM
-# attempt alone, where the limits a smaller K can still pass are size limits, but
-# for the refusal of inlined calls with too many save slots (limits.md 8.1p5b),
-# which only raised limits reach.
+# The label `other` (S647): a refusal no size limit explains, met by a smaller K that got past the stop the default
+# attempt met. Here it is the mixed `${...}` default, checked after the program. The row is asked and the ladder goes
+# on, so the refusal reported is the first run's size refusal; without the label the compile ends at the first such
+# trial and reports the `${...}` text instead.
 fseq seq-trial    trplain ok 'size-term-trial@size > size-term-trial@size > size-term-trial@size' \
                   "$W_TOWER" --engine=vm --max-emit-code-bytes=400000000
 fseq seq-early    trplain ok 'size-term-trial@size > size-term-trial@size > size-term-trial@size' \
                   "$W_TOWER" --engine=vm
+fseq seq-trialother trplain refused 'size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@other > size-term-trial@other > drop-handoff@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@other > size-term-trial@other > drop-islands@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@other > size-term-trial@other > refuse@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@other > size-term-trial@other > drop-handoff@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@other > size-term-trial@other > drop-islands@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@other > size-term-trial@other > refuse@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@other > size-term-trial@other > drop-handoff@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@other > size-term-trial@other > drop-islands@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@other > size-term-trial@other > refuse@size' "$W_TOWER"'${v:-a${w}}' --engine=vm
+frefmsg seq-trialother 'pattern too large: at least [0-9]+ bytes of emitted code'
 # K=8 is 358,311 code bytes, under 3 x 130,000, but it and K=6 pass 3 x 60,000 of source, so both stop; K=4 to 1
 # finish and are over the total cap. The backreferences keep the prefilter and the handoff out of the program; the
 # stopped final attempt has drop-islands asked as seq-earlyref's does.
