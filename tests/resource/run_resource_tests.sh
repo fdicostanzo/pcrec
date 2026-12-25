@@ -1863,11 +1863,14 @@ fi
 # MEASURED, bytes a copy between N = 500 and 1000: 56 KB and 40 KB; 240 and
 # 244 KB with the tree folded per copy (S5452), 1,027 and 1,374 KB with a
 # tree per copy (S5450). The ceiling is twice what stands today.
+# Its own memory cap: a tree per copy needs about 1 GB at 1,000 copies, past
+# K7_MEM, and a killed run would give no byte count to judge.
+HEAP_MEM=2g
 heap_case() {   # $1 label, $2 pattern at 500 copies, $3 at 1000
     local r p1 o1 p2 o2 got=()
     for r in "$2" "$3"; do
         printf '%s' "$r" > "$WORKDIR/heap.pat"
-        "$ROOT_DIR/scripts/watchdog" -l heap -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$WORKDIR/heap_peak" "$WORKDIR/heap.pat" > "$WORKDIR/heap.log" 2>/dev/null || :
+        "$ROOT_DIR/scripts/watchdog" -l heap -s "$K7_SECS" -c "$K7_CPU" -m "$HEAP_MEM" -L "$WORKDIR/watchdog.log" -- "$WORKDIR/heap_peak" "$WORKDIR/heap.pat" > "$WORKDIR/heap.log" 2>/dev/null || :
         got+=("$(sed -n 's/^HEAP rc=0 peak=\([0-9]*\) out=\([0-9]*\)$/\1 \2/p' "$WORKDIR/heap.log")")
     done
     read -r p1 o1 <<< "${got[0]}"

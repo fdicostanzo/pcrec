@@ -79,10 +79,12 @@
  * ADDRESS of the pointer that holds the current node — so it cannot reach a
  * parent even by accident, and the replacement is a new `A_WCLASS` (or empty
  * class) node of its own. THE BYTE TREE UNDER IT IS SHARED by every class of
- * the pattern with the same set (`WideMade`, K260): it holds no group, every
- * table keyed by a node's address keeps a fact of the subtree alone, and
- * nothing below this pass writes to a node of it, which
- * `pcrec_lower_shared_check` holds at the end of every attempt.
+ * the pattern with the same set (`WideMade`, K260): it holds no group; a
+ * table keyed by a node's address keeps a fact of the subtree alone, or, where
+ * it keeps a fact of the PLACE, is keyed only by kinds a byte tree never holds;
+ * and nothing below this pass writes to a node of it.
+ * `pcrec_lower_shared_check` holds the last of these (writes only) at the end
+ * of every successful attempt.
  *
  * THE ROOT IS THE ONE SLOT THAT IS NOT A PARENT'S FIELD, and it is handled by
  * the same mechanism: `pcrec_lower_enc` passes `&root` and returns it, sound

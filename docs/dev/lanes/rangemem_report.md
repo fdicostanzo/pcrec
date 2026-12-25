@@ -33,6 +33,8 @@ Condition (a), after the lowering (grep):
 | groups.c GoMemo; landctx.c LcMemo | keyed by address | value is a function of the subtree |
 | landctx.c LbItem; nfa.c `chk_find` | keyed by address | lookaround and `A_BOOL` nodes only |
 | req.c RnPosTab; `RbWalk.wide` (new) | keyed by address | position sets; the tree plus its one input |
+| endwin.c `EndMark.tail`; nfa.c `NfaLower.tails` | keyed by address, a fact of the PLACE | keys are `A_EOL` nodes only; a byte tree holds none |
+| mrl.c group table `root` | keyed by address, a fact of the PLACE | keys are `A_CAP` nodes only; a byte tree holds none |
 | `pcrec_spine_build` in emit_vm.c, lmwalk.c | new nodes over old | children read only |
 | node counters, parent walks | none found | every walk still visits each copy, so counts stand |
 
