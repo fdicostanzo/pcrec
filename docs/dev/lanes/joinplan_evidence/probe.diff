@@ -74,3 +74,23 @@
                           int root)
  {
      const bool prune = site->prune, reverse = site->reverse,
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -13,6 +13,7 @@
+ #include <strings.h>
+ 
+ #include "core/internal.h"
++#include <unistd.h>
+ #include "enc/enc.h"
+ #include "../shared/message_fit.h"
+ 
+@@ -2309,7 +2310,8 @@
+                               const char *want, const char *site)
+ {
+     fprintf(stderr, "CANDORACLE\t%s\t%s\t%s\t%s\n", what, got, want, site);
+-    abort();
++    fflush(NULL);
++    _exit(3);   /* PROBE: no core file */
+ }
+ 
+ /* The name of the T1 row whose `cells` member `c` points at. */
