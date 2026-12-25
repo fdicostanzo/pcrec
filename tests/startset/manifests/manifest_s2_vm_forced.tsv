@@ -5724,3 +5724,42 @@ tests/litscan/presence_deny.rxt:660	--features all --encoding=byte	612e7b312c357
 tests/litscan/presence_deny.rxt:724	--features all --encoding=byte	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
 tests/litscan/presence_deny.rxt:839	--features all --encoding=byte --engine=vm	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
 tests/litscan/presence_deny.rxt:955	--features all --encoding=byte	283f3c3d617b32307d29627b32307d
+# pinregen K263 lane k263: tests/assertions/never_item.rxt (2026-12-25): +38 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/assertions/never_item.rxt:1004	--features all --encoding=utf8	283f3c3d6129283f3a635c41292a2b62
+tests/assertions/never_item.rxt:1019	--features all	283f3c3d6129283f3a635c47297b302c327d2b62
+tests/assertions/never_item.rxt:1033	--features all --encoding=utf8	283f3c3d6129283f3e283f3a635c41293f2962
+tests/assertions/never_item.rxt:1048	--features all	283f3c3d6129283f3e283f3a635c47292a2962
+tests/assertions/never_item.rxt:1062	--features all --encoding=utf8	283f3c3d612928635c41293f2b62
+tests/assertions/never_item.rxt:1079	--features all	283f3c3d6129283f3e28635c47293f2962
+tests/assertions/never_item.rxt:128	--features all --encoding=utf8	283f3a635e7c5c4762292b2b
+tests/assertions/never_item.rxt:1339	--features all	283f3e283f3a635e7c5c4762292b29
+tests/assertions/never_item.rxt:221	--features all	61283f3a635c41293f2b
+tests/assertions/never_item.rxt:235	--features all --encoding=utf8	61283f3a5e63292a2b
+tests/assertions/never_item.rxt:250	--features all	61283f3a5e617c5e62297b302c327d2b
+tests/assertions/never_item.rxt:264	--features all --encoding=utf8	61283f3e283f3a635c47293f29
+tests/assertions/never_item.rxt:279	--features all	61283f3e283f3a635e64292a29
+tests/assertions/never_item.rxt:293	--features all --encoding=utf8	61285c4763293f2b
+tests/assertions/never_item.rxt:316	--features all	61283f3e285c7865395e293f29
+tests/assertions/never_item.rxt:338	--features all --encoding=utf8	283f3a635c41293f2b61
+tests/assertions/never_item.rxt:353	--features all	283f3a635c47292a2b61
+tests/assertions/never_item.rxt:367	--features all --encoding=utf8	283f3a635c41297b302c327d2b61
+tests/assertions/never_item.rxt:382	--features all	283f3e283f3a635c47293f2961
+tests/assertions/never_item.rxt:396	--features all --encoding=utf8	283f3e283f3a635c41292a2961
+tests/assertions/never_item.rxt:411	--features all	28635c47293f2b61
+tests/assertions/never_item.rxt:433	--features all --encoding=utf8	283f3e28635c41293f2961
+tests/assertions/never_item.rxt:699	--features all	28283f3a635c47293f2b2961
+tests/assertions/never_item.rxt:70	--features all	61283f3a635e293f2b
+tests/assertions/never_item.rxt:721	--features all --encoding=utf8	28283f3a635c41292a2b2961
+tests/assertions/never_item.rxt:744	--features all	28283f3a635c47297b302c327d2b2961
+tests/assertions/never_item.rxt:766	--features all --encoding=utf8	28283f3e283f3a635c41293f292961
+tests/assertions/never_item.rxt:789	--features all	28283f3e283f3a635c47292a292961
+tests/assertions/never_item.rxt:811	--features all --encoding=utf8	2828635c41293f2b2961
+tests/assertions/never_item.rxt:842	--features all	28283f3e28635c47293f292961
+tests/assertions/never_item.rxt:872	--features all --encoding=utf8	283f3a61283f3a635c41293f2b292b
+tests/assertions/never_item.rxt:887	--features all	283f3a61283f3a635c47292a2b292b
+tests/assertions/never_item.rxt:901	--features all --encoding=utf8	283f3a61283f3a635c41297b302c327d2b292b
+tests/assertions/never_item.rxt:916	--features all	283f3a61283f3e283f3a635c47293f29292b
+tests/assertions/never_item.rxt:930	--features all --encoding=utf8	283f3a61283f3e283f3a635c41292a29292b
+tests/assertions/never_item.rxt:945	--features all	283f3a6128635c47293f2b292b
+tests/assertions/never_item.rxt:967	--features all --encoding=utf8	283f3a61283f3e28635c41293f29292b
+tests/assertions/never_item.rxt:990	--features all	283f3c3d6129283f3a635c47293f2b62
