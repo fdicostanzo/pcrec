@@ -1,5 +1,5 @@
 # Captures on the DFA: [ENG-TDFA]
-verified: e3ef54361c74ae67dc1ccfae70831fb5d956fc39 2026-12-25
+verified: 21d1fe2ac958d5851cf8f75a03abef7cfa24ff1d 2026-12-25
 
 **Goal.** Tags in DFA states: START tags recover a match start in the forward scan (no reverse pass; subsumes
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
@@ -9,7 +9,7 @@ landing under D186 + D206 add. 4's frozen noise floor (add. 4); and add. 5: a ta
 (raise-only, the design choosing the unit, none if the cap is structural), to be confirmed at the design round.
 
 **Architecture.** docs/design/dfa_engine/tdfa_arch.md rev 3, ACCEPTED 2026-12-12 (reviews r226 NOT READY,
-r227 READY WITH TEXT FIXES). Spike evidence: studies/dfacap_spike/ (priority-ordered TDFA matched PCRE2 capture
+r227 READY WITH TEXT FIXES). Spike: studies/dfacap_spike/ (priority-ordered TDFA matched PCRE2 capture
 offsets, 0 mismatches over 730 census patterns). Population split of the older 739-pattern evaluation (docs/design/dfa_engine/tdfa_eval.md): 409
 fixed-offset, 217 operation-free finish, 113 tagged finish.
 
@@ -33,9 +33,10 @@ never calls match-here (§4.2).
 - U3 the fact, dark: LANDED 9d3f6fb0b (r240 READY WITH LISTED FIXES; fixes by tdfau3fix, u3tri's wide-class arm).
   `facts.def` row `group_offsets`, the kind bit derived from it; no emitted byte moved.
 - U4 the consumer, four landings: U4a groundwork LANDED (2026-12-25; register row 54 closed, `cand_finish_of` takes
-  its asker, r233 F2's one-writer census; r359 fixed; no emitted byte moved), U4b the listing of a `.rxt` composition (§12), U4c the full move where there is no VM or `--engine=dfa` asks,
-  U4d the split of the 471, with a public deny flag and the new stamp `RX_VM_SEARCH` (one abi step); only U4d waits for the
-  timing rule (§6: 69 patterns, one night window, five classes judged each by itself). U4d waits for main's re-check of the note (r359).
+  its asker, r233 F2's one-writer census; r359 fixed; no byte moved), U4b one `.rxt` target's listing (§12, `--target`) LANDED
+  (2026-12-25; r361 fixed). U4c is NEXT: the full move for no-VM or `--engine=dfa`,
+  U4d the split of the 471, with a public deny flag and stamp `RX_VM_SEARCH` (one abi step); only U4d waits for the
+  timing rule (§6: 69 patterns, one night window, five classes judged each by itself). U4d first needs a small critic round (r359).
 - Next after U4: group 0 at a fixed place, `(?<0>B)` (§7), then tag edges (§8).
 - U5 the VM consumer: DEFERRED (D77).
 
