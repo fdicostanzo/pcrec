@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# 295-jumptab-time: a small DFA as code jumps against tables, pinned timing (lane jumptab, study only)
+set -u
+M=/home/pcrec/projects/pcrec E=/home/pcrec/projects/pcrec/worktrees/jumptab/docs/dev/lanes/jumptab_evidence
+case "${1:-}" in
+  --dry-run) n=$(python3 -B "$E/time.py" --dry | sed -n 's/^\([0-9]*\) cells$/\1/p'); [ -n "$n" ] || exit 1
+    echo "would run python3 -B $E/time.py"; echo "boxqueue: cap 2100"; echo "boxqueue: patience none"; echo "boxqueue: est 480"
+    echo "boxqueue: not-before 2026-12-25T01:03"; echo "boxqueue: idle-ok"
+    echo "boxqueue: expect cells=$n lines=^cell .* rc 0 "; exit 0 ;;
+  --ready) l=$(cut -d. -f1 /proc/loadavg); if [ "$l" -ge 3 ]; then echo "box not quiet: load $l"; exit 75; fi
+    if "$M/scripts/loadshame" --present >/dev/null 2>&1; then exit 0; fi; echo "box not quiet (loadshame --present names a loader)"; exit 75 ;;
+esac
+exec python3 -B "$E/time.py"

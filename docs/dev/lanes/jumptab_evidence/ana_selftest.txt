@@ -1,0 +1,7 @@
+line ok {('time', 'today'): 'fwd <= 21', ('here', 'rows'): 'fwd <= 21', ('time', 'vm'): 'an engine CHOICE, not a new form'}
+always ok {('time', 'today'): 'always', ('here', 'today'): 'always', ('time', 'vm'): 'near on most, not safe: needs a proof that a retry is short', ('here', 'vm'): 'near on most: an engine choice'}
+none ok {('time', 'today'): 'no condition does it', ('here', 'rows'): 'no condition does it'}
+natural ok {('time', 'today'): 'no condition does it', ('time', 'vm'): 'a new form: the VM is not near'}
+noisy ok {'time': 'noisy', 'here': 'noisy'}
+red ok {'red': 1}
+selftest GREEN
