@@ -15937,6 +15937,23 @@ static void emit_empty_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
                "    return 0;\n}\n");
 }
 
+/* THE REVERSE PASS'S FLOOR: the position a pass back from a match's end stops
+ * at, as the emitted expression that holds it. It is `from`, the position the
+ * forward scan started at: no match begins below that (a start is moved only
+ * past positions where none can begin, tuning.md §2.41¶1), so a pass that
+ * goes on below it reads text for nothing, all the text the jump skipped. It
+ * is the scan's START and never a position a later re-entry moved to
+ * (§2.41¶8a): a match begun before that one can still be in flight. What
+ * stands below the floor is read where a start at the floor needs it, the
+ * character or byte before it and a lookbehind's, as at any `search_from`
+ * above 0. The one owner, asked by both bodies that hold a forward and a
+ * reverse pass (`unanch_scan`, `emit_island`); a scan that starts at
+ * `search_from` gets `search_from`, so no body asks who moved the start. */
+static const char *rev_floor_of(const Ctx *cx, const char *from)
+{
+    return pcrec_cx_xhas(cx, PCREC_XKEY(REV_FLOOR)) ? "search_from" : from;
+}
+
 /* THE COMPOSITE's SCAN on CAND_ROUTE_DFA, from its forward pass to the close
  * of the search function: the forward scan from the form's `from`, then the
  * start recovery RECOVER's row `rr` chose — its ACTION (`u.recover.act`,
@@ -16073,6 +16090,12 @@ static void unanch_scan(Ctx *cx, StrBuf *c, DfaForm *fwd, DfaForm *rev,
         pcrec_ctx_fail(cx, 0, "internal error: RECOVER row '%s' names no action",
                        rr->tok);
     }
+    /* The byte walk's floor is `search_from` by name (`dfa_dir_reverse`), and
+     * nothing below reads the caller's own value: it is moved, as the
+     * relocating walks move it. */
+    const char *floor = rev_floor_of(cx, fwd->from);
+    if (strcmp(floor, "search_from"))
+        pcrec_sb_printf(c, "    search_from = %s;\n", floor);
     pcrec_sb_puts(c, "    if (last_accept_position == (size_t)-1) return 0;\n"
                "    {\n"
                "        size_t match_end_position = last_accept_position;\n"
@@ -16182,8 +16205,8 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
          * window, so scanning the narrowed one is both cheaper and still
          * sound — every match lies inside it. [K82] Where its candidate is
          * handed off, the forward walk starts there: its position and its
-         * seed both read `fwd.from`, and nothing else does (the reverse
-         * pass keeps `search_from` as its lower bound, Q6). */
+         * seed both read `fwd.from`, and so does the reverse pass's floor
+         * (`rev_floor_of`). */
         fwd.from = pcrec_emit_req_byte_check(cx, c, "    ", "search_from",
                                              "subject", "subject_length");
         if (req_use(cx) == REQ_USE_HANDOFF)
@@ -16979,9 +17002,9 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_emit_start_zero(cx, c, "    ", "search_from", "subject",
                           "subject_length", PCREC_START0_SEEK);
     pcrec_sb_puts(c, "    if (search_from > subject_length) return 0;\n");
-    /* the forward walk starts at the hand-off; nothing else reads it (the
-     * reverse pass keeps `search_from` as its lower bound, as the
-     * composite's does) */
+    /* the forward walk starts at the hand-off, and the reverse pass stops
+     * there (`rev_floor_of`). `search_from` itself is NOT moved, as the
+     * composite's is: `isl_back_floor` reads the caller's own start */
     const char *from = pcrec_emit_req_byte_check(cx, c, "    ", "search_from",
                                                  "subject", "subject_length");
     if (req_use(cx) == REQ_USE_HANDOFF)
@@ -16990,6 +17013,7 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
     isl_search_tables(cx, fn, &tf, &tr);
     isl_forward(cx, c, &tf, f, from);
     const char *ra = isl_atom(cx, &tr, r), *floor = isl_back_floor(cx);
+    const char *stop = rev_floor_of(cx, from);
     pcrec_sb_puts(c, "    if (last == (size_t)-1) return 0;\n");
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c, "    /* REVERSE: from the end back to the smallest accepting position,\n"
@@ -17013,7 +17037,7 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
         "        if (b < 0x80u) {\n"
         "            unsigned k = %s[b];\n"
         "            if (%s[v * %d + k]) start = pos;\n"
-        "            if (pos <= search_from) break;\n"
+        "            if (pos <= %s) break;\n"
         "            st = %s[v * %d + k];\n"
         "            pos--;\n"
         "            continue;\n"
@@ -17023,15 +17047,15 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
         "        {\n"
         "            unsigned a = %s;\n"
         "            if (%s[v * %d + a]) start = pos;\n"
-        "            if (pos <= search_from) break;\n"
+        "            if (pos <= %s) break;\n"
         "            st = %s[v * %d + a];\n"
         "        }\n"
         "        pos -= l ? l : 1;\n"
         "    }\n"
         "    if (start == (size_t)-1) return 0;\n",
-        tr.aend, tr.cls, tr.accn, r->ncls, tr.nxt, r->ncls, p,
+        tr.aend, tr.cls, tr.accn, r->ncls, stop, tr.nxt, r->ncls, p,
         *floor ? "        " : "", floor, *floor ? "\n" : "", ra, tr.acci,
-        r->nchr, tr.tgt, r->nchr);
+        r->nchr, stop, tr.tgt, r->nchr);
     emit_search_success(cx, c, "start", "last", "    ");
     pcrec_sb_puts(c, "}\n");
 }
