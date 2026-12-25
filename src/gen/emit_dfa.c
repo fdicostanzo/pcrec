@@ -3129,9 +3129,8 @@ static void emit_rx_abi_types(StrBuf *sb)
  * [M4.4] (match_api_m4.md §2.1/§9 item 9): the caps-array surface's named
  * constant — PER-PREFIX, since two artifacts compiled with different
  * --prefix legitimately have different RX_NCAPS values once [M4.5] lands.
- * `RX_NCAPS` is 1 on every artifact this DFA-only emitter produces (D42.2):
- * a DFA-compiled pattern never promises more than the whole-match slot,
- * capture-bearing or not.
+ * `RX_NCAPS` on a DFA artifact is `dfa_artifact_ncaps`'s: more than 1 where
+ * every group is at a fixed place or can never be set (match_api.md §5¶3).
  *
  * [ABI-NS] (D60, 2026-08-18): this function used to also emit RX_UNSET and
  * the search entry's reserved give-up codes (RX_ERR_STEPS/_FRAMES/_WORK/
@@ -19274,9 +19273,10 @@ void pcrec_emit_dfa(Ctx *cx)
      * behind it: a capture-bearing pattern still forces the VM, but a group
      * that no emitted code can WRITE is not capture-bearing in that sense —
      * PCRE2 counts it and reports it UNSET, and this engine can promise
-     * exactly that. `RX_NCAPS > 1` on a DFA artifact therefore means "every
-     * promised group is permanently unset", which is the line tests/codegen
-     * now checks instead. See `dfa_artifact_ncaps`. */
+     * exactly that. [ENG-TDFA] U4c adds the other case: a group at a fixed
+     * place is written from the match span. So `RX_NCAPS > 1` on a DFA
+     * artifact means every promised group is one or the other. See
+     * `dfa_artifact_ncaps` and `group_fill_rows[]`. */
     /* A DFA artifact can carry no backreference — the construct is VM_ONLY by
      * its twelve registry rows and SR-8 refuses `--engine=dfa` on it by name —
      * so its mask is the two unconditional entries alone ([UTF-VALID] added

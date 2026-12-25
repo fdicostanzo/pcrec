@@ -7637,9 +7637,10 @@ ExtResult pcrec_modport_optrun(Ctx *cx, const RegRow *rw, ExtWant want,
  * general lowering-time consultation: a named group's AST is an ordinary
  * A_CAP node, indistinguishable from a plain numbered group's, so the
  * EXISTING generic capture-forcing rule (src/opt/select_engine.c's
- * `forces_captures`: ENGM_VM whenever a promised group is LIVE, i.e. a match
- * can set it; its verdict CAPV_LIVE) already forces the VM whenever this
- * construct actually delivers a capture slot, and a `--no-captures` build compiles it on the DFA exactly
+ * `forces_captures`: ENGM_VM whenever a promised group can be set by a match,
+ * except that `pcrec_select_engine` lets the DFA report groups that are all at
+ * fixed places, CAPV_FIXED) treats it as it would a numbered group,
+ * and a `--no-captures` build compiles it on the DFA exactly
  * as it would a plain group. See docs/dev/decisions.md's [M6.3] entry. */
 ExtResult pcrec_ngport_declare(Ctx *cx, const RegRow *rw, ExtWant want,
                                size_t at, size_t from);

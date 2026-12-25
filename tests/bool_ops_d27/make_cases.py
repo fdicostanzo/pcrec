@@ -488,6 +488,7 @@ T = {
     'around': "7.13p3: the stretch is all the operand sees; what stands outside the & reads the subject (5.8, 7.1, 7.4)",
     'empty': "7.13p7: empty matches are read with the filters; match_api 3.8p2: the retry after an empty match",
     'caps': "cli 1.11p1: --no-captures; 7.13p4: refused only for a capture group a match can set",
+    'fixed': "7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1",
     'utf': "2.2p1: under utf8 a character is one well-formed UTF-8 sequence, under byte one byte; 7.13p1",
     'whole': "match_api 3.6p1: (?:P)\\z; 4.2p5: the & gives its other ways when \\z fails",
     'core': "core/filters/and, core/filters/complement: the worked line; 7.13p1",
@@ -655,6 +656,11 @@ add('(?:(?<n>a|ab)&..)(c)', NC, ['abc', 'ac'], 'caps')
 add('(?n:(a))&a', B, ['ba'], 'caps')
 add('(a){0}b&b', B, ['ab'], 'caps')
 add('((a|b)+&~a+)', NC, ['aab', 'aa'], 'caps')
+# --- groups at fixed places: compiled since D208 add. 7 (these four were refusals)
+add('(a)&a', B, ['a', 'ba', 'b', ''], 'fixed')
+add('(?<n>a)&a', B, ['a', 'xaa', 'b'], 'fixed')
+add('(x)(?:a&a)', B, ['xa', 'axab', 'x', 'a'], 'fixed')
+add('(a&a)', B, ['a', 'bab', 'b'], 'fixed')
 # --- empty matches
 add('a*&~(?:)', B, ['bbaab', '', 'aa'], 'empty')
 add('.*&..', B, ['abcde', 'a', ''], 'empty')
@@ -785,7 +791,10 @@ ref(B, '*', 'VM engine', r'(a)\1&..')
 ref(NC, '*', 'VM engine', r'..&(a)\1')
 ref(B, '1', 'VM engine', r'a\Kb&..')
 ref(B, '7', 'VM engine', r'(?:a&a)\Kb')
-ref(B, '0', CAP, '(a)&a', '(?<n>a)&a', '(x)(?:a&a)', '(a&a)')
+# a group at no fixed place; the offset is the first such group's (7.13p4)
+ref(B, '0', CAP, '(a)?&a', '(x)?(?:a&a)')
+ref(B, '5', CAP, '(a)b&(c|a)b')
+ref(B, '1', CAP, 'x(a+)(b+)&.*')
 ref(B + ' --engine=vm', '*', 'engine=vm.*VM engine', 'a&a')
 ref(B + ' -fprefilter', '*', 'prefilter.*VM engine', 'a&a')
 ref(B + ' --emit-ir', '*', 'emit-ir.*VM engine', 'a&a')

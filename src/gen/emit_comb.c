@@ -445,10 +445,9 @@ static void emit_match_def(Ctx *cx, StrBuf *c, const char *upper)
  * [M4.4] (match_api_m4.md §3.1, D41.4): the anchored capture-DELIVERING
  * sibling of <prefix>_match — same anchoring test, plus a capture_spans_out
  * parameter that gets every RX_NCAPS pair on success and is left UNTOUCHED
- * on failure (A-8's "untouched wins" rule, shared with <prefix>_search). At
- * [M4.4] RX_NCAPS is always 1, so capture_spans_out[0] is the only slot ever
- * written; the loop is written against the macro rather than hardcoded so
- * nothing here needs revisiting when [M4.5] grows it. */
+ * on failure (A-8's "untouched wins" rule, shared with <prefix>_search). The
+ * loop is written against RX_NCAPS: every slot the search writes is copied
+ * out, the DFA's groups at fixed places included (`group_fill_rows[]`). */
 static void emit_match_caps_def(Ctx *cx, StrBuf *c, const char *upper)
 {
     pcrec_entry_def_storage(cx, c, PCREC_ENTRY_MATCH_CAPS);

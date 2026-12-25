@@ -9,7 +9,9 @@
  *   W  <w>_match_caps at 0
  * A match is `start,end` for every pair, group 0 first, `~` for an unset one. EVERY pair of the array is poisoned
  * before each call, so a pair the artifact does not write prints as itself (`-7,-7`), and a call that finds nothing
- * and still writes prints `!`. The arrays are heap blocks of the exact size: a write past them is an ASan error. */
+ * and still writes prints `!`. The arrays are heap blocks of the exact size: a write past them is an ASan error.
+ * Every call that may take a NULL array (match_api.md 3.1, 3.8, 3.8.1) is made again with NULL beside it, through
+ * the `_in` entry too, and must answer the same: a column gets `N` where one does not. */
 #include ART
 #ifdef WHOLE
 #include WHOLE
@@ -48,6 +50,10 @@ static void none(const Pair *c, size_t n, long rc, long no)
     for (size_t i = 0; i < n; i++)
         if (c[i][0] != POISON || c[i][1] != POISON) { putchar('!'); return; }
 }
+static void same(long with, long without)
+{
+    if (with != without) printf("N%ld", without);
+}
 static int hex(int c) { return c <= '9' ? c - '0' : c - 'a' + 10; }
 
 int main(int argc, char **argv)
@@ -71,6 +77,8 @@ int main(int argc, char **argv)
                     const int rc = rx_search(s, n, p, c);
                     if (rc == 1) show((const Pair *)c, RX_NCAPS);
                     else none((const Pair *)c, RX_NCAPS, rc, 0);
+                    same(rc, rx_search(s, n, p, NULL));
+                    same(rc, rx_search_in(s, n, p, NULL, NULL));
                     continue;
                 }
                 const rx_ctx ctx = { .subject = s, .len = n, .pos = p };
@@ -78,20 +86,26 @@ int main(int argc, char **argv)
                 if (len >= 0) show((const Pair *)c, RX_NCAPS);
                 else none((const Pair *)c, RX_NCAPS, (long)len, -1);
                 if (rx_match(&ctx) != len || (len >= 0 && c[0][1] - c[0][0] != len)) putchar('?');
+                same(len, rx_match_caps(&ctx, NULL));
+                same(len, rx_match_caps_in(&ctx, NULL, NULL));
             }
             putchar('|');
         }
-        rx_iter it = rx_iter_init(s, n);
+        rx_iter it = rx_iter_init(s, n), bare = rx_iter_init(s, n);
         for (;;) {
             poison(c, RX_NCAPS);
-            if (!rx_next(&it, c)) { none((const Pair *)c, RX_NCAPS, it.rc, 0); break; }
+            const int rc = rx_next(&it, c);
+            same(rc, rx_next(&bare, NULL));
+            if (!rc) { none((const Pair *)c, RX_NCAPS, it.rc, 0); break; }
             show((const Pair *)c, RX_NCAPS);
         }
         putchar('|');
         it = rx_iter_init(s, n);
+        bare = rx_iter_init(s, n);
         for (size_t got = BATCH; got == BATCH;) {
             poison(b, RX_NCAPS * BATCH);
             got = rx_next_n(&it, b, BATCH);
+            same((long)got, (long)rx_next_n(&bare, NULL, BATCH));
             for (size_t i = 0; i < got; i++) show((const Pair *)b + i * RX_NCAPS, RX_NCAPS);
             if (got < BATCH) none((const Pair *)b + got * RX_NCAPS, (BATCH - got) * RX_NCAPS, it.rc, 0);
         }

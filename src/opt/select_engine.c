@@ -646,9 +646,9 @@ static void island_refuse(Ctx *cx, const RowAnswer *iv, unsigned mask,
     if (!(mask & ENGM_DFA)) {
         if (!node_why && caps_verdict == CAPV_LIVE)
             pcrec_ctx_fail(cx, iv->pos,
-                     "%s needs the character-stepped DFA, which has no "
-                     "captures; pass --no-captures, or restrict the word set "
-                     "with (?aW)", iv->why);
+                     "%s needs the character-stepped DFA, which reports a "
+                     "group only at a fixed place; pass --no-captures, or "
+                     "restrict the word set with (?aW)", iv->why);
         pcrec_ctx_fail(cx, iv->pos,
                  "%s needs the character-stepped DFA, and %s needs the VM "
                  "engine, which cannot read that word set yet; restrict the "
@@ -752,15 +752,21 @@ static const char *sr_vm_only(Ctx *cx, const Ast *root, unsigned char caps, Span
     *at = (SpanPlaceOf){ pcrec_hit_def(cx, h), pos };
     return what;
 }
-/* The DFA reports a group at a fixed place, so the message is about the first
- * group that is not at one: `(a)b&(c|a)b` points at `(c|a)`. */
-static const char *sr_captures(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
+/* The first group in the text that the DFA cannot report. Both captures
+ * refusals (beside an `&`, and `--engine=dfa`'s) are about it, since a group at
+ * a fixed place is no reason to refuse: `(a)b&(c|a)b` points at `(c|a)`.
+ * Called only where the `captures` row's verdict is CAPV_LIVE. */
+static SpanPlaceOf first_tracked_group(Ctx *cx, const Ast *root)
 {
-    if (caps != CAPV_LIVE) return NULL;
     const SpanHit h = pcrec_first_in_text(cx, root, sets_tracked, pcrec_fact_group_offsets(cx));
     if (!h.a)
         pcrec_ctx_fail(cx, 0, "internal error: a tracked group with no node to name");
-    *at = place_of(cx, h);
+    return place_of(cx, h);
+}
+static const char *sr_captures(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
+{
+    if (caps != CAPV_LIVE) return NULL;
+    *at = first_tracked_group(cx, root);
     return "captures";
 }
 static const char *sr_option(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
@@ -1881,11 +1887,13 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
              * cannot help, because `\K` still forces the VM after the captures
              * are gone, and D44.6's rule is that a request the pattern cannot
              * honour is REFUSED rather than answered with advice that fails. */
-            if (!node_why && caps_verdict == CAPV_LIVE)
-                pcrec_ctx_fail(cx, why_pos,
+            if (!node_why && caps_verdict == CAPV_LIVE) {
+                const SpanPlaceOf at = first_tracked_group(cx, root);
+                pcrec_span_refuse(cx, at.def, at.at,
                          "this pattern requires captures (on by default); pass "
                          "--no-captures for a DFA-only artifact, or omit "
-                         "--engine=dfa");
+                         "--engine=dfa", "");
+            }
             pcrec_ctx_fail(cx, node_why ? node_why_pos : why_pos,
                      "%s requires the VM engine, which --engine=dfa excludes",
                      node_why ? node_why : why ? why : "this pattern");

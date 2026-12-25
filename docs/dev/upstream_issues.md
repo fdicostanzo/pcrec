@@ -27,6 +27,9 @@ oracles) | `not-a-bug` (looked suspicious, resolved as correct behavior).
 - **Impact on pcrec**: none on correctness; fuzz.py classifies this shape
   into a `pcre2_quirk` bucket (intentional divergence, does not fail runs).
   Regression coverage: tests/base/fuzz_regressions.rxt (python-verified).
+- **Sibling (2026-12-25, review r364 F7)**: `(?:(|.*?k){0})b` vs `"abab"` → libpcre2 10.46: nomatch; with
+  `PCRE2_NO_DOTSTAR_ANCHOR` it finds [1,2), which pcrec answers: a leading `.*` in a dead `{0}` branch anchors
+  the pattern to line starts, as `^` does above. The option is the fix on the oracle's side.
 
 ## U2 — python `re`: bare `{,}` treated as `{0,}` (PCRE2/Perl treat as literal)
 

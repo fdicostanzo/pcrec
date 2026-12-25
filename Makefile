@@ -1206,7 +1206,7 @@ test-bool-ops: all
 	bash tests/bool_ops/run_bool_ops_tests.sh
 
 # The same module's cases by a spec-first author (D27) who read neither src/ nor
-# tests/: 302 patterns compiled and asked (about 10 s at 2 jobs). A failing case
+# tests/: 306 patterns compiled and asked (about 10 s at 2 jobs). A failing case
 # is a finding about the compiler or the page, never edited to fit.
 test-bool-ops-d27: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-bool-ops-d27.ran"; fi

@@ -1023,6 +1023,48 @@ a.&(?s)a.	--features all,bool-ops	match@0	ab	2	7.13p3: An operand starts under t
 ((a|b)+&~a+)	--features all,bool-ops --no-captures	search	aa	-	cli 1.11p1: --no-captures; 7.13p4: refused only for a capture group a match can set
 ((a|b)+&~a+)	--features all,bool-ops --no-captures	all	aa	-	cli 1.11p1: --no-captures; 7.13p4: refused only for a capture group a match can set
 ((a|b)+&~a+)	--features all,bool-ops --no-captures	match@0	aa	-	cli 1.11p1: --no-captures; 7.13p4: refused only for a capture group a match can set
+(a)&a	--features all,bool-ops	search	a	0,1	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a)&a	--features all,bool-ops	all	a	0,1	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a)&a	--features all,bool-ops	match@0	a	1	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a)&a	--features all,bool-ops	search	ba	1,2	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a)&a	--features all,bool-ops	all	ba	1,2	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a)&a	--features all,bool-ops	match@0	ba	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a)&a	--features all,bool-ops	search	b	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a)&a	--features all,bool-ops	all	b	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a)&a	--features all,bool-ops	match@0	b	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a)&a	--features all,bool-ops	search		-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a)&a	--features all,bool-ops	all		-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a)&a	--features all,bool-ops	match@0		-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(?<n>a)&a	--features all,bool-ops	search	a	0,1	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(?<n>a)&a	--features all,bool-ops	all	a	0,1	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(?<n>a)&a	--features all,bool-ops	match@0	a	1	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(?<n>a)&a	--features all,bool-ops	search	xaa	1,2	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(?<n>a)&a	--features all,bool-ops	all	xaa	1,2 2,3	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(?<n>a)&a	--features all,bool-ops	match@0	xaa	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(?<n>a)&a	--features all,bool-ops	search	b	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(?<n>a)&a	--features all,bool-ops	all	b	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(?<n>a)&a	--features all,bool-ops	match@0	b	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	search	xa	0,2	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	all	xa	0,2	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	match@0	xa	2	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	search	axab	1,3	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	all	axab	1,3	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	match@0	axab	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	search	x	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	all	x	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	match@0	x	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	search	a	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	all	a	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(x)(?:a&a)	--features all,bool-ops	match@0	a	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a&a)	--features all,bool-ops	search	a	0,1	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a&a)	--features all,bool-ops	all	a	0,1	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a&a)	--features all,bool-ops	match@0	a	1	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a&a)	--features all,bool-ops	search	bab	1,2	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a&a)	--features all,bool-ops	all	bab	1,2	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a&a)	--features all,bool-ops	match@0	bab	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a&a)	--features all,bool-ops	search	b	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a&a)	--features all,bool-ops	all	b	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
+(a&a)	--features all,bool-ops	match@0	b	-	7.13p3a: a group at a fixed place is reported, so the pattern compiles (D208 add. 7); 7.13p1
 a*&~(?:)	--features all,bool-ops	search	bbaab	2,4	7.13p7: empty matches are read with the filters; match_api 3.8p2: the retry after an empty match
 a*&~(?:)	--features all,bool-ops	all	bbaab	2,4	7.13p7: empty matches are read with the filters; match_api 3.8p2: the retry after an empty match
 a*&~(?:)	--features all,bool-ops	match@0	bbaab	-	7.13p7: empty matches are read with the filters; match_api 3.8p2: the retry after an empty match
@@ -1564,10 +1606,10 @@ ab&(?>a|ab)b?b	--features all,bool-ops	refuse		* atomic group.*VM	7.13p4: refuse
 ..&(a)\1	--features all,bool-ops --no-captures	refuse		* VM engine	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
 a\Kb&..	--features all,bool-ops	refuse		1 VM engine	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
 (?:a&a)\Kb	--features all,bool-ops	refuse		7 VM engine	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
-(a)&a	--features all,bool-ops	refuse		0 captures.*--no-captures	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
-(?<n>a)&a	--features all,bool-ops	refuse		0 captures.*--no-captures	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
-(x)(?:a&a)	--features all,bool-ops	refuse		0 captures.*--no-captures	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
-(a&a)	--features all,bool-ops	refuse		0 captures.*--no-captures	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
+(a)?&a	--features all,bool-ops	refuse		0 captures.*--no-captures	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
+(x)?(?:a&a)	--features all,bool-ops	refuse		0 captures.*--no-captures	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
+(a)b&(c|a)b	--features all,bool-ops	refuse		5 captures.*--no-captures	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
+x(a+)(b+)&.*	--features all,bool-ops	refuse		1 captures.*--no-captures	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
 a&a	--features all,bool-ops --engine=vm	refuse		* engine=vm.*VM engine	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
 a&a	--features all,bool-ops -fprefilter	refuse		* prefilter.*VM engine	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about
 a&a	--features all,bool-ops --emit-ir	refuse		* emit-ir.*VM engine	7.13p4: refused with the first of these messages that applies, and the offset of the construct it is about

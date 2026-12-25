@@ -14,6 +14,8 @@ last-pass	-	((a)b)+	abab|ababa|xabab
 fixed-count	-	(?:(a)b){3}	ababab|xabababab
 fixed-count	-	([ab]){4}c	ababc|aababc
 before-count	-	(?:ab){2}(c)	ababc|abababc
+large-count	-	a{300}(b)[a-z]*(c)d{400}	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabxyzcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|xxaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|abcd
+many-groups	-	x(a)(b)(c)(d)(e)(f)y	xabcdefy|xxabcdefyxabcdefy|xabcdeey
 empty-pass	-	a(?:())+b?	a|ab|xaab
 empty-group	-	()a	a|ba|
 nested	-	((a)b(c))d	abcd|xabcdabcd
@@ -51,11 +53,11 @@ no-vm	up	x(\w)\b,	xé,|xa,xb,|x€,
 no-vm	up	\b(é)+\b	éé|aé é
 refused	-	(a)|b	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
 refused	-	x(a+)(b+)	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 1)
-refused	-	(a)b(c)?	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
+refused	-	(a)b(c)?	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 4)
 refused	u	(\w+)(é|a)	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
 refused	-	(a|)b?	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
 refused	-	x?(y*)$	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 2)
 refused	-	(a)b\K	\K requires the VM engine, which --engine=dfa excludes (pattern offset 4)
 refused	-	(?>(ab))c	(?>...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)
 refused	-	(a)b\1	\1 requires the VM engine, which --engine=dfa excludes (pattern offset 4)
-refused	up	\b(a|bc)(d+)\b	a word boundary over the Unicode word set needs the character-stepped DFA, which has no captures; pass --no-captures, or restrict the word set with (?aW) (pattern offset 0)
+refused	up	\b(a|bc)(d+)\b	a word boundary over the Unicode word set needs the character-stepped DFA, which reports a group only at a fixed place; pass --no-captures, or restrict the word set with (?aW) (pattern offset 0)

@@ -241,7 +241,9 @@ def main():
                 if arm == 'refused': refuse.append((opts, p, subs)); continue
                 text = [x.encode('latin-1', 'backslashreplace').decode('unicode_escape') for x in subs.split('|')]
                 arm_of.append(arm)
-                rows.append((opts, p, near([x.encode('utf8') for x in text], opts, p), 'auto' if arm == 'no-vm' else 'dfa'))
+                given = [x.encode('utf8') for x in text]
+                # `near` drops a long subject; a row that writes one is asked it (a large constant needs it)
+                rows.append((opts, p, near(given, opts, p) + [x for x in given if len(x) > 48], 'auto' if arm == 'no-vm' else 'dfa'))
             v = run('case', rows)
             whole = [r[1] for r, arm in zip(rows, arm_of) if arm == 'split' and
                      b'\n#define RX_COMPOUND "split"' not in t.emit('rx', r[0], r[1], None)[1]]
