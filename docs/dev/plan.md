@@ -673,6 +673,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-10): ruled, not scheduled; `--no-captures` already strips every group no backreference or call names (br_strip_caps); this makes it per group and adds the label spelling (a PCRE2 compile error today, so an extension)
   next: when the predicate front end needs labels or a measured caller does (D77): design the per-group input (syntax + whether an option joins [IFACE-PUSH]), then build
   refs: D208; [BACKREF-FINITE]; [BREF-SPAN]; [IFACE-PUSH]; docs/dev/pred/building_blocks.md (label-tags-runtime, pcre-literal-parse)
+- [CHAR-DFA] STATE:not-started — DESIGN: a DFA that steps by kind of character, each state as code
+  filed: 2026-12-25 Frank: "character-step-design: yes." (D235)
+  status (2026-12-25): DESIGN GO, queued; no build go
+  next: an architecture note, once the shared predicate blocks and [CHOICE-TIES]'s plan are through; the step table and the skip loop (4 cells at 3 times) first
+  refs: decisions D235, D227; docs/dev/lanes/charspan_report.md; [LOCATE-CHARSTEP-ROW]; [CHOICE-TIES]
 - [BREF-OPT] STATE:not-started — RESEARCH: faster backreferences (a DFA for the part in front, a pure DFA for small groups)
   filed: 2026-12-24 Frank: "don't start it next. i'd rather work on shared block items. but create a backreference optimization research item. another piece could be converting backreferences to smaller captures into pure dfa"
   status (2026-12-24): not started, no go; behind the shared predicate blocks. Umbrella; members keep their own rows
