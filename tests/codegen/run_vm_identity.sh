@@ -395,8 +395,12 @@ fi
 # witness to tests/size/size_decline_dfa.rxt. It stamps
 # `dfa over the emitted-size cap: 1142403 bytes (limit 1000000)` -- the size
 # reason, not the state cap -- so it joins this population by construction.
-if [ "$sizefallback" -eq 2 ]; then
-    ok "[K177] --no-captures DFA size-cap decline (rung 4b) pinned at 2:$sizefallbackpats"
+#
+# RE-PINNED 2 -> 3, 2026-12-25 (lane/landstack10), A CORPUS EVENT: tests/shown
+# keeps every pattern shown to the owner, `(?:^|x)[ab]*a[ab]{12}c` among them;
+# it stamps `dfa over the emitted-size cap: 1372150 bytes (limit 500000)`.
+if [ "$sizefallback" -eq 3 ]; then
+    ok "[K177] --no-captures DFA size-cap decline (rung 4b) pinned at 3:$sizefallbackpats"
 elif [ "$sizefallback" -eq 0 ]; then
     bad "[K177] the --no-captures DFA size-cap decline population went to 0 -- the witness stopped reaching the cap (a cap moved, or the corpus lost the witness); re-derive, do not delete this arm"
 else
