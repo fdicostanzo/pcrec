@@ -1,5 +1,5 @@
 # Captures on the DFA: [ENG-TDFA]
-verified: 1ae221a02982c7e5248e791701caba8b2d5dbcd0 2026-12-25
+verified: 57a6a938624fbba428fc99a3877083317273baf1 2026-12-25
 
 **Goal.** Tags in DFA states: START tags recover a match start in the forward scan (no reverse pass; subsumes
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
@@ -10,22 +10,21 @@ landing under D186 + D206 add. 4's frozen noise floor (add. 4); and add. 5: a ta
 
 **Architecture.** docs/design/dfa_engine/tdfa_arch.md rev 3, ACCEPTED 2026-12-12 (reviews r226 NOT READY,
 r227 READY WITH TEXT FIXES). Spike: studies/dfacap_spike/ (priority-ordered TDFA matched PCRE2 capture
-offsets, 0 mismatches over 730 census patterns). Population split of the older 739-pattern evaluation (docs/design/dfa_engine/tdfa_eval.md): 409
-fixed-offset, 217 operation-free finish, 113 tagged finish.
+offsets, 0 mismatches over 730 census patterns). The older 739-pattern split is in
+docs/design/dfa_engine/tdfa_eval.md.
 
 **Stage 1 = fixed-offset captures only** (D208 add. 6: "the capture optimization that doesn't require an extra
 pass of any kind ... puts the rest on even footing"). Design of record
 docs/design/dfa_engine/fixcap_design.md, revised 2026-12-24 after reviews r354, r356 and r359 (lanes capdesign2 to capdesign4): of 877
 captures-only patterns 503 have every group at a fixed place, and 471 of them get the SPLIT (§4): search and find-all end at
-the DFA's span and fill the groups by addition, match-here keeps today's VM code. Instruction counts: search and size about
-halve, match-here unchanged; six class strings search up to x2.3 slower on text without a match, as their group-free twins
-do. The whole-artifact move to the DFA stays only for `--engine=dfa`, `&` and the UCP boundary. Owner BUILD GO for U1-U3
-("fixcap3: go") and U4a-U4d (D208 add. 7). A split that crosses a cap is dropped unrecorded, and a split's search
-never calls match-here (§4.2).
+the DFA's span and fill the groups by addition, match-here keeps today's VM code. Search and size about halve in instruction
+counts; six class strings search up to x2.3 slower on text without a match, as their group-free twins do. The whole-artifact move to the DFA stays only for `--engine=dfa`, `&` and the UCP boundary. Owner BUILD GO for U1-U3
+("fixcap3: go") and U4a-U4d (D208 add. 7). A split over a cap is dropped unrecorded; its search never calls
+match-here (§4.2).
 
 **Units** (docs/design/dfa_engine/fixcap_design.md §9):
 - U1 = RF-2 + K188: override and island refusal read row 1's recorded verdict. LANDED 7f3f7f591; r231 READY WITH
-  LISTED FIXES (F1: the verdict is recorded at the row's exits, loud CAPV_UNWRITTEN).
+  LISTED FIXES (F1).
 - U2 = RF-3: ONE parameterised DFA success writer for all six success/fill sites; `dfa_select` deleted; one
   group-0 helper `emit_group0`. LANDED 0fc9a6b73 (2026-12-15), byte-identical C; r233 READY WITH LISTED FIXES
   (F1 retry-fill hole closed by sabotage row S4538). U4 carries r233 F2 (census gate: every DFA success writes
@@ -34,13 +33,14 @@ never calls match-here (§4.2).
   `facts.def` row `group_offsets`, the kind bit derived from it; no emitted byte moved.
 - U4 the consumer, four landings: U4a groundwork LANDED (2026-12-25; register row 54 closed, `cand_finish_of` takes
   its asker, r233 F2's one-writer census; r359 fixed; no byte moved), U4b one `.rxt` target's listing (§12, `--target`) LANDED
-  (2026-12-25; r361 fixed). U4c is NEXT: the full move for no-VM or `--engine=dfa`,
-  U4d the split of the 471, with a public deny flag and stamp `RX_VM_SEARCH` (one abi step); only U4d waits for the
-  timing rule (§6: 69 patterns, one night window, five classes judged each by itself). U4d first needs a small critic round (r359).
+  (2026-12-25, r361). U4c LANDED (2026-12-25; r364 fixed): a full DFA artifact reports fixed-place groups under
+  `--engine=dfa`, and by default where no VM can run the pattern (`&`, a UCP boundary in utf8); no earlier artifact
+  moved, no abi event. U4d is NEXT, the split of the 471, with a public deny flag and stamp `RX_VM_SEARCH` (one abi step); only U4d waits for the
+  timing rule (§6: 69 patterns, one night window, five classes judged each by itself). U4d first needs a small critic round on
+  fixcap_design.md §4.1, §4.2, §4.5, §4.7 (r359).
 - Next after U4: group 0 at a fixed place, `(?<0>B)` (§7), then tag edges (§8).
 - U5 the VM consumer: DEFERRED (D77).
 
-**Later stages** (not designed): the operation-free and tagged finish passes, timed against stage 1; register
-row 52. Related rows it narrows at U4: [CAP-SPAN], [CAPS-KNOWN], [CAPTURES-DFA-MB].
+**Later stages** (not designed): operation-free and tagged finish passes, timed against stage 1; register row 52. U4 narrows [CAP-SPAN], [CAPS-KNOWN], [CAPTURES-DFA-MB].
 **Backreferences are separate** (D208 add. 1): reporting a capture is tags; matching a backreference on the DFA
 needs its own proof ([BACKREF-FINITE], [BREF-SPAN]); see pred_mapping.md.
