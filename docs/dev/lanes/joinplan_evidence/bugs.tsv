@@ -3,18 +3,18 @@ K175	neither	a choice read which argument the caller used
 K176	neither	emitted code: a walk steps from a dead state
 K177	prevented 3	a DFA over the size limit had no way back to the VM
 K178	neither	a proof reads states no text reaches
-K179	prevented 3	the same for the NFA limit
-K180	shown 2	the same text as K188; its other half: asked of an attempt that is not the one shipped
+K179	shown 3	the same for the NFA limit
+K180	neither	asked of an attempt that is not the one shipped
 K181	neither	a price: one attempt is not always cheap
 K182	neither	a restart drops a match in flight
 K184	neither	emitted text of a bracket
 K186	shown 4	a search that re-seeds chosen with a next step that does not
-K188	prevented 2	the text named a cause from the engine, not from who fills the groups
+K188	neither	a fixed text named a cause and asked nothing; the groups value (captures work) shows it
 K189	neither	a price: byte rates for utf8
 K190	neither	the refusal named the wrong construct
 K192	neither	a jump searches the same text again
 K195	neither	a scan reads the same text again
-K199	neither	the same
+K199	shown 1	the attempt scan taken as proof that a byte is absent
 K201	neither	the same
 K202	neither	the same
 K207	shown 3	two limits never reached the retry list
@@ -31,5 +31,5 @@ K244	shown 3	a dial cell has no way back when the size is refused
 K245	neither	a backward step passes its bound
 K249	shown 1	a search taken as proof of a byte it does not look for
 K258	neither	emitted code of a lazy loop
-K261	neither	a fact counted states no text reaches; its second cause, a machine asked too early, is phase 5's
+K261	neither	a fact counted states no text reaches; its second cause, a machine asked too early, is phase 1's
 K262	shown 1	a scan taken as proof because no count was loosened
