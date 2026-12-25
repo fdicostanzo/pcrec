@@ -1,7 +1,7 @@
 /* jumptab driver. list.h: V(name) per form, today first.
  *   drv answers FILE PATTERN     FILE: length-prefixed small subjects; every start of each, every form against libpcre2 (byte mode) and today
  *   drv all PATTERN TEXT..       find-all on whole texts, every form against libpcre2; and the counting form's steps and state changes
- *   drv time ROUND REPS NS TEXT..   groups on one core: for every text, REPS times, every form in turn (the first form rotates); a sample is
+ *   drv time ROUND REPS NS TEXT..   groups on one core: for every text, REPS times, every form in turn (first form and stride move, NT is a power of two), one untimed pass first; a sample is
  *                                find-all repeated until about NS ns. cycles, instructions, branch misses: user mode, this process.
  *                                a form whose one pass takes over 40 ms is run ONCE a round (column 5 = samples)
  *   drv here ...                 the same for the match-here entry, a list of places in each text; numbers are per CALL
@@ -59,7 +59,7 @@ int main(int c,char**v){
     if(z>4e7)rs[j]=1;else for(;;){z=now();for(long i=0;i<k;i++)run(hr,j,b,n,&h[j]);z=now()-z;if(z>=ns*0.7||z>ns*0.4&&k==1)break;k=z<ns/20?k*10:(long)(k*ns/z)+1;}
     K[j]=k;}
    int bad=0;
-   for(int r=0;r<reps;r++)for(int j0=0;j0<NT;j0++){int j=(j0+r)%NT;if(r>=rs[j])continue;long k=K[j];unsigned long hh=0;uint64_t x[3][3];
+   for(int r=0;r<reps;r++)for(int j0=0;j0<NT;j0++){int j=(j0*(2*(r%(NT/2))+1)+r)%NT;if(r>=rs[j])continue;long k=K[j];unsigned long hh=0;if(rs[j]>1)run(hr,j,b,n,&hh);uint64_t x[3][3];
      ioctl(fd[0],PERF_EVENT_IOC_RESET,PERF_IOC_FLAG_GROUP);double z=now();ioctl(fd[0],PERF_EVENT_IOC_ENABLE,PERF_IOC_FLAG_GROUP);
      for(long i=0;i<k;i++)run(hr,j,b,n,&hh);
      ioctl(fd[0],PERF_EVENT_IOC_DISABLE,PERF_IOC_FLAG_GROUP);z=now()-z;if(hh!=h[j])bad=1;
