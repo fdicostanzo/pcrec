@@ -22,6 +22,6 @@ the other:
 - **run_vm_tests.sh** — the section runner (`make test-vm`, and one of `make test`'s lines).
 - **run_trail_compact.sh** + **trail_compact_driver.c** + **trail_checkpoints.py** — [K134] the trail compaction (`docs/spec/limits.md` §4): the checkpoint cycle/margin check on each witness, answers at every trail capacity against a large-buffer run, the floor only a compaction answers below, the `4n + 17` boundary, every witness's one fast-tier escalation, the bounded-work run, and the corpus-wide checkpoint check (on by default, ~10 s; `TRAIL_CORPUS=0` skips it). In `make test-vm`; mech arm `trailcompact` (S1790-S1799).
 
-- **run_subject_ceiling.sh** + **ceiling_check.py** + **ceiling_driver.c** — [K236] generated patterns run at every length up to their stamped `subject_ceiling`: no give-up, answers equal to libpcre2's. In `make test-vm`; mech arm `ceiling` (S5366-S5371).
+- **run_subject_ceiling.sh** + **ceiling_check.py** + **ceiling_driver.c** — [K236] generated patterns run at every length up to their stamped `subject_ceiling`: no give-up, answers equal to libpcre2's. In `make test-vm`; mech arm `ceiling` (S5366-S5371, S5400-S5411, one a term of the price).
 
 History (long narrative moved verbatim, not auto-injected): `docs/dev/history/claude_md/tests__vm.md`.

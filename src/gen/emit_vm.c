@@ -850,8 +850,8 @@ typedef struct {
     int      *rgn_nw;     /* |W(i)| */
     Cost     *rgn_cost;   /* region i's own cost, memoised (§5.7) */
     /* How `vm_cost`'s hold fields are being priced (`vm_held`): for a subject
-     * of `hold_len` bytes (0: they are not read yet), a bounded repeat's iterations counted whole
-     * or per byte; `hold_reads_len` is set where the length was read. */
+     * of `hold_len` bytes (0: they are not read yet), a bounded repeat's
+     * iterations counted whole or per byte; `hold_reads_len` is set where the length was read. */
     long long hold_len;
     bool      hold_whole;
     bool      hold_reads_len;
@@ -2652,7 +2652,9 @@ static Hold hold_loop(Hold body, long long empty, long long peak, long long step
  *  a scan that gives bytes back the frames go; the trail keeps what the scan
  *  (`back`)                     wrote, and the bytes that would pay are free
  *                               again. So the whole scan is constant, over the
- *                               `hold_len` bytes it can read.
+ *                               `hold_len` bytes it can read. No witness: the
+ *                               artifact's trail compaction frees the repeated
+ *                               writes first, and no price here counts on it.
  *
  * THE ITERATION UNDER WAY that has consumed nothing yet is not one more: every
  * rung tests, before it pushes, that a non-nullable body's least width is
