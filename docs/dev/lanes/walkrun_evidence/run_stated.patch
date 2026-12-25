@@ -1,0 +1,6 @@
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ req_pres_spans
+-    const bool stated_run = !req_walk_set(cx, &own) && run->whole_len >= 2;
++    const bool stated_run = run->whole_len >= 2;
++    req_walk_set(cx, &own);
