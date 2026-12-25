@@ -324,6 +324,7 @@ ExtResult pcrec_ngport_declare(Ctx *cx, const RegRow *rw, ExtWant want,
             Ast *cap = pcrec_ast_node(cx, A_CAP);
             cap->l = body;
             cap->u.cap.no = capno;
+            cap->reg_at = at;   /* as parse.c's plain group */
             body = cap;
         }
 

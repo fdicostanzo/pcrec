@@ -94,7 +94,7 @@ int main(void)
 '''
 
 
-PINNED = (302, 1594)      # patterns, cases of the committed cases.tsv
+PINNED = (306, 1636)      # patterns, cases of the committed cases.tsv
 
 
 def unesc(t):

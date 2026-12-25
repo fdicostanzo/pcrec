@@ -1,0 +1,1 @@
+PASS: corpus: 503 patterns, 1461379 subjects, 477023 matches (474 patterns matched, 503 with the whole-text column): every group as libpcre2 has it

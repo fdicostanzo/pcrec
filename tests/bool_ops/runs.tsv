@@ -31,3 +31,4 @@
 -e utf8	(?:.&~\x{e9})+	\0303\0251\0342\0202\0254a	match 2 6
 --count-groups	(a)&b	-	1
 --count-groups	a&b	-	0
+-	(x)(?:a&a)	.xa	match 1 3

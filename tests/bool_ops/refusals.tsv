@@ -76,11 +76,13 @@ tilde	-	a&(?i)~b	6	'~' stands only at the very start of an operand of '&', befor
 10	-	(?<=xy)^(?:a&a)	0	(?<=...) needs the VM engine, which cannot run '&'
 10	--no-captures	(b(?1)?)(?:a&a)	2	(?1) needs the VM engine, which cannot run '&'
 10	--no-captures -fno-splice-calls	(ab)(?1)(?:a&a)	4	(?1) needs the VM engine, which cannot run '&'; write the group out where it is called
-11	-	(a)&a	0	captures need the VM engine, which cannot run '&'; pass --no-captures
+11	-	(a)?&a	0	captures need the VM engine, which cannot run '&'; pass --no-captures
+11	-	(a)b&(c|a)b	5	captures need the VM engine, which cannot run '&'; pass --no-captures
 11	-	\d+&(\d)\d*	4	captures need the VM engine, which cannot run '&'; pass --no-captures
-11	-	(x)(?:a&a)	0	captures need the VM engine, which cannot run '&'; pass --no-captures
+11	-	(x)?(?:a&a)	0	captures need the VM engine, which cannot run '&'; pass --no-captures
 11	-	a&(~b&~c)	2	captures need the VM engine, which cannot run '&'; pass --no-captures
-11	--engine=vm	(a)&a	0	captures need the VM engine, which cannot run '&'; pass --no-captures
+11	--engine=vm	(a)?&a	0	captures need the VM engine, which cannot run '&'; pass --no-captures
+12	--engine=vm	(a)&a	3	--engine=vm needs the VM engine, which cannot run '&'
 12	--engine=vm	a&b	1	--engine=vm needs the VM engine, which cannot run '&'
 12	-fprefilter	a&b	1	-fprefilter needs the VM engine, which cannot run '&'
 12	--emit-ir	a&b	1	--emit-ir needs the VM engine, which cannot run '&'

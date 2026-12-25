@@ -4892,3 +4892,5 @@ never edited afterwards.
 - `plantcheck_report.md` — every mech plant still compiles (2026-12-24, lane plantcheck, sonnet): `m6read_check_sab_anchors.py --compile`, `[SABCOMPILE]` in test-codegen, S4793 repaired.
 - `cutsuite_report.md` — K259: a mech arm whose runner ends non-zero with 0 failures is unmeasured; seven plants keep their symbol used (2026-12-24, lane cutsuite, sonnet).
 - `mechtrust_report.md` — review r362 repaired on the joined K259 and compile-pass branches: one `LOADERS` table, two mech arms (2026-12-24, lane mechtrust, sonnet).
+- `capu4c_report.md` — [ENG-TDFA] U4c: a full DFA artifact reports groups at fixed places (2026-12-25, lane capu4c).
+- `capu4c2_report.md` — U4c, the r364 fixes F1-F7: D27 cases regenerated, NULL asks, two witnesses, S5446 (2026-12-25, lane capu4c2, sonnet).
