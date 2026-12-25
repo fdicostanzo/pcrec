@@ -71,7 +71,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-14): U3 step 4 (lookaround default flip) LANDED at merge 0ee804f35 (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
-  next: U7 (`A & B`, `A & ~B`): design rev 3 (docs/design/checkers/span_row.md); no size limit of its own (D219). BUILD GO for U7a to U7e (D222); U7a to U7d landed (U7d 2026-12-23: `--features all,bool-ops` compiles them); next U7e, the package made public. U4 needs re-sizing. Order: D212 add. 1
+  next: U7 (`A & B`, `A & ~B`): design rev 3 (docs/design/checkers/span_row.md); no size limit of its own (D219). BUILD GO for U7a to U7e (D222); U7a to U7e landed (public 2026-12-23, `--features all,bool-ops`); next U5, tag edges (owner question `tag-edges-next`). U4 needs re-sizing. Order: D212 add. 1
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
   2026-12-07 record: U2e-2 complete; U2f CLOSED 34a4e4412 (tests/checkers_d27: 142,586 D27 cells, 0 wrong vs libpcre2 in both modes; found K177, K178, both fixed; review r187). Lever-only, default byte-identical. U3 steps 1-3d landed; step 4 (the flip) STARTED 2026-12-13, lane u3flip.
   NOTE (2026-12-05, r175 GENERAL-4): U3 prerequisites (the default flip): r161 rep 10's moved fallback artifact + its instructions:u figure; a size policy (product artifacts x3-x13 the VM's on heavy rows); the island refusal wording (D174); rev-end vs unanchored cost with a `-fno-rev-end` arm; LANDING-DELETE-OR-PROVE (CLOSED 2026-12-07, lane landproof: decline kept, theorem refuted on primed machines); r188 F7 the `pinned` assert (CLOSED 2026-12-07, lane pinproof: decline kept, premise refuted on primed machines, the assert reads the primed fact) and cover-entry settled first; a public deny + its spec section; the carried rows naming the flip. Record: docs/dev/reviews/2026-12-05-r175-u2e2b6.md
@@ -2843,7 +2843,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [REGEX-BOOL-OPS] STATE:not-started — `&` (intersection) and `~` (complement) as pcrec-proper regex syntax, outside any predicate program
   filed: 2026-12-01 owner via the predicate manager (P-73): "Pcrec proper could add & or even ~ but it would not be specifically part of predicate"
   status (2026-12-23): raised: D214 (the optional `bool-ops` package holds `&` and `~`), D222 (build go). Built by [CHECKERS] U7b and U7d, public with U7e; `~` outside `&~` waits for its meaning. Since 2026-12-01 open: the label-only group `(?<:x>...)` the predicate manager may route here
-  next: closes with [CHECKERS] U7e
+  next: `&` and `&~` are public ([CHECKERS] U7e); left: a `~` outside `&~`, and the label-only group
   refs: [CHECKERS] U7; D196 add. 2 (mechanism untethered from syntax); [COND-FAMILY]
 - [RUN-LOWINFO-HEAD] STATE:not-started — run's head position is a low-information class tail (`\w+`) after rule (1)
   filed: 2026-11-15 manager (review 2026-11-15 r1 posts2 EMITTED-1, NOTED; filed by lane fixposts2)
