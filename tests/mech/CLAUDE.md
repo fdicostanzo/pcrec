@@ -12,6 +12,7 @@ copied number. Docs should cite this script's output, not a hand-typed count.
 
 - **run_sabotage_matrix.sh** — the driver.
 - **lib/replace.py** — the ONLY thing that edits a sabotaged file.
+- **scripts/m6read_check_sab_anchors.py** (outside this directory) — the standing tripwire: anchors resolve, runner plants apply, and `--compile`: every row's plant still compiles.
 - **reach_only_selftest.sh** ([MECH-REACHONLY], 2026-10-21) — self-test of `REACH_ONLY=1` (see its section below): a live probe, a failing probe, a declared-UNREACHED one.
 - **nocompile_selftest.sh** (review 2026-10-24 r1 subst, CHK-1) — self-test of the compile gate (`NOCOMPILE_ERE`: a failing arm whose log shows compiled code failing is ANOMALY, never DETECTED): S1354's original non-compiling plant must read ANOMALY, its warning-clean plant DETECTED; [MECH-NOCOMPILE] also covers `SAB_EXPECT=COMPILE-CATCH` (declared + compiles-fail = DETECTED-BUILD, declared + builds = UNEXPECTED) and the anomaly ceiling (exit 1 above `MECH_ANOMALY_CEILING`).
 - **rows_for.sh** ([TT-8], 2026-08-23) — lists the `SAB_ID`s whose `SAB_FILE`/`SAB_FILE2`/`SAB_HARNESS_TARGET` matches one or more given paths, at a path-component ...
