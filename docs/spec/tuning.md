@@ -65,6 +65,7 @@
   - [§2.59](#s2-59) The lone test (the kit deny `--memfn=no-lone-byte`, no bit)
   - [§2.60](#s2-60) The price of a search (the kit deny `--memfn=no-pair-price`, no bit)
   - [§2.61](#s2-61) The text is tested first (the kit deny `--memfn=no-text-first`, no bit)
+  - [§2.62](#s2-62) rev-floor (internal key x21)
 - [§3](#s3) The DFA scan's stamps
   - [§3.1](#s3-1) A VM hybrid carries the scan's stamps
   - [§3.2](#s3-2) `rx_info` carries the same facts at run time
@@ -175,6 +176,7 @@
 | 2.59 | `--memfn=no-lone-byte` (a kit deny) | — | on | answer-identical | — | `<PREFIX>_REQ_WHY`, else none (the emitted text) |
 | 2.60 | `--memfn=no-pair-price` (a kit deny) | — | on | answer-identical | — | `<PREFIX>_REQ_RUN`'s `@`, `<PREFIX>_REQ_BYTE`, `<PREFIX>_DFA_SCAN` and the search stamps that follow it (§2.60¶2), `<PREFIX>_MEMFN_LIBC`, `<PREFIX>_MEMFN_FORMS`, else none (the emitted text) |
 | 2.61 | `--memfn=no-text-first` (a kit deny) | — | on | answer-identical | — | none (the emitted text) |
+| 2.62 | test-only lever (rev-floor) | x21 | on | answer-identical | — | none (the emitted text) |
 
 <a id="s2-1"></a>
 ### 2.1 possessify (internal key x6)
@@ -963,7 +965,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 
 <a id="s2-41-p7a"></a>[2.41¶7a] **Which rows are the kit's** (R17-b′ B3b, `docs/design/memfn/r17b_prime.md` §4.4, handoff framing (a)): none of this table's. The handoff chooses the ORIGIN, which stays pcrec's: `K`, the moved start and its rounding, the re-entry, and the K admission of ¶8a are pcrec's rows over pcrec's facts. What the kit decides is the presence the admission reads (§2.29¶1): its links say which landmark the pre-check tests (the run where it tests it, or the one byte where no run is stated, `<PREFIX>_REQ_RUN`/`<PREFIX>_REQ_BYTE`, which must and do name the same choice; where the kit declines a stated run, the leading member its links name, whose `K` is read from that member). Under `--memfn=no-fd-pres-pick` an emitted pre-check also tests every member and the whole run, each other member after the landmark it keeps; where the forward scan re-enters the handoff (¶8a) the landmark is searched alone and every other member is asked ahead of it, at the entry and, once the scan has passed its kept position, at the re-entry. Each is a fact every match holds at or after `max(0, start + min(0, K))` (the whole run from its own `K`, which is negative where it begins inside a lookbehind; a member from the start), so its miss answers no match at the entry and at the re-entry alike, and the kept position is the landmark's.
 
-<a id="s2-41-p8"></a>[2.41¶8] Under a multibyte encoding a moved start is rounded up to the next character start, through the encoding backend's start predicate and bounded only by the subject's end; a start that did not move is used as the caller gave it, so `-fno-startpos-guard`'s semantics are unchanged. `\G` keeps asserting at `startpos`, and the DFA's reverse pass keeps `startpos` as its lower bound.
+<a id="s2-41-p8"></a>[2.41¶8] Under a multibyte encoding a moved start is rounded up to the next character start, through the encoding backend's start predicate and bounded only by the subject's end; a start that did not move is used as the caller gave it, so `-fno-startpos-guard`'s semantics are unchanged. `\G` keeps asserting at `startpos`. The DFA's reverse pass, which finds where the match begins, goes back no further than the moved start (§2.62).
 
 <a id="s2-41-p8a"></a>[2.41¶8a] **The re-entry.** The same flag denies the forward scan's prefilter row `handoff` (axis `prefilter`, `<PREFIX>_DFA_PREFILTER "handoff"`), which re-enters the handoff wherever the forward scan of a DFA artifact's search body is back at its start state with nothing accepted — a fresh search from the scan position, so the same argument applies there. At `K < 0` it does NOT apply: the forward scan's start state recognises only the bytes a match CONSUMES, so a match begun before the scan position whose run lies further back, inside its lookbehind, can be in flight there (`(?<=foobar)\d*x` on `foobar12x`: the match begun at 6 is in flight at 7 in the start state, and no `foobar` occurs at or after 1), and the start-byte row below takes the artifact. The exception is a PRIMED machine, which exists only where the DFA hosts a lookaround as a checker product (§2.32 row 2; not under `-fno-long-lookaround-dfa`): its start state reads the lookbehind's own bytes from the start-index column, so a match in flight there is the fresh search's own, and the row applies at `K < 0` wherever the machine's start state is fresh at every position it can be re-entered (the `s0-fresh` fact). On a primed machine that fact gates the row at every `K`, not only below zero: where it fails the start-byte row takes the artifact at `K >= 0` too. It finds the landmark's least candidate `c` at or after the scan position (¶1; the candidate last found, while it is still ahead, else the same pre-check search re-asked; none answers no match) and moves the scan to `c − K` where that is ahead, rounded up to a character start under a multibyte encoding and re-seeded where the machine carries a context seed. The scan only moves forward. A necessary byte the pre-check also tests, and the landmark does not hold (`q` beside the run `ab` in `(?<=ab)ab[a-z]*q`), keeps its own last found position the same way: it is asked again only once the scan has passed that position, none answers no match, and one forward scan reads the subject at most once for each such byte. The kept position lasts for one call of the scan: a VM hybrid that runs its prefilter again after a failed attempt starts it again. The row is ranked below the offset-set and run-pinned rows and above the start-byte rows, which it replaces where it applies; it applies where the `handoff` row above applies, on the artifact's own search body or inside a VM hybrid's prefilter (whose own answers, and so the VM's attempts, are unchanged: its forward scan is the same unanchored scan over the prefilter's language, in which the landmark is necessary at the same offsets), and, under the byte-rate prior (`<PREFIX>_FINDINGS`; cardinality where there is none), its expected jump beats the displaced row's expected skip: with `h` the landmark's hit rate (a byte's mass, or the product of the masses of the positions of the run the pre-check verifies, its verified extent) and `m` the mass of the byte set the start-byte row below it scans (all bytes where that row is `none`), `1/h − max(K, 0) > 1/m`. Where no start-byte row applies that is `max(K, 0) × h < 1`, the landmark's mean gap clearing `max(K, 0)`. The prior's PICK of the necessary byte (§2.27) never reads `K`.
 
@@ -1275,6 +1277,15 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 
 <a id="s2-61-p4"></a>[2.61¶4] **Dial:** no cell, NOT A RUNG (§5.4).
 
+<a id="s2-62"></a>
+### 2.62 rev-floor (internal key x21)
+
+<a id="s2-62-p1"></a>[2.62¶1] **Denies** THE REVERSE PASS'S FLOOR. A DFA search reads forward to where a match ends and then backward to where it begins. The backward pass stops where the forward scan STARTED: the caller's start, or the start the pre-check's handoff moved it to (§2.41¶1), below which no match begins. So one match at the end of a long text costs the backward pass the match, not the text the jump skipped: `\bkey=[a-z]+[^#]*d\b` on 256 KiB with one match at the end takes 25,000 instructions with the floor and 4.5 million without. It holds for the byte scan and for the `"char-step"` scan. The floor is the scan's start, never a position a later re-entry moved to (§2.41¶8a): a match begun before that one can still be in flight. What stands before the floor is still read as context, the character before it and a lookbehind's bytes. A VM hybrid's prefilter call already begins at the moved start.
+
+<a id="s2-62-p2"></a>[2.62¶2] ANSWER-IDENTICAL. Default: on. A test-only lever (`build/pcrec-harness` only, D195); a caller's `-fno-req-handoff` (§2.41) leaves no moved start and so no floor above its own. No stamp of its own, no abi event: only an artifact whose scan starts at a handoff moves. **It can be slower** on a text dense in matches, by how the C compiler assigns registers around the forward loop: over 236 patterns of the test corpus, each on its worst text, 13 cost more than 5 % and the worst 16 % in instructions.
+
+<a id="s2-62-p3"></a>[2.62¶3] **Dial:** no cell, NOT A RUNG (§5.4).
+
 <a id="s3"></a>
 ## 3. The DFA scan's stamps
 
@@ -1472,6 +1483,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | `--memfn=no-lone-byte` | — | — | — | — | — | §2.59; NOT A RUNG: one more `memchr`, not a size/speed trade |
 | `--memfn=no-pair-price` | — | — | — | — | — | §2.60; NOT A RUNG: which byte is searched for, not a size/speed trade |
 | `--memfn=no-text-first` | — | — | — | — | — | §2.61; NOT A RUNG: the order of a hit's tests, not a size/speed trade |
+| rev-floor (internal key x21) | — | — | — | — | — | §2.62; NOT A RUNG: where a pass stops, not a size/speed trade |
 | `-fno-req-handoff` | — | — | — | — | — | §2.41; NOT A RUNG: removes a rescan, not a size/speed trade |
 | `-fno-start-set` | — | — | — | — | — | §2.42; NOT A RUNG: removes attempts and scan steps that cannot begin a match |
 | `-fno-req-run-fold` | — | — | — | — | — | §2.39; NOT A RUNG: a narrower or wider necessary fact, not a size/speed trade |
