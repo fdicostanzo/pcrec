@@ -4,7 +4,7 @@
 
 Plan: `docs/design/choice_join_plan.md`, revision 2 after review r375. Owner's page: `joinplan_owner.md`. Nothing under `src/` changed; no build go.
 
-- Four phases, in the order 3, 1, 4, 6. The old 5 is inside 1; the rest of 2 goes with captures unit U4d-iii; 4 waits until a tie is to be cut.
+- Four phases, in the order 1, 3 (with the character DFA), 4, 6 (main changed it; the lane proposed 3 first). The old 5 is inside 1; the rest of 2 goes with captures unit U4d-iii; 4 waits until a tie is to be cut.
 - Prices sentence (F1) repeated: over 10 % behind the best, of 489: known costs 2, today's order 33, one average price per row 79.
 - The option list is settled (four lists), and the tie is tried on the real 57 rows: nine ways to forget, each stops a plain `make`; the compiler so built writes the same C on 6,232 of 6,232 patterns.
 - Readers of phase 1: twelve planted on 4debcc6e8. New witnesses for `dominated` and the end marks; two readers have none, with the reason.

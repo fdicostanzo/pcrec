@@ -9,7 +9,7 @@ EVIDENCE: `docs/dev/lanes/joinplan_evidence/`; section 9 says what each file is
 **The answer in short**
 
 1. **Two phases to build, one that waits for a reason, one at the end.** Phase 1: what does the scan prove. Phase 3: every choice names its way back. Phase 4 waits until a tie is to be cut. Phase 6 deletes the hand-kept lists. The old phase 5 is inside phase 1; what was left of phase 2 goes with captures step 4.
-2. **Phase 3 goes first.** It waits for nothing, and the character DFA needs it. It is the only phase that concerns what a user can meet, a legal pattern refused; but I looked for such a hole today and found only the one the spec already states.
+2. **Phase 1 goes first** (main, 2026-12-25), once K262 is merged. Phase 3 mends nothing today; it lands before or with the character DFA's build, its first customer, never after.
 3. **The choice is made slot by slot, in today's order, among what is possible.** The SHAPE of the choice costs little; the PRICES decide, and simple prices are worse than today's order (3.3).
 4. **What costs speed is today's fixed order.** On 33 of 489 patterns, another path that exists today is over 10 % cheaper. That is pricing work under D186, and no phase here does it.
 5. **A forgotten answer can stop the build on our real table.** Tried in a borrowed copy: 57 rows tied, nine kinds of forgetting, each stops a plain `make`; the compiler built from it writes the same C (section 2).
@@ -18,6 +18,14 @@ EVIDENCE: `docs/dev/lanes/joinplan_evidence/`; section 9 says what each file is
 Numbers are RUN unless "by reading" stands beside them. Line counts of code to come are estimates by reading, unless a trial is named.
 
 > ORDER, main (2026-12-25; wins over the text below): phase 1 first, once K262 is merged; phase 3 rides with the character DFA (D235), its first customer, since it mends nothing today (D77: build at a need); 4 when a tie is to be cut; 6 last.
+>
+> BEFORE A BUILDER STARTS PHASE 1, main (2026-12-25, after the re-check; wins over the text below):
+> 1. Facts A and B stay ONE ACCESSOR in `emit_dfa.c`: both read a choice's result, which the facts record's rule ("a pure function of the tree and `cx->opt`") excludes. Only the machine's half (`pcrec_nfa_needs_run`) may become a fact.
+> 2. The record already has a machine step, `PF_E3_MACHINE`, and asked too early, or on the attempt scan, it answers a quiet "absent" (`pf_route_unsealed`). The builder adds a step sealed on BOTH branches, and where there is no scan, outside that rule, and shows with a planted early question that the compile STOPS.
+> 3. The list of machine forms and the 48 `island` lines are OUT of phase 1: they wait for D235's design (D77). The estimate 260 / 170 is made again without them.
+> 4. The listing is IN: for K199, K249 and K262 "visible" means the listing. Its spec moves with it, `--emit-facts` as well as `--emit-ir`; the builder settles whether that is an abi event.
+> 5. Still not noticed by the build, to be closed or stated: a row with the macro and nothing else (only the trace build's self-check sees it), and a new question added as a plain field.
+> 6. The order of the steps inside the phase and the home of the forced-answer test build are written first. The start table's file is changed by lane/landstack10 and lane/k262: the phase starts after both.
 
 ## 1. Goals
 
@@ -210,7 +218,7 @@ Phases keep their old numbers. **2 is gone:** the value, its table and the wrong
 Sabotage rows were counted by function name; they are floors, and a phase re-aims those whose text it moves.
 For scale: the code of K262's fix, 142 added lines, was written and tried by its lane in 26 minutes. Suites and critic rounds come on top and are not estimated.
 
-**Which goes first: 3.** It waits for nothing, it guards the one thing a user would feel, and it touches other files than phase 1 (`compile.c` and `limits.def`; phase 1 is in `emit_dfa.c`, `emit_vm.c` and the facts). The case for 1 is that the character DFA (D235) is designed on it; but that design needs the lists of 2.2 settled, not built, and of the two phases it is 3 that keeps its patterns from being refused (2.4). If K262 is merged before 3 starts, the two can run side by side.
+**Which goes first: 1** (main, 2026-12-25). It serves the open class (K249, K262, K199). Phase 3 lands before or with the character DFA's build (`fit_sel1_eligible` refuses a way back to every `island_route`, so that DFA's first large pattern would be refused); it has no date, because D235 is a design go only.
 
 ### Phase 3: every choice names its way back
 
