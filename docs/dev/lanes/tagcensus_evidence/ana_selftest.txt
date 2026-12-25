@@ -1,0 +1,10 @@
+ok   all good                               want DESIGN, both             got DESIGN, both blocks: table and code
+ok   writes gain nothing                    want DESIGN, the smaller      got DESIGN, the smaller half: table and code
+ok   no time to win                         want NO, for speed (test 1)   got NO, for speed (test 1)
+ok   time, not given back                   want NO, for speed (test 2)   got NO, for speed (test 2)
+ok   two losers no line holds               want EXCEPTION                got EXCEPTION to the owner: table and code
+ok   big machines lose, a line cuts them    want DESIGN, both             got DESIGN, both blocks: table and code
+ok   a noisy box                            want UNDECIDED                got UNDECIDED (a kind has no say, or under 20 patterns with a natural cell)
+ok   no natural cell                        want UNDECIDED                got UNDECIDED (a kind has no say, or under 20 patterns with a natural cell)
+ok   a wrong answer RED
+selftest: 0 of 9 wrong
