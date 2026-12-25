@@ -14,5 +14,5 @@ SAB_DESC='the landmark walk never relocates on a landmark the last verify read p
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S1827.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) break;\n"'
-SAB_AFTER='    pcrec_sb_puts(c, "        if (0 && landmark_position < lmwalk_reach) break;\n"   /* SABOTAGE S1827 */'
+SAB_BEFORE='               "            lmwalk_reach = scan_position;\n"'
+SAB_AFTER='               "            (void)scan_position;\n"   /* SABOTAGE S1827: the guard is never armed */'

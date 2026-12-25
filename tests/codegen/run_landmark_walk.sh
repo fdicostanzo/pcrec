@@ -128,10 +128,13 @@ EOF
 # landmarks, best of 5, each sample repeating the search for 20 ms. The
 # guarded walk is linear (about x4), the unguarded one quadratic (about x16);
 # the line between them is x8. THE CONTROL builds the same artifact with the
-# guard taken out of its text and must be over the line: if it is not, the
-# witness no longer reaches the guard and this cell certifies nothing.
+# guard disarmed in its text and must be over the line: if it is not, the
+# witness no longer reaches the guard and this cell certifies nothing. The cut
+# is the one place that moves the guard's bound, which every form of the guard
+# reads. The text ends in the needed byte (a space no match can use): without
+# it the needed-byte test (D232) answers first and hides the guard.
 pat='[a-z]+@(?:[a-z]+@)*[a-z]+ '
-guard='if (landmark_position < lmwalk_reach) break;'
+guard='lmwalk_reach = scan_position;'
 cat > "$WORKDIR/reach.c" <<'DRIVER'
 #include <stdio.h>
 #include <stdlib.h>
@@ -140,15 +143,16 @@ cat > "$WORKDIR/reach.c" <<'DRIVER'
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
 int main(int argc, char **argv) {
     size_t n = argc > 1 ? strtoul(argv[1], 0, 10) : 0;
-    unsigned char *s = malloc(2 * n);
+    unsigned char *s = malloc(2 * n + 1);
     if (!s) return 2;
     for (size_t i = 0; i < n; i++) { s[2 * i] = 'a'; s[2 * i + 1] = '@'; }
+    s[2 * n] = ' ';
     ptrdiff_t caps[1][2];
     double best = 0;
     for (int k = 0; k < 5; k++) {
         double t0 = now(), t;
         long calls = 0;
-        do { if (rx_search(s, 2 * n, 0, caps) != 0) return 3; calls++; } while ((t = now() - t0) < 0.02);
+        do { if (rx_search(s, 2 * n + 1, 0, caps) != 0) return 3; calls++; } while ((t = now() - t0) < 0.02);
         if (!k || t / calls < best) best = t / calls;
     }
     printf("%.0f\n", best * 1e9);
@@ -174,7 +178,7 @@ if "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx -o "$WORKDIR/g.c" --pattern "
     if [ "$(grep -cF "$guard" "$WORKDIR/g.c")" != 1 ]; then
         bad "[reach] control: the artifact does not hold the guard line '$guard' exactly once"
     else
-        sed 's/if (landmark_position < lmwalk_reach) break;/if (0 \&\& landmark_position < lmwalk_reach) break;/' "$WORKDIR/g.c" > "$WORKDIR/u.c"
+        sed 's/lmwalk_reach = scan_position;/(void)scan_position;/' "$WORKDIR/g.c" > "$WORKDIR/u.c"
         if u="$(reach_growth "$WORKDIR/u.c" unguarded)"; then
             read -r u1 u2 <<< "$u"
             if [ "$u2" -ge $((8 * u1)) ]; then ok "[reach] control, reached: with the guard cut out $u1 -> $u2 ns (x8 or more)"
