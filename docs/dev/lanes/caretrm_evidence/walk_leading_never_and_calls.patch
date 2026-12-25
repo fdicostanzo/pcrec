@@ -1,3 +1,38 @@
+diff --git a/src/core/compound.c b/src/core/compound.c
+index 297719889..d68e78f2f 100644
+--- a/src/core/compound.c
++++ b/src/core/compound.c
+@@ -275,7 +275,7 @@ static bool a1_dfa_chosen(CompWalk *w)
+ static bool a1p_partly_anchored(CompWalk *w)
+ {
+     return pcrec_nfa_has_start_anchor(&w->cx->job->nfa) &&
+-           !pcrec_start_anchor_all(w->root) && !pcrec_emit_one_attempt(w->cx);
++           !pcrec_start_anchor_all(w->cx, w->root) && !pcrec_emit_one_attempt(w->cx);
+ }
+ 
+ /* A1m: P's plain compile is not proven to match nothing (`ab\A`): the empty
+diff --git a/tests/mech/sabotages/S5476_split_every_asks_one_position.sh b/tests/mech/sabotages/S5476_split_every_asks_one_position.sh
+index d7f4bf7ac..f0fa501a8 100644
+--- a/tests/mech/sabotages/S5476_split_every_asks_one_position.sh
++++ b/tests/mech/sabotages/S5476_split_every_asks_one_position.sh
+@@ -9,5 +9,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
+ SAB_REACH_POP='tests/compound/run_compound_unit.sh|check_declines\.py|1'
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='!pcrec_start_anchor_all(w->root) &&'
++SAB_BEFORE='!pcrec_start_anchor_all(w->cx, w->root) &&'
+ SAB_AFTER='pcrec_start_anchor(w->root) == PCREC_SANCH_NONE &&'
+diff --git a/tests/mech/sabotages/S5480_split_fully_anchored_admitted.sh b/tests/mech/sabotages/S5480_split_fully_anchored_admitted.sh
+index 8c9c99d80..00a214e5f 100644
+--- a/tests/mech/sabotages/S5480_split_fully_anchored_admitted.sh
++++ b/tests/mech/sabotages/S5480_split_fully_anchored_admitted.sh
+@@ -9,5 +9,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
+ SAB_REACH_POP='tests/compound/run_compound_unit.sh|check_declines\.py|1'
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='!pcrec_start_anchor_all(w->root) &&'
++SAB_BEFORE='!pcrec_start_anchor_all(w->cx, w->root) &&'
+ SAB_AFTER='true &&'
 diff --git a/src/facts/startanch.c b/src/facts/startanch.c
 index bedcf3c7f..63621f496 100644
 --- a/src/facts/startanch.c

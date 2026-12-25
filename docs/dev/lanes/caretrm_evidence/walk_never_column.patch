@@ -1,8 +1,8 @@
 diff --git a/src/core/compound.c b/src/core/compound.c
-index b24298715..d68e78f2f 100644
+index 297719889..d68e78f2f 100644
 --- a/src/core/compound.c
 +++ b/src/core/compound.c
-@@ -275,19 +275,14 @@ static bool a1_dfa_chosen(CompWalk *w)
+@@ -275,7 +275,7 @@ static bool a1_dfa_chosen(CompWalk *w)
  static bool a1p_partly_anchored(CompWalk *w)
  {
      return pcrec_nfa_has_start_anchor(&w->cx->job->nfa) &&
@@ -11,20 +11,28 @@ index b24298715..d68e78f2f 100644
  }
  
  /* A1m: P's plain compile is not proven to match nothing (`ab\A`): the empty
-- * matcher answers at once, and two parts cannot be cheaper. Asked in a quiet
-- * window (`PatFacts.quiet`): the question used to be put to the LOCATE row,
-- * which marks no fact, and `--emit-facts`' `used` column stays as it was. */
-+ * matcher answers at once, and two parts cannot be cheaper. */
- static bool a1m_may_match(CompWalk *w)
- {
--    w->cx->job->pf.quiet++;   /* the ask below marks no `used` bit */
--    PfNever never = pcrec_fact_never_matches(w->cx);
--    w->cx->job->pf.quiet--;
--    return never == PF_NEVER_NO;
-+    return pcrec_fact_never_matches(w->cx) == PF_NEVER_NO;
- }
- 
- /* A1b [K175]: Q's part compile did not decline for a reason of its own (a size
+diff --git a/tests/mech/sabotages/S5476_split_every_asks_one_position.sh b/tests/mech/sabotages/S5476_split_every_asks_one_position.sh
+index d7f4bf7ac..f0fa501a8 100644
+--- a/tests/mech/sabotages/S5476_split_every_asks_one_position.sh
++++ b/tests/mech/sabotages/S5476_split_every_asks_one_position.sh
+@@ -9,5 +9,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
+ SAB_REACH_POP='tests/compound/run_compound_unit.sh|check_declines\.py|1'
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='!pcrec_start_anchor_all(w->root) &&'
++SAB_BEFORE='!pcrec_start_anchor_all(w->cx, w->root) &&'
+ SAB_AFTER='pcrec_start_anchor(w->root) == PCREC_SANCH_NONE &&'
+diff --git a/tests/mech/sabotages/S5480_split_fully_anchored_admitted.sh b/tests/mech/sabotages/S5480_split_fully_anchored_admitted.sh
+index 8c9c99d80..00a214e5f 100644
+--- a/tests/mech/sabotages/S5480_split_fully_anchored_admitted.sh
++++ b/tests/mech/sabotages/S5480_split_fully_anchored_admitted.sh
+@@ -9,5 +9,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
+ SAB_REACH_POP='tests/compound/run_compound_unit.sh|check_declines\.py|1'
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='!pcrec_start_anchor_all(w->root) &&'
++SAB_BEFORE='!pcrec_start_anchor_all(w->cx, w->root) &&'
+ SAB_AFTER='true &&'
 diff --git a/src/core/internal.h b/src/core/internal.h
 index 8fd947fd3..d8cafcb3f 100644
 --- a/src/core/internal.h
