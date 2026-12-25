@@ -5942,3 +5942,11 @@ tests/shown/words.rxt:55	--features all --encoding=utf8	5c625c772b6f6f5c62
 tests/shown/words.rxt:65	--features all	5c62285c647b347d295c62
 tests/shown/words.rxt:76	--features all --encoding=utf8	5c62285c647b347d295c62
 tests/shown/words.rxt:87	--features all	282a554350295c62666f6f
+# pinregen k262fix (2026-12-25): +7 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/k262_needed_proof.rxt:162	--features all	283f3d285b612d7a5d2b292b402961283f3d28402929
+tests/lookaround/k262_needed_proof.rxt:288	--features all	283f3a612b292b283f3d285b61625d2a61292b622928402924283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:314	--features all	285b612d7a5d2b292b4024283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:347	--features all	285b612d7a5d2b292b71786a7a71786a40656565656524283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:440	--features all	283f3d285b612d7a5d2b292b25295b612d7a5d2a7a71786a7a71786a6565656565656565283f3d2865652929
+tests/lookaround/k262_needed_proof.rxt:464	--features all	285b612d7a5d2b292b71786a7a71786a406565656565283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:590	--features all --encoding=utf8	285b612d7a5d2b292bc3a924283f3d285c6e2929
