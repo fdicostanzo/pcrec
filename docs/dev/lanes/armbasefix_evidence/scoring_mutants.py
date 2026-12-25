@@ -69,6 +69,14 @@ M = [
     ("+ log not checked", '{ : > "$log"; } 2>/dev/null || { echo "log-not-writable"; return 1; }', ":"),
     ("+ mark not checked", '{ echo "mark-not-writable"; return 1; }', ":"),
     ("+ clean_baseline's rc ignored", 'if [ "$rc" -ne 0 ]; then', "if false; then"),
+    # K259: a runner that stopped early has no zero
+    ("+ stopped runner scored", 'if [ "$fc" -eq 0 ] && stop="$(arm_stopped)"; then', "if false; then"),
+    ("+ stopped clean run accepted", '[ "$fc" != 0 ] || ! arm_stopped > /dev/null || fc="no-count"', ":"),
+    ("+ exit status not recorded", '[ "$rc" -eq 0 ] || echo "$rc" >> "$work/arm_rc"', ":"),
+    ("+ status record not emptied", 'arm_run() { : > "$work/arm_rc"; run_arm; }', "arm_run() { run_arm; }"),
+    ("+ no status excused", 'case "$suite:$rc" in pc4:1|framebuffer:3) continue ;; esac', ":"),
+    ("+ every status excused", "pc4:1|framebuffer:3) continue", "*) continue"),
+    ("+ pc4 excuses any status", "pc4:1|", "pc4:*|"),
 ]
 
 
