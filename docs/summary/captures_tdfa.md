@@ -1,5 +1,5 @@
 # Captures on the DFA: [ENG-TDFA]
-verified: 83e02f54e41e762476e62718ffef9c8aacaf49c2 2026-12-25
+verified: 800f033077b69e1e08429a0d177b06fe067e8b04 2026-12-25
 
 **Goal.** Tags in DFA states: START tags recover a match start in the forward scan (no reverse pass; subsumes
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
@@ -34,8 +34,8 @@ counts; class patterns of fixed width can search slower without a match, as thei
   `--engine=dfa`, and by default where no VM can run the pattern (`&`, a UCP boundary in utf8); no earlier artifact
   moved, no abi event. U4d is NEXT, the split of the 471, as FOUR units (lane capdesign5; §9):
   i a long-line repair (the reverse walk's floor; waits for the owner's word), ii groundwork, no mover, BUILT (lane/capu4d2), iii the split built
-  switched off (the one abi step, `RX_VM_SEARCH`, `-fno-vm-free-search`), iv switched on, which alone waits for the timing
-  rule (§6) and his answer on the wider loss count. New split conditions: no `--engine=vm`, no live counter loop (§4.1).
+  off (the one abi step, `RX_VM_SEARCH`, `-fno-vm-free-search`), iv switched on, which alone waits for the timing
+  rule (§6). D208 add. 9, 10: fix search choice before iv; i has go. New split conditions: no `--engine=vm`, no live counter loop (§4.1).
 - Next after U4: group 0 at a fixed place, `(?<0>B)` (§7), then tag edges (§8).
 - U5 the VM consumer: DEFERRED (D77).
 
