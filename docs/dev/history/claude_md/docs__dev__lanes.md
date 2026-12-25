@@ -4907,3 +4907,4 @@ never edited afterwards.
 - `pairland2_report.md` — PAIR merged with main, the timing rule takes D221 addenda 4 and 5, pins regenerated, five cloud kinds sent (2026-12-24, lane pairland2, sonnet).
 - `ceiling3_report.md`, `ceiling3_evidence/` — K236 (2026-12-24, lane ceiling3, opus): repairs from review r358: one rule for untested iterations, the stack budget kept, a search for bounded lookaround bodies, the check over `_match`, `_next`, `-i` and utf8, a witness and a row for each term of the cycle price.
 - `landstack8_report.md`, `landstack8_evidence/` — landing of PAIR (D221) and K236 over the needed-byte test and captures step 3 (2026-12-25, lane landstack8, opus): the movers against each parent's own, the patterns where the two search changes meet.
+- `onecause_report.md`, `onecause_evidence/` — K235 (2026-12-24, lane onecause, opus): one cause for a failed compile (`PcrecCause`); only a compound part that declines falls back to the plain form (S5340-S5344).

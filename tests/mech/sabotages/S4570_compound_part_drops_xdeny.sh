@@ -8,5 +8,5 @@ SAB_DESC='a compound part compiles without its parents internal deny set (the ca
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4570.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                             .xdeny = xdeny, .broke = broke };'
-SAB_AFTER='                             .broke = broke };   /* SABOTAGE S4570 */'
+SAB_BEFORE='                             .xdeny = xdeny, .cause = cause };'
+SAB_AFTER='                             .cause = cause };   /* SABOTAGE S4570 */'

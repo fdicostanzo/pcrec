@@ -5,12 +5,10 @@
 SAB_ID="S5089-span-states-text-names-the-vm"
 SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="core boolops"
-SAB_DESC='refuse_table_states does not ask for an `&`'
+SAB_DESC='say_table_states does not ask for an `&`'
 SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/bool7d_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5089."
 SAB_REACH_POP='tests/bool_ops/limits.tsv|^states, table|3'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (cx->span)
-        pcrec_ctx_fail(cx, 0, "this'
-SAB_AFTER='    if (0 && cx->span)
-        pcrec_ctx_fail(cx, 0, "this'
+SAB_BEFORE='    if (!*advice) {     /* ADVICE_OWN: the `&` route'"'"'s cell */'
+SAB_AFTER='    if (0 && !*advice) {     /* SABOTAGE S5089 */'

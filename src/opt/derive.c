@@ -39,7 +39,7 @@
  * The REPORT (`PcrecDeriveReport`) goes to the caller through
  * `PcrecEmitIn.derive_report`: killed counts, `\G` present, Q never (the
  * floor-only form), kept never arms (A2's first-build decline reads it), the
- * decline reason. A DECLINE is a refusal of the part (`pcrec_ctx_fail`),
+ * decline reason. A DECLINE is the part's (`pcrec_ctx_decline`),
  * which declines its row.
  *
  * Spine discipline (coding_guide §2.4, src/opt/atomic.c:22-36): `A_CAT` and
@@ -420,7 +420,7 @@ Ast *pcrec_derive_split_q(Ctx *cx, Ast *root)
         };
     }
     if (q.decline)
-        pcrec_ctx_fail(cx, 0, "compound part: the derivation declines: %s", q.decline);
+        pcrec_ctx_decline(cx, 0, "compound part: the derivation declines: %s", q.decline);
     /* `with_child` copied the A_BOOLs it rewrote and `q_alt` dropped arms. */
     pcrec_span_record(cx, r.a);
     return r.a;

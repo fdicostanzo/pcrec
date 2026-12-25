@@ -12,5 +12,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH='"$TREE/build/pcrec" --list-syntax | cut -f16 | sort -u'
 SAB_REACH_EXPECT='built'
 SAB_COUNT=1
-SAB_BEFORE='        if (cx.failed_nomem) return PCREC_BUILT_NOMEM;'
-SAB_AFTER='        /* SABOTAGE S5158: out of memory is read as an answer */'
+SAB_BEFORE='        case PCREC_CAUSE_NOMEM:    return PCREC_BUILT_NOMEM;'
+SAB_AFTER='        case PCREC_CAUSE_NOMEM:    break;   /* SABOTAGE S5158: out of memory is read as an answer */'

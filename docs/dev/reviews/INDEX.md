@@ -278,3 +278,4 @@ Older entries: NOTES.md "Index entries moved out of CLAUDE.md" sections, and the
 - 2026-12-25 r365 capdesign4-design (one critic): fixcap_design.md's split ([ENG-TDFA] U4d) against the built U4a to U4c -- 7.8 M calls, 0 wrong spans; the split moves match-here through the unroll factor, a late match in a long line is x2 to x24, the no-match loss is wider than six patterns.
 - 2026-12-25 r366 stalewit-code (one critic): lane/stalewit 853f15067 -- five stale sabotage witnesses repaired or retired; no blocker; S1827 80/80 clean, 0/80 planted.
 - 2026-12-25 r367 stalewit2-ls8fix-code (one critic): S4949, S4950, S1827, S4909 -- the repairs hold; two findings on the reach guard's cell, both fixed (lane/ls8fix d9ce37e63).
+- 2026-12-24 r343 onecause-code (one critic): lane/onecause 90a2ca666 (K235) -- a blocker: a DFA-bound part over a lookaround limit was refused, and with it the pattern; fixed by main (sabotage S5359), and the DFA build has one raise for a crossed limit

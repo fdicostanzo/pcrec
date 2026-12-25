@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/cli/run_cli_tests.sh|\(ph_says |2'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (cx->user_prefix && cx->failed_internal)'
+SAB_BEFORE='        if (cx->user_prefix && cx->cause == PCREC_CAUSE_INTERNAL)'
 SAB_AFTER='        if (cx->user_prefix)   /* SABOTAGE S5315 */'
