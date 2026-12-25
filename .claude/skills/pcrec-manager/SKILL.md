@@ -58,6 +58,7 @@ Always on, whatever the situation:
 - **Hand-worked examples are marked as such, and a number-comparing example is run under the draft's own rule
   sentence, QUOTED** (2026-11-17: I showed Frank `10:00` against `(9, 30)`, false under the draft's numeral rule,
   and paraphrased that rule wrongly in a critic brief).
+- **Every pattern shown to the owner becomes a test** (Frank 2026-12-25: "Make sure these are all added to the test suite."): before the session ends, each pattern used in chat is in a `.rxt` block with libpcre2's answers (home: `tests/shown/`, once lane shownpat lands), on a named unmerged branch, or listed as not built yet; check through `pcrec --list-source`, never by memory.
 - **A REASON given to the owner is run too, and a manager reading goes to a lane to be tested** (2026-11-18, session 139: I told Frank
   "every spelling of anything agrees as a whole value" (false: `/.*/` stops at a newline) and that the export rule
   "settled" the caller's read-out (undefined); three of 24 marked readings failed their runs): a factual sentence
