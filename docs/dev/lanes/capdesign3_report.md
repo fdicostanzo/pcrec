@@ -31,7 +31,7 @@ were tried in a scratch copy (`capdesign3_evidence/trial3.patch`, 23 hunks on ma
 
 - `stamps3.py`, 471 patterns at three tunes: every split artifact has the previous trial's text, `match_form` aside, so the
   design's counts still hold; match-here's C text is today's on 463 of 463; `match_form` NULL on 463 of 463.
-- Clean: `make test-doc-lint test-plan-lint test-spec-history`, `summary_lint.py --drift`, `scripts/lanecheck`.
+- Clean: `make test-doc-lint test-plan-lint test-spec-history`, `summary_lint.py --drift` (two others drift, not from here), `scripts/lanecheck`.
 - Not run: `make test` (no product change); any timing; answers against libpcre2 (same text as the trial r356 tested). OWED: nothing.
 
 ## State at handoff
