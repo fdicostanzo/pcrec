@@ -1,0 +1,10 @@
+# byte 6543 patterns
+   61 	gstart	-	ended by -	
+   40 	line-start	-	ended by -	
+ 1504 	no fork	-	ended by -	
+ 4509 	no-anchor	-	ended by -	
+    7 	ordinary	-	ended by -	
+   31 	ordinary	include,include	ended by -	
+    3 	ordinary	rev2,new	ended by -	
+   54 	ordinary	rev2,new	ended by -	scan moved
+  334 	pinned	-	ended by -	

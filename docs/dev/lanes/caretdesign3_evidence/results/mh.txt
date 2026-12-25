@@ -1,0 +1,10 @@
+byte  rev2  ^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z              180 -> 14453 | 180 -> 229493 | 180 -> 3670133 | vm/-/- | dfa/rev-end/search-filter
+byte  new   ^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z              180 -> 180 | 180 -> 180 | 180 -> 180 | vm/-/- | vm/-/-
+byte  rev2  (?:^|x)[ab]*a[ab]{12}c                        145 -> 266 | 145 -> 1706 | 145 -> 24746 | vm/-/- | dfa/unanchored/search-filter
+byte  new   (?:^|x)[ab]*a[ab]{12}c                        145 -> 145 | 145 -> 145 | 145 -> 145 | vm/-/- | vm/-/-
+byte  rev2  (?:^|x)[ab]*a[ab]{12}c                        145 -> 266 | 145 -> 1706 | 145 -> 24746 | vm/-/- | dfa/unanchored/search-filter
+byte  new   (?:^|x)[ab]*a[ab]{12}c                        145 -> 145 | 145 -> 145 | 145 -> 145 | vm/-/- | vm/-/-
+utf8  rev2  (?:^|\s)\p{L}+\d                              23645 -> 6267 | 376925 -> 98427 | 6029407 -> 1572987 | dfa/attempt/search-filter | dfa/unanchored/search-filter
+utf8  new   (?:^|\s)\p{L}+\d                              23645 -> 23645 | 376925 -> 376925 | 6029405 -> 6029407 | dfa/attempt/search-filter | dfa/attempt/search-filter
+byte  rev2  (?:^|,)[a-c]+\d                               20584 -> 103 | 327784 -> 103 | 5242985 -> 103 | dfa/attempt/search-filter | dfa/landmark-walk/unwrapped
+byte  new   (?:^|,)[a-c]+\d                               20584 -> 103 | 327784 -> 103 | 5242984 -> 103 | dfa/attempt/search-filter | dfa/landmark-walk/unwrapped

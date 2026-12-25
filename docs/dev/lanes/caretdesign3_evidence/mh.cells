@@ -1,0 +1,5 @@
+byte	^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z	6162
+byte	(?:^|x)[ab]*a[ab]{12}c	62
+byte	(?:^|x)[ab]*a[ab]{12}c	6162
+utf8	(?:^|\s)\p{L}+\d	616263
+byte	(?:^|,)[a-c]+\d	6162

@@ -1,0 +1,11 @@
+# utf8 6543 patterns
+    1 	does-not-fit	rev2	ended by drop-anchored	
+   61 	gstart	-	ended by -	
+   40 	line-start	-	ended by -	
+ 1436 	no fork	-	ended by -	
+ 4574 	no-anchor	-	ended by -	
+    7 	ordinary	-	ended by -	
+   17 	ordinary	include,include	ended by -	
+   18 	ordinary	rev2,new	ended by -	
+   53 	ordinary	rev2,new	ended by -	scan moved
+  336 	pinned	-	ended by -	
