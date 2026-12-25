@@ -1,6 +1,6 @@
 """texts, programs, facts, answers. one process at a time. usage: build.py [texts] [prog] [answers] [plant]    (all in scratch/jumptab/)
 prog: b/KEY/x is timed (today, again = the same function, today2 = the same C under another name, code, codenj = code without jump tables,
-rows, flat); b/KEY/y also counts steps. facts.tsv: what is known when the pattern is compiled; size.tsv: gcc seconds and bytes a form"""
+rows, flat, vm = --engine=vm, which also takes the DFA filter away); b/KEY/y also counts steps. facts.tsv: what is known when the pattern is compiled; size.tsv: gcc seconds and bytes a form"""
 import sys,os,re,random,struct,subprocess,time,math,resource
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H)
 import jt,pats
@@ -42,7 +42,7 @@ class Walk:
 def texts():
     os.makedirs(T,exist_ok=True)
     open(T+'/prose','wb').write(git('docs/dev/dev_journal.md')[:N])
-    open(T+'/csrc','wb').write((git('src/ir/dfa.c')+git('src/ir/nfa.c')+git('src/opt/minimize.c') if False else git('src/ir/dfa.c')+git('src/ir/nfa.c'))[:N])
+    open(T+'/csrc','wb').write((git('src/ir/dfa.c')+git('src/ir/nfa.c'))[:N])
     open(T+'/log','wb').write(open('/home/pcrec/projects/pcrec-bench/bench/loglines/throughput/t-256k-hit.bin','rb').read()[:N])
     for k in KIND:assert os.path.getsize(T+'/'+k)==N,k
     for k,p in pats.PATS:
@@ -55,6 +55,7 @@ def texts():
         while len(o)<N:o+=w.match()+w.noise(w.r.randrange(1,12))
         open(f'{T}/{k}.scram','wb').write(bytes(o[:N]))
         z=w.match();open(f'{T}/{k}.rare','wb').write(w.rare(N-len(z))+z)
+        growth(k,p,F)
         s=[]
         for i in range(400):
             a=[lambda:w.noise(w.r.randrange(0,40)),lambda:w.match()+w.noise(3),lambda:w.noise(5)+w.match()+w.noise(4)+w.match(),lambda:w.rare(30)+w.match(),
@@ -62,7 +63,38 @@ def texts():
             if i%7==0 and a:j=w.r.randrange(len(a));a=a[:j]+w.noise(1)+a[j+1:]
             s.append(a[:90])
         open(f'{T}/{k}.small','wb').write(b''.join(struct.pack('I',len(x))+x for x in s))
-def files(k):return [f'{T}/{x}' for x in KIND]+[f'{T}/{k}.{x}' for x in OWN]
+def growth(k,p,F):
+    """R-2: a unit u the pattern can start in and never finish, after the bytes it requires: KEY.g1 g2 g4 = 8, 16, 32 KB; none where every start matches soon.
+    chosen by simulation over 600 bytes: no accept from any start, the most steps the match-here machine stays alive summed over all starts"""
+    c=jt.pcrec(p,'rx');A=jt.M(c,'rx','anchored');rep=[min(v,key=lambda b:(not 97<=b<123,not 48<=b<58,not 32<=b<127,b)) for a in range(A.K) for v in [[b for b in range(256) if A.cl[b]==a]]]
+    st=lambda x:re.search(r'#define RX_%s "(.*?)"\n'%x,c)[1]
+    need=b'' if st('REQ_BYTE')=='none' else bytes(int(x) for x in re.findall(r'\d+',st('REQ_BYTE')))
+    lit=[l for l in re.findall(r'[A-Za-z@=:.-]+',p)] ;word={A.start:b''};q=[A.start]
+    for s in q:
+        for a in range(A.K):
+            x=A.nx[s][a]
+            if x>=0 and x not in word and not A.acc[x]:word[x]=word[s]+bytes([rep[a]]);q.append(x)
+    units={bytes([b]) for b in rep}|{w for w in word.values() if w}|{w+bytes([b]) for w in word.values() for b in rep}
+    def lives(u,pre):
+        t=(pre+u*600)[:600];tot=0
+        for i in range(len(t)):
+            s=A.start
+            if A.acc[s]:return -1
+            for b in t[i:]:
+                s=A.nx[s][A.cl[b]]
+                if s<0:break
+                if A.acc[s]:return -1
+                tot+=1
+        return tot
+    pres=[need+x for x in(b'',b'\n',b' ')]+[need[::-1]+b'\n'];z=[(lives(u,b''),-len(u),u) for u in sorted(units)];z.sort(reverse=True)
+    for v,_,u in z[:40]:
+        if v<0:break
+        for pre in pres:
+            if lives(u,pre)>=0:
+                for i in(1,2,4):open(f'{T}/{k}.g{i}','wb').write((pre+u*(8192*i))[:8192*i])
+                print('growth',k,'need',need,'pre',pre,'unit',u,'alive steps in 600 bytes',v,flush=True);return
+    print('growth',k,'NONE: every start matches or no text keeps clear of a match',flush=True)
+def files(k):return [f'{T}/{x}' for x in KIND]+[f'{T}/{k}.{x}' for x in OWN]+[f for i in(1,2,4) for f in [f'{T}/{k}.g{i}'] if os.path.exists(f)]
 def facts(F,R,block,rate):
     """what is known at compile time. chain: the forward machine fed with bytes drawn by the kit's default rates; behind a first search the start is only left"""
     q=[0]*F.K
@@ -95,14 +127,17 @@ def cc(d,nm,src,out=None,*x):
     t,da,bs=map(int,subprocess.run(['size',f'{d}/{out}.o'],capture_output=True,text=True).stdout.splitlines()[1].split()[:3])
     ij=len(re.findall(r'\bjmp\s+\*',subprocess.run(['objdump','-d','--no-show-raw-insn',f'{d}/{out}.o'],capture_output=True,text=True).stdout))
     return b,t+da+bs,ij
-FORMS=['today','today2','code','codenj','rows','flat']
+FORMS=['today','today2','code','codenj','rows','flat','vm']
 def prog(plant=None):
-    rate=rates();ff=open(S+'/facts.tsv','w') if not plant else None;sf=open(S+'/size.tsv','w') if not plant else None
+    rate=rates();ff=open(S+'/facts.tsv','w') if not plant else None;sf=open(S+'/size.tsv','w') if not plant else None;vf=open(S+'/vm.tsv','w') if not plant else None
     for n,(k,p) in enumerate(pats.PATS):
         d=f'{S}/{"p_"+plant if plant else "b"}/{k}';os.makedirs(d,exist_ok=True);use=[]
         for f in FORMS+['count']:
-            if plant and f in('today2','codenj','count'):continue
+            if plant and f in('today2','codenj','vm','count'):continue
             if f in('today','today2'):c=jt.pcrec(p,f)
+            elif f=='vm':
+                c=jt.pcrec(p,f,'--engine=vm');q=lambda x:re.search(r'#define VM_%s "?([^"\n]*)'%x,c)[1]
+                vf.write('\t'.join([k,q('VM_FRAMELESS'),q('VM_PREFILTER'),str(len(re.findall(r'VM_PUSH\(',c))-1),str(len(re.findall(r'goto \*',c)))])+'\n')
             else:
                 try:c,F,R,bl=jt.form(p,f,'code' if f=='codenj' else f,plant)
                 except jt.No as e:
@@ -118,33 +153,34 @@ def prog(plant=None):
             subprocess.run([*CC,*fl,f'-I{d}/{x}_i',H+'/drv.c',*o,'-lpcre2-8','-o',f'{d}/{x}'],check=True)
         if plant:link('y',use,obs)
         else:
-            open(f'{d}/again.c','w').write('');nm=['today','again','today2','code','codenj','rows','flat']
-            link('x',nm,obs,'-Dagain_search=today_search');link('y',use+['count'],obs+[f'{d}/count.o'],'-DCOUNT')
+            open(f'{d}/again.c','w').write('');nm=['today','again','today2','code','codenj','rows','flat','vm']
+            link('x',nm,obs,'-Dagain_search=today_search','-Dagain_match=today_match');link('y',use+['count'],obs+[f'{d}/count.o'],'-DCOUNT')
             fa=facts(F,R,bl,rate)
             if n==0:ff.write('key\t'+'\t'.join(fa)+'\tpattern\n')
             ff.write(k+'\t'+'\t'.join(f'{x:.4g}' for x in fa.values())+'\t'+p+'\n')
         print(k,'built',flush=True)
 def answers(root='b',out='answers.tsv'):
-    o=open(S+'/'+out,'w');bad=tot=0
+    o=open(S+'/'+out,'w');bad=tot=give=0
     for k,p in pats.PATS:
         x=f'{S}/{root}/{k}/y'
         if not os.path.exists(x):continue
         r=subprocess.run([x,'answers',f'{T}/{k}.small',p],capture_output=True,text=True)
         if r.returncode:print(k,'rc',r.returncode,r.stdout);bad+=1
         for l in r.stdout.splitlines():
-            f=l.split('\t');o.write(f'{k}\tsmall\t{l}\n');tot+=int(f[1]);w=int(f[3])+int(f[4]);bad+=w>0
+            f=l.split('\t');o.write(f'{k}\tsmall\t{l}\n');tot+=int(f[1]);w=sum(map(int,f[3:]));bad+=w>0
             if w and root=='b':print('RED',k,l)
         r=subprocess.run([x,'all',p,*files(k)],capture_output=True,text=True)
         for l in r.stdout.splitlines():
             o.write(f'{k}\ttext\t{l}\n')
-            if 'DIFFERS' in l:
+            if 'GAVE-UP' in l and l.split('\t')[1]=='vm':give+=1
+            elif 'DIFFERS' in l or 'GAVE-UP' in l:
                 bad+=1
                 if root=='b':print('RED',k,l)
-    print(out,'calls on small subjects',tot,'red lines',bad)
+    print(out,'calls on small subjects',tot,'red lines',bad,'texts where the vm gives up at its own work limit',give)
 if __name__=='__main__':
     for a in sys.argv[1:]:
         if a=='texts':texts()
         if a=='prog':prog()
         if a=='answers':answers()
         if a=='plant':
-            for w in('fwd','rev'):prog(w);answers('p_'+w,f'plant_{w}.tsv')
+            for w in('fwd','rev','anc'):prog(w);answers('p_'+w,f'plant_{w}.tsv')

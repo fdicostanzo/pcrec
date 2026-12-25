@@ -1,4 +1,4 @@
-"""jumptab: today's emitted C with ONLY its two DFA loops replaced. The machine (states, byte classes, accepts), the first search, the
+"""jumptab: today's emitted C with ONLY its DFA loops replaced (search forward, search reverse, and the match-here entry's own). The machine (states, byte classes, accepts), the first search, the
 length and needed-byte checks and the way the start is found are today's own text, so every form stands behind the same first search.
 forms: code  each state is a label: its self-loop is an inner loop, then one `switch` on the byte class (charspan's cs.py, rep=code span=1)
        rows  the state is a row of one table, the same inner loop driven by a mask loaded for the state (cs.py, rep=row span=1)
@@ -7,8 +7,8 @@ forms: code  each state is a label: its self-loop is an inner loop, then one `sw
 import re,subprocess,os
 H=os.path.dirname(os.path.abspath(__file__));W=os.path.abspath(H+'/../../../..')
 class No(Exception):pass
-def pcrec(p,nm):
-    r=subprocess.run([W+'/build/pcrec','--features','all','-p',nm,'-o','-','--pattern',p],capture_output=True,text=True)
+def pcrec(p,nm,*x):
+    r=subprocess.run([W+'/build/pcrec',*x,'--features','all','-p',nm,'-o','-','--pattern',p],capture_output=True,text=True)
     if r.returncode:raise No(r.stderr[-300:])
     return r.stdout
 def close(s,i):
@@ -33,10 +33,10 @@ class M:
         else:
             x=re.sub(r'\(unsigned\)|(?<=\d)u','',e[2]).replace('&&',' and ').replace('||',' or ')
             m.acc=[int(bool(eval(x,{},{'s':i*K}))) for i in range(m.n)]
-        s=int(re.search(r'%s_%s_state %s_state = (\d+);'%(nm,w,w),c)[1]);m.start=s//K
+        m.w=w;s=int(re.search(r'%s_%s_state %s_state = (\d+);'%(nm,w,w),c)[1]);m.start=s//K
 def loop(m,rep,rev,nm,block,bound,plant=False):
     """(tables, the text that replaces the loop)"""
-    K=m.K;nx=[r[:] for r in m.nx];T='R' if rev else 'F';o=[];tb=[]
+    K=m.K;nx=[r[:] for r in m.nx];T=m.w[0].upper();o=[];tb=[]
     if plant:                                                # one live step on the shortest way from the start to an accept is cut
         seen={m.start:None};q=[m.start]
         for s in q:
@@ -46,7 +46,7 @@ def loop(m,rep,rev,nm,block,bound,plant=False):
         if t is None:raise No('no plant')
         s,a=seen[t];nx[s][a]=-1
     P='rewind_position' if rev else'scan_position';L='match_start_position' if rev else 'last_accept_position'
-    cls=f'{nm}_{"reverse" if rev else "forward"}_byte_class'
+    cls=f'{nm}_{m.w}_byte_class'
     end=f'if({P}<={bound})goto {T}E;' if rev else f'if({P}>=subject_length)goto {T}E;'
     rd=f'{end} a={cls}[subject[{P}{"-1" if rev else ""}]];';go=f'{P}{"--" if rev else "++"};';hit=f'{L}={P};'
     ty,su=('unsigned','u') if K<=32 else('unsigned long long','ull')
@@ -81,7 +81,7 @@ def loop(m,rep,rev,nm,block,bound,plant=False):
         o.append(f' x={nm}_{T}T[st+a]; if(x==65535)goto {T}E; {go} {cnt} st=x&32767; if(x&32768){hit} }} }} {T}E:;')
     return '\n'.join(tb),'\n'.join(o)
 def form(p,nm,rep,plant=None):
-    """today's C for p under the name nm, with its loops in the form rep. plant: 'fwd' or 'rev', a fault"""
+    """today's C for p under the name nm, with its loops in the form rep. plant: 'fwd', 'rev' or 'anc' (match-here), a fault"""
     c=pcrec(p,nm);m=re.search(r'_DFA_SCAN "(.*?)"',c)
     if not m or m[1]!='unanchored':raise No('not the plain scan')
     i=c.index(f'\nint {nm}__search(const');e=close(c,c.index('{',i));f=c[i:e];F=M(c,nm,'forward');tabs=[]
@@ -97,5 +97,9 @@ def form(p,nm,rep,plant=None):
         R=M(c,nm,'reverse');b=tail.index('\n        for (;;) {\n');x=close(tail,b);bd=re.search(r'if \(rewind_position <= (\w+)\) break;',tail[b:x])[1]
         t,r=loop(R,rep,True,nm,None,bd,plant=='rev');tabs.append(t);tail=tail[:b]+'\n'+r+tail[x:]
     elif plant=='rev':raise No('no reverse')
+    z=c[e:];b=z.index(f'\nptrdiff_t {nm}__match(const rx_ctx *ctx)\n{{');x=close(z,b);g=z[b:x];A=M(c,nm,'anchored')
+    u=g.index('\n    for (;;) {\n');v=close(g,u);gh=re.sub(r'\n    goto \w+_anchored_scan_edge;[^\n]*','',g[:u])
+    if 'anchored_state' in g[v:]:raise No('match-here tail')
+    t,l2=loop(A,rep,False,nm,None,None,plant=='anc');c=c[:e]+z[:b].rstrip().removesuffix('static')+'\n'+t+'\nstatic'+gh+'\n'+l2+g[v:]+z[x:]
     ex=f'unsigned long {nm}_steps,{nm}_changes;\n' if rep=='count' else ''
     return c[:i]+'\n'+ex+'\n'.join(tabs)+hd+'\n'+l+tail+c[e:],F,R,block
