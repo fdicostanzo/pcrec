@@ -3950,13 +3950,9 @@ static const uint8_t *seed_cells_live(Ctx *cx, Scope *sc, const Dfa *d,
  * zeroed by the caller) it also marks every REVERSE view the walk reads
  * (`dr_reads`'s population, the edge read's among them) and walks to the
  * end rather than stopping at the first hit: the run-reachable set
- * `pcrec_dfa_edge_views` exports. `from_end` (K261) keeps the one start of a
- * walk that begins at the subject's end and nowhere else, `s0` in its END
- * view: an interior start is the closure for "some byte stands at the end
- * position", and no text has a byte at `n`. */
+ * `pcrec_dfa_edge_views` exports. */
 static bool dist_accept_walk(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
-                             bool reverse, bool from_end, DrRead *rd,
-                             uint8_t *read)
+                             bool reverse, DrRead *rd, uint8_t *read)
 {
     if (d->n == 0) return false;
     Scope sc = pcrec_scope_open(&cx->arena);
@@ -3967,9 +3963,8 @@ static bool dist_accept_walk(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
     const int nl = d->clsmap['\n'];
     if (reverse) dr_push(seen, stk, &top, d->s0, DR_ENDP);
     else dr_push(seen, stk, &top, d->s0, DR_BASE);
-    for (int u = 0; !from_end && u < d->natoms; u++)
-        dr_push(seen, stk, &top, d->s1g[u], DR_BASE);
-    for (int r = 0; !from_end && r < pcrec_dfa_seed_rows(d); r++)
+    for (int u = 0; u < d->natoms; u++) dr_push(seen, stk, &top, d->s1g[u], DR_BASE);
+    for (int r = 0; r < pcrec_dfa_seed_rows(d); r++)
         for (int u = 0; u < d->natoms; u++) {
             if (live && !live[(size_t)r * (size_t)d->natoms + (size_t)u]) continue;
             const int sd = pcrec_dfa_seed_of(cx, d, r, u);
@@ -4021,23 +4016,25 @@ static bool dist_accept_walk(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
 static bool dist_accept_reachable(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
                                   bool reverse)
 {
-    return dist_accept_walk(cx, d, pt, reverse, false, dr_dist_read, NULL);
+    return dist_accept_walk(cx, d, pt, reverse, dr_dist_read, NULL);
 }
 
-/* D164 B3 THE TIE FACT (endmark.md §R.1.2) as a RUN fact (K261): some view
- * the `rev-end` walk can read, from its one start at the subject's end,
- * accepts at two mark distances. Asked of a tagged REVERSE machine only;
- * false on every other. Never read off the state table instead: that holds
- * the interior starts' END views too (`\w$|x\s\b$|\s$`: the `\b` before the
- * tail holds there because a word byte stands at `n`), and their ties are
- * ties of no text. An island's character cells are stepped by no byte walk,
- * so an island would hide a tie: no marked build makes one. */
+/* D164 B3 THE TIE FACT (endmark.md §R.1.2) as a RUN fact (K261): some view a
+ * reverse run can read accepts at two mark distances. Asked of a tagged
+ * REVERSE machine only; false on every other. Never read off the state table:
+ * that holds the interior starts' END views too, closed for "a byte of this
+ * class stands at the subject's end", which no text has, and a tie found
+ * behind one is a tie of no text (`\w$|x\s\b$|\s$`: the `\b` before the
+ * tail holds only there). The walk enters an END view at `s0` alone, and an
+ * interior start's other views are dead here: an end-pinned pattern consumes
+ * nothing before its end test. An island's character cells are stepped by no
+ * byte walk, so an island would hide a tie: no marked build makes one. */
 static bool run_ties(Ctx *cx, const Dfa *d, bool reverse)
 {
     if (!d->tagged || !reverse) return false;
     DFA_INVARIANT(cx, !d->island,
                   "the tie fact was asked of a character-stepped machine");
-    return dist_accept_walk(cx, d, NULL, true, true, dr_tie_read, NULL);
+    return dist_accept_walk(cx, d, NULL, true, dr_tie_read, NULL);
 }
 
 /* [NEVER-MATCH] K178 the whole-table form: no state of `d` accepts in any
@@ -4060,7 +4057,7 @@ static bool run_accepts_nowhere(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
                                 bool reverse)
 {
     if (d->island) return table_accepts_nowhere(d);
-    return !dist_accept_walk(cx, d, pt, reverse, false, dr_accept_read, NULL);
+    return !dist_accept_walk(cx, d, pt, reverse, dr_accept_read, NULL);
 }
 
 /* [CHECKERS] U2e-2 r175 ANSWERS-2: marks in `read` (`d->n` bytes, zeroed by
@@ -4071,7 +4068,7 @@ static bool run_accepts_nowhere(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
 void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
                           uint8_t *read)
 {
-    (void)dist_accept_walk(cx, d, pt, true, false, dr_dist_read, read);
+    (void)dist_accept_walk(cx, d, pt, true, dr_dist_read, read);
 }
 
 /* Priority subset construction over `nfa`, rooted at `root` — `nfa->start`

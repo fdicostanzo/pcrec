@@ -783,15 +783,15 @@ static void build_notempty_dfa(Ctx *cx)
                            pcrec_dfa_scan_state_written(cx, &cx->job->nedfa), true);
 }
 
-/* D164 B3 ONE OPTIONAL MACHINE of the `tagged` form, built from `nfa` and
- * passed through the scan-edge pass, exactly as the driver builds today's
- * (`forward` says which walk it is). Returns false where it overflowed, or
+/* D164 B3 ONE OPTIONAL MACHINE of the `tagged` form, built from `nfa` (its
+ * scan-edge pass is the caller's, once the machine is the Job's: K261).
+ * Returns false where it overflowed, or
  * where `nfa` erases a bit `accepted` lacks (U2e-2 R5, untouched then): the
  * caller then keeps today's machines (§R.5, a decline, never a refusal). An
  * optional overflow writes no overflow RECORD (`build_anchored_dfa`'s rule
  * 3): only this machine overflowed, not the DFA engine. */
 static bool revend_build_one(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,
-                             Dfa *d, int root, bool forward, unsigned accepted)
+                             Dfa *d, int root, unsigned accepted)
 {
     /* [CHECKERS] U2e-2 R5 (checkers.md (g)(2), r167 D2 RULED): the ONE home
      * of "this optional build is LESS EXACT than what it replaces": an
@@ -799,9 +799,7 @@ static bool revend_build_one(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,
      * declines, TESTED FIRST (never built and thrown away) */
     if (nfa->erased & ~accepted) return false;
     pcrec_build_min_dfa(cx, site, nfa, d, root);
-    if (d->overflowed) return false;
-    pcrec_scanedge_dfa(cx, d, pcrec_dfa_scan_state_written(cx, d), forward);
-    return true;
+    return !d->overflowed;
 }
 
 /* D164 B3 THE LOWERED MACHINES (docs/design/endmark.md §R.2): the forward,
@@ -835,12 +833,12 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
     if (pcrec_nfa_mark_distances(cx, &job->xrnfa, 7) < 0) goto out;
     /* each accepts the erasure of the machine it would replace */
     if (!revend_build_one(cx, &pcrec_bs_revend_forward, &job->xnfa, &job->xdfa,
-                          job->xnfa.start, true, job->nfa.erased)) goto out;
+                          job->xnfa.start, job->nfa.erased)) goto out;
     if (!revend_build_one(cx, &pcrec_bs_revend_reverse, &job->xrnfa, &job->xrdfa,
-                          job->xrnfa.start, false, job->rnfa.erased)) goto out;
+                          job->xrnfa.start, job->rnfa.erased)) goto out;
     if (job->anchored_ok &&
         !revend_build_one(cx, &pcrec_bs_revend_match_here, &job->xnfa, &job->xadfa,
-                          job->xnfa.anch_start, true, job->nfa.erased)) goto out;
+                          job->xnfa.anch_start, job->nfa.erased)) goto out;
     job->revend_fit = true;
     job->revend_tie = job->xrdfa.facts.ties;
     if (job->revend_tie) {
@@ -893,8 +891,11 @@ static void lmwalk_build(Ctx *cx, Ast *root)
     /* the landmark decides an answer and replaces no erased machine: it
      * accepts no erasure (0) */
     if (revend_build_one(cx, &pcrec_bs_landmark, &job->lmnfa, &job->lmdfa,
-                         job->lmnfa.start, false, 0))
+                         job->lmnfa.start, 0)) {
+        pcrec_scanedge_dfa(cx, &job->lmdfa,
+                           pcrec_dfa_scan_state_written(cx, &job->lmdfa), false);
         job->lm_built = true;
+    }
     cx->subset_elems = subset_before;
 }
 
@@ -904,7 +905,13 @@ static void lmwalk_build(Ctx *cx, Ast *root)
  * (`pcrec_revend_form`, src/gen/emit_dfa.c) is walked; where it reaches the
  * rows that need the lowered machines (the fallback), they are built and the
  * table walked again. On `tagged` the lowered set replaces today's in the Job
- * (one lowering per artifact, D164 add. 4); on any decline today's stay. */
+ * (one lowering per artifact, D164 add. 4); on any decline today's stay.
+ *
+ * The lowered set's scan-edge pass runs AFTER the swap (K261): its question
+ * whether the scan writes a start state mid-run (`pcrec_dfa_scan_state_written`)
+ * is about the Job's forward machine and knows it by its place in the Job, so
+ * a marked machine asked before the swap was answered "no scan reads it" and
+ * could carry an edge on a state the prefilter's reseed writes. */
 static void revend_choose_form(Ctx *cx, Ast *root)
 {
     Job *job = cx->job;
@@ -928,6 +935,10 @@ static void revend_choose_form(Ctx *cx, Ast *root)
     td = job->dfa;  job->dfa  = job->xdfa;  job->xdfa  = td;
     td = job->rdfa; job->rdfa = job->xrdfa; job->xrdfa = td;
     if (job->anchored_ok) { td = job->adfa; job->adfa = job->xadfa; job->xadfa = td; }
+    pcrec_scanedge_dfa(cx, &job->dfa, pcrec_dfa_scan_state_written(cx, &job->dfa), true);
+    pcrec_scanedge_dfa(cx, &job->rdfa, pcrec_dfa_scan_state_written(cx, &job->rdfa), false);
+    if (job->anchored_ok)
+        pcrec_scanedge_dfa(cx, &job->adfa, pcrec_dfa_scan_state_written(cx, &job->adfa), true);
 }
 
 /* [M4.5c] ONE driver, two callers. `pcrec_compile` and DD-8's `pcrec_emit_ir`

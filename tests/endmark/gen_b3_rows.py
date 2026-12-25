@@ -87,6 +87,25 @@ C(r"(?:a|b\n)+$", "F3: the end is not a function of the last byte",
 C(r"a\n$", "F3: 'a\\n' ends at n, 'a\\n\\n' at n-1", S("a\n", "a\n\n", "ba\n", "a"))
 C(r"(?:\n\n|a){0,4}$", "F3: a bounded alternation over the newline",
   S("\n\n", "\n\n\n", "a\n", "aa\n\n", ""), mc=("a\n", "\n\n\n"))
+# ---- K261: a tie that only a context no text produces would hold -------------
+# The arm with `\b` before the end can never match (a word byte would have to
+# stand at the end); each was refused with an internal error before the fix.
+K261 = S("x\n", "x \n", "x ", "ax\n", " \n", "\n", "\n\n", "x\n\n", "x \n\n", "bb\n", "ab", "-") \
+     + SP("x \n", 1, 2, 3)
+for p in (r"\w$|x\s\b$|\s$", r"\n\s\b$|\s(?<!b)$", r"\w$|x\s\b\z|\s$", r"\w\Z|x\s\b\Z|\s\Z",
+          r"\n$|\s\s\b$|\w+[ab]b$", r"\w$|(?:x|b)\s\b$|\s$", r"\w$|x\n\b$|\n$",
+          r"\w$|x\s(?=\n)\b$|\s$", r"(\w)$|x\s\b$|(\s)$", r"(?<=x)\n\b$|x$|\n$"):
+    C(p, "K261 F3: the only tie is one no text produces", K261)
+C(r"\w$|x\s\b$|\s$", "K261 F3: utf8", S("é\n", "éx\n", "x \n", "\n", "é \n\n"), utf8=True)
+C(r"\s+$|x\s\b$", "K261 F2: a real tie beside the arm that never matches", K261)
+C(r"\w$|x\s\B$|\s$", "K261 F2: `\\B` in its place: the tie is real", K261)
+# K261's second cause: a `tagged` hybrid whose marked forward machine got a scan
+# edge on a start state its prefilter writes (an internal error before the fix).
+for p in (r"(\B(?<=ab)\s+?$)", r"(\B\n?\s+?$)", r"((?<!b)\s+?\n?$)", r"((?<!b)\s\s+?\n?$)",
+          r"(\B(?<=ab)\n?\s+?\Z)"):
+    C(p, "K261 H: a scan edge and the prefilter's reseed on one state",
+      S("ab \n", "ab\n", "ab  ", "a  \n", "b \n", " \n", "\n\n", "\n", "abab\n\n", "ab x \n", "x") \
+      + SP("ab  \n", 1, 2, 3, 4))
 # ---- near-cap shapes (the declines' families at small N) ---------------------
 C(r"\s{0,8}$", "N: the sweep's family", S("a        \n", "a \n", "\n\n", ""))
 C(r"[^c]{0,4}?$", "N: G1's named exemption", S("ab\n", "abcde\n", "c\n", "\n"))
@@ -162,6 +181,7 @@ def main():
         if any(t in pat for t in ("\\z", "\\Z", "\\b", "\\B", "\\G", "\\K", "(?m)")): fs.append("assertions")
         if any(t in pat for t in ("\\d", "\\w", "\\s", "[")): fs.append("classes")
         if "(?m)" in pat: fs.append("modifiers")
+        if any(t in pat for t in ("(?=", "(?!", "(?<=", "(?<!")): fs.append("lookaround")
         if "\\K" in pat: fs.append("match-start-reset")   # [FEAT-FAMILIES]
         if fs: print("features " + ",".join(fs))
         for sp, s in subs:
