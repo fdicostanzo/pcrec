@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# 290-findwhy-timing: TIMING, pinned to core 6: the window search against the DFA walk, and two one-change mends (lane findwhy, study only)
+set -u
+M=/home/pcrec/projects/pcrec W=$M/worktrees/findwhy E=$M/worktrees/findwhy/docs/dev/lanes/findwhy_evidence S=/var/tmp/pcrec-pcrec/scratch/findwhy
+ROUNDS=7 ARMS=K,D,K2,S,T,M
+case "${1:-}" in
+  --dry-run)
+    n=$(python3 -B - "$S/o/man.tsv" "$E/night_ids.txt" "$ROUNDS" "$ARMS" "$S/o/b" <<'PY'
+import os,sys
+ids=set(open(sys.argv[2]).read().split());n=0
+for l in open(sys.argv[1]):
+    m=l.rstrip('\n').split('\t')
+    if m[0] in ids:
+        ids.discard(m[0])
+        for a in sys.argv[4].split(','):
+            if a.rstrip('2') in m[6].split(','):
+                if not os.path.exists(f"{sys.argv[5]}/{m[0]}/{a.rstrip('2')}.so"):sys.exit('missing program '+m[0]+a)
+                n+=1
+if ids:sys.exit('ids without programs: %s'%sorted(ids)[:5])
+print(n*int(sys.argv[3]))
+PY
+    ) || exit 1
+    [ -n "$n" ] || exit 1
+    echo "would run python3 -B $E/run.py $S/o $S/night.tsv 5 1000000 $ARMS $ROUNDS $E/night_ids.txt"
+    echo "boxqueue: cap 2400"; echo "boxqueue: patience none"; echo "boxqueue: est EST"
+    echo "boxqueue: not-before 2026-12-26T01:50"; echo "boxqueue: idle-ok"
+    echo "boxqueue: expect programs=$n last=^run.py COMPLETE programs "
+    echo "boxqueue: witness programs=run.py COMPLETE programs $n bad 0"; exit 0 ;;
+  --ready) l=$(cut -d. -f1 /proc/loadavg); if [ "$l" -ge 3 ]; then echo "box not quiet: load $l"; exit 75; fi
+    if "$M/scripts/loadshame" --present >/dev/null 2>&1; then exit 0; fi; echo "box not quiet (loadshame --present names a loader)"; exit 75 ;;
+esac
+exec python3 -B "$E/run.py" "$S/o" "$S/night.tsv" 5 1000000 "$ARMS" "$ROUNDS" "$E/night_ids.txt"

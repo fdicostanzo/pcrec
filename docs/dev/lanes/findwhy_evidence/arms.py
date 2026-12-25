@@ -45,6 +45,8 @@ def C(d,k):
     m=find(k)
     n=re.search(r'!rx_(?:can_begin_match|start_bytes)\[(subject\[[^\]]*\])\]',d)
     if not m or not n:return None
+    dt=re.search(r'rx_(?:can_begin_match|start_bytes)\[256\] = \{(.*?)\}',d,re.S)
+    if [int(x) for x in dt[1].replace(' ','').replace('\n','').strip(',').split(',')]!=truth(m[2]):return None   # K stops on another position's bytes
     return d[:n.start()]+'!(%s)'%IDX.sub(lambda _:n[1],m[2])+d[n.end():]
 def TV(src):
     t=T(src)
@@ -62,7 +64,7 @@ def TV(src):
             v=truth(x)
         except (ValueError,SyntaxError):out+=b[p];p+=1;continue
         n+=1;nm='rx_tv%d'%n;tabs+=table(nm,v);s=re.search(r'%ss(?=\[)'%A,x)[0]
-        out+='%s[%s[%s]]'%(nm,s,ix.pop());p=q
+        out+='(%s[%s[%s]])'%(nm,s,ix.pop());p=q
     return put(t[:i]+out+t[j:],tabs) if n else None
 def arms(k,d):
     r={'K':k,'D':d,'T':T(k),'B':Bar(k),'C':C(d,k),'TV':TV(k),'S':Sep(k)}
