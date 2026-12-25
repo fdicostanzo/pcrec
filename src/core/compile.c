@@ -2575,6 +2575,32 @@ static const char *part_forms_copy(Ctx *cx, void **hold, const char *s)
     return p;
 }
 
+/* A part's decision rows, copied as one heap block (the rows, then their
+ * strings) under `part_forms_copy`'s ownership rule; marks, which are places
+ * and no stamps, are left behind. */
+static const PcrecDecision *part_decs_copy(Ctx *cx, void **hold)
+{
+    size_t n = 0, bytes = 0;
+    for (const PcrecDecision *d = cx->job->decs; d; d = d->next)
+        if (d->stamp) { n++; bytes += strlen(d->stamp) + strlen(d->value) + 2; }
+    if (!n) return NULL;
+    PcrecDecision *row = malloc(n * sizeof *row + bytes);
+    if (!row) pcrec_ctx_nomem(cx);
+    *hold = row;
+    char *s = (char *)(row + n);
+    size_t k = 0;
+    for (const PcrecDecision *d = cx->job->decs; d; d = d->next) {
+        if (!d->stamp) continue;
+        const size_t a = strlen(d->stamp) + 1, b = strlen(d->value) + 1;
+        memcpy(s, d->stamp, a);
+        memcpy(s + a, d->value, b);
+        row[k] = (PcrecDecision){ s, s + a, k + 1 < n ? &row[k + 1] : NULL };
+        s += a + b;
+        k++;
+    }
+    return row;
+}
+
 /* The site a `decline-product` arrival names: its recorded `decline_kinds[]`
  * row's (`lb`/`cells` for sites A and B), or NULL for an emitted-size
  * arrival, which records no row. Read before `job_cleanup`. */
@@ -4669,7 +4695,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         /* [PATFACTS] `--emit-facts` (design §11): the facts no pass asked
          * are forced HERE, after the artifact and every stamp exist, so the
          * extra asks cannot move a byte of it; then the listing's hook reads
-         * the record and the finished artifact. Only this, the FINAL
+         * the attempt's records. Only this, the FINAL
          * attempt's record, is ever listed. Each forced ask runs in its own
          * FAIL frame (src/facts/facts.c), so a failing one becomes that
          * fact's `decline:force-failed` row and the loop goes on. */
@@ -4698,8 +4724,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             hopt = defo;
             hopt.prefix = user_prefix;
             cx.opt = &hopt;
-            facts_hook(&cx, cx.job->csb.p ? cx.job->csb.p : "",
-                       cx.job->csb.len, facts_ud);
+            facts_hook(&cx, facts_ud);
         }
         /* [COMPOUND] A PART's FACTS (compound.md §B.4's A4/A5, the
          * controller's call-site rows and pad): a declared projection of this
@@ -4722,7 +4747,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pf->scaf_size = cx.job->csb.scaf_size;
             pf->copyable = !cx.job->pl.uncopyable;
             pf->layout_bytes = cx.job->csb.layout_bytes;
-            if (!pf->hold || !cx.job->memfn_forms)
+            if (!pf->hold || !pf->dec_hold || !cx.job->memfn_forms)
                 pcrec_ctx_fail(&cx, 0, "internal error: a part's facts have no "
                                "hold or its forms were never stamped");
             /* [K163] the copy leaves this compile's arena on THIS compile's
@@ -4730,6 +4755,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * teardown runs), and is owned by the walk's hold from the store
              * on (a later refusal here strands nothing) */
             pf->memfn_forms = part_forms_copy(&cx, pf->hold, cx.job->memfn_forms);
+            pf->decs = part_decs_copy(&cx, pf->dec_hold);
             pf->find_consulted = find_union | pcrec_find_asked(&cx);
             pf->meas_consulted = meas_union || cx.job->meas_consulted;
         }

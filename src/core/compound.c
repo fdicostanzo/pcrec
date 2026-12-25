@@ -201,17 +201,17 @@ static void part_failed(CompWalk *w, int i, PcrecCause cause)
  * declined). Its parent options are P's own (the placeholder prefix: the text
  * is spliced unrendered, so K79 holds across the compound), and so is its
  * measurement set: this attempt's resolved one, never resolved again. Its
- * two heap results, its text (the part compile's output) and its facts'
- * forms string (copied by the part's own compile through ITS OWN channel),
- * are each stored into an arena HOLD this level takes before the part
+ * heap results, its text (the part compile's output) and its facts' forms
+ * string and decision rows (copied by the part's own compile through ITS OWN
+ * channel), are each stored into an arena HOLD this level takes before the part
  * compiles ([K155], [K163], pcrec_arena_hold) the moment it exists: no
  * refusal later in the walk, the next part's compile included, can strand
- * either, this arena frees them, and the shell reads them from there. The
+ * any, this arena frees them, and the shell reads them from there. The
  * part compiles with this Ctx LENT (D-4's order, design arena_scopes.md): a
  * use of this Ctx's channel from inside the part's recovery point (the K163
  * class: a failure there would land HERE and strand the part's teardown) is
  * counted, and a nonzero count is an internal-error refusal at this point,
- * after both stores, so it strands nothing. A part has no header (`part_compile`). */
+ * after the stores, so it strands nothing. A part has no header (`part_compile`). */
 static int walk_part(CompWalk *w, int i)
 {
     if (!w->tried[i]) {
@@ -221,7 +221,9 @@ static int walk_part(CompWalk *w, int i)
         w->tried[i] = true;
         w->rep[i].killed = -1;   /* stays -1 unless the derivation ran */
         void **forms = pcrec_arena_hold(&w->cx->arena);
+        void **decs = pcrec_arena_hold(&w->cx->arena);
         void **text = pcrec_arena_hold(&w->cx->arena);
+        w->facts[i].dec_hold = decs;
         w->facts[i].hold = forms;
         PcrecCause cause;
         pcrec_ctx_lend(w->cx);

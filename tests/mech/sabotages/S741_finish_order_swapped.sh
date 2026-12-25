@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# RE-AIMED 2026-12-25 (lane capu4d2): both FINISH rows need { CAND_MVM } alone; the search cells moved to cand_path_of.
 # S741 ([OPT-REVEND] L0, lane lfl0; docs/design/locate_finish.md rev 2.1 §5 L0; docs/dev/lanes/lfl0_report.md) -- FINISH's two rows swapped: `search-from` (undeniable) is walked before `verify-at`, so every DFA artifact's `_match` is the search-filter wrapper and the anchored machine is built for nothing.
 # Detector: tests/codegen/run_cand_oracle.sh: the self-check aborts (`table-listing-order`: the `match` listing is out of table order; `table-finish-not-total` behind it) on every witness. MEASURED by plant at landing: 59 checks fail.
 SAB_ID='S741-finish-order-swapped'

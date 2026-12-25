@@ -235,6 +235,12 @@ pcrec_sb_stampf   (c, up, "VM_RUNGS", "0x%xu", rungs); /* the value is a FORMAT 
 pcrec_sb_stampwf  (c, up, "R_STEPS", 9, "%s", "((ptrdiff_t)PCREC_ERR_STEPS)");
 ```
 
+**A stamp is also a row of `--emit-facts`.** The primitives keep each line in `Job.decs`
+(`PcrecDecision`), which the listing prints; nothing parses the text back. So a decision is
+stamped through them and a constant that is no decision is not. A value streamed into the
+buffer uses the halves `pcrec_sb_stamp_open` / `_close`; a stamp rendered late, over a mark,
+has a `PcrecDecMark`.
+
 **The value is a format, not a type, and that is the rule not an accident.** A
 stamp's value is emitted C: `0x%xu`, `%lluULL`, `%lldLL` and a raw
 `((ptrdiff_t)…)` are four C tokens with four meanings to the artifact's own

@@ -752,6 +752,71 @@ static void sb_stampv(StrBuf *c, const char *upper, const char *name,
                       int namew, const char *valfmt, va_list ap)
       __attribute__((format(printf, 5, 0)));
 
+/* Writes a stamp line up to its value; returns where the value begins. */
+size_t pcrec_sb_stamp_open(StrBuf *c, const char *upper, const char *name, int namew)
+{
+    pcrec_sb_printf(c, "#define %s_%-*s ", upper, namew, name);
+    return c->len;
+}
+
+/* Ends a stamp line whose value was written from `at` on, and records the
+ * stamp in its compile's Job: the value is the text just written, so the
+ * record and the line cannot differ. */
+void pcrec_sb_stamp_close(StrBuf *c, const char *upper, const char *name, size_t at)
+{
+    if (c->cx && c->cx->job && c->p && c->len >= at)
+        pcrec_dec_note(c->cx, pcrec_sb_fragf(&c->cx->arena, "%s_%s", upper, name),
+                       pcrec_sb_fragf(&c->cx->arena, "%.*s", (int)(c->len - at), c->p + at));
+    pcrec_sb_putc(c, '\n');
+}
+
+/* ---- THE DECISION RECORD (register row 7a) ------------------------------
+ *
+ * The contract is at the declarations in core/internal.h. A list with a
+ * cursor: a row goes in after the cursor, which moves onto it. The cursor
+ * sits at the list's end except between `pcrec_dec_at_mark` and
+ * `pcrec_dec_at_end`, when a finishing pass writes the stamps a mark in the
+ * text stands for; a mark is a row with no name. */
+
+/* Puts one row in at the cursor. */
+static PcrecDecision *dec_insert(Ctx *cx, const char *stamp, const char *value)
+{
+    Job *job = cx->job;
+    PcrecDecision *n = pcrec_arena_alloc(&cx->arena, sizeof *n);
+    PcrecDecision **link = job->dec_at ? &job->dec_at->next : &job->decs;
+    n->stamp = stamp;
+    n->value = value;
+    n->next = *link;
+    *link = n;
+    job->dec_at = n;
+    return n;
+}
+
+void pcrec_dec_note(Ctx *cx, const char *stamp, const char *value)
+{
+    (void)dec_insert(cx, stamp, value);
+}
+
+void pcrec_dec_mark(Ctx *cx, PcrecDecMark m)
+{
+    cx->job->dec_mark[m] = dec_insert(cx, NULL, NULL);
+}
+
+void pcrec_dec_at_mark(Ctx *cx, PcrecDecMark m)
+{
+    if (!cx->job->dec_mark[m])
+        pcrec_ctx_fail(pcrec_err_chan(cx), 0, "internal error: stamps rendered over a "
+                       "mark the decision record does not hold");
+    cx->job->dec_at = cx->job->dec_mark[m];
+}
+
+void pcrec_dec_at_end(Ctx *cx)
+{
+    PcrecDecision *d = cx->job->dec_at;
+    while (d && d->next) d = d->next;
+    cx->job->dec_at = d;
+}
+
 /* sb_stampv's body: one `#define NAME_key<pad> ` prefix (the separator space
  * written outside the width, so a padded and an over-long name both get
  * exactly one), the value formatted by `valfmt`, then a newline -- the STAMP
@@ -759,7 +824,7 @@ static void sb_stampv(StrBuf *c, const char *upper, const char *name,
 static void sb_stampv(StrBuf *c, const char *upper, const char *name,
                       int namew, const char *valfmt, va_list ap)
 {
-    pcrec_sb_printf(c, "#define %s_%-*s ", upper, namew, name);
+    const size_t at = pcrec_sb_stamp_open(c, upper, name, namew);
     if (c->cx && c->cx->stamp_filter) {
         /* [COMPOUND] the compile's stamp filter (`Ctx.stamp_filter`) sees
          * the formatted value and answers the one to write; the line's shape
@@ -772,7 +837,7 @@ static void sb_stampv(StrBuf *c, const char *upper, const char *name,
     } else {
         pcrec_sb_vprintf(c, valfmt, ap);
     }
-    pcrec_sb_putc(c, '\n');
+    pcrec_sb_stamp_close(c, upper, name, at);
 }
 
 /* Unpadded stamp: sb_stampv with namew=0, the banner's "%-*s at width 0" rule. */

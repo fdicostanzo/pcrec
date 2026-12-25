@@ -125,10 +125,14 @@ static void emit_feature_comment(Ctx *cx, StrBuf *sb)
  * .h never sees the pair twice. */
 static void emit_feature_macros(Ctx *cx, StrBuf *sb)
 {
-    pcrec_sb_printf(sb, "#define PCREC_FEATURE_SET \"%s\"\n",
-              cx->enabled_label);
-    pcrec_sb_printf(sb, "#define PCREC_FEATURE_MODULES \"%s\"\n",
-              cx->enabled_modules);
+    /* in halves: the names carry no artifact prefix, so the compound's stamp
+     * filter has no row for them and must not be asked */
+    size_t at = pcrec_sb_stamp_open(sb, "PCREC", "FEATURE_SET", 0);
+    pcrec_sb_printf(sb, "\"%s\"", cx->enabled_label);
+    pcrec_sb_stamp_close(sb, "PCREC", "FEATURE_SET", at);
+    at = pcrec_sb_stamp_open(sb, "PCREC", "FEATURE_MODULES", 0);
+    pcrec_sb_printf(sb, "\"%s\"", cx->enabled_modules);
+    pcrec_sb_stamp_close(sb, "PCREC", "FEATURE_MODULES", at);
 }
 
 /* [DD-13] (D46, and the D76 abi-4 event) THE ENGINE STAMP, EMITTED FROM ONE
@@ -19351,20 +19355,17 @@ void pcrec_emit_dfa_scan_stamps(Ctx *cx, StrBuf *c, const char *upper)
 {
     pcrec_sb_stamp_str(c, upper, "DFA_SCAN",      dfa_scan_name(cx));
     pcrec_sb_stamp_str(c, upper, "DFA_PREFILTER", dfa_prefilter_name(cx));
-    /* THE ONE STAMP IN EITHER EMITTER THAT STAYS HAND-WRITTEN, and the
-     * reason is structural rather than a preference: its VALUE IS STREAMED.
-     * `dfa_prefilter_offsets` writes the offset list straight into `c`
-     * between the opening and closing quote, so there is no value for a
-     * caller to hand to `pcrec_sb_stamp_str` — routing it through the primitive
-     * would mean building the list into a scratch `StrBuf` first, which is
-     * more machinery than the line it replaces. Recorded here so a later
-     * pass does not read it as a site somebody missed. */
-    pcrec_sb_printf(c, "#define %s_DFA_PREFILTER_OFFSETS \"", upper);
+    /* In halves: the VALUE IS STREAMED. `dfa_prefilter_offsets` writes the
+     * offset list straight into `c` between the opening and closing quote, so
+     * there is no value to hand to `pcrec_sb_stamp_str`. */
+    const size_t at = pcrec_sb_stamp_open(c, upper, "DFA_PREFILTER_OFFSETS", 0);
+    pcrec_sb_putc(c, '"');
     /* [COMPOUND] machine-level (src/gen/stamp_kinds.c): the shell names no
      * machine's offsets, and this one stamp bypasses the filter. */
     if (cx->job->comp_shell) pcrec_sb_puts(c, "compound");
     else                     dfa_prefilter_offsets(cx, c);
-    pcrec_sb_puts(c, "\"\n");
+    pcrec_sb_putc(c, '"');
+    pcrec_sb_stamp_close(c, upper, "DFA_PREFILTER_OFFSETS", at);
     cx->job->dfa_table_said = dfa_table_name(cx);
     pcrec_sb_stamp_str(c, upper, "DFA_TABLE", cx->job->dfa_table_said);
     /* [CC-DIFF] Beside `_DFA_TABLE` because it is about the same tables:

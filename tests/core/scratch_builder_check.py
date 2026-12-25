@@ -117,6 +117,7 @@ ALLOW = [
     ("src/core/arena.c", "pcrec_scope_malloc", "heap", "[ARENA-SCOPES] a HEAP entry's block, stored into a record already linked (holding NULL until then)"),
     ("src/core/compile.c", "compile_driver", "heap", "the Job itself, freed by job_cleanup"),
     ("src/core/compile.c", "part_forms_copy", "heap", "[ARENA-SCOPES] F4 [K163]: a part's forms string, stored into the walk's arena hold the moment it exists (no refusal between)"),
+    ("src/core/compile.c", "part_decs_copy", "heap", "a part's decision rows, part_forms_copy's rule, stored into the walk's arena hold the moment it exists (no refusal between)"),
     # -- heap arrays the Job owns from birth (job_cleanup frees them) ----
     ("src/ir/nfa.c", "nst", "heap", "the Job's NFA state array, realloc'd in place"),
     ("src/ir/dfa.c", "tab_grow", "heap", "the Job DFA's intern table (old one freed and NULLed first)"),
