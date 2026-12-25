@@ -38,6 +38,14 @@ scaffolding version, which changes far more often than a release does. See
   and before the classes beside it (`docs/spec/tuning.md` §2.61): `[ab]/user`
   tests `user` first. About 9% less work where it applies;
   `--memfn=no-text-first` gives the previous order. No answer changes.
+- **`rx_info.subject_ceiling` is a promise now** (`docs/spec/match_api.md`
+  §6): with a figure over 1, no search gives up for want of frames on a text
+  of at most that many bytes, on the default storage. It used to leave out
+  work that consumes no byte (a repeat that matches empty, a call, a
+  lookaround's body), so some patterns gave up below it: `(?:(a)?){4000}x`
+  said 768 and gave up on one byte. About one in four of the test corpus's
+  patterns with a limit says a lower figure, some of them 1; none says a
+  higher one. No answer changes.
 - **`pcrec-analyze` refuses what the compiler would refuse, and `--merge`
   needs no digest.** Every part names its whole file by size and sha256, so
   `--shard` and `--merge` write a loadable analysis on their own; parts must be
