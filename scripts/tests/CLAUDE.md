@@ -159,4 +159,4 @@ script's test coverage changes meaningfully.
 - **queuewatch_ci.test** / **queuewatch_cloud.test** / **queuewatch_infra.test** — queuewatch's CI events, CLOUD-SHARD-RED and the upload-only rerun-once + CLOUD-INFRA, vs a shim `gh`; CI one: four plants.
 - **cloudrun.test** — cloudrun on a scratch repo + shim `gh`: refusals, push, ledger, `--suite`, `--prune`, CLOUD-DONE once.
 - **monitor_preflight.test** — scripts/monitor_preflight with shims: clean pass, gh missing (and `--no-ci`), unauthenticated, no repo run, no git identity; one plant.
-- **scratchprune.test**, **tmpdir.sh.test**, `wipe.py`: NOTES
+- scratchprune, tmpdir.sh, borrowtree tests, `wipe.py`: NOTES

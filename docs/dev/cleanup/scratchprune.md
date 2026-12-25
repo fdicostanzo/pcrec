@@ -120,3 +120,13 @@ part kept keeps all parts.
 once, WITHOUT a holding area and without an undo. Its own gates decide; the list stays in `worktrees/.wtprune.lists/`. What
 it refuses and what a half-way refusal leaves behind: the script's header. `--dir` acts on the named directory only. `--force`
 removes nothing before a complete copy of the changes, untracked files included, is written and read back.
+
+## The same remover in borrowtree
+
+`scripts/borrowtree` (D230) lends a copy of the source for one command and removes it when the command ends: at once, WITHOUT a
+holding area and without an undo, because it removes only the directory that this run made and has held open since. One
+exception: `--return LANE WORD` removes a copy that an EARLIER run made and was told to keep (D230 (3)). It is known by its record,
+and the directory must have the record's device, inode and random mark (an extended attribute, `user.borrowtree`); else nothing goes.
+Every process it starts gets one new environment (`child_env()`): a short list of names passes, everything else stays out,
+so that no build and no git in a copy writes into a repository or another build. `--help` says what keeps a copy. It asks this tool's process list and root check. Its records are in
+`scratch/LANE/.borrowtree/`; a copy that stayed, and one of a killed run, goes with the lane's folder by the rules above.

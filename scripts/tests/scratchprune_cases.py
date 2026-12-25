@@ -1867,10 +1867,10 @@ def no_rm(b):
     for l in ('# rm -rf "$x"', 'rm -f "$d/one.log"', 'rm /literal/path', 'form -r x', 'git worktree prune', 'g branch -d "$2"', 'echo "no recursive remove"', 'confirm "$x"'):
         assert not bad_rm(l), 'the check refuses: ' + l
     used = set()
-    for n in ('tmpdir.sh', 'wtprune', 'scratchprune', 'saferemove.py'):
+    for n in ('tmpdir.sh', 'wtprune', 'scratchprune', 'saferemove.py', 'borrowtree'):
         path = b.tool + '/' + n if os.path.exists(b.tool + '/' + n) else SCRIPTS + '/' + n
         text = open(path).read()
-        code = re.sub(r'""".*?"""', '', text, flags=re.S) if n in ('scratchprune', 'saferemove.py') else text
+        code = re.sub(r'""".*?"""', '', text, flags=re.S) if n in ('scratchprune', 'saferemove.py', 'borrowtree') else text
         for l in code.splitlines():
             if (n, l.strip()) in MAY:
                 assert (n, l.strip()) not in used, 'twice: ' + l
