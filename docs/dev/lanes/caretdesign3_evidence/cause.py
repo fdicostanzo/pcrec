@@ -3,7 +3,7 @@ as it is | the start state's memchr taken out | the backward pass taken out too 
 import sys, subprocess, os, re, tempfile
 B, old, new = sys.argv[1:]; A = os.path.dirname(os.path.abspath(__file__)) + "/../caretarch_evidence/two_drv.c"; t = "=a" * 8192 + "=7"
 SH = 'cd "$1" && gcc -O2 -w -Io -c o/rx.c -o o.o && nm -g --defined-only o.o | awk \'{print $3 " o_" $3}\' > sym && objcopy --redefine-syms=sym o.o && gcc -O2 -w -I. "$2" rx.c o.o -o cmp'
-def run(p, c, edit, enc, base=old):
+def run(p, c, edit, enc, base=old, t=t):
     d = tempfile.mkdtemp(prefix="cause.", dir=os.environ["TMPDIR"]); os.mkdir(d + "/o")
     for b, o in ((base, d + "/o/rx.c"), (c, d + "/rx.c")): subprocess.run([B + "/" + b, "-p", "rx", "--features", "all", "-fno-comments", "-e", enc, "-o", o, "--pattern", p], check=True, capture_output=True)
     s = open(d + "/rx.c").read(); n = edit(s); open(d + "/rx.c", "w").write(n); assert (n != s) == (edit is not same); open(d + "/t", "w").write(t)
@@ -19,3 +19,17 @@ for enc in ("byte", "utf8"):
         try: print("  " + n, run(P, new, e, enc))
         except AssertionError: print("  " + n, "- nothing to take out")
     q = r"(?:\b|\W).*=\d(?:$|\s)"; print("  without ^, on main today:", q, run(q, old, same, enc))
+
+def scan_of(p, enc):   # which search each compiler emits, for the reader of the figures
+    r = []
+    for c in (old, new):
+        f = tempfile.mkdtemp(prefix="cause.", dir=os.environ["TMPDIR"]) + "/rx.c"; subprocess.run([B + "/" + c, "-p", "rx", "--features", "all", "-fno-comments", "-e", enc, "-o", f, "--pattern", p], check=True, capture_output=True)
+        d = dict(re.findall(r'#define RX_(\w+) "([^"\n]*)"', open(f).read())); r.append(d.get("DFA_SCAN", "-") + "/" + d.get("DFA_PREFILTER", "-"))
+    return " -> ".join(r)
+r = lambda u, n=16384: (u * (n // len(u) + 1))[:n]
+print("the largest of the other kinds, and the named texts")
+for enc, p, u in (("byte", r"(?:^|x)[a-z ]*zq(?:$|\s)", r("see xab zq now ")), ("byte", r"(?:^|\W)\w+@\w+(?:$|\s)", "=ab@b" + r("ab")), ("byte", r"(?:^|\n)\s*(?:\n|$)", r("\n")), ("byte", r"(?:^|,)[^,\n]*", r("ab,cd,efg,h\n")), ("utf8", r'(?:^|,)"[^"\n]*"', r('"abcdefgh ijklmnop qrstuvwx abcdefgh ijklmnop qrstuvwx abcdefgh ijklmnop qrstuvwx",')), ("byte", r"(?:^|\s)#\w+", r(" #tag"))):
+    print(enc, p, scan_of(p, enc)); print("  as it is            ", run(p, new, same, enc, t=u))
+    for n, e in (("no start-state search", nomem), ("and no backward pass ", noback)):
+        try: print("  " + n, run(p, new, e, enc, t=u))
+        except AssertionError: print("  " + n, "- the emitted C holds no such line")

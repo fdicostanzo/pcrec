@@ -1,0 +1,534 @@
+
+--- a/src/core/compile.c	2026-12-25 16:43:00.894556055 -0500
++++ b/src/core/compile.c	2026-12-25 16:44:34.239086754 -0500
+@@ -745,6 +745,10 @@
+     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &cx->job->nfa, &cx->job->adfa,
+                         cx->job->nfa.anch_start);
+ 
++    if (cx->job->adfa.overflowed && cx->caret_moved && !cx->caret_deny && !caret_env("CARET_MH", '0')) {
++        cx->caret_over = true;
++        pcrec_ctx_fail(cx, 0, "one-pass search: no match-here machine");
++    }
+     if (cx->job->adfa.overflowed) return;   /* stays `anchored_ok == false` */
+     /* [OPT-5], the third machine. [ENG-ABS]'s anchored MATCH-HERE form has no
+      * candidate-start prefilter at all — `anch_start` builds its `UnanchStart`
+@@ -1997,10 +2001,11 @@
+  * program or the machines, which no cell is read for (the unroll ladder answers
+  * the program's limits at every position alike). A cell read for a machine or
+  * for the program makes that limit's refusal such a one too. */
+-typedef enum { RUN_REFUSED, RUN_OVER_BYTES, RUN_BROKEN } RunEnd;
++typedef enum { RUN_REFUSED, RUN_OVER_BYTES, RUN_BROKEN, RUN_ONE_PASS_OVER } RunEnd;
+ typedef struct {
+     bool   again;   /* in: a later run of one compile; its notes are not said twice */
+     int    asked;   /* in: the caller's `--tune` position, where `again` */
++    bool   one_pass_denied;   /* in: an earlier run's one-pass machines passed a limit */
+     RunEnd end;     /* out: read only where the run returned nonzero */
+ } CompileRun;
+ 
+@@ -3107,6 +3112,7 @@
+     /* [OPT-4] the [SEL-1] ladder's middle rung (see `Ctx`'s field comment).
+      * `volatile` for the same `-Wclobbered` reason `dfa_disabled` is. */
+     volatile unsigned char collapse_reason = CR_NONE;
++    const bool caret_deny = this_run->one_pass_denied;
+     /* [K53-SELRETRY] the optional-contributor drop ladder's rung (see `Ctx`'s
+      * field comment and the `SDR_*` enum). `volatile` for `collapse_reason`'s
+      * reason. */
+@@ -3317,6 +3323,7 @@
+          * default one). `CR_SEL1` is never set without `dfa_disabled`; the
+          * ladder below sets them together. */
+         cx.collapse_reason = collapse_reason;
++        cx.caret_deny = caret_deny;
+         /* [K53-SELRETRY] the drop ladder's rung, seeded from the OUTER retry
+          * state exactly as `collapse_reason` is — nothing this attempt
+          * discovers can raise it, and `build_anchored_dfa` is its one
+@@ -3489,7 +3496,7 @@
+              * fit, which is what the switch refuses; past a byte limit the
+              * size term's choice stands (r294 F3). */
+             bool to_ladder = false;
+-            if (cx.size_stopped && st_phase == ST_DEFAULT &&
++            if (!cx.caret_moved && cx.size_stopped && st_phase == ST_DEFAULT &&
+                 (st_rescue_ok || !cx.size_stopped_nodes) &&
+                 size_term_applies(&cx, &defo)) {
+                 to_ladder = true;
+@@ -3550,6 +3557,14 @@
+                                 .dfa_disabled = dfa_disabled, .st_phase = st_phase,
+                                 .comp_assembled = cx.comp_assembled };
+             const FitRung *rung = fit_walk(&fs, labels);
++            if ((cx.caret_moved || cx.caret_maybe) && !caret_deny && !caret_env("CARET_FIT", '0') &&
++                (cx.caret_over || (rung->act != FIT_PROPAGATE && rung->act != FIT_TERM_NEXT && rung->act != FIT_DROP_COMPOUND && rung->act != FIT_DROP_END_MARK && rung->act != FIT_DROP_LANDMARK_WALK && !(rung->act == FIT_DROP_ANCHORED && caret_env("CARET_MH", '0')) && rung->act != FIT_DROP_PREMUL))) {
++                if (caret_env("CARET_TRACE", '1')) fprintf(stderr, "CARETRUNG %s\n", cx.caret_over ? "no match-here machine" : cx.caret_maybe ? "before the fork" : rung->name);
++                this_run->end = RUN_ONE_PASS_OVER;
++                job_cleanup(&cx);
++                pcrec_dfa_memo_free(&dmemo);
++                return -1;
++            }
+             switch (rung->act) {
+             case FIT_TERM_NEXT: {
+                 /* [ART-SIZE] A LADDER attempt's failure — for ANY reason: the
+@@ -4241,6 +4256,7 @@
+              * whose collapse gate declines still builds the exact NFA. */
+             const bool exact_unbuilt = cx.dfa_overflow_nfa_cap != 0 &&
+                                        cx.collapse_reason == CR_SEL1;
++            { extern bool caret_might(Ctx *, const Ast *); cx.caret_maybe = !caret_env("CARET_EARLY", '0') && caret_might(&cx, root); }
+             if (!exact_unbuilt)
+                 pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
+                                 island ? &pcrec_nfa_lower_island : exact_lo, false);
+@@ -4272,7 +4288,23 @@
+                 pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
+                                 island ? &pcrec_nfa_lower_island : exact_lo, false);
+             cx.job->fit.prefilter_collapsed = collapse;
+-            if (!pcrec_nfa_has_bot(&cx.job->nfa)) {   /* M2.7: `$` is fine here now */
++            extern bool caret_line(const Ast *); extern int pcrec_start_anchor(const Ast *);
++            const char *crow = "no-anchor";
++            bool cgo = false, cg = false;
++            cx.caret_maybe = false;
++            for (int ci = 0; ci < cx.job->nfa.n; ci++) cg |= cx.job->nfa.st[ci].k == N_GSTART;
++            if (pcrec_nfa_has_bot(&cx.job->nfa)) {
++                cgo = true;
++                if (caret_env("CARET_ROW", '0')) crow = "any-anchor";
++                else if (cg) crow = "gstart";
++                else if (caret_env("CARET_HOST", '1') && pcrec_look_product_first_lb(&cx)) { crow = "hosted-by-ordinary-only"; cgo = false; cx.caret_moved = true; }
++                else if (!caret_env("CARET_ALL", '1') && (pcrec_start_anchor(root) == PCREC_SANCH_BOT || pcrec_emit_one_attempt(&cx))) crow = "pinned";
++                else if (!caret_env("CARET_ALL", '1') && caret_line(root)) crow = "line-start";
++                else if (cx.caret_deny) crow = "does-not-fit";
++                else { crow = "ordinary"; cgo = false; cx.caret_moved = true; }
++            }
++            if (caret_env("CARET_TRACE", '1')) fprintf(stderr, "CARETROW %s\n", crow);
++            if (!cgo) {   /* M2.7: `$` is fine here now */
+                 /* D7 fast path: O(n) unanchored forward + reverse machines */
+                 cx.job->engine = PCREC_ENG_UNANCH;
+                 pcrec_nfa_wrap_unanchored(&cx, &cx.job->nfa, PCREC_WRAP_GATE_COMPILE);
+@@ -4855,9 +4887,15 @@
+                           PcrecFactsHook facts_hook, void *facts_ud,
+                           const PcrecEmitIn *emit_in, int *describe_ncap)
+ {
+-    CompileRun run = { .again = false, .end = RUN_REFUSED };
++    CompileRun run = { .again = false, .end = RUN_REFUSED, .one_pass_denied = emit_in && emit_in->one_pass_denied && !caret_env("CARET_PART", '0') };
+     int rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
+                             facts_hook, facts_ud, emit_in, describe_ncap, &run);
++    if (rc != 0 && run.end == RUN_ONE_PASS_OVER) {
++        if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
++        run.one_pass_denied = true;
++        rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
++                            facts_hook, facts_ud, emit_in, describe_ncap, &run);
++    }
+     pcrec_options other;
+     pcrec_default_options(&other);
+     if (opt) other = *opt;
+
+--- a/src/core/compound.c	2026-12-25 16:43:00.894758647 -0500
++++ b/src/core/compound.c	2026-12-25 16:45:00.782146349 -0500
+@@ -65,7 +65,7 @@
+                         PcrecPartFacts *facts, bool unrendered, PcrecEntry pe,
+                         const PcrecMeasInherit *meas,
+                         const PcrecHarnessOptions *harness,
+-                        PcrecXSet xdeny,
++                        PcrecXSet xdeny, bool one_pass_denied,
+                         const RxtDefs *defs, PcrecComposeFn compose,
+                         PcrecCause *cause, pcrec_output *out, pcrec_error *err)
+ {
+@@ -81,7 +81,7 @@
+                              .bound = part->bound, .derive = part->derive->fn,
+                              .derive_report = report, .unrendered = unrendered,
+                              .facts = facts, .harness = harness, .meas = meas,
+-                             .xdeny = xdeny, .cause = cause };
++                             .xdeny = xdeny, .one_pass_denied = one_pass_denied, .cause = cause };
+     return pcrec_compile_driver(pattern, &o, out, err, NULL, defs, compose, NULL,
+                                 NULL, &in);
+ }
+@@ -123,7 +123,7 @@
+     }
+     const PcrecXSet none = { 0 };
+     return part_compile(pattern, parent, part, report, NULL, false,
+-                        PCREC_ENTRY_COMP_A, NULL, NULL, none, NULL, NULL, NULL, out, err);
++                        PCREC_ENTRY_COMP_A, NULL, NULL, none, false, NULL, NULL, NULL, out, err);
+ }
+ 
+ /* ---- [COMPOUND] B4: THE ROW TABLE, THE PLACEMENT TABLE AND THE WALK -------
+@@ -242,7 +242,7 @@
+                                  * internal denials (the size-cap ladder's
+                                  * among them), carried into the part (map
+                                  * 1.3 item 4) */
+-                                w->cx->xdeny,
++                                w->cx->xdeny, w->cx->caret_deny,
+                                 /* [K175] the parent's definition set and
+                                  * composer, the SAME record it compiled
+                                  * with: the target's own text calls `(?&d)`
+@@ -268,9 +268,20 @@
+ static const CompRead a1_reads[] = {
+     { CAND_SLOT_BOUND, CAND_ROUTE_ATTEMPT }, { CAND_SLOT_LOCATE, CAND_ROUTE_ATTEMPT },
+ };
++extern bool caret_floor(const Ast *); extern int pcrec_start_anchor(const Ast *);
++static bool a1_old(CompWalk *w);
+ static bool a1_attempt_all(CompWalk *w)
+ {
+     Ctx *cx = w->cx;
++    if (caret_env("CARET_RM3", '0')) return a1_old(w);
++    if (!caret_env("CARET_HOSTLB", '0') && pcrec_look_product_first_lb(cx)) return false;
++    if (cx->job->fit.chosen != ENGM_DFA || !caret_floor(w->root) || pcrec_start_anchor(w->root) != PCREC_SANCH_NONE) return false;
++    if (pcrec_cand_body_route(cx) == CAND_ROUTE_ATTEMPT) return pcrec_cand_plain_locate_asks_next(cx, CAND_ROUTE_ATTEMPT);
++    return pcrec_fact_never_matches(cx) == PF_NEVER_NO;
++}
++static bool a1_old(CompWalk *w)
++{
++    Ctx *cx = w->cx;
+     return cx->job->fit.chosen == ENGM_DFA &&
+            pcrec_cand_body_route(cx) == CAND_ROUTE_ATTEMPT &&
+            !strcmp(pcrec_cand_plain_selection(cx, CAND_SLOT_BOUND, CAND_ROUTE_ATTEMPT), "all") &&
+
+--- a/src/core/internal.h	2026-12-25 16:43:00.895213425 -0500
++++ b/src/core/internal.h	2026-12-25 16:44:34.237401909 -0500
+@@ -481,6 +481,7 @@
+      * attempt's effective key set (the size-cap ladder's writes among
+      * them), OR-ed into the part's own (map 1.3 item 4). Empty elsewhere. */
+     PcrecXSet               xdeny;
++    bool                    one_pass_denied;
+     /* written with why this compile failed, for a caller that reads a failure
+      * as an answer; to be read only where it returned nonzero (NULL: not asked). */
+     PcrecCause             *cause;
+@@ -1974,6 +1975,9 @@
+ {
+     return gstart || (ctx && ctxfn_reads_absent_prev(fn));
+ }
++static inline bool caret_env(const char *k, char off)
++{ extern char *getenv(const char *); const char *e = getenv(k); return e && e[0] == off;
++}
+ /* The absent column differs from the out column. */
+ static inline bool ctxfn_reads_absent_next(uint16_t fn)
+ {
+@@ -5400,6 +5404,7 @@
+      * a second thing to keep in step with the first. `compile_driver` sets it;
+      * the build gate reads it as "force the collapse"; the `_LANG_WHY`
+      * derivation reads it for the reason. */
++    bool caret_deny, caret_moved, caret_maybe, caret_over;
+     unsigned char        collapse_reason;   /* CR_* */
+ 
+     /* [OPT-4] set at the emitted-size cap's own `pcrec_ctx_fail` sites, immediately
+
+--- a/src/facts/startanch.c	2026-12-25 16:43:00.897481985 -0500
++++ b/src/facts/startanch.c	2026-12-25 16:43:00.923294551 -0500
+@@ -194,3 +194,38 @@
+     default:                 return "unanchored";
+     }
+ }
++
++enum { LW_NO = -1, LW_ANY = 256 };
++static int lw(const Ast *a)
++{
++    switch (a->k) {
++    case A_CAT: {
++        const Ast *f[512]; int n = 0, got = LW_NO;
++        PCREC_SPINE_EACH(x, a, A_CAT) { if (n == 512) return LW_NO; f[n++] = x; }
++        while (n-- > 0) {                       /* left to right: the spine is walked from its right end */
++            int v = lw(f[n]);
++            if (v != LW_NO && (got == LW_NO || v == LW_ANY)) got = v;
++            if (pcrec_cwmax(f[n]) != 0) break;
++        }
++        return got;
++    }
++    case A_CAP: case A_BOOL: case A_ATOMIC: case A_WCLASS: return lw(a->l);
++    case A_REP: return a->u.rep.rmin >= 1 ? lw(a->l) : LW_NO;
++    case A_ALT: {
++        int m = LW_ANY;
++        PCREC_SPINE_EACH(b, a, A_ALT) {
++            int v = lw(b);
++            if (v == LW_NO || (v != LW_ANY && m != LW_ANY && v != m)) return LW_NO;
++            if (v != LW_ANY) m = v;
++        }
++        return m;
++    }
++    case A_CTX:
++        if (pcrec_ctx_class(a) == CTX_PIN_START) return LW_ANY;
++        for (unsigned q = 0; q < 3; q++) if (ctxfn_cell(a->u.ctx.fn, 0, q)) return LW_NO;
++        return a->u.ctx.n == 1 && a->u.ctx.iv[0].lo == a->u.ctx.iv[0].hi && a->u.ctx.iv[0].lo < 0x80 ? (int)a->u.ctx.iv[0].lo : LW_NO;
++    default: return LW_NO;
++    }
++}
++bool caret_line(const Ast *a);
++bool caret_line(const Ast *a) { return lw(a) != LW_NO; }
+
+--- a/src/gen/emit_dfa.c	2026-12-25 16:43:00.898173069 -0500
++++ b/src/gen/emit_dfa.c	2026-12-25 16:43:08.035116368 -0500
+@@ -10274,6 +10274,8 @@
+         if (l->presence != CLP_NEXT) return l->presence;
+     }
+     dfa_cand_scan(cx, CAND_SLOT_PRESENCE, cs);
++    if (getenv("CARET_F1") && cand_route_of(cx) == CAND_ROUTE_DFA && (cx->caret_moved || getenv("CARET_F1")[0] == '1') &&
++        pcrec_artifact_has_dfa_scan(cx) && pcrec_dfa_needs_seed(&cx->job->dfa)) { memset(cs, 0, sizeof *cs); cs->byte = -1; }
+     /* The scan counts though not every call runs it: `dominated` here means
+      * "on every call from a start state that scans". A call whose left context
+      * selects another state (`(?<!a)z` after an `a`), and the attempt that
+@@ -17388,6 +17390,8 @@
+                "    // back to the leftmost start a match through it can have,\n"
+                "    // and run the anchored machine once there.\n");
+     pcrec_sb_cmt_close(c);
++    const bool front_ = getenv("CARET_F1") && precheck && (cx->caret_moved || getenv("CARET_F1")[0] == '1');
++    if (front_) { emit_presence_only(cx, c, "    "); precheck = false; }
+     pcrec_sb_puts(c, "    size_t landmark_position = search_from;\n"
+                "    size_t lmwalk_reach = search_from;\n"
+                "    size_t lmwalk_start;\n");
+
+--- a/src/gen/lmwalk.c	2026-12-25 16:43:00.899063209 -0500
++++ b/src/gen/lmwalk.c	2026-12-25 16:44:34.233109806 -0500
+@@ -291,6 +291,10 @@
+  * decline, never a refusal. */
+ static bool lc_machine(LmSt *st) { return st->cx->job->lm_built; }
+ 
++static bool lc_run(LmSt *st)
++{
++    return caret_env("CARET_RUN", '0') || !st->cx->caret_moved || pcrec_fact_req_whole_run_stated(st->cx)->whole_len < 2;
++}
+ typedef struct {
+     const char *id;
+     const char *name;
+@@ -316,6 +320,7 @@
+     { "exclusion",     "the prefix can consume no byte of the landmark",    CC_PRE,  lc_exclusion, NULL, 0 },
+     { "next-landmark", "NEXT without the walk does not start from a landmark", CC_PRE, lc_next,    lm_next_read, 1 },
+     { "rarity",        "the landmark margin against NEXT's start set is positive", CC_PRE, lc_rarity, lm_next_read, 1 },
++    { "run-test",      "no needed run whose test the walk would drop", CC_PRE, lc_run, NULL, 0 },
+     { "machine",       "the reverse machine of the cut fits the DFA caps",  CC_POST, lc_machine,   NULL, 0 },
+ };
+ enum { LM_NCONJ = (int)(sizeof lmwalk_conj / sizeof lmwalk_conj[0]) };
+
+--- a/src/ir/dfa.c	2026-12-25 16:43:00.899521964 -0500
++++ b/src/ir/dfa.c	2026-12-25 16:43:00.923149046 -0500
+@@ -157,7 +157,7 @@
+  * are listable, and a new context-reading node kind is one row rather than a
+  * new flag threaded through three consumers the way `has_word`/`has_nl`/
+  * `startcls` were. */
+-enum { CTXROW_CTX = 0, CTXROW_NOSTART = 1 };
++enum { CTXROW_CTX = 0, CTXROW_NOSTART = 1, CTXROW_PRESENT = 2 };
+ 
+ typedef struct {
+     const char *name;
+@@ -188,7 +188,12 @@
+     return true;
+ }
+ 
++static bool cr_pr_reads(const NState *st)
++{ return st->k == N_CTX && ctxfn_reads_absent_prev(st->ctxfn); }
++static bool cr_pr_set(const NState *st, const PcrecEnc *e, uint8_t out[32])
++{ (void)st; (void)e; memset(out, 0xff, 32); return true; }
+ static const CtxContrib ctx_rows[] = {
++    [CTXROW_PRESENT] = { "present", "every byte: a character is there", cr_pr_reads, cr_pr_set },
+     [CTXROW_CTX]     = { "ctx", "an A_CTX set (\\b/\\B's word set, a one-character lookaround's set, (?m)^/(?m)$'s newline set)",
+                          cr_ctx_reads, cr_ctx_set },
+     [CTXROW_NOSTART] = { "nostart", "bytes this encoding may not begin a character at (K50's gate)",
+@@ -558,6 +563,7 @@
+             uint8_t bits[32];
+             if (!ctx_rows[r].reads(st) || !ctx_rows[r].set(st, e, bits))
+                 continue;
++            if (r == CTXROW_PRESENT && !cx->caret_moved) continue;
+             /* [UCP] U3 an island machine's sets are their ASCII byte image
+              * plus their code points: every byte >= 0x80 is the one
+              * non-ASCII class, so no set may split it, and a non-ASCII
+@@ -566,12 +572,14 @@
+             int niv = 0;
+             if (nfa->lower.island) {
+                 memset(bits + 16, 0, 16);
++                static const PcrecCpRange every[] = { { 0, 0x10FFFFu } };
+                 if (r == CTXROW_CTX) { iv = st->wiv; niv = st->wn; }
++                if (r == CTXROW_PRESENT && !caret_env("CARET_ISL", 'b')) { iv = every; niv = 1; }
+             }
+             int k = 0;
+             while (k < d->nctx &&
+-                   !ctx_same(&d->ctx[k], bits, iv, niv,
+-                             nfa->lower.island ? r : d->ctx[k].row)) k++;
++                   (!ctx_same(&d->ctx[k], bits, iv, niv,
++                             r) || d->ctx[k].row != r)) k++;
+             if (k == d->nctx) {
+                 if (d->nctx == PCREC_MAX_CTX_SETS)
+                     dfa_decline(cx, d, DK_CTX_SETS, (DeclineArg){
+@@ -718,7 +726,7 @@
+     /* clsctx: some live entry is an A_CTX set (not the gate's). */
+     d->clsctx = false;
+     for (int k = 0; k < d->nctx; k++)
+-        if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_CTX)
++        if (ctx_entry_live(d, k) && d->ctx[k].row != CTXROW_NOSTART)
+             d->clsctx = true;
+ }
+ 
+@@ -809,7 +817,7 @@
+     }
+     for (int k = 0; k < d->nctx; k++) {
+         ctxsi[k] = ISL_SET_NONE;
+-        if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_CTX)
++        if (ctx_entry_live(d, k) && d->ctx[k].row != CTXROW_NOSTART)
+             ctxsi[k] = (int8_t)isl_set_index(cx, d, d->ctx[k].iv, d->ctx[k].niv);
+     }
+ 
+@@ -874,6 +882,8 @@
+             if (!ctx_entry_live(d, k)) continue;
+             if (d->ctx[k].row == CTXROW_NOSTART) {
+                 if (a == d->chr_botn) v |= 1u << k;
++            } else if (bot && d->ctx[k].row == CTXROW_PRESENT && !caret_env("CARET_ISL", 'b')) {
++                v |= 1u << k;
+             } else if (!bot && (ctxsi[k] == ISL_SET_ALL ||
+                                 (ctxsi[k] >= 0 && (d->chrvec[a] >> ctxsi[k] & 1u)))) {
+                 v |= 1u << k;
+@@ -3356,6 +3366,7 @@
+     int  phase;               /* [CHECKERS] U2d the phase of the states this
+                                  Mach makes (PCREC_PHASE_*; ADMIT but for the
+                                  RESOLVE twin's successors) */
++    int  pr_bit;              /* the `present` set's list index, or -1 */
+     int  natoms;              /* [UCP] U2 context atoms, each closed on its own */
+     const uint32_t *atomvec;  /* each atom's membership vector */
+     MakeFn *make;             /* r154 the make_state instance (its build kind's) */
+@@ -3388,11 +3399,11 @@
+     Sides sd;
+     sd.left  = m->atomvec[lft];
+     sd.right = m->atomvec[rgt];
+-    sd.left_abs  = m->reverse ? false : bot_ok;
++    sd.left_abs  = m->pr_bit >= 0 ? !((sd.left >> m->pr_bit) & 1u) : m->reverse ? false : bot_ok;
+     sd.right_abs = end_ok;
+     /* [CHECKERS] r153 REV-EDGE the UPCOMING side is the right forward and
+      * the left reverse; reverse it is never absent at a closure position */
+-    sd.up_abs    = m->reverse ? sd.left_abs : sd.right_abs;
++    sd.up_abs    = m->reverse ? false : sd.right_abs;
+     return sd;
+ }
+ 
+@@ -4136,7 +4147,7 @@
+              * character": `pcrec_nfa_has_bot` routes every such pattern to
+              * ENG_ATTEMPT, which builds none, and `sides_of` never sets a
+              * reverse `left_abs` (ctx_span.md §4.2.3, R1's consequence). */
+-            DFA_INVARIANT(cx, !reverse || !ctxfn_reads_absent_prev(nfa->st[i].ctxfn),
++            DFA_INVARIANT(cx, !reverse || cx->caret_moved || !ctxfn_reads_absent_prev(nfa->st[i].ctxfn),
+                           "a reverse DFA met a context row that reads an absent "
+                           "previous character (the ENG_ATTEMPT routing of "
+                           "pcrec_nfa_has_bot was bypassed)");
+@@ -4258,8 +4269,10 @@
+     Mach m = { .prune = prune, .reverse = reverse, .adm = ACC_ADMIT,
+                .has_eol = has_eol, .has_end = has_end, .has_gst = has_gst,
+                .edge = reverse && bk->edge,
+-               .natoms = d->natoms, .atomvec = d->atomvec,
++               .pr_bit = -1, .natoms = d->natoms, .atomvec = d->atomvec,
+                .make = bk->make };
++    for (int k = 0; k < d->nctx; k++)
++        if (d->ctx[k].row == CTXROW_PRESENT) m.pr_bit = k;
+     /* [FINDALL-NEXT] I0 the notempty root's START closures: unpruned, so
+      * every thread below an empty accept survives, and never accepting, so
+      * the empty matches at the start are gone (Dfa.notempty). [CHECKERS]
+
+--- a/src/opt/select_engine.c	2026-12-25 16:43:00.900620527 -0500
++++ b/src/opt/select_engine.c	2026-12-25 16:44:34.239394575 -0500
+@@ -475,9 +475,10 @@
+     const Ast *(*node)(Ctx *cx, const Ast *root);   /* the excluded node, or NULL */
+     unsigned    mask;   /* ENGM_* the island admits when this row answers */
+ } IslandExcl;
++bool caret_attempt(Ctx *cx, const Ast *a);
+ static const Ast *ix_start_anchor(Ctx *cx, const Ast *a)
+ {
+-    (void)cx;
++    if ((caret_env("CARET_ISL", '1') || caret_env("CARET_ISL", 'b')) && !caret_attempt(cx, a)) return NULL;
+     return pcrec_start_anchor_of(a);
+ }
+ /* The attempt's earliest product node, off its record (U3 step 1
+@@ -554,13 +555,88 @@
+         return false;   /* no `default:` (-Wswitch, mrl.c:18-24) */
+     }
+ }
++bool caret_g(const Ast *a);
++bool caret_g(const Ast *a)
++{
++    for (;;) {
++        switch (a->k) {
++        case A_GSTART:
++            return pcrec_bot_node(true, false, 0);
++        case A_CTX:
++            return false;
++        case A_CLASS: case A_EMPTY: case A_EOL: case A_KRESET:
++        case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
++        /* the body is a checker or erased: not the attempt machine's */
++        case A_BOOL: case A_LOOK:
++            return false;
++        /* its own arm (wclass census [5b]): a wide class walks its byte child */
++        case A_WCLASS: case A_CAP: case A_REP: case A_ATOMIC:
++            a = a->l;
++            continue;
++        case A_CAT: case A_ALT: {
++            const AKind k = a->k;
++            while (a->k == k) {
++                if (caret_g(a->r)) return true;
++                a = a->l;
++            }
++            continue;
++        }
++        }
++        return false;   /* no `default:` (-Wswitch, mrl.c:18-24) */
++    }
++}
++bool caret_floor(const Ast *a);
++bool caret_floor(const Ast *a)
++{
++    for (;;) {
++        switch (a->k) {
++        case A_GSTART:
++            return pcrec_bot_node(true, false, 0);
++        case A_CTX:
++            return pcrec_ctx_class(a) == CTX_PIN_START;
++        case A_CLASS: case A_EMPTY: case A_EOL: case A_KRESET:
++        case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
++        /* the body is a checker or erased: not the attempt machine's */
++        case A_BOOL: case A_LOOK:
++            return false;
++        /* its own arm (wclass census [5b]): a wide class walks its byte child */
++        case A_WCLASS: case A_CAP: case A_REP: case A_ATOMIC:
++            a = a->l;
++            continue;
++        case A_CAT: case A_ALT: {
++            const AKind k = a->k;
++            while (a->k == k) {
++                if (caret_floor(a->r)) return true;
++                a = a->l;
++            }
++            continue;
++        }
++        }
++        return false;   /* no `default:` (-Wswitch, mrl.c:18-24) */
++    }
++}
++bool caret_line(const Ast *a);
++int pcrec_start_anchor(const Ast *root);
++bool caret_attempt(Ctx *cx, const Ast *a);
++/* a tree-level upper bound of the fork's "attempt" */
++bool caret_attempt(Ctx *cx, const Ast *a)
++{
++    if (!bot_outside_looks(a)) return false;
++    if (!caret_env("V_ONE", '0') && pcrec_emit_one_attempt(cx)) return true;
++    if (caret_env("CARET_ROW", '0') || cx->caret_deny || caret_g(a)) return true;
++    if (caret_env("CARET_HOST", '1')) return false;
++    if (caret_env("CARET_ALL", '1')) return false;
++    return pcrec_start_anchor(a) == PCREC_SANCH_BOT || caret_line(a);
++}
++bool caret_might(Ctx *cx, const Ast *a);
++bool caret_might(Ctx *cx, const Ast *a) { return bot_outside_looks(a) && !caret_attempt(cx, a); }
+ 
+ /* `attempt-look`'s verdict: a BOT-family node outside the lookaround
+  * bodies beside a product LOOKBEHIND (the record's `first_lb`) answers the
+  * VM. */
+ static RowAnswer forces_attempt_look(Ctx *cx, const Ast *a)
+ {
+-    if (!bot_outside_looks(a) || !pcrec_look_product_first_lb(cx))
++    if (!caret_attempt(cx, a) || !pcrec_look_product_first_lb(cx))
+         return ROW_NO_CONSTRAINT;
+     return (RowAnswer){ .mask = ENGM_VM };   /* `why_from_walk`: the walk names the node */
+ }
+@@ -725,7 +801,7 @@
+ }
+ static SpanHit first_vm_only(Ctx *cx, const Ast *root)
+ {
+-    const bool attempt = bot_outside_looks(root);
++    const bool attempt = caret_attempt(cx, root);
+     return pcrec_first_in_text(cx, root, is_vm_only, &attempt);
+ }
+ /* A call the splice limits (or `-fno-splice-calls`) left to the VM, where
+@@ -1819,7 +1895,7 @@
+      * it (K190, review r232). */
+     if (why_nd || node_walk) {
+         const Ast *n = NULL;
+-        earliest_dfa_excluding(cx, root, bot_outside_looks(root), &n);
++        earliest_dfa_excluding(cx, root, caret_attempt(cx, root), &n);
+         if (!n)
+             pcrec_ctx_fail(cx, 0, "internal error: a node-derived engine "
+                            "exclusion with no node to name");

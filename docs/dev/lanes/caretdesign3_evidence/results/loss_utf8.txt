@@ -1,0 +1,55 @@
+utf8 540 patterns {'byte moved': 120, 'byte not': 30, 'run moved': 240, 'set moved': 132, 'set not': 18} answers different: 0
+rev2  absent          n 492 median of worst 1.05  max 773.73  over 1.5: 162, 4: 31, 10: 31  at (?:^|\W)y.*?end(?=;) on absent
+rev2  far             n 492 median of worst 1.44  max 774.74  over 1.5: 237, 4: 76, 10: 43  at (?:^|\W)y.*?end(?=;) on far
+rev2  front           n 492 median of worst 1.01  max 773.66  over 1.5: 182, 4: 31, 10: 31  at (?:^|\W)y.*?end(?=;) on front
+rev2  cover           n 492 median of worst 2.10  max 774.63  over 1.5: 283, 4: 88, 10: 46  at (?:^|\W)y.*?end(?=;) on cover
+rev2  dense           n 492 median of worst 1.63  max 500.70  over 1.5: 278, 4: 63, 10: 35  at (?:^|x)\w+==(?=;) on dense
+rev2  words           n 492 median of worst 1.00  max 329.37  over 1.5: 161, 4: 63, 10: 36  at (?:^|\s)[^#]*##(?=;) on words
+rev2  nohit           n 492 median of worst 1.00  max 324.53  over 1.5: 40, 4: 28, 10: 10  at (?:^|x)id=\d+;end(?=;) on nohit
+rev2  heads           n 492 median of worst 1.00  max 78.26  over 1.5: 4, 4: 4, 10: 4  at (?:^|x)\w+\s[0-9](?=;) on heads
+rev2  part            n 492 median of worst 1.14  max 799.36  over 1.5: 229, 4: 139, 10: 115  at (?:^|foo)a.*zz on part
+rev2  partall         n 492 median of worst 1.27  max 369.67  over 1.5: 208, 4: 133, 10: 41  at (?:^|x)[^#]*#[a-z](?=;) on partall
+rev2  ends in a byte  n 120 median of worst 2.63  max 244.34  over 1.5: 106, 4: 5, 10: 5  at (?:^|foo)[^,;]*;(?=;) on far-fill
+rev2  ALL             n 492 median of worst 3.42  max 799.36  over 1.5: 381, 4: 186, 10: 118  at (?:^|foo)a.*zz on part-last-fill
+rev2  ends in a run   n 240 median of worst 4.74  max 799.36  over 1.5: 173, 4: 140, 10: 104  at (?:^|foo)a.*zz on part-last-fill
+rev2  ends in a set   n 132 median of worst 3.55  max 655.92  over 1.5: 102, 4: 41, 10: 9  at (?:^|x)[^#]*#[a-z](?=;) on far-fill
+new   absent          n 492 median of worst 1.01  max 3.19  over 1.5: 98, 4: 0, 10: 0  at (?:^|x)q[^;]*;(?=;) on absent
+new   far             n 492 median of worst 1.01  max 5.38  over 1.5: 213, 4: 48, 10: 0  at (?:^|x).*=\d(?:$|\s) on far
+new   front           n 492 median of worst 1.00  max 3.05  over 1.5: 88, 4: 0, 10: 0  at (?:^|foo)[^#]*#[a-z]\b on front
+new   cover           n 492 median of worst 1.89  max 5.62  over 1.5: 256, 4: 59, 10: 0  at (?:^|\s)\w+\s[0-9](?:$|\s) on cover
+new   dense           n 492 median of worst 1.66  max 4.55  over 1.5: 284, 4: 25, 10: 0  at (?:^|foo)[a-z ]*zq(?:$|\s) on dense
+new   words           n 492 median of worst 1.01  max 4.71  over 1.5: 148, 4: 25, 10: 0  at (?:^|x)[a-z ]*zq(?:$|\s) on words
+new   nohit           n 492 median of worst 1.00  max 2.18  over 1.5: 12, 4: 0, 10: 0  at (?:^|foo)"[^"]*" on nohit
+new   heads           n 492 median of worst 1.00  max 1.02  over 1.5: 0, 4: 0, 10: 0  at (?:^|\W)\w+==\b on heads
+new   part            n 492 median of worst 1.01  max 4.75  over 1.5: 96, 4: 6, 10: 0  at (?:^|x)[a-z]+[0-9](?:$|\s) on part
+new   partall         n 492 median of worst 1.01  max 2.05  over 1.5: 66, 4: 0, 10: 0  at (?:^|\W)[a-z]+[0-9] on partall
+new   ends in a byte  n 120 median of worst 2.63  max 3.84  over 1.5: 101, 4: 0, 10: 0  at (?:^|x)\w+@\w+(?:$|\s) on far-fill
+new   ALL             n 492 median of worst 2.63  max 5.62  over 1.5: 329, 4: 63, 10: 0  at (?:^|\s)\w+\s[0-9](?:$|\s) on cover-mid
+new   ends in a run   n 240 median of worst 1.95  max 4.82  over 1.5: 135, 4: 31, 10: 0  at (?:^|x)[a-z ]*zq(?:$|\s) on cover-fill
+new   ends in a set   n 132 median of worst 3.42  max 5.62  over 1.5: 93, 4: 32, 10: 0  at (?:^|\s)\w+\s[0-9](?:$|\s) on cover-mid
+ratio at 64 KiB over ratio at 4 KiB above 1.25: 341
+  x1.38 rev2 (?:^|x)\w+==(?:$|\s) on part-last-mid [(544, 127694), (1696, 509774), (6304, 2038098)]
+  x1.38 rev2 (?:^|[ab])\w+==(?:$|\s) on part-last-fill [(544, 127694), (1696, 509774), (6304, 2038095)]
+  x1.38 rev2 (?:^|[ab])\w+==(?:$|\s) on part-first-fill [(544, 127694), (1696, 509774), (6304, 2038095)]
+  x1.38 rev2 (?:^|x)\w+==(?:$|\s) on part-last-fill [(544, 127694), (1696, 509774), (6304, 2038094)]
+  x1.38 rev2 (?:^|x)\w+==(?:$|\s) on part-first-fill [(544, 127694), (1696, 509774), (6304, 2038094)]
+  x1.38 rev2 (?:^|[ab])\w+==(?:$|\s) on part-last-mid [(544, 127694), (1696, 509774), (6304, 2038094)]
+  x1.38 rev2 (?:^|[ab])\w+== on part-last-mid [(544, 103073), (1696, 411425), (6304, 1644835)]
+  x1.38 rev2 (?:^|x)\w+== on part-last-fill [(544, 103073), (1696, 411425), (6304, 1644834)]
+  x1.38 rev2 (?:^|x)\w+== on part-first-fill [(544, 103073), (1696, 411425), (6304, 1644834)]
+  x1.38 rev2 (?:^|[ab])\w+== on part-first-fill [(544, 103073), (1696, 411425), (6304, 1644834)]
+  x1.38 rev2 (?:^|x)\w+== on part-last-mid [(544, 103073), (1696, 411425), (6304, 1644833)]
+  x1.38 rev2 (?:^|[ab])\w+== on part-last-fill [(544, 103073), (1696, 411425), (6304, 1644833)]
+  x1.38 rev2 (?:^|foo)\w+== on part-last-mid [(544, 127733), (1696, 509813), (6304, 2038133)]
+  x1.38 rev2 (?:^|foo)\w+== on part-last-fill [(544, 127733), (1696, 509813), (6304, 2038133)]
+  x1.38 rev2 (?:^|foo)\w+== on part-first-fill [(544, 127733), (1696, 509813), (6304, 2038133)]
+  x1.38 rev2 (?:^|foo)\w+==\b on part-last-mid [(544, 103116), (1696, 411468), (6304, 1644876)]
+  x1.38 rev2 (?:^|foo)\w+==\b on part-last-fill [(544, 103116), (1696, 411468), (6304, 1644876)]
+  x1.38 rev2 (?:^|foo)\w+==\b on part-first-fill [(544, 103116), (1696, 411468), (6304, 1644876)]
+  x1.38 rev2 (?:^|foo)\w+==(?:$|\s) on part-last-fill [(544, 115446), (1696, 460662), (6304, 1841527)]
+  x1.38 rev2 (?:^|foo)\w+==(?:$|\s) on part-last-mid [(544, 115446), (1696, 460662), (6304, 1841526)]
+  x1.38 rev2 (?:^|foo)\w+==(?:$|\s) on part-first-fill [(544, 115446), (1696, 460662), (6304, 1841526)]
+  x1.37 rev2 (?:^|[ab])\w+==\b on part-last-fill [(542, 98968), (1694, 395032), (6302, 1579289)]
+  x1.37 rev2 (?:^|x)\w+==\b on part-last-mid [(542, 98968), (1694, 395032), (6302, 1579288)]
+  x1.37 rev2 (?:^|x)\w+==\b on part-last-fill [(542, 98968), (1694, 395032), (6302, 1579288)]
+  x1.37 rev2 (?:^|x)\w+==\b on part-first-fill [(542, 98968), (1694, 395032), (6302, 1579288)]

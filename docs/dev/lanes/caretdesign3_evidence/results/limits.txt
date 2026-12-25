@@ -1,0 +1,119 @@
+today's  byte  (?:^|a)(?=[ab]{10}\d)\w+z                                                         fell back at decline-product | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  (?:^|a)(?=[ab]{10}\d)\w+z                                    --size-cap=refuse    fell back at decline-product | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  (?:^|a)(?=[ab]{10}\d)\w+z                                    --engine=dfa         fell back at decline-product | dfa/forced/attempt -> dfa/forced/attempt
+moved    byte  (?:^|a)(?=[ab]{10}\d)\w+z                                    -fprefilter          fell back at - | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/unanchored/8
+today's  byte  (?:^|a)(?=[ab]{10}\d)\w+z                                    --no-captures        fell back at decline-product | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  (?:^|a)(?=[ab]{10}\d)\w+z                                    --tune=-1            fell back at decline-product | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  (?:^|a)(?=[ab]{10}\d)\w+z                                    --tune=1             fell back at decline-product | dfa/selected/attempt -> dfa/selected/attempt
+today's  utf8  (?:^|\s)(\p{L}+)\d\p{L}+                                                          fell back at drop-prefilter | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/attempt/8
+today's  utf8  (?:^|\s)(\p{L}+)\d\p{L}+                                     --size-cap=refuse    fell back at refuse | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/attempt/8
+today's  utf8  (?:^|\s)(\p{L}+)\d\p{L}+                                     -fprefilter          fell back at refuse | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/attempt/8
+today's  utf8  (?:^|\s)(\p{L}+)\d\p{L}+                                     --no-captures        fell back at decline-dfa-size | dfa/selected/attempt -> dfa/selected/attempt
+today's  utf8  (?:^|\s)(\p{L}+)\d\p{L}+                                     --tune=-1            fell back at drop-prefilter | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/attempt/8
+today's  utf8  (?:^|\s)(\p{L}+)\d\p{L}+                                     --tune=1             fell back at drop-prefilter | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/attempt/8
+moved    utf8  (?:^|\s)\p{L}+\d                                                                  fell back at held, ships | dfa/selected/attempt -> dfa/size-cap-retry/unanchored
+today's  utf8  (?:^|\s)\p{L}+\d                                             --size-cap=refuse    fell back at refuse | dfa/selected/attempt -> dfa/selected/attempt
+moved    utf8  (?:^|\s)\p{L}+\d                                             --engine=dfa         fell back at held, ships | dfa/forced/attempt -> dfa/forced/unanchored
+moved    utf8  (?:^|\s)\p{L}+\d                                             --no-captures        fell back at held, ships | dfa/selected/attempt -> dfa/size-cap-retry/unanchored
+moved    utf8  (?:^|\s)\p{L}+\d                                             --tune=-1            fell back at held, ships | dfa/selected/attempt -> dfa/size-cap-retry/unanchored
+moved    utf8  (?:^|\s)\p{L}+\d                                             --tune=1             fell back at held, ships | dfa/selected/attempt -> dfa/size-cap-retry/unanchored
+today's  byte  (^[ab]{14}a[ab]*c|d)(e|f)                                                         fell back at sel1-collapse | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/attempt/8
+today's  byte  (^[ab]{14}a[ab]*c|d)(e|f)                                    --size-cap=refuse    fell back at sel1-collapse | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/attempt/8
+today's  byte  (^[ab]{14}a[ab]*c|d)(e|f)                                    --engine=dfa         fell back at refuse | dfa/forced/attempt -> dfa/forced/attempt
+today's  byte  (^[ab]{14}a[ab]*c|d)(e|f)                                    -fprefilter          fell back at refuse | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/attempt/8
+today's  byte  (^[ab]{14}a[ab]*c|d)(e|f)                                    --no-captures        fell back at sel1-collapse | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  (^[ab]{14}a[ab]*c|d)(e|f)                                    --tune=-1            fell back at sel1-collapse | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/attempt/8
+today's  byte  (^[ab]{14}a[ab]*c|d)(e|f)                                    --tune=1             fell back at sel1-collapse | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/attempt/8
+today's  byte  ^[ab]{14}a[ab]*c|d                                                                fell back at sel1-collapse | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^[ab]{14}a[ab]*c|d                                           --size-cap=refuse    fell back at sel1-collapse | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^[ab]{14}a[ab]*c|d                                           --engine=dfa         fell back at refuse | dfa/forced/attempt -> dfa/forced/attempt
+today's  byte  ^[ab]{14}a[ab]*c|d                                           --no-captures        fell back at sel1-collapse | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^[ab]{14}a[ab]*c|d                                           --tune=-1            fell back at sel1-collapse | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^[ab]{14}a[ab]*c|d                                           --tune=1             fell back at sel1-collapse | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^z|(?<=[bdfhjlnp])1|(?<=[cdghklop])2|(?<=[efghmnop])3|(?<=[i                      fell back at sel1-drop | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^z|(?<=[bdfhjlnp])1|(?<=[cdghklop])2|(?<=[efghmnop])3|(?<=[i --size-cap=refuse    fell back at sel1-drop | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^z|(?<=[bdfhjlnp])1|(?<=[cdghklop])2|(?<=[efghmnop])3|(?<=[i --engine=dfa         fell back at refuse | dfa/forced/attempt -> dfa/forced/attempt
+today's  byte  ^z|(?<=[bdfhjlnp])1|(?<=[cdghklop])2|(?<=[efghmnop])3|(?<=[i --no-captures        fell back at sel1-drop | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^z|(?<=[bdfhjlnp])1|(?<=[cdghklop])2|(?<=[efghmnop])3|(?<=[i --tune=-1            fell back at sel1-drop | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^z|(?<=[bdfhjlnp])1|(?<=[cdghklop])2|(?<=[efghmnop])3|(?<=[i --tune=1             fell back at sel1-drop | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^\w{16}\d\w*:|d$                                                                  fell back at sel1-collapse | dfa/selected/compound -> dfa/selected/compound
+today's  byte  ^\w{16}\d\w*:|d$                                             --size-cap=refuse    fell back at sel1-collapse | dfa/selected/compound -> dfa/selected/compound
+today's  byte  ^\w{16}\d\w*:|d$                                             --engine=dfa         fell back at refuse | dfa/forced/compound -> dfa/forced/compound
+today's  byte  ^\w{16}\d\w*:|d$                                             --no-captures        fell back at sel1-collapse | dfa/selected/compound -> dfa/selected/compound
+today's  byte  ^\w{16}\d\w*:|d$                                             --tune=-1            fell back at sel1-collapse | dfa/selected/compound -> dfa/selected/compound
+today's  byte  ^\w{16}\d\w*:|d$                                             --tune=1             fell back at sel1-collapse | dfa/selected/compound -> dfa/selected/compound
+today's  utf8  (?:^|\s)(\p{L}{2,5})\d\p{L}+                                                      fell back at prefilter-collapse | vm/size-cap-retry/hybrid/attempt/8 -> vm/size-cap-retry/hybrid/attempt/8
+today's  utf8  (?:^|\s)(\p{L}{2,5})\d\p{L}+                                 --size-cap=refuse    fell back at refuse | refused -> refused
+today's  utf8  (?:^|\s)(\p{L}{2,5})\d\p{L}+                                 -fprefilter          fell back at prefilter-collapse | vm/size-cap-retry/hybrid/attempt/8 -> vm/size-cap-retry/hybrid/attempt/8
+today's  utf8  (?:^|\s)(\p{L}{2,5})\d\p{L}+                                 --no-captures        fell back at decline-dfa-size | vm/size-cap-retry/none/8 -> vm/size-cap-retry/none/8
+today's  utf8  (?:^|\s)(\p{L}{2,5})\d\p{L}+                                 --tune=-1            fell back at prefilter-collapse | vm/size-cap-retry/hybrid/attempt/8 -> vm/size-cap-retry/hybrid/attempt/8
+today's  utf8  (?:^|\s)(\p{L}{2,5})\d\p{L}+                                 --tune=1             fell back at prefilter-collapse | vm/size-cap-retry/hybrid/attempt/8 -> vm/size-cap-retry/hybrid/attempt/8
+today's  utf8  (?:^|\s)(\p{L}{2,9})\d\w+                                                         fell back at prefilter-collapse | vm/size-cap-retry/hybrid/attempt/8 -> vm/size-cap-retry/hybrid/attempt/8
+today's  utf8  (?:^|\s)(\p{L}{2,9})\d\w+                                    --size-cap=refuse    fell back at refuse | refused -> refused
+today's  utf8  (?:^|\s)(\p{L}{2,9})\d\w+                                    -fprefilter          fell back at prefilter-collapse | vm/size-cap-retry/hybrid/attempt/8 -> vm/size-cap-retry/hybrid/attempt/8
+today's  utf8  (?:^|\s)(\p{L}{2,9})\d\w+                                    --no-captures        fell back at decline-dfa-size | vm/size-cap-retry/none/8 -> vm/size-cap-retry/none/8
+today's  utf8  (?:^|\s)(\p{L}{2,9})\d\w+                                    --tune=-1            fell back at prefilter-collapse | vm/size-cap-retry/hybrid/attempt/8 -> vm/size-cap-retry/hybrid/attempt/8
+today's  utf8  (?:^|\s)(\p{L}{2,9})\d\w+                                    --tune=1             fell back at prefilter-collapse | vm/size-cap-retry/hybrid/attempt/8 -> vm/size-cap-retry/hybrid/attempt/8
+today's  utf8  (?:^|\s)\p{L}+\d\p{L}+                                                            fell back at decline-dfa-size | dfa/selected/attempt -> dfa/selected/attempt
+today's  utf8  (?:^|\s)\p{L}+\d\p{L}+                                       --size-cap=refuse    fell back at refuse | dfa/selected/attempt -> dfa/selected/attempt
+today's  utf8  (?:^|\s)\p{L}+\d\p{L}+                                       --engine=dfa         fell back at refuse | dfa/forced/attempt -> dfa/forced/attempt
+today's  utf8  (?:^|\s)\p{L}+\d\p{L}+                                       --no-captures        fell back at decline-dfa-size | dfa/selected/attempt -> dfa/selected/attempt
+today's  utf8  (?:^|\s)\p{L}+\d\p{L}+                                       --tune=-1            fell back at decline-dfa-size | dfa/selected/attempt -> dfa/selected/attempt
+today's  utf8  (?:^|\s)\p{L}+\d\p{L}+                                       --tune=1             fell back at decline-dfa-size | dfa/selected/attempt -> dfa/selected/attempt
+moved    byte  (?:^|\s)([ab]{11}a[ab]*(?:(?:(c|d){17}){17}){2}z)                                 fell back at - | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/unanchored/8
+moved    byte  (?:^|\s)([ab]{11}a[ab]*(?:(?:(c|d){17}){17}){2}z)            --size-cap=refuse    fell back at - | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/unanchored/8
+moved    byte  (?:^|\s)([ab]{11}a[ab]*(?:(?:(c|d){17}){17}){2}z)            -fprefilter          fell back at - | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/unanchored/8
+moved    byte  (?:^|\s)([ab]{11}a[ab]*(?:(?:(c|d){17}){17}){2}z)            --no-captures        fell back at - | dfa/selected/attempt -> dfa/selected/unanchored
+moved    byte  (?:^|\s)([ab]{11}a[ab]*(?:(?:(c|d){17}){17}){2}z)            --tune=-1            fell back at - | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/unanchored/8
+moved    byte  (?:^|\s)([ab]{11}a[ab]*(?:(?:(c|d){17}){17}){2}z)            --tune=1             fell back at - | vm/selected/hybrid/attempt/8 -> vm/selected/hybrid/unanchored/8
+today's  byte  (?:^|\s)([ab]{10}a[ab]*(?:(?:(?:(c|d){17}){17}){17}){17}z)                        fell back at sel1-collapse | vm/collapsed-prefilter/hybrid/attempt/1 -> vm/collapsed-prefilter/hybrid/attempt/1
+today's  byte  (?:^|\s)([ab]{10}a[ab]*(?:(?:(?:(c|d){17}){17}){17}){17}z)   --size-cap=refuse    fell back at sel1-collapse | vm/collapsed-prefilter/hybrid/attempt/1 -> vm/collapsed-prefilter/hybrid/attempt/1
+today's  byte  (?:^|\s)([ab]{10}a[ab]*(?:(?:(?:(c|d){17}){17}){17}){17}z)   -fprefilter          fell back at refuse | refused -> refused
+today's  byte  (?:^|\s)([ab]{10}a[ab]*(?:(?:(?:(c|d){17}){17}){17}){17}z)   --no-captures        fell back at sel1-collapse | vm/collapsed-prefilter/hybrid/attempt/1 -> vm/collapsed-prefilter/hybrid/attempt/1
+today's  byte  (?:^|\s)([ab]{10}a[ab]*(?:(?:(?:(c|d){17}){17}){17}){17}z)   --tune=-1            fell back at sel1-collapse | vm/collapsed-prefilter/hybrid/attempt/1 -> vm/collapsed-prefilter/hybrid/attempt/1
+today's  byte  (?:^|\s)([ab]{10}a[ab]*(?:(?:(?:(c|d){17}){17}){17}){17}z)   --tune=1             fell back at sel1-collapse | vm/collapsed-prefilter/hybrid/attempt/1 -> vm/collapsed-prefilter/hybrid/attempt/1
+moved    byte  a{0,4}^                                                                           fell back at - | dfa/selected/compound -> dfa/selected/compound
+moved    byte  a{0,4}^                                                      --size-cap=refuse    fell back at - | dfa/selected/compound -> dfa/selected/compound
+moved    byte  a{0,4}^                                                      --engine=dfa         fell back at - | dfa/forced/compound -> dfa/forced/compound
+moved    byte  a{0,4}^                                                      --no-captures        fell back at - | dfa/selected/compound -> dfa/selected/compound
+moved    byte  a{0,4}^                                                      --tune=-1            fell back at - | dfa/selected/compound -> dfa/selected/compound
+moved    byte  a{0,4}^                                                      --tune=1             fell back at - | dfa/selected/compound -> dfa/selected/compound
+today's  byte  (?:^|x)[ab]*a[ab]{12}c                                                            fell back at held, dropped | vm/size-cap-retry/none/8 -> vm/size-cap-retry/none/8
+moved    byte  (?:^|x)[ab]*a[ab]{12}c                                       --size-cap=refuse    fell back at held, dropped | refused -> refused
+moved    byte  (?:^|x)[ab]*a[ab]{12}c                                       --engine=dfa         fell back at held, dropped | refused -> refused
+today's  byte  (?:^|x)[ab]*a[ab]{12}c                                       --no-captures        fell back at held, dropped | vm/size-cap-retry/none/8 -> vm/size-cap-retry/none/8
+today's  byte  (?:^|x)[ab]*a[ab]{12}c                                       --tune=-1            fell back at held, dropped | vm/size-cap-retry/none/8 -> vm/size-cap-retry/none/8
+today's  byte  (?:^|x)[ab]*a[ab]{12}c                                       --tune=1             fell back at held, dropped | vm/size-cap-retry/none/8 -> vm/size-cap-retry/none/8
+today's  byte  ^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z                                                  fell back at no match-here machine,held, dropped | vm/size-cap-retry/none/8 -> vm/size-cap-retry/none/8
+today's  byte  ^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z                             --size-cap=refuse    fell back at no match-here machine,held, dropped | refused -> refused
+today's  byte  ^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z                             --engine=dfa         fell back at no match-here machine,held, dropped | refused -> refused
+today's  byte  ^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z                             --no-captures        fell back at no match-here machine,held, dropped | vm/size-cap-retry/none/8 -> vm/size-cap-retry/none/8
+today's  byte  ^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z                             --tune=-1            fell back at no match-here machine,held, dropped | vm/size-cap-retry/none/8 -> vm/size-cap-retry/none/8
+today's  byte  ^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z                             --tune=1             fell back at no match-here machine,held, dropped | vm/size-cap-retry/none/8 -> vm/size-cap-retry/none/8
+today's  byte  ^[ab]{14}a[ab]*c\z|(?m)(?:^|x)b\z                                                 fell back at sel1-collapse | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^[ab]{14}a[ab]*c\z|(?m)(?:^|x)b\z                            --size-cap=refuse    fell back at sel1-collapse | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^[ab]{14}a[ab]*c\z|(?m)(?:^|x)b\z                            --engine=dfa         fell back at refuse | dfa/forced/attempt -> dfa/forced/attempt
+today's  byte  ^[ab]{14}a[ab]*c\z|(?m)(?:^|x)b\z                            --no-captures        fell back at sel1-collapse | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^[ab]{14}a[ab]*c\z|(?m)(?:^|x)b\z                            --tune=-1            fell back at sel1-collapse | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  ^[ab]{14}a[ab]*c\z|(?m)(?:^|x)b\z                            --tune=1             fell back at sel1-collapse | dfa/selected/attempt -> dfa/selected/attempt
+today's  byte  (?:^|x)a{0,65535}b                                                                fell back at before the fork | vm/collapsed-prefilter/hybrid/attempt/8 -> vm/collapsed-prefilter/hybrid/attempt/8
+today's  byte  (?:^|x)a{0,65535}b                                           --size-cap=refuse    fell back at before the fork | vm/collapsed-prefilter/hybrid/attempt/8 -> vm/collapsed-prefilter/hybrid/attempt/8
+today's  byte  (?:^|x)a{0,65535}b                                           --engine=dfa         fell back at before the fork | refused -> refused
+today's  byte  (?:^|x)a{0,65535}b                                           --no-captures        fell back at before the fork | vm/collapsed-prefilter/hybrid/attempt/8 -> vm/collapsed-prefilter/hybrid/attempt/8
+today's  byte  (?:^|x)a{0,65535}b                                           --tune=-1            fell back at before the fork | vm/collapsed-prefilter/hybrid/attempt/8 -> vm/collapsed-prefilter/hybrid/attempt/8
+today's  byte  (?:^|x)a{0,65535}b                                           --tune=1             fell back at before the fork | vm/collapsed-prefilter/hybrid/attempt/8 -> vm/collapsed-prefilter/hybrid/attempt/8
+today's  byte  (?:^|(?<=key=))a{0,65535}b                                                        fell back at before the fork | vm/collapsed-prefilter/hybrid/attempt/8 -> vm/collapsed-prefilter/hybrid/attempt/8
+today's  byte  (?:^|(?<=key=))a{0,65535}b                                   --size-cap=refuse    fell back at before the fork | vm/collapsed-prefilter/hybrid/attempt/8 -> vm/collapsed-prefilter/hybrid/attempt/8
+today's  byte  (?:^|(?<=key=))a{0,65535}b                                   --engine=dfa         fell back at before the fork | refused -> refused
+moved    byte  (?:^|(?<=key=))a{0,65535}b                                   --engine=vm          fell back at - | vm/forced/none/8 -> vm/forced/none/8
+today's  byte  (?:^|(?<=key=))a{0,65535}b                                   -fprefilter          fell back at before the fork | refused -> refused
+today's  byte  (?:^|(?<=key=))a{0,65535}b                                   --no-captures        fell back at before the fork | vm/collapsed-prefilter/hybrid/attempt/8 -> vm/collapsed-prefilter/hybrid/attempt/8
+today's  byte  (?:^|(?<=key=))a{0,65535}b                                   --tune=-1            fell back at before the fork | vm/collapsed-prefilter/hybrid/attempt/8 -> vm/collapsed-prefilter/hybrid/attempt/8
+today's  byte  (?:^|(?<=key=))a{0,65535}b                                   --tune=1             fell back at before the fork | vm/collapsed-prefilter/hybrid/attempt/8 -> vm/collapsed-prefilter/hybrid/attempt/8
+moved    byte  \w$|^x\s\b$|\s$                                                                   fell back at - | dfa/selected/compound -> dfa/selected/compound
+moved    byte  \w$|^x\s\b$|\s$                                              --size-cap=refuse    fell back at - | dfa/selected/compound -> dfa/selected/compound
+moved    byte  \w$|^x\s\b$|\s$                                              --engine=dfa         fell back at - | dfa/forced/compound -> dfa/forced/compound
+moved    byte  \w$|^x\s\b$|\s$                                              --no-captures        fell back at - | dfa/selected/compound -> dfa/selected/compound
+moved    byte  \w$|^x\s\b$|\s$                                              --tune=-1            fell back at - | dfa/selected/compound -> dfa/selected/compound
+moved    byte  \w$|^x\s\b$|\s$                                              --tune=1             fell back at - | dfa/selected/compound -> dfa/selected/compound
+{"today's, fell back": 91, "today's, fits": 53, 'moved, fits': 20, 'moved, fell back': 7}

@@ -1,0 +1,10 @@
+byte  (?:^|,)[^,\n]*  |  + a,b,c\n x65536 + 
+    held       1.67  2206383 -> 3680917, 56.2 a byte, 21845 matches  dfa/unanchored/none/none/none
+utf8  (?:^|,)[^,\n]*  |  + a,b,c\n x65536 + 
+    held       1.20  3080178 -> 3702761, 56.5 a byte, 21845 matches  dfa/unanchored/none/none/none
+byte  (?:^|,)[^,\n]*  |  + 1042,Smith,2026-12-25,17.50,open\n x65536 + 
+    held       1.72  1199047 -> 2062654, 31.5 a byte, 7941 matches  dfa/unanchored/none/none/none
+utf8  (?:^|,)[^,\n]*  |  + 1042,Smith,2026-12-25,17.50,open\n x65536 + 
+    held       1.50  1617889 -> 2425933, 37.0 a byte, 7941 matches  dfa/unanchored/none/none/none
+byte  (?:^|,)[^,\n]*  |  + ,,,\n x65536 + 
+    held       1.75  3866712 -> 6750264, 103.0 a byte, 49152 matches  dfa/unanchored/none/none/none
