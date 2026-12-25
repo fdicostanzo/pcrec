@@ -7,13 +7,13 @@ HEAD='''# tests/utf8/wide_share.rxt -- K260 (lane rangemem): the encoding loweri
 # another set's tree answers wrongly here (sabotage S5451).
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 at PCRE2_UTF (tests/lib/
-# p2gen.py over p2probe).
+# p2gen.py over p2probe); python's `re` reads these as Latin-1 and is no oracle.
 '''
 U='unicode-props'
 BLOCKS=[]
 def b(c, p, s, **k):
     for eng in (None, 'vm'):
-        d=dict(c=c, p=p, e='utf8', s=s, **k)
+        d=dict(c=c, p=p, po=1, e='utf8', s=s, **k)
         if eng: d['eng']=eng
         BLOCKS.append(d)
 b('Two literals of one range each.', '\\x{e9}\\x{df}', ['éß','éé','ßß','ßé'])
