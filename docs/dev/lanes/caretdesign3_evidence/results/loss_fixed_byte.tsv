@@ -1,0 +1,720 @@
+run	(?:^|,)foobar	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.13 on front-fill (1854 -> 2089)	absent=1.00 far=0.96 front=1.13 cover=0.96 dense=0.78 words=0.56 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	702->937=1.33 1854->2089=1.13 6462->6697=1.04
+  grow held front-mid	702->937=1.33 1854->2089=1.13 6462->6697=1.04
+  grow held front-dot	702->937=1.33 1854->2089=1.13 6462->6697=1.04
+run	(?:^|,)foobar(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.81 on front-fill (344418 -> 623509)	absent=1.00 far=0.98 front=1.81 cover=0.98 dense=0.87 words=0.64 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	86370->156100=1.81 344418->623510=1.81 1376610->2493145=1.81
+  grow held part-last-fill	519->526=1.01 1671->1678=1.00 6279->6286=1.00
+  grow held part-first-fill	519->526=1.01 1671->1678=1.00 6279->6286=1.00
+run	(?:^|,)foobar\b	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.12 on front-fill (1857 -> 2081)	absent=1.01 far=0.97 front=1.12 cover=0.97 dense=0.78 words=0.58 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	705->929=1.32 1857->2081=1.12 6465->6689=1.03
+  grow held front-mid	705->929=1.32 1857->2081=1.12 6465->6689=1.03
+  grow held front-dot	705->929=1.32 1857->2081=1.12 6465->6689=1.03
+run	(?:^|,)foobar(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1672 -> 1679)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held far-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held front-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+run	(?:^|,)foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@3	worst 1.00 on absent-fill (113 -> 113)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held absent0-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held far-fill	187->187=1.00 187->187=1.00 187->187=1.00
+run	(?:^|,)(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.68 on partall-last (737216 -> 1236802)	absent=1.00 far=0.99 front=1.03 cover=0.99 dense=1.28 words=0.83 nohit=0.98 heads=1.00 part=1.04 partall=1.68
+  grow held partall-last	184103->308905=1.68 737216->1236802=1.68 2949669->4948390=1.68
+  grow held dense	112837->143763=1.27 450757->575487=1.28 1802437->2302383=1.28
+  grow held dense-sp	110787->131351=1.19 442578->525716=1.19 1769677->2103649=1.19
+run	(?:^|,)(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.65 on partall-last (464449 -> 764366)	absent=1.00 far=1.00 front=1.05 cover=1.00 dense=1.43 words=0.92 nohit=1.00 heads=1.00 part=1.07 partall=1.65
+  grow held partall-last	116289->190862=1.64 464449->764367=1.65 1857089->3058382=1.65
+  grow held dense	102606->146343=1.43 409806->585747=1.43 1638606->2343363=1.43
+  grow held dense-sp	100784->133633=1.33 402536->534813=1.33 1609486->2140051=1.33
+run	(?:^|,)(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.71 on partall-last (745406 -> 1277751)	absent=1.00 far=0.99 front=1.03 cover=0.99 dense=1.25 words=0.81 nohit=0.98 heads=1.00 part=1.04 partall=1.71
+  grow held partall-last	186149->319133=1.71 745406->1277751=1.71 2982434->5112218=1.71
+  grow held dense	116930->146327=1.25 467138->585731=1.25 1867970->2343347=1.25
+  grow held dense-sp	114880->133625=1.16 458960->534815=1.17 1835210->2140053=1.17
+run	(?:^|,)(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|,)(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@0/feffffff	worst 1.00 on absent-fill (114 -> 114)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held absent0-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held far-fill	166->166=1.00 166->166=1.00 166->166=1.00
+run	(?:^|,)[a-z]==	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.96 on partall-last (675373 -> 1324395)	absent=1.00 far=1.00 front=1.09 cover=1.00 dense=1.01 words=0.62 nohit=1.00 heads=1.00 part=1.00 partall=1.96
+  grow held partall-last	168832->331077=1.96 675373->1324394=1.96 2701118->5296852=1.96
+  grow held front-dot	678->843=1.24 1830->1995=1.09 6438->6603=1.03
+  grow held dense	108711->109346=1.01 434344->437195=1.01 1736873->1748591=1.01
+run	(?:^|,)[a-z]==(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.90 on front-fill (327947 -> 623443)	absent=1.00 far=1.00 front=1.90 cover=1.00 dense=1.13 words=0.72 nohit=1.00 heads=1.00 part=1.00 partall=1.27
+  grow held front-fill	82186->156034=1.90 327946->623443=1.90 1310986->2493079=1.90
+  grow held partall-last	111595->141177=1.27 445788->564174=1.27 1782763->2255178=1.26
+  grow held dense	98476->110707=1.12 393388->442652=1.13 1573036->1770433=1.13
+run	(?:^|,)[a-z]==\b	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.65 on front-fill (377114 -> 623430)	absent=1.00 far=1.00 front=1.65 cover=1.00 dense=0.99 words=0.63 nohit=1.00 heads=1.00 part=1.00 partall=1.05
+  grow held front-fill	94490->156021=1.65 377114->623430=1.65 1507612->2493066=1.65
+  grow held partall-last	126341->132152=1.05 504815->527937=1.05 2018694->2110985=1.05
+  grow held absent0-dot	521->529=1.02 1673->1681=1.00 6281->6289=1.00
+run	(?:^|,)[a-z]==(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 1.00 on absent-fill (1672 -> 1679)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held far-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held front-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+run	(?:^|,)[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on absent-fill (140 -> 140)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	140->140=1.00 140->140=1.00 140->140=1.00
+  grow held absent0-fill	140->140=1.00 140->140=1.00 140->140=1.00
+  grow held far-fill	153->153=1.00 153->153=1.00 153->153=1.00
+run	(?:^|,)\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1861 -> 2029)	absent=1.00 far=0.97 front=1.09 cover=0.97 dense=0.74 words=0.52 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+  grow held front-mid	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+  grow held front-dot	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+run	(?:^|,)\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1671 -> 1680)	absent=1.01 far=0.98 front=0.01 cover=0.98 dense=0.90 words=0.64 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held part-last-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-first-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-last-mid	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+run	(?:^|,)\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1863 -> 2038)	absent=1.00 far=0.97 front=1.09 cover=0.97 dense=0.78 words=0.56 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	711->886=1.25 1863->2038=1.09 6471->6646=1.03
+  grow held front-mid	711->886=1.25 1863->2038=1.09 6471->6646=1.03
+  grow held front-dot	711->886=1.25 1863->2038=1.09 6471->6646=1.03
+run	(?:^|,)\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|,)\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (142 -> 142)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	142->142=1.00 142->142=1.00 142->142=1.00
+  grow held absent0-fill	142->142=1.00 142->142=1.00 142->142=1.00
+  grow held far-fill	175->175=1.00 175->175=1.00 175->175=1.00
+set	(?:^|,)[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.61 on dense (434371 -> 698961)	absent=1.00 far=0.99 front=1.03 cover=0.99 dense=1.61 words=0.92 nohit=1.00 heads=1.00 part=1.04 partall=1.59
+  grow held dense	108739->174520=1.60 434371->698961=1.61 1736899->2796725=1.61
+  grow held partall-last	223216->354265=1.59 894043->1418368=1.59 3576811->5673940=1.59
+  grow held dense-sp	106095->154198=1.45 423842->617515=1.46 1694763->2470608=1.46
+set	(?:^|,)[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.83 on dense (393416 -> 718071)	absent=1.00 far=1.00 front=0.01 cover=1.00 dense=1.83 words=1.03 nohit=1.00 heads=1.00 part=1.06 partall=1.48
+  grow held dense	98504->179294=1.82 393417->718071=1.83 1573064->2873179=1.83
+  grow held dense-sp	96154->158296=1.65 384056->633895=1.65 1535610->2536139=1.65
+  grow held partall-last	111662->164857=1.48 445855->659044=1.48 1782830->2634745=1.48
+set	(?:^|,)[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.62 on partall-last (903873 -> 1467513)	absent=1.00 far=0.99 front=1.03 cover=0.99 dense=1.58 words=0.89 nohit=1.00 heads=1.00 part=1.04 partall=1.62
+  grow held partall-last	225674->366548=1.62 903873->1467513=1.62 3616134->5870543=1.62
+  grow held dense	112834->177929=1.58 450754->712610=1.58 1802434->2851334=1.58
+  grow held dense-sp	110190->157122=1.43 440224->629214=1.43 1760298->2517417=1.43
+set	(?:^|,)[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+set	(?:^|,)[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (114 -> 114)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held absent0-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held far-fill	153->153=1.00 153->153=1.00 153->153=1.00
+byte	(?:^|,)[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.96 on partall-last (502532 -> 985743)	absent=1.01 far=0.97 front=1.08 cover=0.97 dense=0.70 words=0.51 nohit=1.01 heads=1.01 part=1.11 partall=1.96
+  grow held partall-last	125616->246331=1.96 502532->985743=1.96 2010196->3943391=1.96
+  grow held part-last-fill	652->842=1.29 1804->1994=1.11 6412->6602=1.03
+  grow held part-last-mid	652->842=1.29 1804->1994=1.11 6412->6602=1.03
+byte	(?:^|,)[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.23 on partall-last (464368 -> 570805)	absent=1.01 far=0.99 front=0.01 cover=0.99 dense=0.80 words=0.60 nohit=1.01 heads=1.01 part=1.15 partall=1.23
+  grow held partall-last	116208->142698=1.23 464368->570805=1.23 1857008->2283233=1.23
+  grow held part-last-fill	645->912=1.41 1797->2064=1.15 6405->6672=1.04
+  grow held part-last-mid	645->912=1.41 1797->2064=1.15 6405->6672=1.04
+byte	(?:^|,)[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.03 on partall-last (524443 -> 540770)	absent=1.01 far=0.98 front=0.00 cover=0.98 dense=0.71 words=0.53 nohit=1.01 heads=1.01 part=1.01 partall=1.03
+  grow held partall-last	131227->135191=1.03 524443->540770=1.03 2097307->2163086=1.03
+  grow held part-first-fill	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held part-first-mid	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+byte	(?:^|,)[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.01 on front-fill (1672 -> 1681)	absent=1.01 far=1.00 front=1.01 cover=1.00 dense=1.00 words=1.00 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held front-mid	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held front-dot	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+byte	(?:^|,)[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (119 -> 119)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	119->119=1.00 119->119=1.00 119->119=1.00
+  grow held absent0-fill	119->119=1.00 119->119=1.00 119->119=1.00
+  grow held far-fill	178->178=1.00 178->178=1.00 178->178=1.00
+run	(?:^|\s)foobar	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.13 on front-fill (1854 -> 2089)	absent=1.00 far=0.96 front=1.13 cover=0.96 dense=0.96 words=0.57 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	702->937=1.33 1854->2089=1.13 6462->6697=1.04
+  grow held front-mid	702->937=1.33 1854->2089=1.13 6462->6697=1.04
+  grow held front-dot	702->937=1.33 1854->2089=1.13 6462->6697=1.04
+run	(?:^|\s)foobar(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.17 on front-fill (1858 -> 2168)	absent=1.00 far=0.99 front=1.17 cover=0.99 dense=1.07 words=0.62 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	706->1016=1.44 1858->2168=1.17 6466->6776=1.05
+  grow held front-mid	706->1016=1.44 1858->2168=1.17 6466->6776=1.05
+  grow held front-dot	706->1016=1.44 1858->2168=1.17 6466->6776=1.05
+run	(?:^|\s)foobar\b	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.12 on front-fill (1857 -> 2081)	absent=1.01 far=0.97 front=1.12 cover=0.97 dense=0.95 words=0.55 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	705->929=1.32 1857->2081=1.12 6465->6689=1.03
+  grow held front-mid	705->929=1.32 1857->2081=1.12 6465->6689=1.03
+  grow held front-dot	705->929=1.32 1857->2081=1.12 6465->6689=1.03
+run	(?:^|\s)foobar(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1672 -> 1679)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held far-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held front-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+run	(?:^|\s)foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@3	worst 1.00 on absent-fill (113 -> 113)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held absent0-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held far-fill	187->187=1.00 187->187=1.00 187->187=1.00
+run	(?:^|\s)(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.68 on partall-last (737216 -> 1236803)	absent=1.00 far=0.99 front=1.03 cover=0.99 dense=1.28 words=0.68 nohit=0.98 heads=1.00 part=1.04 partall=1.68
+  grow held partall-last	184103->308905=1.68 737216->1236802=1.68 2949668->4948392=1.68
+  grow held dense	112837->143763=1.27 450757->575487=1.28 1802438->2302383=1.28
+  grow held dense-sp	114882->141355=1.23 458958->565896=1.23 1835206->2264133=1.23
+run	(?:^|\s)(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.65 on partall-last (464449 -> 764366)	absent=1.00 far=1.00 front=1.05 cover=1.00 dense=1.43 words=0.76 nohit=1.00 heads=1.00 part=1.06 partall=1.65
+  grow held partall-last	116289->190862=1.64 464449->764366=1.65 1857089->3058382=1.65
+  grow held dense	102606->146335=1.43 409806->585739=1.43 1638606->2343355=1.43
+  grow held dense-sp	104424->143627=1.38 417096->574993=1.38 1667734->2300535=1.38
+run	(?:^|\s)(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.71 on partall-last (745406 -> 1277750)	absent=1.00 far=0.99 front=1.03 cover=0.99 dense=1.25 words=0.67 nohit=0.98 heads=1.00 part=1.04 partall=1.71
+  grow held partall-last	186149->319133=1.71 745406->1277750=1.71 2982434->5112218=1.71
+  grow held dense	116930->146327=1.25 467138->585731=1.25 1867970->2343348=1.25
+  grow held dense-sp	118975->143629=1.21 475339->574995=1.21 1900741->2300537=1.21
+run	(?:^|\s)(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|\s)(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@0/feffffff	worst 1.00 on absent-fill (114 -> 114)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held absent0-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held far-fill	166->166=1.00 166->166=1.00 166->166=1.00
+run	(?:^|\s)[a-z]==	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.96 on partall-last (675373 -> 1324393)	absent=1.00 far=1.00 front=1.09 cover=1.00 dense=1.23 words=0.60 nohit=1.00 heads=1.00 part=1.00 partall=1.96
+  grow held partall-last	168832->331077=1.96 675373->1324393=1.96 2701117->5296851=1.96
+  grow held dense-sp	111332->136437=1.23 444873->545675=1.23 1778994->2182501=1.23
+  grow held front-dot	678->843=1.24 1830->1995=1.09 6438->6603=1.03
+run	(?:^|\s)[a-z]==(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.38 on dense-sp (402749 -> 557371)	absent=1.00 far=1.00 front=1.12 cover=1.00 dense=1.38 words=0.67 nohit=1.00 heads=1.00 part=1.00 partall=1.27
+  grow held dense-sp	100806->139360=1.38 402748->557371=1.38 1610478->2229310=1.38
+  grow held partall-last	111595->141175=1.27 445788->564166=1.27 1782764->2255176=1.26
+  grow held dense	98476->110706=1.12 393388->442651=1.13 1573037->1770431=1.13
+run	(?:^|\s)[a-z]==\b	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.65 on front-fill (377114 -> 623430)	absent=1.00 far=1.00 front=1.65 cover=1.00 dense=1.19 words=0.58 nohit=1.00 heads=1.00 part=1.00 partall=1.05
+  grow held front-fill	94490->156021=1.65 377115->623430=1.65 1507610->2493066=1.65
+  grow held dense-sp	115425->137612=1.19 461254->550359=1.19 1844526->2201231=1.19
+  grow held partall-last	126341->132152=1.05 504815->527937=1.05 2018693->2110985=1.05
+run	(?:^|\s)[a-z]==(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 1.00 on absent-fill (1672 -> 1679)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held far-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held front-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+run	(?:^|\s)[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on absent-fill (140 -> 140)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	140->140=1.00 140->140=1.00 140->140=1.00
+  grow held absent0-fill	140->140=1.00 140->140=1.00 140->140=1.00
+  grow held far-fill	153->153=1.00 153->153=1.00 153->153=1.00
+run	(?:^|\s)\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1861 -> 2029)	absent=1.00 far=0.97 front=1.09 cover=0.97 dense=0.74 words=0.35 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+  grow held front-mid	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+  grow held front-dot	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+run	(?:^|\s)\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.13 on front-fill (1866 -> 2100)	absent=1.01 far=0.98 front=1.13 cover=0.98 dense=0.89 words=0.42 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	714->948=1.33 1866->2100=1.13 6474->6708=1.04
+  grow held front-mid	714->948=1.33 1866->2100=1.13 6474->6708=1.04
+  grow held front-dot	714->948=1.33 1866->2100=1.13 6474->6708=1.04
+run	(?:^|\s)\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1863 -> 2038)	absent=1.00 far=0.97 front=1.09 cover=0.97 dense=0.78 words=0.37 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	711->886=1.25 1863->2038=1.09 6471->6646=1.03
+  grow held front-mid	711->886=1.25 1863->2038=1.09 6471->6646=1.03
+  grow held front-dot	711->886=1.25 1863->2038=1.09 6471->6646=1.03
+run	(?:^|\s)\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|\s)\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (142 -> 142)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	142->142=1.00 142->142=1.00 142->142=1.00
+  grow held absent0-fill	142->142=1.00 142->142=1.00 142->142=1.00
+  grow held far-fill	175->175=1.00 175->175=1.00 175->175=1.00
+set	(?:^|\s)[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.61 on dense (434371 -> 698961)	absent=1.00 far=0.99 front=1.03 cover=0.99 dense=1.61 words=0.67 nohit=1.00 heads=1.00 part=1.04 partall=1.59
+  grow held dense	108739->174520=1.60 434371->698961=1.61 1736899->2796725=1.61
+  grow held partall-last	223216->354265=1.59 894043->1418367=1.59 3576811->5673940=1.59
+  grow held dense-sp	111360->149540=1.34 444901->598809=1.35 1779021->2395750=1.35
+set	(?:^|\s)[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.83 on dense (393416 -> 718071)	absent=1.00 far=1.00 front=1.04 cover=1.00 dense=1.83 words=0.76 nohit=1.00 heads=1.00 part=1.06 partall=1.48
+  grow held dense	98504->179294=1.82 393416->718071=1.83 1573064->2873179=1.83
+  grow held dense-sp	100834->153632=1.52 402777->615189=1.53 1610506->2461280=1.53
+  grow held partall-last	111662->164857=1.48 445855->659044=1.48 1782830->2634746=1.48
+set	(?:^|\s)[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.62 on partall-last (903873 -> 1467513)	absent=1.00 far=0.99 front=1.03 cover=0.99 dense=1.58 words=0.65 nohit=1.00 heads=1.00 part=1.04 partall=1.62
+  grow held partall-last	225674->366548=1.62 903873->1467513=1.62 3616135->5870543=1.62
+  grow held dense	112834->177929=1.58 450754->712610=1.58 1802434->2851334=1.58
+  grow held dense-sp	115455->152464=1.32 461284->610508=1.32 1844556->2442558=1.32
+set	(?:^|\s)[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+set	(?:^|\s)[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (114 -> 114)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held absent0-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held far-fill	153->153=1.00 153->153=1.00 153->153=1.00
+byte	(?:^|\s)[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.96 on partall-last (502532 -> 985743)	absent=1.01 far=0.97 front=1.08 cover=0.97 dense=0.70 words=0.30 nohit=1.01 heads=1.01 part=1.11 partall=1.96
+  grow held partall-last	125616->246331=1.96 502532->985743=1.96 2010196->3943392=1.96
+  grow held part-last-fill	652->842=1.29 1804->1994=1.11 6412->6602=1.03
+  grow held part-last-mid	652->842=1.29 1804->1994=1.11 6412->6602=1.03
+byte	(?:^|\s)[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.22 on partall-last (464368 -> 568074)	absent=1.01 far=0.99 front=1.11 cover=0.99 dense=0.80 words=0.35 nohit=1.01 heads=1.01 part=1.14 partall=1.22
+  grow held partall-last	116208->142015=1.22 464368->568074=1.22 1857008->2272311=1.22
+  grow held part-last-fill	645->901=1.40 1797->2053=1.14 6406->6661=1.04
+  grow held part-last-mid	645->901=1.40 1797->2053=1.14 6405->6661=1.04
+byte	(?:^|\s)[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.03 on partall-last (524443 -> 540770)	absent=1.01 far=0.98 front=0.00 cover=0.98 dense=0.71 words=0.31 nohit=1.01 heads=1.01 part=1.01 partall=1.03
+  grow held partall-last	131227->135191=1.03 524443->540770=1.03 2097308->2163086=1.03
+  grow held part-first-fill	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held part-first-mid	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+byte	(?:^|\s)[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.01 on front-fill (1672 -> 1681)	absent=1.01 far=1.00 front=1.01 cover=1.00 dense=1.00 words=1.00 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held front-mid	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held front-dot	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+byte	(?:^|\s)[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (119 -> 119)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	119->119=1.00 119->119=1.00 119->119=1.00
+  grow held absent0-fill	119->119=1.00 119->119=1.00 119->119=1.00
+  grow held far-fill	178->178=1.00 178->178=1.00 178->178=1.00
+run	(?:^|x)foobar	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.13 on front-fill (1854 -> 2089)	absent=1.00 far=0.96 front=1.13 cover=0.96 dense=0.78 words=0.56 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	702->937=1.33 1854->2089=1.13 6462->6697=1.04
+  grow held front-mid	702->937=1.33 1854->2089=1.13 6462->6697=1.04
+  grow held front-dot	702->937=1.33 1854->2089=1.13 6462->6697=1.04
+run	(?:^|x)foobar(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.81 on front-fill (344418 -> 623509)	absent=1.00 far=0.98 front=1.81 cover=0.98 dense=0.87 words=0.64 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	86370->156100=1.81 344418->623509=1.81 1376612->2493145=1.81
+  grow held part-last-fill	519->526=1.01 1671->1678=1.00 6279->6286=1.00
+  grow held part-first-fill	519->526=1.01 1671->1678=1.00 6279->6286=1.00
+run	(?:^|x)foobar\b	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.65 on front-fill (377208 -> 623485)	absent=1.01 far=0.97 front=1.65 cover=0.97 dense=0.78 words=0.58 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	94584->156076=1.65 377208->623485=1.65 1507704->2493121=1.65
+  grow held part-last-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-first-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+run	(?:^|x)foobar(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1672 -> 1679)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held far-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held front-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+run	(?:^|x)foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@3	worst 1.00 on absent-fill (113 -> 113)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held absent0-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held far-fill	187->187=1.00 187->187=1.00 187->187=1.00
+run	(?:^|x)(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.68 on partall-last (737216 -> 1236804)	absent=1.00 far=0.99 front=1.03 cover=0.99 dense=1.28 words=0.83 nohit=0.98 heads=1.00 part=1.04 partall=1.68
+  grow held partall-last	184103->308905=1.68 737216->1236802=1.68 2949669->4948390=1.68
+  grow held dense	112837->143763=1.27 450757->575487=1.28 1802438->2302384=1.28
+  grow held dense-sp	110787->131351=1.19 442578->525717=1.19 1769678->2103649=1.19
+run	(?:^|x)(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.65 on partall-last (464449 -> 764366)	absent=1.00 far=1.00 front=1.05 cover=1.00 dense=1.43 words=0.92 nohit=1.00 heads=1.00 part=1.07 partall=1.65
+  grow held partall-last	116289->190862=1.64 464449->764366=1.65 1857089->3058382=1.65
+  grow held dense	102606->146343=1.43 409806->585747=1.43 1638606->2343363=1.43
+  grow held dense-sp	100784->133633=1.33 402536->534813=1.33 1609486->2140051=1.33
+run	(?:^|x)(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.71 on partall-last (745406 -> 1277750)	absent=1.00 far=0.99 front=0.92 cover=0.99 dense=1.25 words=0.81 nohit=0.98 heads=1.00 part=1.04 partall=1.71
+  grow held partall-last	186149->319133=1.71 745406->1277750=1.71 2982434->5112220=1.71
+  grow held dense	116930->146327=1.25 467138->585731=1.25 1867970->2343347=1.25
+  grow held dense-sp	114880->133625=1.16 458959->534815=1.17 1835210->2140054=1.17
+run	(?:^|x)(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|x)(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@0/feffffff	worst 1.00 on absent-fill (114 -> 114)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held absent0-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held far-fill	166->166=1.00 166->166=1.00 166->166=1.00
+run	(?:^|x)[a-z]==	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.70 on partall-last (685204 -> 1166919)	absent=1.01 far=1.00 front=1.70 cover=1.00 dense=1.08 words=0.65 nohit=1.00 heads=1.01 part=1.00 partall=1.70
+  grow held partall-last	171289->291682=1.70 685204->1166919=1.70 2740438->4667168=1.70
+  grow held front-fill	94551->160280=1.70 377175->639977=1.70 1507671->2558766=1.70
+  grow held dense	112808->121599=1.08 450728->486312=1.08 1802409->1945164=1.08
+run	(?:^|x)[a-z]==(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.86 on front-fill (344335 -> 639781)	absent=1.01 far=1.00 front=1.86 cover=1.00 dense=1.23 words=0.76 nohit=1.00 heads=1.01 part=1.00 partall=1.28
+  grow held front-fill	86287->160084=1.86 344335->639781=1.86 1376527->2558569=1.86
+  grow held partall-last	115694->148435=1.28 462171->593562=1.28 1848302->2373028=1.28
+  grow held dense	102573->126373=1.23 409773->505423=1.23 1638574->2021618=1.23
+run	(?:^|x)[a-z]==\b	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.63 on front-fill (393559 -> 639989)	absent=1.01 far=1.00 front=1.63 cover=1.00 dense=1.08 words=0.66 nohit=1.00 heads=1.01 part=1.00 partall=1.07
+  grow held front-fill	98647->160290=1.62 393559->639987=1.63 1573207->2558776=1.63
+  grow held dense	116900->125693=1.08 467109->502694=1.08 1867941->2010698=1.08
+  grow held partall-last	130438->139417=1.07 521200->557330=1.07 2084230->2228842=1.07
+run	(?:^|x)[a-z]==(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|x)[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on absent-fill (140 -> 140)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	140->140=1.00 140->140=1.00 140->140=1.00
+  grow held absent0-fill	140->140=1.00 140->140=1.00 140->140=1.00
+  grow held far-fill	153->153=1.00 153->153=1.00 153->153=1.00
+run	(?:^|x)\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1861 -> 2029)	absent=1.00 far=0.97 front=1.09 cover=0.97 dense=0.74 words=0.52 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+  grow held front-mid	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+  grow held front-dot	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+run	(?:^|x)\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1671 -> 1680)	absent=1.01 far=0.98 front=0.01 cover=0.98 dense=0.90 words=0.64 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held part-last-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-first-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-last-mid	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+run	(?:^|x)\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on part-last-fill (1672 -> 1680)	absent=1.00 far=0.97 front=0.00 cover=0.97 dense=0.78 words=0.56 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held part-last-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held part-first-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held part-last-mid	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|x)\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|x)\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (142 -> 142)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	142->142=1.00 142->142=1.00 142->142=1.00
+  grow held absent0-fill	142->142=1.00 142->142=1.00 142->142=1.00
+  grow held far-fill	175->175=1.00 175->175=1.00 175->175=1.00
+set	(?:^|x)[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.45 on partall-semi (397653 -> 974788)	absent=1.00 far=1.01 front=1.03 cover=0.99 dense=1.47 words=0.86 nohit=1.89 heads=1.00 part=1.89 partall=2.45
+  grow held partall-semi	99669->243436=2.44 397653->974788=2.45 1589589->3900196=2.45
+  grow held nohit	144909->273288=1.89 579086->1092488=1.89 2315789->4369288=1.89
+  grow held part-last-headmid	145154->273693=1.89 579331->1092893=1.89 2316034->4369693=1.89
+set	(?:^|x)[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.80 on partall-semi (360627 -> 1011354)	absent=1.00 far=1.02 front=0.01 cover=1.00 dense=1.67 words=0.98 nohit=0.78 heads=1.00 part=1.06 partall=2.80
+  grow held partall-semi	90291->252354=2.79 360627->1011354=2.80 1441971->4047355=2.81
+  grow held dense	103960->173633=1.67 415256->695377=1.67 1660440->2782355=1.68
+  grow held dense-sp	100834->148952=1.48 402776->596460=1.48 1610506->2386514=1.48
+set	(?:^|x)[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.41 on partall-semi (414039 -> 999367)	absent=1.00 far=1.01 front=0.01 cover=0.99 dense=1.45 words=0.84 nohit=0.61 heads=1.00 part=1.04 partall=2.41
+  grow held partall-semi	103767->249583=2.41 414039->999367=2.41 1655127->3998503=2.42
+  grow held partall-last	225674->366548=1.62 903873->1467513=1.62 3616134->5870543=1.62
+  grow held dense	118972->172268=1.45 475324->689916=1.45 1900732->2760509=1.45
+set	(?:^|x)[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.35 on partall-semi (413937 -> 557447)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.35
+  grow held partall-semi	103665->139535=1.35 413937->557447=1.35 1655025->2229095=1.35
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+set	(?:^|x)[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (114 -> 114)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held absent0-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held far-fill	153->153=1.00 153->153=1.00 153->153=1.00
+byte	(?:^|x)[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.95 on partall-last (505261 -> 985734)	absent=1.01 far=0.97 front=1.08 cover=0.97 dense=0.69 words=0.51 nohit=1.01 heads=1.01 part=1.10 partall=1.95
+  grow held partall-last	126297->246322=1.95 505261->985734=1.95 2021117->3943383=1.95
+  grow held part-last-fill	653->842=1.29 1805->1994=1.10 6413->6602=1.03
+  grow held part-last-mid	653->842=1.29 1805->1994=1.10 6413->6602=1.03
+byte	(?:^|x)[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.22 on partall-last (467099 -> 570794)	absent=1.01 far=0.99 front=0.01 cover=0.99 dense=0.80 words=0.60 nohit=1.01 heads=1.01 part=1.14 partall=1.22
+  grow held partall-last	116891->142687=1.22 467099->570794=1.22 1867931->2283224=1.22
+  grow held part-last-fill	662->912=1.38 1814->2064=1.14 6422->6672=1.04
+  grow held part-last-mid	662->912=1.38 1814->2064=1.14 6422->6672=1.04
+byte	(?:^|x)[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.08 on front-fill (1850 -> 1998)	absent=1.01 far=0.98 front=1.08 cover=0.98 dense=0.73 words=0.54 nohit=1.01 heads=1.01 part=1.01 partall=1.05
+  grow held front-fill	698->846=1.21 1850->1998=1.08 6458->6606=1.02
+  grow held front-mid	698->846=1.21 1850->1998=1.08 6458->6606=1.02
+  grow held front-dot	698->846=1.21 1850->1998=1.08 6458->6606=1.02
+byte	(?:^|x)[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.01 on front-fill (1672 -> 1681)	absent=1.01 far=1.00 front=1.01 cover=1.00 dense=1.00 words=1.00 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held front-mid	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held front-dot	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+byte	(?:^|x)[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (114 -> 114)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held absent0-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held far-fill	166->166=1.00 166->166=1.00 166->166=1.00
+run	(?:^|\W)foobar	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.13 on front-fill (1854 -> 2086)	absent=1.01 far=1.00 front=1.13 cover=1.00 dense=1.06 words=0.60 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	702->934=1.33 1854->2086=1.13 6462->6694=1.04
+  grow held front-mid	702->934=1.33 1854->2086=1.13 6462->6694=1.04
+  grow held front-dot	702->934=1.33 1854->2086=1.13 6462->6694=1.04
+run	(?:^|\W)foobar(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.91 on front-fill (344418 -> 656247)	absent=1.05 far=1.02 front=1.91 cover=1.02 dense=1.27 words=0.72 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	86370->164262=1.90 344418->656247=1.91 1376610->2624187=1.91
+  grow held dense-sp	100026->126553=1.27 399861->506423=1.27 1599162->2025781=1.27
+  grow held dense	97472->121152=1.24 389668->484342=1.24 1558385->1937479=1.24
+run	(?:^|\W)foobar\b	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.12 on front-fill (1857 -> 2082)	absent=1.01 far=0.99 front=1.12 cover=0.99 dense=1.02 words=0.58 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	705->930=1.32 1857->2082=1.12 6465->6690=1.03
+  grow held front-mid	705->930=1.32 1857->2082=1.12 6465->6690=1.03
+  grow held front-dot	705->930=1.32 1857->2082=1.12 6465->6690=1.03
+run	(?:^|\W)foobar(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1672 -> 1679)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held far-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+  grow held front-fill	520->527=1.01 1672->1679=1.00 6280->6287=1.00
+run	(?:^|\W)foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@3	worst 1.00 on absent-fill (113 -> 113)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held absent0-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held far-fill	187->187=1.00 187->187=1.00 187->187=1.00
+run	(?:^|\W)(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.62 on partall-semi (884160 -> 1431382)	absent=1.00 far=1.00 front=1.03 cover=1.00 dense=1.46 words=0.78 nohit=0.98 heads=1.00 part=1.04 partall=1.62
+  grow held partall-semi	220734->357476=1.62 884160->1431382=1.62 3537438->5726278=1.62
+  grow held partall-last	184103->298001=1.62 737216->1193130=1.62 2949668->4773646=1.62
+  grow held dense	112837->164754=1.46 450757->659454=1.46 1802438->2638254=1.46
+run	(?:^|\W)(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.73 on partall-last (486289 -> 842827)	absent=1.10 far=1.01 front=1.05 cover=1.01 dense=1.70 words=0.90 nohit=1.00 heads=1.00 part=1.06 partall=1.73
+  grow held partall-last	121745->210501=1.73 486289->842827=1.73 1944465->3372135=1.73
+  grow held dense	102606->173994=1.70 409806->696342=1.70 1638606->2785734=1.70
+  grow held partall-semi	122262->198659=1.62 488374->795822=1.63 1953174->3183097=1.63
+run	(?:^|\W)(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.64 on partall-semi (893989 -> 1467423)	absent=1.00 far=1.00 front=1.03 cover=1.00 dense=1.41 words=0.75 nohit=0.98 heads=1.00 part=1.04 partall=1.64
+  grow held partall-semi	223191->366485=1.64 893989->1467423=1.64 3576759->5870453=1.64
+  grow held partall-last	186149->305506=1.64 745406->1223162=1.64 2982434->4893790=1.64
+  grow held dense	116930->164755=1.41 467138->659455=1.41 1867971->2638258=1.41
+run	(?:^|\W)(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 1.94 on partall-semi (586632 -> 1136973)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.94
+  grow held partall-semi	146680->284254=1.94 586632->1136973=1.94 2346725->4548682=1.94
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|\W)(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@0/feffffff	worst 1.00 on absent-fill (114 -> 114)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held absent0-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held far-fill	166->166=1.00 166->166=1.00 166->166=1.00
+run	(?:^|\W)[a-z]==	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.92 on nohit (600958 -> 1155556)	absent=1.09 far=1.09 front=1.08 cover=1.00 dense=1.70 words=1.60 nohit=1.92 heads=1.00 part=1.92 partall=1.83
+  grow held nohit	150323->289021=1.92 600958->1155555=1.92 2403498->4621691=1.92
+  grow held part-last-headmid	150529->289399=1.92 601164->1155933=1.92 2403704->4622069=1.92
+  grow held part-first-headmid	150413->289120=1.92 601048->1155654=1.92 2403589->4621790=1.92
+run	(?:^|\W)[a-z]==(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 2.96 on front-fill (459028 -> 1360630)	absent=2.96 far=1.14 front=2.96 cover=1.00 dense=2.00 words=1.86 nohit=0.61 heads=1.00 part=1.00 partall=1.43
+  grow held front-fill	114964->340259=2.96 459028->1360628=2.96 1835284->5442104=2.97
+  grow held absent-fill	115042->340281=2.96 459106->1360650=2.96 1835362->5442126=2.97
+  grow held dense-sp	146958->293851=2.00 587766->1175199=2.00 2351012->4701242=2.00
+run	(?:^|\W)[a-z]==\b	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 2.25 on front-fill (524581 -> 1180402)	absent=2.25 far=1.03 front=2.25 cover=1.03 dense=1.07 words=0.77 nohit=1.96 heads=1.03 part=1.96 partall=1.08
+  grow held front-fill	131365->295201=2.25 524581->1180402=2.25 2097445->4721207=2.25
+  grow held absent-fill	131442->295232=2.25 524658->1180433=2.25 2097522->4721237=2.25
+  grow held nohit	152433->298475=1.96 609212->1193681=1.96 2436328->4774505=1.96
+run	(?:^|\W)[a-z]==(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 2.06 on partall-semi (696530 -> 1433951)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=2.06
+  grow held partall-semi	174170->358511=2.06 696530->1433951=2.06 2785970->5735711=2.06
+  grow held absent-fill	520->525=1.01 1672->1677=1.00 6280->6285=1.00
+  grow held far-fill	520->525=1.01 1672->1677=1.00 6280->6285=1.00
+run	(?:^|\W)[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on absent-fill (140 -> 140)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	140->140=1.00 140->140=1.00 140->140=1.00
+  grow held absent0-fill	140->140=1.00 140->140=1.00 140->140=1.00
+  grow held far-fill	228->228=1.00 228->228=1.00 228->228=1.00
+run	(?:^|\W)\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.08 on front-fill (1861 -> 2014)	absent=1.00 far=0.96 front=1.08 cover=0.96 dense=0.61 words=0.31 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	709->862=1.22 1861->2014=1.08 6469->6622=1.02
+  grow held front-mid	709->862=1.22 1861->2014=1.08 6469->6622=1.02
+  grow held front-dot	709->862=1.22 1861->2014=1.08 6469->6622=1.02
+run	(?:^|\W)\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1671 -> 1680)	absent=1.01 far=0.97 front=0.01 cover=0.97 dense=0.76 words=0.39 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held part-last-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-first-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-last-mid	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+run	(?:^|\W)\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1863 -> 2025)	absent=1.00 far=0.96 front=1.09 cover=0.96 dense=0.61 words=0.31 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	711->873=1.23 1863->2025=1.09 6471->6633=1.03
+  grow held front-mid	711->873=1.23 1863->2025=1.09 6471->6633=1.03
+  grow held front-dot	711->873=1.23 1863->2025=1.09 6471->6633=1.03
+run	(?:^|\W)\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|\W)\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (142 -> 142)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	142->142=1.00 142->142=1.00 142->142=1.00
+  grow held absent0-fill	142->142=1.00 142->142=1.00 142->142=1.00
+  grow held far-fill	175->175=1.00 175->175=1.00 175->175=1.00
+set	(?:^|\W)[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.79 on dense (434371 -> 775413)	absent=1.00 far=1.00 front=1.03 cover=1.00 dense=1.79 words=0.74 nohit=1.00 heads=1.00 part=1.04 partall=1.54
+  grow held dense	108739->193628=1.78 434371->775413=1.79 1736900->3102553=1.79
+  grow held partall-last	223216->342807=1.54 894043->1372496=1.54 3576812->5490451=1.54
+  grow held partall-semi	279104->428591=1.54 1117976->1715975=1.53 4473464->6865511=1.53
+set	(?:^|\W)[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.12 on partall-last (472063 -> 1002357)	absent=1.15 far=1.01 front=0.01 cover=1.01 dense=2.09 words=0.86 nohit=1.00 heads=1.00 part=1.05 partall=2.12
+  grow held partall-last	118214->250276=2.12 472063->1002357=2.12 1887686->4009348=2.12
+  grow held dense	98504->205226=2.08 393416->821827=2.09 1573064->3288231=2.09
+  grow held dense-sp	100834->175878=1.74 402779->704125=1.75 1610506->2817051=1.75
+set	(?:^|\W)[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.73 on dense (450754 -> 778142)	absent=1.00 far=1.00 front=1.03 cover=1.00 dense=1.73 words=0.71 nohit=1.00 heads=1.00 part=1.04 partall=1.56
+  grow held dense	112834->194309=1.72 450754->778142=1.73 1802435->3113474=1.73
+  grow held partall-last	225674->351818=1.56 903873->1408539=1.56 3616134->5634629=1.56
+  grow held partall-semi	282177->439855=1.56 1130265->1761031=1.56 4522617->7045735=1.56
+set	(?:^|\W)[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.83 on partall-semi (708818 -> 1298626)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.83
+  grow held partall-semi	177242->324682=1.83 708818->1298626=1.83 2835124->5194402=1.83
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+set	(?:^|\W)[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (114 -> 114)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held absent0-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held far-fill	153->153=1.00 153->153=1.00 153->153=1.00
+byte	(?:^|\W)[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.85 on partall-semi (603145 -> 1114338)	absent=1.01 far=0.99 front=1.07 cover=0.99 dense=0.73 words=0.32 nohit=1.01 heads=1.01 part=1.09 partall=1.85
+  grow held partall-semi	150775->278524=1.85 603145->1114338=1.85 2412259->4456937=1.85
+  grow held partall-last	125616->232017=1.85 502532->928421=1.85 2010197->3714038=1.85
+  grow held part-last-fill	653->821=1.26 1804->1973=1.09 6412->6581=1.03
+byte	(?:^|\W)[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.14 on part-last-fill (1797 -> 2045)	absent=1.01 far=1.01 front=0.01 cover=1.01 dense=0.87 words=0.39 nohit=1.01 heads=1.01 part=1.14 partall=1.11
+  grow held part-last-fill	645->893=1.38 1797->2045=1.14 6405->6653=1.04
+  grow held part-last-mid	645->893=1.38 1797->2045=1.14 6405->6653=1.04
+  grow held part-last-headmid	645->893=1.38 1797->2045=1.14 6405->6653=1.04
+byte	(?:^|\W)[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.01 on part-first-fill (1672 -> 1681)	absent=1.01 far=0.99 front=0.00 cover=0.99 dense=0.70 words=0.31 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held part-first-fill	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held part-first-mid	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held part-first-headmid	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+byte	(?:^|\W)[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.69 on partall-semi (737414 -> 1248448)	absent=1.01 far=1.00 front=1.01 cover=1.00 dense=1.00 words=1.00 nohit=1.01 heads=1.01 part=1.01 partall=1.69
+  grow held partall-semi	184345->312096=1.69 737414->1248449=1.69 2950075->4994755=1.69
+  grow held front-fill	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held front-mid	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+byte	(?:^|\W)[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (119 -> 119)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	119->119=1.00 119->119=1.00 119->119=1.00
+  grow held absent0-fill	119->119=1.00 119->119=1.00 119->119=1.00
+  grow held far-fill	178->178=1.00 178->178=1.00 178->178=1.00
+run	(?:^|foo)foobar	held	dfa/unanchored/handoff/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.10 on front-fill (1849 -> 2040)	absent=1.01 far=0.94 front=1.10 cover=0.94 dense=0.61 words=0.38 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	697->888=1.27 1849->2040=1.10 6457->6648=1.03
+  grow held front-mid	697->888=1.27 1849->2040=1.10 6457->6648=1.03
+  grow held front-dot	697->888=1.27 1849->2040=1.10 6457->6648=1.03
+run	(?:^|foo)foobar(?:$|\s)	held	dfa/unanchored/handoff/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.01 on part-last-fill (1671 -> 1681)	absent=1.01 far=0.95 front=0.01 cover=0.95 dense=0.65 words=0.41 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held part-last-fill	519->529=1.02 1671->1681=1.01 6279->6289=1.00
+  grow held part-first-fill	519->529=1.02 1671->1681=1.01 6279->6289=1.00
+  grow held part-last-mid	519->529=1.02 1671->1681=1.01 6279->6289=1.00
+run	(?:^|foo)foobar\b	held	dfa/unanchored/handoff/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.00 on part-last-fill (1671 -> 1679)	absent=1.00 far=0.94 front=0.01 cover=0.94 dense=0.61 words=0.39 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held part-last-fill	519->527=1.02 1671->1679=1.00 6279->6287=1.00
+  grow held part-first-fill	519->527=1.02 1671->1679=1.00 6279->6287=1.00
+  grow held part-last-mid	519->527=1.02 1671->1679=1.00 6279->6287=1.00
+run	(?:^|foo)foobar(?=;)	held	dfa/unanchored/handoff/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|foo)foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@3	worst 1.00 on absent-fill (119 -> 119)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	119->119=1.00 119->119=1.00 119->119=1.00
+  grow held absent0-fill	119->119=1.00 119->119=1.00 119->119=1.00
+  grow held far-fill	208->208=1.00 208->208=1.00 208->208=1.00
+run	(?:^|foo)(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.80 on partall-last (593949 -> 1067046)	absent=1.00 far=0.98 front=1.03 cover=0.98 dense=1.30 words=0.90 nohit=0.98 heads=1.00 part=1.06 partall=1.80
+  grow held partall-last	148374->266655=1.80 593949->1067046=1.80 2376250->4268611=1.80
+  grow held dense	117337->152492=1.30 468766->610981=1.30 1874521->2444649=1.30
+  grow held dense-sp	115246->141618=1.23 460433->567096=1.23 1841152->2269169=1.23
+run	(?:^|foo)(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.52 on dense (424540 -> 645363)	absent=1.00 far=0.99 front=1.05 cover=0.99 dense=1.52 words=1.04 nohit=0.98 heads=1.00 part=1.08 partall=1.44
+  grow held dense	106288->161065=1.52 424540->645363=1.52 1697584->2582245=1.52
+  grow held partall-last	117488->168388=1.43 469232->673780=1.44 1876208->2695348=1.44
+  grow held dense-sp	104458->149414=1.43 417248->598349=1.43 1668386->2394254=1.44
+run	(?:^|foo)(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.83 on partall-last (600093 -> 1097764)	absent=1.00 far=0.98 front=0.96 cover=0.98 dense=1.32 words=0.91 nohit=0.98 heads=1.00 part=1.06 partall=1.83
+  grow held partall-last	149910->274333=1.83 600093->1097764=1.83 2400827->4391489=1.83
+  grow held dense	117746->154944=1.32 470403->620807=1.32 1881074->2483964=1.32
+  grow held dense-sp	115617->143848=1.24 461920->576028=1.25 1847110->2304909=1.25
+run	(?:^|foo)(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 1.01 on front-fill (1672 -> 1681)	absent=1.00 far=1.00 front=1.01 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.01 partall=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held part-last-headmid	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|foo)(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@0/feffffff	worst 1.00 on absent-fill (113 -> 113)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held absent0-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held far-fill	179->179=1.00 179->179=1.00 179->179=1.00
+run	(?:^|foo)[a-z]==	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.87 on partall-last (529137 -> 987777)	absent=1.01 far=1.00 front=1.70 cover=1.70 dense=1.05 words=0.70 nohit=1.00 heads=1.01 part=1.00 partall=1.87
+  grow held partall-last	132323->246991=1.87 529137->987777=1.87 2116698->3951650=1.87
+  grow held cover-fill	94564->160276=1.69 377188->639973=1.70 1507684->2558761=1.70
+  grow held front-fill	94652->160361=1.69 377276->640058=1.70 1507772->2558847=1.70
+run	(?:^|foo)[a-z]==(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.86 on cover-fill (344406 -> 640003)	absent=1.00 far=0.98 front=1.86 cover=1.86 dense=1.23 words=0.83 nohit=0.98 heads=1.00 part=0.98 partall=1.12
+  grow held cover-fill	86358->160306=1.86 344406->640003=1.86 1376598->2558791=1.86
+  grow held front-fill	86345->160128=1.85 344393->639825=1.86 1376585->2558614=1.86
+  grow held dense	107157->132205=1.23 428181->528613=1.23 1712277->2114245=1.23
+run	(?:^|foo)[a-z]==\b	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.70 on cover-fill (377188 -> 639978)	absent=1.00 far=1.00 front=1.70 cover=1.70 dense=1.06 words=0.72 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held cover-fill	94564->160281=1.69 377188->639978=1.70 1507684->2558766=1.70
+  grow held front-fill	94655->160369=1.69 377279->640066=1.70 1507776->2558855=1.70
+  grow held front-dot	680->800=1.18 1832->1952=1.07 6440->6560=1.02
+run	(?:^|foo)[a-z]==(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|foo)[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on absent-fill (143 -> 143)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	143->143=1.00 143->143=1.00 143->143=1.00
+  grow held absent0-fill	143->143=1.00 143->143=1.00 143->143=1.00
+  grow held far-fill	164->164=1.00 164->164=1.00 164->164=1.00
+run	(?:^|foo)\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1861 -> 2029)	absent=1.01 far=0.95 front=1.09 cover=0.95 dense=0.81 words=0.59 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held front-fill	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+  grow held front-mid	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+  grow held front-dot	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+run	(?:^|foo)\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1671 -> 1680)	absent=1.01 far=0.97 front=0.01 cover=0.97 dense=0.97 words=0.72 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held part-last-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-first-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-last-mid	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+run	(?:^|foo)\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1671 -> 1680)	absent=1.01 far=0.96 front=0.01 cover=0.96 dense=0.83 words=0.63 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held part-last-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-first-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-last-mid	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+run	(?:^|foo)\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|foo)\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (150 -> 150)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	150->150=1.00 150->150=1.00 150->150=1.00
+  grow held absent0-fill	150->150=1.00 150->150=1.00 150->150=1.00
+  grow held far-fill	192->192=1.00 192->192=1.00 192->192=1.00
+set	(?:^|foo)[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.71 on partall-last (685378 -> 1172097)	absent=1.00 far=0.99 front=1.03 cover=0.99 dense=1.42 words=0.91 nohit=1.00 heads=1.00 part=1.05 partall=1.71
+  grow held partall-last	171175->292864=1.71 685378->1172097=1.71 2742270->4689564=1.71
+  grow held dense	117925->166724=1.41 471205->667568=1.42 1884325->2670946=1.42
+  grow held dense-sp	115305->151747=1.32 460746->607621=1.32 1842465->2431238=1.32
+set	(?:^|foo)[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.67 on dense (426158 -> 710586)	absent=1.00 far=1.00 front=0.01 cover=1.00 dense=1.67 words=1.05 nohit=1.00 heads=1.00 part=1.08 partall=1.26
+  grow held dense	106670->177486=1.66 426158->710586=1.67 1704110->2842986=1.67
+  grow held dense-sp	104392->161315=1.55 417064->645831=1.55 1667710->2584132=1.55
+  grow held partall-last	116694->147101=1.26 466026->587627=1.26 1863346->2350159=1.26
+set	(?:^|foo)[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 1.74 on partall-last (692398 -> 1207195)	absent=1.00 far=0.99 front=0.01 cover=0.99 dense=1.44 words=0.92 nohit=1.00 heads=1.00 part=1.05 partall=1.74
+  grow held partall-last	172930->301637=1.74 692399->1207195=1.74 2770354->4829994=1.74
+  grow held dense	118436->169799=1.43 473252->679859=1.44 1892516->2720099=1.44
+  grow held dense-sp	115759->154476=1.33 462566->618539=1.34 1849747->2474922=1.34
+set	(?:^|foo)[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+set	(?:^|foo)[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (113 -> 113)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held absent0-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held far-fill	164->164=1.00 164->164=1.00 164->164=1.00
+byte	(?:^|foo)[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 2.16 on partall-last (403609 -> 870538)	absent=1.01 far=0.97 front=1.08 cover=0.97 dense=0.91 words=0.67 nohit=1.01 heads=1.01 part=1.12 partall=2.16
+  grow held partall-last	100957->217678=2.16 403609->870538=2.16 1614217->3481978=2.16
+  grow held part-last-fill	681->906=1.33 1833->2058=1.12 6441->6666=1.03
+  grow held part-last-mid	681->906=1.33 1833->2058=1.12 6441->6666=1.03
+byte	(?:^|foo)[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.17 on part-last-fill (1832 -> 2138)	absent=1.00 far=0.98 front=0.01 cover=0.98 dense=0.98 words=0.73 nohit=1.00 heads=1.00 part=1.17 partall=1.10
+  grow held part-last-fill	680->986=1.45 1832->2138=1.17 6440->6746=1.05
+  grow held part-last-mid	680->986=1.45 1832->2138=1.17 6440->6746=1.05
+  grow held part-last-headmid	680->986=1.45 1832->2138=1.17 6440->6746=1.05
+byte	(?:^|foo)[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.08 on front-fill (1845 -> 1997)	absent=1.00 far=0.97 front=1.08 cover=0.97 dense=0.92 words=0.70 nohit=1.00 heads=1.00 part=1.00 partall=1.03
+  grow held front-fill	693->845=1.22 1845->1997=1.08 6453->6605=1.02
+  grow held front-mid	693->845=1.22 1845->1997=1.08 6453->6605=1.02
+  grow held front-dot	693->845=1.22 1845->1997=1.08 6453->6605=1.02
+byte	(?:^|foo)[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.00 on front-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=0.98 words=0.98 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-mid	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-dot	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+byte	(?:^|foo)[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (113 -> 113)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held absent0-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held far-fill	179->179=1.00 179->179=1.00 179->179=1.00
+run	(?:^|[ab])foobar	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.65 on absent-fill (377159 -> 623474)	absent=1.65 far=0.94 front=1.13 cover=0.94 dense=0.96 words=0.62 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	94535->156065=1.65 377159->623474=1.65 1507655->2493111=1.65
+  grow held front-fill	702->937=1.33 1854->2089=1.13 6462->6697=1.04
+  grow held front-mid	702->937=1.33 1854->2089=1.13 6462->6697=1.04
+run	(?:^|[ab])foobar(?:$|\s)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.81 on absent-fill (344375 -> 623475)	absent=1.81 far=0.95 front=1.81 cover=0.95 dense=1.05 words=0.67 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	86327->156066=1.81 344375->623475=1.81 1376567->2493111=1.81
+  grow held front-fill	86388->156101=1.81 344436->623510=1.81 1376628->2493146=1.81
+  grow held dense	105662->110627=1.05 422428->442499=1.05 1689445->1770301=1.05
+run	(?:^|[ab])foobar\b	held	dfa/unanchored/offset-set-bounded/emitted/666f6f626172@3 was attempt/666f6f626172@3	worst 1.65 on absent-fill (377159 -> 623477)	absent=1.65 far=0.94 front=1.65 cover=0.94 dense=0.92 words=0.59 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held absent-fill	94535->156067=1.65 377159->623476=1.65 1507655->2493112=1.65
+  grow held front-fill	94604->156076=1.65 377228->623486=1.65 1507724->2493121=1.65
+  grow held part-last-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+run	(?:^|[ab])foobar(?=;)	held	dfa/unanchored/offset-set-bounded/emitted/666f6f6261723b@6 was attempt/666f6f6261723b@6	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|[ab])foobar$	held	dfa/compound/compound/compound/666f6f626172 was compound/666f6f626172@3	worst 1.00 on absent-fill (113 -> 113)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held absent0-fill	113->113=1.00 113->113=1.00 113->113=1.00
+  grow held far-fill	187->187=1.00 187->187=1.00 187->187=1.00
+run	(?:^|[ab])(?:cat|bat)s	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.71 on partall-semi (423075 -> 723814)	absent=1.00 far=0.98 front=1.03 cover=1.04 dense=1.17 words=0.62 nohit=0.98 heads=1.00 part=1.04 partall=1.71
+  grow held partall-semi	106041->180915=1.71 423075->723814=1.71 1691194->2895563=1.71
+  grow held partall-last	184785->308905=1.67 739946->1236802=1.67 2960590->4948391=1.67
+  grow held dense	126137->146867=1.16 503993->587894=1.17 2015417->2352002=1.17
+run	(?:^|[ab])(?:cat|bat)s(?:$|\s)	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 2.00 on partall-semi (370525 -> 739910)	absent=1.00 far=1.00 front=0.94 cover=1.07 dense=1.35 words=0.72 nohit=1.00 heads=1.00 part=1.07 partall=2.00
+  grow held partall-semi	92813->184721=1.99 370525->739910=2.00 1481357->2960807=2.00
+  grow held partall-last	121754->190862=1.57 486298->764366=1.57 1944474->3058383=1.57
+  grow held dense	110790->149424=1.35 442566->598131=1.35 1769670->2392959=1.35
+run	(?:^|[ab])(?:cat|bat)s\b	held	dfa/unanchored/handoff/emitted/62617473@0/feffffff was attempt/62617473@0/feffffff	worst 1.74 on partall-semi (426354 -> 740204)	absent=1.00 far=0.98 front=0.81 cover=1.04 dense=1.17 words=0.63 nohit=0.98 heads=1.00 part=1.04 partall=1.74
+  grow held partall-semi	106861->185015=1.73 426353->740204=1.74 1704301->2961101=1.74
+  grow held partall-last	186831->319133=1.71 748136->1277750=1.71 2993356->5112218=1.71
+  grow held dense	127671->149426=1.17 510135->598133=1.17 2039991->2392962=1.17
+run	(?:^|[ab])(?:cat|bat)s(?=;)	held	dfa/unanchored/handoff/emitted/626174733b@4/feffffffff was attempt/626174733b@4/feffffffff	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|[ab])(?:cat|bat)s$	held	dfa/compound/compound/compound/62617473/feffffff was compound/62617473@0/feffffff	worst 1.00 on absent-fill (114 -> 114)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held absent0-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held far-fill	166->166=1.00 166->166=1.00 166->166=1.00
+run	(?:^|[ab])[a-z]==	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.70 on partall-last (685204 -> 1166920)	absent=1.70 far=1.00 front=1.70 cover=1.00 dense=1.08 words=0.51 nohit=1.00 heads=1.01 part=1.00 partall=1.70
+  grow held partall-last	171289->291682=1.70 685204->1166919=1.70 2740438->4667167=1.70
+  grow held front-fill	94551->160280=1.70 377175->639977=1.70 1507671->2558767=1.70
+  grow held absent-fill	94541->160180=1.69 377165->639877=1.70 1507661->2558666=1.70
+run	(?:^|[ab])[a-z]==(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.86 on absent-fill (344387 -> 639881)	absent=1.86 far=1.00 front=1.86 cover=1.00 dense=1.22 words=0.57 nohit=1.00 heads=1.01 part=1.00 partall=1.75
+  grow held absent-fill	86339->160184=1.86 344387->639881=1.86 1376579->2558671=1.86
+  grow held front-fill	86287->160084=1.86 344335->639781=1.86 1376527->2558569=1.86
+  grow held partall-semi	94379->164945=1.75 377003->659804=1.75 1507499->2639240=1.75
+run	(?:^|[ab])[a-z]==\b	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d@2 was attempt/[61-7a]3d3d@2	worst 1.63 on front-fill (393559 -> 639987)	absent=1.63 far=1.00 front=1.63 cover=1.00 dense=1.06 words=0.50 nohit=1.00 heads=1.01 part=1.00 partall=1.52
+  grow held front-fill	98647->160290=1.62 393559->639987=1.63 1573207->2558775=1.63
+  grow held absent-fill	98639->160184=1.62 393551->639881=1.63 1573199->2558669=1.63
+  grow held partall-semi	107691->163912=1.52 430251->655699=1.52 1720491->2622847=1.52
+run	(?:^|[ab])[a-z]==(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a]3d3d3b@3 was attempt/[61-7a]3d3d3b@3	worst 1.18 on partall-semi (430312 -> 508270)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.18
+  grow held partall-semi	107752->127237=1.18 430312->508270=1.18 1720552->2032404=1.18
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|[ab])[a-z]==$	held	dfa/compound/compound/compound/[61-7a]3d3d was compound/[61-7a]3d3d@2	worst 1.00 on absent-fill (140 -> 140)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	140->140=1.00 140->140=1.00 140->140=1.00
+  grow held absent0-fill	140->140=1.00 140->140=1.00 140->140=1.00
+  grow held far-fill	153->153=1.00 153->153=1.00 153->153=1.00
+run	(?:^|[ab])\d\d-\d\d	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.09 on front-fill (1861 -> 2029)	absent=1.00 far=0.97 front=1.09 cover=0.97 dense=0.74 words=0.52 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held front-fill	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+  grow held front-mid	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+  grow held front-dot	709->877=1.24 1861->2029=1.09 6469->6637=1.03
+run	(?:^|[ab])\d\d-\d\d(?:$|\s)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.01 on part-last-fill (1671 -> 1680)	absent=1.01 far=0.98 front=0.01 cover=0.98 dense=0.90 words=0.64 nohit=1.01 heads=1.01 part=1.01 partall=1.01
+  grow held part-last-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-first-fill	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+  grow held part-last-mid	519->528=1.02 1671->1680=1.01 6279->6288=1.00
+run	(?:^|[ab])\d\d-\d\d\b	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]@2 was attempt/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on part-last-fill (1672 -> 1680)	absent=1.00 far=0.97 front=0.00 cover=0.97 dense=0.78 words=0.56 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held part-last-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held part-first-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held part-last-mid	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|[ab])\d\d-\d\d(?=;)	held	dfa/unanchored/handoff/emitted/[30-39][30-39]2d[30-39][30-39]3b@5 was attempt/[30-39][30-39]2d[30-39][30-39]3b@5	worst 1.00 on absent-fill (1672 -> 1680)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held front-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+run	(?:^|[ab])\d\d-\d\d$	held	dfa/compound/compound/compound/[30-39][30-39]2d[30-39][30-39] was compound/[30-39][30-39]2d[30-39][30-39]@2	worst 1.00 on absent-fill (142 -> 142)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	142->142=1.00 142->142=1.00 142->142=1.00
+  grow held absent0-fill	142->142=1.00 142->142=1.00 142->142=1.00
+  grow held far-fill	175->175=1.00 175->175=1.00 175->175=1.00
+set	(?:^|[ab])[ab][0-9][xy]	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.30 on partall-semi (414036 -> 950382)	absent=1.00 far=0.99 front=1.03 cover=1.04 dense=1.27 words=0.59 nohit=1.00 heads=1.00 part=1.04 partall=2.30
+  grow held partall-semi	103764->237435=2.29 414036->950382=2.30 1655124->3802171=2.30
+  grow held partall-last	224035->354256=1.58 897320->1418357=1.58 3589918->5673931=1.58
+  grow held dense	125112->157965=1.26 499896->632614=1.27 1999032->2531210=1.27
+set	(?:^|[ab])[ab][0-9][xy](?:$|\s)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.71 on partall-semi (360620 -> 978763)	absent=1.00 far=0.99 front=0.01 cover=1.06 dense=1.49 words=0.70 nohit=1.00 heads=1.00 part=1.06 partall=2.71
+  grow held partall-semi	90284->244312=2.71 360620->978763=2.71 1441964->3916568=2.72
+  grow held dense	109418->162739=1.49 437098->651724=1.49 1747819->2607664=1.49
+  grow held partall-last	118215->164846=1.39 472064->659033=1.40 1887687->2634736=1.40
+set	(?:^|[ab])[ab][0-9][xy]\b	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]@2 was attempt/[6162][30-39][7879]@2	worst 2.26 on partall-semi (430420 -> 970868)	absent=1.00 far=0.99 front=0.01 cover=1.04 dense=1.25 words=0.59 nohit=1.00 heads=1.00 part=1.04 partall=2.26
+  grow held partall-semi	107860->242560=2.25 430420->970867=2.26 1720660->3884095=2.26
+  grow held partall-last	226492->366537=1.62 907149->1467502=1.62 3629239->5870532=1.62
+  grow held dense	129206->161374=1.25 516278->646263=1.25 2064566->2585819=1.25
+set	(?:^|[ab])[ab][0-9][xy](?=;)	held	dfa/unanchored/handoff/emitted/[6162][30-39][7879]3b@3 was attempt/[6162][30-39][7879]3b@3	worst 1.22 on partall-semi (430318 -> 524662)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.22
+  grow held partall-semi	107758->131341=1.22 430318->524662=1.22 1720558->2097946=1.22
+  grow held absent-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+  grow held far-fill	520->528=1.02 1672->1680=1.00 6280->6288=1.00
+set	(?:^|[ab])[ab][0-9][xy]$	held	dfa/compound/compound/compound/[6162][30-39][7879] was compound/[6162][30-39][7879]@2	worst 1.00 on absent-fill (119 -> 119)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	119->119=1.00 119->119=1.00 119->119=1.00
+  grow held absent0-fill	119->119=1.00 119->119=1.00 119->119=1.00
+  grow held far-fill	166->166=1.00 166->166=1.00 166->166=1.00
+byte	(?:^|[ab])[a-z]{3};	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.95 on partall-last (505261 -> 985734)	absent=1.01 far=0.94 front=1.08 cover=1.10 dense=0.36 words=0.23 nohit=1.01 heads=1.01 part=1.10 partall=1.95
+  grow held partall-last	126297->246322=1.95 505261->985734=1.95 2021117->3943382=1.95
+  grow held cover-mid	653->842=1.29 1805->1994=1.10 6413->6602=1.03
+  grow held cover-fill	653->842=1.29 1805->1994=1.10 6413->6602=1.03
+byte	(?:^|[ab])[a-z]{3};(?:$|\s)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.19 on partall-semi (481868 -> 573708)	absent=1.01 far=0.95 front=0.01 cover=1.14 dense=0.41 words=0.26 nohit=1.01 heads=1.01 part=1.14 partall=1.19
+  grow held partall-semi	120586->143438=1.19 481868->573708=1.19 1926924->2294849=1.19
+  grow held cover-mid	662->912=1.38 1814->2064=1.14 6422->6672=1.04
+  grow held cover-fill	662->912=1.38 1814->2064=1.14 6422->6672=1.04
+byte	(?:^|[ab])[a-z]{3};\b	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b@3 was attempt/[61-7a][61-7a][61-7a]3b@3	worst 1.08 on front-fill (1850 -> 1998)	absent=1.01 far=0.94 front=1.08 cover=0.96 dense=0.37 words=0.24 nohit=1.01 heads=1.01 part=1.01 partall=1.08
+  grow held front-fill	698->846=1.21 1850->1998=1.08 6458->6606=1.02
+  grow held front-mid	698->846=1.21 1850->1998=1.08 6458->6606=1.02
+  grow held front-dot	698->846=1.21 1850->1998=1.08 6458->6606=1.02
+byte	(?:^|[ab])[a-z]{3};(?=;)	held	dfa/unanchored/handoff/emitted/[61-7a][61-7a][61-7a]3b3b@4 was attempt/[61-7a][61-7a][61-7a]3b3b@4	worst 1.03 on partall-semi (537638 -> 554182)	absent=1.01 far=1.00 front=1.01 cover=1.00 dense=1.00 words=1.00 nohit=1.01 heads=1.01 part=1.01 partall=1.03
+  grow held partall-semi	134574->138736=1.03 537638->554182=1.03 2149806->2216419=1.03
+  grow held front-fill	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+  grow held front-mid	520->529=1.02 1672->1681=1.01 6280->6289=1.00
+byte	(?:^|[ab])[a-z]{3};$	held	dfa/compound/compound/compound/[61-7a][61-7a][61-7a]3b was compound/[61-7a][61-7a][61-7a]3b@3	worst 1.00 on absent-fill (114 -> 114)	absent=1.00 far=1.00 front=1.00 cover=1.00 dense=1.00 words=1.00 nohit=1.00 heads=1.00 part=1.00 partall=1.00
+  grow held absent-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held absent0-fill	114->114=1.00 114->114=1.00 114->114=1.00
+  grow held far-fill	166->166=1.00 166->166=1.00 166->166=1.00

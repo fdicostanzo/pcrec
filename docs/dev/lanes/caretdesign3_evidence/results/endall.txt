@@ -1,0 +1,4 @@
+byte {'- / same ': 5940, '- / same refused today': 1, 'decline-product / same ': 2, 'drop-islands / same refused today': 5, 'drop-prefilter / same ': 1, 'no match-here machine / same ': 2, 'prefilter-collapse / same ': 2, 'refuse / same ': 6, 'refuse / same refused today': 572, 'sel1-collapse / same ': 10, 'sel1-drop / same ': 2}
+
+utf8 {'- / same ': 6002, '- / same refused today': 1, 'decline-product / same ': 5, 'drop-islands / same refused today': 5, 'drop-prefilter / same ': 1, 'held, ships / same ': 5, 'no match-here machine / same ': 2, 'prefilter-collapse / same ': 2, 'refuse / same ': 6, 'refuse / same refused today': 498, 'sel1-collapse / same ': 14, 'sel1-drop / same ': 2}
+

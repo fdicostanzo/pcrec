@@ -1,0 +1,19 @@
+# moved patterns whose search is the window search (`cover`), which leaves out the test in front: the run there in part, or absent
+byte  (?:^|\b)foo  |  + fo  x16384 + 
+    held       1.00  213288 -> 213307, 13.0 a byte, 0 matches  dfa/cover/none/dominated/none
+byte  (?:^|\b)foo  |  + o  x16384 + 
+    held       1.00  1672 -> 1666, 0.1 a byte, 0 matches  dfa/cover/none/dominated/none
+byte  (?:^|\b)foo  |  + fofo.oo  x16384 + 
+    held       1.00  160042 -> 160036, 9.8 a byte, 0 matches  dfa/cover/none/dominated/none
+byte  (?:^|\b)foo  |  + . x16384 + 
+    held       1.00  1672 -> 1666, 0.1 a byte, 0 matches  dfa/cover/none/dominated/none
+byte  (?:^)?ab  |  + b x16384 + 
+    held       1.00  606863 -> 606867, 37.0 a byte, 0 matches  dfa/cover/none/dominated/none
+byte  (?:^)?ab  |  + a x16384 + 
+    held       1.00  1667 -> 1671, 0.1 a byte, 0 matches  dfa/cover/none/dominated/none
+byte  (?:^|\b)foo\d  |  + foo  x16384 + 
+    held       1.14  180496 -> 205090, 12.5 a byte, 0 matches  dfa/cover/none/dominated/none
+utf8  (?:^|\b)foo  |  + fo  x16384 + 
+    held       1.03  202361 -> 207819, 12.7 a byte, 0 matches  dfa/cover/none/dominated/none
+utf8  (?:^|\b)foo  |  + o  x16384 + 
+    held       1.03  303527 -> 311716, 19.0 a byte, 0 matches  dfa/cover/none/dominated/none

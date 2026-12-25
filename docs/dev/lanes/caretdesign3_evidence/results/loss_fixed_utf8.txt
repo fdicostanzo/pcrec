@@ -1,0 +1,16 @@
+utf8 180 patterns {'byte moved': 30, 'run moved': 120, 'set moved': 30} answers different: 0
+held  absent          n 180 median of worst 1.00  max 1.86  over 1.5: 6, 4: 0, 10: 0  at (?:^|[ab])[a-z]==(?:$|\s) on absent
+held  far             n 180 median of worst 1.00  max 1.07  over 1.5: 0, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on far
+held  front           n 180 median of worst 1.00  max 1.90  over 1.5: 17, 4: 0, 10: 0  at (?:^|,)[a-z]==(?:$|\s) on front
+held  cover           n 180 median of worst 1.00  max 1.86  over 1.5: 3, 4: 0, 10: 0  at (?:^|foo)[a-z]==(?:$|\s) on cover
+held  dense           n 180 median of worst 1.00  max 1.99  over 1.5: 11, 4: 0, 10: 0  at (?:^|\W)[ab][0-9][xy](?:$|\s) on dense
+held  words           n 180 median of worst 0.74  max 1.38  over 1.5: 0, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on words
+held  nohit           n 180 median of worst 1.00  max 2.00  over 1.5: 3, 4: 0, 10: 0  at (?:^|\W)[a-z]==\b on nohit
+held  heads           n 180 median of worst 1.00  max 1.01  over 1.5: 0, 4: 0, 10: 0  at (?:^|x)(?:cat|bat)s(?:$|\s) on heads
+held  part            n 180 median of worst 1.00  max 1.99  over 1.5: 3, 4: 0, 10: 0  at (?:^|\W)[a-z]==\b on part
+held  partall         n 180 median of worst 1.01  max 2.71  over 1.5: 45, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy](?:$|\s) on partall
+held  ends in a run   n 120 median of worst 1.09  max 2.10  over 1.5: 36, 4: 0, 10: 0  at (?:^|foo)(?:cat|bat)s on partall-last
+held  ALL             n 180 median of worst 1.09  max 2.71  over 1.5: 62, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy](?:$|\s) on partall-semi
+held  ends in a set   n 30 median of worst 1.60  max 2.71  over 1.5: 19, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy](?:$|\s) on partall-semi
+held  ends in a byte  n 30 median of worst 1.08  max 2.07  over 1.5: 7, 4: 0, 10: 0  at (?:^|foo)[a-z]{3}; on partall-last
+ratio at 64 KiB over ratio at 4 KiB above 1.25: 0
