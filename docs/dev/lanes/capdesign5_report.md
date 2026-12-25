@@ -1,5 +1,4 @@
 # capdesign5: captures step 4's design repaired after r365
-
 ## Summary
 Text only, no build, in `docs/design/dfa_engine/fixcap_design.md`. U4d is now four units; section 6 judges only the switch.
 
