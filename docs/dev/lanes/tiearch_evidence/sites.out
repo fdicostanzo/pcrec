@@ -1,0 +1,54 @@
+C-1 names of an engine, a loop or a finisher read in src/, lines:
+188
+C-2 of them fit.chosen alone, by file:
+     18 src/core/compile.c
+      1 src/core/compound.c
+      2 src/core/internal.h
+      1 src/facts/facts.c
+      3 src/gen/emit_dfa.c
+      2 src/gen/emit_iter.c
+      2 src/gen/known.c
+      2 src/gen/lmwalk.c
+      8 src/opt/select_engine.c
+C-3 a decision that compares a row's NAME:
+src/core/compound.c:274
+src/gen/lmwalk.c:254
+C-4 the tables:
+src/core/compile.c:2103:static const PflwRow pflw_rows[] = {
+src/core/compile.c:2156:static const StWhy st_whys[] = {
+src/core/compound.c:324:static const CompConj split_conj[] = {
+src/gen/emit_dfa.c:1541:static const SiteKindRow site_kinds[] = {
+src/gen/emit_dfa.c:11911:static const CandNode cand_nodes[CAND_NNODES] = {
+src/gen/emit_dfa.c:12205:static const CandRow cand_rows[] = {
+src/gen/emit_dfa.c:16317:static const RevendFormRow revend_forms[] = {
+src/gen/emit_iter.c:48:static const PcrecIterRetryRow iter_retry_rows[] = {
+src/gen/known.c:571:static const CoverConj cover_conj[] = {
+src/gen/lmwalk.c:245:static const char *const lm_next_declines[] = {
+src/gen/lmwalk.c:309:static const LmConj lmwalk_conj[] = {
+src/opt/select_engine.c:589:static const EngineAnalysis analyses[] = {
+src/opt/select_engine.c:1030:static const PfAdmit pf_admits[] = {
+C-5 the accessors that already ask a property:
+src/core/internal.h:10360:bool pcrec_nullable(const Ast *a);                   /* src/opt/mrl.c */
+src/gen/emit_dfa.c:4483:static bool dfa_writes_entries(Ctx *cx)
+src/gen/emit_dfa.c:12086:static long long cand_min_width(const CandSel *s)
+src/gen/emit_dfa.c:14042:bool pcrec_cand_finish_needs(Ctx *cx, unsigned m)
+src/gen/emit_dfa.c:14081:bool pcrec_cand_lang_exact(Ctx *cx)
+src/gen/emit_dfa.c:16459:static unsigned cand_project(Ctx *cx, unsigned hand)
+src/opt/mrl.c:511:bool pcrec_nullable(const Ast *a) { return nullable_walk(a, false); }
+C-6 VM text among the NEXT rows (.emit_vm):
+src/gen/emit_dfa.c:12527
+C-7 the match-here machine's builder and its ask:
+src/core/compile.c:724:static void build_anchored_dfa(Ctx *cx)
+src/core/compile.c:732:    if (!pcrec_cand_finish_needs(cx, CAND_MA)) return;
+src/core/compile.c:4286:                    build_anchored_dfa(&cx);
+src/core/internal.h:10826:bool pcrec_cand_finish_needs(Ctx *cx, unsigned m);
+src/gen/emit_dfa.c:14042:bool pcrec_cand_finish_needs(Ctx *cx, unsigned m)
+C-8 the raising sites:
+src/core/internal.h:11505:bool pcrec_cand_finisher_dfa(Ctx *cx);
+src/gen/emit_dfa.c:14174:bool pcrec_cand_finisher_dfa(Ctx *cx)
+src/gen/known.c:315:static bool cc_finisher(CoverSt *st)
+src/gen/known.c:317:    return pcrec_cand_finisher_dfa(st->cx);
+src/gen/known.c:572:    { "C1",  "finisher-dfa",  "route",     cc_finisher },
+src/gen/lmwalk.c:147:static bool lc_finisher(LmSt *st) { return pcrec_cand_finisher_dfa(st->cx); }
+C-9 declared tables of rows in src/ (static const X y[] = {):
+170

@@ -1,0 +1,18 @@
+form a {'value': 22, 'pair': 64, 'none': 2} conditions only: {'value': 22, 'pair': 27, 'none': 2}
+form b {'data': 77, 'exception': 7, 'price': 4} conditions only: {'data': 41, 'exception': 6, 'price': 4}
+form c {'data': 41, 'exception': 6, 'price': 4, 'mask by hand': 37} conditions only: {'data': 41, 'exception': 6, 'price': 4, 'mask by hand': 0}
+choiceties RIGHT under b: {'data': 43, 'exception': 4, 'price': 0}
+choiceties SPEED under b: {'data': 8, 'exception': 1, 'price': 0}
+choiceties NEITHER under b: {'data': 26, 'exception': 2, 'price': 4}
+data asked (form b): {'text': 25, 'start+end': 10, 'candidate': 8, 'one-start': 6, 'looked-for': 6, 'machine': 5, 'can-match-empty': 4, 'gives-up': 4, 'exact': 4, 'word-place': 3, 'groups': 2, 'start': 2, 'lower-bound': 1, 'caller-position': 1, 'end-set': 1}
+a DFA that writes moving groups    {'a': 17, 'b': 4, 'c': 12}
+captures step 4 (two finishers)    {'a': 17, 'b': 5, 'c': 12}
+an engine nobody planned           {'a': 59, 'b': 5, 'c': 52}
+form a carried 64, by an exception 22, not carried 2 sum 88
+form b carried 77, by an exception 11, not carried 0 sum 88
+form c carried 41, by an exception 10, not carried 37 sum 88
+the conditions form b carries ask for: {'position': 10, 'property': 28, 'both': 3} sum 41
+exceptions of form b: [(2, 'exception:switch of a step not turned on'), (3, 'exception:a named engine is do-or-die'), (4, 'exception:the VM alone is the control on the DFA'), (8, 'exception:a stage not built'), (10, 'price'), (15, 'price'), (17, 'exception:a ruling on where a call gives up'), (28, 'exception:a ruling on where a call gives up'), (45, 'price'), (48, 'price'), (57, 'exception:only a stamp spelling')]
+questions a new engine must answer F 9 ['caller-position', 'candidate', 'exact', 'gives-up', 'groups', 'machine', 'one-start', 'start', 'start+end']
+questions a new engine must answer FL 12 ['caller-position', 'candidate', 'exact', 'gives-up', 'groups', 'looked-for', 'machine', 'one-start', 'start', 'start+end', 'text', 'word-place']
+lines naming F: [1, 2, 3, 5, 9, 13, 18, 23, 31, 33, 40, 42, 43, 45, 46, 47, 49]
