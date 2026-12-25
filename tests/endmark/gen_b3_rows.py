@@ -73,6 +73,8 @@ C(r"(?:\s+|x\s*?)$", "F2 state-dependent: (0,1) on 'x\\n', (0,2) on ' \\n'",
 # ---- S2: a class-dependent tie ------------------------------------------------
 C(r"(?:\Bx\n|x)$", "S2: the tie depends on the byte before the start (word atom only)",
   S("ax\n", " x\n", "x\n", "xx\n", "ax", "a x\n") + SP("ax\n", 1))
+C(r"(?:x|\Bx\n)$", "S2, the shorter arm first: a tie missed here is a wrong end (K261)",
+  S("ax\n", " x\n", "x\n", "xx\n", "ax", "a x\n") + SP("ax\n", 1))
 # ---- S3: distance sets scan-edge must not merge ------------------------------
 C(r"\n{1,4}$", "S3: distance sets differ along the run",
   S("\n", "\n\n", "\n\n\n", "a\n\n\n\n\n", "a\n\n\n\n", "a"), mc=("\n\n\n", "\n"))
