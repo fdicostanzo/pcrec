@@ -370,3 +370,66 @@ m "a@" 0 2
 g 1 0 1
 n "ab@"
 
+# THE SAME UNDER utf8, the needed run ending in a two-byte character.
+# pcre2-only
+pattern ^(?=([a-z]+)+é)a(?=(é))
+features all
+encoding utf8
+budget steps=10000
+n "aaaaaaaaaaaaaaaaaa"
+ns 1 "aaaaaaaaaaaaaaaaaa"
+ns 2 "aaaaaaaaaaaaaaaaaa"
+ns 3 "aaaaaaaaaaaaaaaaaa"
+ns 4 "aaaaaaaaaaaaaaaaaa"
+ns 5 "aaaaaaaaaaaaaaaaaa"
+ns 6 "aaaaaaaaaaaaaaaaaa"
+ns 7 "aaaaaaaaaaaaaaaaaa"
+ns 8 "aaaaaaaaaaaaaaaaaa"
+ns 9 "aaaaaaaaaaaaaaaaaa"
+ns 10 "aaaaaaaaaaaaaaaaaa"
+ns 11 "aaaaaaaaaaaaaaaaaa"
+ns 12 "aaaaaaaaaaaaaaaaaa"
+ns 13 "aaaaaaaaaaaaaaaaaa"
+ns 14 "aaaaaaaaaaaaaaaaaa"
+ns 15 "aaaaaaaaaaaaaaaaaa"
+ns 16 "aaaaaaaaaaaaaaaaaa"
+ns 17 "aaaaaaaaaaaaaaaaaa"
+ns 18 "aaaaaaaaaaaaaaaaaa"
+m "a\xc3\xa9" 0 1
+g 1 0 1
+g 2 1 3
+n "xa\xc3\xa9"
+n "aa\xc3\xa9"
+
+# pcre2-only
+pattern ([a-z]+)+é$(?=(\n))
+features all
+encoding utf8
+budget steps=10000
+n "aaaaaaaaaaaaaaaaaa"
+ns 1 "aaaaaaaaaaaaaaaaaa"
+ns 2 "aaaaaaaaaaaaaaaaaa"
+ns 3 "aaaaaaaaaaaaaaaaaa"
+ns 4 "aaaaaaaaaaaaaaaaaa"
+ns 5 "aaaaaaaaaaaaaaaaaa"
+ns 6 "aaaaaaaaaaaaaaaaaa"
+ns 7 "aaaaaaaaaaaaaaaaaa"
+ns 8 "aaaaaaaaaaaaaaaaaa"
+ns 9 "aaaaaaaaaaaaaaaaaa"
+ns 10 "aaaaaaaaaaaaaaaaaa"
+ns 11 "aaaaaaaaaaaaaaaaaa"
+ns 12 "aaaaaaaaaaaaaaaaaa"
+ns 13 "aaaaaaaaaaaaaaaaaa"
+ns 14 "aaaaaaaaaaaaaaaaaa"
+ns 15 "aaaaaaaaaaaaaaaaaa"
+ns 16 "aaaaaaaaaaaaaaaaaa"
+ns 17 "aaaaaaaaaaaaaaaaaa"
+ns 18 "aaaaaaaaaaaaaaaaaa"
+n "aaaaaaaaaaaaaaaaaa\xc3\xa9"
+m "aaaaaaaaaaaaaaaaaa\xc3\xa9\x0a" 0 20
+g 1 0 18
+g 2 20 21
+ms 3 "aaaaaaaaaaaaaaaaaa\xc3\xa9\x0a" 3 20
+g 1 3 18
+g 2 20 21
+

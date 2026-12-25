@@ -36,4 +36,7 @@ BLOCKS = [
    '^(?>([a-z]+)+)@', every(A) + ['ab@', A + '@']),
  b('CONTROL: an erased lookahead that says nothing of the needed run.',
    '^(?=([a-z]+)+@)a@', every(A) + ['a@', 'ab@']),
+ dict(b('THE SAME UNDER utf8, the needed run ending in a two-byte character.',
+   '^(?=([a-z]+)+é)a(?=(é))', every(A) + ['aé', 'xaé', 'aaé']), e='utf8'),
+ dict(b('', '([a-z]+)+é$(?=(\\n))', every(A) + [A + 'é', A + 'é\n', (3, A + 'é\n')]), e='utf8'),
 ]
