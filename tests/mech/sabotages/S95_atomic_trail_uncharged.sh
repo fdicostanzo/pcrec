@@ -31,8 +31,8 @@ SAB_COUNT=1
 # function body verbatim (the indentation dropped one level, from inside a
 # switch case to a function's top level); the intent (return the body's
 # Cost without the trailed cut-mark entry) is unchanged.
-SAB_BEFORE='    if (lifts) return c;
-    c.trail += 1;
+SAB_BEFORE='    if (lifts) return;
+    c->trail += 1;
 '
-SAB_AFTER='    if (lifts) return c;   /* SABOTAGE S95: the trailed mark is not charged */
+SAB_AFTER='    if (lifts) return;   /* SABOTAGE S95: the trailed mark is not charged */
 '

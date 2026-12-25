@@ -9,5 +9,5 @@ SAB_DESC="the retry frames of a lookbehind's branches are left out"
 SAB_DOC_FIGURE="PREDICTED: ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    c.hf.empty += 1 + a->u.look.nbranch;'
-SAB_AFTER='    c.hf.empty += 1;   /* SABOTAGE S5406 */'
+SAB_BEFORE='    c->hf.empty += 1 + a->u.look.nbranch;'
+SAB_AFTER='    c->hf.empty += 1;   /* SABOTAGE S5406 */'

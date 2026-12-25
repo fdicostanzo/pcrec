@@ -59,14 +59,11 @@ SAB_COUNT=1
 # function's HEADER (coding_guide.md's [HDR-1]/[HDR-2]) -- re-aimed onto
 # the new function body verbatim; the intent (return the zero Cost instead
 # of charging the trail entry) is unchanged.
-SAB_BEFORE='static Cost vm_cost_kreset(void)
+SAB_BEFORE='static void vm_cost_kreset(Cost *c)
 {
-    Cost c = { 0 };
-    c.trail = c.ht.empty = 1;
-    return c;
+    c->trail = c->ht.empty = 1;
 }'
-SAB_AFTER='static Cost vm_cost_kreset(void)
+SAB_AFTER='static void vm_cost_kreset(Cost *c)
 {
-    Cost c = { 0 };
-    return c;   /* SABOTAGE S87 */
+    (void)c;   /* SABOTAGE S87 */
 }'

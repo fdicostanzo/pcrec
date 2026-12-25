@@ -9,6 +9,6 @@ SAB_DESC="an atomic group's trailed mark is left out of what the trail holds"
 SAB_DOC_FIGURE="PREDICTED: ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    c.ht.empty += 1;
-    hold_cut(&c.hf);'
-SAB_AFTER='    hold_cut(&c.hf);   /* SABOTAGE S5401 */'
+SAB_BEFORE='    c->ht.empty += 1;
+    hold_cut(&c->hf);'
+SAB_AFTER='    hold_cut(&c->hf);   /* SABOTAGE S5401 */'
