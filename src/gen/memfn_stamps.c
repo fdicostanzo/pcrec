@@ -56,11 +56,13 @@ void pcrec_emit_memfn_mark(StrBuf *c)
     pcrec_memfn_simd_witness(c);   /* RQ-3's file-scope block, both engines */
 #endif
     pcrec_sb_puts(c, MEMFN_MARK);
+    pcrec_dec_mark(c->cx, PCREC_DEC_MEMFN);
 }
 
 void pcrec_emit_ks_mark(StrBuf *c, PcrecKsMark m)
 {
     pcrec_sb_puts(c, ks_marks[m]);
+    if (m == PCREC_KS_MARK_DEFINE) pcrec_dec_mark(c->cx, PCREC_DEC_KNOWLEDGE);
 }
 
 /* The C library's functions, by the headers that declare them: C17
@@ -315,6 +317,7 @@ static void ks_stamps_render(Ctx *cx)
     if (!nd) return;
     const char *value = pcrec_find_stamp(cx, ks_consulted(cx));
     const char *meas = meas_stamp(cx);
+    pcrec_dec_at_mark(cx, PCREC_DEC_KNOWLEDGE);
     for (size_t m = 0; m < sizeof ks_marks / sizeof ks_marks[0]; m++) {
         StrBuf line = pcrec_sb_scratch(&cx->arena);
         pcrec_emit_findings_line(cx, &line, (PcrecKsMark)m, value);
@@ -322,6 +325,7 @@ static void ks_stamps_render(Ctx *cx)
         (void)splice_mark(cx, c, ks_marks[m], line.p ? line.p : "");
         pcrec_sb_free(&line);
     }
+    pcrec_dec_at_end(cx);
 }
 
 /* [XARCH-DEV] U3 renders the target headers over their mark in csb
@@ -414,6 +418,7 @@ void pcrec_memfn_stamps_render(Ctx *cx)
     mf_art *art = pcrec_memfn_art(cx);
     target_headers_render(cx);
     StrBuf lines = pcrec_sb_scratch(&cx->arena);
+    pcrec_dec_at_mark(cx, PCREC_DEC_MEMFN);
     StampSink ss = { &lines, pcrec_sb_upper(&cx->arena, cx->opt->prefix) };
     mf_sink sink = { .u = &ss, .stamp = sink_stamp,
                      .stamp_int = sink_stamp_int };
@@ -442,6 +447,7 @@ void pcrec_memfn_stamps_render(Ctx *cx)
         pcrec_sb_stampf(&lines, ss.upper, "SIMD_GUARDED_BYTES", "0x%016llxULL",
                         (unsigned long long)(job->csb.simd_guarded +
                                              job->hsb.simd_guarded - held));
+    pcrec_dec_at_end(cx);
     bool ok = !rc && splice_mark(cx, &job->csb, MEMFN_MARK, lines.p ? lines.p : "");
     pcrec_sb_free(&lines);
     if (rc)

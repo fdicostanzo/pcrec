@@ -2582,6 +2582,32 @@ static const char *part_forms_copy(Ctx *cx, void **hold, const char *s)
     return p;
 }
 
+/* A part's decision rows, copied as one heap block (the rows, then their
+ * strings) under `part_forms_copy`'s ownership rule; marks, which are places
+ * and no stamps, are left behind. */
+static const PcrecDecision *part_decs_copy(Ctx *cx, void **hold)
+{
+    size_t n = 0, bytes = 0;
+    for (const PcrecDecision *d = cx->job->decs; d; d = d->next)
+        if (d->stamp) { n++; bytes += strlen(d->stamp) + strlen(d->value) + 2; }
+    if (!n) return NULL;
+    PcrecDecision *row = malloc(n * sizeof *row + bytes);
+    if (!row) pcrec_ctx_nomem(cx);
+    *hold = row;
+    char *s = (char *)(row + n);
+    size_t k = 0;
+    for (const PcrecDecision *d = cx->job->decs; d; d = d->next) {
+        if (!d->stamp) continue;
+        const size_t a = strlen(d->stamp) + 1, b = strlen(d->value) + 1;
+        memcpy(s, d->stamp, a);
+        memcpy(s + a, d->value, b);
+        row[k] = (PcrecDecision){ s, s + a, k + 1 < n ? &row[k + 1] : NULL };
+        s += a + b;
+        k++;
+    }
+    return row;
+}
+
 /* The site a `decline-product` arrival names: its recorded `decline_kinds[]`
  * row's (`lb`/`cells` for sites A and B), or NULL for an emitted-size
  * arrival, which records no row. Read before `job_cleanup`. */
@@ -4093,31 +4119,14 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * and made the pattern DFA-only, so there is no prefilter
              * customer and the collapse below never fires. */
             const bool island = cx.island_route;
-            /* [CHECKERS] U2 the exact pair's lowering record (checkers.md
-             * §3.1's build-site table): PRODUCT where the DFA is the engine
-             * (the search, and the match-here and retry machines built over
-             * the same NFA), ERASE where the pair is a VM artifact's
-             * prefilter (a superset, today's). The island builds keep
-             * today's lowering: 6.1's island row excludes the product. */
-            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
-                                       ? &pcrec_nfa_lower_product
-                                       : &pcrec_nfa_lower_erase;
-            /* K179 THE EXACT NFA IS THE MACHINE THAT CROSSED THE NFA CAP: on a
-             * [SEL-1] retry whose arrival was that cap (`dfa_overflow_nfa_cap`,
-             * latched from the first overflow) it is not rebuilt first, since
-             * it could only cross again; the collapse below builds the
-             * count-collapsed one directly, and `prefilter_nfa_states` then
-             * reads the cap, a lower bound (`prefilter_nfa_over`). A retry
-             * whose collapse gate declines still builds the exact NFA. */
-            const bool exact_unbuilt = cx.dfa_overflow_nfa_cap != 0 &&
-                                       cx.collapse_reason == CR_SEL1;
-            if (!exact_unbuilt)
-                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
-                                island ? &pcrec_nfa_lower_island : exact_lo, false);
             /* [OPT-4] THE PREFILTER'S LANGUAGE (K39; docs/design/
              * prefilter_count_independence.md §4, as re-ruled). The decision
-             * sits HERE, between the exact build and everything downstream,
-             * because nothing after this point may see two machines.
+             * sits HERE, above the choice of the exact NFA's lowering and its
+             * build ([ENG-TDFA] U4d-ii, fixcap_design.md §4.2): every input
+             * exists before any machine does, and whether the prefilter's
+             * language is exact is itself an input of which engine may finish
+             * the search. The machines it asks for are built below, and
+             * nothing after that build may see two.
              *
              * FRANK'S RULING B (2026-08-29): THE DEFAULT IS THE EXACT
              * LANGUAGE. There is no state-count knee any more — the collapsed
@@ -4199,7 +4208,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * "decision and reason together" as a table): the row that
              * applies gives both the collapse and `VM_PREFILTER_LANG_WHY`,
              * which is what makes `prefilter_lang_why >= PFLW_FORCED` iff
-             * `prefilter_collapsed` a structural fact. It covers the
+             * `prefilter_collapsed` a structural fact on an attempt whose
+             * machines were built. It covers the
              * `chosen != ENGM_DFA` conjunct for free: a DFA artifact takes no
              * VM prefilter decision, emits no stamp, and lands in the
              * non-collapsing rows.
@@ -4207,22 +4217,45 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * A RUNG BEATS THE FLAG when both apply (T3's row 1 before row 2),
              * because the rung is the more specific fact: a caller who passed
              * `-fprefilter-collapse` AND hit the size cap is better served by
-             * "the cap refused the exact artifact" than by "you asked for it".
-             *
-             * The exact NFA size is recorded on every path, including the ones
-             * that never consult it, because a stamp that omits the number
-             * where it did not fire cannot be told from one where the
-             * measurement never happened. */
+             * "the cap refused the exact artifact" than by "you asked for it". */
             const PflwSel pfls = { &cx, pfc_wanted, pfc_prefilter_forced, pfc_rep,
                                    cx.collapse_reason };
             const PflwRow *pflw = pflw_walk(&pfls);
             const bool collapse = pflw->collapse;
+            cx.job->fit.prefilter_lang_why = pflw_value(pflw, cx.collapse_reason);
+            /* [CHECKERS] U2 the exact pair's lowering record (checkers.md
+             * §3.1's build-site table): PRODUCT where the DFA is the engine
+             * (the search, and the match-here and retry machines built over
+             * the same NFA), ERASE where the pair is a VM artifact's
+             * prefilter (a superset, today's). The island builds keep
+             * today's lowering: 6.1's island row excludes the product. */
+            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
+                                       ? &pcrec_nfa_lower_product
+                                       : &pcrec_nfa_lower_erase;
+            /* K179 THE EXACT NFA IS THE MACHINE THAT CROSSED THE NFA CAP: on a
+             * [SEL-1] retry whose arrival was that cap (`dfa_overflow_nfa_cap`,
+             * latched from the first overflow) it is not rebuilt first, since
+             * it could only cross again; the collapse below builds the
+             * count-collapsed one directly, and `prefilter_nfa_states` then
+             * reads the cap, a lower bound (`prefilter_nfa_over`). A retry
+             * whose collapse gate declines still builds the exact NFA. */
+            const bool exact_unbuilt = cx.dfa_overflow_nfa_cap != 0 &&
+                                       cx.collapse_reason == CR_SEL1;
+            if (!exact_unbuilt)
+                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
+                                island ? &pcrec_nfa_lower_island : exact_lo, false);
+            /* The exact NFA size is recorded on every path, including the ones
+             * that never consult it, because a stamp that omits the number
+             * where it did not fire cannot be told from one where the
+             * measurement never happened. `prefilter_collapsed` below is a
+             * fact about the machines BUILT, so it is written with them: an
+             * attempt whose exact build refuses was never collapsed, which
+             * the ladder's collapse rung reads (`fit_collapse_applies`). */
             cx.job->fit.prefilter_nfa_over = exact_unbuilt;
             cx.job->fit.prefilter_nfa_states = exact_unbuilt
                 ? (unsigned)cx.dfa_overflow_nfa_cap : (unsigned)cx.job->nfa.n;
             cx.job->fit.prefilter_sizecap_bytes = cx.size_cap_bytes;
             cx.job->fit.prefilter_sizecap_limit = cx.size_cap_limit;
-            cx.job->fit.prefilter_lang_why = pflw_value(pflw, cx.collapse_reason);
             /* [DEC-FALLBACK] B1: the `gate` record, T3's row (§1.5) and the
              * PFLW it wrote; route = the collapse reason. Until B5 the row
              * was read off the PFLW, so the trace compare against a pre-B5
@@ -4670,7 +4703,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         /* [PATFACTS] `--emit-facts` (design §11): the facts no pass asked
          * are forced HERE, after the artifact and every stamp exist, so the
          * extra asks cannot move a byte of it; then the listing's hook reads
-         * the record and the finished artifact. Only this, the FINAL
+         * the attempt's records. Only this, the FINAL
          * attempt's record, is ever listed. Each forced ask runs in its own
          * FAIL frame (src/facts/facts.c), so a failing one becomes that
          * fact's `decline:force-failed` row and the loop goes on. */
@@ -4699,8 +4732,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             hopt = defo;
             hopt.prefix = user_prefix;
             cx.opt = &hopt;
-            facts_hook(&cx, cx.job->csb.p ? cx.job->csb.p : "",
-                       cx.job->csb.len, facts_ud);
+            facts_hook(&cx, facts_ud);
         }
         /* [COMPOUND] A PART's FACTS (compound.md §B.4's A4/A5, the
          * controller's call-site rows and pad): a declared projection of this
@@ -4723,7 +4755,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pf->scaf_size = cx.job->csb.scaf_size;
             pf->copyable = !cx.job->pl.uncopyable;
             pf->layout_bytes = cx.job->csb.layout_bytes;
-            if (!pf->hold || !cx.job->memfn_forms)
+            if (!pf->hold || !pf->dec_hold || !cx.job->memfn_forms)
                 pcrec_ctx_fail(&cx, 0, "internal error: a part's facts have no "
                                "hold or its forms were never stamped");
             /* [K163] the copy leaves this compile's arena on THIS compile's
@@ -4731,6 +4763,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * teardown runs), and is owned by the walk's hold from the store
              * on (a later refusal here strands nothing) */
             pf->memfn_forms = part_forms_copy(&cx, pf->hold, cx.job->memfn_forms);
+            pf->decs = part_decs_copy(&cx, pf->dec_hold);
             pf->find_consulted = find_union | pcrec_find_asked(&cx);
             pf->meas_consulted = meas_union || cx.job->meas_consulted;
         }

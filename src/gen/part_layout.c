@@ -516,6 +516,7 @@ void pcrec_part_stamp_mark(Ctx *cx, StrBuf *c)
     art_walk(cx);
     if (!cx->job->pl.t3 && cx->job->pl.why < 0) return;
     pcrec_sb_layout_mark(c, PCREC_ENTRY_N, true);
+    pcrec_dec_mark(cx, PCREC_DEC_LAYOUT);
     cx->job->pl.stamp_marked = true;
 }
 
@@ -622,7 +623,9 @@ static void render_buf(Ctx *cx, StrBuf *sb, unsigned char seen[PCREC_ENTRY_N + 1
         if (id == PCREC_ENTRY_N) {
             if (!pl->stamp_marked)
                 pcrec_ctx_fail(cx, 0, "internal error: part layout: a stamp mark nobody wrote");
+            pcrec_dec_at_mark(cx, PCREC_DEC_LAYOUT);
             stamp_lines(cx, o);
+            pcrec_dec_at_end(cx);
             seen[PCREC_ENTRY_N]++;
             if (at + 4 < sb->len && sb->p[at + 4] == '\n') i = at + 5;   /* the mark's line */
             else pcrec_ctx_fail(cx, 0, "internal error: part layout: a stamp mark not on a line of its own");

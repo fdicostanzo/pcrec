@@ -125,10 +125,14 @@ static void emit_feature_comment(Ctx *cx, StrBuf *sb)
  * .h never sees the pair twice. */
 static void emit_feature_macros(Ctx *cx, StrBuf *sb)
 {
-    pcrec_sb_printf(sb, "#define PCREC_FEATURE_SET \"%s\"\n",
-              cx->enabled_label);
-    pcrec_sb_printf(sb, "#define PCREC_FEATURE_MODULES \"%s\"\n",
-              cx->enabled_modules);
+    /* in halves: the names carry no artifact prefix, so the compound's stamp
+     * filter has no row for them and must not be asked */
+    size_t at = pcrec_sb_stamp_open(sb, "PCREC", "FEATURE_SET", 0);
+    pcrec_sb_printf(sb, "\"%s\"", cx->enabled_label);
+    pcrec_sb_stamp_close(sb, "PCREC", "FEATURE_SET", at);
+    at = pcrec_sb_stamp_open(sb, "PCREC", "FEATURE_MODULES", 0);
+    pcrec_sb_printf(sb, "\"%s\"", cx->enabled_modules);
+    pcrec_sb_stamp_close(sb, "PCREC", "FEATURE_MODULES", at);
 }
 
 /* [DD-13] (D46, and the D76 abi-4 event) THE ENGINE STAMP, EMITTED FROM ONE
@@ -5705,15 +5709,18 @@ static unsigned dfa_walk_bit(const Job *job, const Dfa *d)
 /* Is role `bit` in the artifact's walked set (declared at the top, with its
  * readers)? The path's members for the forward, reverse and anchored
  * machines, the `_match` VERIFY body for the anchored, the iterator's retry
- * need for the notempty machine. */
+ * need for the notempty machine. The anchored machine is a member wherever a
+ * VERIFY `_match` walks it: the match-here root selects `verify-at`, whose
+ * need on the DFA route is that machine. The `_match` form is not asked here,
+ * since the VM's `_match` is finished by a FINISH row of the same name and
+ * runs its program (review r373 F3). */
 static bool dfa_walks(Ctx *cx, unsigned bit)
 {
     switch (bit) {
     case DFA_WALK_FWD:  return (cand_path_members(cx) & (CAND_MF | CAND_MATT)) != 0;
     case DFA_WALK_REV:  return (cand_path_members(cx) & CAND_MR) != 0;
     case DFA_WALK_ANCH:
-        return (cand_path_members(cx) & CAND_MA) != 0 ||
-               (dfa_match_entries_emitted(cx) && dfa_match_form(cx) == PCREC_FIN_VERIFY);
+        return (cand_path_members(cx) & CAND_MA) != 0;
     case DFA_WALK_RETRY:
         return pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
                (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0;
@@ -12179,10 +12186,14 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent);
  * pre-check and its handoff. */
 #define CAND_FRONT_DFA (CN(CAND_SLOT_WINDOW) | CN(CAND_SLOT_WIDTH) |              \
                         CN(CAND_SLOT_PRESENCE) | CN(CAND_SLOT_FIRST))
-/* The cells the VM search entry asks (`search-from`'s VM hat): its front
- * (the code at the VM entry's head), its seek (NEXT on the VM route, the
- * start-set hat where no prefilter exists) and BOUND. Where a prefilter
- * exists its RETRY re-enters the inlined body too (`cand_path_of`). */
+/* The cells the VM's SEARCH entry asks: its front (the code at the VM
+ * entry's head), its seek (NEXT on the VM route, the start-set hat where no
+ * prefilter exists) and BOUND. Where a prefilter exists its RETRY re-enters
+ * the inlined body too. [ENG-TDFA] U4d-ii they belong to the search, not to
+ * a FINISH row: the VM's match-here takes the same `verify-at` row and runs
+ * none of them, so the path adds them where the VM finishes the search
+ * (`cand_path_of`, the one reader) and a FINISH row's VM need is the program
+ * alone. */
 #define CAND_VM_ENTRY_CELLS (CN(CAND_SLOT_WINDOW) | CN(CAND_SLOT_PRESENCE) |  \
                              CN(CAND_SLOT_WIDTH) | CN(CAND_SLOT_FIRST) |      \
                              CN(CAND_SLOT_NEXT) | CN(CAND_SLOT_BOUND))
@@ -12743,7 +12754,7 @@ static const CandRow cand_rows[] = {
       .list = { [CAND_ROUTE_DFA] = { "match", 1, "unwrapped", .fact_xdeny = PCREC_XKEY(ANCHORED_DFA) } },
       .desc = "the artifact's own ENG_UNANCH _match, and its anchored machine built inside the DFA caps ([ENG-ABS])",
       .needs = { [CAND_ROUTE_DFA] = { CAND_MA },
-                 [CAND_ROUTE_VM]  = { CAND_MVM, CAND_VM_ENTRY_CELLS } },
+                 [CAND_ROUTE_VM]  = { CAND_MVM } },
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_AT, CAND_HAND_ENDSET },
                 [CAND_ROUTE_VM]  = { CAND_HAND_SPAN, CAND_HAND_AT } },
       .u.finish = { CAND_FIN_VERIFY, CAND_ASKER(CAND_ASK_CALLER) | CAND_ASKER(CAND_ASK_SEED) } },
@@ -12754,7 +12765,7 @@ static const CandRow cand_rows[] = {
       .desc = "always (fallback) -- ENG_ATTEMPT, an anchored machine over a cap, or the deny flag",
       .needs = { [CAND_ROUTE_DFA]     = { 0, CN(CAND_SLOT_LOCATE) },
                  [CAND_ROUTE_ATTEMPT] = { 0, CN(CAND_SLOT_LOCATE) },
-                 [CAND_ROUTE_VM]      = { CAND_MVM, CAND_VM_ENTRY_CELLS } },
+                 [CAND_ROUTE_VM]      = { CAND_MVM } },
       /* [LANDWALK] the DFA LOWER cell: the landmark walk's reach guard
        * hands the bound below which no match starts, and the relocate to
        * the composite from it is E-FL for LOWER (the VM cell's meaning) */
@@ -14388,9 +14399,12 @@ static CandPath cand_path_of(Ctx *cx)
 
     cand_path_visit(cx, &p, CAND_SLOT_LOCATE, p.locate);
     if (p.finish == CAND_ROUTE_VM) {
-        /* The VM entry's FINISH asks (`pcrec_cand_finish_vm`): its search
-         * entry's projected hand and NOMATCH (its `_match`'s `AT` is below);
-         * and an inlined walk's tie, whose relocate runs on the BODY's route. */
+        /* The VM's search: the cells its entry asks; its FINISH asks
+         * (`pcrec_cand_finish_vm`), the entry's projected hand and NOMATCH
+         * (its `_match`'s `AT` is below); and an inlined walk's tie, whose
+         * relocate runs on the BODY's route. */
+        for (int sl = 0; sl < CAND_NSLOTS; sl++)
+            if (CAND_VM_ENTRY_CELLS & CN(sl)) cand_path_visit(cx, &p, (CandSlot)sl, CAND_ROUTE_VM);
         cand_path_finish(cx, &p, CAND_ROUTE_VM, cand_vm_search_hand(cx), CAND_ASK_BODY, -1);
         cand_path_finish(cx, &p, CAND_ROUTE_VM, CAND_HAND_NOMATCH, CAND_ASK_BODY, -1);
         if (p.body && revend_tie_asked(cx))
@@ -19365,20 +19379,17 @@ void pcrec_emit_dfa_scan_stamps(Ctx *cx, StrBuf *c, const char *upper)
 {
     pcrec_sb_stamp_str(c, upper, "DFA_SCAN",      dfa_scan_name(cx));
     pcrec_sb_stamp_str(c, upper, "DFA_PREFILTER", dfa_prefilter_name(cx));
-    /* THE ONE STAMP IN EITHER EMITTER THAT STAYS HAND-WRITTEN, and the
-     * reason is structural rather than a preference: its VALUE IS STREAMED.
-     * `dfa_prefilter_offsets` writes the offset list straight into `c`
-     * between the opening and closing quote, so there is no value for a
-     * caller to hand to `pcrec_sb_stamp_str` — routing it through the primitive
-     * would mean building the list into a scratch `StrBuf` first, which is
-     * more machinery than the line it replaces. Recorded here so a later
-     * pass does not read it as a site somebody missed. */
-    pcrec_sb_printf(c, "#define %s_DFA_PREFILTER_OFFSETS \"", upper);
+    /* In halves: the VALUE IS STREAMED. `dfa_prefilter_offsets` writes the
+     * offset list straight into `c` between the opening and closing quote, so
+     * there is no value to hand to `pcrec_sb_stamp_str`. */
+    const size_t at = pcrec_sb_stamp_open(c, upper, "DFA_PREFILTER_OFFSETS", 0);
+    pcrec_sb_putc(c, '"');
     /* [COMPOUND] machine-level (src/gen/stamp_kinds.c): the shell names no
      * machine's offsets, and this one stamp bypasses the filter. */
     if (cx->job->comp_shell) pcrec_sb_puts(c, "compound");
     else                     dfa_prefilter_offsets(cx, c);
-    pcrec_sb_puts(c, "\"\n");
+    pcrec_sb_putc(c, '"');
+    pcrec_sb_stamp_close(c, upper, "DFA_PREFILTER_OFFSETS", at);
     cx->job->dfa_table_said = dfa_table_name(cx);
     pcrec_sb_stamp_str(c, upper, "DFA_TABLE", cx->job->dfa_table_said);
     /* [CC-DIFF] Beside `_DFA_TABLE` because it is about the same tables:

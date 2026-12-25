@@ -24,6 +24,7 @@ S3675	2	95.9	ESTIMATE mean measured row 95.8685s
 S3854	2	95.9	ESTIMATE mean measured row 95.8685s
 S4063	2	95.9	ESTIMATE mean measured row 95.8685s
 S4502	2	95.9	ESTIMATE mean measured row 95.8685s
+S453	2	53.5	runner measured
 S4704	2	95.9	ESTIMATE mean measured row 95.8685s
 S482	2	30	runner measured
 S4892	2	95.9	ESTIMATE mean measured row 95.8685s
@@ -31,6 +32,7 @@ S5002	2	95.9	ESTIMATE mean measured row 95.8685s
 S504	2	49.8	runner measured
 S5100	2	95.9	ESTIMATE mean measured row 95.8685s
 S5237	2	95.9	ESTIMATE mean measured row 95.8685s
+S527	2	11.5	runner measured
 S5345	2	95.9	ESTIMATE mean measured row 95.8685s
 S5438	2	95.9	ESTIMATE mean measured row 95.8685s
 S628	2	52.5	runner measured
@@ -54,6 +56,7 @@ S4688	3	95.9	ESTIMATE mean measured row 95.8685s
 S4859	3	95.9	ESTIMATE mean measured row 95.8685s
 S4987	3	95.9	ESTIMATE mean measured row 95.8685s
 S5085	3	95.9	ESTIMATE mean measured row 95.8685s
+S516	3	32	runner measured
 S5217	3	95.9	ESTIMATE mean measured row 95.8685s
 S5330	3	95.9	ESTIMATE mean measured row 95.8685s
 S5421	3	95.9	ESTIMATE mean measured row 95.8685s
@@ -78,6 +81,7 @@ S46	4	74.5	runner measured
 S4697	4	95.9	ESTIMATE mean measured row 95.8685s
 S4884	4	95.9	ESTIMATE mean measured row 95.8685s
 S4996	4	95.9	ESTIMATE mean measured row 95.8685s
+S504	4	49.8	runner measured
 S5094	4	95.9	ESTIMATE mean measured row 95.8685s
 S520	4	31	runner measured
 S5226	4	95.9	ESTIMATE mean measured row 95.8685s
@@ -142,6 +146,7 @@ S5206	6	95.9	ESTIMATE mean measured row 95.8685s
 S528	6	14	runner measured
 S5321	6	95.9	ESTIMATE mean measured row 95.8685s
 S5413	6	95.9	ESTIMATE mean measured row 95.8685s
+S630	6	44	runner measured
 S71	6	767.5	runner measured
 S770	6	78	runner measured
 S1192	7	125	runner measured
@@ -159,6 +164,7 @@ S3264	7	95.9	ESTIMATE mean measured row 95.8685s
 S3578	7	95.9	ESTIMATE mean measured row 95.8685s
 S3789	7	95.9	ESTIMATE mean measured row 95.8685s
 S3964	7	95.9	ESTIMATE mean measured row 95.8685s
+S438	7	47.5	runner measured
 S4425	7	95.9	ESTIMATE mean measured row 95.8685s
 S4662	7	95.9	ESTIMATE mean measured row 95.8685s
 S4823	7	95.9	ESTIMATE mean measured row 95.8685s
@@ -167,6 +173,7 @@ S500	7	14	runner measured
 S5063	7	95.9	ESTIMATE mean measured row 95.8685s
 S510	7	15.5	runner measured
 S5178	7	95.9	ESTIMATE mean measured row 95.8685s
+S524	7	10.2	runner measured
 S5302	7	95.9	ESTIMATE mean measured row 95.8685s
 S5400	7	95.9	ESTIMATE mean measured row 95.8685s
 S669	7	80.5	runner measured
@@ -210,6 +217,7 @@ S1870	9	20.5	runner measured
 S1905	9	27	runner measured
 S298	9	14	runner measured
 S3222	9	95.9	ESTIMATE mean measured row 95.8685s
+S342	9	25	runner measured
 S3525	9	95.9	ESTIMATE mean measured row 95.8685s
 S3718	9	95.9	ESTIMATE mean measured row 95.8685s
 S3908	9	95.9	ESTIMATE mean measured row 95.8685s
@@ -217,12 +225,14 @@ S4259	9	95.9	ESTIMATE mean measured row 95.8685s
 S439	9	40.5	runner measured
 S4586	9	95.9	ESTIMATE mean measured row 95.8685s
 S4792	9	95.9	ESTIMATE mean measured row 95.8685s
+S483	9	42	runner measured
 S4945	9	95.9	ESTIMATE mean measured row 95.8685s
 S5044	9	95.9	ESTIMATE mean measured row 95.8685s
 S5152	9	95.9	ESTIMATE mean measured row 95.8685s
 S5285	9	95.9	ESTIMATE mean measured row 95.8685s
 S5382	9	95.9	ESTIMATE mean measured row 95.8685s
 S817	9	128	runner measured
+S-U6	10	93.5	runner measured
 S1083	10	102.2	runner measured
 S1139	10	12	runner measured
 S1176	10	713	runner measured
@@ -234,6 +244,7 @@ S318	10	14	runner measured
 S3410	10	95.9	ESTIMATE mean measured row 95.8685s
 S3698	10	95.9	ESTIMATE mean measured row 95.8685s
 S3872	10	95.9	ESTIMATE mean measured row 95.8685s
+S39	10	29	runner measured
 S4131	10	95.9	ESTIMATE mean measured row 95.8685s
 S4566	10	95.9	ESTIMATE mean measured row 95.8685s
 S473	10	19.5	runner measured
@@ -268,6 +279,7 @@ S390	11	16	runner measured
 S3950	11	95.9	ESTIMATE mean measured row 95.8685s
 S4414	11	95.9	ESTIMATE mean measured row 95.8685s
 S4651	11	95.9	ESTIMATE mean measured row 95.8685s
+S466	11	47.5	runner measured
 S4817	11	95.9	ESTIMATE mean measured row 95.8685s
 S4959	11	95.9	ESTIMATE mean measured row 95.8685s
 S5060	11	95.9	ESTIMATE mean measured row 95.8685s
@@ -288,11 +300,14 @@ S3031	12	29.5	runner measured
 S3224	12	95.9	ESTIMATE mean measured row 95.8685s
 S327	12	71	runner measured
 S3530	12	95.9	ESTIMATE mean measured row 95.8685s
+S365	12	11	runner measured
 S3728	12	95.9	ESTIMATE mean measured row 95.8685s
 S3910	12	95.9	ESTIMATE mean measured row 95.8685s
 S404	12	14	runner measured
 S4301	12	95.9	ESTIMATE mean measured row 95.8685s
 S4588	12	95.9	ESTIMATE mean measured row 95.8685s
+S468	12	55	runner measured
+S472	12	26.5	runner measured
 S4794	12	95.9	ESTIMATE mean measured row 95.8685s
 S4947	12	95.9	ESTIMATE mean measured row 95.8685s
 S5046	12	95.9	ESTIMATE mean measured row 95.8685s
@@ -323,6 +338,7 @@ S400	13	14.8	runner measured
 S4090	13	95.9	ESTIMATE mean measured row 95.8685s
 S451	13	14.5	runner measured
 S4549	13	95.9	ESTIMATE mean measured row 95.8685s
+S471	13	25	runner measured
 S4714	13	95.9	ESTIMATE mean measured row 95.8685s
 S4908	13	95.9	ESTIMATE mean measured row 95.8685s
 S5012	13	95.9	ESTIMATE mean measured row 95.8685s
@@ -383,6 +399,7 @@ S4957	15	95.9	ESTIMATE mean measured row 95.8685s
 S5058	15	95.9	ESTIMATE mean measured row 95.8685s
 S5173	15	95.9	ESTIMATE mean measured row 95.8685s
 S52	15	153.8	runner measured
+S522	15	35.5	runner measured
 S5296	15	95.9	ESTIMATE mean measured row 95.8685s
 S5395	15	95.9	ESTIMATE mean measured row 95.8685s
 S595	15	15.5	runner measured
@@ -408,6 +425,7 @@ S4703	16	95.9	ESTIMATE mean measured row 95.8685s
 S4891	16	95.9	ESTIMATE mean measured row 95.8685s
 S5001	16	95.9	ESTIMATE mean measured row 95.8685s
 S5099	16	95.9	ESTIMATE mean measured row 95.8685s
+S517	16	26.8	runner measured
 S5236	16	95.9	ESTIMATE mean measured row 95.8685s
 S5344	16	95.9	ESTIMATE mean measured row 95.8685s
 S5437	16	95.9	ESTIMATE mean measured row 95.8685s
@@ -439,6 +457,7 @@ S5230	17	95.9	ESTIMATE mean measured row 95.8685s
 S5343	17	95.9	ESTIMATE mean measured row 95.8685s
 S5436	17	95.9	ESTIMATE mean measured row 95.8685s
 S552	17	664.5	runner measured
+S590	17	73.5	runner measured
 S601	17	112.5	runner measured
 S614	17	13.2	runner measured
 S775	17	18.5	runner measured
@@ -455,6 +474,8 @@ S3368	18	95.9	ESTIMATE mean measured row 95.8685s
 S3665	18	95.9	ESTIMATE mean measured row 95.8685s
 S3842	18	95.9	ESTIMATE mean measured row 95.8685s
 S4030	18	95.9	ESTIMATE mean measured row 95.8685s
+S433	18	14.5	runner measured
+S44	18	42.2	runner measured
 S4489	18	95.9	ESTIMATE mean measured row 95.8685s
 S4701	18	95.9	ESTIMATE mean measured row 95.8685s
 S4889	18	95.9	ESTIMATE mean measured row 95.8685s
@@ -512,6 +533,7 @@ S4885	20	95.9	ESTIMATE mean measured row 95.8685s
 S4997	20	95.9	ESTIMATE mean measured row 95.8685s
 S5095	20	95.9	ESTIMATE mean measured row 95.8685s
 S5227	20	95.9	ESTIMATE mean measured row 95.8685s
+S53	20	58	runner measured
 S5340	20	95.9	ESTIMATE mean measured row 95.8685s
 S5431	20	95.9	ESTIMATE mean measured row 95.8685s
 S624	20	50	runner measured
@@ -559,6 +581,7 @@ S258	22	23.5	runner measured
 S2967	22	74.5	runner measured
 S3034	22	13	runner measured
 S3081	22	95.9	ESTIMATE mean measured row 95.8685s
+S32	22	13	runner measured
 S3356	22	95.9	ESTIMATE mean measured row 95.8685s
 S3648	22	95.9	ESTIMATE mean measured row 95.8685s
 S3837	22	95.9	ESTIMATE mean measured row 95.8685s
@@ -589,11 +612,13 @@ S37	23	31.5	runner measured
 S3835	23	95.9	ESTIMATE mean measured row 95.8685s
 S4003	23	95.9	ESTIMATE mean measured row 95.8685s
 S4481	23	95.9	ESTIMATE mean measured row 95.8685s
+S46	23	74.5	runner measured
 S4693	23	95.9	ESTIMATE mean measured row 95.8685s
 S4864	23	95.9	ESTIMATE mean measured row 95.8685s
 S4992	23	95.9	ESTIMATE mean measured row 95.8685s
 S5090	23	95.9	ESTIMATE mean measured row 95.8685s
 S5222	23	95.9	ESTIMATE mean measured row 95.8685s
+S526	23	10.8	runner measured
 S5335	23	95.9	ESTIMATE mean measured row 95.8685s
 S5426	23	95.9	ESTIMATE mean measured row 95.8685s
 S649	23	43.2	runner measured
@@ -735,6 +760,7 @@ S5424	28	95.9	ESTIMATE mean measured row 95.8685s
 S618	28	11	runner measured
 S636	28	43.5	runner measured
 S99	28	116	runner measured
+S1136	29	18.5	runner measured
 S1156	29	605	runner measured
 S12	29	32.5	runner measured
 S1417	29	15.5	runner measured
@@ -753,7 +779,10 @@ S392	29	10	runner measured
 S3997	29	95.9	ESTIMATE mean measured row 95.8685s
 S405	29	19	runner measured
 S4453	29	95.9	ESTIMATE mean measured row 95.8685s
+S451	29	14.5	runner measured
+S460	29	32.5	runner measured
 S4687	29	95.9	ESTIMATE mean measured row 95.8685s
+S469	29	43.5	runner measured
 S4858	29	95.9	ESTIMATE mean measured row 95.8685s
 S4986	29	95.9	ESTIMATE mean measured row 95.8685s
 S5084	29	95.9	ESTIMATE mean measured row 95.8685s
@@ -828,6 +857,7 @@ S3071	32	95.9	ESTIMATE mean measured row 95.8685s
 S310	32	173.5	runner measured
 S329	32	597	runner measured
 S3301	32	95.9	ESTIMATE mean measured row 95.8685s
+S337	32	32.5	runner measured
 S3599	32	95.9	ESTIMATE mean measured row 95.8685s
 S371	32	51	runner measured
 S3819	32	95.9	ESTIMATE mean measured row 95.8685s
@@ -860,6 +890,7 @@ S3032	33	24.2	runner measured
 S3287	33	95.9	ESTIMATE mean measured row 95.8685s
 S3594	33	95.9	ESTIMATE mean measured row 95.8685s
 S3815	33	95.9	ESTIMATE mean measured row 95.8685s
+S395	33	10.5	runner measured
 S3991	33	95.9	ESTIMATE mean measured row 95.8685s
 S412	33	44	runner measured
 S4439	33	95.9	ESTIMATE mean measured row 95.8685s
@@ -887,6 +918,7 @@ S3015	34	95.9	ESTIMATE mean measured row 95.8685s
 S3032	34	24.2	runner measured
 S3288	34	95.9	ESTIMATE mean measured row 95.8685s
 S3595	34	95.9	ESTIMATE mean measured row 95.8685s
+S371	34	51	runner measured
 S3816	34	95.9	ESTIMATE mean measured row 95.8685s
 S3992	34	95.9	ESTIMATE mean measured row 95.8685s
 S4440	34	95.9	ESTIMATE mean measured row 95.8685s
@@ -914,6 +946,7 @@ S3007	35	95.9	ESTIMATE mean measured row 95.8685s
 S3285	35	95.9	ESTIMATE mean measured row 95.8685s
 S3592	35	95.9	ESTIMATE mean measured row 95.8685s
 S3801	35	95.9	ESTIMATE mean measured row 95.8685s
+S391	35	21	runner measured
 S3988	35	95.9	ESTIMATE mean measured row 95.8685s
 S4437	35	95.9	ESTIMATE mean measured row 95.8685s
 S4678	35	95.9	ESTIMATE mean measured row 95.8685s
@@ -944,6 +977,7 @@ S3800	36	95.9	ESTIMATE mean measured row 95.8685s
 S3987	36	95.9	ESTIMATE mean measured row 95.8685s
 S401	36	12.5	runner measured
 S4436	36	95.9	ESTIMATE mean measured row 95.8685s
+S467	36	24.5	runner measured
 S4677	36	95.9	ESTIMATE mean measured row 95.8685s
 S474	36	25	runner measured
 S4849	36	95.9	ESTIMATE mean measured row 95.8685s
@@ -1000,9 +1034,11 @@ S444	38	78.5	runner measured
 S4675	38	95.9	ESTIMATE mean measured row 95.8685s
 S474	38	25	runner measured
 S4833	38	95.9	ESTIMATE mean measured row 95.8685s
+S485	38	78	runner measured
 S4975	38	95.9	ESTIMATE mean measured row 95.8685s
 S5072	38	95.9	ESTIMATE mean measured row 95.8685s
 S5202	38	95.9	ESTIMATE mean measured row 95.8685s
+S523	38	34	runner measured
 S5313	38	95.9	ESTIMATE mean measured row 95.8685s
 S54	38	51.8	runner measured
 S5409	38	95.9	ESTIMATE mean measured row 95.8685s
@@ -1082,7 +1118,9 @@ S3975	41	95.9	ESTIMATE mean measured row 95.8685s
 S400	41	14.8	runner measured
 S423	41	180.8	runner measured
 S4431	41	95.9	ESTIMATE mean measured row 95.8685s
+S444	41	78.5	runner measured
 S4672	41	95.9	ESTIMATE mean measured row 95.8685s
+S48	41	51.5	runner measured
 S4830	41	95.9	ESTIMATE mean measured row 95.8685s
 S4972	41	95.9	ESTIMATE mean measured row 95.8685s
 S5069	41	95.9	ESTIMATE mean measured row 95.8685s
@@ -1113,7 +1151,9 @@ S4828	42	95.9	ESTIMATE mean measured row 95.8685s
 S4971	42	95.9	ESTIMATE mean measured row 95.8685s
 S5068	42	95.9	ESTIMATE mean measured row 95.8685s
 S5192	42	95.9	ESTIMATE mean measured row 95.8685s
+S521	42	30	runner measured
 S5309	42	95.9	ESTIMATE mean measured row 95.8685s
+S54	42	51.8	runner measured
 S5405	42	95.9	ESTIMATE mean measured row 95.8685s
 S61	42	123.8	runner measured
 S635	42	52	runner measured
@@ -1140,6 +1180,7 @@ S455	43	57.5	runner measured
 S4670	43	95.9	ESTIMATE mean measured row 95.8685s
 S472	43	26.5	runner measured
 S4827	43	95.9	ESTIMATE mean measured row 95.8685s
+S489	43	44.5	runner measured
 S4966	43	95.9	ESTIMATE mean measured row 95.8685s
 S5067	43	95.9	ESTIMATE mean measured row 95.8685s
 S511	43	14	runner measured
@@ -1189,6 +1230,7 @@ S2930	45	98.2	runner measured
 S301	45	125	runner measured
 S319	45	11.5	runner measured
 S3266	45	95.9	ESTIMATE mean measured row 95.8685s
+S338	45	29.5	runner measured
 S3580	45	95.9	ESTIMATE mean measured row 95.8685s
 S3791	45	95.9	ESTIMATE mean measured row 95.8685s
 S3966	45	95.9	ESTIMATE mean measured row 95.8685s
@@ -1278,6 +1320,7 @@ S393	48	11.5	runner measured
 S4192	48	95.9	ESTIMATE mean measured row 95.8685s
 S447	48	69.2	runner measured
 S4572	48	95.9	ESTIMATE mean measured row 95.8685s
+S464	48	29.5	runner measured
 S4777	48	95.9	ESTIMATE mean measured row 95.8685s
 S4929	48	95.9	ESTIMATE mean measured row 95.8685s
 S500	48	14	runner measured
@@ -1321,6 +1364,7 @@ S790	49	83	runner measured
 S886	49	45	runner measured
 S961	49	14	runner measured
 S1027	50	187.5	runner measured
+S1097	50	21.2	runner measured
 S1117	50	126.5	runner measured
 S1622	50	53.5	runner measured
 S1641	50	85	runner measured
@@ -1357,6 +1401,7 @@ S1675	51	49.5	runner measured
 S1761	51	30	runner measured
 S1848	51	12	runner measured
 S227	51	126.5	runner measured
+S254	51	12.5	runner measured
 S267	51	528	runner measured
 S306	51	14.5	runner measured
 S3124	51	95.9	ESTIMATE mean measured row 95.8685s
@@ -1379,6 +1424,7 @@ S5369	51	95.9	ESTIMATE mean measured row 95.8685s
 S56	51	69	runner measured
 S1103	52	93	runner measured
 S1125	52	103.5	runner measured
+S114	52	15	runner measured
 S1161	52	525	runner measured
 S126	52	188.5	runner measured
 S1338	52	16	runner measured
@@ -1409,6 +1455,7 @@ S1842	53	46.2	runner measured
 S1961	53	20	runner measured
 S262	53	521	runner measured
 S3125	53	95.9	ESTIMATE mean measured row 95.8685s
+S320	53	66.5	runner measured
 S325	53	130.5	runner measured
 S3481	53	95.9	ESTIMATE mean measured row 95.8685s
 S366	53	11	runner measured
@@ -1420,6 +1467,7 @@ S4194	53	95.9	ESTIMATE mean measured row 95.8685s
 S453	53	53.5	runner measured
 S4574	53	95.9	ESTIMATE mean measured row 95.8685s
 S4779	53	95.9	ESTIMATE mean measured row 95.8685s
+S482	53	30	runner measured
 S4931	53	95.9	ESTIMATE mean measured row 95.8685s
 S5031	53	95.9	ESTIMATE mean measured row 95.8685s
 S5131	53	95.9	ESTIMATE mean measured row 95.8685s
@@ -1467,6 +1515,7 @@ S161	55	131.5	runner measured
 S1700	55	16	runner measured
 S1888	55	12	runner measured
 S2911	55	521	runner measured
+S3020	55	19.5	runner measured
 S317	55	189	runner measured
 S3251	55	95.9	ESTIMATE mean measured row 95.8685s
 S3535	55	95.9	ESTIMATE mean measured row 95.8685s
@@ -1538,6 +1587,8 @@ S3788	57	95.9	ESTIMATE mean measured row 95.8685s
 S3952	57	95.9	ESTIMATE mean measured row 95.8685s
 S441	57	55.5	runner measured
 S4424	57	95.9	ESTIMATE mean measured row 95.8685s
+S443	57	80	runner measured
+S461	57	22.5	runner measured
 S4661	57	95.9	ESTIMATE mean measured row 95.8685s
 S472	57	26.5	runner measured
 S4822	57	95.9	ESTIMATE mean measured row 95.8685s
@@ -1573,6 +1624,7 @@ S458	58	27.2	runner measured
 S4620	58	95.9	ESTIMATE mean measured row 95.8685s
 S468	58	55	runner measured
 S4802	58	95.9	ESTIMATE mean measured row 95.8685s
+S49	58	81	runner measured
 S4954	58	95.9	ESTIMATE mean measured row 95.8685s
 S5055	58	95.9	ESTIMATE mean measured row 95.8685s
 S5167	58	95.9	ESTIMATE mean measured row 95.8685s
@@ -1675,6 +1727,7 @@ S199	62	64.5	runner measured
 S253	62	12	runner measured
 S2931	62	95	runner measured
 S3112	62	95.9	ESTIMATE mean measured row 95.8685s
+S332	62	19	runner measured
 S3408	62	95.9	ESTIMATE mean measured row 95.8685s
 S3696	62	95.9	ESTIMATE mean measured row 95.8685s
 S3870	62	95.9	ESTIMATE mean measured row 95.8685s
@@ -1703,6 +1756,7 @@ S1964	63	15.8	runner measured
 S3108	63	95.9	ESTIMATE mean measured row 95.8685s
 S313	63	150.5	runner measured
 S3382	63	95.9	ESTIMATE mean measured row 95.8685s
+S341	63	19.5	runner measured
 S3688	63	95.9	ESTIMATE mean measured row 95.8685s
 S3866	63	95.9	ESTIMATE mean measured row 95.8685s
 S4091	63	95.9	ESTIMATE mean measured row 95.8685s
@@ -1730,6 +1784,7 @@ S3101	64	95.9	ESTIMATE mean measured row 95.8685s
 S3376	64	95.9	ESTIMATE mean measured row 95.8685s
 S35	64	15.5	runner measured
 S3680	64	95.9	ESTIMATE mean measured row 95.8685s
+S372	64	57.5	runner measured
 S3859	64	95.9	ESTIMATE mean measured row 95.8685s
 S4085	64	95.9	ESTIMATE mean measured row 95.8685s
 S42	64	22	runner measured
@@ -1737,6 +1792,7 @@ S4530	64	95.9	ESTIMATE mean measured row 95.8685s
 S4709	64	95.9	ESTIMATE mean measured row 95.8685s
 S490	64	41.5	runner measured
 S4900	64	95.9	ESTIMATE mean measured row 95.8685s
+S500	64	14	runner measured
 S5007	64	95.9	ESTIMATE mean measured row 95.8685s
 S501	64	204	runner measured
 S5105	64	95.9	ESTIMATE mean measured row 95.8685s
@@ -1764,12 +1820,15 @@ S3377	65	95.9	ESTIMATE mean measured row 95.8685s
 S3683	65	95.9	ESTIMATE mean measured row 95.8685s
 S3860	65	95.9	ESTIMATE mean measured row 95.8685s
 S4086	65	95.9	ESTIMATE mean measured row 95.8685s
+S41	65	20.8	runner measured
 S4538	65	95.9	ESTIMATE mean measured row 95.8685s
+S455	65	57.5	runner measured
 S4710	65	95.9	ESTIMATE mean measured row 95.8685s
 S4901	65	95.9	ESTIMATE mean measured row 95.8685s
 S499	65	150.5	runner measured
 S5008	65	95.9	ESTIMATE mean measured row 95.8685s
 S5106	65	95.9	ESTIMATE mean measured row 95.8685s
+S511	65	14	runner measured
 S5250	65	95.9	ESTIMATE mean measured row 95.8685s
 S5351	65	95.9	ESTIMATE mean measured row 95.8685s
 S5444	65	95.9	ESTIMATE mean measured row 95.8685s
@@ -1800,6 +1859,7 @@ S4917	66	95.9	ESTIMATE mean measured row 95.8685s
 S5018	66	95.9	ESTIMATE mean measured row 95.8685s
 S51	66	99	runner measured
 S5117	66	95.9	ESTIMATE mean measured row 95.8685s
+S514	66	39	runner measured
 S5260	66	95.9	ESTIMATE mean measured row 95.8685s
 S5361	66	95.9	ESTIMATE mean measured row 95.8685s
 S600	66	19.5	runner measured
@@ -1821,10 +1881,13 @@ S4546	67	95.9	ESTIMATE mean measured row 95.8685s
 S455	67	57.5	runner measured
 S463	67	41.8	runner measured
 S4711	67	95.9	ESTIMATE mean measured row 95.8685s
+S476	67	25.5	runner measured
+S490	67	41.5	runner measured
 S4902	67	95.9	ESTIMATE mean measured row 95.8685s
 S5009	67	95.9	ESTIMATE mean measured row 95.8685s
 S5107	67	95.9	ESTIMATE mean measured row 95.8685s
 S5251	67	95.9	ESTIMATE mean measured row 95.8685s
+S528	67	14	runner measured
 S5352	67	95.9	ESTIMATE mean measured row 95.8685s
 S5445	67	95.9	ESTIMATE mean measured row 95.8685s
 S689	67	28	runner measured
@@ -1853,6 +1916,7 @@ S40	68	94	runner measured
 S4170	68	95.9	ESTIMATE mean measured row 95.8685s
 S432	68	220	runner measured
 S4568	68	95.9	ESTIMATE mean measured row 95.8685s
+S473	68	19.5	runner measured
 S4767	68	95.9	ESTIMATE mean measured row 95.8685s
 S4925	68	95.9	ESTIMATE mean measured row 95.8685s
 S5024	68	95.9	ESTIMATE mean measured row 95.8685s
@@ -1870,6 +1934,7 @@ S284	69	82	runner measured
 S3226	69	95.9	ESTIMATE mean measured row 95.8685s
 S33	69	10.2	runner measured
 S3532	69	95.9	ESTIMATE mean measured row 95.8685s
+S36	69	27.5	runner measured
 S3777	69	95.9	ESTIMATE mean measured row 95.8685s
 S3912	69	95.9	ESTIMATE mean measured row 95.8685s
 S4303	69	95.9	ESTIMATE mean measured row 95.8685s
@@ -1894,6 +1959,8 @@ S1663	70	38.5	runner measured
 S1707	70	10	runner measured
 S1824	70	11.2	runner measured
 S193	70	240	runner measured
+S195	70	85	runner measured
+S1984	70	11.5	runner measured
 S222	70	130.5	runner measured
 S23	70	13.5	runner measured
 S2906	70	19	runner measured
@@ -1934,6 +2001,7 @@ S4799	71	95.9	ESTIMATE mean measured row 95.8685s
 S483	71	42	runner measured
 S4950	71	95.9	ESTIMATE mean measured row 95.8685s
 S5049	71	95.9	ESTIMATE mean measured row 95.8685s
+S510	71	15.5	runner measured
 S5159	71	95.9	ESTIMATE mean measured row 95.8685s
 S519	71	25.5	runner measured
 S5290	71	95.9	ESTIMATE mean measured row 95.8685s
@@ -1987,8 +2055,10 @@ S3260	73	95.9	ESTIMATE mean measured row 95.8685s
 S3572	73	95.9	ESTIMATE mean measured row 95.8685s
 S3785	73	95.9	ESTIMATE mean measured row 95.8685s
 S3949	73	95.9	ESTIMATE mean measured row 95.8685s
+S403	73	12.5	runner measured
 S4413	73	95.9	ESTIMATE mean measured row 95.8685s
 S4650	73	95.9	ESTIMATE mean measured row 95.8685s
+S481	73	41	runner measured
 S4816	73	95.9	ESTIMATE mean measured row 95.8685s
 S49	73	81	runner measured
 S4958	73	95.9	ESTIMATE mean measured row 95.8685s
@@ -2035,6 +2105,7 @@ S13	75	27.5	runner measured
 S1321	75	53.2	runner measured
 S180	75	17.5	runner measured
 S3120	75	95.9	ESTIMATE mean measured row 95.8685s
+S328	75	92	runner measured
 S3413	75	95.9	ESTIMATE mean measured row 95.8685s
 S3701	75	95.9	ESTIMATE mean measured row 95.8685s
 S3885	75	95.9	ESTIMATE mean measured row 95.8685s
@@ -2043,10 +2114,15 @@ S4172	75	95.9	ESTIMATE mean measured row 95.8685s
 S422	75	257.5	runner measured
 S445	75	20	runner measured
 S4569	75	95.9	ESTIMATE mean measured row 95.8685s
+S465	75	49	runner measured
+S475	75	0	runner measured
 S4768	75	95.9	ESTIMATE mean measured row 95.8685s
 S481	75	41	runner measured
 S4926	75	95.9	ESTIMATE mean measured row 95.8685s
+S496	75	0	runner measured
+S497	75	0	runner measured
 S5025	75	95.9	ESTIMATE mean measured row 95.8685s
+S512	75	23	runner measured
 S5121	75	95.9	ESTIMATE mean measured row 95.8685s
 S5267	75	95.9	ESTIMATE mean measured row 95.8685s
 S5365	75	95.9	ESTIMATE mean measured row 95.8685s
@@ -2076,6 +2152,7 @@ S4938	76	95.9	ESTIMATE mean measured row 95.8685s
 S5036	76	95.9	ESTIMATE mean measured row 95.8685s
 S5138	76	95.9	ESTIMATE mean measured row 95.8685s
 S5278	76	95.9	ESTIMATE mean measured row 95.8685s
+S529	76	12.5	runner measured
 S5375	76	95.9	ESTIMATE mean measured row 95.8685s
 S570	76	48	runner measured
 S682	76	12	runner measured
@@ -2102,6 +2179,7 @@ S481	77	41	runner measured
 S4903	77	95.9	ESTIMATE mean measured row 95.8685s
 S5010	77	95.9	ESTIMATE mean measured row 95.8685s
 S5108	77	95.9	ESTIMATE mean measured row 95.8685s
+S519	77	25.5	runner measured
 S5252	77	95.9	ESTIMATE mean measured row 95.8685s
 S5353	77	95.9	ESTIMATE mean measured row 95.8685s
 S5446	77	95.9	ESTIMATE mean measured row 95.8685s
@@ -2232,12 +2310,14 @@ S1118	82	106.5	runner measured
 S1367	82	34.5	runner measured
 S186	82	16	runner measured
 S3127	82	95.9	ESTIMATE mean measured row 95.8685s
+S336	82	11.5	runner measured
 S3483	82	95.9	ESTIMATE mean measured row 95.8685s
 S3708	82	95.9	ESTIMATE mean measured row 95.8685s
 S3893	82	95.9	ESTIMATE mean measured row 95.8685s
 S408	82	66.5	runner measured
 S4231	82	95.9	ESTIMATE mean measured row 95.8685s
 S4576	82	95.9	ESTIMATE mean measured row 95.8685s
+S458	82	27.2	runner measured
 S4782	82	95.9	ESTIMATE mean measured row 95.8685s
 S4935	82	95.9	ESTIMATE mean measured row 95.8685s
 S5033	82	95.9	ESTIMATE mean measured row 95.8685s
@@ -2250,6 +2330,7 @@ S606	82	30.2	runner measured
 S699	82	49	runner measured
 S706	82	13	runner measured
 S90	82	278.8	runner measured
+S-U7	83	63	runner measured
 S1048	83	417	runner measured
 S1106	83	146.5	runner measured
 S1390	83	13.5	runner measured
@@ -2258,6 +2339,7 @@ S1656	83	9.2	runner measured
 S1701	83	11.5	runner measured
 S1898	83	17.8	runner measured
 S2905	83	100.5	runner measured
+S30	83	15.5	runner measured
 S3098	83	95.9	ESTIMATE mean measured row 95.8685s
 S318	83	14	runner measured
 S3373	83	95.9	ESTIMATE mean measured row 95.8685s
@@ -2291,6 +2373,7 @@ S160	84	282.5	runner measured
 S251	84	10.5	runner measured
 S2908	84	18.5	runner measured
 S3128	84	95.9	ESTIMATE mean measured row 95.8685s
+S334	84	28.5	runner measured
 S3484	84	95.9	ESTIMATE mean measured row 95.8685s
 S36	84	27.5	runner measured
 S361	84	415	runner measured
@@ -2320,11 +2403,14 @@ S3109	85	95.9	ESTIMATE mean measured row 95.8685s
 S3405	85	95.9	ESTIMATE mean measured row 95.8685s
 S364	85	283.5	runner measured
 S3689	85	95.9	ESTIMATE mean measured row 95.8685s
+S38	85	27	runner measured
 S3867	85	95.9	ESTIMATE mean measured row 95.8685s
 S404	85	14	runner measured
 S4092	85	95.9	ESTIMATE mean measured row 95.8685s
 S4551	85	95.9	ESTIMATE mean measured row 95.8685s
 S4753	85	95.9	ESTIMATE mean measured row 95.8685s
+S484	85	45.5	runner measured
+S486	85	40.5	runner measured
 S4910	85	95.9	ESTIMATE mean measured row 95.8685s
 S5014	85	95.9	ESTIMATE mean measured row 95.8685s
 S5113	85	95.9	ESTIMATE mean measured row 95.8685s
@@ -2360,6 +2446,8 @@ S5381	86	95.9	ESTIMATE mean measured row 95.8685s
 S68	86	70.8	runner measured
 S981	86	299	runner measured
 S992	86	154	runner measured
+S08	87	63	runner measured
+S1101	87	21.5	runner measured
 S113	87	99.5	runner measured
 S1230	87	12.5	runner measured
 S1415	87	25.5	runner measured
@@ -2408,6 +2496,7 @@ S4093	88	95.9	ESTIMATE mean measured row 95.8685s
 S4552	88	95.9	ESTIMATE mean measured row 95.8685s
 S4754	88	95.9	ESTIMATE mean measured row 95.8685s
 S4911	88	95.9	ESTIMATE mean measured row 95.8685s
+S495	88	45.5	runner measured
 S5015	88	95.9	ESTIMATE mean measured row 95.8685s
 S5114	88	95.9	ESTIMATE mean measured row 95.8685s
 S5257	88	95.9	ESTIMATE mean measured row 95.8685s
@@ -2460,6 +2549,7 @@ S3500	90	95.9	ESTIMATE mean measured row 95.8685s
 S360	90	344.5	runner measured
 S3710	90	95.9	ESTIMATE mean measured row 95.8685s
 S3895	90	95.9	ESTIMATE mean measured row 95.8685s
+S42	90	22	runner measured
 S4250	90	95.9	ESTIMATE mean measured row 95.8685s
 S446	90	18	runner measured
 S4578	90	95.9	ESTIMATE mean measured row 95.8685s
