@@ -1,0 +1,51 @@
+# r368 caretscan2-design (design): `^` on some branches, revision 2
+
+STATUS: FILED 2026-12-25; dispositions RULED by main, all as proposed, with these notes.
+RULINGS: F1, F2: in lane backfloor's brief already. F4: the walk tests the whole run, on main first, as K249's third open item (a bug, D203); the interim rule stays in the design until that lands. F5: filed as K261, before the feature. F6: the one-pass run ENDS where match-here would lose its machine (a cost that grows with the text is not taken for a constant gain). F7, F8, F10, F12, F13: revision 3 of the design. F9: K261's lane does not take it; a plan line with revision 3. F11: the page drops the granted question. The owner's page is not shown before revision 3 has re-measured its figures. The three guide lessons: the first two go to docs/dev/guide/critics.md with revision 3.
+Subject: `docs/design/caret_scan_design.md` and `docs/dev/lanes/caretdesign2_owner.md` at e2c59108b. Freeze: main 5d6a32dc9, also the build tree; at hand-back only documents have moved on main. D208 addendum 10 landed during the round (F11).
+Lenses: U-F (coordinator, part A); loss (sonnet); page and units (sonnet); fit: second run, selection, answers (opus). "V" = repeated by the coordinator. S = `/var/tmp/pcrec-pcrec/scratch/crit-r368`.
+
+## Verdict
+**U-F may be built after F1 and F2. The feature (U-A) is not ready, and the owner's page must not go to him yet:** a moved pattern can cost 783 times today, not 9 (F4). The cause is one walk and the cure is small.
+No wrong match was found in the feature: 2.5 million questions to libpcre2 on 1,700 moved patterns.
+
+## Part A: U-F (details in S/partA.md)
+- **F1. ANSWER, in the design. On the character walk the one line loses matches under `-fno-startpos-guard`.** V. `(*UCP)\bfoo`, utf8, from 1 on `éfoo`: today (2,5), with U-F none. It overwrites the caller's start, which K245's step-back rule reads. `tests/utf8/start_moves.py` goes red on it. **FIX-NOW:** there the two loop breaks compare with the hand-off and `search_from` stays; tried, 0 of 148 walks differ. The gate's "exactly one line" changes.
+- **F2. The condition is a value the scan already has.** By reading. "The caller-facing body" leaves out U4d-iii's split body. Use `fwd->from`: the floor is where the forward scan started. The three new asserts are then not needed. Built so: the lane's 166 and 224 movers exactly (V). **FIX-NOW** (text). With it U-F and U4d-i are one mechanism and U4d-i becomes a pointer; the pointer keeps "U4d-iii's gate asserts the floor in the split's body".
+- **F3. The price: 16 % stands as the worst found, and no table row avoids it.** V. It is gcc's choice of registers: three spellings give a worst of 1.16, 1.16 and 1.20, on different patterns. "Match length is bounded" would spare 5 of the 15 losers, not the worst, and needs a cut-over number. The 131 `(*UCP)` walks nobody had priced: worst 1.07. **REJECTED** (a row); **DOC:** "15 of 390" counts a pattern once per encoding; it is 13 of 236.
+
+## Part B: the feature
+- **F4. SPEED. A moved pattern that takes the landmark walk loses the test for its needed RUN: up to 783 times today.** (loss-1) V. `(?:^|,)a.*zz`, byte, on `a` repeated and `,az`: 1,682 to 1,231,343 instructions at 16 KiB, 6,290 to 4,924,211 at 64 KiB. Also `(?:^|x)\s*#.*-->` on `x# ` repeated and `>`, 303; `(?:^|x)y.*zz` on `xy` repeated and `z`, 144.
+  Today's attempt scan searches once for `zz`. The walk's own test, with or without the `front` cell, looks for one `z`. The design says the cell tests "exactly as its attempt scan does today"; it does not. With `-fno-landmark-walk` all 28 cells of the critic's list are at 1.02 or less: the walk is the whole cause. It is K249's third open item for that walk ("the needed run is not"). The 54 corpus patterns do not show it.
+  **FIX-NOW:** the walk's test takes the run where the attempt scan has it, as code on main under K249 first; until then a moved pattern whose needed run is longer than a byte does not take the walk. One place, two effects: what the walk is said to prove. It weakens the walk's own test to a byte, and it lets `dominated` drop the test altogether (`(?:^|x)[^#]*##(?=;)`, utf8, 655 times). The `front` cell needs no run rule of its own: without the walk the ordinary scan keeps the run test. Witnesses and sabotage rows: `(?:^|,)a.*zz` and that one. Then P-7 again, with bodies that end in a run.
+- **F5. TODAY'S CODE: legal patterns are refused with an internal error.** (fit-1) V. `\w$|x\s\b$|\s$` and `\n\s\b$|\s(?<!b)$`: "mark_prio found no tie on a machine the tie fact says ties", from `revend_build_marked`. `--engine=vm` and `-fno-rev-end` compile the first. No K entry. The feature brings it to patterns that compile today: `\w$|^x\s\b$|\s$` (V). **FIX-NOW:** its own K entry, before U-A; that pattern joins U-A's gate.
+- **F6. SPEED, growing with the text. Match-here goes from constant to linear where today's compile falls to the VM and the one-pass machines fit.** (fit-2) V. `(?:^|x)[ab]*a[ab]{12}c`, one call: 145 at any length to 24,746 at 256 KiB; `^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z`: 180 to 3,670,134. The one-pass artifact has no match-here machine (it was too big) and searches instead. The design's table says 1.00 at most, and the page says no loss grows.
+  **FIX-NOW:** a moved pattern that cannot have its match-here machine ends the one-pass run, both at `drop-anchored` and where the machine is left out without a row, unless today's match-here is a search as well (`(?:^|\s)\p{L}+\d` in utf8). If main prefers the search's gain, it is a loss for the owner's page.
+- **F7. The second run is not "today's compile, byte for byte" for a split.** (fit-3) V. `^[ab]{14}a[ab]*c\z|(?m)(?:^|x)b\z`: today an attempt scan, 17 KB; the trial a split, 27 KB. A part starts its own `CompileRun`, so the bit does not reach it. K235's one cause itself holds: no way of failing is misread. **FIX-NOW:** the bit travels to the parts with the emission request; this pattern is the witness.
+- **F8. A limit crossed while the first NFA is built comes before the fork, so the run does not end.** (fit-4) V for the second. `(?:^|x)a{0,65535}b` ships a collapsed one-pass filter; `(?:^|(?<=key=))a{0,65535}b` gets other `ENGINE_SEL` and `ENGINE_WHY` stamps than today. No refusal, no wrong answer. **FIX-NOW:** "moved" means the row `ordinary`, or no row yet and the bound said `ordinary`.
+- **F9. Messages of parts that are thrown away are printed.** (fit-5) V. `(?:^|\s)\p{L}+\d\p{L}+`, utf8: 11 lines on stderr, today 3, for the same artifact. Splitting `again` does not cure it. **PLAN:** a part hands its messages to its shell; today has the fault in small.
+- **F10. The page promises more than the table does.** (page-1) V by reading. "A loss larger than you were shown here comes back to you": the table lets U-A's losses reach 1.25 times the largest of their KIND, so a CSV text shown at 1.8 may cost 11. **FIX-NOW:** a limit per named text (CSV, blank lines, ` foo `), and the page names the quarter.
+- **F11. The page asks for something he has already granted.** (page-2) The second change is `late-match-floor`: yes, D208 addendum 10. **FIX-NOW:** take it out of the question and out of "if no"; the page mentions it as decided, with one set of figures.
+- **F12. What the page leaves out.** (page-3, page-6) V against the lane's results. On ordinary text 4 of the 54 are over 5 % slower, the worst 1.21, while the page leans on "the gains are on ordinary text". Code size: a tenth is the byte median; utf8 is a fifth, and short patterns grow by half or more. The figures of F4 and F6, unless cured. **FIX-NOW.**
+- **F13. U-A1's checks cannot fail as the unit is cut.** (page-5) By reading. The default is "denied", the gate is 0 movers, and the lever that would turn the feature on is not named; without one, every new check runs today's code. **FIX-NOW:** name a test-only lever that forces the row and run the checks and sabotage rows under it. L is really three units: the bound with its readers; the second run with its column; the table, row, `front` cell and split question. The first two can land alone.
+
+## Main's questions, answered
+- *K249's fix does not reach the moved patterns: true?* Yes: 63 times without the `front` cell, 1.00 with it (V).
+- *Is it also main's own gap without `^`?* In kind yes, and recorded (R-2, 26 corpus compiles): `\bab(?:cab)*d` costs 19 instructions a byte on a tail without `d` (V). Five other such shapes were tried and showed nothing.
+- *A split and the look-behind question:* right, and it costs nothing against today: 0 of 289 splits lost.
+- *A text worse than 8.9?* F4. With the walk's test repaired, none: over 500 generated patterns and about 56 texts each, the rest reaches 6.66, and there one match covers the text. No growth but F6's.
+- *Every sentence of the page:* S/page.md judges 39; 31 are true, the others are in F10 to F12.
+- *Order:* F5 and F4's fix on main, U-F, RM-1, RM-3, U-A1 in its parts, the timing, U-A2.
+
+## Held
+Answers: `^`, `\A`, `(?m)^`, `\G`, `\K`, long look-behinds, calls into look-arounds, `(*UCP)`, a search from every start and a match-here everywhere, 0 wrong. U-F: 10.0 M questions on 2,685 moved patterns, 0 wrong but F1. The `ends_one_pass` list names exactly the 17 rows of `fit_rungs[]`. 23 patterns near a limit by 13 option sets: none refused that compiles today. Whole-`^` patterns: 42 in each encoding byte-identical. The switch: 41 patterns, today's bytes but for U-F's line. The page's example figures were re-run and agree. No quadratic case that today does not have.
+
+## Not verified
+Any time that decides something. `make test`, axes, mech. The cures of F4 and F6 to F8 were not built (F4's cause was shown by a flag). `size-term-trial` marked "yes" was not tried: the lane's trial exempts it.
+
+## By id
+loss-1 F4, -2 F4 and F6. page-1 F10, -2 F11, -3 F12, -4 F3 and F11, -5 F13, -6 F12. fit-1 F5, -2 F6, -3 F7, -4 F8, -5 F9. Part A: A1 F1, A2 and A4 F2, A3 F3.
+
+## Lessons for the guide
+- A test that "stays" is compared by what it LOOKS FOR, not only by whether it is there: one byte for a run passed every check of revision 2.
+- A loss generator's bodies must end in what each quick test needs: a byte, a run, a set.
