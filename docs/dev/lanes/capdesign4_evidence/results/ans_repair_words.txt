@@ -1,0 +1,27 @@
+NOMATCH	45	^(a)\\0$
+NOMATCH	46	^(a)\\10$
+NOMATCH	47	^\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)$
+NOMATCH	48	^(a)\\18$
+NOMATCH	49	^\\12(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)(l)$
+NOMATCH	50	^(a)[\\1]$
+NOMATCH	56	\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)
+NOMATCH	57	(a)\\10
+NOMATCH	58	(a)\\18
+NOMATCH	91	(ab){300}
+NOMATCH	111	(b)(a){200,}?b
+NOMATCH	163	(?:\\Gab|x)(cat)(?=dog)
+NOMATCH	183	(?:\xc3\xa9.|\xc3\xbc.){2,5}((?i:cat))
+NOMATCH	184	(a.){10}xyz
+NOMATCH	235	((?<=foo)bar)
+NOMATCH	337	^(a(?2)(?4))(b(?3)(?5))(c)(d(?6))(d(?7))(e)(f)(?1)$
+NOMATCH	480	(a)\\400
+NOMATCH	488	x([\\x{800}-\\x{ffff}])y
+NOMATCH	489	x([\\x{10000}-\\x{10ffff}])y
+NOMATCH	493	\\b((?:A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16})\\b
+NOMATCH	494	\\b(github_pat_[0-9a-zA-Z_]{82})\\b
+NOMATCH	495	(?i)https://hooks.slack.com/services/(T[a-z0-9_]{8}/B[a-z0-9_]{8,12}/[a-z0-9_]{24})
+NOMATCH	816	([\xc3\xa9-\xc3\xbf])(?:a+)+(?:c|)(?:b\\n|b)(?:$|\\z)
+NOMATCH	973	\\b(\xc3\xa9)(b)(?:b|b\\n)(?:$|\\z)
+NOMATCH	1549	\\b([\xc3\xa9-\xc3\xbf])[ab]*(?:b|b\\n)\\z
+NOMATCH	1730	\\b([\xc3\xa9-\xc3\xbf])(?:ab?|b)+(b)\\z
+TOTAL inline all patterns=104 texts=35972 long=525 calls=2079332 matches=608386 long-matches=159 wrong=0 search-give-ups=0 here-give-ups=14 skipped=16 no-long-match=87

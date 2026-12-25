@@ -1,0 +1,5 @@
+REFUSED 837 \b([ab])\w+(?:\n|\n\n)?\Z pcrec: internal error: state 13 carries a scan edge and is named by seed family 
+REFUSED 1517 \b([ab])(?:\n|a)*(?:c|)\n??\Z pcrec: internal error: state 13 carries a scan edge and is named by seed family 
+REFUSED 1527 \b(a)(?:\n|a)*(?:c|)(?:\n|\n\n)??$ pcrec: internal error: state 12 carries a scan edge and is named by seed family 
+REFUSED 1642 \b(x).*(?:\s|\n\s)$ pcrec: internal error: state 16 carries a scan edge and is named by seed family 
+TOTAL reloc edge refused=4 patterns=52 texts=19411 long=463 calls=431109 matches=65576 long-matches=259 wrong=0 search-give-ups=0 here-give-ups=9 skipped=24 no-long-match=27

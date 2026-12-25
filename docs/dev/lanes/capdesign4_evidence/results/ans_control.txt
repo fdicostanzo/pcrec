@@ -1,0 +1,35 @@
+GIVEUP	503	(x)(?:(?:a|ab|b)*(?:\\n|\\n\\n)?)$	long search	n=65004 pos=0 rc=-3 pcre2=2 want 5,65003 text=bxxxaxbbbbbbbbbbbbbbbbbb
+GIVEUP	503	(x)(?:(?:a|ab|b)*(?:\\n|\\n\\n)?)$	long search_in(1)	n=65004 pos=0 rc=-3 pcre2=2 want 5,65003 text=bxxxaxbbbbbbbbbbbbbbbbbb
+GIVEUP	503	(x)(?:(?:a|ab|b)*(?:\\n|\\n\\n)?)$	long search_in(big)	n=65004 pos=0 rc=-3 pcre2=2 want 5,65003 text=bxxxaxbbbbbbbbbbbbbbbbbb
+GIVEUP	503	(x)(?:(?:a|ab|b)*(?:\\n|\\n\\n)?)$	long search	n=65004 pos=1 rc=-3 pcre2=2 want 5,65003 text=bxxxaxbbbbbbbbbbbbbbbbbb
+GIVEUP	503	(x)(?:(?:a|ab|b)*(?:\\n|\\n\\n)?)$	long search_in(1)	n=65004 pos=1 rc=-3 pcre2=2 want 5,65003 text=bxxxaxbbbbbbbbbbbbbbbbbb
+GIVEUP	503	(x)(?:(?:a|ab|b)*(?:\\n|\\n\\n)?)$	long search_in(big)	n=65004 pos=1 rc=-3 pcre2=2 want 5,65003 text=bxxxaxbbbbbbbbbbbbbbbbbb
+GIVEUP	503	(x)(?:(?:a|ab|b)*(?:\\n|\\n\\n)?)$	next	n=65004 pos=0 rc=-3 pcre2=2 want 5,65003 text=bxxxaxbbbbbbbbbbbbbbbbbb
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search	n=65002 pos=0 rc=-3 pcre2=2 want 0,65002 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(1)	n=65002 pos=0 rc=-3 pcre2=2 want 0,65002 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(big)	n=65002 pos=0 rc=-3 pcre2=2 want 0,65002 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search	n=65002 pos=1 rc=-3 pcre2=2 want 1,65002 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(1)	n=65002 pos=1 rc=-3 pcre2=2 want 1,65002 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(big)	n=65002 pos=1 rc=-3 pcre2=2 want 1,65002 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search	n=65002 pos=32501 rc=-3 pcre2=2 want 32501,65002 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(1)	n=65002 pos=32501 rc=-3 pcre2=2 want 32501,65002 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(big)	n=65002 pos=32501 rc=-3 pcre2=2 want 32501,65002 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	next	n=65002 pos=0 rc=-3 pcre2=2 want 0,65002 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search	n=65003 pos=0 rc=-3 pcre2=2 want 0,65003 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(1)	n=65003 pos=0 rc=-3 pcre2=2 want 0,65003 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(big)	n=65003 pos=0 rc=-3 pcre2=2 want 0,65003 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search	n=65003 pos=1 rc=-3 pcre2=2 want 1,65003 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(1)	n=65003 pos=1 rc=-3 pcre2=2 want 1,65003 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(big)	n=65003 pos=1 rc=-3 pcre2=2 want 1,65003 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search	n=65003 pos=32501 rc=-3 pcre2=2 want 32501,65003 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(1)	n=65003 pos=32501 rc=-3 pcre2=2 want 32501,65003 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	long search_in(big)	n=65003 pos=32501 rc=-3 pcre2=2 want 32501,65003 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1010	(a)(?:a|ab|b)*(?:c|)(?:\\n|\\n\\n)?(?:$|\\z)	next	n=65003 pos=0 rc=-3 pcre2=2 want 0,65003 text=aaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP	1649	(\\d\\d)(?:ab?|b)+(?:\\n|\\n\\n)?$	long search	n=65002 pos=0 rc=-3 pcre2=2 want 7,65001 text=\x0a1a1\x0aax11aaaaaaaaaaaaaaa
+GIVEUP	1649	(\\d\\d)(?:ab?|b)+(?:\\n|\\n\\n)?$	long search_in(1)	n=65002 pos=0 rc=-3 pcre2=2 want 7,65001 text=\x0a1a1\x0aax11aaaaaaaaaaaaaaa
+GIVEUP	1649	(\\d\\d)(?:ab?|b)+(?:\\n|\\n\\n)?$	long search_in(big)	n=65002 pos=0 rc=-3 pcre2=2 want 7,65001 text=\x0a1a1\x0aax11aaaaaaaaaaaaaaa
+GIVEUP	1649	(\\d\\d)(?:ab?|b)+(?:\\n|\\n\\n)?$	long search	n=65002 pos=1 rc=-3 pcre2=2 want 7,65001 text=\x0a1a1\x0aax11aaaaaaaaaaaaaaa
+GIVEUP	1649	(\\d\\d)(?:ab?|b)+(?:\\n|\\n\\n)?$	long search_in(1)	n=65002 pos=1 rc=-3 pcre2=2 want 7,65001 text=\x0a1a1\x0aax11aaaaaaaaaaaaaaa
+GIVEUP	1649	(\\d\\d)(?:ab?|b)+(?:\\n|\\n\\n)?$	long search_in(big)	n=65002 pos=1 rc=-3 pcre2=2 want 7,65001 text=\x0a1a1\x0aax11aaaaaaaaaaaaaaa
+GIVEUP	1649	(\\d\\d)(?:ab?|b)+(?:\\n|\\n\\n)?$	next	n=65002 pos=0 rc=-3 pcre2=2 want 7,65001 text=\x0a1a1\x0aax11aaaaaaaaaaaaaaa
+TOTAL call edge patterns=56 texts=21041 long=522 calls=465954 matches=69182 long-matches=298 wrong=0 search-give-ups=34 here-give-ups=6 skipped=24 no-long-match=28
