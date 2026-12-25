@@ -70,7 +70,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/design_dirs/; [pred-in] M-15
 - [CHOICE-TIES] STATE:started — which choices of a search depend on another choice, and which of those ties are needed
   filed: 2026-12-25 main (session 164)
-  status (2026-12-25): the list is DONE (88 ties: 47 needed, 9 with a speed reason, 32 with none found); the owner wants an ARCHITECTURAL fix (D234 addendum 1): an architecture note next, no build go
+  status (2026-12-25): list, architecture note and plan DONE (docs/design/choice_join_plan.md); PHASE 1 has the owner's BUILD GO (D234 addendum 3); phases 3, 4, 6 have none
+  next: lane joinphase1, once K262's fix and lane/landstack10 are on main; phase 3 is asked for with [CHAR-DFA]'s build
   refs: docs/dev/lanes/choiceties_owner.md, choiceties_report.md, choiceties_evidence/ties.tsv; decisions D234, D233, D208 addenda 9 and 10; [ROWCONJ]; [START-TABLE]; docs/dev/guide/architecture.md part 3 rows 1, 2 and 30
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)

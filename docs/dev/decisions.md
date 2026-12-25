@@ -10849,6 +10849,14 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING, his.** The goal is the join on data: each option says, for the pattern in hand, what it can provide. It comes in phases and each phase gives something of value by itself. He looks at the plan before any build: NO BUILD GO.
 - **OPEN, his two shapes for the choice.** Phases that each reduce the possibilities to one path; or all possible paths listed and the best one taken. Main's leaning, told to him: both, in order: the phases strike only what is IMPOSSIBLE for the pattern, never what is merely slower; the paths left are compared whole; a fact learned late strikes a path and the next one is taken.
 
+### D234 addendum 3 — `join-phase-1`: BUILD GO for phase 1 only (Frank, 2026-12-25, session 164)
+
+- **Asked** with the page docs/dev/lanes/joinplan_owner.md, its for and against stated (no user notices it, it prevents none of the month's three bugs, it makes them visible): "May I have phase 1 of the join plan built, once the give-up fix and the six-branch stack are on main?"
+- **His words.** > join phase 1: go
+- **RULING, his.** Phase 1 of docs/design/choice_join_plan.md is built: "what does the fast scan prove?" is asked in one place, and a way to search states what it proves or does not build. START CONDITION, as asked: K262's fix and lane/landstack10 are on main.
+- **Not granted:** phases 3, 4 and 6, and the character DFA's build. Phase 3 is asked for with that DFA.
+- **Main's, not his:** the six conditions in the plan's ORDER block bind the builder; the list of machine forms stays out until D235's design.
+
 ## D235 — `character-step-design`: the character-stepping DFA gets a design, behind the shared predicate blocks (Frank, 2026-12-25, session 164)
 
 - **Asked.** "may I put the design of the character-stepping DFA in the queue, behind the shared predicate blocks?" Verbatim: "character-step-design: yes."
