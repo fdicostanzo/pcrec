@@ -1614,16 +1614,6 @@ tests/endmark/b3_rows.rxt:123		615c6e7b302c327d24
 tests/endmark/b3_rows.rxt:178		615c6e7b302c327d3f24
 tests/endmark/b3_rows.rxt:186	--features classes	283f3a5c732b7c785c732a3f2924
 tests/endmark/b3_rows.rxt:199	--features assertions	283f3a5c42785c6e7c782924
-tests/endmark/b3_rows.rxt:211		5c6e7b312c347d24
-tests/endmark/b3_rows.rxt:223		5c6e5c6e3f24
-tests/endmark/b3_rows.rxt:261		283f3a617c625c6e292b24
-tests/endmark/b3_rows.rxt:270		615c6e24
-tests/endmark/b3_rows.rxt:331	--features classes	285c732b2924
-tests/endmark/b3_rows.rxt:356	--features classes	283f3a285c732b297c78285c732a3f292924
-tests/endmark/b3_rows.rxt:394	--features assertions,classes	5c735c7a
-tests/endmark/b3_rows.rxt:404	--features assertions,classes,modifiers	283f6d295c7324
-tests/endmark/b3_rows.rxt:413	--features classes --encoding=utf8	5c732b24
-tests/endmark/b3_rows.rxt:423	--features classes --encoding=utf8	285b5e2f5d2b2924
 tests/endmark/b3_rows.rxt:63	--features assertions,classes	5b612d7a5d2b5c2e7478745c5a
 tests/findall/global.rxt:1273	--features all	615c4b7c62
 tests/findall/global.rxt:1610	--features all	286129
@@ -5724,3 +5714,33 @@ tests/litscan/presence_deny.rxt:660	--features all --encoding=byte	612e7b312c357
 tests/litscan/presence_deny.rxt:724	--features all --encoding=byte	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
 tests/litscan/presence_deny.rxt:839	--features all --encoding=byte --engine=vm	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
 tests/litscan/presence_deny.rxt:955	--features all --encoding=byte	283f3c3d617b32307d29627b32307d
+# pinregen (2026-12-25): +29 rows (corpus, census_s1.py NO_BENCH=1), -10 gone (10 re-keyed same options and hex, 0 lost)
+tests/endmark/b3_rows.rxt:211	--features assertions	283f3a787c5c42785c6e2924
+tests/endmark/b3_rows.rxt:223		5c6e7b312c347d24
+tests/endmark/b3_rows.rxt:235		5c6e5c6e3f24
+tests/endmark/b3_rows.rxt:273		283f3a617c625c6e292b24
+tests/endmark/b3_rows.rxt:282		615c6e24
+tests/endmark/b3_rows.rxt:301	--features assertions,classes	5c77247c785c735c62247c5c7324
+tests/endmark/b3_rows.rxt:321	--features assertions,classes,lookaround	5c6e5c735c62247c5c73283f3c21622924
+tests/endmark/b3_rows.rxt:341	--features assertions,classes	5c77247c785c735c625c7a7c5c7324
+tests/endmark/b3_rows.rxt:361	--features assertions,classes	5c775c5a7c785c735c625c5a7c5c735c5a
+tests/endmark/b3_rows.rxt:381	--features assertions,classes	5c6e247c5c735c735c62247c5c772b5b61625d6224
+tests/endmark/b3_rows.rxt:401	--features assertions,classes	5c77247c283f3a787c62295c735c62247c5c7324
+tests/endmark/b3_rows.rxt:421	--features assertions,classes	5c77247c785c6e5c62247c5c6e24
+tests/endmark/b3_rows.rxt:441	--features assertions,classes,lookaround	5c77247c785c73283f3d5c6e295c62247c5c7324
+tests/endmark/b3_rows.rxt:461	--features assertions,classes	285c7729247c785c735c62247c285c732924
+tests/endmark/b3_rows.rxt:507	--features assertions,lookaround	283f3c3d78295c6e5c62247c78247c5c6e24
+tests/endmark/b3_rows.rxt:527	--features assertions,classes --encoding=utf8	5c77247c785c735c62247c5c7324
+tests/endmark/b3_rows.rxt:538	--features assertions,classes	5c732b247c785c735c6224
+tests/endmark/b3_rows.rxt:558	--features assertions,classes	5c77247c785c735c42247c5c7324
+tests/endmark/b3_rows.rxt:578	--features assertions,classes,lookaround	285c42283f3c3d6162295c732b3f2429
+tests/endmark/b3_rows.rxt:598	--features assertions,classes	285c425c6e3f5c732b3f2429
+tests/endmark/b3_rows.rxt:631	--features classes,lookaround	28283f3c2162295c732b3f5c6e3f2429
+tests/endmark/b3_rows.rxt:664	--features classes,lookaround	28283f3c2162295c735c732b3f5c6e3f2429
+tests/endmark/b3_rows.rxt:691	--features assertions,classes,lookaround	285c42283f3c3d6162295c6e3f5c732b3f5c5a29
+tests/endmark/b3_rows.rxt:753	--features classes	285c732b2924
+tests/endmark/b3_rows.rxt:778	--features classes	283f3a285c732b297c78285c732a3f292924
+tests/endmark/b3_rows.rxt:816	--features assertions,classes	5c735c7a
+tests/endmark/b3_rows.rxt:826	--features assertions,classes,modifiers	283f6d295c7324
+tests/endmark/b3_rows.rxt:835	--features classes --encoding=utf8	5c732b24
+tests/endmark/b3_rows.rxt:845	--features classes --encoding=utf8	285b5e2f5d2b2924
