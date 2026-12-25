@@ -1,32 +1,33 @@
-# tiearch: a choice depends on data, not on a method (2026-12-25, opus, architecture note)
+# tiearch: a choice depends on data, not on a method (2026-12-25, opus; revision 2 by lane tiearch2 after review r370)
 
-Base: d44fb7398. Note: `docs/design/choice_ties_arch.md` (DRAFT, full form). Owner's page: `tiearch_owner.md`. No `src/` change, no build go.
+Note: `docs/design/choice_ties_arch.md` revision 2. Owner's page: `tiearch_owner.md`. T = d44fb7398, `src/` unchanged since. No `src/` change, no build go.
 
 ## Summary
-All 88 ties of `choiceties_evidence/ties.tsv` put through three forms (`tiearch_evidence/forms.tsv`, totals in `forms.out`):
+| r370 | what was done | where |
+|---|---|---|
+| F1 | three conditions, not one; the third is the writer's refusal; re-run | note §5, S13, S19 |
+| F2 | the datum is what was widened (nothing, count, atomic group, lookaround), on 11 lines; line 10 is data; only half of cover's C4 may go; K262 is the example | §1, decision 6 |
+| F3 | find-all growth on line 6, re-measured by counting | §4 |
+| F4, F5 | three roads in their best form, one rule; read / edit / prove for four methods; where the named groups and the join are one thing | §2, §3 |
+| F6 | U4d does not wait, T3 is a pass of its own after it, T2 and T3 share one visit | §7 |
+| F7 | S19 (refusals), S20 (function pointers, two passes); "the 88 listed" | site map |
+| F8 | by function: 483 lines in 163 functions, plus pointer compares; additions allowed with a reason | §6 |
+| F9 | line 33 is class *fit* | §4, §5 |
+| F10 | both readers printed (76 / 7 / 5 and 74 / 4 / 10; they differ on 12); ties.tsv lines 11, 24, 51 and `mkties.py` corrected | §3 |
+| F11 | page rewritten; `untie-price` gone | owner's page |
 
-| form | carried | by an exception | not carried |
-|---|---:|---:|---:|
-| (a) pairs of methods, many-to-many (the owner's option) | 64 | 22 | 2 |
-| (b) gives and needs joined by data | 77 | 11 | 0 |
-| (c) each condition asks one named question | 41 | 10 | 37 |
-
-- LOCATE to FINISH is already joined by data; by the declared hands `cover` may finish on the VM today (`join.tsv`). Condition C1 beside the table refuses it.
-- Missing are properties (28 of 41 conditions ask for one only), not positions. No new hand is needed.
-- 28 of the 37 route masks repeat what the same row's text hook or take cell says; 2 differ (`pred-memchr`, BOUND `all`).
-- A DFA that fills moving groups: 17 places under (a), one row and 3 exceptions under (b).
-- Leaning: (b), pairs derived and printed, direct pairs as exceptions with reasons, conditions written as (c).
-- Path: masks from hooks; [ROWCONJ] with class and datum; properties, reader by reader, riding captures step 4; the check. All byte-identical. Untying is separate and priced.
+- **What the score says:** 47 ties ask for what the method decides, 29 for what the pattern decides, 12 keep a reason. The roads differ on 11 conditions, so the score picks none.
+- Leaning (c): masks, one table, one question for each datum; the join when a second finisher exists.
+- New here: a callout with a scan in front works when its one condition is opened (2 patterns); the DFA's search rows in the VM's loop crash the compiler; line 12 (open in r370) is safe only where the start table's set is the needed byte.
 
 ## Decisions
-None taken. For main: two owner questions (`tie-form`, `untie-price`); three register rows proposed in the note; an architecture critic round before any design.
-**Found in others' texts:** ties.tsv line 51 cites `known.c:315` for `cover`'s REPORT statement; at T that is C1's function, the statement is `known.c:748`.
+None taken. For main: the question `tie-form`; four register rows proposed; a short re-check of F2, F4, F5 (ruled in r370).
+`docs/dev/guide/critics.md` has the new standard for an "already allowed" claim, as ruled.
 
 ## Checks run
-- Compiler built at T; 17 patterns probed (`probe.sh`, `probe.out`). `masks.py`, `join.py`, `sites.sh` read T by `git show`/`git grep`.
-- `forms.py` asserts 88 = 51 + 37, and each form's row sums to 88.
-- By reading only: all 88 verdicts, by one reader. No second reader, no timing, no `make test` section.
-- Doc lints and `scripts/lanecheck`: see the lane's last message.
+- `open.py` on a borrowed compiler with `open.diff`: every compared artifact 2,474 to 4,546 checks, no difference from today's or libpcre2; output in `open.out`, run twice with the same verdicts. `grow.py`, `crash.sh`, `forms.py`, `sites.sh` run.
+- By reading only: the 88 verdicts, the EDIT and PROVE columns, S19's refusals, the sizes of new code.
+- No `make test-*` section, no timing of record. Doc lints and `scripts/lanecheck`: the lane's last message.
 
 ## State at handoff
-Complete as briefed. Rulings file: no entry at the last read. No queued jobs, no borrowed copies. findwhy's night timing is still owed there; the note does not depend on it.
+Complete as briefed. Rulings file: no entry at the last read. No queued jobs; both borrowed copies returned. Not mine: findwhy's night timing, K262 (lane k262).

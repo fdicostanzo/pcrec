@@ -1,49 +1,38 @@
 # A choice should depend on data, not on a method: for the owner
 
-You asked for an architectural fix, and that a choice should depend on the data it needs, not on the method that made it. We put all 88 ties on paper against your option and against one other. Nothing was changed.
+You asked for an architectural fix: a choice should depend on the data it needs, not on the method that made it. This page replaces the first one, which had mistakes. The compiler was not changed.
 
-**What surprised us.** Half of it is already built. Each way of finding a start declares what it hands on, and each way of finishing declares what it takes. By those lists, the fast window search may already be used in front of the backtracking engine. One hand-written line beside the lists says no.
+**"Even the ones that are ok today might not be good tomorrow."** You were right, and one was already not good today. Take this pattern, on a text of thirty letters `a`:
 
-**The two forms**
+    ^(?=([a-z]+)+@)a(?=(@))
 
-- *Yours, pairs of methods.* Each choice keeps a list: "window search: works with the DFA". A new method is added to each list where it fits.
-- *Joined by data.* Each method says once what it gives. Each choice says once what it needs. The compiler works out the pairs and prints them. So your many-to-many list still exists, but as a result. A pair can still be written by hand, with its reason.
+There is no `@` in the text, so the answer is "no match", and a quick look for an `@` would say so at once. pcrec skips that look when it trusts the fast scan in front to prove there is no match. Its condition asks: was a repeat count loosened to build that scan?
+None was. But the scan had left out the lookahead, so it proved nothing about the `@`. The search tries every way to split the letters and gives up. Without the `^` the look is made, and the answer comes at once.
+Our own list of 88 had this condition as needed and still true. It asked how the scan was made. It should ask whether the scan finds too much. The bug is being fixed on its own.
 
-**On `(cat)`.** The window search needs someone to take a start and an end. The backtracking engine can.
+**What the 88 ask for**
 
-    pairs:   window search: DFA             add "backtracking engine" by hand
-    data:    window search gives start+end; backtracking engine takes start+end    -> allowed
+- 47 ask for something the method alone decides, such as "does it report a start and an end?". 36 of these only repeat what the tables already say, and can be deleted.
+- 29 ask for something the pattern decides, such as "does this scan find too much?". The same kind of scan is exact for one pattern and not for the next, so no list of methods can answer it.
+- 12 stay as they are, each with a written reason: a rule of yours, an engine asked for by name, a preference.
 
-**On `(\d+)-(\d+)`, where the groups move.** Suppose the DFA learns to fill such groups, so the backtracking engine is no longer needed.
+**Three roads**
 
-    pairs:   17 places test who finishes or which engine it is; visit each one and decide
-    data:    one entry for the new method: "fills groups: yes; can give up: no; ..."  nine answers,
-             and three exceptions to read again
+- *Your list, many-to-many.* In its best form it names groups, and each pair has a reason: "window search: works with whatever takes a start and an end".
+- *Joined by data.* Each method says in one place what it gives. The compiler works out the pairs.
+- *One question for each fact.* Every condition that needs "can this give up?" calls the same small function.
 
-**The count, over all 88**
+For facts the method alone decides, the first two are the same thing: a group named after what its members hand on is the join, written from the other side. For facts the pattern decides, all three need the question. So the roads differ on 11 conditions, and our count does not pick a winner.
 
-| | carried as they are | need something extra | not carried |
-|---|---|---|---|
-| pairs of methods | 64 | 22 need a test beside the pair | 2 |
-| joined by data | 77 | 11 stay as exceptions, each with its reason | 0 |
-
-The 64 flatters the pairs: a pair never says why it is there. That is how we came to have 32 ties with no known reason.
-The 11 exceptions: three because an engine was named or a step is not switched on, two because you ruled where a call may give up, two small ones, and four that are only a preference with no measured price.
-
-**What is missing today.** Positions are declared well. Other facts are not: can this call give up, is one start tried or many, who fills the groups. The code asks "is it the backtracking engine?" instead. That was true when written. The new captures work makes it false.
+**A method to come.** Suppose the DFA learns to fill groups that move, as in `(\d+)-(\d+)`. Today 17 conditions must be read again and 3 changed. After any of the three roads it is about 13 things to read, and the same facts to prove. The difference is a forgotten answer: your list leaves the method out in silence, the join can stop the build, a question goes on giving its old answer.
 
 **Two cautions**
 
-- *Allowed is not written.* A pattern with a back reference may use a fast byte search as far as data goes, but nobody has written that code for its loop. The printed list would show such pairs as "allowed, not written".
-- *Allowed is not faster.* On most texts the window search does less work for `(cat)`, but on 8 to 16 of 96 patterns it does more. So the first steps only restate each tie and change no output. A tie with no reason would read "no price yet" and stay until measured.
+- *Allowed is not built.* For `(cat)` the window search could work in front of the backtracking engine, but three places say no. With all three opened in a test copy, six such patterns gave the right answers. Two other pairs that look allowed crashed the compiler: nobody has written their code.
+- *Allowed is not faster.* A tie is only removed with a measured price, by your rule that no kind of text may get slower.
 
-**My leaning:** join by data. Four small steps come first, none changing the output; the largest rides along with the captures work you have approved, so each line is touched once. The last step is a check that refuses a new hidden tie. It cannot catch a method test hiding behind an honest name.
+**My leaning: one question for each fact now, the join when a second method gives the same fact.** The questions are the first part of the join, so nothing is thrown away. The order: delete the 36 repeats, put the conditions in one kind of table with a reason on each, write the questions, then add a check that refuses a new tie without a reason. None of this is meant to change the output, and each step is checked for that.
+The captures work does not wait for this, and does not make it cheaper. The check would not have caught the bug above: that condition read a real fact, but the wrong one. Only running it finds that.
 
-**What would change my mind:** if the list of facts grew past about a dozen, or if nearly all of them turned out to mean "is it the backtracking engine" with no planned method that separates them. Then your pairs, with a reason beside each, are cheaper.
-
-**Two questions**
-
-- `tie-form`: join by data, with your list as the printed result? I lean yes.
-- `untie-price`: when a tie has no reason, may the search compete at once, or only with a measured price? I lean: only with a price.
-
-The verdicts on the 88 were made by reading, by one reader. A second reader should check them before anything is built.
+**One question, `tie-form`:** your list with named groups, the join, or one question for each fact with the join later? I lean to the last.
+What would change my mind: a date for the DFA that fills moving groups, then the join at once; or finding that most conditions are only preferences, then your list, because a pair with its reason is all there is to say.

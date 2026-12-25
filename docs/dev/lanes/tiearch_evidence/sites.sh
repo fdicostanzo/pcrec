@@ -13,3 +13,9 @@ echo "C-6 VM text among the NEXT rows (.emit_vm):"; g '\.emit_vm = ' | cut -d: -
 echo "C-7 the match-here machine's builder and its ask:"; g 'build_anchored_dfa\(|pcrec_cand_finish_needs\(' | cut -d: -f2-4 | cut -c1-130
 echo "C-8 the raising sites:"; g 'cc_finisher|cand_finisher_dfa|MF_USE_REPORT|USE_REPORT' | cut -d: -f2-4 | cut -c1-120
 echo "C-9 declared tables of rows in src/ (static const X y[] = {):"; g '^static const [A-Za-z_]+ +\*?[a-z_]+\[[A-Z_a-z0-9]*\] *= *\{' | wc -l
+W10='cand_finish_of\(|cand_route_of\(|fit(\.|->)(chosen|prefilter)|pcrec_artifact_has_dfa_scan|pcrec_cand_finisher_dfa|CAND_ROUTE_(VM|DFA|ATTEMPT)|\.routes *=|opts?(\.|->)engine|PCREC_ENGINE_|ENGM_(DFA|VM)|->route *[=!]='
+echo "C-10 the wider pattern (C-1 plus route, engine and mask words), lines:"; g "$W10" | wc -l
+echo "C-11 a row picked out by its function pointer:"; g '(==|!=) *(emit_|lmwalk_)[a-z_]+ *(\)|;|&|\|)' | cut -d: -f2,3
+echo "C-12 RETRY is asked on one route only (its node's own word):"; g 'CAND_SLOT_RETRY\] *= \{' | cut -d: -f2-4 | cut -c1-120
+echo "C-13 an optimizing pass that runs for one engine only:"; g 'if \(fit->chosen != ENGM_VM\) return' | cut -d: -f2,3
+echo "C-14 the bits that record what a build widened:"; g 'NFA_ERASED_[A-Z]+ *= 1u' | cut -d: -f2-4 | cut -c1-120
