@@ -9,5 +9,5 @@ SAB_DESC="the reverse-deterministic loop's fixed trail writes are left out"
 SAB_DOC_FIGURE="PREDICTED: ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='.once = base });'
-SAB_AFTER='.once = 0 });   /* SABOTAGE S5409 */'
+SAB_BEFORE='.once = base, .tested = true });'
+SAB_AFTER='.once = 0, .tested = true });   /* SABOTAGE S5409 */'

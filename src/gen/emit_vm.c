@@ -2623,7 +2623,18 @@ typedef struct {
     bool      back;     /* revdet: ... and can give back bytes it has scanned */
     long long once;     /* trail entries whatever the iterations */
     long long each;     /* trail entries an iteration */
+    bool      tested;   /* the rung tests the length before EACH iteration, so
+                         * one that starts has the body's least width left; a
+                         * rung that does not say so is charged for it */
 } RepOwn;
+
+/* Whether the counter rung tests the length before each of its iterations: a
+ * mandatory trip of K tests once (`vm_counter_phase`), so its later iterations
+ * can start where a linked call in the body has eaten what the test saw. */
+static bool vm_counter_tests_each(const Vm *v, int m)
+{
+    return m < v->unroll_k || v->unroll_k == 1;
+}
 
 /* A loop over `body` whose iteration's first byte pays `step` more. */
 static Hold hold_loop(Hold body, long long empty, long long peak, long long step)
@@ -2648,6 +2659,11 @@ static Hold hold_loop(Hold body, long long empty, long long peak, long long step
  *                               counts MULTIPLY, through `b`'s constant part.
  *  a LAZY loop left with        nothing pays for the one frame that would run
  *  iterations to go             another iteration (`lazy`).
+ *  an iteration UNDER WAY that  the byte it will consume, where the rung tests
+ *  has consumed nothing yet     the length before each iteration (`tested`):
+ *                               the byte is there. Else nobody (`late`): it is
+ *                               one more while the loop runs, unless the count
+ *                               is priced whole and has it already.
  *  a body that cannot consume   every iteration is an empty one (`never`): the
  *                               loop has no price per byte.
  *  a cut loop                   the frames go; the mandatory iterations' and
@@ -2659,12 +2675,8 @@ static Hold hold_loop(Hold body, long long empty, long long peak, long long step
  *                               artifact's trail compaction frees the repeated
  *                               writes first, and no price here counts on it.
  *
- * THE ITERATION UNDER WAY that has consumed nothing yet is not one more: every
- * rung tests, before it pushes, that a non-nullable body's least width is
- * still left (`vm_mrl_test`), so the byte that pays is there. It is there only
- * while the loop is in its body: that is why the lazy frame above, which
- * outlives the loop, is not covered. Without the tests (`v->mrl` off) the
- * iteration is one more, in `peak`.
+ * The length test covers an iteration only while the loop is in its body: that
+ * is why the lazy frame above, which outlives the loop, is not covered.
  *
  * A bounded repeat's iterations may also be counted whole, whatever they
  * consume. Which form is the smaller depends on the capacity, so a nullable
@@ -2682,20 +2694,22 @@ static void vm_hold_rep(Vm *v, Cost *c, const Ast *a, const Cost *b, RepOwn own)
     const long long lazy = !a->u.rep.greedy && !a->u.rep.possessive && opt > 0;
     const long long step = (opt > 0 && !lazy) + b->hf.empty;
     const long long note = own.each + b->ht.empty;
+    const bool untested = !(v->mrl && own.tested);
+    const bool late = untested && !whole;
 
     if (own.scan) {
         c->hf = hold_loop(b->hf, c->frames - b->frames, b->hf.empty, 0);
     } else if (own.cuts) {
         const bool all = null || m <= 1 || v->hold_whole;
-        c->hf = hold_loop(b->hf, 0, (all ? m * b->hf.empty : 0) + (opt > 0 ? step : 0),
+        c->hf = hold_loop(b->hf, 0, (all ? m * b->hf.empty : 0) + (opt > 0 || late ? step : 0),
                           all ? 0 : b->hf.empty);
     } else {
         c->hf = hold_loop(b->hf, (whole || null ? m * b->hf.empty + opt * step : 0) + lazy,
-                          v->mrl ? 0 : step, whole ? 0 : step);
+                          late ? step : 0, whole ? 0 : step);
     }
     if (own.back && (note > 0 || b->ht.per > 0)) {
         const long long bw = pcrec_minw(a->l);
-        long long runs = v->hold_len / (bw > 0 ? bw : 1);
+        long long runs = v->hold_len / (bw > 0 ? bw : 1) + untested;
         if (ends && a->u.rep.rmax < runs) runs = a->u.rep.rmax;
         own.once = pcrec_sat_add(own.once, pcrec_sat_add(
                        pcrec_sat_mul(runs, note, VM_COST_MOST),
@@ -2704,10 +2718,10 @@ static void vm_hold_rep(Vm *v, Cost *c, const Ast *a, const Cost *b, RepOwn own)
         v->hold_reads_len = true;
     }
     if (own.back && !lazy)
-        c->ht = (Hold){ .empty = own.once, .peak = b->ht.peak + (v->mrl ? 0 : note) };
+        c->ht = (Hold){ .empty = own.once, .peak = b->ht.peak };
     else
         c->ht = hold_loop(b->ht, own.once + (whole || null ? (m + opt) * note : 0),
-                          v->mrl ? 0 : note, whole ? 0 : note);
+                          late ? note : 0, whole ? 0 : note);
 
     c->fixed  = c->hf.per > 0 || c->ht.per > 0 ? 0 : m * b->fixed;
     c->open   = b->open;
@@ -2773,7 +2787,8 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
          * the trips counted whole or one an iteration. */
         const long long trips = (mm >= K ? mm / K : 0)
                               + (opt >= K ? cuts ? opt : opt / K : 0);
-        RepOwn own = { .cuts = cuts, .once = (mm >= K) + (opt >= K) };
+        RepOwn own = { .cuts = cuts, .once = (mm >= K) + (opt >= K),
+                       .tested = vm_counter_tests_each(v, a->u.rep.rmin) };
         if (v->hold_whole) own.once += trips; else own.each += trips > 0;
         if (a->u.rep.rmax < 0) {
             /* UNBOUNDED: only the mandatory prefix is the counter's, so this
@@ -2912,7 +2927,8 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
                 c->unbounded = body.unbounded || periter > 0;
             }
             c->growable = body.growable || c->unbounded || periter > 0;
-            vm_hold_rep(v, c, a, &body, (RepOwn){ .scan = true, .back = move, .once = base });
+            vm_hold_rep(v, c, a, &body, (RepOwn){ .scan = true, .back = move,
+                                                  .once = base, .tested = true });
         }
         return;
     }
@@ -2967,7 +2983,7 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
             c->unbounded = a->u.rep.rmax < 0 ? grows : body.unbounded;
             c->growable  = a->u.rep.rmax < 0 ? grows : (body.growable || c->pt > 0);
         }
-        vm_hold_rep(v, c, a, &body, (RepOwn){ .cuts = true, .once = 1 });
+        vm_hold_rep(v, c, a, &body, (RepOwn){ .cuts = true, .once = 1, .tested = true });
         return;
     }
 
@@ -2984,7 +3000,7 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
         if (a->u.rep.rmin >= 1 && pcrec_nullable(a->l)) c->trail += 1;
         vm_hold_rep(v, c, a, &body,
                     (RepOwn){ .once = a->u.rep.rmin >= 1 && pcrec_nullable(a->l),
-                              .each = pcrec_nullable(a->l) });
+                              .each = pcrec_nullable(a->l), .tested = true });
         return;
     }
 
@@ -3008,7 +3024,7 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
     c->growable = true;
     c->pf = 1 + body.frames + body.pf;
     c->pt = body.trail + body.pt;
-    vm_hold_rep(v, c, a, &body, (RepOwn){ 0 });
+    vm_hold_rep(v, c, a, &body, (RepOwn){ .tested = true });
 }
 
 /* Charges one trail entry for `\K`'s slot-0 write -- the one assertion-family
@@ -6719,7 +6735,8 @@ static void vm_counter_phase(Vm *v, int entry, const Ast *a, int count,
                     pcrec_vm_tgt_label(tail, false));
         vm_ev(v, VE_NOTE, 0, 0,
               "trip guard: the residue is a compile-time constant");
-        /* [M4.6d] ONCE PER TRIP, which is §4.5's own recommendation for this
+        /* [M4.6d] ONCE PER TRIP (`vm_counter_tests_each` says so to the
+         * price), which is §4.5's own recommendation for this
          * rung and is where the design says the check's natural home is. Past
          * the guard, K MANDATORY iterations are certain to run, so `K*bw + F`
          * is a sound compile-time minrest and a position short of it fails
