@@ -103,3 +103,6 @@ tests/endmark/b3_rows.rxt:664	--features classes,lookaround	28283f3c2162295c735c
 tests/endmark/b3_rows.rxt:691	--features assertions,classes,lookaround	285c42283f3c3d6162295c6e3f5c732b3f5c5a29
 tests/endmark/b3_rows.rxt:711	--features classes,lookaround	28283f3c3d5c57295c6e3f5c732b3f2429
 tests/endmark/b3_rows.rxt:742	--features classes,lookaround	28283f3c3d5c57295c735c733f3f283f3a5c6e7c24292429
+# pinregen landstack10 (2026-12-25): +2 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/shown/words.rxt:65	--features all	5c62285c647b347d295c62
+tests/shown/words.rxt:76	--features all --encoding=utf8	5c62285c647b347d295c62
