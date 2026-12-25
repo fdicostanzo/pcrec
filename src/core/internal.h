@@ -5386,6 +5386,7 @@ struct Ctx {
     bool                 size_stopped, size_stopped_nodes, size_rung_past_nodes;
     bool                 size_ask_nodes;
     SizeRefusal          size_ref;          /* K207: what the final diagnostic says */
+    struct PcrecWideMade *wide_made;   /* the lowering's byte trees (lower_enc.c, K260) */
 #ifdef PCREC_SIZE_FLOOR_CHECK   /* a test build's record (compile_driver) */
     bool                 size_floor_asked, size_floor_handoff;
     unsigned long long   size_floor_max, size_floor_total_max;
@@ -8137,6 +8138,9 @@ void pcrec_postresolve(Ctx *cx, Ast *root);
  * carries the derivation and the call site restates which constraints it
  * satisfies. Returns the (possibly new) root, which `compile.c` PUBLISHES. */
 Ast *pcrec_lower_enc(Ctx *cx, Ast *root);
+/* K260: an internal error where a byte tree that equal wide classes share was
+ * written to after the lowering built it. Asked at the end of an attempt. */
+void pcrec_lower_shared_check(Ctx *cx);
 /* [M5.0 stage 2] Decode ONE pattern character at byte offset `at`, per the
  * compile's encoding; `*len` gets its byte length (>= 1). Under `byte` this
  * is the byte itself; under `utf8` a full decode that `pcrec_ctx_fail`s on
