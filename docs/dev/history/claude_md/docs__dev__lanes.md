@@ -4884,3 +4884,4 @@ never edited afterwards.
 - `capdesign4_report.md`, `capdesign4_evidence/` — the same design repaired for U4d after review r359 (2026-12-24, lane capdesign4, opus): the search never calls match-here (rule, repair, both candidates measured), the reader table from U4a's code, a witness for each asker, 10 M calls with texts of 65 KB and caller buffers.
 - `plantcheck_report.md` — every mech plant still compiles (2026-12-24, lane plantcheck, sonnet): `m6read_check_sab_anchors.py --compile`, `[SABCOMPILE]` in test-codegen, S4793 repaired.
 - `cutsuite_report.md` — K259: a mech arm whose runner ends non-zero with 0 failures is unmeasured; seven plants keep their symbol used (2026-12-24, lane cutsuite, sonnet).
+- `mechtrust_report.md` — review r362 repaired on the joined K259 and compile-pass branches: one `LOADERS` table, two mech arms (2026-12-24, lane mechtrust, sonnet).
