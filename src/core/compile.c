@@ -4201,7 +4201,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * "decision and reason together" as a table): the row that
              * applies gives both the collapse and `VM_PREFILTER_LANG_WHY`,
              * which is what makes `prefilter_lang_why >= PFLW_FORCED` iff
-             * `prefilter_collapsed` a structural fact. It covers the
+             * `prefilter_collapsed` a structural fact on an attempt whose
+             * machines were built. It covers the
              * `chosen != ENGM_DFA` conjunct for free: a DFA artifact takes no
              * VM prefilter decision, emits no stamp, and lands in the
              * non-collapsing rows.

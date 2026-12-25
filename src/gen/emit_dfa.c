@@ -5709,18 +5709,18 @@ static unsigned dfa_walk_bit(const Job *job, const Dfa *d)
 /* Is role `bit` in the artifact's walked set (declared at the top, with its
  * readers)? The path's members for the forward, reverse and anchored
  * machines, the `_match` VERIFY body for the anchored, the iterator's retry
- * need for the notempty machine. The VERIFY body walks the anchored machine
- * only where the DFA emitter writes `_match`: the VM's `_match` is finished
- * by a FINISH row of the same name and runs its program ([ENG-TDFA] U4d-ii). */
+ * need for the notempty machine. The anchored machine is a member wherever a
+ * VERIFY `_match` walks it: the match-here root selects `verify-at`, whose
+ * need on the DFA route is that machine. The `_match` form is not asked here,
+ * since the VM's `_match` is finished by a FINISH row of the same name and
+ * runs its program (review r373 F3). */
 static bool dfa_walks(Ctx *cx, unsigned bit)
 {
     switch (bit) {
     case DFA_WALK_FWD:  return (cand_path_members(cx) & (CAND_MF | CAND_MATT)) != 0;
     case DFA_WALK_REV:  return (cand_path_members(cx) & CAND_MR) != 0;
     case DFA_WALK_ANCH:
-        return (cand_path_members(cx) & CAND_MA) != 0 ||
-               (dfa_writes_entries(cx) && dfa_match_entries_emitted(cx) &&
-                dfa_match_form(cx) == PCREC_FIN_VERIFY);
+        return (cand_path_members(cx) & CAND_MA) != 0;
     case DFA_WALK_RETRY:
         return pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
                (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0;

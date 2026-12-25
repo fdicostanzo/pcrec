@@ -4028,8 +4028,9 @@ typedef struct {
      *                 emitted-size cap, and the collapsed prefilter is what
      *                 makes it shippable. Frank's ruling B in one value.
      *
-     * `prefilter_lang_why >= PFLW_FORCED` iff `prefilter_collapsed`, and it is
-     * STRUCTURAL rather than agreed: `src/core/compile.c`'s ladder branches on
+     * `prefilter_lang_why >= PFLW_FORCED` iff `prefilter_collapsed` on an
+     * attempt whose machines were built (a refused exact build leaves the
+     * reason written and the other not), and it is STRUCTURAL rather than agreed: `src/core/compile.c`'s ladder branches on
      * the decision it just made, not on a re-walk of the conjuncts.
      *
      * THERE IS NO `denied` VALUE, and its absence is a measurement rather than

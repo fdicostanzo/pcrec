@@ -12578,7 +12578,8 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
          * NO SECOND DERIVATION HERE. Both halves come off `EngineFit`, written
          * once at `src/core/compile.c`'s gate; this site formats and does not
          * decide. `prefilter_lang_why >= PFLW_FORCED` iff
-         * `prefilter_collapsed` (internal.h), which is the cross-check
+         * `prefilter_collapsed` on an attempt whose machines were built
+         * (internal.h), which is the cross-check
          * tests/codegen/run_prefilter_collapse.sh §2 asserts on the artifact
          * rather than on the predicate. */
         switch (job->fit.prefilter_lang_why) {

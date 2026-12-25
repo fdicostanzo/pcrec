@@ -341,12 +341,17 @@ fi
 MACHINERY=' TIER_NOTE CHARGE_WORK PRUNE_TOO_SHORT PRUNE_CLAMP_SPAN TRAIL TRAIL_CHECK SET PUSH CUT CALL ITER_INIT PASS FAIL '
 nstamp=0; dbad=""
 for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all --engine=vm" \
-            "compound|(?:^,)ab\$|" "layout|/user|--part-residual=shared" "callout|a(?C1)b|--features all"; do
+            "compound|^abc|x+\$|" "layout|/user|--part-residual=shared" "callout|a(?C1)b|--features all"; do
     what="${spec%%|*}"; rest="${spec#*|}"; pat="${rest%|*}"; extra="${rest##*|}"
     # shellcheck disable=SC2086
     if ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o - $extra --pattern "$pat" > "$WORKDIR/d.c" 2>/dev/null ||
        ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" $extra --emit-facts --pattern "$pat" > "$WORKDIR/d.l" 2>/dev/null; then
         dbad="$dbad $what: '$pat' did not compile;"; continue
+    fi
+    # The compound witness is there for the parts' rows: it must be one.
+    if [ "$what" = compound ] &&
+       { ! grep -q '^#define RX_COMPOUND "' "$WORKDIR/d.c" || grep -q '^#define RX_COMPOUND "none"' "$WORKDIR/d.c"; }; then
+        dbad="$dbad $what: '$pat' is not a compound;"
     fi
     grep -E '^#define (RX_|PCREC_FEATURE_)[A-Za-z0-9_]+' "$WORKDIR/d.c" |
         awk -v mach="$MACHINERY" '{

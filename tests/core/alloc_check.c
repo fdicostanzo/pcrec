@@ -1144,9 +1144,9 @@ typedef struct { long long n; const char *f[TRACE_CAP]; int l[TRACE_CAP]; } Trac
 static Trace tr_hookless, tr_hooked, tr_emit;
 static long long hooked_at = -1;
 
-static void w5_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
+static void w5_hook(Ctx *cx, void *ud)
 {
-    (void)cx; (void)artifact; (void)len; (void)ud;
+    (void)cx; (void)ud;
     hooked_at = call_n;
 }
 
@@ -1199,9 +1199,9 @@ static long long w5_profile(int mode, Trace *t)
  * 1 = a partial value. */
 static int em_partial = -1;
 
-static void em_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
+static void em_hook(Ctx *cx, void *ud)
 {
-    (void)artifact; (void)len; (void)ud;
+    (void)ud;
     const PatFacts *pf = &cx->job->pf;
     const EndMark *em = &pf->end_mark;
     em_partial = pf->why[PF_END_MARK].status != PF_ST_ABSENT ? -1

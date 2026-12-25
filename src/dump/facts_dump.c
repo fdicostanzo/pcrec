@@ -249,7 +249,7 @@ char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
     pcrec_sb_splice(&s, &r.facts);
     pcrec_sb_puts(&s,
         "#section decisions\n"
-        "# The artifact's own value stamps, read off the emitted C as written:\n"
+        "# The artifact's own value stamps, recorded as each was written:\n"
         "# the route and emission DECISIONS the record does not hold (D124).\n"
         "#encoding\tstamp\tvalue\n");
     pcrec_sb_splice(&s, &r.dec);
