@@ -1,6 +1,14 @@
 # charspan: a DFA over character kinds: where its gain comes from, and the table that would choose it
 
-Study, 2026-12-24, lane charspan. No compiler code changed. Counts are instructions a byte; the cycle run is queued (State at handoff).
+Study, 2026-12-24, lane charspan; crashed cells and timing, 2026-12-25, lane charrep. No compiler code changed.
+
+**In plain words.**
+Stepping by kind of character is faster in real time: two thirds of today's cycles (median), at the same number of instructions.
+It helps most on text in one non-Latin script, and is about even when the script changes at every character.
+It is slower in one place seen: searching for a capital letter in text that has none (3 times), in the study's own plain skip loop.
+The nine crashes were old study programs with a broken decoder, never rebuilt. The compiler's own output showed no memory fault.
+So the finding from counting holds. The first timing of one half of the cells was wrong and has been run again.
+Next to design: how the new step sits behind the start searches the compiler already has.
 
 ## Summary
 
@@ -10,13 +18,44 @@ Study, 2026-12-24, lane charspan. No compiler code changed. Counts are instructi
 - **Size.** The object is a tenth of today's (median) where the table picks the new form; 13 of 168 measured patterns grow, at worst to twice (one that can never match, more).
 - **Work, only in places.** On the six test patterns the two forms execute about the same number of instructions (1.04 of today; 0.95 on texts with no word lists). Where today already steps by character (`\b` with `--ucp`) the new form does 0.29 of the work, and on negated sets (`\P{Lu}`) 0.6. Elsewhere it is equal.
 - **State as code, not as a table row.** This is the largest single choice: a row per state costs 1.31 times as much. The span loop you asked about gives 5 %.
-- The prototype's 0.82 is a time, and I count equal instructions, so that gain is cheaper instructions (no chain of table loads), not fewer. That is an inference until the queued run is read.
+- The prototype's 0.82 is a time, and I count equal instructions, so that gain is cheaper instructions (no chain of table loads), not fewer. The timing confirms it (Timing, below).
 
 *Why the paused trial costs 1.1 to 2.6 of today.* Two things: it reads a table row per state, and it finds a three-byte character by a binary search (Thai, Japanese). Putting its class test, rows and no span loop into my generator gives 1.58; the trial itself measures 1.59. Its paged table for two-byte characters is slightly better than the prototype's test (0.93) and is worth keeping.
 
 *What does not fit.* Values of inner groups (`(\p{L}+)@` finds the span, not group 1). Patterns such as `\p{Lu}.{0,14}x`, which need too many states in any alphabet. Text that changes script at every character: 332 branch misses a KB against 114 today; whole words of mixed scripts are near today (124 against 101).
 
 *The front is where it could be lost.* Behind a weaker first search the form was up to 490 times today's work. Behind today's searches it is not. So the start table stays, and the new form stands behind it.
+
+## Timing
+
+89 of 89 cells, 7 patterns, both text sets, pinned, best of 9 (`charspan_evidence/time.tsv`, read with `time_sum.py`, which leaves out pattern `e`, the byte-step case, and `onerun`). Cycles over today's, median:
+
+| form | all | by text set | instructions, for comparison |
+|---|---|---|---|
+| character step, state as code (`utf8_code_span`) | 0.66 | 0.56 (Thai, Han) to 1.01 (script changes every character); Japanese 1.73 is pattern `g` alone, below | 1.02 |
+| same, state as a table row | 0.75 | | 1.23 |
+| same, no span loop | 0.76 | | 1.09 |
+| code-point class test | 0.81 | | 1.41 |
+| the paused trial | 1.01 | 2.79 over the new form on random Thai | 1.33 |
+
+(The instructions column is my median over all 82 cells with `e` in and `onerun` out, so it is not on exactly the same cells.)
+
+- **The counted finding holds, and is stronger in time than in instructions.** Equal instructions, fewer cycles: the gain is cheaper instructions. By pattern (cycles over today): `a` 0.66, `b` 0.76, `d` 0.58, `f` 0.72, `g` 0.85, `e` 1.00.
+- State as code is worth less in cycles than counted: a row costs 1.10 times the code form (counted 1.31). The span loop 1.05. The class test is the large choice: code point 1.25, the trial's binary search 2.1 to 2.8 on Thai.
+- Extra branch misses cost little: random script changes are at parity (1.01).
+- Slower than today: 10 of 89 cells. Four are `\p{Lu}\p{L}+` on Thai, Han and Japanese text with no match (3.0 times: the study's skip is a plain byte loop, 10 instructions a byte against today's 6). Two are the same pattern on English-like text (1.3, 1.5). Four are within 16 % on mixed-script text.
+- Quiet: the run followed a `make test` (1-minute load 2.0). On the second text set (555 cells, programs unchanged) it agrees with the 01:02 run within 2 % (5th to 95th percentile).
+- **Next design question:** can the character step be entered behind today's own start searches without losing, for every one of them? Shown (by counts) for three, not for `run-pinned`, `handoff` or the bounded rows; the `g` cells show what a weaker skip costs.
+- Not answered by this run: the lines of row 5 (all seven patterns but `e` are far over them).
+
+## The nine crashed cells
+
+- **Cause: stale study programs.** The first build of the generator never stored the decoded code point (`*cp=v` missing in `_dec`), so the `cp` and `trial` test forms indexed their tables with an uninitialised value. Thai and mixed text reach the decoder by its 3-byte `E0` lead; there `trial_code_flat` faulted in `trial_code_flat_seg` (AddressSanitizer). The generator was fixed before the first commit, and the second text set was built with the fix, but the first set's programs (`one/`, built 19:44) were never rebuilt, and `time.py` timed them.
+- **The counting run did crash** on the same programs: its raw file there holds 522 of 1050 rows. `one.py` prints the return code and goes on. The committed `one_counts.tsv` has all 1050 rows with equal answers, so it came from a fixed build.
+- **What it could have touched:** `cp_*` and `trial_*` forms of set `one` only. No committed count: rebuilt from today's `cs.py`, every form of both sets gives the committed answers, and `two_counts.tsv` is within 2 % everywhere. `one_counts.tsv` differed by over 2 % in 297 rows (it predated later front searches in `cs.py`, above all for `e`); it is replaced by the rebuilt counts and the figures quoted from it are updated. The 01:02 timing of set `one` is void (its `cp` forms also answered wrongly); it is replaced.
+- **pcrec's own output** (`today.c`, `vm.c`, the trial's `trial.c`), built with AddressSanitizer, exact-size buffers, every text of both sets plus every prefix and suffix up to 600 bytes: no fault. Pattern `c` is too slow under the sanitizer for full texts: first 16 KB of each, and prefixes and suffixes, `today.c` (a VM there, which gives up with its step code on Japanese) and `trial.c`; its `vm.c` not run.
+- **The repaired forms**, the same check: 12 forms, 7 patterns, 0 answers differ from today's (`c`: 16 KB cuts, and not compared where today gives up).
+- `time.py` now takes the build directory, refuses a program older than `cs.py`, and fails a cell whose answers differ from today's.
 
 ## The table
 
@@ -87,7 +126,7 @@ The 10 are mostly a counted or positive set that is rare in the text. The 8 are 
 3. State growth (point 3) is not caused by wide classes: `[A-Z].{0,n}x` has the same counts.
    - `\p{Lu}.{0,n}x` doubles with every step of n (8228 at n = 12) and stays so after merging. It declines and stays a VM behind a filter.
    - `(?:\p{Lu}\p{L}{1,n} ){2,4}\d` doubles while being built (514 at n = 5) but only 40 states are needed. It declines too. No cure designed.
-4. For main to rule: the lines of row 5, which are a size choice by these counts (after the cycle run); whether `state-code` goes first and alone; whether row 3 stays (I did not measure anchored patterns; today's C for them is as large as for the others).
+4. For main to rule: the lines of row 5, which are a size choice (the cycle run does not speak to them); whether `state-code` goes first and alone (it is worth 10 % in cycles, measured on the character form, not the byte form); whether row 3 stays (I did not measure anchored patterns; today's C for them is as large as for the others).
 
 ## Checks run
 
@@ -102,6 +141,7 @@ The 10 are mostly a counted or positive set that is rare in the text. The 8 are 
 
 ## State at handoff
 
-- OWED: cycles a byte, queue job `300-charspan-time`, not before 01:02 on 2026-12-25, output `/var/tmp/pcrec-pcrec/scratch/charspan/time.tsv`; read it with `charspan_evidence/time_sum.py`. It decides the 0.82 and the cost of the extra branch misses. It runs programs in that scratch directory: keep it until then.
-- Evidence: `charspan_evidence/` (README there). Rulings file: no entries.
+- Nothing owed. Timing: queue job `200-main-charrep-time`, green, 89 of 89.
+- Evidence: `charspan_evidence/` (README there). Rulings file: no entries for lane charrep.
+- The programs are rebuilt by `one.py`; the timed build is in the charrep scratch directory and is not needed again.
 - Limits: my generator is a model in Python; `state-code` counts for ASCII come from three patterns.
