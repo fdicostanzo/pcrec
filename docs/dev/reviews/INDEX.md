@@ -271,3 +271,4 @@ Older entries: NOTES.md "Index entries moved out of CLAUDE.md" sections, and the
 - 2026-12-24 r362 mechtrust-code (one critic): lane/cutsuite a1f7432f1 (K259) and lane/plantcheck 4b7bb0fbd -- the scoring rule holds; the compile check misses plants under trace guards.
 - 2026-12-25 r363 ceiling3-code (one critic): lane/ceiling b1256866d (K236) -- no give-up at or below a stamp in about 3,000 patterns; one live cost term had no witness.
 - 2026-12-25 r364 capu4c-code (one critic): lane/capu4c 3ae72e715 ([ENG-TDFA] U4c) -- 22.4 M compared calls, 0 wrong groups; one blinded test set still expected the old refusal, three holes in the new check.
+- 2026-12-25 r365 capdesign4-design (one critic): fixcap_design.md's split ([ENG-TDFA] U4d) against the built U4a to U4c -- 7.8 M calls, 0 wrong spans; the split moves match-here through the unroll factor, a late match in a long line is x2 to x24, the no-match loss is wider than six patterns.
