@@ -10863,3 +10863,10 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING.** A DESIGN go, queued; NO build go: he sees the design before anything is built.
 - **Told to him.** 0.66 of today's time (median) and about a tenth of the object size in the study; 10 of 89 cells slower, four of them 3 times (`\p{Lu}\p{L}+` on text without a match: the study's plain skip loop), which the design mends first. Evidence: docs/dev/lanes/charspan_report.md.
 - **The design keeps his earlier point** (2026-12-24): the choice between stepping by byte and by character is a decision table. It is written on the seam of D234 addendum 2 (each option says what it can provide for the pattern).
+
+## D236 — `give-up-price`: the give-up fix lands with its cost for a caller that moves the start up (Frank, 2026-12-25, session 164)
+
+- **Asked,** with the table of review r377 F4 and its cause read from the emitted code (one line, D233): "May the give-up fix land with this cost, once its repairs pass their tests?" Verbatim: "give up price: yes".
+- **RULING, his.** K262's fix lands after its repairs pass. The accepted cost: the needed-byte test behind the scan reads on once per call, so a program that calls again from each next position pays that read each time. `\G(?!(b+)+#)a(?=(@))` on all `a`, every start: 1.5 to 1.6 million instructions at 4 KB, 6 to 16 at 16 KB, 24 to 214 at 64 KB. Patterns searched backward from the end pay it too: `([a-z]+)+@$(?=(\n))`, 156 to 218 at 64 KB.
+- **Not affected:** one call, `^`, find-all by `_next`, match-here. Main already has this shape where the test stands in front (the same pattern without `\G`: 210 million).
+- **Filed with it, as told to him:** the possible cure, [REQ-TEST-LATE]. No go for it was asked.

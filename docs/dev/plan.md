@@ -392,6 +392,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     status (2026-12-25): not started, no go
     trigger: the next edit of src/facts/req.c for its own reason, or the owner's word
     witness: `(?=([a-z]+)+@)a` on 30 `a`s gives up (-2), with and without `^`; the needed `@` is never tested. A change of the FACT (src/facts/req.c), not of a reader; the byte may stand past the match's end, so every reader that places it inside the match is checked first
+  - [REQ-TEST-LATE] STATE:not-started — the needed-byte test runs only once an attempt has cost as much as the read would
+    filed: 2026-12-25 main (session 164), from review r377 F4
+    status (2026-12-25): an idea, neither designed nor measured
+    trigger: a tokenizer-like caller (`\G`, start moved up) or bench cell where the per-call read is a measurable share; or a second such loss
+    refs: K262; decisions D236, D77; [REQ-PAST-LAST]; docs/dev/reviews/2026-12-25-r377-k262-code.md
+    Aim: no give-up, and no read on calls that fail or match at once. Costs to weigh: a check in the step count, one more state to test.
   - [L3-CONS-REENTRY] STATE:not-started — the forward scan re-enters on a BACK run's consumed extent (K' >= 0)
     filed: 2026-11-20 manager (review 2026-11-20-r65-l3feat A step 2, HOUSE-6 unlock 1; lane l3r65 wrote the row)
     status (2026-11-20): filed; nothing designed. L3's pick rule keeps BASE's run where a re-entry exists; this would let BACK keep it too
