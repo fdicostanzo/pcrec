@@ -110,6 +110,9 @@ def cyc(a, b='', top='(?:a|ab|b)*c'):
     return '(?(DEFINE)(?<A>%s)%s)(?&A)%s' % (a, b and '(?<B>%s)' % b, top)
 
 
+TREE = cyc(z(64) + '(?:ab{23}|b{36}' + '(?&A)' * 6 + ')')
+OWN = {TREE: 'b' * 36 + ('a' + 'b' * 23) * 6}    # a text no drawn one comes near
+
 FIXED = [  # (pattern, --backtrack-frames, None for the default, or a list of options): shapes every run holds
     ('(?:(a)?){40}x', 24), ('(?:(a)?){20}x', 60), ('(?:|a){30}x', 24),
     ('()()()()()()()()()(?>(?:(a)|b|ab)*)cccccccccc', 40), ('(?:(?:(a)?){6}b?){7}x', 40), ('((?=a|b)(?1)?(a)|b)', 40),
@@ -143,6 +146,8 @@ FIXED = [  # (pattern, --backtrack-frames, None for the default, or a list of op
     (cyc('a(?:' + z(9) + '(?:' + z(9) + '(?&A))+)*'), 107),
     # the last activation stands with no byte, and so does each of a chain;
     (cyc(z(14) + 'a(?:(?&A)|)'), 114), (cyc(z(24) + '(?&B)', z(24) + 'a(?:(?&A)|)'), 184),
+    # finished activations whose least width leaves a remainder, in a text that ends six of them for each open one;
+    (TREE, 440),
     # two bytes in front of the call do not share an odd entry;
     (cyc(z(11) + 'ab(?:(?&A)|)bb'), 200),
     # a call back from inside a lookaround reads bytes again: no price;
@@ -199,7 +204,8 @@ def batch(args):
             f.write('#include "%s.h"\n#define CEIL_NCAPS_%s %d\n' % (n, n, c))
         f.write('#endif\n')
         for n, p, c, fl, a in units:
-            f.write('CEIL_UNIT(%s, %s, %d, %d, "%s")\n' % (n, cstr(p), len(p.encode()), fl, a.replace('\xe9', '\\351')))
+            f.write('CEIL_UNIT(%s, %s, %d, %d, "%s", "%s")\n'
+                    % (n, cstr(p), len(p.encode()), fl, a.replace('\xe9', '\\351'), OWN.get(p, '')))
     exe = os.path.join(d, 't')
     flags = (['-DCEIL_PCRE2'] + os.environ.get('CEIL_CFLAGS', '').split()) if LIBS else []
     r = subprocess.run([TIMEOUT, '900', CC, '-O1', '-w', '-std=gnu11', *GENCFLAGS, *flags, '-I', d, '-o', exe, DRIVER,

@@ -1,13 +1,14 @@
 /* tests/vm/ceiling_driver.c -- holds each artifact of one batch to its stamped
  * subject ceiling (docs/spec/match_api.md §6, field 11). ceiling_check.py
  * writes `units.h` beside the artifacts: one CEIL_UNIT(prefix, pattern, flags,
- * alphabet) line each.
+ * alphabet, own text or "") line each.
  *
  * For every subject length up to the stamp and every text of the family below,
  * `<p>_search` and `<p>_match_caps` must not give up for want of capacity, nor,
  * on every text without a replaced tail, `<p>_match` and both calls from
- * position 1, nor, on the random texts, `<p>_next` to the end. An answer of `<p>_search` is compared with libpcre2's, span and
- * groups, where it has one (CEIL_PCRE2). Past the stamp the first length that
+ * position 1, nor, on the random texts, `<p>_next` to the end. An answer of
+ * `<p>_search` is compared with libpcre2's, span and groups, where it has one
+ * (CEIL_PCRE2). Past the stamp the first length that
  * gives up is looked for, to say how loose the stamp is.
  *
  * A stamp of 0 says that NO length gives up: every length up to PAST is run,
@@ -26,7 +27,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define CEIL_UNIT(p, pat, len, flags, alpha)
+#define CEIL_UNIT(p, pat, len, flags, alpha, own)
 #include "units.h"
 #undef CEIL_UNIT
 
@@ -40,6 +41,7 @@ typedef struct {
     size_t plen;
     unsigned flags;                 /* CEIL_CASELESS, CEIL_UTF */
     const char *alpha;
+    const char *own;                /* a text of its own, cut to each length */
     const struct rx_info *info;
     int (*search)(const unsigned char *, size_t, size_t, ptrdiff_t (*)[2]);
     ptrdiff_t (*match_caps)(const rx_ctx *, ptrdiff_t (*)[2]);
@@ -49,8 +51,8 @@ typedef struct {
 } Unit;
 
 static const Unit units[] = {
-#define CEIL_UNIT(p, pat, len, flags, alpha) \
-    { #p, pat, len, flags, alpha, &p##_info, p##_search, p##_match_caps, p##_match, p##_next, CEIL_NCAPS_##p },
+#define CEIL_UNIT(p, pat, len, flags, alpha, own) \
+    { #p, pat, len, flags, alpha, own, &p##_info, p##_search, p##_match_caps, p##_match, p##_next, CEIL_NCAPS_##p },
 #include "units.h"
 #undef CEIL_UNIT
 };
@@ -110,7 +112,7 @@ int main(int argc, char **argv)
     for (size_t i = 0; i < sizeof units / sizeof *units; i++) {
         const Unit *u = &units[i];
         const long stamp = (long)u->info->subject_ceiling;
-        const size_t na = strlen(u->alpha);
+        const size_t na = strlen(u->alpha), nown = strlen(u->own);
         const long most = stamp ? stamp + past : FREE_MOST;
         const long held = stamp ? stamp : most;    /* no give-up up to here */
         long first = -1, ran = 0, compared = 0, bad = 0, diff = 0;
@@ -125,13 +127,17 @@ int main(int argc, char **argv)
         text = malloc((size_t)most + 1);
         for (long n = 0; n <= most && (n <= held || first < 0); n += stamp || n < past ? 1 : 9) {
             /* every word of up to `longest` letters repeated, then with its last byte
-             * replaced by each letter, then a few random texts */
+             * replaced by each letter, then a few random texts, then the unit's own */
             for (int w = 1, words = (int)na; w <= longest; w++, words *= (int)na) {
-                for (int k = 0; k < words + (w == longest ? 12 : 0); k++) {
+                for (int k = 0; k < words + (w == longest ? 12 + (nown > 0) : 0); k++) {
                     for (int tail = -1; tail < (int)na; tail++) {
                         if (n == 0 && (w > 1 || k || tail >= 0)) continue;
                         for (long j = 0; j < n; j++) {
                             int d = k;
+                            if (k == words + 12) {
+                                text[j] = (unsigned char)u->own[(size_t)j % nown];
+                                continue;
+                            }
                             if (k >= words) {
                                 seed = seed * 1103515245u + 12345u;
                                 d = (int)(seed >> 16);
