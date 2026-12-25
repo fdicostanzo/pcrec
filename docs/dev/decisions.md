@@ -10451,6 +10451,7 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Addendum 4 (2026-12-12, owner `tag-loss-bar`).** Asked: which speed bar the tagged DFA's class-pure timing check (against today's capturing VM hybrid) applies before landing: (a) D186's "no regime loses beyond noise; a losing regime narrows the row's condition", with D206 addendum 4's frozen same-program noise floor (p95, about 1.04) and the verdict rule frozen before the data, a loss that cannot be narrowed coming to the owner as an explicit EXCEPTION; or (b) the 2026-11-17 speed gate's "a few percentage on rare forms was ok". The owner's answer, verbatim: "A". So the check GATES the landing under D186 + D206 add. 4; with addendum 3, classes found later are narrowed the same way. Main's theory given with the question (hand-reasoned, not measured): under the note's stage-1 route (untagged scan, tagged finish over the matched span) the likeliest losing class is long matched spans inside a capturing loop (a register write per iteration breaks a pure stay; register row 52), so the design's fail-fast census (D191 add. 1) carries a pre-registered probe on that class (manager's call).
 - **Addendum 5 (2026-12-12, owner `tag-cap-dial`, and an observation).** Asked: does the tagged DFA's size cap get a PUBLIC raise-only dial (as D206 (3) and its addendum 1 gave the lookaround cells budget), no dial, or decide after the bench; the manager's lean was the middle path: yes in principle, raise-only, the design choosing the cap's unit, no dial if the cap is structural rather than a size a caller can usefully raise; the field ships in [IFACE-PUSH]. The owner's answer, verbatim: "tag-cap-dial: agree (a) with lean." The question had no option lettered (a); main read it as agreement with the lean (recorded as such, to be confirmed at the design round). In the same message, an OBSERVATION (not a ruling; his words: "Can be established later"): "would it ever be ok to use the capture dfa as the only matcher stage. Like the capture is at the end or some other set?" Main's reply (hand-reasoned): yes for classes where tags cost the scan nothing or the scan is the finish: anchored patterns; patterns whose every tag is a fixed offset from the match start or end (`foo(bar)`: group 1 = end-3..end); tags written only outside loops. RUN at main 25a77da65: `foo(bar)`, `^(a|b)c`, `x+(yz)` each compile to `RX_ENGINE "vm"` with the hybrid prefilter. Carried to the design step as a single-stage admission question, not scheduled.
 - **Addendum 6 (2026-12-12, owner DIRECTION after the tdfaeval evaluation).** The evaluation (docs/design/dfa_engine/tdfa_eval.md, merge 460206df2) split the 739 measured captures-only patterns into 409 whose every group is a fixed offset of the match span (no extra pass of any kind), 217 needing an operation-free finish pass, and 113 needing the tagged finish (the shared-sentinel form, answer-exact in its prototype). The owner's words, verbatim: "My concern is the overlap of ideas. Perhaps the best first course is the capture optimization that doesn't require an extra pass of any kind. That puts the rest on even footing. From there we can see what is worth it timed against that". Recorded as: stage 1 is ONLY the no-extra-pass capture optimization (the engine-neutral fixed-offset fact and its consumers); the finish pass (operation-free and tagged) is designed and timed LATER against the post-stage-1 tree as its baseline; the `finish-loop-shape` question is deferred with them.
+- **Addendum 7 (2026-12-24, owner BUILD GO, `captures-build-go`).** Verbatim: "start on the first step as designed. i assumed we didn't want it on the first pass as it has more starts and therefore more possible capture points and therefore more bookkeeping." Recorded as the go for docs/design/dfa_engine/fixcap_design.md's U4a to U4d (fixed-place captures filled from the match span). MAIN'S READING, told to him: "as designed" includes the six patterns of `class-string-search` (they land with the rest only if the timing run confirms them, with the flag that restores today's code; the search choice is mended later for both kinds); the merge of U4d stays gated by the design's section 6. His second sentence agrees with tdfa_eval.md §1 (no tags in the unanchored forward scan). Not ruled: recording groups in the REVERSE walk where only one split is possible, his idea of the same evening, to be counted over the 374 patterns whose groups are not all at a fixed place.
 
 ## D209 — Directory guides name files, nothing more; no code-move tool (Frank 2026-12-11)
 
@@ -10625,6 +10626,31 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **LEAN, his, not a rule yet:** a loss that a subject analysis repairs is acceptable. The kin of D186 addendum 4 ("We are only providing defaults"). When a cell above the bar is put to him, say whether an analysis of its text repairs it, by a run.
 - **Checked:** both do. With `pcrec-analyze --scan freq` of the text and `--analysis`, both patterns are searched at the position they have today (`@1`, `@0`).
 
+### D221 addendum 3 — `pair-stop`: PAIR lands with the old test order and a price in cycles (Frank, 2026-12-24, session 163)
+
+- **The question he answered.** "May the two-byte search land, with the old check order restored and the better cost estimate added?"
+- **His words.** > Pair stop: yes
+- **RULING.** Yes, on those two repairs. (1) After a hit the text is tested before the byte in front, as before PAIR. (2) The choice is priced in cycles, 0.041 x searches + hits a byte x 19.9 (one byte) or 24.8 (a pair), in place of "a pair counts double".
+- **What he was told.** Over 261 timed searches: 6 % faster on average with the built-in table (131 faster, 97 slower); about 23 % with the text's own shares and the new price, which avoids 95 of the 97 and gives up 2 of the 131; with the built-in table the price barely helps. A Turkish phrase at x1.10 is chance (an early false hit); `(?:(?<=b)|(?<=x))cd` at x1.05 is repaired by the old order. The worst: a Vietnamese word at x5.8, `(?i)ab(?-i:c)` at x2.2 on English and x2.7 on C source.
+- **RULING, what follows from it:** those named cells are accepted as they stand. A loss of a kind he has not accepted still stops the work and goes back to him.
+- **Not proposed as work:** letting the first search resume after a false hit (it would cure the Turkish phrase). An idea for [ANCHOR-FIND-SPEED]'s follow-ups.
+- **Evidence.** docs/dev/lanes/pairwhy_report.md on lane/pairfix (72f0b8601).
+
+### D221 addendum 4 — `common-letter-losses`: PAIR may land with two more named patterns above the bar (Frank, 2026-12-24, session 164)
+
+- **The question he answered.** May the two-byte search land with two more patterns over the x1.65 limit, whose new search letter is rare in the built-in table and common in those texts?
+- **His words.** > common letter losses: yes
+- **RULING.** Yes. Accepted as shown to him: `(?:x(?<=ax)|y)cd` on a log (x6.4), key-value lines (x3.7), C source (x2.7) and JSON (x1.9); `(?:(?<=xw)a|(?<=yw)b)cd` on key-value lines with the backtracking engine (x3.3). A new named cell above the bar still goes to him.
+- **Checked by a run, before he was asked:** naming an analysis of the text (`pcrec-analyze --scan freq`, `--analysis`) gives x0.85 to x1.02 on all seven cells, answers equal. This is the third loss of the kind he leans to accept (addendum 2); still a lean, not a rule.
+- **Not answered here:** `text-first`, the test order; the landing waits for it.
+
+### D221 addendum 5 — `text-first`: the text is tested first in every pattern, as an interim step (Frank, 2026-12-24, session 164)
+
+- **The question he answered.** After the search finds a candidate, may the rest of the fixed word be tested before the character in front of it in every pattern (28 byte patterns move, 27 to an order they never had; 5 % less processor time on average, up to 16 to 18 % more on a few)?
+- **His words.** > text-first: is this an always check the text first? can it be based on rarity? i approve as an interrim step
+- **RULING.** Yes, as an INTERIM step. The order cells' losses as shown to him are accepted (`.{3}cat` and `[ab]/user` on a web log, `[ab]foo|[cd]foo` on a log, `(?<!x)ab(?<!xb)` on key-value lines). `--memfn=no-text-first` restores today's order.
+- **What it is interim to:** an order decided by rarity, filed as [TEST-ORDER-RATE]. Not a go for it.
+
 ## D222 — `intersection-go`: build `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
 
 - **His words.** > intersection-go: go
@@ -10715,3 +10741,39 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **D229 addendum 1 (`jump-rule`, Frank, 2026-12-24).** As worded above, the exception for a pattern that skips by a fixed text covered 20 of the 54 patterns; one of them needs it. He asked "what's the rule to decide this?", and was asked: "is it all right for all 20 patterns to move to the new search if the limit on the backward read proves correct, and otherwise to keep today's search only for the patterns that first rule picks out?" His words: > jump-rule: yes
   RULING, in this order: (1) if the backward read can be limited to the place the jump gave, no pattern is an exception; (2) else today's search is kept only where the backward read can go past the fixed text and carry on without limit, a fact read from the pattern's machine, never a list. It replaces the exception in the RULING above.
   He was told that both are reasoned on paper only. The design lane (caretdesign) tests (1) first.
+
+## D230 — `borrow a tree`: a command makes the source copies our tests need and removes each when its test ends (Frank, 2026-12-24, session 163)
+
+- **What he asked for.** > Also, process wise, can we have our usage remove their own tmp files as they are finished with them so not as much needs to be cleaned up?
+- **The question he answered.** "Shall I build that command, which deletes its own source copies as soon as each test ends, and make it the rule for all our agents?"
+- **His words.** > borrow a tree: yes
+- **RULING.** (1) A command makes a copy of the source at a commit, runs the test in it, and removes the copy when the test ends. (2) It removes only a copy it made itself in that same run, through `scripts/saferemove.py`'s checked list, one file at a time; anything unexpected keeps the copy and says so (D226, D216). (3) A copy is kept only when asked for by name. (4) It is the rule for all our agents, with a check at delivery that lists copies left behind.
+- **Why.** Measured the same day: of the ten largest scratch folders (61 GB) 56 GB, 91 %, was 169 built copies of the source tree.
+- **To be measured, not ruled:** smaller copies that share unchanged build files.
+- **Beside it.** `scripts/scratchprune` (D226) stays as the net under it, unchanged.
+
+## D231 — `early-test-price`: the early test for a needed byte lands at its price (Frank, 2026-12-24, session 163)
+
+- **The question he answered.** "May the early check land at this price, including the doubling on that one rare shape?"
+- **His words.** > early-test-price: yes.
+- **RULING.** Yes, the code as it stands (review r348). K249's repair: the landmark walk tests whether a byte the match needs is still ahead, once the walk has spent about as much as the test costs.
+- **What he was told** (counted instructions against today): text with false starts and no needed byte, typically 10 to 50 times fewer, one case about 200; text full of matches 1.04, at worst 1.09; under 100 bytes at worst 1.57, about 60 instructions; one rare shape at worst 2.0 (2 of 402 generated patterns, none in the corpus), linear and on a cheap search. No answer moved in 28 million compared calls.
+- **Beside it, his OBSERVATION and not a ruling,** on `(?<=x)q[^;]*;`: > If xq were found, then search for ;  but that's the match, not just a predicate that's its possible
+  He is right, by a run (instructions a search, 16 KiB of `q`): once `xq` is found the first `;` ahead ends the match, and if there is none the whole search is over, since no later start can have one. Today the attempt steps to it byte by byte: 114,847 for a match, 7 a byte, where a jump to one byte costs about 0.1 a byte. The separate test is still needed where no attempt gets that far: with no `x` in the text 1,016,469 today, 20,142 with the test. Two parts for [CLASS-RUN-SKIP]: the jump over `[^;]*`, and "an attempt that ran to the end without the needed byte ends the search". No build go was asked or given (D212 addendum 1).
+
+## D232 — `unicode-word-price`: the character walk keeps the whole-word test and starts at the word it found (Frank, 2026-12-24, session 163)
+
+- **The question he answered.** "Shall I add that to the needed-byte change before it lands, accepting about 2.3 times today's cost on the text full of `o`s?" ("That": make the search start at the found word, for `(*UCP)\bfoo\b` and its kin.)
+- **What led to it.** He asked how this differs from the search for rare bytes, why words are not searched for everywhere, and whether it is kit work. The answer: `\bfoo\b` without `(*UCP)` does search for the word and then checks its edges; the character walk was given the test only, and the place found was thrown away.
+- **His words.** > unicode-word-price: yes proceed. I this is part of existing stuff. This looks just like kits find candidate window with proven spans.
+- **RULING.** Yes to both. The start moves by the hand-off the other searches have, where the word lies at a known distance from the start of the match; no new mechanism.
+- **What he was told** (scratch copy, one pattern, instructions, 64 KB; today / as built / from the found word): prose without the word 1,085,180 / 107,365 / 107,364; the word at the end 1,085,440 / 1,127,633 / 107,633; every 500 bytes 1,119,275 / 1,172,464 / 148,366; `foo ` repeated 3,981,354 / 5,424,353 / 5,145,825; `o` repeated, then ` foo` 1,048,862 / 3,410,629 / 2,427,565.
+- **OBSERVATION, his.** > Also, \b is two different checks in my mind for the different directions it can take. Because we know the foo is to the right of the first one, we know what the first one searches for. Admittedly tricky with utf.
+  So next to a known word character `\b` is `(?<!\w)` before it and `(?!\w)` after it: one character each, read at the found word, and no walk. The search named `cover` does this where the edges are bytes; a UTF-8 character before the word is 1 to 4 bytes, which its fixed window does not take. Filed as [WORD-EDGE-AT-HIT]; the lane measures it.
+
+### D232 addendum 1 — `unicode-word-worst`: it lands with the higher worst case (Frank, 2026-12-24, session 163)
+
+- **The question he answered.** "May this land with a worst case of about 3.7 times today's cost on texts of one repeated letter, instead of the 2.3 I told you?"
+- **His words.** > land it
+- **RULING.** Yes. The worst is 3.72 where the word is at no fixed distance from the start of the match (`(*UCP)(?m)\bx*fo{2,3}(?:é|x)?\b`), 2.93 where it is, both on one repeated letter, and linear. A loss of another kind still goes back to him.
+- **What he was told** (171 patterns, texts of 1 KB and up, instructions against main): ordinary prose, 1,002 readings, 896 at least 10 % cheaper, 8 dearer, worst 1.20; the word back to back, 334 readings, worst 1.59; one repeated letter, 948 readings, 300 cheaper, 456 dearer. Not taken: the test only where the distance is fixed.

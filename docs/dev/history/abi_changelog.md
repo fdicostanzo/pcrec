@@ -23,7 +23,7 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `119` on every artifact today (K249, lanes needbyte and needbyte2 2026-12-24; 118 -> 119,
+- **`rx_info.abi` is `120` on every artifact today (K249, lanes needbyte and needbyte2 2026-12-24; 119 -> 120,
   provisional until the landing assigns it; `match_api.md` §6.3.7¶7-¶8 and ¶11, `tuning.md` §2.29¶5, §2.41¶4,
   §2.54¶1 and ¶4).** THE PRE-CHECK STAYS WHERE THE SEARCH LOOKS FOR ANOTHER BYTE. `<PREFIX>_REQ_WHY` reads
   `"emitted"` where it read `"dominated"`, and the pre-check is written, on two scans. (1) `"landmark-walk"`, where
@@ -35,6 +35,11 @@ the bump's own commit.**
   from a match's start is finite the walk starts at its hit, and `<PREFIX>_REQ_HANDOFF` reads that distance where it
   read `"none"` (D232, lane needbyte4). No entry, member, stamp name
   or value set changed. Every other artifact moves in the `abi` digits only.
+- **`rx_info.abi` was `119` (K248, lane bugset3 2026-12-24; 118 -> 119;
+  `match_api.md` §11.9¶4, ¶4a, ¶4b).** A CODE BLOCK'S `#line` AND PADDING. Where a line of the closure is spelled in
+  256 bytes or more, the `#line` of its code block names the file by the real path of its directory. Code past column
+  1,000 of the pattern is not padded to that column; the segment's comment still gives it. Only code-bearing
+  artifacts move, beyond the number itself. No entry, member, stamp name or value set changed.
 - **`rx_info.abi` was `118` (K36, K209, K233, lane stampabi 2026-12-23; 117 -> 118,
   provisional until the landing assigns it; `match_api.md` §6 field 11, §6.3.4¶7-¶9, `tuning.md` §2.13¶3,
   `limits.md` §8a¶2).** THREE STAMPS AND A GUARD TELL THE TRUTH. (1) K36: a call-bearing VM artifact's region exit

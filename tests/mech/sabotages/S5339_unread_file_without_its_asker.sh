@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/cli/run_cli_tests.sh|assert_eq "K256 |3'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (!c->by)'
-SAB_AFTER='    if (1)   /* SABOTAGE S5339 */'
+SAB_BEFORE='    if (c->by) pcrec_message_add('
+SAB_AFTER='    if (0) pcrec_message_add(   /* SABOTAGE S5339 */'

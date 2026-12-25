@@ -206,6 +206,8 @@ once in `scripts/tmpdir.sh`.
   work goes sooner, by the plain `scripts/scratchprune`. Rules, undo and the
   marker file the root needs: `docs/dev/cleanup/scratchprune.md` (D226).
   Self-tests: `scripts/tests/tmpdir.sh.test`, `scripts/tests/scratchprune.test`.
+- A copy of the source for one test: `scripts/borrowtree` (D230), which removes it when the test
+  ends; its test, `scripts/tests/borrowtree.test`, is in `make test-remover` too.
 - Claude Code's own task/output files (`/tmp/claude-<uid>`) are not ours.
 
 ## The `.rxt` test format and driver protocol

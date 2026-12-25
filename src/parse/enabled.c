@@ -57,6 +57,7 @@
 #include <string.h>
 
 #include "core/internal.h"
+#include "../shared/message_fit.h"
 
 static unsigned g_enabled_features;     /* FEAT_* mask; empty at start */
 
@@ -366,11 +367,11 @@ int pcrec_enabled_resolve_spec(const char *spec, unsigned *mask_out,
             unsigned bits = 0;
             if (!set_bits(p, len, &bits)) bits = find_module_bits(p, len);
             if (bits & invoker_only_mask()) {
-                snprintf(err, errsz, INVOKER_ONLY_MSG, (int)len, p);
+                pcrec_message_fit(err, errsz, INVOKER_ONLY_MSG, (int)len, p);
                 return -1;
             }
             if (!bits) {
-                snprintf(err, errsz, "unknown module '%.*s' (names are "
+                pcrec_message_fit(err, errsz, "unknown module '%.*s' (names are "
                          "--list-syntax's module column; also 'all', "
                          "'none', or a named set: std1)", (int)len, p);
                 return -1;
@@ -437,7 +438,7 @@ int pcrec_code_grant_resolve(const char *spec, unsigned *mask_out, char *err,
                 for (size_t i = 0; i < nl; i++)
                     snprintf(langs + strlen(langs), sizeof langs - strlen(langs),
                              "%s%s", i ? ", " : "", L[i].tag);
-                snprintf(err, errsz, "unknown code language '%.*s' in "
+                pcrec_message_fit(err, errsz, "unknown code language '%.*s' in "
                          "--allow-code (the languages are: %s)", (int)len, p,
                          langs);
                 return -1;

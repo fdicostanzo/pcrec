@@ -6406,7 +6406,7 @@ static void vm_opt_chain(Vm *v, int entry, const Ast *body, int count,
                          int next, bool greedy, long long bw);
 static void vm_poss_chain(Vm *v, int entry, const Ast *body, int count,
                           int next, int mslot, long long bw, bool pref_ok);
-static void vm_star(Vm *v, int cur, const Ast *a, int next, int lastg);
+static void vm_star(Vm *v, int cur, const Ast *a, int next, int lastg, bool greedy);
 static int vm_star_lastg(Vm *v, const Ast *a);
 static int vm_lastg_entry(Vm *v, int entry, int lastg);
 
@@ -6818,7 +6818,8 @@ static void vm_counter_rep(Vm *v, int entry, const Ast *a, int next,
          * defect this wave is required to carry. */
         if (cuts) {
             int cutl = vm_label(v);
-            vm_star(v, cur, a, cutl, lastg);
+            vm_star(v, cur, a, cutl, lastg,
+                    a->u.rep.greedy || a->u.rep.possessive);
             vm_lbl(v, cutl, "counter rung, unbounded tail: the loop is "
                             "complete -- cut back to the mark (K29)");
             vm_cut(v, mark, "cut: the loop is complete and owns no live "
@@ -6826,7 +6827,7 @@ static void vm_counter_rep(Vm *v, int entry, const Ast *a, int next,
             vm_goto(v, next);
             return;
         }
-        vm_star(v, cur, a, next, lastg);
+        vm_star(v, cur, a, next, lastg, a->u.rep.greedy);
         return;
     }
     if (nopt == 0) {
@@ -6897,8 +6898,14 @@ static int vm_lastg_entry(Vm *v, int entry, int lastg)
  * `lastg` is the guard slot the caller's LAST MANDATORY iteration wrote
  * (vm_star_lastg), or -1 where there is none: the star then reuses it as its
  * own guard and tests it once at entry (K128, below). With -1 the emitted
- * text is the extraction's, byte for byte. */
-static void vm_star(Vm *v, int cur, const Ast *a, int next, int lastg)
+ * text is the extraction's, byte for byte.
+ *
+ * `greedy` is the CALLER'S: a caller that cuts at `next` passes the cut's
+ * licence, "greedy or proved possessive", as `vm_poss_star`'s callers do. A
+ * lazy loop that is cut at its exit must run to the top first; left as it is
+ * written it leaves at once and the cut discards the frame that would have
+ * gone on (K258). */
+static void vm_star(Vm *v, int cur, const Ast *a, int next, int lastg, bool greedy)
 {
     /* the unbounded star */
     bool guard = pcrec_nullable(a->l);
@@ -6929,7 +6936,7 @@ static void vm_star(Vm *v, int cur, const Ast *a, int next, int lastg)
     }
 
     vm_lbl(v, top, vm_rolef(v, "unbounded repeat, %s, frames rung%s",
-                            a->u.rep.greedy ? "greedy" : "lazy",
+                            greedy ? "greedy" : "lazy",
                             guard ? ", nullable body (empty-iteration guard)"
                                   : ""));
     /* [M4.6d] cut before push, at the top of every iteration. A nullable body
@@ -6941,7 +6948,7 @@ static void vm_star(Vm *v, int cur, const Ast *a, int next, int lastg)
     if (guard)
         vm_set(v, gslot, "(ptrdiff_t)scan_position",
                "empty-iteration guard: where this iteration began");
-    if (a->u.rep.greedy) {
+    if (greedy) {
         vm_push(v, exit, "another iteration preferred; resume is the EXIT");
         vm_goto(v, bentry);
     } else {
@@ -7172,7 +7179,7 @@ static PCREC_OWN_FRAME void vm_rep(Vm *v, int entry, const Ast *a, int next, boo
         return;
     }
 
-    vm_star(v, cur, a, next, lastg);
+    vm_star(v, cur, a, next, lastg, a->u.rep.greedy);
 }
 
 /* ---- [M6.4.2] THE ATOMIC GROUP ------------------------------------------
