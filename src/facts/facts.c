@@ -901,9 +901,7 @@ static void pf_force_one(Ctx *cx, PfFactId f)
         /* the failed derivation's partial value is never cached (r165 R-2) */
         pf_cache_empty(pf, f, (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0, NULL });
         if (cx->err) cx->err->msg[0] = 0;
-        cx->failed_nomem = false;
-        cx->failed_internal = false;
-        cx->failed_unread = false;
+        cx->cause = PCREC_CAUSE_NONE;
         return;
     }
     pf_ask(cx, f, false);

@@ -236,8 +236,9 @@ static void sink_stamp_int(void *u, const char *name, long long value)
 static size_t mark_count(const StrBuf *sb, const char *mark)
 {
     size_t n = 0;
-    for (const char *m = sb->p ? strstr(sb->p, mark) : NULL; m; m = strstr(m + 1, mark))
-        n++;
+    const size_t ml = strlen(mark);
+    const char *m = sb->p ? sb->p : "", *end = m + strlen(m);
+    for (; (m = pcrec_text_find(m, end, mark, ml)) != NULL; m++) n++;
     return n;
 }
 

@@ -23,12 +23,11 @@
 # Every other block in the file still passes: that is the point of the row and
 # the reason the two-hop cell was written.
 #
-# `changed` GOES UNUSED UNDER THE EDIT and gcc says so (-Wunused-but-set-
-# variable); `-Werror` is deliberately not the default (CLAUDE.md, R5-Q1), so
-# the sabotaged tree still builds and the row scores on behaviour.
+# The code after the edited line is unreachable under the edit, so the tree
+# still builds and the row scores on behaviour.
 #
-# [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move", [r127 COST-1]): re-anchored to the one loop's IN-COMPONENT round loop (cg_loop):
-# Gauss-Seidel stops after round 1. Under the SCC order a DAG needs no second
+# [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move", [r127 COST-1]): re-anchored to the one loop's IN-COMPONENT round loop (cg_iterate):
+# it stops after round 1. Under the SCC order a DAG needs no second
 # round and the followed column saturates, so the plant now concerns the
 # OPAQUE columns (minw, cwmax) of a nontrivial component only; its
 # inlookaround.rxt witnesses read the table and no longer reach it. The
@@ -38,8 +37,8 @@ SAB_ID="S171-cwmax-fixpoint-one-round"
 SAB_FILE="src/opt/callgraph.c"
 SAB_SUITES="harness"
 SAB_HARNESS_TARGET="tests/recursion/mrl.rxt"
-SAB_DESC='the one loop iterates a nontrivial component of an opaque column (minw, cwmax) for ONE Gauss-Seidel round, so a call in a five-group cycle keeps its column'\''s top (minw = infinity) and the MRL prune refuses subjects that match'
+SAB_DESC='the one loop iterates a nontrivial component of an opaque column (minw, cwmax) for ONE round, so a call in a five-group cycle keeps its column'\''s top (minw = infinity) and the MRL prune refuses subjects that match'
 SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 (tools/review/plant.sh S171, harness on tests/recursion/mrl.rxt): 6 FAIL lines, the round-bound block (xxaxxa answers no match; its five g lines cannot verify). The matrix figure is owed at the slot.'
 SAB_COUNT=1
-SAB_BEFORE='            if (!changed) break;'
-SAB_AFTER='            break;   /* SABOTAGE S171: one round only */'
+SAB_BEFORE='        if (!l->eval(l, r)) continue;'
+SAB_AFTER='        l->eval(l, r); continue;   /* SABOTAGE S171: one round only */'

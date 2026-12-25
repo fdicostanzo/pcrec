@@ -1,0 +1,121 @@
+Compilers: main 72bee4bf1, one 7c42a70c3 (onecause merged), two e053021b4 (slowuni too).
+
+== scripts/emit_sweep.py --ref-bin main --bin one|two (8,369 patterns, 506 composition files, 7 listings), all streams; then with -e utf8
+sw1_byte: 22 stream verdicts at 0 movers (self-check and real), others 0, emit_sweep: DONE rc=0
+sw1_utf8: 16 stream verdicts at 0 movers (self-check and real), others 0, emit_sweep: DONE rc=0
+sw2_byte: 22 stream verdicts at 0 movers (self-check and real), others 0, emit_sweep: DONE rc=0
+sw2_utf8: 16 stream verdicts at 0 movers (self-check and real), others 0, emit_sweep: DONE rc=0
+
+== wrapcmp.py main one
+auto wit compound 1
+auto wit rc0 16
+dfa group compound 2675
+dfa group rc0 3121
+dfa group rc1 3361
+dfa plain compound 2678
+dfa plain rc0 3127
+dfa plain rc1 3355
+dfa wit compound 3
+dfa wit rc0 7
+dfa wit rc1 9
+dfa-u8 group compound 2673
+dfa-u8 group rc0 3137
+dfa-u8 group rc1 3345
+dfa-u8 plain compound 2676
+dfa-u8 plain rc0 3144
+dfa-u8 plain rc1 3338
+dfa-u8 wit compound 3
+dfa-u8 wit rc0 7
+dfa-u8 wit rc1 9
+nocap group compound 3332
+nocap group rc0 5677
+nocap group rc1 805
+nocap plain compound 3384
+nocap plain rc0 5787
+nocap plain rc1 695
+nocap wit compound 10
+nocap wit rc0 16
+nocap-u8-min group compound 3354
+nocap-u8-min group rc0 5747
+nocap-u8-min group rc1 735
+nocap-u8-min plain compound 3406
+nocap-u8-min plain rc0 5857
+nocap-u8-min plain rc1 625
+nocap-u8-min wit compound 10
+nocap-u8-min wit rc0 16
+compiles compared 51936 moved 0
+
+== wrapcmp.py main two: compiles compared 51936 moved 0
+== wrapcmp.py, both built with low_limits.diff: compiles compared 51936 moved 0; compounds there:
+auto wit compound 1
+dfa group compound 2571
+dfa plain compound 2574
+dfa wit compound 3
+dfa-u8 group compound 2249
+dfa-u8 plain compound 2260
+dfa-u8 wit compound 3
+nocap group compound 3197
+nocap plain compound 3249
+nocap wit compound 10
+nocap-u8-min group compound 2900
+nocap-u8-min plain compound 2951
+nocap-u8-min wit compound 10
+== control: two with S5359's plant, every 60th pattern: moved, ^#|(?!https?:)[\w:/.]{1,200}$ and four more witnesses
+
+== slowuni_evidence/cyc.py main two 91 1000: runs 3000 by exit {0: 3000} moved 0
+
+== slowuni_evidence/prem.py, instructions of one compile, main then two
+[prem_main]
+== main plain
+uni    n=2000          449M ins             27 MB        cpu 0
+uni    n=4000         1178M ins x2.62       83 MB x3.07  cpu 0
+uni    n=8000         4190M ins x3.56      144 MB x1.74  cpu 0
+uni    n=16000        5944M ins x1.42      153 MB x1.06  cpu 0
+lb     n=500           544M ins             17 MB        cpu 0
+lb     n=1000         7223M ins x13.29       40 MB x2.39  cpu 
+lb     n=2000         5977M ins x0.83       68 MB x1.72  cpu 0
+dcls   n=1000          272M ins             11 MB        cpu 0
+dcls   n=2000          667M ins x2.45       16 MB x1.55  cpu 0
+dcls   n=4000         1882M ins x2.82       28 MB x1.69  cpu 0
+rfwd   n=1000          263M ins              6 MB        cpu 0
+rfwd   n=2000          526M ins x2.00        9 MB x1.38  cpu 0
+rfwd   n=4000         1052M ins x2.00       14 MB x1.54  cpu 0
+waves  n=1000         2934M ins             11 MB        cpu 0
+waves  n=2000         7508M ins x2.56       19 MB x1.67  cpu 0
+waves  n=4000        21492M ins x2.86       34 MB x1.82  cpu 2
+[prem_two]
+== two plain
+uni    n=2000          447M ins             27 MB        cpu 0
+uni    n=4000         1175M ins x2.63       83 MB x3.06  cpu 0
+uni    n=8000         4126M ins x3.51      144 MB x1.74  cpu 0
+uni    n=16000        5817M ins x1.41      153 MB x1.06  cpu 0
+lb     n=500           541M ins             17 MB        cpu 0
+lb     n=1000         6785M ins x12.55       40 MB x2.37  cpu 
+lb     n=2000         5951M ins x0.88       68 MB x1.72  cpu 0
+dcls   n=1000          194M ins             11 MB        cpu 0
+dcls   n=2000          373M ins x1.92       16 MB x1.55  cpu 0
+dcls   n=4000          733M ins x1.97       28 MB x1.71  cpu 0
+rfwd   n=1000          265M ins              6 MB        cpu 0
+rfwd   n=2000          529M ins x2.00        9 MB x1.39  cpu 0
+rfwd   n=4000         1061M ins x2.00       14 MB x1.55  cpu 0
+waves  n=1000         2631M ins             11 MB        cpu 0
+waves  n=2000         6295M ins x2.39       19 MB x1.66  cpu 0
+waves  n=4000        16630M ins x2.64       34 MB x1.83  cpu 1
+[prem2_main]
+slow   n=500           743M ins              7 MB        cpu 0
+slow   n=1000         2297M ins x3.09        9 MB x1.40  cpu 0
+slow   n=2000         7840M ins x3.41       15 MB x1.63  cpu 1
+slow   n=4000        28687M ins x3.66       26 MB x1.75  cpu 4
+== asan
+uni    n=8000        38688M ins            308 MB        cpu 2
+uni    n=16000      110270M ins x2.85      319 MB x1.04  cpu 6
+[prem2_two]
+slow   n=500           340M ins              7 MB        cpu 0
+slow   n=1000          678M ins x1.99        9 MB x1.44  cpu 0
+slow   n=2000         1351M ins x1.99       15 MB x1.62  cpu 0
+slow   n=4000         2701M ins x2.00       27 MB x1.74  cpu 0
+== asan
+uni    n=8000        17334M ins            308 MB        cpu 0
+uni    n=16000       24464M ins x1.41      332 MB x1.08  cpu 1
+uni    n=32000       38728M ins x1.58      404 MB x1.22  cpu 2
+uni    n=64000       67252M ins x1.74      508 MB x1.26  cpu 4

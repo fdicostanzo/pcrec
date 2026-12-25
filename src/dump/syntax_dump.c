@@ -886,8 +886,15 @@ static PcrecBuiltStatus built_status_probe(const RegRow *r, int enc)
          * this is a registry defect for tests/registry/registry_check.c to
          * fail on, never a status this dump may assert. */
         pcrec_arena_free(&cx.arena);
+        switch (cx.cause) {
         /* A raise for want of memory says nothing about the row (K99). */
-        if (cx.failed_nomem) return PCREC_BUILT_NOMEM;
+        case PCREC_CAUSE_NOMEM:    return PCREC_BUILT_NOMEM;
+        case PCREC_CAUSE_INTERNAL:
+        case PCREC_CAUSE_UNREAD:
+        case PCREC_CAUSE_NONE:     return PCREC_BUILT_DEFECT;
+        case PCREC_CAUSE_REFUSED:
+        case PCREC_CAUSE_DECLINED: break;
+        }
         /* [M6.4.2] A NON-DOORWAY ROW RAISES INSTEAD OF RETURNING, and for it a
          * raise is the ORDINARY unbuilt answer rather than a defect: the
          * doorway arm below classifies on a RETURNED `ExtResult`, while the

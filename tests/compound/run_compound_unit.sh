@@ -67,7 +67,7 @@ HARNESS="${PCREC_HARNESS:-$(dirname "${PCREC:-$ROOT_DIR/build/pcrec}")/pcrec-har
 echo "== B4: the decline controls, by first failing conjunct =="
 python3 "$SCRIPT_DIR/check_declines.py" "$DRIVE" "$SCRIPT_DIR/split_cases.tsv" \
     "$SCRIPT_DIR/declines.tsv" || rc=1
-echo "== B4 K175: a part compile gets the parent's composer and definition set; a refused part is a named decline =="
+echo "== B4 K175: a part compile gets the parent's composer and definition set; a declined part is named =="
 k175_hook() { # MODE WANT
     local got; got="$("$DRIVE" walk-hook "$1" '^ab|c$' 2>&1)"
     if [ "$got" = "$2" ]; then echo "ok: walk-hook $1: $got"
@@ -75,7 +75,11 @@ k175_hook() { # MODE WANT
 }
 k175_hook plain admit   # control: the stand-in composer changes nothing, the row admits
 k175_hook defs admit    # the part carries the parent's definition set record itself
-k175_hook fail A1b      # a part compile that refuses is named A1b, never read as A2
+k175_hook decline A1b   # a part compile that declines is named A1b, never read as A2
+k175_hook fail refused  # a part refused where its whole pattern was not is the compile's failure (K235)
+echo "== K235: only a part that declines falls back to the plain form =="
+"$DRIVE" walk-faults '^abc|x+$' '^abc|(?:a|b)*a(?:a|b){10}$' \
+    '^#|(?!https?:)[\w:/.]{1,200}$' 2>/dev/null || rc=1
 echo "== B4: the admitted population, by ID =="
 python3 "$SCRIPT_DIR/check_admitted.py" "$PCREC" "$ROOT_DIR" "$SCRIPT_DIR/admitted.tsv" \
     --jobs "$JOBS" || rc=1

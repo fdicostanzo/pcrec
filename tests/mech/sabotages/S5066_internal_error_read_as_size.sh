@@ -8,5 +8,5 @@ SAB_DESC='an internal error carries no label of its own, so a ladder trial or th
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5066.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='(cx->failed_internal ? FIT_L_INTERNAL : 0u) |'
-SAB_AFTER='(0 && cx->failed_internal ? FIT_L_INTERNAL : 0u) |   /* SABOTAGE S5066 */'
+SAB_BEFORE='    case PCREC_CAUSE_INTERNAL: return FIT_L_INTERNAL;'
+SAB_AFTER='    case PCREC_CAUSE_INTERNAL: return 0;   /* SABOTAGE S5066 */'

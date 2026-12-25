@@ -5933,7 +5933,7 @@ recorded per shard and stack-depth headroom is read per compiler.
   x12-15 per doubling (group.poss.last.lit 0.33 s at depth 64, 5.2 s at 128, 45 s at 250 under -j8); the character spines
   (`lit`, `[ab]`, `(?:a|b)`, `\p{L}` classes) were quadratic from n=1000 to 4000, then dropped at 8000. Since the
   K150 fix (2026-12-21) the landmark walk's part is linear; `spine/uni` still steps x3.1 to x3.3 from 4000 to 8000
-  (a REPORT line in each of three runs), and that step is another pass's (K162).
+  (a REPORT line in each of three runs), x2.9 on 2026-12-24: that step is the DFA attempt filling its element budget (K162, K200).
 - **Tiers.** The default tier is every cell but the OCCASIONAL ones, the cells MEASURED costly by nature
   (`OCCASIONAL_COSTLY` in run_growth.py; owner ruling growth-time-bound (3): "edge cells that stay costly by nature after the fix").
   The tier is EMPTY today: the 108 named compile-only cells (`limit-cell-matcher-cost`) measured at most 25 s CPU after K159, so

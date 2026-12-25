@@ -1,0 +1,15 @@
+# K235 part-failure census, base f5fd29092 (census.py, flagcensus.py over part_log_wrap.c). count<TAB>role|rc|decline|message (digits as N)
+## default limits: byte, utf8, --engine=dfa, --size-cap=refuse, --tune=min-size, --no-captures; 8345 corpus pattern lines each
+764	q|ok|-|-
+763	f|ok|-|-
+365	q|failed|nothing killed|compound part: the derivation declines: nothing killed
+## low limits (-DPCREC_MAX_VM_EMIT_CODE_BYTES=30000 -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 -DPCREC_MAX_AUTO_DFA_ELEMS=3000): byte, utf8, --size-cap=refuse, --engine=dfa
+484	q|ok|-|-
+484	f|ok|-|-
+239	q|failed|nothing killed|compound part: the derivation declines: nothing killed
+10	q|failed|-|pattern too large: N bytes of emitted C source (limit N, ~N KB .o). Lower a repeat count, or raise --max-emit-bytes; see limits.md "Handling an oversized artifact"
+## 36 axis options x byte, utf8 over the 125 distinct patterns whose walk compiles a part
+6118	q|ok|-|-
+6117	f|ok|-|-
+2808	q|failed|nothing killed|compound part: the derivation declines: nothing killed
+1	f|failed|-|pattern too large: N bytes of emitted C source (limit N, ~N KB .o). Lower a repeat count, or raise --max-emit-bytes; see limits.md "Handling an oversized artifact"

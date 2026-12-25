@@ -366,7 +366,7 @@ static void frame_rules(void)
             pcrec_frame_land(&fx, &fx_top);
         }
         expect(!fx_bottom_hit, "frame (6b): the attempt's FAIL frame below never sees a failure the per-ask frame received");
-        fx.failed_nomem = false;
+        fx.cause = PCREC_CAUSE_NONE;
         fx_err.msg[0] = 0;
     }
     pcrec_frame_pop(&fx, &fx_top);

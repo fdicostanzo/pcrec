@@ -4,11 +4,16 @@
 #   bash tests/mech/run_sabotage_matrix.sh S5212
 SAB_ID="S5212-part-nomem-swallowed"
 SAB_FILE="src/core/compound.c"
-SAB_SUITES="resource"
+SAB_SUITES="resource compound"
 SAB_DESC='a compound part that ran out of memory is read as one that refused the pattern, so the compile ships the plain artifact (K228 re-opened)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5212."
 SAB_REACH_POP='tests/core/alloc_check.c|"W6 \(compound split\)"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        case PCREC_BROKE_NOMEM:    pcrec_ctx_nomem(w->cx);'
-SAB_AFTER='        case PCREC_BROKE_NOMEM:    break;   /* SABOTAGE S5212 */'
+SAB_BEFORE='    case PCREC_CAUSE_NOMEM:
+    case PCREC_CAUSE_INTERNAL:
+    case PCREC_CAUSE_UNREAD:'
+SAB_AFTER='    case PCREC_CAUSE_NOMEM:
+        return;   /* SABOTAGE S5212 */
+    case PCREC_CAUSE_INTERNAL:
+    case PCREC_CAUSE_UNREAD:'

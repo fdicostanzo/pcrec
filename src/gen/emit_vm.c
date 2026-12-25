@@ -1906,12 +1906,13 @@ static const int *vm_cls_reads(Vm *v)
 {
     int *reads = pcrec_arena_alloc(&v->cx->arena, (size_t)(v->ncls ? v->ncls : 1) * sizeof *reads);
     const char *needle = vm_rolef(v, "(%s_class_bitmap", v->p);
-    const char *q = pcrec_vm_stmt_text(v->sb);
-    while ((q = strstr(q, needle)) != NULL) {
-        char *end;
-        q += strlen(needle);
-        long ci = strtol(q, &end, 10);
-        if (end != q && *end == '[' && ci >= 0 && ci < v->ncls) reads[ci]++;
+    const size_t nl = strlen(needle);
+    const char *q = pcrec_vm_stmt_text(v->sb), *end = q + strlen(q);
+    while ((q = pcrec_text_find(q, end, needle, nl)) != NULL) {
+        char *after;
+        q += nl;
+        long ci = strtol(q, &after, 10);
+        if (after != q && *after == '[' && ci >= 0 && ci < v->ncls) reads[ci]++;
     }
     return reads;
 }
@@ -15399,10 +15400,10 @@ void pcrec_emit_vm(Ctx *cx, Ast *root)
     VmReseed rs;
 
     /* [COMPOUND] a one-attempt bound needs the DFA attempt loop (compound.md
-     * §A.5); a VM search bounded that way is B6's, so here the compile REFUSES. */
+     * §A.5); a VM search bounded that way is B6's, so here the compile DECLINES. */
     if (pcrec_emit_one_attempt(cx))
-        pcrec_ctx_fail(cx, 0, "a one-attempt bound needs the DFA attempt "
-                       "route, and this pattern takes the VM");
+        pcrec_ctx_decline(cx, 0, "a one-attempt bound needs the DFA attempt "
+                          "route, and this pattern takes the VM");
     vm_init(&v, cx, root, &g);
     vm_plan(&v, root, &pl);
     vm_plan_entry(&v, &pl, &en);
