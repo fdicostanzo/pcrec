@@ -8810,8 +8810,10 @@ static bool vm_zero_calls(Vm *v, const Ast *a, const int *pos,
                           const ZeroCall **out)
 {
     switch (a->k) {
-    case A_CLASS: case A_WCLASS:
+    case A_CLASS:
         return false;
+    case A_WCLASS:
+        return vm_zero_calls(v, a->l, pos, out);
     case A_EMPTY: case A_EOL: case A_VAR: case A_CALLOUT: case A_CTX:
     case A_GSTART: case A_BREF: case A_KRESET:
         return true;
