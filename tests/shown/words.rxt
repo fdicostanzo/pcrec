@@ -1,0 +1,271 @@
+# Word boundaries and \w runs.
+# Patterns shown to the owner (tests/shown/CLAUDE.md). Generated from the .gen.py beside this file;
+# every expectation is libpcre2 10.46's.
+
+pattern \b\d*eee\W
+features all
+m "-- 12eee! --" 3 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 12eee! \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+n "x12eee! 12eeex"
+n ""
+m "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz 7eee. eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" 3001 3006
+mg "12eee! ; 12eee! ; 12eee!" 3
+
+# pcre2-only
+pattern \b\d*eee\W
+features all
+encoding utf8
+m "-- 12eee! --" 3 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 12eee! \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+n "x12eee! 12eeex"
+n ""
+m "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz 7eee. eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" 3001 3006
+mg "12eee! ; 12eee! ; 12eee!" 3
+
+pattern \b\w{2}ooooo\w{3}
+features all
+m "-- abooooocde --" 3 13
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abooooocde \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 20
+n "abooooocd"
+n ""
+m "oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo xyooooozzz" 3000 3010
+mg "abooooocde ; abooooocde ; abooooocde" 3
+
+# pcre2-only
+pattern \b\w{2}ooooo\w{3}
+features all
+encoding utf8
+m "-- abooooocde --" 3 13
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abooooocde \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 20
+n "abooooocd"
+n ""
+m "oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo oooo xyooooozzz" 3000 3010
+mg "abooooocde ; abooooocde ; abooooocde" 3
+
+pattern \b\w+oo\b
+features all
+m "-- igloo --" 3 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 igloo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+n "oops boot"
+n ""
+m "boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot kangaroo" 3000 3008
+mg "igloo ; igloo ; igloo" 3
+
+# pcre2-only
+pattern \b\w+oo\b
+features all
+encoding utf8
+m "-- igloo --" 3 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 igloo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+n "oops boot"
+n ""
+m "boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot boot kangaroo" 3000 3008
+mg "igloo ; igloo ; igloo" 3
+
+pattern \b(\d{4})\b
+features all
+m "-- 2026 --" 3 7
+g 1 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 2026 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 10 14
+n "20261 a2026"
+n ""
+mg "2026 ; 2026 ; 2026" 3
+
+# pcre2-only
+pattern \b(\d{4})\b
+features all
+encoding utf8
+m "-- 2026 --" 3 7
+g 1 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 2026 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 10 14
+n "20261 a2026"
+n ""
+mg "2026 ; 2026 ; 2026" 3
+
+pattern (*UCP)\bfoo
+features all
+m "-- foo --" 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+m "\xc3\xa9foo xfoo" 2 5
+n ""
+mg "foo ; foo ; foo" 3
+mg "\xc3\xa9foo foo -foo" 3
+
+# pcre2-only
+pattern (*UCP)\bfoo
+features all
+encoding utf8
+m "-- foo --" 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+n "\xc3\xa9foo xfoo"
+n ""
+mg "foo ; foo ; foo" 3
+mg "\xc3\xa9foo foo -foo" 2
+
+pattern (?:^|\s)foo
+features all
+m "a foo --" 1 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80  foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n "xfoo"
+n ""
+mg " foo ;  foo ;  foo" 3
+
+# pcre2-only
+pattern (?:^|\s)foo
+features all
+encoding utf8
+m "a foo --" 1 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80  foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n "xfoo"
+n ""
+mg " foo ;  foo ;  foo" 3
+
+pattern (?:^|b)[a-c]+\d
+features all
+m "-bac7 --" 1 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bac7 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+m "ac7x" 0 3
+n ""
+m "ac7" 0 3
+mg "bac7 ; bac7 ; bac7" 3
+
+# pcre2-only
+pattern (?:^|b)[a-c]+\d
+features all
+encoding utf8
+m "-bac7 --" 1 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bac7 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+m "ac7x" 0 3
+n ""
+m "ac7" 0 3
+mg "bac7 ; bac7 ; bac7" 3
+
+pattern \bkey=[a-z]+[^#]*d\b
+features all
+m "-- key=ab the end --" 3 17
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 key=ab the end \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 24
+n "xkey=abd key=a#d"
+n ""
+m "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x key=abc q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q d" 1800 3009
+m "key=abc dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd#" 0 1508
+n "key=a#d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d "
+mg "key=ab the end ; key=ab the end ; key=ab the end" 1
+
+# pcre2-only
+pattern \bkey=[a-z]+[^#]*d\b
+features all
+encoding utf8
+m "-- key=ab the end --" 3 17
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 key=ab the end \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 24
+n "xkey=abd key=a#d"
+n ""
+m "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x key=abc q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q q d" 1800 3009
+m "key=abc dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd#" 0 1508
+n "key=a#d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d "
+mg "key=ab the end ; key=ab the end ; key=ab the end" 1
+
+pattern (\w+)ing
+features all
+m "-- singing --" 3 10
+g 1 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 singing \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 17
+g 1 10 14
+n "ing s ng"
+n ""
+mg "singing ; singing ; singing" 3
+
+# pcre2-only
+pattern (\w+)ing
+features all
+encoding utf8
+m "-- singing --" 3 10
+g 1 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 singing \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 17
+g 1 10 14
+n "ing s ng"
+n ""
+mg "singing ; singing ; singing" 3
+
+pattern ((?:\w+ )+)the
+features all
+m "-- over there the --" 3 17
+g 1 3 14
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 over there the \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 24
+g 1 10 21
+n "the"
+n ""
+mg "over there the ; over there the ; over there the" 3
+
+# pcre2-only
+pattern ((?:\w+ )+)the
+features all
+encoding utf8
+m "-- over there the --" 3 17
+g 1 3 14
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 over there the \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 24
+g 1 10 21
+n "the"
+n ""
+mg "over there the ; over there the ; over there the" 3
+
+pattern (\w+?)ed\b
+features all
+m "-- walked --" 3 9
+g 1 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 walked \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 10 14
+n "edge ed"
+n ""
+mg "walked ; walked ; walked" 3
+
+# pcre2-only
+pattern (\w+?)ed\b
+features all
+encoding utf8
+m "-- walked --" 3 9
+g 1 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 walked \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 10 14
+n "edge ed"
+n ""
+mg "walked ; walked ; walked" 3
+
+# pcre2-only
+pattern \w+
+features all
+m "-- h\xc3\xa9llo_1 --" 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 h\xc3\xa9llo_1 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+n "\xe2\x82\xac \xf0\x9f\x98\x80 !!"
+n ""
+mg "h\xc3\xa9llo_1 ; h\xc3\xa9llo_1 ; h\xc3\xa9llo_1" 6
+
+# pcre2-only
+pattern \w+
+features all
+encoding utf8
+m "-- h\xc3\xa9llo_1 --" 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 h\xc3\xa9llo_1 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+n "\xe2\x82\xac \xf0\x9f\x98\x80 !!"
+n ""
+mg "h\xc3\xa9llo_1 ; h\xc3\xa9llo_1 ; h\xc3\xa9llo_1" 6
+
+pattern \w+=
+features all
+m "-- k_1= --" 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 k_1= \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n "k = \xe2\x82\xac="
+n ""
+mg "k_1= ; k_1= ; k_1=" 3
+
+# pcre2-only
+pattern \w+=
+features all
+encoding utf8
+m "-- k_1= --" 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 k_1= \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n "k = \xe2\x82\xac="
+n ""
+mg "k_1= ; k_1= ; k_1=" 3
+
