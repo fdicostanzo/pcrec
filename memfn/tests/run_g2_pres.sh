@@ -193,18 +193,16 @@ CELL_FLOORS="amd64/w16:163:75:158 amd64/w32:100:72:455"   # family/level:U:L:A  
 # rungs with it, and so does one wide-stream site: vrun serves a site with one
 # predicate only. Cause shown by a build of this kit with PL's fact never
 # set: it writes the seven files pinned before, byte for byte.
-# RE-PINNED 2026-12-23 (lane pairprice, R-60): a searched position is priced by
-# its member count (tuning.md §2.60), so sites with a pair beside a single byte
-# scan another position: 2 of the 354 sites moved, one its scan (a byte for a
-# pair), one its lead; under `oml0` only the first. Cause shown the same way: a build of this kit
-# whose kit_find_price always answers 1 writes the seven files pinned before.
-SITE_HASHES="x86-64-v3.0.1:3582de8283067e39bd434b5cf5c3ad24f08b58a80c2b45199c77c2665f87382f
-x86-64-v3.1.1:64828716b2a8007dcf6c2f38c8b75e1760eafb66630d47e48e84f1b882f9d0f5
-x86-64.0.1:cdd19be1a18b424e590da9078ed9421c48e9eac3d9df3a8f4631a253fde43133
-x86-64.1.1:a5f6dc95ab1d4236a7dc6fb262d1c8552a7c3a002354b34cf24cde5d18f04df4
-generic.0.1:80c898a35d19a4c51d9ec69aa2b4a78dcbf3471d748af82c5f3a2a6773fafbd9
-generic.1.1:ec530a1f99af7d0ce2a8a811389a5e0979c20a55c08d4329aa5a8caaca244739
-generic.0.0:cf31fa5cb5c1c9d19beddb8a9899bf0608fc8fc2418b17db5daf4fd4cf908d9d"
+# 2026-12-24 (lane pairland): R-60 had moved 2 of the 354 sites while a pair
+# counted double; priced in cycles (tuning.md §2.60) both scan their pair again,
+# and the seven files are byte for byte the ones pinned on 2026-12-22.
+SITE_HASHES="x86-64-v3.0.1:5cbff1bfb75c163d0fa729546c6a2d5833d2db85eb92e8db80db23530cceda4c
+x86-64-v3.1.1:3bf9a8f80ae6070c2a8b5f0a38826c125bad1760fa8009382ddeaa19054c6d86
+x86-64.0.1:eafefd7fa87b61f8637bed2bd085356d39dca51ad4e6cb57b737ed0568aab2b8
+x86-64.1.1:13c180c2bc85d99909d60b14076fc8b883651bc0fafd2ca85ae0d4cbcb6dd33f
+generic.0.1:bc08e5bba24393415c4c9b41e0ec1d8e55d79162902c049f83b738690d5ffcd7
+generic.1.1:0d6f13275288166d171d38d9fae0d9748975437b80cd25997fd2f2af7897b08a
+generic.0.0:4283a834d750eae3e7a075fd438dc8a28836ef924bffd807a3ef8a5e24e94655"
 # THE WIDE STREAM's populations, per pass (the generator's G2PWIDE census
 # and the driver's `G2P partd` line). MEASURED 2026-11-13 by lane partd on the
 # Linux dev box (seed 20261110, 400 + 300 wide sites): each floor is the

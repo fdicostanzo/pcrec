@@ -58,14 +58,17 @@ static unsigned long long mass(const uint32_t *rate, const uint8_t s[32], int ca
     return t;
 }
 
-/* THE PRICE OF A STOP (R-60; tuning.md §2.60): what every pick of a searched
- * position compares: a pair is two searches, so its summed rate counts twice,
- * and in general as many times as it has members. The model's cost row and
- * the densities keep `mass`. */
+/* THE PRICE OF A STOP (R-60, D221 addendum 3; tuning.md §2.60), stated here
+ * from the document and never from the kit: thousandths of a cycle over a
+ * million bytes of text. One byte: a pass at 0.041 a byte, 19.9 a hit. A pair:
+ * two passes, 24.8 a hit. More: a walk at 1.1 a byte, 24.8 a hit. The model's
+ * cost row and the densities keep `mass`. */
 static unsigned long long price(const uint32_t *rate, const uint8_t s[32])
 {
     int k = card(s);
-    return mass(rate, s, 0) * (unsigned long long)(k ? k : 1);
+    unsigned long long hits = mass(rate, s, 0);
+    if (k <= 1) return 41000000ull + 19900ull * hits;
+    return (k == 2 ? 82000000ull : 1100000000ull) + 24800ull * hits;
 }
 
 /* ---- one alternative's offsets --------------------------------------------------- */
