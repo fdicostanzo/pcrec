@@ -622,3 +622,5 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-25 merge lane/ceiling 8dd599d6e minor — K236: `subject_ceiling` counts the work no byte pays for, so a figure over 1 is a promise; the figure falls on corpus patterns and rises on none, no abi event (D207); r350, r358, r363; S5434 and S5435 DETECTED; make test on the stack queued by lane landstack8.
 - 2026-12-25 merge lane/onecause 7c42a70c3 minor — K235: a failed compile carries one cause (`PcrecCause`), and only a compound part that declines falls back to the plain form; no emitted byte or message moved on the corpus, nor on every corpus pattern made a branch of a compound; r343; make test on the stack queued by lane landstack9.
 - 2026-12-25 merge lane/slowuni e053021b4 minor — K158 fixed, K164 narrowed, K162 and K166 closed: the finished VM body is read once, a cycle's widths are evaluated only where a value they read fell; no emitted byte moved; r351; make test, asan, ubsan and growth on the stack sent by lane landstack9.
+
+2026-12-25 e70a75292 alloc=green lint=green log=build/alloclint/20261225_e70a75292
