@@ -158,7 +158,7 @@ changes.
 | state (read it, do not recall it) | the line |
 |---|---|
 | owner.md "Questions for you" holds a question that blocks a lane or a build, or 3 or more open questions | "N questions are waiting (the oldest blocks X): /q when you have a minute." |
-| a D177 trigger fired at a landing (landing.md) | "A full suite is due (why). Tell me a window, or /pcrec-test full." |
+| a D177 trigger fired at a landing (landing.md) | no offer and NO box window: send it to the cloud, `scripts/cloudrun --suite --owner main --ref main`, and tell him it is running (docs/summary/testing.md) |
 | context above ~35% at a natural point (memory pcrec-keep-lanes-full) | "Context is at N%; this is a clean point for /close." |
 | nothing of ours in flight but you keep the heartbeat for a reason Frank may not share | "Only X is in flight (watched by Y); /idle if you want the session to idle." |
 | the kit or the bench has relayed a question for Frank | "The kit has a question for you: /q kit." |

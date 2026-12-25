@@ -1,7 +1,8 @@
 # Full-suite ledger (D177)
 
 The record behind D177's schedule: what has landed since the last green full suite, and every full-suite
-run with its retained verdict. The full suite is `scripts/battery.sh` (stages test, strict, axes, san,
+run with its retained verdict. The full suite runs in the CLOUD, `scripts/cloudrun --suite`, plus alloc and lint on the box
+(docs/summary/testing.md); no box window is asked for. The fallback on the box is `scripts/battery.sh` (stages test, strict, axes, san,
 alloc, lint, mech, recidentity), queued by `scripts/fullsuite_job.sh`. The manager adds a line here at each
 landing and checks D177's triggers; a run's summary line (`LOGDIR/summary.txt`) is copied into "Runs" by
 the manager (the job never commits). When a run reads green, the counters below reset: move the listed
