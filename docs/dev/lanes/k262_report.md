@@ -3,7 +3,8 @@
 ## Summary
 
 A search gave up where the answer is no match, because two readers dropped the needed-byte test behind a scan that does not prove those bytes. Both now ask the scan's machine. The test they keep stands behind the scan, before the first attempt, once a call.
-Last ruling applied: R-3 and the BOX line of 16:01. Figures are RUN on this box, base f5dd18d2d against this branch.
+Review r377 found a third reader; the section "Repairs of r377" has it and is the CURRENT state. The sections before it are lane k262's hand-off at 2da932fe6, kept as written.
+Last ruling applied: R-3, R-4 (r377) and the BOX line of 16:01. Figures are RUN on this box, base f5dd18d2d against this branch.
 
 - **Give-up sweep, 110,000 generated patterns** (`k262_giveup_sweep.py`, every start, libpcre2 with a raised limit): 0 wrong answers, 0 new give-ups, 3,688 patterns cured, 3,756 still give up. No remaining give-up is on a text that lacks the needed byte or run the artifact stamps.
 - **Movers**: none on main's corpus, both encodings. Ten patterns moved, all in the new witness file.
@@ -54,3 +55,65 @@ OWED, queued on this tree (owner main), none has run yet:
 - not before 2026-12-26 02:50: `k262w-san` (asan and ubsan on the new file and the prechecks), `k262w-sections` (registry, rxtsource, prefilter, startset, lookaround, assertions, core, lints), `k262w-recid` (the identity gate).
 
 The four new rows are so far checked for their anchors only. `make test` waits for main. Stopping or changing this tree changes what the jobs read.
+
+## Repairs of r377
+
+Lane k262fix. Base of the comparisons: lane/landstack10, which is merged in. Compiler source last changed at 2c06f4e38; later commits are pins and text.
+
+| finding | what was done |
+|---|---|
+| F1 and its sibling | FIXED. `req_pres_spans` stated the needed run OPTIONAL wherever a DFA scan runs, so the kit tested 8 bytes of it, which can be the 8 the scan proves. Each needed byte and the run now has its own need: REQUIRED unless the scan proves it (`scan_proves_byte`, `scan_proves_run`), in front of the scan and behind it. A REQUIRED run is tested whole |
+| F2 | FIXED. S5466 has the review's witness; planted by hand, 1 case fails |
+| F3 | FIXED. The one-attempt row asks "not count-collapsed" again, beside the proof. Movers: see below |
+| F4 | Cost named in K262, `tuning.md` 2.29 and K249. Whether it lands is the owner's (give-up-price) |
+| F5 | The word is in the spec |
+| F6 | REJECTED by main after my run (R-4): `([a-z]+@{3})$` collapsed on 200,000 `a` and `@` gave up again |
+
+The review's witnesses, main at f5dd18d2d / 2da932fe6 / now: `([a-z]+)+qxjzqxj@eeeee$(?=(\n))` gives up / gives up / no match; `(?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))`, with and without `^`, the same. A program that never backtracks had it too, on the default work budget: `([a-z]+Zxjzqxj@eeeee)(?=(\n))` on 200,000 `a` and the literal, -4 / -4 / no match.
+
+My first form stated every needed byte REQUIRED where the scan leaves anything unproven. It cost one read of the text for each far byte: 12,936 instructions became 36,289 on `(?!(a+)+#)A[0-9]{1,3}B...F(?=(;))`, 61 KB. With a need for each entry it is 12,936 again. On the five other pattern and text pairs measured with it the difference is 0 to 14 instructions a call.
+
+### Further readers that assume a scan proves the bytes
+
+Every use of `pcrec_artifact_has_dfa_scan`, `prefilter_collapsed` and the proving scan in `src/`, by grep; line numbers of this tip.
+
+| reader | verdict |
+|---|---|
+| emit_dfa.c `req_pres_spans` 1674, 1692 | WAS WRONG, fixed (F1) |
+| `req_route_one_attempt` 10241 | WAS WRONG, fixed by the first lane; F3 here |
+| `req_dominated_applies` 10387, with `req_proving_scan` 10342 | WAS WRONG, fixed by the first lane; asks the proof |
+| `req_set_rest_members` 13310 | asks the proof for each byte. No scan was found that leaves a single byte unproven: 0 of 1,743 generated hybrids tests a rest byte |
+| `req_handoff_applies` 10649-10655 | right: it moves the start to the found run, it claims no absence |
+| `req_handoff_vm_run` 10711, `req_reentered` 11048, `pcrec_emit_req_attempt_reentry` 9463 | right: only for a route with no scan |
+| `site_kind_of` 1577 | right: which consumer the text is for. The need no longer follows from it |
+| `req_run_at` 18791 | right: which position is scanned |
+| trace records 1945-1958; stamps 3934, 4013, emit_vm.c 12674 | text only |
+| `dfa_cand_scan` 10088, `req_scan_reentered` 11032, `pcrec_dfa_landing_guard` 11830, 13444, 14488, 16566, 16585, 17371, 18546, 18854, emit_vm.c 11606, 15470, compile.c 4114 | right: they ask whether a scan body exists, or read its span |
+| compile.c 927, 1456, 4274, 4669; emit_vm.c 10792, 15362; emit_dfa.c 14614 | right: whether the collapse was tried, or text only |
+
+### Give-up sweep, final source
+
+| run | wrong | new give-ups | give-ups on a text without the needed bytes, before / now |
+|---|---|---|---|
+| long runs of 9 to 20 bytes (`--long`), 5,000 patterns, seed 7 | 0 | 0 | 753 calls / 0 |
+| all 110,000, seed 1 | OWED, running | | |
+
+In the long run 266 patterns are cured and 104 still give up; their texts hold every needed byte.
+
+### Movers
+
+OWED: job `101-main-k262f-mov2`, queued. Known so far, from the pins run: `tests/size/size_term.rxt`'s nested `{41}` pattern gains the test of its run.
+
+### Checks run
+
+- `make strict` clean on the merged tree at 0e1bd89a8. The later source change built with no warning; strict on it is clean too.
+- `k262_needed_proof.rxt` 490 of 490; `run_prechecks.sh` 433 of 433, both on the final source.
+- Planted by hand on the new cases: S5474 9 fail, S1102 9 fail (final source); S5464 14 fail, S5466 1 fails (before the need was split by entry).
+- `--engine=dfa` and `--engine=vm` on the new file: 0 mismatches, 0 undocumented refusals. The driver ends red because its population floors are for the whole corpus.
+- Pins re-made by the tool: 0 lost, 0 problems.
+- `summary_lint.py --drift`: `docs/summary/testing.md` because of the ledger line here; two others are not from this lane. Not edited.
+
+### Owed
+
+Queued on this tree, none has run, not before 2026-12-26 02:50: `201-main-k262x-codegen` (test-codegen, test-prechecks), `202-main-k262x-rows` (S5464 S5465 S5466 S5469 S5474 S1102 and the six re-aimed), `203-main-k262x-sections` (with test-memfn-deleg), `204-main-k262x-san`, `205-main-k262x-recid` (identity gate). They read this worktree: changing it changes what they test. They replace the five `k262w` jobs, which I cancelled.
+The 110,000 sweep: /var/tmp/pcrec-pcrec/scratch/k262fix/gs1.log, ends with `k262_giveup_sweep: DONE rc=`. `make test` in the cloud is main's.
