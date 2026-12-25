@@ -19,6 +19,6 @@
 - `m6read_check_sab_anchors.py`, `check_sab_reach_arms.py --selftest`, `cloud_population.sh`, doc lint, spec history: green. `summary_lint --drift`: 3 drifted summaries, none from this lane's files.
 
 ## State at handoff
-- OWED, queued (verdicts: `scripts/boxqueue state KEY`, logs under `worktrees/.boxqueue/`): `corpwalk-rows` (S552 and S5470, running at handoff), `corpwalk-selftest` (`emit_sweep.py.test` in full), `corpwalk-variants` (`--variant all`, byte and utf8; only utf8 lowdfa/lowboth were measured by this lane).
+- OWED, queued (verdicts: `scripts/boxqueue state KEY`, logs under `worktrees/.boxqueue/`): `corpwalk-rows` (S5470 already DETECTED, 1 fail / 346 pass; S552 still running), `corpwalk-selftest` (`emit_sweep.py.test` in full), `corpwalk-variants` (`--variant all`, byte and utf8; only utf8 lowdfa/lowboth were measured by this lane).
 - OWED by main: `make test`. Not merged.
 - Last ruling applied: none (the rulings file holds no entry).
