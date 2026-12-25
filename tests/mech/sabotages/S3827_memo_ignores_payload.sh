@@ -13,7 +13,7 @@ SAB_REACH_POP="tests/core/product_check.c|a\+\?\(\?=a\?b\)|1"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    size_t i = hash_slot(k ^ ((uint64_t)p * 0x9e3779b97f4a7c15ull), m->cap);'
-SAB_AFTER='    size_t i = hash_slot(k, m->cap);   /* SABOTAGE S3827 */'
+SAB_AFTER='    size_t i = hash_slot(((void)p, k), m->cap);   /* SABOTAGE S3827 */'
 SAB_FILE2="src/ir/dfa.c"
 SAB_COUNT2=1
 SAB_BEFORE2='    while (m->gen[i] == m->g && (m->key[i] != k || m->pid[i] != p))'
