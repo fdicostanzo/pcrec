@@ -3723,6 +3723,12 @@ typedef struct {
      * rewrites `tr`; read through `pcrec_dfa_accepts_nowhere`. False = no
      * proof, so a zeroed record claims nothing. */
     bool accepts_nowhere;
+    /* D164 B3 THE TIE FACT (endmark.md §R.1.2): on a tagged REVERSE machine,
+     * some RUN-reachable view accepts at two mark distances (the same walk
+     * again: K261). Derived at the build, before any pass rewrites `tr`;
+     * minimization keeps it (it merges only states of equal accept output).
+     * False elsewhere. */
+    bool ties;
     /* [CHECKERS] U2e-2 r175 ANSWERS-2: on a `resolves` machine, the
      * population `dist_accepts` is a fact about, per state: 1 where a
      * REVERSE run reads that state as a view (`pcrec_dfa_edge_views`).
