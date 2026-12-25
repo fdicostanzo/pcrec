@@ -17,5 +17,5 @@ Main tree and main not written; main fast-forwards to this branch once the queue
 search_kit: [CLASS-RUN-SKIP], D208, D221, from_main.md).
 
 ## State at handoff
-STATE: merged and committed; `make test` on the branch tip is OWED (box queue, key `landu4a-test`, owner main).
+STATE: merged and committed; `make test` on the branch tip is OWED (box queue, key `main-landu4a-test`, owner main).
 Full suite: the ledger's trigger state already reads FIRED; this major line adds to it.
