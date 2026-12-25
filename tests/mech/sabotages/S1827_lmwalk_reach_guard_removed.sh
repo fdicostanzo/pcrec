@@ -5,7 +5,7 @@
 # anchored verify, which on a subject where each verify reads to the end
 # makes the search quadratic (measured at n = 65,536: 5.5 s against 0.00 s).
 #
-# WHERE IT IS SEEN. tests/codegen/run_landmark_walk.sh §3: the search time from 2,000
+# WHERE IT IS SEEN. tests/codegen/run_landmark_walk.sh §3: the blocks a search enters from 2,000
 # to 8,000 landmarks grows x8 or more (quadratic), in both forms of the guard. The plant keeps
 # the line the control looks for, so only the cost can turn it red (r367 F2).
 SAB_ID='S1827-lmwalk-reach-guard-removed'
