@@ -1177,6 +1177,14 @@ const char *pcrec_sb_fragfv(Arena *a, const char *fmt, va_list ap);
  * the CASE TRANSFORM is a derivation somebody could get differently. */
 const char *pcrec_sb_upper(Arena *a, const char *s);
 
+/* The first occurrence of `needle` (`n` bytes, not empty) in [p, end), or
+ * NULL: what a loop over a long text's occurrences asks again from each hit.
+ * It reads no further than its answer. `strstr` may not: AddressSanitizer's
+ * takes the length of the whole rest first, which made such a loop quadratic
+ * (K158). */
+const char *pcrec_text_find(const char *p, const char *end, const char *needle,
+                            size_t n);
+
 /* ---- [K79] THE PREFIX IS RENDERED, NOT EMITTED ---------------------------
  *
  * The emitters never see the caller's `-p` prefix. `compile_driver` hands

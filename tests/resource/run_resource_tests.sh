@@ -1806,6 +1806,58 @@ wide_cls() { python3 -I -c 'import sys; sys.stdout.buffer.write(("(x)\\1" + "".j
 walkwork_case vmcls 'N distinct classes' 500 "$(narrow_cls 500)" "$(narrow_cls 1000)" 4
 walkwork_case vmtabrd 'N distinct classes, each read from a table' 500 "$(narrow_cls 500)" "$(narrow_cls 1000)" 4
 walkwork_case vmwcls 'N distinct wide classes' 500 "$(wide_cls 500)" "$(wide_cls 1000)" 4 utf8
+# K158, K164 — READ FROM WHERE THE LAST ANSWER ENDED. `vmrespell`: the pass
+# that gives the class reads their final spelling finds each read's entry
+# through an index (S5385; a search of the entries records no step). `cgwidth`:
+# a cycle of N groups whose widths settle from the last one evaluated to the
+# first: a group is evaluated again only when a value it reads fell (S5386:
+# every group in every round, N times each).
+atom_cls() { python3 -I -c 'import sys; print("(x)\\1" + "".join("[" + "".join(c for b, c in enumerate("acegikmoqsuw") if (i + 9) >> b & 1) + "0]" for i in range(int(sys.argv[1]))), end="")' "$1"; }   # subsets of 12 letters: one shared table of atoms serves them all
+walkwork_case vmrespell 'N distinct classes over one table' 500 "$(atom_cls 500)" "$(atom_cls 1000)" 4
+width_ring() { python3 -I -c 'import sys; n = int(sys.argv[1]); print("(?(DEFINE)(?<g%d>b|aaa(?&g%d))" % (n, n - 1) + "".join("(?<g%d>aaa(?&g%d)|a(?&g%d))" % (i, i - 1, i + 1) for i in range(n - 1, 1, -1)) + "(?<g1>a(?&g2)))(?&g%d)" % n, end="")' "$1"; }
+WALK_ARGS='--features all' WALK_RC=1 WALK_SAYS='pattern too large'   # refused by size, long after the widths; past the limits its text is quadratic
+walkwork_case cgwidth 'a cycle of N groups, the last one settles first' 500 "$(width_ring 500)" "$(width_ring 1000)" 3
+# Group i calls i - 1 cheaply and i - 2 dearly, and the one low value arrives at
+# the foot after the first round (S5397: groups taken against the component's
+# order, about N times each; in the order they were reached, about N / 4).
+width_ladder() { python3 -I -c 'import sys; n = int(sys.argv[1]); print("(?(DEFINE)(?<e>z|(?&g%d))" % n + "".join("(?<g%d>a(?&g%d)|a{5}(?&g%d))" % (i, i - 1, i - 2) for i in range(n, 2, -1)) + "(?<g2>a(?&g1))(?<g1>b{60000}|(?&t))(?<t>(?&e)))(?&e)", end="")' "$1"; }
+walkwork_case cgwidth 'a ladder of N groups, the low value arrives late' 500 "$(width_ladder 500)" "$(width_ladder 1000)" 3
+WALK_ARGS="$K223_BIG" WALK_RC= WALK_SAYS=
+# The passes that look for every class read in the finished program (the count
+# of each class's reads S5383, the re-spelling S5384) start again from the last
+# hit. What a strstr per hit costs is not in our code: a checking C library
+# reads the whole rest of the text on each call, so a compile of 131,069
+# classes that takes 3 s took over 300 s under AddressSanitizer.
+# strstr_work.c counts the text handed to strstr, for the whole compile.
+. "$ROOT_DIR/tests/lib/unit_cc.sh"
+strstr_bytes() {   # $1 pattern -> "bytes len out" of one compile on the VM, or "rcN 0"
+    printf '%s' "$1" > "$WORKDIR/strstr.pat"
+    "$ROOT_DIR/scripts/watchdog" -l strstr -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$WORKDIR/strstr_work" vm "$WORKDIR/strstr.pat" > "$WORKDIR/strstr.log" 2>/dev/null || { echo "rc$? 0 0"; return; }
+    sed -n 's/^STRSTR rc=0 calls=[0-9]* bytes=\([0-9]*\) len=\([0-9]*\) out=\([0-9]*\)$/\1 \2 \3/p' "$WORKDIR/strstr.log"
+}
+strstr_case() {   # $1 label, $2 pattern at N, $3 pattern at 2N
+    local b1 n1 o1 b2 n2 o2
+    read -r b1 n1 o1 <<< "$(strstr_bytes "$2")"
+    read -r b2 n2 o2 <<< "$(strstr_bytes "$3")"
+    case "$b1$n1$o1$b2$n2$o2" in
+        ''|*[!0-9]*) bad "[K158] '$1': no count (got '$b1 $o1', '$b2 $o2'): $(head -c 120 "$WORKDIR/strstr.log")"; return ;;
+    esac
+    if [ "$b1" -lt "$o1" ] || [ "$b2" -lt "$o2" ]; then
+        bad "[K158] '$1': $b1 and $b2 bytes given to strstr for $o1 and $o2 of C text — the passes that search the whole text stopped using strstr, so this counts nothing"
+    elif [ "$b1" -gt $((20 * o1)) ] || [ "$b2" -gt $((20 * o2)) ]; then
+        bad "[K158] '$1': $b1 and $b2 bytes given to strstr for $o1 and $o2 of C text (over 20 a byte) — a pass hands it the rest of the text once per hit"
+    elif [ "$n1" -gt $((60 * o1)) ] || [ "$n2" -gt $((60 * o2)) ]; then
+        bad "[K158] '$1': strlen walked $n1 and $n2 bytes for $o1 and $o2 of C text (over 60 a byte) — a pass looks for the end of the text once per hit"
+    else
+        ok "[K158] '$1': $b1 -> $b2 bytes given to strstr, $n1 -> $n2 to strlen, for $o1 -> $o2 of C text"
+    fi
+}
+if unit_build "$WORKDIR/strstr_work" "$SCRIPT_DIR/strstr_work.c" 2> "$WORKDIR/strstr.build"; then
+    strstr_case 'N distinct classes, re-spelled' "$(atom_cls 500)" "$(atom_cls 1000)"
+    strstr_case 'one class read N times' "$(walkwork_rep '[a-cx-z]' 500)" "$(walkwork_rep '[a-cx-z]' 1000)"
+else
+    bad "[K158] strstr_work.c does not build: $(head -c 300 "$WORKDIR/strstr.build")"
+fi
 walkwork_case varsel 'N variables' 500 "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(500)), end="")')" "$(python3 -I -c 'print("".join("${v%d}" % i for i in range(1000)), end="")')" 3
 WALK_ARGS="$K223_BIG --allow-code=c"
 walkwork_case macros 'N named groups and a code block' 500 "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(500)) + "(?C`c: return RX_PASS;`)", end="")')" "$(python3 -I -c 'print("".join("(?<g%d>a)" % i for i in range(1000)) + "(?C`c: return RX_PASS;`)", end="")')" 3

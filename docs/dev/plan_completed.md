@@ -6962,3 +6962,9 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   next: none
   refs: docs/design/plan_row_bodies/K50-DD12AI-MANIFEST.md; docs/dev/lanes/silentred_report.md; docs/dev/lanes/k50fix_report.md; tests/codegen/run_encoding_checks.sh; decisions D118; known_issues K35 K50
   CHARTER: `tests/codegen/run_encoding_checks.sh`'s DD12a(i) (the hot-loop shape identity, [M5.0]'s structural proof that no encoding conditional reaches the VM/DFA hot path) went dead the day D118 retired `--source` (a bare operand means a file), read PAIRS=0 while printing green, and was revived by lane varmvp's `span_match` rename. Owed: the re-harvest (K50_HARVEST) at full population, each new row dispositioned; decide whether the slice should rotate or carry a full-population tier (a population nobody counts, learnings §3 / K35). FULL TEXT (long-form charter and history, moved 2026-10-12): docs/design/plan_row_bodies/K50-DD12AI-MANIFEST.md.
+- [K158-UNI-ASAN-SLOW] STATE:completed — compiling `[\p{L}\p{N}]` at the NFA-state edge takes 2 s plain, over 300 s under ASan (K158)
+  filed: 2026-11-21 lane grow7, from cloud growth run 44935813132 shard 27
+  completed: 2026-12-24 lane slowuni
+  status (2026-12-24): DONE: the two passes over the finished VM body read it once (K158's Fixed paragraph): spine/uni@131069 under ASan 11 s of CPU, was over 300 s
+  next: none
+  refs: known_issues K158; docs/dev/lanes/grow7_report.md; tests/growth/cells.tsv (spine/uni)

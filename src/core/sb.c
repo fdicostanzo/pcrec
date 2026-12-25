@@ -824,6 +824,18 @@ const char *pcrec_sb_upper(Arena *a, const char *s)
     return out;
 }
 
+/* Contract at the declaration. */
+const char *pcrec_text_find(const char *p, const char *end, const char *needle,
+                            size_t n)
+{
+    while ((size_t)(end - p) >= n &&
+           (p = memchr(p, needle[0], (size_t)(end - p) - n + 1)) != NULL) {
+        if (!memcmp(p, needle, n)) return p;
+        p++;
+    }
+    return NULL;
+}
+
 /* ---- [K79] THE PREFIX RENDER (contract at the declaration) --------------- */
 
 /* The caller's text `s` byte for byte, in a buffer still to be rendered: its

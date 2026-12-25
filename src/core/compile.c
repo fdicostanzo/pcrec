@@ -3901,7 +3901,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         /* THE DESCRIBE STOP, EARLY (r146 COMPLEXITY-4, header): with no
          * deferred lookbehind, no pass from here to `pcrec_postresolve` can
          * refuse a pattern on the describe route, so the route stops before
-         * the call graph's quadratic arrays (K164) instead of after them.
+         * the call graph is built instead of after it.
          * [CHECKERS] U7b: engine selection refuses a program with an `&`
          * (`span_refuse`), so one takes the later stop. */
         if (describe_ncap && !cx.span && !pcrec_lookaround_any_pending(root)) {
