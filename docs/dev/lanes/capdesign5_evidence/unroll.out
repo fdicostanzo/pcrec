@@ -1,0 +1,5 @@
+# unroll-factor witnesses re-run by lane capdesign5 on the review's trial binary (S/trial/build/pcrec); off = today, on = split
+f1 off: RX_UNROLL_K=8 RX_UNROLL_K_WHY="default" RX_VM_RUNGS=0x13u  C bytes 127854 
+f1 on: RX_UNROLL_K=1 RX_UNROLL_K_WHY="size-model" RX_VM_RUNGS=0x11u  C bytes 130343 
+k1 off: RX_UNROLL_K=1 RX_UNROLL_K_WHY="size-model" RX_VM_RUNGS=0x11u  C bytes 161284 (49018 of code)
+k1 on: RX_UNROLL_K=8 RX_UNROLL_K_WHY="size-model-declined" RX_VM_RUNGS=0x13u  C bytes 300185 (121579 of code)

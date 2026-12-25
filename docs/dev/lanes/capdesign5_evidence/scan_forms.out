@@ -1,0 +1,27 @@
+cover #([0-9a-f]{6})\b worst 0.95 best 0.25
+cover \b(\d{4})\b worst 1.42 best 0.22
+cover ([aeiou])\b worst 1.79 best 0.41
+cover \((\d{3})\) worst 0.98 best 0.28
+cover (\d)(\d)(\d) worst 1.0 best 0.29
+cover (\d{2}):(\d{2}) worst 0.98 best 0.28
+cover \b([a-z])(?=\d) worst 1.14 best 0.3
+cover (?<!\w)(\w)(?!\w) worst 1.88 best 0.45
+cover ([^\s])\s worst 1.49 best 0.29
+cover (\S)\. worst 0.92 best 0.44
+cover ([.!?])\s worst 1.66 best 0.34
+cover (\W)\b worst 1.28 best 0.37
+cover \B(x)\B worst 0.83 best 0.47
+cover ([a-z]{2})[0-9] worst 1.28 best 0.25
+cover ([a-z][a-z])\s([0-9]) worst 1.49 best 0.31
+cover (.)\n worst 0.91 best 0.4
+cover (\t) worst 0.92 best 0.47
+cover ([+-])\d worst 1.94 best 0.06
+cover ([a-m][n-z])[a-m][n-z]\b worst 0.42 best 0.3
+cover \b(\w\w)\b worst 1.03 best 0.46
+cover ([[:upper:]]{2})\b worst 1.14 best 0.25
+cover ([^a-z ]) worst 1.66 best 0.33
+cover (a|b)c worst 0.99 best 0.46
+cover (z) worst 0.87 best 0.47
+cover (?:a|b|c)(d) worst 0.99 best 0.46
+cover ([a-c]d|[x-z]d)e worst 1.02 best 0.41
+Counter({'cover': 26, 'unanchored': 12, 'rev-end': 4, 'landmark-walk': 2, 'attempt': 2}) Counter({'cover': 12, 'unanchored': 2})
