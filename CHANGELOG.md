@@ -99,6 +99,21 @@ scaffolding version, which changes far more often than a release does. See
   `-fno-req-run-fold` (bit 44) restores the exact-only analysis
   (`docs/spec/tuning.md` §2.28, §2.39).
 
+### Fixed
+
+- **A pattern with many large character classes compiles in steady time.**
+  The finished code was read again from every class it uses, so 4,000
+  different classes took 2.6 times the work they take now, and a compiler
+  built with AddressSanitizer needed over five minutes for `[\p{L}\p{N}]`
+  written 131,069 times (11 seconds now). A long ring of groups that call
+  each other is no longer quadratic either in the common case. No artifact
+  changes.
+- **A fault of the compiler inside one part of a compound artifact fails the
+  compile** (`docs/spec/match_api.md` §3.7) with that part's own message.
+  The compiler could ship the plain form of the matcher without a word.
+  Only a part over a size or machine limit still falls back to it. No
+  pattern is known to meet such a fault.
+
 ## [0.2.0-beta] — 2026-10-03
 
 The second beta. Roughly 1,100 commits since `v0.1.0-beta`: two new feature
