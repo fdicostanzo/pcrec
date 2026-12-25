@@ -1,0 +1,1 @@
+4532 {'refused': 294, 'same': 2458, 'used no>yes': 1780}

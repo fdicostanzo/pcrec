@@ -513,6 +513,13 @@ bool pcrec_group_offsets_live(const GroupOffsets *go)
     return false;
 }
 
+bool pcrec_group_offsets_resolved(const GroupOffsets *go)
+{
+    for (int n = 1; n <= go->ngroups; n++)
+        if (go->g[n].value == PF_GV_TRACKED) return false;
+    return true;
+}
+
 bool pcrec_group_offsets_equal(const GroupOffsets *a, const GroupOffsets *b)
 {
     if (a->ngroups != b->ngroups) return false;

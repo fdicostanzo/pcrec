@@ -1464,10 +1464,10 @@ int pcrec_compile(const char *pattern, const pcrec_options *opt,
  * for this rule too — caps (if non-NULL) is left UNTOUCHED; the int return
  * value alone communicates the outcome. startpos > n returns 0. `^` anchors
  * to absolute offset 0 regardless of startpos. s may be NULL only when
- * n == 0, and the matcher never reads s[n]. <PREFIX>_NCAPS is 1 on any
- * DFA-compiled artifact (which is every artifact built `--no-captures`);
- * <PREFIX>_NCAPS > 1 implies the VM engine ([M4.5], where captures became the
- * default).
+ * n == 0, and the matcher never reads s[n]. <PREFIX>_NCAPS is 1 on every
+ * artifact built `--no-captures`; it does not name the engine: a DFA artifact
+ * has more where every group is at a fixed place or can never be set
+ * (match_api.md section 5, paragraph 3).
  *
  * Every generated matcher also exports, unconditionally: `<prefix>_match`
  * (the `rx_matchfn`-typed match-here entry, anchored at `ctx->pos`, no

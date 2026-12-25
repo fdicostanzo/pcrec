@@ -798,8 +798,13 @@ bool           pcrec_fact_empty_admits(Ctx *cx);
  * empty (a nullable pattern, or one whose `\K` can sit at the end). */
 bool           pcrec_fact_reports_empty(Ctx *cx);
 /* E1 [ENG-TDFA]: the per-group offsets record (fixcap_design.md section 2).
- * No pass asks it yet; the kind mask reads it along its DEPENDS-ON edge. */
+ * Read by the `captures` row and the captures refusals (select_engine.c) and
+ * by the DFA's group fill (emit_dfa.c); the kind mask reads it along its
+ * DEPENDS-ON edge. */
 const GroupOffsets *pcrec_fact_group_offsets(Ctx *cx);
+/* No group is `tracked`: every slot is unset or a constant from the match's
+ * start or end (src/facts/groups.c; fixcap_design.md section 2.1, RESOLVED). */
+bool     pcrec_group_offsets_resolved(const GroupOffsets *go);
 
 int            pcrec_fact_start_anchor(Ctx *cx);
 const StartSet *pcrec_fact_start_set(Ctx *cx);   /* E2 */

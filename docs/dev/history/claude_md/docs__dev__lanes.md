@@ -4898,3 +4898,5 @@ never edited afterwards.
 - `mechtrust_report.md` — review r362 repaired on the joined K259 and compile-pass branches: one `LOADERS` table, two mech arms (2026-12-24, lane mechtrust, sonnet).
 - `needbyte5_report.md` — review r357 fixes on the Unicode word search (2026-12-24, lane needbyte5, sonnet): the second longest-distance witness and S5418, the driver refuses a long token, K249 states the worst cases found so far, main merged, abi 120.
 - `landnb_report.md` — landing of the needed-byte test and the Unicode word search (K249, D232, abi 120) over captures U4a and U4b (2026-12-25, lane landnb, opus): merge f047b50bf, byte sweeps against the branch.
+- `capu4c_report.md` — [ENG-TDFA] U4c: a full DFA artifact reports groups at fixed places (2026-12-25, lane capu4c).
+- `capu4c2_report.md` — U4c, the r364 fixes F1-F7: D27 cases regenerated, NULL asks, two witnesses, S5446 (2026-12-25, lane capu4c2, sonnet).

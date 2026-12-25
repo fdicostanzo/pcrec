@@ -33,6 +33,6 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    case PCREC_SUCC_GUARD_FILL:
         emit_group0(cx, c, s, ind, false);
-        emit_dead_group_fill(cx, c, s, ind);'
+        emit_group_fill(cx, c, s, ind);'
 SAB_AFTER='    case PCREC_SUCC_GUARD_FILL:
-        emit_group0(cx, c, s, ind, false);   /* SABOTAGE S4538: emit_dead_group_fill omitted */'
+        emit_group0(cx, c, s, ind, false);   /* SABOTAGE S4538: emit_group_fill omitted */'

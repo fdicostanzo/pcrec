@@ -2680,8 +2680,9 @@ static int size_ladder_advice(const int *k, const bool *ok, const size_t *code,
  *            since --engine=vm is refused on that route, so it comes first)
  *   never    a pattern no subject matches, which can also promise live slots
  *   dead     the `captures` row's verdict: slots, none of which can be set
+ *   fixed    the same row: every slot is unset or counted from the match span
  *   none     the same row: no slot at all
- * Any other verdict on a DFA artifact is a compiler defect: a live slot
+ * Any other verdict on a DFA artifact is a compiler defect: a tracked slot
  * excludes the DFA. Each text stays inside pcrec_error.msg's 256 bytes. */
 static bool irr_island(const Ctx *cx) { return cx->island_route; }
 static bool irr_never(const Ctx *cx)
@@ -2689,6 +2690,7 @@ static bool irr_never(const Ctx *cx)
     return pcrec_fact_never_matches((Ctx *)cx) == PF_NEVER_MACHINE;
 }
 static bool irr_dead(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_DEAD; }
+static bool irr_fixed(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_FIXED; }
 static bool irr_none(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_NONE; }
 #define IR_REFUSAL(ENGINE, CAUSE, ACTION)                                    \
     "--emit-ir lists a VM program; this pattern compiles to the " ENGINE     \
@@ -2708,6 +2710,10 @@ static const struct {
                              "every capture slot it promises is permanently "
                              "UNSET (every group is under a zero-count repeat "
                              "or in a DEFINE group; calls set none)",
+                             "Pass --engine=vm") },
+    { irr_fixed,  IR_REFUSAL("DFA engine",
+                             "every capture slot it promises is UNSET or a "
+                             "fixed distance from the match's start or end",
                              "Pass --engine=vm") },
     { irr_none,   IR_REFUSAL("DFA engine",
                              "it promises no capture slots and nothing in it "

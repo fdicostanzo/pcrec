@@ -414,6 +414,11 @@
 #     prefix's spelling. Its own arm because a prefix-dependent SELECTION
 #     moves no answer, so `harness` is green on it by construction.
 #     Registered before S437.
+#   fixedcaps — added 2026-12-25 ([ENG-TDFA] U4c, lane capu4c); runs
+#     tests/captures/run_fixed_captures.sh: every group a DFA artifact reports,
+#     on every entry, against libpcre2 (and the definition of `&`). Its own arm
+#     because the harness runs these patterns on the default engine, the VM.
+#     Registered before S5436.
 #   nomatchcaps — added 2026-09-30 (K78, lane k78); runs
 #     tests/codegen/run_nomatch_caps.sh: every entry that takes a caps array,
 #     on a sentinel-filled array, must leave it untouched on every
@@ -3964,6 +3969,15 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/prefixinv.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/prefixinv.log" | grep -oE '[0-9]+')"
                 score_arm "$work/prefixinv.log" "$f" "prefixinv:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            fixedcaps)
+                # [ENG-TDFA] U4c tests/captures/run_fixed_captures.sh -- see
+                # the vocabulary entry above.
+                PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" \
+                    "${ARMT[@]}" bash "$tree/tests/captures/run_fixed_captures.sh" > "$work/fixedcaps.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/fixedcaps.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/fixedcaps.log" | grep -oE '[0-9]+')"
+                score_arm "$work/fixedcaps.log" "$f" "fixedcaps:${f:-ERR}fail/${p:-?}pass"
                 ;;
             nomatchcaps)
                 # K78 tests/codegen/run_nomatch_caps.sh — see the vocabulary

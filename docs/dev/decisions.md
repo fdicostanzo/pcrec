@@ -3729,6 +3729,12 @@ work, scheduled with the substeps that consume them.
 measurement); V-A's design (the compat alias obligation in 4);
 a composition customer appearing (3); [ENG-ABS]'s gate firing (7).
 
+**D42 addendum to item 2 ([ENG-TDFA] U4c, 2026-12-25; the owner's go is D208
+addendum 7).** `RX_NCAPS > 1` no longer implies the VM: a DFA artifact
+delivers the groups where every one is at a fixed place from the match's start
+or end, or can never be set (`match_api.md` §5¶3). The first sentence stands:
+the slot count is a property of the artifact.
+
 ## D43 — the rx_info reflection structure and the options funnel (2026-08-14)
 
 **Decision (Frank, nineteenth session — raised by him in the options
@@ -3909,6 +3915,11 @@ implementation substeps open as soon as it lands; and disagreements
 discovered while building are resolved toward getting it running, then
 recorded for the post-run review, rather than re-litigated at design
 altitude first.
+
+**D44 addendum to item 6 ([ENG-TDFA] U4c, 2026-12-25; the owner's go is D208
+addendum 7).** `--engine=dfa` refuses a captures-on pattern only where a group
+that a match can set is at no fixed place; `(a)b` compiles and reports group 1.
+The refusal and its advice are unchanged for the rest.
 
 ## D45 — generated-code compile time is a BOUNDED RESOURCE: every harness compile of emitted C runs under a timeout, and a timeout is a FAILURE (Frank, 2026-08-15, twenty-first session)
 
