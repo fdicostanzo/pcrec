@@ -561,7 +561,7 @@ if $CC -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
         [ "$got" = "cap-rescue" ] \
             && ok "_UNROLL_K_WHY 'cap-rescue' reached (the bar declined this K; the lowered cap took it anyway)" \
             || bad "_UNROLL_K_WHY expected 'cap-rescue' under the lowered cap, got '$got'"
-        # ANSWER IDENTITY: the rescued artifact must answer as the default build does
+        # ANSWER IDENTITY: the restarted artifact must answer as the default build does
         pcrec_run "$PCREC" -p rx --features all -o "$WORK/d.c" --pattern "$RESCUE" 2>/dev/null
         rk="$(stamp UNROLL_K "$WORK/r.c")"; dk="$(stamp UNROLL_K "$WORK/d.c")"
         if [ "$rk" != "$dk" ]; then
@@ -980,10 +980,15 @@ fi
 # attempt ran at the leaked K, its term read `option` and the ladder never ran
 # again (known_issues.md K100, decfbB1_report.md F1). Only a lowered-cap build
 # reaches it (natural population 0 at the shipped caps), so this is the
-# emit_sweep `lowsize` variant's `-D` set. The witness is B1's: under the leak
-# it REFUSES after both restarts; restarted for real, the ladder runs after
-# each and the cap takes a smaller K on the prefilter-dropped artifact.
-K100W='(?:aa|a){8,12}+ab'
+# emit_sweep `lowsize` variant's `-D` set.
+#
+# THE VERDICT IS THE STAMP'S OWN PROMISE: `_UNROLL_K_WHY "option"` means an
+# explicit --unroll (docs/spec/tuning.md §2.16), and none is given here. The
+# first witness, `(?:aa|a){8,12}+ab`, refused under the leak until K207's late
+# ladder (12a86bf88) rescued it into the same artifact, and the cell stopped
+# seeing the fault. So this one is a restart whose default attempt FITS: it
+# ships, with no later rescue to overwrite what the restart left behind.
+K100W='(?>a){8,30}?c'
 REF3="$WORK/pcrec_lowsize"
 # shellcheck disable=SC2086
 if $CC -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
@@ -991,49 +996,58 @@ if $CC -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
        -DPCREC_SIZE_TERM_THRESHOLD=10000 \
        -o "$REF3" "$ROOT_DIR/cli/main.c" $srcs 2>"$WORK/ref3.err"; then
     ok "reference compiler built with emit_sweep's lowsize limits (code 30000, total 60000, threshold 10000)"
-    # Non-vacuity: the default K and every K above the cap's REFUSE here, so
-    # a compile can only come from a ladder that ran after the restarts.
-    if "$REF3" -p rx --features all --unroll=8 -o "$WORK/k100d.c" --pattern "$K100W" 2>/dev/null; then
-        bad "[K100] '$K100W' compiles at --unroll=8 under the lowsize compiler: the witness no longer needs the ladder, so this cell proves nothing"
+    ladder_why() { case "$1" in size-model|size-model-declined|cap-rescue) return 0 ;; esac; return 1; }
+    # Reach, part 1: with the limits raised out of the way the same compiler
+    # ships the FIRST attempt's artifact, and the ladder ran on it.
+    if "$REF3" -p rx --features all --max-emit-code-bytes=100000 --max-emit-bytes=200000 \
+           -o "$WORK/k100f.c" --pattern "$K100W" 2>"$WORK/k100.err"; then
+        fwhy="$(stamp UNROLL_K_WHY "$WORK/k100f.c" | tr -d '"')"
+        fpf="$(stamp VM_PREFILTER "$WORK/k100f.c" | tr -d '"')"
+        if [ "$fpf" = hybrid ] && ladder_why "$fwhy"; then
+            ok "[K100] with raised limits the witness is a hybrid the ladder ran on (UNROLL_K_WHY '$fwhy')"
+        else
+            bad "[K100] with raised limits: prefilter '$fpf', UNROLL_K_WHY '$fwhy' -- no ladder ran before the restart, so this cell proves nothing"
+        fi
     else
-        ok "[K100] the witness refuses at the default K (8) under the lowsize compiler"
+        bad "[K100] the witness does not compile with raised limits ($(head -1 "$WORK/k100.err" | cut -c1-120))"
     fi
     if "$REF3" -p rx --features all -o "$WORK/k100.c" --pattern "$K100W" 2>"$WORK/k100.err"; then
-        ok "[K100] '$K100W' compiles: the restarted term ran its ladder"
+        ok "[K100] '$K100W' compiles under the lowsize limits"
         why="$(stamp UNROLL_K_WHY "$WORK/k100.c" | tr -d '"')"
         k="$(stamp UNROLL_K "$WORK/k100.c")"
         pfw="$(stamp VM_PREFILTER_WHY "$WORK/k100.c" | tr -d '"')"
-        case "$why/$k" in
-            option/*) bad "[K100] UNROLL_K_WHY is 'option' with no --unroll: the restart leaked the ladder's K" ;;
-            */8|*/)   bad "[K100] the artifact is at K='$k' (why '$why'); the default K does not fit, so the ladder did not run" ;;
-            *)        ok "[K100] the ladder chose K=$k after the restart (UNROLL_K_WHY '$why')" ;;
-        esac
+        # Reach, part 2: the default limits forced a restart.
         case "$pfw" in
             "size cap retry"*) ok "[K100] a restarting row fired (VM_PREFILTER_WHY '$pfw')" ;;
             *) bad "[K100] VM_PREFILTER_WHY is '$pfw': the compile no longer goes through a restarting row, so it does not witness the restart" ;;
         esac
-        # Oracle (python 3.11+ `re`, possessive quantifiers): the shipped
+        if ladder_why "$why"; then
+            ok "[K100] the restarted term ran its own ladder (K=$k, UNROLL_K_WHY '$why')"
+        else
+            bad "[K100] UNROLL_K_WHY is '$why' (K=$k) with no --unroll: the restart did not start the size term over"
+        fi
+        # Oracle (python 3.11+ `re`, atomic groups): the shipped
         # artifact must answer what the pattern means.
         if "$REF3" -p rx --features all --emit-main -o "$WORK/k100m.c" --pattern "$K100W" 2>/dev/null \
            && $CC -O1 -o "$WORK/k100m" "$WORK/k100m.c" 2>/dev/null; then
             nd=0; nc=0
-            for n in 9 10 24 25 26 27 31; do
-                for subj in "$(printf 'a%.0s' $(seq 1 "$n"))b" "x$(printf 'a%.0s' $(seq 1 "$n"))bab"; do
+            for n in 7 8 9 29 30 31 40; do
+                for subj in "$(printf 'a%.0s' $(seq 1 "$n"))c" "x$(printf 'a%.0s' $(seq 1 "$n"))cac"; do
                     got="$(gen_cell "$WORK/k100m" "$subj" 2>/dev/null)"
                     want="$(python3 -c 'import re,sys
-m=re.search(r"(?:aa|a){8,12}+ab", sys.argv[1])
+m=re.search(r"(?>a){8,30}?c", sys.argv[1])
 print("match %d %d" % m.span() if m else "nomatch")' "$subj")"
                     nc=$((nc+1))
                     [ "$got" = "$want" ] || { nd=$((nd+1)); printf '  K100 subject %s: artifact %s, python %s\n' "$subj" "$got" "$want"; }
                 done
             done
-            [ "$nd" -eq 0 ] && ok "[K100] the rescued artifact agrees with python re on $nc subjects" \
-                            || bad "[K100] the rescued artifact disagrees with python re on $nd of $nc subjects"
+            [ "$nd" -eq 0 ] && ok "[K100] the restarted artifact agrees with python re on $nc subjects" \
+                            || bad "[K100] the restarted artifact disagrees with python re on $nd of $nc subjects"
         else
             bad "[K100] could not build the witness's --emit-main matcher"
         fi
     else
-        bad "[K100] '$K100W' REFUSED under the lowsize compiler ($(head -1 "$WORK/k100.err" | cut -c1-120)): a restarting row did not re-run the size term's ladder (known_issues.md K100)"
+        bad "[K100] '$K100W' REFUSED under the lowsize compiler ($(head -1 "$WORK/k100.err" | cut -c1-120)) (known_issues.md K100)"
     fi
 
     # --- 10b. section 3c's drop rows, at limits a short pattern reaches -----
