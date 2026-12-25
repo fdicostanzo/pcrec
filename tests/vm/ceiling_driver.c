@@ -13,7 +13,8 @@
  * A stamp of 0 says that NO length gives up: every length up to PAST is run,
  * then every ninth up to FREE_MOST.
  *
- * Usage: driver PAST -- PAST lengths past the stamp are tried.
+ * Usage: driver PAST [WORD] -- PAST lengths past the stamp are tried, on words of
+ * up to WORD letters (4).
  * One line a unit: "U <unit> <stamp> <first give-up length or -1> <texts run>
  * <answers compared>"; a broken promise: "BAD <unit> <length> <text>"; an
  * answer that differs: "DIFF <unit> <text>". */
@@ -91,6 +92,7 @@ static int same(const pcre2_code *re, pcre2_match_data *md, const Unit *u,
 int main(int argc, char **argv)
 {
     const long past = argc > 1 ? atol(argv[1]) : 0;
+    const int longest = argc > 2 ? atoi(argv[2]) : 4;
     for (size_t i = 0; i < sizeof units / sizeof *units; i++) {
         const Unit *u = &units[i];
         const long stamp = (long)u->info->subject_ceiling;
@@ -107,10 +109,10 @@ int main(int argc, char **argv)
 #endif
         text = malloc((size_t)most + 1);
         for (long n = 0; n <= most && (n <= held || first < 0); n += stamp || n < past ? 1 : 9) {
-            /* every word of up to 4 letters repeated, then with its last byte
+            /* every word of up to `longest` letters repeated, then with its last byte
              * replaced by each letter, then a few random texts */
-            for (int w = 1, words = (int)na; w <= 4; w++, words *= (int)na) {
-                for (int k = 0; k < words + (w == 4 ? 12 : 0); k++) {
+            for (int w = 1, words = (int)na; w <= longest; w++, words *= (int)na) {
+                for (int k = 0; k < words + (w == longest ? 12 : 0); k++) {
                     for (int tail = -1; tail < (int)na; tail++) {
                         if (n == 0 && (w > 1 || k || tail >= 0)) continue;
                         for (long j = 0; j < n; j++) {

@@ -17,7 +17,7 @@ artifacts per shape, artifacts that really give up past the stamp (a check in
 which nothing can give up proves nothing), and answers compared.
 
 Env: CC, GENCFLAGS, PROCS, CEIL_N (patterns), CEIL_SEED, CEIL_PAST (lengths past the
-stamp), CEIL_CFLAGS/CEIL_LIBS (libpcre2), CEIL_OUT (one TSV row a pattern)."""
+stamp), CEIL_WORD (letters in a repeated word), CEIL_CFLAGS/CEIL_LIBS (libpcre2), CEIL_OUT (one TSV row a pattern)."""
 import os
 import random
 import re
@@ -183,16 +183,16 @@ def batch(args):
                         *srcs, *LIBS.split()], capture_output=True, text=True)
     if r.returncode:
         return rows, 'FAILED batch %d does not build: %s' % (no, r.stderr[:300])
-    r = subprocess.run([TIMEOUT, '900', exe, PAST], capture_output=True, text=True, errors='replace')
+    r = subprocess.run([TIMEOUT, '900', exe, PAST, os.environ.get('CEIL_WORD', '4')], capture_output=True, text=True, errors='replace')
     return rows, r.stdout + ('' if r.returncode == 0 else '\nFAILED batch %d rc %d' % (no, r.returncode))
 
 
-def main():
-    r = random.Random(SEED)
+def draw(r, n):
+    """the fixed cells, then random patterns up to `n`, each with its options"""
     pats = [(p, f if isinstance(f, list) else ['--backtrack-frames=%d' % f] if f else [])
             for p, f in FIXED + list(AT_LEAST)]
     seen = set()
-    while len(pats) < N:
+    while len(pats) < n:
         p = Gen(r).pattern()
         if r.random() < .5:    # an open loop round it: most stamps over 1 have one
             p = r.choice(['(?:%s)*', '(%s)+', '(?:%s)*?c', '(?:%s|c)*', 'a(?:%s|b)+']) % p
@@ -200,6 +200,11 @@ def main():
             continue
         seen.add(p)
         pats.append((p, ['--backtrack-frames=%d' % r.choice([32, 48, 64, 96])] + r.choice(LEVERS)))
+    return pats
+
+
+def main():
+    pats = draw(random.Random(SEED), N)
     items = list(enumerate(pats))
     rows, bad, diff, fails = {}, [], [], []
     with tempfile.TemporaryDirectory(dir=ROOT, prefix='ceil') as top:
