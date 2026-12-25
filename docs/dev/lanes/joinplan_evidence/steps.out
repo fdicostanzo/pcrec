@@ -1,0 +1,38 @@
+patterns 491 with two paths or more 489 paths run 3634 did not build or run 0
+answers differ: 1 [('((?<=(?2)))(a(?=(?1)))', 'first-class', 'S')] | a give-up on one side: 1 [('((?<=(?2)))(a(?=(?1)))', 'first-class')]
+today / best whole path: median 1.000, 90 % 1.053, worst 193.9
+   today is worse than the best whole path by over 2 %: 76
+   today is worse than the best whole path by over 10 %: 33
+   today is worse than the best whole path by over 25 %: 18
+   and the best is no slower than today on any of the three texts (over 10 % better): 28
+slot by slot, the paths order: misses the best whole path by over 2 %: 7, 10 %: 2, worst 1.79
+slot by slot, NEXT first: misses the best whole path by over 2 %: 4, 10 %: 2, worst 1.79
+slot by slot, engine out: LOCATE,NEXT,PRESENCE: misses the best whole path by over 2 %: 5, 10 %: 2, worst 1.79
+    5 adaptive,adaptive-dense,memchr ('(?<=(a|aa))c', 0.19, [0.09, 0.25, 0.27])
+    4 adaptive ('(?>(?:|a)*)b', 0.89, [0.9, 0.89, 0.89])
+    3 cover ('[\\x80-\\xbf]{17}', 0.88, [0.88, 0.88, 0.88])
+    3 byte-class,byte-class-bounded ('(?:\\d\\d\\d?\\d\\D{2,4}|\\s{2,4})\\B', 0.91, [0.91, 0.91, 0.9])
+    2 byte-class,byte-class-bounded,verify-at ('(?:b{0,2}[^b]{1,2}){2}(?=\\s)', 0.88, [0.88, 0.88, 0.88])
+    2 adaptive-dense ('(?>a|ab)c|abcd', 0.83, [1.0, 0.69, 0.83])
+    2 handoff ('((a)|ab){17}c', 0.31, [0.2, 0.28, 0.55])
+    2 adaptive-dense,memchr ('(?>(?<*a|bc)z)', 0.56, [0.96, 0.42, 0.44])
+    2 memchr ('(?:[ab]{0,2}c)+d', 0.77, [0.96, 0.59, 0.8])
+    1 handoff,memchr ('x(?:a|b|cd|e|f)y', 0.72, [0.38, 0.86, 1.17])
+    1 run-pinned ('foo(?:username|password|passphrase)bar', 0.79, [1.0, 0.71, 0.68])
+    1 landmark-walk ('[a-z]+@(?=x\\n)x$', 0.69, [0.24, 1.34, 1.02])
+    1 adaptive,adaptive-dense,memchr,memchr-bounded ('(?=a)*+a', 0.87, [0.87, 0.87, 0.87])
+    1 first-class-bounded,handoff ('(?:\\b(?<!a)|xxy)a', 0.62, [0.51, 0.6, 0.77])
+worst five:
+    '((?=(a))z)' byte struck ['adaptive'] [1.0, 2269.3, 3176.0]
+    '(?<=(?>ab))c' byte struck ['adaptive', 'adaptive-dense', 'memchr'] [21.8, 12.4, 6.3]
+    '(?<=(a|aa))c' byte struck ['adaptive', 'adaptive-dense', 'memchr'] [10.6, 4.0, 3.7]
+    '(?<=(?:a{1000}){65})x' byte struck ['memchr'] [4.3, 4.9, 5.3]
+    '(?<=(a))x' byte struck ['adaptive', 'adaptive-dense', 'memchr'] [5.9, 6.5, 2.4]
+where slot by slot (the paths order) misses by over 2 %:
+    '(?m)\\s$' byte 1.0 against 0.98 [] ['byte-class', 'byte-class-bounded', 'cover']
+    '(?>(?<*a|bc)z)' byte 1.0 against 0.56 [] ['adaptive-dense', 'memchr']
+    '(a\\n?)$' byte 0.97 against 0.92 ['window'] ['dominated']
+    'a\\Kb$' byte 0.97 against 0.93 ['window'] ['offset-set', 'offset-set-bounded', 'rev-end']
+    '(?m:^a)' byte 1.0 against 0.97 [] ['lone-test']
+    'ab\\d?c(?=de)' byte 0.82 against 0.6 ['handoff'] ['offset-set', 'offset-set-bounded']
+    '(?!(?<=ab)c)cd' byte 1.0 against 0.97 [] ['adaptive-dense', 'offset-set']

@@ -1,0 +1,12 @@
+compile 6232
+groups by finisher: [(('dfa', 'dead'), 53), (('dfa', 'fixed'), 7), (('dfa', 'moving'), 1), (('dfa', 'none'), 3822), (('vm', 'dead'), 72), (('vm', 'fixed'), 581), (('vm', 'moving'), 1211), (('vm', 'none'), 485)]
+a scan in front of the VM: 1394
+(loosened at all, count loosened, same span, proves the needed text):
+    816 (False, False, True, True) ['a(b|c)+d', '(b|c)']
+    547 (True, False, False, True) ['(?<=(a{1,2})(?:bc|bd|b{1,2}e))x', '(?<=((?:ab|ac)c?|a))d']
+    14 (True, True, False, True) ['(1{0,30}?[^]abc][^abc]){28,30}0+|a', 'a.{1,50000}z']
+    14 (True, False, False, False) ['(?:\\Gab|x)(cat)(?=dog)', '[ac]{17}[bc]{17}(?<=(?<=ca{16})b{17}).']
+    3 (True, True, False, False) ['(?:(?:(?:(?:(?:(?:a|b){41}){41}){41}){41}){41}){41}', '(?:((?:(?:a(?=b)|c){7}|y){5,5}+){3}?c){6}']
+artifacts that move when who asks "proves the needed text" gets "same span" : 42 ['\\G(?>a|ab)c', '^(?>aa){8,}?c', '^(?=(a))*a$', '^(?=(a))*b$']
+artifacts that move when ... gets yes : 0 []
+artifacts that move when who asks "same span" gets "proves the needed text" : 508 ['(?<=(a{1,2})(?:bc|bd|b{1,2}e))x', '(?<=((?:ab|ac)c?|a))d', '(?<=x{1,2})(?:ab|a\\Kd|ad)', '(?:ab|(?=(a))ad|ad)']

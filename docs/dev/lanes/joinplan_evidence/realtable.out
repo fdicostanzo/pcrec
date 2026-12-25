@@ -1,0 +1,13 @@
+rows tied 57
+the table as it is, untied, a new row with three fields        rc=0 
+tied, nothing forgotten                                        rc=0 
+a new row that answers everything                              rc=0 
+a new row, no answers at all                                   rc=1 error: static assertion failed: "a row of cand_rows[] does not state its answers: write SAYS_<SLOT>(..) in it"
+a new row, not even a slot                                     rc=1 error: static assertion failed: "a row of cand_rows[] does not state its answers: write SAYS_<SLOT>(..) in it"
+a new row, one answer left out                                 rc=1 error: macro ‘SAYS_LOCATE’ requires 3 arguments, but only 2 given
+a new row, one answer left blank                               rc=1 error: expected expression before ‘,’ token
+a new row that answers for another slot                        rc=1 error: macro ‘SAYS_NEXT’ passed 3 arguments, but takes just 1
+a new question to the FINISH rows, no row answers it           rc=1 error: expected expression before ‘,’ token
+a new form of machine, its answer left out                     rc=1 (1 warnings) error: macro ‘FORM_NAME’ requires 2 arguments, but only 1 given
+a form of machine, its answer left blank                       rc=1 (1 warnings) error: expected expression before ‘}’ token
+an old row goes back to the bare form                          rc=1 error: static assertion failed: "a row of cand_rows[] does not state its answers: write SAYS_<SLOT>(..) in it"

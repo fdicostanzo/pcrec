@@ -1,0 +1,53 @@
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ -10130,12 +10130,28 @@
+  * Nor is it read off which erasure was applied: the machine is asked
+  * (`pcrec_nfa_needs_run`), so a relaxation added to the lowering later is
+  * covered. A DFA finisher reads the text once, so it needs no proof. */
++/* PROBE (lane joinplan): JP_SWAP=A: who asks "needed text" is told "same span"; T: is told yes; S: the reverse */
++#include <stdlib.h>
++static bool jp_b(Ctx *cx);
++static bool jp_a(Ctx *cx);
++static int jp_swap(void) { const char *e = getenv("JP_SWAP"); return e ? *e : 0; }
+ static bool scan_proves_needed(Ctx *cx)
++{
++    return jp_swap() == 'T' ? true : jp_swap() == 'A' ? jp_a(cx) : jp_b(cx);
++}
++void jp_facts(Ctx *cx)
++{
++    const Job *j = cx->job;
++    if (getenv("JP_FACTS"))
++        fprintf(stderr, "JPFACT\t%s\t%d\t%d\t%u\t%d\t%d\t%d\n", j->fit.chosen == ENGM_VM ? "vm" : "dfa", j->fit.prefilter,
++                j->fit.caps_verdict, j->nfa.erased, j->fit.prefilter_collapsed, jp_a(cx), jp_b(cx));
++}
++static bool jp_b(Ctx *cx)
+ {
+     const Job *j = cx->job;
+     if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) return true;
+     if (!pcrec_artifact_has_dfa_scan(cx)) return false;
+-    if (pcrec_cand_lang_exact(cx)) return true;
++    if (jp_a(cx)) return true;
+     const ReqRun *run = pcrec_fact_req_whole_run(cx);
+     if (run->whole_len >= 2 && !pcrec_nfa_needs_run(cx, &j->nfa, run->pos, run->whole_len))
+         return false;
+@@ -14140,6 +14156,10 @@
+  * prefilter exists and its lowering recorded no erasure. */
+ bool pcrec_cand_lang_exact(Ctx *cx)
+ {
++    return jp_swap() == 'S' ? jp_b(cx) : jp_a(cx);
++}
++static bool jp_a(Ctx *cx)
++{
+     return cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM || pcrec_vm_prefilter_window(cx);
+ }
+ 
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -4373,6 +4373,7 @@
+             pcrec_compound_walk(&cx, root);
+             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
+         }
++        { extern void jp_facts(Ctx *); jp_facts(&cx); }
+         if (cx.job->fit.chosen == ENGM_VM) pcrec_emit_vm(&cx, root);
+         else                               pcrec_emit_dfa(&cx);
+         /* [INLINE-C] stage 2 the segment block, LAST in the `.c` and after
