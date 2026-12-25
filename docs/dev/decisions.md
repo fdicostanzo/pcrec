@@ -518,6 +518,14 @@ that skip almost nothing (nearly every byte is an escape byte) and therefore
 run the disputed dispatch loop on every byte — the case where the question
 actually bites, measured here, and where table wins on both axes.
 
+### D13 note — small machines as jumps, timed again (main, 2026-12-25, session 164)
+
+- **MEASUREMENT, not a ruling; D13 stands.** 34 patterns of 2 to 65 forward states, each state a label and a `switch`, against today's code: search faster in 120 of 153 decided cells (28 patterns won, 5 lost), match-here 94 of 126 (14, 5).
+- **The rule frozen before the run says "no condition does it"** against today's code: word lists lose up to x1.92 on prose and x3.88 on text of rare bytes. Against the same steps written as a table, "surprise <= 0.7732" bits a byte passes.
+- **Agrees with D13** that how hard the next state is to guess decides, and size does not. **Differs:** on these small machines jumps win most natural text. D13's large machines were not timed again.
+- **The VM is no stand-in:** within 1.10 of the jumps on 10 of the 28 search winners.
+- **Evidence.** docs/dev/lanes/jumptab_report.md. Asked by Frank 2026-12-24 ("So any dfa small enough could then be jumps rather than table"); no build is proposed.
+
 ## D14 — 2026-08-09 — `make bench` distinguishes "clean" from "not measured"
 
 R3 critic finding against my own M2.9/D12 work. The LOAD_LIMIT downgrade added
