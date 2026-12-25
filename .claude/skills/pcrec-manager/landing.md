@@ -35,9 +35,10 @@ merge VERDICT and a sonnet landing lane does merge/strict/index/push/prune
   this landing caused is cleared in the landing (re-read the anchor, update the summary, bump `verified:`) or named
   owed in FRESH.md. RED already fails `make test-doc-lint`.
 - At each landing, add a line to docs/dev/full_suite_ledger.md
-  (major/minor/none) and check D177's triggers; when one fires, offer the
-  owner the full suite (skill "Offer the owner") and queue
-  `scripts/fullsuite_job.sh` for the next window he clears.
+  (major/minor/none) and check D177's triggers; when one fires, send
+  the full suite to the CLOUD without asking for a window:
+  `scripts/cloudrun --suite --owner main --ref main`
+  (docs/summary/testing.md; the box battery is the fallback only).
 - **Remove delivered worktrees with `scripts/wtprune`** (dry run, then
   `--apply NAME`; then their branches with `scripts/branchprune`, same
   shape), which enforces merged/clean/quiet/lock gates and the straggler
