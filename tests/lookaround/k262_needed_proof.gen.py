@@ -15,6 +15,7 @@ HEAD='''# tests/lookaround/k262_needed_proof.rxt -- K262 (lane k262, 2026-12-25)
 '''
 F = 'all'
 A = 'a' * 18
+LR = 'a' * 13 + 'qxjzqxj@eeeee'
 def every(s): return [(i, s) for i in range(len(s) + 1)]
 def b(c, p, s): return dict(c=c, p=p, f=F, bg=10000, po=1, s=s)
 STARTS = every(A) + ['a@', 'xa@', (1, 'xa@'), (1, 'aa@'), 'a@' + A, '']
@@ -29,9 +30,19 @@ BLOCKS = [
  b('The needed run is held by ONE branch of the scan only (both orders): the proof\nkeeps what the two paths share.',
    '^(?=([ab]+)+#)[ab]*(?:a|[ab](?<=(a)))@', every('a' * 17 + 'b@') + ['aaa@', 'aa@#']),
  b('', '^(?=([ab]+)+#)[ab]*(?:[ab](?<=(a))|a)@', every('a' * 17 + 'b@') + ['aaa@', 'aa@#']),
+ b('The same with the stronger path first: only here does a proof that keeps the\nfirst path claim too much (review r377 F2).',
+   '^(?=([ab]+)+#)[ab]*(?:[ab](?<=(a))|[ab]*a)a@', every('a' * 15 + 'ba@') + ['aaa@', 'aa@#']),
  b('THE BACKWARD SCAN (`$`): it asks for no test of its own, and reads `@` where\nthe needed run is `@` and a newline.',
    '(?:a+)+(?=([ab]*a)+b)(@)$(?=(\\n))', every(A + '@') + ['aa@\n']),
  b('', '([a-z]+)+@$(?=(\\n))', every(A + '@') + [A + '@\n', (3, A + '@\n')]),
+ b('A NEEDED RUN OVER 8 BYTES (review r377 F1): the whole run is tested, not the\nwindow the scan proves already. Behind the backward scan, and behind one start.',
+   '([a-z]+)+qxjzqxj@eeeee$(?=(\\n))', every(LR) + [LR + '\n']),
+ b('', '^(?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))', every('aazqxjzqxjeeeeeeee') + ['aazqxjzqxjeeeeeeeeee']),
+ b('The issue\'s negative form with a long run.',
+   '^(?!([a-z]+)+#)a[a-z]*qxjzqxj@eeeee(?=(@))', every(LR) + [LR + '@']),
+ b('THE TEST IN FRONT of a scan that tries every start: it too tests the whole run.',
+   '(?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))', every('aazqxjzqxjeeeeeeee') + ['aazqxjzqxjeeeeeeeeee']),
+ b('', '([a-z]+)+qxjzqxj@eeeee(?=(\\n))', every(LR) + [LR + '\n', 'a' + LR + '\n']),
  b('CONTROL: an atomic group is erased too, and the scan still needs the `@`.',
    '^(?>([a-z]+)+)@', every(A) + ['ab@', A + '@']),
  b('CONTROL: an erased lookahead that says nothing of the needed run.',

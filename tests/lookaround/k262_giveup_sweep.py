@@ -4,6 +4,7 @@ search give up where the needed-byte test would have answered?
 
     python3 -I tests/lookaround/k262_giveup_sweep.py --base OLD_PCREC [--bin NEW]
             [-n 100000] [--seed 1] [--jobs 3] [--sample 0] [--out DIR] [--show 20]
+            [--long]
 
 Generates patterns that backtrack exponentially under a scan that finds too
 much (nested repeats inside or beside a lookaround, an atomic group or a
@@ -12,12 +13,16 @@ RUNS every pattern whose emitted C differs (equal C answers equally), plus the
 first `--sample` patterns, on short texts of one repeated letter with a tail.
 Each search is asked from every start position and compared, groups included,
 with libpcre2 under a raised match limit; the artifacts carry a step budget of
-20,000 so a give-up costs microseconds. Counted: wrong answers (must be 0),
+20,000 (4,000 under --long) so a give-up costs microseconds. Counted: wrong answers (must be 0),
 give-ups new against BASE (must be 0, D158), give-ups cured, give-ups left,
 and ABSENT, the defect itself: a give-up on a text without the needed byte or
 run the artifact stamps (0 on the new side, over 0 on BASE, or the run reached
 no witness and certifies nothing). Only patterns that ran are counted: ABSENT
-over ALL patterns needs `--sample` at `-n`."""
+over ALL patterns needs `--sample` at `-n`.
+
+`--long`: every pattern also holds a literal of 9 to 20 bytes, on texts that
+hold all of it, or only a part (review r377 F1: of a needed run over 8 bytes a
+window alone was tested)."""
 import argparse
 import collections
 import concurrent.futures
@@ -43,9 +48,22 @@ FLAGS = [(), (), (), ('-fprefilter-collapse',), ('-fprefilter-collapse', '-fno-r
          ('-fno-rev-end',), ('-e', 'utf8')]
 SUBJ = [b'a' * 18, b'a' * 18 + b'@', b'a' * 17 + b'@@', b'a' * 17 + b'\n', b'b' + b'a' * 17,
         b'a' * 9 + b'@' + b'a' * 9, b'a' * 9 + b'b' + b'a' * 9 + b'@', b'a@', b'a@@@', b'']
+LONGS = ['qxjzqxj@eeeee', 'zqxjzqxjeeeeeeee', 'eeeeeeee~#~#~#~#', 'qxjzqxjzq', '@qxjzqxjzqxjzqxjzqx#',
+         'eeeeeeeeqxjz', 'abababababqx']
 
 
-def gen(r):
+def subjects(lit):
+    """The texts of a pattern; with a long literal, also around it, cut, and split."""
+    if not lit:
+        return SUBJ
+    # about 12 letters in a row: a give-up at 4,000 steps, still cheap for libpcre2
+    b = lit.encode()
+    a = b'a' * max(2, 12 - len(re.match('[a-z]*', lit).group()))
+    return [a + b, a + b + b'@', a + b + b'\n', b'aa' + b, a + b[:8], a + b[-8:], a + b[2:10] + b'@',
+            a + b[:-1], a + b[1:], a + b[:len(b) // 2] + b'a' + b[len(b) // 2:], b, a]
+
+
+def gen(r, long):
     def look():
         return r.choice(['(?=%s%s)', '(?!%s%s)', '(?=%s%s)']) % (r.choice(NESTS), r.choice(ENDS))
     body = r.choice([
@@ -55,7 +73,8 @@ def gen(r):
         lambda: '(?>%s)' % r.choice(NESTS),
         lambda: '(?:%s%s|%s)' % (look(), r.choice(CORES), r.choice(CORES)),
     ])()
-    return r.choice(LEADS) + body + r.choice(TAILS) + r.choice(PINS), r.choice(FLAGS)
+    lit = r.choice(LONGS) if long else ''
+    return r.choice(LEADS) + body + lit + r.choice(TAILS) + r.choice(PINS), r.choice(FLAGS), lit
 
 
 P = C.CDLL('libpcre2-8.so.0')
@@ -95,8 +114,8 @@ class Oracle:
         P.pcre2_code_free_8(C.c_void_p(self.c))
 
 
-def emit(binp, pat, fl, out):
-    r = subprocess.run([binp, '-p', 'rx', '--features', 'all', '--step-budget=%d' % BUDGET, *fl,
+def emit(binp, pat, fl, out, budget=BUDGET):
+    r = subprocess.run([binp, '-p', 'rx', '--features', 'all', '--step-budget=%d' % budget, *fl,
                         '-o', out, '--pattern', pat], capture_output=True, timeout=60)
     if r.returncode:
         return None, r.stderr.decode('latin1')
@@ -141,13 +160,14 @@ def verdict(got, want):
 
 
 def one(job):
-    pat, fl, base, new, forced, scratch = job
+    pat, fl, lit, base, new, forced, scratch = job
     with tempfile.TemporaryDirectory(dir=scratch) as d:
         srcs = [d + '/a/o.c', d + '/b/o.c']
         os.mkdir(d + '/a')
         os.mkdir(d + '/b')
-        a, ea = emit(base, pat, fl, srcs[0])
-        b, eb = emit(new, pat, fl, srcs[1])
+        budget = 4000 if lit else BUDGET
+        a, ea = emit(base, pat, fl, srcs[0], budget)
+        b, eb = emit(new, pat, fl, srcs[1], budget)
         if a is None or b is None:
             if (a is None) != (b is None):
                 return 'refusal-moved', pat, fl, (ea or eb)[:200]
@@ -159,7 +179,7 @@ def one(job):
             return 'oracle-refuses', pat, fl, ''
         res, first = collections.Counter(), {}
         libs = [load(s) for s in srcs]
-        for t in SUBJ:
+        for t in subjects(lit):
             for at in range(len(t) + 1):
                 want, got = orc.find(t, at, libs[1][1]), []
                 for lib, n, _ in libs:
@@ -190,12 +210,13 @@ def main():
     ap.add_argument('--sample', type=int, default=0)
     ap.add_argument('--show', type=int, default=20)
     ap.add_argument('--out', default=os.path.join(ROOT, 'build', 'k262'))
+    ap.add_argument('--long', action='store_true')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     r, seen, jobs, tries = random.Random(a.seed), set(), [], 0
     while len(jobs) < a.n and tries < 50 * a.n:
         tries += 1
-        g = gen(r)
+        g = gen(r, a.long)
         if g not in seen:
             seen.add(g)
             jobs.append((*g, a.base, a.bin, len(jobs) < a.sample, a.out))

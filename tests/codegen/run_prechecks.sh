@@ -1430,6 +1430,8 @@ done <<'ROWS'
 ^(?=([a-z]+)+@)a(?=(@))%%emitted%K262: both lookaheads are erased from the hybrid in front, so it accepts a text without the run a@
 ^(?>([a-z]+)+)@%%one-attempt%an erased atomic group: the scan finds too much and still needs the @
 ^(?=([a-z]+)+#)a@%%one-attempt%an erased lookahead that says nothing of the needed run, which the scan consumes
+([a-z]+@{3})$%-fprefilter-collapse%emitted%K262: a frameless program is tried from every start, so it needs the test too (200,000 a and one @ gave up on work)
+^.{12}(a+)+k[@#](?>(?:a+)+)+$%-fprefilter-collapse%emitted%a count-collapsed scan at one start keeps its test in front even where it proves the bytes: a cost choice (R-3)
 ^([a-z]+)+@{3}$%%one-attempt%end-pinned and exact: nothing to prove
 ([a-z]+)+@{3}$%%dominated%the backward scan of the exact language refuses a text without @@@
 ([a-z]+)+@{3}$%-fprefilter-collapse%emitted%K262: the backward scan of the collapsed language takes one @ for three

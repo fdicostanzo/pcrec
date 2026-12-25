@@ -1289,7 +1289,8 @@ static void emit_req_handoff_rest(Ctx *cx, StrBuf *c, const char *indent,
  * 2026-11-11 r1 k382 F4: the note once named the stretch as "the run" and
  * its scan by its offset inside the stretch).
  *
- * [K66] WHY THE WHOLE RUN WHERE NO DFA SCAN FRONTS THE ROUTE. With one
+ * [K66] WHY THE WHOLE RUN WHERE NO SCAN PROVES IT (K262: a DFA scan that
+ * accepts a text without the run counts as none). With one
  * window of the run compared, a subject holding the window but not another
  * slice of the run got no linear no-match proof on a route with no DFA scan
  * in front, and could give up on the step budget according to the prior
@@ -1390,8 +1391,9 @@ static void req_note_run(Ctx *cx, StrBuf *c, const char *indent, const mf_run_re
  * `PCREC_ERR_STEPS` according to the pick (`(x?)([a-z]+)+Z.@\1` on 31 `a`s +
  * "Zb": `@` absent, `Z` present; the byte encoding's prior picks `Z`, every
  * other encoding `@`). Testing every member makes the proof a fact about the
- * SET, which is the pattern's. A DFA-scanning artifact needs none of this:
- * its scan is already linear in the window whatever the pre-check tests.
+ * SET, which is the pattern's. An artifact whose DFA scan refuses such a
+ * text itself needs none of this; one whose scan accepts it (K262: a
+ * lookaround erased, a count collapsed) needs all of it.
  *
  * WHAT COUNTS AS ALREADY TESTED is the first half's own bytes: the head (the
  * one-byte form's byte, or [K82]'s leading pick), and every EXACT position of
@@ -1423,14 +1425,16 @@ static void req_set_rest_members(const mf_site *s, const mf_class *cls,
 }
 
 /* [K65] pcrec's NOTE on the set rest: why every remaining member is tested. */
-static void req_note_rest(StrBuf *c, const char *indent)
+static void req_note_rest(Ctx *cx, StrBuf *c, const char *indent)
 {
+    const bool scan = pcrec_artifact_has_dfa_scan(cx);
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_printf(c,
-        "%s/* [K65] every match also contains each byte below; with no DFA\n"
-        "%s * scan in front this is the call's only linear no-match proof,\n"
+        "%s/* [K65] every match also contains each byte below; %s\n"
+        "%s * scan in front %sthis is the call's only linear no-match proof,\n"
         "%s * so it tests the whole necessary set, not one member of it. */\n",
-        indent, indent, indent);
+        indent, scan ? "the DFA" : "with no DFA", indent,
+        scan ? "can accept a text without them, so " : "", indent);
     pcrec_sb_cmt_close(c);
 }
 
@@ -1522,7 +1526,7 @@ static void req_site_note(void *u, mf_sink *c, uint32_t part)
     StrBuf *sb = pcrec_memfn_sink_sb(pu->cx, c);
     if (p->fn_ref)   req_note_run(pu->cx, sb, pu->indent, &pre->run);
     else if (!part)  req_note_byte(sb, pu->indent, mf_term_byte(&p->term[0]));
-    else             req_note_rest(sb, pu->indent);
+    else             req_note_rest(pu->cx, sb, pu->indent);
 }
 
 /* [MEMFN] R17-b' B2 THE CONSUMER KIND's sites (PR-3, r17b_prime.md §4.3):
@@ -1582,10 +1586,12 @@ static uint8_t site_kind_of(Ctx *cx, SiteKindSite site)
  * §4.1; PR-5, PR-6, PR-7): every member of the necessary set its own one-byte
  * span and the whole run, when one shipped, one span (members in descending
  * byte order, the run LAST: the kit's run recognizer reads that layout),
- * each with its NEED, read off the site's consumer kind (`site_kinds[]`):
- * REQUIRED on VM_ATTEMPT, the route no DFA scan fronts (the pre-check is
- * then the call's only linear no-match proof: K65's every member and K66's
- * whole run, §4.6), OPTIONAL elsewhere (a DFA scan proves absence itself);
+ * each with its NEED, read off what stands in front of the finisher
+ * (`scan_proves_needed`): REQUIRED where the pre-check is the call's only
+ * linear no-match proof (K65's every member and K66's whole run, §4.6), so on
+ * a VM route with no DFA scan and behind or ahead of a DFA scan that accepts
+ * a text without the needed bytes (K262: a part of the run would be tested,
+ * and it can be the part the scan proves already); OPTIONAL elsewhere;
  * `omin`, PR-6's sound under-estimate of the least offset from the attempt
  * start: 0 for every member (a set member is a consumed byte, at or after
  * the attempt start) and `pcrec_run_omin` for the run (span_arms L3, D-7:
@@ -1626,6 +1632,7 @@ static int req_ctx_width(const LcEntry *e, int cap, uint8_t *ex)
 }
 
 static bool req_walk_set(Ctx *cx, ReqSet *set);
+static bool scan_proves_needed(Ctx *cx);
 
 static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
 {
@@ -1634,7 +1641,7 @@ static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
     const ReqRun *run = pcrec_fact_req_whole_run_stated(cx);
     const bool stated_run = !req_walk_set(cx, &own) && run->whole_len >= 2;
     const LandCtx *lc = pcrec_fact_landmark_ctx_stated(cx);
-    mf_need need = site_kind_of(cx, SKS_PRE) == MF_SK_VM_ATTEMPT ? MF_REQUIRED : MF_OPTIONAL;
+    mf_need need = scan_proves_needed(cx) ? MF_OPTIONAL : MF_REQUIRED;
     int nm = 0, k = 0;
     for (int b = 0; b < 256; b++) nm += (set->bits[b >> 3] >> (b & 7)) & 1;
     int np = nm + stated_run;
@@ -1929,9 +1936,9 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
     /* the facts' `used` record ([MEMFN] R17-b' B3b, Q-WR-12): the kit's
      * rows consume the stated whole run and set; the facts record them where
      * this builder asked them before B3b: the whole run on every emitted
-     * pre-check, the set on the route with no DFA scan in front */
+     * pre-check, the set where every member is REQUIRED (`req_pres_spans`) */
     (void)pcrec_fact_req_whole_run(cx);
-    if (!pcrec_artifact_has_dfa_scan(cx)) (void)pcrec_fact_req_set(cx);
+    if (!scan_proves_needed(cx)) (void)pcrec_fact_req_set(cx);
     PCREC_CAND_TRACE_REC("PRESENCE", pcrec_artifact_has_dfa_scan(cx) ? "dfa-scan" : "no-dfa-scan",
                          nrest ? "set-rest" : "none", "set-rest");
     if (gate < 0 && !nrun)
@@ -2071,7 +2078,8 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
  * inside a `'...'`. The decimal form has one spelling for all of them, and
  * the same number reaches `<PREFIX>_REQ_BYTE` from this same field.
  *
- * [K65] On a VM route with no DFA scan the byte (or run) is followed by a
+ * [K65] On a VM route with no DFA scan that proves the needed bytes
+ * (`scan_proves_needed`) the byte (or run) is followed by a
  * test of every other necessary-set member (`req_set_rest_members` above), so
  * the no-match proof there does not rest on the pick. [K66] A run longer than
  * its window is compared whole there first (the whole run's predicate), so
@@ -10121,7 +10129,8 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
  * text the pre-check would refuse: one without some byte of the necessary
  * set, or without the necessary run? THE FACT A READER NEEDS THAT DROPS THE
  * PRE-CHECK BECAUSE A SCAN RUNS (`req_route_one_attempt`, `dominated`'s
- * CLP_SELF rows). Without it a text the test refuses at once reaches a
+ * CLP_SELF rows), or that tests a part of it (`req_pres_spans`, the need).
+ * Without it a text the test refuses at once reaches a
  * backtracking attempt, and an answer becomes a give-up (D158).
  *
  * It is not `pcrec_cand_lang_exact`, which asks whether the scan's span is
@@ -10129,14 +10138,16 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
  * group made transparent; a lookaround erased that says nothing of it).
  * Nor is it read off which erasure was applied: the machine is asked
  * (`pcrec_nfa_needs_run`), so a relaxation added to the lowering later is
- * covered. A DFA finisher reads the text once, so it needs no proof. */
+ * covered. A DFA finisher reads the text once, so it needs no proof. A
+ * frameless program does need it: it cannot backtrack inside an attempt, but
+ * it is tried from every start (`([a-z]+@{3})$` collapsed gave up on work). */
 static bool scan_proves_needed(Ctx *cx)
 {
     const Job *j = cx->job;
     if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) return true;
     if (!pcrec_artifact_has_dfa_scan(cx)) return false;
     if (pcrec_cand_lang_exact(cx)) return true;
-    const ReqRun *run = pcrec_fact_req_whole_run(cx);
+    const ReqRun *run = pcrec_fact_req_whole_run_stated(cx);
     if (run->whole_len >= 2 && !pcrec_nfa_needs_run(cx, &j->nfa, run->pos, run->whole_len))
         return false;
     const ReqSet *set = pcrec_fact_req_set_stated(cx);
@@ -10185,14 +10196,16 @@ static bool scan_proves_needed(Ctx *cx)
  * the emitter already holds make the check redundant: a hybrid DFA in front
  * that refuses such a text itself (`scan_proves_needed`: not every scan does,
  * K262), or a frameless program, which cannot backtrack. Anything else keeps
- * the check. */
+ * the check, and so does a count-collapsed scan that does refuse such a text:
+ * a cost choice (its test in front dismisses a text the wider scan would
+ * hand to an attempt), no part of the proof. */
 static bool req_route_one_attempt(Ctx *cx)
 {
     if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM) {
         CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                       .route = CAND_ROUTE_VM };
         return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound") &&
-               (scan_proves_needed(cx) ||
+               ((!cx->job->fit.prefilter_collapsed && scan_proves_needed(cx)) ||
                 cx->job->vm_frameless);
     }
     CandSel a = { .cx = cx, .d = &cx->job->dfa, .us = NULL, .forward = true, .st = -1,
@@ -13239,8 +13252,8 @@ static bool req_set_leads_own(Ctx *cx)
 }
 
 /* [MEMFN] R17-b' B3b the [K65] set rest pcrec's builder tested before B3b
- * (its own `req_set_rest_members`, verbatim over the STATED facts): on the
- * route with no DFA scan, every necessary-set member but the run's EXACT
+ * (its own `req_set_rest_members`, verbatim over the STATED facts): where the
+ * scan in front does not prove the needed bytes (`scan_proves_needed`), every necessary-set member but the run's EXACT
  * positions (or the one-byte form's byte) and the lead. The routed
  * comparator's expectation, as an FNV-1a signature over the members
  * ascending (0 where the rest is empty), the count into *n. */
@@ -13251,7 +13264,7 @@ static int req_rest_own_sig(Ctx *cx, int lead, int *n)
     bool done[256] = { false };
     uint32_t h = 2166136261u;
     *n = 0;
-    if (pcrec_artifact_has_dfa_scan(cx)) return 0;
+    if (scan_proves_needed(cx)) return 0;
     if (r->whole_len >= 2) {
         for (int k = 0; k < r->whole_len; k++)
             if (pcrec_run_byte(r, k) >= 0) done[pcrec_run_byte(r, k)] = true;

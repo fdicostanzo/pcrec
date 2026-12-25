@@ -254,6 +254,34 @@ ns 19 "aaaaaaaaaaaaaaaaab@"
 n "aaa@"
 n "aa@#"
 
+# The same with the stronger path first: only here does a proof that keeps the
+# first path claim too much (review r377 F2).
+# pcre2-only
+pattern ^(?=([ab]+)+#)[ab]*(?:[ab](?<=(a))|[ab]*a)a@
+features all
+budget steps=10000
+n "aaaaaaaaaaaaaaaba@"
+ns 1 "aaaaaaaaaaaaaaaba@"
+ns 2 "aaaaaaaaaaaaaaaba@"
+ns 3 "aaaaaaaaaaaaaaaba@"
+ns 4 "aaaaaaaaaaaaaaaba@"
+ns 5 "aaaaaaaaaaaaaaaba@"
+ns 6 "aaaaaaaaaaaaaaaba@"
+ns 7 "aaaaaaaaaaaaaaaba@"
+ns 8 "aaaaaaaaaaaaaaaba@"
+ns 9 "aaaaaaaaaaaaaaaba@"
+ns 10 "aaaaaaaaaaaaaaaba@"
+ns 11 "aaaaaaaaaaaaaaaba@"
+ns 12 "aaaaaaaaaaaaaaaba@"
+ns 13 "aaaaaaaaaaaaaaaba@"
+ns 14 "aaaaaaaaaaaaaaaba@"
+ns 15 "aaaaaaaaaaaaaaaba@"
+ns 16 "aaaaaaaaaaaaaaaba@"
+ns 17 "aaaaaaaaaaaaaaaba@"
+ns 18 "aaaaaaaaaaaaaaaba@"
+n "aaa@"
+n "aa@#"
+
 # THE BACKWARD SCAN (`$`): it asks for no test of its own, and reads `@` where
 # the needed run is `@` and a newline.
 # pcre2-only
@@ -312,6 +340,168 @@ g 2 19 20
 ms 3 "aaaaaaaaaaaaaaaaaa@\x0a" 3 19
 g 1 3 18
 g 2 19 20
+
+# A NEEDED RUN OVER 8 BYTES (review r377 F1): the whole run is tested, not the
+# window the scan proves already. Behind the backward scan, and behind one start.
+# pcre2-only
+pattern ([a-z]+)+qxjzqxj@eeeee$(?=(\n))
+features all
+budget steps=10000
+n "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 1 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 2 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 3 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 4 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 5 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 6 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 7 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 8 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 9 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 10 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 11 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 12 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 13 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 14 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 15 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 16 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 17 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 18 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 19 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 20 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 21 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 22 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 23 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 24 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 25 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 26 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+m "aaaaaaaaaaaaaqxjzqxj@eeeee\x0a" 0 26
+g 1 0 13
+g 2 26 27
+
+# pcre2-only
+pattern ^(?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))
+features all
+budget steps=10000
+n "aazqxjzqxjeeeeeeee"
+ns 1 "aazqxjzqxjeeeeeeee"
+ns 2 "aazqxjzqxjeeeeeeee"
+ns 3 "aazqxjzqxjeeeeeeee"
+ns 4 "aazqxjzqxjeeeeeeee"
+ns 5 "aazqxjzqxjeeeeeeee"
+ns 6 "aazqxjzqxjeeeeeeee"
+ns 7 "aazqxjzqxjeeeeeeee"
+ns 8 "aazqxjzqxjeeeeeeee"
+ns 9 "aazqxjzqxjeeeeeeee"
+ns 10 "aazqxjzqxjeeeeeeee"
+ns 11 "aazqxjzqxjeeeeeeee"
+ns 12 "aazqxjzqxjeeeeeeee"
+ns 13 "aazqxjzqxjeeeeeeee"
+ns 14 "aazqxjzqxjeeeeeeee"
+ns 15 "aazqxjzqxjeeeeeeee"
+ns 16 "aazqxjzqxjeeeeeeee"
+ns 17 "aazqxjzqxjeeeeeeee"
+ns 18 "aazqxjzqxjeeeeeeee"
+n "aazqxjzqxjeeeeeeeeee"
+
+# The issue's negative form with a long run.
+# pcre2-only
+pattern ^(?!([a-z]+)+#)a[a-z]*qxjzqxj@eeeee(?=(@))
+features all
+budget steps=10000
+n "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 1 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 2 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 3 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 4 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 5 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 6 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 7 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 8 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 9 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 10 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 11 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 12 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 13 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 14 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 15 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 16 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 17 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 18 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 19 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 20 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 21 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 22 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 23 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 24 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 25 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 26 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+m "aaaaaaaaaaaaaqxjzqxj@eeeee@" 0 26
+g 1 -1 -1
+g 2 26 27
+
+# THE TEST IN FRONT of a scan that tries every start: it too tests the whole run.
+# pcre2-only
+pattern (?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))
+features all
+budget steps=10000
+n "aazqxjzqxjeeeeeeee"
+ns 1 "aazqxjzqxjeeeeeeee"
+ns 2 "aazqxjzqxjeeeeeeee"
+ns 3 "aazqxjzqxjeeeeeeee"
+ns 4 "aazqxjzqxjeeeeeeee"
+ns 5 "aazqxjzqxjeeeeeeee"
+ns 6 "aazqxjzqxjeeeeeeee"
+ns 7 "aazqxjzqxjeeeeeeee"
+ns 8 "aazqxjzqxjeeeeeeee"
+ns 9 "aazqxjzqxjeeeeeeee"
+ns 10 "aazqxjzqxjeeeeeeee"
+ns 11 "aazqxjzqxjeeeeeeee"
+ns 12 "aazqxjzqxjeeeeeeee"
+ns 13 "aazqxjzqxjeeeeeeee"
+ns 14 "aazqxjzqxjeeeeeeee"
+ns 15 "aazqxjzqxjeeeeeeee"
+ns 16 "aazqxjzqxjeeeeeeee"
+ns 17 "aazqxjzqxjeeeeeeee"
+ns 18 "aazqxjzqxjeeeeeeee"
+n "aazqxjzqxjeeeeeeeeee"
+
+# pcre2-only
+pattern ([a-z]+)+qxjzqxj@eeeee(?=(\n))
+features all
+budget steps=10000
+n "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 1 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 2 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 3 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 4 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 5 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 6 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 7 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 8 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 9 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 10 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 11 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 12 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 13 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 14 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 15 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 16 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 17 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 18 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 19 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 20 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 21 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 22 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 23 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 24 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 25 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+ns 26 "aaaaaaaaaaaaaqxjzqxj@eeeee"
+m "aaaaaaaaaaaaaqxjzqxj@eeeee\x0a" 0 26
+g 1 0 13
+g 2 26 27
+m "aaaaaaaaaaaaaaqxjzqxj@eeeee\x0a" 0 27
+g 1 0 14
+g 2 27 28
 
 # CONTROL: an atomic group is erased too, and the scan still needs the `@`.
 # pcre2-only
