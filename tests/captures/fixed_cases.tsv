@@ -1,0 +1,61 @@
+# tests/captures/fixed_cases.tsv -- [ENG-TDFA] U4c: the witnesses of fixed_check.py, by hand. TAB-separated.
+# arm      which arm of the fill or of the fixed-place arithmetic the row is for (docs/design/dfa_engine/fixcap_design.md 2.1, 4.4)
+# opts     u utf8, i caseless, p --ucp, - none; every row runs with --features all, --engine=dfa (auto for the `no-vm` arm)
+# pattern  as written
+# subjects `|` between them, Python string escapes; the checker adds its own near them. For the `refused` arm: the whole message.
+start-start	-	foo(bar)	foobar|xfoobarfoobarr|fooba
+end-end	-	x[a-z]*(ab)	xzab|xab xqqab|abxab
+start-end	-	x([a-z]*)	x|xabc|axbxcx
+start-end	-	(a|bc)d	ad|bcd|xbcdad
+start-end	-	x([a-z]*)yy	xyy|xabyyy|xayyxyy
+end-start	-	(?:ab|c)(?:(d)|e){0}(f)g	abfg|cfg|xcfgabfg
+last-pass	-	(a)+b	ab|aaab|baaab
+last-pass	-	((a)b)+	abab|ababa|xabab
+fixed-count	-	(?:(a)b){3}	ababab|xabababab
+fixed-count	-	([ab]){4}c	ababc|aababc
+before-count	-	(?:ab){2}(c)	ababc|abababc
+empty-pass	-	a(?:())+b?	a|ab|xaab
+empty-group	-	()a	a|ba|
+nested	-	((a)b(c))d	abcd|xabcdabcd
+nullable	-	(a*)	|a|baac|aabaa
+nullable	-	(|a)	a|ba|aa
+nullable	-	(a|)b	b|ab|aab
+nullable	-	x(y*)$	x|xyy|xx
+dead-beside	-	(a){0}b(c)	bc|abcbc
+dead-beside	-	(?(DEFINE)(?<d>\d))x(?&d)(y)	x1y|xx2yy
+dead-only	-	(a){0}bc	bc|abc
+never	-	((?=abc)z)	z|abcz
+anchor	-	^(\d+)$	12|1\n|12a
+anchor	-	(?m)^(\w+)$	ab\ncd|a\n\nb
+anchor	-	\G(ab)	abab|xab
+lookaround	-	(?<=a)(b)c	abc|bcabc
+lookaround	-	(ab)(?=c)	abc|ababc
+lookaround	-	(?!ab)([ab]+)	abab|bab
+lookaround	-	\b(\w+)\b	ab cd|a|-a-
+lookaround	-	(a+)(?!b)	aab|aac|aaab
+split	-	(?:^|,)(ab)$	ab|x,ab|ab,ab|ab,ab\n
+split	-	(?:^|b)a(c)\z	ac|bac|acbac|xac
+named	-	(?<n>ab)c	abc|ababc
+caseless	i	x(aB)y	XABy|xabYxABY
+utf8-2	u	(é)b	éb|ééb|aéb
+utf8-3	u	a(€)+	a€|a€€b
+utf8-4	u	(😀)x	😀x|a😀😀x
+utf8-any	u	x(.)y	xay|xéy|x€yx😀y
+utf8-any	u	(.*)é	é|abé|€éa
+utf8-count	u	(?:(é)€){2}	é€é€|é€é€é€
+utf8-caseless	iu	x(k)y	xky|x\u212ay|XKY
+utf8-empty	u	(|é)	é|aé€
+no-vm	up	\b(ab)\b	ab|éab ab|ab é
+no-vm	up	\b(\w+)\b	ab|é€ ab|日本 b
+no-vm	up	x(\w)\b,	xé,|xa,xb,|x€,
+no-vm	up	\b(é)+\b	éé|aé é
+refused	-	(a)|b	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
+refused	-	x(a+)(b+)	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 1)
+refused	-	(a)b(c)?	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
+refused	u	(\w+)(é|a)	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
+refused	-	(a|)b?	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
+refused	-	x?(y*)$	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 2)
+refused	-	(a)b\K	\K requires the VM engine, which --engine=dfa excludes (pattern offset 4)
+refused	-	(?>(ab))c	(?>...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)
+refused	-	(a)b\1	\1 requires the VM engine, which --engine=dfa excludes (pattern offset 4)
+refused	up	\b(a|bc)(d+)\b	a word boundary over the Unicode word set needs the character-stepped DFA, which has no captures; pass --no-captures, or restrict the word set with (?aW) (pattern offset 0)
