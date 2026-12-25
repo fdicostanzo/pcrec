@@ -1257,3 +1257,19 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
   (`--features all`, main at 966242d7a). A
   differential against libpcre2's default options shows a spurious DIFF on
   this shape; confirm such a cell under `(*NO_AUTO_POSSESS)`. See also U18.
+
+## U31 — PCRE2 10.46: a start optimization loses a match when a branch begins with a back reference to the group it stands in (lane ceiling2, 2026-12-24)
+
+- **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
+  the owner's call). Interpreter only (no JIT probed); 10.49 not tested.
+- **Repro**: `((?:a|\1*)b)` on `b`: NO MATCH; expected (0,1). The same with
+  `((?:a|\1*)bb)` on `bb` and `((?:a|\1?)bcb)` on `bcb`.
+- **Isolation**: under `PCRE2_NO_START_OPTIMIZE` all three match; under
+  `PCRE2_NO_AUTO_POSSESS` they still do not. `(\1*b)` on `b` matches by
+  default, so the other branch is needed.
+- **Why a match is right**: group 1 is not set at that point, so `\1` fails
+  and `\1*` matches the empty string; the branch then matches `b`.
+- **Impact on pcrec**: none; pcrec gives (0,1). A differential against
+  libpcre2's default options shows a spurious DIFF on this shape; confirm
+  such a cell under NO_START_OPTIMIZE. Instrument:
+  docs/dev/lanes/ceiling2_evidence/p2.py (on lane/ceiling until it lands).
