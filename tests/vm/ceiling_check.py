@@ -104,6 +104,11 @@ def z(n):
     return '(?:|x)' * n
 
 
+def cyc(a, b='', top='(?:a|ab|b)*c'):
+    """groups A and B, called from the top, in front of a loop the per-byte figure is read from"""
+    return '(?(DEFINE)(?<A>%s)%s)(?&A)%s' % (a, b and '(?<B>%s)' % b, top)
+
+
 FIXED = [  # (pattern, --backtrack-frames, None for the default, or a list of options): shapes every run holds
     ('(?:(a)?){40}x', 24), ('(?:(a)?){20}x', 60), ('(?:|a){30}x', 24),
     ('()()()()()()()()()(?>(?:(a)|b|ab)*)cccccccccc', 40), ('(?:(?:(a)?){6}b?){7}x', 40), ('((?=a|b)(?1)?(a)|b)', 40),
@@ -127,6 +132,22 @@ FIXED = [  # (pattern, --backtrack-frames, None for the default, or a list of op
     ('(?:' + z(8) + '[ab]){12}+(?:[ab]' + z(1) + ')*z', ['--backtrack-frames=60', '--harness=no-length-prune']),
     ('(?:' + z(8) + '[ab]){7}+(?:[ab]' + z(1) + ')*z', ['--backtrack-frames=43', '--harness=no-length-prune']),
     ('(?>(?:' + z(8) + '[ab]){12})(?:[ab]' + z(1) + ')*z', ['--backtrack-frames=60', '--harness=no-length-prune']),
+    # the price of a cycle (r358 F9), a term each: activations that share a byte add up,
+    (cyc(z(14) + '(?&B)', z(14) + 'a(?&A)?'), 133),
+    # with the first iterations of their loops,
+    (cyc('(?:' + z(14) + '(?&B))+', '(?:' + z(14) + 'a(?&A)?)+'), 133),
+    # and with an iteration of the caller's loop;
+    (cyc('a(?:' + z(12) + '(?&A))*'), 100),
+    # an inner loop's first iteration starts on its outer loop's byte;
+    (cyc('a(?:' + z(9) + '(?:' + z(9) + '(?&A))+)*'), 107),
+    # the last activation stands with no byte, and so does each of a chain;
+    (cyc(z(14) + 'a(?:(?&A)|)'), 114), (cyc(z(24) + '(?&B)', z(24) + 'a(?:(?&A)|)'), 184),
+    # two bytes in front of the call do not share an odd entry;
+    (cyc(z(11) + 'ab(?:(?&A)|)bb'), 200),
+    # a call back from inside a lookaround reads bytes again: no price;
+    (cyc(z(3) + 'a(*napla:(?&A)?)(?&A)?'), 300),
+    # a linked call can take the bytes that follow it.
+    ('(?:((?:[abc]' + z(4) + ')*)){0}(?1)cccccccccccccc', ['--backtrack-frames=30', '-fno-splice-calls']),
 ]
 AT_LEAST = {  # stamps that may not fall
     # a loop whose body never consumes has no price per byte (r350 F3)

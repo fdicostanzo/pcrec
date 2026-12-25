@@ -10,4 +10,4 @@ SAB_DOC_FIGURE="PREDICTED: ceiling 1fail/0pass"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='.tested = vm_counter_tests_each(v, a->u.rep.rmin) };'
-SAB_AFTER='.tested = true };   /* SABOTAGE S5419 */'
+SAB_AFTER='.tested = vm_counter_tests_each(v, 0) };   /* SABOTAGE S5419 */'

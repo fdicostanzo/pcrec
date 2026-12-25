@@ -5,7 +5,8 @@ judgement) over another pool of patterns, compiled by TREE's build. Env as there
   counted  a linked call that eats, inside a counted loop (r358 F1's shape)
   cycle    one to three groups that call each other, with frames and trail
            entries no byte pays for before and after the call
-  own      the check's own pool, without its fixed cells"""
+  own      the check's own pool, without its fixed cells
+  @FILE    the lines of FILE: a pattern, a tab, its options"""
 import importlib.util, os, sys
 KIND, TREE, WORK = sys.argv[1:4]
 HERE = os.environ.get('CEIL_CHECK') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../../tests/vm/ceiling_check.py')
@@ -53,4 +54,7 @@ def pool(r, n):
 
 C.FIXED, C.AT_LEAST, C.FULL = [], {}, False
 if KIND != 'own': C.draw = pool
+if KIND[0] == '@':
+    L = [l.rstrip('\n').split('\t') for l in open(KIND[1:])]
+    C.draw = lambda r, n: [(p, o.split()) for p, o in L]
 C.main()
