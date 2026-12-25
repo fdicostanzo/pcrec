@@ -14,4 +14,4 @@ SAB_COUNT=1
 SAB_BEFORE='    int d = a->w == b->w ? anf_key_diff(a, b, p) : 0;'
 SAB_AFTER='    int d = 0;   /* SABOTAGE S4984 */
     if (a->w == b->w)
-        while (d < a->w && (d == p || anf_cls_of(r, a->pos[d]) == anf_cls_of(r, b->pos[d]))) d++;'
+        while (d < a->w && (d == p || anf_cls_of(r, a->cl[d]->iv, a->cl[d]->n) == anf_cls_of(r, b->cl[d]->iv, b->cl[d]->n))) d++;'
