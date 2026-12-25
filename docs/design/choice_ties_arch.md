@@ -21,6 +21,14 @@ What shape lets a choice depend on the data it needs, so that a new method that 
 
 Counts are judgments by reading, one per tie, by two readers; `forms.py` only adds them up. What was run and what was only read is said at each place.
 
+## Corrections after the re-check of revision 2 (main, 2026-12-25; these win over the text below)
+
+- N1. Lines 31 and 33 also ask `groups` (who fills the groups), and 33 also asks `widened`. A DFA that fills moving groups changes at least FOUR conditions, not three: line 31 too (`(?:(a)|b)c` takes `cover` with `--no-captures`). See `tdfa_arch.md` row 27.
+- N2. Lines 25 and 26 ask what the PATTERN decides: 45 / 31 / 12, not 47 / 29 / 12. Lines 24 and 51 are not conditions. The roads differ on at most six conditions (5, 14, 16, 33, 37, 38); only 5 and 33 still name an engine.
+- N3. 34 masks repeat what the tree says; `pred-memchr` and `all` differ and need a new word first.
+- N4. The join's event is the START of the design of the DFA that fills moving groups, not "a second method gives the same fact" (true since captures unit U4c). The first datum built is "who fills the groups, and which kinds: none, fixed, moving"; lines 1, 2, 31, 33 and 42 ask it.
+- N5. "17 against 13" compares lines with facts: no reading is shown to be saved. A group list that must name every method as in or out stops the build as an empty cell of the join does.
+
 ## Goals served
 
 This note's goals, in priority order on conflict:
