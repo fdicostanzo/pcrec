@@ -123,6 +123,7 @@ def run_pattern(job):
         if o.returncode == 2:
             res["skip"] = True
             return res
+        os.truncate(exe, 0)     # about 1 MB each, thousands of them
         line = o.stdout.decode().strip()
         kv = dict(x.split("=", 1) for x in line.split(" FIRST:")[0].split())
         if o.returncode or kv.get("diff") != "0":
