@@ -22,6 +22,7 @@
  * A part's derivation runs as the driver's tree-hook (B2); its report goes
  * to the caller's `report` (NULL: none wanted). */
 #include "core/internal.h"
+#include "facts/startanch.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -135,8 +136,8 @@ int pcrec_compile_part(const char *pattern, const pcrec_options *parent,
  * attempt (the floor's own answer), and Q, P with its floor anchors killed
  * and pruned (every later start's) -- under `first-nonzero(F at the floor, Q
  * from the next character)`. The walk runs on P's plain compile, its
- * machines built and nothing emitted, so a conjunct reads the plain
- * compile's selections (`pcrec_cand_plain_selection`); a row that admits
+ * machines built and nothing emitted, so a conjunct reads the tree, the
+ * plain compile's machines and the facts; a row that admits
  * becomes the attempt's SHELL, which the DFA emitter writes in place of the
  * plain artifact. No answer refuses the compile: a failing conjunct, a part
  * that DECLINES, ends the row. A part that failed in any other way gave no
@@ -260,21 +261,28 @@ static int walk_part(CompWalk *w, int i)
     return w->rc[i];
 }
 
-/* A1: P's plain compile runs today's attempt loop over every start -- a DFA
- * artifact on the ATTEMPT route whose BOUND is `all` and whose LOCATE row
- * hands its result to NEXT there (the attempt loop itself; [KIT-VERIFY]
- * kit_proof.md §2.6, a field read, never the row's name). A fully anchored P
- * is already one attempt. */
-static const CompRead a1_reads[] = {
-    { CAND_SLOT_BOUND, CAND_ROUTE_ATTEMPT }, { CAND_SLOT_LOCATE, CAND_ROUTE_ATTEMPT },
-};
-static bool a1_attempt_all(CompWalk *w)
+/* A1: the DFA was chosen for P. */
+static bool a1_dfa_chosen(CompWalk *w)
 {
-    Ctx *cx = w->cx;
-    return cx->job->fit.chosen == ENGM_DFA &&
-           pcrec_cand_body_route(cx) == CAND_ROUTE_ATTEMPT &&
-           !strcmp(pcrec_cand_plain_selection(cx, CAND_SLOT_BOUND, CAND_ROUTE_ATTEMPT), "all") &&
-           pcrec_cand_plain_locate_asks_next(cx, CAND_ROUTE_ATTEMPT);
+    return w->cx->job->fit.chosen == ENGM_DFA;
+}
+
+/* A1p: P is PARTLY anchored. Some way to match passes a start anchor (asked
+ * of the NFA, which holds what the lowering kept: `(?:\G){0}a` has none; a
+ * `(?m)^` counts), and not every way passes a `^`, `\A` or `\G` (asked of the
+ * tree). Where every way does, or the emission request bounds the search to
+ * one attempt, P is one attempt already and a split gains nothing. */
+static bool a1p_partly_anchored(CompWalk *w)
+{
+    return pcrec_nfa_has_start_anchor(&w->cx->job->nfa) &&
+           !pcrec_start_anchor_all(w->root) && !pcrec_emit_one_attempt(w->cx);
+}
+
+/* A1m: P's plain compile is not proven to match nothing (`ab\A`): the empty
+ * matcher answers at once, and two parts cannot be cheaper. */
+static bool a1m_may_match(CompWalk *w)
+{
+    return pcrec_fact_never_matches(w->cx) == PF_NEVER_NO;
 }
 
 /* A1b [K175]: Q's part compile did not decline for a reason of its own (a size
@@ -324,18 +332,20 @@ static bool a5_pin_only(CompWalk *w)
 }
 
 static const CompConj split_conj[] = {
-    { "A1", "P's plain compile attempts every start (DFA attempt route, BOUND all)",
-      CC_PRE, a1_attempt_all, a1_reads, 2 },
+    { "A1", "the DFA was chosen", CC_PRE, a1_dfa_chosen },
+    { "A1p", "some but not every way to match passes a start anchor, and more than one attempt is asked for",
+      CC_PRE, a1p_partly_anchored },
+    { "A1m", "the plain compile is not proven to match nothing", CC_PRE, a1m_may_match },
     { "A1b", "Q's part compile did not decline outside the derivation (a named decline)",
-      CC_PRE, a1b_q_compiles, NULL, 0 },
+      CC_PRE, a1b_q_compiles },
     { "A2", "the derivation killed a floor anchor, left no \\G, and kept no group as a never arm",
-      CC_PRE, a2_derived, NULL, 0 },
+      CC_PRE, a2_derived },
     { "A3", "no construct observes or changes the attempt sequence",
-      CC_PRE, a3_no_attempt_scope, NULL, 0 },
+      CC_PRE, a3_no_attempt_scope },
     { "A4", "every part compiled on the DFA with no fallback row fired",
-      CC_POST, a4_parts_dfa, NULL, 0 },
+      CC_POST, a4_parts_dfa },
     { "A5", "pin-only: Q is never, or Q's LOCATE is rev-end",
-      CC_POST, a5_pin_only, NULL, 0 },
+      CC_POST, a5_pin_only },
 };
 
 static const CompRow compound_rows[] = {
@@ -456,21 +466,13 @@ const char *pcrec_compound_tables_check(void)
 }
 
 /* Runs `row`'s conjuncts of `phase` in table order; the first that fails, or
- * NULL. The trace build holds each one's selection reads to its declared
- * set. */
+ * NULL. */
 static const CompConj *walk_phase(CompWalk *w, CompPhase phase)
 {
     for (int i = 0; i < w->row->nconj; i++) {
         const CompConj *c = &w->row->conj[i];
         if (c->phase != phase) continue;
-#ifdef PCREC_CAND_TRACE
-        pcrec_comp_reading = c;
-#endif
-        bool ok = c->holds(w);
-#ifdef PCREC_CAND_TRACE
-        pcrec_comp_reading = NULL;
-#endif
-        if (!ok) return c;
+        if (!c->holds(w)) return c;
     }
     return NULL;
 }

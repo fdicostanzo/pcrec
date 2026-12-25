@@ -12,10 +12,10 @@ SAB_DOC_FIGURE='OWED (lane ctxp2e): by hand 2026-10-20, harness over tests/asser
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
 SAB_BEFORE='            case CTX_PIN_START:
-                return acc | SA_BOT;
+                return acc | SA_BOT | SA_ANY;
             case CTX_PIN_END:
             case CTX_CONTEXT:'
 SAB_AFTER='            case CTX_PIN_START:
             case CTX_PIN_END:   /* SABOTAGE S1188 */
-                return acc | SA_BOT;
+                return acc | SA_BOT | SA_ANY;
             case CTX_CONTEXT:'

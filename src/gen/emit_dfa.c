@@ -14122,61 +14122,7 @@ static const CandRow *cand_locate_of(Ctx *cx)
     return cand_locate_sel(cx, &s);
 }
 
-/* ---- [COMPOUND] THE PLAIN COMPILE's SELECTION PROJECTION ----------------
- *
- * compound.md §A.3 (arch S5): a compound row's admission conjuncts read the
- * plain compile's selections through these, never by restating a predicate.
- * They select exactly as the body's readers do (BOUND as `emit_attempt` asks
- * it, LOCATE as `cand_locate_of` does) and record nothing: the trace build
- * walks them quietly, so the selection record stays the emitter's, and holds
- * each read to the running conjunct's declared reads. */
-#ifdef PCREC_CAND_TRACE
-_Thread_local const CompConj *pcrec_comp_reading;
-#endif
-
-static const CandRow *cand_plain_row(Ctx *cx, int slot, int route)
-{
-#ifdef PCREC_CAND_TRACE
-    if (pcrec_comp_reading) {
-        bool ok = false;
-        for (int i = 0; i < pcrec_comp_reading->nreads; i++)
-            ok |= pcrec_comp_reading->reads[i].slot == slot &&
-                  pcrec_comp_reading->reads[i].route == route;
-        if (!ok)
-            pcrec_ctx_fail(cx, 0, "internal error: compound conjunct %s reads an "
-                           "undeclared selection (slot %d, route %d)",
-                           pcrec_comp_reading->id, slot, route);
-    }
-#endif
-    CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
-                  .route = (CandRoute)route };
-    if (slot == CAND_SLOT_BOUND && route == CAND_ROUTE_ATTEMPT)
-        s.d = &cx->job->dfa;
-    else if (slot != CAND_SLOT_LOCATE)
-        pcrec_ctx_fail(cx, 0, "internal error: the selection projection has no "
-                       "reader for slot %d on route %d", slot, route);
-#ifdef PCREC_CAND_TRACE
-    return cand_select_quiet((CandSlot)slot, &s);
-#else
-    return cand_select((CandSlot)slot, &s, pcrec_cx_denies(cx));
-#endif
-}
-
-const char *pcrec_cand_plain_selection(Ctx *cx, int slot, int route)
-{
-    return cand_plain_row(cx, slot, route)->c.name;
-}
-
-/* [KIT-VERIFY] U1 (kit_proof.md §2.6, UL-4): A1's field read, never a row
- * name: the LOCATE row the plain compile selects on `route` hands its result
- * to NEXT there (its walk asks NEXT), which the composite's attempt loop does
- * and a walk that answers the whole window itself (`cover`) does not. */
-bool pcrec_cand_plain_locate_asks_next(Ctx *cx, int route)
-{
-    return (cand_plain_row(cx, CAND_SLOT_LOCATE, route)->needs[route].cells &
-            CN(CAND_SLOT_NEXT)) != 0;
-}
-
+/* The body's route, for the layers above (`cand_route_of`). */
 int pcrec_cand_body_route(Ctx *cx)
 {
     return (int)cand_route_of(cx);

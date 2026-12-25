@@ -6046,7 +6046,6 @@ enum {
     PCREC_UNWIND_PARSE,       /* `Ctx.psave`, the open sub-parses' context */
 #ifdef PCREC_CAND_TRACE
     PCREC_UNWIND_CAND,        /* [CAND-PATH-READS] the predicate stack + quiet */
-    PCREC_UNWIND_COMP_READING,/* the running conjunct (`pcrec_comp_reading`) */
 #endif
     PCREC_UNWIND_N
 };
@@ -11269,18 +11268,11 @@ typedef enum { COMB_UNSTATED = 0, COMB_FIRST_NONZERO } CompComb;
 /* The walk's state, which a conjunct reads (compound.c). */
 typedef struct CompWalk CompWalk;
 
-/* A declared projection read of the plain compile's selection: a `CandSlot`
- * on a `CandRoute` (arch S5); the trace build holds every read a conjunct
- * makes to its declared set. */
-typedef struct { int slot; int route; } CompRead;
-
 typedef struct {
     const char *id;          /* "A1".., stable: the listing and the controls */
     const char *name;        /* the words the listing shows */
     CompPhase phase;
     bool (*holds)(CompWalk *w);
-    const CompRead *reads;   /* the plain-selection reads it may make */
-    int nreads;
 } CompConj;
 
 typedef struct {
@@ -11535,17 +11527,9 @@ const char *pcrec_stamp_compound_filter(Ctx *cx, const char *name,
  * catalogue row not marked internal (match_api.md §6.3.1¶10)? */
 bool pcrec_stamp_is_contract(Ctx *cx, const char *name, size_t len);
 
-/* src/gen/emit_dfa.c -- [COMPOUND] THE PLAIN COMPILE's SELECTION PROJECTION
- * (compound.md §A.3, arch S5): the `--list`/stamp name of the row slot
- * `slot` selects on route `route` for this compile's DFA body, asked quietly
- * (no trace record, no hit), before or after emission. A conjunct's read;
- * the trace build holds it to the running conjunct's declared reads. */
-const char *pcrec_cand_plain_selection(Ctx *cx, int slot, int route);
-/* [KIT-VERIFY] U1 (kit_proof.md §2.6): the typed reads that replace a row
- * NAME: does the LOCATE row the plain compile selects on `route` ask NEXT
- * there (A1), and is the body's LOCATE walk seeded at the subject end (A5,
- * through the part's facts)? */
-bool pcrec_cand_plain_locate_asks_next(Ctx *cx, int route);
+/* src/gen/emit_dfa.c -- [KIT-VERIFY] U1 (kit_proof.md §2.6): is the body's
+ * LOCATE walk seeded at the subject end (split's A5, through the part's
+ * facts)? */
 bool pcrec_cand_locate_end_seeded(Ctx *cx);
 /* The same compile's body route (`CandRoute`: the engine of the machine it
  * runs) and its `<P>_NCAPS`. */
@@ -11610,11 +11594,6 @@ void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw);
  * `h == 0` admits (1); `k*h >= 10^6` declines (-1). */
 long long pcrec_landmark_margin(unsigned long long h, unsigned long long m, long long k);
 int pcrec_dfa_ncaps(Ctx *cx);
-#ifdef PCREC_CAND_TRACE
-/* The trace build's declared-read check: the running conjunct's reads
- * (compound.c sets it around `holds`), NULL outside one. */
-extern _Thread_local const CompConj *pcrec_comp_reading;
-#endif
 
 /* src/core/compile.c — the describe route: the running capture count
  * (§18.1; the CLI's --count-groups channel), or -1 with `err` filled on the

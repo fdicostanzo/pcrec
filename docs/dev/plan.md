@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [ENG-ABS-CARET] STATE:started — ENG_UNANCH ABSORBS `^` (the DD-7 absorption half, re-homed under D42.7)
   filed: 2026-09-30 lane parkmeas
-  status (2026-12-25): the note (r332) and design rev 3 (r368, r378) are ACCEPTED; the owner's BUILD GO (D237); U-F is BUILT (lane backfloor, r371); RM-1 and RM-3 in work (lane caretrm); refiled 2026-09-30 out of [ENG-ABS], D137
+  status (2026-12-25): the note (r332) and design rev 3 (r368, r378) are ACCEPTED; the owner's BUILD GO (D237); U-F is BUILT (lane backfloor, r371); RM-1 and RM-3 are BUILT (lane caretrm, no emitted byte moves); refiled 2026-09-30 out of [ENG-ABS], D137
   next: U-A1, U-A2, U-A3 (off), the timing, U-A4 (on only if the timing confirms the page). Bar of 2 % met: 83 of 3,587 corpus DFA artifacts (2.3 %) attempt every position; cures K199, K238
   refs: docs/design/search_reread.md §5.2; decisions D8 D42 D81 D137 D228 D229 D237; known_issues K199 K238 K249
   LATER (r336 F20): a backward floor nearer than the entry's jump, by the fact "no earlier start is alive when the start state is entered again"; trigger: a timed cell where a false hit in front costs too much.

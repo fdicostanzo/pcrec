@@ -243,11 +243,14 @@ $(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/
 # src/core/raise_only.def joined at RAISE-ONLY-FAMILY (lane u3s3fix, r197 F1b)
 # WITH the file: limits.c, compile.c and cli/main.c expand its rows.
 # shared/ks_name.h joined at K230 (lane anafix2) WITH the file: ksrc.h includes it.
+# src/facts/startanch.h joined at RM-3 (lane caretrm) WITH the file: facts_derive.h
+# and the compound driver include it.
 # shared/message_fit.h: the files that write a refusal include it.
 # src/opt/scan_choice.h joined at RM-1 (lane caretrm) WITH the file: the driver
 # and the table's own file include it.
 FACTS_HDRS := src/facts/facts.h src/facts/facts_derive.h src/facts/facts.def \
               src/facts/walk_arms.def src/facts/desc.h src/facts/nfa_width.h \
+              src/facts/startanch.h \
               src/opt/scan_choice.h \
               src/core/findings.h src/core/ksrc.h src/core/ctxfn.def \
               src/core/kindrow.def src/parse/codelang.def \

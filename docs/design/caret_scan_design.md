@@ -40,7 +40,7 @@ Built by lane backfloor with r368's two corrections (code review r371), on lane/
 - **What this design needs of it.** Without the floor K199's pattern costs 288 times where one match ends the text (revision 2). With it, no exception to D229 is needed ("The jump rule").
 - **What it leaves.** The floor is the FIRST jump. After a hit that led nowhere, a later jump's text is still read back (r371 F1): no loss against today, and a plan item.
 
-## Unit RM-1: two questions and a table
+## Unit RM-1: two questions and a table (BUILT, lane caretrm)
 
 As in the note. Settled here:
 
@@ -51,7 +51,9 @@ As in the note. Settled here:
 - **Checks:** the binding ones the note lists (S1157, S3032, S306, S440), re-aimed where a line moves. New sabotage row: the first row answers for every pattern.
 - **Size:** S-M. **Deleted:** `pcrec_nfa_has_bot`.
 
-## Unit RM-3: the split's admission asks the property
+## Unit RM-3: the split's admission asks the property (BUILT, lane caretrm)
+
+As built: `split_conj[]` rows A1 (the DFA was chosen), A1p (partly anchored; it also declines a request for one attempt, as the old test did) and A1m (not proven empty). "Some way" is asked of the NFA, "every way" of the tree.
 
 As in the note: the DFA was chosen; SOME but not EVERY way to match passes a start anchor; the plain compile is not proven empty. Three conjuncts of `split_conj[]`, declared, not one function.
 

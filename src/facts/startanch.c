@@ -1,11 +1,14 @@
 /* [OPT-ANCHOR-VM] THE START ANCHOR: at which positions can a match BEGIN?
  *
- * One AST-level predicate, read by BOTH emitters, answering the question the
+ * One AST-level walk, whose first reading is taken by BOTH emitters, answering the question the
  * DFA emitter has answered from its own machine since [M6.2] wave D:
  *
  *   PCREC_SANCH_BOT      every match begins at absolute offset 0   (`^`, `\A`)
  *   PCREC_SANCH_GSTART   every match begins at the caller's startpos  (`\G`)
  *   PCREC_SANCH_NONE     nothing is known; a match may begin anywhere
+ *
+ * Its second reading (`pcrec_start_anchor_all`) drops the position and keeps
+ * "some start anchor on every path": the split's admission asks it.
  *
  * WHY IT IS AN AST WALK AND NOT A SECOND READ OF THE DFA.
  * `pcrec_dfa_interior_dead(d)` (src/ir/dfa.c) and emit_dfa.c's `dfa_gstart_dead(d)` derive
@@ -47,7 +50,7 @@
  * for the row whose CLASS is the start pin — so no arm here can mistake one
  * for the other, which was D62 control 3's hazard.
  *
- * WHERE IT IS CALLED: by the pattern-facts record (`src/facts/facts.c`), on
+ * WHERE THE FIRST READING IS CALLED: by the pattern-facts record (`src/facts/facts.c`), on
  * the `start_anchor` fact's first ask, over the LOWERED tree the E2 seal
  * recorded after `pcrec_lower_enc`. Diagnosis and measurement:
  * `docs/dev/optloop/cycle1_analysis.md` M2, `cycle1_profile.md` M2. */
@@ -55,13 +58,15 @@
 #include "core/internal.h"
 #include "facts/facts_derive.h"
 
-/* The two facts this walk can learn, as a set, because they are not ordered:
- * `^` and `\G` constrain different positions and a pattern can carry both
- * (`\A\G`), neither being a refinement of the other. */
+/* The facts this walk can learn, as a set. `^` and `\G` constrain different
+ * positions and a pattern can carry both (`\A\G`), neither being a refinement
+ * of the other. SA_ANY, "some start anchor", is set beside either, so it
+ * alone survives an alternation whose branches hold different ones. */
 #define SA_BOT    0x1u
 #define SA_GSTART 0x2u
+#define SA_ANY    0x4u
 
-/* Which of SA_BOT/SA_GSTART does EVERY match of `a` satisfy at its own start?
+/* Which of the SA_* facts does EVERY match of `a` satisfy at its own start?
  *
  * Read the returned bits as a conjunction: a set bit is a fact that holds on
  * every path, an unset bit is "not known", never "known false". The empty set
@@ -141,21 +146,21 @@ static unsigned sa_walk(const Ast *a)
              * position, not where it began. */
             switch (pcrec_ctx_class(a)) {
             case CTX_PIN_START:
-                return acc | SA_BOT;
+                return acc | SA_BOT | SA_ANY;
             case CTX_PIN_END:
             case CTX_CONTEXT:
                 return acc;
             }
             return acc;   /* unreachable: -Wswitch makes a new class a build error */
         case A_GSTART:
-            return acc | SA_GSTART;
+            return acc | SA_GSTART | SA_ANY;
         /* Consumes a byte, so it says nothing about the position it begins at. */
         case A_CLASS:
         /* Zero-width and position-blind at the START: each constrains where the
          * match ENDS or what surrounds a position, not where it began.
          * `A_LOOK`'s body is not descended into — a lookBEHIND does bound the
-         * start from BELOW, which is a different fact than either of this
-         * walk's two and has no consumer. */
+         * start from BELOW, which is a different fact than any of this
+         * walk's and has no consumer. */
         case A_EMPTY:
         case A_EOL:
         case A_KRESET:
@@ -182,6 +187,12 @@ int pcrec_start_anchor(const Ast *root)
     if (s & SA_BOT)    return PCREC_SANCH_BOT;
     if (s & SA_GSTART) return PCREC_SANCH_GSTART;
     return PCREC_SANCH_NONE;
+}
+
+/* `pcrec_start_anchor_all` (startanch.h). */
+bool pcrec_start_anchor_all(const Ast *root)
+{
+    return (sa_walk(root) & SA_ANY) != 0;
 }
 
 /* The three values' one spelling, shared by `<PREFIX>_VM_START` and by
