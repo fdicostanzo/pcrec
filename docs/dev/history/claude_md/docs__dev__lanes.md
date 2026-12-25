@@ -4885,3 +4885,6 @@ never edited afterwards.
 - `capu4a_report.md`, `capu4a_evidence/` — [ENG-TDFA] U4a groundwork (2026-12-24, lane capu4a, opus): the analyses table's recorded-answer column, the finisher's route asked by a stated asker (reader table), the one-writer census of DFA success sites.
 - `capu4a2_report.md` — [ENG-TDFA] U4a, the r359 fix batch (2026-12-24, lane capu4a2, sonnet): three askers by switch, each recorded answer written exactly once, the census reads more spellings; S5416, S5417.
 - `charspan_report.md`, `charspan_evidence/` — study (2026-12-24, lane charspan, opus): a DFA over character kinds, where its gain comes from (size; state as code, not rows), the first-match table that would choose byte or character step, run over 1408 patterns, and the owning table of every other choice; [WIDE-CLASS-STEP].
+- `capu4b_report.md` — [ENG-TDFA] U4b (2026-12-25, lane capu4b): `--emit-facts FILE.rxt --target NAME` lists one target of a `.rxt` file; [facts-cli] and [facts-groups] (d) checks, sabotage S5431.
+- `capu4b2_report.md` — [ENG-TDFA] U4b, the r361 repairs (2026-12-25, lane capu4b2): two compare rows, spec sentences.
+- `landu4b_report.md` — landing of U4b into main (2026-12-25, lane landu4b, sonnet): merge 21d1fe2ac, mech shard table regenerated.
