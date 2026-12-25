@@ -288,7 +288,12 @@ static QRes q_rewrite(QDer *q, Ast *a, bool lb)
     }
     case A_ATOMIC: {
         QRes b = q_rewrite(q, a->l, lb);
-        return (QRes){ with_child(cx, a, b.a), q_never_body(cx, a, b), b.keeps };
+        const bool never = q_never_body(cx, a, b);
+        /* a body pruned to never or to EMPTY has no second way to match, so
+         * the cut deletes nothing: the body stands for the group (header) */
+        if (is_never_leaf(b.a) || b.a->k == A_EMPTY)
+            return (QRes){ b.a, never, b.keeps };
+        return (QRes){ with_child(cx, a, b.a), never, b.keeps };
     }
     case A_REP: {
         QRes b = q_rewrite(q, a->l, lb);
