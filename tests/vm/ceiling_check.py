@@ -42,6 +42,7 @@ LEVERS = [[], [], [], ['--harness=no-revdet'], ['--harness=no-counter'],
           ['--harness=no-possessify'], ['--harness=no-length-prune'],
           ['--harness=no-revdet', '--harness=no-counter'], ['--unroll=1'],
           ['--unroll=1', '--harness=no-revdet', '--harness=no-possessify']]
+MODES = [[]] * 8 + [['-i'], ['-e', 'utf8']]
 
 
 class Gen:
@@ -161,8 +162,9 @@ def cstr(b):
     return '"' + ''.join('\\%03o' % c for c in b.encode()) + '"'
 
 
-def alphabet(p):
-    return '()a' if '\\(' in p else 'abc' if 'c' in p else 'abx' if 'x' in p else 'ab'
+def alphabet(p, opts):
+    """the letters of the texts; \xe9 is the driver's two-byte letter"""
+    return ('ab\xe9' if '\xe9' in p else 'abA' if '-i' in opts else '()a' if '\\(' in p else 'abc' if 'c' in p else 'abx' if 'x' in p else 'ab')
 
 
 def batch(args):
@@ -186,18 +188,18 @@ def batch(args):
         c = int(re.search(r'\.subject_ceiling = (-?\d+)', open(src).read())[1])
         rows[name][2] = 'stamped'
         caps = int(re.search(r'_NCAPS (\d+)', open(src[:-1] + 'h').read())[1])
-        alpha = alphabet(p)
-        units.append((name, p, caps, alpha))
+        alpha = alphabet(p, opts)
+        units.append((name, p, caps, (1 if '-i' in opts else 0) + (2 if 'utf8' in opts else 0), alpha))
         srcs.append(src)
     if not units:
         return rows, ''
     with open(os.path.join(d, 'units.h'), 'w') as f:
         f.write('#ifndef CEIL_HEADERS\n#define CEIL_HEADERS\n')
-        for n, p, c, a in units:
+        for n, p, c, fl, a in units:
             f.write('#include "%s.h"\n#define CEIL_NCAPS_%s %d\n' % (n, n, c))
         f.write('#endif\n')
-        for n, p, c, a in units:
-            f.write('CEIL_UNIT(%s, %s, %d, "%s")\n' % (n, cstr(p), len(p.encode()), a))
+        for n, p, c, fl, a in units:
+            f.write('CEIL_UNIT(%s, %s, %d, %d, "%s")\n' % (n, cstr(p), len(p.encode()), fl, a.replace('\xe9', '\\351')))
     exe = os.path.join(d, 't')
     flags = (['-DCEIL_PCRE2'] + os.environ.get('CEIL_CFLAGS', '').split()) if LIBS else []
     r = subprocess.run([TIMEOUT, '900', CC, '-O1', '-w', '-std=gnu11', *GENCFLAGS, *flags, '-I', d, '-o', exe, DRIVER,
@@ -217,10 +219,13 @@ def draw(r, n):
         p = Gen(r).pattern()
         if r.random() < .5:    # an open loop round it: most stamps over 1 have one
             p = r.choice(['(?:%s)*', '(%s)+', '(?:%s)*?c', '(?:%s|c)*', 'a(?:%s|b)+']) % p
+        mode = r.choice(MODES)
+        if 'utf8' in mode:
+            p = p.replace('c', '\xe9')
         if p in seen or len(p) > 120 or not re.search(r'[*+(]', p):
             continue
         seen.add(p)
-        pats.append((p, ['--backtrack-frames=%d' % r.choice([32, 48, 64, 96])] + r.choice(LEVERS)))
+        pats.append((p, ['--backtrack-frames=%d' % r.choice([32, 48, 64, 96])] + r.choice(LEVERS) + mode))
     return pats
 
 
@@ -276,6 +281,8 @@ def main():
            'with a lookaround': sum(re.search(r'\(\?[=!]|napla', v[0]) is not None for v in more),
            'stamped 1': sum(v[3] == 1 for v in run.values()),
            'stamped 0': sum(v[3] == 0 for v in run.values()),
+           'caseless': sum(v[1].endswith('-i') for v in run.values()),
+           'utf8': sum(v[1].endswith('utf8') for v in run.values()),
            'answers compared': sum(v[6] for v in run.values())}
     print('population: ' + ', '.join('%s %d' % kv for kv in pop.items()))
     if ratio:
@@ -290,6 +297,7 @@ def main():
 
 
 FLOORS = {'stamped over 1': 300, 'of them give up past the stamp': 95, 'with a call': 50,
-          'with a lookaround': 45, 'stamped 1': 300, 'answers compared': 1500000}
+          'with a lookaround': 45, 'stamped 1': 300, 'stamped 0': 90, 'caseless': 60, 'utf8': 50,
+          'answers compared': 1500000}
 if __name__ == '__main__':
     main()
