@@ -75,3 +75,7 @@ Three lines of ties.tsv are misdescribed (11, 24, 51). PROPOSED DOC: print both 
 ## For main
 Next: a fresh architect revises the note and the page (F1 to F11), then a short re-check of F2, F4 and F5. K262 needs no wait. Critic texts: `review/`; the compiler patch: `kit/lift.diff`.
 Process: opening the condition in a real compiler found F1 to F3, reading had not; propose it as standard for any "already allowed" claim.
+
+## Re-check of revision 2 (e10d9d378; one critic, 2026-12-25)
+
+F2 closed but for line 33, F4 closed, F5 partly. Verdict: the question goes to the owner after edits. Ruled by main: all accepted. R1 (at least 4 changed, not 3), R2 (no reading shown to be saved), R3 (his list can stop the build too), R4 (34 repeats, not 36), R5 (the join's event is the start of the moving-groups DFA's design; the first datum is who fills the groups). The page carries the wording P1 to P7; the note carries N1 to N5 as a block at its top, which wins over the text below it.

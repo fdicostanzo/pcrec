@@ -1,0 +1,13 @@
+locate	finisher	hand -> first row that takes it
+char-step	DFA	SPAN->report; NOMATCH->nomatch
+char-step	VM	SPAN->verify-at; NOMATCH->nomatch
+empty	DFA	NOMATCH->nomatch
+empty	VM	NOMATCH->nomatch
+rev-end	DFA	SPAN->report; NOMATCH->nomatch; ENDSET->prio-const
+rev-end	VM	SPAN->verify-at; NOMATCH->nomatch; ENDSET->prio-const
+cover	DFA	SPAN->report; NOMATCH->nomatch
+cover	VM	SPAN->verify-at; NOMATCH->nomatch
+landmark-walk	DFA	AT->verify-at; LOWER->search-from; NOMATCH->nomatch
+landmark-walk	VM	AT->verify-at; LOWER->search-from; NOMATCH->nomatch
+composite	DFA	SPAN->report
+composite	VM	SPAN->verify-at
