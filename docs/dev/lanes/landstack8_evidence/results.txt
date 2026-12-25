@@ -1,0 +1,168 @@
+== fourway.py: the PAIR merge 977bde9b2 (M) against landnb c0ee63c8c (L), PAIR's base b8f52d62a (B), PAIR b121ac6c7 (P); in every cell listed M's C is also P's
+{'byte': 6482, 'byte-vm': 6482, 'utf8': 6482, 'utf8-vm': 6482}
+byte merge=1 pair=1 needed=0 32
+byte-vm merge=1 pair=1 needed=0 5
+utf8 merge=1 pair=1 needed=0 24
+
+== ceil.py: 977bde9b2 -> 8dd599d6e, against 0ea938298 -> da7bed813: no figure rose, no other byte, every step the branch's
+byte compiled 5905
+byte limited 429
+byte lower 131
+byte to 1 14
+byte-vm compiled 5905
+byte-vm limited 738
+byte-vm lower 172
+byte-vm to 1 19
+utf8 compiled 5979
+utf8 limited 457
+utf8 lower 139
+utf8 to 1 14
+utf8-vm compiled 5952
+utf8-vm limited 853
+utf8-vm lower 182
+utf8-vm to 1 19
+
+== meet.py, 2500 generated patterns, seed 7, PAIR's timed searches in
+('byte', 'charwalk', 'need') 69
+('byte', 'charwalk', 'none') 673
+('byte', 'charwalk', 'pair') 124
+('byte', 'known', 'need') 71
+('byte', 'known', 'none') 180
+('byte', 'known', 'pair') 53
+('byte', 'known', 'refused') 1
+('byte', 'landmark', 'meet') 2
+('byte', 'landmark', 'need') 262
+('byte', 'landmark', 'none') 567
+('byte', 'landmark', 'pair') 1
+('byte', 'lookaround', 'need') 29
+('byte', 'lookaround', 'none') 624
+('byte', 'lookaround', 'pair') 149
+('byte', 'timed', 'none') 660
+('byte-weblog', 'charwalk', 'need') 70
+('byte-weblog', 'charwalk', 'none') 667
+('byte-weblog', 'charwalk', 'pair') 129
+('byte-weblog', 'known', 'need') 68
+('byte-weblog', 'known', 'none') 186
+('byte-weblog', 'known', 'pair') 50
+('byte-weblog', 'known', 'refused') 1
+('byte-weblog', 'landmark', 'meet') 3
+('byte-weblog', 'landmark', 'need') 258
+('byte-weblog', 'landmark', 'none') 564
+('byte-weblog', 'landmark', 'pair') 7
+('byte-weblog', 'lookaround', 'need') 35
+('byte-weblog', 'lookaround', 'none') 623
+('byte-weblog', 'lookaround', 'pair') 144
+('byte-weblog', 'timed', 'none') 660
+('utf8-flat', 'charwalk', 'meet') 56
+('utf8-flat', 'charwalk', 'need') 736
+('utf8-flat', 'charwalk', 'none') 74
+('utf8-flat', 'known', 'meet') 9
+('utf8-flat', 'known', 'need') 221
+('utf8-flat', 'known', 'none') 37
+('utf8-flat', 'known', 'pair') 38
+('utf8-flat', 'landmark', 'meet') 10
+('utf8-flat', 'landmark', 'need') 263
+('utf8-flat', 'landmark', 'none') 554
+('utf8-flat', 'landmark', 'pair') 5
+('utf8-flat', 'lookaround', 'need') 29
+('utf8-flat', 'lookaround', 'none') 609
+('utf8-flat', 'lookaround', 'pair') 164
+('utf8-flat', 'timed', 'none') 519
+('utf8-flat', 'timed', 'pair') 141
+steps not independent 61
+
+== meet.py, ARMS=utf8,utf8-weblog, 1200, seed 11
+('utf8', 'charwalk', 'need') 370
+('utf8', 'charwalk', 'none') 38
+('utf8', 'known', 'need') 206
+('utf8', 'known', 'none') 75
+('utf8', 'known', 'pair') 24
+('utf8', 'landmark', 'need') 106
+('utf8', 'landmark', 'none') 293
+('utf8', 'lookaround', 'need') 12
+('utf8', 'lookaround', 'none') 333
+('utf8', 'lookaround', 'pair') 48
+('utf8-weblog', 'charwalk', 'meet') 13
+('utf8-weblog', 'charwalk', 'need') 357
+('utf8-weblog', 'charwalk', 'none') 38
+('utf8-weblog', 'known', 'need') 227
+('utf8-weblog', 'known', 'none') 53
+('utf8-weblog', 'known', 'pair') 25
+('utf8-weblog', 'landmark', 'meet') 6
+('utf8-weblog', 'landmark', 'need') 128
+('utf8-weblog', 'landmark', 'none') 263
+('utf8-weblog', 'landmark', 'pair') 2
+('utf8-weblog', 'lookaround', 'need') 25
+('utf8-weblog', 'lookaround', 'none') 294
+('utf8-weblog', 'lookaround', 'pair') 74
+steps not independent 13
+
+== meet_price.py on the first list
+80 patterns, 4127 cells; answers differ in 0; libpcre2 asked 1018, differs 0
+real texts: M over B: mean x0.017, best x0.001, median x0.007, worst x1.121; over x1.05 34, under x0.95 1121 of 1305
+      x1.12 utf8-flat '(?<=x)[a-z]+;[a-z]+(?i:v)g\\b' real randprint 262144: (239953, 239953, 268965, 268965)
+      x1.11 byte-weblog '(?<=x)[0-9]+@[0-9]+-[xw][yhe][0-9]*;' real randprint 262144: (228019, 228019, 252752, 252752)
+      x1.11 byte '(?<=x)[a-z]+:[ly](?i:k)[a-z]*;' real randprint 262144: (242612, 242612, 268890, 268890)
+real texts: M over P: mean x0.017, best x0.001, median x0.007, worst x1.121; over x1.05 34, under x0.95 1121 of 1305
+      x1.12 utf8-flat '(?<=x)[a-z]+;[a-z]+(?i:v)g\\b' real randprint 262144: (239953, 239953, 268965, 268965)
+      x1.11 byte-weblog '(?<=x)[0-9]+@[0-9]+-[xw][yhe][0-9]*;' real randprint 262144: (228019, 228019, 252752, 252752)
+      x1.11 byte '(?<=x)[a-z]+:[ly](?i:k)[a-z]*;' real randprint 262144: (242612, 242612, 268890, 268890)
+real texts: M over L: mean x0.504, best x0.022, median x0.487, worst x17.588; over x1.05 168, under x0.95 876 of 1305
+      x17.59 utf8-flat '(*UCP)(?<=x)(?i:w)[mq][rkh](?i:x)=\\b' real keyvalue 262144: (4194402, 4194402, 50912, 895451)
+      x16.00 utf8-flat '(*UCP)\\bx*(?i:y)c[hm]c\\w*\\b' real json 262144: (4456547, 4456547, 50886, 814248)
+      x15.43 utf8-flat '(*UCP)(?<=x)[u8](?i:p)[tl](?i:d)[yo]c\\d*\\b' real json 262144: (3670116, 3670115, 54118, 835046)
+real texts: M over the DEARER parent: worst x1.011, over x1.05 0 of 1305 ('utf8-flat', '(*UCP)\\bx*(?i:y)c[hm]c\\w*\\b', 'real lang-pl', 262144, 7253953, 7253953, 7112756, 7333278)
+made texts: M over B: mean x0.066, best x0.001, median x0.017, worst x3.202; over x1.05 561, under x0.95 1872 of 2822
+      x3.20 utf8-flat '(*UCP)\\bx*[kns][yoa]k8(?i:i)(?i:z)\\w*\\b' repeat-6b 65536: (983137, 983137, 13821, 3148060)
+      x3.17 utf8-flat '(*UCP)\\bx*[kns][yoa]k8(?i:i)(?i:z)\\w*\\b' repeat-6b 1024: (15457, 15457, 819, 49003)
+      x3.00 utf8-flat '(*UCP)\\bh[ie][ke](?i:l)\\b' scan-byte 65536: (917601, 917601, 13775, 2754951)
+made texts: M over P: mean x0.066, best x0.001, median x0.017, worst x3.202; over x1.05 561, under x0.95 1872 of 2822
+      x3.20 utf8-flat '(*UCP)\\bx*[kns][yoa]k8(?i:i)(?i:z)\\w*\\b' repeat-6b 65536: (983137, 983137, 13821, 3148060)
+      x3.17 utf8-flat '(*UCP)\\bx*[kns][yoa]k8(?i:i)(?i:z)\\w*\\b' repeat-6b 1024: (15457, 15457, 819, 49003)
+      x3.00 utf8-flat '(*UCP)\\bh[ie][ke](?i:l)\\b' scan-byte 65536: (917601, 917601, 13775, 2754951)
+made texts: M over L: mean x0.522, best x0.002, median x0.639, worst x228.785; over x1.05 413, under x0.95 1547 of 2822
+      x228.79 utf8-flat '(*UCP)\\b\\w?t[tri][ie](?i:i)\\b.' scan-byte-late 65540: (1048737, 1048737, 13761, 3148313)
+      x228.41 utf8-flat '(*UCP)\\b\\w?t[tri][ie](?i:i)\\b.' scan-byte 65536: (1048673, 1048673, 13783, 3148150)
+      x227.78 utf8-flat '(*UCP)\\b\\w?t[tri][ie](?i:i)\\b.' repeat-74 65536: (1048673, 1048673, 13821, 3148150)
+made texts: M over the DEARER parent: worst x3.202, over x1.05 316 of 2822 ('utf8-flat', '(*UCP)\\bx*[kns][yoa]k8(?i:i)(?i:z)\\w*\\b', 'repeat-6b', 65536, 983137, 983137, 13821, 3148060)
+each pattern's worst text over B: L alone max x3.14 mean x1.67; the merge max x3.20 mean x1.32; the merge's worst above L's by 5 %: 52 of 80
+       ('utf8-flat', '(*UCP)\\b\\w?t[tri][ie](?i:i)\\b.') L x1.69 merge x3.00
+       ('utf8-flat', '(*UCP)\\bx*[kns][yoa]k8(?i:i)(?i:z)\\w*\\b') L x1.93 merge x3.20
+       ('utf8-flat', '(*UCP)\\b.{1,2}-[9t](?i:q)\\w*\\b') L x1.65 merge x2.53
+       ('utf8-flat', '(*UCP)\\bh[ie][ke](?i:l)\\b') L x2.00 merge x3.00
+       ('utf8-flat', '(*UCP)(?i)\\b.{1,2}8u[9v]0gq\\b') L x1.80 merge x2.54
+
+== meet_price.py on the second
+19 patterns, 1039 cells; answers differ in 0; libpcre2 asked 279, differs 0
+real texts: M over B: mean x0.042, best x0.001, median x0.035, worst x1.108; over x1.05 14, under x0.95 238 of 323
+      x1.11 utf8-weblog '\\b(?:ab|cd)+:(?:ab|cd)+q(?:ab|cd)*;' real randprint 262144: (238323, 238323, 263971, 263971)
+      x1.11 utf8-weblog '\\b[0-9]+;[0-9]+m(?i:k)[tse]\\b' real randprint 262144: (245630, 245630, 271424, 271424)
+      x1.10 utf8-weblog '\\b(?:ab|cd)+:(?:ab|cd)+q(?:ab|cd)*;' real lang-es 258055: (191963, 191963, 211888, 211888)
+real texts: M over P: mean x0.042, best x0.001, median x0.035, worst x1.108; over x1.05 14, under x0.95 238 of 323
+      x1.11 utf8-weblog '\\b(?:ab|cd)+:(?:ab|cd)+q(?:ab|cd)*;' real randprint 262144: (238323, 238323, 263971, 263971)
+      x1.11 utf8-weblog '\\b[0-9]+;[0-9]+m(?i:k)[tse]\\b' real randprint 262144: (245630, 245630, 271424, 271424)
+      x1.10 utf8-weblog '\\b(?:ab|cd)+:(?:ab|cd)+q(?:ab|cd)*;' real lang-es 258055: (191963, 191963, 211888, 211888)
+real texts: M over L: mean x0.512, best x0.019, median x0.659, worst x19.069; over x1.05 38, under x0.95 176 of 323
+      x19.07 utf8-weblog '(*UCP)(?i)\\bx*;[k1][jt]=jd\\d*\\b' real keyvalue 262144: (3670114, 3670114, 50911, 970818)
+      x18.05 utf8-weblog '(*UCP)(?i)\\b\\w?=jr\\b$' real keyvalue 262144: (4456567, 4456567, 50885, 918414)
+      x7.95 utf8-weblog '(*UCP)\\b/-d(?i:x)\\b.' real lang-tr 262144: (7236657, 7236658, 50885, 404745)
+real texts: M over the DEARER parent: worst x1.000, over x1.05 0 of 323 ('utf8-weblog', '\\b[0-9]+;[0-9]+m(?i:k)[tse]\\b', 'real lang-el', 229253, 47031, 47031, 49800, 49801)
+made texts: M over B: mean x0.118, best x0.001, median x0.123, worst x3.145; over x1.05 165, under x0.95 412 of 716
+      x3.15 utf8-weblog '(*UCP)(?i)\\bx*;[k1][jt]=jd\\d*\\b' repeat-3d 65536: (917602, 917602, 13823, 2885982)
+      x3.15 utf8-weblog '(*UCP)(?i)\\bx*;[k1][jt]=jd\\d*\\b' scan-byte 65536: (917602, 917602, 13785, 2885980)
+      x3.15 utf8-weblog '(*UCP)(?i)\\bx*;[k1][jt]=jd\\d*\\b' scan-byte-late 65540: (917658, 917658, 13763, 2886094)
+made texts: M over P: mean x0.118, best x0.001, median x0.123, worst x3.145; over x1.05 165, under x0.95 412 of 716
+      x3.15 utf8-weblog '(*UCP)(?i)\\bx*;[k1][jt]=jd\\d*\\b' repeat-3d 65536: (917602, 917602, 13823, 2885982)
+      x3.15 utf8-weblog '(*UCP)(?i)\\bx*;[k1][jt]=jd\\d*\\b' scan-byte 65536: (917602, 917602, 13785, 2885980)
+      x3.15 utf8-weblog '(*UCP)(?i)\\bx*;[k1][jt]=jd\\d*\\b' scan-byte-late 65540: (917658, 917658, 13763, 2886094)
+made texts: M over L: mean x0.514, best x0.002, median x1.000, worst x209.699; over x1.05 85, under x0.95 330 of 716
+      x209.70 utf8-weblog '(*UCP)(?i)\\bx*;[k1][jt]=jd\\d*\\b' scan-byte-late 65540: (917658, 917658, 13763, 2886094)
+      x209.36 utf8-weblog '(*UCP)(?i)\\bx*;[k1][jt]=jd\\d*\\b' scan-byte 65536: (917602, 917602, 13785, 2885980)
+      x208.78 utf8-weblog '(*UCP)(?i)\\bx*;[k1][jt]=jd\\d*\\b' repeat-3d 65536: (917602, 917602, 13823, 2885982)
+made texts: M over the DEARER parent: worst x3.145, over x1.05 68 of 716 ('utf8-weblog', '(*UCP)(?i)\\bx*;[k1][jt]=jd\\d*\\b', 'repeat-3d', 65536, 917602, 917602, 13823, 2885982)
+each pattern's worst text over B: L alone max x2.93 mean x1.82; the merge max x3.15 mean x1.97; the merge's worst above L's by 5 %: 11 of 19
+       ('utf8-weblog', '(*UCP)\\b/-d(?i:x)\\b.') L x2.14 merge x2.86
+       ('utf8-weblog', '(*UCP)(?i)\\b\\w?=jr\\b$') L x1.94 merge x2.35
+       ('utf8-weblog', '(*UCP)\\b\\w?w(?i:d)(?i:o)\\b.') L x1.94 merge x2.35
+       ('utf8-weblog', '(*UCP)\\b(?i:y)h[seh]d\\d*\\b') L x2.36 merge x2.79
+       ('utf8-weblog', '(*UCP)(?i)\\bh[dl]i_qz\\b') L x2.19 merge x2.50

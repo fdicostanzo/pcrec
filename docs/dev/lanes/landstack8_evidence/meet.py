@@ -10,7 +10,7 @@ sys.path.insert(0, tree + "/scripts"); import emit_sweep as E
 D = tree + "/docs/dev/lanes/"
 ABI = re.compile(rb"\b(?:118|119|120|121)\b")
 OFF = ("--memfn=no-pair-price,no-text-first",)
-ARMS = {"byte": ("-e", "byte"), "byte-weblog": ("-e", "byte", "--analysis", "weblog"), "utf8": ("-e", "utf8"),
+ARMS = {"utf8-weblog": ("-e", "utf8", "--analysis", "weblog"), "byte": ("-e", "byte"), "byte-weblog": ("-e", "byte", "--analysis", "weblog"), "utf8": ("-e", "utf8"),
         "utf8-flat": ("-e", "utf8", "-I", an, "--analysis", "u8flat"), "byte-vm": ("-e", "byte", "--engine=vm"),
         "utf8-flat-vm": ("-e", "utf8", "-I", an, "--analysis", "u8flat", "--engine=vm")}
 def known():
