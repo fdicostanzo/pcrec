@@ -429,13 +429,37 @@ def needbyte(t):
             b=needbyte(x)
             if b is not None:return b
     if t[0]=='rep' and t[2]>0:return needbyte(t[1])
+def needrun(t):
+    """a literal at the end behind a class whose members share one 2-byte lead: the byte run the compiler's own fact states"""
+    if t[0]=='cat' and len(t[1])>1 and t[1][-1][0]=='c' and len(t[1][-1][1])==1 and min(t[1][-1][1])<128:
+        x=t[1][-2]
+        while x[0]=='rep' and x[2]>0:x=x[1]
+        if x[0]=='c' and len(x[1])<65 and all(0x80<=c<0x800 for c in x[1]) and len(set(c>>6 for c in x[1]))==1:
+            m=sorted(c&63 for c in x[1])
+            if m[-1]-m[0]==len(m)-1:return 0xC0|min(x[1])>>6,0x80|m[0],0x80|m[-1],min(t[1][-1][1])
+def width(t):
+    """the least number of bytes of a match"""
+    if t[0]=='c':m=min(t[1],default=0);return 1 if m<128 else 2 if m<0x800 else 3 if m<0x10000 else 4
+    if t[0]=='cat':return sum(width(x) for x in t[1])
+    if t[0]=='alt':return min(width(x) for x in t[1])
+    if t[0]=='rep':return t[2]*width(t[1])
+    return 0
+def landmark(t):
+    """a last one-byte literal no character before it can be: every match ends at one, and between two of them there is at most one match"""
+    if t[0]!='cat' or t[1][-1][0]!='c' or len(t[1][-1][1])!=1 or min(t[1][-1][1])>127:return None
+    b=min(t[1][-1][1]);bad=[]
+    walk(('cat',t[1][:-1]),lambda x:bad.append(1) if(x[0]=='c' and b in x[1]) or x[0]=='k' else None)
+    return None if bad else b
 def emit(pat,nm,test='utf8',rep='code',span=1,front=1,cap=60000,ucp=False,min_=True,info=None):
     tree=P(pat,ucp).tree;K=Kinds(tree)
     if len(K.planes)>8:raise No('more than 8 large sets')
     F,sd,one=machine(tree,K,cap=cap);nf0=len(F)
     F,sd=minimize(F,sd,one)
     R=rs=None
-    if not one:R,rs,_=machine(tree,K,rev=True,cap=cap);R,rs=minimize(R,rs,False)
+    lm=landmark(tree) if front=='lm' else None;en=front=='end'
+    if front=='lm' and lm is None:raise No('no landmark')
+    if en and not(tree[0]=='cat' and tree[1][-1]==('k',None,False,'end')):raise No('no end')
+    if not one or lm is not None or en:R,rs,_=machine(tree,K,rev=True,cap=cap);R,rs=minimize(R,rs,False)
     if info is not None:info.update(kinds=K.n,charkinds=K.charkinds,planes=len(K.planes),fwd=len(F),raw=nf0,rev=len(R) if R else 0,one=one)
     T=Test(nm,K,test);nb=needbyte(tree) if front else None
     w=[f'/* {pat} : {K.n} kinds, {len(F)} forward states, {len(R) if R else 0} reverse; test={test} rep={rep} span={span} front={front} */','#include <stddef.h>\n#include <string.h>',T.c]
@@ -463,7 +487,9 @@ def emit(pat,nm,test='utf8',rep='code',span=1,front=1,cap=60000,ucp=False,min_=T
                     if len(qs)>0 and not r[K.END][1]:
                         if (i,) not in fr:
                             fr[(i,)]=firstbytes(K,lv);o_pre.append(f'static const unsigned char {nm}_F{i}[256]={{{J(fr[(i,)])}}};')
-                        o.append(f'  while(p<n&&!{nm}_F{i}[s[p]])p++;')
+                        one1=[b for b in range(256) if fr[(i,)][b]]
+                        if len(one1)==1:o.append(f'  {{const unsigned char*z=p<n?memchr(s+p,{one1[0]},n-p):0;p=z?(size_t)(z-s):n;}}')
+                        else:o.append(f'  while(p<n&&!{nm}_F{i}[s[p]])p++;')
                 acs=[acts(r[a]) for a in range(K.n)];same=all(('e=p;' in x or'm=p;' in x) for x in acs) and len(set((r[a][1],r[a][2]) for a in range(K.n)))==1
                 if same:
                     x=(r[0][0],r[0][1],r[0][2],False);o.append('  '+acts(x));acs=[acts((0,False,False,r[a][3])) for a in range(K.n)]
@@ -507,25 +533,39 @@ def emit(pat,nm,test='utf8',rep='code',span=1,front=1,cap=60000,ucp=False,min_=T
         return spans,tb
     fr={};o_pre=[];o=[]
     vs=sorted(set(sd))
-    start=(f' goto S{sd[0]};' if rep=='code' else f' st={sd[0]};') if len(vs)==1 else None
-    if start is None:
-        o.append(f' if(from==0)a={K.END}; else a={nm}_kb(s,n,from,&l);')
-        if rep=='code':o.append(' switch(a){'+' '.join(' '.join(f'case {a}:' for a in range(K.n) if sd[a]==v)+f' goto S{v};' for v in vs)+' default:__builtin_unreachable();}')
-        else:o.append(f' {{static const unsigned short sd[]={{{J(sd)}}};st=sd[a];}}')
-    else:o.append(start)
-    s1,b1=body('S',F,False,o);o.append(' Send: if(e==(size_t)-1)return 0;')
-    s2=b2=0
-    if one:o.append(' o[0][0]=(ptrdiff_t)b;o[0][1]=(ptrdiff_t)e;return 1;')
+    if lm is not None or en:           # the two walks back: no forward machine at all
+        one=False;s1=b1=0;rv=[rs[K.END]] if en else sorted(set(rs));o.append(' m=(size_t)-1;')
+        if len(rv)>1:raise No('the walk back needs the character after the end')
+        if en:o.append(f' p=e=n; goto R{rv[0]};')
+        else:o.append(f' next: {{const unsigned char*z=q<n?memchr(s+q,{lm},n-q):0;if(!z)return 0;p=e=(size_t)(z-s)+1;lo=q;q=e;}} goto R{rv[0]};')
+        s2,b2=body('R',R,True,o)
+        o.append(' Rend: if(m==(size_t)-1)'+('return 0;' if en else'goto next;')+' o[0][0]=(ptrdiff_t)m;o[0][1]=(ptrdiff_t)e;return 1;')
     else:
-        o.append(' p=e;m=e;')
-        rv=sorted(set(rs));seed=list(rs)
-        o.append(f' a=p<n?{nm}_k(s,n,p,&l):{K.END};'+(f'if(a=={K.asc[10]}&&p+1==n)a={K.LAST};' if K.LAST is not None else'') if len(rv)>1 else'')
-        if rep=='code':o.append(' switch(a){'+' '.join(' '.join(f'case {a}:' for a in range(K.n) if seed[a]==v)+f' goto R{v};' for v in rv)+' default:__builtin_unreachable();}' if len(rv)>1 else f' goto R{rv[0]};')
-        else:o.append(f' {{static const unsigned short sd[]={{{J(seed)}}};st=sd[a];}}' if len(rv)>1 else f' st={rv[0]};')
-        s2,b2=body('R',R,True,o);o.append(' Rend: o[0][0]=(ptrdiff_t)m;o[0][1]=(ptrdiff_t)e;return 1;')
+        start=(f' goto S{sd[0]};' if rep=='code' else f' st={sd[0]};') if len(vs)==1 else None
+        if start is None:
+            o.append(f' if(from==0)a={K.END}; else a={nm}_kb(s,n,from,&l);')
+            if rep=='code':o.append(' switch(a){'+' '.join(' '.join(f'case {a}:' for a in range(K.n) if sd[a]==v)+f' goto S{v};' for v in vs)+' default:__builtin_unreachable();}')
+            else:o.append(f' {{static const unsigned short sd[]={{{J(sd)}}};st=sd[a];}}')
+        else:o.append(start)
+        s1,b1=body('S',F,False,o);o.append(' Send: if(e==(size_t)-1)return 0;')
+        s2=b2=0
+        if one:o.append(' o[0][0]=(ptrdiff_t)b;o[0][1]=(ptrdiff_t)e;return 1;')
+        else:
+            o.append(' p=e;m=e;')
+            rv=sorted(set(rs));seed=list(rs)
+            o.append(f' a=p<n?{nm}_k(s,n,p,&l):{K.END};'+(f'if(a=={K.asc[10]}&&p+1==n)a={K.LAST};' if K.LAST is not None else'') if len(rv)>1 else'')
+            if rep=='code':o.append(' switch(a){'+' '.join(' '.join(f'case {a}:' for a in range(K.n) if seed[a]==v)+f' goto R{v};' for v in rv)+' default:__builtin_unreachable();}' if len(rv)>1 else f' goto R{rv[0]};')
+            else:o.append(f' {{static const unsigned short sd[]={{{J(seed)}}};st=sd[a];}}' if len(rv)>1 else f' st={rv[0]};')
+            s2,b2=body('R',R,True,o);o.append(' Rend: o[0][0]=(ptrdiff_t)m;o[0][1]=(ptrdiff_t)e;return 1;')
     w+=o_pre
+    ft=''
+    if front and width(tree):ft+=f' if(from>n||n-from<{width(tree)})return 0;\n'
+    nr=needrun(tree) if front else None
+    if lm is not None or en:nb=nr=None
+    if nr:ft+=f' {{size_t z=from+2;for(;;z++){{const unsigned char*y=z<n?memchr(s+z,{nr[3]},n-z):0;if(!y)return 0;z=(size_t)(y-s);if(s[z-2]=={nr[0]}&&s[z-1]>={nr[1]}&&s[z-1]<={nr[2]})break;}}}}\n'
+    elif nb is not None:ft+=f' {{const unsigned char*z=n>from?memchr(s+from,{nb},n-from):0;if(!z)return 0;}}\n'
     w.append(f'int {nm}_s(const unsigned char*s,size_t n,size_t from,ptrdiff_t o[1][2]){{ size_t p=from,l=1,q=from,b=0,e=(size_t)-1,lo=from,m=0;int a=0;unsigned st=0;(void)q;(void)b;(void)lo;(void)st;(void)m;\n'
-      +(f' {{const unsigned char*z=n>from?memchr(s+from,{nb},n-from):0;if(!z)return 0;}}\n' if nb is not None else''))
+      +ft)
     w+=o;w.append('}');src='\n'.join(w)+'\n'
     if info is not None:info.update(spans=s1+s2,tables=T.bytes+b1+b2+256*len(fr),src=len(src),need=nb)
     return src
