@@ -20,19 +20,20 @@
 |---|---|
 | `emit_sweep.py --trace`, 49fef799a against f047b50bf, byte (with its self-check) and `-e utf8` | 8,364 patterns, 11 streams each (default, vm, IR, composition, dumps, facts, stderr): 0 movers; 2,770,247 selection records equal |
 | `make CC=gcc`, `make strict` | rc 0 |
-| test-codegen, -registry, -rxtsource, -prechecks, -cand-oracle, -memfn-reach, -startset; run_startbnd_diff.sh | rc 0 |
-| SECTIONS2 | PENDING |
+| test-codegen, -registry, -rxtsource, -prechecks, -cand-oracle, -memfn-reach, -startset, -findings, -memfn-deleg, -memfn-stamps, -core, -ucp; run_startbnd_diff.sh | rc 0 |
 | `asan` and `ubsan` targets over landwalk.rxt and run_startbnd_diff.sh only | rc 0: 329 cases, 46 of 46 start-move patterns, 0 bad |
-| recursion-identity gate, on the box | PENDING |
-| S5395, S739, S5414 through the matrix, on the box | PENDING |
+| recursion-identity gate at the new pin, on the box | rc 0: 4 legs, 5,431 call-free patterns identical in each |
 | anchors, reach arms, start readers, cloud population, plan, doc, spec-history and CLAUDE.md-size lints, `doc_census.py --check` | rc 0 |
 | `summary_lint.py --drift` | 3 summaries (checkers_lookaround, pred_mapping, search_kit), none by this landing |
 
+- NOT finished here: test-compound, -partlayout, -findall, stopped by me when lane landu4c's suite took the box; `make test` holds them.
+- NOT run: any sabotage row (all 56 are in the cloud runs below), and `make test-memfn-d3floor`, which `make test` does not hold; needbyte5
+  re-pinned it on a tree with main merged in, and the sweeps show no artifact or pick moving since.
 - A separate call of `needed_level.py` failed on usage (no compiler path given, my mistake); test-memfn-reach runs it properly and is green.
 - Over my cap of 5 processes for about a minute at 06:00: test-codegen's [SABCOMPILE] pass starts one compiler a core and does not read `PROCS`.
 
 ## State at handoff
 
 - OWED, to main: `make test` on this branch's tip (box queue, stage `landnb-test`, key in the handback).
-- OWED, to main: three cloud runs on beb358f76, still queued behind older runs when this was written: mechrows `landnba` (needbyte's 18 rows and the 11 it re-anchored), mechrows `landnbb` (27 rows anchored in the merged functions or re-anchored by U4a and U4b), recidentity `landnb`.
+- OWED, to main: three cloud runs on beb358f76, all queued behind older runs at 06:08: mechrows `landnba` (needbyte's 18 rows and the 11 it re-anchored), mechrows `landnbb` (27 rows anchored in the merged functions or re-anchored by U4a and U4b), recidentity `landnb` (green on the box already).
 - Last ruling applied: none (the rulings file is empty).
