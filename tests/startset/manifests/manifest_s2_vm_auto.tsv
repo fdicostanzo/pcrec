@@ -998,3 +998,33 @@ tests/backrefs/shared_names.rxt:98	--features backrefs,modifiers,named-groups	28
 tests/litscan/presence_deny.rxt:1125	--features all --encoding=byte --engine=vm	283f3c3d617b32307d29627b32307d
 tests/litscan/presence_deny.rxt:1500	--features all --encoding=byte --engine=vm	617b32307d283f3d626262626262626262626262626262626262626229
 tests/litscan/presence_deny.rxt:839	--features all --encoding=byte --engine=vm	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
+# pinregen (2026-12-25): +29 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/shown/backrefs.rxt:108	--features all --encoding=utf8	285c772b293d5c31
+tests/shown/backrefs.rxt:119	--features all	285b22275d292e2a3f5c31
+tests/shown/backrefs.rxt:131	--features all --encoding=utf8	285b22275d292e2a3f5c31
+tests/shown/backrefs.rxt:143	--features all	3c285c772b293e5b5e3c5d2a3c2f5c313e
+tests/shown/backrefs.rxt:154	--features all --encoding=utf8	3c285c772b293e5b5e3c5d2a3c2f5c313e
+tests/shown/backrefs.rxt:16	--features all --encoding=utf8	285b612d7a5d2b295b302d395d5c31
+tests/shown/backrefs.rxt:165	--features all	285c7729283f3a5c317c782979
+tests/shown/backrefs.rxt:178	--features all --encoding=utf8	285c7729283f3a5c317c782979
+tests/shown/backrefs.rxt:191	--features all	285b6162635d295c31
+tests/shown/backrefs.rxt:202	--features all --encoding=utf8	285b6162635d295c31
+tests/shown/backrefs.rxt:213	--features all	28747275657c66616c7365293d5c31
+tests/shown/backrefs.rxt:224	--features all --encoding=utf8	28747275657c66616c7365293d5c31
+tests/shown/backrefs.rxt:235	--features all	28612b29785c31
+tests/shown/backrefs.rxt:248	--features all --encoding=utf8	28612b29785c31
+tests/shown/backrefs.rxt:27	--features all	285b612d7a5d295b612d7a5d2a5c315b302d395d
+tests/shown/backrefs.rxt:38	--features all --encoding=utf8	285b612d7a5d295b612d7a5d2a5c315b302d395d
+tests/shown/backrefs.rxt:49	--features all	285c62666f6f295c31
+tests/shown/backrefs.rxt:5	--features all	285b612d7a5d2b295b302d395d5c31
+tests/shown/backrefs.rxt:60	--features all --encoding=utf8	285c62666f6f295c31
+tests/shown/backrefs.rxt:71	--features all	285c772b295c732b5c31
+tests/shown/backrefs.rxt:84	--features all --encoding=utf8	285c772b295c732b5c31
+tests/shown/backrefs.rxt:97	--features all	285c772b293d5c31
+tests/shown/long_text.rxt:143		283f3a5e7c78295b61625d2a615b61625d7b31327d63
+tests/shown/long_text.rxt:154	--encoding=utf8	283f3a5e7c78295b61625d2a615b61625d7b31327d63
+tests/shown/lookaround.rxt:81	--features all	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
+tests/shown/lookaround.rxt:93	--features all --encoding=utf8	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
+tests/shown/unicode_props.rxt:232	--features all --encoding=utf8	285c707b4c7d7b347d2978
+tests/shown/unicode_props.rxt:56	--features all --encoding=utf8	5c707b4c7d7b372c7d
+tests/shown/unicode_props.rxt:76	--features all --encoding=utf8	5c707b4c7d7b382c7d
