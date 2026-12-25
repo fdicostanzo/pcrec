@@ -2218,9 +2218,9 @@ static void emit_group0(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
  * site writes through here, so the capture write a tagged artifact needs is
  * one addition (in `emit_group0`); the fill is the caller's gate's (the
  * SEARCH gate skips it by design on the VM hybrid's prefilter and at NCAPS
- * 1). That every site calls this is a convention no check enforces yet: a
- * hand-written group-0 write elsewhere still compiles (r233 F2; the census
- * gate that would refuse one is planned on [ENG-TDFA] U4). The
+ * 1). That every site calls this is held by tests/codegen/
+ * success_writer_scan.py: a hand-written span write in emitted text is red
+ * wherever it stands (r233 F2). The
  * PcrecSuccess fields are exactly the ways the sites' bytes differ (guard,
  * line shape, naming, return); a new site picks values, never new text. */
 void pcrec_emit_dfa_success(Ctx *cx, StrBuf *c, const PcrecSuccess *s)

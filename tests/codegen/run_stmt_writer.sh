@@ -3,7 +3,9 @@
 # VM body's one-writer rule (stmt_writer_scan.py has the rules). Static and
 # light (no compiles); in `make test-codegen`. The run-time half is the
 # body's own tiling check (src/gen/vm_stmt.c, vm_tile), which every VM
-# compile in the suite exercises.
+# compile in the suite exercises. [ENG-TDFA] U4a: and the DFA side's
+# one-writer rule, every DFA success is written by pcrec_emit_dfa_success
+# (success_writer_scan.py has the rule).
 #
 # Usage: bash tests/codegen/run_stmt_writer.sh
 set -u
@@ -25,6 +27,13 @@ printf '%s\n' "$out"
 pass=$(printf '%s\n' "$out" | grep -c '^PASS:')
 fail=$(printf '%s\n' "$out" | grep -c '^FAIL:')
 [ "$rc" -ne 0 ] && [ "$fail" -eq 0 ] && fail=1
+ns=$(printf '%s\n' "$lst" | grep -c '^src/')
+out=$(python3 -I "$SCRIPT_DIR/success_writer_scan.py" "$ROOT_DIR" "$ns" 2>&1); rc=$?
+printf '%s\n' "$out"
+pass=$((pass + $(printf '%s\n' "$out" | grep -c '^PASS:')))
+f=$(printf '%s\n' "$out" | grep -c '^FAIL:')
+[ "$rc" -ne 0 ] && [ "$f" -eq 0 ] && f=1
+fail=$((fail + f))
 echo "checks passed: $pass"
 echo "checks failed: $fail"
 [ "$fail" -eq 0 ]

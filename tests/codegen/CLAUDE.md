@@ -19,7 +19,7 @@ or it has no regression net at all.
 - **run_nomatch_caps.sh** + **nomatch_caps_driver.c** — K78 (lane k78, 2026-09-30, abi 55): match_api.md §3.1/§3.3's caps contract on every entry that takes a caps array ...
 - **run_opt_werror.sh** (+ `opt_werror_sweep.py`) — K185: gcc -O2/-O3 -Werror clean; NOTES.md.
 - **run_skip_pins.sh** — r72 CHECKS-1: the E-find `skip` column held to the artifact (mech arm `skippins`, S3500/S3501); NOTES.md.
-- **run_stmt_writer.sh** + **stmt_writer_scan.py** — [VMREC] ST: the VM body's one writer is vm_stmt.c.
+- **run_stmt_writer.sh** + **stmt_writer_scan.py**, **success_writer_scan.py** — one writer: VM body; DFA success.
 - **run_trie_identity.sh** — DIFFERENTIAL codegen check for the M2.8 alternation trie (R3.3).
 - **run_vm_identity.sh** — [M4.5b] THE ZERO-REGRESSION GATE (engine_m4.md §5.4, §13 P-7: "this one should be a GATE, not a prediction").
 - **run_endvar_identity.sh** — [M6.2] wave A's BYTE-IDENTITY GATE, the `run_trie_identity.sh` shape one closure view over.
