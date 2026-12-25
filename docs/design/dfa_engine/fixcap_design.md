@@ -70,7 +70,7 @@ new search built but switched off; the switching on, which alone waits for a tim
 ---
 
 STATUS: BUILD GO for U4a to U4d (the owner, 2026-12-24, D208 add. 7). U4a, U4b, U4c are on main. U4d is four units (section
-9) and waits until main has re-checked this revision, which repairs what r365 found (docs/dev/reviews/2026-12-25-r365-capdesign4-design.md;
+9) and READY: main re-checked this revision on 2026-12-25; it repairs what r365 found (docs/dev/reviews/2026-12-25-r365-capdesign4-design.md;
 lane capdesign5; evidence `docs/dev/lanes/capdesign5_evidence/`): the owner's page, 0, 4.1, 4.2, 4.5, 4.7, 5, 6, 9. Its first
 unit also waits for the owner's word, and its last for his answer on the wider count. Earlier revisions: r359
 (`2026-12-24-r359-capu4a-code.md`; lane capdesign4), r354 and r356 (same directory; lanes capdesign2, capdesign3). U1, U2, U3 are on main. Earlier reviews: r228, r230,
@@ -460,16 +460,17 @@ non-empty match right here", which on a VM artifact is one guarded attempt of th
 that can match empty has it (`-fprefilter`), it is today's text, and it may give up exactly where it does today.
 
 THE DENY FLAG. Some searches can get slower (5.2), so D195 gives this choice a PUBLIC flag, as main ruled. NAME:
-`-fno-vm-free-search`, with `-fvm-free-search` to force it on while the default is off (U4d-iii). It says what goes, the
-search without the VM. Rejected: `-fno-fixed-groups` (groups at fixed places are still written from the span under
+`-fno-vm-free-search`, ONE public bit. It says what goes, the search without the VM. RULED (main, 2026-12-25): forcing the
+split ON while the default is off (U4d-iii) is a test-only harness lever (`src/core/harness_levers.def`), not a public
+`-fvm-free-search`: once the switch is on the force has no use, and a public bit would have to stay. Rejected: `-fno-fixed-groups` (groups at fixed places are still written from the span under
 `--engine=dfa` and beside `&`; D174) and `-fno-dfa-search` (reads as denying the DFA's scan, which a hybrid keeps as its
 prefilter).
 - It denies THE SPLIT ONLY, never the full move of 4.6: `-fno-vm-free-search --engine=dfa '(a)b'` is unchanged, and beside
-  `&` it does nothing. The force spelling turns the switch on; it overrides none of 4.1's conditions.
+  `&` it does nothing. The harness lever turns the switch on; it overrides none of 4.1's conditions.
 - Off, an artifact is today's but for the stamp line. It joins the axes sweep and is section 6's timing twin.
 - It is an `axes.def` row, so its bits are masked out of `rx_info.flags` (tuning.md §2¶3; neither is in the kept set), which
-  4.7's two identity gates need. No `--tune` cell. `--list-axes` carries its row, with `deny_macro`, `force_macro` and
-  `cli_flag`. A pair takes 2 of the 26 free bits.
+  4.7's two identity gates need. No `--tune` cell. `--list-axes` carries its row, with `deny_macro` and `cli_flag`. It
+  takes one free bit.
 - `--size-cap=refuse`: a split over a limit is dropped by `decline-split` (not degrading, so the switch does not deny it)
   and today's artifact ships, which is right by G3. `limits.md` §8.4 says so, and that `RX_VM_SEARCH "vm"` is the only trace.
 
@@ -670,7 +671,7 @@ search on the match alone is x1.14 at -2 to 0 and x1.29 at +1 and +2 (7 worse in
 ## 6. The timing rule (written before any data; gates U4d-iv only)
 
 **What is compared.** This section judges ONLY the switch (U4d-iv), on landed code: U4d-iii's tree, on against off. SPLIT:
-built with `-fvm-free-search`. TWIN: the same tree and pattern without it (there the default is off, and U4d-iii's identity
+built with the harness lever that forces the split on (4.5), or, equal by U4d-iv's gate, the switched default. TWIN: the same tree and pattern without it (there the default is off, and U4d-iii's identity
 gate has shown OFF is today's artifact but for the stamp). TWIN again as a third arm, in the same window (the null). All at
 `--features all`, pinned tier, the dev box, quiet. One variable.
 
@@ -823,7 +824,7 @@ U4d IS FOUR UNITS, each green on its own (r365):
 |---|---|---|---|---|---|---|---|
 | **U4d-i** the reverse floor (WAITS FOR THE OWNER'S WORD) | where the forward scan starts at `handoff_position`, the reverse walk's lower bound is that position, not `search_from`: no match starts before it. The value is the one the forward walk started from at entry; its probe at the floor reads the byte before it, as at `search_from` > 0 today. For every artifact with both, captures or not | S | make test, axes; libpcre2 on long texts; identity gate, movers only such artifacts (floor above 0) | `(?i)error: (.*)` and `"code":(.+)`, one match after 4,000 bytes with no newline; a match beginning exactly at the floor; a `\b` at the floor; a re-entered handoff; `_search_in` | the floor back to `search_from` (answers do not move: a text check of the reverse bound reddens it); the floor one byte late (answers) | artifacts with a handoff and a reverse walk; counted by its gate, not here | none: program text only (D207); (B) re-pinned |
 | **U4d-ii** groundwork | T3's walk moved up (4.2); the search cells moved off the FINISH row (4.5); `dfa_walks` asks `dfa_writes_entries` first; the two memo keys take the search's engine; register row 7a | S-M | byte identity over the corpus; make test | none new | the rows anchored in the moved code, re-run | none | none |
-| **U4d-iii** the split, dark | the search's engine and `others` in `EngineFit`, `decline-split` and condition 7, condition 5, the "public entry" reader, the product lowering (4.3), the tie's scan, `pcrec_cand_finish_vm`, `RX_VM_SEARCH`, the flag as a pair with default off, `limits.md` and spec hunks | M | make test; axes; with the switch forced on every gate of 4.7 (match-here and not-split identity with their floors, edge check, asker witnesses, literal sweep, `run_nomatch_caps.sh`); with it off, identity but for the stamp | one per condition of 4.1; 4.3's two; the long-text tie patterns of 4.7 | flag ignored; erased lowering; the caller reads the search's engine; each condition dropped; `decline-split` records its attempt; the tie calls the entry; the need per route again | the new stamp line on every VM artifact, nothing else | ONE, the next number at landing |
+| **U4d-iii** the split, dark | the search's engine and `others` in `EngineFit`, `decline-split` and condition 7, condition 5, the "public entry" reader, the product lowering (4.3), the tie's scan, `pcrec_cand_finish_vm`, `RX_VM_SEARCH`, the public deny flag and the harness lever that forces the split on (4.5), default off, `limits.md` and spec hunks | M | make test; axes; with the switch forced on every gate of 4.7 (match-here and not-split identity with their floors, edge check, asker witnesses, literal sweep, `run_nomatch_caps.sh`); with it off, identity but for the stamp | one per condition of 4.1; 4.3's two; the long-text tie patterns of 4.7 | flag ignored; erased lowering; the caller reads the search's engine; each condition dropped; `decline-split` records its attempt; the tie calls the entry; the need per route again | the new stamp line on every VM artifact, nothing else | ONE, the next number at landing |
 | **U4d-iv** the switch | the default on; the manifest; re-pins; one spec sentence | S | section 6 GATES THE MERGE; the manifest equals the movers; REACH sweep (4.7); make test, axes | the 463 split census artifacts and the 8 never-matching | default back off (the manifest check reddens) | 471 census artifacts | none: selection only (D207) |
 
 U4d-iv alone waits for section 6 and the owner's answer on the wider count. A bad class there costs one line of 4.1.
