@@ -53,7 +53,7 @@ As in the note. Settled here:
 
 ## Unit RM-3: the split's admission asks the property (BUILT, lane caretrm)
 
-As built: `split_conj[]` rows A1 (the DFA was chosen), A1p (partly anchored; it also declines a request for one attempt, as the old test did) and A1m (not proven empty). "Some way" is asked of the NFA, "every way" of the tree. The tree walk does not see that a branch is dead: `(?(DEFINE)(\A[^\s\S]a\Z))(?:\Gb|(?1)[^\s\S])` and six more of 6,000 generated patterns, one attempt before, become splits with equal answers (caretrm_report.md; ruling open).
+As built: `split_conj[]` rows A1 (the DFA was chosen), A1p (partly anchored; it also declines a request for one attempt, as the old test did) and A1m (not proven empty). "Some way" is asked of the NFA, "every way" of the tree. Seven of 6,000 generated patterns, one attempt before, become splits with equal answers: a `(?!)` in front of a branch, or a branch that calls an anchored group (caretrm_report.md; ruling open).
 
 As in the note: the DFA was chosen; SOME but not EVERY way to match passes a start anchor; the plain compile is not proven empty. Three conjuncts of `split_conj[]`, declared, not one function.
 

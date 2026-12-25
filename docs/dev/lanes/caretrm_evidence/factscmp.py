@@ -1,12 +1,12 @@
-"""factscmp.py BASE NEW POP -- are --emit-facts=byte,utf8 and --emit-ir unchanged over POP (hex patterns, bytecmp.py)?"""
-import subprocess,sys
-b,n,pop=sys.argv[1:4]; P=[bytes.fromhex(l.strip()) for l in open(pop) if l.strip()]
-bad=0; ok=0
-for p in P:
-    if b"\0" in p: continue
-    for a in (["--emit-facts=byte,utf8"],["--emit-ir"]):
-        r=[subprocess.run([x,"--features","all"]+a+["--pattern",p],capture_output=True,timeout=60) for x in (b,n)]
-        k=[(x.returncode,x.stdout,x.stderr.replace(b.encode(),b"P").replace(n.encode(),b"P")) for x in r]
-        ok+=k[0][0]==0
-        if k[0]!=k[1]: bad+=1; print("MOVED",a,p) if bad<12 else None
-print(len(P),"patterns",ok,"rc0 listings",bad,"moved")
+"""factscmp.py BASE NEW POP -- how --emit-facts=byte moved over POP (hex patterns, bytecmp.py): not at all, only never_matches used no->yes, or OTHER."""
+import subprocess,sys,collections
+b,n,pop=sys.argv[1:4]; c=collections.Counter()
+for l in open(pop):
+    p=bytes.fromhex(l.strip())
+    if not p or b"\0" in p: continue
+    r=[subprocess.run([x,"--features","all","--emit-facts=byte","--pattern",p],capture_output=True) for x in (b,n)]
+    if r[0].stdout==r[1].stdout and r[0].returncode==r[1].returncode: c["same"]+=1; continue
+    d=[(x,y) for x,y in zip(r[0].stdout.split(b"\n"),r[1].stdout.split(b"\n")) if x!=y]
+    ok=all(x.split(b"\t")[1]==b"never_matches" and x.split(b"\t")[4:6]==[b"derived",b"no"] and y==x.replace(b"\tderived\tno\t",b"\tderived\tyes\t") for x,y in d)
+    c["only never_matches used no->yes" if ok else "OTHER"]+=1
+print(dict(c))

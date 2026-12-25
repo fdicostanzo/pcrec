@@ -1,0 +1,101 @@
+diff --git a/src/facts/startanch.c b/src/facts/startanch.c
+index bedcf3c7f..63621f496 100644
+--- a/src/facts/startanch.c
++++ b/src/facts/startanch.c
+@@ -75,8 +75,12 @@
+  * Both spines are walked ITERATIVELY for `src/opt/mrl.c`'s reason — a
+  * left-leaning concatenation or alternation is as long as the pattern, not as
+  * deep as its nesting — and the recursion that remains descends one paren
+- * level per frame. */
+-static unsigned sa_walk(const Ast *a)
++ * level per frame.
++ *
++ * With `cx`, a branch that cannot match is no way to match and carries SA_ANY;
++ * without it (`pcrec_start_anchor`, whose answer is stamped) no branch is
++ * asked. */
++static unsigned sa_walk(Ctx *cx, const Ast *a)
+ {
+     unsigned acc = 0;
+ 
+@@ -107,7 +111,7 @@ static unsigned sa_walk(const Ast *a)
+                 if (!next) next = last;
+                 bool left = false;
+                 PCREC_SPINE_EACH(f, a, A_CAT) {
+-                    if (left) acc |= sa_walk(f);
++                    if (left) acc |= sa_walk(cx, f);
+                     else left = f == next;
+                 }
+                 a = next;
+@@ -129,7 +133,10 @@ static unsigned sa_walk(const Ast *a)
+              * the alternation is a match of one branch. A fact must hold on
+              * both to hold on the alternation. */
+             unsigned m = ~0u;
+-            PCREC_SPINE_EACH(b, a, A_ALT) m &= sa_walk(b);
++            PCREC_SPINE_EACH(b, a, A_ALT) {
++                unsigned s = sa_walk(cx, b);
++                m &= s;
++            }
+             return acc | m;
+         }
+         case A_REP:
+@@ -152,6 +159,11 @@ static unsigned sa_walk(const Ast *a)
+                 return acc;
+             }
+             return acc;   /* unreachable: -Wswitch makes a new class a build error */
++        case A_LOOK:   /* `(?!)`: no way to match goes past it */
++            return cx && a->u.look.neg && a->l->k == A_EMPTY ? acc | SA_ANY : acc;
++        case A_CALL:   /* asked with the DFA chosen, so no call recurses */
++            if (cx) { a = a->u.call.body; continue; }
++            return acc;
+         case A_GSTART:
+             return acc | SA_GSTART | SA_ANY;
+         /* Consumes a byte, so it says nothing about the position it begins at. */
+@@ -164,12 +176,10 @@ static unsigned sa_walk(const Ast *a)
+         case A_EMPTY:
+         case A_EOL:
+         case A_KRESET:
+-        case A_LOOK:
+         /* The two deliberate declines — see the header. */
+         case A_BREF:
+         case A_VAR:
+         case A_CALLOUT:
+-        case A_CALL:
+             return acc;
+         }
+     }
+@@ -183,16 +193,16 @@ static unsigned sa_walk(const Ast *a)
+  * STAMP is what distinguishes them, so a consumer can still tell which. */
+ int pcrec_start_anchor(const Ast *root)
+ {
+-    unsigned s = sa_walk(root);
++    unsigned s = sa_walk(NULL, root);
+     if (s & SA_BOT)    return PCREC_SANCH_BOT;
+     if (s & SA_GSTART) return PCREC_SANCH_GSTART;
+     return PCREC_SANCH_NONE;
+ }
+ 
+ /* `pcrec_start_anchor_all` (startanch.h). */
+-bool pcrec_start_anchor_all(const Ast *root)
++bool pcrec_start_anchor_all(Ctx *cx, const Ast *root)
+ {
+-    return (sa_walk(root) & SA_ANY) != 0;
++    return (sa_walk(cx, root) & SA_ANY) != 0;
+ }
+ 
+ /* The three values' one spelling, shared by `<PREFIX>_VM_START` and by
+diff --git a/src/facts/startanch.h b/src/facts/startanch.h
+index f1c1ab945..793bcb6d4 100644
+--- a/src/facts/startanch.h
++++ b/src/facts/startanch.h
+@@ -19,7 +19,9 @@ int pcrec_start_anchor(const Ast *root);
+ /* Does EVERY way to match `root` pass a start anchor `^`, `\A` or `\G`, not
+  * always the same one? True of `(?:^|\G)a+`, of which `pcrec_start_anchor`
+  * knows no one position. A `(?m)^` does not count: it holds after every
+- * newline. False is "not known", as above. */
+-bool pcrec_start_anchor_all(const Ast *root);
++ * newline. A branch that cannot match by its shape (`(?!)a`, `[^\s\S]`; the
++ * kind rows' NEVER column) is no way to match and is skipped. False is "not
++ * known", as above. `cx` is for an internal error's exit alone. */
++bool pcrec_start_anchor_all(Ctx *cx, const Ast *root);
+ 
+ #endif

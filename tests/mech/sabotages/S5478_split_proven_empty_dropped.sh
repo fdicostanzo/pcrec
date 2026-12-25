@@ -9,5 +9,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/compound/run_compound_unit.sh|check_declines\.py|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return never == PF_NEVER_NO;'
-SAB_AFTER='    (void)never; return true;'
+SAB_BEFORE='    return pcrec_fact_never_matches(w->cx) == PF_NEVER_NO;'
+SAB_AFTER='    (void)w; return true;'
