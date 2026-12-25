@@ -890,6 +890,8 @@ rf2_chk "K188: --emit-ir on abc (no slots) names no dead slots" "promises no cap
 rf2_chk "K188: --emit-ir on (a){0}b (every slot dead) names the dead slots" "permanently UNSET" "promises no capture slots" -- --emit-ir --pattern '(a){0}b'
 rf2_chk "F3: --emit-ir on an island-route pattern names the word set and (?aW)" "Restrict the word set with (?aW)" "promises no capture slots" -- --emit-ir --features all -e utf8 --pattern '(*UCP)\bx'
 rf2_chk "K188: --emit-ir on a never-matching pattern names that" "because it matches nothing" "permanently UNSET" -- --emit-ir -p rx --features all --pattern '[^\x00-\xff]'
+rf2_chk "U4c: --emit-ir --engine=dfa on (a)b names the fixed places" "every capture slot it promises is UNSET or a fixed distance from the match's start or end. Pass --engine=vm" "permanently UNSET" -- --emit-ir --engine=dfa --pattern '(a)b'
+rf2_chk "U4c: --emit-ir on a group beside a UCP boundary in utf8 names the word set" "Restrict the word set with (?aW)" "fixed distance" -- --emit-ir --features all -e utf8 --pattern '(*UCP)\b(ab)\b'
 # K180: `--emit-ir` lists exactly when the compile ships a VM artifact, for
 # every reason a compile gives for its VM (`RX_ENGINE_WHY`), one witness each;
 # `none` is a DFA artifact, which states no reason and is refused. A row's
@@ -937,7 +939,7 @@ none~--max-emit-bytes=2000000~[ab]*a[ab]{13}c?d?e?f?
 none~--no-captures~(a)b
 K180ROWS
 [ "$k180n" -ge 15 ] || bad "K180: $k180n rows read, want 15"
-rf2_chk "override: a live group keeps the --no-captures advice" "pass --no-captures for a DFA-only artifact" "" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '(a)b'
+rf2_chk "override: a live group at no fixed place keeps the --no-captures advice" "pass --no-captures for a DFA-only artifact" "" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '(a)|b'
 rf2_chk "precedence (D67 note 1): a node-derived exclusion's text beats the captures advice" "requires the VM engine, which --engine=dfa excludes" "--no-captures" -- -p rx --features lookaround --engine=dfa -o "$rf2/o.c" --pattern '(a){0}(?<=a{65535})x'
 
 # K190 (review r232, lane u3fix; the bug's every witness, lane u3cmp's V7):

@@ -41,7 +41,8 @@ DFA = 'the DFA success writer'
 # (file, function): (writes in its text, what they are). By hand.
 WRITERS = {
     ('src/gen/emit_dfa.c', 'emit_group0'):          (2, DFA + ': group 0'),
-    ('src/gen/emit_dfa.c', 'emit_dead_group_fill'): (2, DFA + ': the groups above 0'),
+    ('src/gen/emit_dfa.c', 'emit_dead_group_fill'): (2, DFA + ': the groups above 0, all unset'),
+    ('src/gen/emit_dfa.c', 'emit_fixed_group_fill'): (1, DFA + ': the groups above 0, each at its place'),
     # a copy of what the search already wrote through the writer
     ('src/gen/emit_comb.c', 'emit_match_caps_def'):           (2, 'copies the spans of the search it calls'),
     ('src/gen/emit_compound.c', 'pcrec_emit_compound_match'): (2, 'copies the spans of the search it calls'),

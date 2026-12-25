@@ -1,0 +1,13 @@
+# S5444 ([ENG-TDFA] U4c, lane capu4c; docs/design/dfa_engine/fixcap_design.md sections 4.4, 4.6) -- the per-group fill writes a place for a group no match can set, beside a fixed one.
+# Detector: tests/captures/run_fixed_captures.sh (every group on every entry against libpcre2; the refusals' whole messages).
+SAB_ID="S5444-dead-group-written-as-fixed"
+SAB_FILE="src/gen/emit_dfa.c"
+SAB_SUITES="fixedcaps"
+SAB_DESC='the per-group fill writes a place for a group no match can set, beside a fixed one'
+SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5444."
+SAB_REACH='"$PCREC" --features all --engine=dfa -p rx -o - --pattern "(a){0}b(c)" | grep "^#define RX_NCAPS [23]" >/dev/null && echo REACH-GROUP-ON-DFA'
+SAB_REACH_EXPECT="REACH-GROUP-ON-DFA"
+SAB_EXPECT=DETECTED
+SAB_COUNT=1
+SAB_BEFORE='            if (go->g[n].value != PF_GV_DEAD) {'
+SAB_AFTER='            if (true) {   /* SABOTAGE S5444 */'

@@ -1755,6 +1755,7 @@ static Ast *p_group_body(Ctx *cx, size_t apos)
         Ast *cap = node(cx, A_CAP);
         cap->l = body;
         cap->u.cap.no = capno;
+        cap->reg_at = apos;   /* no row: src/opt/select_engine.c's `&` refusal names it */
         /* Repeatable whatever the body (K124): the seal above already
          * cleared a bare option run's flag, so `((?i))*` answers the same
          * with captures on and with --no-captures (§5.4's gate). */

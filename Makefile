@@ -833,7 +833,8 @@ test-anchored-match: all
 	    'bash tests/codegen/run_anchored_match.sh' \
 	    'bash tests/anchored/run_anchored_diff.sh' \
 	    'bash tests/anchored/run_anchored_dead_entry.sh' \
-	    'bash tests/anchored/run_match_here.sh'
+	    'bash tests/anchored/run_match_here.sh' \
+	    'bash tests/captures/run_fixed_captures.sh'
 
 # [OPT-5] STEP 2 the START-PINNED SEARCH's own checks
 # (docs/design/opt5_step2_twopass.md). Its OWN section rather than a sixth
@@ -1205,7 +1206,7 @@ test-bool-ops: all
 	bash tests/bool_ops/run_bool_ops_tests.sh
 
 # The same module's cases by a spec-first author (D27) who read neither src/ nor
-# tests/: 302 patterns compiled and asked (about 10 s at 2 jobs). A failing case
+# tests/: 306 patterns compiled and asked (about 10 s at 2 jobs). A failing case
 # is a finding about the compiler or the page, never edited to fit.
 test-bool-ops-d27: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-bool-ops-d27.ran"; fi
