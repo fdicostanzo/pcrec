@@ -10,4 +10,4 @@ SAB_REACH_POP='tests/resource/run_resource_tests.sh|^walkwork_case runpos '"'"'|
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    if (r->pos) return r;'
-SAB_AFTER='    if (r->pos) { t->scans++; r->mass = pcrec_find_pos_mass(w->rate, p, 1); return r; }   /* SABOTAGE S4889 */'
+SAB_AFTER='    if (r->pos) { t->scans++; r->mass = pcrec_find_pos_mass(w->rate, p); return r; }   /* SABOTAGE S4889 */'
