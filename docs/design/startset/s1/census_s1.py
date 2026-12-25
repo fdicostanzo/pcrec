@@ -28,7 +28,9 @@ The two hats' predicates, as stage 2/3 will build them:
   V (VM hat, stage 2): RX_ENGINE "vm", RX_VM_PREFILTER "none", start_anchor
     "unanchored", start_set not nullable and fewer than 256 members. (The
     verbs/callouts conjunct is unreachable: every verb refuses at compile.)
-  F (DFA hat, stage 3): a forward DFA scan RX_DFA_SCAN "unanchored", a SEEDED
+  F (DFA hat, stage 3): a forward DFA scan RX_DFA_SCAN "unanchored", or one that
+    begins at a start already proved (K261 R-4: read off the text by
+    startset_lib.proved_start_scan, never off the scan's name), a SEEDED
     machine, the selected prefilter a plain row the new rows sit above
     (`memchr[-bounded]`, `byte-class[-bounded]`; offset/run rows win first),
     S necessary, and T = S a non-empty PROPER subset of E. The census also
@@ -114,7 +116,8 @@ def arm(b, args, td, want_c):
             c = subprocess.run([PCREC, *args, "-p", "rx", "-o", o, "--pattern", b["pattern"]],
                                capture_output=True, timeout=300)
             if c.returncode == 0:
-                rec["m"] = L.machine_sets(open(o, errors="replace").read())
+                text = open(o, errors="replace").read()
+                rec["m"], rec["proved"] = L.machine_sets(text), L.proved_start_scan(text)
         except subprocess.TimeoutExpired:
             pass
         for f in (o, o[:-2] + ".h"):
@@ -134,9 +137,13 @@ def vhat(r):
             and not nul and len(S) < 256)
 
 
+def froute(r):
+    return r["scan"] == "unanchored" or r.get("proved", False)
+
+
 def fhat(r):
     """(admitted, S within E*, |E*|==256, why) for the DFA hat (T = S)."""
-    if r["status"] != "ok" or r["scan"] != "unanchored": return False, None, None, "route"
+    if r["status"] != "ok" or not froute(r): return False, None, None, "route"
     m = r.get("m")
     if not m or m.get("status") != "ok": return False, None, None, "unread"
     if m["nseeds"] < 2: return False, None, None, "unseeded"
@@ -177,7 +184,7 @@ def main():
             if any(x.startswith("--engine=") for x in b["args"]):
                 bump("V at auto: the block itself pins --engine", kind)
         if vv: bump("V under --engine=vm (stage 2 movers)", kind); manif["s2_vm_forced"].append(b)
-        if a["status"] == "ok" and a["scan"] == "unanchored" and a.get("m", {}).get("status") == "ok" \
+        if a["status"] == "ok" and froute(a) and a.get("m", {}).get("status") == "ok" \
                 and a["m"]["nseeds"] >= 2:
             bump("DFA scan, seeded", kind)
             bump("DFA scan, seeded, why %s" % why, kind)

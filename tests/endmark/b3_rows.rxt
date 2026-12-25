@@ -706,6 +706,68 @@ ns 2 "ab  \n"
 ns 3 "ab  \n"
 ns 4 "ab  \n"
 
+# K261 R-4: the start-byte skip in a re-scan from a proved start, as main always emitted it
+# pcre2-only
+pattern ((?<=\W)\n?\s+?$)
+features classes,lookaround
+m ", \n" 1 2
+g 1 1 2
+m ",\n" 1 2
+g 1 1 2
+m ", " 1 2
+g 1 1 2
+m ",  \n" 1 3
+g 1 1 3
+m "a \n" 2 3
+g 1 2 3
+m " \n" 1 2
+g 1 1 2
+m "\n\n" 1 2
+g 1 1 2
+n "\n"
+m ",\n\n\n" 1 3
+g 1 1 3
+n "a, \n x"
+n "x"
+ms 1 ",  \n" 1 3
+g 1 1 3
+ms 2 ",  \n" 2 3
+g 1 2 3
+ms 3 ",  \n" 3 4
+g 1 3 4
+ns 4 ",  \n"
+
+# K261 R-4: the start-byte skip in a re-scan from a proved start, as main always emitted it
+# pcre2-only
+pattern ((?<=\W)\s\s??(?:\n|$)$)
+features classes,lookaround
+m ", \n" 1 3
+g 1 1 3
+m ",\n" 1 2
+g 1 1 2
+m ", " 1 2
+g 1 1 2
+m ",  \n" 1 4
+g 1 1 4
+m "a \n" 2 3
+g 1 2 3
+m " \n" 1 2
+g 1 1 2
+m "\n\n" 1 2
+g 1 1 2
+n "\n"
+m ",\n\n\n" 1 3
+g 1 1 3
+n "a, \n x"
+n "x"
+ms 1 ",  \n" 1 4
+g 1 1 4
+ms 2 ",  \n" 2 4
+g 1 2 4
+ms 3 ",  \n" 3 4
+g 1 3 4
+ns 4 ",  \n"
+
 # N: the sweep's family
 # pcre2-only
 pattern \s{0,8}$

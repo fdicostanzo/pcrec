@@ -108,6 +108,9 @@ for p in (r"(\B(?<=ab)\s+?$)", r"(\B\n?\s+?$)", r"((?<!b)\s+?\n?$)", r"((?<!b)\s
     C(p, "K261 H: a scan edge and the prefilter's reseed on one state",
       S("ab \n", "ab\n", "ab  ", "a  \n", "b \n", " \n", "\n\n", "\n", "abab\n\n", "ab x \n", "x") \
       + SP("ab  \n", 1, 2, 3, 4))
+for p in (r"((?<=\W)\n?\s+?$)", r"((?<=\W)\s\s??(?:\n|$)$)"):
+    C(p, "K261 R-4: the start-byte skip in a re-scan from a proved start, as main always emitted it",
+      S(", \n", ",\n", ", ", ",  \n", "a \n", " \n", "\n\n", "\n", ",\n\n\n", "a, \n x", "x") + SP(",  \n", 1, 2, 3, 4))
 # ---- near-cap shapes (the declines' families at small N) ---------------------
 C(r"\s{0,8}$", "N: the sweep's family", S("a        \n", "a \n", "\n\n", ""))
 C(r"[^c]{0,4}?$", "N: G1's named exemption", S("ab\n", "abcde\n", "c\n", "\n"))
