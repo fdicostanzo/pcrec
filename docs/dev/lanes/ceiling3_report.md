@@ -15,9 +15,8 @@ F1 to F10 and F12 are repaired as ruled on `lane/ceiling` (main merged first), a
 - **F12.** `cost_charge` puts a node's own entries into both tallies at seven places. An alternation's frame stays two statements: the static tally counts one a branch, the held one one in all.
 - **Rows.** S5419 to S5430 new; S87, S95, S154, S1972, S5370, S5371, S5401 to S5409 re-anchored.
 
-**Terms still green when dropped (F9, a list as ruled):** `cursor_frame`, `scan_frames`, `scan_peak`, `give_back`, `k128_once`, `k128_each`, `call_deliver`, `tail_cut_mark`, and
-the fixed-byte credit (its loss only lowers a stamp). And one of the cycle price: `shut`, what an open activation has not written yet. Too large by 2 or by 5
-it never gave up in over 100 cells tried; where the calls consume little, the price of a finished activation covers it. I did not prove that no witness exists.
+**Terms still green when dropped (F9, a list as ruled):** `cursor_frame`, `scan_frames`, `scan_peak`, `give_back`, `k128_once`, `k128_each`, `call_deliver`, `tail_cut_mark`.
+**Live, not dead (r363, lane ceiling4):** `shut` and the fixed-byte credit are credits, so their loss only lowers a stamp (37 to 20, 64 to 63); each is held by a may-not-fall cell.
 
 ## Decisions
 1. For main: one free sabotage id would give the cell of the finished activation's rounding (`TREE` in ceiling_check.py) its row; it is red by hand.
