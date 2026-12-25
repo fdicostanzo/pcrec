@@ -13,4 +13,4 @@ SAB_REACH_POP='tests/core/product_check.c|^    \{ "\(\?<=\[\^a\]\{32\}\)a[|].*d"
 tests/core/product_check.c|^    \{ "\(\?<=\[\^a\]\{32\}\)a[|].*d", +"abcd", CK_PRIMEDECLINE \},|1'
 SAB_COUNT=1
 SAB_BEFORE='    int lim = maxrows;'
-SAB_AFTER='    int lim = 1 << 30; /* SABOTAGE S3908 */'
+SAB_AFTER='    int lim = ((void)maxrows, 1 << 30); /* SABOTAGE S3908: the parameter stays used, or a unit check that includes dfa.c under -Werror does not build */'
