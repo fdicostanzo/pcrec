@@ -16,7 +16,7 @@ Populations, each counted and held to a floor:
 Subjects of a corpus pattern: its block's own, the same cut, joined and surrounded, and short strings over their characters.
 
 Usage: fixed_check.py PCREC WORKDIR [--only cases,corpus,amp] [--stride N] [-j N] [--dump-cases FILE] [--from FILE]
-  --from FILE  more patterns, a line `opts TAB pattern_hex TAB subject_hex,..` each (the opt-in census run)
+  --from FILE  more patterns with exactly these subjects, a line `opts TAB pattern_hex TAB subject_hex,..` each (the opt-in census run)
 Env: CC, GENCFLAGS, PCRE2_CFLAGS, PCRE2_LIBS. Prints PASS:/FAIL: lines and the trailer; exit 1 on a FAIL."""
 import argparse, collections, itertools, os, random, re, shlex, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -271,7 +271,7 @@ def main():
                 for l in open(a.more):
                     o, p, s = l.rstrip('\n').split('\t')
                     p = bytes.fromhex(p)
-                    rows.append((o, p, near([bytes.fromhex(x) for x in s.split(',')], o, p, 1200), 'dfa'))
+                    rows.append((o, p, [bytes.fromhex(x) for x in s.split(',')], 'dfa'))
             v = run('corpus', rows)
             w = report('corpus', rows, v)
             hit, wh = sum(x.matches > 0 for x in v), sum(x.whole for x in v)

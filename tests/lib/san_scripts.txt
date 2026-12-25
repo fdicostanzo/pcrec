@@ -87,6 +87,9 @@ tests/anchored/run_anchored_dead_entry.sh
 # [K243] match-here at every position: its generated splits only (the script
 # reads the -fsanitize in GENCFLAGS), the one reader of a split's `_match`.
 tests/anchored/run_match_here.sh
+# [ENG-TDFA] U4c: the groups a DFA artifact writes. Its driver's arrays are heap
+# blocks of the exact size, so a write past the last pair is an ASan report.
+tests/captures/run_fixed_captures.sh
 # [K50] the caller-startpos boundary axis's differential. Same reason again —
 # two artifacts per witness in ONE TU, compiled and RUN — and it has a second
 # one of its own: its drivers do raw byte-buffer arithmetic over subjects that

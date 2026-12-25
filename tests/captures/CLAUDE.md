@@ -36,6 +36,11 @@ expectations" section.
   to decide the `# pcre2-only` mark); `--check-pcrec BUILD/pcrec` runs the
   written file through the harness.
 
+- `run_fixed_captures.sh` — groups a DFA artifact reports ([ENG-TDFA] U4c) against libpcre2 on every entry, and
+  against the definition of `&`; run by `make test-anchored-match`. Its parts: `fixed_check.py` (the check: populations,
+  floors), `fixed_cases.tsv` (hand-written patterns and refusals), `fixed_drv.c` (asks the artifact), `fixed_oracle.c`
+  (asks libpcre2).
+
 ## Conventions
 
 Same `.rxt` conventions as the rest of `tests/` (see `../CLAUDE.md` and
