@@ -25,7 +25,9 @@ class Walk:
         F=w.F;s=F.start;o=bytearray()
         while 1:
             c=[a for a in range(F.K) if F.nx[s][a]>=0 and(w.d[F.nx[s][a]]<w.d[s] or(len(o)<mx and w.r.random()<wander and w.d[F.nx[s][a]]<99))]
-            if not c:continue
+            if not c:
+                if F.acc[s]:return bytes(o)
+                continue
             a=w.r.choice(c);o.append(w.b(a));s=F.nx[s][a]
             if F.acc[s] and(len(o)>=mx or w.r.random()<.5):return bytes(o)
     def noise(w,k):return bytes(w.b(w.r.randrange(w.F.K)) for _ in range(k))
@@ -65,18 +67,19 @@ def texts():
         open(f'{T}/{k}.small','wb').write(b''.join(struct.pack('I',len(x))+x for x in s))
 def growth(k,p,F):
     """R-2: a unit u the pattern can start in and never finish, after the bytes it requires: KEY.g1 g2 g4 = 8, 16, 32 KB; none where every start matches soon.
-    chosen by simulation over 600 bytes: no accept from any start, the most steps the match-here machine stays alive summed over all starts"""
-    c=jt.pcrec(p,'rx');A=jt.M(c,'rx','anchored');rep=[min(v,key=lambda b:(not 97<=b<123,not 48<=b<58,not 32<=b<127,b)) for a in range(A.K) for v in [[b for b in range(256) if A.cl[b]==a]]]
+    chosen by simulation over 160 bytes (320 for the winner's check): no accept from any start, the most steps the match-here machine stays alive summed over all starts"""
+    c=jt.pcrec(p,'rx',jt.NOEDGE);A=jt.M(c,'rx','anchored');rep=[min(v,key=lambda b:(not 97<=b<123,not 48<=b<58,not 32<=b<127,b)) for a in range(A.K) for v in [[b for b in range(256) if A.cl[b]==a]]]
     st=lambda x:re.search(r'#define RX_%s "(.*?)"\n'%x,c)[1]
     need=b'' if st('REQ_BYTE')=='none' else bytes(int(x) for x in re.findall(r'\d+',st('REQ_BYTE')))
-    lit=[l for l in re.findall(r'[A-Za-z@=:.-]+',p)] ;word={A.start:b''};q=[A.start]
+    need+=bytes(int(z.strip('[')[:2],16) for z in re.findall(r'\[[^\]]*\]|[0-9a-f]{2}',st('REQ_RUN').split('@')[0])) if st('REQ_RUN')!='none' else b''
+    word={A.start:b''};q=[A.start]
     for s in q:
         for a in range(A.K):
             x=A.nx[s][a]
             if x>=0 and x not in word and not A.acc[x]:word[x]=word[s]+bytes([rep[a]]);q.append(x)
     units={bytes([b]) for b in rep}|{w for w in word.values() if w}|{w+bytes([b]) for w in word.values() for b in rep}
-    def lives(u,pre):
-        t=(pre+u*600)[:600];tot=0
+    def lives(u,pre,z=160):
+        t=(pre+u*z)[:z];tot=0
         for i in range(len(t)):
             s=A.start
             if A.acc[s]:return -1
@@ -86,13 +89,13 @@ def growth(k,p,F):
                 if A.acc[s]:return -1
                 tot+=1
         return tot
-    pres=[need+x for x in(b'',b'\n',b' ')]+[need[::-1]+b'\n'];z=[(lives(u,b''),-len(u),u) for u in sorted(units)];z.sort(reverse=True)
+    pres=[need+x for x in(b'',b'\n',b' ')]+[need[::-1]+b'\n'];z=[(lives(u,b''),-len(u),u) for u in sorted(units,key=lambda u:(len(u),u))[:1500]];z.sort(reverse=True)
     for v,_,u in z[:40]:
         if v<0:break
         for pre in pres:
-            if lives(u,pre)>=0:
+            if lives(u,pre,320)>=0:
                 for i in(1,2,4):open(f'{T}/{k}.g{i}','wb').write((pre+u*(8192*i))[:8192*i])
-                print('growth',k,'need',need,'pre',pre,'unit',u,'alive steps in 600 bytes',v,flush=True);return
+                print('growth',k,'need',need,'pre',pre,'unit',u,'alive steps in 160 bytes',v,flush=True);return
     print('growth',k,'NONE: every start matches or no text keeps clear of a match',flush=True)
 def files(k):return [f'{T}/{x}' for x in KIND]+[f'{T}/{k}.{x}' for x in OWN]+[f for i in(1,2,4) for f in [f'{T}/{k}.g{i}'] if os.path.exists(f)]
 def facts(F,R,block,rate):

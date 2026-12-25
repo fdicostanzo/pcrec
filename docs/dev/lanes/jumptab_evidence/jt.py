@@ -6,6 +6,7 @@ forms: code  each state is a label: its self-loop is an inner loop, then one `sw
        count flat, counting machine steps and state changes (never timed)"""
 import re,subprocess,os
 H=os.path.dirname(os.path.abspath(__file__));W=os.path.abspath(H+'/../../../..')
+NOEDGE='-fno-scan-edge'
 class No(Exception):pass
 def pcrec(p,nm,*x):
     r=subprocess.run([W+'/build/pcrec',*x,'--features','all','-p',nm,'-o','-','--pattern',p],capture_output=True,text=True)
@@ -82,7 +83,10 @@ def loop(m,rep,rev,nm,block,bound,plant=False):
     return '\n'.join(tb),'\n'.join(o)
 def form(p,nm,rep,plant=None):
     """today's C for p under the name nm, with its loops in the form rep. plant: 'fwd', 'rev' or 'anc' (match-here), a fault"""
-    c=pcrec(p,nm);m=re.search(r'_DFA_SCAN "(.*?)"',c)
+    st=lambda c:[re.findall(r'_%s "?([^"\n]*)'%k,c) for k in('DFA_SCAN','DFA_PREFILTER','DFA_PREFILTER_OFFSETS','DFA_START','DFA_MATCH','REQ_BYTE','REQ_RUN','REQ_WHY','REQ_HANDOFF')]
+    c=pcrec(p,nm,NOEDGE)                       # today's scan edge jumps over states (a counted run), so the whole machine is read with it denied
+    if st(c)!=st(pcrec(p,nm)):raise No('denying the edge moves something else')
+    m=re.search(r'_DFA_SCAN "(.*?)"',c)
     if not m or m[1]!='unanchored':raise No('not the plain scan')
     i=c.index(f'\nint {nm}__search(const');e=close(c,c.index('{',i));f=c[i:e];F=M(c,nm,'forward');tabs=[]
     b=f.index('\n    for (;;) {\n');x=close(f,b);lp=f[b:x];hd=re.sub(r'\n    goto \w+_forward_scan_edge;[^\n]*','',f[:b]);block=None
@@ -100,6 +104,6 @@ def form(p,nm,rep,plant=None):
     z=c[e:];b=z.index(f'\nptrdiff_t {nm}__match(const rx_ctx *ctx)\n{{');x=close(z,b);g=z[b:x];A=M(c,nm,'anchored')
     u=g.index('\n    for (;;) {\n');v=close(g,u);gh=re.sub(r'\n    goto \w+_anchored_scan_edge;[^\n]*','',g[:u])
     if 'anchored_state' in g[v:]:raise No('match-here tail')
-    t,l2=loop(A,rep,False,nm,None,None,plant=='anc');c=c[:e]+z[:b].rstrip().removesuffix('static')+'\n'+t+'\nstatic'+gh+'\n'+l2+g[v:]+z[x:]
+    t,l2=loop(A,rep,False,nm,None,None,plant=='anc');tabs.append(t);c=c[:e]+z[:b]+gh+'\n'+l2+g[v:]+z[x:]
     ex=f'unsigned long {nm}_steps,{nm}_changes;\n' if rep=='count' else ''
-    return c[:i]+'\n'+ex+'\n'.join(tabs)+hd+'\n'+l+tail+c[e:],F,R,block
+    return ex+'\n'.join(tabs)+'\n'+c[:i]+hd+'\n'+l+tail+c[e:],F,R,block
