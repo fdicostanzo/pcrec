@@ -12,7 +12,7 @@ proved no-op must be lost by `q` as well, or `q` needs an engine its pattern
 does not, which is an internal error.
 
 THE POPULATION is the product BODIES x CUTS x CONTEXTS in both encodings,
-under four option sets; `--every K` keeps every K-th pattern. A body can
+under four option sets; `--every K` keeps every K-th pattern, and ALWAYS. A body can
 never match anywhere (an anchor after a byte, `\\b` between word bytes,
 `(?!)`, contradictory looks), only past the floor (`^c`), or in one branch.
 Identical artifacts of a pattern are built and run once.
@@ -46,6 +46,9 @@ CUTS = ["(?:%s)?+", "(?:%s)*+", "(?:%s){0,2}+", "(?:%s)++", "(?:%s){2}+",
 CONTEXTS = ["%s", "a%s", "%sa", "^a|%s", "%s|a$", "(%s)a", "(?:a%s)+",
             "(?=%s)a", "(?!a%sb)a", "(?<=a)%sb", "(a%s)(?1)", "(?:a%s|b)*$",
             "a*%s$", "(?(DEFINE)(?<g>%s))a(?&g)"]
+# in every sample: K263's five spellings, and a body pruned to never under `++`
+ALWAYS = [r"(?:c\G)?+", r"(?:c^)?+", r"(?:c\G)*+", r"a(?:c^)?+", r"(?>(?:c\G)?)",
+          r"(?:c^|\Gb)++"]
 OPTIONS = [[], ["--engine=dfa"], ["--engine=vm"], ["--no-captures"]]
 
 
@@ -137,7 +140,7 @@ def main():
     def opt(name, default):
         return int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
     every, only_list = opt("--every", 1), "--list-refused" in sys.argv
-    pats = list(population())[::every]
+    pats = list(dict.fromkeys(ALWAYS + list(population())[::every]))
     jobs = [(pcrec, wd, i, p, u, only_list) for i, p in enumerate(pats)
             for u in (False, True)]
     tot, fails, skipped = collections.Counter(), [], 0

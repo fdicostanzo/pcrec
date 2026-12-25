@@ -824,7 +824,8 @@ engine (a DFA never gives up), its guards (a guards-off part never refuses), its
      `(?m)^` (Q handles line starts itself). A `\G` the kill cannot reach declines the row.
   2. **Prune, bottom-up** (revision 1's rules: `CAT` with a never part is never, `ALT` drops
      never arms, `REP{m≥1}` of never is never, `REP{0,…}` of never is EMPTY, a positive
-     `LOOK` of never is never, a negative one EMPTY), plus (sem S1):
+     `LOOK` of never is never, a negative one EMPTY; an atomic group over never or EMPTY is that
+     body [K263]: P lost such a cut to the free discharge, and Q must not keep it), plus (sem S1):
      - **A group is never deleted if anything can still reach it**: a call target (`(?n)`,
        `(?&name)`, `(?R)` reaches the root), a backreference target (`refs[]` read as a SET,
        so a `(?J)` duplicate name keeps every group it names), or a condition's group. Such

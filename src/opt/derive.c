@@ -19,7 +19,14 @@
  *  2. PRUNE, bottom-up: a `CAT` with a never item is never; an `ALT` drops
  *     never arms; `REP{m>=1}` of never is never and `REP{0,...}` of never is
  *     EMPTY; a positive `LOOK` of never is never, a negative one EMPTY; a
- *     group, an atomic group or a lookahead of never is never. Which node is
+ *     group, an atomic group or a lookahead of never is never; an atomic
+ *     group whose body is the never node or EMPTY IS that body, for a body
+ *     with no second way to match leaves the cut nothing to delete [K263].
+ *     (The free discharge, src/opt/atomic.c, drops only a cut over an
+ *     `A_REP`. A cut P lost there sits over an `A_REP`, which this pass turns
+ *     into an `A_REP`, the never node or EMPTY and nothing else; without this
+ *     rule Q kept the last two and asked for the VM its P does not need.)
+ *     Which node is
  *     never is the kind row's NEVER column (src/core/kindrow.def, read through
  *     `pcrec_never_by_row`; span_arms RM-6), the never family's one
  *     propagation, leaves included; the NODE answers stay here
@@ -289,8 +296,7 @@ static QRes q_rewrite(QDer *q, Ast *a, bool lb)
     case A_ATOMIC: {
         QRes b = q_rewrite(q, a->l, lb);
         const bool never = q_never_body(cx, a, b);
-        /* a body pruned to never or to EMPTY has no second way to match, so
-         * the cut deletes nothing: the body stands for the group (header) */
+        /* no second way to match, so nothing to cut: header, step 2 [K263] */
         if (is_never_leaf(b.a) || b.a->k == A_EMPTY)
             return (QRes){ b.a, never, b.keeps };
         return (QRes){ with_child(cx, a, b.a), never, b.keeps };

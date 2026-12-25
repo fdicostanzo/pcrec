@@ -68,6 +68,7 @@ the split client's `.rxt` corpus (G1) arrives with B4.
   MEASURED: a controller with no prologue goes red on every utf8 arm (the
   answers lose the startpos refusal, and under `-futf-check` F's kept
   validator becomes an unused static).
+- **check_cut_parts.py** + **cut_parts.c** — K263: generated cuts that can never match, against libpcre2.
 - **check_derive.py** — B2 (compound.md §B.1, §E.3 G5): the build's split
   derivation (an AST rewrite at the tree-hook, `compound_drive derive`,
   through `pcrec_compile_part`) against the twin's (`docs/design/compound/
