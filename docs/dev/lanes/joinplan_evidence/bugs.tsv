@@ -1,0 +1,35 @@
+bug	verdict, phase	cause in short
+K175	neither	a choice read which argument the caller used
+K176	neither	emitted code: a walk steps from a dead state
+K177	prevented 3	a DFA over the size limit had no way back to the VM
+K178	neither	a proof reads states no text reaches
+K179	prevented 3	the same for the NFA limit
+K180	shown 2	the same text as K188; its other half: asked of an attempt that is not the one shipped
+K181	neither	a price: one attempt is not always cheap
+K182	neither	a restart drops a match in flight
+K184	neither	emitted text of a bracket
+K186	shown 4	a search that re-seeds chosen with a next step that does not
+K188	prevented 2	the text named a cause from the engine, not from who fills the groups
+K189	neither	a price: byte rates for utf8
+K190	neither	the refusal named the wrong construct
+K192	neither	a jump searches the same text again
+K195	neither	a scan reads the same text again
+K199	neither	the same
+K201	neither	the same
+K202	neither	the same
+K207	shown 3	two limits never reached the retry list
+K214	neither	emitted code of a counter
+K224	neither	emitted code steps from a dead state
+K228	neither	out of memory in a part read as a no
+K233	neither	a stamp list missed a scan form
+K235	neither	an internal error in a part read as a no
+K237	neither	a rule by encoding where the set decides
+K238	neither	match-here answered by a search
+K242	neither	a jump skips the character-start test
+K243	neither	a pinned entry whose start was moved
+K244	shown 3	a dial cell has no way back when the size is refused
+K245	neither	a backward step passes its bound
+K249	shown 1	a search taken as proof of a byte it does not look for
+K258	neither	emitted code of a lazy loop
+K261	neither	a fact counted states no text reaches; its second cause, a machine asked too early, is phase 5's
+K262	shown 1	a scan taken as proof because no count was loosened
