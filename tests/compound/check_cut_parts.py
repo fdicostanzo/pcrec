@@ -23,8 +23,9 @@ only under --engine=dfa (the VM or captures are needed) or as a "requires module
 refusal that the default option set gives too. Floors (K35), per kept
 pattern: artifacts that ship a compound while the pattern spells a cut, and
 cells that match. `--list-refused` prints the patterns refused with an
-internal error, hex, one a line, and runs nothing: against a compiler that
-has the defect it is the source of the .rxt rows (cut_parts.gen.py)."""
+internal error, `encoding<TAB>pattern` one a line, and runs nothing: against
+a compiler that has the defect it is the source of the .rxt rows
+(tests/assertions/never_item.gen.py)."""
 import concurrent.futures as cf
 import collections
 import hashlib
@@ -46,9 +47,11 @@ CUTS = ["(?:%s)?+", "(?:%s)*+", "(?:%s){0,2}+", "(?:%s)++", "(?:%s){2}+",
 CONTEXTS = ["%s", "a%s", "%sa", "^a|%s", "%s|a$", "(%s)a", "(?:a%s)+",
             "(?=%s)a", "(?!a%sb)a", "(?<=a)%sb", "(a%s)(?1)", "(?:a%s|b)*$",
             "a*%s$", "(?(DEFINE)(?<g>%s))a(?&g)"]
-# in every sample: K263's five spellings, and a body pruned to never under `++`
+# in every sample: K263's five spellings; a body pruned to never, under `++`
+# and under an atomic group; and a capture inside the cut, which only the
+# --no-captures arm sees refused (with captures such a pattern takes the VM)
 ALWAYS = [r"(?:c\G)?+", r"(?:c^)?+", r"(?:c\G)*+", r"a(?:c^)?+", r"(?>(?:c\G)?)",
-          r"(?:c^|\Gb)++"]
+          r"(?:c^|\Gb)++", r"(?>(?:c^|\Gb)+)", r"(c\G)?+", r"(?>(c\G)?)"]
 OPTIONS = [[], ["--engine=dfa"], ["--engine=vm"], ["--no-captures"]]
 
 

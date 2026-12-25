@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # S5473 (K263, lane k263 2026-12-25; src/opt/derive.c, the prune's atomic rule) -- a cut whose body the split derivation pruned to the never node stays in the part `q`, which then needs the VM: `(?:c^|\Gb)++` is refused with an internal error.
-# Detectors: tests/assertions/never_item.rxt (harness) and tests/compound/check_cut_parts.py (compound; its ALWAYS list holds the witness).
+# Detectors: tests/assertions/never_item.rxt (harness) and tests/compound/check_cut_parts.py (compound; its ALWAYS list holds the witnesses, `(?:c^|\Gb)++` and `(?>(?:c^|\Gb)+)`; the .rxt holds both).
 SAB_ID='S5473-cut-over-never-kept'
 SAB_FILE='src/opt/derive.c'
 SAB_SUITES='compound harness'
