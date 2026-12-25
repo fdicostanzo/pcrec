@@ -94,7 +94,7 @@ def main():
                     movers.append(p)
     for p, e in internal[:20]: print("INTERNAL %r: %s" % (p, e))
     for p in movers[:40]: print("MOVED %r" % p)
-    for p, e in only_ref[:40]: print("REF-REFUSED %r: %s" % (p, e[:110]))
+    for p, e in only_ref: print("REF-REFUSED %r: %s" % (p, e[:110]))
     for e, k in sorted(refused.items(), key=lambda x: -x[1])[:5]: print("refused %d: %s" % (k, e))
     print("tie_sweep %s %s seed %s %s: patterns %d compiled %d internal %d refused %d%s forms %s"
           % (o["--family"], enc, o["--seed"], " ".join(flags) or "-", len(pats), ok, len(internal),
