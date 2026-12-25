@@ -19,8 +19,9 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 # RE-AIMED 2026-10-10 (lane revbuild, [OPT-REVEND] L2): PRESENCE's reads gained the LOCATE edge after NEXT; the plant still drops NEXT's ATTEMPT bit. Intent
 # unchanged.
+# RE-AIMED 2026-12-24 (lane needbyte, K249): the comment after the edge names the locator read. Intent unchanged.
 SAB_BEFORE='                                        [CAND_SLOT_NEXT]  = CAND_ON(CAND_ROUTE_DFA) |
                                                             CAND_ON(CAND_ROUTE_ATTEMPT),
-                                        /* [OPT-REVEND] L2 `dominated`'\''s'
+                                        /* [K249] `dominated` reads'
 SAB_AFTER='                                        [CAND_SLOT_NEXT]  = CAND_ON(CAND_ROUTE_DFA),   /* SABOTAGE S608 */
-                                        /* [OPT-REVEND] L2 `dominated`'\''s'
+                                        /* [K249] `dominated` reads'

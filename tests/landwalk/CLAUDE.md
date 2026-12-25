@@ -9,7 +9,7 @@
   (every block `# pcre2-only`); rides `test-corpus` like every module corpus,
   and the axes sweep runs it under `-fno-landmark-walk`/`--harness=no-anchored-dfa`.
   Families W (the walk), R (the reach guard), B (word context, lookbehind),
-  U (utf8), D (declines). Never hand-edit: re-generate.
+  U (utf8), N (the needed byte, K249), D (declines). Never hand-edit: re-generate.
 - `gen_landwalk.py` — writes `landwalk.rxt` from the oracle
   (`tests/fuzz/pcre2_oracle.c`); re-check with `tests/revend/verify_stage2.py`
   (shares no code with the generator). Usage in its header.

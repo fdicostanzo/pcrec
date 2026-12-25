@@ -10,9 +10,10 @@ SAB_DESC='utf8 drops the pre-check of a pattern with a dot'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5276. First run: docs/dev/lanes/k50fix_report.md.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
+# RE-AIMED 2026-12-24 (lane needbyte, K249): the LOCATE read moved into `req_proving_scan`. Intent unchanged.
 SAB_BEFORE='    CandScan cs;
-    /* [OPT-REVEND] L2 G1'\''s second dominator'
+    if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;'
 SAB_AFTER='    CandScan cs;
     if (pcrec_enc_by_id(s->cx->opt->encoding)->start_cls && strchr(s->cx->pat, '\''.'\'') &&
         !strchr(s->cx->pat, '\''\\'\'') && !strchr(s->cx->pat, '\''['\'')) return true;   /* SABOTAGE S5276 */
-    /* [OPT-REVEND] L2 G1'\''s second dominator'
+    if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;'

@@ -34,6 +34,8 @@ dominated	1	1	--memfn=no-window-search	abc
 dominated	1	0	-	foo.*bar
 set	1	-	--engine=vm	(a+)+zq
 dominated	0	0	--engine=vm	(a+)+zq
+# the character walk: a hand-off and no NEXT, so the shadow prices no start set (it asked the byte machine there is none of; lane needbyte4)
+dominated	0	0	-e utf8	(*UCP)\bfoo\b
 landmark	1	1	--memfn=no-window-search	(?i)hello world
 landmark	1	0	-	.{0,100}e
 set	1	-	-	a.{0,300}eeee

@@ -52,7 +52,7 @@
  * abi ritual fires next, bump this ONE constant; grep for its old value
  * finds both emission sites plus every out-of-tree reader the ritual's own
  * site list already enumerates. */
-#define PCREC_ARTIFACT_ABI 119
+#define PCREC_ARTIFACT_ABI 120
 
 /* Writes the PROVENANCE line: a C comment naming pcrec, the compiler's abi, and the pattern this artifact matches.
  *
@@ -263,6 +263,8 @@ static const CandRow *cand_read(CandSlot reader, CandSlot slot,
  * compile built. Defined beside the table; every reader of "which machines
  * does this artifact carry" asks it, never a FINISH selection. */
 static unsigned cand_path_members(Ctx *cx);
+static bool cand_front_first(Ctx *cx);
+static bool cand_body_next(Ctx *cx);
 /* [OPT-REVEND] L0 the body's LOCATE row on its route, and whether that row
  * runs RECOVER (the composite does; `empty` asks nothing). Beside the table. */
 static const CandRow *cand_locate_of(Ctx *cx);
@@ -1597,7 +1599,8 @@ static uint8_t site_kind_of(Ctx *cx, SiteKindSite site)
  * removed is empty, so its span is not stated (`-fno-req-byte`,
  * `-fno-req-run`). Read through the facts' NON-pass reads
  * (`pcrec_fact_req_set_stated`, Q-WR-12): nothing in this compile consumes
- * the statement before B3b, so `used` stays today's. The ONE constructor:
+ * the statement before B3b, so `used` stays today's. ON A LANDMARK WALK only
+ * single bytes are stated (`req_walk_set`). The ONE constructor:
  * the define states it, and the trace build's five-pick shadow describes a
  * declined pre-check with it. NULL with *n 0 where nothing is necessary. */
 /* The run is stated whole, positions 0 .. whole_len - 1, so the analysis's
@@ -1621,15 +1624,19 @@ static int req_ctx_width(const LcEntry *e, int cap, uint8_t *ex)
     return w;
 }
 
+static bool req_walk_set(Ctx *cx, ReqSet *set);
+
 static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
 {
-    const ReqSet *set = pcrec_fact_req_set_stated(cx);
+    ReqSet own = *pcrec_fact_req_set_stated(cx);
+    const ReqSet *set = &own;
     const ReqRun *run = pcrec_fact_req_whole_run_stated(cx);
+    const bool stated_run = !req_walk_set(cx, &own) && run->whole_len >= 2;
     const LandCtx *lc = pcrec_fact_landmark_ctx_stated(cx);
     mf_need need = site_kind_of(cx, SKS_PRE) == MF_SK_VM_ATTEMPT ? MF_REQUIRED : MF_OPTIONAL;
     int nm = 0, k = 0;
     for (int b = 0; b < 256; b++) nm += (set->bits[b >> 3] >> (b & 7)) & 1;
-    int np = nm + (run->whole_len >= 2);
+    int np = nm + stated_run;
     *n = (uint16_t)np;
     if (!np) return NULL;
     mf_pred *p = pcrec_memfn_preds(cx, np);
@@ -1646,7 +1653,7 @@ static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
         p[k].nterm = (uint8_t)(w + 1);
         k++;
     }
-    if (run->whole_len >= 2) {
+    if (stated_run) {
         /* the run's context: the span starts at -w, the whole stays inside
          * pcrec's statement bound (the nearest positions kept) */
         int w = req_ctx_width(lc->run, PCREC_WSTMT_POS - run->whole_len, &p[k].ctx_exact);
@@ -1666,7 +1673,7 @@ static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
         p[i].span_class = MF_SPAN_PRESENCE;
         /* one writer per entry (review r65 H): the run's entry (stated
          * last) carries its least offset, signed; every other entry 0 */
-        p[i].omin = run->whole_len >= 2 && i == np - 1 ? (int32_t)pcrec_run_omin(run) : 0;
+        p[i].omin = stated_run && i == np - 1 ? (int32_t)pcrec_run_omin(run) : 0;
     }
     return p;
 }
@@ -1898,7 +1905,7 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
          * stated run is declined the landmark is the head member itself and
          * its K is read from it (`req_landmark_k`), so no fact names it. */
         if (nrun) gate_need = (mf_need)s->pspans[head].need;
-        else if (run < 0 && gate != b)
+        else if (run < 0 && gate != b && cand_front_first(cx))
             pcrec_ctx_fail(cx, 0, "internal error: the memfn kit's presence links lead "
                            "with byte %d where the req_byte fact (the landmark the "
                            "handoff's K is read from) is %d", gate, b);
@@ -6414,16 +6421,31 @@ typedef struct CandPf {
  * whether its result is a STATIC verdict of NOMATCH for every lower bound
  * (`empty`; the meet `caller ⊓ body` reads it, §1.1). A NULL emitter is a
  * route whose walk another emitter writes (the VM's composite). */
+enum {
+    CLP_NEXT = 0,   /* NEXT's candidate-start scan (`req_proving_scan` says of which calls) */
+    CLP_OWN,        /* the walk's own search, for the byte `proves` names */
+    CLP_SELF        /* the row asks for no pre-check, whatever its search looks
+                     * for. `empty` reads nothing. `rev-end` reads back from
+                     * the text's end until its machine dies, mostly a short
+                     * tail, where a pre-check would read the whole text.
+                     * `cover` tests a window of fixed width at each position
+                     * its search stops on, so its cost a byte is bounded, and
+                     * a second search ahead of it is dear where matches are
+                     * dense. A text without the needed byte can still cost
+                     * the last two their whole walk (K249's open part) */
+};
 typedef struct CandLocate {
     void       (*emit[3])(Ctx *cx, const char *fn, PcrecEntry ent);
     const char  *scan[3];
     bool         nomatch;
-    /* [OPT-REVEND] L2 the walk answers PRESENCE itself (`whole`): a body
-     * that decides "no match" over the whole window by construction, so the
-     * whole-window pre-check is dominated (`req_dominated_applies`,
-     * locate_finish.md §4.3, LR-G6). `recover`, the hand its walk asks
-     * RECOVER with, 0 where it asks none ([r2-landing]). */
-    bool         whole;
+    /* [K249] WHAT THE WALK PROVES OF THE NEEDED BYTE, a `CLP_*`, read by the
+     * `dominated` row through `req_proving_scan` alone. `proves`, on a
+     * CLP_OWN row: the one byte the walk's own search looks for, on every
+     * call, or -1; NULL is -1. */
+    unsigned char presence;
+    int        (*proves)(Ctx *cx);
+    /* [OPT-REVEND] L2 the hand its walk asks RECOVER with, 0 where it asks
+     * none ([r2-landing]). */
     unsigned     recover;
     /* [KIT-VERIFY] U1 (kit_proof.md §2.6): the walk is SEEDED AT THE SUBJECT
      * END (`rev-end`), so every match it reports ends there or before a final
@@ -10222,38 +10244,54 @@ static const mf_class *req_walk_pres(const CandSel *s, const mf_pres_proof *proo
     if (ps) *ps = w->pres_site;
     return w->pres;
 }
+/* [K249] THE SEARCH THAT STANDS FOR THE PRE-CHECK: what the search the body
+ * runs proves of the needed byte or run, into `cs` (nothing proven: `byte`
+ * -1), and whose search it is, the body's LOCATE row's `CLP_*`. The one reader of `presence`: G1 (`dominated`), the quiet re-read
+ * of its proof and the trace build's shadow all ask here.
+ *
+ * LOCATE is read on the body's route, whatever route PRESENCE is asked on, so
+ * the entry slot's choice stays route-independent; and only where a body
+ * exists, or `cand_route_of`'s DFA default would read a LOCATE row a VM-only
+ * artifact never selects ([r2 C11]). */
+static unsigned req_proving_scan(Ctx *cx, CandScan *cs)
+{
+    memset(cs, 0, sizeof *cs);
+    cs->byte = -1;
+    if (pcrec_artifact_has_dfa_scan(cx)) {
+        CandSel ls = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
+                       .route = cand_route_of(cx) };
+        const CandLocate *l = &CAND_READ(CAND_SLOT_PRESENCE, CAND_SLOT_LOCATE, &ls,
+                                         "req-presence")->u.locate;
+        if (l->presence == CLP_OWN && l->proves) cs->byte = l->proves(cx);
+        if (l->presence != CLP_NEXT) return l->presence;
+    }
+    dfa_cand_scan(cx, CAND_SLOT_PRESENCE, cs);
+    /* The scan counts though not every call runs it: `dominated` here means
+     * "on every call from a start state that scans". A call whose left context
+     * selects another state (`(?<!a)z` after an `a`), and the attempt that
+     * runs ahead of an attempt loop's newline search (`(?m)^a[^\n]*\n`), can
+     * read a text without the byte once, to its end; a pre-check would cost
+     * every match a second search (K249's open part). */
+    return CLP_NEXT;
+}
+
 static bool req_dominated_applies(const CandSel *s)
 {
     CandScan cs;
-    /* [OPT-REVEND] L2 G1's second dominator (locate_finish.md §4.3, LR-G6):
-     * the BODY's LOCATE row answers presence itself (`u.locate.whole`: the
-     * `rev-end` walk, the empty engine), so the pre-check has nothing left
-     * to dismiss. Read on the body's route, whatever route PRESENCE is asked
-     * on, so the entry slot's choice stays route-independent; and only where
-     * a body exists, or `cand_route_of`'s DFA default would read a LOCATE row
-     * a VM-only artifact never selects ([r2 C11]). */
-    if (pcrec_artifact_has_dfa_scan(s->cx)) {
-        CandSel ls = { .cx = s->cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
-                       .route = cand_route_of(s->cx) };
-        if (CAND_READ(CAND_SLOT_PRESENCE, CAND_SLOT_LOCATE, &ls, "req-whole")->u.locate.whole)
-            return true;
-    }
+    if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;
     /* [MEMFN] R17-b' B3b G1 IS THE KIT'S PRES ROW P2 (r17b_prime.md §1.4,
      * §4.5's table: "at B3b G1 IS the kit's row P2 and pcrec's reader
-     * retires"): the start search's proof, read here as it was (the PF
-     * site's class through `dfa_cand_scan`, the kit's own proven0), is stated
-     * on the pre-check's site, and the kit's links say whether it stands for
-     * the leading check: every span `proven_by`. `--memfn=no-fd-pres-g1`
-     * keeps the pre-check (the pick decides it). */
-    dfa_cand_scan(s->cx, CAND_SLOT_PRESENCE, &cs);
-    {
-        mf_pres_proof pf = req_pres_proof_of(&cs);
-        const mf_class *cls = req_walk_pres(s, &pf, NULL);
-        if (!cls->npres) return false;
-        for (unsigned i = 0; i < cls->npres; i++)
-            if (!cls->pres[i].proven_by) return false;
-        return true;
-    }
+     * retires"): the proving search, read here as it was (the PF site's class
+     * through `dfa_cand_scan`, the kit's own proven0), is stated on the
+     * pre-check's site, and the kit's links say whether it stands for the
+     * leading check: every span `proven_by`. `--memfn=no-fd-pres-g1` keeps
+     * the pre-check (the pick decides it). */
+    mf_pres_proof pf = req_pres_proof_of(&cs);
+    const mf_class *cls = req_walk_pres(s, &pf, NULL);
+    if (!cls->npres) return false;
+    for (unsigned i = 0; i < cls->npres; i++)
+        if (!cls->pres[i].proven_by) return false;
+    return true;
 }
 /* Is the pre-check one needed byte tested alone, where it would otherwise be
  * declined? The memfn kit's PRES row PL kept the byte
@@ -10456,8 +10494,16 @@ static const char *req_why_name(ReqAdmit a)
  *     handed over. Not doing so is a choice, still to be measured (review
  *     r293 C2).
  *   - (a) A SCAN TO MOVE: `pcrec_artifact_has_dfa_scan`, G1's own premise,
- *     and a machine that is not the empty one (whose body returns before any
- *     start site exists). A VM with no DFA scan is [OPT-VMSEED]'s.
+ *     and a body that is not the empty one (`nomatch`: it returns before any
+ *     start site exists). A VM with no DFA scan is [OPT-VMSEED]'s. And the
+ *     scan is the FRONT's own (`cand_front_first`): the `landmark-walk` and
+ *     `rev-end` rows run a forward machine too, but only from the start they
+ *     relocate to, never from the pre-check's answer. The character walk's
+ *     front asks it (D232), though its machines are no member of the path.
+ *     The first two tests are belt and braces: with either one removed no
+ *     artifact's bytes moved over the corpus (review r357 F4: default engine
+ *     and `--engine=vm`, byte and utf8 with UCP), `cand_front_first` covering
+ *     both there. Not proved redundant, so they stay.
  *   - (b) A BOUND: K finite. A saturated K reads as unbounded, which is the
  *     safe direction.
  *   - Q10 (Frank, 2026-10-05): not on a COUNT-COLLAPSED prefilter. Its
@@ -10492,7 +10538,8 @@ static bool req_handoff_applies(const CandSel *s)
     ReqAdmit adm = req_walk_admit(s);
     if (!req_admit_emits(adm) || adm == REQ_ADMIT_LONE_TEST)
         return false;
-    if (!(cand_path_members(cx) & (CAND_MF | CAND_MATT)))
+    if (!pcrec_artifact_has_dfa_scan(cx) || cand_locate_of(cx)->u.locate.nomatch ||
+        !cand_front_first(cx))
         return false;
     k = req_landmark_k(cx);
     if (!pcrec_bound_bounded(k)) return false;
@@ -10867,12 +10914,15 @@ static bool pf_handoff_applies(const CandSel *s)
 
 /* NEXT's selection for the artifact's forward DFA machine (the body's, or
  * the VM hybrid's prefilter) is the re-entry, read off its scan kind, with
- * no record (the entry's text asks it before the form exists). */
+ * no record (the entry's text asks it before the form exists). A body that
+ * asks no NEXT has no loop to re-enter from (the character walk, whose first
+ * position FIRST does move). */
 static bool req_scan_reentered(Ctx *cx)
 {
     UnanchStart us;
     if (cand_route_of(cx) != CAND_ROUTE_DFA || !pcrec_artifact_has_dfa_scan(cx))
         return false;
+    if (!cand_body_next(cx)) return false;
     unanch_start(cx, &us);
     if (us.empty) return false;
     CandSel s = { .cx = cx, .d = &cx->job->dfa, .us = &us, .forward = true, .st = -1,
@@ -11886,9 +11936,9 @@ static const CandNode cand_nodes[CAND_NNODES] = {
                                                             CAND_ON(CAND_ROUTE_VM),
                                         [CAND_SLOT_NEXT]  = CAND_ON(CAND_ROUTE_DFA) |
                                                             CAND_ON(CAND_ROUTE_ATTEMPT),
-                                        /* [OPT-REVEND] L2 `dominated`'s
-                                         * disjunct: the BODY's locator
-                                         * answers presence itself */
+                                        /* [K249] `dominated` reads the BODY's
+                                         * locator: whose search stands for
+                                         * the pre-check (`presence`) */
                                         [CAND_SLOT_LOCATE] = CAND_ON(CAND_ROUTE_DFA) |
                                                              CAND_ON(CAND_ROUTE_ATTEMPT) },
                              /* [REQ-HANDOFF-L1] G1 reads the scan below the
@@ -11922,10 +11972,19 @@ static const CandNode cand_nodes[CAND_NNODES] = {
                                          * prices the row below it
                                          * (`req_landmark_admits`), its own
                                          * slot under its own deny */
-                                        [CAND_SLOT_NEXT] = CAND_ON(CAND_ROUTE_DFA) },
+                                        [CAND_SLOT_NEXT] = CAND_ON(CAND_ROUTE_DFA),
+                                        /* [K249] and its K is read off the
+                                         * pre-check's site, whose spans are
+                                         * the body's locator's
+                                         * (`req_walk_set`). No circle: LOCATE
+                                         * reads NEXT only by `landmark-walk`,
+                                         * under that row's own deny, and in
+                                         * that world no LOCATE row reads NEXT */
+                                        [CAND_SLOT_LOCATE] = CAND_ON(CAND_ROUTE_DFA) },
                              .under = { [CAND_SLOT_NEXT] = PCREC_NO_REQ_HANDOFF },
                              .by = { [CAND_SLOT_FIRST] = PCREC_NO_REQ_HANDOFF,
-                                     [CAND_SLOT_NEXT] = PCREC_NO_REQ_HANDOFF },
+                                     [CAND_SLOT_NEXT] = PCREC_NO_REQ_HANDOFF,
+                                     [CAND_SLOT_LOCATE] = PCREC_NO_REQ_HANDOFF },
                              /* [MEMFN] R17-b' the K admission reads the start
                               * set from the same class fact R4 reads */
                              .kask = { [CAND_SLOT_NEXT] = CAND_ON(CAND_ROUTE_DFA) },
@@ -11934,7 +11993,11 @@ static const CandNode cand_nodes[CAND_NNODES] = {
                              CN(CAND_SLOT_NEXT) | CN(CAND_NODE_VERIFIER),
                              .reads = { [CAND_SLOT_BOUND] = CAND_ON(CAND_ROUTE_VM),
                                         [CAND_SLOT_NEXT]  = CAND_ON(CAND_ROUTE_DFA) |
-                                                            CAND_ON(CAND_ROUTE_ATTEMPT) },
+                                                            CAND_ON(CAND_ROUTE_ATTEMPT),
+                                        /* [K249] R4's scan proof asks the
+                                         * pre-check's site, as NEXT's K does
+                                         * (`ofs_test_verifies_run`) */
+                                        [CAND_SLOT_LOCATE] = CAND_ON(CAND_ROUTE_DFA) },
                              /* E7 re-locates into the prefilter, the step
                               * hands the next candidate: both after K49's
                               * advance */
@@ -12105,6 +12168,7 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent);
 static void emit_cover(Ctx *cx, const char *fn, PcrecEntry ent);
 static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent);
 static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent);
+static int lmwalk_proves(Ctx *cx);
 static void anch_start(const Dfa *ad, const UnanchStart *us, UnanchStart *o);
 static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent);
 static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent);
@@ -12154,19 +12218,21 @@ static const CandRow cand_rows[] = {
      * FIRST and alone on its population (T4 row 1: no all-byte form exists).
      * Its walk is the forward pass to the last accept and the reverse pass
      * to the smallest accepting start, over characters (`emit_island`). It
-     * answers presence itself (`whole`), asks no other slot, and names no
-     * machine member: its tables are its own, so no byte-machine form or
-     * stamp reads the island machines. Its reverse pass is RECOVER's
+     * looks for no byte (CLP_OWN, nothing proven), so its front runs the
+     * pre-check, and FIRST: the walk starts at the hit handed over (D232).
+     * It asks no other slot (no NEXT: its loop has no search to re-enter),
+     * and names no machine member: its tables are its own, so no
+     * byte-machine form or stamp reads the island machines. Its reverse pass is RECOVER's
      * `reverse-pass` done on those tables (`own_recover`). The token says
      * what the caller sees (D174: the walk steps characters), not the
      * internal name. */
     { .c = { "char-step", 0, locate_island_applies }, .slot = CAND_SLOT_LOCATE,
       .routes = CR_DFA, .tok = "char-step", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT,
-      .needs = { [CAND_ROUTE_DFA] = { 0, 0, CN(CAND_SLOT_PRESENCE) } },
+      .needs = { [CAND_ROUTE_DFA] = { 0, 0, CN(CAND_SLOT_PRESENCE) | CN(CAND_SLOT_FIRST) } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_island },
                     .scan = { [CAND_ROUTE_DFA] = "char-step" },
-                    .whole = true, .own_recover = "reverse-pass",
+                    .presence = CLP_OWN, .own_recover = "reverse-pass",
                     .gives = { { CAND_HAND_SPAN, CAND_ASK_BODY },
                                { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
     { .c = { "empty", 0, locate_empty_applies }, .slot = CAND_SLOT_LOCATE,
@@ -12176,7 +12242,7 @@ static const CandRow cand_rows[] = {
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_empty_unanchored,
                               [CAND_ROUTE_ATTEMPT] = emit_empty_attempt },
                     .scan = { [CAND_ROUTE_DFA] = "empty", [CAND_ROUTE_ATTEMPT] = "empty" },
-                    .nomatch = true, .whole = true,
+                    .nomatch = true, .presence = CLP_SELF,
                     .gives = { { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
     /* [OPT-REVEND] L2 `rev-end` (A2, locate_finish.md §4.1; revend.md form
      * C): an END-PINNED body walks its own reverse machine down from each
@@ -12185,8 +12251,8 @@ static const CandRow cand_rows[] = {
      * start. One seed reaching it is the end (SPAN); no seed accepting is
      * NOMATCH; both seeds reaching it (a TIE, possible only where `nl_last`)
      * is ENDSET, which FINISH decides. CAND_ROUTE_DFA only: ENG_UNANCH is the
-     * one engine with a reverse machine. The walk answers presence itself
-     * (`whole`), runs the reverse machine and asks RECOVER (the walk IS its
+     * one engine with a reverse machine. The walk asks for no
+     * pre-check (CLP_SELF), runs the reverse machine and asks RECOVER (the walk IS its
      * block, seeded speculatively: the WINDOW hand) and PRESENCE (its front,
      * where its body is the caller-facing entry); never the forward machine,
      * WINDOW, FIRST or NEXT. */
@@ -12199,7 +12265,7 @@ static const CandRow cand_rows[] = {
       .needs = { [CAND_ROUTE_DFA] = { CAND_MR, CN(CAND_SLOT_RECOVER), CN(CAND_SLOT_PRESENCE) } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_rev_end },
                     .scan = { [CAND_ROUTE_DFA] = "rev-end" },
-                    .whole = true, .recover = CAND_HAND_WINDOW, .end_seeded = true,
+                    .presence = CLP_SELF, .recover = CAND_HAND_WINDOW, .end_seeded = true,
                     .gives = { { CAND_HAND_SPAN, CAND_ASK_BODY }, { CAND_HAND_NOMATCH, CAND_ASK_BODY },
                                { CAND_HAND_ENDSET, CAND_ASK_BODY } } } },
     /* [KIT-VERIFY] U1 `cover` (kit_proof.md §2): the kit's site PROVES the
@@ -12208,7 +12274,7 @@ static const CandRow cand_rows[] = {
      * IS the leftmost match: SPAN [c, c + k]; an exhausted stream is NOMATCH.
      * No machine runs. Admitted by cover_conj[] (§1.1), read in order. After
      * `rev-end`, before `composite`; CAND_ROUTE_DFA only (C1 asks the
-     * finisher's). Its walk answers presence itself (`whole`) and asks
+     * finisher's). Its walk asks for no pre-check (CLP_SELF) and asks
      * RECOVER nothing. Routed by default and listed; its deny is the memfn
      * kit's `window-search` (C13), so the row carries no pcrec flag (a pcrec
      * FACT deny is filed under [IFACE-PUSH]).
@@ -12222,7 +12288,7 @@ static const CandRow cand_rows[] = {
       .needs = { [CAND_ROUTE_DFA] = { 0, 0, CN(CAND_SLOT_PRESENCE) } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_cover },
                     .scan = { [CAND_ROUTE_DFA] = "cover" },
-                    .whole = true,
+                    .presence = CLP_SELF,
                     .gives = { { CAND_HAND_SPAN, CAND_ASK_BODY },
                                { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
     /* [LANDWALK] stage 1 `landmark-walk` (docs/dev/lanes/p1dsg3_report.md
@@ -12234,8 +12300,10 @@ static const CandRow cand_rows[] = {
      * `verify-at`: one anchored run, inline). A hit the last verify already
      * read past is the REACH GUARD: LOWER(s*) to `search-from`, a relocate to
      * the composite from s* (linear, never quadratic). The hits running out
-     * is NOMATCH. Admitted by `lmwalk_conj[]` (src/gen/lmwalk.c). Its walk
-     * answers presence itself (`whole`) and asks RECOVER nothing (the
+     * is NOMATCH. Admitted by `lmwalk_conj[]` (src/gen/lmwalk.c). Its hit
+     * search proves the landmark's own byte (CLP_OWN) and nothing else of the
+     * needed one, so its body holds a pre-check for one byte, run once the
+     * failed landmarks have paid for it; it asks RECOVER nothing (the
      * relocate's composite asks it: `cand_recover_asker`). After `cover`,
      * before `composite`; CAND_ROUTE_DFA only. */
     { .c = { "landmark-walk", PCREC_NO_LANDMARK_WALK, locate_landmark_walk_applies },
@@ -12247,7 +12315,7 @@ static const CandRow cand_rows[] = {
       .needs = { [CAND_ROUTE_DFA] = { CAND_ML | CAND_MA, 0, CN(CAND_SLOT_PRESENCE) } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_landmark_walk },
                     .scan = { [CAND_ROUTE_DFA] = "landmark-walk" },
-                    .whole = true,
+                    .presence = CLP_OWN, .proves = lmwalk_proves,
                     .gives = { { CAND_HAND_AT, CAND_ASK_SEED },
                                { CAND_HAND_LOWER, CAND_ASK_BODY },
                                { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
@@ -12293,7 +12361,7 @@ static const CandRow cand_rows[] = {
     { .c = { "dominated", 0, req_dominated_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "dominated", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 3, "dominated" } },
-      .desc = "the body's LOCATE row answers presence itself (a LOCATE row with `whole`: rev-end, the cover window search, the landmark walk, the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the candidate-start scan already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
+      .desc = "the body asks for no pre-check (rev-end, which reads back from the text's end; the cover window search, whose test is one window of fixed width; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search the body runs (the candidate-start scan, or the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
       .u.admit = { REQ_ADMIT_DOMINATED } },
     { .c = { "lone-test", 0, req_lone_test_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "lone-test", .map = CM_PRESENCE,
@@ -12342,7 +12410,7 @@ static const CandRow cand_rows[] = {
       .routes = CAND_ALL_ROUTES, .tok = "handoff", .map = CM_LOWERBOUND,
       .contract = CG_FIXED, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "req-use", 1, "handoff" } },
-      .desc = "a pre-check is emitted (req-admit `emitted` or `set-leads`), the artifact has a DFA scan to move (a DFA body or the VM hybrid's prefilter, not the empty machine), its landmark's maximum byte offset K from the attempt start (the run window where a run shipped, else the one necessary byte) is finite, the prefilter is not count-collapsed, and no VM hybrid with a \\G start family reads its prefilter-window ceiling: the gate's first landmark hit c becomes the scan start max(startpos, c - K), rounded up to a character start under a multibyte encoding; the forward scan's `handoff` prefilter row re-enters it",
+      .desc = "a pre-check is emitted (req-admit `emitted` or `set-leads`), the artifact has a DFA scan to move (a DFA body or the VM hybrid's prefilter, not the empty machine, nor a body that reads no first position: the landmark walk, the walk back from the end), its landmark's maximum byte offset K from the attempt start (the run window where a run shipped, else the one necessary byte) is finite, the prefilter is not count-collapsed, and no VM hybrid with a \\G start family reads its prefilter-window ceiling: the gate's first landmark hit c becomes the scan start max(startpos, c - K), rounded up to a character start under a multibyte encoding; the forward scan's `handoff` prefilter row re-enters it",
       .u.use = { REQ_USE_HANDOFF } },
     /* [REQRUN-VM] THE HANDOFF ON THE VM ATTEMPT LOOP with no DFA scan: the
      * same behaviour (one site, one deny), its landmark the WHOLE run. Below
@@ -13039,7 +13107,7 @@ static mf_pres_proof req_pres_proof_quiet(Ctx *cx)
     pcrec_cand_trace_quiet++;
     cand_eval_base = cand_eval_depth;
 #endif
-    dfa_cand_scan(cx, CAND_SLOT_PRESENCE, &cs);
+    req_proving_scan(cx, &cs);
 #ifdef PCREC_CAND_TRACE
     cand_eval_base = base;
     pcrec_cand_trace_quiet--;
@@ -13225,10 +13293,9 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
         fprintf(stderr, "MFPICKSITE\twithheld-one-attempt\t%s\n", kind);
         goto out;
     }
-    if (adm == REQ_ADMIT_DOMINATED && pcrec_artifact_has_dfa_scan(cx)) {
-        CandSel ls = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
-                       .route = cand_route_of(cx) };
-        if (CAND_READ(CAND_SLOT_PRESENCE, CAND_SLOT_LOCATE, &ls, "req-whole")->u.locate.whole) {
+    if (adm == REQ_ADMIT_DOMINATED) {
+        CandScan own;
+        if (req_proving_scan(cx, &own) == CLP_SELF) {
             fprintf(stderr, "MFPICKSITE\twithheld-whole\t%s\n", kind);
             goto out;
         }
@@ -13236,7 +13303,7 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
     /* [MEMFN] R17-b' B3b the routed record of a pre-check the kit's P2
        drops (no site is defined, so the admission's links are the record),
        behind the SAME withholding as the picks (b3brev U6): where LOCATE's
-       `whole` or G2's one attempt decides, no span reached the kit, so no P2
+       CLP_SELF or G2's one attempt decides, no span reached the kit, so no P2
        record is written for it */
     if (!site && adm == REQ_ADMIT_DOMINATED) {
         mf_class *dc = pcrec_arena_alloc(&cx->arena, sizeof *dc);
@@ -13245,7 +13312,7 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
     }
     {
         CandScan cs;
-        dfa_cand_scan(cx, CAND_SLOT_PRESENCE, &cs);
+        req_proving_scan(cx, &cs);
         mf_pres_proof proof = req_pres_proof_of(&cs);
         /* the pre-check pcrec declines (G1): described by the one
            constructor, never defined */
@@ -13253,14 +13320,16 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
         const ReqSet *set = pcrec_fact_req_set_stated(cx);
         int nm = 0;
         for (int b = 0; b < 256; b++) nm += (set->bits[b >> 3] >> (b & 7)) & 1;
-        /* the K admission's start set, where NEXT prices it */
+        /* the K admission's start set, where NEXT prices it (a body without
+           a NEXT, the character walk, prices none) */
         UnanchStart us;
         CandSel ns = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                        .route = CAND_ROUTE_DFA };
         bool priced = false;
         uint8_t disp[32], *dp = NULL;
         if (site->handoff == MF_H_ASSIGN && cand_route_of(cx) == CAND_ROUTE_DFA &&
-            pcrec_artifact_has_dfa_scan(cx) && cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
+            pcrec_artifact_has_dfa_scan(cx) && cand_body_next(cx) &&
+            cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
             unanch_start(cx, &us);
             if (!us.empty) {
                 ns.d = &cx->job->dfa;
@@ -14279,6 +14348,20 @@ static void cand_path_finish(Ctx *cx, CandPath *p, CandRoute rt, unsigned hand,
         if ((int)rt == reloc) { p->needs |= r->needs[rt].mach; return; }
     }
     cand_path_follow(cx, p, r, rt);
+}
+
+/* Does the caller-facing body's front take the scan's first position from
+ * FIRST: is FIRST among the entry slots its LOCATE row runs (`needs.front`)? */
+static bool cand_front_first(Ctx *cx)
+{
+    return (cand_locate_of(cx)->needs[cand_locate_route(cx)].front & CN(CAND_SLOT_FIRST)) != 0;
+}
+
+/* Does the body's walk ask NEXT how its loop finds the next candidate: is
+ * NEXT among its LOCATE row's own cells? */
+static bool cand_body_next(Ctx *cx)
+{
+    return (cand_locate_of(cx)->needs[cand_locate_route(cx)].cells & CN(CAND_SLOT_NEXT)) != 0;
 }
 
 /* Computes the selected path of this compile (§2.7), from three roots: the
@@ -16600,7 +16683,7 @@ static void emit_cover(Ctx *cx, const char *fn, PcrecEntry ent)
                        "finished by a row that is not `report`/`nomatch`");
     if (req_admit_emits(req_admit(cx)))
         pcrec_ctx_fail(cx, 0, "internal error: a whole-window pre-check was admitted "
-                       "ahead of the cover walk, which answers presence itself");
+                       "ahead of the cover walk, whose row asks for none");
     const char *stem = dfa_fragf(cx, "%s_cover", fn);
     mf_site *s = pcrec_cover_site(cx, cv, stem, NULL, &h, &u);
     uint32_t handle = pcrec_memfn_define(cx, DELEG_COVER, s, &h, c);
@@ -16771,25 +16854,50 @@ static void isl_views(StrBuf *c, const IslTabs *t, const char *pos,
         t->eol, t->eol, ind);
 }
 
-/* The FORWARD walk of machine `d` (tables `t`) from `search_from`, seeded by
- * the character before it: `last` is the last accepting position, or
- * (size_t)-1. Declares `n`, `pos`, `last`, `l`, `cp`, `b`, `st`. */
-static void isl_forward(Ctx *cx, StrBuf *c, const IslTabs *t, const Dfa *d)
+/* [K245] THE STEP BACK'S FLOOR, the statement after a step back of one
+ * character (length `l`). The forward walk read its units FROM `search_from`;
+ * where the caller may point inside a character (`-fno-startpos-guard`), the
+ * character that holds `search_from` was no character to it, only stray bytes.
+ * Read back whole, that character would carry the reverse walk below
+ * `search_from` and show it a context the forward walk did not have, so it is
+ * read as the forward walk read it: one byte, no character. The seed of a
+ * forward walk that starts AHEAD of `search_from` (the hand-off, D232) reads
+ * back the same way. AT `search_from` the character before it is context to
+ * every walk and stays whole. Nothing is written under the other two guard
+ * settings, whose `search_from` is always a character start. */
+static const char *isl_back_floor(Ctx *cx)
+{
+    if (!pcrec_opt_has(cx->opt, PCREC_NO_STARTPOS_GUARD)) return "";
+    return "if (pos > search_from && l > pos - search_from) l = 0;";
+}
+
+/* The FORWARD walk of machine `d` (tables `t`) from `from`, seeded by the
+ * character before it: `last` is the last accepting position, or (size_t)-1.
+ * `from` is `search_from` or the pre-check's hand-off, a position ahead of it
+ * and never on a continuation byte (`emit_req_handoff_rest`'s round-up). Such
+ * a position begins a unit of the walk from `search_from` whatever the text
+ * holds: that walk takes continuation bytes only behind their lead byte or
+ * one at a time. So the walk from `from` reads the same units, and its seed is
+ * the one thing it must read as that walk did: `isl_back_floor`. Declares `n`,
+ * `pos`, `last`, `l`, `cp`, `b`, `st`. */
+static void isl_forward(Ctx *cx, StrBuf *c, const IslTabs *t, const Dfa *d,
+                        const char *from)
 {
     const char *p = cx->opt->prefix, *a = isl_atom(cx, t, d);
+    const char *floor = strcmp(from, "search_from") ? isl_back_floor(cx) : "";
     pcrec_sb_printf(c,
         "    const size_t n = subject_length;\n"
-        "    size_t pos = search_from, last = (size_t)-1, l;\n"
+        "    size_t pos = %s, last = (size_t)-1, l;\n"
         "    unsigned cp = 0;\n"
         "    unsigned char b;\n"
         "    int st = %d;\n"
         "    if (pos > 0) {\n"
         "        b = subject[pos - 1];\n"
         "        if (b < 0x80u) st = %s[%s[b]];\n"
-        "        else { l = %s_decode_back(subject, pos, &cp); st = %s[%s]; }\n"
+        "        else { l = %s_decode_back(subject, pos, &cp); %s%sst = %s[%s]; }\n"
         "    }\n"
         "    while (st >= 0) {\n",
-        d->s0, t->seed, t->cls, p, t->seedi, a);
+        from, d->s0, t->seed, t->cls, p, floor, *floor ? " " : "", t->seedi, a);
     isl_views(c, t, "pos", "        ");
     pcrec_sb_printf(c,
         "        if (pos >= n) { if (%s[v]) last = pos; break; }\n"
@@ -16840,19 +16948,19 @@ static void isl_helpers(Ctx *cx, StrBuf *c, const char *fn)
     pcrec_tbl_emit(cx, c);
 }
 
-/* [K245] THE REVERSE WALK'S FLOOR, a line after its step back of one character
- * (length `l`). The forward walk read its units FROM `search_from`; where the
- * caller may point inside a character (`-fno-startpos-guard`), the character
- * that holds `search_from` was no character to it, only stray bytes. Read back
- * whole, that character would carry the walk below `search_from` and show it a
- * context the forward walk did not have, so it is read as the forward walk
- * read it: one byte, no character. AT `search_from` the character before it is
- * context to both walks and stays whole. Nothing is written under the other
- * two guard settings, whose `search_from` is always a character start. */
-static const char *isl_back_floor(Ctx *cx)
+/* [K249] THE PRE-CHECK OF A BODY WHOSE SCAN IT DOES NOT MOVE
+ * (`landmark-walk`), written at indent `ind` where the body wants it: a miss
+ * returns "no match". The front of such a body never asks FIRST, so no hit is
+ * handed over (`cand_front_first`), which is held here: the walk's relocate
+ * starts at its own `lmwalk_start`, and a position handed to it would be one
+ * the pre-check found from `search_from`. */
+static void emit_presence_only(Ctx *cx, StrBuf *c, const char *ind)
 {
-    if (!pcrec_opt_has(cx->opt, PCREC_NO_STARTPOS_GUARD)) return "";
-    return "        if (pos > search_from && l > pos - search_from) l = 0;\n";
+    const char *from = pcrec_emit_req_byte_check(cx, c, ind, "search_from", "subject",
+                                                 "subject_length");
+    if (req_use(cx) == REQ_USE_HANDOFF || strcmp(from, "search_from"))
+        pcrec_ctx_fail(cx, 0, "internal error: a pre-check hands its hit to a body "
+                       "that starts no scan from it");
 }
 
 static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
@@ -16863,18 +16971,23 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
     if (!f->island || !r->island)
         pcrec_ctx_fail(cx, 0, "internal error: the island walk was emitted on "
                        "a byte machine");
-    if (req_admit_emits(req_admit(cx)))
-        pcrec_ctx_fail(cx, 0, "internal error: a whole-window pre-check was admitted "
-                       "ahead of the island walk, which answers presence itself");
+    pcrec_emit_req_run_blocks(cx, c);
     PCREC_CAND_TRACE_REC("ROUTE", "dfa", "entry", "entry-gate");
     emit_search_head(cx, c, fn, ent);
     pcrec_emit_start_zero(cx, c, "    ", "search_from", "subject",
                           "subject_length", PCREC_START0_SEEK);
     pcrec_sb_puts(c, "    if (search_from > subject_length) return 0;\n");
+    /* the forward walk starts at the hand-off; nothing else reads it (the
+     * reverse pass keeps `search_from` as its lower bound, as the
+     * composite's does) */
+    const char *from = pcrec_emit_req_byte_check(cx, c, "    ", "search_from",
+                                                 "subject", "subject_length");
+    if (req_use(cx) == REQ_USE_HANDOFF)
+        req_handoff_assert_body(cx, f, CRA_REVERSE);
     IslTabs tf, tr;
     isl_search_tables(cx, fn, &tf, &tr);
-    isl_forward(cx, c, &tf, f);
-    const char *ra = isl_atom(cx, &tr, r);
+    isl_forward(cx, c, &tf, f, from);
+    const char *ra = isl_atom(cx, &tr, r), *floor = isl_back_floor(cx);
     pcrec_sb_puts(c, "    if (last == (size_t)-1) return 0;\n");
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c, "    /* REVERSE: from the end back to the smallest accepting position,\n"
@@ -16904,7 +17017,7 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
         "            continue;\n"
         "        }\n"
         "        l = %s_decode_back(subject, pos, &cp);\n"
-        "%s"
+        "%s%s%s"
         "        {\n"
         "            unsigned a = %s;\n"
         "            if (%s[v * %d + a]) start = pos;\n"
@@ -16915,7 +17028,7 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
         "    }\n"
         "    if (start == (size_t)-1) return 0;\n",
         tr.aend, tr.cls, tr.accn, r->ncls, tr.nxt, r->ncls, p,
-        isl_back_floor(cx), ra, tr.acci,
+        *floor ? "        " : "", floor, *floor ? "\n" : "", ra, tr.acci,
         r->nchr, tr.tgt, r->nchr);
     emit_search_success(cx, c, "start", "last", "    ");
     pcrec_sb_puts(c, "}\n");
@@ -16934,7 +17047,7 @@ static void emit_island_retry(Ctx *cx, StrBuf *c)
         "                          size_t search_from, ptrdiff_t (*capture_spans)[2])\n"
         "{\n", p);
     isl_tables(cx, dfa_fragf(cx, "%s__retry", p), "n", &cx->job->nedfa, &t);
-    isl_forward(cx, c, &t, &cx->job->nedfa);
+    isl_forward(cx, c, &t, &cx->job->nedfa, "search_from");
     pcrec_sb_puts(c, "    if (last == (size_t)-1) return -1;\n");
     pcrec_emit_dfa_success(cx, c, &(PcrecSuccess){
         .spans = "capture_spans", .guard = PCREC_SUCC_GUARD_FILL,
@@ -16985,10 +17098,10 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     rus.formw = formw;
     dfa_form_derive(cx, &job->rdfa, &rus, &dfa_dir_reverse, &rev);
     /* The walk's front where its body is the entry: PRESENCE, which its own
-     * `whole` dominates, so no pre-check is emitted ahead of it (X7). */
+     * row declines (CLP_SELF), so none is emitted ahead of it (X7). */
     if (entry && req_admit_emits(req_admit(cx)))
         pcrec_ctx_fail(cx, 0, "internal error: a whole-window pre-check was admitted "
-                       "ahead of the rev-end walk, which answers presence itself");
+                       "ahead of the rev-end walk, whose row asks for none");
 
     if (relocate) fwd.repr->emit_token(c, &fwd);
     rev.repr->emit_token(c, &rev);
@@ -17097,6 +17210,32 @@ static PcrecFind lm_find_of(Ctx *cx, const PcrecLmwalk *lw, uint8_t v[256])
                         .kind = MF_SK_DFA_SCAN };
 }
 
+/* The one byte every match of the walk's search is found by, which its LMHIT
+ * site looks for from `search_from` on every call; -1 where the landmark is a
+ * set of several. */
+static int lmwalk_proves(Ctx *cx)
+{
+    return cand_proven_byte(pcrec_lmwalk(cx)->set);
+}
+
+/* Cuts the necessary set `set` to what a landmark walk's pre-check may test,
+ * single bytes the walk does not look for itself; false, and `set` as it was,
+ * on every other body. A byte costs one `memchr` pass whatever the text holds.
+ * The run's search costs up to 40 instructions a byte where its scan byte is
+ * dense (`[a-z]+@xyz` on `@` and `z` repeated), more than the walk it stands
+ * ahead of, so no trigger in the walk could bound it. A set that holds only
+ * the landmark's byte is left whole: the walk's search proves it
+ * (`dominated`). */
+static bool req_walk_set(Ctx *cx, ReqSet *set)
+{
+    if (!pcrec_artifact_has_dfa_scan(cx) || cand_locate_of(cx)->u.locate.proves != lmwalk_proves)
+        return false;
+    int l = lmwalk_proves(cx), others = 0;
+    for (int b = 0; b < 256; b++) others += b != l && (set->bits[b >> 3] >> (b & 7) & 1);
+    if (l >= 0 && others) set->bits[l >> 3] &= (uint8_t)~(1u << (l & 7));
+    return true;
+}
+
 /* [LANDWALK] THE LANDMARK WALK, the LOCATE row `landmark-walk`'s body on
  * CAND_ROUTE_DFA (docs/dev/lanes/p1dsg3_report.md rev 2 §Mechanism, rev 3
  * SOUND-2). Per hit j of L, ascending (LMHIT, every occurrence): ML walked
@@ -17112,12 +17251,28 @@ static PcrecFind lm_find_of(Ctx *cx, const PcrecLmwalk *lw, uint8_t v[256])
  * from it, every one of them matching iff s* does. Linear: the walks back
  * stop at the previous hit (P consumes no byte of L), a verify re-reads at
  * most the next walk's span, and the guard hands the rest to one forward
- * pass. */
+ * pass.
+ * THE PRE-CHECK, where one is admitted, is a `memchr` for one needed byte from
+ * `search_from`, asked at one of two places, once a call:
+ *  - ahead of a landmark's search, when the landmarks that failed cost more
+ *    than a 32nd of the text in walked bytes. A walked byte costs 4
+ *    instructions and up, a `memchr` byte about a tenth of one, so the test
+ *    costs at most what the walk has cost by then, whatever the text.
+ *    The count is of a failed verify, or of the walk back where that finds no
+ *    start; a walk back that is followed by a verify is not counted, and all
+ *    of them together read a byte once.
+ *  - ahead of the reach guard's forward scan, unless the count has asked: the
+ *    answer would be the same. The scan reads the rest of the text or up to a
+ *    match's end, and the needed byte lies before that end; where the scan is
+ *    itself a `memchr` that meets nothing, the test doubles the call's cost
+ *    (`e[a-z]*@[a-z@]*;` on `e@e@` followed by a long text without `e`). At
+ *    most one more pass a call. */
 static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
 {
     Job *job = cx->job;
     StrBuf *c = &job->csb;
     const PcrecLmwalk *lw = pcrec_lmwalk(cx);
+    bool precheck = req_admit_emits(req_admit(cx));
     UnanchStart us, lus, aus;
     DfaForm fwd, rev, ml, av;
     uint8_t v[256];
@@ -17135,9 +17290,6 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
     if (cand_finish_ask(cx, CAND_HAND_NOMATCH)->u.finish.act != CAND_FIN_NOMATCH)
         pcrec_ctx_fail(cx, 0, "internal error: the landmark walk's NOMATCH is "
                        "finished by a row that is not `nomatch`");
-    if (req_admit_emits(req_admit(cx)))
-        pcrec_ctx_fail(cx, 0, "internal error: a whole-window pre-check was admitted "
-                       "ahead of the landmark walk, which answers presence itself");
 
     unanch_start(cx, &us);
     /* the relocate's composite, with ITS RECOVER row (`cand_recover_asker`) */
@@ -17172,6 +17324,7 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
     struct MemfnFind hit = find_define(c, &fd);
     PCREC_CAND_TRACE_REC("ROUTE", "dfa", "entry", "entry-gate");
 
+    if (precheck) pcrec_emit_req_run_blocks(cx, c);
     emit_search_head(cx, c, fn, ent);
     pcrec_emit_start_zero(cx, c, "    ", "search_from", "subject",
                           "subject_length", PCREC_START0_SEEK);
@@ -17197,8 +17350,22 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_cmt_close(c);
     pcrec_sb_puts(c, "    size_t landmark_position = search_from;\n"
                "    size_t lmwalk_reach = search_from;\n"
-               "    size_t lmwalk_start;\n"
-               "    for (;;) {\n");
+               "    size_t lmwalk_start;\n");
+    if (precheck) {
+        pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+        pcrec_sb_puts(c, "    // the bytes read for landmarks that gave no match, and how many\n"
+                   "    // pay for one search for a byte every match needs\n");
+        pcrec_sb_cmt_close(c);
+        pcrec_sb_puts(c, "    size_t lmwalk_read = 0;\n"
+                   "    size_t lmwalk_pays = (subject_length - search_from) / 32;\n");
+    }
+    pcrec_sb_puts(c, "    for (;;) {\n");
+    if (precheck) {
+        pcrec_sb_puts(c, "        if (lmwalk_read > lmwalk_pays) {\n"
+                   "            lmwalk_pays = (size_t)-1;   // once a call\n");
+        emit_presence_only(cx, c, "            ");
+        pcrec_sb_puts(c, "        }\n");
+    }
     find_use(c, "        ", &fd, &hit);
     pcrec_sb_puts(c, "        {\n"
                "            size_t match_end_position = landmark_position + 1;\n"
@@ -17206,15 +17373,23 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
                "            size_t rewind_position = match_end_position;\n");
     emit_reverse_block(c, &ml, dfa_dir_landmark.c.name,
                        "{ landmark_position++; continue; }", NULL);
-    pcrec_sb_puts(c, "            if (match_start_position == (size_t)-1) { landmark_position++; continue; }\n"
+    pcrec_sb_printf(c, "            if (match_start_position == (size_t)-1) { %slandmark_position++; continue; }\n"
                "            lmwalk_start = match_start_position;\n"
-               "        }\n");
+               "        }\n",
+               precheck ? "lmwalk_read += match_end_position - rewind_position; " : "");
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c, "        // the last verify read past this landmark: no match starts\n"
                "        // below the walk's start, so one forward scan from there\n");
     pcrec_sb_cmt_close(c);
-    pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) break;\n"
-               "        {\n"
+    if (precheck) {
+        pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) {\n"
+                   "            if (lmwalk_pays != (size_t)-1) {\n");
+        emit_presence_only(cx, c, "                ");
+        pcrec_sb_puts(c, "            }\n            break;\n        }\n");
+    } else {
+        pcrec_sb_puts(c, "        if (landmark_position < lmwalk_reach) break;\n");
+    }
+    pcrec_sb_puts(c, "        {\n"
                "            size_t scan_position = lmwalk_start;\n"
                "            size_t last_accept_position = (size_t)-1;\n"
                "            do {\n");
@@ -17222,7 +17397,9 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_puts(c, "            } while (0);\n"
                "            if (last_accept_position != (size_t)-1) {\n");
     emit_search_success(cx, c, "lmwalk_start", "last_accept_position", "                ");
-    pcrec_sb_puts(c, "            }\n"
+    pcrec_sb_puts(c, "            }\n");
+    if (precheck) pcrec_sb_puts(c, "            lmwalk_read += scan_position - lmwalk_start;\n");
+    pcrec_sb_puts(c,
                "            lmwalk_reach = scan_position;\n"
                "        }\n"
                "        landmark_position++;\n"

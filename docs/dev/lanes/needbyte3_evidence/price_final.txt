@@ -1,0 +1,158 @@
+== now over main   (reads: {'emitted': 101, 'untestable': 2})
+prose/1024       n=103 min  1.00 med  1.03 max  1.10 >1.1:  0 >1.5:  0  byte a+?c 3350->3677
+none/1024        n=103 min  1.00 med  1.02 max  1.04 >1.1:  0 >1.5:  0  utf8 [a-z]+@(?=x\n)x$ 240->250
+one/1024         n=103 min  1.00 med  1.04 max  1.06 >1.1:  0 >1.5:  0  byte \b[a-z]+@x\b 379->400
+one-mid/1024     n=103 min  1.00 med  1.03 max  1.06 >1.1:  0 >1.5:  0  utf8 \B[a-z]+@x 569->603
+two/1024         n=103 min  1.00 med  1.04 max  1.06 >1.1:  0 >1.5:  0  byte (?<=q)@(?:a|b)*z 435->462
+two-near/1024    n=103 min  0.04 med  1.05 max  1.07 >1.1:  0 >1.5:  0  byte (?<=q)@(?:a|b)*z 403->430
+many/1024        n=103 min  1.00 med  1.06 max  1.17 >1.1: 18 >1.5:  0  byte [a-z]+@(?:[a-z]+@)*[a-z]+! 1092->1276
+one-run/1024     n=103 min  0.97 med  1.04 max  1.12 >1.1:  2 >1.5:  0  byte \B[a-z]+@x 13251->14799
+lm-need/1024     n=103 min  1.00 med  1.04 max  1.07 >1.1:  0 >1.5:  0  utf8 [a-z]+@(?=x\n)x$ 298->320
+two-need/1024    n=103 min  0.97 med  1.05 max  1.12 >1.1:  2 >1.5:  0  utf8 \B[a-z]+@x 13265->14851
+absent/1024      n=103 min  0.03 med  0.04 max  1.10 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 36442->40059
+absent-run/1024  n=103 min  0.02 med  0.02 max  1.16 >1.1:  4 >1.5:  0  byte [a-z]+@(?=x\n)x$ 68732->80022
+ahead/1024       n=103 min  0.04 med  1.06 max  1.16 >1.1: 33 >1.5:  0  byte (?<=x)q[^;]*; 12839->14926
+end/1024         n=103 min  0.03 med  1.05 max  1.17 >1.1: 33 >1.5:  0  byte (?<=x)q[^;]*; 31811->37090
+end-prose/1024   n=103 min  1.00 med  1.06 max  1.19 >1.1: 23 >1.5:  0  utf8 \b[a-z]+@x\b 1429->1707
+dense/1024       n= 98 min  1.00 med  1.05 max  1.09 >1.1:  0 >1.5:  0  utf8 \b[a-z]+@x\b 55327->60480
+words/1024       n= 98 min  1.00 med  1.04 max  1.07 >1.1:  0 >1.5:  0  byte \b[a-z]+@x\b 9286->9945
+sparse/1024      n= 98 min  1.00 med  1.03 max  1.05 >1.1:  0 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef 1553->1636
+match-end/1024   n= 98 min  1.00 med  1.07 max  1.18 >1.1: 24 >1.5:  0  byte \B[a-z]+@x 1770->2092
+prose/16384      n=103 min  1.00 med  1.01 max  1.09 >1.1:  0 >1.5:  0  byte a(?:b|c)*d 36654->39776
+none/16384       n=103 min  1.00 med  1.00 max  1.02 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 153671->156821
+one/16384        n=103 min  1.00 med  1.01 max  1.02 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 153712->156860
+one-mid/16384    n=103 min  1.00 med  1.01 max  1.02 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 155901->159385
+two/16384        n=103 min  1.00 med  1.01 max  1.02 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 154602->157876
+two-near/16384   n=103 min  0.01 med  1.01 max  1.02 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 153767->156922
+many/16384       n=103 min  1.00 med  1.06 max  1.09 >1.1:  0 >1.5:  0  byte (?<=x)q[^;]*; 9421->10246
+one-run/16384    n=103 min  0.97 med  1.01 max  1.12 >1.1:  2 >1.5:  0  byte \B[a-z]+@x 206701->231289
+lm-need/16384    n=103 min  1.00 med  1.01 max  1.01 >1.1:  0 >1.5:  0  utf8 [a-z]+@(?=x\n)x$ 1733->1755
+two-need/16384   n=103 min  0.97 med  1.01 max  1.12 >1.1:  2 >1.5:  0  utf8 \B[a-z]+@x 206712->231338
+absent/16384     n=103 min  0.01 med  0.04 max  1.10 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 581722->639099
+absent-run/16384 n=103 min  0.02 med  0.02 max  1.16 >1.1:  4 >1.5:  0  byte [a-z]+@(?=x\n)x$ 1098472->1278722
+ahead/16384      n=103 min  0.03 med  1.06 max  1.16 >1.1: 33 >1.5:  0  byte (?<=x)q[^;]*; 203450->236257
+end/16384        n=103 min  0.01 med  1.05 max  1.16 >1.1: 33 >1.5:  0  byte (?<=x)q[^;]*; 508271->591786
+end-prose/16384  n=103 min  1.00 med  1.06 max  1.12 >1.1:  2 >1.5:  0  utf8 [a-z]+@...x 23116->25869
+dense/16384      n= 98 min  1.00 med  1.05 max  1.09 >1.1:  0 >1.5:  0  utf8 \b[a-z]+@x\b 884990->966943
+words/16384      n= 98 min  1.00 med  1.04 max  1.07 >1.1:  0 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 158684->169826
+sparse/16384     n= 98 min  1.00 med  1.03 max  1.05 >1.1:  0 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 12655->13342
+match-end/16384  n= 98 min  1.00 med  1.06 max  1.12 >1.1:  2 >1.5:  0  utf8 [a-z]+@...x 23342->26115
+prose/65536      n=103 min  1.00 med  1.01 max  1.08 >1.1:  0 >1.5:  0  byte a(?:b|c)*d 152745->165019
+none/65536       n=103 min  1.00 med  1.00 max  1.02 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 612462->624705
+one/65536        n=103 min  1.00 med  1.00 max  1.02 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 612503->624744
+one-mid/65536    n=103 min  1.00 med  1.00 max  1.02 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 606527->617944
+two/65536        n=103 min  1.00 med  1.00 max  1.02 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 608328->619981
+two-near/65536   n=103 min  0.98 med  1.00 max  1.02 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 612558->624806
+many/65536       n=103 min  1.00 med  1.06 max  1.09 >1.1:  0 >1.5:  0  byte (?<=x)q[^;]*; 37332->40617
+one-run/65536    n=103 min  0.97 med  1.00 max  1.12 >1.1:  2 >1.5:  0  byte \B[a-z]+@x 825722->924037
+lm-need/65536    n=103 min  1.00 med  1.00 max  1.00 >1.1:  0 >1.5:  0  utf8 [a-z]+@(?=x\n)x$ 6353->6375
+two-need/65536   n=103 min  0.97 med  1.00 max  1.12 >1.1:  2 >1.5:  0  utf8 \B[a-z]+@x 825702->924056
+absent/65536     n=103 min  0.01 med  0.04 max  1.10 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 2326618->2556027
+absent-run/65536 n=103 min  0.02 med  0.02 max  1.16 >1.1:  4 >1.5:  0  byte [a-z]+@(?=x\n)x$ 4393518->5114438
+ahead/65536      n=103 min  0.03 med  1.06 max  1.16 >1.1: 33 >1.5:  0  byte (?<=x)q[^;]*; 813375->944483
+end/65536        n=103 min  0.01 med  1.05 max  1.16 >1.1: 33 >1.5:  0  byte (?<=x)q[^;]*; 2032883->2366766
+end-prose/65536  n=103 min  1.00 med  1.06 max  1.12 >1.1:  2 >1.5:  0  utf8 [a-z]+@...x 93579->104449
+dense/65536      n= 98 min  1.00 med  1.05 max  1.09 >1.1:  0 >1.5:  0  byte \b[a-z]+@x\b 3539913->3867627
+words/65536      n= 98 min  1.00 med  1.04 max  1.07 >1.1:  0 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 634644->679208
+sparse/65536     n= 98 min  1.00 med  1.03 max  1.05 >1.1:  0 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 50459->53203
+match-end/65536  n= 98 min  1.00 med  1.06 max  1.12 >1.1:  2 >1.5:  0  utf8 [a-z]+@...x 93852->104737
+prose/16         n=103 min  0.80 med  1.04 max  1.24 >1.1:  3 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 180->224
+none/16          n=103 min  0.80 med  1.04 max  1.09 >1.1:  0 >1.5:  0  utf8 [a-z]+@(?=x\n)x$ 110->120
+one/16           n=103 min  1.00 med  1.06 max  1.24 >1.1:  8 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 180->224
+one-mid/16       n=103 min  1.00 med  1.06 max  1.24 >1.1:  7 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 180->224
+two/16           n=103 min  0.47 med  0.78 max  1.20 >1.1:  7 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 249->300
+two-near/16      n=103 min  0.50 med  0.78 max  1.20 >1.1:  3 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 249->300
+many/16          n=103 min  1.00 med  1.06 max  1.24 >1.1:  8 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 180->224
+one-run/16       n=103 min  1.00 med  1.06 max  1.25 >1.1: 39 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 191->239
+lm-need/16       n=103 min  1.00 med  1.24 max  1.31 >1.1: 75 >1.5:  0  utf8 [a-z]+@(?=x\n)x$ 168->220
+two-need/16      n=103 min  0.66 med  1.10 max  1.23 >1.1: 52 >1.5:  0  byte (?<=x)q[^;]*; 253->310
+absent/16        n=103 min  0.19 med  0.32 max  1.14 >1.1:  1 >1.5:  0  byte [0-9]*aa[bc] 658->747
+absent-run/16    n=103 min  0.17 med  0.18 max  1.17 >1.1:  4 >1.5:  0  byte [a-z]+@(?=x\n)x$ 1196->1398
+ahead/16         n=103 min  0.47 med  1.11 max  1.21 >1.1: 55 >1.5:  0  byte (?<=x)q[^;]*; 315->382
+end/16           n=103 min  0.23 med  1.08 max  1.19 >1.1: 37 >1.5:  0  byte (?<=x)q[^;]*; 563->670
+end-prose/16     n=103 min  1.00 med  1.21 max  1.25 >1.1: 75 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 191->239
+dense/16         n= 98 min  1.00 med  1.06 max  1.13 >1.1:  9 >1.5:  0  utf8 \b(?:\w+&~(?:if|else|while))\b 691->784
+words/16         n= 98 min  1.00 med  1.05 max  1.16 >1.1:  9 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 303->352
+sparse/16        n= 98 min  0.80 med  1.04 max  1.06 >1.1:  0 >1.5:  0  utf8 \w+@a{1,3}[^a] 111->118
+match-end/16     n= 98 min  1.00 med  1.13 max  1.24 >1.1: 72 >1.5:  0  byte (?<=q)@(?:a|b)*z 346->429
+prose/32         n=103 min  0.55 med  1.04 max  1.24 >1.1:  4 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 180->224
+none/32          n=103 min  0.55 med  1.04 max  1.09 >1.1:  0 >1.5:  0  utf8 [a-z]+@(?=x\n)x$ 110->120
+one/32           n=103 min  1.00 med  1.06 max  1.24 >1.1: 10 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 180->224
+one-mid/32       n=103 min  1.00 med  1.06 max  1.24 >1.1:  9 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 180->224
+two/32           n=103 min  0.38 med  0.78 max  1.20 >1.1:  8 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 249->300
+two-near/32      n=103 min  0.35 med  0.78 max  1.20 >1.1:  5 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 249->300
+many/32          n=103 min  1.00 med  1.06 max  1.24 >1.1: 10 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 180->224
+one-run/32       n=103 min  1.00 med  1.06 max  1.25 >1.1: 38 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 191->239
+lm-need/32       n=103 min  1.00 med  1.07 max  1.13 >1.1:  2 >1.5:  0  utf8 [a-z]+@(?=x\n)x$ 168->190
+two-need/32      n=103 min  0.65 med  1.08 max  1.23 >1.1: 41 >1.5:  0  byte (?<=x)q[^;]*; 253->310
+absent/32        n=103 min  0.10 med  0.17 max  1.12 >1.1:  1 >1.5:  0  byte [0-9]*aa[bc] 1226->1371
+absent-run/32    n=103 min  0.08 med  0.09 max  1.17 >1.1:  4 >1.5:  0  byte [a-z]+@(?=x\n)x$ 2268->2646
+ahead/32         n=103 min  0.23 med  1.09 max  1.20 >1.1: 37 >1.5:  0  byte (?<=x)q[^;]*; 538->645
+end/32           n=103 min  0.11 med  1.06 max  1.18 >1.1: 37 >1.5:  0  byte (?<=x)q[^;]*; 1059->1246
+end-prose/32     n=103 min  1.00 med  1.21 max  1.25 >1.1: 74 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 191->239
+dense/32         n= 98 min  1.00 med  1.05 max  1.13 >1.1:  7 >1.5:  0  utf8 [A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2 1259->1421
+words/32         n= 98 min  1.00 med  1.04 max  1.18 >1.1:  9 >1.5:  0  byte a+?c 479->567
+sparse/32        n= 98 min  0.55 med  1.04 max  1.06 >1.1:  0 >1.5:  0  utf8 \w+@a{1,3}[^a] 111->118
+match-end/32     n= 98 min  1.00 med  1.14 max  1.24 >1.1: 83 >1.5:  0  byte (?<=q)@(?:a|b)*z 346->429
+prose/64         n=103 min  1.00 med  1.04 max  1.20 >1.1:  6 >1.5:  0  byte ab*c 340->408
+none/64          n=103 min  1.00 med  1.04 max  1.08 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 766->831
+one/64           n=103 min  1.00 med  1.06 max  1.24 >1.1:  7 >1.5:  0  utf8 [A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2 258->320
+one-mid/64       n=103 min  1.00 med  1.07 max  1.18 >1.1: 11 >1.5:  0  byte a+&aa 293->346
+two/64           n=103 min  0.28 med  1.09 max  1.26 >1.1: 11 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNO 262->329
+two-near/64      n=103 min  0.24 med  1.07 max  1.25 >1.1:  5 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef 267->334
+many/64          n=103 min  1.00 med  1.06 max  1.24 >1.1:  7 >1.5:  0  utf8 [A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2 258->320
+one-run/64       n=103 min  1.00 med  1.06 max  1.16 >1.1:  4 >1.5:  0  byte (?<=q)@(?:a|b)*z 579->670
+lm-need/64       n=103 min  1.00 med  1.07 max  1.12 >1.1:  2 >1.5:  0  utf8 [a-z]+@(?=x\n)x$ 186->208
+two-need/64      n=103 min  0.66 med  1.12 max  1.22 >1.1: 61 >1.5:  0  byte (?<=x)q[^;]*; 265->322
+absent/64        n=103 min  0.05 med  0.13 max  1.11 >1.1:  1 >1.5:  0  byte [0-9]*aa[bc] 2362->2619
+absent-run/64    n=103 min  0.06 med  0.07 max  1.17 >1.1:  4 >1.5:  0  byte [a-z]+@(?=x\n)x$ 4412->5142
+ahead/64         n=103 min  0.13 med  1.07 max  1.18 >1.1: 36 >1.5:  0  byte (?<=x)q[^;]*; 935->1102
+end/64           n=103 min  0.06 med  1.05 max  1.18 >1.1: 37 >1.5:  0  byte (?<=x)q[^;]*; 2051->2410
+end-prose/64     n=103 min  1.00 med  1.06 max  1.27 >1.1: 23 >1.5:  0  utf8 \b[a-z]+@x\b 253->321
+dense/64         n= 98 min  1.00 med  1.05 max  1.11 >1.1:  5 >1.5:  0  byte \d+&~7\d* 3167->3516
+words/64         n= 98 min  1.00 med  1.04 max  1.12 >1.1:  9 >1.5:  0  byte (?<=x)q[^;]*; 948->1065
+sparse/64        n= 98 min  1.00 med  1.04 max  1.08 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 766->831
+match-end/64     n= 98 min  1.00 med  1.07 max  1.20 >1.1: 43 >1.5:  0  byte \b[a-z]+@x\b 612->734
+rand             n=6180 min  0.03 med  1.04 max  1.23 >1.1:551 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMN 225->276
+guard-a/1024     n=103 min  0.03 med  1.05 max  1.07 >1.1:  0 >1.5:  0  byte a+&aa 623->667
+guard-e/1024     n=103 min  0.03 med  1.05 max  1.07 >1.1:  0 >1.5:  0  byte (?<=q)@(?:a|b)*z 380->406
+guard-z/1024     n= 98 min  0.03 med  1.05 max  1.09 >1.1:  0 >1.5:  0  byte (?<=q)@(?:a|b)*z 498->541
+paid-guard/1024  n=103 min  0.08 med  1.06 max  1.25 >1.1: 28 >1.5:  0  byte (?<=q)@(?:a|b)*z 931->1168
+one-match-front/1024 n= 98 min  1.00 med  1.03 max  1.05 >1.1:  0 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 490->516
+one-match-end/1024 n= 98 min  1.00 med  1.05 max  1.11 >1.1:  3 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 446->493
+guard-a/16384    n=103 min  0.01 med  1.01 max  1.02 >1.1:  0 >1.5:  0  byte a+&aa 2059->2103
+guard-e/16384    n=103 min  0.01 med  1.01 max  1.02 >1.1:  0 >1.5:  0  byte \b[a-z]+@x\b 1945->1978
+guard-z/16384    n= 98 min  0.01 med  1.01 max  1.02 >1.1:  0 >1.5:  0  byte (?<=q)@(?:a|b)*z 1939->1982
+paid-guard/16384 n=103 min  0.05 med  1.01 max  1.26 >1.1: 28 >1.5:  0  byte (?<=q)@(?:a|b)*z 8148->10301
+one-match-front/16384 n= 98 min  1.00 med  1.01 max  1.02 >1.1:  0 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef 2303->2348
+one-match-end/16384 n= 98 min  1.00 med  1.02 max  1.02 >1.1:  0 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 1895->1942
+guard-a/65536    n=103 min  0.01 med  1.00 max  1.02 >1.1:  0 >1.5:  0  utf8 [a-z]+@(?:[a-z]+@)*[a-z]+! 393596->399820
+guard-e/65536    n=103 min  0.01 med  1.00 max  1.02 >1.1:  0 >1.5:  0  utf8 [a-z]+@(?:[a-z]+@)*[a-z]+! 393596->399825
+guard-z/65536    n= 98 min  0.01 med  1.00 max  1.02 >1.1:  0 >1.5:  0  utf8 [a-z]+@...x 393649->399870
+paid-guard/65536 n=103 min  0.05 med  1.00 max  1.27 >1.1: 28 >1.5:  0  byte (?<=q)@(?:a|b)*z 31183->39480
+one-match-front/65536 n= 98 min  1.00 med  1.00 max  1.01 >1.1:  0 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef 6906->6951
+one-match-end/65536 n= 98 min  1.00 med  1.00 max  1.01 >1.1:  0 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef 6882->6932
+guard-a/16       n=103 min  0.49 med  1.09 max  1.23 >1.1: 51 >1.5:  0  byte (?<=x)q[^;]*; 253->310
+guard-e/16       n=103 min  0.49 med  1.18 max  1.24 >1.1: 70 >1.5:  0  byte (?<=q)@(?:a|b)*z 251->311
+guard-z/16       n= 98 min  0.49 med  1.18 max  1.23 >1.1: 67 >1.5:  0  byte (?<=x)q[^;]*; 253->310
+paid-guard/16    n=103 min  0.59 med  1.13 max  1.21 >1.1: 63 >1.5:  0  byte (?<=x)q[^;]*; 315->382
+one-match-front/16 n= 98 min  0.96 med  1.04 max  1.10 >1.1:  1 >1.5:  0  byte [0-9]+ABCDEFGHIJKLMNOP 567->624
+one-match-end/16 n= 98 min  1.00 med  1.07 max  1.16 >1.1: 28 >1.5:  0  byte \b[a-z]+@x\b 282->326
+guard-a/32       n=103 min  0.35 med  1.09 max  1.23 >1.1: 51 >1.5:  0  byte (?<=x)q[^;]*; 253->310
+guard-e/32       n=103 min  0.35 med  1.18 max  1.24 >1.1: 69 >1.5:  0  byte (?<=q)@(?:a|b)*z 251->311
+guard-z/32       n= 98 min  0.35 med  1.18 max  1.23 >1.1: 66 >1.5:  0  byte (?<=x)q[^;]*; 253->310
+paid-guard/32    n=103 min  0.46 med  1.13 max  1.21 >1.1: 60 >1.5:  0  byte (?<=x)q[^;]*; 315->382
+one-match-front/32 n= 98 min  0.76 med  1.04 max  1.07 >1.1:  0 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde 674->723
+one-match-end/32 n= 98 min  1.00 med  1.07 max  1.16 >1.1: 28 >1.5:  0  byte \b[a-z]+@x\b 282->326
+guard-a/64       n=103 min  0.23 med  1.07 max  1.27 >1.1: 50 >1.5:  0  byte (?<=x)q[^;]*; 271->344
+guard-e/64       n=103 min  0.23 med  1.21 max  1.28 >1.1: 69 >1.5:  0  byte (?<=q)@(?:a|b)*z 269->345
+guard-z/64       n= 98 min  0.23 med  1.21 max  1.27 >1.1: 66 >1.5:  0  byte (?<=x)q[^;]*; 271->344
+paid-guard/64    n=103 min  0.33 med  1.14 max  1.25 >1.1: 65 >1.5:  0  byte \b(?:\w+&~(?:if|else|while))\b 332->414
+one-match-front/64 n= 98 min  1.00 med  1.04 max  1.08 >1.1:  0 >1.5:  0  byte [0-9]*aa[bc] 956->1037
+one-match-end/64 n= 98 min  1.00 med  1.07 max  1.15 >1.1: 28 >1.5:  0  byte \b[a-z]+@x\b 298->342
+guard-a/262144   n=103 min  0.01 med  1.00 max  1.02 >1.1:  0 >1.5:  0  utf8 [a-z]+@...x 1573297->1597950
+guard-e/262144   n=103 min  0.01 med  1.00 max  1.02 >1.1:  0 >1.5:  0  utf8 [a-z]+@...x 1573297->1597950
+guard-z/262144   n= 98 min  0.01 med  1.00 max  1.02 >1.1:  0 >1.5:  0  utf8 [a-z]+@(?:[a-z]+@)*[a-z]+! 1573244->1597896
+paid-guard/262144 n=103 min  0.05 med  1.00 max  1.27 >1.1: 28 >1.5:  0  byte (?<=q)@(?:a|b)*z 123348->156222
+one-match-front/262144 n= 98 min  1.00 med  1.00 max  1.00 >1.1:  0 >1.5:  0  utf8 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef 25338->25383
+one-match-end/262144 n= 98 min  1.00 med  1.00 max  1.00 >1.1:  0 >1.5:  0  byte [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef 25695->25747

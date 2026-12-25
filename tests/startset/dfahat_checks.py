@@ -187,6 +187,9 @@ def classify(t1, t0, s1, s0):
         cls.append("G1:%s->%s" % (s0.get("REQ_WHY"), s1.get("REQ_WHY")))
     if s1.get("VM_RESEED") != s0.get("VM_RESEED"):
         cls.append("reseed-row:%s->%s" % (s0.get("VM_RESEED"), s1.get("VM_RESEED")))
+    # [LANDWALK] another search altogether: the deny arm's NEXT admits the walk.
+    if s1.get("DFA_SCAN") != s0.get("DFA_SCAN"):
+        cls.append("walk:%s->%s" % (s0.get("DFA_SCAN"), s1.get("DFA_SCAN")))
     # [SCANEDGE-SET] the stamp names the artifact's edge KIND, not which heads carry one, and
     # a set-shaped head the hat's re-seed refuses (scanedge.c precondition (8)) leaves the kind
     # unchanged while an edge table is gone; the tables themselves are counted too.

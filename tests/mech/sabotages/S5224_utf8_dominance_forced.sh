@@ -10,8 +10,9 @@ SAB_DESC='the pre-check'\''s `dominated` verdict is forced under utf8, which cha
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5224. First run: docs/dev/lanes/k50harvest_report.md.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
+# RE-AIMED 2026-12-24 (lane needbyte, K249): the LOCATE read moved into `req_proving_scan`. Intent unchanged.
 SAB_BEFORE='    CandScan cs;
-    /* [OPT-REVEND] L2 G1'\''s second dominator'
+    if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;'
 SAB_AFTER='    CandScan cs;
     if (pcrec_enc_by_id(s->cx->opt->encoding)->start_cls) return true;   /* SABOTAGE S5224 */
-    /* [OPT-REVEND] L2 G1'\''s second dominator'
+    if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;'

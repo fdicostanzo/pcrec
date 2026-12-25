@@ -1656,39 +1656,6 @@ tests/island/island.rxt:22		6361747c646f677c636f77
 tests/island/island.rxt:33		617c627c637c647c657c667c677c68
 tests/island/island.rxt:68		2861627c6162632964
 tests/island/island_caseless.rxt:15	-i	6361747c646f67
-tests/landwalk/landwalk.rxt:107	--features all	5b412d5a612d7a302d392e5f252b2d5d2b405b412d5a612d7a302d392e2d5d2b5c2e5b412d5a612d7a5d7b322c7d
-tests/landwalk/landwalk.rxt:134	--features all	283f3a61627c6364292b4078
-tests/landwalk/landwalk.rxt:145	--features all	5b612d7a5d2b2b4078
-tests/landwalk/landwalk.rxt:154	--features all	283f3e5b612d7a5d2b294078
-tests/landwalk/landwalk.rxt:163	--features all	283f69295b612d7a5d2b4058
-tests/landwalk/landwalk.rxt:172	--features all	5b5e40205d2b4078
-tests/landwalk/landwalk.rxt:182	--features all	5b612d7a5d2b40283f3a5b612d7a5d2b40292a5b612d7a5d2b20
-tests/landwalk/landwalk.rxt:19	--features all	5b612d7a5d2b4078
-tests/landwalk/landwalk.rxt:194	--features all	5b612d7a5d2b40283f3a5b612d7a5d2b40292a5b612d7a5d2b21
-tests/landwalk/landwalk.rxt:202	--features all	5b612d7a5d2b402e2e2e78
-tests/landwalk/landwalk.rxt:224	--features all	5c625b612d7a5d2b40785c62
-tests/landwalk/landwalk.rxt:246	--features all	5c425b612d7a5d2b4078
-tests/landwalk/landwalk.rxt:255	--features all	5b612d7a5d2b283f3c3d61294078
-tests/landwalk/landwalk.rxt:264	--features all --encoding=utf8	5b612d7ac3a95d2b4078
-tests/landwalk/landwalk.rxt:276	--features all --encoding=utf8	5b5e40205d2b4078
-tests/landwalk/landwalk.rxt:286	--features all --encoding=utf8	5b412d5a612d7a302d392e5f252b2d5d2b405b412d5a612d7a302d392e2d5d2b5c2e5b412d5a612d7a5d7b322c7d
-tests/landwalk/landwalk.rxt:296	--features all	5b5e405d2b4078
-tests/landwalk/landwalk.rxt:304	--features all	612e2a624063
-tests/landwalk/landwalk.rxt:312	--features all	782a4079
-tests/landwalk/landwalk.rxt:320	--features all	5b612d7a5d7b322c357d4078
-tests/landwalk/landwalk.rxt:328	--features all --encoding=utf8	612b62
-tests/landwalk/landwalk.rxt:337	--features all --encoding=utf8	282a55435029615c7362
-tests/landwalk/landwalk.rxt:355	--features all	612b5c4b62
-tests/landwalk/landwalk.rxt:363	--features all	5b612d7a5d2b4078283f3a5c47297b307d
-tests/landwalk/landwalk.rxt:373	--features all	283f3a5c47297b307d5b612d7a5d2b4078
-tests/landwalk/landwalk.rxt:383	--features all	5b612d7a5d2b4078283f28444546494e4529283f3c673e795c472929
-tests/landwalk/landwalk.rxt:392	--features all	5b612d7a5d2b4078283f3a28797c5c47292b297b307d
-tests/landwalk/landwalk.rxt:401	--features all	5b612d7a5d2b4078283f3a5b797a5d5c47297b307d
-tests/landwalk/landwalk.rxt:410	--features all	5b612d7a5d2b4078283f28444546494e4529283f3c6b3e5c4b2929
-tests/landwalk/landwalk.rxt:419	--features all	283f215b612d7a5d2a62295b612d7a5d2b4078
-tests/landwalk/landwalk.rxt:428	--features all	61627c6364
-tests/landwalk/landwalk.rxt:49	--features all	612b62
-tests/landwalk/landwalk.rxt:76	--features all	5b302d395d2a61615b62635d
 tests/litscan/handoff.rxt:1012	--features all --encoding=utf8	283f692973747261c39f65
 tests/litscan/handoff.rxt:1056	--features all --encoding=utf8 --engine=vm	283f692973747261c39f65
 tests/litscan/handoff.rxt:1101	--features all --encoding=utf8	283f69297374726128c39f6529
@@ -5710,3 +5677,44 @@ tests/atomic_groups/lazy_open_tail.rxt:68	--features atomic-groups	283f3e61297b3
 tests/atomic_groups/lazy_open_tail.rxt:79	--features atomic-groups	283f3e61297b382c33307d3f63
 tests/atomic_groups/lazy_open_tail.rxt:9	--features atomic-groups	283f3e61297b382c7d3f63
 tests/atomic_groups/lazy_open_tail.rxt:90	--features atomic-groups	283f3e283f3e61297b382c7d3f2963
+# pinregen needbyte5 (K249), main merged (2026-12-24): +40 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/landwalk/landwalk.rxt:108	--features all	5b412d5a612d7a302d392e5f252b2d5d2b405b412d5a612d7a302d392e2d5d2b5c2e5b412d5a612d7a5d7b322c7d
+tests/landwalk/landwalk.rxt:135	--features all	283f3a61627c6364292b4078
+tests/landwalk/landwalk.rxt:146	--features all	5b612d7a5d2b2b4078
+tests/landwalk/landwalk.rxt:155	--features all	283f3e5b612d7a5d2b294078
+tests/landwalk/landwalk.rxt:164	--features all	283f69295b612d7a5d2b4058
+tests/landwalk/landwalk.rxt:173	--features all	5b5e40205d2b4078
+tests/landwalk/landwalk.rxt:183	--features all	5b612d7a5d2b40283f3a5b612d7a5d2b40292a5b612d7a5d2b20
+tests/landwalk/landwalk.rxt:195	--features all	5b612d7a5d2b40283f3a5b612d7a5d2b40292a5b612d7a5d2b21
+tests/landwalk/landwalk.rxt:20	--features all	5b612d7a5d2b4078
+tests/landwalk/landwalk.rxt:203	--features all	5b612d7a5d2b402e2e2e78
+tests/landwalk/landwalk.rxt:225	--features all	5c625b612d7a5d2b40785c62
+tests/landwalk/landwalk.rxt:247	--features all	5c425b612d7a5d2b4078
+tests/landwalk/landwalk.rxt:256	--features all	5b612d7a5d2b283f3c3d61294078
+tests/landwalk/landwalk.rxt:265	--features all --encoding=utf8	5b612d7ac3a95d2b4078
+tests/landwalk/landwalk.rxt:277	--features all --encoding=utf8	5b5e40205d2b4078
+tests/landwalk/landwalk.rxt:287	--features all --encoding=utf8	5b412d5a612d7a302d392e5f252b2d5d2b405b412d5a612d7a302d392e2d5d2b5c2e5b412d5a612d7a5d7b322c7d
+tests/landwalk/landwalk.rxt:297	--features all	283f3c3d7829715b5e3b5d2a3b
+tests/landwalk/landwalk.rxt:321	--features all	283f3c3d712940283f3a617c62292a7a
+tests/landwalk/landwalk.rxt:354	--features all --encoding=utf8	5b612d7a5d2b4078
+tests/landwalk/landwalk.rxt:367	--features all	283f3e283f3c2161297a29
+tests/landwalk/landwalk.rxt:386	--features all	283f3a283f3c3d782961627c63622964
+tests/landwalk/landwalk.rxt:401	--features all	5c626162283f3a636162292a64
+tests/landwalk/landwalk.rxt:415	--features all	283f6d295e615b5e5c6e5d2a5c6e
+tests/landwalk/landwalk.rxt:478	--features all	5b5e405d2b4078
+tests/landwalk/landwalk.rxt:486	--features all	612e2a624063
+tests/landwalk/landwalk.rxt:494	--features all	782a4079
+tests/landwalk/landwalk.rxt:50	--features all	612b62
+tests/landwalk/landwalk.rxt:502	--features all	5b612d7a5d7b322c357d4078
+tests/landwalk/landwalk.rxt:510	--features all --encoding=utf8	612b62
+tests/landwalk/landwalk.rxt:519	--features all --encoding=utf8	282a55435029615c7362
+tests/landwalk/landwalk.rxt:537	--features all	612b5c4b62
+tests/landwalk/landwalk.rxt:545	--features all	5b612d7a5d2b4078283f3a5c47297b307d
+tests/landwalk/landwalk.rxt:555	--features all	283f3a5c47297b307d5b612d7a5d2b4078
+tests/landwalk/landwalk.rxt:565	--features all	5b612d7a5d2b4078283f28444546494e4529283f3c673e795c472929
+tests/landwalk/landwalk.rxt:574	--features all	5b612d7a5d2b4078283f3a28797c5c47292b297b307d
+tests/landwalk/landwalk.rxt:583	--features all	5b612d7a5d2b4078283f3a5b797a5d5c47297b307d
+tests/landwalk/landwalk.rxt:592	--features all	5b612d7a5d2b4078283f28444546494e4529283f3c6b3e5c4b2929
+tests/landwalk/landwalk.rxt:601	--features all	283f215b612d7a5d2a62295b612d7a5d2b4078
+tests/landwalk/landwalk.rxt:610	--features all	61627c6364
+tests/landwalk/landwalk.rxt:77	--features all	5b302d395d2a61615b62635d

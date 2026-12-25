@@ -1072,7 +1072,9 @@ then calls the prefilter (`emit_vm.c:13146`, `:13165`, `:13396`), and the pre-ch
 would eat the walk's win (X7's finding). Revision 1 added a row `locate-decides`.
 G9: that IS the existing `dominated` (G1) — "the scan already tests it" — with a
 new dominator. So `req_dominated_applies` gains one disjunct: the body's LOCATE row
-declares it answers presence itself (`u.locate.whole`, true on `rev-end`), read
+declares it answers presence itself (`u.locate.whole`, true on `rev-end`; built
+as `u.locate.presence` and `.proves`: the row says whether the pre-check is wanted
+and which byte its own search proves, `req_proving_scan` in src/gen/emit_dfa.c), read
 through `cand_read` on a new selection-DAG edge PRESENCE → LOCATE, **gated on
 `pcrec_artifact_has_dfa_scan`** (`[r2 C11]`): with no body there is no locator to
 defer to, and `cand_route_of` would otherwise default to DFA on the 275 end-pinned

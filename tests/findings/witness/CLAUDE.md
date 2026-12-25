@@ -14,8 +14,8 @@ default. `C6` is B4's.
   second. Run by `../gen_adversarial.py witness` (`run_findings_tests.sh` §8).
 - `w-c1.rxt` … `w-c4.rxt` — the witness bundles: every byte 1000 and ONE byte
   1, hand-constructed, each file's header naming the byte and the reader.
-  (`w-c3`'s flip is G1's IDENTITY conjunct — the rate moves the scan byte
-  onto the necessary byte — because the DENSITY conjunct alone fires only on
+  (`w-c3`'s flip is G1's IDENTITY conjunct — the rate moves the necessary
+  byte off the scan byte — because the DENSITY conjunct alone fires only on
   a tie or a scanned byte outside the necessary set, a population this
   design names and `run_prechecks.sh` covers.)
 

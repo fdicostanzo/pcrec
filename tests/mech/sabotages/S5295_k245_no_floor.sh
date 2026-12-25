@@ -13,6 +13,6 @@ SAB_REACH_EXPECT="REACH-STEP"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    if (!pcrec_opt_has(cx->opt, PCREC_NO_STARTPOS_GUARD)) return "";
-    return "        if (pos'
+    return "if (pos'
 SAB_AFTER='    return "";   /* SABOTAGE S5295 */
-    return "        if (pos'
+    return "if (pos'

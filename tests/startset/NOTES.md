@@ -22,3 +22,10 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
 - `dfahat_paths.rxt` — hand-written, python-verified: the SET form's
   clamp-path witness `\B(?<!a)[de]` on "xd" (S483) and S488's nullable-S
   seeded skip `\b\B|\b(?:ab|cd)`.
+
+## [dfa-deny]'s class `walk` (K249, 2026-12-24)
+
+Denying the start set changes the filter the landmark walk's margin is priced against, so the deny arm can
+admit the walk where the default does not (`RX_DFA_SCAN` differs): another search altogether, not the hat. Until
+K249 the check saw those movers through `REQ_WHY` (the walk read `dominated`); now both arms read `emitted`, so
+`classify` in `dfahat_checks.py` names the class by the scan itself, and re-compares with the walk denied on both arms.

@@ -1,0 +1,9 @@
+# not built: the handoff into the attempt loop, over main 422da8aa9
+enc	pattern	scan	needed_byte	dense	words	mixed	sparse	far	absent
+byte	"(?m)^(?>a+)$"	attempt	97	0.84	1.00	1.00	0.98	0.12	1.00
+byte	"(?m)^a"	attempt	97	0.79	1.02	0.96	0.35	0.12	1.00
+byte	"(?m)^a$"	attempt	97	0.78	1.00	1.00	0.98	0.12	1.00
+byte	"(?m)^a(?-m)"	attempt	97	0.79	1.00	1.00	0.98	0.12	1.00
+byte	"(?m)^a+$"	attempt	97	0.78	1.00	1.00	0.98	0.12	1.00
+byte	"(?m:^a)"	attempt	97	0.79	1.00	0.99	0.98	0.12	1.00
+byte	"(?m:^a)$"	attempt	97	1.00	1.00	1.02	1.00	1.01	1.00

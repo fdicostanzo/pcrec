@@ -1382,6 +1382,7 @@ a(?=[a-z]{2}z)bcy
 aab(?<=bb)
 ab(?<=xb)
 ab(?<=xb)c
+(*UCP)x\b\w+@
 abc(?<=x..)
 abc(?<=x[^z]c)
 abc(?<=x[a-y]c)
