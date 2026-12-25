@@ -4895,3 +4895,4 @@ never edited afterwards.
 - `capu4c_report.md` — [ENG-TDFA] U4c: a full DFA artifact reports groups at fixed places (2026-12-25, lane capu4c).
 - `capu4c2_report.md` — U4c, the r364 fixes F1-F7: D27 cases regenerated, NULL asks, two witnesses, S5446 (2026-12-25, lane capu4c2, sonnet).
 - `capdesign5_report.md`, `capdesign5_evidence/` — fixcap_design.md repaired for U4d after review r365 (2026-12-25, lane capdesign5, sonnet): two more split conditions, a long-line floor as its own unit, U4d as four units, the flag `-fno-vm-free-search`, the owner's page with the wider loss count.
+- `stalewit2_report.md` — S4949 and S4950 re-witnessed; all 82 `boolops` sabotage rows detected (2026-12-25, lane stalewit2, sonnet).
