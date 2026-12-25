@@ -71,3 +71,6 @@ D208	Addendum 4 (2026-12-12, owner `tag-loss-bar`).	D208	-	-	-	-	inside its own 
 D208	Addendum 5 (2026-12-12, owner `tag-cap-dial`, and an observation).	D208	-	-	-	-	inside its own entry D208, after addendum 4
 D208	Addendum 6 (2026-12-12, owner DIRECTION after the tdfaeval evaluation).	D208	-	-	-	-	inside its own entry D208, after addendum 5
 D208	Addendum 7 (2026-12-24, owner BUILD GO, `captures-build-go`).	D208	-	-	-	-	inside its own entry D208, after addendum 6
+D208	Addendum 8 (2026-12-25, owner RULING, `tag-edges-next`): MEASURE FIRST.	D208	-	-	-	-	inside its own entry D208, after addendum 7
+D208	Addendum 9 (2026-12-25, owner RULING, `class-loss-wider`): BUILD STEP 4 SWITCHED OFF, AND FIND WHY THE SLOWER LOOP IS PICKED.	D208	-	-	-	-	inside its own entry D208, after addendum 8
+D208	Addendum 10 (2026-12-25, owner BUILD GO, `late-match-floor`): THE BACKWARD PASS STOPS WHERE THE FORWARD SEARCH JUMPED TO.	D208	-	-	-	-	inside its own entry D208, after addendum 9

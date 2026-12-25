@@ -68,6 +68,10 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-21): batch B1 complete: kit_notes + literal_scan moved too (8688d7872, decisions census --check in test-doc-lint); code-dir map code_map_2026-12-11.md
   next: batches B2-B4 per the map; a code-tree mode for scripts/design_move (design round first) before any code move (the kit's memfn/ moves wait on it); predicates/ is the pred session's (M-15)
   refs: docs/dev/design_dirs/; [pred-in] M-15
+- [CHOICE-TIES] STATE:started — which choices of a search depend on another choice, and which of those ties are needed
+  filed: 2026-12-25 main (session 164)
+  status (2026-12-25): the list is DONE (88 ties: 47 needed, 9 with a speed reason, 32 with none found); the owner wants an ARCHITECTURAL fix (D234 addendum 1): an architecture note next, no build go
+  refs: docs/dev/lanes/choiceties_owner.md, choiceties_report.md, choiceties_evidence/ties.tsv; decisions D234, D233, D208 addenda 9 and 10; [ROWCONJ]; [START-TABLE]; docs/dev/guide/architecture.md part 3 rows 1, 2 and 30
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-14): U3 step 4 (lookaround default flip) LANDED at merge 0ee804f35 (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
@@ -828,6 +832,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: selected by measurement when an [OPTLOOP] cycle opens (D119/D137); no row-specific trigger recorded
   refs: docs/dev/optloop/cycle2_close.md; docs/dev/plan.md
   RE-RENDER `cycle1_caps_view.md`'s CAPS table under the bench's frozen I-99/I-100 classification, at the CURRENT pin. `[OPTLOOP.2.analysis]`'s own text has carried this as OWED since 2026-09-23 ("re-rendered by cycle 2's re-rank at the batch-2 pin, both views under the frozen table") and it was never done — `nocapsview` rendered the NOCAPS half only; `capsview`'s CAPS half still scores `rust` as a caps competitor, which I-100 ruling 2 overturned (`rust` is a NOCAPS config by its own declared per-call `captures_at` cost). A rendering task over data `build_nocaps_view.py`'s sibling script already has the shape for (`capsview_data.json`'s own reproduction pieces), not a measurement. `grep -n "capsview\|CAPSVIEW" docs/dev/plan.md` finds no other row.
+- [HOT-REGISTERS] STATE:not-started — study how emitted C spends registers: inner-loop values first
+  filed: 2026-12-25 main (session 164), the owner's idea
+  status (2026-12-25): FILED, not started; no study or build go
+  trigger: the owner's word, or the next loss traced to a reload or spill inside an inner loop
+  refs: decisions D233, D208 addendum 10; docs/design/caret_scan_design.md (lane/caretdesign2, unit U-F); [CHOICE-TIES]
+  THE OWNER'S WORDS (2026-12-25): "can we study our register strategy. I understand register spill. But looking at register lifetime, if we prioritize inner look registers over outer loop, or less frequently accessed, we might mitigate. Can be filed as item"
+  WITNESS: `frank|fred` with the backward-search floor costs 16% more instructions on its worst text: gcc 15 gives the floor a register and reloads one table address at every step of the inner loop (review r368 part A, A3). Three spellings (floor set after the scan; before it; held in memory) had worst cases 1.16, 1.16, 1.20, on DIFFERENT patterns: moving one value to memory by hand is not a cure by itself.
+  EVIDENCE (lane backfloor, 2026-12-25, from the assembly): 33 of the 166 byte artifacts and 5 of the 224 utf8 ones that move with the floor reload a table address in the inner loop TODAY (35 and 10 with it). The owner's idea holds on the losers: the floor kept in memory over the loop brings 14 of 15 losing rows to 1.000; the 15th is 1.000 with `-fno-pie` (the address then needs no register). Against r368, where the same move put a loss on other patterns: so per loop, not as a blanket rule.
+  WHAT WE CONTROL (main's reading, to be tested): gcc allocates and ignores the `register` keyword when optimizing, so the levers are the values LIVE ACROSS the inner loop: scope and lifetime of outer values, cold paths moved out of line, tables sharing one base address, branch-weight hints.
+  STUDY SHAPE: census first: over corpus and bench patterns, the inner loops whose machine code loads from the stack or reloads an address each step, with gcc and clang; then one lever at a time on the worst, in instructions and cycles. Stop if few patterns have such a loop.
 - [CAPTURES-DFA-MB] STATE:not-started — finish the M-B match-regime measurement of VM capture share at larger subjects
   filed: 2026-09-28 lane admin88
   status (2026-09-28): not started; FILED 2026-09-28, admin88, on `[OPTLOOP.2.analysis]`'s own residual #5, `docs/dev/optloop/cycle2_close.md` §2 item 5 — proposed, not ruled

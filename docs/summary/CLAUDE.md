@@ -12,4 +12,5 @@ needed (owner 2026-12-15). Summary to source is n:m. Lint: `scripts/summary_lint
 - `checkers_lookaround.md` — checkers, the lookaround default flip, [FLIP-LOSSES].
 - `captures_tdfa.md` — [ENG-TDFA], DFA captures, units U1-U5.
 - `search_kit.md` — search sites, the memfn kit, D146/D147/D210, walk vs V1.
+- `testing.md` — which tests run in the cloud, which on the box, how long, whose yes.
 - `NOTES.md` — the format, references, budgets, drift and the maintenance rules.
