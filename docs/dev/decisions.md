@@ -10636,6 +10636,14 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Not proposed as work:** letting the first search resume after a false hit (it would cure the Turkish phrase). An idea for [ANCHOR-FIND-SPEED]'s follow-ups.
 - **Evidence.** docs/dev/lanes/pairwhy_report.md on lane/pairfix (72f0b8601).
 
+### D221 addendum 4 — `common-letter-losses`: PAIR may land with two more named patterns above the bar (Frank, 2026-12-24, session 164)
+
+- **The question he answered.** May the two-byte search land with two more patterns over the x1.65 limit, whose new search letter is rare in the built-in table and common in those texts?
+- **His words.** > common letter losses: yes
+- **RULING.** Yes. Accepted as shown to him: `(?:x(?<=ax)|y)cd` on a log (x6.4), key-value lines (x3.7), C source (x2.7) and JSON (x1.9); `(?:(?<=xw)a|(?<=yw)b)cd` on key-value lines with the backtracking engine (x3.3). A new named cell above the bar still goes to him.
+- **Checked by a run, before he was asked:** naming an analysis of the text (`pcrec-analyze --scan freq`, `--analysis`) gives x0.85 to x1.02 on all seven cells, answers equal. This is the third loss of the kind he leans to accept (addendum 2); still a lean, not a rule.
+- **Not answered here:** `text-first`, the test order; the landing waits for it.
+
 ## D222 — `intersection-go`: build `A & B` and `A & ~B` (Frank, 2026-12-22, session 163)
 
 - **His words.** > intersection-go: go
