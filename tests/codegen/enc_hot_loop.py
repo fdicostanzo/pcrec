@@ -41,7 +41,7 @@ is a rule here, never a list of patterns:
    above 0x7F, so the utf8 machine is another automaton. Its text is NOT
    compared, and the PASS line says how many; its answers are §8.5's. One
    selection is held: utf8 may drop the pre-check (`dominated`) where byte
-   keeps it only if its scan is another one, which answers presence itself.
+   keeps it only if its scan is another one, which asks for no pre-check.
 
 A REMOVED REGION IS BOUNDED BY WHAT IT MAY CONTAIN, never by where it ends: a
 guard is exactly the boundary test, a round-up follows the move it rounds, a

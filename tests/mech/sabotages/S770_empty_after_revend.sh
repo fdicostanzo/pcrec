@@ -11,6 +11,7 @@ SAB_REACH_EXPECT='REACH-EMPTY-PIN'
 # RE-AIMED 2026-10-29 (lane p1build, [LANDWALK], review r7 FIX-7): `u.locate.gives` replaced the `fin` bits on the four LOCATE rows; the plant still moves empty after rev-end. Intent unchanged.
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
+# RE-AIMED 2026-12-24 (lane needbyte, K249): the row says CLP_SELF where it said `whole`. Intent unchanged.
 SAB_BEFORE='    { .c = { "empty", 0, locate_empty_applies }, .slot = CAND_SLOT_LOCATE,
       .routes = CR_DFA | CR_ATTEMPT, .tok = "empty", .map = CM_NONE, .hands = CT_VERDICT,
       .needs = { [CAND_ROUTE_DFA]     = { .front = CN(CAND_SLOT_PRESENCE) },
@@ -18,7 +19,7 @@ SAB_BEFORE='    { .c = { "empty", 0, locate_empty_applies }, .slot = CAND_SLOT_L
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_empty_unanchored,
                               [CAND_ROUTE_ATTEMPT] = emit_empty_attempt },
                     .scan = { [CAND_ROUTE_DFA] = "empty", [CAND_ROUTE_ATTEMPT] = "empty" },
-                    .nomatch = true, .whole = true,
+                    .nomatch = true, .presence = CLP_SELF,
                     .gives = { { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
 '
 SAB_AFTER='    /* SABOTAGE S770: empty moved after rev-end */
@@ -35,6 +36,6 @@ SAB_AFTER2='                               { CAND_HAND_ENDSET, CAND_ASK_BODY } }
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_empty_unanchored,
                               [CAND_ROUTE_ATTEMPT] = emit_empty_attempt },
                     .scan = { [CAND_ROUTE_DFA] = "empty", [CAND_ROUTE_ATTEMPT] = "empty" },
-                    .nomatch = true, .whole = true,
+                    .nomatch = true, .presence = CLP_SELF,
                     .gives = { { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
 '

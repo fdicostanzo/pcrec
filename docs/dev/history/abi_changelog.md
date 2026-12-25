@@ -23,7 +23,19 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `119` on every artifact today (K248, lane bugset3 2026-12-24; 118 -> 119;
+- **`rx_info.abi` is `120` on every artifact today (K249, lanes needbyte and needbyte2 2026-12-24; 119 -> 120,
+  provisional until the landing assigns it; `match_api.md` §6.3.7¶7-¶8 and ¶11, `tuning.md` §2.29¶5, §2.41¶4,
+  §2.54¶1 and ¶4).** THE PRE-CHECK STAYS WHERE THE SEARCH LOOKS FOR ANOTHER BYTE. `<PREFIX>_REQ_WHY` reads
+  `"emitted"` where it read `"dominated"`, and the pre-check is written, on two scans. (1) `"landmark-walk"`, where
+  a byte other than the landmark is necessary: one `memchr` for that byte, never the run's search, inside the
+  walk's loop, behind two new locals: `lmwalk_read` (the bytes the failed landmarks cost) and `lmwalk_pays` (a 32nd
+  of the text); or, where that has not asked, ahead of the forward scan the walk continues as. Where a run and no single byte is
+  necessary the stamp reads `"untestable"`, was `"dominated"`, and no other byte moves. (2) `"char-step"`, where the
+  walk's start set does not prove the pick: the ordinary pre-check, ahead of the walk; where the landmark's distance
+  from a match's start is finite the walk starts at its hit, and `<PREFIX>_REQ_HANDOFF` reads that distance where it
+  read `"none"` (D232, lane needbyte4). No entry, member, stamp name
+  or value set changed. Every other artifact moves in the `abi` digits only.
+- **`rx_info.abi` was `119` (K248, lane bugset3 2026-12-24; 118 -> 119;
   `match_api.md` §11.9¶4, ¶4a, ¶4b).** A CODE BLOCK'S `#line` AND PADDING. Where a line of the closure is spelled in
   256 bytes or more, the `#line` of its code block names the file by the real path of its directory. Code past column
   1,000 of the pattern is not padded to that column; the segment's comment still gives it. Only code-bearing

@@ -14,5 +14,5 @@ SAB_REACH='"$PCREC" --features all -p rx --engine=vm -o "$REACH_TMP/o.c" --patte
 SAB_REACH_EXPECT='REACH-WL1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        p[i].omin = run->whole_len >= 2 && i == np - 1 ? (int32_t)pcrec_run_omin(run) : 0;'
+SAB_BEFORE='        p[i].omin = stated_run && i == np - 1 ? (int32_t)pcrec_run_omin(run) : 0;'
 SAB_AFTER='        p[i].omin = 0;   /* SABOTAGE S3412: the run'\''s omin stays 0 */'

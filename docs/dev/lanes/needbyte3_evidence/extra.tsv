@@ -1,0 +1,5 @@
+# patterns review r348 found above 1.5 or near it, none in the corpus (price2.py's MOVERS form)
+byte	"e[a-z]*@[a-z@]*;"	landmark-walk	dominated	emitted
+byte	"x*e+-[ab]{2,}hello"	landmark-walk	dominated	emitted
+byte	"a[;z]\\w{2,}[^;]{1,3}xyz"	landmark-walk	dominated	emitted
+byte	"(?<!a)[ts]{2,}ze?%"	landmark-walk	dominated	emitted

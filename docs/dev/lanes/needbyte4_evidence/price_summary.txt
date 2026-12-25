@@ -1,0 +1,98 @@
+all                         6432 cells: gain 4586, within 1%  327, lose 1519; best 0.001 median 0.14 worst 3.72; above 2.3: 344 (before this change 487)
+  K finite                  5769 cells: gain 4169, within 1%  268, lose 1332; best 0.001 median 0.14 worst 2.93; above 2.3: 296 (before this change 439)
+  K not finite               663 cells: gain  417, within 1%   59, lose  187; best 0.001 median 0.22 worst 3.72; above 2.3: 48 (before this change 48)
+  64 bytes                  2144 cells: gain 1552, within 1%   47, lose  545; best 0.004 median 0.21 worst 3.58; above 2.3: 75 (before this change 137)
+  1024 bytes                2144 cells: gain 1545, within 1%  125, lose  474; best 0.002 median 0.10 worst 3.65; above 2.3: 125 (before this change 169)
+  65536 bytes               2144 cells: gain 1489, within 1%  155, lose  500; best 0.001 median 0.12 worst 3.72; above 2.3: 144 (before this change 181)
+one letter repeated         1422 cells: gain  562, within 1%   90, lose  770; best 0.001 median 1.07 worst 3.72; above 2.3: 344 (before this change 487)
+prose, word absent           501 cells: gain  501, within 1%    0, lose    0; best 0.005 median 0.02 worst 0.82; above 2.3: 0 (before this change 0)
+prose, word late            1002 cells: gain  953, within 1%   21, lose   28; best 0.005 median 0.11 worst 1.20; above 2.3: 0 (before this change 0)
+prose, word every 500        501 cells: gain  454, within 1%    8, lose   39; best 0.005 median 0.16 worst 1.20; above 2.3: 0 (before this change 0)
+prose as it is               501 cells: gain  486, within 1%   10, lose    5; best 0.005 median 0.11 worst 1.07; above 2.3: 0 (before this change 0)
+matches back to back         501 cells: gain  250, within 1%   19, lose  232; best 0.005 median 0.99 worst 1.59; above 2.3: 0 (before this change 0)
+word inside words           1002 cells: gain  541, within 1%  128, lose  333; best 0.005 median 0.95 worst 1.57; above 2.3: 0 (before this change 0)
+short words around it        501 cells: gain  386, within 1%   23, lose   92; best 0.005 median 0.61 worst 1.25; above 2.3: 0 (before this change 0)
+accented text, word late     501 cells: gain  453, within 1%   28, lose   20; best 0.001 median 0.01 worst 1.15; above 2.3: 0 (before this change 0)
+worst, one letter repeated: 3.72 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" scan-byte-late 65536 {'main': 917824, 'before': 3410655, 'after': 3410657}
+worst, one letter repeated: 3.65 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" scan-byte-late 1024 {'main': 14656, 'before': 53551, 'after': 53551}
+worst, one letter repeated: 3.63 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" scan-byte-500 65536 {'main': 957760, 'before': 3474627, 'after': 3474627}
+worst, repeated words: 1.59 "(*UCP)(?i)\\b\\w?foo(?:\u00c3\u00a9|x)?\\b" dense 65536 {'main': 3948627, 'before': 6242367, 'after': 6291516}
+worst, repeated words: 1.58 "(*UCP)(?i)\\b\\w?foo(?:\u00c3\u00a9|x)?\\b" dense 1024 {'main': 61779, 'before': 97085, 'after': 97852}
+worst, repeated words: 1.57 "(*UCP)(?i)\\b\\w?foo(?:\u00c3\u00a9|x)?\\b" inside 65536 {'main': 3353138, 'before': 5243148, 'after': 5275915}
+worst, NOT one letter or word repeated: 1.20 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" prose-late 64 {'main': 1216, 'before': 1464, 'after': 1464}
+worst, NOT one letter or word repeated: 1.20 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" every500 65536 {'main': 951262, 'before': 1143421, 'after': 1143421}
+worst, NOT one letter or word repeated: 1.20 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" prose-late 65536 {'main': 917824, 'before': 1099028, 'after': 1099028}
+worst, the same, 1 KiB and up: 1.20 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" every500 65536 {'main': 951262, 'before': 1143421, 'after': 1143421}
+worst, the same, 1 KiB and up: 1.20 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" prose-late 65536 {'main': 917824, 'before': 1099028, 'after': 1099028}
+worst, the same, 1 KiB and up: 1.18 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" every500 1024 {'main': 15199, 'before': 17927, 'after': 17927}
+
+text n | before/main median worst | after/main best median worst | after/before worst
+prose              64 | 0.12 0.47 | 0.09 0.12 0.47 | 1.041
+absent             64 | 0.12 0.47 | 0.10 0.12 0.47 | 1.048
+late               64 | 0.35 1.30 | 0.09 0.23 1.11 | 1.008
+prose-late         64 | 0.35 1.36 | 0.09 0.24 1.20 | 1.008
+every500           64 | 0.35 1.38 | 0.09 0.26 1.18 | 1.008
+dense              64 | 1.02 1.51 | 0.10 0.99 1.51 | 1.081
+inside             64 | 0.99 1.46 | 0.10 0.96 1.47 | 1.099
+inside-late        64 | 0.94 1.48 | 0.10 0.94 1.49 | 1.089
+words              64 | 0.69 1.37 | 0.11 0.63 1.21 | 1.008
+accented           64 | 0.99 1.08 | 0.03 0.06 1.08 | 1.018
+prose            1024 | 0.09 1.02 | 0.01 0.09 0.94 | 1.022
+absent           1024 | 0.02 0.31 | 0.01 0.02 0.31 | 1.017
+late             1024 | 0.31 1.25 | 0.01 0.03 1.08 | 1.009
+prose-late       1024 | 0.31 1.25 | 0.01 0.10 1.17 | 1.022
+every500         1024 | 0.31 1.26 | 0.01 0.14 1.18 | 1.021
+dense            1024 | 1.01 1.57 | 0.01 0.99 1.58 | 1.105
+inside           1024 | 0.95 1.56 | 0.01 0.95 1.57 | 1.131
+inside-late      1024 | 0.95 1.56 | 0.01 0.95 1.57 | 1.130
+words            1024 | 0.63 1.44 | 0.01 0.61 1.25 | 1.005
+accented         1024 | 0.99 1.14 | 0.00 0.01 1.14 | 1.019
+prose           65536 | 0.12 1.09 | 0.01 0.11 1.07 | 1.053
+absent          65536 | 0.01 0.99 | 0.01 0.01 0.82 | 1.013
+late            65536 | 0.94 1.25 | 0.01 0.01 1.08 | 1.013
+prose-late      65536 | 1.00 1.27 | 0.01 0.12 1.20 | 1.053
+every500        65536 | 1.00 1.25 | 0.01 0.16 1.20 | 1.054
+dense           65536 | 1.00 1.58 | 0.01 0.99 1.59 | 1.112
+inside          65536 | 0.94 1.56 | 0.01 0.94 1.57 | 1.133
+inside-late     65536 | 0.94 1.56 | 0.01 0.94 1.57 | 1.133
+words           65536 | 0.63 1.45 | 0.01 0.61 1.25 | 1.001
+accented        65536 | 0.99 1.15 | 0.00 0.00 1.15 | 1.019
+scan-byte          64 | 1.03 2.68 | 0.02 1.04 2.68 | 1.070
+scan-byte-late     64 | 1.88 3.13 | 0.02 1.45 2.99 | 1.069
+scan-byte-500      64 | 2.01 3.74 | 0.00 1.60 3.58 | 1.070
+scan-byte        1024 | 1.00 2.99 | 0.00 1.00 2.99 | 1.070
+scan-byte-late   1024 | 2.03 3.75 | 0.00 1.59 3.65 | 1.070
+scan-byte-500    1024 | 1.62 3.70 | 0.00 1.30 3.61 | 1.215
+scan-byte       65536 | 1.00 3.00 | 0.00 1.00 3.00 | 1.070
+scan-byte-late  65536 | 2.06 3.81 | 0.00 1.61 3.72 | 1.070
+scan-byte-500   65536 | 1.07 3.71 | 0.00 1.06 3.63 | 2.015
+worst ma
+  3.716 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" K none scan-byte-late 65536 {'main': 917824, 'before': 3410655, 'after': 3410657} 1
+  3.654 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" K none scan-byte-late 1024 {'main': 14656, 'before': 53551, 'after': 53551} 1
+  3.628 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" K none scan-byte-500 65536 {'main': 957760, 'before': 3474627, 'after': 3474627} 132
+  3.610 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" K none scan-byte-500 1024 {'main': 21863, 'before': 78931, 'after': 78931} 3
+  3.580 "(*UCP)(?m)\\bx*fo{2,3}(?:\u00c3\u00a9|x)?\\b" K none scan-byte-500 64 {'main': 7353, 'before': 26323, 'after': 26323} 1
+  3.402 "(*UCP)\\bx*ab\\b" K none scan-byte-late 65536 {'main': 983328, 'before': 3345090, 'after': 3345090} 1
+  3.355 "(*UCP)\\bx*ab\\b" K none scan-byte-late 1024 {'main': 15648, 'before': 52498, 'after': 52498} 1
+  3.337 "(*UCP)\\bx*ab\\b" K none scan-byte-500 65536 {'main': 1019929, 'before': 3403751, 'after': 3403751} 132
+  3.322 "(*UCP)\\bx*ab\\b" K none scan-byte-500 1024 {'main': 23275, 'before': 77328, 'after': 77328} 3
+  3.297 "(*UCP)\\bx*ab\\b" K none scan-byte-500 64 {'main': 7823, 'before': 25794, 'after': 25794} 1
+  3.178 "(*UCP)(?m)\\bx*foo\\b." K none scan-byte-late 65536 {'main': 1114582, 'before': 3541841, 'after': 3541842} 1
+  3.116 "(*UCP)(?m)\\bx*foo\\b." K none scan-byte-late 1024 {'main': 17878, 'before': 55713, 'after': 55713} 1
+  3.092 "(*UCP)(?m)\\bx*foo\\b." K none scan-byte-500 65536 {'main': 1173577, 'before': 3628727, 'after': 3628727} 132
+  3.078 "(*UCP)(?m)\\bx*foo\\b." K none scan-byte-500 1024 {'main': 26767, 'before': 82391, 'after': 82391} 3
+worst ba
+  2.015 "(*UCP)(?<=x)foo\\b\\z" K 0 scan-byte-500 65536 {'main': 1133342, 'before': 1218508, 'after': 2455079} 0
+  1.215 "(*UCP)(?<=x)foo\\b\\z" K 0 scan-byte-500 1024 {'main': 25874, 'before': 45898, 'after': 55778} 0
+  1.133 "(*UCP)(?i)\\b(?:foo|foobar)(?:\u00c3\u00a9|x)?\\b" K 0 inside 65536 {'main': 983078, 'before': 983221, 'after': 1114278} 0
+  1.133 "(*UCP)(?i)\\b(?:foo|foobar)(?:\u00c3\u00a9|x)?\\b" K 0 inside-late 65536 {'main': 983308, 'before': 983421, 'after': 1114484} 1
+  1.131 "(*UCP)(?i)\\b(?:foo|foobar)(?:\u00c3\u00a9|x)?\\b" K 0 inside 1024 {'main': 15398, 'before': 15541, 'after': 17573} 0
+  1.130 "(*UCP)(?i)\\b(?:foo|foobar)(?:\u00c3\u00a9|x)?\\b" K 0 inside-late 1024 {'main': 15628, 'before': 15741, 'after': 17780} 1
+  1.112 "(*UCP)(?<=x)foo\\b\\z" K 0 dense 65536 {'main': 1114233, 'before': 1179813, 'after': 1312218} 0
+  1.105 "(*UCP)(?<=x)foo\\b\\z" K 0 dense 1024 {'main': 17527, 'before': 18597, 'after': 20553} 0
+  1.099 "(*UCP)(?i)\\b(?:foo|foobar)(?:\u00c3\u00a9|x)?\\b" K 0 inside 64 {'main': 998, 'before': 1126, 'after': 1238} 0
+  1.089 "(*UCP)(?i)\\b(?:foo|foobar)(?:\u00c3\u00a9|x)?\\b" K 0 inside-late 64 {'main': 1228, 'before': 1331, 'after': 1450} 1
+  1.081 "(*UCP)(?<=x)x\\b" K 0 dense 64 {'main': 4151, 'before': 4743, 'after': 5126} 21
+  1.077 "(*UCP)(?i)\\b(?:foo|foobar)\\w*\\b" K 0 inside 65536 {'main': 917601, 'before': 852209, 'after': 917743} 0
+  1.077 "(*UCP)(?i)\\b(?:foo|foobar)\\w*\\b" K 0 inside-late 65536 {'main': 917896, 'before': 852470, 'after': 918011} 1
+  1.077 "(*UCP)(?<=x)x\\b" K 0 dense 1024 {'main': 65911, 'before': 75783, 'after': 81606} 341

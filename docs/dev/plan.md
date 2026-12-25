@@ -3135,6 +3135,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-24): not started; lane needbyte4 counts what it would gain, no build
   next: from needbyte4's numbers: `\b` beside a known word character read as `(?<!\w)` or `(?!\w)` at the kit's found window, with an edge of 1 to 4 bytes; an architecture question first (does `cover` take a character edge?)
   refs: D232, D172, [LOOK-LOCATE], K249; src/gen/emit_dfa.c `locate_cover_applies`
+  From review r357 F5 (2026-12-24): the hand-off moves the character walk once, so one false hit (`seafood` for `\bfoo\b`) gives the rest of the text to the walk; the general form re-enters the pre-check as NEXT's `handoff` row does. TRIGGER: a bench cell of `(*UCP)\bword\b` whose word also occurs inside other words; compare with this row first
 - [LAZY-TAIL-TRIM] STATE:not-started — a lazy repeat that ends an atomic group is cut to its minimum count
   filed: 2026-12-22 owner, unscheduled: "Atomic lazy: yes but add as unscheduled item and do an investigation then on all potential applicable patterns"
   status (2026-12-22): not started. `(?>a*?)b` gets the VM and a pre-scan today, `b` a plain DFA. RUN on libpcre2, all texts of a, b, c up to 8 bytes (19,681 questions each, 0 differ): `(?>a*?)b` = `b`; `(?>a+?)b` = `ab`; `(?>a{2,5}?)b` = `aab`; `(?>(?:ab|a)*?)b` = `b`

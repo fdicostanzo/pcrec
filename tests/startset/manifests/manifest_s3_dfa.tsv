@@ -45,8 +45,6 @@ tests/assertions/d27/composition.rxt:45	--features assertions	5c62283f3a6361747c
 tests/assertions/d27/word_boundary.rxt:51	--features assertions	5c62286361747c646f67295c62
 tests/assertions/wordb_vm.rxt:414	--features assertions	285c622978
 tests/base/clspack_atoms.rxt:53	--features assertions	285c625b6165696f755d5b62636466675d2b295b686a6b6c6d5d2a3f5b6e707172735d7b322c337d5b747677787a5d5b4145494f555d5b42434446475d5b484a4b4c4d5d5b4e505152535d5b545657585a5d5b30323436385d5c62
-tests/landwalk/landwalk.rxt:224	--features all	5c625b612d7a5d2b40785c62
-tests/landwalk/landwalk.rxt:246	--features all	5c425b612d7a5d2b4078
 tests/litscan/handoff.rxt:3858	--features all --encoding=byte	5c625c647b312c337d5c2e5c64
 tests/lookaround/d27/matrix.rxt:1548	--features lookaround	283f3a283f3c2161297a7c7729
 tests/lookaround/d27/matrix.rxt:1564	--features lookaround	28283f3c2161297a29
@@ -93,3 +91,7 @@ tests/startset/reseed.rxt:86	--features all	283f3a20207c5c627c2078792979
 # pinregen (2026-12-13): +0 rows (corpus, census_s1.py NO_BENCH=1), -11 gone (0 re-keyed same options and hex, 11 lost) -- REASON ([CHECKERS] U3 flip, lane u3flip 4b; note by lane u3fix, review r232 F6): the 11 are lookaround blocks whose engine moved VM -> DFA (the checker product hosts the lookaround by default), so they left this manifest's population (sampled by u3fix: dfahat.rxt:350 `\b(?:(?<=bc)d|w)` vm -> dfa); the expected direction, no mover joined.
 # pinregen K224 lane revend: tests/assertions/dead_edge.rxt (2026-12-23): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/assertions/dead_edge.rxt:584	--features all	5c425b61625d5b61625d3f5b5e625d2b617b322c337d5c62
+# pinregen lane needbyte (K249) (2026-12-24): +3 rows (corpus, census_s1.py NO_BENCH=1), -2 gone (2 re-keyed same options and hex, 0 lost)
+tests/landwalk/landwalk.rxt:225	--features all	5c625b612d7a5d2b40785c62
+tests/landwalk/landwalk.rxt:247	--features all	5c425b612d7a5d2b4078
+tests/landwalk/landwalk.rxt:367	--features all	283f3e283f3c2161297a29

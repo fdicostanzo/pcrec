@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 119
-#error "pcrec: this artifact (abi 119) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 120
+#error "pcrec: this artifact (abi 120) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 119
+#define PCREC_RX_ABI_H 120
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -1662,7 +1662,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `119` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `120` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -1822,7 +1822,7 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `119` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `120` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 
@@ -2170,7 +2170,7 @@ apart. Mirrored by `rx_info.scan`.
 | `"rev-end"` | every match ends at the subject's end or just before a final newline (`tuning.md` §2.46): the artifact's reverse machine walks back from each possible end, and the smallest accepting position is the match start; no forward scan runs unless a tie between the two ends needs one forward run from that start |
 | `"cover"` | every match is one fixed-width window of `k` bytes, up to the window search's width (`tuning.md` §2.56), and the compiler PROVES that testing every position of that window, plus the one context byte before and after it, decides a match exactly: the artifact's window search yields candidates in order, the first IS the leftmost match, and the artifact reports `[c, c + k)` with no machine run, forward or reverse. On by default (`tuning.md` §2.43¶3d); `--memfn=no-window-search` denies it, and the artifact is then the `"unanchored"` one |
 | `"landmark-walk"` | the pattern's one branch passes a byte class L whose bytes the part before it can never consume (`tuning.md` §2.54): the search finds each occurrence of L from `search_from` up, walks the artifact's reverse machine of that prefix and L back from it to the smallest possible start, and runs the anchored machine once from there; where that run already read past the next occurrence, it continues as the `"unanchored"` scan from that start |
-| `"char-step"` | the pattern needs a character set that is not byte-expressible under `-e utf8` (UCP `\b`/`\B`, `cli.md` §1.9¶7): the forward machine steps an ASCII byte through its table and a whole non-ASCII character (or one ill-formed byte) as one symbol, the end is found by that walk, and the start by the reverse machine stepping back the same way (`<PREFIX>_DFA_START "reverse-pass"`); no prefilter, skip or scan edge runs in front of it at this build, and a failing `<prefix>_match` runs the whole walk (`<PREFIX>_DFA_MATCH "search-filter"`, §3.2¶6) |
+| `"char-step"` | the pattern needs a character set that is not byte-expressible under `-e utf8` (UCP `\b`/`\B`, `cli.md` §1.9¶7): the forward machine steps an ASCII byte through its table and a whole non-ASCII character (or one ill-formed byte) as one symbol, the end is found by that walk, and the start by the reverse machine stepping back the same way (`<PREFIX>_DFA_START "reverse-pass"`); no prefilter, skip or scan edge runs in front of it at this build (the necessary-byte pre-check does run in front, and where `<PREFIX>_REQ_HANDOFF` is not `"none"` it gives the walk its start, [§6.3.7¶11](#s6-3-7-p11)), and a failing `<prefix>_match` runs the whole walk (`<PREFIX>_DFA_MATCH "search-filter"`, §3.2¶6) |
 | `"attempt"` | the per-start-position computed-goto loop a `^`/`\A`-bearing pattern takes |
 | `"empty"` | the start analysis proves the pattern matches nothing (`\B\b`, `\b\B`, `\d\b\w`, `a\bb`, and their `^`-anchored spellings), or no state of the machine accepts (`ab\Gcd`; abi 100), or none a search can reach does (`a$b`, `^a$b`, `\Aa\zb`, `a\Zb`: the only accept follows a byte the position assertion excludes; abi 114): the search body is one `return 0` with no table, loop or skip, on either engine. A VM hybrid whose prefilter machines admit no match under `--engine=auto` is this DFA artifact (`RX_ENGINE "dfa"`), not a VM program behind an empty prefilter (`(a)\b(b)`, `(?=a)\Kb`; abi 102; the `never_matches` fact, `facts_listing.md` §4.1.2¶12). The anchored entries (`<prefix>_match`, `_match_caps`, `_in`) of such a pattern answer `-1` always and never give up (`-3` frames, or a step budget), which a VM artifact of the same pattern could |
 
@@ -2509,7 +2509,7 @@ is a first-match table naming the position THIS artifact's search reads:
 |---|---|---|
 | 1 | the pre-check renders its run part and that part has a scan position | the scan position of the run decision the part was built from |
 | 2 | else a window-site search's find reads a run member (the `"cover"` window search, the `"run-pinned"` prefilter) | that member, an index into the whole run |
-| 3 | else (a window search whose find reads a position outside the run, as `abcdefg(?=x)`'s `x`; `"rev-end"`, `"one-attempt"`, `"landmark-walk"`, which scan `<PREFIX>_REQ_BYTE`; a run the memfn kit declines on the pre-check; a REQUIRED run the kit verifies at every candidate with no scan position) | no `@`: the value is the hex alone |
+| 3 | else (a window search whose find reads a position outside the run, as `abcdefg(?=x)`'s `x`; `"rev-end"`, `"one-attempt"`, which scan `<PREFIX>_REQ_BYTE`; `"landmark-walk"`, which scans its landmark and tests single bytes only, `tuning.md` §2.54¶1; a run the memfn kit declines on the pre-check; a REQUIRED run the kit verifies at every candidate with no scan position) | no `@`: the value is the hex alone |
 
 <a id="s6-3-7-p7a"></a>[6.3.7¶7a] `<PREFIX>_REQ_BYTE` is pcrec's own pick (¶5), not `bytes[idx]`, so the two
 stamps are not checkable against each other through `@`. A position is a byte SET
@@ -2532,11 +2532,11 @@ not; a closed token set (`tuning.md` §2.29).
 <!-- value-set: RX_REQ_WHY -->
 | value | what it says |
 |---|---|
-| `"emitted"` | the artifact emits a pre-check on the byte or run its siblings name — possibly led by another necessary-set byte's one-byte check (`tuning.md` §2.40, §2.59), possibly handing off (`<PREFIX>_REQ_HANDOFF`); or on one needed byte alone, where the pre-check would otherwise be declined as `"dominated"` (`tuning.md` §2.59: `foo\d*,` tests `,`) |
+| `"emitted"` | the artifact emits a pre-check on the byte or run its siblings name — possibly led by another necessary-set byte's one-byte check (`tuning.md` §2.40, §2.59), possibly handing off (`<PREFIX>_REQ_HANDOFF`); or on one needed byte alone, where the pre-check would otherwise be declined as `"dominated"` (`tuning.md` §2.59: `foo\d*,` tests `,`); or, inside a `"landmark-walk"`, on one needed byte other than the landmark, which `<PREFIX>_REQ_BYTE` need not name (`tuning.md` §2.54¶1: `[a-z]+@...x` names `@` and tests `x`) |
 | `"none"` | nothing is necessary: no byte and no run (none found, or `-fno-req-byte`) |
 | `"one-attempt"` | declined: the search route tries ONE start position, so a whole-window pass in front of it only adds work |
-| `"dominated"` | declined: the artifact's own candidate-start `memchr` (or run-pinned test) already scans that byte, and the scan's byte or its run test proves the necessary set's pick (`tuning.md` §2.29¶5; under `--memfn=no-lone-byte`, a byte at least as rare is enough), or its locator decides presence itself (`<PREFIX>_DFA_SCAN "rev-end"`, `"cover"`, `"landmark-walk"` or `"empty"`): a `"cover"` window search finds the match or proves there is none, whatever form its jump takes (`memchr`, two streams, a byte walk, a skip table). A necessary byte other than the pick may then be tested nowhere: `z\d*e` needs `e`, scans for `z` and reads this value |
-| `"untestable"` | declined: a run is stated, the memfn kit's run decision declines it on the pre-check, and no necessary-set member leads, so the pre-check would test nothing |
+| `"dominated"` | declined: the search the artifact runs, its candidate-start `memchr` (or run-pinned test) or the landmark search of a `"landmark-walk"` scan, already looks for that byte, and the scan's byte or its run test proves the necessary set's pick (`tuning.md` §2.29¶5; under `--memfn=no-lone-byte`, a byte at least as rare is enough), or its scan asks for no pre-check (`<PREFIX>_DFA_SCAN "rev-end"`, `"cover"` or `"empty"`; `tuning.md` §2.29¶5): a `"cover"` window search finds the match or proves there is none, whatever form its jump takes (`memchr`, two streams, a byte walk, a skip table). A necessary byte other than the pick may then be tested nowhere: `z\d*e` needs `e`, scans for `z` and reads this value |
+| `"untestable"` | declined: a run is stated, the memfn kit's run decision declines it on the pre-check, and no necessary-set member leads, so the pre-check would test nothing; or the scan is a `"landmark-walk"`, whose pre-check tests single bytes only, and no single byte is necessary |
 
 <a id="s6-3-7-p9"></a>[6.3.7¶9] `"none"` holds if and only if `<PREFIX>_REQ_BYTE` and `<PREFIX>_REQ_RUN` are
 both `"none"`. Any other value asserts that a byte or run was derived, and only
@@ -2563,7 +2563,9 @@ the value.
 <a id="s6-3-7-p11"></a>[6.3.7¶11] A decimal `K` where the `req-use` table's `handoff` row applies
 (`tuning.md` §2.41): an emitted pre-check (`_REQ_WHY "emitted"`) in a shape
 other than the lone test (`tuning.md` §2.59: `foo\d*,` reads `"none"`), a DFA scan
-in front of the body (a DFA artifact, or a hybrid's prefilter), a finite `K` of either sign,
+in front of the body (a DFA artifact, or a hybrid's prefilter) whose
+`<PREFIX>_DFA_SCAN` is neither `"landmark-walk"` nor `"rev-end"`
+(those searches take no first position from the pre-check), a finite `K` of either sign,
 a prefilter that is not count-collapsed, and not a hybrid with a `\G` start
 family whose prefilter window is its match ceiling; or where one of its
 attempt-loop rows applies (`tuning.md` §2.41¶8b): a VM artifact with no DFA
