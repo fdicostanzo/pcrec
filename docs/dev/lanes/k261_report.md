@@ -2,7 +2,7 @@
 
 ## Summary
 
-- Both patterns of K261 compile now, and so do all 169 of 50,000 generated patterns that main refuses. No artifact of main's moved.
+- Both patterns of K261 compile now, and so do all the generated ones main refuses: 169 of 50,000 in byte, 112 of 50,000 in utf8. No artifact of main's moved.
 - **Cause.** A match can end at `n` or before a final newline; a tie is both ends from one start. The tie fact was read off every state of the tagged reverse machine. Some of those states are closed for "a word byte stands at the subject's end", which no text has.
 - **The forward probe was right**, so today's code gave no wrong answer here. The tie fact was the side that counted too much.
 - **The sweep found a second cause in the same function**: `(\B(?<=ab)\s+?$)` ended in another internal error ("carries a scan edge and is named by seed family"). Fixed too. It is written into K261; main may want to give it a number of its own.
@@ -41,7 +41,19 @@ None of the five was reached by an over-count in any sweep below. That is a sear
 
 ## Checks run
 
-SEE_NUMBERS
+Base for every comparison: main at efaff552c.
+
+| check | result |
+|---|---|
+| generated end-pinned patterns, 50,000 byte + 50,000 utf8 (`tests/endmark/tie_sweep.py`) | 0 internal errors, 0 refused, 0 movers |
+| anchored family, 12,000 byte + 12,000 utf8 | 0 internal errors |
+| answers against libpcre2, every start | byte: 65,640 + 653,538 + 68,110 cells; utf8: 264,072 cells (150 sampled, 6 once-refused); 0 differ |
+| `emit_sweep.py`, byte and utf8 | 0 `.c` movers; 14 asymmetric rows, all new patterns main refuses (they also move stderr) |
+| `run_b3_checks.sh` | 54 pass, before the pins commit; again in the queued sections |
+| rows S5458, S5459, S5460, and S884, S4250 beside them | all DETECTED |
+| asan, ubsan: `b3_rows.rxt` (569 cases) and 1,000 generated compiles each | clean (before the last added block, `(?:x|\Bx\n)$`) |
+| `regen_pins.py` (queued) | green, 0 lost; populations grew by the new patterns |
+SEE_SECTIONS
 
 ## State at handoff
 
