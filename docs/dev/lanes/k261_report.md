@@ -5,7 +5,7 @@
 - Both patterns of K261 compile, and so do all the generated ones main refuses (169 of 50,000 in byte, 112 of 50,000 in utf8). No `.c` text of main's moved.
 - **Cause.** A match can end at `n` or before a final newline; a tie is both ends from one start. The tie fact was read off every state of the tagged reverse machine, and some are closed for "a word byte stands at the subject's end", which no text has. For `\w$|x\s\b$|\s$` the only tie state (9) is reached from that start (`s1u[1]`: 2 to 7 to 9), never from `s0`. `\n\s\b$|\s(?<!b)$` is the same.
 - **The forward probe was right**: the tie fact over-counted, so today's code gave no wrong answer here.
-- **A second cause, found by the sweep**: `(\B(?<=ab)\s+?$)` ended in "carries a scan edge and is named by seed family". Fixed too, and written into K261.
+- **A second cause, found by the sweep**: `(\B(?<=ab)\s+?$)` ended in "carries a scan edge and is named by seed family". Fixed too, and written into K261. Critic r371 met it on main in another shape (R-5): `(?s)\b_{0,2}(?>__).*\Z` and two relatives. Main refuses all three in byte and utf8; all three compile here, are in `b3_rows.rxt`, and differ from libpcre2 in 0 of 611,660 cells (the first two also with `a` for `_`, which the subjects lack).
 - The start-set check's rule was narrower than main's own code; it is widened under R-4, next section.
 
 ## The start-set rule (R-4, choice A)
@@ -43,16 +43,16 @@ The start-set rules allowed the DFA start-byte skip in an `unanchored` or `landm
 | its anchored family, 12,000 + 12,000 | 0 internal errors |
 | answers against libpcre2, every start | byte 65,640 + 653,538 + 68,110 cells, utf8 264,072: 0 differ |
 | `emit_sweep.py`, byte and utf8 | 0 `.c` movers; 14 asymmetric rows, all new patterns main refuses |
-| `run_b3_checks.sh`; `b3_rows.rxt` under asan and ubsan | 54 pass, 0 fail; 628 cases clean under each |
+| `run_b3_checks.sh`; `b3_rows.rxt` under asan and ubsan | 55 pass, 0 fail; 682 cases clean under each |
 | rows S5458, S5459, S5460, S884, S4250 | all DETECTED |
 | queued: strict, registry, rxtsource, endmark, revend-twin, core, cloud-population, three doc sections | no error line |
-| after R-4: `run_dfahat_checks.sh`, structural part; `run_b3_checks.sh` again | 33 pass, 0 fail; 54 pass, 0 fail |
+| after R-4: `run_dfahat_checks.sh`, structural part; `run_b3_checks.sh` again | 33 pass, 0 fail; 55 pass, 0 fail |
 | queued: test-codegen | **RED**, 2 timing controls in `run_landmark_walk.sh` (7.5x and 6.0x growth, 8x wanted). Other jobs shared the box, mine among them: known, not this lane's (R-3) |
 
 ## State at handoff
 
-- Branch `lane/k261`, not merged. `make test` not run (a code round comes first). Rulings: last applied R-4.
-- No source change since the sweeps and the first section run; R-4 touched tests, the census script and documents.
+- Branch `lane/k261`, not merged. `make test` not run (a code round comes first). Rulings: last applied R-5.
+- No source change since the sweeps and the first section run; R-4 and R-5 touched tests, the census script and documents.
 - OWED, queued, in this order: `k261-recid3` (the identity gate), `k261-pins2`, `k261-sections2` (all of test-startset with its answers part, registry, rxtsource, endmark, core, cloud-population, three doc sections).
-- `k261-pins2` WRITES the tree: the two corpus blocks added under R-4 move the rxtsource, D3 and `s2_vm_forced` pins (forced: 2 new, 6 re-keyed). Its diff must be committed; until then test-rxtsource is expected red on the branch as committed.
+- `k261-pins2` WRITES the tree: the five corpus blocks added under R-4 and R-5 move the rxtsource, D3 and `s2_vm_forced` pins. Its diff must be committed; until then test-rxtsource is expected red on the branch as committed.
 - `d3_floor.tsv` still carries the `[RE-READ]` marks it had before this lane.
