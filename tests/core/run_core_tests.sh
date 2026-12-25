@@ -890,6 +890,8 @@ rf2_chk "K188: --emit-ir on abc (no slots) names no dead slots" "promises no cap
 rf2_chk "K188: --emit-ir on (a){0}b (every slot dead) names the dead slots" "permanently UNSET" "promises no capture slots" -- --emit-ir --pattern '(a){0}b'
 rf2_chk "F3: --emit-ir on an island-route pattern names the word set and (?aW)" "Restrict the word set with (?aW)" "promises no capture slots" -- --emit-ir --features all -e utf8 --pattern '(*UCP)\bx'
 rf2_chk "K188: --emit-ir on a never-matching pattern names that" "because it matches nothing" "permanently UNSET" -- --emit-ir -p rx --features all --pattern '[^\x00-\xff]'
+rf2_chk "U4c: --emit-ir --engine=dfa on (a)b names the fixed places" "every capture slot it promises is UNSET or a fixed distance from the match's start or end. Pass --engine=vm" "permanently UNSET" -- --emit-ir --engine=dfa --pattern '(a)b'
+rf2_chk "U4c: --emit-ir on a group beside a UCP boundary in utf8 names the word set" "Restrict the word set with (?aW)" "fixed distance" -- --emit-ir --features all -e utf8 --pattern '(*UCP)\b(ab)\b'
 # K180: `--emit-ir` lists exactly when the compile ships a VM artifact, for
 # every reason a compile gives for its VM (`RX_ENGINE_WHY`), one witness each;
 # `none` is a DFA artifact, which states no reason and is refused. A row's

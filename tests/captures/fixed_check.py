@@ -243,6 +243,9 @@ def main():
                 arm_of.append(arm)
                 rows.append((opts, p, near([x.encode('utf8') for x in text], opts, p), 'auto' if arm == 'no-vm' else 'dfa'))
             v = run('case', rows)
+            whole = [r[1] for r, arm in zip(rows, arm_of) if arm == 'split' and
+                     b'\n#define RX_COMPOUND "split"' not in t.emit('rx', r[0], r[1], None)[1]]
+            if whole: bad('cases: a `split` pattern whose artifact is not one: %r' % whole)
             quiet = [r[1] for r, x in zip(rows, v) if not x.matches]
             w = report('cases', rows, v)
             if quiet != [b'((?=abc)z)']: bad('cases: matched on no text: %r' % quiet)
