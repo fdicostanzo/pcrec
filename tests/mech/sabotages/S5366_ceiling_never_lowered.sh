@@ -9,5 +9,5 @@ SAB_DESC="the stamped ceiling is never lowered to what the arrays hold"
 SAB_DOC_FIGURE="ceiling:1fail/0pass -- DETECTED (2026-12-24)"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (lo >= most) return most;'
-SAB_AFTER='    if (lo > 0) return most;   /* SABOTAGE S5366 */'
+SAB_BEFORE='        if (n < most) caps->ceiling = n;'
+SAB_AFTER='        if (n < 1) caps->ceiling = n;   /* SABOTAGE S5366 */'

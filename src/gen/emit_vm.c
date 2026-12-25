@@ -849,8 +849,8 @@ typedef struct {
                            * target's is NULL until a site is emitted */
     int      *rgn_nw;     /* |W(i)| */
     Cost     *rgn_cost;   /* region i's own cost, memoised (§5.7) */
-    /* How `vm_cost`'s hold fields are being priced (`vm_plan_ceiling`): for a
-     * subject of `hold_len` bytes, a bounded repeat's iterations counted whole
+    /* How `vm_cost`'s hold fields are being priced (`vm_held`): for a subject
+     * of `hold_len` bytes (0: they are not read yet), a bounded repeat's iterations counted whole
      * or per byte; `hold_reads_len` is set where the length was read. */
     long long hold_len;
     bool      hold_whole;
@@ -2617,6 +2617,7 @@ static int vm_lit_run(Vm *v, const Ast *const *el, int n, int j,
 typedef struct {
     bool      cuts;     /* cut back to the loop's mark at every boundary */
     bool      scan;     /* revdet: the scan leaves none of the body's frames */
+    bool      back;     /* revdet: ... and can give back bytes it has scanned */
     long long once;     /* trail entries whatever the iterations */
     long long each;     /* trail entries an iteration */
 } RepOwn;
@@ -2630,31 +2631,51 @@ static Hold hold_loop(Hold body, long long empty, long long peak, long long step
 }
 
 /* Fills `c`'s hold fields for the repeat `a` over the body cost `b`: what the
- * loop holds, split into what a byte pays for and what none does.
+ * loop holds, split into what a byte pays for and what none does. By the ways
+ * out of a loop:
  *
- * AN ITERATION THAT CONSUMES pays with its first byte for the whole of its
- * constant part. AN EMPTY ONE is paid by nothing, and there are as many as the
- * count allows (`(?:(a)?){4000}`: 4000 on the empty subject), an unbounded
- * tail's being one, since its guard ends the loop after it. So nested counts
- * MULTIPLY here, through `b`'s own constant part.
+ *  an iteration that consumed   its first byte pays for its constant part
+ *                               (`step`, `note`): the body's, and the frame a
+ *                               GREEDY loop pushed for it. A LAZY loop's frame
+ *                               was popped to run it.
+ *  an iteration that matched    nothing pays. There are as many as the count
+ *  empty                        allows (`(?:(a)?){4000}`: 4000 on the empty
+ *                               subject), an unbounded tail's being one, since
+ *                               its guard ends the loop after it. So nested
+ *                               counts MULTIPLY, through `b`'s constant part.
+ *  a LAZY loop left with        nothing pays for the one frame that would run
+ *  iterations to go             another iteration (`lazy`).
+ *  a body that cannot consume   every iteration is an empty one (`never`): the
+ *                               loop has no price per byte.
+ *  a cut loop                   the frames go; the mandatory iterations' and
+ *                               one more were live (`peak`). The trail stays.
+ *  a scan that gives bytes back the frames go; the trail keeps what the scan
+ *  (`back`)                     wrote, and the bytes that would pay are free
+ *                               again. So the whole scan is constant, over the
+ *                               `hold_len` bytes it can read.
+ *
+ * THE ITERATION UNDER WAY that has consumed nothing yet is not one more: every
+ * rung tests, before it pushes, that a non-nullable body's least width is
+ * still left (`vm_mrl_test`), so the byte that pays is there. It is there only
+ * while the loop is in its body: that is why the lazy frame above, which
+ * outlives the loop, is not covered. Without the tests (`v->mrl` off) the
+ * iteration is one more, in `peak`.
  *
  * A bounded repeat's iterations may also be counted whole, whatever they
  * consume. Which form is the smaller depends on the capacity, so a nullable
  * body and a single iteration, where whole is never worse, take it always and
- * the others take it as `hold_whole` says; `vm_plan_ceiling` asks both ways.
- *
- * THE ITERATION UNDER WAY that has consumed nothing yet is not one more: every
- * rung tests, before it pushes, that a non-nullable body's least width is
- * still left (`vm_mrl_test`), so the byte that pays is there. Without the
- * tests (`v->mrl` off) it is one more, in `peak`. */
+ * the others take it as `hold_whole` says; `vm_held` asks both ways. */
 static void vm_hold_rep(Vm *v, Cost *c, const Ast *a, const Cost *b, RepOwn own)
 {
     const long long m = a->u.rep.rmin;
     const bool ends  = a->u.rep.rmax >= 0;
     const long long opt = ends ? a->u.rep.rmax - m : 1;
     const bool null  = pcrec_nullable(a->l);
-    const bool whole = ends && (null || m + opt == 1 || v->hold_whole);
-    const long long step = (opt > 0) + b->hf.empty;
+    const bool never = null && pcrec_cwmax(a->l) == 0;
+    const bool whole = never || (ends && (null || m + opt == 1 || v->hold_whole));
+    /* a proved possessive loop runs greedy whatever is written */
+    const long long lazy = !a->u.rep.greedy && !a->u.rep.possessive && opt > 0;
+    const long long step = (opt > 0 && !lazy) + b->hf.empty;
     const long long note = own.each + b->ht.empty;
 
     if (own.scan) {
@@ -2664,11 +2685,24 @@ static void vm_hold_rep(Vm *v, Cost *c, const Ast *a, const Cost *b, RepOwn own)
         c->hf = hold_loop(b->hf, 0, (all ? m * b->hf.empty : 0) + (opt > 0 ? step : 0),
                           all ? 0 : b->hf.empty);
     } else {
-        c->hf = hold_loop(b->hf, whole || null ? m * b->hf.empty + opt * step : 0,
+        c->hf = hold_loop(b->hf, (whole || null ? m * b->hf.empty + opt * step : 0) + lazy,
                           v->mrl ? 0 : step, whole ? 0 : step);
     }
-    c->ht = hold_loop(b->ht, own.once + (whole || null ? (m + opt) * note : 0),
-                      v->mrl ? 0 : note, whole ? 0 : note);
+    if (own.back && (note > 0 || b->ht.per > 0)) {
+        const long long bw = pcrec_minw(a->l);
+        long long runs = v->hold_len / (bw > 0 ? bw : 1);
+        if (ends && a->u.rep.rmax < runs) runs = a->u.rep.rmax;
+        own.once = pcrec_sat_add(own.once, pcrec_sat_add(
+                       pcrec_sat_mul(runs, note, VM_COST_MOST),
+                       pcrec_sat_mul(b->ht.per, v->hold_len, VM_COST_MOST),
+                       VM_COST_MOST), VM_COST_MOST);
+        v->hold_reads_len = true;
+    }
+    if (own.back && !lazy)
+        c->ht = (Hold){ .empty = own.once, .peak = b->ht.peak + (v->mrl ? 0 : note) };
+    else
+        c->ht = hold_loop(b->ht, own.once + (whole || null ? (m + opt) * note : 0),
+                          v->mrl ? 0 : note, whole ? 0 : note);
 
     c->fixed  = c->hf.per > 0 || c->ht.per > 0 ? 0 : m * b->fixed;
     c->open   = b->open;
@@ -2734,7 +2768,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
          * the trips counted whole or one an iteration. */
         const long long trips = (mm >= K ? mm / K : 0)
                               + (opt >= K ? cuts ? opt : opt / K : 0);
-        RepOwn own = { cuts, false, (mm >= K) + (opt >= K), 0 };
+        RepOwn own = { .cuts = cuts, .once = (mm >= K) + (opt >= K) };
         if (v->hold_whole) own.once += trips; else own.each += trips > 0;
         if (a->u.rep.rmax < 0) {
             /* UNBOUNDED: only the mandatory prefix is the counter's, so this
@@ -2874,7 +2908,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
                 c.unbounded = body.unbounded || periter > 0;
             }
             c.growable = body.growable || c.unbounded || periter > 0;
-            vm_hold_rep(v, &c, a, &body, (RepOwn){ cuts, true, base, 0 });
+            vm_hold_rep(v, &c, a, &body, (RepOwn){ .scan = true, .back = move, .once = base });
         }
         return c;
     }
@@ -2929,7 +2963,7 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
             c.unbounded = a->u.rep.rmax < 0 ? grows : body.unbounded;
             c.growable  = a->u.rep.rmax < 0 ? grows : (body.growable || c.pt > 0);
         }
-        vm_hold_rep(v, &c, a, &body, (RepOwn){ true, false, 1, 0 });
+        vm_hold_rep(v, &c, a, &body, (RepOwn){ .cuts = true, .once = 1 });
         return c;
     }
 
@@ -2945,8 +2979,8 @@ static PCREC_OWN_FRAME Cost vm_cost_rep(Vm *v, const Ast *a, bool under_atomic)
         /* K128: the last mandatory iteration's guard write (vm_star_lastg). */
         if (a->u.rep.rmin >= 1 && pcrec_nullable(a->l)) c.trail += 1;
         vm_hold_rep(v, &c, a, &body,
-                    (RepOwn){ false, false, a->u.rep.rmin >= 1 && pcrec_nullable(a->l),
-                              pcrec_nullable(a->l) });
+                    (RepOwn){ .once = a->u.rep.rmin >= 1 && pcrec_nullable(a->l),
+                              .each = pcrec_nullable(a->l) });
         return c;
     }
 
@@ -8930,7 +8964,8 @@ static void vm_cycle_costs(Vm *v, const int *mem, int n, int *pos)
  *
  * A CYCLIC TARGET IS `unbounded`: a recursion's depth is data-dependent by
  * nature, so P12's honest-ceiling machinery is reused rather than a number
- * invented, and the cycle is priced as one (`vm_cycle_costs`). Everything else
+ * invented, and the cycle is priced as one (`vm_cycle_costs`) once the ceiling
+ * is asked for (`hold_len`). Everything else
  * is a finite DAG evaluation, one pass in the call graph's callees-first
  * order, in which a cycle's targets are consecutive. */
 static void vm_memo_region_costs(Vm *v)
@@ -8939,7 +8974,9 @@ static void vm_memo_region_costs(Vm *v)
     for (int i = 0; i < v->nregion; i++) pos[i] = -1;
     for (int k = 0; k < v->nregion; k++) {
         const int i = pcrec_callgraph_order(v->cg, k);
-        if (pcrec_callgraph_cyclic(v->cg, i)) {
+        if (pcrec_callgraph_cyclic(v->cg, i) && !v->hold_len) {
+            v->rgn_cost[i] = (Cost){ .unbounded = true, .growable = true };
+        } else if (pcrec_callgraph_cyclic(v->cg, i)) {
             int n;
             const int *mem = pcrec_callgraph_cycle(v->cg, i, &n);
             vm_cycle_costs(v, mem, n, pos);
@@ -8990,29 +9027,6 @@ static long long vm_held(Vm *v, const Ast *root, long long len,
     return best;
 }
 
-/* The ceiling an artifact that has a limit declares, at least 1: `most`, the
- * per-byte figure, lowered to what the arrays really hold on a subject that
- * long (K236) and never raised. No figure at all (LLONG_MAX: the need is over
- * the capacity and does not grow with the subject) declares the least. Only a
- * lookaround whose body
- * grows makes the price depend on the subject's length; the price then only
- * rises with it, so the longest length it covers is found by halving. */
-static long long vm_plan_ceiling(Vm *v, const Ast *root, long long most,
-                                 long long frames, long long trail)
-{
-    long long lo, hi = most;
-    if (most < 2 || most == LLONG_MAX) return 1;
-    v->hold_reads_len = false;
-    lo = vm_held(v, root, most, frames, trail);
-    if (lo >= most) return most;
-    if (!v->hold_reads_len) return lo;
-    while (hi - lo > 1) {
-        const long long mid = lo + (hi - lo) / 2;
-        if (vm_held(v, root, mid, frames, trail) >= mid) lo = mid; else hi = mid;
-    }
-    return lo;
-}
-
 /* What the capacity policy decides, in one value — §2.5's two capacities, the
  * honest ceiling that goes in the stamp, and D49's two budgets.
  *
@@ -9025,7 +9039,8 @@ static long long vm_plan_ceiling(Vm *v, const Ast *root, long long most,
  * no reader. */
 typedef struct {
     long long bt_frames, trail_frames, ceiling;
-    long long per_byte;   /* the ceiling by the per-byte cost alone, for the K ladder */
+    long long per_byte;   /* the ceiling by the per-byte cost alone, for the K
+                           * ladder and `vm_plan_ceiling`; 0: no limit */
     long long budget, work_budget;
     bool      has_budget;
 } VmCaps;
@@ -9051,7 +9066,7 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
     Ctx *cx = v->cx;
     VmCaps c;
     const Cost cost = vm_cost(v, root, false);
-    long long bt_frames, trail_frames, ceiling = 0, per_byte = 0;
+    long long bt_frames, trail_frames, per_byte = 0;
     bool fits;
     if (cx->opt->frame_capacity > 0) {
         bt_frames = cx->opt->frame_capacity;
@@ -9086,7 +9101,8 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
         long long a = cost.growable ? vm_ceiling(bt_frames, cost.pf) : LLONG_MAX;
         long long b = cost.growable ? vm_ceiling(trail_frames, cost.pt) : LLONG_MAX;
         per_byte = a < b ? a : b;
-        ceiling = vm_plan_ceiling(v, root, per_byte, bt_frames, trail_frames);
+        /* no figure at all: the need is over the capacity and does not grow
+         * with the subject */
         if (per_byte < 1 || per_byte == LLONG_MAX) per_byte = 1;
     }
 
@@ -9139,12 +9155,46 @@ static VmCaps vm_plan_capacities(Vm *v, const Ast *root)
 
     c.bt_frames = bt_frames;
     c.trail_frames = trail_frames;
-    c.ceiling = ceiling;
+    c.ceiling = 0;      /* `vm_plan_ceiling`'s, below */
     c.per_byte = per_byte;
     c.budget = budget;
     c.work_budget = work_budget;
     c.has_budget = has_budget;
     return c;
+}
+
+/* Publishes the ceiling an artifact that has a limit declares: the per-byte
+ * figure, lowered to what the arrays really hold on a subject that long (K236)
+ * and never raised. Exact unless the price depends on the subject's length,
+ * and then too low: `vm_plan_ceiling_search` has the rest. */
+static void vm_plan_ceiling(Vm *v, const Ast *root, VmCaps *caps)
+{
+    const long long most = caps->per_byte;
+    caps->ceiling = most;
+    if (most > 1) {
+        v->hold_reads_len = false;
+        const long long n = vm_held(v, root, most, caps->bt_frames, caps->trail_frames);
+        if (n < most) caps->ceiling = n;
+    }
+    v->cx->job->vm_subject_ceiling = (SubjectReach){ caps->ceiling, most };
+}
+
+/* Raises `vm_plan_ceiling`'s figure to the longest length the price covers.
+ * Two things make the price depend on the length: a lookaround whose body
+ * grows, and a scan that gives bytes back. It only rises with it, so the
+ * answer is found by halving; each step walks the pattern twice, and a cycle's
+ * targets once each. */
+static void vm_plan_ceiling_search(Vm *v, const Ast *root, VmCaps *caps)
+{
+    long long lo = caps->ceiling, hi = caps->per_byte;
+    if (hi < 2 || !v->hold_reads_len) return;
+    while (hi - lo > 1) {
+        const long long mid = lo + (hi - lo) / 2;
+        if (vm_held(v, root, mid, caps->bt_frames, caps->trail_frames) >= mid) lo = mid;
+        else hi = mid;
+    }
+    caps->ceiling = lo;
+    v->cx->job->vm_subject_ceiling.stamp = lo;
 }
 
 /* Which targets a SPLICED one reaches, the spliced ones among them: one pass
@@ -11789,9 +11839,13 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
      * capacity floor (`size_term_capacity_holds`, src/core/compile.c) holds
      * every smaller K to what the default K declares, and the default's attempt
      * may be the one that stops (K196). They are the two variables
-     * `pcrec_emit_info` prints, so the ladder and `rx_info` cannot disagree. */
-    job->vm_frame_capacity  = pl->caps.bt_frames;
-    job->vm_subject_ceiling = (SubjectReach){ pl->caps.ceiling, pl->caps.per_byte };
+     * `pcrec_emit_info` prints, so the ladder and `rx_info` cannot disagree.
+     * The ceiling's price can walk the pattern many times, so before the stops
+     * only an attempt the ladder can use pays, and for the first walk alone:
+     * the floor an attempt that is stopped sets can be too low, never too high. */
+    const bool ladder = v->unroll_helps || nctr_total > 0 || cx->opt->unroll_k > 0;
+    job->vm_frame_capacity = pl->caps.bt_frames;
+    if (ladder) vm_plan_ceiling(v, root, &pl->caps);
     /* THE PRE-PASS' OWN SIZE STOPS, first for the limit the slot counts are
      * proof against, before a byte of the program is written. */
     if (v->repl_over) pcrec_size_stop_count(cx, SIZE_REF_PRODUCT, v->repl_over, 0);
@@ -11807,6 +11861,8 @@ static void vm_plan(Vm *v, Ast *root, VmPlan *pl)
         pcrec_size_floor(cx, nsplice_total, nsplice_total);   /* a statement a slot */
         pcrec_size_stop_count(cx, SIZE_REF_SLOTS, nsplice_total, 0);
     }
+    if (!ladder) vm_plan_ceiling(v, root, &pl->caps);
+    vm_plan_ceiling_search(v, root, &pl->caps);
     const long long bt_frames = pl->caps.bt_frames;
     const long long trail_frames = pl->caps.trail_frames;
     /* Always present (docs/spec/match_api.md §3.1 promises it unconditionally,

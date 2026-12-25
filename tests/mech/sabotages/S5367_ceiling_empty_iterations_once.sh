@@ -9,5 +9,5 @@ SAB_DESC="a repeat's empty iterations are charged as one, whatever its count"
 SAB_DOC_FIGURE="ceiling:1fail/0pass -- DETECTED (2026-12-24)"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='whole || null ? m * b->hf.empty + opt * step : 0,'
-SAB_AFTER='whole || null ? b->hf.empty + step : 0,   /* SABOTAGE S5367 */'
+SAB_BEFORE='(whole || null ? m * b->hf.empty + opt * step : 0) + lazy,'
+SAB_AFTER='(whole || null ? b->hf.empty + step : 0) + lazy,   /* SABOTAGE S5367 */'

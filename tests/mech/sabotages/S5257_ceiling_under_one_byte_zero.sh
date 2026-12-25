@@ -10,5 +10,5 @@ SAB_DESC="vm_plan_ceiling returns the bare quotient, 0 where one byte costs more
 SAB_DOC_FIGURE="PREDICTED: vm [K209] red on the k209nest and k209onearm cells."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (most < 2 || most == LLONG_MAX) return 1;'
-SAB_AFTER='    if (most < 2 || most == LLONG_MAX) return most < 2 ? most : 1;   /* SABOTAGE S5257 */'
+SAB_BEFORE='        if (per_byte < 1 || per_byte == LLONG_MAX) per_byte = 1;'
+SAB_AFTER='        if (per_byte == LLONG_MAX) per_byte = 1;   /* SABOTAGE S5257 */'
