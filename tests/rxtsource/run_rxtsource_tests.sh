@@ -5687,6 +5687,13 @@ else
 fi
 
 # ---------------------------------------------------------------------
+# K257: only the shared reader walks the corpus through --list-source. Held here so every `make test` asks it.
+if out=$(bash "$SCRIPT_DIR/corpus_readers_check.sh" "$ROOT_DIR"); then
+    pass "K257: $out"
+else
+    fail "K257: $out"
+fi
+
 # =====================================================================
 echo
 echo "== Summary =="
