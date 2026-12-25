@@ -22,7 +22,7 @@ PY
     ) || exit 1
     [ -n "$n" ] || exit 1
     echo "would run python3 -B $E/run.py $S/o $S/night.tsv 5 1000000 $ARMS $ROUNDS $E/night_ids.txt"
-    echo "boxqueue: cap 2400"; echo "boxqueue: patience none"; echo "boxqueue: est EST"
+    echo "boxqueue: cap 2400"; echo "boxqueue: patience none"; echo "boxqueue: est 720"
     echo "boxqueue: not-before 2026-12-26T01:50"; echo "boxqueue: idle-ok"
     echo "boxqueue: expect programs=$n last=^run.py COMPLETE programs "
     echo "boxqueue: witness programs=run.py COMPLETE programs $n bad 0"; exit 0 ;;
