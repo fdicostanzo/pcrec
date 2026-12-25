@@ -998,3 +998,47 @@ tests/backrefs/shared_names.rxt:98	--features backrefs,modifiers,named-groups	28
 tests/litscan/presence_deny.rxt:1125	--features all --encoding=byte --engine=vm	283f3c3d617b32307d29627b32307d
 tests/litscan/presence_deny.rxt:1500	--features all --encoding=byte --engine=vm	617b32307d283f3d626262626262626262626262626262626262626229
 tests/litscan/presence_deny.rxt:839	--features all --encoding=byte --engine=vm	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
+# pinregen (2026-12-25): +12 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+# pinregen (2026-12-25): +12 rows (corpus, census_s1.py NO_BENCH=1), -12 gone (12 re-keyed same options and hex, 0 lost)
+tests/utf8/wide_share.rxt:118	--features modifiers --encoding=utf8 --engine=vm	283f693ac3a929c3a9283f693ac3a929
+tests/utf8/wide_share.rxt:138	--features classes,ucp --encoding=utf8 --engine=vm	282a554350295c775c645c775c44
+tests/utf8/wide_share.rxt:158	--encoding=utf8 --engine=vm	5bceb12dcf895d2b285bceb12dcf895d29785bceb12dcf895d
+tests/utf8/wide_share.rxt:177	--features lookaround --encoding=utf8 --engine=vm	283f3c3d5bc3a9c3a05d295bc3a9c3a05d283f3d5bc3a9c3a05d29
+tests/utf8/wide_share.rxt:196	--features lookaround --encoding=utf8 --engine=vm	283f3c3d5bc3b1c3b65d295bc3a9c3a05d283f215bc3a9c3a05d29
+tests/utf8/wide_share.rxt:215	--encoding=utf8 --engine=vm	283f3a5bc3a9c3a05d317c5bc3b1c3b65d327c5bc3a9c3a05d3329
+tests/utf8/wide_share.rxt:23	--encoding=utf8 --engine=vm	5c787b65397d5c787b64667d
+tests/utf8/wide_share.rxt:42	--encoding=utf8 --engine=vm	5bc3a9c3a05d5bc3b1c3b65d5bc3a9c3a05d
+tests/utf8/wide_share.rxt:60	--encoding=utf8 --engine=vm	5bc3a95d5b5ec3a95d5bc3a95d
+tests/utf8/wide_share.rxt:78	--features unicode-props --encoding=utf8 --engine=vm	5c707b4c757d5c707b4c6c7d5c707b4c757d
+tests/utf8/wide_share.rxt:88	--features unicode-props --encoding=utf8	5c707b4c7d5c507b4c7d5c707b4c7d
+tests/utf8/wide_share.rxt:98	--features unicode-props --encoding=utf8 --engine=vm	5c707b4c7d5c507b4c7d5c707b4c7d
+# pinregen landstack10 (2026-12-25): +29 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/shown/backrefs.rxt:110	--features all --encoding=utf8	285c772b293d5c31
+tests/shown/backrefs.rxt:121	--features all	285b22275d292e2a3f5c31
+tests/shown/backrefs.rxt:133	--features all --encoding=utf8	285b22275d292e2a3f5c31
+tests/shown/backrefs.rxt:145	--features all	3c285c772b293e5b5e3c5d2a3c2f5c313e
+tests/shown/backrefs.rxt:156	--features all --encoding=utf8	3c285c772b293e5b5e3c5d2a3c2f5c313e
+tests/shown/backrefs.rxt:16	--features all --encoding=utf8	285b612d7a5d2b295b302d395d5c31
+tests/shown/backrefs.rxt:167	--features all	285c7729283f3a5c317c782979
+tests/shown/backrefs.rxt:180	--features all --encoding=utf8	285c7729283f3a5c317c782979
+tests/shown/backrefs.rxt:193	--features all	285b6162635d295c31
+tests/shown/backrefs.rxt:204	--features all --encoding=utf8	285b6162635d295c31
+tests/shown/backrefs.rxt:215	--features all	28747275657c66616c7365293d5c31
+tests/shown/backrefs.rxt:226	--features all --encoding=utf8	28747275657c66616c7365293d5c31
+tests/shown/backrefs.rxt:237	--features all	28612b29785c31
+tests/shown/backrefs.rxt:250	--features all --encoding=utf8	28612b29785c31
+tests/shown/backrefs.rxt:27	--features all	285b612d7a5d295b612d7a5d2a5c315b302d395d
+tests/shown/backrefs.rxt:38	--features all --encoding=utf8	285b612d7a5d295b612d7a5d2a5c315b302d395d
+tests/shown/backrefs.rxt:49	--features all	285c62666f6f295c31
+tests/shown/backrefs.rxt:5	--features all	285b612d7a5d2b295b302d395d5c31
+tests/shown/backrefs.rxt:60	--features all --encoding=utf8	285c62666f6f295c31
+tests/shown/backrefs.rxt:71	--features all	285c772b295c732b5c31
+tests/shown/backrefs.rxt:85	--features all --encoding=utf8	285c772b295c732b5c31
+tests/shown/backrefs.rxt:99	--features all	285c772b293d5c31
+tests/shown/long_text.rxt:143		283f3a5e7c78295b61625d2a615b61625d7b31327d63
+tests/shown/long_text.rxt:154	--encoding=utf8	283f3a5e7c78295b61625d2a615b61625d7b31327d63
+tests/shown/lookaround.rxt:81	--features all	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
+tests/shown/lookaround.rxt:93	--features all --encoding=utf8	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
+tests/shown/unicode_props.rxt:238	--features all --encoding=utf8	285c707b4c7d7b347d2978
+tests/shown/unicode_props.rxt:56	--features all --encoding=utf8	5c707b4c7d7b372c7d
+tests/shown/unicode_props.rxt:76	--features all --encoding=utf8	5c707b4c7d7b382c7d

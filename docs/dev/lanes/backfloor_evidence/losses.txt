@@ -1,0 +1,20 @@
+# built | the same with the floor in memory over the loop (gcc -O2, x86-64, instructions against main's f74e0e364, worst text, 8 KiB)
+00 byte built x1.076, floor in memory over the loop x1.000  \d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:[.,]\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?
+01 byte built x1.157, floor in memory over the loop x1.000  \bat (?:[A-Za-z_$][A-Za-z0-9_$]*\.){2,}[A-Za-z_$][A-Za-z0-9_$]*\((?:[A-Za-z0-9_$
+02 byte built x1.062, floor in memory over the loop x1.000  frank|fred
+03 byte built x1.062, floor in memory over the loop x1.000  a\dbcdefg\d+
+04 byte built x1.062, floor in memory over the loop x1.000  (?x)aâ©+b
+05 utf8 built x1.055, floor in memory over the loop x1.000  frank|fred
+06 utf8 built x1.111, floor in memory over the loop x1.000  frank|zred|brad
+07 utf8 built x1.111, floor in memory over the loop x1.000  [a[.b]c]d.]
+08 utf8 built x1.105, floor in memory over the loop x1.000  (?i:id-)(?:[a-z]+&(?i:b).*)
+09 utf8 built x1.060, floor in memory over the loop x1.000  ab(?<=b)[bc]d\w*e
+10 utf8 built x1.059, floor in memory over the loop x1.000  xy/users\d+
+11 utf8 built x1.059, floor in memory over the loop x1.000  xy[a-z]users\d+
+12 utf8 built x1.059, floor in memory over the loop x1.000  a\dbcdefg\d+
+13 utf8 built x1.059, floor in memory over the loop x1.000  ab[0-9a-f]cdefgh[xy]+
+14 utf8 built x1.062, floor in memory over the loop x1.062  (?<=xy)xy/users\d+
+# Row 14 keeps its loss with the floor in memory; with both artifacts built -fno-pie -no-pie (a table's address needs no register) it is x1.000.
+# reload.py S: forward loops that load the class table's address again for every byte
+moved byte 166 today 33 built 35 both 31
+moved utf8 224 today 5 built 10 both 5

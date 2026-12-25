@@ -585,14 +585,16 @@ static const CoverConj cover_conj[] = {
     { "C14", "proven",        "kit",       cc_proven },
 };
 
-/* The decision's KEY: the machines it read. A LOCATE ask made before the
+/* The decision's KEY: what it read, the machines and C1's finisher answer
+ * (the SEARCH's, never `fit.chosen`: [ENG-TDFA] U4d-ii). A LOCATE ask made before the
  * anchored machine is final (or before a `tagged` form swaps it) is answered
  * from the machines of that moment and not kept, so the memo cannot outlive
  * what it read. */
-static bool cover_key_holds(const Job *job, const PcrecCover *cv)
+static bool cover_key_holds(Ctx *cx, const PcrecCover *cv)
 {
+    const Job *job = cx->job;
     return cv->key_ok == job->anchored_ok && cv->key_st == job->adfa.st &&
-           cv->key_n == job->adfa.n && cv->key_fin == (int)job->fit.chosen;
+           cv->key_n == job->adfa.n && cv->key_fin == pcrec_cand_finisher_dfa(cx);
 }
 
 /* Whether the compile's `width` fact bounds a match's length: where it does,
@@ -609,7 +611,7 @@ static bool cover_width_bounded(const Ctx *cx)
 const PcrecCover *pcrec_cover(Ctx *cx)
 {
     Job *job = cx->job;
-    if (job->cover && cover_key_holds(job, job->cover)) return job->cover;
+    if (job->cover && cover_key_holds(cx, job->cover)) return job->cover;
     PcrecCover *cv = pcrec_arena_alloc(&cx->arena, sizeof *cv);
     CoverSt st;
     memset(&st, 0, sizeof st);
@@ -618,7 +620,7 @@ const PcrecCover *pcrec_cover(Ctx *cx)
     cv->key_ok = job->anchored_ok;
     cv->key_st = job->adfa.st;
     cv->key_n = job->adfa.n;
-    cv->key_fin = (int)job->fit.chosen;
+    cv->key_fin = pcrec_cand_finisher_dfa(cx);
     job->cover = cv;
     cv->why = NULL;
     for (size_t i = 0; i < sizeof cover_conj / sizeof cover_conj[0]; i++) {

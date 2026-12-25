@@ -3333,6 +3333,11 @@ def run_variants(args, variants, bases, patterns, full_population, flag_args, tr
 #   670 -> 669 and utf8 565 -> 562, 614 -> 611. Three of tests/modifiers/xmode_utf8.rxt's patterns (`(?x)a\\`, `(?x)[`,
 #   `(?xx)[`) were refused only because the reader cut them at U+2028; read whole, they compile. Measured with
 #   `--variant all --bases byte,utf8 --streams stderr`: 0 movers, no other floor below its pin.
+# RE-PINNED 2026-12-25 (lane corpwalk): the lowdfa and lowboth utf8 cells' `no-nullable-collapsed` floors 4 -> 2 and
+# their manifest witness `[^c]{0,4}$` -> `(?:ab){0,16000}`. 94c4a66d3 (K237) builds the utf8 start gate node only where
+# an empty match can lie before a non-ASCII byte, so `[^c]{0,4}$` and `(?m)[^c]{0,4}$` now build their DFA inside the
+# lowered 3000 elements and take the DFA engine (no VM listing, tag `refused`); at its parent both carry the tag. Right:
+# the DFA artifact of `[^c]{0,4}$` answers as libpcre2 does. No other floor or witness of these cells failed.
 VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                                     'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?'
                                                                                        b'!f)(?!g)(?!h)(?!i)(?!j)(?!k)'
@@ -3391,7 +3396,7 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                           'stderr-vm': 10}}},
                 ('lowboth', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                                     'no-linked-call': b'(?R)a',
-                                                                    'no-nullable-collapsed': b'[^c]{0,4}$',
+                                                                    'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                     'no-variable': b'${v}x',
                                                                     'yes-collapsed': b'a{500}'},
                                                    'emit-ir-auto[-fno-prefilter-collapse]': {'no-callout': b'a(?C)b',
@@ -3399,8 +3404,7 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                                              'no-variable': b'${v}x'},
                                                    'emit-ir-auto[-fno-prefilter]': {'no-callout': b'a(?C)b',
                                                                                     'no-linked-call': b'(?R)a',
-                                                                                    'no-nullable-collapsed': b'[^c]{0,4'
-                                                                                                             b'}$',
+                                                                                    'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                                     'no-variable': b'${v}x'},
                                                    'emit-ir-auto[-fprefilter]': {'yes-collapsed': b'(a){2,4}'},
                                                    'stderr': {'stderr-vm': b'(?:a+)+b'}},
@@ -3409,7 +3413,7 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                 'no-callout': 39,
                                                                 'no-dfa-overflow': 280,
                                                                 'no-linked-call': 18,
-                                                                'no-nullable-collapsed': 4,
+                                                                'no-nullable-collapsed': 2,
                                                                 'no-nullable-exact': 158,
                                                                 'no-size-cap': 417,
                                                                 'no-variable': 38,
@@ -3430,7 +3434,7 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                                 'no-dfa-overflow': 283,
                                                                                 'no-fno-prefilter': 1611,
                                                                                 'no-linked-call': 18,
-                                                                                'no-nullable-collapsed': 4,
+                                                                                'no-nullable-collapsed': 2,
                                                                                 'no-nullable-exact': 158,
                                                                                 'no-variable': 38,
                                                                                 'refused': 5386},
@@ -3491,14 +3495,13 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                          'refused-vm': 669,
                                                          'stderr-default': 48}}},
                 ('lowdfa', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
-                                                                   'no-nullable-collapsed': b'[^c]{0,4}$',
+                                                                   'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                    'no-variable': b'${v}x',
                                                                    'yes-collapsed': b'a{500}'},
                                                   'emit-ir-auto[-fno-prefilter-collapse]': {'no-callout': b'a(?C)b',
                                                                                             'no-variable': b'${v}x'},
                                                   'emit-ir-auto[-fno-prefilter]': {'no-callout': b'a(?C)b',
-                                                                                   'no-nullable-collapsed': b'[^c]{0,4'
-                                                                                                            b'}$',
+                                                                                   'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                                    'no-variable': b'${v}x'},
                                                   'stderr': {'stderr-vm': b'((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,'
                                                                           b'6}(){2,3}){1,2}){2,3}'}},
@@ -3507,7 +3510,7 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                'no-callout': 57,
                                                                'no-dfa-overflow': 287,
                                                                'no-linked-call': 141,
-                                                               'no-nullable-collapsed': 4,
+                                                               'no-nullable-collapsed': 2,
                                                                'no-nullable-exact': 171,
                                                                'no-variable': 45,
                                                                'refused': 5029,
@@ -3526,7 +3529,7 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                                'no-dfa-overflow': 292,
                                                                                'no-fno-prefilter': 1684,
                                                                                'no-linked-call': 141,
-                                                                               'no-nullable-collapsed': 4,
+                                                                               'no-nullable-collapsed': 2,
                                                                                'no-nullable-exact': 171,
                                                                                'no-variable': 45,
                                                                                'refused': 5007},

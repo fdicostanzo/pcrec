@@ -1,0 +1,38 @@
+# [\p{L}] x 500 at the peak, massif with pcrec_arena_alloc as an allocator (roll.py), by pass and site: main, then with the tree shared only (before the walk keeps its value)
+peak heap 513.8 MB, extra 129433
+  130.7 MB  25.4%  pcrec_lower_enc @compile.c:4044  <- u8_byte_class lower_enc.c:207
+   65.5 MB  12.7%  pcrec_lower_enc @compile.c:4044  <- u8_seq lower_enc.c:223
+   65.4 MB  12.7%  pcrec_lower_enc @compile.c:4044  <- pcrec_spine_build parse.c:93
+   32.7 MB   6.4%  pcrec_lower_enc @compile.c:4044  <- anf_merge_list altnf.c:934
+   32.7 MB   6.4%  pcrec_lower_enc @compile.c:4044  <- anf_heads_init altnf.c:675
+   32.6 MB   6.4%  pcrec_lower_enc @compile.c:4044  <- cpset_grow cpset.c:84
+   32.6 MB   6.4%  pcrec_lower_enc @compile.c:4044  <- u8_push_branch lower_enc.c:194
+   17.6 MB   3.4%  pcrec_parse_info @compile.c:3809  <- cpset_grow cpset.c:84
+   16.7 MB   3.3%  pcrec_emit_vm @compile.c:4376  <- rn_pos_row req.c:399
+   15.9 MB   3.1%  pcrec_emit_vm @compile.c:4376  <- pcrec_pd_pos desc.c:71
+   13.8 MB   2.7%  pcrec_emit_vm @compile.c:4376  <- pcrec_pd_cat desc.c:154
+   11.3 MB   2.2%  pcrec_emit_vm @compile.c:4376  <- pcrec_pd_alt desc.c:165
+    9.8 MB   1.9%  pcrec_emit_vm @compile.c:4376  <- pcrec_pd_pos desc.c:72
+    8.5 MB   1.6%  pcrec_emit_vm @compile.c:4376  <- pd_cat_group desc.c:87
+    7.7 MB   1.5%  pcrec_emit_vm @compile.c:4376  <- rb_pos_set req.c:1163
+    5.3 MB   1.0%  pcrec_emit_vm @compile.c:4376  <- pd_hull desc.c:102
+    5.2 MB   1.0%  pcrec_facts_seal_e2 @compile.c:4060  <- go_cat groups.c:304
+    5.0 MB   1.0%  pcrec_facts_seal_e2 @compile.c:4060  <- go_cat groups.c:305
+    2.0 MB   0.4%  pcrec_emit_vm @compile.c:4376  <- pd_byte_join desc.c:215
+    0.8 MB   0.2%  in 27 places, all below massif's threshold (0 @?  <- in 27 places, all below massif's threshold (0 
+
+peak heap 121.3 MB, extra 33641
+   17.6 MB  14.5%  pcrec_parse_info @compile.c:3809  <- cpset_grow cpset.c:84
+   16.8 MB  13.8%  pcrec_emit_vm @compile.c:4376  <- rn_pos_row req.c:399
+   16.0 MB  13.2%  pcrec_emit_vm @compile.c:4376  <- pcrec_pd_pos desc.c:71
+   13.8 MB  11.4%  pcrec_emit_vm @compile.c:4376  <- pcrec_pd_cat desc.c:154
+   11.3 MB   9.3%  pcrec_emit_vm @compile.c:4376  <- pcrec_pd_alt desc.c:165
+    9.8 MB   8.1%  pcrec_emit_vm @compile.c:4376  <- pcrec_pd_pos desc.c:72
+    8.5 MB   7.0%  pcrec_emit_vm @compile.c:4376  <- pd_cat_group desc.c:87
+    7.7 MB   6.4%  pcrec_emit_vm @compile.c:4376  <- rb_pos_set req.c:1163
+    5.3 MB   4.4%  pcrec_emit_vm @compile.c:4376  <- pd_hull desc.c:102
+    5.2 MB   4.3%  pcrec_facts_seal_e2 @compile.c:4060  <- go_cat groups.c:304
+    5.0 MB   4.1%  pcrec_facts_seal_e2 @compile.c:4060  <- go_cat groups.c:305
+    2.4 MB   1.9%  pcrec_emit_vm @compile.c:4376  <- pd_byte_join desc.c:215
+    0.3 MB   0.2%  pcrec_lower_enc @compile.c:4044  <- u8_seq lower_enc.c:226
+    0.3 MB   0.2%  pcrec_lower_enc @compile.c:4044  <- u8_byte_class lower_enc.c:210

@@ -1,0 +1,14 @@
+# [REQ-LOOKAHEAD-BYTE] (docs/dev/plan.md): the `@` a positive lookahead needs is not in the needed set, so on 30 `a`s
+# pcrec gives up (-2) where libpcre2 10.46 answers no match. The short subjects are tests/shown/lookaround.rxt.
+# libpcre2 needs its match limit raised to answer (limit=1 in the .gen.py; ~2 min to regenerate).
+
+# pcre2-only
+pattern (?=([a-z]+)+@)a
+features all
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+# pcre2-only
+pattern ^(?=([a-z]+)+@)a
+features all
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+

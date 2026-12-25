@@ -205,6 +205,10 @@ PCREC_XAXIS(11, START_PINNED, "--harness=no-start-pinned", PCREC_AXIS_DEFAULT_ON
  * (docs/spec/tuning.md §2.19). */
 PCREC_XAXIS(12, START_WIDTH, "--harness=no-start-width", PCREC_AXIS_DEFAULT_ON)
 PCREC_XAXIS(13, START_LANDING, "--harness=no-start-landing", PCREC_AXIS_DEFAULT_ON)
+/* The reverse pass stops where the forward scan started (docs/spec/tuning.md
+ * §2.62). A test lever (D195): its risk is a wrong answer, and a caller has
+ * `-fno-req-handoff`, which leaves no moved start to stop at. */
+PCREC_XAXIS(21, REV_FLOOR, "--harness=no-rev-floor", PCREC_AXIS_DEFAULT_ON)
 /* [OPT-REVEND] the reverse-from-end LOCATE row (`rev-end`). */
 PCREC_AXIS(PCREC_NO_REV_END,      "-fno-rev-end",      0, "", PCREC_AXIS_DEFAULT_ON)
 /* [D164 B3] the `rev-end` walk's one-walk forms (`rev-end-form`). */

@@ -1,0 +1,262 @@
+# Backreferences.
+# Patterns shown to the owner (tests/shown/CLAUDE.md). Generated from the .gen.py beside this file;
+# every expectation is libpcre2 10.46's.
+
+pattern ([a-z]+)[0-9]\1
+features all
+m "-- abc7abc --" 3 10
+g 1 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abc7abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 17
+g 1 10 13
+n "abc7abd"
+n ""
+mg "abc7abc ; abc7abc ; abc7abc" 3
+
+# pcre2-only
+pattern ([a-z]+)[0-9]\1
+features all
+encoding utf8
+m "-- abc7abc --" 3 10
+g 1 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abc7abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 17
+g 1 10 13
+n "abc7abd"
+n ""
+mg "abc7abc ; abc7abc ; abc7abc" 3
+
+pattern ([a-z])[a-z]*\1[0-9]
+features all
+m "-- xyzx4 --" 3 8
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xyzx4 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 10 11
+n "xyz4"
+n ""
+mg "xyzx4 ; xyzx4 ; xyzx4" 3
+
+# pcre2-only
+pattern ([a-z])[a-z]*\1[0-9]
+features all
+encoding utf8
+m "-- xyzx4 --" 3 8
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xyzx4 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 10 11
+n "xyz4"
+n ""
+mg "xyzx4 ; xyzx4 ; xyzx4" 3
+
+pattern (\bfoo)\1
+features all
+m "-- foofoo --" 3 9
+g 1 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foofoo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 10 13
+n "xfoofoo foo foo"
+n ""
+mg "foofoo ; foofoo ; foofoo" 3
+
+# pcre2-only
+pattern (\bfoo)\1
+features all
+encoding utf8
+m "-- foofoo --" 3 9
+g 1 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foofoo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 10 13
+n "xfoofoo foo foo"
+n ""
+mg "foofoo ; foofoo ; foofoo" 3
+
+pattern (\w+)\s+\1
+features all
+m "-- the  the --" 3 11
+g 1 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 the  the \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 18
+g 1 10 13
+n "the thn"
+n ""
+m "the then" 0 7
+g 1 0 3
+mg "the  the ; the  the ; the  the" 3
+mg "a a b b c c" 3
+
+# pcre2-only
+pattern (\w+)\s+\1
+features all
+encoding utf8
+m "-- the  the --" 3 11
+g 1 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 the  the \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 18
+g 1 10 13
+n "the thn"
+n ""
+m "the then" 0 7
+g 1 0 3
+mg "the  the ; the  the ; the  the" 3
+mg "a a b b c c" 3
+
+pattern (\w+)=\1
+features all
+m "-- on=on --" 3 8
+g 1 3 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 on=on \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 10 12
+n "on=off"
+n ""
+mg "on=on ; on=on ; on=on" 3
+
+# pcre2-only
+pattern (\w+)=\1
+features all
+encoding utf8
+m "-- on=on --" 3 8
+g 1 3 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 on=on \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 10 12
+n "on=off"
+n ""
+mg "on=on ; on=on ; on=on" 3
+
+pattern (["']).*?\1
+features all
+m "-- \x22a'\xc3\xa9\xe2\x82\xac\x22 --" 3 12
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x22a'\xc3\xa9\xe2\x82\xac\x22 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 19
+g 1 10 11
+n "\x22abc'"
+n ""
+mg "\x22a'\xc3\xa9\xe2\x82\xac\x22 ; \x22a'\xc3\xa9\xe2\x82\xac\x22 ; \x22a'\xc3\xa9\xe2\x82\xac\x22" 3
+mg "'x' \x22y\x22 ''" 3
+
+# pcre2-only
+pattern (["']).*?\1
+features all
+encoding utf8
+m "-- \x22a'\xc3\xa9\xe2\x82\xac\x22 --" 3 12
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x22a'\xc3\xa9\xe2\x82\xac\x22 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 19
+g 1 10 11
+n "\x22abc'"
+n ""
+mg "\x22a'\xc3\xa9\xe2\x82\xac\x22 ; \x22a'\xc3\xa9\xe2\x82\xac\x22 ; \x22a'\xc3\xa9\xe2\x82\xac\x22" 3
+mg "'x' \x22y\x22 ''" 3
+
+pattern <(\w+)>[^<]*</\1>
+features all
+m "-- <b>\xc3\xa9 \xf0\x9f\x98\x80</b> --" 3 17
+g 1 4 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 <b>\xc3\xa9 \xf0\x9f\x98\x80</b> \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 24
+g 1 11 12
+n "<b>x</i>"
+n ""
+mg "<b>\xc3\xa9 \xf0\x9f\x98\x80</b> ; <b>\xc3\xa9 \xf0\x9f\x98\x80</b> ; <b>\xc3\xa9 \xf0\x9f\x98\x80</b>" 3
+
+# pcre2-only
+pattern <(\w+)>[^<]*</\1>
+features all
+encoding utf8
+m "-- <b>\xc3\xa9 \xf0\x9f\x98\x80</b> --" 3 17
+g 1 4 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 <b>\xc3\xa9 \xf0\x9f\x98\x80</b> \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 24
+g 1 11 12
+n "<b>x</i>"
+n ""
+mg "<b>\xc3\xa9 \xf0\x9f\x98\x80</b> ; <b>\xc3\xa9 \xf0\x9f\x98\x80</b> ; <b>\xc3\xa9 \xf0\x9f\x98\x80</b>" 3
+
+pattern (\w)(?:\1|x)y
+features all
+m "-- aay --" 3 6
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 aay \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+g 1 10 11
+n "aby"
+n ""
+m "qxy" 0 3
+g 1 0 1
+mg "aay ; aay ; aay" 3
+
+# pcre2-only
+pattern (\w)(?:\1|x)y
+features all
+encoding utf8
+m "-- aay --" 3 6
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 aay \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+g 1 10 11
+n "aby"
+n ""
+m "qxy" 0 3
+g 1 0 1
+mg "aay ; aay ; aay" 3
+
+pattern ([abc])\1
+features all
+m "-- bb --" 3 5
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bb \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 12
+g 1 10 11
+n "abcab"
+n ""
+mg "bb ; bb ; bb" 3
+
+# pcre2-only
+pattern ([abc])\1
+features all
+encoding utf8
+m "-- bb --" 3 5
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bb \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 12
+g 1 10 11
+n "abcab"
+n ""
+mg "bb ; bb ; bb" 3
+
+pattern (true|false)=\1
+features all
+m "-- false=false --" 3 14
+g 1 3 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 false=false \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 21
+g 1 10 15
+n "true=false"
+n ""
+mg "false=false ; false=false ; false=false" 3
+
+# pcre2-only
+pattern (true|false)=\1
+features all
+encoding utf8
+m "-- false=false --" 3 14
+g 1 3 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 false=false \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 21
+g 1 10 15
+n "true=false"
+n ""
+mg "false=false ; false=false ; false=false" 3
+
+pattern (a+)x\1
+features all
+m "-- aaxaa --" 3 8
+g 1 3 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 aaxaa \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 10 12
+n "aax"
+n ""
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaxaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 0 81
+g 1 0 40
+mg "aaxaa ; aaxaa ; aaxaa" 3
+
+# pcre2-only
+pattern (a+)x\1
+features all
+encoding utf8
+m "-- aaxaa --" 3 8
+g 1 3 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 aaxaa \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 10 12
+n "aax"
+n ""
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaxaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 0 81
+g 1 0 40
+mg "aaxaa ; aaxaa ; aaxaa" 3
+
