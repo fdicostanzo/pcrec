@@ -8,8 +8,7 @@ The question: for which small DFAs is a branch per state faster than today's tab
 Everything needed is built, checked and queued for tonight. No answer yet.
 
 - **34 ordinary patterns**, from the test corpus and the bench's lists, 2 to 65 forward states (`jumptab_evidence/pats.py`), five of them keyword lists.
-- **Every form is today's own C with only its loops replaced**, so the first search, the length and needed-byte checks and the way the start is found are the same text.
-  Replaced: the forward walk, the backward walk, and the match-here entry's walk.
+- **Every form is today's own C with only its loops replaced**, so the first search, the length and needed-byte checks and the way the start is found are the same text. Replaced: the forward walk, the backward walk, and the match-here entry's walk.
 
 | form | what it is |
 |---|---|
@@ -35,15 +34,10 @@ What is known without timing (`size.tsv`; whole object, search and match-here):
 
 ## Decisions
 
-1. The rule is `jumptab_evidence/VERDICT_RULE.md`, committed at d2a7a4203 before the run; `ana.py` carries it out.
-   DISCLOSED: before it was written I had read a smoke run of four patterns (`lower`, `mail`, `kw5`, `quad`) taken at load 5. They are in the half used to choose, not the half that judges.
-   A later one-round dry run was read only for its flags, exit codes and length.
-2. Today's scan edge jumps over states by counting a run, so the tables of 14 patterns do not hold the whole machine. The generated forms start from `-fno-scan-edge`;
-   the generator stops if that flag moves any stamp of the search, the needed bytes or the start. `today` keeps its edge.
+1. The rule is `jumptab_evidence/VERDICT_RULE.md`, committed at d2a7a4203 before the run; `ana.py` carries it out. DISCLOSED: before it was written I had read a smoke run of four patterns (`lower`, `mail`, `kw5`, `quad`) taken at load 5. They are in the half used to choose, not the half that judges. A later one-round dry run was read only for its flags, exit codes and length.
+2. Today's scan edge jumps over states by counting a run, so the tables of 14 patterns do not hold the whole machine. The generated forms start from `-fno-scan-edge`; the generator stops if that flag moves any stamp of the search, the needed bytes or the start. `today` keeps its edge.
 3. A search cell counts only where the machine takes 0.05 steps a byte or more (169 do); elsewhere the first search does all the work and every form is equal.
-4. **Growth texts are weak for some patterns.** `eqword`, `eqline` and `hex0x` have none: their needed byte is itself enough for a match. For `lower`, `nondig`, `dig8`
-   the text never starts a match. For `wdig`, `abcd`, `mail5`, `quad3` and `isots` the needed run IS a match, so it is there only reversed and the needed-run check may end the search at once.
-   The rule's "safe" therefore says little for these eleven; read the VM's growth on the others.
+4. **Growth texts are weak for some patterns.** `eqword`, `eqline` and `hex0x` have none: their needed byte is itself enough for a match. For `lower`, `nondig`, `dig8` the text never starts a match. For `wdig`, `abcd`, `mail5`, `quad3` and `isots` the needed run IS a match, so it is there only reversed and the needed-run check may end the search at once. The rule's "safe" therefore says little for these eleven; read the VM's growth on the others.
 5. On `mail` and `abatc` at 32 KB the VM gives up at its own work limit. The rule counts that as a loss for the VM.
 
 ## Checks run
@@ -58,8 +52,7 @@ What is known without timing (`size.tsv`; whole object, search and match-here):
 
 ## State at handoff
 
-- OWED: queue job `295-jumptab-time`, not before 01:03 on 2026-12-25, held while load is 3 or more; est 8 minutes, cap 35. Output `/var/tmp/pcrec-pcrec/scratch/jumptab/time.tsv`;
-  done when the job log says `time.py COMPLETE cells 204`. Then `python3 -B docs/dev/lanes/jumptab_evidence/ana.py` prints every table and verdict.
+- OWED: queue job `295-jumptab-time`, not before 01:03 on 2026-12-25, held while load is 3 or more; est 8 minutes, cap 35. Output `/var/tmp/pcrec-pcrec/scratch/jumptab/time.tsv`; done when the job log says `time.py COMPLETE cells 204`. Then `python3 -B docs/dev/lanes/jumptab_evidence/ana.py` prints every table and verdict.
 - It runs programs in that scratch directory: keep it, and leave this worktree as it is, until the job has ended.
 - To rebuild from nothing: `build.py texts prog answers plant` (about 3 minutes, one process).
 - Rulings applied: R-1, R-2, R-3 and the box crash rule.
