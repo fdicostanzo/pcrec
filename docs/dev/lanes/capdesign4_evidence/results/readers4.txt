@@ -1,0 +1,84 @@
+== cand_finish_of: 37 sites in 28 functions
+   emit_dfa.c site_kind_of 1563
+   emit_dfa.c emit_dead_group_fill 2173
+   emit_dfa.c emit_info_def 3863
+   emit_dfa.c pf_emit_handoff 9266
+   emit_dfa.c req_route_one_attempt 10066
+   emit_dfa.c req_handoff_applies 10433
+   emit_dfa.c pf_handoff_applies 10794
+   emit_dfa.c req_reentered 10821
+   emit_dfa.c pcrec_req_site_in_prefilter 10831
+   emit_dfa.c pcrec_req_handoff_in_vm 10840
+   emit_dfa.c cand_finish_ask_as 12904
+   emit_dfa.c dfa_match_of 12932
+   emit_dfa.c req_pick_shadow 13196
+   emit_dfa.c pcrec_cand_finish_needs 13906 13907
+   emit_dfa.c pcrec_cand_lang_exact 13945
+   emit_dfa.c pcrec_cand_finisher_dfa 14038
+   emit_dfa.c cand_recover_asker 14095 14099
+   emit_dfa.c cand_path_of 14226 14227
+   emit_dfa.c dfa_form_derive 15017
+   emit_dfa.c empty_finish_ask 15768
+   emit_dfa.c unanch_scan 15807
+   emit_dfa.c emit_unanchored 16000 16007 16022
+   emit_dfa.c dfa_search_calls_match 16258 16260
+   emit_dfa.c cand_project 16309
+   emit_dfa.c emit_rev_end_tagged 16460
+   emit_dfa.c emit_rev_end 16883 16981
+   emit_dfa.c attempt_entry 17425 17427 17440
+   emit_dfa.c emit_attempt 18063
+== dfa_writes_entries: 2 sites in 2 functions
+   emit_dfa.c emit_search_head 2360
+   emit_dfa.c emit_orientation_block 18161
+== chosen: 40 sites in 25 functions
+   compile.c fit_collapse_applies 1427
+   compile.c fit_premul_applies 1581
+   compile.c fit_prefilter_applies 1620
+   compile.c fit_decline_dfa_applies 1697
+   compile.c size_term_applies 2559
+   compile.c unroll_could_fit 2570
+   compile.c size_raise_note 2626
+   compile.c compile_driver 3505 3605 3932 4038 4115 4279 4283 4318 4539 4560 4646
+   compound.c a1_attempt_all 253
+   emit_dfa.c cand_finish_of 4397
+   emit_dfa.c dfa_writes_entries 4410
+   emit_dfa.c pf_vm_start_applies 9592
+   emit_iter.c retry_machine_applies 36
+   emit_iter.c retry_matcher_applies 41
+   facts.c pf_choose_req_run 412
+   internal.h pcrec_job_has_forward_scan 6151
+   known.c cover_key_holds 595
+   known.c pcrec_cover 621
+   ksrc.c pcrec_ks_pick 468 472
+   lmwalk.c lm_key_holds 350
+   lmwalk.c pcrec_lmwalk 370
+   select_engine.c run_possessify 834
+   select_engine.c run_revdet 853
+   select_engine.c prefilter_decision 1368 1484
+   select_engine.c pcrec_select_engine 1853 1860 1867 1877
+== entry-name: 27 sites in 21 functions
+   emit_comb.c fwd_in -> s->in 105
+   emit_comb.c fwd_in -> s->entry 113 122
+   emit_comb.c head_name -> e 184
+   emit_comb.c fwd_own -> in_ent 238 246
+   emit_comb.c emit_match_def -> PCREC_ENTRY_MATCH 425
+   emit_comb.c emit_match_def -> PCREC_ENTRY_SEARCH 435
+   emit_comb.c emit_match_caps_def -> PCREC_ENTRY_MATCH_CAPS 456
+   emit_comb.c emit_match_caps_def -> PCREC_ENTRY_SEARCH 466
+   emit_comb.c emit_nomatch_match_def -> PCREC_ENTRY_MATCH 490
+   emit_comb.c emit_anchored_match_caps_def -> PCREC_ENTRY_MATCH_CAPS 525
+   emit_comb.c emit_anchored_match_caps_def -> PCREC_ENTRY_MATCH 529
+   emit_comb.c emit_forwarder -> e 616
+   emit_compound.c pcrec_emit_compound_match -> e 136
+   emit_dfa.c decl_name -> e 611
+   emit_dfa.c emit_utf_check -> PCREC_ENTRY_VALID_UPTO 825
+   emit_dfa.c emit_search_head -> ent 2337
+   emit_dfa.c info_entry_ref -> e 3540
+   emit_dfa.c emit_rev_end_tagged -> PCREC_ENTRY_MATCH 16465
+   emit_dfa.c emit_rev_end -> PCREC_ENTRY_MATCH 16986
+   emit_dfa.c emit_anchored_match_def -> PCREC_ENTRY_MATCH 17281
+   emit_iter.c pcrec_emit_next_decl -> e 164
+   emit_iter.c emit_controllers -> PCREC_ENTRY_NEXT 417
+   emit_iter.c pcrec_emit_iterate -> PCREC_ENTRY_SEARCH 478
+   emit_vm.c vm_emit_vars_resolve -> PCREC_ENTRY_VAR_VALID 13319
+   entries.c pcrec_entry_call_text -> e 587

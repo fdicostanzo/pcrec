@@ -1,0 +1,1 @@
+TOTAL inline all patterns=32 texts=9418 long=252 calls=254794 matches=188120 long-matches=221 wrong=0 search-give-ups=0 here-give-ups=0 skipped=0 no-long-match=20

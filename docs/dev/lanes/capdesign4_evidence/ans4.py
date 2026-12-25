@@ -53,7 +53,7 @@ def main(pop, tab, mode, which, out):
             rows.append((i, "{%d,%s,%s,%d,%s,%d,%d,p%d_search,(int (*)(const unsigned char *, size_t, size_t, ptrdiff_t (*)[2], const void *))p%d_search_in,p%d_match_caps,p%d_next,a%d}" % (
                 i, q(pb), q(pat.encode("unicode_escape")), len(pb), opt, u, nc, i, i, i, i, i)))
         with open(d + "/tab.h", "w") as f: f.write(inc + TAB + ",\n".join(r for _, r in rows) + "};\n")
-        g = subprocess.run(["gcc", os.environ.get("CC1", "-O1"), "-w", "-I", d, HERE + "/ans4.c"] + ["%s/p%d.c" % (d, i) for i, _ in rows]
+        g = subprocess.run(["gcc", *os.environ.get("CC1", "-O1").split(), "-w", "-I", d, HERE + "/ans4.c"] + ["%s/p%d.c" % (d, i) for i, _ in rows]
                            + ["-lpcre2-8", "-o", d + "/x"], capture_output=True, text=True)
         if g.returncode: print("CC-FAIL", d, g.stderr[:600]); tot["cc-fail"] += 1; continue
         g = subprocess.run([ROOT + "/scripts/watchdog", "-s", "400", "-m", "2g", "-c", "390", "-S", "capdesign4", "--", d + "/x", "3"], capture_output=True)

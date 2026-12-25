@@ -12,6 +12,9 @@
 #include "tab.h"
 #define NP (int)(sizeof P / sizeof *P)
 #define BIG 4000000
+#ifndef SHOW
+#define SHOW 2
+#endif
 static long texts, ltexts, longm, cells, matches, bad, giveup, heregive, skipped;
 static int cur;
 static pcre2_match_data *md;
@@ -34,7 +37,7 @@ static void chk(int i, const char *w, const unsigned char *s, size_t n, size_t p
         }
     if (ok) return;
     if (rc < -1) giveup++; else bad++;
-    if (cur++ >= 2) return;
+    if (cur++ >= SHOW) return;
     printf("%s\t%d\t%s\t%s\tn=%zu pos=%zu rc=%d pcre2=%d", rc < -1 ? "GIVEUP" : "BAD", P[i].id, P[i].esc, w, n, p, rc, prc);
     if (rc > 0) printf(" got %td,%td", c[0][0], c[0][1]);
     if (prc > 0) printf(" want %zu,%zu", ov[0], ov[1]);

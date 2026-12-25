@@ -1,0 +1,193 @@
+== edge0
+      8 call census dfa - -
+    452 call census split - -
+     10 call census split tie -
+      1 call census split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+     32 call census vm - EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+    127 call gen refused - -
+    325 call gen split - -
+    355 call gen split tie -
+      9 call gen split tie EDGE rx__match->rx_match_deep,rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+     40 call gen split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+     79 call gen vm - EDGE rx__find->rx_match_anchored
+    176 call gen vm - EDGE rx_search_run->rx_match_anchored
+    133 call gen vm tie EDGE rx__find->rx_match_anchored
+    256 call gen vm tie EDGE rx_search_run->rx_match_anchored
+      5 call hand split - -
+      2 call hand split tie -
+      3 call hand split tie EDGE rx__match->rx_match_deep,rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+      3 call hand split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+      8 inline census dfa - -
+    452 inline census split - -
+     11 inline census split tie -
+     32 inline census vm - EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+    127 inline gen refused - -
+    325 inline gen split - -
+    404 inline gen split tie -
+     79 inline gen vm - EDGE rx__find->rx_match_anchored
+    176 inline gen vm - EDGE rx_search_run->rx_match_anchored
+    133 inline gen vm tie EDGE rx__find->rx_match_anchored
+    256 inline gen vm tie EDGE rx_search_run->rx_match_anchored
+      5 inline hand split - -
+      8 inline hand split tie -
+      8 reloc census dfa - -
+    453 reloc census split - -
+     10 reloc census split tie -
+     32 reloc census vm - EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+    131 reloc gen refused - -
+    347 reloc gen split - -
+    378 reloc gen split tie -
+     79 reloc gen vm - EDGE rx__find->rx_match_anchored
+    176 reloc gen vm - EDGE rx_search_run->rx_match_anchored
+    133 reloc gen vm tie EDGE rx__find->rx_match_anchored
+    256 reloc gen vm tie EDGE rx_search_run->rx_match_anchored
+      6 reloc hand split - -
+      7 reloc hand split tie -
+     26 today census vm - EDGE rx__find->rx_match_anchored
+     32 today census vm - EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+    435 today census vm - EDGE rx_search_run->rx_match_anchored
+      1 today census vm tie EDGE rx__find->rx_match_anchored
+      9 today census vm tie EDGE rx_search_run->rx_match_anchored
+    131 today gen refused - -
+    181 today gen vm - EDGE rx__find->rx_match_anchored
+    421 today gen vm - EDGE rx_search_run->rx_match_anchored
+    258 today gen vm tie EDGE rx__find->rx_match_anchored
+    509 today gen vm tie EDGE rx_search_run->rx_match_anchored
+      6 today hand vm - EDGE rx_search_run->rx_match_anchored
+      7 today hand vm tie EDGE rx_search_run->rx_match_anchored
+== edge2
+      8 call census dfa - -
+    450 call census split - -
+     10 call census split tie -
+      1 call census split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+      2 call census vm - EDGE rx__find->rx_match_anchored
+     32 call census vm - EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+    127 call gen refused - -
+    325 call gen split - -
+    355 call gen split tie -
+      9 call gen split tie EDGE rx__match->rx_match_deep,rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+     40 call gen split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+     79 call gen vm - EDGE rx__find->rx_match_anchored
+    176 call gen vm - EDGE rx_search_run->rx_match_anchored
+    133 call gen vm tie EDGE rx__find->rx_match_anchored
+    256 call gen vm tie EDGE rx_search_run->rx_match_anchored
+      5 call hand split - -
+      2 call hand split tie -
+      3 call hand split tie EDGE rx__match->rx_match_deep,rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+      3 call hand split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+      8 inline census dfa - -
+    450 inline census split - -
+     11 inline census split tie -
+      2 inline census vm - EDGE rx__find->rx_match_anchored
+     32 inline census vm - EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+    127 inline gen refused - -
+    325 inline gen split - -
+    404 inline gen split tie -
+     79 inline gen vm - EDGE rx__find->rx_match_anchored
+    176 inline gen vm - EDGE rx_search_run->rx_match_anchored
+    133 inline gen vm tie EDGE rx__find->rx_match_anchored
+    256 inline gen vm tie EDGE rx_search_run->rx_match_anchored
+      5 inline hand split - -
+      8 inline hand split tie -
+      8 reloc census dfa - -
+    451 reloc census split - -
+     10 reloc census split tie -
+      2 reloc census vm - EDGE rx__find->rx_match_anchored
+     32 reloc census vm - EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+    131 reloc gen refused - -
+    347 reloc gen split - -
+    378 reloc gen split tie -
+     79 reloc gen vm - EDGE rx__find->rx_match_anchored
+    176 reloc gen vm - EDGE rx_search_run->rx_match_anchored
+    133 reloc gen vm tie EDGE rx__find->rx_match_anchored
+    256 reloc gen vm tie EDGE rx_search_run->rx_match_anchored
+      6 reloc hand split - -
+      7 reloc hand split tie -
+== edge-2
+      8 call census dfa - -
+    452 call census split - -
+     10 call census split tie -
+      1 call census split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+     32 call census vm - EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+    127 call gen refused - -
+    325 call gen split - -
+    355 call gen split tie -
+      9 call gen split tie EDGE rx__match->rx_match_deep,rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+     40 call gen split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+     79 call gen vm - EDGE rx__find->rx_match_anchored
+    176 call gen vm - EDGE rx_search_run->rx_match_anchored
+    133 call gen vm tie EDGE rx__find->rx_match_anchored
+    256 call gen vm tie EDGE rx_search_run->rx_match_anchored
+      5 call hand split - -
+      2 call hand split tie -
+      3 call hand split tie EDGE rx__match->rx_match_deep,rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+      3 call hand split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+      8 inline census dfa - -
+    452 inline census split - -
+     11 inline census split tie -
+     32 inline census vm - EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+    127 inline gen refused - -
+    325 inline gen split - -
+    404 inline gen split tie -
+     79 inline gen vm - EDGE rx__find->rx_match_anchored
+    176 inline gen vm - EDGE rx_search_run->rx_match_anchored
+    133 inline gen vm tie EDGE rx__find->rx_match_anchored
+    256 inline gen vm tie EDGE rx_search_run->rx_match_anchored
+      5 inline hand split - -
+      8 inline hand split tie -
+      8 reloc census dfa - -
+    453 reloc census split - -
+     10 reloc census split tie -
+     32 reloc census vm - EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+    131 reloc gen refused - -
+    347 reloc gen split - -
+    378 reloc gen split tie -
+     79 reloc gen vm - EDGE rx__find->rx_match_anchored
+    176 reloc gen vm - EDGE rx_search_run->rx_match_anchored
+    133 reloc gen vm tie EDGE rx__find->rx_match_anchored
+    256 reloc gen vm tie EDGE rx_search_run->rx_match_anchored
+      6 reloc hand split - -
+      7 reloc hand split tie -
+== edgeu
+      8 call census-as-utf8 dfa - -
+    421 call census-as-utf8 split - -
+      9 call census-as-utf8 split tie -
+      1 call census-as-utf8 split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+      5 call census-as-utf8 vm - EDGE rx__find->rx_match_anchored
+     32 call census-as-utf8 vm - EDGE rx__find->rx_match_anchored,rx__retry->rx__match_notempty
+      8 inline census-as-utf8 dfa - -
+    421 inline census-as-utf8 split - -
+     10 inline census-as-utf8 split tie -
+      5 inline census-as-utf8 vm - EDGE rx__find->rx_match_anchored
+     32 inline census-as-utf8 vm - EDGE rx__find->rx_match_anchored,rx__retry->rx__match_notempty
+      8 reloc census-as-utf8 dfa - -
+    422 reloc census-as-utf8 split - -
+      9 reloc census-as-utf8 split tie -
+      5 reloc census-as-utf8 vm - EDGE rx__find->rx_match_anchored
+     32 reloc census-as-utf8 vm - EDGE rx__find->rx_match_anchored,rx__retry->rx__match_notempty
+== edgen
+    430 call census split - -
+     26 call census split - EDGE rx__retry->rx__match_notempty
+     10 call census split tie -
+      1 call census split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+      6 call census split tie EDGE rx__retry->rx__match_notempty
+     30 call census vm - EDGE rx_search_run->rx_match_anchored
+      5 call hand split - -
+      2 call hand split tie -
+      3 call hand split tie EDGE rx__match->rx_match_deep,rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+      3 call hand split tie EDGE rx__match->rx_match_run,rx_match_run->rx_match_anchored,rx_prefilter->rx__match
+    430 inline census split - -
+     26 inline census split - EDGE rx__retry->rx__match_notempty
+     11 inline census split tie -
+      6 inline census split tie EDGE rx__retry->rx__match_notempty
+     30 inline census vm - EDGE rx_search_run->rx_match_anchored
+      5 inline hand split - -
+      8 inline hand split tie -
+     26 today census vm - EDGE rx__find->rx_match_anchored
+     26 today census vm - EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+    435 today census vm - EDGE rx_search_run->rx_match_anchored
+      1 today census vm tie EDGE rx__find->rx_match_anchored
+      6 today census vm tie EDGE rx__retry->rx__match_notempty,rx_search_run->rx_match_anchored
+      9 today census vm tie EDGE rx_search_run->rx_match_anchored
+      6 today hand vm - EDGE rx_search_run->rx_match_anchored
+      7 today hand vm tie EDGE rx_search_run->rx_match_anchored
