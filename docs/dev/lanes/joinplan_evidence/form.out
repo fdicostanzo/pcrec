@@ -1,0 +1,4 @@
+PLANT=0 rc=0 
+PLANT=1 rc=1 error: macro ‘ROW’ requires 4 arguments, but only 3 given
+PLANT=2 rc=1 error: macro ‘ROW’ requires 5 arguments, but only 4 given
+PLANT=3 rc=1 error: expected expression before ‘,’ token

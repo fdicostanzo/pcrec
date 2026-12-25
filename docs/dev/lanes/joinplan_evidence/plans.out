@@ -1,0 +1,10 @@
+rows 1690 errors 0
+probe with nothing struck writes main's bytes and result: 1690 of 1690 []
+compile 1562 different artifacts per pattern over 5 machine plans [(1, 206), (2, 218), (3, 939), (4, 199)]
+    default compiles 1562 is the default 1562
+    dfa compiles 1091 is the default 969
+    vm-alone compiles 1554 is the default 232
+    vm+scan compiles 1345 is the default 345
+    vm+loose scan compiles 1346 is the default 279
+compile CPU ms: median 2.42, 95 % 8.17, sum 7909
+in machine builds ms: median 0.046, 95 % 0.618, sum 1350 = 17 %

@@ -1,0 +1,12 @@
+corpus patterns 6760 | refused for a limit 14 | of these, another choice compiles 0
+   refusal 7 pcrec: character code point value in \x{...} is too large (max U+NFF under encoding 'byte') (pattern offset N)
+   refusal 5 pcrec: pattern too large: at least N bytes of emitted code (limit N), which gcc cannot compile in reasonable time. Repeat counts MULTIPLY through nesting -- lo
+   refusal 1 pcrec: pattern too large: N bytes of emitted code (limit N), which gcc cannot compile in reasonable time. Repeat counts MULTIPLY through nesting -- lower a cou
+   refusal 1 pcrec: pattern too large: N bytes of emitted code (limit N), which gcc cannot compile in reasonable time. Repeat counts MULTIPLY through nesting -- lower a coun
+made up patterns 143 | refused for a limit 7 | of these, another choice compiles 2
+   refusal 5 pcrec: pattern too large: at least N bytes of emitted code (limit N), which gcc cannot compile in reasonable time. Repeat counts MULTIPLY through nesting -- lo
+   refusal 1 pcrec: pattern too large: nested bounded repeats would replicate a body N times in total (limit N). Repetition counts MULTIPLY through nesting -- lower a count,
+   refusal 1 pcrec: pattern too large: N bytes of emitted code (limit N), which gcc cannot compile in reasonable time. Repeat counts MULTIPLY through nesting -- lower a cou
+   HOLE '(?:(?:(?:(?:(?:[ab]c?){7}){7}){7}){7}){7}' byte | pcrec: pattern too large: at least 1500097 bytes of emitted code (limit 500000), which gcc cannot compile in reasonable time. Repeat counts MULTIPLY through nesting -- lo | ['--unroll=1', '--engine=vm --unroll=1', '--engine=vm --unroll=1 -fno-prefilter']
+   HOLE '(?:(?:(?:(?:(?:(?:(?:[ab]c?){7}){7}){7}){7}){7}){7}){7}' byte | pcrec: pattern too large: nested bounded repeats would replicate a body 823543 times in total (limit 131072). Repetition counts MULTIPLY through nesting -- lower a count, | ['--unroll=1', '--engine=vm --unroll=1', '--engine=vm --unroll=1 -fno-prefilter']
+DONE
