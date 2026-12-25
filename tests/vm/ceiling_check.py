@@ -9,7 +9,10 @@ atomic groups and references. Each is compiled for the VM with a SMALL capacity
 and on a share of them the test-only levers that take a rung away, so each
 rung's price is reached. tests/vm/ceiling_driver.c does the runs.
 
-The populations are held to floors (K35): artifacts that stamp more than 1,
+An artifact that stamps 0 promises that no length gives up: it is run as well, up
+to the driver's FREE_MOST. A FIXED cell that was not run is a failure.
+
+The populations are held to floors (K35): artifacts that stamp more than 1, or 0,
 artifacts per shape, artifacts that really give up past the stamp (a check in
 which nothing can give up proves nothing), and answers compared.
 
@@ -94,6 +97,13 @@ class Gen:
 
 
 ISLAND = '(?:abc|abd|abe|bcd|bce|bab|ab|ba|a|b)'
+
+
+def z(n):
+    """n groups that push a frame and consume nothing where no x stands"""
+    return '(?:|x)' * n
+
+
 FIXED = [  # (pattern, --backtrack-frames, None for the default, or a list of options): shapes every run holds
     ('(?:(a)?){40}x', 24), ('(?:(a)?){20}x', 60), ('(?:|a){30}x', 24),
     ('()()()()()()()()()(?>(?:(a)|b|ab)*)cccccccccc', 40), ('(?:(?:(a)?){6}b?){7}x', 40), ('((?=a|b)(?1)?(a)|b)', 40),
@@ -110,6 +120,13 @@ FIXED = [  # (pattern, --backtrack-frames, None for the default, or a list of op
     ('(?(DEFINE)(?<v>' + '(?:|a)' * 6 + '))(?&v){280}(?:a|ab|b)*', ['-fno-splice-calls']),
     ('(?:(?:|a)(?:|a)(?:|a)(?:|a)b)*', ['--backtrack-frames=50', '--harness=no-length-prune']),
     ('(?:()()()(?:a|ab|b))*', ['--backtrack-frames=60', '--harness=no-length-prune']),
+    # the iteration under way (r358 F1): a linked call eats what the length test at the head of a counted trip saw
+    ('(?:' + z(20) + 'a(?1)){8}+z(?:((?:[ab]' + z(22) + ')*)){0}', ['-fno-splice-calls']),
+    ('(?:' + z(26) + 'a(?1)){8}+z(?:((?:[ab]' + z(28) + ')*)){0}', ['--backtrack-frames=320', '-fno-splice-calls']),
+    # ... and (r358 F3) a cut loop of an exact count with no length tests: both rungs and the lifted atomic group
+    ('(?:' + z(8) + '[ab]){12}+(?:[ab]' + z(1) + ')*z', ['--backtrack-frames=60', '--harness=no-length-prune']),
+    ('(?:' + z(8) + '[ab]){7}+(?:[ab]' + z(1) + ')*z', ['--backtrack-frames=43', '--harness=no-length-prune']),
+    ('(?>(?:' + z(8) + '[ab]){12})(?:[ab]' + z(1) + ')*z', ['--backtrack-frames=60', '--harness=no-length-prune']),
 ]
 AT_LEAST = {  # stamps that may not fall: a loop whose body never consumes has no price per byte (r350 F3)
     ('(?=(a)|b(?=(a)|b(?=(a)|b)*)*)*[ab]*c', 200): 13,
@@ -143,9 +160,6 @@ def batch(args):
                 rows[name][2] = 'FAILED rc %d %s' % (r.returncode, r.stderr.strip()[-100:])
             continue
         c = int(re.search(r'\.subject_ceiling = (-?\d+)', open(src).read())[1])
-        if c == 0:
-            rows[name][2] = 'nolimit'
-            continue
         rows[name][2] = 'stamped'
         caps = int(re.search(r'_NCAPS (\d+)', open(src[:-1] + 'h').read())[1])
         alpha = alphabet(p)
@@ -195,7 +209,7 @@ def main():
                     if f[0] == 'U':
                         rows[f[1]] += [int(x) for x in f[2:]]
                     elif f[0] == 'BAD':
-                        bad.append((f[1], f[2], ' '.join(f[3:])))
+                        bad.append((f[1], f[2], ' '.join(f[3:])))    # .. from START: TEXT
                     elif f[0] == 'DIFF':
                         diff.append((f[1], ' '.join(f[2:])))
                     elif f[0] == 'FAILED':
@@ -206,15 +220,19 @@ def main():
     if lost:
         fails.append('%d stamped artifacts have no result line' % lost)
     for k, n, t in bad:
-        print('GIVES UP BELOW THE STAMP: %s [%s] stamps %d, gives up at %s on "%s"'
+        print('GIVES UP BELOW THE STAMP: %s [%s] stamps %d, gives up at %s %s'
               % (rows[k][0], rows[k][1], rows[k][3], n, t))
     for k, t in diff:
-        print('ANSWER DIFFERS from libpcre2: %s [%s] on "%s"' % (rows[k][0], rows[k][1], t))
+        print('ANSWER DIFFERS from libpcre2: %s [%s] %s' % (rows[k][0], rows[k][1], t))
     for f in fails:
         print(f)
+    for i in range(len(FIXED)):
+        if len(rows['c%d' % i]) != 7:
+            fails.append('FIXED CELL NOT RUN: %s [%s] %s' % tuple(rows['c%d' % i][:3]))
+            print(fails[-1])
     for i, want in enumerate(AT_LEAST.values(), len(FIXED)):
         v = rows['c%d' % i]
-        if len(v) != 7 or v[3] < want:
+        if len(v) != 7 or 0 < v[3] < want:
             fails.append('STAMP TOO LOW: %s [%s] stamps %s, at least %d expected' % (v[0], v[1], v[3:4], want))
             print(fails[-1])
     if os.environ.get('CEIL_OUT'):
@@ -227,7 +245,8 @@ def main():
     pop = {'stamped over 1': len(more), 'of them give up past the stamp': len(up),
            'with a call': sum('(?R)' in v[0] or re.search(r'\(\?\d', v[0]) is not None for v in more),
            'with a lookaround': sum(re.search(r'\(\?[=!]|napla', v[0]) is not None for v in more),
-           'stamped 1': len(run) - len(more),
+           'stamped 1': sum(v[3] == 1 for v in run.values()),
+           'stamped 0': sum(v[3] == 0 for v in run.values()),
            'answers compared': sum(v[6] for v in run.values())}
     print('population: ' + ', '.join('%s %d' % kv for kv in pop.items()))
     if ratio:

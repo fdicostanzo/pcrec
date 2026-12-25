@@ -4,10 +4,14 @@
  * alphabet) line each.
  *
  * For every subject length up to the stamp and every text of the family below,
- * `<p>_search` and `<p>_match_caps` must not give up for want of capacity. An
- * answer is compared with libpcre2's, span and groups, where it has one
- * (CEIL_PCRE2). Past the stamp the first length that gives up is looked for,
- * to say how loose the stamp is.
+ * `<p>_search` and `<p>_match_caps` must not give up for want of capacity, nor,
+ * on every text without a replaced tail, `<p>_match` and both calls from
+ * position 1. An answer of `<p>_search` is compared with libpcre2's, span and
+ * groups, where it has one (CEIL_PCRE2). Past the stamp the first length that
+ * gives up is looked for, to say how loose the stamp is.
+ *
+ * A stamp of 0 says that NO length gives up: every length up to PAST is run,
+ * then every ninth up to FREE_MOST.
  *
  * Usage: driver PAST -- PAST lengths past the stamp are tried.
  * One line a unit: "U <unit> <stamp> <first give-up length or -1> <texts run>
@@ -26,44 +30,50 @@
 #undef CEIL_UNIT
 
 #define MAXCAPS 64
+#define FREE_MOST 200
 typedef struct {
     const char *name, *pat;
     size_t plen;
     const char *alpha;
     const struct rx_info *info;
     int (*search)(const unsigned char *, size_t, size_t, ptrdiff_t (*)[2]);
-    ptrdiff_t (*match)(const rx_ctx *, ptrdiff_t (*)[2]);
+    ptrdiff_t (*match_caps)(const rx_ctx *, ptrdiff_t (*)[2]);
+    ptrdiff_t (*match)(const rx_ctx *);
     int ncaps;
 } Unit;
 
 static const Unit units[] = {
 #define CEIL_UNIT(p, pat, len, alpha) \
-    { #p, pat, len, alpha, &p##_info, p##_search, p##_match_caps, CEIL_NCAPS_##p },
+    { #p, pat, len, alpha, &p##_info, p##_search, p##_match_caps, p##_match, CEIL_NCAPS_##p },
 #include "units.h"
 #undef CEIL_UNIT
 };
 
 static unsigned char *text;
 
-/* One text through both entries: 1 when either gave up on capacity. */
-static int gives_up(const Unit *u, size_t n, int *rc, ptrdiff_t caps[][2])
+/* One text from `start`, through `<p>_match` too with `all`: 1 when an entry
+ * gave up on capacity. */
+static int gives_up(const Unit *u, size_t n, size_t start, int all, int *rc,
+                    ptrdiff_t caps[][2])
 {
     ptrdiff_t c[MAXCAPS][2];
     rx_ctx x;
     memset(&x, 0, sizeof x);
     x.subject = text;
     x.len = n;
-    if (u->match(&x, c) == PCREC_ERR_FRAMES) return 1;
-    *rc = u->search(text, n, 0, caps);
+    x.pos = start;
+    if (u->match_caps(&x, c) == PCREC_ERR_FRAMES) return 1;
+    if (all && u->match(&x) == PCREC_ERR_FRAMES) return 1;
+    *rc = u->search(text, n, start, caps);
     return *rc == PCREC_ERR_FRAMES;
 }
 
 #ifdef CEIL_PCRE2
 /* 1 same, 0 different, -1 libpcre2 has no answer. */
 static int same(const pcre2_code *re, pcre2_match_data *md, const Unit *u,
-                size_t n, int rc, ptrdiff_t caps[][2])
+                size_t n, size_t start, int rc, ptrdiff_t caps[][2])
 {
-    int o = pcre2_match(re, text, n, 0, 0, md, NULL);
+    int o = pcre2_match(re, text, n, start, 0, md, NULL);
     if (o < 0 && o != PCRE2_ERROR_NOMATCH) return -1;
     if (rc < 0) return -1;
     if ((o > 0) != (rc > 0)) return 0;
@@ -85,7 +95,8 @@ int main(int argc, char **argv)
         const Unit *u = &units[i];
         const long stamp = (long)u->info->subject_ceiling;
         const size_t na = strlen(u->alpha);
-        const long most = stamp + past;
+        const long most = stamp ? stamp + past : FREE_MOST;
+        const long held = stamp ? stamp : most;    /* no give-up up to here */
         long first = -1, ran = 0, compared = 0, bad = 0, diff = 0;
         unsigned seed = 12345u + (unsigned)i;
 #ifdef CEIL_PCRE2
@@ -95,7 +106,7 @@ int main(int argc, char **argv)
         pcre2_match_data *md = re ? pcre2_match_data_create_from_pattern(re, NULL) : NULL;
 #endif
         text = malloc((size_t)most + 1);
-        for (long n = 0; n <= most && (n <= stamp || first < 0); n++) {
+        for (long n = 0; n <= most && (n <= held || first < 0); n += stamp || n < past ? 1 : 9) {
             /* every word of up to 4 letters repeated, then with its last byte
              * replaced by each letter, then a few random texts */
             for (int w = 1, words = (int)na; w <= 4; w++, words *= (int)na) {
@@ -112,21 +123,24 @@ int main(int argc, char **argv)
                             text[j] = (unsigned char)u->alpha[d % (int)na];
                         }
                         if (tail >= 0) text[n - 1] = (unsigned char)u->alpha[tail];
-                        ptrdiff_t caps[MAXCAPS][2];
-                        int rc = 0;
-                        const int up = gives_up(u, (size_t)n, &rc, caps);
-                        ran++;
-                        if (up && first < 0) first = n;
-                        if (up && n <= stamp && stamp > 1 && !bad++)
-                            printf("BAD %s %ld %.*s\n", u->name, n, (int)n, (char *)text);
+                        const int all = tail < 0;
+                        for (size_t start = 0; start <= (size_t)(all && n > 0); start++) {
+                            ptrdiff_t caps[MAXCAPS][2];
+                            int rc = 0;
+                            const int up = gives_up(u, (size_t)n, start, all, &rc, caps);
+                            ran++;
+                            if (up && first < 0) first = n;
+                            if (up && n <= held && stamp != 1 && !bad++)
+                                printf("BAD %s %ld from %d: %.*s\n", u->name, n, (int)start, (int)n, (char *)text);
 #ifdef CEIL_PCRE2
-                        if (!up && re && n <= stamp) {
-                            const int s = same(re, md, u, (size_t)n, rc, caps);
-                            compared += s >= 0;
-                            if (s == 0 && !diff++)
-                                printf("DIFF %s %.*s\n", u->name, (int)n, (char *)text);
-                        }
+                            if (!up && re && n <= held) {
+                                const int s = same(re, md, u, (size_t)n, start, rc, caps);
+                                compared += s >= 0;
+                                if (s == 0 && !diff++)
+                                    printf("DIFF %s from %d: %.*s\n", u->name, (int)start, (int)n, (char *)text);
+                            }
 #endif
+                        }
                     }
                 }
             }
