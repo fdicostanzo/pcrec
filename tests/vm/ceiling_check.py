@@ -160,6 +160,10 @@ AT_LEAST = {  # stamps that may not fall
     ('(?=(a)|b(?=(a)|b(?=(a)|b)*)*)*[ab]*c', 200): 13,
     # a lookahead over a bounded loop is priced for the subject's length, found by halving (r358 F6)
     ('(?=(?:(a)|b){0,45}c)(?:(a)|b)*c', 100): 30,
+    # what an open activation has not written yet is off its price (r363 C1): 20 without
+    ('(?(DEFINE)(?<A>a(?&A)?b))(?&A)(?:a|ab|b)*c', ('--backtrack-frames=200', '-fno-splice-calls')): 37,
+    # fixed bytes that no loop can take are not paid for by the byte (r363 C1): 63 without
+    ('(?:(?>a|b))*cccccccccccccccccccc', 64): 64,
 }
 
 
@@ -218,7 +222,7 @@ def batch(args):
 
 def draw(r, n):
     """the fixed cells, then random patterns up to `n`, each with its options"""
-    pats = [(p, f if isinstance(f, list) else ['--backtrack-frames=%d' % f] if f else [])
+    pats = [(p, list(f) if isinstance(f, (list, tuple)) else ['--backtrack-frames=%d' % f] if f else [])
             for p, f in FIXED + list(AT_LEAST)]
     seen = set()
     while len(pats) < n:
