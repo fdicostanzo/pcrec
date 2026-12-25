@@ -3,7 +3,8 @@
 # begins exactly at the jump loses its first byte. Detector: tests/litscan/rev_floor.rxt.
 SAB_ID='S5453-floor_one_late'
 SAB_FILE='src/gen/emit_dfa.c'
-SAB_SUITES='corpus'
+SAB_SUITES='harness'
+SAB_HARNESS_TARGET='tests/litscan/rev_floor.rxt'
 SAB_DESC='the reverse pass stops one byte after the position the forward scan started at'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5453.'
 SAB_REACH='"$PCREC" --features all -p rx -e byte -o "$REACH_TMP/o.c" --pattern "\\bkey=[a-z]+" && grep -qF "search_from = handoff_position;" "$REACH_TMP/o.c" && echo REACH-S5453'

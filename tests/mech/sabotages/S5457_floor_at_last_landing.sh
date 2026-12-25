@@ -3,7 +3,8 @@
 # match begun before it still in flight. Detector: the first block and the family of tests/litscan/rev_floor.rxt.
 SAB_ID='S5457-floor_at_last_landing'
 SAB_FILE='src/gen/emit_dfa.c'
-SAB_SUITES='corpus'
+SAB_SUITES='harness'
+SAB_HARNESS_TARGET='tests/litscan/rev_floor.rxt'
 SAB_DESC='each jump of the forward scan moves the reverse pass'\''s floor with it, so a match begun before the last jump reports a later start'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5457.'
 SAB_REACH='"$PCREC" --features all -p rx -e byte -o "$REACH_TMP/o.c" --pattern "(?<=YZQW)(?:bYZQW)*[^b]" && grep -qF "search_from = handoff_position;" "$REACH_TMP/o.c" && echo REACH-S5457'
