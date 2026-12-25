@@ -10777,3 +10777,10 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **His words.** > land it
 - **RULING.** Yes. The worst is 3.72 where the word is at no fixed distance from the start of the match (`(*UCP)(?m)\bx*fo{2,3}(?:é|x)?\b`), 2.93 where it is, both on one repeated letter, and linear. A loss of another kind still goes back to him.
 - **What he was told** (171 patterns, texts of 1 KB and up, instructions against main): ordinary prose, 1,002 readings, 896 at least 10 % cheaper, 8 dearer, worst 1.20; the word back to back, 334 readings, worst 1.59; one repeated letter, 948 readings, 300 cheaper, 456 dearer. Not taken: the test only where the distance is fixed.
+
+### D232 addendum 2 — `unicode-word-higher`: it lands with the worst cases review r357 found (Frank, 2026-12-24, session 164)
+
+- **The question he answered.** May the faster Unicode word search land, although its worst cases are worse than those of addendum 1?
+- **His words.** > unicode-word-higher: yes
+- **RULING.** Yes. Worst found, instructions against main, all linear: one letter repeated 4.31 (was 3.72; 3.53 at a fixed distance, was 2.93); the word back to back 2.53 (was 1.59); other text dense in the word's letters 1.58 (was 1.20). A loss of another kind still goes back to him.
+- **What he was told besides:** the figures are the worst FOUND, not a proved bound; ordinary prose runs at about 2 to 16 % of main's work (medians).
