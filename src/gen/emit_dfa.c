@@ -17003,8 +17003,8 @@ static void emit_island(Ctx *cx, const char *fn, PcrecEntry ent)
                           "subject_length", PCREC_START0_SEEK);
     pcrec_sb_puts(c, "    if (search_from > subject_length) return 0;\n");
     /* the forward walk starts at the hand-off, and the reverse pass stops
-     * there (`rev_floor_of`). `search_from` itself is NOT moved, as the
-     * composite's is: `isl_back_floor` reads the caller's own start */
+     * there (`rev_floor_of`). Unlike the composite, this body does not move
+     * `search_from` itself: `isl_back_floor` reads the caller's own start */
     const char *from = pcrec_emit_req_byte_check(cx, c, "    ", "search_from",
                                                  "subject", "subject_length");
     if (req_use(cx) == REQ_USE_HANDOFF)
