@@ -1155,6 +1155,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   (1) `a(?:\b|$)b`: an alternation whose every branch consumes nothing still cuts the run. (2) A long required run's handoff can displace a cheaper memchr scan; the fix is pricing the handoff against the scan it displaces, not a run-walk special case.
 
 ## Backlog
+- [VM-RUNG-TABLE] STATE:not-started — one rung table asked by the VM's price and its emitter
+  filed: 2026-12-25 lane ceiling4 (review r363 C2)
+  status (2026-12-25): "read from the rung that emits the test" is a comment, not a link: `vm_counter_tests_each` is called only by the price; the revdet, possessive and two frames arms write `.tested` by hand
+  trigger: the next new rung, or a fourth "the price believed a test" finding
+  refs: src/gen/emit_vm.c (vm_cost_rep, vm_rep, RepOwn.tested); known_issues K236; review r363
+  One declared rung table (applies, emit, price, tested per iteration), asked by vm_cost_rep and vm_rep, which today keep two if-ladders. Unlocks: pf/pt and the second set of per-rung frames/trail formulas can then be derived from Hold.
 - [ARCH-VOCAB-ROWTOKEN] STATE:not-started — arch-vocabulary detector has no rule for a mech row's family/REACH token
   filed: 2026-12-20 main admin (lane sabfile)
   status (2026-12-20): not started. tests/memfn/arch_blind_check.py scans mech-row prose; a row's declared SAB_FAMILY / SAB_REACH token is a required literal but the detector has no rule for it, so each new row needs an allowlist row: 26 rows added to tests/memfn/c4_allowlist.tsv in 14 days, 23 of them for that one cause.

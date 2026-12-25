@@ -43,5 +43,6 @@ SAB_COUNT=1
 # function body verbatim (the indentation dropped one level, from inside a
 # switch case to a function's top level); the intent (charge |W| instead
 # of 2*|W| trail entries per call) is unchanged.
-SAB_BEFORE='    c.trail  += 2LL * a->u.call.nsave;'
-SAB_AFTER='    c.trail  += 1LL * a->u.call.nsave;   /* SABOTAGE S154 */'
+SAB_BEFORE='                2LL * a->u.call.nsave + 2LL * pcrec_call_deliver(a).n);'
+SAB_AFTER='                2LL * a->u.call.nsave + 2LL * pcrec_call_deliver(a).n);
+    c->trail -= a->u.call.nsave;   /* SABOTAGE S154 */'

@@ -605,6 +605,15 @@ runs. The full sweep — the fuzzer's trap-template shapes instantiated with
 capturing groups under every quantifier — is `bash tests/vm/run_vm_tests.sh
 full` and is a checkpoint-scale run, not an inner-loop one.
 
+`make test-vm` also runs `tests/vm/run_subject_ceiling.sh` ([K236]): the stated
+text-length limit (`subject_ceiling`) is a promise, so 1,500 patterns drawn from
+a fixed seed and a list of fixed cells are compiled at a small capacity and run
+at every length up to their stamp (a stamp of 0 up to 200 bytes) through
+`_match_caps`, `_match` and `_next`, from positions 0 and 1, in byte, `-i` and
+utf8 mode. A give-up there fails, and so does an answer that is not libpcre2's.
+Each population has a floor. `CEIL_N=1` runs the fixed cells alone (10 s at one
+process); all of it is about 150 s at one process and scales with `PROCS`.
+
 **[DD-13] (2026-08-25) — `test-codegen` gains a THIRD script, and the section
 re-check this document asks for was done.** `tests/codegen/run_dfa_stamps.sh`
 holds the DFA artifact's three D46 selection stamps (`RX_ENGINE "dfa"`,

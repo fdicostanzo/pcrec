@@ -31,10 +31,7 @@ SAB_COUNT=1
 # function body verbatim (the indentation dropped one level, from inside a
 # switch case to a function's top level); the intent (return the body's
 # Cost without the trailed cut-mark entry) is unchanged.
-SAB_BEFORE='    Cost c = vm_cost(v, a->l, false);
-    c.trail += 1;
-    return c;
-}'
-SAB_AFTER='    Cost c = vm_cost(v, a->l, false);
-    return c;   /* SABOTAGE S95: the trailed mark is not charged */
-}'
+SAB_BEFORE='    cost_charge(c, 0, 1);
+    hold_cut(&c->hf);'
+SAB_AFTER='    c->ht.empty += 1;   /* SABOTAGE S95: the trailed mark is not in the capacity */
+    hold_cut(&c->hf);'
