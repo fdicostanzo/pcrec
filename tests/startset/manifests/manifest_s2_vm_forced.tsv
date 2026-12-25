@@ -5724,3 +5724,8 @@ tests/litscan/presence_deny.rxt:660	--features all --encoding=byte	612e7b312c357
 tests/litscan/presence_deny.rxt:724	--features all --encoding=byte	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
 tests/litscan/presence_deny.rxt:839	--features all --encoding=byte --engine=vm	5b61635d7b31377d5b62635d7b31377d283f3c3d283f3c3d63617b31367d29627b31377d292e
 tests/litscan/presence_deny.rxt:955	--features all --encoding=byte	283f3c3d617b32307d29627b32307d
+# pinregen (2026-12-25): +4 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/k262_needed_proof.rxt:162	--features all	283f3d285b612d7a5d2b292b402961283f3d28402929
+tests/lookaround/k262_needed_proof.rxt:260	--features all	283f3a612b292b283f3d285b61625d2a61292b622928402924283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:286	--features all	285b612d7a5d2b292b4024283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:405	--features all --encoding=utf8	285b612d7a5d2b292bc3a924283f3d285c6e2929

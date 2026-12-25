@@ -10319,6 +10319,9 @@ static unsigned req_proving_scan(Ctx *cx, CandScan *cs)
  * scan refuses at once. The scan has then run, so the test's hit moves no
  * start (`req_handoff_applies` declines).
  *
+ * FIRST's `handoff` asks this, so it reads the LOCATE row and BOUND alone, never
+ * `req_proving_scan`: that one reads NEXT, which reads FIRST.
+ *
  * It answers for a pre-check the admission emits. A count-collapsed scan at
  * one start had its test in front before K262 and keeps it there: a cost
  * choice, no part of the proof. */
@@ -10326,11 +10329,10 @@ bool pcrec_req_test_after_scan(Ctx *cx)
 {
     CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                   .route = CAND_ROUTE_VM };
-    CandScan cs;
     if (!pcrec_artifact_has_dfa_scan(cx) || scan_proves_needed(cx)) return false;
-    if (req_proving_scan(cx, &cs) == CLP_SELF) return true;
+    if (cand_locate_of(cx)->u.locate.presence == CLP_SELF) return true;
     return !cx->job->fit.prefilter_collapsed &&
-           CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound");
+           CAND_BOUND_ONE(CAND_SLOT_FIRST, &v, "one-attempt-bound");
 }
 
 static bool req_dominated_applies(const CandSel *s)
