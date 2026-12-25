@@ -24,7 +24,7 @@ The 3 with no recipe (the clean file does not compile with the repo's include di
 - Whole table, 1 job, 12 shards: about 140 s of compile-pass wall in all; 1 red (S4793), and its shard is green after the repair. A 16-job wall time was not measured (the box was the owner's).
 - `--selftest --serial`: 75 cases, 20 unit rows, 0 failed, 34 s. The new unit rows include a wrong argument count (red), a header plant (red in its includer), a missing target (red) and a row with no verdict (red).
 - The no-argument anchor check: green, 2244 rows, 2331 sites.
-- `check_claudemd_size.sh --staged`: passed. `bash -n` on the codegen script: ok.
+- `check_claudemd_size.sh --staged`: passed. `bash -n` on the codegen script: ok. `doc_census.py --check`: 0 problems. `summary_lint.py --drift`: 4 summaries drifted, none on a file this lane touched. `make test-doc-lint` was not run (box rule).
 
 ## State at handoff
 
