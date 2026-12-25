@@ -93,14 +93,27 @@ class Gen:
         return re.sub(r'\\REF', lambda m: '\\%d' % self.r.randint(1, n) if n else 'a', p)
 
 
-FIXED = [  # (pattern, options): shapes every run holds, default capacities last
+ISLAND = '(?:abc|abd|abe|bcd|bce|bab|ab|ba|a|b)'
+FIXED = [  # (pattern, --backtrack-frames, None for the default, or a list of options): shapes every run holds
     ('(?:(a)?){40}x', 24), ('(?:(a)?){20}x', 60), ('(?:|a){30}x', 24),
     ('()()()()()()()()()(?>(?:(a)|b|ab)*)cccccccccc', 40), ('(?:(?:(a)?){6}b?){7}x', 40), ('((?=a|b)(?1)?(a)|b)', 40),
     ('(a(?1)?b)', 60), ('(a(?1)?b|)c', 60), (r'\((?:[^()]|(?R))*\)', 60),
     ('(?:(?=(?:(a)|b)*)[ab])*', 60), ('(?:(?=(?:(a)|b)*+)[ab])*', 60),
     ('(?:[ac]c|[ab]){9,}+', 24), ('(?:((a))|b){9,}', 60), ('(?(DEFINE)(?<v>(?&o)|a)(?<o>b(?&v)*c))(?&v)+', 60),
     ('(?:(a)?){4000}x', None), ('(?:(a)?){2100}x', None), ('((?=a|b)(?1)?(a)|b)', None),
+    # one a term of the price (r350 F1, F4): with the term dropped, this one gives up below its stamp
+    ('(?:(?:(a)|bc)*?){2100}x', None), ('(?:(?:a|bc)*?){2100}+x', None), ('(?:(?:(a)|bc)*?){30}x', 40),
+    ('(?:(?>)|a){30}(?:(?>b|a))*', 40), ('(?:\\K|a){30}(?:(?>a|b))*', 40),
+    ('(?<=a{1,3}|b{1,2}|c{1,2})' * 8 + '(?:(?>a|b))*', 40), ('(?:a|ab|b)*(?<!dc?+)', 41),
+    ('(?:a|bc)*+' * 10 + '(?:(?>a|b))*', 50), (('(?*' + ISLAND * 3 + 'b)') * 8 + '(?:a|ab|b)*c', 40),
+    ('a(?:|x)(?:|x)(?:|x)(?R)?bbbb', 60), ('(a(?:(?1)|))(?:a|ab|b)*c', 60),
+    ('(?(DEFINE)(?<v>' + '(?:|a)' * 6 + '))(?&v){280}(?:a|ab|b)*', ['-fno-splice-calls']),
+    ('(?:(?:|a)(?:|a)(?:|a)(?:|a)b)*', ['--backtrack-frames=50', '--harness=no-length-prune']),
+    ('(?:()()()(?:a|ab|b))*', ['--backtrack-frames=60', '--harness=no-length-prune']),
 ]
+AT_LEAST = {  # stamps that may not fall: a loop whose body never consumes has no price per byte (r350 F3)
+    ('(?=(a)|b(?=(a)|b(?=(a)|b)*)*)*[ab]*c', 200): 13,
+}
 
 
 def cstr(b):
@@ -159,7 +172,8 @@ def batch(args):
 
 def main():
     r = random.Random(SEED)
-    pats = [(p, ['--backtrack-frames=%d' % f] if f else []) for p, f in FIXED]
+    pats = [(p, f if isinstance(f, list) else ['--backtrack-frames=%d' % f] if f else [])
+            for p, f in FIXED + list(AT_LEAST)]
     seen = set()
     while len(pats) < N:
         p = Gen(r).pattern()
@@ -198,6 +212,11 @@ def main():
         print('ANSWER DIFFERS from libpcre2: %s [%s] on "%s"' % (rows[k][0], rows[k][1], t))
     for f in fails:
         print(f)
+    for i, want in enumerate(AT_LEAST.values(), len(FIXED)):
+        v = rows['c%d' % i]
+        if len(v) != 7 or v[3] < want:
+            fails.append('STAMP TOO LOW: %s [%s] stamps %s, at least %d expected' % (v[0], v[1], v[3:4], want))
+            print(fails[-1])
     if os.environ.get('CEIL_OUT'):
         with open(os.environ['CEIL_OUT'], 'w') as f:
             for k, v in rows.items():
