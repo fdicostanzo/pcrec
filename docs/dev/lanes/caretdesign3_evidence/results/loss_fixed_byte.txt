@@ -1,16 +1,10 @@
 byte 180 patterns {'byte moved': 30, 'run moved': 120, 'set moved': 30} answers different: 0
-held  absent          n 180 median of worst 1.00  max 2.96  over 1.5: 8, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on absent
-held  far             n 180 median of worst 1.00  max 1.14  over 1.5: 0, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on far
-held  front           n 180 median of worst 1.00  max 2.96  over 1.5: 20, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on front
-held  cover           n 180 median of worst 1.00  max 1.86  over 1.5: 3, 4: 0, 10: 0  at (?:^|foo)[a-z]==(?:$|\s) on cover
-held  dense           n 180 median of worst 1.00  max 2.09  over 1.5: 15, 4: 0, 10: 0  at (?:^|\W)[ab][0-9][xy](?:$|\s) on dense
-held  words           n 180 median of worst 0.83  max 1.86  over 1.5: 2, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on words
-held  nohit           n 180 median of worst 1.00  max 1.96  over 1.5: 3, 4: 0, 10: 0  at (?:^|\W)[a-z]==\b on nohit
-held  heads           n 180 median of worst 1.00  max 1.03  over 1.5: 0, 4: 0, 10: 0  at (?:^|\W)[a-z]==\b on heads
-held  part            n 180 median of worst 1.00  max 1.96  over 1.5: 3, 4: 0, 10: 0  at (?:^|\W)[a-z]==\b on part
-held  partall         n 180 median of worst 1.01  max 2.80  over 1.5: 50, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy](?:$|\s) on partall
-held  ends in a run   n 120 median of worst 1.09  max 2.96  over 1.5: 44, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on front-fill
-held  ALL             n 180 median of worst 1.10  max 2.96  over 1.5: 70, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on front-fill
+cells with no reading: 0 []
+held  none            n 180 median of worst 1.01  max 2.96  over 1.5: 49, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on none
+held  one             n 131 median of worst 1.08  max 2.45  over 1.5: 14, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy] on one
+held  ends in a run   n 120 median of worst 1.09  max 2.96  over 1.5: 53, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on front-fill
+held  ALL             n 180 median of worst 1.10  max 2.96  over 1.5: 80, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on front-fill
+held  short           n 42 median of worst 1.71  max 2.16  over 1.5: 42, 4: 0, 10: 0  at (?:^|foo)[a-z]{3}; on short
 held  ends in a set   n 30 median of worst 1.65  max 2.80  over 1.5: 19, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy](?:$|\s) on partall-semi
-held  ends in a byte  n 30 median of worst 1.08  max 2.16  over 1.5: 7, 4: 0, 10: 0  at (?:^|foo)[a-z]{3}; on partall-last
-ratio at 64 KiB over ratio at 4 KiB above 1.25: 0
+held  ends in a byte  n 30 median of worst 1.08  max 2.16  over 1.5: 8, 4: 0, 10: 0  at (?:^|foo)[a-z]{3}; on partall-last
+held  long            n 10 median of worst 1.65  max 2.15  over 1.5: 8, 4: 0, 10: 0  at (?:^|[ab])[a-z]{3};(?:$|\s) on long

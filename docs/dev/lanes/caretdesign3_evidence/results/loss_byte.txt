@@ -1,55 +1,11 @@
 byte 540 patterns {'byte moved': 120, 'byte not': 30, 'run moved': 240, 'set moved': 132, 'set not': 18} answers different: 0
-rev2  absent          n 492 median of worst 1.00  max 722.12  over 1.5: 81, 4: 23, 10: 23  at (?:^|foo)y.*?end(?=;) on absent
-rev2  far             n 492 median of worst 1.00  max 734.31  over 1.5: 184, 4: 54, 10: 30  at (?:^|foo)k[^\n]*!(?=;) on far
-rev2  front           n 492 median of worst 1.00  max 722.05  over 1.5: 118, 4: 26, 10: 26  at (?:^|foo)y.*?end(?=;) on front
-rev2  cover           n 492 median of worst 1.00  max 734.19  over 1.5: 222, 4: 71, 10: 32  at (?:^|foo)k[^\n]*!(?=;) on cover
-rev2  dense           n 492 median of worst 1.79  max 491.51  over 1.5: 302, 4: 58, 10: 11  at (?:^|x)\w+==(?=;) on dense
-rev2  words           n 492 median of worst 1.00  max 269.88  over 1.5: 137, 4: 41, 10: 15  at (?:^|[ab])y.*?end(?=;) on words
-rev2  nohit           n 492 median of worst 1.00  max 2.14  over 1.5: 12, 4: 0, 10: 0  at (?:^|[ab])"[^"]*"\b on nohit
-rev2  heads           n 492 median of worst 1.00  max 1.02  over 1.5: 0, 4: 0, 10: 0  at (?:^|\W)\w+==\b on heads
-rev2  part            n 492 median of worst 1.00  max 734.31  over 1.5: 173, 4: 93, 10: 90  at (?:^|foo)k[^\n]*!(?=;) on part
-rev2  partall         n 492 median of worst 1.03  max 342.71  over 1.5: 179, 4: 59, 10: 11  at (?:^|x)\w+==(?=;) on partall
-rev2  ends in a byte  n 120 median of worst 2.47  max 734.31  over 1.5: 107, 4: 12, 10: 10  at (?:^|foo)k[^\n]*!(?=;) on far-fill
-rev2  ALL             n 492 median of worst 2.68  max 734.31  over 1.5: 360, 4: 168, 10: 92  at (?:^|foo)k[^\n]*!(?=;) on far-fill
-rev2  ends in a run   n 240 median of worst 4.00  max 732.99  over 1.5: 163, 4: 120, 10: 82  at (?:^|foo)a.*zz(?=;) on part-last-fill
-rev2  ends in a set   n 132 median of worst 2.63  max 8.87  over 1.5: 90, 4: 36, 10: 0  at (?:^|\W).*=\d(?:$|\s) on cover-mid
-new   absent          n 492 median of worst 1.00  max 3.58  over 1.5: 32, 4: 0, 10: 0  at (?:^|\W)\w+@\w+(?:$|\s) on absent
-new   far             n 492 median of worst 1.00  max 8.87  over 1.5: 190, 4: 27, 10: 0  at (?:^|\W).*=\d(?:$|\s) on far
-new   front           n 492 median of worst 1.00  max 3.10  over 1.5: 55, 4: 0, 10: 0  at (?:^|\s)[a-z ]*zq(?:$|\s) on front
-new   cover           n 492 median of worst 1.00  max 8.87  over 1.5: 233, 4: 44, 10: 0  at (?:^|\W).*=\d(?:$|\s) on cover
-new   dense           n 492 median of worst 1.87  max 5.49  over 1.5: 296, 4: 40, 10: 0  at (?:^|x).*=\d(?:$|\s) on dense
-new   words           n 492 median of worst 1.00  max 4.83  over 1.5: 137, 4: 8, 10: 0  at (?:^|x)[a-z ]*zq(?:$|\s) on words
-new   nohit           n 492 median of worst 1.00  max 2.14  over 1.5: 12, 4: 0, 10: 0  at (?:^|[ab])"[^"]*"\b on nohit
-new   heads           n 492 median of worst 1.00  max 1.02  over 1.5: 0, 4: 0, 10: 0  at (?:^|\W)\w+==\b on heads
-new   part            n 492 median of worst 1.00  max 4.12  over 1.5: 63, 4: 3, 10: 0  at (?:^|[ab])[a-z]+[0-9](?:$|\s) on part
-new   partall         n 492 median of worst 1.00  max 3.80  over 1.5: 67, 4: 0, 10: 0  at (?:^|\W)k[^\n]*!(?=;) on partall
-new   ends in a byte  n 120 median of worst 2.47  max 5.32  over 1.5: 103, 4: 2, 10: 0  at (?:^|\W)\w+@\w+(?:$|\s) on cover-fill
-new   ALL             n 492 median of worst 2.31  max 8.87  over 1.5: 325, 4: 68, 10: 0  at (?:^|\W).*=\d(?:$|\s) on cover-mid
-new   ends in a run   n 240 median of worst 1.87  max 4.95  over 1.5: 132, 4: 30, 10: 0  at (?:^|,)\w+==(?:$|\s) on cover-mid
-new   ends in a set   n 132 median of worst 2.63  max 8.87  over 1.5: 90, 4: 36, 10: 0  at (?:^|\W).*=\d(?:$|\s) on cover-mid
-ratio at 64 KiB over ratio at 4 KiB above 1.25: 264
-  x1.42 rev2 (?:^|,)y.*?end on part-last-fill [(563, 308138), (1715, 1231355), (6323, 4924225)]
-  x1.42 rev2 (?:^|\s)y.*?end on part-last-fill [(563, 308138), (1715, 1231355), (6323, 4924224)]
-  x1.42 rev2 (?:^|\W)y.*?end on part-last-fill [(563, 308138), (1715, 1231355), (6323, 4924224)]
-  x1.42 rev2 (?:^|x)y.*?end on part-last-fill [(563, 308138), (1715, 1231355), (6323, 4924223)]
-  x1.42 rev2 (?:^|[ab])y.*?end on part-last-fill [(563, 308138), (1715, 1231356), (6323, 4924223)]
-  x1.42 rev2 (?:^|\s)y.*?end\b on part-last-fill [(563, 308159), (1715, 1231376), (6323, 4924245)]
-  x1.42 rev2 (?:^|x)y.*?end\b on part-last-fill [(563, 308159), (1715, 1231377), (6323, 4924244)]
-  x1.42 rev2 (?:^|[ab])y.*?end\b on part-last-fill [(563, 308159), (1715, 1231378), (6323, 4924244)]
-  x1.42 rev2 (?:^|,)y.*?end\b on part-last-fill [(563, 308159), (1715, 1231378), (6323, 4924244)]
-  x1.42 rev2 (?:^|\W)y.*?end\b on part-last-fill [(563, 308160), (1715, 1231376), (6323, 4924244)]
-  x1.42 rev2 (?:^|foo)y.*?end\b on part-last-fill [(563, 308211), (1715, 1231428), (6323, 4924296)]
-  x1.42 rev2 (?:^|foo)y.*?end on part-last-fill [(563, 304115), (1715, 1215044), (6323, 4858760)]
-  x1.42 rev2 (?:^|x)y.*?end on part-last-mid [(563, 168808), (1715, 674035), (6323, 2694944)]
-  x1.42 rev2 (?:^|\s)y.*?end on part-last-mid [(563, 168808), (1715, 674035), (6323, 2694944)]
-  x1.42 rev2 (?:^|\W)y.*?end on part-last-mid [(563, 168808), (1715, 674035), (6323, 2694944)]
-  x1.42 rev2 (?:^|,)y.*?end on part-last-mid [(563, 168808), (1715, 674035), (6323, 2694944)]
-  x1.42 rev2 (?:^|x)y.*?end\b on part-last-mid [(563, 168829), (1715, 674056), (6323, 2694965)]
-  x1.42 rev2 (?:^|\s)y.*?end\b on part-last-mid [(563, 168829), (1715, 674056), (6323, 2694964)]
-  x1.42 rev2 (?:^|\W)y.*?end\b on part-last-mid [(563, 168829), (1715, 674056), (6323, 2694964)]
-  x1.42 rev2 (?:^|,)y.*?end\b on part-last-mid [(563, 168829), (1715, 674056), (6323, 2694964)]
-  x1.42 rev2 (?:^|foo)y.*?end\b on part-last-mid [(563, 168881), (1715, 674108), (6323, 2695016)]
-  x1.42 rev2 (?:^|foo)y.*?end on part-last-mid [(563, 166833), (1715, 665916), (6323, 2662248)]
-  x1.42 rev2 (?:^|\W)y.*?end(?:$|\s) on part-last-fill [(562, 287713), (1714, 1149490), (6322, 4596598)]
-  x1.42 rev2 (?:^|,)y.*?end(?:$|\s) on part-last-fill [(562, 287713), (1714, 1149490), (6322, 4596598)]
-  x1.42 rev2 (?:^|[ab])y.*?end(?:$|\s) on part-last-fill [(562, 287714), (1714, 1149491), (6322, 4596599)]
+cells with no reading: 0 []
+held  one             n 410 median of worst 1.88  max 8.87  over 1.5: 240, 4: 68, 10: 0  at (?:^|\W).*=\d(?:$|\s) on one
+held  none            n 492 median of worst 1.00  max 3.35  over 1.5: 56, 4: 0, 10: 0  at (?:^|x)q[^;]*;(?:$|\s) on none
+held  long            n 242 median of worst 2.61  max 7.49  over 1.5: 205, 4: 29, 10: 0  at (?:^|\W).*=\d(?:$|\s) on long
+held  short           n 217 median of worst 2.03  max 3.16  over 1.5: 216, 4: 0, 10: 0  at (?:^|,)\w+\s[0-9](?:$|\s) on short
+held  ends in a byte  n 120 median of worst 2.47  max 5.32  over 1.5: 103, 4: 2, 10: 0  at (?:^|\W)\w+@\w+(?:$|\s) on cover-mid
+held  ALL             n 492 median of worst 2.31  max 8.87  over 1.5: 325, 4: 68, 10: 0  at (?:^|\W).*=\d(?:$|\s) on cover-mid
+held  ends in a run   n 240 median of worst 1.87  max 4.95  over 1.5: 132, 4: 30, 10: 0  at (?:^|,)\w+==(?:$|\s) on cover-mid
+held  ends in a set   n 132 median of worst 2.63  max 8.87  over 1.5: 90, 4: 36, 10: 0  at (?:^|\W).*=\d(?:$|\s) on cover-mid
+ratio at 64 KiB over ratio at 4 KiB above 1.25: 0

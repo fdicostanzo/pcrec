@@ -2,19 +2,20 @@ V2     16 cells over  to the owner, by the text's name
         4.77  blank lines, byte, (?:^|\n)\s*(?:\n|$)
         4.66  blank lines, utf8, (?:^|\n)\s*(?:\n|$)
         3.22  csv quoted utf8, utf8, (?:^|,)"[^"\n]*"
-V3   3744 cells over  to the owner, by kind
-        8.87  covered, byte, (?:^|\W).*=\d(?:$|\s)
-        8.87  covered, byte, (?:^|\W).*=\d(?:$|\s)
-        7.74  covered, byte, (?:^|\s).*=\d(?:$|\s)
+V3   2239 cells over  to the owner, by kind
+       180.06  match-here, utf8, (?:^|\W).*[\x{e9}\x{e8}]\d(?:$|\s)
+       137.77  match-here, byte, (?:^|x)[a-z]*;
+       74.18  match-here, byte, (?:^|\s)[^;]*;
 V4   ordinary median, byte, 54 patterns: 0.38 (limit 0.47)
 V4   ordinary median, utf8, 54 patterns: 0.38 (limit 0.47)
-cells 13672; first row that fires: V2
+cells 3683; first row that fires: V2
   ordinary                    n  108  median 0.38  largest 1.21 (shown 1.21)  byte (?m)(\n^)
-  covered                     n 2688  median 1.00  largest 8.87 (shown 8.87)  byte (?:^|\W).*=\d(?:$|\s)
-  dense                       n 1344  median 1.25  largest 5.49 (shown 5.49)  byte (?:^|,).*=\d(?:$|\s)
-  words                       n 4032  median 1.00  largest 4.83 (shown 4.83)  byte (?:^|x)[a-z ]*zq(?:$|\s)
-  end absent or partly there  n 5376  median 1.00  largest 4.75 (shown 4.75)  utf8 (?:^|x)[a-z]+[0-9](?:$|\s)
   listed worst                n  108  median 1.24  largest 3.00 (shown 3.00)  byte \x00|^\s*$
+  match-here                  n    3  median 137.77  largest 180.06 (shown 180.10)  utf8 (?:^|\W).*[\x{e9}\x{e8}]\d(?:$|\s)
+  one match                   n 1082  median 1.31  largest 8.87 (shown 8.87)  byte (?:^|\W).*=\d(?:$|\s)
+  many long matches           n  504  median 2.83  largest 7.49 (shown 7.59)  byte (?:^|\W).*=\d(?:$|\s)
+  many short matches          n  518  median 1.95  largest 3.16 (shown 3.16)  byte (?:^|,)\w+\s[0-9](?:$|\s)
+  no match                    n 1344  median 1.01  largest 3.35 (shown 3.35)  byte (?:^|,)q[^;]*;(?:$|\s)
   csv short                   n    8  median 1.68  largest 1.84 (shown 1.84)  byte (?:^|,)[^,\n]* on witness.py's file (caretdesign2_evidence)
   csv quoted byte             n    1  median 1.80  largest 1.80 (shown 1.80)  byte (?:^|,)"[^"\n]*"
   csv quoted utf8             n    1  median 3.22  largest 3.22 (shown 3.22)  utf8 (?:^|,)"[^"\n]*"
@@ -25,13 +26,14 @@ V2      0 cells over  -
 V3      0 cells over  -
 V4   ordinary median, byte, 54 patterns: 0.38 (limit 0.47)
 V4   ordinary median, utf8, 54 patterns: 0.38 (limit 0.47)
-cells 13672; first row that fires: V5, lands
+cells 3683; first row that fires: V5, lands
   ordinary                    n  108  median 0.38  largest 1.21 (shown 1.21)  byte (?m)(\n^)
-  covered                     n 2688  median 1.00  largest 8.87 (shown 8.87)  byte (?:^|\W).*=\d(?:$|\s)
-  dense                       n 1344  median 1.25  largest 5.49 (shown 5.49)  byte (?:^|,).*=\d(?:$|\s)
-  words                       n 4032  median 1.00  largest 4.83 (shown 4.83)  byte (?:^|x)[a-z ]*zq(?:$|\s)
-  end absent or partly there  n 5376  median 1.00  largest 4.75 (shown 4.75)  utf8 (?:^|x)[a-z]+[0-9](?:$|\s)
   listed worst                n  108  median 1.24  largest 3.00 (shown 3.00)  byte \x00|^\s*$
+  match-here                  n    3  median 137.77  largest 180.06 (shown 180.10)  utf8 (?:^|\W).*[\x{e9}\x{e8}]\d(?:$|\s)
+  one match                   n 1082  median 1.31  largest 8.87 (shown 8.87)  byte (?:^|\W).*=\d(?:$|\s)
+  many long matches           n  504  median 2.83  largest 7.49 (shown 7.59)  byte (?:^|\W).*=\d(?:$|\s)
+  many short matches          n  518  median 1.95  largest 3.16 (shown 3.16)  byte (?:^|,)\w+\s[0-9](?:$|\s)
+  no match                    n 1344  median 1.01  largest 3.35 (shown 3.35)  byte (?:^|,)q[^;]*;(?:$|\s)
   csv short                   n    8  median 1.68  largest 1.84 (shown 1.84)  byte (?:^|,)[^,\n]* on witness.py's file (caretdesign2_evidence)
   csv quoted byte             n    1  median 1.80  largest 1.80 (shown 1.80)  byte (?:^|,)"[^"\n]*"
   csv quoted utf8             n    1  median 3.22  largest 3.22 (shown 3.22)  utf8 (?:^|,)"[^"\n]*"

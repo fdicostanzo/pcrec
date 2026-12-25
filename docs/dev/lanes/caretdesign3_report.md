@@ -41,3 +41,20 @@ OWED: none. Last ruling read: R-1 (caretdesign_rulings.md).
 - Sweeps ran as at most 2 nice processes outside the box lock, on the brief's BOX line; for about a minute at the start of the first chain there were 4.
 - Commits are on lane/caretdesign2, not merged. The three borrowed copies are returned; the trial is rebuilt from the patches named under "Commands".
 - For main: the re-check of revision 3, decision 1, then the page to the owner.
+
+## Edits of r378
+Lane caretpage3 (sonnet), 2026-12-25. Documents and probes only; no src/ change.
+
+| what | done |
+|---|---|
+| P1 to P7 | on the owner's page, word for word (0e2846432); rows 2 to 4, the question and the leaning replaced with them |
+| F1, match-here | a point and a table under "What it does to the moved patterns"; the old row says it was one text; kind `match-here` in `verdict.py` (138 byte, 180 utf8); a timing row; `mh_missing.cells` and `results/mh_missing.txt` |
+| F2, kinds | `loss.py` reads each cell's kind from the match count (none; one or a few; many long; many short), has two texts of 78-byte lines, and counts cells with no reading (0). The whole probe was run again with arm `held`, both encodings, both body sets |
+| F3 | `KIND` in `verdict.py` is per encoding; a planted utf8 cell of 7.5 now fires V3 (`results/verdict_planted.txt`) |
+| F4 | U-A2 lands with "moved" answered by its lever; the bound's note, its clearing and `to_ladder` are U-A3's |
+| F5 | compile times in milliseconds (r378's figures, not re-measured) |
+| F6 | go list and fail-fast census under "Order" |
+
+**Figures** (instructions, trial rebuilt from `trial.patch` + `held_patch.py` on 6cc00e993). Largest, byte / utf8: one match 8.87 / 5.62; many long 7.49 / 5.10 (the design holds byte to r378's 7.59, found at 64 KiB); many short 3.16 / 2.96; none 3.35 / 3.19; match-here 138 / 180. 0 answers different. No ratio grows from 4 to 64 KiB over 1.1 times (0 of 2,952 cells). Fixed width: at most 2.96. **No figure on the owner's page changes** beyond P1 to P7.
+`verdict.py`: V2 16 cells and V3 2,239 of 3,683 before his answer; with `--answered` it lands, by construction.
+r378's own figures, not re-run here: the census line (36, 8, 10, 4 of 54), the milliseconds, "none of the 54 loses at match-here".

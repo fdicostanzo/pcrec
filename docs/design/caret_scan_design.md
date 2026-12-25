@@ -1,5 +1,5 @@
 # `^` on some branches, on the ordinary scan: design
-STATUS: DRAFT rev 3 (lane caretdesign3, 2026-12-25), after review r368. Unit U-F is BUILT (lane/backfloor; D208 addendum 10). The feature has no build go: the owner sees his page first (D228), `docs/dev/lanes/caretdesign3_owner.md`.
+STATUS: DRAFT rev 3 (lane caretdesign3, 2026-12-25), after review r368, with the edits of review r378 (documents and probe; no rule changed). Unit U-F is BUILT (lane/backfloor; D208 addendum 10). The feature has no build go: the owner sees his page first (D228), `docs/dev/lanes/caretdesign3_owner.md`.
 FROM: `caret_scan_arch.md` (ACCEPTED; "the note"), D228, D229 and its addendum 1. EVIDENCE: `docs/dev/lanes/caretdesign3_evidence/` (`E6`); revision 2's is `E5` (`caretdesign2_evidence/`), older ones `E2` to `E4`.
 Numbers are instruction counts, not times, of a trial against lane/landstack10 at 6cc00e993 (main with U-F, K261's fix and captures step 4's preparation). A figure measured on an older base says so. Every run compared the answers. Each names its probe `P-n`; the commands are at the end.
 
@@ -173,6 +173,7 @@ Revision 1 put three rows into the ladder, each restoring the ladder's state. Th
 - **The stamp:** `<PREFIX>_ENGINE_SEL` is what today's compile says. The trace names the row that ended the first run, or "held" and what shipped, and `--list-axes` shows the column.
 - **Messages.** "Today's compile" speaks of the artifact. A compile that runs twice can print a thrown-away part's `large artifact` warning beside its own: `(?:^|\s)\p{L}+\d\p{L}+` in utf8 prints 11 lines where today prints 3. Today has the fault in small. The cure is a part's, not this design's: the plan line under [COMPOUND].
 - **What was tried** (P-8): 24 patterns by 9 option sets, those of r336, of revision 2 and of r368. 91 compiles fell back and are today's bytes; 53 were not touched; the rest moved. None is refused that compiles today. Under `--engine=dfa` or `--size-cap=refuse` a held artifact may be the only one that fits; today's refusal stands there, since the rule asks for a finished compile to compare with.
+- **In time** (r378 finding 5, best of 5): rule 942360, byte 26 to 47 ms, utf8 37 to 191 ms (held, 5.9 times); the `../` rule 5 to 7 ms; the pattern that reads 9 times in instructions 2 to 20 ms; the longest seen, `(?:^|\s)\p{L}+\d` utf8, 63 to 324 ms.
 - **The price is compile time:** the first run is wasted, or both are paid for. A pattern that moves and fits: 1.38 of today's compile at the median in byte and 1.26 in utf8, 5.4 at most. One that does not fit: 1.5 to 8.6; in utf8 the two that are held and ship, `(?:^|\s)\p{L}+\d` and the firewall rule, 6.0 and 5.9.
 - **A size witness.** `--max-emit-bytes` only raises the limit, so the tests use a reference compiler built with `-DPCREC_MAX_EMIT_BYTES=N`, as `tests/resource` does, beside the utf8 patterns `(?:^|\s)(\p{L}{2,5})\d\p{L}+` and `(?:^|\s)(\p{L}{2,9})\d\w+`, which reach `prefilter-collapse` at the default limits.
 
@@ -223,22 +224,33 @@ The timing below replaces these figures before the text is published.
 |---|---|---|
 | ordinary text, find-all | 0.38 (1.21) | 0.38 (1.16) |
 | the worst text found for each, 16 and 256 KiB | 1.27 (3.00) | 1.23 (3.00) |
-| match-here, 16 KiB | 0.06 (1.00) | 0.07 (1.00) |
+| match-here, 16 KiB, on ONE text (`x` repeated): the gain side only, see the next point | 0.06 (1.00) | 0.07 (1.00) |
 | object bytes | 1.12 (1.62) | 1.22 (2.05) |
 | object bytes, 138 short generated patterns | 1.52 (2.33) | 1.64 (2.57) |
 | compile, instructions | 1.38 (5.40) | 1.26 (4.57) |
 | answers against libpcre2 | 444,454 questions, 0 different | 433,512, 0 different |
 
+- **"Does it match exactly here?" can cost far more than today** (r378 finding 1). Today that call first looks for the byte every match needs and stops where it is absent; the moved artifact starts reading at once and reads to where the body ends. One call at position 1 on a text without that byte, 1, 16 and 256 KiB (`E6/mh.py` over `E6/mh_missing.cells`):
+
+  | pattern, text | today | new | times |
+  |---|---|---|---|
+  | `(?:^\|x)[a-z]*;` on `x` repeated, byte | 257, 1,697, 24,737 | 13,395, 213,075, 3,407,955 | 52, 126, 138 |
+  | `(?:^\|\s)[^;]*;` on blanks, byte | 257, 1,697, 24,738 | 7,287, 114,807, 1,835,127 | 28, 68, 74 |
+  | `(?:^\|\W).*[\x{e9}\x{e8}]\d(?:$\|\s)` on `=` repeated, utf8 | 271, 1,711, 24,751 | 17,515, 278,635, 4,456,557 | 65, 163, 180 |
+
+  Both costs grow with the text, so goal 3 holds to the letter; the ratio rises up to about 128 KiB and then stays. A pattern without `^` pays the same today. None of the 54 moved patterns of our lists loses this way in byte (r378); utf8 was not tried. No cure: the test in front is itself the cost where the needed thing is a set (5.2 million instructions on 256 KiB), which is the same test's gain.
 - On ordinary text 4 byte and 2 utf8 patterns are more than 5 % slower.
 - In utf8 K199's pattern differs from today in one way: today gives up on a long text of near-matches, the new search answers.
-- **Outside our lists the losses are larger.** P-7: 540 generated patterns, 492 of which move, with bodies that end in a byte, a run of bytes and a set (r368's second lesson); 22 to 31 texts written against each, 16 KiB; the worst three again at 4 and 64 KiB. 180 more patterns with bodies of fixed width lose at most 2.96. The window search (`cover`), which also leaves out a test in front, needs no rule like the walk's: `(?:^|\b)foo` and `(?:^)?ab` cost 1.00 to 1.03 on runs there in part, and `(?:^|\b)foo\d` 1.14.
+- **Outside our lists the losses are larger.** P-7: 540 generated patterns, 492 of which move, with bodies that end in a byte, a run of bytes and a set (r368's second lesson); 30 texts written against each, 16 KiB; the worst three again at 4 and 64 KiB. 180 more patterns with bodies of fixed width lose at most 2.96. The window search (`cover`), which also leaves out a test in front, needs no rule like the walk's: `(?:^|\b)foo` and `(?:^)?ab` cost 1.00 to 1.03 on runs there in part, and `(?:^|\b)foo\d` 1.14.
+
+The kind is the text's MATCH COUNT as the probe records it, not the text's name (r378 finding 2): the earlier rows "back to back", "between words" and "end missing or in part" were each one match over the whole text.
 
 | kind of text | largest, byte | largest, utf8 | example of the largest |
 |---|---|---|---|
-| one match covers the text | 8.87 | 5.62 | `(?:^\|\W).*=\d(?:$\|\s)` on `=a=a...=7` |
-| matches back to back | 5.49 | 4.55 | `(?:^\|x).*=\d(?:$\|\s)` |
-| matches or fixed text between words | 4.83 | 4.71 | `(?:^\|x)[a-z ]*zq(?:$\|\s)` |
-| what the end needs is absent, or there in part | 4.12 | 4.75 | `(?:^\|x)[a-z]+[0-9](?:$\|\s)` |
+| one match, or a few | 8.87 | 5.62 | `(?:^\|\W).*=\d(?:$\|\s)` on `=a=a...=7` |
+| many long matches (one per 40 to 200 bytes) | 7.59 | 5.10 | `(?:^\|\W).*=\d(?:$\|\s)` on lines of 78 bytes; 7.59 is r378's witness at 64 KiB, the probe\'s own at 16 KiB is 7.49 |
+| many short matches | 3.16 | 2.96 | `(?:^\|,)\w+\s[0-9](?:$\|\s)` |
+| no match | 3.35 | 3.19 | `(?:^\|x)q[^;]*;(?:$\|\s)` |
 | all: the median pattern's worst | 2.31 | 2.63 | 68 and 63 of 492 are over 4, none over 10 |
 
 | the body ends in | median of the worst, byte / utf8 | largest |
@@ -294,11 +306,11 @@ r368 F13: with the row denied by default, a check that runs the default runs tod
 | unit | what it holds | its lever | what the lever makes visible | gate | size |
 |---|---|---|---|---|---|
 | **U-A1, the bound** | the table's questions `gstart`, `pinned`, `one-byte-before` as rows, with `ordinary` denied; `pcrec_scan_choice_bound` and its three readers; `bot_outside_looks` deleted | `--harness=scan-choice`: a record lever. It writes to stderr the row the bound foresaw and the row the table took, both read before the denial | the comparison itself runs on every compile (an internal error when the bound said `ordinary` and the table `attempt`). The check reads named patterns' rows, the called groups with `\G` among them | 0 movers | M |
-| **U-A2, the second run** | `RUN_ONE_PASS_OVER`, the `ends_one_pass` column, the held artifact, the bit in `CompileRun` and in the emission request, the notes field split | `--harness=first-run-over`: every compile's first run counts as a one-pass run | the second run must give the default's artifact to the byte. Tried over the corpus: 6,543 patterns in each encoding, byte-identical; the first run was ended or held for 25 byte and 37 utf8 patterns that compile, by 6 rows of the column and by both ways of losing the match-here machine | 0 movers | M |
-| **U-A3, the row** | `present` in `ctx_rows[]` and in the lowering record; the two cells; the split's new question; the `ordinary` row, denied | `--harness=one-pass-caret`: the row is taken | all of "Gate, checks, sabotage" runs under it, answers and timing included | 0 movers without it; the named movers with it | L |
+| **U-A2, the second run** | `RUN_ONE_PASS_OVER`, the `ends_one_pass` column, the held artifact, the bit in `CompileRun` and in the emission request, the notes field split. "Moved" is the lever's answer alone | `--harness=first-run-over`: every compile's first run counts as a one-pass run | the second run must give the default's artifact to the byte. Tried over the corpus: 6,543 patterns in each encoding, byte-identical; the first run was ended or held for 25 byte and 37 utf8 patterns that compile, by 6 rows of the column and by both ways of losing the match-here machine | 0 movers | M |
+| **U-A3, the row** | `present` in `ctx_rows[]` and in the lowering record; the second run's two questions that need the row (the bound's noted answer and its clearing, `to_ladder`'s "moved"); the two cells; the split's new question; the `ordinary` row, denied | `--harness=one-pass-caret`: the row is taken | all of "Gate, checks, sabotage" runs under it, answers and timing included | 0 movers without it; the named movers with it | L |
 | **U-A4, on** | the default turned, the public switch, spec, guide, pins | the switch itself, and `make test-axes` over it | the arm without it is now the control | the named movers | S-M |
 
-U-A1 needs RM-1. U-A2 needs nothing and can land first or beside it. U-A3 needs both and RM-3. The timing stands between U-A3 and U-A4.
+U-A1 needs RM-1. U-A2 needs nothing and can land first or beside it: it lands with "moved" answered by its lever alone. The bound's note in front of the first NFA, its clearing at the fork and the `to_ladder` question need the bound and the row, and are U-A3's. U-A3 needs both and RM-3. The timing stands between U-A3 and U-A4.
 What a unit cannot show alone: under U-A2's lever the held artifact and today's are the same, so the rows "always ships", "never ships", "does not reach a part" and "before the fork" wait for U-A3's lever and land with it.
 
 ## The jump rule (D229 addendum 1)
@@ -316,7 +328,7 @@ So the first half of his ruling holds and no exception is built.
 |---|---|---|
 | any loss, before he has answered | 1.03: noise, replaced by the band the twin pair measures | D208 addendum 4 |
 | a NAMED text, after his answer | its OWN figure times 1.25: CSV of short fields 1.84; quoted CSV 1.80 byte, 3.22 utf8; blank lines 4.77; one call on ` foo ` 2.44, on `ab,cd` 1.61 | his page (r368 F10: a CSV shown at 1.8 must not be allowed 11) |
-| any other text, after his answer | the largest figure of its KIND times 1.25 | his page, which names the quarter |
+| any other text, after his answer | the largest figure of its KIND, in ITS encoding, times 1.25. A kind is the text's match count (none; one or few; many long; many short), or ordinary, listed worst, match-here | his page, which names the quarter (r378 findings 2, 3) |
 | the gain on ordinary text | the median he was told, 0.38, times 1.25 | D229 |
 
 The quarter is this lane's choice: a table walk and a computed jump differ in time per instruction. Its consequence is a message to him, not a refusal.
@@ -333,21 +345,23 @@ The quarter is this lane's choice: a table walk and a computed jump differ in ti
 
 **What the script says today**
 
-Before his answer: V2 fires with 16 cells and V3 with 3,744 of 13,672; the ordinary median is 0.38 in both encodings (limit 0.47). These are the known figures over a limit, and they go to him now, on his page, not after the timing.
+Before his answer: V2 fires with 16 cells and V3 with 2,239 of 3,683 (one cell a pattern and kind, the kinds by match count, and the three match-here witnesses); the ordinary median is 0.38 in both encodings (limit 0.47). These are the known figures over a limit, and they go to him now, on his page, not after the timing.
 With `--answered`, no row but V5 fires. That is so by construction on the figures he is shown, and it is all the run can prove: the table can pass, and each of V1 to V4 was seen to fire on a planted cell.
 
 **Arms.** T1 main with U-F; T2 with the feature under U-A3's lever; T2n is T2's compiler without the lever. The kit's vector forms are off (the default). A second set with them on is reported and decides nothing (D210).
 
-**Cells.** Find-all over 256 KiB, byte and utf8, except where said.
+**Cells.** Find-all over 256 KiB, byte and utf8, except where said. The kind of a timed loss cell is read off its match count, as `E6/loss.py` does (none; one, under a match per 200 bytes; long, one per 40 to 200; short, more often), not off its row below.
 
 | kind | patterns | texts |
 |---|---|---|
 | ordinary | all 54 movers of each encoding: V4 is their median | our specification, C source, a log file |
 | listed worst | the 54 | each one's worst text of P-3 |
-| covered | `(?:^\|\W).*=\d(?:$\|\s)`; `(?:^\|\s).*(?:;\|$)`; `(?:^\|\n)\s*(?:\n\|$)`; `(?:^\|,)"[^"\n]*"` | one match over the text; blank lines; quoted CSV fields of 80 bytes |
-| dense | `(?:^\|x).*=\d(?:$\|\s)`; `(?:^\|,)[^,\n]*`; `(?:^\|\\\|)\d+` | matches back to back; a CSV file; 5 to 100 % for the rule of thumb |
-| words | `(?:^\|x)[a-z ]*zq(?:$\|\s)`; `(?:^\|\s)#\w+`; `(?:^\|\s)foo(?:\s\|$)` | matches between words; the fixed text without a match |
-| end absent or partly there | `(?:^\|,)[^,;]*;`; `(?:^\|x)q[^;]*;`; `(?:^\|\W)\w+@\w+(?:$\|\s)` | one match, then a tail without the byte |
+| one match, or a few | `(?:^\|\W).*=\d(?:$\|\s)`; `(?:^\|\s).*(?:;\|$)`; `(?:^\|\n)\s*(?:\n\|$)`; `(?:^\|,)"[^"\n]*"` | one match over the text; blank lines; quoted CSV fields of 80 bytes |
+| many short matches | `(?:^\|,)\w+\s[0-9](?:$\|\s)`; `(?:^\|,)[^,\n]*`; `(?:^\|\\\|)\d+` | matches back to back; a CSV file; 5 to 100 % for the rule of thumb |
+| matches between words | `(?:^\|x)[a-z ]*zq(?:$\|\s)`; `(?:^\|\s)#\w+`; `(?:^\|\s)foo(?:\s\|$)` | matches between words, kind by their count; the fixed text without a match |
+| no match | `(?:^\|,)[^,;]*;`; `(?:^\|x)q[^;]*;`; `(?:^\|\W)\w+@\w+(?:$\|\s)` | the end of the pattern missing or there in part |
+| match-here | the three of `E6/mh_missing.cells` | one call at position 1 on a text without the needed byte, 1, 16 and 256 KiB |
+| many long matches | `(?:^\|\W).*=\d(?:$\|\s)`; `(?:^\|x).*=\d(?:$\|\s)` | lines of 78 bytes, each a match |
 | short calls, V2 | `(?:^\|,)[^,\n]*` on `ab,cd`; `(?:^\|\s)foo(?:\s\|$)` on ` foo ` | one call each, a million times |
 | a needed run (F4) | `(?:^\|,)a.*zz`; `(?:^\|x)[^#]*##(?=;)` | the run there in part, over and over |
 
@@ -371,7 +385,8 @@ No limit is adjusted after the data. The guide's rule of thumb takes its shares 
 | 6 | the timing | - | 5, a cleared window | - |
 | 7 | U-A4, on | S-M | 6's verdict | the feature |
 
-RM-1 and RM-3 are refactors with identical output (D191 addendum 2 asks that he hears of them; his page names them).
+**The go list** (D191 addendum 2: the clean-ups are listed). With identical output: RM-1 (one question split in two, with a table); RM-3 (the split asks the property); U-A1 (one bound for three askers, `bot_outside_looks` deleted); U-A2's split of `CompileRun.again`. With identical output until a lever: U-A2's second run, U-A3's row. Then the timing, and U-A4.
+**Fail-fast census** (done, P-1 and P-3): 54 of 6,543 patterns move in each encoding. On ordinary text 36 of the 54 cost half or less, 8 gain less and 10 do not gain (4 of them lose over 5 %). Movers expected per unit: RM-1, RM-3, U-A1, U-A2: none. What stops U-A3: a mover outside the named list.
 **Lane k262** touches one place of this design. It moves the needed-run test of some hybrids behind the scan, where the scan already proves the test (`scan_proves_needed`), and `req_handoff_applies` declines there. It reads which locate row won and the attempt bound, not the `front` cell, so nothing is circular. A hybrid that moves is no longer a single attempt, so its test stays in front unless the window search was chosen. Its diff applies to the trial with line offsets only; U-A3 runs its two cell checks again on whatever has landed.
 Later, each on its own event: the set of every character on the character-stepped form, after U-A4; U-B with RM-4, on the owner's `line-start-go`. U-B also takes the non-newline members of `one-byte-before`.
 The note's "Corrected elsewhere at landing" list stands. With the floor, K199's entry adds that the pattern's cost on one match at the end is cured; that sentence lands with U-A4, which moves the pattern.
@@ -401,9 +416,10 @@ The trial is that base plus, in this order, `caretarch2_evidence/feature_patch.p
 | P-3 | `E5/price.py old new SWEEP ordinary OUT`; `held` for the firewall rule | `price54_*.tsv`, `price_held_utf8.tsv` |
 | P-5 | revision 2's `E5/jump.py`, not run again | `E5/results/jump_byte.txt` |
 | P-6 | `E5/cells.py B old,rev2,held < E6/named.cells`; `named2.cells`, `cover.cells` | `named.txt`, `named2.txt`, `cover.txt` |
-| P-7 | `GROW=1 E6/loss.py B OUT ENC old rev2 new`; `FIXED=1` with `old held` | `loss_*`, `loss_fixed_*` |
+| P-7 | `GROW=1 E6/loss.py B OUT ENC old held`; again with `FIXED=1` (since r378; revision 2's columns are from the run at 587da0bf4, `old rev2 new`) | `loss_*`, `loss_fixed_*` |
 | P-8 | `E6/limits.py B old held`; `E6/ctime.py`; `E6/mh.py B old held < E6/mh.cells`; `E6/endall.py B ENC` | `limits.txt`, `ctime.txt`, `mh_held.txt`, `endall.txt` |
 | P-9 | `E5/share.py old held`; `E6/size.py B ENC old held` | `share.txt`, `size.txt` |
 | P-10 | `E5/orc.py old new ENC --file SWEEP ordinary`; `held` with `E6/held_witnesses.tsv` | `orc_*.txt` |
 | P-11 | `E6/cause.py B old held` | `cause.txt` |
+| P-12 | `E6/mh.py B old held < E6/mh_missing.cells` | `mh_missing.txt` |
 | - | `E6/verdict.py`, `--answered` | `verdict.txt`, `verdict_planted.txt` |

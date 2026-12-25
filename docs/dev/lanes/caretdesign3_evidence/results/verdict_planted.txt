@@ -1,5 +1,15 @@
+== control outside its band
+V1   a control outside its band: [('twin', 0.97, 1.03, 1.2)]
 cells 0; first row that fires: V1
+== a named text over
 cells 1; first row that fires: V2
+== one match utf8 7.5: over its own 5.62, under byte's 8.87
 cells 1; first row that fires: V3
+== match-here over
+cells 1; first row that fires: V3
+== many long over
+cells 1; first row that fires: V3
+== ordinary median over
 cells 1; first row that fires: V4
+== one match byte 7.5: inside
 cells 1; first row that fires: V5, lands

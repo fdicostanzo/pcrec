@@ -1,0 +1,3 @@
+byte  held  (?:^|x)[a-z]*;                                257 -> 13395 | 1697 -> 213075 | 24737 -> 3407955 | dfa/attempt/search-filter | dfa/landmark-walk/unwrapped
+byte  held  (?:^|\s)[^;]*;                                257 -> 7287 | 1697 -> 114807 | 24738 -> 1835127 | dfa/attempt/search-filter | dfa/unanchored/unwrapped
+utf8  held  (?:^|\W).*[\x{e9}\x{e8}]\d(?:$|\s)            271 -> 17515 | 1711 -> 278635 | 24751 -> 4456557 | dfa/attempt/search-filter | dfa/unanchored/unwrapped
