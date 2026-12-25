@@ -44,11 +44,14 @@ The last two rows are about three times the branch report's figures, on both sid
 | `wrapcmp.py` (`landstack9_evidence/`) | above; numbers in `results.txt` |
 | `cyc.py`, 3,000 compiles of random recursive and class patterns | 0 moved |
 | sabotage anchors, cloud population, plan, doc, spec-history and CLAUDE.md lints, `doc_census.py --check` | green |
-| make sections, one at a time | SECTIONS |
+| make sections, one at a time: resource, compound, core, alloc, cli, recursion, findings, tune-dial, registry, rxtsource, codegen (it compiles every plant) | rc 0 each |
 
 Summary drift: captures_tdfa and checkers_lookaround, both main's.
 
 ## State at handoff
 
-- Rulings file: no entry.
-OWED
+- Rulings file: no entry. No sabotage id was added.
+- **OWED, box queue:** `landstack9-test`, `make test` on the tip.
+- **OWED, cloud,** at the tip, names in the message to main: asan, ubsan, growth; the identity gate (recidentity: about 30 minutes, so I sent it out); and two `mechrows` runs. `ls9a` has 30 rows: K235's, main's two re-aimed ones, and the plants in the functions that merge changed. `ls9b` has 13: slowuni's seven, and six in functions it or K235 changed.
+- No sabotage row has a verdict on this tree yet. That every plant applies and compiles is checked.
+- Not run: `make test-axes`.
