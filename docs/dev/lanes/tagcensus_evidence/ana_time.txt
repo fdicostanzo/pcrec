@@ -1,0 +1,68 @@
+CYCLES rounds 3 cells 2078 counter shared 0
+kind      cells  null p95  band   median share of the second pass   table/today  code/today
+dense      245     1.2 %    4.4 %    37.7 %  (p10 10.6, p90 60.7)          0.660        0.627
+record     277     1.1 %    4.4 %    59.6 %  (p10 31.8, p90 75.4)          0.531        0.453
+long       113     0.8 %    4.4 %    46.3 %  (p10 12.7, p90 93.3)          0.676        0.665
+sparse     245     1.3 %    4.4 %    11.2 %  (p10 1.6, p90 48.8)          0.892        0.885
+none       279     3.0 %    4.4 %     0.8 %  (p10 -0.2, p90 18.2)          0.991        0.992
+prose      156     4.4 %    4.4 %     9.1 %  (p10 -0.7, p90 45.0)          0.905        0.906
+log        162     2.9 %    4.4 %     9.3 %  (p10 -0.5, p90 47.4)          0.912        0.908
+csv        106     1.1 %    4.4 %    15.1 %  (p10 -3.3, p90 49.9)          0.857        0.846
+TEST 1: matching 50.7 % of 278 patterns (20 % asked): holds; natural 8.7 % of 179 (10 % asked): FAILS
+   class A0 168 patterns: share matching 50.6 %, natural 13.2 %; table 0.599 / 0.892, code 0.534 / 0.888
+   class A1  96 patterns: share matching 49.1 %, natural 3.5 %; table 0.620 / 0.955, code 0.549 / 0.943
+   class B   18 patterns: share matching 61.9 %, natural 14.0 %; table 0.620 / 0.992, code 0.515 / 0.965
+TEST 2 table: every pattern 0.609 matching, 0.917 natural; 15 of 282 patterns lose somewhere
+   admit "registers >= 2": 59 of 282; judged half: matching 0.607 True, natural 0.941 True, losers 0 True, enough admitted False; with writes alone (59) 0.564
+     loses: A0 states 4  (a)(a)* dense 1.65 record 1.49 sparse 1.89 prose 1.88 log 1.89 csv 1.89
+     loses: A0 states 3  (a(b)?) dense 1.85 record 1.39 sparse 1.89 prose 1.87 log 1.85 csv 1.87
+     loses: A0 states 1001  (a{1,20}){1,50} long 1.81
+     loses: A1 states 58  ^(?:(?:kern|user|mail|daemon|auth|syslog|cron)\\.(?:emerg|alert|crit|e record 1.63
+     loses: A0 states 5  (a)(b)?(c)? dense 1.55 record 1.34 sparse 1.57 prose 1.57 log 1.57 csv 1.56
+     loses: A0 states 5  (\\d)(\\d)?$ dense 1.21 record 1.56 sparse 1.20 csv 1.21
+     loses: A1 states 5  ([a-z]+)([0-9]*)$ dense 1.24 record 1.51 sparse 1.26 log 1.15
+     loses: A0 states 13  ^\\d{5}(-\\d{4})?$ record 1.51
+     loses: A0 states 1001  (a{10,20}){10,50} long 1.40
+     loses: A0 states 6  (?:()|a){1,3}?b log 1.07 csv 1.18
+     loses: A0 states 5  (x)(?<n>y)?(z) dense 1.11
+     loses: A0 states 5  (x)(y)?(z) dense 1.10
+TEST 2 code : every pattern 0.542 matching, 0.914 natural; 11 of 282 patterns lose somewhere
+   admit "states >= 7": 162 of 282; judged half: matching 0.512 True, natural 0.921 True, losers 0 True, enough admitted True; with writes alone (88) 0.507
+     loses: A0 states 3  (a(b)?) dense 1.84 record 1.08 sparse 1.89 prose 1.87 log 1.85 csv 1.87
+     loses: A0 states 4  (a)(a)* dense 1.64 sparse 1.88 prose 1.87 log 1.88 csv 1.88
+     loses: A0 states 5  (a)(b)?(c)? dense 1.56 sparse 1.57 prose 1.57 log 1.58 csv 1.56
+     loses: A0 states 6  (?:^(a)|b)(?1) sparse 1.30 none 1.33 prose 1.30
+     loses: A0 states 5  (\\d)(\\d)?$ record 1.21
+     loses: A0 states 6  (?:()|a){1,3}?b log 1.07 csv 1.19
+     loses: A0 states 5  (x)(?<n>y)?(z) dense 1.10
+     loses: A0 states 5  (x)(y)?(z) dense 1.10
+     loses: A1 states 5  ([a-z]+)([0-9]*)$ record 1.08
+     loses: A1 states 5  ((\\d+)-(\\d+))$ none 1.07
+     loses: A0 states 3  (a)?a sparse 1.06
+VERDICT: NO, for speed (test 1)
+
+class states regs  stub, table, code over today, median of the cells: matching | natural   (cycles a match saved by code, dense)  pattern
+A0     9   0    0.51 0.53 0.52  |   -    -    -      52   ((\\xb0)|\\xb1){2}\\xb2
+A0    13   0    0.36 0.97 0.36  |  1.00 1.00 1.00    65   ((a)|(b)){3}
+A0     5   0    0.51 0.52 0.51  |  0.91 0.90 0.90    36   ((a)|b){1}c
+A0     4   0    0.43 0.59 0.59  |  0.86 0.93 0.93    14   (a$)|(b)
+A0     9   0    0.49 0.78 0.50  |   -    -    -       -   ^(?J)(?:(?<a>x)|q)(?<a>y)(?P>a)$
+A0     3   0    0.69 0.70 0.70  |  1.00 1.00 1.00    26   (a+)(a+)
+A0     4   0    0.28 0.30 0.28  |  0.85 0.80 0.86    56   (a|)*\\d
+A0    13   0    0.69 1.51 0.73  |   -    -    -       -   ^\\d{5}(-\\d{4})?$
+A0     3   0    0.50 0.64 0.68  |   -    -    -       -   ^(\\d+)+$
+A1     5   1    0.65 0.75 0.74  |  0.99 0.99 0.99    19   (?x)\n  "                     # opening quote\n  (?<key> [^"\\\\]+ )     # the key text (no escape h
+A1     4   2    0.85 0.95 0.88  |  0.99 1.00 0.86    12   (\\d+)-(\\d+)
+A1    58   1    0.66 1.63 0.82  |   -    -    -       -   ^(?:(?:kern|user|mail|daemon|auth|syslog|cron)\\.(?:emerg|alert|crit|err|warning|notice|info|debug))
+A1    79   4    0.49 0.82 0.57  |   -    -    -       -   ^\\s*((?:[+-]\\d{6}|\\d{4})-(?:\\d\\d-\\d\\d|W\\d\\d-\\d|W\\d\\d|\\d\\d\\d|\\d\\d))(?:(T| )(\\d\\d(?
+A1     5   1    0.64 0.75 0.74  |  0.99 0.99 0.99    19   "([^"\\\\]+)"\\s*:\\s*
+A1     4   2    0.78 0.89 0.83  |  1.02 1.01 1.01    17   (\\w+)=(\\d+)
+A1   102   3    0.77 0.91 0.82  |   -    -    -     172   (?:username|USERNAME|user|USER)[ \\t]*=[ \\t]*["']([a-zA-Z0-9.@_\\-+]{3,30})["']\\s*[,;]?\\s*(?:\\s*
+A1    28   6    0.47 0.74 0.53  |   -    -    -       -   ^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0
+A1     3   1    0.87 0.95 0.93  |  1.00 1.00 1.01     7   (a+)(b+)
+B     5   1    0.43 0.84 0.59  |   -    -    -       -   ^(\\d+\\s*)+$
+B    16   2    0.38 0.52 0.46  |  0.99 1.00 0.99    97   ((a)|b)+a
+B     5   1    0.61 0.70 0.67  |  0.84 0.82 0.82    52   (a|bb)+
+B    17   2    0.23 0.41 0.29  |  0.45 0.51 0.51    58   ((\\d)|x)+$
+B     7   1    0.46 0.86 0.57  |   -    -    -       -   ^(([0-9]+[-/])+)+$
+B    13   1    0.68 0.97 0.76  |  1.00 1.00 1.00    88   ((ab)+c)+

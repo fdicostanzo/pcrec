@@ -1,5 +1,5 @@
 # tagcensus: what would a DFA that also records moving group positions save?
-Study, 2026-12-25, lane tagcensus. No compiler code changed. The TIME is owed: it runs tonight (State at handoff). Instruction counts decide nothing.
+Study, 2026-12-25, lane tagcensus. No compiler code changed. The time ran on 2026-12-26: see "The night run". Instruction counts decide nothing.
 
 ## Summary
 In plain words: today a search finds the match with the DFA, then runs the slower engine over it again just to write down the groups.
@@ -8,7 +8,7 @@ In plain words: today a search finds the match with the DFA, then runs the slowe
 3. **Most patterns need no writes while walking.** Of 375 patterns with a moving group, 234 can read every group off the place where the walk ends.
 4. The ones that do need writes gain as much on matching text as the others. No sign that the bookkeeping eats the gain.
 5. By instructions one pattern of 281 is over the loss line: `(a|ab)(c|bcd)`, 5 % more on a text where nothing matches and the changed part never runs, so it is gcc's layout.
-6. **No verdict yet.** The pass mark was committed first and reads cycles only. By the counts the first test would hold and the second would fail on that one pattern, which the rule sends to the owner as an exception.
+6. **Verdict of 2026-12-26: NO, for speed** (the night run, below). Written before it: The pass mark was committed first and reads cycles only. By the counts the first test would hold and the second would fail on that one pattern, which the rule sends to the owner as an exception.
 
 ### The count (`count.tsv`; tdfa_eval.md's own script, run again)
 
@@ -53,7 +53,45 @@ Captures-only patterns today: 880 (877 on 12-24, 820 on 12-12). Every group at a
 - `(a?)(?>(b){0,4})a` differs from libpcre2 today: the known libpcre2 fault U9 in its `.rxt` file, not ours. It is not in the timed set. No wrong group was found in today's code.
 - The analysis on made-up figures with a known answer: 9 of 9 (`ana_selftest.txt`). Every program (the 281 and `(\w+)=(\d+)`) ran once over all its texts before the job was queued.
 
+## The night run, 2026-12-26
+Read by lane readtimes. Data `time.tsv.gz`, verdict `ana_time.txt`, the extra figures `read_*.py`, all in `tagcensus_evidence/`.
+
+**Valid.** 846 of 846 programs, no answer moved, no counter shared, nothing thrown out, load 0.3 to 1.3. The nulls' 95th percentile is 0.8 to 4.4 %, so the band is 4.4 % everywhere and every kind has a say. Three rounds of one cell differ by 0.6 % typically, 8.9 % at the 95th percentile; the worst single cell moved by 136 %.
+
+**Verdict: "NO, for speed (test 1)".**
+| | asked | measured |
+|---|---|---|
+| test 1, matching texts: share of the second run | 20 % | 50.7 % (278 patterns), holds |
+| test 1, natural texts | 10 % | **8.7 % (179 patterns), FAILS** |
+| test 2, code | 0.85 / 0.95, no loss, half admitted | 0.512 / 0.921 with "states >= 7", 162 of 282 admitted, no loser in the judged half: holds |
+| test 2, table | the same | fails: its line admits 59 of 282 |
+
+- It fails narrowly: each round alone gives 8.6 to 8.8 %, but drawing the patterns again gives 5.5 to 13.2 %. The rule has no second try, so it stays NO. Tag edges rest on the predicate language alone.
+- The counts said 36 % on natural text. The clock says 9 %: there the second run's instructions mostly overlap with the search's own waiting.
+- It depends on how often a pattern matches: share 0.9 % below one match per 2 KB, 14 % at 5 to 30 a KB, 20 % above. Of the 179 patterns, 94 are under 10 % and 43 over 30 %.
+
+**What a tagged walk would give, as code.** All patterns: 0.54 of today on matching texts, 0.91 on natural. Typical file 992 bytes smaller (0.86 of today), worst 53 KB larger (`(a{1,20}){1,50}`, 1,001 states).
+
+**The losses** (over 4.4 % in all three rounds: 11 of 282 patterns as code, 15 as tables)
+| patterns | loss | cause |
+|---|---|---|
+| `(a\|ab)(c\|bcd)`, no match | 5 % more instructions; cycles only 1.02, inside the band | **Shown.** The changed text never runs. gcc folds the search in differently: 3,702 jumps taken instead of 1,875. Search kept a function in every arm: 26,984 against 26,960 |
+| tables only: `^\d{5}(-\d{4})?$` 1.51, the syslog pattern 1.63, `(a{1,20}){1,50}` 1.81, `(a{10,20}){10,50}` 1.40 | one record a call, or long | The same machine as code does not lose (0.73, 0.82, 0.52, 0.74), so it is the table form. My reading: `s = next[s + cls[b[p++]]]` waits for the load before it at every byte |
+| `(a(b)?)`, `(a)(a)*`, `(a)(b)?(c)?` | 1.5 to 1.9, both forms | **Not the group writing:** the stub, which writes no group, loses the same with 30 % fewer instructions. Reason inside the span hand-over **not shown** |
+| `(x)(y)?(z)` and its named twin 1.10, `(a)?a` 1.06 | both forms | the same: the stub loses 1.14 and 1.06. **Not shown** |
+| `(?:^(a)\|b)(?1)` | 1.30 to 1.33 | the stub too, with equal instruction counts and the same search text; it sits at another address. Placement, by elimination |
+| `(\d)(\d)?$` 1.21, `([a-z]+)([0-9]*)$` 1.08, `(?:()\|a){1,3}?b` 1.19, `((\d+)-(\d+))$` 1.07 (2 cycles a call) | small, one text or two | **Not shown** |
+
+- One suspicion was tested and is not proven: gcc copies the span with one 16-byte load right after two 8-byte stores (16 of 282 stubs, the three worst among them). The stall counter does not single them out, and without those 16 test 1 still reads 8.7 %.
+- By D233 the "not shown" rows are unfinished. They need cycles: the span handed over in two scalars, 10 patterns, about a minute in a window. They cannot change the verdict, which fails on the median.
+
+**Not shown by this run:** a real design (the arms are study code); patterns with no DFA in front (75); other boxes or compilers; cold caches.
+
+**For the owner.** Writing groups during the walk nearly halves the time where matches are dense, and saves about a tenth on ordinary text. That is under the bar set beforehand. No question: leave it, and let the predicate work decide.
+
+**Named here and in no `.rxt` file:** `^\d{5}(-\d{4})?$` and the syslog pattern (both from the bench).
+
 ## State at handoff
-- OWED: the time. Queue key `main-tagcensus-timing` (`290-main-tagcensus-timing`), not before 01:02 on 2026-12-26, 846 cells, about 7 to 15 minutes, cap 45. Result: `/var/tmp/pcrec-pcrec/scratch/tagcensus/time.tsv`.
-- A fresh agent then runs `python3 -B docs/dev/lanes/tagcensus_evidence/ana.py --list`, copies `time.tsv` into the evidence folder and writes the verdict here, word for word. Do not prune this worktree or the scratch folder before that.
+- The time is READ (2026-12-26): see "The night run". OWED: the cause of the losses marked "not shown" there (needs cycles in a cleared window).
+- `time.tsv` is committed as `tagcensus_evidence/time.tsv.gz`.
 - Rulings file: no entries. To rebuild: `recount.py` (capdesign_evidence), `count.py`, `build.py`, `wide.py b`, `time.py`.
