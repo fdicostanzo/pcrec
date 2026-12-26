@@ -41,7 +41,7 @@ We lean to yes: the large losses need a text that is mostly matches, or that que
 
 ---
 
-**Added 2026-12-26, after the code review of the built search.** The new search is built and still off; the page above was written before that. In one sentence: on ordinary text a few patterns of a shape we made up for the test cost about twice today's work, where the table above names 1.2 as the worst of the 54 listed ones.
+**Added 2026-12-26, after the code review of the built search.** The new search is built and still off; the page above was written before that. In one sentence: on ordinary text a few patterns of a shape we made up for the test cost about twice today's work, and one in UTF-8 up to 3.3 times (its match covers most of the text), where the table above names 1.2 as the worst of the 54 listed ones.
 
 - **Ordinary text, 270 made-up patterns** (200 in the byte encoding, 70 in UTF-8). Over 1.2 plus a quarter:
 
@@ -49,11 +49,10 @@ We lean to yes: the large losses need a text that is mostly matches, or that que
   |---|---|---|
   | a CSV file, many short matches | `(?:^\|,).*?\d\b` | 2.1 |
   | a CSV file, many short matches | `(?:^\|,)"(?:[^"\\]\|\\.)*"(?:$\|,)` | 2.1 |
-  | our tuning guide, no match | `(?:^\|\b)(#(?:[^"\\]\|\\.)*\d)(?!\w)` | 1.8 |
   | a CSV file, matches of a line | `(?:^\|\b)\d.*(?:$\|,)` | 1.6 |
 
-  Counted by how much of the text is matches, as the table does, all four are inside its limits (3.2 for short matches, 3.4 for none).
+  Counted by how much of the text is matches, as the table does, all three are inside its limits (3.2 for short matches, 7.6 for long ones). A fourth row stood here, `(?:^\|\b)(#(?:[^"\\]\|\\.)*\d)(?!\w)` on our tuning guide, 1.8, "no match": that call gives up, today as with the new search; see "corrected" below.
 - **Ordinary text in UTF-8 reaches 3.3** (added after the second review): `(?:^\|\b)"[^é]*=` on one of our C source files; 3.0 on the tuning guide, 1.7 in the byte encoding. One match covers most of such a text, so it is of the first kind of the table (UTF-8: 5.6) and inside it. The cause: the text is read forward and then back, and in UTF-8 the generated code has no quick skip over the characters inside the quotes, in either direction. The byte version has it; with it taken out by hand that one costs 3.3 too.
-- **No match, UTF-8: corrected.** This page said that two made-up patterns with an `é` pass the table's figure for that kind (4.2 and 4.0 against 3.2 and a quarter). Both are calls that GIVE UP: `(?:^\|[;:])([!?][^;\n]*é)(?m:$)` and `(?>^\|/)://(?:[^"\\]\|\\.)*é(?:$\|,)` reach the matcher's step limit and return its error code (the first from 4 KB on), in today's code and in the new search alike. They are not "no match", and the table has no figure for them; the new search takes up to 4.2 times today's work to reach the same error. Of the 70 made-up UTF-8 patterns none that answers "no match" now costs more than 1.8 times today's work.
+- **No match, UTF-8: corrected.** This page said that two made-up patterns with an `é` pass the table's figure for that kind (4.2 and 4.0 against 3.2 and a quarter). Both are calls that GIVE UP: `(?:^\|[;:])([!?][^;\n]*é)(?m:$)` and `(?>^\|/)://(?:[^"\\]\|\\.)*é(?:$\|,)` reach the matcher's step limit and return its error code (the first from 4 KB on), in today's code and in the new search alike. They are not "no match", and the table has no figure for them; the new search takes up to 4.2 times today's work to reach the same error. Where the 270 patterns do answer "no match", the largest figure is 3.3 (UTF-8: 1.8), inside the limit. No search on a text named in the table at the top gives up.
 - **A loss the page did not name was found and closed.** A pattern that ends at the end of the text, such as `(?:^\|\s)#(\w+)$`, was read from the end; on a text that is all its own tail without the `#` that cost up to 187 times today's work. Such a pattern is now read forward, as today, after asking whether the `#` is there: 1.0 times. The price: on ordinary text it costs 0.01 to 1.0 of today's work, where reading from the end cost next to nothing.
 - **The figures above, taken again on the built search:** one figure of the page is worse, the code size of short patterns in UTF-8: at most 2.7 times (the page says 2.6). On ordinary text the typical one of the 54 patterns costs 0.35 (was 0.38), the worst 1.2 as before.
