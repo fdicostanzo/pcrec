@@ -59,7 +59,6 @@ of the VM do not; for the rest nothing needed is stated or there is no scan.
 **Not run:** a whole `make test`, and the sabotage matrix itself. Plants ran the detectors directly, not through the matrix.
 
 The repair lane's checks:
-
 | check | result |
 |---|---|
 | emitted C against 1c77dceeb, before the merge: corpus and 8,000 generated, ten arms, `byte` and `utf8` | 0 moved |
@@ -88,8 +87,4 @@ The repair lane's checks:
   S5276, S5304, S5307; with them S5608, which was not run here. S5585-S5599 are free.
 - Rulings: joinphase1's R-1, R-2 applied; joinp1fix's file is empty.
 
-## Step 0, in short
-
-The plan's reader table was taken on lane/k262, which was set aside, so no choice on main asks NEEDS; it is built for the two
-listings (R-1). The facts record's seals became a set because the attempt scan never seals E3. Forced answers are a
-`pcrec-harness` lever. The long form is in this file's history at 1c77dceeb.
+Step 0 (the plan's reader table was taken on lane/k262, set aside; seals became a set): see this file at 1c77dceeb.
