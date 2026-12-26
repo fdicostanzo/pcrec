@@ -68,6 +68,7 @@ the split client's `.rxt` corpus (G1) arrives with B4.
   MEASURED: a controller with no prologue goes red on every utf8 arm (the
   answers lose the startpos refusal, and under `-futf-check` F's kept
   validator becomes an unused static).
+- **check_cut_parts.py** + **cut_parts.c** — K263: generated cuts that can never match, against libpcre2.
 - **check_derive.py** — B2 (compound.md §B.1, §E.3 G5): the build's split
   derivation (an AST rewrite at the tree-hook, `compound_drive derive`,
   through `pcrec_compile_part`) against the twin's (`docs/design/compound/
@@ -112,10 +113,11 @@ the split client's `.rxt` corpus (G1) arrives with B4.
     the reference's plain artifact; 0 bench admissions).
   - **check_declines.py** + **declines.tsv** — the decline controls
     (compound.md §E.4): `compound_drive walk` runs the as-built admission and
-    reports each candidate's first failing conjunct (A1..A5) or `admit`;
+    reports each candidate's first failing conjunct (A1, A1p, A1m, A1b,
+    A2..A5) or `admit`;
     §E.4's named controls assert their RE-DERIVED ids, the candidate set
     (split_cases.tsv) is held to the recorded list both ways (`--write`
-    regenerates), with floors on A1, A2, A5 and `admit`.
+    regenerates), with floors on A1, A1p, A1m, A2, A5 and `admit`.
   - **check_lever.py** — the lever's two-directional property (§A.11):
     `"none"` byte-identical where the default ships plain, `"forced-off"`
     exactly where it ships a row; a floor on the forced population. Also

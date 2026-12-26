@@ -40,7 +40,7 @@ static void shook_run(Ctx *cx, Ast *root)
     memset(&B, 0, sizeof B);
     Nfa *fn = &B.fn, *rn = &B.rn;
     pcrec_build_nfa(cx, root, fn, false, false, &pcrec_nfa_lower_product, false);
-    bool bot = pcrec_nfa_has_bot(fn);
+    bool bot = pcrec_nfa_has_start_anchor(fn);
     int pre_n = 0, rpre = 0, spre = 0;
     if (bot) {
         pcrec_build_min_dfa(cx, &pcrec_bs_attempt, fn, &B.fd, fn->start);

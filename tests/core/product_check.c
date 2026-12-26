@@ -96,6 +96,7 @@
 
 #include "core/internal.h"
 #include "facts/nfa_width.h"
+#include "opt/scan_choice.h"
 #include "product_sim.h"
 #include "../lib/heapcap.h"   /* set_cap: the decline row's bound (growth_driver's mechanism) */
 
@@ -1187,9 +1188,9 @@ static void run_case(Ctx *cx, Ast *root)
     int top = pcrec_nfa_mark_distances(cx, mn, 0);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, mn, md2, mn->anch_start);
     /* reverse: none on a start-anchored host, whose route (ENG_ATTEMPT,
-     * `pcrec_nfa_has_bot`) builds no reverse machine (r153 CHECK-SHAPES) */
+     * the scan choice's) builds no reverse machine (r153 CHECK-SHAPES) */
     pcrec_build_nfa(cx, root, rn, true, false, &pcrec_nfa_lower_product, false);
-    const bool has_rev = !pcrec_nfa_has_bot(rn);
+    const bool has_rev = pcrec_scan_choice(fn)->scan == PCREC_ENG_UNANCH;
     if (has_rev) {
         pcrec_build_min_dfa(cx, &pcrec_bs_reverse, rn, rd, rn->start);
         /* [CHECKERS] U2e-2 R8 (r168 B1) the SCAN-EDGE pass on the reverse

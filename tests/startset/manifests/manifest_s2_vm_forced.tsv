@@ -5942,112 +5942,42 @@ tests/shown/words.rxt:55	--features all --encoding=utf8	5c625c772b6f6f5c62
 tests/shown/words.rxt:65	--features all	5c62285c647b347d295c62
 tests/shown/words.rxt:76	--features all --encoding=utf8	5c62285c647b347d295c62
 tests/shown/words.rxt:87	--features all	282a554350295c62666f6f
-# pinregen K262, lane k262late (2026-12-25): +108 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
-tests/lookaround/k262_needed_proof.rxt:1005	--features all	5a285c772b295b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1020	--features all	5a5b61625d2b283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1031	--features all	5a5b61625d2b283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1046	--features all	5a5b61625d2b5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1058	--features all	5a5b61625d2b5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1073	--features all	5a5b61625d2b5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1086	--features all	5a5b61625d2b5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1099	--features all	5a28617c62737c6465292b283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1110	--features all	5a28617c62737c6465292b283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1127	--features all	5a28617c62737c6465292b5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1138	--features all	5a28617c62737c6465292b5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1155	--features all	5a28617c62737c6465292b5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1166	--features all	5a28617c62737c6465292b5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1181	--features all	5a5c777b322c7d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1195	--features all	5a5c777b322c7d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1210	--features all	5a5c777b322c7d5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1224	--features all	5a5c777b322c7d5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1239	--features all	5a5c777b322c7d5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1252	--features all	5a5c777b322c7d5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1265	--features all	5a283f3a5b612d7a5d623f292b283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1279	--features all	5a283f3a5b612d7a5d623f292b283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1294	--features all	5a283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1308	--features all	5a283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1323	--features all	5a283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1337	--features all	5a283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1350	--features all	22285c772b29283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1367	--features all	22285c772b29283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1386	--features all	22285c772b295b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1403	--features all	22285c772b295b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1422	--features all	22285c772b295b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1439	--features all	22285c772b295b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1454	--features all	225b61625d2b283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1465	--features all	225b61625d2b283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1480	--features all	225b61625d2b5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1492	--features all	225b61625d2b5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1507	--features all	225b61625d2b5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1520	--features all	225b61625d2b5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1533	--features all	2228617c62737c6465292b283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1544	--features all	2228617c62737c6465292b283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1561	--features all	2228617c62737c6465292b5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1572	--features all	2228617c62737c6465292b5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1589	--features all	2228617c62737c6465292b5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1600	--features all	2228617c62737c6465292b5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:161	--features all	283f3d285b612d7a5d2b292b402961283f3d28402929
-tests/lookaround/k262_needed_proof.rxt:1615	--features all	225c777b322c7d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1629	--features all	225c777b322c7d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1644	--features all	225c777b322c7d5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1658	--features all	225c777b322c7d5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1673	--features all	225c777b322c7d5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1686	--features all	225c777b322c7d5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1699	--features all	22283f3a5b612d7a5d623f292b283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1713	--features all	22283f3a5b612d7a5d623f292b283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1728	--features all	22283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1742	--features all	22283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1757	--features all	22283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1771	--features all	22283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1784	--features all	40285c772b29283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1801	--features all	40285c772b29283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1820	--features all	40285c772b295b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1837	--features all	40285c772b295b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1856	--features all	40285c772b295b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1873	--features all	40285c772b295b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1888	--features all	405b61625d2b283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1899	--features all	405b61625d2b283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1914	--features all	405b61625d2b5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1926	--features all	405b61625d2b5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1941	--features all	405b61625d2b5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1954	--features all	405b61625d2b5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1967	--features all	4028617c62737c6465292b283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:1978	--features all	4028617c62737c6465292b283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:1995	--features all	4028617c62737c6465292b5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:2006	--features all	4028617c62737c6465292b5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:2023	--features all	4028617c62737c6465292b5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:2034	--features all	4028617c62737c6465292b5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:2049	--features all	405c777b322c7d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:2063	--features all	405c777b322c7d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:2078	--features all	405c777b322c7d5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:2092	--features all	405c777b322c7d5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:2107	--features all	405c777b322c7d5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:2120	--features all	405c777b322c7d5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:2133	--features all	40283f3a5b612d7a5d623f292b283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:2147	--features all	40283f3a5b612d7a5d623f292b283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:2162	--features all	40283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:2176	--features all	40283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:2191	--features all	40283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:2205	--features all	40283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:284	--features all	283f3a612b292b283f3d285b61625d2a61292b622928402924283f3d285c6e2929
-tests/lookaround/k262_needed_proof.rxt:310	--features all	285b612d7a5d2b292b4024283f3d285c6e2929
-tests/lookaround/k262_needed_proof.rxt:343	--features all	285b612d7a5d2b292b71786a7a71786a40656565656524283f3d285c6e2929
-tests/lookaround/k262_needed_proof.rxt:436	--features all	283f3d285b612d7a5d2b292b25295b612d7a5d2a7a71786a7a71786a6565656565656565283f3d2865652929
-tests/lookaround/k262_needed_proof.rxt:460	--features all	285b612d7a5d2b292b71786a7a71786a406565656565283f3d285c6e2929
-tests/lookaround/k262_needed_proof.rxt:586	--features all --encoding=utf8	285b612d7a5d2b292bc3a924283f3d285c6e2929
-tests/lookaround/k262_needed_proof.rxt:620	--features all	5a285b612d7a5d2b292b283f3c3d28732929283f3d285c6e2929
-tests/lookaround/k262_needed_proof.rxt:651	--features all	5a285b612d7a5d2b292b5b612d7a5d283f3c3d28732929283f3d28402929
-tests/lookaround/k262_needed_proof.rxt:683	--features all	5a285b612d7a5d2b292b5c735b412d5a5d7b337d283f3d285c642929
-tests/lookaround/k262_needed_proof.rxt:718	--features all	22285c772b295b612d7a5d7b337d283f3d285b2e215d2929
-tests/lookaround/k262_needed_proof.rxt:735	--features all	5a28617c62637c6465292b5b612d7a5d7b387d283f3d285b302d395d2929
-tests/lookaround/k262_needed_proof.rxt:748	--features all	283f3c3d5a7829285b612d7a5d2b292b4024283f3d285c6e2929
-tests/lookaround/k262_needed_proof.rxt:776	--features all	283f3c3d5a78294024283f3d285c6e2929
-tests/lookaround/k262_needed_proof.rxt:789	--features all	285b612d7a5d2b292b5b302d395d7b337d283f3d285c642929
-tests/lookaround/k262_needed_proof.rxt:824	--features all	283f6d295e283f3d285b612d7a5d2b292b402961283f3d28402929
-tests/lookaround/k262_needed_proof.rxt:882	--features all --engine=vm	283f6d295e285b612d7a5d2b292b235b302d395d2b404040
-tests/lookaround/k262_needed_proof.rxt:894	--features all	283f3c3d5a7829285b612d7a5d2b292b283f3c3d286229616129
-tests/lookaround/k262_needed_proof.rxt:916	--features all	5a285c772b29283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:933	--features all	5a285c772b29283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:952	--features all	5a285c772b295b612d7a5d283f3c3d28732929
-tests/lookaround/k262_needed_proof.rxt:969	--features all	5a285c772b295b612d7a5d283f3c3d28612929
-tests/lookaround/k262_needed_proof.rxt:988	--features all	5a285c772b295b612d7a5d7b337d283f3c3d28732929
+# pinregen (2026-12-25): +38 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/assertions/never_item.rxt:1009	--features all --encoding=utf8	283f3c3d6129283f3a635c41292a2b62
+tests/assertions/never_item.rxt:1024	--features all	283f3c3d6129283f3a635c47297b302c327d2b62
+tests/assertions/never_item.rxt:1038	--features all --encoding=utf8	283f3c3d6129283f3e283f3a635c41293f2962
+tests/assertions/never_item.rxt:1053	--features all	283f3c3d6129283f3e283f3a635c47292a2962
+tests/assertions/never_item.rxt:1067	--features all --encoding=utf8	283f3c3d612928635c41293f2b62
+tests/assertions/never_item.rxt:1084	--features all	283f3c3d6129283f3e28635c47293f2962
+tests/assertions/never_item.rxt:133	--features all --encoding=utf8	283f3a635e7c5c4762292b2b
+tests/assertions/never_item.rxt:1344	--features all	283f3e283f3a635e7c5c4762292b29
+tests/assertions/never_item.rxt:226	--features all	61283f3a635c41293f2b
+tests/assertions/never_item.rxt:240	--features all --encoding=utf8	61283f3a5e63292a2b
+tests/assertions/never_item.rxt:255	--features all	61283f3a5e617c5e62297b302c327d2b
+tests/assertions/never_item.rxt:269	--features all --encoding=utf8	61283f3e283f3a635c47293f29
+tests/assertions/never_item.rxt:284	--features all	61283f3e283f3a635e64292a29
+tests/assertions/never_item.rxt:298	--features all --encoding=utf8	61285c4763293f2b
+tests/assertions/never_item.rxt:321	--features all	61283f3e285c7865395e293f29
+tests/assertions/never_item.rxt:343	--features all --encoding=utf8	283f3a635c41293f2b61
+tests/assertions/never_item.rxt:358	--features all	283f3a635c47292a2b61
+tests/assertions/never_item.rxt:372	--features all --encoding=utf8	283f3a635c41297b302c327d2b61
+tests/assertions/never_item.rxt:387	--features all	283f3e283f3a635c47293f2961
+tests/assertions/never_item.rxt:401	--features all --encoding=utf8	283f3e283f3a635c41292a2961
+tests/assertions/never_item.rxt:416	--features all	28635c47293f2b61
+tests/assertions/never_item.rxt:438	--features all --encoding=utf8	283f3e28635c41293f2961
+tests/assertions/never_item.rxt:704	--features all	28283f3a635c47293f2b2961
+tests/assertions/never_item.rxt:726	--features all --encoding=utf8	28283f3a635c41292a2b2961
+tests/assertions/never_item.rxt:749	--features all	28283f3a635c47297b302c327d2b2961
+tests/assertions/never_item.rxt:75	--features all	61283f3a635e293f2b
+tests/assertions/never_item.rxt:771	--features all --encoding=utf8	28283f3e283f3a635c41293f292961
+tests/assertions/never_item.rxt:794	--features all	28283f3e283f3a635c47292a292961
+tests/assertions/never_item.rxt:816	--features all --encoding=utf8	2828635c41293f2b2961
+tests/assertions/never_item.rxt:847	--features all	28283f3e28635c47293f292961
+tests/assertions/never_item.rxt:877	--features all --encoding=utf8	283f3a61283f3a635c41293f2b292b
+tests/assertions/never_item.rxt:892	--features all	283f3a61283f3a635c47292a2b292b
+tests/assertions/never_item.rxt:906	--features all --encoding=utf8	283f3a61283f3a635c41297b302c327d2b292b
+tests/assertions/never_item.rxt:921	--features all	283f3a61283f3e283f3a635c47293f29292b
+tests/assertions/never_item.rxt:935	--features all --encoding=utf8	283f3a61283f3e283f3a635c41292a29292b
+tests/assertions/never_item.rxt:950	--features all	283f3a6128635c47293f2b292b
+tests/assertions/never_item.rxt:972	--features all --encoding=utf8	283f3a61283f3e28635c41293f29292b
+tests/assertions/never_item.rxt:995	--features all	283f3c3d6129283f3a635c47293f2b62

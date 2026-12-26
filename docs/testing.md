@@ -5793,6 +5793,21 @@ left and is deleted. The registry's two source legs retired in the same
 change (tests/registry/CLAUDE.md "[decfbB5]"; `run_registry_tests.sh`'s
 `axes_registry_check` pin 214 -> 210).
 
+**Section (f), THE SECOND RUN (lane caretua2, 2026-12-25).** `--harness=first-run-over`
+counts every compile's first run as a one-pass run (`docs/design/caret_scan_design.md`,
+"When the machines do not fit"), so a limit ends it or its artifact is held, and
+the compile runs again. 23 patterns: one for each ladder row that ends a run,
+five for runs no row ends (`drop-compound` and `drop-end-mark` among them), a
+listing beside the compile, both ways of losing the match-here machine, a
+compound's parts, the `--tune` return and the once-said note. Each names the
+expected `FIRSTRUN` lines by hand and holds the exit code, the artifact and the
+messages to the same compile without the lever. About 4 s on the builds (a) has
+made. The same question over the corpus and 6,000 generated patterns is lane-run:
+`docs/dev/lanes/caretua2_evidence/sweep.py`. The allocation side is W12 and W13
+of `tests/core/alloc_check.c` (`make alloc`, `tests/resource` section 2b): every
+allocation of a compile whose first run ended, and 200 spread over the 6,992 of
+one whose first artifact is held, failed in turn. Sabotage S5490 to S5504.
+
 ## `make test-endmark` (D164 B3, lane b3build, 2026-10-12)
 
 `tests/endmark/run_b3_checks.sh`: the match-end mark on `rev-end`

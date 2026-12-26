@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# S1157 ([DD-11.5] P2b, lane ctxbuild; C6) -- pcrec_nfa_has_bot STOPS READING THE
+# S1157 ([DD-11.5] P2b, lane ctxbuild; C6) -- pcrec_nfa_has_start_anchor
+# (pcrec_nfa_has_bot until RM-1) STOPS READING THE
 # ROW. A `(?m)^` no longer routes to ENG_ATTEMPT, so ENG_UNANCH builds a reverse
 # machine that meets the MLINE_BOL row: the closure's routing assertion refuses
 # the compile ("a reverse DFA met a context row that reads an absent previous

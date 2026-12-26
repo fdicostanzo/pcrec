@@ -239,19 +239,6 @@ static void cand_unwind(Ctx *cx, PcrecMark m)
     pcrec_cand_eval_unwind_to(m.a);
     pcrec_cand_trace_quiet = (int)m.b;
 }
-
-/* The running conjunct (compound.c sets it around `holds`). */
-static PcrecMark comp_mark(Ctx *cx)
-{
-    (void)cx;
-    return (PcrecMark){ (uintptr_t)pcrec_comp_reading, 0 };
-}
-
-static void comp_unwind(Ctx *cx, PcrecMark m)
-{
-    (void)cx;
-    pcrec_comp_reading = (const CompConj *)m.a;
-}
 #endif
 
 /* THE UNWINDABLE REGISTRIES, one row each. Unwound newest row first, so the
@@ -268,7 +255,6 @@ static const UnwindRow unwind_rows[PCREC_UNWIND_N] = {
     [PCREC_UNWIND_PARSE]       = { "parse-context", ALL_KINDS, parse_mark, parse_unwind },
 #ifdef PCREC_CAND_TRACE
     [PCREC_UNWIND_CAND]        = { "cand-eval",    ALL_KINDS, cand_mark,   cand_unwind },
-    [PCREC_UNWIND_COMP_READING] = { "comp-reading", ALL_KINDS, comp_mark,  comp_unwind },
 #endif
 };
 

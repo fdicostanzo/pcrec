@@ -48,6 +48,7 @@ merge VERDICT and a sonnet landing lane does merge/strict/index/push/prune
   `rm -rf` (memory pcrec-wtprune-force-never-rmrf). Never remove a
   delivered lane's worktree while a message you sent it may be unread (it
   resurrects and re-creates the tree).
+- A landing that newly ACCEPTS patterns or moves call-free text re-pins FILEPIN and ABASEPIN (tests/codegen/run_recursion_identity.sh) to the merge, in the same landing (missed for K263, 2026-12-25).
 - Run the identity gate in the CLOUD (kind recidentity via `scripts/cloudrun` on the local merge) when the box queue is long or the evening hold is near; an idle landing lane does not self-wake: message it when the verdict lands (2026-11-15).
 - Before launching a landing lane run `make test-plan-lint` on main yourself: land1115d stopped at step 1 on a violation an earlier landing's report had left on main (2026-11-15).
 - A branch that touches `src/`, `cli/`, `lib/`, `memfn/src` or a `Makefile` lands only with a GREEN `make test` on its own tip (a queue job); an identity sweep, a critic round and `make strict` do not replace it (2026-12-11: P1, a one-line `src/gen` change, landed on strict + a 5-target identity sweep + review r220 and turned CI red on the C4 arch-blind section, because its comment named an ISA).

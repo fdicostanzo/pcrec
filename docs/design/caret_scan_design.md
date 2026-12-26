@@ -40,7 +40,7 @@ Built by lane backfloor with r368's two corrections (code review r371), on lane/
 - **What this design needs of it.** Without the floor K199's pattern costs 288 times where one match ends the text (revision 2). With it, no exception to D229 is needed ("The jump rule").
 - **What it leaves.** The floor is the FIRST jump. After a hit that led nowhere, a later jump's text is still read back (r371 F1): no loss against today, and a plan item.
 
-## Unit RM-1: two questions and a table
+## Unit RM-1: two questions and a table (BUILT, lane caretrm)
 
 As in the note. Settled here:
 
@@ -51,7 +51,9 @@ As in the note. Settled here:
 - **Checks:** the binding ones the note lists (S1157, S3032, S306, S440), re-aimed where a line moves. New sabotage row: the first row answers for every pattern.
 - **Size:** S-M. **Deleted:** `pcrec_nfa_has_bot`.
 
-## Unit RM-3: the split's admission asks the property
+## Unit RM-3: the split's admission asks the property (BUILT, lane caretrm)
+
+As built: `split_conj[]` rows A1 (the DFA was chosen), A1p (partly anchored; it also declines a request for one attempt, as the old test did) and A1m (not proven empty). "Some way" is asked of the NFA, "every way" of the tree. The tree walk reads a spliced call's body. It does not ask whether a branch can match, so a pattern with a dead branch (`^(?:ab)?\s+\Z|(?!)a?^\b$|\G\z`) may become a split where it was one attempt: 0 of 6,688 real patterns, 8 of 12,000 generated ones, equal answers, accepted (caretrm_report.md, ruling R-3). The walk also stops at the first item that can consume, so an anchor behind an optional item that is itself anchored is not read: `(?:^a)?^b` and `(?:^ab)?^c$` become splits with no dead branch (r380 F2), accepted like the others: a generated shape, equal answers.
 
 As in the note: the DFA was chosen; SOME but not EVERY way to match passes a start anchor; the plain compile is not proven empty. Three conjuncts of `split_conj[]`, declared, not one function.
 
@@ -170,7 +172,7 @@ Revision 1 put three rows into the ladder, each restoring the ladder's state. Th
 - **The records:** `RunEnd` gains `RUN_ONE_PASS_OVER`; `CompileRun` gains the inputs `one_pass_denied`, which stays set for the `--tune` runs that may follow, and `may_hold`, and the output `lost_match_here`. `CompileRun.again` means two things today, "do not say the notes twice" and "stamp the position asked for". The second run needs the first only, so the field is split.
 - **The bit is internal,** a member of `CompileRun`, never the public switch: `rx_info.flags` and the options echo must be today's.
 - **The bound on attempts does not move,** since each run has its own.
-- **The stamp:** `<PREFIX>_ENGINE_SEL` is what today's compile says. The trace names the row that ended the first run, or "held" and what shipped, and `--list-axes` shows the column.
+- **The stamp:** `<PREFIX>_ENGINE_SEL` is what today's compile says. The trace names the row that ended the first run, or "held" and what shipped. `--list-axes` shows the column from U-A3 on, with the first row that says yes (ruling R-1 of lane caretua2): U-A2 changes no listing.
 - **Messages.** "Today's compile" speaks of the artifact. A compile that runs twice can print a thrown-away part's `large artifact` warning beside its own: `(?:^|\s)\p{L}+\d\p{L}+` in utf8 prints 11 lines where today prints 3. Today has the fault in small. The cure is a part's, not this design's: the plan line under [COMPOUND].
 - **What was tried** (P-8): 24 patterns by 9 option sets, those of r336, of revision 2 and of r368. 91 compiles fell back and are today's bytes; 53 were not touched; the rest moved. None is refused that compiles today. Under `--engine=dfa` or `--size-cap=refuse` a held artifact may be the only one that fits; today's refusal stands there, since the rule asks for a finished compile to compare with.
 - **In time** (r378 finding 5, best of 5): rule 942360, byte 26 to 47 ms, utf8 37 to 191 ms (held, 5.9 times); the `../` rule 5 to 7 ms; the pattern that reads 9 times in instructions 2 to 20 ms; the longest seen, `(?:^|\s)\p{L}+\d` utf8, 63 to 324 ms.
@@ -306,12 +308,20 @@ r368 F13: with the row denied by default, a check that runs the default runs tod
 | unit | what it holds | its lever | what the lever makes visible | gate | size |
 |---|---|---|---|---|---|
 | **U-A1, the bound** | the table's questions `gstart`, `pinned`, `one-byte-before` as rows, with `ordinary` denied; `pcrec_scan_choice_bound` and its three readers; `bot_outside_looks` deleted | `--harness=scan-choice`: a record lever. It writes to stderr the row the bound foresaw and the row the table took, both read before the denial | the comparison itself runs on every compile (an internal error when the bound said `ordinary` and the table `attempt`). The check reads named patterns' rows, the called groups with `\G` among them | 0 movers | M |
-| **U-A2, the second run** | `RUN_ONE_PASS_OVER`, the `ends_one_pass` column, the held artifact, the bit in `CompileRun` and in the emission request, the notes field split. "Moved" is the lever's answer alone | `--harness=first-run-over`: every compile's first run counts as a one-pass run | the second run must give the default's artifact to the byte. Tried over the corpus: 6,543 patterns in each encoding, byte-identical; the first run was ended or held for 25 byte and 37 utf8 patterns that compile, by 6 rows of the column and by both ways of losing the match-here machine | 0 movers | M |
-| **U-A3, the row** | `present` in `ctx_rows[]` and in the lowering record; the second run's two questions that need the row (the bound's noted answer and its clearing, `to_ladder`'s "moved"); the two cells; the split's new question; the `ordinary` row, denied | `--harness=one-pass-caret`: the row is taken | all of "Gate, checks, sabotage" runs under it, answers and timing included | 0 movers without it; the named movers with it | L |
+| **U-A2, the second run** | `RUN_ONE_PASS_OVER`, the `ends_one_pass` column, the held artifact, the bit in `CompileRun` and in the emission request, the notes field split. "Moved" is the lever's answer alone. `--list-axes` and every other dump stay as they are | `--harness=first-run-over`: every compile's first run counts as a one-pass run | the second run must give the default's artifact to the byte. Tried over the corpus: 6,543 patterns in each encoding, byte-identical; the first run was ended or held for 25 byte and 37 utf8 patterns that compile, by 6 rows of the column and by both ways of losing the match-here machine | 0 movers | M |
+| **U-A3, the row** | `present` in `ctx_rows[]` and in the lowering record; the second run's two questions that need the row (the bound's noted answer and its clearing, `to_ladder`'s "moved"); the two cells; the split's new question; the `ordinary` row, denied; the `ends_one_pass` column in `--list-axes` | `--harness=one-pass-caret`: the row is taken | all of "Gate, checks, sabotage" runs under it, answers and timing included | 0 movers without it; the named movers with it | L |
 | **U-A4, on** | the default turned, the public switch, spec, guide, pins | the switch itself, and `make test-axes` over it | the arm without it is now the control | the named movers | S-M |
+
+**U-A1's first commit** (r380 F3, F4; 0 movers):
+- The table's rows get one input record (the NFA or the tree, and `Ctx`): `applies(const Nfa *)` cannot carry `pinned`, `one-byte-before`, `does-not-fit` or `ordinary`, and the bound asks the same rows of the tree. It changes `PcrecScanRow`, `pcrec_scan_choice` and both test callers. Also: `tests/core/product_check.c` asks after the NFA is wrapped, the header says before.
+- A standing check of the "every way" walk, before a false yes can cost a match: `pcrec_start_anchor_all` true and `pcrec_dfa_interior_dead` false on the attempt machine is an internal error. Controls: `(?:^a)?b$` (an optional item does not count) and a witness for a linked call (not read), where selection asks before or after the links are set.
 
 U-A1 needs RM-1. U-A2 needs nothing and can land first or beside it: it lands with "moved" answered by its lever alone. The bound's note in front of the first NFA, its clearing at the fork and the `to_ladder` question need the bound and the row, and are U-A3's. U-A3 needs both and RM-3. The timing stands between U-A3 and U-A4.
 What a unit cannot show alone: under U-A2's lever the held artifact and today's are the same, so the rows "always ships", "never ships", "does not reach a part" and "before the fork" wait for U-A3's lever and land with it.
+
+**U-A3 also owes** (r382 findings 3 and 4, ruled):
+- "Moved" is asked where it is used (`build_anchored_dfa`, the landing, the two rescue sites, `lost_match_here`). U-A2 asks "is this a one-pass run" once, at the head of `compile_driver` and as each `Ctx` is made: right for the lever, too early for the row, where "moved" is known only at the fork. A compile that never moved would else end or be held. `run_is_one_pass` stays the one question.
+- What a compile SAYS belongs to the artifact that ships. A size warning or drop note is kept with the artifact it describes and said once, for the shipped one, never for the one thrown away. Today a held artifact and today's are equal, so no message is wrong yet.
 
 ## The jump rule (D229 addendum 1)
 

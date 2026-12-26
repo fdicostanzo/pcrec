@@ -20,6 +20,7 @@ SAB_BEFORE='    /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
                 FIT_COMP_KEEP },
       .cells = { { ESEL_COLLAPSED_PREFILTER, ESEL_ROLE }, PFLW_SEL1, NULL },
       .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS,
       .axlist = { { "engine-route", 5, "collapsed-prefilter", 0, 0, "",
                     "auto, a DFA build overflowed a cap, and compile_driver'\''s retry KEPT a prefilter by rebuilding it from the count-collapsed language ([OPT-4]/K39; -fno-prefilter-collapse skips this rung)" },
                   { "engine-route", 6, "overflowed-dfa", 0, 0, "",
@@ -33,7 +34,8 @@ SAB_BEFORE='    /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
       .sets = { FIT_DD_SET, FIT_CR_TO_NONE, FIT_SDR_KEEP, 0, FIT_CARRY_OVW, true, false,
                 FIT_COMP_KEEP },
       .cells = { { ESEL_ROLE, ESEL_ROLE }, PFLW_PASS, NULL },
-      .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE },
+      .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS },
 '
 SAB_AFTER='    /* 4 [SEL-1] the prefilter-drop rung */
     { .name = "sel1-drop", .deny = 0, .degrading = true,
@@ -42,7 +44,8 @@ SAB_AFTER='    /* 4 [SEL-1] the prefilter-drop rung */
       .sets = { FIT_DD_SET, FIT_CR_TO_NONE, FIT_SDR_KEEP, 0, FIT_CARRY_OVW, true, false,
                 FIT_COMP_KEEP },
       .cells = { { ESEL_ROLE, ESEL_ROLE }, PFLW_PASS, NULL },
-      .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE },
+      .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS },
     /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
     { .name = "sel1-collapse", .deny = PCREC_NO_PREFILTER_COLLAPSE, .degrading = true,
       .applies = fit_sel1_collapse_applies, .act = FIT_SEL1_COLLAPSE,
@@ -51,6 +54,7 @@ SAB_AFTER='    /* 4 [SEL-1] the prefilter-drop rung */
                 FIT_COMP_KEEP },
       .cells = { { ESEL_COLLAPSED_PREFILTER, ESEL_ROLE }, PFLW_SEL1, NULL },
       .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS,
       .axlist = { { "engine-route", 5, "collapsed-prefilter", 0, 0, "",
                     "auto, a DFA build overflowed a cap, and compile_driver'\''s retry KEPT a prefilter by rebuilding it from the count-collapsed language ([OPT-4]/K39; -fno-prefilter-collapse skips this rung)" },
                   { "engine-route", 6, "overflowed-dfa", 0, 0, "",

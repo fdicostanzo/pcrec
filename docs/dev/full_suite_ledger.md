@@ -629,3 +629,5 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-25 merge lane/k261 5b409a781 minor — K261: end-pinned patterns refused with an internal error compile; no other artifact moves, no abi event; S5458-S5460, S5468; r372.
 - 2026-12-25 merge lane/capu4d2 64656103f none — [ENG-TDFA] U4d-ii groundwork: no emitted byte moved; S5471; r373.
 - 2026-12-25 merge lanes corpwalk 54e2ef2b0 and shownpat 6c25996a2 none — tests only (captures check reads through the shared corpus walk, S5470; tests/shown); r374.
+- 2026-12-25 merge lane/caretrm 6be4e03cf minor — K263: `(?:c^)?+` and its class compile (51 test patterns newly accepted, no existing artifact moves); [ENG-ABS-CARET] RM-1, RM-3 (no corpus or realistic pattern moves); S5472-S5481; r376, r380.
+- 2026-12-25 merge lane/caretua2fix 3bcde8de5 none — [ENG-ABS-CARET] U-A2: a second run answers a one-pass run that does not fit, behind `--harness=first-run-over`; 0 bytes move; S5490-S5504; r382.

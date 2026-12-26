@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tests/compound/check_declines.py -- [COMPOUND] THE DECLINE CONTROLS
 (docs/design/compound.md §E.4, chk M5): each candidate's admission verdict,
-the FIRST FAILING CONJUNCT'S ID (A1..A5) or `admit`, read off the as-built
+the FIRST FAILING CONJUNCT'S ID (A1, A1p, A1m, A1b, A2..A5) or `admit`, read off the as-built
 walk by RUNNING it (`compound_drive walk`), never imported from the twin.
 
   check_declines.py DRIVE CASES MANIFEST [--write]
@@ -12,27 +12,34 @@ MANIFEST (declines.tsv) is its recorded verdict per (id, enc), written with
 list re-aimed on the as-built derivation (cpb02 finding 2): each asserts its
 recorded id, and a refusal at parse is its own control (A3 is UNREACHED by
 an artifact, §B.8; A4 is unreached by construction in the first build: a P
-that passes A1-A3 compiles both DFA parts). Floors: A1, A2 and A5 each fail
-on at least one candidate or control, and `admit` is populated.
+that passes A1-A3 compiles both DFA parts). Floors: A1, A1p, A1m, A2 and A5 each
+fail on at least one candidate or control, and `admit` is populated.
 """
 import os, subprocess, sys
 
 # (pattern, enc, expected verdict, why) -- §E.4's controls, re-derived.
 CONTROLS = [
     (rb"^a(*COMMIT)b|c", "byte", "refused", "A3: a verb refuses at parse; the refusal is the control (A3 UNREACHED by an artifact, §B.8)"),
-    (rb"(?<=^a)b|c$", "byte", "A1", "re-run: P is not on the attempt-all route (the lookbehind-held ^), so A1 decides before the derivation"),
-    (rb"(?<=\G)a|b$", "byte", "A1", "re-run: as above; the unkillable \\G never reaches the derivation"),
+    (rb"(?<=^a)b|c$", "byte", "A1", "P routes the VM (a start anchor inside a lookbehind)"),
+    (rb"(?<=\G)a|b$", "byte", "A1", "the same; the unkillable \\G never reaches the derivation"),
     (rb"(?m)^a|b$", "byte", "A2", "the derivation declines: (?m)^ is not a floor anchor, nothing is killed"),
     (rb"x(?m:^)a|b$", "byte", "A2", "the same, (?m) scoped to the one node"),
     (rb"^(\s*)\{|\}(\s*)$", "byte", "A1", "P routes the VM (captures under an alternation)"),
-    (rb"^a$", "byte", "A1", "a fully anchored P is one attempt already"),
+    (rb"^a$", "byte", "A1p", "a fully anchored P is one attempt already"),
+    (rb"(?:^|\G)a+", "byte", "A1p", "every way passes a start anchor, not one and the same"),
+    (rb"^a+|\Gb$", "byte", "A1p", "the same, one anchor a branch"),
+    (rb"(?(DEFINE)(^a))(?:^b$|(?1)c$)", "byte", "A1p", "the second branch passes the ^ of the group it calls"),
+    (rb"(?(DEFINE)(^$))(?:^b$|(?1)[^\s\S])", "byte", "A1p", "the same; admitted when the call is not read"),
+    (rb"(?:\G){0}[a-z]+@x$", "byte", "A1p", "the \\G is in the tree and not in the NFA"),
+    (rb"a\Gb", "byte", "A1m", "the plain compile is proven to match nothing"),
+    (rb"ab\A", "byte", "A1m", "the same, with \\A"),
     (rb"^x|\n(?m)^b$", "byte", "A5", "WITHDRAWN as an A2 decline (cpb02 f.2): the derivation kills ^x; Q is not end-pinned"),
     (rb"(?:(?m:^a)|^b)", "byte", "A5", "positive for the derivation; A5 decides"),
     (rb"(?i)^(?:select|union)\b|\bor\s+1=1\s*$", "byte", "admit", "concat-sqli's pin-only shape ships"),
     (rb"^\s+|\s+$", "byte", "admit", "K106's trim"),
     (rb"a{0,4}\A", "byte", "admit", "the floor-only form: Q is never"),
 ]
-FLOOR_IDS = ("A1", "A2", "A5", "admit")
+FLOOR_IDS = ("A1", "A1p", "A1m", "A2", "A5", "admit")
 
 
 def walk(drive, rows):

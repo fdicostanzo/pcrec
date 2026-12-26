@@ -292,6 +292,12 @@ typedef struct {
      * (the fact is memoised: once per attempt), so a check can ask for each row by
      * name. Off on every shipped compile. */
     unsigned run_choice : 1;
+    /* `--harness=first-run-over`: every compile's first run counts as a one-pass
+     * run (src/core/compile.c `run_is_one_pass`), so a limit that would end
+     * such a run ends it, and the run after it must give the default's
+     * artifact to the byte. Prints `FIRSTRUN` lines to stderr. Off on every
+     * shipped compile. */
+    unsigned first_run_over : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -481,6 +487,9 @@ typedef struct {
      * attempt's effective key set (the size-cap ladder's writes among
      * them), OR-ed into the part's own (map 1.3 item 4). Empty elsewhere. */
     PcrecXSet               xdeny;
+    /* a compound PART's: the enclosing run denies the one-pass search, so the
+     * part's runs do (`Ctx.one_pass_denied`). False elsewhere. */
+    bool                    one_pass_denied;
     /* written with why this compile failed, for a caller that reads a failure
      * as an answer; to be read only where it returned nonzero (NULL: not asked). */
     PcrecCause             *cause;
@@ -1393,6 +1402,9 @@ typedef enum {
 } PcrecDecMark;
 /* Adds a row at the cursor (the strings live as long as the compile). */
 void pcrec_dec_note(Ctx *cx, const char *stamp, const char *value);
+/* Does the record hold the artifact's own stamp `<PREFIX>_<name>` with the
+ * string value `str`? A compound's rows for its parts have other names. */
+bool pcrec_dec_is_str(Ctx *cx, const char *name, const char *str);
 void pcrec_dec_mark(Ctx *cx, PcrecDecMark m);
 void pcrec_dec_at_mark(Ctx *cx, PcrecDecMark m);
 void pcrec_dec_at_end(Ctx *cx);
@@ -1967,7 +1979,7 @@ static inline bool ctxfn_reads_absent_prev(uint16_t fn)
 /* Is a node a BOT-family node, the routing's own per-node predicate: `\G`
  * (`gstart`), or a context (`ctx`) whose truth function reads "no previous
  * character" (`^`, `\A`, `(?m)^`)? ONE predicate, asked by two walks: the
- * NFA's (`pcrec_nfa_has_bot`, routing to ENG_ATTEMPT) and the AST's
+ * NFA's (`pcrec_nfa_has_start_anchor`) and the AST's
  * (`start_anchor_visit`, src/ir/nfa.c, behind `pcrec_start_anchor_of`), so
  * "has a start anchor" has one definition. */
 static inline bool pcrec_bot_node(bool gstart, bool ctx, uint16_t fn)
@@ -4102,6 +4114,10 @@ typedef struct {
      * refusal text (K188), and the DFA success writer's fill
      * (`group_fill_rows[]`, src/gen/emit_dfa.c). */
     unsigned char caps_verdict;
+    /* The scan-choice table's row (src/opt/scan_choice.h), written once by
+     * the driver's fork on the attempt's forward NFA; NULL before the fork and
+     * where the artifact has no DFA scan. Read through `pcrec_scan_choice_of`. */
+    const struct PcrecScanRow *scan_row;
 } EngineFit;
 
 /* [ENG-TDFA] RF-2 `EngineFit.caps_verdict`'s value set. Zero is UNWRITTEN,
@@ -5485,6 +5501,13 @@ struct Ctx {
      * says. */
     int                  tune_asked;
     bool                 tune_returned;
+    /* This run of the compile may not search in one pass where today's compile
+     * does not: an earlier run did and passed a limit. Written by
+     * `compile_driver`; read by the compound walk, for its parts. */
+    bool                 one_pass_denied;
+    /* This run may not go on without its match-here machine. Written by
+     * `compile_driver`; read by `build_anchored_dfa` and the recovery point. */
+    bool                 needs_match_here;
     /* [DEC-FALLBACK] B2 THE FIRED RECORD (docs/design/dec_fallback.md §1.3):
      * the token payload of every ATTRIBUTING T1 row fired so far on this
      * compile, in FIRING order (each fires at most once), seeded by
@@ -6042,7 +6065,6 @@ enum {
     PCREC_UNWIND_PARSE,       /* `Ctx.psave`, the open sub-parses' context */
 #ifdef PCREC_CAND_TRACE
     PCREC_UNWIND_CAND,        /* [CAND-PATH-READS] the predicate stack + quiet */
-    PCREC_UNWIND_COMP_READING,/* the running conjunct (`pcrec_comp_reading`) */
 #endif
     PCREC_UNWIND_N
 };
@@ -9361,7 +9383,7 @@ int pcrec_rxt_source_resolve(RxtSource *src,
  * start closure, and it would keep the gate off `\b` (a continuation byte is
  * no word character on either side). It is NOT USABLE AS THE PREDICATE:
  * `pcrec_nfa_wrap_unanchored` runs only inside `src/core/compile.c`'s
- * `!pcrec_nfa_has_bot(...)` branch, so an ENG_ATTEMPT pattern has no gate node and
+ * ENG_UNANCH branch, so an ENG_ATTEMPT pattern has no gate node and
  * no unanchored start closure at all, while the ENG_ATTEMPT `continue` — the
  * site carrying the measured cost — reads no machine state whatsoever. A
  * machine-level predicate could narrow one engine and would leave the other
@@ -9747,7 +9769,7 @@ const Ast *pcrec_island_needed(Ctx *cx, const Ast *root);
  * byte? The test `pcrec_island_needed` asks of every node (src/ir/nfa.c). */
 bool pcrec_island_node(const Ctx *cx, const Ast *a);
 /* [UCP] U3 the leftmost start anchor of `root` (`\G`, `^`, `\A`,
- * `(?m)^`: what `pcrec_nfa_has_bot` finds in an NFA), or NULL. Selection's
+ * `(?m)^`: what `pcrec_nfa_has_start_anchor` finds in an NFA), or NULL. Selection's
  * `island` row reads it (src/opt/select_engine.c). */
 const Ast *pcrec_start_anchor_of(const Ast *root);
 /* The records of a build that lowers no end-mark tail: by its `look`, and
@@ -9818,7 +9840,9 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd);
 typedef enum { PCREC_WRAP_GATE_COMPILE, PCREC_WRAP_GATE_NONE } PcrecWrapGate;
 void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate gate);   /* lowest-priority start self-loop */
 
-bool pcrec_nfa_has_bot(const Nfa *nfa);
+/* Does `nfa` hold a start anchor: `^`, `\A`, `(?m)^` or `\G`? A fact, not a
+ * route: which scan such a pattern takes is src/opt/scan_choice.h's. */
+bool pcrec_nfa_has_start_anchor(const Nfa *nfa);
 /* [CHECKERS] U2e-2 R4 (checkers.md (b) "Reads", r167 D5): THE BYTE REACH of
  * one side of a product build: the widest `side` checker's
  * `PcrecChkMachine.reach` (measured on the BUILT body, so a fact of the
@@ -9826,7 +9850,7 @@ bool pcrec_nfa_has_bot(const Nfa *nfa);
  * per side: the priming walk's `before` (CHK_CONSUMED); CHK_UPCOMING has
  * no src reader since the resolve floor was deleted (lane u2e2b5, r173b
  * NETS-1; product_check's R4 agreement check reads it). Not the CHARACTER reach (`pcrec_look_reach_chars`): two questions. */
-int pcrec_nfa_side_reach(const Nfa *nfa, ChkSide side);   /* ^ present: still needs ENG_ATTEMPT */
+int pcrec_nfa_side_reach(const Nfa *nfa, ChkSide side);
 
 /* [ENG-ABS] `root` and `optional` are PARAMETERS rather than a second
  * construction. `root` used to be `nfa->start` implicitly; every call site now
@@ -11263,18 +11287,11 @@ typedef enum { COMB_UNSTATED = 0, COMB_FIRST_NONZERO } CompComb;
 /* The walk's state, which a conjunct reads (compound.c). */
 typedef struct CompWalk CompWalk;
 
-/* A declared projection read of the plain compile's selection: a `CandSlot`
- * on a `CandRoute` (arch S5); the trace build holds every read a conjunct
- * makes to its declared set. */
-typedef struct { int slot; int route; } CompRead;
-
 typedef struct {
     const char *id;          /* "A1".., stable: the listing and the controls */
     const char *name;        /* the words the listing shows */
     CompPhase phase;
     bool (*holds)(CompWalk *w);
-    const CompRead *reads;   /* the plain-selection reads it may make */
-    int nreads;
 } CompConj;
 
 typedef struct {
@@ -11529,17 +11546,9 @@ const char *pcrec_stamp_compound_filter(Ctx *cx, const char *name,
  * catalogue row not marked internal (match_api.md §6.3.1¶10)? */
 bool pcrec_stamp_is_contract(Ctx *cx, const char *name, size_t len);
 
-/* src/gen/emit_dfa.c -- [COMPOUND] THE PLAIN COMPILE's SELECTION PROJECTION
- * (compound.md §A.3, arch S5): the `--list`/stamp name of the row slot
- * `slot` selects on route `route` for this compile's DFA body, asked quietly
- * (no trace record, no hit), before or after emission. A conjunct's read;
- * the trace build holds it to the running conjunct's declared reads. */
-const char *pcrec_cand_plain_selection(Ctx *cx, int slot, int route);
-/* [KIT-VERIFY] U1 (kit_proof.md §2.6): the typed reads that replace a row
- * NAME: does the LOCATE row the plain compile selects on `route` ask NEXT
- * there (A1), and is the body's LOCATE walk seeded at the subject end (A5,
- * through the part's facts)? */
-bool pcrec_cand_plain_locate_asks_next(Ctx *cx, int route);
+/* src/gen/emit_dfa.c -- [KIT-VERIFY] U1 (kit_proof.md §2.6): is the body's
+ * LOCATE walk seeded at the subject end (split's A5, through the part's
+ * facts)? */
 bool pcrec_cand_locate_end_seeded(Ctx *cx);
 /* The same compile's body route (`CandRoute`: the engine of the machine it
  * runs) and its `<P>_NCAPS`. */
@@ -11604,11 +11613,6 @@ void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw);
  * `h == 0` admits (1); `k*h >= 10^6` declines (-1). */
 long long pcrec_landmark_margin(unsigned long long h, unsigned long long m, long long k);
 int pcrec_dfa_ncaps(Ctx *cx);
-#ifdef PCREC_CAND_TRACE
-/* The trace build's declared-read check: the running conjunct's reads
- * (compound.c sets it around `holds`), NULL outside one. */
-extern _Thread_local const CompConj *pcrec_comp_reading;
-#endif
 
 /* src/core/compile.c — the describe route: the running capture count
  * (§18.1; the CLI's --count-groups channel), or -1 with `err` filled on the

@@ -3378,8 +3378,8 @@ typedef struct Mach {
  * reverse walk's left edge is its TERMINATION boundary, decided by the
  * emitter's boundary accept (assertions_design.md §3.8.3.1), never by a
  * closure. Only a row that reads absent prev can see the difference, and
- * every such row routes the pattern to ENG_ATTEMPT, which has no reverse
- * machine (`pcrec_nfa_has_bot`). */
+ * every pattern with such a row takes ENG_ATTEMPT, which has no reverse
+ * machine (src/opt/scan_choice.c). */
 static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
                       bool bot_ok, bool end_ok)
 {
@@ -4133,13 +4133,13 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
         case N_CTX:
             if (ctxfn_reads_absent_next(nfa->st[i].ctxfn)) has_end = true;
             /* No reverse machine may meet a row that reads "no previous
-             * character": `pcrec_nfa_has_bot` routes every such pattern to
+             * character": the scan choice sends every such pattern to
              * ENG_ATTEMPT, which builds none, and `sides_of` never sets a
              * reverse `left_abs` (ctx_span.md §4.2.3, R1's consequence). */
             DFA_INVARIANT(cx, !reverse || !ctxfn_reads_absent_prev(nfa->st[i].ctxfn),
                           "a reverse DFA met a context row that reads an absent "
-                          "previous character (the ENG_ATTEMPT routing of "
-                          "pcrec_nfa_has_bot was bypassed)");
+                          "previous character (the scan choice was "
+                          "bypassed)");
             break;
         /* [M6.2 wave D] `\G` refines NO alphabet and asks for NO position
          * view — it reads no byte and its truth at `pos` has nothing to do

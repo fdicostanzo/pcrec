@@ -1117,8 +1117,8 @@ static Frag compile_ast(NB *b, const Ast *a)
     case A_CTX: return nfa_ctx(b, a);
     /* [M6.2 wave D] `\G`. Reversal is identity for `^`/N_EOL/`\z`'s
      * reason — it is an absolute-position assertion — and no reverse machine
-     * is ever built for a pattern carrying it anyway: `pcrec_nfa_has_bot` answers
-     * true below, so src/core/compile.c routes it to ENG_ATTEMPT, which has
+     * is ever built for a pattern carrying it anyway: it is a start anchor, so the
+     * scan choice (src/opt/scan_choice.c) takes ENG_ATTEMPT, which has
      * no reverse pass. That is a consequence of the routing rather than a
      * requirement of this node, and it is stated here because the reverse
      * closure has no `\G` context to seed from (§4.2's start states are a
@@ -1416,7 +1416,7 @@ const Ast *pcrec_island_needed(Ctx *cx, const Ast *root)
 }
 
 /* Is `a` a start anchor: `\G`, or a context that reads "no previous
- * character" (`^`, `\A`, `(?m)^`) -- `pcrec_nfa_has_bot`'s two kinds? */
+ * character" (`^`, `\A`, `(?m)^`) -- `pcrec_nfa_has_start_anchor`'s two kinds? */
 static void start_anchor_visit(void *ud, const Ast *a)
 {
     if (pcrec_bot_node(a->k == A_GSTART, a->k == A_CTX,
@@ -1425,7 +1425,7 @@ static void start_anchor_visit(void *ud, const Ast *a)
 }
 
 /* `pcrec_start_anchor_of` (internal.h): the AST form of
- * `pcrec_nfa_has_bot`, for selection, which runs before any NFA exists. */
+ * `pcrec_nfa_has_start_anchor`, for selection, which runs before any NFA exists. */
 const Ast *pcrec_start_anchor_of(const Ast *root)
 {
     const Ast *first = NULL;
@@ -1693,7 +1693,10 @@ void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate wgate)
      * (src/opt/prefix_k.c) needs and what `start` stops being here. */
 }
 
-/* `^` in the REVERSE machine would need a position-dependent bot-variant
+/* `pcrec_nfa_has_start_anchor` (internal.h), and why the scan choice
+ * (src/opt/scan_choice.c) asks it.
+ *
+ * `^` in the REVERSE machine would need a position-dependent bot-variant
  * (checked at pp == 0), which the DFA does not build; `$` only needs the
  * eolvar the construction already computes. So ENG_UNANCH accepts EOL-only
  * patterns and `^` patterns stay on ENG_ATTEMPT (M2.7).
@@ -1723,7 +1726,7 @@ void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate wgate)
  * This is NOT a `^` alias and the routing is the only thing they share:
  * `\Gfoo` at `startpos == 3` matches at 3 where `^foo` cannot, which is why
  * §4.1's `start_max` is a THIRD value rather than the existing `0`. */
-bool pcrec_nfa_has_bot(const Nfa *nfa)
+bool pcrec_nfa_has_start_anchor(const Nfa *nfa)
 {
     for (int i = 0; i < nfa->n; i++)
         /* [DD-11.5] a context row that reads "no previous character"

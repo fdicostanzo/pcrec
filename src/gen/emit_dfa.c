@@ -959,7 +959,7 @@ bool pcrec_startpos_prologue_on(Ctx *cx)
  * argument), and libpcre2 answers `\G` FALSE after the advance (`\G` on
  * `\x80` finds nothing, `\G|b` on `\x80\x80b` reports (2,3)). So SEEK moves
  * `search_from` only in the unanchored scan body, which never carries `\G`
- * (`pcrec_nfa_has_bot` routes it to ENG_ATTEMPT), and the VM seeks its own
+ * (the scan choice sends it to ENG_ATTEMPT), and the VM seeks its own
  * `attempt_position` instead.
  *
  * GATED ON `pcrec_startgate_needed` FOR [K50-NULLGATE]'s PROOF: a match that
@@ -11453,7 +11453,7 @@ static bool finish_prio_const(const CandSel *s)
  *
  * P0 — THE ROUTING DEPENDENCY, INHERITED AND THEREFORE STATED. The predicate
  * reads `fs = fd->s0`. That is the right state at `search_from == 0` only
- * because `ENG_UNANCH` implies `!pcrec_nfa_has_bot` (`src/core/compile.c`), i.e. no
+ * because `ENG_UNANCH` implies no start anchor (`src/opt/scan_choice.c`), i.e. no
  * `N_GSTART` or absent-prev context row: `s0` is closed with `bot_ok = true,
  * gst_ok = true` and `s1u[UPC_PLAIN]` with `false, false`, so with none of
  * those nodes present the two closures coincide and intern to the same id.
@@ -14122,61 +14122,7 @@ static const CandRow *cand_locate_of(Ctx *cx)
     return cand_locate_sel(cx, &s);
 }
 
-/* ---- [COMPOUND] THE PLAIN COMPILE's SELECTION PROJECTION ----------------
- *
- * compound.md §A.3 (arch S5): a compound row's admission conjuncts read the
- * plain compile's selections through these, never by restating a predicate.
- * They select exactly as the body's readers do (BOUND as `emit_attempt` asks
- * it, LOCATE as `cand_locate_of` does) and record nothing: the trace build
- * walks them quietly, so the selection record stays the emitter's, and holds
- * each read to the running conjunct's declared reads. */
-#ifdef PCREC_CAND_TRACE
-_Thread_local const CompConj *pcrec_comp_reading;
-#endif
-
-static const CandRow *cand_plain_row(Ctx *cx, int slot, int route)
-{
-#ifdef PCREC_CAND_TRACE
-    if (pcrec_comp_reading) {
-        bool ok = false;
-        for (int i = 0; i < pcrec_comp_reading->nreads; i++)
-            ok |= pcrec_comp_reading->reads[i].slot == slot &&
-                  pcrec_comp_reading->reads[i].route == route;
-        if (!ok)
-            pcrec_ctx_fail(cx, 0, "internal error: compound conjunct %s reads an "
-                           "undeclared selection (slot %d, route %d)",
-                           pcrec_comp_reading->id, slot, route);
-    }
-#endif
-    CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
-                  .route = (CandRoute)route };
-    if (slot == CAND_SLOT_BOUND && route == CAND_ROUTE_ATTEMPT)
-        s.d = &cx->job->dfa;
-    else if (slot != CAND_SLOT_LOCATE)
-        pcrec_ctx_fail(cx, 0, "internal error: the selection projection has no "
-                       "reader for slot %d on route %d", slot, route);
-#ifdef PCREC_CAND_TRACE
-    return cand_select_quiet((CandSlot)slot, &s);
-#else
-    return cand_select((CandSlot)slot, &s, pcrec_cx_denies(cx));
-#endif
-}
-
-const char *pcrec_cand_plain_selection(Ctx *cx, int slot, int route)
-{
-    return cand_plain_row(cx, slot, route)->c.name;
-}
-
-/* [KIT-VERIFY] U1 (kit_proof.md §2.6, UL-4): A1's field read, never a row
- * name: the LOCATE row the plain compile selects on `route` hands its result
- * to NEXT there (its walk asks NEXT), which the composite's attempt loop does
- * and a walk that answers the whole window itself (`cover`) does not. */
-bool pcrec_cand_plain_locate_asks_next(Ctx *cx, int route)
-{
-    return (cand_plain_row(cx, CAND_SLOT_LOCATE, route)->needs[route].cells &
-            CN(CAND_SLOT_NEXT)) != 0;
-}
-
+/* The body's route, for the layers above (`cand_route_of`). */
 int pcrec_cand_body_route(Ctx *cx)
 {
     return (int)cand_route_of(cx);
@@ -19227,7 +19173,7 @@ void pcrec_emit_artifact_end(Ctx *cx, const GenNames *g)
  * SCALARS, NOT MASKS, and the test is emit_vm.c's: a mask is for an axis
  * decided PER QUANTIFIER, where a scalar would lie on a mixed artifact. Both
  * facts below are decided ONCE per artifact — `job->engine` at src/core/
- * compile.c's `pcrec_nfa_has_bot` fork, the prefilter at `unanch_start`/
+ * compile.c's scan-choice fork, the prefilter at `unanch_start`/
  * `attempt_cand` — so there is no mixing axis and nothing for a mask to say.
  *
  * THE VALUES ARE READ OFF THE SAME DERIVATIONS THE LOOP IS EMITTED FROM,

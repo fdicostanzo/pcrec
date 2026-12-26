@@ -291,18 +291,21 @@ static bool lc_rarity(LmSt *st)
  * decline, never a refusal. */
 static bool lc_machine(LmSt *st) { return st->cx->job->lm_built; }
 
+/* A declared read of a slot's selection: a `CandSlot` on a `CandRoute`. */
+typedef struct { int slot; int route; } LmRead;
+
 typedef struct {
     const char *id;
     const char *name;
     CompPhase   phase;
     bool      (*holds)(LmSt *st);
-    const CompRead *reads;
+    const LmRead *reads;
     int         nreads;
 } LmConj;
 
 /* the one selection read: NEXT on CAND_ROUTE_DFA, made in the world without
  * the walk (`cand_nodes[LOCATE]`'s `under`/`by`) */
-static const CompRead lm_next_read[] = { { CAND_SLOT_NEXT, CAND_ROUTE_DFA } };
+static const LmRead lm_next_read[] = { { CAND_SLOT_NEXT, CAND_ROUTE_DFA } };
 
 /* THE TABLE (rev 2 §Admission table, rev 3 order), read in order per
  * candidate; the first failing row is the `why`. */
