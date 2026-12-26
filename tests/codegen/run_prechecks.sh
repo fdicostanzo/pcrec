@@ -1499,7 +1499,7 @@ ROWS
 # ... and the ANSWER of a FRAMELESS program behind a scan that does not prove
 # the run (K262, r377 R-4). It never backtracks, so the step budget cannot see
 # it; it is tried from every start, so a dropped or partial test spends the
-# WORK budget (exit 2 is a give-up). 3,000 `a` and a part of the run is no
+# WORK budget (exit 3 is a give-up). 3,000 `a` and a part of the run is no
 # match, and the whole run is one; an .rxt block cannot set a work budget.
 s56w_a="$(printf '%03000d' 0 | tr 0 a)"
 s56w_n=0

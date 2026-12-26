@@ -58,8 +58,8 @@ The four new rows are so far checked for their anchors only. `make test` waits f
 
 ## Repairs of r377
 
-A search gives up no longer where a needed run is missing and the scan in front does not see that: the run is now tested whole there. The 110,000 sweep on the final source and the gate jobs are owed.
-Lane k262fix. Base of the comparisons: lane/landstack10, which is merged in. Compiler source last changed at 2c06f4e38; later commits are pins and text.
+A search gives up no longer where a needed run is missing and the scan in front does not see that: the run is now tested whole there. The 110,000 sweep and the gate jobs are owed.
+Lane k262fix. Base of the comparisons: lane/landstack10, which is merged in. Compiler code last changed at 2c06f4e38; c6a7407d8 changes one comment in it, the rest is pins, tests and text.
 
 | finding | what was done |
 |---|---|
@@ -68,9 +68,9 @@ Lane k262fix. Base of the comparisons: lane/landstack10, which is merged in. Com
 | F3 | FIXED. The one-attempt row asks "not count-collapsed" again, beside the proof. Movers: see below |
 | F4 | Cost named in K262, `tuning.md` 2.29 and K249. Whether it lands is the owner's (give-up-price) |
 | F5 | The word is in the spec |
-| F6 | REJECTED by main after my run (R-4): `([a-z]+@{3})$` collapsed on 200,000 `a` and `@` gave up again |
+| F6 | WITHDRAWN by main after my run (R-4): `([a-z]+@{3})$` collapsed on 200,000 `a` and `@` gave up again. The sentence stands at `req_route_one_attempt`; four answer cases on a work budget, `run_prechecks.sh` 5.6w (landstack10's compiler fails three; the fourth, `([a-z]+@{3})`, is right there too) |
 
-The review's witnesses, main at f5dd18d2d / 2da932fe6 / now: `([a-z]+)+qxjzqxj@eeeee$(?=(\n))` gives up / gives up / no match; `(?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))`, with and without `^`, the same. A program that never backtracks had it too, on the default work budget: `([a-z]+Zxjzqxj@eeeee)(?=(\n))` on 200,000 `a` and the literal, -4 / -4 / no match.
+The review's witnesses, main at f5dd18d2d / 2da932fe6 / now: `([a-z]+)+qxjzqxj@eeeee$(?=(\n))` gives up / gives up / no match; `(?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))`, with and without `^`, the same. A program that never backtracks had it too, on the default work budget: `([a-z]+Zxjzqxj@eeeee)(?=(\n))` on 200,000 `a` and the literal, -4 / -4 / no match. R-4's question: F1's fix cures it with and without `$`, also with `-fno-rev-end`; nothing of it is left under "what remains".
 
 My first form stated every needed byte REQUIRED where the scan leaves anything unproven. It cost one read of the text for each far byte: 12,936 instructions became 36,289 on `(?!(a+)+#)A[0-9]{1,3}B...F(?=(;))`, 61 KB. With a need for each entry it is 12,936 again. On the five other pattern and text pairs measured with it the difference is 0 to 14 instructions a call.
 
@@ -97,9 +97,10 @@ Every use of `pcrec_artifact_has_dfa_scan`, `prefilter_collapsed` and the provin
 | run | wrong | new give-ups | give-ups on a text without the needed bytes, before / now |
 |---|---|---|---|
 | long runs of 9 to 20 bytes (`--long`), 5,000 patterns, seed 7 | 0 | 0 | 753 calls / 0 |
-| all 110,000, seed 1 | OWED, running | | |
+| all 110,000, seed 1, in 4 parts | OWED, queued | | |
+| 4,000 patterns with a work budget of 300, seed 3 | OWED, queued | | |
 
-In the long run 266 patterns are cured and 104 still give up; their texts hold every needed byte.
+A give-up is any negative code, so -4 was counted before too, but no short text can spend the default work budget; `--work N` sets a small one. In the long run 266 patterns are cured and 104 still give up; their texts hold every needed byte.
 
 ### Movers
 
@@ -114,13 +115,13 @@ Floors of the deny arms (`emit_sweep.py`, DIFFER_PINS), since a default text tha
 ### Checks run
 
 - `make strict` clean on the merged tree at 0e1bd89a8. The later source change built with no warning; strict on it is clean too.
-- `k262_needed_proof.rxt` 490 of 490; `run_prechecks.sh` 433 of 433, both on the final source.
+- `k262_needed_proof.rxt` 490 of 490; `run_prechecks.sh` 437 of 437, both on the final code.
 - Planted by hand on the new cases: S5474 9 fail, S1102 9 fail (final source); S5464 14 fail, S5466 1 fails (before the need was split by entry).
 - `--engine=dfa` and `--engine=vm` on the new file: 0 mismatches, 0 undocumented refusals. The driver ends red because its population floors are for the whole corpus.
-- Pins re-made by the tool: 0 lost, 0 problems.
+- Pins re-made by the tool: 0 lost, 0 problems. By hand: `run_lookaround_diff.sh` 119 to 138, from its own extractor; the diff against landstack10 is exactly the 19 blocks of the new file. `run_expansion_diff.sh`'s `exp_pop` counts tests/assertions, which this branch does not touch: unchanged. Neither script has run on this tip.
 - `summary_lint.py --drift`: `docs/summary/testing.md` because of the ledger line here; two others are not from this lane. Not edited.
 
 ### Owed
 
 Queued on this tree, none has run, not before 2026-12-26 02:50: `201-main-k262x-codegen` (test-codegen, test-prechecks), `202-main-k262x-rows` (S5464 S5465 S5466 S5469 S5474 S1102 and the six re-aimed), `203-main-k262x-sections` (with test-memfn-deleg), `204-main-k262x-san`, `205-main-k262x-recid` (identity gate). They read this worktree: changing it changes what they test. They replace the five `k262w` jobs, which I cancelled.
-The 110,000 sweep: /var/tmp/pcrec-pcrec/scratch/k262fix/gs1.log, ends with `k262_giveup_sweep: DONE rc=`. `make test` in the cloud is main's.
+Queued at priority 95, own windows: `301-main-k262y-lookdiff` (the script with the new pin; not from 20:00 to 02:50), `302` to `305-main-k262y-sweep1..4` (the 110,000) and `306-main-k262y-work`. Logs: /var/tmp/pcrec-pcrec/scratch/k262fix/sp1.log to sp4.log and spw.log, each ending `k262_giveup_sweep: DONE rc=0`; WRONG, NEW and ABSENT-new must be 0. I stopped my earlier by-hand run of it, unread. `make test` in the cloud is main's.
