@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # S5527 (lane caretua1, unit U-A1; docs/design/caret_scan_design.md) -- the walk for the one byte before a later start takes a character of several bytes for one.
-# Witness: tests/codegen/run_facts_checks.sh, [facts-scan]: `(?:^|(?<=\x{e9}))[a-c]+\d` in utf8 reads `one-byte-before`.
+# Witness: tests/codegen/run_facts_checks.sh, [facts-scan]: `(?:^|(?<![\x00-\x7f]))[a-c]+\d` in utf8 reads `one-byte-before`.
 SAB_ID="S5527-one-byte-before-takes-a-long-character"
 SAB_FILE="src/facts/startanch.c"
 SAB_SUITES="facts"

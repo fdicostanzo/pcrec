@@ -5811,7 +5811,7 @@ one whose first artifact is held, failed in turn. Sabotage S5490 to S5504.
 **`[facts-scan]`, WHICH SCAN A PATTERN TAKES (lane caretua1, 2026-12-25).** In
 `tests/codegen/run_facts_checks.sh`, beside `[facts-choice]`: `--harness=scan-choice`
 prints the scan row selection foresaw on the tree and the row the table answered on
-the NFA. 18 patterns name both by hand, the called groups that hold a `\G` only
+the NFA. 19 patterns name both by hand, the called groups that hold a `\G` only
 inside a lookaround among them, and the trace must move no byte; two more hold the
 message that names a look-behind beside the attempt scan. The comparison of the two
 rows itself runs on every compile (an internal error when the forecast promised the

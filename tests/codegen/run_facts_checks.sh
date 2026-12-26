@@ -1374,7 +1374,8 @@ fi
 # no machine, the one direction the forecast may be wrong; part `f` of a split
 # is one attempt by request, so it is pinned though the pattern is not; a
 # look-behind longer than one character is hosted by the ordinary scan only;
-# 0xE9 is one character of one byte in `byte` and of two in `utf8`; a linked
+# 0xE9 is one character of one byte in `byte` and of two in `utf8`; after "not
+# ASCII" stands a character of several bytes, which is no one byte; a linked
 # call's body is not read ("not known": `ordinary`), a spliced one's is.
 # `(?:^a)?b$` compiles at all only while an optional item says nothing about
 # where a match begins: the driver holds that walk to the machine it built.
@@ -1412,6 +1413,7 @@ else
 -e byte	one-byte-before	one-byte-before	-	(?:\A|(?<=/))\.\.
 -e byte	one-byte-before	one-byte-before	-	(?:^|(?<=\xe9))[a-c]+\d
 -e utf8	ordinary	ordinary	-	(?:^|(?<=\x{e9}))[a-c]+\d
+-e utf8	ordinary	ordinary	-	(?:^|(?<![\x00-\x7f]))[a-c]+\d
 -e byte	one-byte-before	one-byte-before	-	(?(DEFINE)((?<=x)ab))(?:^q|(?1)c)
 -e byte	ordinary	-	-	(?(DEFINE)((?<=x)a(?1)?b))(?:^q|(?1)c)
 -e byte	ordinary	ordinary	-	(?:^a)?b$
@@ -1426,10 +1428,10 @@ for wp in '(?<=ab)c|^d' '(?<=bb)c(?1)(?=(^a|b)c)'; do
     [ "$got" = 'pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)' ] ||
         sbad="$sbad '$wp' --engine=dfa says [$got];"
 done
-if [ "$nsc" -ne 18 ] || [ -n "$sbad" ]; then
-    bad "[facts-scan] which scan a pattern takes:${sbad:- $nsc patterns read, want 18}"
+if [ "$nsc" -ne 19 ] || [ -n "$sbad" ]; then
+    bad "[facts-scan] which scan a pattern takes:${sbad:- $nsc patterns read, want 19}"
 else
-    ok "[facts-scan] 18 patterns: selection foresees and the table answers the stated scan rows, the trace moves no byte, and a look-behind beside the attempt scan is named"
+    ok "[facts-scan] 19 patterns: selection foresees and the table answers the stated scan rows, the trace moves no byte, and a look-behind beside the attempt scan is named"
 fi
 
 # [REPEAT-RUN] the lever's REACH on a `.rxt` FILE compile (sar1mrg pairb,
