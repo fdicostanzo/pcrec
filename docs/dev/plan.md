@@ -40,8 +40,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [ENG-ABS-CARET] STATE:started — ENG_UNANCH ABSORBS `^` (the DD-7 absorption half, re-homed under D42.7)
   filed: 2026-09-30 lane parkmeas
-  status (2026-12-25): the note (r332) and design rev 3 (r368, r378) are ACCEPTED; the owner's BUILD GO (D237); LANDED: U-F (r371), RM-1 and RM-3 (r380), U-A2 (lane caretua2, r382), none moves a corpus pattern but U-F; refiled 2026-09-30 out of [ENG-ABS], D137
-  next: U-A1, U-A2, U-A3 (off), the timing, U-A4 (on only if the timing confirms the page). Bar of 2 % met: 83 of 3,587 corpus DFA artifacts (2.3 %) attempt every position; cures K199, K238
+  status (2026-12-26): the note (r332) and design rev 3 (r368, r378) are ACCEPTED; the owner's BUILD GO (D237); LANDED: U-F (r371), RM-1 and RM-3 (r380), U-A2 (lane caretua2, r382), U-A1 (lane caretua1, r383), none moves a corpus pattern but U-F; refiled 2026-09-30 out of [ENG-ABS], D137
+  next: U-A3 (off; built on lane/caretua3fix ca2022d0a, r385, r386, final runs going), the timing, U-A4 (on only if the timing confirms the page). Bar of 2 % met: 83 of 3,587 corpus DFA artifacts (2.3 %) attempt every position; cures K199, K238
   refs: docs/design/search_reread.md §5.2; decisions D8 D42 D81 D137 D228 D229 D237; known_issues K199 K238 K249
   LATER (r336 F20): a backward floor nearer than the entry's jump, by the fact "no earlier start is alive when the start state is entered again"; trigger: a timed cell where a false hit in front costs too much.
   WITNESS (2026-12-13, lossread, window 12-13 pin 8ebbb8813, capability@0.4, ratio = pcrec/engine): C6: wild-waf-crs-942360-concat-sqli large vs x5.7 / re2 x3.0 / rust x2.7 (short rust x1.3): one `^(?:json\.)?` arm in an unanchored alternation forces the attempt route, a 522-state DFA started at every position (39.3 instr/B). Suggestion 5, size L, lowest rank (loss mass 2.88, score 1.0). Not scheduled. docs/dev/lanes/lossread_report.md.
