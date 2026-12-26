@@ -18,5 +18,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH='"$TREE/build/pcrec" -p rx --features all --engine=dfa -o r.c --pattern "(?<=foo)\Kbar" 2>&1 >/dev/null | head -1'
 SAB_REACH_EXPECT='\K requires the VM engine, which --engine=dfa excludes (pattern offset 8)'
 SAB_COUNT=1
-SAB_BEFORE='        earliest_dfa_excluding(cx, root, bot_outside_looks(root), &n);'
+SAB_BEFORE='        earliest_dfa_excluding(cx, root, pcrec_scan_may_attempt(cx), &n);'
 SAB_AFTER='        earliest_dfa_excluding(cx, root, true, &n); /* SABOTAGE S4530 */'

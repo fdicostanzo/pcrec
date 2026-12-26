@@ -61,6 +61,7 @@
 #include <string.h>
 
 #include "core/internal.h"
+#include "opt/scan_choice.h"
 
 /* One row's whole answer, returned by its `forces`: which engines can still
  * compile the pattern (an ENGM_* mask), the construct that decided it and its
@@ -319,8 +320,8 @@ typedef struct { Ctx *cx; bool attempt_form; const Ast **best; } EarliestDfaExcl
 /* Whether the DFA excludes node `a` from the pattern: its own engine answer
  * (`engine_answer_rows[]`: a spliced call and a lookaround answer their row,
  * every other node its stamp) lacks the DFA, or the pattern routes to the
- * attempt form (`attempt_form`: a BOT-family node outside every lookaround
- * body, `bot_outside_looks`) and `a` is a `product`-row LOOKBEHIND, the one
+ * attempt form (`attempt_form`: the scan forecast's answer,
+ * `pcrec_scan_may_attempt`) and `a` is a `product`-row LOOKBEHIND, the one
  * node `attempt-look` narrows to the VM (the attempt machine cannot prime
  * it). THE ONE PREDICATE behind every name the selection gives
  * (`RX_ENGINE_WHY`, `--engine=dfa`'s refusal, the island's VM-excluding
@@ -515,52 +516,18 @@ static RowAnswer forces_island(Ctx *cx, const Ast *a)
  * explanation, which is then the only one available and the right one. */
 /* [CHECKERS] U2e-2 R2 THE ENG_ATTEMPT ADMISSION ROW `attempt-look`
  * (checkers.md 3.10, (e); r133 SEEDS-3, r135 rulings): a pattern that
- * routes to ENG_ATTEMPT (a BOT-family node OUTSIDE every lookaround body,
- * the routing's own per-node predicate `pcrec_bot_node`, the one
- * `pcrec_nfa_has_start_anchor` asks per state) AND holds a `product`-row LOOKBEHIND
+ * may route to ENG_ATTEMPT (`pcrec_scan_may_attempt`, the scan-choice table's
+ * forecast) AND holds a `product`-row LOOKBEHIND
  * (a consumed-side checker the attempt machine cannot prime: 3.10's reasons
  * 1-4) answers the VM, an ADMISSION row, never the overflow path, so the
  * declined shape's stamps are today's. Its WHY is the ONE WHY WALK's
  * (`pcrec_select_engine`), not its own. */
-/* A BOT-family node outside every lookaround body: the AST twin of the
- * routing's NFA walk (a lookaround body never reaches the host NFA: a
- * checker, or erased). Iterative spines, D10. */
-static bool bot_outside_looks(const Ast *a)
-{
-    for (;;) {
-        switch (a->k) {
-        case A_GSTART:
-            return pcrec_bot_node(true, false, 0);
-        case A_CTX:
-            return pcrec_bot_node(false, true, a->u.ctx.fn);
-        case A_CLASS: case A_EMPTY: case A_EOL: case A_KRESET:
-        case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
-        /* the body is a checker or erased: not the attempt machine's */
-        case A_BOOL: case A_LOOK:
-            return false;
-        /* its own arm (wclass census [5b]): a wide class walks its byte child */
-        case A_WCLASS: case A_CAP: case A_REP: case A_ATOMIC:
-            a = a->l;
-            continue;
-        case A_CAT: case A_ALT: {
-            const AKind k = a->k;
-            while (a->k == k) {
-                if (bot_outside_looks(a->r)) return true;
-                a = a->l;
-            }
-            continue;
-        }
-        }
-        return false;   /* no `default:` (-Wswitch, mrl.c:18-24) */
-    }
-}
-
-/* `attempt-look`'s verdict: a BOT-family node outside the lookaround
- * bodies beside a product LOOKBEHIND (the record's `first_lb`) answers the
- * VM. */
+/* `attempt-look`'s verdict: a pattern that may take the attempt scan, beside
+ * a product LOOKBEHIND (the record's `first_lb`), answers the VM. */
 static RowAnswer forces_attempt_look(Ctx *cx, const Ast *a)
 {
-    if (!bot_outside_looks(a) || !pcrec_look_product_first_lb(cx))
+    (void)a;
+    if (!pcrec_scan_may_attempt(cx) || !pcrec_look_product_first_lb(cx))
         return ROW_NO_CONSTRAINT;
     return (RowAnswer){ .mask = ENGM_VM };   /* `why_from_walk`: the walk names the node */
 }
@@ -725,7 +692,7 @@ static const char *sr_atomic(Ctx *cx, const Ast *root, unsigned char caps, SpanP
 }
 static SpanHit first_vm_only(Ctx *cx, const Ast *root)
 {
-    const bool attempt = bot_outside_looks(root);
+    const bool attempt = pcrec_scan_may_attempt(cx);
     return pcrec_first_in_text(cx, root, is_vm_only, &attempt);
 }
 /* A call the splice limits (or `-fno-splice-calls`) left to the VM, where
@@ -1739,6 +1706,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
     EngineFit fit;
     memset(&fit, 0, sizeof fit);
 
+    pcrec_scan_choice_bound(cx, root);   /* `attempt-look` and the WHY walks read it */
     unsigned mask = ENGM_DFA | ENGM_VM;
     const char *why = NULL;
     size_t why_pos = 0;
@@ -1819,7 +1787,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
      * it (K190, review r232). */
     if (why_nd || node_walk) {
         const Ast *n = NULL;
-        earliest_dfa_excluding(cx, root, bot_outside_looks(root), &n);
+        earliest_dfa_excluding(cx, root, pcrec_scan_may_attempt(cx), &n);
         if (!n)
             pcrec_ctx_fail(cx, 0, "internal error: a node-derived engine "
                            "exclusion with no node to name");

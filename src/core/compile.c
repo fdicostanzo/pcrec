@@ -14,6 +14,7 @@
 
 #include "core/internal.h"
 #include "enc/enc.h"
+#include "facts/startanch.h"
 #include "opt/scan_choice.h"
 #include "../shared/message_fit.h"
 
@@ -4363,7 +4364,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             cx.job->fit.prefilter_collapsed = collapse;
             /* WHICH SCAN: the scan-choice table's row (src/opt/scan_choice.c),
              * recorded here once an attempt; the shape follows from it. */
-            cx.job->fit.scan_row = pcrec_scan_choice(&cx.job->nfa);
+            pcrec_scan_choice_record(&cx, root);
             cx.job->engine = pcrec_scan_choice_of(&cx)->scan;
             if (cx.job->engine == PCREC_ENG_UNANCH) {
                 /* D7 fast path: O(n) unanchored forward + reverse machines */
@@ -4436,6 +4437,16 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * raise-only per-compile override (`pcrec_limit_value`). */
                 pcrec_build_min_dfa(&cx, &pcrec_bs_attempt, &cx.job->nfa,
                                     &cx.job->dfa, cx.job->nfa.start);
+                /* The "every way passes a start anchor" walk against the
+                 * machine: a yes of the walk means no attempt past the first
+                 * can match. The converse is not claimed (the machine also
+                 * drops branches that cannot match), as with the one-position
+                 * reading, which `emit_attempt` holds to the machine. */
+                if (pcrec_start_anchor_all(root) &&
+                    !pcrec_dfa_interior_dead(&cx.job->dfa))
+                    pcrec_ctx_fail(&cx, 0, "internal error: the tree says every "
+                                   "way to match passes a start anchor, but the "
+                                   "machine can start past the first attempt");
                 build_notempty_dfa(&cx);
                 /* [OPT-5] NOT run on ENG_ATTEMPT's machine, and the reason is
                  * [OPT-3]'s own for exempting that engine one row earlier:

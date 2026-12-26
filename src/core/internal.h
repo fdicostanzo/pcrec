@@ -298,6 +298,12 @@ typedef struct {
      * artifact to the byte. Prints `FIRSTRUN` lines to stderr. Off on every
      * shipped compile. */
     unsigned first_run_over : 1;
+    /* `--harness=scan-choice`: a trace that changes no byte. The scan-choice
+     * table (src/opt/scan_choice.c) prints `SCANCHOICE`, the part (`-`: none),
+     * `bound` (selection's forecast) or `table` (the fork's answer) and the row
+     * wanted, read before a denied row is passed over, to stderr. Off on every
+     * shipped compile. */
+    unsigned scan_choice : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -1976,12 +1982,20 @@ static inline bool ctxfn_reads_absent_prev(uint16_t fn)
         if (ctxfn_cell(fn, 2, q) != ctxfn_cell(fn, 0, q)) return true;
     return false;
 }
+/* One answer of the scan-choice table (src/opt/scan_choice.h): the first row
+ * that applies, and the row taken, the first that applies and is not denied. */
+struct PcrecScanRow;
+typedef struct {
+    const struct PcrecScanRow *wants;
+    const struct PcrecScanRow *takes;
+} PcrecScanPick;
 /* Is a node a BOT-family node, the routing's own per-node predicate: `\G`
  * (`gstart`), or a context (`ctx`) whose truth function reads "no previous
- * character" (`^`, `\A`, `(?m)^`)? ONE predicate, asked by two walks: the
- * NFA's (`pcrec_nfa_has_start_anchor`) and the AST's
- * (`start_anchor_visit`, src/ir/nfa.c, behind `pcrec_start_anchor_of`), so
- * "has a start anchor" has one definition. */
+ * character" (`^`, `\A`, `(?m)^`)? ONE predicate, asked by three walks: the
+ * NFA's (`pcrec_nfa_has_start_anchor`) and the AST's two
+ * (`start_anchor_visit`, src/ir/nfa.c, behind `pcrec_start_anchor_of`; the
+ * scan forecast's `tree_holds`, src/opt/scan_choice.c), so "has a start
+ * anchor" has one definition. */
 static inline bool pcrec_bot_node(bool gstart, bool ctx, uint16_t fn)
 {
     return gstart || (ctx && ctxfn_reads_absent_prev(fn));
@@ -5545,6 +5559,10 @@ struct Ctx {
      * (src/ir/nfa.c) and src/opt/lower_enc.c's assert; it stays NULL for a
      * call-free pattern even when the group table below exists. */
     struct CallGraph    *callgraph;
+    /* Selection's forecast of the scan-choice table (src/opt/scan_choice.h),
+     * made before an NFA exists. WRITER: `pcrec_scan_choice_bound`, once an
+     * attempt. READERS: `pcrec_scan_may_attempt` and the fork's comparison. */
+    PcrecScanPick        scan_bound;
     /* [VLOOKBEHIND] stage 2 THE GROUP TABLE (`PcrecGroupTab`, declared with
      * the width entries), or NULL when the pattern has neither a call nor a
      * deferred lookbehind. WRITER: `pcrec_callgraph_build`, the only one.
@@ -9843,6 +9861,8 @@ void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate gate);   /* lowe
 /* Does `nfa` hold a start anchor: `^`, `\A`, `(?m)^` or `\G`? A fact, not a
  * route: which scan such a pattern takes is src/opt/scan_choice.h's. */
 bool pcrec_nfa_has_start_anchor(const Nfa *nfa);
+/* Does `nfa` hold a `\G`, the one start anchor that names the caller's start? */
+bool pcrec_nfa_has_gstart(const Nfa *nfa);
 /* [CHECKERS] U2e-2 R4 (checkers.md (b) "Reads", r167 D5): THE BYTE REACH of
  * one side of a product build: the widest `side` checker's
  * `PcrecChkMachine.reach` (measured on the BUILT body, so a fact of the

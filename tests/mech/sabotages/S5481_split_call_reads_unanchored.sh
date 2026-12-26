@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/compound/run_compound_unit.sh|check_declines\.py|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            if (!calls || a->u.call.link != CALL_SPLICE || !a->u.call.body) return acc;'
+SAB_BEFORE='            if (!q->calls || a->u.call.link != CALL_SPLICE || !a->u.call.body) return acc;'
 SAB_AFTER='            return acc;   /* SABOTAGE S5481 */'
