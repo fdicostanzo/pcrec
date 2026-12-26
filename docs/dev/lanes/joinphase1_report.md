@@ -1,6 +1,6 @@
 # joinphase1: "what does the scan prove?" asked in one place (join plan, phase 1)
 
-STATE: built, waiting for lane/capu4d3 to land first (R-2). Tree: 5fc9d7e05 (main).
+STATE: built and repaired (review r389, lane joinp1fix), lane/capu4d3fix 0e11b1ea5 merged in. Branch lane/joinp1fix.
 
 ## Summary
 
@@ -56,54 +56,40 @@ Old compiler: main 5fc9d7e05. Compared are the whole C text, the messages and th
 The listings over the corpus, `byte`: 2,009 patterns with a DFA search and 1,163 with a scan in front of the VM refuse; 126 with a scan in front
 of the VM do not; for the rest nothing needed is stated or there is no scan.
 
-**Not run:** a whole `make test`, and the sabotage matrix itself. My plants ran the detectors directly, not through the matrix.
+**Not run:** a whole `make test`, and the sabotage matrix itself. Plants ran the detectors directly, not through the matrix.
+
+The repair lane's checks:
+
+| check | result |
+|---|---|
+| emitted C against 1c77dceeb, before the merge: corpus and 8,000 generated, ten arms, `byte` and `utf8` | 0 moved |
+| emitted C against 0e11b1ea5, after the merge: the same; and with the split's lever on (five arms) | 0 moved |
+| test-core, registry, codegen, vm, spec, cli, anchored-match, checkers-d27, memfn-deleg, memfn-arch, strict (b9a24e3cd / aa81198c2) | green |
+| mech matrix rows S5583, S5584, S5608 at aa81198c2 | all DETECTED |
+| sabotage anchors, reach arms, cloud population | green |
+
+## Review r389's repairs and the second landing (lane joinp1fix, 2026-12-26)
+
+- F1: a SPAN, NEEDS or MACHINE reader asked before E5 stops the compile; LOOSENED's exemption is said at the accessor. S5583.
+- F2: three witnesses with a wider span (`one-attempt`, `size-retry`, `size-warning`); each reader told "is the span wider" is now red.
+- F3: `ofs_test_of` reads `scans`. A false `run-pinned` or `run-pinned-bounded` answer is red (cand_oracle); a false
+  `offset-set-bounded` one stays green in cand_rows, dfa_stamps, core and cand_oracle. No row added for F3.
+- F4: a PLAN line under [CHOICE-TIES]. F5 a, b, c: facts_listing 4.6¶5, decisions 4 and 6 above, locate_finish.md.
+- Cloud reds: `srccli_files` 176, `src_chdef_nosites` 142; W3.5 now expects E5, which is true (`never_matches` reads the built machines).
+- Merge: the one conflict was the mech shard table, regenerated. The split's guard asks the new question MACHINE (was the machine
+  lowered with nothing left out?), reader `split-search`, witness, raw count (2,3), row S5584. facts_listing 4.6¶2 covers a split.
+  No start-table row of theirs needed a `SAYS_` macro added. U4d-iv's plan line names the witnesses that must stop splitting.
 
 ## State at handoff
 
-- Code round and merge are main's.
-- **Cloud `make test`: OWED (main's).**
-- **Cloud mech rows: OWED (main's).** New: S5563-S5582. Changed: S140, S269, S274, S276, S284, S473, S476, S529, S595, S598, S600, S738, S741, S742,
-  S746, S770, S771, S775, S778, S4600, S4797, S4798, S4802, S5224, S5276, S5304, S5307. S5583-S5599 are free.
-- **With capu4d3** (whoever lands second): `scan_span_is_match` is the old accessor A; `cand_project` and `req_route_one_attempt` ask
-  `pcrec_scan_says`; every start-table row's `.slot = CAND_SLOT_X` is `SAYS_X(..)`, so a new row of theirs does not build until it has one; one row
-  each in `harness_levers.def`; `srccli_all` in `tests/lib/populations.tsv`; the generated mech shard table. A new reader of
-  `prefilter_collapsed` or of the erasures is red in `scan_asks_check.py`.
-- No abi event. The specs moved are `facts_listing.md` and `ir_listing.md`.
-- **R-2, NOT YET DONE, waits for main's word:** capu4d3 lands first. Then: merge main; its guard in `vm_emit_vm_free_search` calls the deleted
-  `pcrec_vm_prefilter_window` and must ask whether the MACHINE is exact, `!cx->job->nfa.erased`, not SPAN (yes for every DFA finisher): a new
-  question and a row in `scan_asks.def`, answered in `pcrec_scan_says`, with its witness in `scan_asks_check.py` and a sabotage row (S5583 on); new start-table rows take their `SAYS_` macro; strict, the gate against the new main,
-  S5608.
-- Last ruling read: R-2. Applied: R-1.
+- Code round of the repairs and the landing on main are main's. abi stays 121; the identity gate's two pins are main's.
+- **Cloud `make test`: OWED (main's). Cloud mech rows: OWED (main's):** S5563-S5584 and the changed rows S140, S269, S274, S276,
+  S284, S473, S476, S529, S595, S598, S600, S738, S741, S742, S746, S770, S771, S775, S778, S4600, S4797, S4798, S4802, S5224,
+  S5276, S5304, S5307; with them S5608, which was not run here. S5585-S5599 are free.
+- Rulings: joinphase1's R-1, R-2 applied; joinp1fix's file is empty.
 
-## Step 0
+## Step 0, in short
 
-**What main has that the plan did not know.** The plan's reader table was taken on lane/k262, which was SET ASIDE (review r381). K262 was
-fixed at the give-up instead. So on main `scan_proves_needed`, `pcrec_nfa_needs_run` and "where the test stands" do not exist, and
-**no choice on main asks fact B** (does the scan refuse every text without the needed text). Asking B where the plan's table has it
-would bring back the 42 corpus movers and r381's prices. The gate is 0 movers, so it is not done: B is built for the two listings, which
-is what makes K262 visible, and as the named question a later reader can ask. Its machine half is taken from lane/k262 (2c06f4e38; r377: 0 false yes).
-
-| reader on main | asks today | becomes |
-|---|---|---|
-| one attempt drops the test (`req_route_one_attempt`) | count loosened, raw | C by name: a price since K262, not a proof |
-| `dominated` drops the test (`req_proving_scan`) | whose search stands for it | the rows' answer, tied (task 3) |
-| where the test stands, both lines | not on main | - |
-| the VM's window end; `cand_project`; first jump, the `\G` line | A, through two functions | A, one accessor |
-| end marks; size retry of the collapse; first jump | count loosened, raw | C by name |
-| `--emit-ir`, the size warning | count loosened, raw | C by name; the listing also prints A and B |
-| stamp `RX_VM_PREFILTER_LANG` | the machine's count bit | stays (abi) |
-| cover's C4 | the DFA's own "something was loosened" | stays raw: A says yes for every DFA finisher, C4 can say no there |
-| NEW `vm_asks_absence` (K262) | is anything needed stated | `pcrec_states_needed`, the one home (it has two readers already: `rev-end`'s R5, the compound) |
-| NEW U-A1's table, U-A3's `present`, `front` | which scan; does the test stay in front | no reader of A, B or C; unchanged |
-
-**Order.** (1) steps of the facts record: "forward machine built" and "machines final", sealed on both branches and without a scan; both
-hand guards go. (2) B's machine half as a fact; accessor for A, B, C; readers one by one. (3) the forced-answer lever and the witnesses.
-(4) the tie on all 57 rows. (5) listings with their spec. (6) sabotage rows, pins, gate.
-**Why sealed steps become a set:** the attempt scan never seals E3, so with one rising number a later step would make E3 facts look
-askable there. An ask of a new step before its seal is always the internal error, never `absent`.
-**Forced answers live** in `build/pcrec-harness`, as a row of `harness_levers.def` (`--harness=scan-ask=READER:ANSWER`): no new build, and
-the shipped CLI refuses it. The readers are rows of one small table, each with its question, so the test counts them.
-**Estimate again,** without forms and `island`: about 230 lines in, 190 out, of which about 110 / 100 are table rows rewritten in place.
-**abi: no event.** No emitted byte moves. The listings are not artifacts; their specs move here. 120 stays.
-**Shared with capu4d3:** the accessor A (they list it last), `cand_project`, `req_route_one_attempt`, the comment block at `EngineFit`'s
-collapse field, the FINISH rows (I change only each row's `.slot` text), `harness_levers.def` (one row each). Whoever lands second re-does the rows by script.
+The plan's reader table was taken on lane/k262, which was set aside, so no choice on main asks NEEDS; it is built for the two
+listings (R-1). The facts record's seals became a set because the attempt scan never seals E3. Forced answers are a
+`pcrec-harness` lever. The long form is in this file's history at 1c77dceeb.
