@@ -1363,6 +1363,75 @@ else
     ok "[facts-choice] each of the run choice's 3 rows answers its named pattern, and the trace that says so moves no byte"
 fi
 
+# [facts-scan] which scan a pattern takes (docs/design/caret_scan_design.md, "The
+# table", "The bound"; src/opt/scan_choice.c): the row selection FORESEES on the
+# tree and the row the TABLE answers on the NFA, both read before a denied row is
+# passed over, through the test-only trace `--harness=scan-choice` (it moves no
+# byte, held as above). Columns: options, forecast, table (`-`: no machine is
+# built), the part (`-`: the whole pattern), the pattern. By hand: the called
+# groups hold a `\G` or `^` that stands only inside a lookaround, and the machine
+# carries a called group wherever it stands; `(?:\G){0}` is in the tree and in
+# no machine, the one direction the forecast may be wrong; part `f` of a split
+# is one attempt by request, so it is pinned though the pattern is not; a
+# look-behind longer than one character is hosted by the ordinary scan only;
+# 0xE9 is one character of one byte in `byte` and of two in `utf8`; a linked
+# call's body is not read ("not known": `ordinary`), a spliced one's is.
+# `(?:^a)?b$` compiles at all only while an optional item says nothing about
+# where a match begins: the driver holds that walk to the machine it built.
+sbad=""; nsc=0
+if [ ! -x "$HBIN" ]; then
+    sbad=" $HBIN is missing (make builds it);"
+else
+    while IFS=$'\t' read -r arm wb wt part pat; do
+        nsc=$((nsc + 1))
+        rm -f "$WORKDIR/ch.on/x.c" "$WORKDIR/ch.off/x.c"
+        # shellcheck disable=SC2086
+        "$TIMEOUT_BIN" 120 "$HBIN" --features all $arm --harness=scan-choice -p rx -o "$WORKDIR/ch.on/x.c" --pattern "$pat" > /dev/null 2> "$WORKDIR/ch.err" ||
+            sbad="$sbad '$pat' $arm refused under the trace: $(grep -v '^SCANCHOICE' "$WORKDIR/ch.err" | head -1);"
+        # shellcheck disable=SC2086
+        "$TIMEOUT_BIN" 120 "$HBIN" --features all $arm -p rx -o "$WORKDIR/ch.off/x.c" --pattern "$pat" > /dev/null 2>&1 ||
+            sbad="$sbad '$pat' $arm refused;"
+        gb="$(awk -F'\t' -v p="$part" '$1=="SCANCHOICE" && $2==p && $3=="bound" {print $4}' "$WORKDIR/ch.err")"
+        gt="$(awk -F'\t' -v p="$part" '$1=="SCANCHOICE" && $2==p && $3=="table" {print $4}' "$WORKDIR/ch.err")"
+        [ "${gb:--}" = "$wb" ] && [ "${gt:--}" = "$wt" ] ||
+            sbad="$sbad '$pat' $arm part $part: foreseen [$gb], answered [$gt], want [$wb], [$wt];"
+        cmp -s "$WORKDIR/ch.on/x.c" "$WORKDIR/ch.off/x.c" || sbad="$sbad '$pat' $arm: the trace moves the artifact;"
+    done <<'SCEOF'
+-e byte	no-anchor	no-anchor	-	(?<=,)x
+-e byte	gstart	no-anchor	-	(?:\G){0}[a-z]+@x
+-e byte	gstart	gstart	-	(?:^|\G)a+
+-e byte	gstart	gstart	-	(?=(\Ga|b)c)(?1)x
+-e byte	gstart	gstart	-	(?!(\Ga|b)c)(?1)x|z
+-e byte	gstart	gstart	-	(?<=(\Ga|b))(?1)x
+-e byte	ordinary	ordinary	-	(?=(^a|b)c)(?1)x
+-e byte	pinned	pinned	-	^abc
+-e byte	ordinary	ordinary	-	^\w+(?<=ab)c
+-e byte	ordinary	ordinary	-	(?:^|b)[a-c]+\d
+-e byte	pinned	pinned	f	(?:^|b)[a-c]+\d
+-e byte	one-byte-before	one-byte-before	-	(?m)^abc
+-e byte	one-byte-before	one-byte-before	-	(?:\A|(?<=/))\.\.
+-e byte	one-byte-before	one-byte-before	-	(?:^|(?<=\xe9))[a-c]+\d
+-e utf8	ordinary	ordinary	-	(?:^|(?<=\x{e9}))[a-c]+\d
+-e byte	one-byte-before	one-byte-before	-	(?(DEFINE)((?<=x)ab))(?:^q|(?1)c)
+-e byte	ordinary	-	-	(?(DEFINE)((?<=x)a(?1)?b))(?:^q|(?1)c)
+-e byte	ordinary	ordinary	-	(?:^a)?b$
+SCEOF
+fi
+echo "REACH: $nsc [facts-scan] pattern(s) asked"
+# selection acts on the forecast: beside a scan that may be the attempt scan, a
+# look-behind longer than one character is what needs the VM, and is named; the
+# second pattern's `^` stands only in a group it calls inside a lookaround
+for wp in '(?<=ab)c|^d' '(?<=bb)c(?1)(?=(^a|b)c)'; do
+    got="$("$TIMEOUT_BIN" 120 "$PCREC" --features all --no-captures --engine=dfa -p rx -o "$WORKDIR/sc.c" --pattern "$wp" 2>&1)"
+    [ "$got" = 'pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)' ] ||
+        sbad="$sbad '$wp' --engine=dfa says [$got];"
+done
+if [ "$nsc" -ne 18 ] || [ -n "$sbad" ]; then
+    bad "[facts-scan] which scan a pattern takes:${sbad:- $nsc patterns read, want 18}"
+else
+    ok "[facts-scan] 18 patterns: selection foresees and the table answers the stated scan rows, the trace moves no byte, and a look-behind beside the attempt scan is named"
+fi
+
 # [REPEAT-RUN] the lever's REACH on a `.rxt` FILE compile (sar1mrg pairb,
 # 2026-11-10): `--harness=restore=` reached `--pattern` but not
 # `compile_sources`, so every file-path sweep under a restored arm ran the new

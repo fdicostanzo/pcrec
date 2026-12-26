@@ -4364,8 +4364,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             cx.job->fit.prefilter_collapsed = collapse;
             /* WHICH SCAN: the scan-choice table's row (src/opt/scan_choice.c),
              * recorded here once an attempt; the shape follows from it. */
-            const PcrecScanAsk scan_ask = pcrec_scan_ask_nfa(&cx, root, &cx.job->nfa);
-            cx.job->fit.scan_row = pcrec_scan_choice(&scan_ask);
+            pcrec_scan_choice_record(&cx, root);
             cx.job->engine = pcrec_scan_choice_of(&cx)->scan;
             if (cx.job->engine == PCREC_ENG_UNANCH) {
                 /* D7 fast path: O(n) unanchored forward + reverse machines */

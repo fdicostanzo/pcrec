@@ -1159,7 +1159,7 @@ static void run_case(Ctx *cx, Ast *root)
     pcrec_build_nfa(cx, root, fn, false, false, &pcrec_nfa_lower_product, false);
     bool built_chk = fn->nchk > 0;
     const PcrecScanAsk scan_ask = pcrec_scan_ask_nfa(cx, root, fn);   /* before the wrap, as the driver asks */
-    const bool has_rev = pcrec_scan_choice(&scan_ask)->scan == PCREC_ENG_UNANCH;
+    const bool has_rev = pcrec_scan_choice(&scan_ask).takes->scan == PCREC_ENG_UNANCH;
     pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
     const int fresh_search = s0fresh_agree(cx, fd, fn->prime, k->pat);   /* before the scan-edge pass */

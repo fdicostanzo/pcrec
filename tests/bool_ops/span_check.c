@@ -111,7 +111,7 @@ static void build_all(Ctx *cx, Ast *root)
     if (spans == 0) WRONG("no span entry was made");
     for (int i = 0; i < M.fn.n; i++) M.gst |= M.fn.st[i].k == N_GSTART;
     const PcrecScanAsk scan_ask = pcrec_scan_ask_nfa(cx, root, &M.fn);
-    M.attempt = pcrec_scan_choice(&scan_ask)->scan == PCREC_ENG_ATTEMPT;
+    M.attempt = pcrec_scan_choice(&scan_ask).takes->scan == PCREC_ENG_ATTEMPT;
     M.ne.notempty = true;
     if (M.attempt) {
         pcrec_build_min_dfa(cx, &pcrec_bs_attempt, &M.fn, &M.fd, M.fn.start);
