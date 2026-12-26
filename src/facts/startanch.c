@@ -126,6 +126,12 @@ static SaPrev sa_ctx_prev(const Ast *a, unsigned onebyte_max)
     for (int i = 0; i < a->u.ctx.n; i++) {
         const PcrecCpRange r = a->u.ctx.iv[i];
         for (unsigned c = r.lo; c <= r.hi && c <= onebyte_max; c++) sa_prev_add(&set, c);
+        /* A guard that decides nothing today, so no sabotage row can plant it:
+         * the one node with a member above `onebyte_max` here is `\b`/`\B`
+         * over the Unicode word set, where `out` below adds SA_MULTI too (a
+         * lookaround becomes this node only with a byte-expressible set,
+         * `t3_ctx_applies`; `(?m)`'s set is the newline). It decides once
+         * such a set can stand on a row with no `out` cell. */
         if (r.hi > onebyte_max && in) sa_prev_add(&p, SA_MULTI);
     }
     for (unsigned c = 0; c <= onebyte_max; c++)

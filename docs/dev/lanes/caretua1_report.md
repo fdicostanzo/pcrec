@@ -79,3 +79,8 @@ Queued through the box queue (binaries of commit 29c34e0cb in `scratch/caretua1f
 
 Outputs are in `/var/tmp/pcrec-pcrec/scratch/caretua1fix/` (`g6.tsv`, `corpus.tsv`, `g2.tsv`); logs are the queue's.
 The mechrows run owed by main now also takes S5531, S5532 and the renamed S5522.
+
+- **S5532 deleted (lane caretua1w): the long-member line is reached but decides nothing.** A member above the one-byte limit stands only on `\b`/`\B` over the Unicode word set, where the next statement adds the same bit (lookaround nodes are byte-expressible by `t3_ctx_applies`, `(?m)` holds the newline); the line stays as a guard, said at the line.
+- Sweep (`caretua1_evidence/s5532_sweep.py` + `s5532_trace.diff`): 1500 utf8 patterns, line reached with `out` set in 198 (all refused compiles), never with `out` clear; with and without the line 0 differences in exit, forecast, table or walk result (321 patterns read one byte).
+- The line decides once such a set can stand on a row with no `out` cell, e.g. if `ctx-node` drops its byte-expressible conjunct: that unit owes the row then. `[facts-scan]`'s `[a\x{e9}]` witness stays; it reads `ordinary` because the node is a lookaround.
+- Checked: population, reach arms, anchors green; shards reweighted. S5531 through the matrix runner: job `198-caretua1w-s5531`. `src/` moved by this comment only; `build/` untouched.
