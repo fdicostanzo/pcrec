@@ -1,6 +1,6 @@
 # joinphase1: "what does the scan prove?" asked in one place (join plan, phase 1)
 
-STATE: STATEWORD. Tree: 5fc9d7e05 (main). Last ruling applied: R-1.
+STATE: built, waiting for lane/capu4d3 to land first (R-2). Tree: 5fc9d7e05 (main).
 
 ## Summary
 
@@ -37,11 +37,40 @@ the two listings only (R-1), and 42 corpus patterns would move if the choices as
 
 ## Checks run
 
-CHECKS
+Old compiler: main 5fc9d7e05. Compared are the whole C text, the messages and the exit code, `byte` and `utf8`, all modules on.
+
+| check | population | result |
+|---|---|---|
+| emitted C, ten arms: default, `--engine=vm`, `--engine=dfa`, prefilter on, off, counts loosened, VM with prefilter, no jump, no `rev-end`, size warning | 6,827 corpus patterns | 0 moved |
+| the same ten arms | 30,000 generated patterns, 24,750 compile | 0 moved |
+| emitted C, every `-f` flag of `axes.def` (30), `-i`, `--ucp`, both ends of `--tune` | 6,827 corpus patterns | 0 moved |
+| `--source` files and the `--list-*` tables (`emit_sweep.py`) | 520 files (40 produce C), 7 tables | 0 moved |
+| both listings, old against new, every changed line counted | 6,827 corpus patterns | the epoch cells, the new fact, section and rows, and decision 5; nothing else |
+| strict; `test-core`, `test-spec`, `test-cli`, `test-registry`, `test-codegen`, `test-vm` | | green |
+| S5563-S5582, S4797, S4798, S4802, each planted in a copy, its detector run | 23 rows | 23 found; S5580 and S5581 by the build |
+| every sabotage anchor; the cloud tables | 2,445 rows | green |
+
+The listings over the corpus, `byte`: 2,009 patterns with a DFA search and 1,163 with a scan in front of the VM refuse; 126 with a scan in front
+of the VM do not; for the rest nothing needed is stated or there is no scan.
+
+**Not run:** a whole `make test`, and the sabotage matrix itself. My plants ran the detectors directly, not through the matrix.
 
 ## State at handoff
 
-HANDOFF
+- Code round and merge are main's.
+- **Cloud `make test`: OWED (main's).**
+- **Cloud mech rows: OWED (main's).** New: S5563-S5582. Changed: S140, S269, S274, S276, S284, S473, S476, S529, S595, S598, S600, S738, S741, S742,
+  S746, S770, S771, S775, S778, S4600, S4797, S4798, S4802, S5224, S5276, S5304, S5307. S5583-S5599 are free.
+- **With capu4d3** (whoever lands second): `scan_span_is_match` is the old accessor A; `cand_project` and `req_route_one_attempt` ask
+  `pcrec_scan_says`; every start-table row's `.slot = CAND_SLOT_X` is `SAYS_X(..)`, so a new row of theirs does not build until it has one; one row
+  each in `harness_levers.def`; `srccli_all` in `tests/lib/populations.tsv`; the generated mech shard table. A new reader of
+  `prefilter_collapsed` or of the erasures is red in `scan_asks_check.py`.
+- No abi event. The specs moved are `facts_listing.md` and `ir_listing.md`.
+- **R-2, NOT YET DONE, waits for main's word:** capu4d3 lands first. Then: merge main; its guard in `vm_emit_vm_free_search` calls the deleted
+  `pcrec_vm_prefilter_window` and must ask what makes the machine inexact, `cx->job->nfa.erased`, not a SPAN reader (yes for every DFA finisher);
+  that read is declared in `scan_asks_check.py`'s RAW table; new start-table rows take their `SAYS_` macro; strict, the gate against the new main,
+  S5608.
+- Last ruling read: R-2. Applied: R-1.
 
 ## Step 0
 
