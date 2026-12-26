@@ -15,6 +15,6 @@ SAB_DOC_FIGURE='Validated by plant 2026-11-16 (lane span4kfix, docs/dev/lanes/sp
 SAB_REACH_POP='tests/memfn/run_finder.sh|"\$WORK/fx" --purity >|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (ok && !art->err[0] && rows_hold(d, rows, 1)) {'
+SAB_BEFORE='        if (ok && !hp.oom && !art->err[0] && rows_hold(d, rows, 1)) {'
 SAB_AFTER='        if (ok && rows_hold(d, rows, 0)) reply_of(d, out, rows);   /* SABOTAGE S3250 */
-        if (ok && !art->err[0] && rows_hold(d, rows, 1)) {'
+        if (ok && !hp.oom && !art->err[0] && rows_hold(d, rows, 1)) {'
