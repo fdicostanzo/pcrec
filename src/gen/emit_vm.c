@@ -14101,9 +14101,12 @@ static bool vm_asks_absence(const Vm *v)
  *
  * NO METHOD IS CHOSEN HERE, which is why it is no memfn site: the text runs
  * once a call, after a budget was spent, and tests every needed byte and the
- * whole stored run with plain loops. The pre-check in front of the scan, a
- * speed choice, may test fewer. The run's exact positions are their bytes
- * and every wider one an index into `set` (256 up). */
+ * whole stored run in one pass each, the run by one bit a position. The
+ * pre-check in front of the scan, a speed choice, may test fewer. The run's
+ * exact positions are their bytes and every wider one an index into `set`
+ * (256 up). */
+_Static_assert(PCREC_MAX_REQ_RUN_SCAN <= 32,
+               "the needed run has one bit a position in an `unsigned`");
 static void vm_emit_gave_up(Vm *v, StrBuf *c)
 {
     const ReqSet *set = pcrec_fact_req_set(v->cx);
@@ -14155,8 +14158,9 @@ static void vm_emit_gave_up(Vm *v, StrBuf *c)
         pcrec_sb_puts(c, "    };\n");
     }
     pcrec_sb_puts(c,
-        "    size_t i, k;\n"
-        "    if (code < PCREC_ERR_FLOOR) return code;\n");
+        "    size_t i, k;\n");
+    if (len) pcrec_sb_puts(c, "    unsigned mask[256] = { 0 }, held = 0;\n");
+    pcrec_sb_puts(c, "    if (code < PCREC_ERR_FLOOR) return code;\n");
     if (nbyte)
         pcrec_sb_puts(c,
             "    for (k = 0; k < sizeof need; k++) {\n"
@@ -14168,18 +14172,17 @@ static void vm_emit_gave_up(Vm *v, StrBuf *c)
         const char *first = back > 0
             ? vm_rolef(v, "from > %lld ? from - %lld : 0", back, back) : "from";
         pcrec_sb_printf(c,
-            "    for (i = %s; i + %d <= n; i++) {\n"
-            "        for (k = 0; k < %d; k++) {\n"
-            "            const unsigned b = s[i + k];\n"
-            "            if (%s) break;\n"
-            "        }\n"
-            "        if (k == %d) return code;\n"
+            "    for (k = 0; k < %d; k++)\n"
+            "        for (i = 0; i < 256; i++)\n"
+            "            if (%s) mask[i] |= 1u << k;\n"
+            "    for (i = %s; i < n; i++) {\n"
+            "        held = (held << 1 | 1) & mask[s[i]];   /* bit k: the run's first k + 1 end here */\n"
+            "        if (held >> %d) return code;\n"
             "    }\n"
             "    return 0;\n"
-            "}\n\n", first, len, len,
-            nwide ? "at[k] < 256 ? b != at[k]\n"
-                    "                            : !((set[at[k] - 256][b >> 3] >> (b & 7)) & 1)"
-                  : "b != at[k]", len);
+            "}\n\n", len,
+            nwide ? "at[k] < 256 ? i == at[k] : (set[at[k] - 256][i >> 3] >> (i & 7)) & 1"
+                  : "i == at[k]", first, len - 1);
     } else
         pcrec_sb_puts(c, "    return code;\n}\n\n");
     pcrec_sb_scaffold_close(c);
