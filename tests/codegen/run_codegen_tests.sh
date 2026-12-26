@@ -4200,15 +4200,18 @@ rs_s2="$(printf 'yx%.0s' $(seq 1 40))$(printf '%20000s' '' | tr ' ' y)"
 # [CHECKERS] U3 step 4: both arms carry the lookaround deny, which keeps the
 # witness a VM hybrid (by default its lookbehind is the DFA's checker product,
 # which has no retry to re-seed); the reseed rows above carry it likewise.
+# [K262] ... and -fno-req-byte: a search asks for the needed `x` before it gives
+# up, so with the fact in hand the denied arm answers nomatch over the same
+# spent budget, and the control could not see the retry step everywhere.
 for rs_f in default deny; do
-    rs_fl="-fno-long-lookaround-dfa"; [ "$rs_f" = deny ] && rs_fl="$rs_fl -fno-hyb-reseed"
+    rs_fl="-fno-long-lookaround-dfa -fno-req-byte"; [ "$rs_f" = deny ] && rs_fl="$rs_fl -fno-hyb-reseed"
     # shellcheck disable=SC2086
     if pcrec_run "$PCREC" --features all -p rx -e utf8 $rs_fl --step-budget=2000 --emit-main -o "$WORKDIR/rsb_$rs_f.c" --pattern '(?<=a|é)x' 2>/dev/null \
        && gen_cc "reseed budget $rs_f" "$CC" $GENCFLAGS -o "$WORKDIR/rsb_$rs_f" "$WORKDIR/rsb_$rs_f.c"; then
         eval "rs_o1_$rs_f=\"\$(gen_run 'reseed budget $rs_f sparse' \"\$WORKDIR/rsb_$rs_f\" \"\$rs_s1\" 2>/dev/null)\""
         eval "rs_o2_$rs_f=\"\$(gen_run 'reseed budget $rs_f dense' \"\$WORKDIR/rsb_$rs_f\" \"\$rs_s2\" 2>/dev/null)\""
     else
-        bad "[OPT-HYB-RESEED] budget arm: could not build the $rs_f witness '(?<=a|é)x' -e utf8 -fno-long-lookaround-dfa --step-budget=2000"
+        bad "[OPT-HYB-RESEED] budget arm: could not build the $rs_f witness '(?<=a|é)x' -e utf8 -fno-long-lookaround-dfa -fno-req-byte --step-budget=2000"
     fi
 done
 if [ "${rs_o1_deny:-}" = "steps" ] && [ "${rs_o2_deny:-}" = "steps" ]; then
