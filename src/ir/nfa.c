@@ -1342,9 +1342,9 @@ static Frag compile_ast(NB *b, const Ast *a)
  * collapsed (the island is the engine and the marked machines answer the
  * end, so both languages are exact): their callers pass `collapse` false. */
 /* The records of a build that lowers no end-mark tail (internal.h). */
-const NfaLower pcrec_nfa_lower_erase   = { NULL, 0, NULL, NFA_LOOK_ERASE, false };
-const NfaLower pcrec_nfa_lower_product = { NULL, 0, NULL, NFA_LOOK_PRODUCT, false };
-const NfaLower pcrec_nfa_lower_island  = { NULL, 0, NULL, NFA_LOOK_ERASE, true };
+const NfaLower pcrec_nfa_lower_erase   = { NULL, 0, NULL, NFA_LOOK_ERASE, false, false };
+const NfaLower pcrec_nfa_lower_product = { NULL, 0, NULL, NFA_LOOK_PRODUCT, false, false };
+const NfaLower pcrec_nfa_lower_island  = { NULL, 0, NULL, NFA_LOOK_ERASE, true, false };
 
 void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
                      const NfaLower *lower, bool optional)
@@ -1737,6 +1737,14 @@ bool pcrec_nfa_has_start_anchor(const Nfa *nfa)
         if (pcrec_bot_node(nfa->st[i].k == N_GSTART, nfa->st[i].k == N_CTX,
                            nfa->st[i].ctxfn))
             return true;
+    return false;
+}
+
+/* `pcrec_nfa_has_gstart` (internal.h). */
+bool pcrec_nfa_has_gstart(const Nfa *nfa)
+{
+    for (int i = 0; i < nfa->n; i++)
+        if (nfa->st[i].k == N_GSTART) return true;
     return false;
 }
 

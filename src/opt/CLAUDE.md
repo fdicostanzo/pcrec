@@ -20,6 +20,6 @@ editing here: read NOTES.md first (standing rules: soundness direction, no `defa
 - possessify.c — [ENG-BREP] possessification: marks `A_REP` needing no resume frames; `pcrec_poss_survey` is the verdict as a query.
 - postresolve.c — [DD-14.LB] post-resolution checks: re-asks the lookaround fixed-width rule once the graph exists.
 - revdet.c — [ENG-BREP] reverse-deterministic rung analysis: `Ast.u.rep.revbody` verdict and material.
-- scan_choice.c / scan_choice.h — which DFA scan searches for the pattern: the first-match table `scan_rows[]`, its walk, and the recorded row's accessor `pcrec_scan_choice_of` (asked by the driver's fork).
+- scan_choice.c / scan_choice.h — which DFA scan searches for the pattern: the first-match table `scan_rows[]`, its walk, the forecast selection reads before an NFA exists (`pcrec_scan_choice_bound`, `pcrec_scan_may_attempt`), the recorded row's accessor `pcrec_scan_choice_of`, and `pcrec_scan_moved` (did a pattern with `^` take the one-pass search?).
 - scanedge.c — [OPT-5] DFA scan edge: deletes scan-shaped state chains after minimization (`-fno-scan-edge`).
 - select_engine.c — per-pattern engine selection, `--engine`/prefilter refusals, drives possessify.c.

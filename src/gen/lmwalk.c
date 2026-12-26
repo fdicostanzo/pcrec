@@ -28,6 +28,7 @@
 #include "core/internal.h"
 #include "core/findings.h"
 #include "enc/enc.h"
+#include "opt/scan_choice.h"
 
 /* the cost per hit the card prices before a set carries it: `k_hit`, rev 2
  * §Measurement card's intercept, in walked bytes. UNMEASURED default (D149,
@@ -127,7 +128,8 @@ static void lm_prefix_facts(LmSt *st)
     for (; st->folded < st->at; st->folded++) {
         Ast *e = st->el[st->folded];
         /* checkers.md §3.1: the landmark is optional and DECLINED through
-         * `erased`, so its machines lower ERASE. */
+         * `erased`, so its machines lower ERASE. (No machine is built from
+         * this NFA, so its record says nothing of `present`.) */
         pcrec_build_nfa(st->cx, e, nfa, false, false, &pcrec_nfa_lower_erase,
                         true);
         st->erased |= nfa->erased;
@@ -287,7 +289,18 @@ static bool lc_rarity(LmSt *st)
     return st->margin > 0;
 }
 
-/* 10 `machine` (POST): ML built inside the DFA caps; an overflow is a
+/* 10 `run-test`: no needed run of two bytes or more loses its test. The walk
+ * states one byte (`req_walk_set`), so it would look for one `z` where the
+ * attempt scan looked for `zz` (review r368 F4: 783 times). Asked of a pattern
+ * whose scan-choice row says so (`run`); it goes, with that cell, when the walk
+ * tests the whole run (K249's open item). */
+static bool lc_run(LmSt *st)
+{
+    return !pcrec_scan_choice_of(st->cx)->run ||
+           pcrec_fact_req_whole_run_stated(st->cx)->whole_len < 2;
+}
+
+/* 11 `machine` (POST): ML built inside the DFA caps; an overflow is a
  * decline, never a refusal. */
 static bool lc_machine(LmSt *st) { return st->cx->job->lm_built; }
 
@@ -319,6 +332,7 @@ static const LmConj lmwalk_conj[] = {
     { "exclusion",     "the prefix can consume no byte of the landmark",    CC_PRE,  lc_exclusion, NULL, 0 },
     { "next-landmark", "NEXT without the walk does not start from a landmark", CC_PRE, lc_next,    lm_next_read, 1 },
     { "rarity",        "the landmark margin against NEXT's start set is positive", CC_PRE, lc_rarity, lm_next_read, 1 },
+    { "run-test",      "no needed run whose test the walk would weaken to a byte, on a pattern with a start anchor", CC_PRE, lc_run, NULL, 0 },
     { "machine",       "the reverse machine of the cut fits the DFA caps",  CC_POST, lc_machine,   NULL, 0 },
 };
 enum { LM_NCONJ = (int)(sizeof lmwalk_conj / sizeof lmwalk_conj[0]) };

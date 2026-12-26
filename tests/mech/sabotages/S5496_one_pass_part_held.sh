@@ -10,5 +10,5 @@ SAB_DESC='a compound'\''s part goes on without its match-here machine'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5496."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='cx.needs_match_here = one_pass && !this_run->may_hold;'
-SAB_AFTER='cx.needs_match_here = false;   /* SABOTAGE S5496 */'
+SAB_BEFORE='cx.may_hold = this_run->may_hold;'
+SAB_AFTER='cx.may_hold = true;   /* SABOTAGE S5496 */'

@@ -173,8 +173,13 @@ def main():
     fails = []
     r = run([drive, "selfcheck"])
     print(r.stdout.decode(), end="")
-    if r.returncode:
-        fails.append("selfcheck: a part with an unstated field was accepted")
+    if r.returncode == 1:
+        fails.append("selfcheck: a wrong verdict: " + " | ".join(
+            ln for ln in r.stdout.decode().splitlines()
+            if ln.split("\t")[0] in ("ACCEPTED", "REFUSED", "COMPILED", "FAIL")))
+    elif r.returncode:
+        fails.append("selfcheck: the driver itself failed (exit %d), no verdict: %s"
+                     % (r.returncode, r.stderr.decode()[:300]))
     listing = "".join("%s\t%s\t%s\n" % (w, p.hex(), q.hex() if q else "-")
                       for w, p, q, _g in WITNESSES).encode()
     cells = matches = bcells = 0

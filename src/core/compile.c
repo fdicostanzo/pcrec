@@ -14,6 +14,7 @@
 
 #include "core/internal.h"
 #include "enc/enc.h"
+#include "facts/startanch.h"
 #include "opt/scan_choice.h"
 #include "../shared/message_fit.h"
 
@@ -673,6 +674,19 @@ static void job_cleanup(Ctx *cx)
     pcrec_arena_free(&cx->arena);
 }
 
+/* Is this attempt a ONE-PASS RUN, one the compile may answer by running again
+ * without the one-pass search? Its pattern moved to that search
+ * (`pcrec_scan_moved`), or the test lever `--harness=first-run-over` says so of
+ * every compile's first run. Asked where the answer is used: "moved" is known
+ * from the fork on, and forecast only while the first NFA is built. */
+static bool run_is_one_pass(const Ctx *cx)
+{
+    return !cx->one_pass_denied &&
+           (pcrec_scan_moved(cx) ||
+            pcrec_harness_lever_on(cx->emit_in ? cx->emit_in->harness : NULL,
+                                   LEVER_FIRST_RUN_OVER));
+}
+
 /* [ENG-ABS] THE OPTIONAL MATCH-HERE MACHINE (docs/design/anchored_match_
  * unwrapped.md §2, §5.2).
  *
@@ -749,7 +763,7 @@ static void build_anchored_dfa(Ctx *cx)
     /* A one-pass run whose artifact cannot be held ends here: without this
      * machine it would answer a match-here by a search (`FIT_OP_HELD`). The
      * message is never read, the run being no answer. */
-    if (cx->job->adfa.overflowed && cx->needs_match_here)
+    if (cx->job->adfa.overflowed && run_is_one_pass(cx) && !cx->may_hold)
         pcrec_ctx_fail(cx, 0, "the one-pass search has no match-here machine");
     if (cx->job->adfa.overflowed) return;   /* stays `anchored_ok == false` */
     /* [OPT-5], the third machine. [ENG-ABS]'s anchored MATCH-HERE form has no
@@ -826,7 +840,8 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
      * on a product artifact (an exact lowering beside them) the erasure
      * conjunct in `revend_build_one` declines them: since u2e2b6 (r174
      * GENERAL-4) rev-end admits a lookbehind product, so it is the guard. */
-    NfaLower lo = { em->tail, em->ntails, em->body, NFA_LOOK_ERASE, false };
+    NfaLower lo = { em->tail, em->ntails, em->body, NFA_LOOK_ERASE, false,
+                    job->nfa.lower.present };
     int ld;
 
     job->revend_built = true;
@@ -892,8 +907,9 @@ static void lmwalk_build(Ctx *cx, Ast *root)
     job->lm_built = false;
     if (!pcrec_lmwalk_admits(cx, root)) return;
     /* checkers.md §3.1/§3.10: optional, DECLINED through `erased`, so ERASE. */
-    pcrec_build_nfa(cx, pcrec_lmwalk(cx)->pl, &job->lmnfa, true, false,
-                    &pcrec_nfa_lower_erase, true);
+    NfaLower lo = pcrec_nfa_lower_erase;
+    lo.present = job->nfa.lower.present;
+    pcrec_build_nfa(cx, pcrec_lmwalk(cx)->pl, &job->lmnfa, true, false, &lo, true);
     /* the landmark decides an answer and replaces no erased machine: it
      * accepts no erasure (0) */
     if (revend_build_one(cx, &pcrec_bs_landmark, &job->lmnfa, &job->lmdfa,
@@ -1223,6 +1239,28 @@ static void size_term_choose(const int *k, const bool *ok, const size_t *nodes,
     *out_k = k[0];
 }
 
+/* Appends one formatted line to what a run says of its artifact (`*to`, NULL:
+ * nothing yet). Where no memory is left the line is printed at once: said
+ * early, perhaps of an artifact that does not ship, but not lost. */
+__attribute__((format(printf, 2, 3)))
+static void says_add(char **to, const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    const int n = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+    const size_t had = *to ? strlen(*to) : 0;
+    char *p = n < 0 ? NULL : realloc(*to, had + (size_t)n + 1);
+    va_start(ap, fmt);
+    if (p) {
+        vsnprintf(p + had, (size_t)n + 1, fmt, ap);
+        *to = p;
+    } else {
+        vfprintf(stderr, fmt, ap);
+    }
+    va_end(ap);
+}
+
 /* [K53-SELRETRY]/[K59-PREMUL] THE DROP LADDER'S VERBOSE NOTE (Frank's
  * addendum, 2026-09-17): EVERY rung firing — the pre-existing anchored rung
  * too, which shipped with the opposite ruling ("no stderr note", K53's own
@@ -1237,13 +1275,24 @@ static void size_term_choose(const int *k, const bool *ok, const size_t *nodes,
  * placement rule the `WARN_EMIT_BYTES`/`[LIM-2]` N1 notes already use: past
  * the recovery point, on the attempt that is about to succeed, never on a
  * trial the driver discarded. */
-static void size_drop_note(const char *what, const char *cost)
+static void size_drop_note(char **says, const char *what, const char *cost)
 {
-    fprintf(stderr,
+    says_add(says,
             "pcrec: note: the emitted-size cap forced a smaller artifact: "
             "dropped %s -- %s. Raise --max-emit-bytes/--max-emit-code-bytes "
             "to keep the faster form, or accept the fit.\n",
             what, cost);
+}
+
+/* A compound's parts are thrown away, by the walk or with the attempt: what
+ * they said goes with them (an attempt's own notes come last, so nothing else
+ * is in `says` yet). On a pattern that moved to the one-pass search; elsewhere
+ * such a warning is printed, as it was before the messages were collected. */
+static void parts_unsay(Ctx *cx)
+{
+    if (!pcrec_scan_moved(cx)) return;
+    free(*cx->says);
+    *cx->says = NULL;
 }
 
 /* [PF-DROP] (D135) THE SIZE-CAP LADDER AS ONE FIRST-MATCH TABLE: which rung
@@ -2040,16 +2089,9 @@ typedef struct {
     RunEnd end;                /* out: read only where the run returned nonzero */
     bool   lost_match_here;    /* out: a one-pass run shipped, without its match-here machine for a limit's sake */
     bool   match_here_searches;/* out, where `one_pass_denied`: the artifact's match-here is the search, filtered */
+    char  *says;               /* in and out, malloc'd (NULL: nothing): the size warning and the notes about the
+                                * artifact, its parts' included, printed when the compile ends */
 } CompileRun;
-
-/* Is this run of a compile a ONE-PASS RUN, one the compile may answer by
- * running again without the one-pass search? Today only where the test lever
- * `--harness=first-run-over` says so of every compile's first run. */
-static bool run_is_one_pass(const CompileRun *run, const PcrecEmitIn *in)
-{
-    return !run->one_pass_denied &&
-           pcrec_harness_lever_on(in ? in->harness : NULL, LEVER_FIRST_RUN_OVER);
-}
 
 /* Does row `r`, taken on a one-pass run, end it? */
 static bool row_ends_one_pass(const FitRung *r, bool may_hold)
@@ -2060,14 +2102,16 @@ static bool row_ends_one_pass(const FitRung *r, bool may_hold)
 
 /* Says what became of a one-pass run (`how`) and by what (`what`: a row of
  * `fit_rungs[]`, or how the match-here machine was lost), in the trace build and
- * under the lever. A shipped compile prints nothing here. */
+ * under either lever. A shipped compile prints nothing here. */
 static void one_pass_say(const PcrecEmitIn *in, const char *how, const char *what)
 {
     const char *const part = in && in->part_role ? in->part_role : "-";
 #ifdef PCREC_CAND_TRACE
     PCREC_CAND_TRACE_RECF("one-pass", part, "one-pass", "%s %s", how, what);
 #endif
-    if (pcrec_harness_lever_on(in ? in->harness : NULL, LEVER_FIRST_RUN_OVER))
+    const PcrecHarnessOptions *const h = in ? in->harness : NULL;
+    if (pcrec_harness_lever_on(h, LEVER_FIRST_RUN_OVER) ||
+        pcrec_harness_lever_on(h, LEVER_ONE_PASS_CARET))
         fprintf(stderr, "FIRSTRUN\t%s\t%s\t%s\n", part, how, what);
 }
 
@@ -2356,11 +2400,14 @@ bool pcrec_fit_table_row(int i, FbTabRow *out)
     out->name = r->name;
     out->deny = r->deny;
     int n = snprintf(out->desc, sizeof out->desc,
-                     "%s; asked on the arrivals: %s; %s; --size-cap=refuse %s; adds %d attempt%s; fires %s",
+                     "%s; asked on the arrivals: %s; %s; --size-cap=refuse %s; adds %d attempt%s; fires %s; "
+                     "on a one-pass run: %s",
                      fit_act_verb(r->act), on,
                      r->degrading ? "degrading" : "not degrading",
                      r->fof == FIT_FOF_IN ? "denies it" : "does not reach it",
-                     r->retries, r->retries == 1 ? "" : "s", rep);
+                     r->retries, r->retries == 1 ? "" : "s", rep,
+                     r->ends_one_pass == FIT_OP_ENDS ? "ends it"
+                     : r->ends_one_pass == FIT_OP_HELD ? "holds its artifact, or ends it" : "goes on");
     if (r->note.what && n > 0 && (size_t)n < sizeof out->desc)
         snprintf(out->desc + n, sizeof out->desc - (size_t)n, "; stderr note: %s", r->note.what);
     return true;
@@ -2954,7 +3001,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     cause_say(emit_in, PCREC_CAUSE_NONE);
     this_run->end = RUN_REFUSED;
     this_run->lost_match_here = this_run->match_here_searches = false;
-    const bool one_pass = run_is_one_pass(this_run, emit_in);
     pcrec_options defo;
     pcrec_default_options(&defo);
     if (opt) defo = *opt;   /* local copy: keeps params setjmp-safe */
@@ -3340,7 +3386,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.tune_asked = this_run->tune_returned ? this_run->asked : defo.tune;
         cx.tune_returned = this_run->tune_returned;
         cx.one_pass_denied = this_run->one_pass_denied;
-        cx.needs_match_here = one_pass && !this_run->may_hold;
+        cx.may_hold = this_run->may_hold;
+        cx.says = &this_run->says;
         cx.user_prefix = user_prefix;
         /* [EMIT-ENTRIES] the driver-tier emission input (NULL: the default
          * request), the same on every attempt of this compile. */
@@ -3570,9 +3617,13 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * term's threshold. EXCEPT past the NODE limit under
              * `--size-cap=refuse`: a smaller factor only makes that program
              * fit, which is what the switch refuses; past a byte limit the
-             * size term's choice stands (r294 F3). */
+             * size term's choice stands (r294 F3). NOR on a one-pass run: a
+             * smaller factor costs the VM more than that search is worth, so
+             * the attempt goes to the table below, whose row ends the run. */
+            const bool one_pass = run_is_one_pass(&cx);   /* read before the Job goes */
+            parts_unsay(&cx);
             bool to_ladder = false;
-            if (cx.size_stopped && st_phase == ST_DEFAULT &&
+            if (!one_pass && cx.size_stopped && st_phase == ST_DEFAULT &&
                 (st_rescue_ok || !cx.size_stopped_nodes) &&
                 size_term_applies(&cx, &defo)) {
                 to_ladder = true;
@@ -3635,7 +3686,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             const FitRung *rung = fit_walk(&fs, labels);
             if (one_pass && row_ends_one_pass(rung, this_run->may_hold))
                 return one_pass_over(&cx, &dmemo, this_run,
-                                     cx.needs_match_here && cx.job && cx.job->adfa.overflowed
+                                     !cx.may_hold && cx.job && cx.job->adfa.overflowed
                                      ? "match-here-limit" : rung->name);
             switch (rung->act) {
             case FIT_TERM_NEXT: {
@@ -4330,6 +4381,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * whose collapse gate declines still builds the exact NFA. */
             const bool exact_unbuilt = cx.dfa_overflow_nfa_cap != 0 &&
                                        cx.collapse_reason == CR_SEL1;
+            /* A limit crossed in the builds below comes before the fork: the
+             * forecast then says whether this is a one-pass run. */
+            cx.one_pass_foreseen = cx.scan_bound.takes->present;
             if (!exact_unbuilt)
                 pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
                                 island ? &pcrec_nfa_lower_island : exact_lo, false);
@@ -4363,8 +4417,12 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             cx.job->fit.prefilter_collapsed = collapse;
             /* WHICH SCAN: the scan-choice table's row (src/opt/scan_choice.c),
              * recorded here once an attempt; the shape follows from it. */
-            cx.job->fit.scan_row = pcrec_scan_choice(&cx.job->nfa);
-            cx.job->engine = pcrec_scan_choice_of(&cx)->scan;
+            pcrec_scan_choice_record(&cx, root);
+            const PcrecScanRow *const scan = pcrec_scan_choice_of(&cx);
+            cx.job->engine = scan->scan;
+            /* the forward NFA is built, and its machines are not: the row's
+             * `present` reaches them, and every later build, from here */
+            cx.job->nfa.lower.present = scan->present;
             if (cx.job->engine == PCREC_ENG_UNANCH) {
                 /* D7 fast path: O(n) unanchored forward + reverse machines */
                 pcrec_nfa_wrap_unanchored(&cx, &cx.job->nfa, PCREC_WRAP_GATE_COMPILE);
@@ -4372,13 +4430,18 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * nowhere else (design §3) — the ENG_ATTEMPT arm below never
                  * seals it. The first E3 ask is scanedge's, just below. */
                 pcrec_facts_seal_e3(&cx);
+                NfaLower rev_lo = island ? pcrec_nfa_lower_island
+                                  : collapse ? pcrec_nfa_lower_erase : *exact_lo;
+                rev_lo.present = scan->present;
                 pcrec_build_nfa(&cx, root, &cx.job->rnfa, true,
-                                island ? false : collapse,
-                                island ? &pcrec_nfa_lower_island
-                                : collapse ? &pcrec_nfa_lower_erase : exact_lo,
-                                false);
+                                island ? false : collapse, &rev_lo, false);
                 pcrec_build_min_dfa(&cx, &pcrec_bs_search, &cx.job->nfa,
                                     &cx.job->dfa, cx.job->nfa.start);
+                /* One attempt answers this pattern, which only the machine
+                 * could tell (`^abc|(?!)x`): today's search stays (r383 F2). */
+                if (scan->present &&
+                    pcrec_dfa_starts_only_at_0(&cx, &cx.job->dfa, cx.job->nfa.prime))
+                    return one_pass_over(&cx, &dmemo, this_run, "one-attempt");
                 pcrec_build_min_dfa(&cx, &pcrec_bs_reverse, &cx.job->rnfa,
                                     &cx.job->rdfa, cx.job->rnfa.start);
                 /* [OPT-5] The scan edge is a property of the FINAL transition
@@ -4436,6 +4499,16 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * raise-only per-compile override (`pcrec_limit_value`). */
                 pcrec_build_min_dfa(&cx, &pcrec_bs_attempt, &cx.job->nfa,
                                     &cx.job->dfa, cx.job->nfa.start);
+                /* The "every way passes a start anchor" walk against the
+                 * machine: a yes of the walk means no attempt past the first
+                 * can match. The converse is not claimed (the machine also
+                 * drops branches that cannot match), as with the one-position
+                 * reading, which `emit_attempt` holds to the machine. */
+                if (pcrec_start_anchor_all(root) &&
+                    !pcrec_dfa_interior_dead(&cx.job->dfa))
+                    pcrec_ctx_fail(&cx, 0, "internal error: the tree says every "
+                                   "way to match passes a start anchor, but the "
+                                   "machine can start past the first attempt");
                 build_notempty_dfa(&cx);
                 /* [OPT-5] NOT run on ENG_ATTEMPT's machine, and the reason is
                  * [OPT-3]'s own for exempting that engine one row earlier:
@@ -4503,6 +4576,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (comp_state == COMP_WALK && !cx.job->nfa.lower.island) {
             pcrec_compound_walk(&cx, root);
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
+            else parts_unsay(&cx);
         }
         if (cx.job->fit.chosen == ENGM_VM) pcrec_emit_vm(&cx, root);
         else                               pcrec_emit_dfa(&cx);
@@ -4650,7 +4724,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                  st_fc, st_sc, SIZE_TERM_LADDER_N + 1,
                                  cap_code, cap_tot, size_term_bar,
                                  st_rescue_ok, &fk, &rescue, &capexcl);
-                if (one_pass && rescue && row_ends_one_pass(fit_rung_of(FIT_UNROLL_RESCUE), this_run->may_hold))
+                if (run_is_one_pass(&cx) && rescue &&
+                    row_ends_one_pass(fit_rung_of(FIT_UNROLL_RESCUE), this_run->may_hold))
                     return one_pass_over(&cx, &dmemo, this_run, fit_rung_of(FIT_UNROLL_RESCUE)->name);
                 st_final_k = fk; st_rescue = rescue; st_capexcl = capexcl;
             }
@@ -4731,16 +4806,17 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
 
         /* A one-pass run that lost its match-here machine, by the ladder's row
          * or by the machine's own state limit, is HELD by `compile_fitted`,
-         * which runs today's compile next. That run says the notes below, so
-         * this one says none. */
+         * which runs today's compile next. */
         const bool lost_match_here =
-            one_pass && (cx.anchored_dropped || cx.job->adfa.overflowed);
+            run_is_one_pass(&cx) && (cx.anchored_dropped || cx.job->adfa.overflowed);
 
         /* [OPT-4] THE ADVISORY SIZE WARNING (Frank, 2026-08-29;
          * docs/spec/limits.md, cli.md). Emitted HERE — past both caps, on the
          * attempt that is about to succeed — so it describes the artifact the
          * caller actually receives, K's ladder and any collapse rung included,
-         * and never fires on a trial the driver discarded.
+         * and never fires on a trial the driver discarded. Like the notes
+         * below it is kept with the artifact (`CompileRun.says`) and printed by
+         * `compile_fitted`, which may hold this one and ship another.
          *
          * ONE LINE, and it names the two stamps that EXPLAIN the size rather
          * than only the size itself: a reader who is told "300,000 bytes" can
@@ -4753,7 +4829,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * nothing below reads the result; that is what makes it safe for a
          * config to lower, where lowering a CAP could manufacture someone
          * else's build failure. */
-        if (!lost_match_here && defo.warn_emit_bytes && emit_tot > defo.warn_emit_bytes) {
+        if (defo.warn_emit_bytes && emit_tot > defo.warn_emit_bytes) {
             char why[128];
             if (cx.job->fit.chosen == ENGM_DFA)
                 /* true of a table machine and of one written as code */
@@ -4767,7 +4843,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                          cx.size_term_why ? cx.size_term_why : "default",
                          !cx.job->fit.prefilter ? "n/a (no VM prefilter)"
                          : cx.job->fit.prefilter_collapsed ? "count-collapsed" : "exact");
-            fprintf(stderr,
+            says_add(&this_run->says,
                     "pcrec: warning: large artifact: %zu bytes of emitted C "
                     "source (%zu of code), over --warn-emit-bytes=%llu. "
                     "%sSee docs/spec/tuning.md for the levers, or raise/disable "
@@ -4785,7 +4861,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * own successful fallback prints nothing new here, matching today's
          * behaviour). One line, naming the limit and its raise flag. */
         if (budget_fallback)
-            fprintf(stderr,
+            says_add(&this_run->says,
                     "pcrec: note: auto route's DFA attempt exceeded the "
                     "work budget (--max-auto-dfa-elems); falling back to "
                     "the VM instead of refusing. --engine=dfa pays the "
@@ -4797,9 +4873,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * dropped — a single combined sentence would have to choose an order
          * to name two facts in, and this reads better as two short notes
          * than one long one. */
-        for (size_t i = 0; !lost_match_here && i < sizeof fit_rungs / sizeof fit_rungs[0]; i++)
+        for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++)
             if (fit_rungs[i].note.what && (fit_fired >> i & 1u))
-                size_drop_note(fit_rungs[i].note.what, fit_rungs[i].note.cost);
+                size_drop_note(&this_run->says, fit_rungs[i].note.what, fit_rungs[i].note.cost);
         /* [PATFACTS] `--emit-facts` (design §11): the facts no pass asked
          * are forced HERE, after the artifact and every stamp exist, so the
          * extra asks cannot move a byte of it; then the listing's hook reads
@@ -4943,6 +5019,16 @@ static bool tune_return_applies(const CompileRun *run, const pcrec_options *opt,
            !(emit_in && emit_in->part_role);
 }
 
+/* Prints what the run has said of its artifact, once; a part's goes to the
+ * enclosing run, which may throw the part away. */
+static void run_say(CompileRun *run, const PcrecEmitIn *in)
+{
+    if (run->says && in && in->says) says_add(in->says, "%s", run->says);
+    else if (run->says) fputs(run->says, stderr);
+    free(run->says);
+    run->says = NULL;
+}
+
 /* Compiles a pattern at the caller's `--tune` position and, where that is
  * refused for its emitted bytes, at each position of `TUNE_RETURN` until one fits: a
  * position chooses among artifacts and never decides which patterns compile
@@ -4979,7 +5065,10 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
                             facts_hook, facts_ud, emit_in, describe_ncap, &run);
     const bool holds = rc == 0 && run.lost_match_here;
     if (holds || (rc != 0 && run.end == RUN_ONE_PASS_OVER)) {
+        /* what a run says stays with its artifact */
         pcrec_output held = { 0 };
+        char *held_says = run.says;
+        run.says = NULL;
         if (holds) held = *out;
         run.notes_said = run.one_pass_denied = true;
         rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
@@ -4988,13 +5077,22 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
             const bool ships = rc == 0 && run.match_here_searches;
             one_pass_say(emit_in, "held", ships ? "ships" : "dropped");
             pcrec_output_free(ships ? out : &held);
-            if (ships) *out = held;
+            if (ships) {
+                char *dropped = run.says;
+                *out = held;
+                run.says = held_says;
+                held_says = dropped;
+            }
         }
+        free(held_says);
     }
     pcrec_options other;
     pcrec_default_options(&other);
     if (opt) other = *opt;
-    if (rc == 0 || !tune_return_applies(&run, &other, emit_in)) return rc;
+    if (rc == 0 || !tune_return_applies(&run, &other, emit_in)) {
+        run_say(&run, emit_in);
+        return rc;
+    }
 
     pcrec_error first;
     if (err) first = *err;
@@ -5007,6 +5105,7 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
                             facts_hook, facts_ud, emit_in, describe_ncap, &run);
         if (rc == 0 || run.end == RUN_BROKEN) break;
     }
+    run_say(&run, emit_in);
     if (rc == 0)
         fprintf(stderr,
                 "pcrec: note: the artifact is over a size limit at --tune=%s; "

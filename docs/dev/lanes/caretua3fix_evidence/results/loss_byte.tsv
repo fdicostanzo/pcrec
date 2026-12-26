@@ -1,0 +1,1872 @@
+byte	(?:^|,)[^,;]*;	new	dfa/unanchored/memchr/emitted/none was attempt/none	worst 1.95 on dense (540876 -> 1052958)	one=1.49 none=1.00 long=1.56 short=1.95
+  grow new dense	135266->263229=1.95 540875->1052958=1.95 2163311->4211875=1.95
+  grow new dense-sp	124603->217941=1.75 498294->871949=1.75 1992952->3487641=1.75
+  grow new partall-first	124603->217941=1.75 498294->871950=1.75 1992952->3487641=1.75
+byte	(?:^|,)[^,;]*;(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 2.25 on dense-sp (488480 -> 1101350)	none=1.00 one=1.88 long=1.95 short=2.25
+  grow new dense-sp	122175->275325=2.25 488480->1101350=2.25 1953633->4405158=2.25
+  grow new lines	38743->75469=1.95 156897->306155=1.95 628058->1225953=1.95
+  grow new lines-fill	38743->75469=1.95 156897->306155=1.95 628058->1225953=1.95
+byte	(?:^|,)[^,;]*;\b	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 1.05 on absent-mid (1807 -> 1894)	none=1.00 one=1.05
+  grow new absent-mid	655->742=1.13 1807->1894=1.05 6415->6502=1.01
+  grow new absent0-fill	518->518=1.00 1670->1670=1.00 6278->6278=1.00
+  grow new absent0-mid	518->518=1.00 1670->1670=1.00 6278->6278=1.00
+byte	(?:^|,)[^,;]*;(?=;)	new	dfa/unanchored/memchr-bounded/emitted/3b3b@1 was attempt/3b3b@1	worst 1.00 on dense (147674 -> 147672)	none=1.00 one=0.30
+  grow new dense	36977->36975=1.00 147674->147672=1.00 590462->590460=1.00
+  grow new dense-sp	29626->29624=1.00 118197->118195=1.00 472567->472565=1.00
+  grow new partall-first	29626->29624=1.00 118197->118195=1.00 472567->472565=1.00
+byte	(?:^|,)[^,;]*;$	not moved: compound
+byte	(?:^|,)q[^;]*;	new	dfa/landmark-walk/byte-class/emitted/none was attempt/none	worst 2.68 on front-fill (458915 -> 1229586)	one=1.07 none=2.68 long=0.94 short=1.92
+  grow new front-fill	114851->307521=2.68 458915->1229586=2.68 1835172->4917846=2.68
+  grow new dense	135266->260225=1.92 540875->1040723=1.92 2163311->4162715=1.92
+  grow new dense-sp	124603->207382=1.66 498294->829417=1.66 1992952->3317338=1.66
+byte	(?:^|,)q[^;]*;(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 3.35 on absent-fill (327921 -> 1098633)	none=3.35 one=1.58 long=0.98 short=1.90
+  grow new absent-fill	82161->274872=3.35 327921->1098633=3.35 1310961->4393677=3.35
+  grow new front-fill	114856->299354=2.61 458920->1196843=2.61 1835176->4786799=2.61
+  grow new dense-sp	122994->233603=1.90 491757->934281=1.90 1966740->3736721=1.90
+byte	(?:^|,)q[^;]*;\b	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.47 on front-fill (458920 -> 1131280)	one=1.06 none=2.47
+  grow new front-fill	114856->282943=2.46 458920->1131280=2.47 1835176->4524630=2.47
+  grow new cover-fill	115280->283397=2.46 460496->1132886=2.46 1841360->4530843=2.46
+  grow new part-last-fill	115362->283556=2.46 460578->1133045=2.46 1841442->4531001=2.46
+byte	(?:^|,)q[^;]*;(?=;)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 3.15 on absent-fill (327921 -> 1033079)	none=3.15 one=0.79
+  grow new absent-fill	82161->258470=3.15 327921->1033079=3.15 1310961->4131515=3.15
+  grow new front-fill	114856->282943=2.46 458920->1131280=2.47 1835177->4524628=2.47
+  grow new cover-fill	115280->283397=2.46 460496->1132886=2.46 1841360->4530842=2.46
+byte	(?:^|,)q[^;]*;$	not moved: compound
+byte	(?:^|,)\w+@\w+	new	dfa/landmark-walk/byte-class/dominated/none was attempt/none	worst 2.87 on cover-mid (149226 -> 427808)	one=2.87 none=1.28 long=2.57 short=1.75
+  grow new cover-mid	37482->107168=2.86 149226->427808=2.87 596202->1710368=2.87
+  grow new cover-fill	37482->107168=2.86 149226->427808=2.87 596202->1710368=2.87
+  grow new lines	43413->111323=2.56 175919->451465=2.57 704304->1807732=2.57
+byte	(?:^|,)\w+@\w+(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 3.84 on cover-mid (132837 -> 509762)	one=3.84 none=1.62 long=3.41 short=1.96
+  grow new cover-mid	33381->127682=3.82 132837->509762=3.84 530661->2038082=3.84
+  grow new cover-fill	33381->127682=3.82 132837->509762=3.84 530661->2038083=3.84
+  grow new lines	38839->132273=3.41 157275->536501=3.41 629566->2148296=3.41
+byte	(?:^|,)\w+@\w+\b	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 2.65 on cover-mid (149228 -> 395031)	one=2.65 none=1.12 long=2.35 short=1.55
+  grow new cover-mid	37484->98967=2.64 149228->395031=2.65 596204->1579288=2.65
+  grow new cover-fill	37484->98967=2.64 149228->395031=2.65 596204->1579287=2.65
+  grow new lines	43667->102600=2.35 176953->416066=2.35 708448->1665972=2.35
+byte	(?:^|,)\w+@\w+(?=;)	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 1.12 on partall-first (511310 -> 573692)	none=1.12
+  grow new partall-first	127919->143469=1.12 511310->573692=1.12 2044847->2294444=1.12
+  grow new dense	137747->153297=1.11 550622->613004=1.11 2202132->2451726=1.11
+  grow new part-last-fill	517->526=1.02 1669->1678=1.01 6277->6286=1.00
+byte	(?:^|,)\w+@\w+$	not moved: compound
+byte	(?:^|,)"[^"]*"	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.93 on dense (504879 -> 976582)	one=1.08 none=1.00 long=0.48 short=1.93
+  grow new dense	126270->244164=1.93 504879->976582=1.93 2019114->3906480=1.93
+  grow new words	46112->87241=1.89 183867->348838=1.90 735310->1395332=1.90
+  grow new dense-sp	107354->203475=1.90 428979->813869=1.90 1715479->3255440=1.90
+byte	(?:^|,)"[^"]*"(?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 2.15 on dense-sp (467177 -> 1002262)	none=1.01 one=1.10 short=2.15
+  grow new dense-sp	116894->250571=2.14 467177->1002262=2.15 1868309->4009027=2.15
+  grow new words	51068->107429=2.10 203745->429556=2.11 814847->1718281=2.11
+  grow new far-fill	646->817=1.26 1798->1969=1.10 6406->6577=1.03
+byte	(?:^|,)"[^"]*"\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.98 on nohit (354519 -> 702676)	one=1.08 none=1.00 long=0.54 short=1.98
+  grow new nohit	88704->175741=1.98 354519->702676=1.98 1417779->2810416=1.98
+  grow new part-last-headmid	88880->175876=1.98 354695->702811=1.98 1417955->2810551=1.98
+  grow new part-first-headmid	88880->175876=1.98 354695->702811=1.98 1417955->2810551=1.98
+byte	(?:^|,)"[^"]*"(?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.00 on absent0-fill (1672 -> 1671)	none=1.00 one=0.35
+  grow new absent0-fill	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new absent0-dot	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new heads	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+byte	(?:^|,)"[^"]*"$	not moved: compound
+byte	(?:^|,)k[^\n]*!	new	dfa/landmark-walk/byte-class/emitted/none was attempt/none	worst 2.64 on front-fill (458915 -> 1213205)	one=1.49 none=2.64 long=0.94
+  grow new front-fill	114851->303428=2.64 458915->1213205=2.64 1835171->4852315=2.64
+  grow new dense	33954->50439=1.49 135330->200967=1.49 540834->803079=1.48
+  grow new partall-semi	33981->50455=1.48 135357->200983=1.48 540861->803095=1.48
+byte	(?:^|,)k[^\n]*!(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.47 on front-fill (458920 -> 1131331)	none=2.47 one=1.76 long=1.09
+  grow new front-fill	114856->282994=2.46 458920->1131331=2.47 1835176->4524680=2.47
+  grow new absent-fill	114925->283101=2.46 458988->1131437=2.47 1835244->4524785=2.47
+  grow new dense-sp	37063->65034=1.75 147625->259138=1.76 590024->1035786=1.76
+byte	(?:^|,)k[^\n]*!\b	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.68 on front-fill (458920 -> 1229600)	one=0.88 none=2.68
+  grow new front-fill	114856->307535=2.68 458920->1229601=2.68 1835176->4917860=2.68
+  grow new cover-fill	115280->307970=2.67 460496->1231187=2.67 1841361->4924056=2.67
+  grow new far-fill	115362->308151=2.67 460578->1231368=2.67 1841442->4924236=2.67
+byte	(?:^|,)k[^\n]*!(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/213b@0 was attempt/213b@0	worst 3.60 on partall-semi (143551 -> 516313)	none=1.00 one=3.60
+  grow new partall-semi	36031->129241=3.59 143551->516313=3.60 573631->2064601=3.60
+  grow new absent0-fill	521->522=1.00 1673->1674=1.00 6281->6282=1.00
+  grow new absent0-mid	521->522=1.00 1673->1674=1.00 6281->6282=1.00
+byte	(?:^|,)k[^\n]*!$	not moved: compound
+run	(?:^|,)a.*zz	new	dfa/unanchored/byte-class/emitted/7a7a@1 was attempt/7a7a@1	worst 3.39 on dense (150996 -> 511415)	one=3.39 none=1.00 long=2.53
+  grow new dense	37911->128023=3.38 150996->511415=3.39 603159->2044951=3.39
+  grow new dense-sp	37810->115610=3.06 150450->461722=3.07 601010->1846170=3.07
+  grow new far-mid	37555->105255=2.80 149299->419751=2.81 596275->1677735=2.81
+run	(?:^|,)a.*zz(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/7a7a@1 was attempt/7a7a@1	worst 4.35 on dense-sp (144986 -> 631058)	none=1.00 one=4.35 long=3.44
+  grow new dense-sp	36442->157970=4.33 144986->631058=4.35 579162->2523410=4.36
+  grow new far-mid	33453->127877=3.82 132909->509957=3.84 530733->2038277=3.84
+  grow new cover-mid	33437->127815=3.82 132893->509895=3.84 530717->2038215=3.84
+run	(?:^|,)a.*zz\b	new	dfa/unanchored/byte-class-bounded/emitted/7a7a@1 was attempt/7a7a@1	worst 3.83 on dense (157548 -> 603149)	none=1.00 one=3.83 long=2.91
+  grow new dense	39549->150965=3.82 157548->603149=3.83 629373->2411957=3.83
+  grow new dense-sp	39174->135394=3.46 155910->540898=3.47 622854->2162914=3.47
+  grow new far-mid	37555->123704=3.29 149299->493496=3.31 596275->1972664=3.31
+run	(?:^|,)a.*zz(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/7a7a3b@1 was attempt/7a7a3b@1	worst 1.00 on absent0-fill (1675 -> 1676)	none=1.00
+  grow new absent0-fill	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-mid	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-dot	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+run	(?:^|,)a.*zz$	not moved: compound
+run	(?:^|,)[^#]*##	new	dfa/unanchored/memchr/emitted/2323@1 was attempt/2323@1	worst 1.82 on dense (612985 -> 1114314)	one=1.51 none=1.00 long=1.57 short=1.82
+  grow new dense	153287->278562=1.82 612985->1114314=1.82 2452127->4457987=1.82
+  grow new dense-sp	141314->247005=1.75 565409->988629=1.75 2261789->3955125=1.75
+  grow new lines	41266->64835=1.57 167205->263028=1.57 669372->1053242=1.57
+run	(?:^|,)[^#]*##(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 2.08 on dense-sp (554518 -> 1155192)	none=1.00 one=1.88 long=1.93 short=2.08
+  grow new dense-sp	138610->288634=2.08 554518->1155191=2.08 2218150->4621419=2.08
+  grow new lines	41074->79130=1.93 166365->320979=1.93 665924->1285232=1.93
+  grow new lines-fill	41074->79130=1.93 166365->320979=1.93 665924->1285232=1.93
+run	(?:^|,)[^#]*##\b	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 1.06 on absent-fill (1866 -> 1982)	one=1.06 none=1.00
+  grow new absent-fill	714->830=1.16 1866->1982=1.06 6474->6590=1.02
+  grow new absent-mid	714->830=1.16 1866->1982=1.06 6474->6590=1.02
+  grow new absent0-fill	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+run	(?:^|,)[^#]*##(?=;)	new	dfa/unanchored/memchr-bounded/emitted/23233b@1 was attempt/23233b@1	worst 1.00 on absent0-fill (1675 -> 1676)	none=1.00
+  grow new absent0-fill	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-mid	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-dot	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+run	(?:^|,)[^#]*##$	not moved: compound
+run	(?:^|,)\s*#.*-->	new	dfa/unanchored/byte-class/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 3.21 on dense (150411 -> 483523)	one=3.21 none=1.03 long=2.29
+  grow new dense	37771->121027=3.20 150411->483523=3.21 600971->1933507=3.22
+  grow new dense-sp	37643->111374=2.96 150021->444906=2.97 599411->1779010=2.97
+  grow new far-mid	37530->90955=2.42 149274->362443=2.43 596250->1448395=2.43
+run	(?:^|,)\s*#.*-->(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 4.34 on dense-sp (142997 -> 620504)	one=4.34 none=1.00 long=2.98
+  grow new dense-sp	35887->155352=4.33 142997->620504=4.34 571292->2481270=4.34
+  grow new far-mid	33427->103383=3.09 132883->411735=3.10 530707->1645143=3.10
+  grow new cover-mid	33411->103269=3.09 132868->411621=3.10 530691->1645029=3.10
+run	(?:^|,)\s*#.*-->\b	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 1.03 on partall-last (121476 -> 124752)	none=1.03
+  grow new partall-last	30447->31265=1.03 121476->124752=1.03 485677->498782=1.03
+  grow new partall-semi	38042->39065=1.03 151853->155948=1.03 607097->623481=1.03
+  grow new part-last-fill	533->533=1.00 1685->1685=1.00 6293->6293=1.00
+run	(?:^|,)\s*#.*-->(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e3b@2 was attempt/2d2d3e3b@2	worst 1.03 on dense (103961 -> 106694)	none=1.03
+  grow new dense	26044->26729=1.03 103961->106694=1.03 415629->426554=1.03
+  grow new dense-sp	22362->22950=1.03 89130->91473=1.03 356335->365700=1.03
+  grow new partall-last	31264->32086=1.03 124744->128023=1.03 498781->511891=1.03
+run	(?:^|,)\s*#.*-->$	not moved: compound
+run	(?:^|,)[a-z ]*zq	new	dfa/unanchored/byte-class/emitted/7a71@0 was attempt/7a71@0	worst 2.23 on cover-mid (132846 -> 296746)	one=2.23 none=1.00 long=2.11 short=1.94
+  grow new cover-mid	33390->74410=2.23 132846->296746=2.23 530670->1186090=2.24
+  grow new absent-mid	33438->74509=2.23 132894->296845=2.23 530718->1186189=2.24
+  grow new lines	39537->83374=2.11 160187->338184=2.11 641300->1354217=2.11
+run	(?:^|,)[a-z ]*zq(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 2.73 on cover-mid (132855 -> 362381)	none=1.00 one=2.73 long=2.60 short=2.29
+  grow new cover-mid	33399->90893=2.72 132855->362381=2.73 530679->1448333=2.73
+  grow new lines	39504->102714=2.60 159968->416618=2.60 640345->1668276=2.61
+  grow new dense-sp	105411->241108=2.29 421405->964255=2.29 1685707->3857663=2.29
+run	(?:^|,)[a-z ]*zq\b	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 2.36 on cover-mid (132857 -> 313149)	none=1.00 one=2.36 long=2.21 short=1.97
+  grow new cover-mid	33401->78525=2.35 132857->313149=2.36 530681->1251645=2.36
+  grow new lines	40001->88274=2.21 162055->358060=2.21 648766->1433805=2.21
+  grow new dense	116068->228564=1.97 464321->914737=1.97 1857334->3659429=1.97
+run	(?:^|,)[a-z ]*zq(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/7a713b@0 was attempt/7a713b@0	worst 1.00 on part-last-mid (1672 -> 1674)	none=1.00
+  grow new part-last-mid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new part-last-headmid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new absent0-mid	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+run	(?:^|,)[a-z ]*zq$	not moved: compound
+run	(?:^|,)y.*?end	new	dfa/unanchored/byte-class/emitted/656e64@2 was attempt/656e64@2	worst 2.81 on far-mid (149300 -> 419777)	one=2.81 none=1.03 long=2.53 short=1.95
+  grow new far-mid	37556->105281=2.80 149300->419777=2.81 596276->1677761=2.81
+  grow new cover-mid	37538->105229=2.80 149282->419725=2.81 596258->1677709=2.81
+  grow new cover-fill	37538->95003=2.53 149282->378779=2.54 596258->1513883=2.54
+run	(?:^|,)y.*?end(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/656e64@2 was attempt/656e64@2	worst 3.84 on far-mid (132906 -> 509989)	none=1.03 one=3.84 long=3.45 short=2.50
+  grow new far-mid	33450->127909=3.82 132906->509989=3.84 530730->2038309=3.84
+  grow new cover-mid	33434->127847=3.82 132890->509927=3.84 530714->2038247=3.84
+  grow new lines	41149->141840=3.45 166591->575382=3.45 666777->2304018=3.46
+run	(?:^|,)y.*?end\b	new	dfa/unanchored/byte-class-bounded/emitted/656e64@2 was attempt/656e64@2	worst 2.87 on far-mid (149300 -> 427992)	none=1.03 one=2.87 long=2.58 short=2.03
+  grow new far-mid	37556->107352=2.86 149300->427992=2.87 596277->1710552=2.87
+  grow new cover-mid	37538->107300=2.86 149282->427940=2.87 596258->1710500=2.87
+  grow new lines	46084->118899=2.58 186688->482271=2.58 747322->1931121=2.58
+run	(?:^|,)y.*?end(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/656e643b@3 was attempt/656e643b@3	worst 1.00 on front-dot (1670 -> 1671)	none=1.00
+  grow new front-dot	518->519=1.00 1670->1671=1.00 6278->6279=1.00
+  grow new absent0-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+  grow new heads	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+run	(?:^|,)y.*?end$	not moved: compound
+run	(?:^|,)id=\d+;end	new	dfa/unanchored/byte-class/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.09 on dense (385973 -> 808161)	one=1.10 none=1.00 short=2.09
+  grow new dense	96548->202056=2.09 385973->808161=2.09 1544005->3233109=2.09
+  grow new dense-sp	96216->184896=1.92 385087->740467=1.92 1540335->2962263=1.92
+  grow new words	95126->113610=1.19 381353->455161=1.19 1525771->1820774=1.19
+run	(?:^|,)id=\d+;end(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.74 on dense-sp (350688 -> 961613)	none=1.00 one=0.34 short=2.74
+  grow new dense-sp	87650->240122=2.74 350688->961613=2.74 1402760->3846944=2.74
+  grow new words	86758->146771=1.69 347714->588040=1.69 1391095->2352390=1.69
+  grow new front-fill	519->523=1.01 1671->1675=1.00 6279->6283=1.00
+run	(?:^|,)id=\d+;end\b	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.27 on dense (391433 -> 888246)	none=1.00 one=1.13 short=2.27
+  grow new dense	97913->222081=2.27 391433->888246=2.27 1565848->3553478=2.27
+  grow new dense-sp	97443->203305=2.09 390001->814181=2.09 1559994->3257152=2.09
+  grow new words	95807->123836=1.29 384083->496122=1.29 1536694->1984630=1.29
+run	(?:^|,)id=\d+;end(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e643b@5 was attempt/[30-39]3b656e643b@5	worst 1.00 on part-first-fill (1687 -> 1687)	none=1.00
+  grow new part-first-fill	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-mid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-headmid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+run	(?:^|,)id=\d+;end$	not moved: compound
+run	(?:^|,)\w+==	new	dfa/unanchored/byte-class/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 3.41 on cover-mid (149298 -> 509796)	one=3.41 none=1.02 long=2.90 short=1.68
+  grow new cover-mid	37554->127716=3.40 149298->509796=3.41 596274->2038117=3.42
+  grow new cover-fill	37554->127716=3.40 149298->509796=3.41 596275->2038116=3.42
+  grow new lines	46971->136045=2.90 190358->551964=2.90 762070->2210309=2.90
+run	(?:^|,)\w+==(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 4.95 on cover-mid (132909 -> 657333)	none=1.02 one=4.95 long=4.12 short=2.11
+  grow new cover-mid	33453->164660=4.92 132909->657332=4.95 530733->2628020=4.95
+  grow new cover-fill	33453->164660=4.92 132909->657332=4.95 530733->2628021=4.95
+  grow new lines	42391->174449=4.12 171708->707806=4.12 687325->2834403=4.12
+run	(?:^|,)\w+==\b	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 1.07 on absent-fill (1902 -> 2029)	one=1.07 none=1.02
+  grow new absent-fill	750->877=1.17 1902->2029=1.07 6510->6637=1.02
+  grow new absent-mid	750->877=1.17 1902->2029=1.07 6510->6637=1.02
+  grow new partall-first	37000->37823=1.02 147693->150974=1.02 590533->603645=1.02
+run	(?:^|,)\w+==(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a]3d3d3b@3 was attempt/[30-3941-5a5f61-7a]3d3d3b@3	worst 1.00 on absent-fill (1675 -> 1678)	none=1.00
+  grow new absent-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new far-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new front-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+run	(?:^|,)\w+==$	not moved: compound
+run	(?:^|,)[^,]*\r\n	new	dfa/unanchored/memchr/emitted/0d0a@0 was attempt/0d0a@0	worst 2.01 on dense (501485 -> 1009366)	one=1.51 none=1.00 long=1.60 short=2.01
+  grow new dense	125425->252338=2.01 501485->1009366=2.01 2006035->4038108=2.01
+  grow new dense-sp	123566->235407=1.91 494352->942154=1.91 1977496->3769142=1.91
+  grow new lines	39945->63985=1.60 161843->259541=1.60 647932->1039274=1.60
+run	(?:^|,)[^,]*\r\n(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 2.30 on dense-sp (469778 -> 1081369)	none=1.00 one=1.88 long=1.97 short=2.30
+  grow new dense-sp	117438->270188=2.30 469778->1081369=2.30 1879138->4326094=2.30
+  grow new lines	39504->77762=1.97 159968->315408=1.97 640345->1262967=1.97
+  grow new lines-fill	39504->77762=1.97 159968->315408=1.97 640345->1262967=1.97
+run	(?:^|,)[^,]*\r\n\b	new	dfa/unanchored/memchr-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 1.00 on part-last-fill (1672 -> 1673)	one=0.88 none=1.00
+  grow new part-last-fill	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+  grow new part-last-mid	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+  grow new part-last-headmid	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+run	(?:^|,)[^,]*\r\n(?=;)	new	dfa/unanchored/memchr-bounded/emitted/0d0a3b@2 was attempt/0d0a3b@2	worst 1.03 on partall-semi (151770 -> 155867)	none=1.03
+  grow new partall-semi	38001->39026=1.03 151770->155867=1.03 606846->623231=1.03
+  grow new absent-fill	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+  grow new far-fill	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+run	(?:^|,)[^,]*\r\n$	not moved: compound
+set	(?:^|,)[a-z]+[0-9]	new	dfa/unanchored/byte-class/none/none was attempt/none	worst 4.00 on cover-mid (131246 -> 524473)	one=4.00 none=0.81 long=3.64 short=2.32
+  grow new cover-mid	32942->131257=3.98 131246->524473=4.00 524462->2097337=4.00
+  grow new cover-fill	32942->131257=3.98 131246->524473=4.00 524462->2097338=4.00
+  grow new lines	38427->134789=3.51 148959->542549=3.64 594081->2171197=3.65
+set	(?:^|,)[a-z]+[0-9](?:$|\s)	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 5.74 on cover-mid (131252 -> 753922)	none=1.23 one=5.74 long=5.27 short=3.02
+  grow new cover-mid	32948->188674=5.73 131252->753922=5.74 524468->3014915=5.75
+  grow new cover-fill	32948->188674=5.73 131252->753922=5.74 524468->3014914=5.75
+  grow new lines	38175->193727=5.07 147927->779279=5.27 589939->3118391=5.29
+set	(?:^|,)[a-z]+[0-9]\b	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 4.50 on cover-mid (131247 -> 590024)	none=1.00 one=4.50 long=4.08 short=2.49
+  grow new cover-mid	32943->147656=4.48 131247->590024=4.50 524463->2359496=4.50
+  grow new cover-fill	32943->147656=4.48 131247->590024=4.50 524463->2359497=4.50
+  grow new lines	38580->151588=3.93 149580->609748=4.08 596568->2439980=4.09
+set	(?:^|,)[a-z]+[0-9](?=;)	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 0.83 on nohit (458838 -> 382358)	none=0.83 one=0.30
+  grow new nohit	114774->95638=0.83 458838->382358=0.83 1835094->1529238=0.83
+  grow new part-last-headmid	114886->95706=0.83 458950->382426=0.83 1835206->1529306=0.83
+  grow new part-first-headmid	114886->95706=0.83 458950->382426=0.83 1835209->1529306=0.83
+set	(?:^|,)[a-z]+[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on absent-fill (184 -> 184)	none=1.00 one=1.00
+  grow new absent-fill	184->184=1.00 184->184=1.00 184->184=1.00
+  grow new absent0-fill	32911->32911=1.00 131215->131215=1.00 524431->524431=1.00
+  grow new far-fill	33031->33031=1.00 131335->131335=1.00 524551->524551=1.00
+set	(?:^|,).*=\d	new	dfa/unanchored/byte-class/emitted/none was attempt/none	worst 4.93 on far-fill (131275 -> 647500)	one=4.93 none=1.00 long=4.30
+  grow new far-fill	32971->162124=4.92 131275->647500=4.93 524491->2589004=4.94
+  grow new far-mid	32971->162124=4.92 131275->647500=4.93 524491->2589004=4.94
+  grow new cover-mid	32955->162045=4.92 131259->647421=4.93 524475->2588925=4.94
+set	(?:^|,).*=\d(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/none was attempt/none	worst 6.56 on far-fill (131285 -> 860597)	none=1.34 one=6.56 long=5.72
+  grow new far-fill	32981->215477=6.53 131285->860597=6.56 524501->3441079=6.56
+  grow new far-mid	32981->215477=6.53 131285->860598=6.56 524501->3441077=6.56
+  grow new cover-mid	32965->215372=6.53 131269->860492=6.56 524485->3440973=6.56
+set	(?:^|,).*=\d\b	new	dfa/unanchored/byte-class-bounded/emitted/none was attempt/none	worst 5.31 on far-fill (131283 -> 696674)	one=5.31 none=1.09 long=4.58
+  grow new far-fill	32979->174434=5.29 131283->696674=5.31 524499->2785634=5.31
+  grow new far-mid	32980->174434=5.29 131283->696674=5.31 524499->2785634=5.31
+  grow new cover-mid	32963->174349=5.29 131267->696589=5.31 524483->2785549=5.31
+set	(?:^|,).*=\d(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/3d[30-39]3b@2 was attempt/3d[30-39]3b@2	worst 1.00 on absent-fill (1671 -> 1673)	none=1.00
+  grow new absent-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new far-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new front-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+set	(?:^|,).*=\d$	not moved: compound
+set	(?:^|,)[^#]*#[a-z]	new	dfa/unanchored/memchr/emitted/none was attempt/none	worst 2.13 on dense (459019 -> 976647)	one=1.62 none=1.00 long=1.71 short=2.13
+  grow new dense	114800->244120=2.13 459019->976647=2.13 1835666->3907011=2.13
+  grow new dense-sp	109386->219076=2.00 437164->876671=2.01 1748278->3507051=2.01
+  grow new lines	38872->66421=1.71 157494->269621=1.71 630521->1079832=1.71
+set	(?:^|,)[^#]*#[a-z](?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 2.37 on dense-sp (428951 -> 1018639)	none=1.00 one=2.00 long=2.08 short=2.37
+  grow new dense-sp	107331->254562=2.37 428951->1018640=2.37 1715431->4074947=2.38
+  grow new lines	38737->80307=2.07 156861->325753=2.08 627908->1304412=2.08
+  grow new far-mid	33396->66737=2.00 132852->265649=2.00 530676->1061297=2.00
+set	(?:^|,)[^#]*#[a-z]\b	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 2.05 on dense (478678 -> 979945)	one=1.51 none=1.00 long=1.60 short=2.05
+  grow new dense	119718->244977=2.05 478678->979945=2.05 1914312->3920154=2.05
+  grow new dense-sp	113481->219781=1.94 453547->879424=1.94 1813811->3517997=1.94
+  grow new lines	39182->62803=1.60 158740->254771=1.60 635499->1020198=1.61
+set	(?:^|,)[^#]*#[a-z](?=;)	new	dfa/unanchored/memchr-bounded/emitted/23[61-7a]3b@0 was attempt/23[61-7a]3b@0	worst 1.00 on part-last-mid (1672 -> 1674)	none=1.00
+  grow new part-last-mid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new part-last-headmid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new absent0-mid	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+set	(?:^|,)[^#]*#[a-z]$	not moved: compound
+set	(?:^|,)q[^;!]*[;!]	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.18 on cover-mid (131267 -> 418080)	one=3.18 none=1.00 long=2.93 short=2.03
+  grow new cover-mid	32963->104736=3.18 131267->418080=3.18 524483->1671456=3.19
+  grow new far-mid	32979->104763=3.18 131283->418107=3.18 524499->1671484=3.19
+  grow new part-last-mid	32979->104763=3.18 131283->418107=3.18 524499->1671484=3.19
+set	(?:^|,)q[^;!]*[;!](?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.75 on cover-mid (131275 -> 491870)	none=1.00 one=3.75 long=3.41 short=2.26
+  grow new cover-mid	32971->123230=3.74 131275->491870=3.75 524491->1966430=3.75
+  grow new far-mid	32987->123264=3.74 131291->491904=3.75 524507->1966464=3.75
+  grow new part-last-mid	32987->123264=3.74 131291->491904=3.75 524507->1966464=3.75
+set	(?:^|,)q[^;!]*[;!]\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.04 on dense-sp (442507 -> 462259)	one=0.35 none=1.04
+  grow new dense-sp	110728->115626=1.04 442507->462259=1.04 1769608->1848699=1.04
+  grow new partall-first	110728->115626=1.04 442507->462259=1.04 1769608->1848699=1.04
+  grow new partall-last	110728->115626=1.04 442507->462259=1.04 1769608->1848699=1.04
+set	(?:^|,)q[^;!]*[;!](?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.04 on partall-last (442507 -> 462260)	none=1.04 one=0.35
+  grow new partall-last	110728->115626=1.04 442507->462259=1.04 1769609->1848699=1.04
+  grow new dense-sp	110728->115626=1.04 442507->462259=1.04 1769608->1848699=1.04
+  grow new partall-first	110728->115626=1.04 442507->462259=1.04 1769608->1848699=1.04
+set	(?:^|,)q[^;!]*[;!]$	not moved: compound
+set	(?:^|,)\w+\s[0-9]	new	dfa/unanchored/byte-class/none/none was attempt/none	worst 3.55 on cover-mid (147650 -> 524505)	one=3.55 none=0.75 long=3.25 short=2.22
+  grow new cover-mid	37058->131289=3.54 147650->524505=3.55 590018->2097370=3.55
+  grow new cover-fill	37058->131289=3.54 147650->524505=3.55 590018->2097369=3.55
+  grow new lines	43017->134789=3.13 166857->542549=3.25 665513->2171197=3.26
+set	(?:^|,)\w+\s[0-9](?:$|\s)	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 5.74 on cover-mid (131260 -> 753968)	none=1.23 one=5.74 long=5.26 short=3.16
+  grow new cover-mid	32956->188720=5.73 131260->753968=5.74 524476->3014961=5.75
+  grow new cover-fill	32956->188720=5.73 131260->753968=5.74 524476->3014960=5.75
+  grow new lines	38226->193727=5.07 148134->779279=5.26 590768->3118391=5.28
+set	(?:^|,)\w+\s[0-9]\b	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 4.00 on cover-mid (147651 -> 590060)	none=0.87 one=4.00 long=3.64 short=2.42
+  grow new cover-mid	37059->147692=3.99 147651->590060=4.00 590019->2359532=4.00
+  grow new cover-fill	37059->147692=3.99 147651->590060=4.00 590019->2359533=4.00
+  grow new lines	43238->151588=3.51 167510->609748=3.64 668046->2439980=3.65
+set	(?:^|,)\w+\s[0-9](?=;)	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3 was attempt/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3	worst 1.00 on absent-fill (1675 -> 1678)	none=1.00
+  grow new absent-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new far-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new front-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+set	(?:^|,)\w+\s[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on absent-fill (193 -> 193)	none=1.00 one=1.00
+  grow new absent-fill	193->193=1.00 193->193=1.00 193->193=1.00
+  grow new far-fill	33044->33044=1.00 131348->131348=1.00 524564->524564=1.00
+  grow new front-fill	149->149=1.00 149->149=1.00 149->149=1.00
+byte	(?:^|\s)[^,;]*;	new	dfa/landmark-walk/byte-class/dominated/none was attempt/none	worst 2.23 on far-fill (132833 -> 296774)	one=2.23 none=1.01 long=2.16 short=2.02
+  grow new far-fill	33377->74438=2.23 132833->296774=2.23 530657->1186118=2.24
+  grow new far-mid	33377->74438=2.23 132833->296774=2.23 530657->1186118=2.24
+  grow new far-dot	33377->74438=2.23 132833->296774=2.23 530657->1186118=2.24
+byte	(?:^|\s)[^,;]*;(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 2.36 on part-last-mid (132833 -> 313165)	none=1.93 one=2.36 long=2.27 short=1.96
+  grow new part-last-mid	33377->78540=2.35 132833->313164=2.36 530657->1251660=2.36
+  grow new far-fill	33377->78540=2.35 132833->313164=2.36 530657->1251660=2.36
+  grow new far-mid	33377->78540=2.35 132833->313164=2.36 530657->1251660=2.36
+byte	(?:^|\s)[^,;]*;\b	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 1.88 on partall-semi (327828 -> 614850)	none=1.88 one=1.06
+  grow new partall-semi	82068->153824=1.87 327828->614849=1.88 1310869->2458949=1.88
+  grow new dense	117872->188509=1.60 471152->753863=1.60 1884272->3015274=1.60
+  grow new partall-first	110708->160647=1.45 442487->642485=1.45 1769588->2569668=1.45
+byte	(?:^|\s)[^,;]*;(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/3b3b@1 was attempt/3b3b@1	worst 1.00 on partall-first (118193 -> 118195)	none=1.00 one=0.30
+  grow new partall-first	29622->29622=1.00 118193->118193=1.00 472563->472563=1.00
+  grow new absent-fill	552->552=1.00 1704->1704=1.00 6312->6312=1.00
+  grow new absent0-fill	517->517=1.00 1669->1669=1.00 6277->6277=1.00
+byte	(?:^|\s)[^,;]*;$	not moved: compound
+byte	(?:^|\s)q[^;]*;	new	dfa/landmark-walk/byte-class/emitted/none was attempt/none	worst 2.68 on front-fill (458915 -> 1229586)	one=1.07 none=2.68 long=0.93 short=1.92
+  grow new front-fill	114851->307521=2.68 458915->1229586=2.68 1835172->4917846=2.68
+  grow new dense	135266->260225=1.92 540875->1040723=1.92 2163312->4162715=1.92
+  grow new partall-first	124603->207382=1.66 498294->829417=1.66 1992952->3317338=1.66
+byte	(?:^|\s)q[^;]*;(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 3.35 on absent-fill (327921 -> 1098633)	none=3.35 one=1.35 long=0.98 short=1.89
+  grow new absent-fill	82161->274872=3.35 327921->1098633=3.35 1310961->4393677=3.35
+  grow new front-fill	114856->299353=2.61 458920->1196842=2.61 1835176->4786799=2.61
+  grow new dense-sp	122994->232783=1.89 491757->931001=1.89 1966740->3723613=1.89
+byte	(?:^|\s)q[^;]*;\b	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.47 on front-fill (458920 -> 1131280)	one=1.06 none=2.47
+  grow new front-fill	114856->282943=2.46 458920->1131280=2.47 1835177->4524630=2.47
+  grow new cover-fill	115280->283397=2.46 460496->1132887=2.46 1841362->4530842=2.46
+  grow new far-fill	115362->283556=2.46 460578->1133045=2.46 1841442->4531001=2.46
+byte	(?:^|\s)q[^;]*;(?=;)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 3.15 on absent-fill (327921 -> 1033080)	none=3.15 one=0.79
+  grow new absent-fill	82161->258470=3.15 327921->1033079=3.15 1310961->4131515=3.15
+  grow new front-fill	114856->282943=2.46 458920->1131280=2.47 1835176->4524628=2.47
+  grow new cover-fill	115280->283397=2.46 460496->1132886=2.46 1841360->4530842=2.46
+byte	(?:^|\s)q[^;]*;$	not moved: compound
+byte	(?:^|\s)\w+@\w+	new	dfa/landmark-walk/byte-class/dominated/none was attempt/none	worst 2.87 on cover-mid (149226 -> 427808)	one=2.87 none=1.28 long=2.54 short=1.75
+  grow new cover-mid	37482->107168=2.86 149226->427808=2.87 596202->1710368=2.87
+  grow new cover-fill	37482->107168=2.86 149226->427808=2.87 596202->1710369=2.87
+  grow new lines	43863->111323=2.54 177773->451465=2.54 711756->1807733=2.54
+byte	(?:^|\s)\w+@\w+(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 3.84 on cover-mid (132837 -> 509755)	one=3.84 none=1.60 long=3.41 short=1.94
+  grow new cover-mid	33381->127675=3.82 132837->509755=3.84 530661->2038075=3.84
+  grow new cover-fill	33381->127675=3.82 132837->509755=3.84 530661->2038075=3.84
+  grow new lines	38839->132119=3.40 157275->535880=3.41 629566->2145808=3.41
+byte	(?:^|\s)\w+@\w+\b	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 2.65 on cover-mid (149228 -> 395031)	one=2.65 none=1.12 long=2.33 short=1.55
+  grow new cover-mid	37484->98967=2.64 149228->395031=2.65 596204->1579287=2.65
+  grow new cover-fill	37484->98967=2.64 149228->395031=2.65 596204->1579288=2.65
+  grow new lines-fill	44117->102600=2.33 178807->416066=2.33 715900->1665971=2.33
+byte	(?:^|\s)\w+@\w+(?=;)	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 1.12 on partall-first (511310 -> 573692)	none=1.12
+  grow new partall-first	127919->143469=1.12 511311->573692=1.12 2044847->2294442=1.12
+  grow new dense	137747->153297=1.11 550622->613004=1.11 2202131->2451727=1.11
+  grow new part-last-fill	517->526=1.02 1669->1678=1.01 6277->6286=1.00
+byte	(?:^|\s)\w+@\w+$	not moved: compound
+byte	(?:^|\s)"[^"]*"	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.93 on dense (504879 -> 976582)	one=1.08 none=1.00 long=0.49 short=1.93
+  grow new dense	126270->244164=1.93 504879->976582=1.93 2019114->3906482=1.93
+  grow new words	46112->87241=1.89 183867->348838=1.90 735310->1395333=1.90
+  grow new partall-first	107354->203475=1.90 428979->813868=1.90 1715479->3255440=1.90
+byte	(?:^|\s)"[^"]*"(?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 2.17 on dense-sp (467177 -> 1013182)	none=1.01 one=1.10 short=2.17
+  grow new dense-sp	116894->253299=2.17 467177->1013183=2.17 1868309->4052714=2.17
+  grow new words	51068->108600=2.13 203745->434237=2.13 814847->1737005=2.13
+  grow new dense	102914->178408=1.73 411445->712907=1.73 1645283->2851513=1.73
+byte	(?:^|\s)"[^"]*"\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.98 on nohit (354519 -> 702676)	one=1.08 none=1.00 long=0.55 short=1.98
+  grow new nohit	88704->175741=1.98 354519->702676=1.98 1417779->2810416=1.98
+  grow new part-last-headmid	88880->175877=1.98 354695->702811=1.98 1417955->2810551=1.98
+  grow new part-first-headmid	88880->175876=1.98 354695->702811=1.98 1417955->2810551=1.98
+byte	(?:^|\s)"[^"]*"(?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.00 on absent0-fill (1672 -> 1671)	none=1.00 one=0.35
+  grow new absent0-fill	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new absent0-dot	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new heads	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+byte	(?:^|\s)"[^"]*"$	not moved: compound
+byte	(?:^|\s)k[^\n]*!	new	dfa/landmark-walk/byte-class/emitted/none was attempt/none	worst 2.64 on front-fill (458915 -> 1213206)	one=1.49 none=2.64 long=0.93
+  grow new front-fill	114851->303428=2.64 458915->1213205=2.64 1835171->4852313=2.64
+  grow new dense	33954->50439=1.49 135330->200968=1.49 540834->803079=1.48
+  grow new partall-semi	33981->50455=1.48 135357->200983=1.48 540861->803097=1.48
+byte	(?:^|\s)k[^\n]*!(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.47 on front-fill (458920 -> 1131331)	none=2.47 one=1.95 long=1.09
+  grow new front-fill	114856->282994=2.46 458920->1131331=2.47 1835177->4524679=2.47
+  grow new absent-fill	114924->283100=2.46 458988->1131437=2.47 1835244->4524785=2.47
+  grow new dense	38056->73990=1.94 151720->295174=1.95 606376->1179910=1.95
+byte	(?:^|\s)k[^\n]*!\b	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.68 on front-fill (458920 -> 1229600)	one=0.88 none=2.68
+  grow new front-fill	114856->307535=2.68 458920->1229600=2.68 1835176->4917861=2.68
+  grow new cover-fill	115280->307970=2.67 460496->1231187=2.67 1841361->4924055=2.67
+  grow new far-fill	115362->308151=2.67 460578->1231368=2.67 1841442->4924237=2.67
+byte	(?:^|\s)k[^\n]*!(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/213b@0 was attempt/213b@0	worst 3.60 on partall-semi (143551 -> 516313)	none=1.00 one=3.60
+  grow new partall-semi	36031->129241=3.59 143551->516313=3.60 573631->2064601=3.60
+  grow new absent0-fill	521->522=1.00 1673->1674=1.00 6281->6282=1.00
+  grow new absent0-mid	521->522=1.00 1673->1674=1.00 6281->6282=1.00
+byte	(?:^|\s)k[^\n]*!$	not moved: compound
+run	(?:^|\s)a.*zz	new	dfa/unanchored/byte-class/emitted/7a7a@1 was attempt/7a7a@1	worst 3.39 on dense (150996 -> 511415)	one=3.39 none=1.00 long=2.50
+  grow new dense	37911->128023=3.38 150996->511415=3.39 603159->2044951=3.39
+  grow new dense-sp	37810->115610=3.06 150450->461722=3.07 601010->1846170=3.07
+  grow new far-mid	37555->105255=2.80 149299->419751=2.81 596275->1677735=2.81
+run	(?:^|\s)a.*zz(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/7a7a@1 was attempt/7a7a@1	worst 4.84 on dense (147716 -> 714603)	none=1.00 one=4.84 long=3.44
+  grow new dense	37094->178865=4.82 147716->714602=4.84 590054->2857651=4.84
+  grow new dense-sp	36442->157970=4.33 144986->631058=4.35 579162->2523410=4.36
+  grow new far-mid	33453->127877=3.82 132909->509957=3.84 530733->2038279=3.84
+run	(?:^|\s)a.*zz\b	new	dfa/unanchored/byte-class-bounded/emitted/7a7a@1 was attempt/7a7a@1	worst 3.83 on dense (157548 -> 603149)	none=1.00 one=3.83 long=2.88
+  grow new dense	39550->150965=3.82 157548->603149=3.83 629373->2411957=3.83
+  grow new dense-sp	39174->135394=3.46 155910->540898=3.47 622854->2162914=3.47
+  grow new far-mid	37555->123704=3.29 149299->493496=3.31 596275->1972664=3.31
+run	(?:^|\s)a.*zz(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/7a7a3b@1 was attempt/7a7a3b@1	worst 1.00 on absent0-fill (1675 -> 1676)	none=1.00
+  grow new absent0-fill	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-mid	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-dot	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+run	(?:^|\s)a.*zz$	not moved: compound
+run	(?:^|\s)[^#]*##	new	dfa/unanchored/memchr/emitted/2323@1 was attempt/2323@1	worst 1.82 on dense (612985 -> 1114314)	one=1.51 none=1.00 long=1.58 short=1.82
+  grow new dense	153287->278562=1.82 612985->1114314=1.82 2452127->4457985=1.82
+  grow new dense-sp	133142->240195=1.80 532661->961334=1.80 2130737->3845890=1.80
+  grow new words	75723->130859=1.73 303206->524346=1.73 1212882->2097799=1.73
+run	(?:^|\s)[^#]*##(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 2.08 on dense-sp (554518 -> 1155192)	none=1.00 one=1.88 long=1.93 short=2.08
+  grow new dense-sp	138610->288635=2.08 554518->1155192=2.08 2218151->4621420=2.08
+  grow new lines	41074->79131=1.93 166365->320980=1.93 665924->1285233=1.93
+  grow new lines-fill	41074->79131=1.93 166365->320980=1.93 665924->1285233=1.93
+run	(?:^|\s)[^#]*##\b	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 1.06 on absent-fill (1866 -> 1982)	one=1.06 none=1.00
+  grow new absent-fill	714->830=1.16 1866->1982=1.06 6474->6590=1.02
+  grow new absent-mid	714->830=1.16 1866->1982=1.06 6474->6590=1.02
+  grow new absent0-fill	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+run	(?:^|\s)[^#]*##(?=;)	new	dfa/unanchored/memchr-bounded/emitted/23233b@1 was attempt/23233b@1	worst 1.00 on absent0-fill (1675 -> 1676)	none=1.00
+  grow new absent0-fill	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-mid	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-dot	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+run	(?:^|\s)[^#]*##$	not moved: compound
+run	(?:^|\s)\s*#.*-->	new	dfa/unanchored/byte-class/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 3.14 on dense (150410 -> 472607)	one=3.14 none=1.03 long=2.26
+  grow new dense	37770->118303=3.13 150410->472607=3.14 600970->1889823=3.14
+  grow new dense-sp	37642->113709=3.02 150020->454262=3.03 599410->1816453=3.03
+  grow new far-fill	37529->86814=2.31 149273->346014=2.32 596249->1382814=2.32
+run	(?:^|\s)\s*#.*-->(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 4.77 on dense (144946 -> 691046)	one=4.77 none=1.00 long=2.98
+  grow new dense	36402->172902=4.75 144946->691046=4.77 579122->2763622=4.77
+  grow new dense-sp	35886->162936=4.54 142996->650908=4.55 571291->2602961=4.56
+  grow new far-fill	33426->103310=3.09 132882->411662=3.10 530706->1645070=3.10
+run	(?:^|\s)\s*#.*-->\b	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 1.03 on partall-last (121476 -> 124756)	none=1.03
+  grow new partall-last	30447->31269=1.03 121476->124756=1.03 485676->498786=1.03
+  grow new partall-semi	38042->39069=1.03 151853->155952=1.03 607097->623485=1.03
+  grow new part-last-fill	533->537=1.01 1685->1689=1.00 6293->6297=1.00
+run	(?:^|\s)\s*#.*-->(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e3b@2 was attempt/2d2d3e3b@2	worst 1.03 on words (41675 -> 42774)	none=1.03
+  grow new words	10496->10776=1.03 41675->42774=1.03 166425->170801=1.03
+  grow new dense-sp	22362->22954=1.03 89130->91477=1.03 356335->365704=1.03
+  grow new dense	26044->26733=1.03 103961->106698=1.03 415629->426558=1.03
+run	(?:^|\s)\s*#.*-->$	not moved: compound
+run	(?:^|\s)[a-z ]*zq	new	dfa/unanchored/byte-class/emitted/7a71@0 was attempt/7a71@0	worst 3.71 on words (132368 -> 491548)	one=3.71 none=1.00 long=2.16
+  grow new words	33245->122944=3.70 132368->491548=3.71 528861->1966144=3.72
+  grow new dense-sp	33557->123040=3.67 133616->491644=3.68 533854->1966229=3.68
+  grow new dense	33654->123016=3.66 134006->491656=3.67 535414->1966216=3.67
+run	(?:^|\s)[a-z ]*zq(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 4.79 on words (136747 -> 655366)	none=1.00 one=4.79 long=2.60
+  grow new words	34348->163891=4.77 136747->655366=4.79 546348->2621491=4.80
+  grow new dense-sp	35883->163993=4.57 142987->655498=4.58 571313->2621608=4.59
+  grow new dense	36393->163993=4.51 144937->655513=4.52 579113->2621593=4.53
+run	(?:^|\s)[a-z ]*zq\b	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 4.15 on words (134564 -> 558169)	none=1.00 one=4.15 long=2.26
+  grow new words	33803->139594=4.13 134564->558169=4.15 537611->2232650=4.15
+  grow new dense-sp	34739->140014=4.03 138308->559525=4.05 552590->2237739=4.05
+  grow new dense	35030->140087=4.00 139478->559927=4.01 557270->2239287=4.02
+run	(?:^|\s)[a-z ]*zq(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/7a713b@0 was attempt/7a713b@0	worst 1.00 on part-last-mid (1672 -> 1674)	none=1.00
+  grow new part-last-mid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new part-last-headmid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new absent0-mid	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+run	(?:^|\s)[a-z ]*zq$	not moved: compound
+run	(?:^|\s)y.*?end	new	dfa/unanchored/byte-class/emitted/656e64@2 was attempt/656e64@2	worst 2.81 on far-mid (149300 -> 419777)	one=2.81 none=1.03 long=2.50 short=1.95
+  grow new far-mid	37556->105281=2.80 149300->419777=2.81 596276->1677761=2.81
+  grow new cover-mid	37538->105229=2.80 149282->419725=2.81 596258->1677709=2.81
+  grow new cover-fill	37538->95003=2.53 149282->378779=2.54 596258->1513883=2.54
+run	(?:^|\s)y.*?end(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/656e64@2 was attempt/656e64@2	worst 3.84 on far-mid (132906 -> 510013)	none=1.03 one=3.84 long=3.46 short=2.51
+  grow new far-mid	33450->127933=3.82 132906->510013=3.84 530730->2038333=3.84
+  grow new cover-mid	33434->127871=3.82 132890->509951=3.84 530714->2038271=3.84
+  grow new lines	41149->141891=3.45 166591->575589=3.46 666777->2304847=3.46
+run	(?:^|\s)y.*?end\b	new	dfa/unanchored/byte-class-bounded/emitted/656e64@2 was attempt/656e64@2	worst 2.87 on far-mid (149300 -> 427992)	none=1.03 one=2.87 long=2.55 short=2.03
+  grow new far-mid	37556->107352=2.86 149300->427992=2.87 596276->1710552=2.87
+  grow new cover-mid	37538->107300=2.86 149282->427940=2.87 596258->1710500=2.87
+  grow new lines	46534->118749=2.55 188542->481653=2.55 754774->1928637=2.56
+run	(?:^|\s)y.*?end(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/656e643b@3 was attempt/656e643b@3	worst 1.00 on front-dot (1670 -> 1671)	none=1.00
+  grow new front-dot	518->519=1.00 1670->1671=1.00 6278->6279=1.00
+  grow new absent0-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+  grow new heads	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+run	(?:^|\s)y.*?end$	not moved: compound
+run	(?:^|\s)id=\d+;end	new	dfa/unanchored/byte-class/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.09 on dense (385973 -> 808161)	one=1.10 none=1.00 short=2.09
+  grow new dense	96548->202056=2.09 385973->808161=2.09 1544005->3233109=2.09
+  grow new dense-sp	100296->183672=1.83 401457->735556=1.83 1605855->2942608=1.83
+  grow new words	101916->134628=1.32 408633->539698=1.32 1634981->2159294=1.32
+run	(?:^|\s)id=\d+;end(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.74 on dense-sp (350688 -> 961613)	none=1.00 one=0.34 short=2.74
+  grow new dense-sp	87650->240122=2.74 350688->961613=2.74 1402760->3846944=2.74
+  grow new words	90835->161009=1.77 364085->645307=1.77 1456624->2581709=1.77
+  grow new dense	87008->147282=1.69 347915->588038=1.69 1390970->2352218=1.69
+run	(?:^|\s)id=\d+;end\b	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.27 on dense (391433 -> 888247)	none=1.00 one=1.13 short=2.27
+  grow new dense	97913->222081=2.27 391433->888246=2.27 1565848->3553478=2.27
+  grow new dense-sp	101523->202081=1.99 406371->809270=1.99 1625514->3237496=1.99
+  grow new words	102597->148471=1.45 411363->595204=1.45 1645904->2381391=1.45
+run	(?:^|\s)id=\d+;end(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e643b@5 was attempt/[30-39]3b656e643b@5	worst 1.00 on part-first-fill (1687 -> 1687)	none=1.00
+  grow new part-first-fill	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-mid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-headmid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+run	(?:^|\s)id=\d+;end$	not moved: compound
+run	(?:^|\s)\w+==	new	dfa/unanchored/byte-class/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 3.41 on cover-mid (149298 -> 509798)	one=3.41 none=1.02 long=2.87 short=1.68
+  grow new cover-mid	37554->127716=3.40 149298->509796=3.41 596274->2038116=3.42
+  grow new cover-fill	37554->127716=3.40 149298->509796=3.41 596274->2038116=3.42
+  grow new lines	47421->135895=2.87 192212->551346=2.87 769521->2207825=2.87
+run	(?:^|\s)\w+==(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 4.95 on cover-mid (132909 -> 657325)	none=1.02 one=4.95 long=4.12 short=2.11
+  grow new cover-mid	33453->164653=4.92 132910->657325=4.95 530733->2628014=4.95
+  grow new cover-fill	33453->164653=4.92 132909->657327=4.95 530733->2628013=4.95
+  grow new lines	42391->174449=4.12 171708->707806=4.12 687325->2834403=4.12
+run	(?:^|\s)\w+==\b	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 1.07 on absent-fill (1902 -> 2029)	one=1.07 none=1.02
+  grow new absent-fill	750->877=1.17 1902->2029=1.07 6510->6637=1.02
+  grow new absent-mid	750->877=1.17 1902->2029=1.07 6510->6637=1.02
+  grow new partall-first	37000->37823=1.02 147693->150974=1.02 590533->603644=1.02
+run	(?:^|\s)\w+==(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a]3d3d3b@3 was attempt/[30-3941-5a5f61-7a]3d3d3b@3	worst 1.00 on absent-fill (1675 -> 1678)	none=1.00
+  grow new absent-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new far-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new front-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+run	(?:^|\s)\w+==$	not moved: compound
+run	(?:^|\s)[^,]*\r\n	new	dfa/unanchored/byte-class/emitted/0d0a@0 was attempt/0d0a@0	worst 3.39 on dense (134557 -> 455641)	one=3.39 none=1.00
+  grow new dense	33765->114030=3.38 134557->455641=3.39 537573->1822062=3.39
+  grow new dense-sp	33659->107339=3.19 134011->428875=3.20 535419->1715019=3.20
+  grow new words	33269->88133=2.65 132444->352362=2.66 529171->1409161=2.66
+run	(?:^|\s)[^,]*\r\n(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 4.79 on dense (144398 -> 691576)	none=1.00 one=4.79
+  grow new dense	36237->173049=4.78 144398->691576=4.79 576909->2765819=4.79
+  grow new dense-sp	35718->159231=4.46 142214->636415=4.48 568198->2545151=4.48
+  grow new words	34158->119721=3.50 135967->478789=3.52 543227->1914774=3.52
+run	(?:^|\s)[^,]*\r\n\b	new	dfa/unanchored/byte-class-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 1.00 on part-last-fill (1671 -> 1673)	one=0.88 none=1.00
+  grow new part-last-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new part-last-mid	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new part-last-headmid	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+run	(?:^|\s)[^,]*\r\n(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/0d0a3b@2 was attempt/0d0a3b@2	worst 1.00 on absent-fill (1671 -> 1673)	none=1.00
+  grow new absent-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new far-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new front-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+run	(?:^|\s)[^,]*\r\n$	not moved: compound
+set	(?:^|\s)[a-z]+[0-9]	new	dfa/unanchored/byte-class/none/none was attempt/none	worst 4.00 on cover-mid (131246 -> 524473)	one=4.00 none=0.81 long=3.60 short=2.32
+  grow new cover-mid	32942->131257=3.98 131246->524473=4.00 524462->2097338=4.00
+  grow new cover-fill	32942->131257=3.98 131246->524473=4.00 524462->2097338=4.00
+  grow new lines	38835->134636=3.47 150615->541928=3.60 600713->2168710=3.61
+set	(?:^|\s)[a-z]+[0-9](?:$|\s)	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 5.62 on cover-fill (131252 -> 737533)	none=1.19 one=5.62 long=5.16 short=2.97
+  grow new cover-fill	32948->184572=5.60 131252->737532=5.62 524468->2949372=5.62
+  grow new cover-mid	32948->184572=5.60 131252->737532=5.62 524468->2949372=5.62
+  grow new lines	38175->189629=4.97 147927->762893=5.16 589939->3052853=5.17
+set	(?:^|\s)[a-z]+[0-9]\b	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 4.50 on cover-mid (131247 -> 590024)	none=1.00 one=4.50 long=4.02 short=2.49
+  grow new cover-mid	32943->147656=4.48 131247->590024=4.50 524463->2359496=4.50
+  grow new cover-fill	32943->147656=4.48 131247->590024=4.50 524463->2359496=4.50
+  grow new lines	38988->151333=3.88 151236->608713=4.02 603200->2435835=4.04
+set	(?:^|\s)[a-z]+[0-9](?=;)	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 0.83 on nohit (458838 -> 382358)	none=0.83 one=0.30
+  grow new nohit	114774->95638=0.83 458838->382358=0.83 1835094->1529238=0.83
+  grow new part-last-headmid	114886->95706=0.83 458950->382426=0.83 1835206->1529306=0.83
+  grow new part-first-headmid	114886->95706=0.83 458950->382426=0.83 1835206->1529306=0.83
+set	(?:^|\s)[a-z]+[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on absent-fill (184 -> 184)	none=1.00 one=1.00
+  grow new absent-fill	184->184=1.00 184->184=1.00 184->184=1.00
+  grow new absent0-fill	32911->32911=1.00 131215->131215=1.00 524431->524431=1.00
+  grow new far-fill	33031->33031=1.00 131335->131335=1.00 524551->524551=1.00
+set	(?:^|\s).*=\d	new	dfa/unanchored/memchr/emitted/none was attempt/none	worst 6.50 on cover-mid (131259 -> 852563)	one=6.50 none=1.43 long=5.66
+  grow new cover-mid	32955->213347=6.47 131259->852563=6.50 524475->3409427=6.50
+  grow new cover-fill	32955->213347=6.47 131259->852563=6.50 524475->3409427=6.50
+  grow new far-fill	32971->213446=6.47 131275->852647=6.50 524491->3409451=6.50
+set	(?:^|\s).*=\d(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 7.74 on cover-mid (131269 -> 1016467)	none=1.68 one=7.74 long=6.67
+  grow new cover-mid	32965->254371=7.72 131269->1016467=7.74 524485->4064851=7.75
+  grow new cover-fill	32965->254371=7.72 131269->1016467=7.74 524485->4064852=7.75
+  grow new far-fill	32981->254490=7.72 131285->1016571=7.74 524501->4064895=7.75
+set	(?:^|\s).*=\d\b	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 6.62 on cover-mid (131270 -> 868956)	one=6.62 none=1.46 long=5.69
+  grow new cover-mid	32966->217452=6.60 131270->868956=6.62 524486->3474972=6.63
+  grow new cover-fill	32966->217452=6.60 131270->868956=6.62 524486->3474972=6.63
+  grow new far-fill	32982->217553=6.60 131286->869042=6.62 524502->3474998=6.63
+set	(?:^|\s).*=\d(?=;)	new	dfa/unanchored/memchr-bounded/emitted/3d[30-39]3b@2 was attempt/3d[30-39]3b@2	worst 1.03 on partall-semi (151771 -> 155867)	none=1.03
+  grow new partall-semi	38002->39026=1.03 151771->155867=1.03 606847->623231=1.03
+  grow new absent-fill	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+  grow new far-fill	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+set	(?:^|\s).*=\d$	not moved: compound
+set	(?:^|\s)[^#]*#[a-z]	new	dfa/unanchored/memchr/emitted/none was attempt/none	worst 2.13 on dense (459019 -> 976647)	one=1.62 none=1.00 long=1.73 short=2.13
+  grow new dense	114800->244120=2.13 459019->976647=2.13 1835666->3907009=2.13
+  grow new dense-sp	101248->212257=2.10 404450->849367=2.10 1617258->3397807=2.10
+  grow new words	62493->121253=1.94 248182->485664=1.96 992739->1943150=1.96
+set	(?:^|\s)[^#]*#[a-z](?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 2.34 on dense-sp (428951 -> 1004988)	none=1.00 one=1.88 long=1.97 short=2.34
+  grow new dense-sp	107331->251151=2.34 428951->1004988=2.34 1715431->4020336=2.34
+  grow new words	75478->149588=1.98 300794->599139=1.99 1203318->2397143=1.99
+  grow new lines	38737->76328=1.97 156861->309606=1.97 627908->1239749=1.97
+set	(?:^|\s)[^#]*#[a-z]\b	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 2.05 on dense (478678 -> 979945)	one=1.51 none=1.00 long=1.62 short=2.05
+  grow new dense	119718->244977=2.05 478678->979945=2.05 1914312->3920154=2.05
+  grow new dense-sp	105343->212280=2.02 420833->849390=2.02 1682793->3397830=2.02
+  grow new words	64248->118944=1.85 255206->476348=1.87 1020829->1905747=1.87
+set	(?:^|\s)[^#]*#[a-z](?=;)	new	dfa/unanchored/memchr-bounded/emitted/23[61-7a]3b@0 was attempt/23[61-7a]3b@0	worst 1.00 on part-last-mid (1672 -> 1674)	none=1.00
+  grow new part-last-mid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new part-last-headmid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new absent0-mid	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+set	(?:^|\s)[^#]*#[a-z]$	not moved: compound
+set	(?:^|\s)q[^;!]*[;!]	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.18 on cover-mid (131267 -> 418080)	one=3.18 none=1.00 long=2.93 short=2.03
+  grow new cover-mid	32963->104736=3.18 131267->418080=3.18 524483->1671456=3.19
+  grow new far-mid	32979->104763=3.18 131283->418107=3.18 524499->1671484=3.19
+  grow new part-last-mid	32979->104763=3.18 131283->418107=3.18 524499->1671483=3.19
+set	(?:^|\s)q[^;!]*[;!](?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.75 on cover-mid (131275 -> 491865)	none=1.00 one=3.75 long=3.41 short=2.25
+  grow new cover-mid	32971->123225=3.74 131275->491865=3.75 524491->1966425=3.75
+  grow new part-first-mid	32987->123259=3.74 131291->491900=3.75 524507->1966459=3.75
+  grow new far-mid	32987->123259=3.74 131291->491899=3.75 524507->1966459=3.75
+set	(?:^|\s)q[^;!]*[;!]\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.04 on partall-first (442507 -> 462259)	one=0.35 none=1.04
+  grow new partall-first	110728->115626=1.04 442507->462259=1.04 1769608->1848699=1.04
+  grow new partall-last	110728->115626=1.04 442507->462260=1.04 1769608->1848699=1.04
+  grow new front-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+set	(?:^|\s)q[^;!]*[;!](?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.04 on partall-first (442507 -> 462259)	none=1.04 one=0.35
+  grow new partall-first	110728->115626=1.04 442507->462259=1.04 1769608->1848700=1.04
+  grow new partall-last	110728->115626=1.04 442507->462259=1.04 1769608->1848699=1.04
+  grow new front-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+set	(?:^|\s)q[^;!]*[;!]$	not moved: compound
+set	(?:^|\s)\w+\s[0-9]	new	dfa/unanchored/byte-class/none/none was attempt/none	worst 3.55 on cover-mid (147650 -> 524505)	one=3.55 none=0.75 long=3.21 short=2.22
+  grow new cover-mid	37058->131289=3.54 147650->524505=3.55 590018->2097369=3.55
+  grow new cover-fill	37058->131289=3.54 147650->524505=3.55 590018->2097369=3.55
+  grow new lines	43476->134636=3.10 168720->541928=3.21 672975->2168710=3.22
+set	(?:^|\s)\w+\s[0-9](?:$|\s)	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 5.62 on cover-mid (131260 -> 737577)	none=1.17 one=5.62 long=5.15 short=3.12
+  grow new cover-mid	32956->184617=5.60 131260->737577=5.62 524476->2949417=5.62
+  grow new cover-fill	32956->184617=5.60 131260->737577=5.62 524476->2949417=5.62
+  grow new lines	38226->189629=4.96 148134->762893=5.15 590768->3052853=5.17
+set	(?:^|\s)\w+\s[0-9]\b	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 4.00 on cover-mid (147651 -> 590060)	none=0.86 one=4.00 long=3.59 short=2.42
+  grow new cover-mid	37059->147692=3.99 147651->590060=4.00 590019->2359535=4.00
+  grow new cover-fill	37059->147692=3.99 147651->590060=4.00 590019->2359532=4.00
+  grow new lines	43697->151333=3.46 169373->608713=3.59 675507->2435835=3.61
+set	(?:^|\s)\w+\s[0-9](?=;)	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3 was attempt/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3	worst 1.00 on absent-fill (1675 -> 1678)	none=1.00
+  grow new absent-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new far-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new front-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+set	(?:^|\s)\w+\s[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on absent-fill (193 -> 193)	none=1.00 one=1.00
+  grow new absent-fill	193->193=1.00 193->193=1.00 193->193=1.00
+  grow new absent0-fill	32911->32911=1.00 131215->131215=1.00 524431->524431=1.00
+  grow new far-fill	33052->33052=1.00 131356->131356=1.00 524572->524572=1.00
+byte	(?:^|x)[^,;]*;	new	dfa/landmark-walk/byte-class/dominated/none was attempt/none	worst 2.23 on far-fill (132833 -> 296774)	one=2.23 none=1.01 long=2.12 short=1.90
+  grow new far-fill	33377->74438=2.23 132833->296774=2.23 530657->1186118=2.24
+  grow new far-mid	33377->74438=2.23 132833->296774=2.23 530657->1186118=2.24
+  grow new far-dot	33377->74438=2.23 132833->296774=2.23 530657->1186118=2.24
+byte	(?:^|x)[^,;]*;(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 2.36 on far-fill (132833 -> 313169)	none=1.85 one=2.36 long=2.27 short=1.98
+  grow new far-fill	33377->78545=2.35 132833->313169=2.36 530657->1251665=2.36
+  grow new far-mid	33377->78545=2.35 132833->313169=2.36 530657->1251665=2.36
+  grow new far-dot	33377->78545=2.35 132833->313169=2.36 530657->1251666=2.36
+byte	(?:^|x)[^,;]*;\b	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 1.88 on partall-semi (327828 -> 614849)	none=1.88 one=1.06 short=1.79
+  grow new partall-semi	82068->153824=1.87 327828->614849=1.88 1310868->2458949=1.88
+  grow new dense	137344->245797=1.79 549097->983182=1.79 2196109->3932724=1.79
+  grow new dense-sp	110708->160647=1.45 442487->642485=1.45 1769588->2569668=1.45
+byte	(?:^|x)[^,;]*;(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/3b3b@1 was attempt/3b3b@1	worst 1.00 on absent-fill (1704 -> 1704)	none=1.00 one=0.30
+  grow new absent-fill	552->552=1.00 1704->1704=1.00 6312->6312=1.00
+  grow new absent0-fill	517->517=1.00 1669->1669=1.00 6277->6277=1.00
+  grow new far-fill	526->526=1.00 1678->1678=1.00 6286->6286=1.00
+byte	(?:^|x)[^,;]*;$	not moved: compound
+byte	(?:^|x)q[^;]*;	new	dfa/landmark-walk/byte-class/emitted/none was attempt/none	worst 2.68 on front-fill (458917 -> 1229586)	one=1.07 none=2.68 long=0.94 short=1.92
+  grow new front-fill	114851->307521=2.68 458915->1229586=2.68 1835171->4917846=2.68
+  grow new dense	135266->260225=1.92 540875->1040723=1.92 2163311->4162715=1.92
+  grow new dense-sp	124603->207382=1.66 498294->829417=1.66 1992952->3317338=1.66
+byte	(?:^|x)q[^;]*;(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 3.35 on absent-fill (327921 -> 1098634)	none=3.35 one=1.58 long=0.98 short=1.90
+  grow new absent-fill	82161->274872=3.35 327921->1098633=3.35 1310961->4393677=3.35
+  grow new front-fill	114856->299354=2.61 458920->1196843=2.61 1835176->4786799=2.61
+  grow new dense-sp	122994->233603=1.90 491757->934281=1.90 1966740->3736721=1.90
+byte	(?:^|x)q[^;]*;\b	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.47 on front-fill (458920 -> 1131280)	one=1.06 none=2.47 short=1.76
+  grow new front-fill	114856->282943=2.46 458920->1131280=2.47 1835176->4524628=2.47
+  grow new cover-fill	115280->283397=2.46 460496->1132886=2.46 1841360->4530842=2.46
+  grow new far-fill	115362->283556=2.46 460578->1133045=2.46 1841442->4531001=2.46
+byte	(?:^|x)q[^;]*;(?=;)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 3.15 on absent-fill (327921 -> 1033079)	none=3.15 one=0.79
+  grow new absent-fill	82161->258470=3.15 327921->1033079=3.15 1310961->4131515=3.15
+  grow new front-fill	114856->282943=2.46 458920->1131280=2.47 1835177->4524628=2.47
+  grow new cover-fill	115280->283397=2.46 460496->1132887=2.46 1841360->4530842=2.46
+byte	(?:^|x)q[^;]*;$	not moved: compound
+byte	(?:^|x)\w+@\w+	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 3.22 on far-fill (132843 -> 427875)	one=3.22 none=1.42 long=2.87 short=1.78
+  grow new far-fill	33387->107235=3.21 132843->427875=3.22 530667->1710435=3.22
+  grow new far-mid	33387->107235=3.21 132843->427875=3.22 530667->1710435=3.22
+  grow new cover-mid	33371->107183=3.21 132827->427823=3.22 530651->1710383=3.22
+byte	(?:^|x)\w+@\w+(?:$|\s)	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 3.84 on far-fill (132853 -> 509829)	one=3.84 none=1.62 long=3.42 short=1.99
+  grow new far-fill	33397->127749=3.83 132853->509829=3.84 530677->2038149=3.84
+  grow new far-mid	33397->127749=3.83 132853->509829=3.84 530677->2038149=3.84
+  grow new cover-mid	33381->127687=3.83 132837->509767=3.84 530661->2038087=3.84
+byte	(?:^|x)\w+@\w+\b	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 2.97 on far-fill (132854 -> 395079)	one=2.97 none=1.32 long=2.61 short=1.60
+  grow new far-fill	33398->99015=2.96 132854->395081=2.97 530678->1579335=2.98
+  grow new far-mid	33398->99015=2.96 132854->395079=2.97 530678->1579335=2.98
+  grow new cover-mid	33382->98967=2.96 132838->395031=2.97 530662->1579287=2.98
+byte	(?:^|x)\w+@\w+(?=;)	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 1.33 on partall-first (432664 -> 573692)	none=1.33
+  grow new partall-first	108256->143469=1.33 432664->573692=1.33 1730272->2294442=1.33
+  grow new dense-sp	111398->127813=1.15 445222->510882=1.15 1780519->2043158=1.15
+  grow new part-last-fill	517->526=1.02 1669->1678=1.01 6277->6286=1.00
+byte	(?:^|x)\w+@\w+$	not moved: compound
+byte	(?:^|x)"[^"]*"	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.93 on dense (504879 -> 976582)	one=1.08 none=1.00 long=0.48 short=1.93
+  grow new dense	126270->244164=1.93 504879->976582=1.93 2019114->3906480=1.93
+  grow new words	46112->87241=1.89 183867->348838=1.90 735310->1395332=1.90
+  grow new dense-sp	107354->203475=1.90 428979->813868=1.90 1715479->3255440=1.90
+byte	(?:^|x)"[^"]*"(?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 2.15 on dense-sp (467177 -> 1002262)	none=1.01 one=1.10 short=2.15
+  grow new dense-sp	116894->250571=2.14 467177->1002262=2.15 1868309->4009026=2.15
+  grow new words	51068->107429=2.10 203745->429556=2.11 814847->1718281=2.11
+  grow new far-fill	646->817=1.26 1798->1969=1.10 6406->6577=1.03
+byte	(?:^|x)"[^"]*"\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.98 on nohit (354519 -> 702676)	one=1.08 none=1.00 long=0.54 short=1.98
+  grow new nohit	88704->175741=1.98 354519->702676=1.98 1417781->2810416=1.98
+  grow new part-last-headmid	88880->175877=1.98 354695->702811=1.98 1417955->2810551=1.98
+  grow new part-first-headmid	88880->175877=1.98 354695->702811=1.98 1417955->2810551=1.98
+byte	(?:^|x)"[^"]*"(?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.00 on absent0-fill (1672 -> 1671)	none=1.00 one=0.35
+  grow new absent0-fill	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new absent0-dot	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new heads	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+byte	(?:^|x)"[^"]*"$	not moved: compound
+byte	(?:^|x)k[^\n]*!	new	dfa/landmark-walk/byte-class/emitted/none was attempt/none	worst 2.64 on front-fill (458915 -> 1213205)	one=1.49 none=2.64 long=0.94
+  grow new front-fill	114851->303428=2.64 458915->1213205=2.64 1835171->4852313=2.64
+  grow new dense	33954->50439=1.49 135330->200967=1.49 540834->803079=1.48
+  grow new partall-semi	33981->50455=1.48 135357->200983=1.48 540861->803095=1.48
+byte	(?:^|x)k[^\n]*!(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.47 on front-fill (458921 -> 1131332)	none=2.47 one=1.76 long=1.09
+  grow new front-fill	114856->282994=2.46 458920->1131331=2.47 1835176->4524679=2.47
+  grow new absent-fill	114924->283100=2.46 458988->1131437=2.47 1835244->4524785=2.47
+  grow new dense-sp	37063->65034=1.75 147625->259138=1.76 590023->1035786=1.76
+byte	(?:^|x)k[^\n]*!\b	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.68 on front-fill (458920 -> 1229600)	one=1.51 none=2.68
+  grow new front-fill	114856->307535=2.68 458920->1229600=2.68 1835176->4917862=2.68
+  grow new cover-fill	115280->307970=2.67 460496->1231187=2.67 1841360->4924055=2.67
+  grow new far-fill	115362->308151=2.67 460578->1231368=2.67 1841442->4924236=2.67
+byte	(?:^|x)k[^\n]*!(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/213b@0 was attempt/213b@0	worst 3.60 on partall-semi (143551 -> 516313)	none=1.00 one=3.60
+  grow new partall-semi	36031->129241=3.59 143551->516313=3.60 573631->2064601=3.60
+  grow new absent0-fill	521->522=1.00 1673->1674=1.00 6281->6282=1.00
+  grow new absent0-mid	521->522=1.00 1673->1674=1.00 6281->6282=1.00
+byte	(?:^|x)k[^\n]*!$	not moved: compound
+run	(?:^|x)a.*zz	new	dfa/unanchored/byte-class/emitted/7a7a@1 was attempt/7a7a@1	worst 3.39 on dense (150996 -> 511415)	one=3.39 none=1.00 long=2.53
+  grow new dense	37912->128024=3.38 150996->511415=3.39 603159->2044951=3.39
+  grow new dense-sp	37810->115610=3.06 150450->461723=3.07 601010->1846170=3.07
+  grow new far-mid	37555->105255=2.80 149299->419751=2.81 596275->1677735=2.81
+run	(?:^|x)a.*zz(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/7a7a@1 was attempt/7a7a@1	worst 4.35 on dense-sp (144986 -> 631058)	none=1.00 one=4.35 long=3.44
+  grow new dense-sp	36442->157970=4.33 144986->631058=4.35 579163->2523410=4.36
+  grow new far-mid	33453->127877=3.82 132909->509957=3.84 530733->2038277=3.84
+  grow new cover-mid	33437->127815=3.82 132893->509895=3.84 530717->2038215=3.84
+run	(?:^|x)a.*zz\b	new	dfa/unanchored/byte-class-bounded/emitted/7a7a@1 was attempt/7a7a@1	worst 3.47 on dense-sp (155910 -> 540898)	none=1.00 one=3.47 long=2.91
+  grow new dense-sp	39174->135394=3.46 155910->540898=3.47 622854->2162914=3.47
+  grow new far-mid	37555->123704=3.29 149299->493496=3.31 596275->1972664=3.31
+  grow new cover-mid	37537->123643=3.29 149281->493435=3.31 596257->1972603=3.31
+run	(?:^|x)a.*zz(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/7a7a3b@1 was attempt/7a7a3b@1	worst 1.00 on absent0-fill (1675 -> 1676)	none=1.00
+  grow new absent0-fill	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-mid	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-dot	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+run	(?:^|x)a.*zz$	not moved: compound
+run	(?:^|x)[^#]*##	new	dfa/unanchored/memchr/emitted/2323@1 was attempt/2323@1	worst 1.82 on dense (612986 -> 1114314)	one=1.51 none=1.00 long=1.57 short=1.82
+  grow new dense	153287->278562=1.82 612985->1114314=1.82 2452127->4457985=1.82
+  grow new dense-sp	141314->247005=1.75 565409->988629=1.75 2261790->3955125=1.75
+  grow new lines	41266->64835=1.57 167205->263028=1.57 669372->1053241=1.57
+run	(?:^|x)[^#]*##(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 2.08 on dense-sp (554518 -> 1155191)	none=1.00 one=1.88 long=1.93 short=2.08
+  grow new dense-sp	138610->288634=2.08 554518->1155191=2.08 2218150->4621419=2.08
+  grow new lines	41074->79131=1.93 166365->320979=1.93 665925->1285232=1.93
+  grow new lines-fill	41074->79130=1.93 166365->320979=1.93 665924->1285232=1.93
+run	(?:^|x)[^#]*##\b	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 1.80 on dense (635921 -> 1147080)	one=1.06 none=1.00 short=1.80
+  grow new dense	159024->286758=1.80 635921->1147080=1.80 2543880->4589061=1.80
+  grow new absent-fill	714->830=1.16 1866->1982=1.06 6474->6590=1.02
+  grow new absent-mid	714->830=1.16 1866->1982=1.06 6474->6590=1.02
+run	(?:^|x)[^#]*##(?=;)	new	dfa/unanchored/memchr-bounded/emitted/23233b@1 was attempt/23233b@1	worst 1.00 on absent0-fill (1675 -> 1676)	none=1.00
+  grow new absent0-fill	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-mid	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-dot	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+run	(?:^|x)[^#]*##$	not moved: compound
+run	(?:^|x)\s*#.*-->	new	dfa/unanchored/byte-class/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 3.21 on dense (150411 -> 483523)	one=3.21 none=1.03 long=2.29
+  grow new dense	37771->121027=3.20 150411->483523=3.21 600971->1933507=3.22
+  grow new dense-sp	37643->111374=2.96 150021->444906=2.97 599411->1779010=2.97
+  grow new far-mid	37530->90955=2.42 149274->362443=2.43 596250->1448395=2.43
+run	(?:^|x)\s*#.*-->(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 4.34 on dense-sp (142997 -> 620504)	one=4.34 none=1.00 long=2.98
+  grow new dense-sp	35887->155352=4.33 142997->620504=4.34 571292->2481270=4.34
+  grow new far-mid	33427->103383=3.09 132883->411735=3.10 530707->1645143=3.10
+  grow new cover-mid	33411->103269=3.09 132867->411621=3.10 530691->1645029=3.10
+run	(?:^|x)\s*#.*-->\b	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 3.43 on dense (155871 -> 535408)	none=1.03 one=3.43
+  grow new dense	39135->134000=3.42 155871->535408=3.43 622815->2141040=3.44
+  grow new partall-last	30447->31265=1.03 121476->124752=1.03 485676->498782=1.03
+  grow new partall-semi	38042->39065=1.03 151853->155948=1.03 607097->623480=1.03
+run	(?:^|x)\s*#.*-->(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e3b@2 was attempt/2d2d3e3b@2	worst 1.03 on dense (103961 -> 106694)	none=1.03
+  grow new dense	26044->26729=1.03 103961->106694=1.03 415629->426554=1.03
+  grow new dense-sp	22362->22950=1.03 89130->91473=1.03 356335->365700=1.03
+  grow new partall-last	31264->32086=1.03 124744->128023=1.03 498781->511891=1.03
+run	(?:^|x)\s*#.*-->$	not moved: compound
+run	(?:^|x)[a-z ]*zq	new	dfa/unanchored/byte-class/emitted/7a71@0 was attempt/7a71@0	worst 3.71 on words (132366 -> 491548)	one=3.71 none=1.00 long=2.12
+  grow new words	33243->122944=3.70 132366->491548=3.71 528859->1966144=3.72
+  grow new dense-sp	33555->123040=3.67 133614->491644=3.68 533852->1966228=3.68
+  grow new dense	33652->123016=3.66 134004->491656=3.67 535412->1966216=3.67
+run	(?:^|x)[a-z ]*zq(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 4.83 on words (135655 -> 655382)	none=1.00 one=4.83 long=2.61
+  grow new words	34075->163907=4.81 135655->655382=4.83 541979->2621507=4.84
+  grow new dense-sp	35298->164010=4.65 140647->655514=4.66 561951->2621625=4.67
+  grow new far-mid	33423->90959=2.72 132879->362447=2.73 530703->1448399=2.73
+run	(?:^|x)[a-z ]*zq\b	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 4.15 on words (134559 -> 558170)	none=1.00 one=4.15 long=2.22
+  grow new words	33798->139594=4.13 134559->558169=4.15 537606->2232650=4.15
+  grow new dense-sp	34734->140014=4.03 138303->559525=4.05 552586->2237739=4.05
+  grow new far-mid	33421->78582=2.35 132877->313206=2.36 530701->1251702=2.36
+run	(?:^|x)[a-z ]*zq(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/7a713b@0 was attempt/7a713b@0	worst 1.00 on part-last-mid (1672 -> 1674)	none=1.00
+  grow new part-last-mid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new part-last-headmid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new absent0-mid	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+run	(?:^|x)[a-z ]*zq$	not moved: compound
+run	(?:^|x)y.*?end	new	dfa/unanchored/byte-class/emitted/656e64@2 was attempt/656e64@2	worst 2.81 on far-mid (149300 -> 419777)	one=2.81 none=1.03 long=2.53 short=1.95
+  grow new far-mid	37556->105281=2.80 149300->419777=2.81 596276->1677761=2.81
+  grow new cover-mid	37538->105229=2.80 149282->419725=2.81 596259->1677709=2.81
+  grow new cover-fill	37538->95003=2.53 149282->378779=2.54 596258->1513883=2.54
+run	(?:^|x)y.*?end(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/656e64@2 was attempt/656e64@2	worst 3.84 on far-mid (132906 -> 509989)	none=1.03 one=3.84 long=3.45 short=2.50
+  grow new far-mid	33450->127909=3.82 132906->509989=3.84 530732->2038309=3.84
+  grow new cover-mid	33434->127847=3.82 132890->509927=3.84 530714->2038247=3.84
+  grow new lines	41149->141840=3.45 166591->575382=3.45 666777->2304018=3.46
+run	(?:^|x)y.*?end\b	new	dfa/unanchored/byte-class-bounded/emitted/656e64@2 was attempt/656e64@2	worst 2.87 on far-mid (149300 -> 427992)	none=1.03 one=2.87 long=2.58 short=1.95
+  grow new far-mid	37556->107352=2.86 149300->427992=2.87 596276->1710552=2.87
+  grow new cover-mid	37538->107300=2.86 149282->427940=2.87 596258->1710500=2.87
+  grow new lines	46084->118899=2.58 186688->482271=2.58 747322->1931123=2.58
+run	(?:^|x)y.*?end(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/656e643b@3 was attempt/656e643b@3	worst 1.00 on front-dot (1670 -> 1671)	none=1.00
+  grow new front-dot	518->519=1.00 1670->1671=1.00 6278->6279=1.00
+  grow new absent0-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+  grow new heads	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+run	(?:^|x)y.*?end$	not moved: compound
+run	(?:^|x)id=\d+;end	new	dfa/unanchored/byte-class/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.09 on dense (385973 -> 808161)	one=1.10 none=1.00 short=2.09
+  grow new dense	96548->202056=2.09 385973->808161=2.09 1544005->3233109=2.09
+  grow new dense-sp	96216->184896=1.92 385087->740467=1.92 1540335->2962264=1.92
+  grow new words	95126->113610=1.19 381353->455161=1.19 1525771->1820774=1.19
+run	(?:^|x)id=\d+;end(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.74 on dense-sp (350688 -> 961613)	none=1.00 one=0.34 short=2.74
+  grow new dense-sp	87650->240122=2.74 350688->961613=2.74 1402760->3846944=2.74
+  grow new words	86758->146771=1.69 347714->588040=1.69 1391095->2352389=1.69
+  grow new front-fill	519->523=1.01 1671->1675=1.00 6279->6283=1.00
+run	(?:^|x)id=\d+;end\b	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.09 on dense-sp (390001 -> 814181)	none=1.00 one=1.13 short=2.09
+  grow new dense-sp	97443->203305=2.09 390001->814181=2.09 1559994->3257152=2.09
+  grow new words	95807->123836=1.29 384083->496122=1.29 1536694->1984630=1.29
+  grow new absent-dot	734->976=1.33 1886->2128=1.13 6494->6736=1.04
+run	(?:^|x)id=\d+;end(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e643b@5 was attempt/[30-39]3b656e643b@5	worst 1.00 on part-first-fill (1687 -> 1687)	none=1.00
+  grow new part-first-fill	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-mid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-headmid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+run	(?:^|x)id=\d+;end$	not moved: compound
+run	(?:^|x)\w+==	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 3.71 on far-fill (132922 -> 493469)	one=3.71 none=1.00 long=3.08 short=1.67
+  grow new far-fill	33466->123677=3.70 132922->493469=3.71 530746->1972639=3.72
+  grow new far-mid	33466->123677=3.70 132922->493469=3.71 530746->1972637=3.72
+  grow new cover-mid	33450->123617=3.70 132906->493409=3.71 530730->1972577=3.72
+run	(?:^|x)\w+==(?:$|\s)	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 4.08 on far-fill (132925 -> 542694)	none=1.02 one=4.08 long=3.44 short=1.87
+  grow new far-fill	33469->136038=4.06 132925->542694=4.08 530749->2169318=4.09
+  grow new far-mid	33469->136038=4.06 132925->542694=4.08 530749->2169318=4.09
+  grow new cover-mid	33453->135973=4.06 132909->542628=4.08 530733->2169252=4.09
+run	(?:^|x)\w+==\b	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 1.59 on dense (711270 -> 1130584)	one=1.06 none=1.02 short=1.59
+  grow new dense	177841->282653=1.59 711270->1130583=1.59 2845294->4522970=1.59
+  grow new absent-fill	738->850=1.15 1890->2002=1.06 6498->6610=1.02
+  grow new absent-mid	738->850=1.15 1890->2002=1.06 6498->6610=1.02
+run	(?:^|x)\w+==(?=;)	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d3b@3 was attempt/[30-3941-5a5f61-7a]3d3d3b@3	worst 1.00 on absent-fill (1673 -> 1678)	none=1.00
+  grow new absent-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+  grow new far-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+  grow new front-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+run	(?:^|x)\w+==$	not moved: compound
+run	(?:^|x)[^,]*\r\n	new	dfa/unanchored/byte-class/emitted/0d0a@0 was attempt/0d0a@0	worst 3.39 on dense (134557 -> 455641)	one=3.39 none=1.00
+  grow new dense	33765->114030=3.38 134557->455641=3.39 537574->1822062=3.39
+  grow new dense-sp	33659->107339=3.19 134011->428875=3.20 535419->1715020=3.20
+  grow new words	33269->88133=2.65 132444->352362=2.66 529171->1409161=2.66
+run	(?:^|x)[^,]*\r\n(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 4.48 on dense-sp (142214 -> 636415)	none=1.00 one=4.48
+  grow new dense-sp	35718->159231=4.46 142214->636415=4.48 568198->2545151=4.48
+  grow new words	34158->119722=3.50 135967->478789=3.52 543227->1914774=3.52
+  grow new lines	33219->94581=2.85 132129->381195=2.89 527846->1525164=2.89
+run	(?:^|x)[^,]*\r\n\b	new	dfa/unanchored/byte-class-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 3.51 on dense (141118 -> 494966)	one=3.51 none=1.00
+  grow new dense	35412->123872=3.50 141118->494966=3.51 563796->1979360=3.51
+  grow new part-last-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new part-last-mid	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+run	(?:^|x)[^,]*\r\n(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/0d0a3b@2 was attempt/0d0a3b@2	worst 1.00 on absent-fill (1671 -> 1673)	none=1.00
+  grow new absent-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new far-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new front-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+run	(?:^|x)[^,]*\r\n$	not moved: compound
+set	(?:^|x)[a-z]+[0-9]	new	dfa/unanchored/none/none/none was attempt/none	worst 3.87 on part-last-fill (131258 -> 508153)	one=3.87 none=0.61 long=3.53 short=2.18
+  grow new part-last-fill	32954->127224=3.86 131258->508152=3.87 524474->2031864=3.87
+  grow new far-fill	32954->127224=3.86 131258->508152=3.87 524474->2031864=3.87
+  grow new far-mid	32954->127224=3.86 131258->508152=3.87 524474->2031864=3.87
+set	(?:^|x)[a-z]+[0-9](?:$|\s)	new	dfa/unanchored/none/none/none was attempt/none	worst 4.12 on cover-mid (131249 -> 540926)	none=0.64 one=4.12 long=3.84 short=2.48
+  grow new cover-mid	32945->135421=4.11 131249->540925=4.12 524465->2162942=4.12
+  grow new far-fill	32961->135487=4.11 131265->540991=4.12 524481->2163007=4.12
+  grow new far-mid	32961->135487=4.11 131265->540991=4.12 524481->2163007=4.12
+set	(?:^|x)[a-z]+[0-9]\b	new	dfa/unanchored/none/none/none was attempt/none	worst 3.00 on far-fill (131266 -> 393453)	none=0.43 one=3.00 long=2.76 short=1.71
+  grow new far-fill	32962->98541=2.99 131266->393453=3.00 524482->1573101=3.00
+  grow new far-mid	32962->98541=2.99 131266->393453=3.00 524482->1573101=3.00
+  grow new part-last-fill	32962->98541=2.99 131266->393453=3.00 524482->1573101=3.00
+set	(?:^|x)[a-z]+[0-9](?=;)	new	dfa/unanchored/none/none/none was attempt/none	worst 0.56 on dense-sp (442460 -> 249105)	none=0.56 one=0.30
+  grow new dense-sp	110681->62337=0.56 442460->249105=0.56 1769561->996226=0.56
+  grow new partall-first	110681->62337=0.56 442460->249105=0.56 1769561->996225=0.56
+  grow new partall-last	110681->62337=0.56 442460->249105=0.56 1769561->996225=0.56
+set	(?:^|x)[a-z]+[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on absent-fill (183 -> 183)	none=1.00 one=1.00
+  grow new absent-fill	183->183=1.00 183->183=1.00 183->183=1.00
+  grow new absent0-fill	32910->32910=1.00 131214->131214=1.00 524430->524430=1.00
+  grow new far-fill	32973->32973=1.00 131277->131277=1.00 524493->524493=1.00
+set	(?:^|x).*=\d	new	dfa/unanchored/byte-class/emitted/none was attempt/none	worst 4.93 on far-fill (131275 -> 647500)	one=4.93 none=1.00 long=4.30
+  grow new far-fill	32971->162124=4.92 131275->647502=4.93 524491->2589004=4.94
+  grow new far-mid	32971->162124=4.92 131275->647500=4.93 524491->2589005=4.94
+  grow new cover-mid	32955->162045=4.92 131259->647421=4.93 524475->2588925=4.94
+set	(?:^|x).*=\d(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/none was attempt/none	worst 6.56 on far-fill (131285 -> 860597)	none=1.34 one=6.56 long=5.72
+  grow new far-fill	32981->215477=6.53 131285->860597=6.56 524501->3441077=6.56
+  grow new far-mid	32981->215477=6.53 131285->860597=6.56 524501->3441077=6.56
+  grow new cover-mid	32965->215372=6.53 131269->860492=6.56 524485->3440972=6.56
+set	(?:^|x).*=\d\b	new	dfa/unanchored/byte-class-bounded/emitted/none was attempt/none	worst 5.31 on far-fill (131283 -> 696674)	one=5.31 none=1.09 long=4.58
+  grow new far-fill	32979->174434=5.29 131283->696674=5.31 524499->2785634=5.31
+  grow new far-mid	32979->174434=5.29 131283->696674=5.31 524499->2785636=5.31
+  grow new cover-mid	32963->174349=5.29 131267->696589=5.31 524483->2785549=5.31
+set	(?:^|x).*=\d(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/3d[30-39]3b@2 was attempt/3d[30-39]3b@2	worst 1.00 on absent-fill (1671 -> 1673)	none=1.00
+  grow new absent-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new far-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new front-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+set	(?:^|x).*=\d$	not moved: compound
+set	(?:^|x)[^#]*#[a-z]	new	dfa/unanchored/memchr/emitted/none was attempt/none	worst 2.13 on dense (459019 -> 976647)	one=1.62 none=1.00 long=1.71 short=2.13
+  grow new dense	114800->244120=2.13 459019->976647=2.13 1835666->3907009=2.13
+  grow new dense-sp	109386->219076=2.00 437164->876673=2.01 1748276->3507051=2.01
+  grow new lines	38872->66421=1.71 157494->269621=1.71 630521->1079832=1.71
+set	(?:^|x)[^#]*#[a-z](?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 2.37 on dense-sp (428952 -> 1018639)	none=1.00 one=2.00 long=2.08 short=2.37
+  grow new dense-sp	107331->254562=2.37 428951->1018639=2.37 1715431->4074947=2.38
+  grow new lines	38737->80307=2.07 156861->325753=2.08 627908->1304412=2.08
+  grow new far-mid	33396->66737=2.00 132852->265649=2.00 530677->1061297=2.00
+set	(?:^|x)[^#]*#[a-z]\b	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 1.94 on dense-sp (453547 -> 879424)	one=1.51 none=1.00 long=1.60 short=1.94
+  grow new dense-sp	113481->219781=1.94 453547->879424=1.94 1813811->3517997=1.94
+  grow new lines	39182->62803=1.60 158740->254771=1.60 635499->1020198=1.61
+  grow new cover-mid	33379->50264=1.51 132835->200024=1.51 530659->799064=1.51
+set	(?:^|x)[^#]*#[a-z](?=;)	new	dfa/unanchored/memchr-bounded/emitted/23[61-7a]3b@0 was attempt/23[61-7a]3b@0	worst 1.00 on part-last-mid (1672 -> 1674)	none=1.00
+  grow new part-last-mid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new part-last-headmid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new absent0-mid	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+set	(?:^|x)[^#]*#[a-z]$	not moved: compound
+set	(?:^|x)q[^;!]*[;!]	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.18 on cover-mid (131267 -> 418080)	one=3.18 none=1.00 long=2.93 short=2.03
+  grow new cover-mid	32963->104736=3.18 131267->418080=3.18 524483->1671456=3.19
+  grow new far-mid	32979->104763=3.18 131283->418107=3.18 524499->1671483=3.19
+  grow new part-last-mid	32979->104763=3.18 131283->418107=3.18 524499->1671483=3.19
+set	(?:^|x)q[^;!]*[;!](?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.75 on cover-mid (131275 -> 491870)	none=1.00 one=3.75 long=3.41 short=2.26
+  grow new cover-mid	32971->123230=3.74 131275->491870=3.75 524491->1966430=3.75
+  grow new far-mid	32987->123264=3.74 131291->491904=3.75 524507->1966464=3.75
+  grow new part-last-mid	32987->123264=3.74 131291->491905=3.75 524507->1966464=3.75
+set	(?:^|x)q[^;!]*[;!]\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.95 on dense (631017 -> 1232948)	one=0.35 none=1.04 short=1.95
+  grow new dense	157824->308171=1.95 631017->1232948=1.95 2523789->4932057=1.95
+  grow new dense-sp	110728->115626=1.04 442507->462259=1.04 1769608->1848699=1.04
+  grow new partall-first	110728->115626=1.04 442507->462259=1.04 1769608->1848699=1.04
+set	(?:^|x)q[^;!]*[;!](?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.04 on dense-sp (442507 -> 462259)	none=1.04 one=0.35
+  grow new dense-sp	110728->115626=1.04 442507->462259=1.04 1769608->1848699=1.04
+  grow new partall-first	110728->115626=1.04 442507->462259=1.04 1769608->1848701=1.04
+  grow new partall-last	110728->115626=1.04 442507->462259=1.04 1769608->1848699=1.04
+set	(?:^|x)q[^;!]*[;!]$	not moved: compound
+set	(?:^|x)\w+\s[0-9]	new	dfa/unanchored/none/none/none was attempt/none	worst 3.87 on cover-fill (131254 -> 508122)	one=3.87 none=0.70 long=3.52 short=2.26
+  grow new cover-fill	32950->127193=3.86 131254->508121=3.87 524470->2031834=3.87
+  grow new far-fill	32966->127255=3.86 131270->508183=3.87 524486->2031897=3.87
+  grow new far-mid	32966->127255=3.86 131270->508183=3.87 524486->2031895=3.87
+set	(?:^|x)\w+\s[0-9](?:$|\s)	new	dfa/unanchored/none/none/none was attempt/none	worst 4.12 on far-fill (131276 -> 541024)	none=0.79 one=4.12 long=3.82 short=2.55
+  grow new far-fill	32972->135520=4.11 131276->541024=4.12 524492->2163042=4.12
+  grow new far-mid	32972->135520=4.11 131276->541024=4.12 524492->2163040=4.12
+  grow new cover-mid	32956->135454=4.11 131260->540958=4.12 524476->2162974=4.12
+set	(?:^|x)\w+\s[0-9]\b	new	dfa/unanchored/none/none/none was attempt/none	worst 3.00 on cover-mid (131255 -> 393428)	none=0.58 one=3.00 long=2.76 short=1.79
+  grow new cover-mid	32951->98515=2.99 131255->393427=3.00 524471->1573075=3.00
+  grow new far-fill	32967->98563=2.99 131271->393475=3.00 524488->1573123=3.00
+  grow new far-mid	32967->98563=2.99 131271->393475=3.00 524487->1573123=3.00
+set	(?:^|x)\w+\s[0-9](?=;)	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3 was attempt/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3	worst 1.00 on absent-fill (1673 -> 1678)	none=1.00
+  grow new absent-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+  grow new far-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+  grow new front-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+set	(?:^|x)\w+\s[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on cover-fill (131271 -> 131272)	none=1.00 one=1.00
+  grow new cover-fill	32967->32967=1.00 131271->131271=1.00 524487->524487=1.00
+  grow new absent-fill	192->192=1.00 192->192=1.00 192->192=1.00
+  grow new absent0-fill	32911->32911=1.00 131215->131215=1.00 524431->524431=1.00
+byte	(?:^|\W)[^,;]*;	new	dfa/unanchored/memchr/emitted/none was attempt/none	worst 1.95 on dense (540875 -> 1052958)	one=1.49 none=1.00 long=1.59 short=1.95
+  grow new dense	135266->263229=1.95 540875->1052959=1.95 2163311->4211875=1.95
+  grow new partall-semi	135343->263305=1.95 540967->1053034=1.95 2163463->4211950=1.95
+  grow new dense-sp	114787->220409=1.92 458982->881786=1.92 1835680->3527000=1.92
+byte	(?:^|\W)[^,;]*;(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 2.24 on dense-sp (491757 -> 1101357)	none=1.00 one=1.88 long=1.95 short=2.24
+  grow new dense-sp	122994->275328=2.24 491757->1101357=2.24 1966740->4405162=2.24
+  grow new lines	38794->75469=1.95 157104->306155=1.95 628887->1225952=1.95
+  grow new lines-fill	38794->75469=1.95 157104->306155=1.95 628887->1225952=1.95
+byte	(?:^|\W)[^,;]*;\b	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 1.54 on partall-semi (680156 -> 1044677)	none=1.00 one=1.05 short=1.54
+  grow new partall-semi	170099->261092=1.53 680156->1044677=1.54 2720384->4179017=1.54
+  grow new absent-mid	659->742=1.13 1811->1894=1.05 6419->6502=1.01
+  grow new absent0-fill	518->518=1.00 1670->1670=1.00 6278->6278=1.00
+byte	(?:^|\W)[^,;]*;(?=;)	new	dfa/unanchored/memchr-bounded/emitted/3b3b@1 was attempt/3b3b@1	worst 1.62 on partall-semi (778609 -> 1262034)	none=1.00 short=1.62
+  grow new partall-semi	194704->315528=1.62 778609->1262034=1.62 3114229->5048059=1.62
+  grow new absent0-fill	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new absent0-mid	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+byte	(?:^|\W)[^,;]*;$	not moved: compound
+byte	(?:^|\W)q[^;]*;	new	dfa/landmark-walk/byte-class/emitted/none was attempt/none	worst 2.68 on front-fill (458923 -> 1229586)	one=1.07 none=2.68 long=0.93 short=1.92
+  grow new front-fill	114859->307521=2.68 458923->1229586=2.68 1835179->4917847=2.68
+  grow new dense	135266->260225=1.92 540875->1040723=1.92 2163311->4162715=1.92
+  grow new partall-semi	135343->260292=1.92 540967->1040847=1.92 2163463->4163067=1.92
+byte	(?:^|\W)q[^;]*;(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.61 on front-fill (458928 -> 1196843)	none=2.61 one=1.48 long=0.98 short=1.90
+  grow new front-fill	114864->299354=2.61 458928->1196843=2.61 1835184->4786801=2.61
+  grow new dense-sp	122994->233603=1.90 491757->934281=1.90 1966740->3736721=1.90
+  grow new dense	126034->186570=1.48 503890->745821=1.48 2015314->2982825=1.48
+byte	(?:^|\W)q[^;]*;\b	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.47 on front-fill (458928 -> 1131280)	one=1.06 none=2.47
+  grow new front-fill	114864->282943=2.46 458928->1131280=2.47 1835184->4524629=2.47
+  grow new cover-fill	115282->283398=2.46 460498->1132886=2.46 1841362->4530842=2.46
+  grow new far-fill	115364->283556=2.46 460580->1133045=2.46 1841444->4531001=2.46
+byte	(?:^|\W)q[^;]*;(?=;)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.47 on front-fill (458928 -> 1131280)	none=2.47 short=1.76
+  grow new front-fill	114864->282943=2.46 458929->1131280=2.47 1835184->4524630=2.47
+  grow new cover-fill	115282->283397=2.46 460498->1132886=2.46 1841362->4530842=2.46
+  grow new part-first-fill	115364->283556=2.46 460580->1133045=2.46 1841444->4531001=2.46
+byte	(?:^|\W)q[^;]*;$	not moved: compound
+byte	(?:^|\W)\w+@\w+	new	dfa/unanchored/byte-class/emitted/none was attempt/none	worst 3.75 on cover-mid (149226 -> 558885)	one=3.75 none=1.00 long=3.30 short=2.13
+  grow new cover-mid	37482->139941=3.73 149226->558885=3.75 596202->2234661=3.75
+  grow new cover-fill	37482->139941=3.73 149226->558885=3.75 596202->2234661=3.75
+  grow new lines-fill	43863->144516=3.29 177773->586370=3.30 711756->2348181=3.30
+byte	(?:^|\W)\w+@\w+(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/none was attempt/none	worst 5.32 on cover-mid (132837 -> 706401)	one=5.32 none=1.12 long=4.70 short=2.62
+  grow new cover-mid	33381->176865=5.30 132837->706401=5.32 530661->2824545=5.32
+  grow new cover-fill	33381->176865=5.30 132837->706401=5.32 530662->2824545=5.32
+  grow new lines-fill	38839->182260=4.69 157275->739524=4.70 629566->2961501=4.70
+byte	(?:^|\W)\w+@\w+\b	new	dfa/unanchored/byte-class-bounded/emitted/none was attempt/none	worst 3.75 on cover-mid (149228 -> 558891)	one=3.75 none=1.00 long=3.28 short=2.07
+  grow new cover-mid	37484->139947=3.73 149228->558891=3.75 596204->2234667=3.75
+  grow new cover-fill	37484->139947=3.73 149228->558891=3.75 596204->2234667=3.75
+  grow new lines	44117->144476=3.27 178807->586174=3.28 715900->2347364=3.28
+byte	(?:^|\W)\w+@\w+(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/none was attempt/none	worst 1.00 on absent0-fill (1670 -> 1668)	none=1.00
+  grow new absent0-fill	518->516=1.00 1670->1668=1.00 6278->6276=1.00
+  grow new absent0-mid	518->516=1.00 1670->1668=1.00 6278->6276=1.00
+  grow new absent0-dot	518->516=1.00 1670->1668=1.00 6278->6276=1.00
+byte	(?:^|\W)\w+@\w+$	not moved: compound
+byte	(?:^|\W)"[^"]*"	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.87 on partall-semi (504835 -> 943909)	one=1.40 none=1.00 long=1.45 short=1.87
+  grow new partall-semi	126335->236028=1.87 504835->943909=1.87 2019179->3775465=1.87
+  grow new dense	126270->235982=1.87 504887->943822=1.87 2019114->3775418=1.87
+  grow new words	46120->84313=1.83 183867->337138=1.83 735310->1348522=1.83
+byte	(?:^|\W)"[^"]*"(?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 2.21 on dense-sp (475381 -> 1048683)	none=1.27 one=1.27 short=2.21
+  grow new dense-sp	118954->262176=2.20 475381->1048684=2.21 1901089->4194712=2.21
+  grow new words	51958->112399=2.16 207255->449446=2.17 828890->1797858=2.17
+  grow new part-first-mid	101295->128803=1.27 404399->514000=1.27 1616816->2054788=1.27
+byte	(?:^|\W)"[^"]*"\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.98 on nohit (377047 -> 745692)	one=1.16 none=1.00 long=1.22 short=1.98
+  grow new nohit	94336->186501=1.98 377047->745692=1.98 1507891->2982458=1.98
+  grow new part-last-headmid	94554->186650=1.97 377265->745841=1.98 1508109->2982605=1.98
+  grow new part-first-headmid	94554->186650=1.97 377265->745841=1.98 1508109->2982605=1.98
+byte	(?:^|\W)"[^"]*"(?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.91 on partall-semi (560624 -> 1068308)	none=1.15 short=1.91
+  grow new partall-semi	140276->267147=1.90 560624->1068308=1.91 2242017->4273528=1.91
+  grow new absent0-mid	114860->132553=1.15 458924->530038=1.15 1835180->2119979=1.16
+  grow new cover-mid	114939->132636=1.15 459003->530121=1.15 1835259->2120061=1.16
+byte	(?:^|\W)"[^"]*"$	not moved: compound
+byte	(?:^|\W)k[^\n]*!	new	dfa/landmark-walk/byte-class/emitted/none was attempt/none	worst 2.64 on front-fill (458923 -> 1213205)	one=1.49 none=2.64 long=0.93
+  grow new front-fill	114859->303428=2.64 458923->1213205=2.64 1835180->4852313=2.64
+  grow new dense	33954->50439=1.49 135330->200967=1.49 540834->803079=1.48
+  grow new partall-semi	33981->50455=1.48 135357->200983=1.48 540861->803095=1.48
+byte	(?:^|\W)k[^\n]*!(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.47 on front-fill (458928 -> 1131331)	none=2.47 one=1.76 long=1.09
+  grow new front-fill	114864->282994=2.46 458928->1131331=2.47 1835184->4524679=2.47
+  grow new dense-sp	37063->65034=1.75 147625->259138=1.76 590023->1035786=1.76
+  grow new dense	37033->59668=1.61 147625->237844=1.61 589993->950548=1.61
+byte	(?:^|\W)k[^\n]*!\b	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.68 on front-fill (458928 -> 1229600)	one=0.88 none=2.68
+  grow new front-fill	114864->307535=2.68 458928->1229600=2.68 1835184->4917860=2.68
+  grow new cover-fill	115282->307970=2.67 460498->1231187=2.67 1841362->4924057=2.67
+  grow new part-first-fill	115364->308151=2.67 460580->1231368=2.67 1841444->4924236=2.67
+byte	(?:^|\W)k[^\n]*!(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/213b@0 was attempt/213b@0	worst 3.80 on partall-semi (143551 -> 544978)	none=1.00 one=3.80
+  grow new partall-semi	36031->136402=3.79 143551->544978=3.80 573631->2179282=3.80
+  grow new absent0-fill	521->522=1.00 1673->1674=1.00 6281->6282=1.00
+  grow new absent0-mid	521->522=1.00 1673->1674=1.00 6281->6282=1.00
+byte	(?:^|\W)k[^\n]*!$	not moved: compound
+run	(?:^|\W)a.*zz	new	dfa/unanchored/byte-class/emitted/7a7a@1 was attempt/7a7a@1	worst 3.39 on dense (150996 -> 511415)	one=3.39 none=1.00 long=2.50
+  grow new dense	37911->128023=3.38 150997->511415=3.39 603159->2044951=3.39
+  grow new dense-sp	37810->115610=3.06 150450->461722=3.07 601010->1846170=3.07
+  grow new far-mid	37555->105255=2.80 149299->419751=2.81 596275->1677735=2.81
+run	(?:^|\W)a.*zz(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/7a7a@1 was attempt/7a7a@1	worst 4.35 on dense-sp (144986 -> 631058)	none=1.00 one=4.35 long=3.44
+  grow new dense-sp	36442->157970=4.33 144986->631058=4.35 579162->2523411=4.36
+  grow new far-mid	33453->127877=3.82 132909->509957=3.84 530733->2038277=3.84
+  grow new cover-mid	33437->127815=3.82 132893->509895=3.84 530717->2038215=3.84
+run	(?:^|\W)a.*zz\b	new	dfa/unanchored/byte-class-bounded/emitted/7a7a@1 was attempt/7a7a@1	worst 3.83 on dense (157548 -> 603149)	none=1.00 one=3.83 long=2.88
+  grow new dense	39549->150965=3.82 157548->603149=3.83 629373->2411957=3.83
+  grow new dense-sp	39174->135394=3.46 155910->540898=3.47 622854->2162914=3.47
+  grow new far-mid	37555->123704=3.29 149299->493496=3.31 596275->1972665=3.31
+run	(?:^|\W)a.*zz(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/7a7a3b@1 was attempt/7a7a3b@1	worst 1.00 on absent0-fill (1675 -> 1676)	none=1.00
+  grow new absent0-fill	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-mid	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-dot	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+run	(?:^|\W)a.*zz$	not moved: compound
+run	(?:^|\W)[^#]*##	new	dfa/unanchored/memchr/emitted/2323@1 was attempt/2323@1	worst 1.80 on words (332454 -> 598012)	one=1.78 none=1.00 long=1.77 short=1.80
+  grow new words	83022->149211=1.80 332454->598012=1.80 1329906->2392657=1.80
+  grow new dense	166395->298198=1.79 665405->1192918=1.79 2661843->4772533=1.79
+  grow new far-fill	37555->66717=1.78 149299->265629=1.78 596275->1061277=1.78
+run	(?:^|\W)[^#]*##(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 2.25 on far-fill (132908 -> 298495)	none=1.00 one=2.25 long=2.22 short=2.15
+  grow new far-fill	33452->75007=2.24 132908->298495=2.25 530732->1192447=2.25
+  grow new far-mid	33452->75007=2.24 132908->298495=2.25 530732->1192447=2.25
+  grow new cover-mid	33436->74961=2.24 132892->298449=2.25 530717->1192401=2.25
+run	(?:^|\W)[^#]*##\b	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 1.07 on absent-fill (1877 -> 2003)	one=1.07 none=1.00
+  grow new absent-fill	725->851=1.17 1877->2003=1.07 6485->6611=1.02
+  grow new absent-mid	725->851=1.17 1877->2003=1.07 6485->6611=1.02
+  grow new absent0-fill	520->524=1.01 1672->1676=1.00 6280->6284=1.00
+run	(?:^|\W)[^#]*##(?=;)	new	dfa/unanchored/memchr-bounded/emitted/23233b@1 was attempt/23233b@1	worst 1.00 on absent0-fill (1674 -> 1677)	none=1.00
+  grow new absent0-fill	522->525=1.01 1674->1677=1.00 6282->6285=1.00
+  grow new absent0-mid	522->525=1.01 1674->1677=1.00 6282->6285=1.00
+  grow new absent0-dot	522->525=1.01 1674->1677=1.00 6282->6285=1.00
+run	(?:^|\W)[^#]*##$	not moved: compound
+run	(?:^|\W)\s*#.*-->	new	dfa/unanchored/byte-class/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 3.25 on dense (150411 -> 488981)	one=3.25 none=1.03 long=2.26
+  grow new dense	37771->122389=3.24 150411->488981=3.25 600971->1955349=3.25
+  grow new dense-sp	37643->112542=2.99 150021->449584=3.00 599411->1797732=3.00
+  grow new far-mid	37530->90914=2.42 149274->362402=2.43 596250->1448354=2.43
+run	(?:^|\W)\s*#.*-->(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 4.36 on dense-sp (142997 -> 622843)	one=4.36 none=1.00 long=2.97
+  grow new dense-sp	35887->155936=4.35 142997->622843=4.36 571292->2490632=4.36
+  grow new far-mid	33426->103327=3.09 132882->411679=3.10 530706->1645087=3.10
+  grow new cover-mid	33411->103268=3.09 132867->411620=3.10 530691->1645029=3.10
+run	(?:^|\W)\s*#.*-->\b	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 1.03 on partall-last (121476 -> 124752)	none=1.03
+  grow new partall-last	30447->31265=1.03 121476->124752=1.03 485676->498782=1.03
+  grow new partall-semi	38042->39065=1.03 151853->155948=1.03 607098->623481=1.03
+  grow new part-last-fill	533->533=1.00 1685->1685=1.00 6293->6293=1.00
+run	(?:^|\W)\s*#.*-->(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e3b@2 was attempt/2d2d3e3b@2	worst 1.03 on dense (103961 -> 106694)	none=1.03
+  grow new dense	26044->26729=1.03 103961->106694=1.03 415629->426554=1.03
+  grow new dense-sp	22362->22950=1.03 89130->91473=1.03 356335->365700=1.03
+  grow new partall-last	31264->32086=1.03 124744->128023=1.03 498781->511891=1.03
+run	(?:^|\W)\s*#.*-->$	not moved: compound
+run	(?:^|\W)[a-z ]*zq	new	dfa/unanchored/byte-class/emitted/7a71@0 was attempt/7a71@0	worst 2.23 on cover-mid (132846 -> 296746)	one=2.23 none=1.00 long=2.09 short=1.94
+  grow new cover-mid	33390->74410=2.23 132846->296746=2.23 530671->1186091=2.24
+  grow new absent-mid	33438->74509=2.23 132894->296845=2.23 530718->1186192=2.24
+  grow new lines	39937->83224=2.08 161835->337566=2.09 647924->1351733=2.09
+run	(?:^|\W)[a-z ]*zq(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 2.73 on cover-mid (132855 -> 362382)	none=1.00 one=2.73 long=2.60 short=2.29
+  grow new cover-mid	33399->90893=2.72 132855->362381=2.73 530679->1448334=2.73
+  grow new lines	39504->102714=2.60 159968->416618=2.60 640346->1668275=2.61
+  grow new dense-sp	105412->241108=2.29 421405->964255=2.29 1685707->3857661=2.29
+run	(?:^|\W)[a-z ]*zq\b	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 2.36 on cover-mid (132857 -> 313149)	none=1.00 one=2.36 long=2.18 short=1.97
+  grow new cover-mid	33401->78525=2.35 132857->313149=2.36 530681->1251645=2.36
+  grow new lines	40401->88124=2.18 163703->357442=2.18 655391->1431321=2.18
+  grow new dense	116068->228564=1.97 464321->914737=1.97 1857333->3659429=1.97
+run	(?:^|\W)[a-z ]*zq(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/7a713b@0 was attempt/7a713b@0	worst 1.00 on part-last-mid (1672 -> 1674)	none=1.00
+  grow new part-last-mid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new part-last-headmid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new absent0-mid	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+run	(?:^|\W)[a-z ]*zq$	not moved: compound
+run	(?:^|\W)y.*?end	new	dfa/unanchored/byte-class/emitted/656e64@2 was attempt/656e64@2	worst 2.81 on far-mid (149300 -> 419777)	one=2.81 none=1.03 long=2.50 short=1.95
+  grow new far-mid	37556->105281=2.80 149300->419777=2.81 596276->1677761=2.81
+  grow new cover-mid	37538->105229=2.80 149282->419725=2.81 596258->1677709=2.81
+  grow new cover-fill	37538->95003=2.53 149282->378779=2.54 596258->1513883=2.54
+run	(?:^|\W)y.*?end(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/656e64@2 was attempt/656e64@2	worst 3.84 on far-mid (132906 -> 509989)	none=1.03 one=3.84 long=3.45 short=2.50
+  grow new far-mid	33450->127909=3.82 132906->509989=3.84 530730->2038309=3.84
+  grow new cover-mid	33434->127847=3.82 132890->509927=3.84 530714->2038247=3.84
+  grow new lines	41149->141840=3.45 166591->575382=3.45 666777->2304018=3.46
+run	(?:^|\W)y.*?end\b	new	dfa/unanchored/byte-class-bounded/emitted/656e64@2 was attempt/656e64@2	worst 2.87 on far-mid (149300 -> 427992)	none=1.03 one=2.87 long=2.55 short=2.03
+  grow new far-mid	37556->107352=2.86 149300->427992=2.87 596276->1710552=2.87
+  grow new cover-mid	37538->107300=2.86 149282->427940=2.87 596258->1710500=2.87
+  grow new lines	46534->118749=2.55 188542->481653=2.55 754774->1928637=2.56
+run	(?:^|\W)y.*?end(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/656e643b@3 was attempt/656e643b@3	worst 1.00 on front-dot (1670 -> 1671)	none=1.00
+  grow new front-dot	518->519=1.00 1670->1671=1.00 6278->6279=1.00
+  grow new absent0-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+  grow new heads	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+run	(?:^|\W)y.*?end$	not moved: compound
+run	(?:^|\W)id=\d+;end	new	dfa/unanchored/byte-class/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.09 on dense (385973 -> 808161)	one=1.10 none=1.00 short=2.09
+  grow new dense	96548->202056=2.09 385973->808161=2.09 1544005->3233109=2.09
+  grow new dense-sp	100296->183672=1.83 401457->735556=1.83 1605856->2942607=1.83
+  grow new words	101916->134628=1.32 408633->539698=1.32 1634981->2159294=1.32
+run	(?:^|\W)id=\d+;end(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.74 on dense-sp (350688 -> 961613)	none=1.00 one=0.98 short=2.74
+  grow new dense-sp	87650->240122=2.74 350688->961613=2.74 1402760->3846944=2.74
+  grow new words	90835->161009=1.77 364085->645307=1.77 1456625->2581709=1.77
+  grow new front-fill	519->523=1.01 1671->1675=1.00 6279->6283=1.00
+run	(?:^|\W)id=\d+;end\b	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.27 on dense (391433 -> 888246)	none=1.00 one=1.13 short=2.27
+  grow new dense	97913->222081=2.27 391433->888246=2.27 1565848->3553478=2.27
+  grow new dense-sp	101523->202081=1.99 406371->809270=1.99 1625514->3237496=1.99
+  grow new words	102597->148471=1.45 411363->595204=1.45 1645905->2381391=1.45
+run	(?:^|\W)id=\d+;end(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e643b@5 was attempt/[30-39]3b656e643b@5	worst 1.00 on part-first-fill (1687 -> 1687)	none=1.00
+  grow new part-first-fill	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-mid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-headmid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+run	(?:^|\W)id=\d+;end$	not moved: compound
+run	(?:^|\W)\w+==	new	dfa/unanchored/byte-class/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 3.41 on cover-mid (149298 -> 509796)	one=3.41 none=1.02 long=2.87 short=1.68
+  grow new cover-mid	37554->127716=3.40 149298->509796=3.41 596274->2038116=3.42
+  grow new cover-fill	37554->127716=3.40 149298->509796=3.41 596274->2038116=3.42
+  grow new lines	47421->135895=2.87 192212->551346=2.87 769521->2207825=2.87
+run	(?:^|\W)\w+==(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 4.95 on cover-mid (132909 -> 657325)	none=1.02 one=4.95 long=4.12 short=2.11
+  grow new cover-mid	33453->164653=4.92 132909->657325=4.95 530733->2628013=4.95
+  grow new cover-fill	33453->164653=4.92 132909->657325=4.95 530733->2628013=4.95
+  grow new lines	42391->174449=4.12 171708->707806=4.12 687325->2834403=4.12
+run	(?:^|\W)\w+==\b	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 1.07 on absent-fill (1902 -> 2029)	one=1.07 none=1.02
+  grow new absent-fill	750->877=1.17 1902->2029=1.07 6510->6637=1.02
+  grow new absent-mid	750->877=1.17 1902->2029=1.07 6510->6637=1.02
+  grow new heads	168090->172188=1.02 672363->688749=1.02 2689455->2754993=1.02
+run	(?:^|\W)\w+==(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a]3d3d3b@3 was attempt/[30-3941-5a5f61-7a]3d3d3b@3	worst 1.00 on absent-fill (1675 -> 1678)	none=1.00
+  grow new absent-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new far-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new front-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+run	(?:^|\W)\w+==$	not moved: compound
+run	(?:^|\W)[^,]*\r\n	new	dfa/unanchored/memchr/emitted/0d0a@0 was attempt/0d0a@0	worst 3.58 on dense (134559 -> 481864)	one=3.58 none=1.00
+  grow new dense	33767->120597=3.57 134559->481864=3.58 537575->1926933=3.58
+  grow new dense-sp	33661->109405=3.25 134013->437085=3.26 535421->1747805=3.26
+  grow new words	33271->101824=3.06 132446->407319=3.08 529173->1629135=3.08
+run	(?:^|\W)[^,]*\r\n(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 4.15 on dense-sp (144944 -> 600951)	none=1.00 one=4.15
+  grow new dense-sp	36400->150391=4.13 144944->600951=4.15 579120->2403191=4.15
+  grow new words	34450->132237=3.84 137137->529063=3.86 547908->2116019=3.86
+  grow new lines	33270->108337=3.26 132336->438439=3.31 528675->1755960=3.32
+run	(?:^|\W)[^,]*\r\n\b	new	dfa/unanchored/memchr-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 1.00 on part-last-fill (1672 -> 1673)	one=0.88 none=1.00
+  grow new part-last-fill	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+  grow new part-last-mid	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+  grow new part-last-headmid	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+run	(?:^|\W)[^,]*\r\n(?=;)	new	dfa/unanchored/memchr-bounded/emitted/0d0a3b@2 was attempt/0d0a3b@2	worst 1.03 on partall-semi (151770 -> 155867)	none=1.03
+  grow new partall-semi	38001->39026=1.03 151770->155867=1.03 606846->623231=1.03
+  grow new absent-fill	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+  grow new far-fill	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+run	(?:^|\W)[^,]*\r\n$	not moved: compound
+set	(?:^|\W)[a-z]+[0-9]	new	dfa/unanchored/byte-class/none/none was attempt/none	worst 4.00 on cover-mid (131246 -> 524473)	one=4.00 none=0.81 long=3.60 short=2.32
+  grow new cover-mid	32942->131257=3.98 131246->524473=4.00 524462->2097337=4.00
+  grow new cover-fill	32942->131257=3.98 131246->524473=4.00 524462->2097339=4.00
+  grow new lines	38835->134636=3.47 150615->541928=3.60 600713->2168711=3.61
+set	(?:^|\W)[a-z]+[0-9](?:$|\s)	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 5.74 on cover-mid (131252 -> 753922)	none=1.23 one=5.74 long=5.27 short=3.02
+  grow new cover-mid	32948->188674=5.73 131252->753922=5.74 524468->3014915=5.75
+  grow new cover-fill	32948->188674=5.73 131252->753923=5.74 524468->3014915=5.75
+  grow new lines	38175->193727=5.07 147927->779280=5.27 589939->3118391=5.29
+set	(?:^|\W)[a-z]+[0-9]\b	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 4.50 on cover-mid (131247 -> 590024)	none=1.00 one=4.50 long=4.02 short=2.49
+  grow new cover-mid	32943->147656=4.48 131247->590024=4.50 524463->2359498=4.50
+  grow new cover-fill	32943->147656=4.48 131248->590024=4.50 524463->2359496=4.50
+  grow new lines	38988->151333=3.88 151236->608713=4.02 603200->2435835=4.04
+set	(?:^|\W)[a-z]+[0-9](?=;)	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 2.40 on partall-semi (434282 -> 1040388)	none=0.83 short=2.40
+  grow new partall-semi	108650->260100=2.39 434282->1040388=2.40 1736810->4161540=2.40
+  grow new nohit	114774->95638=0.83 458838->382358=0.83 1835094->1529239=0.83
+  grow new part-last-headmid	114886->95706=0.83 458950->382426=0.83 1835206->1529306=0.83
+set	(?:^|\W)[a-z]+[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on absent-fill (184 -> 184)	none=1.00 one=1.00
+  grow new absent-fill	184->184=1.00 184->184=1.00 184->184=1.00
+  grow new absent0-fill	32911->32911=1.00 131215->131215=1.00 524431->524431=1.00
+  grow new far-fill	33031->33031=1.00 131335->131335=1.00 524551->524551=1.00
+set	(?:^|\W).*=\d	new	dfa/unanchored/memchr/emitted/none was attempt/none	worst 7.37 on cover-mid (131259 -> 967275)	one=7.37 none=1.00 long=6.34
+  grow new cover-mid	32955->242043=7.34 131259->967275=7.37 524475->3868205=7.38
+  grow new cover-fill	32955->242043=7.34 131259->967275=7.37 524475->3868203=7.38
+  grow new far-fill	32971->242157=7.34 131275->967373=7.37 524493->3868241=7.38
+set	(?:^|\W).*=\d(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 8.87 on cover-mid (131269 -> 1163949)	none=1.00 one=8.87 long=7.49
+  grow new cover-mid	32965->291260=8.84 131269->1163948=8.87 524485->4654701=8.87
+  grow new cover-fill	32965->291260=8.84 131269->1163949=8.87 524485->4654701=8.87
+  grow new far-fill	32981->291397=8.84 131285->1164070=8.87 524501->4654762=8.87
+set	(?:^|\W).*=\d\b	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 7.49 on cover-mid (131270 -> 983662)	one=7.49 none=1.00 long=6.36
+  grow new cover-mid	32966->246142=7.47 131270->983662=7.49 524486->3933743=7.50
+  grow new cover-fill	32966->246142=7.47 131270->983662=7.49 524486->3933744=7.50
+  grow new far-mid	32982->246257=7.47 131286->983762=7.49 524502->3933782=7.50
+set	(?:^|\W).*=\d(?=;)	new	dfa/unanchored/memchr-bounded/emitted/3d[30-39]3b@2 was attempt/3d[30-39]3b@2	worst 1.03 on partall-semi (151771 -> 155867)	none=1.03
+  grow new partall-semi	38002->39026=1.03 151771->155867=1.03 606847->623231=1.03
+  grow new absent-fill	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+  grow new far-fill	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+set	(?:^|\W).*=\d$	not moved: compound
+set	(?:^|\W)[^#]*#[a-z]	new	dfa/unanchored/memchr/emitted/none was attempt/none	worst 2.12 on dense (504902 -> 1071653)	one=1.99 none=1.00 long=2.01 short=2.12
+  grow new dense	126270->267873=2.12 504902->1071653=2.12 2019168->4287114=2.12
+  grow new words	69265->143124=2.07 275091->573384=2.08 1100401->2294196=2.08
+  grow new dense-sp	111502->227951=2.04 445424->912165=2.05 1781112->3649023=2.05
+set	(?:^|\W)[^#]*#[a-z](?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 2.48 on dense-sp (434413 -> 1078703)	none=1.00 one=2.25 long=2.29 short=2.48
+  grow new dense-sp	108697->269570=2.48 434413->1078703=2.48 1737277->4315235=2.48
+  grow new lines	38839->88879=2.29 157275->360533=2.29 629566->1443688=2.29
+  grow new far-mid	33397->74961=2.24 132853->298449=2.25 530677->1192401=2.25
+set	(?:^|\W)[^#]*#[a-z]\b	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 2.04 on dense (514742 -> 1048738)	one=1.67 none=1.00 long=1.73 short=2.04
+  grow new dense	128728->262173=2.04 514742->1048738=2.04 2058490->4195398=2.04
+  grow new dense-sp	113563->223875=1.97 453629->895801=1.97 1813893->3583505=1.98
+  grow new words	70180->135561=1.93 278602->543011=1.95 1114445->2172538=1.95
+set	(?:^|\W)[^#]*#[a-z](?=;)	new	dfa/unanchored/memchr-bounded/emitted/23[61-7a]3b@0 was attempt/23[61-7a]3b@0	worst 1.00 on part-last-mid (1672 -> 1674)	none=1.00
+  grow new part-last-mid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new part-last-headmid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new absent0-mid	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+set	(?:^|\W)[^#]*#[a-z]$	not moved: compound
+set	(?:^|\W)q[^;!]*[;!]	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.18 on cover-mid (131267 -> 418078)	one=3.18 none=1.00 long=2.91 short=1.94
+  grow new cover-mid	32963->104734=3.18 131267->418078=3.18 524483->1671454=3.19
+  grow new far-mid	32979->104761=3.18 131283->418105=3.18 524499->1671481=3.19
+  grow new part-last-mid	32979->104761=3.18 131283->418105=3.18 524499->1671481=3.19
+set	(?:^|\W)q[^;!]*[;!](?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.75 on cover-mid (131275 -> 491866)	none=1.00 one=3.75 long=3.39 short=2.15
+  grow new cover-mid	32971->123226=3.74 131275->491866=3.75 524491->1966426=3.75
+  grow new far-mid	32987->123261=3.74 131291->491901=3.75 524507->1966461=3.75
+  grow new part-last-mid	32988->123261=3.74 131291->491901=3.75 524507->1966461=3.75
+set	(?:^|\W)q[^;!]*[;!]\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.00 on absent0-dot (1672 -> 1671)	one=0.75 none=1.00
+  grow new absent0-dot	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new heads	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new front-dot	519->518=1.00 1671->1670=1.00 6279->6278=1.00
+set	(?:^|\W)q[^;!]*[;!](?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.88 on partall-semi (631074 -> 1183957)	none=1.00 short=1.88
+  grow new partall-semi	157839->296002=1.88 631074->1183957=1.88 2524015->4735777=1.88
+  grow new absent0-dot	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new heads	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+set	(?:^|\W)q[^;!]*[;!]$	not moved: compound
+set	(?:^|\W)\w+\s[0-9]	new	dfa/unanchored/byte-class/none/none was attempt/none	worst 3.55 on cover-mid (147650 -> 524505)	one=3.55 none=0.73 long=3.21 short=2.22
+  grow new cover-mid	37058->131289=3.54 147650->524505=3.55 590018->2097369=3.55
+  grow new cover-fill	37058->131289=3.54 147650->524505=3.55 590018->2097369=3.55
+  grow new lines	43476->134636=3.10 168720->541928=3.21 672974->2168710=3.22
+set	(?:^|\W)\w+\s[0-9](?:$|\s)	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 5.62 on cover-mid (131260 -> 737577)	none=1.19 one=5.62 long=5.15 short=3.12
+  grow new cover-mid	32956->184617=5.60 131260->737577=5.62 524476->2949417=5.62
+  grow new cover-fill	32956->184617=5.60 131260->737577=5.62 524476->2949417=5.62
+  grow new lines	38226->189629=4.96 148134->762893=5.15 590768->3052855=5.17
+set	(?:^|\W)\w+\s[0-9]\b	new	dfa/unanchored/byte-class-bounded/none/none was attempt/none	worst 4.00 on cover-mid (147651 -> 590060)	none=0.87 one=4.00 long=3.59 short=2.42
+  grow new cover-mid	37059->147692=3.99 147651->590060=4.00 590019->2359533=4.00
+  grow new cover-fill	37059->147692=3.99 147651->590061=4.00 590019->2359532=4.00
+  grow new lines	43697->151333=3.46 169373->608713=3.59 675507->2435835=3.61
+set	(?:^|\W)\w+\s[0-9](?=;)	new	dfa/unanchored/byte-class-bounded/emitted/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3 was attempt/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3	worst 1.00 on absent-fill (1675 -> 1678)	none=1.00
+  grow new absent-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new far-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new front-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+set	(?:^|\W)\w+\s[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on absent-fill (200 -> 200)	none=1.00 one=1.00
+  grow new absent-fill	200->200=1.00 200->200=1.00 200->200=1.00
+  grow new absent0-fill	32918->32918=1.00 131222->131222=1.00 524438->524438=1.00
+  grow new far-fill	33066->33066=1.00 131370->131370=1.00 524586->524586=1.00
+byte	(?:^|foo)[^,;]*;	new	dfa/landmark-walk/byte-class/dominated/none was attempt/none	worst 2.23 on part-last-headmid (132851 -> 296798)	one=2.23 none=1.01 long=2.13 short=1.98
+  grow new part-last-headmid	33395->74461=2.23 132851->296797=2.23 530675->1186141=2.24
+  grow new far-fill	33395->74461=2.23 132851->296797=2.23 530675->1186141=2.24
+  grow new far-mid	33395->74461=2.23 132851->296797=2.23 530675->1186142=2.24
+byte	(?:^|foo)[^,;]*;(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 2.36 on far-fill (132861 -> 313209)	none=1.98 one=2.36 long=2.27 short=2.03
+  grow new far-fill	33405->78585=2.35 132861->313209=2.36 530685->1251705=2.36
+  grow new far-mid	33405->78585=2.35 132861->313209=2.36 530685->1251705=2.36
+  grow new far-dot	33405->78585=2.35 132861->313209=2.36 530685->1251705=2.36
+byte	(?:^|foo)[^,;]*;\b	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 1.88 on dense (428828 -> 808287)	none=1.83 one=1.07 short=1.88
+  grow new dense	107199->201986=1.88 428828->808287=1.88 1715344->3233492=1.89
+  grow new partall-semi	82073->149737=1.82 327833->598474=1.83 1310873->2393422=1.83
+  grow new dense-sp	111883->145188=1.30 447172->580506=1.30 1788318->2322331=1.30
+byte	(?:^|foo)[^,;]*;(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/3b3b@1 was attempt/3b3b@1	worst 1.00 on absent0-fill (1672 -> 1669)	none=1.00 one=0.30
+  grow new absent0-fill	520->517=0.99 1672->1669=1.00 6280->6277=1.00
+  grow new absent0-mid	520->517=0.99 1672->1669=1.00 6280->6277=1.00
+  grow new absent0-dot	520->517=0.99 1672->1669=1.00 6280->6277=1.00
+byte	(?:^|foo)[^,;]*;$	not moved: compound
+byte	(?:^|foo)q[^;]*;	new	dfa/landmark-walk/none/emitted/none was attempt/none	worst 2.22 on front-fill (524528 -> 1164092)	one=1.07 none=2.22 long=0.87 short=1.79
+  grow new front-fill	131312->291179=2.22 524528->1164092=2.22 2097392->4655745=2.22
+  grow new dense	111973->199972=1.79 447938->800213=1.79 1791798->3201177=1.79
+  grow new partall-first	109501->170391=1.56 437764->681234=1.56 1751247->2725348=1.56
+byte	(?:^|foo)q[^;]*;(?:$|\s)	new	dfa/landmark-walk/none/emitted/none was attempt/none	worst 3.14 on absent-fill (344369 -> 1082294)	none=3.14 one=0.75 long=1.02 short=1.96
+  grow new absent-fill	86321->270821=3.14 344369->1082294=3.14 1376561->4328187=3.14
+  grow new front-fill	119013->295304=2.48 475365->1180505=2.48 1900773->4721311=2.48
+  grow new dense-sp	98414->193218=1.96 393332->772499=1.96 1573379->3090434=1.96
+byte	(?:^|foo)q[^;]*;\b	new	dfa/landmark-walk/none/emitted/none was attempt/none	worst 2.00 on front-fill (557304 -> 1114943)	one=1.07 none=2.00 short=1.76
+  grow new front-fill	139512->278894=2.00 557304->1114943=2.00 2228472->4459140=2.00
+  grow new cover-fill	139937->279351=2.00 558881->1116552=2.00 2234657->4465356=2.00
+  grow new far-fill	140052->279510=2.00 558996->1116711=2.00 2234772->4465515=2.00
+byte	(?:^|foo)q[^;]*;(?=;)	new	dfa/landmark-walk/none/emitted/none was attempt/none	worst 2.48 on absent-fill (409935 -> 1016742)	none=2.48 one=0.62
+  grow new absent-fill	102735->254421=2.48 409935->1016742=2.48 1638735->4066026=2.48
+  grow new front-fill	139512->278894=2.00 557304->1114943=2.00 2228472->4459140=2.00
+  grow new cover-fill	139937->279351=2.00 558881->1116552=2.00 2234657->4465357=2.00
+byte	(?:^|foo)q[^;]*;$	not moved: compound
+byte	(?:^|foo)\w+@\w+	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 2.87 on far-fill (149263 -> 427937)	one=2.87 none=1.05 long=2.55 short=1.58
+  grow new far-fill	37519->107297=2.86 149263->427937=2.87 596239->1710499=2.87
+  grow new far-mid	37519->107297=2.86 149263->427937=2.87 596239->1710497=2.87
+  grow new cover-mid	37501->107245=2.86 149245->427885=2.87 596221->1710446=2.87
+byte	(?:^|foo)\w+@\w+(?:$|\s)	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 3.47 on cover-mid (132854 -> 460661)	one=3.47 none=1.25 long=3.08 short=1.91
+  grow new cover-mid	33398->115444=3.46 132854->460660=3.47 530678->1841524=3.47
+  grow new far-fill	33414->115500=3.46 132870->460716=3.47 530694->1841580=3.47
+  grow new far-mid	33414->115500=3.46 132870->460716=3.47 530694->1841580=3.47
+byte	(?:^|foo)\w+@\w+\b	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 2.76 on cover-fill (149246 -> 411470)	one=2.76 none=1.00 long=2.43 short=1.51
+  grow new cover-fill	37502->103117=2.75 149246->411469=2.76 596222->1644877=2.76
+  grow new far-fill	37520->103167=2.75 149264->411519=2.76 596240->1644927=2.76
+  grow new far-mid	37520->103167=2.75 149264->411519=2.76 596240->1644927=2.76
+byte	(?:^|foo)\w+@\w+(?=;)	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 1.00 on part-last-fill (1669 -> 1677)	none=1.00
+  grow new part-last-fill	517->525=1.02 1669->1677=1.00 6277->6285=1.00
+  grow new part-last-mid	517->525=1.02 1669->1677=1.00 6277->6285=1.00
+  grow new part-last-headmid	517->525=1.02 1669->1677=1.00 6277->6285=1.00
+byte	(?:^|foo)\w+@\w+$	not moved: compound
+byte	(?:^|foo)"[^"]*"	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.95 on dense (435602 -> 847381)	one=1.09 none=1.00 long=0.44 short=1.95
+  grow new dense	108947->211862=1.94 435602->847381=1.95 1741853->3389562=1.95
+  grow new dense-sp	97408->185431=1.90 389335->741550=1.90 1557043->2966026=1.90
+  grow new partall-first	97408->185431=1.90 389335->741550=1.90 1557043->2966026=1.90
+byte	(?:^|foo)"[^"]*"(?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 2.36 on dense-sp (387201 -> 915608)	none=1.00 one=1.13 short=2.36
+  grow new dense-sp	96852->228971=2.36 387201->915608=2.36 1548597->3662157=2.36
+  grow new words	49273->114554=2.32 196786->457907=2.33 786838->1831319=2.33
+  grow new far-fill	663->902=1.36 1815->2054=1.13 6423->6662=1.04
+byte	(?:^|foo)"[^"]*"\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 2.14 on part-last-headmid (296688 -> 635411)	one=1.10 none=1.00 long=0.47 short=2.14
+  grow new part-last-headmid	74431->159202=2.14 296688->635411=2.14 1185716->2540248=2.14
+  grow new part-first-headmid	74431->159202=2.14 296688->635411=2.14 1185717->2540247=2.14
+  grow new nohit	74290->158796=2.14 296547->635005=2.14 1185575->2539841=2.14
+byte	(?:^|foo)"[^"]*"(?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.00 on absent0-fill (1672 -> 1671)	none=1.00 one=0.28
+  grow new absent0-fill	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new absent0-dot	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new heads	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+byte	(?:^|foo)"[^"]*"$	not moved: compound
+byte	(?:^|foo)k[^\n]*!	new	dfa/landmark-walk/none/emitted/none was attempt/none	worst 2.28 on front-fill (524528 -> 1196862)	one=1.41 none=2.28 long=0.87
+  grow new front-fill	131312->299373=2.28 524528->1196862=2.28 2097392->4786818=2.28
+  grow new partall-semi	38090->53527=1.41 151754->213271=1.41 606410->852247=1.41
+  grow new front-mid	131312->162117=1.23 524528->647760=1.23 2097392->2590332=1.24
+byte	(?:^|foo)k[^\n]*!(?:$|\s)	new	dfa/landmark-walk/none/emitted/none was attempt/none	worst 2.48 on front-fill (475366 -> 1180548)	none=2.48 one=1.82 long=1.24
+  grow new front-fill	119014->295347=2.48 475366->1180548=2.48 1900774->4721352=2.48
+  grow new absent-fill	119084->295470=2.48 475436->1180671=2.48 1900844->4721475=2.48
+  grow new dense-sp	35895->65314=1.82 142974->260164=1.82 571300->1039590=1.82
+byte	(?:^|foo)k[^\n]*!\b	new	dfa/landmark-walk/none/emitted/none was attempt/none	worst 2.21 on front-fill (557304 -> 1229642)	one=1.14 none=2.21
+  grow new front-fill	139512->307577=2.20 557304->1229642=2.21 2228472->4917902=2.21
+  grow new cover-fill	139937->308013=2.20 558881->1231230=2.20 2234657->4924098=2.20
+  grow new far-fill	140052->308213=2.20 558996->1231430=2.20 2234772->4924298=2.20
+byte	(?:^|foo)k[^\n]*!(?=;)	new	dfa/unanchored/none/emitted/213b@0 was attempt/213b@0	worst 3.23 on partall-semi (159935 -> 516292)	none=1.00 one=3.23
+  grow new partall-semi	40127->129220=3.22 159935->516292=3.23 639167->2064580=3.23
+  grow new absent0-fill	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new absent0-mid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+byte	(?:^|foo)k[^\n]*!$	not moved: compound
+run	(?:^|foo)a.*zz	new	dfa/unanchored/none/emitted/7a7a@1 was attempt/7a7a@1	worst 3.15 on dense (150048 -> 473019)	one=3.15 none=1.00 long=2.56
+  grow new dense	37677->118445=3.14 150048->473019=3.15 599438->1891407=3.16
+  grow new dense-sp	37604->110342=2.93 149732->440582=2.94 598244->1761542=2.94
+  grow new cover-mid	37555->107315=2.86 149299->427955=2.87 596275->1710515=2.87
+run	(?:^|foo)a.*zz(?:$|\s)	new	dfa/unanchored/none/emitted/7a7a@1 was attempt/7a7a@1	worst 3.42 on cover-mid (149293 -> 509967)	none=1.00 one=3.42 long=3.12
+  grow new cover-mid	37549->127887=3.41 149293->509967=3.42 596269->2038288=3.42
+  grow new far-mid	37570->127898=3.40 149314->509978=3.42 596290->2038298=3.42
+  grow new dense-sp	38116->128355=3.37 151780->512355=3.38 606436->2048355=3.38
+run	(?:^|foo)a.*zz\b	new	dfa/unanchored/none/emitted/7a7a@1 was attempt/7a7a@1	worst 2.98 on cover-mid (165683 -> 493491)	none=1.00 one=2.98 long=2.67
+  grow new cover-mid	41651->123699=2.97 165683->493491=2.98 661811->1972659=2.98
+  grow new far-mid	41674->123721=2.97 165706->493513=2.98 661834->1972681=2.98
+  grow new dense-sp	41696->119565=2.87 166112->477453=2.87 663777->1909005=2.88
+run	(?:^|foo)a.*zz(?=;)	new	dfa/unanchored/none/emitted/7a7a3b@1 was attempt/7a7a3b@1	worst 1.00 on absent0-fill (1675 -> 1676)	none=1.00
+  grow new absent0-fill	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-mid	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-dot	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+run	(?:^|foo)a.*zz$	not moved: compound
+run	(?:^|foo)[^#]*##	new	dfa/unanchored/memchr/emitted/2323@1 was attempt/2323@1	worst 1.81 on dense (517439 -> 936331)	one=1.34 none=1.00 long=1.45 short=1.81
+  grow new dense	129417->234050=1.81 517439->936331=1.81 2069904->3746021=1.81
+  grow new dense-sp	124507->216073=1.74 497860->864430=1.74 1991272->3457858=1.74
+  grow new lines	45908->66617=1.45 186043->270366=1.45 744813->1082737=1.45
+run	(?:^|foo)[^#]*##(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 2.24 on dense-sp (458987 -> 1026284)	none=1.00 one=1.88 long=1.98 short=2.24
+  grow new dense-sp	114803->256568=2.23 458987->1026284=2.24 1835723->4105149=2.24
+  grow new lines	41328->81513=1.97 167399->330790=1.98 670068->1324665=1.98
+  grow new lines-fill	41328->81513=1.97 167399->330790=1.98 670068->1324665=1.98
+run	(?:^|foo)[^#]*##\b	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 1.81 on dense (526802 -> 955059)	one=1.06 none=1.00 short=1.81
+  grow new dense	131760->238738=1.81 526802->955059=1.81 2107355->3820925=1.81
+  grow new absent-fill	747->854=1.14 1899->2006=1.06 6507->6614=1.02
+  grow new absent-mid	747->854=1.14 1899->2006=1.06 6507->6614=1.02
+run	(?:^|foo)[^#]*##(?=;)	new	dfa/unanchored/memchr-bounded/emitted/23233b@1 was attempt/23233b@1	worst 1.00 on absent0-fill (1675 -> 1676)	none=1.00
+  grow new absent0-fill	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-mid	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-dot	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+run	(?:^|foo)[^#]*##$	not moved: compound
+run	(?:^|foo)\s*#.*-->	new	dfa/unanchored/byte-class/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 2.83 on dense (159936 -> 452875)	one=2.83 none=1.03 long=2.15
+  grow new dense	40128->113419=2.83 159936->452875=2.83 639168->1810699=2.83
+  grow new dense-sp	40240->106753=2.65 160421->426225=2.66 641019->1704153=2.66
+  grow new far-mid	41648->91031=2.19 165680->362519=2.19 661808->1448471=2.19
+run	(?:^|foo)\s*#.*-->(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 4.83 on dense (149692 -> 723205)	one=4.83 none=1.03 long=2.78
+  grow new dense	37564->180997=4.82 149692->723205=4.83 598204->2892037=4.83
+  grow new dense-sp	37509->143714=3.83 149497->573773=3.84 597325->2294037=3.84
+  grow new lines	43518->120683=2.77 176282->489475=2.78 705677->1959956=2.78
+run	(?:^|foo)\s*#.*-->\b	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 3.02 on dense (164353 -> 496068)	none=1.03 one=3.02
+  grow new dense	41473->124356=3.00 164353->496068=3.02 655873->1982916=3.02
+  grow new partall-semi	38042->39065=1.03 151855->155948=1.03 607097->623480=1.03
+  grow new partall-last	21779->22363=1.03 86792->89131=1.03 346975->356336=1.03
+run	(?:^|foo)\s*#.*-->(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e3b@2 was attempt/2d2d3e3b@2	worst 1.03 on dense (77955 -> 80005)	none=1.03
+  grow new dense	19542->20056=1.03 77955->80005=1.03 311607->319801=1.03
+  grow new partall-last	22362->22950=1.03 89130->91473=1.03 356335->365700=1.03
+  grow new dense-sp	17417->17875=1.03 69355->71178=1.03 277187->284471=1.03
+run	(?:^|foo)\s*#.*-->$	not moved: compound
+run	(?:^|foo)[a-z ]*zq	new	dfa/unanchored/byte-class/emitted/7a71@0 was attempt/7a71@0	worst 3.31 on words (148611 -> 491576)	one=3.31 none=1.00 long=1.92
+  grow new words	37321->122944=3.29 148611->491576=3.31 593895->1966121=3.31
+  grow new dense-sp	37535->123016=3.28 149492->491620=3.29 597328->1966151=3.29
+  grow new dense	37568->122996=3.27 149696->491636=3.28 598208->1966196=3.29
+run	(?:^|foo)[a-z ]*zq(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 4.82 on words (136086 -> 655424)	none=1.00 one=4.82 long=2.64
+  grow new words	34189->163883=4.79 136087->655423=4.82 543779->2621453=4.82
+  grow new dense-sp	35234->163954=4.65 140388->655460=4.67 560916->2621502=4.67
+  grow new dense	35004->128198=3.66 139452->512198=3.67 557245->2048199=3.68
+run	(?:^|foo)[a-z ]*zq\b	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 3.38 on words (164994 -> 558063)	none=1.00 one=3.38 long=1.87
+  grow new words	41416->139556=3.37 164994->558063=3.38 659431->2232106=3.38
+  grow new dense-sp	41630->139854=3.36 165875->558975=3.37 662863->2235575=3.37
+  grow new dense	41662->110245=2.65 166078->440485=2.65 663742->1761445=2.65
+run	(?:^|foo)[a-z ]*zq(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/7a713b@0 was attempt/7a713b@0	worst 1.00 on part-last-mid (1671 -> 1674)	none=1.00
+  grow new part-last-mid	519->522=1.01 1671->1674=1.00 6279->6282=1.00
+  grow new part-last-headmid	519->522=1.01 1671->1674=1.00 6279->6282=1.00
+  grow new absent0-mid	520->523=1.01 1672->1675=1.00 6280->6283=1.00
+run	(?:^|foo)[a-z ]*zq$	not moved: compound
+run	(?:^|foo)y.*?end	new	dfa/unanchored/none/emitted/656e64@2 was attempt/656e64@2	worst 2.43 on cover-mid (165682 -> 403399)	one=2.43 none=1.03 long=2.26 short=1.96
+  grow new cover-mid	41650->101191=2.43 165682->403399=2.43 661810->1612231=2.44
+  grow new far-mid	41672->101204=2.43 165704->403412=2.43 661832->1612245=2.44
+  grow new lines	49502->111862=2.26 200558->453706=2.26 802867->1816720=2.26
+run	(?:^|foo)y.*?end(?:$|\s)	new	dfa/unanchored/none/emitted/656e64@2 was attempt/656e64@2	worst 3.84 on cover-mid (132907 -> 509967)	none=1.03 one=3.84 long=3.39 short=2.38
+  grow new cover-mid	33451->127887=3.82 132907->509967=3.84 530731->2038287=3.84
+  grow new far-mid	33466->127904=3.82 132922->509984=3.84 530746->2038304=3.84
+  grow new dense	35031->124730=3.56 139479->497978=3.57 557272->1990970=3.57
+run	(?:^|foo)y.*?end\b	new	dfa/unanchored/none/emitted/656e64@2 was attempt/656e64@2	worst 2.74 on dense (164057 -> 448785)	none=1.03 one=2.74 long=2.37 short=1.94
+  grow new dense	41177->112401=2.73 164057->448785=2.74 655577->1794321=2.74
+  grow new cover-mid	41653->107352=2.58 165685->427992=2.58 661813->1710553=2.58
+  grow new far-mid	41674->107365=2.58 165706->428005=2.58 661834->1710567=2.58
+run	(?:^|foo)y.*?end(?=;)	new	dfa/unanchored/none/emitted/656e643b@3 was attempt/656e643b@3	worst 1.00 on front-dot (1670 -> 1671)	none=1.00
+  grow new front-dot	518->519=1.00 1670->1671=1.00 6278->6279=1.00
+  grow new absent0-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+  grow new heads	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+run	(?:^|foo)y.*?end$	not moved: compound
+run	(?:^|foo)id=\d+;end	new	dfa/unanchored/none/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.17 on dense (327755 -> 711852)	one=1.13 none=1.00 short=2.17
+  grow new dense	81937->177877=2.17 327755->711852=2.17 1310941->2847826=2.17
+  grow new dense-sp	82272->166105=2.02 329100->664837=2.02 1316412->2659765=2.02
+  grow new words	83818->109710=1.31 335011->438283=1.31 1340452->1753418=1.31
+run	(?:^|foo)id=\d+;end(?:$|\s)	new	dfa/unanchored/none/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.46 on dense-sp (316812 -> 780877)	none=1.00 one=0.29 short=2.46
+  grow new dense-sp	79195->195100=2.46 316812->780877=2.46 1267280->3123985=2.47
+  grow new words	81991->126772=1.55 327666->506283=1.55 1310992->2025469=1.54
+  grow new front-fill	519->526=1.01 1671->1678=1.00 6279->6286=1.00
+run	(?:^|foo)id=\d+;end\b	new	dfa/unanchored/none/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 1.81 on dense-sp (331830 -> 599322)	none=1.00 one=1.10 short=1.81
+  grow new dense-sp	82954->149742=1.81 331830->599322=1.81 1327334->2397642=1.81
+  grow new words	84228->99874=1.19 336649->398975=1.19 1347006->1596125=1.18
+  grow new absent-dot	741->934=1.26 1893->2086=1.10 6501->6694=1.03
+run	(?:^|foo)id=\d+;end(?=;)	new	dfa/unanchored/none/emitted/[30-39]3b656e643b@5 was attempt/[30-39]3b656e643b@5	worst 1.00 on part-first-fill (1687 -> 1687)	none=1.00
+  grow new part-first-fill	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-mid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-headmid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+run	(?:^|foo)id=\d+;end$	not moved: compound
+run	(?:^|foo)\w+==	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 3.30 on far-fill (149335 -> 493529)	one=3.30 none=1.02 long=2.79 short=1.72
+  grow new far-fill	37591->123737=3.29 149335->493529=3.30 596311->1972697=3.31
+  grow new far-mid	37591->123737=3.29 149335->493529=3.30 596311->1972697=3.31
+  grow new cover-mid	37573->123677=3.29 149317->493469=3.30 596293->1972637=3.31
+run	(?:^|foo)\w+==(?:$|\s)	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 4.08 on far-fill (132942 -> 542760)	none=1.02 one=4.08 long=3.43 short=2.00
+  grow new far-fill	33486->136104=4.06 132942->542760=4.08 530766->2169384=4.09
+  grow new far-mid	33486->136104=4.06 132942->542760=4.08 530766->2169384=4.09
+  grow new cover-mid	33470->136038=4.06 132926->542694=4.08 530750->2169318=4.09
+run	(?:^|foo)\w+==\b	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 1.61 on dense (575947 -> 929270)	one=1.07 none=1.02 short=1.61
+  grow new dense	144037->232337=1.61 575947->929270=1.61 2303907->3717534=1.61
+  grow new absent-fill	768->902=1.17 1920->2054=1.07 6528->6662=1.02
+  grow new absent-mid	768->902=1.17 1920->2054=1.07 6528->6662=1.02
+run	(?:^|foo)\w+==(?=;)	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d3b@3 was attempt/[30-3941-5a5f61-7a]3d3d3b@3	worst 1.00 on absent-fill (1675 -> 1678)	none=1.00
+  grow new absent-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new far-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new front-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+run	(?:^|foo)\w+==$	not moved: compound
+run	(?:^|foo)[^,]*\r\n	new	dfa/unanchored/byte-class/emitted/0d0a@0 was attempt/0d0a@0	worst 2.73 on dense (150012 -> 409752)	one=2.73 none=1.00
+  grow new dense	37640->102564=2.72 150012->409752=2.73 599402->1638590=2.73
+  grow new dense-sp	37567->98987=2.63 149695->395435=2.64 598207->1581228=2.64
+  grow new words	37336->86440=2.32 148696->345256=2.32 594136->1380520=2.32
+run	(?:^|foo)[^,]*\r\n(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 4.01 on dense-sp (141506 -> 567536)	none=1.00 one=4.01
+  grow new dense-sp	35522->142064=4.00 141506->567536=4.01 565442->2269424=4.01
+  grow new words	34264->116215=3.39 136408->464119=3.40 544984->1855736=3.41
+  grow new lines	33271->94597=2.84 132337->381211=2.88 528676->1525180=2.88
+run	(?:^|foo)[^,]*\r\n\b	new	dfa/unanchored/byte-class-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 2.66 on dense (166395 -> 442551)	one=2.66 none=1.00
+  grow new dense	41735->110768=2.65 166395->442551=2.66 664937->1769695=2.66
+  grow new part-last-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new part-last-mid	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+run	(?:^|foo)[^,]*\r\n(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/0d0a3b@2 was attempt/0d0a3b@2	worst 1.03 on partall-semi (151773 -> 155867)	none=1.03
+  grow new partall-semi	38003->39026=1.03 151772->155867=1.03 606848->623231=1.03
+  grow new absent0-fill	523->522=1.00 1675->1674=1.00 6283->6282=1.00
+  grow new absent0-mid	523->522=1.00 1675->1674=1.00 6283->6282=1.00
+run	(?:^|foo)[^,]*\r\n$	not moved: compound
+set	(?:^|foo)[a-z]+[0-9]	new	dfa/unanchored/none/none/none was attempt/none	worst 3.44 on far-fill (147677 -> 508214)	one=3.44 none=0.55 long=3.14 short=2.15
+  grow new far-fill	37085->127286=3.43 147677->508215=3.44 590045->2031927=3.44
+  grow new far-mid	37085->127286=3.43 147677->508214=3.44 590045->2031926=3.44
+  grow new part-last-fill	37085->127286=3.43 147677->508214=3.44 590045->2031926=3.44
+set	(?:^|foo)[a-z]+[0-9](?:$|\s)	new	dfa/unanchored/none/none/none was attempt/none	worst 4.12 on far-fill (131284 -> 541057)	none=0.73 one=4.12 long=3.82 short=2.62
+  grow new far-fill	32980->135553=4.11 131284->541057=4.12 524500->2163073=4.12
+  grow new far-mid	32980->135553=4.11 131284->541057=4.12 524500->2163074=4.12
+  grow new part-last-fill	32980->135553=4.11 131284->541057=4.12 524500->2163073=4.12
+set	(?:^|foo)[a-z]+[0-9]\b	new	dfa/unanchored/none/none/none was attempt/none	worst 2.66 on far-fill (147678 -> 393501)	none=0.38 one=2.66 long=2.46 short=1.69
+  grow new far-fill	37086->98589=2.66 147678->393501=2.66 590046->1573149=2.67
+  grow new far-mid	37086->98589=2.66 147678->393501=2.66 590046->1573150=2.67
+  grow new part-last-fill	37086->98589=2.66 147678->393501=2.66 590046->1573151=2.67
+set	(?:^|foo)[a-z]+[0-9](?=;)	new	dfa/unanchored/none/none/none was attempt/none	worst 0.46 on dense-sp (512678 -> 234129)	none=0.46 one=0.26
+  grow new dense-sp	128236->58593=0.46 512678->234129=0.46 2050431->936305=0.46
+  grow new partall-first	128236->58593=0.46 512678->234129=0.46 2050431->936305=0.46
+  grow new partall-last	128236->58593=0.46 512678->234129=0.46 2050431->936305=0.46
+set	(?:^|foo)[a-z]+[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on absent-fill (201 -> 201)	none=1.00 one=1.00
+  grow new absent-fill	201->201=1.00 201->201=1.00 201->201=1.00
+  grow new absent0-fill	32911->32911=1.00 131215->131215=1.00 524431->524431=1.00
+  grow new far-fill	32991->32991=1.00 131295->131295=1.00 524511->524511=1.00
+set	(?:^|foo).*=\d	new	dfa/unanchored/byte-class/emitted/none was attempt/none	worst 4.38 on far-fill (147694 -> 647538)	one=4.38 none=1.00 long=3.82
+  grow new far-fill	37102->162162=4.37 147694->647538=4.38 590062->2589044=4.39
+  grow new far-mid	37102->162162=4.37 147694->647538=4.38 590062->2589043=4.39
+  grow new cover-mid	37084->162083=4.37 147676->647459=4.38 590044->2588963=4.39
+set	(?:^|foo).*=\d(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/none was attempt/none	worst 6.55 on far-fill (131302 -> 860663)	none=1.29 one=6.55 long=5.70
+  grow new far-fill	32998->215543=6.53 131302->860663=6.55 524518->3441144=6.56
+  grow new far-mid	32998->215543=6.53 131302->860663=6.55 524518->3441144=6.56
+  grow new cover-mid	32982->215438=6.53 131286->860558=6.55 524502->3441038=6.56
+set	(?:^|foo).*=\d\b	new	dfa/unanchored/byte-class-bounded/emitted/none was attempt/none	worst 4.47 on far-fill (155892 -> 696712)	one=4.47 none=1.00 long=3.91
+  grow new far-fill	39156->174472=4.46 155892->696712=4.47 622836->2785672=4.47
+  grow new far-mid	39156->174472=4.46 155892->696712=4.47 622836->2785673=4.47
+  grow new cover-mid	39137->174387=4.46 155873->696627=4.47 622817->2785587=4.47
+set	(?:^|foo).*=\d(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/3d[30-39]3b@2 was attempt/3d[30-39]3b@2	worst 1.03 on partall-semi (151772 -> 155867)	none=1.03
+  grow new partall-semi	38003->39026=1.03 151772->155867=1.03 606848->623231=1.03
+  grow new absent-fill	521->521=1.00 1673->1673=1.00 6281->6281=1.00
+  grow new absent0-fill	522->522=1.00 1674->1674=1.00 6282->6282=1.00
+set	(?:^|foo).*=\d$	not moved: compound
+set	(?:^|foo)[^#]*#[a-z]	new	dfa/unanchored/memchr/emitted/none was attempt/none	worst 2.09 on dense (402692 -> 842609)	one=1.44 none=1.00 long=1.57 short=2.09
+  grow new dense	100754->210602=2.09 402692->842609=2.09 1610827->3371167=2.09
+  grow new dense-sp	99435->196070=1.97 397506->784505=1.97 1589790->3138245=1.97
+  grow new lines	43413->68203=1.57 175919->276959=1.57 704305->1109328=1.58
+set	(?:^|foo)[^#]*#[a-z](?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 2.59 on dense-sp (358529 -> 927878)	none=1.00 one=2.00 long=2.13 short=2.59
+  grow new dense-sp	89684->231966=2.59 358529->927878=2.59 1433909->3711530=2.59
+  grow new lines	38839->82689=2.13 157275->335565=2.13 629568->1343844=2.13
+  grow new far-mid	33413->66769=2.00 132869->265681=2.00 530693->1061329=2.00
+set	(?:^|foo)[^#]*#[a-z]\b	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 1.90 on dense-sp (413891 -> 786589)	one=1.21 none=1.00 long=1.37 short=1.90
+  grow new dense-sp	103532->196618=1.90 413891->786589=1.90 1655328->3146473=1.90
+  grow new lines	47443->64685=1.36 192273->262521=1.37 769796->1051350=1.37
+  grow new words	100810->135100=1.34 403459->540691=1.34 1614055->2163055=1.34
+set	(?:^|foo)[^#]*#[a-z](?=;)	new	dfa/unanchored/memchr-bounded/emitted/23[61-7a]3b@0 was attempt/23[61-7a]3b@0	worst 1.00 on part-last-mid (1671 -> 1674)	none=1.00
+  grow new part-last-mid	519->522=1.01 1671->1674=1.00 6279->6282=1.00
+  grow new part-last-headmid	519->522=1.01 1671->1674=1.00 6279->6282=1.00
+  grow new absent0-mid	520->523=1.01 1672->1675=1.00 6280->6283=1.00
+set	(?:^|foo)[^#]*#[a-z]$	not moved: compound
+set	(?:^|foo)q[^;!]*[;!]	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 2.83 on cover-mid (147681 -> 418150)	one=2.83 none=1.00 long=2.64 short=2.07
+  grow new cover-mid	37089->104806=2.83 147681->418150=2.83 590049->1671526=2.83
+  grow new far-mid	37107->104807=2.82 147699->418151=2.83 590067->1671527=2.83
+  grow new part-last-mid	37107->104807=2.82 147699->418151=2.83 590067->1671527=2.83
+set	(?:^|foo)q[^;!]*[;!](?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.75 on cover-mid (131292 -> 491942)	none=1.00 one=3.75 long=3.41 short=2.43
+  grow new cover-mid	32988->123302=3.74 131292->491942=3.75 524508->1966502=3.75
+  grow new far-mid	33004->123308=3.74 131308->491948=3.75 524524->1966509=3.75
+  grow new part-last-mid	33004->123308=3.74 131308->491948=3.75 524524->1966508=3.75
+set	(?:^|foo)q[^;!]*[;!]\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 2.06 on dense (483588 -> 996757)	one=0.28 none=1.00 short=2.06
+  grow new dense	121008->249153=2.06 483588->996758=2.06 1933908->3987173=2.06
+  grow new front-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+  grow new absent0-dot	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+set	(?:^|foo)q[^;!]*[;!](?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.00 on front-dot (1671 -> 1672)	none=1.00 one=0.28
+  grow new front-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+  grow new absent0-dot	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+  grow new heads	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+set	(?:^|foo)q[^;!]*[;!]$	not moved: compound
+set	(?:^|foo)\w+\s[0-9]	new	dfa/unanchored/none/none/none was attempt/none	worst 3.44 on far-fill (147688 -> 508245)	one=3.44 none=0.59 long=3.13 short=2.22
+  grow new far-fill	37096->127317=3.43 147688->508245=3.44 590056->2031957=3.44
+  grow new far-mid	37096->127317=3.43 147688->508245=3.44 590056->2031957=3.44
+  grow new cover-mid	37078->127255=3.43 147670->508184=3.44 590038->2031895=3.44
+set	(?:^|foo)\w+\s[0-9](?:$|\s)	new	dfa/unanchored/none/none/none was attempt/none	worst 4.12 on cover-mid (131278 -> 541026)	none=0.72 one=4.12 long=3.81 short=2.69
+  grow new cover-mid	32974->135520=4.11 131278->541024=4.12 524494->2163040=4.12
+  grow new far-fill	32990->135586=4.11 131294->541090=4.12 524510->2163106=4.12
+  grow new far-mid	32990->135586=4.11 131294->541090=4.12 524511->2163106=4.12
+set	(?:^|foo)\w+\s[0-9]\b	new	dfa/unanchored/none/none/none was attempt/none	worst 2.66 on far-fill (147687 -> 393523)	none=0.45 one=2.66 long=2.45 short=1.71
+  grow new far-fill	37095->98611=2.66 147687->393524=2.66 590055->1573171=2.67
+  grow new far-mid	37095->98611=2.66 147687->393523=2.66 590055->1573172=2.67
+  grow new cover-mid	37077->98563=2.66 147669->393475=2.66 590037->1573124=2.67
+set	(?:^|foo)\w+\s[0-9](?=;)	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3 was attempt/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3	worst 1.00 on absent-fill (1675 -> 1678)	none=1.00
+  grow new absent-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new far-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+  grow new front-fill	523->526=1.01 1675->1678=1.00 6283->6286=1.00
+set	(?:^|foo)\w+\s[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on absent-fill (210 -> 210)	none=1.00 one=1.00
+  grow new absent-fill	210->210=1.00 210->210=1.00 210->210=1.00
+  grow new absent0-fill	32912->32912=1.00 131216->131216=1.00 524432->524432=1.00
+  grow new far-fill	33000->33000=1.00 131304->131304=1.00 524520->524520=1.00
+byte	(?:^|[ab])[^,;]*;	new	dfa/landmark-walk/byte-class/dominated/none was attempt/none	worst 2.23 on far-fill (132833 -> 296774)	one=2.23 none=1.01 long=2.12 short=2.04
+  grow new far-fill	33377->74438=2.23 132833->296774=2.23 530657->1186118=2.24
+  grow new far-mid	33377->74438=2.23 132833->296774=2.23 530657->1186119=2.24
+  grow new far-dot	33377->74438=2.23 132833->296774=2.23 530657->1186118=2.24
+byte	(?:^|[ab])[^,;]*;(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 2.36 on part-last-mid (132833 -> 313171)	none=1.94 one=2.36 long=2.27 short=1.98
+  grow new part-last-mid	33377->78545=2.35 132833->313169=2.36 530657->1251667=2.36
+  grow new far-fill	33377->78545=2.35 132833->313169=2.36 530657->1251665=2.36
+  grow new far-mid	33377->78545=2.35 132833->313169=2.36 530657->1251665=2.36
+byte	(?:^|[ab])[^,;]*;\b	new	dfa/landmark-walk/byte-class-bounded/dominated/none was attempt/none	worst 1.81 on partall-semi (516217 -> 934259)	none=1.81 one=1.06 short=1.79
+  grow new partall-semi	129145->233618=1.81 516217->934259=1.81 2064505->3736823=1.81
+  grow new dense	137372->245797=1.79 549125->983182=1.79 2196137->3932724=1.79
+  grow new dense-sp	148382->160647=1.08 593211->642485=1.08 2372510->2569668=1.08
+byte	(?:^|[ab])[^,;]*;(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/3b3b@1 was attempt/3b3b@1	worst 1.50 on partall-semi (790882 -> 1184078)	none=1.00 short=1.50
+  grow new partall-semi	197761->296045=1.50 790882->1184078=1.50 3163366->4736211=1.50
+  grow new absent-fill	552->552=1.00 1704->1704=1.00 6312->6312=1.00
+  grow new absent0-fill	517->517=1.00 1669->1669=1.00 6277->6277=1.00
+byte	(?:^|[ab])[^,;]*;$	not moved: compound
+byte	(?:^|[ab])q[^;]*;	new	dfa/landmark-walk/byte-class/emitted/none was attempt/none	worst 2.68 on front-fill (458915 -> 1229586)	one=1.07 none=2.68 long=0.94 short=1.92
+  grow new front-fill	114851->307521=2.68 458915->1229586=2.68 1835171->4917846=2.68
+  grow new dense	135266->260225=1.92 540875->1040724=1.92 2163311->4162715=1.92
+  grow new dense-sp	124603->207382=1.66 498294->829417=1.66 1992952->3317338=1.66
+byte	(?:^|[ab])q[^;]*;(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 3.35 on absent-fill (327929 -> 1098633)	none=3.35 one=1.48 long=0.98 short=1.90
+  grow new absent-fill	82169->274872=3.35 327929->1098633=3.35 1310969->4393677=3.35
+  grow new front-fill	114856->299354=2.61 458920->1196843=2.61 1835176->4786799=2.61
+  grow new dense-sp	122994->233603=1.90 491757->934281=1.90 1966740->3736722=1.90
+byte	(?:^|[ab])q[^;]*;\b	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.47 on front-fill (458920 -> 1131280)	one=1.06 none=2.47 short=1.76
+  grow new front-fill	114856->282943=2.46 458920->1131280=2.47 1835176->4524628=2.47
+  grow new cover-fill	115280->283397=2.46 460496->1132887=2.46 1841360->4530844=2.46
+  grow new far-fill	115370->283556=2.46 460586->1133045=2.46 1841450->4531001=2.46
+byte	(?:^|[ab])q[^;]*;(?=;)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 3.15 on absent-fill (327929 -> 1033079)	none=3.15 one=0.72
+  grow new absent-fill	82169->258470=3.15 327929->1033079=3.15 1310969->4131515=3.15
+  grow new front-fill	114856->282943=2.46 458920->1131280=2.47 1835177->4524628=2.47
+  grow new cover-fill	115280->283397=2.46 460496->1132886=2.46 1841360->4530842=2.46
+byte	(?:^|[ab])q[^;]*;$	not moved: compound
+byte	(?:^|[ab])\w+@\w+	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 3.22 on far-fill (132843 -> 427875)	one=3.22 none=1.14 long=2.87 short=1.96
+  grow new far-fill	33387->107235=3.21 132843->427875=3.22 530667->1710436=3.22
+  grow new far-mid	33387->107235=3.21 132843->427875=3.22 530668->1710435=3.22
+  grow new cover-mid	33371->107184=3.21 132827->427824=3.22 530651->1710383=3.22
+byte	(?:^|[ab])\w+@\w+(?:$|\s)	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 3.84 on far-fill (132853 -> 509830)	one=3.84 none=1.31 long=3.42 short=1.99
+  grow new far-fill	33397->127749=3.83 132853->509829=3.84 530677->2038149=3.84
+  grow new far-mid	33397->127749=3.83 132853->509829=3.84 530677->2038149=3.84
+  grow new cover-mid	33381->127687=3.83 132837->509767=3.84 530661->2038087=3.84
+byte	(?:^|[ab])\w+@\w+\b	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 2.97 on far-mid (132854 -> 395079)	one=2.97 none=1.06 long=2.61 short=1.75
+  grow new far-mid	33398->99015=2.96 132854->395081=2.97 530678->1579335=2.98
+  grow new cover-mid	33382->98967=2.96 132838->395031=2.97 530662->1579287=2.98
+  grow new cover-fill	33382->98967=2.96 132838->395031=2.97 530662->1579287=2.98
+byte	(?:^|[ab])\w+@\w+(?=;)	new	dfa/landmark-walk/none/dominated/none was attempt/none	worst 1.07 on partall-first (537523 -> 573692)	none=1.07
+  grow new partall-first	134464->143469=1.07 537522->573692=1.07 2149696->2294442=1.07
+  grow new part-last-fill	517->526=1.02 1669->1678=1.01 6277->6286=1.00
+  grow new part-last-mid	517->526=1.02 1669->1678=1.01 6277->6286=1.00
+byte	(?:^|[ab])\w+@\w+$	not moved: compound
+byte	(?:^|[ab])"[^"]*"	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.93 on dense (504889 -> 976582)	one=1.08 none=1.00 short=1.93 long=1.55
+  grow new dense	126270->244164=1.93 504889->976582=1.93 2019115->3906480=1.93
+  grow new partall-semi	122188->234365=1.92 488517->937301=1.92 1953619->3749252=1.92
+  grow new far-mid	107473->203871=1.90 429093->814259=1.90 1715573->3255811=1.90
+byte	(?:^|[ab])"[^"]*"(?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.12 on lines-fill (83586 -> 261152)	none=1.07 one=1.11 long=3.12 short=2.32
+  grow new lines-fill	22614->64892=2.87 83586->261152=3.12 332342->1047120=3.15
+  grow new dense-sp	116904->271045=2.32 467187->1084176=2.32 1868319->4336700=2.32
+  grow new words	51078->116203=2.28 203745->464656=2.28 814847->1858711=2.28
+byte	(?:^|[ab])"[^"]*"\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 2.14 on nohit (354519 -> 760020)	one=1.10 none=1.00 short=2.14
+  grow new nohit	88704->190077=2.14 354519->760020=2.14 1417779->3039792=2.14
+  grow new part-last-headmid	88898->190242=2.14 354713->760185=2.14 1417973->3039957=2.14
+  grow new part-first-headmid	88898->190242=2.14 354713->760185=2.14 1417973->3039957=2.14
+byte	(?:^|[ab])"[^"]*"(?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.11 on partall-semi (468738 -> 518132)	none=1.00 one=1.11
+  grow new partall-semi	117300->129723=1.11 468738->518132=1.11 1874484->2071720=1.11
+  grow new absent0-fill	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+  grow new absent0-dot	520->519=1.00 1672->1671=1.00 6280->6279=1.00
+byte	(?:^|[ab])"[^"]*"$	not moved: compound
+byte	(?:^|[ab])k[^\n]*!	new	dfa/landmark-walk/byte-class/emitted/none was attempt/none	worst 2.64 on front-fill (458915 -> 1213205)	one=1.49 none=2.64 long=0.94
+  grow new front-fill	114851->303428=2.64 458915->1213205=2.64 1835171->4852313=2.64
+  grow new dense	33954->50439=1.49 135330->200967=1.49 540834->803079=1.48
+  grow new partall-semi	33981->50455=1.48 135357->200983=1.48 540861->803095=1.48
+byte	(?:^|[ab])k[^\n]*!(?:$|\s)	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.47 on front-fill (458920 -> 1131331)	none=2.47 one=1.76 long=1.09
+  grow new front-fill	114856->282994=2.46 458920->1131331=2.47 1835176->4524679=2.47
+  grow new absent-fill	114932->283100=2.46 458997->1131437=2.47 1835252->4524785=2.47
+  grow new dense-sp	37063->65034=1.75 147626->259138=1.76 590023->1035786=1.76
+byte	(?:^|[ab])k[^\n]*!\b	new	dfa/landmark-walk/byte-class-bounded/emitted/none was attempt/none	worst 2.68 on front-fill (458920 -> 1229600)	one=1.51 none=2.68
+  grow new front-fill	114856->307535=2.68 458920->1229600=2.68 1835176->4917861=2.68
+  grow new cover-fill	115280->307970=2.67 460496->1231187=2.67 1841360->4924055=2.67
+  grow new far-fill	115370->308151=2.67 460586->1231368=2.67 1841450->4924236=2.67
+byte	(?:^|[ab])k[^\n]*!(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/213b@0 was attempt/213b@0	worst 3.60 on partall-semi (143551 -> 516313)	none=1.00 one=3.60
+  grow new partall-semi	36031->129241=3.59 143551->516313=3.60 573631->2064601=3.60
+  grow new absent0-fill	521->522=1.00 1673->1674=1.00 6281->6282=1.00
+  grow new absent0-mid	521->522=1.00 1673->1674=1.00 6281->6282=1.00
+byte	(?:^|[ab])k[^\n]*!$	not moved: compound
+run	(?:^|[ab])a.*zz	new	dfa/unanchored/byte-class/emitted/7a7a@1 was attempt/7a7a@1	worst 3.39 on dense (150996 -> 511415)	one=3.39 none=1.00 long=2.41
+  grow new dense	37911->128023=3.38 150996->511415=3.39 603159->2044951=3.39
+  grow new dense-sp	37810->115610=3.06 150450->461722=3.07 601010->1846170=3.07
+  grow new far-fill	37555->99111=2.64 149299->395175=2.65 596275->1579431=2.65
+run	(?:^|[ab])a.*zz(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/7a7a@1 was attempt/7a7a@1	worst 4.35 on dense-sp (144986 -> 631058)	none=1.00 one=4.35 long=2.90
+  grow new dense-sp	36442->157970=4.33 144986->631058=4.35 579162->2523410=4.36
+  grow new cover-fill	33437->103263=3.09 132893->411615=3.10 530717->1645023=3.10
+  grow new far-fill	33453->103301=3.09 132909->411653=3.10 530733->1645061=3.10
+run	(?:^|[ab])a.*zz\b	new	dfa/unanchored/byte-class-bounded/emitted/7a7a@1 was attempt/7a7a@1	worst 3.47 on dense-sp (155910 -> 540898)	none=1.00 one=3.47 long=2.75
+  grow new dense-sp	39174->135394=3.46 155910->540898=3.47 622854->2162914=3.47
+  grow new far-fill	37555->115511=3.08 149299->460727=3.09 596275->1841591=3.09
+  grow new cover-fill	37537->115450=3.08 149281->460666=3.09 596257->1841530=3.09
+run	(?:^|[ab])a.*zz(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/7a7a3b@1 was attempt/7a7a3b@1	worst 1.00 on absent0-fill (1675 -> 1676)	none=1.00
+  grow new absent0-fill	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-mid	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-dot	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+run	(?:^|[ab])a.*zz$	not moved: compound
+run	(?:^|[ab])[^#]*##	new	dfa/unanchored/memchr/emitted/2323@1 was attempt/2323@1	worst 1.82 on dense (612985 -> 1114314)	one=1.51 none=1.00 long=1.57 short=1.82
+  grow new dense	153287->278562=1.82 612985->1114314=1.82 2452127->4457985=1.82
+  grow new dense-sp	141314->247005=1.75 565409->988629=1.75 2261789->3955125=1.75
+  grow new lines	41266->64835=1.57 167205->263028=1.57 669372->1053241=1.57
+run	(?:^|[ab])[^#]*##(?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 2.08 on dense-sp (554518 -> 1155191)	none=1.00 one=1.88 long=1.93 short=2.08
+  grow new dense-sp	138610->288634=2.08 554518->1155191=2.08 2218150->4621420=2.08
+  grow new lines-fill	41074->79130=1.93 166365->320979=1.93 665924->1285232=1.93
+  grow new lines	41074->79130=1.93 166365->320979=1.93 665924->1285232=1.93
+run	(?:^|[ab])[^#]*##\b	new	dfa/unanchored/memchr-bounded/emitted/2323@1 was attempt/2323@1	worst 1.80 on dense (635921 -> 1147080)	one=1.06 none=1.00 short=1.80
+  grow new dense	159024->286758=1.80 635921->1147080=1.80 2543880->4589062=1.80
+  grow new absent-fill	714->830=1.16 1866->1982=1.06 6474->6590=1.02
+  grow new absent-mid	714->830=1.16 1866->1982=1.06 6474->6590=1.02
+run	(?:^|[ab])[^#]*##(?=;)	new	dfa/unanchored/memchr-bounded/emitted/23233b@1 was attempt/23233b@1	worst 1.00 on absent0-fill (1675 -> 1676)	none=1.00
+  grow new absent0-fill	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-mid	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+  grow new absent0-dot	523->524=1.00 1675->1676=1.00 6283->6284=1.00
+run	(?:^|[ab])[^#]*##$	not moved: compound
+run	(?:^|[ab])\s*#.*-->	new	dfa/unanchored/byte-class/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 3.21 on dense (150411 -> 483523)	one=3.21 none=1.03 long=2.29
+  grow new dense	37771->121027=3.20 150411->483523=3.21 600971->1933507=3.22
+  grow new dense-sp	37643->111374=2.96 150021->444906=2.97 599411->1779010=2.97
+  grow new far-mid	37530->90955=2.42 149274->362443=2.43 596250->1448395=2.43
+run	(?:^|[ab])\s*#.*-->(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 4.34 on dense-sp (142997 -> 620504)	one=4.34 none=1.00 long=2.98
+  grow new dense-sp	35887->155352=4.33 142997->620506=4.34 571292->2481270=4.34
+  grow new far-mid	33427->103383=3.09 132883->411736=3.10 530707->1645143=3.10
+  grow new cover-mid	33411->103269=3.09 132867->411621=3.10 530693->1645029=3.10
+run	(?:^|[ab])\s*#.*-->\b	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e@2 was attempt/2d2d3e@2	worst 3.43 on dense (155871 -> 535408)	none=1.03 one=3.43
+  grow new dense	39135->134000=3.42 155871->535408=3.43 622815->2141040=3.44
+  grow new partall-last	30447->31265=1.03 121476->124752=1.03 485676->498783=1.03
+  grow new partall-semi	38042->39065=1.03 151853->155948=1.03 607097->623480=1.03
+run	(?:^|[ab])\s*#.*-->(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/2d2d3e3b@2 was attempt/2d2d3e3b@2	worst 1.03 on dense (103961 -> 106694)	none=1.03
+  grow new dense	26044->26729=1.03 103961->106694=1.03 415629->426554=1.03
+  grow new dense-sp	22362->22950=1.03 89130->91473=1.03 356335->365700=1.03
+  grow new partall-last	31264->32086=1.03 124744->128023=1.03 498781->511891=1.03
+run	(?:^|[ab])\s*#.*-->$	not moved: compound
+run	(?:^|[ab])[a-z ]*zq	new	dfa/unanchored/byte-class/emitted/7a71@0 was attempt/7a71@0	worst 3.71 on words (132366 -> 491548)	one=3.71 none=1.00 long=2.12
+  grow new words	33243->122944=3.70 132366->491548=3.71 528859->1966145=3.72
+  grow new dense-sp	33555->123040=3.67 133614->491644=3.68 533852->1966228=3.68
+  grow new dense	33652->123016=3.66 134004->491656=3.67 535412->1966216=3.67
+run	(?:^|[ab])[a-z ]*zq(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 4.83 on words (135655 -> 655382)	none=1.00 one=4.83 long=2.61
+  grow new words	34075->163907=4.81 135655->655382=4.83 541979->2621507=4.84
+  grow new dense-sp	35298->164010=4.65 140647->655514=4.66 561951->2621624=4.67
+  grow new far-mid	33423->90959=2.72 132879->362447=2.73 530703->1448399=2.73
+run	(?:^|[ab])[a-z ]*zq\b	new	dfa/unanchored/byte-class-bounded/emitted/7a71@0 was attempt/7a71@0	worst 4.15 on words (134559 -> 558169)	none=1.00 one=4.15 long=2.22
+  grow new words	33798->139594=4.13 134559->558169=4.15 537606->2232650=4.15
+  grow new dense-sp	34734->140014=4.03 138303->559525=4.05 552585->2237739=4.05
+  grow new far-mid	33421->78582=2.35 132877->313206=2.36 530701->1251702=2.36
+run	(?:^|[ab])[a-z ]*zq(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/7a713b@0 was attempt/7a713b@0	worst 1.00 on part-last-mid (1672 -> 1674)	none=1.00
+  grow new part-last-mid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new part-last-headmid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new absent0-mid	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+run	(?:^|[ab])[a-z ]*zq$	not moved: compound
+run	(?:^|[ab])y.*?end	new	dfa/unanchored/byte-class/emitted/656e64@2 was attempt/656e64@2	worst 2.54 on cover-fill (149282 -> 378779)	one=2.54 none=1.03 long=2.34 short=1.95
+  grow new cover-fill	37539->95003=2.53 149284->378779=2.54 596258->1513883=2.54
+  grow new far-mid	37556->95046=2.53 149300->378822=2.54 596276->1513926=2.54
+  grow new far-fill	37556->95041=2.53 149300->378817=2.54 596276->1513922=2.54
+run	(?:^|[ab])y.*?end(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/656e64@2 was attempt/656e64@2	worst 3.10 on far-mid (132906 -> 411697)	none=1.03 one=3.10 long=2.93 short=2.50
+  grow new far-mid	33450->103345=3.09 132906->411697=3.10 530730->1645105=3.10
+  grow new cover-fill	33434->103295=3.09 132890->411647=3.10 530714->1645055=3.10
+  grow new far-fill	33450->103333=3.09 132906->411685=3.10 530730->1645093=3.10
+run	(?:^|[ab])y.*?end\b	new	dfa/unanchored/byte-class-bounded/emitted/656e64@2 was attempt/656e64@2	worst 2.43 on far-mid (149300 -> 362464)	none=1.03 one=2.43 long=2.27 short=1.95
+  grow new far-mid	37556->90976=2.42 149300->362464=2.43 596276->1448417=2.43
+  grow new cover-fill	37538->90932=2.42 149282->362420=2.43 596258->1448374=2.43
+  grow new far-fill	37556->90968=2.42 149300->362456=2.43 596276->1448408=2.43
+run	(?:^|[ab])y.*?end(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/656e643b@3 was attempt/656e643b@3	worst 1.00 on front-dot (1670 -> 1671)	none=1.00
+  grow new front-dot	518->519=1.00 1670->1671=1.00 6278->6279=1.00
+  grow new absent0-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+  grow new heads	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+run	(?:^|[ab])y.*?end$	not moved: compound
+run	(?:^|[ab])id=\d+;end	new	dfa/unanchored/byte-class/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.09 on dense (385973 -> 808161)	one=1.10 none=1.00 short=2.09
+  grow new dense	96548->202056=2.09 385973->808161=2.09 1544005->3233109=2.09
+  grow new dense-sp	96216->184896=1.92 385087->740467=1.92 1540335->2962264=1.92
+  grow new words	95126->113610=1.19 381353->455161=1.19 1525771->1820774=1.19
+run	(?:^|[ab])id=\d+;end(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.74 on dense-sp (350688 -> 961613)	none=1.00 one=0.34 short=2.74
+  grow new dense-sp	87650->240122=2.74 350688->961613=2.74 1402760->3846944=2.74
+  grow new words	86758->146771=1.69 347714->588040=1.69 1391095->2352390=1.69
+  grow new front-fill	519->523=1.01 1671->1675=1.00 6279->6283=1.00
+run	(?:^|[ab])id=\d+;end\b	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e64@1 was attempt/[30-39]3b656e64@1	worst 2.09 on dense-sp (390001 -> 814181)	none=1.00 one=1.13 short=2.09
+  grow new dense-sp	97443->203305=2.09 390001->814181=2.09 1559994->3257152=2.09
+  grow new words	95807->123836=1.29 384083->496122=1.29 1536694->1984632=1.29
+  grow new absent-dot	734->976=1.33 1886->2128=1.13 6494->6736=1.04
+run	(?:^|[ab])id=\d+;end(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/[30-39]3b656e643b@5 was attempt/[30-39]3b656e643b@5	worst 1.00 on part-first-fill (1687 -> 1687)	none=1.00
+  grow new part-first-fill	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-mid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+  grow new part-first-headmid	535->535=1.00 1687->1687=1.00 6295->6295=1.00
+run	(?:^|[ab])id=\d+;end$	not moved: compound
+run	(?:^|[ab])\w+==	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 3.71 on far-fill (132922 -> 493469)	one=3.71 none=1.00 long=3.08 short=1.67
+  grow new far-fill	33466->123677=3.70 132922->493469=3.71 530746->1972637=3.72
+  grow new far-mid	33466->123677=3.70 132922->493469=3.71 530747->1972637=3.72
+  grow new cover-mid	33450->123617=3.70 132906->493409=3.71 530730->1972577=3.72
+run	(?:^|[ab])\w+==(?:$|\s)	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 4.08 on far-fill (132925 -> 542694)	none=1.02 one=4.08 long=3.44 short=1.87
+  grow new far-fill	33469->136038=4.06 132925->542694=4.08 530749->2169318=4.09
+  grow new far-mid	33469->136038=4.06 132925->542694=4.08 530749->2169318=4.09
+  grow new cover-mid	33453->135973=4.06 132909->542628=4.08 530733->2169252=4.09
+run	(?:^|[ab])\w+==\b	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d@2 was attempt/[30-3941-5a5f61-7a]3d3d@2	worst 1.59 on dense (711270 -> 1130583)	one=1.06 none=1.02 short=1.59
+  grow new dense	177841->282653=1.59 711270->1130583=1.59 2845294->4522970=1.59
+  grow new absent-fill	738->850=1.15 1890->2002=1.06 6498->6610=1.02
+  grow new absent-mid	738->850=1.15 1890->2002=1.06 6498->6610=1.02
+run	(?:^|[ab])\w+==(?=;)	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a]3d3d3b@3 was attempt/[30-3941-5a5f61-7a]3d3d3b@3	worst 1.00 on absent-fill (1673 -> 1678)	none=1.00
+  grow new absent-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+  grow new far-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+  grow new front-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+run	(?:^|[ab])\w+==$	not moved: compound
+run	(?:^|[ab])[^,]*\r\n	new	dfa/unanchored/byte-class/emitted/0d0a@0 was attempt/0d0a@0	worst 3.39 on dense (134557 -> 455641)	one=3.39 none=1.00
+  grow new dense	33765->114030=3.38 134557->455641=3.39 537573->1822062=3.39
+  grow new dense-sp	33659->107339=3.19 134011->428875=3.20 535419->1715019=3.20
+  grow new words	33269->88133=2.65 132444->352362=2.66 529171->1409161=2.66
+run	(?:^|[ab])[^,]*\r\n(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 4.48 on dense-sp (142214 -> 636416)	none=1.00 one=4.48
+  grow new dense-sp	35718->159231=4.46 142214->636415=4.48 568198->2545151=4.48
+  grow new words	34158->119721=3.50 135967->478789=3.52 543227->1914774=3.52
+  grow new lines	33219->94581=2.85 132129->381195=2.89 527846->1525165=2.89
+run	(?:^|[ab])[^,]*\r\n\b	new	dfa/unanchored/byte-class-bounded/emitted/0d0a@0 was attempt/0d0a@0	worst 3.51 on dense (141118 -> 494966)	one=3.51 none=1.00
+  grow new dense	35412->123872=3.50 141118->494966=3.51 563796->1979360=3.51
+  grow new part-last-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new part-last-mid	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+run	(?:^|[ab])[^,]*\r\n(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/0d0a3b@2 was attempt/0d0a3b@2	worst 1.00 on absent-fill (1671 -> 1673)	none=1.00
+  grow new absent-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new far-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new front-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+run	(?:^|[ab])[^,]*\r\n$	not moved: compound
+set	(?:^|[ab])[a-z]+[0-9]	new	dfa/unanchored/none/none/none was attempt/none	worst 3.87 on far-fill (131258 -> 508152)	one=3.87 none=0.30 long=3.44 short=2.18
+  grow new far-fill	32954->127224=3.86 131258->508152=3.87 524474->2031865=3.87
+  grow new far-mid	32954->127224=3.86 131258->508152=3.87 524474->2031866=3.87
+  grow new part-last-fill	32954->127224=3.86 131258->508153=3.87 524474->2031864=3.87
+set	(?:^|[ab])[a-z]+[0-9](?:$|\s)	new	dfa/unanchored/none/none/none was attempt/none	worst 4.12 on far-fill (131265 -> 540991)	none=0.75 one=4.12 long=3.75 short=2.48
+  grow new far-fill	32961->135487=4.11 131265->540991=4.12 524481->2163007=4.12
+  grow new far-mid	32961->135487=4.11 131265->540991=4.12 524481->2163007=4.12
+  grow new part-last-fill	32961->135487=4.11 131265->540991=4.12 524481->2163009=4.12
+set	(?:^|[ab])[a-z]+[0-9]\b	new	dfa/unanchored/none/none/none was attempt/none	worst 3.00 on far-fill (131266 -> 393453)	none=0.30 one=3.00 long=2.69 short=1.71
+  grow new far-fill	32962->98541=2.99 131266->393453=3.00 524482->1573101=3.00
+  grow new far-mid	32962->98541=2.99 131266->393453=3.00 524482->1573101=3.00
+  grow new part-last-fill	32962->98541=2.99 131266->393453=3.00 524482->1573101=3.00
+set	(?:^|[ab])[a-z]+[0-9](?=;)	new	dfa/unanchored/none/none/none was attempt/none	worst 1.65 on partall-semi (487518 -> 802848)	none=0.45 short=1.65
+  grow new partall-semi	121950->200736=1.65 487518->802848=1.65 1949792->3211296=1.65
+  grow new dense-sp	139346->62337=0.45 557146->249105=0.45 2228306->996225=0.45
+  grow new partall-first	139346->62337=0.45 557146->249105=0.45 2228306->996225=0.45
+set	(?:^|[ab])[a-z]+[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on absent-fill (183 -> 183)	none=1.00 one=1.00
+  grow new absent-fill	183->183=1.00 183->183=1.00 183->183=1.00
+  grow new absent0-fill	32910->32910=1.00 131214->131214=1.00 524430->524430=1.00
+  grow new far-fill	32973->32973=1.00 131277->131277=1.00 524493->524493=1.00
+set	(?:^|[ab]).*=\d	new	dfa/unanchored/byte-class/emitted/none was attempt/none	worst 4.93 on far-fill (131275 -> 647500)	one=4.93 none=1.00 long=4.25
+  grow new far-fill	32971->162124=4.92 131275->647500=4.93 524491->2589004=4.94
+  grow new far-mid	32971->162124=4.92 131275->647500=4.93 524491->2589004=4.94
+  grow new cover-mid	32955->162045=4.92 131259->647421=4.93 524475->2588925=4.94
+set	(?:^|[ab]).*=\d(?:$|\s)	new	dfa/unanchored/byte-class-bounded/emitted/none was attempt/none	worst 6.56 on far-mid (131285 -> 860599)	none=1.00 one=6.56 long=5.66
+  grow new far-mid	32981->215477=6.53 131285->860597=6.56 524501->3441077=6.56
+  grow new far-fill	32981->215477=6.53 131285->860599=6.56 524501->3441077=6.56
+  grow new cover-mid	32965->215372=6.53 131269->860492=6.56 524485->3440972=6.56
+set	(?:^|[ab]).*=\d\b	new	dfa/unanchored/byte-class-bounded/emitted/none was attempt/none	worst 5.31 on far-fill (131283 -> 696674)	one=5.31 none=1.00 long=4.53
+  grow new far-fill	32979->174434=5.29 131283->696674=5.31 524499->2785634=5.31
+  grow new far-mid	32979->174434=5.29 131283->696674=5.31 524499->2785636=5.31
+  grow new cover-mid	32963->174349=5.29 131267->696589=5.31 524483->2785551=5.31
+set	(?:^|[ab]).*=\d(?=;)	new	dfa/unanchored/byte-class-bounded/emitted/3d[30-39]3b@2 was attempt/3d[30-39]3b@2	worst 1.00 on absent-fill (1671 -> 1673)	none=1.00
+  grow new absent-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new far-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+  grow new front-fill	519->521=1.00 1671->1673=1.00 6279->6281=1.00
+set	(?:^|[ab]).*=\d$	not moved: compound
+set	(?:^|[ab])[^#]*#[a-z]	new	dfa/unanchored/memchr/emitted/none was attempt/none	worst 2.13 on dense (459047 -> 976647)	one=1.62 none=1.00 long=1.71 short=2.13
+  grow new dense	114800->244120=2.13 459047->976647=2.13 1835666->3907009=2.13
+  grow new dense-sp	109414->219076=2.00 437192->876673=2.01 1748304->3507052=2.01
+  grow new lines	38872->66421=1.71 157494->269621=1.71 630521->1079832=1.71
+set	(?:^|[ab])[^#]*#[a-z](?:$|\s)	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 2.37 on dense-sp (428979 -> 1018639)	none=1.00 one=2.00 long=2.08 short=2.37
+  grow new dense-sp	107359->254562=2.37 428979->1018639=2.37 1715459->4074947=2.38
+  grow new lines	38737->80307=2.07 156861->325753=2.08 627908->1304414=2.08
+  grow new far-mid	33396->66737=2.00 132852->265649=2.00 530676->1061297=2.00
+set	(?:^|[ab])[^#]*#[a-z]\b	new	dfa/unanchored/memchr-bounded/emitted/none was attempt/none	worst 1.94 on dense-sp (453575 -> 879424)	one=1.51 none=1.00 long=1.60 short=1.94
+  grow new dense-sp	113509->219781=1.94 453575->879424=1.94 1813841->3517996=1.94
+  grow new lines	39182->62803=1.60 158740->254771=1.60 635499->1020198=1.61
+  grow new cover-mid	33379->50264=1.51 132835->200024=1.51 530659->799064=1.51
+set	(?:^|[ab])[^#]*#[a-z](?=;)	new	dfa/unanchored/memchr-bounded/emitted/23[61-7a]3b@0 was attempt/23[61-7a]3b@0	worst 1.00 on part-last-mid (1672 -> 1674)	none=1.00
+  grow new part-last-mid	520->522=1.00 1672->1674=1.00 6280->6282=1.00
+  grow new part-last-headmid	520->522=1.00 1672->1674=1.00 6280->6283=1.00
+  grow new absent0-mid	521->523=1.00 1673->1675=1.00 6281->6283=1.00
+set	(?:^|[ab])[^#]*#[a-z]$	not moved: compound
+set	(?:^|[ab])q[^;!]*[;!]	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.04 on part-last-headmid (131283 -> 399005)	one=3.04 none=1.00 long=2.59 short=2.03
+  grow new part-last-headmid	32979->99997=3.03 131283->399005=3.04 524499->1595038=3.04
+  grow new part-first-headmid	32979->99997=3.03 131283->399005=3.04 524499->1595037=3.04
+  grow new cover-fill	32963->90416=2.74 131267->360752=2.75 524483->1442096=2.75
+set	(?:^|[ab])q[^;!]*[;!](?:$|\s)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 3.50 on part-last-headmid (131291 -> 459146)	none=1.28 one=3.50 long=2.84 short=2.26
+  grow new part-last-headmid	32987->115082=3.49 131291->459146=3.50 524507->1835402=3.50
+  grow new part-first-headmid	32987->115082=3.49 131291->459146=3.50 524507->1835403=3.50
+  grow new cover-mid	32971->98666=2.99 131275->393578=3.00 524491->1573228=3.00
+set	(?:^|[ab])q[^;!]*[;!]\b	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.95 on dense (631025 -> 1232948)	one=0.35 none=1.23 short=1.95
+  grow new dense	157832->308171=1.95 631025->1232948=1.95 2523797->4932057=1.95
+  grow new partall-semi	90280->110691=1.23 360616->442614=1.23 1441960->1770306=1.23
+  grow new front-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+set	(?:^|[ab])q[^;!]*[;!](?=;)	new	dfa/unanchored/handoff/emitted/none was attempt/none	worst 1.23 on partall-semi (360667 -> 442803)	none=1.00 one=1.23
+  grow new partall-semi	90331->110880=1.23 360667->442803=1.23 1442011->1770495=1.23
+  grow new front-dot	519->520=1.00 1671->1672=1.00 6279->6280=1.00
+  grow new absent0-dot	520->521=1.00 1672->1673=1.00 6280->6281=1.00
+set	(?:^|[ab])q[^;!]*[;!]$	not moved: compound
+set	(?:^|[ab])\w+\s[0-9]	new	dfa/unanchored/none/none/none was attempt/none	worst 3.87 on far-fill (131270 -> 508183)	one=3.87 none=0.63 long=3.43 short=2.26
+  grow new far-fill	32966->127255=3.86 131270->508183=3.87 524486->2031895=3.87
+  grow new far-mid	32966->127255=3.86 131270->508183=3.87 524486->2031896=3.87
+  grow new cover-mid	32950->127193=3.86 131254->508121=3.87 524470->2031833=3.87
+set	(?:^|[ab])\w+\s[0-9](?:$|\s)	new	dfa/unanchored/none/none/none was attempt/none	worst 4.12 on far-fill (131276 -> 541024)	none=0.72 one=4.12 long=3.74 short=2.55
+  grow new far-fill	32972->135520=4.11 131276->541025=4.12 524493->2163040=4.12
+  grow new far-mid	32972->135520=4.11 131276->541024=4.12 524492->2163040=4.12
+  grow new cover-mid	32956->135454=4.11 131260->540958=4.12 524476->2162974=4.12
+set	(?:^|[ab])\w+\s[0-9]\b	new	dfa/unanchored/none/none/none was attempt/none	worst 3.00 on far-mid (131271 -> 393476)	none=0.53 one=3.00 long=2.70 short=1.79
+  grow new far-mid	32967->98563=2.99 131271->393475=3.00 524487->1573123=3.00
+  grow new far-fill	32967->98563=2.99 131271->393475=3.00 524488->1573124=3.00
+  grow new cover-mid	32951->98515=2.99 131255->393427=3.00 524471->1573076=3.00
+set	(?:^|[ab])\w+\s[0-9](?=;)	new	dfa/unanchored/none/emitted/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3 was attempt/[30-3941-5a5f61-7a][09-0d20][30-39]3b@3	worst 1.00 on absent-fill (1673 -> 1678)	none=1.00
+  grow new absent-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+  grow new far-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+  grow new front-fill	521->526=1.01 1673->1678=1.00 6281->6286=1.00
+set	(?:^|[ab])\w+\s[0-9]$	new	dfa/compound/compound/compound/none was compound/none	worst 1.00 on absent-fill (192 -> 192)	none=1.00 one=1.00
+  grow new absent-fill	192->192=1.00 192->192=1.00 192->192=1.00
+  grow new absent0-fill	32911->32911=1.00 131215->131215=1.00 524431->524431=1.00
+  grow new far-fill	32983->32983=1.00 131287->131287=1.00 524503->524503=1.00

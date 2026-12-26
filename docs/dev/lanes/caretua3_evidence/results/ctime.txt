@@ -1,0 +1,22 @@
+byte 84 patterns: median 1.54, largest 5.51 over 1.5: 43
+  4.14  9.7 M -> 40.3 M  (?:a(?>(c\A)?))+
+  4.48  6.6 M -> 29.7 M  (?m)(?:^|x)(?:ab|cd)
+  4.53  8.6 M -> 38.8 M  a(?>(\xe9^)?)
+  5.51  11.7 M -> 64.6 M  (?<=key=)[a-z]+[^#]*d(?:$|^)
+  does not fit: 8.76  15.7 M -> 137.4 M  ^[ab]{14}a[ab]*c|d 
+  does not fit: 8.69  15.7 M -> 136.3 M  ^[ab]{14}a[ab]*c|d --engine=dfa
+  does not fit: 2.18  57.6 M -> 125.4 M  (?:^|a)(?=[ab]{10}\d)\w+z 
+  does not fit: 1.54  2297.2 M -> 3532.9 M  (?:^|x)[ab]*a[ab]{12}c 
+  does not fit: 1.60  1454.5 M -> 2320.3 M  ^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z 
+  does not fit: 1.90  25.7 M -> 48.8 M  (?:^|\s)\p{L}+\d 
+utf8 84 patterns: median 1.50, largest 5.83 over 1.5: 42
+  4.09  7.1 M -> 29.0 M  (?m)(?:^|x)(?:ab|cd)
+  4.17  9.3 M -> 38.7 M  a(?>(\xe9^)?)
+  4.64  14.6 M -> 67.7 M  (?<=key=)[a-z]+[^#]*d(?:$|^)
+  5.83  465.2 M -> 2712.8 M  (?i)\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|sc)|(?:inser|selec)t|load)[\s\x
+  does not fit: 8.56  16.1 M -> 137.8 M  ^[ab]{14}a[ab]*c|d 
+  does not fit: 8.49  16.1 M -> 136.7 M  ^[ab]{14}a[ab]*c|d --engine=dfa
+  does not fit: 2.17  58.1 M -> 125.8 M  (?:^|a)(?=[ab]{10}\d)\w+z 
+  does not fit: 1.54  2298.2 M -> 3532.3 M  (?:^|x)[ab]*a[ab]{12}c 
+  does not fit: 1.60  1455.7 M -> 2321.8 M  ^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z 
+  does not fit: 6.00  762.4 M -> 4574.9 M  (?:^|\s)\p{L}+\d 

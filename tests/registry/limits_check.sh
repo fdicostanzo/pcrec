@@ -466,6 +466,9 @@ done <<< "$anchored"
 #     set {mask 0} (`1u << EM_NONE`) that is the identity of `em_cat`'s
 #     set-of-masks product; a bit-set value forced by the representation,
 #     not measured against anything.
+#     SA_MULTI (startanch.c too, unit U-A1 of docs/design/caret_scan_design.md):
+#     the bit after the 256 byte values in that file's set of "what stands
+#     before a start". Forced by the byte, not chosen.
 #   A SEVENTH KIND — A TEST-BUILD FIXTURE SIZE:
 #     PCREC_SIMD_WITNESS_PAD (src/gen/memfn_sites.c, [MEMFN] RQ-3): how many
 #     pad lines the synthetic guarded block carries, compiled ONLY under the
@@ -664,6 +667,7 @@ EW_EOL_SLACK
 SA_BOT
 SA_GSTART
 SA_ANY
+SA_MULTI
 PCREC_FIND_NTBL
 PCREC_SIMD_WITNESS_PAD
 PCREC_FIND_NBUNDLES

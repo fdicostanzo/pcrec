@@ -925,6 +925,24 @@ second 2-note      trplain   '- ended sel1-drop'            "$W_OVF" --analysis 
 # before the `--tune` return: the size's own second run keeps its place
 second 2-tune      trplain   '- ended sel1-collapse'        '(?:\p{L}{1,50} ){3}' -e utf8
 
+# =========================================================================
+# (g) THE ONE-PASS SEARCH OF A PATTERN WITH A START ANCHOR (the same design,
+#     unit U-A3), behind the test-only lever `--harness=one-pass-caret`: the
+#     patterns that take it and those that keep today's compile, what is said,
+#     libpcre2's recorded answers, and the work on texts without the needed
+#     byte. The cases and their reasons: one_pass_caret_check.py.
+# =========================================================================
+echo "== (g) the one-pass search of a pattern with a start anchor, under its lever =="
+if [ -x "$ROOT_DIR/build/pcrec-harness" ]; then
+    python3 "$ROOT_DIR/tests/codegen/one_pass_caret_check.py" "$ROOT_DIR/build/pcrec-harness" >"$WORK/onepass.log" 2>&1; oprc=$?
+    cat "$WORK/onepass.log"
+    n="$(grep -c '^PASS: ' "$WORK/onepass.log")"; pass=$((pass + n))
+    n="$(grep -c '^FAIL: ' "$WORK/onepass.log")"; fail=$((fail + n))
+    { [ "$oprc" -eq 0 ] || [ "$n" -gt 0 ]; } || bad "one_pass_caret_check.py stopped (exit $oprc)"
+else
+    bad "build/pcrec-harness is missing (make builds it)"
+fi
+
 echo "== Summary =="
 echo "checks passed: $pass"
 echo "checks failed: $fail"

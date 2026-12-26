@@ -1,0 +1,30 @@
+--- a/src/facts/startanch.c
++++ b/src/facts/startanch.c
+@@ -58,6 +58,8 @@
+  * recorded after `pcrec_lower_enc`. Diagnosis and measurement:
+  * `docs/dev/optloop/cycle1_analysis.md` M2, `cycle1_profile.md` M2. */
+ 
++#include <stdio.h>
++#include <stdlib.h>
+ #include "core/internal.h"
+ #include "facts/facts_derive.h"
+ 
+@@ -126,7 +128,9 @@
+     for (int i = 0; i < a->u.ctx.n; i++) {
+         const PcrecCpRange r = a->u.ctx.iv[i];
+         for (unsigned c = r.lo; c <= r.hi && c <= onebyte_max; c++) sa_prev_add(&set, c);
+-        if (r.hi > onebyte_max && in) sa_prev_add(&p, SA_MULTI);
++        if (r.hi > onebyte_max && onebyte_max)
++            fprintf(stderr, "SATRACE\tline\tfn=%d in=%d out=%d hi=%#x\n", (int)a->u.ctx.fn, in, out, (unsigned)r.hi);
++        if (r.hi > onebyte_max && in && !getenv("SA_PLANT")) sa_prev_add(&p, SA_MULTI);
+     }
+     for (unsigned c = 0; c <= onebyte_max; c++)
+         if (((set.w[c / 64] >> (c % 64)) & 1u) ? in : out) sa_prev_add(&p, c);
+@@ -286,6 +290,7 @@
+     const SaPrev p = sa_walk(root, &q).prev;
+     int n = 0;
+     for (int i = 0; i < SA_PREV_WORDS; i++) n += __builtin_popcountll(p.w[i]);
++    fprintf(stderr, "SATRACE\tfact\tn=%d multi=%d\n", n, (int)(p.w[SA_MULTI / 64] >> (SA_MULTI % 64) & 1u));
+     return n == 1 && !(p.w[SA_MULTI / 64] >> (SA_MULTI % 64) & 1u);
+ }
+ 

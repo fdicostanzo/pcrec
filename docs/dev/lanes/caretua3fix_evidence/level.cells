@@ -1,0 +1,6 @@
+# the ratios that rose from 4 to 64 KiB in handmade.py: do they level?
+utf8	(?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)	;!	a 	\xc3\xa9\n	4096
+utf8	(?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)	;!	a 	\xc3\xa9\n	16384
+utf8	(?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)	;!	a 	\xc3\xa9\n	65536
+utf8	(?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)	;!	a 	\xc3\xa9\n	262144
+utf8	(?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)	;!	a 	\xc3\xa9\n	1048576

@@ -67,7 +67,7 @@ or it has no regression net at all.
 - `run_cls_fold_agreement.sh`, `fold_pairs_dump.c` — section "`run_cls_fold_agreement.sh` + `fold_pairs_dump.c` — the VM class-fold" (history file)
 - `run_clspack.sh` — section "`run_clspack.sh` — [OPT-CLSPACK]'s shared atom table (2026-09-30)" (history file)
 - `run_wclass_census.sh`, `wclass_census.py` — section "`run_wclass_census.sh` + `wclass_census.py` — [CLS-TREE] S3's A_WCLASS checks (2026-09-29)" (history file)
-- `run_fallback_table.sh` — section "`run_fallback_table.sh` — the fallback tables' artifact-side check ([decfb B0], lane decfbB0b, 2026-10-08)" (history file)
+- `run_fallback_table.sh` — the fallback tables' artifact-side check (NOTES.md); its section (g) is `one_pass_caret_check.py` over `one_pass_caret_cells.tsv`
 - `cand_oracle_unreached.tsv` — the DECLARED-UNREACHED allowance read with `run_cand_oracle.sh`: FINISH take cells, and ROW lines (ROUTE/HAND `-`) for a row with no producer yet (none since the S2 joint landing gave `untestable` its witness).
 - `manifests/` — pinned byte/line manifests read by the identity and structure checks.
 - `run_prechecks.sh` §5 `<PREFIX>_REQ_WHY`: see NOTES.md (moved for size).

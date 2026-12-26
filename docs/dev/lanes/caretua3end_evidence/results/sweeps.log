@@ -1,0 +1,9 @@
+byte - rc 0 SWEEP COMPLETE: 6767 patterns, lever off differ=0, lever on bad=0
+byte --no-captures rc 0 SWEEP COMPLETE: 6767 patterns, lever off differ=0, lever on bad=0
+byte --engine=dfa rc 0 SWEEP COMPLETE: 6767 patterns, lever off differ=0, lever on bad=0
+byte --engine=vm rc 0 SWEEP COMPLETE: 6767 patterns, lever off differ=0, lever on bad=0
+utf8 - rc 0 SWEEP COMPLETE: 6767 patterns, lever off differ=0, lever on bad=0
+utf8 --no-captures rc 0 SWEEP COMPLETE: 6767 patterns, lever off differ=0, lever on bad=0
+utf8 --engine=dfa rc 0 SWEEP COMPLETE: 6767 patterns, lever off differ=0, lever on bad=0
+utf8 --engine=vm rc 0 SWEEP COMPLETE: 6767 patterns, lever off differ=0, lever on bad=0
+SWEEPS DONE

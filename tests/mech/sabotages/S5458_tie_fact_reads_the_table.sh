@@ -12,7 +12,7 @@ SAB_REACH='"$PCREC" --emit-facts --features all --pattern "\\w$|x\\s\\b$|\\s$" |
 SAB_REACH_EXPECT='REACH-FORM'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return dist_accept_walk(cx, d, NULL, true, dr_tie_read, NULL);'
+SAB_BEFORE='    return dist_accept_walk(cx, d, NULL, true, false, dr_tie_read, NULL);'
 SAB_AFTER='    for (int s = 0; s < d->n; s++)   /* SABOTAGE S5458 */
         for (int u = 0; u < d->natoms; u++) if (dr_tie_read(d, s, u)) return true;
-    return dist_accept_walk(cx, d, NULL, true, dr_tie_read, NULL);'
+    return dist_accept_walk(cx, d, NULL, true, false, dr_tie_read, NULL);'

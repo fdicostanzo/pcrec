@@ -3,6 +3,7 @@
  *   two_drv find P U S N     a find-all over P U*N S (hex)
  *   two_drv match UNIT N     one <prefix>_match at position 1 of UNIT repeated to N bytes
  *   two_drv fuzz ALPHA COUNT SEED   random texts: every find-all span, a search from every start, a match at every position
+ * `file` also prints the code each find-all ended on: 0 no further match, below 0 the search gave up (-3: its step limit).
  * rc 1 on a difference. */
 #include <linux/perf_event.h>
 #include <stddef.h>
@@ -22,6 +23,7 @@ static int fd;
 static long long ins(void) { long long v = 0; if (read(fd, &v, 8) != 8) v = 0; return v; }
 static size_t unhex(const char *h, unsigned char *o)
 { if (*h == '-') return 0; size_t n = strlen(h) / 2; for (size_t i = 0; i < n; i++) { unsigned v; sscanf(h + 2 * i, "%2x", &v); o[i] = (unsigned char)v; } return n; }
+static int ended;   /* what the last find-all's last call returned */
 static ptrdiff_t c[4096][2], c2[4096][2];
 static long long all(F *f, const unsigned char *s, size_t n, unsigned long long *h, long *m)
 {
@@ -31,13 +33,14 @@ static long long all(F *f, const unsigned char *s, size_t n, unsigned long long 
         ++*m; *h = (*h ^ (unsigned long long)c[0][0]) * 1099511628211ull; *h = (*h ^ (unsigned long long)c[0][1]) * 1099511628211ull;
         pos = c[0][1] > c[0][0] ? (size_t)c[0][1] : o_rx_next_pos(s, n, (size_t)c[0][0]);
     }
-    *h ^= (unsigned)g; return ins() - i0;
+    *h ^= (unsigned)g; ended = g; return ins() - i0;
 }
 static int one(const unsigned char *s, size_t n, const char *tag)
 {
     unsigned long long a, b; long m, k; all(rx_search, s, n, &b, &k); all(o_rx_search, s, n, &a, &m);
-    long long x = all(o_rx_search, s, n, &a, &m), y = all(rx_search, s, n, &b, &k);
+    long long x = all(o_rx_search, s, n, &a, &m); int g = ended; long long y = all(rx_search, s, n, &b, &k);
     if (tag) printf("%s n %zu matches %ld before %lld after %lld%s\n", tag, n, m, x, y, a == b ? "" : " DIFFERENT");
+    if (tag) printf("ended before %d after %d\n", g, ended);
     return a != b;
 }
 int main(int ac, char **v)

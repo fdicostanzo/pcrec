@@ -1,0 +1,32 @@
+loss_byte 492 444 max of the gone 1.0 worse >2%: 16 better: 60
+   1.148 (?:^|x)[a-z]+[0-9] worst 3.37 on far-fill (131258 -> 442612) | one=3.37 none=0.54 long=3.10 short=2.12 -> worst 3.87 on part-last-fill (131258 -> 508153) | one=3.87 none=0.61 long=3.53 short=2.18
+   1.148 (?:^|x)\w+\s[0-9] worst 3.37 on far-fill (131270 -> 442639) | one=3.37 none=0.65 long=3.09 short=2.17 -> worst 3.87 on cover-fill (131254 -> 508122) | one=3.87 none=0.70 long=3.52 short=2.26
+   1.148 (?:^|[ab])[a-z]+[0-9] worst 3.37 on far-fill (131258 -> 442612) | one=3.37 none=0.35 long=3.03 short=2.12 -> worst 3.87 on far-fill (131258 -> 508152) | one=3.87 none=0.30 long=3.44 short=2.18
+   1.148 (?:^|[ab])\w+\s[0-9] worst 3.37 on far-fill (131270 -> 442639) | one=3.37 none=0.59 long=3.02 short=2.17 -> worst 3.87 on far-fill (131270 -> 508183) | one=3.87 none=0.63 long=3.43 short=2.26
+   0.859 (?:^|\W)[^,]*\r\n worst 4.17 on dense (134559 -> 560494) | one=4.17 none=1.00 -> worst 3.58 on dense (134559 -> 481864) | one=3.58 none=1.00
+   0.831 (?:^|\W)\w+@\w+ worst 4.51 on cover-mid (149226 -> 673589) | one=4.51 none=1.00 long=3.91 short=2.23 -> worst 3.75 on cover-mid (149226 -> 558885) | one=3.75 none=1.00 long=3.30 short=2.13
+   0.765 (?:^|foo)\w+@\w+ worst 3.75 on far-fill (149263 -> 559048) | one=3.75 none=1.20 long=3.26 short=1.75 -> worst 2.87 on far-fill (149263 -> 427937) | one=2.87 none=1.05 long=2.55 short=1.58
+loss_utf8 492 444 max of the gone 1.0 worse >2%: 6 better: 63
+   1.074 (?:^|foo)y.*?end worst 2.98 on cover-mid (149276 -> 444319) | one=2.98 none=1.03 long=2.65 short=1.93 -> worst 3.20 on cover-mid (149276 -> 477091) | one=3.20 none=1.03 long=2.83 short=2.00
+   1.071 (?:^|foo)a.*zz worst 3.11 on dense-sp (147691 -> 458985) | one=3.11 none=1.01 long=2.67 -> worst 3.33 on dense-sp (147691 -> 491745) | one=3.33 none=1.01 long=2.85
+   1.069 (?:^|x)\w+== worst 3.47 on far-fill (132928 -> 460728) | one=3.47 none=1.01 long=2.89 short=1.63 -> worst 3.71 on far-mid (132928 -> 493499) | one=3.71 none=1.01 long=3.07 short=1.67
+   1.069 (?:^|[ab])\w+== worst 3.47 on far-fill (132928 -> 460728) | one=3.47 none=1.01 long=2.89 short=1.63 -> worst 3.71 on far-fill (132928 -> 493498) | one=3.71 none=1.01 long=3.07 short=1.67
+   0.893 (?:^|foo)\w+\s[0-9] worst 4.22 on far-fill (147694 -> 623018) | one=4.22 none=1.23 long=3.77 short=2.25 -> worst 3.77 on far-fill (147694 -> 557458) | one=3.77 none=1.14 long=3.40 short=2.13
+   0.839 (?:^|foo)[^,;]*; worst 3.42 on far-fill (149258 -> 509865) | one=3.42 none=1.00 long=3.00 short=1.81 -> worst 2.87 on far-fill (149258 -> 427921) | one=2.87 none=1.01 long=2.57 short=1.72
+   0.765 (?:^|foo)\w+@\w+ worst 3.75 on cover-fill (149251 -> 559004) | one=3.75 none=1.20 long=3.23 short=1.71 -> worst 2.87 on cover-fill (149251 -> 427895) | one=2.87 none=1.06 long=2.53 short=1.56
+loss_fixed_byte 180 144 max of the gone 1.0 worse >2%: 3 better: 2
+   1.030 (?:^|[ab])foobar worst 1.65 on absent-fill (377159 -> 623474) | none=1.65 one=1.13 -> worst 1.70 on absent-fill (377159 -> 639851) | none=1.70 one=1.12
+   1.029 (?:^|[ab])(?:cat|bat)s worst 1.71 on partall-semi (423075 -> 723814) | none=1.17 one=1.71 long=1.63 short=1.67 -> worst 1.76 on partall-semi (423076 -> 743464) | none=1.20 one=1.76 long=1.63 short=1.67
+   1.026 (?:^|\W)[a-z]== worst 1.92 on nohit (600958 -> 1155555) | one=1.09 none=1.00 long=1.10 short=1.92 -> worst 1.97 on nohit (600958 -> 1182889) | one=1.10 none=1.03 long=1.13 short=1.97
+   1.019 (?:^|,)foobar worst 1.54 on lines-fill (377429 -> 581123) | none=1.54 one=1.13 -> worst 1.57 on lines-fill (377429 -> 594331) | none=1.57 one=1.12
+   0.991 (?:^|foo)[a-z]{3}; worst 2.16 on partall-last (403609 -> 870538) | none=1.01 one=1.12 short=2.16 -> worst 2.14 on partall-last (403609 -> 862344) | none=1.00 one=1.12 short=2.14
+   0.980 (?:^|,)[a-z]== worst 1.96 on partall-last (675373 -> 1324393) | none=1.66 one=1.09 short=1.96 -> worst 1.92 on partall-last (675373 -> 1294902) | none=1.70 one=1.09 short=1.92
+   0.980 (?:^|\s)[a-z]== worst 1.96 on partall-last (675373 -> 1324393) | none=1.69 one=1.09 short=1.96 -> worst 1.92 on partall-last (675373 -> 1294901) | none=1.73 one=1.09 short=1.92
+loss_fixed_utf8 180 144 max of the gone 1.0 worse >2%: 6 better: 0
+   1.030 (?:^|[ab])foobar worst 1.65 on absent-fill (377171 -> 623481) | none=1.65 one=1.12 -> worst 1.70 on absent-fill (377171 -> 639867) | none=1.70 one=1.12
+   1.026 (?:^|,)foobar worst 1.54 on lines-fill (377441 -> 580721) | none=1.54 one=1.12 -> worst 1.58 on lines-fill (377441 -> 595168) | none=1.58 one=1.12
+   1.026 (?:^|x)foobar worst 1.54 on lines-fill (377441 -> 580720) | none=1.54 one=1.12 -> worst 1.58 on lines-fill (377441 -> 595168) | none=1.58 one=1.12
+   1.025 (?:^|\s)foobar worst 1.57 on lines-fill (379511 -> 594392) | none=1.57 one=1.12 -> worst 1.61 on lines-fill (379511 -> 609461) | none=1.61 one=1.12
+   0.991 (?:^|\W)\d\d-\d\d worst 1.09 on front-fill (1865 -> 2027) | none=1.06 one=1.09 -> worst 1.08 on front-fill (1865 -> 2023) | none=1.05 one=1.08
+   0.990 (?:^|foo)[a-z]{3}; worst 2.07 on partall-last (438421 -> 909432) | none=1.00 one=1.11 short=2.07 -> worst 2.05 on partall-last (438423 -> 899185) | none=1.00 one=1.11 short=2.05
+   0.990 (?:^|\W)(?:cat|bat)s worst 1.92 on partall-semi (586775 -> 1124163) | none=1.04 one=1.08 short=1.92 -> worst 1.90 on partall-semi (586775 -> 1117608) | none=1.03 one=1.08 short=1.90

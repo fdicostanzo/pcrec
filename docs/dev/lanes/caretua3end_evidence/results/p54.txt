@@ -1,0 +1,14 @@
+byte 54 in a 53 in b 53
+  largest8K  page med 1.27 max 3.00 now med 1.24 max 3.00 over1.21: 31 worse than page>2%: [('(?:\\Aa|b)+', '1.89->2.00'), ('(?:^a|ab)++c', '1.73->1.89')]
+  256K       page med 1.27 max 3.00 now med 1.24 max 3.00 over1.21: 31 worse than page>2%: [('(?:\\Aa|b)+', '1.89->2.00'), ('(?:^a|ab)++c', '1.73->1.90')]
+  ordinary   page med 0.38 max 1.21 now med 0.35 max 1.21 over1.21: 1 worse than page>2%: []
+  call       page med 0.38 max 1.20 now med 0.36 max 1.20 over1.21: 0 worse than page>2%: []
+  object     page med 1.12 max 1.62 now med 1.12 max 1.60 over1.21: 20 worse than page>2%: [('(?:\\Aa|b)+', '1.45->1.49')]
+  match-here page med 0.06 max 1.00 now med 0.06 max 1.00 over1.21: 0 worse than page>2%: []
+utf8 53 in a 52 in b 52
+  largest8K  page med 1.23 max 3.00 now med 1.22 max 3.00 over1.21: 27 worse than page>2%: [('(?:\\Aa|b)+', '1.89->2.00'), ('^GET |POST', '1.31->1.35'), ('(?:^a|ab)++c', '1.73->1.89')]
+  256K       page med 1.23 max 3.00 now med 1.22 max 3.00 over1.21: 27 worse than page>2%: [('(?:\\Aa|b)+', '1.89->2.00'), ('^GET |POST', '1.31->1.35'), ('(?:^a|ab)++c', '1.73->1.90')]
+  ordinary   page med 0.38 max 1.16 now med 0.35 max 1.17 over1.21: 0 worse than page>2%: []
+  call       page med 0.39 max 1.13 now med 0.37 max 1.13 over1.21: 0 worse than page>2%: []
+  object     page med 1.22 max 2.05 now med 1.21 max 2.05 over1.21: 26 worse than page>2%: [('(?:\\Aa|b)+', '1.70->1.75')]
+  match-here page med 0.07 max 1.00 now med 0.07 max 1.00 over1.21: 0 worse than page>2%: []

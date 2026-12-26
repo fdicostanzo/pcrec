@@ -18,5 +18,5 @@ SAB_REACH='"$PCREC" -p rx -o "$REACH_TMP/o.c" --pattern "^abc" && grep -q "^#def
 SAB_REACH_EXPECT="REACH-ANY-ANCHOR"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return !pcrec_nfa_has_start_anchor(nfa);'
-SAB_AFTER='    (void)nfa; return true;   /* SABOTAGE S5475 */'
+SAB_BEFORE='    return !q->anchor;'
+SAB_AFTER='    (void)q; return true;   /* SABOTAGE S5475 */'

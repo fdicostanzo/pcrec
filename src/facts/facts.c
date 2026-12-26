@@ -802,6 +802,12 @@ int pcrec_fact_req_byte_stated(Ctx *cx)
     return cx->job->pf.req_byte;
 }
 
+bool pcrec_states_needed(Ctx *cx)
+{
+    return pcrec_fact_req_byte_stated(cx) >= 0 ||
+           pcrec_fact_req_whole_run_stated(cx)->whole_len >= 2;
+}
+
 int pcrec_fact_req_byte(Ctx *cx)
 {
     pf_ask(cx, PF_REQ_BYTE, true);
