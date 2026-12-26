@@ -3,19 +3,19 @@
 # tests/lib/list_files.{py,sh} by NAME.  Adding or removing a file a walk sees = ONE deliberate row
 # edit here, reviewed.  NEVER derive a count from the walk it checks (that pin would be vacuous).
 # Columns are tab-separated.  Counts are git ls-files -co (tracked + untracked, not ignored).
-src_c	src/ .c files	110
-src_ch	src/ .c and .h files	127
-srccli_c	src/ cli/ lib/ .c files	111
-srccli_ch	src/ cli/ lib/ .c and .h files (readers glob per directory; tests/memfn/form_checks.py c13 walks RECURSIVELY: they agree while src/ cli/ lib/ hold no .c or .h below the directories the globs name)	129
-srccli_all	src/ cli/ lib/ .c .h .inc .def files	150
-layers_c	scratch_builder's seven layers (core enc parse ir facts opt gen) under src/, .c files	101
+src_c	src/ .c files	111
+src_ch	src/ .c and .h files	130
+srccli_c	src/ cli/ lib/ .c files	112
+srccli_ch	src/ cli/ lib/ .c and .h files (readers glob per directory; tests/memfn/form_checks.py c13 walks RECURSIVELY: they agree while src/ cli/ lib/ hold no .c or .h below the directories the globs name)	132
+srccli_all	src/ cli/ lib/ .c .h .inc .def files	153
+layers_c	scratch_builder's seven layers (core enc parse ir facts opt gen) under src/, .c files	102
 kit_src_c	memfn/src/ .c files (the kit sources; six readers glob this directory only, tests/memfn/rows_check.py walks it RECURSIVELY: they agree because no subdirectory exists)	39
 kit_src_ch	memfn/src/ .c and .h files	41
 kit_src_chdef	memfn/src/ .c .h .def files	49
 kit_files_c16	memfn/include/ and memfn/src/ every file but CLAUDE.md (the C16 licence census)	50
 genenc_ch	src/gen/ and src/enc/ .c and .h files, non-recursive (the kit checks' SCAN_DIRS)	29
-srccli_files	src/ cli/ lib/ every file but .o .a .png .gz .bin .pyc (arch_blind_check code scope; CLAUDE.md included)	171
-src_chdef_nosites	src/ .c .h .def files but src/gen/memfn_sites.c (run_deleg_sites check 3)	138
+srccli_files	src/ cli/ lib/ every file but .o .a .png .gz .bin .pyc (arch_blind_check code scope; CLAUDE.md included)	174
+src_chdef_nosites	src/ .c .h .def files but src/gen/memfn_sites.c (run_deleg_sites check 3)	141
 kit_cards	memfn/data/cards/ .tsv files	3
 kit_sets	memfn/data/sets/ .tsv files	5
 measure_sets	measure_store/*/*/set.tsv	2

@@ -159,9 +159,10 @@ HDR="$TREE/src/facts/facts.h"
 # The PUBLIC headers whose names a non-owner may reference: the consumer
 # header, plus the NFA-grain width walk's own surface (nfa_width.h: a pure
 # function over an NFA that kset.c defines and the checker build calls,
-# review r161 / lane u2c3tri). A symbol declared ONLY in facts_derive.h stays
+# review r161 / lane u2c3tri), and the start-anchor walks (startanch.h: pure
+# functions over a tree, lane caretrm). A symbol declared ONLY in facts_derive.h stays
 # private. desc.h needs no row: desc.c is not an owner (CARVE below).
-PUBLIC_HDRS="$HDR $TREE/src/facts/nfa_width.h"
+PUBLIC_HDRS="$HDR $TREE/src/facts/nfa_width.h $TREE/src/facts/startanch.h"
 
 # ---- the owner list, from the table's text --------------------------------
 # THE NODE-GRAIN CARVE-OUT (src/facts/CLAUDE.md; docs/design/alt_normal_form.md

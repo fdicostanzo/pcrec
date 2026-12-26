@@ -40,7 +40,7 @@ Built by lane backfloor with r368's two corrections (code review r371), on lane/
 - **What this design needs of it.** Without the floor K199's pattern costs 288 times where one match ends the text (revision 2). With it, no exception to D229 is needed ("The jump rule").
 - **What it leaves.** The floor is the FIRST jump. After a hit that led nowhere, a later jump's text is still read back (r371 F1): no loss against today, and a plan item.
 
-## Unit RM-1: two questions and a table
+## Unit RM-1: two questions and a table (BUILT, lane caretrm)
 
 As in the note. Settled here:
 
@@ -51,7 +51,9 @@ As in the note. Settled here:
 - **Checks:** the binding ones the note lists (S1157, S3032, S306, S440), re-aimed where a line moves. New sabotage row: the first row answers for every pattern.
 - **Size:** S-M. **Deleted:** `pcrec_nfa_has_bot`.
 
-## Unit RM-3: the split's admission asks the property
+## Unit RM-3: the split's admission asks the property (BUILT, lane caretrm)
+
+As built: `split_conj[]` rows A1 (the DFA was chosen), A1p (partly anchored; it also declines a request for one attempt, as the old test did) and A1m (not proven empty). "Some way" is asked of the NFA, "every way" of the tree. The tree walk reads a spliced call's body. It does not ask whether a branch can match, so a pattern with a dead branch (`^(?:ab)?\s+\Z|(?!)a?^\b$|\G\z`) may become a split where it was one attempt: 0 of 6,688 real patterns, 8 of 12,000 generated ones, equal answers, accepted (caretrm_report.md, ruling R-3). The walk also stops at the first item that can consume, so an anchor behind an optional item that is itself anchored is not read: `(?:^a)?^b` and `(?:^ab)?^c$` become splits with no dead branch (r380 F2), accepted like the others: a generated shape, equal answers.
 
 As in the note: the DFA was chosen; SOME but not EVERY way to match passes a start anchor; the plain compile is not proven empty. Three conjuncts of `split_conj[]`, declared, not one function.
 
@@ -309,6 +311,10 @@ r368 F13: with the row denied by default, a check that runs the default runs tod
 | **U-A2, the second run** | `RUN_ONE_PASS_OVER`, the `ends_one_pass` column, the held artifact, the bit in `CompileRun` and in the emission request, the notes field split. "Moved" is the lever's answer alone. `--list-axes` and every other dump stay as they are | `--harness=first-run-over`: every compile's first run counts as a one-pass run | the second run must give the default's artifact to the byte. Tried over the corpus: 6,543 patterns in each encoding, byte-identical; the first run was ended or held for 25 byte and 37 utf8 patterns that compile, by 6 rows of the column and by both ways of losing the match-here machine | 0 movers | M |
 | **U-A3, the row** | `present` in `ctx_rows[]` and in the lowering record; the second run's two questions that need the row (the bound's noted answer and its clearing, `to_ladder`'s "moved"); the two cells; the split's new question; the `ordinary` row, denied; the `ends_one_pass` column in `--list-axes` | `--harness=one-pass-caret`: the row is taken | all of "Gate, checks, sabotage" runs under it, answers and timing included | 0 movers without it; the named movers with it | L |
 | **U-A4, on** | the default turned, the public switch, spec, guide, pins | the switch itself, and `make test-axes` over it | the arm without it is now the control | the named movers | S-M |
+
+**U-A1's first commit** (r380 F3, F4; 0 movers):
+- The table's rows get one input record (the NFA or the tree, and `Ctx`): `applies(const Nfa *)` cannot carry `pinned`, `one-byte-before`, `does-not-fit` or `ordinary`, and the bound asks the same rows of the tree. It changes `PcrecScanRow`, `pcrec_scan_choice` and both test callers. Also: `tests/core/product_check.c` asks after the NFA is wrapped, the header says before.
+- A standing check of the "every way" walk, before a false yes can cost a match: `pcrec_start_anchor_all` true and `pcrec_dfa_interior_dead` false on the attempt machine is an internal error. Controls: `(?:^a)?b$` (an optional item does not count) and a witness for a linked call (not read), where selection asks before or after the links are set.
 
 U-A1 needs RM-1. U-A2 needs nothing and can land first or beside it: it lands with "moved" answered by its lever alone. The bound's note in front of the first NFA, its clearing at the fork and the `to_ladder` question need the bound and the row, and are U-A3's. U-A3 needs both and RM-3. The timing stands between U-A3 and U-A4.
 What a unit cannot show alone: under U-A2's lever the held artifact and today's are the same, so the rows "always ships", "never ships", "does not reach a part" and "before the fork" wait for U-A3's lever and land with it.

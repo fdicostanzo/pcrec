@@ -209,7 +209,6 @@ typedef struct {               /* one LISTED conjunct of a row's admission (D163
     CompPhase phase;           /* CC_PRE: plain selections + derivation only             */
                                /* CC_POST: after the parts' own compiles                 */
     bool (*holds)(const CompIn *in);
-    const CandRead *reads; int nreads;      /* declared projection reads (§A.3)      */
 } CompConj;
 
 typedef struct {
@@ -231,10 +230,8 @@ static const CompRow compound_rows[] = {
 `CC_PRE` conjuncts, then compiles the parts, then runs the `CC_POST` ones, each in table
 order; the FIRST conjunct that fails ends the row and is recorded by `id` (the trace record,
 and the compound's listing in `--emit-ir`/`--emit-facts` shows the row, each conjunct's
-`id`, `name`, phase and verdict, and the first failure). The conjuncts' `reads` are the
-declared projection reads of §A.3, one set per conjunct, so a reader of the listing can say
-which fact a decline turned on. §B.4's table IS split's `split_conj[]`: its rows A1-A5 are
-the data (A1, A1b, A2 and A3 are `CC_PRE`, A4-A5 `CC_POST`; A1b, [K175], is "Q's part compile declined outside the derivation": a named decline, never read as A2; a part that fails in any other way refuses the whole compile, K235). A6, "the assembled text fits the caps", is
+`id`, `name`, phase and verdict, and the first failure). §B.4's table IS split's `split_conj[]`: its rows A1-A5 are
+the data (A1, A1p, A1m, A1b, A2 and A3 are `CC_PRE`, A4-A5 `CC_POST`; A1b, [K175], is "Q's part compile declined outside the derivation": a named decline, never read as A2; a part that fails in any other way refuses the whole compile, K235). A6, "the assembled text fits the caps", is
 not a conjunct of the list: it is `drop-compound`, a row of T1 (`fit_rungs[]`, §A.8) that is
 evaluated after assembly, and it is listed in §B.4 for completeness.
 
@@ -346,11 +343,9 @@ The table lives in a new `src/core/compound.c`, the driver tier beside `compile_
 
 1. **The plain compile runs first, exactly as today.** It is the fallback (the refusal set
    cannot grow, except under §G Q1's `--fast-or-fail` question) and the admission's input.
-2. **The walk.** For each row, the `CC_PRE` conjuncts run first. Each reads the plain
-   compile's selections through its own declared reads (arch S5): `CandRead { slot, route }`
-   pairs answered by a projection function `cand_plain_selection(job, slot, route)`. In the
-   trace build every read a conjunct makes is held to ITS declared set, the check
-   `CandNode.reads` already has (`[cand-no-name-strcmp]`'s machinery). The row's derivations
+2. **The walk.** For each row, the `CC_PRE` conjuncts run first. Each reads P's tree,
+   its machines or a sealed fact, never a selection of the plain compile (arch S5 gave such a
+   read a declared projection; its one reader, A1, left at [ENG-ABS-CARET] RM-3). The row's derivations
    (cheap tree passes) run with them, because A2 reads the derivation's report. If they all
    pass, the parts compile (each through `compile_driver` with part mode, §A.5), then the
    `CC_POST` conjuncts read the parts' own selections (A4 and A5 for split). The first
@@ -612,7 +607,7 @@ by the alignment note and is replaced; the decision was due before B6 and is mad
   `pcrec_entry_linkage` in `src/gen/`.
 - **The table kit**, as every house table has it:
   - the C1 trace site key `compound` (records the row walked, each conjunct's
-    verdict by id, the first failing id, the declared reads);
+    verdict by id, the first failing id);
   - a `TABLE_ROOTS` root for `call_graph.py --family compound`;
   - a row-reach witness per row in `tests/compound/`, asserted by stamp;
   - the trace build's declared-read check (§A.3).
@@ -824,7 +819,8 @@ engine (a DFA never gives up), its guards (a guards-off part never refuses), its
      `(?m)^` (Q handles line starts itself). A `\G` the kill cannot reach declines the row.
   2. **Prune, bottom-up** (revision 1's rules: `CAT` with a never part is never, `ALT` drops
      never arms, `REP{m≥1}` of never is never, `REP{0,…}` of never is EMPTY, a positive
-     `LOOK` of never is never, a negative one EMPTY), plus (sem S1):
+     `LOOK` of never is never, a negative one EMPTY; an atomic group over never or EMPTY is that
+     body [K263]: P lost such a cut to the free discharge, and Q must not keep it), plus (sem S1):
      - **A group is never deleted if anything can still reach it**: a call target (`(?n)`,
        `(?&name)`, `(?R)` reaches the root), a backreference target (`refs[]` read as a SET,
        so a `(?J)` duplicate name keeps every group it names), or a condition's group. Such
@@ -930,12 +926,17 @@ reads. No constant is hand-set. A decline is reported by the first failing conju
 
 | id | phase | conjunct | where read | why |
 |---|---|---|---|---|
-| A1 | `CC_PRE` | P's plain compile is on an attempt route with BOUND `all` (DFA `attempt[subject_length]`) | the plain compile's BOUND and LOCATE selections (declared reads) | today attempts every start; a fully anchored P is already one attempt and stays byte-identical |
+| A1 | `CC_PRE` | the DFA was chosen for P | `fit.chosen` | a VM P has no DFA parts |
+| A1p | `CC_PRE` | SOME way to match passes a start anchor (`(?m)^` counts), not EVERY way passes a `^`, `\A` or `\G`, and the caller did not ask for one attempt | `pcrec_nfa_has_start_anchor` (P's NFA), `pcrec_start_anchor_all` (P's tree) | a fully anchored P is already one attempt and stays byte-identical |
+| A1m | `CC_PRE` | P's plain compile is not proven to match nothing (`ab\A`) | the fact `never_matches` | the empty matcher answers at once |
 | A2 | `CC_PRE` | the derivation killed ≥ 1 floor anchor and left no `\G`; no called/referenced group was in a pruned arm (first build) | `PcrecDeriveReport` (B2's counts) and an independent walk of Q's tree (chk M5; G5's walk) | §B.1 |
 | A3 | `CC_PRE` | no verb or callout in P (registry-keyed, §B.8) | `pcrec_ast_crosses_attempts` (the registry's attempt-scope column on P's nodes) | §B.8 |
 | A4 | `CC_POST` | every part compiled on the DFA without a degraded rung (no `size-cap-retry`, no `sel1-*`, no `prefilter-collapse`) | the parts' `ENGINE` and `ENGINE_SEL` | D158 (§A.9), and Q's cap (chk S12) |
 | A5 | `CC_POST` | **PIN-ONLY:** Q is never, or Q's LOCATE selects `rev-end` | Q's own compile | chk B1: an end-pinned Q has at most the end matches per subject; an unanchored Q's many-match cost waits for B5 |
 | (A6) | after assembly | the assembled text fits the caps | `drop-compound` (§A.8), a row of T1, not a conjunct | D84 |
+
+A1 to A1m replaced one conjunct at [ENG-ABS-CARET] unit RM-3 (`caret_scan_design.md`): it asked
+whether the plain compile was the attempt route with BOUND `all`, by the row's name.
 
 **Counted.** On mssurvey's population, A1-A5 admit: S+E on `attempt[n]` 20 (its Q stamps
 `rev-end`), G+E 1 (A5 decides on Q's own compile), and the 9 floor-only single-class patterns
@@ -1276,7 +1277,7 @@ allocation). Each row names its witness and its reach.
 | CMP-18 (optional) | the call-site table emits a row the callee cannot return (row 3 for a DFA part) | overreach | a population-0 row: the emitted controller text has no give-up line on a DFA part (a text check, not an answer check) |
 
 Every decline control records and asserts its reason (chk M5), by the FIRST FAILING CONJUNCT'S
-ID (§A.1, §B.4: `A1`..`A5`). The list below is **re-aimed on the as-built derivation** (cpb02
+ID (§A.1, §B.4). The list below is **re-aimed on the as-built derivation** (cpb02
 finding 2; §E.2): revision 2's list was the twin's, and the twin and `pcrec_derive_split_q`
 disagree about which patterns decline, the derivation being right. So **B4 derives its decline
 list by RUNNING the as-built derivation and admission over a candidate set and recording each
@@ -1294,7 +1295,7 @@ then a pattern whose recorded id it asserts.
   POSITIVE controls for the derivation (they derive, and a later conjunct decides), with the
   language agreement of §E.2 as their answer check.
 - `^(\s*)\{|\}(\s*)$` (A4, VM).
-- `^a$` (A1).
+- `^a$` (A1p), `(?:^|\G)a+` (A1p), `ab\A` (A1m).
 - concat-sqli (A5).
 
 A2's "nothing killed" is read by an independent walk of Q's tree (G5), not by the derivation's

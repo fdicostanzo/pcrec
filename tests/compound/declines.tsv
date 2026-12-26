@@ -37,8 +37,8 @@ corpus:tests/ucp/ctxnode.rxt:392:S+LE@byte	A1
 corpus:tests/utf8/k73_startskip.rxt:128:G+F@utf8	A5
 hand2:archM5@utf8	A1
 hand2:empty@byte	admit
-hand2:floorG@utf8	A1
-hand2:floorS@utf8	A1
+hand2:floorG@utf8	A1p
+hand2:floorS@utf8	A1p
 hand2:intdollar1@byte	A5
 hand2:intdollar2@byte	A5
 hand2:intdollar3@byte	admit
@@ -112,7 +112,7 @@ idioms:idioms/zero_width_or:S+E@byte	admit
 planted:planted/P11:S+F@byte	A5
 planted:planted/P15:S+F@byte	A5
 planted:planted/P16:S+F@byte	A5
-planted:planted/P22:S@byte	A1
-planted:planted/P27:G@byte	A1
+planted:planted/P22:S@byte	A1p
+planted:planted/P27:G@byte	A1p
 planted:planted/P35:S+F@byte	A1
 planted:planted/P36:S+F@byte	A1
