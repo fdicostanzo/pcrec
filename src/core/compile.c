@@ -4439,7 +4439,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                     &cx.job->dfa, cx.job->nfa.start);
                 /* One attempt answers this pattern, which only the machine
                  * could tell (`^abc|(?!)x`): today's search stays (r383 F2). */
-                if (scan->present && 
+                if (scan->present &&
                     pcrec_dfa_starts_only_at_0(&cx, &cx.job->dfa, cx.job->nfa.prime))
                     return one_pass_over(&cx, &dmemo, this_run, "one-attempt");
                 pcrec_build_min_dfa(&cx, &pcrec_bs_reverse, &cx.job->rnfa,
