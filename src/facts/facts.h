@@ -809,6 +809,9 @@ void pcrec_facts_seal_e4(Ctx *cx);
 /* Seals E5: every machine this attempt builds is final (none built is final
  * too). Called once, after the machine builds of every route. */
 void pcrec_facts_seal_e5(Ctx *cx);
+/* Has the attempt sealed E5? For an asker outside this module whose answer is
+ * read off a finished machine (`pcrec_scan_says`, SPAN and NEEDS). */
+bool pcrec_facts_final(const Ctx *cx);
 
 /* ---- the accessors ------------------------------------------------------ */
 

@@ -10949,8 +10949,9 @@ bool pcrec_cand_finish_needs(Ctx *cx, unsigned m);
 /* [CHOICE-TIES] WHAT THE BODY'S DFA SCAN PROVES, one reader's question
  * answered: the readers and the questions are src/gen/scan_asks.def's rows,
  * the answers src/gen/emit_dfa.c's, beside the start table. False where the
- * artifact runs no DFA scan. A LOOSENED reader may ask it of a FAILED
- * attempt's `Job`; the others ask it once the machines are final. */
+ * artifact runs no DFA scan. A SPAN or NEEDS reader asked before every
+ * machine is final (E5) stops the compile. A LOOSENED reader is not held to
+ * it: it may ask of a FAILED attempt's `Job`. */
 typedef enum {
 #define PCREC_SCAN_ASK(ID, NAME, QUESTION) SCAN_ASK_##ID,
 #include "gen/scan_asks.def"

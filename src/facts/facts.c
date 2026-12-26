@@ -726,6 +726,11 @@ void pcrec_facts_seal_e5(Ctx *cx)
     pf_seal(cx, PF_E5_FINAL, PF_E4_FORWARD);
 }
 
+bool pcrec_facts_final(const Ctx *cx)
+{
+    return pf_sealed(&cx->job->pf, PF_E5_FINAL);
+}
+
 unsigned pcrec_fact_kinds(Ctx *cx)
 {
     pf_ask(cx, PF_KINDS, true);

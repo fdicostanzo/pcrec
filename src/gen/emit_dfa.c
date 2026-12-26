@@ -14197,9 +14197,17 @@ static bool scan_answer(Ctx *cx, PcrecScanReader who, bool truth)
     return h && h->scan_ask >> 1 == (unsigned)who + 1 ? h->scan_ask & 1u : truth;
 }
 
+/* SPAN and NEEDS are read off the finished machine: `Nfa.erased` is 0 until
+ * the lowering writes it, so an early ask would be a quiet "yes". It stops the
+ * compile instead, as an early ask of a fact does. LOOSENED CANNOT BE HELD SO:
+ * the size ladder asks it of a FAILED attempt, which may never reach E5. */
 bool pcrec_scan_says(Ctx *cx, PcrecScanReader who)
 {
-    switch (scan_asks[who].q) {
+    const ScanQuestion q = scan_asks[who].q;
+    if ((q == SCAN_Q_SPAN || q == SCAN_Q_NEEDS) && !pcrec_facts_final(cx))
+        pcrec_ctx_fail(cx, 0, "internal error: reader '%s' asked what the scan "
+                       "proves before every machine was final (E5)", scan_asks[who].name);
+    switch (q) {
     case SCAN_Q_SPAN:     return scan_answer(cx, who, scan_span_is_match(cx));
     case SCAN_Q_NEEDS:    return scan_answer(cx, who, scan_refuses_without(cx));
     case SCAN_Q_LOOSENED: return scan_answer(cx, who, cx->job->fit.prefilter_collapsed);
