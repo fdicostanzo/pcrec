@@ -849,13 +849,20 @@ echo
 echo "== (f) the second run: a first run that ended or was held leaves the default's compile =="
 # second ID TRACE-KEY WANT PATTERN [args...] — WANT is the FIRSTRUN lines
 # joined by ` > `, each `PART how what` (`-`: the compile itself), "(none)"
-# where the first run is the answer.
+# where the first run is the answer. With `--emit-facts` among the args the
+# artifact is the listing on stdout. `says=ERE second ...` also requires
+# exactly ONE `pcrec: ` line matching ERE under the lever: a case whose
+# witness stopped saying it would compare silence with silence (r382 1).
 second() {
     local id="$1" key="$2" want="$3" pat="$4" bin rc0 rc1 got; shift 4
     bin="REF_$key"; bin="${!bin}"
     mkdir -p "$WORK/plain" "$WORK/lever"
-    pcrec_run "$bin" -p rx --features all "$@" -o "$WORK/plain/$id.c" --pattern "$pat" >/dev/null 2>"$WORK/plain/$id.err"; rc0=$?
-    pcrec_run "$bin" --harness=first-run-over -p rx --features all "$@" -o "$WORK/lever/$id.c" --pattern "$pat" >/dev/null 2>"$WORK/lever/$id.err"; rc1=$?
+    local plain=(-o "$WORK/plain/$id.c") lever=(-o "$WORK/lever/$id.c") out0=/dev/null out1=/dev/null
+    if [[ " $* " == *" --emit-facts "* ]]; then
+        plain=() lever=() out0="$WORK/plain/$id.c" out1="$WORK/lever/$id.c"
+    fi
+    pcrec_run "$bin" -p rx --features all "$@" "${plain[@]}" --pattern "$pat" >"$out0" 2>"$WORK/plain/$id.err"; rc0=$?
+    pcrec_run "$bin" --harness=first-run-over -p rx --features all "$@" "${lever[@]}" --pattern "$pat" >"$out1" 2>"$WORK/lever/$id.err"; rc1=$?
     trace_sane "second run $id" "$rc1" "$WORK/lever/$id.err" || return
     got="$(awk -F'\t' '$1 == "FIRSTRUN" { s = s (s == "" ? "" : " > ") $2 " " $3 " " $4 } END { print (s == "" ? "(none)" : s) }' "$WORK/lever/$id.err")"
     if [ "$got" != "$want" ]; then
@@ -870,6 +877,12 @@ second() {
     # what the compiler SAYS (`pcrec: ..`); the trace's lines are one set per run
     if [ "$(grep '^pcrec: ' "$WORK/plain/$id.err")" != "$(grep '^pcrec: ' "$WORK/lever/$id.err")" ]; then
         bad "second run $id [$key $* '$pat']: the messages are not the default's: $(diff <(grep '^pcrec: ' "$WORK/plain/$id.err") <(grep '^pcrec: ' "$WORK/lever/$id.err") | sed -n 2p | cut -c1-120)"; return
+    fi
+    if [ -n "${says:-}" ]; then
+        local n; n="$(grep '^pcrec: ' "$WORK/lever/$id.err" | grep -c -E -- "$says")"
+        if [ "$n" -ne 1 ]; then
+            bad "second run $id [$key $* '$pat']: $n message(s) match '$says', expected exactly 1"; return
+        fi
     fi
     ok "second run $id [$key $*]: $want; the compile is the default's"
 }
@@ -889,17 +902,26 @@ second 2-syntax    trplain   '- ended refuse'               '(a'
 second 2-none      trplain   '(none)'                       '(a)b'
 second 2-trial     trplain   '(none)'                       "$W_NEST8"
 second 2-lmwalk    trlowsize '(none)'                       "$W_LWSIZE"
+says='dropped the compound' \
+second 2-compound  trlowsize '(none)'                       '^\p{Greek}+|\p{Greek}+$' -e utf8
+says='dropped the match-end mark' \
+second 2-endmark   trlowsize '(none)'                       '\p{Sc}+\s*$' -e utf8
 # its match-here machine lost: by the row, with a second row after it, and by
 # the machine's own state limit, which passes no row
 second 2-heldrow   trplain   '- lost-match-here drop-anchored > - held ships'    '\p{N}\p{L}\p{Lu}' -e utf8
 second 2-heldtwo   trlowboth '- lost-match-here drop-anchored > - held ships'    '(*UCP)(?i)[\dk]' -e utf8 --harness=no-start-landing
 second 2-heldstate trplain   '- lost-match-here match-here-limit > - held ships' '[ab]*a[ab]{12}c'
+# a listing is appended once, so a compile with one beside it is not held
+second 2-listing   trplain   '- ended match-here-limit'     '[ab]*a[ab]{12}c' --emit-facts
 # a compound's part is not held: its run ends, and the shell's second run
-# takes the bit to its parts, which say nothing more
+# takes the bit to its parts, which say nothing more. `--warn-emit-bytes=0`
+# hides that parts large enough to warn warn twice ([COMPOUND]; r382 5)
 second 2-part      trplain   'q ended match-here-limit > f ended refuse > q ended match-here-limit > f ended refuse > - ended decline-dfa-size' \
                              '(?:^|x)[ab]*a[ab]{12}c' --warn-emit-bytes=0
-# the note of the request is said once, by the first run
-second 2-note      trplain   '- ended sel1-drop'            "$W_OVF" --analysis default
+# the note of the request is said once, by the first run (utf8: the set
+# `default` declares a byte query, so under byte there is no note to double)
+says="^pcrec: note: analysis 'default'" \
+second 2-note      trplain   '- ended sel1-drop'            "$W_OVF" --analysis default -e utf8
 # before the `--tune` return: the size's own second run keeps its place
 second 2-tune      trplain   '- ended sel1-collapse'        '(?:\p{L}{1,50} ){3}' -e utf8
 
