@@ -4,7 +4,7 @@ search give up where the needed-byte test would have answered?
 
     python3 -I tests/lookaround/k262_giveup_sweep.py --base OLD_PCREC [--bin NEW]
             [-n 100000] [--seed 1] [--jobs 3] [--sample 0] [--out DIR] [--show 20]
-            [--long]
+            [--long] [--part I/K] [--work N]
 
 Generates patterns that backtrack exponentially under a scan that finds too
 much (nested repeats inside or beside a lookaround, an atomic group or a
@@ -22,7 +22,10 @@ over ALL patterns needs `--sample` at `-n`.
 
 `--long`: every pattern also holds a literal of 9 to 20 bytes, on texts that
 hold all of it, or only a part (review r377 F1: of a needed run over 8 bytes a
-window alone was tested)."""
+window alone was tested).
+`--part I/K`: every K-th pattern from the I-th (1..K); the K parts are the whole run.
+`--work N`: a work budget too. A give-up is any negative code, so -4 (work) counts
+as -2 (steps) does, but at the default work budget no short text can spend it."""
 import argparse
 import collections
 import concurrent.futures
@@ -114,8 +117,11 @@ class Oracle:
         P.pcre2_code_free_8(C.c_void_p(self.c))
 
 
+WORK = []
+
+
 def emit(binp, pat, fl, out, budget=BUDGET):
-    r = subprocess.run([binp, '-p', 'rx', '--features', 'all', '--step-budget=%d' % budget, *fl,
+    r = subprocess.run([binp, '-p', 'rx', '--features', 'all', '--step-budget=%d' % budget, *WORK, *fl,
                         '-o', out, '--pattern', pat], capture_output=True, timeout=60)
     if r.returncode:
         return None, r.stderr.decode('latin1')
@@ -160,7 +166,7 @@ def verdict(got, want):
 
 
 def one(job):
-    pat, fl, lit, base, new, forced, scratch = job
+    pat, fl, lit, base, new, forced, scratch, WORK[:] = job
     with tempfile.TemporaryDirectory(dir=scratch) as d:
         srcs = [d + '/a/o.c', d + '/b/o.c']
         os.mkdir(d + '/a')
@@ -211,7 +217,13 @@ def main():
     ap.add_argument('--show', type=int, default=20)
     ap.add_argument('--out', default=os.path.join(ROOT, 'build', 'k262'))
     ap.add_argument('--long', action='store_true')
+    ap.add_argument('--part', default='1/1')
+    ap.add_argument('--work', type=int)
     a = ap.parse_args()
+    part, parts = map(int, a.part.split('/'))
+    if not 1 <= part <= parts:
+        ap.error('--part I/K needs 1 <= I <= K')
+    work = ['--work-budget=%d' % a.work] if a.work else []
     os.makedirs(a.out, exist_ok=True)
     r, seen, jobs, tries = random.Random(a.seed), set(), [], 0
     while len(jobs) < a.n and tries < 50 * a.n:
@@ -219,7 +231,8 @@ def main():
         g = gen(r, a.long)
         if g not in seen:
             seen.add(g)
-            jobs.append((*g, a.base, a.bin, len(jobs) < a.sample, a.out))
+            jobs.append((*g, a.base, a.bin, len(jobs) < a.sample, a.out, work))
+    whole, jobs = len(jobs), jobs[part - 1::parts]
     tot, cells, pats, shown = (collections.Counter() for _ in range(4))
     with concurrent.futures.ProcessPoolExecutor(a.jobs) as ex:
         for kind, pat, fl, x in ex.map(one, jobs, chunksize=50):
@@ -235,7 +248,7 @@ def main():
                 if k in x[1] and shown[k] < a.show:
                     shown[k] += 1
                     print(k, repr(pat), ' '.join(fl), *x[1][k])
-    print('patterns:', dict(tot), 'of', len(jobs))
+    print('patterns:', dict(tot), 'of', len(jobs), '(part %s of %d)' % (a.part, whole))
     print('search calls:', dict(cells))
     print('patterns with such a call:', dict(pats))
     bad = cells['WRONG'] or cells['NEW'] or cells['ABSENT-new'] or tot['refusal-moved'] or not cells['ABSENT-base']

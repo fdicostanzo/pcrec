@@ -304,8 +304,11 @@ PY
 # from the extractor over the tree (its diff against main 96f8bdae3 is exactly
 # that one row; unit4fix's own new blocks all have a python answer).
 NPO=$(grep -c . "$WORKDIR/po_pats" || true)
-if [ "$NPO" -ne 119 ]; then
-    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 119 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
+# K262 119 -> 138: k262_needed_proof.rxt's 19 blocks, every one `# pcre2-only`
+# (its generator asks libpcre2 alone). Re-derived from the extractor over the
+# tree (lane k262fix; its diff against lane/landstack10 is exactly those rows).
+if [ "$NPO" -ne 138 ]; then
+    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 138 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
 fi
 po_cells=0; po_bad=0
 while IFS=$'\t' read -r f pat; do

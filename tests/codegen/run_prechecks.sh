@@ -1496,6 +1496,38 @@ done <<'ROWS'
 ^([a-z]+)+[0-9]{3}@%-fprefilter-collapse%before%one start, count-collapsed
 ROWS
 
+# ... and the ANSWER of a FRAMELESS program behind a scan that does not prove
+# the run (K262, r377 R-4). It never backtracks, so the step budget cannot see
+# it; it is tried from every start, so a dropped or partial test spends the
+# WORK budget (exit 2 is a give-up). 3,000 `a` and a part of the run is no
+# match, and the whole run is one; an .rxt block cannot set a work budget.
+s56w_a="$(printf '%03000d' 0 | tr 0 a)"
+s56w_n=0
+while IFS='%' read -r pat flags part rest; do
+    [ -n "$pat" ] || continue
+    a="$WORKDIR/s56w_$RANDOM$RANDOM.c"
+    # shellcheck disable=SC2086  # $flags is a word list on purpose
+    if ! emit "$a" "$pat" $flags --work-budget=100000 --emit-main; then bad "[5.6w] $pat [$flags]: refused"; continue; fi
+    [ "$(sed -n 's/^#define RX_VM_FRAMELESS //p' "$a")" = "1" ] \
+        || bad "[5.6w] $pat [$flags]: no longer frameless, so the row does not test the work budget"
+    if ! gen_cc "[5.6w] link" "$CC" -O1 -std=gnu11 -o "$a.bin" "$a"; then
+        bad "[5.6w] $pat [$flags]: the --emit-main artifact did not compile"; continue
+    fi
+    [ "$rest" = NL ] && rest=$'\n'
+    gen_run "prechecks-5.6w-part" "$a.bin" "$s56w_a$part" >/dev/null 2>&1; r1=$?
+    gen_run "prechecks-5.6w-whole" "$a.bin" "$s56w_a$part$rest" >/dev/null 2>&1; r2=$?
+    s56w_n=$((s56w_n + 1))
+    [ "$r1 $r2" = "1 0" ] \
+        && ok "[5.6w] $pat [$flags]: no match on a part of the run, a match on the whole" \
+        || bad "[5.6w] $pat [$flags]: exits \"$r1 $r2\", expected \"1 0\" (no match, match)"
+done <<'ROWS'
+([a-z]+@{3})$%-fprefilter-collapse%@%@@
+([a-z]+@{3})%-fprefilter-collapse%@%@@
+([a-z]+Zxjzqxj@eeeee)$(?=(\n))%%Zxjzqxj@eeeee%NL
+([a-z]+Zxjzqxj@eeeee)(?=(\n))%%Zxjzqxj@eeeee%NL
+ROWS
+[ "$s56w_n" -eq 4 ] || bad "[5.6w] $s56w_n of 4 rows ran"
+
 # =========================================================================
 # SECTION 5.7 — [chkgaps] 2026-09-25: G2's ANSWER, ON A FORCED-VM ROUTE
 # =========================================================================

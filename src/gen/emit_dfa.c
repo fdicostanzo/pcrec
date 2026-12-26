@@ -10228,7 +10228,10 @@ static bool scan_proves_run(Ctx *cx, const ReqRun *run)
  * the whole step budget and gives up where PCRE2 answers NOMATCH. Two facts
  * the emitter already holds make the check redundant: a hybrid DFA in front
  * that refuses such a text itself (`scan_proves_needed`: not every scan does,
- * K262), or a frameless program, which cannot backtrack. Anything else keeps
+ * K262), or a frameless program, which cannot backtrack. "Frameless" bounds
+ * ONE attempt, not the retries at every start: it is enough here, where one
+ * attempt runs, and is no exemption in `scan_proves_needed` (`([a-z]+@{3})$`
+ * under -fprefilter-collapse gave up on work with it). Anything else keeps
  * the check, and so does a count-collapsed scan that does refuse such a text:
  * a cost choice (its test in front dismisses a text the wider scan would
  * hand to an attempt), no part of the proof. */
