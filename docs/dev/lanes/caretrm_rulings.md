@@ -12,3 +12,5 @@
   If the call arm moves a real pattern or needs more than about ten lines, leave it out too. Gate: 0 movers over the corpus and the
   realistic list on every arm; the generated movers named by pattern and cause, answers compared, size and engine shown.
   STATUS: built (`9d26f251b`), six lines, no real pattern moves by default; the other arms are the queued job.
+
+R-4 (main, 2026-12-25 19:45): cloud mechrows run 51868231826 at a9f7a504f, shard 8: row S5475 is an ANOMALY, "the plant does not compile": gen.c:474 `window` may be used uninitialized [-Werror]. Repair the row, not the check: aim the plant (or its arm) so that the planted compiler's artifact compiles and a named case or structural check goes red for the stated reason. Verify through the matrix's own runner for that one row, not only by hand.
