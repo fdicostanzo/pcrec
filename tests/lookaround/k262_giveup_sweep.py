@@ -54,8 +54,10 @@ FLAGS = [(), (), (), ('-fprefilter-collapse',), ('-fprefilter-collapse', '-fno-r
 SUBJ = [b'a' * 18, b'a' * 18 + b'@', b'a' * 17 + b'@@', b'a' * 17 + b'\n', b'b' + b'a' * 17,
         b'a' * 9 + b'@' + b'a' * 9, b'a' * 9 + b'b' + b'a' * 9 + b'@', b'a@', b'a@@@', b'']
 # review r379: a byte the scan proves, a repeat, a class, and an erased
-# lookaround for a byte it does not prove
-HEADS = ['Z', '"', '@', 'q', '']
+# lookaround for a byte it does not prove; or the byte in a lookbehind, where
+# the needed run begins before the match does. Each with the text that holds it.
+HEADS = {'Z': b'Z', '"': b'"', '@': b'@', 'q': b'q', '(?<=Z)': b'Z', '(?<=(Zx))': b'Zx',
+         '(?<!(b))q': b'q', '': b''}
 REPEATS = [r'(\w+)', '[ab]+', '([a-z]+)+', '(a|bc|de)', '(a+)+', '']
 CLASSES = ['', '[a-z]', '[a-z]{3}', '[a-z]{8}', r'\s[A-Z]{3}', '[ab]{17}']
 ENDLOOKS = ['(?<=(s))', '(?<=(a))', '(?<=(s)a)', '(?=(s))', '(?=([.!]))', r'(?=(\d))', '(?=(@))',
@@ -68,7 +70,7 @@ def subjects(pat, lit):
     """The texts of a pattern; with a long literal, also around it, cut, and split;
     with a head byte (HEADS), also behind it, with and without the other needed byte."""
     if not lit:
-        h = pat[:1].encode() if pat[:1] in HEADS else b''
+        h = next((t for p, t in HEADS.items() if p and pat.startswith(p)), b'')
         return SUBJ + [h + b'a' * 18 + e for e in (b'', b's', b's@', b'.', b'7', b' ABC7') if h]
     # about 12 letters in a row: a give-up at 4,000 steps, still cheap for libpcre2
     b = lit.encode()
@@ -79,7 +81,7 @@ def subjects(pat, lit):
 
 def gen(r, long):
     if not long and r.random() < .15:
-        return (r.choice(HEADS) + r.choice(REPEATS) + r.choice(CLASSES) + r.choice(ENDLOOKS)
+        return (r.choice(list(HEADS)) + r.choice(REPEATS) + r.choice(CLASSES) + r.choice(ENDLOOKS)
                 + r.choice(PINS), r.choice(FLAGS), '')
     def look():
         return r.choice(['(?=%s%s)', '(?!%s%s)', '(?=%s%s)']) % (r.choice(NESTS), r.choice(ENDS))

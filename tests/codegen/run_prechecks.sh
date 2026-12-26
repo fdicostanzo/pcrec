@@ -1475,18 +1475,19 @@ done
 
 # ... and WHERE the test stands (K262): behind the scan where a test in front
 # would save nothing and the scan leaves a needed byte or run unproven
-# (`after`, the row `behind-scan`), else in front of it (`before`). A cost only, so no answer case sees it. The body is read up to
+# (`after`, the row `behind-scan`), from the first start the scan leaves
+# (`after-late` where it reads from the search's own), else in front of it (`before`). A cost only, so no answer case sees it. The body is read up to
 # its attempt loop, so a test asked once an attempt reads `absent`.
 while IFS='%' read -r pat flags want why; do
     [ -n "$pat" ] || continue
     a="$WORKDIR/s56p_$RANDOM$RANDOM.c"
     # shellcheck disable=SC2086  # $flags is a word list on purpose
     if ! emit "$a" "$pat" $flags; then bad "[5.6p] $pat [$flags]: refused"; continue; fi
-    got="$(awk '/^static int rx_search_run\(/ { body = 1 }
+    got="$(awk '/^static .*int rx_search_run\(/ { body = 1 }
         body && /for \(;;\)/ { exit }
-        body && /rx_reqrun\(subject,/ { t = ++n }
+        body && /rx_reqrun\(subject,/ { t = ++n; late = !/attempt_position/ }
         body && /rx_prefilter\(subject,/ { s = ++n }
-        END { print ((!t || !s) ? "absent" : (t > s) ? "after" : "before") }' "$a")"
+        END { print ((!t || !s) ? "absent" : (t < s) ? "before" : late ? "after-late" : "after") }' "$a")"
     [ "$got" = "$want" ] \
         && ok "[5.6p] $pat [$flags]: the test stands $got the scan ($why)" \
         || bad "[5.6p] $pat [$flags]: the test is \"$got\" the scan, expected \"$want\" ($why)"

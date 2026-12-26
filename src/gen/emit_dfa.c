@@ -1503,6 +1503,7 @@ struct MemfnPre {
     const mf_site *site;
     uint32_t       handle;
     mf_run_reply   run;
+    const char    *from;   /* the text of the position its use reads from */
     /* [K192] the KEPT GATES (`req_gates_kept`): each a one-byte site of its
      * own, asked ahead of `site`, which then states the landmark alone.
      * None (0) on every other artifact. */
@@ -2077,10 +2078,13 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
     mf_hooks h = {
         .fn_name = req_site_fn_name, .note_tag = req_site_note_tag,
         .comment_tier = PCREC_CMT_NONESSENTIAL, .u = &u,
-        /* R-19 (R17-b' B1): every use point's position is the activation's
-           origin (pcrec_emit_req_byte_check asserts it) */
-        .start = PCREC_MF_ORIGIN,
+        /* R-19 (R17-b' B1): the use point's position
+           (pcrec_emit_req_byte_check asserts it): the activation's origin,
+           or behind the scan the first start it leaves, which every match
+           begins at or after, as it does the origin */
+        .start = adm == REQ_ADMIT_BEHIND_SCAN ? "attempt_position" : PCREC_MF_ORIGIN,
     };
+    pre->from = h.start;
     pre->site = s;
     pre->handle = pcrec_memfn_define(cx, DELEG_PRE, s, &h, c);
     /* the Job keeps the DEFINE's own reply (span_runs_sheet.md §2.2); the
@@ -2157,10 +2161,10 @@ const char *pcrec_emit_req_byte_check(Ctx *cx, StrBuf *c, const char *indent,
     const mf_site *s = pre->site;
     const char *from = posvar;
     PcrecMfU u = { cx, s, pre, indent };
-    if (strcmp(posvar, PCREC_MF_ORIGIN))
+    if (strcmp(posvar, pre->from))
         pcrec_ctx_fail(cx, 0, "internal error: the pre-check is used from `%s`, not "
-                       "the activation's origin its define states (R-19's START "
-                       "hook, src/gen/memfn_sites.h PCREC_MF_ORIGIN)", posvar);
+                       "`%s`, the start its define states (R-19's START "
+                       "hook, src/gen/memfn_sites.h PCREC_MF_ORIGIN)", posvar, pre->from);
     mf_hooks h = {
         .s = subjvar, .n = lenvar, .lo = posvar, .indent = indent,
         .on_miss = REQ_ON_MISS, .result = "handoff_position",
@@ -10457,8 +10461,9 @@ static bool req_untestable_applies(const CandSel *s)
  * alone) decline it, and the scan accepts texts without a needed byte or run,
  * the test is still the proof that keeps such a text from the backtracking
  * attempts (D158). It then stands behind the scan, so a text the scan refuses
- * costs what it costs without the test, and it tests only what the scan leaves
- * unproven. No start is left to move there (`req_handoff_applies` declines).
+ * costs what it costs without the test; it tests only what the scan leaves
+ * unproven, and reads from the first start the scan leaves (no match begins
+ * before it), not from the search's. No start is left to move there (`req_handoff_applies` declines).
  *
  * A DFA finisher needs no proof, nor does the one attempt of a frameless
  * program. Nothing is stated where the landmark walk's pre-check may not test

@@ -14853,11 +14853,11 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
                         (unsigned long long)v->root_minw);
     }
 
-    /* [K262] The pre-check behind the scan: over the same window, so a needed
-     * byte past the match's end still counts, and once a call, outside the
-     * attempt loop. */
+    /* [K262] The pre-check behind the scan: from the first start the scan
+     * leaves to the text's end, so a needed byte past the match's end still
+     * counts, and once a call, outside the attempt loop. */
     if (test_after)
-        pcrec_emit_req_byte_check(v->cx, c, "    ", "search_from", "subject",
+        pcrec_emit_req_byte_check(v->cx, c, "    ", "attempt_position", "subject",
                                   "subject_length");
 
     pcrec_sb_printf(c,
