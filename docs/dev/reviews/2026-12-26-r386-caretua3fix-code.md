@@ -1,6 +1,6 @@
 # r386: the repairs of r385 on the one-pass `^` search (lane/caretua3fix 200fdb514, diff from 9269d1c88): code round
 
-RULINGS (main, 2026-12-26), lane caretua3end: F1 FIX-NOW: the decline asks that the compile is not a part's, with a utf8 run of the same check the critic made in byte. F2, F3 FIX-NOW (the design's owner page, words and one line). F4 PLAN, named under K249. The branch lands behind its lever after U-A1.
+RULINGS (main, 2026-12-26), lane caretua3end: F1 FIX-NOW: the decline asks that the compile is not a part's, with a utf8 run of the same check the critic made in byte. F2, F3 FIX-NOW (the design's owner page, words and one line). F4 PLAN, named under K249. The branch lands behind its lever after U-A1. AMENDED the same day: F1 as ruled was wrong. It brings r385 F1 back where the WHOLE pattern needs a byte (`^#x|\n(?m:^)#\w+$` on `a` repeated: 136 times). Built instead (ca2022d0a) and confirmed: a part is asked for its whole pattern's needed byte or run.
 
 VERDICT: no wrong answer, nothing refused by the lever, 0 bytes moved with it off. **It can land behind its lever.** F1 and F2 before U-A4; neither blocks this landing.
 Evidence: /var/tmp/pcrec-pcrec/scratch/crit-r386/ (`*.py`, `*.cells`, `*.txt`). Instructions, 64 KiB, byte, against lever off, unless said. "Before" is 9269d1c88 under the lever.
