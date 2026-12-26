@@ -90,3 +90,27 @@
 | 221 to 224 sweep, 225 long, 226 work | 110,000 patterns in four parts, 5,000 long, 10,000 with a work budget | from 02:50 |
 
 The jobs run the worktree as it stands, so it must stay in place until they end. Cloud runs are main's: the full sabotage matrix is the one that would find another blinded row. Rulings file: no entry.
+
+## Merged with main (lane landk262, 2026-12-25/26, sonnet)
+
+`git merge main` is 3d5689fe4. Conflicts were in generated pins and in the identity gate's two pin lines only. No hand-written change in src/.
+
+Pins re-made on the merged tree (queue job landk262-pins, green, one CPU at nice 19): regen_pins.py for rxtsource, startset and d3 (lost=0, problems=0 in each), then `cloud_reweight.sh mech`, then `make strict` (clean).
+
+| pin | moved (main to merged) | why |
+|---|---|---|
+| CENSUS_FILES, RUNSH_FILES | +1 | k262_needed_proof.rxt |
+| CENSUS_BLOCKS, RUNSH_BLOCKS | +122 | its blocks |
+| CENSUS_LINES, RUNSH_LINES, C3_SKIP, C3_SKIP_PCRE2ONLY | +1,559 | its cases, all libpcre2-only |
+| manifest_s2_vm_forced | +108 rows | its patterns; none gone |
+| d3 compiles | +120 per cell | its patterns, none failing |
+| d3 census, records | +26/+35/+26/+35 and +30/+51/+30/+51 | the same patterns |
+| mech shard table | +10 ids, reshuffled | S5505 to S5514, no measured time yet |
+
+K263's share (in d3: compiles +79, no census member or record moved) came in from main; the d3_floor.tsv hand notes now say both.
+
+Identity gate: FILEPIN and ABASEPIN are 3d5689fe4. The gate itself was not run here (job 212 is queued from the k262late tree, which holds the older pins).
+
+Not moved: the literals of run_expansion_diff.sh (its population is tests/assertions/, equal to main's), of run_lookaround_diff.sh §4 (named files, not the new one) and tests/lib/populations.tsv (no file added to a counted walk). Neither driver was run.
+
+Short checks: cloud_population.sh, m6read_check_sab_anchors.py and check_sab_reach_arms.py --selftest pass.
