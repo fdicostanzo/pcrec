@@ -19,6 +19,8 @@
 #   5. (lane vlbfix4) GROUP I's FILE-FREE keys (`@pattern ... :: case`):
 #      one key names its case in inlookaround_self.rxt AND its D27 duplicate
 #      in vlb2_match.rxt, not for another flag, not with a changed subject.
+#   6. (lane k262late) GROUP K's list, giveup1_k262.tsv: every row names a case
+#      that stands in k262_needed_proof.rxt, and the table holds every row.
 # Sabotage S1853 plants a line-number lookup and loses (2).
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
@@ -120,6 +122,20 @@ if giveup1_named "-fno-start-set" "$TMP/$DREL:${dl:-1}"; then
     bad "the file-free key still names the D27 case with a changed subject (n \"aa\")"
 else
     ok "the file-free key does not name a changed subject (n \"aa\")"
+fi
+# 6. GROUP K (lane k262late)
+ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+KREL=tests/lookaround/k262_needed_proof.rxt
+awk -v R="$KREL" '/^pattern /{p=$0} /^ns? /{print R "@" p " :: " $0}' "$ROOT_DIR/$KREL" | LC_ALL=C sort -u > "$TMP/k_cases"
+grep -v '^#' "$ROOT_DIR/tests/axes/giveup1_k262.tsv" > "$TMP/k_rows"
+cut -f2- "$TMP/k_rows" | LC_ALL=C sort -u > "$TMP/k_keys"
+kn=$(wc -l < "$TMP/k_rows"); kh=0
+kstale=$(LC_ALL=C comm -23 "$TMP/k_keys" "$TMP/k_cases" | wc -l)
+while IFS=$'\t' read -r kf kc; do [ -n "${GIVEUP1_ALLOWANCE[$kf|$kc]:-}" ] && kh=$((kh + 1)); done < "$TMP/k_rows"
+if [ "$kn" -gt 0 ] && [ "$kh" = "$kn" ] && [ "$kstale" = 0 ]; then
+    ok "GROUP K: all $kn rows of giveup1_k262.tsv are in the table and name a standing no-match case"
+else
+    bad "GROUP K: $kh of $kn rows in the table, $kstale key(s) name no case of $KREL"
 fi
 echo "checks passed: $pass"
 echo "checks failed: $fail"

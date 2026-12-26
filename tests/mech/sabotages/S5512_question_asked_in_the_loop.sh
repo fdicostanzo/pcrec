@@ -10,5 +10,5 @@ SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern '\''^(?=(
 SAB_REACH_EXPECT='REACH-ASKS'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        ? vm_rolef(v, "        if (result < -1) goto %s_gave_up;\n", v->p)'
-SAB_AFTER='        ? vm_rolef(v, "        if (result < -1 || (result < 0 && %s__gave_up(subject, subject_length, attempt_position, -2) == 0)) goto %s_gave_up;\n", v->p, v->p)'
+SAB_BEFORE='        ? "        if (result != -1) break;\n"'
+SAB_AFTER='        ? vm_rolef(v, "        if (result != -1 || %s__gave_up(subject, subject_length, attempt_position, -2) == 0) break;   /* SABOTAGE S5512 */\n", v->p)'

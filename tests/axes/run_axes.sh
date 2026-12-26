@@ -1298,6 +1298,18 @@ _gj_subj="$(printf '%*s' 65534 '' | tr ' ' a)x"
 GIVEUP1_ALLOWANCE["--harness=no-min-width|tests/lookaround/d27/vlb2_match.rxt@pattern (a{65535})(?<=\\1)x :: n \"$_gj_subj\""]="tuning.md §2.55: the arm declines the minimum-width stop, so a 65535-character counted repeat on a 65,535-byte no-match subject is quadratic and the VM gives up (work); the lookbehind-free twin (a{65535})x gives up the same on main f979cbfbd -- default nomatch, one-sided give-up, mismatches=0"
 unset _gj_subj
 
+# GROUP K — [K262] tests/lookaround/k262_needed_proof.rxt under the three flags
+# that empty or narrow the necessary byte and run (tuning.md §2.27, §2.28,
+# §2.39). The default answers no match because a search asks for them before it
+# gives up (limits.md §2¶2); without them the give-up stands, which is the
+# defect the file witnesses, so its cases ARE one-sided under these flags by
+# construction. Exact cases, one a line, in giveup1_k262.tsv.
+while IFS=$'\t' read -r _gk_flag _gk_case; do
+    case "$_gk_flag" in ''|'#'*) continue ;; esac
+    GIVEUP1_ALLOWANCE["$_gk_flag|$_gk_case"]="tuning.md §2.27/§2.28/§2.39 and limits.md §2¶2: the flag takes away what a search asks for before it gives up (K262)"
+done < "$ROOT_DIR/tests/axes/giveup1_k262.tsv"
+unset _gk_flag _gk_case
+
 # giveup1_text_id KEY — the stable identity of the case at KEY (`file:line`,
 # absolute or ROOT-relative): `<relfile>@<governing pattern line> :: <case
 # line>`. A file that shifts under a comment edit keeps its manifest entries

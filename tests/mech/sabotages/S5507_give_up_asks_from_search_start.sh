@@ -11,5 +11,5 @@ SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern '\''^(?=(
 SAB_REACH_EXPECT='REACH-ASKS'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        "    return %s__gave_up(subject, subject_length, attempt_position, (int)result);\n",'
-SAB_AFTER='        "    return %s__gave_up(subject, subject_length, search_from, (int)result); /* SABOTAGE S5507 */\n",'
+SAB_BEFORE='        "        return %s__gave_up(subject, subject_length, attempt_position, (int)result);\n"'
+SAB_AFTER='        "        return %s__gave_up(subject, subject_length, search_from, (int)result); /* SABOTAGE S5507 */\n"'

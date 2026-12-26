@@ -2187,8 +2187,7 @@ a="$WORKDIR/s512_q.c"; emit "$a" '(?>a|ab)c'
 # byte or run, asks `rx__gave_up` before it returns one. The promise has two
 # halves. The ANSWER half is tests/lookaround/k262_needed_proof.rxt and [5.13w].
 # The COST half is [5.13]: a search that ends normally runs nothing new, so the
-# loop holds ONE compare for all codes and the question stands behind the body's
-# `return 1;`, and the fast tier's FRAMES (a normal ending) is not asked.
+# loop holds ONE compare for all answers and the question stands behind it, and the fast tier's FRAMES (a normal ending) is not asked.
 # `asks` = that whole shape; `none` = no trace of it; anything else is named.
 s513_shape() {
     awk '
@@ -2196,19 +2195,18 @@ s513_shape() {
         /^static .*int rx(_search_run|__find)\(/ { body = 1 }
         /^}/ { if (body && loop) { done_ = 1 }; body = 0 }
         body && /for \(;;\)/ { loop = 1 }
-        body && /result < -1/ { lt++; if ($0 == "        if (result < -1) goto rx_gave_up;") jump++ }
-        body && /result == RX_R_/ && !ret { five++ }
-        body && /^    return 1;/ { ret = 1 }
-        body && /^rx_gave_up:/ { label = ret ? "behind" : "early" }
-        body && /run->resume_cap == RX_FAST_FRAMES/ { tier = ret }
-        body && /rx__gave_up\(/ { calls++; if (!ret) early = 1 }
+        body && loop && /^    }$/ { behind = 1 }
+        body && loop && !behind && /[^_]result (<|>|!=|==)/ { cmp_++; if ($0 == "        if (result != -1) break;") one++ }
+        body && behind && $0 == "    if (result < -1) {" { exit_++ }
+        body && /run->resume_cap == RX_FAST_FRAMES/ { tier = exit_ }
+        body && /rx__gave_up\(/ { calls++; if (!exit_) early = 1 }
         /int rx_search_deep\(/ { tiered = 1 }
         END {
             if (!done_) print "no-body"
-            else if (!fn && !jump && !calls && !label) print "none"
-            else if (fn && jump == 1 && lt == 1 && !five && calls == 1 && !early && label == "behind" && (tier || !tiered))
+            else if (!fn && !one && !calls && !exit_) print "none"
+            else if (fn && one == 1 && cmp_ == 1 && exit_ == 1 && calls == 1 && !early && (tier || !tiered))
                 print tiered ? "asks" : "asks-untiered"
-            else print "fn" fn+0 " jump" jump+0 " lt" lt+0 " five" five+0 " calls" calls+0 " early" early+0 " label-" label " tier" tier+0 "/" tiered+0
+            else print "fn" fn+0 " one" one+0 " compares" cmp_+0 " exit" exit_+0 " calls" calls+0 " early" early+0 " tier" tier+0 "/" tiered+0
         }' "$1"
 }
 while IFS='%' read -r pat flags want why; do
@@ -2226,7 +2224,7 @@ done <<'ROWS'
 ^(?=([a-z]+)+@)a(?=(@))%--backtrack-frames=64%asks-untiered%one tier: every FRAMES is final
 ^(?=([a-z]+)+@)a(?=(@))%-fno-req-byte%none%no needed byte or run is known
 ([a-z]+@{3})$%-fprefilter-collapse%asks-untiered%frameless: it can still spend the work budget
-([a-z]+)+(?C"pass")@%--engine=vm%asks%a callout site: its callee's codes leave by the same jump
+([a-z]+)+(?C"pass")@%--engine=vm%asks%a callout site: its callee's codes leave by the same line
 ([a-z]+)+%%none%nothing is needed
 (\w)\1%--engine=vm%none%a needed class is no needed byte
 ROWS

@@ -12,7 +12,7 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    if (pl->tiered)
         pcrec_sb_printf(c,
-            "    if (result == %s_R_FRAMES'
+            "        if (result == %s_R_FRAMES'
 SAB_AFTER='    if (0 && pl->tiered)   /* SABOTAGE S5511 */
         pcrec_sb_printf(c,
-            "    if (result == %s_R_FRAMES'
+            "        if (result == %s_R_FRAMES'

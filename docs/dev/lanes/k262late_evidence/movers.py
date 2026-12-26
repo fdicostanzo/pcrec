@@ -3,7 +3,7 @@
 
 Compiles every distinct corpus pattern with BASE and NEW, byte and utf8. Three gates, each must be 0:
   REFUSED  NEW refuses a pattern BASE compiles;
-  OTHER    the C differs by anything but the question's three pieces (its function, the loop's exits, the label);
+  OTHER    the C differs by anything but the question's three pieces (its function, the loop's exit lines, the exit behind the loop);
   MISSED   an artifact whose program can return a give-up and that has a needed byte or run does not ask,
            read off the text: a use of a macro or line that returns one, outside its definition, and RX_REQ_WHY."""
 import collections, os, re, sys
@@ -12,9 +12,9 @@ sys.path.insert(0, ROOT + '/scripts')
 import emit_sweep as es
 
 FN = re.compile(rb'(?:/\* A search that would give up asks.*?\*/\n)?static [^\n]*int rx__gave_up\(.*?\n}\n\n', re.S)
-EXIT = re.compile(rb'rx_gave_up:\n.*?(?=^}\n)', re.S | re.M)
-GOTO = b'        if (result < -1) goto rx_gave_up;\n'
-FIVE = re.compile(rb'(?:        if \(result == RX_R_\w+\) +return PCREC_ERR_\w+;\n){5}(?:        if \(result < -1\) return \(int\)result;\n)?')
+EXIT = re.compile(rb'    if \(result < -1\) \{\n(?:        [^\n]*\n){1,3}    \}\n')
+LOOP = b'        if (result != -1) break;\n'
+FIVE = re.compile(rb'(?:        if \(result == RX_R_\w+\) +return PCREC_ERR_\w+;\n){5}(?:        if \(result < -1\) return \(int\)result;\n)?        if \(result >= 0\) break;\n')
 
 
 def can(c):
@@ -39,7 +39,7 @@ def main():
                     bad += bool(a)
                     continue
                 tot[tag, 'compiled'] += 1
-                asks = GOTO in cb
+                asks = LOOP in cb
                 tot[tag, 'asks'] += asks
                 needs = can(cb) and b'RX_REQ_WHY "none"' not in cb and b'#define RX_REQ_WHY' in cb
                 tot[tag, 'needs it'] += needs
@@ -47,7 +47,7 @@ def main():
                 if a and ca != cb:
                     tot[tag, 'moved'] += 1
                     tot[tag, 'added bytes'] += len(cb) - len(ca)
-                    back = EXIT.sub(b'', FN.sub(b'', cb)).replace(GOTO, b'@')
+                    back = EXIT.sub(b'', FN.sub(b'', cb)).replace(LOOP, b'@')
                     if back != FIVE.sub(b'@', ca):
                         kind.append('OTHER')
                 elif asks:

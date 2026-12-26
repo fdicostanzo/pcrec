@@ -14188,25 +14188,26 @@ static void vm_emit_gave_up(Vm *v, StrBuf *c)
     pcrec_sb_scaffold_close(c);
 }
 
-/* [K262] Writes the search body's one exit for a code below -1, after its
- * `return 1;`: ask `<prefix>__gave_up`. THE FAST TIER'S FRAMES IS NOT A
- * GIVE-UP (its entry runs the deep tier next, which may match), so it is
- * handed back unasked, or a search that ends normally would pay a read. The
- * tier is known by its two capacities, read here alone rather than from a
- * flag every call would store. A caller's own buffers of exactly those two
- * sizes read as the fast tier: that FRAMES stands, as it always did. */
+/* [K262] Writes the search body's one exit for a code below -1, behind its
+ * loop: ask `<prefix>__gave_up`. THE FAST TIER'S FRAMES IS NOT A GIVE-UP (its
+ * entry runs the deep tier next, which may match), so it is handed back
+ * unasked, or a search that ends normally would pay a read. The tier is known
+ * by its two capacities, read here alone rather than from a flag every call
+ * would store. A caller's own buffers of exactly those two sizes read as the
+ * fast tier: that FRAMES stands, as it always did. */
 static void vm_emit_gave_up_exit(Vm *v, const VmPlan *pl, StrBuf *c)
 {
     pcrec_sb_scaffold_open(c);
-    pcrec_sb_printf(c, "%s_gave_up:\n", v->p);
+    pcrec_sb_puts(c, "    if (result < -1) {\n");
     if (pl->tiered)
         pcrec_sb_printf(c,
-            "    if (result == %s_R_FRAMES && run->resume_cap == %s_FAST_FRAMES\n"
-            "        && run->trail_cap == %s_FAST_TRAIL%s) return PCREC_ERR_FRAMES;\n",
+            "        if (result == %s_R_FRAMES && run->resume_cap == %s_FAST_FRAMES\n"
+            "            && run->trail_cap == %s_FAST_TRAIL%s) return PCREC_ERR_FRAMES;\n",
             v->up, v->up, v->up,
             v->cx->ncallouts > 0 ? " && !run->callee_gave_up" : "");
     pcrec_sb_printf(c,
-        "    return %s__gave_up(subject, subject_length, attempt_position, (int)result);\n",
+        "        return %s__gave_up(subject, subject_length, attempt_position, (int)result);\n"
+        "    }\n",
         v->p);
     pcrec_sb_scaffold_close(c);
 }
@@ -14995,12 +14996,14 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
 
     /* HOW AN ATTEMPT'S CODE BELOW -1 ENDS THE SEARCH. [K262] Where the
      * artifact can ask whether the rest of the subject lacks a needed byte
-     * (`vm_asks_absence`), every such code leaves the loop by ONE jump and is
-     * answered after the body, so the loop holds no more than the test it
-     * always held; elsewhere each code is returned as it is. */
+     * (`vm_asks_absence`), the loop ends at any answer but "no match here" and
+     * the code is looked at after it, so an attempt that fails meets ONE
+     * compare. That spelling is measured: a jump out of the loop to a label
+     * behind the body cost `(\w+) \1` 1.7 % (docs/dev/lanes/
+     * k262late_report.md). Elsewhere each code is returned as it is. */
     const bool asks = vm_asks_absence(v);
     const char *ends = asks
-        ? vm_rolef(v, "        if (result < -1) goto %s_gave_up;\n", v->p)
+        ? "        if (result != -1) break;\n"
         : vm_rolef(v,
         "        if (result == %s_R_STEPS)   return PCREC_ERR_STEPS;\n"
         "        if (result == %s_R_FRAMES)  return PCREC_ERR_FRAMES;\n"
@@ -15025,7 +15028,8 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
          * (the return table's UTF and UNSET_VAR rows) out of the attempt;
          * they end the search as the callee's own entry would have. Only on
          * an artifact with a site, whose attempts can return one. */
-        "%s",
+        "%s"
+        "        if (result >= 0) break;\n",
         v->up, v->up, v->up, v->up, v->up,
         v->cx->ncallouts > 0 ? "        if (result < -1) return (int)result;\n" : "");
 
@@ -15038,7 +15042,6 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
         "        ctx.pos = attempt_position;\n"
         "        result = %s_match_anchored(&ctx, run%s%s);\n"
         "%s"
-        "        if (result >= 0) break;\n"
         "        %s_reset_for_next_attempt(run);\n"
         "        if (attempt_position >= %s) return 0;\n",
         v->p,
@@ -15066,13 +15069,13 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
     /* [START-SET] THE VM HAT's retry seek, after the encoding's own advance
      * (K49's `retry_adv`): the next position whose byte can begin a match. */
     pcrec_emit_vm_start_seek(v->cx, c, v->p, "        ", false);
-    pcrec_sb_printf(c,
-        "    }\n"
-        "    if (capture_spans) %s_report_captures(run, capture_spans, attempt_position, result);\n"
-        "    return 1;\n",
-        v->p);
+    pcrec_sb_puts(c, "    }\n");
     if (asks) vm_emit_gave_up_exit(v, pl, c);
-    pcrec_sb_puts(c, "}\n\n");
+    pcrec_sb_printf(c,
+        "    if (capture_spans) %s_report_captures(run, capture_spans, attempt_position, result);\n"
+        "    return 1;\n"
+        "}\n\n",
+        v->p);
     if (split) vm_emit_search_run_prologue(v, g, en);
 }
 
