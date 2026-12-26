@@ -1276,3 +1276,23 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
   libpcre2's default options shows a spurious DIFF on this shape; confirm
   such a cell under NO_START_OPTIMIZE. Instrument:
   docs/dev/lanes/ceiling2_evidence/p2.py (on lane/ceiling until it lands).
+
+## U32 — PCRE2 10.46: auto-possessification makes `e+` possessive before a possessive optional group that can match the empty string, so an assertion after the group cannot take a letter back and a match is lost (review r385 F6, checked by lane caretua3fix, 2026-12-26)
+
+- **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
+  the owner's call). Interpreter only (no JIT probed); 10.49 not tested. The
+  fault is U30's (the item after `e+` is atomic and can match nothing); the
+  shape is new: what follows the group is an assertion.
+- **Repro**: `^\w+(?m:$)?+(?<=b)` on `ba` (and on `ba abaa`): NO MATCH; expected
+  (0,1). ` \d+(a)?+(?!b)` on ` 12ab`: NO MATCH; expected (0,2). The same with
+  `(?:$)?+` and `(?:a)?+`.
+- **Isolation**: under `PCRE2_NO_AUTO_POSSESS` both match as expected; under
+  `PCRE2_NO_START_OPTIMIZE` they still do not. Without the possessive mark,
+  `^\w+(?m:$)?(?<=b)`, the default matches (0,1); with `(?:\b)?+` or `(?:x$)?+`
+  in the middle it matches too.
+- **Control**: python 3.14 `re` (possessive items) gives (0,1) and (0,2).
+- **Documented behaviour**: pcre2api, `PCRE2_NO_AUTO_POSSESS`, as quoted in U30:
+  only backtracks "that can never be successful" are to be avoided.
+- **Impact on pcrec**: none on correctness; pcrec gives (0,1) and (0,2)
+  (`--features all`). A differential against libpcre2's default options shows a
+  spurious DIFF on this shape; confirm such a cell under `NO_AUTO_POSSESS`.

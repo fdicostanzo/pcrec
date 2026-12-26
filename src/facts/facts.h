@@ -836,6 +836,9 @@ int            pcrec_fact_req_byte_stated(Ctx *cx);
  * `used` stays today's. Its reader owes the kind gate, as the pass read's. */
 const RunPin  *pcrec_fact_run_pin_stated(Ctx *cx);
 int            pcrec_fact_req_byte(Ctx *cx);
+/* Does the pattern state a needed byte, or a needed run of two bytes or more?
+ * The non-pass reads: the test itself, where one is emitted, asks for them. */
+bool           pcrec_states_needed(Ctx *cx);
 /* E2 core: `ReqSet.maxoff` ([REQ-HANDOFF-L1]); the set it annotates. */
 const ReqSet  *pcrec_fact_req_set_maxoff(Ctx *cx);
 /* E2 derived ([REQ-HANDOFF-L1]): THE LANDMARK's K — the pre-check gate's

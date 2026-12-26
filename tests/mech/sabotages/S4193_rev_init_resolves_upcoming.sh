@@ -12,5 +12,5 @@ SAB_REACH='"$TREE/build/pcrec-harness" --engine=dfa -p rx --features all -o r.c 
 SAB_REACH_EXPECT='REACH-REVPASS-VIEW'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    sd.up_abs    = m->reverse ? sd.left_abs : sd.right_abs;'
+SAB_BEFORE='    sd.up_abs    = m->reverse ? false : sd.right_abs;'
 SAB_AFTER='    sd.up_abs    = sd.right_abs; /* SABOTAGE S4193 */'

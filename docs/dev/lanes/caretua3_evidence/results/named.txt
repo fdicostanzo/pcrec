@@ -1,0 +1,49 @@
+# the named texts of the owner's page: each has its own limit
+byte  (?:^|,)[^,\n]*  |  + ab,cd,efg,h\n x65536 + 
+    new        1.69  1802257 -> 3052914, 46.6 a byte, 16384 matches  dfa/unanchored/none/none/none
+utf8  (?:^|,)[^,\n]*  |  + ab,cd,efg,h\n x65536 + 
+    new        1.29  2490370 -> 3211291, 49.0 a byte, 16384 matches  dfa/unanchored/none/none/none
+byte  (?:^|,)"[^"\n]*"  |  + op qrstuvwx abcdefgh ijklmnop qrstuvwx", x65536 + 
+    new        1.80  613973 -> 1107805, 16.9 a byte, 789 matches  dfa/unanchored/handoff/emitted/1
+utf8  (?:^|,)"[^"\n]*"  |  + op qrstuvwx abcdefgh ijklmnop qrstuvwx", x65536 + 
+    new        3.22  691298 -> 2225838, 34.0 a byte, 789 matches  dfa/unanchored/handoff/emitted/1
+byte  (?:^|\n)\s*(?:\n|$)  |  + \n x16384 + 
+    new        4.77  147610 -> 704726, 43.0 a byte, 1 matches  dfa/unanchored/byte-class-bounded/none/none
+utf8  (?:^|\n)\s*(?:\n|$)  |  + \n x16384 + 
+    new        4.66  147626 -> 688357, 42.0 a byte, 1 matches  dfa/unanchored/byte-class-bounded/none/none
+byte  (?:^|\s)foo(?:\s|$)  |  +  foo  x5 + 
+    new        2.44  227 -> 555, 111.0 a byte, 1 matches  dfa/unanchored/offset-set-bounded/emitted/1
+utf8  (?:^|\s)foo(?:\s|$)  |  +  foo  x5 + 
+    new        2.10  288 -> 605, 121.0 a byte, 1 matches  dfa/unanchored/offset-set-bounded/emitted/1
+byte  (?:^|,)[^,\n]*  |  + ab,cd x5 + 
+    new        1.61  252 -> 405, 81.0 a byte, 2 matches  dfa/unanchored/none/none/none
+utf8  (?:^|,)[^,\n]*  |  + ab,cd x5 + 
+    new        1.28  328 -> 420, 84.0 a byte, 2 matches  dfa/unanchored/none/none/none
+byte  (?:^|\W).*=\d(?:$|\s)  |  + =a x16384 + =7
+    new        8.87  131261 -> 1163895, 71.0 a byte, 1 matches  dfa/unanchored/memchr-bounded/emitted/none
+utf8  (?:^|\W).*=\d(?:$|\s)  |  + =a x16384 + =7
+    new        4.22  147653 -> 622895, 38.0 a byte, 1 matches  dfa/unanchored/byte-class-bounded/emitted/none
+byte  (?:^|b)[a-c]+\d  |  + b x16384 + 
+    new        0.00  1074036889 -> 131156, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+utf8  (?:^|b)[a-c]+\d  |  + b x16384 + 
+    new        0.00  1074036888 -> 131165, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+byte  (?:^|b)[a-c]+\d  |  + b x4096 + 
+    new        0.00  67182686 -> 32852, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+byte  (?:^|b)[a-c]+\d  |  + b x65536 + 
+    new        0.00  17181049897 -> 524372, 8.0 a byte, 0 matches  dfa/landmark-walk/none/none/none
+# F4's witnesses, three sizes
+byte  (?:^|,)a.*zz  |  + a x4096 + ,az
+    new        1.01  530 -> 537, 0.1 a byte, 0 matches  dfa/unanchored/byte-class-bounded/emitted/none
+byte  (?:^|,)a.*zz  |  + a x65536 + ,az
+    new        1.00  6290 -> 6297, 0.1 a byte, 0 matches  dfa/unanchored/byte-class-bounded/emitted/none
+utf8  (?:^|x)[^#]*##(?=;)  |  + x#a# x32768 + 
+    new        1.00  3213 -> 3222, 0.1 a byte, 0 matches  dfa/unanchored/byte-class-bounded/emitted/none
+byte  (?:^|x)\s*#.*-->  |  + x#  x65536 + >
+    new        1.00  6293 -> 6293, 0.1 a byte, 0 matches  dfa/unanchored/byte-class-bounded/emitted/none
+byte  (?:^|x)y.*zz  |  + xy x65536 + z
+    new        1.00  6290 -> 6297, 0.1 a byte, 0 matches  dfa/unanchored/byte-class-bounded/emitted/none
+# K199
+byte  (?<=key=)[a-z]+[^#]*d(?:$|^)  | key=a + mmmd x65536 + 
+    new        2.37  1098216 -> 2605551, 39.8 a byte, 1 matches  dfa/unanchored/handoff/emitted/-4
+utf8  (?<=key=)[a-z]+[^#]*d(?:$|^)  | key=a + mmmd x4096 + 
+    new        2.24  73298 -> 164354, 40.1 a byte, 1 matches  dfa/unanchored/handoff/emitted/-4

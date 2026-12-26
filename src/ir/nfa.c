@@ -1342,9 +1342,9 @@ static Frag compile_ast(NB *b, const Ast *a)
  * collapsed (the island is the engine and the marked machines answer the
  * end, so both languages are exact): their callers pass `collapse` false. */
 /* The records of a build that lowers no end-mark tail (internal.h). */
-const NfaLower pcrec_nfa_lower_erase   = { NULL, 0, NULL, NFA_LOOK_ERASE, false };
-const NfaLower pcrec_nfa_lower_product = { NULL, 0, NULL, NFA_LOOK_PRODUCT, false };
-const NfaLower pcrec_nfa_lower_island  = { NULL, 0, NULL, NFA_LOOK_ERASE, true };
+const NfaLower pcrec_nfa_lower_erase   = { NULL, 0, NULL, NFA_LOOK_ERASE, false, false };
+const NfaLower pcrec_nfa_lower_product = { NULL, 0, NULL, NFA_LOOK_PRODUCT, false, false };
+const NfaLower pcrec_nfa_lower_island  = { NULL, 0, NULL, NFA_LOOK_ERASE, true, false };
 
 void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
                      const NfaLower *lower, bool optional)

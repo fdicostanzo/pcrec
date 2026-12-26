@@ -11,5 +11,5 @@ SAB_DESC='an attempt refused early does not enter the unroll ladder'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4780."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            if (cx.size_stopped && st_phase == ST_DEFAULT &&'
+SAB_BEFORE='            if (!one_pass && cx.size_stopped && st_phase == ST_DEFAULT &&'
 SAB_AFTER='            if (0 && cx.size_stopped && st_phase == ST_DEFAULT &&   /* SABOTAGE S4780 */'
