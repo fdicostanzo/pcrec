@@ -1373,7 +1373,8 @@ fi
 # carries a called group wherever it stands; `(?:\G){0}` is in the tree and in
 # no machine, the one direction the forecast may be wrong; part `f` of a split
 # is one attempt by request, so it is pinned though the pattern is not; a
-# look-behind longer than one character is hosted by the ordinary scan only;
+# look-behind longer than one character beside `^` does not unpin it (r383);
+# a set of two bytes, or of a byte and a long character, is no one byte;
 # 0xE9 is one character of one byte in `byte` and of two in `utf8`; after "not
 # ASCII" stands a character of several bytes, which is no one byte; a linked
 # call's body is not read ("not known": `ordinary`), a spliced one's is.
@@ -1406,12 +1407,14 @@ else
 -e byte	gstart	gstart	-	(?<=(\Ga|b))(?1)x
 -e byte	ordinary	ordinary	-	(?=(^a|b)c)(?1)x
 -e byte	pinned	pinned	-	^abc
--e byte	ordinary	ordinary	-	^\w+(?<=ab)c
+-e byte	pinned	pinned	-	^\w+(?<=ab)c
 -e byte	ordinary	ordinary	-	(?:^|b)[a-c]+\d
 -e byte	pinned	pinned	f	(?:^|b)[a-c]+\d
 -e byte	one-byte-before	one-byte-before	-	(?m)^abc
 -e byte	one-byte-before	one-byte-before	-	(?:\A|(?<=/))\.\.
 -e byte	one-byte-before	one-byte-before	-	(?:^|(?<=\xe9))[a-c]+\d
+-e byte	ordinary	ordinary	-	(?:^|(?<=[ab]))x
+-e utf8	ordinary	ordinary	-	(?:^|(?<=[a\x{e9}]))x
 -e utf8	ordinary	ordinary	-	(?:^|(?<=\x{e9}))[a-c]+\d
 -e utf8	ordinary	ordinary	-	(?:^|(?<![\x00-\x7f]))[a-c]+\d
 -e byte	one-byte-before	one-byte-before	-	(?(DEFINE)((?<=x)ab))(?:^q|(?1)c)
@@ -1428,10 +1431,10 @@ for wp in '(?<=ab)c|^d' '(?<=bb)c(?1)(?=(^a|b)c)'; do
     [ "$got" = 'pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)' ] ||
         sbad="$sbad '$wp' --engine=dfa says [$got];"
 done
-if [ "$nsc" -ne 19 ] || [ -n "$sbad" ]; then
-    bad "[facts-scan] which scan a pattern takes:${sbad:- $nsc patterns read, want 19}"
+if [ "$nsc" -ne 21 ] || [ -n "$sbad" ]; then
+    bad "[facts-scan] which scan a pattern takes:${sbad:- $nsc patterns read, want 21}"
 else
-    ok "[facts-scan] 19 patterns: selection foresees and the table answers the stated scan rows, the trace moves no byte, and a look-behind beside the attempt scan is named"
+    ok "[facts-scan] 21 patterns: selection foresees and the table answers the stated scan rows, the trace moves no byte, and a look-behind beside the attempt scan is named"
 fi
 
 # [REPEAT-RUN] the lever's REACH on a `.rxt` FILE compile (sar1mrg pairb,

@@ -21,15 +21,14 @@ static bool sc_gstart(const PcrecScanAsk *q)
 }
 
 /* One attempt is all the search needs: every match begins at offset 0, or
- * the caller asked for one attempt. Not where the pattern holds a look-behind
- * longer than one character, which the attempt scan cannot host. The
- * property is asked (`pcrec_start_anchor`), not the `start_anchor` fact: a
- * test lever empties the fact, and must not move the scan. */
+ * the caller asked for one attempt. A long look-behind is no exception
+ * (r383 F1): `^\w+(?<=ab)c` searches once, at 0. The property is asked
+ * (`pcrec_start_anchor`), not the `start_anchor` fact: a test lever empties
+ * the fact, and must not move the scan. */
 static bool sc_pinned(const PcrecScanAsk *q)
 {
-    return (pcrec_start_anchor(q->root) == PCREC_SANCH_BOT ||
-            pcrec_emit_one_attempt(q->cx)) &&
-           !pcrec_look_product_first_lb(q->cx);
+    return pcrec_start_anchor(q->root) == PCREC_SANCH_BOT ||
+           pcrec_emit_one_attempt(q->cx);
 }
 
 /* The attempt scan jumps from one such byte to the next, so a text without it
