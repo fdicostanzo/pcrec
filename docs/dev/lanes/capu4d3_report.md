@@ -59,7 +59,6 @@ and `anch` carry them over to the final source.
 - Reds: four twin pins re-pinned (with `RX_VM_SEARCH "vm"` cut out each hashes to the old pin); four manifest rows +26 (that line);
   the three [K37] lines were no compiler calls (two path assignments, one existence test), rewritten in run_split.sh; no allowlist row.
 - `tests/ci/cloud_mech_shards.tsv` regenerated for S5622. Gate script: capu4d3_evidence/fixgate.py.
-
 ## State at handoff
 
 - Repair verdicts at 82f81a06c, all green: registry, core, cpset, anchored-match, codegen, strict; mech S5601 S5606 S5607
