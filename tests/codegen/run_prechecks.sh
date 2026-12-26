@@ -2224,6 +2224,7 @@ done <<'ROWS'
 ^(?=([a-z]+)+@)a(?=(@))%--backtrack-frames=64%asks-untiered%one tier: every FRAMES is final
 ^(?=([a-z]+)+@)a(?=(@))%-fno-req-byte%none%no needed byte or run is known
 ([a-z]+@{3})$%-fprefilter-collapse%asks-untiered%frameless: it can still spend the work budget
+[a-z]+@@@%--engine=vm%asks-untiered%no frame and no slot written: the work budget alone can end it
 ([a-z]+)+(?C"pass")@%--engine=vm%asks%a callout site: its callee's codes leave by the same line
 ([a-z]+)+%%none%nothing is needed
 (\w)\1%--engine=vm%none%a needed class is no needed byte
