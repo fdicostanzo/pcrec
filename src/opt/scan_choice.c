@@ -22,13 +22,16 @@ static bool sc_gstart(const PcrecScanAsk *q)
 
 /* One attempt is all the search needs: every match begins at offset 0, or
  * the caller asked for one attempt. A long look-behind is no exception
- * (r383 F1): `^\w+(?<=ab)c` searches once, at 0. The property is asked
- * (`pcrec_start_anchor`), not the `start_anchor` fact: a test lever empties
- * the fact, and must not move the scan. */
+ * (r383 F1): `^\w+(?<=ab)c` searches once, at 0. The question is "does every
+ * way pass a start anchor", which reads a spliced call's body (r383 F2:
+ * `(?<n>^a){0}(?&n)b`); the row above has taken every `\G`, so the anchor is
+ * offset 0. The property is asked, not the `start_anchor` fact: a test lever
+ * empties the fact, and must not move the scan. What the tree cannot see, a
+ * branch that never matches (`^abc|(?!)x`), the machine says, and the driver
+ * ends that one-pass run (`pcrec_dfa_starts_only_at_0`). */
 static bool sc_pinned(const PcrecScanAsk *q)
 {
-    return pcrec_start_anchor(q->root) == PCREC_SANCH_BOT ||
-           pcrec_emit_one_attempt(q->cx);
+    return pcrec_start_anchor_all(q->root) || pcrec_emit_one_attempt(q->cx);
 }
 
 /* The attempt scan jumps from one such byte to the next, so a text without it
@@ -39,25 +42,46 @@ static bool sc_one_byte_before(const PcrecScanAsk *q)
                pcrec_enc_by_id(q->cx->opt->encoding)->onebyte_max);
 }
 
+/* This run is the compile's second: the one-pass machines of the first passed
+ * a limit. */
+static bool sc_does_not_fit(const PcrecScanAsk *q)
+{
+    return q->cx->one_pass_denied;
+}
+
 static bool sc_rest(const PcrecScanAsk *q)
 {
     (void)q;
     return true;
 }
 
+/* The one-pass search of a pattern with a start anchor is off unless the test
+ * lever asks for it. */
+static bool sc_not_asked(const PcrecScanAsk *q)
+{
+    return !pcrec_harness_lever_on(pcrec_harness_of(q->cx), LEVER_ONE_PASS_CARET);
+}
+
 /* First match (`PCREC_FIRST_ROW`); the last row is the fallback, never asked.
  * Every row after the first is about a pattern that holds a start anchor.
- * `ordinary` is DENIED: the ordinary scan's machines have no form for "no
- * previous character" yet (the design's unit U-A3 gives them one), so each
- * pattern it would take falls to `denied`, the attempt scan. */
+ * `ordinary` is denied on every shipped compile (unit U-A4 turns it on), so
+ * each pattern it would take falls to `denied`, the attempt scan. */
 static const PcrecScanRow scan_rows[] = {
-    { "no-anchor",       sc_no_anchor,       PCREC_ENG_UNANCH,  false },
-    { "gstart",          sc_gstart,          PCREC_ENG_ATTEMPT, false },
-    { "pinned",          sc_pinned,          PCREC_ENG_ATTEMPT, false },
-    { "one-byte-before", sc_one_byte_before, PCREC_ENG_ATTEMPT, false },
-    { "ordinary",        sc_rest,            PCREC_ENG_UNANCH,  true  },
-    { "denied",          NULL,               PCREC_ENG_ATTEMPT, false },
+    { .name = "no-anchor",       .applies = sc_no_anchor,       .scan = PCREC_ENG_UNANCH },
+    { .name = "gstart",          .applies = sc_gstart,          .scan = PCREC_ENG_ATTEMPT },
+    { .name = "pinned",          .applies = sc_pinned,          .scan = PCREC_ENG_ATTEMPT },
+    { .name = "one-byte-before", .applies = sc_one_byte_before, .scan = PCREC_ENG_ATTEMPT },
+    { .name = "does-not-fit",    .applies = sc_does_not_fit,    .scan = PCREC_ENG_ATTEMPT },
+    { .name = "ordinary",        .applies = sc_rest,            .scan = PCREC_ENG_UNANCH,
+      .present = true, .front = true, .run = true, .denied = sc_not_asked },
+    { .name = "denied",          .applies = NULL,               .scan = PCREC_ENG_ATTEMPT },
 };
+
+/* Is `r` passed over for this pattern though it applies? */
+static bool row_denied(const PcrecScanRow *r, const PcrecScanAsk *q)
+{
+    return r->denied && r->denied(q);
+}
 
 PcrecScanAsk pcrec_scan_ask_nfa(Ctx *cx, const Ast *root, const Nfa *nfa)
 {
@@ -70,8 +94,8 @@ PcrecScanPick pcrec_scan_choice(const PcrecScanAsk *q)
 {
     PcrecScanPick p;
     p.wants = PCREC_FIRST_ROW(scan_rows, r, r->applies(q));
-    p.takes = !p.wants->denied ? p.wants
-            : PCREC_FIRST_ROW(scan_rows, r, !r->denied && r->applies(q));
+    p.takes = !row_denied(p.wants, q) ? p.wants
+            : PCREC_FIRST_ROW(scan_rows, r, !row_denied(r, q) && r->applies(q));
     return p;
 }
 
@@ -197,4 +221,10 @@ const PcrecScanRow *pcrec_scan_choice_of(Ctx *cx)
         pcrec_ctx_fail(cx, 0, "internal error: the scan choice was read on an "
                        "attempt whose driver recorded none");
     return r;
+}
+
+bool pcrec_scan_moved(const Ctx *cx)
+{
+    const PcrecScanRow *r = cx->job ? cx->job->fit.scan_row : NULL;
+    return r ? r->present : cx->one_pass_foreseen;
 }

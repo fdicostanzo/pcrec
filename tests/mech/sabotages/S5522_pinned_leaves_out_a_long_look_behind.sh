@@ -9,8 +9,6 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/codegen/run_facts_checks.sh|^echo "REACH: .nsc .facts-scan. pattern|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return pcrec_start_anchor(q->root) == PCREC_SANCH_BOT ||
-           pcrec_emit_one_attempt(q->cx);'
-SAB_AFTER='    return (pcrec_start_anchor(q->root) == PCREC_SANCH_BOT ||
-            pcrec_emit_one_attempt(q->cx)) &&
+SAB_BEFORE='    return pcrec_start_anchor_all(q->root) || pcrec_emit_one_attempt(q->cx);'
+SAB_AFTER='    return (pcrec_start_anchor_all(q->root) || pcrec_emit_one_attempt(q->cx)) &&
            !pcrec_look_product_first_lb(q->cx);   /* SABOTAGE S5522 */'

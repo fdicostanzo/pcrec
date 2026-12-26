@@ -57,7 +57,8 @@ static unsigned part_kept(unsigned need)
  * `harness` is the caller's whole lever record (NULL: none), as `--pattern`'s
  * compile carries it; `xdeny` the shell attempt's effective internal deny
  * keys ([FLAG-DEMOTE]: the ladder's writes reach a part only through it);
- * `one_pass_denied` is the enclosing run's (`Ctx.one_pass_denied`). `defs`/`compose` are the PARENT's definition set and
+ * `one_pass_denied` is the enclosing run's (`Ctx.one_pass_denied`) and `says`
+ * where what the part says of itself goes (NULL: printed). `defs`/`compose` are the PARENT's definition set and
  * composer, the same two the parent compiled with (NULL, NULL: none, as from
  * `pcrec_compile_part`): the part's pattern is the target's own text, whose
  * `(?&d)` calls resolve only through them [K175]. The part is already
@@ -67,7 +68,7 @@ static int part_compile(const char *pattern, const pcrec_options *parent,
                         PcrecPartFacts *facts, bool unrendered, PcrecEntry pe,
                         const PcrecMeasInherit *meas,
                         const PcrecHarnessOptions *harness,
-                        PcrecXSet xdeny, bool one_pass_denied,
+                        PcrecXSet xdeny, bool one_pass_denied, char **says,
                         const RxtDefs *defs, PcrecComposeFn compose,
                         PcrecCause *cause, pcrec_output *out, pcrec_error *err)
 {
@@ -83,7 +84,7 @@ static int part_compile(const char *pattern, const pcrec_options *parent,
                              .bound = part->bound, .derive = part->derive->fn,
                              .derive_report = report, .unrendered = unrendered,
                              .facts = facts, .harness = harness, .meas = meas,
-                             .one_pass_denied = one_pass_denied,
+                             .one_pass_denied = one_pass_denied, .says = says,
                              .xdeny = xdeny, .cause = cause };
     return pcrec_compile_driver(pattern, &o, out, err, NULL, defs, compose, NULL,
                                 NULL, &in);
@@ -126,7 +127,7 @@ int pcrec_compile_part(const char *pattern, const pcrec_options *parent,
     }
     const PcrecXSet none = { 0 };
     return part_compile(pattern, parent, part, report, NULL, false,
-                        PCREC_ENTRY_COMP_A, NULL, NULL, none, false, NULL, NULL,
+                        PCREC_ENTRY_COMP_A, NULL, NULL, none, false, NULL, NULL, NULL,
                         NULL, out, err);
 }
 
@@ -248,7 +249,7 @@ static int walk_part(CompWalk *w, int i)
                                  * 1.3 item 4) */
                                 w->cx->xdeny,
                                 /* and whether this run may search in one pass */
-                                w->cx->one_pass_denied,
+                                w->cx->one_pass_denied, w->cx->says,
                                 /* [K175] the parent's definition set and
                                  * composer, the SAME record it compiled
                                  * with: the target's own text calls `(?&d)`
@@ -281,6 +282,15 @@ static bool a1p_partly_anchored(CompWalk *w)
 {
     return pcrec_nfa_has_start_anchor(&w->cx->job->nfa) &&
            !pcrec_start_anchor_all(w->root) && !pcrec_emit_one_attempt(w->cx);
+}
+
+/* A1h: no part is one attempt that cannot host P's look-behinds. Part F is a
+ * single attempt, and a look-behind longer than one character has only the
+ * ordinary scan: F would be REFUSED, which fails the whole compile (K235).
+ * Such a pattern stays whole (K199's `(?<=key=)[a-z]+[^#]*d(?:$|^)`). */
+static bool a1h_parts_can_host(CompWalk *w)
+{
+    return !pcrec_look_product_first_lb(w->cx);
 }
 
 /* A1m: P's plain compile is not proven to match nothing (`ab\A`): the empty
@@ -340,6 +350,8 @@ static const CompConj split_conj[] = {
     { "A1", "the DFA was chosen", CC_PRE, a1_dfa_chosen },
     { "A1p", "some but not every way to match passes a start anchor, and more than one attempt is asked for",
       CC_PRE, a1p_partly_anchored },
+    { "A1h", "no look-behind that only the ordinary scan can host",
+      CC_PRE, a1h_parts_can_host },
     { "A1m", "the plain compile is not proven to match nothing", CC_PRE, a1m_may_match },
     { "A1b", "Q's part compile did not decline outside the derivation (a named decline)",
       CC_PRE, a1b_q_compiles },

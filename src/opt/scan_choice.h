@@ -1,5 +1,5 @@
 /* src/opt/scan_choice.h -- WHICH SCAN searches for this pattern (contract:
- * docs/design/caret_scan_design.md, units RM-1 and U-A1).
+ * docs/design/caret_scan_design.md, units RM-1, U-A1 and U-A3).
  *
  * "Which scan does the search take?" is `scan_rows[]` (scan_choice.c), a
  * decision whose rows read facts of the pattern ("does the NFA hold a start
@@ -9,8 +9,10 @@
  *     say "attempt" where the table will say "ordinary", never the other way;
  *   - by the driver's FORK, on the forward NFA before it is wrapped: the
  *     answer, recorded in `EngineFit.scan_row` and held to the forecast.
- * The record's one reader is the next line, which writes the row's scan to
- * `job->engine`; later readers take that. */
+ * The fork writes the row's scan to `job->engine`, which later readers take,
+ * and its `present` cell to the lowering record; the needed-byte test and the
+ * landmark walk read the other two cells, and the recovery point asks
+ * `pcrec_scan_moved`. */
 #ifndef PCREC_OPT_SCAN_CHOICE_H
 #define PCREC_OPT_SCAN_CHOICE_H
 
@@ -35,7 +37,19 @@ typedef struct PcrecScanRow {
     bool      (*applies)(const PcrecScanAsk *q);   /* NULL: the fallback, never asked */
     int         scan;     /* PCREC_ENG_UNANCH the ordinary scan, one pass over the
                            * text; PCREC_ENG_ATTEMPT one start after another */
-    bool        denied;   /* wanted, but not taken: a later row answers */
+    bool        present;  /* the machines get the `present` row, "a character
+                           * stands before" (src/ir/dfa.c): the pattern MOVED,
+                           * from one attempt after another to one pass */
+    bool        front;    /* the test for a needed byte in front of the search
+                           * stays where the first state varies: it was there
+                           * before the pattern moved ([K249]'s R-2 calls it a
+                           * new cost only for the patterns that did not) */
+    bool        run;      /* a needed RUN keeps its test, so the pattern does
+                           * not take the landmark walk, which states one byte
+                           * (interim: goes when the walk tests the whole run) */
+    bool      (*denied)(const PcrecScanAsk *q);
+                          /* wanted, but not taken: a later row answers (NULL:
+                           * never) */
 } PcrecScanRow;
 
 /* The table's answer for `q` (`PcrecScanPick`, core/internal.h), recorded
@@ -55,9 +69,14 @@ bool pcrec_scan_may_attempt(Ctx *cx);
  * promised the ordinary scan and the table answers the attempt scan. */
 void pcrec_scan_choice_record(Ctx *cx, const Ast *root);
 
-/* The row the driver recorded for this attempt (one caller, the fork). Asked
- * before the fork, or on an artifact with no DFA scan, it refuses the compile
- * as an internal error; no check reaches that refusal. */
+/* The row the driver recorded for this attempt. Asked before the fork, or on
+ * an artifact with no DFA scan, it refuses the compile as an internal error;
+ * no check reaches that refusal. */
 const PcrecScanRow *pcrec_scan_choice_of(Ctx *cx);
+
+/* Did this attempt's pattern MOVE to the one-pass search: the fork took a row
+ * with `present`, or, while the first NFA is being built, the forecast says it
+ * will (`Ctx.one_pass_foreseen`)? False on an attempt with no DFA scan. */
+bool pcrec_scan_moved(const Ctx *cx);
 
 #endif

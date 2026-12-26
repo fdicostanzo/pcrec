@@ -10,5 +10,6 @@ SAB_DESC='a run whose artifact is held says its drop notes'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5500."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='for (size_t i = 0; !lost_match_here && i < sizeof'
-SAB_AFTER='for (size_t i = 0; /* no hold */ i < sizeof'
+SAB_BEFORE='        char *held_says = run.says;
+        run.says = NULL;'
+SAB_AFTER='        char *held_says = NULL;   /* SABOTAGE S5500 */'

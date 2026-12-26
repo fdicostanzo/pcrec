@@ -304,6 +304,12 @@ typedef struct {
      * wanted, read before a denied row is passed over, to stderr. Off on every
      * shipped compile. */
     unsigned scan_choice : 1;
+    /* `--harness=one-pass-caret`: the scan-choice table's row `ordinary` is
+     * taken where it applies, so a pattern with a start anchor on some branches
+     * is searched in one pass (docs/design/caret_scan_design.md, unit U-A3).
+     * Prints `ONEPASS` lines where such a compile did not fit. Off on every
+     * shipped compile, whose row is denied. */
+    unsigned one_pass_caret : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -496,6 +502,9 @@ typedef struct {
     /* a compound PART's: the enclosing run denies the one-pass search, so the
      * part's runs do (`Ctx.one_pass_denied`). False elsewhere. */
     bool                    one_pass_denied;
+    /* a compound PART's: where its compile puts what it says of the artifact,
+     * for the enclosing run to print or drop (`Ctx.says`). NULL elsewhere. */
+    char                  **says;
     /* written with why this compile failed, for a caller that reads a failure
      * as an answer; to be read only where it returned nonzero (NULL: not asked). */
     PcrecCause             *cause;
@@ -3124,7 +3133,7 @@ typedef enum {
 
 /* [CHECKERS] U2 THE BUILD's LOWERING RECORD (docs/design/checkers/checkers.md
  * §3.1, ARCH S26): one record per NFA build CALL SITE, naming how the
- * variant constructs lower in that build. Three members:
+ * variant constructs lower in that build. Four members:
  *
  *  - the END MARK's tails (D164 B3, endmark.md §R.2): the tail `$`/`\Z` nodes
  *    (`tails[0..ntails)`, the `end_mark` fact's) build `body`, the tail `T`
@@ -3143,6 +3152,13 @@ typedef enum {
  *    `N_WCHAR` over its code points and every `A_CTX` whole (ucp_design.md
  *    §3.1), so every DFA built from it is character-stepped.
  *
+ *  - `present`: the machines built from this NFA carry the context row
+ *    "a character stands before" (`ctx_rows[]`, src/ir/dfa.c), so a start
+ *    anchor is read at every position, in both directions. Decided by the
+ *    driver's fork (the scan-choice row's cell) for the forward NFA already
+ *    built, and handed on to every later build of the attempt; false in the
+ *    constant records.
+ *
  * Each build site states its record (§3.1's build-site table); none is
  * defaulted. ONE builder reads it (`pcrec_build_nfa`), and the build keeps
  * a copy (`Nfa.lower`), so a later reader (the checker build's "the host's
@@ -3154,6 +3170,7 @@ typedef struct NfaLower {
     const struct Ast        *body;
     NfaLook                  look;
     bool                     island;
+    bool                     present;
 } NfaLower;
 
 /* [CHECKERS] U2b a CHECKER (checkers.md §3.3): one lookaround body's
@@ -5519,9 +5536,18 @@ struct Ctx {
      * does not: an earlier run did and passed a limit. Written by
      * `compile_driver`; read by the compound walk, for its parts. */
     bool                 one_pass_denied;
-    /* This run may not go on without its match-here machine. Written by
-     * `compile_driver`; read by `build_anchored_dfa` and the recovery point. */
-    bool                 needs_match_here;
+    /* This run's caller can hold an artifact that lost its match-here machine
+     * (`CompileRun.may_hold`). Written by `compile_driver`; read where a
+     * one-pass run loses that machine. */
+    bool                 may_hold;
+    /* What this run has to say of its artifact, malloc'd text
+     * (`CompileRun.says`); the compound walk hands it to the parts. */
+    char               **says;
+    /* The first NFA is being built and the forecast says the one-pass search:
+     * a limit crossed there is met by a one-pass run, though no row is
+     * recorded yet. Written by the driver in front of that build and cleared
+     * at the fork; read by `pcrec_scan_moved`. */
+    bool                 one_pass_foreseen;
     /* [DEC-FALLBACK] B2 THE FIRED RECORD (docs/design/dec_fallback.md §1.3):
      * the token payload of every ATTRIBUTING T1 row fired so far on this
      * compile, in FIRING order (each fires at most once), seeded by
@@ -10023,6 +10049,7 @@ bool pcrec_dfa_interior_seeded(const Dfa *d);
  * column cell (every row, every context atom; `s1u[]` on a machine with no
  * primed column) is live. The "every start dead" question's one home. */
 bool pcrec_dfa_interior_dead(const Dfa *d);
+bool pcrec_dfa_starts_only_at_0(Ctx *cx, const Dfa *d, const PcrecPrime *pt);
 /* [CHECKERS] U2c-3 THE PRIMING WALK (checkers.md §3.6; its build-site row
  * `pcrec_bs_priming_*`, src/opt/dfamemo.c): writes `nfa->prime`, the
  * priming table of `nfa`'s consumed-side checkers (each already built; NULL

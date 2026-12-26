@@ -140,30 +140,30 @@ static int refine_by(Dfa *d, int ncls, const uint8_t *bits)
  * THE CONTRIBUTOR TABLE. Which NFA states put which set on the machine's
  * context list, as DATA, walked in row order — so the list's ORDER is a
  * property of the table and not of a code path: every A_CTX set (NFA order,
- * deduplicated by set equality), then the encoding's non-start set.
+ * deduplicated by set equality), then the encoding's non-start set, then
+ * "a character stands before" where a one-pass search has a start anchor.
  *
  * [DD-11.5] THE NEWLINE ROW IS GONE. `(?m)^`/`(?m)$` are A_CTX rows of the
  * one truth table, so their newline set enters through the `ctx` row in NFA
  * order like every other context set (ctx_span.md §4.4 table B). That moves
  * the list ORDER of a machine with a `(?m)` node before another A_CTX set —
  * its atoms renumber and its per-atom tables permute, answer-identically
- * (§4.5.3, the measured list-order movers) — and nothing else. With two
- * rows left no set can be read by both (no byte-expressible A_CTX set equals
- * utf8's non-start set), so an entry records the ONE row that put it there
- * and the old shared-entry mask is gone.
+ * (§4.5.3, the measured list-order movers) — and nothing else. An entry
+ * records the ONE row that put it there, and `ctx_same` compares rows, so two
+ * rows never share one (`(?=[\x00-\xff])`'s set is `present`'s).
  *
  * Not a selection (nothing is chosen among alternatives; every applicable row
  * contributes), but a table for the same reason a selection is one: the rows
  * are listable, and a new context-reading node kind is one row rather than a
  * new flag threaded through three consumers the way `has_word`/`has_nl`/
  * `startcls` were. */
-enum { CTXROW_CTX = 0, CTXROW_NOSTART = 1 };
+enum { CTXROW_CTX = 0, CTXROW_NOSTART = 1, CTXROW_PRESENT = 2 };
 
 typedef struct {
     const char *name;
     const char *desc;
-    /* Does NFA state `st` read a set this row contributes? */
-    bool (*reads)(const NState *st);
+    /* Does state `st` of `nfa` read a set this row contributes? */
+    bool (*reads)(const Nfa *nfa, const NState *st);
     /* The set it reads, for this machine's encoding `e` (may be NULL: the
      * node reads nothing this backend restricts). */
     bool (*set)(const NState *st, const PcrecEnc *e, uint8_t out[32]);
@@ -172,11 +172,11 @@ typedef struct {
 /* A row that reads no membership (`\A`'s SUBJECT_START, `\z`'s SUBJECT_END:
  * an absent side only) contributes no set, or every machine carrying one
  * would gain an atom for a set nothing reads. */
-static bool cr_ctx_reads(const NState *st)
-{ return st->k == N_CTX && ctxfn_reads_membership(st->ctxfn); }
+static bool cr_ctx_reads(const Nfa *nfa, const NState *st)
+{ (void)nfa; return st->k == N_CTX && ctxfn_reads_membership(st->ctxfn); }
 static bool cr_ctx_set(const NState *st, const PcrecEnc *e, uint8_t out[32])
 { (void)e; memcpy(out, st->cls, 32); return true; }
-static bool cr_ns_reads(const NState *st) { return st->k == N_CSTART; }
+static bool cr_ns_reads(const Nfa *nfa, const NState *st) { (void)nfa; return st->k == N_CSTART; }
 /* The NON-start set, i.e. `start_cls`'s complement, so that "absent" (the
  * empty vector) reads as a character boundary — the right answer for the gate
  * and the one wave C's UPC_PLAIN gave it. */
@@ -188,11 +188,24 @@ static bool cr_ns_set(const NState *st, const PcrecEnc *e, uint8_t out[32])
     return true;
 }
 
+/* "A character stands before": the set of every byte, on a machine of the
+ * one-pass search with a node that reads "no previous character" (`^`, `\A`,
+ * `(?m)^`). Every character's atom then has the bit and atom 0, the absent
+ * side's empty vector, has not, so `sides_of` reads "absent" off the atom, in
+ * either direction and at every position. A machine without such a node keeps
+ * its atoms. */
+static bool cr_pr_reads(const Nfa *nfa, const NState *st)
+{ return nfa->lower.present && st->k == N_CTX && ctxfn_reads_absent_prev(st->ctxfn); }
+static bool cr_pr_set(const NState *st, const PcrecEnc *e, uint8_t out[32])
+{ (void)st; (void)e; memset(out, 0xff, 32); return true; }
+
 static const CtxContrib ctx_rows[] = {
     [CTXROW_CTX]     = { "ctx", "an A_CTX set (\\b/\\B's word set, a one-character lookaround's set, (?m)^/(?m)$'s newline set)",
                          cr_ctx_reads, cr_ctx_set },
     [CTXROW_NOSTART] = { "nostart", "bytes this encoding may not begin a character at (K50's gate)",
                          cr_ns_reads, cr_ns_set },
+    [CTXROW_PRESENT] = { "present", "every byte: a character stands before (the start anchors of a one-pass search)",
+                         cr_pr_reads, cr_pr_set },
 };
 enum { CTXROW_N = (int)(sizeof ctx_rows / sizeof ctx_rows[0]) };
 
@@ -228,7 +241,7 @@ static bool nonascii_same(const PcrecCpRange *a, int na,
 /* Is list entry `cs` the set (`bits`, `iv`/`niv`) contributed by row `r`?
  * Byte-level machines compare the byte image alone (iv NULL on both sides),
  * exactly as before U3; an island machine also compares the non-ASCII
- * members and never merges two rows' sets. */
+ * members. Two rows' equal sets stay two entries. */
 static bool ctx_same(const PcrecCtxSet *cs, const uint8_t bits[32],
                      const PcrecCpRange *iv, int niv, int r)
 {
@@ -556,7 +569,7 @@ static void ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
         for (int i = 0; i < nfa->n; i++) {
             const NState *st = &nfa->st[i];
             uint8_t bits[32];
-            if (!ctx_rows[r].reads(st) || !ctx_rows[r].set(st, e, bits))
+            if (!ctx_rows[r].reads(nfa, st) || !ctx_rows[r].set(st, e, bits))
                 continue;
             /* [UCP] U3 an island machine's sets are their ASCII byte image
              * plus their code points: every byte >= 0x80 is the one
@@ -569,9 +582,7 @@ static void ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
                 if (r == CTXROW_CTX) { iv = st->wiv; niv = st->wn; }
             }
             int k = 0;
-            while (k < d->nctx &&
-                   !ctx_same(&d->ctx[k], bits, iv, niv,
-                             nfa->lower.island ? r : d->ctx[k].row)) k++;
+            while (k < d->nctx && !ctx_same(&d->ctx[k], bits, iv, niv, r)) k++;
             if (k == d->nctx) {
                 if (d->nctx == PCREC_MAX_CTX_SETS)
                     dfa_decline(cx, d, DK_CTX_SETS, (DeclineArg){
@@ -584,12 +595,6 @@ static void ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
                 cs->iv   = iv;
                 cs->niv  = niv;
             }
-            /* Two rows never share an entry (the table's header says why);
-             * if they did, the knob and the gate's index would each read
-             * only one of them. */
-            if (d->ctx[k].row != r)
-                pcrec_ctx_fail(cx, 0, "internal error: two context-list rows "
-                               "contributed the same set");
             if (r == CTXROW_CTX) cbit[i] = (int8_t)k;
         }
     }
@@ -715,10 +720,10 @@ static void ctx_atoms(Ctx *cx, Dfa *d, const uint32_t *chrv)
         while (d->atomvec[a] != chrv[c]) a++;
         d->chrctx[c] = (uint8_t)a;
     }
-    /* clsctx: some live entry is an A_CTX set (not the gate's). */
+    /* clsctx: some live entry is one a pattern's node reads (not the gate's). */
     d->clsctx = false;
     for (int k = 0; k < d->nctx; k++)
-        if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_CTX)
+        if (ctx_entry_live(d, k) && d->ctx[k].row != CTXROW_NOSTART)
             d->clsctx = true;
 }
 
@@ -3356,6 +3361,7 @@ typedef struct Mach {
     int  phase;               /* [CHECKERS] U2d the phase of the states this
                                  Mach makes (PCREC_PHASE_*; ADMIT but for the
                                  RESOLVE twin's successors) */
+    int  present_bit;         /* the `present` row's list index, -1: no such row */
     int  natoms;              /* [UCP] U2 context atoms, each closed on its own */
     const uint32_t *atomvec;  /* each atom's membership vector */
     MakeFn *make;             /* r154 the make_state instance (its build kind's) */
@@ -3374,12 +3380,13 @@ typedef struct Mach {
  *
  * [DD-11.5] THE ABSENT SIDES are direction too ([r4 A1]): forward, the left
  * is absent at the start (`bot_ok`) and the right at the end (`end_ok`);
- * reverse, the right is absent at the end, and the left never is — the
- * reverse walk's left edge is its TERMINATION boundary, decided by the
+ * reverse, the right is absent at the end, and the walk's own flags know no
+ * absent left: its left edge is its TERMINATION boundary, decided by the
  * emitter's boundary accept (assertions_design.md §3.8.3.1), never by a
- * closure. Only a row that reads absent prev can see the difference, and
- * every pattern with such a row takes ENG_ATTEMPT, which has no reverse
- * machine (src/opt/scan_choice.c). */
+ * closure. Only a row that reads absent prev can see the difference: such a
+ * pattern takes ENG_ATTEMPT, which has no reverse machine, or its machines
+ * have the `present` row (src/opt/scan_choice.c), whose bit answers for the
+ * left side in both directions: absent is the atom without it. */
 static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
                       bool bot_ok, bool end_ok)
 {
@@ -3388,11 +3395,12 @@ static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
     Sides sd;
     sd.left  = m->atomvec[lft];
     sd.right = m->atomvec[rgt];
-    sd.left_abs  = m->reverse ? false : bot_ok;
+    sd.left_abs  = m->present_bit >= 0 ? !(sd.left >> m->present_bit & 1u)
+                 : m->reverse ? false : bot_ok;
     sd.right_abs = end_ok;
     /* [CHECKERS] r153 REV-EDGE the UPCOMING side is the right forward and
      * the left reverse; reverse it is never absent at a closure position */
-    sd.up_abs    = m->reverse ? sd.left_abs : sd.right_abs;
+    sd.up_abs    = m->reverse ? false : sd.right_abs;
     return sd;
 }
 
@@ -3950,9 +3958,11 @@ static const uint8_t *seed_cells_live(Ctx *cx, Scope *sc, const Dfa *d,
  * zeroed by the caller) it also marks every REVERSE view the walk reads
  * (`dr_reads`'s population, the edge read's among them) and walks to the
  * end rather than stopping at the first hit: the run-reachable set
- * `pcrec_dfa_edge_views` exports. */
+ * `pcrec_dfa_edge_views` exports. `inside` leaves out offset 0: on a forward
+ * machine with the `present` row, whose atom 0 is "no character before", the
+ * runs are those a search from a later offset makes. */
 static bool dist_accept_walk(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
-                             bool reverse, DrRead *rd, uint8_t *read)
+                             bool reverse, bool inside, DrRead *rd, uint8_t *read)
 {
     if (d->n == 0) return false;
     Scope sc = pcrec_scope_open(&cx->arena);
@@ -3961,11 +3971,10 @@ static bool dist_accept_walk(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
     const uint8_t *live = seed_cells_live(cx, &sc, d, pt);
     int top = 0;
     const int nl = d->clsmap['\n'];
-    if (reverse) dr_push(seen, stk, &top, d->s0, DR_ENDP);
-    else dr_push(seen, stk, &top, d->s0, DR_BASE);
-    for (int u = 0; u < d->natoms; u++) dr_push(seen, stk, &top, d->s1g[u], DR_BASE);
+    if (!inside) dr_push(seen, stk, &top, d->s0, reverse ? DR_ENDP : DR_BASE);
+    for (int u = inside; u < d->natoms; u++) dr_push(seen, stk, &top, d->s1g[u], DR_BASE);
     for (int r = 0; r < pcrec_dfa_seed_rows(d); r++)
-        for (int u = 0; u < d->natoms; u++) {
+        for (int u = inside; u < d->natoms; u++) {
             if (live && !live[(size_t)r * (size_t)d->natoms + (size_t)u]) continue;
             const int sd = pcrec_dfa_seed_of(cx, d, r, u);
             dr_push(seen, stk, &top, sd, DR_BASE);
@@ -4016,7 +4025,7 @@ static bool dist_accept_walk(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
 static bool dist_accept_reachable(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
                                   bool reverse)
 {
-    return dist_accept_walk(cx, d, pt, reverse, dr_dist_read, NULL);
+    return dist_accept_walk(cx, d, pt, reverse, false, dr_dist_read, NULL);
 }
 
 /* D164 B3 THE TIE FACT (endmark.md §R.1.2) as a RUN fact (K261): some view a
@@ -4034,7 +4043,7 @@ static bool run_ties(Ctx *cx, const Dfa *d, bool reverse)
     if (!d->tagged || !reverse) return false;
     DFA_INVARIANT(cx, !d->island,
                   "the tie fact was asked of a character-stepped machine");
-    return dist_accept_walk(cx, d, NULL, true, dr_tie_read, NULL);
+    return dist_accept_walk(cx, d, NULL, true, false, dr_tie_read, NULL);
 }
 
 /* [NEVER-MATCH] K178 the whole-table form: no state of `d` accepts in any
@@ -4057,7 +4066,15 @@ static bool run_accepts_nowhere(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
                                 bool reverse)
 {
     if (d->island) return table_accepts_nowhere(d);
-    return !dist_accept_walk(cx, d, pt, reverse, dr_accept_read, NULL);
+    return !dist_accept_walk(cx, d, pt, reverse, false, dr_accept_read, NULL);
+}
+
+/* Does the forward machine `d` of a one-pass search with a start anchor (it
+ * has the `present` row; `pt` is its NFA's `prime`) say that every match
+ * begins at offset 0? */
+bool pcrec_dfa_starts_only_at_0(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
+{
+    return !dist_accept_walk(cx, d, pt, false, true, dr_accept_read, NULL);
 }
 
 /* [CHECKERS] U2e-2 r175 ANSWERS-2: marks in `read` (`d->n` bytes, zeroed by
@@ -4068,7 +4085,7 @@ static bool run_accepts_nowhere(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
 void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
                           uint8_t *read)
 {
-    (void)dist_accept_walk(cx, d, pt, true, dr_dist_read, read);
+    (void)dist_accept_walk(cx, d, pt, true, false, dr_dist_read, read);
 }
 
 /* Priority subset construction over `nfa`, rooted at `root` — `nfa->start`
@@ -4132,14 +4149,16 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
          * multiline `^` kind did. A four-cell row reads none. */
         case N_CTX:
             if (ctxfn_reads_absent_next(nfa->st[i].ctxfn)) has_end = true;
-            /* No reverse machine may meet a row that reads "no previous
-             * character": the scan choice sends every such pattern to
-             * ENG_ATTEMPT, which builds none, and `sides_of` never sets a
-             * reverse `left_abs` (ctx_span.md §4.2.3, R1's consequence). */
-            DFA_INVARIANT(cx, !reverse || !ctxfn_reads_absent_prev(nfa->st[i].ctxfn),
-                          "a reverse DFA met a context row that reads an absent "
-                          "previous character (the scan choice was "
-                          "bypassed)");
+            /* No reverse machine may meet a node that reads "no previous
+             * character" without the `present` row: `sides_of` has no other
+             * absent left in reverse (ctx_span.md §4.2.3, R1's consequence).
+             * The scan choice gives such a pattern the row, or ENG_ATTEMPT,
+             * which builds no reverse machine. */
+            DFA_INVARIANT(cx, !reverse || nfa->lower.present ||
+                              !ctxfn_reads_absent_prev(nfa->st[i].ctxfn),
+                          "a reverse DFA met a context node that reads an absent "
+                          "previous character, without the 'present' row (the "
+                          "scan choice was bypassed)");
             break;
         /* [M6.2 wave D] `\G` refines NO alphabet and asks for NO position
          * view — it reads no byte and its truth at `pos` has nothing to do
@@ -4258,8 +4277,12 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     Mach m = { .prune = prune, .reverse = reverse, .adm = ACC_ADMIT,
                .has_eol = has_eol, .has_end = has_end, .has_gst = has_gst,
                .edge = reverse && bk->edge,
+               .present_bit = -1,
                .natoms = d->natoms, .atomvec = d->atomvec,
                .make = bk->make };
+    for (int k = 0; k < d->nctx; k++)
+        if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_PRESENT)
+            m.present_bit = k;
     /* [FINDALL-NEXT] I0 the notempty root's START closures: unpruned, so
      * every thread below an empty accept survives, and never accepting, so
      * the empty matches at the start are gone (Dfa.notempty). [CHECKERS]
@@ -4680,8 +4703,8 @@ bool pcrec_dfa_boundary_start(const Dfa *d)
  * seeding, or a start beyond the seed (`pcrec_dfa_start_beyond_seed`: a boundary
  * `s0` that is not the interior one, which the seeded form honours by
  * starting in `s0` at `search_from == 0` alone, or a PRIMED machine)? The
- * search routes' machines never have the boundary `s0` (ENG_UNANCH implies no
- * start-of-subject node, `start_pinned_assert_routing`) but a primed one does
+ * search routes' machines never have the boundary `s0` (no `\G`, and a start
+ * anchor only with the `present` row, `start_pinned_assert_routing`) but a primed one does
  * reach them; the find-all iterator's retry machine, run at any position,
  * may have either. The one derivation the seed form and the seed
  * table's dead-cell readers share. */

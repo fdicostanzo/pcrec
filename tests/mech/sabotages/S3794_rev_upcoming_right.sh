@@ -12,5 +12,5 @@ SAB_DESC='sides_of sets up_abs from the right edge in both directions: a reverse
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3794."
 SAB_REACH_POP="tests/core/product_check.c|\(\?<=ab\)\\\\\\\\z|1"
 SAB_COUNT=1
-SAB_BEFORE='    sd.up_abs    = m->reverse ? sd.left_abs : sd.right_abs;'
+SAB_BEFORE='    sd.up_abs    = m->reverse ? false : sd.right_abs;'
 SAB_AFTER='    sd.up_abs    = sd.right_abs; /* SABOTAGE S3794 */'
