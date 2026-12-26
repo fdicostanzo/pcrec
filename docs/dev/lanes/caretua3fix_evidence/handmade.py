@@ -1,8 +1,9 @@
 """handmade.py BINDIR ENC SEED N OUT -- review r385's hand-made shapes (its price.py): N moved patterns, find-all instructions of BINDIR/new over
 BINDIR/old at 4 and 64 KiB, on ordinary text (`ord-`) and on texts built from the pattern. OVER: past the owner page's figure of its kind plus a
-quarter. The review ran `byte 385 200` and `utf8 386 70`."""
+quarter. The review ran `byte 385 200` and `utf8 386 70`.
+PART=I/K: every K-th of them; the lane ran four parts and joined them (results/handmade_ENC.tsv; the table is handmade_table.py's)."""
 import sys,subprocess,re,os,random,tempfile,collections,statistics
-B,ENC,SEED,N,OUT=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; R=random.Random(SEED); c=R.choice
+PART=tuple(map(int,os.environ.get("PART","0/1").split("/"))); B,ENC,SEED,N,OUT=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; R=random.Random(SEED); c=R.choice
 W=os.path.dirname(os.path.abspath(__file__))+"/../../../../"; A=W+"docs/dev/lanes/caretarch_evidence/two_drv.c"
 SH='cd "$1" && gcc -O2 -w -Io -c o/rx.c -o o.o && nm -g --defined-only o.o | awk \'{print $3 " o_" $3}\' > sym && objcopy --redefine-syms=sym o.o && gcc -O2 -w -I. "$2" rx.c o.o -o cmp'
 H=[("(?:^|,)",","),("(^|\\s)"," "),("(?:^|[;:])",";"),("(?:^|\\W)","="),("(?:\\A|\\n)","\n"),("(?:^|(?<=[,;]))",","),("(?:^|--)","--"),("(?>^|/)","/"),("(?:^|\\b)"," "),("(?:^\\s*|\\|)","|"),("(?:^|[^a-z])","."),("(?:^|x|yy)","yy")]
@@ -35,7 +36,9 @@ while got<N:
     s=dict(re.findall(r'#define RX_(\w+) "([^"\n]*)"',src2[1])); st="/".join(s.get(k,"-") for k in("ENGINE","DFA_SCAN","REQ_WHY","REQ_RUN","DFA_MATCH"))
     s0=dict(re.findall(r'#define RX_(\w+) "([^"\n]*)"',src2[0])); 
     if s0.get("DFA_SCAN")==s.get("DFA_SCAN"): continue
-    got+=1; arms=[("new",d)]
+    got+=1
+    if got%PART[1]!=PART[0]: continue
+    arms=[("new",d)]
     for arm,w in arms:
         subprocess.run(["sh","-c",SH,"sh",w,A],check=True); res={}
         for n in(4096,65536):

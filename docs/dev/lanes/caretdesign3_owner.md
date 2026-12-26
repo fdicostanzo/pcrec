@@ -38,3 +38,21 @@ All figures are counted instructions on trial copies, not times. Of the feature 
 
 **The question, `caret-price`:** may this be built, on by default as you ruled, knowing that a text covered by one match, or by long matches, can cost about 9 times today's work, and that asking "exactly here?" can cost well over 100 times today's where the needed byte is missing?
 We lean to yes: the large losses need a text that is mostly matches, or that question asked in vain, the switch undoes them, and on ordinary text the typical pattern does about 0.4 of today's work. If no, today's search stays as it is.
+
+---
+
+**Added 2026-12-26, after the code review of the built search.** The new search is built and still off; the page above was written before that. In one sentence: on ordinary text a few patterns of a shape we made up for the test cost about twice today's work, where the table above names 1.2 as the worst of the 54 listed ones.
+
+- **Ordinary text, 270 made-up patterns** (200 in the byte encoding, 70 in UTF-8). Over 1.2 plus a quarter:
+
+  | text | pattern | times today's work |
+  |---|---|---|
+  | a CSV file, many short matches | `(?:^\|,).*?\d\b` | 2.1 |
+  | a CSV file, many short matches | `(?:^\|,)"(?:[^"\\]\|\\.)*"(?:$\|,)` | 2.1 |
+  | our tuning guide, no match | `(?:^\|\b)(#(?:[^"\\]\|\\.)*\d)(?!\w)` | 1.8 |
+  | a CSV file, matches of a line | `(?:^\|\b)\d.*(?:$\|,)` | 1.6 |
+
+  Counted by how much of the text is matches, as the table does, all four are inside its limits (3.2 for short matches, 3.4 for none).
+- **No match, UTF-8:** two made-up patterns with an `é` pass the table's figure for that kind (3.2, with the quarter 4.0): `(?:^\|[;:])([!?][^;\n]*é)(?m:$)` 4.2 on 64 KB, and `(?>^\|/)://(?:[^"\\]\|\\.)*é(?:$\|,)` 4.0. The first rises from 2.9 on 4 KB to 4.3 on 1 MB and levels there. In the review a third stood at 4.1; it is now under the limit.
+- **A loss the page did not name was found and closed.** A pattern that ends at the end of the text, such as `(?:^\|\s)#(\w+)$`, was read from the end; on a text that is all its own tail without the `#` that cost up to 187 times today's work. Such a pattern is now read forward, as today, after asking whether the `#` is there: 1.0 times. The price: on ordinary text it costs 0.01 to 1.0 of today's work, where reading from the end cost next to nothing.
+- **The figures above, taken again on the built search:** one figure of the page is worse, the code size of short patterns in UTF-8: at most 2.7 times (the page says 2.6). On ordinary text the typical one of the 54 patterns costs 0.36 (was 0.38), the worst 1.2 as before. One of the 54, `^x\|\n(?m:^)a$`, went from 0.00 to 0.36.
