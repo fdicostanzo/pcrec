@@ -9,7 +9,7 @@
  *   STANDS    does the body's walk do without the test for the needed text? (`SAYS_LOCATE`'s first cell)
  * The questions are different ones: a scan can find too much and still refuse the text (`(?>ab|a)c$`), so a
  * reader takes the question whose answer its own argument uses. `name` is what `--harness=scan-ask=NAME:yes|no`
- * calls the reader (a wrong answer given to it alone); tests/core/run_scan_asks.sh holds every row to a
+ * calls the reader (a wrong answer given to it alone); tests/core/scan_asks_check.py holds every row to a
  * pattern that shows it. */
 PCREC_SCAN_ASK(VM_WINDOW,        "vm-window",        SPAN)      /* the VM's window end, `Vm.mrl_win` */
 PCREC_SCAN_ASK(PROJECTION,       "projection",       SPAN)      /* the hand a FINISH row is asked with */

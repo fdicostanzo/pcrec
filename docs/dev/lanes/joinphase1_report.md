@@ -1,6 +1,47 @@
 # joinphase1: "what does the scan prove?" asked in one place (join plan, phase 1)
 
-STATE: working (step 0 written 2026-12-26, before any code). Tree: 5fc9d7e05.
+STATE: STATEWORD. Tree: 5fc9d7e05 (main). Last ruling applied: R-1.
+
+## Summary
+
+What the search's scan proves is asked in one place, `pcrec_scan_says(cx, READER)` in `src/gen/emit_dfa.c`, with three questions kept apart:
+is the scan's span the match's (SPAN), does it refuse every text without the needed text (NEEDS), was a repeat count loosened (LOOSENED). Every
+place that asks is a row of `src/gen/scan_asks.def` with its question; there are 12. No emitted C moves. abi stays 120.
+
+**Against the plan, plainly: no choice asks NEEDS.** The plan's table has readers of it on lane/k262, which was set aside. On main it is built for
+the two listings only (R-1), and 42 corpus patterns would move if the choices asked it. The plan has a dated line at its table.
+
+- **The facts record's steps** are a set, with two new ones: the forward machine is built (E4), every machine is final (E5). Both are sealed on
+  both scans and on a compile without a scan. An ask before its step stops the compile. Two hand-written guards and the flag `Job.machines_final` are gone.
+- **The tie:** each of the 57 rows of the start table is written with `SAYS_<SLOT>(..)`, whose arguments are its answers. A row without the
+  macro, or with an argument missing, does not build. **The gap:** a row that is nothing but its macro builds; `make test` catches it
+  (`cand_rows_check.py`, `[cand-row-ties]`), a plain `make` does not.
+- **The listings:** `--emit-facts` has a section `scan`, `--emit-ir` the rows `prefilter-span` and `prefilter-refuses`. Over the corpus, 126 byte
+  patterns have a scan in front of the backtracking engine that does not refuse a text without the needed text. That is where K262 lived.
+- **Deleted:** `pcrec_cand_lang_exact`, `pcrec_vm_prefilter_window`, `Job.machines_final`, the two guards, the copy of "is anything needed" in
+  `vm_asks_absence` (now `pcrec_states_needed`, as `rev-end` asks it). The per-row fields `presence`, `proves` and `scan` moved out of the two payloads.
+- **Size:** src and cli 513 lines in, 223 out (the estimate was 230 and 190). The excess is the walk brought from lane/k262 (about 80), the
+  readers' table with the test lever, and the accessor's comments.
+
+## Decisions
+
+1. **LOOSENED is not a proof and has its own readers.** `req_route_one_attempt` asks it for a price since K262.
+2. **A test lever, not a flag:** `--harness=scan-ask=READER:yes|no`, in `build/pcrec-harness` only. The shipped command refuses it.
+3. **Three raw reads stay,** each listed by file and count in the test, any other is red: the stamp `RX_VM_PREFILTER_LANG` (abi), cover's C4
+   (SPAN is yes for every DFA finisher, C4 can say no there), the trace record that compares the accessor with the raw fact.
+4. **A wrong SPAN is a refused compile, not a wrong match,** in the two readers `vm-window` and `projection`: they are the two halves of one
+   boundary, and lying to one alone trips the assertion between them. The rows S140 and S742 lie to both, and lose matches.
+5. **One listing cell changes meaning by the shared question:** `used` of `req_set` reads `no` for 637 corpus patterns that state no needed text. The
+   give-up now asks `req_byte` and `req_whole_run`, whose `used` stays `yes`; no pass asks `req_set` itself there.
+6. **S4797 and S4802** now plant in the one guard and in the seal; **S4798** plants in the driver. Their defects are the same, their sites are gone.
+
+## Checks run
+
+CHECKS
+
+## State at handoff
+
+HANDOFF
 
 ## Step 0
 
