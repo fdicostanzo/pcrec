@@ -54,6 +54,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: critic, the timing here (owner's window) and on the Mac, then the kit row (R-62)
   refs: D238; docs/dev/lanes/findwhy_report.md; memfn/docs/requests.md R-62; captures step 4 ([ENG-TDFA]) waits for its verdict before its switch-on
   Today's search asks a chain of compares at each byte and gcc joins its step with the caller's; over three compares it costs 1.5 to 2.9 times the plain DFA walk's loop.
+  - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
+    filed: 2026-12-26 owner (D239, design and build go)
+    status (2026-12-26): filed as R-64; the kit's, on the Mac
+    next: the kit's design, critic r390
+    refs: D239, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
 
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)

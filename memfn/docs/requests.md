@@ -1277,4 +1277,17 @@ Bug: docs/dev/known_issues.md, K229. The kit's to rule and repair; first in line
 - NEED: a ruling on the 132 (the two rows, or the census), the repair, S668 and S689 DETECTED again, and the script run clean somewhere standing, so that it cannot go red unseen.
 - DONE WHEN: `scripts/cloudrun --kind mechrows --rows S668,S689` is green on the branch.
 
-BOX for the kit until 2026-12-27 02:00: heavy runs through scripts/boxqueue or the cloud; 20:00 to 01:00 one busy process under nice and no make test-* section; NOTHING of ours runs from 01:00 to 02:00 (two timings of main's).
+ON THE LINUX BOX ONLY (a kit session on the Mac is free of this) until 2026-12-27 02:00: heavy runs through scripts/boxqueue or the cloud; 20:00 to 01:00 one busy process under nice and no make test-* section; NOTHING of ours runs from 01:00 to 02:00 (two timings of main's).
+
+## R-64 (main, 2026-12-26): a vector form of the window search's byte loop (design AND build go D239)
+
+The owner's words: "vector loop: yes. and as its a separate machine, it can proceed to dev. worst case, which i doubt, would be to toss the work." It may start now, on the Mac; R-63 comes first or runs beside it, as the kit judges.
+
+- FACT: at a window site whose stop test is a set of several ranges the search steps one byte at a time (row B-walk). R-62 may give it a scalar table row, decided by tonight's timing.
+- FACT: the kit's level tables name the byte-table instructions of both families; at this site no form is taken: `\d{8}`, `\b(\w\w)\b`, `([.!?])\s`, `([[:upper:]]{2})\b`, `\b(\d{4})\b`, `[A-Za-z0-9]` under `-fmemfn-simd=x86-64`, `x86-64-v3`, `armv8-a` all stamp MEMFN_FORMS "none". Why is the first question.
+- NEED: a form for both families, opt-in under `-fmemfn-simd` (D210); the default artifact does not move by a byte. How is the kit's (D157).
+- ORDER: design, critic (r390), build, code critic (r391), then a rule frozen before any timing. The yardstick is the scalar row if it lands, else today's loop. Texts with stops close together and calls on short texts are in it: that is where a vector step can lose.
+- WITH R-62: both edit `ren_search[]`. If tonight says yes, the scalar row goes first, on its own branch, and this one is cut over it.
+- EVIDENCE: lane/loopmend (pushed): docs/design/memfn/walk_table.md, docs/dev/lanes/loopmend_rule.md, tests/shown/search_loops.rxt.
+- IDS: sabotage S5650 to S5699, reviews r390 and r391. Linux and cloud runs: exact commands to main.
+- REPLY: one line in responses.md when it is taken, either way.

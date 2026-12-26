@@ -29977,3 +29977,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 16:57 PUSHED main cc69499fe: the two lists name the new patterns; both suites GREEN here; CI to be read.
 - 17:53 main CI cc69499fe GREEN. main merged into lane/capu4d3fix (ed355bcd8); SENT cloud test and growth capu4d3t on it. mech capu4d3s: 49 green, 0 red, 42 to go. Lands when all three are read.
 - 18:04 OWNER is starting a kit session. FILED R-63 (K229, the kit's first item) and R-62's wait; next request R-64. mech capu4d3s: 54 green, 1 red (shard 48, S689/K229, known), 36 to go.
+- 18:15 OWNER: "vector loop: yes. and as its a separate machine, it can proceed to dev. worst case, which i doubt, would be to toss the work." = D239, design AND build. FILED R-64, plan [WALK-VECTOR]; the kit session is on the Mac (not in my peer list): it reads requests.md after a pull. Pushing main and lane/loopmend for it.
