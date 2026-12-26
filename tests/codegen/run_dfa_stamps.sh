@@ -1014,6 +1014,7 @@ fi
 # `(?<=foo)bar(?<=baz)`, `(?<=a[bc])(?<=.d)e`, `abc(?<=x[a-z]{2})`, `a(?=[a-z]{2}z)bcy`,
 # `\W{1,3}(?<=a|bc)b`, `[0-4]q(?<=[5-9]q)`): 0 matches in 488,281 to 19,173,961 subjects each.
 # Control: `(?<=foo)bar` matches under the same tool and alphabet. VERDICT: never-match confirmed.
+# Lane shown2, 2026-12-26: `(?!)a` (tests/shown/anchored_starts.rxt), never matches by its first item.
 # [CHECKERS] U7e: `^a+$&aa` is a page example of module bool-ops (tests/bool_ops/pages.rxt). This
 # census compiles without the block's `features` line, so `&` is a character here and nothing can
 # follow `$` with `&aa`. With the module on it matches (the corpus runs it).
@@ -1411,7 +1412,8 @@ z(?<*ab|cd)
 z(?<*a|bc)
 z(?<=abc)
 z(?<=ab|cd)
-z(?<=a|bc)'
+z(?<=a|bc)
+(?!)a'
 sed -n 's/^EMPTYPAT //p' "$WORKDIR/verdicts" | LC_ALL=C sort -u > "$WORKDIR/empty_seen"
 printf '%s\n' "$EMPTY_MANIFEST" | LC_ALL=C sort -u > "$WORKDIR/empty_want"
 if cmp -s "$WORKDIR/empty_seen" "$WORKDIR/empty_want"; then
