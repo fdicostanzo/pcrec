@@ -49,3 +49,33 @@ Built, committed, not merged. Last ruling applied: none (the rulings file holds 
 A `named` count above 0 is the change described above; the lines are in `/var/tmp/pcrec-pcrec/scratch/caretua1/corpus.tsv` and `g2.tsv`. Anything else in them is this unit's to explain.
 
 **Owed by main:** the sections, sanitizers and identity gate in the cloud; one `mechrows` run of S5520 to S5530 with S1188, S4530, S5475 and S5481 at the final commit; the code critic round. `tests/ci/cloud_mech_shards.tsv` is generated: run `make cloud-reweight KIND=mech` again after another lane's rows land.
+
+## Corrections of r383 (lane caretua1fix, 2026-12-25, sonnet)
+
+This section replaces what "Decisions" and "State at handoff" above say about `pinned`, S5522 and jobs 192 and 193.
+
+- **F1.** `sc_pinned` asks no look-behind conjunct. The design's text, its as-built note, the [facts-scan] row and S5522 (renamed `S5522_pinned_leaves_out_a_long_look_behind.sh`, plants the conjunct back) follow; S5521 is re-anchored.
+- **F3.** [facts-scan] holds 21 patterns. S5531 (`n == 1` to `n >= 1`, witness `(?:^|(?<=[ab]))x`) and S5532 (the long-member line dropped, witness `(?:^|(?<=[a\x{e9}]))x` in utf8). Mech shards reweighted.
+- **F2** is a condition in the design's U-A3 row. **F4** is one sentence in the as-built note.
+
+The rows (forecast and table agree; byte, `--features all`; the C is equal before and after for all three):
+
+| pattern | before | after | engine, scan |
+|---|---|---|---|
+| `^\w+(?<=ab)c` | `ordinary` | `pinned` | vm, attempt |
+| `^(?<=a)b` | `pinned` | `pinned` | dfa, empty |
+| `(?:^\|(?<=a))b` | `one-byte-before` (part `f`: `pinned`) | the same | dfa, attempt |
+
+Checked in the foreground: `make` with no warning, mech sabotage anchors, reach arms, cloud population.
+
+Queued through the box queue (binaries of commit 29c34e0cb in `scratch/caretua1fix/new2`; none starts between 00:00 and 02:50):
+
+| job | what it answers | last line wanted |
+|---|---|---|
+| `194-caretua1fix-pinned` | libpcre2 over 6,000 new generated patterns, byte and utf8 | `0 moved, 0 too small, 0 false rows` |
+| `195-caretua1fix-plants` | in a borrowed copy: `make strict`, the facts checks, then S5520 to S5532 planted one at a time | `STRICT rc=0`, `FACTS rc=0`, each plant 1 or more failed, `none` 0 failed |
+| `196-caretua1fix-corpus` | the bar (old job 192) | `0 moved, 0 too small, 0 false rows` |
+| `197-caretua1fix-gen2` | the 12,000 generated patterns (old job 193) | the same |
+
+Outputs are in `/var/tmp/pcrec-pcrec/scratch/caretua1fix/` (`g6.tsv`, `corpus.tsv`, `g2.tsv`); logs are the queue's.
+The mechrows run owed by main now also takes S5531, S5532 and the renamed S5522.
