@@ -767,6 +767,11 @@ fi
 # deny restores the pre-unit-4 bytes); re-pinned at 118 (lane stampabi: the
 # rx_info comment on subject_ceiling is the one line that moved). Every
 # emitted-scaffolding change moves them: an abi event re-pins them (D94; readers found by grep for this note).
+# Re-pinned for [K262] (r384 repairs, 2026-12-26): these VM artifacts can give
+# up and need a byte, so they carry the question at the give-up (cold text).
+# With its three pieces cut out (k262late_evidence/movers.py's FN, EXIT, LOOP)
+# each still hashes to the OLD pin: bf19d8d98b019cff -> b827f00d0e8953d9
+# ((?<=ab)c), 12e17a8242c20526 -> 9222873e627f508e ((?<=a|bc)c).
 # The tip's DEFAULT of the same patterns differs (the product), so the pins
 # discriminate.
 twin_hash() { # twin_hash DIR ARGS...: the normalized hash of $PUB ARGS -o DIR/a.c, or rcN
@@ -786,10 +791,10 @@ while read -r tflag tpat twant; do
     if [ "$tgot" = "$twant" ]; then twin_ok=$((twin_ok + 1))
     else bad "twin pin: $tflag $tpat hashes $tgot, pinned $twant (the pre-flip default's bytes, b95e667b9; an abi event re-pins)"; fi
 done <<'TWIN_PINS'
--fno-long-lookaround-dfa (?<=ab)c bf19d8d98b019cff
--fno-long-lookaround-dfa (?<=a|bc)c 12e17a8242c20526
--fprefilter (?<=ab)c bf19d8d98b019cff
--fprefilter (?<=a|bc)c 12e17a8242c20526
+-fno-long-lookaround-dfa (?<=ab)c b827f00d0e8953d9
+-fno-long-lookaround-dfa (?<=a|bc)c 9222873e627f508e
+-fprefilter (?<=ab)c b827f00d0e8953d9
+-fprefilter (?<=a|bc)c 9222873e627f508e
 TWIN_PINS
 [ "$twin_ok" -eq 4 ] && ok "twin pins: the deny and -fprefilter compile (?<=ab)c and (?<=a|bc)c to the pre-flip default's bytes (4 hashes from b95e667b9, abi-normalized)"
 

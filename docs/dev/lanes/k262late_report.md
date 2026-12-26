@@ -140,4 +140,6 @@ Short checks: cloud_population.sh, m6read_check_sab_anchors.py and check_sab_rea
 
 **Pins** (queue job 100-k262one-pins): regen_pins.py, lost=0, problems=0 (rxtsource, startset, d3; the d3_floor hand notes re-read). Identity gate FILEPIN and ABASEPIN are 1a4c6cad0; the gate is not run.
 
+**Twin pins (R-1).** tests/core/run_core_tests.sh's four hashes are re-pinned. Each artifact with the question's three pieces cut out (movers.py's FN, EXIT, LOOP, the five exit lines of main's compiler put back) hashes to the old pin: `(?<=ab)c` bf19d8d98b019cff -> b827f00d0e8953d9, `(?<=a|bc)c` 12e17a8242c20526 -> 9222873e627f508e. A grep of tests/ for other 16- and 64-digit hashes found no other pin of a VM artifact (memfn's arm pins render fixtures, not artifacts); the suite itself is not run.
+
 **Owed, queued from 02:50 on this tree, none seen:** 221-k262one-rows (S5505 to S5514, S1104, S316, S1655, S3075) and 222 to 225-k262one-sweep1 to 4 (110,000 patterns against main's compiler, scratch/k262one/sweepN). `make strict` is job 101-k262one-strict.
