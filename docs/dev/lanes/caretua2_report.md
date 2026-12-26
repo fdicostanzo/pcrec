@@ -55,3 +55,25 @@ Built, committed, not merged. Last ruling applied: R-1.
 Jobs 210 to 216 do not start between 00:30 and 02:50. Jobs 210 to 213 compare binaries built from ec2568bfb, whose `src/` is the delivered one; no job touches the `build/` of another lane.
 
 **Owed by main:** the cloud suite; the `mechrows` run of S5490 to S5502 and the eight re-anchored rows at the final commit (more than three rows, so not on this box). The code critic round has not been held.
+
+## Corrections of r382
+
+Lane caretua2fix (sonnet, 2026-12-25), branch lane/caretua2fix. `src/` is as delivered, merged with main.
+
+**The merge** (main at c2fcd2801, lane/caretrm on it). `src/core/compile.c`, `compound.c`, `internal.h`, the design document and the lanes history note merged without a conflict, so both sides' text stands; `make strict` is green. The one conflict, `tests/ci/cloud_mech_shards.tsv`, is generated: made again by `make cloud-reweight KIND=mech`.
+
+| r382 | correction |
+|---|---|
+| 1 | `2-note` asks under `-e utf8`; under the lever exactly one message must match `analysis 'default'`. S5498 planted: that case is red |
+| 2 (a), (b) | `2-compound` (`^\p{Greek}+\|\p{Greek}+$`) and `2-endmark` (`\p{Sc}+\s*$`), both utf8 on the low-size build, expect `(none)` and exactly one drop note of their row. S5503 carries the two plants (`SAB_FILE2`), one class |
+| 2 (c) | `2-listing`: `[ab]*a[ab]{12}c` with `--emit-facts`, `- ended match-here-limit`, the listing equal to the default's. S5504 |
+| 3 (and 4) | four lines in the design under U-A3: "moved" is asked where it is used; a message belongs to the artifact that ships |
+| 5 (a note asked beside the row) | a comment at `2-part` |
+
+- Section (f) alone, in a borrowed copy of 013ebd6bb with its three trace compilers: 23 checks, 0 failed. Planted one at a time (S5498, each half of S5503, S5504): 22 passed, 1 failed each, the case named for it. The rows themselves were not run through the matrix (box lock held); their fields validate.
+- `srccli_files` is 175: main's 174 and this branch's `cli/NOTES.md`. `run_arch_blind.sh` 32 passed, 0 failed.
+- Also green: `make strict`, cloud population, reach arms, sabotage anchors, field validation of S5490 to S5504. `docs/testing.md` and its summary updated.
+- `summary_lint --drift` still names `checkers_lookaround.md` and `pred_mapping.md`: not this branch's anchors.
+- **Owed: the 0-mover proof**, queue job `200-caretua2fix-movers` (`emit_sweep.py` against c2fcd2801, default options, byte then utf8, one process; not between 01:00 less its cap and 02:50). Green is two lines `emit_sweep: DONE rc=0`; movers in `$PCREC_TMPDIR/scratch/caretua2fix/movers-{byte,utf8}.tsv`. It reads this worktree and its `build/`.
+- Jobs 220 to 223 of the first lane show as cancelled in the queue log; this lane did not cancel them.
+- Owed by main: the cloud suite and the `mechrows` run, now of S5490 to S5504 and the eight re-anchored rows.
