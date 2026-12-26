@@ -1,44 +1,43 @@
 # Lane caretrm: RM-1 and RM-3, the two clean-ups in front of the one-pass `^` search
 
 ## Summary
-RM-1 (`ca84e0ac7`) is built and moves no emitted byte. RM-3 is built; ruling R-2 (ask the fact plainly) is in. Ruling R-1 (skip a
-dead branch, by the NEVER column) is NOT in: I built it, and it takes 7 movers to 104. STOPPED; a new ruling is needed.
-Generated patterns that move against the merge base (byte; 6,000 of seed 1 / 6,000 of seed 2):
+Both units are built. RM-1 (`ca84e0ac7`): which scan a pattern takes is one declared table; no emitted byte moves. RM-3
+(`0d15a94af` to `9d26f251b`): the split's admission asks the pattern's property, not a row's name. No corpus or realistic pattern
+moves by default; the forced-engine arms are queued. 8 of 12,000 GENERATED patterns move, accepted by ruling R-3.
+**Cause.** Before the call arm 13 moved (7 and 6 in the two sets). In 5 of them the branch that looked unanchored CALLS an anchored
+group; the walk now reads the call and they are gone (my first report blamed dead branches for all). The 8 left each have a
+branch that can never match, which the walk counts as an unanchored way to match. One attempt before, a split now:
 
-| "every way passes a start anchor" | seed 1 | seed 2 | what moves |
+| mover | dead branch | C bytes old, new | text bytes old, new (`-O2`) |
 |---|---|---|---|
-| as committed: nothing skipped | 7 | 6 | one attempt becomes a split |
-| R-1: NEVER column (`walk_never_column.patch`) | 104 | 106 | seed 1: 101 splits become plain; 3 of the 7 stay |
-| two arms: `(?!)` counts, a call reads its body (`walk_leading_never_and_calls.patch`) | 1 | 0 | one attempt becomes a split |
+| `(?!)[a-c]*\A[ab]$\|^(?:(?m:^))?\z\|\A(?<!b)(?:(?<=a)(?m:$)\|a{0,3}$)+$` | `(?!)` first | 21087, 23557 | 4239, 4247 |
+| `\Ga?(?<=a)$\|(?!)a^(?:^[ab](?:ab)?)+` | `(?!)` first | 16445, 18600 | 3623, 3623 |
+| `\A(?:ab)?(?:(?:ab)?\b^(?!))?$\|(?!)\b(?:\Ba?^(?!)\Z\|\G(?<!b)b*$){1,2}` | `(?!)` first | 16787, 18977 | 3711, 3775 |
+| `(?(DEFINE)((?m:^)\z))(?:(?!b)^\B\Z\|(?1)[^\s\S])` | a byte after `\z`, by a call | 15302, 17409 | 2159, 2431 |
+| `(?!)[^\s\S](?:\G[^\s\S]\|\z){1,2}\Z\|^b*(?:^$\|^\|b(?=a)\z)+` | `(?!)` first | 16192, 18310 | 3351, 3487 |
+| `^(?:ab)?\s+\Z\|(?!)a?^\b$\|\G\z` | `(?!)` first | 17300, 19554 | 3885, 3893 |
+| `(?(DEFINE)((?!)a{0,3}\z))(?:^$\|(?1)[^\s\S])` | `(?!)` first, by a call | 14776, 16865 | 2159, 2431 |
+| `(?!)a(?m:^)(?<!b)(?:(?<!b)\A\B\Z\|^b*$\|^(?<!b)\Z){1,2}(?m:$)\|(?m:^)(?:^[ab]\|\G[a-c]*b)\Z` | `(?!)` first | 13231, 15539 | 2775, 2759 |
 
-- **My first cause was wrong in part.** Of the 7, four have a `(?!)` in front of a branch; three CALL a group in the branch
-  (`(?(DEFINE)(\A[^\s\S]a\Z))(?:\Gb|(?1)[^\s\S])`), and the walk does not look through a call.
-- **Why R-1 cannot give 0.** `(?!)` is a negative lookaround, which the column answers NO, so it is not seen as dead. `[^\s\S]`
-  is dead to the column, but today's compiled form keeps it alive at the start: `^a|[^\s\S]b$` IS a split today and stops being
-  one. The old test never asked "can it match?"; it asked whether the compiled form can start anywhere but at the anchor.
+Engine `dfa` old and new on all 8. Answers (byte artifacts, every subject up to 5 characters over `a b x \n`, every start): 7,737
+searches a pattern, 0 differ. Not timed. Data: `caretrm_evidence/movers.tsv`.
 
 ## Decisions
-- **RULING ASKED, "seven movers":** (a) accept the 7 as they are; (b) R-1 as ruled, about 25 lines, and accept its movers (the
-  truest reading of the property); (c) the two arms, about 5 lines, 1 mover in 12,000, but `(?!)` is then a dead shape named by
-  hand, which R-1 forbids. With 0 movers as the goal I lean to (c); it is the closest and not exactly 0. The one left is
-  `(?(DEFINE)((?m:^)\z))(?:(?!b)^\B\Z|(?1)[^\s\S])`. Answers were compared for the 7 only: equal, 7,737 searches each.
-- R-2: over the 6,688 real patterns `used` of `never_matches` goes `no` to `yes` on 145 and nothing else in `--emit-facts` moves.
-  No committed pin needed a change in the checks run so far.
-- S5481 is not used: its row waits for the ruling, as do R-1's new cases.
+- Rulings R-2 and R-3 as given (`caretrm_rulings.md`). The call arm is six lines and reads only spliced calls, which no cycle holds;
+  any other call is "not every way". `pcrec_start_anchor`, whose answer is stamped, does not change.
 - A1 is three conjuncts: A1 (DFA chosen), A1p (partly anchored, more than one attempt asked), A1m (not proven to match nothing).
-  Their dead readers are deleted; `declines.tsv`: 4 candidates A1 to A1p, admits the same. S306, S1188 re-aimed; S5475-S5480 new.
-- One slip: a stray file `/tmp/x`, listed and deleted.
+- R-2: in `--emit-facts`, `used` of `never_matches` goes `no` to `yes` on 145 of 6,688 real patterns, nothing else (before the call arm).
+- `declines.tsv`: 4 candidates A1 to A1p, admits the same. S306, S1188 re-aimed; S5475 to S5481 new. A stray `/tmp/x` was deleted.
 
 ## Checks run
-- `caretrm_evidence/bytecmp.py` against `5e98b8300` (C, exit code, stderr). RM-1: 6,688 real patterns, six arms, 0 moved. RM-3 before
-  R-2: the same patterns, default engine, 0 moved. R-2's own C text over them is the queued job below.
-- S5475-S5480 planted by hand, each red for its reason; S5478's line changed since (R-2) and was not planted again.
-- On the final source: `make strict`, run_facts_checks (25), check_declines, sabotage anchors, all green.
+- `bytecmp.py` against `5e98b8300`: RM-1, 6,688 real patterns, six arms, 0 moved. Final source, same patterns, default engine, byte
+  and utf8, 0 moved; generated, seed 1 5 moved, seed 2 3 moved, the same in utf8.
+- S5475 to S5481 planted by hand on `9d26f251b`, each red for its reason. Green on it: `make strict`, check_declines (19 controls),
+  run_facts_checks, the table and reader checks, sabotage anchors, cloud population, reach-arm lint.
 
 ## State at handoff
-Branch `lane/caretrm`, not merged; the final sha is in the message. OWED, both queued on this tip:
-- `200-caretrm-rm3f-bytes`: one process, six arms, 12,721 patterns; not between 01:00 and 02:45. It WILL end red on the 7.
-- `202-caretrm-sections2`: not before 02:50 on 2026-12-26; 22 sections. No test section has run on either unit yet.
-- Main sends: cloud `test`, and `mechrows` S219,S306,S440,S1157,S1176,S1188,S3032,S5475,S5476,S5477,S5478,S5479,S5480. The other
-  engine flags of `emit_sweep.py` have not been run.
-A ruling that changes the walk makes both jobs stale: cancel and queue again.
+Branch `lane/caretrm`, not merged; the final sha is in the message. OWED, queued on it:
+- `200-caretrm-final-bytes`: six arms over the 6,688 real and 33 hand patterns, one process; must end GREEN with 0 moved.
+- `202-caretrm-final-sections`: 22 sections from 02:50 on 2026-12-26. No test section has run on either unit yet.
+- Main sends: cloud `test`, `mechrows` S219,S306,S440,S1157,S1176,S1188,S3032,S5475 to S5481, and the critic. Not run: the other
+  engine flags of `emit_sweep.py`.

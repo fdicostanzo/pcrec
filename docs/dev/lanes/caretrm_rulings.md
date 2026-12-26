@@ -7,3 +7,8 @@
   STATUS: done.
 - Bytes again tonight with one process; the sections not before 02:50 on 2026-12-26; no shell variable N in a job that runs make.
   Main sends the cloud test and mechrows runs.
+- **R-3, final for this unit; R-1 is WITHDRAWN.** The committed form plus ONE arm: a call reads its body. The `(?!)` arm is left out (it
+  names one shape by hand). The movers with a dead branch that remain are ACCEPTED: generated only, answers equal, 0 of 6,688 real.
+  If the call arm moves a real pattern or needs more than about ten lines, leave it out too. Gate: 0 movers over the corpus and the
+  realistic list on every arm; the generated movers named by pattern and cause, answers compared, size and engine shown.
+  STATUS: built (`9d26f251b`), six lines, no real pattern moves by default; the other arms are the queued job.
