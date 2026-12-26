@@ -1175,6 +1175,10 @@ fi
 # RE-RECORDED 2026-12-23, lane stampabi (K36/K209/K233, abi 117 -> 118): all twelve EMITTED_BYTES
 # rows, -10 (rx_info's comment on subject_ceiling, "unset/not applicable" -> "no ceiling"), and
 # -14 on `(a(?1)?b)`, whose region-exit test also moved out one indent level. Diff read, not bumped.
+# RE-RECORDED 2026-12-26, K262 (lane k262late): three EMITTED_BYTES rows, the
+# sample's VM artifacts that ask at a give-up whether the text lacks a needed
+# byte (+217, +590, +360); main's binary still gives the other nine and the old
+# three to the byte.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then

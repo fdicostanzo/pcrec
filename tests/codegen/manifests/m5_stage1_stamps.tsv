@@ -16,7 +16,7 @@ a(b|c)+d	RX_VM_STRATS	0x1u
 a(b|c)+d	RX_VM_ALT_ISLANDS	0
 a(b|c)+d	RX_VM_FRAMELESS	1
 a(b|c)+d	RX_DFA_PREFILTER	"memchr"
-a(b|c)+d	EMITTED_BYTES	41691
+a(b|c)+d	EMITTED_BYTES	41908
 (a)(b)(c)	RX_ENGINE	"vm"
 (a)(b)(c)	RX_ENGINE_SEL	"selected"
 (a)(b)(c)	RX_DFA_TABLE	"premultiplied"
@@ -25,7 +25,7 @@ a(b|c)+d	EMITTED_BYTES	41691
 (a)(b)(c)	RX_VM_ALT_ISLANDS	0
 (a)(b)(c)	RX_VM_FRAMELESS	1
 (a)(b)(c)	RX_DFA_PREFILTER	"run-pinned"
-(a)(b)(c)	EMITTED_BYTES	38672
+(a)(b)(c)	EMITTED_BYTES	39262
 [a-z]+@[a-z]+	RX_ENGINE	"dfa"
 [a-z]+@[a-z]+	RX_ENGINE_SEL	"selected"
 [a-z]+@[a-z]+	RX_DFA_TABLE	"premultiplied"
@@ -69,4 +69,4 @@ cat|dog|cow|calf|camel	EMITTED_BYTES	37048
 (a(?1)?b)	RX_VM_STRATS	0x2u
 (a(?1)?b)	RX_VM_ALT_ISLANDS	0
 (a(?1)?b)	RX_VM_FRAMELESS	0
-(a(?1)?b)	EMITTED_BYTES	44375
+(a(?1)?b)	EMITTED_BYTES	44735
