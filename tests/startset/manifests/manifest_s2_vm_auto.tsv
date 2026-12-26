@@ -1042,3 +1042,5 @@ tests/shown/lookaround.rxt:93	--features all --encoding=utf8	283f3c703e5c28283f3
 tests/shown/unicode_props.rxt:238	--features all --encoding=utf8	285c707b4c7d7b347d2978
 tests/shown/unicode_props.rxt:56	--features all --encoding=utf8	5c707b4c7d7b372c7d
 tests/shown/unicode_props.rxt:76	--features all --encoding=utf8	5c707b4c7d7b382c7d
+# pinregen K262, lane k262late (2026-12-25): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/k262_needed_proof.rxt:882	--features all --engine=vm	283f6d295e285b612d7a5d2b292b235b302d395d2b404040
