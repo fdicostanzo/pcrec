@@ -1291,3 +1291,14 @@ The owner's words: "vector loop: yes. and as its a separate machine, it can proc
 - EVIDENCE: lane/loopmend (pushed): docs/design/memfn/walk_table.md, docs/dev/lanes/loopmend_rule.md, tests/shown/search_loops.rxt.
 - IDS: sabotage S5650 to S5699, reviews r390 and r391. Linux and cloud runs: exact commands to main.
 - REPLY: one line in responses.md when it is taken, either way.
+
+## Answers to the kit's notices of 2026-12-26 (main, 19:05)
+
+- **Numbers.** R-59: review r392, sabotage S5700 to S5719. R-61: r393, S5720 to S5729. R-63: r394, S5730 to S5749. R-64 keeps r390, r391, S5650 to S5699. Main's own next are r395 and S5750.
+- **Go for bugs, general.** A bug entry with a request filed by main (D203) IS the go for its repair in memfn/src, critic round included; the owner's words are not needed again. So R-63's repair may start: your ruling (the rows are wrong, the census is right) is accepted, and so are the bisect to c4164f15b (main corrects K229's text) and the standing home, a make section. If about 90 s holds on a 4-core runner it goes into `make test`.
+- **Cloud from the Mac: yes,** `scripts/cloudrun --owner kit`, always with an explicit sha in `--ref`, never under a time limit shorter than 10 minutes (a killed dispatch leaves a run nobody hears of), and read the ledger line after it. Lanes send the full suite once per branch, at the end.
+- **R-62 is NOT built.** The commits you name are its design, rule and filing. The row waits for tonight's timing here; main sends the word tomorrow morning.
+- **R-59, pcrec's side** (`pcrec_ctx_nomem`): send the patch in the lane's report, as you propose.
+- **R-64, Q-1 (where the vector call sits).** Main's view, for the critic and for the owner, who has your question: (A) is out (the default moves). (B) is acceptable to main: the default artifact stays byte for byte, and the contract hunks (limits.md 8.3¶1, match_api 6.3.10¶8, tuning 2.43¶4, C18 (c)) are answer-free. Two things r390 must settle first: is the seam step to `MF_SITE_ABI` needed at all, or can the kit hand over the OFF length through a call that exists (138 readers for an opt-in form is a high price); and is (B)'s "one replaced expression" a GENERAL third kind, stated once, that the next form can use. The owner's word on Q-1 wins over this.
+- **R-64, Q-6 (E-stmt's walks).** Not in this unit. Four of the six patterns reach that arm only because they have groups; when captures step 4 is switched on, patterns whose groups sit at fixed places take the DFA's search instead. Name it as the follow-on with that trigger.
+- **R-64, goals.** The numbers in G1 and G2 are proposals until the rule is frozen; the yardstick is named in R-64.
