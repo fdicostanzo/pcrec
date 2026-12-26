@@ -6121,9 +6121,12 @@ tests/shown/anchored_starts.rxt:574	--features all	283f3a5e7c2c292e2a3f5c645c62
 tests/shown/anchored_starts.rxt:591	--features all --encoding=utf8	283f3a5e7c2c292e2a3f5c645c62
 tests/shown/anchored_starts.rxt:609	--features all	283f3a5e7c5c6229225b5ec3a95d2a3d
 tests/shown/anchored_starts.rxt:626	--features all --encoding=utf8	283f3a5e7c5c6229225b5ec3a95d2a3d
-tests/shown/anchored_starts.rxt:643	--features all	5b412d5a612d7a302d395d
-tests/shown/anchored_starts.rxt:659	--features all --encoding=utf8	5b412d5a612d7a302d395d
-tests/shown/anchored_starts.rxt:675	--features all	7828616229637b322c357d79
-tests/shown/anchored_starts.rxt:695	--features all --encoding=utf8	7828616229637b322c357d79
 tests/shown/anchored_starts.rxt:71	--features all --encoding=utf8	28283f3c3d5c57297829
 tests/shown/anchored_starts.rxt:94	--features all	283f3a5e7c78295b612d7a5d2a3b
+# pinregen shown2: one more shown pattern, ([a-z]+@{3})$, main 2026-12-26 (2026-12-26): +6 rows (corpus, census_s1.py NO_BENCH=1), -4 gone (4 re-keyed same options and hex, 0 lost)
+tests/shown/anchored_starts.rxt:643	--features all	285b612d7a5d2b407b337d2924
+tests/shown/anchored_starts.rxt:668	--features all --encoding=utf8	285b612d7a5d2b407b337d2924
+tests/shown/anchored_starts.rxt:693	--features all	5b412d5a612d7a302d395d
+tests/shown/anchored_starts.rxt:709	--features all --encoding=utf8	5b412d5a612d7a302d395d
+tests/shown/anchored_starts.rxt:725	--features all	7828616229637b322c357d79
+tests/shown/anchored_starts.rxt:745	--features all --encoding=utf8	7828616229637b322c357d79
