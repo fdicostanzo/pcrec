@@ -1740,6 +1740,14 @@ bool pcrec_nfa_has_start_anchor(const Nfa *nfa)
     return false;
 }
 
+/* `pcrec_nfa_has_gstart` (internal.h). */
+bool pcrec_nfa_has_gstart(const Nfa *nfa)
+{
+    for (int i = 0; i < nfa->n; i++)
+        if (nfa->st[i].k == N_GSTART) return true;
+    return false;
+}
+
 /* `pcrec_nfa_side_reach` (internal.h): every checker's machine is built
  * (the build site's `checker_build`) before a reader asks. */
 int pcrec_nfa_side_reach(const Nfa *nfa, ChkSide side)
