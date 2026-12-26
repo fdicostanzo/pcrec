@@ -14,8 +14,8 @@ kit_src_ch	memfn/src/ .c and .h files	41
 kit_src_chdef	memfn/src/ .c .h .def files	49
 kit_files_c16	memfn/include/ and memfn/src/ every file but CLAUDE.md (the C16 licence census)	50
 genenc_ch	src/gen/ and src/enc/ .c and .h files, non-recursive (the kit checks' SCAN_DIRS)	29
-srccli_files	src/ cli/ lib/ every file but .o .a .png .gz .bin .pyc (arch_blind_check code scope; CLAUDE.md included)	175
-src_chdef_nosites	src/ .c .h .def files but src/gen/memfn_sites.c (run_deleg_sites check 3)	141
+srccli_files	src/ cli/ lib/ every file but .o .a .png .gz .bin .pyc (arch_blind_check code scope; CLAUDE.md included)	176
+src_chdef_nosites	src/ .c .h .def files but src/gen/memfn_sites.c (run_deleg_sites check 3)	142
 kit_cards	memfn/data/cards/ .tsv files	3
 kit_sets	memfn/data/sets/ .tsv files	5
 measure_sets	measure_store/*/*/set.tsv	2

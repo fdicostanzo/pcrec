@@ -284,14 +284,15 @@ def p8_can_match():
 
 
 def w35_rows():
-    """3.5's facts row, every column the extract states: `never_matches	pattern	E2	derived	no	empty-machine` by default;
+    """3.5's facts row, every column the extract states: `never_matches	pattern	E5	derived	no	empty-machine` by default;
     under the deny (a VM artifact, no machine built) facts_listing 4.1.2 para 12 says `no`, but a hybrid's prefilter
     machines may name empty-machine, so the deny's value is accepted as either (the spec is silent: AMBIGUOUS)"""
     rows = []
     for pat in ("ab(?<=cb)",):
         fl = facts_cols(pat, "default")
         fd = facts_cols(pat, "deny")
-        want = ["never_matches", "pattern", "E2", "derived", "no", "empty-machine"]
+        # E5 since 2026-12-26 (facts_listing 4.1.2 para 12): the proof reads the built machines, final only there.
+        want = ["never_matches", "pattern", "E5", "derived", "no", "empty-machine"]
         got = fl[1:7] if fl else None
         rows.append(row("W3.5", pat, [], "<facts row, default>", "-", "default", "\t".join(want), "\t".join(got) if got else None, None, got == want))
         rows.append(row("W3.5", pat, [], "<facts value, deny>", "-", "deny", "no (or empty-machine: spec silent)", fd[6] if fd else None, None,
