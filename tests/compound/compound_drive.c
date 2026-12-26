@@ -755,10 +755,11 @@ static int drive_selfcheck(void)
             printf("FAIL\tthe table is not exactly one row\n");
             fails++;
         } else {
-            CompConj cj[8];
             CompPart pt[2];
             CompRow r;
-            int nc = row0->nconj < 8 ? row0->nconj : 8;
+            int nc = row0->nconj;          /* the whole list: a copy cut short is read past its end */
+            CompConj *cj = malloc((size_t)nc * sizeof *cj);
+            if (!cj) { fputs("compound_drive: out of memory\n", stderr); return 2; }
 #define PLANT(edit, label)                                                   \
             do {                                                             \
                 memcpy(cj, row0->conj, (size_t)nc * sizeof *cj);             \
@@ -780,6 +781,7 @@ static int drive_selfcheck(void)
             PLANT((pt[0].bound = PCREC_PB_NONE), "a first-nonzero operand of the wrong entry type");
             PLANT((pt[1].groups.kind = CG_UNSTATED), "an unstated group map");
 #undef PLANT
+            free(cj);
             int p0 = pcrec_compound_place(&row0->parts[0]), p1 = pcrec_compound_place(&row0->parts[1]);
             printf("%s\tsplit's parts place on rows %d (f) and %d (q)\n",
                    p0 == 2 && p1 == 1 ? "ok" : "FAIL", p0, p1);

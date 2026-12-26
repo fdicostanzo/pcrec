@@ -418,6 +418,15 @@ typedef enum {
     PCREC_CAUSE_UNREAD      /* a file could not be read, but not for want of memory (K234) */
 } PcrecCause;
 
+/* Does the pattern a part was split off state a needed byte or run? UNSTATED:
+ * this compile is of a whole pattern (or a part compiled by itself), whose own
+ * facts answer. */
+typedef enum {
+    PCREC_WHOLE_NEEDS_UNSTATED = 0,
+    PCREC_WHOLE_NEEDS_NOTHING,
+    PCREC_WHOLE_NEEDS_SOME
+} PcrecWholeNeeds;
+
 typedef struct {
     const PcrecEntryReq *req;     /* NULL: the default request */
     /* PART MODE (compound.md §A.5): non-NULL renders the artifact as the part
@@ -505,6 +514,10 @@ typedef struct {
     /* a compound PART's: where its compile puts what it says of the artifact,
      * for the enclosing run to print or drop (`Ctx.says`). NULL elsewhere. */
     char                  **says;
+    /* a compound PART's, set by the walk: the WHOLE pattern's needed byte or
+     * run, whose test stands in front of the search the split would replace
+     * (`rev_end_drops_test`). A part's own needed byte says nothing of that. */
+    PcrecWholeNeeds         whole_needs;
     /* written with why this compile failed, for a caller that reads a failure
      * as an answer; to be read only where it returned nonzero (NULL: not asked). */
     PcrecCause             *cause;

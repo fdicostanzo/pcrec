@@ -58,7 +58,8 @@ static unsigned part_kept(unsigned need)
  * compile carries it; `xdeny` the shell attempt's effective internal deny
  * keys ([FLAG-DEMOTE]: the ladder's writes reach a part only through it);
  * `one_pass_denied` is the enclosing run's (`Ctx.one_pass_denied`) and `says`
- * where what the part says of itself goes (NULL: printed). `defs`/`compose` are the PARENT's definition set and
+ * where what the part says of itself goes (NULL: printed); `whole_needs` is
+ * the parent's needed byte or run (UNSTATED: no parent). `defs`/`compose` are the PARENT's definition set and
  * composer, the same two the parent compiled with (NULL, NULL: none, as from
  * `pcrec_compile_part`): the part's pattern is the target's own text, whose
  * `(?&d)` calls resolve only through them [K175]. The part is already
@@ -69,6 +70,7 @@ static int part_compile(const char *pattern, const pcrec_options *parent,
                         const PcrecMeasInherit *meas,
                         const PcrecHarnessOptions *harness,
                         PcrecXSet xdeny, bool one_pass_denied, char **says,
+                        PcrecWholeNeeds whole_needs,
                         const RxtDefs *defs, PcrecComposeFn compose,
                         PcrecCause *cause, pcrec_output *out, pcrec_error *err)
 {
@@ -85,6 +87,7 @@ static int part_compile(const char *pattern, const pcrec_options *parent,
                              .derive_report = report, .unrendered = unrendered,
                              .facts = facts, .harness = harness, .meas = meas,
                              .one_pass_denied = one_pass_denied, .says = says,
+                             .whole_needs = whole_needs,
                              .xdeny = xdeny, .cause = cause };
     return pcrec_compile_driver(pattern, &o, out, err, NULL, defs, compose, NULL,
                                 NULL, &in);
@@ -127,8 +130,8 @@ int pcrec_compile_part(const char *pattern, const pcrec_options *parent,
     }
     const PcrecXSet none = { 0 };
     return part_compile(pattern, parent, part, report, NULL, false,
-                        PCREC_ENTRY_COMP_A, NULL, NULL, none, false, NULL, NULL, NULL,
-                        NULL, out, err);
+                        PCREC_ENTRY_COMP_A, NULL, NULL, none, false, NULL,
+                        PCREC_WHOLE_NEEDS_UNSTATED, NULL, NULL, NULL, out, err);
 }
 
 /* ---- [COMPOUND] B4: THE ROW TABLE, THE PLACEMENT TABLE AND THE WALK -------
@@ -223,6 +226,9 @@ static int walk_part(CompWalk *w, int i)
         const Job *job = w->cx->job;
         const PcrecMeasInherit meas = { job->meas, job->meas_stamp, job->mf_ms,
                                         &job->find.chain, job->analysis };
+        /* asked here, of this Ctx: the part compiles with it lent */
+        const PcrecWholeNeeds needs = pcrec_states_needed(w->cx)
+                                    ? PCREC_WHOLE_NEEDS_SOME : PCREC_WHOLE_NEEDS_NOTHING;
         w->tried[i] = true;
         w->rep[i].killed = -1;   /* stays -1 unless the derivation ran */
         void **forms = pcrec_arena_hold(&w->cx->arena);
@@ -250,6 +256,7 @@ static int walk_part(CompWalk *w, int i)
                                 w->cx->xdeny,
                                 /* and whether this run may search in one pass */
                                 w->cx->one_pass_denied, w->cx->says,
+                                needs,
                                 /* [K175] the parent's definition set and
                                  * composer, the SAME record it compiled
                                  * with: the target's own text calls `(?&d)`

@@ -5607,13 +5607,18 @@ static bool locate_empty_applies(const CandSel *s)
  * over and over, without that byte, it reads the whole text where the attempt
  * scan stopped at one byte search (review r385 F1: 187 times). The scan-choice
  * row's `front` cell says which patterns; the composite, next in line, keeps
- * the test in front (`scan_keeps_front`). A pattern without a start anchor has
- * the same loss today ([K249]'s open part): a cure there ends this conjunct. */
+ * the test in front (`scan_keeps_front`). A split's part is asked for its WHOLE
+ * pattern: that is whose test is lost, and where the whole has none
+ * (`^x|\n(?m:^)a$`) nothing is, whatever the part needs (review r386 F1). A
+ * pattern without a start anchor has the same loss today ([K249]'s open part):
+ * a cure there ends this conjunct. */
 static bool rev_end_drops_test(Ctx *cx)
 {
-    return pcrec_scan_choice_of(cx)->front &&
-           (pcrec_fact_req_byte(cx) >= 0 ||
-            pcrec_fact_req_whole_run(cx)->whole_len >= 2);
+    const PcrecWholeNeeds w = cx->emit_in ? cx->emit_in->whole_needs
+                                          : PCREC_WHOLE_NEEDS_UNSTATED;
+    if (!pcrec_scan_choice_of(cx)->front) return false;
+    return w == PCREC_WHOLE_NEEDS_UNSTATED ? pcrec_states_needed(cx)
+                                           : w == PCREC_WHOLE_NEEDS_SOME;
 }
 
 /* [OPT-REVEND] L2 `rev-end`'s predicate (locate_finish.md §4.1, revend.md

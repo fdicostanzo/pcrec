@@ -48,6 +48,9 @@ SHAPES = [
     ("", r"(?:^|\s)(\w+)$", "rev-end", ""),
     ("", r"(?:^|\s)#(\w+)$", "unanchored", ""),
     ("", r"(?:^|\s)(?i:todo)(\w*)$", "unanchored", ""),
+    # a split's part is asked for its WHOLE pattern: none needed there, read back from the end; one needed, no split
+    ("", r"^x|\n(?m:^)a$", "compound", ""),
+    ("", r"^#x|\n(?m:^)#\w+$", "unanchored", ""),
     # one attempt today, one attempt still: the tree says so, or the machine does
     ("", r"(?<n>^a){0}(?&n)b", "today", ""),
     ("", r"^abc|(?!)x", "today", "ended one-attempt"),
@@ -105,11 +108,13 @@ CELLS = [
     ("byte", r"(\A|\s)@(\w+)\z", ["@ab", "a @b", "a@b", "@a @b"]),
     ("byte", r'(^|,)"[^"]*$', ['"a', 'a,"b\n', 'a"b', '"a","b']),
     ("byte", r"(^|\s)ERR(?:\w+\s)*=\z", ["ERRa b =", "a ERR=", "aERR=", "ERR ERR="]),
+    ("byte", r"^x|\n(?m:^)a$", ["x\na", "b\na\n", "a", "\na\na", "x"]),
+    ("byte", r"^#x|\n(?m:^)#\w+$", ["#x\n#ab", "a\n#b\n", "#a", "\n#x\n#y"]),
     ("utf8", "(?:^|\u00e9)a+", ["a\u00e9aa", "\u00e9a", "xa\u00e9"]),
     ("utf8", r"(?:^|\s)\p{L}+\d", ["\u00e9a1 b2", "x\u00e91", "a \u00e91"]),
     ("utf8", "(?:^|[^a])(\u00e9)$", ["\u00e9", "\u20ac\u00e9", "a\u00e9\n"]),
 ]
-FLOORS = (30, 27, 93, 9)   # shapes, patterns with answers, texts, prices
+FLOORS = (32, 29, 102, 10)   # shapes, patterns with answers, texts, prices
 
 # (pattern, unit, suffix): the unit is the pattern's tail. Read back from the end these cost 37 to 187 times today's
 # instructions. The last but one holds the needed run and a match.
@@ -123,6 +128,8 @@ PRICES = [
     (r"(?:(b|c)|^\b)*ba{1,3}.*+$", b",a", b""),
     (r"(^|\s)ERR(?:\w+\s)*=\z", b"ab ", b"ERRab ="),
     (r"(?:^|\s)(?i:todo)(\w*)$", b"a", b""),
+    # a split's part, read back from the end, would lose the whole pattern's test: 136 times (r386 F1)
+    (r"^#x|\n(?m:^)#\w+$", b"a", b""),
 ]
 PRICE_CAP, FIXED = 1.25, 60     # times today's count (the page's margin), and what a call costs at any length
 
