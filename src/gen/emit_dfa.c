@@ -53,7 +53,7 @@
  * abi ritual fires next, bump this ONE constant; grep for its old value
  * finds both emission sites plus every out-of-tree reader the ritual's own
  * site list already enumerates. */
-#define PCREC_ARTIFACT_ABI 120
+#define PCREC_ARTIFACT_ABI 121
 
 /* Writes the PROVENANCE line: a C comment naming pcrec, the compiler's abi, and the pattern this artifact matches.
  *
@@ -4463,22 +4463,26 @@ static CandRoute cand_route_of(Ctx *cx)
  * CAND_ASK_BODY for the search, CAND_ASK_CALLER for the match-here entry,
  * CAND_ASK_SEED for the landmark walk's per-seed point request, which the
  * search body makes and so takes the search's route.
- * One engine finishes both today (`fit.chosen`), so the answers are equal
- * and no check can see a wrong asker; a captures split (U4d) gives the
- * search its own engine, and a reader naming the wrong asker is then a wrong
- * artifact. A reader that asks neither, but who writes the public entries,
- * reads `dfa_writes_entries`. */
+ * [ENG-TDFA] U4d the search's engine is `fit.search` and the match-here's
+ * `fit.chosen`; they differ on a SPLIT, where a reader naming the wrong asker
+ * writes a wrong artifact. A reader that asks neither, but who writes the
+ * public entries, reads `dfa_writes_entries`. */
 static CandRoute cand_finish_of(Ctx *cx, unsigned char asker)
 {
+    unsigned engine = 0;
     switch (asker) {
     case CAND_ASK_BODY:
     case CAND_ASK_SEED:     /* the search body makes it: the search's route */
+        engine = cx->job->fit.search;
+        break;
     case CAND_ASK_CALLER:
-        return cx->job->fit.chosen == ENGM_DFA ? cand_route_of(cx) : CAND_ROUTE_VM;
+        engine = cx->job->fit.chosen;
+        break;
     default:
         pcrec_ctx_fail(cx, 0, "internal error: the finisher's route was asked "
                        "with no asker stated");
     }
+    return engine == ENGM_DFA ? cand_route_of(cx) : CAND_ROUTE_VM;
 }
 
 /* Whether the DFA emitter writes this artifact's public entries, so a body it
@@ -7734,6 +7738,12 @@ static void prime_pool_emit(Ctx *cx, StrBuf *c)
         cx->prime_walk_emitted[rev] = true;
         prime_walk_emit(cx, c, pt, side, rev);
     }
+}
+
+/* `pcrec_emit_split_prime` (internal.h). */
+void pcrec_emit_split_prime(Ctx *cx, StrBuf *c)
+{
+    if (pcrec_fit_split(&cx->job->fit)) prime_pool_emit(cx, c);
 }
 
 /* AXIS D's first candidate: is the start more than the byte before's
@@ -16454,12 +16464,15 @@ static unsigned cand_vm_search_hand(Ctx *cx)
 /* `pcrec_cand_finish_vm` (internal.h): the VM entry's FINISH asks, with
  * their records and hits. `verify-at` finishes its search hand exactly where
  * the window ceiling `Vm.mrl_win` is armed (an exact hybrid); anything else
- * is an internal error, not a silent choice. */
+ * is an internal error, not a silent choice. Where the DFA finishes the
+ * search (a split, [ENG-TDFA] U4d) the VM has match-here's hand alone: the
+ * search's hands are asked by the body that gives them. */
 void pcrec_cand_finish_vm(Ctx *cx, bool mrl_win)
 {
-    const CandRow *r[3];
+    const bool search = cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM;
+    const CandRow *r[3] = { NULL, NULL, NULL };
     const unsigned hand[3] = { cand_vm_search_hand(cx), CAND_HAND_NOMATCH, CAND_HAND_AT };
-    for (int k = 0; k < 3; k++) {
+    for (int k = search ? 0 : 2; k < 3; k++) {
         CandSel s = { .cx = cx, .d = NULL, .us = NULL, .forward = false, .st = -1,
                       .route = CAND_ROUTE_VM,
                       .asker = k == 2 ? CAND_ASK_CALLER : CAND_ASK_BODY, .hand = hand[k] };
@@ -16467,8 +16480,10 @@ void pcrec_cand_finish_vm(Ctx *cx, bool mrl_win)
         CAND_HIT(CAND_SLOT_FINISH, &s, r[k], "finish-vm");
         PCREC_CAND_TRACE_REC("FINISH", "vm", r[k]->tok, "finish-vm");
     }
-    if ((r[0]->u.finish.act == CAND_FIN_VERIFY) != (mrl_win && pcrec_artifact_has_dfa_scan(cx)) ||
-        r[1]->u.finish.act != CAND_FIN_NOMATCH || r[2]->u.finish.act != CAND_FIN_VERIFY)
+    if ((search &&
+         ((r[0]->u.finish.act == CAND_FIN_VERIFY) != (mrl_win && pcrec_artifact_has_dfa_scan(cx)) ||
+          r[1]->u.finish.act != CAND_FIN_NOMATCH)) ||
+        r[2]->u.finish.act != CAND_FIN_VERIFY)
         pcrec_ctx_fail(cx, 0, "internal error: the VM entry's FINISH rows disagree with "
                        "the window it arms (locate_finish.md section 2.3)");
 }
@@ -16572,6 +16587,45 @@ static void emit_rev_end_one_seed(Ctx *cx, DfaForm *rev, bool entry)
     pcrec_sb_puts(c, "}\n");
 }
 
+/* THE TIE FINISHED `verify-at`, one text for both rev-end walks: where `cond`
+ * holds, the match beginning at `revend_start` has more than one possible
+ * end, and one anchored run from there says which leftmost-first order takes.
+ *
+ * Where the DFA writes the artifact's entries that run is its own `_match`
+ * (`av` NULL). On a split `_match` is the VM's, which may give up where this
+ * search may not, so the anchored machine's scan is written here (`av`, its
+ * form; [ENG-TDFA] U4d, fixcap_design.md section 4.2). The walk found a match
+ * beginning at `revend_start`, so a scan that finds none contradicts it: an
+ * internal error to the caller, the capture slots untouched, never a made-up
+ * end and never "no match". */
+static void emit_revend_verify(Ctx *cx, StrBuf *c, const char *cond, const DfaForm *av)
+{
+    pcrec_sb_printf(c, "    if (%s) {\n", cond);
+    if (!av) {
+        pcrec_sb_puts(c, "        rx_ctx revend_ctx = { .subject = subject, .len = subject_length,"
+                   " .pos = revend_start };\n"
+                   "        ptrdiff_t revend_len = ");
+        pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);   /* [U3 3d-C] its twin */
+        pcrec_sb_puts(c, "(&revend_ctx);\n"
+                   "        if (revend_len < 0) return (int)revend_len;\n"
+                   "        revend_end = revend_start + (size_t)revend_len;\n"
+                   "    }\n");
+        return;
+    }
+    DfaForm f = *av;
+    if (f.d->tagged) f.accv = "revend_verify_dist";   /* the marked end's distance, as `_match` reads it */
+    pcrec_sb_puts(c, "        size_t scan_position = revend_start;\n"
+               "        size_t last_accept_position = (size_t)-1;\n");
+    if (f.d->tagged) pcrec_sb_puts(c, "        unsigned revend_verify_dist = 0;\n");
+    pcrec_sb_puts(c, "        do {\n");
+    emit_scan_loop(c, &f);
+    pcrec_sb_printf(c, "        } while (0);\n"
+               "        if (last_accept_position == (size_t)-1) return PCREC_ERR_INTERNAL;\n"
+               "        revend_end = last_accept_position%s;\n"
+               "    }\n",
+               f.d->tagged ? " - (size_t)__builtin_ctz(revend_verify_dist)" : "");
+}
+
 /* D164 B3 F2 `tagged` (endmark.md §R.1, §R.1.3, §R.3): ONE walk from n over
  * the tagged reverse machine, whose accept value is the set D of mark
  * distances; every accept records D with its position (`DfaForm.accv`), so
@@ -16582,9 +16636,10 @@ static void emit_rev_end_one_seed(Ctx *cx, DfaForm *rev, bool entry)
  * `verify-at` (one run of the lowered anchored machine from `s*`, whose
  * `_match` reports the marked end) or a RELOCATE to the composite from `s*`
  * over the lowered forward machine. `formw`: the seed's views resolved at
- * compile time (form W); otherwise the derived form probes them. */
+ * compile time (form W); otherwise the derived form probes them. `av`:
+ * `emit_revend_verify`'s. */
 static void emit_rev_end_tagged(Ctx *cx, DfaForm *rev, DfaForm *fwd, bool entry,
-                                const CandRow *tie, bool formw)
+                                const CandRow *tie, bool formw, const DfaForm *av)
 {
     StrBuf *c = &cx->job->csb;
     const Dfa *d = rev->d;
@@ -16632,15 +16687,7 @@ static void emit_rev_end_tagged(Ctx *cx, DfaForm *rev, DfaForm *fwd, bool entry,
         pcrec_sb_printf(c, "    if (revend_dist & (revend_dist - 1)) revend_end = subject_length - %d;\n",
                         cx->job->mark_prio_c);
     } else if (act == CAND_FIN_VERIFY && cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
-        pcrec_sb_puts(c, "    if (revend_dist & (revend_dist - 1)) {\n"
-                   "        rx_ctx revend_ctx = { .subject = subject, .len = subject_length,"
-                   " .pos = revend_start };\n"
-                   "        ptrdiff_t revend_len = ");
-        pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);   /* [U3 3d-C] its twin */
-        pcrec_sb_puts(c, "(&revend_ctx);\n"
-                   "        if (revend_len < 0) return (int)revend_len;\n"
-                   "        revend_end = revend_start + (size_t)revend_len;\n"
-                   "    }\n");
+        emit_revend_verify(cx, c, "revend_dist & (revend_dist - 1)", av);
     } else if (act == CAND_FIN_VERIFY) {
         /* The VM hat's verify-at over an ENDSET: never selected (its take
          * cell on CAND_ROUTE_VM omits ENDSET, LR-S3); the ceiling max(D). */
@@ -17132,6 +17179,18 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     rev.repr->emit_token(c, &rev);
     if (relocate) emit_scan_defs(c, &fwd);
     emit_scan_defs(c, &rev);
+    /* the tie's own run, where `_match` is not this emitter's to call */
+    DfaForm av;
+    const DfaForm *verify = NULL;
+    if (entry && !dfa_writes_entries(cx) && tie && tie->u.finish.act == CAND_FIN_VERIFY) {
+        UnanchStart aus;
+        anch_start(&job->adfa, &us, &aus);
+        dfa_form_derive(cx, &job->adfa, &aus, &dfa_dir_lmverify, &av);
+        av.from = "revend_start";
+        av.repr->emit_token(c, &av);
+        emit_scan_defs(c, &av);
+        verify = &av;
+    }
     if (relocate) fwd.pf_stem = dfa_fragf(cx, "%s_pf", fn);
     if (relocate && fwd.pf->u.pf.emit_block) fwd.pf->u.pf.emit_block(c, &fwd);
     if (relocate && fwd.pf->u.pf.emit_define) fwd.pf->u.pf.emit_define(c, &fwd);
@@ -17143,12 +17202,13 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_puts(c, "    if (search_from > subject_length) return 0;\n");
     if (relocate) emit_machine_tables(c, &fwd);
     emit_machine_tables(c, &rev);
+    if (verify) emit_machine_tables(c, verify);
     if (cx->job->revend_form == RF_ONE_SEED) {
         emit_rev_end_one_seed(cx, &rev, entry);
         return;
     }
     if (tagged) {
-        emit_rev_end_tagged(cx, &rev, &fwd, entry, tie, formw);
+        emit_rev_end_tagged(cx, &rev, &fwd, entry, tie, formw, verify);
         return;
     }
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
@@ -17184,15 +17244,7 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_puts(c, "    if (revend_start == (size_t)-1) return 0;\n");
     /* THE TIE ARM: FINISH's row for ENDSET, by its action. */
     if (tie && tie->u.finish.act == CAND_FIN_VERIFY && cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
-        pcrec_sb_puts(c, "    if (revend_tie) {\n"
-                   "        rx_ctx revend_ctx = { .subject = subject, .len = subject_length,"
-                   " .pos = revend_start };\n"
-                   "        ptrdiff_t revend_len = ");
-        pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);   /* [U3 3d-C] its twin */
-        pcrec_sb_puts(c, "(&revend_ctx);\n"
-                   "        if (revend_len < 0) return (int)revend_len;\n"
-                   "        revend_end = revend_start + (size_t)revend_len;\n"
-                   "    }\n");
+        emit_revend_verify(cx, c, "revend_tie", verify);
     } else if (tie && tie->u.finish.act == CAND_FIN_VERIFY) {
         /* The VM hat's verify-at over an ENDSET: the ceiling is max(D) = n.
          * Never selected (its take cell on CAND_ROUTE_VM omits ENDSET,

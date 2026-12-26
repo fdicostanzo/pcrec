@@ -1687,6 +1687,29 @@ static void fit_trace_admit_attrib(Ctx *cx)
 }
 #endif
 
+/* Is the VM-free search turned on for this compile: its axis row's default, the
+ * test lever over it, and the public deny over both. */
+static bool vm_free_search_on(Ctx *cx)
+{
+    if (pcrec_opt_has(cx->opt, PCREC_NO_VM_FREE_SEARCH)) return false;
+    return pcrec_axis_on(cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) ||
+           pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_VM_FREE_SEARCH);
+}
+
+/* [ENG-TDFA] U4d THE SPLIT'S RULE, selection's part (fixcap_design.md section
+ * 4.1): the captures are the only reason the DFA cannot be the whole artifact
+ * (`others`, the AND over every other row), every group is unset or at a fixed
+ * place, a prefilter is built, and the caller did not name the VM
+ * (`--engine=vm` is the independent second derivation, whatever else is
+ * passed). The driver asks the rest: the prefilter's language is the pattern's
+ * own, and no split of this compile was declined. */
+static bool split_open(Ctx *cx, const EngineFit *fit, unsigned others)
+{
+    return fit->chosen == ENGM_VM && (others & ENGM_DFA) &&
+           fit->caps_verdict == CAPV_FIXED && fit->prefilter &&
+           cx->opt->engine != PCREC_ENGINE_VM && vm_free_search_on(cx);
+}
+
 /* Decides which of ENGM_DFA/ENGM_VM this pattern may build, whether the VM's
  * hybrid prefilter runs ahead of it, and which `<PREFIX>_ENGINE_SEL` token
  * records how that came out — then runs the bounded-repeat ladder's two
@@ -1887,9 +1910,14 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
     prefilter_decision(cx, &fit, why_pos);
     fit.engine_sel = esel_of(cx, &fit);
 
+    fit.search = fit.chosen;
+    fit.split_open = split_open(cx, &fit, others);
+
     cx->job->fit = fit;
-    /* [CHECKERS] U3 step 3 the product-bearing bit's DFA conjunct, LATCHED
-     * here and only here (internal.h `Ctx.product.dfa`, r194 F5) */
+    /* [CHECKERS] U3 step 3 the product-bearing bit's DFA conjunct
+     * (internal.h `Ctx.product.dfa`, r194 F5), latched here; the driver alone
+     * writes it again, true, where it makes the attempt a split, whose search
+     * is built from the product (compile.c, after T3's walk) */
     cx->product.dfa = fit.chosen == ENGM_DFA;
 #ifdef PCREC_CAND_TRACE
     fit_trace_admit_attrib(cx);
