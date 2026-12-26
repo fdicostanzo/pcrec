@@ -34,6 +34,9 @@ the two listings only (R-1), and 42 corpus patterns would move if the choices as
 5. **One listing cell changes meaning by the shared question:** `used` of `req_set` reads `no` for 637 corpus patterns that state no needed text. The
    give-up now asks `req_byte` and `req_whole_run`, whose `used` stays `yes`; no pass asks `req_set` itself there.
 6. **S4797 and S4802** now plant in the one guard and in the seal; **S4798** plants in the driver. Their defects are the same, their sites are gone.
+   S4798 was first re-aimed wrongly: I planted it on the unanchored scan, where a finished machine always has states, so it did nothing (job
+   229-joinphase1 ended red on it, the other 22 rows as wanted). The check had not lost its reach. The row now plants the same defect, "is it built"
+   read off the states, on the anchored scan, where `^\B\b` finishes with none; `run_dfa_stamps.sh` is red on it (run by hand from 80907d677).
 
 ## Checks run
 
@@ -67,8 +70,8 @@ of the VM do not; for the rest nothing needed is stated or there is no scan.
   `prefilter_collapsed` or of the erasures is red in `scan_asks_check.py`.
 - No abi event. The specs moved are `facts_listing.md` and `ir_listing.md`.
 - **R-2, NOT YET DONE, waits for main's word:** capu4d3 lands first. Then: merge main; its guard in `vm_emit_vm_free_search` calls the deleted
-  `pcrec_vm_prefilter_window` and must ask what makes the machine inexact, `cx->job->nfa.erased`, not a SPAN reader (yes for every DFA finisher);
-  that read is declared in `scan_asks_check.py`'s RAW table; new start-table rows take their `SAYS_` macro; strict, the gate against the new main,
+  `pcrec_vm_prefilter_window` and must ask whether the MACHINE is exact, `!cx->job->nfa.erased`, not SPAN (yes for every DFA finisher): a new
+  question and a row in `scan_asks.def`, answered in `pcrec_scan_says`, with its witness in `scan_asks_check.py` and a sabotage row (S5583 on); new start-table rows take their `SAYS_` macro; strict, the gate against the new main,
   S5608.
 - Last ruling read: R-2. Applied: R-1.
 
