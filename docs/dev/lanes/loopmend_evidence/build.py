@@ -69,7 +69,7 @@ def one(r):
 if __name__=='__main__':
     for x in('t','p','b'):os.makedirs(f'{OUT}/{x}',exist_ok=True)
     os.makedirs(TMP,exist_ok=True);natural();R=[l.rstrip('\n').split('\t') for l in open(E+'/sel.tsv')][1:]
-    for x in('run.sh','drv.c'):shutil.copy(f'{E}/bundle/{x}',OUT)
+    for x in('run.sh','drv.c','README.txt'):shutil.copy(f'{E}/bundle/{x}',OUT)
     with Pool(int(os.environ.get('J','4'))) as p:L=p.map(one,R,chunksize=2)
     open(E+'/man.tsv','w').write(''.join('\t'.join(x)+'\n' for x in L));open(OUT+'/list.tsv','w').write(''.join(f'{x[0]}\t{x[5]}\n' for x in L))
     print('patterns',len(L),{t:sum(t in x[5].split() for x in L) for t in('none','late','dense','near','freq.set')})

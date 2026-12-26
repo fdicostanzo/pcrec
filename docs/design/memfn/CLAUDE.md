@@ -48,6 +48,7 @@ Editing here: read NOTES.md first (standing rules, the full index lines, history
 - `neon_v.md` — R-48 NEON V design (PROPOSED rev 2.2): bitmap tbl block, V level table, N0-N4.
 - `neon_v/` — its probes and drills.
 - `neon_v_d27_extract.md` — the G2-N D27 blinded author's cut extract of `neon_v.md` (re-cut, never edited alone).
+- `walk_table.md` — the byte loop's table form, a row above B-walk (PROPOSED, D238, R-62; lands only if `docs/dev/lanes/loopmend_rule.md` holds).
 - `walk_vs_v1_record.md` — the CLOSED record of the set-FIND form question (read before proposing a non-walk default).
 - `landctx_design.md` — R-55 landmark context on PRE presence entries: the kit design (rev 3.1, r254 text fixes applied).
 - `look_locate_arch.md` — architecture note (ACCEPTED rev 3): [LOOK-LOCATE] searching a lookbehind span by its rarest byte, and the [UTF8-RATE] table.

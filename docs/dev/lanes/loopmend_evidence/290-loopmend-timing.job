@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# 290-loopmend-timing: TIMING, pinned to core 6: today's byte loop against the table loop, gcc then clang (lane loopmend; loopmend_rule.md)
+# 170 patterns x 3 programs x 7 rounds x 2 compilers = 7,140 programs of about 0.1 s: 12 to 13 minutes with the builds. 7 rounds because findwhy's
+# 7 gave a null of 0.5 % at the 95th percentile and the marks here need 2 to 3 %. Rebuild the bundle: build.py's header.
+set -u
+M=/home/pcrec/projects/pcrec E=$M/worktrees/loopmend/docs/dev/lanes/loopmend_evidence S=/var/tmp/pcrec-pcrec/scratch/loopmend
+B=$S/bundle OUT=$S/timing
+case "${1:-}" in
+  --dry-run)
+    [ -d "$B" ] && bash -n "$B/run.sh" && cmp -s "$B/run.sh" "$E/bundle/run.sh" && cmp -s "$B/drv.c" "$E/bundle/drv.c" || { echo "the bundle is missing or is not the committed one" >&2; exit 1; }
+    [ -e "$OUT/result.tsv" ] && { echo "$OUT/result.tsv is there already" >&2; exit 1; }
+    python3 -B "$E/ana.py" --selftest >/dev/null || { echo "ana.py selftest is red" >&2; exit 1; }
+    n=$(python3 -B - "$B" "$E/man.tsv" <<'PY'
+import os,sys
+B=sys.argv[1];L=[l.rstrip('\n').split('\t') for l in open(B+'/list.tsv')];m=[l.split('\t') for l in open(sys.argv[2])]
+if [(x[0],x[1]) for x in L]!=[(x[0],x[5]) for x in m]:sys.exit('list.tsv and man.tsv differ')
+for i,t in L:
+    for f in ['p/%s.c'%i]+[x if x.startswith('t/') else 'b/%s/%s'%(i,x) for x in t.split()]:
+        if not os.path.getsize(B+'/'+f):sys.exit('empty '+f)
+print(len(L)*3*7*2)
+PY
+    ) || exit 1
+    echo "would run PERF=1 CPU=6 bash $B/run.sh $OUT gcc clang, then ana.py into $OUT/verdict.txt"
+    echo "boxqueue: cap 1500"; echo "boxqueue: patience none"; echo "boxqueue: est 800"; echo "boxqueue: idle-ok"
+    echo "boxqueue: expect programs=$n last=^run.sh COMPLETE programs "
+    echo "boxqueue: witness programs=run.sh COMPLETE programs $n bad 0"; exit 0 ;;
+  --ready) l=$(cut -d. -f1 /proc/loadavg); if [ "$l" -ge 2 ]; then echo "box not quiet: load $l"; exit 75; fi
+    if "$M/scripts/loadshame" --present >/dev/null 2>&1; then exit 0; fi; echo "box not quiet (loadshame --present names a loader)"; exit 75 ;;
+esac
+PERF=1 CPU=6 bash "$B/run.sh" "$OUT" gcc clang || exit 1
+python3 -B "$E/ana.py" "$E/man.tsv" "$OUT/result.tsv" > "$OUT/verdict.txt"

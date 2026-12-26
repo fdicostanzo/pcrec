@@ -74,6 +74,7 @@ n ""
 mg "123 ; 123 ; 123" 3
 mg "1234567 12 3" 2
 
+# pcre2-only
 pattern ([[:upper:]]{2})\b
 features all
 m "-- USA --" 4 6
