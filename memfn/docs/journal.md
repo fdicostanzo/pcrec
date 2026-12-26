@@ -5391,3 +5391,9 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - Three members or more are priced as the table walk. That was the unbuilt general form of R-60; a price in cycles needs some number there, and the member count is none.
 - Option row `text-first` (MF_OPT_DENY), T-VERIFY's C-text, read once in the window's plan: the registry floor is 20.
 - Not done: the offset-skip function's `verify_chain` (ofsskip.c) also tests a set in front before the run. PAIR did not move it.
+
+## 2026-12-26 — kit session (Mac): R-59 and R-61 taken; the owner's go
+- Session start: registered kit; kit branch lane/memfn-r59 cut at origin/main cc69499fe (the Mac main tree stays at feb75f7a4 until main's go). No main session reachable from the Mac: the ledger is the channel.
+- New since 12-20: the spans rulings (U1 go, D212 add. 4, D186 add. 3), POLICY D216, R-58/R-60/R-62 (built by main's lanes), R-59 (K222), R-61 (K223). All acked at 39451f1d2.
+- OWNER RULING (Frank, directly to the kit, 2026-12-26), verbatim: "proceed on both items" — asked: may the kit fix R-59 (K222) and R-61 (K223) without a separate build go. It is the build go for both fix lanes. Posted as a responses.md notice for main's record.
+- Lanes: r59oom (opus) and r61art (sonnet), worktrees off lane/memfn-r59. Review numbers and a sabotage block are asked of main.
