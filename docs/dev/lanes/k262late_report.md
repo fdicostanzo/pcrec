@@ -166,3 +166,25 @@ The tip's form is the better one. The restart still happens, but it is recorded 
 **Checks, on 1356c0c08.** `run_size_term.sh` 122/0 (all [K100] lines pass), `run_fallback_table.sh` 216/0, `run_anchored_match.sh` 24/0, `run_rev_end.sh` 35/0, prefilter 52/0, island 46/0, compound shell 32/0, partlayout 49/0, core 64/0, vm 62/0. S696 by the matrix: DETECTED (sizeterm 1 fail / 121 pass).
 
 **Owed:** job `230-k262w-resource` (`tests/resource`), queued behind the k262one jobs; a 120 s foreground run was cut at 174 PASS, 0 FAIL. Log: `worktrees/.boxqueue/*/*230-k262w-resource*/job.log`. This commit does not change what it reads.
+
+## Axes (lane k262x, 2026-12-26, sonnet)
+
+Cloud axes run 51901369056 at 239574fce. Red cell classes, and why each is right. No `src/` change.
+
+**The arm takes away what the search asks for.** On `^(?=([a-z]+)+@)a(?=(@))` (`--emit-facts`): the default has `req_set` 97 and `req_whole_run` `6140` (`a@`); `-fno-req-handoff`, `restore=look` and `restore=zero` keep 97 and state no run, so the `@` is never asked for. `restore=rep`: on `([a-z]+)+[0-9]{3}(?=(\d))` the run `[61-7a][30-39]{4}` becomes none. For every one-sided case of the four (59, 64, 64, 9) the arm's `req_set`/`req_whole_run` differ from the default's, and some suffix of the subject lacks a default fact while holding the arm's facts. No case gives up under an arm that leaves the facts alone.
+
+| arm | one-sided on k262_needed_proof.rxt |
+|---|---|
+| `-fno-req-handoff` (shard 5; tuning.md §2.41¶9 says the flag narrows the run) | 59 |
+| `restore=look` (shard 10) | 64 |
+| `restore=zero` (shard 14) | 64 |
+| `restore=rep` (shard 15) | 9 |
+| `restore=empty`, `restore=tie`, `restore=alt` | 0 (clean) |
+
+All four lists are added to `giveup1_k262.tsv` (now 336 exact cases).
+
+**`-fno-cls-kit`** (shard 5): tests/utf8/wide_share.rxt, 12 cases in three blocks, `\p{L}\P{L}\p{L}` (auto and `engine vm`, about 601 K bytes) and `(*UCP)\w\d\w\D` under `engine vm` (522 K), over the 500,000 limit because the flag writes the class as a byte alternation; main the same. Two more documented substrings (the figures' first three digits). Floor 16 -> 28 (the two named files, measured 28 here); the whole corpus is 39 by the run's 27 listed plus these 12.
+
+**Spec, for the manager (not changed here):** tuning.md §2.41¶9 says the flag is "give-up-preserving on every route with a DFA scan". Since K262 it is not: the 59 cases are VM hybrids, and the narrowed run changes what the give-up question can prove.
+
+**Run here** on the three files (k262_needed_proof, tune_return, wide_share), `AXES=` the four arms above plus `-fno-cls-kit`, `-fno-req-byte`, `-fno-req-run`, `-fno-req-run-fold`: all green, 0 unallowed, 0 undocumented. `giveup1_key_check.sh` 11/0. Shards 4 and 12 of the cloud run: see below.
