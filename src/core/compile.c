@@ -687,6 +687,14 @@ static bool run_is_one_pass(const Ctx *cx)
                                    LEVER_FIRST_RUN_OVER));
 }
 
+/* Is this a one-pass run whose match-here entries the anchored machine serves?
+ * On a split that machine is the search's own (its tie, its landmark walk) and
+ * the VM finishes a match-here, so its loss costs a match-here nothing. */
+static bool lost_match_here_matters(const Ctx *cx)
+{
+    return run_is_one_pass(cx) && cx->job->fit.chosen == ENGM_DFA;
+}
+
 /* [ENG-ABS] THE OPTIONAL MATCH-HERE MACHINE (docs/design/anchored_match_
  * unwrapped.md §2, §5.2).
  *
@@ -726,7 +734,8 @@ static bool run_is_one_pass(const Ctx *cx)
  * NOT BUILT FOR A VM HYBRID. A hybrid inlines this file's DFA as a PREFILTER;
  * its `<prefix>_match` is the VM's own anchored body and has never had the
  * skim this machine removes. `fit.chosen == ENGM_DFA` is the predicate for
- * "the DFA emitter writes this artifact's `_match`".
+ * "the DFA emitter writes this artifact's `_match`". A SPLIT (the DFA finishes
+ * the search, the VM the match-here) builds it for the search's own finishes.
  *
  * [K53-SELRETRY] A FIFTH THING, AND IT IS THE ONE §5.2's PROMISE WAS MISSING.
  * The drop-ladder rung (`Ctx.size_drop_rung`, internal.h) is read on the same
@@ -763,7 +772,7 @@ static void build_anchored_dfa(Ctx *cx)
     /* A one-pass run whose artifact cannot be held ends here: without this
      * machine it would answer a match-here by a search (`FIT_OP_HELD`). The
      * message is never read, the run being no answer. */
-    if (cx->job->adfa.overflowed && run_is_one_pass(cx) && !cx->may_hold)
+    if (cx->job->adfa.overflowed && lost_match_here_matters(cx) && !cx->may_hold)
         pcrec_ctx_fail(cx, 0, "the one-pass search has no match-here machine");
     if (cx->job->adfa.overflowed) return;   /* stays `anchored_ok == false` */
     /* [OPT-5], the third machine. [ENG-ABS]'s anchored MATCH-HERE form has no
@@ -1088,8 +1097,11 @@ enum { COMP_LEVER_ATTEMPTS = 1 };
 /* K207 the LATE LADDER: a refusal that no ladder run preceded takes the VM's
  * part of the walk a second time, so up to five more ladder runs and one more
  * attempt for each of the four rows that restart the term (`fit_attempt_bound`). */
+/* [ENG-TDFA] U4d `decline-split`: one more attempt, today's artifact after a
+ * split that failed or that the size term would answer (it restarts nothing:
+ * it is asked before the term's record of the attempt is written). */
 enum { COMPILE_MAX_ATTEMPTS = 3 + 5 * (SIZE_TERM_LADDER_N + 1) + 1 + SDR_MAX + 1 + 1 + 1 +
-                              COMP_LEVER_ATTEMPTS + 1 + 1 + 1 + 1 +
+                              COMP_LEVER_ATTEMPTS + 1 + 1 + 1 + 1 + 1 +
                               5 * (SIZE_TERM_LADDER_N + 1) + 4 };
 
 /* [ART-SIZE] Which phase an attempt is in. The phases run in a fixed order and
@@ -1335,7 +1347,8 @@ typedef enum {
     FIT_PROPAGATE, FIT_TERM_NEXT, FIT_SEL1_COLLAPSE, FIT_SEL1_DROP,
     FIT_DROP_COMPOUND, FIT_UNROLL_RESCUE, FIT_COLLAPSE, FIT_DROP_ANCHORED,
     FIT_DROP_PREMUL, FIT_DROP_PREFILTER, FIT_REFUSE, FIT_DROP_END_MARK, FIT_DROP_HANDOFF,
-    FIT_DROP_LANDMARK_WALK, FIT_DROP_ISLANDS, FIT_DECLINE_DFA, FIT_DECLINE_PRODUCT
+    FIT_DROP_LANDMARK_WALK, FIT_DROP_ISLANDS, FIT_DECLINE_DFA, FIT_DECLINE_PRODUCT,
+    FIT_DECLINE_SPLIT
 } FitAct;
 
 /* [DEC-FALLBACK] B2 THE TABLE BECOMES THE WHOLE LADDER (docs/design/
@@ -1800,6 +1813,14 @@ static bool fit_decline_product_applies(const FitSel *s)
     return pcrec_look_product_bearing(s->cx);
 }
 
+/* [ENG-TDFA] U4d `decline-split`: the failing attempt was a split. Read off the
+ * attempt itself, so an attempt that failed before the split was decided is
+ * answered as today's is. */
+static bool fit_decline_split_applies(const FitSel *s)
+{
+    return s->cx->job && pcrec_fit_split(&s->cx->job->fit);
+}
+
 /* [OPT-4] the [SEL-1] rung that keeps a count-collapsed prefilter: offered
  * on the FIRST overflow only, and only where the collapse can help
  * ([DEC-COLLAPSE-WASTE]); otherwise `sel1-drop` takes the same arrival. */
@@ -1830,14 +1851,26 @@ static const FitRung fit_rungs[] = {
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
       .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_ONCE,
       .ends_one_pass = FIT_OP_GOES_ON },
-    /* 1 [ART-SIZE] the size term's trial catch */
+    /* 1 [ENG-TDFA] U4d (fixcap_design.md section 4.1, condition 6) a split
+     * that fails for any reason about the pattern is tried again without the
+     * split, and that attempt is today's compile. It is TAKEN AT THE TOP of
+     * the recovery point, before anything reads the failed attempt's figures,
+     * so it writes no state cell, attributes no stamp and enters no record:
+     * whatever follows is answered as if the split had never been tried. */
+    { .name = "decline-split", .deny = 0, .degrading = false,
+      .applies = fit_decline_split_applies, .act = FIT_DECLINE_SPLIT,
+      .on = FIT_L_ALL & ~FIT_L_BROKEN, .fof = FIT_FOF_OUT,
+      .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
+      .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_GOES_ON },
+    /* 2 [ART-SIZE] the size term's trial catch */
     { .name = "size-term-trial", .deny = 0, .degrading = false,
       .applies = fit_trial_applies, .act = FIT_TERM_NEXT,
       .on = FIT_L_OVERFLOW | FIT_L_SIZE | FIT_L_OTHER, .fof = FIT_FOF_OUT,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
       .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_MANY,
       .ends_one_pass = FIT_OP_GOES_ON },
-    /* 2 [CHECKERS] U3 step 3 (D206) THE DECLINE of the lookaround DFA: every
+    /* 3 [CHECKERS] U3 step 3 (D206) THE DECLINE of the lookaround DFA: every
      * exit of a product-bearing attempt (site A's lower bound and site B's
      * running count, the `lookaround-cells` row of `decline_kinds[]`; every
      * other DFA cap and both emitted-size caps, site C) meets this row FIRST,
@@ -1858,7 +1891,7 @@ static const FitRung fit_rungs[] = {
       .ends_one_pass = FIT_OP_ENDS,
       .axlist = { { "engine-route", 2, "declined-lookaround-dfa", 0, 0, "",
                     "a compile whose lookaround the DFA hosts (tuning.md §2.32 row 2) crossed the lookaround DFA's cells budget (its lower bound or its running count, limits.md §3.3.4a) or any other DFA or emitted-size limit, and compile_driver's retry DECLINED the lookaround DFA: the artifact is the one the compile builds under -fno-long-lookaround-dfa, and this value outranks every admission and ladder value that compile would stamp" } } },
-    /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
+    /* 4 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
     { .name = "sel1-collapse", .deny = PCREC_NO_PREFILTER_COLLAPSE, .degrading = true,
       .applies = fit_sel1_collapse_applies, .act = FIT_SEL1_COLLAPSE,
       .on = FIT_L_OVERFLOW, .fof = FIT_FOF_OUT,
@@ -1873,7 +1906,7 @@ static const FitRung fit_rungs[] = {
                     "auto, the DFA was to be the ENGINE, its build overflowed, and no prefilter survived the fallback ([SEL-1]/K40)" },
                   { "engine-route", 7, "overflowed-prefilter", 0, 0, "",
                     "auto, the VM was already chosen for another reason, and only its auto-selected PREFILTER's DFA overflowed, so the prefilter was dropped" } } },
-    /* 4 [SEL-1] the prefilter-drop rung */
+    /* 5 [SEL-1] the prefilter-drop rung */
     { .name = "sel1-drop", .deny = 0, .degrading = true,
       .applies = fit_sel1_drop_applies, .act = FIT_SEL1_DROP,
       .on = FIT_L_OVERFLOW, .fof = FIT_FOF_OUT,
@@ -1882,7 +1915,7 @@ static const FitRung fit_rungs[] = {
       .cells = { { ESEL_ROLE, ESEL_ROLE }, PFLW_PASS, NULL },
       .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
       .ends_one_pass = FIT_OP_ENDS },
-    /* 5 [COMPOUND] drop the compound: the plain artifact already fit, so it
+    /* 6 [COMPOUND] drop the compound: the plain artifact already fit, so it
      * is tried before any rung that degrades P's own machine (§A.8) */
     { .name = "drop-compound",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = fit_compound_applies, .act = FIT_DROP_COMPOUND, .on = FIT_L_SIZE,
@@ -1892,7 +1925,7 @@ static const FitRung fit_rungs[] = {
       .note = { "the compound (its controller and parts)",
                 "the plain artifact's attempt loop ships instead, the form the "
                 "compound exists to avoid (docs/design/compound.md)" } },
-    /* 6 D164 B3 the FIRST size rung: the match-end mark's lowered machines
+    /* 7 D164 B3 the FIRST size rung: the match-end mark's lowered machines
      * cost no answer and no other optimization (endmark.md §R.5); the retry
      * pins the `rev-end` walk to today's form (`Ctx.end_mark_dropped`). */
     { .name = "drop-end-mark",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
@@ -1906,7 +1939,7 @@ static const FitRung fit_rungs[] = {
                 "the rev-end walk keeps its two-seed form: a final-newline "
                 "tie is decided by one more walk and an anchored run "
                 "(docs/design/endmark.md §R.5)" } },
-    /* 7-14 [PF-DROP] (D135) the size-cap rungs, cheapest first; 15 refuses */
+    /* 8-15 [PF-DROP] (D135) the size-cap rungs, cheapest first; 16 refuses */
     { .name = "unroll-rescue",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = NULL, .act = FIT_UNROLL_RESCUE, .on = FIT_L_SIZE,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = "cap-rescue",
@@ -2165,6 +2198,24 @@ static const FitRung *fit_walk(const FitSel *s, unsigned labels)
     return fit_rung_of(FIT_REFUSE);
 }
 
+/* [ENG-TDFA] U4d THE SPLIT IS DROPPED: forget this attempt whole and deny the
+ * split, so the caller's next attempt is today's first one. The trace line is
+ * the caller's (`FIT_TRACE` reads the driver's locals). */
+static void split_drop(Ctx *cx, volatile bool *denied)
+{
+    *denied = true;
+    parts_unsay(cx);
+    job_cleanup(cx);
+}
+
+/* Does `decline-split` take this arrival? Asked ahead of the walk, by the
+ * recovery point's second landing. */
+static bool split_declines(Ctx *cx, unsigned labels)
+{
+    const FitRung *const r = fit_rung_of(FIT_DECLINE_SPLIT);
+    return (labels & r->on) && r->applies(&(const FitSel){ .cx = cx });
+}
+
 /* [DEC-FALLBACK] §1.8 the attempt bound the TABLE implies: the default
  * attempt, one per retrying row, and the size term's ladder (N trials plus
  * its final attempt) once per run, a restarting row adding a run.
@@ -2380,6 +2431,7 @@ static const char *fit_act_verb(FitAct a)
     case FIT_DROP_ISLANDS:   return "retry without the VM's alternation islands";
     case FIT_DECLINE_DFA:    return "retry on the VM, the DFA engine declined for its size";
     case FIT_DECLINE_PRODUCT: return "retry with the lookaround DFA declined";
+    case FIT_DECLINE_SPLIT:  return "retry with the VM finishing the search too (no VM-free search)";
     }
     return "?";
 }
@@ -3374,6 +3426,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     pcrec_error   late_err;
     memset(&late_err, 0, sizeof late_err);
 
+    /* [ENG-TDFA] U4d a split of this compile failed, or the size term would
+     * have answered it: no attempt from here on is one (`decline-split`). */
+    volatile bool split_denied = false;
+
     for (volatile int attempt = 0; attempt < COMPILE_MAX_ATTEMPTS; attempt++) {
         Ctx cx;
         memset(&cx, 0, sizeof(cx));
@@ -3597,6 +3653,16 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 pcrec_dfa_memo_free(&dmemo);
                 return -1;
             }
+            /* [ENG-TDFA] U4d THE SPLIT DECLINED (`decline-split`): today's
+             * compile starts here, so nothing below may see this attempt.
+             * Whatever refused it, a limit or a rule of today's compile, is
+             * met again there and answered as today. */
+            if (split_declines(&cx, labels)) {
+                FIT_TRACE(&cx, fit_rung_of(FIT_DECLINE_SPLIT)->name, 0, "fb-split");
+                split_drop(&cx, &split_denied);
+                if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
+                continue;
+            }
             /* K207 A PROBE has given its answer: `K` = 1 does not fit as it is. */
             if (st_phase == ST_PROBE) {
                 if (err) *err = late_err;
@@ -3726,6 +3792,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 continue;
             }
             case FIT_PROPAGATE:       /* taken at the top of this landing */
+            case FIT_DECLINE_SPLIT:   /* taken there too */
             case FIT_UNROLL_RESCUE:   /* chosen inside `size_term_choose`, never by an arrival */
             case FIT_REFUSE: {
                 /* Written before the late ladder below: a probe that follows
@@ -4363,13 +4430,23 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             const PflwRow *pflw = pflw_walk(&pfls);
             const bool collapse = pflw->collapse;
             cx.job->fit.prefilter_lang_why = pflw_value(pflw, cx.collapse_reason);
+            /* [ENG-TDFA] U4d WHO FINISHES THE SEARCH, written before any
+             * machine because it picks the lowering below: the DFA, where
+             * selection left the split open, the row above keeps the
+             * pattern's own language and no split of this compile was
+             * declined (fixcap_design.md section 4.1, conditions 4 and 6; its
+             * condition 3, a prefilter is built, is this block's own). */
+            if (cx.job->fit.split_open && !collapse && !split_denied) {
+                cx.job->fit.search = ENGM_DFA;
+                cx.product.dfa = true;   /* the search is built from the product */
+            }
             /* [CHECKERS] U2 the exact pair's lowering record (checkers.md
-             * §3.1's build-site table): PRODUCT where the DFA is the engine
-             * (the search, and the match-here and retry machines built over
-             * the same NFA), ERASE where the pair is a VM artifact's
+             * §3.1's build-site table): PRODUCT where the DFA finishes the
+             * search (the search, and the match-here and retry machines built
+             * over the same NFA), ERASE where the pair is only the VM's
              * prefilter (a superset, today's). The island builds keep
              * today's lowering: 6.1's island row excludes the product. */
-            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
+            const NfaLower *exact_lo = cx.job->fit.search == ENGM_DFA
                                        ? &pcrec_nfa_lower_product
                                        : &pcrec_nfa_lower_erase;
             /* K179 THE EXACT NFA IS THE MACHINE THAT CROSSED THE NFA CAP: on a
@@ -4545,7 +4622,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             cx.opt->engine == PCREC_ENGINE_AUTO &&
             !pcrec_opt_has(cx.opt, PCREC_FORCE_PREFILTER) &&
             pcrec_fact_never_matches(&cx) == PF_NEVER_MACHINE) {
-            cx.job->fit.chosen = ENGM_DFA;
+            cx.job->fit.chosen = cx.job->fit.search = ENGM_DFA;
             cx.job->fit.prefilter = false;
         }
 
@@ -4663,6 +4740,17 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         const unsigned long long cap_tot  =
             pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES));
 
+        /* [ENG-TDFA] U4d A SPLIT THE SIZE TERM WOULD ANSWER IS DROPPED
+         * (fixcap_design.md section 4.1, condition 7), before the term notes
+         * it: the term chooses `K` from the figures of artifacts of ONE shape,
+         * and the match-here text must be today's, whose `K` today's figures
+         * choose. Asked of every such split, below the threshold too: today's
+         * artifact is the larger one and may be past it. */
+        if (pcrec_fit_split(&cx.job->fit) && size_term_applies(&cx, &defo)) {
+            FIT_TRACE(&cx, fit_rung_of(FIT_DECLINE_SPLIT)->name, 0, "fb-split-term");
+            split_drop(&cx, &split_denied);
+            continue;
+        }
         if (st_phase == ST_DEFAULT) {
             st_k[0] = defo.unroll_k > 0 ? defo.unroll_k : PCREC_DEFAULT_UNROLL_K;
             st_ok[0] = true; st_code[0] = emit_code; st_total[0] = emit_tot;
@@ -4812,7 +4900,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * or by the machine's own state limit, is HELD by `compile_fitted`,
          * which runs today's compile next. */
         const bool lost_match_here =
-            run_is_one_pass(&cx) && (cx.anchored_dropped || cx.job->adfa.overflowed);
+            lost_match_here_matters(&cx) && (cx.anchored_dropped || cx.job->adfa.overflowed);
 
         /* [OPT-4] THE ADVISORY SIZE WARNING (Frank, 2026-08-29;
          * docs/spec/limits.md, cli.md). Emitted HERE — past both caps, on the

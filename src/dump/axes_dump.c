@@ -953,6 +953,17 @@ static void emit_predicate_axes(StrBuf *sb)
      * row, so this surface cannot state a predicate the emitter does not
      * ask. The row's listed name is the RX_VM_RESEED value it stamps. */
     emit_cand_axis(sb, "hyb-reseed");
+    /* [ENG-TDFA] U4d vm-free-search — §2.63, which engine finishes a VM
+     * artifact's search. OFF by default (axes.def's `default_state`), so row 1
+     * is reached by the test-only lever alone. */
+    {
+        PredAxis p = { "vm-free-search", NULL, "RX_VM_SEARCH", "", 0, NULL, 0, NULL, NULL, NULL };
+        emit_pred_row(sb, &p, 1, "dfa", "dfa",
+                     PCREC_NO_VM_FREE_SEARCH, 0, "",
+                     "OFF BY DEFAULT (test-only lever --harness=vm-free-search): the captures alone keep the DFA from the whole artifact, every group is unset or at a fixed distance from the match's start or end, the exact prefilter is built, --engine=vm was not passed, no limit was crossed and the size term does not run -- the search ends at the DFA's answer and writes the groups from it");
+        emit_pred_row(sb, &p, 2, "vm", "vm",
+                     0, 0, "", "always (fallback) -- the VM's program finishes every search");
+    }
     /* splice-calls — §2.9, ENGINE-SELECTING; RX_VM_CALL_SPLICED/_LINKED are
      * two separate counts, one per candidate. */
     {

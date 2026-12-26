@@ -12507,6 +12507,11 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
      * derived default when neither was passed). */
     pcrec_sb_stamp_str(c, v->up, "VM_PREFILTER",
                  job->fit.prefilter ? "hybrid" : "none");
+    /* [ENG-TDFA] U4d WHO FINISHES A SEARCH, on every VM artifact: "dfa" where
+     * the scan's own span is the answer and the groups are written from it (a
+     * split; this program then answers the match-here entries alone), "vm"
+     * where the program runs behind every hit (match_api.md section 6.3.3). */
+    pcrec_sb_stamp_str(c, v->up, "VM_SEARCH", pcrec_fit_split(&job->fit) ? "dfa" : "vm");
     /* [PF-DROP] (D135) AND WHY IT IS "none", when the size-cap ladder's
      * last rung dropped it — the one "none" a caller did not ask for.
      * `_PREFILTER_LANG_WHY`'s shape: the refused artifact's bytes and the
@@ -13889,6 +13894,42 @@ static void vm_emit_search_run_prologue(Vm *v, const GenNames *g, const VmEntry 
     pcrec_sb_scaffold_close(c);
 }
 
+/* [ENG-TDFA] U4d THE VM-FREE SEARCH: a split's search body, in the place and
+ * under the name of the search loop (`<prefix>__find` where the iterator needs
+ * it, else the `_run` static with the caller-position prologue). The DFA body
+ * `prefn` answers whole: it runs every check of its own, writes the match and
+ * its groups on success and nothing otherwise, and cannot give up. The run
+ * state is taken because the entries and the iterator hand it over; nothing
+ * reads it, so a caller's `_in` buffers are not touched.
+ * (docs/design/dfa_engine/fixcap_design.md section 4.2). */
+static void vm_emit_vm_free_search(Vm *v, const GenNames *g, const VmEntry *en,
+                                   const char *prefn)
+{
+    Ctx *cx = v->cx;
+    StrBuf *c = &cx->job->csb;
+    const bool find = pcrec_entry_emitted(cx, PCREC_ENTRY_FIND);
+    /* read off the machine, never off who finishes the search */
+    if (!pcrec_scan_says(cx, SCAN_ASK_SPLIT_SEARCH))
+        pcrec_ctx_fail(cx, 0, "internal error: a search with no VM behind it runs a scan "
+                       "that accepts more than the pattern");
+    pcrec_sb_printf(c,
+        "static %sint %s%s(const unsigned char *subject, size_t subject_length,\n"
+        "       size_t search_from, ptrdiff_t (*capture_spans)[2], %s_run_state *run%s)\n"
+        "{\n",
+        pcrec_attr_text(PCREC_ATTR_INLINE), find ? v->p : g->searchfn, find ? "__find" : "_run",
+        v->p, pcrec_vars_param_text(cx));
+    if (!find) {
+        pcrec_sb_puts(c, "    if (search_from > subject_length) return 0;\n");
+        pcrec_emit_startpos_guard(cx, c, "    ", "search_from", "subject",
+                                  "subject_length", false);
+    }
+    pcrec_sb_printf(c,
+        "    (void)run;\n"
+        "    return %s(subject, subject_length, search_from, capture_spans);\n"
+        "}\n\n", prefn);
+    if (find) vm_emit_search_run_prologue(v, g, en);
+}
+
 /* Writes `<prefix>_trail_compact`, which shortens the trail by dropping the
  * entries no unwind can ever read back, with the checkpoint macro
  * `<PREFIX>_TRAIL_CHECK` that calls it and the floor function
@@ -14301,23 +14342,26 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
         !v->has_linked_calls ? ""
         : vm_rolef(v, "    run->call_top = %s_CALL_TOP_NONE;\n", v->up);
 
-    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
-    pcrec_sb_puts(c,
-        "/* Roll the run state back to as-if-untouched WITHOUT resetting the\n"
-        " * budgets, so retrying at the next starting position cannot buy\n"
-        " * itself a fresh allowance. The four storage fields are untouched\n"
-        " * here too, for the same reason and one step further along: a\n"
-        " * bump-along to the next start position keeps the caller's buffers\n"
-        " * exactly as it keeps the budgets ([DD-14.FB] section 11 item 5). */\n");
-    pcrec_sb_cmt_close(c);
-    pcrec_sb_printf(c,
-        "static %svoid %s_reset_for_next_attempt(%s_run_state *run)\n"
-        "{\n"
-        "    while (run->trail_depth) { run->trail_depth--; run->slot_values[run->trail[run->trail_depth].slot_index] = run->trail[run->trail_depth].saved_value; }\n"
-        "    run->resume_depth = 0;\n"
-        "%s"
-        "}\n\n",
-        en->ai, v->p, v->p, reset_call_top);
+    /* a split's search makes no attempt, so nothing moves on to the next */
+    if (!pcrec_fit_split(&v->cx->job->fit)) {
+        pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+        pcrec_sb_puts(c,
+            "/* Roll the run state back to as-if-untouched WITHOUT resetting the\n"
+            " * budgets, so retrying at the next starting position cannot buy\n"
+            " * itself a fresh allowance. The four storage fields are untouched\n"
+            " * here too, for the same reason and one step further along: a\n"
+            " * bump-along to the next start position keeps the caller's buffers\n"
+            " * exactly as it keeps the budgets ([DD-14.FB] section 11 item 5). */\n");
+        pcrec_sb_cmt_close(c);
+        pcrec_sb_printf(c,
+            "static %svoid %s_reset_for_next_attempt(%s_run_state *run)\n"
+            "{\n"
+            "    while (run->trail_depth) { run->trail_depth--; run->slot_values[run->trail[run->trail_depth].slot_index] = run->trail[run->trail_depth].saved_value; }\n"
+            "    run->resume_depth = 0;\n"
+            "%s"
+            "}\n\n",
+            en->ai, v->p, v->p, reset_call_top);
+    }
 
     /* ---- the class bitmaps ------------------------------------------------
      * File-scope `static const` (TS-1: all-const tables, no mutable globals),
@@ -14420,6 +14464,7 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
             /* [COMPOUND] E0c: the embedded search through its row's
              * `locate-then-finish` emitter (src/gen/emit_comb.c). */
             const PcrecEntryText t = { .body = prefn };
+            pcrec_emit_split_prime(cx, c);
             pcrec_emit_entry(cx, g, PCREC_ENTRY_PREFILTER, &t);
         }
         pcrec_sb_puts(c, "\n");
@@ -14554,6 +14599,10 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
      * nothing, and that is the whole of the 586x stack-frame difference §3
      * measures. C cannot declare a local conditionally, so a single function
      * that decided at run time would carry the arrays either way. */
+    if (pcrec_fit_split(&job->fit)) {
+        vm_emit_vm_free_search(v, g, en, prefn);
+        return;
+    }
     /* [OPT-LITSCAN] S1 step 6 the run pre-check's search blocks, at file
      * scope above the one search loop whose pre-check below calls them
      * ([REQRUN-VM] already above the prefilter where its scan re-enters). */
@@ -15586,7 +15635,8 @@ void pcrec_emit_vm(Ctx *cx, Ast *root)
          * validity entry where the backend carries one (`vm_plan`'s mask).
          * Whether the retry re-enters the embedded search reads the two
          * facts the search body's `retry_win`/`retry_seed` read: the clamp
-         * count and the re-seed row (the edge's rank, entries.c). */
+         * count and the re-seed row (the edge's rank, entries.c). A split
+         * ([ENG-TDFA] U4d) has no attempt loop: its search calls it once. */
         PcrecEntryShape sh = {
             .vm = true,
             .fwd = en.fwd_entries,
@@ -15594,6 +15644,7 @@ void pcrec_emit_vm(Ctx *cx, Ast *root)
             .utf_check = pcrec_utf_check_on(cx),
             .vars = (cx->job->enc_mask & PCREC_ENCE_VAR_VALID) != 0,
             .prefilter_retry = cx->job->fit.prefilter &&
+                !pcrec_fit_split(&cx->job->fit) &&
                 (v.nclamp > 0 || (rs.row && pcrec_cand_reseed(rs.row)->action !=
                                             CAND_RS_A_FIXED)),
             .retry = pcrec_iter_retry_of(cx)->needs != 0,

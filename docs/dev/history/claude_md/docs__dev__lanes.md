@@ -4900,6 +4900,7 @@ never edited afterwards.
 - `needbyte5_report.md` — review r357 fixes on the Unicode word search (2026-12-24, lane needbyte5, sonnet): the second longest-distance witness and S5418, the driver refuses a long token, K249 states the worst cases found so far, main merged, abi 120.
 - `landnb_report.md` — landing of the needed-byte test and the Unicode word search (K249, D232, abi 120) over captures U4a and U4b (2026-12-25, lane landnb, opus): merge f047b50bf, byte sweeps against the branch.
 - `capu4c_report.md` — [ENG-TDFA] U4c: a full DFA artifact reports groups at fixed places (2026-12-25, lane capu4c).
+- `capu4d3_report.md`, `capu4d3_evidence/` — [ENG-TDFA] U4d-iii: the split built, off by default; `RX_VM_SEARCH`, `-fno-vm-free-search`, abi 121 (2026-12-26, lane capu4d3).
 - `capu4c2_report.md` — U4c, the r364 fixes F1-F7: D27 cases regenerated, NULL asks, two witnesses, S5446 (2026-12-25, lane capu4c2, sonnet).
 - `capdesign5_report.md`, `capdesign5_evidence/` — fixcap_design.md repaired for U4d after review r365 (2026-12-25, lane capdesign5, sonnet): two more split conditions, a long-line floor as its own unit, U4d as four units, the flag `-fno-vm-free-search`, the owner's page with the wider loss count.
 - `stalewit2_report.md` — S4949 and S4950 re-witnessed; all 82 `boolops` sabotage rows detected (2026-12-25, lane stalewit2, sonnet).

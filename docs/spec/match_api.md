@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 120
-#error "pcrec: this artifact (abi 120) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 121
+#error "pcrec: this artifact (abi 121) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 120
+#define PCREC_RX_ABI_H 121
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -1675,7 +1675,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `120` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `121` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -2022,6 +2022,7 @@ DFA scan (DFA artifacts and VM hybrids); **dfa** = DFA artifacts only;
 | `<PREFIX>_DFA_START` | dfa-scan | token | `search_form` | [§6.3.4¶11](#s6-3-4-p11) |
 | `<PREFIX>_DFA_MATCH` | dfa | token | `match_form` | [§6.3.4¶13](#s6-3-4-p13) |
 | `<PREFIX>_VM_PREFILTER` | vm | token | (`scan != NULL`) | [§6.3.5¶2](#s6-3-5-p2) |
+| `<PREFIX>_VM_SEARCH` | vm | token | — | [§6.3.5¶9](#s6-3-5-p9) |
 | `<PREFIX>_VM_PREFILTER_WHY` | vm, only where the size-cap ladder dropped the prefilter | prose | — | [§6.3.5¶3](#s6-3-5-p3) |
 | `<PREFIX>_VM_PREFILTER_LANG`, `_LANG_WHY` | hybrid | token, prose | — | [§6.3.5¶4](#s6-3-5-p4) |
 | `<PREFIX>_VM_RESEED` | hybrid | token | — | [§6.3.5¶7](#s6-3-5-p7) |
@@ -2071,7 +2072,7 @@ drift. Mirrors `rx_info.engine`.
 | value | meaning |
 |---|---|
 | `"dfa"` | a DFA artifact (`rx_info.engine == PCREC_ENGINE_DFA`) |
-| `"vm"` | a VM artifact, hybrids included (`PCREC_ENGINE_VM`) |
+| `"vm"` | a VM artifact, hybrids included (`PCREC_ENGINE_VM`), one whose search never runs the VM too (`<PREFIX>_VM_SEARCH "dfa"`, §6.3.5¶9) |
 
 <a id="s6-3-3-p2"></a>[6.3.3¶2] **`<PREFIX>_ENGINE_WHY`** — prose naming the construct or outcome that forced
 the VM (`"capture group at pattern offset 1"`, `"--engine=vm"`), mirrored by
@@ -2347,6 +2348,7 @@ value set does not describe.
 
 ```c
 #define RX_VM_PREFILTER          "hybrid"
+#define RX_VM_SEARCH             "vm"
 #define RX_VM_PREFILTER_LANG     "exact"
 #define RX_VM_PREFILTER_LANG_WHY "no counted repeat"
 #define RX_VM_RESEED             "exact"
@@ -2402,7 +2404,9 @@ No `rx_info` mirror.
 <a id="s6-3-5-p7"></a>[6.3.5¶7] **`<PREFIX>_VM_RESEED`** — what the hybrid's RETRY does after a failed attempt
 (`tuning.md` §2.35, `docs/design/dfa_engine/hyb_reseed.md`); same scope as
 `_VM_PREFILTER_LANG`. The value is the name of the first-match row that fired
-(`pcrec --list-axes`, axis `hyb-reseed`). No `rx_info` mirror.
+(`pcrec --list-axes`, axis `hyb-reseed`). No `rx_info` mirror. Where
+`<PREFIX>_VM_SEARCH` is `"dfa"` no VM search runs, and this value describes
+nothing the artifact does.
 
 <!-- value-set: RX_VM_RESEED -->
 | value | meaning |
@@ -2418,6 +2422,23 @@ No `rx_info` mirror.
 subset of the attempts the non-adaptive retry runs and so can ANSWER where that
 retry gave up on a budget — never the reverse (§3.1's skip rule; `tuning.md`
 §2.35 says why clamped hybrids keep the non-adaptive retry).
+
+<a id="s6-3-5-p9"></a>[6.3.5¶9] **`<PREFIX>_VM_SEARCH`** — on every VM artifact: which engine finishes a
+search (`tuning.md` §2.63). No `rx_info` mirror.
+
+<!-- value-set: RX_VM_SEARCH -->
+| value | meaning |
+|---|---|
+| `"dfa"` | the search entries and the find-all iterator answer from the inlined DFA scan alone, its span and every capture group; the VM program answers the match-here entries, and the iterator's retry after an empty match |
+| `"vm"` | the VM program finishes every search; the inlined scan, where there is one, is only a filter ahead of it |
+
+- <a id="s6-3-5-p10"></a>[6.3.5¶10] **On a `"dfa"` artifact the search never gives up**: `<prefix>_search`
+  and `<prefix>_search_in` return no `PCREC_ERR_STEPS`, `_WORK`, `_FRAMES` or
+  `_RECURSE`, and `_search_in` reads and writes nothing in its buffers. The
+  match-here entries run the VM and can give up on a text the search answers.
+- <a id="s6-3-5-p11"></a>[6.3.5¶11] **There the capacity and budget stamps, `rx_info`'s capacity fields and the
+  `<PREFIX>_VM_*` stamps of §6.3.8 describe the match-here entries.** The DFA
+  scan's stamps (§6.3.4) describe the search.
 
 <a id="s6-3-6"></a>
 #### 6.3.6 The entries' character-position contract
@@ -2679,7 +2700,8 @@ built from the named bit constants of the shared block (§2):
 clamps against: `"prefilter-window"` (the hybrid prefilter's span end),
 `"subject-end"`, or `"none"` (no length pruning, e.g. under the length-prune denial, `tuning.md` §2.4).
 `--emit-ir`'s `prune-ceiling` row uses the same three words
-(`ir_listing.md` §3.1.2).
+(`ir_listing.md` §3.1.2). Where `<PREFIX>_VM_SEARCH` is `"dfa"` no VM search
+runs, and this value describes nothing the artifact does.
 
 <a id="s6-3-8-p8"></a>[6.3.8¶8] **`<PREFIX>_VM_CALL_SPLICED`** and **`<PREFIX>_VM_CALL_LINKED`** — on
 call-bearing VM artifacts only: the number of subroutine-call sites spliced

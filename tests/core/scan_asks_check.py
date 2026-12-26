@@ -39,6 +39,8 @@ WITNESS = {
                          ('yes', '(ab){3}@', [COLL, '--warn-emit-bytes=1'], r'prefilter language exact'),
                          ('no', '(?>(ab)|a)c', ['--warn-emit-bytes=1'], r'prefilter language count-collapsed')],
     'dominated':        [('yes', '(a)$', [], r'RX_REQ_WHY "emitted"'), ('no', 'z(?=(a))', [], r'RX_REQ_WHY "dominated"')],
+    # the lever builds the split; a split told its machine is inexact is the guard's internal error
+    'split-search':     [('yes', '(a)$', ['--harness=vm-free-search'], r'runs a scan that accepts more than the pattern')],
     'listing-span':     [('no', '(?>ab|a)c', ['--emit-facts'], r'^byte\tprefilter\tmatch\tyes\texact'),
                          ('yes', '(a)b', ['--emit-ir'], r'^prefilter-span\twider')],
     'listing-needs':    [('no', 'z(?=(a))', ['--emit-facts'], r'^byte\tprefilter\twider\tyes\texact'),
@@ -53,7 +55,7 @@ WITNESS = {
 # [scan-raw] the raw records' uses outside the accessor: file -> (uses of `fit.prefilter_collapsed`, of `nfa.erased`)
 RAW = {
     'src/core/compile.c': (1, 3),     # the write; the marked machines, built beside the search's
-    'src/gen/emit_dfa.c': (2, 2),     # the accessor's two answers; the trace build's compare of the two
+    'src/gen/emit_dfa.c': (2, 3),     # the accessor's three answers; the trace build's compare of the two
     'src/gen/emit_vm.c':  (0, 1),     # the stamp RX_VM_PREFILTER_LANG, off the machine itself
     'src/gen/lmwalk.c':   (0, 1),     # the landmark walk's own cut of the pattern
     'src/gen/known.c':    (0, 1),     # cover's C4: a DFA finisher's own NFA, where SPAN is yes by routing

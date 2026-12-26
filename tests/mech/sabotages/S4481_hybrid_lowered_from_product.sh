@@ -38,7 +38,7 @@ RX_REQ_HANDOFF "-3"'
 SAB_REACH_POP='tests/lookaround/run_product_emit.sh|^\(\(\?<=xyz\)a\+xyz\)$|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
+SAB_BEFORE='            const NfaLower *exact_lo = cx.job->fit.search == ENGM_DFA
                                        ? &pcrec_nfa_lower_product
                                        : &pcrec_nfa_lower_erase;'
 SAB_AFTER='            const NfaLower *exact_lo = &pcrec_nfa_lower_product;   /* SABOTAGE S4481 */'

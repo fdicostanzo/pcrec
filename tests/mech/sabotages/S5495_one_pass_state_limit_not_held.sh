@@ -10,5 +10,5 @@ SAB_DESC='a match-here machine lost by its own state limit does not hold the run
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5495."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='run_is_one_pass(&cx) && (cx.anchored_dropped || cx.job->adfa.overflowed);'
-SAB_AFTER='run_is_one_pass(&cx) && cx.anchored_dropped;   /* SABOTAGE S5495 */'
+SAB_BEFORE='lost_match_here_matters(&cx) && (cx.anchored_dropped || cx.job->adfa.overflowed);'
+SAB_AFTER='lost_match_here_matters(&cx) && cx.anchored_dropped;   /* SABOTAGE S5495 */'

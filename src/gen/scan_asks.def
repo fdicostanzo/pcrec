@@ -1,5 +1,5 @@
 /* src/gen/scan_asks.def -- WHO ASKS WHAT THE SCAN PROVES ([CHOICE-TIES], docs/design/choice_join_plan.md
- * phase 1). One row per reader of the three questions `pcrec_scan_says` answers (src/gen/emit_dfa.c), and of
+ * phase 1). One row per reader of the four questions `pcrec_scan_says` answers (src/gen/emit_dfa.c), and of
  * the one a LOCATE row answers itself; X-macro
  *   PCREC_SCAN_ASK(ID, "name", QUESTION)
  * QUESTION, about the DFA scan the body runs:
@@ -7,6 +7,7 @@
  *   NEEDS     does the scan refuse every text without the needed text?
  *   LOOSENED  was a repeat count loosened to build it?
  *   STANDS    does the body's walk do without the test for the needed text? (`SAYS_LOCATE`'s first cell)
+ *   MACHINE   was the machine lowered with nothing left out? Whoever finishes the search.
  * The questions are different ones: a scan can find too much and still refuse the text (`(?>ab|a)c$`), so a
  * reader takes the question whose answer its own argument uses. `name` is what `--harness=scan-ask=NAME:yes|no`
  * calls the reader (a wrong answer given to it alone); tests/core/scan_asks_check.py holds every row to a
@@ -20,6 +21,7 @@ PCREC_SCAN_ASK(END_MARKS,        "end-marks",        LOOSENED)  /* the marked ma
 PCREC_SCAN_ASK(SIZE_RETRY,       "size-retry",       LOOSENED)  /* the ladder's collapse rung, of a FAILED attempt */
 PCREC_SCAN_ASK(SIZE_WARNING,     "size-warning",     LOOSENED)  /* `--warn-emit-bytes`' text */
 PCREC_SCAN_ASK(DOMINATED,        "dominated",        STANDS)    /* the walk's search drops the test */
+PCREC_SCAN_ASK(SPLIT_SEARCH,     "split-search",     MACHINE)   /* a split's search runs no VM */
 PCREC_SCAN_ASK(LISTING_SPAN,     "listing-span",     SPAN)      /* `--emit-facts`, `--emit-ir` */
 PCREC_SCAN_ASK(LISTING_NEEDS,    "listing-needs",    NEEDS)
 PCREC_SCAN_ASK(LISTING_LOOSENED, "listing-loosened", LOOSENED)
