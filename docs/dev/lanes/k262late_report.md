@@ -138,4 +138,6 @@ Short checks: cloud_population.sh, m6read_check_sab_anchors.py and check_sab_rea
 
 **D.** Four allowances of run_axes.sh that no longer happen are removed: `(a|aa|b)+cxyz` (handoff_vm.rxt:490) under `-fno-req-handoff` and `-fno-req-run`, nullable_anch.rxt:48 under `-fno-prefilter` and `--engine=vm` (each replayed by the harness). S3075's header no longer names the corpus cell as a detector.
 
-Matrix rows and the sweep over 110,000 patterns are queued, not seen.
+**Pins** (queue job 100-k262one-pins): regen_pins.py, lost=0, problems=0 (rxtsource, startset, d3; the d3_floor hand notes re-read). Identity gate FILEPIN and ABASEPIN are 1a4c6cad0; the gate is not run.
+
+**Owed, queued from 02:50 on this tree, none seen:** 221-k262one-rows (S5505 to S5514, S1104, S316, S1655, S3075) and 222 to 225-k262one-sweep1 to 4 (110,000 patterns against main's compiler, scratch/k262one/sweepN). `make strict` is job 101-k262one-strict.
