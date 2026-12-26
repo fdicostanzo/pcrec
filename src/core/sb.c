@@ -797,6 +797,16 @@ void pcrec_dec_note(Ctx *cx, const char *stamp, const char *value)
     (void)dec_insert(cx, stamp, value);
 }
 
+bool pcrec_dec_is_str(Ctx *cx, const char *name, const char *str)
+{
+    const char *const stamp = pcrec_sb_fragf(&cx->arena, "%s_%s",
+                                             pcrec_sb_upper(&cx->arena, cx->opt->prefix), name);
+    const char *const value = pcrec_sb_fragf(&cx->arena, "\"%s\"", str);
+    for (const PcrecDecision *d = cx->job->decs; d; d = d->next)
+        if (d->stamp && !strcmp(d->stamp, stamp)) return !strcmp(d->value, value);
+    return false;
+}
+
 void pcrec_dec_mark(Ctx *cx, PcrecDecMark m)
 {
     cx->job->dec_mark[m] = dec_insert(cx, NULL, NULL);

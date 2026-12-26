@@ -292,6 +292,12 @@ typedef struct {
      * (the fact is memoised: once per attempt), so a check can ask for each row by
      * name. Off on every shipped compile. */
     unsigned run_choice : 1;
+    /* `--harness=first-run-over`: every compile's first run counts as a one-pass
+     * run (src/core/compile.c `run_is_one_pass`), so a limit that would end
+     * such a run ends it, and the run after it must give the default's
+     * artifact to the byte. Prints `FIRSTRUN` lines to stderr. Off on every
+     * shipped compile. */
+    unsigned first_run_over : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -481,6 +487,9 @@ typedef struct {
      * attempt's effective key set (the size-cap ladder's writes among
      * them), OR-ed into the part's own (map 1.3 item 4). Empty elsewhere. */
     PcrecXSet               xdeny;
+    /* a compound PART's: the enclosing run denies the one-pass search, so the
+     * part's runs do (`Ctx.one_pass_denied`). False elsewhere. */
+    bool                    one_pass_denied;
     /* written with why this compile failed, for a caller that reads a failure
      * as an answer; to be read only where it returned nonzero (NULL: not asked). */
     PcrecCause             *cause;
@@ -1393,6 +1402,9 @@ typedef enum {
 } PcrecDecMark;
 /* Adds a row at the cursor (the strings live as long as the compile). */
 void pcrec_dec_note(Ctx *cx, const char *stamp, const char *value);
+/* Does the record hold the artifact's own stamp `<PREFIX>_<name>` with the
+ * string value `str`? A compound's rows for its parts have other names. */
+bool pcrec_dec_is_str(Ctx *cx, const char *name, const char *str);
 void pcrec_dec_mark(Ctx *cx, PcrecDecMark m);
 void pcrec_dec_at_mark(Ctx *cx, PcrecDecMark m);
 void pcrec_dec_at_end(Ctx *cx);
@@ -5489,6 +5501,13 @@ struct Ctx {
      * says. */
     int                  tune_asked;
     bool                 tune_returned;
+    /* This run of the compile may not search in one pass where today's compile
+     * does not: an earlier run did and passed a limit. Written by
+     * `compile_driver`; read by the compound walk, for its parts. */
+    bool                 one_pass_denied;
+    /* This run may not go on without its match-here machine. Written by
+     * `compile_driver`; read by `build_anchored_dfa` and the recovery point. */
+    bool                 needs_match_here;
     /* [DEC-FALLBACK] B2 THE FIRED RECORD (docs/design/dec_fallback.md §1.3):
      * the token payload of every ATTRIBUTING T1 row fired so far on this
      * compile, in FIRING order (each fires at most once), seeded by

@@ -71,6 +71,9 @@
  *       refuses by name, but the calls of file_call_fallbacks.tsv, which
  *       answer whole.
  *   W11 [K234] a process at its descriptor limit; `w11_run()`
+ *   W12, W13 THE SECOND RUN of a one-pass compile (src/core/compile.c
+ *       `compile_fitted`), under `--harness=first-run-over`: a first run that
+ *       ended, and one whose artifact is held while the second runs
  *   W6  the COMPOUND WALK: nested part compiles whose heap results the
  *       arena owns ("^abc|x+$"; [K155], its row's comment)
  *   W7  [ARENA-SCOPES] THE ARENA WINDOW, over each of W1-W4 and W6: a second
@@ -614,6 +617,12 @@ typedef struct {
      * The text is the reach control: only the probe's answer writes it. */
     int unroll_k;
     const char *refused;
+    /* W12, W13: compile under `--harness=first-run-over`. The reach control is
+     * the population: more allocations than the same compile without it. */
+    int first_run_over;
+    /* W13: at most this many trials, spread evenly over the allocations, the
+     * first included (0: every allocation is one) */
+    int max_trials;
 } Witness;
 
 /* [K60MEAS] what a child hands back: the profiling total (mode 0 only) and
@@ -666,6 +675,16 @@ static pcrec_options witness_options(const Witness *w)
     return opt;
 }
 
+static int witness_compile(const Witness *w, const pcrec_options *opt,
+                           pcrec_output *out, pcrec_error *err)
+{
+    if (!w->first_run_over) return pcrec_compile(w->pattern, opt, out, err);
+    PcrecHarnessOptions h;
+    memset(&h, 0, sizeof h);
+    h.first_run_over = 1;
+    return pcrec_harness_compile(w->pattern, opt, &h, out, err);
+}
+
 /* What the witness's compile answers with no failure: its artifact, or its
  * refusal's text. The parent takes `ref_text` before a sweep; a child whose
  * compile failed for want of memory must still get the same one after it. */
@@ -676,7 +695,7 @@ static char *witness_answer(const Witness *w)
     pcrec_output out = { 0 };
     pcrec_error err = { 0 };
     fail_at = arena_fail_at = 0;
-    const int rc = pcrec_compile(w->pattern, &opt, &out, &err);
+    const int rc = witness_compile(w, &opt, &out, &err);
     char *text = strdup(rc == 0 ? out.c_src : err.msg);
     if (rc == 0) pcrec_output_free(&out);
     return text;
@@ -687,6 +706,8 @@ static char *witness_answer(const Witness *w)
  * every allocation after it). */
 static void child_attempt(const Witness *w, long long n, int sust, int fd)
 {
+    /* the lever says its line in every child: thousands of them */
+    if (w->first_run_over && !freopen("/dev/null", "w", stderr)) _exit(126);
     fail_at = arena_mode ? 0 : n;
     arena_fail_at = arena_mode ? n : 0;
     arena_n = 0;
@@ -704,7 +725,7 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     const pcrec_options opt = witness_options(w);
     pcrec_output out; memset(&out, 0, sizeof out);
     pcrec_error err; memset(&err, 0, sizeof err);
-    int rc = w->run ? w->run(&err) : pcrec_compile(w->pattern, &opt, &out, &err);
+    int rc = w->run ? w->run(&err) : witness_compile(w, &opt, &out, &err);
     long long total = arena_mode ? arena_n : call_n;
     /* [K155] the caller's output goes back before the balance is read: on
      * either answer the compile must leave the live heap where it found it */
@@ -900,13 +921,18 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
     long long dw_cnt[DW_SITES];
     int dw_n = 0;
     Trial run[JOBS_MAX];
-    long long started = n_from;
-    for (long long n = n_from; n <= n_to; n++) {
+    const long long step = w->max_trials ? (n_to - n_from) / w->max_trials + 1 : 1;
+    if (step > 1) {
+        t->total = (n_to - n_from) / step + 1;
+        printf("INFO: %s: every %lldth of %lld allocations is a trial\n", w->name, step, total);
+    }
+    long long started = 0;
+    for (long long i = 0, n = n_from; n <= n_to; i++, n += step) {
         char site[96];
         long long leaked = 0;
-        for (; started <= n_to && started < n + jobs; started++)
-            run[started % jobs] = trial_start(w, started, sust);
-        int code = trial_end(run[n % jobs], site, sizeof site, &leaked);
+        for (; n_from + started * step <= n_to && started < i + jobs; started++)
+            run[started % jobs] = trial_start(w, n_from + started * step, sust);
+        int code = trial_end(run[i % jobs], site, sizeof site, &leaked);
         if (w->decline_window) {
             int k = 0;
             while (k < dw_n && strcmp(dw_site[k], site)) k++;
@@ -2103,7 +2129,7 @@ static int w7_plant(pcrec_error *err)
  * is half the population measured after F6 (528, from `ALLOC_ARGS=--w7-only make alloc`, lane f2f6; 535 at R-1,
  * lane arenabuild2, when the hand-kept `uprops_produce` window was in it; D110). */
 #define W7_ROWS \
-    { "W7/W3 (unicode-props/utf8)", "\\p{L}", PCREC_ENC_UTF8, 1, 0, 264, NULL, 0, 0, 0, 0, NULL }, \
+    { "W7/W3 (unicode-props/utf8)", "\\p{L}", PCREC_ENC_UTF8, 1, 0, 264, NULL, 0, 0, 0, 0, NULL, 0, 0 }, \
 
 
 #define W9_NEST "(((((((ab|c){7}){7}){7}){7}){7}){7}){7}"
@@ -2281,7 +2307,7 @@ int main(int argc, char **argv)
          * [D110] `min_total` IS A FLOOR: 28 (half of 57, measured
          * 2026-09-18). See the struct comment for the ruling. */
         { "W1 (DFA)",              "[a-z]+",     PCREC_ENC_BYTE, 0, 0,
-          28, NULL, 0, 0, 0, 0, NULL },
+          28, NULL, 0, 0, 0, 0, NULL, 0, 0 },
         /* W2 forces --engine=vm: [a-z]{2,10} is capture-free and AUTO
          * selection routes it to the DFA by default (measured -- see
          * docs/dev/lanes/waveu_report.md), which never reaches
@@ -2291,10 +2317,10 @@ int main(int argc, char **argv)
          *
          * [D110] `min_total` floor: 5 (half of 11). */
         { "W2 (VM cursor rung)",   "[a-z]{2,10}", PCREC_ENC_BYTE, 0, PCREC_ENGINE_VM,
-          5, NULL, 0, 0, 0, 0, NULL },
+          5, NULL, 0, 0, 0, 0, NULL, 0, 0 },
         /* [D110] `min_total` floor: 151 (half of 303). */
         { "W3 (unicode-props/utf8)", "\\p{L}",   PCREC_ENC_UTF8, 1, 0,
-          151, NULL, 0, 0, 0, 0, NULL },
+          151, NULL, 0, 0, 0, 0, NULL, 0, 0 },
         /* [K60MEAS] W4 — THE SIZE-TERM LADDER, added because K60 names the
          * ladder's blanket "this K is out" catch as a mechanism and NONE of
          * W1-W3 enters the ladder at all (W1/W3 are DFA-engine artifacts,
@@ -2330,7 +2356,7 @@ int main(int argc, char **argv)
         { "W4 (size-term ladder)",
           "((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,8}(){2,3}){1,2}){2,3}",
           PCREC_ENC_BYTE, 0, 0,
-          81, NULL, 0, 0, 0, 0, NULL },
+          81, NULL, 0, 0, 0, 0, NULL, 0, 0 },
         /* [K155] W6 — THE COMPOUND WALK (review r96 GENFORM-1/CHECK-5): a
          * floor arm beside an end-pinned arm admits the `split` compound
          * row, so nested part compiles run and hand their heap `c_src` to
@@ -2339,13 +2365,17 @@ int main(int argc, char **argv)
          * memory for one that refused the pattern: 1,139 of 1,226 single
          * failures shipped the plain artifact. Floor: half of 1008. */
         { "W6 (compound split)",   "^abc|x+$",   PCREC_ENC_BYTE, 0, 0,
-          504, NULL, 0, 0, 0, 0, NULL },
+          504, NULL, 0, 0, 0, 0, NULL, 0, 0 },
         /* r304 UNROLL-1, W9: THE PROBE. The caller chose `K`, so after the
          * size refusal one more attempt runs at `K` = 1 only to learn whether
          * to name the option. Its landing answered first, and 55 of the 78
          * allocations read "pattern too large". Floor: half of 78. */
         { "W9 (the probe at K=1)", W9_NEST, PCREC_ENC_BYTE, 0, PCREC_ENGINE_VM,
-          39, NULL, 0, 0, 0, 8, "try --unroll=1" },
+          39, NULL, 0, 0, 0, 8, "try --unroll=1", 0, 0 },
+        { "W12 (a first run that ended)", "^(?:(?:a|b)*a(?:a|b){20})?$", PCREC_ENC_BYTE, 0, 0,
+          97, NULL, 0, 0, 0, 0, NULL, 1, 0 },
+        { "W13 (a first run that is held)", "[ab]*a[ab]{12}c", PCREC_ENC_BYTE, 0, 0,
+          100, NULL, 0, 0, 0, 0, NULL, 1, 200 },
     };
     const size_t nw = sizeof witnesses / sizeof witnesses[0];
 
@@ -2361,9 +2391,9 @@ int main(int argc, char **argv)
          * optional rows) is docs/testing.md "The setjmp-memory gate". */
         static const Witness w8[] = {
             { "W8a (optional decline, checker-free, state cap)", "[ab]*a[ab]{12}c",
-              PCREC_ENC_BYTE, 0, 0, 10, NULL, 0, 0, 1, 0, NULL },
+              PCREC_ENC_BYTE, 0, 0, 10, NULL, 0, 0, 1, 0, NULL, 0, 0 },
             { "W8b (optional decline, product, K7 mid-closure)", "",
-              PCREC_ENC_BYTE, 0, 0, 47, w8_product_run, 0, 0, 1, 0, NULL },
+              PCREC_ENC_BYTE, 0, 0, 47, w8_product_run, 0, 0, 1, 0, NULL, 0, 0 },
         };
         for (size_t i = 0; i < sizeof w8 / sizeof w8[0]; i++) {
             Tally t;
@@ -2374,10 +2404,20 @@ int main(int argc, char **argv)
         return fail_n ? 1 : 0;
     }
 
-    Tally single[8], sust[8];
-    int have_single[8] = { 0 }, have_sust[8] = { 0 };
+    Tally single[sizeof witnesses / sizeof witnesses[0]], sust[sizeof witnesses / sizeof witnesses[0]];
+    int have_single[sizeof witnesses / sizeof witnesses[0]] = { 0 };
+    int have_sust[sizeof witnesses / sizeof witnesses[0]] = { 0 };
 
     for (size_t i = 0; i < nw && !w7_only; i++) {
+        if (witnesses[i].first_run_over) {
+            Witness plain = witnesses[i];
+            plain.first_run_over = 0;
+            const long long one = profile(&plain), two = profile(&witnesses[i]);
+            if (one > 0 && two > one)
+                ok("%s: %lld allocations against %lld of one run", witnesses[i].name, two, one);
+            else
+                bad("%s: %lld allocations against %lld of one run: no second run was made", witnesses[i].name, two, one);
+        }
         if (do_single) {
             have_single[i] = sweep_mode(&witnesses[i], 0, &single[i]);
             if (have_single[i]) report(&witnesses[i], &single[i], 0);
@@ -2393,7 +2433,7 @@ int main(int argc, char **argv)
     {
         static const Witness w7[] = {
             { "W7 control (planted hand-kept strand)", "", PCREC_ENC_BYTE, 0, 0,
-              1, w7_plant, 1, 0, 0, 0, NULL },
+              1, w7_plant, 1, 0, 0, 0, NULL, 0, 0 },
             W7_ROWS
             /* [K163] F4: W7's LENT window over W6's compound walk. On the
              * pre-F4 tree (C0(d), lane arenabuild) its points were the
@@ -2405,7 +2445,7 @@ int main(int argc, char **argv)
              * this row never sweeps there; S3654 (the copy back AND the
              * refusal neutered) makes it sweep, and it FAILS (r110 B2). */
             { "W7/W6 lent window (compound split)", "^abc|x+$", PCREC_ENC_BYTE, 0, 0,
-              0, NULL, 0, 1, 0, 0, NULL },
+              0, NULL, 0, 1, 0, 0, NULL, 0, 0 },
         };
         arena_mode = 1;
         for (size_t i = 0; i < sizeof w7 / sizeof w7[0]; i++) {

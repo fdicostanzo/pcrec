@@ -11,4 +11,4 @@ SAB_REACH_EXPECT='built at --tune=min-size instead'
 SAB_BEFORE='    return compile_fitted(pattern, opt, out, err, ir_out, defs, compose,
                           facts_hook, facts_ud, emit_in, NULL);'
 SAB_AFTER='    return compile_driver(pattern, opt, out, err, ir_out, defs, compose,   /* SABOTAGE S5346 */
-                          facts_hook, facts_ud, emit_in, NULL, &(CompileRun){ .again = false });'
+                          facts_hook, facts_ud, emit_in, NULL, &(CompileRun){ .notes_said = false });'

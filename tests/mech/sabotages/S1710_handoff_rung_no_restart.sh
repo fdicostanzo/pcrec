@@ -20,8 +20,10 @@ SAB_COUNT=1
 SAB_BEFORE='      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, true, FIT_COMP_KEEP },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS,
       .note = { "the VM'\''s required-run handoff",'
 SAB_AFTER='      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, false, FIT_COMP_KEEP },   /* SABOTAGE S1710 */
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS,
       .note = { "the VM'\''s required-run handoff",'

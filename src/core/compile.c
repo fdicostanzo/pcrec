@@ -746,6 +746,11 @@ static void build_anchored_dfa(Ctx *cx)
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &cx->job->nfa, &cx->job->adfa,
                         cx->job->nfa.anch_start);
 
+    /* A one-pass run whose artifact cannot be held ends here: without this
+     * machine it would answer a match-here by a search (`FIT_OP_HELD`). The
+     * message is never read, the run being no answer. */
+    if (cx->job->adfa.overflowed && cx->needs_match_here)
+        pcrec_ctx_fail(cx, 0, "the one-pass search has no match-here machine");
     if (cx->job->adfa.overflowed) return;   /* stays `anchored_ok == false` */
     /* [OPT-5], the third machine. [ENG-ABS]'s anchored MATCH-HERE form has no
      * candidate-start prefilter at all — `anch_start` builds its `UnanchStart`
@@ -1356,6 +1361,11 @@ typedef enum { FIT_FOF_UNSTATED, FIT_FOF_OUT, FIT_FOF_IN } FitFof;
  * `once`, `many` (the trial catch's row), or `final`
  * (the compile ends). */
 typedef enum { FIT_REP_UNSTATED, FIT_REP_ONCE, FIT_REP_MANY, FIT_REP_FINAL } FitRepeat;
+/* What a row does to a compile's FIRST run when that run is a one-pass run
+ * (`CompileRun`): the run goes on; it goes on only where its caller can hold
+ * the artifact (the row costs the match-here machine and not the search); or
+ * it ends, and the whole compile runs again without the one-pass search. */
+typedef enum { FIT_OP_UNSTATED, FIT_OP_GOES_ON, FIT_OP_HELD, FIT_OP_ENDS } FitOnePass;
 /* The stderr note a row prints when it fired (`what`/`cost`; `what` NULL: none). */
 typedef struct { const char *what, *cost; } FitNote;
 
@@ -1373,6 +1383,7 @@ typedef struct {
     FitNote     note;
     int         retries;     /* attempts the row adds when it fires (§1.8) */
     FitRepeat   repeat;
+    FitOnePass  ends_one_pass;
     FbList      axlist[3];   /* the `--list-axes` cells this row carries (B6) */
 } FitRung;
 
@@ -1768,13 +1779,15 @@ static const FitRung fit_rungs[] = {
     { .name = "nomem", .deny = 0, .degrading = false, .applies = fit_always,
       .act = FIT_PROPAGATE, .on = FIT_L_BROKEN, .fof = FIT_FOF_OUT,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
-      .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_ONCE },
+      .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_GOES_ON },
     /* 1 [ART-SIZE] the size term's trial catch */
     { .name = "size-term-trial", .deny = 0, .degrading = false,
       .applies = fit_trial_applies, .act = FIT_TERM_NEXT,
       .on = FIT_L_OVERFLOW | FIT_L_SIZE | FIT_L_OTHER, .fof = FIT_FOF_OUT,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
-      .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_MANY },
+      .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_MANY,
+      .ends_one_pass = FIT_OP_GOES_ON },
     /* 2 [CHECKERS] U3 step 3 (D206) THE DECLINE of the lookaround DFA: every
      * exit of a product-bearing attempt (site A's lower bound and site B's
      * running count, the `lookaround-cells` row of `decline_kinds[]`; every
@@ -1793,6 +1806,7 @@ static const FitRung fit_rungs[] = {
                 FIT_CARRY_LOOKWHY, false, false, FIT_COMP_KEEP },
       .cells = { { ESEL_DECLINED_LOOK_DFA, ESEL_DECLINED_LOOK_DFA }, PFLW_PASS, NULL, true },
       .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS,
       .axlist = { { "engine-route", 2, "declined-lookaround-dfa", 0, 0, "",
                     "a compile whose lookaround the DFA hosts (tuning.md §2.32 row 2) crossed the lookaround DFA's cells budget (its lower bound or its running count, limits.md §3.3.4a) or any other DFA or emitted-size limit, and compile_driver's retry DECLINED the lookaround DFA: the artifact is the one the compile builds under -fno-long-lookaround-dfa, and this value outranks every admission and ladder value that compile would stamp" } } },
     /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
@@ -1803,6 +1817,7 @@ static const FitRung fit_rungs[] = {
                 FIT_COMP_KEEP },
       .cells = { { ESEL_COLLAPSED_PREFILTER, ESEL_ROLE }, PFLW_SEL1, NULL },
       .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS,
       .axlist = { { "engine-route", 5, "collapsed-prefilter", 0, 0, "",
                     "auto, a DFA build overflowed a cap, and compile_driver's retry KEPT a prefilter by rebuilding it from the count-collapsed language ([OPT-4]/K39; -fno-prefilter-collapse skips this rung)" },
                   { "engine-route", 6, "overflowed-dfa", 0, 0, "",
@@ -1816,13 +1831,15 @@ static const FitRung fit_rungs[] = {
       .sets = { FIT_DD_SET, FIT_CR_TO_NONE, FIT_SDR_KEEP, 0, FIT_CARRY_OVW, true, false,
                 FIT_COMP_KEEP },
       .cells = { { ESEL_ROLE, ESEL_ROLE }, PFLW_PASS, NULL },
-      .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE },
+      .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS },
     /* 5 [COMPOUND] drop the compound: the plain artifact already fit, so it
      * is tried before any rung that degrades P's own machine (§A.8) */
     { .name = "drop-compound",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = fit_compound_applies, .act = FIT_DROP_COMPOUND, .on = FIT_L_SIZE,
       .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, false, FIT_COMP_OFF },
       .cells = FIT_CELLS_PASS, .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_GOES_ON,
       .note = { "the compound (its controller and parts)",
                 "the plain artifact's attempt loop ships instead, the form the "
                 "compound exists to avoid (docs/design/compound.md)" } },
@@ -1835,6 +1852,7 @@ static const FitRung fit_rungs[] = {
                 FIT_COMP_KEEP },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_GOES_ON,
       .note = { "the match-end mark's lowered machines",
                 "the rev-end walk keeps its two-seed form: a final-newline "
                 "tie is decided by one more walk and an anchored run "
@@ -1843,13 +1861,15 @@ static const FitRung fit_rungs[] = {
     { .name = "unroll-rescue",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = NULL, .act = FIT_UNROLL_RESCUE, .on = FIT_L_SIZE,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = "cap-rescue",
-      .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_ONCE },
+      .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS },
     { .name = "prefilter-collapse", .deny = PCREC_NO_PREFILTER_COLLAPSE, .degrading = true,
       .fof = FIT_FOF_IN, .applies = fit_collapse_applies, .act = FIT_COLLAPSE, .on = FIT_L_SIZE,
       .sets = { FIT_DD_KEEP, FIT_CR_TO_SIZECAP, FIT_SDR_KEEP, 0, FIT_CARRY_SIZECAP, false, true,
                 FIT_COMP_KEEP },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_PASS }, PFLW_SIZECAP, NULL },
       .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS,
       /* [LIM-1] (D90, 2026-08-30) THE SEVENTH ROUTE, folded in from the
        * lane's own brief. Before this row, a successful [OPT-4] SIZE-rung
        * rescue (the emitted-size cap refused the exact artifact, the
@@ -1877,6 +1897,7 @@ static const FitRung fit_rungs[] = {
                 false, false, FIT_COMP_KEEP },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_GOES_ON,
       .note = { "the landmark walk's reverse machine",
                 "the search runs the forward scan over every byte again "
                 "instead of walking back from each landmark "
@@ -1887,6 +1908,7 @@ static const FitRung fit_rungs[] = {
                 FIT_COMP_KEEP },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_HELD,
       .note = { "the optional anchored match-here machine",
                 "loses the [OPT-2] fast path -- <prefix>_match "
                 "falls back to search-and-filter, which the "
@@ -1898,6 +1920,7 @@ static const FitRung fit_rungs[] = {
                 false, false, FIT_COMP_KEEP, PCREC_XSET_INIT(PREMUL_TABLE) },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_GOES_ON,
       .note = { "the premultiplied DFA transition table",
                 "slower per-byte scan dispatch, measured ~1.27x "
                 "on scan-bound subjects "
@@ -1913,6 +1936,7 @@ static const FitRung fit_rungs[] = {
                 FIT_COMP_KEEP },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS,
       .note = { "the DFA engine",
                 "the pattern runs on the VM (backtracking) engine instead, "
                 "with no prefilter; --engine=dfa refuses rather than fall "
@@ -1922,6 +1946,7 @@ static const FitRung fit_rungs[] = {
       .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, true, FIT_COMP_KEEP },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS,
       .note = { "the VM's required-run handoff",
                 "the VM no longer jumps its attempts to the necessary "
                 "run's next occurrence, measured up to ~2.5x more "
@@ -1934,6 +1959,7 @@ static const FitRung fit_rungs[] = {
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS,
                  "\"size cap retry, hybrid %llu > %llu\"" },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS,
       .note = { "the VM hybrid's prefilter",
                 "the VM tries every start position itself, "
                 "measured up to ~4x slower where matches are "
@@ -1954,6 +1980,7 @@ static const FitRung fit_rungs[] = {
                 false, true, FIT_COMP_KEEP, PCREC_XSET_INIT(ALT_ISLAND) },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .ends_one_pass = FIT_OP_ENDS,
       .note = { "the VM's alternation islands",
                 "each alternation tries its branches through the serial "
                 "chain again instead of one trie dispatch "
@@ -1961,7 +1988,8 @@ static const FitRung fit_rungs[] = {
     { .name = "refuse",             .deny = 0, .degrading = false, .fof = FIT_FOF_OUT,
       .applies = fit_always, .act = FIT_REFUSE, .on = FIT_L_ALL,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
-      .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_FINAL },
+      .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_FINAL,
+      .ends_one_pass = FIT_OP_ENDS },
 };
 #undef FIT_SETS_NONE
 #undef FIT_CELLS_PASS
@@ -1997,13 +2025,62 @@ static void cause_say(const PcrecEmitIn *in, PcrecCause cause)
  * program is WRITTEN, so it changes bytes, while every other limit counts the
  * program or the machines, which no cell is read for (the unroll ladder answers
  * the program's limits at every position alike). A cell read for a machine or
- * for the program makes that limit's refusal such a one too. */
-typedef enum { RUN_REFUSED, RUN_OVER_BYTES, RUN_BROKEN } RunEnd;
+ * for the program makes that limit's refusal such a one too.
+ * ONE_PASS_OVER is no answer either: the run searched in one pass and a limit
+ * would have cost it more than that search is worth (the `ends_one_pass` column
+ * of `fit_rungs[]`). It leaves no artifact, no message and no cause, and the
+ * compile runs again with `one_pass_denied`. */
+typedef enum { RUN_REFUSED, RUN_OVER_BYTES, RUN_BROKEN, RUN_ONE_PASS_OVER } RunEnd;
 typedef struct {
-    bool   again;   /* in: a later run of one compile; its notes are not said twice */
-    int    asked;   /* in: the caller's `--tune` position, where `again` */
-    RunEnd end;     /* out: read only where the run returned nonzero */
+    bool   notes_said;         /* in: an earlier run said the notes of the request */
+    bool   tune_returned;      /* in: the run is at a position of `TUNE_RETURN` */
+    int    asked;              /* in: the caller's `--tune` position, where `tune_returned` */
+    bool   one_pass_denied;    /* in: no one-pass search where today's compile has none */
+    bool   may_hold;           /* in: the caller can hold an artifact that lost its match-here machine */
+    RunEnd end;                /* out: read only where the run returned nonzero */
+    bool   lost_match_here;    /* out: a one-pass run shipped, without its match-here machine for a limit's sake */
+    bool   match_here_searches;/* out, where `one_pass_denied`: the artifact's match-here is the search, filtered */
 } CompileRun;
+
+/* Is this run of a compile a ONE-PASS RUN, one the compile may answer by
+ * running again without the one-pass search? Today only where the test lever
+ * `--harness=first-run-over` says so of every compile's first run. */
+static bool run_is_one_pass(const CompileRun *run, const PcrecEmitIn *in)
+{
+    return !run->one_pass_denied &&
+           pcrec_harness_lever_on(in ? in->harness : NULL, LEVER_FIRST_RUN_OVER);
+}
+
+/* Does row `r`, taken on a one-pass run, end it? */
+static bool row_ends_one_pass(const FitRung *r, bool may_hold)
+{
+    return r->ends_one_pass == FIT_OP_ENDS ||
+           (r->ends_one_pass == FIT_OP_HELD && !may_hold);
+}
+
+/* Says what became of a one-pass run (`how`) and by what (`what`: a row of
+ * `fit_rungs[]`, or how the match-here machine was lost), in the trace build and
+ * under the lever. A shipped compile prints nothing here. */
+static void one_pass_say(const PcrecEmitIn *in, const char *how, const char *what)
+{
+    const char *const part = in && in->part_role ? in->part_role : "-";
+#ifdef PCREC_CAND_TRACE
+    PCREC_CAND_TRACE_RECF("one-pass", part, "one-pass", "%s %s", how, what);
+#endif
+    if (pcrec_harness_lever_on(in ? in->harness : NULL, LEVER_FIRST_RUN_OVER))
+        fprintf(stderr, "FIRSTRUN\t%s\t%s\t%s\n", part, how, what);
+}
+
+/* Ends a one-pass run (`RUN_ONE_PASS_OVER`): everything the attempt and the run
+ * hold is released, and the driver returns the value. */
+static int one_pass_over(Ctx *cx, DfaMemo *memo, CompileRun *run, const char *what)
+{
+    one_pass_say(cx->emit_in, "ended", what);
+    run->end = RUN_ONE_PASS_OVER;
+    job_cleanup(cx);
+    pcrec_dfa_memo_free(memo);
+    return -1;
+}
 
 /* The label of a failure that is no verdict on the pattern; 0 of one that is. */
 static unsigned cause_label(PcrecCause cause)
@@ -2364,6 +2441,7 @@ static void fit_tables_selfcheck(Ctx *cx)
         fit_check(cx, r->on && !(r->on & ~(unsigned)FIT_L_ALL), "a row's label mask is unstated");
         fit_check(cx, r->fof != FIT_FOF_UNSTATED, "a row's fof cell is unstated");
         fit_check(cx, r->repeat != FIT_REP_UNSTATED, "a row's repeat cell is unstated");
+        fit_check(cx, r->ends_one_pass != FIT_OP_UNSTATED, "a row's ends_one_pass cell is unstated");
         fit_check(cx, r->sets.dd != FIT_DD_UNSTATED && r->sets.cr != FIT_CR_UNSTATED &&
                       r->sets.sdr != FIT_SDR_UNSTATED && r->sets.comp != FIT_COMP_UNSTATED,
                   "a row's sets cell is unstated");
@@ -2875,6 +2953,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
 {
     cause_say(emit_in, PCREC_CAUSE_NONE);
     this_run->end = RUN_REFUSED;
+    this_run->lost_match_here = this_run->match_here_searches = false;
+    const bool one_pass = run_is_one_pass(this_run, emit_in);
     pcrec_options defo;
     pcrec_default_options(&defo);
     if (opt) defo = *opt;   /* local copy: keeps params setjmp-safe */
@@ -3257,8 +3337,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.err = err;
         cx.opt = &defo;
         cx.xdeny = xdeny;
-        cx.tune_asked = this_run->again ? this_run->asked : defo.tune;
-        cx.tune_returned = this_run->again;
+        cx.tune_asked = this_run->tune_returned ? this_run->asked : defo.tune;
+        cx.tune_returned = this_run->tune_returned;
+        cx.one_pass_denied = this_run->one_pass_denied;
+        cx.needs_match_here = one_pass && !this_run->may_hold;
         cx.user_prefix = user_prefix;
         /* [EMIT-ENTRIES] the driver-tier emission input (NULL: the default
          * request), the same on every attempt of this compile. */
@@ -3551,6 +3633,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                 .dfa_disabled = dfa_disabled, .st_phase = st_phase,
                                 .comp_assembled = cx.comp_assembled };
             const FitRung *rung = fit_walk(&fs, labels);
+            if (one_pass && row_ends_one_pass(rung, this_run->may_hold))
+                return one_pass_over(&cx, &dmemo, this_run,
+                                     cx.needs_match_here && cx.job && cx.job->adfa.overflowed
+                                     ? "match-here-limit" : rung->name);
             switch (rung->act) {
             case FIT_TERM_NEXT: {
                 /* [ART-SIZE] A LADDER attempt's failure — for ANY reason: the
@@ -3580,6 +3666,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                      pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)),
                                      size_term_bar, st_rescue_ok,
                                      &final_k, &rescue, &capexcl);
+                    if (one_pass && rescue && row_ends_one_pass(fit_rung_of(FIT_UNROLL_RESCUE), this_run->may_hold))
+                        return one_pass_over(&cx, &dmemo, this_run, fit_rung_of(FIT_UNROLL_RESCUE)->name);
                     st_final_k = final_k; st_rescue = rescue; st_capexcl = capexcl;
                     st_phase = ST_FINAL;
                 }
@@ -3826,7 +3914,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * chain lives in this attempt's arena; its notes print on the
          * first attempt of the first run only, since every attempt resolves
          * the same inputs to the same chain. */
-        pcrec_find_resolve(&cx, attempt == 0 && !this_run->again);
+        pcrec_find_resolve(&cx, attempt == 0 && !this_run->notes_said);
         /* [MEASURE-SET] M0 THE MEASUREMENT SET, resolved beside the analysis
          * and for the same reason (a bad `--measures` refuses before the
          * parse): the named set, else the build's default (the LATEST set,
@@ -4562,6 +4650,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                  st_fc, st_sc, SIZE_TERM_LADDER_N + 1,
                                  cap_code, cap_tot, size_term_bar,
                                  st_rescue_ok, &fk, &rescue, &capexcl);
+                if (one_pass && rescue && row_ends_one_pass(fit_rung_of(FIT_UNROLL_RESCUE), this_run->may_hold))
+                    return one_pass_over(&cx, &dmemo, this_run, fit_rung_of(FIT_UNROLL_RESCUE)->name);
                 st_final_k = fk; st_rescue = rescue; st_capexcl = capexcl;
             }
             st_phase = ST_FINAL;
@@ -4639,6 +4729,13 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * the pattern to the VM (the size ladder's runs AFTER emission). */
         if (cx.want_ir && cx.job->fit.chosen != ENGM_VM) ir_refuse(&cx);
 
+        /* A one-pass run that lost its match-here machine, by the ladder's row
+         * or by the machine's own state limit, is HELD by `compile_fitted`,
+         * which runs today's compile next. That run says the notes below, so
+         * this one says none. */
+        const bool lost_match_here =
+            one_pass && (cx.anchored_dropped || cx.job->adfa.overflowed);
+
         /* [OPT-4] THE ADVISORY SIZE WARNING (Frank, 2026-08-29;
          * docs/spec/limits.md, cli.md). Emitted HERE — past both caps, on the
          * attempt that is about to succeed — so it describes the artifact the
@@ -4656,7 +4753,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * nothing below reads the result; that is what makes it safe for a
          * config to lower, where lowering a CAP could manufacture someone
          * else's build failure. */
-        if (defo.warn_emit_bytes && emit_tot > defo.warn_emit_bytes) {
+        if (!lost_match_here && defo.warn_emit_bytes && emit_tot > defo.warn_emit_bytes) {
             char why[128];
             if (cx.job->fit.chosen == ENGM_DFA)
                 /* true of a table machine and of one written as code */
@@ -4700,7 +4797,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * dropped — a single combined sentence would have to choose an order
          * to name two facts in, and this reads better as two short notes
          * than one long one. */
-        for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++)
+        for (size_t i = 0; !lost_match_here && i < sizeof fit_rungs / sizeof fit_rungs[0]; i++)
             if (fit_rungs[i].note.what && (fit_fired >> i & 1u))
                 size_drop_note(fit_rungs[i].note.what, fit_rungs[i].note.cost);
         /* [PATFACTS] `--emit-facts` (design §11): the facts no pass asked
@@ -4772,6 +4869,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         }
         /* [ARENA-SCOPES] L2: no scope open on a successful attempt, checked
          * before the first take so a refusal strands no taken string */
+        if (this_run->one_pass_denied)
+            this_run->match_here_searches = pcrec_dec_is_str(&cx, "DFA_MATCH", "search-filter");
         pcrec_scope_check_closed(&cx.arena);
         pcrec_lower_shared_check(&cx);
         /* [CHECKERS] U2c-2 and the frame stack balanced: every frame armed
@@ -4783,6 +4882,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         out->c_src = cx.job->out_c;   cx.job->out_c  = NULL;
         out->h_src = cx.job->out_h;   cx.job->out_h  = NULL;
         if (ir_out) { *ir_out = cx.job->out_ir; cx.job->out_ir = NULL; }
+        this_run->lost_match_here = lost_match_here;
+        if (lost_match_here)
+            one_pass_say(emit_in, "lost-match-here",
+                         cx.anchored_dropped ? "drop-anchored" : "match-here-limit");
         job_cleanup(&cx);
         pcrec_dfa_memo_free(&dmemo);
         return 0;
@@ -4851,16 +4954,43 @@ static bool tune_return_applies(const CompileRun *run, const pcrec_options *opt,
  * size limit forced another artifact. Every other option stays the caller's.
  * If none fits, the FIRST refusal is the answer: it speaks of the position
  * that was asked for. A run that BROKE ends the compile and reports its own
- * failure, since it gave no verdict. */
+ * failure, since it gave no verdict.
+ *
+ * Before any of that, A ONE-PASS RUN THAT DID NOT FIT (`run_is_one_pass`) is
+ * answered by today's compile, a second whole run with `one_pass_denied`,
+ * which stays set for the runs after it. Either the first run ended
+ * (`RUN_ONE_PASS_OVER`), or it shipped without its match-here machine and its
+ * artifact is HELD: a match-here that was one attempt must not become one
+ * that grows with the text, so the held artifact ships only where today's
+ * match-here is a search too. Where today's compile is refused the refusal
+ * stands. An artifact with a listing beside it is not held, since the listing
+ * is written once, and a compound's part is not: its run ends. */
 static int compile_fitted(const char *pattern, const pcrec_options *opt,
                           pcrec_output *out, pcrec_error *err, char **ir_out,
                           const RxtDefs *defs, PcrecComposeFn compose,
                           PcrecFactsHook facts_hook, void *facts_ud,
                           const PcrecEmitIn *emit_in, int *describe_ncap)
 {
-    CompileRun run = { .again = false, .end = RUN_REFUSED };
+    CompileRun run = { .end = RUN_REFUSED,
+                       .one_pass_denied = emit_in && emit_in->one_pass_denied,
+                       .may_hold = out && !ir_out && !facts_hook &&
+                                   !(emit_in && emit_in->part_role) };
     int rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
                             facts_hook, facts_ud, emit_in, describe_ncap, &run);
+    const bool holds = rc == 0 && run.lost_match_here;
+    if (holds || (rc != 0 && run.end == RUN_ONE_PASS_OVER)) {
+        pcrec_output held = { 0 };
+        if (holds) held = *out;
+        run.notes_said = run.one_pass_denied = true;
+        rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
+                            facts_hook, facts_ud, emit_in, describe_ncap, &run);
+        if (holds) {
+            const bool ships = rc == 0 && run.match_here_searches;
+            one_pass_say(emit_in, "held", ships ? "ships" : "dropped");
+            pcrec_output_free(ships ? out : &held);
+            if (ships) *out = held;
+        }
+    }
     pcrec_options other;
     pcrec_default_options(&other);
     if (opt) other = *opt;
@@ -4869,7 +4999,7 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
     pcrec_error first;
     if (err) first = *err;
     run.asked = other.tune;
-    run.again = true;
+    run.tune_returned = run.notes_said = true;
     for (size_t i = 0; i < sizeof TUNE_RETURN / sizeof TUNE_RETURN[0]; i++) {
         if (TUNE_RETURN[i] == run.asked) continue;
         other.tune = TUNE_RETURN[i];
