@@ -54,6 +54,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: critic, the timing here (owner's window) and on the Mac, then the kit row (R-62)
   refs: D238; docs/dev/lanes/findwhy_report.md; memfn/docs/requests.md R-62; captures step 4 ([ENG-TDFA]) waits for its verdict before its switch-on
   Today's search asks a chain of compares at each byte and gcc joins its step with the caller's; over three compares it costs 1.5 to 2.9 times the plain DFA walk's loop.
+  - [WALK-APART] STATE:not-started — the byte loop kept apart from the near-miss step where its test has two or three compares, no table
+    filed: 2026-12-26 main, from the owner's question on `\b(\d{4})\b`
+    status (2026-12-26): cause proven by lane findwhy (gcc joins the two `c++`: 3 cycles a byte against 1; clang does not); 27 slow patterns; the rule over 2 compares FAILED that night; nothing built
+    trigger: tonight's loop-mend verdict (the same own cursor); then his word
+    refs: docs/dev/lanes/findwhy_report.md section 1; `(?m).$` is the counter-case, where the joined form is 1.4 times faster
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
     status (2026-12-26): filed as R-64; the kit's, on the Mac
