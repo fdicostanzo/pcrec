@@ -56,6 +56,10 @@ error in the matcher — see [using the matcher from C](using-the-matcher-from-c
 for the code table and [tuning and limits](tuning-and-limits.md) for
 where each budget comes from and how to raise it.
 
+Before a search gives up it checks whether the rest of the text lacks
+something every match must contain, and answers "no match" if so. A
+give-up you do see is one that check could not settle.
+
 ## Where to ask
 
 pcrec is pre-1.0 and still moving — if a refusal seems wrong (a

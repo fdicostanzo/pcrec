@@ -389,12 +389,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   NOTE (2026-11-18): architecture note docs/design/req_lookaround_arch.md ACCEPTED (review r50); Frank ruled context-producer-home (ONE span, one producer); remodel-go is the manager's call; both in docs/design/plan_row_bodies/REQ-LOOKAROUND.md
   - [REQ-LOOKAHEAD-BYTE] STATE:not-started — a byte that a positive lookahead needs joins the needed set
     filed: 2026-12-25 main (lane k262's question)
-    status (2026-12-25): not started, no go
+    status (2026-12-25): not started, no go; K262's fix leaves it as it is: a give-up on a text without such a byte still stands, and with the byte in the fact it would be asked for there at no cost to other searches
     trigger: the next edit of src/facts/req.c for its own reason, or the owner's word
     witness: `(?=([a-z]+)+@)a` on 30 `a`s gives up (-2), with and without `^`; the needed `@` is never tested. A change of the FACT (src/facts/req.c), not of a reader; the byte may stand past the match's end, so every reader that places it inside the match is checked first
   - [REQ-TEST-LATE] STATE:not-started — the needed-byte test runs only once an attempt has cost as much as the read would
     filed: 2026-12-25 main (session 164), from review r377 F4
-    status (2026-12-25): an idea, neither designed nor measured
+    status (2026-12-25): the correctness half is built by K262's fix (lane k262late): asked where a search would give up, so no such give-up is left. Left over: a search that is slow and does NOT spend its budget still pays for the whole of it; neither designed nor measured
     trigger: a tokenizer-like caller (`\G`, start moved up) or bench cell where the per-call read is a measurable share; or a second such loss
     refs: K262; decisions D236, D77; [REQ-PAST-LAST]; docs/dev/reviews/2026-12-25-r377-k262-code.md
     Aim: no give-up, and no read on calls that fail or match at once. Costs to weigh: a check in the step count, one more state to test.

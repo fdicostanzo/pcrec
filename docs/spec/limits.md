@@ -66,6 +66,8 @@
 
 <a id="s2-p1"></a>[2¶1] `PCREC_ERR_INTERNAL` (`-6`) lies below `PCREC_ERR_FLOOR` and is not a give-up; it reports the artifact detecting its own inconsistency (`match_api.md` §4). Which entries can return which code, the obligation on composed call sites to trap below the floor, and why a DFA artifact emits these constants without returning them are `match_api.md` §4.
 
+<a id="s2-p2"></a>[2¶2] **A search answers no match in place of a give-up where the text proves it.** Before an entry that searches (`<prefix>_search`, `<prefix>_search_in`, `<prefix>_next`, `<prefix>_next_n`) returns a give-up, it asks whether the subject, from the attempt that gave up to its end, lacks a byte or the run every match contains (`tuning.md` §2.27, §2.28: every member of the necessary set, and the necessary run whole). If it does, the answer is no match; otherwise the give-up stands. The question runs at a give-up only, reads the rest of the subject once for each needed byte and once for the run, and counts against no budget. So a caller that sets a low budget to bound a call's time gets one more linear read on a call that spends it, and sees no match where the code would have said less. It does not make every no match reachable: a give-up on a subject that holds all of these stands. The anchored entries (`<prefix>_match`, `<prefix>_match_caps` and their `_in` forms) do not ask, nor does the step by which `<prefix>_next` looks for a non-empty match where the last one was empty. An `_in` call whose two capacities are exactly the fast tier's (§3.2¶3) does not ask on `PCREC_ERR_FRAMES`.
+
 <a id="s3"></a>
 ## 3. The numbers
 

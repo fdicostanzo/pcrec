@@ -43,6 +43,10 @@ scaffolding version, which changes far more often than a release does. See
   of `\bkey=[a-z]+[^#]*d\b` at the end of 256 KiB takes 25,000 instructions
   instead of 4.5 million. On texts dense in matches 13 of 236 patterns of the
   test corpus cost over 5% more, 16% at worst. No answer changes.
+- **A search answers no match, not a give-up, where the rest of the text lacks
+  something every match contains** (`docs/spec/limits.md` §2). It asks when it
+  is about to give up, so a search that ends normally costs what it did.
+  `^(?=([a-z]+)+@)a(?=(@))` on thirty `a`s used to return `PCREC_ERR_STEPS`.
 - **`rx_info.subject_ceiling` is a promise now** (`docs/spec/match_api.md`
   §6): with a figure over 1, no search gives up for want of frames on a text
   of at most that many bytes, on the default storage. It used to leave out
