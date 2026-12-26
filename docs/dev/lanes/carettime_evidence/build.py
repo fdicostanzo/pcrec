@@ -1,5 +1,5 @@
 """builds and COUNTS the timed population (no timing).   build.py [WORD]      env J (processes, default 4), OUT (default scratch/carettime/b)
-A row = one pattern in one encoding (pop.py). Three artifacts, gcc -O2: `ta` today (build/pcrec), `tb` the same under another name, `nw` (build/pcrec-harness --harness=one-pass-caret).
+A row = one pattern in one encoding (pop.py). Three artifacts, gcc -O2: `ta` today (build/pcrec), `tb` the same under another name, `zw` (build/pcrec-harness --harness=one-pass-caret).
 OUT/KEY/{x,t/*}; OUT.rows.tsv one line a row; OUT.cells.tsv one line a cell: key grp enc text bytes call kind named matches rc_today rc_new ins_today ins_new state pattern
 state: ok | long (a pass over CAP instructions: counted, not timed) | WRONG (the answers differ, or only the new search gives up) | lost (no count in 20 s) | still-moved (a `still` pattern that moved)
 A `listed` or `later` pattern gets three more texts, picked by counts at 4 KiB from the words of its own machine (reread_evidence/census.py): `worst` (the page's, as recorded),
@@ -21,15 +21,15 @@ def one(r):
     enc,p=r['enc'],r['pat'];key=hashlib.sha256((r['grp']+'|'+enc+'|').encode()+p.encode('latin1')).hexdigest()[:10];d=OUT+'/'+key;os.makedirs(d+'/t',exist_ok=True);show=p.encode('latin1').decode('latin1').encode('unicode_escape').decode()
     row=dict(key=key,grp=r['grp'],enc=enc,moved='',scan='',size='',why='',pat=show)
     try:
-        for pre,tool,ex in(('ta','pcrec',()),('tb','pcrec',()),('nw','pcrec-harness',('--harness=one-pass-caret',))):
+        for pre,tool,ex in(('ta','pcrec',()),('tb','pcrec',()),('zw','pcrec-harness',('--harness=one-pass-caret',))):
             q=pc(tool,ex,enc,p,pre,f'{d}/{pre}.c')
             if q.returncode:row['why']='refused '+pre+' '+q.stderr.decode('latin1')[:100].replace('\n',' ');return row,[]
             z=subprocess.run(['gcc','-O2','-w','-c',f'{d}/{pre}.c','-o',f'{d}/{pre}.o'],capture_output=True,text=True,timeout=300)
             if z.returncode:row['why']='gcc '+z.stderr[:100].replace('\n',' ');return row,[]
-        a,b=(open(f'{d}/{x}.c',encoding='latin1').read() for x in('ta','nw'));norm=lambda c,x:re.sub(r'\b%s(?=_|\b)'%x,'rx',c).replace(x.upper()+'_','RX_').replace(x+'.h','rx.h')
-        row['moved']=str(int(norm(a,'ta')!=norm(b,'nw')));st=lambda c,x:(re.search(r'#define %s_DFA_SCAN "([^"]*)"'%x,c) or [0,'-'])[1];row['scan']=st(a,'TA')+'>'+st(b,'NW')
-        row['size']=' '.join(str(sum(map(int,subprocess.run(['size',f'{d}/{x}.o'],capture_output=True,text=True).stdout.splitlines()[1].split()[:2]))) for x in('ta','nw'))
-        z=subprocess.run(['gcc','-O2','-w','-I',d,H+'/drv.c',d+'/ta.o',d+'/tb.o',d+'/nw.o','-o',d+'/x'],capture_output=True,text=True)
+        a,b=(open(f'{d}/{x}.c',encoding='latin1').read() for x in('ta','zw'));norm=lambda c,x:re.sub(r'\b%s(?=_|\b)'%x,'rx',c).replace(x.upper()+'_','RX_').replace(x+'.h','rx.h')
+        row['moved']=str(int(norm(a,'ta')!=norm(b,'zw')));st=lambda c,x:(re.search(r'#define %s_DFA_SCAN "([^"]*)"'%x,c) or [0,'-'])[1];row['scan']=st(a,'TA')+'>'+st(b,'ZW')
+        row['size']=' '.join(str(sum(map(int,subprocess.run(['size',f'{d}/{x}.o'],capture_output=True,text=True).stdout.splitlines()[1].split()[:2]))) for x in('ta','zw'))
+        z=subprocess.run(['gcc','-O2','-w','-I',d,H+'/drv.c',d+'/ta.o',d+'/tb.o',d+'/zw.o','-o',d+'/x'],capture_output=True,text=True)
         if z.returncode:row['why']='link '+z.stderr[:200].replace('\n',' ');return row,[]
         texts=list(r['texts']);valid=lambda b:enc!='utf8' or not _bad(b)
         def ask(jobs,t):
@@ -39,7 +39,7 @@ def one(r):
             return [l.split('\t') for l in o.splitlines()]
         if r['probe']:
             cs=[]
-            for x in('ta','nw'):cs.append(norm(open(f'{d}/{x}.c',encoding='latin1').read(),x))
+            for x in('ta','zw'):cs.append(norm(open(f'{d}/{x}.c',encoding='latin1').read(),x))
             ts={t[1:] for c in cs for t in census.texts(p,c,random.Random(p))[0]};ts|={(u,b'') for u,s in ts}|{(u[:2]+b' ',s) for u,s in ts};ts=sorted(t for t in ts if t[0]);jobs=[];by={}
             for i,(u,s) in enumerate(ts):
                 b=pop.rep(b'',u,s,4096)

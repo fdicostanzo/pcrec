@@ -42,7 +42,7 @@ SHAPE=[('byte',r'(?:^|\s)#(\w+)$',('','a','')),('byte',r'(\A|\s)@(\w+)\z',('','a
  ('byte',r'(?:^|,)a.*zz',('','a',',az')),('byte',r'(?:^|,)a.*zz',('','azz','')),('utf8',r'(?:^|x)[^#]*##(?=;)',('','x#a#','')),('utf8',r'(?:^|\b)"[^\x{e9}]*=',('','"ab=','')),('byte',r'(?:^|\b)"[^\xe9]*=',('','"ab=','')),
  ('utf8',r'(?:^|\s)#(\p{L}+)$',('','a','')),('utf8',r'(?:^|,)(\p{L}+)=(.*)$',('','a','')),('utf8',r'(?:^|\W)@(\p{L}+)(?!\w)$',('','a',''))]
 # do not move: no `^`; `^` on every branch; `\G`; one byte value before every start. new == today is checked when they are built
-STILL=['foo','[a-z]+\\d','\\bkey=\\w+','(a|b)*c','"[^"\\n]*"','\\d{2,4}-\\d\\d','(?:cat|dog)s?','\\w+@\\w+\\.\\w+','.*=\\d','[^,\\n]*','^foo','^\\w+\\s','^(?:a|b)+c','\\A[^;]*;','(?m)^\\w+:','(?m)^#.*$','\\Gfoo','(?:^|\\n)abc','(?m)\\w+$','(?:\\A|(?<=/))\\.\\.']
+STILL=['foo','[a-z]+\\d','\\bkey=\\w+','(a|b)*c','"[^"\\n]*"','\\d{2,4}-\\d\\d','(?:cat|dog)s?','\\w+@\\w+\\.\\w+','.*=\\d','[^,\\n]*','^foo','^\\w+\\s','^(?:a|b)+c','\\A[^;]*;','(?m)^\\w+:','(?m)^#.*$','\\Gfoo','(?:^|(?<=\\n))abc','(?m)\\w+$','(?:\\A|(?<=/))\\.\\.']
 def made(enc):
     """r385's hand-made patterns, from its generator with the review's seeds, and the texts that go with each"""
     s=open(L+'caretua3fix_evidence/handmade.py').read();a=sys.argv;sys.argv=['','',enc,{'byte':'385','utf8':'386'}[enc],'1','/dev/null'];g={'__file__':L+'caretua3fix_evidence/handmade.py'}
@@ -67,8 +67,9 @@ def rows():
             for nm,e,p,a,b,c,calls in PAGE:
                 if (e,p)==(enc,q):t+=[('p%d-'%len(t)+nm.replace(' ','_'),n,rep(a.encode(),b.encode(),c.encode(),n),calls,nm) for n in((4096,65536,262144) if nm=='exactly here' else (4096,16384) if nm=='gain' and 'A' in calls else K)]
             t+=[('p%d-tiny'%len(t),len(b),b,'S',nm) for nm,e,p,b in TINY if (e,p)==(enc,q)];yield dict(grp='page',enc=enc,pat=q,texts=t,worst=None,probe=False)
-        for e,p,(a,b,c) in SHAPE:
-            if e==enc:yield dict(grp='shape',enc=enc,pat=p,texts=[x for x in ordinary(u,'AS')]+[('tail',n,rep(a.encode(),b.encode(),c.encode(),n),'ASM','') for n in K],worst=None,probe=False)
+        for p in dict.fromkeys(x[1] for x in SHAPE if x[0]==enc):
+            tails=[x[2] for x in SHAPE if x[:2]==(enc,p)]
+            yield dict(grp='shape',enc=enc,pat=p,texts=[*ordinary(u,'AS')]+[('tail%s'%(i or ''),n,rep(a.encode(),b.encode(),c.encode(),n),'ASM','') for i,(a,b,c) in enumerate(tails) for n in K],worst=None,probe=False)
         for p,f in made(enc):
             t=[];cod='utf8' if u else 'latin1'
             for n in K:

@@ -1,0 +1,20 @@
+limits read back from the rule: 10 named, 7 kinds, 0 wrong
+the counted figures, 1 % noise                                 ON           
+noise 3 %                                                      ON           
+time a fifth above the count everywhere                        OWNER M3     
+` foo ` at 3.4                                                 OWNER M2     
+quoted CSV, UTF-8, at 4.4: under its kind, over its own        OWNER M2     
+a no-match text at 4.6                                         OWNER M3     
+the same at 3.9                                                ON           
+ordinary text never under a half                               OWNER M1     
+only the log at 0.55                                           OWNER M1     
+a noisy box                                                    NO VERDICT   
+counters shared in a tenth of the cells                        NO VERDICT   
+over against one copy of today, within against the other       OPEN         
+a cell missing                                                 RED          
+an answer moved                                                RED          
+only the new search gives up                                   RED          
+red beats everything                                           RED          
+no ratio over 1.4                                              ON           
+timed again: 1 cells, the planted one among them: True
+SELFTEST PASS

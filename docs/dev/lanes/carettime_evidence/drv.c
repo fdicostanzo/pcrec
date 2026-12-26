@@ -1,4 +1,4 @@
-/* carettime driver: three artifacts of ONE pattern: ta (today), tb (the same C under another name: the null arm), nw (the one-pass search).
+/* carettime driver: three artifacts of ONE pattern: ta (today), tb (the same C under another name: the null arm), zw (the one-pass search).
  *   x count            stdin: "CALL PATH" lines. One line each: arm answers and instructions of ONE pass; stops nothing on a difference, says it
  *   x time ROUND REPS NS   stdin the same. Medians of REPS samples per arm (the order of the arms turns), one untimed pass before each sample
  * CALL: A find-all | S one search from 0 | M one match-here at position 1.
@@ -18,9 +18,9 @@
 #include "ta.h"
 typedef int F(const unsigned char *, size_t, size_t, ptrdiff_t (*)[2]);
 typedef ptrdiff_t M(const rx_ctx *);
-extern F tb_search, nw_search;
-extern M tb_match, nw_match;
-static const struct { const char *n; F *f; M *m; } T[3] = { { "today", ta_search, ta_match }, { "twin", tb_search, tb_match }, { "new", nw_search, nw_match } };
+extern F tb_search, zw_search;
+extern M tb_match, zw_match;
+static const struct { const char *n; F *f; M *m; } T[3] = { { "today", ta_search, ta_match }, { "twin", tb_search, tb_match }, { "new", zw_search, zw_match } };
 typedef struct { unsigned long h; long m; int rc; size_t end; } R;
 static unsigned char *s; static size_t n;
 static __attribute__((noinline)) R pass(int j, char call)

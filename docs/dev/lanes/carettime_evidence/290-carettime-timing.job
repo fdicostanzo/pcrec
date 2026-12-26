@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# 290-carettime-timing: the one-pass caret search against today's, pinned timing (lane carettime; rule: docs/dev/lanes/carettime_rule.md)
+# Owner-cleared window only: MAIN queues it (not-before is main's to add). Needs the build of 289-carettime-build in scratch.
+# 3 rounds (separate processes) of 7 samples: in the last such night run that kept the 95th percentile of the null arm between 0.8 and 4.4 %
+set -u
+M=/home/pcrec/projects/pcrec E=/home/pcrec/projects/pcrec/worktrees/carettime/docs/dev/lanes/carettime_evidence
+case "${1:-}" in
+  --dry-run) n=$(python3 -B "$E/time.py" --dry | sed -n 's/^\([0-9]*\) runs$/\1/p'); [ -n "$n" ] || exit 1
+    echo "would run python3 -B $E/time.py"; echo "boxqueue: cap 900"; echo "boxqueue: patience none"; echo "boxqueue: est 360"
+    echo "boxqueue: idle-ok"; echo "boxqueue: expect runs=$n lines=^run .* rc 0 "; exit 0 ;;
+  --ready) l=$(cut -d. -f1 /proc/loadavg); if [ "$l" -ge 2 ]; then echo "box not quiet: load $l"; exit 75; fi
+    if "$M/scripts/loadshame" --present >/dev/null 2>&1; then exit 0; fi; echo "box not quiet (loadshame --present names a loader)"; exit 75 ;;
+esac
+exec python3 -B "$E/time.py"
