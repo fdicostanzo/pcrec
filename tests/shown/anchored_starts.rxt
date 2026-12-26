@@ -1,0 +1,714 @@
+# Start anchors on some branches, look-arounds, never-matching branches and possessive ends.
+# Patterns shown to the owner (tests/shown/CLAUDE.md). Generated from the .gen.py beside this file;
+# every expectation is libpcre2 10.46's.
+
+pattern (?>abc)d
+features all
+m "-- abcd --" 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abcd \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n "abc abd"
+n ""
+m "ababcd" 2 6
+m "abcabcd" 3 7
+ms 1 "abcd abcd" 5 9
+ns 4 "abcd"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg "abcd ; abcd ; abcd" 3
+
+# pcre2-only
+pattern (?>abc)d
+features all
+encoding utf8
+m "-- abcd --" 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abcd \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n "abc abd"
+n ""
+m "ababcd" 2 6
+m "abcabcd" 3 7
+ms 1 "abcd abcd" 5 9
+ns 4 "abcd"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg "abcd ; abcd ; abcd" 3
+
+pattern ^a|(?:b|c)*+$
+features all
+m "-bcbc" 1 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bcbc" 10 14
+m "bcbcx" 5 5
+m "" 0 0
+m "a-bc" 0 1
+m "x a" 3 3
+m "abcx" 0 1
+ms 1 "a" 1 1
+ms 1 "abc" 1 3
+ms 2 "ab" 2 2
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 0 1
+mg "bcbc ; bcbc ; bcbc" 2
+
+pattern ((?<=\W)x)
+features all
+m "-- x --" 3 4
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+g 1 10 11
+n "ax"
+n ""
+n "x"
+m " x" 1 2
+g 1 1 2
+m "xx x" 3 4
+g 1 3 4
+ms 1 " x" 1 2
+g 1 1 2
+ms 1 "ax x" 3 4
+g 1 3 4
+m "\xc3\xa9x \xe2\x82\xacx" 2 3
+g 1 2 3
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaax"
+mg "x ; x ; x" 2
+
+# pcre2-only
+pattern ((?<=\W)x)
+features all
+encoding utf8
+m "-- x --" 3 4
+g 1 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 x \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+g 1 10 11
+n "ax"
+n ""
+n "x"
+m " x" 1 2
+g 1 1 2
+m "xx x" 3 4
+g 1 3 4
+ms 1 " x" 1 2
+g 1 1 2
+ms 1 "ax x" 3 4
+g 1 3 4
+m "\xc3\xa9x \xe2\x82\xacx" 2 3
+g 1 2 3
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaax"
+mg "x ; x ; x" 2
+
+pattern (?:^|x)[a-z]*;
+features all
+m "-xab; --" 1 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xab; \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n "xab"
+n ""
+m "ab;" 0 3
+m ";" 0 1
+n "a1;"
+ns 1 "ab;"
+ns 1 "xab;"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;" 0 31
+mg "xab; ; xab; ; xab;" 3
+
+# pcre2-only
+pattern (?:^|x)[a-z]*;
+features all
+encoding utf8
+m "-xab; --" 1 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xab; \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n "xab"
+n ""
+m "ab;" 0 3
+m ";" 0 1
+n "a1;"
+ns 1 "ab;"
+ns 1 "xab;"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;" 0 31
+mg "xab; ; xab; ; xab;" 3
+
+pattern (?:^|,)[a-c]+\d
+features all
+m "-,abc1 --" 1 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,abc1 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+n ",abd1"
+n ""
+m "ab1" 0 3
+n "xab1"
+n ",1"
+ns 1 "ab1"
+ms 1 "ab1,c2" 3 6
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1" 0 31
+mg ",abc1 ; ,abc1 ; ,abc1" 3
+
+# pcre2-only
+pattern (?:^|,)[a-c]+\d
+features all
+encoding utf8
+m "-,abc1 --" 1 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,abc1 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+n ",abd1"
+n ""
+m "ab1" 0 3
+n "xab1"
+n ",1"
+ns 1 "ab1"
+ms 1 "ab1,c2" 3 6
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1" 0 31
+mg ",abc1 ; ,abc1 ; ,abc1" 3
+
+pattern \G(?!(b+)+#)a(?=(@))
+features all
+m "a@ --" 0 1
+g 1 -1 -1
+g 2 1 2
+m "a@ \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+g 1 -1 -1
+g 2 1 2
+n "a#"
+n ""
+n " a@"
+n "ba@"
+ms 1 " a@" 1 2
+g 1 -1 -1
+g 2 2 3
+ns 1 "a@a@"
+ms 2 "a@a@" 2 3
+g 1 -1 -1
+g 2 3 4
+n "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+n "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@"
+mg "a@a@a@" 1
+
+# pcre2-only
+pattern \G(?!(b+)+#)a(?=(@))
+features all
+encoding utf8
+m "a@ --" 0 1
+g 1 -1 -1
+g 2 1 2
+m "a@ \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+g 1 -1 -1
+g 2 1 2
+n "a#"
+n ""
+n " a@"
+n "ba@"
+ms 1 " a@" 1 2
+g 1 -1 -1
+g 2 2 3
+ns 1 "a@a@"
+ms 2 "a@a@" 2 3
+g 1 -1 -1
+g 2 3 4
+n "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+n "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@"
+mg "a@a@a@" 1
+
+pattern ^a|(?!)b
+features all
+m "a --" 0 1
+m "a \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+n "b"
+n ""
+m "ab" 0 1
+n "ba"
+ns 1 "aa"
+ns 1 "ab"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 0 1
+mg "a ; a ; a" 1
+
+# pcre2-only
+pattern ^a|(?!)b
+features all
+encoding utf8
+m "a --" 0 1
+m "a \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+n "b"
+n ""
+m "ab" 0 1
+n "ba"
+ns 1 "aa"
+ns 1 "ab"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 0 1
+mg "a ; a ; a" 1
+
+pattern (?!)a
+features all
+n "-- b --"
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 b \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "a"
+n ""
+n "aaa"
+ns 1 "aa"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg "b ; b ; b" 0
+
+# pcre2-only
+pattern (?!)a
+features all
+encoding utf8
+n "-- b --"
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 b \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "a"
+n ""
+n "aaa"
+ns 1 "aa"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg "b ; b ; b" 0
+
+pattern x(\w+)@[a-z]+[a-z]{3}(?=([.!]))
+features all
+m "-- xuser@example. --" 3 16
+g 1 4 8
+g 2 16 17
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xuser@example. \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 23
+g 1 11 15
+g 2 23 24
+n "xuser@abc."
+n ""
+n "x@abcd!"
+n "xu@abcd"
+m "xu@abcd!" 0 7
+g 1 1 2
+g 2 7 8
+ms 4 "xu@abcd! xv@wxyz." 9 16
+g 1 10 11
+g 2 16 17
+n "xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+n "xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!" 0 62
+g 1 1 31
+g 2 62 63
+mg "xuser@example. ; xuser@example. ; xuser@example." 3
+
+# pcre2-only
+pattern x(\w+)@[a-z]+[a-z]{3}(?=([.!]))
+features all
+encoding utf8
+m "-- xuser@example. --" 3 16
+g 1 4 8
+g 2 16 17
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xuser@example. \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 23
+g 1 11 15
+g 2 23 24
+n "xuser@abc."
+n ""
+n "x@abcd!"
+n "xu@abcd"
+m "xu@abcd!" 0 7
+g 1 1 2
+g 2 7 8
+ms 4 "xu@abcd! xv@wxyz." 9 16
+g 1 10 11
+g 2 16 17
+n "xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+n "xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!" 0 62
+g 1 1 31
+g 2 62 63
+mg "xuser@example. ; xuser@example. ; xuser@example." 3
+
+pattern ^([a-z]+\s)+(?=(\d\d))
+features all
+m "ab cd 12 --" 0 6
+g 1 3 6
+g 2 6 8
+m "ab cd 12 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 6
+g 1 3 6
+g 2 6 8
+n "ab cd 1"
+n ""
+m "ab 12" 0 3
+g 1 0 3
+g 2 3 5
+n " ab 12"
+n "ab12"
+ns 1 "ab 12"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 12" 0 31
+g 1 0 31
+g 2 31 33
+mg "ab cd 12 ; ab cd 12 ; ab cd 12" 1
+
+# pcre2-only
+pattern ^([a-z]+\s)+(?=(\d\d))
+features all
+encoding utf8
+m "ab cd 12 --" 0 6
+g 1 3 6
+g 2 6 8
+m "ab cd 12 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 6
+g 1 3 6
+g 2 6 8
+n "ab cd 1"
+n ""
+m "ab 12" 0 3
+g 1 0 3
+g 2 3 5
+n " ab 12"
+n "ab12"
+ns 1 "ab 12"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 12" 0 31
+g 1 0 31
+g 2 31 33
+mg "ab cd 12 ; ab cd 12 ; ab cd 12" 1
+
+pattern (?:^a)?^b
+features all
+n "ab --"
+n "ab \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "a b"
+n ""
+m "b" 0 1
+n "xb"
+n "xab"
+n "aab"
+ns 1 "ab"
+ns 1 "b"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg "ab ; ab ; ab" 0
+
+# pcre2-only
+pattern (?:^a)?^b
+features all
+encoding utf8
+n "ab --"
+n "ab \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "a b"
+n ""
+m "b" 0 1
+n "xb"
+n "xab"
+n "aab"
+ns 1 "ab"
+ns 1 "b"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg "ab ; ab ; ab" 0
+
+pattern (a|b|c)+d
+features all
+m "-- abcd --" 3 7
+g 1 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abcd \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 12 13
+n "abc"
+n ""
+n "d"
+m "ad bd" 0 2
+g 1 0 1
+m "abxcd" 3 5
+g 1 3 4
+ms 1 "abcd" 1 4
+g 1 2 3
+ns 4 "abcd"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaad" 0 31
+g 1 29 30
+mg "abcd ; abcd ; abcd" 3
+
+# pcre2-only
+pattern (a|b|c)+d
+features all
+encoding utf8
+m "-- abcd --" 3 7
+g 1 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abcd \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 12 13
+n "abc"
+n ""
+n "d"
+m "ad bd" 0 2
+g 1 0 1
+m "abxcd" 3 5
+g 1 3 4
+ms 1 "abcd" 1 4
+g 1 2 3
+ns 4 "abcd"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaad" 0 31
+g 1 29 30
+mg "abcd ; abcd ; abcd" 3
+
+pattern (?:(b|c)|^\b)*ba{1,3}.*+$
+features all
+m "-bcbaaa" 1 7
+g 1 2 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bcbaaa" 10 16
+g 1 11 12
+n "bcbx"
+n ""
+n ",a"
+m "ba" 0 2
+g 1 -1 -1
+m "cbaz" 0 4
+g 1 0 1
+m "ba\x0a" 0 2
+g 1 -1 -1
+n "ba\x0ax"
+ns 1 "ba"
+ms 1 "xcba" 1 4
+g 1 1 2
+n "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+n ",a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a"
+mg "bcbaaa ; bcbaaa ; bcbaaa" 1
+
+# pcre2-only
+pattern (?:(b|c)|^\b)*ba{1,3}.*+$
+features all
+encoding utf8
+m "-bcbaaa" 1 7
+g 1 2 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bcbaaa" 10 16
+g 1 11 12
+n "bcbx"
+n ""
+n ",a"
+m "ba" 0 2
+g 1 -1 -1
+m "cbaz" 0 4
+g 1 0 1
+m "ba\x0a" 0 2
+g 1 -1 -1
+n "ba\x0ax"
+ns 1 "ba"
+ms 1 "xcba" 1 4
+g 1 1 2
+n "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+n ",a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a"
+mg "bcbaaa ; bcbaaa ; bcbaaa" 1
+
+pattern (?:^|\s)#(\w+)$
+features all
+m "- #tag" 1 6
+g 1 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80  #tag" 10 15
+g 1 12 15
+n " #tag!"
+n ""
+m "#t" 0 2
+g 1 1 2
+n "x#t"
+n "#"
+m "#t\x0a" 0 2
+g 1 1 2
+m "#a #b" 2 5
+g 1 4 5
+ns 1 "#t"
+ns 1 " #t"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 0 31
+g 1 1 31
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg " #tag ;  #tag ;  #tag" 1
+
+# pcre2-only
+pattern (?:^|\s)#(\w+)$
+features all
+encoding utf8
+m "- #tag" 1 6
+g 1 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80  #tag" 10 15
+g 1 12 15
+n " #tag!"
+n ""
+m "#t" 0 2
+g 1 1 2
+n "x#t"
+n "#"
+m "#t\x0a" 0 2
+g 1 1 2
+m "#a #b" 2 5
+g 1 4 5
+ns 1 "#t"
+ns 1 " #t"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 0 31
+g 1 1 31
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg " #tag ;  #tag ;  #tag" 1
+
+pattern (?s)(?:^|\n)BEGIN(.*)$
+features all
+m "-\x0aBEGIN one\x0atwo" 1 15
+g 1 7 15
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 BEGIN one\x0atwo"
+n "xBEGIN"
+n ""
+m "BEGIN" 0 5
+g 1 5 5
+m "BEGIN\x0a" 0 6
+g 1 5 6
+n "BEGI"
+n " BEGIN"
+ns 1 "BEGIN"
+ns 1 "\x0aBEGIN x"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg "BEGIN one\x0atwo ; BEGIN one\x0atwo ; BEGIN one\x0atwo" 1
+
+# pcre2-only
+pattern (?s)(?:^|\n)BEGIN(.*)$
+features all
+encoding utf8
+m "-\x0aBEGIN one\x0atwo" 1 15
+g 1 7 15
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 BEGIN one\x0atwo"
+n "xBEGIN"
+n ""
+m "BEGIN" 0 5
+g 1 5 5
+m "BEGIN\x0a" 0 6
+g 1 5 6
+n "BEGI"
+n " BEGIN"
+ns 1 "BEGIN"
+ns 1 "\x0aBEGIN x"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg "BEGIN one\x0atwo ; BEGIN one\x0atwo ; BEGIN one\x0atwo" 1
+
+pattern (?:^|,).*?\d\b
+features all
+m "-,ab1 --" 0 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,ab1 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 14
+n ",ab1c"
+n ""
+m "1" 0 1
+m "a1 b" 0 2
+m "x,9" 0 3
+m "a1b,c2" 0 6
+ms 1 "a1,b2" 2 5
+ns 1 "a1"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1" 0 31
+mg ",ab1 ; ,ab1 ; ,ab1" 3
+
+# pcre2-only
+pattern (?:^|,).*?\d\b
+features all
+encoding utf8
+m "-,ab1 --" 0 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,ab1 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 14
+n ",ab1c"
+n ""
+m "1" 0 1
+m "a1 b" 0 2
+m "x,9" 0 3
+m "a1b,c2" 0 6
+ms 1 "a1,b2" 2 5
+ns 1 "a1"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1" 0 31
+mg ",ab1 ; ,ab1 ; ,ab1" 3
+
+# pcre2-only
+pattern (?:^|\b)"[^é]*=
+features all
+m "-- a\x22k= --" 4 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 a\x22k= \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 14
+n "\x22k"
+n ""
+m "\x22=" 0 2
+n " \x22k="
+n "\x22\xc3\xa9=\x22="
+n "\xc3\xa9\x22k="
+ns 1 "\x22a=\x22b="
+ms 1 "a\x22=" 1 3
+n "\x22aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "\x22aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa=" 0 32
+mg "a\x22k= ; a\x22k= ; a\x22k=" 1
+
+# pcre2-only
+pattern (?:^|\b)"[^é]*=
+features all
+encoding utf8
+m "-- a\x22k= --" 4 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 a\x22k= \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 14
+n "\x22k"
+n ""
+m "\x22=" 0 2
+n " \x22k="
+n "\x22\xc3\xa9=\x22="
+n "\xc3\xa9\x22k="
+ns 1 "\x22a=\x22b="
+ms 1 "a\x22=" 1 3
+n "\x22aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+m "\x22aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa=" 0 32
+mg "a\x22k= ; a\x22k= ; a\x22k=" 1
+
+pattern [A-Za-z0-9]
+features all
+m "-- Z --" 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 Z \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+n "_-!"
+n ""
+m "a" 0 1
+m "0" 0 1
+n "@[`{/:"
+n "\xc3\xa9\xe2\x82\xac"
+ms 1 "ab" 1 2
+ns 2 "ab"
+m "                              9" 30 31
+mg "Z ; Z ; Z" 3
+
+# pcre2-only
+pattern [A-Za-z0-9]
+features all
+encoding utf8
+m "-- Z --" 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 Z \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+n "_-!"
+n ""
+m "a" 0 1
+m "0" 0 1
+n "@[`{/:"
+n "\xc3\xa9\xe2\x82\xac"
+ms 1 "ab" 1 2
+ns 2 "ab"
+m "                              9" 30 31
+mg "Z ; Z ; Z" 3
+
+pattern x(ab)c{2,5}y
+features all
+m "-- xabccy --" 3 9
+g 1 4 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xabccy \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 11 13
+n "xabcy"
+n ""
+m "xabcccccy" 0 9
+g 1 1 3
+n "xabccccccy"
+n "xabccccc"
+ns 1 "xabccy"
+ms 4 "xabccy xabcccy" 7 14
+g 1 8 10
+n "xabccccccccccccccccccccccccccccccy"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg "xabccy ; xabccy ; xabccy" 3
+
+# pcre2-only
+pattern x(ab)c{2,5}y
+features all
+encoding utf8
+m "-- xabccy --" 3 9
+g 1 4 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xabccy \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 11 13
+n "xabcy"
+n ""
+m "xabcccccy" 0 9
+g 1 1 3
+n "xabccccccy"
+n "xabccccc"
+ns 1 "xabccy"
+ms 4 "xabccy xabcccy" 7 14
+g 1 8 10
+n "xabccccccccccccccccccccccccccccccy"
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+mg "xabccy ; xabccy ; xabccy" 3
+
