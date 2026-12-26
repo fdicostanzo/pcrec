@@ -26,4 +26,4 @@
 ## State at handoff
 
 - OWED, not this lane's run: of 313 rows whose SAB_FILE is `scanedge.c`, `compile.c`, `internal.h` or `dfa.c`, 113 were in shards of run 51908869286 not yet finished. Read its verdict when it ends.
-- Seen in the same run, not investigated and not attributed: ANOMALY rows from a red CLEAN tree at 89ff122c9, in suite `sizeterm` (15 rows seen) and `n2sample` (S689). Those rows are unmeasured there.
+- Seen in the same run, not investigated and not attributed: ANOMALY rows from a red CLEAN tree at 89ff122c9, in suite `sizeterm` (14 rows seen) and `n2sample` (S689). Those rows are unmeasured there.
