@@ -35,7 +35,7 @@
 | lever on, the same 8 arms | 0 refused by the lever only, 0 messages said twice |
 | corpus movers against libpcre2: every start, match-here, captures, iterator | 81,652 (byte) and 81,734 (utf8) questions, 0 wrong; again without captures, 0 wrong |
 | 4,000 generated patterns (my alphabet), byte and utf8 | 774,394 and 669,878 questions, 0 wrong |
-| 4,000 from U-A1's generator, byte; utf8 with `--engine=dfa --no-captures` | 246,556 and 177,406 questions, 0 moved. 6 patterns differ from libpcre2 with and without the lever. Of the 4 looked at, 3 differ where libpcre2 returns an error (-52 in the two asked directly) and 1 where its own start shortcut skips a match (it agrees with `PCRE2_NO_START_OPTIMIZE`) |
+| 4,000 from U-A1's generator, byte; utf8 with `--engine=dfa --no-captures` | 246,556 and 177,406 questions, 0 wrong by the lever. 6 patterns differ from libpcre2 with and without the lever. Of the 4 looked at, 3 differ where libpcre2 returns an error (-52, recursion loop) and 1 where its own start shortcut skips a match (it agrees with `PCRE2_NO_START_OPTIMIZE`) |
 | the price tables (`caretua3_evidence/results/`) | the 54: 0.38 (1.21) byte, 0.38 (1.17) utf8 on ordinary text; worst text 3.00; object 1.12 (1.62) and 1.18 (2.05) |
 | movers new to the corpus | ordinary text up to 1.40, `(?:a(?:c\A)?+)+`, over the page's 1.21 but inside its margin of a quarter; worst text up to 4.79, `(?:^\|,)a.*zz` on `azz` repeated: one match over the whole text, whose figure is 8.9 |
 | compile cost | the design's patterns 1.44 (5.51) byte, 1.40 (4.64) utf8. The utf8 firewall rule 5.83, page 5.4: both its artifacts are built, then the one-pass one ships |
