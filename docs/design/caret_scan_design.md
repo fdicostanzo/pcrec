@@ -319,6 +319,10 @@ r368 F13: with the row denied by default, a check that runs the default runs tod
 U-A1 needs RM-1. U-A2 needs nothing and can land first or beside it: it lands with "moved" answered by its lever alone. The bound's note in front of the first NFA, its clearing at the fork and the `to_ladder` question need the bound and the row, and are U-A3's. U-A3 needs both and RM-3. The timing stands between U-A3 and U-A4.
 What a unit cannot show alone: under U-A2's lever the held artifact and today's are the same, so the rows "always ships", "never ships", "does not reach a part" and "before the fork" wait for U-A3's lever and land with it.
 
+**U-A3 also owes** (r382 findings 3 and 4, ruled):
+- "Moved" is asked where it is used (`build_anchored_dfa`, the landing, the two rescue sites, `lost_match_here`). U-A2 asks "is this a one-pass run" once, at the head of `compile_driver` and as each `Ctx` is made: right for the lever, too early for the row, where "moved" is known only at the fork. A compile that never moved would else end or be held. `run_is_one_pass` stays the one question.
+- What a compile SAYS belongs to the artifact that ships. A size warning or drop note is kept with the artifact it describes and said once, for the shipped one, never for the one thrown away. Today a held artifact and today's are equal, so no message is wrong yet.
+
 ## The jump rule (D229 addendum 1)
 
 **With U-F built, no exception is needed.** Where the jump's place is known, it is the floor. Revision 2 measured 75 patterns on texts written for this loss: the largest went from 290 to 2.66, none over 4 (P-5, E5). On the present base K199's pattern: 2.37 on a match that covers 64 KiB, no growth, and no give-up.
