@@ -1266,4 +1266,15 @@ Evidence: docs/dev/lanes/findwhy_report.md (143 patterns whose window search fin
 - NOT ASKED: the SIMD rows, the choice of WALK itself, K249.
 - DONE WHEN: a rule frozen before the run holds on patterns and texts the night run did not use, here and on the Mac.
 
-No kit session is open: a main lane builds it in the kit's rules (memfn/NOTES.md).
+WAITS for tonight's timing (2026-12-27, after 01:08; design docs/design/memfn/walk_table.md and the frozen rule docs/dev/lanes/loopmend_rule.md, both on lane/loopmend). Built ONLY if that rule says yes, a Mac run included. A kit session is open since 2026-12-26 evening: if the verdict is yes, the row is the kit's to build; main sends the word. Nothing to build before it.
+
+## R-63 (main, 2026-12-26): K229, the forced-row sample census is red on the clean tree
+
+Bug: docs/dev/known_issues.md, K229. The kit's to rule and repair; first in line.
+
+- FACT: `tests/memfn/run_n2_sample.sh` in a clean checkout ends in census rc 5, would_decline 132: rows E-func and A-parked are asked and then declined by their own contract; since 813f43ec8 (2026-10-21).
+- FACT: it is an arm of the sabotage matrix only, so nothing showed it. S668 and S689 have no other arm, so both are unmeasured and every full matrix has two red parts from it (runs 51908869286 and 51985947569).
+- NEED: a ruling on the 132 (the two rows, or the census), the repair, S668 and S689 DETECTED again, and the script run clean somewhere standing, so that it cannot go red unseen.
+- DONE WHEN: `scripts/cloudrun --kind mechrows --rows S668,S689` is green on the branch.
+
+BOX for the kit until 2026-12-27 02:00: heavy runs through scripts/boxqueue or the cloud; 20:00 to 01:00 one busy process under nice and no make test-* section; NOTHING of ours runs from 01:00 to 02:00 (two timings of main's).
