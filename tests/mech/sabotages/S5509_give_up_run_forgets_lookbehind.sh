@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # S5509 ([K262], lane k262late; docs/dev/lanes/k262late_report.md) -- give up run forgets lookbehind
-# Detector: the `gu` line of `(?<=Zx)([a-z]+)+(?<=(b)aa)` in tests/lookaround/k262_needed_proof.rxt, a text libpcre2 matches.
+# Detector: the `gu` lines of `(?<=Zx)([a-z]+)+(?<=(b)aa)` and `(?<=Qj)([a-z]{1,2})+(?<=(x)yz)` in
+# tests/lookaround/k262_needed_proof.rxt, texts libpcre2 matches.
 SAB_ID='S5509-give-up-run-forgets-lookbehind'
 SAB_FILE='src/gen/emit_vm.c'
 SAB_SUITES='harness'

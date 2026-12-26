@@ -3,7 +3,7 @@
 ## Summary
 
 - **K262 is cured at the give-up.** Where a search would return a give-up it first asks whether the text, from that attempt on, lacks a byte or the run every match contains. If so the answer is no match. `^(?=([a-z]+)+@)a(?=(@))` on 30 `a`s: -2 before, 0 now.
-- **Searches that end normally cost what they did.** 322 priced cells (36 patterns, 4 K and 64 K): none over +0.5 %, a few 1 to 2 % cheaper. The only dearer cells are give-ups.
+- **Searches that end normally run nothing new; their cost moves with code generation.** The lane's 322 priced cells (36 patterns, 4 K and 64 K): none over +0.5 %, a few 1 to 2 % cheaper. Review r384 B measured more shapes (43, 2,236 cells): mean -0.7 % (64 K cells -0.3 %), 189 cells of 18 shapes over +0.5 %, worst 64 K cell +2.5 % (+5.0 % on one other text), worst short call 46 -> 62 instructions. The form stays.
 - **The test in front keeps main's text.** No rule about when it is emitted moved.
 - **It cures the answer, not the time.** The witness still spends its whole step budget first: 1.6 s on 30 `a`s, as before, then says no match. A test in front would say it at once, at the price the earlier rounds measured. This is main's trade, stated here because the answer alone hides it.
 - One file of `src/` moves: src/gen/emit_vm.c.
@@ -26,7 +26,7 @@
 
 **The small first tier.** Its "out of frames" is not final: the full tier runs next. It is not asked, or a search that ends normally would pay a read. The tier is recognised by its two capacities.
 
-**A low budget set on purpose.** The caller sees no match in place of the code where the text proves it, and pays one more linear read. The spec says so (limits.md 2¶2).
+**A low budget set on purpose.** The caller sees no match in place of the code where the text proves it, and pays up to two more linear reads (the needed bytes, the run). The spec says so (limits.md 2¶2).
 
 ## Decisions
 
@@ -44,7 +44,7 @@
 - the anchored entries, and `_next`'s step after an empty match;
 - an `_in` caller whose two capacities equal the small tier's, on FRAMES.
 
-**Proposed sentence for D236** (main's to amend): "The accepted cost did not land: K262 is cured at the give-up (lane k262late), so a program that moves the start up pays no read; what it pays is one more linear read on a call that has already spent its budget."
+**Proposed sentence for D236** (main's to amend): "The accepted cost did not land: K262 is cured at the give-up (lane k262late), so a program that moves the start up pays no read; what it pays is up to two more linear reads on a call that has already spent its budget."
 
 ## Checks run
 
@@ -114,3 +114,28 @@ Identity gate: FILEPIN and ABASEPIN are 3d5689fe4. The gate itself was not run h
 Not moved: the literals of run_expansion_diff.sh (its population is tests/assertions/, equal to main's), of run_lookaround_diff.sh §4 (named files, not the new one) and tests/lib/populations.tsv (no file added to a counted walk). Neither driver was run.
 
 Short checks: cloud_population.sh, m6read_check_sab_anchors.py and check_sab_reach_arms.py --selftest pass.
+
+## Repairs of r384 (lane k262one, 2026-12-26, sonnet)
+
+**A, one read for the needed bytes.** With two or more needed bytes the question marks the bytes of `[from, n)` once, then looks at each needed one. A single needed byte keeps the search that stops at its first occurrence. The run's test is unchanged. Instructions of one call that ends in the give-up (`--step-budget=100`, gcc -O2, callgrind, `rx_search` only; before = 239574fce):
+
+| needed bytes | 4 K: before, after | 64 K: before, after |
+|---|---|---|
+| 1, `^(?=([a-z]+)+\n)[^z]*A` | 95,421 / 95,421 | 1,385,661 / 1,385,661 |
+| 2 | 164,686 / 140,443 | 2,437,966 / 2,045,083 |
+| 5 | 275,404 / 156,780 | 4,146,124 / 2,245,740 |
+| 47 | 1,497,146 / 181,963 | 23,185,466 / 2,025,163 |
+| 47, the `--engine=vm` form | 1,475,662 / 160,479 | 22,772,302 / 1,611,999 |
+| one byte absent (`^([a-z]+)+@(?=(#))`, answer 0) | 32,862 / 32,862 | 524,382 / 524,382 |
+
+(The `--engine=vm` rows at 1, 2, 5 bytes move the same way.) **A search that ends normally costs what it did:** for the 37 rows of the lane's price list, gcc -O2 assembly of every function but `rx__gave_up` is identical before and after (25 rows emit identical C, 12 differ in that function alone). limits.md 2¶2 and 1¶2 say it (A, E).
+
+**C.** S5512 now calls the question in the loop and discards the answer: the new file passes whole (1,564) and [5.13] reads the shape red.
+
+**S5508 re-aimed:** its witness has two needed bytes, so it plants the one-pass line.
+
+**S5509** has a second case of another shape, `(?<=Qj)([a-z]{1,2})+(?<=(x)yz)` (libpcre2 with a raised limit matches the long text). Under the plant both `gu` lines fail.
+
+**D.** Four allowances of run_axes.sh that no longer happen are removed: `(a|aa|b)+cxyz` (handoff_vm.rxt:490) under `-fno-req-handoff` and `-fno-req-run`, nullable_anch.rxt:48 under `-fno-prefilter` and `--engine=vm` (each replayed by the harness). S3075's header no longer names the corpus cell as a detector.
+
+Matrix rows and the sweep over 110,000 patterns are queued, not seen.

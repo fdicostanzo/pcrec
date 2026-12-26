@@ -900,6 +900,18 @@ g 2 2 3
 n "baa"
 gu steps "Zxbaaaaaaaaaaaaaaaaaaaa"
 
+# A SECOND SHAPE of the same: a bounded repeat in the body and a needed byte
+# (`z`) beside the run (libpcre2 with a raised limit matches the long text at 2).
+# pcre2-only
+pattern (?<=Qj)([a-z]{1,2})+(?<=(x)yz)
+features all
+budget steps=10000
+m "Qjxyz" 2 5
+g 1 4 5
+g 2 2 3
+n "jxyz"
+gu steps "Qjxyzaaaaaaaaaaaaaaaaaaaaaaaa"
+
 # The needed byte is the `a`; the lookahead's `@` is not known to be needed
 # ([REQ-LOOKAHEAD-BYTE]).
 # pcre2-only

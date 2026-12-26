@@ -14101,8 +14101,11 @@ static bool vm_asks_absence(const Vm *v)
  *
  * NO METHOD IS CHOSEN HERE, which is why it is no memfn site: the text runs
  * once a call, after a budget was spent, and tests every needed byte and the
- * whole stored run in one pass each, the run by one bit a position. The
- * pre-check in front of the scan, a speed choice, may test fewer. The run's
+ * whole stored run in one pass each: several bytes by marking what the rest of
+ * the text holds (a loop per byte read the text once for each: review r384), a
+ * single byte by a search that stops at its first occurrence; the run by one
+ * bit a position. The pre-check in front of the scan, a speed choice, may test
+ * fewer. The run's
  * exact positions are their bytes and every wider one an index into `set`
  * (256 up). */
 _Static_assert(PCREC_MAX_REQ_RUN_SCAN <= 32,
@@ -14159,9 +14162,15 @@ static void vm_emit_gave_up(Vm *v, StrBuf *c)
     }
     pcrec_sb_puts(c,
         "    size_t i, k;\n");
+    if (nbyte > 1) pcrec_sb_puts(c, "    unsigned char seen[256] = { 0 };\n");
     if (len) pcrec_sb_puts(c, "    unsigned mask[256] = { 0 }, held = 0;\n");
     pcrec_sb_puts(c, "    if (code < PCREC_ERR_FLOOR) return code;\n");
-    if (nbyte)
+    if (nbyte > 1)
+        pcrec_sb_puts(c,
+            "    for (i = from; i < n; i++) seen[s[i]] = 1;\n"
+            "    for (k = 0; k < sizeof need; k++)\n"
+            "        if (!seen[need[k]]) return 0;\n");
+    else if (nbyte)
         pcrec_sb_puts(c,
             "    for (k = 0; k < sizeof need; k++) {\n"
             "        for (i = from; i < n && s[i] != need[k]; i++) ;\n"

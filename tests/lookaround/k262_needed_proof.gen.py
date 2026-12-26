@@ -68,6 +68,8 @@ BLOCKS = [
    '(?m)^([a-z]+)+#[0-9]+@@@', ['#\n' + A + '%1@@@', '#\n' + A + '#1@@@']), eng='vm'),
  dict(b('A GIVE-UP STANDS where the rest of the text holds all that is needed: the run\n`Zx[a-z]` begins in the lookbehind, before the attempt (libpcre2 with a raised\nlimit finds a match at 2).',
    '(?<=Zx)([a-z]+)+(?<=(b)aa)', ['Zxbaa', 'baa']), gu=[('steps', 'Zxbaa' + A)]),
+ dict(b('A SECOND SHAPE of the same: a bounded repeat in the body and a needed byte\n(`z`) beside the run (libpcre2 with a raised limit matches the long text at 2).',
+   '(?<=Qj)([a-z]{1,2})+(?<=(x)yz)', ['Qjxyz', 'jxyz']), gu=[('steps', 'Qjxyz' + 'a' * 24)]),
  dict(b('The needed byte is the `a`; the lookahead\'s `@` is not known to be needed\n([REQ-LOOKAHEAD-BYTE]).',
    '^(?=([a-z]+)+@)a', ['a@', 'b']), gu=[('steps', A)]),
 ]

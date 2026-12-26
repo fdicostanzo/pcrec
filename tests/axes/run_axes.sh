@@ -1132,12 +1132,13 @@ declare -A GIVEUP1_ALLOWANCE=(
     ["-fno-req-run|tests/litscan/handoff_vm.rxt:27"]="[REQRUN-VM] (tuning.md §2.41¶9a, match_api.md §3.1¶15a): the deny arm runs the attempts on the decoy a-run, which exhaust budget steps=3000 and give up; the VM attempt loop's handoff starts past them at the whole run's hit less K and answers (libpcre2's unbounded answer). One direction only."
 # [REQ-PAST-LAST] (lane reqpast, 2026-11-12): the unbounded-K give-up witness
 # (`(a|aa|b)+cxyz`, handoff_vm.rxt line 490 = startpos 0 of its first subject):
-# measured by a sweep of every --list-axes deny flag over that file (only these
-# three flags moved a new line). -fno-req-byte also moves startpos 1..14 (lines
+# measured by a sweep of every --list-axes deny flag over that file (only three
+# flags moved a new line). Line 490 is listed under -fno-req-byte alone: under
+# -fno-req-handoff it has answered no match since before [K262], under
+# -fno-req-run since [K262] asks for the needed bytes at a give-up (review
+# r384 D). -fno-req-byte also moves startpos 1..14 (lines
 # 491-504), where the entry gate itself answers.
-    ["-fno-req-handoff|tests/litscan/handoff_vm.rxt:490"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, ¶9a): the unbounded-K witness (a|aa|b)+cxyz; past the last cxyz the deny arm runs the attempts on the a-run, which exhaust budget steps=3000 and give up; handoff-attempts-unbounded stops there and answers no match (libpcre2's unbounded answer). One direction only."
     ["-fno-req-byte|tests/litscan/handoff_vm.rxt:490"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, ¶9a): the unbounded-K witness (a|aa|b)+cxyz; past the last cxyz the deny arm runs the attempts on the a-run, which exhaust budget steps=3000 and give up; handoff-attempts-unbounded stops there and answers no match (libpcre2's unbounded answer). One direction only."
-    ["-fno-req-run|tests/litscan/handoff_vm.rxt:490"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, ¶9a): the unbounded-K witness (a|aa|b)+cxyz; past the last cxyz the deny arm runs the attempts on the a-run, which exhaust budget steps=3000 and give up; handoff-attempts-unbounded stops there and answers no match (libpcre2's unbounded answer). One direction only."
     ["-fno-req-byte|tests/litscan/handoff_vm.rxt:491"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, §2.27): the unbounded-K witness (a|aa|b)+cxyz from startpos 1..14, past the only cxyz; with the necessary-byte pre-check removed no entry gate proves no match, so the attempts on the a-run exhaust budget steps=3000 and give up; the default's gate answers no match. One direction only."
     ["-fno-req-byte|tests/litscan/handoff_vm.rxt:492"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, §2.27): the unbounded-K witness (a|aa|b)+cxyz from startpos 1..14, past the only cxyz; with the necessary-byte pre-check removed no entry gate proves no match, so the attempts on the a-run exhaust budget steps=3000 and give up; the default's gate answers no match. One direction only."
     ["-fno-req-byte|tests/litscan/handoff_vm.rxt:493"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, §2.27): the unbounded-K witness (a|aa|b)+cxyz from startpos 1..14, past the only cxyz; with the necessary-byte pre-check removed no entry gate proves no match, so the attempts on the a-run exhaust budget steps=3000 and give up; the default's gate answers no match. One direction only."
@@ -1230,20 +1231,17 @@ declare -A GIVEUP1_ALLOWANCE=(
 # proof, the denied axis removes the proof and the fixed budget binds.
 # Byte-identical on main and lfl0 (re-run per case on both builds).
 #
-# H1 (4 cases) — tests/base/nullable_anch.rxt:48 and :67 under
+# H1 (2 cases) — tests/base/nullable_anch.rxt:67 under
 # `-fno-prefilter` and `--engine=vm` (the composite `--engine=vm
 # -fno-start-set` sweep resolves through its `--engine=vm` part, so it needs
-# no key of its own). `^(([a-z]+)*)+$` over 17 letters + "!" and
-# `^(\s+)*$` over 32 blanks + "x": the [NULLABLE-ANCH] decline-lift gives
-# both patterns the exact hybrid prefilter (RX_VM_PREFILTER "hybrid"), which
+# no key of its own). `^(\s+)*$` over 32 blanks + "x": the [NULLABLE-ANCH]
+# decline-lift gives the pattern the exact hybrid prefilter (RX_VM_PREFILTER "hybrid"), which
 # dismisses the subject in linear time; `-fno-prefilter` reads
 # RX_VM_PREFILTER "none" and `--engine=vm` disables the DFA prefilter
 # (tuning.md §2.11), so the catastrophic VM runs into `budget steps`.
 # Groups B and G1's mechanism exactly (tuning.md §2.5); the file's own
 # comments name these two cells as the former default give-ups.
-    ["-fno-prefilter|tests/base/nullable_anch.rxt:48"]="tuning.md §2.5 (Group B's mechanism): the exact hybrid prefilter dismisses the subject, -fno-prefilter leaves the catastrophic VM to its step budget — default nomatch, axis gives up (steps)"
     ["-fno-prefilter|tests/base/nullable_anch.rxt:67"]="tuning.md §2.5 (Group B's mechanism): the exact hybrid prefilter dismisses the subject, -fno-prefilter leaves the catastrophic VM to its step budget — default nomatch, axis gives up (steps)"
-    ["--engine=vm|tests/base/nullable_anch.rxt:48"]="tuning.md §2.11 + §2.5 (Group G1's mechanism): --engine=vm disables the DFA prefilter, the catastrophic VM runs to its step budget — default nomatch, axis gives up (steps)"
     ["--engine=vm|tests/base/nullable_anch.rxt:67"]="tuning.md §2.11 + §2.5 (Group G1's mechanism): --engine=vm disables the DFA prefilter, the catastrophic VM runs to its step budget — default nomatch, axis gives up (steps)"
 #
 # H2 (1 case) — tests/possessify/composition_d27.rxt:8336 under

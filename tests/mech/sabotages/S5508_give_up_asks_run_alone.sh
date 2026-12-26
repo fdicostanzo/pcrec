@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # S5508 ([K262], lane k262late; docs/dev/lanes/k262late_report.md) -- give up asks run alone
-# Detector: the --engine=vm block of tests/lookaround/k262_needed_proof.rxt whose `#` is missing and whose run `@@@` is there.
+# Detector: the --engine=vm block of tests/lookaround/k262_needed_proof.rxt whose `#` is missing and whose run `@@@` is there (two needed bytes: the one-pass form).
 SAB_ID='S5508-give-up-asks-run-alone'
 SAB_FILE='src/gen/emit_vm.c'
 SAB_SUITES='harness'
@@ -11,5 +11,5 @@ SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern '\''^(?=(
 SAB_REACH_EXPECT='REACH-ASKS'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            "        if (i == n) return 0;\n"'
-SAB_AFTER='            "        if (i == n) break;   /* SABOTAGE S5508 */\n"'
+SAB_BEFORE='            "        if (!seen[need[k]]) return 0;\n");'
+SAB_AFTER='            "        if (!seen[need[k]]) break;   /* SABOTAGE S5508 */\n");'
