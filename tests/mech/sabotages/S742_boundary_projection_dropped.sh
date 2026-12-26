@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S742 ([OPT-REVEND] L0, lane lfl0; docs/design/locate_finish.md rev 2.1 §5 L0; docs/dev/lanes/lfl0_report.md) -- the LOCATE -> FINISH boundary projection dropped: `pcrec_cand_lang_exact` ignores the body's recorded erasures, so a SUPERSET hybrid's prefilter span is handed on as the match's SPAN and `Vm.mrl_win` arms the window ceiling over it (the atomic-groups/lookaround match-loss class).
+# S742 ([OPT-REVEND] L0, lane lfl0; docs/design/locate_finish.md rev 2.1 §5 L0; docs/dev/lanes/lfl0_report.md) -- the LOCATE -> FINISH boundary projection dropped: `scan_span_is_match` ignores the body's recorded erasures, so a SUPERSET hybrid's prefilter span is handed on as the match's SPAN and `Vm.mrl_win` arms the window ceiling over it (the atomic-groups/lookaround match-loss class).
 # Detector: tests/codegen/run_cand_oracle.sh [cand-oracle-boundary]: the two superset witnesses record `BOUNDARY vm SPAN`, and the RETRY witnesses stop reaching their rows (MEASURED by plant at landing: 7 checks fail); the corpus harness on tests/lookaround/prefilter.rxt loses matches (6 of 53 cases fail).
 SAB_ID='S742-boundary-projection-dropped'
 SAB_FILE='src/gen/emit_dfa.c'

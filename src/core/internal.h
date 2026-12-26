@@ -3337,7 +3337,7 @@ typedef struct {
      * transparent, a counted repeat collapsed. Exactness is then a RECORDED
      * fact of the machine, `erased == 0`, rather than a list of known
      * erasures a reader must keep in step with the lowering
-     * (`pcrec_vm_prefilter_window`). Reset by each build. */
+     * (asked by name, `pcrec_scan_says`). Reset by each build. */
     unsigned erased;
     /* [CHECKERS] r153 ISLAND-VARIANT the build's LOWERING RECORD
      * (`NfaLower`), copied by each build: `lower.island` ([UCP] U3: non-ASCII

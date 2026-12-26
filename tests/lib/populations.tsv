@@ -7,7 +7,7 @@ src_c	src/ .c files	111
 src_ch	src/ .c and .h files	130
 srccli_c	src/ cli/ lib/ .c files	112
 srccli_ch	src/ cli/ lib/ .c and .h files (readers glob per directory; tests/memfn/form_checks.py c13 walks RECURSIVELY: they agree while src/ cli/ lib/ hold no .c or .h below the directories the globs name)	132
-srccli_all	src/ cli/ lib/ .c .h .inc .def files	153
+srccli_all	src/ cli/ lib/ .c .h .inc .def files	154
 layers_c	scratch_builder's seven layers (core enc parse ir facts opt gen) under src/, .c files	102
 kit_src_c	memfn/src/ .c files (the kit sources; six readers glob this directory only, tests/memfn/rows_check.py walks it RECURSIVELY: they agree because no subdirectory exists)	39
 kit_src_ch	memfn/src/ .c and .h files	41

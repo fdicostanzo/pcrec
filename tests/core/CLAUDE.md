@@ -1,7 +1,6 @@
 # tests/core — unit checks on an internal helper that belongs to no single feature
 
-[REVW.U L5-R0.3] (`docs/dev/reviews/lens_reports/lens5_unit_seams.md` R0.3):
-this directory is the home for a NEW check on a `src/core/`-style helper
+[REVW.U L5-R0.3]: this directory is the home for a NEW check on a `src/core/`-style helper
 whose subject spans more than one feature directory, or belongs to no
 feature at all. It is NOT a generic `tests/unit/` — every existing
 unit-shaped check in this tree stays co-located with the suite that owns
@@ -22,7 +21,8 @@ be a second home for something that already has one, for zero gain.
 - **file_calls_check.py** -- K226, K239: every file call is asked through `pcrec_ks_there` or listed with its reason; every read asks `ferror`.
 - **alloc_calls_check.py** -- K250: analyze/ and shared/ allocate only in `xmalloc` and its siblings.
 - **file_call_fallbacks.tsv** -- the file calls whose failure has a right answer of its own; read by the three checks above.
-- `run_asked_check.c` — [LOOK-LOCATE] RM: the necessary run refuses an ask made before its forward machine is built.
+- `run_asked_check.c` — a fact refuses an ask made before the machine it reads is built.
+- `scan_asks_check.py` — every reader in src/gen/scan_asks.def is shown to read its answer.
 - `decline_refusal_check.c` — [CHECKERS] U7a: the whole refusal text of every row of dfa.c's `decline_kinds[]`, per route.
 - `varexp_check.c` — [VAR] M1: the expansion grammar (`src/core/varexp.c`), checked below any artifact and below any match. 47 sub-checks: accept rows, refuse ...
 - **partition_check.c** -- [DFA-MIN-FAST] B1: `src/ir/partition.c` against its contract (a)-(e) on literals and against a pair-table reference written from the definition of the coarsest stable partition (exhaustive n<=4, seeded random n<=64), a duplicate-input memory drill and a 20,000-state chain under 0.1 s CPU. Sabotage S3663, S3665.

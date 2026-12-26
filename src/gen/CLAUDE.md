@@ -19,6 +19,7 @@ editing here: read NOTES.md first (the memfn kit owns the text of delegated sear
 - entries.c — entry table, linkage closure, the one twin rule (`pcrec_entry_call_name`).
 - known.c / known.h — [KIT-VERIFY] the `cover` decision and its report site.
 - lmwalk.c — [LANDWALK] the `landmark-walk` row's admission; emits nothing.
+- scan_asks.def — the readers of "what does the scan prove" (`pcrec_scan_says`, emit_dfa.c), each with its question.
 - memfn_sites.c / memfn_sites.h / memfn_sites.def — pcrec's side of the kit's sites: DELEG_SITES, constructors, `PcrecFind`, deny map.
 - memfn_stamps.c — the kit's every-artifact stamps and pcrec's knowledge stamps, rendered after emission.
 - memfn_targets.c — [XARCH-DEV] CPU target set, artifact target, guard/region.
