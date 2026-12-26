@@ -143,3 +143,26 @@ Short checks: cloud_population.sh, m6read_check_sab_anchors.py and check_sab_rea
 **Twin pins (R-1).** tests/core/run_core_tests.sh's four hashes are re-pinned. Each artifact with the question's three pieces cut out (movers.py's FN, EXIT, LOOP, the five exit lines of main's compiler put back) hashes to the old pin: `(?<=ab)c` bf19d8d98b019cff -> b827f00d0e8953d9, `(?<=a|bc)c` 12e17a8242c20526 -> 9222873e627f508e. A grep of tests/ for other 16- and 64-digit hashes found no other pin of a VM artifact (memfn's arm pins render fixtures, not artifacts); the suite itself is not run.
 
 **Owed, queued from 02:50 on this tree, none seen:** 221-k262one-rows (S5505 to S5514, S1104, S316, S1655, S3075) and 222 to 225-k262one-sweep1 to 4 (110,000 patterns against main's compiler, scratch/k262one/sweepN). `make strict` is job 101-k262one-strict.
+
+## The K100 witness (lane k262w, 2026-12-26, sonnet)
+
+**No legal pattern loses a form at the shipped caps: 0 differences.** The witness had only fallen off its edge; no `src/` change.
+
+**What the compile did, lowsize limits, `(?>a){8,30}?c`.** K262's give-up text is written as scaffolding, which the code cap does not count, and it replaces a five-line return chain that the cap did count. So counted code fell about 300 bytes (the exact-prefilter attempt: main 35737, tip 35431) while total bytes rose about 600.
+
+| | first attempt | second (count-collapsed prefilter) | ships |
+|---|---|---|---|
+| main | 35737 > 30000 | 33315 > 30000, `drop-prefilter` | VM, no prefilter, K=8 |
+| tip | 35431 > 30000 | K=8 over, fits at K=1 (`cap-rescue`) | hybrid, collapsed prefilter, K=1 |
+
+The tip's form is the better one. The restart still happens, but it is recorded in `VM_PREFILTER_LANG_WHY`, so `VM_PREFILTER_WHY` read empty.
+
+**Corpus, main against tip** (`k262late_evidence/forms.py`; all `RX_*` defines and acceptance; 6827 patterns, byte and utf8). Built from `main`'s tree and this branch.
+- Shipped caps: no difference in any define, and the same refusals (582 byte, 508 utf8).
+- Lowsize set: 169 differ, none for the worse (no new refusal, no prefilter lost, no `exact` turned `collapsed`, no unroll K or handoff lost without a prefilter gained). 50 newly accepted, 82 gain the prefilter, 10 an exact one instead of a collapsed one, 10 a larger K, 17 other (handoff kept, no retry).
+
+**The new witness, `(?>a){3,30}?cccc`.** Counted bytes against the 30000 limit: hybrid 32917, collapsed 31469 (`drop-prefilter` restarts), and the no-prefilter attempt at K=8 is at most 27300. The nearest edge is 1469 bytes away.
+
+**Checks, on 1356c0c08.** `run_size_term.sh` 122/0 (all [K100] lines pass), `run_fallback_table.sh` 216/0, `run_anchored_match.sh` 24/0, `run_rev_end.sh` 35/0, prefilter 52/0, island 46/0, compound shell 32/0, partlayout 49/0, core 64/0, vm 62/0. S696 by the matrix: DETECTED (sizeterm 1 fail / 121 pass).
+
+**Owed:** job `230-k262w-resource` (`tests/resource`), queued behind the k262one jobs; a 120 s foreground run was cut at 174 PASS, 0 FAIL. Log: `worktrees/.boxqueue/*/*230-k262w-resource*/job.log`. This commit does not change what it reads.
