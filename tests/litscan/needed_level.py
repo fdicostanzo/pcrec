@@ -125,7 +125,7 @@ int main(int ac, char **av)
 
 
 def emit(pcrec, d, pat, enc):
-    r = subprocess.run([pcrec, "-p", "rx", "--features", "all", "-e", enc, "-o", d + "/rx.c",
+    r = subprocess.run((pcrec if isinstance(pcrec, list) else [pcrec]) + ["-p", "rx", "--features", "all", "-e", enc, "-o", d + "/rx.c",
                         "--pattern", pat], capture_output=True)
     if r.returncode:
         raise RuntimeError("does not compile: " + r.stderr.decode("latin1")[:200])

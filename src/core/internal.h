@@ -5545,8 +5545,8 @@ struct Ctx {
     char               **says;
     /* The first NFA is being built and the forecast says the one-pass search:
      * a limit crossed there is met by a one-pass run, though no row is
-     * recorded yet. Written by the driver in front of that build and cleared
-     * at the fork; read by `pcrec_scan_moved`. */
+     * recorded yet. Written by the driver in front of that build; read by
+     * `pcrec_scan_moved` until the fork records the row. */
     bool                 one_pass_foreseen;
     /* [DEC-FALLBACK] B2 THE FIRED RECORD (docs/design/dec_fallback.md §1.3):
      * the token payload of every ATTRIBUTING T1 row fired so far on this

@@ -1284,6 +1284,17 @@ static void size_drop_note(char **says, const char *what, const char *cost)
             what, cost);
 }
 
+/* A compound's parts are thrown away, by the walk or with the attempt: what
+ * they said goes with them (an attempt's own notes come last, so nothing else
+ * is in `says` yet). On a pattern that moved to the one-pass search; elsewhere
+ * such a warning is printed, as it was before the messages were collected. */
+static void parts_unsay(Ctx *cx)
+{
+    if (!pcrec_scan_moved(cx)) return;
+    free(*cx->says);
+    *cx->says = NULL;
+}
+
 /* [PF-DROP] (D135) THE SIZE-CAP LADDER AS ONE FIRST-MATCH TABLE: which rung
  * the driver takes when an emitted-size cap has just refused an attempt.
  * Rows are tried in order; a row whose deny bit the caller set, or a
@@ -2389,11 +2400,14 @@ bool pcrec_fit_table_row(int i, FbTabRow *out)
     out->name = r->name;
     out->deny = r->deny;
     int n = snprintf(out->desc, sizeof out->desc,
-                     "%s; asked on the arrivals: %s; %s; --size-cap=refuse %s; adds %d attempt%s; fires %s",
+                     "%s; asked on the arrivals: %s; %s; --size-cap=refuse %s; adds %d attempt%s; fires %s; "
+                     "on a one-pass run: %s",
                      fit_act_verb(r->act), on,
                      r->degrading ? "degrading" : "not degrading",
                      r->fof == FIT_FOF_IN ? "denies it" : "does not reach it",
-                     r->retries, r->retries == 1 ? "" : "s", rep);
+                     r->retries, r->retries == 1 ? "" : "s", rep,
+                     r->ends_one_pass == FIT_OP_ENDS ? "ends it"
+                     : r->ends_one_pass == FIT_OP_HELD ? "holds its artifact, or ends it" : "goes on");
     if (r->note.what && n > 0 && (size_t)n < sizeof out->desc)
         snprintf(out->desc + n, sizeof out->desc - (size_t)n, "; stderr note: %s", r->note.what);
     return true;
@@ -3607,6 +3621,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * smaller factor costs the VM more than that search is worth, so
              * the attempt goes to the table below, whose row ends the run. */
             const bool one_pass = run_is_one_pass(&cx);   /* read before the Job goes */
+            parts_unsay(&cx);
             bool to_ladder = false;
             if (!one_pass && cx.size_stopped && st_phase == ST_DEFAULT &&
                 (st_rescue_ok || !cx.size_stopped_nodes) &&
@@ -4404,7 +4419,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * recorded here once an attempt; the shape follows from it. */
             pcrec_scan_choice_record(&cx, root);
             const PcrecScanRow *const scan = pcrec_scan_choice_of(&cx);
-            cx.one_pass_foreseen = false;
             cx.job->engine = scan->scan;
             /* the forward NFA is built, and its machines are not: the row's
              * `present` reaches them, and every later build, from here */
@@ -4562,6 +4576,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (comp_state == COMP_WALK && !cx.job->nfa.lower.island) {
             pcrec_compound_walk(&cx, root);
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
+            else parts_unsay(&cx);
         }
         if (cx.job->fit.chosen == ENGM_VM) pcrec_emit_vm(&cx, root);
         else                               pcrec_emit_dfa(&cx);
