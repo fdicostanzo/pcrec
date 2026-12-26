@@ -1,0 +1,69 @@
+# k262late: a search asks before it gives up (K262, 2026-12-25, opus)
+
+## Summary
+
+- **K262 is cured at the give-up.** Where a search would return a give-up it first asks whether the text, from that attempt on, lacks a byte or the run every match contains. If so the answer is no match. `^(?=([a-z]+)+@)a(?=(@))` on 30 `a`s: -2 before, 0 now.
+- **Searches that end normally cost what they did.** 322 priced cells (36 patterns, 4 K and 64 K): none over +0.5 %, a few 1 to 2 % cheaper. The only dearer cells are give-ups.
+- **The test in front keeps main's text.** No rule about when it is emitted moved.
+- **It cures the answer, not the time.** The witness still spends its whole step budget first: 1.6 s on 30 `a`s, as before, then says no match. A test in front would say it at once, at the price the earlier rounds measured. This is main's trade, stated here because the answer alone hides it.
+- One file of `src/` moves: src/gen/emit_vm.c.
+
+## The design (step 1)
+
+**Which exits return a give-up.** The attempt function returns the code; its one caller for a search is the loop of the search body. That body is `<p>_search_run` or `<p>__find`, and it serves `_search`, `_search_in`, the deep tier, each step of `_next` and `_next_n`, and the hybrid. A called group, a lookaround and a callout's callee all return their code through the attempt. A DFA artifact, and a compound part (always a DFA), cannot give up. So one place serves every search. The anchored entries (`_match`, `_match_caps`, their `_in` forms) and `_next`'s step after an empty match have their own call. They never had the test in front and are left alone: asking there would put a compare on short calls.
+
+**From where, and why it proves no match.** From the start of the attempt that gave up.
+- Every start before it was tried and failed, or was passed over by a scan that proves no match begins there.
+- A match from it or from any later start lies in the rest of the text, with every byte it consumes. So the absence settles this start and all those not yet tried.
+- `\K` moves the reported start, not the attempt's. `\G` has one start. `startoffset` and a floor in front only raise the start.
+- The needed set holds consumed bytes only, never a lookaround's. The needed run may begin in a lookbehind, a known number of bytes before the match, so its search begins that far back.
+
+**What the caller sees.** 0, an ordinary no match, captures untouched. A code below the floor (internal error, refusal) comes back unasked.
+
+**What is stated.** Every byte of the needed set, and the needed run whole. The fact itself stores at most 32 positions and one run; that cut is upstream (src/facts/req.c) and stays.
+
+**Who needs it.** `vm_asks_absence`: an attempt can return a give-up (it pushes a frame, writes the trail, charges work, or calls a callout) and there is a needed byte or run. Every other artifact keeps its text.
+
+**The small first tier.** Its "out of frames" is not final: the full tier runs next. It is not asked, or a search that ends normally would pay a read. The tier is recognised by its two capacities.
+
+**A low budget set on purpose.** The caller sees no match in place of the code where the text proves it, and pays one more linear read. The spec says so (limits.md 2¶2).
+
+## Decisions
+
+- **The spelling of the loop's exit was measured.** The first form jumped to a label behind the function's `return 1;`. It cost `(\w+) \1` +1.7 % and `(\w+)@\1` +2.0 %: only the exit line differed, so register allocation in the inlined loop is the likely cause, though I did not trace it in the assembly. The form built ends the loop at any answer but "no match here" (`if (result != -1) break;`) and looks at the code after it; both patterns are back at main's figure.
+- **The run is tested in one pass, one bit a position.** The plain nested loop cost a 64 K give-up 2.95 times main's; this form 1.50 times.
+- **Not a memfn site.** There is no method to choose: the text runs at most once a call, after a budget is spent.
+- **No `abi` step** (D207: program text only). Identity gate (A) and (B) pinned to 1e92842cf, the last src commit; main re-pins at landing.
+- **No stamp.** A stamp would move every VM artifact.
+- **Three flags take the needed byte or run away, so under them the give-up stands.** 140 cases of the new file are one-sided there. They are listed exactly in tests/axes/giveup1_k262.tsv.
+- **S1655 is re-anchored** to the loop's reset line; its plant is the same.
+
+**What remains, each a give-up as before:**
+- a byte only a lookahead needs ([REQ-LOOKAHEAD-BYTE]);
+- a needed run past its 32nd position, or a second run;
+- the anchored entries, and `_next`'s step after an empty match;
+- an `_in` caller whose two capacities equal the small tier's, on FRAMES.
+
+**Proposed sentence for D236** (main's to amend): "The accepted cost did not land: K262 is cured at the give-up (lane k262late), so a program that moves the start up pays no read; what it pays is one more linear read on a call that has already spent its budget."
+
+## Checks run
+
+| check | result |
+|---|---|
+| make strict | clean |
+| k262_needed_proof.rxt | 1,559 pass; on main's compiler 56 of the cases fail |
+| run_prechecks.sh | 429 pass, with the new section 5.13 |
+| price, 36 patterns, 322 cells | no normal search over +0.5 %; answers equal but for cured give-ups |
+| the give-up's own extra cost | frames give-up on 64 K: +50 % (1.34 to 2.01 million instructions); step give-up at the default budget: 1.58 s against 1.59 s, within noise |
+| patterns of r377, r379, r381 and 15 everyday ones, every start, against libpcre2 | WRONG 0, NEW 0, ABSENT 0; 66 cured, 16 left (the text holds what is needed) |
+| small sweeps on the first form (150 patterns; 80 long; 80 with a work budget) | WRONG, NEW, ABSENT-new, REFUSED-new 0; the work one cured nothing, so it proves nothing: job 226 runs 10,000 |
+| movers, 614 corpus patterns | 159 byte and 164 utf8 move, about 380 bytes each, and only by the new text; every artifact that needs the question has it |
+| gcc -O3, -Os, clang -O2, `-Wall -Wextra -Werror` | clean, 5 option sets, 4 patterns |
+| axis `--engine=dfa` on the new file | 0 undocumented refusals |
+| axes `-fno-req-byte`, `-fno-req-run` on the new file | 0 unlisted give-ups |
+
+"ABSENT" is the brief's ABSENT-left: a give-up where the text from the call's start on lacks the stamped byte or run.
+
+## State at handoff
+
+Being filled in: the queue jobs 200 to 226 (`k262late`) are the owed runs. Rulings file: no entry.
