@@ -6,7 +6,8 @@
  * "Which scan does the search take?" is `scan_rows[]` (scan_choice.c), a
  * decision whose rows read such facts. The driver asks once an attempt, on
  * the forward NFA it built and before that NFA is wrapped, and records the
- * row in `EngineFit.scan_row`; every later reader takes the record. */
+ * row in `EngineFit.scan_row`. Its one reader of the record is the next line,
+ * which writes the row's scan to `job->engine`; later readers take that. */
 #ifndef PCREC_OPT_SCAN_CHOICE_H
 #define PCREC_OPT_SCAN_CHOICE_H
 
@@ -25,8 +26,9 @@ typedef struct PcrecScanRow {
  * program that builds its own machines asks here. */
 const PcrecScanRow *pcrec_scan_choice(const Nfa *nfa);
 
-/* The row the driver recorded for this attempt. Asked before the fork, or on
- * an artifact with no DFA scan, it refuses the compile as an internal error. */
+/* The row the driver recorded for this attempt (one caller, the fork). Asked
+ * before the fork, or on an artifact with no DFA scan, it refuses the compile
+ * as an internal error; no check reaches that refusal. */
 const PcrecScanRow *pcrec_scan_choice_of(Ctx *cx);
 
 #endif

@@ -20,7 +20,9 @@ int pcrec_start_anchor(const Ast *root);
  * always the same one? True of `(?:^|\G)a+`, of which `pcrec_start_anchor`
  * knows no one position. A `(?m)^` does not count: it holds after every
  * newline. A spliced call is read through its body. False is "not known", as
- * above: a branch that cannot match (`(?!)a`) still counts as a way. */
+ * above: a branch that cannot match (`(?!)a`) still counts as a way, and an
+ * anchor behind an optional item that is itself anchored (`(?:^a)?^b`) is not
+ * read: the walk stops at the first item that can consume. */
 bool pcrec_start_anchor_all(const Ast *root);
 
 #endif

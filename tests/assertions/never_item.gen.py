@@ -19,6 +19,11 @@ HEAD='''# tests/assertions/never_item.rxt -- K263 (lane k263, 2026-12-25): a
 # one more body pruned to never, under an atomic group.
 #
 # Generated: python3 tests/lib/p2gen.py tests/assertions/never_item.gen.py
+# Last, three patterns of review r380 (lane caretrmfix): a `^` branch beside a
+# never branch holding the same cut. With RM-3 and without K263's fix each ends
+# in that internal error under the default options (RM-3 passes them on to the
+# split, whose part `q` is compiled).
+#
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
 # p2probe). Every block carries `# pcre2-only` (python has no `\\G` and no
 # start position for `^`); tests/assertions/verify_pcre2.py re-verifies them.
@@ -108,3 +113,8 @@ BLOCKS = [dict(c='The five spellings K263 names.' if i == 0 else
                'A second body pruned to never, under an atomic group.' if i == MORE else '',
                p=p, f='all', po=1, s=S, **({'e': 'utf8'} if e == 'utf8' else {}))
           for i, (e, p) in enumerate(ROWS)]
+# review r380 F1: the split compound reaches K263's part through RM-3's walk
+CARET = ['^b|(?!)(?:c^)?+', '^b|(?!)(?:^c)?+$', '(?!)(?>(?:c\\G)?)$|^b$']
+CS = S + ['b', 'bc', 'xb', (1, 'cb')]
+BLOCKS += [dict(c='A `^` branch beside a never branch with the cut (r380 F1).' if i == 0 else '',
+                p=p, f='all', po=1, s=CS) for i, p in enumerate(CARET)]

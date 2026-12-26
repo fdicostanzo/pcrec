@@ -19,6 +19,11 @@
 # one more body pruned to never, under an atomic group.
 #
 # Generated: python3 tests/lib/p2gen.py tests/assertions/never_item.gen.py
+# Last, three patterns of review r380 (lane caretrmfix): a `^` branch beside a
+# never branch holding the same cut. With RM-3 and without K263's fix each ends
+# in that internal error under the default options (RM-3 passes them on to the
+# split, whose part `q` is compiled).
+#
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
 # p2probe). Every block carries `# pcre2-only` (python has no `\G` and no
 # start position for `^`); tests/assertions/verify_pcre2.py re-verifies them.
@@ -1348,4 +1353,59 @@ n "xacd"
 ns 1 "ca"
 ns 1 "aab"
 ns 2 "abca"
+
+# A `^` branch beside a never branch with the cut (r380 F1).
+# pcre2-only
+pattern ^b|(?!)(?:c^)?+
+features all
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+n "aab"
+n "xacd"
+ns 1 "ca"
+ns 1 "aab"
+ns 2 "abca"
+m "b" 0 1
+m "bc" 0 1
+n "xb"
+ns 1 "cb"
+
+# pcre2-only
+pattern ^b|(?!)(?:^c)?+$
+features all
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+n "aab"
+n "xacd"
+ns 1 "ca"
+ns 1 "aab"
+ns 2 "abca"
+m "b" 0 1
+m "bc" 0 1
+n "xb"
+ns 1 "cb"
+
+# pcre2-only
+pattern (?!)(?>(?:c\G)?)$|^b$
+features all
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+n "aab"
+n "xacd"
+ns 1 "ca"
+ns 1 "aab"
+ns 2 "abca"
+m "b" 0 1
+n "bc"
+n "xb"
+ns 1 "cb"
 
