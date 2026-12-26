@@ -77,8 +77,14 @@
  * assertion is what turns "by construction" into a diagnosed internal error
  * the day the construction changes. `lower_walk` is handed `Ast **slot` — the
  * ADDRESS of the pointer that holds the current node — so it cannot reach a
- * parent even by accident, and the replacement SUBTREE is new arena nodes
- * that never alias an existing one.
+ * parent even by accident, and the replacement is a new `A_WCLASS` (or empty
+ * class) node of its own. THE BYTE TREE UNDER IT IS SHARED by every class of
+ * the pattern with the same set (`WideMade`, K260): it holds no group; a
+ * table keyed by a node's address keeps a fact of the subtree alone, or, where
+ * it keeps a fact of the PLACE, is keyed only by kinds a byte tree never holds;
+ * and nothing below this pass writes to a node of it.
+ * `pcrec_lower_shared_check` holds the last of these (writes only) at the end
+ * of every successful attempt.
  *
  * THE ROOT IS THE ONE SLOT THAT IS NOT A PARENT'S FIELD, and it is handled by
  * the same mechanism: `pcrec_lower_enc` passes `&root` and returns it, sound
@@ -130,6 +136,8 @@
  * and it is redundant because a class inside a called group is visited at its
  * own LEXICAL position by this same walk. */
 
+#include <string.h>
+
 #include "core/internal.h"
 #include "enc/enc.h"
 
@@ -147,6 +155,7 @@ struct LowerCtx {
     Ctx            *cx;
     const LowerOps *ops;
     unsigned        max_cp;  /* the BACKEND's, never a constant here */
+    PcrecKeyMap     made;    /* `set_hash` of a set -> its `WideMade` list */
 };
 
 /* ---- the BYTE instance --------------------------------------------------- */
@@ -333,12 +342,90 @@ static void split_utf8(Ctx *cx, const PcrecCpRange *iv, int n, void *bl)
     for (int i = 0; i < n; i++) u8_ranges(bl, iv[i].lo, iv[i].hi);
 }
 
+/* A set already lowered in this pass, and the byte tree it got. */
+typedef struct PcrecWideMade {
+    const Ast *cls;          /* the class it was made for: its set is the key */
+    Ast       *bytes;
+    bool       shared;       /* a second class got it, when its `sum` was taken */
+    uint64_t   sum;
+    struct PcrecWideMade *next;    /* another set of the same hash */
+    struct PcrecWideMade *older;   /* every set of the pass (`Ctx.wide_made`) */
+} WideMade;
+
+/* One step of a 64-bit mixing hash. */
+static uint64_t mix(uint64_t h, uint64_t v)
+{
+    h = (h ^ v) * UINT64_C(0x9E3779B97F4A7C15);
+    return h ^ h >> 32;
+}
+
+/* A sum over every byte of byte tree `a`: its nodes and its leaves' ranges. */
+static uint64_t tree_sum(const Ast *a, uint64_t h)
+{
+    for (; a; a = a->l) {
+        uint64_t w[sizeof *a / sizeof(uint64_t)];
+        memcpy(w, a, sizeof w);
+        for (size_t i = 0; i < sizeof w / sizeof *w; i++) h = mix(h, w[i]);
+        if (a->k == A_CLASS)
+            for (int i = 0; i < a->u.cls.n; i++)
+                h = mix(h, (uint64_t)a->u.cls.iv[i].lo << 32 | a->u.cls.iv[i].hi);
+        if (a->r) h = tree_sum(a->r, h);
+    }
+    return h;
+}
+
+/* Refuses the compile where a byte tree that several classes share is no
+ * longer what was built: a pass wrote to one copy and changed them all. */
+void pcrec_lower_shared_check(Ctx *cx)
+{
+    for (const WideMade *m = cx->wide_made; m; m = m->older)
+        if (m->shared && tree_sum(m->bytes, 0) != m->sum)
+            pcrec_ctx_fail(cx, 0, "internal error: a pass wrote to the byte "
+                           "tree that equal wide classes share");
+}
+
+/* A hash of class `a`'s code-point set. */
+static uint64_t set_hash(const Ast *a)
+{
+    uint64_t h = 0;
+    for (int i = 0; i < a->u.cls.n; i++)
+        h = mix(h, (uint64_t)a->u.cls.iv[i].lo << 32 | a->u.cls.iv[i].hi);
+    return h;
+}
+
+/* The byte tree already made for a class with `a`'s set, now shared, or NULL. */
+static Ast *made_find(LowerCtx *lc, uint64_t key, const Ast *a)
+{
+    const size_t len = (size_t)a->u.cls.n * sizeof *a->u.cls.iv;
+    WideMade *m = pcrec_keymap_get(&lc->made, key);
+    while (m && (m->cls->u.cls.n != a->u.cls.n ||
+                 memcmp(m->cls->u.cls.iv, a->u.cls.iv, len) != 0))
+        m = m->next;
+    if (!m) return NULL;
+    if (!m->shared) {
+        m->shared = true;
+        m->sum = tree_sum(m->bytes, 0);
+    }
+    return m->bytes;
+}
+
+/* Records `bytes` as the byte tree of `cls`'s set. */
+static void made_add(LowerCtx *lc, uint64_t key, const Ast *cls, Ast *bytes)
+{
+    WideMade *m = pcrec_arena_alloc(&lc->cx->arena, sizeof *m);
+    void **head = pcrec_keymap_at(&lc->cx->arena, &lc->made, key);
+    *m = (WideMade){ cls, bytes, false, 0, *head, lc->cx->wide_made };
+    *head = lc->cx->wide_made = m;
+}
+
 /* The UTF8 rewrite of one class node: NULL for a class the byte tier already
  * expresses (every interval at or below 0x7F — the identity fast path that
  * keeps an ASCII pattern's tree untouched, and with it §8.5's expectation
  * that the two encodings' artifacts agree on ASCII by construction), else an
  * `A_WCLASS` over the set whose byte child is an `A_ALT` of byte-range
- * sequences covering it ([CLS-TREE] S3). A set with no encodable member
+ * sequences covering it ([CLS-TREE] S3), made once per set (K260: `\p{L}`'s
+ * costs 750 KB, and a pattern may hold it thousands of times). A set with no
+ * encodable member
  * stays a byte-confined empty `A_CLASS`. */
 static Ast *lower_class_utf8(LowerCtx *lc, Ast *a)
 {
@@ -353,6 +440,10 @@ static Ast *lower_class_utf8(LowerCtx *lc, Ast *a)
                      "internal error: a class holding code point U+%04X "
                      "survived to the encoding lowering, whose universe ends "
                      "at U+%04X", a->u.cls.iv[i].hi, lc->max_cp);
+
+    const uint64_t key = set_hash(a);
+    Ast *known = made_find(lc, key, a);
+    if (known) return wclass_of(lc, a, known);
 
     {
         U8Branches bl = { lc->cx, NULL, 0, 0 };
@@ -391,6 +482,7 @@ static Ast *lower_class_utf8(LowerCtx *lc, Ast *a)
          * alternation in a first-branch slot is read whole (the `A_WCLASS`
          * wrapper is what stays load-bearing there). */
         Ast *res = pcrec_spine_build(lc->cx, A_ALT, bl.br, bl.n);
+        made_add(lc, key, a, res);
         return wclass_of(lc, a, res);
     }
 }
@@ -676,7 +768,7 @@ static void cap_sig(const Ast *a, int *n, uintptr_t *sig)
  * 0's body. */
 Ast *pcrec_lower_enc(Ctx *cx, Ast *root)
 {
-    LowerCtx lc = { cx, ops_for(cx), 0 };
+    LowerCtx lc = { .cx = cx, .ops = ops_for(cx) };
     int cap_n0 = 0, cap_n1 = 0;
     uintptr_t sig0 = 0, sig1 = 0;
     const PcrecEnc *e = pcrec_enc_by_id(cx->opt->encoding);

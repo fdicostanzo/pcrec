@@ -4,9 +4,8 @@
 # THE DEFECT IT STANDS FOR: a decisions section that is no longer the
 # artifact's own stamp block — the listing claiming the artifact decided
 # less than it did. The check parses the EMITTED C file with its own rule
-# (the machinery macros excluded by NAME, where the printer excludes
-# function-like macros by their `(`), so the two readers share no parser
-# (design §11.6 check 4, r1 A12).
+# where the printer lists the Job's record (register row 7a, 2026-12-25), so
+# the two share no source (design §11.6 check 4, r1 A12).
 #
 # `facts` (tests/codegen/run_facts_checks.sh, [facts-decisions]) is its only
 # detector.
@@ -17,6 +16,6 @@ SAB_DESC="the --emit-facts decisions section skips every REQ_WHY stamp, so it is
 SAB_DOC_FIGURE="facts:1fail/5pass expected (verified by hand before the solo mech run) — [facts-decisions] reports one differing line per artifact (the RX_REQ_WHY row) on the DFA, hybrid and VM witnesses. Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S300."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                pcrec_sb_row(&r->dec, cells, 3);'
-SAB_AFTER='                if (!strstr(cells[1], "REQ_WHY"))   /* SABOTAGE S300 */
-                    pcrec_sb_row(&r->dec, cells, 3);'
+SAB_BEFORE='        pcrec_sb_row(&r->dec, cells, 3);'
+SAB_AFTER='        if (!strstr(cells[1], "REQ_WHY"))   /* SABOTAGE S300 */
+            pcrec_sb_row(&r->dec, cells, 3);'

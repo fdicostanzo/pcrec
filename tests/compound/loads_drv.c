@@ -10,7 +10,9 @@
  * mechanism is docs/dev/optloop/matchsplit/qdrv.c's, the twin's instrument.
  *
  *   loads_drv PREFIX_HEX RUN_HEX K SUFFIX_HEX     subject = prefix . run*K . suffix
- * runs match_api.md §3.1's find-all loop and prints: n calls matches T */
+ * runs match_api.md §3.1's find-all loop and prints: n calls matches T B
+ * (B: the loads of one byte that follow a load of the byte after it, a walk
+ * back over the subject, counted in bytes) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,7 +24,8 @@
 #undef memcmp
 
 static const unsigned char *lo, *hi;
-static unsigned long long T;
+static unsigned long long T, B;
+static const unsigned char *prev;   /* the last load's first byte */
 
 /* Counts the bytes of [p, p+sz) inside the subject. */
 static void touch(const unsigned char *p, size_t sz)
@@ -30,6 +33,8 @@ static void touch(const unsigned char *p, size_t sz)
     if (p + sz <= lo || p >= hi || sz == 0) return;
     const unsigned char *a = p < lo ? lo : p, *b = p + sz > hi ? hi : p + sz;
     T += (unsigned long long)(b - a);
+    B += b - a == 1 && prev == a + 1;
+    prev = a;
 }
 #define H(sz) void __asan_load##sz##_noabort(uintptr_t a) { touch((const unsigned char *)a, sz); } \
     void __asan_store##sz##_noabort(uintptr_t a) { (void)a; }
@@ -89,6 +94,6 @@ int main(int argc, char **argv)
         pos = e > s ? rx_next_pos(subj, n, e - 1) : rx_next_pos(subj, n, s);
         if (calls > 5000000ull) break;
     }
-    printf("%zu %llu %llu %llu\n", n, calls, matches, T);
+    printf("%zu %llu %llu %llu %llu\n", n, calls, matches, T, B);
     return 0;
 }

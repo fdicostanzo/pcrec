@@ -24,6 +24,8 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 TESTS = os.path.dirname(HERE)
 ROOT = os.path.dirname(TESTS)
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import emit_sweep  # noqa: E402  (corpus_rows, the one walk of the corpus: known_issues K257)
 # what the compile of 2026-12-25 gives, less a margin: a fall means the population was lost, not that an answer is wrong
 FLOOR = {'cases': 40, 'arms': 26, 'byte': 430, 'utf8': 22, 'matched': 0.93, 'whole': 0.95, 'amp': 9}
 # a group's own place in the emitted text (the fill's `per-group` row)
@@ -143,30 +145,26 @@ ESC = {b'n': b'\n', b't': b'\t', b'r': b'\r', b'f': b'\f', b'v': b'\v', b'"': b'
 def unesc(s):
     return re.sub(rb'\\(x[0-9a-fA-F]{2}|.)', lambda m: bytes([int(m[1][1:], 16)]) if m[1][:1] == b'x' and len(m[1]) == 3
                   else ESC.get(m[1], m[1]), s, flags=re.S)
+def walk_order(item):
+    """os.walk's order: a directory's own files before its subdirectories. The subjects of a pattern seen in two files are
+    joined in this order and `near` takes the first ones, so it is part of what is asked."""
+    *dirs, name = item[0].split(os.sep)
+    return [(1, d) for d in dirs] + [(0, name)]
 def corpus(t):
-    """[(opts, pattern, the block's subjects)] of every distinct pattern with a `(`, as `--list-source` reads the files."""
-    out = collections.OrderedDict()
-    for d, ds, fs in os.walk(TESTS):
-        ds.sort()
-        for f in sorted(fs):
-            if not f.endswith('.rxt'): continue
-            path = os.path.join(d, f)
-            r = subprocess.run([t.pcrec, '--list-source', path], capture_output=True, timeout=t.t_cc)
-            lines = open(path, 'rb').read().split(b'\n')
-            col = None
-            for l in r.stdout.split(b'\n'):
-                if l.startswith(b'#kind\t'): col = l[1:].split(b'\t'); continue
-                if not col or l.startswith(b'#') or not l.startswith(b'pattern'): continue
-                row = dict(zip(col, l.split(b'\t')))
-                pat = unesc(row[b'pattern'])
-                if b'(' not in pat or b'\0' in pat: continue
-                fl = row[b'flags'].decode()
-                opts = ('u' if row[b'encoding'].startswith(b'utf') else '') + ('i' if 'i' in fl else '') + ('p' if 'u' in fl else '')
-                subs = out.setdefault((opts or '-', pat), [])
-                for x in lines[int(row[b'line']):]:
-                    if x.startswith(b'pattern'): break
-                    m = SUBJ.match(x)
-                    if m: subs.append(unesc(m[1]))
+    """[(opts, pattern, the block's subjects)] of every distinct pattern with a `(`, read through the one shared walk."""
+    out, lines = collections.OrderedDict(), {}
+    for rel, row in sorted(emit_sweep.corpus_rows(t.pcrec, ROOT, t.t_cc), key=walk_order):
+        pat = emit_sweep.decode_escape(row['pattern'])
+        if b'(' not in pat or b'\0' in pat: continue
+        fl = row['flags']
+        opts = ('u' if row['encoding'].startswith('utf') else '') + ('i' if 'i' in fl else '') + ('p' if 'u' in fl else '')
+        subs = out.setdefault((opts or '-', pat), [])
+        if rel not in lines:
+            with open(os.path.join(ROOT, rel), 'rb') as f: lines[rel] = f.read().split(b'\n')
+        for x in lines[rel][int(row['line']):]:
+            if x.startswith(b'pattern'): break
+            m = SUBJ.match(x)
+            if m: subs.append(unesc(m[1]))
     return [(o, p, s) for (o, p), s in out.items()]
 
 

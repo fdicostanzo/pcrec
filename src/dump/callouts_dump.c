@@ -88,9 +88,8 @@ typedef struct {
 
 /* THE HOOK the driver calls on the final attempt's success path: one row
  * per site, in site order. */
-static void lc_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
+static void lc_hook(Ctx *cx, void *ud)
 {
-    (void)artifact; (void)len;
     LcRows *r = ud;
     LcChains chains = { NULL, NULL };
     const PcrecCodeAt *segs = pcrec_code_segments(cx);

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# RE-AIMED 2026-12-25 (lane capu4d2): both FINISH rows need { CAND_MVM } alone; the search cells moved to cand_path_of.
 # S741 ([OPT-REVEND] L0, lane lfl0; docs/design/locate_finish.md rev 2.1 §5 L0; docs/dev/lanes/lfl0_report.md) -- FINISH's two rows swapped: `search-from` (undeniable) is walked before `verify-at`, so every DFA artifact's `_match` is the search-filter wrapper and the anchored machine is built for nothing.
 # Detector: tests/codegen/run_cand_oracle.sh: the self-check aborts (`table-listing-order`: the `match` listing is out of table order; `table-finish-not-total` behind it) on every witness. MEASURED by plant at landing: 59 checks fail.
 SAB_ID='S741-finish-order-swapped'
@@ -18,7 +19,7 @@ SAB_BEFORE='    { .c = { "verify-at", 0, finish_available }, .slot = CAND_SLOT_F
       .list = { [CAND_ROUTE_DFA] = { "match", 1, "unwrapped", .fact_xdeny = PCREC_XKEY(ANCHORED_DFA) } },
       .desc = "the artifact'\''s own ENG_UNANCH _match, and its anchored machine built inside the DFA caps ([ENG-ABS])",
       .needs = { [CAND_ROUTE_DFA] = { CAND_MA },
-                 [CAND_ROUTE_VM]  = { CAND_MVM, CAND_VM_ENTRY_CELLS } },
+                 [CAND_ROUTE_VM]  = { CAND_MVM } },
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_AT, CAND_HAND_ENDSET },
                 [CAND_ROUTE_VM]  = { CAND_HAND_SPAN, CAND_HAND_AT } },
       .u.finish = { CAND_FIN_VERIFY, CAND_ASKER(CAND_ASK_CALLER) | CAND_ASKER(CAND_ASK_SEED) } },
@@ -40,7 +41,7 @@ SAB_AFTER2='                [CAND_ROUTE_VM]      = { CAND_HAND_ENDSET, CAND_HAND
       .list = { [CAND_ROUTE_DFA] = { "match", 1, "unwrapped", .fact_xdeny = PCREC_XKEY(ANCHORED_DFA) } },
       .desc = "the artifact'\''s own ENG_UNANCH _match, and its anchored machine built inside the DFA caps ([ENG-ABS])",
       .needs = { [CAND_ROUTE_DFA] = { CAND_MA },
-                 [CAND_ROUTE_VM]  = { CAND_MVM, CAND_VM_ENTRY_CELLS } },
+                 [CAND_ROUTE_VM]  = { CAND_MVM } },
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_AT, CAND_HAND_ENDSET },
                 [CAND_ROUTE_VM]  = { CAND_HAND_SPAN, CAND_HAND_AT } },
       .u.finish = { CAND_FIN_VERIFY, CAND_ASKER(CAND_ASK_CALLER) | CAND_ASKER(CAND_ASK_SEED) } },

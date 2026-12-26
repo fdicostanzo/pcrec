@@ -597,14 +597,13 @@ $2" "$here" "$tests" "$PCREC" "$T/unl" 2>&1); rc=$?
 reader cls_identity 'import cls_identity as m; m.corpus_blocks(sys.argv[3], sys.argv[4], 30)'
 reader startset_lib 'import startset_lib as m; m.corpus_blocks(sys.argv[3], sys.argv[4])'
 reader trail_checkpoints 'import trail_checkpoints as m; m.corpus(sys.argv[3], sys.argv[4], 0)'
+reader fixed_check 'sys.path.insert(0, sys.argv[2] + "/captures"); import types, fixed_check as m; m.ROOT = sys.argv[4]
+m.corpus(types.SimpleNamespace(pcrec=sys.argv[3], t_cc=30))'
 got=$("$TIMEOUT_BIN" 60 python3 "$tests/endmark/mover_census.py" "$PCREC" "$PCREC" "$T/unl" "$T/unl/out.tsv" 2>&1); rc=$?
 [ "$rc" -ne 0 ] && printf '%s' "$got" | grep -q 'CANNOT LIST .*tests/bad.rxt' \
     && ok "endmark: an unlistable corpus file ends the run, by name" || bad "endmark: an unlistable corpus file: rc=$rc $got"
-# The scripts that run --list-source themselves: the shared reader, the oracle's
-# include lookup (a failure there keeps the file), and three that test the option.
-got=$(cd "$here/.." && grep -rlE "\"--list-source\"|'--list-source'" --include='*.py' scripts tests | LC_ALL=C sort | tr '\n' ' ')
-want='scripts/emit_sweep.py tests/cli/message_check.py tests/core/cli_alloc_check.py tests/harness/verify_rxt.py tests/subst/cli_option_census.py '
-[ "$got" = "$want" ] && ok "no script but the shared reader lists the corpus itself" || bad "scripts that run --list-source: $got"
+# The closed list of scripts that run --list-source themselves, and its grep, are corpus_readers_check.sh's.
+got=$(bash "$tests/rxtsource/corpus_readers_check.sh" "$here/..") && ok "$got" || bad "$got"
 
 # -- a row ends at a newline alone: U+0085 and U+2028 are pattern text.
 mkdir -p "$T/sep/tests"

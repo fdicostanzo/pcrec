@@ -21,6 +21,10 @@ DFA-hat row (`first-memchr-bounded`, `first-class-bounded`).
     DFA-hat value) and S487's guard. [LANDWALK] stage 1: a `landmark-walk`
     artifact qualifies too, its hat sitting in the relocate (the unanchored
     scan the walk hands `search_from = lmwalk_start;` to, emit_landmark_walk).
+    K261 (R-4): so does a scan that begins at a start already PROVED, the
+    `rev-end` walk's tie re-scan, where the skip cannot move. It is read off
+    the text (`startset_lib.proved_start_scan`), not off the name `rev-end`:
+    a rev-end artifact with the skip in any other scan still fails (S5468).
 [dfa-reseed] THE RE-SEED IS CONDITIONAL (startset.md §6.4.3 item 1, S485's
     structural detector): the hat's skip block writes `forward_state` only
     under `if (scan_position > skip_from)`, never through the unconditional
@@ -83,6 +87,7 @@ TMO = 120
 # ssbuild3; docs/dev/lanes/ssbuild3_report.md).
 FLOOR_BLOCKS = 1700          # blocks compiled on both arms
 FLOOR_MOVERS = 35            # corpus movers (71 at landing)
+FLOOR_PROVED = 7             # of those, the re-scans from a proved start (7 at K261)
 
 HAT = ("first-memchr-bounded", "first-class-bounded")
 # The three cross-row mechanisms a DFA-hat mover may move (startset.md §4.3):
@@ -213,6 +218,7 @@ def one(job):
            "ntable": t1.count(TABLE), "nfind_set": t1.count(FIND_SET),
            "nfind_memchr": len(FIND_MEMCHR.findall(t1)), "ndecl": t1.count(DECL),
            "nreseed": len(RESEED.findall(t1)), "seeded": "rx_forward_seed_state" in t1,
+           "proved": L.proved_start_scan(t1),
            "deny_hat_text": t0 is not None and (TABLE in t0 or DECL in t0)}
     if t0 is not None:
         if not rec["mover"]:
@@ -273,7 +279,7 @@ def corpus_checks():
     if compiled < FLOOR_BLOCKS:
         bad("[dfa-reach] %d blocks compile on both arms, below the floor %d" % (compiled, FLOOR_BLOCKS))
     viol = {k: [] for k in ("iff", "route", "reseed", "table", "deny", "refuse")}
-    movers, classes, vmhat = set(), {}, 0
+    movers, classes, vmhat, proved = set(), {}, 0, 0
     for b, r in zip(blocks, res):
         if r["status"] == "hat-refused":
             viol["refuse"].append("%s [%s]: the default build refuses or times out, -fno-start-set compiles"
@@ -289,7 +295,9 @@ def corpus_checks():
                     and r["nfind_memchr"] == 1 - want_tbl and r["ndecl"] == 1 and r["nreseed"] == 1):
                 viol["iff"].append("%s: %s, %d table(s), %d set skip(s), %d memchr skip(s), %d decl(s), %d re-seed(s)"
                                    % (key, pf, r["ntable"], r["nfind_set"], r["nfind_memchr"], r["ndecl"], r["nreseed"]))
-            if st.get("DFA_SCAN") not in ("unanchored", "landmark-walk") or not r["seeded"]:
+            named = st.get("DFA_SCAN") in ("unanchored", "landmark-walk")
+            proved += not named and r["proved"]
+            if not (named or r["proved"]) or not r["seeded"]:
                 viol["route"].append("%s: DFA_SCAN %s, seeded %s" % (key, st.get("DFA_SCAN"), r["seeded"]))
             if r.get("uncond") or r["nreseed"] != 1:
                 viol["reseed"].append("%s: unconditional=%s conditional=%d" % (key, r.get("uncond"), r["nreseed"]))
@@ -315,7 +323,7 @@ def corpus_checks():
                                    % (r["classes"], " ".join(CLASS_DENY), r.get("classx_hat"))
                                    if r.get("classes") else ""))
     names = {"iff": "[dfa-iff] the stamp names the emitted skip and re-seed",
-             "route": "[dfa-route] every mover is the unanchored scan of a seeded machine",
+             "route": "[dfa-route] every mover is the unanchored scan of a seeded machine, or its re-scan from a proved start",
              "reseed": "[dfa-reseed] every mover's re-seed is conditional on the skip having moved",
              "table": "[dfa-table] every mover scans T == its start_set fact, a proper subset of the deny arm's E",
              "deny": "[dfa-deny] the deny arm is today's emitter (non-movers identical; movers identical outside the hat, a mover in a named class re-compared with the class denied on both arms, the hat still selected)",
@@ -330,6 +338,9 @@ def corpus_checks():
                             else "%d artifact pairs" % sum(1 for r in res if r["status"] == "ok")))
     print("REACH: movers %d (floor %d); cross-row mover classes (startset.md §4.3): %s; VM-hat movers left to vmhat_checks.py: %d"
           % (len(movers), FLOOR_MOVERS, ", ".join("%s %d" % kv for kv in sorted(classes.items())) or "none", vmhat))
+    if proved < FLOOR_PROVED:
+        bad("[dfa-route] %d movers scan from a proved start, below the floor %d" % (proved, FLOOR_PROVED))
+    print("REACH: movers whose scan begins at a proved start %d (floor %d)" % (proved, FLOOR_PROVED))
     want, nbench = manifest("manifest_s3_dfa.tsv")
     extra, missing = sorted(movers - want), sorted(want - movers)
     if len(movers) < FLOOR_MOVERS:
@@ -407,6 +418,19 @@ def witness_checks():
                 ok("[dfa-bot] %r -> RX_DFA_SCAN attempt (a start-of-subject or \\G read keeps the unanchored scan, and the DFA hat, away)" % pat.decode())
             else:
                 bad("[dfa-bot] %r -> RX_DFA_SCAN %s, expected attempt: the unanchored scan now admits a start-of-subject read, so s0 is no longer s1u[UPC_PLAIN] there (sound-F2)" % (pat.decode(), got))
+        # K261 R-4: the proved-start reading is about the text. The artifact as
+        # emitted passes; without its relocate, without the test of the start,
+        # with a second skip, or with the start moved by `+=` it must not.
+        t = compile_c(b"((?<=\\W)\\n?\\s+?$)", FA, os.path.join(td, "pv")) or ""
+        m = re.search(r"^    search_from = (\w+);\n", t, re.M)
+        forms = [t, t.replace(m.group(0), ""), t.replace("if (%s == (size_t)-1) return 0;" % m.group(1), ""),
+                 t + (PF_BLOCK.search(t) or m).group(0),
+                 t.replace(m.group(0), m.group(0) + "    search_from += search_from < subject_length;\n")] if m else []
+        got = [L.proved_start_scan(x) for x in forms]
+        if got == [True, False, False, False, False]:
+            ok("[dfa-proved] the re-scan from a proved start is read off the text; its four broken forms are refused")
+        else:
+            bad("[dfa-proved] proved_start_scan on the artifact and its four broken forms: %s, expected [True, False, False, False, False]" % got)
         t = compile_c(b"\\b(?:true|false|null)\\b", FA, os.path.join(td, "t"))
         tb = None if t is None else table(t, "start_bytes")
         if tb == {ord("t"), ord("f"), ord("n")}:

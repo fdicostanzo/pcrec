@@ -11,18 +11,13 @@
  * `tests/codegen/run_facts_checks.sh` fails if it ever does.
  *
  * THE DECISIONS SECTION IS THE ARTIFACT'S OWN STAMP BLOCK (design §11.2,
- * §11.5, r1 A12). Route and emission decisions stay out of the record (D124)
- * and are inspectable anyway: this file reads the value `#define`s straight
- * off the final attempt's finished `.c` buffer, the artifact itself, so
- * nothing re-asks `req_admit` or `DFA_SELECT` to fill it. The "range" the
- * design names is the whole buffer: stamps sit in two blocks around the
- * `#include` lines and, on a VM artifact, beside the slot legend. A row is an
- * OBJECT-like `#define` whose name is `<PREFIX>_…` or `PCREC_FEATURE_…`; the
- * FUNCTION-like ones (`_TIER_NOTE`, `_CHARGE_WORK`, `_PRUNE_*`, `_TRAIL`,
- * `_SET`, `_PUSH`, `_CUT`, `_CALL` — code, not stamps) are excluded by their
- * `(`, and the check that compares this section with the emitted file
- * excludes them by NAME, so a new function-like macro is a check failure
- * rather than a silent omission.
+ * §11.5, r1 A12). Route and emission decisions stay out of the pattern-facts
+ * record (D124) and are inspectable anyway: the stamp primitives keep each
+ * line they write as a row of `Job.decs` (core/internal.h, `PcrecDecision`),
+ * and this file lists the rows, so nothing re-asks `req_admit` or
+ * `DFA_SELECT` to fill it and no emitted text is parsed. The check that the
+ * rows are the emitted file's stamps, in its order, parses that file itself
+ * (`tests/codegen/run_facts_checks.sh`, [facts-decisions]).
  *
  * It sits in `dump/`, above the driver: the driver reaches it only through
  * the `PcrecFactsHook` it is handed, and names no symbol here. */
@@ -132,42 +127,32 @@ static const char *fd_why(Ctx *cx, const PfWhy *w, const char *enc)
     return "";
 }
 
-/* One `decisions` row per value stamp in the finished artifact `a[0..n)`. */
-static void fd_decisions(Ctx *cx, FactsRows *r, const char *enc,
-                         const char *a, size_t n)
+/* `s`, a recorded stamp's name or value, at the caller's prefix (the record
+ * holds the placeholder, `pcrec_sb_render_prefix`). */
+static const char *fd_rendered(Ctx *cx, const char *s)
 {
-    const char *up = pcrec_sb_upper(&cx->arena, cx->opt->prefix);
-    size_t upl = strlen(up), i = 0;
-    /* The code segment block, last in the text, is the user's code and its
-     * macro set, not pcrec's decisions (review 2026-10-27-r1-ic2 F4): stop
-     * at its first line. */
-    for (size_t k = cx->job->code_block_lines; k && n; )
-        if (a[--n] == '\n') k--;
-    while (i < n) {
-        size_t e = i, ns, ne, vs;
-        while (e < n && a[e] != '\n') e++;
-        if (e - i > 8 && !strncmp(a + i, "#define ", 8)) {
-            ns = ne = i + 8;
-            while (ne < e && a[ne] != ' ' && a[ne] != '\t' && a[ne] != '(') ne++;
-            if (ne < e && a[ne] != '(' &&
-                ((ne - ns > upl && !strncmp(a + ns, up, upl) && a[ns + upl] == '_') ||
-                 (ne - ns > 14 && !strncmp(a + ns, "PCREC_FEATURE_", 14)))) {
-                const char *cells[3];
-                vs = ne;
-                while (vs < e && (a[vs] == ' ' || a[vs] == '\t')) vs++;
-                cells[0] = enc;
-                cells[1] = pcrec_sb_fragf(&cx->arena, "%.*s", (int)(ne - ns), a + ns);
-                cells[2] = pcrec_sb_fragf(&cx->arena, "%.*s", (int)(e - vs), a + vs);
-                pcrec_sb_row(&r->dec, cells, 3);
-            }
-        }
-        i = e + 1;
+    StrBuf b = pcrec_sb_scratch(&cx->arena);
+    pcrec_sb_puts(&b, s);
+    if (!pcrec_sb_render_prefix(&b, cx->opt->prefix))
+        pcrec_ctx_fail(cx, 0, "internal error: a raw \\x01 byte reached the "
+                       "decision record (the prefix placeholder's lead)");
+    return b.p ? b.p : "";
+}
+
+/* One `decisions` row per stamp the attempt wrote, in the artifact's order,
+ * off the Job's record. */
+static void fd_decisions(Ctx *cx, FactsRows *r, const char *enc)
+{
+    for (const PcrecDecision *d = cx->job->decs; d; d = d->next) {
+        if (!d->stamp) continue;   /* a late group's mark */
+        const char *cells[3] = { enc, fd_rendered(cx, d->stamp), fd_rendered(cx, d->value) };
+        pcrec_sb_row(&r->dec, cells, 3);
     }
 }
 
 /* THE HOOK the driver calls once, on the final attempt's success path, after
  * the force loop (`pcrec_facts_force_all`, one FAIL frame per forced ask). */
-static void fd_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
+static void fd_hook(Ctx *cx, void *ud)
 {
     FactsRows *r = ud;
     const PatFacts *pf = &cx->job->pf;
@@ -192,7 +177,7 @@ static void fd_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
                                   fd_owner[f]);
         pcrec_sb_row(&r->facts, cells, 9);
     }
-    fd_decisions(cx, r, enc, artifact, len);
+    fd_decisions(cx, r, enc);
     /* [COVER-CAP] the cover decision's record, read, never re-walked
      * (src/gen/known.c renders the cells, facts_listing.md §4.5) */
     {
@@ -264,7 +249,7 @@ char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
     pcrec_sb_splice(&s, &r.facts);
     pcrec_sb_puts(&s,
         "#section decisions\n"
-        "# The artifact's own value stamps, read off the emitted C as written:\n"
+        "# The artifact's own value stamps, recorded as each was written:\n"
         "# the route and emission DECISIONS the record does not hold (D124).\n"
         "#encoding\tstamp\tvalue\n");
     pcrec_sb_splice(&s, &r.dec);

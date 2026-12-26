@@ -226,10 +226,16 @@ else
     # beside this one. So the needle is narrowed, deliberately, from
     # "pcrec_arena_alloc appears" to "an pcrec_arena_alloc that is NOT the `Ast **`
     # scratch-array shape appears": a node allocated raw still fails here.
-    if grep 'pcrec_arena_alloc' "$SRC/opt/lower_enc.c" | grep -vq 'Ast \*\*[A-Za-z_]* = pcrec_arena_alloc'; then
-        bad "[1d] src/opt/lower_enc.c calls pcrec_arena_alloc directly for something other than the reviewed Ast** scratch branch array. If that is a rebuilt PARENT it reintroduces the staleness R2 ruled out; if it is a new leaf it should go through pcrec_ast_node. Re-read it against the in-place-splice invariant before widening this needle (last re-read 2026-09-05)"
+    # RE-READ 2026-12-25 (K260; review r369 found it sound): a second shape is
+    # admitted, made_add's `WideMade *m`, the LIST RECORD of which class made
+    # which byte tree. It is never an Ast, so it can rebuild no parent. The
+    # admission is that exact statement and nothing wider.
+    if grep 'pcrec_arena_alloc' "$SRC/opt/lower_enc.c" \
+        | grep -v 'Ast \*\*[A-Za-z_]* = pcrec_arena_alloc' \
+        | grep -vq 'WideMade \*m = pcrec_arena_alloc(&lc->cx->arena, sizeof \*m);'; then
+        bad "[1d] src/opt/lower_enc.c calls pcrec_arena_alloc directly for something other than the reviewed Ast** scratch branch array and made_add's WideMade list record. If that is a rebuilt PARENT it reintroduces the staleness R2 ruled out; if it is a new leaf it should go through pcrec_ast_node. Re-read it against the in-place-splice invariant before widening this needle (last re-read 2026-12-25)"
     else
-        ok "[1d] src/opt/lower_enc.c's only direct pcrec_arena_alloc is the Ast** scratch branch array (re-read 2026-09-05) — every node goes through pcrec_ast_node, so nothing in it can rebuild a parent"
+        ok "[1d] src/opt/lower_enc.c's only direct pcrec_arena_alloc calls are the Ast** scratch branch array and the WideMade list record (re-read 2026-12-25) — every node goes through pcrec_ast_node, so nothing in it can rebuild a parent"
     fi
 fi
 

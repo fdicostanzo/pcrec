@@ -344,10 +344,13 @@ static int lm_walk_pre(LmSt *st, int at)
     return LM_NCONJ;
 }
 
-static bool lm_key_holds(const Job *job, const PcrecLmwalk *lw)
+/* The memo's key holds: the machines the decision read, and row 1's finisher
+ * answer (the SEARCH's, never `fit.chosen`: [ENG-TDFA] U4d-ii). */
+static bool lm_key_holds(Ctx *cx, const PcrecLmwalk *lw)
 {
+    const Job *job = cx->job;
     return lw->key_ok == job->anchored_ok && lw->key_st == job->adfa.st &&
-           lw->key_n == job->adfa.n && lw->key_fin == (int)job->fit.chosen &&
+           lw->key_n == job->adfa.n && lw->key_fin == pcrec_cand_finisher_dfa(cx) &&
            lw->key_fst == job->dfa.st && lw->key_fn == job->dfa.n &&
            lw->key_ast == job->lm_root;
 }
@@ -361,13 +364,13 @@ const PcrecLmwalk *pcrec_lmwalk(Ctx *cx)
 {
     Job *job = cx->job;
     if (!job->lm_root) return &lm_ungated;
-    if (job->lmwalk && lm_key_holds(job, job->lmwalk)) return job->lmwalk;
+    if (job->lmwalk && lm_key_holds(cx, job->lmwalk)) return job->lmwalk;
     PcrecLmwalk *lw = pcrec_arena_alloc(&cx->arena, sizeof *lw);
     memset(lw, 0, sizeof *lw);
     lw->key_ok = job->anchored_ok;
     lw->key_st = job->adfa.st;
     lw->key_n = job->adfa.n;
-    lw->key_fin = (int)job->fit.chosen;
+    lw->key_fin = pcrec_cand_finisher_dfa(cx);
     lw->key_fst = job->dfa.st;
     lw->key_fn = job->dfa.n;
     lw->key_ast = job->lm_root;

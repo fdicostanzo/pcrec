@@ -15,6 +15,9 @@
 # where the wide class `.` sits wholly before the run and outside it: K 12 on
 # the tip, 3 under the plant (planted build, 2026-11-13; `.{1,3}:` likewise
 # 12 -> 3), so the detector table turns red. Probe and population follow it.
+#
+# RE-ANCHORED 2026-12-25 (lane rangemem, K260): the wide class has its own arm
+# (its byte alternation's value is kept per walk); the plant is unchanged.
 SAB_ID="S465-width-counts-characters"
 SAB_FILE="src/facts/req.c"
 SAB_SUITES="harness prechecks"
@@ -26,16 +29,12 @@ SAB_REACH_EXPECT='REACH-WIDE-DOT-K12'
 SAB_REACH_POP='tests/codegen/run_prechecks.sh|^[.][{]3[}]cat%-e utf8%12%12%|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        case A_CAP:
-        case A_BOOL: case A_ATOMIC:
-        /* [CLS-TREE] S3: TRANSPARENT to its byte child, which is exactly
-         * what sat in this slot before the kind existed, so the walk
-         * continues as it did then. */
-        case A_WCLASS:
-            /* Transparent:'
-SAB_AFTER='        case A_WCLASS:
-            acc->runs = rr_cat(w, rr_none(1), acc->runs, NULL);  /* SABOTAGE S465 */
-            return;
-        case A_CAP:
-        case A_BOOL: case A_ATOMIC:
-            /* Transparent:'
+SAB_BEFORE='            if (a->l->k == A_ALT) {
+                rb_cat_into(w, acc, rb_wide_val(w, a->l, t));
+                return;
+            }'
+SAB_AFTER='            if (a->k == A_WCLASS) {   /* SABOTAGE S465 */
+                (void)rb_wide_val;
+                acc->runs = rr_cat(w, rr_none(1), acc->runs, NULL);
+                return;
+            }'

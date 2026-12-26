@@ -762,7 +762,9 @@ axesn="$(grep -c '^PASS: ' "$AXESOUT" || true)"
 # (named on a row; the row's key matches axes.def; pcrec-harness accepts the
 # lever; the shipped compiler refuses both spellings; the deny-wording
 # check's own row). Measured on the lane's build: 317 PASS, 0 failed.
-AXES_PIN=317
+# 317 -> 323 (lane backfloor, 2026-12-25): x21 `--harness=no-rev-floor`, one key on the new
+# axis `rev-floor`, the same 6 checks. Measured: 323 PASS, 0 failed.
+AXES_PIN=323
 if [ "$axesn" -ne "$AXES_PIN" ]; then
     if grep -q "^checks failed: 0" "$AXESOUT"; then
         echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected $AXES_PIN." >&2

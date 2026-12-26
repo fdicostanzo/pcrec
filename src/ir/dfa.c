@@ -3855,8 +3855,9 @@ static int dr_eolview(const Dfa *d, int s) { return d->st[s].eolvar >= 0 ? d->st
 static int dr_endview(const Dfa *d, int s) { return d->st[s].endvar >= 0 ? d->st[s].endvar : dr_eolview(d, s); }
 
 /* What the walk below reports a hit on: a READ of view `v` under atom `u`.
- * Two rows, one walk (K178): `dist_accepts` asks for a nonzero-distance
- * accept, the never-match proof for any accept at all. */
+ * Three rows, one walk (K178, K261): `dist_accepts` asks for a nonzero-distance
+ * accept, the never-match proof for any accept at all, the tie fact for one
+ * at two mark distances. */
 typedef bool DrRead(const Dfa *d, int v, int u);
 
 /* True when view `v` read under atom `u` accepts at a nonzero distance. */
@@ -3870,6 +3871,14 @@ static bool dr_dist_read(const Dfa *d, int v, int u)
 static bool dr_accept_read(const Dfa *d, int v, int u)
 {
     return pcrec_dview_accepts(&d->st[v].up[u]);
+}
+
+/* True when view `v` read under atom `u` accepts at two or more mark
+ * distances: a TIE of the `rev-end` walk (D164 B3, endmark.md §R.1.2). */
+static bool dr_tie_read(const Dfa *d, int v, int u)
+{
+    const unsigned a = d->st[v].up[u].accept;
+    return (a & (a - 1)) != 0;
 }
 
 /* Pushes state `s` in mode `m` unless dead or already seen. */
@@ -4008,6 +4017,24 @@ static bool dist_accept_reachable(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
                                   bool reverse)
 {
     return dist_accept_walk(cx, d, pt, reverse, dr_dist_read, NULL);
+}
+
+/* D164 B3 THE TIE FACT (endmark.md §R.1.2) as a RUN fact (K261): some view a
+ * reverse run can read accepts at two mark distances. Asked of a tagged
+ * REVERSE machine only; false on every other. Never read off the state table:
+ * that holds the interior starts' END views too, closed for "a byte of this
+ * class stands at the subject's end", which no text has, and a tie found
+ * behind one is a tie of no text (`\w$|x\s\b$|\s$`: the `\b` before the
+ * tail holds only there). The walk enters an END view at `s0` alone, and an
+ * interior start's other views are dead here: an end-pinned pattern consumes
+ * nothing before its end test. An island's character cells are stepped by no
+ * byte walk, so an island would hide a tie: no marked build makes one. */
+static bool run_ties(Ctx *cx, const Dfa *d, bool reverse)
+{
+    if (!d->tagged || !reverse) return false;
+    DFA_INVARIANT(cx, !d->island,
+                  "the tie fact was asked of a character-stepped machine");
+    return dist_accept_walk(cx, d, NULL, true, dr_tie_read, NULL);
 }
 
 /* [NEVER-MATCH] K178 the whole-table form: no state of `d` accepts in any
@@ -4435,6 +4462,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * over it would miss states; minimization keeps the fact: it merges
      * only states of equal accept output). */
     d->facts.accepts_nowhere = run_accepts_nowhere(cx, d, nfa->prime, reverse);
+    d->facts.ties = run_ties(cx, d, reverse);
     /* §3.1's non-combination of the two accept-value kinds, held HERE where
      * both facts are derived, once per machine of either direction (r172
      * IDENTITY-2): B3's tagged accepts (a distance SET per cell) and a

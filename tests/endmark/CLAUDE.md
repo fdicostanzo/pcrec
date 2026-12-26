@@ -28,6 +28,10 @@ the build (§R.6.2 item 1, the `rev2corp` precedent); the forms are the build's.
   a small alphabet, every start position, group spans included.
   `python3 -I b3diff.py build/pcrec PATFILE SCRATCH [--len N] [--arms "A|B"]`.
   Not a `make test` section: a lane and review instrument.
+- **tie_sweep.py** — K261: compiles a generated population of end-pinned
+  alternations (or, `--family anchored`, of anchored ones); red on an internal
+  error; `--ref` lists movers against another pcrec, `--sample` writes a
+  pattern file for b3diff.py. Not a `make test` section.
 - **b3_population.tsv** — the population b3diff and the mover census read:
   the 266 rev-end `$`/`\Z` artifacts of the b3rev census at `e8ca1252`
   (`docs/design/endmark/b3rev/results/census.json`), one row per distinct

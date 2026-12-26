@@ -985,6 +985,15 @@ static void emit_predicate_axes(StrBuf *sb)
         emit_pred_row(sb, &p, 2, "view-free", "",
                      0, 0, "", "always (fallback) -- a chain touching a position view is refused, as before [OPT-VEDGE]; changes no answer");
     }
+    /* rev-floor — §2.62, where the reverse pass stops; no stamp of its own
+     * (`rev_floor_of`, src/gen/emit_dfa.c). */
+    {
+        PredAxis p = { "rev-floor", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
+        emit_pred_xrow(sb, &p, 1, "scan-start", "", PCREC_XKEY(REV_FLOOR),
+                     "per search body with a forward and a reverse pass: the reverse pass stops where the forward scan started, which is ahead of the caller's start where the pre-check handed its hit over (axis req-use)");
+        emit_pred_row(sb, &p, 2, "caller-start", "",
+                     0, 0, "", "always (fallback) -- the reverse pass may go back to the caller's start; changes no answer");
+    }
     /* engine — §2.11, the coarsest-grained member; RX_ENGINE's own values.
      * `--engine=` is DO-OR-DIE (never a bit in pcrec_options.flags), so
      * deny/force columns are empty and the CLI spellings carry the axis. */

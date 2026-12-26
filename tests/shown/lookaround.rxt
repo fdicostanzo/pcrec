@@ -1,0 +1,148 @@
+# Lookaround, \K and recursion.
+# Patterns shown to the owner (tests/shown/CLAUDE.md). Generated from the .gen.py beside this file;
+# every expectation is libpcre2 10.46's.
+
+pattern \d\K\d
+features all
+m "-- 42 --" 4 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 42 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 12
+n "4 2 4"
+n ""
+mg "42 ; 42 ; 42" 3
+mg "1234567" 3
+
+# pcre2-only
+pattern \d\K\d
+features all
+encoding utf8
+m "-- 42 --" 4 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 42 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 12
+n "4 2 4"
+n ""
+mg "42 ; 42 ; 42" 3
+mg "1234567" 3
+
+pattern (?<=\d)\d
+features all
+m "-- 42 --" 4 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 42 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 12
+n "4 2 a4"
+n ""
+mg "42 ; 42 ; 42" 3
+mg "1234567" 6
+
+# pcre2-only
+pattern (?<=\d)\d
+features all
+encoding utf8
+m "-- 42 --" 4 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 42 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 12
+n "4 2 a4"
+n ""
+mg "42 ; 42 ; 42" 3
+mg "1234567" 6
+
+pattern (?<=[gG])[jkq]t
+features all
+m "-- Gkt --" 4 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 Gkt \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 13
+n "akt gxt"
+n ""
+mg "Gkt ; Gkt ; Gkt" 3
+
+# pcre2-only
+pattern (?<=[gG])[jkq]t
+features all
+encoding utf8
+m "-- Gkt --" 4 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 Gkt \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 13
+n "akt gxt"
+n ""
+mg "Gkt ; Gkt ; Gkt" 3
+
+pattern (?:(?<=q)|(?<=v))[QXZ]on[dD]
+features all
+m "-- vXonD --" 4 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 vXonD \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 15
+n "aXonD qXon"
+n ""
+mg "vXonD ; vXonD ; vXonD" 3
+
+# pcre2-only
+pattern (?:(?<=q)|(?<=v))[QXZ]on[dD]
+features all
+encoding utf8
+m "-- vXonD --" 4 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 vXonD \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 15
+n "aXonD qXon"
+n ""
+mg "vXonD ; vXonD ; vXonD" 3
+
+pattern (?<p>\((?:[^()]|(?&p))*\))
+features all
+m "-- (a(\xc3\xa9\xe2\x82\xac)(\xf0\x9f\x98\x80)) --" 3 19
+g 1 3 19
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 (a(\xc3\xa9\xe2\x82\xac)(\xf0\x9f\x98\x80)) \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 26
+g 1 10 26
+n "(a(b"
+n ""
+mg "(a(\xc3\xa9\xe2\x82\xac)(\xf0\x9f\x98\x80)) ; (a(\xc3\xa9\xe2\x82\xac)(\xf0\x9f\x98\x80)) ; (a(\xc3\xa9\xe2\x82\xac)(\xf0\x9f\x98\x80))" 3
+mg "()(())((" 2
+
+# pcre2-only
+pattern (?<p>\((?:[^()]|(?&p))*\))
+features all
+encoding utf8
+m "-- (a(\xc3\xa9\xe2\x82\xac)(\xf0\x9f\x98\x80)) --" 3 19
+g 1 3 19
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 (a(\xc3\xa9\xe2\x82\xac)(\xf0\x9f\x98\x80)) \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 26
+g 1 10 26
+n "(a(b"
+n ""
+mg "(a(\xc3\xa9\xe2\x82\xac)(\xf0\x9f\x98\x80)) ; (a(\xc3\xa9\xe2\x82\xac)(\xf0\x9f\x98\x80)) ; (a(\xc3\xa9\xe2\x82\xac)(\xf0\x9f\x98\x80))" 3
+mg "()(())((" 2
+
+pattern (?=([a-z]+)+@)a
+features all
+m "-- aaaa@ --" 3 4
+g 1 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 aaaa@ \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+g 1 10 14
+n "aaaa"
+n ""
+mg "aaaa@ aaaa@ aaaa@" 12
+
+# pcre2-only
+pattern (?=([a-z]+)+@)a
+features all
+encoding utf8
+m "-- aaaa@ --" 3 4
+g 1 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 aaaa@ \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+g 1 10 14
+n "aaaa"
+n ""
+mg "aaaa@ aaaa@ aaaa@" 12
+
+pattern ^(?=([a-z]+)+@)a
+features all
+m "aaaa@ --" 0 1
+g 1 0 4
+m "aaaa@ \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+g 1 0 4
+n "aaaaaaaa"
+n ""
+mg "aaaa@ ; aaaa@ ; aaaa@" 1
+
+# pcre2-only
+pattern ^(?=([a-z]+)+@)a
+features all
+encoding utf8
+m "aaaa@ --" 0 1
+g 1 0 4
+m "aaaa@ \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+g 1 0 4
+n "aaaaaaaa"
+n ""
+mg "aaaa@ ; aaaa@ ; aaaa@" 1
+

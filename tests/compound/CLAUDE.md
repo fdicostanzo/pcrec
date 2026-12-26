@@ -100,7 +100,7 @@ the split client's `.rxt` corpus (G1) arrives with B4.
     `_match`/`_match_caps` too; G4: the compound's `.h` and `nm -g` equal the
     plain artifact's. Floor on admitted case-arms. MEASURED: the CMP-2 plant
     (`floor_any` false) fails 15 cells.
-  - **check_linear.py** + **loads_drv.c** (G3) — counted subject loads of a
+  - **check_linear.py** + **loads_drv.c** (G3; also run by tests/litscan/gate_growth.py) — counted subject loads of a
     whole find-all (kernel-address hooks, no clock) on the pin-only shapes at
     k and 4k: compound <= lever + calls (final-newline cells: <= Q compiled
     alone + calls, today's rev-end cost) and linear in k.

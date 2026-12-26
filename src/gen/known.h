@@ -66,11 +66,11 @@ typedef struct PcrecCover {
     uint16_t        k, exact_len;
     const uint8_t (*sets)[32];
     mf_class      cls;
-    /* the machines the decision read (its memo key, known.c) */
-    bool          key_ok;
+    /* what the decision read (its memo key, known.c): the machines, and
+     * whether the DFA finishes the search */
+    bool          key_ok, key_fin;
     const void   *key_st;
     int           key_n;
-    int           key_fin;
 } PcrecCover;
 
 /* The memo, walked on first ask. Every reader (the `cover` row's predicate,

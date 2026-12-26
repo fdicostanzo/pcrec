@@ -72,10 +72,12 @@
 #      wrong column would be agreed with by both.
 #   5. DECISIONS = STAMPS — the `decisions` section equals the value
 #      `#define`s parsed out of the emitted C file by THIS script. The
-#      printer skips function-like macros by their `(`; this parser skips the
-#      named machinery macros by NAME, so a new function-like macro — or a
-#      stamp the printer stops reading — is a failure rather than a silent
-#      omission.
+#      printer lists the rows the stamp primitives left in the Job and parses
+#      no text; this parser skips the named macros that are no decision by
+#      NAME, so a new macro, a stamp written past the primitives, or a row out
+#      of the file's order is a failure rather than a silent omission. One
+#      witness per way a row reaches the record: each engine, a compound (its
+#      parts' rows), a part-layout stamp (written late, over a mark), a callout.
 #
 # =========================================================================
 # 7. THE E1 FACTS AGAINST THE PATTERN'S OWN STRUCTURE (step 3.2, design §3)
@@ -332,17 +334,24 @@ else
     ok "[facts-why] every one of the $nflags deny flags denies exactly the facts tuning.md says it empties ($nclaim with a claim)"
 fi
 
-# 5. decisions = stamps, on a DFA, a hybrid and a VM artifact.
+# 5. decisions = stamps, on the six witnesses below.
 # ITER_INIT is the shared ABI block's iterator initializer ([FINDALL-NEXT] I1):
-# a caller macro and no decision.
-MACHINERY=' TIER_NOTE CHARGE_WORK PRUNE_TOO_SHORT PRUNE_CLAMP_SPAN TRAIL TRAIL_CHECK SET PUSH CUT CALL ITER_INIT '
+# a caller macro and no decision. PASS and FAIL are the callout ABI's two
+# constants, the same on every artifact.
+MACHINERY=' TIER_NOTE CHARGE_WORK PRUNE_TOO_SHORT PRUNE_CLAMP_SPAN TRAIL TRAIL_CHECK SET PUSH CUT CALL ITER_INIT PASS FAIL '
 nstamp=0; dbad=""
-for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all --engine=vm"; do
+for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all --engine=vm" \
+            "compound|^abc|x+\$|" "layout|/user|--part-residual=shared" "callout|a(?C1)b|--features all"; do
     what="${spec%%|*}"; rest="${spec#*|}"; pat="${rest%|*}"; extra="${rest##*|}"
     # shellcheck disable=SC2086
     if ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o - $extra --pattern "$pat" > "$WORKDIR/d.c" 2>/dev/null ||
        ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" $extra --emit-facts --pattern "$pat" > "$WORKDIR/d.l" 2>/dev/null; then
         dbad="$dbad $what: '$pat' did not compile;"; continue
+    fi
+    # The compound witness is there for the parts' rows: it must be one.
+    if [ "$what" = compound ] &&
+       { ! grep -q '^#define RX_COMPOUND "' "$WORKDIR/d.c" || grep -q '^#define RX_COMPOUND "none"' "$WORKDIR/d.c"; }; then
+        dbad="$dbad $what: '$pat' is not a compound;"
     fi
     grep -E '^#define (RX_|PCREC_FEATURE_)[A-Za-z0-9_]+' "$WORKDIR/d.c" |
         awk -v mach="$MACHINERY" '{
@@ -361,7 +370,7 @@ for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all 
         dbad="$dbad $what: decisions != the file's stamps ($(diff "$WORKDIR/d.want" "$WORKDIR/d.got" | grep -c '^[<>]') line(s) differ: $(diff "$WORKDIR/d.want" "$WORKDIR/d.got" | grep '^[<>]' | head -3 | tr '\t\n' ' ;'));"
     fi
 done
-echo "REACH: $nstamp stamp(s) compared across a DFA, a hybrid and a VM artifact"
+echo "REACH: $nstamp stamp(s) compared across six artifacts (each engine, a compound, a part layout, a callout)"
 if [ -n "$dbad" ]; then
     bad "[facts-decisions]$dbad"
 elif [ "$nstamp" -eq 0 ]; then
