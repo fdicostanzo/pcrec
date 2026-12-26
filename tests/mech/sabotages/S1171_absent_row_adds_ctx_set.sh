@@ -14,5 +14,5 @@ SAB_DESC='a context row that reads no membership (\z'"'"'s SUBJECT_END) contribu
 SAB_DOC_FIGURE='OWED (lane ctxp2d, light only): the plant'"'"'s reach measured by hand 2026-10-20 -- assertions §1d 0 pass / 4 fail under it'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='{ return st->k == N_CTX && ctxfn_reads_membership(st->ctxfn); }'
-SAB_AFTER='{ return st->k == N_CTX; }   /* SABOTAGE S1171 */'
+SAB_BEFORE='{ (void)nfa; return st->k == N_CTX && ctxfn_reads_membership(st->ctxfn); }'
+SAB_AFTER='{ (void)nfa; return st->k == N_CTX; }   /* SABOTAGE S1171 */'

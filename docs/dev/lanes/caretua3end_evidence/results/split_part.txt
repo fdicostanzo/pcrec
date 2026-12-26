@@ -1,0 +1,42 @@
+byte  ^x|\n(?m:^)a$  |  + a x65536 + 
+    prev       0.35  1310816 -> 458887, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1310818 -> 164, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^x|\n(?m:^)a$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.36  1314264 -> 468589, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1314264 -> 151, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^#x|\n(?m:^)#\w+$  |  + a x65536 + 
+    prev       1.00  6282 -> 6283, 0.1 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+    new        1.00  6282 -> 6283, 0.1 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+byte  ^#x|(?:\n(?m:^)|\s)#\w+$  |  + a x65536 + 
+    prev       1.00  6282 -> 6283, 0.1 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+    new        1.00  6282 -> 6283, 0.1 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+byte  ^#x|(?:\n(?m:^)|\s)#\w+$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.55  1386743 -> 757039, 11.6 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+    new        0.55  1386744 -> 757039, 11.6 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+byte  ^#\d|(?:\s)#\w+$  |  + a x65536 + 
+    prev       1.00  852099 -> 852099, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+    new        1.00  852099 -> 852099, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^#\d|(?:(?m:^)|,)#\w+$  |  + a x65536 + 
+    prev       1.00  6282 -> 6283, 0.1 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+    new        1.00  6282 -> 6283, 0.1 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+byte  ^GET#|(?:^|\s)#\w+$  |  + a x65536 + 
+    prev       1.00  852101 -> 852101, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+    new        1.00  852101 -> 852101, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+@|(?:\n(?m:^)|\s)@.*$  |  + a  x65536 + 
+    prev       1.00  6280 -> 6282, 0.1 a byte, 0 matches  dfa/unanchored/none/emitted/none
+    new        1.00  6280 -> 6282, 0.1 a byte, 0 matches  dfa/unanchored/none/emitted/none
+byte  ^x|(?:\n(?m:^)|\s)@.*$  |  + a  x65536 + 
+    prev       1.06  1572954 -> 1671259, 25.5 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.29  1572954 -> 458894, 7.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^#x|\n(?m:^)#\w+$  |  + a x65536 + 
+    prev       1.00  6284 -> 6286, 0.1 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+    new        1.00  6284 -> 6286, 0.1 a byte, 0 matches  dfa/unanchored/handoff/emitted/1
+utf8  ^x|\n(?m:^)a$  |  + a x65536 + 
+    prev       0.35  1310818 -> 458889, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1310818 -> 175, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:\n(?m:^)|\s)@.*$  |  + a  x65536 + 
+    prev       1.02  1671260 -> 1704047, 26.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.51  1671260 -> 852110, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)@.*$  |  + a  x65536 + 
+    prev       1.17  1572954 -> 1835094, 28.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.29  1572954 -> 458894, 7.0 a byte, 0 matches  dfa/compound/compound/compound/compound

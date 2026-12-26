@@ -43,7 +43,8 @@ SAB_BEFORE2="        w->facts[i].hold = forms;
                                  * 1.3 item 4) */
                                 w->cx->xdeny,
                                 /* and whether this run may search in one pass */
-                                w->cx->one_pass_denied,
+                                w->cx->one_pass_denied, w->cx->says,
+                                needs,
                                 /* [K175] the parent's definition set and
                                  * composer, the SAME record it compiled
                                  * with: the target's own text calls \`(?&d)\`
@@ -74,7 +75,8 @@ SAB_AFTER2="        w->facts[i].hold = (void **)(void *)&w->cx->arena; (void)for
                                  * 1.3 item 4) */
                                 w->cx->xdeny,
                                 /* and whether this run may search in one pass */
-                                w->cx->one_pass_denied,
+                                w->cx->one_pass_denied, w->cx->says,
+                                needs,
                                 /* [K175] the parent's definition set and
                                  * composer, the SAME record it compiled
                                  * with: the target's own text calls \`(?&d)\`

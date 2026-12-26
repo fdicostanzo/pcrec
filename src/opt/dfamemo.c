@@ -34,6 +34,8 @@
  * content, and such a build bypasses the memo, so it is a DEFENSIVE TAG (a
  * later reader of `look` cannot go stale). Cost: two attempts with different
  * records over one checker-free NFA miss where BASE hit (time only).
+ * `Nfa.lower.present` IS read (the context rows, src/ir/dfa.c); it is keyed as
+ * a defence, since one run never builds machines of both kinds.
  *
  * THE VALUE is the minimized machine plus the `subset_elems` it charged, and
  * only a CLEAN build is stored: an optional machine that overflowed records
@@ -129,6 +131,7 @@ struct DfaMemoEnt {
     bool        prune, reverse, optional;
     bool        notempty;        /* the caller's Dfa.notempty input */
     NfaLook     look;            /* [CHECKERS] U2 the build record's `look` */
+    bool        present;         /* its `present` */
     int         encoding, engine;
     uint64_t    max_subset_elems, max_auto_dfa_elems;
     long long   subset_before;
@@ -161,6 +164,7 @@ static bool entry_matches(const DfaMemoEnt *e, const Ctx *cx, const Nfa *nfa,
         e->maxcells != maxcells ||
         e->prune != prune || e->reverse != reverse || e->optional != optional ||
         e->notempty != notempty || e->look != nfa->lower.look ||
+        e->present != nfa->lower.present ||
         e->encoding != cx->opt->encoding || e->engine != cx->opt->engine ||
         e->max_subset_elems != cx->opt->max_subset_elems ||
         e->max_auto_dfa_elems != cx->opt->max_auto_dfa_elems ||
@@ -609,6 +613,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     e->optional = optional;
     e->notempty = d->notempty;
     e->look = nfa->lower.look;
+    e->present = nfa->lower.present;
     e->encoding = cx->opt->encoding;
     e->engine = cx->opt->engine;
     e->max_subset_elems = cx->opt->max_subset_elems;

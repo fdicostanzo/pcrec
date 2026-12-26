@@ -113,8 +113,8 @@ the split client's `.rxt` corpus (G1) arrives with B4.
     the reference's plain artifact; 0 bench admissions).
   - **check_declines.py** + **declines.tsv** — the decline controls
     (compound.md §E.4): `compound_drive walk` runs the as-built admission and
-    reports each candidate's first failing conjunct (A1, A1p, A1m, A1b,
-    A2..A5) or `admit`;
+    reports each candidate's first failing conjunct (A1, A1p, A1h,
+    A1m, A1b, A2..A5) or `admit`;
     §E.4's named controls assert their RE-DERIVED ids, the candidate set
     (split_cases.tsv) is held to the recorded list both ways (`--write`
     regenerates), with floors on A1, A1p, A1m, A2, A5 and `admit`.

@@ -1,0 +1,44 @@
+# r385 F1: the critic's seven patterns and the lane's two. For each: its tail over and over without the needed byte, 4 and 64 KiB; the same
+# after ONE needed byte that begins no match (so the test in front passes and stops nothing); ordinary text
+byte	(?:^|\s)#(\w+)$		a		4096
+byte	(?:^|\s)#(\w+)$		a		65536
+byte	(?:^|\s)#(\w+)$	x#	a		65536
+byte	(?:^|\s)#(\w+)$		@/home/pcrec/projects/pcrec/docs/spec/tuning.md		65536
+byte	(?:^|\s)#(\w+)$		@/home/pcrec/projects/pcrec/src/ir/dfa.c		65536
+byte	(\A|\s)@(\w+)\z		a		4096
+byte	(\A|\s)@(\w+)\z		a		65536
+byte	(\A|\s)@(\w+)\z	x@	a		65536
+byte	(\A|\s)@(\w+)\z		@/home/pcrec/projects/pcrec/docs/spec/tuning.md		65536
+byte	(\A|\s)@(\w+)\z		@/home/pcrec/projects/pcrec/src/ir/dfa.c		65536
+byte	(?:^|;)\s*(\w+)=(\w*)$		a		4096
+byte	(?:^|;)\s*(\w+)=(\w*)$		a		65536
+byte	(?:^|;)\s*(\w+)=(\w*)$	=	a		65536
+byte	(?:^|;)\s*(\w+)=(\w*)$		@/home/pcrec/projects/pcrec/docs/spec/tuning.md		65536
+byte	(?:^|;)\s*(\w+)=(\w*)$		@/home/pcrec/projects/pcrec/src/ir/dfa.c		65536
+byte	(?:^|\s)TODO:\s*(.*)$		a		4096
+byte	(?:^|\s)TODO:\s*(.*)$		a		65536
+byte	(?:^|\s)TODO:\s*(.*)$	xTODO:	a		65536
+byte	(?:^|\s)TODO:\s*(.*)$		@/home/pcrec/projects/pcrec/docs/spec/tuning.md		65536
+byte	(?:^|\s)TODO:\s*(.*)$		@/home/pcrec/projects/pcrec/src/ir/dfa.c		65536
+byte	(^|,)"[^"]*$		a		4096
+byte	(^|,)"[^"]*$		a		65536
+byte	(^|,)"[^"]*$	x"	a		65536
+byte	(^|,)"[^"]*$		@/home/pcrec/projects/pcrec/docs/spec/tuning.md		65536
+byte	(^|,)"[^"]*$		@/home/pcrec/projects/pcrec/src/ir/dfa.c		65536
+byte	(?s)(?:^|\n)BEGIN(.*)$		a		4096
+byte	(?s)(?:^|\n)BEGIN(.*)$		a		65536
+byte	(?s)(?:^|\n)BEGIN(.*)$	xBEGIN	a		65536
+byte	(?s)(?:^|\n)BEGIN(.*)$		@/home/pcrec/projects/pcrec/docs/spec/tuning.md		65536
+byte	(?s)(?:^|\n)BEGIN(.*)$		@/home/pcrec/projects/pcrec/src/ir/dfa.c		65536
+byte	(^|\s)ERR(?:\w+\s)*=\z		ab 	ERRab =	4096
+byte	(^|\s)ERR(?:\w+\s)*=\z		ab 	ERRab =	65536
+byte	(^|\s)ERR(?:\w+\s)*=\z		@/home/pcrec/projects/pcrec/docs/spec/tuning.md		65536
+byte	(^|\s)ERR(?:\w+\s)*=\z		@/home/pcrec/projects/pcrec/src/ir/dfa.c		65536
+byte	(?:(b|c)|^\b)*ba{1,3}.*+$		,a		4096
+byte	(?:(b|c)|^\b)*ba{1,3}.*+$		,a		65536
+byte	(?:(b|c)|^\b)*ba{1,3}.*+$		@/home/pcrec/projects/pcrec/docs/spec/tuning.md		65536
+byte	(?:(b|c)|^\b)*ba{1,3}.*+$		@/home/pcrec/projects/pcrec/src/ir/dfa.c		65536
+byte	(?>^| )cfoo*?\z		o		4096
+byte	(?>^| )cfoo*?\z		o		65536
+byte	(?>^| )cfoo*?\z		@/home/pcrec/projects/pcrec/docs/spec/tuning.md		65536
+byte	(?>^| )cfoo*?\z		@/home/pcrec/projects/pcrec/src/ir/dfa.c		65536

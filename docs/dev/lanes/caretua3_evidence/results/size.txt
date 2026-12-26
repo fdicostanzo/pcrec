@@ -1,0 +1,2 @@
+byte 138 short patterns, object bytes new against today: median 1.52, largest 2.33, over 1.5: 74, over 2: 19; at (?:^|\W)q[^;]*; 3008 -> 6999
+utf8 138 short patterns, object bytes new against today: median 1.64, largest 2.57, over 1.5: 90, over 2: 15; at (?:^|,)\w+@\w+ 3998 -> 10293

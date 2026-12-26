@@ -1,0 +1,5 @@
+byte  new   ^a\z|(?m)(?:^|x)[ab]*a[ab]{11}\z              180 -> 180 | 180 -> 180 | 180 -> 180 | vm/-/- | vm/-/-
+byte  new   (?:^|x)[ab]*a[ab]{12}c                        145 -> 145 | 145 -> 145 | 145 -> 145 | vm/-/- | vm/-/-
+byte  new   (?:^|x)[ab]*a[ab]{12}c                        145 -> 145 | 145 -> 145 | 145 -> 145 | vm/-/- | vm/-/-
+utf8  new   (?:^|\s)\p{L}+\d                              23645 -> 6268 | 376925 -> 98428 | 6029405 -> 1572988 | dfa/attempt/search-filter | dfa/unanchored/search-filter
+byte  new   (?:^|,)[a-c]+\d                               20584 -> 103 | 327784 -> 103 | 5242984 -> 103 | dfa/attempt/search-filter | dfa/landmark-walk/unwrapped

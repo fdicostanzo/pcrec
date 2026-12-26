@@ -1,0 +1,577 @@
+1200 cells priced; the 192 the repair changed:
+byte  ^\d+|\n(?m:^)=\w+(?!\w)$  |  + a x65536 + 
+    prev       0.26  1769572 -> 458895, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.44  1769572 -> 786559, 12.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|\n(?m:^)=\w+(?!\w)$  |  + ab  x65536 + 
+    prev       0.26  1769545 -> 458888, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1769545 -> 145, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|\n(?m:^)=\w+(?!\w)$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.26  1773882 -> 468943, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1773882 -> 145, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|\n(?m:^)=\w+(?!\w)$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.28  1783422 -> 497389, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1783422 -> 193, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^x|(?:(?m:^)|,)@(?!\w)$  |  + a x65536 + 
+    prev       0.32  1441888 -> 458888, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1441888 -> 151, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^x|(?:(?m:^)|,)@(?!\w)$  |  + ab  x65536 + 
+    prev       0.32  1441866 -> 458881, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1441866 -> 151, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^x|(?:(?m:^)|,)@(?!\w)$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.33  1445689 -> 479732, 7.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1445689 -> 151, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^x|(?:(?m:^)|,)@(?!\w)$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.35  1448792 -> 512918, 7.8 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1448792 -> 151, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|(?:(?m:^)|,)(?i:err)\w+\z  |  + a x65536 + 
+    prev       0.26  1769569 -> 458886, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.52  1769569 -> 917648, 14.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|(?:(?m:^)|,)(?i:err)\w+\z  |  + ab  x65536 + 
+    prev       0.26  1769542 -> 458879, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1769542 -> 161, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|(?:(?m:^)|,)(?i:err)\w+\z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.27  1774319 -> 484392, 7.4 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1774319 -> 161, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|(?:(?m:^)|,)(?i:err)\w+\z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.30  1778235 -> 525518, 8.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1778237 -> 217, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)@(?:\w+\s)*$  |  + a x65536 + 
+    prev       0.30  1310817 -> 393343, 6.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1310817 -> 204, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)@(?:\w+\s)*$  |  + ab  x65536 + 
+    prev       0.84  1485551 -> 1245276, 19.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.71  1485551 -> 1048747, 16.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)@(?:\w+\s)*$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.55  1386537 -> 756250, 11.5 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1386537 -> 204, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)@(?:\w+\s)*$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.60  1435137 -> 859328, 13.1 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1435137 -> 204, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|(?:(?m:^)|,)END[^;]*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.31  1576329 -> 490755, 7.5 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1576329 -> 3835, 0.1 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|(?:(?m:^)|,)END[^;]*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.34  1578479 -> 541231, 8.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1578479 -> 296, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\xe9|\n(?m:^)=.*\b$  |  + ab  x65536 + 
+    prev       0.27  1704009 -> 458893, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1704009 -> 160, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\xe9|\n(?m:^)=.*\b$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.28  1708345 -> 470628, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1708345 -> 160, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\xe9|\n(?m:^)=.*\b$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.29  1717885 -> 501812, 7.7 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1717885 -> 279, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |(?:\n(?m:^)|\s)=(?:\w+\s)*\Z  |  + a x65536 + 
+    prev       0.29  1376355 -> 393342, 6.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1376355 -> 207, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |(?:\n(?m:^)|\s)=(?:\w+\s)*\Z  |  + ab  x65536 + 
+    prev       0.77  1551088 -> 1201586, 18.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.68  1551088 -> 1048750, 16.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |(?:\n(?m:^)|\s)=(?:\w+\s)*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.51  1452183 -> 737750, 11.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1452183 -> 207, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |(?:\n(?m:^)|\s)=(?:\w+\s)*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.56  1504191 -> 835825, 12.8 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1504191 -> 207, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^x|(?:\n(?m:^)|\s)(?i:err)[^;]*\z  |  + ab  x65536 + 
+    prev       0.67  1704002 -> 1136037, 17.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.23  1704002 -> 393398, 6.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^x|(?:\n(?m:^)|\s)(?i:err)[^;]*\z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.44  1597121 -> 707648, 10.8 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1597121 -> 3877, 0.1 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^x|(?:\n(?m:^)|\s)(?i:err)[^;]*\z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.47  1660877 -> 782271, 11.9 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1660877 -> 302, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|\n(?m:^)[#@].*$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.24  1920070 -> 469610, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1920070 -> 393, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|\n(?m:^)[#@].*$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.26  1924012 -> 497850, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1924012 -> 267, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |(?:(?m:^)|,)(?i:err)[^;]*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.31  1577235 -> 487393, 7.4 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1577235 -> 4410, 0.1 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |(?:(?m:^)|,)(?i:err)[^;]*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.34  1580760 -> 532617, 8.1 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1580759 -> 310, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |\n(?m:^)=[^;]*\b$  |  + ab  x65536 + 
+    prev       0.24  1900614 -> 458890, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1900614 -> 161, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |\n(?m:^)=[^;]*\b$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.25  1905815 -> 469590, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1905815 -> 161, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |\n(?m:^)=[^;]*\b$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.26  1917263 -> 497830, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1917263 -> 287, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq[#@]|\n(?m:^)[#@].*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.26  1787519 -> 470344, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1787520 -> 392, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq[#@]|\n(?m:^)[#@].*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.28  1790975 -> 500533, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1790975 -> 266, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)(?i:err).*$  |  + a x65536 + 
+    prev       0.30  1310817 -> 393334, 6.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.35  1310817 -> 458895, 7.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)(?i:err).*$  |  + ab  x65536 + 
+    prev       1.13  1485551 -> 1682160, 25.7 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.31  1485551 -> 458888, 7.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)(?i:err).*$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.67  1390369 -> 932850, 14.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1390369 -> 393, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)(?i:err).*$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.77  1438769 -> 1107451, 16.9 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1438769 -> 289, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^x|(?:(?m:^)|,)END.*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.32  1511225 -> 489076, 7.5 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1511225 -> 398, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^x|(?:(?m:^)|,)END.*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.35  1514329 -> 536894, 8.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1514330 -> 272, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|\n(?m:^)(?i:err).*\b$  |  + ab  x65536 + 
+    prev       0.24  1900662 -> 459076, 7.0 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        0.00  1900662 -> 227, 0.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|\n(?m:^)(?i:err).*\b$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.25  1905815 -> 470632, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1905815 -> 161, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|\n(?m:^)(?i:err).*\b$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.26  1917307 -> 501880, 7.7 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1917307 -> 289, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)#(?:\w+\s)*(?!\w)$  |  + a x65536 + 
+    prev       0.30  1310817 -> 393342, 6.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1310817 -> 191, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)#(?:\w+\s)*(?!\w)$  |  + ab  x65536 + 
+    prev       0.82  1485551 -> 1223430, 18.7 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.75  1485551 -> 1114264, 17.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)#(?:\w+\s)*(?!\w)$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.54  1386746 -> 746997, 11.4 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1386746 -> 191, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+|(?:\n(?m:^)|\s)#(?:\w+\s)*(?!\w)$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.59  1437559 -> 845733, 12.9 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1437559 -> 191, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|(?:(?m:^)|,)(?i:err)\w+\Z  |  + a x65536 + 
+    prev       0.29  1572960 -> 458887, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.50  1572960 -> 786567, 12.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|(?:(?m:^)|,)(?i:err)\w+\Z  |  + ab  x65536 + 
+    prev       0.29  1572936 -> 458880, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1572936 -> 150, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|(?:(?m:^)|,)(?i:err)\w+\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.31  1576760 -> 481414, 7.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1576760 -> 150, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|(?:(?m:^)|,)(?i:err)\w+\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.33  1579896 -> 517306, 7.9 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1579897 -> 198, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|(?:\n(?m:^)|\s)=.*\b$  |  + ab  x65536 + 
+    prev       0.60  2140947 -> 1289119, 19.7 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        0.00  2140947 -> 211, 0.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|(?:\n(?m:^)|\s)=.*\b$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.41  2030308 -> 823168, 12.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  2030308 -> 153, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|(?:\n(?m:^)|\s)=.*\b$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.45  2178515 -> 973087, 14.8 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  2178516 -> 271, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|(?:(?m:^)|,)@(?:\w+\s)*(?!\w)$  |  + a x65536 + 
+    prev       0.29  1572968 -> 458897, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1572968 -> 197, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|(?:(?m:^)|,)@(?:\w+\s)*(?!\w)$  |  + ab  x65536 + 
+    prev       0.29  1572984 -> 459030, 7.0 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        0.71  1572984 -> 1114294, 17.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|(?:(?m:^)|,)@(?:\w+\s)*(?!\w)$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.30  1576329 -> 479730, 7.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1576330 -> 189, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|(?:(?m:^)|,)@(?:\w+\s)*(?!\w)$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.32  1578479 -> 512916, 7.8 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1578480 -> 189, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|\n(?m:^)@\w+\z  |  + a x65536 + 
+    prev       0.32  1441890 -> 458887, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.68  1441890 -> 983186, 15.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|\n(?m:^)@\w+\z  |  + ab  x65536 + 
+    prev       0.32  1441868 -> 458880, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1441868 -> 169, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|\n(?m:^)@\w+\z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.32  1445769 -> 469668, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1445769 -> 169, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|\n(?m:^)@\w+\z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.34  1454355 -> 500062, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1454356 -> 229, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|\n(?m:^)#\w+\Z  |  + a x65536 + 
+    prev       0.26  1769572 -> 458891, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.48  1769572 -> 852098, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|\n(?m:^)#\w+\Z  |  + ab  x65536 + 
+    prev       0.26  1769545 -> 458884, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1769545 -> 151, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|\n(?m:^)#\w+\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.26  1774072 -> 468821, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1774072 -> 151, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|\n(?m:^)#\w+\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.28  1785094 -> 496547, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1785094 -> 203, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+(?i:err)|(?:(?m:^)|,)(?i:err)\w+\b$  |  + a x65536 + 
+    prev       0.29  1572960 -> 458895, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.50  1572960 -> 786567, 12.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+(?i:err)|(?:(?m:^)|,)(?i:err)\w+\b$  |  + ab  x65536 + 
+    prev       0.29  1572936 -> 458888, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1572936 -> 150, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+(?i:err)|(?:(?m:^)|,)(?i:err)\w+\b$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.30  1577235 -> 480516, 7.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1577235 -> 150, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\d+(?i:err)|(?:(?m:^)|,)(?i:err)\w+\b$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.33  1580759 -> 515062, 7.9 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1580759 -> 198, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |\n(?m:^)[#@]\Z  |  + a x65536 + 
+    prev       0.33  1376354 -> 458896, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1376354 -> 153, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |\n(?m:^)[#@]\Z  |  + ab  x65536 + 
+    prev       0.33  1376333 -> 458889, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1376333 -> 153, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |\n(?m:^)[#@]\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.34  1380030 -> 469128, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1380031 -> 153, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |\n(?m:^)[#@]\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.36  1387662 -> 496496, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1387662 -> 153, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\xe9|(?:(?m:^)|,)END\w+\Z  |  + a x65536 + 
+    prev       0.29  1572960 -> 458887, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.50  1572960 -> 786568, 12.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\xe9|(?:(?m:^)|,)END\w+\Z  |  + ab  x65536 + 
+    prev       0.29  1572936 -> 458880, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1572937 -> 151, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\xe9|(?:(?m:^)|,)END\w+\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.31  1576329 -> 481414, 7.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1576329 -> 151, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\xe9|(?:(?m:^)|,)END\w+\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.33  1578479 -> 517258, 7.9 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1578479 -> 199, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|(?:(?m:^)|,)END\w+\b$  |  + a x65536 + 
+    prev       0.29  1572960 -> 458886, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.50  1572960 -> 786568, 12.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|(?:(?m:^)|,)END\w+\b$  |  + ab  x65536 + 
+    prev       0.29  1572936 -> 458879, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1572936 -> 151, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|(?:(?m:^)|,)END\w+\b$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.30  1576329 -> 479730, 7.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1576329 -> 151, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|(?:(?m:^)|,)END\w+\b$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.32  1578479 -> 512916, 7.8 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1578479 -> 199, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|(?:(?m:^)|,)(?i:err)[^;]*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.32  1511225 -> 489076, 7.5 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1511225 -> 4411, 0.1 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|(?:(?m:^)|,)(?i:err)[^;]*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.35  1514361 -> 536962, 8.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1514361 -> 311, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |(?:(?m:^)|,)a[^;]*$  |  + a x65536 + 
+    prev       2.17  786601 -> 1704228, 26.0 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        1.00  786599 -> 786627, 12.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+byte  ^GET |(?:(?m:^)|,)a[^;]*$  |  + ab  x65536 + 
+    prev       2.03  786587 -> 1594989, 24.3 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        1.00  786587 -> 786615, 12.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+byte  ^GET |(?:(?m:^)|,)a[^;]*$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.31  1576329 -> 490755, 7.5 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1576329 -> 4699, 0.1 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^GET |(?:(?m:^)|,)a[^;]*$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.34  1578479 -> 541231, 8.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1578479 -> 328, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|\n(?m:^)@\Z  |  + a x65536 + 
+    prev       0.24  1900654 -> 458897, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1900654 -> 160, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|\n(?m:^)@\Z  |  + ab  x65536 + 
+    prev       0.24  1900661 -> 458973, 7.0 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        0.00  1900661 -> 209, 0.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|\n(?m:^)@\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.25  1905384 -> 467553, 7.1 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1905384 -> 152, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^ab\b|\n(?m:^)@\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.26  1915878 -> 490982, 7.5 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1915878 -> 152, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\xe9|(?:(?m:^)|,)a[^;]*\Z  |  + a x65536 + 
+    prev       2.17  786597 -> 1704231, 26.0 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        1.00  786597 -> 786625, 12.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+byte  ^\xe9|(?:(?m:^)|,)a[^;]*\Z  |  + ab  x65536 + 
+    prev       2.03  786585 -> 1594992, 24.3 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        1.00  786585 -> 786613, 12.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+byte  ^\xe9|(?:(?m:^)|,)a[^;]*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.34  1445688 -> 489072, 7.5 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1445688 -> 4697, 0.1 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\xe9|(?:(?m:^)|,)a[^;]*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.37  1448792 -> 536890, 8.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1448792 -> 326, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|(?:(?m:^)|,)#.*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.33  1459500 -> 488924, 7.5 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1459500 -> 1618, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|(?:(?m:^)|,)#.*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.37  1455764 -> 536636, 8.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1455764 -> 268, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|\n(?m:^)[#@]\w+$  |  + a x65536 + 
+    prev       0.25  1835107 -> 458903, 7.0 a byte, 0 matches  dfa/unanchored/byte-class-bounded/none/none
+    new        0.46  1835107 -> 852100, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|\n(?m:^)[#@]\w+$  |  + ab  x65536 + 
+    prev       0.25  1835079 -> 458896, 7.0 a byte, 0 matches  dfa/unanchored/byte-class-bounded/none/none
+    new        0.00  1835079 -> 153, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|\n(?m:^)[#@]\w+$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.26  1839607 -> 470787, 7.2 a byte, 0 matches  dfa/unanchored/byte-class-bounded/none/none
+    new        0.00  1839607 -> 153, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  ^\s*x|\n(?m:^)[#@]\w+$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.27  1850629 -> 503705, 7.7 a byte, 0 matches  dfa/unanchored/byte-class-bounded/none/none
+    new        0.00  1850629 -> 205, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|(?:\n(?m:^)|\s)#[^;]*\z  |  + ab  x65536 + 
+    prev       0.76  1485548 -> 1136033, 17.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.26  1485548 -> 393393, 6.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|(?:\n(?m:^)|\s)#[^;]*\z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.43  1491918 -> 644663, 9.8 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1491918 -> 3302, 0.1 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  \Aq|(?:\n(?m:^)|\s)#[^;]*\z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.51  1517022 -> 769817, 11.7 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1517023 -> 296, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^x|(?:\n(?m:^)|\s)(?i:err)(?:\w+\s)*\Z  |  + a x65536 + 
+    prev       0.29  1376356 -> 393352, 6.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1376356 -> 203, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^x|(?:\n(?m:^)|\s)(?i:err)(?:\w+\s)*\Z  |  + ab  x65536 + 
+    prev       0.82  1551089 -> 1267134, 19.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.68  1551089 -> 1048746, 16.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^x|(?:\n(?m:^)|\s)(?i:err)(?:\w+\s)*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.53  1454076 -> 768829, 11.7 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1454076 -> 203, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^x|(?:\n(?m:^)|\s)(?i:err)(?:\w+\s)*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.58  1502773 -> 878156, 13.4 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1502773 -> 227, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\x{e9}|\n(?m:^)\x{20ac}\w+\b$  |  + a x65536 + 
+    prev       0.24  1900645 -> 458891, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.45  1900645 -> 852112, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\x{e9}|\n(?m:^)\x{20ac}\w+\b$  |  + ab  x65536 + 
+    prev       0.24  1900616 -> 458884, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1900616 -> 165, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\x{e9}|\n(?m:^)\x{20ac}\w+\b$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.25  1905817 -> 467860, 7.1 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1905817 -> 165, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\x{e9}|\n(?m:^)\x{20ac}\w+\b$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.26  1917265 -> 492284, 7.5 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1917266 -> 217, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|\n(?m:^)=\w+$  |  + a x65536 + 
+    prev       0.58  2162758 -> 1245304, 19.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.70  2162758 -> 1507448, 23.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|\n(?m:^)=\w+$  |  + ab  x65536 + 
+    prev       0.30  1507404 -> 458914, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1507404 -> 170, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|\n(?m:^)=\w+$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.31  1511717 -> 469203, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1511717 -> 150, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|\n(?m:^)=\w+$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.33  1521260 -> 497566, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1521257 -> 202, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|(?:\n(?m:^)|\s)(?i:\x{e9})[^;]*(?!\w)$  |  + a x65536 + 
+    prev       0.55  2162758 -> 1179760, 18.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.76  2162758 -> 1638519, 25.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|(?:\n(?m:^)|\s)(?i:\x{e9})[^;]*(?!\w)$  |  + ab  x65536 + 
+    prev       0.73  1725845 -> 1267118, 19.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.57  1725845 -> 983173, 15.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|(?:\n(?m:^)|\s)(?i:\x{e9})[^;]*(?!\w)$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.48  1602057 -> 765455, 11.7 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1602057 -> 7906, 0.1 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|(?:\n(?m:^)|\s)(?i:\x{e9})[^;]*(?!\w)$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.52  1662807 -> 869627, 13.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1662808 -> 391, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|(?:(?m:^)|,)\x{20ac}(?:\w+\s)*(?!\w)$  |  + a x65536 + 
+    prev       0.54  2293835 -> 1245302, 19.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.29  2293835 -> 655540, 10.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|(?:(?m:^)|,)\x{20ac}(?:\w+\s)*(?!\w)$  |  + ab  x65536 + 
+    prev       0.28  1638479 -> 458912, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.64  1638479 -> 1048754, 16.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|(?:(?m:^)|,)\x{20ac}(?:\w+\s)*(?!\w)$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.29  1643234 -> 482976, 7.4 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1643234 -> 189, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\p{L}+;|(?:(?m:^)|,)\x{20ac}(?:\w+\s)*(?!\w)$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.32  1647114 -> 521452, 8.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1647114 -> 189, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\s*x|(?:(?m:^)|\x{e9})END[^\x{e9}]*\z  |  + a x65536 + 
+    prev       0.29  1572962 -> 458883, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.58  1572962 -> 917655, 14.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\s*x|(?:(?m:^)|\x{e9})END[^\x{e9}]*\z  |  + ab  x65536 + 
+    prev       0.29  1572938 -> 458876, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.58  1572938 -> 917641, 14.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\s*x|(?:(?m:^)|\x{e9})END[^\x{e9}]*\z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.30  1572962 -> 469362, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.58  1572962 -> 917655, 14.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\s*x|(?:(?m:^)|\x{e9})END[^\x{e9}]*\z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.32  1572962 -> 498761, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.58  1572962 -> 917655, 14.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|\n(?m:^)(?i:\x{e9}).*$  |  + a x65536 + 
+    prev       0.33  1376355 -> 458902, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.62  1376355 -> 852110, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|\n(?m:^)(?i:\x{e9}).*$  |  + ab  x65536 + 
+    prev       0.33  1376334 -> 458895, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.62  1376334 -> 852097, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|\n(?m:^)(?i:\x{e9}).*$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.34  1380234 -> 469683, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1380234 -> 592, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|\n(?m:^)(?i:\x{e9}).*$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.36  1388820 -> 500077, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1388820 -> 358, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+(?i:err)|(?:\n(?m:^)|\s)(?i:err).*\z  |  + a x65536 + 
+    prev       0.29  1376355 -> 393335, 6.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.71  1376355 -> 983187, 15.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+(?i:err)|(?:\n(?m:^)|\s)(?i:err).*\z  |  + ab  x65536 + 
+    prev       0.72  1572932 -> 1136037, 17.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.63  1572932 -> 983172, 15.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+(?i:err)|(?:\n(?m:^)|\s)(?i:err).*\z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.48  1465086 -> 709441, 10.8 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1465086 -> 665, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+(?i:err)|(?:\n(?m:^)|\s)(?i:err).*\z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.52  1519653 -> 789823, 12.1 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1519653 -> 395, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^ab\b|\n(?m:^)[#@][^\x{e9}]*\b$  |  + a x65536 + 
+    prev       0.33  1376362 -> 458906, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.62  1376362 -> 852118, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^ab\b|\n(?m:^)[#@][^\x{e9}]*\b$  |  + ab  x65536 + 
+    prev       0.33  1376392 -> 459045, 7.0 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        0.00  1376392 -> 207, 0.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+utf8  ^ab\b|\n(?m:^)[#@][^\x{e9}]*\b$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.13  8646516 -> 1106137, 16.9 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  8646514 -> 162, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^ab\b|\n(?m:^)[#@][^\x{e9}]*\b$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       2.46  850492 -> 2088517, 31.9 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        1.00  850492 -> 852177, 13.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|,)\x{20ac}.*$  |  + a x65536 + 
+    prev       0.29  1572962 -> 458901, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.50  1572962 -> 786579, 12.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|,)\x{20ac}.*$  |  + ab  x65536 + 
+    prev       0.29  1572938 -> 458894, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.50  1572938 -> 786565, 12.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|,)\x{20ac}.*$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.31  1577237 -> 484407, 7.4 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1577237 -> 556, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|,)\x{20ac}.*$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.33  1580730 -> 525489, 8.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1580730 -> 340, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\s*x|\n(?m:^)\x{20ac}\Z  |  + a x65536 + 
+    prev       0.33  1376357 -> 458908, 7.0 a byte, 0 matches  dfa/unanchored/byte-class-bounded/none/none
+    new        0.00  1376357 -> 165, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\s*x|\n(?m:^)\x{20ac}\Z  |  + ab  x65536 + 
+    prev       0.33  1376336 -> 458901, 7.0 a byte, 0 matches  dfa/unanchored/byte-class-bounded/none/none
+    new        0.00  1376336 -> 165, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\s*x|\n(?m:^)\x{20ac}\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.34  1379805 -> 470507, 7.2 a byte, 0 matches  dfa/unanchored/byte-class-bounded/none/none
+    new        0.00  1379805 -> 165, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\s*x|\n(?m:^)\x{20ac}\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.36  1387437 -> 501732, 7.7 a byte, 0 matches  dfa/unanchored/byte-class-bounded/none/none
+    new        0.00  1387437 -> 165, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^x|(?:\n(?m:^)|\s)\x{20ac}\w+\z  |  + a x65536 + 
+    prev       0.25  1572964 -> 393336, 6.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.63  1572964 -> 983202, 15.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^x|(?:\n(?m:^)|\s)\x{20ac}\w+\z  |  + ab  x65536 + 
+    prev       0.64  1769538 -> 1136038, 17.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1769538 -> 185, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^x|(?:\n(?m:^)|\s)\x{20ac}\w+\z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.43  1659166 -> 707684, 10.8 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1659166 -> 185, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^x|(?:\n(?m:^)|\s)\x{20ac}\w+\z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.46  1713058 -> 787647, 12.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1713058 -> 245, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:(?m:^)|,)#(?:\w+\s)*\Z  |  + a x65536 + 
+    prev       0.29  1572962 -> 458893, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1572962 -> 202, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:(?m:^)|,)#(?:\w+\s)*\Z  |  + ab  x65536 + 
+    prev       0.29  1572938 -> 458886, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.63  1572938 -> 983213, 15.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:(?m:^)|,)#(?:\w+\s)*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.31  1577002 -> 481660, 7.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1577004 -> 214, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:(?m:^)|,)#(?:\w+\s)*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.33  1582338 -> 520510, 7.9 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1582338 -> 202, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:\n(?m:^)|\s)@\z  |  + a x65536 + 
+    prev       0.25  1572964 -> 393334, 6.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1572964 -> 176, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:\n(?m:^)|\s)@\z  |  + ab  x65536 + 
+    prev       0.64  1769538 -> 1136036, 17.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1769538 -> 176, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:\n(?m:^)|\s)@\z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.43  1658149 -> 706665, 10.8 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1658149 -> 176, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:\n(?m:^)|\s)@\z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.46  1712824 -> 787410, 12.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1712824 -> 176, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|,)\x{e9}[^;]*\Z  |  + a x65536 + 
+    prev       0.29  1572962 -> 458902, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.58  1572962 -> 917649, 14.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|,)\x{e9}[^;]*\Z  |  + ab  x65536 + 
+    prev       0.29  1572938 -> 458895, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.58  1572938 -> 917635, 14.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|,)\x{e9}[^;]*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.31  1577237 -> 484408, 7.4 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1577239 -> 7400, 0.1 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|,)\x{e9}[^;]*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.33  1580729 -> 525490, 8.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1580729 -> 386, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  \Aq|(?:\n(?m:^)|\s)(?i:err)(?:\w+\s)*\b$  |  + a x65536 + 
+    prev       0.21  1900645 -> 393354, 6.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1900645 -> 164, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  \Aq|(?:\n(?m:^)|\s)(?i:err)(?:\w+\s)*\b$  |  + ab  x65536 + 
+    prev       0.57  2162748 -> 1223447, 18.7 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  2162747 -> 164, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  \Aq|(?:\n(?m:^)|\s)(?i:err)(?:\w+\s)*\b$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.37  2016965 -> 749413, 11.4 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  2016965 -> 164, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  \Aq|(?:\n(?m:^)|\s)(?i:err)(?:\w+\s)*\b$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.41  2089988 -> 846566, 12.9 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  2089987 -> 177, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:(?m:^)|,)a.*(?!\w)$  |  + a x65536 + 
+    prev       2.75  786605 -> 2162938, 33.0 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        1.00  786605 -> 786608, 12.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:(?m:^)|,)a.*(?!\w)$  |  + ab  x65536 + 
+    prev       2.75  786593 -> 2162905, 33.0 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        1.00  786594 -> 786596, 12.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:(?m:^)|,)a.*(?!\w)$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.30  1577237 -> 479734, 7.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1577237 -> 591, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^GET |(?:(?m:^)|,)a.*(?!\w)$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.32  1580730 -> 512920, 7.8 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1580729 -> 357, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^ab\b|(?:(?m:^)|\x{e9})(?i:err)[^\x{e9}]*\Z  |  + a x65536 + 
+    prev       0.29  1572969 -> 458903, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.58  1572969 -> 917657, 14.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^ab\b|(?:(?m:^)|\x{e9})(?i:err)[^\x{e9}]*\Z  |  + ab  x65536 + 
+    prev       0.29  1572993 -> 459042, 7.0 a byte, 1 matches  dfa/unanchored/none/none/none
+    new        0.58  1572993 -> 917666, 14.0 a byte, 1 matches  dfa/compound/compound/compound/compound
+utf8  ^ab\b|(?:(?m:^)|\x{e9})(?i:err)[^\x{e9}]*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.30  1572960 -> 467861, 7.1 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.58  1572960 -> 917648, 14.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^ab\b|(?:(?m:^)|\x{e9})(?i:err)[^\x{e9}]*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.31  1572997 -> 492329, 7.5 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.58  1572996 -> 917648, 14.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  \Aq|(?:(?m:^)|,)(?i:err).*\Z  |  + a x65536 + 
+    prev       0.29  1572962 -> 458893, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.50  1572962 -> 786577, 12.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  \Aq|(?:(?m:^)|,)(?i:err).*\Z  |  + ab  x65536 + 
+    prev       0.29  1572938 -> 458886, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.50  1572938 -> 786565, 12.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  \Aq|(?:(?m:^)|,)(?i:err).*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.31  1577237 -> 481420, 7.3 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1577237 -> 556, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  \Aq|(?:(?m:^)|,)(?i:err).*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.33  1580767 -> 517312, 7.9 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1580765 -> 340, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|\n(?m:^)(?i:\x{e9})[^;]*\Z  |  + a x65536 + 
+    prev       0.33  1376355 -> 458902, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.71  1376355 -> 983181, 15.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|\n(?m:^)(?i:\x{e9})[^;]*\Z  |  + ab  x65536 + 
+    prev       0.33  1376334 -> 458895, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.71  1376334 -> 983166, 15.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|\n(?m:^)(?i:\x{e9})[^;]*\Z  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.34  1380234 -> 469683, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.01  1380234 -> 7919, 0.1 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|\n(?m:^)(?i:\x{e9})[^;]*\Z  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.36  1388820 -> 500077, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1388822 -> 404, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|\x{e9})(?i:err)\w+\b$  |  + a x65536 + 
+    prev       0.29  1572962 -> 458898, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.50  1572962 -> 786577, 12.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|\x{e9})(?i:err)\w+\b$  |  + ab  x65536 + 
+    prev       0.29  1572938 -> 458891, 7.0 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1572938 -> 160, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|\x{e9})(?i:err)\w+\b$  |  + orktrees/caretua3fix/docs/spec/tuning.md x65536 + 
+    prev       0.30  1572962 -> 468946, 7.2 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1572962 -> 160, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  ^\d+|(?:(?m:^)|\x{e9})(?i:err)\w+\b$  |  + pcrec/worktrees/caretua3fix/src/ir/dfa.c x65536 + 
+    prev       0.32  1572994 -> 497431, 7.6 a byte, 0 matches  dfa/unanchored/none/none/none
+    new        0.00  1572995 -> 208, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound

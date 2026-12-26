@@ -43,6 +43,7 @@
 #include "gen/clskit.h"
 #include "gen/memfn_sites.h"
 #include "gen/known.h"
+#include "opt/scan_choice.h"
 
 /* [EMIT-VERB rider, D112 item 2 / D76 / D94] THE ABI NUMBER IS ONE VALUE.
  * Two sites in this file spell it into the emitted artifact -- the
@@ -5600,15 +5601,37 @@ static bool locate_empty_applies(const CandSel *s)
     return us.empty;
 }
 
+/* Would the walk back from the text's end lose the test for a needed byte or
+ * run that the pattern had before it moved to the one-pass search? The walk
+ * asks for no such test (CLP_SELF), and on a text that is the pattern's tail
+ * over and over, without that byte, it reads the whole text where the attempt
+ * scan stopped at one byte search (review r385 F1: 187 times). The scan-choice
+ * row's `front` cell says which patterns; the composite, next in line, keeps
+ * the test in front (`scan_keeps_front`). A split's part is asked for its WHOLE
+ * pattern: that is whose test is lost, and where the whole has none
+ * (`^x|\n(?m:^)a$`) nothing is, whatever the part needs (review r386 F1). A
+ * pattern without a start anchor has the same loss today ([K249]'s open part):
+ * a cure there ends this conjunct. */
+static bool rev_end_drops_test(Ctx *cx)
+{
+    const PcrecWholeNeeds w = cx->emit_in ? cx->emit_in->whole_needs
+                                          : PCREC_WHOLE_NEEDS_UNSTATED;
+    if (!pcrec_scan_choice_of(cx)->front) return false;
+    return w == PCREC_WHOLE_NEEDS_UNSTATED ? pcrec_states_needed(cx)
+                                           : w == PCREC_WHOLE_NEEDS_SOME;
+}
+
 /* [OPT-REVEND] L2 `rev-end`'s predicate (locate_finish.md §4.1, revend.md
  * §2.3): R1, every match ends at `n` or `n - 1` (the `end_pin` fact). R2 is
  * the row's route mask (CAND_ROUTE_DFA: the reverse machine exists), R4 its
  * order (`empty` precedes it). R3, stage 1's "the finisher is a DFA's", is
  * DROPPED (stage 2, D156 addendum 1 Q2): a VM hybrid's inlined body walks
  * too, and FINISH's VM hat finishes its hand (an ENDSET never reaches the
- * VM's verify-at, LR-S3: that cell is not in its take). */
+ * VM's verify-at, LR-S3: that cell is not in its take). R5, `rev_end_drops_test`,
+ * is about a pattern that moved to the one-pass search only. */
 static bool locate_rev_end_applies(const CandSel *s)
 {
+    if (rev_end_drops_test(s->cx)) return false;                       /* R5 */
     /* [CHECKERS] U2e-2 R7 the decline (no RESOLVE phase, a one-byte seed on
      * a primed `rdfa`) is the row's `.decline` column, asked before this */
     return pcrec_fact_end_pin(s->cx) != PCREC_EPIN_NONE;               /* R1 */
@@ -9483,7 +9506,10 @@ void pcrec_emit_req_attempt_reentry(Ctx *cx, StrBuf *c, const char *ind)
  *
  * THE DFA HAT IS `-bounded`-ONLY. A seeded machine carries a class context,
  * and a class context is a `views` machine (`unanch_start`'s `wctx`), so its
- * skip stops at `n - 1`; §6.4.3 item 3 measured 170 of 170. `pf_dfa_start_set`
+ * skip stops at `n - 1`; §6.4.3 item 3 measured 170 of 170. (Seeded by the
+ * `present` row alone it is no `views` machine, and `T` is never within `E`: a
+ * byte that begins no match takes the offset-0 start to another state, so any
+ * byte that stays is one of `T`'s, outside `E`.) `pf_dfa_start_set`
  * ASSERTS it rather than leaning on that reading, so no unbounded DFA-hat
  * form is built at all: `first-class` serves the VM route alone, and
  * sabotage S481-S484 plant the two bounded forms' landings. */
@@ -10252,6 +10278,17 @@ static const mf_class *req_walk_pres(const CandSel *s, const mf_pres_proof *proo
     if (ps) *ps = w->pres_site;
     return w->pres;
 }
+/* Does the test for the needed byte or run stay in front of the search,
+ * whatever that search proves? The scan-choice row's `front` cell, where the
+ * forward machine's first state varies: the search then proves the byte only
+ * from some of its first states, and the pattern had the test before it moved
+ * to the one-pass search. */
+static bool scan_keeps_front(Ctx *cx)
+{
+    return pcrec_artifact_has_dfa_scan(cx) && pcrec_scan_choice_of(cx)->front &&
+           pcrec_dfa_needs_seed(&cx->job->dfa);
+}
+
 /* [K249] THE SEARCH THAT STANDS FOR THE PRE-CHECK: what the search the body
  * runs proves of the needed byte or run, into `cs` (nothing proven: `byte`
  * -1), and whose search it is, the body's LOCATE row's `CLP_*`. The one reader of `presence`: G1 (`dominated`), the quiet re-read
@@ -10273,6 +10310,7 @@ static unsigned req_proving_scan(Ctx *cx, CandScan *cs)
         if (l->presence == CLP_OWN && l->proves) cs->byte = l->proves(cx);
         if (l->presence != CLP_NEXT) return l->presence;
     }
+    if (scan_keeps_front(cx)) return CLP_NEXT;   /* nothing stands for it */
     dfa_cand_scan(cx, CAND_SLOT_PRESENCE, cs);
     /* The scan counts though not every call runs it: `dominated` here means
      * "on every call from a start state that scans". A call whose left context
@@ -11453,10 +11491,11 @@ static bool finish_prio_const(const CandSel *s)
  *
  * P0 — THE ROUTING DEPENDENCY, INHERITED AND THEREFORE STATED. The predicate
  * reads `fs = fd->s0`. That is the right state at `search_from == 0` only
- * because `ENG_UNANCH` implies no start anchor (`src/opt/scan_choice.c`), i.e. no
- * `N_GSTART` or absent-prev context row: `s0` is closed with `bot_ok = true,
- * gst_ok = true` and `s1u[UPC_PLAIN]` with `false, false`, so with none of
- * those nodes present the two closures coincide and intern to the same id.
+ * because of what `src/opt/scan_choice.c` lets onto `ENG_UNANCH`: no `\G`, and
+ * a start anchor only with the `present` row. `s0` is closed with `bot_ok =
+ * true, gst_ok = true` and `s1u[UPC_PLAIN]` with `false, false`; no node reads
+ * either flag there (with the row, `s1u[UPC_PLAIN]` IS "no character before"),
+ * so the two closures coincide and intern to the same id.
  * NOTHING IN P1-P5 CHECKS THIS — `pcrec_dfa_needs_seed` compares only `s1u[u]`
  * ACROSS `u` and would not notice an `s0 != s1u[PLAIN]` split, and
  * `seed_emit_constant` then emits `s0` unconditionally at every
@@ -12273,7 +12312,7 @@ static const CandRow cand_rows[] = {
       .routes = CR_DFA, .tok = "rev-end", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT | CT_ENDSET,
       .list = { [CAND_ROUTE_DFA] = { "locate", 1, "rev-end", PCREC_NO_REV_END } },
-      .desc = "every match ends at the subject's end, or just before a final newline (the end_pin fact: every alternative ends in $/\\Z/\\z outside multiline, no \\G), on an ENG_UNANCH body: the reverse machine walks back from each possible end and the smallest accepting position is the start; one anchored run decides a tie between the two ends where a match can end by consuming the final newline",
+      .desc = "every match ends at the subject's end, or just before a final newline (the end_pin fact: every alternative ends in $/\\Z/\\z outside multiline, no \\G), on an ENG_UNANCH body: the reverse machine walks back from each possible end and the smallest accepting position is the start; one anchored run decides a tie between the two ends where a match can end by consuming the final newline; not for a pattern with a start anchor on some branches, searched in one pass, that has a necessary byte or run: the walk would drop its test",
       .needs = { [CAND_ROUTE_DFA] = { CAND_MR, CN(CAND_SLOT_RECOVER), CN(CAND_SLOT_PRESENCE) } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_rev_end },
                     .scan = { [CAND_ROUTE_DFA] = "rev-end" },
@@ -17334,6 +17373,10 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
                "    // back to the leftmost start a match through it can have,\n"
                "    // and run the anchored machine once there.\n");
     pcrec_sb_cmt_close(c);
+    if (precheck && scan_keeps_front(cx)) {
+        emit_presence_only(cx, c, "    ");
+        precheck = false;
+    }
     pcrec_sb_puts(c, "    size_t landmark_position = search_from;\n"
                "    size_t lmwalk_reach = search_from;\n"
                "    size_t lmwalk_start;\n");

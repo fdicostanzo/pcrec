@@ -1,0 +1,16 @@
+# the ratios that rose from 4 to 64 KiB in handmade.py: do they level?
+utf8  (?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)  | ;! + a  x4096 + \xc3\xa9\n
+    prev       2.93  127147 -> 373161, 91.0 a byte, 0 matches  vm/unanchored/byte-class-bounded/emitted/none
+    new        2.93  127147 -> 373161, 91.0 a byte, 0 matches  vm/unanchored/byte-class-bounded/emitted/none
+utf8  (?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)  | ;! + a  x16384 + \xc3\xa9\n
+    prev       3.80  350635 -> 1333929, 81.4 a byte, 0 matches  vm/unanchored/byte-class-bounded/emitted/none
+    new        3.80  350635 -> 1333929, 81.4 a byte, 0 matches  vm/unanchored/byte-class-bounded/emitted/none
+utf8  (?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)  | ;! + a  x65536 + \xc3\xa9\n
+    prev       4.16  1244587 -> 5177003, 79.0 a byte, 0 matches  vm/unanchored/byte-class-bounded/emitted/none
+    new        4.16  1244587 -> 5177001, 79.0 a byte, 0 matches  vm/unanchored/byte-class-bounded/emitted/none
+utf8  (?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)  | ;! + a  x262144 + \xc3\xa9\n
+    prev       4.26  4820395 -> 20549291, 78.4 a byte, 0 matches  vm/unanchored/byte-class-bounded/emitted/none
+    new        4.26  4820395 -> 20549293, 78.4 a byte, 0 matches  vm/unanchored/byte-class-bounded/emitted/none
+utf8  (?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)  | ;! + a  x1048576 + \xc3\xa9\n
+    prev       4.29  19123628 -> 82038450, 78.2 a byte, 0 matches  vm/unanchored/byte-class-bounded/emitted/none
+    new        4.29  19123628 -> 82038451, 78.2 a byte, 0 matches  vm/unanchored/byte-class-bounded/emitted/none

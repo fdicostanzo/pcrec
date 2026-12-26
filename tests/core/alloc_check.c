@@ -74,6 +74,8 @@
  *   W12, W13 THE SECOND RUN of a one-pass compile (src/core/compile.c
  *       `compile_fitted`), under `--harness=first-run-over`: a first run that
  *       ended, and one whose artifact is held while the second runs
+ *   W14 the same under `--harness=one-pass-caret`: the held artifact of a
+ *       pattern with `^` on one branch, with what it says (`CompileRun.says`)
  *   W6  the COMPOUND WALK: nested part compiles whose heap results the
  *       arena owns ("^abc|x+$"; [K155], its row's comment)
  *   W7  [ARENA-SCOPES] THE ARENA WINDOW, over each of W1-W4 and W6: a second
@@ -617,10 +619,11 @@ typedef struct {
      * The text is the reach control: only the probe's answer writes it. */
     int unroll_k;
     const char *refused;
-    /* W12, W13: compile under `--harness=first-run-over`. The reach control is
-     * the population: more allocations than the same compile without it. */
-    int first_run_over;
-    /* W13: at most this many trials, spread evenly over the allocations, the
+    /* W12, W13 (1) and W14 (2): compile under `--harness=first-run-over` or
+     * `--harness=one-pass-caret`. The reach control is the population: more
+     * allocations than the same compile without it. */
+    int second_run;
+    /* W13, W14: at most this many trials, spread evenly over the allocations, the
      * first included (0: every allocation is one) */
     int max_trials;
 } Witness;
@@ -678,10 +681,11 @@ static pcrec_options witness_options(const Witness *w)
 static int witness_compile(const Witness *w, const pcrec_options *opt,
                            pcrec_output *out, pcrec_error *err)
 {
-    if (!w->first_run_over) return pcrec_compile(w->pattern, opt, out, err);
+    if (!w->second_run) return pcrec_compile(w->pattern, opt, out, err);
     PcrecHarnessOptions h;
     memset(&h, 0, sizeof h);
-    h.first_run_over = 1;
+    h.first_run_over = w->second_run == 1;
+    h.one_pass_caret = w->second_run == 2;
     return pcrec_harness_compile(w->pattern, opt, &h, out, err);
 }
 
@@ -707,7 +711,7 @@ static char *witness_answer(const Witness *w)
 static void child_attempt(const Witness *w, long long n, int sust, int fd)
 {
     /* the lever says its line in every child: thousands of them */
-    if (w->first_run_over && !freopen("/dev/null", "w", stderr)) _exit(126);
+    if (w->second_run && !freopen("/dev/null", "w", stderr)) _exit(126);
     fail_at = arena_mode ? 0 : n;
     arena_fail_at = arena_mode ? n : 0;
     arena_n = 0;
@@ -2376,6 +2380,8 @@ int main(int argc, char **argv)
           97, NULL, 0, 0, 0, 0, NULL, 1, 0 },
         { "W13 (a first run that is held)", "[ab]*a[ab]{12}c", PCREC_ENC_BYTE, 0, 0,
           100, NULL, 0, 0, 0, 0, NULL, 1, 200 },
+        { "W14 (a held one-pass search of `^`)", "(?:^|x)[ab]*a[ab]{12}c", PCREC_ENC_BYTE, 0, 0,
+          100, NULL, 0, 0, 0, 0, NULL, 2, 200 },
     };
     const size_t nw = sizeof witnesses / sizeof witnesses[0];
 
@@ -2409,9 +2415,9 @@ int main(int argc, char **argv)
     int have_sust[sizeof witnesses / sizeof witnesses[0]] = { 0 };
 
     for (size_t i = 0; i < nw && !w7_only; i++) {
-        if (witnesses[i].first_run_over) {
+        if (witnesses[i].second_run) {
             Witness plain = witnesses[i];
-            plain.first_run_over = 0;
+            plain.second_run = 0;
             const long long one = profile(&plain), two = profile(&witnesses[i]);
             if (one > 0 && two > one)
                 ok("%s: %lld allocations against %lld of one run", witnesses[i].name, two, one);
