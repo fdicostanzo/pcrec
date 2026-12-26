@@ -1,0 +1,47 @@
+INSTRUCTIONS: decides nothing rounds 1 cells 2078 counter shared 0
+kind      cells  null p95  band   median share of the second pass   table/today  code/today
+dense      245     0.0 %    4.4 %    55.3 %  (p10 29.3, p90 70.6)          0.540        0.473
+record     277     0.0 %    4.4 %    59.3 %  (p10 35.4, p90 75.5)          0.510        0.446
+long       113     0.0 %    4.4 %    51.4 %  (p10 23.1, p90 92.5)          0.606        0.533
+sparse     245     0.0 %    4.4 %    30.2 %  (p10 6.7, p90 58.2)          0.791        0.738
+none       279     0.0 %    4.4 %     0.7 %  (p10 0.0, p90 20.6)          0.994        0.993
+prose      156     0.0 %    4.4 %    40.0 %  (p10 1.9, p90 59.6)          0.734        0.637
+log        162     0.0 %    4.4 %    37.3 %  (p10 1.9, p90 58.0)          0.739        0.651
+csv        106     0.0 %    4.4 %    42.4 %  (p10 20.9, p90 62.4)          0.658        0.623
+TEST 1: matching 57.9 % of 278 patterns (20 % asked): holds; natural 36.4 % of 179 (10 % asked): holds
+   class A0 168 patterns: share matching 57.2 %, natural 40.1 %; table 0.501 / 0.667, code 0.457 / 0.633
+   class A1  96 patterns: share matching 58.4 %, natural 36.3 %; table 0.551 / 0.760, code 0.458 / 0.698
+   class B   18 patterns: share matching 63.9 %, natural 41.6 %; table 0.559 / 0.704, code 0.455 / 0.634
+TEST 2 table: every pattern 0.527 matching, 0.739 natural; 1 of 282 patterns lose somewhere
+   admit "all": 282 of 282; judged half: matching 0.527 True, natural 0.767 True, losers 1 False, enough admitted True; with writes alone (114) 0.552
+     loses: A1 states 7  (a|ab)(c|bcd) none 1.05
+TEST 2 code : every pattern 0.458 matching, 0.657 natural; 1 of 282 patterns lose somewhere
+   admit "all": 282 of 282; judged half: matching 0.467 True, natural 0.709 True, losers 1 False, enough admitted True; with writes alone (114) 0.458
+     loses: A1 states 7  (a|ab)(c|bcd) none 1.05
+VERDICT: EXCEPTION to the owner: table and code
+
+class states regs  stub, table, code over today, median of the cells: matching | natural   (cycles a match saved by code, dense)  pattern
+A0     9   0    0.43 0.48 0.45  |   -    -    -     338   ((\\xb0)|\\xb1){2}\\xb2
+A0    13   0    0.27 0.36 0.30  |  1.00 1.00 1.00   389   ((a)|(b)){3}
+A0     5   0    0.42 0.48 0.44  |  0.74 0.76 0.75   245   ((a)|b){1}c
+A0     4   0    0.47 0.53 0.50  |  0.84 0.86 0.85   153   (a$)|(b)
+A0     9   0    0.32 0.46 0.36  |   -    -    -       -   ^(?J)(?:(?<a>x)|q)(?<a>y)(?P>a)$
+A0     3   0    0.58 0.60 0.60  |  0.98 0.98 0.98   205   (a+)(a+)
+A0     4   0    0.34 0.38 0.35  |  0.46 0.51 0.47   303   (a|)*\\d
+A0    13   0    0.45 0.71 0.48  |   -    -    -       -   ^\\d{5}(-\\d{4})?$
+A0     3   0    0.40 0.57 0.53  |   -    -    -       -   ^(\\d+)+$
+A1     5   1    0.69 0.78 0.72  |  0.97 0.98 0.98   180   (?x)\n  "                     # opening quote\n  (?<key> [^"\\\\]+ )     # the key text (no escape h
+A1     4   2    0.75 0.88 0.82  |  0.98 0.99 0.99    96   (\\d+)-(\\d+)
+A1    58   1    0.53 0.96 0.64  |   -    -    -       -   ^(?:(?:kern|user|mail|daemon|auth|syslog|cron)\\.(?:emerg|alert|crit|err|warning|notice|info|debug))
+A1    79   4    0.33 0.69 0.42  |   -    -    -       -   ^\\s*((?:[+-]\\d{6}|\\d{4})-(?:\\d\\d-\\d\\d|W\\d\\d-\\d|W\\d\\d|\\d\\d\\d|\\d\\d))(?:(T| )(\\d\\d(?
+A1     5   1    0.69 0.78 0.72  |  0.97 0.98 0.98   181   "([^"\\\\]+)"\\s*:\\s*
+A1     4   2    0.70 0.82 0.76  |  0.99 0.99 0.99   125   (\\w+)=(\\d+)
+A1   102   3    0.60 0.78 0.66  |   -    -    -    1133   (?:username|USERNAME|user|USER)[ \\t]*=[ \\t]*["']([a-zA-Z0-9.@_\\-+]{3,30})["']\\s*[,;]?\\s*(?:\\s*
+A1    28   6    0.31 0.71 0.44  |   -    -    -       -   ^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0
+A1     3   1    0.77 0.87 0.82  |  0.97 0.98 0.97    88   (a+)(b+)
+B     5   1    0.34 0.62 0.48  |   -    -    -       -   ^(\\d+\\s*)+$
+B    16   2    0.36 0.48 0.40  |  0.96 0.97 0.96   461   ((a)|b)+a
+B     5   1    0.42 0.55 0.47  |  0.57 0.62 0.59   346   (a|bb)+
+B    17   2    0.24 0.38 0.32  |  0.43 0.53 0.48   306   ((\\d)|x)+$
+B     7   1    0.25 0.58 0.38  |   -    -    -       -   ^(([0-9]+[-/])+)+$
+B    13   1    0.60 0.75 0.64  |  0.99 0.99 0.99   521   ((ab)+c)+

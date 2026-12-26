@@ -1,0 +1,881 @@
+src	name	enc	flags	ncaps	prefilter	tracked	cls	why	ncap	mealy	ustates	moore	tagst	optr	rregs	cyc	cyc_self_uniform	cyc_self_partial	cyc_multi	tagloop	scan_s	scan_r	scan_u_s	scan_u_r	headtag	pattern_esc
+corpus	altcls/altcls.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	1	0	1	0	a(b|c)+d
+corpus	altcls/altcls.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(b|c)
+corpus	altcls/altcls.rxt			2	hybrid	1	zeroreg		2	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(b)|c
+corpus	altcls/altcls.rxt			2	hybrid	1	zeroreg		2	8	7	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(frank)|fred
+corpus	altcls/altcls.rxt			2	hybrid	1	zeroreg		2	9	8	9	0	0	0	0	0	0	0	0	0	0	0	0	0	fra(n|m)k|frost
+corpus	altcls/altnf_rules.rxt			3	hybrid	1	zeroreg		3	5	4	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:a(x)|b(x))
+corpus	altcls/altnf_rules.rxt			2	none	1	zeroreg		2	11	7	11	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:bx|by|(b)*|b[xy])(?:y|$)
+corpus	altcls/altnf_rules.rxt			2	hybrid	1	ops		2	8	8	12	4	4	1	0	0	0	0	0	0	0	0	0	0	(b?c)(?:bx|by|(?1)*|b[xy])y
+corpus	assertions/absolute.rxt			2	none	1	zeroreg		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\z)*
+corpus	assertions/absolute.rxt			2	none	1	allfixed		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\A)*
+corpus	assertions/end_window.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab)(c)$
+corpus	assertions/gpos.rxt			2	none	1	out	escape \G	2																	(\\G)*
+corpus	assertions/gpos.rxt			2	hybrid	0	out	escape \G	2																	\\G(a|b)c
+corpus	assertions/gpos.rxt			2	none	1	out	escape \G	2																	(x)?a{0,4}\\G
+corpus	assertions/gpos.rxt			2	none	1	out	escape \G	2																	(x)?[ab]{0,4}\\G
+corpus	assertions/gpos.rxt			2	hybrid	1	out	escape \G	2																	(x)?a{0,4}\\Gb
+corpus	assertions/gpos.rxt			2	none	1	zeroreg		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<n>\\b)*
+corpus	assertions/gpos.rxt			2	none	1	out	escape \G	2																	(?<n>\\G)*
+corpus	assertions/gpos.rxt			2	none	1	allfixed		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<n>\\A)*
+corpus	assertions/multiline.rxt			2	hybrid	0	out	multiline $	2																	(?m)([^c]{1,3})$
+corpus	assertions/multiline.rxt			2	none	0	out	multiline $	2																	(?m)([^c]{0,2})$
+corpus	assertions/multiline.rxt			2	none	0	out	multiline $	2																	(?m)([^c]{0,4})$
+corpus	assertions/multiline.rxt			2	none	0	out	multiline $	2																	(?m)([^c]?)$
+corpus	assertions/multiline.rxt			2	none	0	out	multiline $	2																	(?m)(a{0,4})$
+corpus	assertions/multiline.rxt			2	hybrid	0	out	multiline $	2																	(?m:([^c]{1,3})$)
+corpus	assertions/multiline.rxt			2	hybrid	0	out	multiline $	2																	(?m)([^c]{1,3})$(?-m)
+corpus	assertions/multiline.rxt			2	hybrid	0	zeroreg		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	([^c]{1,3})$
+corpus	assertions/multiline.rxt			2	none	0	zeroreg		2	7	6	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{0,4})$
+corpus	assertions/multiline.rxt			2	hybrid	0	out	multiline ^	2																	(?m)(\\n^)
+corpus	assertions/multiline.rxt			2	hybrid	0	out	multiline ^	2																	(?m)(a\\n^)
+corpus	assertions/multiline.rxt			2	none	0	out	multiline ^	2																	(?m)(^)$
+corpus	assertions/rev_end.rxt			2	hybrid	0	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	(\\d+)$
+corpus	assertions/rev_end.rxt			2	hybrid	0	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	(a+)$
+corpus	assertions/rev_end.rxt			2	hybrid	1	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	2	0	2	0	(\\s+){2}$
+corpus	assertions/rev_end.rxt			2	hybrid	0	out	consuming after end assertion	2																	(\\s$){1,3}
+corpus	assertions/rev_end.rxt			2	hybrid	1	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	2	0	2	0	(\\s+?){2}$
+corpus	assertions/rev_end.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	(\\w{1,2})(?:(?=)|)$
+corpus	assertions/wordb_vm.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\bfoo)
+corpus	assertions/wordb_vm.rxt			2	hybrid	0	zeroreg		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\Bfoo)
+corpus	assertions/wordb_vm.rxt			2	hybrid	0	zeroreg		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(foo\\b)
+corpus	assertions/wordb_vm.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(foo\\B)
+corpus	assertions/wordb_vm.rxt			2	hybrid	0	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(\\b\\w+\\b)
+corpus	assertions/wordb_vm.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\b)x
+corpus	assertions/wordb_vm.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	x(\\B)y
+corpus	assertions/wordb_vm.rxt			2	hybrid	0	zeroreg		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\bfoo\\b)
+corpus	assertions/wordb_vm.rxt			2	hybrid	0	zeroreg		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\B\\w+)
+corpus	assertions/wordb_vm.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(^\\bfoo)
+corpus	assertions/wordb_vm.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\bfoo)$
+corpus	assertions/d27/anchors_abs.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	\\A(cat|dog)
+corpus	assertions/d27/anchors_abs.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\Aa)+
+corpus	assertions/d27/anchors_abs.rxt			2	hybrid	0	out	consuming after end assertion	2																	(a\\z)+
+corpus	assertions/d27/gstart.rxt			2	hybrid	0	out	escape \G	2																	\\G(cat|dog)
+corpus	assertions/d27/multiline.rxt			2	hybrid	0	out	multiline ^	2																	(?m)^(a|b)$
+corpus	assertions/d27/word_boundary.rxt			2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	\\b(cat|dog)\\b
+corpus	assertions/d27/word_boundary.rxt			2	hybrid	0	zeroreg		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\bcat\\b)+
+corpus	atomic_groups/atomic_caps.rxt			2	none	1	out	possessive quantifier	2																	(a)*+
+corpus	atomic_groups/atomic_caps.rxt			2	hybrid	1	out	possessive quantifier	2																	(a|b)*+c
+corpus	atomic_groups/lazy_open_tail.rxt			2	hybrid	1	ops		2	34	34	35	2	3	1	2	1	0	1	2	0	0	0	0	0	(a|ba){16,}?c
+corpus	atomic_groups/possessive.rxt			3	hybrid	1	out	group (?>	3																	(a?)(?>(b){0,4})a
+corpus	atomic_groups/possessive_ungreedy.rxt			2	none	1	out	group (?U	2																	(?U)(a|b)*+
+corpus	atomic_groups/d27/captures_under_cut.rxt			2	hybrid	0	out	possessive quantifier	2																	(a)++
+corpus	backrefs/dupnames.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?J)(?<a>x)(?<a>y)$
+corpus	backrefs/dupnames.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?<a>x)(?J)(?<a>y)$
+corpus	backrefs/dupnames.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?J:(?<a>x)(?<a>y))$
+corpus	backrefs/dupnames.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?J)(?<a>x)(?:(?-J)q)(?<a>y)$
+corpus	backrefs/dupnames.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?J)(?<a>x)(?^)(?<a>y)$
+corpus	backrefs/dupnames.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?<a>x)(?<A>y)$
+corpus	backrefs/octal.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)\\0$
+corpus	backrefs/octal.rxt			2	hybrid	0	out	escape \1	2																	^(a)\\10$
+corpus	backrefs/octal.rxt			11	hybrid	0	out	escape \1	11																	^\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)$
+corpus	backrefs/octal.rxt			2	hybrid	0	out	escape \1	2																	^(a)\\18$
+corpus	backrefs/octal.rxt			13	hybrid	0	out	escape \1	13																	^\\12(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)(l)$
+corpus	backrefs/octal_class.rxt			2	hybrid	0	out	escape \1	2																	^(a)[\\1]$
+corpus	backrefs/spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)\\g<1>$
+corpus	backrefs/spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)\\g'1'$
+corpus	backrefs/d27/dupnames.rxt			3	hybrid	0	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<a>x)(?J)(?<a>y)
+corpus	backrefs/d27/gating.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|b)\\g<1>
+corpus	backrefs/d27/gating.rxt			3	hybrid	0	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?J)(?<a>x)(?<a>y)
+corpus	backrefs/d27/octal.rxt			11	hybrid	0	out	escape \1	11																	\\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)
+corpus	backrefs/d27/octal.rxt			2	hybrid	0	out	escape \1	2																	(a)\\10
+corpus	backrefs/d27/octal.rxt			2	hybrid	0	out	escape \1	2																	(a)\\18
+corpus	backrefs/d27/spellings.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|b)\\g'1'
+corpus	base/alternation.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|b)c
+corpus	base/alternation.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	x(a|b|c)y
+corpus	base/alternation.rxt			3	hybrid	0	allfixed		3	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab|cd)(ef|gh)
+corpus	base/alternation_trie.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(cat|car|cart)s
+corpus	base/alternation_trie.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(alpha|alps|alp)
+corpus	base/alternation_trie.rxt			2	hybrid	0	zeroreg		2	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	(log|login|logout)$
+corpus	base/bounded_repeats.rxt			2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab){2,3}
+corpus	base/bounded_repeats.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|b){3,3}c
+corpus	base/caseless.rxt		i	2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(cat|DOG)s?
+corpus	base/caseless.rxt		i	2	hybrid	0	allfixed		2	5	3	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab)+
+corpus	base/cls_fold.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	([ac])x
+corpus	base/cls_fold.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	([Aa])x
+corpus	base/cls_fold.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?i)(q)r
+corpus	base/cls_fold.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	([Zz]){2,4}y
+corpus	base/cls_fold.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	([Aa])([ac])d
+corpus	base/cls_fold.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	((?i:abc))
+corpus	base/clskit_range_top.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	2	0	2	0	([a-z]+)x
+corpus	base/clskit_range_top.rxt			3	hybrid	1	ops		3	4	4	5	1	1	2	0	0	0	0	0	1	2	1	2	0	(\\d+)-(\\d+)
+corpus	base/clspack_atoms.rxt			2	hybrid	0	allfixed		2	12	12	12	0	0	0	0	0	0	0	0	0	0	0	0	0	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+corpus	base/clspack_atoms.rxt			2	hybrid	0	allfixed		2	11	11	11	0	0	0	0	0	0	0	0	0	0	0	0	0	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ]
+corpus	base/clspack_atoms.rxt			2	hybrid	1	ops		2	15	15	17	2	2	1	0	0	0	0	0	0	1	0	1	0	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+corpus	base/clspack_atoms.rxt			2	hybrid	0	allfixed		2	12	12	12	0	0	0	0	0	0	0	0	0	0	0	0	0	([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x43\\x45\\x47\\x49\\x4b\\x4d\\x4f\\x51\\x53\\x55\\x57\\x59\\x5b\\x5e\\x60])[\\x21\\x23\\x26\\x27\\x2a\\x2b\\x2e\\x2f\\x32\\x33\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x42\\x43\\x46\\x47\\x4a\\x4b\\x4e\\x4f\\x52\\x53\\x56\\x57\\x5a\\x5b\\x5f\\x60][\\x21\\x25\\x27\\x28\\x2a\\x2d\\x2f\\x30\\x32\\x35\\x37\\x38\\x3a\\x3d\\x3f\\x40\\x42\\x45\\x47\\x48\\x4a\\x4d\\x4f\\x50\\x52\\x55\\x57\\x58\\x5a\\x5e\\x60\\x61][\\x21\\x23\\x24\\x27\\x28\\x29\\x2d\\x2e\\x32\\x33\\x34\\x37\\x38\\x39\\x3d\\x3e\\x42\\x43\\x44\\x47\\x48\\x49\\x4d\\x4e\\x52\\x53\\x54\\x57\\x58\\x59\\x5e\\x5f][\\x21\\x23\\x24\\x25\\x26\\x2d\\x2e\\x2f\\x30\\x31\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x42\\x43\\x44\\x45\\x46\\x4d\\x4e\\x4f\\x50\\x51\\x57\\x58\\x59\\x5a\\x5b\\x5d][\\x23\\x25\\x27\\x29\\x2b\\x2e\\x30\\x32\\x34\\x36\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x42\\x44\\x46\\x48\\x4a\\x4c\\x4d\\x4f\\x51\\x53\\x55\\x58\\x5a\\x5d\\x5f\\x61][\\x24\\x25\\x28\\x29\\x2c\\x2d\\x2e\\x31\\x32\\x35\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x43\\x44\\x47\\x48\\x4b\\x4c\\x4d\\x50\\x51\\x54\\x55\\x59\\x5a\\x5e\\x5f][\\x26\\x27\\x28\\x29\\x2f\\x30\\x31\\x32\\x38\\x39\\x3a\\x3b\\x40\\x41\\x42\\x43\\x44\\x49\\x4a\\x4b\\x4c\\x4d\\x52\\x53\\x54\\x55\\x5b\\x5d\\x5e\\x5f][\\x2a\\x2b\\x2c\\x2d\\x2e\\x2f\\x30\\x31\\x32\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x60\\x61][\\x33\\x34\\x35\\x36\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61][\\x45\\x46\\x47\\x48\\x49\\x4a\\x4b\\x4c\\x4d\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61]
+corpus	base/clspack_atoms.rxt			2	hybrid	0	allfixed		2	12	12	12	0	0	0	0	0	0	0	0	0	0	0	0	0	([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x43\\x45\\x47\\x49\\x4b\\x4d\\x4f\\x51\\x53\\x55\\x57\\x59\\x5b\\x5e\\x60\\x62])[\\x21\\x23\\x26\\x27\\x2a\\x2b\\x2e\\x2f\\x32\\x33\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x42\\x43\\x46\\x47\\x4a\\x4b\\x4e\\x4f\\x52\\x53\\x56\\x57\\x5a\\x5b\\x5f\\x60][\\x21\\x25\\x27\\x28\\x2a\\x2d\\x2f\\x30\\x32\\x35\\x37\\x38\\x3a\\x3d\\x3f\\x40\\x42\\x45\\x47\\x48\\x4a\\x4d\\x4f\\x50\\x52\\x55\\x57\\x58\\x5a\\x5e\\x60\\x61][\\x21\\x23\\x24\\x27\\x28\\x29\\x2d\\x2e\\x32\\x33\\x34\\x37\\x38\\x39\\x3d\\x3e\\x42\\x43\\x44\\x47\\x48\\x49\\x4d\\x4e\\x52\\x53\\x54\\x57\\x58\\x59\\x5e\\x5f][\\x21\\x23\\x24\\x25\\x26\\x2d\\x2e\\x2f\\x30\\x31\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x42\\x43\\x44\\x45\\x46\\x4d\\x4e\\x4f\\x50\\x51\\x57\\x58\\x59\\x5a\\x5b\\x5d][\\x23\\x25\\x27\\x29\\x2b\\x2e\\x30\\x32\\x34\\x36\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x42\\x44\\x46\\x48\\x4a\\x4c\\x4d\\x4f\\x51\\x53\\x55\\x58\\x5a\\x5d\\x5f\\x61][\\x24\\x25\\x28\\x29\\x2c\\x2d\\x2e\\x31\\x32\\x35\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x43\\x44\\x47\\x48\\x4b\\x4c\\x4d\\x50\\x51\\x54\\x55\\x59\\x5a\\x5e\\x5f\\x62][\\x26\\x27\\x28\\x29\\x2f\\x30\\x31\\x32\\x38\\x39\\x3a\\x3b\\x40\\x41\\x42\\x43\\x44\\x49\\x4a\\x4b\\x4c\\x4d\\x52\\x53\\x54\\x55\\x5b\\x5d\\x5e\\x5f][\\x2a\\x2b\\x2c\\x2d\\x2e\\x2f\\x30\\x31\\x32\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x60\\x61\\x62][\\x33\\x34\\x35\\x36\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61\\x62][\\x45\\x46\\x47\\x48\\x49\\x4a\\x4b\\x4c\\x4d\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61\\x62]
+corpus	base/d27_bodies.rxt			2	hybrid	1	ops		2	9	9	12	6	6	1	0	0	0	0	0	0	0	0	0	0	(ab|c){2,4}
+corpus	base/d27_bodies.rxt			2	hybrid	1	ops		2	5	5	6	2	2	1	0	0	0	0	0	0	0	0	0	0	(ab|c){2,4}?
+corpus	base/d27_bodies.rxt			2	hybrid	0	allfixed		2	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab|ac){2,4}
+corpus	base/d27_bodies.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab|ac){2,4}?
+corpus	base/d27_bodies.rxt			2	none	1	zeroreg		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|){2,4}
+corpus	base/d27_bodies.rxt			2	none	1	allfixed		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(|a){2,4}
+corpus	base/d27_bodies.rxt			2	hybrid	0	allfixed		2	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab){2,4}
+corpus	base/d27_bodies.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab){2,4}?
+corpus	base/d27_bodies.rxt			2	hybrid	1	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(a+){2,3}
+corpus	base/d27_bodies.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(a*){2,3}
+corpus	base/d27_bodies.rxt			2	hybrid	1	ops		2	9	9	12	6	6	1	0	0	0	0	0	0	0	0	0	0	(a?b){2,4}
+corpus	base/d27_bodies.rxt			2	hybrid	0	allfixed		2	13	13	13	0	0	0	0	0	0	0	0	0	0	0	0	0	(abc){2,4}
+corpus	base/d27_captures.rxt			2	hybrid	1	zeroreg		2	9	5	9	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{2,4})+
+corpus	base/d27_captures.rxt			2	hybrid	0	allfixed		2	10	10	10	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\d{2}-){1,3}
+corpus	base/d27_captures.rxt			4	hybrid	1	zeroreg		4	7	3	7	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)|(b)){2}
+corpus	base/d27_captures.rxt			4	hybrid	1	zeroreg		4	13	4	13	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)|(b)){3}
+corpus	base/d27_captures.rxt			3	hybrid	1	zeroreg		3	4	2	4	0	0	0	0	0	0	0	0	1	1	1	1	0	(a)(a)*
+corpus	base/d27_captures.rxt			3	hybrid	0	allfixed		3	5	3	5	0	0	0	0	0	0	0	0	0	0	0	0	0	((ab)+)
+corpus	base/d27_captures.rxt			4	none	1	zeroreg		4	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)?(a)?(a)?
+corpus	base/d27_captures.rxt			3	hybrid	1	ops		3	7	3	8	1	1	2	1	0	0	1	1	0	2	0	1	0	(a(b)?)+
+corpus	base/d27_edge.rxt			2	none	1	zeroreg		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(a?){2,5}
+corpus	base/d27_edge.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(a*){0,3}
+corpus	base/d27_edge.rxt			2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab){3,3}
+corpus	base/d27_edge.rxt			3	hybrid	1	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(a+)(a+)
+corpus	base/d27_edge.rxt			3	hybrid	1	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(a+?)(a+)
+corpus	base/d27_edge.rxt			3	hybrid	1	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(a+)(a+?)
+corpus	base/d27_edge.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(^a){1,3}
+corpus	base/d27_edge.rxt			2	hybrid	0	out	consuming after end assertion	2																	(a$){1,3}
+corpus	base/d27_edge.rxt			2	hybrid	1	zeroreg		2	7	6	7	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a{2,4})?$
+corpus	base/d27_edge.rxt			2	hybrid	1	ops		2	13	7	14	2	2	1	2	0	0	2	2	0	0	0	0	0	(ab{2,3}|cd{1,2})+
+corpus	base/d27_k23_ambiguous_decomposition.rxt			2	hybrid	1	zeroreg		2	196	196	196	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,3}){65}
+corpus	base/d27_k23_ambiguous_decomposition.rxt			2	hybrid	1	zeroreg		2	193	193	193	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,3}){64}
+corpus	base/d27_k23_ambiguous_decomposition.rxt			2	hybrid	1	zeroreg		2	199	199	199	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,3}){66}
+corpus	base/d27_large_counts.rxt			2	hybrid	0	allfixed		2	601	601	601	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab){300}
+corpus	base/d27_nested_min_boundary.rxt			2	hybrid	1	zeroreg		2	1001	1001	1001	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{10,20}){10,50}
+corpus	base/d27_nesting.rxt			2	hybrid	1	zeroreg		2	10	10	10	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{2,3}){2,3}
+corpus	base/d27_nesting.rxt			2	hybrid	1	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{2,3}?){2,3}
+corpus	base/d27_nesting.rxt			2	hybrid	1	zeroreg		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{2,3}){2,3}?
+corpus	base/d27_nesting.rxt			2	hybrid	1	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{2,3}?){2,3}?
+corpus	base/d27_nesting.rxt			3	hybrid	1	zeroreg		3	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	((a{1,2}){1,2}){1,2}
+corpus	base/d27_nesting.rxt			3	hybrid	1	zeroreg		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	((a{1,2}){1,2}){1,2}?
+corpus	base/d27_nesting.rxt			3	hybrid	1	zeroreg		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	((a{1,2}?){1,2}){1,2}
+corpus	base/d27_nesting.rxt			2	hybrid	1	zeroreg		2	1001	1001	1001	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,20}){1,50}
+corpus	base/d27_nesting.rxt			4	hybrid	1	zeroreg		4	81	28	81	0	0	0	0	0	0	0	0	0	0	0	0	0	((ab){1,3}|(cd){1,2}){1,3}
+corpus	base/d27_nesting.rxt			2	hybrid	1	zeroreg		2	13	13	13	0	0	0	0	0	0	0	0	0	0	0	0	0	([a-c]{1,3}){2,4}
+corpus	base/empty_matches.rxt			2	hybrid	0	allfixed		2	4	3	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|)b
+corpus	base/empty_matches.rxt			2	none	1	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(abc)?
+corpus	base/empty_matches.rxt			2	none	0	allfixed		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	()
+corpus	base/groups.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)
+corpus	base/groups.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab)c
+corpus	base/groups.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a(b)c)
+corpus	base/groups.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a(bc)d)
+corpus	base/groups.rxt			3	hybrid	0	allfixed		3	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	((a))
+corpus	base/groups.rxt			4	hybrid	0	allfixed		4	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(b)(c)
+corpus	base/groups.rxt			3	hybrid	1	zeroreg		3	5	3	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|(b))c
+corpus	base/groups.rxt			2	none	1	zeroreg		2	7	3	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(abc)*
+corpus	base/groups.rxt			3	hybrid	0	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|b)(c|d)
+corpus	base/groups.rxt			3	hybrid	1	ops		3	13	4	14	1	1	1	1	0	0	1	1	0	0	0	0	0	((ab)+c)+
+corpus	base/k18_arm_order.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	((?:a|b*?)?)*
+corpus	base/k18_arm_order.rxt			2	none	1	allfixed		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:b*?|a)?)*
+corpus	base/k18_arm_order.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(?:(a|b*?)?)*
+corpus	base/k18_arm_order.rxt			2	none	1	allfixed		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:(b*?|a)?)*
+corpus	base/k18_arm_order.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	((?:b*|a)?)*
+corpus	base/k18_arm_order.rxt			2	none	1	allfixed		2	4	2	5	1	1	1	1	0	0	1	1	0	3	0	2	0	((?:a|b*)?)*
+corpus	base/k18_arm_order.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	((?:(?:b|)|a)?)*
+corpus	base/k18_cost_gates.rxt			2	hybrid	1	notcf		2	4268	4069															(1{0,30}?[^]abc][^abc]){8,8}0+|a
+corpus	base/k18_cost_gates.rxt			3	none	1	allfixed		3	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,2}(){2,3}){1,2}){2,3}
+corpus	base/k18_cost_gates.rxt			3	none	1	allfixed		3	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,4}(){2,3}){1,2}){2,3}
+corpus	base/k18_cost_gates.rxt			3	none	1	allfixed		3	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,6}(){2,3}){1,2}){2,3}
+corpus	base/k18_cost_gates.rxt			3	none	1	allfixed		3	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,8}(){2,3}){1,2}){2,3}
+corpus	base/k64_precheck_forced_vm.rxt			2	hybrid	1	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	^([a-zA-Z0-9._%+-]+)+@
+corpus	base/leftmost_semantics.rxt			3	hybrid	1	ops		3	7	7	8	2	3	1	0	0	0	0	0	0	0	0	0	0	(a|ab)(c|bcd)
+corpus	base/leftmost_semantics.rxt			3	hybrid	1	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab|a)(b|bcd)
+corpus	base/nullable_anch.rxt			3	hybrid	1	zeroreg		3	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	^(([a-z]+)*)+$
+corpus	base/nullable_anch.rxt			2	hybrid	1	zeroreg		2	4	2	4	0	0	0	0	0	0	0	0	0	2	0	2	0	^(\\s+)*$
+corpus	base/nullable_anch.rxt			2	hybrid	1	zeroreg		2	6	3	6	0	0	0	0	0	0	0	0	0	1	0	1	0	^(a?)(?1)*$
+corpus	base/possess_lazy_guard.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	z(a){1,3}?
+corpus	base/possess_lazy_guard.rxt			2	hybrid	1	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	z(a){1,3}?c?
+corpus	base/possess_lazy_guard.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	z(a){3,}?
+corpus	base/possess_lazy_guard.rxt			2	hybrid	1	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	z(a){3,}?c?
+corpus	base/possess_lazy_guard.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	z(a)+?
+corpus	base/possess_lazy_guard.rxt			2	hybrid	1	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	z(a)+?c?
+corpus	base/possess_lazy_guard.rxt			2	none	0	zeroreg		2	10	10	10	0	0	0	0	0	0	0	0	0	0	0	0	0	([^c]{0,4}?)$
+corpus	base/precedence.rxt			2	none	1	zeroreg		2	3	1	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(a|b)*
+corpus	base/precedence.rxt			2	hybrid	1	zeroreg		2	5	3	5	0	0	0	0	0	0	0	0	0	1	0	1	0	a(b|c)*d
+corpus	base/precedence.rxt			2	hybrid	1	zeroreg		2	6	2	6	0	0	0	0	0	0	0	0	0	1	0	1	0	(a|b|c)*d
+corpus	base/quantifiers.rxt			2	none	1	zeroreg		2	5	2	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab)*
+corpus	base/review_r1.rxt			2	hybrid	1	out	consuming after end assertion	2																	(a$\\n)|ab
+corpus	base/review_r1.rxt			2	hybrid	1	out	consuming after end assertion	2																	(a$)*b
+corpus	base/review_r1.rxt			2	hybrid	1	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(^)*ab
+corpus	base/review_r2.rxt			2	none	1	allfixed		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:()|a)*
+corpus	base/review_r21.rxt			3	none	1	allfixed		3	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(b*?(a*)*)*
+corpus	base/review_r21.rxt			3	none	1	allfixed		3	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(b*?(a*)+)*
+corpus	base/review_r21.rxt			3	none	1	allfixed		3	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(b??(a*)*)*
+corpus	base/review_r21.rxt			3	none	1	allfixed		3	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(b*?([a]*)*)*
+corpus	base/review_r21.rxt			3	none	1	allfixed		3	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(b*?(a*|b*)*)*
+corpus	base/review_r21.rxt			3	none	1	allfixed		3	4	2	4	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:([^a]{0,2})|(?:[a-c])??)+)*
+corpus	base/review_r21.rxt			3	none	1	allfixed		3	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(b*?(a*)*)+
+corpus	base/review_r21.rxt			3	none	1	zeroreg		3	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(b*?(a+)*)*
+corpus	base/review_r21.rxt			3	none	1	allfixed		3	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(b*?(a*)*)
+corpus	base/review_r21.rxt			2	none	1	allfixed		2	5	2	6	1	2	1	1	0	0	1	1	0	4	0	2	0	(b*a*)*
+corpus	base/vm_lazy_rmin_prefix.rxt			2	hybrid	0	allfixed		2	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?:ab){2,}?ac
+corpus	base/vm_lazy_rmin_prefix.rxt			2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?:ab){2,}?c
+corpus	base/vm_lazy_rmin_prefix.rxt			2	hybrid	0	allfixed		2	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?:ab){2,}?ab
+corpus	base/vm_lazy_rmin_prefix.rxt			2	hybrid	0	allfixed		2	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?:ab){2,4}?ab
+corpus	base/vm_lazy_rmin_prefix.rxt			2	hybrid	0	allfixed		2	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?:ab){3}?x
+corpus	base/vm_lazy_rmin_prefix.rxt			3	hybrid	0	allfixed		3	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(x)(\\d{4,}?)\\d
+corpus	base/vm_lazy_rmin_prefix.rxt			3	hybrid	0	allfixed		3	203	203	203	0	0	0	0	0	0	0	0	0	1	0	1	0	(b)(a){200,}?b
+corpus	base/vm_lazy_rmin_prefix.rxt			2	hybrid	0	allfixed		2	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?:a[bcd]){2,}?ae
+corpus	base/vm_lazy_rmin_prefix.rxt			2	hybrid	1	zeroreg		2	9	8	9	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?:ab){2,}?ac|q
+corpus	captures/basic.rxt			2	hybrid	1	zeroreg		2	10	7	10	0	0	0	0	0	0	0	0	0	0	0	0	0	(foo)?bar
+corpus	captures/basic.rxt			4	hybrid	0	allfixed		4	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)(b))c
+corpus	captures/basic.rxt			3	hybrid	1	zeroreg		3	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)|(b)
+corpus	captures/basic.rxt			2	hybrid	1	zeroreg		2	6	2	6	0	0	0	0	0	0	0	0	0	1	0	1	0	(a)*b
+corpus	captures/basic.rxt			4	hybrid	1	zeroreg		4	5	4	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(x)(y)?(z)
+corpus	captures/basic.rxt			4	hybrid	1	ops		4	7	6	9	3	4	2	0	0	0	0	0	1	1	1	1	0	(ab|a)(c|bcd)(d*)
+corpus	captures/basic.rxt			3	hybrid	1	ops		3	3	3	4	1	1	1	0	0	0	0	0	1	2	1	2	0	(a+)(b+)
+corpus	captures/classes_trie_bounded.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	1	1	1	1	0	([a-z]+)
+corpus	captures/classes_trie_bounded.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	1	1	1	1	0	([^0-9]+)
+corpus	captures/classes_trie_bounded.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a[bc]d)
+corpus	captures/classes_trie_bounded.rxt			3	hybrid	1	ops		3	4	4	5	1	1	2	0	0	0	0	0	1	2	1	2	0	(\\w+)\\s(\\w+)
+corpus	captures/classes_trie_bounded.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(cat|car|carpet|dog|do)
+corpus	captures/classes_trie_bounded.rxt			2	hybrid	0	allfixed		2	12	12	12	0	0	0	0	0	0	0	0	0	0	0	0	0	(dog|cat|bird|fish)
+corpus	captures/classes_trie_bounded.rxt			3	hybrid	1	ops		3	324	66	385	62	62	2	0	0	0	0	0	0	0	0	0	0	((a)|b){0,64}c
+corpus	captures/empty_iteration.rxt			2	hybrid	1	zeroreg		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(?:()|a)+?b
+corpus	captures/empty_iteration.rxt			3	hybrid	1	zeroreg		3	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	((?:()|a)+?)b
+corpus	captures/empty_iteration.rxt			2	hybrid	1	ops		2	7	2	8	1	3	1	1	1	0	0	1	0	4	0	2	1	(?:(?:()|a)+?b)+
+corpus	captures/empty_iteration.rxt			2	hybrid	1	zeroreg		2	4	3	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(?:a|()|b)+?c
+corpus	captures/empty_iteration.rxt			2	hybrid	1	zeroreg		2	5	4	5	0	0	0	0	0	0	0	0	0	1	0	1	0	(?:()|ab|a)+?b
+corpus	captures/empty_iteration.rxt			2	hybrid	1	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	(?:()|a){2,}?b
+corpus	captures/empty_iteration.rxt			2	hybrid	1	zeroreg		2	7	4	7	0	0	0	0	0	0	0	0	0	2	0	1	0	(?:a|()|b){2,}?c
+corpus	captures/empty_iteration.rxt			2	hybrid	1	ops		2	25	16	32	8	15	1	0	0	0	0	0	0	3	0	1	0	(?:a|()|b){8,}?c
+corpus	captures/empty_iteration.rxt			2	hybrid	1	ops		2	49	32	64	16	31	1	0	0	0	0	0	0	3	0	1	0	(?:a|()|b){16,}?c
+corpus	captures/empty_iteration.rxt			2	hybrid	1	ops		2	52	34	68	17	33	1	0	0	0	0	0	0	3	0	1	0	(?:a|()|b){17,}?c
+corpus	captures/empty_iteration.rxt			2	hybrid	1	allfixed		2	26	17	32	7	8	1	0	0	0	0	0	0	3	0	1	0	(?:a|()|b){9,}c
+corpus	captures/empty_iteration.rxt			2	none	1	zeroreg		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(?:()|a)+?$
+corpus	captures/empty_iteration.rxt			2	hybrid	1	allfixed		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(?:()|a)+b
+corpus	captures/empty_iteration.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(a?)+
+corpus	captures/empty_iteration.rxt			2	none	1	allfixed		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(|a)+
+corpus	captures/empty_iteration.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(a*)*
+corpus	captures/empty_iteration.rxt			2	hybrid	1	zeroreg		2	2	2	2	0	0	0	0	0	0	0	0	0	1	0	1	0	(?:()|a)*?b
+corpus	captures/empty_iteration.rxt			2	hybrid	1	zeroreg		2	6	5	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:()|a){1,3}?b
+corpus	captures/participation_and_zerowidth.rxt			3	hybrid	1	zeroreg		3	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a(b)?)
+corpus	captures/participation_and_zerowidth.rxt			3	hybrid	1	zeroreg		3	5	4	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a(b))?x
+corpus	captures/participation_and_zerowidth.rxt			4	hybrid	1	zeroreg		4	4	2	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)|(b)|(c)
+corpus	captures/participation_and_zerowidth.rxt			3	hybrid	1	zeroreg		3	8	4	8	0	0	0	0	0	0	0	0	0	1	0	1	0	(a(b)*c)?d
+corpus	captures/participation_and_zerowidth.rxt			2	hybrid	1	zeroreg		2	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)|b
+corpus	captures/participation_and_zerowidth.rxt			4	none	1	ops		4	13	1	15	2	2	2	2	0	0	2	2	0	6	1	1	0	((a)|(b))*
+corpus	captures/participation_and_zerowidth.rxt			2	none	0	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(a*)
+corpus	captures/participation_and_zerowidth.rxt			2	hybrid	0	allfixed		2	5	3	5	0	0	0	0	0	0	0	0	0	1	0	1	0	b(a*)b
+corpus	captures/participation_and_zerowidth.rxt			2	none	0	zeroreg		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*)$
+corpus	captures/participation_and_zerowidth.rxt			2	none	0	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	^(a*)
+corpus	captures/participation_and_zerowidth.rxt			3	none	1	zeroreg		3	4	3	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a?)(b?)
+corpus	captures/participation_and_zerowidth.rxt			4	none	1	zeroreg		4	8	4	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(x?)(y?)(z?)
+corpus	captures/participation_and_zerowidth.rxt			2	hybrid	0	allfixed		2	5	4	5	0	0	0	0	0	0	0	0	0	0	0	0	0	a(x?)b
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|ab)
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab|a)
+corpus	captures/priority_and_iteration.rxt			4	hybrid	1	ops		4	8	7	10	3	4	2	0	0	0	0	0	1	1	1	1	0	(a|ab)(c|bcd)(d*)
+corpus	captures/priority_and_iteration.rxt			3	hybrid	0	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(x|xy)(y|z)
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|ab)$
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(a+|a)
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|a+)
+corpus	captures/priority_and_iteration.rxt			3	hybrid	1	zeroreg		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab|a)(b|)
+corpus	captures/priority_and_iteration.rxt			3	hybrid	1	zeroreg		3	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	((a|b)|c)
+corpus	captures/priority_and_iteration.rxt			2	hybrid	1	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)?a
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	3	2	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(a*)a
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	3	2	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(a)+
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	3	2	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(a|b)+
+corpus	captures/priority_and_iteration.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(a?)*
+corpus	captures/priority_and_iteration.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(a*)+
+corpus	captures/priority_and_iteration.rxt			2	none	1	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a){0,3}
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a){2,4}
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a){2,4}?
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab){1,3}
+corpus	captures/priority_and_iteration.rxt			2	hybrid	1	ops		2	5	3	6	2	3	1	2	1	0	1	2	0	1	0	1	1	(a|bb)+
+corpus	captures/priority_and_iteration.rxt			3	hybrid	1	allfixed		3	3	2	3	0	0	0	0	0	0	0	0	1	1	1	1	0	((a)+)+
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a){3}
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(a+)
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(a+?)
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	(a+?)b
+corpus	captures/priority_and_iteration.rxt			2	hybrid	0	allfixed		2	3	2	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(^a|b)+
+corpus	captures/structure_anchors_misc.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(\\d+)
+corpus	captures/structure_anchors_misc.rxt			3	hybrid	0	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(b)
+corpus	captures/structure_anchors_misc.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)
+corpus	captures/structure_anchors_misc.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab)
+corpus	captures/structure_anchors_misc.rxt			4	hybrid	0	allfixed		4	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(((a)))
+corpus	captures/structure_anchors_misc.rxt			5	hybrid	0	allfixed		5	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)(b)(c))
+corpus	captures/structure_anchors_misc.rxt			4	hybrid	0	allfixed		4	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(bb)(ccc)
+corpus	captures/structure_anchors_misc.rxt			4	hybrid	0	allfixed		4	5	3	5	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)(b))+
+corpus	captures/structure_anchors_misc.rxt			4	hybrid	0	allfixed		4	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a(b|c)(d|e))
+corpus	captures/structure_anchors_misc.rxt			4	hybrid	0	allfixed		4	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(a(b(c)d)e)
+corpus	captures/structure_anchors_misc.rxt			4	hybrid	0	allfixed		4	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(a)(a)
+corpus	captures/structure_anchors_misc.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(aa)
+corpus	captures/structure_anchors_misc.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(aa)(a)
+corpus	captures/structure_anchors_misc.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(aaa)
+corpus	captures/structure_anchors_misc.rxt			5	hybrid	0	allfixed		5	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)(a))(a)
+corpus	captures/structure_anchors_misc.rxt			2	hybrid	0	allfixed		2	7	4	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(abc)+
+corpus	captures/structure_anchors_misc.rxt			3	hybrid	0	allfixed		3	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(abc)(abc)
+corpus	captures/structure_anchors_misc.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:x)(a)(?:y)(b)
+corpus	captures/structure_anchors_misc.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?:b)(c)
+corpus	captures/structure_anchors_misc.rxt			3	hybrid	1	zeroreg		3	10	10	10	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\d{2,4})-(\\d{2,4})
+corpus	captures/structure_anchors_misc.rxt		i	2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(ABC)
+corpus	captures/structure_anchors_misc.rxt		i	2	hybrid	0	allfixed		2	3	2	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(a|B)+
+corpus	classes/classes.rxt			2	hybrid	0	allfixed		2	3	2	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(\\d|x)+
+corpus	compound/split.rxt			2	hybrid	0	out	escape \G	2																	(?:\\Gab|x)(cat)(?=dog)
+corpus	compound/split.rxt			2	hybrid	0	out	escape \G	2																	(?:\\Gab|x)(cat)dog
+corpus	compound/split.rxt			3	hybrid	1	zeroreg		3	8	5	8	0	0	0	0	0	0	0	0	0	3	0	3	0	^(\\s*)\\{|\\}(\\s*)$
+corpus	compound/split.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(?:^|,)([^,]*)
+corpus	compound/split.rxt			2	none	1	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	2	2	2	2	0	(?:^|,)("(?:[^"]|"")*"|[^,]*)
+corpus	compound/split.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(?:^|\\t)([^\\t]*)
+corpus	compound/split.rxt			2	none	1	zeroreg		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(^a)*
+corpus	compound/split.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(^a|b)c
+corpus	compound/split.rxt			3	hybrid	1	zeroreg		3	6	5	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)|b(c)?$
+corpus	compound/split.rxt			2	hybrid	1	zeroreg		2	5	3	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:^(a)|b)(?1)
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	54	16	58	5	5	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){0,7}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	62	18	67	6	6	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){0,8}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	70	20	76	7	7	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){0,9}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	94	26	103	10	10	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){0,12}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	118	32	130	13	13	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){0,15}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	126	34	139	14	14	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){0,16}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	134	36	148	15	15	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){0,17}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	94	26	103	10	10	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){0,12}?c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	134	36	148	15	15	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){0,17}?c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	82	26	90	9	9	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){12}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	110	34	122	13	13	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){16}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	117	36	130	14	14	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){17}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	125	36	138	14	14	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){9,17}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	139	40	154	16	16	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){11,19}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	125	36	138	14	14	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){9,17}?c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	80	38	88	9	9	2	0	0	0	0	0	0	0	0	0	0	((ab)|b){0,12}b
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	115	53	128	14	14	2	0	0	0	0	0	0	0	0	0	0	((ab)|b){0,17}b
+corpus	counterk/counterk.rxt			2	hybrid	1	zeroreg		2	16	14	16	0	0	0	0	0	0	0	0	0	0	0	0	0	(a?){0,12}b
+corpus	counterk/counterk.rxt			2	hybrid	1	allfixed		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*){0,12}b
+corpus	counterk/counterk.rxt			2	hybrid	1	zeroreg		2	16	14	16	0	0	0	0	0	0	0	0	0	0	0	0	0	(|a){0,12}b
+corpus	counterk/counterk.rxt			2	hybrid	1	ops		2	112	110	114	3	33	1	0	0	0	0	0	0	0	0	0	0	(x(?:ab){2,4}){0,12}c
+corpus	counterk/counterk.rxt			2	hybrid	1	zeroreg		2	40	38	40	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:ab)|(?:cd)){0,12}e
+corpus	counterk/counterk.rxt			2	hybrid	1	zeroreg		2	38	36	38	0	0	0	0	0	0	0	0	0	0	0	0	0	([ab][cd]){0,17}e
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	106	26	115	10	10	2	0	0	0	0	0	0	0	0	0	0	((a)|bc){0,12}d
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	164	42	180	17	17	2	0	0	0	0	0	0	0	0	0	0	((a)|bc){9,20}d
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	86	26	94	9	9	2	0	0	0	0	0	0	0	0	0	0	((a)|bc){12}d
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	798	202	895	98	98	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){0,100}c
+corpus	counterk/counterk.rxt			3	hybrid	1	ops		3	3998	1002	4495	498	498	2	0	0	0	0	0	0	0	0	0	0	((a)|ab){0,500}c
+corpus	counterk/counterk.rxt			3	hybrid	1	over		3																	((a)|ab){0,2047}c
+corpus	counterk/counterk.rxt			3	hybrid	1	out	NFA over 20000 nodes	3																	((a)|ab){0,4000}c
+corpus	counterk/counterk.rxt			3	hybrid	1	out	NFA over 20000 nodes	3																	((a)|ab){4000}c
+corpus	counterk/counterk.rxt			3	hybrid	1	out	NFA over 20000 nodes	3																	((a)|bc){0,4000}d
+corpus	endmark/b3_rows.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	2	0	2	0	(\\s+)$
+corpus	endmark/b3_rows.rxt			2	none	0	zeroreg		2	4	2	4	0	0	0	0	0	0	0	0	0	2	0	2	0	(\\s*?)$
+corpus	endmark/b3_rows.rxt			3	hybrid	1	zeroreg		3	7	5	7	0	0	0	0	0	0	0	0	0	4	0	4	0	(?:(\\s+)|x(\\s*?))$
+corpus	endmark/b3_rows.rxt	utf8		2	hybrid	0	out	utf8 negated class	2																	([^/]+)$
+corpus	findall/global.rxt			2	none	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|)
+corpus	findall/global.rxt			2	hybrid	0	allfixed		2	5	4	5	0	0	0	0	0	0	0	0	0	0	0	0	0	a(b|)c
+corpus	findall/global.rxt			2	hybrid	1	zeroreg		2	6	2	6	0	0	0	0	0	0	0	0	0	1	0	1	0	(a|)*?b
+corpus	findall/global.rxt			2	none	1	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(a)|b*
+corpus	findall/global.rxt			2	none	1	zeroreg		2	6	3	6	0	0	0	0	0	0	0	0	0	1	0	1	0	(a|b)*?c|
+corpus	findall/global.rxt			4	hybrid	1	zeroreg		4	5	4	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(b)?(c)?
+corpus	findall/global.rxt			11	hybrid	1	zeroreg		11	513	11	513	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(b)?(c)?(d)?(e)?(f)?(g)?(h)?(i)?(j)?
+corpus	harness/giveup.rxt			2	hybrid	1	allfixed		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*)*[bc]
+corpus	harness/giveup.rxt			3	hybrid	1	ops		3	18	2	19	1	1	2	1	0	0	1	1	0	0	0	1	0	((a)|b)*[cd]
+corpus	island/island.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab|abc)d
+corpus	island/island.rxt			2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(cat|dog)s
+corpus	island/island.rxt			3	hybrid	0	allfixed		3	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(cat|dog)(s|es)
+corpus	litscan/gates.rxt	byte		2	hybrid	0	allfixed		2	13	13	13	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|bc)[a-z]{8}.q
+corpus	litscan/handoff.rxt	byte		2	hybrid	0	allfixed		2	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	x{2,5}((?i:cat))
+corpus	litscan/handoff.rxt	byte		2	hybrid	0	allfixed		2	15	9	15	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:a|bb)?(cat)dog
+corpus	litscan/handoff.rxt	utf8		2	hybrid	1	out	utf8 non-ASCII literal	2																	(?i)stra(\xc3\x9fe)
+corpus	litscan/handoff.rxt	utf8		2	hybrid	0	out	utf8 dot	2																	(.{3})cat
+corpus	litscan/handoff.rxt	byte		2	hybrid	0	allfixed		2	12	12	12	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab)c?userpass
+corpus	litscan/handoff.rxt	byte		2	hybrid	1	zeroreg		2	12	7	12	0	0	0	0	0	0	0	0	0	0	0	0	0	(x)?userz
+corpus	litscan/handoff.rxt	byte		2	hybrid	0	allfixed		2	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(?i)(cat)s?dog
+corpus	litscan/handoff_vm.rxt	byte		2	hybrid	1	ops		2	33	25	34	2	19	1	0	0	0	0	0	0	0	0	0	0	(a|aa){0,10}cxyz
+corpus	litscan/handoff_vm.rxt	byte		2	hybrid	1	allfixed		2	13	7	13	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|aa|b)+cxyz
+corpus	litscan/handoff_vm.rxt	byte		2	hybrid	1	ops		2	25	25	26	1	10	1	0	0	0	0	0	0	1	0	1	0	/(phpmyadmin|wp-admin)/[a-z]+\\.php
+corpus	litscan/litrun.rxt			2	hybrid	0	allfixed		2	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	x(abc)defg
+corpus	litscan/litrun.rxt			2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	xyz(a|ab)c
+corpus	litscan/litrun.rxt			2	hybrid	0	allfixed		2	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(abc){2}x
+corpus	litscan/presence_deny.rxt	utf8		2	hybrid	0	out	utf8 non-ASCII literal	2																	(?:\xc3\xa9.|\xc3\xbc.){2,5}((?i:cat))
+corpus	litscan/presence_deny.rxt	byte		2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab|cd)e
+corpus	litscan/presence_deny.rxt	byte		2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	1	0	1	0	e(?i:t)(\\d+)y
+corpus	litscan/spanarms.rxt			2	hybrid	0	allfixed		2	24	24	24	0	0	0	0	0	0	0	0	0	0	0	0	0	(a.){10}xyz
+corpus	litscan/spanarms.rxt			2	hybrid	0	allfixed		2	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	abcd()efgh
+corpus	litscan/d27/partd_decline.rxt			2	hybrid	0	allfixed		2	14	14	14	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|bc|de)[a-z]{8}.q
+corpus	litscan/d27/partd_decline.rxt			2	hybrid	0	allfixed		2	13	13	13	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|bd)[a-z]{8}.q
+corpus	litscan/d27/partd_decline.rxt			2	hybrid	0	allfixed		2	12	12	12	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|bc|de)[a-z]{8}
+corpus	litscan/d27/partd_deny_stretch.rxt			2	hybrid	0	allfixed		2	11	11	11	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|bc)\\d{3}-\\d{4}
+corpus	litscan/d27/partd_deny_stretch.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|bc)\\d[aA]\\d
+corpus	litscan/d27/partd_deny_stretch.rxt			2	hybrid	0	allfixed		2	12	12	12	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|bc|de)\\d{3}-\\d{4}
+corpus	litscan/d27/partd_deny_stretch.rxt			2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|bc|de)\\d[aA]\\d
+corpus	litscan/d27/partd_dominated.rxt			2	hybrid	0	allfixed		2	13	13	13	0	0	0	0	0	0	0	0	0	0	0	0	0	q(a|bc|de)[a-z]{8}
+corpus	lookaround/gated.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<name>a)b
+corpus	lookaround/landctx_answers.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?<=xa)b|(?<=b)[bc]){2}d
+corpus	lookaround/lookbehind.rxt			2	hybrid	0	zeroreg		2	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	((?<=a)b)+
+corpus	lookaround/prefilter.rxt			2	hybrid	0	allfixed		2	12	12	12	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:a(?!q)|aq)(?:xy){0,4}q)
+corpus	lookaround/prefilter.rxt			2	hybrid	0	allfixed		2	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:a(?!q)|aq)(?:xy){0,2}q)
+corpus	lookaround/prefilter.rxt			2	hybrid	1	ops		2	24	12	26	3	3	1	0	0	0	0	0	0	1	0	1	0	y*((?:a(?!q)|aq)(?:xy){0,4}q)
+corpus	lookaround/prefilter.rxt			2	hybrid	0	out	group (?*	2																	((?:a(?*!q)|aq)(?:xy){0,4}q)
+corpus	lookaround/prefilter.rxt			2	hybrid	0	allfixed		2	11	11	11	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:a|aq)(?:xy){0,4}q)
+corpus	lookaround/quantified.rxt			2	hybrid	0	out	quantified assertion	2																	((?=a)*)a
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?=)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?=abc)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?=ab|cd)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?=a|bc)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?!)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	((?!a)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	((?![ab])z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?!abc)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?!ab|cd)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?!a|bc)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?<=)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	zeroreg		2	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	((?<=a)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	zeroreg		2	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	((?<=[ab])z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?<=abc)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?<=ab|cd)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?<=a|bc)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?<!)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	((?<!a)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	((?<![ab])z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?<!abc)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?<!ab|cd)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?<!a|bc)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	group (?*	2																	((?*)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	group (?*	2																	((?*abc)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	group (?*	2																	((?*ab|cd)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	group (?*	2																	((?*a|bc)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	spike parser: subsection not found	2																	((?<*)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	spike parser: subsection not found	2																	((?<*a)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	spike parser: subsection not found	2																	((?<*[ab])z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	spike parser: subsection not found	2																	((?<*abc)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	spike parser: subsection not found	2																	((?<*ab|cd)z)
+corpus	lookaround/d27/matrix.rxt			2	hybrid	0	out	spike parser: subsection not found	2																	((?<*a|bc)z)
+corpus	lookaround/d27/prefilter.rxt			2	hybrid	0	allfixed		2	10	10	10	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:a(?!b)|ab)(?:cd){0,3}b)
+corpus	lookaround/d27_l3/l3d27_witnesses.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	((?<=foo)bar)
+corpus	lookaround/d27_l3/l3d27_witnesses.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab)(?<=b)c
+corpus	modifiers/empty_drop.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a(?i))b
+corpus	modifiers/empty_drop.rxt			2	hybrid	0	allfixed		2	4	3	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(x|(?i))y
+corpus	modifiers/malformed_and_gate.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	a(?J)(?<g>x)(?<g>y)
+corpus	modifiers/optrun_group.rxt			2	hybrid	1	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	((?s))?a
+corpus	modifiers/optrun_group.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<n>(?i))+a
+corpus	modifiers/reset.rxt			3	hybrid	0	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?J)(?^)(?<g>a)(?<g>b)
+corpus	modifiers/reset.rxt			2	hybrid	0	out	group (?n	2																	(?n)(?^)(a)
+corpus	modifiers/scope.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a(?i)b)c
+corpus	modifiers/scope.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a(?i)b)C
+corpus	modifiers/scope.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a(?i)b|c)d
+corpus	mrl/03_zerowidth.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	()a
+corpus	mrl/04_nesting.rxt			2	hybrid	1	ops		2	11	11	12	2	6	1	0	0	0	0	0	0	0	0	0	0	(a{2,3}){2,3}c
+corpus	mrl/04_nesting.rxt			3	hybrid	0	allfixed		3	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	((a{2,2}){2,2}){2,2}
+corpus	mrl/06_lazy.rxt			2	hybrid	1	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,3}?){3,5}
+corpus	mrl/06_lazy.rxt			2	hybrid	1	zeroreg		2	10	10	10	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,3}){3,5}?
+corpus	mrl/09_captures.rxt			3	hybrid	1	zeroreg		3	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{2,3})(b{2,3})
+corpus	mrl/09_captures.rxt			3	hybrid	1	zeroreg		3	7	5	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:(x{2,3})|(y))z
+corpus	mrl/09_captures.rxt			3	hybrid	1	ops		3	11	11	12	2	6	1	0	0	0	0	0	0	0	0	0	0	((a{2,3})){2,3}c
+corpus	mrl/11_motivating_shape_small.rxt			2	hybrid	1	zeroreg		2	31	31	31	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{3,5}){3,6}
+corpus	named_groups/named_groups.rxt			3	hybrid	1	ops		3	4	4	5	1	1	2	0	0	0	0	0	1	2	1	2	0	(?P<word>[a-z]+)-(?P<num>[0-9]+)
+corpus	named_groups/named_groups.rxt			3	hybrid	1	ops		3	4	4	5	1	1	2	0	0	0	0	0	1	2	1	2	0	(?<word>[a-z]+)-(?<num>[0-9]+)
+corpus	named_groups/named_groups.rxt			3	hybrid	1	ops		3	4	4	5	1	1	2	0	0	0	0	0	1	2	1	2	0	(?'word'[a-z]+)-(?'num'[0-9]+)
+corpus	named_groups/named_groups.rxt			5	hybrid	0	allfixed		5	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?P<n1>b)(c)(?P<n2>d)
+corpus	named_groups/named_groups.rxt			3	hybrid	0	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?P<name>a)(?P<NAME>b)
+corpus	named_groups/named_groups.rxt			3	hybrid	0	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?P<outer>(?P<inner>a)b)
+corpus	named_groups/named_groups.rxt			3	hybrid	1	zeroreg		3	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?P<x>a)|(?P<y>b)
+corpus	named_groups/named_groups.rxt			2	hybrid	0	allfixed		2	3	2	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(?P<rep>a)+
+corpus	named_groups/named_groups.rxt			2	hybrid	0	out	group (?n	2																	(?n)(a)(?P<x>b)
+corpus	named_groups/named_groups.rxt			3	hybrid	0	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?P<_ok>a)(?P<n2b>b)
+corpus	named_groups/utf8_names.rxt	utf8		2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<_\xc3\xa9>a)(?&_\xc3\xa9)
+corpus	named_groups/utf8_names.rxt	utf8		2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<a\xd9\xa3>a)
+corpus	named_groups/utf8_names.rxt	utf8		3	hybrid	1	zeroreg		3	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?J)(?<\xc3\xa9>a)|(?<\xc3\xa9>b)
+corpus	named_groups/utf8_names.rxt	utf8		2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9>a)
+corpus	named_groups/d27/case_sensitivity.rxt			3	hybrid	0	allfixed		3	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<name>a)(?<NAME>b)
+corpus	named_groups/d27/name_syntax.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<_n>a)
+corpus	named_groups/d27/name_syntax.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<_>a)
+corpus	named_groups/d27/name_syntax.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<n1>a)
+corpus	named_groups/d27/name_syntax.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn>a)
+corpus	named_groups/d27/name_syntax.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn>a)
+corpus	named_groups/d27/name_syntax.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn>a)
+corpus	named_groups/d27/numbering_capture.rxt			4	hybrid	0	allfixed		4	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?<n>b)(c)
+corpus	named_groups/d27/numbering_capture.rxt			4	hybrid	0	allfixed		4	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<n>(a)(?'m'b))
+corpus	named_groups/d27/numbering_capture.rxt			4	hybrid	1	zeroreg		4	5	4	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(x)(?<n>y)?(z)
+corpus	named_groups/d27/numbering_capture.rxt			3	hybrid	1	zeroreg		3	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<n>x)|(y)
+corpus	named_groups/d27/numbering_capture.rxt			4	none	1	ops		4	13	1	15	2	2	2	2	0	0	2	2	0	6	1	1	0	((?<a1>a)|(?<b1>b))*
+corpus	named_groups/d27/numbering_capture.rxt			2	none	1	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(?<a1>a*)*
+corpus	named_groups/d27/spellings.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<n>a)
+corpus	named_groups/d27/spellings.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?'n'a)
+corpus	named_groups/d27/spellings.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?P<n>a)
+corpus	named_groups/d27/spellings.rxt			2	hybrid	0	allfixed		2	3	2	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(?<n>a)+
+corpus	named_groups/d27/spellings.rxt			2	hybrid	0	allfixed		2	3	2	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(?'n'a)+
+corpus	named_groups/d27/spellings.rxt			2	hybrid	0	allfixed		2	5	3	5	0	0	0	0	0	0	0	0	0	1	0	1	0	(?P<n>a)+d
+corpus	named_groups/d27/spellings.rxt			3	hybrid	1	zeroreg		3	3	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<a1>x)|(?P<b1>y)
+corpus	possessify/composition_d27.rxt			2	hybrid	1	allfixed		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*)(?1)b
+corpus	possessify/composition_d27.rxt			2	none	1	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\b|a)+(?1)
+corpus	possessify/composition_d27.rxt			2	hybrid	1	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\w+?)(?:\\b(?1))?
+corpus	possessify/composition_d27.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\b)(?1)a
+corpus	possessify/composition_d27.rxt			2	hybrid	1	zeroreg		2	6	5	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(a?)(?1)(?1)b
+corpus	possessify/composition_d27.rxt			2	hybrid	1	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*?)(?1)b
+corpus	possessify/composition_d27.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<g>\\b\\w)(?&g)*
+corpus	possessify/composition_d27.rxt			2	hybrid	0	allfixed		2	4	3	4	0	0	0	0	0	0	0	0	1	1	1	1	0	(?<g>(?=a)a|b)+(?&g)
+corpus	possessify/composition_d27.rxt		i	2	hybrid	1	zeroreg		2	7	3	7	0	0	0	0	0	0	0	0	0	1	0	1	0	(?<g>(?!a)\\w)*(?&g)a
+corpus	possessify/composition_d27.rxt		i	2	none	1	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(\\w*)\\b(?1)
+corpus	possessify/composition_d27.rxt		i	2	none	1	zeroreg		2	4	3	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\w*?)\\B(?1)
+corpus	possessify/composition_d27.rxt			2	hybrid	1	allfixed		2	4	3	4	0	0	0	0	0	0	0	0	1	1	1	1	0	(\\W*)(?1)\\b\\w
+corpus	possessify/composition_d27.rxt			2	hybrid	1	allfixed		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(x*)(?1)(?1)y
+corpus	possessify/composition_d27.rxt		i	2	hybrid	1	zeroreg		2	5	3	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:(a)|b)(?1)
+corpus	possessify/composition_d27.rxt		i	2	hybrid	1	ops		2	6	3	7	2	3	1	0	0	0	0	0	0	1	0	1	0	(a|\\b)+(?1)b
+corpus	possessify/composition_d27.rxt		i	2	hybrid	1	zeroreg		2	4	3	4	0	0	0	0	0	0	0	0	2	2	2	2	0	(?:(?1)a|b)(a*)
+corpus	possessify/composition_d27.rxt			2	hybrid	1	zeroreg		2	5	5	5	0	0	0	0	0	0	0	0	2	2	2	2	0	(?:\\b(?1)|x)(a+)
+corpus	possessify/composition_d27.rxt			2	hybrid	1	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(a+)\\B(?1)
+corpus	possessify/composition_d27.rxt			2	hybrid	1	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(a+?)(?1)\\b
+corpus	possessify/composition_d27.rxt			2	hybrid	1	zeroreg		2	6	4	6	0	0	0	0	0	0	0	0	0	2	0	2	0	(?:(a*)|b)(?1)c
+corpus	possessify/composition_d27.rxt			2	hybrid	1	ops		2	5	5	7	3	4	1	0	0	0	0	0	0	0	0	0	0	(?<x>a|\\b)(?&x)(?&x)b
+corpus	possessify/composition_d27.rxt			3	hybrid	1	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<x>a?)(?<y>(?&x)\\b)b
+corpus	possessify/composition_d27.rxt			3	hybrid	1	ops		3	4	2	5	1	1	1	0	0	0	0	0	3	3	2	2	0	(?<x>\\W*)(?<y>(?&x)\\w+)
+corpus	possessify/composition_d27.rxt			2	hybrid	1	ops		2	7	5	8	1	1	1	0	0	0	0	0	0	0	0	0	0	(?<p>\\w+?\\b)(?:-(?&p))*
+corpus	possessify/composition_d27.rxt		i	2	hybrid	1	ops		2	5	5	6	1	1	1	0	0	0	0	0	3	3	3	3	0	(?<w>\\w+)(?:\\W+(?&w))*\\b
+corpus	possessify/composition_d27.rxt			2	hybrid	1	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	1	1	1	1	0	(?<w>\\w+?)(?:\\W(?&w))??\\b
+corpus	possessify/composition_d27.rxt		i	2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?1)\\b
+corpus	possessify/k206.rxt			2	hybrid	0	allfixed		2	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	(z)(?:b(?:[ac]|[ab]b))+d
+corpus	possessify/k206.rxt			2	hybrid	0	allfixed		2	19	19	19	0	0	0	0	0	0	0	0	0	0	0	0	0	(z)(?:b(?:[ac]|[ab]b)){1,3}d
+corpus	possessify/k206.rxt			2	hybrid	0	allfixed		2	10	10	10	0	0	0	0	0	0	0	0	0	0	0	0	0	(z)(?:x(?:b(?:[ac]|[ab]b))+)+d
+corpus	possessify/k206.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(z)(?:ba+?a)+c
+corpus	possessify/k206.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	1	0	1	0	(z)(?:b(?:a|c)+a)+c
+corpus	possessify/k206.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	1	1	1	1	0	(z)a+(?=a)a
+corpus	possessify/k206.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	1	0	1	0	(z)a+(?:(?=a)|b)a
+corpus	possessify/k206.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	1	1	1	1	0	(z)a+(?:\\B|\\b)a
+corpus	possessify/k206.rxt			3	hybrid	1	zeroreg		3	4	4	4	0	0	0	0	0	0	0	0	1	1	1	1	0	(z)a+(?:(\\b|(?<=[bx]))|\\B)a
+corpus	possessify/k206.rxt			2	hybrid	1	zeroreg		2	6	6	6	0	0	0	0	0	0	0	0	2	2	2	2	0	b+(?:\\B|(?<=x))b|(z)a+(?:(?<=x)|\\B)a
+corpus	possessify/k206.rxt			2	hybrid	0	allfixed		2	260	260	260	0	0	0	0	0	0	0	0	0	0	0	0	0	(z)(?:b(?:[ac]|[ab]b|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx))+d
+corpus	possessify/k206.rxt			2	hybrid	0	ops		2	4	4	5	1	1	1	0	0	0	0	0	0	2	0	2	0	(z)[,a]+(?<=a),
+corpus	possessify/k206.rxt			2	hybrid	0	ops		2	4	4	5	1	1	1	0	0	0	0	0	0	2	0	2	0	(z)[ab]+(?<=[b])a
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a){2,2}c
+corpus	possessify/possessify.rxt			2	hybrid	1	zeroreg		2	6	4	6	0	0	0	0	0	0	0	0	0	0	0	0	0	z(ab)*y
+corpus	possessify/possessify.rxt			2	hybrid	1	ops		2	12	10	13	2	6	1	0	0	0	0	0	0	0	0	0	0	(a|ab){0,4}c
+corpus	possessify/possessify.rxt			2	hybrid	1	zeroreg		2	8	6	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(|a){2,4}c
+corpus	possessify/possessify.rxt			2	hybrid	1	ops		2	10	5	11	1	2	2	2	0	0	2	1	0	0	0	0	0	(?:(a){0,2}b)+c
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{2,2}c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{2,2}?c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	([ab]{3,3}c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:ab){2,2}c)
+corpus	possessify/possessify.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	((a){2,2}c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{0,4}c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	1	0	1	0	(a{3,}c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	10	10	10	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:a|bc){0,4}d)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,3}?c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	(a+?c)
+corpus	possessify/possessify.rxt			3	hybrid	1	zeroreg		3	6	4	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(z(ab)*y)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{2,2}b{0,4}c)
+corpus	possessify/possessify.rxt			3	hybrid	1	ops		3	12	10	13	2	6	1	0	0	0	0	0	0	0	0	0	0	((a|ab){0,4}c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	10	10	10	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:ab|a){0,4}b)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	10	10	10	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:ab?){0,4}b)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:a|){0,4}c)
+corpus	possessify/possessify.rxt			3	hybrid	1	zeroreg		3	8	6	8	0	0	0	0	0	0	0	0	0	0	0	0	0	((|a){2,4}c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{0,4}a)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	([ab]{0,4}b?c)
+corpus	possessify/possessify.rxt			2	none	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{0,4}^)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,3}?)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(za{1,3}?)
+corpus	possessify/possessify.rxt			2	none	0	allfixed		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{0,4}?)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(za{0,2}?)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,3}?c?)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(za{1,3}?c?)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,3})
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(za{1,3})
+corpus	possessify/possessify.rxt			2	none	0	zeroreg		2	7	6	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{0,4}$)
+corpus	possessify/possessify.rxt			2	none	0	zeroreg		2	7	6	7	0	0	0	0	0	0	0	0	0	0	0	0	0	([ab]{0,4}$)
+corpus	possessify/possessify.rxt			2	hybrid	0	zeroreg		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,3}?$)
+corpus	possessify/possessify.rxt			2	hybrid	0	zeroreg		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{0,4}c$)
+corpus	possessify/possessify.rxt			2	none	0	out	multiline $	2																	(a{0,3}(?m)$)
+corpus	possessify/possessify.rxt			2	hybrid	0	out	multiline ^	2																	((?m)^a+b)
+corpus	possessify/possessify.rxt			2	hybrid	0	out	multiline $	2																	([a\\n]+(?m)$\\n)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:a{0,2}b)+c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:a{0,2}a)+c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:[ab]{0,2}c)+d)
+corpus	possessify/possessify.rxt			3	hybrid	1	ops		3	10	5	11	1	2	2	2	0	0	2	1	0	0	0	0	0	((?:(a){0,2}b)+c)
+corpus	possessify/possessify.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	((?:a{0,2}?b)+c)
+corpus	possessify/possessify.rxt			2	hybrid	0	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\w+?(?:\\b|))
+corpus	possessify/possessify.rxt			2	hybrid	0	out	possessive quantifier	2																	(\\w++(?:\\b|))
+corpus	possessify/possessify.rxt			2	hybrid	1	zeroreg		2	6	6	6	0	0	0	0	0	0	0	0	1	2	1	2	0	(a+(?:\\b|))|b(?1)a
+corpus	possessify/possessify.rxt			2	hybrid	1	out	consuming after end assertion	2																	(a+)(?:\\z\\b|b)c?
+corpus	quoting/d27/groups.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\Qab\\E)cd
+corpus	quoting/d27/groups.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	a(\\Qb+c\\E)d
+corpus	quoting/d27/groups.rxt			3	hybrid	0	allfixed		3	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)\\Q(b)\\E(c)
+corpus	recursion/captures.rxt			3	hybrid	1	zeroreg		3	7	5	7	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?:((a))(?1)x|(?1)y)$
+corpus	recursion/dupnames.rxt			3	hybrid	1	zeroreg		3	9	5	9	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?J)(?:(?<a>x)|q)(?<a>y)(?&a)$
+corpus	recursion/dupnames.rxt			4	hybrid	0	allfixed		4	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?J)(?<a>x)(q)(?<a>y)(?&a)z$
+corpus	recursion/dupnames.rxt			3	hybrid	1	zeroreg		3	10	5	10	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?J)(?<a>x?)(?<a>y)(?&a)$
+corpus	recursion/dupnames.rxt			3	hybrid	1	zeroreg		3	9	5	9	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?J)(?:(?<a>x)|q)(?<a>y)(?P>a)$
+corpus	recursion/dupnames.rxt			3	hybrid	1	zeroreg		3	9	5	9	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?J)(?:(?<a>x)|q)(?<a>y)\\g<a>$
+corpus	recursion/dupnames.rxt			3	hybrid	1	zeroreg		3	9	5	9	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?J)(?:(?<a>x)|q)(?<a>y)\\g'a'$
+corpus	recursion/framebuffer.rxt			2	hybrid	1	allfixed		2	5	3	5	0	0	0	0	0	0	0	0	0	1	0	1	0	(a|aa)+b
+corpus	recursion/gated.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?1)
+corpus	recursion/gated.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?&n)(?<n>a)
+corpus	recursion/gated.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)(?1)$
+corpus	recursion/gated.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?<n>a|b)(?&n)$
+corpus	recursion/gated.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|b)(?1)
+corpus	recursion/k210.rxt			3	hybrid	1	ops		3	7	7	9	2	2	3	0	0	0	0	0	1	3	1	3	0	(a+)b((?1))d(?2)a
+corpus	recursion/k210.rxt			3	hybrid	1	ops		3	12	12	15	3	3	3	0	0	0	0	0	1	3	1	3	0	(a+)b((?1)|cb)d(?2)a
+corpus	recursion/k210.rxt			3	hybrid	1	ops		3	6	6	7	1	1	2	0	0	0	0	0	0	2	0	2	0	(a+?)b((?1))d(?2)
+corpus	recursion/k210.rxt			6	hybrid	1	zeroreg		6	8	4	8	0	0	0	0	0	0	0	0	1	1	1	1	0	(?5)a|(a+)b|((?1))c|((?2))d|((?3))e|((?4))f
+corpus	recursion/k210.rxt			3	hybrid	1	ops		3	10	10	12	2	2	3	0	0	0	0	0	0	3	0	3	0	(a+)b((?1))d(?:a(?2)){2}e
+corpus	recursion/k210.rxt			4	hybrid	1	ops		4	7	7	9	2	2	3	0	0	0	0	0	1	3	1	3	0	(a+)b(((?1)))d(?2)a
+corpus	recursion/k219.rxt			4	hybrid	0	allfixed		4	11	11	11	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a(b|c)(?2)(?3))(d)(?1)$
+corpus	recursion/k219.rxt			8	hybrid	0	allfixed		8	27	27	27	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a(?2)(?4))(b(?3)(?5))(c)(d(?6))(d(?7))(e)(f)(?1)$
+corpus	recursion/k69.rxt			2	hybrid	1	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)?(?1)
+corpus	recursion/k69.rxt			2	hybrid	1	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:(a)|)(?1)
+corpus	recursion/k93.rxt			2	hybrid	1	ops		2	5	5	6	1	1	1	0	0	0	0	0	1	2	1	2	0	(a+)b(?1)a
+corpus	recursion/k93.rxt			2	hybrid	1	zeroreg		2	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<n>a{1,3})b(?&n)a
+corpus	recursion/k93.rxt			2	hybrid	1	ops		2	8	5	9	1	1	1	0	0	0	0	0	2	3	1	2	0	(?:(a+)b|x)(?1)a
+corpus	recursion/k93.rxt			2	hybrid	1	ops		2	5	5	6	1	1	1	0	0	0	0	0	1	2	1	2	0	(?P<n>a+)b(?P>n)a
+corpus	recursion/k93.rxt			2	hybrid	1	ops		2	5	5	6	1	1	1	0	0	0	0	0	1	2	1	2	0	(a+)b(?-1)a
+corpus	recursion/k93.rxt			2	hybrid	1	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	1	0	1	0	(?+1)a(a+)b
+corpus	recursion/k93.rxt			2	hybrid	1	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	1	0	1	0	(?1)a(a+)b
+corpus	recursion/k93.rxt			3	hybrid	1	ops		3	7	7	9	2	2	3	0	0	0	0	0	1	3	1	3	0	(a+)b((?1))c(?2)a
+corpus	recursion/k93.rxt			2	hybrid	1	ops		2	7	7	8	1	1	1	0	0	0	0	0	0	2	0	2	0	(a+)b(?:x(?1))*a
+corpus	recursion/k93.rxt			2	hybrid	1	ops		2	5	5	6	1	1	1	0	0	0	0	0	1	2	1	2	0	(a+)b(?1)+a
+corpus	recursion/k93.rxt			2	hybrid	1	zeroreg		2	6	6	6	0	0	0	0	0	0	0	0	1	2	1	2	0	(?:x(?1)a|(a+)b)
+corpus	recursion/k93.rxt			2	hybrid	1	ops		2	5	5	6	1	2	1	0	0	0	0	0	0	3	0	3	0	(\\d+)-(?1)5
+corpus	recursion/k93.rxt			2	hybrid	1	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(a+?)b(?1)
+corpus	recursion/k93.rxt			2	hybrid	1	ops		2	5	5	6	1	1	1	0	0	0	0	0	0	2	0	2	0	(a+)b(?1)c
+corpus	recursion/k93.rxt			2	hybrid	1	ops		2	5	5	6	1	2	1	0	0	0	0	0	0	3	0	3	0	([ab]+)c(?1)a
+corpus	recursion/k93.rxt			2	hybrid	1	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	1	0	1	0	(?:(?1)a){2}(a+)b
+corpus	recursion/k93.rxt			2	hybrid	1	zeroreg		2	12	12	12	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{1,3})b(?1)(?1)a
+corpus	recursion/k93.rxt			3	hybrid	1	ops		3	7	7	8	1	1	3	0	0	0	0	0	0	2	0	2	0	(?1)a((?2))c(a+)b
+corpus	recursion/leadingzero.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)(?-01)$
+corpus	recursion/nocaptures.rxt			2	hybrid	0	allfixed		2	5	4	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(?1)?$
+corpus	recursion/nocaptures.rxt			5	hybrid	1	zeroreg		5	7	6	7	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a(?3)?)(b)((c)?)$
+corpus	recursion/prefilter.rxt			2	hybrid	0	allfixed		2	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(cat)xcat
+corpus	recursion/prefilter.rxt			2	hybrid	0	allfixed		2	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(cat)x(?1)
+corpus	recursion/quantified.rxt			2	hybrid	1	zeroreg		2	5	3	5	0	0	0	0	0	0	0	0	0	1	0	1	0	^(a?)(?1)+a$
+corpus	recursion/quantified.rxt			2	hybrid	1	zeroreg		2	7	6	7	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a?)(?1){2}a$
+corpus	recursion/quantified.rxt			3	hybrid	0	out	group (?(	3																	^(a?)(?2)$(?(DEFINE)(a))
+corpus	recursion/quantified.rxt			3	hybrid	0	out	group (?(	3																	^(a?)(?2){2}$(?(DEFINE)(a))
+corpus	recursion/quantified.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(?1){2}b$
+corpus	recursion/quantified.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	1	0	1	0	^(a)(?1)+b$
+corpus	recursion/quantified.rxt			2	hybrid	0	ops		2	4	4	5	1	1	1	0	0	0	0	0	0	1	0	1	0	^(a)(?1)*b$
+corpus	recursion/quantified.rxt			2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(?1){1,3}b$
+corpus	recursion/quantified.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(?-1){2}b$
+corpus	recursion/quantified.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?<g>a)(?&g){2}b$
+corpus	recursion/quantified.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?<g>a)(?P>g){2}b$
+corpus	recursion/quantified.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)\\g<1>{2}b$
+corpus	recursion/quantified.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)\\g'1'{2}b$
+corpus	recursion/quantified.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?<g>a)\\g<g>{2}b$
+corpus	recursion/quantified.rxt			2	hybrid	0	allfixed		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?<g>a)\\g'g'{2}b$
+corpus	recursion/rebind.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^((?:a|b))(?1)$
+corpus	recursion/rebind.rxt			2	hybrid	0	allfixed		2	9	9	9	0	0	0	0	0	0	0	0	0	0	0	0	0	^((?:foo|fob))(?1)x$
+corpus	recursion/relative.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)(?-1)$
+corpus	recursion/relative.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)(?-2)$
+corpus	recursion/relative.rxt			4	hybrid	0	allfixed		4	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)(c)(?-3)$
+corpus	recursion/relative.rxt			5	hybrid	0	allfixed		5	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)(c)(d)(?-4)$
+corpus	recursion/relative.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?+1)(a)$
+corpus	recursion/relative.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?+2)(a)(b)$
+corpus	recursion/relative.rxt			4	hybrid	0	allfixed		4	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?+3)(a)(b)(c)$
+corpus	recursion/relative.rxt			5	hybrid	0	allfixed		5	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?+4)(a)(b)(c)(d)$
+corpus	recursion/relative.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)\\g<-01>$
+corpus	recursion/relative.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)\\g<-02>$
+corpus	recursion/relative.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^\\g<+1>(a)$
+corpus	recursion/relative.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)\\g<-1>$
+corpus	recursion/spellings.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|b)(?-1)
+corpus	recursion/spellings.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<g>a|b)(?&g)
+corpus	recursion/spellings.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<g>a|b)(?P>g)
+corpus	recursion/spellings.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<g>a|b)\\g<g>
+corpus	recursion/spellings.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<g>a|b)\\g'g'
+corpus	recursion/zerodef.rxt			2	hybrid	1	ops		2	7	7	8	2	2	1	0	0	0	0	0	0	0	0	0	0	^(?:(?<g>a|ab)){1}(?&g)c$
+corpus	recursion/zerodef.rxt			2	hybrid	1	ops		2	6	4	7	1	1	1	0	0	0	0	0	0	1	0	1	0	^(?:(a?)){1}(?1)*b$
+corpus	recursion/d27/sr_atomicity.rxt			2	hybrid	1	out	lookaround body wider than one character	2																	^(?!)(?<g>a|ab)|^(?&g)c$
+corpus	recursion/d27/sr_atomicity.rxt			2	hybrid	1	ops		2	7	7	8	2	2	1	0	0	0	0	0	0	0	0	0	0	^(a|ab)(?1)c$
+corpus	recursion/d27/sr_captures.rxt			3	hybrid	0	allfixed		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^((a))(?1)$
+corpus	recursion/d27/sr_define.rxt			2	hybrid	1	out	lookaround body wider than one character	2																	^(?!)(?<w>fo+)|^(?&w)-bar$
+corpus	recursion/d27/sr_define.rxt			2	hybrid	1	zeroreg		2	17	12	17	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?:(?<w>foo))?(?&w)-bar$
+corpus	recursion/d27/sr_define.rxt			2	hybrid	1	ops		2	6	4	7	1	1	1	0	0	0	0	0	0	1	0	1	0	^(?:(?<w>a))?(?&w)*b$
+corpus	recursion/d27/sr_interactions.rxt			2	hybrid	0	zeroreg		2	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<=x)(a|b)(?1)
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)(?01)$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)(?001)$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)(?0001)$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)\\g<01>$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)\\g'01'$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)(?-1)$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)(?-01)$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)\\g<-1>$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a|b)\\g'-1'$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?<w>a|b)(?&w)$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?<w>a|b)(?P>w)$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?<w>a|b)\\g<w>$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?<w>a|b)\\g'w'$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?P<w>a|b)(?P>w)$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?'w'a|b)(?&w)$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?+1)(a|b)$
+corpus	recursion/d27/sr_spellings.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(?-01)$
+corpus	recursion/d27/sr_spellings.rxt			3	hybrid	0	allfixed		3	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)\\g'-1'$
+corpus	recursion/d27/sr_spellings.rxt			4	hybrid	0	allfixed		4	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^((a)(b))(?-1)$
+corpus	recursion/d27/sr_spellings.rxt			4	hybrid	0	allfixed		4	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	^((a)(b))(?-2)$
+corpus	recursion/d27/sr_spellings.rxt			4	hybrid	0	allfixed		4	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	^((a)(b))(?-3)$
+corpus	recursion/d27/sr_spellings.rxt			11	hybrid	0	allfixed		11	13	13	13	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)(?10)$
+corpus	recursion/d27/sr_spellings.rxt			11	hybrid	0	allfixed		11	13	13	13	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)\\g<10>$
+corpus	recursion/d27/sr_spellings.rxt			11	hybrid	0	allfixed		11	13	13	13	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)\\g'10'$
+corpus	recursion/d27/sr_spellings.rxt			11	hybrid	0	allfixed		11	13	13	13	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)(?-10)$
+corpus	recursion/d27/sr_spellings.rxt			11	hybrid	0	allfixed		11	13	13	13	0	0	0	0	0	0	0	0	0	0	0	0	0	^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)(?-1)$
+corpus	recursion/d27/sr_spellings.rxt			11	hybrid	0	allfixed		11	13	13	13	0	0	0	0	0	0	0	0	0	0	0	0	0	^(?+10)(a)(b)(c)(d)(e)(f)(g)(h)(i)(j|k)$
+corpus	revend/stage2_captures.rxt			2	none	0	zeroreg		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*)\\Z
+corpus	revend/stage2_captures.rxt			2	none	0	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(a*)\\z
+corpus	revend/stage2_captures.rxt			2	none	0	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\n?)$
+corpus	revend/stage2_captures.rxt			2	none	0	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\n??)$
+corpus	revend/stage2_captures.rxt			2	none	0	zeroreg		2	4	2	4	0	0	0	0	0	0	0	0	1	1	1	1	0	(.*)$
+corpus	revend/stage2_captures.rxt			2	none	0	zeroreg		2	4	2	4	0	0	0	0	0	0	0	0	1	1	1	1	0	(.*?)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|a\\n)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a\\n|a)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a\\n?)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a\\n??)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)\\n?\\z
+corpus	revend/stage2_captures.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)\\n?\\Z
+corpus	revend/stage2_captures.rxt			2	none	0	allfixed		2	4	2	4	0	0	0	0	0	0	0	0	0	2	0	2	0	(\\s*)\\Z
+corpus	revend/stage2_captures.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(\\s+)\\z
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	7	4	7	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*)ab$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	7	4	7	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*?)ab$
+corpus	revend/stage2_captures.rxt			3	hybrid	1	zeroreg		3	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	(a+)(a?)$
+corpus	revend/stage2_captures.rxt			3	none	1	zeroreg		3	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*)(a*)$
+corpus	revend/stage2_captures.rxt			3	hybrid	1	ops		3	8	8	10	3	4	1	0	0	0	0	0	0	0	0	0	0	(a|ab)(c|bcd)$
+corpus	revend/stage2_captures.rxt			4	hybrid	1	ops		4	10	8	13	4	5	2	0	0	0	0	0	0	1	0	1	0	(a|ab)(c|bcd)(d*)$
+corpus	revend/stage2_captures.rxt			3	hybrid	0	zeroreg		3	4	4	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(\\d+)(\\d)$
+corpus	revend/stage2_captures.rxt			3	hybrid	1	ops		3	4	4	5	1	1	1	1	0	0	1	1	0	1	0	1	0	(.+?)(\\d+)$
+corpus	revend/stage2_captures.rxt			3	hybrid	0	zeroreg		3	6	3	6	0	0	0	0	0	0	0	0	0	1	0	1	0	(.*)(\\d)$
+corpus	revend/stage2_captures.rxt			3	hybrid	1	ops		3	5	4	6	1	1	1	0	0	0	0	0	0	1	0	1	0	([a-z]+)([0-9]*)$
+corpus	revend/stage2_captures.rxt			3	hybrid	1	ops		3	25	3	27	2	2	2	2	0	0	2	2	0	0	0	1	0	(?:(a)|(b))+$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	5	3	5	0	0	0	0	0	0	0	0	0	1	0	1	0	(a|b)+$
+corpus	revend/stage2_captures.rxt			2	none	1	zeroreg		2	8	3	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\w\\d)*$
+corpus	revend/stage2_captures.rxt			3	hybrid	1	ops		3	17	3	18	1	1	2	1	0	0	1	1	0	0	0	1	0	((\\d)|x)+$
+corpus	revend/stage2_captures.rxt			4	none	1	ops		4	26	2	28	2	2	2	2	0	0	2	2	0	0	0	1	0	((a)|(b))*$
+corpus	revend/stage2_captures.rxt			2	hybrid	1	ops		2	11	3	13	2	3	1	1	0	0	1	1	0	0	0	1	0	(a+|b)*c$
+corpus	revend/stage2_captures.rxt			2	none	1	zeroreg		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*)*$
+corpus	revend/stage2_captures.rxt			2	none	1	zeroreg		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(a*)+$
+corpus	revend/stage2_captures.rxt			2	hybrid	1	ops		2	7	4	8	2	2	1	0	0	0	0	0	0	0	0	0	0	(\\d{1,2})+$
+corpus	revend/stage2_captures.rxt			2	hybrid	1	ops		2	11	5	12	2	2	1	0	0	0	0	0	0	1	0	1	0	(ab|a)*b$
+corpus	revend/stage2_captures.rxt			2	none	1	zeroreg		2	4	3	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)?$
+corpus	revend/stage2_captures.rxt			4	hybrid	1	zeroreg		4	7	3	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:(a)|(b)|(c))$
+corpus	revend/stage2_captures.rxt			3	none	1	zeroreg		3	8	4	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(x)?(y)?$
+corpus	revend/stage2_captures.rxt			2	none	1	zeroreg		2	8	5	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:(a)b)?c?$
+corpus	revend/stage2_captures.rxt			2	none	1	zeroreg		2	6	4	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)?(?:b|$)
+corpus	revend/stage2_captures.rxt			2	hybrid	1	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)|b$
+corpus	revend/stage2_captures.rxt			3	hybrid	1	zeroreg		3	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a$)|(b)
+corpus	revend/stage2_captures.rxt			2	hybrid	1	zeroreg		2	6	4	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:x(a)|y)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|ab)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(ab|a)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	8	8	8	0	0	0	0	0	0	0	0	0	0	0	0	0	(foo|foobar)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	10	10	10	0	0	0	0	0	0	0	0	0	0	0	0	0	(foo|foobar|bar)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\w+|\\w+\\.)$
+corpus	revend/stage2_captures.rxt			2	hybrid	1	ops		2	9	8	11	3	4	1	0	0	0	0	0	0	0	0	0	0	(?:a|ab)(c|bcd)?$
+corpus	revend/stage2_captures.rxt			4	hybrid	0	allfixed		4	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)(b))$
+corpus	revend/stage2_captures.rxt			4	hybrid	1	ops		4	7	4	10	3	4	2	2	0	0	2	2	0	2	0	1	0	((a+)(b+))+$
+corpus	revend/stage2_captures.rxt			4	hybrid	1	zeroreg		4	7	5	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(a(b(c)?)?)$
+corpus	revend/stage2_captures.rxt			4	hybrid	1	ops		4	5	5	6	1	1	2	0	0	0	0	0	0	2	0	2	0	((\\d+)-(\\d+))$
+corpus	revend/stage2_captures.rxt			4	hybrid	0	allfixed		4	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(((a)))$
+corpus	revend/stage2_captures.rxt			2	none	0	allfixed		2	4	2	4	0	0	0	0	0	0	0	0	0	2	0	2	0	(\\s*)$
+corpus	revend/stage2_captures.rxt			2	none	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	()$
+corpus	revend/stage2_captures.rxt			2	none	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	(a?)\\z
+corpus	revend/stage2_captures.rxt			2	none	0	zeroreg		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(x*)\\Z
+corpus	revend/stage2_captures.rxt			2	none	1	zeroreg		2	4	3	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:(x)|)$
+corpus	revend/stage2_captures.rxt			2	none	0	zeroreg		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\b)$
+corpus	revend/stage2_captures.rxt			2	none	0	zeroreg		2	4	3	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(a|)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(\\w+)\\z
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	(\\b\\w+)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	allfixed		2	5	4	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)b?$
+corpus	revend/stage2_captures.rxt			2	none	0	allfixed		2	2	1	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(.*)\\z
+corpus	revend/stage2_captures.rxt			3	hybrid	1	zeroreg		3	5	4	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\d)(\\d)?$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	12	6	12	0	0	0	0	0	0	0	0	0	1	0	1	0	(.*)\\.txt$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	12	6	12	0	0	0	0	0	0	0	0	1	1	1	1	0	([^.]*)\\.txt$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	ops		2	3	3	4	1	1	1	0	0	0	0	0	0	1	0	1	0	\\b(\\w+)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<=,)(\\d+)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	(?<!x)(a+)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<=\\s)(\\S+)\\z
+corpus	revend/stage2_captures.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\w)\\b$
+corpus	revend/stage2_captures.rxt	utf8		2	hybrid	0	out	utf8 dot	2																	(.)$
+corpus	revend/stage2_captures.rxt	utf8		2	hybrid	0	out	code point > 0x7f	2																	(\\x{e9}+)$
+corpus	revend/stage2_captures.rxt	utf8		2	hybrid	0	out	escape \p	2																	(\\p{L}+)$
+corpus	revend/stage2_captures.rxt	utf8		2	hybrid	0	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	(\\w+)$
+corpus	revend/stage2_captures.rxt	utf8		2	hybrid	0	out	utf8 dot	2																	(.)\\Z
+corpus	revend/stage2_captures.rxt	utf8		2	hybrid	1	out	code point > 0x7f	2																	(a|\\x{e9})+$
+corpus	revend/stage2_captures.rxt		i	2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(abc)$
+corpus	revend/stage2_captures.rxt		i	2	hybrid	0	allfixed		2	2	2	2	0	0	0	0	0	0	0	0	1	1	1	1	0	(a+)\\z
+corpus	revend/stage2_captures.rxt		i	2	hybrid	0	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	([a-c]+)$
+corpus	revend/stage2_captures.rxt		i	2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	2	0	2	0	([^a]+)$
+corpus	revend/stage2_captures.rxt		i	2	hybrid	0	zeroreg		2	12	6	12	0	0	0	0	0	0	0	0	0	1	0	1	0	(.*)\\.TXT$
+corpus	revend/stage2_captures.rxt	utf8	i	2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(k)$
+corpus	revend/stage2_captures.rxt			3	hybrid	0	allfixed		3	2	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)\\z)
+corpus	revend/stage2_captures.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a$)
+corpus	revend/stage2_captures.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	0	0	0	0	0	(a)(?:$)
+corpus	revend/stage2_captures.rxt			2	hybrid	0	allfixed		2	3	3	3	0	0	0	0	0	0	0	0	2	2	2	2	0	(?s)(.+)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	out	possessive quantifier	2																	(a++)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	out	group (?>	2																	(?>a+)(b)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	out	multiline $	2																	(?m)(\\d+)$
+corpus	revend/stage2_captures.rxt			3	hybrid	1	zeroreg		3	4	4	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(\\d+)$|(x)
+corpus	revend/stage2_captures.rxt			2	hybrid	1	allfixed		2	5	3	5	0	0	0	0	0	0	0	0	0	2	0	2	0	(\\s+?)\\s*$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	(a+?)$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	zeroreg		2	6	6	6	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\d{2,4})$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(a{3})$
+corpus	revend/stage2_captures.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\w{1,3})\\z
+corpus	rungselect/revdet_highbytes.rxt			3	hybrid	1	zeroreg		3	14	5	14	0	0	0	0	0	0	0	0	0	0	0	0	0	((H)|I){3}J
+corpus	rungselect/revdet_highbytes.rxt			3	hybrid	1	zeroreg		3	24	6	24	0	0	0	0	0	0	0	0	0	0	0	0	0	((H)|b){0,4}c
+corpus	rungselect/revdet_highbytes.rxt			3	hybrid	1	zeroreg		3	9	4	9	0	0	0	0	0	0	0	0	0	0	0	0	0	((I)|J){2}K
+corpus	rungselect/revdet_highbytes.rxt			3	hybrid	1	zeroreg		3	14	5	14	0	0	0	0	0	0	0	0	0	0	0	0	0	((\\x80)|\\x81){3}\\x82
+corpus	rungselect/revdet_highbytes.rxt			3	hybrid	1	zeroreg		3	24	6	24	0	0	0	0	0	0	0	0	0	0	0	0	0	((\\x80)|b){0,4}c
+corpus	rungselect/revdet_highbytes.rxt			3	hybrid	1	zeroreg		3	24	6	24	0	0	0	0	0	0	0	0	0	0	0	0	0	(([\\x80-\\x8f])|b){0,4}c
+corpus	rungselect/revdet_highbytes.rxt			3	hybrid	1	zeroreg		3	9	4	9	0	0	0	0	0	0	0	0	0	0	0	0	0	((\\xb0)|\\xb1){2}\\xb2
+corpus	rungselect/rungselect.rxt			3	hybrid	1	zeroreg		3	24	6	24	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)|b){0,4}c
+corpus	rungselect/rungselect.rxt			3	hybrid	1	zeroreg		3	26	10	26	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)|b){0,4}a
+corpus	rungselect/rungselect.rxt			3	hybrid	1	zeroreg		3	8	6	8	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)|b){0,4}?a
+corpus	rungselect/rungselect.rxt			3	hybrid	1	zeroreg		3	17	5	17	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)|b){1,3}?c
+corpus	rungselect/rungselect.rxt			3	hybrid	1	zeroreg		3	21	6	21	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)|b){2,4}c
+corpus	rungselect/rungselect.rxt			3	hybrid	1	zeroreg		3	14	5	14	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)|b){3}c
+corpus	rungselect/rungselect.rxt			3	hybrid	1	ops		3	18	2	19	1	1	2	1	0	0	1	1	0	0	0	1	0	((a)|b)*c
+corpus	rungselect/rungselect.rxt			3	hybrid	1	ops		3	16	3	17	1	1	2	1	0	0	1	1	0	4	0	2	0	((a)|b)+a
+corpus	rungselect/rungselect.rxt			3	hybrid	1	ops		3	25	10	27	3	3	2	0	0	0	0	0	0	0	0	0	0	((x)y|z){0,4}w
+corpus	rungselect/rungselect.rxt			3	hybrid	1	ops		3	39	10	42	4	6	4	0	0	0	0	0	0	0	0	0	0	(?:(p)q|(r)){0,4}d
+corpus	rungselect/rungselect.rxt			3	hybrid	1	ops		3	31	11	38	10	13	4	0	0	0	0	0	0	0	0	0	0	c(?:(p)q|(r)){0,4}d
+corpus	rungselect/rungselect.rxt			2	hybrid	0	allfixed		2	11	11	11	0	0	0	0	0	0	0	0	0	0	0	0	0	(x)(?:ab|b){0,4}c
+corpus	rungselect/rungselect.rxt			3	hybrid	1	ops		3	13	11	14	2	6	1	0	0	0	0	0	0	0	0	0	0	(x)(a|ab){0,4}c
+corpus	rungselect/rungselect.rxt			2	hybrid	0	allfixed		2	11	11	11	0	0	0	0	0	0	0	0	0	0	0	0	0	(x)(?:ab?){0,4}b
+corpus	rungselect/rungselect.rxt			2	hybrid	0	allfixed		2	7	7	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(x)(?:a|){0,4}c
+corpus	rungselect/rungselect.rxt			4	hybrid	1	ops		4	58	12	72	19	25	4	0	0	0	0	0	0	0	0	0	0	(x)(?:((a)|b){0,2}c){0,3}d
+corpus	rungselect/rungselect.rxt			3	hybrid	1	ops		3	51	15	57	9	9	3	0	0	0	0	0	0	0	0	0	0	a*((a)|b){0,3}c(?:ab|b){0,3}d
+corpus	rungselect/rungselect.rxt			5	hybrid	1	ops		5	186	12	224	52	58	6	0	0	0	0	0	0	0	0	0	0	((a)|b){0,3}c(?:(p)q|(r)){0,3}d
+corpus	rungselect/rungselect.rxt			4	hybrid	1	zeroreg		4	24	6	24	0	0	0	0	0	0	0	0	0	0	0	0	0	(((a)|b){0,4})c
+corpus	rungselect/rungselect.rxt			3	hybrid	1	ops		3	41	14	44	4	4	2	0	0	0	0	0	0	0	0	0	0	(?:x((a)|b){2}y){0,3}z
+corpus	rungselect/rungselect.rxt			3	hybrid	1	ops		3	41	14	44	4	4	2	0	0	0	0	0	0	0	0	0	0	(?:x((a)|b){2}y){0,3}?z
+corpus	rungselect/rungselect.rxt			2	hybrid	1	zeroreg		2	10	8	10	0	0	0	0	0	0	0	0	0	0	0	0	0	(?:(x)(?:y|z)){0,3}w
+corpus	rungselect/rungselect.rxt			3	hybrid	1	zeroreg		3	6	3	6	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)|b){0,1}c
+corpus	rungselect/rungselect.rxt			3	hybrid	1	zeroreg		3	5	3	5	0	0	0	0	0	0	0	0	0	0	0	0	0	((a)|b){1}c
+corpus	rungselect/rungselect.rxt			3	hybrid	1	zeroreg		3	9	7	9	0	0	0	0	0	0	0	0	0	0	0	0	0	(x)(a?){0,4}b
+corpus	rungselect/rungselect.rxt			3	hybrid	1	allfixed		3	5	3	5	0	0	0	0	0	0	0	0	0	1	0	1	0	(x)(a?)*b
+corpus	rungselect/rungselect.rxt			2	hybrid	1	zeroreg		2	7	5	7	0	0	0	0	0	0	0	0	0	0	0	0	0	(|a){0,3}b
+corpus	rungselect/rungselect.rxt			3	hybrid	1	zeroreg		3	9	7	9	0	0	0	0	0	0	0	0	0	0	0	0	0	(x)(|a){2,4}b
+corpus	rungselect/rungselect.rxt			2	hybrid	1	ops		2	16	6	20	5	11	2	0	0	0	0	0	0	0	0	0	0	(?:(a)|b|c){0,4}d
+corpus	startset/dfahat_f1.rxt			2	hybrid	0	zeroreg		2	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<=\\w) *(a)
+corpus	startset/hybrid.rxt			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	\\b(ab|cd)\\b
+corpus	startset/hybrid.rxt			2	hybrid	0	zeroreg		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	\\B(ab|cd)\\B
+corpus	startset/hybrid.rxt			3	hybrid	1	ops		3	12	12	14	3	5	1	0	0	0	0	0	0	0	0	0	0	\\b(ab|cd)\\b.{0,2}\\b(ab|c)\\b
+corpus	startset/hybrid.rxt			2	hybrid	0	zeroreg		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	\\B(ab|cd){2,3}\\B
+corpus	startset/hybrid.rxt			2	hybrid	0	zeroreg		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	\\B(a|b){1,3}
+corpus	startset/hybrid.rxt			2	hybrid	1	zeroreg		2	1	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	\\B(x|ab){1,2}\\b
+corpus	startset/vmhat.rxt			2	hybrid	0	out	lookaround body wider than one character	2																	(?=ab)a(b)
+corpus	startset/vmhat.rxt			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(?1)x(y)
+corpus	uprops/size_ladder_prefilter_drop.rxt	utf8		2	hybrid	0	out	escape \p	2																	(\\p{Xwd})
+corpus	uprops/size_ladder_prefilter_drop.rxt	utf8		2	hybrid	0	out	escape \p	2																	(\\p{Xwd})x
+corpus	uprops/d27/context.rxt	utf8		3	hybrid	1	out	escape \p	3																	(\\p{Lowercase}+)(\\p{Uppercase})
+corpus	utf8/octal_wide.rxt	utf8		2	hybrid	0	out	escape \4	2																	(a)\\400
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	escape \p	2																	x(\\p{L})y
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	escape \P	2																	x(\\P{L})y
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	escape \p	2																	x(\\p{Xwd})y
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	escape \P	2																	x(\\P{Unknown})y
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	utf8 negated class	2																	x([^a])y
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	utf8 dot	2																	x(.)y
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	code point > 0x7f	2																	x([\\x{80}-\\x{7ff}])y
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	code point > 0x7f	2																	x([\\x{800}-\\x{ffff}])y
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	code point > 0x7f	2																	x([\\x{10000}-\\x{10ffff}])y
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	code point > 0x7f	2																	x([\\x{e0}-\\x{ff}])y
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	code point > 0x7f	2																	x([a\\x{e9}\\x{4e2d}])y
+corpus	utf8/wclass_illformed.rxt	utf8		2	hybrid	0	out	code point > 0x7f	2																	x((?i)[k\\x{e9}])y
+bench:capability	wild-validator-ipv4-owasp			5	hybrid	1	ops		5	29	29	44	18	66	6	0	0	0	0	0	0	0	0	0	0	^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$
+bench:capability	wild-validator-us-zip-owasp			2	hybrid	1	zeroreg		2	13	12	13	0	0	0	0	0	0	0	0	0	0	0	0	0	^\\d{5}(-\\d{4})?$
+bench:capability	logparse-atomic-removed			2	hybrid	1	ops		2	64	62	65	1	24	1	0	0	0	0	0	1	1	1	1	0	^(?:(?:kern|user|mail|daemon|auth|syslog|cron)\\.(?:emerg|alert|crit|err|warning|notice|info|debug)): (.*)$
+bench:capability	wild-secrets-aws-access-key-id			2	hybrid	0	allfixed		2	36	36	36	0	0	0	0	0	0	0	0	0	0	0	0	0	\\b((?:A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16})\\b
+bench:capability	wild-secrets-github-pat			2	hybrid	0	allfixed		2	95	95	95	0	0	0	0	0	0	0	0	0	0	0	0	0	\\b(github_pat_[0-9a-zA-Z_]{82})\\b
+bench:capability	wild-secrets-slack-webhook-url			2	hybrid	0	allfixed		2	82	82	82	0	0	0	0	0	0	0	0	0	0	0	0	0	(?i)https://hooks.slack.com/services/(T[a-z0-9_]{8}/B[a-z0-9_]{8,12}/[a-z0-9_]{24})
+bench:capability	wild-secrets-username-password-pair			3	hybrid	1	ops		3	102	102	155	54	54	3	0	0	0	0	0	1	5	1	5	0	(?:username|USERNAME|user|USER)[ \\t]*=[ \\t]*["']([a-zA-Z0-9.@_\\-+]{3,30})["']\\s*[,;]?\\s*(?:\\s*(?:\\#|//)[^\\n\\r]*[\\n\\r])*(?:password|pass|PASSWORD|PASS)[ \\t]*=[ \\t]*["']([^"']{5,30})["']
+bench:capability	wild-datetime-datefinder-alternation			36	none	1	over		36																	((19\\d\\d01[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d01[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d02[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d02[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d03[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d03[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d04[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d04[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d05[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d05[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d06[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d06[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d07[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d07[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d08[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d08[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d09[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d09[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d10[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d10[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d11[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d11[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d12[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|20\\d\\d12[0-3]\\d[0-5]\\d[0-5]\\d[0-5]\\d|19\\d\\d01[0123]\\d|20\\d\\d01[0123]\\d|19\\d\\d02[0123]\\d|20\\d\\d02[0123]\\d|19\\d\\d03[0123]\\d|20\\d\\d03[0123]\\d|19\\d\\d04[0123]\\d|20\\d\\d04[0123]\\d|19\\d\\d05[0123]\\d|20\\d\\d05[0123]\\d|19\\d\\d06[0123]\\d|20\\d\\d06[0123]\\d|19\\d\\d07[0123]\\d|20\\d\\d07[0123]\\d|19\\d\\d08[0123]\\d|20\\d\\d08[0123]\\d|19\\d\\d09[0123]\\d|20\\d\\d09[0123]\\d|19\\d\\d10[0123]\\d|20\\d\\d10[0123]\\d|19\\d\\d11[0123]\\d|20\\d\\d11[0123]\\d|19\\d\\d12[0123]\\d|20\\d\\d12[0123]\\d|19\\d\\d01|20\\d\\d01|19\\d\\d02|20\\d\\d02|19\\d\\d03|20\\d\\d03|19\\d\\d04|20\\d\\d04|19\\d\\d05|20\\d\\d05|19\\d\\d06|20\\d\\d06|19\\d\\d07|20\\d\\d07|19\\d\\d08|20\\d\\d08|19\\d\\d09|20\\d\\d09|19\\d\\d10|20\\d\\d10|19\\d\\d11|20\\d\\d11|19\\d\\d12|20\\d\\d12|(-?(:[1-9][0-9]*)?[0-9]{4})-(1[0-2]|0[1-9])-(3[01]|0[1-9]|[12][0-9])T(2[0-3]|[01][0-9]):([0-5][0-9]):([0-5][0-9])(?:[.,]+([0-9]+))?((?:Z|[+-](?:2[0-3]|[01][0-9]):[0-5][0-9]))?)|((((\\d{1,2}):(\\d{1,2})(:(\\d{1,2}))?([.,](\\d{1,6}))?\\s*(a.m.|am|p.m.|pm)?\\s*(ACDT|ACST|ACT|ACWDT|ACWST|ADDT|ADMT|ADT|AEDT|AEST|AFT|AHDT|AHST|AKDT|AKST|AKTST|AKTT|ALMST|ALMT|AMST|AMT|ANAST|ANAT|ANT|APT|AQTST|AQTT|ARST|ART|ASHST|ASHT|AST|AWDT|AWST|AWT|AZOMT|AZOST|AZOT|AZST|AZT|BAKST|BAKT|BDST|BDT|BEAT|BEAUT|BIOT|BMT|BNT|BORT|BOST|BOT|BRST|BRT|BST|BTT|BURT|CANT|CAPT|CAST|CAT|CAWT|CCT|CDDT|CDT|CEDT|CEMT|CEST|CET|CGST|CGT|CHADT|CHAST|CHDT|CHOST|CHOT|CIST|CKHST|CKT|CLST|CLT|CMT|COST|COT|CPT|CST|CUT|CVST|CVT|CWT|CXT|ChST|DACT|DAVT|DDUT|DFT|DMT|DUSST|DUST|EASST|EAST|EAT|ECT|EDDT|EDT|EEDT|EEST|EET|EGST|EGT|EHDT|EMT|EPT|EST|ET|EWT|FET|FFMT|FJST|FJT|FKST|FKT|FMT|FNST|FNT|FORT|FRUST|FRUT|GALT|GAMT|GBGT|GEST|GET|GFT|GHST|GILT|GIT|GMT|GST|GYT|HAA|HAC|HADT|HAE|HAP|HAR|HAST|HAT|HAY|HDT|HKST|HKT|HLV|HMT|HNA|HNC|HNE|HNP|HNR|HNT|HNY|HOVST|HOVT|HST|ICT|IDDT|IDT|IHST|IMT|IOT|IRDT|IRKST|IRKT|IRST|ISST|IST|JAVT|JCST|JDT|JMT|JST|JWST|KART|KDT|KGST|KGT|KIZST|KIZT|KMT|KOST|KRAST|KRAT|KST|KUYST|KUYT|KWAT|LHDT|LHST|LINT|LKT|LMT|LMT|LMT|LMT|LRT|LST|MADMT|MADST|MADT|MAGST|MAGT|MALST|MALT|MART|MAWT|MDDT|MDST|MDT|MEST|MET|MHT|MIST|MIT|MMT|MOST|MOT|MPT|MSD|MSK|MSM|MST|MUST|MUT|MVT|MWT|MYT|NCST|NCT|NDDT|NDT|NEGT|NEST|NET|NFT|NMT|NOVST|NOVT|NPT|NRT|NST|NT|NUT|NWT|NZDT|NZMT|NZST|OMSST|OMST|ORAST|ORAT|PDDT|PDT|PEST|PET|PETST|PETT|PGT|PHOT|PHST|PHT|PKST|PKT|PLMT|PMDT|PMMT|PMST|PMT|PNT|PONT|PPMT|PPT|PST|PT|PWT|PYST|PYT|QMT|QYZST|QYZT|RET|RMT|ROTT|SAKST|SAKT|SAMT|SAST|SBT|SCT|SDMT|SDT|SET|SGT|SHEST|SHET|SJMT|SLT|SMT|SRET|SRT|SST|STAT|SVEST|SVET|SWAT|SYOT|TAHT|TASST|TAST|TBIST|TBIT|TBMT|TFT|THA|TJT|TKT|TLT|TMT|TOST|TOT|TRST|TRT|TSAT|TVT|ULAST|ULAT|URAST|URAT|UTC|UYHST|UYST|UYT|UZST|UZT|VET|VLAST|VLAT|VOLST|VOLT|VOST|VUST|VUT|WARST|WART|WAST|WAT|WDT|WEDT|WEMT|WEST|WET|WFT|WGST|WGT|WIB|WIT|WITA|WMT|WSDT|WSST|WST|WT|XJT|YAKST|YAKT|YAPT|YDDT|YDT|YEKST|YEKST|YEKT|YEKT|YERST|YERT|YPT|YST|YWT|zzz|pacific|eastern|mountain|central)?)|((\\d{1,2})\\s*(a.m.|am|p.m.|pm)\\s*(ACDT|ACST|ACT|ACWDT|ACWST|ADDT|ADMT|ADT|AEDT|AEST|AFT|AHDT|AHST|AKDT|AKST|AKTST|AKTT|ALMST|ALMT|AMST|AMT|ANAST|ANAT|ANT|APT|AQTST|AQTT|ARST|ART|ASHST|ASHT|AST|AWDT|AWST|AWT|AZOMT|AZOST|AZOT|AZST|AZT|BAKST|BAKT|BDST|BDT|BEAT|BEAUT|BIOT|BMT|BNT|BORT|BOST|BOT|BRST|BRT|BST|BTT|BURT|CANT|CAPT|CAST|CAT|CAWT|CCT|CDDT|CDT|CEDT|CEMT|CEST|CET|CGST|CGT|CHADT|CHAST|CHDT|CHOST|CHOT|CIST|CKHST|CKT|CLST|CLT|CMT|COST|COT|CPT|CST|CUT|CVST|CVT|CWT|CXT|ChST|DACT|DAVT|DDUT|DFT|DMT|DUSST|DUST|EASST|EAST|EAT|ECT|EDDT|EDT|EEDT|EEST|EET|EGST|EGT|EHDT|EMT|EPT|EST|ET|EWT|FET|FFMT|FJST|FJT|FKST|FKT|FMT|FNST|FNT|FORT|FRUST|FRUT|GALT|GAMT|GBGT|GEST|GET|GFT|GHST|GILT|GIT|GMT|GST|GYT|HAA|HAC|HADT|HAE|HAP|HAR|HAST|HAT|HAY|HDT|HKST|HKT|HLV|HMT|HNA|HNC|HNE|HNP|HNR|HNT|HNY|HOVST|HOVT|HST|ICT|IDDT|IDT|IHST|IMT|IOT|IRDT|IRKST|IRKT|IRST|ISST|IST|JAVT|JCST|JDT|JMT|JST|JWST|KART|KDT|KGST|KGT|KIZST|KIZT|KMT|KOST|KRAST|KRAT|KST|KUYST|KUYT|KWAT|LHDT|LHST|LINT|LKT|LMT|LMT|LMT|LMT|LRT|LST|MADMT|MADST|MADT|MAGST|MAGT|MALST|MALT|MART|MAWT|MDDT|MDST|MDT|MEST|MET|MHT|MIST|MIT|MMT|MOST|MOT|MPT|MSD|MSK|MSM|MST|MUST|MUT|MVT|MWT|MYT|NCST|NCT|NDDT|NDT|NEGT|NEST|NET|NFT|NMT|NOVST|NOVT|NPT|NRT|NST|NT|NUT|NWT|NZDT|NZMT|NZST|OMSST|OMST|ORAST|ORAT|PDDT|PDT|PEST|PET|PETST|PETT|PGT|PHOT|PHST|PHT|PKST|PKT|PLMT|PMDT|PMMT|PMST|PMT|PNT|PONT|PPMT|PPT|PST|PT|PWT|PYST|PYT|QMT|QYZST|QYZT|RET|RMT|ROTT|SAKST|SAKT|SAMT|SAST|SBT|SCT|SDMT|SDT|SET|SGT|SHEST|SHET|SJMT|SLT|SMT|SRET|SRT|SST|STAT|SVEST|SVET|SWAT|SYOT|TAHT|TASST|TAST|TBIST|TBIT|TBMT|TFT|THA|TJT|TKT|TLT|TMT|TOST|TOT|TRST|TRT|TSAT|TVT|ULAST|ULAT|URAST|URAT|UTC|UYHST|UYST|UYT|UZST|UZT|VET|VLAST|VLAT|VOLST|VOLT|VOST|VUST|VUT|WARST|WART|WAST|WAT|WDT|WEDT|WEMT|WEST|WET|WFT|WGST|WGT|WIB|WIT|WITA|WMT|WSDT|WSST|WST|WT|XJT|YAKST|YAKT|YAPT|YDDT|YDT|YEKST|YEKST|YEKT|YEKT|YERST|YERT|YPT|YST|YWT|zzz|pacific|eastern|mountain|central)*))|(19\\d\\d|20\\d\\d)|(first|second|third|fourth|fifth|sixth|seventh|eighth|nineth|tenth)|(\\d+)(st|th|rd|nd)?|(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mandag|tirsdag|onsdag|torsdag|fredag|lordag|sondag|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|man|tir|tirs|ons|tor|tors|fre|lor|son)|(january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december|jan[.\\s]|ene[.\\s]|feb[.\\s]|mar[.\\s]|apr[.\\s]|abr[.\\s]|may[.\\s]|maj[.\\s]|jun[.\\s]|jul[.\\s]|aug[.\\s]|ago[.\\s]|sep[^A-Za-z]|sept[.\\s]|oct[.\\s]|okt[.\\s]|nov[.\\s]|dec[.\\s]|dic[.\\s])|([/:\\-,.\\s_+@]+)|(next|last)|(due|by|on|during|standard|daylight|savings|time|date|dated|of|to|through|between|until|at|day)){1,1})
+bench:capability	wild-datetime-moment-iso8601			5	hybrid	1	ops		5	84	41	123	42	60	4	0	0	0	0	0	0	2	0	1	0	^\\s*((?:[+-]\\d{6}|\\d{4})-(?:\\d\\d-\\d\\d|W\\d\\d-\\d|W\\d\\d|\\d\\d\\d|\\d\\d))(?:(T| )(\\d\\d(?::\\d\\d(?::\\d\\d(?:[.,]\\d+)?)?)?)([+-]\\d\\d(?::?\\d\\d)?|\\s*Z)?)?$
+bench:capability	codegrammar-flat			2	hybrid	1	ops		2	5	5	6	1	1	1	0	0	0	0	0	1	3	1	3	0	"([^"\\\\]+)"\\s*:\\s*
+bench:capability	codegrammar-xflag			2	hybrid	1	ops		2	5	5	6	1	1	1	0	0	0	0	0	1	3	1	3	0	(?x)\n  "                     # opening quote\n  (?<key> [^"\\\\]+ )     # the key text (no escape handling, kept simple)\n  "\n  \\s* : \\s*             # colon separator, optional surrounding whitespace\n
+bench:capability	date-nested-plus			3	hybrid	1	ops		3	7	4	8	1	2	1	1	0	0	1	1	0	2	0	1	0	^(([0-9]+[-/])+)+$
+bench:capability	numeric-id-nested-plus			2	hybrid	1	zeroreg		2	3	3	3	0	0	0	0	0	0	0	0	0	1	0	1	0	^(\\d+)+$
+bench:capability	phone-list-nested-plus			2	hybrid	1	ops		2	7	4	8	1	4	1	2	0	0	2	1	0	0	0	0	0	^(\\d+\\s*)+$
+bench:capability	wild-semdiv-empty-alt-repeat-pcre2			2	hybrid	1	allfixed		2	4	2	4	0	0	0	0	0	0	0	0	0	1	0	1	0	(a|)*\\d
+bench:syntax	grp-cap			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(cat)
+bench:syntax	grp-named-quote			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(?'w'cat)
+bench:syntax	grp-named			2	hybrid	0	allfixed		2	4	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	(?<w>cat)
+bench:syntax	rec-back			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\d{2})(?-1)
+bench:syntax	rec-fwd			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(?+1)(\\d{2})
+bench:syntax	rec-g-angle			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(\\d{2})\\g<1>
+bench:syntax	rec-py			2	hybrid	0	allfixed		2	5	5	5	0	0	0	0	0	0	0	0	0	0	0	0	0	(?P<d>\\d{2})(?P>d)

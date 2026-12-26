@@ -4922,3 +4922,4 @@ never edited afterwards.
 - `shownpat_report.md` — every pattern shown to the owner as a test (tests/shown/), lane shownpat.
 - `caretua1_report.md`, `caretua1_evidence/` — unit U-A1 of the one-pass `^` search (2026-12-25, lane caretua1, opus): the scan-choice table's start-anchor rows with `ordinary` denied, selection's forecast compared with the table on every compile, `--harness=scan-choice`; S5520-S5530.
 - `caretua2_report.md`, `caretua2_evidence/` — unit U-A2 of the one-pass `^` search (2026-12-25, lane caretua2, opus): a first run that meets a limit is answered by today's compile, tried by `--harness=first-run-over`; S5490-S5502.
+- `tagcensus_report.md`, `tagcensus_rule.md`, `tagcensus_evidence/` — study (2026-12-25, lane tagcensus, opus): what the VM's second pass costs a captures-only pattern whose groups move, and what a tagged DFA walk over the known span gives back; count and instructions, the timing by a night job.
