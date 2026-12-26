@@ -24,6 +24,7 @@
 #include <string.h>
 
 #include "core/internal.h"
+#include "opt/scan_choice.h"
 #include "../core/product_sim.h"
 
 #define ROW8  "this anchor is at the edge of the matched text on only some paths, which is not supported inside '&'"
@@ -109,7 +110,7 @@ static void build_all(Ctx *cx, Ast *root)
     }
     if (spans == 0) WRONG("no span entry was made");
     for (int i = 0; i < M.fn.n; i++) M.gst |= M.fn.st[i].k == N_GSTART;
-    M.attempt = pcrec_nfa_has_bot(&M.fn);
+    M.attempt = pcrec_scan_choice(&M.fn)->scan == PCREC_ENG_ATTEMPT;
     M.ne.notempty = true;
     if (M.attempt) {
         pcrec_build_min_dfa(cx, &pcrec_bs_attempt, &M.fn, &M.fd, M.fn.start);

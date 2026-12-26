@@ -48,7 +48,7 @@ bool     pcrec_pattern_reports_empty(const Ast *root);
 /* [OPT-ANCHOR-VM] THE START ANCHOR — at which positions can a match BEGIN?
  * `PCREC_SANCH_*` and the renderer `pcrec_start_anchor_name` stay with the
  * consumers in `core/internal.h`. */
-int pcrec_start_anchor(const Ast *root);             /* src/facts/startanch.c */
+#include "facts/startanch.h"   /* the walks themselves, public */
 /* [START-SET] the lowered tree's start set (src/facts/startset.c). */
 void pcrec_start_set(Ctx *cx, const Ast *root, StartSet *out);
 

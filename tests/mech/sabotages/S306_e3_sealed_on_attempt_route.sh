@@ -24,8 +24,10 @@ SAB_REACH_EXPECT="REACH-ATTEMPT-ARM"
 SAB_REACH_POP="tests/codegen/run_facts_checks.sh|^    'E3W[[:space:]].*[[:space:]]attempt[[:space:]]|2"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                cx.job->engine = PCREC_ENG_ATTEMPT;
+# RE-AIMED (lane caretrm, RM-1): the arm no longer writes `job->engine`, which
+# follows from the scan-choice row; the plant sits before the arm's machine build.
+SAB_BEFORE='                pcrec_build_min_dfa(&cx, &pcrec_bs_attempt, &cx.job->nfa,
 '
-SAB_AFTER='                cx.job->engine = PCREC_ENG_ATTEMPT;
-                pcrec_facts_seal_e3(&cx);   /* SABOTAGE S306 */
+SAB_AFTER='                pcrec_facts_seal_e3(&cx);   /* SABOTAGE S306 */
+                pcrec_build_min_dfa(&cx, &pcrec_bs_attempt, &cx.job->nfa,
 '

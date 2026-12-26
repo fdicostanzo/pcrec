@@ -1,0 +1,9 @@
+searches	matches	differ	engine_old	engine_new	compound_new	c_old	c_new	text_old	text_new	pattern
+7737	8	0	dfa	dfa	split	21087	23557	4239	4247	(?!)[a-c]*\A[ab]$|^(?:(?m:^))?\z|\A(?<!b)(?:(?<=a)(?m:$)|a{0,3}$)+$
+7737	852	0	dfa	dfa	split	16445	18600	3623	3623	\Ga?(?<=a)$|(?!)a^(?:^[ab](?:ab)?)+
+7737	4	0	dfa	dfa	split	16787	18977	3711	3775	\A(?:ab)?(?:(?:ab)?\b^(?!))?$|(?!)\b(?:\Ba?^(?!)\Z|\G(?<!b)b*$){1,2}
+7737	2	0	dfa	dfa	split	15302	17409	2159	2431	(?(DEFINE)((?m:^)\z))(?:(?!b)^\B\Z|(?1)[^\s\S])
+7737	1365	0	dfa	dfa	split	16192	18310	3351	3487	(?!)[^\s\S](?:\G[^\s\S]|\z){1,2}\Z|^b*(?:^$|^|b(?=a)\z)+
+7737	1373	0	dfa	dfa	split	17300	19554	3885	3893	^(?:ab)?\s+\Z|(?!)a?^\b$|\G\z
+7737	2	0	dfa	dfa	split	14776	16865	2159	2431	(?(DEFINE)((?!)a{0,3}\z))(?:^$|(?1)[^\s\S])
+7737	238	0	dfa	dfa	split	13231	15539	2775	2759	(?!)a(?m:^)(?<!b)(?:(?<!b)\A\B\Z|^b*$|^(?<!b)\Z){1,2}(?m:$)|(?m:^)(?:^[ab]|\G[a-c]*b)\Z

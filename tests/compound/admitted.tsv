@@ -3,6 +3,30 @@ tests/assertions/gate.rxt	617b302c347d5c41	-e utf8	split
 tests/assertions/gate.rxt	617b302c347d5c41	byte	split
 tests/assertions/gpos.rxt	615c47627c5c477a	-e utf8	split
 tests/assertions/gpos.rxt	615c47627c5c477a	byte	split
+tests/assertions/never_item.rxt	283f3a61283f3a635c41293f2b7c62292a24	-e utf8	split
+tests/assertions/never_item.rxt	283f3a61283f3a635c41293f2b7c62292a24	byte	split
+tests/assertions/never_item.rxt	283f3a61283f3a635c41297b302c327d2b7c62292a24	-e utf8	split
+tests/assertions/never_item.rxt	283f3a61283f3a635c41297b302c327d2b7c62292a24	byte	split
+tests/assertions/never_item.rxt	283f3a61283f3a635c47292a2b7c62292a24	-e utf8	split
+tests/assertions/never_item.rxt	283f3a61283f3a635c47292a2b7c62292a24	byte	split
+tests/assertions/never_item.rxt	283f3a61283f3e283f3a635c41292a297c62292a24	-e utf8	split
+tests/assertions/never_item.rxt	283f3a61283f3e283f3a635c41292a297c62292a24	byte	split
+tests/assertions/never_item.rxt	283f3a61283f3e283f3a635c47293f297c62292a24	-e utf8	split
+tests/assertions/never_item.rxt	283f3a61283f3e283f3a635c47293f297c62292a24	byte	split
+tests/assertions/never_item.rxt	283f3a635e7c5c4762292b2b	-e utf8	split
+tests/assertions/never_item.rxt	283f3a635e7c5c4762292b2b	byte	split
+tests/assertions/never_item.rxt	283f3e283f3a635e7c5c4762292b29	-e utf8	split
+tests/assertions/never_item.rxt	283f3e283f3a635e7c5c4762292b29	byte	split
+tests/assertions/never_item.rxt	612a283f3a5e617c5e62293f2b24	-e utf8	split
+tests/assertions/never_item.rxt	612a283f3a5e617c5e62293f2b24	byte	split
+tests/assertions/never_item.rxt	612a283f3a635c47292a2b24	-e utf8	split
+tests/assertions/never_item.rxt	612a283f3a635c47292a2b24	byte	split
+tests/assertions/never_item.rxt	612a283f3a635e64297b302c327d2b24	-e utf8	split
+tests/assertions/never_item.rxt	612a283f3a635e64297b302c327d2b24	byte	split
+tests/assertions/never_item.rxt	612a283f3e283f3a5c4763293f2924	-e utf8	split
+tests/assertions/never_item.rxt	612a283f3e283f3a5c4763293f2924	byte	split
+tests/assertions/never_item.rxt	612a283f3e283f3a5c7865395e292a2924	-e utf8	split
+tests/assertions/never_item.rxt	612a283f3e283f3a5c7865395e292a2924	byte	split
 tests/assertions/rev_end.rxt	5c4761247c6224	-e utf8	split
 tests/assertions/rev_end.rxt	5c4761247c6224	byte	split
 tests/base/anchors.rxt	5e617c6224	-e utf8	split

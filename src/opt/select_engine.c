@@ -517,7 +517,7 @@ static RowAnswer forces_island(Ctx *cx, const Ast *a)
  * (checkers.md 3.10, (e); r133 SEEDS-3, r135 rulings): a pattern that
  * routes to ENG_ATTEMPT (a BOT-family node OUTSIDE every lookaround body,
  * the routing's own per-node predicate `pcrec_bot_node`, the one
- * `pcrec_nfa_has_bot` asks per state) AND holds a `product`-row LOOKBEHIND
+ * `pcrec_nfa_has_start_anchor` asks per state) AND holds a `product`-row LOOKBEHIND
  * (a consumed-side checker the attempt machine cannot prime: 3.10's reasons
  * 1-4) answers the VM, an ADMISSION row, never the overflow path, so the
  * declined shape's stamps are today's. Its WHY is the ONE WHY WALK's

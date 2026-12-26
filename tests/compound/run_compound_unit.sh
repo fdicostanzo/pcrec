@@ -34,7 +34,8 @@
 # The internal driver (compound_drive.c) links build/libpcrec.a through
 # tests/lib/unit_cc.sh. Env: PCREC, CC, JOBS (default PROCS, else
 # tests/lib/procs_default.sh),
-# EVERY (keep every N-th distinct corpus pattern, default 1), KEEP=1.
+# EVERY (keep every N-th distinct corpus pattern, default 1), CUT_EVERY (the
+# same for K263's generated patterns, default 53; 1 is ~7 min at 3 jobs), KEEP=1.
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -104,6 +105,10 @@ if [ "${PCRE2_AVAILABLE:-0}" = 1 ]; then
     echo "== B4 G2+G4: the split compound against the lever and libpcre2 =="
     CC="$CC" python3 "$SCRIPT_DIR/check_split_diff.py" "$PCREC" "$HARNESS" \
         "$SCRIPT_DIR/split_cases.tsv" "$WORKDIR/g2" --jobs "$JOBS" || rc=1
+    echo "== K263: a possessive or atomic item that can never match, against libpcre2 (CUT_EVERY=1: the whole population) =="
+    CC="$CC" PCRE2_CFLAGS="$PCRE2_CFLAGS" PCRE2_LIBS="$PCRE2_LIBS" \
+        python3 "$SCRIPT_DIR/check_cut_parts.py" "$PCREC" "$WORKDIR/cut" \
+        --every "${CUT_EVERY:-53}" --jobs "$JOBS" || rc=1
     echo "== B4 G1: split.rxt re-asked of libpcre2 =="
     if "$CC" -O2 $PCRE2_CFLAGS -o "$WORKDIR/pcre2_oracle" "$ROOT_DIR/tests/fuzz/pcre2_oracle.c" \
             $PCRE2_LIBS 2>"$WORKDIR/oracle.err"; then
@@ -113,7 +118,7 @@ if [ "${PCRE2_AVAILABLE:-0}" = 1 ]; then
         rc=1
     fi
 else
-    echo "SKIP: test-compound B0 K184's answers, B4 G2 and G1's re-check: libpcre2-8 is not available (tests/lib/resolve_pcre2.sh)"
+    echo "SKIP: test-compound B0 K184's answers, K263's cuts, B4 G2 and G1's re-check: libpcre2-8 is not available (tests/lib/resolve_pcre2.sh)"
 fi
 [ "$rc" -eq 0 ] && echo "test-compound: PASS" || echo "test-compound: FAIL"
 exit $rc

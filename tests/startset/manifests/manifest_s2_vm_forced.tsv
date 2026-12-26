@@ -5942,3 +5942,42 @@ tests/shown/words.rxt:55	--features all --encoding=utf8	5c625c772b6f6f5c62
 tests/shown/words.rxt:65	--features all	5c62285c647b347d295c62
 tests/shown/words.rxt:76	--features all --encoding=utf8	5c62285c647b347d295c62
 tests/shown/words.rxt:87	--features all	282a554350295c62666f6f
+# pinregen (2026-12-25): +38 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/assertions/never_item.rxt:1009	--features all --encoding=utf8	283f3c3d6129283f3a635c41292a2b62
+tests/assertions/never_item.rxt:1024	--features all	283f3c3d6129283f3a635c47297b302c327d2b62
+tests/assertions/never_item.rxt:1038	--features all --encoding=utf8	283f3c3d6129283f3e283f3a635c41293f2962
+tests/assertions/never_item.rxt:1053	--features all	283f3c3d6129283f3e283f3a635c47292a2962
+tests/assertions/never_item.rxt:1067	--features all --encoding=utf8	283f3c3d612928635c41293f2b62
+tests/assertions/never_item.rxt:1084	--features all	283f3c3d6129283f3e28635c47293f2962
+tests/assertions/never_item.rxt:133	--features all --encoding=utf8	283f3a635e7c5c4762292b2b
+tests/assertions/never_item.rxt:1344	--features all	283f3e283f3a635e7c5c4762292b29
+tests/assertions/never_item.rxt:226	--features all	61283f3a635c41293f2b
+tests/assertions/never_item.rxt:240	--features all --encoding=utf8	61283f3a5e63292a2b
+tests/assertions/never_item.rxt:255	--features all	61283f3a5e617c5e62297b302c327d2b
+tests/assertions/never_item.rxt:269	--features all --encoding=utf8	61283f3e283f3a635c47293f29
+tests/assertions/never_item.rxt:284	--features all	61283f3e283f3a635e64292a29
+tests/assertions/never_item.rxt:298	--features all --encoding=utf8	61285c4763293f2b
+tests/assertions/never_item.rxt:321	--features all	61283f3e285c7865395e293f29
+tests/assertions/never_item.rxt:343	--features all --encoding=utf8	283f3a635c41293f2b61
+tests/assertions/never_item.rxt:358	--features all	283f3a635c47292a2b61
+tests/assertions/never_item.rxt:372	--features all --encoding=utf8	283f3a635c41297b302c327d2b61
+tests/assertions/never_item.rxt:387	--features all	283f3e283f3a635c47293f2961
+tests/assertions/never_item.rxt:401	--features all --encoding=utf8	283f3e283f3a635c41292a2961
+tests/assertions/never_item.rxt:416	--features all	28635c47293f2b61
+tests/assertions/never_item.rxt:438	--features all --encoding=utf8	283f3e28635c41293f2961
+tests/assertions/never_item.rxt:704	--features all	28283f3a635c47293f2b2961
+tests/assertions/never_item.rxt:726	--features all --encoding=utf8	28283f3a635c41292a2b2961
+tests/assertions/never_item.rxt:749	--features all	28283f3a635c47297b302c327d2b2961
+tests/assertions/never_item.rxt:75	--features all	61283f3a635e293f2b
+tests/assertions/never_item.rxt:771	--features all --encoding=utf8	28283f3e283f3a635c41293f292961
+tests/assertions/never_item.rxt:794	--features all	28283f3e283f3a635c47292a292961
+tests/assertions/never_item.rxt:816	--features all --encoding=utf8	2828635c41293f2b2961
+tests/assertions/never_item.rxt:847	--features all	28283f3e28635c47293f292961
+tests/assertions/never_item.rxt:877	--features all --encoding=utf8	283f3a61283f3a635c41293f2b292b
+tests/assertions/never_item.rxt:892	--features all	283f3a61283f3a635c47292a2b292b
+tests/assertions/never_item.rxt:906	--features all --encoding=utf8	283f3a61283f3a635c41297b302c327d2b292b
+tests/assertions/never_item.rxt:921	--features all	283f3a61283f3e283f3a635c47293f29292b
+tests/assertions/never_item.rxt:935	--features all --encoding=utf8	283f3a61283f3e283f3a635c41292a29292b
+tests/assertions/never_item.rxt:950	--features all	283f3a6128635c47293f2b292b
+tests/assertions/never_item.rxt:972	--features all --encoding=utf8	283f3a61283f3e28635c41293f29292b
+tests/assertions/never_item.rxt:995	--features all	283f3c3d6129283f3a635c47293f2b62
