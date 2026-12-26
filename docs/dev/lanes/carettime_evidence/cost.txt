@@ -1,0 +1,31 @@
+later                  byte  compile  n  31  median 1.48  largest 3.68  9145916 -> 33641255  a(?>(\\xe9^)?)
+later                  byte  object   n  31  median 0.96  largest 1.84  2912 -> 5369  (?:^|b)[a-c]+\\d
+later                  utf8  compile  n  31  median 1.47  largest 3.47  9875074 -> 34312153  a(?>(\\xe9^)?)
+later                  utf8  object   n  31  median 1.02  largest 2.25  3711 -> 8360  (?:^|b)[a-c]+\\d
+listed                 byte  compile  n  53  median 1.37  largest 5.28  12309592 -> 64979042  (?<=key=)[a-z]+[^#]*d(?:$|^)
+listed                 byte  object   n  53  median 1.12  largest 1.60  3077 -> 4926  (?:^|\\s)#\\w+
+listed                 utf8  compile  n  53  median 1.36  largest 5.83  465715267 -> 2713885697  (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|sc)|(?:ins
+listed                 utf8  object   n  53  median 1.19  largest 2.05  4034 -> 8286  (?:^|/)\\.\\.(?:/|$)
+listed (not moved)     byte  compile  n   1  median 1.02  largest 1.02  8558768 -> 8767686  (?(DEFINE)(?<g>\\Aa))x?(?&g)
+listed (not moved)     byte  object   n   1  median 1.00  largest 1.00  2726 -> 2726  (?(DEFINE)(?<g>\\Aa))x?(?&g)
+listed (not moved)     utf8  compile  n   1  median 1.02  largest 1.02  8976660 -> 9157497  (?(DEFINE)(?<g>\\Aa))x?(?&g)
+listed (not moved)     utf8  object   n   1  median 1.00  largest 1.00  3573 -> 3573  (?(DEFINE)(?<g>\\Aa))x?(?&g)
+made                   byte  compile  n 200  median 2.20  largest 5.20  13462856 -> 69942008  (?>^|/)=[a-f0-9]{2,8}://\\K\\w
+made                   byte  object   n 200  median 1.25  largest 2.47  3238 -> 8005  (?:^|[;:])\\d.*=(?m:$)
+made                   utf8  compile  n  70  median 2.52  largest 4.96  1011896615 -> 5020053218  (?:^|x|yy)ERR\\p{L}+\\.\\.(?m:$)
+made                   utf8  object   n  70  median 1.10  largest 2.06  4325 -> 8908  (?:^|,)=(?:\\w+\\s)*#\\b
+page                   byte  compile  n  11  median 1.68  largest 2.31  28658587 -> 66144284  (?:^|,)"[^"\\n]*"
+page                   byte  object   n  11  median 1.62  largest 2.31  3335 -> 7694  (?:^|x)q[^;]*;(?:$|\\s)
+page                   utf8  compile  n   9  median 1.68  largest 2.07  32582444 -> 67426951  (?:^|,)"[^"\\n]*"
+page                   utf8  object   n   9  median 1.81  largest 2.29  3791 -> 8670  (?:^|,)[a-c]+\\d
+shape                  byte  compile  n  17  median 4.15  largest 5.28  12309574 -> 64978121  (?<=key=)[a-z]+[^#]*d(?:$|^)
+shape                  byte  object   n  17  median 1.29  largest 1.85  3306 -> 6112  ^\\d+@|(?:\\n(?m:^)|\\s)@.*$
+shape                  utf8  compile  n   3  median 1.73  largest 4.49  15169471 -> 68069716  (?<=key=)[a-z]+[^#]*d(?:$|^)
+shape                  utf8  object   n   3  median 1.40  largest 1.45  5883 -> 8503  (?:^|x)[^#]*##(?=;)
+shape (not moved)      utf8  compile  n   3  median 4.39  largest 4.61  194893034 -> 898719811  (?:^|\\s)#(\\p{L}+)$
+shape (not moved)      utf8  object   n   3  median 1.00  largest 1.00  284602 -> 284602  (?:^|,)(\\p{L}+)=(.*)$
+still (not moved)      byte  compile  n  20  median 1.00  largest 1.00  6677712 -> 6688915  ^\\w+\\s
+still (not moved)      byte  object   n  20  median 1.00  largest 1.00  7180 -> 7180  (a|b)*c
+still (not moved)      utf8  compile  n  20  median 1.00  largest 1.00  7122282 -> 7137707  ^(?:a|b)+c
+still (not moved)      utf8  object   n  20  median 1.00  largest 1.00  10596 -> 10596  \\w+@\\w+\\.\\w+
+COST COMPLETE 523
