@@ -15649,7 +15649,8 @@ void pcrec_emit_vm(Ctx *cx, Ast *root)
          * validity entry where the backend carries one (`vm_plan`'s mask).
          * Whether the retry re-enters the embedded search reads the two
          * facts the search body's `retry_win`/`retry_seed` read: the clamp
-         * count and the re-seed row (the edge's rank, entries.c). */
+         * count and the re-seed row (the edge's rank, entries.c). A split
+         * ([ENG-TDFA] U4d) has no attempt loop: its search calls it once. */
         PcrecEntryShape sh = {
             .vm = true,
             .fwd = en.fwd_entries,
@@ -15657,6 +15658,7 @@ void pcrec_emit_vm(Ctx *cx, Ast *root)
             .utf_check = pcrec_utf_check_on(cx),
             .vars = (cx->job->enc_mask & PCREC_ENCE_VAR_VALID) != 0,
             .prefilter_retry = cx->job->fit.prefilter &&
+                !pcrec_fit_split(&cx->job->fit) &&
                 (v.nclamp > 0 || (rs.row && pcrec_cand_reseed(rs.row)->action !=
                                             CAND_RS_A_FIXED)),
             .retry = pcrec_iter_retry_of(cx)->needs != 0,

@@ -29,7 +29,9 @@ scaffolding version, which changes far more often than a release does. See
   says which engine finishes a search. It reads `"vm"` on every artifact
   today: the other form, a search that takes the capture groups from the DFA's
   answer and never runs the backtracking program, is built and tested but is
-  off, and the option that denies it changes nothing until it is on.
+  off, and the option that denies it changes nothing until it is on. The new
+  line is 26 bytes of the emitted code, so a pattern within 26 bytes of a size
+  cap can now be refused, or take a smaller form.
 
 ### Changed
 

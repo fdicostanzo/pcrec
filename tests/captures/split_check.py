@@ -303,6 +303,9 @@ def main():
                 for kv in [] if r['stamps'] == '-' else r['stamps'].split(';'):
                     k, v = kv.split('=')
                     if b.st.get(k, '').strip('"') != v: why = why + ['%s is %s, not %s' % (k, b.st.get(k), v)]
+                # a split's search has no attempt loop: its scan is no retry's edge (entries.c's rank R3)
+                if r['arm'] == 'rank' and 'always_inline)) int rx_prefilter(' in b.text:
+                    why = why + ['the scan is forced inline, ranked as a retry would re-enter it']
                 if t.trace:
                     err = []
                     c = t.art(t.trace, r['opts'], p, [LEVER, *r['args']], err)

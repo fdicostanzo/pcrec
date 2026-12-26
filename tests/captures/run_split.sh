@@ -15,12 +15,11 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
-PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
-HARNESS_BIN="${HARNESS_BIN:-$(dirname "$PCREC")/pcrec-harness}"
+PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"; BIN_DIR="$(dirname "$PCREC")"
+HARNESS_BIN="${HARNESS_BIN:-$BIN_DIR/pcrec-harness}"
 JOBS="${JOBS:-${PROCS:-$(bash "$ROOT_DIR/tests/lib/procs_default.sh")}}"
-for b in "$PCREC" "$HARNESS_BIN"; do
-    [ -x "$b" ] || { echo "FAIL: vm-free-search: no compiler at $b, run \`make\` first" >&2; exit 1; }
-done
+[ -x "$PCREC" ] && [ -x "$HARNESS_BIN" ] ||
+    { echo "FAIL: vm-free-search: no compiler and harness in $BIN_DIR, run \`make\` first" >&2; exit 1; }
 ONLY=text,answers,cases
 if [ "${PCRE2_AVAILABLE:-0}" != 1 ]; then
     echo "SKIP: vm-free-search against libpcre2: libpcre2-8 is not available; only the text over the corpus is asked"
@@ -41,7 +40,7 @@ if [ -z "$CHECK" ] && [ "$ONLY" != text ]; then
 fi
 # The artifact that exports the search alone, which only a program linked with the library can ask for.
 . "$ROOT_DIR/tests/lib/unit_cc.sh"
-LIBPCREC="$(dirname "$PCREC")/libpcrec.a"
+LIBPCREC="$BIN_DIR/libpcrec.a"
 if ! unit_build "$WORKDIR/split_entries" "$SCRIPT_DIR/split_entries.c"; then
     echo "FAIL: vm-free-search: split_entries.c does not build"
     printf 'checks passed: 0\nchecks failed: 1\n'

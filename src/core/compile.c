@@ -2198,6 +2198,16 @@ static const FitRung *fit_walk(const FitSel *s, unsigned labels)
     return fit_rung_of(FIT_REFUSE);
 }
 
+/* [ENG-TDFA] U4d THE SPLIT IS DROPPED: forget this attempt whole and deny the
+ * split, so the caller's next attempt is today's first one. The trace line is
+ * the caller's (`FIT_TRACE` reads the driver's locals). */
+static void split_drop(Ctx *cx, volatile bool *denied)
+{
+    *denied = true;
+    parts_unsay(cx);
+    job_cleanup(cx);
+}
+
 /* Does `decline-split` take this arrival? Asked ahead of the walk, by the
  * recovery point's second landing. */
 static bool split_declines(Ctx *cx, unsigned labels)
@@ -3648,10 +3658,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * Whatever refused it, a limit or a rule of today's compile, is
              * met again there and answered as today. */
             if (split_declines(&cx, labels)) {
-                split_denied = true;
-                parts_unsay(&cx);
                 FIT_TRACE(&cx, fit_rung_of(FIT_DECLINE_SPLIT)->name, 0, "fb-split");
-                job_cleanup(&cx);
+                split_drop(&cx, &split_denied);
                 if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
                 continue;
             }
@@ -4735,10 +4743,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * choose. Asked of every such split, below the threshold too: today's
          * artifact is the larger one and may be past it. */
         if (pcrec_fit_split(&cx.job->fit) && size_term_applies(&cx, &defo)) {
-            split_denied = true;
-            parts_unsay(&cx);
             FIT_TRACE(&cx, fit_rung_of(FIT_DECLINE_SPLIT)->name, 0, "fb-split-term");
-            job_cleanup(&cx);
+            split_drop(&cx, &split_denied);
             continue;
         }
         if (st_phase == ST_DEFAULT) {

@@ -54,4 +54,5 @@ records	-	-fprefilter	split	-	TRACE FINISH dfa nomatch finish-search	(a)$b	-
 records	-	-	split	-	MFPICK landmark .* DFA_SCAN	(foo|bar)	foo|xbar
 records	-	-	split	-	-	^(\d)(\d)$	12|123
 records	-	-	split	-	MFPICKSITE stated DFA_SCAN;MFPICK landmark .* DFA_SCAN	(a)(?<!xa)b	ab|xab
+rank	-	--part-inline-rank=R3	split	-	-	x(ab)c{2,5}y	xabccy|xabcy
 comments	-	-fcomments	split	-	-	(a)(b)	ab

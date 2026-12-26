@@ -5,8 +5,8 @@ SAB_FILE="src/core/compile.c"
 SAB_SUITES="vmfree"
 SAB_DESC='a size refusal of a split is answered by the size term'"'"'s own row first, so the failed attempt is no longer forgotten whole'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5616."
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=vm-free-search --features all -p rx -o - --pattern "(a)b" | grep "^#define RX_VM_SEARCH" >/dev/null && echo REACH-VM-ARTIFACT-UNDER-LEVER'
-SAB_REACH_EXPECT="REACH-VM-ARTIFACT-UNDER-LEVER"
+SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=vm-free-search --features all -p rx -o - --encoding=utf8 --pattern "(\p{L}{4})x" | grep "^#define RX_VM_PREFILTER_WHY \"size cap" >/dev/null && echo REACH-SIZE-CAPPED'
+SAB_REACH_EXPECT="REACH-SIZE-CAPPED"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    return (labels & r->on) && r->applies(&(const FitSel){ .cx = cx });'
