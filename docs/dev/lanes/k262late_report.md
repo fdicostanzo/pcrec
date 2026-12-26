@@ -52,7 +52,8 @@
 |---|---|
 | make strict | clean |
 | k262_needed_proof.rxt | 1,559 pass; on main's compiler 56 of the cases fail |
-| run_prechecks.sh | 429 pass, with the new section 5.13 |
+| run_prechecks.sh | 430 pass, with the new section 5.13 |
+| run_codegen_tests.sh | one red, repaired (see State); the whole script is not re-run since |
 | price, 36 patterns, 322 cells | no normal search over +0.5 %; answers equal but for cured give-ups |
 | the give-up's own extra cost | frames give-up on 64 K: +50 % (1.34 to 2.01 million instructions); step give-up at the default budget: 1.58 s against 1.59 s, within noise |
 | patterns of r377, r379, r381 and 15 everyday ones, every start, against libpcre2 | WRONG 0, NEW 0, ABSENT 0; 66 cured, 16 left (the text holds what is needed) |
@@ -66,4 +67,26 @@
 
 ## State at handoff
 
-Being filled in: the queue jobs 200 to 226 (`k262late`) are the owed runs. Rulings file: no entry.
+**What the change hid, found by re-running older rows.** Some tests and sabotage rows showed a defect by the give-up it caused. The question now answers those, so the detector went blind. The checks that hold a test's text still see their plants.
+- S1104 came out undetected. S316 has the same weakness, by reading. Both now take the test in front and the question away together; both detected.
+- The reseed budget arm of run_codegen_tests.sh went red: its control no longer gave up. Both arms now deny the needed byte, as the VM tests already do, and give the expected answers (run by hand).
+- S5513 was undetected at first (its witness also writes a slot); it has a new witness and is detected.
+- There may be more in suites not run here. I read the other budgeted checks: most deny the needed byte already or use a text that holds it.
+
+**Rows:** S5505 to S5514 detected; S1655, S274, S276, S277, S278, S316, S317, S446, S566, S1103, S1104, S1658 detected. S452 is not measured (the codegen red above); it is in job 208. S5505 and the first job ran before the last test-only commits.
+
+**Clean:** strict, the anchor check, pins (start-set manifests, the kit's census, the corpus counts; nothing lost).
+
+**Owed, all queued on the box, none seen green:**
+
+| job (`-k262late-`) | what | when |
+|---|---|---|
+| 207 rows3 | ten more rows that lean on budgets | running |
+| 208 rows4 | S370, S371, S372, S452 | before 00:15 or from 02:50 |
+| 201 movers | whole corpus, byte and utf8: gates REFUSED, OTHER, MISSED | the same |
+| 202 suites | vm, mrl, findings, callouts, framebuffer, findall | the same |
+| 205 axesfile | every axis on the new file; reads unlisted give-ups, not the corpus floors | from 02:50 |
+| 210 codegen, 211 sections, 212 identity, 213 san | the gates | from 02:50 |
+| 221 to 224 sweep, 225 long, 226 work | 110,000 patterns in four parts, 5,000 long, 10,000 with a work budget | from 02:50 |
+
+The jobs run the worktree as it stands, so it must stay in place until they end. Cloud runs are main's: the full sabotage matrix is the one that would find another blinded row. Rulings file: no entry.
