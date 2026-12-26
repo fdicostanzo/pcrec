@@ -64,4 +64,6 @@ Lane caretrmfix, 2026-12-25. No change of behaviour in `src/`: comments only.
   green: **0 movers, 0 asymmetric** in every stream over 8,694 corpus pattern rows (dfa: default and registry dumps, the
   streams that run there, 5,814 compiled; vm: also the VM C, the VM listing and 40 producing composition files, 8,015
   compiled). Self-check passed in both. Not run: `facts`, whose `used` column moves by ruling R-2.
+- **Cloud `test` at `a9f7a504f`, registry:** `SA_ANY` is a bit name, added beside `SA_BOT` and `SA_GSTART` on the allowlist
+  of `tests/registry/limits_check.sh`, with its reason. That check by hand: 46 passed, 0 failed.
 - **OWED.** `202-caretrm-final-sections` (from 02:50) tests this tip; no test section has run on it.
