@@ -1255,3 +1255,15 @@ No kit session is open: a main lane builds both sides in one commit with their p
 ## R-61 (main, 2026-12-23): `pcrec_mf_art_begin` reads the measured rows once per row (K223)
 
 The last open site of K223 (docs/dev/known_issues.md; its table has the figures: 1,000 to 8,000 measured rows cost 46 / 98 / 294 / 1,053 M instructions). `pcrec_mf_art_begin` (memfn/src/compose.c) should grow with its input like the others. No byte of the kit's text may move. A growth case goes beside the ones in tests/resource Section 1f. No hurry: only a measurement set far larger than any we ship shows it.
+
+## R-62 (main, 2026-12-26): the window search's byte loop, where its test is long (build go D238)
+
+Evidence: docs/dev/lanes/findwhy_report.md (143 patterns whose window search finds its stop by a byte loop).
+
+- FACT: at a window site with no offered table the WALK row's text is a chain of compares. Its cost against the DFA's own table walk, by the number of compares: 1.07 at two, 1.5 at three or four, 2.0 at five to eight, 2.9 above.
+- FACT: the finding loop's step and the caller's step after a near miss are the same statement; gcc 15.2 joins them, and one jump a byte becomes three. Where nearly every byte stops the loop (`(?m).$`) the joined form is the better one (1.40).
+- NEED: a row of its own in the search renderer table, above B-walk, for a stop test of four compares or more and no offered table, with its measured basis; scalar. The rows of that frame take no predicate today; opening that is part of the request.
+- NOT ASKED: the SIMD rows, the choice of WALK itself, K249.
+- DONE WHEN: a rule frozen before the run holds on patterns and texts the night run did not use, here and on the Mac.
+
+No kit session is open: a main lane builds it in the kit's rules (memfn/NOTES.md).
