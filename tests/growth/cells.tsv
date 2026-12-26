@@ -34,8 +34,8 @@
 #   NFA states 131,072 (PCREC_MAX_NFA_STATES): z_b 131067, z_look/z_nlook/z_cilook 131068, z_lookb 131067,
 #     z_cls/lit/cat_ncgrp/uni 131069, anchors 131070, z_mid 131066.  VM nodes 131,072 (PCREC_MAX_VM_NODES): alt_cap
 #     17772, cat_grp 65535, named 65535.  Emitted code 500,000 bytes (PCREC_MAX_VM_EMIT_CODE_BYTES,
-#     raise 0): alt_lit 70590 (a limit cell's artifact carries a main(), which counts; its stability twin has none and
-#     is refused from 70707 (its cell stays at 70773); 70657 until abi 117's early-end check added 465 fixed bytes, 2026-12-22).  The empty (`(?:)`) and inl (`(?i)(?-i)`) spine families are ORDINARY stability cells at
+#     raise 0): alt_lit 70586 (a limit cell's artifact carries a main(), which counts; its stability twin has none and
+#     is refused from 70707 (its cell stays at 70773); 70657 until abi 117's early-end check added 465 fixed bytes, 2026-12-22; 70590 until the reverse floor's line `search_from = handoff_position;`, 36 bytes, landed 2026-12-25).  The empty (`(?:)`) and inl (`(?i)(?-i)`) spine families are ORDINARY stability cells at
 #     the SHIPPED limits (raise 0, 1,000,000 units): PASS = the emitted-code cap refuses them (5.0 MB / 11.0 MB of C
 #     against 500,000); K156 closed as not a defect, the caps-lifted variants dropped (review r74 VERDICT-1).
 #   count limits (bisected 2026-11-21, one unit past = refused): cnt `(?:ab){2,5}` x 9362 / 9363 (NFA states, raise 1);
@@ -75,7 +75,7 @@ cat_grp	spine	-	(a)	-	-	-	-	65535	budget	1	limit	compile:norun=limit-cell-matche
 cat_grp_past	spine	-	(a)	-	-	-	-	65536	budget	1	stability	refuse:VM exceeds	PCREC_MAX_VM_NODES	spine/cat_grp	-
 named	spine	-	(?<n{i}>a)	-	-	-	-	65535	budget	1	limit	compile:norun=limit-cell-matcher-cost	PCREC_MAX_VM_NODES	spine/named	-
 named_past	spine	-	(?<n{i}>a)	-	-	-	-	65536	budget	1	stability	refuse:VM exceeds	PCREC_MAX_VM_NODES	spine/named	-
-alt_lit	spine	-	{i}x	|	-	-	-	70590	budget	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/alt_lit	-
+alt_lit	spine	-	{i}x	|	-	-	-	70586	budget	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/alt_lit	-
 alt_lit_past	spine	-	{i}x	|	-	-	-	70773	budget	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/alt_lit	-
 alt_cap_emit	spine	-	({i}x)	|	-	-	-	799	budget	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/alt_cap_emit	-
 alt_cap_emit_past	spine	-	({i}x)	|	-	-	-	802	budget	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/alt_cap_emit	-

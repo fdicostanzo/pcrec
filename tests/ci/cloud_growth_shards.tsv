@@ -1274,7 +1274,7 @@ matrix/neglook.none.last.lit@251	85	0.3	runner measured
 matrix/neglook.opt.last.bref@251	85	0.3	runner measured
 matrix/neglook.plus.second.bref@15	85	4.9	runner measured-red-shard
 spine/alt_cap_past@17773	85	6	runner measured
-spine/alt_lit@70590	85	43	ESTIMATE mean of 15 measured spine/limit cell(s) 43.0s
+spine/alt_lit@70586	85	43	ESTIMATE mean of 15 measured spine/limit cell(s) 43.0s
 spine/lit_ship_past@131070	85	0.9	runner measured
 spine/z_look@131068	85	1.8	runner measured
 depth/brefsrep@250	86	5.4	runner measured
