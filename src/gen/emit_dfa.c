@@ -9501,7 +9501,10 @@ void pcrec_emit_req_attempt_reentry(Ctx *cx, StrBuf *c, const char *ind)
  *
  * THE DFA HAT IS `-bounded`-ONLY. A seeded machine carries a class context,
  * and a class context is a `views` machine (`unanch_start`'s `wctx`), so its
- * skip stops at `n - 1`; §6.4.3 item 3 measured 170 of 170. `pf_dfa_start_set`
+ * skip stops at `n - 1`; §6.4.3 item 3 measured 170 of 170. (Seeded by the
+ * `present` row alone it is no `views` machine, and `T` is never within `E`: a
+ * byte that begins no match takes the offset-0 start to another state, so any
+ * byte that stays is one of `T`'s, outside `E`.) `pf_dfa_start_set`
  * ASSERTS it rather than leaning on that reading, so no unbounded DFA-hat
  * form is built at all: `first-class` serves the VM route alone, and
  * sabotage S481-S484 plant the two bounded forms' landings. */

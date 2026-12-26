@@ -132,25 +132,30 @@ def emit(pcrec, d, pat, enc):
     return open(d + "/rx.c", encoding="latin1").read()
 
 
+def counts(pcrec, pat, enc, prefix, unit, suffix, late=0):
+    """(return code, bytes of text, blocks entered, bytes scanned) of one search, at n, 2n and 4n"""
+    with tempfile.TemporaryDirectory(prefix="needlevel.") as d:
+        emit(pcrec, d, pat, enc)
+        open(d + "/drv.c", "w").write(DRV)
+        subprocess.run([CC, "-O1", "-w", "-fsanitize-coverage=trace-pc", "-I" + d, "-c",
+                        d + "/rx.c", "-o", d + "/rx.o"], check=True)
+        subprocess.run([CC, "-O1", "-w", "-I" + d, d + "/drv.c", d + "/rx.o", "-o", d + "/x"],
+                       check=True)
+        return [tuple(map(int, subprocess.run(
+            [d + "/x", prefix, unit, str(N * m // len(unit)), suffix, str(late)],
+            capture_output=True, timeout=120, check=True).stdout.split())) for m in (1, 2, 4)]
+
+
 def level(a):
     pcrec, (pat, enc, prefix, unit, suffix, cap, scap, *late) = a
     late = late[0] if late else 0
     name = "level %s (%s, %r)" % (pat, enc, "%s (%s)*%s" % (
         prefix.decode() if len(prefix) < 40 else "%d bytes" % len(prefix), unit.decode(), suffix.decode()))
     name += " from %d times its length" % late if late else ""
-    with tempfile.TemporaryDirectory(prefix="needlevel.") as d:
-        try:
-            emit(pcrec, d, pat, enc)
-            open(d + "/drv.c", "w").write(DRV)
-            subprocess.run([CC, "-O1", "-w", "-fsanitize-coverage=trace-pc", "-I" + d, "-c",
-                            d + "/rx.c", "-o", d + "/rx.o"], check=True)
-            subprocess.run([CC, "-O1", "-w", "-I" + d, d + "/drv.c", d + "/rx.o", "-o", d + "/x"],
-                           check=True)
-            got = [tuple(map(int, subprocess.run(
-                [d + "/x", prefix, unit, str(N * m // len(unit)), suffix, str(late)],
-                capture_output=True, timeout=120, check=True).stdout.split())) for m in (1, 2, 4)]
-        except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as e:
-            return False, "%s: %s" % (name, e)
+    try:
+        got = counts(pcrec, pat, enc, prefix, unit, suffix, late)
+    except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as e:
+        return False, "%s: %s" % (name, e)
     # a count of 0 is a build without the instrumentation, never a fast search
     # and one of 0 bytes scanned is a `memchr` the driver's did not stand in for
     ok = all(rc == 0 and 0 < b <= cap * n and 0 < c <= scap * n for rc, n, b, c in got)

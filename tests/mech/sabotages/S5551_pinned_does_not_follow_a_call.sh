@@ -1,6 +1,7 @@
 # S5551 -- [caret U-A3] the scan-choice row `pinned` asks the anchor of the text and not of what a call runs.
 #
-# WHAT IT BREAKS. `(?<n>^a){0}(?&n)b` is taken for a one-pass search (r383 F2).
+# WHAT IT BREAKS. `(?<n>^a){0}(?&n)b` begins a one-pass search it does not need (r383 F2). The machine's own walk
+# then ends that run (`one-attempt`), so what is lost is one compile, never the one attempt: the check reads the lever's line.
 #
 # WHERE IT IS SEEN. tests/codegen/run_fallback_table.sh section (g): one_pass_caret_check.py, SHAPES.
 SAB_ID="S5551-pinned-does-not-follow-a-call"

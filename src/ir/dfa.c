@@ -720,10 +720,14 @@ static void ctx_atoms(Ctx *cx, Dfa *d, const uint32_t *chrv)
         while (d->atomvec[a] != chrv[c]) a++;
         d->chrctx[c] = (uint8_t)a;
     }
-    /* clsctx: some live entry is one a pattern's node reads (not the gate's). */
+    /* clsctx: some live entry is an A_CTX set. Not the gate's, and not
+     * `present`'s: going forward only the byte BEFORE a position is asked for
+     * it, so no accept varies with the next byte and no skip needs the D11
+     * bound; the reverse machine's one varying accept, at offset 0, is the
+     * by-class table's. */
     d->clsctx = false;
     for (int k = 0; k < d->nctx; k++)
-        if (ctx_entry_live(d, k) && d->ctx[k].row != CTXROW_NOSTART)
+        if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_CTX)
             d->clsctx = true;
 }
 

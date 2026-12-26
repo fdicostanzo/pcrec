@@ -5,10 +5,13 @@ test-only lever `--harness=one-pass-caret` (docs/design/caret_scan_design.md, un
 HBIN is build/pcrec-harness.
 SHAPES: which patterns take the one-pass search and which keep today's, and what a first run that did not fit became (the
   lever's FIRSTRUN lines). By hand, from the design's list. Every other pattern's artifact must be TODAY'S to the byte.
-MESSAGES: each line the compiler says is said once, and is the shipped artifact's.
+MESSAGES: what a compile that built two artifacts says of the one it ships: these lines, in order, once each, and a
+  size line that states the shipped artifact's own size (r385 F2: counting the lines let the other one's through).
 ANSWERS: one_pass_caret_cells.tsv, libpcre2's answers recorded by `--record`: a search from every start and a match-here at
   every position with captures, and the find-all list. Read under the lever; the default is asked too, so a cell only
   one of them misses is told apart from a cell recorded wrong.
+PRICES: a pattern that moved, on its own tail over and over without the byte every match needs (r385 F1), costs at most
+  PRICE_CAP of today's search: basic blocks and bytes read, both counted, today's artifact beside it.
 WORK: the texts on which a lost test for a needed byte or run costs a walk (needed_level.py's measure and caps).
 Re-record after editing CELLS:  one_pass_caret_check.py --record"""
 import concurrent.futures as cf, ctypes, ctypes.util, os, re, subprocess, sys, tempfile
@@ -23,6 +26,11 @@ CC = os.environ.get("CC", "gcc")
 # two hundred captures under a count: a small machine and a VM program that fits only at a smaller unroll factor
 MANY = "(?:^|x)(?:%s){3,20}z" % "|".join("(%s%s)" % (a, b) for a in "abcdefghijklm" for b in "abcdefghijklmnop"[:16])[:200 * 5 - 1]
 
+# a VM program of thirty captures under a count and three hundred beside it: over the code limit, written to its end, and
+# under the limit at a smaller unroll factor that saves less than a quarter
+MOSTLY_FLAT = "(?:^|x)(?:%s){3,20}%sz" % ("|".join("(%s%s)" % (a, b) for a in "ab" for b in "abcdefghijklmnop")[:30 * 5 - 1],
+                                          "".join("(%s%s)?" % ("nopqrstuvw"[i % 10], chr(97 + i // 10 % 26)) for i in range(300)))
+
 # (options, pattern, DFA_SCAN or "today" for today's artifact, the compile's own FIRSTRUN lines)
 SHAPES = [
     ("", r"(?:^|b)[a-c]+\d", "landmark-walk", ""),
@@ -35,11 +43,17 @@ SHAPES = [
     ("", r"(?<=key=)[a-z]+[^#]*d(?:$|^)", "unanchored", ""),
     ("", r"\w$|^x\s\b$|\s$", "compound", ""),                  # K261's pattern: a split, as today
     ("-e utf8", r"(?:^|\s)\p{L}+\d", "unanchored", "lost-match-here drop-anchored > held ships"),
+    # ends at the text's end: read back from there where nothing is lost by it, never where that drops the test for a
+    # needed byte, or for a needed run that names no single byte
+    ("", r"(?:^|\s)(\w+)$", "rev-end", ""),
+    ("", r"(?:^|\s)#(\w+)$", "unanchored", ""),
+    ("", r"(?:^|\s)(?i:todo)(\w*)$", "unanchored", ""),
     # one attempt today, one attempt still: the tree says so, or the machine does
     ("", r"(?<n>^a){0}(?&n)b", "today", ""),
     ("", r"^abc|(?!)x", "today", "ended one-attempt"),
     ("", r"^abc|\b\Bx", "today", "ended one-attempt"),
     ("", r"a{0,4}^", "today", "ended one-attempt"),
+    ("", r"^abc|(?<=ab)(?<!b)x", "today", "ended one-attempt"),   # dead only where the priming table says which starts exist
     # the rows before `ordinary`
     ("", r"(?m)^abc", "today", ""),
     ("", r"(?:^|\Ga)b", "today", ""),
@@ -53,9 +67,15 @@ SHAPES = [
     ("-e utf8", r"(?:^|\s)\p{L}+\d\p{L}+", "today", "ended decline-dfa-size"),
     ("-e utf8 --size-cap=refuse", r"(?:^|\s)\p{L}+\d", "today", "ended refuse"),
     ("", MANY, "today", "ended prefilter-collapse"),
+    ("", MOSTLY_FLAT, "today", "ended unroll-rescue"),
     ("", r"(?:^|x)[ab]*a[ab]{12}c", "today", "lost-match-here match-here-limit > held dropped"),
+    # a listing is written once, so its artifact is not held: the run ends where the match-here machine is lost
+    ("--emit-facts", r"(?:^|x)[ab]*a[ab]{12}c", "today", "ended match-here-limit"),
 ]
-SAYS = [("-e byte", r"(?:^|x)[ab]*a[ab]{12}c", 3), ("-e utf8", r"(?:^|\s)\p{L}+\d", 3)]   # lines the compiler says
+# (options, pattern, how each line the compiler says begins, a word it holds). The first ships today's artifact, whose
+# lines SHAPES compares with today's; one of them is of a part that was thrown away, today as here ([COMPOUND]).
+SIZE, NOTE = "pcrec: warning: large artifact: ", "pcrec: note: the emitted-size cap forced a smaller artifact: dropped the "
+SAYS = [("-e utf8", r"(?:^|\s)\p{L}+\d", (SIZE, NOTE + "landmark walk", NOTE + "optional anchored match-here machine"))]
 
 # (encoding, pattern, subjects)
 CELLS = [
@@ -80,11 +100,31 @@ CELLS = [
     ("byte", r"(?:^|\n)$", ["a\n", "\n\n", ""]),
     ("byte", r"\w$|^x\s\b$|\s$", ["x ", "ab", "a b "]),
     ("byte", r"(?:^|,)a.*zz", ["azz,azz", "ba,azz", "a,z"]),
+    # ends at the text's end: read back from there, and not, for a needed byte's sake
+    ("byte", r"(?:^|\s)(\w+)$", ["ab", "ab cd\n", "a,b", " a"]),
+    ("byte", r"(\A|\s)@(\w+)\z", ["@ab", "a @b", "a@b", "@a @b"]),
+    ("byte", r'(^|,)"[^"]*$', ['"a', 'a,"b\n', 'a"b', '"a","b']),
+    ("byte", r"(^|\s)ERR(?:\w+\s)*=\z", ["ERRa b =", "a ERR=", "aERR=", "ERR ERR="]),
     ("utf8", "(?:^|\u00e9)a+", ["a\u00e9aa", "\u00e9a", "xa\u00e9"]),
     ("utf8", r"(?:^|\s)\p{L}+\d", ["\u00e9a1 b2", "x\u00e91", "a \u00e91"]),
-    ("utf8", "(?:^|[^a])\u00e9$", ["\u00e9", "\u20ac\u00e9", "a\u00e9\n"]),
+    ("utf8", "(?:^|[^a])(\u00e9)$", ["\u00e9", "\u20ac\u00e9", "a\u00e9\n"]),
 ]
-FLOORS = (24, 23, 77)      # shapes, patterns with answers, texts
+FLOORS = (30, 27, 93, 9)   # shapes, patterns with answers, texts, prices
+
+# (pattern, unit, suffix): the unit is the pattern's tail. Read back from the end these cost 48 to 187 times today's
+# instructions. The last but one holds the needed run and a match.
+PRICES = [
+    (r"(?:^|\s)#(\w+)$", b"a", b""),
+    (r"(\A|\s)@(\w+)\z", b"a", b""),
+    (r"(?:^|;)\s*(\w+)=(\w*)$", b"a", b""),
+    (r"(?:^|\s)TODO:\s*(.*)$", b"a", b""),
+    (r'(^|,)"[^"]*$', b"a", b""),
+    (r"(?s)(?:^|\n)BEGIN(.*)$", b"a", b""),
+    (r"(?:(b|c)|^\b)*ba{1,3}.*+$", b",a", b""),
+    (r"(^|\s)ERR(?:\w+\s)*=\z", b"ab ", b"ERRab ="),
+    (r"(?:^|\s)(?i:todo)(\w*)$", b"a", b""),
+]
+PRICE_CAP, FIXED = 1.25, 60     # times today's count (the page's margin), and what a call costs at any length
 
 # needed_level.py's cells, under the lever: (pattern, encoding, prefix, unit, suffix, blocks a byte, bytes scanned a byte)
 FEW = needed_level.FEW
@@ -154,11 +194,11 @@ def record():
 
 
 def emit(cc, opts, pat, d):
-    """(exit code, artifact, the compiler's own lines, FIRSTRUN lines of the compile itself)"""
-    f = d + "/rx.c"
-    r = subprocess.run(cc + ["-p", "rx", "--features", "all", "-o", f] + opts.split() + ["--pattern", pat], capture_output=True, timeout=120)
+    """(exit code, artifact or listing, the compiler's own lines, FIRSTRUN lines of the compile itself)"""
+    f = d + "/rx.c"; lists = "--emit-" in opts
+    r = subprocess.run(cc + ["-p", "rx", "--features", "all"] + ([] if lists else ["-o", f]) + opts.split() + ["--pattern", pat], capture_output=True, timeout=120)
     er = r.stderr.decode("utf8", "replace").split("\n")
-    return (r.returncode, open(f, encoding="utf8", errors="replace").read() if r.returncode == 0 else "",
+    return (r.returncode, "" if r.returncode else r.stdout.decode("utf8", "replace") if lists else open(f, encoding="utf8", errors="replace").read(),
             [l for l in er if l.startswith("pcrec: ")], [" ".join(l.split("\t")[2:]) for l in er if l.startswith("FIRSTRUN\t-\t")])
 
 
@@ -177,9 +217,23 @@ def shape(a):
 
 
 def says(a):
-    hbin, (opts, pat, n) = a
-    with tempfile.TemporaryDirectory(prefix="onepass.") as d: m = emit([hbin, "--harness=one-pass-caret"], opts, pat, d)[2]
-    return len(m) == n and len(set(m)) == n, "messages %s %s: %d lines, %d different, expected %d" % (pat, opts, len(m), len(set(m)), n)
+    hbin, (opts, pat, want) = a
+    with tempfile.TemporaryDirectory(prefix="onepass.") as d: _, c, m, _ = emit([hbin, "--harness=one-pass-caret"], opts, pat, d)
+    name = "messages %s %s: " % (pat, opts)
+    if len(m) != len(want) or not all(l.startswith(w) for l, w in zip(m, want)):
+        return False, name + "said %s, expected %s" % ([l[:90] for l in m], list(want))
+    said = [int(l[len(SIZE):].split()[0]) for l in m if l.startswith(SIZE)]
+    # the line counts the generated source without its comments, and the text's own `#include` of the header
+    return all(abs(n - len(c)) * 100 <= len(c) for n in said), name + "%d lines, a size of %s, the artifact has %d" % (len(m), said, len(c))
+
+
+def price(a):
+    hbin, (pat, unit, suffix) = a
+    name = "price %s on %s repeated: " % (pat, unit.decode())
+    try: off, on = (needed_level.counts([hbin] + l, pat, "byte", b"", unit, suffix) for l in ([], ["--harness=one-pass-caret"]))
+    except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as e: return False, name + str(e)
+    ok = all(x[:2] == y[:2] and x[2] > 0 and y[2] > 0 and x[3] > 0 and all(q <= PRICE_CAP * p + FIXED for p, q in zip(x[2:], y[2:])) for x, y in zip(off, on))
+    return ok, name + "blocks %s, today %s; bytes scanned %s, today %s; cap %.2f times" % ([y[2] for y in on], [x[2] for x in off], [y[3] for y in on], [x[3] for x in off], PRICE_CAP)
 
 
 def answers(a):
@@ -208,10 +262,11 @@ def main():
     with cf.ThreadPoolExecutor(int(os.environ.get("PROCS") or os.cpu_count() or 1)) as ex:
         r = [ex.submit(shape, (hbin, s)) for s in SHAPES] + [ex.submit(says, (hbin, s)) for s in SAYS]
         r += [ex.submit(answers, (hbin, e, p, rows)) for (e, p), rows in cells.items()]
+        r += [ex.submit(price, (hbin, c)) for c in PRICES]
         r += [ex.submit(needed_level.level, ([hbin, "--harness=one-pass-caret"], c)) for c in WORK]
         r = [x.result() for x in r]
-    if (len(SHAPES), len(cells), nt) < FLOORS or [(e, p) for e, p, _ in CELLS] != list(cells):
-        r.append((False, "a list lost a member, or the recorded answers are not CELLS' (--record): %d shapes, %d patterns, %d texts" % (len(SHAPES), len(cells), nt)))
+    if any(n < f for n, f in zip((len(SHAPES), len(cells), nt, len(PRICES)), FLOORS)) or [(e, p) for e, p, _ in CELLS] != list(cells):
+        r.append((False, "a list lost a member, or the recorded answers are not CELLS' (--record): %d shapes, %d patterns, %d texts, %d prices" % (len(SHAPES), len(cells), nt, len(PRICES))))
     for ok, line in r: print(("PASS: " if ok else "FAIL: ") + "one-pass caret " + line)
     return any(not ok for ok, _ in r)
 
