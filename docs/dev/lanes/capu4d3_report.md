@@ -1,6 +1,7 @@
 # capu4d3: [ENG-TDFA] U4d-iii, the split of search and match-here, built switched off
 
-Branch lane/capu4d3 from 5fc9d7e05. abi 121, one event. No default artifact moves but for the new stamp line.
+Branch lane/capu4d3 from 5fc9d7e05. abi 121, one event. No default artifact moves but for the new stamp line. That line is 26 bytes of code and total, so a pattern
+within 26 bytes of a size cap can now be refused or take a smaller form, as at every abi step that adds a stamp (r388 F1, accepted).
 
 ## Summary
 
@@ -50,15 +51,20 @@ ON, over the corpus: 514 of 7,226 patterns split, 53 of them utf8.
 The OFF run, the ON corpus run and the generated run came before the last source edit (condition 3's restatement). Jobs `same`, `off`
 and `anch` carry them over to the final source.
 
+## Repairs of review r388 (lane capu4d3fix, lane/capu4d3fix)
+
+- F2: `prefilter_retry` is false on a split; row `rank` in split_cases.tsv, a check in split_check.py, sabotage S5622, design 4.2.
+- F3: S5601, S5606, S5607, S5616 now probe the site (each probe run green on the sound build). F6: `split_drop`; S5606 re-aimed.
+- F1: above and in the CHANGELOG. F5: listed in [ENG-TDFA]'s row.
+- Reds: four twin pins re-pinned (with `RX_VM_SEARCH "vm"` cut out each hashes to the old pin); four manifest rows +26 (that line);
+  the three [K37] lines were no compiler calls (two path assignments, one existence test), rewritten in run_split.sh; no allowlist row.
+- `tests/ci/cloud_mech_shards.tsv` regenerated for S5622. Gate script: capu4d3_evidence/fixgate.py.
+
 ## State at handoff
 
-- **OWED, in the box queue** behind joinphase1's jobs. Keys `240-capu4d3-*` (`scripts/boxqueue status`), nine independent jobs:
-  `regcore` (test-registry, test-core), `codegen`, `anch` (test-anchored-match with the whole new gate, whose time is not yet known), `vm` (with
-  test-fallback-table, test-partlayout), `pref` (with collapse, rxtsource), `comp` (with cli, spec, plan-lint); `same` (the lever build
-  before and after the last edit, corpus and generated); `off` (the OFF compare again); `long` (long texts and caller buffers, about 1,200
-  patterns). They use this worktree's build: leave it in place until they end.
-- **Reds to expect there**: the identity gate in `codegen` (pins move at landing), and any hand-written count that a new axis row, fallback row
-  or abi 121 moves. The registry's axis count is already 326. Any other red is mine to fix: resume me with it.
-- **Owed to main**: a code round; the cloud `mechrows` run for S5600 to S5621 (the local plants used a scratch copy, not the matrix); the
-  full cloud suite; asan and ubsan of the new check; at landing, the identity gate's two pins.
+- Repair runs: box-queue keys `240-capu4d3fix-*`, eight independent jobs (gate, registry, cpset, core, anch, codegen, strict,
+  mech = S5601 S5606 S5607 S5616 S5622). Verdicts: see "Repair verdicts" below. Red expected in `codegen`: the identity gate.
+- The parent lane's `240-capu4d3-*` jobs run on worktrees/capu4d3 (fa58e369f): leave it until they end.
+- Owed to main: the cloud `mechrows` run for S5600 to S5622; the full cloud suite; asan and ubsan of the new check; at
+  landing, the recursion identity gate's two pins.
 - The switch-on, U4d-iv, is not started. It waits for loop-mend (D238), and it owns the README and guide sentences.
