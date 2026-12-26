@@ -62,8 +62,9 @@ and `anch` carry them over to the final source.
 
 ## State at handoff
 
-- Repair runs: box-queue keys `240-capu4d3fix-*`, eight independent jobs (gate, registry, cpset, core, anch, codegen, strict,
-  mech = S5601 S5606 S5607 S5616 S5622). Verdicts: see "Repair verdicts" below. Red expected in `codegen`: the identity gate.
+- Repair verdicts at 82f81a06c, all green: registry, core, cpset, anchored-match, codegen, strict; mech S5601 S5606 S5607
+  S5616 S5622 reach and DETECTED. Gate against fa58e369f (7,226 corpus + 9,000 generated): default and lever-on text equal;
+  under `--part-inline-rank=R3` only the split's scan head moves (352). Cloud run 51976087012's reds: these three only.
 - The parent lane's `240-capu4d3-*` jobs run on worktrees/capu4d3 (fa58e369f): leave it until they end.
 - Owed to main: the cloud `mechrows` run for S5600 to S5622; the full cloud suite; asan and ubsan of the new check; at
   landing, the recursion identity gate's two pins.
