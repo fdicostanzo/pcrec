@@ -221,7 +221,7 @@ The needed run is stated up to 32 positions and there is one, chosen without ask
 - Checked for their anchors only, runs owed: S4938, S4940, S5360, S1102 and the six rows that are back at their older text (S269, S274, S276, S5224, S5276, S775).
 - `--engine=dfa` and `--engine=vm` on the case file: 0 mismatches, 0 undocumented refusals; the driver ends red on its whole-corpus floors.
 - `run_lookaround_diff.sh`'s pin by its own extractor: 138 to 236, the 98 new blocks. The script itself has not run.
-@@PINS@@
+- Pins re-made by the tool: 0 lost, 0 problems. The corpus is 174 blocks larger: the 98 here and 76 of lane k263's file. The cloud shard table is re-made and every kind holds its population.
 
 ### Owed
 
