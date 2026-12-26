@@ -6,6 +6,8 @@ file of `flags<TAB>pattern` lines given by --pats F), gcc -O2, byte encoding, on
   cuts     the needed run without its last position, over and over
   half     prose, and one cut of the run at the end
   held     prose, and the whole run at the end
+  byte     prose, and the stamped needed byte at the end (where the run does not hold it)
+--cut TEXT: one more column, the last compiler's C without its one line that holds TEXT (which line costs it, D233)
 Every compiler must give the same answer (a give-up is printed as a negative code)."""
 import ctypes as C, os, re, subprocess, sys, tempfile
 PROSE = b'the old man sat by the river and read a book of tales until the sun went down over the hills '
@@ -35,6 +37,12 @@ def main():
         i = bins.index('--pats')
         pats = [(tuple(l.split('\t')[0].split()), l.rstrip('\n').split('\t')[1]) for l in open(bins[i + 1])]
         del bins[i:i + 2]
+    cut = None
+    if '--cut' in bins:
+        i = bins.index('--cut')
+        cut = bins[i + 1]
+        del bins[i:i + 2]
+        bins.append(bins[-1])
     cnt = C.CDLL(so).count_call
     cnt.restype = C.c_longlong
     cnt.argtypes = [C.c_void_p, C.c_char_p, C.c_size_t, C.c_void_p, C.POINTER(C.c_int)]
@@ -48,8 +56,18 @@ def main():
             c = '%s/%d/o.c' % (d, i)
             subprocess.run([b, '-p', 'rx', '--features', 'all', *fl, '-o', c, '--pattern', p], check=True)
             t = open(c).read() + open(c[:-2] + '.h').read()
+            if cut and i == len(bins) - 1:
+                ls = open(c).read().split('\n')
+                hit = [k for k, l in enumerate(ls) if cut in l]
+                if len(hit) == 1:
+                    ls[hit[0]] = ''
+                    open(c, 'w').write('\n'.join(ls))
+                else:
+                    why.append('CUT HITS %d LINES' % len(hit))
             why.append(re.search(r'REQ_WHY "([^"]+)', t).group(1))
             run = one_run(t)
+            nb = re.search(r'#define RX_REQ_BYTE +"(\d+)"', t)
+            nb = bytes([int(nb.group(1))]) if nb else b''
             nc = int(t.split('#define RX_NCAPS', 1)[1].split()[0].strip('()'))
             subprocess.run(['gcc', '-O2', '-w', '-shared', '-fPIC', '-o', c + '.so', c], check=True)
             fs.append(C.CDLL(c + '.so').rx_search)
@@ -59,6 +77,8 @@ def main():
             prose = (PROSE * (size // len(PROSE) + 1))[:size]
             texts = [('lack', prose), ('cuts', ((run[:-1] + b' ') * size)[:size]),
                      ('half', prose[:-len(run)] + run[:-1] + b' '), ('held', prose[:-len(run)] + run)]
+            if nb and nb not in run:
+                texts.append(('byte', prose[:-3] + b' ' + nb + b' '))
             if head:
                 texts.insert(1, ('first', b'the ' + head + prose[5:]))
             for name, t in texts:

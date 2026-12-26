@@ -594,6 +594,7 @@ asked by `pcrec_emit_req_byte_check` `:1375`, `req_lead_byte` `:7280`,
 | # | row | deny | predicate | map | pop (a/b) |
 |---|---|---|---|---|---|
 | P1 | `none` | — | `req_none_applies` `:7193` (no `req_byte` and no `req_run` of length ≥ 2) | `NONE` | 1,178 |
+| P1b | `behind-scan` ([K262], 2026-12-25) | — | `req_behind_scan_applies`: a VM hybrid whose scan does not prove the necessary bytes, not a frameless one-attempt program, and P2, P3 or `untestable` declines | `PRESENCE` | — |
 | P2 | `one-attempt` | — | `req_one_attempt_applies` → `req_route_one_attempt` `:7135` (VM arm: BOUND(`CR_VM`) ≠ `all` ∧ (exact hybrid ∨ frameless); DFA arm: route ATTEMPT ∧ BOUND(`CR_ATTEMPT`) ≠ `all`) — RESTATED today, a BOUND read after C5b [r2 sound-M5] | `NONE` | 263 |
 | P3 | `dominated` | — | `req_dominated_applies` `:7201` → `req_byte_dominated_by` `:7171` over `dfa_cand_scan` (reads NEXT) | `NONE` | 1,198 |
 | P4 | `set-leads` | 45 | `req_set_leads_applies` `:7212` | `PRESENCE` | stamps `"emitted"`; deny-delta 14 (a/b), 8 (a/u) |

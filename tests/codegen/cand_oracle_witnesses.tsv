@@ -39,6 +39,9 @@ window-none	-	a(b|c)+d
 # Stamps moved on the old witness (lane l2fix, review r140 RESEED-1): `RX_DFA_PREFILTER` `byte-class` ->
 # `handoff` and `RX_REQ_RUN` "none" -> `[61-7a]746865`; `RX_VM_RESEED` stayed `adaptive-dense`.
 presence-none	-	[a-z](?=[a-z][a-z])
+# [K262] the scan is one memchr for the Z and does not prove the s; asked ahead of one-attempt, dominated, untestable
+behind-scan	--features all	Z(\w+)(?<=(s))
+behind-scan	--features all	^(?=([a-z]+)+@)a(?=(@))
 one-attempt	-	^(a)(b|c)
 dominated	--memfn=no-window-search	foo\b
 # [KEEP] (lane keepbyte): the scan runs `foo`, nothing implies `,`; the deny lands on dominated

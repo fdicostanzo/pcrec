@@ -390,6 +390,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     status (2026-12-25): not started, no go
     trigger: the next edit of src/facts/req.c for its own reason, or the owner's word
     witness: `(?=([a-z]+)+@)a` on 30 `a`s gives up (-2), with and without `^`; the needed `@` is never tested. A change of the FACT (src/facts/req.c), not of a reader; the byte may stand past the match's end, so every reader that places it inside the match is checked first
+    also (review r379 C, 2026-12-25): the needed RUN has two limits of the same kind. It is stated up to 32 positions (`PCREC_MAX_REQ_RUN_SCAN`): a literal of 30 bytes before the lookahead is cured of the give-up, one of 31 is not. And ONE run is stated, chosen without asking what the scan proves: `^(?=([a-z]+)+@)a[a-z]*qxjzqxjzqxjz.*a(?=(@@))` states the long run, which the scan proves, and not `a@@`, which it does not; `^Z([a-z]+)+q(?=(@))` states none; a counted run (`@{20}`, `a{17}`) beside a longer literal may be the one a collapsed scan loses. General form: among the needed runs, state one the scan does NOT prove, where there is one
   - [L3-CONS-REENTRY] STATE:not-started — the forward scan re-enters on a BACK run's consumed extent (K' >= 0)
     filed: 2026-11-20 manager (review 2026-11-20-r65-l3feat A step 2, HOUSE-6 unlock 1; lane l3r65 wrote the row)
     status (2026-11-20): filed; nothing designed. L3's pick rule keeps BASE's run where a re-entry exists; this would let BACK keep it too
