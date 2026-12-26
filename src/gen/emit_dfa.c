@@ -18577,38 +18577,48 @@ static void emit_orientation_block(Ctx *cx, StrBuf *c, const GenNames *g)
                        " *      forward tables record only where a match can END, never where\n"
                        " *      the one that ended there began.\n *\n");
     } else {
-        pcrec_sb_puts(c, " * This pattern reports where its capture groups matched, so the\n"
-                   " * matcher is built in two halves that run one after the other:\n *\n");
+        /* On a split no call runs both halves: the search is the first
+         * alone, and it writes the groups. */
+        bool split = pcrec_fit_split(&cx->job->fit);
+        const char *half1 = split ? "the search" : "the prefilter";
+        const char *groups = split ? "Each group lies at a fixed distance from\n *     one of the two, and is written from it.\n *\n"
+                                   : "What it cannot do is say where the groups fell.\n *\n";
+        pcrec_sb_puts(c, split ? " * This pattern reports where its capture groups matched. The\n"
+                                 " * matcher is built in two halves, and no call runs both:\n *\n"
+                               : " * This pattern reports where its capture groups matched, so the\n"
+                                 " * matcher is built in two halves that run one after the other:\n *\n");
         if (body && act == CRA_SEARCH_FROM)
             /* [OPT-5 STEP 2] A HYBRID'S INLINED PREFILTER IS THIS EMITTER'S
              * OWN SEARCH BODY, so the elision reaches it and this paragraph
              * must say so — "a pair of scanners" would name a machine the
              * artifact does not carry. */
-            pcrec_sb_puts(c, " *   HALF 1 -- the prefilter. ONE table-driven forward scanner\n"
+            pcrec_sb_printf(c, " *   HALF 1 -- %s. ONE table-driven forward scanner\n"
                        " *     that answers \"is there a match at all, and between which\n"
                        " *     two offsets?\" while ignoring the groups. Its start is the\n"
                        " *     position the search began at -- the machine accepts before\n"
                        " *     it reads a byte -- so it needs no backwards pass and this\n"
                        " *     artifact carries no reverse tables. It never backtracks.\n"
-                       " *     What it cannot do is say where the groups fell.\n *\n");
+                       " *     %s", half1, groups);
         else if (body && act != CRA_REVERSE)
             /* [START-LANDING] the other two rows that answer without the
              * reverse pass reach the hybrid's body too. */
-            pcrec_sb_puts(c, " *   HALF 1 -- the prefilter. ONE table-driven forward scanner\n"
+            pcrec_sb_printf(c, " *   HALF 1 -- %s. ONE table-driven forward scanner\n"
                        " *     that answers \"is there a match at all, and between which\n"
                        " *     two offsets?\" while ignoring the groups. It finds where the\n"
                        " *     match starts without a backwards pass (from the match's one\n"
                        " *     fixed length, or from where its skip last landed), so this\n"
                        " *     artifact carries no reverse tables. It never backtracks.\n"
-                       " *     What it cannot do is say where the groups fell.\n *\n");
+                       " *     %s", half1, groups);
         else if (body)
-            pcrec_sb_puts(c, " *   HALF 1 -- the prefilter. A pair of table-driven scanners,\n"
+            pcrec_sb_printf(c, " *   HALF 1 -- %s. A pair of table-driven scanners,\n"
                        " *     forward then reverse, that answer \"is there a match at all,\n"
                        " *     and between which two offsets?\" while ignoring the groups.\n"
-                       " *     It never backtracks. What it cannot do is say where the\n"
-                       " *     groups fell.\n *\n");
-        pcrec_sb_puts(c, " *   HALF 2 -- the compiled program. One label per position in the\n"
-                   " *     pattern, walked by goto, recording each group's start and end\n"
+                       " *     It never backtracks. %s", half1,
+                       split ? groups : "What it cannot do is say where the\n *     groups fell.\n *\n");
+        pcrec_sb_puts(c, split ? " *   HALF 2 -- the compiled program, which the match entries run and\n"
+                                 " *     the search does not. One label per position in the\n"
+                               : " *   HALF 2 -- the compiled program. One label per position in the\n");
+        pcrec_sb_puts(c, " *     pattern, walked by goto, recording each group's start and end\n"
                    " *     as it passes them. Where the pattern offers a choice it pushes\n"
                    " *     a RESUME FRAME and takes the preferred branch; when a label\n"
                    " *     finds the subject does not match it jumps to the one place\n"

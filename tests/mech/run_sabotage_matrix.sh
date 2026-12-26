@@ -419,6 +419,12 @@
 #     on every entry, against libpcre2 (and the definition of `&`). Its own arm
 #     because the harness runs these patterns on the default engine, the VM.
 #     Registered before S5436.
+#   vmfree — added 2026-12-26 ([ENG-TDFA] U4d-iii, lane capu4d3); runs
+#     tests/captures/run_split.sh: the VM-free search, a form only
+#     pcrec-harness's lever turns on, read beside the default artifact over
+#     the corpus, asked against libpcre2, and its witnesses in a check build
+#     of the sabotaged tree. Its own arm because no suite that compiles with
+#     the shipped pcrec meets the form. Registered before S5600.
 #   nomatchcaps — added 2026-09-30 (K78, lane k78); runs
 #     tests/codegen/run_nomatch_caps.sh: every entry that takes a caps array,
 #     on a sentinel-filled array, must leave it untouched on every
@@ -3983,6 +3989,15 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/fixedcaps.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/fixedcaps.log" | grep -oE '[0-9]+')"
                 score_arm "$work/fixedcaps.log" "$f" "fixedcaps:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            vmfree)
+                # [ENG-TDFA] U4d tests/captures/run_split.sh -- see the
+                # vocabulary entry above.
+                PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" \
+                    "${ARMT[@]}" bash "$tree/tests/captures/run_split.sh" > "$work/vmfree.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/vmfree.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/vmfree.log" | grep -oE '[0-9]+')"
+                score_arm "$work/vmfree.log" "$f" "vmfree:${f:-ERR}fail/${p:-?}pass"
                 ;;
             nomatchcaps)
                 # K78 tests/codegen/run_nomatch_caps.sh — see the vocabulary

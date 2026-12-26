@@ -840,7 +840,8 @@ test-anchored-match: all
 	    'bash tests/anchored/run_anchored_diff.sh' \
 	    'bash tests/anchored/run_anchored_dead_entry.sh' \
 	    'bash tests/anchored/run_match_here.sh' \
-	    'bash tests/captures/run_fixed_captures.sh'
+	    'bash tests/captures/run_fixed_captures.sh' \
+	    'bash tests/captures/run_split.sh'
 
 # [OPT-5] STEP 2 the START-PINNED SEARCH's own checks
 # (docs/design/opt5_step2_twopass.md). Its OWN section rather than a sixth
