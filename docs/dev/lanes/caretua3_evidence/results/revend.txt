@@ -1,0 +1,37 @@
+# the search from the end asks for no needed-byte test in front (K249's CLP_SELF): the tail of the pattern everywhere, the needed byte nowhere; then ordinary text
+byte  (?:^|,);[a-z]*$  |  + a x4096 + 
+    new        1.00  53375 -> 53375, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|,);[a-z]*$  |  + a x65536 + 
+    new        1.00  852096 -> 852095, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|,);[a-z]*$  |  + pcrec/projects/pcrec/docs/spec/tuning.md x65536 + 
+    new        1.00  148 -> 148, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  (?:^|,);[a-z]*$  |  + a x4096 + 
+    new        1.00  53386 -> 53386, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  (?:^|,);[a-z]*$  |  + a x65536 + 
+    new        1.00  852106 -> 852106, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+utf8  (?:^|,);[a-z]*$  |  + pcrec/projects/pcrec/docs/spec/tuning.md x65536 + 
+    new        1.00  159 -> 159, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|\s)#.*$  |  + a x4096 + 
+    new        1.00  28813 -> 28813, 7.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|\s)#.*$  |  + a x65536 + 
+    new        1.00  458893 -> 458893, 7.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|\s)#.*$  |  + pcrec/projects/pcrec/docs/spec/tuning.md x65536 + 
+    new        1.00  1513 -> 1513, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|\s)#\w+$  |  + a x4096 + 
+    new        1.00  53376 -> 53376, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|\s)#\w+$  |  + a x65536 + 
+    new        1.00  852096 -> 852096, 13.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|\s)#\w+$  |  + pcrec/projects/pcrec/docs/spec/tuning.md x65536 + 
+    new        1.00  157 -> 157, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|\n)(?:b+|c)ab*\Z  |  + b x4096 + 
+    new        1.00  86138 -> 86138, 21.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|\n)(?:b+|c)ab*\Z  |  + b x65536 + 
+    new        1.00  1376378 -> 1376378, 21.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:^|\n)(?:b+|c)ab*\Z  |  + pcrec/projects/pcrec/docs/spec/tuning.md x65536 + 
+    new        1.00  149 -> 149, 0.0 a byte, 0 matches  dfa/compound/compound/compound/compound
+byte  (?:(b|c)|^\b)*ba{1,3}.*+$  |  + ,a x4096 + 
+    new      130.77  565 -> 73887, 18.0 a byte, 0 matches  vm/rev-end/none/dominated/none
+byte  (?:(b|c)|^\b)*ba{1,3}.*+$  |  + ,a x65536 + 
+    new      186.53  6325 -> 1179808, 18.0 a byte, 0 matches  vm/rev-end/none/dominated/none
+byte  (?:(b|c)|^\b)*ba{1,3}.*+$  |  + pcrec/projects/pcrec/docs/spec/tuning.md x65536 + 
+    new        0.00  1255504 -> 491, 0.0 a byte, 0 matches  vm/rev-end/none/dominated/none
