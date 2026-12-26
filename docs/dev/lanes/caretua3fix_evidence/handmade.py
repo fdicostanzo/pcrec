@@ -1,6 +1,7 @@
 """handmade.py BINDIR ENC SEED N OUT -- review r385's hand-made shapes (its price.py): N moved patterns, find-all instructions of BINDIR/new over
 BINDIR/old at 4 and 64 KiB, on ordinary text (`ord-`) and on texts built from the pattern. OVER: past the owner page's figure of its kind plus a
 quarter. The review ran `byte 385 200` and `utf8 386 70`.
+A cell where a search ends on an error code (-3: it gave up) is of kind `gave-up:TODAY,NEW` and held to no figure (review r386 F2).
 PART=I/K: every K-th of them; the lane ran four parts and joined them (results/handmade_ENC.tsv; the table is handmade_table.py's)."""
 import sys,subprocess,re,os,random,tempfile,collections,statistics
 PART=tuple(map(int,os.environ.get("PART","0/1").split("/"))); B,ENC,SEED,N,OUT=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; R=random.Random(SEED); c=R.choice
@@ -44,15 +45,15 @@ while got<N:
         for n in(4096,65536):
             for nm,t in texts(*tx,n):
                 open(d+"/t","w",newline="",encoding="utf8" if ENC=="utf8" else "latin1",errors="replace").write(t)
-                x=re.search(r"n (\d+) matches (\d+) before (\d+) after (\d+)( DIFF)?",subprocess.run(["timeout","30",w+"/cmp","file",d+"/t"],capture_output=True,text=True).stdout)
+                x=re.search(r"n (\d+) matches (\d+) before (\d+) after (\d+)( DIFF\w+)?\nended before (-?\d+) after (-?\d+)",subprocess.run(["timeout","30",w+"/cmp","file",d+"/t"],capture_output=True,text=True).stdout)
                 if not x: res[nm,n]=None; continue
                 z,k,a,b=int(x[1]),int(x[2]),int(x[3]),int(x[4]); bad+=bool(x[5])
-                kd="ord" if nm[:3]=="ord" else "none" if not k else "one" if z>200*k else "long" if z>=40*k else "short"
+                kd="gave-up:%s,%s"%(x[6],x[7]) if x[6]!="0" or x[7]!="0" else "ord" if nm[:3]=="ord" else "none" if not k else "one" if z>200*k else "long" if z>=40*k else "short"
                 res[nm,n]=(b/max(1,a),a,b,k,kd)
         for (nm,n),r in res.items():
             if not r: f.write("VOID\t%s\t%s\t%s\n"%(arm,p,nm)); continue
             q=res.get((nm,4096)); g=r[0]/q[0] if n==65536 and q else 0
-            top[arm,r[4]].append(r[0]); fl=("OVER " if r[0]>lim[r[4]]*1.25 and r[2]>400 else "")+("GROWS" if n==65536 and g>1.25 and r[0]>1.25 else "")
+            top[arm,r[4]].append(r[0]); fl=("OVER " if r[4] in lim and r[0]>lim[r[4]]*1.25 and r[2]>400 else "")+("GROWS" if n==65536 and g>1.25 and r[0]>1.25 else "")
             f.write("%s\t%s\t%s\t%s\t%d\t%.2f\t%d->%d\t%d\t%s\t%s\n"%(fl or "-",arm,p.replace("\n","\\n"),nm,n,r[0],r[1],r[2],r[3],r[4],st))
     f.flush()
 print("PRICE COMPLETE",ENC,i,"tried",got,"moved, different answers",bad)

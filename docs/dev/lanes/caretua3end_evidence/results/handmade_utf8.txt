@@ -1,0 +1,29 @@
+PRICE COMPLETE utf8 91 tried 70 moved, different answers 0
+('new', 'gave-up:-3,-3') 10 median 3.13 max 4.16
+('new', 'gave-up:-4,-4') 1 median 1.65 max 1.65
+('new', 'long') 22 median 1.99 max 3.56
+('new', 'none') 393 median 1.00 max 1.73
+('new', 'one') 72 median 1.65 max 4.50
+('new', 'ord') 102 median 1.00 max 1.02
+('new', 'short') 46 median 1.48 max 2.50
+PRICE COMPLETE utf8 91 tried 70 moved, different answers 0
+('new', 'gave-up:-3,-3') 8 median 3.61 max 4.00
+('new', 'long') 12 median 2.65 max 3.04
+('new', 'none') 455 median 1.00 max 1.75
+('new', 'one') 71 median 1.02 max 4.00
+('new', 'ord') 108 median 1.00 max 1.02
+('new', 'short') 30 median 1.74 max 2.34
+PRICE COMPLETE utf8 91 tried 70 moved, different answers 0
+('new', 'gave-up:-3,-3') 18 median 3.00 max 3.51
+('new', 'long') 14 median 1.45 max 2.77
+('new', 'none') 428 median 1.00 max 1.50
+('new', 'one') 60 median 1.20 max 3.09
+('new', 'ord') 108 median 1.00 max 1.02
+('new', 'short') 56 median 1.41 max 2.23
+PRICE COMPLETE utf8 91 tried 70 moved, different answers 0
+('new', 'gave-up:-3,-3') 28 median 2.85 max 3.45
+('new', 'long') 20 median 2.39 max 3.37
+('new', 'none') 402 median 1.00 max 1.77
+('new', 'one') 46 median 1.29 max 4.25
+('new', 'ord') 102 median 1.00 max 2.08
+('new', 'short') 48 median 1.38 max 2.46

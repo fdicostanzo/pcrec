@@ -1,0 +1,16 @@
+utf8	(?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)	;!	a 	\xc3\xa9\n	512
+utf8	(?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)	;!	a 	\xc3\xa9\n	4096
+utf8	(?:^|[;:])([!?][^;\n]*\x{e9})(?m:$)	;!	a 	\xc3\xa9\n	65536
+utf8	(?:^|\b)"[^\x{e9}]*=		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/src/ir/dfa.c		65536
+utf8	(?:^|\b)"[^\x{e9}]*=		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/src/ir/dfa.c		1048576
+utf8	(?:^|\b)"[^\x{e9}]*=		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/docs/spec/tuning.md		65536
+byte	(?:^|\b)"[^\xe9]*=		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/src/ir/dfa.c		65536
+utf8	^x|\n(?m:^)a$		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/src/ir/dfa.c		65536
+utf8	(?:^|\s)#(\p{L}+)$		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/docs/spec/tuning.md		65536
+utf8	(?:^|,)(\p{L}+)=(.*)$		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/docs/spec/tuning.md		65536
+utf8	(?:^|\W)@(\p{L}+)(?!\w)$		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/docs/spec/tuning.md		65536
+utf8	(?:^|\b)"[^#]*=		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/src/ir/dfa.c		65536
+utf8	(?:^|\W)"[^\x{e9}]*=		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/src/ir/dfa.c		65536
+utf8	(?:^|\b)"[^\x{e9}]*=\d		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/src/ir/dfa.c		65536
+utf8	\b"[^\x{e9}]*=		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/src/ir/dfa.c		65536
+byte	(?:^|\b)"[^\xe9]*=		@/home/pcrec/projects/pcrec/worktrees/caretua3fix/src/ir/dfa.c		65536
