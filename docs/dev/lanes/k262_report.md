@@ -58,6 +58,7 @@ The four new rows are so far checked for their anchors only. `make test` waits f
 
 ## Repairs of r377
 
+A search gives up no longer where a needed run is missing and the scan in front does not see that: the run is now tested whole there. The 110,000 sweep on the final source and the gate jobs are owed.
 Lane k262fix. Base of the comparisons: lane/landstack10, which is merged in. Compiler source last changed at 2c06f4e38; later commits are pins and text.
 
 | finding | what was done |
@@ -102,7 +103,13 @@ In the long run 266 patterns are cured and 104 still give up; their texts hold e
 
 ### Movers
 
-OWED: job `101-main-k262f-mov2`, queued. Known so far, from the pins run: `tests/size/size_term.rxt`'s nested `{41}` pattern gains the test of its run.
+Base lane/landstack10, 8,634 corpus patterns, stream c-default; the counts are the same in byte and utf8. Every mover GAINS a test of its run or has it widened to the whole run; none loses a test. All are the fix's reason, a scan that does not prove the run.
+
+- Default flags, 21 blocks: 16 in the new case file and 5 of main's corpus, two patterns. `[ac]{17}[bc]{17}(?<=(?<=ca{16})b{17}).` (4 blocks, tests/litscan): the scan has no lookbehind; 32 bytes compared where 8 were; -5% to +6% instructions on four texts of 61 KB. The nested `{41}` pattern of tests/size/size_term.rxt: its count-collapsed scan accepts any row of `a` and `b`; it was `untestable`, now `emitted`; 2.7 KB more text, no more than one instruction a call at 64 KB or less.
+- `-fprefilter-collapse`, 50 blocks: the same 16, and 34 of main's corpus, 24 distinct patterns, all count-collapsed. F3's lost tests are back: none of `(^a){1,3}` and the other three is a mover. `(a{3})$` gains one (F6, rejected). The others: the six counted atomic groups of lazy_open_tail.rxt; `((a)|(b)){3}`, `(ab){300}`, `(a{10,20}){10,50}`, `(b)(a){200,}?b`, the clspack_atoms.rxt pattern; `(a|bc|de)[a-z]{8}` with and without `.q` or a leading `q`, `(a|bd)[a-z]{8}.q`, `(a|bc)[a-z]{8}.q`, `(a|bc)\d{3}-\d{4}`, `(a|bc|de)\d{3}-\d{4}`; `(\d{4})-(\d{2})-(\d{2})`, `\[(\d\d)/(\w{3})/(\d{4})`, `\b(\d{4})\b`; the two default-flag patterns.
+- The cost there is real for a run made only of classes, which had no test before: `\b(\d{4})\b` with the flag, 61 KB of prose without a digit, 428,523 to 550,822 instructions. Without the flag a scan is collapsed only where the exact one is too large.
+
+Floors of the deny arms (`emit_sweep.py`, DIFFER_PINS), since a default text that already tests the whole run no longer differs from the denied one: all hold. `no-fd-pres-pick` 170 in byte and 202 in utf8 (floors 87, 139), `no-fd-pres-g1` 911 and 809 (859, 762), `-fprefilter-collapse` 293 and 292 (213, 213). I passed `-e utf8` twice in the utf8 runs, so the tool found no floor for them and ended red; the counts are compared by hand.
 
 ### Checks run
 

@@ -1003,14 +1003,14 @@ m "xab" 0 3
 m "xac" 0 3
 n "xad"
 
-# W-T1 (span_arms §5.7, r3 READY-1): a growing lookbehind guard keeps its LAST 32 positions; the run is `a^15 b^17` two places in. At default flags the 8-position window cannot tell a keep-first sabotage apart (both stamp `b`s); tests/litscan/presence_deny.rxt carries the same block, run under `--memfn=no-fd-pres-pick` (the whole-run test) by tests/memfn/run_presence.sh [deny-answers]
+# W-T1 (span_arms §5.7, r3 READY-1): a growing lookbehind guard keeps its LAST 32 positions; the run is `a^15 b^17` two places in. At default flags the whole run is tested as well (K262: the scan in front has no lookbehind, so it does not prove the run); tests/litscan/presence_deny.rxt carries the same block, run under `--memfn=no-fd-pres-pick` (the whole-run test) by tests/memfn/run_presence.sh [deny-answers]
 pattern [ac]{17}[bc]{17}(?<=(?<=ca{16})b{17}).
 features all
 m "caaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbd" 0 35
 n "aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbd"
 m "xxcaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbd" 2 37
 
-# W-T1 (span_arms §5.7, r3 READY-1): a growing lookbehind guard keeps its LAST 32 positions; the run is `a^15 b^17` two places in. At default flags the 8-position window cannot tell a keep-first sabotage apart (both stamp `b`s); tests/litscan/presence_deny.rxt carries the same block, run under `--memfn=no-fd-pres-pick` (the whole-run test) by tests/memfn/run_presence.sh [deny-answers] [engine vm]
+# W-T1 (span_arms §5.7, r3 READY-1): a growing lookbehind guard keeps its LAST 32 positions; the run is `a^15 b^17` two places in. At default flags the whole run is tested as well (K262: the scan in front has no lookbehind, so it does not prove the run); tests/litscan/presence_deny.rxt carries the same block, run under `--memfn=no-fd-pres-pick` (the whole-run test) by tests/memfn/run_presence.sh [deny-answers] [engine vm]
 pattern [ac]{17}[bc]{17}(?<=(?<=ca{16})b{17}).
 features all
 engine vm
