@@ -78,6 +78,10 @@ C(r"(?:x|\Bx\n)$", "S2, the shorter arm first: a tie missed here is a wrong end 
 # ---- S3: distance sets scan-edge must not merge ------------------------------
 C(r"\n{1,4}$", "S3: distance sets differ along the run",
   S("\n", "\n\n", "\n\n\n", "a\n\n\n\n\n", "a\n\n\n\n", "a"), mc=("\n\n\n", "\n"))
+C(r"\n{1,4}?$", "S3: the lazy run: states merged on accept truth report the wrong end (S888)",
+  S("\n", "\n\n", "\n\n\n", "\n\n\n\n", "a\n\n\n\n\n", "a"), mc=("\n\n\n", "\n"))
+C(r"\s?\S{0,3}\Z", "S3: the same merge on a greedy corpus pattern (S888)",
+  S("/\n", "ab\n", "a b\n", "abcd\n", "\n", " ab", "ab"))
 C(r"\n\n?$", "S3: two distances at the run's head", S("\n", "\n\n", "\n\n\n", "a\n"))
 # ---- S5: unmarked arms (their reported end is the consumed one, d = 0) -------
 C(r"ab\z|b\Z", "S5: a `\\z` arm beside a `\\Z` arm", S("ab", "ab\n", "b\n", "xb", "b\n\n"))
