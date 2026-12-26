@@ -2181,6 +2181,108 @@ a="$WORKDIR/s512_q.c"; emit "$a" '(?>a|ab)c'
     || bad "[5.12q] (?>a|ab)c: ENGINE \"$(stamp "$a" ENGINE)\" REQ_HANDOFF \"$(stamp "$a" REQ_HANDOFF)\" DFA_PREFILTER \"$(stamp "$a" DFA_PREFILTER)\": the hybrid does not re-enter, or the witness moved"
 
 # =========================================================================
+# SECTION 5.13 — [K262] THE QUESTION ASKED WHERE A SEARCH WOULD GIVE UP
+# =========================================================================
+# An artifact whose attempts can return a give-up, of a pattern with a needed
+# byte or run, asks `rx__gave_up` before it returns one. The promise has two
+# halves. The ANSWER half is tests/lookaround/k262_needed_proof.rxt and [5.13w].
+# The COST half is [5.13]: a search that ends normally runs nothing new, so the
+# loop holds ONE compare for all codes and the question stands behind the body's
+# `return 1;`, and the fast tier's FRAMES (a normal ending) is not asked.
+# `asks` = that whole shape; `none` = no trace of it; anything else is named.
+s513_shape() {
+    awk '
+        /int rx__gave_up\(/ { fn = 1 }
+        /^static .*int rx(_search_run|__find)\(/ { body = 1 }
+        /^}/ { if (body && loop) { done_ = 1 }; body = 0 }
+        body && /for \(;;\)/ { loop = 1 }
+        body && /result < -1/ { lt++; if ($0 == "        if (result < -1) goto rx_gave_up;") jump++ }
+        body && /result == RX_R_/ && !ret { five++ }
+        body && /^    return 1;/ { ret = 1 }
+        body && /^rx_gave_up:/ { label = ret ? "behind" : "early" }
+        body && /run->resume_cap == RX_FAST_FRAMES/ { tier = ret }
+        body && /rx__gave_up\(/ { calls++; if (!ret) early = 1 }
+        /int rx_search_deep\(/ { tiered = 1 }
+        END {
+            if (!done_) print "no-body"
+            else if (!fn && !jump && !calls && !label) print "none"
+            else if (fn && jump == 1 && lt == 1 && !five && calls == 1 && !early && label == "behind" && (tier || !tiered))
+                print tiered ? "asks" : "asks-untiered"
+            else print "fn" fn+0 " jump" jump+0 " lt" lt+0 " five" five+0 " calls" calls+0 " early" early+0 " label-" label " tier" tier+0 "/" tiered+0
+        }' "$1"
+}
+while IFS='%' read -r pat flags want why; do
+    [ -n "$pat" ] || continue
+    a="$WORKDIR/s513_$RANDOM$RANDOM.c"
+    # shellcheck disable=SC2086  # $flags is a word list on purpose
+    if ! emit "$a" "$pat" $flags; then bad "[5.13] $pat [$flags]: refused"; continue; fi
+    got="$(s513_shape "$a")"
+    [ "$got" = "$want" ] \
+        && ok "[5.13] $pat [$flags]: $got ($why)" \
+        || bad "[5.13] $pat [$flags]: \"$got\", expected \"$want\" ($why)"
+done <<'ROWS'
+^(?=([a-z]+)+@)a(?=(@))%%asks%K262's witness
+^(?=([a-z]+)+@)a(?=(@))%-e utf8%asks%the same under utf8
+^(?=([a-z]+)+@)a(?=(@))%--backtrack-frames=64%asks-untiered%one tier: every FRAMES is final
+^(?=([a-z]+)+@)a(?=(@))%-fno-req-byte%none%no needed byte or run is known
+([a-z]+@{3})$%-fprefilter-collapse%asks-untiered%frameless: it can still spend the work budget
+([a-z]+)+(?C"pass")@%--engine=vm%asks%a callout site: its callee's codes leave by the same jump
+([a-z]+)+%%none%nothing is needed
+(\w)\1%--engine=vm%none%a needed class is no needed byte
+ROWS
+# ... the codes: every give-up is asked, and a code below the floor (an internal
+# error, a refusal) comes back as it is whatever the text lacks.
+if emit "$WORKDIR/s513c.c" '^(?=([a-z]+)+@)a(?=(@))'; then
+    cat > "$WORKDIR/s513c_main.c" <<'C'
+#include <stdio.h>
+#include "s513c.c"
+int main(void)
+{
+    const unsigned char lacks[] = "zz", holds[] = "za@";
+    for (int code = PCREC_ERR_STEPS; code >= PCREC_ERR_UTF; code--)
+        printf("%d:%d:%d ", code, rx__gave_up(lacks, 2, 0, code), rx__gave_up(holds, 3, 0, code));
+    return 0;
+}
+C
+    if gen_cc "[5.13c] link" "$CC" -O1 -std=gnu11 -o "$WORKDIR/s513c.bin" "$WORKDIR/s513c_main.c"; then
+        got="$(gen_run "prechecks-5.13c" "$WORKDIR/s513c.bin")"
+        want="-2:0:-2 -3:0:-3 -4:0:-4 -5:0:-5 -6:-6:-6 -7:-7:-7 -8:-8:-8 -9:-9:-9 "
+        [ "$got" = "$want" ] && ok "[5.13c] a give-up is asked, a code below the floor is not: $got" \
+                             || bad "[5.13c] codes \"$got\", expected \"$want\""
+    else bad "[5.13c] the driver did not compile"; fi
+else bad "[5.13c] refused"; fi
+# ... and the ANSWER of a FRAMELESS program (review r377 R-4). It never
+# backtracks, so the step budget cannot see it; tried from every start it spends
+# the WORK budget (exit 3 is a give-up). 3,000 `a` and a part of the run is no
+# match, and the whole run is one; an .rxt block cannot set a work budget.
+s513w_a="$(printf '%03000d' 0 | tr 0 a)"
+s513w_n=0
+while IFS='%' read -r pat flags part rest; do
+    [ -n "$pat" ] || continue
+    a="$WORKDIR/s513w_$RANDOM$RANDOM.c"
+    # shellcheck disable=SC2086  # $flags is a word list on purpose
+    if ! emit "$a" "$pat" $flags --work-budget=100000 --emit-main; then bad "[5.13w] $pat [$flags]: refused"; continue; fi
+    [ "$(sed -n 's/^#define RX_VM_FRAMELESS //p' "$a")" = "1" ] \
+        || bad "[5.13w] $pat [$flags]: no longer frameless, so the row does not test the work budget"
+    if ! gen_cc "[5.13w] link" "$CC" -O1 -std=gnu11 -o "$a.bin" "$a"; then
+        bad "[5.13w] $pat [$flags]: the --emit-main artifact did not compile"; continue
+    fi
+    [ "$rest" = NL ] && rest=$'\n'
+    gen_run "prechecks-5.13w-part" "$a.bin" "$s513w_a$part" >/dev/null 2>&1; r1=$?
+    gen_run "prechecks-5.13w-whole" "$a.bin" "$s513w_a$part$rest" >/dev/null 2>&1; r2=$?
+    s513w_n=$((s513w_n + 1))
+    [ "$r1 $r2" = "1 0" ] \
+        && ok "[5.13w] $pat [$flags]: no match on a part of the run, a match on the whole" \
+        || bad "[5.13w] $pat [$flags]: exits \"$r1 $r2\", expected \"1 0\" (no match, match)"
+done <<'ROWS'
+([a-z]+@{3})$%-fprefilter-collapse%@%@@
+([a-z]+@{3})%-fprefilter-collapse%@%@@
+([a-z]+Zxjzqxj@eeeee)$(?=(\n))%%Zxjzqxj@eeeee%NL
+([a-z]+Zxjzqxj@eeeee)(?=(\n))%%Zxjzqxj@eeeee%NL
+ROWS
+[ "$s513w_n" -eq 4 ] || bad "[5.13w] $s513w_n of 4 rows ran"
+
+# =========================================================================
 # SECTION 6 — [K68]: rx_info.flags IS BYTE-IDENTICAL TO BASELINE UNDER EACH
 # OF THE THREE BATCH-1 DENY BITS
 # =========================================================================
