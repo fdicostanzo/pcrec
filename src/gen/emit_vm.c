@@ -14069,6 +14069,145 @@ static void vm_emit_trail_compact(Vm *v)
         pcrec_attr_text(PCREC_ATTR_COLD), v->p, v->p, v->up, v->up, v->p, v->p, v->p);
 }
 
+/* [K262] Does the search ask, before it returns a give-up, whether the rest
+ * of the subject lacks something every match contains? Yes where BOTH hold:
+ * an attempt can return a code below -1 (it pushes a frame, writes the trail,
+ * charges work, or calls a callout), and the pattern has a needed byte or a
+ * needed run. Everywhere else there is nothing to ask or nothing to ask it
+ * of, and the artifact's text is what it was. Read after the program is
+ * emitted (`v`'s four facts are the emitting primitives' own records). */
+static bool vm_asks_absence(const Vm *v)
+{
+    if (!v->has_push && !v->emitted_set && v->nwork == 0 && v->cx->ncallouts == 0)
+        return false;
+    const ReqSet *set = pcrec_fact_req_set(v->cx);
+    for (int b = 0; b < 32; b++)
+        if (set->bits[b]) return true;
+    return pcrec_fact_req_whole_run(v->cx)->whole_len >= 2;
+}
+
+/* [K262] Writes `<prefix>__gave_up`: the answer of a search whose attempt at
+ * `from` returned `code`. A give-up becomes no match (0) where
+ * `[from, n)` lacks a byte or the run every match contains; every other code,
+ * a refusal below the floor included, is returned as it came.
+ *
+ * WHY `from`, THE ATTEMPT'S OWN START, PROVES IT. Every start before it was
+ * tried and failed, or was ruled out by a scan that proves no match begins
+ * there; a match from it on lies in `[from, n)` with all it contains. Two
+ * facts of the statement say what "contains" covers: the set holds consumed
+ * bytes only (never a lookaround's), and the run may begin in a lookbehind,
+ * at most `-pcrec_run_omin` bytes before the match does, so its search begins
+ * that far back. `\K` moves the reported start, not the attempt's.
+ *
+ * NO METHOD IS CHOSEN HERE, which is why it is no memfn site: the text runs
+ * once a call, after a budget was spent, and tests every needed byte and the
+ * whole stored run with plain loops. The pre-check in front of the scan, a
+ * speed choice, may test fewer. The run's exact positions are their bytes
+ * and every wider one an index into `set` (256 up). */
+static void vm_emit_gave_up(Vm *v, StrBuf *c)
+{
+    const ReqSet *set = pcrec_fact_req_set(v->cx);
+    const ReqRun *run = pcrec_fact_req_whole_run(v->cx);
+    const unsigned char *wide[PCREC_MAX_REQ_RUN_SCAN];
+    int at[PCREC_MAX_REQ_RUN_SCAN], nwide = 0, nbyte = 0;
+    const int len = run->whole_len >= 2 ? run->whole_len : 0;
+    for (int i = 0; i < len; i++) {
+        int t, k, w = 0;
+        if (pcrec_req_cube(run->pos[i], &t, &k) && k == 0xFF) { at[i] = t; continue; }
+        while (w < nwide && memcmp(wide[w], run->pos[i], 32)) w++;
+        if (w == nwide) wide[nwide++] = run->pos[i];
+        at[i] = 256 + w;
+    }
+    for (int b = 0; b < 256; b++) nbyte += (set->bits[b >> 3] >> (b & 7)) & 1;
+
+    pcrec_sb_scaffold_open(c);
+    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+    pcrec_sb_puts(c,
+        "/* A search that would give up asks this first: every match contains\n"
+        " * the bytes below, so where the rest of the subject lacks one the\n"
+        " * answer is no match (0). Otherwise the code stands. */\n");
+    pcrec_sb_cmt_close(c);
+    pcrec_sb_printf(c,
+        "static %sint %s__gave_up(const unsigned char *s, size_t n, size_t from, int code)\n"
+        "{\n", pcrec_attr_text(PCREC_ATTR_COLD), v->p);
+    if (nbyte) {
+        const char *sep = "";
+        pcrec_sb_puts(c, "    static const unsigned char need[] = { ");
+        for (int b = 0; b < 256; b++)
+            if ((set->bits[b >> 3] >> (b & 7)) & 1) {
+                pcrec_sb_printf(c, "%s%d", sep, b);
+                sep = ", ";
+            }
+        pcrec_sb_puts(c, " };\n");
+    }
+    if (len) {
+        pcrec_sb_puts(c, "    static const unsigned short at[] = { ");
+        for (int i = 0; i < len; i++) pcrec_sb_printf(c, "%s%d", i ? ", " : "", at[i]);
+        pcrec_sb_puts(c, " };\n");
+    }
+    if (nwide) {
+        pcrec_sb_printf(c, "    static const unsigned char set[%d][32] = {\n", nwide);
+        for (int w = 0; w < nwide; w++) {
+            pcrec_sb_puts(c, "        { ");
+            for (int i = 0; i < 32; i++) pcrec_sb_printf(c, "%s%d", i ? "," : "", wide[w][i]);
+            pcrec_sb_puts(c, " },\n");
+        }
+        pcrec_sb_puts(c, "    };\n");
+    }
+    pcrec_sb_puts(c,
+        "    size_t i, k;\n"
+        "    if (code < PCREC_ERR_FLOOR) return code;\n");
+    if (nbyte)
+        pcrec_sb_puts(c,
+            "    for (k = 0; k < sizeof need; k++) {\n"
+            "        for (i = from; i < n && s[i] != need[k]; i++) ;\n"
+            "        if (i == n) return 0;\n"
+            "    }\n");
+    if (len) {
+        const long long back = -pcrec_run_omin(run);
+        const char *first = back > 0
+            ? vm_rolef(v, "from > %lld ? from - %lld : 0", back, back) : "from";
+        pcrec_sb_printf(c,
+            "    for (i = %s; i + %d <= n; i++) {\n"
+            "        for (k = 0; k < %d; k++) {\n"
+            "            const unsigned b = s[i + k];\n"
+            "            if (%s) break;\n"
+            "        }\n"
+            "        if (k == %d) return code;\n"
+            "    }\n"
+            "    return 0;\n"
+            "}\n\n", first, len, len,
+            nwide ? "at[k] < 256 ? b != at[k]\n"
+                    "                            : !((set[at[k] - 256][b >> 3] >> (b & 7)) & 1)"
+                  : "b != at[k]", len);
+    } else
+        pcrec_sb_puts(c, "    return code;\n}\n\n");
+    pcrec_sb_scaffold_close(c);
+}
+
+/* [K262] Writes the search body's one exit for a code below -1, after its
+ * `return 1;`: ask `<prefix>__gave_up`. THE FAST TIER'S FRAMES IS NOT A
+ * GIVE-UP (its entry runs the deep tier next, which may match), so it is
+ * handed back unasked, or a search that ends normally would pay a read. The
+ * tier is known by its two capacities, read here alone rather than from a
+ * flag every call would store. A caller's own buffers of exactly those two
+ * sizes read as the fast tier: that FRAMES stands, as it always did. */
+static void vm_emit_gave_up_exit(Vm *v, const VmPlan *pl, StrBuf *c)
+{
+    pcrec_sb_scaffold_open(c);
+    pcrec_sb_printf(c, "%s_gave_up:\n", v->p);
+    if (pl->tiered)
+        pcrec_sb_printf(c,
+            "    if (result == %s_R_FRAMES && run->resume_cap == %s_FAST_FRAMES\n"
+            "        && run->trail_cap == %s_FAST_TRAIL%s) return PCREC_ERR_FRAMES;\n",
+            v->up, v->up, v->up,
+            v->cx->ncallouts > 0 ? " && !run->callee_gave_up" : "");
+    pcrec_sb_printf(c,
+        "    return %s__gave_up(subject, subject_length, attempt_position, (int)result);\n",
+        v->p);
+    pcrec_sb_scaffold_close(c);
+}
+
 static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
                                 const VmEntry *en, const VmReseed *rs)
 {
@@ -14423,6 +14562,7 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
     /* [MEMFN] R17-a the VM hat's FIND, defined here for both of its seeks. */
     pcrec_emit_vm_start_define(v->cx, c, v->p,
                                pcrec_sb_fragf(&v->cx->arena, "%s_run_pf", g->searchfn));
+    if (vm_asks_absence(v)) vm_emit_gave_up(v, c);
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c,
         "/* The search loop. Called by both entries below with a run state\n"
@@ -14850,14 +14990,15 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
                         (unsigned long long)v->root_minw);
     }
 
-    pcrec_sb_printf(c,
-        "    %s_run_state_init(run);\n"
-        "    ctx.subject = subject; ctx.len = subject_length; ctx.ncap = 0;\n"
-        "    ctx.caps = NULL; ctx.user = NULL;\n"
-        "%s"
-        "    for (;;) {\n"
-        "        ctx.pos = attempt_position;\n"
-        "        result = %s_match_anchored(&ctx, run%s%s);\n"
+    /* HOW AN ATTEMPT'S CODE BELOW -1 ENDS THE SEARCH. [K262] Where the
+     * artifact can ask whether the rest of the subject lacks a needed byte
+     * (`vm_asks_absence`), every such code leaves the loop by ONE jump and is
+     * answered after the body, so the loop holds no more than the test it
+     * always held; elsewhere each code is returned as it is. */
+    const bool asks = vm_asks_absence(v);
+    const char *ends = asks
+        ? vm_rolef(v, "        if (result < -1) goto %s_gave_up;\n", v->p)
+        : vm_rolef(v,
         "        if (result == %s_R_STEPS)   return PCREC_ERR_STEPS;\n"
         "        if (result == %s_R_FRAMES)  return PCREC_ERR_FRAMES;\n"
         "        if (result == %s_R_WORK)    return PCREC_ERR_WORK;\n"
@@ -14881,6 +15022,18 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
          * (the return table's UTF and UNSET_VAR rows) out of the attempt;
          * they end the search as the callee's own entry would have. Only on
          * an artifact with a site, whose attempts can return one. */
+        "%s",
+        v->up, v->up, v->up, v->up, v->up,
+        v->cx->ncallouts > 0 ? "        if (result < -1) return (int)result;\n" : "");
+
+    pcrec_sb_printf(c,
+        "    %s_run_state_init(run);\n"
+        "    ctx.subject = subject; ctx.len = subject_length; ctx.ncap = 0;\n"
+        "    ctx.caps = NULL; ctx.user = NULL;\n"
+        "%s"
+        "    for (;;) {\n"
+        "        ctx.pos = attempt_position;\n"
+        "        result = %s_match_anchored(&ctx, run%s%s);\n"
         "%s"
         "        if (result >= 0) break;\n"
         "        %s_reset_for_next_attempt(run);\n"
@@ -14896,9 +15049,7 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
          * `start` here would make `\G` an unconditional truth and turn
          * `\Gfoo` into `foo`. */
         v->ngst > 0 ? ", search_from" : "",
-        v->up, v->up, v->up, v->up, v->up,
-        v->cx->ncallouts > 0 ? "        if (result < -1) return (int)result;\n" : "",
-        v->p, att_max);
+        ends, v->p, att_max);
     /* [K137] the advance's prose through the comment gate, then its code. */
     if (retry_adv_doc[0]) {
         pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
@@ -14915,9 +15066,10 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
     pcrec_sb_printf(c,
         "    }\n"
         "    if (capture_spans) %s_report_captures(run, capture_spans, attempt_position, result);\n"
-        "    return 1;\n"
-        "}\n\n",
+        "    return 1;\n",
         v->p);
+    if (asks) vm_emit_gave_up_exit(v, pl, c);
+    pcrec_sb_puts(c, "}\n\n");
     if (split) vm_emit_search_run_prologue(v, g, en);
 }
 
