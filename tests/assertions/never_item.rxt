@@ -1,0 +1,1351 @@
+# tests/assertions/never_item.rxt -- K263 (lane k263, 2026-12-25): a
+# possessive or atomic item whose body holds a floor anchor after a byte
+# (`c\G`), or a floor anchor in every branch, so that past the search start
+# it can never match. The defect: the split compound's part `q` (the pattern
+# with its floor anchors killed) kept the cut the whole pattern had lost, a
+# cut needs the VM, and the compile ended in an internal error.
+#
+# WHAT A ROW PROVES. Before the fix every pattern here was refused under
+# --no-captures. A .rxt run compiles with captures, where the rows with a
+# capture inside the cut (`(c^|\Gb)?+`, `a(\Gc)?+`, `a*(?>(^c)?)$` ..)
+# compiled (on the VM): in this file those rows pin ANSWERS only, and the
+# refusal they guard is run by check_cut_parts.py's --no-captures arm (its
+# ALWAYS list holds `(c\G)?+`). The other rows were refused as this file
+# compiles them.
+#
+# The five spellings K263 names, then one pattern per (context, cut) shape of
+# tests/compound/check_cut_parts.py's population that the compiler before the
+# fix refused (491 patterns, each in both encodings; `--list-refused`); then
+# one more body pruned to never, under an atomic group.
+#
+# Generated: python3 tests/lib/p2gen.py tests/assertions/never_item.gen.py
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe). Every block carries `# pcre2-only` (python has no `\G` and no
+# start position for `^`); tests/assertions/verify_pcre2.py re-verifies them.
+
+# The five spellings K263 names.
+# pcre2-only
+pattern (?:c\G)?+
+features all
+m "" 0 0
+m "a" 0 0
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern (?:c^)?+
+features all
+m "" 0 0
+m "a" 0 0
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern (?:c\G)*+
+features all
+m "" 0 0
+m "a" 0 0
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern a(?:c^)?+
+features all
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?>(?:c\G)?)
+features all
+m "" 0 0
+m "a" 0 0
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# One per refused shape.
+# pcre2-only
+pattern (?:c\A)*+
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 0
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern (?:\Gc){0,2}+
+features all
+m "" 0 0
+m "a" 0 0
+m "c" 0 1
+m "ca" 0 1
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 3
+
+# pcre2-only
+pattern (?:c^|\Gb)++
+features all
+encoding utf8
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+n "aab"
+n "xacd"
+ns 1 "ca"
+ns 1 "aab"
+ns 2 "abca"
+
+# pcre2-only
+pattern (?>(?:c^)?)
+features all
+m "" 0 0
+m "a" 0 0
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern (?>(?:c^d)*)
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 0
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern (c^|\Gb)?+
+features all
+m "" 0 0
+g 1 -1 -1
+m "a" 0 0
+g 1 -1 -1
+m "c" 0 0
+g 1 -1 -1
+m "ca" 0 0
+g 1 -1 -1
+m "ac" 0 0
+g 1 -1 -1
+m "aab" 0 0
+g 1 -1 -1
+m "xacd" 0 0
+g 1 -1 -1
+ms 1 "ca" 1 1
+g 1 -1 -1
+ms 1 "aab" 1 1
+g 1 -1 -1
+ms 2 "abca" 2 2
+g 1 -1 -1
+
+# pcre2-only
+pattern (?>(\xe9^)?)
+features all
+encoding utf8
+m "" 0 0
+g 1 -1 -1
+m "a" 0 0
+g 1 -1 -1
+m "c" 0 0
+g 1 -1 -1
+m "ca" 0 0
+g 1 -1 -1
+m "ac" 0 0
+g 1 -1 -1
+m "aab" 0 0
+g 1 -1 -1
+m "xacd" 0 0
+g 1 -1 -1
+ms 1 "ca" 1 1
+g 1 -1 -1
+ms 1 "aab" 1 1
+g 1 -1 -1
+ms 2 "abca" 2 2
+g 1 -1 -1
+
+# pcre2-only
+pattern a(?:c\A)?+
+features all
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern a(?:^c)*+
+features all
+encoding utf8
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern a(?:^a|^b){0,2}+
+features all
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern a(?>(?:c\G)?)
+features all
+encoding utf8
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern a(?>(?:c^d)*)
+features all
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern a(\Gc)?+
+features all
+encoding utf8
+n ""
+m "a" 0 1
+g 1 -1 -1
+n "c"
+m "ca" 1 2
+g 1 -1 -1
+m "ac" 0 1
+g 1 -1 -1
+m "aab" 0 1
+g 1 -1 -1
+m "xacd" 1 2
+g 1 -1 -1
+ms 1 "ca" 1 2
+g 1 -1 -1
+ms 1 "aab" 1 2
+g 1 -1 -1
+ms 2 "abca" 3 4
+g 1 -1 -1
+
+# pcre2-only
+pattern a(?>(\xe9^)?)
+features all
+n ""
+m "a" 0 1
+g 1 -1 -1
+n "c"
+m "ca" 1 2
+g 1 -1 -1
+m "ac" 0 1
+g 1 -1 -1
+m "aab" 0 1
+g 1 -1 -1
+m "xacd" 1 2
+g 1 -1 -1
+ms 1 "ca" 1 2
+g 1 -1 -1
+ms 1 "aab" 1 2
+g 1 -1 -1
+ms 2 "abca" 3 4
+g 1 -1 -1
+
+# pcre2-only
+pattern (?:c\A)?+a
+features all
+encoding utf8
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:c\G)*+a
+features all
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:c\A){0,2}+a
+features all
+encoding utf8
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?>(?:c\G)?)a
+features all
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?>(?:c\A)*)a
+features all
+encoding utf8
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (c\G)?+a
+features all
+n ""
+m "a" 0 1
+g 1 -1 -1
+n "c"
+m "ca" 1 2
+g 1 -1 -1
+m "ac" 0 1
+g 1 -1 -1
+m "aab" 0 1
+g 1 -1 -1
+m "xacd" 1 2
+g 1 -1 -1
+ms 1 "ca" 1 2
+g 1 -1 -1
+ms 1 "aab" 1 2
+g 1 -1 -1
+ms 2 "abca" 3 4
+g 1 -1 -1
+
+# pcre2-only
+pattern (?>(c\A)?)a
+features all
+encoding utf8
+n ""
+m "a" 0 1
+g 1 -1 -1
+n "c"
+m "ca" 1 2
+g 1 -1 -1
+m "ac" 0 1
+g 1 -1 -1
+m "aab" 0 1
+g 1 -1 -1
+m "xacd" 1 2
+g 1 -1 -1
+ms 1 "ca" 1 2
+g 1 -1 -1
+ms 1 "aab" 1 2
+g 1 -1 -1
+ms 2 "abca" 3 4
+g 1 -1 -1
+
+# pcre2-only
+pattern ^a|(?:c^)?+
+features all
+m "" 0 0
+m "a" 0 1
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern ^a|(?:c^d)*+
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 1
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern ^a|(?:c^|\Gb){0,2}+
+features all
+m "" 0 0
+m "a" 0 1
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern ^a|(?>(?:\xe9^)?)
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 1
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern ^a|(?>(?:c\A)*)
+features all
+m "" 0 0
+m "a" 0 1
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 1
+m "aab" 0 1
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern ^a|(^c)?+
+features all
+encoding utf8
+m "" 0 0
+g 1 -1 -1
+m "a" 0 1
+g 1 -1 -1
+m "c" 0 1
+g 1 0 1
+m "ca" 0 1
+g 1 0 1
+m "ac" 0 1
+g 1 -1 -1
+m "aab" 0 1
+g 1 -1 -1
+m "xacd" 0 0
+g 1 -1 -1
+ms 1 "ca" 1 1
+g 1 -1 -1
+ms 1 "aab" 1 1
+g 1 -1 -1
+ms 2 "abca" 2 2
+g 1 -1 -1
+
+# pcre2-only
+pattern ^a|(?>(^a|^b)?)
+features all
+m "" 0 0
+g 1 -1 -1
+m "a" 0 1
+g 1 -1 -1
+m "c" 0 0
+g 1 -1 -1
+m "ca" 0 0
+g 1 -1 -1
+m "ac" 0 1
+g 1 -1 -1
+m "aab" 0 1
+g 1 -1 -1
+m "xacd" 0 0
+g 1 -1 -1
+ms 1 "ca" 1 1
+g 1 -1 -1
+ms 1 "aab" 1 1
+g 1 -1 -1
+ms 2 "abca" 2 2
+g 1 -1 -1
+
+# pcre2-only
+pattern (?:c\G)?+|a$
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 0
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern (?:c^d)*+|a$
+features all
+m "" 0 0
+m "a" 0 0
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern (?:\Gc){0,2}+|a$
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 0
+m "c" 0 1
+m "ca" 0 1
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 3
+
+# pcre2-only
+pattern (?>(?:\xe9^)?)|a$
+features all
+m "" 0 0
+m "a" 0 0
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern (?>(?:c^)*)|a$
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 0
+m "c" 0 0
+m "ca" 0 0
+m "ac" 0 0
+m "aab" 0 0
+m "xacd" 0 0
+ms 1 "ca" 1 1
+ms 1 "aab" 1 1
+ms 2 "abca" 2 2
+
+# pcre2-only
+pattern (^c)?+|a$
+features all
+m "" 0 0
+g 1 -1 -1
+m "a" 0 0
+g 1 -1 -1
+m "c" 0 1
+g 1 0 1
+m "ca" 0 1
+g 1 0 1
+m "ac" 0 0
+g 1 -1 -1
+m "aab" 0 0
+g 1 -1 -1
+m "xacd" 0 0
+g 1 -1 -1
+ms 1 "ca" 1 1
+g 1 -1 -1
+ms 1 "aab" 1 1
+g 1 -1 -1
+ms 2 "abca" 2 2
+g 1 -1 -1
+
+# pcre2-only
+pattern (?>(c^|\Gb)?)|a$
+features all
+encoding utf8
+m "" 0 0
+g 1 -1 -1
+m "a" 0 0
+g 1 -1 -1
+m "c" 0 0
+g 1 -1 -1
+m "ca" 0 0
+g 1 -1 -1
+m "ac" 0 0
+g 1 -1 -1
+m "aab" 0 0
+g 1 -1 -1
+m "xacd" 0 0
+g 1 -1 -1
+ms 1 "ca" 1 1
+g 1 -1 -1
+ms 1 "aab" 1 1
+g 1 -1 -1
+ms 2 "abca" 2 2
+g 1 -1 -1
+
+# pcre2-only
+pattern ((?:c\G)?+)a
+features all
+n ""
+m "a" 0 1
+g 1 0 0
+n "c"
+m "ca" 1 2
+g 1 1 1
+m "ac" 0 1
+g 1 0 0
+m "aab" 0 1
+g 1 0 0
+m "xacd" 1 2
+g 1 1 1
+ms 1 "ca" 1 2
+g 1 1 1
+ms 1 "aab" 1 2
+g 1 1 1
+ms 2 "abca" 3 4
+g 1 3 3
+
+# pcre2-only
+pattern ((?:c\A)*+)a
+features all
+encoding utf8
+n ""
+m "a" 0 1
+g 1 0 0
+n "c"
+m "ca" 1 2
+g 1 1 1
+m "ac" 0 1
+g 1 0 0
+m "aab" 0 1
+g 1 0 0
+m "xacd" 1 2
+g 1 1 1
+ms 1 "ca" 1 2
+g 1 1 1
+ms 1 "aab" 1 2
+g 1 1 1
+ms 2 "abca" 3 4
+g 1 3 3
+
+# pcre2-only
+pattern ((?:c\G){0,2}+)a
+features all
+n ""
+m "a" 0 1
+g 1 0 0
+n "c"
+m "ca" 1 2
+g 1 1 1
+m "ac" 0 1
+g 1 0 0
+m "aab" 0 1
+g 1 0 0
+m "xacd" 1 2
+g 1 1 1
+ms 1 "ca" 1 2
+g 1 1 1
+ms 1 "aab" 1 2
+g 1 1 1
+ms 2 "abca" 3 4
+g 1 3 3
+
+# pcre2-only
+pattern ((?>(?:c\A)?))a
+features all
+encoding utf8
+n ""
+m "a" 0 1
+g 1 0 0
+n "c"
+m "ca" 1 2
+g 1 1 1
+m "ac" 0 1
+g 1 0 0
+m "aab" 0 1
+g 1 0 0
+m "xacd" 1 2
+g 1 1 1
+ms 1 "ca" 1 2
+g 1 1 1
+ms 1 "aab" 1 2
+g 1 1 1
+ms 2 "abca" 3 4
+g 1 3 3
+
+# pcre2-only
+pattern ((?>(?:c\G)*))a
+features all
+n ""
+m "a" 0 1
+g 1 0 0
+n "c"
+m "ca" 1 2
+g 1 1 1
+m "ac" 0 1
+g 1 0 0
+m "aab" 0 1
+g 1 0 0
+m "xacd" 1 2
+g 1 1 1
+ms 1 "ca" 1 2
+g 1 1 1
+ms 1 "aab" 1 2
+g 1 1 1
+ms 2 "abca" 3 4
+g 1 3 3
+
+# pcre2-only
+pattern ((c\A)?+)a
+features all
+encoding utf8
+n ""
+m "a" 0 1
+g 1 0 0
+g 2 -1 -1
+n "c"
+m "ca" 1 2
+g 1 1 1
+g 2 -1 -1
+m "ac" 0 1
+g 1 0 0
+g 2 -1 -1
+m "aab" 0 1
+g 1 0 0
+g 2 -1 -1
+m "xacd" 1 2
+g 1 1 1
+g 2 -1 -1
+ms 1 "ca" 1 2
+g 1 1 1
+g 2 -1 -1
+ms 1 "aab" 1 2
+g 1 1 1
+g 2 -1 -1
+ms 2 "abca" 3 4
+g 1 3 3
+g 2 -1 -1
+
+# pcre2-only
+pattern ((?>(c\G)?))a
+features all
+n ""
+m "a" 0 1
+g 1 0 0
+g 2 -1 -1
+n "c"
+m "ca" 1 2
+g 1 1 1
+g 2 -1 -1
+m "ac" 0 1
+g 1 0 0
+g 2 -1 -1
+m "aab" 0 1
+g 1 0 0
+g 2 -1 -1
+m "xacd" 1 2
+g 1 1 1
+g 2 -1 -1
+ms 1 "ca" 1 2
+g 1 1 1
+g 2 -1 -1
+ms 1 "aab" 1 2
+g 1 1 1
+g 2 -1 -1
+ms 2 "abca" 3 4
+g 1 3 3
+g 2 -1 -1
+
+# pcre2-only
+pattern (?:a(?:c\A)?+)+
+features all
+encoding utf8
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 2
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:a(?:c\G)*+)+
+features all
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 2
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:a(?:c\A){0,2}+)+
+features all
+encoding utf8
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 2
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:a(?>(?:c\G)?))+
+features all
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 2
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:a(?>(?:c\A)*))+
+features all
+encoding utf8
+n ""
+m "a" 0 1
+n "c"
+m "ca" 1 2
+m "ac" 0 1
+m "aab" 0 2
+m "xacd" 1 2
+ms 1 "ca" 1 2
+ms 1 "aab" 1 2
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:a(c\G)?+)+
+features all
+n ""
+m "a" 0 1
+g 1 -1 -1
+n "c"
+m "ca" 1 2
+g 1 -1 -1
+m "ac" 0 1
+g 1 -1 -1
+m "aab" 0 2
+g 1 -1 -1
+m "xacd" 1 2
+g 1 -1 -1
+ms 1 "ca" 1 2
+g 1 -1 -1
+ms 1 "aab" 1 2
+g 1 -1 -1
+ms 2 "abca" 3 4
+g 1 -1 -1
+
+# pcre2-only
+pattern (?:a(?>(c\A)?))+
+features all
+encoding utf8
+n ""
+m "a" 0 1
+g 1 -1 -1
+n "c"
+m "ca" 1 2
+g 1 -1 -1
+m "ac" 0 1
+g 1 -1 -1
+m "aab" 0 2
+g 1 -1 -1
+m "xacd" 1 2
+g 1 -1 -1
+ms 1 "ca" 1 2
+g 1 -1 -1
+ms 1 "aab" 1 2
+g 1 -1 -1
+ms 2 "abca" 3 4
+g 1 -1 -1
+
+# pcre2-only
+pattern (?<=a)(?:c\G)?+b
+features all
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+m "aab" 2 3
+n "xacd"
+ns 1 "ca"
+ms 1 "aab" 2 3
+ns 2 "abca"
+
+# pcre2-only
+pattern (?<=a)(?:c\A)*+b
+features all
+encoding utf8
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+m "aab" 2 3
+n "xacd"
+ns 1 "ca"
+ms 1 "aab" 2 3
+ns 2 "abca"
+
+# pcre2-only
+pattern (?<=a)(?:c\G){0,2}+b
+features all
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+m "aab" 2 3
+n "xacd"
+ns 1 "ca"
+ms 1 "aab" 2 3
+ns 2 "abca"
+
+# pcre2-only
+pattern (?<=a)(?>(?:c\A)?)b
+features all
+encoding utf8
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+m "aab" 2 3
+n "xacd"
+ns 1 "ca"
+ms 1 "aab" 2 3
+ns 2 "abca"
+
+# pcre2-only
+pattern (?<=a)(?>(?:c\G)*)b
+features all
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+m "aab" 2 3
+n "xacd"
+ns 1 "ca"
+ms 1 "aab" 2 3
+ns 2 "abca"
+
+# pcre2-only
+pattern (?<=a)(c\A)?+b
+features all
+encoding utf8
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+m "aab" 2 3
+g 1 -1 -1
+n "xacd"
+ns 1 "ca"
+ms 1 "aab" 2 3
+g 1 -1 -1
+ns 2 "abca"
+
+# pcre2-only
+pattern (?<=a)(?>(c\G)?)b
+features all
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+m "aab" 2 3
+g 1 -1 -1
+n "xacd"
+ns 1 "ca"
+ms 1 "aab" 2 3
+g 1 -1 -1
+ns 2 "abca"
+
+# pcre2-only
+pattern (?:a(?:c\A)?+|b)*$
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 1
+m "c" 1 1
+m "ca" 1 2
+m "ac" 2 2
+m "aab" 0 3
+m "xacd" 4 4
+ms 1 "ca" 1 2
+ms 1 "aab" 1 3
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:a(?:c\G)*+|b)*$
+features all
+m "" 0 0
+m "a" 0 1
+m "c" 1 1
+m "ca" 1 2
+m "ac" 2 2
+m "aab" 0 3
+m "xacd" 4 4
+ms 1 "ca" 1 2
+ms 1 "aab" 1 3
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:a(?:c\A){0,2}+|b)*$
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 1
+m "c" 1 1
+m "ca" 1 2
+m "ac" 2 2
+m "aab" 0 3
+m "xacd" 4 4
+ms 1 "ca" 1 2
+ms 1 "aab" 1 3
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:a(?>(?:c\G)?)|b)*$
+features all
+m "" 0 0
+m "a" 0 1
+m "c" 1 1
+m "ca" 1 2
+m "ac" 2 2
+m "aab" 0 3
+m "xacd" 4 4
+ms 1 "ca" 1 2
+ms 1 "aab" 1 3
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:a(?>(?:c\A)*)|b)*$
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 1
+m "c" 1 1
+m "ca" 1 2
+m "ac" 2 2
+m "aab" 0 3
+m "xacd" 4 4
+ms 1 "ca" 1 2
+ms 1 "aab" 1 3
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern (?:a(c\G)?+|b)*$
+features all
+m "" 0 0
+g 1 -1 -1
+m "a" 0 1
+g 1 -1 -1
+m "c" 1 1
+g 1 -1 -1
+m "ca" 1 2
+g 1 -1 -1
+m "ac" 2 2
+g 1 -1 -1
+m "aab" 0 3
+g 1 -1 -1
+m "xacd" 4 4
+g 1 -1 -1
+ms 1 "ca" 1 2
+g 1 -1 -1
+ms 1 "aab" 1 3
+g 1 -1 -1
+ms 2 "abca" 3 4
+g 1 -1 -1
+
+# pcre2-only
+pattern (?:a(?>(c\A)?)|b)*$
+features all
+encoding utf8
+m "" 0 0
+g 1 -1 -1
+m "a" 0 1
+g 1 -1 -1
+m "c" 1 1
+g 1 -1 -1
+m "ca" 1 2
+g 1 -1 -1
+m "ac" 2 2
+g 1 -1 -1
+m "aab" 0 3
+g 1 -1 -1
+m "xacd" 4 4
+g 1 -1 -1
+ms 1 "ca" 1 2
+g 1 -1 -1
+ms 1 "aab" 1 3
+g 1 -1 -1
+ms 2 "abca" 3 4
+g 1 -1 -1
+
+# pcre2-only
+pattern a*(?:^a|^b)?+$
+features all
+m "" 0 0
+m "a" 0 1
+m "c" 1 1
+m "ca" 1 2
+m "ac" 2 2
+m "aab" 3 3
+m "xacd" 4 4
+ms 1 "ca" 1 2
+ms 1 "aab" 3 3
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern a*(?:c\G)*+$
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 1
+m "c" 1 1
+m "ca" 1 2
+m "ac" 2 2
+m "aab" 3 3
+m "xacd" 4 4
+ms 1 "ca" 1 2
+ms 1 "aab" 3 3
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern a*(?:c^d){0,2}+$
+features all
+m "" 0 0
+m "a" 0 1
+m "c" 1 1
+m "ca" 1 2
+m "ac" 2 2
+m "aab" 3 3
+m "xacd" 4 4
+ms 1 "ca" 1 2
+ms 1 "aab" 3 3
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern a*(?>(?:\Gc)?)$
+features all
+encoding utf8
+m "" 0 0
+m "a" 0 1
+m "c" 0 1
+m "ca" 1 2
+m "ac" 2 2
+m "aab" 3 3
+m "xacd" 4 4
+ms 1 "ca" 1 2
+ms 1 "aab" 3 3
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern a*(?>(?:\xe9^)*)$
+features all
+m "" 0 0
+m "a" 0 1
+m "c" 1 1
+m "ca" 1 2
+m "ac" 2 2
+m "aab" 3 3
+m "xacd" 4 4
+ms 1 "ca" 1 2
+ms 1 "aab" 3 3
+ms 2 "abca" 3 4
+
+# pcre2-only
+pattern a*(c^)?+$
+features all
+encoding utf8
+m "" 0 0
+g 1 -1 -1
+m "a" 0 1
+g 1 -1 -1
+m "c" 1 1
+g 1 -1 -1
+m "ca" 1 2
+g 1 -1 -1
+m "ac" 2 2
+g 1 -1 -1
+m "aab" 3 3
+g 1 -1 -1
+m "xacd" 4 4
+g 1 -1 -1
+ms 1 "ca" 1 2
+g 1 -1 -1
+ms 1 "aab" 3 3
+g 1 -1 -1
+ms 2 "abca" 3 4
+g 1 -1 -1
+
+# pcre2-only
+pattern a*(?>(^c)?)$
+features all
+m "" 0 0
+g 1 -1 -1
+m "a" 0 1
+g 1 -1 -1
+m "c" 0 1
+g 1 0 1
+m "ca" 1 2
+g 1 -1 -1
+m "ac" 2 2
+g 1 -1 -1
+m "aab" 3 3
+g 1 -1 -1
+m "xacd" 4 4
+g 1 -1 -1
+ms 1 "ca" 1 2
+g 1 -1 -1
+ms 1 "aab" 3 3
+g 1 -1 -1
+ms 2 "abca" 3 4
+g 1 -1 -1
+
+# A second body pruned to never, under an atomic group.
+# pcre2-only
+pattern (?>(?:c^|\Gb)+)
+features all
+n ""
+n "a"
+n "c"
+n "ca"
+n "ac"
+n "aab"
+n "xacd"
+ns 1 "ca"
+ns 1 "aab"
+ns 2 "abca"
+
