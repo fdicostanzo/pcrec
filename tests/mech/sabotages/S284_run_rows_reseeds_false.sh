@@ -65,5 +65,5 @@ SAB_REACH_EXPECT="REACH-SEEDED-RUN-ROW-WITH-EDGE"
 # `reseeds = false` on BOTH run rows (the only rows with `.run_term = true`)
 # and nothing else (count 2).
 SAB_COUNT=2
-SAB_BEFORE='                .reseeds = true,  .run_term = true,  .scan = PF_SCAN_OFS  } },'
-SAB_AFTER='                .reseeds = false, .run_term = true,  .scan = PF_SCAN_OFS  } },   /* SABOTAGE S284 */'
+SAB_BEFORE='                .reseeds = true,  .run_term = true } },'
+SAB_AFTER='                .reseeds = false, .run_term = true } },   /* SABOTAGE S284 */'

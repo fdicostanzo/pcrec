@@ -27,6 +27,7 @@ PCREC_LEVER(ONE_PASS_CARET, BIT, "one-pass-caret", one_pass_caret, 0)
 PCREC_LEVER(MEASURES,     VALUE, "measures=",    measures,     lever_parse_measures)
 PCREC_LEVER(SPAN_HEAD,    VALUE, "span-head=",   span_head,    lever_parse_span_head)
 PCREC_LEVER(RESTORE,      VALUE, "restore=",     walk_arms,    lever_parse_restore)
+PCREC_LEVER(SCAN_ASK,     VALUE, "scan-ask=",    scan_ask,     lever_parse_scan_ask)
 /* [FLAG-DEMOTE] (D195) the AXIS row: ONE member for every `PCREC_XAXIS` row
  * of core/axes.def, whose lever cell ("--harness=no-<axis>") is the
  * spelling; this row carries none. Matched AFTER every BIT and VALUE row. */

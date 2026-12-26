@@ -15,6 +15,6 @@ SAB_REACH_POP='tests/codegen/run_prechecks.sh|\(\?:\\Gab\|x\)\(cat\)\\w\{0,3\}do
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM && pcrec_dfa_needs_gseed(&cx->job->dfa) &&
-        pcrec_vm_prefilter_window(cx))
+        pcrec_scan_says(cx, SCAN_ASK_JUMP_GSTART))
         return false;'
 SAB_AFTER='    /* SABOTAGE S476: the (d'\'') decline is dropped */'

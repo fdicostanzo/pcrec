@@ -4295,27 +4295,6 @@ static void vm_rung_mark(Vm *v, int lblid, VmRungKind k, bool possessive,
  * branches on `a->u.rep.greedy` for CORRECTNESS — only for which of the two forms
  * the emitted shape wants. */
 
-/* [M4.6d]/[K82] IS THE HYBRID PREFILTER'S SPAN END A BOUND ON THE MATCH'S
- * END — the `prefilter-window` ceiling, `Vm.mrl_win`? A prefilter exists, and
- * its language is not widened past the pattern's by a cut it cannot express
- * (atomic), an assertion it erases (lookaround) or a count it collapses. The
- * three erasures' reasons are at `Vm.mrl_win`'s one assignment in
- * `pcrec_emit_vm`; this is its ONE derivation, which the handoff's (d')
- * decline (src/gen/emit_dfa.c, `req_handoff_applies`) and the boundary
- * projection (`pcrec_cand_lang_exact`) read too, so none can disagree about
- * which artifacts carry the ceiling.
- *
- * [OPT-REVEND] L0 (locate_finish.md §1.2, LR-G3): the erasures are READ OFF
- * THE MACHINE, `Nfa.erased`, which the lowering records in the arm that
- * applies each one, rather than listed here as the `kinds` fact's atomic and
- * lookaround bits and the collapse flag. A relaxation added to the lowering
- * later (a backreference, a variable) records itself and reads inexact here
- * with no edit; the list could not have seen it. */
-bool pcrec_vm_prefilter_window(Ctx *cx)
-{
-    return cx->job->fit.prefilter && !cx->job->nfa.erased;
-}
-
 /* The saturating add the follow-min accumulator needs. pcrec_minw saturates
  * its own arithmetic at PCREC_MINW_MAX; the accumulator has to hold the same
  * ceiling or a long enough concatenation of saturated subtrees could still
@@ -10800,7 +10779,7 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
         } else {
             pf_val  = "yes";
             pf_note = "the capture-erased forward+reverse DFA pair hands the VM"
-                      " an exact window (S6.1); the VM never scans";
+                      " a window (S6.1); the VM never scans";
         }
     } else {
         const PfAdmit *pfa = cx->job->fit.pf_admit;
@@ -10808,6 +10787,16 @@ static void vm_render_listing(Vm *v, StrBuf *o, const VmStamp *st)
         pf_note = vm_rolef(v, pfa->note, cx->dfa_overflow_why);
     }
     vm_row3(o, "prefilter", pf_val, pf_note);
+    /* [CHOICE-TIES] the two facts the token cannot state: a prefilter whose
+     * counts are exact may still be wider (an atomic group, a lookaround). */
+    if (st->prefilter) {
+        const PcrecScanTexts t = pcrec_scan_texts(cx);
+        vm_row3(o, "prefilter-span", t.span,
+                "is the prefilter's span the match's, or only a lower bound of its start");
+        vm_row3(o, "prefilter-refuses", t.needs,
+                "does the prefilter refuse every text without the needed bytes"
+                " (no: not shown)");
+    }
     /* D164 B3 the prefilter body's `rev-end` walk FORM and, on `tagged`, the
      * `mark_prio` fact (docs/design/endmark.md §R.1, D164 add. 2 Q4: the mark is
      * internal bookkeeping, visible only in pcrec's own listings). Listed only
@@ -11602,7 +11591,7 @@ static void vm_init(Vm *v, Ctx *cx, Ast *root, GenNames *g)
      * (`LOWER`) where an erasure widened it. The entry, the RETRY recompute
      * and the adaptive re-seed all read this field, so the projection covers
      * the three window consumers by construction. */
-    v->mrl_win = pcrec_cand_lang_exact(cx);
+    v->mrl_win = pcrec_scan_says(cx, SCAN_ASK_VM_WINDOW);
     if (pcrec_artifact_has_dfa_scan(cx))
         PCREC_CAND_TRACE_REC("BOUNDARY", "vm", v->mrl_win ? "SPAN" : "LOWER", "boundary");
     v->fmin    = 0;   /* nothing follows the whole pattern */
@@ -14080,10 +14069,7 @@ static bool vm_asks_absence(const Vm *v)
 {
     if (!v->has_push && !v->emitted_set && v->nwork == 0 && v->cx->ncallouts == 0)
         return false;
-    const ReqSet *set = pcrec_fact_req_set(v->cx);
-    for (int b = 0; b < 32; b++)
-        if (set->bits[b]) return true;
-    return pcrec_fact_req_whole_run(v->cx)->whole_len >= 2;
+    return pcrec_states_needed(v->cx);
 }
 
 /* [K262] Writes `<prefix>__gave_up`: the answer of a search whose attempt at
@@ -15516,7 +15502,7 @@ static void vm_emit_epilogue(Vm *v, const GenNames *g, const VmPlan *pl)
         st.prefilter = v->emitted_prefilter;
         /* [OPT-4] off `fit`, the one derivation (D81) -- `prefn` says a
          * prefilter was emitted, this says which language it recognises. */
-        st.prefilter_collapsed = job->fit.prefilter_collapsed;
+        st.prefilter_collapsed = pcrec_scan_says(cx, SCAN_ASK_LISTING_LOOSENED);
         st.root_minw = v->root_minw;
         st.why = job->fit.why;
         vm_render_listing(v, &job->irsb, &st);

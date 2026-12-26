@@ -8,5 +8,5 @@ SAB_DESC='the last RECOVER row carries only an internal deny key, so the totalit
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4600.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    { .c = { "reverse-pass", 0, cand_always }, .slot = CAND_SLOT_RECOVER,'
-SAB_AFTER='    { .c = { "reverse-pass", 0, cand_always, .xdeny = PCREC_XKEY(START_LANDING) }, .slot = CAND_SLOT_RECOVER,   /* SABOTAGE S4600 */'
+SAB_BEFORE='    { .c = { "reverse-pass", 0, cand_always }, SAYS_RECOVER(),'
+SAB_AFTER='    { .c = { "reverse-pass", 0, cand_always, .xdeny = PCREC_XKEY(START_LANDING) }, SAYS_RECOVER(),   /* SABOTAGE S4600 */'

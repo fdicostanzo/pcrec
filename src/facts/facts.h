@@ -413,7 +413,7 @@ typedef struct {
     long long bmin, bmax;
 } WidthIv;
 
-/* [NEVER-MATCH] THE NEVER-MATCH PROOF (fact `never_matches`, E2 core): which
+/* [NEVER-MATCH] THE NEVER-MATCH PROOF (fact `never_matches`, E5 core): which
  * proof shows the pattern matches nothing, or none. `MACHINE`: the machines
  * this compile built admit no match (`pcrec_dfa_accepts_nowhere` on the
  * attempt route, `pcrec_dfa_pair_matches_nothing` on the unanchored one), the
@@ -422,6 +422,13 @@ typedef struct {
  * (`RX_VM_ROOT_MINW`), which a recursion with no base case and a merely
  * saturated finite minimum share (nevermatch_report.md). */
 typedef enum { PF_NEVER_NO = 0, PF_NEVER_MACHINE } PfNever;
+
+/* [CHOICE-TIES] DOES THE SEARCH MACHINE NEED WHAT THE PATTERN NEEDS (fact
+ * `search_needs`, E5): `YES` where every text the forward machine's NFA accepts
+ * holds the necessary run and every byte of the necessary set. `NO` is "not
+ * shown". `NONE`: neither is stated, no forward scan, or a character-stepped
+ * machine, of which the byte walk cannot be asked. */
+typedef enum { PF_NEEDS_NONE = 0, PF_NEEDS_NO, PF_NEEDS_YES } PfNeeds;
 
 /* [ENG-TDFA] THE GROUP OFFSETS (fact `group_offsets`, E1 core;
  * docs/design/dfa_engine/fixcap_design.md section 2, src/facts/groups.c):
@@ -534,8 +541,13 @@ enum {
  * STRUCTURAL tree, and its facts are FORCED there rather than derived on
  * first ask, because `pcrec_lower_enc` later rewrites that tree in place. E2
  * is sealed right after `pcrec_lower_enc`, the last tree rewrite. E3 (the
- * wrapped NFA) is sealed per BRANCH, on `ENG_UNANCH` alone. */
-typedef enum { PF_E0 = 0, PF_E1_STRUCT, PF_E2_LOWERED, PF_E3_MACHINE } PfEpoch;
+ * wrapped NFA) is sealed per BRANCH, on `ENG_UNANCH` alone. E4 (the forward
+ * machine is built, or the attempt builds none) and E5 (every machine is
+ * final) are sealed on EVERY route, so an ask before one of them is always
+ * the internal error. The seals are a SET (`PatFacts.sealed`), not a rising
+ * number: `ENG_ATTEMPT` seals E4 and never E3. */
+typedef enum { PF_E0 = 0, PF_E1_STRUCT, PF_E2_LOWERED, PF_E3_MACHINE,
+               PF_E4_FORWARD, PF_E5_FINAL } PfEpoch;
 
 /* `facts.def`'s `kind` column (design §4.1): a CORE fact is a walk of the
  * sealed IR reading no prior and no other fact's choice; a DERIVED fact is a
@@ -657,7 +669,7 @@ typedef struct {
      * row unwinds it (src/core/frame.c); `used` itself accumulates and is no
      * row. */
     unsigned quiet;
-    PfEpoch  epoch;          /* advanced ONLY by compile_driver at the seals */
+    unsigned sealed;         /* one bit per PfEpoch, set ONLY by compile_driver's seals */
     const struct Ast *root;  /* the tree sealed at the latest epoch */
     /* E1 structural, forced at `pcrec_facts_seal_e1`: the `PF_KIND_*` mask,
      * and whether the empty string is in the language. Neither has a deny. */
@@ -753,9 +765,10 @@ typedef struct {
      * carries its row deny. */
     LandChar  land_char;
     WidthIv   width;
-    /* [NEVER-MATCH] E2 core, asked only once the machines are final
-     * (`Job.machines_final`): `PfNever`. No deny. */
+    /* [NEVER-MATCH] E5 core: `PfNever`. No deny. */
     PfNever   never_matches;
+    /* [CHOICE-TIES] E5 derived: `PfNeeds`. No deny of its own. */
+    PfNeeds   search_needs;
     PfWhy     why[PF_NFACTS];
     /* The restored arms of every fact asked since the current derivation
      * began (`pf_ask` ORs each asked fact's `PfWhy.arms` in): what that
@@ -774,7 +787,7 @@ void pcrec_facts_seal_e1(Ctx *cx, const struct Ast *root);
 /* Seals E2 over `root`, the LOWERED tree: first re-derives the E1 facts on it
  * and refuses the compile (an internal error) if either disagrees with the
  * value sealed at E1 — the lowering-invariance cross-check (design §3) —
- * then records the tree and advances the epoch. Called once per attempt, by
+ * then records the tree and seals the epoch. Called once per attempt, by
  * `compile_driver`, after `pcrec_lower_enc`. */
 void pcrec_facts_seal_e2(Ctx *cx, const struct Ast *root);
 
@@ -785,6 +798,17 @@ void pcrec_facts_seal_e2(Ctx *cx, const struct Ast *root);
  * On every other route an E3 fact is not an error: its accessor returns the
  * empty value, status `absent`, with the route's decline reason. */
 void pcrec_facts_seal_e3(Ctx *cx);
+
+/* Seals E4: the forward machine `Job.dfa` is built, or this attempt builds no
+ * machine. Called by `compile_driver` on each of the three routes. What it
+ * proves is that the forward machine was BUILT once, not that it is final:
+ * the anchored and tagged machines may not exist yet, and
+ * `revend_choose_form` may later swap `Job.dfa`. */
+void pcrec_facts_seal_e4(Ctx *cx);
+
+/* Seals E5: every machine this attempt builds is final (none built is final
+ * too). Called once, after the machine builds of every route. */
+void pcrec_facts_seal_e5(Ctx *cx);
 
 /* ---- the accessors ------------------------------------------------------ */
 
@@ -864,9 +888,13 @@ const WidthIv  *pcrec_fact_width(Ctx *cx);       /* E3 [START-LANDING] */
  * default build's. */
 void pcrec_facts_hull_check(Ctx *cx, const uint8_t (*sets)[32], int n);
 #endif
-/* E2 [NEVER-MATCH], asked after the machine build: the proof that the
+/* E5 [NEVER-MATCH]: the proof that the
  * pattern matches nothing, `PF_NEVER_NO` where there is none. */
 PfNever         pcrec_fact_never_matches(Ctx *cx);
+
+/* E5: the machine's half of "does the scan refuse every text without the needed
+ * text" (src/gen/scan_asks.def, NEEDS), the non-pass read. */
+PfNeeds         pcrec_fact_search_needs_stated(Ctx *cx);
 
 /* ---- the listing's force loop (design §11.4, ruled Q10) ----------------
  *

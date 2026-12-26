@@ -326,6 +326,11 @@ typedef struct {
      * src/facts/walk_arms.def), read once at the walk entry into its
      * parameter record. 0 on every shipped compile. */
     unsigned walk_arms;
+    /* [CHOICE-TIES] `--harness=scan-ask=READER:yes|no`: that one reader of
+     * "what does the scan prove" (src/gen/scan_asks.def) is given this
+     * answer, right or wrong. 0 unset, else (reader + 1) * 2 + answer. The
+     * artifact may then be WRONG; every shipped compile leaves it 0. */
+    unsigned scan_ask;
     const struct mf_measures *measures;
     /* [FLAG-DEMOTE] the AXIS lever, `--harness=no-<axis>` for each
      * `PCREC_XAXIS` row of core/axes.def: the internal keys the caller
@@ -4762,11 +4767,6 @@ typedef struct {
     struct Ast *lm_root;
     int    engine;   /* PCREC_ENG_*: which DFA SHAPE (unanch/attempt) */
     EngineFit fit;   /* [M4.5b] which ENGINE (dfa/vm), and why */
-    /* [NEVER-MATCH] Are this attempt's machines final? Set by the driver
-     * once the machine build is over (none built is final too); the
-     * `never_matches` fact reads the machines and refuses to be asked
-     * before. */
-    bool   machines_final;
     /* [OPT-ALTCLS] D46 stamp source, filled by src/opt/altcls.c BEFORE
      * select_engine/emission ever run (docs/dev/plan.md's interaction note:
      * the pass runs before possessify/MRL/counter). Counts, not booleans,
@@ -9509,11 +9509,6 @@ void pcrec_emit_min_width_check(StrBuf *c, const char *indent, const char *posva
 const char *pcrec_emit_req_byte_check(Ctx *cx, StrBuf *c, const char *indent,
                                       const char *posvar, const char *subjvar,
                                       const char *lenvar);
-/* [K82] Is the VM hybrid's prefilter span END a bound on the match's end
- * (`Vm.mrl_win`, the `prefilter-window` ceiling)? ONE derivation, read by the
- * VM emitter's ceiling and by the handoff's (d') decline
- * (src/gen/emit_vm.c). */
-bool pcrec_vm_prefilter_window(Ctx *cx);
 /* [OPT-LITSCAN] S1 step 6: the file-scope search blocks the run form of that
  * pre-check calls (`<prefix>_reqrun`, the one run part since R-38 K38-2). Every
  * search-entry emitter that calls `pcrec_emit_req_byte_check` calls this at
@@ -10951,12 +10946,26 @@ bool pcrec_dfa_landing_guard(Ctx *cx);
  * src/core/compile.c's `build_anchored_dfa` reads. src/gen/emit_dfa.c. */
 bool pcrec_cand_finish_needs(Ctx *cx, unsigned m);
 
-/* [OPT-REVEND] L0 THE LOCATE -> FINISH BOUNDARY's exactness (locate_finish.md
- * §1.2): true where the body's result is the pattern's own language — a DFA
- * finisher (exact by D67/SR-8's routing), or a VM finisher behind a prefilter
- * whose lowering recorded no widening erasure. `Vm.mrl_win`'s one
- * assignment reads it. src/gen/emit_dfa.c. */
-bool pcrec_cand_lang_exact(Ctx *cx);
+/* [CHOICE-TIES] WHAT THE BODY'S DFA SCAN PROVES, one reader's question
+ * answered: the readers and the questions are src/gen/scan_asks.def's rows,
+ * the answers src/gen/emit_dfa.c's, beside the start table. False where the
+ * artifact runs no DFA scan. A LOOSENED reader may ask it of a FAILED
+ * attempt's `Job`; the others ask it once the machines are final. */
+typedef enum {
+#define PCREC_SCAN_ASK(ID, NAME, QUESTION) SCAN_ASK_##ID,
+#include "gen/scan_asks.def"
+#undef PCREC_SCAN_ASK
+    SCAN_ASK_N
+} PcrecScanReader;
+bool pcrec_scan_says(Ctx *cx, PcrecScanReader who);
+/* The three answers as the listings print them (docs/spec/facts_listing.md
+ * §4.6): whose scan it is, whose the span is, whether a text without the
+ * needed text is refused, whether a count was loosened. Static texts. */
+typedef struct { const char *scan, *span, *needs, *counts; } PcrecScanTexts;
+PcrecScanTexts pcrec_scan_texts(Ctx *cx);
+/* `--harness=scan-ask=`'s value, READER:yes or READER:no, as the lever's word
+ * (`PcrecHarnessOptions.scan_ask`), or 0 where it is neither. */
+unsigned pcrec_scan_ask_parse(const char *v);
 
 /* [OPT-REVEND] L2 THE SIZE LADDER's rev-end clause (locate_finish.md §5 L2,
  * LR-S12): does dropping the anchored machine leave a member set that is a

@@ -54,6 +54,8 @@
 | `pattern` | the pattern text, framed per §2¶5 |
 | `engine` | always `vm` (this listing exists only for VM artifacts) |
 | `prefilter` | one of the tokens of §3.1.1 |
+| `prefilter-span` | `match` where the prefilter's span is the match's, `wider` where it is not; present ONLY where there is a prefilter. `facts_listing.md` §4.6¶3 |
+| `prefilter-refuses` | does the prefilter refuse every text without the necessary bytes: `yes`, `no` (not shown) or `unstated` (none is); present ONLY where there is a prefilter. `facts_listing.md` §4.6¶4 |
 | `rev-end-form` | the prefilter body's `rev-end` walk form (`tuning.md` §2.50): `denied`, `one-seed`, `tagged`, `two-seed` or `overflow`; the row is present ONLY where the body is that walk over a `$`/`\Z` pin |
 | `mark-prio` | on a `tagged` walk that can tie, `mark_prio`: `const<c>`, `none` or `state-dependent`; present ONLY there |
 | `root-minw` | the root minimum width; the row is present ONLY when it reached the analysis ceiling |
@@ -82,7 +84,7 @@
 
 | token | means |
 |---|---|
-| `yes` | exact capture-erased forward+reverse DFA pair |
+| `yes` | capture-erased forward+reverse DFA pair, its repeat counts exact; whether its span is the match's is `prefilter-span` |
 | `yes-collapsed` | built from the count-collapsed superset |
 | `no-backreference` | a backreference; no flag changes it |
 | `no-linked-call` | a LINKED subroutine call; `-fprefilter` refuses |

@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
-# S4798 (lane lookrm, 2026-12-22; look_locate.md "RM") -- THE GUARD ASKS FOR STATES ONLY, not for "states or
-# marked final". A finished machine can have none (`^\B\b` matches nothing), so the compile of such a pattern
-# is refused with an internal error. Detector: tests/codegen/run_dfa_stamps.sh, the empty-engine manifest.
+# S4798 (lane lookrm, 2026-12-22; re-aimed by lane joinphase1, 2026-12-26) -- "THE FORWARD MACHINE IS BUILT" IS
+# READ OFF ITS STATES. A finished machine can have none (`\B\b` matches nothing), so the driver would not pass
+# the seal E4 on the compile of such a pattern, which is refused with an internal error. Detector:
+# tests/codegen/run_dfa_stamps.sh, the empty-engine manifest.
 SAB_ID="S4798-run-ask-guard-states-only"
-SAB_FILE="src/facts/facts.c"
+SAB_FILE="src/core/compile.c"
 SAB_SUITES="dfastamps"
-SAB_DESC='the run choice refuses every attempt whose forward machine has no states, the finished empty machine included'
-SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/lookrm_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4798."
+SAB_DESC='the seal E4 is passed only where the forward machine has states, so a pattern whose finished machine is empty is refused'
+SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4798."
 SAB_REACH_POP='tests/codegen/run_dfa_stamps.sh|[\\]B[\\]b|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        (pcrec_job_has_forward_scan(j) && j->dfa.n <= 0 && !j->machines_final))'
-SAB_AFTER='        (pcrec_job_has_forward_scan(j) && j->dfa.n <= 0))   /* SABOTAGE S4798 */'
+SAB_BEFORE='                pcrec_build_min_dfa(&cx, &pcrec_bs_search, &cx.job->nfa,
+                                    &cx.job->dfa, cx.job->nfa.start);
+                pcrec_facts_seal_e4(&cx);'
+SAB_AFTER='                pcrec_build_min_dfa(&cx, &pcrec_bs_search, &cx.job->nfa,
+                                    &cx.job->dfa, cx.job->nfa.start);
+                if (cx.job->dfa.n > 0) pcrec_facts_seal_e4(&cx);   /* SABOTAGE S4798 */'

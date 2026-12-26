@@ -14,5 +14,5 @@ SAB_REACH='"$PCREC" --emit-facts --features all --pattern "\\w{1,2}(?:(?=)|)$" |
 SAB_REACH_EXPECT='REACH-FORM'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM || pcrec_cand_lang_exact(cx)) return hand;'
+SAB_BEFORE='    if (pcrec_scan_says(cx, SCAN_ASK_PROJECTION)) return hand;'
 SAB_AFTER='    return hand;   /* SABOTAGE S778: no boundary projection */'

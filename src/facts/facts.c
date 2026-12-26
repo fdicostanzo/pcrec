@@ -145,6 +145,7 @@ static void pf_store_empty(PatFacts *pf, PfFactId f)
     case PF_LAND_CHAR:    pf->land_char = (LandChar){ false, false }; break;
     case PF_WIDTH:        pf->width = (WidthIv){ -1, -1 }; break;
     case PF_NEVER_MATCHES: pf->never_matches = PF_NEVER_NO; break;
+    case PF_SEARCH_NEEDS: pf->search_needs = PF_NEEDS_NONE; break;
     case PF_NFACTS:       break;
     }
 }
@@ -161,11 +162,18 @@ static void pf_cache_empty(PatFacts *pf, PfFactId f, PfWhy why)
     pf->why[f] = why;
 }
 
+/* Has the attempt passed the seal `e`? */
+static bool pf_sealed(const PatFacts *pf, PfEpoch e)
+{
+    return pf->sealed >> e & 1u;
+}
+
 /* True where `f` is an E3 fact and this route sealed E2 but never E3: the
  * one epoch gap that is a route's DECLINE rather than an asker's error. */
 static bool pf_route_unsealed(const PatFacts *pf, PfFactId f)
 {
-    return pf_epoch[f] == PF_E3_MACHINE && pf->epoch == PF_E2_LOWERED;
+    return pf_epoch[f] == PF_E3_MACHINE && pf_sealed(pf, PF_E2_LOWERED) &&
+           !pf_sealed(pf, PF_E3_MACHINE);
 }
 
 /* Steps 1-3. Returns true when the caller must DERIVE `f` (step 4): it is
@@ -189,7 +197,7 @@ static bool pf_enter(Ctx *cx, PfFactId f, bool pass)
                                                           : PF_WHY_NO_FORWARD_NFA, 0, 0, NULL });
         return false;
     }
-    if ((int)pf->epoch < (int)pf_epoch[f])
+    if (!pf_sealed(pf, (PfEpoch)pf_epoch[f]))
         pcrec_ctx_fail(cx, 0, "internal error: pattern fact '%s' asked before "
                        "its epoch (E%d) was sealed", pf_name[f], pf_epoch[f]);
     if (pf->have & pf_bit(f)) return false;
@@ -223,7 +231,7 @@ static void pf_done_why(PatFacts *pf, PfFactId f, PfWhyCode code)
                 code == PF_WHY_ASSERT_AFTER || code == PF_WHY_CALL ||
                 code == PF_WHY_PIECES_WALL || code == PF_WHY_PIECES_OVER ||
                 code == PF_WHY_PIECES_ONE || code == PF_WHY_ISLAND ||
-                code == PF_WHY_NO_LOOKBEHIND;
+                code == PF_WHY_NO_LOOKBEHIND || code == PF_WHY_NO_FORWARD_NFA;
     pf->have |= pf_bit(f);
     pf->why[f] = (PfWhy){ decl ? PF_ST_DECLINED : PF_ST_DERIVED,
                           (unsigned char)code, 0, 0, NULL };
@@ -397,22 +405,12 @@ static const struct RunChoiceRow {
  * answers the fact's why: `dead` where the walk's root never bit is set
  * (span_arms L1, D-9; facts_listing.md §4.1.3¶1), ahead of the rate rule.
  *
- * ASKED ONLY WHERE THE MACHINE IS KNOWN, and that is checked: an attempt with
- * no engine chosen yet, or with a forward scan whose forward machine is not
- * built yet, refuses. A finished machine can have NO states (a pattern that
- * can match nothing, `^\B\b`), so "not built" is no states before the driver
- * marked the machines final. What passing proves is that the forward machine
- * was BUILT once, not that it is final: the anchored and tagged machines may
- * not exist yet, and `revend_choose_form` may later swap `Job.dfa`. No row
- * reads the machine today; a row that does owes the swap argument. */
+ * ASKED ONLY WHERE THE MACHINE IS KNOWN: the fact's epoch is E4. No row reads
+ * the machine today; a row that does owes the swap argument
+ * (`pcrec_facts_seal_e4`). */
 static PfWhyCode pf_choose_req_run(Ctx *cx)
 {
     PatFacts *pf = &cx->job->pf;
-    const Job *j = cx->job;
-    if (j->fit.chosen == 0 ||
-        (pcrec_job_has_forward_scan(j) && j->dfa.n <= 0 && !j->machines_final))
-        pcrec_ctx_fail(cx, 0, "internal error: the necessary run was asked "
-                       "before the forward machine it is chosen for was built");
     if (!pf->req_walked) pf_derive_req_walk(cx);
     const RunSel sel = { cx, pf->req_keeps };
     const struct RunChoiceRow *row = PCREC_FIRST_ROW(run_choice_rows, r, r->when(&sel));
@@ -567,6 +565,11 @@ static void pf_derive(Ctx *cx, PfFactId f)
     case PF_NEVER_MATCHES:
         pf->never_matches = pcrec_never_matches(cx);
         break;
+    case PF_SEARCH_NEEDS:
+        pf_ask(cx, PF_REQ_SET, false);
+        pf_ask(cx, PF_REQ_WHOLE_RUN, false);
+        pf->search_needs = pcrec_search_needs(cx, &pf->req_set, &pf->req_run, &why);
+        break;
     case PF_NFACTS:
         pf->arms_seen = seen;
         return;
@@ -611,6 +614,19 @@ const char *pcrec_walk_arms_text(Arena *a, unsigned arms)
     return t;
 }
 
+/* Records the seal `e`, once an attempt and only after the seal `after`. */
+static void pf_seal(Ctx *cx, PfEpoch e, PfEpoch after)
+{
+    PatFacts *pf = &cx->job->pf;
+    if (pf_sealed(pf, e))
+        pcrec_ctx_fail(cx, 0, "internal error: [PATFACTS] E%d sealed twice on "
+                       "one attempt", (int)e);
+    if (after != PF_E0 && !pf_sealed(pf, after))
+        pcrec_ctx_fail(cx, 0, "internal error: [PATFACTS] E%d sealed on an "
+                       "attempt that never sealed E%d", (int)e, (int)after);
+    pf->sealed |= 1u << e;
+}
+
 /* E1 is FORCED, not lazy (design §2): every E1 fact is derived here, on the
  * structural tree, so their answer is a function of the seal and never of
  * which pass asked first. `pf_ask`'s `pass` is false: the seal is not a
@@ -618,7 +634,7 @@ const char *pcrec_walk_arms_text(Arena *a, unsigned arms)
 void pcrec_facts_seal_e1(Ctx *cx, const struct Ast *root)
 {
     cx->job->pf.root = root;
-    cx->job->pf.epoch = PF_E1_STRUCT;
+    pf_seal(cx, PF_E1_STRUCT, PF_E0);
     pf_ask(cx, PF_KINDS, false);
     pf_ask(cx, PF_NULLABLE, false);
     pf_ask(cx, PF_NULLABLE_BEFORE_HIGH, false);
@@ -690,20 +706,24 @@ static void pf_check_e1(Ctx *cx, const struct Ast *root)
 
 void pcrec_facts_seal_e2(Ctx *cx, const struct Ast *root)
 {
-    if (cx->job->pf.epoch != PF_E1_STRUCT)
-        pcrec_ctx_fail(cx, 0, "internal error: [PATFACTS] E2 sealed on an "
-                       "attempt that never sealed E1");
+    pf_seal(cx, PF_E2_LOWERED, PF_E1_STRUCT);
     pf_check_e1(cx, root);
     cx->job->pf.root = root;
-    cx->job->pf.epoch = PF_E2_LOWERED;
 }
 
 void pcrec_facts_seal_e3(Ctx *cx)
 {
-    if (cx->job->pf.epoch != PF_E2_LOWERED)
-        pcrec_ctx_fail(cx, 0, "internal error: [PATFACTS] E3 sealed on an "
-                       "attempt that never sealed E2");
-    cx->job->pf.epoch = PF_E3_MACHINE;
+    pf_seal(cx, PF_E3_MACHINE, PF_E2_LOWERED);
+}
+
+void pcrec_facts_seal_e4(Ctx *cx)
+{
+    pf_seal(cx, PF_E4_FORWARD, PF_E2_LOWERED);
+}
+
+void pcrec_facts_seal_e5(Ctx *cx)
+{
+    pf_seal(cx, PF_E5_FINAL, PF_E4_FORWARD);
 }
 
 unsigned pcrec_fact_kinds(Ctx *cx)
@@ -882,6 +902,12 @@ PfNever pcrec_fact_never_matches(Ctx *cx)
     return cx->job->pf.never_matches;
 }
 
+PfNeeds pcrec_fact_search_needs_stated(Ctx *cx)
+{
+    pf_ask(cx, PF_SEARCH_NEEDS, false);
+    return cx->job->pf.search_needs;
+}
+
 /* ONE FORCED ASK in its own FAIL frame (r163 R-7; src/core/frame.c): the
  * frame's marks are the ask's entry values, so a failure anywhere inside the
  * derivation (an allocation, anything that reaches `pcrec_ctx_fail`) lands
@@ -924,7 +950,7 @@ void pcrec_facts_force_all(Ctx *cx)
          * fact's (design §3, §11.4). An E3 fact on a route that sealed E2 is
          * still ASKED — `pf_enter` answers it `absent` with the route's
          * decline without deriving — so its row names the reason. */
-        if ((int)pf->epoch < (int)pf_epoch[f] && !pf_route_unsealed(pf, f))
+        if (!pf_sealed(pf, (PfEpoch)pf_epoch[f]) && !pf_route_unsealed(pf, f))
             continue;
         pf_force_one(cx, f);
     }
@@ -1309,6 +1335,9 @@ const char *pcrec_fact_render(Ctx *cx, PfFactId f)
     case PF_NEVER_MATCHES:
         /* The proof's name, or `no` where there is none. */
         return pf->never_matches == PF_NEVER_MACHINE ? "empty-machine" : "no";
+    case PF_SEARCH_NEEDS:
+        return pf->search_needs == PF_NEEDS_YES ? "yes"
+             : pf->search_needs == PF_NEEDS_NO  ? "no" : "none";
     case PF_NFACTS:
         break;
     }

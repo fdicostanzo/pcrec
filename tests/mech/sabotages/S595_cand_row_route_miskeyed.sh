@@ -17,5 +17,5 @@ SAB_DESC='a route mis-key: N12 pred-memchr is routed on the DFA route instead of
 SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/stc2_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S595.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='      .slot = CAND_SLOT_NEXT, .routes = CR_ATTEMPT, .tok = "pred-memchr",'
-SAB_AFTER='      .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "pred-memchr",   /* SABOTAGE S595 */'
+SAB_BEFORE='      SAYS_NEXT(PF_SCAN_BYTE), .routes = CR_ATTEMPT, .tok = "pred-memchr",'
+SAB_AFTER='      SAYS_NEXT(PF_SCAN_BYTE), .routes = CR_DFA, .tok = "pred-memchr",   /* SABOTAGE S595 */'

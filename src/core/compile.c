@@ -946,7 +946,7 @@ static void revend_choose_form(Ctx *cx, Ast *root)
     job->revend_form = pcrec_revend_form(cx);
     if (job->revend_form != RF_OVERFLOW) return;
     if (em->body && em->complete && em->width > 0 && em->width <= 7 &&
-        !cx->end_mark_dropped && !job->fit.prefilter_collapsed)
+        !cx->end_mark_dropped && !pcrec_scan_says(cx, SCAN_ASK_END_MARKS))
         revend_build_marked(cx, root, em);
     job->revend_form = pcrec_revend_form(cx);
     if (job->revend_form != RF_TAGGED) return;
@@ -1514,7 +1514,7 @@ static bool fit_collapse_applies(const FitSel *s)
     return s->collapse_reason != CR_SIZECAP && size_same_nodes_can_help(s->cx) &&
            j && j->fit.chosen != ENGM_DFA &&
            j->fit.prefilter &&
-           !j->fit.prefilter_collapsed &&
+           !pcrec_scan_says(s->cx, SCAN_ASK_SIZE_RETRY) &&
            fit_collapse_can_help(s);
 }
 
@@ -4437,6 +4437,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                 island ? false : collapse, &rev_lo, false);
                 pcrec_build_min_dfa(&cx, &pcrec_bs_search, &cx.job->nfa,
                                     &cx.job->dfa, cx.job->nfa.start);
+                pcrec_facts_seal_e4(&cx);
                 /* One attempt answers this pattern, which only the machine
                  * could tell (`^abc|(?!)x`): today's search stays (r383 F2). */
                 if (scan->present &&
@@ -4499,6 +4500,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * raise-only per-compile override (`pcrec_limit_value`). */
                 pcrec_build_min_dfa(&cx, &pcrec_bs_attempt, &cx.job->nfa,
                                     &cx.job->dfa, cx.job->nfa.start);
+                pcrec_facts_seal_e4(&cx);
                 /* The "every way passes a start anchor" walk against the
                  * machine: a yes of the walk means no attempt past the first
                  * can match. The converse is not claimed (the machine also
@@ -4519,8 +4521,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * is also what keeps every `^`-anchored artifact in the tree
                  * byte-identical across this change. */
             }
+        } else {
+            pcrec_facts_seal_e4(&cx);   /* this attempt builds no machine */
         }
-        cx.job->machines_final = true;
+        pcrec_facts_seal_e5(&cx);
         if (cx.job->nfa.nchk && !pcrec_checker_bearing(&cx))
             pcrec_ctx_fail(&cx, 0, "internal error: the machines hold a checker "
                            "and the attempt records no lookaround product and "
@@ -4842,7 +4846,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                          defo.unroll_k > 0 ? defo.unroll_k : PCREC_DEFAULT_UNROLL_K,
                          cx.size_term_why ? cx.size_term_why : "default",
                          !cx.job->fit.prefilter ? "n/a (no VM prefilter)"
-                         : cx.job->fit.prefilter_collapsed ? "count-collapsed" : "exact");
+                         : pcrec_scan_says(&cx, SCAN_ASK_SIZE_WARNING) ? "count-collapsed" : "exact");
             says_add(&this_run->says,
                     "pcrec: warning: large artifact: %zu bytes of emitted C "
                     "source (%zu of code), over --warn-emit-bytes=%llu. "

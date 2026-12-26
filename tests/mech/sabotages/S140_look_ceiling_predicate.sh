@@ -34,7 +34,7 @@
 # {classes, modifiers}, so a cell that forgot the feature would pass BY REFUSAL
 # on a sabotaged compiler exactly as on a correct one.
 SAB_ID="S140-look-ceiling-predicate"
-SAB_FILE="src/gen/emit_vm.c"
+SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="harness lookaround"
 SAB_HARNESS_TARGET="tests/lookaround/prefilter.rxt"
 SAB_DESC="v.mrl_win keeps the atomic conjunct but loses the lookaround one, so a lookaround-bearing CLAMPING artifact prunes to the window end of its lookaround-ERASED prefilter. Silent match loss in the DEFAULT engine on §5.5's 16 qualifying shapes -- '((?:a(?!q)|aq)(?:xy){0,4}q)' on \"aqq\" is (0,3) while the erasure anchored there ends at 2"
@@ -47,12 +47,12 @@ SAB_COUNT=1
 # it still deletes the LOOKAROUND conjunct and only that one, so the collapsed
 # conjunct is carried through to SAB_AFTER rather than quietly dropped —
 # deleting two conjuncts would be a different, easier-to-detect row.
-SAB_BEFORE='    return cx->job->fit.prefilter && !cx->job->nfa.erased;'
+SAB_BEFORE='           (cx->job->fit.prefilter && !cx->job->nfa.erased);'
 SAB_AFTER='    /* SABOTAGE S140: the lookaround member of the erasure record ignored (design §5.6(2)) */
-    return cx->job->fit.prefilter && !(cx->job->nfa.erased & ~NFA_ERASED_LOOK);'
+           (cx->job->fit.prefilter && !(cx->job->nfa.erased & ~NFA_ERASED_LOOK));'
 # RE-ANCHORED 2026-10-05 ([K82] (B), lane k82hbuild), INTENT RE-VERIFIED: the
 # expression moved verbatim (`job->` read through `cx->job->`) into
-# `pcrec_vm_prefilter_window`, the ONE derivation `Vm.mrl_win` and the
+# `scan_span_is_match` (src/gen/emit_dfa.c), the ONE derivation `Vm.mrl_win` and the
 # handoff's (d') decline both read; the plant still deletes the lookaround
 # conjunct alone.
 # [PATFACTS] step 3.2 (lane pf32, 2026-09-27) RE-AIMED, INTENT RE-VERIFIED:

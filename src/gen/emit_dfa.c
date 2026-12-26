@@ -6419,15 +6419,6 @@ typedef struct CandPf {
      * own reason: it is a property of the form, declared beside its emitter,
      * and `ofs_test_of` reads it rather than comparing names. */
     bool   run_term;
-    /* [K84] WHAT THIS FORM'S SKIP SCANS FOR, the property the candidate
-     * readers need (`dfa_cand_scan` for G1's single-byte dominance,
-     * `pcrec_dfa_cand_ppm` for `[OPT-HYB-RESEED]`'s density). A field for
-     * `reseeds`' own reason: those readers used to `strcmp` the row NAME, so
-     * a new form with another name escaped both silently. Declared beside the
-     * emitter, so a new row cannot be added without answering it; the
-     * structural check `tests/codegen/run_cand_rows.sh` fails on any `strcmp`
-     * on a row name. */
-    PfScan scan;
     /* [START-SET] THE VM HAT's emitter for a row whose mask includes
      * `CAND_ROUTE_VM`, writing at indent `ind` in `<p>_search_run`: the
      * seek before the first attempt (`entry`, which also declares the row's
@@ -6469,12 +6460,6 @@ typedef struct CandLocate {
     void       (*emit[3])(Ctx *cx, const char *fn, PcrecEntry ent);
     const char  *scan[3];
     bool         nomatch;
-    /* [K249] WHAT THE WALK PROVES OF THE NEEDED BYTE, a `CLP_*`, read by the
-     * `dominated` row through `req_proving_scan` alone. `proves`, on a
-     * CLP_OWN row: the one byte the walk's own search looks for, on every
-     * call, or -1; NULL is -1. */
-    unsigned char presence;
-    int        (*proves)(Ctx *cx);
     /* [OPT-REVEND] L2 the hand its walk asks RECOVER with, 0 where it asks
      * none ([r2-landing]). */
     unsigned     recover;
@@ -6619,7 +6604,25 @@ typedef struct { PcrecDeclineSite site; CandDeclineRole role; } CandDecline;
 struct CandRow {
     DfaCand        c;          /* identity, deny bits, predicate */
     CandDecline    decline;    /* U2e-2 R7: the machine-fact decline (above) */
+    /* What every row of its slot must STATE, written by `SAYS_<SLOT>(..)` alone
+     * (above the table), so a row that states nothing stops the build. */
     CandSlot       slot;       /* the question this row answers */
+    int            said;       /* its number among the rows that stated theirs */
+    /* LOCATE [K249]: WHOSE SEARCH STANDS FOR THE TEST FOR THE NEEDED TEXT, a
+     * `CLP_*`, read through `req_proving_scan` alone. `proves`, on a CLP_OWN
+     * row: the one byte the walk's own search looks for, on every call, or
+     * -1; NULL is -1. */
+    unsigned char  stands;
+    int          (*proves)(Ctx *cx);
+    /* NEXT: [K84] WHAT THIS FORM'S SKIP SCANS FOR, the property the candidate
+     * readers need (`dfa_cand_scan` for G1's single-byte dominance,
+     * `pcrec_dfa_cand_ppm` for `[OPT-HYB-RESEED]`'s density). A field for
+     * `reseeds`' own reason: those readers used to `strcmp` the row NAME, so
+     * a new form with another name escaped both silently. Declared beside the
+     * emitter, so a new row cannot be added without answering it; the
+     * structural check `tests/codegen/run_cand_rows.sh` fails on any `strcmp`
+     * on a row name. */
+    PfScan         scans;
     unsigned       routes;     /* CAND_ON(route) mask, written on every row */
     const char    *tok;        /* today's spelling (trace, stamp, old table) */
     unsigned char  map;        /* CM_* */
@@ -9869,7 +9872,7 @@ void pcrec_emit_vm_start_seek(Ctx *cx, StrBuf *c, const char *p,
     CandSel s;
     const CandRow *pf = vm_start_row(cx, &s);
     if (!pf->u.pf.emit_vm) return;
-    if (pf->u.pf.scan != PF_SCAN_SET)
+    if (pf->scans != PF_SCAN_SET)
         pcrec_ctx_fail(cx, 0, "internal error: the VM route selected a "
                        "one-byte start-set form, which stage 2 does not build");
     if (pcrec_artifact_has_dfa_scan(cx))
@@ -10063,7 +10066,7 @@ static void cand_row_scan(Ctx *cx, CandSlot reader, const UnanchStart *us,
         cs->byte = t.scan_byte;
         mf_pres_proof before = req_pres_proof_of(cs);
         cs->run_verified = ofs_test_verifies_run(cx, &t, us, &before);
-    } else if (pf->u.pf.scan == PF_SCAN_BYTE || pf->u.pf.scan == PF_SCAN_SET) {
+    } else if (pf->scans == PF_SCAN_BYTE || pf->scans == PF_SCAN_SET) {
         PcrecFind fd = cand_pf_site(cx, us, pf);
         cand_ask(cx, reader, cand_route_of(cx), &fd, cs);
         CAND_ASK_FIELD(reader, CAND_ASKF_EXISTS);
@@ -10077,7 +10080,7 @@ static void cand_row_scan(Ctx *cx, CandSlot reader, const UnanchStart *us,
          * `first-memchr-bounded`), so the class proves one byte only
          * there. Held, since a SET row proving one byte would hand that
          * guard to a table walk. */
-        if (cs->one_byte && pf->u.pf.scan != PF_SCAN_BYTE)
+        if (cs->one_byte && pf->scans != PF_SCAN_BYTE)
             pcrec_fit_invariant_fail("one-byte-off-memchr-row", pf->tok,
                                      "a one-byte proof only on a PF_SCAN_BYTE row",
                                      "dfa_cand_scan");
@@ -10100,7 +10103,7 @@ static void dfa_cand_scan(Ctx *cx, CandSlot reader, CandScan *cs)
          * identity and R4's density read here; `attempt_cand` is memchr-or-
          * nothing by charter (its own header), so a scan is one byte. */
         cs->one_byte = true;
-        if (attempt_next_read(cx, reader, &acand)->u.pf.scan != PF_SCAN_BYTE) return;
+        if (attempt_next_read(cx, reader, &acand)->scans != PF_SCAN_BYTE) return;
         PcrecFind fd = mline_find_of(cx, &acand);
         cand_ask(cx, reader, CAND_ROUTE_ATTEMPT, &fd, cs);
         CAND_ASK_FIELD(reader, CAND_ASKF_PROVEN_PREV);
@@ -10148,6 +10151,8 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
     return dfa_cand_ppm_of(cx);
 }
 
+static bool scan_answer(Ctx *cx, PcrecScanReader who, bool truth);
+
 /* Does the artifact's search route try exactly ONE start position?
  *
  * ONE QUESTION, TWO MACHINES, and that is not a parallel mechanism: the two
@@ -10190,7 +10195,7 @@ static bool req_route_one_attempt(Ctx *cx)
         CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                       .route = CAND_ROUTE_VM };
         return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound") &&
-               ((cx->job->fit.prefilter && !cx->job->fit.prefilter_collapsed) ||
+               ((cx->job->fit.prefilter && !pcrec_scan_says(cx, SCAN_ASK_ONE_ATTEMPT)) ||
                 cx->job->vm_frameless);
     }
     CandSel a = { .cx = cx, .d = &cx->job->dfa, .us = NULL, .forward = true, .st = -1,
@@ -10291,7 +10296,7 @@ static bool scan_keeps_front(Ctx *cx)
 
 /* [K249] THE SEARCH THAT STANDS FOR THE PRE-CHECK: what the search the body
  * runs proves of the needed byte or run, into `cs` (nothing proven: `byte`
- * -1), and whose search it is, the body's LOCATE row's `CLP_*`. The one reader of `presence`: G1 (`dominated`), the quiet re-read
+ * -1), and whose search it is, the body's LOCATE row's `CLP_*`. The one reader of `stands`: G1 (`dominated`), the quiet re-read
  * of its proof and the trace build's shadow all ask here.
  *
  * LOCATE is read on the body's route, whatever route PRESENCE is asked on, so
@@ -10305,10 +10310,10 @@ static unsigned req_proving_scan(Ctx *cx, CandScan *cs)
     if (pcrec_artifact_has_dfa_scan(cx)) {
         CandSel ls = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                        .route = cand_route_of(cx) };
-        const CandLocate *l = &CAND_READ(CAND_SLOT_PRESENCE, CAND_SLOT_LOCATE, &ls,
-                                         "req-presence")->u.locate;
-        if (l->presence == CLP_OWN && l->proves) cs->byte = l->proves(cx);
-        if (l->presence != CLP_NEXT) return l->presence;
+        const CandRow *l = CAND_READ(CAND_SLOT_PRESENCE, CAND_SLOT_LOCATE, &ls,
+                                     "req-presence");
+        if (l->stands == CLP_OWN && l->proves) cs->byte = l->proves(cx);
+        if (l->stands != CLP_NEXT) return l->stands;
     }
     if (scan_keeps_front(cx)) return CLP_NEXT;   /* nothing stands for it */
     dfa_cand_scan(cx, CAND_SLOT_PRESENCE, cs);
@@ -10324,7 +10329,8 @@ static unsigned req_proving_scan(Ctx *cx, CandScan *cs)
 static bool req_dominated_applies(const CandSel *s)
 {
     CandScan cs;
-    if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;
+    if (scan_answer(s->cx, SCAN_ASK_DOMINATED,
+                    req_proving_scan(s->cx, &cs) == CLP_SELF)) return true;
     /* [MEMFN] R17-b' B3b G1 IS THE KIT'S PRES ROW P2 (r17b_prime.md §1.4,
      * §4.5's table: "at B3b G1 IS the kit's row P2 and pcrec's reader
      * retires"): the proving search, read here as it was (the PF site's class
@@ -10559,7 +10565,7 @@ static const char *req_why_name(ReqAdmit a)
  *     exception).
  *   - (d') On the VM hybrid, not where the program has a `\G` start family
  *     AND the prefilter's span end is the match ceiling
- *     (`pcrec_vm_prefilter_window`): the prefilter's `\G` reads its third
+ *     (`pcrec_scan_says`, SPAN): the prefilter's `\G` reads its third
  *     argument, and `window_end` is set from its first answer (Claim 2', Q9).
  *   - (g) NO VERB: a `(*COMMIT)` in a failed attempt below the scan start
  *     can end the whole search. STRUCTURALLY ABSENT today — the AST has no
@@ -10589,9 +10595,9 @@ static bool req_handoff_applies(const CandSel *s)
         return false;
     k = req_landmark_k(cx);
     if (!pcrec_bound_bounded(k)) return false;
-    if (cx->job->fit.prefilter_collapsed) return false;
+    if (pcrec_scan_says(cx, SCAN_ASK_JUMP)) return false;
     if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM && pcrec_dfa_needs_gseed(&cx->job->dfa) &&
-        pcrec_vm_prefilter_window(cx))
+        pcrec_scan_says(cx, SCAN_ASK_JUMP_GSTART))
         return false;
     return true;
 }
@@ -10845,7 +10851,7 @@ static bool req_start_set(const CandSel *s, uint8_t start_set[256])
     Ctx *cx = s->cx;
     const CandRow *start_row = cand_select(CAND_SLOT_NEXT, s,
                                                cand_denies_or(pcrec_cx_denies(cx), PCREC_NO_REQ_HANDOFF));
-    if (start_row->u.pf.scan != PF_SCAN_BYTE && start_row->u.pf.scan != PF_SCAN_SET) return false;
+    if (start_row->scans != PF_SCAN_BYTE && start_row->scans != PF_SCAN_SET) return false;
     CandScan cs = { .byte = -1 };
     cand_row_scan(cx, CAND_SLOT_NEXT, s->us, start_row, &cs);
     if (cs.byte >= 0) {
@@ -10973,7 +10979,7 @@ static bool req_scan_reentered(Ctx *cx)
     if (us.empty) return false;
     CandSel s = { .cx = cx, .d = &cx->job->dfa, .us = &us, .forward = true, .st = -1,
                   .route = CAND_ROUTE_DFA, .ss = pcrec_fact_start_set(cx) };
-    return cand_select(CAND_SLOT_NEXT, &s, pcrec_cx_denies(cx))->u.pf.scan == PF_SCAN_LANDMARK;
+    return cand_select(CAND_SLOT_NEXT, &s, pcrec_cx_denies(cx))->scans == PF_SCAN_LANDMARK;
 }
 
 /* `req_reentered` (declared at the top): the caller-facing forward scan
@@ -11694,7 +11700,7 @@ static bool start_landing_applies(const CandSel *s)
      * `exists`, whether a search text precedes the machine at its use (a
      * landing to store); the offset-set, run-pinned and landmark rows are
      * outside this delivery (r17b_prime.md §1.1) and read their own row */
-    if (pf->u.pf.scan == PF_SCAN_BYTE || pf->u.pf.scan == PF_SCAN_SET) {
+    if (pf->scans == PF_SCAN_BYTE || pf->scans == PF_SCAN_SET) {
         CandScan cs;
         memset(&cs, 0, sizeof cs);
         PcrecFind fd = cand_pf_site(cx, &us, pf);
@@ -12252,6 +12258,28 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent);
  * the self-check holds the two columns together (`table-reseed-decline`). */
 #define CAND_DECLINE_RESEED .decline = { PCREC_DSITE_RESEED, CDR_SEL }
 #define CAND_DECLINE_HAT_RESEED .decline = { PCREC_DSITE_HAT_RESEED, CDR_SEL }
+
+/* A ROW STATES ITS ANSWERS ([CHOICE-TIES]). `SAYS_<SLOT>(..)` writes the row's
+ * slot, one argument for each question every row of that slot must answer, and
+ * the row's number. A missing argument is an error of the preprocessor, a new
+ * question is a new argument (never a plain field, which a row can forget),
+ * and a row without its macro makes the count under the table wrong. WHAT IT
+ * CANNOT SEE: a row that is its macro and nothing else (no `.c`, no
+ * `.routes`); tests/codegen/cand_rows_check.py's [cand-row-ties] reads that. */
+enum { SAYS_BASE = __COUNTER__ + 1 };
+#define ROW_SAYS(SLOT)       .slot = CAND_SLOT_##SLOT, .said = __COUNTER__ - SAYS_BASE
+/* LOCATE: whose search stands for the test, and the byte a CLP_OWN one proves */
+#define SAYS_LOCATE(STANDS, PROVES) ROW_SAYS(LOCATE), .stands = STANDS, .proves = PROVES
+/* NEXT: what its search tests, a PF_SCAN_* */
+#define SAYS_NEXT(SCANS)     ROW_SAYS(NEXT), .scans = SCANS
+#define SAYS_WINDOW()        ROW_SAYS(WINDOW)
+#define SAYS_PRESENCE()      ROW_SAYS(PRESENCE)
+#define SAYS_WIDTH()         ROW_SAYS(WIDTH)
+#define SAYS_FIRST()         ROW_SAYS(FIRST)
+#define SAYS_RETRY()         ROW_SAYS(RETRY)
+#define SAYS_BOUND()         ROW_SAYS(BOUND)
+#define SAYS_RECOVER()       ROW_SAYS(RECOVER)
+#define SAYS_FINISH()        ROW_SAYS(FINISH)
 static const CandRow cand_rows[] = {
     /* LOCATE ([OPT-REVEND] L0, locate_finish.md §2.4; asked by
      * `pcrec_emit_dfa_engine` on the body's route and by the path derivation).
@@ -12277,23 +12305,23 @@ static const CandRow cand_rows[] = {
      * `reverse-pass` done on those tables (`own_recover`). The token says
      * what the caller sees (D174: the walk steps characters), not the
      * internal name. */
-    { .c = { "char-step", 0, locate_island_applies }, .slot = CAND_SLOT_LOCATE,
+    { .c = { "char-step", 0, locate_island_applies }, SAYS_LOCATE(CLP_OWN, NULL),
       .routes = CR_DFA, .tok = "char-step", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT,
       .needs = { [CAND_ROUTE_DFA] = { 0, 0, CN(CAND_SLOT_PRESENCE) | CN(CAND_SLOT_FIRST) } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_island },
                     .scan = { [CAND_ROUTE_DFA] = "char-step" },
-                    .presence = CLP_OWN, .own_recover = "reverse-pass",
+                    .own_recover = "reverse-pass",
                     .gives = { { CAND_HAND_SPAN, CAND_ASK_BODY },
                                { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
-    { .c = { "empty", 0, locate_empty_applies }, .slot = CAND_SLOT_LOCATE,
+    { .c = { "empty", 0, locate_empty_applies }, SAYS_LOCATE(CLP_SELF, NULL),
       .routes = CR_DFA | CR_ATTEMPT, .tok = "empty", .map = CM_NONE, .hands = CT_VERDICT,
       .needs = { [CAND_ROUTE_DFA]     = { .front = CN(CAND_SLOT_PRESENCE) },
                  [CAND_ROUTE_ATTEMPT] = { .front = CAND_FRONT_DFA } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_empty_unanchored,
                               [CAND_ROUTE_ATTEMPT] = emit_empty_attempt },
                     .scan = { [CAND_ROUTE_DFA] = "empty", [CAND_ROUTE_ATTEMPT] = "empty" },
-                    .nomatch = true, .presence = CLP_SELF,
+                    .nomatch = true,
                     .gives = { { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
     /* [OPT-REVEND] L2 `rev-end` (A2, locate_finish.md §4.1; revend.md form
      * C): an END-PINNED body walks its own reverse machine down from each
@@ -12307,7 +12335,7 @@ static const CandRow cand_rows[] = {
      * block, seeded speculatively: the WINDOW hand) and PRESENCE (its front,
      * where its body is the caller-facing entry); never the forward machine,
      * WINDOW, FIRST or NEXT. */
-    { .c = { "rev-end", PCREC_NO_REV_END, locate_rev_end_applies }, .slot = CAND_SLOT_LOCATE,
+    { .c = { "rev-end", PCREC_NO_REV_END, locate_rev_end_applies }, SAYS_LOCATE(CLP_SELF, NULL),
       .decline = { PCREC_DSITE_REV_END, CDR_JOB_RDFA },
       .routes = CR_DFA, .tok = "rev-end", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT | CT_ENDSET,
@@ -12316,7 +12344,7 @@ static const CandRow cand_rows[] = {
       .needs = { [CAND_ROUTE_DFA] = { CAND_MR, CN(CAND_SLOT_RECOVER), CN(CAND_SLOT_PRESENCE) } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_rev_end },
                     .scan = { [CAND_ROUTE_DFA] = "rev-end" },
-                    .presence = CLP_SELF, .recover = CAND_HAND_WINDOW, .end_seeded = true,
+                    .recover = CAND_HAND_WINDOW, .end_seeded = true,
                     .gives = { { CAND_HAND_SPAN, CAND_ASK_BODY }, { CAND_HAND_NOMATCH, CAND_ASK_BODY },
                                { CAND_HAND_ENDSET, CAND_ASK_BODY } } } },
     /* [KIT-VERIFY] U1 `cover` (kit_proof.md §2): the kit's site PROVES the
@@ -12331,7 +12359,7 @@ static const CandRow cand_rows[] = {
      * FACT deny is filed under [IFACE-PUSH]).
      * The kit ask C13 makes is of the REPORT description alone, which no
      * slot's selection describes (§2.2), so it is no edge of the read graph. */
-    { .c = { "cover", 0, locate_cover_applies }, .slot = CAND_SLOT_LOCATE,
+    { .c = { "cover", 0, locate_cover_applies }, SAYS_LOCATE(CLP_SELF, NULL),
       .routes = CR_DFA, .tok = "cover", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "locate", 2, "cover" } },
@@ -12339,7 +12367,6 @@ static const CandRow cand_rows[] = {
       .needs = { [CAND_ROUTE_DFA] = { 0, 0, CN(CAND_SLOT_PRESENCE) } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_cover },
                     .scan = { [CAND_ROUTE_DFA] = "cover" },
-                    .presence = CLP_SELF,
                     .gives = { { CAND_HAND_SPAN, CAND_ASK_BODY },
                                { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
     /* [LANDWALK] stage 1 `landmark-walk` (docs/dev/lanes/p1dsg3_report.md
@@ -12358,7 +12385,7 @@ static const CandRow cand_rows[] = {
      * relocate's composite asks it: `cand_recover_asker`). After `cover`,
      * before `composite`; CAND_ROUTE_DFA only. */
     { .c = { "landmark-walk", PCREC_NO_LANDMARK_WALK, locate_landmark_walk_applies },
-      .slot = CAND_SLOT_LOCATE,
+      SAYS_LOCATE(CLP_OWN, lmwalk_proves),
       .routes = CR_DFA, .tok = "landmark-walk", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT | CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "locate", 3, "landmark-walk", PCREC_NO_LANDMARK_WALK } },
@@ -12366,11 +12393,10 @@ static const CandRow cand_rows[] = {
       .needs = { [CAND_ROUTE_DFA] = { CAND_ML | CAND_MA, 0, CN(CAND_SLOT_PRESENCE) } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_landmark_walk },
                     .scan = { [CAND_ROUTE_DFA] = "landmark-walk" },
-                    .presence = CLP_OWN, .proves = lmwalk_proves,
                     .gives = { { CAND_HAND_AT, CAND_ASK_SEED },
                                { CAND_HAND_LOWER, CAND_ASK_BODY },
                                { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
-    { .c = { "composite", 0, cand_always }, .slot = CAND_SLOT_LOCATE,
+    { .c = { "composite", 0, cand_always }, SAYS_LOCATE(CLP_NEXT, NULL),
       .routes = CAND_ALL_ROUTES, .tok = "composite", .map = CM_NONE, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "locate", 4, "unanchored" } },
       .desc = "always (fallback): the forward scan from search_from, the candidate-start slots inside it, then the reverse pass for the start (`attempt` on an ENG_ATTEMPT body: the per-start attempt loop; the VM's attempt loop on a VM artifact)",
@@ -12388,50 +12414,50 @@ static const CandRow cand_rows[] = {
 
     /* WINDOW (§2.2; read by `pcrec_emit_end_window_clamp` and the
      * `<PREFIX>_END_WINDOW` stamp) */
-    { .c = { "window", 0, cand_window_applies }, .slot = CAND_SLOT_WINDOW,
+    { .c = { "window", 0, cand_window_applies }, SAYS_WINDOW(),
       .routes = CAND_ALL_ROUTES, .tok = "window", .map = CM_WINDOWLO, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "end-window", 1, "window", .fact_xdeny = PCREC_XKEY(END_WINDOW) } },
       .desc = "per artifact, both engines: every alternative ends in $/\\Z/\\z outside multiline AND pcrec_cwmax is finite, so a match can only BEGIN in the last maxw+eps bytes and both search entries raise search_from to there, and a compound part's one attempt at an earlier position answers no match (eps is 1 for $/\\Z's final-newline allowance, 0 for \\z); the stamp carries the bound",
       .u.window = { .clamp = true } },
-    { .c = { "window-none", 0, cand_always }, .slot = CAND_SLOT_WINDOW,
+    { .c = { "window-none", 0, cand_always }, SAYS_WINDOW(),
       .routes = CAND_ALL_ROUTES, .tok = "none", .map = CM_NONE, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "end-window", 2, "none" } },
       .desc = "always (fallback) -- the pattern is not end-anchored, its width is unbounded, it contains \\G (which reads the parameter the clamp would move), the encoding has non-boundary positions, or the deny flag" },
 
     /* PRESENCE (`req_admits[]` until C4; `req_admit` asks it) */
-    { .c = { "presence-none", 0, req_none_applies }, .slot = CAND_SLOT_PRESENCE,
+    { .c = { "presence-none", 0, req_none_applies }, SAYS_PRESENCE(),
       .routes = CAND_ALL_ROUTES, .tok = "none", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 1, "none" } },
       .desc = "no necessary byte and no necessary run: nothing to pre-check",
       .u.admit = { REQ_ADMIT_NONE } },
-    { .c = { "one-attempt", 0, req_one_attempt_applies }, .slot = CAND_SLOT_PRESENCE,
+    { .c = { "one-attempt", 0, req_one_attempt_applies }, SAYS_PRESENCE(),
       .routes = CAND_ALL_ROUTES, .tok = "one-attempt", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 2, "one-attempt" } },
       .desc = "G2: the route tries exactly one start position, and on the VM that one attempt is linear (an exact hybrid DFA in front, or a frameless program), so the check would scan the window the attempt reads anyway",
       .u.admit = { REQ_ADMIT_ONE_ATTEMPT } },
-    { .c = { "dominated", 0, req_dominated_applies }, .slot = CAND_SLOT_PRESENCE,
+    { .c = { "dominated", 0, req_dominated_applies }, SAYS_PRESENCE(),
       .routes = CAND_ALL_ROUTES, .tok = "dominated", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 3, "dominated" } },
       .desc = "the body asks for no pre-check (rev-end, which reads back from the text's end; the cover window search, whose test is one window of fixed width; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search the body runs (the candidate-start scan, or the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
       .u.admit = { REQ_ADMIT_DOMINATED } },
-    { .c = { "lone-test", 0, req_lone_test_applies }, .slot = CAND_SLOT_PRESENCE,
+    { .c = { "lone-test", 0, req_lone_test_applies }, SAYS_PRESENCE(),
       .routes = CAND_ALL_ROUTES, .tok = "lone-test", .map = CM_PRESENCE,
       .hands = CT_VERDICT | CT_HIT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 4, "lone-test" } },
       .desc = "one needed byte is tested alone, no start handed over: the memfn kit's PRES row PL (`--memfn=no-lone-byte`) keeps the necessary set's rarest byte where row P2 would have dropped it, since neither the candidate-start scan's byte nor a run it verifies holds that byte",
       .u.admit = { REQ_ADMIT_LONE_TEST } },
-    { .c = { "untestable", 0, req_untestable_applies }, .slot = CAND_SLOT_PRESENCE,
+    { .c = { "untestable", 0, req_untestable_applies }, SAYS_PRESENCE(),
       .routes = CAND_ALL_ROUTES, .tok = "untestable", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 5, "untestable" } },
       .desc = "a run is stated, the memfn kit's run decision declines it on the pre-check (its presence link untested), and no necessary-set member leads: the pre-check would test nothing",
       .u.admit = { REQ_ADMIT_UNTESTABLE } },
     { .c = { "set-leads", 0, req_set_leads_applies },
-      .slot = CAND_SLOT_PRESENCE, .routes = CAND_ALL_ROUTES, .tok = "set-leads",
+      SAYS_PRESENCE(), .routes = CAND_ALL_ROUTES, .tok = "set-leads",
       .map = CM_PRESENCE, .hands = CT_VERDICT | CT_HIT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "set-leads" } },
       .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`) leads with the necessary set's pick: it is strictly cheaper to search for than the run's scan member (one PICK over the two guards, the run first, so a tie does not lead; under no byte-rate a byte against a two-member pair); or its row PL (`--memfn=no-lone-byte`) leads with that pick, rarer or not, because nothing else proves it: the set pick's memchr first, then the run search",
       .u.admit = { REQ_ADMIT_SET_LEADS } },
-    { .c = { "emitted", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,
+    { .c = { "emitted", 0, cand_always }, SAYS_PRESENCE(),
       .routes = CAND_ALL_ROUTES, .tok = "emitted", .map = CM_PRESENCE,
       .hands = CT_VERDICT | CT_HIT,
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 7, "emitted",
@@ -12445,19 +12471,19 @@ static const CandRow cand_rows[] = {
      * `--emit-ir`'s `root-minw` row; no `--list-axes` listing). `ceiling`
      * keeps the VM's stamped spelling of the same check; `min-width` is the
      * general row. */
-    { .c = { "ceiling", 0, cand_ceiling_applies }, .slot = CAND_SLOT_WIDTH,
+    { .c = { "ceiling", 0, cand_ceiling_applies }, SAYS_WIDTH(),
       .u.width = { .check = true, .ceiling = true },
       .routes = CR_VM, .tok = "ceiling", .map = CM_WINDOWHI,
       .hands = CT_VERDICT },
-    { .c = { "min-width", 0, cand_min_width_applies }, .slot = CAND_SLOT_WIDTH,
+    { .c = { "min-width", 0, cand_min_width_applies }, SAYS_WIDTH(),
       .u.width = { .check = true },
       .routes = CAND_ALL_ROUTES, .tok = "min-width", .map = CM_WINDOWHI,
       .hands = CT_VERDICT },
-    { .c = { "width-none", 0, cand_always }, .slot = CAND_SLOT_WIDTH,
+    { .c = { "width-none", 0, cand_always }, SAYS_WIDTH(),
       .routes = CAND_ALL_ROUTES, .tok = "none", .map = CM_NONE, .hands = CT_VERDICT },
 
     /* FIRST (`req_uses[]` until C4; `req_use` asks it) */
-    { .c = { "handoff", PCREC_NO_REQ_HANDOFF, req_handoff_applies }, .slot = CAND_SLOT_FIRST,
+    { .c = { "handoff", PCREC_NO_REQ_HANDOFF, req_handoff_applies }, SAYS_FIRST(),
       .routes = CAND_ALL_ROUTES, .tok = "handoff", .map = CM_LOWERBOUND,
       .contract = CG_FIXED, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "req-use", 1, "handoff" } },
@@ -12467,13 +12493,13 @@ static const CandRow cand_rows[] = {
      * same behaviour (one site, one deny), its landmark the WHOLE run. Below
      * `handoff`, which it never shadows (the two routes are disjoint). */
     { .c = { "handoff-attempts", PCREC_NO_REQ_HANDOFF, req_handoff_attempts_applies },
-      .slot = CAND_SLOT_FIRST, .routes = CAND_ALL_ROUTES, .tok = "handoff",
+      SAYS_FIRST(), .routes = CAND_ALL_ROUTES, .tok = "handoff",
       .map = CM_LOWERBOUND, .contract = CG_FIXED, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "req-use", 2, "handoff-attempts" } },
       .desc = "a pre-check is emitted on a VM artifact with no DFA scan in front, the pattern is unanchored, the necessary run's WHOLE run (not its window) is a part of the pre-check with a finite maximum byte offset K from the attempt start, and every other part of the pre-check is a byte or slice of that whole run: the attempt loop starts at max(startpos, c - K) for the whole run's first hit c, and after each failed attempt (after the encoding's advance, before the start-set seek) re-finds the whole run from the attempt position (the kept hit while still ahead; none is NOMATCH) and moves to c - K where that is ahead, rounded up to a character start; \\G keeps asserting at startpos; a search that gives up on a budget may answer instead, never the reverse",
       .u.use = { REQ_USE_HANDOFF, .whole = true, .reenter = true } },
     { .c = { "handoff-attempts-entry", PCREC_NO_REQ_HANDOFF, req_handoff_entry_applies },
-      .slot = CAND_SLOT_FIRST, .routes = CAND_ALL_ROUTES, .tok = "handoff",
+      SAYS_FIRST(), .routes = CAND_ALL_ROUTES, .tok = "handoff",
       .map = CM_LOWERBOUND, .contract = CG_FIXED, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "req-use", 3, "handoff-attempts-entry" } },
       .desc = "as handoff-attempts, where some part of the pre-check is a necessary byte the whole run does not hold (a re-find after each failed attempt would rescan to that byte's next occurrence): the first attempt starts at max(startpos, c - K), with no re-entry",
@@ -12482,12 +12508,12 @@ static const CandRow cand_rows[] = {
      * out and the re-entry is the search's stop past the run's last
      * occurrence. Disjoint from the two rows above (their K is finite). */
     { .c = { "handoff-attempts-unbounded", PCREC_NO_REQ_HANDOFF, req_handoff_unbounded_applies },
-      .slot = CAND_SLOT_FIRST, .routes = CAND_ALL_ROUTES, .tok = "handoff",
+      SAYS_FIRST(), .routes = CAND_ALL_ROUTES, .tok = "handoff",
       .map = CM_LOWERBOUND, .contract = CG_FIXED, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "req-use", 4, "handoff-attempts-unbounded" } },
       .desc = "as handoff-attempts, where the whole run's maximum byte offset K from the attempt start is unbounded (every match still holds the run at or after its start): the first attempt starts at startpos, and after each failed attempt that has passed the kept hit the whole run is re-found from the attempt position; none ends the search with no match (no attempt past the run's last occurrence can match), a hit leaves the attempt position where it is; a search that gives up on a budget may answer instead, never the reverse",
       .u.use = { REQ_USE_HANDOFF, .whole = true, .reenter = true } },
-    { .c = { "scan-from-startpos", 0, cand_always }, .slot = CAND_SLOT_FIRST,
+    { .c = { "scan-from-startpos", 0, cand_always }, SAYS_FIRST(),
       .routes = CAND_ALL_ROUTES, .tok = "scan-from-startpos", .map = CM_NONE,
       .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "req-use", 5, "scan-from-startpos" } },
@@ -12497,7 +12523,7 @@ static const CandRow cand_rows[] = {
     /* NEXT (`dfa_pfs[]` until C3, plus `attempt_cand` on the ATTEMPT route).
      * Designated initializers ([K84], stage 0 of docs/design/startset.md §8):
      * a payload field a row omits is its zero value — no table, no block, no
-     * re-seed, no run term — and `u.pf.scan` is named on every row, so a
+     * re-seed, no run term — and `scans` is named on every row, so a
      * reader of the property never has to fall back to the NAME. See the
      * fields' own notes (`CandPf`).
      *
@@ -12511,108 +12537,106 @@ static const CandRow cand_rows[] = {
      * because the emitters ARE `pf_emit_ofs[_bounded]`. Either deny bit
      * removes the pair (lib/pcrec.h, `PCREC_NO_RUN_PREFILTER`). */
     { .c = { "run-pinned-bounded", PCREC_NO_OFFSET_SKIP | PCREC_NO_RUN_PREFILTER,
-             pf_run_bounded_applies }, .slot = CAND_SLOT_NEXT, .routes = CR_DFA,
+             pf_run_bounded_applies }, SAYS_NEXT(PF_SCAN_OFS), .routes = CR_DFA,
       .tok = "run-pinned-bounded", .map = CM_EXACTK, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 1, "run-pinned-bounded" } },
       .desc = "forward scan, the necessary run is pinned at a fixed offset and the scan already runs on its scan member there: the whole run verified as one compare per candidate, the run pre-check then dominated; under a $/\\Z/\\z view or a word-context accept ([OPT-LITSCAN] S1)",
       CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs_bounded,
-                .reseeds = true,  .run_term = true,  .scan = PF_SCAN_OFS  } },
+                .reseeds = true,  .run_term = true } },
     { .c = { "run-pinned", PCREC_NO_OFFSET_SKIP | PCREC_NO_RUN_PREFILTER,
              pf_run_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "run-pinned", .map = CM_EXACTK,
+      SAYS_NEXT(PF_SCAN_OFS), .routes = CR_DFA, .tok = "run-pinned", .map = CM_EXACTK,
       .hands = CT_CAND, .list = { [CAND_ROUTE_DFA] = { "prefilter", 2, "run-pinned" } },
       .desc = "forward scan, the necessary run is pinned at a fixed offset and the scan already runs on its scan member there: the whole run verified as one compare per candidate, the run pre-check then dominated ([OPT-LITSCAN] S1)",
       CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs,
-                .reseeds = true,  .run_term = true,  .scan = PF_SCAN_OFS  } },
+                .reseeds = true,  .run_term = true } },
     { .c = { "offset-set-bounded", PCREC_NO_OFFSET_SKIP, pf_ofs_bounded_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "offset-set-bounded",
+      SAYS_NEXT(PF_SCAN_OFS), .routes = CR_DFA, .tok = "offset-set-bounded",
       .map = CM_EXACTK, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 3, "offset-set-bounded" } },
       .desc = "forward scan, an offset-k candidate SET was selected, under a $/\\Z/\\z view or a word-context accept ([OPT-K])",
       CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs_bounded,
-                .reseeds = true,  .run_term = false, .scan = PF_SCAN_OFS  } },
+                .reseeds = true,  .run_term = false } },
     { .c = { "offset-set", PCREC_NO_OFFSET_SKIP, pf_ofs_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "offset-set", .map = CM_EXACTK,
+      SAYS_NEXT(PF_SCAN_OFS), .routes = CR_DFA, .tok = "offset-set", .map = CM_EXACTK,
       .hands = CT_CAND, .list = { [CAND_ROUTE_DFA] = { "prefilter", 4, "offset-set" } },
       .desc = "forward scan, an offset-k candidate SET was selected: one memchr at the chosen offset k*, the other offsets verified per candidate ([OPT-K])",
       CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs,
-                .reseeds = true,  .run_term = false, .scan = PF_SCAN_OFS  } },
+                .reseeds = true,  .run_term = false } },
     /* [REQ-HANDOFF-L1] THE HANDOFF RE-ENTERED: below the exact-start rows
      * (an exact candidate test beats a lower bound) and above the start-byte
      * rows it replaces where the admission passes. FIRST's map, its deny. */
     { .c = { "handoff-reentry", PCREC_NO_REQ_HANDOFF, pf_handoff_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "handoff", .map = CM_LOWERBOUND,
+      SAYS_NEXT(PF_SCAN_LANDMARK), .routes = CR_DFA, .tok = "handoff", .map = CM_LOWERBOUND,
       .hands = CT_LOWER, .list = { [CAND_ROUTE_DFA] = { "prefilter", 5, "handoff" } },
       .desc = "forward scan of the caller-facing body or of a VM hybrid's inlined prefilter where the req-use table chose `handoff` and, under the byte-rate prior, the landmark's mean gap less K exceeds the mean gap of the start-byte set the row below scans (1/h - K > 1/m; K times h below one where no start-byte row applies): at each restart (start state, no accept pending) the pre-check's landmark is re-found from the scan position (the kept hit while still ahead; none is NOMATCH) and the scan moves to c - K where that is ahead, rounded up to a character start and re-seeded where the machine seeds ([REQ-HANDOFF-L1])",
-      CAND_DECLINE_RESEED, .u.pf = { .emit = pf_emit_handoff, .reseeds = true, .entry_first = true,
-                .scan = PF_SCAN_LANDMARK } },
+      CAND_DECLINE_RESEED, .u.pf = { .emit = pf_emit_handoff, .reseeds = true, .entry_first = true } },
     /* [START-SET] stage 3: the DFA hat, `-bounded` only (see its section). */
     { .c = { "first-memchr-bounded", PCREC_NO_START_SET, pf_first_memchr_bounded_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "first-memchr-bounded",
+      SAYS_NEXT(PF_SCAN_BYTE), .routes = CR_DFA, .tok = "first-memchr-bounded",
       .map = CM_EXACT0, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 6, "first-memchr-bounded" } },
       .desc = "[START-SET] the DFA hat: the unanchored forward scan of a SEEDED machine with a plain skip, a start set S (the start_set fact) not nullable with fewer than 256 members, scanned as T = S, a non-empty proper subset of the start state's escape set E, one byte: memchr for it, stopped at n-1, re-seeding the state from the byte before the landing where the skip moved",
       CAND_DECLINE_HAT_RESEED, .u.pf = { .emit_tables = pf_tables_first, .emit_define = pf_define_find_bounded,
                 .emit = pf_emit_first_memchr_bounded, .reseeds = true,
-                .scan = PF_SCAN_BYTE, .scan_set = pf_dfa_start_set } },
+                .scan_set = pf_dfa_start_set } },
     { .c = { "first-class-bounded", PCREC_NO_START_SET, pf_first_class_bounded_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "first-class-bounded",
+      SAYS_NEXT(PF_SCAN_SET), .routes = CR_DFA, .tok = "first-class-bounded",
       .map = CM_EXACT0, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 7, "first-class-bounded" } },
       .desc = "[START-SET] the DFA hat, as first-memchr-bounded with T of several bytes: a 256-entry start_bytes table walk stopped at n-1, re-seeding where the skip moved",
       CAND_DECLINE_HAT_RESEED, .u.pf = { .emit_tables = pf_tables_first, .emit_define = pf_define_find_bounded,
                 .emit = pf_emit_first_class_bounded,
-                .reseeds = true, .scan = PF_SCAN_SET, .scan_set = pf_dfa_start_set } },
+                .reseeds = true, .scan_set = pf_dfa_start_set } },
     /* [START-SET] stage 2: the VM hat, routed on the VM route alone (the DFA
      * hat is `-bounded`-only). */
     { .c = { "first-class", PCREC_NO_START_SET, pf_vm_start_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_VM, .tok = "first-class", .map = CM_EXACT0,
+      SAYS_NEXT(PF_SCAN_SET), .routes = CR_VM, .tok = "first-class", .map = CM_EXACT0,
       .hands = CT_CAND,
       .list = { [CAND_ROUTE_VM] = { "prefilter", 8, "first-class" } },
       .desc = "vm: [START-SET] a VM artifact with no DFA prefilter, an unanchored pattern, and a start set S (the start_set fact) that is not nullable and has fewer than 256 members: the attempt loop seeks the next byte of S, as a 256-entry table, before its first attempt and after each failed one; dfa: never (the DFA hat is -bounded only: a seeded machine always carries the D11 bound)",
-      .u.pf = { .scan = PF_SCAN_SET, .emit_vm = pf_vm_emit_first_class } },
+      .u.pf = { .emit_vm = pf_vm_emit_first_class } },
     { .c = { "memchr-bounded", 0, pf_memchr_bounded_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "memchr-bounded", .map = CM_EXACT0,
+      SAYS_NEXT(PF_SCAN_BYTE), .routes = CR_DFA, .tok = "memchr-bounded", .map = CM_EXACT0,
       .hands = CT_CAND, .list = { [CAND_ROUTE_DFA] = { "prefilter", 9, "memchr-bounded" } },
       .desc = "forward scan, one candidate byte, under a $/\\Z/\\z view or a word-context accept",
       .u.pf = { .emit_tables = pf_tables_bcls, .emit_define = pf_define_find_bounded,
-                .emit = pf_emit_memchr_bounded, .scan = PF_SCAN_BYTE } },
+                .emit = pf_emit_memchr_bounded } },
     { .c = { "memchr", 0, pf_memchr_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "memchr", .map = CM_EXACT0,
+      SAYS_NEXT(PF_SCAN_BYTE), .routes = CR_DFA, .tok = "memchr", .map = CM_EXACT0,
       .hands = CT_CAND, .list = { [CAND_ROUTE_DFA] = { "prefilter", 10, "memchr" } },
       .desc = "forward scan, one candidate byte",
       .u.pf = { .emit_tables = pf_tables_bcls, .emit_define = pf_define_find,
-                .emit = pf_emit_memchr, .scan = PF_SCAN_BYTE } },
+                .emit = pf_emit_memchr } },
     { .c = { "byte-class-bounded", 0, pf_bcls_bounded_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "byte-class-bounded",
+      SAYS_NEXT(PF_SCAN_SET), .routes = CR_DFA, .tok = "byte-class-bounded",
       .map = CM_EXACT0, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 11, "byte-class-bounded" } },
       .desc = "forward scan, several candidate bytes, under a $/\\Z/\\z view or a word-context accept",
       .u.pf = { .emit_tables = pf_tables_bcls, .emit_define = pf_define_find_bounded,
-                .emit = pf_emit_bcls_bounded, .scan = PF_SCAN_SET } },
+                .emit = pf_emit_bcls_bounded } },
     { .c = { "byte-class", 0, pf_bcls_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "byte-class", .map = CM_EXACT0,
+      SAYS_NEXT(PF_SCAN_SET), .routes = CR_DFA, .tok = "byte-class", .map = CM_EXACT0,
       .hands = CT_CAND, .list = { [CAND_ROUTE_DFA] = { "prefilter", 12, "byte-class" } },
       .desc = "forward scan, several candidate bytes",
       .u.pf = { .emit_tables = pf_tables_bcls, .emit_define = pf_define_find,
-                .emit = pf_emit_bcls, .scan = PF_SCAN_SET } },
+                .emit = pf_emit_bcls } },
     /* N12: the ATTEMPT route's predecessor-byte skip; it STAMPS `"memchr"`
      * (D-1) but is not N9, so its identity is its own. No listing. Its scan
      * is one byte (`attempt_cand` is memchr-or-nothing by charter); it emits
      * nothing through `u.pf`, since `emit_attempt` writes the loop from the
      * candidate set the predicate leaves in `CandSel.cand`. */
     { .c = { "pred-memchr", 0, cand_pred_memchr_applies },
-      .slot = CAND_SLOT_NEXT, .routes = CR_ATTEMPT, .tok = "pred-memchr",
-      .map = CM_EXACTPRED, .hands = CT_CAND, .u.pf = { .scan = PF_SCAN_BYTE } },
-    { .c = { "next-none", 0, cand_always }, .slot = CAND_SLOT_NEXT,
+      SAYS_NEXT(PF_SCAN_BYTE), .routes = CR_ATTEMPT, .tok = "pred-memchr",
+      .map = CM_EXACTPRED, .hands = CT_CAND },
+    { .c = { "next-none", 0, cand_always }, SAYS_NEXT(PF_SCAN_NONE),
       .routes = CAND_ALL_ROUTES, .tok = "none", .map = CM_NONE, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 13, "none" } },
-      .desc = "always (fallback) -- also the reverse machine, and every case where the start state itself accepts (no candidate filter is sound there; that state may still carry a stay skip)",
-      .u.pf = { .scan = PF_SCAN_NONE } },
+      .desc = "always (fallback) -- also the reverse machine, and every case where the start state itself accepts (no candidate filter is sound there; that state may still carry a stay skip)" },
 
     /* RETRY (`pcrec_reseed_rows[]` until C5; asked only behind a prefilter,
      * by `vm_plan_reseed`). `exact` stays first and undeniable because nothing
@@ -12633,7 +12657,7 @@ static const CandRow cand_rows[] = {
      * their payload names: `adaptive-dense` starts inside a capped step block
      * that is armed, `adaptive` starts with the class's `first` probation,
      * unarmed. */
-    { .c = { "exact", 0, cand_rs_exact_applies }, .slot = CAND_SLOT_RETRY,
+    { .c = { "exact", 0, cand_rs_exact_applies }, SAYS_RETRY(),
       .routes = CR_VM, .tok = "exact", .map = CM_STEP, .hands = CT_CAND | CT_LOWER,
       .contract = CG_FIXED,
       .list = { [CAND_ROUTE_VM] = { "hyb-reseed", 1, "exact" } },
@@ -12641,7 +12665,7 @@ static const CandRow cand_rows[] = {
               "lookaround, no count collapse -- Vm.mrl_win), so nothing is gained: "
               "today's retry, the clamp recompute where an MRL clamp exists, else a step",
       .u.reseed = { CAND_RS_A_FIXED, CAND_RS_S_NONE, false } },
-    { .c = { "clamped", 0, cand_rs_clamped_applies }, .slot = CAND_SLOT_RETRY,
+    { .c = { "clamped", 0, cand_rs_clamped_applies }, SAYS_RETRY(),
       .routes = CR_VM, .tok = "clamped", .map = CM_RESEED, .hands = CT_LOWER,
       .contract = CG_FIXED,
       .list = { [CAND_ROUTE_VM] = { "hyb-reseed", 2, "clamped" } },
@@ -12649,7 +12673,7 @@ static const CandRow cand_rows[] = {
               "failed attempt: kept, because a step block would add attempts it "
               "skips (an answer could become a give-up) for a gain measured mixed",
       .u.reseed = { CAND_RS_A_FIXED, CAND_RS_S_NONE, false } },
-    { .c = { "retry-anchored", 0, cand_rs_anchored_applies }, .slot = CAND_SLOT_RETRY,
+    { .c = { "retry-anchored", 0, cand_rs_anchored_applies }, SAYS_RETRY(),
       .routes = CR_VM, .tok = "anchored", .map = CM_STEP, .hands = CT_CAND,
       .contract = CG_FIXED,
       .list = { [CAND_ROUTE_VM] = { "hyb-reseed", 3, "anchored" } },
@@ -12658,7 +12682,7 @@ static const CandRow cand_rows[] = {
               "retry runs: today's retry, whose text is never reached",
       .u.reseed = { CAND_RS_A_FIXED, CAND_RS_S_NONE, false } },
     { .c = { "adaptive-dense", PCREC_NO_HYB_RESEED, cand_rs_dense_applies },
-      .slot = CAND_SLOT_RETRY, .routes = CR_VM, .tok = "adaptive-dense", .map = CM_ADAPT,
+      SAYS_RETRY(), .routes = CR_VM, .tok = "adaptive-dense", .map = CM_ADAPT,
       .hands = CT_CAND | CT_LOWER,
       .list = { [CAND_ROUTE_VM] = { "hyb-reseed", 4, "adaptive-dense" } },
       .desc = "the compile's byte-rate prior (the built-in default under -e byte, "
@@ -12666,14 +12690,14 @@ static const CandRow cand_rows[] = {
               "set at a mean gap under the class's calibrated crossover: adaptive, "
               "starting inside an armed step block",
       .u.reseed = { CAND_RS_A_ADAPT, CAND_RS_S_CAP, true } },
-    { .c = { "adaptive", PCREC_NO_HYB_RESEED, cand_always }, .slot = CAND_SLOT_RETRY,
+    { .c = { "adaptive", PCREC_NO_HYB_RESEED, cand_always }, SAYS_RETRY(),
       .routes = CR_VM, .tok = "adaptive", .map = CM_ADAPT,
       .hands = CT_CAND | CT_LOWER,
       .list = { [CAND_ROUTE_VM] = { "hyb-reseed", 5, "adaptive" } },
       .desc = "always, on an over-approximating prefilter: adaptive, starting with a "
               "short step probation, then re-seed mode",
       .u.reseed = { CAND_RS_A_ADAPT, CAND_RS_S_FIRST, false } },
-    { .c = { "fixed", 0, cand_always }, .slot = CAND_SLOT_RETRY,
+    { .c = { "fixed", 0, cand_always }, SAYS_RETRY(),
       .routes = CR_VM, .tok = "fixed", .map = CM_STEP, .hands = CT_CAND,
       .list = { [CAND_ROUTE_VM] = { "hyb-reseed", 6, "fixed" } },
       .desc = "always (fallback, the deny's landing row): today's retry",
@@ -12684,27 +12708,27 @@ static const CandRow cand_rows[] = {
      * ATTEMPT hybrid asks it on BOTH routes, D-2b). The VM's two anchored rows
      * share ONE emitted bound: the attempt this search already began is the
      * only one that can match, so the loop stops after it. */
-    { .c = { "bot", 0, cand_bound_bot_applies }, .slot = CAND_SLOT_BOUND,
+    { .c = { "bot", 0, cand_bound_bot_applies }, SAYS_BOUND(),
       .routes = CR_ATTEMPT, .tok = "bot", .map = CM_ONE, .hands = CT_UPPER,
       .u.bound = { .one = CAND_ONE_ZERO, .start_max = "0 /* fully ^-anchored */" } },
     { .c = { "attempt-gstart", 0, cand_bound_gstart_attempt_applies },
-      .slot = CAND_SLOT_BOUND, .routes = CR_ATTEMPT, .tok = "gstart", .map = CM_ONE,
+      SAYS_BOUND(), .routes = CR_ATTEMPT, .tok = "gstart", .map = CM_ONE,
       .hands = CT_UPPER,
       .u.bound = { .one = CAND_ONE_FROM,
                    .start_max = "search_from /* fully \\G-anchored */" } },
-    { .c = { "vm-anchored", 0, cand_bound_anchored_vm_applies }, .slot = CAND_SLOT_BOUND,
+    { .c = { "vm-anchored", 0, cand_bound_anchored_vm_applies }, SAYS_BOUND(),
       .routes = CR_VM, .tok = "anchored", .map = CM_ONE,
       .hands = CT_UPPER,
       .list = { [CAND_ROUTE_VM] = { "vm-anchor-bound", 1, "anchored", .fact_xdeny = PCREC_XKEY(VM_ANCHOR_BOUND) } },
       .desc = "per artifact on the VM route: every alternative of the whole pattern begins with ^ (outside multiline) or \\A, so only offset 0 can start a match and the attempt loop stops after one pass",
       .u.bound = { .one = CAND_ONE_ZERO, .attempt_max = CAND_VM_BOUND_ONE } },
-    { .c = { "vm-gstart", 0, cand_bound_gstart_vm_applies }, .slot = CAND_SLOT_BOUND,
+    { .c = { "vm-gstart", 0, cand_bound_gstart_vm_applies }, SAYS_BOUND(),
       .routes = CR_VM, .tok = "gstart", .map = CM_ONE,
       .hands = CT_UPPER,
       .list = { [CAND_ROUTE_VM] = { "vm-anchor-bound", 2, "gstart", .fact_xdeny = PCREC_XKEY(VM_ANCHOR_BOUND) } },
       .desc = "per artifact on the VM route: every alternative begins with \\G, so only the caller's own search_from can start a match and the attempt loop stops after one pass",
       .u.bound = { .one = CAND_ONE_FROM, .attempt_max = CAND_VM_BOUND_ONE } },
-    { .c = { "all", 0, cand_always }, .slot = CAND_SLOT_BOUND,
+    { .c = { "all", 0, cand_always }, SAYS_BOUND(),
       .routes = CR_ATTEMPT | CR_VM, .tok = "all", .map = CM_NONE, .hands = CT_UPPER,
       .list = { [CAND_ROUTE_VM] = { "vm-anchor-bound", 3, "unanchored" } },
       .desc = "always (fallback) -- nothing was proved about where a match begins, or the deny flag; the loop runs to subject_length as it always has",
@@ -12729,14 +12753,14 @@ static const CandRow cand_rows[] = {
     { .c = { .name = "pinned", .deny = 0, .applies = start_pinned_applies,
              .xdeny = PCREC_XKEY(START_PINNED) },
       .decline = { PCREC_DSITE_PINNED, CDR_SEL },
-      .slot = CAND_SLOT_RECOVER, .routes = CR_DFA, .tok = "pinned", .map = CM_RECOVER,
+      SAYS_RECOVER(), .routes = CR_DFA, .tok = "pinned", .map = CM_RECOVER,
       .hands = CT_START, .list = { [CAND_ROUTE_DFA] = { "search-start", 1, "pinned" } },
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_EXISTS } },
       .desc = "ENG_UNANCH, a non-empty engine, and the forward machine's start state accepts under the PLAIN view with an accept that is invariant in position and in class context -- and, where mechanism 4 seeds, every live seed state does too. The match then provably begins at search_from and no reverse machine is emitted ([OPT-5] STEP 2)",
       .u.recover = { CRA_SEARCH_FROM } },
     { .c = { .name = "end-minus-width", .deny = 0, .applies = start_width_applies,
              .xdeny = PCREC_XKEY(START_WIDTH) },
-      .slot = CAND_SLOT_RECOVER, .routes = CR_DFA, .tok = "end-minus-width", .map = CM_RECOVER,
+      SAYS_RECOVER(), .routes = CR_DFA, .tok = "end-minus-width", .map = CM_RECOVER,
       .hands = CT_START, .list = { [CAND_ROUTE_DFA] = { "search-start", 2, "end-minus-width" } },
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_EXISTS } },
       .desc = "end side, bounded evidence: every match is the same number of bytes W (the width fact's interval [W,W]), so the start is the verified end minus W and no reverse machine is emitted ([START-LANDING])",
@@ -12744,13 +12768,13 @@ static const CandRow cand_rows[] = {
     { .c = { .name = "landing", .deny = 0, .applies = start_landing_applies,
              .xdeny = PCREC_XKEY(START_LANDING) },
       .decline = { PCREC_DSITE_LANDING, CDR_JOB_DFA },
-      .slot = CAND_SLOT_RECOVER, .routes = CR_DFA, .tok = "landing", .map = CM_RECOVER,
+      SAYS_RECOVER(), .routes = CR_DFA, .tok = "landing", .map = CM_RECOVER,
       .hands = CT_START, .list = { [CAND_ROUTE_DFA] = { "search-start", 3, "landing" } },
       .needs = { [CAND_ROUTE_DFA] = { 0, CN(CAND_SLOT_NEXT) } },
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_EXISTS } },
       .desc = "start side, bounded evidence: every one-character path from the pattern's start ends dead or accepting (the land_char fact), so the start is the position the prefilter last landed on, stepped to the next character start where the character there does not decode; no reverse machine is emitted ([START-LANDING])",
       .u.recover = { CRA_LANDING } },
-    { .c = { "reverse-pass", 0, cand_always }, .slot = CAND_SLOT_RECOVER,
+    { .c = { "reverse-pass", 0, cand_always }, SAYS_RECOVER(),
       .routes = CR_DFA, .tok = "reverse-pass", .map = CM_RECOVER,
       .hands = CT_START,
       .list = { [CAND_ROUTE_DFA] = { "search-start", 4, "reverse-pass" } },
@@ -12778,7 +12802,7 @@ static const CandRow cand_rows[] = {
      * with no forward run, ahead of `verify-at` and `search-from`, so the tie
      * decision lives in this one first-match table. No list (no stamp: the
      * mark is internal bookkeeping, D164 add. 2 Q4). */
-    { .c = { "prio-const", 0, finish_prio_const }, .slot = CAND_SLOT_FINISH,
+    { .c = { "prio-const", 0, finish_prio_const }, SAYS_FINISH(),
       .routes = CR_DFA | CR_VM, .tok = "prio-const", .map = CM_NONE,
       .hands = CT_START,
       /* Unlisted (no axis row, so no .desc): a tagged rev-end walk whose
@@ -12787,7 +12811,7 @@ static const CandRow cand_rows[] = {
        * picks in every reachable situation (endmark.md §R.4). */
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_ENDSET }, [CAND_ROUTE_VM] = { CAND_HAND_ENDSET } },
       .u.finish = { CAND_FIN_PRIO } },
-    { .c = { "verify-at", 0, finish_available }, .slot = CAND_SLOT_FINISH,
+    { .c = { "verify-at", 0, finish_available }, SAYS_FINISH(),
       .routes = CR_DFA | CR_VM, .tok = "unwrapped", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "match", 1, "unwrapped", .fact_xdeny = PCREC_XKEY(ANCHORED_DFA) } },
@@ -12797,7 +12821,7 @@ static const CandRow cand_rows[] = {
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_AT, CAND_HAND_ENDSET },
                 [CAND_ROUTE_VM]  = { CAND_HAND_SPAN, CAND_HAND_AT } },
       .u.finish = { CAND_FIN_VERIFY, CAND_ASKER(CAND_ASK_CALLER) | CAND_ASKER(CAND_ASK_SEED) } },
-    { .c = { "search-from", 0, cand_always }, .slot = CAND_SLOT_FINISH,
+    { .c = { "search-from", 0, cand_always }, SAYS_FINISH(),
       .routes = CAND_ALL_ROUTES, .tok = "search-filter", .map = CM_NONE,
       .hands = CT_LOWER | CT_START | CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "match", 2, "search-filter" } },
@@ -12812,18 +12836,21 @@ static const CandRow cand_rows[] = {
                 [CAND_ROUTE_ATTEMPT] = { CAND_HAND_AT },
                 [CAND_ROUTE_VM]      = { CAND_HAND_ENDSET, CAND_HAND_LOWER } },
       .u.finish = { CAND_FIN_SEARCH, CAND_ASKER(CAND_ASK_CALLER) } },
-    { .c = { "nomatch", 0, cand_always }, .slot = CAND_SLOT_FINISH,
+    { .c = { "nomatch", 0, cand_always }, SAYS_FINISH(),
       .routes = CAND_ALL_ROUTES, .tok = "nomatch", .map = CM_NONE, .hands = CT_VERDICT,
       .list = { [CAND_ROUTE_DFA] = { "match", 3, "nomatch" } },
       .desc = "always, where the body's locator proves there is no match at all (the empty engine): the match-here entry answers -1 at once, as every search entry answers 0",
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_NOMATCH }, [CAND_ROUTE_ATTEMPT] = { CAND_HAND_NOMATCH },
                 [CAND_ROUTE_VM] = { CAND_HAND_NOMATCH } },
       .u.finish = { CAND_FIN_NOMATCH } },
-    { .c = { "report", 0, cand_always }, .slot = CAND_SLOT_FINISH,
+    { .c = { "report", 0, cand_always }, SAYS_FINISH(),
       .routes = CR_DFA | CR_ATTEMPT, .tok = "report", .map = CM_NONE, .hands = CT_START,
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_SPAN }, [CAND_ROUTE_ATTEMPT] = { CAND_HAND_SPAN } },
       .u.finish = { CAND_FIN_REPORT } },
 };
+_Static_assert(sizeof cand_rows / sizeof cand_rows[0] == __COUNTER__ - SAYS_BASE,
+               "a row of cand_rows[] does not state its answers: write SAYS_<SLOT>(..) in it");
+
 #define CAND_NROWS (sizeof cand_rows / sizeof cand_rows[0])
 
 /* [CHECKERS] U2e-2 R7 the machine a row's `.decline` role names (NULL: no
@@ -12867,7 +12894,7 @@ static bool window_reseed_admitted(Ctx *cx)
     for (size_t i = 0; i < CAND_NROWS; i++) {
         const CandRow *r = &cand_rows[i];
         if (r->slot != CAND_SLOT_NEXT || !(r->routes & CAND_ON(s.route)) ||
-            r->u.pf.scan != PF_SCAN_OFS)
+            r->scans != PF_SCAN_OFS)
             continue;
         if (!cand_row_declined(r, &s)) return true;
     }
@@ -14065,7 +14092,7 @@ void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw)
     const CandRow *r = CAND_READ(CAND_SLOT_LOCATE, CAND_SLOT_NEXT, &s, "lmwalk-cf");
     lw->cf_tok = r->tok;
     lw->cf_has_set = false;
-    if (r->u.pf.scan == PF_SCAN_BYTE || r->u.pf.scan == PF_SCAN_SET) {
+    if (r->scans == PF_SCAN_BYTE || r->scans == PF_SCAN_SET) {
         CandScan cs = { .byte = -1 };
         cand_row_scan(cx, CAND_SLOT_LOCATE, &us, r, &cs);
         if (cs.byte >= 0) {
@@ -14124,13 +14151,86 @@ bool pcrec_cand_lmwalk_member(Ctx *cx)
     return (cand_path_members(cx) & CAND_ML) != 0;
 }
 
-/* `pcrec_cand_lang_exact` (internal.h): the boundary projection's test. A
- * DFA finisher's body is exact by D67/SR-8's routing (any erasure that could
- * widen its language forces the VM); a VM finisher's body is exact iff its
- * prefilter exists and its lowering recorded no erasure. */
-bool pcrec_cand_lang_exact(Ctx *cx)
+/* ---- [CHOICE-TIES] WHAT THE BODY'S DFA SCAN PROVES ----------------------
+ *
+ * One answer a question, one function a question, every reader through
+ * `pcrec_scan_says` (scan_asks.def's rows). The questions are not one another:
+ * an atomic group made transparent widens the span and may still need the
+ * byte; a count loosened widens the span and may drop the byte. */
+
+/* SPAN: a DFA finisher's scan is exact by D67/SR-8's routing (any erasure that
+ * could widen its language forces the VM). A VM finisher's is where its
+ * prefilter exists and the lowering recorded no erasure: a cut (atomic), an
+ * assertion (lookaround), a count. READ OFF THE MACHINE, `Nfa.erased`, which
+ * the lowering records in the arm that applies each one ([OPT-REVEND] L0,
+ * locate_finish.md §1.2, LR-G3), so a relaxation added later reads inexact
+ * here with no edit. Then the span's end bounds the match's, and the VM's
+ * `prefilter-window` ceiling is armed on it ([M4.6d]/[K82]). */
+static bool scan_span_is_match(Ctx *cx)
 {
-    return cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM || pcrec_vm_prefilter_window(cx);
+    return cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM ||
+           (cx->job->fit.prefilter && !cx->job->nfa.erased);
+}
+
+/* NEEDS: an exact scan refuses what the pattern refuses; of a wider one the
+ * machine is asked (the `search_needs` fact). False is "not shown". */
+static bool scan_refuses_without(Ctx *cx)
+{
+    return pcrec_artifact_has_dfa_scan(cx) &&
+           (scan_span_is_match(cx) ||
+            pcrec_fact_search_needs_stated(cx) == PF_NEEDS_YES);
+}
+
+/* Row columns of scan_asks.def, by reader. */
+typedef enum { SCAN_Q_SPAN, SCAN_Q_NEEDS, SCAN_Q_LOOSENED, SCAN_Q_STANDS } ScanQuestion;
+static const struct { const char *name; ScanQuestion q; } scan_asks[SCAN_ASK_N] = {
+#define PCREC_SCAN_ASK(ID, NAME, QUESTION) [SCAN_ASK_##ID] = { NAME, SCAN_Q_##QUESTION },
+#include "gen/scan_asks.def"
+#undef PCREC_SCAN_ASK
+};
+
+/* What reader `who` is told where the truth is `truth`: the truth, but under
+ * `--harness=scan-ask=` naming it. */
+static bool scan_answer(Ctx *cx, PcrecScanReader who, bool truth)
+{
+    const PcrecHarnessOptions *h = pcrec_harness_of(cx);
+    return h && h->scan_ask >> 1 == (unsigned)who + 1 ? h->scan_ask & 1u : truth;
+}
+
+bool pcrec_scan_says(Ctx *cx, PcrecScanReader who)
+{
+    switch (scan_asks[who].q) {
+    case SCAN_Q_SPAN:     return scan_answer(cx, who, scan_span_is_match(cx));
+    case SCAN_Q_NEEDS:    return scan_answer(cx, who, scan_refuses_without(cx));
+    case SCAN_Q_LOOSENED: return scan_answer(cx, who, cx->job->fit.prefilter_collapsed);
+    case SCAN_Q_STANDS:   break;   /* the row's answer: `req_dominated_applies` */
+    }
+    pcrec_ctx_fail(cx, 0, "internal error: reader '%s' asks a LOCATE row, not the scan",
+                   scan_asks[who].name);
+    return false;
+}
+
+unsigned pcrec_scan_ask_parse(const char *v)
+{
+    for (unsigned i = 0; i < SCAN_ASK_N; i++) {
+        const size_t n = strlen(scan_asks[i].name);
+        if (strncmp(v, scan_asks[i].name, n) != 0) continue;
+        if (!strcmp(v + n, ":yes")) return (i + 1) * 2 + 1;
+        if (!strcmp(v + n, ":no")) return (i + 1) * 2;
+    }
+    return 0;
+}
+
+PcrecScanTexts pcrec_scan_texts(Ctx *cx)
+{
+    if (!pcrec_artifact_has_dfa_scan(cx)) return (PcrecScanTexts){ "none", "-", "-", "-" };
+    return (PcrecScanTexts){
+        cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM ? "prefilter" : "search",
+        pcrec_scan_says(cx, SCAN_ASK_LISTING_SPAN) ? "match" : "wider",
+        !pcrec_states_needed(cx) ? "unstated"
+            : pcrec_scan_says(cx, SCAN_ASK_LISTING_NEEDS) ? "yes" : "no",
+        pcrec_scan_says(cx, SCAN_ASK_LISTING_LOOSENED) ? "loosened" : "exact"
+    };
 }
 
 /* ---- [OPT-REVEND] L0 LOCATE's SELECTION AND THE PATH DERIVATION ---------
@@ -16475,12 +16575,12 @@ void pcrec_cand_finish_vm(Ctx *cx, bool mrl_win)
 
 /* [OPT-REVEND] L2 the boundary projection of a hand FINISH is asked with on
  * the VM's route (locate_finish.md §1.2): where the body's language is a
- * SUPERSET of the pattern's (`pcrec_cand_lang_exact` false), its start is
+ * SUPERSET of the pattern's (`pcrec_scan_says` SPAN, false), its start is
  * only a lower bound and its end nothing, so SPAN and ENDSET reach the VM as
  * LOWER. NOMATCH survives. A DFA-hat route's body is exact by routing. */
 static unsigned cand_project(Ctx *cx, unsigned hand)
 {
-    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM || pcrec_cand_lang_exact(cx)) return hand;
+    if (pcrec_scan_says(cx, SCAN_ASK_PROJECTION)) return hand;
     return hand == CAND_HAND_NOMATCH ? hand : CAND_HAND_LOWER;
 }
 
@@ -17253,7 +17353,7 @@ static int lmwalk_proves(Ctx *cx)
  * (`dominated`). */
 static bool req_walk_set(Ctx *cx, ReqSet *set)
 {
-    if (!pcrec_artifact_has_dfa_scan(cx) || cand_locate_of(cx)->u.locate.proves != lmwalk_proves)
+    if (!pcrec_artifact_has_dfa_scan(cx) || cand_locate_of(cx)->proves != lmwalk_proves)
         return false;
     int l = lmwalk_proves(cx), others = 0;
     for (int b = 0; b < 256; b++) others += b != l && (set->bits[b >> 3] >> (b & 7) & 1);
@@ -17946,7 +18046,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
     /* [D63] THE CANDIDATE-START PREFILTER, this engine's first instance.
      * Derived by the shared helper; only the LOOP INTEGRATION is here. */
     CandSet cand;
-    bool cpre = attempt_next_of(cx, &cand)->u.pf.scan == PF_SCAN_BYTE;
+    bool cpre = attempt_next_of(cx, &cand)->scans == PF_SCAN_BYTE;
 
     /* anchored fast path (M2.1): if every interior start state is dead, every
      * branch requires ^, so only start == 0 can ever match.
@@ -18745,7 +18845,7 @@ void pcrec_emit_prologue(Ctx *cx, const GenNames *g, int ncaps,
     bool need_string_h =
         dfa_body && (cand_route_of(cx) == CAND_ROUTE_DFA ||
                      (cand_route_of(cx) == CAND_ROUTE_ATTEMPT &&
-                      attempt_next_of(cx, &acand)->u.pf.scan == PF_SCAN_BYTE &&
+                      attempt_next_of(cx, &acand)->scans == PF_SCAN_BYTE &&
                       acand.one_member));
     /* [OPT-REQBYTE] A SECOND `memchr` CUSTOMER, and it reaches artifacts the
      * test above cannot: the pre-check is emitted into BOTH engines' search
@@ -19269,7 +19369,7 @@ static const char *dfa_prefilter_name(Ctx *cx)
          * other half of the key: it tells a reader WHICH loop this memchr is
          * in. */
         CandSet acand;
-        return attempt_next_of(cx, &acand)->u.pf.scan == PF_SCAN_BYTE ? "memchr" : "none";
+        return attempt_next_of(cx, &acand)->scans == PF_SCAN_BYTE ? "memchr" : "none";
     }
     UnanchStart us;
     unanch_start(cx, &us);

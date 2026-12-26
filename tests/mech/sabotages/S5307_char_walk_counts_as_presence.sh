@@ -10,5 +10,5 @@ SAB_REACH='"$PCREC" --features all -p rx -e utf8 -o "$REACH_TMP/o.c" --pattern "
 SAB_REACH_EXPECT='REACH-S5307'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                    .presence = CLP_OWN, .own_recover = "reverse-pass",'
-SAB_AFTER='                    .presence = CLP_SELF, .own_recover = "reverse-pass",   /* SABOTAGE S5307 */'
+SAB_BEFORE='    { .c = { "char-step", 0, locate_island_applies }, SAYS_LOCATE(CLP_OWN, NULL),'
+SAB_AFTER='    { .c = { "char-step", 0, locate_island_applies }, SAYS_LOCATE(CLP_SELF, NULL),   /* SABOTAGE S5307 */'

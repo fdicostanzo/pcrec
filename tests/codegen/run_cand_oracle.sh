@@ -291,7 +291,7 @@ decl="$(awk '/^static const CandRow cand_rows\[\] = \{/{f=1;next} f&&/^\};/{f=0}
 import re, sys
 src = sys.stdin.read()
 for row in re.split(r"\n    \{ \.c = ", src)[1:]:
-    if "CAND_SLOT_FINISH" not in row:
+    if "SAYS_FINISH(" not in row:
         continue
     name = re.match(r"\{ \"([^\"]+)\"", row).group(1)
     take = row[row.index(".take"):] if ".take" in row else ""

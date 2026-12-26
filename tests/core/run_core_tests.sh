@@ -365,8 +365,8 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# [LOOK-LOCATE] RM the necessary run is asked only where the machine is known
-# (src/facts/facts.c `pf_choose_req_run`'s guard); run_asked_check.c's header.
+# [CHOICE-TIES] a fact that reads the machines is asked only once they are built
+# (the seals E4 and E5, src/facts/facts.h); run_asked_check.c's header.
 # ---------------------------------------------------------------------------
 BINRA="$WORKDIR/run_asked_check"
 if ! unit_build "$BINRA" "$SCRIPT_DIR/run_asked_check.c"; then
@@ -376,10 +376,10 @@ fi
 OUTRA="$WORKDIR/run_asked_check.out"
 "$TIMEOUT_BIN" 900 "$BINRA" | tee "$OUTRA"
 binra_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BINRA's
-if [ "$binra_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTRA")" -eq 5 ]; then
-    ok "run_asked_check: 5 sub-checks green"
+if [ "$binra_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTRA")" -eq 9 ]; then
+    ok "run_asked_check: 9 sub-checks green"
 else
-    bad "run_asked_check: rc $binra_rc, $(grep -c '^PASS' "$OUTRA") of 5 sub-checks green — see above"
+    bad "run_asked_check: rc $binra_rc, $(grep -c '^PASS' "$OUTRA") of 9 sub-checks green — see above"
 fi
 
 # ---------------------------------------------------------------------------
@@ -824,6 +824,16 @@ else
     done <<<"$trout"
 fi
 
+# [CHOICE-TIES] every reader of "what does the scan prove" (src/gen/scan_asks.def) is shown to read it: its
+# hand-written truth moves nothing, the other answer writes its witness's line; scan_asks_check.py's header.
+if saout="$(python3 -I "$SCRIPT_DIR/scan_asks_check.py" "$ROOT_DIR" 2>&1)"; then
+    ok "scan_asks: $(printf '%s\n' "$saout" | grep -c '^PASS') sub-checks green"
+else
+    printf '%s\n' "$saout" | grep -v '^PASS' >&2
+    bad "scan_asks: a reader of what the scan proves is not shown to read it — see above"
+fi
+
+# ---------------------------------------------------------------------------
 # [CHECKERS] U2e-2 R3 (checkers.md (h)): THE LEVER TABLE's structural check:
 # every PcrecHarnessOptions member is exactly one src/core/harness_levers.def
 # row of the right kind, and every row has a reader under src/ (the dead-lever
