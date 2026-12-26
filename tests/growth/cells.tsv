@@ -29,7 +29,7 @@
 # prefix: with a copy per candidate back the limit cells run away past the 3 GB bound. They do not reach the prefix-facts
 # fold (the decision stops earlier at this length); run_compile_stack.sh's MEMORY arm, at 4,000 elements, does.
 # The limit cells' sizes (2026-11-21, grow4; bisected with the default build, 1 unit past = refused):
-#   (raise 0 edges, bisected the same way, with a main(); limit n / twin n: alt_cap_emit 799 / 802, cat_grp_emit 1007 / 1009,
+#   (raise 0 edges, bisected the same way, with a main(); limit n / twin n: alt_cap_emit 799 / 802, cat_grp_emit 1007 / 1010 (1009 until K262 took 305 bytes off, 2026-12-26),
 #     named_emit 990 / 993 (emit code 500,000 bytes), lit_ship 131069 / 131070, anchors_ship 131070 / 131071 (NFA states))
 #   NFA states 131,072 (PCREC_MAX_NFA_STATES): z_b 131067, z_look/z_nlook/z_cilook 131068, z_lookb 131067,
 #     z_cls/lit/cat_ncgrp/uni 131069, anchors 131070, z_mid 131066.  VM nodes 131,072 (PCREC_MAX_VM_NODES): alt_cap
@@ -80,7 +80,7 @@ alt_lit_past	spine	-	{i}x	|	-	-	-	70773	budget	0	stability	refuse:emitted code	P
 alt_cap_emit	spine	-	({i}x)	|	-	-	-	799	budget	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/alt_cap_emit	-
 alt_cap_emit_past	spine	-	({i}x)	|	-	-	-	802	budget	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/alt_cap_emit	-
 cat_grp_emit	spine	-	(a)	-	-	-	-	1007	budget	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/cat_grp_emit	-
-cat_grp_emit_past	spine	-	(a)	-	-	-	-	1009	budget	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/cat_grp_emit	-
+cat_grp_emit_past	spine	-	(a)	-	-	-	-	1010	budget	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/cat_grp_emit	-
 named_emit	spine	-	(?<n{i}>a)	-	-	-	-	990	budget	0	limit	compile	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/named_emit	-
 named_emit_past	spine	-	(?<n{i}>a)	-	-	-	-	993	budget	0	stability	refuse:emitted code	PCREC_MAX_VM_EMIT_CODE_BYTES	spine/named_emit	-
 lit_ship	spine	-	a	-	-	-	-	131069	budget	0	limit	compile	PCREC_MAX_NFA_STATES	spine/lit_ship	-
