@@ -1,0 +1,11 @@
+byte 180 patterns {'byte moved': 24, 'byte not': 6, 'run moved': 96, 'run not': 24, 'set moved': 24, 'set not': 6} answers different: 0
+cells with no reading: 0 []
+new   none            n 144 median of worst 1.10  max 2.96  over 1.5: 49, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on none
+new   one             n 107 median of worst 1.09  max 2.46  over 1.5: 14, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy] on one
+new   ends in a run   n 96 median of worst 1.59  max 2.96  over 1.5: 53, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on front-fill
+new   ALL             n 144 median of worst 1.61  max 2.96  over 1.5: 80, 4: 0, 10: 0  at (?:^|\W)[a-z]==(?:$|\s) on front-fill
+new   short           n 42 median of worst 1.71  max 2.14  over 1.5: 42, 4: 0, 10: 0  at (?:^|foo)[a-z]{3}; on short
+new   ends in a set   n 24 median of worst 1.73  max 2.80  over 1.5: 19, 4: 0, 10: 0  at (?:^|x)[ab][0-9][xy](?:$|\s) on partall-semi
+new   ends in a byte  n 24 median of worst 1.15  max 2.15  over 1.5: 8, 4: 0, 10: 0  at (?:^|[ab])[a-z]{3};(?:$|\s) on lines
+new   long            n 10 median of worst 1.65  max 2.15  over 1.5: 8, 4: 0, 10: 0  at (?:^|[ab])[a-z]{3};(?:$|\s) on long
+ratio at 64 KiB over ratio at 4 KiB above 1.25: 0

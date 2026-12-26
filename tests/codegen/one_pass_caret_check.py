@@ -111,7 +111,7 @@ CELLS = [
 ]
 FLOORS = (30, 27, 93, 9)   # shapes, patterns with answers, texts, prices
 
-# (pattern, unit, suffix): the unit is the pattern's tail. Read back from the end these cost 48 to 187 times today's
+# (pattern, unit, suffix): the unit is the pattern's tail. Read back from the end these cost 37 to 187 times today's
 # instructions. The last but one holds the needed run and a match.
 PRICES = [
     (r"(?:^|\s)#(\w+)$", b"a", b""),

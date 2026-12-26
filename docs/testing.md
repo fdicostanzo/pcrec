@@ -5812,18 +5812,20 @@ one-pass search of a pattern with `^`. Sabotage S5490 to S5504.
 **(g) `[ENG-ABS-CARET]` THE ONE-PASS SEARCH OF A PATTERN WITH `^` ON SOME BRANCHES
 (lane caretua3, 2026-12-26).** `tests/codegen/one_pass_caret_check.py HARNESS`,
 called by the same script. The search is behind the test-only lever
-`--harness=one-pass-caret`, off: with it off the output is today's. Five parts,
+`--harness=one-pass-caret`, off: with it off the output is today's. Six parts,
 each with its own floor on how many it checked: the search a pattern gets and how
-its first run ended (24 patterns, written by hand from the design's tables); no
-message said twice or about an artifact that does not ship; the answers of 23
-patterns on 77 texts from every start, against `one_pass_caret_cells.tsv`
-(`--record` writes it from libpcre2 and needs that library); and 5 counts of the
+its first run ended (30 patterns, written by hand from the design's tables); what
+the compiler says, line by line, and that the size it states is the shipped
+artifact's; the answers of 27 patterns on 93 texts from every start, against `one_pass_caret_cells.tsv`
+(`--record` writes it from libpcre2 and needs that library); 9 prices, a pattern's
+own tail repeated without the needed byte, at most 1.25 times today's basic blocks
+and bytes read (review r385 F1: 37 to 187 times); and 5 counts of the
 bytes read (`tests/litscan/needed_level.py`'s measure), for the test of the needed
-byte the search must keep. About 6 s. Lane-run, in
+byte the search must keep. About 10 s. Lane-run, in
 `docs/dev/lanes/caretua3_evidence/`: `sweep.py` (lever off, output identity over
 the corpus; lever on, no pattern refused), `answers.py` (generated patterns and
 corpus movers against libpcre2), `prices.py` (the design's price tables again).
-Sabotage S5535 to S5553.
+Sabotage S5535 to S5560.
 
 **`[facts-scan]`, WHICH SCAN A PATTERN TAKES (lane caretua1, 2026-12-25).** In
 `tests/codegen/run_facts_checks.sh`, beside `[facts-choice]`: `--harness=scan-choice`

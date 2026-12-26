@@ -1,0 +1,11 @@
+utf8 540 patterns {'byte moved': 120, 'byte not': 30, 'run moved': 192, 'run not': 48, 'set moved': 132, 'set not': 18} answers different: 0
+cells with no reading: 0 []
+new   one             n 362 median of worst 2.87  max 5.62  over 1.5: 239, 4: 61, 10: 0  at (?:^|\s)\w+\s[0-9](?:$|\s) on one
+new   none            n 444 median of worst 1.01  max 3.19  over 1.5: 82, 4: 0, 10: 0  at (?:^|x)q[^;]*;(?=;) on none
+new   long            n 242 median of worst 3.07  max 5.10  over 1.5: 222, 4: 24, 10: 0  at (?:^|\s)\w+\s[0-9](?:$|\s) on long
+new   short           n 217 median of worst 1.89  max 2.96  over 1.5: 206, 4: 0, 10: 0  at (?:^|\s)\w+\s[0-9](?:$|\s) on short
+new   ends in a byte  n 120 median of worst 2.63  max 3.84  over 1.5: 101, 4: 0, 10: 0  at (?:^|x)\w+@\w+(?:$|\s) on far-fill
+new   ALL             n 444 median of worst 2.67  max 5.62  over 1.5: 329, 4: 61, 10: 0  at (?:^|\s)\w+\s[0-9](?:$|\s) on cover-fill
+new   ends in a run   n 192 median of worst 2.64  max 4.82  over 1.5: 135, 4: 31, 10: 0  at (?:^|x)[a-z ]*zq(?:$|\s) on cover-fill
+new   ends in a set   n 132 median of worst 3.42  max 5.62  over 1.5: 93, 4: 30, 10: 0  at (?:^|\s)\w+\s[0-9](?:$|\s) on cover-fill
+ratio at 64 KiB over ratio at 4 KiB above 1.25: 0
