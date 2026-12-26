@@ -632,3 +632,4 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-25 merge lane/caretrm 6be4e03cf minor — K263: `(?:c^)?+` and its class compile (51 test patterns newly accepted, no existing artifact moves); [ENG-ABS-CARET] RM-1, RM-3 (no corpus or realistic pattern moves); S5472-S5481; r376, r380.
 - 2026-12-25 merge lane/caretua2fix 3bcde8de5 none — [ENG-ABS-CARET] U-A2: a second run answers a one-pass run that does not fit, behind `--harness=first-run-over`; 0 bytes move; S5490-S5504; r382.
 - 2026-12-26 merge lane/landua1 b78705ebc none — [ENG-ABS-CARET] U-A1: the scan-choice table reads one record and says ahead which row a pattern will take; 0 bytes move; S5520-S5531; r383.
+- 2026-12-26 merge lane/landua3 3f3d90178 none — [ENG-ABS-CARET] U-A3: the one-pass `^` search behind `--harness=one-pass-caret`, off; 0 bytes move with the lever off; S5535-S5562; r385, r386.
