@@ -10,6 +10,7 @@ held as a whole pattern (the owner, 2026-12-25). A new one goes here (or in its 
   - unicode_props -- `\p{..}`; non_ascii -- literal non-ASCII classes; words -- `\b`, `\w`, UCP
   - backrefs; literals_alt; fields (dates, ids, log fields); long_text (long subjects and traps)
   - lookaround -- lookaround, `\K`, recursion
+  - search_loops -- the patterns the search-loop study named (digits runs, line ends, the bench's syslog line)
   - refused -- the `(?<0>...)` family (design only): `perr` with the offset
 
 Expectations are libpcre2's. Engines and captures: `make test-axes` sweeps these files like the rest of the corpus.
