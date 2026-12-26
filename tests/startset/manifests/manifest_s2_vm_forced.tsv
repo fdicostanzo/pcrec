@@ -6094,3 +6094,36 @@ tests/endmark/b3_rows.rxt:933	--features classes	283f3a285c732b297c78285c732a3f2
 tests/endmark/b3_rows.rxt:971	--features assertions,classes	5c735c7a
 tests/endmark/b3_rows.rxt:981	--features assertions,classes,modifiers	283f6d295c7324
 tests/endmark/b3_rows.rxt:990	--features classes --encoding=utf8	5c732b24
+# pinregen (2026-12-26): +32 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/shown/anchored_starts.rxt:110	--features all --encoding=utf8	283f3a5e7c78295b612d7a5d2a3b
+tests/shown/anchored_starts.rxt:126	--features all	283f3a5e7c2c295b612d635d2b5c64
+tests/shown/anchored_starts.rxt:142	--features all --encoding=utf8	283f3a5e7c2c295b612d635d2b5c64
+tests/shown/anchored_starts.rxt:19	--features all --encoding=utf8	283f3e6162632964
+tests/shown/anchored_starts.rxt:210	--features all	5e617c283f212962
+tests/shown/anchored_starts.rxt:224	--features all --encoding=utf8	5e617c283f212962
+tests/shown/anchored_starts.rxt:238	--features all	283f212961
+tests/shown/anchored_starts.rxt:250	--features all --encoding=utf8	283f212961
+tests/shown/anchored_starts.rxt:262	--features all	78285c772b29405b612d7a5d2b5b612d7a5d7b337d283f3d285b2e215d2929
+tests/shown/anchored_starts.rxt:288	--features all --encoding=utf8	78285c772b29405b612d7a5d2b5b612d7a5d7b337d283f3d285b2e215d2929
+tests/shown/anchored_starts.rxt:362	--features all	283f3a5e61293f5e62
+tests/shown/anchored_starts.rxt:378	--features all --encoding=utf8	283f3a5e61293f5e62
+tests/shown/anchored_starts.rxt:394	--features all	28617c627c63292b64
+tests/shown/anchored_starts.rxt:416	--features all --encoding=utf8	28617c627c63292b64
+tests/shown/anchored_starts.rxt:438	--features all	283f3a28627c63297c5e5c62292a62617b312c337d2e2a2b24
+tests/shown/anchored_starts.rxt:462	--features all --encoding=utf8	283f3a28627c63297c5e5c62292a62617b312c337d2e2a2b24
+tests/shown/anchored_starts.rxt:48	--features all	28283f3c3d5c57297829
+tests/shown/anchored_starts.rxt:486	--features all	283f3a5e7c5c732923285c772b2924
+tests/shown/anchored_starts.rxt:5	--features all	283f3e6162632964
+tests/shown/anchored_starts.rxt:511	--features all --encoding=utf8	283f3a5e7c5c732923285c772b2924
+tests/shown/anchored_starts.rxt:536	--features all	283f7329283f3a5e7c5c6e29424547494e282e2a2924
+tests/shown/anchored_starts.rxt:555	--features all --encoding=utf8	283f7329283f3a5e7c5c6e29424547494e282e2a2924
+tests/shown/anchored_starts.rxt:574	--features all	283f3a5e7c2c292e2a3f5c645c62
+tests/shown/anchored_starts.rxt:591	--features all --encoding=utf8	283f3a5e7c2c292e2a3f5c645c62
+tests/shown/anchored_starts.rxt:609	--features all	283f3a5e7c5c6229225b5ec3a95d2a3d
+tests/shown/anchored_starts.rxt:626	--features all --encoding=utf8	283f3a5e7c5c6229225b5ec3a95d2a3d
+tests/shown/anchored_starts.rxt:643	--features all	5b412d5a612d7a302d395d
+tests/shown/anchored_starts.rxt:659	--features all --encoding=utf8	5b412d5a612d7a302d395d
+tests/shown/anchored_starts.rxt:675	--features all	7828616229637b322c357d79
+tests/shown/anchored_starts.rxt:695	--features all --encoding=utf8	7828616229637b322c357d79
+tests/shown/anchored_starts.rxt:71	--features all --encoding=utf8	28283f3c3d5c57297829
+tests/shown/anchored_starts.rxt:94	--features all	283f3a5e7c78295b612d7a5d2a3b
