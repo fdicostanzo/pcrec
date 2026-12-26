@@ -59,7 +59,7 @@ SHAPES = [
     ("", r"(?:^|\Ga)b", "today", ""),
     # a machine that does not fit: today's compile answers
     ("", r"(?:^|x)a{0,65535}b", "today", "ended sel1-collapse"),          # before the row is known
-    ("", r"^[ab]{14}a[ab]*c\z|(?m)(?:^|x)b\z", "today", "ended sel1-collapse"),
+    ("", r"^[ab]{14}a[ab]*c\z|(?m)(?:^|x)[bc]\z", "today", "ended sel1-collapse"),
     ("", r"(?:^|a)(?=[ab]{10}\d)\w+z", "today", "ended decline-product"),
     ("", r"^z|(?<=[bdfhjlnp])1|(?<=[cdghklop])2|(?<=[efghmnop])3|(?<=[i-p])4", "today", "ended sel1-drop"),
     ("-e utf8", r"(?:^|\s)(\p{L}{2,5})\d\p{L}+", "today", "ended prefilter-collapse"),
