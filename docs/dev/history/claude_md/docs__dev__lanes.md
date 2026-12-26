@@ -4919,3 +4919,4 @@ never edited afterwards.
 - `joinplan_report.md`, `joinplan_owner.md`, `joinplan_evidence/` — the join on data in phases (2026-12-25, lane joinplan, opus; [CHOICE-TIES], D234 addendum 2), `docs/design/choice_join_plan.md`: every whole path of every pattern counted by striking table rows, 3,634 paths run, slot by slot against whole paths, the wrong question planted, 34 bugs of the month judged.
 - `k261_report.md` — K261 fixed (2026-12-25, lane k261, opus): the end-mark tie fact is a run fact, and the marked machines get their scan edges after the swap; tests/endmark/tie_sweep.py, S5458-S5460; five sibling checks listed.
 - `shownpat_report.md` — every pattern shown to the owner as a test (tests/shown/), lane shownpat.
+- `caretua2_report.md`, `caretua2_evidence/` — unit U-A2 of the one-pass `^` search (2026-12-25, lane caretua2, opus): a first run that meets a limit is answered by today's compile, tried by `--harness=first-run-over`; S5490-S5502.
