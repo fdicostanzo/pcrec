@@ -1,0 +1,54 @@
+null none cells 293 band 3.0%
+null late cells 188 band 3.0%
+null dense cells 289 band 3.0%
+null near cells 123 band 3.0%
+null natural cells 1172 band 3.0%
+VERDICT 1 cause: the two text changes account for it (88 of 89 losing walk patterns come level)
+   alone, the table brings level 67 of 89
+   alone, the own cursor brings level 15 of 89
+   choosing half own cursor, never a table                0.938
+   choosing half own cursor, a table over 6 compares      0.846
+   choosing half own cursor, a table over 4 compares      0.827
+   choosing half own cursor, a table over 3 compares      0.782
+   choosing half own cursor, a table over 2 compares      0.764
+   choosing half own cursor, a table over 1 compares      0.772
+   choosing half own cursor, always a table               0.772
+VERDICT 2 mend: own cursor, a table over 2 compares: does not hold (a False, b False, c True)
+   judging half, against today: none 0.624 late 0.705 dense 1.004 near 1.040 natural 0.849; natural cells over 1.10: 18 of 276; repaired 38 of 38
+   named loss 1.40 (?m).$ on log
+   named loss 1.39 (?m).$ on prose
+   named loss 1.38 (?m).$ on csv
+   named loss 1.37 (?m).$ on csrc
+   named loss 1.20 (*UCP)[[:print:]] on prose
+   named loss 1.20 (*UCP)[[:print:]] on log
+   named loss 1.20 (*UCP)[[:print:]] on csv
+   named loss 1.20 (*UCP)[[:print:]] on csrc
+VERDICT 3 after the mend: the window search keeps these patterns, no price between the two searches is needed (2 of 143 walk patterns over 1.10 on natural text)
+   still slower 1.18 ([\\x23\\x25\\x27\\x29\\x2b\\x
+   still slower 1.14 ([\\x23\\x25\\x27\\x29\\x2b\\x
+   near misses after the mend: over 1.10 16 of 32; worst ['8.2 [+.0-9]{32} width 32', '7.4 [\\\\x80-\\\\xbf]{32} width 32', '7.4 [A-Z]{32} width 32', '6.9 \\\\d{32} width 32']
+   today, stop by memchr, none: median 1.00, slower than the walk in 2 of 51, worst 17.18
+   today, stop by memchr, late: median 0.79, slower than the walk in 0 of 47, worst 0.93
+   today, stop by memchr, dense: median 0.39, slower than the walk in 0 of 48, worst 0.58
+   today, stop by memchr, near: median 1.00, slower than the walk in 4 of 39, worst 488.38
+   today, stop by memchr, natural: median 0.98, slower than the walk in 3 of 51, worst 39.15
+   today, stop by pair, none: median 0.08, slower than the walk in 4 of 65, worst 3.11
+   today, stop by pair, late: median 0.09, slower than the walk in 4 of 48, worst 2.78
+   today, stop by pair, dense: median 1.02, slower than the walk in 13 of 65, worst 1.78
+   today, stop by pair, near: median 1.47, slower than the walk in 9 of 18, worst 307.36
+   today, stop by pair, natural: median 0.44, slower than the walk in 1 of 65, worst 1.53
+   today, stop by horspool, none: median 0.45, slower than the walk in 7 of 30, worst 4.96
+   today, stop by horspool, late: median 0.45, slower than the walk in 5 of 26, worst 4.90
+   today, stop by horspool, dense: median 0.71, slower than the walk in 7 of 30, worst 1.65
+   today, stop by horspool, near: median 0.19, slower than the walk in 3 of 30, worst 1.51
+   today, stop by horspool, natural: median 0.40, slower than the walk in 1 of 30, worst 1.23
+   today, stop by other, none: median 3.01, slower than the walk in 3 of 4, worst 3.03
+   today, stop by other, late: median 2.23, slower than the walk in 3 of 4, worst 2.50
+   today, stop by other, dense: median 0.49, slower than the walk in 0 of 4, worst 0.55
+   today, stop by other, near: median 1.24, slower than the walk in 3 of 4, worst 243.10
+   today, stop by other, natural: median 1.17, slower than the walk in 2 of 4, worst 2.28
+   walk K/D none 1.58 (89 over 1.10, 4 under .91, of 143) late 1.41 (33 over 1.10, 4 under .91, of 63) dense 0.45 (0 over 1.10, 142 under .91, of 142) near 1.52 (17 over 1.10, 12 under .91, of 32) natural 0.87 (37 over 1.10, 79 under .91, of 143)
+   walk M/D none 0.95 (1 over 1.10, 9 under .91, of 143) late 0.89 (0 over 1.10, 9 under .91, of 63) dense 0.47 (0 over 1.10, 142 under .91, of 142) near 1.47 (16 over 1.10, 12 under .91, of 32) natural 0.74 (2 over 1.10, 101 under .91, of 143)
+   walk T/K none 0.71 (7 over 1.10, 70 under .91, of 143) late 0.84 (5 over 1.10, 20 under .91, of 63) dense 1.03 (33 over 1.10, 15 under .91, of 142) near 1.00 (3 over 1.10, 4 under .91, of 32) natural 0.90 (22 over 1.10, 52 under .91, of 143)
+   walk S/K none 0.91 (0 over 1.10, 23 under .91, of 143) late 0.86 (1 over 1.10, 17 under .91, of 63) dense 1.01 (11 over 1.10, 4 under .91, of 142) near 1.04 (10 over 1.10, 5 under .91, of 32) natural 0.95 (4 over 1.10, 25 under .91, of 143)
+   walk M/K none 0.60 (0 over 1.10, 93 under .91, of 143) late 0.63 (0 over 1.10, 37 under .91, of 63) dense 1.03 (35 over 1.10, 16 under .91, of 142) near 0.96 (7 over 1.10, 6 under .91, of 32) natural 0.85 (22 over 1.10, 66 under .91, of 143)

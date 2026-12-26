@@ -1,6 +1,6 @@
 # findwhy: why a short pattern gets a slower search loop
 
-Study, 2026-12-25, lane findwhy. No compiler code changed. **The night timing is OWED**; the figures below are counts, plus daytime cycles where said.
+Study, 2026-12-25, lane findwhy. No compiler code changed. **The night timing ran on 2026-12-26 and the mend as picked does not hold: see "The night run"**; the figures below are counts, plus daytime cycles where said.
 
 ## Summary
 Take `([^a-z ])`: find one byte that is neither a small letter nor a space. On ordinary letters it looks at each byte and moves on.
@@ -63,7 +63,41 @@ None made for the owner. Mine: the `memchr`, two-`memchr` and skip-table searche
 ## Checks run
 `ana.py --selftest` 6 of 6 planted cases; every program of the job run once on this box, 1,308 of 1,308, no error, answers equal (its times were not used: the null moved 24 to 42 % by day). `finish.py` 96 of 96, plant red. No `make test`: no product file moved.
 Limits: one box, one gcc; daytime cycles are the best of a busy box; the repeated text lets the branch predictor learn, so guess costs are understated.
+## The night run, 2026-12-26
+Read by lane readtimes. Data `night.tsv.gz`, verdict `ana_night.txt`, the extra figures `read_fw*.py`, all in `findwhy_evidence/`. K today, D the DFA walk, S own cursor, T table, M both.
+
+**Valid.** 9,156 of 9,156 programs, no answer differs, no counter shared, no round missing, load 1.0 to 1.1. The null's 95th percentile is 0.5 %, so every band is the 3 % floor.
+
+**Verdicts, in the rule's terms**
+1. **Cause: the two text changes account for the loss**: 88 of 89 losing patterns come level. The table alone mends 67, the own cursor alone 15.
+2. **Mend: "own cursor, a table over 2 compares" DOES NOT HOLD.** (a) fails: packed near misses 1.040 of today (1.01 allowed). (b) fails: 18 of 276 natural cells over 1.10 (2 % allowed). (c) holds: 38 of 38 repaired. Judged half: no match 0.624, late 0.705, dense 1.004, natural 0.849.
+3. "No price between the two searches is needed" (2 of 143), but only with that pick in place, and it did not hold.
+
+**The losses of the pick, by cause** (judged half unless said)
+| where | loss | cause |
+|---|---|---|
+| `(?m).$` (4 cells) | 1.37 to 1.40 | **Shown.** Nearly every byte stops the loop, so the path that counts is "wrong place, step on". Today gcc joins the two steps into one tight loop of 1 jump a byte; the own cursor keeps them apart: 3 jumps, 3 more instructions |
+| packed near misses: `([[:upper:]]{2})\b` 2.00 (choosing half), `\d{4}` 1.42, `(\d)(\d)(\d)` 1.29 | same cause | jumps a byte 1.0 to 2.5, 1.5 to 2.25, 1.33 to 2.0. The joining that hurts on rare stops helps on frequent ones |
+| `(*UCP)[[:print:]]` (4 cells), `(*UCP)[[:graph:]]` (choosing half) | 1.15 to 1.21 | The table does it (own cursor alone: 1.00). Nearly every byte matches, so the loop never turns: 2 instructions fewer, yet 2 cycles more a call. **Why 2 cycles: not shown** |
+| `(?xx)(?^)[a b]` 1.18 | table | about 230 wrong guesses a KB. My reading: a table's answer arrives later than a compare's, so each costs more. **Not shown** |
+| `[0-9]{17}`, `{24}`, `{25}`, `\d{32}` on CSV 1.14 to 1.16; `\w*\b\w` 1.10 | small | the digit runs: equal jumps, fewer instructions, the near-miss step moved to a far block; **not shown**. `\w*\b\w`: 2.19 to 3.11 jumps a byte |
+
+**Losses of today's search outside the byte loops** (reported, not judged; 53 of 150 patterns): the big ones are **K249**. In 14 patterns the walk needs one scan of the text to see that no match is possible; the window search has no such test: `(?:(x)){0}a(?1)b` 488 times, `a[*/]b` 307, `(?:cat|bat)(?<=[cb]at|a{1,3}t)s` 243, `(?=\x{e9}).e` 58, `(?<=q)a:` 17. Checked on these five by adding only that test, each falls to the walk's instruction count (24.0, 21.3, 16.8, 3.6 and 1.1 a byte, all to about 0.1). So section 3 (b) above, "the choice of byte", is corrected for `a[*/]b` and `(?=\x{e9}).e`: it is the missing test. The other nine are not shown; on `x.{3}abcde` a plain search for the whole run in front costs more than it saves (0.79 to 2.75). The skip table on a text without a match (`\b(\w\w)\b`, 5 times) and two `memchr` streams on packed text (up to 3.4) stay unexplained.
+
+**What the data supports (chosen AFTER seeing it, so not a verdict).** Mend only stop tests of **four compares or more**; leave the rest as today.
+- 66 of the 143 patterns change: 0.43 of today on no match, 0.75 on natural text (median pattern-and-text cell 0.87 to 0.88), all 62 slow ones repaired. Both halves agree.
+- Worst natural cell 1.10 (`\w*\b\w`, CSV); worst made cell 1.23 (`[A-C]*\b[a-c]`, packed matches: 1 cycle a byte). Cost: about 300 bytes a pattern (164 to 452).
+- Not mended: 27 slow patterns with two or three compares, `\b(\d{4})\b` among them (3.0 cycles a byte; the own cursor alone gives 1.0). 16 of 143 would still be over 1.10 of the walk on natural text (37 today), so verdict 3 does not carry over.
+
+**Smallest build.** One condition in the kit's `wf_b_walk`: at four compares or more, own cursor plus the kit's own 256-byte table; else today's text. K249 is a separate repair: this run shows its size, not its price, and `known_issues.md` records up to 2.4 times on dense matches for a plain test in front. Do not tie the two together.
+
+**The question.** "May the kit build the better loop for tests of four compares or more, to land only if a new rule, frozen first, holds on patterns and texts this run has not seen?" Leaning: yes. This run used all 143 byte-loop patterns, so new ones must be made.
+
+**Not shown:** other boxes or compilers; a table's cost in a cold cache on short calls; patterns with groups (all were built without).
+
+**Named here and with no `pattern` line of their own in a `.rxt` file:** `\d{4}`, `\d{8}`, `(\d)(\d)(\d)`, `([[:upper:]]{2})\b`.
+
 ## State at handoff
-OWED: job `290-findwhy-timing`, pending, not before 01:50 on 2026-12-26, about 12 minutes, cap 40. The rule was frozen in `findwhy_rule.md` (c4e7ecc93) before any quiet timing.
-Read it with `python3 -B docs/dev/lanes/findwhy_evidence/ana.py docs/dev/lanes/findwhy_evidence/man.tsv /var/tmp/pcrec-pcrec/scratch/findwhy/night.tsv 7`; then commit `night.tsv` compressed. The job needs this worktree and `/var/tmp/pcrec-pcrec/scratch/findwhy/o` until it has run.
+The night timing is READ (2026-12-26): see "The night run". OWED: the causes marked "not shown" there (they need cycles in a cleared window).
+`night.tsv` is committed as `findwhy_evidence/night.tsv.gz`.
 Counts: `count.tsv.gz` (`count.py` prints section 3), near-miss trial `cw.tsv.gz`, population `pop.tsv`. Last ruling applied: R-1.
