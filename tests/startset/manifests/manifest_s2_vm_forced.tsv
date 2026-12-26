@@ -5741,38 +5741,6 @@ tests/utf8/wide_share.rxt:98	--features unicode-props --encoding=utf8 --engine=v
 # pinregen landstack10 (2026-12-25): +203 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/endmark/b3_rows.rxt:211	--features assertions	283f3a787c5c42785c6e2924
 tests/endmark/b3_rows.rxt:223		5c6e7b312c347d24
-tests/endmark/b3_rows.rxt:235		5c6e5c6e3f24
-tests/endmark/b3_rows.rxt:273		283f3a617c625c6e292b24
-tests/endmark/b3_rows.rxt:282		615c6e24
-tests/endmark/b3_rows.rxt:301	--features assertions,classes	5c77247c785c735c62247c5c7324
-tests/endmark/b3_rows.rxt:321	--features assertions,classes,lookaround	5c6e5c735c62247c5c73283f3c21622924
-tests/endmark/b3_rows.rxt:341	--features assertions,classes	5c77247c785c735c625c7a7c5c7324
-tests/endmark/b3_rows.rxt:361	--features assertions,classes	5c775c5a7c785c735c625c5a7c5c735c5a
-tests/endmark/b3_rows.rxt:381	--features assertions,classes	5c6e247c5c735c735c62247c5c772b5b61625d6224
-tests/endmark/b3_rows.rxt:401	--features assertions,classes	5c77247c283f3a787c62295c735c62247c5c7324
-tests/endmark/b3_rows.rxt:421	--features assertions,classes	5c77247c785c6e5c62247c5c6e24
-tests/endmark/b3_rows.rxt:441	--features assertions,classes,lookaround	5c77247c785c73283f3d5c6e295c62247c5c7324
-tests/endmark/b3_rows.rxt:461	--features assertions,classes	285c7729247c785c735c62247c285c732924
-tests/endmark/b3_rows.rxt:507	--features assertions,lookaround	283f3c3d78295c6e5c62247c78247c5c6e24
-tests/endmark/b3_rows.rxt:527	--features assertions,classes --encoding=utf8	5c77247c785c735c62247c5c7324
-tests/endmark/b3_rows.rxt:538	--features assertions,classes	5c732b247c785c735c6224
-tests/endmark/b3_rows.rxt:558	--features assertions,classes	5c77247c785c735c42247c5c7324
-tests/endmark/b3_rows.rxt:578	--features assertions,classes,lookaround	285c42283f3c3d6162295c732b3f2429
-tests/endmark/b3_rows.rxt:598	--features assertions,classes	285c425c6e3f5c732b3f2429
-tests/endmark/b3_rows.rxt:631	--features classes,lookaround	28283f3c2162295c732b3f5c6e3f2429
-tests/endmark/b3_rows.rxt:664	--features classes,lookaround	28283f3c2162295c735c732b3f5c6e3f2429
-tests/endmark/b3_rows.rxt:691	--features assertions,classes,lookaround	285c42283f3c3d6162295c6e3f5c732b3f5c5a29
-tests/endmark/b3_rows.rxt:711	--features classes,lookaround	28283f3c3d5c57295c6e3f5c732b3f2429
-tests/endmark/b3_rows.rxt:742	--features classes,lookaround	28283f3c3d5c57295c735c733f3f283f3a5c6e7c24292429
-tests/endmark/b3_rows.rxt:773	--features assertions,modifiers,atomic-groups	283f73295c625f7b302c327d283f3e5f5f292e2a5c5a
-tests/endmark/b3_rows.rxt:796	--features assertions,modifiers,atomic-groups	283f7329283f3a587c295c625f7b302c327d283f3e5f5f292e2a24
-tests/endmark/b3_rows.rxt:819	--features assertions,modifiers,atomic-groups	283f7329283f3a2d7c295c62617b302c327d283f3e6161292e2a5c5a
-tests/endmark/b3_rows.rxt:884	--features classes	285c732b2924
-tests/endmark/b3_rows.rxt:909	--features classes	283f3a285c732b297c78285c732a3f292924
-tests/endmark/b3_rows.rxt:947	--features assertions,classes	5c735c7a
-tests/endmark/b3_rows.rxt:957	--features assertions,classes,modifiers	283f6d295c7324
-tests/endmark/b3_rows.rxt:966	--features classes --encoding=utf8	5c732b24
-tests/endmark/b3_rows.rxt:976	--features classes --encoding=utf8	285b5e2f5d2b2924
 tests/known_fail/req_lookahead_byte.rxt:6	--features all	283f3d285b612d7a5d2b292b402961
 tests/litscan/rev_floor.rxt:117	--features all --encoding=byte	283f3c3d6b65793d295b612d7a5d2b5b5e235d2a645c62
 tests/litscan/rev_floor.rxt:137	--features all --encoding=byte	283f3a785c627c29666f6f5b5e235d2a3b
@@ -5981,3 +5949,148 @@ tests/assertions/never_item.rxt:935	--features all --encoding=utf8	283f3a61283f3
 tests/assertions/never_item.rxt:950	--features all	283f3a6128635c47293f2b292b
 tests/assertions/never_item.rxt:972	--features all --encoding=utf8	283f3a61283f3e28635c41293f29292b
 tests/assertions/never_item.rxt:995	--features all	283f3c3d6129283f3a635c47293f2b62
+# pinregen landk262: main merged into the K262 lane (K262 cases beside K263's) (2026-12-26): +108 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/k262_needed_proof.rxt:161	--features all	283f3d285b612d7a5d2b292b402961283f3d28402929
+tests/lookaround/k262_needed_proof.rxt:284	--features all	283f3a612b292b283f3d285b61625d2a61292b622928402924283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:310	--features all	285b612d7a5d2b292b4024283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:343	--features all	285b612d7a5d2b292b71786a7a71786a40656565656524283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:436	--features all	283f3d285b612d7a5d2b292b25295b612d7a5d2a7a71786a7a71786a6565656565656565283f3d2865652929
+tests/lookaround/k262_needed_proof.rxt:460	--features all	285b612d7a5d2b292b71786a7a71786a406565656565283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:586	--features all --encoding=utf8	285b612d7a5d2b292bc3a924283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:620	--features all	5a285b612d7a5d2b292b283f3c3d28732929283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:651	--features all	5a285b612d7a5d2b292b5b612d7a5d283f3c3d28732929283f3d28402929
+tests/lookaround/k262_needed_proof.rxt:683	--features all	5a285b612d7a5d2b292b5c735b412d5a5d7b337d283f3d285c642929
+tests/lookaround/k262_needed_proof.rxt:718	--features all	22285c772b295b612d7a5d7b337d283f3d285b2e215d2929
+tests/lookaround/k262_needed_proof.rxt:735	--features all	5a28617c62637c6465292b5b612d7a5d7b387d283f3d285b302d395d2929
+tests/lookaround/k262_needed_proof.rxt:748	--features all	283f3c3d5a7829285b612d7a5d2b292b4024283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:776	--features all	283f3c3d5a78294024283f3d285c6e2929
+tests/lookaround/k262_needed_proof.rxt:789	--features all	285b612d7a5d2b292b5b302d395d7b337d283f3d285c642929
+tests/lookaround/k262_needed_proof.rxt:824	--features all	283f6d295e283f3d285b612d7a5d2b292b402961283f3d28402929
+tests/lookaround/k262_needed_proof.rxt:882	--features all --engine=vm	283f6d295e285b612d7a5d2b292b235b302d395d2b404040
+tests/lookaround/k262_needed_proof.rxt:894	--features all	283f3c3d5a7829285b612d7a5d2b292b283f3c3d286229616129
+# pinregen (2026-12-26): +91 rows (corpus, census_s1.py NO_BENCH=1), -90 gone (90 re-keyed same options and hex, 0 lost)
+tests/lookaround/k262_needed_proof.rxt:1000	--features all	5a285c772b295b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1017	--features all	5a285c772b295b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1032	--features all	5a5b61625d2b283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1043	--features all	5a5b61625d2b283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1058	--features all	5a5b61625d2b5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1070	--features all	5a5b61625d2b5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1085	--features all	5a5b61625d2b5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1098	--features all	5a5b61625d2b5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1111	--features all	5a28617c62737c6465292b283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1122	--features all	5a28617c62737c6465292b283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1139	--features all	5a28617c62737c6465292b5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1150	--features all	5a28617c62737c6465292b5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1167	--features all	5a28617c62737c6465292b5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1178	--features all	5a28617c62737c6465292b5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1193	--features all	5a5c777b322c7d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1207	--features all	5a5c777b322c7d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1222	--features all	5a5c777b322c7d5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1236	--features all	5a5c777b322c7d5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1251	--features all	5a5c777b322c7d5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1264	--features all	5a5c777b322c7d5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1277	--features all	5a283f3a5b612d7a5d623f292b283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1291	--features all	5a283f3a5b612d7a5d623f292b283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1306	--features all	5a283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1320	--features all	5a283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1335	--features all	5a283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1349	--features all	5a283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1362	--features all	22285c772b29283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1379	--features all	22285c772b29283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1398	--features all	22285c772b295b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1415	--features all	22285c772b295b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1434	--features all	22285c772b295b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1451	--features all	22285c772b295b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1466	--features all	225b61625d2b283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1477	--features all	225b61625d2b283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1492	--features all	225b61625d2b5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1504	--features all	225b61625d2b5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1519	--features all	225b61625d2b5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1532	--features all	225b61625d2b5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1545	--features all	2228617c62737c6465292b283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1556	--features all	2228617c62737c6465292b283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1573	--features all	2228617c62737c6465292b5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1584	--features all	2228617c62737c6465292b5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1601	--features all	2228617c62737c6465292b5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1612	--features all	2228617c62737c6465292b5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1627	--features all	225c777b322c7d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1641	--features all	225c777b322c7d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1656	--features all	225c777b322c7d5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1670	--features all	225c777b322c7d5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1685	--features all	225c777b322c7d5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1698	--features all	225c777b322c7d5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1711	--features all	22283f3a5b612d7a5d623f292b283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1725	--features all	22283f3a5b612d7a5d623f292b283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1740	--features all	22283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1754	--features all	22283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1769	--features all	22283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1783	--features all	22283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1796	--features all	40285c772b29283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1813	--features all	40285c772b29283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1832	--features all	40285c772b295b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1849	--features all	40285c772b295b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1868	--features all	40285c772b295b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1885	--features all	40285c772b295b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1900	--features all	405b61625d2b283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1911	--features all	405b61625d2b283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1926	--features all	405b61625d2b5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1938	--features all	405b61625d2b5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1953	--features all	405b61625d2b5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1966	--features all	405b61625d2b5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:1979	--features all	4028617c62737c6465292b283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:1990	--features all	4028617c62737c6465292b283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:2007	--features all	4028617c62737c6465292b5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:2018	--features all	4028617c62737c6465292b5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:2035	--features all	4028617c62737c6465292b5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:2046	--features all	4028617c62737c6465292b5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:2061	--features all	405c777b322c7d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:2075	--features all	405c777b322c7d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:2090	--features all	405c777b322c7d5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:2104	--features all	405c777b322c7d5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:2119	--features all	405c777b322c7d5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:2132	--features all	405c777b322c7d5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:2145	--features all	40283f3a5b612d7a5d623f292b283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:2159	--features all	40283f3a5b612d7a5d623f292b283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:2174	--features all	40283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:2188	--features all	40283f3a5b612d7a5d623f292b5b612d7a5d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:2203	--features all	40283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:2217	--features all	40283f3a5b612d7a5d623f292b5b612d7a5d7b337d283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:906	--features all	283f3c3d516a29285b612d7a5d7b312c327d292b283f3c3d287829797a29
+tests/lookaround/k262_needed_proof.rxt:928	--features all	5a285c772b29283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:945	--features all	5a285c772b29283f3c3d28612929
+tests/lookaround/k262_needed_proof.rxt:964	--features all	5a285c772b295b612d7a5d283f3c3d28732929
+tests/lookaround/k262_needed_proof.rxt:981	--features all	5a285c772b295b612d7a5d283f3c3d28612929
+# pinregen landing merge landk262: main, the caret search (off) and S888's two cases (2026-12-26): +33 rows (corpus, census_s1.py NO_BENCH=1), -32 gone (32 re-keyed same options and hex, 0 lost)
+tests/endmark/b3_rows.rxt:1000	--features classes --encoding=utf8	285b5e2f5d2b2924
+tests/endmark/b3_rows.rxt:235		5c6e7b312c347d3f24
+tests/endmark/b3_rows.rxt:259		5c6e5c6e3f24
+tests/endmark/b3_rows.rxt:297		283f3a617c625c6e292b24
+tests/endmark/b3_rows.rxt:306		615c6e24
+tests/endmark/b3_rows.rxt:325	--features assertions,classes	5c77247c785c735c62247c5c7324
+tests/endmark/b3_rows.rxt:345	--features assertions,classes,lookaround	5c6e5c735c62247c5c73283f3c21622924
+tests/endmark/b3_rows.rxt:365	--features assertions,classes	5c77247c785c735c625c7a7c5c7324
+tests/endmark/b3_rows.rxt:385	--features assertions,classes	5c775c5a7c785c735c625c5a7c5c735c5a
+tests/endmark/b3_rows.rxt:405	--features assertions,classes	5c6e247c5c735c735c62247c5c772b5b61625d6224
+tests/endmark/b3_rows.rxt:425	--features assertions,classes	5c77247c283f3a787c62295c735c62247c5c7324
+tests/endmark/b3_rows.rxt:445	--features assertions,classes	5c77247c785c6e5c62247c5c6e24
+tests/endmark/b3_rows.rxt:465	--features assertions,classes,lookaround	5c77247c785c73283f3d5c6e295c62247c5c7324
+tests/endmark/b3_rows.rxt:485	--features assertions,classes	285c7729247c785c735c62247c285c732924
+tests/endmark/b3_rows.rxt:531	--features assertions,lookaround	283f3c3d78295c6e5c62247c78247c5c6e24
+tests/endmark/b3_rows.rxt:551	--features assertions,classes --encoding=utf8	5c77247c785c735c62247c5c7324
+tests/endmark/b3_rows.rxt:562	--features assertions,classes	5c732b247c785c735c6224
+tests/endmark/b3_rows.rxt:582	--features assertions,classes	5c77247c785c735c42247c5c7324
+tests/endmark/b3_rows.rxt:602	--features assertions,classes,lookaround	285c42283f3c3d6162295c732b3f2429
+tests/endmark/b3_rows.rxt:622	--features assertions,classes	285c425c6e3f5c732b3f2429
+tests/endmark/b3_rows.rxt:655	--features classes,lookaround	28283f3c2162295c732b3f5c6e3f2429
+tests/endmark/b3_rows.rxt:688	--features classes,lookaround	28283f3c2162295c735c732b3f5c6e3f2429
+tests/endmark/b3_rows.rxt:715	--features assertions,classes,lookaround	285c42283f3c3d6162295c6e3f5c732b3f5c5a29
+tests/endmark/b3_rows.rxt:735	--features classes,lookaround	28283f3c3d5c57295c6e3f5c732b3f2429
+tests/endmark/b3_rows.rxt:766	--features classes,lookaround	28283f3c3d5c57295c735c733f3f283f3a5c6e7c24292429
+tests/endmark/b3_rows.rxt:797	--features assertions,modifiers,atomic-groups	283f73295c625f7b302c327d283f3e5f5f292e2a5c5a
+tests/endmark/b3_rows.rxt:820	--features assertions,modifiers,atomic-groups	283f7329283f3a587c295c625f7b302c327d283f3e5f5f292e2a24
+tests/endmark/b3_rows.rxt:843	--features assertions,modifiers,atomic-groups	283f7329283f3a2d7c295c62617b302c327d283f3e6161292e2a5c5a
+tests/endmark/b3_rows.rxt:908	--features classes	285c732b2924
+tests/endmark/b3_rows.rxt:933	--features classes	283f3a285c732b297c78285c732a3f292924
+tests/endmark/b3_rows.rxt:971	--features assertions,classes	5c735c7a
+tests/endmark/b3_rows.rxt:981	--features assertions,classes,modifiers	283f6d295c7324
+tests/endmark/b3_rows.rxt:990	--features classes --encoding=utf8	5c732b24

@@ -1,0 +1,361 @@
+x(\w+)@[a-z]+[a-z]{3}(?=([.!]))    [emitted / emitted]
+    4K lack           531         531  x1.00 answer 0
+    4K cuts           526         526  x1.00 answer 0
+    4K half           530         530  x1.00 answer 0
+    4K held           531         531  x1.00 answer 0
+    4K byte         1,029       1,029  x1.00 answer 0
+   64K lack         6,291       6,291  x1.00 answer 0
+   64K cuts         6,286       6,286  x1.00 answer 0
+   64K half         6,290       6,290  x1.00 answer 0
+   64K held         6,291       6,291  x1.00 answer 0
+   64K byte        12,549      12,549  x1.00 answer 0
+=(\w+)&\w+[a-z]{3}(?=([.!]))    [emitted / emitted]
+    4K lack           531         531  x1.00 answer 0
+    4K cuts           530         530  x1.00 answer 0
+    4K half           526         526  x1.00 answer 0
+    4K held           535         535  x1.00 answer 0
+    4K byte         1,020       1,020  x1.00 answer 0
+   64K lack         6,291       6,291  x1.00 answer 0
+   64K cuts         6,291       6,291  x1.00 answer 0
+   64K half         6,290       6,290  x1.00 answer 0
+   64K held         6,291       6,291  x1.00 answer 0
+   64K byte        12,549      12,549  x1.00 answer 0
+(?m)^(\w+)@(\w+)[a-z]{3}(?=([.!]))    [emitted / emitted]
+    4K lack           526         526  x1.00 answer 0
+    4K cuts           531         531  x1.00 answer 0
+    4K half           530         530  x1.00 answer 0
+    4K held           535         535  x1.00 answer 0
+    4K byte         1,075       1,075  x1.00 answer 0
+   64K lack         6,291       6,291  x1.00 answer 0
+   64K cuts         6,290       6,290  x1.00 answer 0
+   64K half         6,291       6,291  x1.00 answer 0
+   64K held         6,298       6,298  x1.00 answer 0
+   64K byte        12,587      12,587  x1.00 answer 0
+(\d+)-(\w+)[a-z]{3}(?=([.!]))    [emitted / emitted]
+    4K lack           530         530  x1.00 answer 0
+    4K cuts           530         530  x1.00 answer 0
+    4K half           538         538  x1.00 answer 0
+    4K held           535         535  x1.00 answer 0
+    4K byte        25,144      25,144  x1.00 answer 0
+   64K lack         6,291       6,291  x1.00 answer 0
+   64K cuts         6,291       6,291  x1.00 answer 0
+   64K half         6,291       6,291  x1.00 answer 0
+   64K held         6,286       6,286  x1.00 answer 0
+   64K byte       399,547     399,547  x1.00 answer 0
+"(\d+)@{12}(?=(ok))    [emitted / emitted]
+    4K lack           523         522  x1.00 answer 0
+    4K first          522         521  x1.00 answer 0
+    4K cuts           607         602  x0.99 answer 0
+    4K half         1,283       1,278  x1.00 answer 0
+    4K held         1,283       1,278  x1.00 answer 0
+   64K lack         6,283       6,282  x1.00 answer 0
+   64K first        6,290       6,289  x1.00 answer 0
+   64K cuts         6,367       6,362  x1.00 answer 0
+   64K half        12,795      12,790  x1.00 answer 0
+   64K held        12,803      12,798  x1.00 answer 0
+^([a-z]+\s)+(?=(\d\d))    [one-attempt / one-attempt]
+    4K lack       428,434     428,438  x1.00 answer 0
+    4K cuts           525         524  x1.00 answer 0
+    4K half       428,402     428,406  x1.00 answer 0
+    4K held       184,934     184,937  x1.00 answer 1
+   64K lack     1,344,565   2,014,419  x1.50 answer [-3, 0]
+   64K cuts           525         524  x1.00 answer 0
+   64K half     1,344,543   2,014,397  x1.50 answer [-3, 0]
+   64K held     1,344,543   2,014,392  x1.50 answer -3
+^([ab]+)+@{12}(?=(\d))    [one-attempt / one-attempt]
+    4K lack           153         153  x1.00 answer 0
+    4K cuts           751         749  x1.00 answer 0
+    4K half           153         153  x1.00 answer 0
+    4K held           153         153  x1.00 answer 0
+   64K lack           153         153  x1.00 answer 0
+   64K cuts           751         749  x1.00 answer 0
+   64K half           153         153  x1.00 answer 0
+   64K held           153         153  x1.00 answer 0
+"(\w+)[a-z]{3}(?=([.!]))    [dominated / dominated]
+    4K lack           577         577  x1.00 answer 0
+    4K first          674         674  x1.00 answer 0
+    4K cuts           577         577  x1.00 answer 0
+    4K half           581         581  x1.00 answer 0
+    4K held           584         584  x1.00 answer 0
+    4K byte           613         613  x1.00 answer 0
+   64K lack         6,337       6,337  x1.00 answer 0
+   64K first        6,430       6,430  x1.00 answer 0
+   64K cuts         6,344       6,344  x1.00 answer 0
+   64K half         6,336       6,336  x1.00 answer 0
+   64K held         6,337       6,337  x1.00 answer 0
+   64K byte         6,377       6,377  x1.00 answer 0
+Z(\w+)\s[A-Z]{3}(?=(\d))    [dominated / dominated]
+    4K lack           557         556  x1.00 answer 0
+    4K first          666         665  x1.00 answer 0
+    4K cuts           557         556  x1.00 answer 0
+    4K half           565         564  x1.00 answer 0
+    4K held           558         557  x1.00 answer 0
+    4K byte           598         597  x1.00 answer 0
+   64K lack         6,318       6,317  x1.00 answer 0
+   64K first        6,421       6,420  x1.00 answer 0
+   64K cuts         6,317       6,316  x1.00 answer 0
+   64K half         6,317       6,316  x1.00 answer 0
+   64K held         6,318       6,317  x1.00 answer 0
+   64K byte         6,358       6,357  x1.00 answer 0
+Z(a|bc|de)+[a-z]{8}(?=([0-9]))    [dominated / dominated]
+    4K lack           582         582  x1.00 answer 0
+    4K first          648         648  x1.00 answer 0
+    4K cuts           578         578  x1.00 answer 0
+    4K half           582         582  x1.00 answer 0
+    4K held           577         577  x1.00 answer 0
+    4K byte           614         614  x1.00 answer 0
+   64K lack         6,338       6,338  x1.00 answer 0
+   64K first        6,401       6,401  x1.00 answer 0
+   64K cuts         6,337       6,337  x1.00 answer 0
+   64K half         6,338       6,338  x1.00 answer 0
+   64K held         6,342       6,342  x1.00 answer 0
+   64K byte         6,383       6,383  x1.00 answer 0
+(?m)^(.*)[a-z]{8}(?=([a-z]))    [untestable / untestable]
+    4K lack        40,190      40,190  x1.00 answer 0
+    4K cuts       637,908     637,904  x1.00 answer 0
+    4K half        89,465      89,463  x1.00 answer 1
+    4K held        89,298      89,296  x1.00 answer 1
+   64K lack       639,864     639,864  x1.00 answer 0
+   64K cuts    10,214,512  10,214,508  x1.00 answer 0
+   64K half     1,420,666   1,420,664  x1.00 answer 1
+   64K held     1,420,499   1,420,497  x1.00 answer 1
+[ac]{17}[bc]{17}(?<=(?<=ca{16})b{17}).    [emitted / emitted]
+    4K lack         3,988       3,988  x1.00 answer 0
+    4K cuts        85,597      85,597  x1.00 answer 0
+    4K half         4,727       4,727  x1.00 answer 0
+    4K held         5,300       5,300  x1.00 answer 0
+   64K lack        62,724      62,724  x1.00 answer 0
+   64K cuts     1,377,022   1,377,022  x1.00 answer 0
+   64K half        63,329      63,329  x1.00 answer 0
+   64K held        63,990      63,990  x1.00 answer 0
+q(a|bc|de)[a-z]{8} -fprefilter-collapse   [dominated / dominated]
+    4K lack           558         558  x1.00 answer 0
+    4K first          626         626  x1.00 answer 0
+    4K cuts           559         559  x1.00 answer 0
+    4K half           558         558  x1.00 answer 0
+    4K held           554         554  x1.00 answer 0
+    4K byte           601         601  x1.00 answer 0
+   64K lack         6,318       6,318  x1.00 answer 0
+   64K first        6,391       6,391  x1.00 answer 0
+   64K cuts         6,318       6,318  x1.00 answer 0
+   64K half         6,318       6,318  x1.00 answer 0
+   64K held         6,319       6,319  x1.00 answer 0
+   64K byte         6,361       6,361  x1.00 answer 0
+(a|bc|de)[a-z]{8}.q -fprefilter-collapse   [emitted / emitted]
+    4K lack           514         514  x1.00 answer 0
+    4K cuts           518         518  x1.00 answer 0
+    4K half           514         514  x1.00 answer 0
+    4K held           514         514  x1.00 answer 0
+    4K byte        38,813      38,815  x1.00 answer 0
+   64K lack         6,273       6,273  x1.00 answer 0
+   64K cuts         6,273       6,273  x1.00 answer 0
+   64K half         6,273       6,273  x1.00 answer 0
+   64K held         6,274       6,274  x1.00 answer 0
+   64K byte       618,762     618,764  x1.00 answer 0
+(a|bc|de)[a-z]{8} -fprefilter-collapse   [untestable / untestable]
+    4K lack        78,439      78,401  x1.00 answer 0
+    4K cuts       295,605     295,591  x1.00 answer 0
+    4K half        78,544      78,506  x1.00 answer 0
+    4K held        78,563      78,519  x1.00 answer 1
+   64K lack     1,261,460   1,260,702  x1.00 answer 0
+   64K cuts     4,721,826   4,721,694  x1.00 answer 0
+   64K half     1,261,565   1,260,807  x1.00 answer 0
+   64K held     1,261,584   1,260,820  x1.00 answer 1
+\b(\d{4})\b -fprefilter-collapse   [untestable / untestable]
+    4K lack        28,822      28,819  x1.00 answer 0
+    4K cuts       201,811     197,658  x0.98 answer 0
+    4K half        28,984      28,978  x1.00 answer 0
+    4K held        29,025      29,019  x1.00 answer 1
+   64K lack       458,902     458,899  x1.00 answer 0
+   64K cuts     3,220,631   3,154,566  x0.98 answer 0
+   64K half       459,064     459,058  x1.00 answer 0
+   64K held       459,105     459,099  x1.00 answer 1
+(@{3})$ -fprefilter-collapse   [dominated / dominated]
+    4K lack           124         122  x0.98 answer 0
+    4K cuts           181         181  x1.00 answer 0
+    4K half           124         122  x0.98 answer 0
+    4K held           226         225  x1.00 answer 1
+   64K lack           124         122  x0.98 answer 0
+   64K cuts           181         181  x1.00 answer 0
+   64K half           124         122  x0.98 answer 0
+   64K held           226         225  x1.00 answer 1
+^.{12}(a+)+k[@#](?>(?:a+)+)+$ -fprefilter-collapse   [emitted / emitted]
+    4K lack         2,613       2,613  x1.00 answer 0
+    4K cuts        43,167      43,167  x1.00 answer 0
+    4K half         2,636       2,636  x1.00 answer 0
+    4K held        35,750      35,748  x1.00 answer 0
+   64K lack        39,817      39,817  x1.00 answer 0
+   64K cuts       689,022     689,022  x1.00 answer 0
+   64K half        39,818      39,818  x1.00 answer 0
+   64K held       564,456     564,454  x1.00 answer 0
+^(?!([a-z]+)+#)a(?=(@))    [one-attempt / one-attempt]
+    4K lack           127         127  x1.00 answer 0
+    4K cuts           552         550  x1.00 answer 0
+    4K half           127         127  x1.00 answer 0
+    4K held           127         127  x1.00 answer 0
+   64K lack           127         127  x1.00 answer 0
+   64K cuts           552         550  x1.00 answer 0
+   64K half           127         127  x1.00 answer 0
+   64K held           127         127  x1.00 answer 0
+\G(?!(b+)+#)a(?=(@))    [one-attempt / one-attempt]
+    4K lack           140         140  x1.00 answer 0
+    4K cuts           393         392  x1.00 answer 0
+    4K half           140         140  x1.00 answer 0
+    4K held           140         140  x1.00 answer 0
+   64K lack           140         140  x1.00 answer 0
+   64K cuts           393         392  x1.00 answer 0
+   64K half           140         140  x1.00 answer 0
+   64K held           140         140  x1.00 answer 0
+([a-z]+)+@{3}$ -fprefilter-collapse   [dominated / dominated]
+    4K lack           152         152  x1.00 answer 0
+    4K cuts           152         152  x1.00 answer 0
+    4K half           152         152  x1.00 answer 0
+    4K held           406         404  x1.00 answer 1
+   64K lack           152         152  x1.00 answer 0
+   64K cuts           152         152  x1.00 answer 0
+   64K half           152         152  x1.00 answer 0
+   64K held           406         404  x1.00 answer 1
+([a-z]+)+@$(?=(\n))    [dominated / dominated]
+    4K lack           152         152  x1.00 answer 0
+    4K cuts           152         152  x1.00 answer 0
+    4K half           152         152  x1.00 answer 0
+    4K held           523         521  x1.00 answer 1
+   64K lack           152         152  x1.00 answer 0
+   64K cuts           152         152  x1.00 answer 0
+   64K half           152         152  x1.00 answer 0
+   64K held           523         521  x1.00 answer 1
+(\w+) \1    [emitted / emitted]
+    4K lack       371,617     371,618  x1.00 answer 0
+    4K cuts        24,680      24,680  x1.00 answer 0
+    4K half       371,617     371,618  x1.00 answer 0
+    4K held       371,617     371,618  x1.00 answer 0
+   64K lack     5,944,757   5,944,758  x1.00 answer 0
+   64K cuts       393,320     393,320  x1.00 answer 0
+   64K half     5,944,757   5,944,758  x1.00 answer 0
+   64K held     5,944,757   5,944,758  x1.00 answer 0
+(?>a+)(b)\1c    [emitted / emitted]
+    4K lack         3,918       3,918  x1.00 answer 0
+    4K cuts           519         519  x1.00 answer 0
+    4K half         3,919       3,919  x1.00 answer 0
+    4K held         4,379       4,379  x1.00 answer 0
+   64K lack        61,371      61,371  x1.00 answer 0
+   64K cuts         6,286       6,286  x1.00 answer 0
+   64K half        61,353      61,353  x1.00 answer 0
+   64K held        67,536      67,536  x1.00 answer 0
+(\w)(\w)\2\1    [none / none]
+    4K lack       313,778     313,778  x1.00 answer 0
+    4K cuts        24,646      24,646  x1.00 answer 0
+    4K half            66          66  x1.00 answer 0
+    4K held            66          66  x1.00 answer 0
+   64K lack     5,019,497   5,019,497  x1.00 answer 0
+   64K cuts       393,286     393,286  x1.00 answer 0
+   64K half            66          66  x1.00 answer 0
+   64K held            66          66  x1.00 answer 0
+(\w+)@\1    [emitted / emitted]
+    4K lack           522         522  x1.00 answer 0
+    4K cuts           514         514  x1.00 answer 0
+    4K half           519         519  x1.00 answer 0
+    4K held       315,270     315,271  x1.00 answer 0
+   64K lack         6,274       6,274  x1.00 answer 0
+   64K cuts         6,274       6,274  x1.00 answer 0
+   64K half         6,275       6,275  x1.00 answer 0
+   64K held     5,041,944   5,041,945  x1.00 answer 0
+\b(\w+)\s+\1\b    [none / none]
+    4K lack       252,422     252,422  x1.00 answer 0
+    4K cuts        24,647      24,647  x1.00 answer 0
+    4K half            67          67  x1.00 answer 0
+    4K held            67          67  x1.00 answer 0
+   64K lack     4,037,954   4,037,954  x1.00 answer 0
+   64K cuts       393,287     393,287  x1.00 answer 0
+   64K half            67          67  x1.00 answer 0
+   64K held            67          67  x1.00 answer 0
+(["'])(.*?)\1;    [emitted / emitted]
+    4K lack           530         530  x1.00 answer 0
+    4K cuts           534         534  x1.00 answer 0
+    4K half           525         525  x1.00 answer 0
+    4K held        25,105      25,105  x1.00 answer 0
+   64K lack         6,289       6,289  x1.00 answer 0
+   64K cuts         6,289       6,289  x1.00 answer 0
+   64K half         6,290       6,290  x1.00 answer 0
+   64K held       399,505     399,505  x1.00 answer 0
+(a|b)*c(d)\1    [emitted / emitted]
+    4K lack           519         519  x1.00 answer 0
+    4K cuts        75,942      75,942  x1.00 answer 0
+    4K half           534         534  x1.00 answer 0
+    4K held        50,176      50,171  x1.00 answer 0
+   64K lack         6,278       6,278  x1.00 answer 0
+   64K cuts     1,213,917   1,213,917  x1.00 answer 0
+   64K half         6,290       6,290  x1.00 answer 0
+   64K held       800,024     800,019  x1.00 answer 0
+<(\w+)>.*?</\1>    [emitted / emitted]
+    4K lack           534         534  x1.00 answer 0
+    4K cuts        73,910      73,910  x1.00 answer 0
+    4K half           549         549  x1.00 answer 0
+    4K held           983         983  x1.00 answer 0
+   64K lack         6,293       6,293  x1.00 answer 0
+   64K cuts     1,181,165   1,181,165  x1.00 answer 0
+   64K half         6,305       6,305  x1.00 answer 0
+   64K held        12,503      12,503  x1.00 answer 0
+(?=.*x)(\w+)-(\w+)    [emitted / emitted]
+    4K lack           530         530  x1.00 answer 0
+    4K cuts           531         531  x1.00 answer 0
+    4K half           535         535  x1.00 answer 0
+    4K held        79,456      79,456  x1.00 answer 0
+   64K lack         6,290       6,290  x1.00 answer 0
+   64K cuts         6,295       6,295  x1.00 answer 0
+   64K half         6,286       6,286  x1.00 answer 0
+   64K held     1,268,436   1,268,436  x1.00 answer 0
+(\w+)(?<!foo)bar    [emitted / emitted]
+    4K lack         4,291       4,291  x1.00 answer 0
+    4K cuts        45,201      45,201  x1.00 answer 0
+    4K half         4,318       4,318  x1.00 answer 0
+    4K held        69,793      69,791  x1.00 answer 1
+   64K lack        67,031      67,031  x1.00 answer 0
+   64K cuts       721,776     721,776  x1.00 answer 0
+   64K half        67,032      67,032  x1.00 answer 0
+   64K held     1,109,576   1,109,574  x1.00 answer 1
+(a+)+b    [emitted / emitted]
+    4K lack         3,966       3,966  x1.00 answer 0
+    4K cuts           556         556  x1.00 answer 0
+    4K half         3,952       3,952  x1.00 answer 0
+    4K held        21,725      21,723  x1.00 answer 1
+   64K lack        61,404      61,404  x1.00 answer 0
+   64K cuts         6,316       6,316  x1.00 answer 0
+   64K half        61,386      61,386  x1.00 answer 0
+   64K held       341,305     341,303  x1.00 answer 1
+^(\w+)\s(\d+)(?=;)    [none / none]
+    4K lack           138         138  x1.00 answer 0
+    4K cuts           106         106  x1.00 answer 0
+    4K half            67          67  x1.00 answer 0
+    4K held            67          67  x1.00 answer 0
+   64K lack           138         138  x1.00 answer 0
+   64K cuts           106         106  x1.00 answer 0
+   64K half            67          67  x1.00 answer 0
+   64K held            67          67  x1.00 answer 0
+(\w+)=(\d+) --engine=vm   [emitted / emitted]
+    4K lack           514         514  x1.00 answer 0
+    4K cuts           514         514  x1.00 answer 0
+    4K half           522         522  x1.00 answer 0
+    4K held       296,106     296,110  x1.00 answer 0
+   64K lack         6,274       6,274  x1.00 answer 0
+   64K cuts         6,279       6,279  x1.00 answer 0
+   64K half         6,279       6,279  x1.00 answer 0
+   64K held     4,737,384   4,737,388  x1.00 answer 0
+foo(bar|baz)*qux --engine=vm   [emitted / emitted]
+    4K lack           519         518  x1.00 answer 0
+    4K cuts        54,767      54,766  x1.00 answer 0
+    4K half           541         540  x1.00 answer 0
+    4K held        25,501      25,497  x1.00 answer 0
+   64K lack         6,279       6,278  x1.00 answer 0
+   64K cuts       874,832     874,831  x1.00 answer 0
+   64K half         6,289       6,288  x1.00 answer 0
+   64K held       404,524     404,520  x1.00 answer 0
+([a-z]+)@([a-z]+)\.com --engine=vm   [emitted / emitted]
+    4K lack           513         513  x1.00 answer 0
+    4K cuts           521         521  x1.00 answer 0
+    4K half           514         514  x1.00 answer 0
+    4K held           518         518  x1.00 answer 0
+   64K lack         6,273       6,273  x1.00 answer 0
+   64K cuts         6,278       6,278  x1.00 answer 0
+   64K half         6,278       6,278  x1.00 answer 0
+   64K held         6,273       6,273  x1.00 answer 0

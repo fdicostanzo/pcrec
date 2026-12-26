@@ -16,6 +16,8 @@ editing here: read NOTES.md first (binding rules: a block python cannot verify i
 - gen_corpus.py — the generator, exists for the `# pcre2-only` marking.
 - lever_ierr_census.py / lever_ierr_cousins.txt — K186's opt-in lever internal-error census.
 - lever_mover_check.py / lever_movers_3db.tsv — U3 3d-B's C-B3/C-B4 lever-mover check and its declared mover list (opt-in).
+- k262_needed_proof.rxt / k262_needed_proof.gen.py — K262: no give-up where a needed byte or run is absent, and the give-ups that must stand (libpcre2-generated).
+- k262_giveup_sweep.py — K262's opt-in generated give-up sweep of two compilers against libpcre2.
 - lookahead.rxt — `(?=` and `(?!`: bodies, contexts, degenerate forms.
 - lookbehind.rxt — `(?<=` and `(?<!` with fixed bodies and same-length alternatives.
 - landctx_answers.rxt / landctx_answers.gen.py — [FLIP-LOSSES] unit 4: the landmark context's answer rows (T-LC23/T-LC24, the check's subject edges; libpcre2-generated).

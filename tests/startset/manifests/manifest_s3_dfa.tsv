@@ -96,13 +96,14 @@ tests/landwalk/landwalk.rxt:225	--features all	5c625b612d7a5d2b40785c62
 tests/landwalk/landwalk.rxt:247	--features all	5c425b612d7a5d2b4078
 tests/landwalk/landwalk.rxt:367	--features all	283f3e283f3c2161297a29
 # k261 (2026-12-25, R-4): +7 rows, the tests/endmark/b3_rows.rxt blocks whose skip sits in a re-scan from a proved start; census_s1.py NO_BENCH=1, no row gone.
-tests/endmark/b3_rows.rxt:578	--features assertions,classes,lookaround	285c42283f3c3d6162295c732b3f2429
-tests/endmark/b3_rows.rxt:598	--features assertions,classes	285c425c6e3f5c732b3f2429
-tests/endmark/b3_rows.rxt:631	--features classes,lookaround	28283f3c2162295c732b3f5c6e3f2429
-tests/endmark/b3_rows.rxt:664	--features classes,lookaround	28283f3c2162295c735c732b3f5c6e3f2429
-tests/endmark/b3_rows.rxt:691	--features assertions,classes,lookaround	285c42283f3c3d6162295c6e3f5c732b3f5c5a29
-tests/endmark/b3_rows.rxt:711	--features classes,lookaround	28283f3c3d5c57295c6e3f5c732b3f2429
-tests/endmark/b3_rows.rxt:742	--features classes,lookaround	28283f3c3d5c57295c735c733f3f283f3a5c6e7c24292429
 # pinregen landstack10 (2026-12-25): +2 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/shown/words.rxt:65	--features all	5c62285c647b347d295c62
 tests/shown/words.rxt:76	--features all --encoding=utf8	5c62285c647b347d295c62
+# pinregen landing merge landk262: main, the caret search (off) and S888's two cases (2026-12-26): +7 rows (corpus, census_s1.py NO_BENCH=1), -7 gone (7 re-keyed same options and hex, 0 lost)
+tests/endmark/b3_rows.rxt:602	--features assertions,classes,lookaround	285c42283f3c3d6162295c732b3f2429
+tests/endmark/b3_rows.rxt:622	--features assertions,classes	285c425c6e3f5c732b3f2429
+tests/endmark/b3_rows.rxt:655	--features classes,lookaround	28283f3c2162295c732b3f5c6e3f2429
+tests/endmark/b3_rows.rxt:688	--features classes,lookaround	28283f3c2162295c735c732b3f5c6e3f2429
+tests/endmark/b3_rows.rxt:715	--features assertions,classes,lookaround	285c42283f3c3d6162295c6e3f5c732b3f5c5a29
+tests/endmark/b3_rows.rxt:735	--features classes,lookaround	28283f3c3d5c57295c6e3f5c732b3f2429
+tests/endmark/b3_rows.rxt:766	--features classes,lookaround	28283f3c3d5c57295c735c733f3f283f3a5c6e7c24292429

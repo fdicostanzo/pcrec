@@ -10,6 +10,7 @@ the Linux dev box (docs/testing.md "The boxes").
 
 SPEC defines HEAD (the file's leading comment) and BLOCKS, a list of
 dict(c=comment, p=pattern, f=features, fl=flags, e=encoding, eng=engine,
+bg=steps for `budget steps=`, gu=[(code, subject)] for pcrec's own give-ups,
 po=1 for `# pcre2-only`, s=[subjects] or 'perr', mg=[subjects]). A subject is
 a str/bytes, or (startpos, subject). limit=1 raises libpcre2's match limit
 (a subject it otherwise gives up on). An `mg` subject's count is libpcre2's
@@ -89,6 +90,8 @@ def main():
             out.append('flags ' + fl)
         if b.get('eng'):
             out.append('engine ' + b['eng'])
+        if b.get('bg'):
+            out.append('budget steps=%d' % b['bg'])
         subs = b['s']
         args = []
         sl = []
@@ -122,6 +125,8 @@ def main():
                     out.append('g %d %d %d' % (g, v[2 * g], v[2 * g + 1]))
             else:
                 raise SystemExit('give-up %s %s' % (b['p'], line))
+        for code, sb in b.get('gu', []):
+            out.append('gu %s "%s"' % (code, esc(sb.encode() if isinstance(sb, str) else sb)))
         for sb in b.get('mg', []):
             sb = sb.encode() if isinstance(sb, str) else sb
             out.append('mg "%s" %d' % (esc(sb), mg_count(exe, opts, pb, sb)))

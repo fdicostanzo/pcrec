@@ -988,7 +988,13 @@ fi
 # ladder (12a86bf88) rescued it into the same artifact, and the cell stopped
 # seeing the fault. So this one is a restart whose default attempt FITS: it
 # ships, with no later rescue to overwrite what the restart left behind.
-K100W='(?>a){8,30}?c'
+# KEEP IT AWAY FROM BOTH EDGES. Bytes of emitted code at the K262 tip, against
+# the 30000 limit: hybrid 32917, count-collapsed 31469 (both over, so the row
+# that drops the prefilter restarts), and the no-prefilter attempt at K=8 is
+# at most 27300 (under). The witness before this one, `(?>a){8,30}?c`, sat
+# under 300 bytes from an edge and K262 moved it across: its collapsed attempt
+# came to fit at K=1, so no VM_PREFILTER_WHY was written.
+K100W='(?>a){3,30}?cccc'
 REF3="$WORK/pcrec_lowsize"
 # shellcheck disable=SC2086
 if $CC -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
@@ -1031,12 +1037,12 @@ if $CC -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
         if "$REF3" -p rx --features all --emit-main -o "$WORK/k100m.c" --pattern "$K100W" 2>/dev/null \
            && $CC -O1 -o "$WORK/k100m" "$WORK/k100m.c" 2>/dev/null; then
             nd=0; nc=0
-            for n in 7 8 9 29 30 31 40; do
-                for subj in "$(printf 'a%.0s' $(seq 1 "$n"))c" "x$(printf 'a%.0s' $(seq 1 "$n"))cac"; do
+            for n in 2 3 4 29 30 31 40; do
+                for subj in "$(printf 'a%.0s' $(seq 1 "$n"))cccc" "x$(printf 'a%.0s' $(seq 1 "$n"))ccccaccc"; do
                     got="$(gen_cell "$WORK/k100m" "$subj" 2>/dev/null)"
                     want="$(python3 -c 'import re,sys
-m=re.search(r"(?>a){8,30}?c", sys.argv[1])
-print("match %d %d" % m.span() if m else "nomatch")' "$subj")"
+m=re.search(sys.argv[1], sys.argv[2])
+print("match %d %d" % m.span() if m else "nomatch")' "$K100W" "$subj")"
                     nc=$((nc+1))
                     [ "$got" = "$want" ] || { nd=$((nd+1)); printf '  K100 subject %s: artifact %s, python %s\n' "$subj" "$got" "$want"; }
                 done

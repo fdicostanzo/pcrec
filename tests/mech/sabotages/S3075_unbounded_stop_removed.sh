@@ -3,10 +3,11 @@
 # UNBOUNDED ROW'S STOP IS REMOVED. At no bound the row's whole job is the
 # re-ask after a failed attempt (a miss answers NOMATCH); the plant returns
 # before it, so the attempts never ask again. ANSWERS DO NOT MOVE except by a
-# give-up: the step-budget cell of tests/litscan/handoff_vm.rxt (`(a|aa|b)+cxyz`
-# under steps=3000) and run_prechecks.sh [5.12l]'s presence pin (an unbounded
-# attempt-loop artifact without its `landmark_position < attempt_position`
-# re-ask) are the detectors; prechecks is named.
+# give-up. THE DETECTOR is run_prechecks.sh [5.12l]'s presence pin (an
+# unbounded attempt-loop artifact without its `landmark_position <
+# attempt_position` re-ask), which is why prechecks is named. The step-budget
+# cell of tests/litscan/handoff_vm.rxt (`(a|aa|b)+cxyz`) is NOT one: with the
+# stop removed it still answers no match (review r384 D).
 SAB_ID='S3075-unbounded-stop-removed'
 SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prechecks'

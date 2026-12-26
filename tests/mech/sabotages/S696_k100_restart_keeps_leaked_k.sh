@@ -10,7 +10,7 @@
 # K100 as filed. At the shipped limits no corpus pattern reaches it
 # (population 0); §10's lowsize reference compiler does. Since K207's late
 # ladder a refusal it causes is rescued, so what is left to see is the stamp:
-# `(?>a){8,30}?c` ships `_UNROLL_K_WHY "option"` with no --unroll given.
+# `(?>a){3,30}?cccc` ships `_UNROLL_K_WHY "option"` with no --unroll given.
 SAB_ID="S696-k100-restart-keeps-leaked-k"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="sizeterm"

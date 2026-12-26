@@ -650,7 +650,11 @@ declare -A REFUSAL_PATTERN=(
     # times the limit, 16 cases. The substring is that stop's own text ("at
     # least 1500025 bytes"), so a class that is refused at a figure of its own,
     # which none is since the lowering merges a class's boxes, stays a failure.
-    ["-fno-cls-kit"]="pattern too large: at least 1500"
+    # tests/utf8/wide_share.rxt (K260) holds three more blocks over the plain
+    # limit, 12 cases: \p{L}\P{L}\p{L} (both engines, about 601 K bytes) and
+    # (*UCP)\w\d\w\D under `engine vm` (522 K); main refuses them the same. Their two
+    # leading figures are listed, so any other size stays a failure.
+    ["-fno-cls-kit"]="pattern too large: at least 1500${REFUSAL_DELIM}pattern too large: 601${REFUSAL_DELIM}pattern too large: 522"
     # K55 RETIRED ([CLS-TREE] S4, abi 48): `--engine=vm` carried ONE entry
     # here, "bytes of emitted code (limit", for `\P{Unknown}` under
     # `-e utf8` (tests/utf8/axis12_scripts.rxt), whose VM body was a
@@ -680,7 +684,7 @@ declare -A REFUSAL_FLOOR=(
     ["-fprefilter"]=12000      # measured 70950 (keys) on BOTH the pre-flip base b95e667b9 and the [CHECKERS] U3 flip tree (lane u3fix, r232 F3): the product row yields to -fprefilter, so the flip moves none of its refusals
     ["--engine=dfa"]=12370     # half the 24740 measured on the [CHECKERS] U3 step 4c tree (was 8000)
     ["--engine=vm"]=4000       # half the 8728 measured (run 43053543333)
-    ["-fno-cls-kit"]=16        # measured 16, all in tests/size/tune_return.rxt (run 51588112052)
+    ["-fno-cls-kit"]=28        # 16 in tests/size/tune_return.rxt + 12 in tests/utf8/wide_share.rxt; whole corpus 39 (run 51901369056: 27 listed then + 12)
     ["--harness=no-ctx-node"]=43       # half the 87 measured (87 again on the [CHECKERS] U3 step 4c tree, every one the exclusion text; was 40)
 )
 
@@ -1132,12 +1136,13 @@ declare -A GIVEUP1_ALLOWANCE=(
     ["-fno-req-run|tests/litscan/handoff_vm.rxt:27"]="[REQRUN-VM] (tuning.md §2.41¶9a, match_api.md §3.1¶15a): the deny arm runs the attempts on the decoy a-run, which exhaust budget steps=3000 and give up; the VM attempt loop's handoff starts past them at the whole run's hit less K and answers (libpcre2's unbounded answer). One direction only."
 # [REQ-PAST-LAST] (lane reqpast, 2026-11-12): the unbounded-K give-up witness
 # (`(a|aa|b)+cxyz`, handoff_vm.rxt line 490 = startpos 0 of its first subject):
-# measured by a sweep of every --list-axes deny flag over that file (only these
-# three flags moved a new line). -fno-req-byte also moves startpos 1..14 (lines
+# measured by a sweep of every --list-axes deny flag over that file (only three
+# flags moved a new line). Line 490 is listed under -fno-req-byte alone: under
+# -fno-req-handoff it has answered no match since before [K262], under
+# -fno-req-run since [K262] asks for the needed bytes at a give-up (review
+# r384 D). -fno-req-byte also moves startpos 1..14 (lines
 # 491-504), where the entry gate itself answers.
-    ["-fno-req-handoff|tests/litscan/handoff_vm.rxt:490"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, ¶9a): the unbounded-K witness (a|aa|b)+cxyz; past the last cxyz the deny arm runs the attempts on the a-run, which exhaust budget steps=3000 and give up; handoff-attempts-unbounded stops there and answers no match (libpcre2's unbounded answer). One direction only."
     ["-fno-req-byte|tests/litscan/handoff_vm.rxt:490"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, ¶9a): the unbounded-K witness (a|aa|b)+cxyz; past the last cxyz the deny arm runs the attempts on the a-run, which exhaust budget steps=3000 and give up; handoff-attempts-unbounded stops there and answers no match (libpcre2's unbounded answer). One direction only."
-    ["-fno-req-run|tests/litscan/handoff_vm.rxt:490"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, ¶9a): the unbounded-K witness (a|aa|b)+cxyz; past the last cxyz the deny arm runs the attempts on the a-run, which exhaust budget steps=3000 and give up; handoff-attempts-unbounded stops there and answers no match (libpcre2's unbounded answer). One direction only."
     ["-fno-req-byte|tests/litscan/handoff_vm.rxt:491"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, §2.27): the unbounded-K witness (a|aa|b)+cxyz from startpos 1..14, past the only cxyz; with the necessary-byte pre-check removed no entry gate proves no match, so the attempts on the a-run exhaust budget steps=3000 and give up; the default's gate answers no match. One direction only."
     ["-fno-req-byte|tests/litscan/handoff_vm.rxt:492"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, §2.27): the unbounded-K witness (a|aa|b)+cxyz from startpos 1..14, past the only cxyz; with the necessary-byte pre-check removed no entry gate proves no match, so the attempts on the a-run exhaust budget steps=3000 and give up; the default's gate answers no match. One direction only."
     ["-fno-req-byte|tests/litscan/handoff_vm.rxt:493"]="[REQ-PAST-LAST] (tuning.md §2.41¶8c, §2.27): the unbounded-K witness (a|aa|b)+cxyz from startpos 1..14, past the only cxyz; with the necessary-byte pre-check removed no entry gate proves no match, so the attempts on the a-run exhaust budget steps=3000 and give up; the default's gate answers no match. One direction only."
@@ -1230,20 +1235,17 @@ declare -A GIVEUP1_ALLOWANCE=(
 # proof, the denied axis removes the proof and the fixed budget binds.
 # Byte-identical on main and lfl0 (re-run per case on both builds).
 #
-# H1 (4 cases) — tests/base/nullable_anch.rxt:48 and :67 under
+# H1 (2 cases) — tests/base/nullable_anch.rxt:67 under
 # `-fno-prefilter` and `--engine=vm` (the composite `--engine=vm
 # -fno-start-set` sweep resolves through its `--engine=vm` part, so it needs
-# no key of its own). `^(([a-z]+)*)+$` over 17 letters + "!" and
-# `^(\s+)*$` over 32 blanks + "x": the [NULLABLE-ANCH] decline-lift gives
-# both patterns the exact hybrid prefilter (RX_VM_PREFILTER "hybrid"), which
+# no key of its own). `^(\s+)*$` over 32 blanks + "x": the [NULLABLE-ANCH]
+# decline-lift gives the pattern the exact hybrid prefilter (RX_VM_PREFILTER "hybrid"), which
 # dismisses the subject in linear time; `-fno-prefilter` reads
 # RX_VM_PREFILTER "none" and `--engine=vm` disables the DFA prefilter
 # (tuning.md §2.11), so the catastrophic VM runs into `budget steps`.
 # Groups B and G1's mechanism exactly (tuning.md §2.5); the file's own
 # comments name these two cells as the former default give-ups.
-    ["-fno-prefilter|tests/base/nullable_anch.rxt:48"]="tuning.md §2.5 (Group B's mechanism): the exact hybrid prefilter dismisses the subject, -fno-prefilter leaves the catastrophic VM to its step budget — default nomatch, axis gives up (steps)"
     ["-fno-prefilter|tests/base/nullable_anch.rxt:67"]="tuning.md §2.5 (Group B's mechanism): the exact hybrid prefilter dismisses the subject, -fno-prefilter leaves the catastrophic VM to its step budget — default nomatch, axis gives up (steps)"
-    ["--engine=vm|tests/base/nullable_anch.rxt:48"]="tuning.md §2.11 + §2.5 (Group G1's mechanism): --engine=vm disables the DFA prefilter, the catastrophic VM runs to its step budget — default nomatch, axis gives up (steps)"
     ["--engine=vm|tests/base/nullable_anch.rxt:67"]="tuning.md §2.11 + §2.5 (Group G1's mechanism): --engine=vm disables the DFA prefilter, the catastrophic VM runs to its step budget — default nomatch, axis gives up (steps)"
 #
 # H2 (1 case) — tests/possessify/composition_d27.rxt:8336 under
@@ -1297,6 +1299,18 @@ declare -A GIVEUP1_ALLOWANCE=(
 _gj_subj="$(printf '%*s' 65534 '' | tr ' ' a)x"
 GIVEUP1_ALLOWANCE["--harness=no-min-width|tests/lookaround/d27/vlb2_match.rxt@pattern (a{65535})(?<=\\1)x :: n \"$_gj_subj\""]="tuning.md §2.55: the arm declines the minimum-width stop, so a 65535-character counted repeat on a 65,535-byte no-match subject is quadratic and the VM gives up (work); the lookbehind-free twin (a{65535})x gives up the same on main f979cbfbd -- default nomatch, one-sided give-up, mismatches=0"
 unset _gj_subj
+
+# GROUP K — [K262] tests/lookaround/k262_needed_proof.rxt under the flags and
+# internal arms that empty or narrow the necessary byte and run (tuning.md
+# §2.27, §2.28, §2.39, §2.41; --harness=restore=look, zero, rep). The default answers no match because a search asks for them before it
+# gives up (limits.md §2¶2); without them the give-up stands, which is the
+# defect the file witnesses, so its cases ARE one-sided under these flags by
+# construction. Exact cases, one a line, in giveup1_k262.tsv.
+while IFS=$'\t' read -r _gk_flag _gk_case; do
+    case "$_gk_flag" in ''|'#'*) continue ;; esac
+    GIVEUP1_ALLOWANCE["$_gk_flag|$_gk_case"]="tuning.md §2.27/§2.28/§2.39/§2.41 and limits.md §2¶2: the flag or arm takes away what a search asks for before it gives up (K262)"
+done < "$ROOT_DIR/tests/axes/giveup1_k262.tsv"
+unset _gk_flag _gk_case
 
 # giveup1_text_id KEY — the stable identity of the case at KEY (`file:line`,
 # absolute or ROOT-relative): `<relfile>@<governing pattern line> :: <case

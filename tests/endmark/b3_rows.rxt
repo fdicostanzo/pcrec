@@ -230,6 +230,30 @@ n "a"
 mc "\n\n\n" 1
 mc "\n" 1
 
+# S3: the lazy run: states merged on accept truth report the wrong end (S888)
+# pcre2-only
+pattern \n{1,4}?$
+m "\n" 0 1
+m "\n\n" 0 1
+m "\n\n\n" 0 2
+m "\n\n\n\n" 0 3
+m "a\n\n\n\n\n" 1 5
+n "a"
+mc "\n\n\n" 2
+mc "\n" 1
+
+# S3: the same merge on a greedy corpus pattern (S888)
+# pcre2-only
+pattern \s?\S{0,3}\Z
+features assertions,classes
+m "/\n" 0 1
+m "ab\n" 0 2
+m "a b\n" 1 3
+m "abcd\n" 1 4
+m "\n" 0 1
+m " ab" 0 3
+m "ab" 0 2
+
 # S3: two distances at the run's head
 # pcre2-only
 pattern \n\n?$

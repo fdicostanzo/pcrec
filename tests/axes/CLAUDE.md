@@ -51,6 +51,7 @@ change.
 (Rest of this section: see the history file.)
 
 - Also (one-line entries for these are in the history file): `run_ksweep.sh`, `start_landing_movers.tsv`.
+- `giveup1_k262.tsv`: GIVEUP1_ALLOWANCE's GROUP K, the exact cases of `k262_needed_proof.rxt` that give up when a flag or internal arm takes the needed byte or run away.
 - `giveup1_key_check.sh`: light check (runs first in `make test-axes`) that GIVEUP1_ALLOWANCE's text-keyed entries (`file@pattern :: case`, or file-free `@pattern :: case` for GROUP I) resolve, survive a comment edit above them, and name only their exact case.
 
 History (long narrative moved verbatim, not auto-injected): `docs/dev/history/claude_md/tests__axes.md`.

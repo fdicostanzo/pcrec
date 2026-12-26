@@ -948,7 +948,7 @@ run-time initializer. §6 lists its fields and §6.1 its section placement.
 ### 3.5 Give-ups across the entries
 
 <a id="s3-5-p1"></a>[3.5¶1] **Every entry propagates the give-up codes unchanged; none is collapsed to
-`-1`.** `<prefix>_match` and `<prefix>_match_caps` return the same code
+`-1`** (a search may prove no match first, ¶4). `<prefix>_match` and `<prefix>_match_caps` return the same code
 `<prefix>_search` would for the same work, on both engines (D49; the DFA
 wrapper returns `found` when `found < 0`, and the VM entry returns its body's
 result with no translation). A caller that tests only `r < 0` is unaffected;
@@ -975,6 +975,12 @@ pattern's DFA is a single dead state, `<prefix>_search` always returns 0, gcc
 unreachable; the initializer keeps a consumer's `-Werror` build clean
 (`docs/dev/known_issues.md` K28). It is never observed and changes no answer;
 restructuring the test instead was measured not to silence the report.
+
+<a id="s3-5-p4"></a>[3.5¶4] **A give-up a search returns is one the subject does not refute.** The
+entries that search first ask whether the rest of the subject lacks a byte or
+the run every match contains, and answer no match if so (`limits.md` §2¶2).
+The answer is an ordinary no match: 0, with `caps_out` untouched. A code below
+`PCREC_ERR_FLOOR` is never asked and comes back as it is.
 
 <a id="s3-6"></a>
 ### 3.6 Whole-subject and end-anchored matching: the `(?:P)\z` idiom
