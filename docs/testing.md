@@ -5808,6 +5808,17 @@ of `tests/core/alloc_check.c` (`make alloc`, `tests/resource` section 2b): every
 allocation of a compile whose first run ended, and 200 spread over the 6,992 of
 one whose first artifact is held, failed in turn. Sabotage S5490 to S5504.
 
+**`[facts-scan]`, WHICH SCAN A PATTERN TAKES (lane caretua1, 2026-12-25).** In
+`tests/codegen/run_facts_checks.sh`, beside `[facts-choice]`: `--harness=scan-choice`
+prints the scan row selection foresaw on the tree and the row the table answered on
+the NFA. 18 patterns name both by hand, the called groups that hold a `\G` only
+inside a lookaround among them, and the trace must move no byte; two more hold the
+message that names a look-behind beside the attempt scan. The comparison of the two
+rows itself runs on every compile (an internal error when the forecast promised the
+ordinary scan and the table takes the attempt scan), and so does "every way passes a
+start anchor" against the machine built. Over the corpus and generated patterns it is
+lane-run: `docs/dev/lanes/caretua1_evidence/bound.py`. Sabotage S5520 to S5530.
+
 ## `make test-endmark` (D164 B3, lane b3build, 2026-10-12)
 
 `tests/endmark/run_b3_checks.sh`: the match-end mark on `rev-end`

@@ -316,6 +316,13 @@ r368 F13: with the row denied by default, a check that runs the default runs tod
 - The table's rows get one input record (the NFA or the tree, and `Ctx`): `applies(const Nfa *)` cannot carry `pinned`, `one-byte-before`, `does-not-fit` or `ordinary`, and the bound asks the same rows of the tree. It changes `PcrecScanRow`, `pcrec_scan_choice` and both test callers. Also: `tests/core/product_check.c` asks after the NFA is wrapped, the header says before.
 - A standing check of the "every way" walk, before a false yes can cost a match: `pcrec_start_anchor_all` true and `pcrec_dfa_interior_dead` false on the attempt machine is an internal error. Controls: `(?:^a)?b$` (an optional item does not count) and a witness for a linked call (not read), where selection asks before or after the links are set.
 
+**U-A1 as built** (lane caretua1, 2026-12-25):
+- `pinned` asks the look-behind conjunct of every pattern, not only of a caller that wants one attempt: `^\w+(?<=ab)c` reads `ordinary`. The trial read it `pinned`. While `ordinary` is denied it makes no difference; U-A3 has to look at it.
+- `one-byte-before` takes EXACTLY one byte value over all ways into the pattern. None at all (`^abc` in a pattern the row above did not take) is "no". A linked call's body is not read, so such a pattern reads `ordinary`.
+- The bound enters the left operand of `&`, as the NFA carries it; `bot_outside_looks` stopped there. `src/opt/span.c` leaves no anchor in one today.
+- The one visible change: a `^` or `\G` that stands only in a group called from outside its lookaround is seen. `(?<=bb)c(?1)(?=(^a|b)c)` under `--no-captures` names the look-behind at 0 as what needs the VM, no longer the lookahead at 12. The engine and the code are the same.
+- The comparison is made on the row wanted and on the row taken: while `ordinary` is denied only the first can see a wrong forecast among the anchored rows.
+
 U-A1 needs RM-1. U-A2 needs nothing and can land first or beside it: it lands with "moved" answered by its lever alone. The bound's note in front of the first NFA, its clearing at the fork and the `to_ladder` question need the bound and the row, and are U-A3's. U-A3 needs both and RM-3. The timing stands between U-A3 and U-A4.
 What a unit cannot show alone: under U-A2's lever the held artifact and today's are the same, so the rows "always ships", "never ships", "does not reach a part" and "before the fork" wait for U-A3's lever and land with it.
 

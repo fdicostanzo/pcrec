@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """bound.py BASE NEW POP OUT.tsv ARM.. -- BASE's `pcrec` against NEW's `pcrec-harness --harness=scan-choice`, pattern by pattern.
 
-ARM is `ENC[,OPTION..]` (`byte,--engine=dfa`). For each pattern of POP (hex, one a line):
-  bytes   C text, exit code and stderr (without the lever's lines) are BASE's; a mover is a line of OUT;
+ARM is `ENC[,OPTION..]` (`byte,--engine=dfa`; with `--emit-facts` or `--emit-ir` the listing is compared, not C text). For each pattern of POP (hex, one a line):
+  bytes   C text, exit code and stderr (without the lever's lines) are BASE's; a mover is a line of OUT. `named` is a
+          mover whose ONE difference is which construct is named as needing the VM (same engine, same code): counted
+          apart, not a failure;
   bound   the forecast's row against the table's (the lever's lines, parts included), and both against the search the
           artifact states (<PREFIX>_DFA_SCAN): a forecast on the ordinary scan with an attempt scan built is TOO SMALL;
   rows    where the row is `pinned` or `one-byte-before`, libpcre2 is asked for every match of 60 random subjects from every
@@ -40,8 +42,17 @@ def starts(p, utf):
     return got
 
 
+WHY = (re.compile(rb'(ENGINE_WHY "|engine_why = ")[^\n]*'),
+       re.compile(rb"^pcrec: .* requires the VM engine, which --engine=dfa excludes \(pattern offset \d+\)$", re.M))
+
+
+def unnamed(r):
+    return r[0], WHY[0].sub(rb"\1", r[1]), WHY[1].sub(b"pcrec: X requires the VM engine", r[2])
+
+
 def run(b, a, p):
-    r = subprocess.run(["/usr/bin/gnutimeout", "120", b, "-p", "rx"] + a + ["-o", "-", "--pattern", p], capture_output=True)
+    text = [] if any(x.startswith("--emit-") for x in a) else ["-p", "rx", "-o", "-"]
+    r = subprocess.run(["/usr/bin/gnutimeout", "120", b] + text + a + ["--pattern", p], capture_output=True)
     return r.returncode, r.stdout, r.stderr.replace(b.encode() + b":", b"pcrec:").replace(b"pcrec-harness:", b"pcrec:")
 
 
@@ -59,9 +70,10 @@ with open(out, "w", encoding="latin1") as f:
             w = (w[0], w[1], SAY.sub(b"", w[2]))
             n["compiled" if o[0] == 0 else "refused"] += 1
             if o != w:
-                n["MOVED"] += 1; moved += 1
+                kind = "named" if unnamed(o) == unnamed(w) else "MOVED"
+                n[kind] += 1; moved += kind == "MOVED"
                 d = [l for l in w[1].split(b"\n") if l not in set(o[1].split(b"\n"))][:3]
-                f.write("\t".join((arm, "moved", "rc%d-%d" % (o[0], w[0]), p.decode("latin1"), repr(o[2][-140:]), repr(w[2][-140:]), repr(d)[:400])) + "\n")
+                f.write("\t".join((arm, kind, "rc%d-%d" % (o[0], w[0]), p.decode("latin1"), repr(o[2][-140:]), repr(w[2][-140:]), repr(d)[:400])) + "\n")
             last = {}
             for part, when, row in said:
                 if when == "bound": last[part] = row; continue
