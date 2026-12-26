@@ -634,3 +634,4 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-26 merge lane/landua1 b78705ebc none — [ENG-ABS-CARET] U-A1: the scan-choice table reads one record and says ahead which row a pattern will take; 0 bytes move; S5520-S5531; r383.
 - 2026-12-26 merge lane/landua3 3f3d90178 none — [ENG-ABS-CARET] U-A3: the one-pass `^` search behind `--harness=one-pass-caret`, off; 0 bytes move with the lever off; S5535-S5562; r385, r386.
 - 2026-12-26 merge lane/landk262 37b0b6ec8 minor — K262: a VM search that would return a give-up first asks whether a needed byte or run is absent; VM artifacts that can give up gain a cold function (185 to 590 bytes); S5505-S5514, S888 re-aimed; r377, r379, r381, r384. FULL mech, axes, asan, ubsan, 110,000-pattern sweep GREEN on its branch.
+- 2026-12-26 merge lane/shown2 c59ce6bc3 minor — tests only: tests/shown/anchored_starts.rxt, 39 blocks.
