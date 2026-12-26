@@ -187,4 +187,4 @@ All four lists are added to `giveup1_k262.tsv` (now 336 exact cases).
 
 **Spec, for the manager (not changed here):** tuning.md §2.41¶9 says the flag is "give-up-preserving on every route with a DFA scan". Since K262 it is not: the 59 cases are VM hybrids, and the narrowed run changes what the give-up question can prove.
 
-**Run here** on the three files (k262_needed_proof, tune_return, wide_share), `AXES=` the four arms above plus `-fno-cls-kit`, `-fno-req-byte`, `-fno-req-run`, `-fno-req-run-fold`: all green, 0 unallowed, 0 undocumented. `giveup1_key_check.sh` 11/0. Shards 4 and 12 of the cloud run: see below.
+**Run here** on the three files (k262_needed_proof, tune_return, wide_share), `AXES=` the four arms above plus `-fno-cls-kit`, `-fno-req-byte`, `-fno-req-run`, `-fno-req-run-fold`: all green, 0 unallowed, 0 undocumented. `giveup1_key_check.sh` 11/0. Shards 4 and 12 of the cloud run ended green: the reds are shards 5, 10, 14 and 15 only.
