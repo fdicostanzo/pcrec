@@ -28,6 +28,8 @@ CONTROLS = [
     (rb"^a$", "byte", "A1p", "a fully anchored P is one attempt already"),
     (rb"(?:^|\G)a+", "byte", "A1p", "every way passes a start anchor, not one and the same"),
     (rb"^a+|\Gb$", "byte", "A1p", "the same, one anchor a branch"),
+    (rb"(?(DEFINE)(^a))(?:^b$|(?1)c$)", "byte", "A1p", "the second branch passes the ^ of the group it calls"),
+    (rb"(?(DEFINE)(^$))(?:^b$|(?1)[^\s\S])", "byte", "A1p", "the same; admitted when the call is not read"),
     (rb"(?:\G){0}[a-z]+@x$", "byte", "A1p", "the \\G is in the tree and not in the NFA"),
     (rb"a\Gb", "byte", "A1m", "the plain compile is proven to match nothing"),
     (rb"ab\A", "byte", "A1m", "the same, with \\A"),

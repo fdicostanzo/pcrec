@@ -8,7 +8,8 @@
  *   PCREC_SANCH_NONE     nothing is known; a match may begin anywhere
  *
  * Its second reading (`pcrec_start_anchor_all`) drops the position and keeps
- * "some start anchor on every path": the split's admission asks it.
+ * "some start anchor on every path": the split's admission asks it, after
+ * the DFA was chosen. It reads a spliced call's body (ruling R-3, lane caretrm).
  *
  * WHY IT IS AN AST WALK AND NOT A SECOND READ OF THE DFA.
  * `pcrec_dfa_interior_dead(d)` (src/ir/dfa.c) and emit_dfa.c's `dfa_gstart_dead(d)` derive
@@ -33,7 +34,7 @@
  *
  * THE SAFE DIRECTION IS `PCREC_SANCH_NONE`. Every arm below that cannot decide
  * answers "nothing is known", which costs an unbounded attempt loop and never
- * a lost match. `A_BREF` and `A_CALL` take it deliberately: a linked call's
+ * a lost match. `A_BREF` takes it deliberately, and `A_CALL` in the first reading: a call's
  * body is reachable through `u.call.body`, but following it is `callgraph.c`'s
  * cycle problem and the prize is one emitted bound — D77 says wait for a
  * measured need.
@@ -75,8 +76,9 @@
  * Both spines are walked ITERATIVELY for `src/opt/mrl.c`'s reason — a
  * left-leaning concatenation or alternation is as long as the pattern, not as
  * deep as its nesting — and the recursion that remains descends one paren
- * level per frame. */
-static unsigned sa_walk(const Ast *a)
+ * level per frame. `calls`: read a call's body. Only a SPLICED call is read,
+ * which no cycle holds (src/opt/callgraph.c), so the walk ends. */
+static unsigned sa_walk(const Ast *a, bool calls)
 {
     unsigned acc = 0;
 
@@ -107,7 +109,7 @@ static unsigned sa_walk(const Ast *a)
                 if (!next) next = last;
                 bool left = false;
                 PCREC_SPINE_EACH(f, a, A_CAT) {
-                    if (left) acc |= sa_walk(f);
+                    if (left) acc |= sa_walk(f, calls);
                     else left = f == next;
                 }
                 a = next;
@@ -129,7 +131,7 @@ static unsigned sa_walk(const Ast *a)
              * the alternation is a match of one branch. A fact must hold on
              * both to hold on the alternation. */
             unsigned m = ~0u;
-            PCREC_SPINE_EACH(b, a, A_ALT) m &= sa_walk(b);
+            PCREC_SPINE_EACH(b, a, A_ALT) m &= sa_walk(b, calls);
             return acc | m;
         }
         case A_REP:
@@ -165,12 +167,15 @@ static unsigned sa_walk(const Ast *a)
         case A_EOL:
         case A_KRESET:
         case A_LOOK:
-        /* The two deliberate declines — see the header. */
+        /* A deliberate decline — see the header. */
         case A_BREF:
         case A_VAR:
         case A_CALLOUT:
-        case A_CALL:
             return acc;
+        case A_CALL:
+            if (!calls || a->u.call.link != CALL_SPLICE || !a->u.call.body) return acc;
+            a = a->u.call.body;
+            continue;
         }
     }
 }
@@ -183,7 +188,7 @@ static unsigned sa_walk(const Ast *a)
  * STAMP is what distinguishes them, so a consumer can still tell which. */
 int pcrec_start_anchor(const Ast *root)
 {
-    unsigned s = sa_walk(root);
+    unsigned s = sa_walk(root, false);
     if (s & SA_BOT)    return PCREC_SANCH_BOT;
     if (s & SA_GSTART) return PCREC_SANCH_GSTART;
     return PCREC_SANCH_NONE;
@@ -192,7 +197,7 @@ int pcrec_start_anchor(const Ast *root)
 /* `pcrec_start_anchor_all` (startanch.h). */
 bool pcrec_start_anchor_all(const Ast *root)
 {
-    return (sa_walk(root) & SA_ANY) != 0;
+    return (sa_walk(root, true) & SA_ANY) != 0;
 }
 
 /* The three values' one spelling, shared by `<PREFIX>_VM_START` and by

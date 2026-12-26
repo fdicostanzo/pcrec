@@ -19,7 +19,8 @@ int pcrec_start_anchor(const Ast *root);
 /* Does EVERY way to match `root` pass a start anchor `^`, `\A` or `\G`, not
  * always the same one? True of `(?:^|\G)a+`, of which `pcrec_start_anchor`
  * knows no one position. A `(?m)^` does not count: it holds after every
- * newline. False is "not known", as above. */
+ * newline. A spliced call is read through its body. False is "not known", as
+ * above: a branch that cannot match (`(?!)a`) still counts as a way. */
 bool pcrec_start_anchor_all(const Ast *root);
 
 #endif

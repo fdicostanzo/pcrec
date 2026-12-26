@@ -1,1 +1,0 @@
-byte	dfa/attempt/none/none	dfa/compound/split/compound	(?(DEFINE)((?m:^)\z))(?:(?!b)^\B\Z|(?1)[^\s\S])
