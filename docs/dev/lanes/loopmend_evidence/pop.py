@@ -7,7 +7,7 @@ E=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.abspath(E+'/../../../.
 import arms
 OUT=sys.argv[1];P=os.environ['PCREC']
 def esc(b):return b.decode('latin-1').encode('unicode_escape').decode()
-def args(fl):return ['--features','all','--no-captures','-p','rx']+(['-i'] if 'i' in fl else [])+(['--ucp'] if 'u' in fl else [])+(['-e','utf8'] if '8' in fl else [])
+from pop0 import args
 def comp(it):
     i,(src,fl,pat)=it;f=f'{OUT}/{i}.c'
     try:r=subprocess.run([P,*args(fl),'-o',f,'--pattern',pat],capture_output=True,timeout=60)

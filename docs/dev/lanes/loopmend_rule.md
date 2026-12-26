@@ -28,7 +28,7 @@ thrown out of every cache before each call. A text a pattern cannot have is miss
 | C | worst natural cell | at most 2 % of the group's natural cells over 1.10 (one cell is always allowed), none over 1.20 |
 | D | worst made cell | at most 5 % of the cells of dense, near, freq, short over 1.25 (one is always allowed), none over 1.50 |
 | E | cold table | R minus K: median at most 100 ns a call, worst at most 250 (one and two to three trips to memory) |
-| F | size | the object file's text and constants grow by at most 320 bytes at the median, 512 at worst |
+| F | size | the object file's text and constants grow by at most 512 bytes at worst (amended, below); the median is stated |
 
 Every cell over 1.10 is named with its cause (D233), whatever the verdict. The controls get no row; as a check that the marks can say no, R is timed
 on them too and the marks are applied: if two compares or fewer PASS every mark, that is printed as "the marks are weak" beside the verdict.
@@ -38,6 +38,11 @@ on them too and the marks are applied: if two compares or fewer PASS every mark,
    judging half, four was too high: **LAND AT THREE.**
 2. Else, the least number n among 5, 6, 7 such that every group from n up passes on the choosing half. If they pass on the judging half too: **LAND AT n.**
 3. Else **DROP**: the row is not built.
+
+**The one amendment (main's ruling R-1, 2026-12-26, before any timing).** F also held the median to 320 bytes. Size is a count, known as soon as
+the programs are built: 364, 396, 364, 316 and 300 at 3, 4, 5, 6 and 7 or more, worst 476. The 320 was taken from findwhy's "about 300", a median over 66 patterns of which 32 have
+seven compares or more; counted the same way its own patterns with four grow by 396 too. So the median is no longer judged: it is printed beside each
+group's gain, for the owner to weigh. No other mark moves.
 
 There is no second try, and no other number, clause or class of patterns is taken from this data.
 
