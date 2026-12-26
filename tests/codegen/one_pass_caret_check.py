@@ -20,6 +20,9 @@ import needed_level  # noqa: E402
 TSV = os.path.join(HERE, "one_pass_caret_cells.tsv")
 CC = os.environ.get("CC", "gcc")
 
+# two hundred captures under a count: a small machine and a VM program that fits only at a smaller unroll factor
+MANY = "(?:^|x)(?:%s){3,20}z" % "|".join("(%s%s)" % (a, b) for a in "abcdefghijklm" for b in "abcdefghijklmnop"[:16])[:200 * 5 - 1]
+
 # (options, pattern, DFA_SCAN or "today" for today's artifact, the compile's own FIRSTRUN lines)
 SHAPES = [
     ("", r"(?:^|b)[a-c]+\d", "landmark-walk", ""),
@@ -49,6 +52,7 @@ SHAPES = [
     ("-e utf8", r"(?:^|\s)(\p{L}+)\d\p{L}+", "today", "ended drop-prefilter"),
     ("-e utf8", r"(?:^|\s)\p{L}+\d\p{L}+", "today", "ended decline-dfa-size"),
     ("-e utf8 --size-cap=refuse", r"(?:^|\s)\p{L}+\d", "today", "ended refuse"),
+    ("", MANY, "today", "ended prefilter-collapse"),
     ("", r"(?:^|x)[ab]*a[ab]{12}c", "today", "lost-match-here match-here-limit > held dropped"),
 ]
 SAYS = [("-e byte", r"(?:^|x)[ab]*a[ab]{12}c", 3), ("-e utf8", r"(?:^|\s)\p{L}+\d", 3)]   # lines the compiler says
@@ -80,13 +84,14 @@ CELLS = [
     ("utf8", r"(?:^|\s)\p{L}+\d", ["\u00e9a1 b2", "x\u00e91", "a \u00e91"]),
     ("utf8", "(?:^|[^a])\u00e9$", ["\u00e9", "\u20ac\u00e9", "a\u00e9\n"]),
 ]
-FLOORS = (23, 23, 77)      # shapes, patterns with answers, texts
+FLOORS = (24, 23, 77)      # shapes, patterns with answers, texts
 
 # needed_level.py's cells, under the lever: (pattern, encoding, prefix, unit, suffix, blocks a byte, bytes scanned a byte)
 FEW = needed_level.FEW
 WORK = [
-    # `front`: one match, then a tail without the needed byte
-    (r"(?:^|,)[^,;]*;", "byte", b"", b"ab,", b"", FEW, 1.1),
+    # `front`: a search that begins later, as a find-all's second does, over a text without the needed byte
+    (r"(?:^|,)[^,;]*;", "byte", b"", b"aba", b"", FEW, 1.1, 1),
+    # ... and the same in front of the landmark walk
     (r"(?:^|x)q[^;]*;", "byte", b"", b"xq", b"", FEW, 1.1),
     # `run`: the needed run's bytes are there and the run is not
     (r"(?:^|,)a.*zz", "byte", b"", b"a", b",az", FEW, 3.1),
@@ -159,7 +164,7 @@ def emit(cc, opts, pat, d):
 
 def shape(a):
     hbin, (opts, pat, want, first) = a
-    name = "shape %s %s" % (pat, opts)
+    name = "shape %s %s" % (pat[:70], opts)
     with tempfile.TemporaryDirectory(prefix="onepass.") as d:
         os.mkdir(d + "/t"); on = emit([hbin, "--harness=one-pass-caret"], opts, pat, d); off = emit([hbin], opts, pat, d + "/t")
     got = " > ".join(on[3])

@@ -1,6 +1,6 @@
 # S5552 -- [caret U-A3] a one-pass run stopped for its size enters the ladder of smaller unroll factors.
 #
-# WHAT IT BREAKS. The VM pays for a search that is not worth it: `(?:^|\s)(\p{L}{2,9})\d\w+` in utf8.
+# WHAT IT BREAKS. The VM pays for a search that is not worth it: the check's MANY, two hundred counted captures.
 #
 # WHERE IT IS SEEN. tests/codegen/run_fallback_table.sh section (g): one_pass_caret_check.py, SHAPES.
 SAB_ID="S5552-one-pass-run-takes-a-smaller-unroll"

@@ -128,10 +128,10 @@ static void lm_prefix_facts(LmSt *st)
     for (; st->folded < st->at; st->folded++) {
         Ast *e = st->el[st->folded];
         /* checkers.md §3.1: the landmark is optional and DECLINED through
-         * `erased`, so its machines lower ERASE. */
-        NfaLower lo = pcrec_nfa_lower_erase;
-        lo.present = st->cx->job->nfa.lower.present;
-        pcrec_build_nfa(st->cx, e, nfa, false, false, &lo, true);
+         * `erased`, so its machines lower ERASE. (No machine is built from
+         * this NFA, so its record says nothing of `present`.) */
+        pcrec_build_nfa(st->cx, e, nfa, false, false, &pcrec_nfa_lower_erase,
+                        true);
         st->erased |= nfa->erased;
         for (int i = 0; i < nfa->n; i++)
             if (nfa->st[i].k == N_CLASS)
