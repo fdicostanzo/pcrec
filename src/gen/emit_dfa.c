@@ -5601,15 +5601,32 @@ static bool locate_empty_applies(const CandSel *s)
     return us.empty;
 }
 
+/* Would the walk back from the text's end lose the test for a needed byte or
+ * run that the pattern had before it moved to the one-pass search? The walk
+ * asks for no such test (CLP_SELF), and on a text that is the pattern's tail
+ * over and over, without that byte, it reads the whole text where the attempt
+ * scan stopped at one byte search (review r385 F1: 187 times). The scan-choice
+ * row's `front` cell says which patterns; the composite, next in line, keeps
+ * the test in front (`scan_keeps_front`). A pattern without a start anchor has
+ * the same loss today ([K249]'s open part): a cure there ends this conjunct. */
+static bool rev_end_drops_test(Ctx *cx)
+{
+    return pcrec_scan_choice_of(cx)->front &&
+           (pcrec_fact_req_byte(cx) >= 0 ||
+            pcrec_fact_req_whole_run(cx)->whole_len >= 2);
+}
+
 /* [OPT-REVEND] L2 `rev-end`'s predicate (locate_finish.md §4.1, revend.md
  * §2.3): R1, every match ends at `n` or `n - 1` (the `end_pin` fact). R2 is
  * the row's route mask (CAND_ROUTE_DFA: the reverse machine exists), R4 its
  * order (`empty` precedes it). R3, stage 1's "the finisher is a DFA's", is
  * DROPPED (stage 2, D156 addendum 1 Q2): a VM hybrid's inlined body walks
  * too, and FINISH's VM hat finishes its hand (an ENDSET never reaches the
- * VM's verify-at, LR-S3: that cell is not in its take). */
+ * VM's verify-at, LR-S3: that cell is not in its take). R5, `rev_end_drops_test`,
+ * is about a pattern that moved to the one-pass search only. */
 static bool locate_rev_end_applies(const CandSel *s)
 {
+    if (rev_end_drops_test(s->cx)) return false;                       /* R5 */
     /* [CHECKERS] U2e-2 R7 the decline (no RESOLVE phase, a one-byte seed on
      * a primed `rdfa`) is the row's `.decline` column, asked before this */
     return pcrec_fact_end_pin(s->cx) != PCREC_EPIN_NONE;               /* R1 */
@@ -12287,7 +12304,7 @@ static const CandRow cand_rows[] = {
       .routes = CR_DFA, .tok = "rev-end", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT | CT_ENDSET,
       .list = { [CAND_ROUTE_DFA] = { "locate", 1, "rev-end", PCREC_NO_REV_END } },
-      .desc = "every match ends at the subject's end, or just before a final newline (the end_pin fact: every alternative ends in $/\\Z/\\z outside multiline, no \\G), on an ENG_UNANCH body: the reverse machine walks back from each possible end and the smallest accepting position is the start; one anchored run decides a tie between the two ends where a match can end by consuming the final newline",
+      .desc = "every match ends at the subject's end, or just before a final newline (the end_pin fact: every alternative ends in $/\\Z/\\z outside multiline, no \\G), on an ENG_UNANCH body: the reverse machine walks back from each possible end and the smallest accepting position is the start; one anchored run decides a tie between the two ends where a match can end by consuming the final newline; not for a pattern with a start anchor on some branches, searched in one pass, that has a necessary byte or run: the walk would drop its test",
       .needs = { [CAND_ROUTE_DFA] = { CAND_MR, CN(CAND_SLOT_RECOVER), CN(CAND_SLOT_PRESENCE) } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_rev_end },
                     .scan = { [CAND_ROUTE_DFA] = "rev-end" },

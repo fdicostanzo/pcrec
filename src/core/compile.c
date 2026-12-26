@@ -5019,6 +5019,16 @@ static bool tune_return_applies(const CompileRun *run, const pcrec_options *opt,
            !(emit_in && emit_in->part_role);
 }
 
+/* Prints what the run has said of its artifact, once; a part's goes to the
+ * enclosing run, which may throw the part away. */
+static void run_say(CompileRun *run, const PcrecEmitIn *in)
+{
+    if (run->says && in && in->says) says_add(in->says, "%s", run->says);
+    else if (run->says) fputs(run->says, stderr);
+    free(run->says);
+    run->says = NULL;
+}
+
 /* Compiles a pattern at the caller's `--tune` position and, where that is
  * refused for its emitted bytes, at each position of `TUNE_RETURN` until one fits: a
  * position chooses among artifacts and never decides which patterns compile
@@ -5041,16 +5051,6 @@ static bool tune_return_applies(const CompileRun *run, const pcrec_options *opt,
  * match-here is a search too. Where today's compile is refused the refusal
  * stands. An artifact with a listing beside it is not held, since the listing
  * is written once, and a compound's part is not: its run ends. */
-/* Prints what the run has said of its artifact, once; a part's goes to the
- * enclosing run, which may throw the part away. */
-static void run_say(CompileRun *run, const PcrecEmitIn *in)
-{
-    if (run->says && in && in->says) says_add(in->says, "%s", run->says);
-    else if (run->says) fputs(run->says, stderr);
-    free(run->says);
-    run->says = NULL;
-}
-
 static int compile_fitted(const char *pattern, const pcrec_options *opt,
                           pcrec_output *out, pcrec_error *err, char **ir_out,
                           const RxtDefs *defs, PcrecComposeFn compose,
