@@ -23,13 +23,15 @@ def place(c):
     """front / behind / none: the order of the test and the scan's call in the VM entry, ahead of its loop."""
     if why(c) != 'emitted':
         return 'none'
-    m = re.search(rb'\n[^\n]*int rx_search_run\([^;{]*\{(.*?)for \(;;\)', c, re.S)
-    if not m:
+    end = c.find(b'_match_anchored(&ctx, run')
+    if end < 0:
         return 'front'
-    b = m.group(1)
+    b = c[c.rfind(b'\n{\n', 0, end):end]     # the search body (rx_search_run, or rx__find under utf8)
     scan = b.find(b'rx_prefilter(subject,')
-    test = min((x.start() for x in re.finditer(rb'rx_reqrun\(subject,|memchr\(subject \+ search_from', b)), default=-1)
-    return 'behind' if 0 <= scan < test else 'front'
+    test = [x.start() for x in re.finditer(rb'rx_reqrun\(subject,|memchr\(subject \+ (?:search_from|attempt_position)', b)]
+    if not test:
+        return 'NO-TEST'
+    return 'behind' if 0 <= scan < test[0] else 'front'
 
 
 def main():
@@ -48,7 +50,7 @@ def main():
                 if not a or not b or ca == cb:
                     continue
                 pa, pb = place(ca), place(cb)
-                wrong = pa != 'none' and pa != pb
+                wrong = 'NO-TEST' in (pa, pb) or (pa != 'none' and pa != pb)
                 bad += wrong
                 tot[tag, 'moved'] += 1
                 tot[tag, '%s -> %s' % (why(ca), pb)] += 1

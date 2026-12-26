@@ -49,7 +49,7 @@ def main():
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
     for fl, p in pats:
         if p == 'CLSPACK':
-            p = open(root + '/tests/base/clspack_atoms.rxt', encoding='latin1').read().split('\npattern ', 1)[1].split('\n')[0]
+            p = open(root + '/tests/base/clspack_atoms.rxt', encoding='latin1').read().split('\npattern (\\b[aeiou]', 1)[1].split('\n')[0]; p = '(\\b[aeiou]' + p
         d, fs, why, run = tempfile.mkdtemp(dir=scratch), [], [], b''
         for i, b in enumerate(bins):
             os.mkdir('%s/%d' % (d, i))

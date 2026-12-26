@@ -3,7 +3,7 @@
 ## Summary
 
 A search gave up where the answer is no match, because two readers dropped the needed-byte test behind a scan that does not prove those bytes. Both now ask the scan's machine. The test they keep stands behind the scan, before the first attempt, once a call.
-Review r377 found a third reader; the section "Repairs of r377" has it and is the CURRENT state. The sections before it are lane k262's hand-off at 2da932fe6, kept as written.
+Review r377 found a third reader; the section "Repairs of r377" has it. Review r379 found two faults of the repair; the last section, "Repairs of r379", is the CURRENT state. The sections before are the earlier hand-offs, kept as written but for one corrected table cell.
 Last ruling applied: R-3, R-4 (r377) and the BOX line of 16:01. Figures are RUN on this box, base f5dd18d2d against this branch.
 
 - **Give-up sweep, 110,000 generated patterns** (`k262_giveup_sweep.py`, every start, libpcre2 with a raised limit): 0 wrong answers, 0 new give-ups, 3,688 patterns cured, 3,756 still give up. No remaining give-up is on a text that lacks the needed byte or run the artifact stamps.
@@ -83,7 +83,7 @@ Every use of `pcrec_artifact_has_dfa_scan`, `prefilter_collapsed` and the provin
 | emit_dfa.c `req_pres_spans` 1674, 1692 | WAS WRONG, fixed (F1) |
 | `req_route_one_attempt` 10241 | WAS WRONG, fixed by the first lane; F3 here |
 | `req_dominated_applies` 10387, with `req_proving_scan` 10342 | WAS WRONG, fixed by the first lane; asks the proof |
-| `req_set_rest_members` 13310 | asks the proof for each byte. No scan was found that leaves a single byte unproven: 0 of 1,743 generated hybrids tests a rest byte |
+| `req_set_rest_members` 13310 | asks the proof for each byte. CORRECTED by review r379 A: a scan can prove some single bytes and not others (`Z(\w+)(?<=(s))`: the `Z`, not the `s`). My "0 of 1,743" was a generator without such a pattern |
 | `req_handoff_applies` 10649-10655 | right: it moves the start to the found run, it claims no absence |
 | `req_handoff_vm_run` 10711, `req_reentered` 11048, `pcrec_emit_req_attempt_reentry` 9463 | right: only for a route with no scan |
 | `site_kind_of` 1577 | right: which consumer the text is for. The need no longer follows from it |
@@ -125,3 +125,108 @@ Floors of the deny arms (`emit_sweep.py`, DIFFER_PINS), since a default text tha
 
 Queued on this tree, none has run, not before 2026-12-26 02:50: `201-main-k262x-codegen` (test-codegen, test-prechecks), `202-main-k262x-rows` (S5464 S5465 S5466 S5469 S5474 S1102 and the six re-aimed), `203-main-k262x-sections` (with test-memfn-deleg), `204-main-k262x-san`, `205-main-k262x-recid` (identity gate). They read this worktree: changing it changes what they test. They replace the five `k262w` jobs, which I cancelled.
 Queued at priority 95, own windows: `301-main-k262y-lookdiff` (the script with the new pin; not from 20:00 to 02:50), `302` to `305-main-k262y-sweep1..4` (the 110,000) and `306-main-k262y-work`. Logs: /var/tmp/pcrec-pcrec/scratch/k262fix/sp1.log to sp4.log and spw.log, each ending `k262_giveup_sweep: DONE rc=0`; WRONG, NEW and ABSENT-new must be 0. I stopped my earlier by-hand run of it, unread. `make test` in the cloud is main's.
+
+## Repairs of r379
+
+Both findings are fixed with one table row; no third special condition was needed. No generated legal pattern is refused by the branch only, and r379's patterns cost what they cost on the base. The long sweep and the gate jobs are owed.
+Lane k262fix2. Last ruling applied: r379's A and B. lane/k263 is merged in (55d9bf6a8). "Base" is this tree's source without K262. All figures are RUN on this box; texts are generated prose, no real logs.
+
+**The design.** A test in FRONT of the scan is a speed choice; a test BEHIND it is only the proof. The row `behind-scan` (second in the pre-check table, `cand_rows[]` PRESENCE) says which: in front of the VM, the scan does not prove every needed byte and run, and one of `one-attempt`, `dominated`, `untestable` declines the test as no saving. Those three predicates are the base's again, word for word; each asks for the COST alone. Behind the scan the test states only what the scan leaves unproven, and reads from the first start the scan leaves.
+
+- **A follows from it.** The refusal came from proven and unproven bytes stated in one test: the kit let the proven `Z` lead, then dropped it. The two no longer mix.
+- **B follows from it.** The base's own verdict decides the place. The start it reads from matters too: read from the search's start, `\b(\d{4})\b` collapsed lost 2.28 times on a text that ends in the run; now 1.00.
+- One sibling fault, not in r379: `untestable` read "no leading byte" as "nothing to test", so an unproven run of wide classes was dropped (`([a-z]+)+[0-9]{3}(?=(\d))` gave up). Same row, S5484.
+
+### Readers that assume "all proven or none"
+
+By grep of every use of the links' head and rest, `scan_proves_*` and the presence ask, in `src/gen/emit_dfa.c` and `memfn/src/`.
+
+| reader | verdict |
+|---|---|
+| `req_site_define`, "verifies nothing" stop | WRONG for a mixed set: the refusal of A. Behind the scan only unproven members reach it now |
+| `req_site_define`, leading byte equals the pick | right in front; not asked behind, where the pick can be a proven byte |
+| kit `pres_layout_check` (a verified member needs a leader) | right; the caller broke it. Kit not changed |
+| `req_untestable_applies` | WRONG, silent: see above |
+| `req_landmark_k`, `req_landmark_hit_ppm` | right: they serve the handoff, which a test behind the scan never has |
+| `req_parts_in_whole`, `req_run_at` | right: they read which parts the links hold |
+| `req_pick_shadow`, `req_rest_own_sig` | trace only; the shadow is told when the test is behind |
+| `ofs_test_verifies_run`, `dominated`, `lone-test`, `set-leads` | right: they ask the COST or the FRONT form, where the pick or run is always stated |
+| `req_note_rest` | comment text only; a text of its own beside a scan |
+
+### Movers against the base
+
+6,820 distinct corpus patterns, four streams (`k262_evidence/movers.py`). None is refused by the branch only, and none whose test stood on the base has moved place: every such mover keeps its test in front, every new test stands behind.
+
+| stream | moved | of these, new case file | already tested, run now whole | newly tested, behind |
+|---|---|---|---|---|
+| byte, default | 83 | 81 | 3 | 80 |
+| byte, `-fprefilter-collapse` | 105 | 81 | 19 | 86 |
+| utf8, default | 24 | 22 | 3 | 21 |
+| utf8, `-fprefilter-collapse` | 46 | 22 | 19 | 27 |
+
+The movers that are not in the new case file:
+
+- Default, both encodings: `[ac]{17}[bc]{17}(?<=(?<=ca{16})b{17}).` and the nested `{41}` pattern of size_term.rxt.
+- Collapsed, both encodings, test in front as before, now of the whole run: `[ac]{17}..`, `(?>(?>a){8,}?)c`, `(?>a){8,30}?c`, `(?>a){8,}?c`, `(?>aa){8,}?c`, `^(?>aa){8,}?c`, `(x)?(?>ab|aa){9,}?[cd]`, `(\d{4})-(\d{2})-(\d{2})`, `\[(\d\d)/(\w{3})/(\d{4})`, `(ab){300}`, `(a{10,20}){10,50}`, `(b)(a){200,}?b`, `(a|bc)[a-z]{8}.q`, `(a|bd)[a-z]{8}.q`, `(a|bc|de)[a-z]{8}.q`, `(a|bc)\d{3}-\d{4}`, `(a|bc|de)\d{3}-\d{4}`.
+- Collapsed, both encodings, new test behind the scan: the `{41}` pattern, `((a)|(b)){3}`, `(a{3})$`, `(a|bc|de)[a-z]{8}`, `q(a|bc|de)[a-z]{8}`, `\b(\d{4})\b`, and the `{2,3}` pattern of clspack_atoms.rxt.
+
+### Price
+
+Instructions of one call, `gcc -O2`, byte, 64 K (4 K has the same ratios except where said). `lack`: no needed run; `first`: the pattern's first byte once; `cuts`: the run without its last position, repeated; `held`: the run at the end.
+
+| pattern | text | base | r379's tip | now |
+|---|---|---|---|---|
+| `"(\w+)[a-z]{3}(?=([.!]))` | lack | 6,332 | 1,305,790 | 6,330 |
+| `Z(\w+)\s[A-Z]{3}(?=(\d))` | lack | 6,317 | 1,171,183 | 6,315 |
+| `Z(a\|bc\|de)+[a-z]{8}(?=([0-9]))` | lack | 6,338 | 769,537 | 6,336 |
+| `q(a\|bc\|de)[a-z]{8}`, collapsed | lack | 6,319 | 769,528 | 6,319 |
+| same | cuts | 6,318 | 1,820,316 | 6,318 |
+| `\b(\d{4})\b`, collapsed | lack | 458,902 | 589,873 | 458,900 |
+| same | cuts | 3,220,631 | 999,461 | 1,016,018 |
+| `(a\|bc\|de)[a-z]{8}`, collapsed | lack | 1,261,460 | 769,526 | 769,679 |
+
+The first four patterns are within 3 instructions of the base on all five texts and both sizes.
+
+**What still loses.** Each cause was read in the emitted C and checked by changing only that line or function: the base's count comes back exactly. All but the `{17}` row need `-fprefilter-collapse`.
+
+| pattern | text | base | now | the emitted line that costs it |
+|---|---|---|---|---|
+| `(a\|bc\|de)[a-z]{8}` | held (a match) | 1,261,584 | 2,033,247 (1.61) | `if (rx_reqrun(subject, subject_length, attempt_position) >= subject_length) return 0;`, behind the scan: the test's one pass up to the run |
+| `((a)\|(b)){3}` | held (a match) | 1,934,826 | 2,552,762 (1.32) | the same line |
+| `(a{3})$` | held (a match) | 226 | 270 (1.19) | the same line; 44 instructions at both sizes |
+| `(a\|bc\|de)[a-z]{8}.q` | prose, one `q` at the end | 618,762 | 775,735 (1.25) | the same call in FRONT, from `search_from`. The base tests the `q` alone there; the run is not proven and is tested too |
+| `(a\|bd)[a-z]{8}.q` | same | 587,776 | 712,318 (1.21) | the same |
+| `(a{10,20}){10,50}` | lack | 161,337 | 186,707 (1.16) | the compare inside `rx_reqrun__body`: 32 bytes where the base compares 8 |
+| `(ab){300}` | lack | 61,282 | 69,735 (1.14) | the same |
+| `(x)?(?>ab\|aa){9,}?[cd]` | cuts | 3,554,173 | 4,002,574 (1.13) | the same |
+| `(a\|bc\|de)\d{3}-\d{4}` | cuts | 473,774 | 524,742 (1.11) | the same |
+| `(b)(a){200,}?b` | lack | 62,728 | 68,334 (1.09) | the same |
+| `[ac]{17}[bc]{17}(?<=(?<=ca{16})b{17}).`, default and collapsed | lack | 62,742 | 66,967 (1.07) | the same |
+
+The `{2,3}` clspack_atoms pattern, r379's other loser, is within 1% on every text. Gains on the cuts, the reason for the test, run from 0.03 to 0.6 times. Whether the losses are acceptable is not decided here.
+
+The `.q` pair keeps its test in front because there the `q` does save work, so the base's verdict is "in front". Splitting such a test, the `q` in front and the unproven run behind, would cure it: a second test site in one artifact, so a new mechanism. I did not build it.
+
+### C, not repaired
+
+The needed run is stated up to 32 positions and there is one, chosen without asking what the scan proves. Text in K262 ("what remains") and in plan row [REQ-LOOKAHEAD-BYTE], with the general form.
+
+### Checks run
+
+- `make strict` clean on the final compiler source, which is 156cf0a6d; later commits change tests, pins and text.
+- `k262_needed_proof.rxt`: 1,501 of 1,501, answers from libpcre2; it grew by 98 blocks. r379's tip refuses 57 patterns of its 90-pattern grid for A.
+- `run_prechecks.sh`: 445 of 445. New: a place check (5.6p) that reads the emitted C for in front or behind, and where the test reads from.
+- `k262_giveup_sweep.py`, 1,100 patterns, seed 9: WRONG 0, new give-ups 0, REFUSED-new 0; 33 patterns cured. The new gate is alive: on r379's tip it counts 2 in 300.
+- Planted, each red: S5464, S5465, S5466, S5469, S5474, S5482, S5483, S5484, S5485. S5469, S5474, S5482 and S5483 are caught through the refusal of a legal pattern, not through a give-up. S5485 is new for the test's start: a run that begins in a lookbehind must still be found.
+- Checked for their anchors only, runs owed: S4938, S4940, S5360, S1102 and the six rows that are back at their older text (S269, S274, S276, S5224, S5276, S775).
+- `--engine=dfa` and `--engine=vm` on the case file: 0 mismatches, 0 undocumented refusals; the driver ends red on its whole-corpus floors.
+- `run_lookaround_diff.sh`'s pin by its own extractor: 138 to 236, the 98 new blocks. The script itself has not run.
+@@PINS@@
+
+### Owed
+
+All queued on this tree, owner main, none has run when this was written. The gate jobs read this worktree: changing it changes what they test. Logs of the sweeps: /var/tmp/pcrec-pcrec/scratch/k262fix2/sweep1.log to sweep4.log, long.log, work.log, each ending `k262_giveup_sweep: DONE rc=0`; WRONG, NEW, ABSENT-new and REFUSED-new must be 0.
+
+- Tonight, one process, each ending by 01:00 or starting from 02:50: `302` to `305-main-k262z-sweep1..4` (the 110,000, seed 1), `306-main-k262z-long` (5,000 with long runs), `307-main-k262z-work` (4,000 on a work budget of 300).
+- Not before 2026-12-26 02:50: `201-main-k262z-codegen` (test-codegen, test-prechecks); `202-main-k262z-rows` (19 rows: the nine planted by hand and the ten checked for their anchors); `203-main-k262z-sections` (with test-memfn-deleg, test-memfn-reach, test-cand-oracle, test-lookaround); `204-main-k262z-san`; `205-main-k262z-recid` (identity gate).
+- Main's, in the cloud: `make test`, and the axes run for the floors of the deny arms, which I did not measure again.
