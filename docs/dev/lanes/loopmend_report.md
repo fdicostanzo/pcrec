@@ -3,15 +3,15 @@
 2026-12-26, lane loopmend. No kit or compiler code changed. **Nothing is timed yet.** The two runs are owed, and nobody has read a time or a count of speed on these patterns.
 
 ## Summary
-Take `[A-Za-z0-9]`: today pcrec finds the next letter or digit by six comparisons on every byte. The new form looks each byte up in a 256-byte table.
-Last night's study said this helps where the test has four comparisons or more, but it saw that after the fact. This lane prepares the test that may say no:
+Take `[A-Za-z0-9]`: today pcrec finds the next letter or digit by six written comparisons on every byte (gcc makes two of them). The new form looks each byte up in a 256-byte table.
+Last night's study said this helps where the test has four written comparisons or more, but it saw that after the fact. This lane prepares the test that may say no:
 - **the design**, `docs/design/memfn/walk_table.md`: one new row above today's in the kit's search table, today's row unchanged;
-- **the rule**, `loopmend_rule.md`, committed before anything was timed: it judges three, four, five, six and seven-or-more comparisons each on their own, and names what
+- **the rule**, `loopmend_rule.md`, committed before anything was timed: it judges three, four, five, six and seven-or-more written comparisons each on their own, and names what
   follows from each outcome (land at four, land at another number only if a held-back half confirms it, or drop);
-- **170 new patterns**, none used by the study: 150 with three comparisons or more (30 at each number) and 20 with one or two;
+- **170 new patterns**, none used by the study: 150 with three written comparisons or more (30 at each number) and 20 with one or two;
 - **the programs, the timing job for this box, and one packed directory for the Mac.** Both compilers here build and run it; every program gives the same answers on every text.
 
-**The price is higher than the owner was told.** About 400 bytes a pattern at four comparisons, not about 300: 364, 396, 364, 316 and 300 at 3, 4, 5, 6 and 7 or more, worst 476.
+**The price is higher than the owner was told.** About 400 bytes a pattern at four written comparisons, not about 300: 364, 396, 364, 316 and 300 at 3, 4, 5, 6 and 7 or more, worst 476.
 256 of that is the table. The 300 was a median in which nearly half the patterns had seven or more, where the long chain it replaces is itself large; the study's own patterns with four
 grow by 396 too, counted the same way.
 
@@ -25,7 +25,7 @@ amendment, in its own commit, before any timing. Mine, open to main's veto:
 
 ## Facts found on the way
 - Under `-e utf8` a property such as `\p{L}` is not a window search at all (its width varies), so the property patterns here are in the byte encoding.
-- 342 of those 7,637 patterns have a byte loop of four comparisons or more without groups, 332 as built by default.
+- 342 of those 7,637 patterns have a byte loop of four written comparisons or more without groups, 332 as built by default.
 - The kit's table check already names what must change before this frame's rows may take a condition (one context type); the page follows it, and turns the refusal into a rule: a row with a condition needs the
   same row without one below it.
 
@@ -34,7 +34,7 @@ amendment, in its own commit, before any timing. Mine, open to main's veto:
 no `pattern` line held. "The bench syslog pattern" fits two of the bench's: both are in (the long one from logstash, Apache-2.0, credited in the spec).
 
 ## Checks run
-- `ana.py --selftest`: 11 of 11 planted outcomes, among them a wrong four, a drop, a held-back half that disagrees, a veto, a noisy run and a wrong answer.
+- `ana.py --selftest`: 14 of 14 planted outcomes, among them a wrong four, a drop, a held-back half that disagrees, a veto, a noisy run, a wrong answer, and on the veto-only compiler a wrong answer (VETO), a void file and a missing round (OWED).
 - The packed bundle, unpacked in a fresh directory: 1,020 of 1,020 programs with gcc 15.2 and clang 21.1.8, no counters, no answer differs between programs or compilers (4,992 cells each). Its times were not looked at.
 - The timing job's `--dry-run`: rc 0, 7,140 programs, about 13 minutes (one full round with gcc took 69 seconds).
 - The new test file: all 674 cases in the harness; python agrees on every case it can judge; no undocumented refusal under `--engine=dfa`.
@@ -42,6 +42,10 @@ no `pattern` line held. "The bench syslog pattern" fits two of the bench's: both
 - No `make test`: no product file moved.
 
 **Limits.** The Mac script was run on Linux only; its arm64 lines (throwing the table out of cache) are untested. `cold` on this box includes the cost of the flush itself, a little more for the row than for today's text.
+
+## Repairs after review r387 (lane loopfix)
+Before any timing, no mark moved. F1: a wrong answer on a compiler that can only veto prints `VETO: wrong answer`, a void or incomplete file `OWED`. F2: "written" comparisons, here, in the design and in the row's condition.
+The bundle's README asks for a path without a space and the archive is re-packed (only that file differs). The first line of `verdict.txt` is now the whole outcome and the job prints it last. The design names four more readers.
 
 ## State at handoff
 Last ruling applied: R-1. Owed, in this order:

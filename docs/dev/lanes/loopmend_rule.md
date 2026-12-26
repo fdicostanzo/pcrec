@@ -53,3 +53,5 @@ a good loop of the compares: no gain is then no veto.) A veto stops the landing 
 Until the Mac's file is read the verdict is "holds here, Mac owed".
 
 **Not said by this run.** Patterns with groups; the backward loops; any SIMD form; other CPUs. The texts are passed over many times, so guesses the predictor can learn are cheaper than in life.
+
+**Landing condition (main, 2026-12-26, no mark moves):** see F3 in the RULINGS of `docs/dev/reviews/2026-12-26-r387-loopmend-design.md`.
