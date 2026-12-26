@@ -161,7 +161,7 @@
 - <a id="s4-6-p2"></a>[4.6¶2] `scan` is whose scan it is: `search` (a DFA artifact's own), `prefilter` (the one in front of the VM), or `none`, where the other three columns read `-`.
 - <a id="s4-6-p3"></a>[4.6¶3] `span` is `match` where the span the scan reports is the match's own, and `wider` where the machine accepts more than the pattern does: the span's start is then only a lower bound of the match's, and its end bounds nothing (`(?>ab|a)c`, `z(?=(a))`).
 - <a id="s4-6-p4"></a>[4.6¶4] `refuses` is `yes` where the scan refuses every text that lacks the necessary run or a byte of the necessary set, `no` where that is not shown, and `unstated` where the pattern states neither. It does not follow `span`: `(?>ab|a)c` is `wider` and `yes`, `z(?=(a))` is `wider` and `no`. A scan that reads `no` still answers rightly; what it does not do is dismiss such a text by itself.
-- <a id="s4-6-p5"></a>[4.6¶5] `counts` is `loosened` where the scan was built with its repeat counts loosened (`<PREFIX>_VM_PREFILTER_LANG "count-collapsed"`, `tuning.md` §2.17), else `exact`.
+- <a id="s4-6-p5"></a>[4.6¶5] `counts` is `loosened` where the scan was built with its repeat counts loosened, else `exact`. A VM artifact also stamps that as `<PREFIX>_VM_PREFILTER_LANG "count-collapsed"` (`tuning.md` §2.17); a hybrid that became an empty DFA artifact lists `search | match | .. | loosened` and has no such stamp.
 
 <a id="s5"></a>
 ## 5. Guarantees

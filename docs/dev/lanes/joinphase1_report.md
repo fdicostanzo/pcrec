@@ -30,10 +30,10 @@ the two listings only (R-1), and 42 corpus patterns would move if the choices as
 3. **Three raw reads stay,** each listed by file and count in the test, any other is red: the stamp `RX_VM_PREFILTER_LANG` (abi), cover's C4
    (SPAN is yes for every DFA finisher, C4 can say no there), the trace record that compares the accessor with the raw fact.
 4. **A wrong SPAN is a refused compile, not a wrong match,** in the two readers `vm-window` and `projection`: they are the two halves of one
-   boundary, and lying to one alone trips the assertion between them. The rows S140 and S742 lie to both, and lose matches.
+   boundary, and lying to one alone trips the assertion between them. The row S140 lies to both, and loses matches; S742 plants S140's line and so lies to `jump-gstart` too.
 5. **One listing cell changes meaning by the shared question:** `used` of `req_set` reads `no` for 637 corpus patterns that state no needed text. The
    give-up now asks `req_byte` and `req_whole_run`, whose `used` stays `yes`; no pass asks `req_set` itself there.
-6. **S4797 and S4802** now plant in the one guard and in the seal; **S4798** plants in the driver. Their defects are the same, their sites are gone.
+6. **S4797 and S4802** now plant in the one guard and in the seal; **S4798** plants in the driver. Their sites are gone. S4797's and S4798's defects are the same; S4802's is not (it was "no engine chosen", now "a seal passed out of order": the old defect is S4797's).
    S4798 was first re-aimed wrongly: I planted it on the unanchored scan, where a finished machine always has states, so it did nothing (job
    229-joinphase1 ended red on it, the other 22 rows as wanted). The check had not lost its reach. The row now plants the same defect, "is it built"
    read off the states, on the anchored scan, where `^\B\b` finishes with none; `run_dfa_stamps.sh` is red on it (run by hand from 80907d677).
