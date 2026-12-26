@@ -4916,3 +4916,5 @@ never edited afterwards.
 - `k261_report.md` — K261 fixed (2026-12-25, lane k261, opus): the end-mark tie fact is a run fact, and the marked machines get their scan edges after the swap; tests/endmark/tie_sweep.py, S5458-S5460; five sibling checks listed.
 - `shownpat_report.md` — every pattern shown to the owner as a test (tests/shown/), lane shownpat.
 - `k262_report.md` — K262 fixed (2026-12-25, lanes k262 and k262fix, opus): the needed-byte test is dropped, or tests a part of the run, only where the scan in front proves the rest; tests/lookaround/k262_giveup_sweep.py, S5464-S5466, S5469, S5474; r377.
+- `k263_report.md` — K263 (2026-12-25, lane k263, opus): a possessive or atomic item that can never match kept its cut in the compound part `q`; the split derivation drops it; S5472, S5473.
+- `joinplan_report.md`, `joinplan_owner.md`, `joinplan_evidence/` — the join on data in phases (2026-12-25, lane joinplan, opus; [CHOICE-TIES], D234 addendum 2), `docs/design/choice_join_plan.md`: every whole path of every pattern counted by striking table rows, 3,634 paths run, slot by slot against whole paths, the wrong question planted, 34 bugs of the month judged.

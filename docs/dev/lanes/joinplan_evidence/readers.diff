@@ -1,0 +1,142 @@
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -921,7 +921,7 @@
+     job->revend_form = pcrec_revend_form(cx);
+     if (job->revend_form != RF_OVERFLOW) return;
+     if (em->body && em->complete && em->width > 0 && em->width <= 7 &&
+-        !cx->end_mark_dropped && !job->fit.prefilter_collapsed)
++        !cx->end_mark_dropped && !jq(cx, 21, job->fit.prefilter_collapsed))
+         revend_build_marked(cx, root, em);
+     job->revend_form = pcrec_revend_form(cx);
+     if (job->revend_form != RF_TAGGED) return;
+@@ -1446,7 +1446,7 @@
+     return s->collapse_reason != CR_SIZECAP && size_same_nodes_can_help(s->cx) &&
+            j && j->fit.chosen != ENGM_DFA &&
+            j->fit.prefilter &&
+-           !j->fit.prefilter_collapsed &&
++           !jq(s->cx, 22, j->fit.prefilter_collapsed) &&
+            fit_collapse_can_help(s);
+ }
+ 
+@@ -4373,6 +4373,9 @@
+             pcrec_compound_walk(&cx, root);
+             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
+         }
++        if (getenv("JQF"))
++            fprintf(stderr, "JQF\t%s\t%d\t%u\t%d\t%d\n", cx.job->fit.chosen == ENGM_VM ? "vm" : "dfa", cx.job->fit.prefilter,
++                    cx.job->nfa.erased, cx.job->fit.prefilter_collapsed, (int)cx.job->revend_form);
+         if (cx.job->fit.chosen == ENGM_VM) pcrec_emit_vm(&cx, root);
+         else                               pcrec_emit_dfa(&cx);
+         /* [INLINE-C] stage 2 the segment block, LAST in the `.c` and after
+--- a/src/core/internal.h
++++ b/src/core/internal.h
+@@ -9391,6 +9391,7 @@
+ /* [K262] Does the pre-check, where one is emitted, stand after the VM
+  * hybrid's scan and before its first attempt (src/gen/emit_dfa.c)? */
+ bool pcrec_req_test_after_scan(Ctx *cx);
++bool jq(Ctx *cx, int id, bool v);
+ /* [K82] Is the VM hybrid's prefilter span END a bound on the match's end
+  * (`Vm.mrl_win`, the `prefilter-window` ceiling)? ONE derivation, read by the
+  * VM emitter's ceiling and by the handoff's (d') decline
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ -10130,6 +10130,18 @@
+  * Nor is it read off which erasure was applied: the machine is asked
+  * (`pcrec_nfa_needs_run`), so a relaxation added to the lowering later is
+  * covered. A DFA finisher reads the text once, so it needs no proof. */
++#include <stdlib.h>
++static bool scan_proves_needed(Ctx *cx);
++/* ids: 1-3 ask B (needed text); 11-14 ask A (same span); 21-24 ask C (count loosened); 31 asks whose search stands for the test.
++ * JQ=id:mode, the answer given instead: A, B, T yes, F no, E anything loosened, N not B */
++bool jq(Ctx *cx, int id, bool v)
++{
++    const char *e = getenv("JQ");
++    if (!e || atoi(e) != id) return v;
++    char m = strchr(e, ':')[1];
++    return m == 'A' ? pcrec_cand_lang_exact(cx) : m == 'B' ? scan_proves_needed(cx) : m == 'T' ? true : m == 'F' ? false
++         : m == 'E' ? cx->job->nfa.erased != 0 : !scan_proves_needed(cx);
++}
+ static bool scan_proves_needed(Ctx *cx)
+ {
+     const Job *j = cx->job;
+@@ -10192,7 +10204,7 @@
+         CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
+                       .route = CAND_ROUTE_VM };
+         return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound") &&
+-               (scan_proves_needed(cx) ||
++               (jq(cx, 1, scan_proves_needed(cx)) ||
+                 cx->job->vm_frameless);
+     }
+     CandSel a = { .cx = cx, .d = &cx->job->dfa, .us = NULL, .forward = true, .st = -1,
+@@ -10299,7 +10311,7 @@
+         const CandLocate *l = &CAND_READ(CAND_SLOT_PRESENCE, CAND_SLOT_LOCATE, &ls,
+                                          "req-presence")->u.locate;
+         if (l->presence == CLP_OWN && l->proves) cs->byte = l->proves(cx);
+-        if (l->presence != CLP_NEXT) return l->presence;
++        if (l->presence != CLP_NEXT && !jq(cx, 31, false)) return l->presence;
+     }
+     dfa_cand_scan(cx, CAND_SLOT_PRESENCE, cs);
+     /* The scan counts though not every call runs it: `dominated` here means
+@@ -10329,16 +10341,16 @@
+ {
+     CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
+                   .route = CAND_ROUTE_VM };
+-    if (!pcrec_artifact_has_dfa_scan(cx) || scan_proves_needed(cx)) return false;
++    if (!pcrec_artifact_has_dfa_scan(cx) || jq(cx, 3, scan_proves_needed(cx))) return false;
+     if (cand_locate_of(cx)->u.locate.presence == CLP_SELF) return true;
+-    return !cx->job->fit.prefilter_collapsed &&
++    return !jq(cx, 24, cx->job->fit.prefilter_collapsed) &&
+            CAND_BOUND_ONE(CAND_SLOT_FIRST, &v, "one-attempt-bound");
+ }
+ 
+ static bool req_dominated_applies(const CandSel *s)
+ {
+     CandScan cs;
+-    if (req_proving_scan(s->cx, &cs) == CLP_SELF && scan_proves_needed(s->cx)) return true;
++    if (req_proving_scan(s->cx, &cs) == CLP_SELF && jq(s->cx, 2, scan_proves_needed(s->cx))) return true;
+     /* [MEMFN] R17-b' B3b G1 IS THE KIT'S PRES ROW P2 (r17b_prime.md §1.4,
+      * §4.5's table: "at B3b G1 IS the kit's row P2 and pcrec's reader
+      * retires"): the proving search, read here as it was (the PF site's class
+@@ -10606,9 +10618,9 @@
+     if (pcrec_req_test_after_scan(cx)) return false;
+     k = req_landmark_k(cx);
+     if (!pcrec_bound_bounded(k)) return false;
+-    if (cx->job->fit.prefilter_collapsed) return false;
++    if (jq(cx, 23, cx->job->fit.prefilter_collapsed)) return false;
+     if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM && pcrec_dfa_needs_gseed(&cx->job->dfa) &&
+-        pcrec_vm_prefilter_window(cx))
++        jq(cx, 13, pcrec_vm_prefilter_window(cx)))
+         return false;
+     return true;
+ }
+@@ -16520,7 +16532,7 @@
+  * LOWER. NOMATCH survives. A DFA-hat route's body is exact by routing. */
+ static unsigned cand_project(Ctx *cx, unsigned hand)
+ {
+-    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM || pcrec_cand_lang_exact(cx)) return hand;
++    if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM || jq(cx, 12, pcrec_cand_lang_exact(cx))) return hand;
+     return hand == CAND_HAND_NOMATCH ? hand : CAND_HAND_LOWER;
+ }
+ 
+--- a/src/gen/emit_vm.c
++++ b/src/gen/emit_vm.c
+@@ -11602,7 +11602,7 @@
+      * (`LOWER`) where an erasure widened it. The entry, the RETRY recompute
+      * and the adaptive re-seed all read this field, so the projection covers
+      * the three window consumers by construction. */
+-    v->mrl_win = pcrec_cand_lang_exact(cx);
++    v->mrl_win = jq(cx, 11, pcrec_cand_lang_exact(cx));
+     if (pcrec_artifact_has_dfa_scan(cx))
+         PCREC_CAND_TRACE_REC("BOUNDARY", "vm", v->mrl_win ? "SPAN" : "LOWER", "boundary");
+     v->fmin    = 0;   /* nothing follows the whole pattern */
+--- a/src/gen/known.c
++++ b/src/gen/known.c
+@@ -333,7 +333,7 @@
+ static bool cc_anchored(CoverSt *st)
+ {
+     Job *job = st->cx->job;
+-    if (job->nfa.erased) { st->detail = "erased"; return false; }
++    if (!jq(st->cx, 14, !job->nfa.erased)) { st->detail = "erased"; return false; }
+     if (job->nfa.lower.island) { st->detail = "island"; return false; }
+     if (!job->anchored_ok || job->adfa.n <= 0) return false;
+     st->d = &job->adfa;

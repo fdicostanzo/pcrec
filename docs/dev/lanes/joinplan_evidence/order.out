@@ -1,0 +1,23 @@
+patterns 6232
+of 720 slot orders, patterns that differ: best (203, ['PRESENCE', 'FIRST', 'LOCATE', 'FINISH', 'NEXT', 'RETRY']) worst (1372, ['RETRY', 'FIRST', 'FINISH', 'NEXT', 'LOCATE', 'PRESENCE'])
+patterns where striking one row turns a better row to yes: 1312
+    960 FIRST handoff
+    585 NEXT handoff-reentry
+    305 RETRY adaptive-dense
+    138 LOCATE landmark-walk
+    74 RECOVER end-minus-width
+    58 NEXT memchr-bounded
+    50 PRESENCE dominated
+    44 NEXT byte-class-bounded
+    18 PRESENCE untestable
+    18 WIDTH min-width
+    14 WINDOW window
+    9 NEXT memchr
+    9 PRESENCE set-leads
+    8 NEXT offset-set-bounded
+    5 PRESENCE presence-none
+    3 NEXT run-pinned-bounded
+    1 NEXT first-class
+    1 FINISH verify-at
+best order ['NEXT', 'RETRY', 'FINISH', 'PRESENCE', 'LOCATE', 'FIRST', 'WINDOW', 'WIDTH', 'BOUND', 'RECOVER'] 1
+    '(\\p{L}+)$' utf8 today [('RETRY', ['exact']), ('FINISH', ['verify-at', 'nomatch']), ('LOCATE', ['rev-end']), ('RECOVER', ['reverse-pass'])] least [('RETRY', []), ('FINISH', ['verify-at', 'search-from', 'nomatch']), ('LOCATE', ['composite']), ('RECOVER', [])] struck {'first-class', 'rev-end'}

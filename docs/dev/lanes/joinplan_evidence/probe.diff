@@ -1,0 +1,96 @@
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ -43,6 +43,7 @@
+ #include "gen/clskit.h"
+ #include "gen/memfn_sites.h"
+ #include "gen/known.h"
++#include <unistd.h>
+ 
+ /* [EMIT-VERB rider, D112 item 2 / D76 / D94] THE ABI NUMBER IS ONE VALUE.
+  * Two sites in this file spell it into the emitted artifact -- the
+@@ -12956,6 +12957,20 @@
+ #define cand_applies(slot, r, s, d) ((r)->c.applies(s))
+ #endif
+ 
++/* PROBE (lane joinplan): JP_BAN="row,row" strikes rows of the start table. */
++#include <stdlib.h>
++static bool jp_banned(const char *n)
++{
++    const char *e = getenv("JP_BAN");
++    size_t k = strlen(n);
++    while (e && *e) {
++        if (!strncmp(e, n, k) && (e[k] == ',' || !e[k])) return true;
++        e = strchr(e, ',');
++        if (e) e++;
++    }
++    return false;
++}
++
+ static const CandRow *cand_select(CandSlot slot, const CandSel *s, PcrecDenies d)
+ {
+     CandWalk walk = { 0 };
+@@ -12971,6 +12986,7 @@
+         const CandRow *r = &cand_rows[i];
+         if (r->slot != slot) continue;
+         if (pcrec_denied(d, r->c.deny, r->c.xdeny)) continue;
++        if (jp_banned(r->c.name)) continue;
+         if (!(r->routes & CAND_ON(s->route))) continue;
+         if ((CN(slot) & CAND_HANDED_SLOTS) && !cand_takes(r, s)) continue;
+         /* [CHECKERS] U2e-2 R7 THE DECLINE COLUMN, asked ONCE here, BEFORE
+@@ -13474,7 +13490,8 @@
+                              const char *site)
+ {
+     fprintf(stderr, "CANDORACLE\t%s\t%s\t%s\t%s\n", what, a, b, site);
+-    abort();
++    fflush(NULL);
++    _exit(3);   /* PROBE: no core file */
+ }
+ 
+ /* THE STRUCTURAL SELF-CHECK of `cand_rows[]` against `cand_nodes[]`, run at
+--- a/src/opt/dfamemo.c
++++ b/src/opt/dfamemo.c
+@@ -479,7 +479,24 @@
+     cx->build_site = outer;
+ }
+ 
++/* PROBE (lane joinplan): JP_TIME=1 prints each machine build's CPU time. */
++#include <time.h>
++#include <stdio.h>
++#include <stdlib.h>
++static void jp_build(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d, int root);
+ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
++                         int root)
++{
++    struct timespec a, b;
++    if (!getenv("JP_TIME")) { jp_build(cx, site, nfa, d, root); return; }
++    fprintf(stderr, "JPBEGIN\t%s\n", site->name);
++    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &a);
++    jp_build(cx, site, nfa, d, root);
++    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &b);
++    fprintf(stderr, "JPBUILD\t%s\t%lld\t%d\n", site->name,
++            (b.tv_sec - a.tv_sec) * 1000000000LL + (b.tv_nsec - a.tv_nsec), d->n);
++}
++static void jp_build(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
+                          int root)
+ {
+     const bool prune = site->prune, reverse = site->reverse,
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -13,6 +13,7 @@
+ #include <strings.h>
+ 
+ #include "core/internal.h"
++#include <unistd.h>
+ #include "enc/enc.h"
+ #include "../shared/message_fit.h"
+ 
+@@ -2309,7 +2310,8 @@
+                               const char *want, const char *site)
+ {
+     fprintf(stderr, "CANDORACLE\t%s\t%s\t%s\t%s\n", what, got, want, site);
+-    abort();
++    fflush(NULL);
++    _exit(3);   /* PROBE: no core file */
+ }
+ 
+ /* The name of the T1 row whose `cells` member `c` points at. */
