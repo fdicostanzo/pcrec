@@ -178,4 +178,5 @@ and prove the ref with `git ls-remote origin 'refs/heads/cloud/kit/*'`.
   `make CC=gcc-16 strict`, the sample (rc 0), S668 and S689 solo, the cloud run, and
   main's Makefile/shard edit for the standing home.
 - Scratch (temp root, not committed): /var/tmp/pcrec-claude/scratch/r63n2/{proto,proto_orig,bis.*,*.log}.
+- G2 quick on the scratch copy WITH the diff was still running at handoff (log /var/tmp/pcrec-claude/scratch/r63n2/g2.log, ends with an `rc=` line; run dir /var/tmp/pcrec-claude/g2.scG4pN). Its verdict is NOT in this report; the manager runs `make test-memfn-g2` on the branch after applying the diff anyway.
 - OWED: none from this lane (every owed item above is the manager's or follows a go).
