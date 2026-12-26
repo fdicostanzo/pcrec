@@ -8830,7 +8830,8 @@ static bool pf_run_applies(const CandSel *s)
  * R's as stated (the window's from R's placement, `pin.o - pin.at`), every
  * other offset its walk term. The guard is the largest offset tested, and
  * the offsets tested are the plan's with the stop's. False, with `*t`
- * zeroed, for a row that emits no `<p>_ofsskip` block; a reply that cannot
+ * zeroed, for a row whose search is not `PF_SCAN_OFS` (it emits no
+ * `<p>_ofsskip` block); a reply that cannot
  * be the row's (no stop, a run row without C-pin, an offset off the walk) is
  * pcrec's defect, and loud. */
 static bool ofs_test_of(Ctx *cx, const UnanchStart *us, const CandRow *pf, OfsTest *t)
@@ -8838,7 +8839,7 @@ static bool ofs_test_of(Ctx *cx, const UnanchStart *us, const CandRow *pf, OfsTe
     const mf_wreply *w = &us->wr;
     const KsetWalk *wk = us->walk;
     memset(t, 0, sizeof *t);
-    if (pf->u.pf.emit_block == NULL) return false;
+    if (pf->scans != PF_SCAN_OFS) return false;
     if (!us->wr_stated || !w->has_stop || !wk || w->stop < 0 || w->stop >= wk->nwalk ||
         (pf->u.pf.run_term && !w->pinned))
         pcrec_ctx_fail(cx, 0, "internal error: offset row `%s` reached with no reply it can "
