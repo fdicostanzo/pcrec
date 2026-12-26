@@ -1158,6 +1158,8 @@ static void run_case(Ctx *cx, Ast *root)
     Dfa *fd = &B.fd, *fr = &B.fr, *ad = &B.ad, *ne = &B.ne, *md2 = &B.md2, *rd = &B.rd;
     pcrec_build_nfa(cx, root, fn, false, false, &pcrec_nfa_lower_product, false);
     bool built_chk = fn->nchk > 0;
+    const PcrecScanAsk scan_ask = pcrec_scan_ask_nfa(cx, root, fn);   /* before the wrap, as the driver asks */
+    const bool has_rev = pcrec_scan_choice(&scan_ask)->scan == PCREC_ENG_UNANCH;
     pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
     const int fresh_search = s0fresh_agree(cx, fd, fn->prime, k->pat);   /* before the scan-edge pass */
@@ -1190,7 +1192,6 @@ static void run_case(Ctx *cx, Ast *root)
     /* reverse: none on a start-anchored host, whose route (ENG_ATTEMPT,
      * the scan choice's) builds no reverse machine (r153 CHECK-SHAPES) */
     pcrec_build_nfa(cx, root, rn, true, false, &pcrec_nfa_lower_product, false);
-    const bool has_rev = pcrec_scan_choice(fn)->scan == PCREC_ENG_UNANCH;
     if (has_rev) {
         pcrec_build_min_dfa(cx, &pcrec_bs_reverse, rn, rd, rn->start);
         /* [CHECKERS] U2e-2 R8 (r168 B1) the SCAN-EDGE pass on the reverse

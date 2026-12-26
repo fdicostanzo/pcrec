@@ -3,9 +3,9 @@
 #include "opt/scan_choice.h"
 
 /* The ordinary scan can host every pattern without a start anchor. */
-static bool sc_no_anchor(const Nfa *nfa)
+static bool sc_no_anchor(const PcrecScanAsk *q)
 {
-    return !pcrec_nfa_has_start_anchor(nfa);
+    return !q->anchor;
 }
 
 /* First match (`PCREC_FIRST_ROW`); the last row is the fallback, never
@@ -17,9 +17,15 @@ static const PcrecScanRow scan_rows[] = {
     { "any-anchor", NULL,         PCREC_ENG_ATTEMPT },
 };
 
-const PcrecScanRow *pcrec_scan_choice(const Nfa *nfa)
+PcrecScanAsk pcrec_scan_ask_nfa(Ctx *cx, const Ast *root, const Nfa *nfa)
 {
-    return PCREC_FIRST_ROW(scan_rows, r, r->applies(nfa));
+    return (PcrecScanAsk){ .cx = cx, .root = root,
+                           .anchor = pcrec_nfa_has_start_anchor(nfa) };
+}
+
+const PcrecScanRow *pcrec_scan_choice(const PcrecScanAsk *q)
+{
+    return PCREC_FIRST_ROW(scan_rows, r, r->applies(q));
 }
 
 const PcrecScanRow *pcrec_scan_choice_of(Ctx *cx)
