@@ -10870,6 +10870,7 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING, his.** K262's fix lands after its repairs pass. The accepted cost: the needed-byte test behind the scan reads on once per call, so a program that calls again from each next position pays that read each time. `\G(?!(b+)+#)a(?=(@))` on all `a`, every start: 1.5 to 1.6 million instructions at 4 KB, 6 to 16 at 16 KB, 24 to 214 at 64 KB. Patterns searched backward from the end pay it too: `([a-z]+)+@$(?=(\n))`, 156 to 218 at 64 KB.
 - **Not affected:** one call, `^`, find-all by `_next`, match-here. Main already has this shape where the test stands in front (the same pattern without `\G`: 210 million).
 - **Filed with it, as told to him:** the possible cure, [REQ-TEST-LATE]. No go for it was asked.
+- **AS LANDED (main, 2026-12-26, 37b0b6ec8): the accepted cost did not land.** K262 is cured at the give-up (lanes k262late, k262one), so a program that moves the start up pays no read; what it pays is at most two more linear reads on a call that has already spent its budget. Text elsewhere moves: normal searches mean -0.7 %, worst +5.0 % by code generation (r384).
 
 ## D237 — `caret-price`: the one-pass search for a `^` on some branches is built (Frank, 2026-12-25, session 164)
 
