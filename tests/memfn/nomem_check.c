@@ -21,8 +21,8 @@
  * CASES: ask-none and ask-define (mf_wdecide's NONE and framed DEFINE ask
  * on a window FIND site), form-hash (mf_form_hash over a three-instance
  * id), hash-text (mf_form_hash_text over a text that grows its scratch),
- * and define: in a plain build mf_define on the same site makes NO heap
- * call (its storage is the caller's arena; K must be 0); in an MF_TRACE
+ * and define / emit: in a plain build mf_define (and mf_emit) on the same
+ * site makes NO heap call (its storage is the caller's arena; K must be 0); in an MF_TRACE
  * build (-DNM_TRACE, the kit built -DMF_TRACE) its trace checks allocate
  * and every refusal answers MF_NOMEM with an "out of memory" error.
  *
@@ -145,6 +145,10 @@ static mf_site run_site(const char *run)
 static const char *h_fn(void *u, uint32_t ref) { (void)u; (void)ref; return "nm_fn"; }
 static const char *h_tab(void *u, uint32_t ref) { (void)u; (void)ref; return "nm_tab"; }
 static const mf_hooks hooks = { .fn_name = h_fn, .table_name = h_tab, .miss = MF_MISS_N };
+/* mf_emit's one-call hooks: the define's, and the call's subject text */
+static const mf_hooks emit_hooks = { .fn_name = h_fn, .table_name = h_tab, .miss = MF_MISS_N,
+                                     .s = "s", .n = "n", .lo = "lo", .result = "r",
+                                     .indent = "" };
 
 static int32_t plan[MF_WPLAN_MAX];
 static uint16_t plan_term[MF_WPLAN_MAX];
@@ -200,8 +204,8 @@ static void t_simd_close(void *u) { (void)u; }
 
 /* ---- the cases ---------------------------------------------------------- */
 
-enum { C_ASK_NONE, C_ASK_DEFINE, C_FORM_HASH, C_HASH_TEXT, C_DEFINE };
-static const char *const case_name[] = { "ask-none", "ask-define", "form-hash", "hash-text", "define" };
+enum { C_ASK_NONE, C_ASK_DEFINE, C_FORM_HASH, C_HASH_TEXT, C_DEFINE, C_EMIT };
+static const char *const case_name[] = { "ask-none", "ask-define", "form-hash", "hash-text", "define", "emit" };
 static char long_text[6000];
 
 /* One call of case `c` on a fresh art; its rc, and the answer's bytes into
@@ -233,16 +237,23 @@ static int run_case(int c, char *ans, size_t cap, const char **err)
     case C_HASH_TEXT:
         rc = mf_form_hash_text(long_text, ans);
         break;
-    case C_DEFINE: {
-        txt fs = { 0 };
+    case C_DEFINE:
+    case C_EMIT: {
+        txt fs = { 0 }, bd = { 0 };
         mf_sink sk = { .u = &fs, .puts = t_puts, .vprintf = t_vprintf, .cmt_open = t_cmt_open,
                        .cmt_close = t_cmt_close, .cstr = t_cstr, .simd_open = t_simd_open,
                        .simd_close = t_simd_close };
+        mf_sink sb = sk;
+        sb.u = &bd;
         uint32_t h = 0;
-        rc = mf_define(art, &s, &hooks, &sk, &h);
-        if (!rc) snprintf(ans, cap, "%.*s", (int)(cap - 1), fs.p ? fs.p : "");
+        mf_result res;
+        rc = c == C_DEFINE ? mf_define(art, &s, &hooks, &sk, &h)
+                           : mf_emit(art, &s, &emit_hooks, &sb, &sk, &res);
+        if (!rc) snprintf(ans, cap, "%.*s|%.*s", (int)(cap / 2), fs.p ? fs.p : "",
+                          (int)(cap / 4), bd.p ? bd.p : "");
         *err = mf_art_error(art);
         free(fs.p);
+        free(bd.p);
         break;
     }
     }
@@ -252,8 +263,8 @@ static int run_case(int c, char *ans, size_t cap, const char **err)
 /* The floors (K35), hand-written: the heap calls each case's clean path
  * made when the check was born (2026-12-26, Mac, gcc-16 -O1: ask-none 4,
  * ask-define 15, form-hash 24, hash-text 4 by doubling to 6,000 bytes, the
- * trace build's define 26), set at half or under. */
-static const long floor_k[] = { 2, 7, 12, 2, 13 };
+ * trace build's define and emit 26 each), set at half or under. */
+static const long floor_k[] = { 2, 7, 12, 2, 13, 13 };
 
 int main(void)
 {
@@ -273,11 +284,12 @@ int main(void)
         int rc = run_case(c, ref, sizeof ref, &err);
         long k = nm_calls;
         check(rc == 0, "%s: the clean call answers %ld", case_name[c], rc);
+        if (rc && err) printf("      (%s)\n", err);
         check(nm_live == live0, "%s: the clean call strands %ld block(s)", case_name[c], nm_live - live0);
-        if (c == C_DEFINE && !trace) {
-            check(k == 0, "%s: a plain build's define takes %ld heap block(s) (its storage is the "
+        if ((c == C_DEFINE || c == C_EMIT) && !trace) {
+            check(k == 0, "a plain build's %s takes %ld heap block(s) (its storage is the "
                   "caller's arena)", case_name[c], k);
-            printf("ok   %s: plain build, 0 heap calls\n", case_name[c]);
+            if (!k) printf("ok   %s: plain build, 0 heap calls\n", case_name[c]);
             continue;
         }
         long fl = floor_k[c];
@@ -297,7 +309,7 @@ int main(void)
             }
             if (!strcmp(ans, "ROWS-WRITTEN")) bad_rows++;
             if (nm_live != live0) bad_live++;
-            if (c == C_DEFINE && (!err || !strstr(err, "out of memory"))) bad_err++;
+            if ((c == C_DEFINE || c == C_EMIT) && (!err || !strstr(err, "out of memory"))) bad_err++;
         }
         check(!bad_rc, "%s: %ld refused heap call(s) not answered MF_NOMEM", case_name[c], bad_rc);
         check(!bad_rows, "%s: %ld refused call(s) wrote the caller's rows", case_name[c], bad_rows);
