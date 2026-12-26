@@ -17,6 +17,10 @@
 # the ports in memfn/src/presence.c) and pcrec lays its parts out from their
 # links, so the plant moves to the kit's line that makes the same choice.
 # Here: the same plant as S277's re-aim (a REST member never verified).
+# [K262] TWO SITES since 2026-12-25 (lane k262late): a search asks for the whole
+# set before it gives up (src/gen/emit_vm.c `vm_emit_gave_up_exit`), so the
+# revert alone no longer moves an answer (S277 sees its text). The row takes
+# both away; the promise §9 tests is held by either.
 SAB_ID="S316-findings-k65-pick-decides-giveup"
 SAB_FILE="memfn/src/finder.c"
 SAB_SUITES="findings"
@@ -28,3 +32,7 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        k->order = FD_ORDER_REST;'
 SAB_AFTER='        k->verify = 0;   /* SABOTAGE S316: the K65 whole-set half never emitted */'
+SAB_FILE2="src/gen/emit_vm.c"
+SAB_COUNT2=1
+SAB_BEFORE2='        "        return %s__gave_up(subject, subject_length, attempt_position, (int)result);\n"'
+SAB_AFTER2='        "        (void)%s__gave_up; return (int)result; /* SABOTAGE S316 */\n"'
