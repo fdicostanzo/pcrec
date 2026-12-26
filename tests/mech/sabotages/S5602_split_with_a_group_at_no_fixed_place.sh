@@ -9,5 +9,5 @@ SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=vm-free-search --featur
 SAB_REACH_EXPECT="REACH-VM-ARTIFACT-UNDER-LEVER"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='           fit->caps_verdict == CAPV_FIXED && fit->prefilter &&'
-SAB_AFTER='           fit->prefilter &&   /* SABOTAGE S5602 */'
+SAB_BEFORE='           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&'
+SAB_AFTER='           cx->opt->engine != PCREC_ENGINE_VM &&   /* SABOTAGE S5602 */'

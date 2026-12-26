@@ -1699,15 +1699,16 @@ static bool vm_free_search_on(Ctx *cx)
 /* [ENG-TDFA] U4d THE SPLIT'S RULE, selection's part (fixcap_design.md section
  * 4.1): the captures are the only reason the DFA cannot be the whole artifact
  * (`others`, the AND over every other row), every group is unset or at a fixed
- * place, a prefilter is built, and the caller did not name the VM
+ * place, and the caller did not name the VM
  * (`--engine=vm` is the independent second derivation, whatever else is
- * passed). The driver asks the rest: the prefilter's language is the pattern's
- * own, and no split of this compile was declined. */
+ * passed). The driver asks the rest where it builds the prefilter, and so
+ * only where there is one: its language is the pattern's own, and no split of
+ * this compile was declined. */
 static bool split_open(Ctx *cx, const EngineFit *fit, unsigned others)
 {
     return fit->chosen == ENGM_VM && (others & ENGM_DFA) &&
-           fit->caps_verdict == CAPV_FIXED && fit->prefilter &&
-           cx->opt->engine != PCREC_ENGINE_VM && vm_free_search_on(cx);
+           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&
+           vm_free_search_on(cx);
 }
 
 /* Decides which of ENGM_DFA/ENGM_VM this pattern may build, whether the VM's

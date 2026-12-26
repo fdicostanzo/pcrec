@@ -17,9 +17,11 @@ find-all by one and by three; every group; nothing written where there is no mat
 THE WITNESSES, split_cases.tsv: one row or more per condition of the design's 4.1, per finish and per reader (4.7). Each row says
 which form it must take; its `stamps` must hold, and with a check build (--check-build) it must compile there to the same text,
 with the records its `records` column names.
+THE SEARCH ALONE (--entries BIN, split_entries.c): an artifact that exports the search and no iterator answers as the default form
+does from every start, those past the end and inside a character too.
 GIVE-UPS: a row of the `no-give-up` arm holds a text on which D's search gives up and the split's answers as libpcre2 does.
 
-Usage: split_check.py PCREC HARNESS WORKDIR [--check-build BIN] [--only text,answers,cases] [-j N]
+Usage: split_check.py PCREC HARNESS WORKDIR [--check-build BIN] [--entries BIN] [--only text,answers,cases] [-j N]
 Env: CC, GENCFLAGS, PCRE2_CFLAGS, PCRE2_LIBS. Prints PASS:/FAIL: lines and the trailer; exit 1 on a FAIL."""
 import argparse, collections, os, re, shlex, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -167,7 +169,7 @@ def text_of(t, opts, pat, args=()):
     x, y, z = (r.text if isinstance(r, Art) else r for r in (d, a, b))
     why = ['off: the denied artifact is not the default one'] if x != y else []
     if not isinstance(b, Art) or not isinstance(d, Art):
-        return why + (['not split: the refusals differ: %.80s / %.80s' % (x, z)] if x != z else []), None, 'refused'
+        return why + (['not split: the default and the lever\'s compile do not end alike: %.80s / %.80s' % (x, z)] if x != z else []), None, 'refused'
     if not b.split:
         cls = 'vm' if 'VM_SEARCH' in b.st else 'dfa'
         # the design's one exception (4.5): the machine with the lookarounds in it proves that nothing matches, so the
@@ -199,10 +201,35 @@ def grown(s):
     return re.sub(rb'<(\d+)\*([^>]+)>', lambda m: int(m[1]) * m[2], s)
 
 
+ALONE = [('byte', '(a)b'), ('utf8', '(é)b'), ('utf8', '(.)b'), ('byte', '(foo)[a-z]*(bar)'), ('byte', '(a)(b)$')]
+
+
+def search_alone(t, exe):
+    """`-Wno-unused-function`: a split that exports the search alone still carries the program its match-here entries would run
+    (no option of pcrec asks for such an artifact)."""
+    n = 0
+    for enc, pat in ALONE:
+        out = []
+        for form in ('split', 'default'):
+            r = subprocess.run([exe, enc, form, pat], capture_output=True, timeout=t.t_cc)
+            f = os.path.join(t.work, 'alone_%s.c' % form)
+            with open(f, 'wb') as h: h.write(r.stdout)
+            if r.returncode or b'__find' in r.stdout or (b'RX_VM_SEARCH "dfa"' in r.stdout) != (form == 'split'):
+                out.append('not the artifact asked for: ' + r.stderr.decode('utf8', 'replace')[:200])
+                break
+            c = subprocess.run(t.cc + t.cflags + ['-Wno-unused-function', '-DPROBE="%s"' % f, '-o', f[:-2], os.path.join(HERE, 'split_entries.c')],
+                               capture_output=True, text=True, timeout=t.t_cc)
+            out.append(subprocess.run([f[:-2]], capture_output=True, text=True, timeout=t.t_run).stdout if c.returncode == 0 else c.stderr[:300])
+        if len(out) != 2 or out[0] != out[1] or '1,' not in out[0]: bad('search alone: %s %s: %r' % (enc, pat, out)[:600])
+        else: n += 1
+    if n == len(ALONE): ok('search alone: %d artifacts with no iterator answer as the default form from every start' % n)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('pcrec'); ap.add_argument('harness'); ap.add_argument('work')
     ap.add_argument('--check-build')
+    ap.add_argument('--entries')
     ap.add_argument('--only', default='text,answers,cases')
     ap.add_argument('--list', help='write a line per split corpus pattern here: opts, pattern in hex')
     ap.add_argument('-j', type=int, default=os.cpu_count() or 4)
@@ -315,6 +342,7 @@ def main():
                 else: n += 1
             if n and n == len(hard): ok('no-give-up: %d patterns whose default search gives up are answered' % n)
             elif not hard: bad('no-give-up: no row')
+            if a.entries: search_alone(t, os.path.abspath(a.entries))
     print('checks passed: %d\nchecks failed: %d' % (F.npass, F.nfail))
     return 1 if F.nfail else 0
 

@@ -9,32 +9,33 @@
 #           a TAB there), or on none where it begins with `!`; - none
 # subjects  `|` between them, Python string escapes; `<30*a>` is thirty of them. The checker adds its own near them (not to `no-give-up`)
 arm	opts	args	form	stamps	records	pattern	subjects
-plain	-	-	split	DFA_SCAN=cover	-	(a)b	ab|xabab|ba
+plain	-	-	split	DFA_SCAN=cover	ROW FINISH vm verify-at finish-vm ask AT;!ROW FINISH vm \S+ finish-vm ask (SPAN|NOMATCH)	(a)b	ab|xabab|ba
 plain	-	-	split	-	-	(foo)[a-z]*(bar)	foobar|xfooabarbar foobar
 plain	i	-	split	-	-	x(a)[b-d]*y	XaBcY|xay
 plain	u	-	split	-	-	(é)b+	éb|xébb|éé
 one-guard	u	-	split	-	-	x(é+)y	xéy|xééy xy
 never	-	-	dfa	DFA_SCAN=empty	-	(a)\b(b)	-
 never	-	-	empty	DFA_SCAN=empty	-	((?=abc)z)	-
-c1-only-captures	-	-	vm	-	-	(foo)(?=.{0,20}bar)	foo bar|foo|xfooabar
-c1-only-captures	-	-	vm	-	-	(a)(?=.{100}b)	-
-c1-only-captures	-	-	vm	-	-	(a)(?<!q.{0,12}a)c	ac|qxac|xac
-c1-only-captures	u	-	vm	-	-	(\w)(?=.{0,20}é)	aé|ab é|ab
-c1-only-captures	-	-	vm	-	-	(a)(b)\2	abb|ab
-c2-fixed	-	-	vm	-	-	(a|bc)(d)*e	ade|bce|adde
-c3-prefilter	-	-fno-prefilter	vm	VM_PREFILTER=none	-	(a)b	ab|xabab
-c3-prefilter	-	-	vm	VM_PREFILTER=none	-	(a)?	a|b
-c3-prefilter	-	-	vm	VM_PREFILTER=none	-	([a-z]*)	a|bc1
+declined	-	-	vm	-	fallback \S+ decline-split.*fb-split$	(foo)(?=.{0,20}bar)	foo bar|foo|xfooabar
+declined	-	-	vm	-	fallback \S+ decline-split.*fb-split$	(a)(?=.{100}b)	-
+declined	-	-	vm	-	fallback \S+ decline-split.*fb-split$	(a)(?<!q.{0,12}a)c	ac|qxac|xac
+declined	u	-	vm	-	fallback \S+ decline-split.*fb-split$	(\w)(?=.{0,20}é)	aé|ab é|ab
+c1-only-captures	-	-	vm	-	!decline-split	(a)(b)\2	abb|ab
+c1-only-captures	-	-	vm	-	!decline-split	(?>(a)(b))	ab|xab
+c2-fixed	-	-	vm	-	!decline-split	(a|bc)(d)*e	ade|bce|adde
+c3-prefilter	-	-fno-prefilter	vm	VM_PREFILTER=none	!decline-split	(a)b	ab|xabab
+c3-prefilter	-	-	vm	VM_PREFILTER=none	!decline-split	(a)?	a|b
+c3-prefilter	-	-	vm	VM_PREFILTER=none	!decline-split	([a-z]*)	a|bc1
 c3-prefilter	-	-fprefilter	split	VM_PREFILTER=hybrid	-	([a-z]*)	a|bc1
-c4-exact	u	-	vm	VM_PREFILTER=none	-	(\p{L}{4})x	abcdx|éabcx
-c4-exact	u	-	vm	VM_PREFILTER_LANG=count-collapsed	-	^(\p{L}{3})$	abc|éab
-c4-exact	u	-	vm	VM_PREFILTER_LANG=count-collapsed	-	(\p{L}{3}\p{N}{3})	abc123|éab123
-c4-exact	u	-	vm	-	-	(\w{30})\p{L}{10}	-
-c4-exact	-	-fprefilter-collapse	vm	VM_PREFILTER_LANG=count-collapsed	-	x([a-z]{3})y	xabcy|xaby
+declined	u	-	vm	VM_PREFILTER=none	fallback \S+ decline-split.*fb-split$	(\p{L}{4})x	abcdx|éabcx
+declined	u	-	vm	VM_PREFILTER_LANG=count-collapsed	fallback \S+ decline-split.*fb-split$	^(\p{L}{3})$	abc|éab
+declined	u	-	vm	VM_PREFILTER_LANG=count-collapsed	fallback \S+ decline-split.*fb-split$	(\p{L}{3}\p{N}{3})	abc123|éab123
+declined	u	-	vm	-	fallback \S+ decline-split.*fb-split-term$	(\w{30})\p{L}{10}	-
+c4-exact	-	-fprefilter-collapse	vm	VM_PREFILTER_LANG=count-collapsed	!decline-split	x([a-z]{3})y	xabcy|xaby
 c4-exact	-	-	split	VM_PREFILTER_LANG=exact	-	x([a-z]{3})y	xabcy|xaby
-c5-asked-vm	-	--engine=vm -fprefilter	vm	VM_PREFILTER=hybrid	-	(a)b	ab|xabab
-c7-size-term	-	--tune=-1	vm	-	-	(a)x*foo[a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d](?:(?:[a-c]x|[b-d]y){2,30}(?:[a-c]x|[b-d]y){2,8}){1,2}	-
-c7-size-term	-	-	vm	-	-	(a)x*foo[a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d](?:(?:[a-c]x|[b-d]y){2,30}(?:[a-c]x|[b-d]y){2,30}){1,3}	-
+c5-asked-vm	-	--engine=vm -fprefilter	vm	VM_PREFILTER=hybrid	!decline-split	(a)b	ab|xabab
+c7-size-term	-	--tune=-1	vm	-	fallback \S+ decline-split.*fb-split-term$	(a)x*foo[a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d](?:(?:[a-c]x|[b-d]y){2,30}(?:[a-c]x|[b-d]y){2,8}){1,2}	-
+c7-size-term	-	-	vm	-	fallback \S+ decline-split.*fb-split-term$	(a)x*foo[a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d][a-c][b-d](?:(?:[a-c]x|[b-d]y){2,30}(?:[a-c]x|[b-d]y){2,30}){1,3}	-
 product	-	-	split	-	-	((?:a(?*!q)|aq)(?:xy){0,4}q)	aqxyq|aq|axyq|aqq
 product	-	-	split	-	-	((?<!a|bc)z)	z|az|bcz|cz
 primed	-	-	split	-	-	((?<=xyz)a+xyz)	xyzaxyz|xyzaxyzaaxyz|axyz

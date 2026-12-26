@@ -24,6 +24,13 @@ scaffolding version, which changes far more often than a release does. See
   are ordinary characters. Such a pattern has no capture groups and runs on
   the DFA only, so one that grows past a limit is refused.
 
+- **`<PREFIX>_VM_SEARCH`, on every VM artifact, and `-fno-vm-free-search`**
+  (`docs/spec/match_api.md` §6.3.5, `docs/spec/tuning.md` §2.63). The macro
+  says which engine finishes a search. It reads `"vm"` on every artifact
+  today: the other form, a search that takes the capture groups from the DFA's
+  answer and never runs the backtracking program, is built and tested but is
+  off, and the option that denies it changes nothing until it is on.
+
 ### Changed
 
 - **What to look for is picked by its price in processor cycles**, so a

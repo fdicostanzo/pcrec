@@ -39,7 +39,15 @@ if [ -z "$CHECK" ] && [ "$ONLY" != text ]; then
     fi
     CHECK="$WORKDIR/check/pcrec-harness"
 fi
+# The artifact that exports the search alone, which only a program linked with the library can ask for.
+. "$ROOT_DIR/tests/lib/unit_cc.sh"
+LIBPCREC="$(dirname "$PCREC")/libpcrec.a"
+if ! unit_build "$WORKDIR/split_entries" "$SCRIPT_DIR/split_entries.c"; then
+    echo "FAIL: vm-free-search: split_entries.c does not build"
+    printf 'checks passed: 0\nchecks failed: 1\n'
+    exit 1
+fi
 export CC GENCFLAGS PCRE2_CFLAGS PCRE2_LIBS
 # [K37] a bound for a hang; every compile and every run has its own inside.
 "$TIMEOUT_BIN" 3600 python3 -I "$SCRIPT_DIR/split_check.py" "$PCREC" "$HARNESS_BIN" "$WORKDIR" --only "$ONLY" \
-    ${CHECK:+--check-build "$CHECK"} -j "$JOBS"
+    ${CHECK:+--check-build "$CHECK"} --entries "$WORKDIR/split_entries" -j "$JOBS"

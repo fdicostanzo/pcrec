@@ -4426,7 +4426,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * machine because it picks the lowering below: the DFA, where
              * selection left the split open, the row above keeps the
              * pattern's own language and no split of this compile was
-             * declined (fixcap_design.md section 4.1, conditions 4 and 6). */
+             * declined (fixcap_design.md section 4.1, conditions 4 and 6; its
+             * condition 3, a prefilter is built, is this block's own). */
             if (cx.job->fit.split_open && !collapse && !split_denied) {
                 cx.job->fit.search = ENGM_DFA;
                 cx.product.dfa = true;   /* the search is built from the product */

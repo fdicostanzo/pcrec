@@ -32,9 +32,9 @@ counts; class patterns of fixed width can search slower without a match, as thei
   its asker, r233 F2's one-writer census; r359 fixed; no byte moved), U4b one `.rxt` target's listing (§12, `--target`) LANDED
   (2026-12-25, r361). U4c LANDED (2026-12-25; r364 fixed): a full DFA artifact reports fixed-place groups under
   `--engine=dfa`, and by default where no VM can run the pattern (`&`, a UCP boundary in utf8); no earlier artifact
-  moved, no abi event. U4d is NEXT, the split of the 471, as FOUR units (lane capdesign5; §9):
+  moved, no abi event. U4d, the split of the 471, is FOUR units (§9):
 i the reverse floor (D208 add. 10; BUILT, lane backfloor, tuning §2.62), ii groundwork, no mover, BUILT (lane/capu4d2),
-iii the split built switched off (the one abi step, `RX_VM_SEARCH`, `-fno-vm-free-search`), iv switched on, which alone waits for the timing
+iii the split built switched off, BUILT (lane/capu4d3; abi 121, `RX_VM_SEARCH`, `-fno-vm-free-search`, tuning §2.63), iv switched on, which alone waits for the timing
 rule (§6). D208 add. 9, 10: fix search choice before iv. New split conditions: no `--engine=vm`, no live counter loop (§4.1).
 - Next after U4: group 0 at a fixed place, `(?<0>B)` (§7), then tag edges (§8).
 - U5 the VM consumer: DEFERRED (D77).
