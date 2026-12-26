@@ -66,13 +66,14 @@ int main(int ac, char **v)
         } else {
             long k[3]; int bad[3] = { 0 }; double *S = malloc(sizeof(double) * 12 * (size_t)reps);
             for (int j = 0; j < 3; j++) { double z = now(); pass(j, call); z = now() - z; k[j] = z >= ns ? 1 : (long)(ns / z) + 1; if (k[j] > 4) { z = now(); for (long i = 0; i < k[j]; i++) pass(j, call); z = (now() - z) / (double)k[j]; k[j] = z >= ns ? 1 : (long)(ns / z) + 1; } }
+            int full = reps; if (k[0] == 1) { double z = now(); pass(0, call); if (now() - z > 2e7 && reps > 3) reps = 3; }   /* a pass over 20 ms: three samples */
             for (int q = 0; q < reps; q++) for (int a = 0; a < 3; a++) {
                 int j = ((q & 1 ? 2 - a : a) + q / 2 + atoi(v[2])) % 3; pass(j, call); double z = sample(j, call, k[j], r[j].h, o); bad[j] |= (int)o[3];
                 for (int w = 0; w < 3; w++) S[(j * 4 + w) * reps + q] = o[w]; S[(j * 4 + 3) * reps + q] = z;
             }
             for (int j = 0; j < 3; j++) { double y[4]; for (int w = 0; w < 4; w++) y[w] = med(S + (j * 4 + w) * reps, reps);
                 printf("%s\t%c\t%s\t%s\t%d\t%.1f\t%.1f\t%.2f\t%.1f\n", v[2], call, strrchr(path, '/') + 1, T[j].n, bad[j] | !same, y[0], y[1], y[2], y[3]); }
-            free(S);
+            free(S); reps = full;
         }
         fflush(stdout); free(s);
     }

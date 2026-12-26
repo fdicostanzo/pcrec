@@ -1,7 +1,7 @@
 """builds and COUNTS the timed population (no timing).   build.py [WORD]      env J (processes, default 4), OUT (default scratch/carettime/b)
 A row = one pattern in one encoding (pop.py). Three artifacts, gcc -O2: `ta` today (build/pcrec), `tb` the same under another name, `nw` (build/pcrec-harness --harness=one-pass-caret).
 OUT/KEY/{x,t/*}; OUT.rows.tsv one line a row; OUT.cells.tsv one line a cell: key grp enc text bytes call kind named matches rc_today rc_new ins_today ins_new state pattern
-state: ok | long (a pass over CAP instructions: counted, not timed) | WRONG (the answers differ) | lost (no count in 20 s) | still-moved (a `still` pattern that moved)
+state: ok | long (a pass over CAP instructions: counted, not timed) | WRONG (the answers differ, or only the new search gives up) | lost (no count in 20 s) | still-moved (a `still` pattern that moved)
 A `listed` or `later` pattern gets three more texts, picked by counts at 4 KiB from the words of its own machine (reread_evidence/census.py): `worst` (the page's, as recorded),
 `dense` (the most matches a byte), `none` (no match, the largest new over today)."""
 import os,sys,random,re,subprocess,hashlib,collections
@@ -12,7 +12,8 @@ S='/var/tmp/pcrec-pcrec/scratch/carettime';OUT=os.environ.get('OUT',S+'/b');W=os
 def pc(tool,extra,enc,pat,pre,o):return subprocess.run([W+'/build/'+tool,*extra,'-p',pre,'--features','all','-fno-comments','-e',enc,'-o',o,'--pattern',pat.encode('latin1')],capture_output=True,timeout=100)
 def kind(grp,text,call,n,m,end):
     if call=='M':return 'exactly here'
-    if grp in('listed','later','still'):return 'ordinary' if text.startswith('ord-') else 'listed worst'
+    if grp in('listed','later','still') and text.startswith('ord-'):return 'ordinary'
+    if grp=='listed':return 'listed worst'
     if not m:return 'no match'
     z=n if call=='A' else end                                    # one search: the text it had to cover
     return 'one match' if z>200*m else 'long matches' if z>=40*m else 'short matches'
@@ -25,7 +26,7 @@ def one(r):
             if q.returncode:row['why']='refused '+pre+' '+q.stderr.decode('latin1')[:100].replace('\n',' ');return row,[]
             z=subprocess.run(['gcc','-O2','-w','-c',f'{d}/{pre}.c','-o',f'{d}/{pre}.o'],capture_output=True,text=True,timeout=300)
             if z.returncode:row['why']='gcc '+z.stderr[:100].replace('\n',' ');return row,[]
-        a,b=(open(f'{d}/{x}.c',encoding='latin1').read() for x in('ta','nw'));norm=lambda c,x:re.sub(r'\b%s_'%x,'rx_',c).replace(x.upper()+'_','RX_').replace(x+'.h','rx.h')
+        a,b=(open(f'{d}/{x}.c',encoding='latin1').read() for x in('ta','nw'));norm=lambda c,x:re.sub(r'\b%s(?=_|\b)'%x,'rx',c).replace(x.upper()+'_','RX_').replace(x+'.h','rx.h')
         row['moved']=str(int(norm(a,'ta')!=norm(b,'nw')));st=lambda c,x:(re.search(r'#define %s_DFA_SCAN "([^"]*)"'%x,c) or [0,'-'])[1];row['scan']=st(a,'TA')+'>'+st(b,'NW')
         row['size']=' '.join(str(sum(map(int,subprocess.run(['size',f'{d}/{x}.o'],capture_output=True,text=True).stdout.splitlines()[1].split()[:2]))) for x in('ta','nw'))
         z=subprocess.run(['gcc','-O2','-w','-I',d,H+'/drv.c',d+'/ta.o',d+'/tb.o',d+'/nw.o','-o',d+'/x'],capture_output=True,text=True)
@@ -57,7 +58,7 @@ def one(r):
                 if c=='S' and out and out[-1][5]=='A' and out[-1][3]==f'{nm}.{n}' and out[-1][8]==0:continue    # no match: the first search IS the find-all
                 l=ask([(c,f)],20)
                 if not l or len(l[0])<10:out.append((key,r['grp'],enc,f'{nm}.{n}',len(b),c,'-',named,'','','','','','lost',show));continue
-                l=l[0];m,end,ra,rn,same,ia,ib=(int(float(v)) for v in l[3:10]);state='WRONG' if not same and ra==0 and rn==0 or not same and ra<0 and rn<0 and ra!=rn else 'long' if max(ia,ib)>CAP else 'ok'
+                l=l[0];m,end,ra,rn,same,ia,ib=(int(float(v)) for v in l[3:10]);state='WRONG' if not same and ra==rn or rn<0<=ra else 'long' if max(ia,ib)>CAP and r['grp']!='page' else 'ok'
                 out.append((key,r['grp'],enc,f'{nm}.{n}',len(b),c,'gave up' if ra or rn else kind(r['grp'],nm,c,len(b),m,end),named,m,ra,rn,ia,ib,'still-moved' if r['grp']=='still' and row['moved']=='1' else state,show))
         return row,out
     except Exception as e:row['why']=type(e).__name__+' '+str(e)[:150].replace('\n',' ');return row,[]
