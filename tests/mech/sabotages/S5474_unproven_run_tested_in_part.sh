@@ -11,5 +11,5 @@ SAB_DESC="the needed run is stated OPTIONAL behind or ahead of any DFA scan, so 
 SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "([a-z]+)+qxjzqxj@eeeee\$(?=(\n))" && grep -q "^#define RX_VM_PREFILTER \"hybrid\"" "$REACH_TMP/o.c" && grep -q "^#define RX_REQ_WHY \"emitted\"" "$REACH_TMP/o.c" && echo REACH-K262-LONG-RUN'
 SAB_REACH_EXPECT="REACH-K262-LONG-RUN"
 SAB_COUNT=1
-SAB_BEFORE='        p[k].need = req_entry_need(scan_proves_run(cx, run));'
+SAB_BEFORE='        p[k].need = req_entry_need(run_proven);'
 SAB_AFTER='        p[k].need = req_entry_need(site_kind_of(cx, SKS_PRE) != MF_SK_VM_ATTEMPT);   /* SABOTAGE S5474 */'

@@ -18,7 +18,9 @@ give-ups new against BASE (must be 0, D158), give-ups cured, give-ups left,
 and ABSENT, the defect itself: a give-up on a text without the needed byte or
 run the artifact stamps (0 on the new side, over 0 on BASE, or the run reached
 no witness and certifies nothing). Only patterns that ran are counted: ABSENT
-over ALL patterns needs `--sample` at `-n`.
+over ALL patterns needs `--sample` at `-n`. REFUSED-new counts the patterns the
+new compiler refuses and BASE compiles; it must be 0 too (review r379 A: a byte,
+a repeat, a class and an erased lookbehind ended in an internal error).
 
 `--long`: every pattern also holds a literal of 9 to 20 bytes, on texts that
 hold all of it, or only a part (review r377 F1: of a needed run over 8 bytes a
@@ -51,14 +53,23 @@ FLAGS = [(), (), (), ('-fprefilter-collapse',), ('-fprefilter-collapse', '-fno-r
          ('-fno-rev-end',), ('-e', 'utf8')]
 SUBJ = [b'a' * 18, b'a' * 18 + b'@', b'a' * 17 + b'@@', b'a' * 17 + b'\n', b'b' + b'a' * 17,
         b'a' * 9 + b'@' + b'a' * 9, b'a' * 9 + b'b' + b'a' * 9 + b'@', b'a@', b'a@@@', b'']
+# review r379: a byte the scan proves, a repeat, a class, and an erased
+# lookaround for a byte it does not prove
+HEADS = ['Z', '"', '@', 'q', '']
+REPEATS = [r'(\w+)', '[ab]+', '([a-z]+)+', '(a|bc|de)', '(a+)+', '']
+CLASSES = ['', '[a-z]', '[a-z]{3}', '[a-z]{8}', r'\s[A-Z]{3}', '[ab]{17}']
+ENDLOOKS = ['(?<=(s))', '(?<=(a))', '(?<=(s)a)', '(?=(s))', '(?=([.!]))', r'(?=(\d))', '(?=(@))',
+            '(?<=(s))(?=(@))']
 LONGS = ['qxjzqxj@eeeee', 'zqxjzqxjeeeeeeee', 'eeeeeeee~#~#~#~#', 'qxjzqxjzq', '@qxjzqxjzqxjzqxjzqx#',
          'eeeeeeeeqxjz', 'abababababqx']
 
 
-def subjects(lit):
-    """The texts of a pattern; with a long literal, also around it, cut, and split."""
+def subjects(pat, lit):
+    """The texts of a pattern; with a long literal, also around it, cut, and split;
+    with a head byte (HEADS), also behind it, with and without the other needed byte."""
     if not lit:
-        return SUBJ
+        h = pat[:1].encode() if pat[:1] in HEADS else b''
+        return SUBJ + [h + b'a' * 18 + e for e in (b'', b's', b's@', b'.', b'7', b' ABC7') if h]
     # about 12 letters in a row: a give-up at 4,000 steps, still cheap for libpcre2
     b = lit.encode()
     a = b'a' * max(2, 12 - len(re.match('[a-z]*', lit).group()))
@@ -67,6 +78,9 @@ def subjects(lit):
 
 
 def gen(r, long):
+    if not long and r.random() < .15:
+        return (r.choice(HEADS) + r.choice(REPEATS) + r.choice(CLASSES) + r.choice(ENDLOOKS)
+                + r.choice(PINS), r.choice(FLAGS), '')
     def look():
         return r.choice(['(?=%s%s)', '(?!%s%s)', '(?=%s%s)']) % (r.choice(NESTS), r.choice(ENDS))
     body = r.choice([
@@ -176,7 +190,7 @@ def one(job):
         b, eb = emit(new, pat, fl, srcs[1], budget)
         if a is None or b is None:
             if (a is None) != (b is None):
-                return 'refusal-moved', pat, fl, (ea or eb)[:200]
+                return ('REFUSED-new' if b is None else 'refused-base'), pat, fl, (ea or eb)[:200]
             return ('refused-internal' if 'internal error' in ea else 'refused'), pat, fl, ''
         if a == b and not forced:
             return 'unmoved', pat, fl, ''
@@ -185,7 +199,7 @@ def one(job):
             return 'oracle-refuses', pat, fl, ''
         res, first = collections.Counter(), {}
         libs = [load(s) for s in srcs]
-        for t in subjects(lit):
+        for t in subjects(pat, lit):
             for at in range(len(t) + 1):
                 want, got = orc.find(t, at, libs[1][1]), []
                 for lib, n, _ in libs:
@@ -237,7 +251,7 @@ def main():
     with concurrent.futures.ProcessPoolExecutor(a.jobs) as ex:
         for kind, pat, fl, x in ex.map(one, jobs, chunksize=50):
             tot[kind] += 1
-            if kind in ('refusal-moved', 'refused-internal'):
+            if kind in ('REFUSED-new', 'refused-base', 'refused-internal'):
                 print(kind, repr(pat), ' '.join(fl), x)
             if not isinstance(x, tuple):
                 continue
@@ -251,7 +265,9 @@ def main():
     print('patterns:', dict(tot), 'of', len(jobs), '(part %s of %d)' % (a.part, whole))
     print('search calls:', dict(cells))
     print('patterns with such a call:', dict(pats))
-    bad = cells['WRONG'] or cells['NEW'] or cells['ABSENT-new'] or tot['refusal-moved'] or not cells['ABSENT-base']
+    bad = cells['WRONG'] or cells['NEW'] or cells['ABSENT-new'] or tot['REFUSED-new'] or not cells['ABSENT-base']
+    print('gates: WRONG %d, NEW %d, ABSENT-new %d, REFUSED-new %d (each must be 0); ABSENT-base %d (over 0)' %
+          (cells['WRONG'], cells['NEW'], cells['ABSENT-new'], tot['REFUSED-new'], cells['ABSENT-base']))
     print('k262_giveup_sweep: DONE rc=%d' % bool(bad))
     return 1 if bad else 0
 

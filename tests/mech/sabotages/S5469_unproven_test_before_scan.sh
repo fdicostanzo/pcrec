@@ -9,6 +9,8 @@ SAB_DESC="the needed-byte test that a scan does not make redundant is emitted in
 SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "^(?=([a-z]+)+@)a(?=(@))" && grep -q "^#define RX_REQ_WHY \"emitted\"" "$REACH_TMP/o.c" && grep -q "^#define RX_REQ_HANDOFF \"none\"" "$REACH_TMP/o.c" && echo REACH-K262-TEST-AFTER-SCAN'
 SAB_REACH_EXPECT="REACH-K262-TEST-AFTER-SCAN"
 SAB_COUNT=1
-SAB_BEFORE='    if (!pcrec_artifact_has_dfa_scan(cx) || scan_proves_needed(cx)) return false;'
-SAB_AFTER='    if (cx) return false;   /* SABOTAGE S5469 */
-    if (!pcrec_artifact_has_dfa_scan(cx) || scan_proves_needed(cx)) return false;'
+SAB_BEFORE='    return req_admit(cx) == REQ_ADMIT_BEHIND_SCAN;'
+SAB_AFTER='    (void)cx;
+    return false;   /* SABOTAGE S5469 */'
+
+# RE-AIMED 2026-12-25 (lane k262fix2, r379), intent re-verified: the place is the PRESENCE row `behind-scan`; the plant writes the test in front all the same.

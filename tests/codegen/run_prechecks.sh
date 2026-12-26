@@ -1409,8 +1409,8 @@ done < <(sed -n 's/^pattern //p' "$ROOT_DIR/tests/base/literals.rxt" \
 # whole step budget, and there the pre-check is the no-match proof that bounds
 # the call. G2 may decline only where a hybrid DFA runs in front that itself
 # refuses a text without the needed bytes (K262: a scan that finds too much may
-# not) or the program is frameless (it cannot backtrack). The `dominated` rows
-# ask the same of the backward scan. The rows are the same pattern shape through every arm, so each
+# not, and the test then stands behind it) or the program is frameless (it cannot
+# backtrack). The `dominated` rows ask the same of every other scan. The rows are the same pattern shape through every arm, so each
 # pair differs by exactly the fact the arm reads; the flags are the route.
 # The answer-level witness is tests/base/k64_precheck_forced_vm.rxt.
 while IFS='%' read -r pat flags want why; do
@@ -1436,6 +1436,9 @@ done <<'ROWS'
 ([a-z]+)+@{3}$%%dominated%the backward scan of the exact language refuses a text without @@@
 ([a-z]+)+@{3}$%-fprefilter-collapse%emitted%K262: the backward scan of the collapsed language takes one @ for three
 (?>([a-z]+)+)@$%%dominated%the backward scan with an atomic group erased still needs the @
+Z(\w+)(?<=(s))%%emitted%K262, r379 A: the scan proves the Z and not the s, whose lookbehind is erased
+Z(\w+)\s[A-Z]{3}(?=(\d))%%emitted%K262: the scan's memchr finds the Z, and the digit behind the run is not proven
+Z(\w+)\s[A-Z]{3}\d%%dominated%the same run consumed: the scan proves it, and its memchr is the cheaper test
 ^[a-z]+@%--engine=vm%one-attempt%frameless forced VM: the program never pushes a frame, so the attempt is linear
 ROWS
 # ... and each row really took the route its reason names, or the pair above
@@ -1470,9 +1473,9 @@ for w in '([a-z]+)+@{3}$|-fprefilter-collapse' '(?>([a-z]+)+)@$|'; do
     fi
 done
 
-# ... and WHERE the test stands (K262): behind the scan where the scan reads
-# little and proves nothing of the needed bytes (`after`), else in front of it
-# (`before`). A cost only, so no answer case sees it. The body is read up to
+# ... and WHERE the test stands (K262): behind the scan where a test in front
+# would save nothing and the scan leaves a needed byte or run unproven
+# (`after`, the row `behind-scan`), else in front of it (`before`). A cost only, so no answer case sees it. The body is read up to
 # its attempt loop, so a test asked once an attempt reads `absent`.
 while IFS='%' read -r pat flags want why; do
     [ -n "$pat" ] || continue
@@ -1494,6 +1497,11 @@ done <<'ROWS'
 ([a-z]+)+@{3}$%-fprefilter-collapse%after%the backward scan of the collapsed language
 (?=([a-z]+)+@)a(?=(@))%%before%every start: the test moves the scan's
 ^([a-z]+)+[0-9]{3}@%-fprefilter-collapse%before%one start, count-collapsed
+Z(\w+)\s[A-Z]{3}(?=(\d))%%after%the scan is one memchr for the Z, which refuses the text by itself (r379 B)
+"(\w+)[a-z]{3}(?=([.!]))%%after%the same for the quote
+q(a|bc|de)[a-z]{8}%-fprefilter-collapse%after%the same under a collapsed count
+([a-z]+)+[0-9]{3}(?=(\d))%%after%a run of classes, which would save nothing ahead of the scan
+([a-z]+)+qxjzqxj@eeeee(?=(\n))%%before%every start: the test in front pays for itself
 ROWS
 
 # ... and the ANSWER of a FRAMELESS program behind a scan that does not prove

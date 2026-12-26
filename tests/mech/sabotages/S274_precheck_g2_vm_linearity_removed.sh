@@ -26,10 +26,8 @@ SAB_REACH='"$PCREC" --features all --engine=vm -p rx -o "$REACH_TMP/o.c" --patte
 SAB_REACH_EXPECT="REACH-K64-FRAMED-VM-KEEPS-PRECHECK"
 SAB_COUNT=1
 SAB_BEFORE='        return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound") &&
-               ((!cx->job->fit.prefilter_collapsed && scan_proves_needed(cx)) ||
+               ((cx->job->fit.prefilter && !cx->job->fit.prefilter_collapsed) ||
                 cx->job->vm_frameless);'
 SAB_AFTER='        return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound");   /* SABOTAGE S274: K64 linearity conjunct removed */'
 
 # RE-AIMED 2026-10-08 BY [START-TABLE] C5b (lane stc5b), intent re-verified: the VM arm's anchor conjunct reads BOUND(CR_VM) through the walk; the plant still removes the K64 linearity conjunct alone.
-
-# RE-AIMED 2026-12-25 (lane k262, K262), intent re-verified: the exactness conjunct is `scan_proves_needed` beside "not count-collapsed"; the plant is unchanged.

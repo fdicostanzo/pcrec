@@ -618,3 +618,1470 @@ ms 3 "aaaaaaaaaaaaaaaaaa\xc3\xa9\x0a" 3 20
 g 1 3 18
 g 2 20 21
 
+# A BYTE THE SCAN PROVES BESIDE ONE IT DOES NOT (review r379 A): these ended in an
+# internal error, or gave up where the `s` or the `@` is missing.
+# pcre2-only
+pattern Z([a-z]+)+(?<=(s))(?=(\n))
+features all
+budget steps=10000
+n "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 1 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 2 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 3 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 4 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 5 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 6 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 7 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 8 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 9 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 10 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 11 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 12 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 13 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 14 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 15 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 16 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 17 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 18 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 19 "Zaaaaaaaaaaaaaaaaaa\x0a"
+ns 20 "Zaaaaaaaaaaaaaaaaaa\x0a"
+m "Zaaaaaaaaaaaaaaaaaas\x0a" 0 20
+g 1 1 20
+g 2 19 20
+g 3 20 21
+n "Zaaaaaaaaaaaaaaaaaas"
+
+# pcre2-only
+pattern Z([a-z]+)+[a-z](?<=(s))(?=(@))
+features all
+budget steps=10000
+n "Zaaaaaaaaaaaaaaaaaa"
+ns 1 "Zaaaaaaaaaaaaaaaaaa"
+ns 2 "Zaaaaaaaaaaaaaaaaaa"
+ns 3 "Zaaaaaaaaaaaaaaaaaa"
+ns 4 "Zaaaaaaaaaaaaaaaaaa"
+ns 5 "Zaaaaaaaaaaaaaaaaaa"
+ns 6 "Zaaaaaaaaaaaaaaaaaa"
+ns 7 "Zaaaaaaaaaaaaaaaaaa"
+ns 8 "Zaaaaaaaaaaaaaaaaaa"
+ns 9 "Zaaaaaaaaaaaaaaaaaa"
+ns 10 "Zaaaaaaaaaaaaaaaaaa"
+ns 11 "Zaaaaaaaaaaaaaaaaaa"
+ns 12 "Zaaaaaaaaaaaaaaaaaa"
+ns 13 "Zaaaaaaaaaaaaaaaaaa"
+ns 14 "Zaaaaaaaaaaaaaaaaaa"
+ns 15 "Zaaaaaaaaaaaaaaaaaa"
+ns 16 "Zaaaaaaaaaaaaaaaaaa"
+ns 17 "Zaaaaaaaaaaaaaaaaaa"
+ns 18 "Zaaaaaaaaaaaaaaaaaa"
+ns 19 "Zaaaaaaaaaaaaaaaaaa"
+m "Zaas@" 0 4
+g 1 1 3
+g 2 3 4
+g 3 4 5
+n "Zaasb@"
+n "Zaas"
+
+# THE TEST STANDS BEHIND A SCAN THAT IS ONE memchr (review r379 B), and is still
+# asked: the scan accepts, the run is missing.
+# pcre2-only
+pattern Z([a-z]+)+\s[A-Z]{3}(?=(\d))
+features all
+budget steps=10000
+n "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 1 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 2 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 3 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 4 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 5 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 6 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 7 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 8 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 9 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 10 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 11 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 12 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 13 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 14 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 15 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 16 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 17 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 18 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 19 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 20 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 21 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 22 "Zaaaaaaaaaaaaaaaaaa ABC"
+ns 23 "Zaaaaaaaaaaaaaaaaaa ABC"
+m "Zaaaaaaaaaaaaaaaaaa ABC7" 0 23
+g 1 1 19
+g 2 23 24
+m "xZa ABC7 " 1 7
+g 1 2 3
+g 2 7 8
+
+# pcre2-only
+pattern "(\w+)[a-z]{3}(?=([.!]))
+features all
+budget steps=10000
+n "\x22aaaaaaaaaaaaaaaaaa"
+m "\x22aaaaaaaaaaaaaaaaaa." 0 19
+g 1 1 16
+g 2 19 20
+n "\x22aaa."
+m "\x22aaaa." 0 5
+g 1 1 2
+g 2 5 6
+n "aaaa!\x22"
+m "\x22a \x22bbbb!" 3 8
+g 1 4 5
+g 2 8 9
+
+# pcre2-only
+pattern Z(a|bc|de)+[a-z]{8}(?=([0-9]))
+features all
+budget steps=10000
+n "Zaaaaaaaaaaaaaaaaaa"
+m "Zaaaaaaaaaaaaaaaaaa7" 0 19
+g 1 10 11
+g 2 19 20
+n "Zabcdeabcdefg7"
+n "Zaaaaaaaa7"
+n "aaaaaaaaaaaaa7"
+
+# A RUN OF CLASSES ONLY, too dear to search for ahead of the scan: tested behind it.
+# pcre2-only
+pattern ([a-z]+)+[0-9]{3}(?=(\d))
+features all
+budget steps=10000
+n "aaaaaaaaaaaaaaaaaa123"
+ns 1 "aaaaaaaaaaaaaaaaaa123"
+ns 2 "aaaaaaaaaaaaaaaaaa123"
+ns 3 "aaaaaaaaaaaaaaaaaa123"
+ns 4 "aaaaaaaaaaaaaaaaaa123"
+ns 5 "aaaaaaaaaaaaaaaaaa123"
+ns 6 "aaaaaaaaaaaaaaaaaa123"
+ns 7 "aaaaaaaaaaaaaaaaaa123"
+ns 8 "aaaaaaaaaaaaaaaaaa123"
+ns 9 "aaaaaaaaaaaaaaaaaa123"
+ns 10 "aaaaaaaaaaaaaaaaaa123"
+ns 11 "aaaaaaaaaaaaaaaaaa123"
+ns 12 "aaaaaaaaaaaaaaaaaa123"
+ns 13 "aaaaaaaaaaaaaaaaaa123"
+ns 14 "aaaaaaaaaaaaaaaaaa123"
+ns 15 "aaaaaaaaaaaaaaaaaa123"
+ns 16 "aaaaaaaaaaaaaaaaaa123"
+ns 17 "aaaaaaaaaaaaaaaaaa123"
+ns 18 "aaaaaaaaaaaaaaaaaa123"
+ns 19 "aaaaaaaaaaaaaaaaaa123"
+ns 20 "aaaaaaaaaaaaaaaaaa123"
+ns 21 "aaaaaaaaaaaaaaaaaa123"
+m "aaaaaaaaaaaaaaaaaa1234" 0 21
+g 1 0 18
+g 2 21 22
+m "a12b1234" 3 7
+g 1 3 4
+g 2 7 8
+
+# r379 A, the grid of the refused shape.
+# pcre2-only
+pattern Z(\w+)(?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+m "Zaabbas" 0 7
+g 1 1 7
+g 2 6 7
+m "Zbbabdes" 0 8
+g 1 1 8
+g 2 7 8
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 5
+g 1 1 5
+g 2 4 5
+
+# pcre2-only
+pattern Z(\w+)(?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 1 7
+g 2 6 7
+m "Zaabbas" 0 6
+g 1 1 6
+g 2 5 6
+m "Zbbabdes" 0 4
+g 1 1 4
+g 2 3 4
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 4
+g 1 1 4
+g 2 3 4
+
+# pcre2-only
+pattern Z(\w+)[a-z](?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+m "Zaabbas" 0 7
+g 1 1 6
+g 2 6 7
+m "Zbbabdes" 0 8
+g 1 1 7
+g 2 7 8
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 5
+g 1 1 4
+g 2 4 5
+
+# pcre2-only
+pattern Z(\w+)[a-z](?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 1 6
+g 2 6 7
+m "Zaabbas" 0 6
+g 1 1 5
+g 2 5 6
+m "Zbbabdes" 0 4
+g 1 1 3
+g 2 3 4
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 4
+g 1 1 3
+g 2 3 4
+
+# pcre2-only
+pattern Z(\w+)[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+m "Zaabbas" 0 7
+g 1 1 4
+g 2 6 7
+m "Zbbabdes" 0 8
+g 1 1 5
+g 2 7 8
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 5
+g 1 1 2
+g 2 4 5
+
+# pcre2-only
+pattern Z(\w+)[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 1 4
+g 2 6 7
+m "Zaabbas" 0 6
+g 1 1 3
+g 2 5 6
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern Z[ab]+(?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+n "Zaabbas"
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern Z[ab]+(?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 6 7
+m "Zaabbas" 0 6
+g 1 5 6
+m "Zbbabdes" 0 4
+g 1 3 4
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 6 10
+g 1 9 10
+
+# pcre2-only
+pattern Z[ab]+[a-z](?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+m "Zaabbas" 0 7
+g 1 6 7
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern Z[ab]+[a-z](?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 6 7
+m "Zaabbas" 0 6
+g 1 5 6
+m "Zbbabdes" 0 4
+g 1 3 4
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 6 10
+g 1 9 10
+
+# pcre2-only
+pattern Z[ab]+[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+m "Zaabbas" 0 7
+g 1 6 7
+m "Zbbabdes" 0 8
+g 1 7 8
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern Z[ab]+[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 6 7
+m "Zaabbas" 0 6
+g 1 5 6
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern Z(a|bs|de)+(?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+n "Zaabbas"
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern Z(a|bs|de)+(?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 3
+g 1 2 3
+g 2 2 3
+m "Zaabbas" 0 3
+g 1 2 3
+g 2 2 3
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 6 10
+g 1 9 10
+g 2 9 10
+
+# pcre2-only
+pattern Z(a|bs|de)+[a-z](?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+n "Zaabbas"
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern Z(a|bs|de)+[a-z](?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 3
+g 1 1 2
+g 2 2 3
+m "Zaabbas" 0 3
+g 1 1 2
+g 2 2 3
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 6 10
+g 1 8 9
+g 2 9 10
+
+# pcre2-only
+pattern Z(a|bs|de)+[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+n "Zaabbas"
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern Z(a|bs|de)+[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 6
+g 1 2 3
+g 2 5 6
+m "Zaabbas" 0 6
+g 1 2 3
+g 2 5 6
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern Z\w{2,}(?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+m "Zaabbas" 0 7
+g 1 6 7
+m "Zbbabdes" 0 8
+g 1 7 8
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern Z\w{2,}(?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 6 7
+m "Zaabbas" 0 6
+g 1 5 6
+m "Zbbabdes" 0 4
+g 1 3 4
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern Z\w{2,}[a-z](?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+m "Zaabbas" 0 7
+g 1 6 7
+m "Zbbabdes" 0 8
+g 1 7 8
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern Z\w{2,}[a-z](?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 6 7
+m "Zaabbas" 0 6
+g 1 5 6
+m "Zbbabdes" 0 4
+g 1 3 4
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern Z\w{2,}[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+m "Zaabbas" 0 7
+g 1 6 7
+m "Zbbabdes" 0 8
+g 1 7 8
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern Z\w{2,}[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 6 7
+m "Zaabbas" 0 6
+g 1 5 6
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern Z(?:[a-z]b?)+(?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+m "Zaabbas" 0 7
+g 1 6 7
+m "Zbbabdes" 0 8
+g 1 7 8
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern Z(?:[a-z]b?)+(?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 6 7
+m "Zaabbas" 0 6
+g 1 5 6
+m "Zbbabdes" 0 4
+g 1 3 4
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern Z(?:[a-z]b?)+[a-z](?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+m "Zaabbas" 0 7
+g 1 6 7
+m "Zbbabdes" 0 8
+g 1 7 8
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern Z(?:[a-z]b?)+[a-z](?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 6 7
+m "Zaabbas" 0 6
+g 1 5 6
+m "Zbbabdes" 0 4
+g 1 3 4
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern Z(?:[a-z]b?)+[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "Zaabbaa"
+m "Zaabbas" 0 7
+g 1 6 7
+m "Zbbabdes" 0 8
+g 1 7 8
+n "aasZ"
+n "Zbbbbbb"
+m "Zsbas Zaaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern Z(?:[a-z]b?)+[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "Zaabbaa" 0 7
+g 1 6 7
+m "Zaabbas" 0 6
+g 1 5 6
+n "Zbbabdes"
+n "aasZ"
+n "Zbbbbbb"
+n "Zsbas Zaaa"
+
+# pcre2-only
+pattern "(\w+)(?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+m "\x22aabbas" 0 7
+g 1 1 7
+g 2 6 7
+m "\x22bbabdes" 0 8
+g 1 1 8
+g 2 7 8
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 5
+g 1 1 5
+g 2 4 5
+
+# pcre2-only
+pattern "(\w+)(?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 1 7
+g 2 6 7
+m "\x22aabbas" 0 6
+g 1 1 6
+g 2 5 6
+m "\x22bbabdes" 0 4
+g 1 1 4
+g 2 3 4
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 4
+g 1 1 4
+g 2 3 4
+
+# pcre2-only
+pattern "(\w+)[a-z](?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+m "\x22aabbas" 0 7
+g 1 1 6
+g 2 6 7
+m "\x22bbabdes" 0 8
+g 1 1 7
+g 2 7 8
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 5
+g 1 1 4
+g 2 4 5
+
+# pcre2-only
+pattern "(\w+)[a-z](?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 1 6
+g 2 6 7
+m "\x22aabbas" 0 6
+g 1 1 5
+g 2 5 6
+m "\x22bbabdes" 0 4
+g 1 1 3
+g 2 3 4
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 4
+g 1 1 3
+g 2 3 4
+
+# pcre2-only
+pattern "(\w+)[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+m "\x22aabbas" 0 7
+g 1 1 4
+g 2 6 7
+m "\x22bbabdes" 0 8
+g 1 1 5
+g 2 7 8
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 5
+g 1 1 2
+g 2 4 5
+
+# pcre2-only
+pattern "(\w+)[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 1 4
+g 2 6 7
+m "\x22aabbas" 0 6
+g 1 1 3
+g 2 5 6
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern "[ab]+(?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+n "\x22aabbas"
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern "[ab]+(?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 6 7
+m "\x22aabbas" 0 6
+g 1 5 6
+m "\x22bbabdes" 0 4
+g 1 3 4
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 6 10
+g 1 9 10
+
+# pcre2-only
+pattern "[ab]+[a-z](?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+m "\x22aabbas" 0 7
+g 1 6 7
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern "[ab]+[a-z](?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 6 7
+m "\x22aabbas" 0 6
+g 1 5 6
+m "\x22bbabdes" 0 4
+g 1 3 4
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 6 10
+g 1 9 10
+
+# pcre2-only
+pattern "[ab]+[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+m "\x22aabbas" 0 7
+g 1 6 7
+m "\x22bbabdes" 0 8
+g 1 7 8
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern "[ab]+[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 6 7
+m "\x22aabbas" 0 6
+g 1 5 6
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern "(a|bs|de)+(?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+n "\x22aabbas"
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern "(a|bs|de)+(?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 3
+g 1 2 3
+g 2 2 3
+m "\x22aabbas" 0 3
+g 1 2 3
+g 2 2 3
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 6 10
+g 1 9 10
+g 2 9 10
+
+# pcre2-only
+pattern "(a|bs|de)+[a-z](?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+n "\x22aabbas"
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern "(a|bs|de)+[a-z](?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 3
+g 1 1 2
+g 2 2 3
+m "\x22aabbas" 0 3
+g 1 1 2
+g 2 2 3
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 6 10
+g 1 8 9
+g 2 9 10
+
+# pcre2-only
+pattern "(a|bs|de)+[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+n "\x22aabbas"
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern "(a|bs|de)+[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 6
+g 1 2 3
+g 2 5 6
+m "\x22aabbas" 0 6
+g 1 2 3
+g 2 5 6
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern "\w{2,}(?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+m "\x22aabbas" 0 7
+g 1 6 7
+m "\x22bbabdes" 0 8
+g 1 7 8
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern "\w{2,}(?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 6 7
+m "\x22aabbas" 0 6
+g 1 5 6
+m "\x22bbabdes" 0 4
+g 1 3 4
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern "\w{2,}[a-z](?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+m "\x22aabbas" 0 7
+g 1 6 7
+m "\x22bbabdes" 0 8
+g 1 7 8
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern "\w{2,}[a-z](?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 6 7
+m "\x22aabbas" 0 6
+g 1 5 6
+m "\x22bbabdes" 0 4
+g 1 3 4
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern "\w{2,}[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+m "\x22aabbas" 0 7
+g 1 6 7
+m "\x22bbabdes" 0 8
+g 1 7 8
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern "\w{2,}[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 6 7
+m "\x22aabbas" 0 6
+g 1 5 6
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern "(?:[a-z]b?)+(?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+m "\x22aabbas" 0 7
+g 1 6 7
+m "\x22bbabdes" 0 8
+g 1 7 8
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern "(?:[a-z]b?)+(?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 6 7
+m "\x22aabbas" 0 6
+g 1 5 6
+m "\x22bbabdes" 0 4
+g 1 3 4
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern "(?:[a-z]b?)+[a-z](?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+m "\x22aabbas" 0 7
+g 1 6 7
+m "\x22bbabdes" 0 8
+g 1 7 8
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern "(?:[a-z]b?)+[a-z](?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 6 7
+m "\x22aabbas" 0 6
+g 1 5 6
+m "\x22bbabdes" 0 4
+g 1 3 4
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern "(?:[a-z]b?)+[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "\x22aabbaa"
+m "\x22aabbas" 0 7
+g 1 6 7
+m "\x22bbabdes" 0 8
+g 1 7 8
+n "aas\x22"
+n "\x22bbbbbb"
+m "\x22sbas \x22aaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern "(?:[a-z]b?)+[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "\x22aabbaa" 0 7
+g 1 6 7
+m "\x22aabbas" 0 6
+g 1 5 6
+n "\x22bbabdes"
+n "aas\x22"
+n "\x22bbbbbb"
+n "\x22sbas \x22aaa"
+
+# pcre2-only
+pattern @(\w+)(?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+m "@aabbas" 0 7
+g 1 1 7
+g 2 6 7
+m "@bbabdes" 0 8
+g 1 1 8
+g 2 7 8
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 5
+g 1 1 5
+g 2 4 5
+
+# pcre2-only
+pattern @(\w+)(?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 1 7
+g 2 6 7
+m "@aabbas" 0 6
+g 1 1 6
+g 2 5 6
+m "@bbabdes" 0 4
+g 1 1 4
+g 2 3 4
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 4
+g 1 1 4
+g 2 3 4
+
+# pcre2-only
+pattern @(\w+)[a-z](?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+m "@aabbas" 0 7
+g 1 1 6
+g 2 6 7
+m "@bbabdes" 0 8
+g 1 1 7
+g 2 7 8
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 5
+g 1 1 4
+g 2 4 5
+
+# pcre2-only
+pattern @(\w+)[a-z](?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 1 6
+g 2 6 7
+m "@aabbas" 0 6
+g 1 1 5
+g 2 5 6
+m "@bbabdes" 0 4
+g 1 1 3
+g 2 3 4
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 4
+g 1 1 3
+g 2 3 4
+
+# pcre2-only
+pattern @(\w+)[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+m "@aabbas" 0 7
+g 1 1 4
+g 2 6 7
+m "@bbabdes" 0 8
+g 1 1 5
+g 2 7 8
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 5
+g 1 1 2
+g 2 4 5
+
+# pcre2-only
+pattern @(\w+)[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 1 4
+g 2 6 7
+m "@aabbas" 0 6
+g 1 1 3
+g 2 5 6
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+
+# pcre2-only
+pattern @[ab]+(?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+n "@aabbas"
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+
+# pcre2-only
+pattern @[ab]+(?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 6 7
+m "@aabbas" 0 6
+g 1 5 6
+m "@bbabdes" 0 4
+g 1 3 4
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 6 10
+g 1 9 10
+
+# pcre2-only
+pattern @[ab]+[a-z](?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+m "@aabbas" 0 7
+g 1 6 7
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+
+# pcre2-only
+pattern @[ab]+[a-z](?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 6 7
+m "@aabbas" 0 6
+g 1 5 6
+m "@bbabdes" 0 4
+g 1 3 4
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 6 10
+g 1 9 10
+
+# pcre2-only
+pattern @[ab]+[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+m "@aabbas" 0 7
+g 1 6 7
+m "@bbabdes" 0 8
+g 1 7 8
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+
+# pcre2-only
+pattern @[ab]+[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 6 7
+m "@aabbas" 0 6
+g 1 5 6
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+
+# pcre2-only
+pattern @(a|bs|de)+(?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+n "@aabbas"
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+
+# pcre2-only
+pattern @(a|bs|de)+(?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 3
+g 1 2 3
+g 2 2 3
+m "@aabbas" 0 3
+g 1 2 3
+g 2 2 3
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 6 10
+g 1 9 10
+g 2 9 10
+
+# pcre2-only
+pattern @(a|bs|de)+[a-z](?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+n "@aabbas"
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+
+# pcre2-only
+pattern @(a|bs|de)+[a-z](?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 3
+g 1 1 2
+g 2 2 3
+m "@aabbas" 0 3
+g 1 1 2
+g 2 2 3
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 6 10
+g 1 8 9
+g 2 9 10
+
+# pcre2-only
+pattern @(a|bs|de)+[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+n "@aabbas"
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+
+# pcre2-only
+pattern @(a|bs|de)+[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 6
+g 1 2 3
+g 2 5 6
+m "@aabbas" 0 6
+g 1 2 3
+g 2 5 6
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+
+# pcre2-only
+pattern @\w{2,}(?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+m "@aabbas" 0 7
+g 1 6 7
+m "@bbabdes" 0 8
+g 1 7 8
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern @\w{2,}(?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 6 7
+m "@aabbas" 0 6
+g 1 5 6
+m "@bbabdes" 0 4
+g 1 3 4
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern @\w{2,}[a-z](?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+m "@aabbas" 0 7
+g 1 6 7
+m "@bbabdes" 0 8
+g 1 7 8
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern @\w{2,}[a-z](?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 6 7
+m "@aabbas" 0 6
+g 1 5 6
+m "@bbabdes" 0 4
+g 1 3 4
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern @\w{2,}[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+m "@aabbas" 0 7
+g 1 6 7
+m "@bbabdes" 0 8
+g 1 7 8
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+
+# pcre2-only
+pattern @\w{2,}[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 6 7
+m "@aabbas" 0 6
+g 1 5 6
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+
+# pcre2-only
+pattern @(?:[a-z]b?)+(?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+m "@aabbas" 0 7
+g 1 6 7
+m "@bbabdes" 0 8
+g 1 7 8
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern @(?:[a-z]b?)+(?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 6 7
+m "@aabbas" 0 6
+g 1 5 6
+m "@bbabdes" 0 4
+g 1 3 4
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern @(?:[a-z]b?)+[a-z](?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+m "@aabbas" 0 7
+g 1 6 7
+m "@bbabdes" 0 8
+g 1 7 8
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern @(?:[a-z]b?)+[a-z](?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 6 7
+m "@aabbas" 0 6
+g 1 5 6
+m "@bbabdes" 0 4
+g 1 3 4
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 4
+g 1 3 4
+
+# pcre2-only
+pattern @(?:[a-z]b?)+[a-z]{3}(?<=(s))
+features all
+budget steps=10000
+n "@aabbaa"
+m "@aabbas" 0 7
+g 1 6 7
+m "@bbabdes" 0 8
+g 1 7 8
+n "aas@"
+n "@bbbbbb"
+m "@sbas @aaa" 0 5
+g 1 4 5
+
+# pcre2-only
+pattern @(?:[a-z]b?)+[a-z]{3}(?<=(a))
+features all
+budget steps=10000
+m "@aabbaa" 0 7
+g 1 6 7
+m "@aabbas" 0 6
+g 1 5 6
+n "@bbabdes"
+n "aas@"
+n "@bbbbbb"
+n "@sbas @aaa"
+

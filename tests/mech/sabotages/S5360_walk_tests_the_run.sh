@@ -11,5 +11,7 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "[a-z]+@x
 SAB_REACH_EXPECT='REACH-S5360'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    const bool stated_run = !req_walk_set(cx, &own) && run->whole_len >= 2;'
-SAB_AFTER='    const bool stated_run = (req_walk_set(cx, &own), run->whole_len >= 2);   /* SABOTAGE S5360 */'
+SAB_BEFORE='    bool stated_run = !req_walk_set(cx, &own) && run->whole_len >= 2;'
+SAB_AFTER='    bool stated_run = (req_walk_set(cx, &own), run->whole_len >= 2);   /* SABOTAGE S5360 */'
+
+# RE-AIMED 2026-12-25 (lane k262fix2, r379), intent re-verified: the flag is no longer const; the plant is unchanged.

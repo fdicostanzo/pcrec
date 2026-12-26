@@ -11,5 +11,7 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(\\d+)-(
 SAB_REACH_EXPECT='REACH-PAST-DOMINATED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (!w->pres) {'
+SAB_BEFORE='    if (!w->pres[ask]) {'
 SAB_AFTER='    if (1) {   /* SABOTAGE S4938 */'
+
+# RE-AIMED 2026-12-25 (lane k262fix2, r379), intent re-verified: the record holds one reply per statement asked (`ReqAsk`); the plant is unchanged.

@@ -339,6 +339,7 @@ static void cand_every_route(CandSlot slot, const struct CandSel *s, const CandR
 typedef enum {
     REQ_ADMIT_EMITTED = 0,  /* a pre-check is emitted, on the `req_byte` fact */
     REQ_ADMIT_NONE,         /* there is no necessary byte to check */
+    REQ_ADMIT_BEHIND_SCAN,  /* emitted behind the VM hybrid's scan, for what that leaves unproven */
     REQ_ADMIT_ONE_ATTEMPT,  /* G2: the route answers in ONE attempt */
     REQ_ADMIT_DOMINATED,    /* G1: an equally rare byte is already scanned */
     REQ_ADMIT_LONE_TEST,    /* emitted, one needed byte alone, no start handed over */
@@ -352,7 +353,22 @@ static const char *req_why_name(ReqAdmit a);
 static bool req_admit_emits(ReqAdmit a)
 {
     return a == REQ_ADMIT_EMITTED || a == REQ_ADMIT_SET_LEADS ||
-           a == REQ_ADMIT_LONE_TEST;
+           a == REQ_ADMIT_LONE_TEST || a == REQ_ADMIT_BEHIND_SCAN;
+}
+/* [K262] WHICH STATEMENT of the pre-check is asked: which needed entries are
+ * stated, and which of them must be tested (REQUIRED) whatever they cost.
+ *   COST    every entry, OPTIONAL wherever a DFA scan runs: would a test in
+ *           front of the scan pay for itself? The proof is not asked here.
+ *   FRONT   every entry, the ones the scan does not prove REQUIRED: the test
+ *           in front of the scan, or with no scan at all.
+ *   BEHIND  only the entries the scan does not prove, all REQUIRED: the test
+ *           behind it. The scan has accepted the text, so it holds the rest.
+ * FRONT and COST are one statement where the scan proves every entry. */
+typedef enum { REQ_ASK_COST, REQ_ASK_FRONT, REQ_ASK_BEHIND, REQ_ASK_N } ReqAsk;
+/* The statement the emitted pre-check is laid out from. */
+static ReqAsk req_ask_of(ReqAdmit a)
+{
+    return a == REQ_ADMIT_BEHIND_SCAN ? REQ_ASK_BEHIND : REQ_ASK_FRONT;
 }
 /* [MEMFN] R17-b' B3b THE PRESENCE LINKS, the kit's routed decision
  * (r17b_prime.md §1.4; memfn.h mf_link): the pre-check's site as the kit
@@ -361,7 +377,7 @@ static bool req_admit_emits(ReqAdmit a)
  * is the start search's (NULL: read here, quietly). Defined beside the
  * admission, whose `dominated` and `set-leads` rows read it; the pre-check's
  * builder lays its parts out from the same answer. */
-static mf_site *req_pres_ask(Ctx *cx, const mf_pres_proof *proof, mf_class *cls);
+static mf_site *req_pres_ask(Ctx *cx, ReqAsk ask, const mf_pres_proof *proof, mf_class *cls);
 static int req_pres_run(const mf_site *s);
 /* The byte of presence entry `i` at its offset 0 (a member's one byte), or -1
  * where the entry states none: every reader of an entry's byte reads it here
@@ -1430,13 +1446,17 @@ static void req_set_rest_members(const mf_site *s, const mf_class *cls,
 }
 
 /* [K65] pcrec's NOTE on the set rest: why every remaining member is tested.
- * It names the route with no DFA scan because only that one has a rest: every
- * scan built so far proves each single member (0 of 1,743 generated hybrids
- * tested one, K262), and only a run can be left to prove. */
-static void req_note_rest(StrBuf *c, const char *indent)
+ * With a DFA scan in front a rest is left where that scan does not prove a
+ * member (K262: `Z(\w+)(?<=(s))`, the lookbehind erased). */
+static void req_note_rest(Ctx *cx, StrBuf *c, const char *indent)
 {
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
-    pcrec_sb_printf(c,
+    if (pcrec_artifact_has_dfa_scan(cx))
+        pcrec_sb_printf(c,
+            "%s/* [K262] every match also contains each byte below, and the scan\n"
+            "%s * accepts a text without it, so each has a test of its own. */\n",
+            indent, indent);
+    else pcrec_sb_printf(c,
         "%s/* [K65] every match also contains each byte below; with no DFA\n"
         "%s * scan in front this is the call's only linear no-match proof,\n"
         "%s * so it tests the whole necessary set, not one member of it. */\n",
@@ -1532,7 +1552,7 @@ static void req_site_note(void *u, mf_sink *c, uint32_t part)
     StrBuf *sb = pcrec_memfn_sink_sb(pu->cx, c);
     if (p->fn_ref)   req_note_run(pu->cx, sb, pu->indent, &pre->run);
     else if (!part)  req_note_byte(sb, pu->indent, mf_term_byte(&p->term[0]));
-    else             req_note_rest(sb, pu->indent);
+    else             req_note_rest(pu->cx, sb, pu->indent);
 }
 
 /* [MEMFN] R17-b' B2 THE CONSUMER KIND's sites (PR-3, r17b_prime.md §4.3):
@@ -1592,8 +1612,9 @@ static uint8_t site_kind_of(Ctx *cx, SiteKindSite site)
  * §4.1; PR-5, PR-6, PR-7): every member of the necessary set its own one-byte
  * span and the whole run, when one shipped, one span (members in descending
  * byte order, the run LAST: the kit's run recognizer reads that layout),
- * each with its own NEED, what the scan in front of the finisher proves of
- * it (`scan_proves_byte`, `scan_proves_run`): REQUIRED where the pre-check is
+ * each with its own NEED by the statement asked (`ReqAsk`) and what the scan
+ * in front of the finisher proves of it (`scan_proves_byte`,
+ * `scan_proves_run`): REQUIRED where the pre-check is
  * the call's only linear no-match proof of that entry (K65's every member and
  * K66's whole run, §4.6), so every entry on a VM route with no DFA scan, and
  * beside a DFA scan the entries a text it accepts may lack (K262: of an
@@ -1615,7 +1636,8 @@ static uint8_t site_kind_of(Ctx *cx, SiteKindSite site)
  * `-fno-req-run`). Read through the facts' NON-pass reads
  * (`pcrec_fact_req_set_stated`, Q-WR-12): nothing in this compile consumes
  * the statement before B3b, so `used` stays today's. ON A LANDMARK WALK only
- * single bytes are stated (`req_walk_set`). The ONE constructor:
+ * single bytes are stated (`req_walk_set`). BEHIND states no entry the scan
+ * proves, so a proven and an unproven entry stand side by side in FRONT alone. The ONE constructor:
  * the define states it, and the trace build's five-pick shadow describes a
  * declined pre-check with it. NULL with *n 0 where nothing is necessary. */
 /* The run is stated whole, positions 0 .. whole_len - 1, so the analysis's
@@ -1650,15 +1672,32 @@ static mf_need req_entry_need(bool proven)
     return proven ? MF_OPTIONAL : MF_REQUIRED;
 }
 
-static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
+/* What the statement `ask` takes as proven of an entry the scan proves or not
+ * (`proven`): for the COST every entry, wherever a scan runs. */
+static bool req_ask_proven(Ctx *cx, ReqAsk ask, bool proven)
+{
+    return ask == REQ_ASK_COST ? site_kind_of(cx, SKS_PRE) != MF_SK_VM_ATTEMPT : proven;
+}
+
+static const mf_pred *req_pres_spans(Ctx *cx, ReqAsk ask, uint16_t *n)
 {
     ReqSet own = *pcrec_fact_req_set_stated(cx);
     const ReqSet *set = &own;
     const ReqRun *run = pcrec_fact_req_whole_run_stated(cx);
-    const bool stated_run = !req_walk_set(cx, &own) && run->whole_len >= 2;
+    bool stated_run = !req_walk_set(cx, &own) && run->whole_len >= 2;
     const LandCtx *lc = pcrec_fact_landmark_ctx_stated(cx);
+    bool proven[256], run_proven = false;
     int nm = 0, k = 0;
-    for (int b = 0; b < 256; b++) nm += (set->bits[b >> 3] >> (b & 7)) & 1;
+    for (int b = 0; b < 256; b++) {
+        if (!((set->bits[b >> 3] >> (b & 7)) & 1)) continue;
+        proven[b] = req_ask_proven(cx, ask, ask != REQ_ASK_COST && scan_proves_byte(cx, b));
+        if (ask == REQ_ASK_BEHIND && proven[b]) own.bits[b >> 3] &= (uint8_t)~(1u << (b & 7));
+        else nm++;
+    }
+    if (stated_run) {
+        run_proven = req_ask_proven(cx, ask, ask != REQ_ASK_COST && scan_proves_run(cx, run));
+        if (ask == REQ_ASK_BEHIND && run_proven) stated_run = false;
+    }
     int np = nm + stated_run;
     *n = (uint16_t)np;
     if (!np) return NULL;
@@ -1671,7 +1710,7 @@ static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
         for (int i = 0; i < w; i++)
             pcrec_memfn_term_bits(&p[k].term[i], i - w, lc->member[b]->set[w - 1 - i],
                                   MF_OPTIONAL);
-        p[k].need = req_entry_need(scan_proves_byte(cx, b));
+        p[k].need = req_entry_need(proven[b]);
         pcrec_memfn_term_byte(&p[k].term[w], 0, b, p[k].need);
         p[k].member_order = b == set->rightmost ? (uint16_t)nm : (uint16_t)MF_ORDER_UNKNOWN;
         p[k].nterm = (uint8_t)(w + 1);
@@ -1689,7 +1728,7 @@ static const mf_pred *req_pres_spans(Ctx *cx, uint16_t *n)
         for (int j = 0; j < run->whole_len; j++)
             pcrec_memfn_wpos_bits(cx, sp, w + j, run->pos[j]);
         pcrec_memfn_part_window_stated(cx, &p[k], a, 1, MF_WFLOOR_SUBJECT);
-        p[k].need = req_entry_need(scan_proves_run(cx, run));
+        p[k].need = req_entry_need(run_proven);
         k++;    /* nterm 0: the run states no term */
     }
     for (int i = 0; i < np; i++) {
@@ -1744,7 +1783,7 @@ static bool req_run_tested_cx(Ctx *cx)
 {
     if (pcrec_fact_req_whole_run_stated(cx)->whole_len < 2) return false;
     mf_class *cls = pcrec_arena_alloc(&cx->arena, sizeof *cls);
-    const mf_site *ps = req_pres_ask(cx, NULL, cls);
+    const mf_site *ps = req_pres_ask(cx, REQ_ASK_FRONT, NULL, cls);
     return req_run_tested(ps, cls);
 }
 
@@ -1910,7 +1949,8 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
         PCREC_CAND_TRACE_REC("PRESENCE", "-", "nothing", "req-site");
         return NULL;
     }
-    if (!req_admit_emits(req_admit(cx))) {
+    const ReqAdmit adm = req_admit(cx);
+    if (!req_admit_emits(adm)) {
         PCREC_CAND_TRACE_REC("PRESENCE", "-", "declined", "req-site");
 #ifdef PCREC_CAND_TRACE
         req_pick_shadow(cx, NULL);   /* also the routed record of a pre-check P2 drops */
@@ -1918,7 +1958,7 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
         return NULL;
     }
     cls = pcrec_arena_alloc(&cx->arena, sizeof *cls);
-    mf_site *s = req_pres_ask(cx, NULL, cls);
+    mf_site *s = req_pres_ask(cx, req_ask_of(adm), NULL, cls);
     run = req_pres_run(s);
     head = req_pres_head(s, cls, false);
     nrun = req_run_tested(s, cls);
@@ -1928,9 +1968,11 @@ static const struct MemfnPre *req_site_define(Ctx *cx, StrBuf *c)
          * TESTED run (the kit's `pres_layout_check` expects it so). Where
          * no run is stated the head is the `req_byte` landmark; where a
          * stated run is declined the landmark is the head member itself and
-         * its K is read from it (`req_landmark_k`), so no fact names it. */
+         * its K is read from it (`req_landmark_k`), so no fact names it. A
+         * test behind the scan hands no start over, and its head is the pick
+         * of what the scan leaves unproven, which need not be `req_byte`. */
         if (nrun) gate_need = (mf_need)s->pspans[head].need;
-        else if (run < 0 && gate != b && cand_front_first(cx))
+        else if (run < 0 && gate != b && adm != REQ_ADMIT_BEHIND_SCAN && cand_front_first(cx))
             pcrec_ctx_fail(cx, 0, "internal error: the memfn kit's presence links lead "
                            "with byte %d where the req_byte fact (the landmark the "
                            "handoff's K is read from) is %d", gate, b);
@@ -4384,8 +4426,8 @@ static void emit_u8_table(StrBuf *c, const char *p, const char *tag,
  * does another thread. */
 typedef struct CandWalk {
     /* PRESENCE: the kit's answer for the pre-check's spans (`req_walk_pres`) */
-    const mf_site  *pres_site;
-    const mf_class *pres;
+    const mf_site  *pres_site[REQ_ASK_N];   /* by the statement asked */
+    const mf_class *pres[REQ_ASK_N];
     /* FIRST: the admission its rows are about (`req_walk_admit`) */
     bool            admitted;
     ReqAdmit        admit;
@@ -6454,8 +6496,8 @@ enum {
     CLP_NEXT = 0,   /* NEXT's candidate-start scan (`req_proving_scan` says of which calls) */
     CLP_OWN,        /* the walk's own search, for the byte `proves` names */
     CLP_SELF        /* the row asks for no pre-check, whatever its search looks
-                     * for (in front of the VM only where the scan proves the
-                     * needed bytes, `scan_proves_needed`). `empty` reads nothing. `rev-end` reads back from
+                     * for (a test behind the scan is not it:
+                     * PRESENCE's `behind-scan`). `empty` reads nothing. `rev-end` reads back from
                      * the text's end until its machine dies, mostly a short
                      * tail, where a pre-check would read the whole text.
                      * `cover` tests a window of fixed width at each position
@@ -8957,7 +8999,7 @@ static bool ofs_test_verifies_run(Ctx *cx, const OfsTest *t, const UnanchStart *
     RunPin pin = us_run_pin(cx, us);
     if (r->whole_len < 2 || !pin.pinned || pin.o < pin.at) return false;
     mf_class *cls = pcrec_arena_alloc(&cx->arena, sizeof *cls);
-    const mf_site *ps = req_pres_ask(cx, before, cls);
+    const mf_site *ps = req_pres_ask(cx, REQ_ASK_COST, before, cls);
     int run = req_pres_run(ps);
     if (run < 0 || (unsigned)run >= cls->npres || !cls->pres[run].verify) return false;
     const mf_run_reply *rr = &cls->run;
@@ -10147,8 +10189,8 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
 /* [K262] Does the DFA scan in front of the finisher refuse, by itself, every
  * text the pre-check would refuse: one without some byte of the necessary
  * set, or without the necessary run? THE FACT A READER NEEDS THAT DROPS THE
- * PRE-CHECK BECAUSE A SCAN RUNS (`req_route_one_attempt`, `dominated`'s
- * CLP_SELF rows), or that tests a part of it (`req_pres_spans`, the need).
+ * PRE-CHECK BECAUSE A SCAN RUNS (the PRESENCE rows after `behind-scan`), or
+ * that tests a part of it (`req_pres_spans`, the need).
  * Without it a text the test refuses at once reaches a
  * backtracking attempt, and an answer becomes a give-up (D158).
  *
@@ -10226,22 +10268,23 @@ static bool scan_proves_run(Ctx *cx, const ReqRun *run)
  * false for a backtracking program: there the pre-check is also the NO-MATCH
  * PROOF that bounds the call, and without it `^([a-z]+)+@` on 30 `a`s spends
  * the whole step budget and gives up where PCRE2 answers NOMATCH. Two facts
- * the emitter already holds make the check redundant: a hybrid DFA in front
- * that refuses such a text itself (`scan_proves_needed`: not every scan does,
- * K262), or a frameless program, which cannot backtrack. "Frameless" bounds
- * ONE attempt, not the retries at every start: it is enough here, where one
- * attempt runs, and is no exemption in `scan_proves_needed` (`([a-z]+@{3})$`
- * under -fprefilter-collapse gave up on work with it). Anything else keeps
- * the check, and so does a count-collapsed scan that does refuse such a text:
- * a cost choice (its test in front dismisses a text the wider scan would
- * hand to an attempt), no part of the proof. */
+ * the emitter already holds make the attempt linear: a hybrid DFA in front
+ * that is not count-collapsed, or a frameless program, which cannot backtrack.
+ * Anything else keeps the check.
+ *
+ * [K262] SUCH A SCAN IS NOT ALWAYS THAT PROOF (a lookaround may be erased):
+ * the row `behind-scan`, asked first, takes the artifacts whose scan is not.
+ * This row is about cost alone where a scan runs. "Frameless" bounds ONE
+ * attempt, not the retries at every start: enough here, where one attempt
+ * runs, and no exemption in `scan_proves_needed` (`([a-z]+@{3})$` under
+ * -fprefilter-collapse gave up on work with it). */
 static bool req_route_one_attempt(Ctx *cx)
 {
     if (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM) {
         CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                       .route = CAND_ROUTE_VM };
         return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound") &&
-               ((!cx->job->fit.prefilter_collapsed && scan_proves_needed(cx)) ||
+               ((cx->job->fit.prefilter && !cx->job->fit.prefilter_collapsed) ||
                 cx->job->vm_frameless);
     }
     CandSel a = { .cx = cx, .d = &cx->job->dfa, .us = NULL, .forward = true, .st = -1,
@@ -10312,22 +10355,26 @@ static bool req_one_attempt_applies(const CandSel *s)
 {
     return req_route_one_attempt(s->cx);
 }
-/* The kit's presence answer for this walk: asked by the first row that needs
- * it (`dominated`, with the start search's `proof` it has just read), read by
- * the rows after it. The question is the same for all of them: a row that
- * passes no proof would have read the same one again, quietly. Outside a walk
- * nothing is kept and the kit is asked. */
-static const mf_class *req_walk_pres(const CandSel *s, const mf_pres_proof *proof,
+/* The kit's presence answer for this walk to one statement (`ReqAsk`): asked
+ * by the first row that needs it (`dominated`, with the start search's `proof`
+ * it has just read), read by the rows after it. The proof is the same for all
+ * of them: a row that passes none would have read the same one again, quietly.
+ * FRONT is COST's answer wherever the scan proves every entry, or none runs.
+ * Outside a walk nothing is kept and the kit is asked. */
+static const mf_class *req_walk_pres(const CandSel *s, ReqAsk ask, const mf_pres_proof *proof,
                                      const mf_site **ps)
 {
     CandWalk own = { 0 }, *w = s->walk ? s->walk : &own;
-    if (!w->pres) {
+    if (ask == REQ_ASK_FRONT &&
+        (site_kind_of(s->cx, SKS_PRE) == MF_SK_VM_ATTEMPT || scan_proves_needed(s->cx)))
+        ask = REQ_ASK_COST;
+    if (!w->pres[ask]) {
         mf_class *cls = pcrec_arena_alloc(&s->cx->arena, sizeof *cls);
-        w->pres_site = req_pres_ask(s->cx, proof, cls);
-        w->pres = cls;
+        w->pres_site[ask] = req_pres_ask(s->cx, ask, proof, cls);
+        w->pres[ask] = cls;
     }
-    if (ps) *ps = w->pres_site;
-    return w->pres;
+    if (ps) *ps = w->pres_site[ask];
+    return w->pres[ask];
 }
 /* [K249] THE SEARCH THAT STANDS FOR THE PRE-CHECK: what the search the body
  * runs proves of the needed byte or run, into `cs` (nothing proven: `byte`
@@ -10360,34 +10407,10 @@ static unsigned req_proving_scan(Ctx *cx, CandScan *cs)
     return CLP_NEXT;
 }
 
-/* [K262] WHERE THE TEST STANDS: after the scan, before the first attempt, on
- * an artifact whose scan reads little of the text (one start, or a walk that
- * asks for no pre-check) and does not prove the needed bytes. The test is
- * there to keep a text without them from the backtracking attempts, and it
- * reads the whole text; asked first it would cost that pass on every text the
- * scan refuses at once. The scan has then run, so the test's hit moves no
- * start (`req_handoff_applies` declines).
- *
- * FIRST's `handoff` asks this, so it reads the LOCATE row and BOUND alone, never
- * `req_proving_scan`: that one reads NEXT, which reads FIRST.
- *
- * It answers for a pre-check the admission emits. A count-collapsed scan at
- * one start had its test in front before K262 and keeps it there: a cost
- * choice, no part of the proof. */
-bool pcrec_req_test_after_scan(Ctx *cx)
-{
-    CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
-                  .route = CAND_ROUTE_VM };
-    if (!pcrec_artifact_has_dfa_scan(cx) || scan_proves_needed(cx)) return false;
-    if (cand_locate_of(cx)->u.locate.presence == CLP_SELF) return true;
-    return !cx->job->fit.prefilter_collapsed &&
-           CAND_BOUND_ONE(CAND_SLOT_FIRST, &v, "one-attempt-bound");
-}
-
 static bool req_dominated_applies(const CandSel *s)
 {
     CandScan cs;
-    if (req_proving_scan(s->cx, &cs) == CLP_SELF && scan_proves_needed(s->cx)) return true;
+    if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;
     /* [MEMFN] R17-b' B3b G1 IS THE KIT'S PRES ROW P2 (r17b_prime.md §1.4,
      * §4.5's table: "at B3b G1 IS the kit's row P2 and pcrec's reader
      * retires"): the proving search, read here as it was (the PF site's class
@@ -10396,7 +10419,7 @@ static bool req_dominated_applies(const CandSel *s)
      * leading check: every span `proven_by`. `--memfn=no-fd-pres-g1` keeps
      * the pre-check (the pick decides it). */
     mf_pres_proof pf = req_pres_proof_of(&cs);
-    const mf_class *cls = req_walk_pres(s, &pf, NULL);
+    const mf_class *cls = req_walk_pres(s, REQ_ASK_COST, &pf, NULL);
     if (!cls->npres) return false;
     for (unsigned i = 0; i < cls->npres; i++)
         if (!cls->pres[i].proven_by) return false;
@@ -10410,7 +10433,7 @@ static bool req_dominated_applies(const CandSel *s)
  * r280 F1). */
 static bool req_lone_test_applies(const CandSel *s)
 {
-    return req_walk_pres(s, NULL, NULL)->pres_lone;
+    return req_walk_pres(s, REQ_ASK_FRONT, NULL, NULL)->pres_lone;
 }
 /* NOTHING TO RENDER (part_d.md §9 item 3, [RUN-POS-SET] stage 3): a run is
  * stated, the kit declines it on the pre-check (its link untested,
@@ -10423,8 +10446,36 @@ static bool req_untestable_applies(const CandSel *s)
     Ctx *cx = s->cx;
     if (pcrec_fact_req_whole_run_stated(cx)->whole_len < 2) return false;
     const mf_site *ps;
-    const mf_class *cls = req_walk_pres(s, NULL, &ps);
+    const mf_class *cls = req_walk_pres(s, REQ_ASK_COST, NULL, &ps);
     return !req_run_tested(ps, cls) && req_pres_head(ps, cls, false) < 0;
+}
+
+/* [K262] WHERE THE TEST STANDS: behind the scan and before the first attempt?
+ * A test in front of the scan is there to save work: it dismisses a text
+ * before the scan reads it, or moves the scan's start. Where the rows that
+ * judge that (`one-attempt`, `dominated`, `untestable`, each asked of the COST
+ * alone) decline it, and the scan accepts texts without a needed byte or run,
+ * the test is still the proof that keeps such a text from the backtracking
+ * attempts (D158). It then stands behind the scan, so a text the scan refuses
+ * costs what it costs without the test, and it tests only what the scan leaves
+ * unproven. No start is left to move there (`req_handoff_applies` declines).
+ *
+ * A DFA finisher needs no proof, nor does the one attempt of a frameless
+ * program. Nothing is stated where the landmark walk's pre-check may not test
+ * the unproven run: the rows below decide as before. */
+static bool req_behind_scan_applies(const CandSel *s)
+{
+    Ctx *cx = s->cx;
+    if (!pcrec_artifact_has_dfa_scan(cx) || scan_proves_needed(cx)) return false;
+    if (cx->job->vm_frameless && req_route_one_attempt(cx)) return false;
+    if (!req_one_attempt_applies(s) && !req_dominated_applies(s) && !req_untestable_applies(s))
+        return false;
+    return req_walk_pres(s, REQ_ASK_BEHIND, NULL, NULL)->npres > 0;
+}
+
+bool pcrec_req_test_after_scan(Ctx *cx)
+{
+    return req_admit(cx) == REQ_ADMIT_BEHIND_SCAN;
 }
 
 /* [K82] (A) Does the necessary set's pick LEAD the run? Since R17-b' B3b
@@ -10443,7 +10494,7 @@ static bool req_set_leads_applies(const CandSel *s)
     if (pcrec_fact_req_whole_run(s->cx)->whole_len < 2) return false;
     (void)pcrec_fact_req_set(s->cx);
     const mf_site *ps;
-    const mf_class *cls = req_walk_pres(s, NULL, &ps);
+    const mf_class *cls = req_walk_pres(s, REQ_ASK_FRONT, NULL, &ps);
     return req_pres_head(ps, cls, true) >= 0;
 }
 
@@ -10524,7 +10575,7 @@ static mf_pres_proof req_pres_proof_of(const CandScan *cs)
  * spans (`req_pres_spans`, B3a's statement), the consumer kind, the start
  * search's proof and the composite's fixed facts; the handoff is the
  * builder's to state (ON_MISS here: no link reads it). */
-static mf_site *req_pres_site(Ctx *cx, const mf_pres_proof *proof)
+static mf_site *req_pres_site(Ctx *cx, ReqAsk ask, const mf_pres_proof *proof)
 {
     mf_site *s = pcrec_memfn_site(cx, DELEG_PRE);
     s->body = MF_BODY_ONESHOT;          /* R-23 */
@@ -10535,14 +10586,14 @@ static mf_site *req_pres_site(Ctx *cx, const mf_pres_proof *proof)
     s->use = MF_USE_ENTRY;      /* the presence verdict's use (MF_VOCAB 4) */
     s->site_kind = site_kind_of(cx, SKS_PRE);
     s->on_miss_leaves = 1;      /* REQ_ON_MISS is a `return` (Q-G2-18) */
-    s->pspans = req_pres_spans(cx, &s->npspan);
+    s->pspans = req_pres_spans(cx, ask, &s->npspan);
     if (s->npspan) s->pres_proof = proof ? *proof : req_pres_proof_quiet(cx);
     return s;
 }
 
-static mf_site *req_pres_ask(Ctx *cx, const mf_pres_proof *proof, mf_class *cls)
+static mf_site *req_pres_ask(Ctx *cx, ReqAsk ask, const mf_pres_proof *proof, mf_class *cls)
 {
-    mf_site *s = req_pres_site(cx, proof);
+    mf_site *s = req_pres_site(cx, ask, proof);
     memset(cls, 0, sizeof *cls);
     if (!s->npspan) return s;
 #ifdef PCREC_CAND_TRACE
@@ -10571,8 +10622,8 @@ static int req_pres_head(const mf_site *s, const mf_class *cls, bool lead)
  * CLOSED FOUR-TOKEN SET, `<PREFIX>_ENGINE_WHY`'s shape. A consumer buckets on a value; prose with a byte number in it would
  * be neither greppable nor stable, and the byte is already the business of
  * `<PREFIX>_REQ_BYTE` and `<PREFIX>_DFA_PREFILTER`. The token answers WHETHER
- * a pre-check is emitted, so the shapes `set-leads` ([K82]) and `lone-test`
- * (R-58) read `emitted`. */
+ * a pre-check is emitted, so the shapes `set-leads` ([K82]), `lone-test`
+ * (R-58) and `behind-scan` (K262) read `emitted`. */
 static const char *req_why_name(ReqAdmit a)
 {
     switch (a) {
@@ -10583,6 +10634,7 @@ static const char *req_why_name(ReqAdmit a)
     case REQ_ADMIT_LONE_TEST:   return "emitted";
     case REQ_ADMIT_UNTESTABLE:  return "untestable";
     case REQ_ADMIT_SET_LEADS:   return "emitted";
+    case REQ_ADMIT_BEHIND_SCAN: return "emitted";
     }
     return "none";
 }
@@ -10613,8 +10665,8 @@ static const char *req_why_name(ReqAdmit a)
  *     artifact's bytes moved over the corpus (review r357 F4: default engine
  *     and `--engine=vm`, byte and utf8 with UCP), `cand_front_first` covering
  *     both there. Not proved redundant, so they stay.
- *   - [K262] THE TEST COMES FIRST: `pcrec_req_test_after_scan` puts it
- *     behind the scan, where no scan start is left to move.
+ *   - [K262] THE TEST COMES FIRST: `behind-scan` puts it behind the scan,
+ *     where no scan start is left to move.
  *   - (b) A BOUND: K finite. A saturated K reads as unbounded, which is the
  *     safe direction.
  *   - Q10 (Frank, 2026-10-05): not on a COUNT-COLLAPSED prefilter. Its
@@ -10652,7 +10704,7 @@ static bool req_handoff_applies(const CandSel *s)
     if (!pcrec_artifact_has_dfa_scan(cx) || cand_locate_of(cx)->u.locate.nomatch ||
         !cand_front_first(cx))
         return false;
-    if (pcrec_req_test_after_scan(cx)) return false;
+    if (adm == REQ_ADMIT_BEHIND_SCAN) return false;
     k = req_landmark_k(cx);
     if (!pcrec_bound_bounded(k)) return false;
     if (cx->job->fit.prefilter_collapsed) return false;
@@ -10686,7 +10738,7 @@ static bool req_parts_in_whole(Ctx *cx)
 {
     const ReqRun *r = pcrec_fact_req_whole_run(cx);
     mf_class *cls = pcrec_arena_alloc(&cx->arena, sizeof *cls);
-    const mf_site *s = req_pres_ask(cx, NULL, cls);
+    const mf_site *s = req_pres_ask(cx, REQ_ASK_FRONT, NULL, cls);
     unsigned char rest[256];
     int run = req_pres_run(s), head, nrest;
     if (run < 0 || !cls->pres[run].verify) return false;
@@ -10842,7 +10894,7 @@ static PfBound req_landmark_k(Ctx *cx)
     if (pcrec_fact_req_whole_run_stated(cx)->whole_len < 2)
         return pcrec_fact_req_landmark_maxoff(cx);
     mf_class *cls = pcrec_arena_alloc(&cx->arena, sizeof *cls);
-    const mf_site *ps = req_pres_ask(cx, NULL, cls);
+    const mf_site *ps = req_pres_ask(cx, REQ_ASK_FRONT, NULL, cls);
     if (req_run_tested(ps, cls)) return pcrec_fact_req_landmark_maxoff(cx);
     int head = req_pres_head(ps, cls, false);
     return head < 0 ? pcrec_bound_none()
@@ -10879,7 +10931,7 @@ static unsigned long long req_landmark_hit_ppm(Ctx *cx, const uint32_t *rate)
     int lb = -1;
     if (r->whole_len >= 2) {
         cls = pcrec_arena_alloc(&cx->arena, sizeof *cls);
-        ps = req_pres_ask(cx, NULL, cls);
+        ps = req_pres_ask(cx, REQ_ASK_FRONT, NULL, cls);
     }
     /* the one byte where no run is stated; where the kit declines a stated
      * run (part_d.md §9 item 2) the head member, the landmark there */
@@ -12469,37 +12521,43 @@ static const CandRow cand_rows[] = {
       .list = { [CAND_ROUTE_DFA] = { "req-admit", 1, "none" } },
       .desc = "no necessary byte and no necessary run: nothing to pre-check",
       .u.admit = { REQ_ADMIT_NONE } },
+    { .c = { "behind-scan", 0, req_behind_scan_applies }, .slot = CAND_SLOT_PRESENCE,
+      .routes = CAND_ALL_ROUTES, .tok = "behind-scan", .map = CM_PRESENCE,
+      .hands = CT_VERDICT | CT_HIT,
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 2, "behind-scan" } },
+      .desc = "in front of the VM, a scan that accepts texts without a needed byte or run, where one of the rows `one-attempt`, `dominated` or `untestable` would drop the test because it saves no work ahead of that scan (and the program is not a frameless one tried at one start): the test stands behind the scan, before the first attempt, tests only what the scan leaves unproven and hands no start over",
+      .u.admit = { REQ_ADMIT_BEHIND_SCAN } },
     { .c = { "one-attempt", 0, req_one_attempt_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "one-attempt", .map = CM_NONE, .hands = CT_VERDICT,
-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 2, "one-attempt" } },
-      .desc = "G2: the route tries exactly one start position, and on the VM that one attempt is linear (a hybrid DFA in front that itself refuses a text without the needed bytes, or a frameless program), so the check would scan the window the attempt reads anyway",
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 3, "one-attempt" } },
+      .desc = "G2: the route tries exactly one start position, and on the VM that one attempt is linear (an exact hybrid DFA in front, or a frameless program), so the check would scan the window the attempt reads anyway",
       .u.admit = { REQ_ADMIT_ONE_ATTEMPT } },
     { .c = { "dominated", 0, req_dominated_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "dominated", .map = CM_NONE, .hands = CT_VERDICT,
-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 3, "dominated" } },
-      .desc = "the body asks for no pre-check and, in front of the VM, its scan itself refuses a text without the needed bytes (rev-end, which reads back from the text's end; the cover window search, whose test is one window of fixed width; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search the body runs (the candidate-start scan, or the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 4, "dominated" } },
+      .desc = "the body asks for no pre-check (rev-end, which reads back from the text's end; the cover window search, whose test is one window of fixed width; the empty engine); or G1, the memfn kit's PRES row P2 (`--memfn=no-fd-pres-g1`): the search the body runs (the candidate-start scan, or the landmark walk's own search) already tests the same byte (and, for a run, verifies the run), or under a byte-rate a one-byte memchr scan of a byte no commoner than the necessary byte; a necessary-set pick that neither that byte nor the verified run proves goes to `lone-test` instead, unless `--memfn=no-lone-byte`",
       .u.admit = { REQ_ADMIT_DOMINATED } },
     { .c = { "lone-test", 0, req_lone_test_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "lone-test", .map = CM_PRESENCE,
       .hands = CT_VERDICT | CT_HIT,
-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 4, "lone-test" } },
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 5, "lone-test" } },
       .desc = "one needed byte is tested alone, no start handed over: the memfn kit's PRES row PL (`--memfn=no-lone-byte`) keeps the necessary set's rarest byte where row P2 would have dropped it, since neither the candidate-start scan's byte nor a run it verifies holds that byte",
       .u.admit = { REQ_ADMIT_LONE_TEST } },
     { .c = { "untestable", 0, req_untestable_applies }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "untestable", .map = CM_NONE, .hands = CT_VERDICT,
-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 5, "untestable" } },
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "untestable" } },
       .desc = "a run is stated, the memfn kit's run decision declines it on the pre-check (its presence link untested), and no necessary-set member leads: the pre-check would test nothing",
       .u.admit = { REQ_ADMIT_UNTESTABLE } },
     { .c = { "set-leads", 0, req_set_leads_applies },
       .slot = CAND_SLOT_PRESENCE, .routes = CAND_ALL_ROUTES, .tok = "set-leads",
       .map = CM_PRESENCE, .hands = CT_VERDICT | CT_HIT,
-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 6, "set-leads" } },
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 7, "set-leads" } },
       .desc = "a run pre-check is admitted and the memfn kit's PRES row P4 (`--memfn=no-pres-set-lead`) leads with the necessary set's pick: it is strictly cheaper to search for than the run's scan member (one PICK over the two guards, the run first, so a tie does not lead; under no byte-rate a byte against a two-member pair); or its row PL (`--memfn=no-lone-byte`) leads with that pick, rarer or not, because nothing else proves it: the set pick's memchr first, then the run search",
       .u.admit = { REQ_ADMIT_SET_LEADS } },
     { .c = { "emitted", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,
       .routes = CAND_ALL_ROUTES, .tok = "emitted", .map = CM_PRESENCE,
       .hands = CT_VERDICT | CT_HIT,
-      .list = { [CAND_ROUTE_DFA] = { "req-admit", 7, "emitted",
+      .list = { [CAND_ROUTE_DFA] = { "req-admit", 8, "emitted",
                                      .fact_xdeny = PCREC_XKEY(LANDMARK_CTX) } },
       .desc = "always (fallback): the pre-check on the req_byte fact, or the run search where a run shipped; each presence entry states its landmark context (fact landmark_ctx)",
       .u.admit = { REQ_ADMIT_EMITTED } },
@@ -12526,7 +12584,7 @@ static const CandRow cand_rows[] = {
       .routes = CAND_ALL_ROUTES, .tok = "handoff", .map = CM_LOWERBOUND,
       .contract = CG_FIXED, .hands = CT_LOWER,
       .list = { [CAND_ROUTE_DFA] = { "req-use", 1, "handoff" } },
-      .desc = "a pre-check is emitted (req-admit `emitted` or `set-leads`), the artifact has a DFA scan to move (a DFA body or the VM hybrid's prefilter, not the empty machine, nor a body that reads no first position: the landmark walk, the walk back from the end), its landmark's maximum byte offset K from the attempt start (the run window where a run shipped, else the one necessary byte) is finite, the prefilter is not count-collapsed, the test does not stand behind the scan (a VM hybrid that tries one start, or walks back from the end, and whose scan does not prove the needed bytes), and no VM hybrid with a \\G start family reads its prefilter-window ceiling: the gate's first landmark hit c becomes the scan start max(startpos, c - K), rounded up to a character start under a multibyte encoding; the forward scan's `handoff` prefilter row re-enters it",
+      .desc = "a pre-check is emitted (req-admit `emitted` or `set-leads`), the artifact has a DFA scan to move (a DFA body or the VM hybrid's prefilter, not the empty machine, nor a body that reads no first position: the landmark walk, the walk back from the end), its landmark's maximum byte offset K from the attempt start (the run window where a run shipped, else the one necessary byte) is finite, the prefilter is not count-collapsed, the test does not stand behind the scan (req-admit `behind-scan`), and no VM hybrid with a \\G start family reads its prefilter-window ceiling: the gate's first landmark hit c becomes the scan start max(startpos, c - K), rounded up to a character start under a multibyte encoding; the forward scan's `handoff` prefilter row re-enters it",
       .u.use = { REQ_USE_HANDOFF } },
     /* [REQRUN-VM] THE HANDOFF ON THE VM ATTEMPT LOOP with no DFA scan: the
      * same behaviour (one site, one deny), its landmark the WHOLE run. Below
@@ -13409,6 +13467,10 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
         fprintf(stderr, "MFPICKSITE\twithheld-one-attempt\t%s\n", kind);
         goto out;
     }
+    if (adm == REQ_ADMIT_BEHIND_SCAN) {   /* a proof: no pick of speed is made */
+        fprintf(stderr, "MFPICKSITE\twithheld-behind-scan\t%s\n", kind);
+        goto out;
+    }
     if (adm == REQ_ADMIT_DOMINATED) {
         CandScan own;
         if (req_proving_scan(cx, &own) == CLP_SELF) {
@@ -13423,7 +13485,7 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
        record is written for it */
     if (!site && adm == REQ_ADMIT_DOMINATED) {
         mf_class *dc = pcrec_arena_alloc(&cx->arena, sizeof *dc);
-        const mf_site *ds = req_pres_ask(cx, NULL, dc);
+        const mf_site *ds = req_pres_ask(cx, REQ_ASK_COST, NULL, dc);
         if (dc->npres && dc->pres[0].proven_by) pcrec_memfn_pres_routed(ds, dc);
     }
     {
@@ -13432,7 +13494,7 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
         mf_pres_proof proof = req_pres_proof_of(&cs);
         /* the pre-check pcrec declines (G1): described by the one
            constructor, never defined */
-        if (!site) site = req_pres_site(cx, &proof);
+        if (!site) site = req_pres_site(cx, REQ_ASK_COST, &proof);
         const ReqSet *set = pcrec_fact_req_set_stated(cx);
         int nm = 0;
         for (int b = 0; b < 256; b++) nm += (set->bits[b >> 3] >> (b & 7)) & 1;
@@ -18787,7 +18849,7 @@ static int req_run_at(Ctx *cx, ReqAdmit admit)
     if (pcrec_fact_req_whole_run_stated(cx)->whole_len < 2) return -1;
     if (req_admit_emits(admit)) {
         mf_class *cls = pcrec_arena_alloc(&cx->arena, sizeof *cls);
-        const mf_site *ps = req_pres_ask(cx, NULL, cls);
+        const mf_site *ps = req_pres_ask(cx, req_ask_of(admit), NULL, cls);
         int run = req_pres_run(ps);
         if (run >= 0 && cls->pres[run].verify && cls->run.has_scan) return cls->run.scan;
     }

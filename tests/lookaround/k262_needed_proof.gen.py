@@ -50,4 +50,20 @@ BLOCKS = [
  dict(b('THE SAME UNDER utf8, the needed run ending in a two-byte character.',
    '^(?=([a-z]+)+é)a(?=(é))', every(A) + ['aé', 'xaé', 'aaé']), e='utf8'),
  dict(b('', '([a-z]+)+é$(?=(\\n))', every(A) + [A + 'é', A + 'é\n', (3, A + 'é\n')]), e='utf8'),
+ b('A BYTE THE SCAN PROVES BESIDE ONE IT DOES NOT (review r379 A): these ended in an\ninternal error, or gave up where the `s` or the `@` is missing.',
+   'Z([a-z]+)+(?<=(s))(?=(\\n))', every('Z' + A + '\n') + ['Z' + A + 's\n', 'Z' + A + 's']),
+ b('', 'Z([a-z]+)+[a-z](?<=(s))(?=(@))', every('Z' + A) + ['Zaas@', 'Zaasb@', 'Zaas']),
+ b('THE TEST STANDS BEHIND A SCAN THAT IS ONE memchr (review r379 B), and is still\nasked: the scan accepts, the run is missing.',
+   'Z([a-z]+)+\\s[A-Z]{3}(?=(\\d))', every('Z' + A + ' ABC') + ['Z' + A + ' ABC7', 'xZa ABC7 ']),
+ b('', '"(\\w+)[a-z]{3}(?=([.!]))', ['"' + A, '"' + A + '.', '"aaa.', '"aaaa.', 'aaaa!"', '"a "bbbb!']),
+ b('', 'Z(a|bc|de)+[a-z]{8}(?=([0-9]))', ['Z' + A, 'Z' + A + '7', 'Zabcdeabcdefg7', 'Zaaaaaaaa7', 'aaaaaaaaaaaaa7']),
+ b('A RUN OF CLASSES ONLY, too dear to search for ahead of the scan: tested behind it.',
+   '([a-z]+)+[0-9]{3}(?=(\\d))', every(A + '123') + [A + '1234', 'a12b1234']),
 ]
+# The refused shape of r379 A as a grid: a byte, a repeat, a class, an erased
+# lookbehind. The opt-in sweep (k262_giveup_sweep.py) draws the same shape.
+GRID = [(h, r, c, l) for h in 'Z"@' for r in ('(\\w+)', '[ab]+', '(a|bs|de)+', '\\w{2,}', '(?:[a-z]b?)+')
+        for c in ('', '[a-z]', '[a-z]{3}') for l in 'sa']
+BLOCKS += [b('r379 A, the grid of the refused shape.' if not i else '', '%s%s%s(?<=(%s))' % (h, r, c, l),
+             [h + 'aabbaa', h + 'aabbas', h + 'bbabdes', 'aas' + h, h + 'bbbbbb', h + 'sbas ' + h + 'aaa'])
+           for i, (h, r, c, l) in enumerate(GRID)]
