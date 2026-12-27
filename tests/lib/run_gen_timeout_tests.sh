@@ -713,6 +713,35 @@ hprobe() { env "$@" PCREC_TMPDIR="$hroot" python3 -I -c 'import sys; sys.path.in
 [ "$(hprobe -u TMPDIR)" = "$hroot|$hroot" ] || hmiss="$hmiss [unset TMPDIR not set to the root]"
 if [ -z "$hmiss" ]; then ok "pcrec_tmproot: a caller TMPDIR under the root is kept; unset / outside / escaping ones become the root"; else bad "pcrec_tmproot floor:$hmiss"; fi
 
+# 9. K270: no script edits in place with a suffix-less `-i` (BSD sed takes the next argument as the
+# suffix): use tests/lib/sedi.sh, or attach a suffix. Comment lines are not code; a line that only
+# carries the text says `sed-i-ok`. NOT seen: `-i` after the script argument, sed reached through a
+# variable or xargs, and GNU-only script dialect (`0,/re/`, `\n` in a replacement).
+sed_i_hits() {   # sed_i_hits ROOT -> file:line:text of every bad site
+    local d roots=()
+    for d in tests scripts memfn/tests tools examples Makefile; do [ -e "$1/$d" ] && roots+=("$1/$d"); done
+    grep -rnIE --exclude='*.md' --exclude='*.tsv' \
+        "(^|[^A-Za-z0-9_.-])sed[[:space:]]+(-[A-Za-z]+[[:space:]]+)*(--in-place|-[A-Za-z]*i([[:space:]]|\$|''|\"\"))" \
+        "${roots[@]}" 2>/dev/null | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#'
+}
+sed_all="$(sed_i_hits "$ROOT_DIR")"
+sed_bad="$(printf '%s\n' "$sed_all" | grep -v 'sed-i-ok' | grep .)"
+# the walk's witness: the one marked line in scripts/hooks must be seen, or the census read nothing
+if ! printf '%s\n' "$sed_all" | grep -q 'sed-i-ok'; then bad "in-place-sed census: the marked witness line was not seen (the census reads nothing)"
+elif [ -n "$sed_bad" ]; then bad "in-place-sed census: in-place sed without an attached suffix (K270; use tests/lib/sedi.sh): $sed_bad"
+else ok "in-place-sed census: no suffix-less in-place sed in tests/ scripts/ memfn/tests/"; fi
+splant="$WORKDIR/sedplant"; mkdir -p "$splant/scripts"; S=sed; smiss=""; sfalse=""
+for form in "-i s/a/b/ f" "-i 's/a/b/' f" "-E -i 's/a/b/' f" "-Ei 's/a/b/' f" "-n -i 1p f" "-i '' s/a/b/ f" "--in-place s/a/b/ f"; do
+    printf '#!/bin/sh\n%s %s\n' "$S" "$form" > "$splant/scripts/noext"
+    sed_i_hits "$splant" >/dev/null || smiss="$smiss [$form]"
+done
+for form in "-i.bak s/a/b/ f" "-n 1p f" "-e s/x-i/y/ f" "s/a -i /b/ f"; do
+    printf '#!/bin/sh\n%s %s\n# %s -i s/a/b/ f\n' "$S" "$form" "$S" > "$splant/scripts/noext"
+    sed_i_hits "$splant" >/dev/null && sfalse="$sfalse [$form]"
+done
+if [ -z "$smiss$sfalse" ]; then ok "in-place-sed census drill: every suffix-less spelling is caught; attached-suffix, no -i and comment lines pass"
+else bad "in-place-sed census drill: missed:$smiss; false positives:$sfalse"; fi
+
 echo "== Summary =="
 echo "checks passed: $pass"
 echo "checks failed: $fail"

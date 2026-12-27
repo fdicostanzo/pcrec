@@ -29,6 +29,7 @@ export LC_ALL=C
 OLD="$1"; NEW="$2"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+. "$ROOT_DIR/tests/lib/sedi.sh"
 W="$(mktemp -d)"
 trap 'rm -rf "$W"' EXIT
 python3 "$SCRIPT_DIR/res_fixtures.py" "$W/r"
@@ -46,7 +47,8 @@ one() {
             > "$W/$side/stdout" 2> "$W/$side/stderr"
         echo "rc=$?" >> "$W/$side/stdout"
         # the output dir's path is the only byte the two sides may differ by
-        sed -i "s#$W/$side/o#@OUT@#g" "$W/$side/stdout" "$W/$side/stderr"
+        local out
+        for out in "$W/$side/stdout" "$W/$side/stderr"; do sedi "s#$W/$side/o#@OUT@#g" "$out"; done
     done
     n=$((n + 1))
     if ! diff -r "$W/old" "$W/new" > "$W/d" 2>&1; then

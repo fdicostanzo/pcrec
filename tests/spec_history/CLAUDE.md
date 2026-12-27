@@ -45,8 +45,8 @@ holds the numbering, the generated contents and every citation of the doc.
     `<a id="sN-pK"></a>[N¶K]`, names its own section, no label twice, the
     base numbers run 1..n in order (an inserted `4a` sits after its `4`);
   - **toc** — `scripts/spec_toc.py --check`: the contents block is current;
-  - **cites** — every `<doc>.md §N` / `§N¶K` / `SN` anywhere in the tracked
-    tree (a `§A, §B` / `§A and §B` chain included) names a heading or label
+  - **cites** — every `<doc>.md §N` / `§N¶K` / `<doc>.md SN` anywhere in the tracked
+    tree (a bare `<doc> SN` without `.md` is prose, K269) (a `§A, §B` / `§A and §B` chain included) names a heading or label
     that exists, retired stubs included; no `<doc>.md:<line>` remains; a
     count under the doc's floor fails. The patterns are first run over
     planted text (a planted dangling section and paragraph MUST be reported,
