@@ -29998,3 +29998,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 23:36 OWNER afk. Kit's Mac trial OK (gcc-16, clang-21, 1020 programs, bad 0). Waiting: 01:05 timings; then R-1 to kitbugs, mac-run go/no to the kit, read caret (carettime ana.py), capspeed table.txt.
 - 23:37 kit asked `vector-loop-wrapper-abi`: ruled no abi step (D207; K262's precedent); requests.md corrected.
 - 23:49 kit: R-64 rev 2 (cut to (A), cb806fa9b), r395 running; ruled `vector-loop-r62-inside`. Wrapper moves machine code on gcc 52 and clang 9 of 143 patterns. Coming to the OWNER from the kit at the vector rows: `vector-loop-mac-verdict` (do Mac timings count as a verdict for the Arm form).
+- 00:22 kit r395 (rev 2: text fixes only); five items ruled in requests.md; r396 given. Main's next: r397. RED mainjoin1 shard 14 = S668 (K229, in lane kitbugs).

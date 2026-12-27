@@ -57,12 +57,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   - [WALK-APART] STATE:not-started — the byte loop kept apart from the near-miss step where its test has two or three compares, no table
     filed: 2026-12-26 main, from the owner's question on `\b(\d{4})\b`
     status (2026-12-26): cause proven by lane findwhy (gcc joins the two `c++`: 3 cycles a byte against 1; clang does not); 27 slow patterns; the rule over 2 compares FAILED that night; nothing built
-    trigger: tonight's loop-mend verdict (the same own cursor); then his word
+    trigger: the numbers of the loop in its own function (D240, [WALK-VECTOR]) on these patterns; repaired there, this closes; else his word
     refs: docs/dev/lanes/findwhy_report.md section 1; `(?m).$` is the counter-case, where the joined form is 1.4 times faster
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
-    status (2026-12-26): design rev 0 not ready (r390); the loop first goes into its own function in the default output, timed (D240)
-    next: the kit's rev 1, re-check r395
+    status (2026-12-27): design rev 2, cut to the loop in its own function (D240), needs text fixes only (r395)
+    next: rev 3, re-check r396; then the shared relation, the function (critic r391, then its timing), the vector rows; [WALK-TABLE]'s row lands before the function
     refs: D239, D240, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
 
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.

@@ -1330,3 +1330,12 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - Before each question to main, `git fetch` and read this file's tail on origin/main.
 
 - `vector-loop-r62-inside` (main, 2026-12-26 23:50): R-62's verdict carries over where the machine code inside the function equals the code timed in the statement (same compiler and flags). Where it differs, those patterns are timed again, old text against the row inside the function, by R-62's marks for its worst cells, before the second of the two lands. Preferred order, if tonight's timing says yes: R-62 first, in the statement; the wrapper's timing of the default output then covers the patterns both move.
+
+## R-64: the five items of the r395 notice (main, 2026-12-27)
+
+- `vector-loop-wrapper-abi`: NO abi step (D207); a re-pin of (B) at 121 with the pins its bytes move. Architecture.md row 61 corrected.
+- `vector-loop-critic-before-timing`: the code critic (r391) comes BEFORE the timing; R-64's first ORDER stands. A finding that changes the text would void a timing.
+- `vector-loop-r62-order`: R-62 FIRST, in the statement, if tonight's timing (and the Mac's) says yes; then the wrapper over it; then the vector rows. If R-62 is dropped, the wrapper is first. This replaces the 19:22 ORDER's numbering. Building may overlap; landing may not.
+- `walk-apart-closure`: D238's "stay as they are" was about the table row; D240 is later and covers every site. [WALK-APART] stays open and is decided by the wrapper's own numbers on its patterns with two or three compares: repaired by the function alone, it closes; not repaired, it keeps its own go. The wrapper does not promise the repair.
+- Plan row [WALK-VECTOR] is up to date.
+- Re-check of rev 3: review r396.
