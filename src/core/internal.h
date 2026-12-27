@@ -775,9 +775,10 @@ typedef struct {
      * integration.md §R4.9.2.4) THE GUARDED-BYTES RECORD, the SIMD mirror of
      * `cmt_dropped`. The kit brackets every byte it writes under a CPU-level
      * guard (`simd_open`/`simd_close` on its sink, pcrec_sb_simd_open/
-     * _close here), and because SIMD-on text is the SIMD-off text with whole
-     * lines inserted, subtracting the bracketed bytes gives the SIMD-off
-     * length EXACTLY. So every length DECISION reads the buffer through
+     * _close here). SIMD-on text is the SIMD-off text with whole lines
+     * INSERTED, which the subtraction of the bracketed bytes accounts for,
+     * and a few pieces REPLACED, which `simd_instead` below accounts for;
+     * the two together give the SIMD-off length. So every length DECISION reads the buffer through
      * `pcrec_sb_len_decide`/`pcrec_sb_size_decide`, never `len` and never
      * `pcrec_sb_len_uncut`, and `-fmemfn-simd` can move no rung, no ladder
      * step, no cap and no stamp value. `simd_guarded` counts UNCUT bytes
@@ -785,7 +786,18 @@ typedef struct {
      * subtraction is exact under `-fno-comments` too; `simd_size` is the
      * WRITTEN bracketed text's breakdown, the caps' unit. `simd_at`/
      * `simd_at_uncut` are the open bracket's start (text offset, uncut
-     * length) while `simd_open` is true. Brackets never nest. */
+     * length) while `simd_open` is true. Brackets never nest.
+     *
+     * `simd_instead` (K264) is THE REPLACED PIECES' record: text that stands
+     * in for SIMD-off text of another length counts as THAT text. Each piece
+     * adds the SIMD-off bytes it stands for, less its own where no bracket
+     * already took them out (signed: a piece may be the longer one). Three
+     * writers, `pcrec_sb_simd_close_as` (a bracketed piece),
+     * `pcrec_sb_count_as` (any other written piece) and
+     * `pcrec_sb_count_moved` (text moved into a bracket); CODE bytes only, so
+     * it corrects the caps' total and never prose or tables. The stamped guarded count does
+     * not read it: that is what was written, not what it stands for. */
+    ptrdiff_t     simd_instead;
     bool          simd_open;
     size_t        simd_at, simd_at_uncut;
     size_t        simd_guarded;
@@ -918,6 +930,19 @@ size_t pcrec_sb_len_uncut(const StrBuf *sb);
  * scratch buffer holding kit text reaches the artifact. */
 void pcrec_sb_simd_open(StrBuf *sb);
 void pcrec_sb_simd_close(StrBuf *sb);
+/* K264 THE REPLACED PIECE (StrBuf.simd_instead), "this text stands in for
+ * that one; count that one": `simd_close_as` closes a bracket whose text
+ * stands for `off` SIMD-off code bytes (a plain close stands for none), and
+ * `count_as` makes the unbracketed code bytes written since `at` (a
+ * `pcrec_sb_len_uncut` taken before them) count as `off` bytes;
+ * `count_moved` counts `off` SIMD-off code bytes that left their place for a
+ * bracket elsewhere (a header line moved ahead of the region), so no written
+ * text stands for them where they were. Every piece pcrec can see whose
+ * SIMD-on text differs from its SIMD-off text goes through one of the three;
+ * one piece of the kit's does not yet (K264). */
+void pcrec_sb_simd_close_as(StrBuf *sb, size_t off);
+void pcrec_sb_count_as(StrBuf *sb, size_t at, size_t off);
+void pcrec_sb_count_moved(StrBuf *sb, size_t off);
 void pcrec_sb_splice(StrBuf *dst, const StrBuf *src);
 /* [FINDALL-NEXT] the SCAFFOLD bracket (StrBuf.scaf_guarded): the same rules
  * as the SIMD bracket (line boundaries, no nesting, never inside a SIMD
@@ -929,7 +954,8 @@ void pcrec_sb_scaffold_putc(StrBuf *sb, char ch);
 /* THE DECISION VIEW, and THE ONE READER RULE that supersedes the one above:
  * any decision or stamp that compares an emitted LENGTH against a threshold
  * reads `pcrec_sb_len_decide` (= `pcrec_sb_len_uncut` minus the guarded
- * bytes, an open bracket's included), and the size caps, which classify the
+ * bytes, an open bracket's included, each replaced piece counted as the
+ * SIMD-off text it stands for), and the size caps, which classify the
  * text, read `pcrec_sb_size_decide` (the text's measure minus the guarded
  * text's). Both read the ONE record, so neither the comment axis nor the
  * SIMD switch can move a decision. */
@@ -1408,6 +1434,11 @@ void pcrec_sb_stampwf(StrBuf *c, const char *upper, const char *name, int namew,
  * another, which is the point of it not being 11 separate `\"%s\"` formats. */
 void pcrec_sb_stamp_str(StrBuf *c, const char *upper, const char *name,
                   const char *value);
+/* K264 the string-valued stamp whose value moves with the CPU target: writes
+ * `value`, and every length decision counts the line as if it held `off`, the
+ * SIMD-off compile's value (StrBuf.simd_instead). */
+void pcrec_sb_stamp_str_simd(StrBuf *c, const char *upper, const char *name,
+                             const char *value, const char *off);
 /* The same line in two halves, for a value the caller streams into `c`
  * itself: `open` writes up to the value and returns where it begins, `close`
  * ends the line and records it. The stamp filter does not see such a value. */
@@ -11351,6 +11382,7 @@ struct PcrecPartFacts {
     uint32_t includes;      /* the kit's header facts for its text (MF_INC_*) */
     size_t simd_guarded;    /* the CPU-guarded bytes its text carries, and */
     PcrecEmitSize simd_size;/* their caps breakdown, carried into the shell */
+    ptrdiff_t simd_instead; /* K264 its replaced pieces' record, likewise */
     size_t scaf_guarded;    /* [FINDALL-NEXT] its scaffold bytes, and */
     PcrecEmitSize scaf_size;/* their breakdown, carried into the shell */
     void **hold;            /* in: the OUTER compile's arena hold that owns

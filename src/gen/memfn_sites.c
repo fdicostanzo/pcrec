@@ -414,13 +414,41 @@ static void sink_legend_byte(void *u, uint8_t byte)
 
 void pcrec_memfn_sink_simd_open(void *u, int level)
 {
-    (void)level;
-    pcrec_sb_simd_open(((PcrecMfSink *)u)->sb);
+    PcrecMfSink *ps = u;
+    ps->level = level;
+    pcrec_sb_simd_open(ps->sb);
+}
+
+/* The SIMD-off bytes the open bracket's text stands for (K264). The kit
+ * brackets two things (memfn.h, `simd_open`): a level's whole block, which
+ * the SIMD-off text does not have (0), and a selector's ONE call line,
+ * `    return <fn>__<stamp>(<args>);`, where the SIMD-off text calls
+ * `<fn>__body` with the same arguments. Any other one-line bracket is an
+ * internal error: a new kind of replaced line must say here what it stands
+ * for, or every length decision would lose it. */
+static size_t bracket_stands_for(const PcrecMfSink *ps)
+{
+    static const char ret[] = "    return ", body[] = "__body";
+    const StrBuf *sb = ps->sb;
+    const char *t = sb->p ? sb->p + sb->simd_at : "";
+    size_t n = sb->p ? sb->len - sb->simd_at : 0, nlevel;
+    const char *eol = memchr(t, '\n', n);
+    if (sb->oom) return 0;      /* its text is already refused */
+    if (!eol || eol + 1 != t + n) return 0;
+    const mf_level *lv = mf_levels(&nlevel);
+    const char *stamp = ps->level >= 0 && (size_t)ps->level < nlevel ? lv[ps->level].stamp : "";
+    size_t k = strlen(stamp), at = strcspn(t, "(\n");
+    if (!k || strncmp(t, ret, sizeof ret - 1) || t[at] != '(' || at < k + 2 ||
+        memcmp(t + at - k, stamp, k) || memcmp(t + at - k - 2, "__", 2))
+        pcrec_ctx_fail(pcrec_err_chan(sb->cx), 0, "internal error: the memfn kit "
+                       "bracketed one line that is no selector's call");
+    return n - (k + 2) + (sizeof body - 1);
 }
 
 void pcrec_memfn_sink_simd_close(void *u)
 {
-    pcrec_sb_simd_close(((PcrecMfSink *)u)->sb);
+    const PcrecMfSink *ps = u;
+    pcrec_sb_simd_close_as(ps->sb, bracket_stands_for(ps));
 }
 
 #ifdef PCREC_SIMD_WITNESS

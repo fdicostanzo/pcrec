@@ -3009,13 +3009,16 @@ carries the guard, plus, where a form renders a level, its header line and the
 level's text; `tuning.md` §2.43¶3a; the bounds are `limits.md`
 §8.3¶3). It is the artifact's size beyond its SIMD-off compile, the stamp
 lines aside (the `<PREFIX>_TARGETS` value's own length differs, as
-`tuning.md` §2.43¶4 sets it aside) and less a header line the target moves
+`tuning.md` §2.43¶4 sets it aside), less the call line each bracketed
+selector call replaces, and less a header line the target moves
 ahead of its region rather than adds (a compound part's, a `--trace` VM's;
 §6.3.10¶15).
 Those bytes are invisible to every pcrec size DECISION — the VM entry-shape
 knee and `<PREFIX>_VM_PROGRAM_BYTES`, the size term and its ladder, and the D84
-caps (`limits.md` §8) all read the length minus these bytes — so turning SIMD
-on moves no rung, ladder step, refusal or other stamp's value. There is no
+caps (`limits.md` §8) all read the SIMD-off length (these bytes taken out,
+and each replaced piece counted as the SIMD-off text it stands for), so turning
+SIMD on moves no rung, ladder step, refusal or other stamp's value, save for
+the one known exception `limits.md` §8.3¶1 states. There is no
 aggregate budget (D155 addendum 2): each SIMD row bounds its own guarded bytes.
 **Checked by** `make test-memfn-guarded` (`tests/memfn/run_simd_guarded.sh`):
 every artifact of a corpus sample carries the line, its value is at most the

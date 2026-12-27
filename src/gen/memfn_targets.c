@@ -126,6 +126,13 @@ int pcrec_memfn_simd_check(uint64_t flags, const char *list, char *err, size_t n
     return resolve(flags, list, &s, err, n);
 }
 
+/* `family:members` of the one target `t`, every token the kit's; `none` for
+ * the portable target's absent family (docs/spec/match_api.md §6.3.10¶14). */
+static const char *target_stamp(Ctx *cx, const mf_target *t)
+{
+    return pcrec_sb_fragf(&cx->arena, "%s:%s", family_name(t, "none"), t->name);
+}
+
 /* Derives the compile's one CPU target, once per attempt, onto the Ctx
  * (`Ctx.cpu_target`): the kit's row and its `<PREFIX>_TARGETS` value. The
  * set was validated before any pass ran (`pcrec_compile`, the CLI's option
@@ -140,10 +147,7 @@ void pcrec_memfn_target_derive(Ctx *cx)
                        "after option parse: %s", err);
     struct PcrecCpuTarget *ct = pcrec_arena_alloc(&cx->arena, sizeof *ct);
     ct->row = s.first;
-    /* `family:members`, every token the kit's; `none` for the portable
-     * target's absent family (docs/spec/match_api.md §6.3.10¶14) */
-    ct->stamp = pcrec_sb_fragf(&cx->arena, "%s:%s", family_name(s.first, "none"),
-                               s.first->name);
+    ct->stamp = target_stamp(cx, s.first);
     cx->cpu_target = ct;
 }
 
@@ -158,6 +162,13 @@ const mf_target *pcrec_memfn_target(Ctx *cx)
 const char *pcrec_memfn_targets_stamp(Ctx *cx)
 {
     return cx->cpu_target->stamp;
+}
+
+/* The value the SIMD-off compile stamps there: the portable target's, which
+ * every length decision counts in its place (K264). */
+const char *pcrec_memfn_targets_stamp_off(Ctx *cx)
+{
+    return target_stamp(cx, mf_portable_target());
 }
 
 /* Writes `text` as one CPU-guarded bracket (StrBuf.simd_guarded), so no

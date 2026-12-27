@@ -19193,7 +19193,8 @@ void pcrec_emit_prologue(Ctx *cx, const GenNames *g, int ncaps,
     /* [XARCH-DEV] U3 `<PREFIX>_TARGETS` (match_api.md §6.3): the CPU target
      * the artifact's code is for, `family:members`, once per artifact. */
     if (!pcrec_is_part(cx))
-        pcrec_sb_stamp_str(c, g->upper, "TARGETS", pcrec_memfn_targets_stamp(cx));
+        pcrec_sb_stamp_str_simd(c, g->upper, "TARGETS", pcrec_memfn_targets_stamp(cx),
+                                pcrec_memfn_targets_stamp_off(cx));
     pcrec_emit_target_guard(cx, c);
     if (cx->opt->header_name) {
         pcrec_sb_puts(c, "#include \"");
