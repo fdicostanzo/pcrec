@@ -87,5 +87,8 @@ BLOCKS=[
  b(r'(?:b(c?)(?>k))+\1','r403 F3: a cut in the loop is not a reference.',L),
  b(r'(?:b(c?)k(?1){0})+\1','r403 F3: nor is a call.',L,po=1),
  b(r'(?:cb+(k?)\1)+(?1)?','r403 F3: the group is called too.',['cbb','cbbk','cbbkk','cbkkcbbk'],po=1),
+ b(r'(c{1,2}){2}+k?\1','refloop sweep: Python has no match where libpcre2 has one: its counted possessive loop keeps the first pass too. libpcre2 is pinned.',['cckc','ccc','cccc','cc','cckcc'],po=1),
+ b(r'(k+){2}+\1?','refloop sweep: the same.',['kk','kkk','kkkk','k'],po=1),
+ b(r'(c+){2}+k{1,2}+\1\1','refloop sweep: the same.',['cckcc','cckkcc','ccckcc','ckcc'],po=1),
  b('b+(\u00e9*+)\\1','utf8, a two-byte letter in the group.',['bb\u00e9','b\u00e9\u00e9','bb\u00e9\u00e9\u00e9','b'],e='utf8',po=1),
 ]
