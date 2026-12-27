@@ -32,7 +32,9 @@ branch `r62-wip`, 0 tree difference apart from the pin):
 - b619eaff5 **R-62: B-walk-table** — THE landing commit (D207 same-commit rule): the kit's byte move, the deny
   row, the registry floor, the spec hunks, the card, the G2 stream, every pin and S5750-S5759.
 - 1fc70426d the identity gate (B) SELF-PINNED to b619eaff5 (FILEPIN, ABASEPIN; abi 121).
-- the report commit (this file, its evidence, the history index line).
+- 7c5808f22 the report, its evidence, the history index line.
+- 152a93640 merge of origin/main 5128e5c23 (rulings R5; run_finder.sh:70 resolved to main's line; no compiler
+  source or corpus file changed on main's side), then this report's final commit.
 
 ## Floor 6 census
 
@@ -86,7 +88,14 @@ built clean with gcc-16 on the Mac.
 2. **The slower cells' causes** (rulings R1). Arms, made by `r62build_evidence/mkvar.py` from the bundle's
    programs: K (B-walk), R (B-walk-table), RC (B-walk's compares with R's own cursor), RT (R's table with K's
    cursor). Changing ONE thing: K -> RC is the cursor alone; K -> RT the test alone.
-   - **gcc (the Mac, gcc-16):** GCCRESULT
+   - **gcc (the Mac, gcc-16), NOT RUN:** `[aeiou]\b` near (n200, x1.19) and `(?m)[A-Za-z0-9]$` short (n112,
+     x1.11). R1 makes this a timing that runs only on the manager's "go", once r64u1 is paused. "Ready to time"
+     went to the manager at about 06:50 and again at 07:15 and 09:40; no go came before delivery. Ready
+     command (35 rounds, about 3 min, under `caffeinate -s`, `uptime` before and after):
+     `caffeinate -s env ROUNDS=35 bash r62build_evidence/cause.sh BUNDLE CAUSEDIR OUT "n200:near:gcc-16 n112:t/short:gcc-16"`
+     (BUNDLE: loopmend_evidence/bundle extracted; CAUSEDIR: r62build_evidence/cause). Unlike clang's, gcc-16's
+     code moves with the cursor alone (arm64 asm, differing lines K/RC and R/RT: n200 217 and 210, n112 183 and
+     181), so there the cursor is a live suspect. OWED, owner the kit manager (it holds the go).
    - **clang (x86-64), static (clang -target x86_64-apple-macos13 -O2 -S, `r62build_evidence/cause/n115.x86.*.s`),
      `[[:xdigit:]](?!\w)` (n115, x1.25 on Zen 4):** K and RC are byte-identical, and so are R and RT. The cursor
      changes no instruction under clang, so the loss is not the cursor. K -> R changes two things in the machine
@@ -153,9 +162,29 @@ is red on the clean tree, so a local REACH_ONLY run would only read the host lin
 | test-memfn-g2, full | 70,249,053 / 10 | 70,249,054 / 10 | identical failure lists (the Mac's standing reds) |
 | test-codegen / rxtsource / registry / n2sample / rows | 37 / 2 / 0 / 0 / 0 fails | the same | identical lists |
 
+After merging main 5128e5c23 (rulings R5; BASE3 = git archive 5128e5c23, TIP3 = git archive 152a93640): make
+strict clean; emit_sweep default and x86-64-v3 move the same 293 artifacts as above (the mover lists equal),
+plus the `--list-axes` row; the census is exact (293 moved-ok, 0 bad); test-codegen 38 = 38 and test-memfn-g2
+10 = 10 (70,249,053 / 70,249,054 passed), identical failure lists.
+
 ## Cloud runs
 
-FILL
+Dispatched on 152a93640 (the code-complete merge; the commit after it changes only this report), owner kit,
+not waited on. Proof: `git ls-remote origin 'refs/heads/cloud/kit/*'` lists all eight branches at 152a93640.
+
+| kind | branch | run id |
+|---|---|---|
+| test | cloud/kit/test/r62-152a936 | 52125244713 |
+| axes | cloud/kit/axes/r62-152a936 | 52125249972 |
+| ubsan | cloud/kit/ubsan/r62-152a936 | 52125252890 |
+| asan | cloud/kit/asan/r62-152a936 | 52125257053 |
+| mech (full, reach included) | cloud/kit/mech/r62-152a936 | 52125260932 |
+| recidentity (the gate (B) at the self-pin) | cloud/kit/recidentity/r62-152a936 | 52125264662 |
+| growth | cloud/kit/growth/r62-152a936 | 52125268241 |
+| mechrows S5750-S5759 | cloud/kit/mechrows/r62rows.rows.S5750_..._S5759 | 52125273168 |
+
+Expected: S5750-S5759 DETECTED (S5756 already DETECTED on the Mac). On Linux the g2win clean tree is green, so the
+g2win rows measure there. The mech verdict counts S5756 like any row (rulings R4).
 
 ## Charter vs committed
 
@@ -165,14 +194,26 @@ FILL
 | program-only, abi 121, re-pins | yes; abi untouched |
 | same-commit rule: byte move, pins, deny row, registry floor, spec hunks | one commit, b619eaff5 |
 | r387 condition 1 | G2 case + census pin (above) |
-| r387 condition 2 | FILL |
+| r387 condition 2 | clang x86: static cause + a Linux job OWED to main; gcc-16 Mac: command ready, NOT RUN (no go) |
 | G2 against the scalar loop and a generated predicate space | yes: G2's own compare count (`wt_cmps`), its own stop sets, the driver's scalar reference |
 | emit_sweep 4 levels + deny | all eight arms; movers exactly the 6+ sites, deny 0 |
 | sabotage S5750-S5759 | 10 rows |
-| cloud run, last act | FILL |
+| cloud run, last act | the suite (7 kinds) + mechrows, ids above |
 
 Not brought in: loopmend's tests/shown/search_loops.rxt (22 patterns). None of them reaches the row on BASE.
 
 ## STATE AT HANDOFF
 
-FILL
+- Branch lane/memfn-r62 pushed. Its tip is the report commit over 152a93640 (cloud runs dispatched on that).
+  Local backup branch `r62-wip`: the WIP history.
+- Rulings file: the last entry applied is **R5** (merge main before delivery). R1-R4 are applied as well.
+- Done: the row, its pins, the spec, the deny, the card, G2, S5750-S5759, eight sweep arms, the suites BASE vs
+  TIP twice (before and after main's merge).
+- Open:
+  - the gcc-16 Mac one-change timing (no go came; the command is in "Conditions from r387");
+  - the clang x86 profile job, OWED to main;
+  - the cloud verdicts (they reach the kit as CLOUD-DONE);
+  - code review r397 (the manager launches it).
+- The manager re-pins (B) from the self-pin b619eaff5 to the landing merge.
+- docs/summary/search_kit.md reads drift against tuning.md (§2.62 before this lane, §2.64 now): it is the
+  manager's to refresh at landing.
