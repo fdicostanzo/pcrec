@@ -194,6 +194,7 @@
 #   gentimeout                         — added 2026-08-15 ([M4.5c fix], D45)
 #   possdiff                           — added 2026-08-16 ([ENG-BREP])
 #   possessify                         — added 2026-12-22 (r299 F5: the exact marks, stamps and self-checks; possdiff sees answers only)
+#   refempty                           — added 2026-12-27 (K265: run_refempty.sh, against libpcre2; possdiff's patterns hold no such reference)
 #   rungdiff                           — added 2026-08-16 ([ENG-BREP] rung-select)
 #   counterkdiff                       — added 2026-08-17 ([ENG-BREP] counter-K)
 #   counterk                           — added 2026-12-22 (K214: the counter rung's own checks)
@@ -3308,6 +3309,17 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/possessify.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/possessify.log" | grep -oE '[0-9]+')"
                 score_arm "$work/possessify.log" "$f" "possessify:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            refempty)
+                # tests/possessify/run_refempty.sh (K265): a loop before a
+                # group and a reference that are empty together, every short
+                # text against libpcre2. A missing libpcre2 prints no totals.
+                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" \
+                    "${ARMT[@]}" bash "$tree/tests/possessify/run_refempty.sh" \
+                    > "$work/refempty.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/refempty.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/refempty.log" | grep -oE '[0-9]+')"
+                score_arm "$work/refempty.log" "$f" "refempty:${f:-ERR}fail/${p:-?}pass"
                 ;;
             rungdiff)
                 # [ENG-BREP] the REVERSE-DETERMINISTIC rung's differential, and

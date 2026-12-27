@@ -1,5 +1,5 @@
 /* libpcre2 oracle: p2probe OPTS PATHEX [[r]startpos:SUBJHEX ...] (r: the global loop's retry after an empty match, NOTEMPTY_ATSTART|ANCHORED)
-   OPTS letters: u=UTF i=CASELESS p=UCP m=MULTILINE s=DOTALL x=EXTENDED n=NO_AUTO_CAPTURE U=UNGREEDY J=DUPNAMES I=MATCH_INVALID_UTF(match) L=match limit raised to the maximum (the match context) */
+   OPTS letters: u=UTF i=CASELESS p=UCP m=MULTILINE s=DOTALL x=EXTENDED a=NO_AUTO_POSSESS n=NO_AUTO_CAPTURE U=UNGREEDY J=DUPNAMES I=MATCH_INVALID_UTF(match) L=match limit raised to the maximum (the match context) */
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>
 #include <stdio.h>
@@ -10,7 +10,7 @@ int main(int argc,char**argv){
   uint32_t o=0; const char*f=argv[1];
   if(strchr(f,'u'))o|=PCRE2_UTF|PCRE2_MATCH_INVALID_UTF; if(strchr(f,'i'))o|=PCRE2_CASELESS; if(strchr(f,'p'))o|=PCRE2_UCP;
   if(strchr(f,'m'))o|=PCRE2_MULTILINE; if(strchr(f,'s'))o|=PCRE2_DOTALL; if(strchr(f,'x'))o|=PCRE2_EXTENDED;
-  if(strchr(f,'U'))o|=PCRE2_UNGREEDY; if(strchr(f,'J'))o|=PCRE2_DUPNAMES;
+  if(strchr(f,'U'))o|=PCRE2_UNGREEDY; if(strchr(f,'J'))o|=PCRE2_DUPNAMES; if(strchr(f,'a'))o|=PCRE2_NO_AUTO_POSSESS;
   size_t pl; unsigned char*p=unhex(argv[2],&pl); int en; PCRE2_SIZE eo;
   pcre2_code*re=pcre2_compile(p,pl,o,&en,&eo,NULL);
   if(!re){PCRE2_UCHAR m[256];pcre2_get_error_message(en,m,256);printf("ERR %d %zu %s\n",en,(size_t)eo,m);return 0;}

@@ -10357,8 +10357,10 @@ void pcrec_possessify(Ctx *cx, Ast *root);           /* src/opt/possessify.c */
  * `pcrec_uniq_scratch` arena-allocates the position state ONCE per pass; the
  * struct is deliberately opaque here because its only property a caller needs
  * is that it is reusable. `*why` names the failing condition
- * ("nullable-body", "ambiguous-body", "not-prefix-free", "model-error") or
- * "unique-iteration" on success. */
+ * ("nullable-body", "ambiguous-body", "two-empty-ways", "not-prefix-free",
+ * "model-error") or "unique-iteration" on success. Two ways that take the same
+ * text and leave a group different are refused whether or not anything reads
+ * the group: this entry is not told (K266; possessify's own walk is). */
 void *pcrec_uniq_scratch(Ctx *cx);                   /* src/opt/possessify.c */
 
 bool  pcrec_uniq_iteration(void *scratch, const Ast *body, const char **why);

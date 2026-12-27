@@ -862,7 +862,9 @@ done < "$r4_pop"
 #     (f) an atomic body does not see what follows its group;
 #     (g) a literal cuts off the match END too, as (b) for a lazy loop;
 #     (h) a body whose LAST class is empty ends no iteration and asks no gate;
-#     (i) arm B is needed for a mark that A1 alone made (`poss_arms_fired`).
+#     (i) arm B is needed for a mark that A1 alone made (`poss_arms_fired`);
+#     (j) K265: a loop of one fixed count never gives back, so its group does
+#         not vary: `b+` before the reference keeps its mark.
 # ---------------------------------------------------------------------------
 n12=0; n12bad=0
 while IFS=' ' read -r want12 arms12 p12; do
@@ -887,6 +889,7 @@ done <<'EOF'
 1/1 0 (a+?)b((?1)c)d(?2)
 1/1 2 (z)(?:a[^\s\S])+\ba
 1/1 6 (a|)x+\1\b
+2/3 4 (?:c(k?)){2}b+\1
 EOF
 [ "$n12bad" -eq 0 ] && ok "the bounded walk loses nothing: the exact mark count and arm stamp on $n12 patterns"
 # (d) again for the SURVEY, which asks its own verdict of an atomic body: the
