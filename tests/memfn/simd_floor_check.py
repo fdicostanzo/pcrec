@@ -273,12 +273,13 @@ TOOL_FLOORS = {
 
 # K177 (limits.md 8.5 para 3b): a VM artifact that declined its DFA over the
 # emitted-size cap stamps the DECLINED artifact's own byte figure, in the define
-# and in the struct initializer. That figure is the artifact's SIZE, so it moves
+# and in the struct initializer; one whose first try was over the cap stamps that
+# try's figure ("size cap retry, exact N > LIMIT"). That figure is the artifact's SIZE, so it moves
 # with the target text exactly as the artifact's size does (a few stamp bytes);
 # it is no mover and no scaffolding. It is set aside on every text leg, and
 # bounded instead (fig_issues): ON's figure may exceed OFF's by at most ON's
 # own SIMD_GUARDED_BYTES, and never below OFF's.
-FIGURE = re.compile(r'(emitted-size cap: )(\d+)( bytes)')
+FIGURE = re.compile(r'(emitted-size cap: |size cap retry, exact )(\d+)( bytes| > )')
 
 
 def fig_norm(text):
