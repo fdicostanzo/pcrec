@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S5760 (K264, lane k264, 2026-12-27) -- the CPU-target stamp counts as written, not as the SIMD-off value it stands for: every x86-64-v3 and armv8-a artifact quotes a figure 3 or 1 bytes long.
+# S5760 (K264, lane k264, 2026-12-27) -- the CPU-target stamp counts as written, not as the SIMD-off value it stands for: every artifact for a vector level quotes a figure a few bytes long.
 # limits.md 8.3 paragraph 1: every quoted length is the SIMD-off length exactly.
 # Detector (arm simdfloor): simd_floor_check.py's size-figure legs.
 SAB_ID='S5760-targets-stamp-counted-as-written'
