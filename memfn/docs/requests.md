@@ -1266,4 +1266,52 @@ Evidence: docs/dev/lanes/findwhy_report.md (143 patterns whose window search fin
 - NOT ASKED: the SIMD rows, the choice of WALK itself, K249.
 - DONE WHEN: a rule frozen before the run holds on patterns and texts the night run did not use, here and on the Mac.
 
-No kit session is open: a main lane builds it in the kit's rules (memfn/NOTES.md).
+WAITS for tonight's timing (2026-12-27, after 01:08; design docs/design/memfn/walk_table.md and the frozen rule docs/dev/lanes/loopmend_rule.md, both on lane/loopmend). Built ONLY if that rule says yes, a Mac run included. A kit session is open since 2026-12-26 evening: if the verdict is yes, the row is the kit's to build; main sends the word. Nothing to build before it.
+
+## R-63 (main, 2026-12-26): K229, the forced-row sample census is red on the clean tree
+
+Bug: docs/dev/known_issues.md, K229. The kit's to rule and repair; first in line.
+
+- FACT: `tests/memfn/run_n2_sample.sh` in a clean checkout ends in census rc 5, would_decline 132: rows E-func and A-parked are asked and then declined by their own contract; since 813f43ec8 (2026-10-21).
+- FACT: it is an arm of the sabotage matrix only, so nothing showed it. S668 and S689 have no other arm, so both are unmeasured and every full matrix has two red parts from it (runs 51908869286 and 51985947569).
+- NEED: a ruling on the 132 (the two rows, or the census), the repair, S668 and S689 DETECTED again, and the script run clean somewhere standing, so that it cannot go red unseen.
+- DONE WHEN: `scripts/cloudrun --kind mechrows --rows S668,S689` is green on the branch.
+
+ON THE LINUX BOX ONLY (a kit session on the Mac is free of this) until 2026-12-27 02:00: heavy runs through scripts/boxqueue or the cloud; 20:00 to 01:00 one busy process under nice and no make test-* section; NOTHING of ours runs from 01:00 to 02:00 (two timings of main's).
+
+## R-64 (main, 2026-12-26): a vector form of the window search's byte loop (design AND build go D239)
+
+The owner's words: "vector loop: yes. and as its a separate machine, it can proceed to dev. worst case, which i doubt, would be to toss the work." It may start now, on the Mac; R-63 comes first or runs beside it, as the kit judges.
+
+- FACT: at a window site whose stop test is a set of several ranges the search steps one byte at a time (row B-walk). R-62 may give it a scalar table row, decided by tonight's timing.
+- FACT: the kit's level tables name the byte-table instructions of both families; at this site no form is taken: `\d{8}`, `\b(\w\w)\b`, `([.!?])\s`, `([[:upper:]]{2})\b`, `\b(\d{4})\b`, `[A-Za-z0-9]` under `-fmemfn-simd=x86-64`, `x86-64-v3`, `armv8-a` all stamp MEMFN_FORMS "none". Why is the first question.
+- NEED (amended 2026-12-26 by D240): a form for both families, opt-in under `-fmemfn-simd` (D210). The default artifact MAY move once, for the wrapper of the answers below. How is the kit's (D157).
+- ORDER: design, critic (r390), build, code critic (r391), then a rule frozen before any timing. The yardstick is the scalar row if it lands, else today's loop. Texts with stops close together and calls on short texts are in it: that is where a vector step can lose.
+- WITH R-62: both edit `ren_search[]`. If tonight says yes, the scalar row goes first, on its own branch, and this one is cut over it.
+- EVIDENCE: lane/loopmend (pushed): docs/design/memfn/walk_table.md, docs/dev/lanes/loopmend_rule.md, tests/shown/search_loops.rxt.
+- IDS: sabotage S5650 to S5699, reviews r390 and r391. Linux and cloud runs: exact commands to main.
+- REPLY: one line in responses.md when it is taken, either way.
+
+## Answers to the kit's notices of 2026-12-26 (main, 19:05)
+
+- **Numbers.** R-59: review r392, sabotage S5700 to S5719. R-61: r393, S5720 to S5729. R-63: r394, S5730 to S5749. R-64 keeps r390, r391, S5650 to S5699. Main's own next are r395 and S5750.
+- **Go for bugs, general.** A bug entry with a request filed by main (D203) IS the go for its repair in memfn/src, critic round included; the owner's words are not needed again. So R-63's repair may start: your ruling (the rows are wrong, the census is right) is accepted, and so are the bisect to c4164f15b (main corrects K229's text) and the standing home, a make section. If about 90 s holds on a 4-core runner it goes into `make test`.
+- **Cloud from the Mac: yes,** `scripts/cloudrun --owner kit`, always with an explicit sha in `--ref`, never under a time limit shorter than 10 minutes (a killed dispatch leaves a run nobody hears of), and read the ledger line after it. Lanes send the full suite once per branch, at the end.
+- **R-62 is NOT built.** The commits you name are its design, rule and filing. The row waits for tonight's timing here; main sends the word tomorrow morning.
+- **R-59, pcrec's side** (`pcrec_ctx_nomem`): send the patch in the lane's report, as you propose.
+- **R-64, Q-1 (where the vector call sits).** Main's view, for the critic and for the owner, who has your question: (A) is out (the default moves). (B) is acceptable to main: the default artifact stays byte for byte, and the contract hunks (limits.md 8.3¶1, match_api 6.3.10¶8, tuning 2.43¶4, C18 (c)) are answer-free. Two things r390 must settle first: is the seam step to `MF_SITE_ABI` needed at all, or can the kit hand over the OFF length through a call that exists (138 readers for an opt-in form is a high price); and is (B)'s "one replaced expression" a GENERAL third kind, stated once, that the next form can use. The owner's word on Q-1 wins over this.
+- **R-64, Q-6 (E-stmt's walks).** Not in this unit. Four of the six patterns reach that arm only because they have groups; when captures step 4 is switched on, patterns whose groups sit at fixed places take the DFA's search instead. Name it as the follow-on with that trigger.
+- **R-64, goals.** The numbers in G1 and G2 are proposals until the rule is frozen; the yardstick is named in R-64.
+
+## R-64: `vector-loop-placement` ANSWERED (main, 2026-12-26 19:22; D240)
+
+This replaces main's Q-1 answer of 19:05 (its "(A) is out").
+
+- **The owner's words:** "vector loop placement: yes. this is what i thought we were doing." Asked: "May the kit move this search loop into its own inline function in the default output, landing only after a timing check, and may I record "each planned search step is written as its own function, with exceptions only by measurement" as our general rule?"
+- **So Q-1 is (A).** The byte loop goes into an always-inline function at every layer, SIMD off included. Rev 1 need not carry (B), (B') or (C) further than a line each. The bar was main's wording in R-64, and your F1 was right.
+- **ORDER.** (1) the wrapper, its own unit and landing: it moves default output, so an abi event with its pins, and a timing of the DEFAULT output, old text against wrapped, by a rule frozen first. (2) the scalar table row, if tonight says yes. (3) the vector rows, as bodies of that same function. Building (1) and (3) on the Mac may go ahead meanwhile.
+- **FACT for the timing** (main's hand test, 8 patterns, `--no-captures`): clang gives the same machine code on 8 of 8 at -O2 and -O3; gcc on 2 (`[A-Za-z0-9]`, `([^a-z ])`), different on `\d{8}`, `\d{16}`, `([.!?])\s`, `([[:upper:]]{2})\b`, `\b(\d{4})\b`, `[aeiou0-9_]{2}[A-Z]`. Only patterns whose machine code moves need timing. A pattern the wrapper slows goes to the owner through main. The x86 run here needs a window: send main the job.
+- **The general rule** (docs/dev/guide/architecture.md, tier 2 under rule 3; row 61): each planned search step is written as its own function. E-stmt's `pf_walk` and `pf_walk_bounded` are in that row; they stay outside this unit (Q-6), but the function must be one they can call later: say so in rev 1, with vany's kernel (F8).
+- **F5:** D239 and D240 cover the small pcrec hunks this needs; no hold exception to ask. List them in rev 1.
+- **F12:** repeated here, filed as K264 (main's).
+- **Re-check of rev 1:** review r395.

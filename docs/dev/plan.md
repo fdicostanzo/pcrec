@@ -54,6 +54,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: critic, the timing here (owner's window) and on the Mac, then the kit row (R-62)
   refs: D238; docs/dev/lanes/findwhy_report.md; memfn/docs/requests.md R-62; captures step 4 ([ENG-TDFA]) waits for its verdict before its switch-on
   Today's search asks a chain of compares at each byte and gcc joins its step with the caller's; over three compares it costs 1.5 to 2.9 times the plain DFA walk's loop.
+  - [WALK-APART] STATE:not-started — the byte loop kept apart from the near-miss step where its test has two or three compares, no table
+    filed: 2026-12-26 main, from the owner's question on `\b(\d{4})\b`
+    status (2026-12-26): cause proven by lane findwhy (gcc joins the two `c++`: 3 cycles a byte against 1; clang does not); 27 slow patterns; the rule over 2 compares FAILED that night; nothing built
+    trigger: tonight's loop-mend verdict (the same own cursor); then his word
+    refs: docs/dev/lanes/findwhy_report.md section 1; `(?m).$` is the counter-case, where the joined form is 1.4 times faster
+  - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
+    filed: 2026-12-26 owner (D239, design and build go)
+    status (2026-12-26): design rev 0 not ready (r390); the loop first goes into its own function in the default output, timed (D240)
+    next: the kit's rev 1, re-check r395
+    refs: D239, D240, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
 
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
@@ -558,7 +568,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [ENG-TDFA] STATE:started — tagged DFA: carry match-position tags in DFA states
   filed: 2026-10-09 Frank
   status (2026-12-26): U4d-iv HUNKS (r388 F5): a split's --emit-ir listing (VM scan text, `prune-ceiling`; ir_listing.md), match_api.md 6.3.5¶2 `"hybrid"`, ¶11, 6.3.8¶19 `_VM_START`; scan_asks witnesses `(a)$`, `(a|b\n)$` must not split (r389)
-  next: U1-U3, U4a-U4d-ii LANDED. U4d-iii (the split, dark, abi 121; D208 add. 7) BUILT on lane/capu4d3 (docs/dev/lanes/capu4d3_report.md): its code round and the landing are next. The switch-on U4d-iv waits for [WALK-TABLE]'s verdict; [CHECKERS] to U7 has priority (D212 add. 1)
+  next: U1-U3, U4a-U4d-ii LANDED. U4d-iii (the split, dark, abi 121; D208 add. 7) LANDED 2026-12-26 (7c6420a52; docs/dev/lanes/capu4d3_report.md). The switch-on U4d-iv waits for [WALK-TABLE]'s verdict; [CHECKERS] to U7 has priority (D212 add. 1)
   U4 CARRIES (review r233, 2026-12-14; trigger: U4 design/build go): (F2) the census gate that enforces "every DFA success site writes group 0 through the one success writer": a one-line check that the `[0][0] = (ptrdiff_t)` spelling occurs in the src/gen/ DFA emitters only inside `emit_group0`, red on S1135's hand-write shape; U4 adds the per-group capture write, the point where a bypass first becomes an answer bug. (F10) the tag-table fill names emit_compound.c's part-group UNSET fill (a fifth fill spelling outside the writer): fold it into the writer, or state why not.
   U4 CARRIES (lane tdfau3 R-1/R-2 and review r240, 2026-12-15; trigger: U4 design/build go): U4 owns the composition listing gap (lane tdfau3 R-2, 2026-12-15): --emit-facts cannot list a .rxt composition, so the delivered/zerocall LISTING witnesses wait for a listing surface U4 adds (a NEW surface, CLI + facts_listing.md hunk, not in U4's M-L sizing: fixcap_design.md section 12); until then U3's sabotage rows (9) S4552, (10)'s pruning-walk clause S4553 and the `pcrec_live_arm` DELIVERS arm S4554 are caught by [facts-groups] (c)'s ROUTES (review r240 F3), and (10)'s `deliver_from` clause, which moves no route, is U4's with that surface. U4 adds the `no-group-offsets` lever row (lane tdfau3 R-1: a lever with no reader is a dead row; U4's row 1 is its first reader).
   PLAN (review r240, 2026-12-15): (F10; trigger: the `callout` reason narrowed, or conditions implemented) src/facts/groups.c hand-spells two kind-row columns: `go_width` gives every A_CALLOUT width 0 while `pcrec_ast_row` gives a `consume` callout TEXT ANY, and `go_note`'s A_BREF arm reads `u.bref.refs`, not the row's `.reads`; masked today (any callout makes every group `tracked(callout)`), a wrong FIXED offset once a trigger lands; fix: the leaf arms read `pcrec_ast_row(a)`. (F11; folded into the r228 S10 register row, its trigger unchanged, or a third encoding) `go_cp_bytes` tests `e->id != PCREC_ENC_UTF8`, an encoding conditional inside a fact derivation (src/CLAUDE.md), loud for a third encoding; fix: one per-node width primitive with a UNIT column.

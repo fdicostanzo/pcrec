@@ -11,6 +11,7 @@ held as a whole pattern (the owner, 2026-12-25). A new one goes here (or in its 
   - backrefs; literals_alt; fields (dates, ids, log fields); long_text (long subjects and traps)
   - lookaround -- lookaround, `\K`, recursion
   - refused -- the `(?<0>...)` family (design only): `perr` with the offset
+  - anchored_starts -- `^` on some branches, `\G`, never-matching and possessive branches, the rest of the 2026-12-26 list
 
 Expectations are libpcre2's. Engines and captures: `make test-axes` sweeps these files like the rest of the corpus.
 The 30-`a` subject of `(?=([a-z]+)+@)a` is tests/known_fail/req_lookahead_byte.rxt. `(a)&a` has no libpcre2 answer:
