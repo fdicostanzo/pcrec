@@ -2240,9 +2240,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   ruling (Frank 2026-11-09, 2): NO TWO BYTES SHARE A FREQUENCY unless both are zero: every nonzero byte gets a distinct rate, so a rate tie between different bytes never reaches the next decider (a deterministic, declared order within the guess).
 - [RUN-LETTER-RATE] STATE:not-started — a needed run is hunted by a common letter while a rarer byte of the pattern stands unused
   filed: 2026-12-26 main, from the owner's question on `e(?i:t)(\d+)y` (captures speed trial: 10 times behind PCRE2 JIT)
-  status (2026-12-26): cause proven by one change in the emitted C: `e` hunt 1,389 ns, `y` hunt 118, JIT 139 (4,000 bytes of prose, no match). `landmark-walk` is refused by row `next-landmark/handoff` of `lmwalk_conj[]` before `rarity` is asked; nothing counted, no go
-  next: count the patterns that row refuses and `rarity` would take (corpus, bench); then the owner (new optimizations are held, D212 add. 1)
-  refs: src/gen/lmwalk.c; [CHOICE-TIES] (a refusal by method name, not by what it costs); [TEST-ORDER-RATE]; D233; scratch/mgr/capspeed/why.py
+  status (2026-12-27): counted: the row refuses 611 patterns (no captures, byte), 211 would get the walk, 46 of them a rarer byte, 36 a commoner one; up to 25 times faster and up to 14 times slower. Answers equal on 715 artifacts. Removing the row is wrong: `rarity` cannot see today's byte there
+  next: when new optimizations reopen (D212 add. 1): give `rarity` today's hunted byte for these rows, take only a one-byte landmark that is a few times rarer; then the owner
+  refs: src/gen/lmwalk.c; docs/dev/lanes/letterrate_report.md; [CHOICE-TIES] (a refusal by method name, not by what it costs); [TEST-ORDER-RATE]; D233; scratch/mgr/capspeed/why.py
 - [TEST-ORDER-RATE] STATE:not-started — after a search hit, order the candidate's tests by how rarely each passes
   filed: 2026-12-24 owner, answering `text-first`: "can it be based on rarity? i approve as an interrim step" (D221 addendum 5)
   status (2026-12-25): not designed, not counted. PAIR has landed: the fixed text is tested first, then the rest. The kit holds the byte rates already, for choosing what to search
