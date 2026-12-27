@@ -14,7 +14,8 @@
  * answers.
  *
  * NOT ROUTED. No mf_site row, no fn_rows[]/fd_rows[] entry, no options.def
- * row: no pcrec site can reach it, so no pcrec byte moves and no deny exists
+ * row (its level rows in formlevels.def, `vany-w16`/`vany-w32`, name no deny
+ * and no contract, and it walks them itself): no pcrec site can reach it, so no pcrec byte moves and no deny exists
  * (a deny only where a caller can be slower). Its one entry is the
  * stand-alone product's `mf_kernel_find_any` (memfn.h), which the kit's G2
  * family `memfn/tests/run_g2_any.py` and, later, the measurement script
@@ -23,7 +24,7 @@
  *
  * THE TEXT, in the seam's shape (ofsskip.c, D155) so a later routing can
  * reuse it: `<fn>__body`, the scalar byte loop; one helper `<fn>__<stamp>`
- * per level the caller's TARGET admits (unit U2: no CPU `#if`; the text is
+ * per row of its own the caller's TARGET admits (unit U2: no CPU `#if`; the text is
  * right inside that target's region), ascending, each falling through to
  * the next lower rendered helper (else `__body`) on a span too short for
  * one block; then the selector `<fn>`, ONE call to the top rendered helper,
@@ -88,11 +89,13 @@
 #define VANY_MAX_K 3
 
 /* The level's intrinsic spellings: the only per-level text of the form.
- * Which levels the kernel SERVES is its own declared fact, vany_levels
- * below, never derived from whether a spelling exists (neon_v.md §4.7). A
- * level levels.def gains without a vany form is not served: the kernel
- * renders its body and selector there. A served level missing any spelling
- * is an internal inconsistency, refused, never rendered. */
+ * Which levels the kernel SERVES is its own declared fact, its rows in
+ * formlevels.def (`vany-w16`, `vany-w32`; walk_vector.md §3.2 H2), never
+ * derived from whether a spelling exists (neon_v.md §4.7). A level
+ * levels.def gains without a vany row is not served: the kernel renders its
+ * body and selector there (at armv8-a, whose q16 level has no vany row). A
+ * served level missing any spelling is an internal inconsistency, refused,
+ * never rendered. */
 typedef struct {
     const char *type, *set1, *load, *or_, *eq, *mmask;
 } vany_ops;
@@ -104,11 +107,7 @@ static const vany_ops ops_of[MF_NLEVEL] = {
                      "_mm256_cmpeq_epi8", "_mm256_movemask_epi8" },
 };
 
-/* THE LEVELS THE KERNEL SERVES (neon_v.md §4.7, r212 N1-2): the two amd64
- * levels it has a form for. A target's admitted levels are masked by this,
- * so at armv8-a (whose q16 level has no vany form) the kernel renders its
- * body and selector alone. */
-static const unsigned vany_levels = (1u << LV_X86_W16) | (1u << LV_X86_W32);
+#define VANY_FORM "vany"   /* its rows' form in formlevels.def */
 
 /* Writes a refusal into err[0..errn) and returns -1. */
 static int vany_refuse(char *err, size_t errn, const char *fmt, ...)
@@ -240,7 +239,12 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
 {
     if (!t || !mf_target_c_of(t))
         return vany_refuse(err, errn, "find-any: the target is not a row of the kit's table");
-    uint32_t levels = kit_target_levels(t) & vany_levels;
+    /* the levels it renders: its rows' (formlevels.def) the target admits */
+    uint32_t levels = 0;
+    const unsigned admitted = kit_target_levels(t);
+    for (unsigned i = 0; i < MF_NFORMLV; i++)
+        if (!strcmp(mf_formlv[i].form, VANY_FORM) && admitted >> mf_formlv[i].level & 1)
+            levels |= 1u << mf_formlv[i].level;
     if (!o || !o->puts || !o->vprintf)
         return vany_refuse(err, errn, "find-any: the sink needs `puts` and `vprintf`");
     if (levels && (!o->simd_open || !o->simd_close))
@@ -270,8 +274,12 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
     vany_body(o, fn, m, nm);
     char fall[256];
     snprintf(fall, sizeof fall, "%s__body", fn);
-    for (unsigned lv = 0; lv < MF_NLEVEL; lv++) {
-        if (!(levels & 1u << lv)) continue;
+    /* its walker, the one noted deviation from kit_walk (walk_vector.md
+       §3.2 H2: no site, no art, no hooks to gate): its rows in table order,
+       ascending, each falling to the previous */
+    for (unsigned i = 0; i < MF_NFORMLV; i++) {
+        const unsigned lv = mf_formlv[i].level;
+        if (strcmp(mf_formlv[i].form, VANY_FORM) || !(levels & 1u << lv)) continue;
         if (vany_level(o, fn, lv, fall, m, nm, includes)) return -1;
         snprintf(fall, sizeof fall, "%s__%s", fn, kit_level(lv)->stamp);
     }

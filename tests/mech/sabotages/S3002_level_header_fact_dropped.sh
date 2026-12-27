@@ -15,4 +15,4 @@ SAB_DOC_FIGURE='MEASURED by lane simdskip by hand on a scratch copy of the joint
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    *includes |= kit_level(lv)->includes;'
-SAB_AFTER='    (void)0;   /* SABOTAGE S3002 */'
+SAB_AFTER='    (void)includes;   /* SABOTAGE S3002 */'

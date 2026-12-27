@@ -174,33 +174,22 @@
 
 #define VRUN_MAX_RUN 32
 
-/* The level's intrinsic spellings and how many filter positions it reads:
- * the only per-level text and choice of the form. `npos` is 1 (KA alone) or
- * 2 (KA and KB); KB at w32 only is D147 addendum 16 (SECOND FILTER POSITION). */
+/* The level's intrinsic spellings: the only per-level text of the form.
+ * Which levels the family SERVES, and how many filter positions each reads
+ * (`npos`: 1, KA alone, or 2, KA and KB; KB at w32 only is D147 addendum
+ * 16, SECOND FILTER POSITION), are its rows' columns in formlevels.def
+ * (walk_vector.md §3.2 H2): a level with no vrun row (q16 at armv8-a) is
+ * not served, no row is offered there and the site renders its body. */
 typedef struct {
     const char *type, *set1, *load, *and_, *eq, *mmask;
-    int npos;
 } vrun_ops;
 
 static const vrun_ops ops_of[MF_NLEVEL] = {
     [LV_X86_W16] = { "__m128i", "_mm_set1_epi8", "_mm_loadu_si128", "_mm_and_si128",
-                     "_mm_cmpeq_epi8", "_mm_movemask_epi8",
-                     1 /* KA alone, D147 addendum 16 */ },
+                     "_mm_cmpeq_epi8", "_mm_movemask_epi8" },
     [LV_X86_W32] = { "__m256i", "_mm256_set1_epi8", "_mm256_loadu_si256", "_mm256_and_si256",
-                     "_mm256_cmpeq_epi8", "_mm256_movemask_epi8",
-                     2 /* KA and KB */ },
+                     "_mm256_cmpeq_epi8", "_mm256_movemask_epi8" },
 };
-
-/* THE LEVELS THE FAMILY SERVES (neon_v.md §4.8, §8.4; r214 ENUM-2): vrun's
- * own declared fact, the levels its rows have a form for,
- * never derived from whether a spelling exists (vany's `vany_levels`
- * shape). A level levels.def gains without a vrun form (q16 at armv8-a) is
- * not served: no row is offered there and the site renders its body. Read
- * by vrun_render (a row rendered at an unserved level is refused) and by the
- * presence G2's cell population (memfn/tests/run_g2_pres.sh, from this
- * line). The refusal in vrun_render is a backstop, unreachable today: the
- * render is reached only through the w16/w32 decls. */
-static const unsigned vrun_levels = (1u << LV_X86_W16) | (1u << LV_X86_W32);
 
 /* T: the highest byte offset from the candidate any term reads (ofsskip.c's
  * `maxk`, [r9 C-1]: defined once, the same derivation). */
@@ -215,24 +204,27 @@ static uint32_t vrun_t(const mf_pred *p)
     return (uint32_t)t;
 }
 
-static uint32_t reach_w16(const mf_site *s, const mf_pred *p)
+/* kit.h: vrun-w16's and vrun-w32's derived reach, VW + T. */
+uint32_t vrun_reach_w16(const mf_site *s, const mf_pred *p)
 {
     (void)s;
     return 16 + vrun_t(p);
 }
 
-static uint32_t reach_w32(const mf_site *s, const mf_pred *p)
+uint32_t vrun_reach_w32(const mf_site *s, const mf_pred *p)
 {
     (void)s;
     return 32 + vrun_t(p);
 }
 
-/* The site shape both rows take (the module comment's APPLIES). */
-static int vrun_applies(const fn_in *x, const mf_formdecl *d)
+/* kit.h: the site shape both rows take (the module comment's APPLIES),
+ * over the offset-skip function's walk input. */
+int vrun_applies(const void *in, const mf_formdecl *d)
 {
     (void)d;
-    const mf_site *s = x->site;
-    const mf_pred *p = x->p;
+    const fn_in *x = in;
+    const mf_site *s = x->lv.site;
+    const mf_pred *p = x->lv.p;
     if (p->nterm != 1 || p->plan_hint != 0) return 0;
     const mf_term *t = &p->term[0];
     if (t->kind != MF_T_RUN || t->offset < 0 || t->run_len < 2 ||
@@ -244,13 +236,13 @@ static int vrun_applies(const fn_in *x, const mf_formdecl *d)
 
 /* KB, the second filter position as a read offset from the candidate (the
  * module comment's SECOND FILTER POSITION): the first ranked position that
- * is not KA, or -1 for none (a level reading KA alone, no ranking, the
+ * is not KA, or -1 for none (a row reading KA alone, its `npos`, no ranking, the
  * ranking is KA alone, or its deny `no-vrun-kb`). */
-static int vrun_kb(const fn_in *x, const vrun_ops *v)
+static int vrun_kb(const fn_in *x, const mf_formdecl *d)
 {
-    const mf_pred *p = x->p;
-    if (v->npos < 2) return -1;
-    if (kit_opt_denied(x->site->opts, "vrun-kb")) return -1;
+    const mf_pred *p = x->lv.p;
+    if (d->npos < 2) return -1;
+    if (kit_opt_denied(x->lv.site->opts, "vrun-kb")) return -1;
     for (unsigned i = 0; i < p->rank_n; i++) {
         int k = p->term[0].offset + p->rank_pos[i];
         if (k != x->k) return k;
@@ -299,8 +291,8 @@ static void bcast(mf_sink *o, const vrun_ops *v, int mask, int val, char c)
  * `no-vrun-trim` (the verify is then the whole run, as before R-14). */
 static unsigned vrun_proven(const fn_in *x, int k2, int proven[2])
 {
-    if (kit_opt_denied(x->site->opts, "vrun-trim")) return 0;
-    int off = x->p->term[0].offset;
+    if (kit_opt_denied(x->lv.site->opts, "vrun-trim")) return 0;
+    int off = x->lv.p->term[0].offset;
     unsigned np = 0;
     proven[np++] = x->k - off;
     if (k2 >= 0) proven[np++] = k2 - off;
@@ -313,8 +305,8 @@ static unsigned vrun_proven(const fn_in *x, int k2, int proven[2])
  * left to verify); -1 on a refusal. */
 static int vrun_pad(mf_art *art, const fn_in *x, const int *proven, unsigned np)
 {
-    const mf_term *t = &x->p->term[0];
-    if (kit_opt_denied(x->site->opts, "vrun-pad")) return 0;
+    const mf_term *t = &x->lv.p->term[0];
+    if (kit_opt_denied(x->lv.site->opts, "vrun-pad")) return 0;
     if (np && run_cmp_trim_none(t, proven, np)) return 0;
     return run_cmp_pad_over(art, t);
 }
@@ -350,20 +342,21 @@ static int vrun_verify(mf_art *art, const mf_term *t, const int *proven, unsigne
  * verify is the BODY's run compare less the positions the mask proved
  * (VERIFY TRIM, the module comment); where the padded compare is used
  * (PADDED VERIFY), the main path verifies by it and holds E more bytes,
- * and the final block verifies by the trimmed compare. */
-static int vrun_render(mf_art *art, const mf_hooks *h, const fn_in *x,
-                       const mf_formdecl *d, const char *fall, mf_sink *o)
+ * and the final block verifies by the trimmed compare. kit.h: the render
+ * cell of vrun's rows (formlevels.def), reached only through them. */
+int vrun_render(mf_art *art, const mf_hooks *h, const void *in, const mf_formdecl *d,
+                const char *fall, mf_sink *o)
 {
     (void)h;
+    const fn_in *x = in;
     const mf_level *lv = kit_level(d->level);
-    if (!(vrun_levels >> d->level & 1)) return kit_fail(art, "vrun: no form at level %s", lv->stamp);
     const vrun_ops *v = &ops_of[d->level];
-    const mf_term *t = &x->p->term[0];
-    int ka = x->k, k2 = vrun_kb(x, v);
+    const mf_term *t = &x->lv.p->term[0];
+    int ka = x->k, k2 = vrun_kb(x, d);
     int ma = t->mask ? t->mask[ka - t->offset] : 0xFF, va = t->run[ka - t->offset];
     int mb = k2 < 0 ? 0xFF : t->mask ? t->mask[k2 - t->offset] : 0xFF;
     int vb = k2 < 0 ? 0 : t->run[k2 - t->offset];
-    unsigned vw = lv->vw, tt = vrun_t(x->p), r = vw + tt;
+    unsigned vw = lv->vw, tt = vrun_t(x->lv.p), r = vw + tt;
     int proven[2];
     unsigned np = vrun_proven(x, k2, proven);
     int e = vrun_pad(art, x, proven, np);
@@ -418,51 +411,9 @@ static int vrun_render(mf_art *art, const mf_hooks *h, const fn_in *x,
     return 0;
 }
 
-#define VRUN_INSN (MF_I_LOADU | MF_I_AND | MF_I_CMPEQ | MF_I_MOVEMASK | \
-                   MF_I_BROADCAST | MF_I_CTZ)
-
-static const char *const vrun_over[] = { "fn-pair", NULL };
-static const char *const vrun_w32_rungs[] = { "vrun-w16", NULL };
-static const char *const vrun_no_rungs[] = { NULL };
-
-/* MEASURED (G2's SIMD family, memfn/tests/run_g2_simd.py, 2026-10-09, gcc
- * 15.2), each row rendered ALONE (the other denied): the worst case, site 1
- * of g2_simd_gen.c (a 32-byte run of three-digit masks compared byte by
- * byte under MF_D_RUN_OVERLAP, filtered on two masked positions since lane
- * rankuse's KB), is 2,661 bytes at w16 and 2,721 at w32; both rendered,
- * 5,370 (R-13's KA-only filter measured 2,383 / 2,413 / 4,784). Those are
- * the whole-run verify's, `no-vrun-trim`; the trimmed verify (R-14, lane
- * r14b, 2026-10-11) writes 2,583 / 2,643 / 5,214 there, so the bound, the
- * larger of the two arms, did not move. The padded verify (lane r14p) is
- * rendered for runs of 3 or 5-7 bytes only, far below that site's text; G2
- * takes the alone maximum over all four trim x pad arms. Since R-16 (lane
- * r16b, D147 addendum 16) the w16 helper reads KA alone at every arm: its
- * alone maximum is 2,383 again (w32 2,721, unchanged; `vrun@w32+w16` 4,975
- * over G2's space), so the w16 bound is re-pinned to 2,400. */
-#define VRUN_W16_GUARDED_MAX 2400
-#define VRUN_W32_GUARDED_MAX 2800
-
-/* guarded_max: the bound on the guarded bytes ONE rendering of the row
- * writes per FUNC (Q-R9-9, D155 item 9): its helper block (the `#if` line,
- * the `#include` line, the helper) and its selector arm (its `#if`/`#elif`
- * line and call) plus the selector's shared `#else`/`#endif` lines, all at
- * the longest FUNC name pcrec writes and a run of VRUN_MAX_RUN masked bytes.
- * MEASURED, not chosen: the maximum over G2's SIMD family (its two
- * constructed worst cases included), rounded UP to the next 100 bytes;
- * tests/memfn/simd_bounds.tsv states the same numbers, G2 holds every
- * rendering of its space to them and `make test-memfn-guarded` every pcrec
- * artifact. */
-const mf_formdecl vrun_w16_decl = {
-    "vrun-w16", "vrun", LV_X86_W16, vrun_over, vrun_no_rungs, VRUN_INSN,
-    reach_w16, VRUN_W16_GUARDED_MAX, vrun_applies, vrun_render,
-};
-
-/* vrun-w32 names vrun-w16 as its rung: where both render, the w32 helper
- * falls through to the w16 helper (the ladder w32 -> w16 -> scalar). */
-const mf_formdecl vrun_w32_decl = {
-    "vrun-w32", "vrun", LV_X86_W32, vrun_over, vrun_w32_rungs, VRUN_INSN,
-    reach_w32, VRUN_W32_GUARDED_MAX, vrun_applies, vrun_render,
-};
+/* vrun's rows `vrun-w32`, `vrun-w16` (their level, deny, OVER, rungs,
+ * instruction classes, reach, guarded_max, contract and `npos`) are
+ * formlevels.def's; their guarded_max is MEASURED there. */
 
 /* ---- THE INLINE ONE-MEMBER FINDER (lane mfind) ---------------------------
  *
@@ -558,12 +509,10 @@ typedef struct {
     const char *ones;        /* its all-ones constant                      */
 } mfind_lv;
 
+/* The SWAR word's facts, a BODY fact of this file; a level's are its row's
+ * mask columns (formlevels.def), read by mfind_render. */
 static const mfind_lv mfind_swar = {
     MF_NLEVEL, 8, 3, "unsigned long long", "__builtin_ctzll", "~0ull" };
-static const mfind_lv mfind_simd[MF_NLEVEL] = {
-    [LV_X86_W16] = { LV_X86_W16, 16, 0, "unsigned", "__builtin_ctz", "~0u" },
-    [LV_X86_W32] = { LV_X86_W32, 32, 0, "unsigned", "__builtin_ctz", "~0u" },
-};
 
 /* The block's mask at `base` into `m`, `ind` its indent: the SWAR word's
  * exact test (THE SWAR MASK IS EXACT), or the level's one compare. */
@@ -604,7 +553,7 @@ static int mfind_text(mf_art *art, const mf_hooks *h, const fn_in *x, const mfin
     if (fall) {
         kit_out(o, "    if (pos + %d >= n || %s - %s%s%s < %u)\n    ", maxk, e, k ? "(" : "", at,
                 k ? ")" : "", v->vw);
-        if (ofs_fn_fall(art, h, x->p, fall, o)) return -1;
+        if (ofs_fn_fall(art, h, x->lv.p, fall, o)) return -1;
     } else {
         kit_out(o, "    if (pos + %d >= n) return n;\n", maxk);
     }
@@ -667,22 +616,25 @@ int mfind_body(mf_art *art, const mf_hooks *h, const fn_in *x, mf_sink *o)
     return mfind_text(art, h, x, &mfind_swar, NULL, o);
 }
 
-/* A PREFIX row's helper: the level's form, falling through to `fall`. */
-static int mfind_render(mf_art *art, const mf_hooks *h, const fn_in *x,
-                        const mf_formdecl *d, const char *fall, mf_sink *o)
+/* kit.h: a PREFIX row's helper, the level's form (its row's mask columns,
+ * the level's vw), falling through to `fall`. */
+int mfind_render(mf_art *art, const mf_hooks *h, const void *x, const mf_formdecl *d,
+                 const char *fall, mf_sink *o)
 {
-    return mfind_text(art, h, x, &mfind_simd[d->level], fall, o);
+    const mfind_lv v = { d->level, kit_level(d->level)->vw, d->shift, d->mtype, d->ctz,
+                         d->ones };
+    return mfind_text(art, h, x, &v, fall, o);
 }
 
 /* The derived reach (walk test 3): one block of scanned bytes past the
- * guard's maxk (the same correctness bound as vrun's VW + T). */
-static uint32_t mfind_reach_w16(const mf_site *s, const mf_pred *p)
+ * guard's maxk (the same correctness bound as vrun's VW + T); kit.h. */
+uint32_t mfind_reach_w16(const mf_site *s, const mf_pred *p)
 {
     (void)s;
     return 16 + vrun_t(p);
 }
 
-static uint32_t mfind_reach_w32(const mf_site *s, const mf_pred *p)
+uint32_t mfind_reach_w32(const mf_site *s, const mf_pred *p)
 {
     (void)s;
     return 32 + vrun_t(p);
@@ -692,40 +644,15 @@ static uint32_t mfind_reach_w32(const mf_site *s, const mf_pred *p)
  * scan is one byte by its predicate), on a FIND or a pre-check part, as
  * the body, whose helper FITS its declared guarded_max (ofs_fn_fits: the
  * verify chain is the body's own, as wide as the predicate, so a wider site
- * declines the row and keeps the body alone; review 2026-11-15 r2 F1). */
-static int mfind_applies(const fn_in *x, const mf_formdecl *d)
+ * declines the row and keeps the body alone; review 2026-11-15 r2 F1).
+ * kit.h. */
+int mfind_applies(const void *x, const mf_formdecl *d)
 {
     return ofs_fn_fits(x, d);
 }
 
-#define MFIND_INSN (MF_I_LOADU | MF_I_CMPEQ | MF_I_MOVEMASK | MF_I_BROADCAST | MF_I_CTZ)
-
-static const char *const mfind_over[] = { "fn-mfind", NULL };
-static const char *const mfind_w32_rungs[] = { "mfind-w16", NULL };
-
-/* guarded_max (Q-R9-9): a BOUND BY CONSTRUCTION, the row's CAP (review
- * 2026-11-15 r2 F1): APPLIES renders the helper into a counting sink
- * (ofs_fn_fits) and declines the row where it would bracket more, so no
- * rendering passes it whatever the predicate (up to MF_MAX_TERM terms) or
- * the names. The values are CHOSEN shape bounds, not tuning constants:
- * they admit every site of G2's one-member family (its alone maximum, 1,299
- * w16 and 1,385 w32 over 44 generator seeds at 160 sites, lane mfind) with
- * headroom; a wider chain (`a.*\x7f[acegikmoqsuwy]{12}`, ~4 KB at w16)
- * keeps the SWAR body alone. Whether a wider helper pays is the card's
- * question, UNMEASURED. tests/memfn/simd_bounds.tsv states the same numbers
- * (pinned equal by tests/memfn/simd_guarded_check.py). */
-#define MFIND_W16_GUARDED_MAX 1400
-#define MFIND_W32_GUARDED_MAX 1500
-
-const mf_formdecl mfind_w16_decl = {
-    "mfind-w16", "mfind", LV_X86_W16, mfind_over, vrun_no_rungs, MFIND_INSN,
-    mfind_reach_w16, MFIND_W16_GUARDED_MAX, mfind_applies, mfind_render,
-};
-
-const mf_formdecl mfind_w32_decl = {
-    "mfind-w32", "mfind", LV_X86_W32, mfind_over, mfind_w32_rungs, MFIND_INSN,
-    mfind_reach_w32, MFIND_W32_GUARDED_MAX, mfind_applies, mfind_render,
-};
+/* mfind's rows `mfind-w32`, `mfind-w16` are formlevels.def's; their
+ * guarded_max, a CAP BY CONSTRUCTION (ofs_fn_fits), is stated there. */
 
 /* ---- the contracts ([MEMFN-ROWCON]; walk test 2) -------------------------
  *

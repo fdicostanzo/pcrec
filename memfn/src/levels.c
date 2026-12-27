@@ -8,7 +8,9 @@
  * ADMISSION of a level by a target (unit U2, R-37; target_seam.md §3). All
  * read the one table built here. And the levels' C-spelling half
  * (levels_c.def, ARV-11; neon_v.md §4.3), read only here, through
- * kit_level_c().
+ * kit_level_c(); and THE ONE (form, level) TABLE (formlevels.def,
+ * walk_vector.md §3.2 H2), `mf_formlv[]`, with the shared level-block and
+ * token writers every member with level bodies calls (H6).
  */
 #include <stddef.h>
 #include <string.h>
@@ -24,6 +26,20 @@ static const mf_level level_table[] = {
 
 _Static_assert(sizeof level_table / sizeof level_table[0] == MF_NLEVEL,
                "one mf_level per levels.def token");
+
+/* THE ONE (form, level) TABLE (formlevels.def; kit.h's mf_formdecl): row
+ * FLV_<ID> at index FLV_<ID>. An MF_NAMES cell is a NULL-terminated name
+ * list with static storage. */
+#define MF_NAMES(...) ((const char *const[]){ __VA_ARGS__, NULL })
+const mf_formdecl mf_formlv[MF_NFORMLV] = {
+#define MF_FORMLV(id, name, form, level, opt, over, rungs, insn, reach, gmax, ct, applies, \
+                  render, npos, mtype, ctz, ones, shift) \
+    [FLV_##id] = { name, form, level, opt, over, rungs, insn, reach, gmax, ct, applies, \
+                   render, npos, mtype, ctz, ones, shift },
+#include "formlevels.def"
+#undef MF_FORMLV
+};
+#undef MF_NAMES
 
 const mf_level *mf_levels(size_t *n)
 {

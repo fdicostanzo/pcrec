@@ -16,8 +16,9 @@ Editing here: read ../NOTES.md first ("memfn/src: CLAUDE.md before the D209 resh
 - `vrun.c` — fused run-scan SIMD rows `vrun-w16`/`vrun-w32`; the inline one-member finder `fn-mfind`/`mfind-w16`/`-w32`.
 - `vany.c` — STANDALONE kernel, NOT ROUTED: `mf_kernel_find_any`, find any of 2-3 bytes.
 - `levels.def` — the ISA levels' facts (`MF_LEVEL`).
-- `levels.c` — `mf_levels()`, `kit_level()`, `kit_target_levels()`.
+- `levels.c` — `mf_levels()`, `kit_level()`, `kit_target_levels()`; `mf_formlv[]` (formlevels.def); the shared level-block and token writers `kit_level_block`, `kit_note_form`.
 - `levels_c.def` — the levels' C spellings (ARV-11, `kit_level_c`).
+- `formlevels.def` — THE ONE (form, level) TABLE (`MF_FORMLV`): each SIMD form's level rows, index `FLV_*` (walk_vector.md §3.2 H2).
 - `targets.def` — the CPU target table's FACTS (tokens only; families, default lists, needs, features).
 - `targets_c.def` — the target table's C spellings (region pair, family guard, host chain).
 - `targets.c` — the target table's loader and C section.

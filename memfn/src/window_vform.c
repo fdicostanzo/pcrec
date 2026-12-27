@@ -192,6 +192,11 @@ struct vs_level {
     vs_block_writer writer;
     const char     *deny;
 };
+/* kit.h: V's level rows' contracts (formlevels.def's ct cells), V's span
+ * rows' own shape (window.h WF_SERVES_SPAN), table `wfV`. */
+const gate_contract wf_v_w32_ct = { "wfV", "span-vector-w32", NU(use_nothing), { WF_SERVES_SPAN } };
+const gate_contract wf_v_q16_ct = { "wfV", "span-vector-q16", NU(use_nothing), { WF_SERVES_SPAN } };
+
 static const struct vs_level v_levels[] = {
     { LV_X86_W32, vs_nib_b, NULL },   /* x86 V has no SIMD-layer deny today (neon_v.md §14 F-4) */
     { LV_A64_Q16, vs_tbl_b, "span-vector-q16" },   /* R-48 (neon_v.md §5) */

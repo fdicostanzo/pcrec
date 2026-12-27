@@ -1032,53 +1032,92 @@ enum {
 #define MF_TARGET_CLASSES \
     (CM(NONE) | CM(OTHER) | ((((kit_set)1 << MF_NLEVEL) - 1) << (CL_SIZE + 1)))
 
-struct fn_in;
+/* THE LEVEL ROWS' WALK INPUT (walk_vector.md §3.2 H2, "The typed input"):
+ * what every (form, level) row's predicate asks of the site it is offered,
+ * the NAMED first member `lv` of each member's own walk input (fn_in's), so
+ * a row's `applies`/`render`, handed that input as `const void *`, reads it
+ * whatever the member. The calling site; its predicate; the BODY row the
+ * walk sits over (by name, the OVER test), NULL where none; whether the
+ * define sink offers the bracket ops (a host that cannot count guarded bytes
+ * never receives a level). */
+typedef struct mf_lvin {
+    const mf_site *site;
+    const mf_pred *p;
+    const char    *body_row;
+    int            brackets;
+} mf_lvin;
 
-/* A SIMD row's declaration (§R4.9.2.2, as built): the ONE deny carrier is
- * its options.def row `opt` (its layer and budget are READ there, never
- * restated); the level its text needs; the BODY rows it may sit over
- * ([r9 C-2], [r9fu]: `fn-pair` alone in batch 1); the narrower same-form
- * rows its ladder NAMES, top-down (data, never a walk-on); the instruction
- * classes its text uses; its derived reach (VW + T, a CORRECTNESS bound,
- * §R4.9.3); its bound on the guarded bytes one rendering writes (Q-R9-9,
- * D155 item 9; checked by tests/memfn/simd_bounds.tsv and G2); its APPLIES
- * over the calling site and the predicate; and its helper's text. */
+/* ONE (form, level) ROW (walk_vector.md §3.2 H2; neon_v.md §4.8): which
+ * level form `form` is served at, by what writer, declared once in
+ * formlevels.def (`mf_formlv[]`, levels.c). Columns, with THE NULL RULE: a
+ * NULL pointer, or 0 in a count, means "not read: the walker asks no such
+ * question of this row", never "any".
+ *   name   the row's name (`vrun-w16`, `span-vector-q16`): the ladder's
+ *          rung names and the contract's row;
+ *   form   MEMFN_FORMS' id (the form stem);
+ *   level  LV_*;
+ *   opt    its options.def deny (`no-<opt>`), NULL where no caller can be
+ *          slower (D144 item 4; its layer and budget are READ there);
+ *   over   NULL-terminated names of the BODY rows it may sit over;
+ *   rungs  NULL-terminated names of the narrower same-form rows its ladder
+ *          NAMES, top-down (data, never a walk-on);
+ *   insn   the MF_I_* classes its text uses (levels.def's `forbid` reads it);
+ *   reach  its derived reach (VW + T, a CORRECTNESS bound, §R4.9.3);
+ *   guarded_max  its bound on the guarded bytes one rendering writes
+ *          (Q-R9-9, D155 item 9; tests/memfn/simd_bounds.tsv pins it);
+ *   ct     its contract (the gate's, kit_walk's test 2);
+ *   applies  its own shape over the member's walk input `x` (mf_lvin first);
+ *   render the helper's BODY after the seam's head: its entry test, falling
+ *          through to `fall` with the head's arguments, its block loop and
+ *          the closing brace (bytes outside the guard: none);
+ *   npos   the filter positions its text reads (vrun's KA/KB, D147 add. 16);
+ *   mtype, ctz, ones, shift  the lane-mask facts of a first-lane reduction:
+ *          the mask's C type, its count-trailing-zeros builtin, its all-ones
+ *          constant and log2 of a lane's bits in the mask. */
 typedef struct mf_formdecl {
-    const char        *opt;         /* options.def name = the row's name     */
-    const char        *form;        /* MEMFN_FORMS' id (the form stem)       */
-    unsigned           level;       /* LV_*                                  */
-    const char *const *over;        /* NULL-terminated BODY row names        */
-    const char *const *rungs;       /* NULL-terminated rung row names        */
-    uint32_t           insn;        /* MF_I_* the text uses                  */
+    const char        *name;
+    const char        *form;
+    unsigned           level;
+    const char        *opt;
+    const char *const *over;
+    const char *const *rungs;
+    uint32_t           insn;
     uint32_t         (*reach)(const mf_site *s, const mf_pred *p);
     uint32_t           guarded_max;
-    /* APPLIES over the walk input `x` (its site and predicate; the art and
-       define hooks for a row whose test renders, mfind's fit test) */
-    int              (*applies)(const struct fn_in *x, const struct mf_formdecl *d);
-    /* Writes the helper's BODY (after the seam's head): its entry test,
-       falling through to `fall` with the head's arguments, its block loop
-       and the closing brace. Bytes outside the guard: none. */
-    int              (*render)(mf_art *art, const mf_hooks *h, const struct fn_in *x,
+    const gate_contract *ct;
+    int              (*applies)(const void *x, const struct mf_formdecl *d);
+    int              (*render)(mf_art *art, const mf_hooks *h, const void *x,
                                const struct mf_formdecl *d, const char *fall,
                                mf_sink *o);
+    unsigned           npos;
+    const char        *mtype, *ctz, *ones;
+    unsigned           shift;
 } mf_formdecl;
 
-/* The offset-skip function's walk input (ofsskip.c `fn_rows[]`): the
- * predicate, its loop guard's `maxk` (= T) and its scan (ofs_fn_scan's
- * offset `k`, byte `a` and second member `b`, -1 for none); the calling
- * site; for a PREFIX row, the BODY row the seam chose (by name, the OVER
- * test) and its helper's name `<fn>__body` (a helper's last fall-through,
- * called by NAME: D155; the row never sees the body's text); whether
- * the define sink offers the bracket ops (a host that cannot count guarded
- * bytes never receives them). (R-30's LEAD retired at R-38 K38-2 with the
- * two-part run that was its one client.) */
+/* THE ONE (form, level) TABLE (formlevels.def, compiled into levels.c): row
+ * FLV_<ID> is mf_formlv[FLV_<ID>], the index generated from the same lines. */
+enum {
+#define MF_FORMLV(id, name, form, level, opt, over, rungs, insn, reach, gmax, ct, applies, \
+                  render, npos, mtype, ctz, ones, shift) FLV_##id,
+#include "formlevels.def"
+#undef MF_FORMLV
+    MF_NFORMLV
+};
+#define mf_formlv MF_NS(mf_formlv)
+extern const mf_formdecl mf_formlv[MF_NFORMLV];
+
+/* The offset-skip function's walk input (ofsskip.c `fn_rows[]`): the level
+ * rows' input `lv` (the calling site, the predicate, for a PREFIX row the
+ * BODY row the seam chose, by name, and whether the define sink offers the
+ * bracket ops); its loop guard's `maxk` (= T) and its scan (ofs_fn_scan's
+ * offset `k`, byte `a` and second member `b`, -1 for none); the BODY's
+ * helper's name `<fn>__body` (a helper's last fall-through, called by NAME:
+ * D155; the row never sees the body's text). (R-30's LEAD retired at R-38
+ * K38-2 with the two-part run that was its one client.) */
 typedef struct fn_in {
-    const mf_pred *p;
+    mf_lvin lv;
     int maxk, k, a, b;
-    const mf_site *site;
-    const char *body_row;
     const char *body_fn;
-    int brackets;
     unsigned levers;        /* the art's test-only levers (KIT_LEVER_*): the
                                BODY row fn-mfind holds only under `mfind` */
     /* the define's art and hooks: a PREFIX row's APPLIES may render its
@@ -1093,32 +1132,53 @@ typedef struct fn_in {
     const struct kit_ctx *ctx;
 } fn_in;
 
-#define vrun_w16_decl MF_NS(vrun_w16_decl)
-#define vrun_w16_ct   MF_NS(vrun_w16_ct)
-#define vrun_w32_decl MF_NS(vrun_w32_decl)
-#define vrun_w32_ct   MF_NS(vrun_w32_ct)
 #define kit_level     MF_NS(kit_level)
 #define kit_target_levels MF_NS(kit_target_levels)
 
 /* vrun.c: the batch-1 rows `vrun-w16`/`vrun-w32` (§R4.9.7): the fused
  * run scan over a FUNC whose predicate is one RUN term and its site's only
- * predicate, sitting over `fn-pair`. */
-extern const mf_formdecl vrun_w16_decl, vrun_w32_decl;
+ * predicate, sitting over `fn-pair`. Their rows are formlevels.def's; these
+ * are the cells the rows name. */
+#define vrun_w16_ct      MF_NS(vrun_w16_ct)
+#define vrun_w32_ct      MF_NS(vrun_w32_ct)
+#define vrun_reach_w16   MF_NS(vrun_reach_w16)
+#define vrun_reach_w32   MF_NS(vrun_reach_w32)
+#define vrun_applies     MF_NS(vrun_applies)
+#define vrun_render      MF_NS(vrun_render)
 extern const gate_contract vrun_w16_ct, vrun_w32_ct;
+uint32_t vrun_reach_w16(const mf_site *s, const mf_pred *p);
+uint32_t vrun_reach_w32(const mf_site *s, const mf_pred *p);
+int vrun_applies(const void *x, const mf_formdecl *d);
+int vrun_render(mf_art *art, const mf_hooks *h, const void *x, const mf_formdecl *d,
+                const char *fall, mf_sink *o);
 
 /* vrun.c: THE INLINE ONE-MEMBER FINDER (lane mfind; D190's search piece
  * whose stream is MASK). ONE renderer, `mfind_text`, for every form: the
  * SWAR word at SIMD-off (the offset-skip function's BODY row `fn-mfind`,
- * through mfind_body) and the PREFIX rows `mfind-w16`/`mfind-w32` over it.
- * Unpicked: fn-mfind holds only under the test-only lever `mfind`. */
-#define mfind_body     MF_NS(mfind_body)
-#define mfind_w16_decl MF_NS(mfind_w16_decl)
-#define mfind_w16_ct   MF_NS(mfind_w16_ct)
-#define mfind_w32_decl MF_NS(mfind_w32_decl)
-#define mfind_w32_ct   MF_NS(mfind_w32_ct)
+ * through mfind_body) and the PREFIX rows `mfind-w16`/`mfind-w32` over it
+ * (formlevels.def). Unpicked: fn-mfind holds only under the test-only lever
+ * `mfind`. */
+#define mfind_body       MF_NS(mfind_body)
+#define mfind_w16_ct     MF_NS(mfind_w16_ct)
+#define mfind_w32_ct     MF_NS(mfind_w32_ct)
+#define mfind_reach_w16  MF_NS(mfind_reach_w16)
+#define mfind_reach_w32  MF_NS(mfind_reach_w32)
+#define mfind_applies    MF_NS(mfind_applies)
+#define mfind_render     MF_NS(mfind_render)
 int mfind_body(mf_art *art, const mf_hooks *h, const struct fn_in *x, mf_sink *o);
-extern const mf_formdecl mfind_w16_decl, mfind_w32_decl;
 extern const gate_contract mfind_w16_ct, mfind_w32_ct;
+uint32_t mfind_reach_w16(const mf_site *s, const mf_pred *p);
+uint32_t mfind_reach_w32(const mf_site *s, const mf_pred *p);
+int mfind_applies(const void *x, const mf_formdecl *d);
+int mfind_render(mf_art *art, const mf_hooks *h, const void *x, const mf_formdecl *d,
+                 const char *fall, mf_sink *o);
+
+/* window_vform.c: the V form's level rows' contracts, V's span rows' own
+ * shape (window_span.c WF_CT_S), so a level row cannot decline where V's
+ * span row was chosen (walk_vector.md §3.2 H2, r396 AGG-1). */
+#define wf_v_w32_ct      MF_NS(wf_v_w32_ct)
+#define wf_v_q16_ct      MF_NS(wf_v_q16_ct)
+extern const gate_contract wf_v_w32_ct, wf_v_q16_ct;
 
 /* THE KIT'S NAMED POLICY SET: every mf_site.policy bit the kit reads, declared
  * once. A bit outside it is unnamed: mf_define refuses it (define_sel), and

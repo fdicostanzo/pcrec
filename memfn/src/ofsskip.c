@@ -242,7 +242,7 @@ int kit_ctx_chain(mf_art *art, mf_sink *o, const char *subj, const char *cand,
 static int verify_chain(mf_art *art, const mf_hooks *h, const fn_in *x,
                         mf_sink *o)
 {
-    const mf_pred *p = x->p;
+    const mf_pred *p = x->lv.p;
     int first = 1;
     for (unsigned i = 0; i < p->nterm; i++) {
         const mf_term *t = &p->term[i];
@@ -312,7 +312,8 @@ typedef struct fn_row {
     int slot;
     int (*holds)(const fn_in *x);
     int (*render)(mf_art *art, const mf_hooks *h, const fn_in *x, mf_sink *o);
-    const gate_contract *ct;
+    const gate_contract *ct;    /* a BODY row's; NULL on a PREFIX row, whose
+                                   contract is its decl's (formlevels.def) */
     const mf_formdecl *decl;
     fd_form pick;       /* a BODY row's search pick (the fact the window
                            family's reply reads, unit 3.0b); FF_UNSTATED on
@@ -521,9 +522,12 @@ static const gate_contract fn_every_pos_ct, fn_pair_ct, fn_memchr_ct, fn_mfind_c
  * bracket ops (a host that cannot count guarded bytes gets none). As built,
  * REACH and OVER are this predicate's first two conjuncts, not walk tests
  * of their own: they read the declaration and the chosen BODY row, which
- * only this table has; the verdict is the same PRED_FALSE. */
-static int prefix_holds(const mf_formdecl *d, const fn_in *x)
+ * only this table has; the verdict is the same PRED_FALSE. It reads the
+ * walk input's level-row half alone (`mf_lvin`, fn_in's first member `lv`),
+ * the input every (form, level) row's predicate is asked over. */
+static int prefix_holds(const mf_formdecl *d, const void *in)
 {
+    const mf_lvin *x = in;
     if (!x->brackets) return 0;
     uint32_t reach = d->reach(x->site, x->p);
     if (x->site->span_hi != MF_SPAN_UNBOUNDED && x->site->span_hi < reach)
@@ -531,7 +535,7 @@ static int prefix_holds(const mf_formdecl *d, const fn_in *x)
     int over = 0;
     for (const char *const *o = d->over; *o && !over; o++)
         over = x->body_row && strcmp(*o, x->body_row) == 0;
-    return over && d->applies(x, d);
+    return over && d->applies(in, d);
 }
 
 static const fn_row fn_rows[] = {
@@ -544,19 +548,19 @@ static const fn_row fn_rows[] = {
     { FN_BODY, memchr_holds, memchr_body, &fn_memchr_ct, NULL, FF_LIBC, 1 },
     /* FN_PREFIX (R4e' batch 1, §R4.9.2.4): the SIMD rows, first match, the
        widest level first; a chosen row's narrower rungs are its NAMED ones */
-    { FN_PREFIX, NULL, NULL, &vrun_w32_ct, &vrun_w32_decl, FF_UNSTATED, 0 },
-    { FN_PREFIX, NULL, NULL, &vrun_w16_ct, &vrun_w16_decl, FF_UNSTATED, 0 },
+    { FN_PREFIX, NULL, NULL, NULL, &mf_formlv[FLV_VRUN_W32], FF_UNSTATED, 0 },
+    { FN_PREFIX, NULL, NULL, NULL, &mf_formlv[FLV_VRUN_W16], FF_UNSTATED, 0 },
     /* the one-member finder's levels, over fn-mfind only (their OVER), so
        disjoint from vrun's (over fn-pair): their order decides nothing. A
        measuring instrument only (D197): unpicked, never a pick */
-    { FN_PREFIX, NULL, NULL, &mfind_w32_ct, &mfind_w32_decl, FF_UNSTATED, 0 },
-    { FN_PREFIX, NULL, NULL, &mfind_w16_ct, &mfind_w16_decl, FF_UNSTATED, 0 },
+    { FN_PREFIX, NULL, NULL, NULL, &mf_formlv[FLV_MFIND_W32], FF_UNSTATED, 0 },
+    { FN_PREFIX, NULL, NULL, NULL, &mf_formlv[FLV_MFIND_W16], FF_UNSTATED, 0 },
 };
 #define NFN (sizeof fn_rows / sizeof fn_rows[0])
 
 static const gate_contract *fn_ct(size_t i)
 {
-    return fn_rows[i].ct;
+    return fn_rows[i].decl ? fn_rows[i].decl->ct : fn_rows[i].ct;
 }
 
 static int fn_slot(size_t i)
@@ -580,25 +584,25 @@ static const kit_table fn_table = { "fn", NFN, fn_ct, fn_slot, NULL, fn_row_hold
 
 const gate_contract *fn_row_contract(size_t i)
 {
-    return i < NFN ? fn_rows[i].ct : NULL;
+    return i < NFN ? fn_ct(i) : NULL;
 }
 
 /* kit.h. The row's own flag, found by its contract (the record's key). */
 int fn_body_checks(const gate_contract *ct)
 {
     for (size_t i = 0; i < NFN; i++)
-        if (fn_rows[i].ct == ct) return fn_rows[i].slot == FN_BODY && fn_rows[i].checks_cand;
+        if (fn_ct(i) == ct) return fn_rows[i].slot == FN_BODY && fn_rows[i].checks_cand;
     return 0;
 }
 
 /* The row slot `slot` chooses for predicate `x` of site `handle` (the site
- * the gate reads is `x->site`), NULL when none does. A BODY with no row is an
+ * the gate reads is `x->lv.site`), NULL when none does. A BODY with no row is an
  * error (the slot has a floor); an empty PREFIX is the ordinary answer, and
  * renders nothing. */
 static const fn_row *fn_select(mf_art *art, uint32_t handle, const mf_hooks *h,
                                const fn_in *x, int slot)
 {
-    gate_in in = { .s = x->site, .h = h, .art = art };
+    gate_in in = { .s = x->lv.site, .h = h, .art = art };
     gate_tctx tc = { art, "fn", handle, MF_PH_DEFINE, &in, slot == FN_PREFIX, 0, 0, NULL };
     gate_verdict why = { 0, 0 };
     size_t i = kit_walk(&fn_table, slot, &in, MF_PH_DEFINE, art->denies, x, &tc, &why);
@@ -621,7 +625,7 @@ int ofs_fn_serves(const mf_art *art, const mf_site *site, const mf_hooks *h,
 {
     *pick = FF_UNSTATED;
     if (!ofs_fn_applies(p, h, 0)) return 0;
-    fn_in x = { p, max_reach(p), 0, 0, 0, site, NULL, NULL, 0, art->levers, NULL, NULL,
+    fn_in x = { { site, p, NULL, 0 }, max_reach(p), 0, 0, 0, NULL, art->levers, NULL, NULL,
                 NULL };
     ofs_fn_scan(p, &x.k, &x.a, &x.b);
     gate_in in = { .s = site, .h = h, .art = art };
@@ -636,7 +640,7 @@ int ofs_fn_serves(const mf_art *art, const mf_site *site, const mf_hooks *h,
 static size_t fn_row_named(const char *name)
 {
     for (size_t i = 0; i < NFN; i++)
-        if (fn_rows[i].decl && strcmp(fn_rows[i].decl->opt, name) == 0) return i;
+        if (fn_rows[i].decl && strcmp(fn_rows[i].decl->name, name) == 0) return i;
     return NFN;
 }
 
@@ -649,9 +653,9 @@ static unsigned fn_rungs(mf_art *art, uint32_t handle, const mf_hooks *h,
 {
     unsigned nr = 0;
     rung[nr++] = top;
-    gate_in in = { .s = x->site, .h = h, .art = art };
+    gate_in in = { .s = x->lv.site, .h = h, .art = art };
     gate_tctx tc = { art, "fn", handle, MF_PH_DEFINE, &in, 1, 0, 0, NULL };
-    for (const char *const *r = top->decl->rungs; *r && nr < MF_NLEVEL; r++) {
+    for (const char *const *r = top->decl->rungs; r && *r && nr < MF_NLEVEL; r++) {
         size_t i = fn_row_named(*r);
         if (i < NFN && kit_ask(&fn_table, i, &in, MF_PH_DEFINE, art->denies, x, &tc, NULL))
             rung[nr++] = &fn_rows[i];
@@ -765,9 +769,9 @@ int ofs_fn_fits(const fn_in *x, const mf_formdecl *d)
     mf_sink c = { .u = &n, .puts = fit_puts, .vprintf = fit_vprintf,
                   .cmt_open = fit_cmt_open, .cstr = fit_cstr };
     long long words = art->words;
-    int rc = fn_head(art, x->h, x->p, x->body_fn, &c) ||
+    int rc = fn_head(art, x->h, x->lv.p, x->body_fn, &c) ||
              d->render(art, x->h, x, d, x->body_fn, &c) ||
-             fn_call_line(art, x->h, x->p, x->body_fn, &c);
+             fn_call_line(art, x->h, x->lv.p, x->body_fn, &c);
     art->words = words;
     return !rc && n + 1 <= d->guarded_max;   /* + the blank line after the helper */
 }
@@ -788,7 +792,7 @@ typedef struct { mf_art *art; const mf_hooks *h; const fn_in *x; const fn_row *r
 static int fn_blk_text(const void *ctx, mf_sink *o)
 {
     const fn_blk_ctx *c = ctx;
-    return fn_head(c->art, c->h, c->x->p, c->name, o) ||
+    return fn_head(c->art, c->h, c->x->lv.p, c->name, o) ||
            c->r->decl->render(c->art, c->h, c->x, c->r->decl, c->fall, o) ? -1 : 0;
 }
 
@@ -852,8 +856,8 @@ int ofs_fn_decide(mf_art *art, uint32_t handle, const mf_site *site, const mf_ho
                   const mf_pred *p, const char *fn, const mf_sink *o, int ask, fn_plan *pl)
 {
     fn_in *x = &pl->x;
-    *x = (fn_in){ p, max_reach(p), 0, 0, 0, site, NULL, NULL, o->simd_open && o->simd_close,
-                  art->levers, art, h, NULL };
+    *x = (fn_in){ { site, p, NULL, o->simd_open && o->simd_close }, max_reach(p), 0, 0, 0,
+                  NULL, art->levers, art, h, NULL };
     ofs_fn_scan(p, &x->k, &x->a, &x->b);
     /* the libc note and include are the chosen BODY row's own (note_memchr) */
 
@@ -868,7 +872,7 @@ int ofs_fn_decide(mf_art *art, uint32_t handle, const mf_site *site, const mf_ho
     /* the define's record of its BODY row's pick (site_rec.fn_pick: the
        agreement reads it where the site's own arm is this function) */
     art->sites[handle - 1].fn_pick = (uint8_t)body->pick;
-    x->body_row = body->ct->row;
+    x->lv.body_row = body->ct->row;
     art->fn_body = body->ct->row;
     pl->body = body;
     const fn_row *prefix = fn_select(art, handle, h, x, FN_PREFIX);
