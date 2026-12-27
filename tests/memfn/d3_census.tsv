@@ -4,7 +4,7 @@
 # is red and named (a re-pin must show what it absorbs). Re-pin: `D3FLOOR_REPIN=1 bash tests/memfn/run_d3floor.sh` rewrites
 # this file and prints the member diff plus the d3_floor.tsv numbers; review the diff, then commit both. d3_floor.tsv's
 # census_floor column must equal the row count here (checked).
-# Provenance of this pin: pinregen v0.2.0-beta-15485-g938672f01 2026-12-27
+# Provenance of this pin: pinregen v0.2.0-beta-15507-gdaa66a6c3 2026-12-27
 # columns (tab-separated): cell, pat_hex
 byte/c-default	22285c772b295b612d7a5d7b337d283f3c3d28612929
 byte/c-default	22285c772b295b612d7a5d7b337d283f3c3d28732929
