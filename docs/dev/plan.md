@@ -41,7 +41,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [ENG-ABS-CARET] STATE:started — ENG_UNANCH ABSORBS `^` (the DD-7 absorption half, re-homed under D42.7)
   filed: 2026-09-30 lane parkmeas
   status (2026-12-26): note (r332) and design rev 3 (r368, r378) ACCEPTED; BUILD GO (D237); LANDED: U-F (r371), RM-1, RM-3 (r380), U-A2 (r382), U-A1 (r383), U-A3 (off, `--harness=one-pass-caret`; r385, r386); only U-F moved a corpus pattern; refiled 2026-09-30 out of [ENG-ABS], D137
-  next: the owner's page brought up to date, his timing window, the timing, U-A4 (on only if the timing confirms the page). Bar of 2 % met: 83 of 3,587 corpus DFA artifacts (2.3 %) attempt every position; cures K199, K238
+  next: D243: the library call looks at its byte first, then U-A4, on by default (`-fno-one-pass-caret`), guide and spec. Bar of 2 % met: 83 of 3,587 corpus DFA artifacts (2.3 %) attempt every position; cures K199, K238
   refs: docs/design/search_reread.md §5.2; decisions D8 D42 D81 D137 D228 D229 D237; known_issues K199 K238 K249
   LATER (r336 F20): a backward floor nearer than the entry's jump, by the fact "no earlier start is alive when the start state is entered again"; trigger: a timed cell where a false hit in front costs too much.
   WITNESS (2026-12-13, lossread, window 12-13 pin 8ebbb8813, capability@0.4, ratio = pcrec/engine): C6: wild-waf-crs-942360-concat-sqli large vs x5.7 / re2 x3.0 / rust x2.7 (short rust x1.3): one `^(?:json\.)?` arm in an unanchored alternation forces the attempt route, a 522-state DFA started at every position (39.3 instr/B). Suggestion 5, size L, lowest rank (loss mass 2.88, score 1.0). Not scheduled. docs/dev/lanes/lossread_report.md.
@@ -67,6 +67,14 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     KNOWN (loop-mend night, x86-64, 30 patterns a group): at 4 compares every mark passed (no match 0.48, natural 0.78); at 5 one mark failed (4 of 120 natural cells 1.12-1.16); at 3 the same mark (6 of 120, worst 1.17), the gain larger (0.46, 0.67); at 1 or 2 the table lost clearly (29 of 80 over 1.10, worst 1.76). The rule asks every group from n up to pass, so 5 kept 4 out.
     KNOWN (main, 2026-12-27, quick runs, `[^a-z ]`, 4 KB): four compares 1,560 ns with no match and 1,850 with matches; the set turned round (three compares) 1,315 and 2,565; the table 785 and 1,850. The set turned round is no answer.
     QUESTION for the study: is five's loss the table or code placement (judge over several layouts, docs/dev/lanes/caretwhy_report.md).
+  - [JUMP-TABLE] STATE:not-started — a DFA state as a place in the code or a row of a table: which, where, by a declared row
+    filed: 2026-12-27 owner ("the item to examine tables vs jumps", D243)
+    status (2026-12-27): filed; no build; D13 (tables for the ordinary scan) stands until the study reports
+    next: the study, with [TABLE-FLOOR]: the attempt scan written with a table against today's jumps, over its shapes (one try; `\G`; one byte before); then small one-pass machines as jumps
+    refs: D243; D13 and its notes; src/opt/scan_choice.c; docs/dev/lanes/caretwhy_report.md cause A; docs/dev/lanes/jumptab_report.md; [TABLE-FLOOR]
+    KNOWN: jumps serve only the scan that tries one start at a time (622 of 6,297 compiled corpus patterns, captures off: 460 DFA, 99 prefilters of a VM, 63 compounds). `scan_rows` chooses the scan; nothing asks which form is faster there.
+    KNOWN: what decides is how well the next state can be guessed, not the size (D13); a table waits 6 to 10 cycles a byte for its own answer (caretwhy cause A), also in patterns without `^` (`\n\s*(?:\n|$)` on blank lines 12.1 cycles a byte, 4.0 as jumps). Jumps cost compile time: up to 81 times on large machines.
+    KNOWN: on 34 small machines jumps won 120 of 153 search cells and lost up to 3.9 times on rare bytes; no rule frozen before the run told them apart (jumptab, 2026-12-25).
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
     status (2026-12-27): design rev 2, cut to the loop in its own function (D240), needs text fixes only (r395)
