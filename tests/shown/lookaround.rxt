@@ -78,6 +78,94 @@ n "aXonD qXon"
 n ""
 mg "vXonD ; vXonD ; vXonD" 3
 
+pattern (?<=foo)(bar|baz)
+features all
+m "-- foobar --" 6 9
+g 1 6 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foobar \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 13 16
+g 1 13 16
+n "fobar foobac"
+n ""
+mg "foobar ; foobar ; foobar" 3
+mg "foobarfoobazbar" 2
+
+# pcre2-only
+pattern (?<=foo)(bar|baz)
+features all
+encoding utf8
+m "-- foobar --" 6 9
+g 1 6 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foobar \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 13 16
+g 1 13 16
+n "fobar foobac"
+n ""
+mg "foobar ; foobar ; foobar" 3
+mg "foobarfoobazbar" 2
+
+pattern (?<=id=)(\d+)
+features all
+m "-- id=42 --" 6 8
+g 1 6 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 id=42 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 13 15
+g 1 13 15
+n "id 42 id=x"
+n ""
+mg "id=42 ; id=42 ; id=42" 3
+mg "id=1id=23,4" 2
+
+# pcre2-only
+pattern (?<=id=)(\d+)
+features all
+encoding utf8
+m "-- id=42 --" 6 8
+g 1 6 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 id=42 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 13 15
+g 1 13 15
+n "id 42 id=x"
+n ""
+mg "id=42 ; id=42 ; id=42" 3
+mg "id=1id=23,4" 2
+
+pattern (?<=(?<!x)aa)b
+features all
+m "-- aab --" 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 aab \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 12 13
+n "xaab ab"
+n ""
+mg "aab ; aab ; aab" 3
+mg "aabxaabaaab" 2
+
+# pcre2-only
+pattern (?<=(?<!x)aa)b
+features all
+encoding utf8
+m "-- aab --" 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 aab \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 12 13
+n "xaab ab"
+n ""
+mg "aab ; aab ; aab" 3
+mg "aabxaabaaab" 2
+
+pattern (?<=(?<=x)aa)b
+features all
+m "-- xaab --" 6 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xaab \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 13 14
+n "aab yaab xab"
+n ""
+mg "xaab ; xaab ; xaab" 3
+mg "xaabaabxaab" 2
+
+# pcre2-only
+pattern (?<=(?<=x)aa)b
+features all
+encoding utf8
+m "-- xaab --" 6 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xaab \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 13 14
+n "aab yaab xab"
+n ""
+mg "xaab ; xaab ; xaab" 3
+mg "xaabaabxaab" 2
+
 pattern (?<p>\((?:[^()]|(?&p))*\))
 features all
 m "-- (a(\xc3\xa9\xe2\x82\xac)(\xf0\x9f\x98\x80)) --" 3 19

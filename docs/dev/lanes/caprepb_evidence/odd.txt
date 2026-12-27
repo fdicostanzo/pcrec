@@ -1,0 +1,20 @@
+D  b'(?:^|x)[ab]*a[ab]{12}c' moved True vm - 6
+N  b'(?:^|x)[ab]*a[ab]{12}c' moved True vm - 6
+D u b'(?:^|x)[ab]*a[ab]{12}c' moved True vm - 6
+N u b'(?:^|x)[ab]*a[ab]{12}c' moved True vm - 6
+D  b'(?<timestamp>(?:\\b(?:[Jj]an(?:uary|uar)?|[Ff]eb(?:ruary|ruar)?|[Mm](?:' moved True vm unanchored 3
+N  b'(?<timestamp>(?:\\b(?:[Jj]an(?:uary|uar)?|[Ff]eb(?:ruary|ruar)?|[Mm](?:' moved True vm unanchored 3
+D u b'(?<timestamp>(?:\\b(?:[Jj]an(?:uary|uar)?|[Ff]eb(?:ruary|ruar)?|[Mm](?:' moved True vm unanchored 3
+N u b'(?<timestamp>(?:\\b(?:[Jj]an(?:uary|uar)?|[Ff]eb(?:ruary|ruar)?|[Mm](?:' moved True vm unanchored 3
+D u b'\\p{L}{7,}' moved True vm - 6
+N u b'\\p{L}{7,}' moved True vm - 6
+D u b'\\p{L}{8,}' moved True vm - 6
+N u b'\\p{L}{8,}' moved True vm - 6
+D u b'(\\p{L}{4})x' moved True vm - 3
+N u b'(\\p{L}{4})x' moved True vm - 6
+D  b'[ab]*a[ab]{13}c?d?e?f?' moved True vm - 6
+N  b'[ab]*a[ab]{13}c?d?e?f?' moved True vm - 6
+D  b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(' moved True vm - 6
+N  b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(' moved True vm - 6
+D u b'\\p{L}\\P{L}\\p{L}' moved True vm - 6
+N u b'\\p{L}\\P{L}\\p{L}' moved True vm - 6

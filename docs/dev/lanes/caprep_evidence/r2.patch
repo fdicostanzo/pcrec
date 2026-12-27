@@ -1,0 +1,143 @@
+diff -ru '--exclude=build' a/src/gen/emit_dfa.c b/src/gen/emit_dfa.c
+--- a/src/gen/emit_dfa.c	2026-12-27 09:31:29.189864819 -0500
++++ b/src/gen/emit_dfa.c	2026-12-27 09:47:43.181835157 -0500
+@@ -7471,15 +7471,96 @@
+  * context byte's class (`row` a row offset into a primed column, "" for the
+  * one-row seed table), or to `s0`'s cell where no context byte exists. The
+  * one spelling of the seeded initializer, for the `seeded` and `primed` rows. */
++/* PROTOTYPE (caprep R2) */
++int mf_proto_ctx(const mf_art *art, uint32_t handle, const uint8_t **set);
++static bool proto_proved(Ctx *cx, long long d, uint8_t out[32])
++{
++    const struct MemfnPre *pre = cx->job->mf_pre;
++    const uint8_t *cs[8];
++    if (d < 0) {
++        int w = mf_proto_ctx(pcrec_memfn_art(cx), pre->handle, cs);
++        if (-d > w) return false;
++        memcpy(out, cs[-d - 1], 32);
++        return true;
++    }
++    if (req_run_tested_cx(cx)) {
++        const ReqRun *r = pcrec_fact_req_whole_run_stated(cx);
++        if (d < pre->run.ver_lo || d >= pre->run.ver_lo + pre->run.ver_len) return false;
++        memcpy(out, r->pos[d], 32);
++        return true;
++    }
++    if (d != 0) return false;
++    int b = req_pres_byte(pre->site, req_pres_run(pre->site) == 0 ? 1 : 0);
++    memset(out, 0, 32); out[b >> 3] = (uint8_t)(1u << (b & 7));
++    return true;
++}
++static int proto_landing_cell(const DfaForm *f, bool entry)
++{
++    Ctx *cx = f->cx;
++    const Dfa *d = f->d;
++    const struct MemfnPre *pre = cx->job->mf_pre;
++    const char *why = "ok"; int cell = -1, m = 0; long long k = 0; int before = 1;
++    static uint8_t S[600][32]; uint8_t at[32];
++    if (f->dir->reverse || !pre || pre->site->handoff != MF_H_ASSIGN) return -1;
++    if (entry && strcmp(f->from, "handoff_position")) return -1;
++    PfBound kb = req_handoff_k(cx);
++    if (!pcrec_bound_bounded(kb)) return -1;
++    k = kb.v;
++    const int rows = pcrec_dfa_seed_rows(d);
++    const char *side; const PcrecPrime *pt = rows > 1 ? dfa_prime_of(cx, d, &side) : NULL;
++    if (pt) before = pt->before;
++    if (entry && k > 0) { why = "entry-own-start"; goto out; }
++    StrBuf round = pcrec_sb_scratch(&cx->arena);
++    pcrec_emit_start_zero(cx, &round, "", "x", "s", "n", PCREC_START0_ROUNDUP);
++    if (round.len > 0) {
++        if (!proto_proved(cx, -k, at)) { why = "round-up"; goto out; }
++        for (int b = 128; b < 192; b++) if ((at[b >> 3] >> (b & 7)) & 1) { why = "round-up"; goto out; }
++    }
++    while (m < 600 && proto_proved(cx, -k - 1 - m, S[m])) m++;
++    if (!m) { why = "nothing-proved"; goto out; }
++    {
++        uint8_t cur[4096], nx[4096]; if (rows > 4096) { why = "rows"; goto out; }
++        memset(cur, 0, sizeof cur);
++        int steps = m;
++        if (pt && before >= 0 && m >= before) { cur[0] = 1; steps = before; } else memset(cur, 1, (size_t)rows);
++        if (!pt) { memset(cur, 0, sizeof cur); cur[0] = 1; steps = 1; }
++        for (int i = steps - 1; i >= 0; i--) {
++            memset(nx, 0, sizeof nx);
++            for (int r = 0; r < rows; r++) if (cur[r])
++                for (int b = 0; b < 256; b++) if ((S[i][b >> 3] >> (b & 7)) & 1) {
++                    int q = pt ? pt->tr[r * pt->ncls + pt->clsmap[b]] : 0;
++                    nx[q] = 1;
++                    if (i == 0) {
++                        int v = pcrec_dfa_seed_of(cx, d, q, upc_of_class(d, d->clsmap[b]));
++                        int c = v < 0 ? f->repr->dead_cell : f->repr->cell_of(v, d);
++                        if (cell == -1) cell = c; else if (cell != c) cell = -2;
++                    }
++                }
++            memcpy(cur, nx, sizeof cur);
++        }
++        if (cell < 0) { cell = -1; why = m < before ? "partly-proved" : "sets-differ"; }
++    }
++out:
++    if (getenv("PROTO_LOG")) fprintf(stderr, "PROTO\t%s\t%s\tK=%lld\tm=%d\tbefore=%d\trows=%d\t%s\t%d\n", entry ? "entry" : "restart",
++        rows > 1 ? "primed" : "seeded", k, m, before, rows, why, cell);
++    return getenv("PROTO_OFF") ? -1 : cell;
++}
++
+ static void seed_init_line(StrBuf *c, const DfaForm *f, const char *table,
+                            const char *row)
+ {
++    int kc = proto_landing_cell(f, true);
++    if (kc >= 0 && !getenv("PROTO_BOTH")) {
++        pcrec_sb_printf(c, "%s%s_%s_state %s = %d;\n", f->dir->ind, f->p, f->dir->c.name, f->dir->statev, kc);
++        return;
++    }
+     pcrec_sb_printf(c, "%s%s_%s_state %s = %s;\n",
+               f->dir->ind, f->p, f->dir->c.name, f->dir->statev,
+               seed_cell_expr(f, f->dir->seed_cond ? f->dir->seed_cond : f->from,
+                              table, row,
+                              f->dir->seed_byte ? f->dir->seed_byte
+                                  : dfa_fragf(f->cx, "subject[%s - 1]", f->from)));
++    if (kc >= 0) pcrec_sb_printf(c, "%sif (%s != %d) __builtin_trap();\n", f->dir->ind, f->dir->statev, kc);
+ }
+ 
+ /* AXIS D, `seeded`: declares the scan's state local INITIALISED FROM THE
+@@ -7775,7 +7856,7 @@
+     const PcrecPrime *pt;
+     const char *call = seed_prime_call(f, f->dir->reverse ? f->dir->prime_at : f->from, &pt);
+     if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
+-    pcrec_sb_printf(c, "%sunsigned %s = %s;\n", ind, row, call);
++    if (getenv("PROTO_BOTH") || getenv("PROTO_OFF") || proto_landing_cell(f, true) < 0) pcrec_sb_printf(c, "%sunsigned %s = %s;\n", ind, row, call);
+     seed_init_line(c, f, dfa_fragf(f->cx, "%s_%s_primed_seed_state", f->p, m),
+                    dfa_fragf(f->cx, "%s * %d + ", row, f->d->ncls));
+ }
+@@ -9460,6 +9541,14 @@
+     emit_req_move_open(c, dfa_fragf(cx, "%s    ", ind), "landmark_position", pos, pos,
+                        "subject_length", k);
+     if (round.len > 0) pcrec_sb_splice(c, &round);
++    int kc = f && pcrec_dfa_reseed_writes(f->d) ? proto_landing_cell(f, false) : -1;
++    if (kc >= 0 && getenv("PROTO_BOTH")) {
++        pf_emit_ofs_reseed(c, f, dfa_fragf(cx, "%s        ", ind));
++        pcrec_sb_printf(c, "%s        if (%s != %d) __builtin_trap();\n", ind, f->dir->statev, kc + (getenv("PROTO_PLANT") != NULL));
++    } else if (kc >= 0) {
++        pcrec_sb_printf(c, "%s        %s = %d;\n", ind, f->dir->statev, kc);
++        if (reseed_cell_accepts(f)) acc_emit_top_at(c, f, dfa_fragf(cx, "%s        ", ind));
++    } else
+     if (f) pf_emit_ofs_reseed(c, f, dfa_fragf(cx, "%s        ", ind));
+     pcrec_sb_printf(c, "%s    }\n", ind);
+     pcrec_sb_free(&round);
+diff -ru '--exclude=build' a/memfn/src/compose.c b/memfn/src/compose.c
+--- a/memfn/src/compose.c	2026-12-27 09:31:29.158268170 -0500
++++ b/memfn/src/compose.c	2026-12-27 09:35:31.881903065 -0500
+@@ -1640,6 +1640,15 @@
+     return 0;
+ }
+ 
++int mf_proto_ctx(const mf_art *art, uint32_t handle, const uint8_t **set);
++int mf_proto_ctx(const mf_art *art, uint32_t handle, const uint8_t **set)
++{
++    const site_rec *r = &art->sites[handle - 1];
++    if (r->pc.row != KIT_PC1 || !r->pc.ctx) return 0;
++    for (unsigned i = 0; i < r->pc.ctx->w; i++) set[i] = r->pc.ctx->set[r->pc.ctx->w - 1 - i];
++    return (int)r->pc.ctx->w;
++}
++
+ int mf_emit(mf_art *art, const mf_site *s, const mf_hooks *h, mf_sink *body,
+             mf_sink *file_scope, mf_result *res)
+ {

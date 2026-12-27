@@ -1,0 +1,4 @@
+-fno-long-lookaround-dfa (?<=ab)c 2aa0de4d12fb2852 aaea7b8009cfa451 1 lines
+-fno-long-lookaround-dfa (?<=a|bc)c fd3ea377c06742f6 532569d0a2319e20 1 lines
+-fprefilter (?<=ab)c 2aa0de4d12fb2852 aaea7b8009cfa451 1 lines
+-fprefilter (?<=a|bc)c fd3ea377c06742f6 532569d0a2319e20 1 lines

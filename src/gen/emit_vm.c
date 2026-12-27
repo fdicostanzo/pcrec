@@ -15488,6 +15488,7 @@ static void vm_emit_iterator(Vm *v, const GenNames *g, const VmPlan *pl,
         .own = vm_own_binding(en, pl),
         .frames_code = "PCREC_ERR_FRAMES",
         .fast_no_compact = v->ncheck > 0,
+        .dfa_spans = pcrec_fit_split(&cx->job->fit),
     };
     const PcrecEntryText t = { .iter = &it };
     if (it.retry) {

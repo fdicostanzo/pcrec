@@ -1182,6 +1182,8 @@ fi
 # RE-RECORDED 2026-12-26, [ENG-TDFA] U4d-iii (abi 120 -> 121): four
 # EMITTED_BYTES rows, the sample's VM artifacts, each +26: the new stamp line
 # `#define RX_VM_SEARCH "vm"`.
+# RE-RECORDED 2026-12-27, lane caprepb: 10 EMITTED_BYTES rows, +60 to +264, the span store (a match's end
+# stored as unsigned, and read so by the find-all step); no other stamp moved.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then
