@@ -10904,3 +10904,32 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Main's reading of the rule** (told to him before he answered): the plan names the step ("find the next byte in this set, from here") and the methods allowed; the emitter writes the function; scalar, table and vector are bodies of that one function; where merging a step into its surroundings is faster, that is a named row with its measurement.
 - **Why the timing.** Main's hand test, 8 patterns, `--no-captures`, the loop moved into an always-inline function: clang -O2 and -O3 give the same machine code on 8 of 8; gcc -O2 and -O3 on 2, different on 6. Not timed. A pattern the wrapper slows goes back to him.
 - **Mine:** the wrapper is its own unit, before the vector rows and apart from the scalar table row (D238), whose timing tonight is unchanged. Places that do not follow the rule today are a noted deviation (architecture.md part 3, row 61), corrected as features touch them (his judgement point there), not in one sweep.
+
+## D241 — `captures-two-repairs`: two repairs to the DFA captures are designed and built before their timing night (Frank, 2026-12-27, session 164)
+
+- **Context.** The informal speed test showed patterns slower with captures by DFA than today; lane capwhy found the causes in the generated code (D233; docs/dev/lanes/capwhy_report.md). Two are pcrec's. New optimizations are held (D212 addendum 1), so the go was his to give.
+- **Asked:** "Shall I design and build both repairs before the captures timing night?" Verbatim: "captures-two-repairs: yes".
+- **RULING, his: both are built, before the timing night.** (1) A match's start and end are written so that gcc does not join them into one 16-byte store the next search must wait for (232 of the 522 splitting patterns). (2) A start state is not read again where the skip has already proved the bytes behind (12 patterns; `((?<=foo)bar)`).
+- **Told to him before he answered:** repair 1 moves the default output of patterns that do not use DFA captures; in a trial two of them ran 8 to 11 % faster and most were equal; it needs its own check.
+- **Mine:** one design, one critic round, then the build. Repair 1's effect on the default output is timed in the same night as the switch-on set; one slower beyond the noise goes back to him.
+
+### D241 addendum 1 — `lookbehind-repair-wait`: the timing night does not wait for the second repair (Frank, 2026-12-27, session 164)
+
+- **What changed.** The design (lane caprep, docs/design/dfa_engine/capture_repairs.md) shows that repair 2 reaches 3 of the 12 splitting patterns that read twice, not 12: elsewhere the skip's tests do not settle the start state. It also moves 117 patterns as compiled today, and the three need a new answer from the kit. Main had told him 12.
+- **Asked:** "can the captures timing night go ahead without the second captures repair?" Verbatim: "lookbehind-repair-wait: yes".
+- **RULING, his.** Repair 1 is built now; repair 2 comes after it; the night does not wait. Until then `((?<=foo)bar)` and its like stay slower with captures on (1.5 of today's time on find-all).
+
+## D242 — `not-lowercase-loss`: the captures switch-on may lose on `([^a-z ])`; when a table may be read is examined again (Frank, 2026-12-27, session 164)
+
+- **Context.** With captures by DFA, `([^a-z ])` takes 1.85 of today's time on a text without a match (0.66 where matches are plentiful): the window search asks four compares a byte where today's walk reads a table. 4 of the 522 splitting patterns have such a loop. The loop-mend (D238) starts at six by its frozen rule. He asked "why 4 comparisons?"; the answer showed the three ranges, and quick runs of the test turned round (three compares, no cure) and of a table (785 ns against 1,560).
+- **Asked:** "Do you accept this slowdown for turning on DFA captures, and should I add a fresh test of the table at four and five comparisons to a coming timing night?" Verbatim: "not-lowercase-loss: I don't think for this that multiple comparisons would ever beat a table so I think we should examine when we can use the table again as a plan item. I approve this with the loss".
+- **RULING, his.** (1) The loss does not hold the captures switch-on. (2) When a table may be used is examined again, as a plan item: [TABLE-FLOOR].
+- **Mine:** the study is a new frozen rule on patterns not timed before; D238's floor of six stands until it reports, and the kit's R-62 build is not changed. It is not started now (D212 addendum 1), and its timing night is his to grant.
+
+## D243 — `caret-slow-texts`: the one-pass `^` search goes on by default, after the needless library call is repaired (Frank, 2026-12-27, session 164)
+
+- **Context.** D237 put the search on by default only if the timing confirmed the page; it did not (docs/dev/lanes/caretwhy_report.md: 85 of 97 cells over their limits are real), so it went back to him. Ordinary text: 0.37 to 0.45 of today's time. He was shown the worst cells (blank lines 9 times against a limit of 6; the missing end 6.7 against 4.2; "exactly here" about 200 against 172; `((c\A)?+)a` up to 1.65 on ordinary text), both causes, and the choices.
+- **Asked:** "should I make the one-line fix and then turn the new `^` search on by default, accepting these slower texts?" Verbatim: "caret-slow-texts: yes But also the item to examine tables vs jumps".
+- **RULING, his.** (1) The library call that finds the byte it stands on is repaired: look at the byte first. Then the one-pass search is on by default (unit U-A4), the slower texts accepted; `-fno-one-pass-caret` turns it off for a pattern. (2) Tables against jumps is examined, as a plan item: [JUMP-TABLE].
+- **He had asked** when a DFA uses positions in the code instead of state tables. The answer, from src/opt/scan_choice.c and a count: only the scan that tries one start at a time, for patterns with a start anchor (`^`, `\A`, `\G`); 622 of the 6,297 corpus patterns that compile, captures off. The scan is chosen by a declared table; the form comes with the scan and was never chosen against a table for it. The one-pass search takes about 100 of them.
+- **Mine:** the wait for the table's answer (cause A) is not repaired here; it belongs to [JUMP-TABLE]. D13 stands until that study reports.
