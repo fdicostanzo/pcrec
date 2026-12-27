@@ -104,3 +104,5 @@ The NULL rule: a NULL pointer, or 0 in a count column, means the walker asks no 
 ## STATE AT HANDOFF
 
 STATE: delivered. Rulings applied: R0 and R1 (`r64rev3_rulings.md`, last entry R1, re-read before each commit and before this report). Tip: see the handback message (`git -C worktrees/r64rev3 log -1`). Owed runs: none from the brief. Owed to U1's build, as stated in the design: R6's 0-byte check (`r6_shared_writers.patch` through §9.1's render diff and the identity sweep), and the render diff's reach plant (`r3_reach_plant.patch`), both blocked here by borrowtree's refusal on this Mac (`/var/tmp` is a link). Main should know that borrowtree cannot run on the Mac as configured. Not done: no subagents were used; no make test (a design lane).
+
+OWED: none (the brief's owed list is empty; the two U1-build items above are stated in the design as U1's, not runs this lane owes).
