@@ -1,0 +1,178 @@
+# r62build — kit R-62 built: B-walk-table, the window search's byte walk reads a table (2026-12-27, opus)
+
+Brief: the manager's LANE r62build (R-62, build go D238; main's verdict LAND AT 6). Branch lane/memfn-r62,
+cut at 96267facc, origin/main 7b3e11779 merged in (a clean merge: main changed no compiler source after the
+base). Rulings applied: docs/dev/lanes/r62build_rulings.md R1-R4.
+
+## Summary
+
+- A new row, **B-walk-table**, in the search renderer table, above B-walk, on E-find's WALK. It takes the
+  site where the stop's test takes **six written compares or more** (`kit_set_cmps`, the count
+  `kit_set_test` writes) and pcrec offers no table for the stop. It writes a 256-byte stop table at file scope
+  and walks with its own cursor:
+  `{ size_t H_k = H_c; while (H_k + d < H_n && !H_st[H_s[H_k + d]]) H_k++; H_c = H_k; }`.
+  Three to five compares keep B-walk, unchanged.
+- The text equals loopmend's timed text (`arms.py`, docs/dev/lanes/loopmend_evidence/) byte for byte: 170/170
+  patterns of the bundle and 315/315 of the whole population, with 0 differences
+  (`r62build_evidence/textcheck_*.txt`).
+- Deny `--memfn=no-byte-table` (memfn/src/options.def, MF_OPT_DENY). It restores BASE's bytes on every arm
+  (see "Base vs tip"). PROGRAM-ONLY under D207: abi stays 121.
+- The search renderer rows now take a predicate (context `ren_x {site, plan}`). The tables' self-check
+  (`wf_ren_check`) refuses a predicated E-find row that has no unconditioned row of the same frame and keys
+  below it, so no predicate can leave a site with no row.
+- Spec: docs/spec/tuning.md §2.64 (new), docs/spec/registry.md §6¶8a (the deny row; the `memfn` floor 20 -> 21).
+  Card: memfn/data/cards/kit-grid.tsv ver 10 `walk_table` (D176; the loopmend bundle as it stands, MEASURED).
+
+## Commits
+
+On lane/memfn-r62, over origin/main 7b3e11779 (the WIP history, with its merge of main, is kept on the local
+branch `r62-wip`, 0 tree difference apart from the pin):
+
+- d38508cda run_finder.sh: carry main's BSD-sed fix (rulings R4; main's line, its own commit).
+- b619eaff5 **R-62: B-walk-table** — THE landing commit (D207 same-commit rule): the kit's byte move, the deny
+  row, the registry floor, the spec hunks, the card, the G2 stream, every pin and S5750-S5759.
+- 1fc70426d the identity gate (B) SELF-PINNED to b619eaff5 (FILEPIN, ABASEPIN; abi 121).
+- the report commit (this file, its evidence, the history index line).
+
+## Floor 6 census
+
+The rule's census (loopmend_rule.md, its population pop_all.tsv): 31 patterns at 6, 64 at 7 or more.
+The kit's row moves exactly those 95 and no other (textcheck over pop_all.tsv: moved 95, 2-5 unchanged 220).
+
+Corpus, emit_sweep's own population (8924 argv rows of the merged tree), BASE vs TIP: every row with a
+window byte walk of 6+ written compares and no offered table moves. Each one moves to BASE's text with
+arms.py's loop in place and arms.py's table at file scope. Every other row is byte-identical
+(`r62build_evidence/corpus_census.py`, `census_*.txt`):
+
+| level | rows | moved (all at 6+, text exact) | walk sites at 2-5 (unmoved) | bad |
+|---|---|---|---|---|
+| default | 8924 | 293 (99 at 6, 194 at 7+) | 322 | 0 |
+| x86-64-v3 | 8924 | 293 | 322 | 0 |
+| x86-64 | 8924 | 293 | 322 | 0 |
+| armv8-a | 8924 | 293 | 322 | 0 |
+
+## Pins moved
+
+Found by running them, BASE (git archive 7b3e11779) against TIP (git archive 42185f0d1). Both are exports,
+built clean with gcc-16 on the Mac.
+
+- test-codegen, test-rxtsource, test-registry, test-memfn-n2sample, test-memfn-rows: no pin moved. Failure
+  lists are identical BASE vs TIP (codegen 37 = 37, rxtsource 2 = 2, the Mac's host lines; the others are
+  green on both sides). SABCOMPILE: 2498 plant rows (+10, all compile), 3 red on both sides.
+- tests/memfn/pins/arms.tsv: no row moves (run_arm_pins.sh 407/0). No fixture site has a 6+ walk.
+- Moved by hand, each found by its check:
+  - tests/memfn/decider_census.py HITS 79 -> 81 and MEMBER_COUNT 84 -> 85, with
+    tests/memfn/decider_census.tsv's `unconditioned_below` (excluded: the self-check's helper);
+  - tests/memfn/purity_rows.tsv: RB_WALK_TABLE (new) and RB_WALK are REACH, through the self-check;
+  - tests/memfn/renderer_rows.tsv: the B-walk-table row;
+  - tests/ci/cloud_axes_shards.tsv: the two new axes cells, `memfn reach cell byte-table default|simd`;
+  - tests/ci/cloud_mech_shards.tsv: S5750-S5759 (cloud_reweight, cloud_population green).
+- The identity gate (B), tests/codegen/run_recursion_identity.sh: FILEPIN and ABASEPIN SELF-PINNED to the
+  landing's src commit b619eaff5 (commit 1fc70426d); the manager re-pins to the landing merge.
+
+## Conditions from r387
+
+1. **The stop offset below 0 (ACCEPTED, rulings R1).** No WALK, and so no B-walk-table, can have its stop
+   below the candidate today. T-FIND's R7w requires SF_SPAN0 (memfn/src/finder.c, the fd_rows entry "R7w").
+   `set_facts` (finder.c) returns before SF_SPAN0 for any set stop at `off < 0`. The test is:
+   - G2's walk-table stream (memfn/tests/g2/g2_win_gen.c, "THE WALK-TABLE SITES"). Of its 400 sites, 104 have
+     the stop at -1 or -2, and their answers are checked against the scalar reference (0 failed);
+   - the census pin `neg_walk` at EXACTLY 0 in memfn/tests/run_g2_win.sh. A future reach turns it red.
+   Reach command: `CC=gcc-16 bash memfn/tests/run_g2_win.sh`, line `g2_win_gen: walk-table ...
+   neg_walk 0 neg_other 15 neg_frame 89`.
+   **Finding for main:** the row's `H_k + d` text for d < 0 is unreachable and gets no timing. It becomes
+   reachable when a T-FIND row takes WALK without SF_SPAN0, or when `set_facts` grants span 0 to a stop below
+   the candidate. That change must time the K - d text first.
+2. **The slower cells' causes** (rulings R1). Arms, made by `r62build_evidence/mkvar.py` from the bundle's
+   programs: K (B-walk), R (B-walk-table), RC (B-walk's compares with R's own cursor), RT (R's table with K's
+   cursor). Changing ONE thing: K -> RC is the cursor alone; K -> RT the test alone.
+   - **gcc (the Mac, gcc-16):** GCCRESULT
+   - **clang (x86-64), static (clang -target x86_64-apple-macos13 -O2 -S, `r62build_evidence/cause/n115.x86.*.s`),
+     `[[:xdigit:]](?!\w)` (n115, x1.25 on Zen 4):** K and RC are byte-identical, and so are R and RT. The cursor
+     changes no instruction under clang, so the loss is not the cursor. K -> R changes two things in the machine
+     code:
+     - the stop test: clang folds K's six compares into two range tests with a branch each (`c-58 > -11`,
+       `(c & ~32) - 71 > -7`); R is one table load and one branch (fewer instructions: 21.29 a byte against 25.40
+       on Zen 4);
+     - the table's address takes a register (a `pushq %rbx` in the prologue), and the next-byte `\w` test after a
+       stop is compiled differently (a bit test, `cmpl $36`).
+     Zen 4's counters put the loss in mispredicted jumps (0.02-0.03 a byte against 0). Under clang RT is R and RC
+     is K, so no one-change arm separates the two; where the misses sit has to be read from a profile:
+   - **OWED, owner main (a job for the Linux box; not run here):** on the dev box, with the bundle
+     (docs/dev/lanes/loopmend_evidence/bundle) and `r62build_evidence/{cause.sh,mkvar.py,cause/n115.c}`:
+     (1) `ROUNDS=35 bash cause.sh BUNDLE CAUSEDIR OUT "n115:near:clang"`. Expected: RC/K = 1.00 within the null,
+     and RT/K = R/K (about 1.25), since the machine code is the same. (2) `perf record -e branch-misses` on drv over
+     the R and K objects, then `perf annotate`. If the misses sit on the table load's branch, the cause is the
+     test itself: a stop every few bytes makes the one branch unpredictable, where K's two range branches split it
+     predictably. If they sit in the next-byte `\w` test, the cause is that test's new form, and a fix belongs to
+     that test's text, not to the table.
+
+## Sabotage
+
+S5750-S5759 (tests/mech/sabotages/). The detector is g2win, except S5756's (memfnfinder: the purity reach).
+
+| id | plant | Mac reading |
+|---|---|---|
+| S5750 | the table inverted | cloud |
+| S5751 | the cursor not handed back | cloud |
+| S5752 | the bound `<=` | cloud |
+| S5753 | the floor one higher (7) | ANOMALY on the Mac: 5 fail against the clean tree's 2 (see below) |
+| S5754 | the floor one lower (5) | cloud |
+| S5755 | the offered table not read | cloud |
+| S5756 | the self-check's rule removed | **DETECTED** (memfnfinder:2fail/29015pass, run at 42185f0d1) |
+| S5757 | `byte-table` not read | cloud |
+| S5758 | the define not written | ANOMALY on the Mac: 46 fail (the generator's table check); DETECTED, not COMPILE-CATCH |
+| S5759 | every range counted as one compare | cloud |
+
+Every g2win arm reads ANOMALY on the Mac: run_g2_win.sh is red on the CLEAN tree there, at BASE as at TIP
+(`floor default loops report: 5 < 7`, `floor head 64 loops report: 5 < 7`, the same counts on both sides;
+`r62build_evidence/g2win_h64_*.txt`). That is a Mac host line, not R-62. The g2win rows read on Linux:
+the one cloud mechrows run below.
+
+S5756: the Mac first read it as ANOMALY. run_finder.sh relabelled its sections' counts with a basic-sed `\|`,
+which BSD sed does not know (main's diagnosis). The fix is carried in this branch as main's line
+(rulings R4); with it the row reads DETECTED.
+
+Checks run: `bash tests/ci/cloud_population.sh` (all kinds hold), `python3 scripts/check_sab_reach_arms.py
+--selftest`, `python3 -I scripts/m6read_check_sab_anchors.py` (all runner plants apply), `scripts/anchor_map.py` on the
+moved functions. REACH_ONLY: the cloud suite's mech run measures every row's reach on Linux (the Mac's g2win arm
+is red on the clean tree, so a local REACH_ONLY run would only read the host line).
+
+## Base vs tip
+
+| check | BASE | TIP | verdict |
+|---|---|---|---|
+| make strict | - | clean | green |
+| emit_sweep default | - | 293 c-default movers + the `--list-axes` row; every other stream 0 | the row's sites only |
+| emit_sweep x86-64-v3 | - | 293 + the row | the row's sites only |
+| emit_sweep x86-64 | - | 293 + the row | the row's sites only |
+| emit_sweep armv8-a | - | 293 + the row | the row's sites only |
+| deny arms (`--memfn=no-byte-table` on TIP, 4 levels; c-default, c-vm, composition, stderr) | - | 0 movers at every level | deny restores BASE bytes |
+| run_finder.sh (test-memfn-finder) | - | 29017 / 0 | green |
+| run_g2_win.sh, head 64 | 18160 / 2 | 19769 / 2 | the same 2 (Mac host line) |
+| test-memfn-g2, full | 70,249,053 / 10 | 70,249,054 / 10 | identical failure lists (the Mac's standing reds) |
+| test-codegen / rxtsource / registry / n2sample / rows | 37 / 2 / 0 / 0 / 0 fails | the same | identical lists |
+
+## Cloud runs
+
+FILL
+
+## Charter vs committed
+
+| the brief asked | committed |
+|---|---|
+| B-walk-table as walk_table.md designs it, floor 6 | yes; walk_table.md's compare sum built as stated (U1's kit_pos_ranges is not on base) |
+| program-only, abi 121, re-pins | yes; abi untouched |
+| same-commit rule: byte move, pins, deny row, registry floor, spec hunks | one commit, b619eaff5 |
+| r387 condition 1 | G2 case + census pin (above) |
+| r387 condition 2 | FILL |
+| G2 against the scalar loop and a generated predicate space | yes: G2's own compare count (`wt_cmps`), its own stop sets, the driver's scalar reference |
+| emit_sweep 4 levels + deny | all eight arms; movers exactly the 6+ sites, deny 0 |
+| sabotage S5750-S5759 | 10 rows |
+| cloud run, last act | FILL |
+
+Not brought in: loopmend's tests/shown/search_loops.rxt (22 patterns). None of them reaches the row on BASE.
+
+## STATE AT HANDOFF
+
+FILL
