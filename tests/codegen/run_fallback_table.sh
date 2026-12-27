@@ -927,12 +927,12 @@ second 2-tune      trplain   '- ended sel1-collapse'        '(?:\p{L}{1,50} ){3}
 
 # =========================================================================
 # (g) THE ONE-PASS SEARCH OF A PATTERN WITH A START ANCHOR (the same design,
-#     unit U-A3), behind the test-only lever `--harness=one-pass-caret`: the
-#     patterns that take it and those that keep today's compile, what is said,
+#     units U-A3 and U-A4), against the build of `-fno-one-pass-caret`: the
+#     patterns that take it and those that keep the attempt scan, what is said,
 #     libpcre2's recorded answers, and the work on texts without the needed
 #     byte. The cases and their reasons: one_pass_caret_check.py.
 # =========================================================================
-echo "== (g) the one-pass search of a pattern with a start anchor, under its lever =="
+echo "== (g) the one-pass search of a pattern with a start anchor =="
 if [ -x "$ROOT_DIR/build/pcrec-harness" ]; then
     python3 "$ROOT_DIR/tests/codegen/one_pass_caret_check.py" "$ROOT_DIR/build/pcrec-harness" >"$WORK/onepass.log" 2>&1; oprc=$?
     cat "$WORK/onepass.log"

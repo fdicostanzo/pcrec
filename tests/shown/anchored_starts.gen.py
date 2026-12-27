@@ -36,5 +36,21 @@ ROWS = [
         'a@@@', '@@@', 'a@@@@', 'a@@@\n', 'a@@@ b@@@', (1, 'ab@@@'), (3, 'ab@@@'), A30, A30 + '@@@']}),
     (r'[A-Za-z0-9]', 'Z', '_-!', {'more': ['a', '0', '@[`{/:', 'é€', (1, 'ab'), (2, 'ab'), ' ' * 30 + '9']}),
     (r'x(ab)c{2,5}y', 'xabccy', 'xabcy', {'more': ['xabcccccy', 'xabccccccy', 'xabccccc', (1, 'xabccy'), (4, 'xabccy xabcccy'), 'xab' + 'c' * 30 + 'y', A30]}),
+    # searched in one pass, forward and back (tuning.md §2.64), and the starts that keep the older scan
+    (r'(?:^|\W)foo', ' foo', ' fo', {'more': ['foo foo', 'xfoo', 'foofoo ,foo']}),
+    (r'(?:^|,)foo', ',foo', ', foo', {'more': ['foo,foo', 'xfoo', ',fo' * 200 + ',foo']}),
+    (r'^\w+', 'ab1', ' ab', {'pre': '', 'po': 1, 'more': ['ab cd', '\nab']}),
+    (r'(?<=ab)c|^d', 'abc', 'acd', {'more': ['d', 'dabc', 'abd', (1, 'dabc')]}),
+    (r'^#a|\s#b', ' #b', ' #a', {'po': 1, 'more': ['#a', '#a #b', 'x#b', '\n#a\n#b']}),
+    (r'(?:^|,)[^,\n]*', ',ab', 'ab', {'more': ['ab,cd,,e', ',', '\n,a', (1, 'ab,cd')]}),
+    (r'(?<=key=)[a-z]+[^#]*d[^#]*;(?:$|^)', 'key=ad;', 'key=ad;x',
+     {'post': '', 'more': ['key=ab ;' * 100, 'key=ab ' * 100 + 'd;', 'key=ab ' * 100 + 'd#']}),
+    (r'(?:^|\Gz|(?<=y))[a-z]+[^#]*\d', 'yab1', 'yab#1', {'po': 1, 'more': ['ab1', 'zab1', (1, 'xzab1'), 'ay' * 100 + '#1']}),
+    (r'(?m)^a[^q]*q$', '\nabq', '\nabqx', {'post': '', 'more': ['aq', 'ab\n' * 100 + 'q', 'ab\n' * 100 + 'q#', 'x\naq\naq']}),
+    (r'(?m)^abc', '\nabc', ' abc', {'more': ['abc', 'abc\nabc', '\nab\nabc']}),
 ]
 BLOCKS = blocks(ROWS, 'all')
+for b in BLOCKS:
+    # an empty field is an empty match: p2gen counts none under utf8
+    if b['p'] == r'(?:^|,)[^,\n]*' and b['e'] == 'utf8':
+        b['mg'] = []

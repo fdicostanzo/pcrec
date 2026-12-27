@@ -26,8 +26,8 @@ directory was written.
   convention, case folding.
 - `features-and-modules.md` — `--features`, module roster, compliance
   page, `--list-syntax`/`--explain`.
-- `tuning-and-limits.md` — `--tune`, the `-f`/`-fno-` axis family, the
-  resource limits and their remedies.
+- `tuning-and-limits.md` — `--tune`, the `-f`/`-fno-` axis family, when to
+  use `-fno-one-pass-caret`, the resource limits and their remedies.
 - `analyses.md` — `pcrec-analyze` to `--analysis`: the built-in byte table,
   when it fits badly, and how to see the effect.
 - `embedded-code.md` — module `code-c`: the `--allow-code` grant, the

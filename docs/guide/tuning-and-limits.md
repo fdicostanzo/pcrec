@@ -37,6 +37,42 @@ and the full roster with what each one does lives in
 [`docs/spec/tuning.md`](../spec/tuning.md); this guide doesn't
 reproduce the list because it changes more often than this page should.
 
+## A `^` on only some branches
+
+pcrec searches a pattern such as `(?:^|,)[^,\n]*` in one pass over the text:
+forward to the end of a match, then back to its start. On ordinary text, where
+matches are few, that takes about 0.4 of the time of the older way, which
+tries one position after another.
+
+`-fno-one-pass-caret` brings the older way back for a pattern. Four kinds of
+text are slower without it. The figures are the worst we timed:
+
+- **One match that covers the whole text**, or lines that each lie inside a
+  match: `.*=\d` on `=a=a=a...=7`. Every byte is read twice. Up to 11 times
+  slower.
+- **Runs of blank lines**, with a pattern such as `(?:^|\n)\s*(?:\n|$)`: the
+  same thing, 9 times.
+- **An end that never comes**: `(?:^|x)q[^;]*;(?:$|\s)` on `xqa;` and then
+  nothing but `q`. The search keeps finding a beginning. 7 times.
+- **"Does it match exactly here?"** (`<prefix>_match`), where the answer is
+  usually no and it takes a long walk to find out: `(?:^|x)[a-z]*;` on a long
+  run of letters without a `;`. About 200 times. The older way first looks
+  whether there is a `;` at all.
+
+As a rule of thumb, try the option when more than about a tenth of your text
+lies inside matches (every field of a CSV file, runs of blank lines, a `.*`
+that takes in whole lines), or when your program mostly asks "exactly here?"
+and usually gets no. The choice is all or nothing for a pattern. If you ask
+that question and also search long texts with the same pattern, compile it
+twice under two names, one with the option for the question and one without for
+the search; it costs a second copy of the code.
+
+The generated file says which search it has: `<PREFIX>_DFA_SCAN "attempt"` is
+the older way, any other value is a one-pass form. If the option does not
+change that line, it does not apply to your pattern. The answers are the same
+either way, so measure both on your own text. The details are in
+[`docs/spec/tuning.md`](../spec/tuning.md) §2.64.
+
 ## `--analysis`
 
 If your text is unlike ordinary prose and markup, you can give pcrec counts

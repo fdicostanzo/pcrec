@@ -585,15 +585,17 @@ LEVER_ROWS
 # byte); their artifacts are compared without the WHY lines (`RX_ENGINE_WHY`, `.engine_why`), and
 # `--engine=dfa`'s refusal must name that node. Two checker-free
 # start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
+# Both arms compile under `-fno-one-pass-caret`: by default `(?<=ab)c|^d` is
+# searched in one pass, where the product is hosted (tuning.md §2.64).
 attempt_same=0
 while read -r apat awant areason; do   # areason: a moved row's one-line why (R-1), not read
     [ -n "$apat" ] || continue
     for aeng in auto dfa; do
         ad="$WORKDIR/attlook$attempt_same"; mkdir -p "$ad/off" "$ad/on"
-        "$HARN" -fno-long-lookaround-dfa \
+        "$HARN" -fno-one-pass-caret -fno-long-lookaround-dfa \
             --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
             --engine=$aeng -p rx -o "$ad/off/g.c" --pattern "$apat" >"$ad/off.err" 2>&1; aoff=$?
-        "$HARN" --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
+        "$HARN" -fno-one-pass-caret --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
             --engine=$aeng -p rx -o "$ad/on/g.c" --pattern "$apat" >"$ad/on.err" 2>&1; aon=$?
         if [ "$awant" = - ]; then
             if [ "$aoff" = "$aon" ] && cmp -s "$ad/off.err" "$ad/on.err" &&

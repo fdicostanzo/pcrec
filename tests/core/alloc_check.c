@@ -74,8 +74,8 @@
  *   W12, W13 THE SECOND RUN of a one-pass compile (src/core/compile.c
  *       `compile_fitted`), under `--harness=first-run-over`: a first run that
  *       ended, and one whose artifact is held while the second runs
- *   W14 the same under `--harness=one-pass-caret`: the held artifact of a
- *       pattern with `^` on one branch, with what it says (`CompileRun.says`)
+ *   W14 the same with no lever, `-fno-one-pass-caret` its control: the held
+ *       artifact of a pattern with `^` on one branch, with what it says (`CompileRun.says`)
  *   W6  the COMPOUND WALK: nested part compiles whose heap results the
  *       arena owns ("^abc|x+$"; [K155], its row's comment)
  *   W7  [ARENA-SCOPES] THE ARENA WINDOW, over each of W1-W4 and W6: a second
@@ -613,14 +613,15 @@ typedef struct {
      * The text is the reach control: only the probe's answer writes it. */
     int unroll_k;
     const char *refused;
-    /* W12, W13 (1) and W14 (2): compile under `--harness=first-run-over` or
-     * `--harness=one-pass-caret`. The reach control is the population: more
-     * allocations than the same compile without it. */
+    /* A compile that runs twice: W12, W13 (1) under `--harness=first-run-over`,
+     * W14 (2) as it stands. The reach control is the population: more
+     * allocations than the compile that runs once (SECOND_RUN_DENIED). */
     int second_run;
     /* W13, W14: at most this many trials, spread evenly over the allocations, the
      * first included (0: every allocation is one) */
     int max_trials;
 } Witness;
+#define SECOND_RUN_DENIED (-1)   /* W14's control */
 
 /* [K60MEAS] what a child hands back: the profiling total (mode 0 only) and
  * the forced failure's own call site. One fixed-size record, one write,
@@ -669,17 +670,17 @@ static pcrec_options witness_options(const Witness *w)
     if (w->force_engine) opt.engine = w->force_engine;
     opt.unroll_k = w->unroll_k;
     opt.warn_emit_bytes = 0;   /* thousands of children, one warning each */
+    if (w->second_run == SECOND_RUN_DENIED) opt.flags |= PCREC_NO_ONE_PASS_CARET;
     return opt;
 }
 
 static int witness_compile(const Witness *w, const pcrec_options *opt,
                            pcrec_output *out, pcrec_error *err)
 {
-    if (!w->second_run) return pcrec_compile(w->pattern, opt, out, err);
+    if (w->second_run != 1) return pcrec_compile(w->pattern, opt, out, err);
     PcrecHarnessOptions h;
     memset(&h, 0, sizeof h);
-    h.first_run_over = w->second_run == 1;
-    h.one_pass_caret = w->second_run == 2;
+    h.first_run_over = true;
     return pcrec_harness_compile(w->pattern, opt, &h, out, err);
 }
 
@@ -2396,7 +2397,7 @@ int main(int argc, char **argv)
     for (size_t i = 0; i < nw && !w7_only; i++) {
         if (witnesses[i].second_run) {
             Witness plain = witnesses[i];
-            plain.second_run = 0;
+            plain.second_run = plain.second_run == 2 ? SECOND_RUN_DENIED : 0;
             const long long one = profile(&plain), two = profile(&witnesses[i]);
             if (one > 0 && two > one)
                 ok("%s: %lld allocations against %lld of one run", witnesses[i].name, two, one);

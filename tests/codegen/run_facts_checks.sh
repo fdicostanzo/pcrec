@@ -1425,11 +1425,14 @@ fi
 echo "REACH: $nsc [facts-scan] pattern(s) asked"
 # selection acts on the forecast: beside a scan that may be the attempt scan, a
 # look-behind longer than one character is what needs the VM, and is named; the
-# second pattern's `^` stands only in a group it calls inside a lookaround
+# second pattern's `^` stands only in a group it calls inside a lookaround. The
+# control is the default, where the one-pass scan hosts the look-behind
 for wp in '(?<=ab)c|^d' '(?<=bb)c(?1)(?=(^a|b)c)'; do
-    got="$("$TIMEOUT_BIN" 120 "$PCREC" --features all --no-captures --engine=dfa -p rx -o "$WORKDIR/sc.c" --pattern "$wp" 2>&1)"
+    got="$("$TIMEOUT_BIN" 120 "$PCREC" --features all --no-captures --engine=dfa -fno-one-pass-caret -p rx -o "$WORKDIR/sc.c" --pattern "$wp" 2>&1)"
     [ "$got" = 'pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)' ] ||
         sbad="$sbad '$wp' --engine=dfa says [$got];"
+    "$TIMEOUT_BIN" 120 "$PCREC" --features all --no-captures --engine=dfa -p rx -o "$WORKDIR/sc.c" --pattern "$wp" > /dev/null 2>&1 ||
+        sbad="$sbad '$wp' --engine=dfa is refused by default;"
 done
 if [ "$nsc" -ne 21 ] || [ -n "$sbad" ]; then
     bad "[facts-scan] which scan a pattern takes:${sbad:- $nsc patterns read, want 21}"

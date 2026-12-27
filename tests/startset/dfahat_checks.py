@@ -411,13 +411,21 @@ def witness_checks():
         # SENTINEL (the ss3 D6 panel's sound-F2): `s0` and `s1u[UPC_PLAIN]`
         # differ only by the start-of-subject and `\G` bits, and the hat's
         # argument (and the build's `dfa_reseed_exact`, which reads both)
-        # treats them as one plain context. That holds because a pattern
-        # that reads those bits takes the ATTEMPT scan, never the unanchored
-        # one the DFA hat rides; no assertion says so, this does.
+        # treats them as one plain context. A pattern that reads those bits
+        # takes the ATTEMPT scan, never the unanchored one the DFA hat rides,
+        # or (`^` on some branches, tuning.md §2.64) an unanchored scan whose
+        # context list holds the `present` set, so that "no byte before" is a
+        # seed row of its own. No assertion says so, this does: each pattern
+        # is on the attempt scan under -fno-one-pass-caret; by default `\G`
+        # stays there, and the others' machines are seeded.
         for i, pat in enumerate((b"^a|\\bb", b"\\Ab|\\bc", b"\\Ga|\\bb", b"(?m)^a|\\bb",
                                  b"(?:^|-)\\b(?:a|b)", b"(?:\\A|\\bq)(?:a|b)")):
-            t = compile_c(pat, FA, os.path.join(td, "bot%d" % i))
+            t = compile_c(pat, FA + ["-fno-one-pass-caret"], os.path.join(td, "bot%d" % i))
             got = None if t is None else stamps(t).get("DFA_SCAN")
+            on = compile_c(pat, FA, os.path.join(td, "present%d" % i)) or ""
+            scan, seeded = stamps(on).get("DFA_SCAN") if on else None, "_forward_seed_state[" in on
+            if (scan == "attempt") != (b"\\G" in pat) or (scan != "attempt" and not seeded):
+                bad("[dfa-bot] %r by default -> RX_DFA_SCAN %s, seeded %s: expected attempt for a \\G, else a seeded one-pass scan" % (pat.decode(), scan, seeded))
             if got == "attempt":
                 ok("[dfa-bot] %r -> RX_DFA_SCAN attempt (a start-of-subject or \\G read keeps the unanchored scan, and the DFA hat, away)" % pat.decode())
             else:
