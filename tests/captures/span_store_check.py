@@ -16,10 +16,11 @@ property of gcc, so it is read from gcc's own output, for each witness below (on
             RELOAD's witness
 The last two read gcc's assembly for a machine whose first argument is in %rdi, and SKIP under any other compiler or
 machine. The controls were measured with gcc 15; under another gcc
-each must show its fault in one witness at least, not in every one.
+each must show its fault in one witness at least, not in every one. The reload control that shows none under another gcc
+says nothing about the check, so that check is a SKIP and not a PASS (the joins control that shows none is a FAIL).
 
 Usage: span_store_check.py PCREC_HARNESS   (run by run_span_store.sh). Env: CC, SPAN_CLANG (default clang), JOBS.
-Prints PASS:/FAIL:/SKIP: lines and the trailer; exit 1 on a FAIL."""
+Prints PASS:/FAIL:/SKIP: lines and the trailer (passed, failed, skipped); exit 1 on a FAIL."""
 import collections, os, re, shlex, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -43,6 +44,7 @@ WITNESSES = [
     W((), r'\z', 'rev-end', 'reverse-pass', True, 'an empty match: one value twice'),
     W((), r'\b', 'unanchored', 'end-minus-width', True, 'an empty match: one value twice'),
     W((), '(?:a||b)', 'unanchored', 'pinned', False, 'empty or not; the reload'),
+    W((), '^|$', 'compound', 'compound', True, 'a compound artifact: two searches under one'),
 ]
 RELOAD = '(?:a||b)'
 # the default form of a pattern with a group: the VM writes and reads its own spans
@@ -52,7 +54,7 @@ UNSIGNED = 'unsigned __PTRDIFF_TYPE__'
 LVALUE = '*(%s *)&' % UNSIGNED
 JOIN = re.compile(r'\t(?:v?punpcklqdq|v?movhps|v?pinsrq|v?unpcklpd|v?movlhps|v?movhpd|v?punpckhqdq|vpermt2q|vpermi2q'
                   r'|vinserti128|vinsertf128)\t')
-npass = nfail = 0
+npass = nfail = nskip = 0
 
 
 def ok(m):
@@ -65,6 +67,12 @@ def bad(m):
     global nfail
     nfail += 1
     print('FAIL: ' + m)
+
+
+def skip(m):
+    global nskip
+    nskip += 1
+    print('SKIP: ' + m)
 
 
 def emit(exe, w):
@@ -147,7 +155,7 @@ def main():
         # ---- warnings
         for compiler in (CC, [CLANG]):
             if not shutil.which(compiler[0]):
-                print('SKIP: warnings: no %s here' % compiler[0])
+                skip('warnings: no %s here' % compiler[0])
                 continue
             def said(x):
                 rc, _, msg = cc(compiler, ['-O1', '-Wconversion', '-Wsign-conversion'], x)
@@ -165,7 +173,8 @@ def main():
         major = subprocess.run([*CC, '-dumpversion'], capture_output=True, text=True).stdout.split('.')[0].strip()
         first = cc(CC, ['-O2'], 'long f(long *a) { return *a; }\n')[1]      # does the reader know this assembly?
         if 'clang' in ver or 'Free Software Foundation' not in ver or '(%rdi)' not in first:
-            print('SKIP: joins, reload: %s is not a GNU gcc whose assembly this check reads' % CC[0])
+            for name in ('joins', 'reload'):
+                skip('%s: %s is not a GNU gcc whose assembly this check reads' % (name, CC[0]))
         else:
             jobs = [(w, t, o) for w, t in mine.items() for o in ('-O2', '-O3')]
             def one(j):
@@ -191,8 +200,9 @@ def main():
             for w, o, n in wrong[:5]: bad('reload: gcc %s %s: %s %s: %d stores of a slot are read back' % (major, o, ' '.join(w.args), w.pattern, n))
             back = [w.pattern for (w, _, _), r in res if r[2][1]]
             if strict and RELOAD not in back: bad('reload: the control, a step that reads signed, reads no slot back in %s' % RELOAD)
-            elif not wrong: ok('reload: gcc %s: no slot is read back in %d compiles; with a step that reads signed: %s' % (major, len(res), ', '.join(sorted(set(back))) or 'none under this gcc'))
-    print('checks passed: %d\nchecks failed: %d' % (npass, nfail))
+            elif not wrong and not back: skip('reload: the control shows nothing under gcc %s' % major)
+            elif not wrong: ok('reload: gcc %s: no slot is read back in %d compiles; with a step that reads signed: %s' % (major, len(res), ', '.join(sorted(set(back)))))
+    print('checks passed: %d\nchecks failed: %d\nchecks skipped: %d' % (npass, nfail, nskip))
     return 1 if nfail else 0
 
 

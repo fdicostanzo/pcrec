@@ -20,9 +20,11 @@ microseconds in the same quick run. These runs are hints; the timing night decid
 **What you should know.** Repair 2 reaches 3 of the 12 capture patterns that read twice. In the others the first look does not
 settle the question, as in `((?<!abc)z)`. It also reaches 117 patterns as they are compiled today, `(?<=foo)bar` among them.
 Repair 1 changes the C text of every pattern the fast engine searches. The search itself then rarely compiles differently;
-the find-all functions around it do, by a few instructions. So the night must time today's patterns too. One use gets slower: a
-program that reads a match's start and end as ONE 16-byte vector now waits for two stores (1.06 to 1.24 times in quick runs).
-Patterns without groups whose matches are not empty have behaved that way all along; we accept it.
+the find-all functions around it do, by a few instructions. So the night must time today's patterns too. One use gets slower: an
+ordinary loop that copies each match's start and end into its own record, because gcc reads the two as ONE 16-byte vector,
+which now waits for two stores. Timed (lane caprepc): `([a-z]+)` takes 1.28 times as long, `\b` 1.09, the other nine shapes
+1.00 to 1.07; a loop that does not copy takes 0.77 to 1.00. Patterns without groups whose matches are not empty wait like
+that today. One pattern is over the 1.10 line set for this (review r402), so whether we accept it is OPEN.
 
 ## 0. Goals, in order
 
@@ -84,9 +86,13 @@ The iterator reads the end back from `c[0][1]`. Two questions:
   is not always forwarded: 51 default artifacts got a store followed by a reload of the same slot. With the read spelled as the write,
   none has it. The step does so where the DFA writer wrote the span; a step over the VM's search keeps today's text.
 
-**A caller that reads the span as one vector** (r400 F3) and takes its next start from it waits for the two stores: hints 1.24 on
-`(a(b(c)d)e)`, 1.16 on `\b`, 1.15 on `(?m)$`, 1.08 on `(dog|cat|bird|fish)`. A `memcpy` of the span with the start read from the array does
-not lose. Accepted: group-free patterns with non-empty matches store in two today.
+**A caller that reads the span as one vector** (r400 F3, r402 F2) waits for the two stores. It need not be written by hand:
+gcc -O2 makes the one 16-byte load from the plain C `out[t].s = c[0][0]; out[t].e = c[0][1];` with the next start taken from
+the span. Timed, new over old, that copying loop: `([a-z]+)` 1.28, `\b` 1.09, `((?<=foo)bar)` 1.07, `(dog|cat|bird|fish)`,
+`(a(b(c)d)e)` and `(?m)$` 1.04, `(?m)^`, `x*`, `b|c`, `[a-z]+` and `^|$` 1.00; the loop that does not copy 0.77 to 1.00
+(`docs/dev/lanes/caprepc_evidence/copytime.txt`). The same caller, instruction for instruction, on both sides: with the two
+ends read one at a time `([a-z]+)` is 0.81 to 0.91. Default `[a-z]+`, never joined, costs the copying loop 76 cycles a match
+against 48 for the plain one already. r402 ruled 1.10 on every pattern for the acceptance to stand: OPEN, main's.
 
 ### 1.5 The build
 
@@ -200,9 +206,9 @@ Repair 1's sabotage rows are S5790 on (lane caprepb's report has the list); repa
 | check | goes red when |
 |---|---|
 | **R1, the text:** `success_writer_scan.py` counts the `span_store` calls of each writer beside its literal writes. The value and slot of such a call are arguments, which the scan cannot read in a literal (`"%s = "`, r400 F2), so it refuses a slot text and a `"%s = "` in a writer that are not `span_store`'s | a new site or a new writer spells the end itself |
-| **R1, warnings:** the witnesses' artifacts built with `-Wconversion -Werror` by gcc and clang | the cast on the value is lost, whole or in part |
-| **R1, the machine code:** 12 witnesses (each finish that writes a span, the match-here delegate, an empty match, 1 to 4 groups) at gcc -O2 and -O3: no two-register join in the search and iterator functions | gcc joins again, by a new site or a new gcc |
-| its control: the same text with the unsigned type taken out must show the join in each witness | the detector or a witness has gone blind |
+| **R1, warnings:** the witnesses' artifacts built with `-Wconversion` by gcc and clang: no more conversion warnings than the same text with signed ends, none in a DFA artifact | the cast on the value is lost, whole or in part |
+| **R1, the machine code:** 16 witnesses (each finish that writes a span, the match-here delegate, an empty match, 1 to 4 groups, a compound artifact) at gcc -O2 and -O3: no two-register join in the search and iterator functions | gcc joins again, by a new site or a new gcc |
+| its control: the same text with the unsigned type taken out must show the join in the 13 marked for it (under another gcc than 15: in one at least) | the detector or a witness has gone blind |
 | **R1, the reader:** no store of a span slot followed by a load of it in those witnesses (`(?:a\|\|b)` has it with a signed read) | the step and the writer disagree on the type |
 | **R2, at run time:** test-only `--harness=landing-state-check` keeps today's read and traps where it differs from the constant; run over every mover's subjects | the constant is wrong, or the kit names a byte it does not test |
 | **R2, the answers:** every mover against libpcre2 from every start, with a search beginning inside the lookbehind's text | the same, by another road |
@@ -220,7 +226,7 @@ tried, and gcc's test of the types is only believed to be older (r400, "Not run"
 
 **The timing night's shapes** (r400 F3, F6), default: `(?m)$`, `\b`, `(?m)^`, `x*`, `(?:a||b)`, `b|c`, `foo`, `[a-z]+`, `\d+`, `dog|cat|bird`, and at least three
 of the longer bodies of section 4; the splits, with `(?<=id=)(\d+)` and `(?<=foo)(bar|baz)` among them. Each through `rx_next_n`, `rx_next`, NULL spans and
-a loop over `rx_search`. The texts are long enough that the branch predictor cannot learn them (4 MB, or many different ones), never a
+a loop over `rx_search`, and the copying loop: `rx_search`, start and end copied into a struct array, the next start from the span (r402 F2). The texts are long enough that the branch predictor cannot learn them (4 MB, or many different ones), never a
 short random text read over and over; every cell near its limit runs at several code placements, in steps of 16 bytes.
 
 ## 4. What moves
