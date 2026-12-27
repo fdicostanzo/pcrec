@@ -8,7 +8,7 @@ Rev 3.1 of `docs/design/memfn/walk_vector.md` answers every r396 finding by the 
 
 **AGG-1 (the evidence item): V moves under `kit_walk` in U1.** The prototype is `r64rev31_evidence/v_under_kit_walk.patch`, written by `v_walk_make_patch.py`. V's level rows become a `kit_table` ("wfV"). Each row has V's span-row contract shape, its predicate is "the art admits the level", and its `opt` is the deny. `vs_level_of` becomes one `kit_walk` call, and `wf_rc` carries the site and the handle in place of `opts`. The prototype was applied to a copy of 8a09eb083 and built with gcc-16. It was compared with the unpatched build of the same copy:
 - **The render diff is EMPTY over 96 files** (`g2_gen_render.sh`). V's witnesses are among them: 4 q16 and 4 w32 stamps.
-- **The identity sweep shows SWEEPLINE.**
+- **The identity sweep shows movers 0 and asymmetric 0 at all four arms** (default, x86-64-v3, armv8-a and x86-64), over the c-default, c-vm and composition streams, with the self-check passed at each arm.
 - The six `\d{30}` deny probes are byte-identical, and the anchor map strands S4506 only, which §9.1 already lists.
 
 So rev 3.1 takes the move. vany keeps its walker as the one noted deviation, with AGG-2's trigger of its own. The false "neon_v.md §4.8 'one walk'" citation is dropped.
@@ -90,7 +90,7 @@ Results (`r64rev31_evidence/v_walk_summary.txt`):
 | V reach in it | `grep -ho 'MEMFN_FORMS "[^"]*"' render/vwalk/v/*.c` | 4 `span-vector@q16`, 4 `span-vector@w32`, 8 `none` |
 | deny probes | `\d{30}` at armv8-a and x86-64-v3, plain, `no-span-vector-q16` and `no-span-vector` | 6 of 6 byte-identical (the include line's file name aside); q16 denied gives `none` through `kit_walk`'s `opt` |
 | anchors | `scripts/anchor_map.py --tree T` on the three files | only S4506 stale (count 0), already listed |
-| identity sweep | `sweep_vwalk.sh` (`scripts/emit_sweep.py --ref-bin parent --bin vwalk --streams c-default,c-vm,composition --jobs 2`, `PCREC_BOXLOCK=0`) | SWEEPTABLE |
+| identity sweep | `sweep_vwalk.sh` (`scripts/emit_sweep.py --ref-bin parent --bin vwalk --streams c-default,c-vm,composition --jobs 2`, `PCREC_BOXLOCK=0`) | movers 0, asymmetric 0 at default, x86-64-v3, armv8-a and x86-64 in every stream; reach 8,179 of 8,858 (c-default, c-vm) and 40 of 521 (composition); arm differ counts equal on both sides (x86-64-v3 107/107 and 35/35, armv8-a 31/31 and 0/0, x86-64 76/76 and 35/35); self-check PASSED at each arm; 01:12 to 01:33 |
 
 **Outcome: 0 bytes by both measures, so the move is taken.** vany keeps its walker: it has no site, no art and no hooks, and `walk_row` dereferences a contract. It is PROPOSED row (4): one site, a new reader of levels.c's table after U1, implement-then-replace.
 
@@ -120,5 +120,6 @@ Not done, by charter: no review round (the manager decides), and no requests.md 
 - STATE: delivered. Tip: see the handback message (`git -C worktrees/r64rev31 log -1`).
 - Rulings file `r64rev31_rulings.md` re-read at each checkpoint; the last entry applied is **R0** (no later entry).
 - Owed runs: none. The sweep finished in-lane (four arms, STATUS `DONE`).
+- Lints run on the lane: `make -s test-plan-lint` (2 passed, 0 failed), `make -s test-spec-history` (11 passed, 0 failed), `python3 -I scripts/summary_lint.py --drift` (rc 0; 5 summaries drift on anchors this lane did not move: pred_mapping, search_kit, testing and two more; none cites walk_vector.md).
 - For main: the r396 FREEZE NOTE records (requests.md r395 items; architecture.md row 61), and `vector-loop-r62-ranges` for R-62's owner.
 - Scratch, removable by `scripts/scratchprune` after merge: `$PCREC_TMPDIR/scratch/r64rev31/` (parent/, vwalk/ and plant/ trees, render/, sweep_vwalk/). Everything the report depends on is committed under `r64rev31_evidence/`.
