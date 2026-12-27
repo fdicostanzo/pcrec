@@ -30133,3 +30133,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 18:16 PUSHED main to b281cb58b (pre-push green). In flight: r409 (refloop), r410 (k271); cloud: the stack's six kinds, the kit's R-62 and R-66, main CI.
 - 18:23 CRITIC r410 on k271: may land, no answer, refusal or exit code changed in 1,286 compiles. F1 and F2 made by main (its own first try at F4 did not compile: taken back, accepted); resource suite, S5774 and S5776 re-running.
 - 18:28 CLOUD GREEN: axes on caprepb 9b812a566 (captures repair 1: every option gives the same answers), asan on caretua4 14a7faf48 (the `^` search under AddressSanitizer).
+- 18:43 CLOUD GREEN: recidentity on the stack 4f46e11d3 (1 of its 6 kinds).
