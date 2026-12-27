@@ -1,0 +1,7 @@
+r64u1 step 4: \d{30} deny probes, base e48edfdb0 vs step-4 tree, --features all --no-captures, diffed with the output file name masked
+armv8-a--memfn=no-span-vector-q16  difflines=0  #define RX_MEMFN_FORMS "none"
+armv8-a--memfn=no-span-vector  difflines=0  #define RX_MEMFN_FORMS "none"
+armv8-a  difflines=0  #define RX_MEMFN_FORMS "span-vector@q16"
+x86-64-v3--memfn=no-span-vector-q16  difflines=0  #define RX_MEMFN_FORMS "span-vector@w32"
+x86-64-v3--memfn=no-span-vector  difflines=0  #define RX_MEMFN_FORMS "none"
+x86-64-v3  difflines=0  #define RX_MEMFN_FORMS "span-vector@w32"

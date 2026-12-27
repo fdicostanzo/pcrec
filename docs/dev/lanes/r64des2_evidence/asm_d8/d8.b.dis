@@ -1,0 +1,380 @@
+
+/var/tmp/pcrec-claude/scratch/r64des2/asm.UyBw/v/d8.b.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000000000000 <ltmp0>:
+       0:      	ldp	x3, x4, [x0, #0x8]
+       4:      	cmp	x3, x4
+       8:      	b.hi	0x14 <ltmp0+0x14>
+       c:      	mov	x0, #-0x1               ; =-1
+      10:      	ret
+      14:      	ldr	x5, [x0]
+      18:      	ldrb	w0, [x5, x4]
+      1c:      	sub	w0, w0, #0x30
+      20:      	cmp	w0, #0x9
+      24:      	b.hi	0xc <ltmp0+0xc>
+      28:      	add	x0, x4, #0x1
+      2c:      	mov	x2, #0x1                ; =1
+      30:      	cmp	x3, x0
+      34:      	b.hi	0x58 <ltmp0+0x58>
+      38:      	b	0xc <ltmp0+0xc>
+      3c:      	add	x2, x2, #0x1
+      40:      	add	x0, x0, #0x1
+      44:      	cmp	x2, #0x8
+      48:      	cset	w1, ne
+      4c:      	cmp	w1, #0x0
+      50:      	ccmp	x3, x0, #0x0, ne
+      54:      	b.ls	0x6c <ltmp0+0x6c>
+      58:      	ldrb	w1, [x5, x0]
+      5c:      	sub	w1, w1, #0x30
+      60:      	cmp	w1, #0x9
+      64:      	b.ls	0x3c <ltmp0+0x3c>
+      68:      	b	0xc <ltmp0+0xc>
+      6c:      	cmp	w1, #0x0
+      70:      	ccmn	x0, #0x1, #0x4, eq
+      74:      	sub	x0, x0, x4
+      78:      	b.eq	0xc <ltmp0+0xc>
+      7c:      	ret
+
+0000000000000080 <_rx__search>:
+      80:      	cmp	x2, x1
+      84:      	b.hi	0x1f0 <_rx__search+0x170>
+      88:      	movi.16b	v26, #0x1
+      8c:      	movi.16b	v27, #0x7
+      90:      	adrp	x8, 0x0 <ltmp0>
+      94:      	sub	x9, x1, #0x10
+      98:      	nop
+      9c:      	nop
+      a0:      	cmp	x2, x1
+      a4:      	b.hs	0x1e0 <_rx__search+0x160>
+      a8:      	sub	x4, x1, x2
+      ac:      	cmp	x4, #0xf
+      b0:      	b.ls	0x1bc <_rx__search+0x13c>
+      b4:      	ldr	q28, [x8]
+      b8:      	movi.4s	v29, #0x0
+      bc:      	b	0xd0 <_rx__search+0x50>
+      c0:      	add	x2, x2, #0x10
+      c4:      	sub	x4, x1, x2
+      c8:      	cmp	x4, #0xf
+      cc:      	b.ls	0x1f8 <_rx__search+0x178>
+      d0:      	ldr	q30, [x0, x2]
+      d4:      	ushr.16b	v31, v30, #0x3
+      d8:      	and.16b	v30, v30, v27
+      dc:      	ushl.16b	v30, v26, v30
+      e0:      	tbl.16b	v31, { v28, v29 }, v31
+      e4:      	cmtst.16b	v31, v31, v30
+      e8:      	shrn.8b	v31, v31, #0x4
+      ec:      	mov.d	x4, v31[0]
+      f0:      	cbz	x4, 0xc0 <_rx__search+0x40>
+      f4:      	rbit	x4, x4
+      f8:      	clz	x4, x4
+      fc:      	add	x4, x2, x4, lsr #2
+     100:      	add	x6, x4, #0x7
+     104:      	cmp	x6, x1
+     108:      	b.hs	0x1f0 <_rx__search+0x170>
+     10c:      	add	x2, x4, #0x1
+     110:      	ldrb	w5, [x0, x2]
+     114:      	sub	w5, w5, #0x30
+     118:      	and	w5, w5, #0xff
+     11c:      	cmp	w5, #0x9
+     120:      	b.hi	0xa0 <_rx__search+0x20>
+     124:      	add	x7, x0, x4
+     128:      	ldrb	w5, [x7, #0x2]
+     12c:      	sub	w5, w5, #0x30
+     130:      	and	w5, w5, #0xff
+     134:      	cmp	w5, #0x9
+     138:      	b.hi	0xa0 <_rx__search+0x20>
+     13c:      	ldrb	w5, [x7, #0x3]
+     140:      	sub	w5, w5, #0x30
+     144:      	and	w5, w5, #0xff
+     148:      	cmp	w5, #0x9
+     14c:      	b.hi	0xa0 <_rx__search+0x20>
+     150:      	ldrb	w5, [x7, #0x4]
+     154:      	sub	w5, w5, #0x30
+     158:      	and	w5, w5, #0xff
+     15c:      	cmp	w5, #0x9
+     160:      	b.hi	0xa0 <_rx__search+0x20>
+     164:      	ldrb	w5, [x7, #0x5]
+     168:      	sub	w5, w5, #0x30
+     16c:      	and	w5, w5, #0xff
+     170:      	cmp	w5, #0x9
+     174:      	b.hi	0xa0 <_rx__search+0x20>
+     178:      	ldrb	w5, [x7, #0x6]
+     17c:      	sub	w5, w5, #0x30
+     180:      	and	w5, w5, #0xff
+     184:      	cmp	w5, #0x9
+     188:      	b.hi	0xa0 <_rx__search+0x20>
+     18c:      	ldrb	w5, [x0, x6]
+     190:      	sub	w5, w5, #0x30
+     194:      	and	w5, w5, #0xff
+     198:      	cmp	w5, #0x9
+     19c:      	b.hi	0xa0 <_rx__search+0x20>
+     1a0:      	cmp	x1, x4
+     1a4:      	b.eq	0x1f0 <_rx__search+0x170>
+     1a8:      	cbz	x3, 0x1b4 <_rx__search+0x134>
+     1ac:      	add	x0, x4, #0x8
+     1b0:      	stp	x4, x0, [x3]
+     1b4:      	mov	w0, #0x1                ; =1
+     1b8:      	ret
+     1bc:      	mov	x4, x2
+     1c0:      	ldrb	w2, [x0, x4]
+     1c4:      	sub	w2, w2, #0x30
+     1c8:      	and	w2, w2, #0xff
+     1cc:      	cmp	w2, #0x9
+     1d0:      	b.ls	0x100 <_rx__search+0x80>
+     1d4:      	add	x4, x4, #0x1
+     1d8:      	cmp	x1, x4
+     1dc:      	b.ne	0x1c0 <_rx__search+0x140>
+     1e0:      	mov	x4, x1
+     1e4:      	add	x6, x4, #0x7
+     1e8:      	cmp	x6, x1
+     1ec:      	b.lo	0x10c <_rx__search+0x8c>
+     1f0:      	mov	w0, #0x0                ; =0
+     1f4:      	ret
+     1f8:      	mov	x4, x1
+     1fc:      	cmp	x1, x2
+     200:      	b.eq	0x100 <_rx__search+0x80>
+     204:      	ldr	q31, [x0, x9]
+     208:      	ushr.16b	v30, v31, #0x3
+     20c:      	and.16b	v31, v31, v27
+     210:      	ushl.16b	v31, v26, v31
+     214:      	tbl.16b	v28, { v28, v29 }, v30
+     218:      	cmtst.16b	v28, v28, v31
+     21c:      	shrn.8b	v31, v28, #0x4
+     220:      	mov.d	x2, v31[0]
+     224:      	cbz	x2, 0x1e0 <_rx__search+0x160>
+     228:      	rbit	x2, x2
+     22c:      	clz	x2, x2
+     230:      	add	x4, x9, x2, lsr #2
+     234:      	b	0x100 <_rx__search+0x80>
+     238:      	nop
+     23c:      	nop
+
+0000000000000240 <_rx__one_local>:
+     240:      	mov	x10, x0
+     244:      	ldr	w0, [x0]
+     248:      	mov	w1, #0x302              ; =770
+     24c:      	movk	w1, #0x4954, lsl #16
+     250:      	cmp	w0, w1
+     254:      	b.ne	0x2c8 <_rx__one_local+0x88>
+     258:      	ldp	x1, x2, [x10, #0x18]
+     25c:      	cmp	x1, x2
+     260:      	b.hs	0x278 <_rx__one_local+0x38>
+     264:      	mov	x0, #0x303              ; =771
+     268:      	movk	x0, #0x4954, lsl #16
+     26c:      	str	x0, [x10]
+     270:      	mov	w0, #0x0                ; =0
+     274:      	ret
+     278:      	stp	x29, x30, [sp, #-0x20]!
+     27c:      	mov	x29, sp
+     280:      	add	x3, x29, #0x10
+     284:      	ldr	x0, [x10, #0x10]
+     288:      	stp	xzr, xzr, [x29, #0x10]
+     28c:      	bl	0x28c <_rx__one_local+0x4c>
+     290:      	cmp	w0, #0x1
+     294:      	b.ne	0x2b0 <_rx__one_local+0x70>
+     298:      	ldp	x1, x2, [x29, #0x10]
+     29c:      	cmp	x2, x1
+     2a0:      	csinc	x1, x2, x1, gt
+     2a4:      	str	x1, [x10, #0x20]
+     2a8:      	ldp	x29, x30, [sp], #0x20
+     2ac:      	ret
+     2b0:      	mov	x0, #0x303              ; =771
+     2b4:      	movk	x0, #0x4954, lsl #16
+     2b8:      	str	x0, [x10]
+     2bc:      	mov	w0, #0x0                ; =0
+     2c0:      	ldp	x29, x30, [sp], #0x20
+     2c4:      	ret
+     2c8:      	add	w2, w1, #0x1
+     2cc:      	cmp	w0, w2
+     2d0:      	b.eq	0x270 <_rx__one_local+0x30>
+     2d4:      	and	w0, w0, #0xffffff0f
+     2d8:      	sub	w2, w2, #0x2
+     2dc:      	cmp	w0, w2
+     2e0:      	b.eq	0x2f8 <_rx__one_local+0xb8>
+     2e4:      	mov	x0, #-0xfcfd            ; =-64765
+     2e8:      	movk	x0, #0x4954, lsl #16
+     2ec:      	movk	x0, #0xfff6, lsl #32
+     2f0:      	str	x0, [x10]
+     2f4:      	b	0x270 <_rx__one_local+0x30>
+     2f8:      	str	w1, [x10]
+     2fc:      	b	0x258 <_rx__one_local+0x18>
+
+0000000000000300 <_rx_next_n>:
+     300:      	stp	x29, x30, [sp, #-0x10]!
+     304:      	mov	x29, sp
+     308:      	mov	x11, x0
+     30c:      	mov	x13, x2
+     310:      	cbz	x1, 0x394 <_rx_next_n+0x94>
+     314:      	cbz	x2, 0x3b8 <_rx_next_n+0xb8>
+     318:      	ldr	w0, [x0]
+     31c:      	mov	w2, #0x302              ; =770
+     320:      	movk	w2, #0x4954, lsl #16
+     324:      	cmp	w0, w2
+     328:      	b.ne	0x3c8 <_rx_next_n+0xc8>
+     32c:      	ldr	x10, [x11, #0x20]
+     330:      	mov	x3, x1
+     334:      	mov	x12, #0x0               ; =0
+     338:      	ldp	x15, x14, [x11, #0x10]
+     33c:      	cmp	x14, x10
+     340:      	b.hs	0x360 <_rx_next_n+0x60>
+     344:      	mov	x0, #0x303              ; =771
+     348:      	movk	x0, #0x4954, lsl #16
+     34c:      	str	x0, [x11]
+     350:      	str	x10, [x11, #0x20]
+     354:      	mov	x0, x12
+     358:      	ldp	x29, x30, [sp], #0x10
+     35c:      	ret
+     360:      	mov	x2, x10
+     364:      	mov	x1, x14
+     368:      	mov	x0, x15
+     36c:      	bl	0x36c <_rx_next_n+0x6c>
+     370:      	cmp	w0, #0x1
+     374:      	b.ne	0x344 <_rx_next_n+0x44>
+     378:      	ldp	x10, x0, [x3], #0x10
+     37c:      	add	x12, x12, #0x1
+     380:      	cmp	x0, x10
+     384:      	csinc	x10, x0, x10, gt
+     388:      	cmp	x13, x12
+     38c:      	b.ne	0x33c <_rx_next_n+0x3c>
+     390:      	b	0x350 <_rx_next_n+0x50>
+     394:      	mov	x12, #0x0               ; =0
+     398:      	cbz	x2, 0x3b8 <_rx_next_n+0xb8>
+     39c:      	nop
+     3a0:      	mov	x0, x11
+     3a4:      	bl	0x3a4 <_rx_next_n+0xa4>
+     3a8:      	cbz	w0, 0x354 <_rx_next_n+0x54>
+     3ac:      	add	x12, x12, #0x1
+     3b0:      	cmp	x13, x12
+     3b4:      	b.ne	0x3a0 <_rx_next_n+0xa0>
+     3b8:      	mov	x12, x13
+     3bc:      	ldp	x29, x30, [sp], #0x10
+     3c0:      	mov	x0, x12
+     3c4:      	ret
+     3c8:      	add	w3, w2, #0x1
+     3cc:      	cmp	w0, w3
+     3d0:      	b.eq	0x3f4 <_rx_next_n+0xf4>
+     3d4:      	and	w0, w0, #0xffffff0f
+     3d8:      	sub	w3, w3, #0x2
+     3dc:      	cmp	w0, w3
+     3e0:      	b.eq	0x3fc <_rx_next_n+0xfc>
+     3e4:      	mov	x0, #-0xfcfd            ; =-64765
+     3e8:      	movk	x0, #0x4954, lsl #16
+     3ec:      	movk	x0, #0xfff6, lsl #32
+     3f0:      	str	x0, [x11]
+     3f4:      	mov	x12, #0x0               ; =0
+     3f8:      	b	0x354 <_rx_next_n+0x54>
+     3fc:      	str	w2, [x11]
+     400:      	b	0x32c <_rx_next_n+0x2c>
+
+0000000000000404 <_rx_next>:
+     404:      	cbz	x1, 0x49c <_rx_next+0x98>
+     408:      	mov	x10, x0
+     40c:      	ldr	w0, [x0]
+     410:      	mov	w2, #0x302              ; =770
+     414:      	movk	w2, #0x4954, lsl #16
+     418:      	cmp	w0, w2
+     41c:      	b.ne	0x4a0 <_rx_next+0x9c>
+     420:      	ldp	x0, x11, [x10, #0x18]
+     424:      	cmp	x0, x11
+     428:      	b.hs	0x444 <_rx_next+0x40>
+     42c:      	mov	x0, #0x303              ; =771
+     430:      	str	x11, [x10, #0x20]
+     434:      	movk	x0, #0x4954, lsl #16
+     438:      	str	x0, [x10]
+     43c:      	mov	w0, #0x0                ; =0
+     440:      	ret
+     444:      	stp	x29, x30, [sp, #-0x10]!
+     448:      	mov	x3, x1
+     44c:      	mov	x29, sp
+     450:      	mov	x1, x0
+     454:      	mov	x2, x11
+     458:      	ldr	x0, [x10, #0x10]
+     45c:      	bl	0x45c <_rx_next+0x58>
+     460:      	cmp	w0, #0x1
+     464:      	b.ne	0x480 <_rx_next+0x7c>
+     468:      	ldp	x1, x2, [x3]
+     46c:      	ldp	x29, x30, [sp], #0x10
+     470:      	cmp	x2, x1
+     474:      	csinc	x1, x2, x1, gt
+     478:      	str	x1, [x10, #0x20]
+     47c:      	ret
+     480:      	mov	x0, #0x303              ; =771
+     484:      	str	x11, [x10, #0x20]
+     488:      	movk	x0, #0x4954, lsl #16
+     48c:      	str	x0, [x10]
+     490:      	mov	w0, #0x0                ; =0
+     494:      	ldp	x29, x30, [sp], #0x10
+     498:      	ret
+     49c:      	b	0x49c <_rx_next+0x98>
+     4a0:      	add	w3, w2, #0x1
+     4a4:      	cmp	w0, w3
+     4a8:      	b.eq	0x43c <_rx_next+0x38>
+     4ac:      	and	w0, w0, #0xffffff0f
+     4b0:      	sub	w3, w3, #0x2
+     4b4:      	cmp	w0, w3
+     4b8:      	b.eq	0x4d0 <_rx_next+0xcc>
+     4bc:      	mov	x0, #-0xfcfd            ; =-64765
+     4c0:      	movk	x0, #0x4954, lsl #16
+     4c4:      	movk	x0, #0xfff6, lsl #32
+     4c8:      	str	x0, [x10]
+     4cc:      	b	0x43c <_rx_next+0x38>
+     4d0:      	str	w2, [x10]
+     4d4:      	b	0x420 <_rx_next+0x1c>
+     4d8:      	nop
+     4dc:      	nop
+
+00000000000004e0 <_rx_search>:
+     4e0:      	b	0x4e0 <_rx_search>
+
+00000000000004e4 <_rx_match>:
+     4e4:      	b	0x4e4 <_rx_match>
+
+00000000000004e8 <_rx_match_caps>:
+     4e8:      	stp	x29, x30, [sp, #-0x10]!
+     4ec:      	mov	x29, sp
+     4f0:      	mov	x6, x1
+     4f4:      	mov	x7, x0
+     4f8:      	bl	0x4f8 <_rx_match_caps+0x10>
+     4fc:      	cmp	x0, #0x0
+     500:      	ccmp	x6, #0x0, #0x4, ge
+     504:      	b.eq	0x51c <_rx_match_caps+0x34>
+     508:      	ldr	x1, [x7, #0x10]
+     50c:      	str	x1, [x6]
+     510:      	ldr	x1, [x7, #0x10]
+     514:      	add	x1, x1, x0
+     518:      	str	x1, [x6, #0x8]
+     51c:      	ldp	x29, x30, [sp], #0x10
+     520:      	ret
+
+0000000000000524 <_rx_search_in>:
+     524:      	b	0x524 <_rx_search_in>
+
+0000000000000528 <_rx_match_in>:
+     528:      	b	0x528 <_rx_match_in>
+
+000000000000052c <_rx_match_caps_in>:
+     52c:      	stp	x29, x30, [sp, #-0x10]!
+     530:      	mov	x29, sp
+     534:      	mov	x6, x1
+     538:      	mov	x7, x0
+     53c:      	bl	0x53c <_rx_match_caps_in+0x10>
+     540:      	cmp	x0, #0x0
+     544:      	ccmp	x6, #0x0, #0x4, ge
+     548:      	b.eq	0x560 <_rx_match_caps_in+0x34>
+     54c:      	ldr	x1, [x7, #0x10]
+     550:      	str	x1, [x6]
+     554:      	ldr	x1, [x7, #0x10]
+     558:      	add	x1, x1, x0
+     55c:      	str	x1, [x6, #0x8]
+     560:      	ldp	x29, x30, [sp], #0x10
+     564:      	ret
+
+0000000000000568 <_rx_next_pos>:
+     568:      	add	x0, x2, #0x1
+     56c:      	ret
+
+0000000000000570 <_rx_valid_upto>:
+     570:      	mov	x0, x1
+     574:      	ret

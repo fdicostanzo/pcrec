@@ -246,6 +246,72 @@ def load_bounds(path):
     return bounds
 
 
+# The rows of a form with no MEMFN_FORMS token (walk_vector.md §6, r396
+# READY-U1-6): listed by name, their count a floor of its own.
+UNROUTED = ('vany-w16', 'vany-w32')
+UNROUTED_FLOOR = 2
+PINNED_FLOOR = 6
+
+
+def formlv_rows(path, bad, ids=None):
+    """(name, guarded_max) of every MF_FORMLV row of formlevels.def: its
+    cells split at top-level commas (MF_NAMES(...) cells and comments kept
+    whole), the 2nd cell the name string, the 10th the guarded_max literal.
+    A row line outside that shape is a failure, never skipped. A row is
+    found at any indent, as the preprocessor compiles it (r391 CHECKS-4).
+    `ids`, a list, gets each row's id (its 1st cell) in table order."""
+    src = re.sub(r'/\*.*?\*/', ' ', open(path).read(), flags=re.S)
+    out = []
+    for m in re.finditer(r'^\s*MF_FORMLV\(', src, re.M):
+        i, depth, cells, cur = m.end(), 1, [], ''
+        while i < len(src) and depth:
+            c = src[i]
+            if c == '(':
+                depth += 1
+            elif c == ')':
+                depth -= 1
+                if not depth:
+                    break
+            if c == ',' and depth == 1:
+                cells.append(cur.strip())
+                cur = ''
+            else:
+                cur += c
+            i += 1
+        cells.append(cur.strip())
+        nm = re.fullmatch(r'"([\w-]+)"', cells[1]) if len(cells) == 18 else None
+        if not nm or not re.fullmatch(r'\d+', cells[9]):
+            bad('formlevels.def: a row outside the 18-cell shape: %s' % ' '.join(cells)[:120])
+            continue
+        out.append((nm.group(1), int(cells[9])))
+        if ids is not None:
+            ids.append(cells[0])
+    return out
+
+
+# The files that compile the table itself (its index and its array), not
+# walkers of it.
+FORMLV_HOMES = ('levels.c',)
+
+
+def formlv_walkers(srcdir, ids):
+    """{id: [the memfn/src .c files naming FLV_<id>, comments stripped]},
+    FORMLV_HOMES aside. A member names its rows by index in its walker's file
+    (walk_vector.md §3.2 H2: ofsskip.c's fn_rows, window_vform.c's v_rows,
+    vany.c's vany_rows), so a FILE is the unit counted: two walkers in one
+    file would read as one (what this census cannot see)."""
+    names = {i: [] for i in ids}
+    for f in sorted(os.listdir(srcdir)):
+        if not f.endswith('.c') or f in FORMLV_HOMES:
+            continue
+        txt = re.sub(r'/\*.*?\*/', ' ', open(os.path.join(srcdir, f)).read(), flags=re.S)
+        txt = re.sub(r'//[^\n]*', ' ', txt)
+        for i in ids:
+            if re.search(r'\bFLV_%s\b' % re.escape(i), txt):
+                names[i].append(f)
+    return names
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--plain', required=True)
@@ -272,25 +338,47 @@ def main():
         bad('simd_bounds.tsv declares no `rq3-witness` bound')
         bounds['rq3-witness'] = 0
 
-    # THE KIT'S DECLARATION PINNED (review 2026-11-15 r2 F1): every mf_formdecl
-    # in memfn/src/vrun.c, its guarded_max initializer resolved through its
-    # #define, equals its row here, and each such row names a declaration.
-    vsrc = open(os.path.join(TREE, 'memfn', 'src', 'vrun.c')).read()
-    macros = dict((m, int(v)) for m, v in re.findall(r'^#define (\w+_GUARDED_MAX) (\d+)$', vsrc, re.M))
-    decls = re.findall(r'^const mf_formdecl \w+ = \{\s*"([\w-]+)",[^;]*?\b(\w+_GUARDED_MAX)\b', vsrc, re.M | re.S)
-    if len(decls) < 4:
-        bad('vrun.c: %d mf_formdecl guarded_max initializers found (floor 4: vrun-w16/w32, mfind-w16/w32)'
-            % len(decls))
-    for name, mac in decls:
-        if mac not in macros:
-            bad('vrun.c: %s guarded_max %s has no #define' % (name, mac))
-        elif bounds.get(name) != macros[mac]:
-            bad('vrun.c: %s guarded_max %d != simd_bounds.tsv %s' % (name, macros[mac], bounds.get(name)))
+    # THE KIT'S DECLARATION PINNED (review 2026-11-15 r2 F1; walk_vector.md
+    # §6, r396 READY-U1-6): every row of the ONE (form, level) table,
+    # memfn/src/formlevels.def, has its guarded_max (the row's 10th cell)
+    # equal to its row here, and each SIMD row here names a table row. A row
+    # of a form with no MEMFN_FORMS token is listed BY NAME as UNROUTED
+    # (counted floor UNROUTED_FLOOR, guarded_max 0, no row here): so no row
+    # is uncounted (K35), and an UNROUTED row whose form gains a token is
+    # already red as UNDECLARED below until it has a pin.
+    ids = []
+    rows = formlv_rows(os.path.join(TREE, 'memfn', 'src', 'formlevels.def'), bad, ids)
+    # EVERY ROW IS WALKED (r391 STRUCT-1): each FLV row is named by exactly
+    # one walker's file, so a row the table gains and no walker names (dead:
+    # nothing walks it) is red here, as is a row two members walk.
+    for i, files in formlv_walkers(os.path.join(TREE, 'memfn', 'src'), ids).items():
+        if len(files) != 1:
+            bad('formlevels.def: row FLV_%s is named by %d walker file(s) %s (exactly 1: '
+                'a member names its rows by index)' % (i, len(files), ' '.join(files) or '-'))
         else:
-            ok('kit guarded_max pinned: %s %d' % (name, macros[mac]))
+            ok('kit row walked: FLV_%s by %s' % (i, files[0]))
+    pinned = [r for r in rows if r[0] not in UNROUTED]
+    if len(pinned) < PINNED_FLOOR:
+        bad('formlevels.def: %d pinned rows (floor %d: vrun-w16/w32, mfind-w16/w32, '
+            'span-vector-w32/q16)' % (len(pinned), PINNED_FLOOR))
+    unrouted = [r for r in rows if r[0] in UNROUTED]
+    if len(unrouted) != UNROUTED_FLOOR:
+        bad('formlevels.def: %d of the %d UNROUTED rows %s found'
+            % (len(unrouted), UNROUTED_FLOOR, ', '.join(sorted(UNROUTED))))
+    for name, gmax in unrouted:
+        if gmax != 0 or name in bounds:
+            bad('formlevels.def: UNROUTED row %s declares guarded_max %d / a simd_bounds.tsv row %s '
+                '(an UNROUTED row declares 0 and has no pin)' % (name, gmax, bounds.get(name)))
+        else:
+            ok('kit row UNROUTED: %s' % name)
+    for name, gmax in pinned:
+        if bounds.get(name) != gmax:
+            bad('formlevels.def: %s guarded_max %d != simd_bounds.tsv %s' % (name, gmax, bounds.get(name)))
+        else:
+            ok('kit guarded_max pinned: %s %d' % (name, gmax))
     for row in bounds:
-        if (row.startswith('vrun-') or row.startswith('mfind-')) and row not in dict(decls):
-            bad('simd_bounds.tsv row %s names no vrun.c declaration' % row)
+        if row.startswith(('vrun-', 'mfind-', 'span-vector-')) and row not in dict(rows):
+            bad('simd_bounds.tsv row %s names no formlevels.def row' % row)
 
     arms = ARMS + target_arms(a.plain)
     if len(arms) - len(ARMS) < TARGET_ARMS_FLOOR:

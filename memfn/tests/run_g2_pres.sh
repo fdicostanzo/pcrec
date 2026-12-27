@@ -44,7 +44,8 @@
 #   7. (R-38 K38-3) THE PER-LEVEL CELLS: per (level, layout U/L/A), the use
 #      calls that ENTER the level's arm, keyed by the level's STAMP (N2,
 #      [r212 N0E-8]), floored where the pass's target admits the level AND
-#      vrun serves it (vrun.c's declared `vrun_levels`, [r214 ENUM-2]) and
+#      vrun serves it (vrun's rows in memfn/src/formlevels.def, [r214 ENUM-2],
+#      walk_vector.md §3.2 H2) and
 #      exactly 0 otherwise (the kit's level list and admission, read through
 #      tests/memfn/simd_levels.c and target_text.py), and the level-list
 #      coverage (every SERVED kit level of this host's family run by a pass
@@ -172,9 +173,9 @@ SIMD_FLOORS="x86-64-v3:19:19:1600 x86-64:19:0:1340 generic:0:0:0 armv8-a:0:0:0" 
 # N2 (docs/design/memfn/neon_v.md §8.4, [r212 N0E-8], [r214 ENUM-2]): cells
 # keyed by STAMP, floors PER FAMILY (family/stamp:U:L:A; the amd64 values
 # k383's, unchanged); the population is "admitted AND served by vrun" (its
-# declared `vrun_levels`), so a level vrun does not serve reads EXACTLY 0 at
+# rows in formlevels.def), so a level vrun does not serve reads EXACTLY 0 at
 # every pass, admitted or not, and needs no floor. No arm64 level is served
-# today (vrun_levels: w16, w32): the armv8-a pass's q16 cells are the
+# today (vrun's rows: w16, w32): the armv8-a pass's q16 cells are the
 # exactly-0 witness. A served level of a family with no literal here is a
 # CELLFAIL ("has no CELL_FLOORS literal"), never a silent pass.
 CELL_FLOORS="amd64/w16:163:75:158 amd64/w32:100:72:455"   # family/level:U:L:A  (w16 181 84 176; w32 111 80 506)
@@ -590,16 +591,17 @@ d3_pass() {
 # FAMILY", "target NAME FAMILY", "admits TARGET STAMP...", "served
 # STAMP..."): the kit's own listing (tests/memfn/simd_levels.c against $LIB,
 # the tree's committed kit even under --plant) through target_text.admitted();
-# the served set from the ONE line vrun DECLARES ([r214 ENUM-2]: memfn/src/
-# vrun.c's `static const unsigned vrun_levels = (1u << LV_..) | ..;`, its LV_
-# tokens mapped to stamps through the dumper's `token` column), never from a
-# level's name: no such line, or a term outside that grammar, is a setup FAIL.
+# the served set from the rows vrun DECLARES ([r214 ENUM-2]; walk_vector.md
+# §3.2 H2: memfn/src/formlevels.def's `MF_FORMLV(ID, "name", "vrun", LV_..,`
+# rows, their LV_ tokens mapped to stamps through the dumper's `token`
+# column), never from a level's name: no row line, a row line outside that
+# grammar, or a token outside the kit's listing is a setup FAIL.
 # Then LVARGS, the (family, vw) -> stamp map the recording driver books
 # through (every kit level, and this host's family)
 level_table() {
     "$CC" -std=gnu11 -O2 -I"$ROOT/memfn/include" -o "$WORK/simd_levels" "$ROOT/tests/memfn/simd_levels.c" \
         "$LIB" 2> "$WORK/simd_levels.build" || { head -5 "$WORK/simd_levels.build"; return 1; }
-    python3 -I - "$ROOT/tests/memfn" "$WORK/simd_levels" "$ROOT/memfn/src/vrun.c" host $TARGETS \
+    python3 -I - "$ROOT/tests/memfn" "$WORK/simd_levels" "$ROOT/memfn/src/formlevels.def" host $TARGETS \
         > "$WORK/levels.txt" <<'EOF' || return 1
 import re, sys
 sys.path.insert(0, sys.argv[1])
@@ -619,19 +621,20 @@ for name in sys.argv[5:]:
         sys.exit("pass target %s is no kit target" % name)
     print("target", name, by[name]["family"])
     print("admits", name, *[l["stamp"] for l in target_text.admitted(by[name], levels)])
-decl = re.findall(r"^static const unsigned vrun_levels = ([^;\n]*);$", open(sys.argv[3]).read(), re.M)
-if len(decl) != 1:
-    sys.exit("%s: %d lines `static const unsigned vrun_levels = ...;` (want exactly 1)" % (sys.argv[3], len(decl)))
+src = open(sys.argv[3]).read()
+lines = re.findall(r"^[ \t]*MF_FORMLV\(.*$", src, re.M)   # any indent: what the C compiles (r391 CHECKS-4)
+rows = re.findall(r'^[ \t]*MF_FORMLV\((\w+), "([\w-]+)", "([\w-]+)", (LV_[A-Z0-9_]+),', src, re.M)
+if not lines or len(rows) != len(lines):
+    sys.exit("%s: %d MF_FORMLV row lines, %d in the grammar `MF_FORMLV(ID, \"name\", \"form\", LV_..,`"
+             % (sys.argv[3], len(lines), len(rows)))
 tok = {l["token"]: l["stamp"] for l in levels}
 served = []
-if decl[0].strip() not in ("0", "0u"):
-    for term in decl[0].split("|"):
-        m = re.fullmatch(r"\s*\(1u << (LV_[A-Z0-9_]+)\)\s*", term)
-        if not m:
-            sys.exit("vrun_levels: the term %r is not `(1u << LV_..)`" % term)
-        if m.group(1) not in tok:
-            sys.exit("vrun_levels: %s is no level token of the kit's listing" % m.group(1))
-        served.append(tok[m.group(1)])
+for _id, _name, form, lv in rows:
+    if form != "vrun":
+        continue
+    if lv not in tok:
+        sys.exit("formlevels.def: %s is no level token of the kit's listing" % lv)
+    served.append(tok[lv])
 print("served", *served)
 EOF
     HOST_FAMILY="$(awk '$1 == "host" { print $2 }' "$WORK/levels.txt")"
@@ -945,7 +948,7 @@ while read -r _ stamp _ fam; do
         echo "level $stamp: SKIPPED (family $fam, this host's $HOST_FAMILY)"; skipped_lv=$((skipped_lv + 1)); continue
     fi
     case "$srv" in *" $stamp "*) ;; *)
-        echo "level $stamp: not served by vrun: no cells (vrun_levels; its cells held at exactly 0)"
+        echo "level $stamp: not served by vrun: no cells (no vrun row in formlevels.def; its cells held at exactly 0)"
         unserved_lv=$((unserved_lv + 1)); continue ;;
     esac
     run_by=""

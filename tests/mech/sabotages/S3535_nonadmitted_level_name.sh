@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # S3535 -- C18 control (3) (block_span.md §10.2, R-47 unit U4): the vector span names a level its target does not admit (the helper and the selector's callee carry the width 64 where the table admits only 32). The text is self-consistent and compiles; the EXCLUSIVITY lint, which now sees the block helper's name (the HELPER regex's name form), reads a helper of no admitted level.
+# Re-aimed at R-64 U1 step 1 (walk_vector.md §3.2 H6, §9.1; lane r64u1): the call moved into vs_blk_text, kit_level_block's text callback for V.
 SAB_ID='S3535-nonadmitted-level-name'
 SAB_FILE='memfn/src/window_vform.c'
 SAB_SUITES='simdfloor'
@@ -11,5 +12,5 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 # Re-aimed at R-48 unit N1 (its design note §8.3): the admission block became the V level table's row,
 # and the helper names are written from the row level's stamp handed to vs_span_fn.
-SAB_BEFORE='        top = vs_span_fn(out, rc, st, row, stamp, b);'
-SAB_AFTER='        top = vs_span_fn(out, rc, st, row, "w64", b);   /* SABOTAGE S3535 */'
+SAB_BEFORE='    c->top = vs_span_fn(o, c->rc, c->st, c->row, c->stamp, c->b);'
+SAB_AFTER='    c->top = vs_span_fn(o, c->rc, c->st, c->row, "w64", c->b);   /* SABOTAGE S3535 */'

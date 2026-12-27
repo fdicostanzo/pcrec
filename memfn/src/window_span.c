@@ -87,9 +87,7 @@ static int32_t s_head_h(const wf_sx *x)   { (void)x; return WF_SPAN_HEAD; }
  * text a row's stretch needs, or none (E-find's define, wf_find_define). */
 
 #define WF_CT_S(name, row) \
-    static const gate_contract name = { "wfS", row, NU(use_nothing), { \
-        WF_SERVES_LEGACY WF_SERVES_WINDOW [FLD_entry] = MF_ANY, [FLD_core] = MF_ANY, \
-    } };
+    static const gate_contract name = { "wfS", row, NU(use_nothing), { WF_SERVES_SPAN } };
 WF_CT_S(ct_s_deny, "T-deny")
 WF_CT_S(ct_s_force, "T-force")
 WF_CT_S(ct_s_lever, "T-lever")

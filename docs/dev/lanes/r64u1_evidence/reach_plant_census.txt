@@ -1,0 +1,20 @@
+r64u1 reach plant (memfn/tests/g2_render_plant.py) over a git archive of 69ab800c9, built gcc-16; run_g2_render.sh --reach WORKTREE PLANTED
+Files ref/any-x86-64/g2a_kernels.c and tree/any-x86-64/g2a_kernels.c differ
+Files ref/any-x86-64-v3/g2a_kernels.c and tree/any-x86-64-v3/g2a_kernels.c differ
+Files ref/mfind-x86-64-1/g2m_sites.c and tree/mfind-x86-64-1/g2m_sites.c differ
+Files ref/mfind-x86-64-1/stdout and tree/mfind-x86-64-1/stdout differ
+Files ref/mfind-x86-64-v3-1/g2m_sites.c and tree/mfind-x86-64-v3-1/g2m_sites.c differ
+Files ref/mfind-x86-64-v3-1/stdout and tree/mfind-x86-64-v3-1/stdout differ
+Files ref/simd-x86-64/g2v_meta.tsv and tree/simd-x86-64/g2v_meta.tsv differ
+Files ref/simd-x86-64/g2v_sites.c and tree/simd-x86-64/g2v_sites.c differ
+Files ref/simd-x86-64-v3/g2v_meta.tsv and tree/simd-x86-64-v3/g2v_meta.tsv differ
+Files ref/simd-x86-64-v3/g2v_sites.c and tree/simd-x86-64-v3/g2v_sites.c differ
+Files ref/v/w1-armv8-a.c and tree/v/w1-armv8-a.c differ
+Files ref/v/w1-x86-64-v3.c and tree/v/w1-x86-64-v3.c differ
+Files ref/v/w2-armv8-a.c and tree/v/w2-armv8-a.c differ
+Files ref/v/w2-x86-64-v3.c and tree/v/w2-x86-64-v3.c differ
+Files ref/v/w3-armv8-a.c and tree/v/w3-armv8-a.c differ
+Files ref/v/w3-x86-64-v3.c and tree/v/w3-x86-64-v3.c differ
+Files ref/v/w4-armv8-a.c and tree/v/w4-armv8-a.c differ
+Files ref/v/w4-x86-64-v3.c and tree/v/w4-x86-64-v3.c differ
+census: any- 2, simd- 4, mfind- 4, v/ 8; no -generic dir, no v/*-default file; PASS
