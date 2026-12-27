@@ -15,8 +15,8 @@ SAB_DESC='an entry slot made route-dependent: a total PRESENCE row on the VM rou
 SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/stc4_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S600.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    { .c = { "emitted", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,'
-SAB_AFTER='    { .c = { "emitted-vm", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,   /* SABOTAGE S600 */
+SAB_BEFORE='    { .c = { "emitted", 0, cand_always }, SAYS_PRESENCE(),'
+SAB_AFTER='    { .c = { "emitted-vm", 0, cand_always }, SAYS_PRESENCE(),   /* SABOTAGE S600 */
       .routes = CR_VM, .tok = "one-attempt", .map = CM_NONE, .hands = CT_VERDICT,
       .u.admit = { REQ_ADMIT_ONE_ATTEMPT, "S600" } },
-    { .c = { "emitted", 0, cand_always }, .slot = CAND_SLOT_PRESENCE,'
+    { .c = { "emitted", 0, cand_always }, SAYS_PRESENCE(),'

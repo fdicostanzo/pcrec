@@ -263,6 +263,8 @@ PfWhyCode pcrec_land_char(Ctx *cx, const Nfa *nfa, const PcrecEnc *e, bool *wide
 /* [NEVER-MATCH] the never-match proof over the compile's final machines
  * (src/facts/kset.c). */
 PfNever   pcrec_never_matches(Ctx *cx);
+/* `search_needs` over the forward machine's NFA, `*why` its decline. */
+PfNeeds   pcrec_search_needs(Ctx *cx, const ReqSet *set, const ReqRun *run, PfWhyCode *why);
                                                         /* src/facts/kset.c */
 
 /* [FLIP-LOSSES] unit 4 (src/facts/landctx.c): the positive lookbehinds'

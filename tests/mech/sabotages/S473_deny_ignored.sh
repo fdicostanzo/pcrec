@@ -17,5 +17,5 @@ SAB_REACH_EXPECT='REACH-DENY'
 SAB_REACH_POP='tests/codegen/run_prechecks.sh|fno-req-handoff|2'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    { .c = { "handoff", PCREC_NO_REQ_HANDOFF, req_handoff_applies }, .slot = CAND_SLOT_FIRST,'
-SAB_AFTER='    { .c = { "handoff", 0 /* SABOTAGE S473 */, req_handoff_applies }, .slot = CAND_SLOT_FIRST,'
+SAB_BEFORE='    { .c = { "handoff", PCREC_NO_REQ_HANDOFF, req_handoff_applies }, SAYS_FIRST(),'
+SAB_AFTER='    { .c = { "handoff", 0 /* SABOTAGE S473 */, req_handoff_applies }, SAYS_FIRST(),'

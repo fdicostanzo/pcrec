@@ -10,5 +10,5 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "[a-z]+@x
 SAB_REACH_EXPECT='REACH-S5304'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='.presence = CLP_OWN, .proves = lmwalk_proves,'
-SAB_AFTER='.presence = CLP_SELF, .proves = lmwalk_proves, /* SABOTAGE S5304 */'
+SAB_BEFORE='SAYS_LOCATE(CLP_OWN, lmwalk_proves),'
+SAB_AFTER='SAYS_LOCATE(CLP_SELF, lmwalk_proves), /* SABOTAGE S5304 */'

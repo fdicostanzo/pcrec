@@ -34,6 +34,7 @@ typedef struct {
     StrBuf facts;
     StrBuf dec;
     StrBuf cover;     /* [COVER-CAP] the cover decision's record */
+    StrBuf scan;      /* [CHOICE-TIES] what the body's DFA scan proves */
     StrBuf plctl;     /* [ENTRY-TABLE] E1 the part-layout sections */
     StrBuf plparts;
 } FactsRows;
@@ -187,6 +188,11 @@ static void fd_hook(Ctx *cx, void *ud)
         for (int i = 0; i < 4; i++) cells[i + 1] = cc[i];
         pcrec_sb_row(&r->cover, cells, 5);
     }
+    {
+        const PcrecScanTexts t = pcrec_scan_texts(cx);
+        const char *cells[5] = { enc, t.scan, t.span, t.needs, t.counts };
+        pcrec_sb_row(&r->scan, cells, 5);
+    }
     /* [ENTRY-TABLE] E1: the part-layout tables' record of this attempt,
      * read off `Job.pl` as the render left it (src/gen/part_layout.c). */
     pcrec_part_layout_facts(cx, &r->plctl, &r->plparts, enc);
@@ -198,6 +204,7 @@ static void fd_rows_free(FactsRows *r)
     pcrec_sb_free(&r->facts);
     pcrec_sb_free(&r->dec);
     pcrec_sb_free(&r->cover);
+    pcrec_sb_free(&r->scan);
     pcrec_sb_free(&r->plctl);
     pcrec_sb_free(&r->plparts);
 }
@@ -275,6 +282,13 @@ char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
         "# its walk ended at, the exact stretch and its per-position sets.\n"
         "#encoding\twhy\tk\texact_len\tsets\n");
     pcrec_sb_splice(&s, &r.cover);
+    pcrec_sb_puts(&s,
+        "#section scan\n"
+        "# What the search's DFA scan proves (docs/spec/facts_listing.md section\n"
+        "# 4.6): whose scan it is, whether its span is the match's, whether it\n"
+        "# refuses every text without the needed text, and its repeat counts.\n"
+        "#encoding\tscan\tspan\trefuses\tcounts\n");
+    pcrec_sb_splice(&s, &r.scan);
     fd_rows_free(&r);
     /* K99: the rows' buffers and `s` belong to no compile, so an allocation
      * failure while the listing is built is read here, not raised. */

@@ -26,7 +26,7 @@ SAB_REACH='"$PCREC" --features all --engine=vm -p rx -o "$REACH_TMP/o.c" --patte
 SAB_REACH_EXPECT="REACH-K64-FRAMED-VM-KEEPS-PRECHECK"
 SAB_COUNT=1
 SAB_BEFORE='        return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound") &&
-               ((cx->job->fit.prefilter && !cx->job->fit.prefilter_collapsed) ||
+               ((cx->job->fit.prefilter && !pcrec_scan_says(cx, SCAN_ASK_ONE_ATTEMPT)) ||
                 cx->job->vm_frameless);'
 SAB_AFTER='        return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound");   /* SABOTAGE S274: K64 linearity conjunct removed */'
 

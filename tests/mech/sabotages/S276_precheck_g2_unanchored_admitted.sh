@@ -46,7 +46,7 @@ SAB_BEFORE='static bool req_route_one_attempt(Ctx *cx)
         CandSel v = { .cx = cx, .d = NULL, .us = NULL, .forward = true, .st = -1,
                       .route = CAND_ROUTE_VM };
         return CAND_BOUND_ONE(CAND_SLOT_PRESENCE, &v, "one-attempt-bound") &&
-               ((cx->job->fit.prefilter && !cx->job->fit.prefilter_collapsed) ||
+               ((cx->job->fit.prefilter && !pcrec_scan_says(cx, SCAN_ASK_ONE_ATTEMPT)) ||
                 cx->job->vm_frameless);
     }
     CandSel a = { .cx = cx, .d = &cx->job->dfa, .us = NULL, .forward = true, .st = -1,

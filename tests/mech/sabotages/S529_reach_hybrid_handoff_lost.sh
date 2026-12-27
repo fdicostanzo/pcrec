@@ -16,6 +16,6 @@ SAB_REACH='TMPDIR="$REACH_TMP" bash "$TREE/tests/memfn/run_handoff_reach.sh" "$T
 SAB_REACH_EXPECT='reach floor: 4 >= 4'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (cx->job->fit.prefilter_collapsed) return false;'
-SAB_AFTER='    if (cx->job->fit.prefilter_collapsed) return false;
+SAB_BEFORE='    if (pcrec_scan_says(cx, SCAN_ASK_JUMP)) return false;'
+SAB_AFTER='    if (pcrec_scan_says(cx, SCAN_ASK_JUMP)) return false;
     if (cx->job->fit.chosen == ENGM_VM) return false; /* SABOTAGE S529 */'
