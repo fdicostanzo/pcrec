@@ -146,19 +146,10 @@ def run_batch(job):
                 continue
             cells = int(t[2])
             ncap = 1 + re.compile(r['p'].replace('(?J)', '')).groups if r['py'] else 0
-            py = None
+            py = None       # a batch is all Python's or none of it (main), so the file is read in step
             if r['py']:
                 py = py_check(r, f.read(2 * ncap * cells))
             out.append(('row', r['i'], cells, int(t[3]), int(t[4]), t[5:], py, r['arms'], r['kept']))
-            if not r['py']:
-                break       # the caller puts such rows in batches of their own
-        if not rows[0]['py']:
-            out = [x for x in out if x[0] != 'row']
-            for line in c.stdout.decode('utf-8', 'replace').splitlines():
-                t = line.split('\t')
-                if t[0] == 'row':
-                    out.append(('row', int(t[1]), int(t[2]), int(t[3]), int(t[4]),
-                                t[5:], None, byi[int(t[1])]['arms'], byi[int(t[1])]['kept']))
     return out
 
 
