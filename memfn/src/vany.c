@@ -158,18 +158,22 @@ static void vany_mask(mf_sink *o, const vany_ops *v, const char *ind, const char
     o->puts(o->u, ");\n");
 }
 
-/* One level's helper `<fn>__<stamp>`, bracketed whole: the entry test
- * (falling to `fall`), the block loop and the final block (the module
+/* One level's helper `<fn>__<stamp>` (kit_level_block's text, so the
+ * bracket, the header bit and the blank line are that writer's): the entry
+ * test (falling to `fall`), the block loop and the final block (the module
  * comment's THE FORM). No guard (unit U2): the level is rendered only where
  * the target admits it, and the host's region supplies its ISA. */
-static void vany_level(mf_sink *o, const char *fn, unsigned lv, const char *fall,
-                       const uint8_t *m, unsigned k)
+typedef struct { const char *fn; unsigned lv; const char *fall; const uint8_t *m; unsigned k; } vany_blk;
+static int vany_blk_text(const void *ctx, mf_sink *o)
 {
+    const vany_blk *c = ctx;
+    const char *fn = c->fn, *fall = c->fall;
+    const uint8_t *m = c->m;
+    const unsigned lv = c->lv, k = c->k;
     const mf_level *l = kit_level(lv);
     const vany_ops *v = &ops_of[lv];
     char suffix[32];
     snprintf(suffix, sizeof suffix, "__%s", l->stamp);
-    o->simd_open(o->u, (int)lv);
     vany_head(o, fn, suffix);
     kit_out(o, "    if (pos >= n || n - pos < %u) return %s(subject, n, pos);\n"
                "    const %s ", l->vw, fall, v->type);
@@ -189,8 +193,17 @@ static void vany_level(mf_sink *o, const char *fn, unsigned lv, const char *fall
     kit_out(o, "        if (m) return n - %u + (size_t)__builtin_ctz(m);\n"
                "    }\n"
                "    return n;\n"
-               "}\n\n", l->vw);
-    o->simd_close(o->u);
+               "}\n", l->vw);
+    return 0;
+}
+
+/* One level's block, bracketed whole by the kit's one level-block writer,
+ * its header bit ORed into *includes. 0, or kit_level_block's -1. */
+static int vany_level(mf_sink *o, const char *fn, unsigned lv, const char *fall,
+                      const uint8_t *m, unsigned k, uint32_t *includes)
+{
+    vany_blk c = { fn, lv, fall, m, k };
+    return kit_level_block(o, includes, lv, vany_blk_text, &c);
 }
 
 /* The selector's line writers (kit_selector): its head, and its one call
@@ -253,15 +266,13 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
         if (d == nm) m[nm++] = bytes[j];
     }
 
-    *includes = 0;
-    for (unsigned lv = 0; lv < MF_NLEVEL; lv++)
-        if (levels & 1u << lv) *includes |= kit_level(lv)->includes;
+    *includes = 0;   /* each rendered level's bit: kit_level_block's report */
     vany_body(o, fn, m, nm);
     char fall[256];
     snprintf(fall, sizeof fall, "%s__body", fn);
     for (unsigned lv = 0; lv < MF_NLEVEL; lv++) {
         if (!(levels & 1u << lv)) continue;
-        vany_level(o, fn, lv, fall, m, nm);
+        if (vany_level(o, fn, lv, fall, m, nm, includes)) return -1;
         snprintf(fall, sizeof fall, "%s__%s", fn, kit_level(lv)->stamp);
     }
     return vany_selector(o, fn, levels);

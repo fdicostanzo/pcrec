@@ -782,9 +782,20 @@ static const char *fn_level_name(mf_art *art, const char *fn, const fn_row *r)
     return b.p;
 }
 
+typedef struct { mf_art *art; const mf_hooks *h; const fn_in *x; const fn_row *r;
+                 const char *name, *fall; } fn_blk_ctx;
+/* The rung's text inside kit_level_block: the helper's head, then the row's body. */
+static int fn_blk_text(const void *ctx, mf_sink *o)
+{
+    const fn_blk_ctx *c = ctx;
+    return fn_head(c->art, c->h, c->x->p, c->name, o) ||
+           c->r->decl->render(c->art, c->h, c->x, c->r->decl, c->fall, o) ? -1 : 0;
+}
+
 /* One rung's BLOCK (§R4.9.2.5 piece 2), bracketed whole by the sink's
- * simd_open/simd_close (§R4.9.2.4): the helper's head (the function's own,
- * renamed), the row's body (its entry test falls to `fall`) and a blank line.
+ * simd_open/simd_close (§R4.9.2.4) through kit_level_block: the helper's
+ * head (the function's own, renamed), the row's body (its entry test falls
+ * to `fall`) and a blank line.
  * The level's header is a FACT, its bit on the art's mf_includes, which the
  * host writes at file scope ahead of the region (review 2026-11-08 r5 X-1),
  * never text here. No CPU `#if` (unit U2): the rung is rendered only where
@@ -794,13 +805,8 @@ static int fn_level_block(mf_art *art, const mf_hooks *h, const fn_in *x,
                           const fn_row *r, const char *name, const char *fall,
                           mf_sink *o)
 {
-    o->simd_open(o->u, (int)r->decl->level);
-    art->includes |= kit_level(r->decl->level)->includes;
-    if (fn_head(art, h, x->p, name, o) || r->decl->render(art, h, x, r->decl, fall, o))
-        return -1;
-    o->puts(o->u, "\n");
-    o->simd_close(o->u);
-    return 0;
+    fn_blk_ctx c = { art, h, x, r, name, fall };
+    return kit_level_block(o, &art->includes, r->decl->level, fn_blk_text, &c);
 }
 
 /* THE SELECTOR, the function `fn` itself (D155 addendum 1), written by the
@@ -826,9 +832,9 @@ static int fn_selector(mf_art *art, const mf_hooks *h, const mf_pred *p,
  * per RENDERED rung, top-down, `+`-joined; comma-joined in site order. */
 static void fn_note_form(mf_art *art, const fn_row *const *rung, unsigned nr)
 {
-    kb_printf(&art->forms, "%s%s@", art->forms.len ? "," : "", rung[0]->decl->form);
-    for (unsigned j = 0; j < nr; j++)
-        kb_printf(&art->forms, "%s%s", j ? "+" : "", kit_level(rung[j]->decl->level)->stamp);
+    unsigned lv[MF_NLEVEL];
+    for (unsigned j = 0; j < nr; j++) lv[j] = rung[j]->decl->level;
+    kit_note_form(&art->forms, rung[0]->decl->form, lv, nr);
 }
 
 /* THE SEAM (integration.md §R4.9.2.5, step R4e'.0b), in two halves (R-55

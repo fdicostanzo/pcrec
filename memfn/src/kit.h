@@ -1283,6 +1283,21 @@ int kit_selector(const char *fn, const char *body, const char *top, int level,
  * construction: a site whose helper would pass it declines the row. 0 where
  * the walk input carries no art or hooks. The art's RUN_WORDS count is kept
  * (the stamp counts no bracketed compare). */
+/* THE LEVEL BLOCK, one writer for every per-site function with level
+ * bodies (walk_vector.md §3.2 H6; FUNC, V and vany): opens the sink's
+ * bracket at level `lv`, reports the level's header bit into *includes (the
+ * ONE writer of that report), has `text` write the block's functions (each
+ * ending "}\n"), writes the blank line and closes the bracket. 0, or -1
+ * where `text` failed (recorded by it; the bracket is then left open, as
+ * every member's own writer left it). */
+typedef int (*kit_lvl_text)(const void *ctx, mf_sink *o);
+#define kit_level_block MF_NS(kit_level_block)
+int kit_level_block(mf_sink *o, uint32_t *includes, unsigned lv, kit_lvl_text text,
+                    const void *ctx);
+/* THE TOKEN, one writer: `<form>@<stamp>[+<stamp>..]` for levels lv[0..n),
+ * top-down, comma-joined onto forms (match_api.md §6.3.10). */
+#define kit_note_form MF_NS(kit_note_form)
+void kit_note_form(kb *forms, const char *form, const unsigned *lv, unsigned n);
 #define ofs_fn_fits      MF_NS(ofs_fn_fits)
 int ofs_fn_fits(const struct fn_in *x, const struct mf_formdecl *d);
 /* THE PAIR LEAPFROG, one renderer for its two customers: fn-pair's body

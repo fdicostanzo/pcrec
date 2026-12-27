@@ -6,12 +6,13 @@
 # consumer's later intrinsic use at gcc). The fact is still noted, so every compile still builds.
 # Detector (matrix column g2simd): memfn/tests/run_g2_simd.py's per-target check that the kit's text holds
 # no `#include`, and its consumer TU over the wider SIMD target's file.
+# Re-aimed at R-64 U1 step 1 (walk_vector.md §3.2 H6, §9.1; lane r64u1): the OR line moved into levels.c's kit_level_block, ONE site for FUNC, V and vany; g2simd reaches it through FUNC as before.
 SAB_ID="S3001-level-block-writes-include"
-SAB_FILE="memfn/src/ofsskip.c"
+SAB_FILE="memfn/src/levels.c"
 SAB_SUITES="g2simd"
-SAB_DESC='the offset-skip level block writes its #include inside the target region again'
+SAB_DESC='the kit level block (FUNC, V, vany) writes its #include inside the target region again'
 SAB_DOC_FIGURE='MEASURED by lane u2rev by hand (u2rev_report.md, Sabotage rows); exact re-run: bash tests/mech/run_sabotage_matrix.sh S3001.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    art->includes |= kit_level(r->decl->level)->includes;'
-SAB_AFTER='    art->includes |= kit_level(r->decl->level)->includes; o->puts(o->u, mf_include_c(kit_level(r->decl->level)->includes));   /* SABOTAGE S3001 */'
+SAB_BEFORE='    *includes |= kit_level(lv)->includes;'
+SAB_AFTER='    *includes |= kit_level(lv)->includes; o->puts(o->u, mf_include_c(kit_level(lv)->includes));   /* SABOTAGE S3001 */'

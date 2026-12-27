@@ -257,7 +257,7 @@ static const char *vs_span_fn(mf_sink *o, wf_rc *rc, const struct wf_stretch *st
     if (*setup) kit_out(o, "%s", setup);
     kit_out(o, "    const unsigned char *p = %s;\n    size_t i = 0;\n", at.p);
     kit_out(o, "    for (; i + %u < %u; i += %u) if (!%s(p + i%s)) return 0;\n", b, k, b, blk, args);
-    kit_out(o, "    return %s(p + (%u - %u)%s);\n}\n\n", blk, k, b, args);
+    kit_out(o, "    return %s(p + (%u - %u)%s);\n}\n", blk, k, b, args);
     return fn;
 }
 
@@ -265,7 +265,7 @@ static const char *vs_span_fn(mf_sink *o, wf_rc *rc, const struct wf_stretch *st
  * `<p>_mf<h>_vs<j>__body`, whose value is the stretch's text in its T-head
  * form (wf_span_h at st->h); where the V level table gives a row and the
  * sink offers the bracket, the row's level block, bracketed whole, its
- * header a fact on the art (ofsskip's fn_level_block idiom), B the level's
+ * header a fact on the art (the kit's one level-block writer, kit_level_block), B the level's
  * vw where K >= vw, else WF_VBLK_MIN; then the selector `<p>_mf<h>_vs<j>`,
  * ONE call (to `__<stamp>` where the block is written, else to `__body`) by
  * the kit-wide selector writer, whose call line it brackets, and the site's
@@ -275,6 +275,16 @@ static const char *vs_span_fn(mf_sink *o, wf_rc *rc, const struct wf_stretch *st
  * parameters keep the walk's own names, so the body's text is the walk's,
  * unchanged. A sink with no bracket gets the body alone (ofsskip's
  * prefix_holds: a host that cannot count guarded bytes gets no level). */
+typedef struct { wf_rc *rc; const struct wf_stretch *st; const struct vs_level *row;
+                 const char *stamp; unsigned b; const char *top; } vs_blk;
+/* The level's text inside kit_level_block: the span function, its name kept in `top`. */
+static int vs_blk_text(const void *ctx, mf_sink *o)
+{
+    vs_blk *c = (vs_blk *)ctx;
+    c->top = vs_span_fn(o, c->rc, c->st, c->row, c->stamp, c->b);
+    return c->top ? 0 : -1;
+}
+
 int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out)
 {
     mf_art *art = rc->art;
@@ -291,16 +301,13 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out)
         const mf_level *L = kit_level(row->level);
         const unsigned b = st->k >= L->vw ? L->vw : WF_VBLK_MIN;
         stamp = L->stamp;
-        out->simd_open(out->u, (int)row->level);
-        art->includes |= L->includes;
-        top = vs_span_fn(out, rc, st, row, stamp, b);
-        out->simd_close(out->u);
-        if (!top) return -1;
+        vs_blk c = { rc, st, row, stamp, b, NULL };
+        if (kit_level_block(out, &art->includes, row->level, vs_blk_text, &c)) return -1;
+        top = c.top;
     }
     /* no row: `top` is NULL and kit_selector reads no level */
     if (kit_selector(fn, body, top, row ? (int)row->level : -1, vs_sel_head, vs_sel_call, rc, out))
         return -1;
-    if (top)
-        kb_printf(&art->forms, "%s%s@%s", art->forms.len ? "," : "", WF_SPAN_VECTOR_ID, stamp);
+    if (top) kit_note_form(&art->forms, WF_SPAN_VECTOR_ID, &row->level, 1);
     return 0;
 }
