@@ -156,7 +156,7 @@ All runs were on the Mac (aarch64, gcc-16), in /Users/claude/pcrec/worktrees/r59
 - **alloc_check** (`make alloc`): CANNOT RUN ON DARWIN, at the starting tip and
   after. tests/core/alloc_check.c line 196 `#include <malloc.h>` fails:
   "No such file or directory", "alloc: FAILED TO BUILD alloc_check.c", rc 2.
-  The log is docs/dev/lanes/r59oom_evidence/alloc_mac_before.log. Ruling R1
+  The log is docs/dev/lanes/r59oom_evidence/alloc_mac_before.txt. Ruling R1
   accepted this. A finding for main: alloc_check.c, its `<malloc.h>` include
   at line 196. The Linux commands and their expected results are under
   STATE AT HANDOFF.
