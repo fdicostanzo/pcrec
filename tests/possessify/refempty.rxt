@@ -568,6 +568,579 @@ m "bbkc" 0 1
 g 1 1 1
 n "c"
 
+# r403: a second reference to a group already resolved.
+pattern b+(k*+)\1|c\1
+features all
+m "bbk" 0 1
+g 1 1 1
+n "bk"
+m "bbkk" 0 1
+g 1 1 1
+m "bbkkk" 0 1
+g 1 1 1
+m "b" 0 1
+g 1 1 1
+m "kbbkbb" 1 2
+g 1 2 2
+m "bbkc" 0 1
+g 1 1 1
+n "c"
+
+# r403: the same, in two branches of a group.
+pattern (?:b+(k*+)\1|kk\1)
+features all
+m "bbk" 0 1
+g 1 1 1
+n "bk"
+m "bbkk" 0 1
+g 1 1 1
+m "bbkkk" 0 1
+g 1 1 1
+m "b" 0 1
+g 1 1 1
+m "kbbkbb" 1 2
+g 1 2 2
+m "bbkc" 0 1
+g 1 1 1
+n "c"
+
+# r403: the same, optional.
+pattern b+(k*+)\1(?:c\1)?
+features all
+m "bbk" 0 1
+g 1 1 1
+n "bk"
+m "bbkk" 0 1
+g 1 1 1
+m "bbkkk" 0 1
+g 1 1 1
+m "b" 0 1
+g 1 1 1
+m "kbbkbb" 1 2
+g 1 2 2
+m "bbkc" 0 1
+g 1 1 1
+n "c"
+
+# r403: a second reference, the loop setting the group.
+pattern (?:b(c?)k)+\1|k\1
+features all
+m "bkbck" 0 2
+g 1 1 1
+m "bk" 0 2
+g 1 1 1
+m "bkbckc" 0 6
+g 1 3 4
+m "bckbk" 0 5
+g 1 4 4
+m "bkbckbk" 0 7
+g 1 6 6
+m "bckc" 0 4
+g 1 1 2
+n "k"
+
+# r403: a second reference to the name: its kept sum.
+# pcre2-only
+pattern (?J)b+(?<n>k)?+(?<n>)\k<n>|c\k<n>
+features all
+m "bbk" 0 1
+g 1 -1 -1
+g 2 1 1
+n "bk"
+m "bbkk" 0 4
+g 1 2 3
+g 2 3 3
+m "bbkkk" 0 4
+g 1 2 3
+g 2 3 3
+m "b" 0 1
+g 1 -1 -1
+g 2 1 1
+m "kbbkbb" 1 2
+g 1 -1 -1
+g 2 2 2
+m "bbkc" 0 1
+g 1 -1 -1
+g 2 1 1
+n "c"
+
+# r403: the same, two groups that can both be empty.
+# pcre2-only
+pattern (?J)b+(?<n>k*+)(?<n>c?)\k<n>|c\k<n>
+features all
+m "bbk" 0 1
+g 1 1 1
+g 2 1 1
+n "bk"
+m "bbkk" 0 1
+g 1 1 1
+g 2 1 1
+m "bbkkk" 0 1
+g 1 1 1
+g 2 1 1
+m "b" 0 1
+g 1 1 1
+g 2 1 1
+m "kbbkbb" 1 2
+g 1 2 2
+g 2 2 2
+m "bbkc" 0 1
+g 1 1 1
+g 2 1 1
+n "c"
+
+# r403: the name read before and after its groups.
+# pcre2-only
+pattern (?J)c\k<n>k|b+(?<n>k)?+(?<n>)\k<n>|k\k<n>
+features all
+m "bbk" 0 1
+g 1 -1 -1
+g 2 1 1
+n "bk"
+m "bbkk" 0 4
+g 1 2 3
+g 2 3 3
+m "bbkkk" 0 4
+g 1 2 3
+g 2 3 3
+m "b" 0 1
+g 1 -1 -1
+g 2 1 1
+m "kbbkbb" 1 2
+g 1 -1 -1
+g 2 2 2
+m "bbkc" 0 1
+g 1 -1 -1
+g 2 1 1
+n "c"
+
+# r403: written possessive; a harmless-cut removal must not take the cut away.
+pattern b++(k*+)\1
+features all
+n "bbk"
+n "bk"
+n "bbkk"
+n "bbkkk"
+m "b" 0 1
+g 1 1 1
+m "kbbkbb" 4 6
+g 1 6 6
+n "bbkc"
+n "c"
+
+# r403: the same, a loop that sets the group.
+pattern (?:b(c?)k)++\1
+features all
+n "bkbck"
+m "bk" 0 2
+g 1 1 1
+m "bkbckc" 0 6
+g 1 3 4
+m "bckbk" 0 5
+g 1 4 4
+m "bkbckbk" 0 7
+g 1 6 6
+m "bckc" 0 4
+g 1 1 2
+n "k"
+
+# r403: the same, from no pass up.
+pattern b*+(k*+)\1
+features all
+m "bbk" 3 3
+g 1 3 3
+m "bk" 2 2
+g 1 2 2
+m "bbkk" 4 4
+g 1 4 4
+m "bbkkk" 5 5
+g 1 5 5
+m "b" 0 1
+g 1 1 1
+m "kbbkbb" 4 6
+g 1 6 6
+m "bbkc" 3 3
+g 1 3 3
+m "c" 0 0
+g 1 0 0
+
+# r403: the same, written atomic.
+pattern (?>b+)(k*+)\1|bbk
+features all
+m "bbk" 0 3
+g 1 -1 -1
+n "bk"
+m "bbkk" 0 3
+g 1 -1 -1
+m "bbkkk" 0 3
+g 1 -1 -1
+m "b" 0 1
+g 1 1 1
+m "kbbkbb" 1 4
+g 1 -1 -1
+m "bbkc" 0 3
+g 1 -1 -1
+n "c"
+
+# r403: a loop further out sets the group again (wider than the proof needs).
+pattern (?:(k?)b+\1)+
+features all
+m "bbk" 0 2
+g 1 0 0
+m "bk" 0 1
+g 1 0 0
+m "bbkk" 0 2
+g 1 0 0
+m "bbkkk" 0 2
+g 1 0 0
+m "b" 0 1
+g 1 0 0
+m "kbbkbb" 0 6
+g 1 4 4
+m "bbkc" 0 2
+g 1 0 0
+n "c"
+
+# r403: the same, a reference after the loop.
+pattern (?:(k?)b+\1)+c\1
+features all
+n "bbk"
+n "bk"
+n "bbkk"
+n "bbkkk"
+n "b"
+n "kbbkbb"
+n "bbkc"
+n "c"
+
+# r403: an ordinary shape, a repeated item with an optional quote.
+pattern (?:\s+(\w+)=(["']?)\w+\2)*
+features all
+m " a=b" 0 4
+g 1 1 2
+g 2 3 3
+m " a=\x22b\x22 c=d" 0 10
+g 1 7 8
+g 2 9 9
+m " a='b'" 0 6
+g 1 1 2
+g 2 3 4
+m " a=\x22b" 0 0
+g 1 -1 -1
+g 2 -1 -1
+m " aa=bb cc=\x22dd\x22" 0 14
+g 1 7 9
+g 2 10 11
+m "x" 0 0
+g 1 -1 -1
+g 2 -1 -1
+m " =b" 0 0
+g 1 -1 -1
+g 2 -1 -1
+
+# r403: the same, possessive.
+pattern (?:\s+(\w+)=(["']?)\w+\2)*+>
+features all
+m " a=b>" 0 5
+g 1 1 2
+g 2 3 3
+m " a=\x22b\x22 c=d>" 0 11
+g 1 7 8
+g 2 9 9
+m " a=\x22b>" 5 6
+g 1 -1 -1
+g 2 -1 -1
+m ">" 0 1
+g 1 -1 -1
+g 2 -1 -1
+n " a=b c=d"
+
+# r403: an ordinary shape, a tag.
+pattern <(\w+)(?:\s+(\w+)=(["']?)[^\s"'>]+\3)*\s*>
+features all
+m "<a>" 0 3
+g 1 1 2
+g 2 -1 -1
+g 3 -1 -1
+m "<a b=c>" 0 7
+g 1 1 2
+g 2 3 4
+g 3 5 5
+m "<a b=\x22c\x22 d=e >" 0 14
+g 1 1 2
+g 2 9 10
+g 3 11 11
+n "<a b=\x22c>"
+m "<ab cd='e'>" 0 11
+g 1 1 3
+g 2 4 6
+g 3 7 8
+n "<a b=>"
+
+# r403: an ordinary shape, a comma list.
+pattern (?:,(["']?)[^,"']*\1)*
+features all
+m ",a" 0 2
+g 1 1 1
+m ",\x22a\x22,b" 0 6
+g 1 5 5
+m ",'a',\x22b\x22" 0 8
+g 1 5 6
+m ",a'" 0 2
+g 1 1 1
+m ",," 0 2
+g 1 2 2
+m "x" 0 0
+g 1 -1 -1
+
+# r403: an ordinary shape, signed numbers.
+pattern (\w+)(?:,(-?)\d+\2)*
+features all
+m "a,1" 0 3
+g 1 0 1
+g 2 2 2
+m "a,-1-,2" 0 7
+g 1 0 1
+g 2 6 6
+m "a,-1" 0 1
+g 1 0 1
+g 2 -1 -1
+m "ab,12,34" 0 8
+g 1 0 2
+g 2 6 6
+m "a," 0 1
+g 1 0 1
+g 2 -1 -1
+m "a" 0 1
+g 1 0 1
+g 2 -1 -1
+
+# r403: an ordinary shape, a quoted word.
+pattern (?>(["']?))\w+\1
+features all
+m "a" 0 1
+g 1 0 0
+m "\x22a\x22" 0 3
+g 1 0 1
+m "'ab'" 0 4
+g 1 0 1
+m "\x22a" 1 2
+g 1 1 1
+m "a\x22" 0 1
+g 1 0 0
+m "'a\x22" 1 2
+g 1 1 1
+
+# r403: an ordinary shape, repeated strings.
+pattern (?:"(\w*)"\s*)+\1
+features all
+n "\x22a\x22"
+m "\x22a\x22 \x22b\x22b" 0 8
+g 1 5 6
+m "\x22a\x22 \x22\x22" 0 6
+g 1 5 5
+m "\x22\x22" 0 2
+g 1 1 1
+m "\x22ab\x22ab" 0 6
+g 1 1 3
+n "\x22a"
+
+# r403: the group is set through a call.
+# pcre2-only
+pattern b+((?2))\1(?(DEFINE)(k*+))
+features all
+m "bbk" 0 1
+g 1 1 1
+g 2 -1 -1
+n "bk"
+m "bbkk" 0 1
+g 1 1 1
+g 2 -1 -1
+m "bbkkk" 0 1
+g 1 1 1
+g 2 -1 -1
+m "b" 0 1
+g 1 1 1
+g 2 -1 -1
+m "kbbkbb" 1 2
+g 1 2 2
+g 2 -1 -1
+m "bbkc" 0 1
+g 1 1 1
+g 2 -1 -1
+n "c"
+
+# r403: the group is set in a lookahead.
+pattern b+(?=(k*+))\1
+features all
+m "bbk" 0 3
+g 1 2 3
+m "bk" 0 2
+g 1 1 2
+m "bbkk" 0 4
+g 1 2 4
+m "bbkkk" 0 5
+g 1 2 5
+m "b" 0 1
+g 1 1 1
+m "kbbkbb" 1 4
+g 1 3 4
+m "bbkc" 0 3
+g 1 2 3
+n "c"
+
+# r403: the same, an option between.
+pattern b+(?=(k*+))c?\1
+features all
+m "bbk" 0 3
+g 1 2 3
+m "bk" 0 2
+g 1 1 2
+m "bbkk" 0 4
+g 1 2 4
+m "bbkkk" 0 5
+g 1 2 5
+m "b" 0 1
+g 1 1 1
+m "kbbkbb" 1 4
+g 1 3 4
+m "bbkc" 0 3
+g 1 2 3
+n "c"
+
+# r403: the lookahead in the other branch of the loop.
+pattern (?:cb+\1|(?=(k*))k)+
+features all
+m "kcbbk" 0 5
+g 1 0 1
+m "kcbb" 0 1
+g 1 0 1
+m "kcbk" 0 4
+g 1 0 1
+n "cbb"
+m "k" 0 1
+g 1 0 1
+m "kk" 0 2
+g 1 1 2
+
+# r403: a loop of one fixed count never gives back.
+pattern (?:c(k?)){2}b+\1
+features all
+n "cckb"
+m "ccbb" 0 4
+g 1 2 2
+m "ckckbk" 0 6
+g 1 3 4
+m "cckbk" 0 5
+g 1 2 3
+m "ccb" 0 3
+g 1 2 2
+n "cc"
+
+# r403: a fixed count under a loop that gives back.
+pattern (?:(?:b(c?)k){2})+\1
+features all
+n "bkbck"
+n "bk"
+m "bkbckc" 0 6
+g 1 3 4
+m "bckbk" 0 5
+g 1 4 4
+m "bkbckbk" 2 7
+g 1 6 6
+n "bckc"
+n "k"
+m "bkbkbkbk" 0 8
+g 1 7 7
+m "bkbckc" 0 6
+g 1 3 4
+m "bckbckc" 0 7
+g 1 4 5
+
+# r403: a count of one under a loop.
+pattern (?:(?:b(c?)k){1})+\1
+features all
+m "bkbck" 0 2
+g 1 1 1
+m "bk" 0 2
+g 1 1 1
+m "bkbckc" 0 6
+g 1 3 4
+m "bckbk" 0 5
+g 1 4 4
+m "bkbckbk" 0 7
+g 1 6 6
+m "bckc" 0 4
+g 1 1 2
+n "k"
+
+# r403: a group that is never set.
+pattern (?:b(c?)k){0}b+(k*+)\2
+features all
+m "bbk" 0 1
+g 1 -1 -1
+g 2 1 1
+n "bk"
+m "bbkk" 0 1
+g 1 -1 -1
+g 2 1 1
+m "b" 0 1
+g 1 -1 -1
+g 2 1 1
+m "kbbk" 1 2
+g 1 -1 -1
+g 2 2 2
+
+# r403: in an atomic group, a class loop.
+pattern (?>[bc]+(k*+)\1|bbk)c
+features all
+n "bbkc"
+n "bkc"
+n "bc"
+n "bbkkc"
+
+# r403: in a possessive group.
+pattern (b+(k*+)\2|bbk)++c
+features all
+n "bbkc"
+n "bkc"
+m "bc" 0 2
+g 1 0 1
+g 2 1 1
+n "bbkkc"
+n "bbkbbkc"
+
+# r403: Python answers differently from libpcre2 here; libpcre2 is pinned.
+# pcre2-only
+pattern (ck*?|k*+b){2}+\1+
+features all
+m "ckcc" 0 4
+g 1 2 3
+n "ckc"
+m "bcc" 0 3
+g 1 1 2
+m "cbb" 0 3
+g 1 1 2
+n "cc"
+n "bb"
+
+# r403: Python answers differently from libpcre2 here too; libpcre2 is pinned.
+# pcre2-only
+pattern (?:b++|(?:((?>k|))){2}(?:\1|c)){0,3}(?i:\1)
+features all
+m "bkk" 0 1
+g 1 0 0
+m "bk" 0 2
+g 1 2 2
+m "kk" 1 2
+g 1 2 2
+m "bbkk" 0 2
+g 1 0 0
+m "c" 0 0
+g 1 0 0
+m "kkc" 0 3
+g 1 3 3
+
 # utf8, a two-byte letter in the group.
 # pcre2-only
 pattern b+(é*+)\1

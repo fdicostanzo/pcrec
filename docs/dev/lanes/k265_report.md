@@ -30,7 +30,7 @@ start, against libpcre2 10.46 with NO_AUTO_POSSESS, and Python where it can say 
 | `&` operands | cannot stand beside a reference | refused |
 
 **Other readers of the same reasoning.** The fact is made at 1 site and read by 3 questions: the
-marking walk, the removal of a harmless cut (`pcrec_discharge_atomic`) and the callout refusal
+marking walk, the removal of a harmless cut (`pcrec_discharge_atomic`) and the advice in the callout refusal
 (`co_seal`), both through `pcrec_poss_survey`. All are fixed with it. `pcrec_uniq_iteration`
 (2 calls, src/opt/revdet.c) and `pcrec_revdet_first` ask about the loop's body, not what follows.
 No skip or prefilter reads ARM B's set: `first_of` is static to the file (grep `first_of`,

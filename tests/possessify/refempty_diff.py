@@ -14,6 +14,9 @@ before the loop or cannot be empty.
   refempty_diff.py --random N [--seed S]   N random patterns instead
   refempty_diff.py --file F        one pattern a line
   -v                               every wrong row, not the first 20
+The suite runs its `++`/`*+`/atomic rows a second time under
+--harness=no-possessify, in the same pool: there the marking walk cannot put
+back a cut that the harmless-cut removal took away wrongly.
 Env: PCREC, CC, PROCS, GENCFLAGS, PCRE2_CFLAGS, PCRE2_LIBS (run_refempty.sh
 resolves them). `PCREC_ARGS` is added to every compile."""
 import argparse
@@ -202,7 +205,28 @@ OTHER = [
     'b+(?=(k*))\\1', 'b+(?=(k*)\\1)', 'b+(k*+)(?=\\1)', 'b+(k*+)(?!\\1c)',
     'b*+(k*+)\\1', '(?>b+)(k*+)\\1', '(?>(?:b(c?)k)+)\\1',
     'b+((k*+)|c)\\2', 'b+(?:(k*+)|c)\\1',
+    # review r403
+    'b+(k*+)\\1|c\\1', '(?:b+(k*+)\\1|kk\\1)', 'b+(k*+)\\1(?:c\\1)?',
+    '(?:b(c?)k)+\\1|k\\1', '(?J)b+(?<n>k)?+(?<n>)\\k<n>|c\\k<n>',
+    '(?J)b+(?<n>k*+)(?<n>c?)\\k<n>|c\\k<n>',
+    '(?J)c\\k<n>k|b+(?<n>k)?+(?<n>)\\k<n>|k\\k<n>',
+    'b++(k*+)\\1', '(?:b(c?)k)++\\1', '(?>b+)(k*+)\\1|bbk',
+    '(?:(k?)b+\\1)+', '(?:(k?)b+\\1)+c\\1',
+    'b+((?2))\\1(?(DEFINE)(k*+))', 'b+(?=(k*+))\\1', 'b+(?=(k*+))c?\\1',
+    '(?:cb+\\1|(?=(k*))k)+', '(?:c(k?)){2}b+\\1', '(?:(?:b(c?)k){2})+\\1',
+    '(?:(?:b(c?)k){1})+\\1', '(?:b(c?)k){0}b+(k*+)\\2',
+    '(?>[bc]+(k*+)\\1|bbk)c', '(b+(k*+)\\2|bbk)++c',
 ]
+# Python answers these two differently from libpcre2 (r403, cause not looked
+# for), so only libpcre2 judges them.
+PY_DIFFERS = ['(ck*?|k*+b){2}+\\1+',
+              '(?:b++|(?:((?>k|))){2}(?:\\1|c)){0,3}(?i:\\1)']
+OTHER += PY_DIFFERS
+# the rows that write a cut are run a second time with possessify denied;
+# DENIED_FLOOR is how many there are at least (1003, 2026-12-27)
+CUTS = re.compile(r'[+*?}]\+|\(\?>')
+DENY = '--harness=no-possessify'
+DENIED_FLOOR = 990
 
 
 def population():
@@ -241,7 +265,13 @@ def main():
     for i, (p, alpha, enc) in enumerate(pats):
         utf = enc == 'utf8'
         rows.append(dict(i=i, p=p, alpha=alpha, utf=int(utf), ml=a.ml,
-                         args=['-e', 'utf8'] if utf else [], py=not utf and py_can(p)))
+                         args=['-e', 'utf8'] if utf else [],
+                         py=not utf and p not in PY_DIFFERS and py_can(p)))
+    denied = 0
+    if not (a.random or a.file):
+        for r in [r for r in rows if CUTS.search(r['p'])]:
+            rows.append(dict(r, i=len(rows), args=r['args'] + [DENY], py=False))
+            denied += 1
     procs = int(os.environ.get('PROCS') or os.cpu_count())
     res = []
     with tempfile.TemporaryDirectory(prefix='refempty.') as tmp:
@@ -254,7 +284,9 @@ def main():
     wrong = [x for x in kind['row'] if x[4]]
     pybad = [x for x in kind['row'] if x[6] and x[6][0]]
     for x in wrong if a.v else wrong[:20]:
-        print('WRONG %s  %d of %d  %s' % (rows[x[1]]['p'], x[4], x[2], ' '.join(x[5])))
+        r = rows[x[1]]
+        print('WRONG %s%s  %d of %d  %s' % (
+            r['p'], '  [%s]' % DENY if DENY in r['args'] else '', x[4], x[2], ' '.join(x[5])))
     for x in pybad if a.v else pybad[:20]:
         print('PYTHON-DIFFERS %s  %d  %s' % (rows[x[1]]['p'], x[6][0], x[6][1]))
     for x in kind['broken'][:20]:
@@ -266,6 +298,7 @@ def main():
         sum(1 for x in kind['row'] if x[6]), len(pybad)))
     armed = sum(1 for x in kind['row'] if x[7] & 4)
     print('refempty: %d rows a reference made possessive; %d patterns WRONG' % (armed, len(wrong)))
+    print('refempty: %d rows run again with %s' % (denied, DENY))
     fails = len(wrong) + len(kind['broken'])
     lost = len(rows) - len(kind['row']) - len(kind['broken'])
     if a.random or a.file:
@@ -281,6 +314,9 @@ def main():
     if pybad:
         print('FAIL: Python and libpcre2 differ on %d rows' % len(pybad))
         fails += len(pybad)
+    if denied < DENIED_FLOOR:
+        print('FAIL: %d rows ran with %s, the floor is %d' % (denied, DENY, DENIED_FLOOR))
+        fails += 1
     if armed < ARMED_FLOOR and not EXTRA:
         print('FAIL: the arm fires on %d rows, the floor is %d' % (armed, ARMED_FLOOR))
         fails += 1
