@@ -425,6 +425,11 @@
 #     the corpus, asked against libpcre2, and its witnesses in a check build
 #     of the sabotaged tree. Its own arm because no suite that compiles with
 #     the shipped pcrec meets the form. Registered before S5600.
+#   spanstore — added 2026-12-27 ([ENG-TDFA], D241, lane caprepb); runs
+#     tests/captures/run_span_store.sh: the end of a span is stored as
+#     unsigned, read in the emitted text, in -Wconversion and in gcc's machine
+#     code. Its own arm because a joined store is only slow: no answer shows it.
+#     Registered before S5790.
 #   nomatchcaps — added 2026-09-30 (K78, lane k78); runs
 #     tests/codegen/run_nomatch_caps.sh: every entry that takes a caps array,
 #     on a sentinel-filled array, must leave it untouched on every
@@ -4004,6 +4009,15 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/vmfree.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/vmfree.log" | grep -oE '[0-9]+')"
                 score_arm "$work/vmfree.log" "$f" "vmfree:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            spanstore)
+                # [ENG-TDFA] tests/captures/run_span_store.sh -- see the
+                # vocabulary entry above.
+                PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" \
+                    "${ARMT[@]}" bash "$tree/tests/captures/run_span_store.sh" > "$work/spanstore.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/spanstore.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/spanstore.log" | grep -oE '[0-9]+')"
+                score_arm "$work/spanstore.log" "$f" "spanstore:${f:-ERR}fail/${p:-?}pass"
                 ;;
             nomatchcaps)
                 # K78 tests/codegen/run_nomatch_caps.sh — see the vocabulary

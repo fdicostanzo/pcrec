@@ -45,6 +45,9 @@ expectations" section.
   build; run by `make test-anchored-match`. Its parts: `split_check.py` (the check: what is compared, floors),
   `split_cases.tsv` (hand-written patterns: form, stamps, records); `split_entries.c` (an artifact that exports the search
   alone); it asks through `fixed_drv.c` and `fixed_oracle.c`.
+- `run_span_store.sh` — the end of a span is stored as unsigned, so gcc does not join it with the start
+  (`docs/design/dfa_engine/capture_repairs.md` §1): text, `-Wconversion`, gcc's machine code; run by
+  `make test-anchored-match`. Its part: `span_store_check.py` (the witnesses and their controls).
 
 ## Conventions
 
