@@ -30,7 +30,7 @@ oracles) | `not-a-bug` (looked suspicious, resolved as correct behavior).
 
 ## U1 — PCRE2 10.46: `{0}`-quantified anchor group wrongly anchors the pattern
 
-- **Status**: suspected-bug, NOT FILED, no upstream report found (searched 2026-12-27). Smallest form: `(|^){0}b` on `ab`,
+- **Status**: suspected-bug, FILED 2026-12-27 as PCRE2 #1218 (ours), open. Smallest form: `(|^){0}b` on `ab`,
   no match by interpreter and JIT, `PCRE2_NO_START_OPTIMIZE` included; right is (1,2), as Perl 5.40 and Python say. Still in 10.50 (run 2026-12-27; `/I` shows "Overall options: anchored")
 - **Found**: 2026-08-09, M2.5 differential fuzzer (seed 2), minimized by the
   fuzzer agent; independently verified against `libpcre2-8.so.0` 10.46.
@@ -1001,7 +1001,7 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U22 — libpcre2 10.46: `\p{Bidi_Mirrored}` omits 126 code points the Unicode data marks mirrored ([UPROP-MORE], lane upropb, 2026-10-24)
 
-- **Status**: suspected-bug, NOT FILED, no upstream report found (searched 2026-12-27); still in 10.50, Unicode 17 (run 2026-12-27: 428 members, the same 126 missing; Perl 5.40 has them) (candidate;
+- **Status**: suspected-bug, FILED 2026-12-27 as PCRE2 #1219 (ours), open; still in 10.50, Unicode 17 (run 2026-12-27: 428 members, the same 126 missing; Perl 5.40 has them) (candidate;
   the cause below is a reading, not a measurement).
 - **Repro** (libpcre2-8 10.46, Unicode 16.0.0, `PCRE2_UTF`): sweep every code
   point against `\p{Bidi_Mirrored}`: 428 members. `UnicodeData.txt` field 9 =
