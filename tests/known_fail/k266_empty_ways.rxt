@@ -1,0 +1,114 @@
+# K266 (docs/dev/known_issues.md): a loop body that passes a place empty in two ways, one of them setting a
+# group, is made possessive though a later reference tells the ways apart. The answers here are libpcre2 10.46's
+# (the right ones). The K266 fix moves this file and its .gen.py to tests/shown/.
+
+pattern (?:b(?:|())k){2}\1
+features all
+m "-- bkbk --" 3 7
+g 1 6 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bkbk \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 13 13
+n "bkb k"
+n ""
+n "bk"
+m "bkbkbk" 0 4
+g 1 3 3
+ms 1 "bkbkbk" 2 6
+g 1 5 5
+ms 2 "bkbkbk" 2 6
+g 1 5 5
+mg "bkbk ; bkbk ; bkbk" 3
+
+# pcre2-only
+pattern (?:b(?:|())k){2}\1
+features all
+encoding utf8
+m "-- bkbk --" 3 7
+g 1 6 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bkbk \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 13 13
+n "bkb k"
+n ""
+n "bk"
+m "bkbkbk" 0 4
+g 1 3 3
+ms 1 "bkbkbk" 2 6
+g 1 5 5
+ms 2 "bkbkbk" 2 6
+g 1 5 5
+mg "bkbk ; bkbk ; bkbk" 3
+
+pattern (?:b()??k){2}\1
+features all
+m "-- bkbk --" 3 7
+g 1 6 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bkbk \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 13 13
+n "bkb k"
+n ""
+n "bk"
+m "bkbkbk" 0 4
+g 1 3 3
+ms 1 "bkbkbk" 2 6
+g 1 5 5
+ms 2 "bkbkbk" 2 6
+g 1 5 5
+mg "bkbk ; bkbk ; bkbk" 3
+
+# pcre2-only
+pattern (?:b()??k){2}\1
+features all
+encoding utf8
+m "-- bkbk --" 3 7
+g 1 6 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bkbk \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 13 13
+n "bkb k"
+n ""
+n "bk"
+m "bkbkbk" 0 4
+g 1 3 3
+ms 1 "bkbkbk" 2 6
+g 1 5 5
+ms 2 "bkbkbk" 2 6
+g 1 5 5
+mg "bkbk ; bkbk ; bkbk" 3
+
+pattern (?:b(?:|())k)+c\1
+features all
+m "-- bkbkc --" 3 8
+g 1 6 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bkbkc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 13 13
+n "bkbk"
+n ""
+m "bkc" 0 3
+g 1 1 1
+m "bkbkbkc" 0 7
+g 1 5 5
+ms 1 "bkbkbkc" 2 7
+g 1 5 5
+ms 2 "bkbkc" 2 5
+g 1 3 3
+mg "bkbkc ; bkbkc ; bkbkc" 3
+
+# pcre2-only
+pattern (?:b(?:|())k)+c\1
+features all
+encoding utf8
+m "-- bkbkc --" 3 8
+g 1 6 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 bkbkc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+g 1 13 13
+n "bkbk"
+n ""
+m "bkc" 0 3
+g 1 1 1
+m "bkbkbkc" 0 7
+g 1 5 5
+ms 1 "bkbkbkc" 2 7
+g 1 5 5
+ms 2 "bkbkc" 2 5
+g 1 3 3
+mg "bkbkc ; bkbkc ; bkbkc" 3
+

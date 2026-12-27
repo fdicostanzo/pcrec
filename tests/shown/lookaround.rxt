@@ -146,3 +146,58 @@ n "aaaaaaaa"
 n ""
 mg "aaaa@ ; aaaa@ ; aaaa@" 1
 
+# pcre2-only
+pattern ^\w+(?<=ab)c
+features all
+m "xabc --" 0 4
+m "xabc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 4
+n "abxc"
+n ""
+m "abc" 0 3
+n " xabc"
+ns 1 "xabc"
+ns 1 "abc abc"
+mg "xabc ; xabc ; xabc" 1
+
+# pcre2-only
+pattern ^\w+(?<=ab)c
+features all
+encoding utf8
+m "xabc --" 0 4
+m "xabc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 4
+n "abxc"
+n ""
+m "abc" 0 3
+n " xabc"
+ns 1 "xabc"
+ns 1 "abc abc"
+mg "xabc ; xabc ; xabc" 1
+
+# pcre2-only
+pattern (?<=(?<!x)a\w)éaca
+features all
+m "-- aa\xc3\xa9aca --" 5 10
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 aa\xc3\xa9aca \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 12 17
+n " xaa\xc3\xa9aca"
+n ""
+m "ab\xc3\xa9aca" 2 7
+ns 4 " xaa\xc3\xa9aca"
+ms 4 " yaa\xc3\xa9aca" 4 9
+ns 3 " xaa\xc3\xa9aca"
+mg "aa\xc3\xa9aca ; aa\xc3\xa9aca ; aa\xc3\xa9aca" 3
+
+# pcre2-only
+pattern (?<=(?<!x)a\w)éaca
+features all
+encoding utf8
+oracle none U29: libpcre2 UTF interpreter; expectations are its byte mode
+m "-- aa\xc3\xa9aca --" 5 10
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 aa\xc3\xa9aca \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 12 17
+n " xaa\xc3\xa9aca"
+n ""
+m "ab\xc3\xa9aca" 2 7
+ns 4 " xaa\xc3\xa9aca"
+ms 4 " yaa\xc3\xa9aca" 4 9
+ns 3 " xaa\xc3\xa9aca"
+mg "aa\xc3\xa9aca ; aa\xc3\xa9aca ; aa\xc3\xa9aca" 3
+
