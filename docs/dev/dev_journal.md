@@ -30105,3 +30105,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 15:30 caprepb cloud test 9b812a566 complete: red only in the two known shards (memfn-arch wording, twin pins), both repaired on lane/caprepc. Waits for copy-loop-price.
 - 15:31 OWNER: "copy-loop-price: yes" = D245; the by-value entry is an [IFACE-PUSH] candidate. He asked whether the reader is the caller: yes for rx_search; in rx_next_n our own step rereads the end, which the repair also mends (61 to 56).
 - 15:31 LANE stackd27 (sonnet): one landing stack off main: landu1, caprepc, k266 (with k265b), shown4, mactools; pins regenerated once; the cloud is dispatched once, after r404 and r406.
+- 15:31 CRITIC r406: mactools and shown4 LAND WITH LISTED FIXES (a SIMD unit that ran nothing said PASS; mentioned_patterns.py misses 559 of 6,842 patterns and every fenced block; one of two p2gen forms goes): R-1 to stackd27.
