@@ -1,6 +1,7 @@
 # Two repairs before the timing night of the DFA captures
 
-Status: DRAFT, 2026-12-27, lane caprep; waits for its critic round. Go for the build: D241. Causes: `docs/dev/lanes/capwhy_report.md` B and C.
+Status: RULED, 2026-12-27: review r400 (`docs/dev/reviews/2026-12-27-r400-capture-repairs.md`), its findings F1 to F7 folded in here.
+Go for the build: D241; repair 1 is built first (lane caprepb), repair 2 after it (D241 addendum 1). Causes: `docs/dev/lanes/capwhy_report.md` B and C.
 
 ## The owner's page
 
@@ -9,7 +10,8 @@ Some patterns get slower when the fast engine fills in their groups. Two of the 
 **1. Writing down the answer.** For `(dog|cat|bird|fish)` the C compiler packs the match's start and end together and stores them
 in one go. The next search needs the end and waits until it is unpacked. We will write the end as an unsigned number and the
 start as a signed one: the same bytes, but gcc only packs neighbours of one type. In all 542 patterns that change engine the
-packing in the search is gone (254 had it). Finding every match of that pattern went from 15.0 to 7.7 microseconds in a quick run.
+packing in the search is gone (254 had it). In a quick run, finding every match of that pattern takes half the time through
+`rx_next_n` (15.0 to 7.7 microseconds), and about a tenth less through `rx_next` or a loop over `rx_search`.
 
 **2. Looking behind twice.** For `((?<=foo)bar)` the search finds `foobar` in one go, then reads `foo` again to know where it
 stands. The first look has settled that, so pcrec can write the answer into the program. Both repairs together: 10.2 to 6.0
@@ -18,7 +20,9 @@ microseconds in the same quick run. These runs are hints; the timing night decid
 **What you should know.** Repair 2 reaches 3 of the 12 capture patterns that read twice. In the others the first look does not
 settle the question, as in `((?<!abc)z)`. It also reaches 117 patterns as they are compiled today, `(?<=foo)bar` among them.
 Repair 1 changes the C text of every pattern the fast engine searches. The search itself then rarely compiles differently;
-the find-all functions around it do, by a few instructions. So the night must time today's patterns too.
+the find-all functions around it do, by a few instructions. So the night must time today's patterns too. One use gets slower: a
+program that reads a match's start and end as ONE 16-byte vector now waits for two stores (1.06 to 1.24 times in quick runs).
+Patterns without groups whose matches are not empty have behaved that way all along; we accept it.
 
 ## 0. Goals, in order
 
@@ -41,14 +45,15 @@ when both values are the same (an empty match, `\z`): that is how 88 of today's 
 ### 1.2 The form
 
     capture_spans[0][0] = (ptrdiff_t)match_start_position;
-    *(unsigned __PTRDIFF_TYPE__ *)&capture_spans[0][1] = (ptrdiff_t)match_end_position;
+    *(unsigned __PTRDIFF_TYPE__ *)&capture_spans[0][1] = (unsigned __PTRDIFF_TYPE__)((ptrdiff_t)match_end_position);
 
 - **It is plain C.** An object may be accessed through the unsigned type that corresponds to its own (C11 6.5¶7), and the
   stored value reads back unchanged, `PCREC_UNSET` included. `__PTRDIFF_TYPE__` is predefined by gcc and clang and makes the type
   the corresponding one by construction; `size_t` would be right on most targets only.
 - **That it helps is a property of gcc**, so section 3 checks it. The text names no compiler and asks for no flag.
 - Every span end the writer writes takes this form, group 0's and each fixed group's. Neighbouring slots then never share a type.
-- The value is cast to the slot's type as well, so that `-Wconversion` stays silent, as it is on today's text.
+- The value is cast to the unsigned type too, around the WHOLE of it (`end - 3` and `PCREC_UNSET` included). Without that cast gcc and
+  clang warn under `-Wconversion` (r400 F1: 2 warnings where today's text has none), and a user with `-Werror` loses the build.
 
 ### 1.3 What was tried
 
@@ -79,10 +84,15 @@ The iterator reads the end back from `c[0][1]`. Two questions:
   is not always forwarded: 51 default artifacts got a store followed by a reload of the same slot. With the read spelled as the write,
   none has it. The step does so where the DFA writer wrote the span; a step over the VM's search keeps today's text.
 
+**A caller that reads the span as one vector** (r400 F3) and takes its next start from it waits for the two stores: hints 1.24 on
+`(a(b(c)d)e)`, 1.16 on `\b`, 1.15 on `(?m)$`, 1.08 on `(dog|cat|bird|fish)`. A `memcpy` of the span with the start read from the array does
+not lose. Accepted: group-free patterns with non-empty matches store in two today.
+
 ### 1.5 The build
 
-- One function in `src/gen/emit_dfa.c` returns the text of span slot (group, side). `emit_group0`, `emit_fixed_group_fill` and
-  `emit_step` use it; `emit_step` is told by `PcrecIterText` who wrote the span. `emit_dead_group_fill` stays: it stores constants, and nothing waits.
+- One function in `src/gen/emit_dfa.c`, `pcrec_span_slot`, returns the text of span slot (group, side); one beside it, `span_store`, the whole
+  statement that writes a value there. `emit_group0` and `emit_fixed_group_fill` write through `span_store`, `emit_step` reads through
+  `pcrec_span_slot`, told by `PcrecIterText` who wrote the span. `emit_dead_group_fill` stays: it stores constants, and nothing waits.
 - No condition on the number of groups: the empty-match case above shows that one pair joins too.
 - Comment in the artifact: one line, "the end is stored as unsigned so that the compiler keeps the two stores apart".
 
@@ -115,11 +125,14 @@ landing it yields.* It is stated by the row whose skip lands, and read by the wr
 |---|---|---|
 | inside the run's verified stretch, `run.ver_lo` for `ver_len` | the run's position sets | in the kit's reply |
 | 0, a one-byte landmark | that byte | known |
-| -1 .. -w, the context | the context's sets, only where the kit's row is PC1 | **not in any reply** |
+| -1 .. -w, the context | pcrec's own sets, only where the kit's row is PC1 | the sets known; **PC1 or not: in no reply** |
 
-**The kit's part (a request, main files it).** `mf_result` gains the landmark's per-offset proof in the shape `mf_class.proof` has: the
-sets the committed text tests at every hit it hands over. It belongs to the define's result, not to `mf_class`: PC1 is decided at the define only,
-and a trace build demands that an ask and a define give equal classes. Of the 117 default patterns, 32 need only the run's stretch and can be built without the kit.
+**The kit's part (a request, main files it when repair 2 starts): ONE yes/no field of `mf_result`**, "the landmark's stated context is tested", 0 when
+undecided or PC2, filled where the kit decides `pc` (r400 F4). The context is pcrec's own statement (`kit_pres_ctx`), and the kit checks
+all of it (PC1) or none (PC2). So pcrec has the sets, and `PcrecBehind` is derived from that statement and two replies (`run.ver_lo`/`ver_len`
+and this field); a proof copied back would state the same sets twice. If the kit ever checks part of a context, the field becomes a width.
+It belongs to the define's result, not to `mf_class`: PC1 is decided at the define only, and a trace build demands that an ask and a define
+give equal classes. Of the 117 default patterns, 32 need only the run's stretch and can be built without the kit.
 
 ### 2.3 Each place a start is written
 
@@ -150,9 +163,17 @@ argument about the language is needed, and `s0-fresh`, the accept replay and the
 - `seed_cell_at` (restart) and the entry's initializer ask `landing_state` first and write the number.
 - **The unused tables must go**, or the harness's `-Werror` refuses the artifact (seen in the trial). The start column is written in
   the body, after the skip is defined: it is left out where no start reads it. 19 default patterns have only one of the two places constant and keep it.
-- **The priming walk and its tables stand ABOVE the skip in the file**, before the kit has decided. Build: write the body into a buffer
-  first, then the walk's tables for the sides `seed_prime_call` really asked for, then splice the body. `prime_machine_walked`, the
-  prediction of that set, is then deleted. This step lands first and alone; its artifacts must be byte-equal to main's.
+- **The priming walks and their tables stand ABOVE the skip in the file**, before the kit has decided. `prime_pool_emit` runs once, before
+  ALL entries, and its walks are called by the search, by match-here (`Job.adfa`) and by the find-all retry (`Job.nedfa`, written last). Build:
+  buffer everything from today's `prime_pool_emit` call to the last entry (in a split: the prefilter's entry), then write the walks' tables for
+  the sides `seed_prime_call` really asked for, then splice the buffer. `prime_machine_walked`, the prediction of that set, is then deleted;
+  `dfa_walks` stays, the iterator and the retry ask it. Three things hang on the order (r400 F5):
+  1. `prime_walk_emitted[]`, which `seed_prime_call` reads, is false while the body is written, so every primed compile would end in the
+     internal error: the flag must come to mean "asked for";
+  2. the first to ask the table pool for a content names it, so the walks' asks stay in `machines[]` order, for byte equality;
+  3. the second `pcrec_tbl_emit` (the character-stepped tables) flushes whatever is pending into the buffer it is called on.
+
+  This step lands first and alone; its artifacts must be byte-equal to main's.
 
 ### 2.6 Reach, and what stays
 
@@ -168,15 +189,20 @@ The other splits with a primed start keep today's read: three negative lookbehin
 a `c` the state depends on the byte before), two with a set at each place (`((?<=ab|cd)z)`: the test lets `ad` through).
 Default patterns that stay for the last two reasons: 37 and 17. They are listed, not designed.
 
+**What users write** (r400 F6; the corpus holds odd lookbehinds). Ordinary ones get the constant at both places in a split: `(?<=foo)(bar)`,
+`(?<=foo)(bar|baz)`, `(?<=foo)(ba[rz])`, `((?<=foo)bar)`. The likewise common `(?<=id=)(\d+)`, `(?<=@)([a-z]+)` and `(?<==)(\w+)` are out of reach for
+another reason: their skip looks for the lookbehind's own first byte, so there is no hand-over; `(?<=id=)(\d+)` reads the primed start once per search.
+
 ## 3. Checks the build needs
 
-Sabotage rows are TBD (S5770 on).
+Repair 1's sabotage rows are S5790 on (lane caprepb's report has the list); repair 2's are TBD.
 
 | check | goes red when |
 |---|---|
-| **R1, the text:** `success_writer_scan.py` also demands that every write of a slot `[k][1]` in a listed DFA writer goes through the slot function | a new site or a new writer spells the end itself |
+| **R1, the text:** `success_writer_scan.py` counts the `span_store` calls of each writer beside its literal writes. The value and slot of such a call are arguments, which the scan cannot read in a literal (`"%s = "`, r400 F2), so it refuses a slot text and a `"%s = "` in a writer that are not `span_store`'s | a new site or a new writer spells the end itself |
+| **R1, warnings:** the witnesses' artifacts built with `-Wconversion -Werror` by gcc and clang | the cast on the value is lost, whole or in part |
 | **R1, the machine code:** 12 witnesses (each finish that writes a span, the match-here delegate, an empty match, 1 to 4 groups) at gcc -O2 and -O3: no two-register join in the search and iterator functions | gcc joins again, by a new site or a new gcc |
-| its control: the same text with the cast taken out must show the join in each witness | the detector or a witness has gone blind |
+| its control: the same text with the unsigned type taken out must show the join in each witness | the detector or a witness has gone blind |
 | **R1, the reader:** no store of a span slot followed by a load of it in those witnesses (`(?:a\|\|b)` has it with a signed read) | the step and the writer disagree on the type |
 | **R2, at run time:** test-only `--harness=landing-state-check` keeps today's read and traps where it differs from the constant; run over every mover's subjects | the constant is wrong, or the kit names a byte it does not test |
 | **R2, the answers:** every mover against libpcre2 from every start, with a search beginning inside the lookbehind's text | the same, by another road |
@@ -184,11 +210,17 @@ Sabotage rows are TBD (S5770 on).
 | **R2, the population:** floors 100 (default) and 3 (split); a floor on movers whose RESTART runs | the fact silently answers "nothing" |
 
 Plants: the constant one state off, at the entry and at the restart; "all rows" replaced by row 0 where m is short; the entry's rule dropped
-for K above 0; the round-up rule dropped; the context's sets read where the row is PC2; the cast dropped in group 0, in the fill, in the step.
-In the trial, the restart's constant planted wrong was caught in 24 of 120 patterns only: the others never restart on their
-subjects. So the restart needs subjects made for it: a false start, then a real match.
+for K above 0; the round-up rule dropped; the context's sets read where the row is PC2; the unsigned type dropped in group 0, in the fill, in the step; the cast on the value dropped.
+In the trial, the restart's constant planted wrong was caught in 24 of 120 patterns only (98 of 509 in the review's generated ones, r400 F7): the
+others never restart on their subjects. So the restart needs subjects made for it, a false start and then a real match, and its floor
+counts restarts REACHED per pattern, not patterns that have a restart.
 
-The R1 machine-code check runs on x86-64 gcc and says SKIP elsewhere.
+The R1 machine-code check runs on x86-64 with whatever gcc is there, CI's included, and says SKIP elsewhere: only gcc 15.2 and clang 21 were
+tried, and gcc's test of the types is only believed to be older (r400, "Not run").
+
+**The timing night's shapes** (r400 F3, F6), default: `(?m)$`, `\b`, `(?m)^`, `x*`, `(?:a||b)`, `b|c`, `foo`, `[a-z]+`, `\d+`, `dog|cat|bird`, and at least three
+of the longer bodies of section 4; the splits, with `(?<=id=)(\d+)` and `(?<=foo)(bar|baz)` among them. Each through `rx_next_n`, `rx_next`, NULL spans and
+a loop over `rx_search`.
 
 ## 4. What moves
 
@@ -221,7 +253,7 @@ The timing night needs R1 and R2c; R2b alone repairs none of the three splits.
 
 1. **Measurement regime.** RELEVANT only as a warning: every ns here is a hint (one text full of matches, warm, this Zen 4, gcc 15.2). Counts are read
    from compiler output. The verdict is the timing night's, default movers included (D241).
-2. **Independent control.** RELEVANT. R1: `-fno-tree-slp-vectorize` and the cast-free text. R2: the run-time read shares the priming table with the
+2. **Independent control.** RELEVANT. R1: `-fno-tree-slp-vectorize` and the text without the unsigned type. R2: the run-time read shares the priming table with the
    constant, so it checks the fact and the folding, not the table; libpcre2 checks the table. Populations are counted by compiling the corpus.
 3. **What moves on regeneration.** NOT RELEVANT: no table, measured constant or data file is added.
 
