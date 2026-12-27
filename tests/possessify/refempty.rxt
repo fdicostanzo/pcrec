@@ -5,8 +5,9 @@
 # marked "right before" answered wrongly before the fix.
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
-# p2probe) with its own auto-possessification off, which loses the match in
-# the block with two groups named n (docs/dev/upstream_issues.md U32). The sweep over every short text is run_refempty.sh.
+# p2probe). Three blocks with two groups named n ask it with (*NO_AUTO_POSSESS),
+# because its own auto-possessification loses their match
+# (docs/dev/upstream_issues.md U32). The sweep over every short text is run_refempty.sh.
 
 # The report.
 pattern b+(k*+)\1
@@ -305,6 +306,7 @@ g 1 2 3
 # pcre2-only
 pattern (?J)b+(?<n>k)?+(?<n>)\k<n>
 features all
+oracle none U32: libpcre2 auto-possessification loses this match; asked with (*NO_AUTO_POSSESS)
 m "bbk" 0 1
 g 1 -1 -1
 g 2 1 1
@@ -643,6 +645,7 @@ n "k"
 # pcre2-only
 pattern (?J)b+(?<n>k)?+(?<n>)\k<n>|c\k<n>
 features all
+oracle none U32: libpcre2 auto-possessification loses this match; asked with (*NO_AUTO_POSSESS)
 m "bbk" 0 1
 g 1 -1 -1
 g 2 1 1
@@ -693,6 +696,7 @@ n "c"
 # pcre2-only
 pattern (?J)c\k<n>k|b+(?<n>k)?+(?<n>)\k<n>|k\k<n>
 features all
+oracle none U32: libpcre2 auto-possessification loses this match; asked with (*NO_AUTO_POSSESS)
 m "bbk" 0 1
 g 1 -1 -1
 g 2 1 1

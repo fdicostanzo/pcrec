@@ -6,13 +6,13 @@ HEAD='''# tests/possessify/twoways.rxt -- K266 (lane k266): a loop whose body ca
 # answered wrongly before the fix.
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
-# p2probe) with its own auto-possessification off. The sweep over every short
+# p2probe). The sweep over every short
 # text is run_refempty.sh; a callout as the reader is in
 # tests/callouts/shapes.rxt.
 '''
 B=['bb','bbc','bbk','cbb','bcb','cbcb','bcbc','bbb','b']
 K=['bkbk','bkbkc','bck','bckbk','bkbck','bckbckc','bk']
-def b(p,c,s=B,**k): return dict(c=c,p=p,f='all',nap=1,s=s,**k)
+def b(p,c,s=B,**k): return dict(c=c,p=p,f='all',s=s,**k)
 UNSET_FIRST=['(?:|())','()??','(c?)??','(?:|(c?))','(c?){1,2}?','(c?)*?','(c?)+?','((c?))??','(?:c|())??',
              '(?:c?|())','(?:|()(?:|()))','(?:(?:|c)|())','(?:|()\\b)']
 SET_FIRST=['(?:()|)','()?','(c?)?','(c?){2}','(c?){1,2}','(c?)*','(c?)+','(?:(c?)|)','((c)?)?','(?:()|(c?))']

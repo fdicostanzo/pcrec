@@ -5,12 +5,14 @@ HEAD='''# tests/possessify/refempty.rxt -- K265 (lane k265): a loop, then a grou
 # marked "right before" answered wrongly before the fix.
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
-# p2probe) with its own auto-possessification off, which loses the match in
-# the block with two groups named n (docs/dev/upstream_issues.md U32). The sweep over every short text is run_refempty.sh.
+# p2probe). Three blocks with two groups named n ask it with (*NO_AUTO_POSSESS),
+# because its own auto-possessification loses their match
+# (docs/dev/upstream_issues.md U32). The sweep over every short text is run_refempty.sh.
 '''
 B=['bbk','bk','bbkk','bbkkk','b','kbbkbb','bbkc','c']
 L=['bkbck','bk','bkbckc','bckbk','bkbckbk','bckc','k']
-def b(p,c,s=B,**k): return dict(c=c,p=p,f='all',nap=1,s=s,**k)
+U32=dict(why='U32: libpcre2 auto-possessification loses this match; asked with (*NO_AUTO_POSSESS)',pre='(*NO_AUTO_POSSESS)')
+def b(p,c,s=B,**k): return dict(c=c,p=p,f='all',s=s,**k)
 BLOCKS=[
  b(r'b+(k*+)\1','The report.'),
  b(r'b*(k*+)\1','The loop may give back everything.'),
@@ -27,7 +29,7 @@ BLOCKS=[
  b(r'b+(k*+)(\1)\2','A reference to a group that holds the reference.'),
  b(r'b+(?i:(k*+))\1','The group is caseless.',B+['bbK']),
  b(r'b+(k*+)(?i:\1)','The reference is caseless.',B+['bbkK']),
- b(r'(?J)b+(?<n>k)?+(?<n>)\k<n>','The first SET group of the name is read, and it is the one under the cut.',po=1),
+ b(r'(?J)b+(?<n>k)?+(?<n>)\k<n>','The first SET group of the name is read, and it is the one under the cut.',po=1,orc=U32),
  b(r'(?>b+(k*+)\1|bbk)c','In an atomic group: a match that is not one.',['bbkc','bkc','bc','bbkkc']),
  b(r'(?:cb+|(?>(?:\1|k)(k*))){4}','The reference is in the cut with its group, and an outer loop comes back to it.',['kcbbk','kcbbkk','kcbk','kkkk']),
  b(r'(?:b(c?)k)+\1','No cut: the loop that gives back sets the group.',L),
@@ -47,9 +49,9 @@ BLOCKS=[
  b(r'(?:b+(k*+)\1|kk\1)','r403: the same, in two branches of a group.'),
  b(r'b+(k*+)\1(?:c\1)?','r403: the same, optional.'),
  b(r'(?:b(c?)k)+\1|k\1','r403: a second reference, the loop setting the group.',L),
- b(r'(?J)b+(?<n>k)?+(?<n>)\k<n>|c\k<n>','r403: a second reference to the name: its kept sum.',po=1),
+ b(r'(?J)b+(?<n>k)?+(?<n>)\k<n>|c\k<n>','r403: a second reference to the name: its kept sum.',po=1,orc=U32),
  b(r'(?J)b+(?<n>k*+)(?<n>c?)\k<n>|c\k<n>','r403: the same, two groups that can both be empty.',po=1),
- b(r'(?J)c\k<n>k|b+(?<n>k)?+(?<n>)\k<n>|k\k<n>','r403: the name read before and after its groups.',po=1),
+ b(r'(?J)c\k<n>k|b+(?<n>k)?+(?<n>)\k<n>|k\k<n>','r403: the name read before and after its groups.',po=1,orc=U32),
  b(r'b++(k*+)\1','r403: written possessive; a harmless-cut removal must not take the cut away.'),
  b(r'(?:b(c?)k)++\1','r403: the same, a loop that sets the group.',L),
  b(r'b*+(k*+)\1','r403: the same, from no pass up.'),
