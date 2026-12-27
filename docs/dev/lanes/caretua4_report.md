@@ -5,7 +5,8 @@
 - **Built:** a pattern with `^` on only some branches is searched in one pass by default. `-fno-one-pass-caret` (`PCREC_NO_ONE_PASS_CARET`, bit 60) brings the old search back for a pattern, to the byte. 26 of the 64 flag positions were free; 25 are now.
 - **Not built, by rule: the look before a repeated library call.** Every such call is written by the kit, so it is R-66's. The census, the count of movers and a trial patch are below. D243 wants it in first: land this after the kit's change.
 - **Movers**, of 6,879 corpus patterns: 124 (byte) and 125 (utf8). 97 of each get another search; the rest are split patterns that gain an `#include` line nobody needs. Captures off: 134 and 135. `--engine=vm`: none.
-- **Answers:** @@ANS@@
+- **Answers:** every mover equals libpcre2, in both encodings, with and without captures. Of 1,500 generated patterns none answers differently on and off.
+- **Found on the way, on main already: K265, a wrong answer.** `b+(k*+)\1` on `bbk` finds no match; libpcre2 and Python answer 0 to 1. No `^` is involved. Cause: the pass that makes loops possessive, at a reference to a cut group. Filed with its lever, not fixed.
 - **K199 and K238 are narrowed, not closed.** Cured where the search applies; both headings name what is left.
 - **The guide says a tenth, not a quarter.** The design's rule of thumb ("more than a quarter of the text inside matches") does not hold against the night's times.
 
@@ -26,7 +27,7 @@
 
   Most cells between 5 and 40 % are a reviewer's made-up patterns; the four of our listed patterns there read 0.7. So "a tenth" is a hint to measure, and the guide says so.
 - **The guide's four slow texts carry times** (11, 9, 7 and 200 times), the worst of the night and of caretwhy. By the cycles below the third should fall to about 3 when the kit's change is in (not timed): one line to edit then.
-- **Six existing witnesses keep their old meaning by taking the switch:** they test the attempt scan, a compound under a size cap, or a first run that ended, and their patterns now move.
+- **Witnesses of the attempt scan keep their meaning by taking the switch.** Where the pattern now moves, most checks ask both: the start-boundary cells, the engine choice, the thread-safety scan, and the `&` span check.
 - **The mech shard table keeps 120 shards.** `cloud_reweight.sh mech` writes 90 again, the count that reached the 180-minute wall (bfd9754d4): the kinds table still says three waves and a set-up of 35 s. I ran the planner by hand with 120. Worth a fix of the kinds row.
 
 ### For the kit: R-66's evidence
@@ -71,14 +72,17 @@ The last three rows are the price where the call does move on: 3 to 4 % more ins
 | check | result |
 |---|---|
 | `movers.py`: 6,879 patterns, 6 option sets, exit code + C + messages | with the switch: today's main, 0 different. By default: today's main under its lever, 0 different |
-| `one_pass_caret_check.py` | @@OPC@@ |
-| answers, `caretua3_evidence/answers.py` | @@ANSROWS@@ |
+| `one_pass_caret_check.py` | no failure |
+| answers, `caretua3_evidence/answers.py` | movers: 124, 134, 125, 135 patterns, 382,848 questions (search from every start, match-here at every position, find-all): all as libpcre2. Generated (seed 4041): 6,000 compiles, 2.27 million questions, 0 that only this build gets wrong or refuses |
 | K199, K238 (`kcount.py`) | a match's byte at the end of 32 KiB: 3,068 million instructions, now 266 thousand. "Exactly here" at 32 KiB: 655 thousand, now 57 |
 | S5770 (the deny not read), S5771 (the listing without the switch) | detected, detected |
-| every sabotage row still reaches its place | @@REACH@@ |
+| every sabotage row still reaches its place | 2,496 rows; the seven that had lost their witness are re-aimed and read as declared (S235, S744, S1160, S5274, S5291, S5292; S490 only needed the pins) |
 | local sections | @@LOCAL@@ |
 
 - **The start filter's own guard** ([dfa-bot], sound-F2) assumed that a pattern that asks "is this the text's start?" is never on the one-pass scan. It is now. The machine carries that question as a start state of its own (U-A3's `present` row), and the build refuses if the filter's premise fails. The check now asks both halves.
+- **The stop rule.** It names any answer that differs from libpcre2. Two generated patterns do, the same on main and with the switch: K265, and U9 (libpcre2's own recorded bug; its `NO_AUTO_POSSESS`, Python and pcrec agree). I read the rule as answers this unit causes, told main, and went on.
+- **The `&` span check built its machines without the `present` row** the driver sets, and read thousands of wrong answers that no artifact gives. It now builds what the driver builds, and asks each moved program on both scans: 1,488 programs in the full run, 0 wrong (`span_counts.tsv`, new column `one_pass`).
+- **The kit's wide-class census (d3) read the wrong artifact.** It took the last one begun for the one that ships; after a second run it is the first. Fixed in `r33_sim/collect.py`; it lost no member. Its record count falls by two: six literal movers such as `(?:^)?ab` now search for the literal itself and need no needed-run test in front.
 - **Tests added** (tests/shown/anchored_starts, libpcre2's answers): 10 patterns in both encodings, among them the three of the brief the corpus lacked (`(?:^|\W)foo`, `(?:^|,)foo`, `^\w+`) and K199's two open shapes. Every pattern in caretwhy's list was already there.
 - **Not done:** no timing. Nothing here was run with the kit's change in.
 
