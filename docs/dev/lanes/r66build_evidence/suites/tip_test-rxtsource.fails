@@ -1,0 +1,16 @@
+  the WRONG oracle for some of them (tests/assertions/ is covered by
+  this oracle was previously invoked by nothing, and its default covered
+FAIL: C3: verify_rxt.py reported failures. READ THIS BEFORE EDITING ANY .rxt FILE:
+FAIL: K255 a missing file at the end of a long chain: the refusal does not name: '[value-shape] /var/tmp'
+PASS: C1 synthetic control: R5/R6's repaired arms both read this section-bearing stream correctly (0 bad-width rows, 0 spurious head rows)
+PASS: C3: verify_rxt.py discovered 390 entry files (its own discovery: the census's 394 minus its 4 included fragment(s))
+PASS: K257: no script but the shared reader lists the corpus itself
+PASS: O-29/aux-control: all THREE blocks' aux rows (opener + one child each, 6 total) are present at lines 15/16, 19/20, 23/24, correctly attributed to blocks 14/18/22 — 'ext' bodies never shared O-29's bug (their rows are pushed per line, and RXT_CLOSE_FRAME is a no-op on a tree frame either way)
+PASS: W1.2 (H11): run.sh built all 3 targets (3 --target calls) and they answered the block's 3 cases identically to its own compile
+PASS: W1.3 refusal: one definition name declared in two files of the closure, naming both
+PASS: derived-call: a colliding derived identifier is refused NAMING BOTH definitions and the shared identifier (exact spelling does not win)
+PASS: findings/B0/prov-block-url: refused [schema-constraint], naming ''url' when parent == block and source != authored'
+PASS: findings/B0/prov-exemplar: refused [schema-constraint], naming ''bytes' when parent == data and source != authored'
+PASS: head: run.sh made EXACTLY ONE --list-source call for the file (the seam fired)
+PASS: sem15: a whitespace-only line is ACCEPTED (ignored) by all three
+make: *** [test-rxtsource] Error 1

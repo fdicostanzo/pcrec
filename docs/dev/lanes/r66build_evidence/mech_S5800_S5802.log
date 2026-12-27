@@ -1,0 +1,23 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+[ORACLE-LINK] libpcre2 resolved: 10.48 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: 9867db42b8e4120bc6ca004c52064c3b4b5c166a (working tree has UNCOMMITTED changes not reflected below — this matrix measures committed HEAD only, per MECH-2: sabotage trees are 'git archive HEAD', never a copy of a dirty working tree)
+scratch root: /var/tmp/pcrec-claude/pcrec-mech-sabotage.HHdpFS
+
+reach reference: clean tree built at 9867db42b8e4120bc6ca004c52064c3b4b5c166a (/var/tmp/pcrec-claude/pcrec-mech-sabotage.HHdpFS/_clean/tree)
+
+-- running S5800_pf_own_byte_atn_guard_dropped.sh --
+S5800-pf_own_byte_atn_guard_dropped	memfn/src/pffind.c	the memchr below the candidate tests the byte at lo with no lo < n guard on its AT_N range	memfnarms	reach:ok(1/1),memfnarms:1fail/406pass	DETECTED
+-- running S5802_pf_own_byte_ignores_deny.sh --
+S5802-pf_own_byte_ignores_deny	memfn/src/pffind.c	--memfn=no-pf-own-byte is listed and does nothing	memfnfinder	reach:ok(1/1),memfnfinder:3fail/29014pass	DETECTED
+
+== detection matrix ==
+id                                   file                edit                                                                                        suites run   results                                    verdict
+S5800-pf_own_byte_atn_guard_dropped  memfn/src/pffind.c  the memchr below the candidate tests the byte at lo with no lo < n guard on its AT_N range  memfnarms    reach:ok(1/1),memfnarms:1fail/406pass      DETECTED
+S5802-pf_own_byte_ignores_deny       memfn/src/pffind.c  --memfn=no-pf-own-byte is listed and does nothing                                           memfnfinder  reach:ok(1/1),memfnfinder:3fail/29014pass  DETECTED
+clean-tree run: arm-memfnarms 6 s
+clean-tree run: arm-memfnfinder 266 s
+
+
+== mech run COMPLETE: 2 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0, other-family-skipped: 0) at 9867db42b8e4120bc6ca004c52064c3b4b5c166a ==
+== DONE rc=0

@@ -28,3 +28,4 @@ Full text and the complete directory list (verbatim): NOTES.md here.
 History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `i1build`/`i1tri*`/`s1300`/`i2design`/`i2build`/`iteropt`/`iteropt2`/`itertri`/`iterdoc`/`iterland` `_report.md` — [FINDALL-NEXT] iterator lanes (I0-I4); one-liners in NOTES.md.
 - `predlint_report.md` — scripts/pred_doc_lint.py: the predicate-document L1-L11 lint, its selftest and reader (lane predlint).
+- `r66build_report.md`, `r66build_evidence/` — R-66 (D243): the prefilter memchr rows look at their own byte first; census, movers, deny, pins (lane r66build).
