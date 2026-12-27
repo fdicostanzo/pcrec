@@ -16,7 +16,10 @@
  *       - FIRST(X) is disjoint from FOLLOW(Q)   (the DISJOINTNESS arm)
  *
  * where "admits a unique iteration" is two conditions on the body's position
- * (Glushkov) automaton — (U1) one-unambiguous, (U2) prefix-free — and the
+ * (Glushkov) automaton — (U1) one-unambiguous, (U2) prefix-free — plus (U3),
+ * that two ways to pass a place taking nothing leave no group different that
+ * something in the pattern reads (K266, above `body_admits_unique_iteration`);
+ * and the
  * disjointness arm carries a LAZY-ONLY conjunct: a lazy `Q` additionally
  * requires that the match cannot also END at the quantifier (everything after
  * `Q`, propagated out to the end of the pattern, is non-nullable).
@@ -1081,6 +1084,32 @@ static First first_of(Fq *q, const Ast *a)
  * position has an outgoing edge, so no proper prefix of an iteration is
  * itself a complete iteration.
  *
+ * (U3) THE POSITIONS DO NOT SEE A WAY THAT TAKES NOTHING (K266). Under (U1) an
+ * iteration's text fixes the positions it passes, and nothing more: an item
+ * that can be passed empty in two ways reads the same letters in both, and a
+ * group inside it can come out set in one and as it was in the other.
+ * `(?:b(?:|())k){2}\1` on "bkbk" is (0,4) by the second way, where the first
+ * leaves \1 unset. Such an item is one of two shapes, and no other shape gives
+ * two ways, because a second path to the same positions links them twice,
+ * which reads as a conflict:
+ *   - an alternation with two branches that can be empty: `(?:()|)`;
+ *   - a quantifier over a body that can be empty, unless its count is {1}: it
+ *     is skipped or entered, or one more pass is made or not: `(c?)??`,
+ *     `(c?)*`. At a fixed count too: `(c?){2}` on "c" leaves the group empty
+ *     when the first pass takes the letter and "c" when the second does.
+ * The ways leave a group different only if one of them SETS it while taking
+ * nothing (`GkParts.empty_sets`); a group set by taking text is set alike.
+ *
+ * WHO CAN TELL. Only what READS a group: a reference or a callout, wherever
+ * it stands, since the loop is kept or not for every way on from it. With no
+ * reader the loop keeps its first way, and that is the way the groups the
+ * caller sees come from: every way ends the loop at the same place, so what
+ * follows matches after all of them or after none, and the first is taken.
+ * Hence `Gk.read`. The order the ways are tried in is not asked: a set group
+ * can be the one that fails, `(?:b(?:()|)k){2}(?!\1)`. An atomic group inside
+ * the body has one way only, and is counted as if it had them all: declining
+ * is safe.
+ *
  * Together with non-nullability these give §2.3's chain: from any start at
  * most one iteration can run and it has exactly one end, so the loop's
  * reachable exits form a strictly increasing chain determined by the start.
@@ -1122,6 +1151,11 @@ typedef struct {
     uint8_t set[PSS_MAX_POS][32];     /* position -> its byte set */
     uint8_t funion[PSS_MAX_POS][32];  /* position -> union of its successors' */
     bool    conflict;                 /* two successors of one position overlap */
+    bool    two_ways;                 /* (U3) fails: a group that is read depends
+                                       * on which empty way was taken */
+    const bool *read;                 /* per group number: does anything read it
+                                       * (`read_build`); NULL: take every one
+                                       * as read */
     bool    hasfollow[PSS_MAX_POS];   /* (U2): does it have any successor */
     /* [ART-POSS-ARMS] A1 reads the classes at the body's LAST positions:
      * each position's A_CLASS (code points, folded at parse time) and the
@@ -1138,6 +1172,8 @@ typedef struct {
 typedef struct {
     uint8_t first[32], last[32];
     bool    nullable;
+    bool    empty_sets;     /* nullable, and a way through that takes nothing
+                             * sets a group that is read (U3) */
 } GkParts;
 
 /* An empty GkParts value: first/last = {}, nullable as given. */
@@ -1147,6 +1183,7 @@ static GkParts gk_parts_empty(bool nullable)
     bs_clear(p.first);
     bs_clear(p.last);
     p.nullable = nullable;
+    p.empty_sets = false;
     return p;
 }
 
@@ -1250,6 +1287,7 @@ static PCREC_OWN_FRAME GkParts gk_class(Gk *g, const Ast *a)
  * 368 bytes a frame, three frames a level). */
 static void gk_build(Gk *g, const Ast *a, GkParts *out)
 {
+    bool sets = false;      /* descended through a group that is read */
 again:
     g->steps++;
     if (!g->ok) { *out = gk_parts_empty(true); return; }
@@ -1327,7 +1365,7 @@ again:
          * nullability, so the sequence rules below leave the surrounding
          * fold untouched — the reference probe's "modelled as absent". */
         *out = gk_row(g, a);
-        return;
+        goto done;
 
     case A_CAP:
     /* [M6.4.2] TRANSPARENT, and here the transparency is load-bearing in the
@@ -1340,6 +1378,7 @@ again:
      * never less. Declining a possessification is always safe; wrongly
      * granting one is a miscompile. */
     case A_ATOMIC:
+        if (a->k == A_CAP && (!g->read || g->read[a->u.cap.no])) sets = true;
         a = a->l;   /* the body is the node: descend in place, no frame */
         goto again;
 
@@ -1364,8 +1403,9 @@ again:
             memcpy(acc->first, x.first, 32);
             if (acc->nullable) bs_or(acc->last, x.last);
             acc->nullable = nullable;
+            acc->empty_sets = nullable && (x.empty_sets || acc->empty_sets);
         }
-        return;
+        goto done;
     }
     case A_ALT: {
         GkParts *acc = out;
@@ -1375,9 +1415,12 @@ again:
             gk_build(g, br, &x);
             bs_or(acc->first, x.first);
             bs_or(acc->last, x.last);
+            const bool sets_one = x.empty_sets || acc->empty_sets;
+            if (x.nullable && acc->nullable && sets_one) g->two_ways = true;
             acc->nullable = acc->nullable || x.nullable;
+            acc->empty_sets = sets_one;
         }
-        return;
+        goto done;
     }
     case A_REP: {
         GkParts *r = out;
@@ -1385,8 +1428,11 @@ again:
         /* The loop's own back edge exists exactly when two iterations can run
          * consecutively. `X{0,1}` and `X{0}` have no back edge. */
         if (a->u.rep.rmax < 0 || a->u.rep.rmax > 1) gk_link(g, r->last, r->first);
+        if (a->u.rep.rmax == 0) r->empty_sets = false;      /* never entered */
+        else if (r->empty_sets && (a->u.rep.rmin != 1 || a->u.rep.rmax != 1))
+            g->two_ways = true;
         r->nullable = r->nullable || a->u.rep.rmin == 0;
-        return;
+        goto done;
     }
     /* [CHECKERS] U7b DECLINES: an iteration's filters may reject the only path
      * the positions describe. */
@@ -1396,6 +1442,31 @@ again:
     }
     g->ok = false;
     *out = gk_parts_empty(true);
+    return;
+done:
+    if (sets && out->nullable) out->empty_sets = true;
+}
+
+/* pcrec_ast_visit callback: marks in the `bool` table `ud` every group that
+ * node `a` reads. A callout is handed them all (slot 0). */
+static void read_visit(void *ud, const Ast *a)
+{
+    bool *read = ud;
+    if (a->k == A_CALLOUT) read[0] = true;
+    if (a->k == A_BREF)
+        for (int i = 0; i < a->u.bref.nrefs; i++) read[a->u.bref.refs[i]] = true;
+}
+
+/* `Gk.read` for the pattern `root`: per group number, whether a reference or a
+ * callout anywhere in it reads the group (U3's "who can tell"). A called
+ * group's body is met where it is written. */
+static const bool *read_build(Ctx *cx, const Ast *root)
+{
+    const size_t n = (size_t)cx->ncap + 1;
+    bool *read = pcrec_arena_alloc(&cx->arena, n * sizeof *read);
+    pcrec_ast_visit(root, read_visit, read);
+    if (read[0]) memset(read, true, n * sizeof *read);
+    return read;
 }
 
 /* §2.2's "X admits a unique iteration", plus the non-nullability conjunct that
@@ -1406,6 +1477,7 @@ static bool body_admits_unique_iteration(Gk *g, const Ast *body,
     g->npos = 0;
     g->ok = true;
     g->conflict = false;
+    g->two_ways = false;
 
     GkParts p;
     gk_build(g, body, &p);
@@ -1424,6 +1496,9 @@ static bool body_admits_unique_iteration(Gk *g, const Ast *body,
     }
     /* (U1b) every position's follow set is pairwise byte-disjoint */
     if (g->conflict) { *why = "ambiguous-body"; return false; }
+
+    /* (U3) no group that is read depends on which empty way was taken */
+    if (g->two_ways) { *why = "two-empty-ways"; return false; }
 
     /* (U2) prefix-free: no accepting position may continue */
     for (int i = 0; i < g->npos; i++) {
@@ -1563,8 +1638,9 @@ typedef struct {
      * and from A1 alone. A SHADOW walk (`pss_shadow`) only counts them. */
     int      n_rows, n_a1;
     /* The subtree walked since `pss_rep` last cleared it holds a quantifier
-     * whose body has no position automaton, or an ambiguous one. Any body
-     * around it has the same defect: positions and edges are only added. */
+     * whose body has no position automaton, an ambiguous one, or two empty
+     * ways that a reader can tell apart. Any body around it has the same
+     * defect: positions, edges and items are only added. */
     bool     hard;
     bool     shadow;
 } Pss;
@@ -2270,7 +2346,7 @@ static bool pss_verdict(Pss *P, const Ast *a, const First *body,
     bool uniq     = false;
     if (!P->hard) {
         uniq    = body_admits_unique_iteration(P->g, a->l, &uwhy);
-        P->hard = !P->g->ok || P->g->conflict;
+        P->hard = !P->g->ok || P->g->conflict || P->g->two_ways;
     }
     bool disjoint = !bs_intersects(body->f, eff);
     bool exact    = a->u.rep.rmax >= 0 && a->u.rep.rmin == a->u.rep.rmax;
@@ -2811,6 +2887,7 @@ static void pss_run(Pss *P, Ast *root)
      * analyses an atomic body as a self-contained pattern, so its
      * continuation ends there and may end the match. */
     P->fq.cap = P->fq.arm_b && P->cx->ncap > 0 ? cap_build(P->cx, root) : NULL;
+    P->g->read = read_build(P->cx, root);
     P->atomic_end = pc_new(P, NULL, 0, NULL);
     P->atomic_end->atomic_end = true;
     P->atomic_end->sum = ps_end(P, false);
