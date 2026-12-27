@@ -14,12 +14,13 @@ property of gcc, so it is read from gcc's own output, for each witness below (on
             else the detector or the witness has gone blind
   reload    no store of a span's slot is followed by a load of it. The control, the step reading signed, must show one in
             RELOAD's witness
-The last two run on x86-64 with a GNU gcc and SKIP elsewhere. The controls were measured with gcc 15; under another gcc
+The last two read gcc's assembly for a machine whose first argument is in %rdi, and SKIP under any other compiler or
+machine. The controls were measured with gcc 15; under another gcc
 each must show its fault in one witness at least, not in every one.
 
 Usage: span_store_check.py PCREC_HARNESS   (run by run_span_store.sh). Env: CC, SPAN_CLANG (default clang), JOBS.
 Prints PASS:/FAIL:/SKIP: lines and the trailer; exit 1 on a FAIL."""
-import collections, os, platform, re, shlex, shutil, subprocess, sys
+import collections, os, re, shlex, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 CC = shlex.split(os.environ.get('CC') or 'gcc')
@@ -162,9 +163,9 @@ def main():
         # ---- the machine code
         ver = subprocess.run([*CC, '--version'], capture_output=True, text=True).stdout
         major = subprocess.run([*CC, '-dumpversion'], capture_output=True, text=True).stdout.split('.')[0].strip()
-        target = subprocess.run([*CC, '-dumpmachine'], capture_output=True, text=True).stdout
-        if 'clang' in ver or 'Free Software Foundation' not in ver or not target.startswith('x86_64'):
-            print('SKIP: joins, reload: %s is not a GNU gcc for x86-64 (%s)' % (CC[0], target.strip() or platform.machine()))
+        first = cc(CC, ['-O2'], 'long f(long *a) { return *a; }\n')[1]      # does the reader know this assembly?
+        if 'clang' in ver or 'Free Software Foundation' not in ver or '(%rdi)' not in first:
+            print('SKIP: joins, reload: %s is not a GNU gcc whose assembly this check reads' % CC[0])
         else:
             jobs = [(w, t, o) for w, t in mine.items() for o in ('-O2', '-O3')]
             def one(j):
