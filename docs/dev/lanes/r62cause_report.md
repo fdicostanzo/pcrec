@@ -18,8 +18,7 @@ learning when the timing starts. On text that does not repeat, R misses half as 
      | R, few misses | 14 | 4.88 | 0.0004 |
      | R, missing | 21 | 6.55 | 0.0265 |
 
-   - Here, after the bundle's text list, launches of R with 0.002 misses a byte or more: offset 0, 9 of 20; 16, 0 of 20; 32, 0 of 20;
-     48, 5 of 20. K and K2: 0 of 160. Instructions 21.29 (R) against 25.40 (K) everywhere.
+   - Here, R launches at 0.002 misses or more: offset 0, 9 of 20; 16 and 32, none; 48, 5 of 20. K, K2: 0 of 160. Instructions 21.29 / 25.40.
    - More training seems to lower it (`training_n115.txt`): 0.02 or more in 1 of 12 launches at 1 ms a batch, 0 of 12 at 4 and 16 ms.
 2. **Which jump** (`where_n115.txt`, `where_calib.txt`, `code.txt`): in R the flagged entries are on `ja` at rx_search+0x6f, 99-100 %
    in every launch with a real miss count; the table's jump (+0x3a) had 0 to 1 in about 2100. This is the place of the
@@ -38,12 +37,12 @@ learning when the timing starts. On text that does not repeat, R misses half as 
    | the same shape, 4 MB, no repeat | both miss, K more | 0.3057 | 0.1483 |
    | that `\w` test rewritten as one table load | R stops missing | 0.0000 [0.0005] | 0.0001 [0.0001] |
 
-   All five came out as predicted. The third row is the point: take away K's varying digit jump and K has the same trouble.
+   All as predicted. The third row is the point: without its varying digit jump, K has the same trouble.
 4. **A second, smaller part is placement.** With no misses at all (upper case folded), R at offset 0 takes 6.01 cycles against K's 5.03;
    at 16, 32 and 48 it takes 5.01, 5.01, 4.01 against 5.47, 5.69, 5.79. The bundle's program sits at offset 0. Padding alone moves it;
    which part of the front end charges for it was not measured.
-5. **The two other clang cells of six compares over 1.10 on `near` that end in a `\w` test look the same**: `[0-9A-Fa-f]\b` (23 of 35
-   launches missing) and `[A-Za-z0-9]\b` (23 of 35), K never. Read from the old run only; no change was tried on them.
+5. **Two other clang cells on `near` look the same**, from the old run only (no change tried): `[0-9A-Fa-f]\b` (1.242) and
+   `[A-Za-z0-9]\b` (1.163), R missing in 23 of 35 launches each, K never.
 6. **gcc cell: `[A-Za-z0-9]\b` on `near`, 1.143, is code placement** (`n110_tables.txt`). No misses in it (old run: R at most 0.0008).
    K moves with its offset and R hardly does. Cycles a byte, near alone:
 
@@ -55,6 +54,7 @@ learning when the timing starts. On text that does not repeat, R misses half as 
    After the whole text list, as the bundle runs it, offset 0 gives 4.06 against 4.67, the reported loss; at 16 and 32 R wins (5.23
    against 4.67, 4.94 against 4.68). The one change is 16 bytes of padding; the bundle's program sits at K's best offset.
    R runs 15.80 instructions against 18.02. Why R itself reads 4.0 or 4.7 by launch was not looked into.
+
 **Same loss on another route today?** Yes: K misses on this same jump whenever the text does not teach it (rows 3 and 4 of the table).
 
 ## Decisions
@@ -72,10 +72,10 @@ learning when the timing starts. On text that does not repeat, R misses half as 
 - Premise: K and RC, and R and RT, disassemble identically under clang 21.1.8 (sha256 of the listing equal, both pairs). HOLDS.
 - `place.sh` (5 arms, 12 placements, 16 launches; then K, K2, R at 8 placements, 10 launches per text): no answer differs between
   arms, no flagged line. The gcc arm R is the same machine code as the bundle's own R.
-- `where.sh` calibration on the text with no repeat: R 100 % on the `\w` jump; K about 70 % on its digit jump, 30 % on the `\w` jump.
-- STOP RULE: not met; the misses are where reading 2 puts them, with another reason, and that reason was tested, not fitted.
+- `where.sh` on the 4 MB text: R 100 % on the `\w` jump; K about 70 % on its digit jump, 30 % on the `\w` jump.
+- STOP RULE: not met; the misses are where reading 2 puts them, for another reason, which was tested.
 - Inputs: `mktext.py` (texts), `mkfix.py` (the `\w` table), `r62build_evidence/mkvar.py` (gcc's arms from the bundle's n110.c).
 
 ## State at handoff
 
-Complete. OWED: none. Rulings file: empty. No queued job, no process left; the scratch folder can go.
+Complete. OWED: none. Rulings file: empty. No job or process left; the scratch folder can go.
