@@ -30024,3 +30024,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 04:19 LANDED lane/shown3 e53424dfd (22 shown patterns, loopmend's tests and records). OWED tests: `(\p{Lowercase}+)\p{Uppercase}`, `[^a-z ]`.
 - 04:20 LANES launched: k264 (opus, bug fix, S5760-S5769), letterrate (sonnet, the count for [RUN-LETTER-RATE]); briefs in worktrees/.mgr.
 - 04:35 LANE letterrate delivered and MERGED: [RUN-LETTER-RATE] counted (611 refused, 211 would move, 46 to a rarer byte, 36 to a commoner; gains to 25x, losses to 14x); row kept, held under D212 add. 1. In flight: lane k264; main's CI on 45a48601a (push of 21 commits waits for it); mainjoin1 mech.
+- 04:52 main CI GREEN on 45a48601a; pushed 7b3e11779.
