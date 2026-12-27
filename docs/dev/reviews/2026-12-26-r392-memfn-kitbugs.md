@@ -4,6 +4,10 @@
 F10 is FIX-NOW with F8, as K229's class: E-find states its three facts, and E-generic's `moved` is read and either fixed or shown harmless;
 F11 FIX-NOW. All land together from one branch, lane/kitbugs.
 
+**DONE (lane kitbugs, docs/dev/lanes/kitbugs_report.md).** One correction, to F3: S5213 did not lose its only witness. alloc_check's W9
+plants an internal error at 60 points of `^abc|x+$` and was there since K235; with the plant and the mapping 45 of the 60 are swallowed
+(red). The row now names it. E-generic's `moved` (F10) was the same defect: 11 of 11 sites, with its predicate as it was.
+
 - **R-59 / K222** (a refused kit heap block answers `MF_NOMEM`) and **R-61 / K223** (`measures_check` no longer quadratic):
   lane/memfn-r59 7eaf4c4bd, base cc69499fe, with `docs/dev/lanes/r59oom_evidence/main_mapping.diff` (pcrec's side, main applies it).
 - **R-63 / K229** (five row predicates held wider than their contracts): lane/memfn-r63 72370ae95, base 56149479f.
