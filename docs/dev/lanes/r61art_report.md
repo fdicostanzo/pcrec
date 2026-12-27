@@ -34,8 +34,25 @@ Mac (aarch64, gcc-16), fix at 731e1cd4c, parent 4e52ae77d; the suite lock was he
 
 S-TBD-1 (compose.c, `measures_check`): restore the per-row scan, i.e. make `key_twice_marks` return NULL and put back `for (uint32_t j = 0; j < i; j++) if (!strcmp(ms->rows[j].key, r->key)) return "a key twice";` after the noise checks. Witness: tests/resource Section 1f `[K223] mf_art_begin` goes red at 1,999,005 / 7,998,005 calls (shown above on the real parent). Not added to tests/mech. A second plant, S-TBD-2: `key_twice_marks` marks nothing (`again` all zero): the control (twin at the far end) goes red. Both need an id from main.
 
+## R1 table (suite, base verdict, tip verdict)
+
+| suite | base 4e52ae77d | tip | red lines |
+|---|---|---|---|
+| make strict | OWED | green | none |
+| test-resource | OWED | red: K260 + F6(b) (`ld --wrap`) | base to show the same two |
+| test-memfn-g2 | OWED | red: floors (window 5<7, any 40<96, mfind 160<384, rows mfind-w16/w32) | base to show the same |
+| test-codegen | OWED | red: SABCOMPILE x3, K100 | base to show the same |
+| test-rxtsource | OWED | red: C3 verify_rxt (python 3.9) | base to show the same |
+| test-registry | OWED | green | none |
+| emit_sweep vs base | n/a | 0 movers | none |
+
+The base column is NOT filled: the Mac suite lock was held by r63fix from before 19:41 to past 20:35 (50+ min) and the base build is heavy. The base tree is exported at /var/tmp/pcrec-claude/scratch/r61art/basetree (git archive 4e52ae77d, not built); the driver is /var/tmp/pcrec-claude/scratch/r61art/base_chain.sh (run it in that tree with `make CC=gcc-16` first, then `env TMPDIR=... PCREC_BOXLOCK=0 bash base_chain.sh`, which runs the four red suites there and writes base/*.log). scripts/borrowtree refuses here ("/var/tmp/pcrec-claude: Not a directory"). Until it is run, R1 is NOT discharged.
+
 ## STATE AT HANDOFF
 
-Branch lane/r61art, tip = the commit holding this report (the fix is 731e1cd4c). Rulings file: empty (none applied). Parallelism: the new case runs sequentially inside Section 1f like its siblings; the driver is single-threaded. CLAUDE.md of tests/resource lists the new file.
-OWED: none
+STATE: stopped (R1's base proofs owed, see above).
+Last ruling applied: R1 (table written, base column owed).
+
+Branch lane/r61art, tip = the commit holding this report (the fix is 731e1cd4c). Parallelism: the new case runs sequentially inside Section 1f like its siblings; the driver is single-threaded. CLAUDE.md of tests/resource lists the new file.
+OWED: the R1 base runs (above); no queued job.
 Linux commands for main: `make -j16 && make strict && make test-resource && make test-memfn-g2 && make test-codegen && make test-registry && make test-rxtsource`, and `python3 -I scripts/emit_sweep.py --ref 4e52ae77d --expect-movers 0`; then, if desired, `PCREC_BOXLOCK=0 bash tests/mech/run_sabotage_matrix.sh` for the two plants once ids exist.
