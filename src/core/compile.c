@@ -5019,6 +5019,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pf->includes = pcrec_memfn_art_includes(&cx);
             pf->simd_guarded = cx.job->csb.simd_guarded;
             pf->simd_size = cx.job->csb.simd_size;
+            pf->simd_instead = cx.job->csb.simd_instead;
             pf->scaf_guarded = cx.job->csb.scaf_guarded;
             pf->scaf_size = cx.job->csb.scaf_size;
             pf->copyable = !cx.job->pl.uncopyable;

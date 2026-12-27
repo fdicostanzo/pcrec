@@ -255,11 +255,15 @@ void pcrec_sb_simd_open(StrBuf *sb)
     sb->simd_at_uncut = pcrec_sb_len_uncut(sb);
 }
 
+/* Closes the open region, which stands for no SIMD-off text. */
+void pcrec_sb_simd_close(StrBuf *sb) { pcrec_sb_simd_close_as(sb, 0); }
+
 /* Closes the open region: adds its uncut bytes to `simd_guarded` and its
- * written text's breakdown to `simd_size`. The region must end a line and
+ * written text's breakdown to `simd_size`, and counts the `off` SIMD-off code
+ * bytes it stands for (StrBuf.simd_instead). The region must end a line and
  * must not end inside a comment or a table, or its standalone measure
  * would not be its contribution to the whole text's. */
-void pcrec_sb_simd_close(StrBuf *sb)
+void pcrec_sb_simd_close_as(StrBuf *sb, size_t off)
 {
     if (!sb->simd_open) sb_simd_fail(sb, "a close with no open bracket");
     if (sb->len > sb->simd_at && sb->p[sb->len - 1] != '\n')
@@ -273,6 +277,24 @@ void pcrec_sb_simd_close(StrBuf *sb)
     sb->simd_size.total  += z.total;
     sb->simd_size.prose  += z.prose;
     sb->simd_size.tables += z.tables;
+    sb->simd_instead += (ptrdiff_t)off;
+}
+
+/* Counts the code bytes written since uncut length `at` as `off` bytes, the
+ * SIMD-off text they stand for (StrBuf.simd_instead). Outside every bracket,
+ * whose bytes no decision reads. */
+void pcrec_sb_count_as(StrBuf *sb, size_t at, size_t off)
+{
+    if (sb->simd_open || sb->scaf_open)
+        sb_simd_fail(sb, "a replaced piece counted inside a bracket");
+    sb->simd_instead += (ptrdiff_t)off - (ptrdiff_t)(pcrec_sb_len_uncut(sb) - at);
+}
+
+/* Counts `off` SIMD-off code bytes that moved into a bracket, whose own count
+ * took them out (StrBuf.simd_instead). */
+void pcrec_sb_count_moved(StrBuf *sb, size_t off)
+{
+    sb->simd_instead += (ptrdiff_t)off;
 }
 
 /* [FINDALL-NEXT] Opens a SCAFFOLD region (StrBuf.scaf_guarded): the SIMD
@@ -344,17 +366,21 @@ void pcrec_sb_splice(StrBuf *dst, const StrBuf *src)
     dst->scaf_size.prose  += src->scaf_size.prose;
     dst->scaf_size.tables += src->scaf_size.tables;
     dst->simd_guarded     += src->simd_guarded;
+    dst->simd_instead     += src->simd_instead;
     dst->simd_size.total  += src->simd_size.total;
     dst->simd_size.prose  += src->simd_size.prose;
     dst->simd_size.tables += src->simd_size.tables;
 }
 
 /* `sb`'s length for a DECISION: uncut, minus every guarded byte, an open
- * bracket's included (see StrBuf.simd_guarded). */
+ * bracket's included, each replaced piece counted as the SIMD-off text it
+ * stands for (see StrBuf.simd_guarded, .simd_instead). No caller reaches the
+ * `simd_instead` term today: the one caller outside this file measures the VM
+ * body, which holds no replaced piece; the term keeps the one rule. */
 size_t pcrec_sb_len_decide(const StrBuf *sb)
 {
     size_t n = pcrec_sb_len_uncut(sb) - sb->simd_guarded - sb->layout_bytes
-             - sb->scaf_guarded;
+             - sb->scaf_guarded + (size_t)sb->simd_instead;
     if (sb->simd_open) n -= pcrec_sb_len_uncut(sb) - sb->simd_at_uncut;
     if (sb->scaf_open) n -= pcrec_sb_len_uncut(sb) - sb->scaf_at_uncut;
     return n;
@@ -367,6 +393,7 @@ PcrecEmitSize pcrec_sb_size_decide(const StrBuf *sb)
 {
     PcrecEmitSize z = pcrec_emit_size_measure(sb->p ? sb->p : "", sb->len, NULL);
     z.total  -= sb->simd_size.total;
+    z.total  += (size_t)sb->simd_instead;   /* K264 the replaced pieces' code bytes */
     z.total  -= sb->layout_bytes;    /* [ENTRY-TABLE] E1: the marks' code bytes */
     z.prose  -= sb->simd_size.prose;
     z.tables -= sb->simd_size.tables;
@@ -749,8 +776,8 @@ const char *pcrec_sb_fragf(Arena *a, const char *fmt, ...)
  * padded name and an over-long one produce the same one-space minimum the
  * hand-written formats produced. */
 static void sb_stampv(StrBuf *c, const char *upper, const char *name,
-                      int namew, const char *valfmt, va_list ap)
-      __attribute__((format(printf, 5, 0)));
+                      int namew, const char *off, const char *valfmt, va_list ap)
+      __attribute__((format(printf, 6, 0)));
 
 /* Writes a stamp line up to its value; returns where the value begins. */
 size_t pcrec_sb_stamp_open(StrBuf *c, const char *upper, const char *name, int namew)
@@ -830,11 +857,14 @@ void pcrec_dec_at_end(Ctx *cx)
 /* sb_stampv's body: one `#define NAME_key<pad> ` prefix (the separator space
  * written outside the width, so a padded and an over-long name both get
  * exactly one), the value formatted by `valfmt`, then a newline -- the STAMP
- * layer's one implementation, per the banner above. */
+ * layer's one implementation, per the banner above. `off`, when not NULL, is
+ * the value a SIMD-off compile writes here (its quotes included), which every
+ * length decision counts in place of the one written (pcrec_sb_count_as). */
 static void sb_stampv(StrBuf *c, const char *upper, const char *name,
-                      int namew, const char *valfmt, va_list ap)
+                      int namew, const char *off, const char *valfmt, va_list ap)
 {
     const size_t at = pcrec_sb_stamp_open(c, upper, name, namew);
+    const size_t at_uncut = pcrec_sb_len_uncut(c);
     if (c->cx && c->cx->stamp_filter) {
         /* [COMPOUND] the compile's stamp filter (`Ctx.stamp_filter`) sees
          * the formatted value and answers the one to write; the line's shape
@@ -847,6 +877,7 @@ static void sb_stampv(StrBuf *c, const char *upper, const char *name,
     } else {
         pcrec_sb_vprintf(c, valfmt, ap);
     }
+    if (off) pcrec_sb_count_as(c, at_uncut, strlen(off));
     pcrec_sb_stamp_close(c, upper, name, at);
 }
 
@@ -856,7 +887,7 @@ void pcrec_sb_stampf(StrBuf *c, const char *upper, const char *name,
 {
     va_list ap;
     va_start(ap, valfmt);
-    sb_stampv(c, upper, name, 0, valfmt, ap);
+    sb_stampv(c, upper, name, 0, NULL, valfmt, ap);
     va_end(ap);
 }
 
@@ -866,7 +897,7 @@ void pcrec_sb_stampwf(StrBuf *c, const char *upper, const char *name, int namew,
 {
     va_list ap;
     va_start(ap, valfmt);
-    sb_stampv(c, upper, name, namew, valfmt, ap);
+    sb_stampv(c, upper, name, namew, NULL, valfmt, ap);
     va_end(ap);
 }
 
@@ -875,6 +906,29 @@ void pcrec_sb_stamp_str(StrBuf *c, const char *upper, const char *name,
                   const char *value)
 {
     pcrec_sb_stampf(c, upper, name, "\"%s\"", value);
+}
+
+/* sb_stampv with a SIMD-off value: one format, for the variadic list. */
+static void sb_stamp_off(StrBuf *c, const char *upper, const char *name,
+                         const char *off, const char *valfmt, ...)
+      __attribute__((format(printf, 5, 6)));
+static void sb_stamp_off(StrBuf *c, const char *upper, const char *name,
+                         const char *off, const char *valfmt, ...)
+{
+    va_list ap;
+    va_start(ap, valfmt);
+    sb_stampv(c, upper, name, 0, off, valfmt, ap);
+    va_end(ap);
+}
+
+/* K264 the string-valued stamp whose value names the CPU target or what it
+ * admitted: the line carries `value` and every length decision counts it as
+ * the SIMD-off compile's value `off` (StrBuf.simd_instead). */
+void pcrec_sb_stamp_str_simd(StrBuf *c, const char *upper, const char *name,
+                             const char *value, const char *off)
+{
+    sb_stamp_off(c, upper, name, pcrec_sb_fragf(&c->cx->arena, "\"%s\"", off),
+                 "\"%s\"", value);
 }
 
 /* ---- THE UPPERCASED NAME ([REVW.2] wave 2; lens 10 item 2; D108) --------

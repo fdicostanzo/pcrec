@@ -220,10 +220,15 @@ typedef struct { StrBuf *sb; const char *upper; } StampSink;
 static void sink_stamp(void *u, const char *name, const char *value)
 {
     StampSink *s = u;
-    pcrec_sb_stamp_str(s->sb, s->upper, name, value);
+    if (strcmp(name, "MEMFN_FORMS")) {
+        pcrec_sb_stamp_str(s->sb, s->upper, name, value);
+        return;
+    }
+    /* K264 the forms are the target's: a SIMD-off compile renders none
+     * (match_api.md §6.3.10¶4), and that is the value its length has */
+    pcrec_sb_stamp_str_simd(s->sb, s->upper, name, value, "none");
     /* [COMPOUND] kept for a compound's union of its parts' forms */
-    if (!strcmp(name, "MEMFN_FORMS"))
-        s->sb->cx->job->memfn_forms = pcrec_sb_fragf(&s->sb->cx->arena, "%s", value);
+    s->sb->cx->job->memfn_forms = pcrec_sb_fragf(&s->sb->cx->arena, "%s", value);
 }
 
 /* [MEMFN] M1b the UNQUOTED stamp (RULED Q-M1b-2): `RUN_WORDS` is an integer,
@@ -244,9 +249,9 @@ static size_t mark_count(const StrBuf *sb, const char *mark)
     return n;
 }
 
-/* Replaces the one `mark` in `sb` with `text`; false if `sb` holds no such
- * mark or more than one. */
-static bool splice_mark(Ctx *cx, StrBuf *sb, const char *mark, const char *text)
+/* Replaces the one `mark` in `sb` with `text`, its length records with it;
+ * false if `sb` holds no such mark or more than one. */
+static bool splice_mark(Ctx *cx, StrBuf *sb, const char *mark, const StrBuf *text)
 {
     const char *m = sb->p ? strstr(sb->p, mark) : NULL;
     if (!m || strstr(m + 1, mark)) return false;
@@ -260,7 +265,7 @@ static bool splice_mark(Ctx *cx, StrBuf *sb, const char *mark, const char *text)
     pcrec_sb_puts(tail, sb->p + at + cut);
     sb->len = at;
     sb->p[at] = 0;
-    pcrec_sb_puts(sb, text);
+    pcrec_sb_splice(sb, text);
     pcrec_sb_puts(sb, tail->p ? tail->p : "");
     pcrec_scope_close(&sc);
     return true;
@@ -322,7 +327,7 @@ static void ks_stamps_render(Ctx *cx)
         StrBuf line = pcrec_sb_scratch(&cx->arena);
         pcrec_emit_findings_line(cx, &line, (PcrecKsMark)m, value);
         pcrec_emit_measures_line(cx, &line, (PcrecKsMark)m, meas);
-        (void)splice_mark(cx, c, ks_marks[m], line.p ? line.p : "");
+        (void)splice_mark(cx, c, ks_marks[m], &line);
         pcrec_sb_free(&line);
     }
     pcrec_dec_at_end(cx);
@@ -337,7 +342,9 @@ static void ks_stamps_render(Ctx *cx)
  * decision ever read either: a header owed only for a target is beyond the
  * SIMD-off compile. A part carries no mark; any other artifact exactly one.
  * Each held line goes with its mark, whose bracket record goes with it, so
- * the region keeps no `#include`. */
+ * the region keeps no `#include`; the SIMD-off compile has the line where it
+ * was held, so the header text stands for every held line (K264,
+ * StrBuf.simd_instead), a repeated one included. */
 static void target_headers_render(Ctx *cx)
 {
     StrBuf *c = &cx->job->csb;
@@ -361,6 +368,7 @@ static void target_headers_render(Ctx *cx)
         nheld++;
     }
     const char *text = pcrec_memfn_target_headers(cx, c->p, at, lines.p ? lines.p : "");
+    size_t nlines = lines.len;
     pcrec_sb_free(&lines);
     PcrecEmitSize was = pcrec_emit_size_measure(PCREC_TARGET_HEADERS_MARK,
                                                 strlen(PCREC_TARGET_HEADERS_MARK), NULL);
@@ -387,6 +395,7 @@ static void target_headers_render(Ctx *cx)
     pcrec_scope_close(&sc);
     c->simd_guarded += strlen(text) - strlen(PCREC_TARGET_HEADERS_MARK)
                      - nheld * strlen(held);
+    pcrec_sb_count_moved(c, nlines);
     c->simd_size.total += now.total - was.total - nheld * hm.total;
     c->simd_size.prose += now.prose - was.prose - nheld * hm.prose;
     c->simd_size.tables += now.tables - was.tables - nheld * hm.tables;
@@ -448,7 +457,7 @@ void pcrec_memfn_stamps_render(Ctx *cx)
                         (unsigned long long)(job->csb.simd_guarded +
                                              job->hsb.simd_guarded - held));
     pcrec_dec_at_end(cx);
-    bool ok = !rc && splice_mark(cx, &job->csb, MEMFN_MARK, lines.p ? lines.p : "");
+    bool ok = !rc && splice_mark(cx, &job->csb, MEMFN_MARK, &lines);
     pcrec_sb_free(&lines);
     if (rc)
         pcrec_ctx_fail(cx, 0, "internal error: the memfn kit refused the "

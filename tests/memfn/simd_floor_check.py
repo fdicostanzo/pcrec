@@ -55,6 +55,10 @@ compound part's own <string.h>, moved there: match_api.md §6.3.10¶15) is set
 aside on every leg (target_text.moved_headers_aside), and OFF's own copy of
 it, which ON no longer repeats inside the region, with it (moved_out); C9
 compiles the artifact as emitted.
+  SIZE FIGURES (limits.md 8.3 para 1; K264): every length figure pcrec quotes
+      is one number OFF and ON, in the --warn-emit-bytes note (the artifact's
+      and each compound part's), the two stamp wordings and a refusal's text;
+      the kit's P4 clause, below, is the one stated exception.
 On every mover of a target of the HOST's family additionally (the
 TOOLCHAIN-BOUND legs; another family's are SKIPPED and COUNTED, never a FAIL:
 its compiler cannot build the text here, the family guard refuses it;
@@ -271,15 +275,18 @@ TOOL_FLOORS = {
 }
 
 
-# K177 (limits.md 8.5 para 3b): a VM artifact that declined its DFA over the
-# emitted-size cap stamps the DECLINED artifact's own byte figure, in the define
-# and in the struct initializer; one whose first try was over the cap stamps that
-# try's figure ("size cap retry, exact N > LIMIT"). That figure is the artifact's SIZE, so it moves
-# with the target text exactly as the artifact's size does (a few stamp bytes);
-# it is no mover and no scaffolding. It is set aside on every text leg, and
-# bounded instead (fig_issues): ON's figure may exceed OFF's by at most ON's
-# own SIMD_GUARDED_BYTES, and never below OFF's.
+# THE SIZE FIGURES ARE EQUAL (limits.md 8.3 para 1; K264): every length pcrec
+# decides on is the SIMD-off length, so every figure it quotes is the same
+# number OFF and ON. Three wordings carry one: the `--warn-emit-bytes` note
+# (NOTE_FIG, asked for on every compile here: the whole and the code figure of
+# the artifact and of each compound part), and the two stamp wordings K177 made
+# (FIGURE): a VM artifact that declined its DFA over the emitted-size cap stamps
+# the DECLINED artifact's own figure, in the define and in the struct
+# initializer, and one whose first try was over the cap stamps that try's
+# ("size cap retry, exact N > LIMIT"). Until K264 this check let the stamped
+# figure move by up to SIMD_GUARDED_BYTES, which hid the bug, and read no note.
 FIGURE = re.compile(r'(emitted-size cap: |size cap retry, exact )(\d+)( bytes| > )')
+NOTE_FIG = re.compile(r'large artifact: (\d+) bytes of emitted C source \((\d+) of code\)')
 
 
 def fig_norm(text):
@@ -287,15 +294,53 @@ def fig_norm(text):
 
 
 def fig_issues(toff, ton):
-    fo, fn = FIGURE.findall(toff), FIGURE.findall(ton)
-    if [m[1] for m in fo] == [m[1] for m in fn]:
-        return []
-    g = GUARDED.search(ton)
-    bound = int(g.group(1), 16) if g else 0
-    if len(fo) != len(fn):
-        return ['size figure: %d stamp(s) OFF, %d ON' % (len(fo), len(fn))]
-    return ['size figure: ON %s vs OFF %s moved by more than SIMD_GUARDED_BYTES %d' % (b[1], a[1], bound)
-            for a, b in zip(fo, fn) if not 0 <= int(b[1]) - int(a[1]) <= bound]
+    fo, fn = [m[1] for m in FIGURE.findall(toff)], [m[1] for m in FIGURE.findall(ton)]
+    return [] if fo == fn else ['size figure: the stamps quote %r OFF, %r ON' % (fo, fn)]
+
+
+def note_issues(noff, non, short=0, at=-1):
+    """The size notes of one cell, equal OFF and ON. `short`: the bytes of the
+    P4 clause ON's scalar floor lacks (p4_bytes), WHAT K264 HAS LEFT: the kit
+    drops them from text outside every bracket and tells the host nothing, so
+    ON's figures read exactly that much short. Exactly: the day the kit states
+    them, this goes red and the allowance is deleted. `at`: the note that
+    carries the shortfall, the last (the artifact's own) unless a part's."""
+    fo = [tuple(map(int, m)) for m in NOTE_FIG.findall(noff)]
+    fn = [tuple(map(int, m)) for m in NOTE_FIG.findall(non)]
+    if not fo:
+        return ['size figure: no --warn-emit-bytes note OFF']
+    want = list(fo)
+    want[at] = (fo[at][0] - short, fo[at][1] - short)
+    return [] if fn == want else ['size figure: the notes quote %r OFF, %r ON%s'
+                                  % (fo, fn, ' (P4 clause %d bytes)' % short if short else '')]
+
+
+def p4_bytes(toff, ton):
+    """The bytes of the P4 clauses (below) `ton` lacks."""
+    dele, ins = diff_lines(toff, ton)
+    d2, i2 = p4_pairs(dele, ins)
+    size = lambda ls: sum(len(l.encode('utf-8', 'surrogateescape')) for l in ls)
+    return (size(dele) - size(d2)) - (size(ins) - size(i2))
+
+
+# Cells the figure legs run on beside the population: an option whose artifact
+# holds a header line ON moves ahead of the region (`--trace`'s <stdio.h>; a
+# compound's parts' repeated lines, `^a|b$`), at each target. A cell at a target
+# with a region FAILS when no header line moved: it would not reach its site.
+FIG_EXTRA = [('(?i)cat', ['--trace', '--engine=vm']), ('[0-9a-f]{17}', ['--trace', '--engine=vm']),
+             ('^a|b$', ['--emit-main']), ('^a|b$', ['--trace'])]
+# K264 A COMPOUND'S PART that takes the P4 clause (the compound is then declined,
+# so the shipped figure is equal): the part's note, the FIRST, reads short by
+# exactly the clause; every other note is equal. MEASURED (lane k264fix,
+# 2026-12-27), per target. Red when the figure moves any other way, a kit fix
+# included: then delete this cell with the allowance.
+PART_P4 = ('(?i)(?:^|[^\\w])foo(?:[^\\w]|$)', ['--no-captures'],
+           {'x86-64': 211, 'x86-64-v3': 211, 'armv8-a': 0})
+# K35: the figure legs' reach, per target: cells compared, and of those the cells
+# with a replaced call, and with a header line moved out of the region.
+# Measured (lane k264, 2026-12-27): 12606 cells at each target; 81, 113 and 32 with
+# a replaced call (FLOORS' own); 38, 38 and 0 with a moved header.
+FIG_FLOORS = {'x86-64': (12350, 81, 37), 'x86-64-v3': (12350, 113, 37), 'armv8-a': (12350, 32, 0)}
 
 
 # THE KIT'S P4 DECLINE ([FLIP-LOSSES] unit 4; memfn/src/presence.c's `pc`
@@ -787,14 +832,20 @@ def main():
     def emit(p, extra, flag, d):
         os.makedirs(d, exist_ok=True)
         out = os.path.join(d, 'a.c')
-        r = sh([a.pcrec, '-p', 'rx', '--features', 'all', flag] + extra + ['-o', out]
+        r = sh([a.pcrec, '-p', 'rx', '--features', 'all', '--warn-emit-bytes=1', flag] + extra + ['-o', out]
                + es._pattern_argv(a.pcrec, p), 60)
         # K187: a refusal is pcrec's own diagnostic; a timeout/signal/crash RAISES (reds the run)
         rc, err = (None, b'TIMEOUT') if r is None else (r.returncode, r.stderr)
         v = es.compile_verdict(rc, err)
         if v == 'failure':
             raise es.CompileFailure(es.compile_failure_text(rc, err, 'simd_floor %s %s' % (flag, p)))
+        with open(os.path.join(d, 'a.note'), 'wb') as f:
+            f.write(err)
         return out if v == 'ok' else None
+
+    def note(d):
+        with open(os.path.join(d, 'a.note'), encoding='utf-8', errors='surrogateescape') as f:
+            return f.read()
 
     import compile_class_selftest   # K187: refused = pcrec's own diagnostic, a kill/timeout/crash reds
     compile_class_selftest.run(ok, bad, a.pcrec)
@@ -844,6 +895,8 @@ def main():
             if off is None or on is None:
                 if (off is None) != (on is None):
                     rec['issues'].append('ON and OFF disagree on refusing')
+                elif note(d) != note(base + '/off'):
+                    rec['issues'].append('size figure: ON and OFF refuse in different words')
                 continue
             # a header line OFF also carries, moved ahead of the region, is no
             # new text: set aside for every leg; C9 compiles the artifact itself
@@ -858,7 +911,9 @@ def main():
             adm = admitted(t, levels)
             mover, sel, issues = text_legs(toffm, ton, t, adm, aside)
             rec['issues'] += issues
+            rec['issues'] += note_issues(note(base + '/off'), note(d), p4_bytes(toffm, ton))
             rec['mover'], rec['sel'] = mover, sel
+            rec['fig'] = (1, int(bool(sel)), int(toffm != toff))
             if not mover:
                 continue
             kind = next((e[4] for e in NAMED if 'named:' + e[0] == key and len(e) > 4), ())
@@ -924,7 +979,58 @@ def main():
         subprocess.run(['rm', '-rf', base])
         return recs
 
-    stats = {t['name']: {'movers': 0, 'funcs': 0, 'levels': {}} for t in targets}
+    # the figure legs' own cells, and their controls: a figure one byte off is red
+    for i, (p, extra) in enumerate(FIG_EXTRA):
+        d = '%s/fig%d' % (work, i)
+        off = emit(p, extra, '-fno-memfn-simd', d + '/off')
+        for t in targets:
+            on = emit(p, extra, '-fmemfn-simd=' + t['name'], d + '/' + t['name'])
+            what = 'size figures: %s %r %s' % (t['name'], p, ' '.join(extra))
+            if off is None or on is None:
+                bad(what + ': refused')
+                continue
+            why = note_issues(note(d + '/off'), note(d + '/' + t['name']))
+            with open(off, encoding='utf-8', errors='surrogateescape') as f:
+                toff = f.read()
+            with open(on, encoding='utf-8', errors='surrogateescape') as f:
+                ton = f.read()
+            if has_region(t) and moved_out(toff, ton, t) == toff:
+                why.append('no header line moved: the cell does not reach its site')
+            if why:
+                bad('%s: %s' % (what, why[0]))
+            else:
+                ok(what + ': equal')
+    p, extra, shorts = PART_P4
+    d = '%s/part' % work
+    off = emit(p, extra, '-fno-memfn-simd', d + '/off')
+    for t in targets:
+        on = emit(p, extra, '-fmemfn-simd=' + t['name'], d + '/' + t['name'])
+        what = 'size figures: %s %r %s, a part' % (t['name'], p, ' '.join(extra))
+        if off is None or on is None or t['name'] not in shorts:
+            bad(what + ': refused, or a target with no measured shortfall')
+            continue
+        noff = note(d + '/off')
+        if len(NOTE_FIG.findall(noff)) < 2:
+            bad(what + ': no part note: the cell does not reach its site')
+            continue
+        why = note_issues(noff, note(d + '/' + t['name']), shorts[t['name']], at=0)
+        if why:
+            bad('%s: %s' % (what, why[0]))
+        else:
+            ok('%s: short by exactly %d' % (what, shorts[t['name']]))
+    n1 = 'large artifact: 18967 bytes of emitted C source (17399 of code)'
+    f1 = '"size cap retry, exact 1458487 > 262144"'
+    for what, why in (('note', note_issues(n1, n1.replace('18967', '18966'))),
+                      ('note code', note_issues(n1, n1.replace('17399', '17400'))),
+                      ('note missing', note_issues(n1, '')),
+                      ('retry stamp', fig_issues(f1, f1.replace('487 ', '488 '))),
+                      ('cap stamp', fig_issues('emitted-size cap: 700001 bytes', 'emitted-size cap: 700002 bytes'))):
+        if why:
+            ok('size figure control: a %s one off is rejected' % what)
+        else:
+            bad('size figure control: a %s one off is NOT rejected' % what)
+
+    stats = {t['name']: {'movers': 0, 'funcs': 0, 'levels': {}, 'fig': [0, 0, 0]} for t in targets}
     tools = {}             # family -> {'(b) cells' | 'C9 cells' | '(b) skipped' | 'C9 skipped': n}
     named_movers = set()
     span_named = {}        # (target, key) -> the vector span's selectors the witness renders
@@ -940,6 +1046,8 @@ def main():
                 tf = tools.setdefault(fam_of[rec['target']], {})
                 for k, v in rec.get('tools', {}).items():
                     tf[k] = tf.get(k, 0) + v
+                for k, v in enumerate(rec.get('fig', ())):
+                    stats[rec['target']]['fig'][k] += v
                 if rec['mover']:
                     s = stats[rec['target']]
                     s['movers'] += 1
@@ -980,6 +1088,13 @@ def main():
         s = stats[tn]
         print('%s: movers %d, SIMD FUNCs %d, selectors per level %s'
               % (tn, s['movers'], s['funcs'], ' '.join('%s=%d' % kv for kv in sorted(s['levels'].items()))))
+        ff = FIG_FLOORS.get(tn, (1, 1, 1))
+        what = '%s: size figures compared on %d cells, %d with a replaced call, %d with a moved header' \
+               % ((tn,) + tuple(s['fig']))
+        if a.every == 1 and any(x < y for x, y in zip(s['fig'], ff)):
+            bad('%s: floor %r dropped (K35)' % (what, ff))
+        else:
+            ok('%s (floor %r)' % (what, ff))
         for e in NAMED:
             n = e[0]
             if len(e) > 3 and e[3] is not None and tn not in e[3]:
