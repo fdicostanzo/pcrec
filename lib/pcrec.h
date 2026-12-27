@@ -864,6 +864,18 @@ enum {
  * Deny only. A `#define` for bit 32's reason. */
 #define PCREC_NO_VM_FREE_SEARCH PCREC_BIT(59)
 
+/* [ENG-ABS-CARET] `-fno-one-pass-caret` -- deny the ONE-PASS SEARCH of a
+ * pattern with `^` or `\A` on only some of its branches (docs/spec/tuning.md
+ * §2.64): `(?:^|,)[^,\n]*` is searched forward to the end of a match and back
+ * to its start; denied, the search tries one start after another
+ * (`<PREFIX>_DFA_SCAN "attempt"`). The answers are the same except where a
+ * denied build's VM would have given up on a budget; masked out of
+ * `rx_info.flags`. A PUBLIC deny because the one-pass search can be slower:
+ * where matches cover much of the text, and where the caller asks "does it
+ * match exactly here?" and usually gets no. Deny only. A `#define` for bit
+ * 32's reason. */
+#define PCREC_NO_ONE_PASS_CARET PCREC_BIT(60)
+
 /* [ENG-BREP] the counter rung's UNROLL FACTOR, K (counterk_design.md §4.1;
  * eng_brep_design.md §4.5's "K must not become a per-pattern heuristic in v1",
  * held strictly by D47's ADDENDUM). ONE per-artifact constant: every

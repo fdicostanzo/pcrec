@@ -304,11 +304,11 @@ typedef struct {
      * wanted, read before a denied row is passed over, to stderr. Off on every
      * shipped compile. */
     unsigned scan_choice : 1;
-    /* `--harness=one-pass-caret`: the scan-choice table's row `ordinary` is
-     * taken where it applies, so a pattern with a start anchor on some branches
-     * is searched in one pass (docs/design/caret_scan_design.md, unit U-A3).
-     * Prints `ONEPASS` lines where such a compile did not fit. Off on every
-     * shipped compile, whose row is denied. */
+    /* `--harness=one-pass-caret`: a trace that changes no byte. A pattern with
+     * a start anchor on some branches is searched in one pass by default
+     * (docs/spec/tuning.md section 2.64); where such a compile did not fit, or
+     * lost its match-here machine, the lever prints `FIRSTRUN` lines to stderr
+     * that say by what and what became of it. Off on every shipped compile. */
     unsigned one_pass_caret : 1;
     /* [ENG-TDFA] U4d `--harness=vm-free-search`: a pattern whose groups are all
      * at fixed places is searched by the DFA alone (the switch of
@@ -1036,7 +1036,8 @@ static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
      PCREC_NO_REQ_RUN_FOLD | PCREC_NO_REQ_HANDOFF | \
      PCREC_NO_START_SET | PCREC_NO_MEMFN_SIMD | PCREC_FORCE_MEMFN_SIMD | \
      PCREC_NO_REV_END | PCREC_NO_LANDMARK_WALK | \
-     PCREC_NO_LONG_LOOKAROUND_DFA | PCREC_NO_VM_FREE_SEARCH)
+     PCREC_NO_LONG_LOOKAROUND_DFA | PCREC_NO_VM_FREE_SEARCH | \
+     PCREC_NO_ONE_PASS_CARET)
 /* [FLAG-DEMOTE] what an evaluator reads: the public word and the internal
  * key set, passed together (map 1.2 C). */
 typedef struct { uint64_t flags; PcrecXSet x; } PcrecDenies;

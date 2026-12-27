@@ -55,32 +55,36 @@ static bool sc_rest(const PcrecScanAsk *q)
     return true;
 }
 
-/* The one-pass search of a pattern with a start anchor is off unless the test
- * lever asks for it. */
-static bool sc_not_asked(const PcrecScanAsk *q)
-{
-    return !pcrec_harness_lever_on(pcrec_harness_of(q->cx), LEVER_ONE_PASS_CARET);
-}
-
 /* First match (`PCREC_FIRST_ROW`); the last row is the fallback, never asked.
  * Every row after the first is about a pattern that holds a start anchor.
- * `ordinary` is denied on every shipped compile (unit U-A4 turns it on), so
- * each pattern it would take falls to `denied`, the attempt scan. */
-static const PcrecScanRow scan_rows[] = {
-    { .name = "no-anchor",       .applies = sc_no_anchor,       .scan = PCREC_ENG_UNANCH },
-    { .name = "gstart",          .applies = sc_gstart,          .scan = PCREC_ENG_ATTEMPT },
-    { .name = "pinned",          .applies = sc_pinned,          .scan = PCREC_ENG_ATTEMPT },
-    { .name = "one-byte-before", .applies = sc_one_byte_before, .scan = PCREC_ENG_ATTEMPT },
-    { .name = "does-not-fit",    .applies = sc_does_not_fit,    .scan = PCREC_ENG_ATTEMPT },
+ * Under `-fno-one-pass-caret` each pattern `ordinary` would take falls to
+ * `denied`, the attempt scan. */
+const PcrecScanRow pcrec_scan_rows[] = {
+    { .name = "no-anchor",       .applies = sc_no_anchor,       .scan = PCREC_ENG_UNANCH,
+      .desc = "the pattern holds no start anchor (^, \\A, \\G) -- one pass over the text" },
+    { .name = "gstart",          .applies = sc_gstart,          .scan = PCREC_ENG_ATTEMPT,
+      .desc = "the pattern holds a \\G -- one start after another" },
+    { .name = "pinned",          .applies = sc_pinned,          .scan = PCREC_ENG_ATTEMPT,
+      .desc = "every match begins at offset 0, or the caller wants one attempt -- one attempt" },
+    { .name = "one-byte-before", .applies = sc_one_byte_before, .scan = PCREC_ENG_ATTEMPT,
+      .desc = "every match that does not begin at offset 0 follows one and the same byte value "
+              "((?m)^abc, the newline) -- one start after another, from one such byte to the next" },
+    { .name = "does-not-fit",    .applies = sc_does_not_fit,    .scan = PCREC_ENG_ATTEMPT,
+      .desc = "the one-pass search was built and passed a limit, and the compile runs again -- "
+              "one start after another" },
     { .name = "ordinary",        .applies = sc_rest,            .scan = PCREC_ENG_UNANCH,
-      .present = true, .front = true, .run = true, .denied = sc_not_asked },
-    { .name = "denied",          .applies = NULL,               .scan = PCREC_ENG_ATTEMPT },
+      .present = true, .front = true, .run = true, .deny = PCREC_NO_ONE_PASS_CARET,
+      .desc = "a start anchor on some branches only ((?:^|,)[^,]*), and none of the rows above -- "
+              "one pass over the text" },
+    { .name = "denied",          .applies = NULL,               .scan = PCREC_ENG_ATTEMPT,
+      .desc = "always (fallback) -- one start after another" },
 };
+const int pcrec_scan_nrows = (int)(sizeof pcrec_scan_rows / sizeof pcrec_scan_rows[0]);
 
 /* Is `r` passed over for this pattern though it applies? */
 static bool row_denied(const PcrecScanRow *r, const PcrecScanAsk *q)
 {
-    return r->denied && r->denied(q);
+    return pcrec_opt_has(q->cx->opt, r->deny);
 }
 
 PcrecScanAsk pcrec_scan_ask_nfa(Ctx *cx, const Ast *root, const Nfa *nfa)
@@ -93,9 +97,9 @@ PcrecScanAsk pcrec_scan_ask_nfa(Ctx *cx, const Ast *root, const Nfa *nfa)
 PcrecScanPick pcrec_scan_choice(const PcrecScanAsk *q)
 {
     PcrecScanPick p;
-    p.wants = PCREC_FIRST_ROW(scan_rows, r, r->applies(q));
+    p.wants = PCREC_FIRST_ROW(pcrec_scan_rows, r, r->applies(q));
     p.takes = !row_denied(p.wants, q) ? p.wants
-            : PCREC_FIRST_ROW(scan_rows, r, !row_denied(r, q) && r->applies(q));
+            : PCREC_FIRST_ROW(pcrec_scan_rows, r, !row_denied(r, q) && r->applies(q));
     return p;
 }
 
@@ -204,7 +208,7 @@ void pcrec_scan_choice_record(Ctx *cx, const Ast *root)
     const PcrecScanPick p = pcrec_scan_choice(&q);
     scan_say(cx, "table", &p);
     (void)pcrec_scan_may_attempt(cx);   /* the forecast was made */
-    /* Before the denial as well as after it: while `ordinary` is denied, only
+    /* Before the denial as well as after it: under `-fno-one-pass-caret`, only
      * the first comparison can see a wrong forecast among the anchored rows. */
     if (bound_too_small(cx->scan_bound.wants, p.wants) ||
         bound_too_small(cx->scan_bound.takes, p.takes))

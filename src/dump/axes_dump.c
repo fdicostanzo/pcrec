@@ -83,6 +83,7 @@
 
 #include "core/internal.h"
 #include "pcrec.h"
+#include "opt/scan_choice.h"
 /* The kit's one public header, by its path from here: pcrec's sources reach
  * pcrec-memory-functions through this file and nothing else (memfn/CLAUDE.md),
  * and a relative spelling needs no -I that every from-source reference build
@@ -946,6 +947,16 @@ static void emit_predicate_axes(StrBuf *sb)
                           pcrec_look_rows[i].deny, x, 0, "",
                           pcrec_look_rows[i].applies_desc);
         }
+    }
+    /* [ENG-ABS-CARET] scan-choice — §2.64, which DFA scan searches: the rows
+     * of `pcrec_scan_rows` (src/opt/scan_choice.c), walked live. No stamp of
+     * its own: RX_DFA_SCAN "attempt" is the attempt scan, any other value a
+     * scan in one pass. */
+    {
+        PredAxis p = { "scan-choice", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
+        for (int i = 0; i < pcrec_scan_nrows; i++)
+            emit_pred_row(sb, &p, i + 1, pcrec_scan_rows[i].name, "",
+                          pcrec_scan_rows[i].deny, 0, "", pcrec_scan_rows[i].desc);
     }
     /* [OPT-HYB-RESEED] hyb-reseed — §2.35, the VM hybrid's retry re-seed:
      * the RETRY rows of `cand_rows[]` (since [START-TABLE] C5; was
