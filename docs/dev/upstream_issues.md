@@ -5,7 +5,23 @@ pcrec's differential tooling. Tracked here so they aren't mistaken for pcrec
 bugs, so oracle exclusions have a citable rationale, and so genuine bugs can
 be reported upstream. One entry per finding.
 
-Status values: `suspected-bug` (worth reporting upstream) |
+**Filing state of every PCRE2 bug here (2026-12-27; owner: "Let's track that they've been filed so we don't reconsider later").**
+Read this table before proposing a report; keep it current when an entry is added or an issue moves. `scripts/upstream_watch` follows the open ones.
+
+| entry | upstream | state |
+|---|---|---|
+| U18 | #1034 (ours) | fixed in 10.50 (run) |
+| U23 | #1078 (others) | fixed in 10.50 |
+| U25 | GHSA-9qww-pwc4-77qq | fixed in 10.48 |
+| U26 | #1072 (ours) | open |
+| U27 | #1074 (ours) | open |
+| U29 | #960 (others) | open |
+| U9, U30, U32 | #1100 (others), fix proposed in PR #1123 | open |
+| U31 | #1099 (others), fix proposed in PR #1125; the same mechanism by reading | open |
+| U24 | #1130 (others) | open |
+| U1, U22 | none found | NOT FILED; both still fail in 10.50 (built and run 2026-12-27); report text with the owner |
+
+`reported-by-others` = do not file again. Status values: `suspected-bug` (worth reporting upstream) |
 `divergence-by-design` (documented/intentional difference; constrains our
 oracles) | `not-a-bug` (looked suspicious, resolved as correct behavior).
 
@@ -13,7 +29,8 @@ oracles) | `not-a-bug` (looked suspicious, resolved as correct behavior).
 
 ## U1 — PCRE2 10.46: `{0}`-quantified anchor group wrongly anchors the pattern
 
-- **Status**: suspected-bug (candidate upstream report to the PCRE2 project)
+- **Status**: suspected-bug, NOT FILED, no upstream report found (searched 2026-12-27). Smallest form: `(|^){0}b` on `ab`,
+  no match by interpreter and JIT, `PCRE2_NO_START_OPTIMIZE` included; right is (1,2), as Perl 5.40 and Python say. Still in 10.50 (run 2026-12-27; `/I` shows "Overall options: anchored")
 - **Found**: 2026-08-09, M2.5 differential fuzzer (seed 2), minimized by the
   fuzzer agent; independently verified against `libpcre2-8.so.0` 10.46.
 - **Repro**: pattern `(()|^){0}[b]` vs subject `"0b"` → PCRE2: nomatch
@@ -230,7 +247,8 @@ exactly: `\a` 0x07, `\e` 0x1b, `\f` 0x0c, `\n` 0x0a, `\r` 0x0d, `\t` 0x09.
   is the primary instrument for a measured reason, not just a ruled one.
   These 3 cells were the only "counterexamples" in the critic's 1,889×300
   capture-focused sweep — all PCRE2-side, none analysis-side.
-- **Status**: suspected-bug — candidate upstream report to the PCRE2 project
+- **Status**: reported-by-others (issue #1100, the same fault: with `PCRE2_NO_AUTO_POSSESS` all
+  three patterns match, run 2026-12-27; do not file, do not reconsider, owner 2026-12-27)
   (classification set by Frank, 2026-08-22: "I think you found an error in
   PCRE2").
 - **RULING (D68, Frank, 2026-08-22)**: pcrec KEEPS the derived semantics —
@@ -886,7 +904,7 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 **FILED UPSTREAM 2026-10-07:** https://github.com/PCRE2Project/pcre2/issues/1034 (approved by Frank, filed through the bench's process; bench outbox O-86, c965615). It reproduces on 10.46 AND 10.49, and Perl agrees with the sound answer. Bench's cause reading: in `pcre2_auto_possess.c`, the OP_END case lacks the `had_recurse` guard that the OP_KET case got in 10.31's #2232 fix. That is why `(?1)`/`(?&n)` are right and `(?R)` is not.
 
-- **Status**: suspected-bug (candidate upstream report); pcrec's answer UNRULED (K93 related item 2).
+- **Status**: fixed-upstream (10.50, 2026-12-15, ChangeLog item 49: our #1034, their #1036; not re-run on 10.50); pcrec's answer UNRULED (K93 related item 2).
 - **Repro**: `(?:b(?R)a|a+)` on `"baa"` → 10.46 default (1,3); with
   `PCRE2_NO_AUTO_POSSESS` (0,3). Also `"bbaaa"` (2,5) vs (0,5) and `"baaa"`
   (1,4) vs (0,4). The (0,3) answer is the backtracking semantics: the
@@ -982,7 +1000,7 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U22 — libpcre2 10.46: `\p{Bidi_Mirrored}` omits 126 code points the Unicode data marks mirrored ([UPROP-MORE], lane upropb, 2026-10-24)
 
-- **Status**: suspected-bug (candidate upstream report to the PCRE2 project;
+- **Status**: suspected-bug, NOT FILED, no upstream report found (searched 2026-12-27); still in 10.50, Unicode 17 (run 2026-12-27: 428 members, the same 126 missing; Perl 5.40 has them) (candidate;
   the cause below is a reading, not a measurement).
 - **Repro** (libpcre2-8 10.46, Unicode 16.0.0, `PCRE2_UTF`): sweep every code
   point against `\p{Bidi_Mirrored}`: 428 members. `UnicodeData.txt` field 9 =
@@ -1000,7 +1018,8 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U23 — libpcre2 10.46: `pcre2_substitute` case forcing over ill-formed UTF-8 under `MATCH_INVALID_UTF` segfaults or reads past the substring (subst R4 panel r2, C1-2, 2026-10-22)
 
-- **Status**: suspected-bug (candidate upstream report to the PCRE2 project)
+- **Status**: fixed-upstream (10.50, 2026-12-15, ChangeLog item 96: #1078, #1150, reported by others; not
+  re-run on 10.50; do not file)
 - **Found**: 2026-10-22 by the subst R4 panel's critic C1 (ctypes probes);
   re-run by lane substr4b on the Linux dev box against `libpcre2-8.so.0`
   10.46, each case in its own process.
@@ -1025,7 +1044,8 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U24 — libpcre2 10.46: `\U` in `pcre2_substitute` gives a result that is not an upper-case letter, for 60 code points (lane substcase, D180, 2026-10-24)
 
-- **Status**: suspected-bug (candidate upstream report to the PCRE2 project)
+- **Status**: reported-by-others (https://github.com/PCRE2Project/pcre2/issues/1130, open, 2026-12-05; do
+  not file, do not reconsider, owner 2026-12-27)
 - **Found**: 2026-10-24 by the subst code review (r1, EMIT-5), listed over
   every scalar value by lane substr1fix; compared with Unicode 16.0.0's
   Simple_Uppercase_Mapping by `tests/oracle/case_map_check.py`.
@@ -1204,8 +1224,10 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U29 — libpcre2 10.46 (PCRE2_UTF): `\b`/`\B` inside a lookbehind cannot see the character before the lookbehind's reach, so the answer depends on the start offset; byte mode and the documentation say otherwise (lane utf8btri, review r208 ANSWERS-1, 2026-12-10)
 
-- **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
-  the owner's call). Interpreter only (the JIT is right, 2026-12-27); 10.49 not re-tested.
+- **REPORTED UPSTREAM by others** (read 2026-12-27): https://github.com/PCRE2Project/pcre2/issues/960, open; #1104, the nested negative form
+  with a start offset, was closed as its duplicate. Not to be filed again.
+- **Status**: reported-by-others (ALREADY REPORTED UPSTREAM as #960 by others;
+  owner 2026-12-27: do not file, do not reconsider). Interpreter only (the JIT is right, 2026-12-27); 10.49 not re-tested.
 - **Repro** (plain `PCRE2_UTF`, no `MATCH_INVALID_UTF` needed; ASCII subject;
   `PCRE2_UCP` makes no difference): `(?<=\B.)c` on `abc`, start offset 2
   (the `c`): byte mode matches (2,3); UTF mode NO MATCH. Offsets 0 and 1
@@ -1249,8 +1271,10 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U30 — PCRE2 10.46: auto-possessification makes `e+` possessive before an atomic group that can match the empty string, so a match is lost (lane k195fix, 2026-12-22)
 
-- **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
-  the owner's call). Interpreter only (no JIT probed); 10.49 not tested.
+- **REPORTED UPSTREAM by others** (read 2026-12-27): https://github.com/PCRE2Project/pcre2/issues/1100, open, 10.00 to 10.49 and master; a fix is
+  proposed in PR #1123, open. Not to be filed again. Smallest form: `1*(?:a)?+1` on `1`; JIT and interpreter alike.
+- **Status**: reported-by-others (ALREADY REPORTED UPSTREAM as #1100 by others;
+  owner 2026-12-27: do not file, do not reconsider). Interpreter only (no JIT probed); 10.49 not tested.
 - **Repro**: `e+(?>(?:ab)*?)e` on `eee`: NO MATCH; expected (0,3). The same
   with `(?>(?:ab)*)` and `(?>(?:ab)??)` in the middle.
 - **Isolation**: under `(*NO_AUTO_POSSESS)` the first pattern matches (0,3);
@@ -1268,8 +1292,10 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U31 — PCRE2 10.46: a start optimization loses a match when a branch begins with a back reference to the group it stands in (lane ceiling2, 2026-12-24)
 
-- **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
-  the owner's call). Interpreter only (no JIT probed); 10.49 not tested.
+- **REPORTED UPSTREAM by others** (read 2026-12-27; the same mechanism by its text, `(a|\1?)x` on `x`): https://github.com/PCRE2Project/pcre2/issues/1099, open; fix
+  proposed in PR #1125, open. Not to be filed again.
+- **Status**: reported-by-others (ALREADY REPORTED UPSTREAM as #1099 by others;
+  owner 2026-12-27: do not file, do not reconsider). Interpreter only (no JIT probed); 10.49 not tested.
 - **Repro**: `((?:a|\1*)b)` on `b`: NO MATCH; expected (0,1). The same with
   `((?:a|\1*)bb)` on `bb` and `((?:a|\1?)bcb)` on `bcb`.
 - **Isolation**: under `PCRE2_NO_START_OPTIMIZE` all three match; under
@@ -1284,8 +1310,10 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U32 — PCRE2 10.46: auto-possessification makes `e+` possessive before a possessive optional group that can match the empty string, so an assertion after the group cannot take a letter back and a match is lost (review r385 F6, checked by lane caretua3fix, 2026-12-26)
 
-- **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
-  the owner's call). Interpreter only (no JIT probed); 10.49 not tested. The
+- **REPORTED UPSTREAM by others** (read 2026-12-27): U30's issue #1100 and PR #1123. Seen again: `(\W|(?:\n^)?)\d*(a)?+\w{2}(?m:$)` on `11`
+  (caretua4's sweep, 2026-12-27): default and JIT no match, `NO_AUTO_POSSESS`, Python and pcrec (0,2).
+- **Status**: reported-by-others (ALREADY REPORTED UPSTREAM as #1100 by others;
+  owner 2026-12-27: do not file, do not reconsider). Interpreter only (no JIT probed); 10.49 not tested. The
   fault is U30's (the item after `e+` is atomic and can match nothing); the
   shape is new: what follows the group is an assertion.
 - **Repro**: `^\w+(?m:$)?+(?<=b)` on `ba` (and on `ba abaa`): NO MATCH; expected

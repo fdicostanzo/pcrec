@@ -17,6 +17,14 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K266 — OPEN (found by lane k265, 2026-12-27; repeated by main; IN ALL THREE RELEASES; no plan row: a bug, D203) — WRONG ANSWER: a loop whose body can pass a place empty in two ways, one of them setting a group, is made possessive though a reference after it can tell the ways apart
+
+REPRO (RUN by main, 2026-12-27, on main and on v0.1.0-beta, v0.1.1-beta and v0.2.0-beta alike): `(?:b(?:|())k){2}\1` on `bkbk` answers no match; Python and libpcre2 (the lane's run) answer 0..4. Also `(?:b()??k){2}\1` there, and `(?:b(?:|())k)+c\1` on `bkbkc` (0..5). `(?:b(?:()|)k){2}\1` is right: its first way sets the group. Without the reference the span is right. Right with `--harness=no-possessify`.
+
+CAUSE (by lever; the proof not yet read): the first way leaves group 1 unset, `\1` fails, and the loop must go back into its body for the way that sets it. Possessify's "one way through the body" speaks of the letters read, and two empty ways read the same letters. Not arm B's (K265): this is older.
+
+CLASS: a proof that counts ways by the text they take, where the ways differ in what they capture. Siblings not counted. **Fix shape (class level):** not worked out; lane k266, on top of lane k265.
+
 ## K265 — FIXED 2026-12-27 (lane k265; found by lane caretua4's answer sweep; no plan row: a bug, D203) — WRONG ANSWER: a loop never gives back before a group and its reference that can only be empty together
 
 REPRO (main a75ea4387): `b+(k*+)\1` on `bbk` answers no match; libpcre2 10.46 (with and without its own auto-possessification) and Python answer 0..1: `b+` gives one `b` back, the group takes nothing there, and so does `\1`. Also `b+(?>(k*))\1`, `b+(k?+)\1`, `b*(k*+)\1` on `bk` (answered 2..2, right is 0..0). Without a cut too, where the loop itself sets the group: `(?:b(c?)k)+\1` on `bkbck` answered no match, right is 0..2. `b+(k*)\1` and `b+(k*+)\1c` were right. It could also give a match that is not one: `(?>b+(k*+)\1|bbk)c` on `bbkc` answered 0..4, right is no match.

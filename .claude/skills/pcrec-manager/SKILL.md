@@ -86,6 +86,9 @@ Always on, whatever the situation:
   `pcrec-predicate-manager` skill; managed as the kit is): once it is up, main writes none of the draft, COND-FAMILY.md
   or predicates_future.md; a predicate remark Frank makes to main goes VERBATIM into `docs/dev/pred/from_main.md`
   (an `M-n`, single-file `[pred-in]` commit); main assigns review numbers, merges its branch and keeps the plan row.
+- **Every pattern you MENTION to the owner becomes a test** (Frank 2026-12-25; 2026-12-27: "add all patterns you mention to be safe"),
+  buggy, questionable or plain (D203 addendum 2; where: tests/shown/, or tests/known_fail/ with the right answers). Collect them with a
+  script over the transcript, not from memory (`scripts/mentioned_patterns.py`), before the session ends.
 - **Purpose over wording** (Frank 2026-11-07: "too literal with exact
   wording compliance"): when a rule's wording and its evident purpose
   diverge, follow the purpose and say so in one line.
