@@ -88,6 +88,9 @@ Built and committed on lane/k266, over lane/k265 and lane/k265b (6762ec81c), wit
 
 OWED, no verdict read: cloud `test`, `recidentity`, `asan`, `axes`, and `mechrows` with S5820 to S5827 and
 20 older rows on this code. The whole `make test` was not run here.
+Pushed at 9e8f694545b46f50eae307da1b4dd4f4f5bc727b, seen by `git ls-remote origin`:
+`cloud/main/{test,recidentity,asan,axes}/k266` and `cloud/main/mechrows/k266.rows.S5820_..`, 28 rows:
+S5820 to S5827, S5810 to S5817, S45 to S50, S157, S3440, S5116, S5138, S5143, S1638.
 
 For the landing: the identity gate's two pins (`FILEPIN`, `ABASEPIN`) name 028151a24 and move to the
 merge. Lane shown4's three patterns in tests/known_fail/ still have to move to the regular tests; its
