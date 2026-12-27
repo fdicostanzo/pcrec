@@ -1627,6 +1627,16 @@ static void long_rows(buf *defs, buf *ld, long *nl)
 int main(int argc, char **argv)
 {
     if (argc != 4) { fprintf(stderr, "usage: g2_win_gen SEED NSITES OUTDIR\n"); return 2; }
+    /* stdout LINE-BUFFERED (lane r62fix): against the MF_TRACE kit this log
+       is written by two streams, our printf (a FILE: fully buffered when it
+       is a file, 4096 bytes) and the kit's MFTRACE lines (stderr, unbuffered;
+       the REACH block at exit, from an atexit handler, before stdio's final
+       flush). A buffer boundary inside a line then splices the MFTRACE lines
+       into it, and the runner's line-anchored greps lose both halves: the
+       cloud's traced default pass lost `g2_win_gen: loops` this way (run
+       52125244713, Linux; the boundary moves with every byte printed before
+       it, so the Mac did not show it). Whole lines cannot be spliced. */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     rng = strtoull(argv[1], NULL, 10) * 2654435761ull + 0x9E3779B97F4A7C15ull;
     int nsites = atoi(argv[2]);
     mf_finder_rows(&g_rows);

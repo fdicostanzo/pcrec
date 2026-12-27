@@ -4780,6 +4780,11 @@ static void gen_semantic(int reps)
 int main(int argc, char **argv)
 {
     if (argc < 2) { fprintf(stderr, "usage: g2_gen OUTDIR [--seed N] [--batch N] [--mutate K] [--sites N]\n"); return 2; }
+    /* stdout LINE-BUFFERED: against the MF_TRACE kit, stderr's MFTRACE lines
+       (the REACH block at exit included) are otherwise spliced into a
+       half-flushed stdout line of the same log (lane r62fix; g2_win_gen.c's
+       main says how) */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     const char *outdir = argv[1];
     uint64_t seed = 20261005;
     int batch = 120, extra = 1200, mm_only = 0, stride_only = 0, gate_only = 0;

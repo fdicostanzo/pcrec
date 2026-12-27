@@ -160,6 +160,10 @@ TRACED_FLOORS="E-func:487 E-stmt:1104 E-find:2431 E-generic:1021"
 # span 0 (finder.c set_facts: a set stop below the candidate has none), so no walk,
 # and no B-walk-table text, has a stop below 0; a walk there is a new reach of the
 # row's `K - d` text and goes red here until its cells are counted (r387 condition 1).
+# WHICH SITES EACH COUNTER COUNTS (review r397 CHECKS-5): fired, kept_below, kept_above,
+# offered, denied and the cK cells count E-find walk sites of EVERY stream (c1 0/62 is
+# another stream's); neg_walk, neg_other and neg_frame count the walk-table stream's sites
+# alone, and only where the reference's stop is below the candidate.
 WT_FLOORS="fired:93 kept_below:153 offered:31 denied:9 neg_other:13 neg_frame:80"
 WT_CELL_FLOORS="c5:1:51 c6:0:37"
 FRAME_CLASS_FLOORS="fn:48 pair:368 hors:118 libc:615 walk:113 method:1446 table:55 noffer:4178 meet:2 below:36 stop_own:1138 af_walk:21"

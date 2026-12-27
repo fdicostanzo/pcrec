@@ -1496,6 +1496,11 @@ static void one_site(gsite *g, buf *fs, gout *o)
 
 int main(int argc, char **argv)
 {
+    /* stdout LINE-BUFFERED: against the MF_TRACE kit, stderr's MFTRACE lines
+       (the REACH block at exit included) are otherwise spliced into a
+       half-flushed stdout line of the same log (lane r62fix; g2_win_gen.c's
+       main says how) */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     if (argc < 6 || argc > 9) {
         fprintf(stderr, "usage: g2_pres_gen SEED NSITES OUTDIR TARGET LEVER [ON_MISS_LEAVES "
                         "[NWIDE [DENY]]]\n");
