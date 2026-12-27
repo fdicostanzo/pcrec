@@ -1117,7 +1117,7 @@ g 2 4 5
 n "bkbka"
 n "bkaa"
 
-# Right before (r404): a loop that has one way, before one that has two.
+# r404: a loop that has one way, before one that has two.
 pattern (?:ck)+b(?:b(?:|())k){2}\1
 features all
 m "ckbbkbk" 0 7
@@ -1202,7 +1202,7 @@ n "bkbcdk"
 m "bkbcdkcd" 0 8
 g 1 3 5
 
-# Right before (r404): a loop that sets a group, before one with two ways.
+# r404: a loop that sets a group, before one with two ways.
 pattern (?:c(d)?k)+(?:b(?:|())k){2}\2
 features all
 m "ckbkbk" 0 6

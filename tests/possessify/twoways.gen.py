@@ -66,13 +66,13 @@ BLOCKS+=[
 # Review r404. The first seven have their exact marks in run_possessify_tests.sh.
 R='Right before (r404): '
 BLOCKS+=[
- b(r'(?:ck)+b(?:b(?:|())k){2}\1',R+'a loop that has one way, before one that has two.',['ckbbkbk','ckckbbkbk','ckbbk','bbkbk','ckbbkbkbk']),
+ b(r'(?:ck)+b(?:b(?:|())k){2}\1','r404: a loop that has one way, before one that has two.',['ckbbkbk','ckckbbkbk','ckbbk','bbkbk','ckbbkbkbk']),
  b(r'(?:b(?:c|())k){2}\1',R+'one of the branches can be empty.',K),
  b(r'(?:b(){1}k){2}\1',R+'a count of one is one way.',K),
  b(r'(?:b(?:(){0}|)k){2}\1',R+'the group is never entered.',K),
  b(r'(?:b(?:()d)?k){2}\1',R+'the group is set only where a letter is taken.',K+['bdkbk','bkbdk','bdkbdk']),
  b(r'(?:b(cd)??k){2}\1',R+'the group cannot be empty.',K+['bcdkbk','bcdkbkcd','bkbcdk','bkbcdkcd']),
- b(r'(?:c(d)?k)+(?:b(?:|())k){2}\2',R+'a loop that sets a group, before one with two ways.',['ckbkbk','cdkckbkbk','ckbk','bkbk']),
+ b(r'(?:c(d)?k)+(?:b(?:|())k){2}\2','r404: a loop that sets a group, before one with two ways.',['ckbkbk','cdkckbkbk','ckbk','bkbk']),
  b(r'(k)?(?:c?b(c??)??k){2}k\2','r404.',['bkbkk','bckbkk','kbkbkk','bkbckkc','cbkcbkk','bkbk']),
  b(r'(?:(b)(c??){0,2}k)+?k\2','r404.',['bckk','bkk','bckkc','bkbckk','bk']),
  b(r'c??(?:(b)()*?k)+?c\2','r404.',['bkc','cbkc','bkbkc','bk']),
