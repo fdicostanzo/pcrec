@@ -1171,5 +1171,6 @@ tests/shown/k266_empty_ways.rxt:96	--features all --encoding=utf8	283f3a62283f3a
 tests/shown/lookaround.rxt:169	--features all	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
 tests/shown/lookaround.rxt:181	--features all --encoding=utf8	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
 # pinregen (2026-12-27): +2 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
-tests/shown/small_shapes.rxt:418	--features all	3c285c772a293e2e2a3c2f5c313e
-tests/shown/small_shapes.rxt:440	--features all --encoding=utf8	3c285c772a293e2e2a3c2f5c313e
+# pinregen shown5 (2026-12-27): +2 rows (corpus, census_s1.py NO_BENCH=1), -2 gone (2 re-keyed same options and hex, 0 lost)
+tests/shown/small_shapes.rxt:462	--features all	3c285c772a293e2e2a3c2f5c313e
+tests/shown/small_shapes.rxt:484	--features all --encoding=utf8	3c285c772a293e2e2a3c2f5c313e

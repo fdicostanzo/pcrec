@@ -104,6 +104,8 @@ g 1 0 0
 n "kkkk"
 ns 1 "kk"
 ns 1 "bbkk"
+ms 1 "xbbk" 1 2
+g 1 2 2
 mg "bbkk ; bbkk ; bbkk" 3
 
 # pcre2-only
@@ -129,6 +131,8 @@ g 1 0 0
 n "kkkk"
 ns 1 "kk"
 ns 1 "bbkk"
+ms 1 "xbbk" 1 2
+g 1 2 2
 
 # pcre2-only
 pattern 1*(?:a)?+1
@@ -409,6 +413,46 @@ g 1 -1 -1
 m "ab" 1 2
 g 1 -1 -1
 m "bkb" 0 1
+g 1 -1 -1
+ms 1 "bkb" 2 3
+g 1 -1 -1
+mg "b ; b ; b" 3
+
+pattern (?:(|.*?k){0})b
+features all
+oracle none U1: libpcre2 anchors on a {0} item; expectations are (*NO_DOTSTAR_ANCHOR)
+m "-- b --" 3 4
+g 1 -1 -1
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 b \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+g 1 -1 -1
+n "k"
+n ""
+m "abab" 1 2
+g 1 -1 -1
+m "kb" 1 2
+g 1 -1 -1
+m "ab" 1 2
+g 1 -1 -1
+ms 1 "bkb" 2 3
+g 1 -1 -1
+mg "b ; b ; b" 3
+
+# pcre2-only
+pattern (?:(|.*?k){0})b
+features all
+encoding utf8
+oracle none U1: libpcre2 anchors on a {0} item; expectations are (*NO_DOTSTAR_ANCHOR)
+m "-- b --" 3 4
+g 1 -1 -1
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 b \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+g 1 -1 -1
+n "k"
+n ""
+m "abab" 1 2
+g 1 -1 -1
+m "kb" 1 2
+g 1 -1 -1
+m "ab" 1 2
 g 1 -1 -1
 ms 1 "bkb" 2 3
 g 1 -1 -1

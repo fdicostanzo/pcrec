@@ -31,7 +31,8 @@ ROWS = [
     (r'(?:^|,)foo', ',foo', ';foo', {'more': ['foo', 'xfoo', 'x,fo', (1, 'foo'), (1, ',foo')]}),
     (r'(?:^|\W)foo', ' foo', 'xfoo', dict(PO, more=['foo', ';foo', '_foo', (1, 'foo'), (1, ' foo')])),
     (r'(?:b+|(?m:^))((?i:k)*+)\1', 'bbkk', 'xk',
-     {'more': ['kk', 'kK', 'bkK', 'bk', 'x\nkk', 'kkkk', (1, 'kk'), (1, 'bbkk')]}),
+     {'more': ['kk', 'kK', 'bkK', 'bk', 'x\nkk', 'kkkk', (1, 'kk'), (1, 'bbkk'),
+              (1, 'xbbk')]}),  # xbbk from 1: K265's wrong answer, in both encodings (r407 F1)
     (r'1*(?:a)?+1', '11a1', 'a', {'orc': U30, 'po': 1, 'more': ['1', '11', '1a1', '111', 'a1', '1a', (1, '11')]}),
     (r'1*', '111', 'a', {'more': ['a11', '1a1', (1, '111')]}),
     (r'((?:a|\1*)b)', 'ab', 'a', {'orc': U31, 'po': 1, 'more': ['b', 'bb', 'aab', 'ba', (1, 'ab')]}),
@@ -40,6 +41,7 @@ ROWS = [
     (r'(^){0}b', 'b', 'a', {'more': ['ab', 'bb', (1, 'bb')]}),
     (r'(?:a|^){0}b', 'b', 'a', {'orc': u1('b'), 'more': ['ab', 'bb', (1, 'ab')]}),
     (r'(|.*?k){0}b', 'b', 'k', {'orc': U1_DOT, 'more': ['kb', 'ab', 'bkb', (1, 'bkb')]}),
+    (r'(?:(|.*?k){0})b', 'b', 'k', {'orc': U1_DOT, 'more': ['abab', 'kb', 'ab', (1, 'bkb')]}),
     (r'<(\w*)>.*</\1>', '<em>hi</em>', '<em>hi</b>',
      dict(PO, more=['<></>', '<a></a>', '<a><b></a>', '<a></a></a>', '<ab></a>', '<a></ab>', '<a>\n</a>'])),
     (r'(?<=ab)c|^d', 'abc', 'ac', {'more': ['d', 'xd', 'c', 'x\nd', 'dabc', (2, 'abc'), (1, 'dd'), (1, 'abd')]}),
