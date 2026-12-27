@@ -10904,3 +10904,11 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Main's reading of the rule** (told to him before he answered): the plan names the step ("find the next byte in this set, from here") and the methods allowed; the emitter writes the function; scalar, table and vector are bodies of that one function; where merging a step into its surroundings is faster, that is a named row with its measurement.
 - **Why the timing.** Main's hand test, 8 patterns, `--no-captures`, the loop moved into an always-inline function: clang -O2 and -O3 give the same machine code on 8 of 8; gcc -O2 and -O3 on 2, different on 6. Not timed. A pattern the wrapper slows goes back to him.
 - **Mine:** the wrapper is its own unit, before the vector rows and apart from the scalar table row (D238), whose timing tonight is unchanged. Places that do not follow the rule today are a noted deviation (architecture.md part 3, row 61), corrected as features touch them (his judgement point there), not in one sweep.
+
+## D241 — `captures-two-repairs`: two repairs to the DFA captures are designed and built before their timing night (Frank, 2026-12-27, session 164)
+
+- **Context.** The informal speed test showed patterns slower with captures by DFA than today; lane capwhy found the causes in the generated code (D233; docs/dev/lanes/capwhy_report.md). Two are pcrec's. New optimizations are held (D212 addendum 1), so the go was his to give.
+- **Asked:** "Shall I design and build both repairs before the captures timing night?" Verbatim: "captures-two-repairs: yes".
+- **RULING, his: both are built, before the timing night.** (1) A match's start and end are written so that gcc does not join them into one 16-byte store the next search must wait for (232 of the 522 splitting patterns). (2) A start state is not read again where the skip has already proved the bytes behind (12 patterns; `((?<=foo)bar)`).
+- **Told to him before he answered:** repair 1 moves the default output of patterns that do not use DFA captures; in a trial two of them ran 8 to 11 % faster and most were equal; it needs its own check.
+- **Mine:** one design, one critic round, then the build. Repair 1's effect on the default output is timed in the same night as the switch-on set; one slower beyond the noise goes back to him.
