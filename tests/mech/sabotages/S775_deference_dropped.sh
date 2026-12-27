@@ -12,5 +12,6 @@ SAB_REACH_EXPECT='REACH-DOMINATED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 # RE-AIMED 2026-12-24 (lane needbyte, K249): the deference is the answer CLP_SELF of `req_proving_scan`. Intent unchanged.
-SAB_BEFORE='    if (req_proving_scan(s->cx, &cs) == CLP_SELF) return true;'
+SAB_BEFORE='    if (scan_answer(s->cx, SCAN_ASK_DOMINATED,
+                    req_proving_scan(s->cx, &cs) == CLP_SELF)) return true;'
 SAB_AFTER='    req_proving_scan(s->cx, &cs);   /* SABOTAGE S775: the CLP_SELF deference dropped */'

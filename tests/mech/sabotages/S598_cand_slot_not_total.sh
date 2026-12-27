@@ -11,5 +11,5 @@ SAB_DESC='a slot loses its total fallback: the last RETRY row, fixed, becomes de
 SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/stc2_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S598.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    { .c = { "fixed", 0, cand_always }, .slot = CAND_SLOT_RETRY,'
-SAB_AFTER='    { .c = { "fixed", PCREC_NO_HYB_RESEED, cand_always }, .slot = CAND_SLOT_RETRY,   /* SABOTAGE S598 */'
+SAB_BEFORE='    { .c = { "fixed", 0, cand_always }, SAYS_RETRY(),'
+SAB_AFTER='    { .c = { "fixed", PCREC_NO_HYB_RESEED, cand_always }, SAYS_RETRY(),   /* SABOTAGE S598 */'

@@ -12,14 +12,14 @@ SAB_REACH_EXPECT='REACH-EMPTY-PIN'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 # RE-AIMED 2026-12-24 (lane needbyte, K249): the row says CLP_SELF where it said `whole`. Intent unchanged.
-SAB_BEFORE='    { .c = { "empty", 0, locate_empty_applies }, .slot = CAND_SLOT_LOCATE,
+SAB_BEFORE='    { .c = { "empty", 0, locate_empty_applies }, SAYS_LOCATE(CLP_SELF, NULL),
       .routes = CR_DFA | CR_ATTEMPT, .tok = "empty", .map = CM_NONE, .hands = CT_VERDICT,
       .needs = { [CAND_ROUTE_DFA]     = { .front = CN(CAND_SLOT_PRESENCE) },
                  [CAND_ROUTE_ATTEMPT] = { .front = CAND_FRONT_DFA } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_empty_unanchored,
                               [CAND_ROUTE_ATTEMPT] = emit_empty_attempt },
                     .scan = { [CAND_ROUTE_DFA] = "empty", [CAND_ROUTE_ATTEMPT] = "empty" },
-                    .nomatch = true, .presence = CLP_SELF,
+                    .nomatch = true,
                     .gives = { { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
 '
 SAB_AFTER='    /* SABOTAGE S770: empty moved after rev-end */
@@ -29,13 +29,13 @@ SAB_COUNT2=1
 SAB_BEFORE2='                               { CAND_HAND_ENDSET, CAND_ASK_BODY } } } },
 '
 SAB_AFTER2='                               { CAND_HAND_ENDSET, CAND_ASK_BODY } } } },
-    { .c = { "empty", 0, locate_empty_applies }, .slot = CAND_SLOT_LOCATE,
+    { .c = { "empty", 0, locate_empty_applies }, SAYS_LOCATE(CLP_SELF, NULL),
       .routes = CR_DFA | CR_ATTEMPT, .tok = "empty", .map = CM_NONE, .hands = CT_VERDICT,
       .needs = { [CAND_ROUTE_DFA]     = { .front = CN(CAND_SLOT_PRESENCE) },
                  [CAND_ROUTE_ATTEMPT] = { .front = CAND_FRONT_DFA } },
       .u.locate = { .emit = { [CAND_ROUTE_DFA] = emit_empty_unanchored,
                               [CAND_ROUTE_ATTEMPT] = emit_empty_attempt },
                     .scan = { [CAND_ROUTE_DFA] = "empty", [CAND_ROUTE_ATTEMPT] = "empty" },
-                    .nomatch = true, .presence = CLP_SELF,
+                    .nomatch = true,
                     .gives = { { CAND_HAND_NOMATCH, CAND_ASK_BODY } } } },
 '

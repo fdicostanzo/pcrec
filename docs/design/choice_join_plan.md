@@ -263,6 +263,8 @@ Over the 1,394 corpus patterns with a scan in front of the backtracking engine: 
 
 **What K262's branch did already:** B with its owner, asked of the machine; A; the bug; where the test stands; four sabotage rows, a test file and a sweep. **Left for this phase:** the tie of 2.3, the step "search machine built" in the record with the two hand-written guards moved onto it, C by name, K249's question in the same place, the forms, the listing, and a test for each reader.
 
+**2026-12-26 (lane joinphase1, R-1):** the table below was taken on lane/k262, which was set aside. On main no choice asks B; asked where the table has it, 42 corpus patterns would move. B is built for the two listings alone.
+
 **The readers.** A wrong answer was planted in one reader at a time on 4debcc6e8 (`readers.out`). "Corpus": 6,232 patterns that compile. "Hunt": 1,540 patterns made up for this. Shown is the plant that a wrong asker would really make: the other fact.
 
 | reader | asks | planted | corpus | K262's 13 | hunt | a witness |

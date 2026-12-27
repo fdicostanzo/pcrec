@@ -54,11 +54,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: critic, the timing here (owner's window) and on the Mac, then the kit row (R-62)
   refs: D238; docs/dev/lanes/findwhy_report.md; memfn/docs/requests.md R-62; captures step 4 ([ENG-TDFA]) waits for its verdict before its switch-on
   Today's search asks a chain of compares at each byte and gcc joins its step with the caller's; over three compares it costs 1.5 to 2.9 times the plain DFA walk's loop.
+  - [WALK-APART] STATE:not-started — the byte loop kept apart from the near-miss step where its test has two or three compares, no table
+    filed: 2026-12-26 main, from the owner's question on `\b(\d{4})\b`
+    status (2026-12-26): cause proven by lane findwhy (gcc joins the two `c++`: 3 cycles a byte against 1; clang does not); 27 slow patterns; the rule over 2 compares FAILED that night; nothing built
+    trigger: tonight's loop-mend verdict (the same own cursor); then his word
+    refs: docs/dev/lanes/findwhy_report.md section 1; `(?m).$` is the counter-case, where the joined form is 1.4 times faster
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
-    status (2026-12-26): filed as R-64; the kit's, on the Mac
-    next: the kit's design, critic r390
-    refs: D239, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
+    status (2026-12-26): design rev 0 not ready (r390); the loop first goes into its own function in the default output, timed (D240)
+    next: the kit's rev 1, re-check r395
+    refs: D239, D240, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
 
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
@@ -82,9 +87,10 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/design_dirs/; [pred-in] M-15
 - [CHOICE-TIES] STATE:started — which choices of a search depend on another choice, and which of those ties are needed
   filed: 2026-12-25 main (session 164)
-  status (2026-12-25): list, architecture note and plan DONE (docs/design/choice_join_plan.md); PHASE 1 has the owner's BUILD GO (D234 addendum 3); phases 3, 4, 6 have none
-  next: lane joinphase1 (both its conditions landed, 2026-12-26); phase 3 is asked for with [CHAR-DFA]'s build
+  status (2026-12-26): list, architecture note and plan DONE (docs/design/choice_join_plan.md); PHASE 1 LANDED (b53277504, D234 addendum 3; r389); phases 3, 4, 6 have no go
+  next: phase 3 is asked for with [CHAR-DFA]'s build
   refs: docs/dev/lanes/choiceties_owner.md, choiceties_report.md, choiceties_evidence/ties.tsv; decisions D234, D233, D208 addenda 9 and 10; [ROWCONJ]; [START-TABLE]; docs/dev/guide/architecture.md part 3 rows 1, 2 and 30
+  2026-12-26 record (review r389 F4, PLAN): scan_asks_check.py [scan-raw] counts two spellings only; widen it to any `erased` or `prefilter_collapsed` read, and have its header say what is left (`prefilter_lang_why`).
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-14): U3 step 4 (lookaround default flip) LANDED at merge 0ee804f35 (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
@@ -561,8 +567,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   Charter: parse `-fcallgraph-info=su` (VCG) output into SCCs, a frame threshold per cycle member and an allowlist, as a `make lint` row.
 - [ENG-TDFA] STATE:started — tagged DFA: carry match-position tags in DFA states
   filed: 2026-10-09 Frank
-  status (2026-12-16): U3 LANDED 9d3f6fb0b (the group_offsets fact, dark, no emitted byte moved; r240 READY WITH LISTED FIXES, fixes by lane tdfau3fix; u3tri's wide-class arm fix; make test on the merge green, job 100-main-u3land-test)
-  next: U1-U3, U4a-U4d-ii LANDED. NOW U4d-iii (the split, dark; D208 add. 7), lane capu4d3; its gate asserts that nothing after the reverse floor's line reads the caller's own start (r371 F4). The switch-on U4d-iv waits for [WALK-TABLE]'s verdict; [CHECKERS] to U7 has priority (D212 add. 1)
+  status (2026-12-26): U4d-iv HUNKS (r388 F5): a split's --emit-ir listing (VM scan text, `prune-ceiling`; ir_listing.md), match_api.md 6.3.5¶2 `"hybrid"`, ¶11, 6.3.8¶19 `_VM_START`; scan_asks witnesses `(a)$`, `(a|b\n)$` must not split (r389)
+  next: U1-U3, U4a-U4d-ii LANDED. U4d-iii (the split, dark, abi 121; D208 add. 7) LANDED 2026-12-26 (7c6420a52; docs/dev/lanes/capu4d3_report.md). The switch-on U4d-iv waits for [WALK-TABLE]'s verdict; [CHECKERS] to U7 has priority (D212 add. 1)
   U4 CARRIES (review r233, 2026-12-14; trigger: U4 design/build go): (F2) the census gate that enforces "every DFA success site writes group 0 through the one success writer": a one-line check that the `[0][0] = (ptrdiff_t)` spelling occurs in the src/gen/ DFA emitters only inside `emit_group0`, red on S1135's hand-write shape; U4 adds the per-group capture write, the point where a bypass first becomes an answer bug. (F10) the tag-table fill names emit_compound.c's part-group UNSET fill (a fifth fill spelling outside the writer): fold it into the writer, or state why not.
   U4 CARRIES (lane tdfau3 R-1/R-2 and review r240, 2026-12-15; trigger: U4 design/build go): U4 owns the composition listing gap (lane tdfau3 R-2, 2026-12-15): --emit-facts cannot list a .rxt composition, so the delivered/zerocall LISTING witnesses wait for a listing surface U4 adds (a NEW surface, CLI + facts_listing.md hunk, not in U4's M-L sizing: fixcap_design.md section 12); until then U3's sabotage rows (9) S4552, (10)'s pruning-walk clause S4553 and the `pcrec_live_arm` DELIVERS arm S4554 are caught by [facts-groups] (c)'s ROUTES (review r240 F3), and (10)'s `deliver_from` clause, which moves no route, is U4's with that surface. U4 adds the `no-group-offsets` lever row (lane tdfau3 R-1: a lever with no reader is a dead row; U4's row 1 is its first reader).
   PLAN (review r240, 2026-12-15): (F10; trigger: the `callout` reason narrowed, or conditions implemented) src/facts/groups.c hand-spells two kind-row columns: `go_width` gives every A_CALLOUT width 0 while `pcrec_ast_row` gives a `consume` callout TEXT ANY, and `go_note`'s A_BREF arm reads `u.bref.refs`, not the row's `.reads`; masked today (any callout makes every group `tracked(callout)`), a wrong FIXED offset once a trigger lands; fix: the leaf arms read `pcrec_ast_row(a)`. (F11; folded into the r228 S10 register row, its trigger unchanged, or a third encoding) `go_cp_bytes` tests `e->id != PCREC_ENC_UTF8`, an encoding conditional inside a fact derivation (src/CLAUDE.md), loud for a third encoding; fix: one per-node width primitive with a UNIT column.
@@ -2232,6 +2238,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   note (Frank 2026-11-09): UTF-8 needs its OWN rate data, never the byte table borrowed; a default is tricky because UTF-8 text is used in many different ways. Seen at R1's rate tie (`\Gcat\Kdog`: byte picks dog by rate, utf8 has no rate so the next decider picks cat; one rule, different data, no encoding branch).
   ruling (Frank 2026-11-09): the DEFAULT -e utf8 rate set is a labelled BEST GUESS built from (1) the ASCII half of the byte default table and (2) structural knowledge of the upper bytes: continuation bytes 0x80-0xBF, 2/3/4-byte lead bytes 0xC2-0xDF / 0xE0-0xEF / 0xF0-0xF4 increasingly rare, 0xC0 0xC1 0xF5-0xFF zero (never in valid UTF-8; exact under a UTF check). It is a declared default with its provenance stated (UNMEASURED label, no presumed precision), replacing today's NONE. LANGUAGE-SPECIFIC sets (letters, scripts) are a SEPARATE item, not this row. Still filed, not scheduled; supersedes the cpfreq-only framing above where they conflict. Effect to expect when built: utf8 rate ties among ASCII runs then break like the byte build's (`\Gcat\Kdog` both dog; K50 UNDECLARED row retires).
   ruling (Frank 2026-11-09, 2): NO TWO BYTES SHARE A FREQUENCY unless both are zero: every nonzero byte gets a distinct rate, so a rate tie between different bytes never reaches the next decider (a deterministic, declared order within the guess).
+- [RUN-LETTER-RATE] STATE:not-started — a needed run is hunted by a common letter while a rarer byte of the pattern stands unused
+  filed: 2026-12-26 main, from the owner's question on `e(?i:t)(\d+)y` (captures speed trial: 10 times behind PCRE2 JIT)
+  status (2026-12-26): cause proven by one change in the emitted C: `e` hunt 1,389 ns, `y` hunt 118, JIT 139 (4,000 bytes of prose, no match). `landmark-walk` is refused by row `next-landmark/handoff` of `lmwalk_conj[]` before `rarity` is asked; nothing counted, no go
+  next: count the patterns that row refuses and `rarity` would take (corpus, bench); then the owner (new optimizations are held, D212 add. 1)
+  refs: src/gen/lmwalk.c; [CHOICE-TIES] (a refusal by method name, not by what it costs); [TEST-ORDER-RATE]; D233; scratch/mgr/capspeed/why.py
 - [TEST-ORDER-RATE] STATE:not-started — after a search hit, order the candidate's tests by how rarely each passes
   filed: 2026-12-24 owner, answering `text-first`: "can it be based on rarity? i approve as an interrim step" (D221 addendum 5)
   status (2026-12-25): not designed, not counted. PAIR has landed: the fixed text is tested first, then the rest. The kit holds the byte rates already, for choosing what to search

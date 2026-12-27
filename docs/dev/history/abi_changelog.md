@@ -23,7 +23,12 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `120` on every artifact today (K249, lanes needbyte and needbyte2 2026-12-24; 119 -> 120,
+- **`rx_info.abi` is `121` on every artifact today ([ENG-TDFA] U4d-iii, lane capu4d3 2026-12-26; 120 -> 121;
+  `match_api.md` §6.3.5¶9-¶11, `tuning.md` §2.63).** A NEW STAMP ON EVERY VM ARTIFACT, `<PREFIX>_VM_SEARCH`, which
+  names the engine that finishes a search: `"vm"` on every artifact the shipped compiler writes today, and `"dfa"`
+  where the VM-free search applies, a form that is off by default (`-fno-vm-free-search` denies it; a test-only
+  lever turns it on). Every DFA artifact moves in the `abi` digits only, every VM artifact in those and the new line.
+- **`rx_info.abi` was `120` (K249, lanes needbyte and needbyte2 2026-12-24; 119 -> 120,
   assigned at the landing, lane landnb 2026-12-25; `match_api.md` §6.3.7¶7-¶8 and ¶11, `tuning.md` §2.29¶5, §2.41¶4,
   §2.54¶1 and ¶4).** THE PRE-CHECK STAYS WHERE THE SEARCH LOOKS FOR ANOTHER BYTE. `<PREFIX>_REQ_WHY` reads
   `"emitted"` where it read `"dominated"`, and the pre-check is written, on two scans. (1) `"landmark-walk"`, where

@@ -40,6 +40,11 @@ expectations" section.
   against the definition of `&`; run by `make test-anchored-match`. Its parts: `fixed_check.py` (the check: populations,
   floors), `fixed_cases.tsv` (hand-written patterns and refusals), `fixed_drv.c` (asks the artifact), `fixed_oracle.c`
   (asks libpcre2).
+- `run_split.sh` — the VM-free search ([ENG-TDFA] U4d, `docs/spec/tuning.md` §2.63; off by default, on by pcrec-harness's
+  lever): its text beside the default artifact's over the corpus, its answers against libpcre2, its witnesses in a check
+  build; run by `make test-anchored-match`. Its parts: `split_check.py` (the check: what is compared, floors),
+  `split_cases.tsv` (hand-written patterns: form, stamps, records); `split_entries.c` (an artifact that exports the search
+  alone); it asks through `fixed_drv.c` and `fixed_oracle.c`.
 
 ## Conventions
 

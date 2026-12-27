@@ -1928,6 +1928,10 @@ echo "axes: $xaxis_read demoted axes (PCREC_XAXIS rows == manifest == tuning.md 
 # [CHECKERS] U2e's `--harness=product` arm RETIRED at U3 step 4c: the row it
 # opened is the default, and its deny `-fno-long-lookaround-dfa` is the axis
 # job that sweeps the same population (the `--list-axes` deny row).
+# [ENG-TDFA] U4d-iii: `--harness=vm-free-search` turns on a form that is off by
+# default (tuning.md §2.63), so its deny's own job compiles the default's text
+# and only this arm sweeps the form. RETIRE it when the form is the default.
+INTERNAL_ARMS+=("--harness=vm-free-search")
 # [MEMFN] lane mfind: `--harness=mfind` gives the offset-skip function's
 # one-byte scan the kit's inline one-member finder (an unpicked measuring
 # instrument, D197; the SWAR word at SIMD-off); its answers must equal the default's.

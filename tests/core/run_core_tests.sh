@@ -365,8 +365,8 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# [LOOK-LOCATE] RM the necessary run is asked only where the machine is known
-# (src/facts/facts.c `pf_choose_req_run`'s guard); run_asked_check.c's header.
+# [CHOICE-TIES] a fact that reads the machines is asked only once they are built
+# (the seals E4 and E5, src/facts/facts.h); run_asked_check.c's header.
 # ---------------------------------------------------------------------------
 BINRA="$WORKDIR/run_asked_check"
 if ! unit_build "$BINRA" "$SCRIPT_DIR/run_asked_check.c"; then
@@ -376,10 +376,10 @@ fi
 OUTRA="$WORKDIR/run_asked_check.out"
 "$TIMEOUT_BIN" 900 "$BINRA" | tee "$OUTRA"
 binra_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BINRA's
-if [ "$binra_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTRA")" -eq 5 ]; then
-    ok "run_asked_check: 5 sub-checks green"
+if [ "$binra_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTRA")" -eq 9 ]; then
+    ok "run_asked_check: 9 sub-checks green"
 else
-    bad "run_asked_check: rc $binra_rc, $(grep -c '^PASS' "$OUTRA") of 5 sub-checks green — see above"
+    bad "run_asked_check: rc $binra_rc, $(grep -c '^PASS' "$OUTRA") of 9 sub-checks green — see above"
 fi
 
 # ---------------------------------------------------------------------------
@@ -772,6 +772,9 @@ fi
 # With its three pieces cut out (k262late_evidence/movers.py's FN, EXIT, LOOP)
 # each still hashes to the OLD pin: bf19d8d98b019cff -> b827f00d0e8953d9
 # ((?<=ab)c), 12e17a8242c20526 -> 9222873e627f508e ((?<=a|bc)c).
+# Re-pinned at abi 121 ([ENG-TDFA] U4d-iii): VM artifacts gained the stamp
+# line `RX_VM_SEARCH "vm"`. With that one line cut out each still hashes to the
+# pin before it (b827f00d0e8953d9, 9222873e627f508e).
 # The tip's DEFAULT of the same patterns differs (the product), so the pins
 # discriminate.
 twin_hash() { # twin_hash DIR ARGS...: the normalized hash of $PUB ARGS -o DIR/a.c, or rcN
@@ -791,10 +794,10 @@ while read -r tflag tpat twant; do
     if [ "$tgot" = "$twant" ]; then twin_ok=$((twin_ok + 1))
     else bad "twin pin: $tflag $tpat hashes $tgot, pinned $twant (the pre-flip default's bytes, b95e667b9; an abi event re-pins)"; fi
 done <<'TWIN_PINS'
--fno-long-lookaround-dfa (?<=ab)c b827f00d0e8953d9
--fno-long-lookaround-dfa (?<=a|bc)c 9222873e627f508e
--fprefilter (?<=ab)c b827f00d0e8953d9
--fprefilter (?<=a|bc)c 9222873e627f508e
+-fno-long-lookaround-dfa (?<=ab)c aaea7b8009cfa451
+-fno-long-lookaround-dfa (?<=a|bc)c 532569d0a2319e20
+-fprefilter (?<=ab)c aaea7b8009cfa451
+-fprefilter (?<=a|bc)c 532569d0a2319e20
 TWIN_PINS
 [ "$twin_ok" -eq 4 ] && ok "twin pins: the deny and -fprefilter compile (?<=ab)c and (?<=a|bc)c to the pre-flip default's bytes (4 hashes from b95e667b9, abi-normalized)"
 
@@ -824,6 +827,16 @@ else
     done <<<"$trout"
 fi
 
+# [CHOICE-TIES] every reader of "what does the scan prove" (src/gen/scan_asks.def) is shown to read it: its
+# hand-written truth moves nothing, the other answer writes its witness's line; scan_asks_check.py's header.
+if saout="$(python3 -I "$SCRIPT_DIR/scan_asks_check.py" "$ROOT_DIR" 2>&1)"; then
+    ok "scan_asks: $(printf '%s\n' "$saout" | grep -c '^PASS') sub-checks green"
+else
+    printf '%s\n' "$saout" | grep -v '^PASS' >&2
+    bad "scan_asks: a reader of what the scan proves is not shown to read it — see above"
+fi
+
+# ---------------------------------------------------------------------------
 # [CHECKERS] U2e-2 R3 (checkers.md (h)): THE LEVER TABLE's structural check:
 # every PcrecHarnessOptions member is exactly one src/core/harness_levers.def
 # row of the right kind, and every row has a reader under src/ (the dead-lever

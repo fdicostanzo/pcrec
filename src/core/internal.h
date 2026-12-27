@@ -310,6 +310,12 @@ typedef struct {
      * Prints `ONEPASS` lines where such a compile did not fit. Off on every
      * shipped compile, whose row is denied. */
     unsigned one_pass_caret : 1;
+    /* [ENG-TDFA] U4d `--harness=vm-free-search`: a pattern whose groups are all
+     * at fixed places is searched by the DFA alone (the switch of
+     * docs/spec/tuning.md section 2.63, off by default), so the split can be
+     * built and tested before it is the default. The public deny wins over it.
+     * Off on every shipped compile. */
+    unsigned vm_free_search : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -326,6 +332,11 @@ typedef struct {
      * src/facts/walk_arms.def), read once at the walk entry into its
      * parameter record. 0 on every shipped compile. */
     unsigned walk_arms;
+    /* [CHOICE-TIES] `--harness=scan-ask=READER:yes|no`: that one reader of
+     * "what does the scan prove" (src/gen/scan_asks.def) is given this
+     * answer, right or wrong. 0 unset, else (reader + 1) * 2 + answer. The
+     * artifact may then be WRONG; every shipped compile leaves it 0. */
+    unsigned scan_ask;
     const struct mf_measures *measures;
     /* [FLAG-DEMOTE] the AXIS lever, `--harness=no-<axis>` for each
      * `PCREC_XAXIS` row of core/axes.def: the internal keys the caller
@@ -1000,7 +1011,7 @@ static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
      PCREC_NO_REQ_RUN_FOLD | PCREC_NO_REQ_HANDOFF | \
      PCREC_NO_START_SET | PCREC_NO_MEMFN_SIMD | PCREC_FORCE_MEMFN_SIMD | \
      PCREC_NO_REV_END | PCREC_NO_LANDMARK_WALK | \
-     PCREC_NO_LONG_LOOKAROUND_DFA)
+     PCREC_NO_LONG_LOOKAROUND_DFA | PCREC_NO_VM_FREE_SEARCH)
 /* [FLAG-DEMOTE] what an evaluator reads: the public word and the internal
  * key set, passed together (map 1.2 C). */
 typedef struct { uint64_t flags; PcrecXSet x; } PcrecDenies;
@@ -3332,7 +3343,7 @@ typedef struct {
      * transparent, a counted repeat collapsed. Exactness is then a RECORDED
      * fact of the machine, `erased == 0`, rather than a list of known
      * erasures a reader must keep in step with the lowering
-     * (`pcrec_vm_prefilter_window`). Reset by each build. */
+     * (asked by name, `pcrec_scan_says`). Reset by each build. */
     unsigned erased;
     /* [CHECKERS] r153 ISLAND-VARIANT the build's LOWERING RECORD
      * (`NfaLower`), copied by each build: `lower.island` ([UCP] U3: non-ASCII
@@ -4024,7 +4035,19 @@ enum { PCREC_ENG_ATTEMPT, PCREC_ENG_UNANCH };
  * makes SR-8 a consumption rather than a new schema. */
 typedef struct {
     unsigned    engines;    /* ENGM_* mask: which engines CAN compile this */
-    unsigned    chosen;     /* exactly one ENGM_* bit */
+    unsigned    chosen;     /* exactly one ENGM_* bit: who writes the public entries and
+                             * finishes a match-here */
+    /* [ENG-TDFA] U4d WHO FINISHES THE SEARCH, exactly one ENGM_* bit
+     * (docs/design/dfa_engine/fixcap_design.md section 4.2). Selection writes
+     * `chosen`'s value; the driver writes ENGM_DFA over a VM artifact's where
+     * the artifact is a SPLIT, on the statement after the prefilter's language
+     * is known. 0 is unwritten. Read by the caller's side as
+     * `cand_finish_of(cx, CAND_ASK_BODY)`, by both sides as `pcrec_fit_split`. */
+    unsigned    search;
+    /* [ENG-TDFA] U4d what selection knows of the split's rule (4.1, conditions
+     * 1, 2, 3 and 5, and the switch): the search MAY end at the DFA's span,
+     * every group written from it. The driver adds the rest. */
+    bool        split_open;
     const char *why;        /* the forcing construct, for the stamp and F7 */
     size_t      why_pos;    /* pattern offset of it */
     bool        prefilter;  /* §6: is a DFA prefilter emitted alongside */
@@ -4762,11 +4785,6 @@ typedef struct {
     struct Ast *lm_root;
     int    engine;   /* PCREC_ENG_*: which DFA SHAPE (unanch/attempt) */
     EngineFit fit;   /* [M4.5b] which ENGINE (dfa/vm), and why */
-    /* [NEVER-MATCH] Are this attempt's machines final? Set by the driver
-     * once the machine build is over (none built is final too); the
-     * `never_matches` fact reads the machines and refuses to be asked
-     * before. */
-    bool   machines_final;
     /* [OPT-ALTCLS] D46 stamp source, filled by src/opt/altcls.c BEFORE
      * select_engine/emission ever run (docs/dev/plan.md's interaction note:
      * the pass runs before possessify/MRL/counter). Counts, not booleans,
@@ -5420,7 +5438,8 @@ struct Ctx {
          * choice was the DFA, written ONCE where selection writes the fit
          * (src/opt/select_engine.c) and never recomputed from
          * `job->fit.chosen`, whose later writer ([NEVER-MATCH],
-         * compile.c) must not make an attempt product-bearing. */
+         * compile.c) must not make an attempt product-bearing; the driver
+         * sets it where it makes the attempt a split ([ENG-TDFA] U4d). */
         bool              dfa;
     } product;
     /* [CHECKERS] U3 step 3 SITE B (checkers.md U3 "The decline"): the
@@ -6304,6 +6323,14 @@ enum {
 static inline bool pcrec_job_has_forward_scan(const Job *j)
 {
     return j->fit.chosen == ENGM_DFA || j->fit.prefilter;
+}
+
+/* [ENG-TDFA] U4d Is the artifact a SPLIT: the DFA finishes its search and the
+ * VM its match-here. Both halves are read, so an artifact the DFA writes whole
+ * (NEVER-MATCH moves one there late) is none. */
+static inline bool pcrec_fit_split(const EngineFit *f)
+{
+    return f->chosen == ENGM_VM && f->search == ENGM_DFA;
 }
 
 typedef enum {
@@ -9509,11 +9536,6 @@ void pcrec_emit_min_width_check(StrBuf *c, const char *indent, const char *posva
 const char *pcrec_emit_req_byte_check(Ctx *cx, StrBuf *c, const char *indent,
                                       const char *posvar, const char *subjvar,
                                       const char *lenvar);
-/* [K82] Is the VM hybrid's prefilter span END a bound on the match's end
- * (`Vm.mrl_win`, the `prefilter-window` ceiling)? ONE derivation, read by the
- * VM emitter's ceiling and by the handoff's (d') decline
- * (src/gen/emit_vm.c). */
-bool pcrec_vm_prefilter_window(Ctx *cx);
 /* [OPT-LITSCAN] S1 step 6: the file-scope search blocks the run form of that
  * pre-check calls (`<prefix>_reqrun`, the one run part since R-38 K38-2). Every
  * search-entry emitter that calls `pcrec_emit_req_byte_check` calls this at
@@ -10951,12 +10973,27 @@ bool pcrec_dfa_landing_guard(Ctx *cx);
  * src/core/compile.c's `build_anchored_dfa` reads. src/gen/emit_dfa.c. */
 bool pcrec_cand_finish_needs(Ctx *cx, unsigned m);
 
-/* [OPT-REVEND] L0 THE LOCATE -> FINISH BOUNDARY's exactness (locate_finish.md
- * §1.2): true where the body's result is the pattern's own language — a DFA
- * finisher (exact by D67/SR-8's routing), or a VM finisher behind a prefilter
- * whose lowering recorded no widening erasure. `Vm.mrl_win`'s one
- * assignment reads it. src/gen/emit_dfa.c. */
-bool pcrec_cand_lang_exact(Ctx *cx);
+/* [CHOICE-TIES] WHAT THE BODY'S DFA SCAN PROVES, one reader's question
+ * answered: the readers and the questions are src/gen/scan_asks.def's rows,
+ * the answers src/gen/emit_dfa.c's, beside the start table. False where the
+ * artifact runs no DFA scan. A SPAN or NEEDS reader asked before every
+ * machine is final (E5) stops the compile. A LOOSENED reader is not held to
+ * it: it may ask of a FAILED attempt's `Job`. */
+typedef enum {
+#define PCREC_SCAN_ASK(ID, NAME, QUESTION) SCAN_ASK_##ID,
+#include "gen/scan_asks.def"
+#undef PCREC_SCAN_ASK
+    SCAN_ASK_N
+} PcrecScanReader;
+bool pcrec_scan_says(Ctx *cx, PcrecScanReader who);
+/* The three answers as the listings print them (docs/spec/facts_listing.md
+ * §4.6): whose scan it is, whose the span is, whether a text without the
+ * needed text is refused, whether a count was loosened. Static texts. */
+typedef struct { const char *scan, *span, *needs, *counts; } PcrecScanTexts;
+PcrecScanTexts pcrec_scan_texts(Ctx *cx);
+/* `--harness=scan-ask=`'s value, READER:yes or READER:no, as the lever's word
+ * (`PcrecHarnessOptions.scan_ask`), or 0 where it is neither. */
+unsigned pcrec_scan_ask_parse(const char *v);
 
 /* [OPT-REVEND] L2 THE SIZE LADDER's rev-end clause (locate_finish.md §5 L2,
  * LR-S12): does dropping the anchored machine leave a member set that is a
@@ -10978,8 +11015,15 @@ const char *pcrec_cand_absence(int slot);
  * §2.3, §4.3): the search entry's hand (its inlined body's SPAN, or LOWER
  * where the boundary projects it or no body exists), NOMATCH, and the
  * match-here entry's AT; `verify-at`'s VM hat must finish the search hand
- * exactly where `mrl_win` arms the window ceiling. src/gen/emit_dfa.c. */
+ * exactly where `mrl_win` arms the window ceiling. On a split ([ENG-TDFA]
+ * U4d) AT alone. src/gen/emit_dfa.c. */
 void pcrec_cand_finish_vm(Ctx *cx, bool mrl_win);
+
+/* [ENG-TDFA] U4d the priming tables of a SPLIT's search, at file scope ahead
+ * of its body: its machines are the product's, so they may carry a start-index
+ * column. Nothing on any other VM artifact, whose prefilter is never primed.
+ * src/gen/emit_dfa.c. */
+void pcrec_emit_split_prime(Ctx *cx, StrBuf *c);
 
 /* [OPT-REVEND] L0 the LOCATE ask of an artifact with NO DFA body (a VM
  * artifact without a prefilter), once, on CAND_ROUTE_VM (locate_finish.md

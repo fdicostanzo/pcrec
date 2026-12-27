@@ -11,8 +11,8 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "(a+)b" &
 SAB_REACH_EXPECT='REACH-HYBRID'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return cx->job->fit.chosen == ENGM_DFA ? cand_route_of(cx) : CAND_ROUTE_VM;'
-SAB_AFTER='    return pcrec_artifact_has_dfa_scan(cx) ? cand_route_of(cx) : CAND_ROUTE_VM;   /* SABOTAGE S739 */'
+SAB_BEFORE='    return engine == ENGM_DFA ? cand_route_of(cx) : CAND_ROUTE_VM;'
+SAB_AFTER='    (void)engine; return pcrec_artifact_has_dfa_scan(cx) ? cand_route_of(cx) : CAND_ROUTE_VM;   /* SABOTAGE S739 */'
 # MADE WARNING-CLEAN 2026-11-04 (lane mechfix1): the misderived route keeps the entry front's
 # `landmark_position` declaration where nothing reads it (-Werror=unused-variable in the artifact:
 # ANOMALY). The second pair marks it used; the mutant itself is unchanged.

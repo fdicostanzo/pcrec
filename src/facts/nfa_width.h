@@ -22,4 +22,12 @@
 void pcrec_width_walk(Ctx *cx, const Nfa *nfa, long long *bmin, long long *bmax);
                                                         /* src/facts/kset.c */
 
+/* Does every byte string the NFA accepts hold `len` adjacent bytes (1 to 32),
+ * the i-th in the byte set `pos[i]` (32 bytes, bit `b & 7` of byte `b >> 3`)?
+ * Then a text without them holds nothing the NFA accepts. From `anch_start`,
+ * assertions passed, so `false` means "not shown" and never "not so".
+ * NFA-grain as the width walk is (K262). */
+bool pcrec_nfa_needs_run(Ctx *cx, const Nfa *nfa, const unsigned char *const *pos,
+                         int len);
+
 #endif

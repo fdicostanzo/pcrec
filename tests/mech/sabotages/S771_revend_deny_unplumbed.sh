@@ -13,5 +13,5 @@ SAB_REACH='"$PCREC" --emit-facts --features all --pattern "\\s+$" | grep -F "for
 SAB_REACH_EXPECT='REACH-FORM'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    { .c = { "rev-end", PCREC_NO_REV_END, locate_rev_end_applies }, .slot = CAND_SLOT_LOCATE,'
-SAB_AFTER='    { .c = { "rev-end", 0, locate_rev_end_applies }, .slot = CAND_SLOT_LOCATE,   /* SABOTAGE S771 */'
+SAB_BEFORE='    { .c = { "rev-end", PCREC_NO_REV_END, locate_rev_end_applies }, SAYS_LOCATE(CLP_SELF, NULL),'
+SAB_AFTER='    { .c = { "rev-end", 0, locate_rev_end_applies }, SAYS_LOCATE(CLP_SELF, NULL),   /* SABOTAGE S771 */'

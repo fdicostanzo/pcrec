@@ -92,6 +92,15 @@ F-2's revert as a grep row)
     fails rather than reading an empty absence. WHAT IT CANNOT SEE: a needs
     entry built by a macro or outside the table's literal text.
 
+[cand-row-ties] ([CHOICE-TIES], docs/design/choice_join_plan.md phase 1)
+    Every row of `cand_rows[]` carries exactly one `SAYS_<SLOT>(` and, beside
+    it, a named `.c` and a `.routes`; and no text outside the macros writes
+    `.slot =`, `.said =`, `.stands =`, `.proves =` or `.scans =`, so an answer
+    has one spelling. The build itself stops a row without its macro (the
+    count under the table) and a missing argument; what it cannot see is a row
+    that is its macro and nothing else, which routes nowhere and is silent.
+    WHAT THIS CANNOT SEE: an answer that is stated and wrong.
+
 The row-name population is read off the table's text and must be non-empty
 (K35): an empty population would make (a) pass vacuously.
 
@@ -185,9 +194,9 @@ def main():
     block = table_block(src, "static const CandRow cand_rows[] = {")
     names, wnames = [], []
     for row in re.split(r"\n    \{ ", block or "")[1:]:
-        if re.search(r"\.slot\s*=\s*CAND_SLOT_(?:NEXT|RECOVER|PRESENCE|FIRST)\b", row):
+        if re.search(r"\bSAYS_(?:NEXT|RECOVER|PRESENCE|FIRST)\(", row):
             dst = names
-        elif re.search(r"\.slot\s*=\s*CAND_SLOT_(?:WINDOW|WIDTH|RETRY|BOUND)\b", row):
+        elif re.search(r"\bSAYS_(?:WINDOW|WIDTH|RETRY|BOUND)\(", row):
             dst = wnames
         else:
             continue
@@ -317,7 +326,7 @@ def finish_ma_check():
     nrows = nother = ndfa_ma = 0
     hits = []
     for row in re.split(r"\n    \{ ", block or "")[1:]:
-        if not re.search(r"\.slot\s*=\s*CAND_SLOT_FINISH\b", row):
+        if not re.search(r"\bSAYS_FINISH\(", row):
             continue
         nrows += 1
         name = (re.findall(r'\.c\s*=\s*\{\s*"([^"]+)"', row) or ["?"])[0]
@@ -358,10 +367,39 @@ def finish_ma_check():
            "unreachable)" % (nrows, nother))
 
 
+def tie_check():
+    """[cand-row-ties] a row is its answers, its name and its routes."""
+    src = strip_comments(open(EMIT).read())
+    block = table_block(src, "static const CandRow cand_rows[] = {") or ""
+    rows = re.split(r"(?m)^    \{ ", block)[1:]
+    hits = []
+    for i, row in enumerate(rows):
+        name = re.search(r'\.(?:c\s*=\s*\{\s*|name\s*=\s*)"([^"]+)"', row)
+        who = name.group(1) if name else "row %d" % i
+        if len(re.findall(r"\bSAYS_[A-Z]+\(", row)) != 1:
+            hits.append("%s: not one SAYS_<SLOT>(..)" % who)
+        if not name:
+            hits.append("%s: no name" % who)
+        if not re.search(r"\.routes\s*=\s*C", row):
+            hits.append("%s: no .routes" % who)
+    macros = "\n".join(l for l in src.split("\n") if l.startswith("#define ROW_SAYS(") or l.startswith("#define SAYS_"))
+    writes = re.compile(r"(?<!\w)\.(slot|said|stands|proves|scans)\s*=(?!=)")
+    nall, nmac = len(writes.findall(src)), len(writes.findall(macros))
+    print("REACH: cand_rows[] rows %d; the answers' writers %d, in the macros %d" % (len(rows), nall, nmac))
+    if len(rows) < 2 or nmac < 5:
+        bad("[cand-row-ties] %d rows and %d macro writers read from %s -- the check reads nothing" % (len(rows), nmac, EMIT))
+    elif hits or nall != nmac:
+        bad("[cand-row-ties] " + ("; ".join(hits) or "%d writer(s) of a row's answer outside the SAYS_ macros" % (nall - nmac)))
+    else:
+        ok("[cand-row-ties] %d rows, each with one SAYS_<SLOT>(..), a name and its routes; the answers are "
+           "written by the macros alone" % len(rows))
+
+
 main()
 route_checks()
 row_pointer_check()
 finish_ma_check()
+tie_check()
 print("checks passed: %d" % passed)
 print("checks failed: %d" % failed)
 sys.exit(1 if failed else 0)

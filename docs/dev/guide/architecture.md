@@ -267,6 +267,14 @@ a defined api and data can travel back and forth as needed but each tries to kee
 has its api and contract.", ARCH-STEP.md); D146, D157.
 BEFORE DESIGN: for each module seam the feature crosses, name the API, the contract document and the test.
 
+### Each planned search step is written as its own function (the owner 2026-12-26, D240)
+The plan names a step and the methods allowed ("find the next byte in this set, from here"); the emitter writes that
+step as one always-inline function, and scalar, table and vector forms are bodies of that same function. Text of one
+step pasted into the middle of another step's statement leaves a new method nowhere to go. An exception (a step
+merged into its surroundings because that is faster) is a named row with its measurement. **Source:** the owner
+("this is what i thought we were doing", D240); D155 item 6's amendment, D201 addenda 2 and 5.
+BEFORE DESIGN: name each planned step the feature adds or changes, and the function that carries it.
+
 ### Layering holds at the call level; data crosses a layer one way (added 2026-11-17)
 Layer order (`src/facts/CLAUDE.md`) is judged by calls, not only includes: a function that lower layers call
 lives at their level. Data crosses a layer in one direction, down with the calls (pcrec hands data to the
@@ -670,6 +678,7 @@ and, on either kind, "settling until <event>" for a newly built area left to set
 | 58 | A machines-settled epoch in facts.def, checked in `pf_enter` (review r281 F12) | One question, one primitive | the two hand-written "refuse until the machines are known" guards: `pcrec_never_matches` (src/facts/kset.c) and `pf_choose_req_run` (src/facts/facts.c); `facts.def`'s epoch column lists both facts as plain E2 | a third such fact, or the first `run_choice_rows` row that reads `Job` | S, no-mover; a compile with no forward scan must still be allowed to ask | the two hand guards and the prose saying which facts inherit them | open (filed 2026-12-22) |
 | 59 | One whole-file reader in shared/ (review r338 F20) | One question, one primitive | five private readers that answer "the bytes, or the reason, or not a file"; K234, K239 and K250 were three bugs of the family | the next bug in a reader, or a sixth reader | M, no-mover | the five private readers |
 | 60 | "Which scan" is one declared table | One home per question; Decisions are declared tables | the fork in compile.c, once a test of `pcrec_nfa_has_bot`; now `scan_rows[]`, src/opt/scan_choice.c | [ENG-ABS-CARET]'s build, unit RM-1 | S-M, no-mover | the fork's boolean | done ca84e0ac7 (lane caretrm) |
+| 61 | NOTED DEVIATION: search steps written as text inside another statement, not as their own function | Each planned search step is written as its own function (D240) | known: the window search's byte loop (`wf_b_walk`, memfn/src/window_find.c) and the statement composer's `pf_walk`, `pf_walk_bounded`; the full list is not counted | R-64 (the byte loop); any feature that adds a method to such a step | S-M each, an abi event, timed | the pasted text at that site | noted deviation, open |
 
 HOW TO USE IT. When a feature is planned: (1) grep this table for every file and function the feature will touch
 and for its plan tag; (2) each matching row's remodel lands FIRST, as its own answer-identical unit (or joins the

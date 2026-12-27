@@ -737,6 +737,17 @@ static int lever_parse_restore(const char *v, PcrecHarnessOptions *h)
     return 0;
 }
 
+/* [CHOICE-TIES] one reader of "what does the scan prove" given an answer
+ * (src/gen/scan_asks.def). */
+static int lever_parse_scan_ask(const char *v, PcrecHarnessOptions *h)
+{
+    h->scan_ask = pcrec_scan_ask_parse(v);
+    if (h->scan_ask) return 0;
+    cli_err("--harness=scan-ask= wants READER:yes or READER:no, a reader of "
+            "src/gen/scan_asks.def (not '%s')", v);
+    return 1;
+}
+
 /* [CHECKERS] U2e-2 R3: `--harness=` + `x` against every lever row: -1 no
  * row's spelling (the caller's unknown-option path), 0 set, 1 a valued
  * lever's parser refused (its diagnostic printed). A bit row matches its
