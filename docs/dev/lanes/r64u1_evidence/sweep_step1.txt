@@ -1,0 +1,46 @@
+r64u1 identity sweep, STEP 1 (658d938cd) binary vs BASE e48edfdb0 (git archive, gcc-16 builds), /var/tmp/pcrec-claude/scratch/r64u1/sweep.sh: scripts/emit_sweep.py --streams c-default,c-vm,composition --jobs 4, PCREC_BOXLOCK=0; non-default arms --extra=-fmemfn-simd=ARM --no-differ-floor
+default rc=0 01:43 last: emit_sweep: DONE rc=0
+x86-64-v3 rc=0 01:47 last: emit_sweep: DONE rc=0
+armv8-a rc=0 01:52 last: emit_sweep: DONE rc=0
+x86-64 rc=0 01:56 last: emit_sweep: DONE rc=0
+DONE
+-- default
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=521 both_ok(reach)=40 both_refuse=481 movers=0 asymmetric=0
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=521 both_ok(reach)=40 both_refuse=481 movers=0 asymmetric=0
+emit_sweep: DONE rc=0
+-- x86-64-v3
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=521 both_ok(reach)=40 both_refuse=481 movers=0 asymmetric=0
+  population=6848 full_corpus=yes sides=two
+  byte <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=x86-64-v3 c-default differ=107/107 stamp=0/0 refusal=0/0 floor=-/-
+  byte <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=x86-64-v3 c-vm      differ=35/35 stamp=0/0 refusal=0/0 floor=-/-
+emit_sweep: DONE rc=0
+-- armv8-a
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=521 both_ok(reach)=40 both_refuse=481 movers=0 asymmetric=0
+  population=6848 full_corpus=yes sides=two
+  byte <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=armv8-a   c-default differ=31/31 stamp=0/0 refusal=0/0 floor=-/-
+  byte <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=armv8-a   c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+emit_sweep: DONE rc=0
+-- x86-64
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=521 both_ok(reach)=40 both_refuse=481 movers=0 asymmetric=0
+  population=6848 full_corpus=yes sides=two
+  byte <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=x86-64    c-default differ=76/76 stamp=0/0 refusal=0/0 floor=22/0
+  byte <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=x86-64    c-vm      differ=35/35 stamp=0/0 refusal=0/0 floor=19/0
+emit_sweep: DONE rc=0

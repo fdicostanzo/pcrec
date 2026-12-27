@@ -58,7 +58,7 @@
  *     `plan_pos`), the position R-1's four timed cells all filtered on.
  *     Observed (rq2_report.md §1-2), pcrec's `rank_pos[0]` IS KA on every
  *     PRE and OFS predicate of the corpus, so KB is then `rank_pos[1]`.
- *   - HOW MANY: per level, the level's `npos` (ops_of[]). RULED (D147
+ *   - HOW MANY: per level, the row's `npos` (formlevels.def). RULED (D147
  *     addendum 16, Q-R14-1): two at w32, one at w16. MEASURED-UNOFFICIAL
  *     (slot21, dev box zen4, after R-14's trimmed and padded verify): KB at
  *     w16 won throughput 133 / lost 59 against KA alone, while w32's KB
@@ -174,22 +174,31 @@
 
 #define VRUN_MAX_RUN 32
 
-/* The level's intrinsic spellings: the only per-level text of the form.
- * Which levels the family SERVES, and how many filter positions each reads
- * (`npos`: 1, KA alone, or 2, KA and KB; KB at w32 only is D147 addendum
- * 16, SECOND FILTER POSITION), are its rows' columns in formlevels.def
- * (walk_vector.md §3.2 H2): a level with no vrun row (q16 at armv8-a) is
- * not served, no row is offered there and the site renders its body. */
+/* The level's intrinsic spellings: the only per-level text of the form,
+ * levels_c.def's cells (kit_level_c; walk_vector.md §3.2 H2 "Spellings",
+ * register row 44), read per rendering by vrun_ops_of. Which levels the
+ * family SERVES, and how many filter positions each reads (`npos`: 1, KA
+ * alone, or 2, KA and KB; KB at w32 only is D147 addendum 16, SECOND FILTER
+ * POSITION), are its rows' columns in formlevels.def: a level with no vrun
+ * row (q16 at armv8-a) is not served, no row is offered there and the site
+ * renders its body. */
 typedef struct {
     const char *type, *set1, *load, *and_, *eq, *mmask;
 } vrun_ops;
 
-static const vrun_ops ops_of[MF_NLEVEL] = {
-    [LV_X86_W16] = { "__m128i", "_mm_set1_epi8", "_mm_loadu_si128", "_mm_and_si128",
-                     "_mm_cmpeq_epi8", "_mm_movemask_epi8" },
-    [LV_X86_W32] = { "__m256i", "_mm256_set1_epi8", "_mm256_loadu_si256", "_mm256_and_si256",
-                     "_mm256_cmpeq_epi8", "_mm256_movemask_epi8" },
-};
+/* Level `lv`'s spellings of vrun's six ops into *v, at the level's own
+ * width: 0, or -1 after kit_fail on `art` (a served level spelling no such
+ * op is refused, never rendered). */
+static int vrun_ops_of(mf_art *art, unsigned lv, vrun_ops *v)
+{
+    const unsigned b = kit_level(lv)->vw;
+    return !(v->type = kit_level_c(art, lv, b, LC_TYPE)) ||
+           !(v->set1 = kit_level_c(art, lv, b, LC_SET1)) ||
+           !(v->load = kit_level_c(art, lv, b, LC_LOAD)) ||
+           !(v->and_ = kit_level_c(art, lv, b, LC_AND)) ||
+           !(v->eq = kit_level_c(art, lv, b, LC_CMPEQ)) ||
+           !(v->mmask = kit_level_c(art, lv, b, LC_MOVEMASK)) ? -1 : 0;
+}
 
 /* T: the highest byte offset from the candidate any term reads (ofsskip.c's
  * `maxk`, [r9 C-1]: defined once, the same derivation). */
@@ -350,7 +359,9 @@ int vrun_render(mf_art *art, const mf_hooks *h, const void *in, const mf_formdec
     (void)h;
     const fn_in *x = in;
     const mf_level *lv = kit_level(d->level);
-    const vrun_ops *v = &ops_of[d->level];
+    vrun_ops ops;
+    if (vrun_ops_of(art, d->level, &ops)) return -1;
+    const vrun_ops *v = &ops;
     const mf_term *t = &x->lv.p->term[0];
     int ka = x->k, k2 = vrun_kb(x, d);
     int ma = t->mask ? t->mask[ka - t->offset] : 0xFF, va = t->run[ka - t->offset];
@@ -433,7 +444,7 @@ int vrun_render(mf_art *art, const mf_hooks *h, const void *in, const mf_formdec
  *          8 lanes per block, a lane one byte of an unsigned long long, its
  *          mask bit the byte's bit 7 (lane shift 3);
  *   w16    SIMD-on, the PREFIX row `mfind-w16` (`<fn>__w16`, levels.def's
- *          LV_X86_W16), vrun's own intrinsic spellings (ops_of): broadcast,
+ *          LV_X86_W16), vrun's own intrinsic spellings (vrun_ops_of): broadcast,
  *          one unaligned load, one compare-equal, one movemask (lane shift 0);
  *   w32    the same at LV_X86_W32 (`mfind-w32`), its rung mfind-w16.
  * Each PREFIX helper falls through (D155) to the next lower rendered rung,
@@ -498,10 +509,11 @@ int vrun_render(mf_art *art, const mf_hooks *h, const void *in, const mf_formdec
  * memchr search and its restart stream on the same site: the BUNDLE
  * comparison, review 2026-11-15 r2 F6). */
 
-/* One form's spellings. `level` LV_* for a SIMD row (its intrinsics are
- * ops_of[level]'s), MF_NLEVEL for the SWAR word. */
+/* One form's spellings. `level` LV_* for a SIMD row (its intrinsics `ops`,
+ * vrun_ops_of's at that level), MF_NLEVEL for the SWAR word (`ops` NULL). */
 typedef struct {
     unsigned    level;
+    const vrun_ops *ops;
     unsigned    vw;          /* lanes (candidates) per block               */
     unsigned    shift;       /* log2 of a lane's bits in the mask          */
     const char *mtype;       /* the mask's C type                          */
@@ -512,7 +524,7 @@ typedef struct {
 /* The SWAR word's facts, a BODY fact of this file; a level's are its row's
  * mask columns (formlevels.def), read by mfind_render. */
 static const mfind_lv mfind_swar = {
-    MF_NLEVEL, 8, 3, "unsigned long long", "__builtin_ctzll", "~0ull" };
+    MF_NLEVEL, NULL, 8, 3, "unsigned long long", "__builtin_ctzll", "~0ull" };
 
 /* The block's mask at `base` into `m`, `ind` its indent: the SWAR word's
  * exact test (THE SWAR MASK IS EXACT), or the level's one compare. */
@@ -528,7 +540,7 @@ static void mfind_mask(mf_sink *o, const mfind_lv *v, const char *ind, const cha
                 ind, ind, base, ind, ind, 0x0101010101010101ull * (unsigned)a, ind);
         return;
     }
-    const vrun_ops *x = &ops_of[v->level];
+    const vrun_ops *x = v->ops;
     kit_out(o, "%sm = (unsigned)%s(%s(%s((const %s *)(subject + %s)), va));\n",
             ind, x->mmask, x->eq, x->load, x->type, base);
 }
@@ -572,7 +584,7 @@ static int mfind_text(mf_art *art, const mf_hooks *h, const fn_in *x, const mfin
                       "        return n;\n"
                       "    }\n");
     } else {
-        const vrun_ops *ops = &ops_of[v->level];
+        const vrun_ops *ops = v->ops;
         kit_out(o, "    const %s va = %s((char)%d);\n", ops->type, ops->set1, a);
     }
     kit_out(o, "    for (;;) {\n"
@@ -617,11 +629,13 @@ int mfind_body(mf_art *art, const mf_hooks *h, const fn_in *x, mf_sink *o)
 }
 
 /* kit.h: a PREFIX row's helper, the level's form (its row's mask columns,
- * the level's vw), falling through to `fall`. */
+ * the level's vw and spellings), falling through to `fall`. */
 int mfind_render(mf_art *art, const mf_hooks *h, const void *x, const mf_formdecl *d,
                  const char *fall, mf_sink *o)
 {
-    const mfind_lv v = { d->level, kit_level(d->level)->vw, d->shift, d->mtype, d->ctz,
+    vrun_ops ops;
+    if (vrun_ops_of(art, d->level, &ops)) return -1;
+    const mfind_lv v = { d->level, &ops, kit_level(d->level)->vw, d->shift, d->mtype, d->ctz,
                          d->ones };
     return mfind_text(art, h, x, &v, fall, o);
 }

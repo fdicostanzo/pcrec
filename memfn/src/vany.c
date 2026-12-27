@@ -88,7 +88,8 @@
 
 #define VANY_MAX_K 3
 
-/* The level's intrinsic spellings: the only per-level text of the form.
+/* The level's intrinsic spellings: the only per-level text of the form,
+ * levels_c.def's cells (walk_vector.md §3.2 H2 "Spellings", register row 44).
  * Which levels the kernel SERVES is its own declared fact, its rows in
  * formlevels.def (`vany-w16`, `vany-w32`; walk_vector.md §3.2 H2), never
  * derived from whether a spelling exists (neon_v.md §4.7). A level
@@ -100,12 +101,19 @@ typedef struct {
     const char *type, *set1, *load, *or_, *eq, *mmask;
 } vany_ops;
 
-static const vany_ops ops_of[MF_NLEVEL] = {
-    [LV_X86_W16] = { "__m128i", "_mm_set1_epi8", "_mm_loadu_si128", "_mm_or_si128",
-                     "_mm_cmpeq_epi8", "_mm_movemask_epi8" },
-    [LV_X86_W32] = { "__m256i", "_mm256_set1_epi8", "_mm256_loadu_si256", "_mm256_or_si256",
-                     "_mm256_cmpeq_epi8", "_mm256_movemask_epi8" },
-};
+/* Level `lv`'s spellings of vany's six ops into *v, levels_c.def's cells at
+ * the level's own width (kit_level_c, no art: the kernel has none): 0, or
+ * -1 where a cell is missing. */
+static int vany_ops_of(unsigned lv, vany_ops *v)
+{
+    const unsigned b = kit_level(lv)->vw;
+    return !(v->type = kit_level_c(NULL, lv, b, LC_TYPE)) ||
+           !(v->set1 = kit_level_c(NULL, lv, b, LC_SET1)) ||
+           !(v->load = kit_level_c(NULL, lv, b, LC_LOAD)) ||
+           !(v->or_ = kit_level_c(NULL, lv, b, LC_OR)) ||
+           !(v->eq = kit_level_c(NULL, lv, b, LC_CMPEQ)) ||
+           !(v->mmask = kit_level_c(NULL, lv, b, LC_MOVEMASK)) ? -1 : 0;
+}
 
 #define VANY_FORM "vany"   /* its rows' form in formlevels.def */
 
@@ -170,7 +178,9 @@ static int vany_blk_text(const void *ctx, mf_sink *o)
     const uint8_t *m = c->m;
     const unsigned lv = c->lv, k = c->k;
     const mf_level *l = kit_level(lv);
-    const vany_ops *v = &ops_of[lv];
+    vany_ops ops;
+    if (vany_ops_of(lv, &ops)) return -1;
+    const vany_ops *v = &ops;
     char suffix[32];
     snprintf(suffix, sizeof suffix, "__%s", l->stamp);
     vany_head(o, fn, suffix);
@@ -257,10 +267,11 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
         return vany_refuse(err, errn, "find-any: `fn` must be a C identifier of at most 200 bytes");
     if (!bytes || k < 2 || k > VANY_MAX_K)
         return vany_refuse(err, errn, "find-any: K must be 2..%d bytes, got %u", VANY_MAX_K, k);
-    for (unsigned lv = 0; lv < MF_NLEVEL; lv++)
-        if (levels & 1u << lv && (!ops_of[lv].type || !ops_of[lv].set1 || !ops_of[lv].load ||
-                                  !ops_of[lv].or_ || !ops_of[lv].eq || !ops_of[lv].mmask))
+    for (unsigned lv = 0; lv < MF_NLEVEL; lv++) {
+        vany_ops ops;
+        if (levels & 1u << lv && vany_ops_of(lv, &ops))
             return vany_refuse(err, errn, "find-any: no form at level %s", kit_level(lv)->stamp);
+    }
 
     uint8_t m[VANY_MAX_K];
     unsigned nm = 0;
