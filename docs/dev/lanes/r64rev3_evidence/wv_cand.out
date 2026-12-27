@@ -1,0 +1,21 @@
+U	0	rc=0	layout U plant 0 cells 8378880 mismatches 0 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+U	1	rc=138	
+U	50	rc=1	layout U plant 50 cells 8378880 mismatches 72405 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+U	51	rc=138	
+U	54	rc=1	layout U plant 54 cells 8378880 mismatches 1992498 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+U	55	rc=1	layout U plant 55 cells 8378880 mismatches 2087045 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+U	59	rc=1	layout U plant 59 cells 8378880 mismatches 2048825 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+L	0	rc=0	layout L plant 0 cells 8378880 mismatches 0 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+L	1	rc=138	
+L	50	rc=138	
+L	51	rc=138	
+L	54	rc=1	layout L plant 54 cells 8378880 mismatches 1992498 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+L	55	rc=1	layout L plant 55 cells 8378880 mismatches 2087045 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+L	59	rc=1	layout L plant 59 cells 8378880 mismatches 2048825 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+P	0	rc=0	layout P plant 0 cells 8378880 mismatches 0 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+P	1	rc=138	
+P	50	rc=1	layout P plant 50 cells 8378880 mismatches 220485 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+P	51	rc=138	
+P	54	rc=1	layout P plant 54 cells 8378880 mismatches 1992498 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+P	55	rc=1	layout P plant 55 cells 8378880 mismatches 2087045 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
+P	59	rc=1	layout P plant 59 cells 8378880 mismatches 2048825 reach(d>0,C+d>N) 681600 reach(N-q=VW-1) 220800
