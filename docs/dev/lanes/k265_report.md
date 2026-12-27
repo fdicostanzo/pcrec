@@ -84,7 +84,7 @@ Shapes: `k265_evidence/second_bug.txt`. The sweep's random generator does not wr
 ## Checks run
 
 - Premise: `b+(k*+)\1` on main's build 63 of 2,005 cells wrong; 0 with `--harness=no-poss-bref-first`.
-- The 61 hand shapes on the fixed build: only the second bug's `(?:b(?:|())k){2}\1` is wrong.
+- The 61 hand shapes on the fixed build: only K266's `(?:b(?:|())k){2}\1` is wrong.
 - tests/possessify/refempty.rxt on the final code: 440 cases pass. On main's build 205 of them fail.
 - Sabotage anchors: none stale. `cloud_population.sh`: all kinds hold their populations.
 - The sweep, `run_refempty.sh`: 1,586 patterns, 3,179,930 cells, 0 wrong; 1,081 patterns also against
@@ -94,9 +94,23 @@ Shapes: `k265_evidence/second_bug.txt`. The sweep's random generator does not wr
 - 2,486 more random patterns (`--random 2500 --seed 7`), 4,984,430 cells: 0 wrong.
 - `regen_pins.py`: nothing lost; diff committed. DFA axis on refempty.rxt: 0 undocumented refusals
   (its FAIL lines are the whole-corpus floors, expected on one file).
-@@SUITES@@
+- `make test-possessify` green: possdiff 294 patterns, 0 diverged, its 38 named rows unmoved;
+  46 checks of run_possessify_tests.sh; the new sweep. The sweep under address, undefined and leak
+  sanitizers: green.
+- `make test-codegen`: 22 of 23 scripts passed. The red was [TT-9], run_refempty.sh in no sanitizer
+  list; it is in `san_scripts.txt` now (cloud asan and ubsan run it), and that script passes, 373
+  checks. The section was not run again whole.
+- `make strict` and `start_readers_check.py`: green.
+- Sabotage S5810 to S5814: 5 of 5 detected, each by the corpus and by the sweep.
+- The box runs were made at 4 processors, nice 19, beside the box lock with main's leave.
+
 ## State at handoff
 
-@@CLOUD@@
+Built, committed, checked on the box; a code critic is next. OWED, dispatched to the cloud as this
+lane's last act (branches `cloud/main/KIND/k265`): `test`, `recidentity`, `asan`, `axes`, and
+`mechrows` with S5810 to S5814 and the older rows on this code. The whole `make test` was not run here.
+
+For the landing: the identity gate's two pins (`FILEPIN`, `ABASEPIN`) name this lane's last src
+commit, 03846a70e, and move to the merge. K266's lane starts from this branch.
 
 Rulings applied: R-x of 2026-12-27.
