@@ -78,8 +78,8 @@ typedef struct {
  * (walk_table.md "How the frame's rows come to take a predicate"): the site,
  * and the plan's context `b`, NULL where only the site is known (the
  * renderable set, wf_renders, asks before any plan exists). A predicate over
- * the plan answers 0 without one; the row with the same keys and none below
- * it (wf_ren_check) then renders the pick, so the two askers agree on
+ * the plan answers 0 without one; the row with the same keys word and none
+ * below it (wf_ren_check) then renders the pick, so the two askers agree on
  * whether it is renderable. */
 typedef struct {
     const mf_site *s;
@@ -137,15 +137,18 @@ _Static_assert(sizeof ren_skel / sizeof *ren_skel == RK_N, "every skeleton row i
  * its `find` and HEAD (the loop's head: the find and the bound, or D-hors's
  * bound and probe), its `skip` (the entry the head proves, a plan fact
  * wf_find_prepare stores) and its `define` (its file-scope text, or NULL);
- * a predicate over the plan only where a row with its keys and none lies
- * below it (wf_tables_check, which also refuses a head or skip hole): so
+ * a predicate over the plan only where a row with the same keys word and
+ * none lies below it (wf_tables_check, which also refuses a head or skip hole): so
  * B-walk-table, first of WALK's two rows, renders WALK where its predicate
  * holds and B-walk everywhere else. An E-stmt row is
  * the composer's (compose.c select_arm): it states only its ARM, which
  * renders the pick and states its own libc and includes (its contract),
  * keyed also by the site's `end_back` (its predicate, over the site); its id
  * is FDROUTE's `ren=`. A RUN span 0 takes the composer's walk with no
- * deciding row. */
+ * deciding row. Register row 38 (docs/dev/guide/architecture.md: `ren_fused`
+ * replaced by the table it second-guesses) FIRED with B-walk-table, the
+ * next row added to these tables, and is DEFERRED to R-64 U3's design,
+ * which disposes of it (review r397 STRUCT-1). */
 static int stmt_end0_holds(const void *x) { return !((const ren_x *)x)->s->end_back; }
 static int stmt_end1_holds(const void *x) { return !!((const ren_x *)x)->s->end_back; }
 
@@ -167,7 +170,7 @@ static int walk_table_holds(const void *x)
     if (!b) return 0;
     const struct wf_plan *w = b->w;
     return !w->table[w->stop_ix] && kit_set_cmps(w->set[w->stop_ix]) >= WF_WALK_TABLE_CMPS &&
-           !kit_opt_denied(b->d->s->opts, "byte-table");
+           !kit_opt_denied(((const ren_x *)x)->s->opts, "byte-table");
 }
 enum { RB_PAIR, RB_MEMCHR, RB_WALK_TABLE, RB_WALK, RB_HORS, RB_ST_MEMCHR, RB_ST_MEMCHR_B, RB_ST_BACK, RB_ST_WALK,
        RB_ST_WALK_B, RB_N };
@@ -384,8 +387,10 @@ const char *wf_ren_pieces(struct wf_plan *w, wf_frame_row f, const ren_fused_row
     return wf_srows[sr].why;
 }
 
-/* 1 iff a row below search row `i` has its frame and keys and no
- * predicate: the row that renders the pick wherever i's predicate fails. */
+/* 1 iff a row below search row `i` has its frame, the same keys word
+ * (equal, not merely overlapping as ren_find matches: the stricter test
+ * fails closed) and no predicate: the row that renders the pick wherever
+ * i's predicate fails. */
 static int unconditioned_below(size_t i)
 {
     for (size_t j = i + 1; j < RB_N; j++)

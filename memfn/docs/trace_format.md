@@ -173,7 +173,7 @@ their own: every holding step applies, and the plan's shape is `WPATH`'s
 A define whose site's find a finder row decides writes `MFTRACE FDROUTE
 art=A site=H row=ROW arm=CT ren=REN frame=FRAME`: the routed row and its arm's contract row,
 or (D172 S3) the row deciding E-find's stop and `arm=E-find` (its pick is
-E-find's to render: B-fn, B-pair, B-memchr, B-walk, and since span_pick 1e
+E-find's to render: B-fn, B-pair, B-memchr, B-walk-table, B-walk, and since span_pick 1e
 B-hors, so D-hors writes `row=D-hors arm=E-find` where it wrote no FDROUTE
 before). `ren` is the RENDERER row, the third member of the key the text is
 keyed by (frame row, method row, renderer row): for E-find its search

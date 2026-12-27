@@ -29,12 +29,13 @@
  *   B      the FIND of the stop d*: Table B's pick, by its renderer row
  *          (ren_search). B-memchr (LIBC, D1; LIBC_BACK, D1c): one `memchr`
  *          for the stop's byte from C + d*, a miss leaving the loop.
- *          B-walk (WALK, R7w or D1w): C advanced while the byte at C + d*
+ *          B-walk-table (WALK, R-62; above B-walk where the stop has no
+ *          offered table and its test writes WF_WALK_TABLE_CMPS compares
+ *          or more): B-walk's walk on its own cursor K over a 256-byte
+ *          table of the stop's set at file scope. B-walk (WALK, R7w or
+ *          D1w, everywhere else): C advanced while the byte at C + d*
  *          lies inside the subject and outside the stop's set (C-table or
- *          C-own). B-walk-table (WALK, R-62; above B-walk where the stop
- *          has no offered table and its test writes WF_WALK_TABLE_CMPS
- *          compares or more): the same walk on its own cursor K over a
- *          256-byte table of the stop's set at file scope. B-pair (PAIR): fn-pair's two `memchr` streams, one per
+ *          C-own). B-pair (PAIR): fn-pair's two `memchr` streams, one per
  *          byte of the stop's two-member set, each kept as its frontier
  *          (`ha`, `hb`, raised to C + d* once it passes them) and searched
  *          in bounded look-aheads, the lower frontier first (kit.h's

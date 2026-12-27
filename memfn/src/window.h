@@ -34,9 +34,9 @@
  *        options, under E-find's renderable set) and the deciding row's
  *        PICK is rendered by THE RENDERER TABLES (plan_frame.md §2.6: the
  *        fused row B-fn, else the search row
- *        B-pair, B-memchr, B-walk or B-hors, with Table S's stream row and
- *        the check row; the text a (frame row, method row, renderer row)
- *        triple)
+ *        B-pair, B-memchr, B-walk-table, B-walk or B-hors, with Table S's
+ *        stream row and the check row; the text a (frame row, method row,
+ *        renderer row) triple)
  *   floor: a byte loop over the plan under the core rule (window_site.md §2
  *   "floor: generic"), with ONE hoisted core bound per candidate and the
  *   THREE-WAY guard outside it.
