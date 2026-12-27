@@ -9,5 +9,7 @@ SAB_DESC='kit_set_cmps counts every range as one compare: a stop of six written 
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5759."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        n += lo == hi || lo == 0 || hi == 255 ? 1u : 2u;'
-SAB_AFTER='        n += 1u;   /* SABOTAGE S5759 */'
+# Re-anchored by lane r62fix: the merge of R-64 U1 (ad4864a50) took U1's range writer, and kit_set_cmps counts
+# over the same kit_pos_ranges ranges in its own loop (memfn/src/generic.c).
+SAB_BEFORE='        c += rlo[r] == rhi[r] || rlo[r] == 0 || rhi[r] == 255 ? 1u : 2u;'
+SAB_AFTER='        c += 1u;   /* SABOTAGE S5759 */'
