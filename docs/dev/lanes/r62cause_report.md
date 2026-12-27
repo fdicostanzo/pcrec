@@ -64,8 +64,7 @@ learning when the timing starts. On text that does not repeat, R misses half as 
   removes the misses in all 80 launches and cuts R from 21.29 to 13.01 instructions a byte (K from 25.40 to 17.12); on the 4 MB
   text R goes from 0.148 misses a byte to 0. It costs one more 256-byte table. One pattern, one compiler, two texts: a lead, not a result.
 - For later timing sets: a short random text read many times measures how fast the predictor learns it; use a longer one.
-- Times are not given as evidence: K2 against K was 1.00 in the median but 0.83 to 1.12 over single launches (over the brief's 5 %).
-  Cycles come from the shared box as well, so read them as hints; misses and instructions are the evidence.
+- No times as evidence: single launches of K2/K ran 0.83 to 1.12 (the brief's limit is 5 %). Cycles are hints; misses and instructions count.
 
 ## Checks run
 
