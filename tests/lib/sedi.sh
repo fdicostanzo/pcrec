@@ -2,6 +2,7 @@
 # GNU `sed -i SCRIPT FILE` reads as a backup suffix on BSD sed, so no script here uses `-i` without
 # an attached suffix (tests/lib/run_gen_timeout_tests.sh section 9 holds it). No temp file, no
 # removal; the file keeps its mode. Text only (NUL bytes are lost). A failed command leaves FILE alone.
+# Unlike GNU `-i` it writes THROUGH a symlink or hard link and fails on a read-only file.
 #
 #   inplace FILE CMD [ARG..]      FILE becomes the stdout of `CMD ARG.. FILE`
 #   sedi [SED-OPTS] SCRIPT FILE   inplace with sed, ONE file (the SCRIPT must still be one both seds accept)
