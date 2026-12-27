@@ -1345,3 +1345,12 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - `walk-apart-closure`: D238's "stay as they are" was about the table row; D240 is later and covers every site. [WALK-APART] stays open and is decided by the wrapper's own numbers on its patterns with two or three compares: repaired by the function alone, it closes; not repaired, it keeps its own go. The wrapper does not promise the repair.
 - Plan row [WALK-VECTOR] is up to date.
 - Re-check of rev 3: review r396.
+
+## R-65 (main, 2026-12-27): the size of the SIMD-off text where rule P4 drops the context check (K264's last piece)
+
+- FACT: every length pcrec decides on must be the SIMD-off length exactly (docs/spec/limits.md 8.3). Lane k264 repaired the four replaced pieces pcrec can see (the selector's call line, the TARGETS and MEMFN_FORMS values, the moved header line).
+- FACT: where the landmark FUNC has a SIMD rung, P4 writes the scalar body WITHOUT its context clause (` && (cand >= ...)`), and nothing tells the host that the SIMD-off text carries it. `(?<=ab)(?i:cdef)` reads 69 bytes short and `(?<=foo)(?i)bar` 99, on both amd64 targets. The clause grows with what stands before the run: 2,075 bytes is the largest seen (r398 F1), and a compound's part can carry it.
+- NEED: the host's sink learns how many SIMD-off bytes a written piece stands for wherever the kit's text differs by level setting. pcrec's side has the primitive (`pcrec_sb_count_as`, `pcrec_sb_simd_close_as`; lane/k264, on main soon).
+- NOT ASKED: any change of what is emitted, SIMD on or off.
+- DONE WHEN: tests/memfn/simd_floor_check.py's P4 allowance (the clause's exact bytes) is removed and the check is green; K264 closes.
+- PRIORITY: low; ride it with the next kit change to those files (R-64's vector rows add bodies of the same kind, so before or with them).
