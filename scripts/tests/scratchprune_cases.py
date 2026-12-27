@@ -1011,6 +1011,18 @@ def one_list_lost(b):
 
 
 @case
+def one_clock(b):
+    """K273: a run's and a list's name come from one clock reading, so names sort in time order over the turn of a second."""
+    m, t = load(b.tool + '/saferemove.py', 'sr'), 1798400000 * 10**9
+    for k in (6, 9):
+        names = [m.stamp(t + d, k) for d in (-10**9, -1000, 0, 1000, 10**9)]
+        eq(sorted(set(names)), names)
+    for tool in ('scratchprune', 'saferemove.py'):
+        with open(b.tool + '/' + tool) as f:
+            eq([l for l in f if 'time_ns()' in l and 'stamp(time.time_ns(), ' not in l], [], tool)
+
+
+@case
 def list_leaves(b):
     """A list whose paths climb out of the holding area, or lie beside its folder, is not acted on."""
     b.lane('zqa')
@@ -1968,6 +1980,8 @@ FAULTS = [
     (SP, "        if s < HOLD_H * 3600 and not now:", "        if False:", 'stages'),
     (SP, "        elif R.there(fd, WANTED) and not now:", "        elif False:", 'undo_taken'),
     (SP, " if r[0].startswith(kind)]", "]", 'age'),
+    (SR, "time.localtime(ns // 10**9)", "time.localtime()", 'one_clock'),
+    (SP, "R.stamp(time.time_ns(), 6)", "time.strftime('%Y%m%dT%H%M%S-') + str(time.time_ns() // 1000 % 10**6)", 'one_clock'),
     (SP, "if r[0] == (a.undo or a.purge or r[0])]", "]", 'runs_by_name'),
     (SP, "or a.now and not a.purge or", "or", 'runs_by_name'),
     (SP, "ap.add_mutually_exclusive_group()", "ap.add_argument_group()", 'runs_by_name'),

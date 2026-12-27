@@ -17,6 +17,11 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K273 — FIXED 2026-12-27 (found by the kit on cloud run 52151200318, shard 13; no plan row: a bug, D203) — TEST FLAKE: a clean-up run's name was made from two clock readings
+
+`scripts/scratchprune` (a run's folder) and `scripts/saferemove.py` (a list's file) read the seconds and the fraction separately. When the second turned between the two, the later name sorted before the earlier one: test-remover's `runs_by_name` then took the wrong run (`got zqd2cf2888b, want zqd2cf2888c`). Inferred from the code, not reproduced. Nothing was ever removed by it: `--undo` and `--purge` take a run by the name they are given.
+Fix: one `time_ns()` reading feeds both fields (`saferemove.stamp`); case `one_clock`, two planted faults. The class, by grep over `scripts/` and `tests/`: these two sites; `scripts/borrowtree` reads once.
+
 ## K272 — OPEN (found by r405 F8 and lane caretua4, 2026-12-27; no plan row: a bug, D203) — COSMETIC: a split artifact can hold `#include <string.h>` twice
 
 `^a+|a+$` and `^ab|ab$` write the line twice, on main too: a part's prologue writes the include although the whole artifact has it (`need_string_h`, `pcrec_emit_prologue`). Harmless to compile and run. It makes 55 of the 249 patterns that `-fno-one-pass-caret` moves differ by that line only, against tuning.md 2.64's letter.
