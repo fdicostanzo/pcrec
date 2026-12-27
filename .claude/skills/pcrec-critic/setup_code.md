@@ -67,3 +67,4 @@ A commit uniting two lanes' branches.
 - **SC-57** No planted copy lies inside a tree while a suite runs in it: suites enumerate files, and the plant turns them red (r326).
 - **SC-58** An injector subject: time ONE plant run before queueing the batch, and run only the mode the row's suite uses (r324: 6 to 7 minutes a plant against 2).
 - **SC-59** Run the kit's sweep once on 5 patterns with EACH flag set the round will use before leaving its jobs alone (r328: three of six died on an argument).
+- (2026-12-27, kit r397) On the Mac, the coordinator's mech runs use `KEEP=1` and post each row's NEW FAIL lines (beyond the clean tree's) to STATUS: the clean tree's g2win arm is red there on host floors, so every g2win row reads ANOMALY and, without KEEP, the per-row logs that say WHICH check caught it are deleted. Also post the plant compile census in STATUS before critics launch, and queue the mech run for the plants a finding hinges on FIRST (kit r391).
