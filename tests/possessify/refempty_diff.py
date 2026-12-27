@@ -37,7 +37,7 @@ CFLAGS = shlex.split(os.environ.get('GENCFLAGS', ''))
 PCRE2 = shlex.split(os.environ.get('PCRE2_CFLAGS', '') + ' ' + os.environ.get('PCRE2_LIBS', '-lpcre2-8'))
 EXTRA = shlex.split(os.environ.get('PCREC_ARGS', ''))
 BATCH = 24
-ARMED_FLOOR = 1         # rows whose stamp says arm B made a loop possessive
+ARMED_FLOOR = 250       # rows whose stamp says arm B made a loop possessive (260, 2026-12-27)
 
 
 def rand_pattern(rng):
@@ -45,7 +45,7 @@ def rand_pattern(rng):
     references, over the letters b, k and c. It writes no item with two empty
     ways that leave a group differently, tried in the order unset, then set
     (`(?:|())`, `()??`): a loop over one is wrong by another fault, open
-    (docs/dev/lanes/k265_report.md, "A second bug")."""
+    (K266)."""
     names = []
 
     def atom(d):
