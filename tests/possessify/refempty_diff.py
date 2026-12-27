@@ -10,6 +10,10 @@ whose text a cut has fixed, or one the loop itself sets, breaks that.
 run_possdiff.sh missed it: in every reference pattern it has, the group stands
 before the loop or cannot be empty.
 
+The second half (K266) is a loop whose BODY can pass a place empty in two ways
+that leave a group differently: `(?:b(?:|())k){2}\\1`. Both ways read the same
+letters, so "one way through the body" must ask what the ways capture too.
+
   refempty_diff.py                 the suite's population
   refempty_diff.py --random N [--seed S]   N random patterns instead
   refempty_diff.py --file F        one pattern a line
@@ -37,15 +41,15 @@ CFLAGS = shlex.split(os.environ.get('GENCFLAGS', ''))
 PCRE2 = shlex.split(os.environ.get('PCRE2_CFLAGS', '') + ' ' + os.environ.get('PCRE2_LIBS', '-lpcre2-8'))
 EXTRA = shlex.split(os.environ.get('PCREC_ARGS', ''))
 BATCH = 24
-ARMED_FLOOR = 250       # rows whose stamp says arm B made a loop possessive (260, 2026-12-27)
+KEPT_FLOOR = 135        # loops with nothing to read their groups that stay possessive (141, 2026-12-27)
+ARMED_FLOOR = 280       # rows whose stamp says arm B made a loop possessive (294, 2026-12-27)
 
 
 def rand_pattern(rng):
     """One random pattern: a loop somewhere, groups with and without a cut,
-    references, over the letters b, k and c. It writes no item with two empty
-    ways that leave a group differently, tried in the order unset, then set
-    (`(?:|())`, `()??`): a loop over one is wrong by another fault, open
-    (K266)."""
+    references, over the letters b, k and c. Empty branches, empty groups and
+    lazy counts are written on purpose: two empty ways through one item leave a
+    group differently (K266)."""
     names = []
 
     def atom(d):
@@ -54,7 +58,7 @@ def rand_pattern(rng):
             return rng.choice('bkkc') if rng.random() < .85 else rng.choice(['[bk]', '[kc]'])
         if x < .62:
             names.append(1)
-            return '(' + alt(d + 1) + ')'
+            return '(' + (alt(d + 1) if rng.random() < .85 else '') + ')'
         if x < .72:
             return '(?>' + alt(d + 1) + ')'
         if x < .80:
@@ -67,14 +71,16 @@ def rand_pattern(rng):
         if x < .45:
             return a
         return a + rng.choice(['+', '*', '?', '{2}', '{1,2}', '+', '*']) + \
-            rng.choice(['', '', '', '+', '+', '?' if len(a) == 1 else ''])
+            rng.choice(['', '', '', '+', '+', '?'])
 
     def cat(d):
         return ''.join(item(d) for _ in range(rng.randint(1, 3)))
 
     def alt(d):
-        if rng.random() < .75:
+        if rng.random() < .65:
             return cat(d)
+        if rng.random() < .4:
+            return rng.choice(['|%s', '%s|']) % cat(d)
         return rng.choice('bkc') + cat(d) + '|' + cat(d)
 
     while True:
@@ -106,6 +112,8 @@ def run_batch(job):
             continue
         r['arms'] = int(re.search(r'_VM_POSS_ARMS 0x([0-9a-f]+)u', c.stdout).group(1), 16) \
             if '_VM_POSS_ARMS' in c.stdout else 0
+        st = re.search(r'_VM_STRATS 0x([0-9a-f]+)u?', c.stdout)
+        r['kept'] = r['keeps'] and bool(st) and bool(int(st.group(1), 16) & 1)
         inc.append(c.stdout)
         table.append('{ %d, %s_search, %s_NCAPS, %s, %d, %s, %d },' % (
             r['i'], px, px.upper(), cquote(r['p'].encode()), r['utf'],
@@ -137,7 +145,7 @@ def run_batch(job):
             py = None
             if r['py']:
                 py = py_check(r, f.read(2 * ncap * cells))
-            out.append(('row', r['i'], cells, int(t[3]), int(t[4]), t[5:], py, r['arms']))
+            out.append(('row', r['i'], cells, int(t[3]), int(t[4]), t[5:], py, r['arms'], r['kept']))
             if not r['py']:
                 break       # the caller puts such rows in batches of their own
         if not rows[0]['py']:
@@ -146,7 +154,7 @@ def run_batch(job):
                 t = line.split('\t')
                 if t[0] == 'row':
                     out.append(('row', int(t[1]), int(t[2]), int(t[3]), int(t[4]),
-                                t[5:], None, byi[int(t[1])]['arms']))
+                                t[5:], None, byi[int(t[1])]['arms'], byi[int(t[1])]['kept']))
     return out
 
 
@@ -205,8 +213,37 @@ OTHER = [
 ]
 
 
+# K266. Items a loop's body can pass empty: in two ways that leave the group
+# differently, then (from `(?:(c)|)` on) in one way or in two that agree.
+WAYS = ['(?:|())', '()??', '(c?)??', '(?:|(c?))', '(c?)?', '(?:()|)', '(c?){2}', '(c?){1,2}?',
+        '(c?)*', '(c?)*?', '((c)?)?', '(?:c|())??', '(?:|()(?:|()))', '(?:(?:|c)|())', '(?:(c?)|)',
+        '(?:|()\\b)', '(?:c??(?:|()))', '(?:(?:|())c??)',
+        '(?:(c)|)', '(?:|(c)){2}', '(?>|())', '(?:(c)|c?)', '(){1}', '(c)??']
+WAY_LOOPS = ['(?:%sb){2}', '(?:b%sk)+', '(?:%sb)*', '(?:%sb){1,2}?', '(?:%sb){2}+', '(?:%sb)++',
+             '(?:(?:%sb){2}c?)+']
+WAY_READS = ['\\1', 'c\\1', '(?:\\1|c)', '(?!\\1)', '(?i:\\1)k', '']
+WAY_OTHER = [
+    '(?:(?:%sb){2}\\1c?){1,2}', '(?>(?:%sb){2})\\1', '((?:%sb){2}\\2)(?1)?',
+    '(?:%sb){2}(?&r)(?(DEFINE)(?<r>\\1))', '(?:%sb){2}(?=(\\1))',
+]
+NAMED = ['(?J)(?:b(?:(?<n>)|(?<n>c?))k){2}k\\k<n>', '(?J)(?:(?:|(?<n>))b){2}(?<n>k)?+\\k<n>',
+         '(?J)(?<n>k)?(?:(?:|(?<n>))b){2}\\k<n>', '(?J)(?:(?:(?<n>c)|(?<n>)|)b){2}\\k<n>c']
+
+
+def ways():
+    """K266's rows. One with nothing to read its groups must KEEP its loop
+    possessive (`keeps`), and is asked of the VM, the only engine with one."""
+    out = [((l % w) + r, 'bkc', '', r == '' and l[-1] != '?')
+           for w, l, r in itertools.product(WAYS, WAY_LOOPS, WAY_READS)]
+    out += [(o.replace('%s', w), 'bkc', '', False) for w in WAYS for o in WAY_OTHER
+            if o[0:2] != '((' or w.count('(') - w.count('(?') == 1]
+    out += [(p, 'bkc', '', False) for p in NAMED]
+    return out + [(p.replace('c', '\u00e9'), 'bk\u00e9', 'utf8', k) for p, _, _, k in out[::9]
+                  if 'DEFINE' not in p]
+
+
 def population():
-    """The suite's rows: (pattern, alphabet, encoding)."""
+    """The suite's rows: (pattern, alphabet, encoding[, keeps])."""
     out = []
     for q, (g, n) in itertools.product(LOOPS, GROUPS):
         out += [(q + g + r.replace('%d', str(n)), 'bkc', '') for r in REFS]
@@ -216,8 +253,9 @@ def population():
     out += [(p, 'bkc', '') for p in OTHER]
     # utf8: one in five, with a two-byte character for `c`
     out += [(p.replace('c', '\u00e9'), 'bk\u00e9', 'utf8') for p, _, _ in out[::5]]
+    out += ways()
     rng = random.Random(265)
-    return out + [(p, 'bkc', '') for p in dict.fromkeys(rand_pattern(rng) for _ in range(200))]
+    return out + [(p, 'bkc', '') for p in dict.fromkeys(rand_pattern(rng) for _ in range(400))]
 
 
 def main():
@@ -238,10 +276,12 @@ def main():
     else:
         pats = population()
     rows = []
-    for i, (p, alpha, enc) in enumerate(pats):
+    for i, (p, alpha, enc, *keeps) in enumerate(pats):
         utf = enc == 'utf8'
+        keeps = keeps == [True]
         rows.append(dict(i=i, p=p, alpha=alpha, utf=int(utf), ml=a.ml,
-                         args=['-e', 'utf8'] if utf else [], py=not utf and py_can(p)))
+                         args=(['-e', 'utf8'] if utf else []) + (['--engine=vm'] if keeps else []),
+                         keeps=keeps, kept=False, py=not utf and py_can(p)))
     procs = int(os.environ.get('PROCS') or os.cpu_count())
     res = []
     with tempfile.TemporaryDirectory(prefix='refempty.') as tmp:
@@ -266,6 +306,8 @@ def main():
         sum(1 for x in kind['row'] if x[6]), len(pybad)))
     armed = sum(1 for x in kind['row'] if x[7] & 4)
     print('refempty: %d rows a reference made possessive; %d patterns WRONG' % (armed, len(wrong)))
+    keeps, kept = sum(1 for r in rows if r['keeps']), sum(1 for x in kind['row'] if x[8])
+    print('refempty: %d loops whose groups nothing reads, %d possessive' % (keeps, kept))
     fails = len(wrong) + len(kind['broken'])
     lost = len(rows) - len(kind['row']) - len(kind['broken'])
     if a.random or a.file:
@@ -283,6 +325,9 @@ def main():
         fails += len(pybad)
     if armed < ARMED_FLOOR and not EXTRA:
         print('FAIL: the arm fires on %d rows, the floor is %d' % (armed, ARMED_FLOOR))
+        fails += 1
+    if kept < KEPT_FLOOR and not EXTRA:
+        print('FAIL: %d loops whose groups nothing reads are possessive, the floor is %d' % (kept, KEPT_FLOOR))
         fails += 1
     print('checks passed: %d' % (len(rows) - len(wrong) - len(kind['broken']) - lost))
     print('checks failed: %d' % fails)

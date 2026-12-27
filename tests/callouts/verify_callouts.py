@@ -167,10 +167,10 @@ def main():
         print("FAIL: %d m/n line(s) the cell reader could not parse: %s"
               % (len(unread), ", ".join(unread[:10])))
         return 1
-    # An empty sweep reads like a clean one (K35). Floor 45 against the 49
-    # cells measured at lane ic1bfix (2026-10-26): a few cells may move, a
+    # An empty sweep reads like a clean one (K35). Floor 49 against the 53
+    # cells measured at lane k266 (2026-12-27): a few cells may move, a
     # reader that stops reaching a section may not.
-    if agree < 45:
+    if agree < 49:
         print("FAIL: only %d cells checked — the extraction stopped reaching the corpus" % agree)
         return 1
     return 1 if bad else 0

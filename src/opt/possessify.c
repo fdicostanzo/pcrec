@@ -1273,6 +1273,12 @@ static PCREC_OWN_FRAME GkParts gk_class(Gk *g, const Ast *a)
     return r;
 }
 
+/* Does anything in the pattern read group `no`? Yes when it is not known. */
+static bool gk_is_read(const Gk *g, int no)
+{
+    return !g->read || no < 1 || no > (int)g->cx->ncap || g->read[no];
+}
+
 /* Builds `a`'s fragment of the Glushkov position automaton `g` accumulates
  * into `*out`: one interned POSITION per leaf byte-set, with the fragment's
  * own FIRST and LAST position sets so the caller can wire them into the
@@ -1378,7 +1384,7 @@ again:
      * never less. Declining a possessification is always safe; wrongly
      * granting one is a miscompile. */
     case A_ATOMIC:
-        if (a->k == A_CAP && (!g->read || g->read[a->u.cap.no])) sets = true;
+        if (a->k == A_CAP) sets = sets || gk_is_read(g, a->u.cap.no);
         a = a->l;   /* the body is the node: descend in place, no frame */
         goto again;
 
@@ -1447,14 +1453,20 @@ done:
     if (sets && out->nullable) out->empty_sets = true;
 }
 
-/* pcrec_ast_visit callback: marks in the `bool` table `ud` every group that
- * node `a` reads. A callout is handed them all (slot 0). */
+/* `Gk.read` while it is built. */
+typedef struct { bool *read; int ncap; } ReadTab;
+
+/* pcrec_ast_visit callback: marks in the ReadTab `ud` every group that node
+ * `a` reads. A callout is handed them all (slot 0). */
 static void read_visit(void *ud, const Ast *a)
 {
-    bool *read = ud;
-    if (a->k == A_CALLOUT) read[0] = true;
-    if (a->k == A_BREF)
-        for (int i = 0; i < a->u.bref.nrefs; i++) read[a->u.bref.refs[i]] = true;
+    ReadTab *t = ud;
+    if (a->k == A_CALLOUT) t->read[0] = true;
+    if (a->k != A_BREF) return;
+    for (int i = 0; i < a->u.bref.nrefs; i++) {
+        const int g = a->u.bref.refs[i];
+        if (g >= 1 && g <= t->ncap) t->read[g] = true;
+    }
 }
 
 /* `Gk.read` for the pattern `root`: per group number, whether a reference or a
@@ -1462,11 +1474,12 @@ static void read_visit(void *ud, const Ast *a)
  * group's body is met where it is written. */
 static const bool *read_build(Ctx *cx, const Ast *root)
 {
-    const size_t n = (size_t)cx->ncap + 1;
-    bool *read = pcrec_arena_alloc(&cx->arena, n * sizeof *read);
-    pcrec_ast_visit(root, read_visit, read);
-    if (read[0]) memset(read, true, n * sizeof *read);
-    return read;
+    ReadTab t = { NULL, (int)cx->ncap };
+    const size_t n = (size_t)t.ncap + 1;
+    t.read = pcrec_arena_alloc(&cx->arena, n * sizeof *t.read);
+    pcrec_ast_visit(root, read_visit, &t);
+    if (t.read[0]) memset(t.read, true, n * sizeof *t.read);
+    return t.read;
 }
 
 /* §2.2's "X admits a unique iteration", plus the non-nullability conjunct that
