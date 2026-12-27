@@ -1266,7 +1266,13 @@ Evidence: docs/dev/lanes/findwhy_report.md (143 patterns whose window search fin
 - NOT ASKED: the SIMD rows, the choice of WALK itself, K249.
 - DONE WHEN: a rule frozen before the run holds on patterns and texts the night run did not use, here and on the Mac.
 
-WAITS for tonight's timing (2026-12-27, after 01:08; design docs/design/memfn/walk_table.md and the frozen rule docs/dev/lanes/loopmend_rule.md, both on lane/loopmend). Built ONLY if that rule says yes, a Mac run included. A kit session is open since 2026-12-26 evening: if the verdict is yes, the row is the kit's to build; main sends the word. Nothing to build before it.
+VERDICT (main, 2026-12-27 03:57): **LAND AT 6**: gcc and clang, x86-64 (Zen 4) and arm64 (the Mac), no veto. BUILD GO: the owner's "Loop mend: yes" and "let kit run it" (D238, 2026-12-26), whose condition (the frozen rule passes, Mac included) is met. The kit builds it:
+- THE FLOOR IS 6 written compares, not the 4 this request and walk_table.md say; three to five stay with B-walk (their texts and answers unchanged). Everything else as walk_table.md and review r387 rule.
+- BEFORE THE WRAPPER of R-64, in the statement (`vector-loop-r62-order`).
+- r387's two conditions stand: the G2 case with a stop offset below 0 is covered by a test; and the cells over 1.10 at 6 and more compares get their cause. They are all on texts with a stop every few bytes: gcc x86-64 `[A-Za-z0-9]\b` 1.14, `\p{Lu}(?=\p{Ll})` 1.14, `[aeiou]\b` 1.10 (more taken jumps a byte: 3.8 against 1.1 on the last); clang x86-64 `[[:xdigit:]](?!\w)` 1.25, `[0-9A-Fa-f]\b` 1.24, `[A-Za-z0-9]\b` 1.16 (mispredicted jumps 0.02 to 0.03 a byte against 0), `(?<![A-Za-z0-9])[A-Za-z0-9]` 1.19; the Mac `[aeiou]\b` 1.19, `(?m)[A-Za-z0-9]$` 1.11. The words in brackets are main's reading of the counters, NOT checked by changing one thing; check one gcc and one clang cell that way during the build and say what it showed. None of them blocks the build.
+- A program-only change (D207): re-pins at abi 121, no step. New text loops land with their card in the measurement script and their sabotage rows (S5750 to S5759).
+- DELIVER a branch off main; code critic round before the landing (review r397).
+The figures: loopmend_rule.md and loopmend_evidence/ (lane/loopmend b7e4fe119).
 
 ## R-63 (main, 2026-12-26): K229, the forced-row sample census is red on the clean tree
 
