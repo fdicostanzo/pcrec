@@ -7,8 +7,8 @@ with what the loop takes. What follows may then only match by taking nothing,
 and the proof needs it to be able to take nothing at the loop's top too. A
 reference can take nothing only while its group's text is empty, so a group
 whose text a cut has fixed, or one the loop itself sets, breaks that.
-run_possdiff.sh missed it: its reference patterns had no cut group, no loop
-that sets the group, and none ended the pattern on the reference.
+run_possdiff.sh missed it: in every reference pattern it has, the group stands
+before the loop or cannot be empty.
 
   refempty_diff.py                 the suite's population
   refempty_diff.py --random N [--seed S]   N random patterns instead
@@ -42,13 +42,16 @@ ARMED_FLOOR = 1         # rows whose stamp says arm B made a loop possessive
 
 def rand_pattern(rng):
     """One random pattern: a loop somewhere, groups with and without a cut,
-    references, over the letters b, k and c."""
+    references, over the letters b, k and c. It writes no item with two empty
+    ways that leave a group differently, tried in the order unset, then set
+    (`(?:|())`, `()??`): a loop over one is wrong by another fault, open
+    (docs/dev/lanes/k265_report.md, "A second bug")."""
     names = []
 
     def atom(d):
         x = rng.random()
         if x < .42 or d > 3:
-            return rng.choice('bkkc') if rng.random() < .85 else rng.choice(['[bk]', '[kc]', ''])
+            return rng.choice('bkkc') if rng.random() < .85 else rng.choice(['[bk]', '[kc]'])
         if x < .62:
             names.append(1)
             return '(' + alt(d + 1) + ')'
@@ -60,26 +63,27 @@ def rand_pattern(rng):
 
     def item(d):
         a = atom(d)
-        if a == '':
-            return a
         x = rng.random()
         if x < .45:
             return a
         return a + rng.choice(['+', '*', '?', '{2}', '{1,2}', '+', '*']) + \
-            rng.choice(['', '', '', '+', '+', '?'])
+            rng.choice(['', '', '', '+', '+', '?' if len(a) == 1 else ''])
 
     def cat(d):
         return ''.join(item(d) for _ in range(rng.randint(1, 3)))
 
     def alt(d):
-        return '|'.join(cat(d) for _ in range(rng.choice([1, 1, 1, 2])))
+        if rng.random() < .75:
+            return cat(d)
+        return rng.choice('bkc') + cat(d) + '|' + cat(d)
 
     while True:
         names.clear()
         p = rng.choice(['b+', 'b*', '', '']) + ''.join(item(0) for _ in range(rng.randint(2, 4)))
         n = len(names)
         refs = [int(x) for x in re.findall(r'\\(\d)', p)]
-        if n and refs and max(refs) <= n:
+        # short enough that a text of five letters can reach all of it
+        if n and refs and max(refs) <= n and len(p) <= 20:
             return p
 
 

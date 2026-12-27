@@ -17,14 +17,17 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K265 — OPEN (found by lane caretua4's answer sweep, 2026-12-27; on main and before; no plan row: a bug, D203) — WRONG ANSWER: a loop before a possessive or atomic capture and its reference, all of it able to be empty, never gives back
+## K265 — FIXED 2026-12-27 (lane k265; found by lane caretua4's answer sweep; no plan row: a bug, D203) — WRONG ANSWER: a loop never gives back before a group and its reference that can only be empty together
 
-REPRO (RUN, main a75ea4387 and this branch alike, both routes to the VM): `b+(k*+)\1` on `bbk` answers no match; libpcre2 10.46 (with and without its own auto-possessification) and Python answer 0..1: `b+` gives one `b` back, the group takes nothing there, and so does `\1`. Also `b+(?>(k*))\1`, `b+(k?+)\1`, and `b*(k*+)\1` on `bk` (answers 2..2, right is 0..0). Of the 3,906 texts over `akbc\n` up to 5 long, 83 are wrong. `b+(k*)\1` and `b+(k*+)\1c` are right. No `^` is needed; the generated witness was `(?:b+|(?m:^))((?i:k)*+)\1`.
-CAUSE (by lever, not by reading the proof through): possessify's ARM B, a reference's first character. `--harness=no-poss-bref-first` and `no-possessify` both give 0 wrong of 3,906. The loop is made possessive because no `b` can begin what follows. That is enough when what follows can be empty at the loop's top too; here it cannot: after the cut group took `k`, `\1` must match a second `k`, and fails, where one step back everything is empty.
-CLASS: a proof that reads "may be empty" of each piece on its own, for pieces whose emptiness goes together (a reference is empty exactly when its group was). Siblings not counted.
-**Fix shape (class level):** not worked out. A narrow one is that ARM B declines where the follow may end the pattern empty through a reference whose group is under a cut; to be checked against `docs/design/poss_arms.md` §3.2's table. In no corpus file yet.
+REPRO (main a75ea4387): `b+(k*+)\1` on `bbk` answers no match; libpcre2 10.46 (with and without its own auto-possessification) and Python answer 0..1: `b+` gives one `b` back, the group takes nothing there, and so does `\1`. Also `b+(?>(k*))\1`, `b+(k?+)\1`, `b*(k*+)\1` on `bk` (answered 2..2, right is 0..0). Without a cut too, where the loop itself sets the group: `(?:b(c?)k)+\1` on `bkbck` answered no match, right is 0..2. `b+(k*)\1` and `b+(k*+)\1c` were right. It could also give a match that is not one: `(?>b+(k*+)\1|bbk)c` on `bbkc` answered 0..4, right is no match.
 
-REACH: in no release (`PCREC_XAXIS(9, POSS_BREF_FIRST` is in none of v0.1.0-beta, v0.1.1-beta, v0.2.0-beta); on main since 2026-10-07 (8d29e510f). Fix: lane k265.
+CAUSE: possessify's ARM B, a reference's first character. A greedy loop may keep all it took when what follows cannot begin with a character of the loop's: where it could give back, the rest can only match by taking nothing. The proof needs the rest to be able to take nothing at the loop's end too. ARM B said "may be empty" of the reference by itself, but a reference is empty only while its group's text is, and a cut (around the group or inside it) or a loop around the group can have set that text to something else at the loop's end.
+
+CLASS: a proof that reads "may be empty" of each piece on its own, for pieces whose emptiness goes together. In the tree one place makes that fact for a reference (`first_eval`'s A_BREF arm) and three questions read it: the marking walk, the removal of a harmless cut (`pcrec_discharge_atomic`) and the callout refusal (`co_seal`). Every other item that depends on the captures or the place already widened: a lookaround, a call, a variable, a callout, a context gate. docs/dev/lanes/k265_report.md has the counts.
+
+**Fixed (lane k265).** A reference that can be empty, to a group under a cut, holding one, or under a loop that can give back, has no first-character set: it widens, as it does with the arm denied (`PossCap.varies`, src/opt/possessify.c). Accepted loss: such a group set before the loop starts, `(k*+)b+\1`, where the loop could keep its characters. Tests: tests/possessify/refempty.rxt and the sweep run_refempty.sh (both encodings, libpcre2 and Python); sabotage S5810 to S5814. Why run_possdiff.sh missed it: in every reference pattern it had, the group stood before the loop or could not be empty, so its text never changed where the loop gave back.
+
+REACH: in no release (`PCREC_XAXIS(9, POSS_BREF_FIRST` is in none of v0.1.0-beta, v0.1.1-beta, v0.2.0-beta); on main from 2026-10-07 (8d29e510f).
 
 ## K205 — FIXED 2026-12-22 (lane smallfix; found by review r292 cpset, F5; no plan row: a bug, D203) — the callout refusal's witness search scans a class's intervals pairwise
 
