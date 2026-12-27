@@ -28,3 +28,4 @@ Full text and the complete directory list (verbatim): NOTES.md here.
 History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `i1build`/`i1tri*`/`s1300`/`i2design`/`i2build`/`iteropt`/`iteropt2`/`itertri`/`iterdoc`/`iterland` `_report.md` — [FINDALL-NEXT] iterator lanes (I0-I4); one-liners in NOTES.md.
 - `predlint_report.md` — scripts/pred_doc_lint.py: the predicate-document L1-L11 lint, its selftest and reader (lane predlint).
+- `r64rev3_report.md`, `r64rev3_evidence/` — rev 3 of `docs/design/memfn/walk_vector.md` after review r395 (lane r64rev3).

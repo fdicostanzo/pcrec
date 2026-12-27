@@ -1,0 +1,33 @@
+diff -ru a/memfn/src/vany.c b/memfn/src/vany.c
+--- a/memfn/src/vany.c	2026-12-27 00:29:44
++++ b/memfn/src/vany.c	2026-12-27 00:29:44
+@@ -176,7 +176,7 @@
+     for (unsigned j = 0; j < k; j++)
+         kit_out(o, "%sv%u = %s((char)%u)", j ? ", " : "", j, v->set1, m[j]);
+     kit_out(o, ";\n"
+-               "    size_t i = pos;\n"
++               "    size_t i = pos; \n"
+                "    for (; n - i >= %u; i += %u) {\n", l->vw, l->vw);
+     vany_mask(o, v, "        ", "i", k);
+     kit_out(o, "        if (m) return i + (size_t)__builtin_ctz(m);\n"
+diff -ru a/memfn/src/vrun.c b/memfn/src/vrun.c
+--- a/memfn/src/vrun.c	2026-12-27 00:29:44
++++ b/memfn/src/vrun.c	2026-12-27 00:29:44
+@@ -412,7 +412,7 @@
+                       "        }\n");
+     }
+     if (vrun_verify(art, t, proven, np, 0, "        ", o)) return -1;
+-    kit_out(o, "        i += %u;\n"
++    kit_out(o, "        i += %u; \n"
+                "    }\n"
+                "}\n", vw);
+     return 0;
+@@ -606,7 +606,7 @@
+                 k ? ")" : "", v->vw);
+         if (ofs_fn_fall(art, h, x->p, fall, o)) return -1;
+     } else {
+-        kit_out(o, "    if (pos + %d >= n) return n;\n", maxk);
++        kit_out(o, "    if (pos + %d >= n) return n; \n", maxk);
+     }
+     kit_out(o, "    const size_t e = %s;\n"
+                "    size_t i = %s;\n", e, at);
