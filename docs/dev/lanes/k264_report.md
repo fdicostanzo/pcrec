@@ -62,4 +62,6 @@ figures, 1 and 3 too long, are the `TARGETS` value alone.
 - Branch lane/k264, committed. Rulings file: empty at launch and at the end; no entry applied.
 - Left on K264: the P4 clause, a kit request for main to file (above).
 - `scripts/summary_lint.py --drift` lists five summaries; none names an anchor this lane moved.
-- OWED, two cloud runs on the commit named below, not waited for.
+- OWED, two cloud runs at 9684e177355bb14b6321cba7ee70f9772c59c966 (`git ls-remote` shows both branches at it), not waited for:
+  `cloud/main/test/k264`, and `cloud/main/mechrows/k264.rows...` over S5760-S5764 and the twelve older rows on the same code
+  (S700, S702, S703, S1293, S1871, S1872, S1895-S1899, S3572). This report's last edit is the only commit after it.
