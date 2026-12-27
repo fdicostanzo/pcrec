@@ -17,6 +17,11 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K274 — OPEN (found by lane k271, 2026-12-27; no plan row: a bug, D203) — COMPILE COST: a one-pass `^` search ended by the emitted-size limit costs up to 5.3 times what ships
+
+`(?:^|x)\p{Lu}{1,34}\p{N}*,` (utf8): 29.8 G instructions against 7.6 G with `-fno-one-pass-caret`, same bytes shipped. Its machines fit every cap, and are built and written before the size is known to be too large. 32 of 400 random patterns, two encodings; none in the corpus above 1.54.
+No bound on work tells them apart: compiles that ship the search cost the same 4 to 5 times. FIX SHAPE, not tried: a forecast of the emitted size from the finished machine, before the text is written (the class: work done up to a cap before giving up, K151, K154, K271). Under it lies every DFA build's own cost: a closure over a wide class under a count visits hundreds of NFA states for each one it stores.
+
 ## K273 — FIXED 2026-12-27 (found by the kit on cloud run 52151200318, shard 13; no plan row: a bug, D203) — TEST FLAKE: a clean-up run's name was made from two clock readings
 
 `scripts/scratchprune` (a run's folder) and `scripts/saferemove.py` (a list's file) read the seconds and the fraction separately. When the second turned between the two, the later name sorted before the earlier one: test-remover's `runs_by_name` then took the wrong run (`got zqd2cf2888b, want zqd2cf2888c`). Inferred from the code, not reproduced. Nothing was ever removed by it: `--undo` and `--purge` take a run by the name they are given.
@@ -27,11 +32,12 @@ Fix: one `time_ns()` reading feeds both fields (`saferemove.stamp`); case `one_c
 `^a+|a+$` and `^ab|ab$` write the line twice, on main too: a part's prologue writes the include although the whole artifact has it (`need_string_h`, `pcrec_emit_prologue`). Harmless to compile and run. It makes 55 of the 249 patterns that `-fno-one-pass-caret` moves differ by that line only, against tuning.md 2.64's letter.
 Fix after the caret flip lands; it moves artifacts that have no `^`. No answer changes.
 
-## K271 — OPEN (found by r405 F3, 2026-12-27; no plan row: a bug, D203) — COMPILE COST: a one-pass attempt that gives up can cost up to 42 times the compile that ships
+## K271 — FIXED 2026-12-27 (lane k271, lands with caretua5; found by r405 F3; no plan row: a bug, D203) — COMPILE COST: a one-pass attempt that gives up can cost up to 42 times the compile that ships
 
 With the one-pass `^` search on by default (lane caretua4, not on main yet), a pattern whose one-pass machine passes a cap is compiled a second time the old way, and the first attempt can be the dear one. utf8, instructions, default against `-fno-one-pass-caret`, same bytes shipped:
 `^(?:\p{L}{1,17} ){2}|(?:\p{L}{1,8} ){2}` 36,634 M against 864 M; `(?:^|\s)\p{L}+.*x.{0,33}` 24,286 M against 591 M; `(?:\p{L}+|^a)(?:\p{L}{1,26} ){2}` 83,370 M (about 5 s, 103 MB) against 3,617 M (23 MB).
 All three end at `sel1-collapse`. In the corpus the worst that ends on the old artifact is 1.54 times, the movers' median 1.38. A like pattern without `^` pays a third to a half of it today, so the class is K151's and K154's: work done up to a cap before giving up. Way round: `-fno-one-pass-caret`.
+Fix: `PCREC_MAX_ONE_PASS_WORK`, 8,000,000 closure steps for one machine of a one-pass search under `--engine=auto`: the caps count what is stored, and 70 to 78 % of the cost was what the closures visit. The three now cost 1.79, 1.55 and 1.20 times; 0 of 82,716 corpus compiles move. The kind the emitted-size limit ends is K274.
 
 ## K269 — OPEN (found by the kit's lane r64u1 and journal, 2026-12-27; no plan row: a bug, D203) — TOOLING DEFECT: the spec cite scanner reads `measures S<n>` in prose as a section of measures.md
 
