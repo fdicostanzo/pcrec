@@ -543,7 +543,7 @@ def audit(root, *words, must=False):
 
 def hold(w, todo, kind):
     """Stage 1: each folder is judged and scanned again, its list is written, then its units are renamed into the run."""
-    run = '%s-%s-%06d' % (kind, time.strftime('%Y%m%dT%H%M%S'), time.time_ns() // 1000 % 10**6)
+    run = '%s-%s' % (kind, R.stamp(time.time_ns(), 6))
     bad, st = 0, w.root.state()
     runs = R.descend(st, ['runs'])
     os.mkdir(run, 0o700, dir_fd=runs)

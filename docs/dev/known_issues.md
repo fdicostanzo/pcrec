@@ -17,6 +17,11 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K273 — FIXED 2026-12-27 (found by the kit on cloud run 52151200318, shard 13; no plan row: a bug, D203) — TEST FLAKE: a clean-up run's name was made from two clock readings
+
+`scripts/scratchprune` (a run's folder) and `scripts/saferemove.py` (a list's file) read the seconds and the fraction separately. When the second turned between the two, the later name sorted before the earlier one: test-remover's `runs_by_name` then took the wrong run (`got zqd2cf2888b, want zqd2cf2888c`). Inferred from the code, not reproduced. Nothing was ever removed by it: `--undo` and `--purge` take a run by the name they are given.
+Fix: one `time_ns()` reading feeds both fields (`saferemove.stamp`); case `one_clock`, two planted faults. The class, by grep over `scripts/` and `tests/`: these two sites; `scripts/borrowtree` reads once.
+
 ## K272 — OPEN (found by r405 F8 and lane caretua4, 2026-12-27; no plan row: a bug, D203) — COSMETIC: a split artifact can hold `#include <string.h>` twice
 
 `^a+|a+$` and `^ab|ab$` write the line twice, on main too: a part's prologue writes the include although the whole artifact has it (`need_string_h`, `pcrec_emit_prologue`). Harmless to compile and run. It makes 55 of the 249 patterns that `-fno-one-pass-caret` moves differ by that line only, against tuning.md 2.64's letter.
@@ -960,7 +965,6 @@ Found by review r205's emitted lens (lane/u3ba and its BASE alike): 15 of the 22
 Repro: `build/pcrec-harness --harness=product --engine=dfa -p rx --features lookaround -o k.c --pattern '(?<=ab)c+' && gcc -O2 -Wall -Wextra -Werror -c k.c -o k.o` fails; the same compile at `-O1` is clean. Reproduced 2026-12-10 on lane/u3bafix for `(?<=ab)c+`, `(?<=(?s).{3})x` and `(?<![a-z]{2})cat`.
 
 Fix shape (class level): the class is "an emitted state read that may hold the dead sentinel is not guarded where the compiler can see it": the discipline broken is the dead-sentinel rule (emit_dfa.c's PREMUL_DEAD comment: a consumer of a state tests `is_dead` before indexing). Sibling sites: `grep -c '_accepts(' src/gen/emit_dfa.c` = 11 lines; only the seeded-entry read is flagged today, so the audit is whether each seeded entry (primed, seeded, constant) guards the sentinel before its first accept read; then one fix at the seed emitter (test `is_dead` once after the seed read, as the scan-edge goto already does) rather than per pattern. Check against the mechanism it relies on: the guard must not move default bytes (D207: an abi event if it does) and must keep K182's first-iteration accept order. **Gate: U3 step 4 does not flip while this is open** (docs/design/checkers/checkers.md, "Step 4 PRECONDITION").
-
 
 FIX (lane k185; docs/dev/lanes/k185_report.md). DIAGNOSIS: the state is NOT run-reachable as the sentinel there: a form that can be entered dead already leaves through its dead statement (`f->dead`, K176) above the test, and a primed or premultiplied seed table holds no dead cell. The sentinel path is MANUFACTURED by the emitted entry test itself, `if (is_stop(s) && !is_dead(s)) goto edge;`: its fall-through arm includes `s == 65535` (dead is above the stop floor, so `is_stop` holds), and that arm runs straight into the loop-top `accepting[s]` read, which gcc -O2/-O3 value ranges follow. CLASS: an emitted dead test whose true arm does not leave the walk (the house rule: a dead test LEAVES, `break`/the direction's dead statement; the sentinel never reaches a table read). SIBLINGS: emitted dead tests in src/gen are 5 `is_dead` statement sites plus 1 sentinel compare (`view_live`); 4 leave (`emit_resolve_switch`'s twin switch, the K176 entry statement, the two loop `break`s), `view_live` guards a view cell and writes a live state, and the entry conjunct was the only non-leaving one. FIX: the conjunct is dropped (`is_stop(s)` alone, which is exact because the state cannot be dead at that line); program text only, `abi` unchanged (D207); identity gate (B) self-pinned. Re-anchored: S227 and `run_scan_edge_census.sh` (2), both on the entry's text. CHECK: `run_opt_werror.sh` compiles the population's red witnesses x {byte, utf8, product-byte, product-utf8} at gcc -O2/-O3 -Wall -Wextra -Werror with a per-witness reach on the seeded entry; red on the unfixed binary (all product witnesses), green on the fix. Population numbers (whole corpus, both arms, byte and utf8, -O2/-O3): the report.
 ## K181 — OPEN (found by lane tailcomp, 2026-12-09; owner ruling "tail-fixes: yes", 2026-12-09: fix after U3; a bug, D203) — PERFORMANCE: a start-anchored one-attempt artifact whose pattern begins with an unbounded repeat reads the whole subject
@@ -2102,7 +2106,6 @@ answer, and the E1 `nullable` fact composes `pcrec_nullable(root)`
   `docs/dev/lanes/k69fix_report.md`.
 
 The original entry follows, unchanged.
-
 
 **Status: OPEN. Blocks [PATFACTS] 3.5's second half** (the E1 fact composing
 `pcrec_nullable` at the root). Not an answer defect today: each copy is sound
