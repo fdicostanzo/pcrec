@@ -1117,3 +1117,273 @@ g 2 4 5
 n "bkbka"
 n "bkaa"
 
+# Right before (r404): a loop that has one way, before one that has two.
+pattern (?:ck)+b(?:b(?:|())k){2}\1
+features all
+m "ckbbkbk" 0 7
+g 1 6 6
+m "ckckbbkbk" 0 9
+g 1 8 8
+n "ckbbk"
+n "bbkbk"
+m "ckbbkbkbk" 0 7
+g 1 6 6
+
+# Right before (r404): one of the branches can be empty.
+pattern (?:b(?:c|())k){2}\1
+features all
+m "bkbk" 0 4
+g 1 3 3
+m "bkbkc" 0 4
+g 1 3 3
+n "bck"
+m "bckbk" 0 5
+g 1 4 4
+m "bkbck" 0 5
+g 1 1 1
+n "bckbckc"
+n "bk"
+
+# Right before (r404): a count of one is one way.
+pattern (?:b(){1}k){2}\1
+features all
+m "bkbk" 0 4
+g 1 3 3
+m "bkbkc" 0 4
+g 1 3 3
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before (r404): the group is never entered.
+pattern (?:b(?:(){0}|)k){2}\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before (r404): the group is set only where a letter is taken.
+pattern (?:b(?:()d)?k){2}\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+m "bdkbk" 0 5
+g 1 1 1
+m "bkbdk" 0 5
+g 1 3 3
+m "bdkbdk" 0 6
+g 1 4 4
+
+# Right before (r404): the group cannot be empty.
+pattern (?:b(cd)??k){2}\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+n "bcdkbk"
+m "bcdkbkcd" 0 8
+g 1 1 3
+n "bkbcdk"
+m "bkbcdkcd" 0 8
+g 1 3 5
+
+# Right before (r404): a loop that sets a group, before one with two ways.
+pattern (?:c(d)?k)+(?:b(?:|())k){2}\2
+features all
+m "ckbkbk" 0 6
+g 1 -1 -1
+g 2 5 5
+m "cdkckbkbk" 0 9
+g 1 1 2
+g 2 8 8
+n "ckbk"
+n "bkbk"
+
+# r404.
+pattern (k)?(?:c?b(c??)??k){2}k\2
+features all
+m "bkbkk" 0 5
+g 1 -1 -1
+g 2 3 3
+m "bckbkk" 0 6
+g 1 -1 -1
+g 2 4 4
+m "kbkbkk" 0 6
+g 1 0 1
+g 2 4 4
+m "bkbckkc" 0 7
+g 1 -1 -1
+g 2 3 4
+m "cbkcbkk" 0 7
+g 1 -1 -1
+g 2 5 5
+n "bkbk"
+
+# r404.
+pattern (?:(b)(c??){0,2}k)+?k\2
+features all
+m "bckk" 0 4
+g 1 0 1
+g 2 2 2
+m "bkk" 0 3
+g 1 0 1
+g 2 1 1
+m "bckkc" 0 5
+g 1 0 1
+g 2 1 2
+m "bkbckk" 0 6
+g 1 2 3
+g 2 4 4
+n "bk"
+
+# r404.
+pattern c??(?:(b)()*?k)+?c\2
+features all
+m "bkc" 0 3
+g 1 0 1
+g 2 1 1
+m "cbkc" 0 4
+g 1 1 2
+g 2 2 2
+m "bkbkc" 0 5
+g 1 2 3
+g 2 3 3
+n "bk"
+
+# r404.
+pattern (?:(\B){0,2}b){2}(?!\1)
+features all
+m "bb" 0 2
+g 1 -1 -1
+m "bbb" 0 2
+g 1 -1 -1
+m "bbk" 0 2
+g 1 -1 -1
+n "b"
+
+# r404.
+# pcre2-only
+pattern (?J)(?:b(?<n>c|)+?k){1,2}?k\k<n>
+features all
+m "bckk" 0 4
+g 1 2 2
+m "bkk" 0 3
+g 1 1 1
+m "bckkc" 0 5
+g 1 1 2
+m "bkbckk" 0 6
+g 1 4 4
+n "bk"
+
+# r404.
+pattern (k)?(?:b(?:(?i:()))*?){1,2}?k\2
+features all
+m "bk" 0 2
+g 1 -1 -1
+g 2 1 1
+m "bbk" 0 3
+g 1 -1 -1
+g 2 2 2
+m "kbk" 0 3
+g 1 0 1
+g 2 2 2
+m "kbbk" 0 4
+g 1 0 1
+g 2 3 3
+n "bb"
+
+# Right before (r404): the two ways differ in the reported start, which nothing in the pattern reads.
+# pcre2-only
+pattern (?:b(?:|\K)k){2}
+features all
+m "bkbk" 0 4
+m "bkbkc" 0 4
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before (r404): the same, the other way first.
+# pcre2-only
+pattern (?:b(?:\K|)k){2}
+features all
+m "bkbk" 3 4
+m "bkbkc" 3 4
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before (r404): the same at the end of the body.
+# pcre2-only
+pattern (?:bk(?:\K|))+
+features all
+m "bkbk" 4 4
+m "bkbkc" 4 4
+n "bck"
+m "bckbk" 5 5
+m "bkbck" 2 2
+n "bckbckc"
+m "bk" 2 2
+
+# Right before (r404): a call is not a reader; the loop is not possessive all the same (`read_build`).
+# pcre2-only
+pattern (?:b(?:|(c?))k){2}(?1)
+features all
+m "bkbk" 0 4
+g 1 -1 -1
+m "bkbkc" 0 5
+g 1 -1 -1
+n "bck"
+m "bckbk" 0 5
+g 1 1 2
+m "bkbck" 0 5
+g 1 3 4
+m "bckbckc" 0 7
+g 1 4 5
+n "bk"
+m "bkbkc" 0 5
+g 1 -1 -1
+
+# r404: two empty ways, both read.
+pattern (?:(?:([a-z]*)|(\d*)):){2}\1\2
+features all
+m "::" 0 2
+g 1 0 0
+g 2 1 1
+m "a::" 1 3
+g 1 1 1
+g 2 2 2
+n "a:1:"
+m "1:a:a" 1 5
+g 1 2 3
+g 2 1 1
+m "a:b:b" 1 5
+g 1 2 3
+g 2 1 1
+m "1:2:2" 1 5
+g 1 1 1
+g 2 2 3
+n "1:2:12"
+m ":1:1" 0 4
+g 1 0 0
+g 2 1 2
+n "a:"
+

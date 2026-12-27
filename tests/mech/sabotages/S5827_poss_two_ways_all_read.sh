@@ -7,5 +7,8 @@ SAB_DESC='every group counts as read, so a loop loses its possessive form with n
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5827. Witness: (?:b(?:|())k){2}: the sweep'\''s floor of loops that keep it'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (t.read[0]) memset(t.read, true, n * sizeof *t.read);'
-SAB_AFTER='    memset(t.read, true, n * sizeof *t.read);   /* SABOTAGE S5827 */'
+SAB_BEFORE='    pcrec_bref_mark(&cx->arena, root, read, n);
+    return read;'
+SAB_AFTER='    (void)root;
+    memset(read, true, (size_t)n * sizeof *read);   /* SABOTAGE S5827 */
+    return read;'

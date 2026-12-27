@@ -1105,6 +1105,9 @@ static First first_of(Fq *q, const Ast *a)
  *     is skipped or entered, or one more pass is made or not: `(c?)??`,
  *     `(c?)*`. At a fixed count too: `(c?){2}` on "c" leaves the group empty
  *     when the first pass takes the letter and "c" when the second does.
+ * `(?:|\K)` is two empty ways as well, which differ in the reported start and
+ * not in a group: nothing in a pattern reads that start (a callout is shown the
+ * attempt's), so it is not asked; a construct that read it would have to be.
  * The ways leave a group different only if one of them SETS it while taking
  * nothing (`GkParts.empty_sets`); a group set by taking text is set alike.
  *
@@ -1461,33 +1464,18 @@ done:
     if (sets && out->nullable) out->empty_sets = true;
 }
 
-/* `Gk.read` while it is built. */
-typedef struct { bool *read; int ncap; } ReadTab;
-
-/* pcrec_ast_visit callback: marks in the ReadTab `ud` every group that node
- * `a` reads. A callout is handed them all (slot 0). */
-static void read_visit(void *ud, const Ast *a)
-{
-    ReadTab *t = ud;
-    if (a->k == A_CALLOUT) t->read[0] = true;
-    if (a->k != A_BREF) return;
-    for (int i = 0; i < a->u.bref.nrefs; i++) {
-        const int g = a->u.bref.refs[i];
-        if (g >= 1 && g <= t->ncap) t->read[g] = true;
-    }
-}
-
 /* `Gk.read` for the pattern `root`: per group number, whether a reference or a
- * callout anywhere in it reads the group (U3's "who can tell"). A called
- * group's body is met where it is written. */
+ * callout anywhere in it reads the group (U3's "who can tell"). It is the one
+ * marked set (`pcrec_bref_mark`), which reads the member list of a name once
+ * however many references share it: a walk of this pass's own read it for each
+ * (r404 F1). That set holds CALLED groups too, which costs such a loop its
+ * verdict and never an answer. */
 static const bool *read_build(Ctx *cx, const Ast *root)
 {
-    ReadTab t = { NULL, (int)cx->ncap };
-    const size_t n = (size_t)t.ncap + 1;
-    t.read = pcrec_arena_alloc(&cx->arena, n * sizeof *t.read);
-    pcrec_ast_visit(root, read_visit, &t);
-    if (t.read[0]) memset(t.read, true, n * sizeof *t.read);
-    return t.read;
+    const int n = (int)cx->ncap + 1;
+    bool *read = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *read);
+    pcrec_bref_mark(&cx->arena, root, read, n);
+    return read;
 }
 
 /* §2.2's "X admits a unique iteration", plus the non-nullability conjunct that
