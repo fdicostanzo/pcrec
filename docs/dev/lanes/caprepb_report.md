@@ -51,18 +51,19 @@ Eight splits are longer too, `((?<=abc)z)` and `((?<*abc)z)` most (+9, registers
 | the same, against libpcre2, from every start | splits 546: 0 differ. Default: 212 patterns differ, all as main's build does: 125 libpcre2 refuses (`Age`, `Block`, size and lookbehind limits), 72 the driver's `?` mark on match-here with `\K`, 8 its match limit, 1 the VM's give-up, 6 known PCRE2 differences (U1, U9, U29) |
 | `run_span_store.sh`, gcc 15.2 and clang 21 | 5 passed, 0 failed |
 | `run_stmt_writer.sh` | 2 passed; each of 17 planted hand writes seen |
-| S5790 to S5795, S1300 (re-anchored), at 8aa97a41c (`rows.txt`) | 7 rows, all DETECTED |
+| S5790 to S5795, S1300 (re-anchored), at 8aa97a41c (`rows.txt`) | 7 rows, all DETECTED; run on the box, though more than three rows belong in the cloud |
 | reach of 8 rows that read the span text | 8 reached |
 | `scripts/regen_pins.py` | lost=0; d3, rxtsource, startset grew by the new blocks |
 | `tests/shown/lookaround.rxt`, harness; `--engine=dfa` axis | 144 passed, 0 failed; 0 undocumented refusals |
 | `make strict` | clean |
-| box sections | @@BOX@@ |
+| box sections | green: test-codegen, test-anchored-match, test-cpset-structure, test-resource (the first run was red in all four, on old pins and old-text readers; the second is at 0aafc5730), test-rxtsource, test-startset, test-compound, test-partlayout, test-claudemd-size |
 
 New corpus rows: `(?<=foo)(bar|baz)`, `(?<=id=)(\d+)`, `(?<=(?<!x)aa)b`, `(?<=(?<=x)aa)b` in `tests/shown/lookaround`; the corpus already had the other three.
 
 ## State at handoff
 
 - Ready for the code critic. Rulings file: no entry at the last read.
-- OWED, cloud, dispatched on the tip: @@CLOUD@@
+- OWED, cloud, dispatched on the tip: `cloud/main/{test,recidentity,asan,ubsan,axes}/caprepb`, and `mechrows` for S5790 to S5795, S1300, S5415, S5417.
+  Full `make test` has run nowhere yet; asan, ubsan and the full axes neither.
 - The manager re-pins FILEPIN and ABASEPIN to the landing merge.
 - `summary_lint.py --drift` names `docs/summary/testing.md` (it cites `run_sabotage_matrix.sh`, which gained the suite word `spanstore`); it had drifted before this lane and was not re-verified.
