@@ -404,6 +404,9 @@ done <<< "$anchored"
 #     `sizeof pcrec_find_tbl / sizeof *pcrec_find_tbl` and its bundle-index
 #     twin, VM_NRUNG's own idiom: how many rows the embedded, build-time-
 #     generated store parsed to, not a value anything is measured against),
+#     PCREC_LISTING_SECTIONS (src/core/internal.h — how many buffers a
+#     `--emit-facts` listing is written in, one a section; facts_dump.c
+#     asserts its own sections fit),
 #     and SCAN_TEST_CALLS (src/gen/emit_dfa.c, [CLS-TREE] S2 — how many times
 #     emit_scan_edge WRITES an edge's run test, the multiplicity the class
 #     table prices a kit matcher at: a count of a code shape, forced by the
@@ -634,6 +637,7 @@ ANF_PASS_READS
 ANF_COUNTS_PER_READ"
 
 NONLIMIT_ALLOWLIST="PREMUL_DEAD
+PCREC_LISTING_SECTIONS
 PAGE_SLOTS
 MEMO_SHARE
 MEMO_FREE
