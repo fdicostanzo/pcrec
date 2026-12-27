@@ -2259,7 +2259,12 @@ fi
 # stage 2 (lane ic2) is the first corpus growth to USE it --
 # tests/code/frag/entry.rxt, the harness grant's entry-only witness. Same
 # shape as the notes above. 28 -> 27.
-CENSUS_WORDS_29="name target lib config use variant oracle tag freq gap def with from repl s sg serr unsupported question reader exemplar bytes sha256 analyzer date row groups"
+# `oracle` GRADUATED OUT OF THE CENSUS 2026-12-27: its arm is landed grammar
+# (run.sh's [DD-13b.W23.3] block, rxt_format.md section 3.1, `oracle none
+# <reason>` from [RXT-READERS]), and tests/shown (lane shown4) is the first
+# corpus growth to USE it -- three blocks whose expectations cannot come from
+# libpcre2's default answer (U29, U32). Same shape as the notes above. 27 -> 26.
+CENSUS_WORDS_29="name target lib config use variant tag freq gap def with from repl s sg serr unsupported question reader exemplar bytes sha256 analyzer date row groups"
 CENSUS_WORDS_W1="description only pcrec"
 
 collisions=""
@@ -2272,14 +2277,14 @@ for w in $CENSUS_WORDS_29 $CENSUS_WORDS_W1; do
 done
 
 n29=$(printf '%s\n' $CENSUS_WORDS_29 | wc -l | tr -d ' ')
-if [ "$n29" != "27" ]; then
-    fail "keyword census: the pinned 27-word list has $n29 words.
+if [ "$n29" != "26" ]; then
+    fail "keyword census: the pinned 26-word list has $n29 words.
   It is the format's candidate-keyword set; if it changed, say WHY here —
   a word leaves by WITHDRAWAL (no schema row, so no derived refusal list
   can name it) or by GRADUATION (its arm landed, and the note above says
   what that costs). Neither is a silent edit."
 else
-    pass "keyword census: the pinned list is 27 words plus W1's 3 still-candidate words (testee/option withdrawn 2026-09-13, D99/N-42; encoding graduated 2026-09-05, analysis graduated 2026-09-27, mc graduated 2026-10-12, include graduated 2026-10-27)"
+    pass "keyword census: the pinned list is 26 words plus W1's 3 still-candidate words (testee/option withdrawn 2026-09-13, D99/N-42; encoding graduated 2026-09-05, analysis graduated 2026-09-27, mc graduated 2026-10-12, include graduated 2026-10-27, oracle graduated 2026-12-27)"
 fi
 
 if [ -z "$collisions" ]; then
