@@ -30,8 +30,9 @@ Taken here:
 
 For main:
 
-1. **The stop rule's letter was met, harmlessly.** In 10 patterns the C text moves outside the span writes: a WHY string gives the size of an attempt that was over a size
-   cap, and that attempt is 60 bytes longer (1071232, now 1071292). No route moved in the corpus. A pattern within a few hundred bytes of a cap could take the other side. Told to main at once.
+1. **The stop rule's letter was met, harmlessly** (accepted, R-2). In 10 patterns (20 compiles, named in `caprepb_evidence/odd.txt`) the C text moves outside the span writes: a WHY string gives the size of an attempt that was over a size
+   cap, and that attempt is 60 bytes longer (1071232, now 1071292). No route moved in the corpus. A pattern close under a cap could take the other side. How many stand within 1 %
+   is **not counted yet**: the box was held, so the count is a queued job (State at handoff).
 2. **K265 was not needed**: no bug was found.
 3. **The mech shard table** was regenerated because six rows were added; its tool predicts a longer wall (2806 to 3690 s). I did not look into why.
 4. **The timing night's patterns** are in the design, section 3: the review's list, `(?<=id=)(\d+)`, `(?<=foo)(bar|baz)`, and of the longer bodies `(*UCP)\b\w*`, `a|`,
@@ -62,8 +63,15 @@ New corpus rows: `(?<=foo)(bar|baz)`, `(?<=id=)(\d+)`, `(?<=(?<!x)aa)b`, `(?<=(?
 
 ## State at handoff
 
-- Ready for the code critic. Rulings file: no entry at the last read.
-- OWED, cloud, dispatched on the tip: `cloud/main/{test,recidentity,asan,ubsan,axes}/caprepb`, and `mechrows` for S5790 to S5795, S1300, S5415, S5417.
-  Full `make test` has run nowhere yet; asan, ubsan and the full axes neither.
+- **Not ready to land: the cloud runs are not finished.** Dispatched at 9b812a566, before the last fixes: `cloud/main/{test,recidentity,asan,ubsan,axes}/caprepb`
+  and `mechrows` for S5790 to S5795, S1300, S5415, S5417. At the last look (13:43) recidentity had 6 of 7 jobs green and no red; the others were partly run, with two reds:
+  - test, shard 10: `span_store_check.py` named an architecture. It now asks gcc's assembly for the register of a first argument; no allowlist row. `run_arch_blind.sh`: 32 passed.
+  - asan, shard 4: the four twin pins of `run_core_tests.sh`. Each artifact differs in one line, and with the new spelling undone hashes to its old pin (`twins.txt`). Re-pinned.
+- The other suites that pin a hash of emitted text were run after the fix, all green: `run_core_tests.sh`, `run_arm_pins.sh`, `run_decline_pins.py` (156); `run_rxtsource_tests.sh`
+  and `run_ir_listing.sh` ran in the box sections.
+- OWED: the remaining cloud verdicts, then one dispatch at the tip after any further fix.
+- OWED: the count of R-2, box job `210-main-caprepb-nearcap`; the answer is the first line of its log (`patterns 7337 compiles that change N patterns that change M`), also in
+  `/var/tmp/pcrec-pcrec/scratch/caprepb/nearcap.txt`. It compares the tip's compiler with one whose two caps are 1 % lower. It reads this worktree: do not prune before it ran.
+- Rulings applied: R-1 (the night's texts, design section 3), R-2 but for the count, R-x, R-3 (last), but for waiting out the cloud.
 - The manager re-pins FILEPIN and ABASEPIN to the landing merge.
 - `summary_lint.py --drift` names `docs/summary/testing.md` (it cites `run_sabotage_matrix.sh`, which gained the suite word `spanstore`); it had drifted before this lane and was not re-verified.
