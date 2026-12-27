@@ -3857,9 +3857,12 @@ printf 'pattern c\nname here\n' > "$LP/side.rxt"; printf 'pattern d\nname there\
 lp_entry fwd.rxt other/fwd.rxt | sed 's/(?&dd)/(?\&here)(?\&there)/' > "$LP/e_fwd.rxt"
 lp_sha="$(sha256sum "$LP/dd.rxt" 2>/dev/null || shasum -a 256 "$LP/dd.rxt")"; lp_sha="${lp_sha%% *}"
 { printf 'lib "dd.rxt" sha256 %s\nlib "./dd.rxt" sha256 %s\n' "$lp_sha" "$(printf '%064d' 0)"; lp_entry dd.rxt; } > "$LP/e_pin.rxt"
+# A reader that never ends here also never stops allocating (S5311: over 3 GB in
+# a minute, and three cloud machines lost), so these runs have a memory limit.
+lp_run() { "$ROOT_DIR/scripts/watchdog" -l k247 -s 60 -m 1g -L "$W12/watchdog.log" -- "$@"; }
 lp_build() {   # LIB... : the matcher text of an entry (one fixed name) with these lib lines, or the refusal
     lp_entry "$@" > "$LP/e.rxt"
-    "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e.rxt" -o - 2>&1
+    lp_run "$PCREC" "$LP/e.rxt" -o - 2>&1
 }
 lp_text() { lp_build "$@" | grep -v "$LP" | sed 's/e\.rxt:[0-9]*/e.rxt/g'; }
 lp_want="$(lp_text dd.rxt)"
@@ -3875,14 +3878,14 @@ lp_same "a dot in the path" ./dd.rxt
 lp_same "a detour" sub/../dd.rxt
 # The entry by a relative path, else both lines already read as one absolute path.
 lp_entry dd.rxt "$LP/dd.rxt" > "$LP/e.rxt"
-lp_abs="$(cd "$LP" && "$TIMEOUT_BIN" 60 "$PCREC" e.rxt -o - 2>&1)"
+lp_abs="$(cd "$LP" && lp_run "$PCREC" e.rxt -o - 2>&1)"
 if [ "$(printf '%s\n' "$lp_abs" | grep -v 'dd\.rxt' | sed 's/e\.rxt:[0-9]*/e.rxt/g')" = "$(printf '%s\n' "$lp_want" | grep -v 'dd\.rxt')" ]; then
     pass "K247 (the absolute path): one library, the same matcher"
 else fail "K247 (the absolute path): lib \"$LP/dd.rxt\" beside lib \"dd.rxt\" is another build: $(printf '%s' "$lp_abs" | head -c 300)"; fi
 lp_same "a symbolic link beside it" link.rxt
 lp_same "a symbolic link in another directory" other/far.rxt
 lp_same "a library that names itself by a detour" self.rxt
-lp_lines="$(PCREC_WALK_TRACE=1 "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e.rxt" -o - 2>&1 >/dev/null | grep "^WALKWORK.reach.n=")"
+lp_lines="$(PCREC_WALK_TRACE=1 lp_run "$PCREC" "$LP/e.rxt" -o - 2>&1 >/dev/null | grep "^WALKWORK.reach.n=")"
 case "$lp_lines" in
     *n=3$'\t'*) pass "K247 (a library that names itself by a detour): read once, three lib lines in all" ;;
     *) fail "K247 (a library that names itself by a detour): the reach graph holds '$lp_lines', not 3 lines" ;;
@@ -3919,7 +3922,7 @@ lp_chain lib $'lib "../gone/missing.rxt"\n'
 lp_refuse "K255 a missing file at the end of a long chain" e_lib.rxt "[value-shape] ${LP:0:8}" ... 'q/x.rxt:1: ' "'lib \"../gone/missing.rxt\"' names no readable file"
 # A link from another directory takes its lines from the first read of the file,
 # and its include lines still resolve beside the link.
-lp_lines="$(PCREC_WALK_TRACE=1 "$TIMEOUT_BIN" 60 "$PCREC" "$LP/e_fwd.rxt" -o - 2>&1 >/dev/null | grep -c "^WALKWORK.relink.n=1")"
+lp_lines="$(PCREC_WALK_TRACE=1 lp_run "$PCREC" "$LP/e_fwd.rxt" -o - 2>&1 >/dev/null | grep -c "^WALKWORK.relink.n=1")"
 if [ "$lp_lines" = 1 ]; then pass "K255 a library reached by a link is read once"
 else fail "K255 a library reached by a link: $lp_lines walks over its first read, expected 1"; fi
 printf 'pattern e\n' > "$LP/part.rxt"; printf 'pattern f\n' > "$LP/other/part.rxt"
