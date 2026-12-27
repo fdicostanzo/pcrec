@@ -61,9 +61,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: docs/dev/lanes/findwhy_report.md section 1; `(?m).$` is the counter-case, where the joined form is 1.4 times faster
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
-    status (2026-12-26): filed as R-64; the kit's, on the Mac
-    next: the kit's design, critic r390
-    refs: D239, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
+    status (2026-12-26): design rev 0 not ready (r390); the loop first goes into its own function in the default output, timed (D240)
+    next: the kit's rev 1, re-check r395
+    refs: D239, D240, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
 
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)

@@ -125,6 +125,12 @@ CLASS: scratch memory of a repeated pass taken from an arena that lives for the 
 
 **Fixed (lane earlyrefuse, 2026-12-21).** One head map per merge, cleared per pass (`anf_heads_init`, `anf_heads_clear`, src/opt/altnf.c). n = 50 / 100 / 200: 31 / 312 / 3,515 MB to 9 / 27 / 121 MB. No emitted byte moves. Cell: tests/thread/run_compile_stack.sh MEMORY arm, n = 200 under a 64 MB cap (192 MiB until K197); sabotage S4793, which since K197 is seen in tests/resource section 1g. It is not a tests/growth/cells.tsv row: that table holds pairs just before and past a named limit, and this shape meets its first limit only near n = 800, at 2.5 GB and over a minute. What is left (about 4.5x per doubling of n, the pattern's own text being 4x) is K197 (fixed 2026-12-22).
 
+## K264 — OPEN (found by the kit's critic round r390, 2026-12-26; repeated by main; no plan row: a bug, D203) — WRONG SIZE FIGURE WITH SIMD ON: an artifact with a vector form counts about 35 bytes short of its SIMD-off length
+
+REPRO: `build/pcrec -p rx --features all --no-captures --warn-emit-bytes=1000 -o x.c --pattern '\d{30}'` quotes 18967 bytes; with `-fmemfn-simd=armv8-a` 18930, `x86-64-v3` 18932, `x86-64` (no form taken) 18967.
+BREAKS: docs/spec/limits.md 8.3 paragraph 1: "the length every decision reads ... is the SIMD-off length exactly". A pattern within those bytes of a limit can be refused with SIMD off and accepted with it on. No answer is wrong.
+CLASS: a replaced piece of text whose own length is not given back. The selector's one replaced call line is the piece here; the moved header line, the other one the spec names, is not checked yet. Fix shape: one primitive for "this text stands in for that one, count that one", used by every replaced piece.
+
 ## K263 — FIXED 2026-12-25 (lane k263; found by critic round r372, 2026-12-25; repeated by main; no plan row: a bug, D203) — REFUSED WITH AN INTERNAL ERROR: a possessive or atomic item whose body can never match past the search start
 
 REPRO: `build/pcrec -p rx --features all -o x.c --pattern '(?:c\G)?+'` (default options): "internal error: compound part 'q' was refused where its whole pattern was not: possessive quantifier requires the VM engine, which --engine=dfa excludes". Also `(?:c^)?+`, `(?:c\G)*+`, `a(?:c^)?+`, `(?>(?:c\G)?)`, and not only optional items: `(?:c^|\Gb)++`. libpcre2 matches the first (empty at 0).
