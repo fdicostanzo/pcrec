@@ -64,15 +64,27 @@ static const void *ren_find(const void *rows, size_t n, size_t size, wf_frame_ro
 
 /* The pieces' C spellings (E-FIND's TEXT is window_find.c, the floor's window_floor.c). */
 
-/* The selection's context an E-find renderer row's predicate reads (the
- * fused rows'; E-find's search rows take none, wf_tables_check): the
- * decision, the plan, the define's hooks, and B-fn's translation. */
+/* The selection's context an E-find renderer row's predicate reads over
+ * the PLAN: the decision, the plan, the define's hooks, and B-fn's
+ * translation. */
 typedef struct {
     const wf_dec         *d;
     const struct wf_plan *w;
     const mf_hooks       *def;
     wf_legacy            *fn;       /* B-fn's translation, where it holds    */
 } wf_bx;
+
+/* THE ONE CONTEXT every predicate of the search and fused tables reads
+ * (walk_table.md "How the frame's rows come to take a predicate"): the site,
+ * and the plan's context `b`, NULL where only the site is known (the
+ * renderable set, wf_renders, asks before any plan exists). A predicate over
+ * the plan answers 0 without one; the row with the same keys and none below
+ * it (wf_ren_check) then renders the pick, so the two askers agree on
+ * whether it is renderable. */
+typedef struct {
+    const mf_site *s;
+    const wf_bx   *b;
+} ren_x;
 
 /* B-fn, over a PAIR pick (its key): the plan IS the offset-skip function's
  * predicate (legacy_ok with no range end beyond the terms; one RUN term
@@ -85,8 +97,9 @@ typedef struct {
  * function's at every layer). */
 static int b_fn_holds(const void *x)
 {
-    const wf_bx *b = x;
+    const wf_bx *b = ((const ren_x *)x)->b;
     unsigned eb;
+    if (!b) return 0;
     if (!legacy_ok(b->d, b->w, &eb) || eb) return 0;
     translate(b->d, b->w, 0, b->fn);
     const mf_pred *p = &b->fn->site.pred;
@@ -123,16 +136,40 @@ _Static_assert(sizeof ren_skel / sizeof *ren_skel == RK_N, "every skeleton row i
  * `path`, `prepare`, its LOOP STATE (written before the frame's RAISE) and
  * its `find` and HEAD (the loop's head: the find and the bound, or D-hors's
  * bound and probe), its `skip` (the entry the head proves, a plan fact
- * wf_find_prepare stores), and no predicate (wf_tables_check, which also
- * refuses a head or skip hole). An E-stmt row is
+ * wf_find_prepare stores) and its `define` (its file-scope text, or NULL);
+ * a predicate over the plan only where a row with its keys and none lies
+ * below it (wf_tables_check, which also refuses a head or skip hole): so
+ * B-walk-table, first of WALK's two rows, renders WALK where its predicate
+ * holds and B-walk everywhere else. An E-stmt row is
  * the composer's (compose.c select_arm): it states only its ARM, which
  * renders the pick and states its own libc and includes (its contract),
  * keyed also by the site's `end_back` (its predicate, over the site); its id
  * is FDROUTE's `ren=`. A RUN span 0 takes the composer's walk with no
  * deciding row. */
-static int stmt_end0_holds(const void *x) { return !((const mf_site *)x)->end_back; }
-static int stmt_end1_holds(const void *x) { return !!((const mf_site *)x)->end_back; }
-enum { RB_PAIR, RB_MEMCHR, RB_WALK, RB_HORS, RB_ST_MEMCHR, RB_ST_MEMCHR_B, RB_ST_BACK, RB_ST_WALK,
+static int stmt_end0_holds(const void *x) { return !((const ren_x *)x)->s->end_back; }
+static int stmt_end1_holds(const void *x) { return !!((const ren_x *)x)->s->end_back; }
+
+/* B-walk-table's floor: the written compares of the stop's test
+ * (kit_set_cmps) at and above which the table form renders the walk.
+ * MEASURED (D149): the loopmend rule (loopmend_rule.md,
+ * amendment 1), gcc 15.2 on Zen 4 deciding, its verdict LAND AT 6 of
+ * 2026-12-27 (loopmend_evidence/x86_verdict.txt), clang there and gcc and
+ * clang on the Mac (arm64) with no veto; regime: throughput and short calls,
+ * stops rare to one byte in two. 3 to 5 keep B-walk's text. */
+enum { WF_WALK_TABLE_CMPS = 6 };
+
+/* B-walk-table (R-62): the plan's stop has no offered table (an offer keeps
+ * B-walk's C-table text), its test writes WF_WALK_TABLE_CMPS compares or
+ * more, and `byte-table` is not denied. 0 over the site alone. */
+static int walk_table_holds(const void *x)
+{
+    const wf_bx *b = ((const ren_x *)x)->b;
+    if (!b) return 0;
+    const struct wf_plan *w = b->w;
+    return !w->table[w->stop_ix] && kit_set_cmps(w->set[w->stop_ix]) >= WF_WALK_TABLE_CMPS &&
+           !kit_opt_denied(b->d->s->opts, "byte-table");
+}
+enum { RB_PAIR, RB_MEMCHR, RB_WALK_TABLE, RB_WALK, RB_HORS, RB_ST_MEMCHR, RB_ST_MEMCHR_B, RB_ST_BACK, RB_ST_WALK,
        RB_ST_WALK_B, RB_N };
 static const ren_search_row ren_search[] = {
     [RB_PAIR]   = { { E_FIND, REN_PICK(FF_PAIR), "B-pair", NULL }, 1, "", NULL, b_pair_state,
@@ -143,6 +180,12 @@ static const ren_search_row ren_search[] = {
                     NULL, NULL, wf_b_memchr, find_head, NULL,
                     "LIBC (D1) or LIBC_BACK (D1c): memchr for the stop's byte, a stop below "
                     "the candidate raising C first", stop_skip },
+    [RB_WALK_TABLE] = { { E_FIND, REN_PICK(FF_WALK), "B-walk-table", walk_table_holds }, 0, "", NULL,
+                    NULL, wf_b_walk_table, find_head, NULL,
+                    "WALK where the stop has no offered table and its test writes 6 compares or more "
+                    "(WF_WALK_TABLE_CMPS): B-walk on its own cursor over a 256-byte table of the "
+                    "stop's set at file scope. MEASURED: the loopmend rule's verdict LAND AT 6, "
+                    "2026-12-27 (R-62)", stop_skip, b_walk_table_define },
     [RB_WALK]   = { { E_FIND, REN_PICK(FF_WALK), "B-walk", NULL }, 0, "", NULL, NULL,
                     wf_b_walk, find_head, NULL,
                     "WALK (R7w, D1w): C advanced while the stop's byte is outside its set "
@@ -298,7 +341,8 @@ static size_t table_s(fd_form search, wf_frame_row f, const ren_fused_row *fu, u
 wf_renderable wf_renders(wf_frame_row f, fd_form pick, const mf_site *s)
 {
     uint8_t st;
-    if (!ren_find(REN_ROWS(ren_search), f, ren_pick(pick), s)) return WF_RENDERS_NOT;
+    const ren_x x = { s, NULL };
+    if (!ren_find(REN_ROWS(ren_search), f, ren_pick(pick), &x)) return WF_RENDERS_NOT;
     size_t r = table_s(pick, f, NULL, &st);
     return r == ST_ONE ? WF_RENDERS_ONE : r == ST_MANY ? WF_RENDERS_MANY : WF_RENDERS_NOT;
 }
@@ -312,7 +356,8 @@ const char *wf_stream_refusal(void)
 /* The composer's search renderer row for `pick` (kit.h): its E-stmt row. */
 const ren_key *wf_stmt_row(const mf_site *s, fd_form pick)
 {
-    const ren_search_row *r = ren_find(REN_ROWS(ren_search), E_STMT, ren_pick(pick), s);
+    const ren_x x = { s, NULL };
+    const ren_search_row *r = ren_find(REN_ROWS(ren_search), E_STMT, ren_pick(pick), &x);
     return r ? &r->k : NULL;
 }
 
@@ -339,6 +384,17 @@ const char *wf_ren_pieces(struct wf_plan *w, wf_frame_row f, const ren_fused_row
     return wf_srows[sr].why;
 }
 
+/* 1 iff a row below search row `i` has its frame and keys and no
+ * predicate: the row that renders the pick wherever i's predicate fails. */
+static int unconditioned_below(size_t i)
+{
+    for (size_t j = i + 1; j < RB_N; j++)
+        if (ren_search[j].k.frame == ren_search[i].k.frame &&
+            ren_search[j].k.keys == ren_search[i].k.keys && !ren_search[j].k.holds)
+            return 1;
+    return 0;
+}
+
 /* THE RENDERER TABLES' SELF-CHECK (wf_tables_check's part, items 2 and 3):
  * the first refusal, or NULL. */
 const char *wf_ren_check(void)
@@ -346,7 +402,8 @@ const char *wf_ren_check(void)
     for (size_t i = 0; i < RB_N; i++) {
         const ren_search_row *r = &ren_search[i];
         if (r->k.frame != E_FIND) continue;
-        if (r->k.holds) return "an E-find search renderer row takes a predicate";
+        if (r->k.holds && !unconditioned_below(i))
+            return "an E-find search renderer row with a predicate has no row with its keys and none below it";
         if (!r->head || !r->skip) return "an E-find search renderer row has no head or skip";
     }
     for (size_t i = 0; i < RF_N; i++)
@@ -390,8 +447,9 @@ int wf_find_decide(const mf_art *art, mf_arena *al, const wf_dec *d,
         if (!fx->fn) return -1;
     }
     wf_bx bx = { d, w, def, fx->fn };
-    fx->fused = ren_find(REN_ROWS(ren_fused), E_FIND, ren_pick(fx->pick), &bx);
-    if (!fx->fused) fx->srch = ren_find(REN_ROWS(ren_search), E_FIND, ren_pick(fx->pick), NULL);
+    const ren_x x = { s, &bx };
+    fx->fused = ren_find(REN_ROWS(ren_fused), E_FIND, ren_pick(fx->pick), &x);
+    if (!fx->fused) fx->srch = ren_find(REN_ROWS(ren_search), E_FIND, ren_pick(fx->pick), &x);
     fx->holds = fx->fused || fx->srch;
     return 0;
 }

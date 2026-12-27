@@ -121,7 +121,9 @@ BACKSTOP = LIVE + BYPASS
 # (the five accessor call shapes kit_tie_reseeds( kit_tie_exchanges( wf_legacy_stream(
 # wf_a_choose( wf_m_choose( join LIVE: +8 call sites, +5 prototypes, +3 definitions). 79 at
 # R-55 LC-1b (lane lc1b: the `pc` table's walk `kit_walk(&pc_table` in kit_pc_ask, a member).
-HITS = 79
+# 81 at R-62 (lane r62build: the self-check's helper unconditioned_below reads `ren_search[` on
+# two lines, an excluded member).
+HITS = 81
 # EXACT, like row_floors.tsv's ROWS_FLOOR (a floor with slack lets rows vanish
 # silently): a unit that moves a decider edits the map AND this number.
 # 50 at 1a; 51 at 1b (tie_over gone; kit_tie_takes' prototype and
@@ -159,7 +161,8 @@ HITS = 79
 # 78 at U5 (the accessors wf_a_choose, wf_m_choose, wf_ren_pieces, wf_legacy_stream
 # in, wf_ren_check excluded). 83 at r206 CHECK-1 (the five accessors' prototypes
 # excluded, kit.h and window.h).
-MEMBER_COUNT = 84   # 84 at R-55 LC-1b (kit_pc_ask, the `pc` table's walk)
+MEMBER_COUNT = 85   # 84 at R-55 LC-1b (kit_pc_ask, the `pc` table's walk); 85 at R-62
+                    # (unconditioned_below, the self-check's helper, excluded)
 
 # D: THE RUN CALLERS, EXACT (a call site added or lost is red): callee ->
 # {enclosing definition: uses}: EVERY use of the identifier (a call, an alias, a

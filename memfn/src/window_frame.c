@@ -149,11 +149,13 @@ const char *wf_frame_name(wf_frame_row f)
  * (a designated hole would be a NULL row), and so does every span form row
  * (with its form), and a span form row renders V's text iff it has V's
  * define (the column's one reading). (2) An E-find search renderer
- * row takes no predicate: the renderable set asks it over the SITE (T-FIND's
- * gate, before any plan exists) and E-find's composition over the plan
- * (wf_bx), so the two could disagree; trigger to lift it: the first E-find
- * search row that needs one, which first gives the table one context type
- * (plan row, review 2026-11-09 r1 s30a F3). (3) A fused row's key is
+ * row with a predicate has, below it, a row with its frame and keys and
+ * none: the renderable set asks the table over the SITE (T-FIND's gate,
+ * before any plan exists, ren_x's `b` NULL, where a predicate over the plan
+ * answers 0) and E-find's composition over the plan, so the pick is
+ * rendered whichever way the predicate goes and the two askers cannot
+ * disagree (R-62, walk_table.md; it lifts review 2026-11-09 r1 s30a F3's
+ * "no predicate"). (3) A fused row's key is
  * REN_PICK of its declared search, so the lookup and Table S read one pick. */
 const char *wf_tables_check(void)
 {

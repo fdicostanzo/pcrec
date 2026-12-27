@@ -31,7 +31,10 @@
  *          for the stop's byte from C + d*, a miss leaving the loop.
  *          B-walk (WALK, R7w or D1w): C advanced while the byte at C + d*
  *          lies inside the subject and outside the stop's set (C-table or
- *          C-own). B-pair (PAIR): fn-pair's two `memchr` streams, one per
+ *          C-own). B-walk-table (WALK, R-62; above B-walk where the stop
+ *          has no offered table and its test writes WF_WALK_TABLE_CMPS
+ *          compares or more): the same walk on its own cursor K over a
+ *          256-byte table of the stop's set at file scope. B-pair (PAIR): fn-pair's two `memchr` streams, one per
  *          byte of the stop's two-member set, each kept as its frontier
  *          (`ha`, `hb`, raised to C + d* once it passes them) and searched
  *          in bounded look-aheads, the lower frontier first (kit.h's
@@ -94,6 +97,43 @@ int wf_b_walk(wf_rc *rc, kb *b, const char *p, int32_t d)
     return 0;
 }
 
+/* B-walk-table (WALK, R-62; walk_table.md "The text"):
+ * B-walk's find over the stop's table ST on its own cursor K,
+ *   { size_t K = C; while (K + d < N && !ST[S[K + d]]) K++; C = K; }
+ * The own cursor is the point: it keeps gcc from joining this step with the
+ * resume after a failed window (the findwhy reading: three jumps a byte
+ * where one is enough). The bound, the test and the resume are B-walk's. */
+int wf_b_walk_table(wf_rc *rc, kb *b, const char *p, int32_t d)
+{
+    (void)p;
+    kb at;
+    kb_init(&at, rc->art->a);
+    wf_at(&at, rc->K, d);
+    if (at.oom || !at.p) return kit_fail(rc->art, WF_FIND_ID ": out of memory");
+    kb_printf(b, "{ size_t %s = %s; while (%s < %s && !%s[%s[%s]]) %s++; %s = %s; } ", rc->K, rc->C,
+              at.p, rc->N, rc->ST, rc->S, at.p, rc->K, rc->C, rc->K);
+    rc->used |= PARAM_S;
+    return 0;
+}
+
+/* B-walk-table's file-scope text (its search row's `define`): the stop's
+ * table, 1 for a byte of its set, in the skip table's layout. */
+int b_walk_table_define(mf_art *art, const wf_rc *rc, mf_sink *out)
+{
+    const struct wf_plan *w = rc->w;
+    if (out->cmt_open && out->cmt_open(out->u, MF_CMT_NONESSENTIAL)) {
+        out->puts(out->u, "The window search's stop table: 1 for a byte the search stops on.");
+        if (out->cmt_close) out->cmt_close(out->u);
+    }
+    kb b;
+    kb_init(&b, art->a);
+    kb_printf(&b, "static const unsigned char %s[256] = {", rc->ST);
+    for (unsigned x = 0; x < 256; x++)
+        kb_printf(&b, "%s%d", x ? ", " : " ", kit_pos_in(w->set[w->stop_ix], x) ? 1 : 0);
+    kb_puts(&b, " };\n");
+    return kit_flush(art, &b, out, "mf_define");
+}
+
 /* B-pair (PAIR): the PAIR leapfrog (ofsskip.c's ofs_pair_text, fn-pair's
  * own text) over the stop's two bytes, on one line of the loop: a search
  * position past the subject leaves first (no candidate's stop lies there),
@@ -120,7 +160,7 @@ void b_pair_state(wf_rc *rc, kb *b)
     kb_puts(b, " ");
 }
 
-/* B: the stop's FIND by its search renderer row (B-pair, B-memchr, B-walk). */
+/* B: the stop's FIND by its search renderer row (B-pair, B-memchr, B-walk-table, B-walk). */
 static int wf_find_b(wf_rc *rc, kb *b)
 {
     const struct wf_plan *w = rc->w;
@@ -291,8 +331,9 @@ int b_fn_define(mf_art *art, uint32_t handle, const mf_hooks *h, const wf_rc *rc
 
 
 /* E-find's define: at file scope, a fused row's text (B-fn's function),
- * else the run compares' word loads (runcmp.c), the stream row's own text
- * (S-shift: D-hors's shift table) and the file-scope text of each stored
+ * else the run compares' word loads (runcmp.c), the search row's own text
+ * (B-walk-table's stop table), the stream row's (S-shift: D-hors's shift
+ * table) and the file-scope text of each stored
  * stretch whose span form row has one (its `define` column: V's). */
 static int wf_find_define(mf_art *art, uint32_t handle, const mf_hooks *h, mf_sink *out)
 {
@@ -303,6 +344,7 @@ static int wf_find_define(mf_art *art, uint32_t handle, const mf_hooks *h, mf_si
     wf_rc_init(&rc, art, handle, h);
     if (w->fused) return w->fused->define(art, handle, h, &rc, out);
     if (w->runs->nterm && run_cmp_prepare(art, w->runs, out)) return -1;
+    if (w->srch->define && w->srch->define(art, &rc, out)) return -1;
     if (w->strm->define && w->strm->define(art, &rc, out)) return -1;
     for (unsigned i = 0; i < w->nstr; i++)
         if (wf_span_define(&rc, &w->str[i], out))

@@ -177,7 +177,9 @@ E-find's to render: B-fn, B-pair, B-memchr, B-walk, and since span_pick 1e
 B-hors, so D-hors writes `row=D-hors arm=E-find` where it wrote no FDROUTE
 before). `ren` is the RENDERER row, the third member of the key the text is
 keyed by (frame row, method row, renderer row): for E-find its search
-renderer row (`B-pair`, `B-memchr`, `B-walk`, `B-hors`) or its FUSED row
+renderer row (`B-pair`, `B-memchr`, `B-walk-table` (R-62: WALK where the
+stop has no offered table and its test writes six compares or more),
+`B-walk`, `B-hors`) or its FUSED row
 (`B-fn`, rendering the whole triple), for the composer the search renderer
 table's E-stmt row (window.c `ren_search`) whose arm rendered the pick. `frame`
 (since plan_frame.md 3.0a) is the T-FRAME row it rendered on, `E-find` or

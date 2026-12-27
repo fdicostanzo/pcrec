@@ -665,6 +665,12 @@ int kit_pick_takes(const kit_pick *b, unsigned long long v, int r, int32_t key);
  * the empty set, "1" for the full one. 1 iff the text reads `byte`. */
 #define kit_set_test MF_NS(kit_set_test)
 int kit_set_test(kb *b, const uint8_t set[32], const char *byte);
+/* The number of compares kit_set_test WRITES for `set` (generic.c, the same
+ * loop asked without a text): 1 for a range of one byte or at an edge, 2 for
+ * any other; 0 for the empty and the full set. B-walk-table's predicate
+ * reads it (R-62, window_ren.c). */
+#define kit_set_cmps MF_NS(kit_set_cmps)
+unsigned kit_set_cmps(const uint8_t set[32]);
 /* `C + k`, `C - k` or `C` (window_text.c): the candidate text `c` at signed
  * offset k, the kit's index spelling. */
 #define wf_at MF_NS(wf_at)
