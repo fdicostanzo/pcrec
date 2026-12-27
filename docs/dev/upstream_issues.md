@@ -1204,6 +1204,8 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U29 — libpcre2 10.46 (PCRE2_UTF): `\b`/`\B` inside a lookbehind cannot see the character before the lookbehind's reach, so the answer depends on the start offset; byte mode and the documentation say otherwise (lane utf8btri, review r208 ANSWERS-1, 2026-12-10)
 
+- **REPORTED UPSTREAM by others** (read 2026-12-27): https://github.com/PCRE2Project/pcre2/issues/960, open; #1104, the nested negative form
+  with a start offset, was closed as its duplicate. Not to be filed again.
 - **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
   the owner's call). Interpreter only (the JIT is right, 2026-12-27); 10.49 not re-tested.
 - **Repro** (plain `PCRE2_UTF`, no `MATCH_INVALID_UTF` needed; ASCII subject;
@@ -1249,6 +1251,8 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U30 — PCRE2 10.46: auto-possessification makes `e+` possessive before an atomic group that can match the empty string, so a match is lost (lane k195fix, 2026-12-22)
 
+- **REPORTED UPSTREAM by others** (read 2026-12-27): https://github.com/PCRE2Project/pcre2/issues/1100, open, 10.00 to 10.49 and master; a fix is
+  proposed in PR #1123, open. Not to be filed again. Smallest form: `1*(?:a)?+1` on `1`; JIT and interpreter alike.
 - **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
   the owner's call). Interpreter only (no JIT probed); 10.49 not tested.
 - **Repro**: `e+(?>(?:ab)*?)e` on `eee`: NO MATCH; expected (0,3). The same
@@ -1268,6 +1272,8 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U31 — PCRE2 10.46: a start optimization loses a match when a branch begins with a back reference to the group it stands in (lane ceiling2, 2026-12-24)
 
+- **REPORTED UPSTREAM by others** (read 2026-12-27; the same mechanism by its text, `(a|\1?)x` on `x`): https://github.com/PCRE2Project/pcre2/issues/1099, open; fix
+  proposed in PR #1125, open. Not to be filed again.
 - **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
   the owner's call). Interpreter only (no JIT probed); 10.49 not tested.
 - **Repro**: `((?:a|\1*)b)` on `b`: NO MATCH; expected (0,1). The same with
@@ -1284,6 +1290,8 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U32 — PCRE2 10.46: auto-possessification makes `e+` possessive before a possessive optional group that can match the empty string, so an assertion after the group cannot take a letter back and a match is lost (review r385 F6, checked by lane caretua3fix, 2026-12-26)
 
+- **REPORTED UPSTREAM by others** (read 2026-12-27): U30's issue #1100 and PR #1123. Seen again: `(\W|(?:\n^)?)\d*(a)?+\w{2}(?m:$)` on `11`
+  (caretua4's sweep, 2026-12-27): default and JIT no match, `NO_AUTO_POSSESS`, Python and pcrec (0,2).
 - **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
   the owner's call). Interpreter only (no JIT probed); 10.49 not tested. The
   fault is U30's (the item after `e+` is atomic and can match nothing); the
