@@ -1182,6 +1182,10 @@ fi
 # RE-RECORDED 2026-12-26, [ENG-TDFA] U4d-iii (abi 120 -> 121): four
 # EMITTED_BYTES rows, the sample's VM artifacts, each +26: the new stamp line
 # `#define RX_VM_SEARCH "vm"`.
+# RE-RECORDED 2026-12-27, lane r66fix (R-66, program-only, abi 121 unchanged): two
+# EMITTED_BYTES rows, `a(b|c)+d` +57 and `[a-z]+@[a-z]+` +65: the prefilter memchr's own-byte
+# test (`subject[p] == b ? subject + p : `); under `--memfn=no-pf-own-byte` both artifacts are
+# the recorded sizes, and the diff is that one line. The other ten rows are unmoved.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then

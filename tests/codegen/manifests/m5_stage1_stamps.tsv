@@ -16,7 +16,7 @@ a(b|c)+d	RX_VM_STRATS	0x1u
 a(b|c)+d	RX_VM_ALT_ISLANDS	0
 a(b|c)+d	RX_VM_FRAMELESS	1
 a(b|c)+d	RX_DFA_PREFILTER	"memchr"
-a(b|c)+d	EMITTED_BYTES	41934
+a(b|c)+d	EMITTED_BYTES	41991
 (a)(b)(c)	RX_ENGINE	"vm"
 (a)(b)(c)	RX_ENGINE_SEL	"selected"
 (a)(b)(c)	RX_DFA_TABLE	"premultiplied"
@@ -30,7 +30,7 @@ a(b|c)+d	EMITTED_BYTES	41934
 [a-z]+@[a-z]+	RX_ENGINE_SEL	"selected"
 [a-z]+@[a-z]+	RX_DFA_TABLE	"premultiplied"
 [a-z]+@[a-z]+	RX_DFA_PREFILTER	"byte-class"
-[a-z]+@[a-z]+	EMITTED_BYTES	44286
+[a-z]+@[a-z]+	EMITTED_BYTES	44351
 ^foo$	RX_ENGINE	"dfa"
 ^foo$	RX_ENGINE_SEL	"selected"
 ^foo$	RX_DFA_TABLE	"none"
