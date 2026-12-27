@@ -104,7 +104,8 @@ Summary drift (`python3 -I scripts/summary_lint.py --drift`): 5 summaries drifte
 
 ## STATE AT HANDOFF
 
-- STATE: done. Note rev 1 committed, with the evidence and this report. No runs are owed.
+- STATE: done. Note rev 1 committed, with the evidence and this report.
+OWED: none
 - Rulings file `docs/dev/lanes/r64des2_rulings.md`: re-read before each commit and before this report. It is empty. Last entry applied: none.
 - Not done: no timing (by brief), and no build. The w32 AVX2 loop is unchecked (no AVX under Rosetta) until G2 at U4.
 - Next: the re-check round (ruling lens, aggregation, one readiness critic per unit, as r390 recommended); main's answers to `vector-loop-need`, `vector-loop-hold`, `vector-loop-body-line` and `vector-loop-drift-k`; then the owner's `vector-loop-placement`.
