@@ -286,7 +286,7 @@ MEMFN_CLASS = {
          for st, w in (("c-default", b"((?<*a)z)"), ("c-vm", b"(?<=q.)ab"))]),
     # pf-own-byte (R-66, lane r66build, D243; memfn/src/options.def): the prefilter memchr
     # rows' own-byte test. DIFFER at both layers (scalar rows: BASE-vs-TIP movers identical at
-    # none/x86-64/x86-64-v3/armv8-a). MEASURED (`--measure`, the landing build, 6879 distinct
+    # every simd level and target the sweep builds). MEASURED (`--measure`, the landing build, 6879 distinct
     # corpus patterns, both layers identical): 979 byte / 1099 utf8 on c-default, 0 on c-vm (the
     # VM hat's seek is never a memchr, row D1w); the same counts as emit_sweep's one-binary arm.
     # Floors AT the measure; witness `a+`, a corpus pattern.
