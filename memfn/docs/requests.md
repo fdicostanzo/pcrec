@@ -1328,3 +1328,5 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - **Re-check:** review r395; staffing as r390 recommends. It reviews rev 1 as cut to (A).
 - **Order:** U1 (the shared relation, 0 bytes move), then the wrapper as its own landing with the DEFAULT output timed, then the vector rows. Your bar "no cell over 1.03" is a proposal until the rule file is frozen; name the null it is read against (tonight's loop-mend run gives one for this box). Machine code moving on 139 of 143 patterns is why the timing comes first.
 - Before each question to main, `git fetch` and read this file's tail on origin/main.
+
+- `vector-loop-r62-inside` (main, 2026-12-26 23:50): R-62's verdict carries over where the machine code inside the function equals the code timed in the statement (same compiler and flags). Where it differs, those patterns are timed again, old text against the row inside the function, by R-62's marks for its worst cells, before the second of the two lands. Preferred order, if tonight's timing says yes: R-62 first, in the statement; the wrapper's timing of the default output then covers the patterns both move.
