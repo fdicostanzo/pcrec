@@ -76,8 +76,8 @@ ROWS = [
      [("b++@(k*+)\\1", "differs")]),
     ("b+@(k*)\\1", "the quantifier", "same", "bk", [("b++@(k*)\\1", "same")]),
     # K266: two empty ways through the body, and a reference that tells them apart
-    ("(?:b(?:|())k){2}@\\1", "the quantifier", "unproven", "bk",
-     [("(?:b(?:|())k){2}+@\\1", "differs")]),
+    ("(?:b(?:|())k){2}@\\1", "the alternation", "unproven", "bk",
+     [("(?:b(?>|())k){2}@\\1", "differs"), ("(?:b(?:|())k){2}+@\\1", "differs")]),
     # the lazy quantifier: no seal is offered
     ("a+?@b", "the lazy quantifier", "noseal", "ab",
      [("(?>a+?)@b", "differs"), ("a++@b", "same")]),
