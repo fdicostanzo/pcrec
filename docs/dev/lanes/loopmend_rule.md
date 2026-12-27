@@ -65,3 +65,4 @@ of R was read. Texts, patterns, marks, the 5 % limit and the outcomes are unchan
 run's file is not pooled with it. The Mac's run takes 35 rounds as well.
 
 Outcome on this box (2026-12-27 02:33, 35 rounds; loopmend_evidence/x86_verdict.txt): **LAND AT 6**, clang no veto; null at most 1.6 %. The verdict holds here; Mac owed.
+FINAL (2026-12-27 03:57, all four compilers, loopmend_evidence/mac/verdict_all.txt): **LAND AT 6**. The Mac's gcc 16.2 and clang 21.0 do not veto (null at most 1.4 %; raw file sha256 fd127c0611f55863, on lane/loopmend-mac).
