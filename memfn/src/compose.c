@@ -974,13 +974,47 @@ static const char *site_check(const mf_site *s)
 
 /* ---- mf_art -------------------------------------------------------------- */
 
+/* The sorted index of a set's keys (R-61, K223: each row was compared with
+ * every earlier one, so n rows cost n^2/2 strcmp calls). Row i's key is
+ * compared as the rows are checked, in row order, so the first refusal is the
+ * one the per-row scan gave; only the rows before the first whose key is not
+ * the kit's can reach the twin test, so only those are sorted. */
+typedef struct { const char *key; uint32_t i; } key_at;
+
+static int key_at_cmp(const void *x, const void *y)
+{
+    const key_at *p = x, *q = y;
+    int r = strcmp(p->key, q->key);
+    return r ? r : (p->i < q->i ? -1 : p->i > q->i);
+}
+
+/* again[i] != 0: an earlier row has row i's key. NULL when there are fewer
+ * than two rows to ask, or (with *oom set) when the arena has no room. */
+static uint8_t *key_twice_marks(mf_arena *a, const mf_measures *ms, int *oom)
+{
+    uint32_t m = 0;
+    while (m < ms->nrows && ms->rows[m].key && !strncmp(ms->rows[m].key, "kit.", 4)) m++;
+    if (m < 2) return NULL;
+    key_at *v = a->alloc(a->u, m * sizeof *v);
+    uint8_t *again = a->alloc(a->u, m);
+    if (!v || !again) { *oom = 1; return NULL; }
+    memset(again, 0, m);
+    for (uint32_t i = 0; i < m; i++) v[i] = (key_at){ ms->rows[i].key, i };
+    qsort(v, m, sizeof *v, key_at_cmp);
+    for (uint32_t k = 1; k < m; k++)
+        if (!strcmp(v[k - 1].key, v[k].key)) again[v[k].i] = 1;
+    return again;
+}
+
 /* The set's rows as R-MS1 hands them (memfn.h mf_measures), NULL iff they
  * are, else why not: a `kit.`-owned key, no key twice, every value inside
  * MF_MEASURE_MAX (refused, never clamped: r17b_prime.md §2.5 [D9]), every
  * noise STATED and in shape (MF_SITE_ABI 24, span_cards.md §4.1). */
-static const char *measures_check(const mf_measures *ms)
+static const char *measures_check(mf_arena *a, const mf_measures *ms, int *oom)
 {
     if (ms->nrows && !ms->rows) return "rows missing (nrows > 0, rows NULL)";
+    uint8_t *again = key_twice_marks(a, ms, oom);
+    if (*oom) return NULL;
     for (uint32_t i = 0; i < ms->nrows; i++) {
         const mf_measure *r = &ms->rows[i];
         if (!r->key || strncmp(r->key, "kit.", 4))
@@ -997,8 +1031,7 @@ static const char *measures_check(const mf_measures *ms)
             return "a row whose noise state is UNSTATED or unknown (MF_SITE_ABI 24: "
                    "every row states MEASURED or UNMEASURED)";
         }
-        for (uint32_t j = 0; j < i; j++)
-            if (!strcmp(ms->rows[j].key, r->key)) return "a key twice";
+        if (again && again[i]) return "a key twice";
     }
     return NULL;
 }
@@ -1042,7 +1075,9 @@ mf_art *mf_art_begin(mf_arena *a, const char *prefix, uint64_t denies,
         kit_fail(art, "mf_art_begin: the kit's window tables are refused: %s", why);
         return art;
     }
-    why = ms ? measures_check(ms) : NULL;
+    int oom = 0;
+    why = ms ? measures_check(a, ms, &oom) : NULL;
+    if (oom) return NULL;
     if (why) kit_fail(art, "mf_art_begin: the measurement set `%s` is refused: %s",
                       ms->id ? ms->id : "(no id)", why);
     why = an ? analysis_check(an) : NULL;
