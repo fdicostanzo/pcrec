@@ -59,6 +59,14 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     status (2026-12-26): cause proven by lane findwhy (gcc joins the two `c++`: 3 cycles a byte against 1; clang does not); 27 slow patterns; the rule over 2 compares FAILED that night; nothing built
     trigger: the numbers of the loop in its own function (D240, [WALK-VECTOR]) on these patterns; repaired there, this closes; else his word
     refs: docs/dev/lanes/findwhy_report.md section 1; `(?m).$` is the counter-case, where the joined form is 1.4 times faster
+  - [TABLE-FLOOR] STATE:not-started — when may a byte test read a table: below six compares, and beyond the byte loop
+    filed: 2026-12-27 owner ("we should examine when we can use the table again as a plan item", D242)
+    status (2026-12-27): filed; no build; D238's floor of six stands until the study reports
+    next: the study: list the places that write a compare chain, then one frozen rule on fresh patterns at 3, 4 and 5 compares (dense and near texts, cold table, size); joins a timing night he grants
+    refs: D242; D238; docs/dev/lanes/loopmend_rule.md; loopmend_evidence/x86_verdict.txt; [WALK-APART]
+    KNOWN (loop-mend night, x86-64, 30 patterns a group): at 4 compares every mark passed (no match 0.48, natural 0.78); at 5 one mark failed (4 of 120 natural cells 1.12-1.16); at 3 the same mark (6 of 120, worst 1.17), the gain larger (0.46, 0.67); at 1 or 2 the table lost clearly (29 of 80 over 1.10, worst 1.76). The rule asks every group from n up to pass, so 5 kept 4 out.
+    KNOWN (main, 2026-12-27, quick runs, `[^a-z ]`, 4 KB): four compares 1,560 ns with no match and 1,850 with matches; the set turned round (three compares) 1,315 and 2,565; the table 785 and 1,850. The set turned round is no answer.
+    QUESTION for the study: is five's loss the table or code placement (judge over several layouts, docs/dev/lanes/caretwhy_report.md).
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
     status (2026-12-27): design rev 2, cut to the loop in its own function (D240), needs text fixes only (r395)

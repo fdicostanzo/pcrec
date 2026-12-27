@@ -30048,3 +30048,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 08:17 libmem2 cloud test GREEN (it held K264 too); LANDED libmem2 and shardtimes; pushing.
 - 08:52 main CI GREEN on 2068598f3 (K264, the repair, the 120 shards). Seven merged worktrees and branches pruned at 08:18. In flight: only the kit (R-62 build, r391). Waiting on the owner: captures-two-repairs, not-lowercase-loss, caret-slow-texts.
 - 09:31 OWNER: "captures-two-repairs: yes" = D241: the joined store and the start after a lookbehind are designed and built before the captures timing night. LANE caprep (opus) writes the design; critic round and build after it.
+- 09:43 OWNER on not-lowercase-loss: "I approve this with the loss", and the table's reach examined again as a plan item = D242, row [TABLE-FLOOR]. Quick runs for his question "why 4 comparisons?": 1,560 (four), 1,315 (turned round; 2,565 against 1,850 with matches), 785 ns (table).
