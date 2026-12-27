@@ -118,5 +118,7 @@ Runs: the build (`make -s -j4 CC=gcc-16`, seconds) and `a1_census.py` (about 5 m
 ## STATE AT HANDOFF
 
 - `docs/dev/lanes/r64cut_rulings.md` was re-read before the commit and before this report. The last entry applied is **R2** (`vector-loop-wrapper-abi` ANSWERED by main: no abi step; §10 records it; the switch is dropped from §9).
-- STATE: done. Commits are on `lane/r64cut`. Nothing is owed. `scripts/lanecheck r64cut` was run to DONE.
+OWED: none
+
+- STATE: done. Commits are on `lane/r64cut`. `scripts/lanecheck r64cut` was run to DONE. `summary_lint.py --drift` names five summaries drifted by anchors this lane did not move (search_kit.md: requests.md, tuning.md §2.62; pred_mapping.md; testing.md): not this lane's to fix.
 - Next step: re-check round r395 on rev 2. After that, U1 can start on the Mac; it is a kit build under the D239 go.
