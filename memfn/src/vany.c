@@ -151,14 +151,15 @@ static void vany_body(mf_sink *o, const char *fn, const uint8_t *m, unsigned k)
                   "}\n\n");
 }
 
-/* One block's member mask at `at` (C text): `(unsigned)MOVEMASK(OR(EQ(x,
- * v0), EQ(x, v1)...))` over the block's load `x`. */
-static void vany_mask(mf_sink *o, const vany_ops *v, const char *ind, const char *at,
-                      unsigned k)
+/* One block's member mask at `at` (C text): `(MTYPE)MOVEMASK(OR(EQ(x,
+ * v0), EQ(x, v1)...))` over the block's load `x`, MTYPE the row's mask
+ * type (formlevels.def's mask columns, walk_vector.md §3.2 H1/H2). */
+static void vany_mask(mf_sink *o, const vany_ops *v, const mf_formdecl *row, const char *ind,
+                      const char *at, unsigned k)
 {
     kit_out(o, "%sconst %s x = %s((const %s *)(subject + %s));\n"
-               "%sunsigned m = (unsigned)%s(",
-            ind, v->type, v->load, v->type, at, ind, v->mmask);
+               "%s%s m = (%s)%s(",
+            ind, v->type, v->load, v->type, at, ind, row->mtype, row->mtype, v->mmask);
     for (unsigned j = 0; j + 1 < k; j++) kit_out(o, "%s(", v->or_);
     for (unsigned j = 0; j < k; j++)
         kit_out(o, "%s%s(x, v%u)%s", j ? ", " : "", v->eq, j, j ? ")" : "");
@@ -169,14 +170,24 @@ static void vany_mask(mf_sink *o, const vany_ops *v, const char *ind, const char
  * bracket, the header bit and the blank line are that writer's): the entry
  * test (falling to `fall`), the block loop and the final block (the module
  * comment's THE FORM). No guard (unit U2): the level is rendered only where
- * the target admits it, and the host's region supplies its ISA. */
-typedef struct { const char *fn; unsigned lv; const char *fall; const uint8_t *m; unsigned k; } vany_blk;
+ * the target admits it, and the host's region supplies its ISA. The first
+ * member lane is the row's ctz builtin of the mask, shifted right by the
+ * row's lane shift (0 at both x86 rows: one mask bit per lane). */
+typedef struct { const char *fn; const mf_formdecl *row; const char *fall; const uint8_t *m; unsigned k; } vany_blk;
+
+/* The first member lane of mask `m`: `(size_t)CTZ(m)`, or `((size_t)CTZ(m)
+ * >> SHIFT)` where the row's lanes are wider than one mask bit. */
+static void vany_lane(mf_sink *o, const mf_formdecl *row)
+{
+    if (row->shift) kit_out(o, "((size_t)%s(m) >> %u)", row->ctz, row->shift);
+    else            kit_out(o, "(size_t)%s(m)", row->ctz);
+}
 static int vany_blk_text(const void *ctx, mf_sink *o)
 {
     const vany_blk *c = ctx;
     const char *fn = c->fn, *fall = c->fall;
     const uint8_t *m = c->m;
-    const unsigned lv = c->lv, k = c->k;
+    const unsigned lv = c->row->level, k = c->k;
     const mf_level *l = kit_level(lv);
     vany_ops ops;
     if (vany_ops_of(lv, &ops)) return -1;
@@ -191,28 +202,33 @@ static int vany_blk_text(const void *ctx, mf_sink *o)
     kit_out(o, ";\n"
                "    size_t i = pos;\n"
                "    for (; n - i >= %u; i += %u) {\n", l->vw, l->vw);
-    vany_mask(o, v, "        ", "i", k);
-    kit_out(o, "        if (m) return i + (size_t)__builtin_ctz(m);\n"
+    vany_mask(o, v, c->row, "        ", "i", k);
+    o->puts(o->u, "        if (m) return i + ");
+    vany_lane(o, c->row);
+    kit_out(o, ";\n"
                "    }\n"
                "    if (i == n) return n;\n"
                "    {\n");
     char at[32];
     snprintf(at, sizeof at, "(n - %u)", l->vw);
-    vany_mask(o, v, "        ", at, k);
-    kit_out(o, "        if (m) return n - %u + (size_t)__builtin_ctz(m);\n"
-               "    }\n"
-               "    return n;\n"
-               "}\n", l->vw);
+    vany_mask(o, v, c->row, "        ", at, k);
+    kit_out(o, "        if (m) return n - %u + ", l->vw);
+    vany_lane(o, c->row);
+    o->puts(o->u, ";\n"
+                  "    }\n"
+                  "    return n;\n"
+                  "}\n");
     return 0;
 }
 
-/* One level's block, bracketed whole by the kit's one level-block writer,
- * its header bit ORed into *includes. 0, or kit_level_block's -1. */
-static int vany_level(mf_sink *o, const char *fn, unsigned lv, const char *fall,
+/* One row's block (its level's), bracketed whole by the kit's one
+ * level-block writer, its header bit ORed into *includes. 0, or
+ * kit_level_block's -1. */
+static int vany_level(mf_sink *o, const char *fn, const mf_formdecl *row, const char *fall,
                       const uint8_t *m, unsigned k, uint32_t *includes)
 {
-    vany_blk c = { fn, lv, fall, m, k };
-    return kit_level_block(o, includes, lv, vany_blk_text, &c);
+    vany_blk c = { fn, row, fall, m, k };
+    return kit_level_block(o, includes, row->level, vany_blk_text, &c);
 }
 
 /* The selector's line writers (kit_selector): its head, and its one call
@@ -291,7 +307,7 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
     for (unsigned i = 0; i < MF_NFORMLV; i++) {
         const unsigned lv = mf_formlv[i].level;
         if (strcmp(mf_formlv[i].form, VANY_FORM) || !(levels & 1u << lv)) continue;
-        if (vany_level(o, fn, lv, fall, m, nm, includes)) return -1;
+        if (vany_level(o, fn, &mf_formlv[i], fall, m, nm, includes)) return -1;
         snprintf(fall, sizeof fall, "%s__%s", fn, kit_level(lv)->stamp);
     }
     return vany_selector(o, fn, levels);
