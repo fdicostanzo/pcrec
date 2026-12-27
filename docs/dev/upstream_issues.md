@@ -1291,6 +1291,9 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 - **Repro**: `^\w+(?m:$)?+(?<=b)` on `ba` (and on `ba abaa`): NO MATCH; expected
   (0,1). ` \d+(a)?+(?!b)` on ` 12ab`: NO MATCH; expected (0,2). The same with
   `(?:$)?+` and `(?:a)?+`.
+- **A reference after the group** (lane k265, 2026-12-27) loses the match the
+  same way: `(?J)b+(?<n>k)?+(?<n>)\k<n>` on `bbk`: NO MATCH; expected (0,1),
+  which `PCRE2_NO_AUTO_POSSESS` gives.
 - **Isolation**: under `PCRE2_NO_AUTO_POSSESS` both match as expected; under
   `PCRE2_NO_START_OPTIMIZE` they still do not. Without the possessive mark,
   `^\w+(?m:$)?(?<=b)`, the default matches (0,1); with `(?:\b)?+` or `(?:x$)?+`

@@ -74,8 +74,9 @@
  *     TEXT the body can begin with (`first_eval`'s `text` reading: a zero-width item is
  *     (no bytes, nullable) — a gate is in no text, N1's
  *     `(?:((?=a))a)?b+\1b`), folded when the REFERENCE is caseless, and
- *     nullable iff some member body is. Each clause is a refutation
- *     (§3.2's table); `(*ACCEPT)` and MATCH_UNSET_BACKREF have no producer
+ *     nullable iff some member body is; a nullable one whose text a cut or
+ *     a loop sets WIDENS instead (`cap_index`, K265). Each clause is a
+ *     refutation (§3.2's table); `(*ACCEPT)` and MATCH_UNSET_BACKREF have no producer
  *     and are tripwired in tests/registry.
  *
  *   An A1 continuation that disagrees with this walk's FOLLOW is an
@@ -266,7 +267,7 @@ typedef struct {
 /* What the first `n` members of one list add up to, before any reference's
  * caseless fold. Every one of them is resolved (CF_DONE), so the sum stands;
  * the member after them was unresolved, or out of range, when it was kept. */
-typedef struct { First first; int n; } ListSum;
+typedef struct { First first; int n; bool varies; } ListSum;
 
 /* The record of node `a`, made empty on the first call. */
 static NodeRec *node_rec(Fq *q, const Ast *a)
@@ -358,35 +359,75 @@ struct PossCap {
     const Ast ***caps;      /* per number: those nodes */
     uint8_t     *state;     /* CF_* */
     First       *val;
+    bool        *varies;    /* per number: set by a cut or a loop, below */
     int          depth;     /* group resolutions in progress */
 };
 
+/* [K265] A GROUP WHOSE TEXT VARIES (`PossCap.varies`): can a reference to it
+ * match empty where a loop gives back, and not where the loop ended?
+ *
+ * Row 3 lets a greedy loop keep all it took although the rest of the pattern
+ * may be empty. Where the loop could give back, the next character is one the
+ * rest cannot begin with, so the rest can only match there by taking nothing.
+ * The proof then needs: IF THE REST CAN TAKE NOTHING THERE, IT CAN TAKE
+ * NOTHING AT THE LOOP'S END TOO. That holds of an item that is empty by
+ * itself (`k*`), and retrying finds the empty way. A reference is empty only
+ * while its group's text is, and two things can fix that text at another
+ * value at the loop's end:
+ *   - a CUT around the group or inside it, which gives up the group's empty
+ *     way: `b+(k*+)\1` on "bbk" is (0,1), and `b+` keeping both b's leaves the
+ *     group `k` and `\1` nothing to match. A reference inside the same cut is
+ *     no safer, since a loop around it can come back to the reference with
+ *     the group fixed: `(?:cb+|(?>(?:\1|k)(k*))){4}` on "kcbbk" is (0,3);
+ *   - a LOOP around the group, which may be the very loop that gives back:
+ *     its last pass sets the group. `(?:b(c?)k)+\1` on "bkbck" is (0,2).
+ *     A loop of one fixed count never gives back.
+ * Such a reference has no FIRST this fold can use, and widens as it does with
+ * the arm denied. It is asked of a NULLABLE reference only: any other must take
+ * a character, which the disjointness test sees. One member that varies is
+ * enough, nullable or not, because the first SET one is read:
+ * `(?J)b+(?<n>k)?+(?<n>)\k<n>`. */
+
 /* Counts (`fill` false) or records (`fill` true) every A_CAP under `a` by
- * number. A whole-tree walk: it does not follow a call's back edge, and it
- * is iterative on the spine (atomic.c:22-36). */
-static void cap_index(PossCap *F, const Ast *a, bool fill)
+ * number, and whether its text VARIES (above): `a` is under a cut or a loop
+ * that can give back (`under`), or a cut is inside the group. Returns whether
+ * `a` holds a cut. A whole-tree walk: it does not follow a call's back edge,
+ * and it is iterative on the spine (atomic.c:22-36). */
+static bool cap_index(PossCap *F, const Ast *a, bool fill, bool under)
 {
+    bool cut = false;
     while (a) {
         switch (a->k) {
         case A_CAP: {
             int no = a->u.cap.no;
+            const bool in = cap_index(F, a->l, fill, under);
             if (no >= 1 && no <= F->ncap) {
                 if (fill) F->caps[no][F->cnt[no]] = a;
                 F->cnt[no]++;
+                if (under || in) F->varies[no] = true;
             }
-            a = a->l;
-            continue;
+            return cut || in;
         }
         case A_CAT: case A_ALT:
-            cap_index(F, a->r, fill);
+            cut = cap_index(F, a->r, fill, under) || cut;
             a = a->l;
             continue;
-        case A_REP: case A_ATOMIC: case A_LOOK:
+        case A_REP:
+            under = under || a->u.rep.rmin != a->u.rep.rmax;
+            a = a->l;
+            continue;
+        case A_ATOMIC:
+            cut = under = true;
+            a = a->l;
+            continue;
+        /* A reference past a lookaround widens by the lookaround alone, and a
+         * loop's body that holds one has no position automaton. */
+        case A_LOOK:
             a = a->l;
             continue;
         /* [CLS-TREE] S3: made by the encoding lowering, below this pass. */
         case A_WCLASS:
-            return;
+            return cut;
         case A_CLASS: case A_EMPTY: case A_EOL:
         case A_CTX: case A_GSTART: case A_KRESET: case A_BREF:
         case A_VAR:
@@ -394,14 +435,16 @@ static void cap_index(PossCap *F, const Ast *a, bool fill)
         /* a call's body is the AST's back edge; its A_CAP is visited at its
          * own lexical position */
         case A_CALL:
-            return;
+            return cut;
+        /* Never beside a reference: an `&` pattern has no VM artifact. */
         case A_BOOL:
-            PCREC_FILTER_EACH(f, a) cap_index(F, f->body, fill);
+            PCREC_FILTER_EACH(f, a) cap_index(F, f->body, fill, under);
             a = a->l;
             continue;
         }
-        return;
+        return cut;
     }
+    return cut;
 }
 
 /* Builds the capture fact for `root`: two index walks (count, then fill). */
@@ -414,14 +457,15 @@ static PossCap *cap_build(Ctx *cx, const Ast *root)
     F->caps  = pcrec_arena_alloc(&cx->arena, n * sizeof *F->caps);
     F->state = pcrec_arena_alloc(&cx->arena, n * sizeof *F->state);
     F->val   = pcrec_arena_alloc(&cx->arena, n * sizeof *F->val);
-    cap_index(F, root, false);
+    F->varies = pcrec_arena_alloc(&cx->arena, n * sizeof *F->varies);
+    cap_index(F, root, false, false);
     for (size_t g = 0; g < n; g++) {
         if (F->cnt[g])
             F->caps[g] = pcrec_arena_alloc(&cx->arena,
                                            (size_t)F->cnt[g] * sizeof **F->caps);
         F->cnt[g] = 0;
     }
-    cap_index(F, root, true);
+    cap_index(F, root, true, false);
     return F;
 }
 
@@ -474,6 +518,7 @@ struct FqFrame {
     int        i;       /* BREF: next member of refs[]; CAPG: next A_CAP */
     int        g;       /* CAPG: the group being resolved */
     uint8_t    kind;    /* FK_* */
+    bool       varies;  /* BREF: a member read so far does (`PossCap`) */
     bool       text;    /* CAT/ALT: the reading the node was entered with */
     bool       head;    /* CAT/ALT: the value due is the spine's head's */
 };
@@ -499,6 +544,7 @@ static FqFrame *fq_push(Fq *q, unsigned kind, const Ast *a, bool text,
     f->kind = (uint8_t)kind;
     f->text = text;
     f->head = false;
+    f->varies = false;
     return f;
 }
 
@@ -800,7 +846,7 @@ static void list_keep(Fq *q, const FqFrame *f)
     void **c = pcrec_keymap_at(ar, &q->list, (uintptr_t)f->a->u.bref.refs);
     if (!*c) *c = pcrec_arena_alloc(ar, sizeof(ListSum));
     ListSum *s = *c;
-    if (f->i > s->n) *s = (ListSum){ f->acc, f->i };
+    if (f->i > s->n) *s = (ListSum){ f->acc, f->i, f->varies };
 }
 
 /* The fold itself: FIRST of `a` read as a POSITION (`text` false, `first_of`)
@@ -906,6 +952,7 @@ refs:
     if (f->i == 0 && f->a->u.bref.nrefs > 1) {   /* a name's references share its list */
         const ListSum *known = pcrec_keymap_get(&q->list, (uintptr_t)f->a->u.bref.refs);
         if (known) { f->acc = known->first; f->i = known->n; }
+        if (known) f->varies = known->varies;
     }
     while (f->i < f->a->u.bref.nrefs) {
         int g = f->a->u.bref.refs[f->i];
@@ -913,6 +960,7 @@ refs:
         if (g < 1 || g > F->ncap) goto widen;
         if (F->state[g] == CF_DONE) {
             fst_union(&f->acc, &F->val[g]);
+            f->varies = f->varies || F->varies[g];
             f->i++;
             continue;
         }
@@ -926,13 +974,15 @@ refs:
     }
     /* Every member resolved, so the sum is final: kept for the next reference
      * to the name, then closed under this one's caseless fold. */
+    if (f->acc.nullable && f->varies) goto widen;
     list_keep(q, f);
     if (f->a->u.bref.caseless) bref_fold(q->cx, f->a->u.bref.ucp, f->acc.f);
     q->b_used = true;
     v = f->acc;
     goto done;
 widen:
-    /* A member in progress, past the depth bound, or out of range: the
+    /* A member in progress, past the depth bound, or out of range, or an
+     * empty text that a cut or a loop may have changed ([K265]): the
      * reference widens (fst_leaf's answer), the members resolved before it
      * keep their memo and their sum. */
     list_keep(q, f);
@@ -954,6 +1004,7 @@ group:
     F->state[f->g] = CF_DONE;
     q->sp--;
     fst_union(&q->stk[q->sp - 1].acc, &f->acc);   /* `f` is still intact */
+    q->stk[q->sp - 1].varies |= F->varies[f->g];
     q->stk[q->sp - 1].i++;
     goto refs;
 
