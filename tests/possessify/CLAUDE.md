@@ -20,7 +20,8 @@ expectations.
 - **`possdiff_driver.c`** — links the possessified and denied artifacts under two prefixes into one TU. (`-DDIFF_EXACT_SUBJECT`, [OPT-LITSCAN] S2a: each subject is handed ...
 - **The [ART-POSS-ARMS] section of `run_possdiff.sh`** (poss_arms.md 8.1; lane possbuild-pd).
 - **`refempty.rxt`** (from `refempty.gen.py`) — K265: a loop before a group and a reference that can only be empty together, one block per shape that answered wrongly.
-- **`run_refempty.sh`** (`refempty_diff.py`, `refempty_driver.c`) — K265's sweep: families and random patterns, every short text and start, against libpcre2 and Python; part of `make test-possessify`.
+- **`twoways.rxt`** (from `twoways.gen.py`) — K266: a loop whose body can pass a place empty in two ways that leave a group differently, one block per shape.
+- **`run_refempty.sh`** (`refempty_diff.py`, `refempty_driver.c`) — K265's and K266's sweep: families and random patterns, every short text and start, against libpcre2 and Python; part of `make test-possessify`.
 - **`run_possdiff.sh`**, **`run_possessify_tests.sh`** — the two suites, wired into `make test` as `make test-possessify` and into the `make ubsan`/`make asan` both-axes ...
 - **`run_possdiff.sh` + `possdiff_driver.c`** — the row's PRIMARY instrument (§5.1).
 - **`run_possessify_tests.sh`** — that the rewrite HAPPENED where the stamp says it did, NOWHERE when denied (D47.3's do-or-die, asserted against the artifact and never ...

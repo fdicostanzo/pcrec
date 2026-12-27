@@ -17,13 +17,15 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K266 — OPEN (found by lane k265, 2026-12-27; repeated by main; IN ALL THREE RELEASES; no plan row: a bug, D203) — WRONG ANSWER: a loop whose body can pass a place empty in two ways, one of them setting a group, is made possessive though a reference after it can tell the ways apart
+## K266 — FIXED 2026-12-27 (lane k266; found by lane k265; IN ALL THREE RELEASES; no plan row: a bug, D203) — WRONG ANSWER: a loop whose body can pass a place empty in two ways, one of them setting a group, is made possessive though something after it can tell the ways apart
 
-REPRO (RUN by main, 2026-12-27, on main and on v0.1.0-beta, v0.1.1-beta and v0.2.0-beta alike): `(?:b(?:|())k){2}\1` on `bkbk` answers no match; Python and libpcre2 (the lane's run) answer 0..4. Also `(?:b()??k){2}\1` there, and `(?:b(?:|())k)+c\1` on `bkbkc` (0..5). `(?:b(?:()|)k){2}\1` is right: its first way sets the group. Without the reference the span is right. Right with `--harness=no-possessify`.
+REPRO (RUN by main, 2026-12-27, on main and on v0.1.0-beta, v0.1.1-beta and v0.2.0-beta alike): `(?:b(?:|())k){2}\1` on `bkbk` answered no match; Python and libpcre2 answer 0..4. Also `(?:b()??k){2}\1` there, and `(?:b(?:|())k)+c\1` on `bkbkc` (0..5). A match that is not one, from the removal of a harmless cut (seen with possessify off): `(?:b(?:|())k){2}+\1` on `bkbk` answered 0..4, right is no match. The way tried first can be the one that SETS the group too: `(?:(c?)?b){2}\1k` on `cbbck` (0..5), `(?:b(?:()|)k){2}(?!\1)` on `bkbk` (0..4). A callout sees the groups as a reference does: `(?:b(?:|())k){2}(?C"g1set")`. With nothing that reads the group, the span and the groups were right.
 
-CAUSE (by lever; the proof not yet read): the first way leaves group 1 unset, `\1` fails, and the loop must go back into its body for the way that sets it. Possessify's "one way through the body" speaks of the letters read, and two empty ways read the same letters. Not arm B's (K265): this is older.
+CAUSE: possessify's "one way to run an iteration" (`body_admits_unique_iteration`, src/opt/possessify.c) is decided on the letters the body reads. Two ways to pass an item taking nothing read the same letters and were counted as one.
 
-CLASS: a proof that counts ways by the text they take, where the ways differ in what they capture. Siblings not counted. **Fix shape (class level):** not worked out; lane k266, on top of lane k265.
+CLASS: a proof that counts ways by the text they take, where the ways differ in what they capture. One place makes the fact; its readers: the marking walk (all three rows), the removal of a harmless cut and the callout advice (both through `pcrec_poss_survey`), and `pcrec_uniq_iteration` (2 calls, src/opt/revdet.c), which was not wrong: its shape scan refuses every body that can pass an item empty.
+
+**Fixed (lane k266).** (U3): the body declines when an alternation has two branches that can be empty, or a quantifier other than `{1}` stands over a body that can be empty, one of those ways sets a group, and a reference or a callout anywhere in the pattern reads that group. A loop with groups nothing reads keeps its possessive form. No corpus pattern lost one. Tests: tests/possessify/twoways.rxt, tests/callouts/shapes.rxt, the K266 half of the sweep run_refempty.sh; sabotage S5820 to S5827. docs/dev/lanes/k266_report.md has the counts.
 
 ## K265 — FIXED 2026-12-27 (lane k265; found by lane caretua4's answer sweep; no plan row: a bug, D203) — WRONG ANSWER: a loop never gives back before a group and its reference that can only be empty together
 

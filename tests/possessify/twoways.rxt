@@ -946,6 +946,36 @@ g 1 1 1
 g 2 -1 -1
 n "b"
 
+# Two groups of one name, the first before the loop.
+# pcre2-only
+pattern (?J)(?<n>k)?(?:(?:|(?<n>))b){2}\k<n>
+features all
+m "bb" 0 2
+g 1 -1 -1
+g 2 1 1
+m "bbc" 0 2
+g 1 -1 -1
+g 2 1 1
+m "bbk" 0 2
+g 1 -1 -1
+g 2 1 1
+m "cbb" 1 3
+g 1 -1 -1
+g 2 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 -1 -1
+g 2 1 1
+n "b"
+m "kbb" 1 3
+g 1 -1 -1
+g 2 2 2
+m "kbbk" 0 4
+g 1 0 1
+g 2 -1 -1
+
 # The report, utf8.
 # pcre2-only
 pattern (?:(?:|())b){2}\1

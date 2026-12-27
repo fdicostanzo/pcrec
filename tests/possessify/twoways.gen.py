@@ -49,6 +49,7 @@ BLOCKS+=[
  b(r'(?:(?:|c?())b){2}\1','The second way passes an option, then sets a group.'),
  b(r'(?J)(?:b(?:(?<n>)|(?<n>c?))k){2}k\k<n>','Two groups of one name: right before, the first SET one is read.',['bkbkk','bckbkk','bkbckk','bckbckkc'],po=1),
  b(r'(?J)(?:(?:|(?<n>))b){2}(?<n>k)?+\k<n>','Two groups of one name, one of them after the loop.',po=1),
+ b(r'(?J)(?<n>k)?(?:(?:|(?<n>))b){2}\k<n>','Two groups of one name, the first before the loop.',B+['kbb','kbbk'],po=1),
  b(r'(?:(?:|())b){2}\1','The report, utf8.',e='utf8',po=1),
  b('(?:(\u00e9?)??b){2}\\1','utf8, a two-byte letter in the group.',['bb','b\u00e9b','\u00e9bb','bb\u00e9'],e='utf8',po=1),
  b(r'(?:b(?:|())k){2}+\1','Right before: a cut the loop does need. The removal of a harmless cut reads the same fact.',K),
