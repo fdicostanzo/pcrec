@@ -53,7 +53,7 @@ Every red at the tip is a red at the base: no red is this lane's.
 ## STATE AT HANDOFF
 
 STATE: done
-Last ruling applied: R3.
+Last ruling applied: R4.
 
 Branch lane/r61art, tip = the commit holding this report (the fix is 731e1cd4c). Parallelism: the new case runs sequentially inside Section 1f like its siblings; the driver is single-threaded. CLAUDE.md of tests/resource lists the new file.
 OWED: none
