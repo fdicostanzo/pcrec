@@ -1,6 +1,7 @@
 # tests/memfn/simd_bounds.tsv -- [MEMFN] RQ-3 (D155 item 9 + addendum 2): each SIMD row's
 # declared bound on the CPU-guarded bytes ONE rendering writes (Q-R9-9's
-# per-row bound, `mf_formdecl.guarded_max` once the kit declares it).
+# per-row bound; the kit declares it as each row's guarded_max in
+# memfn/src/formlevels.def, pinned equal by simd_guarded_check.py).
 # simd_guarded_check.py holds every artifact's <PREFIX>_SIMD_GUARDED_BYTES
 # to the sum of these over its rendered sites; a MEMFN_FORMS token with no
 # row here FAILS (UNDECLARED). No aggregate budget exists (addendum 2).
@@ -26,8 +27,8 @@ rq3-witness	1700000
 # where it would bracket more (memfn/src/ofsskip.c ofs_fn_fits), so a wide
 # verify chain keeps the SWAR body alone. CHOSEN values admitting every
 # site of G2's one-member family (worst 1,299 w16 / 1,385 w32 over 44
-# seeds, lane mfind) with headroom; the kit's guarded_max (memfn/src/vrun.c
-# MFIND_W*_GUARDED_MAX) is pinned equal by simd_guarded_check.py. The rows are a
+# seeds, lane mfind) with headroom; the kit's guarded_max (memfn/src/formlevels.def's
+# mfind rows) is pinned equal by simd_guarded_check.py. The rows are a
 # measuring instrument only (F5, Frank 2026-11-15): never picked; see review
 # r2-memfn-mfind.
 #
@@ -50,7 +51,7 @@ rq3-witness	1700000
 # the w16 helper reads no second filter position at any arm, so w16's alone
 # worst is 2,383 again (w32 2,721 unchanged; both rendered 4,975 over G2's
 # space <= 2,400 + 2,800). Rounded up to the next 100. The kit states the same
-# (memfn/src/vrun.c VRUN_W*_GUARDED_MAX).
+# (memfn/src/formlevels.def's vrun rows).
 vrun-w32	2800
 vrun-w16	2400
 mfind-w16	1400
@@ -75,7 +76,7 @@ span-vector-w32	1700
 # renders at most once per site, no decline path; B is 16 at every K): the text
 # is fixed apart from its numbers, so its worst is the instance with every
 # varying part at its longest, written by the template (window_vform.c
-# vs_tbl_b + vs_span_fn): `m[32]` at 32 x `255`, a ten-digit site handle in
+# the q16 block writer + vs_span_fn): `m[32]` at 32 x `255`, a ten-digit site handle in
 # each name, a two-digit stretch index, the stretch offset ` + 4095`, k 1000:
 # 1,149 + 76 = 1,225 bytes. Measured instances, prefix `rx`: 1,050 (block 1,002
 # + call 48) at `[0-9a-f]{32}` / `[0-9a-f]{17}`; the population's worst per

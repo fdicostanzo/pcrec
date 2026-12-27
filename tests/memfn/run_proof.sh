@@ -62,7 +62,7 @@ plant_spec() {
         echo 'window_check.c@@    if (p->plan_hint \&\& p->plan_hint != MF_NO_PRED)\n@@    if (0)\n' ;;
     S1408) # an over-read past n (D172 S2 review S2's witness for proof_run's read-limit layouts):
         # a term's read bound one byte loose, so the generic row reads s[n]
-        echo 'generic.c@@                at(b, cand, off + len);\n                kb_printf(b, " <= %s", rc->N);@@                at(b, cand, off + len);\n                kb_printf(b, " <= %s + 1", rc->N);' ;;
+        echo 'generic.c@@                wf_at(b, cand, (int32_t)(off + len));\n                kb_printf(b, " <= %s", rc->N);@@                wf_at(b, cand, (int32_t)(off + len));\n                kb_printf(b, " <= %s + 1", rc->N);' ;;
     S3242) # R-45 witness row (a) (r45_reply.md §1, "The short-range internal error"): the
         # proof range's `end` cut to last_s + 1; the kit's self-check R-short must refuse the
         # define BY ITS MESSAGE (plant_want), read through mf_define, never an ask

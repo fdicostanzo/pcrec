@@ -199,7 +199,7 @@ NAMED = [
     ('span HORS k16 (q16)', '[0-9a-f]{17}', [], ('armv8-a',)),
 ]
 # The batch-1 witnesses (vrun/window routes) name the amd64 targets: no arm64 level
-# serves those forms (vrun_levels / vany_levels, neon_v.md §4.7), so at armv8-a they
+# serves those forms (their rows in memfn/src/formlevels.def, neon_v.md §4.7), so at armv8-a they
 # are no mover by design and are not NAMED there.
 # the span witnesses' LITERAL floor per family's span target, written before the build:
 # SIMD FUNCs that are the vector span's (always_inline selector), one `vs0` selector each

@@ -1,0 +1,44 @@
+r64u1 base-vs-tip, BASE 966ccccd3 export vs merged TIP 53913badd (cmp966.sh; g2full966.sh)
+g2_any base rc=1 04:02 | checks passed: 12 checks failed: 1 
+g2_any tip rc=1 04:02 | checks passed: 12 checks failed: 1 
+g2_mfind base rc=1 04:03 | checks passed: 35 checks failed: 1 
+g2_mfind tip rc=1 04:03 | checks passed: 35 checks failed: 1 
+g2_simd base rc=1 04:03 | 
+g2_simd tip rc=1 04:03 | 
+guarded base rc=0 04:08 | checks passed: 21 checks failed: 0 
+guarded tip rc=0 04:13 | checks passed: 25 checks failed: 0 
+simdfloor base rc=2 04:13 | 
+simdfloor tip rc=2 04:13 | 
+targets base rc=0 04:13 | checks passed: 4 checks failed: 0 
+targets tip rc=0 04:13 | checks passed: 4 checks failed: 0 
+rows base rc=0 04:13 | checks passed: 280 checks failed: 0 checks passed: 119 checks failed: 0 
+rows tip rc=0 04:14 | checks passed: 280 checks failed: 0 checks passed: 120 checks failed: 0 
+codegen base rc=2 04:30 | checks passed: 371 checks failed: 1 checks passed: 45 checks failed: 0 checks passed: 27 checks failed: 0 checks passed: 121 checks failed: 1 checks passed: 7 checks failed: 0 checks passed: 31 checks failed: 0 checks passed: 20  checks failed: 0 checks passed: 9  checks failed: 0 checks passed: 65 checks failed: 0 checks passed: 14 checks failed: 0 checks passed: 163 che
+codegen tip rc=2 04:48 | checks passed: 371 checks failed: 1 checks passed: 45 checks failed: 0 checks passed: 27 checks failed: 0 checks passed: 121 checks failed: 1 checks passed: 7 checks failed: 0 checks passed: 31 checks failed: 0 checks passed: 20  checks failed: 0 checks passed: 9  checks failed: 0 checks passed: 65 checks failed: 0 checks passed: 14 checks failed: 0 checks passed: 163 chec
+registry base rc=0 04:51 | checks passed: 236 checks failed: 0 checks passed: 219 checks failed: 0 checks passed: 326 checks failed: 0 checks passed: 46 checks failed: 0 checks passed: 79 checks failed: 0 
+registry tip rc=0 04:54 | checks passed: 236 checks failed: 0 checks passed: 219 checks failed: 0 checks passed: 326 checks failed: 0 checks passed: 46 checks failed: 0 checks passed: 79 checks failed: 0 
+rxtsource base rc=2 04:57 | checks passed: 341 checks failed: 4 
+rxtsource tip rc=2 05:00 | checks passed: 343 checks failed: 2 
+n2sample base rc=0 05:00 | checks passed: 1 checks failed: 0 
+n2sample tip rc=0 05:00 | checks passed: 1 checks failed: 0 
+DONE
+== link checks: base966 13/0, tip 13/0
+== make test-memfn-g2 (failure lists, paths and times masked): base rc=2, tip rc=2, IDENTICAL
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+FAIL: population kernels 40 < floor 96
+FAIL: population sites 160 < floor 384
+FAIL: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 
+checks failed: 10
+  - SIMD family, facts (run_g2_simd.py): 
+  - SIMD family, answers (run_g2_simd.py): 
+  - SIMD family, paths (run_g2_simd.py): 
+  - SIMD family, plants-a (run_g2_simd.py): 
+  - SIMD family, plants-b (run_g2_simd.py): 
+  - window family (run_g2_win.sh): checks failed: 2
+  - window family, traced (run_g2_win.sh): checks failed: 2
+  - find-any family (run_g2_any.py): checks failed: 1
+  - one-member family (run_g2_mfind.py): checks failed: 1
+  - rows: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 
