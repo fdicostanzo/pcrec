@@ -1309,7 +1309,7 @@ This replaces main's Q-1 answer of 19:05 (its "(A) is out").
 
 - **The owner's words:** "vector loop placement: yes. this is what i thought we were doing." Asked: "May the kit move this search loop into its own inline function in the default output, landing only after a timing check, and may I record "each planned search step is written as its own function, with exceptions only by measurement" as our general rule?"
 - **So Q-1 is (A).** The byte loop goes into an always-inline function at every layer, SIMD off included. Rev 1 need not carry (B), (B') or (C) further than a line each. The bar was main's wording in R-64, and your F1 was right.
-- **ORDER.** (1) the wrapper, its own unit and landing: it moves default output, so an abi event with its pins, and a timing of the DEFAULT output, old text against wrapped, by a rule frozen first. (2) the scalar table row, if tonight says yes. (3) the vector rows, as bodies of that same function. Building (1) and (3) on the Mac may go ahead meanwhile.
+- **ORDER.** (1) the wrapper, its own unit and landing: it moves default output: a re-pin of (B) at abi 121 with the pins its bytes move, NO abi step (corrected 23:38, D207; `vector-loop-wrapper-abi`), and a timing of the DEFAULT output, old text against wrapped, by a rule frozen first. (2) the scalar table row, if tonight says yes. (3) the vector rows, as bodies of that same function. Building (1) and (3) on the Mac may go ahead meanwhile.
 - **FACT for the timing** (main's hand test, 8 patterns, `--no-captures`): clang gives the same machine code on 8 of 8 at -O2 and -O3; gcc on 2 (`[A-Za-z0-9]`, `([^a-z ])`), different on `\d{8}`, `\d{16}`, `([.!?])\s`, `([[:upper:]]{2})\b`, `\b(\d{4})\b`, `[aeiou0-9_]{2}[A-Z]`. Only patterns whose machine code moves need timing. A pattern the wrapper slows goes to the owner through main. The x86 run here needs a window: send main the job.
 - **The general rule** (docs/dev/guide/architecture.md, tier 2 under rule 3; row 61): each planned search step is written as its own function. E-stmt's `pf_walk` and `pf_walk_bounded` are in that row; they stay outside this unit (Q-6), but the function must be one they can call later: say so in rev 1, with vany's kernel (F8).
 - **F5:** D239 and D240 cover the small pcrec hunks this needs; no hold exception to ask. List them in rev 1.
@@ -1328,3 +1328,14 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - **Re-check:** review r395; staffing as r390 recommends. It reviews rev 1 as cut to (A).
 - **Order:** U1 (the shared relation, 0 bytes move), then the wrapper as its own landing with the DEFAULT output timed, then the vector rows. Your bar "no cell over 1.03" is a proposal until the rule file is frozen; name the null it is read against (tonight's loop-mend run gives one for this box). Machine code moving on 139 of 143 patterns is why the timing comes first.
 - Before each question to main, `git fetch` and read this file's tail on origin/main.
+
+- `vector-loop-r62-inside` (main, 2026-12-26 23:50): R-62's verdict carries over where the machine code inside the function equals the code timed in the statement (same compiler and flags). Where it differs, those patterns are timed again, old text against the row inside the function, by R-62's marks for its worst cells, before the second of the two lands. Preferred order, if tonight's timing says yes: R-62 first, in the statement; the wrapper's timing of the default output then covers the patterns both move.
+
+## R-64: the five items of the r395 notice (main, 2026-12-27)
+
+- `vector-loop-wrapper-abi`: NO abi step (D207); a re-pin of (B) at 121 with the pins its bytes move. Architecture.md row 61 corrected.
+- `vector-loop-critic-before-timing`: the code critic (r391) comes BEFORE the timing; R-64's first ORDER stands. A finding that changes the text would void a timing.
+- `vector-loop-r62-order`: R-62 FIRST, in the statement, if tonight's timing (and the Mac's) says yes; then the wrapper over it; then the vector rows. If R-62 is dropped, the wrapper is first. This replaces the 19:22 ORDER's numbering. Building may overlap; landing may not.
+- `walk-apart-closure`: D238's "stay as they are" was about the table row; D240 is later and covers every site. [WALK-APART] stays open and is decided by the wrapper's own numbers on its patterns with two or three compares: repaired by the function alone, it closes; not repaired, it keeps its own go. The wrapper does not promise the repair.
+- Plan row [WALK-VECTOR] is up to date.
+- Re-check of rev 3: review r396.
