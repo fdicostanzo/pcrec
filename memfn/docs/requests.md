@@ -1354,3 +1354,14 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - NOT ASKED: any change of what is emitted, SIMD on or off.
 - DONE WHEN: tests/memfn/simd_floor_check.py's P4 allowance (the clause's exact bytes) is removed and the check is green; K264 closes.
 - PRIORITY: low; ride it with the next kit change to those files (R-64's vector rows add bodies of the same kind, so before or with them).
+
+## R-66 (main, 2026-12-27): a repeated memchr looks at its own byte first
+
+- OWNER: "caret-slow-texts: yes" (D243, 2026-12-27), to "should I make the one-line fix and then turn the new `^` search on by default". This request is that fix; the switch-on (pcrec's lane caretua4) lands after it.
+- FACT: `pf_memchr_use` (memfn/src/pffind.c) writes the hop `memchr(subject + p, b, n - p)` inside a scan loop. On texts where the byte sought is the byte at `p`, again and again, each call answers "here", and the
+  next step waits for the call: `(?:^|x)q[^;]*;(?:$|\s)` on `xqa;qqqq..` 20.1 cycles a byte, 8.0 with `subject[p] == b ? subject + p : memchr(..)`; `(?:^|\W).*=\d(?:$|\s)` on `=a=a=a` 17.5 to 11.6 (docs/dev/lanes/caretwhy_report.md, cause B).
+- NEED: where such a call can be reached again from inside a loop, the byte at the position is looked at before the call. A search's single first call may stay as it is.
+- FACT: nothing measurable was lost where the call wins (same report, "Is the repair general").
+- COMES LATER: lane caretua4's report brings the census (which sites repeat), the movers by kind and a trial patch, as evidence and not as the method.
+- NOT ASKED: any change for `memchr` calls that are reached once a search; any new flag.
+- SIZE: S. PRIORITY: after R-62, before R-64's wrapper if that costs you no re-work; say if it does. Program text only: (B) re-pinned at the same abi (D207).
