@@ -19,7 +19,8 @@ Read this table before proposing a report; keep it current when an entry is adde
 | U9, U30, U32 | #1100 (others), fix proposed in PR #1123 | open |
 | U31 | #1099 (others), fix proposed in PR #1125; the same mechanism by reading | open |
 | U24 | #1130 (others) | open |
-| U1, U22 | none found | NOT FILED; both still fail in 10.50 (built and run 2026-12-27); report text with the owner |
+| U1 | #1218 (ours) | open, filed 2026-12-27; fails in 10.50 (run) |
+| U22 | #1219 (ours) | open, filed 2026-12-27; fails in 10.50 (run) |
 
 `reported-by-others` = do not file again. Status values: `suspected-bug` (worth reporting upstream) |
 `divergence-by-design` (documented/intentional difference; constrains our
