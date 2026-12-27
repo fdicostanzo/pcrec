@@ -92,4 +92,17 @@ The last three rows are the price where the call does move on: 3 to 4 % more ins
 
 ## State at handoff
 
-@@STATE@@
+- **Last ruling applied: R-3.**
+- **Landing order:** after the kit's R-66 (D243). Until then the two texts of caretwhy stay slower with this search on than need be. No abi step.
+- **Cloud, all at `14a7faf4874e269c0ea8a8b9acfcb4cc98eae8c6`** (verdicts not awaited; the only later commit is this report). `git ls-remote origin` shows that sha at each of:
+  - `refs/heads/cloud/main/test/caretua4`
+  - `refs/heads/cloud/main/recidentity/caretua4`
+  - `refs/heads/cloud/main/axes/caretua4`
+  - `refs/heads/cloud/main/asan/caretua4`
+  - `refs/heads/cloud/main/mechrows/caretua4.rows.S5770_S5771_...` (28 rows: my two, the six re-aimed, S4857 and S4858 of the early test, 18 caret rows). S1160 is declared unreached.
+- **K265's entry is not in this branch**; it comes with the merge of main (R-1).
+- **Owed, a re-cut of P10** of the checkers extract with a blinded author, at the next re-cut (R-3).
+- **After R-66 is in:** edit the guide's third slow text (11, 9, 7 and 200 times), once timed.
+- **For main, older than this unit:** a split pattern can carry `#include <string.h>` twice, since a part asks for the header the whole already has. `^a+|a+$` and `^ab|ab$` do it on main. Harmless to C. By default `^\s+|\s+$` joins them, so the include check's witness (`run_targets.sh`, d.c) takes the switch. The place is `need_string_h` in `pcrec_emit_prologue`; a fix moves artifacts of patterns without this search too, so I left it.
+- **[ENG-ABS-CARET]'s status and next step** in plan.md are left to main.
+- The borrowed copy is returned; nothing of mine runs on the box.
