@@ -6189,19 +6189,26 @@ tests/shown/search_loops.rxt:61	--features all --encoding=utf8	285c6429285c64292
 tests/shown/search_loops.rxt:78	--features all	285b5b3a75707065723a5d5d7b327d295c62
 tests/shown/search_loops.rxt:90	--features all --encoding=utf8	285b5b3a75707065723a5d5d7b327d295c62
 # pinregen [ENG-ABS-CARET] U-A4: ten patterns added to tests/shown/anchored_starts (2026-12-27): +16 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
-tests/shown/anchored_starts.rxt:1003	--features all --encoding=utf8	283f6d295e616263
 tests/shown/anchored_starts.rxt:765	--features all	283f3a5e7c5c5729666f6f
 tests/shown/anchored_starts.rxt:777	--features all --encoding=utf8	283f3a5e7c5c5729666f6f
 tests/shown/anchored_starts.rxt:789	--features all	283f3a5e7c2c29666f6f
 tests/shown/anchored_starts.rxt:801	--features all --encoding=utf8	283f3a5e7c2c29666f6f
 tests/shown/anchored_starts.rxt:836	--features all	283f3c3d616229637c5e64
 tests/shown/anchored_starts.rxt:849	--features all --encoding=utf8	283f3c3d616229637c5e64
-tests/shown/anchored_starts.rxt:863	--features all	5e23617c5c732362
-tests/shown/anchored_starts.rxt:876	--features all --encoding=utf8	5e23617c5c732362
-tests/shown/anchored_starts.rxt:914	--features all	283f3c3d6b65793d295b612d7a5d2b5b5e235d2a645b5e235d2a3b283f3a247c5e29
-tests/shown/anchored_starts.rxt:926	--features all --encoding=utf8	283f3c3d6b65793d295b612d7a5d2b5b5e235d2a645b5e235d2a3b283f3a247c5e29
-tests/shown/anchored_starts.rxt:939	--features all	283f3a5e7c5c477a7c283f3c3d7929295b612d7a5d2b5b5e235d2a5c64
-tests/shown/anchored_starts.rxt:952	--features all --encoding=utf8	283f3a5e7c5c477a7c283f3c3d7929295b612d7a5d2b5b5e235d2a5c64
-tests/shown/anchored_starts.rxt:965	--features all	283f6d295e615b5e715d2a7124
-tests/shown/anchored_starts.rxt:978	--features all --encoding=utf8	283f6d295e615b5e715d2a7124
-tests/shown/anchored_starts.rxt:991	--features all	283f6d295e616263
+# pinregen [ENG-ABS-CARET] U-A4: thirteen patterns added to tests/shown/anchored_starts; six literal movers need no needed-run test (2026-12-27): +16 rows (corpus, census_s1.py NO_BENCH=1), -10 gone (10 re-keyed same options and hex, 0 lost)
+tests/shown/anchored_starts.rxt:1005	--features all	283f3c3d6b65793d295b612d7a5d2b5b5e235d2a645b5e235d2a3b283f3a247c5e29
+tests/shown/anchored_starts.rxt:1017	--features all --encoding=utf8	283f3c3d6b65793d295b612d7a5d2b5b5e235d2a645b5e235d2a3b283f3a247c5e29
+tests/shown/anchored_starts.rxt:1030	--features all	283f3a5e7c5c477a7c283f3c3d7929295b612d7a5d2b5b5e235d2a5c64
+tests/shown/anchored_starts.rxt:1043	--features all --encoding=utf8	283f3a5e7c5c477a7c283f3c3d7929295b612d7a5d2b5b5e235d2a5c64
+tests/shown/anchored_starts.rxt:1056	--features all	283f6d295e615b5e715d2a7124
+tests/shown/anchored_starts.rxt:1069	--features all --encoding=utf8	283f6d295e615b5e715d2a7124
+tests/shown/anchored_starts.rxt:1082	--features all	283f6d295e616263
+tests/shown/anchored_starts.rxt:1094	--features all --encoding=utf8	283f6d295e616263
+tests/shown/anchored_starts.rxt:862	--features all	283f3c3d616229637c5c4164
+tests/shown/anchored_starts.rxt:876	--features all --encoding=utf8	283f3c3d616229637c5c4164
+tests/shown/anchored_starts.rxt:890	--features all	283f3c21616229637c5e64
+tests/shown/anchored_starts.rxt:907	--features all --encoding=utf8	283f3c21616229637c5e64
+tests/shown/anchored_starts.rxt:925	--features all	283f3d616229283f3c3d616229617c5e64
+tests/shown/anchored_starts.rxt:939	--features all --encoding=utf8	283f3d616229283f3c3d616229617c5e64
+tests/shown/anchored_starts.rxt:954	--features all	5e23617c5c732362
+tests/shown/anchored_starts.rxt:967	--features all --encoding=utf8	5e23617c5c732362

@@ -334,8 +334,8 @@ fi
 # populations: a floor of 1 would have passed at 13 just as happily. If the
 # corpus or the emitter legitimately moves this number, UPDATE THE PIN
 # DELIBERATELY -- that edit is the point, not an obstacle.
-# 20 -> 21 (2026-12-27, [ENG-ABS-CARET] U-A4): `(?m)a$|^b` is searched in one pass and reads its accept by the
-# next byte's class; it was on the attempt scan, which has none of these.
+# 20 -> 21 (2026-12-27, [ENG-ABS-CARET] U-A4): `(?m)a$|^b` is searched in one pass, and that loop asks
+# rx_forward_is_accepting_by_class for the byte in hand. The attempt scan's table, rx_is_accepting_by_class, is not counted here.
 MLINE_LIVE_EXPECT="${MLINE_LIVE_EXPECT:-21}"
 if [ "$nlive" -eq "$MLINE_LIVE_EXPECT" ]; then
     ok "population: $nlive of $npat patterns carry a live scan-avoidance mechanism, matching the pin -- each mechanism is detected by grepping the artifact, so a stale grep shows up here as an UNDERCOUNT rather than as silence"

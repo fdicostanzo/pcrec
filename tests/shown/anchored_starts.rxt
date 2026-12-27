@@ -859,6 +859,97 @@ n "abd"
 ms 1 "dabc" 3 4
 mg "abc ; abc ; abc" 3
 
+pattern (?<=ab)c|\Ad
+features all
+m "-- abc --" 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 12 13
+n "acd"
+n ""
+m "d" 0 1
+m "dabc" 0 1
+n "abd"
+ms 1 "dabc" 3 4
+ns 1 "dd"
+mg "abc ; abc ; abc" 3
+
+# pcre2-only
+pattern (?<=ab)c|\Ad
+features all
+encoding utf8
+m "-- abc --" 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 12 13
+n "acd"
+n ""
+m "d" 0 1
+m "dabc" 0 1
+n "abd"
+ms 1 "dabc" 3 4
+ns 1 "dd"
+mg "abc ; abc ; abc" 3
+
+pattern (?<!ab)c|^d
+features all
+m "-ac --" 2 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ac \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 12
+n "abc"
+n ""
+m "d" 0 1
+m "c" 0 1
+m "dc" 0 1
+n "abd"
+m "abcc" 3 4
+ms 1 "dc" 1 2
+ns 2 "abc"
+ns 1 "dd"
+mg "ac ; ac ; ac" 3
+
+# pcre2-only
+pattern (?<!ab)c|^d
+features all
+encoding utf8
+m "-ac --" 2 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ac \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 12
+n "abc"
+n ""
+m "d" 0 1
+m "c" 0 1
+m "dc" 0 1
+n "abd"
+m "abcc" 3 4
+ms 1 "dc" 1 2
+ns 2 "abc"
+ns 1 "dd"
+mg "ac ; ac ; ac" 3
+
+# pcre2-only
+pattern (?=ab)(?<=ab)a|^d
+features all
+m "d --" 0 1
+m "d \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+n "ab"
+n ""
+m "abab" 2 3
+m "dab" 0 1
+n "xd"
+ns 1 "dd"
+ms 2 "abab" 2 3
+mg "d ; d ; d" 1
+
+# pcre2-only
+pattern (?=ab)(?<=ab)a|^d
+features all
+encoding utf8
+m "d --" 0 1
+m "d \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+n "ab"
+n ""
+m "abab" 2 3
+m "dab" 0 1
+n "xd"
+ns 1 "dd"
+ms 2 "abab" 2 3
+mg "d ; d ; d" 1
+
 # pcre2-only
 pattern ^#a|\s#b
 features all

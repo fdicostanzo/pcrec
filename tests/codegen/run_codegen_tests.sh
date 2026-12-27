@@ -382,6 +382,24 @@ if gen caret '^a|b' && gen caretoff '^a|b' -fno-one-pass-caret; then
     fi
 fi
 
+# such a `^` beside a lookbehind of two characters: the DFA by default, which
+# --engine=dfa accepts, and the VM with the switch, which --engine=dfa then
+# refuses (tuning.md §2.32 row 2, §2.64; the answers: tests/shown/anchored_starts)
+lbcaret=0
+for pat in '(?<=ab)c|^d' '(?<=ab)c|\Ad' '(?<!ab)c|^d' '(?=ab)(?<=ab)a|^d'; do
+    lbok=1
+    for how in 'dfa --engine=auto' 'dfa --engine=dfa' 'vm -fno-one-pass-caret'; do
+        # shellcheck disable=SC2086
+        gen lbcaret "$pat" --features lookaround,assertions ${how#* } 2>/dev/null || { lbok=0; continue; }
+        grep -q "^#define RX_ENGINE \"${how%% *}\"" "$WORKDIR/lbcaret.c" || { bad "lookbehind beside ^: '$pat' ($how) is not on the ${how%% *} engine"; lbok=0; }
+    done
+    if pcrec_run "$PCREC" -p rx --features lookaround,assertions -fno-one-pass-caret --engine=dfa -o /dev/null --pattern "$pat" >/dev/null 2>&1; then
+        bad "lookbehind beside ^: '$pat' compiles under -fno-one-pass-caret --engine=dfa"; lbok=0
+    fi
+    lbcaret=$((lbcaret + lbok))
+done
+[ "$lbcaret" -eq 4 ] && ok "engine selection: 4 lookbehinds beside a ^ on some branches are on the DFA by default and under --engine=dfa, on the VM with -fno-one-pass-caret"
+
 # ---- OS-1: case-insensitivity FOLDS, it does not become an engine ---------
 # D18 predicted case 1 for this dimension: the option changes what the
 # automaton is built FROM, not how it runs. These checks assert that in the
