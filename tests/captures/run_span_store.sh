@@ -10,8 +10,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
-PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
-HARNESS_BIN="${HARNESS_BIN:-$(dirname "$PCREC")/pcrec-harness}"
+PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"; BIN_DIR="$(dirname "$PCREC")"
+HARNESS_BIN="${HARNESS_BIN:-$BIN_DIR/pcrec-harness}"
 export CC JOBS="${JOBS:-${PROCS:-$(bash "$ROOT_DIR/tests/lib/procs_default.sh")}}"
 [ -x "$HARNESS_BIN" ] || { echo "FAIL: span-store: no $HARNESS_BIN, run \`make\` first" >&2; exit 1; }
 # [K37] a bound for a hang; every compile has its own inside.

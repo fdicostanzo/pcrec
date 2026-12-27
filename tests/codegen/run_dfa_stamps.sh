@@ -258,7 +258,7 @@ read_artifact() {
         # D172 S3 THE COVER WALK: the report of [c, c + k) off the kit candidate
         # (emit_cover: emit_search_success over `scan_position`, its only caller
         # with that start); no machine runs in it
-        /capture_spans\[0\]\[0\] = \(ptrdiff_t\)scan_position; capture_spans\[0\]\[1\] = \(ptrdiff_t\)scan_position \+ [0-9]+;/ \
+        /capture_spans\[0\]\[0\] = \(ptrdiff_t\)scan_position; \*\(unsigned __PTRDIFF_TYPE__ \*\)&capture_spans\[0\]\[1\] = \(unsigned __PTRDIFF_TYPE__\)\(\(ptrdiff_t\)scan_position \+ [0-9]+\);/ \
                                                { cover = 1 }                    # emit_cover
         /const void \*q = memchr\(subject \+ start, /   { pf_at = 1 }           # emit_attempt: D63 attempt skip
         /const void \*q = memchr\(subject \+ scan_position, / {                 # emit_unanchored: the memchr arm
