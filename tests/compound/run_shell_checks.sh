@@ -84,12 +84,14 @@ pcrec_run "$PCREC" --features all -p a_f -o "$W/n.c" --pattern "$WIT" 2>"$W/n.er
 # is read off the compiler's own measure: N_p, the plain artifact's size (the
 # figure a degrade compile at the floor refuses with, the compound having been
 # dropped first), N_c, the compound's (what --size-cap=refuse quotes at N_p+1).
+# All under -fno-one-pass-caret: searched in one pass the plain artifact is another
+# one, larger, and the size of the refusal would not be its size.
 lsrcs=$(pcrec_lib_srcs "$ROOT_DIR" | tr '\n' ' ')
 size_of() { sed -n 's/^pcrec: pattern too large: \([0-9]*\) bytes.*/\1/p' "$1" | head -1; }
 # shellcheck disable=SC2086
 if "$CC" -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" -DPCREC_MAX_EMIT_BYTES=1000 \
         -o "$W/pcrec_low" "$ROOT_DIR/cli/main.c" $lsrcs 2>"$W/low.err"; then
-    low() { pcrec_run "$W/pcrec_low" --features all -p rx "$@" --pattern "$WIT"; }
+    low() { pcrec_run "$W/pcrec_low" --features all -fno-one-pass-caret -p rx "$@" --pattern "$WIT"; }
     low -o "$W/x.c" 2>"$W/np.err"; np=$(size_of "$W/np.err")
     low --size-cap=refuse --max-emit-bytes=$(( ${np:-0} + 1 )) -o "$W/x.c" 2>"$W/nc.err"
     nc=$(size_of "$W/nc.err")
@@ -98,7 +100,7 @@ if "$CC" -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" -DPCREC_MAX_EMIT_BYT
         # the lever's plain artifact (the default build's: a cap is raise-only,
         # so it differs from the low build's only in RX_MAX_EMIT_BYTES)
         mkdir -p "$W/p" "$W/d"     # one basename: the .c includes its .h by name
-        pcrec_run "$HARNESS" --harness=no-compound --features all -p rx \
+        pcrec_run "$HARNESS" --harness=no-compound --features all -fno-one-pass-caret -p rx \
             -o "$W/p/rx.c" --pattern "$WIT" 2>/dev/null
         if low --max-emit-bytes=$cap -o "$W/d/rx.c" 2>"$W/d.err"; then
             norm() { sed -e 's/^#define RX_COMPOUND ".*"$/#define RX_COMPOUND/' \

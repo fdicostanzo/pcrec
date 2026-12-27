@@ -218,7 +218,7 @@ if gen anch '^abc$'; then
     fi
 fi
 # A pattern anchored on only ONE branch must NOT get the fast path.
-if gen partanch '^a|b'; then
+if gen partanch '^a|b' -fno-one-pass-caret; then
     if grep -q 'start_max = 0' "$WORKDIR/partanch.body"; then
         bad "anchored fast path: '^a|b' wrongly anchored (only one branch has ^)"
     else
@@ -372,12 +372,13 @@ if gen eolpre 'a*b$' -fno-rev-end; then
     fi
 fi
 
-# ^ patterns legitimately stay on the attempt engine (documented limitation)
-if gen caret '^a|b'; then
-    if grep -q 'for (start = search_from' "$WORKDIR/caret.body"; then
-        ok "engine selection: partially-^-anchored pattern uses the attempt engine"
+# a pattern with ^ on some branches is searched in one pass; the switch gives
+# it back to the attempt engine (docs/spec/tuning.md §2.64)
+if gen caret '^a|b' && gen caretoff '^a|b' -fno-one-pass-caret; then
+    if grep -q 'for (start = search_from' "$WORKDIR/caretoff.body" && ! grep -q 'for (start = search_from' "$WORKDIR/caret.body"; then
+        ok "engine selection: a partially-^-anchored pattern is searched in one pass, and by the attempt engine under -fno-one-pass-caret"
     else
-        bad "engine selection: '^a|b' unexpectedly on the unanchored engine (^ needs a reverse BOT variant)"
+        bad "engine selection: '^a|b' is on the attempt engine by default, or not on it under -fno-one-pass-caret"
     fi
 fi
 
@@ -480,7 +481,7 @@ fi
 #
 # It buys two things at once. It proves the output contract compiles, and it
 # is the positive+negative control for `body()`: engine A ('.*=.*') has skip
-# tables and engine B ('^a|b') has none, so a scoped grep must find them in A
+# tables and engine B ('^a|b' on the attempt engine) has none, so a scoped grep must find them in A
 # and NOT in B. A `body()` that returned the whole file would fail the B
 # check; one that returned nothing would fail the A check. Neither can pass
 # by accident, which is what the 256-branch-control lesson in CLAUDE.md is
@@ -511,7 +512,7 @@ if [ "${LINTGEN:-0}" = "1" ]; then GENCFLAGS="$GENCFLAGS -fanalyzer"; fi
 if ! command -v "$CC" >/dev/null 2>&1; then
     bad "multi-engine: no C compiler ($CC) — this block cannot be skipped silently"
 elif pcrec_run "$PCREC" -p rx -fno-scan-edge -o - --pattern '.*=.*' > "$WORKDIR/multi.c" 2>/dev/null \
-  && pcrec_run "$PCREC" -p rx -o - --pattern '^a|b'  > "$WORKDIR/engb.c"  2>/dev/null \
+  && pcrec_run "$PCREC" -p rx -fno-one-pass-caret -o - --pattern '^a|b'  > "$WORKDIR/engb.c"  2>/dev/null \
   && body "$WORKDIR/engb.c" rx_search "$WORKDIR/engb.body"; then
     # rename engine B's entry point; every other symbol in the body is
     # function-local and deliberately left untouched
@@ -875,7 +876,8 @@ ts1_one "memchr prefilter"  'needleXYZW'
 ts1_one "bitmap prefilter"  '(error|warning|fatal)'
 ts1_one "skip states"       '.*=.*'
 ts1_one "EOL engine"        '.*=.*$'
-ts1_one "attempt engine"    '^a|b'
+ts1_one "attempt engine"    '^a|b' -fno-one-pass-caret
+ts1_one "one-pass caret"    '^a|b'
 ts1_one "fully anchored"    '^abc$'
 ts1_one "never matches"     '[^\x00-\xff]'
 ts1_one "case-folded"       'Hello|World' -i
@@ -884,7 +886,7 @@ ts1_one "emit-main"         'abc' --emit-main
 if [ "$ts1_files" -lt 12 ]; then
     bad "TS-1: only $ts1_files emitted files scanned — the sweep is not covering the emission shapes it claims to"
 elif [ "$ts1_bad" -eq 0 ]; then
-    ok "TS-1: $ts1_files emitted files across 9 emission shapes — every static is const, no non-reentrant libc"
+    ok "TS-1: $ts1_files emitted files across 10 emission shapes — every static is const, no non-reentrant libc"
 fi
 
 # ---- [M4.4] structural checks (match_api_m4.md §11 item 9, D42.2/D44.5) ----

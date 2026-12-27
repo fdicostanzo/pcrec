@@ -1,0 +1,87 @@
+# caretua4: the one-pass `^` search is on by default
+
+## Summary
+
+- **Built:** a pattern with `^` on only some branches is searched in one pass by default. `-fno-one-pass-caret` (`PCREC_NO_ONE_PASS_CARET`, bit 60) brings the old search back for a pattern, to the byte. 26 of the 64 flag positions were free; 25 are now.
+- **Not built, by rule: the look before a repeated library call.** Every such call is written by the kit, so it is R-66's. The census, the count of movers and a trial patch are below. D243 wants it in first: land this after the kit's change.
+- **Movers**, of 6,879 corpus patterns: 124 (byte) and 125 (utf8). 97 of each get another search; the rest are split patterns that gain an `#include` line nobody needs. Captures off: 134 and 135. `--engine=vm`: none.
+- **Answers:** @@ANS@@
+- **K199 and K238 are narrowed, not closed.** Cured where the search applies; both headings name what is left.
+- **The guide says a tenth, not a quarter.** The design's rule of thumb ("more than a quarter of the text inside matches") does not hold against the night's times.
+
+## Decisions
+
+- **No abi step** (D207). No interface or scaffolding byte moves, only which search a pattern gets. 122 stays the next number and no reader of it moved.
+- **The deny is a cell of the scan-choice table,** not a test beside it, and `--list-axes` has a new axis `scan-choice` that lists the table's seven rows. Before, no listing showed why a pattern is on the attempt scan.
+- **`--harness=one-pass-caret` stays, as a trace:** it prints how a first run ended and moves no byte. Checks that used "without the lever" as their control now use the switch.
+- **"A tenth".** The night's find-all cells at 4 KiB, time over the old search's, by the share of the text inside matches (`share.py`):
+
+| share | cells | median | slower than before |
+|---|---|---|---|
+| under 2 % | 135 | 0.41 | 28 % |
+| 2 to 5 % | 139 | 0.89 | 45 % |
+| 5 to 10 % | 4 | 1.68 | 3 of 4 |
+| 10 to 40 % | 36 | about 1.6 | most |
+| over 50 % | 334 | 1.8 | 92 % |
+
+  Most cells between 5 and 40 % are a reviewer's made-up patterns; the four of our listed patterns there read 0.7. So "a tenth" is a hint to measure, and the guide says so.
+- **The guide's four slow texts carry times** (11, 9, 7 and 200 times), the worst of the night and of caretwhy. By the cycles below the third should fall to about 3 when the kit's change is in (not timed): one line to edit then.
+- **Six existing witnesses keep their old meaning by taking the switch:** they test the attempt scan, a compound under a size cap, or a first run that ended, and their patterns now move.
+- **The mech shard table keeps 120 shards.** `cloud_reweight.sh mech` writes 90 again, the count that reached the 180-minute wall (bfd9754d4): the kinds table still says three waves and a set-up of 35 s. I ran the planner by hand with 120. Worth a fix of the kinds row.
+
+### For the kit: R-66's evidence
+
+**Rule:** a find asked from inside a loop, whose position is overwritten in place, looks at the byte it stands on before it calls. A search's one first call stays.
+
+| writer in memfn/src | repeats? |
+|---|---|
+| `pf_memchr_use`, pffind.c: the start state's hop, the start filter, the landmark walk's next hit | yes, always. BOTH texts of the report come from here |
+| `memchr_body`, ofsskip.c: the offset-skip and run functions | yes, in the verify loop |
+| `wf_b_memchr`, window_find.c: the window search | yes, in the retry loop |
+| `landmark()` under PC1, precheck.c | yes, over the landmark's hits. Not in the trial |
+| `pf_memchr_back` (the `(?m)^` jump); `ofs_pair_text` | they look already |
+| `landmark()` under PC2, `gate`, `set_rest` | one call a search: leave |
+
+**Movers if all three are changed** (6,879 patterns; `census.py`), patterns without a start anchor / with one:
+
+| arm | `pf_memchr_use` | `memchr_body` | window | any |
+|---|---|---|---|---|
+| byte | 931 / 0 | 881 / 48 | 736 / 1 | 2,446 / 49 |
+| byte, no captures, this branch's search on | 892 / 10 | 748 / 40 | 894 / 23 | 2,450 / 73 |
+| utf8 | 1,051 / 0 | 951 / 48 | 760 / 1 | 2,638 / 49 |
+| utf8, no captures, this branch's search on | 1,011 / 10 | 838 / 40 | 914 / 22 | 2,639 / 72 |
+
+So the change is about patterns WITHOUT `^` far more than with it: for the one writer the two texts need, about 900 to 1,050 against 10. The rule holds for them too (the call repeats), but the timing owed is theirs.
+
+**Instructions a byte**, only `pf_memchr_use` changed (`look_cost.py`; one run each, 64 KiB, answers equal; the cycle column is a hint):
+
+| pattern, text | instructions, before to after | cycles |
+|---|---|---|
+| `(?:^\|x)q[^;]*;(?:$\|\s)` on `xqa;` then `q` | 67.1 to 40.1 | 20.2 to 8.2 |
+| `(?:^\|\W).*=\d(?:$\|\s)` on `=a=a..=7` | 71.1 to 59.1 | 17.6 to 13.2 |
+| `.*=\d(?:$\|\s)` on the same | 42.6 to 31.1 | 11.3 to 5.6 |
+| the first two on the specification and on source | 1.00, 1.01 times | same |
+| `t[a-z]+\d` on the specification / on source | 1.03, 1.03 times | 3.30 to 3.42 / 2.85 to 3.04 |
+| `e[a-z]*@[a-z@]*;` on the specification | 1.04 times | 0.40 to 0.42 |
+
+The last three rows are the price where the call does move on: 3 to 4 % more instructions. Trial patch, evidence and not a method: `caretua4_evidence/look_trial.patch.txt`.
+
+## Checks run
+
+| check | result |
+|---|---|
+| `movers.py`: 6,879 patterns, 6 option sets, exit code + C + messages | with the switch: today's main, 0 different. By default: today's main under its lever, 0 different |
+| `one_pass_caret_check.py` | @@OPC@@ |
+| answers, `caretua3_evidence/answers.py` | @@ANSROWS@@ |
+| K199, K238 (`kcount.py`) | a match's byte at the end of 32 KiB: 3,068 million instructions, now 266 thousand. "Exactly here" at 32 KiB: 655 thousand, now 57 |
+| S5770 (the deny not read), S5771 (the listing without the switch) | detected, detected |
+| every sabotage row still reaches its place | @@REACH@@ |
+| local sections | @@LOCAL@@ |
+
+- **The start filter's own guard** ([dfa-bot], sound-F2) assumed that a pattern that asks "is this the text's start?" is never on the one-pass scan. It is now. The machine carries that question as a start state of its own (U-A3's `present` row), and the build refuses if the filter's premise fails. The check now asks both halves.
+- **Tests added** (tests/shown/anchored_starts, libpcre2's answers): 10 patterns in both encodings, among them the three of the brief the corpus lacked (`(?:^|\W)foo`, `(?:^|,)foo`, `^\w+`) and K199's two open shapes. Every pattern in caretwhy's list was already there.
+- **Not done:** no timing. Nothing here was run with the kit's change in.
+
+## State at handoff
+
+@@STATE@@

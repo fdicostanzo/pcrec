@@ -1431,8 +1431,11 @@ for wp in '(?<=ab)c|^d' '(?<=bb)c(?1)(?=(^a|b)c)'; do
     got="$("$TIMEOUT_BIN" 120 "$PCREC" --features all --no-captures --engine=dfa -fno-one-pass-caret -p rx -o "$WORKDIR/sc.c" --pattern "$wp" 2>&1)"
     [ "$got" = 'pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)' ] ||
         sbad="$sbad '$wp' --engine=dfa says [$got];"
-    "$TIMEOUT_BIN" 120 "$PCREC" --features all --no-captures --engine=dfa -p rx -o "$WORKDIR/sc.c" --pattern "$wp" > /dev/null 2>&1 ||
-        sbad="$sbad '$wp' --engine=dfa is refused by default;"
+    got="$("$TIMEOUT_BIN" 120 "$PCREC" --features all --no-captures --engine=dfa -p rx -o "$WORKDIR/sc.c" --pattern "$wp" 2>&1)"
+    case "$wp" in   # the second holds a lookahead the DFA cannot host either
+        *'(?1)'*) [ "$got" = 'pcrec: (?=...) requires the VM engine, which --engine=dfa excludes (pattern offset 12)' ] ;;
+        *)        [ -z "$got" ] ;;
+    esac || sbad="$sbad '$wp' --engine=dfa says by default [$got];"
 done
 if [ "$nsc" -ne 21 ] || [ -n "$sbad" ]; then
     bad "[facts-scan] which scan a pattern takes:${sbad:- $nsc patterns read, want 21}"
