@@ -30126,3 +30126,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 17:15 LANE caretua5 delivered b034786bb, accepted, closed: r405's F1-F7; the listing is held with its artifact; 82,716 compiles, 0 bytes moved. Lands after R-66.
 - 17:15 LANES refloop (opus; r403 F3, loops K265 declines without need, on lane/stackd27) and k271 (opus; the dear one-pass attempts, on lane/caretua5). CRITIC r408 (sonnet, small) on caretua5. shown5 at ef6e3aa4f, rxtsource green.
 - 17:16 shown5 ef6e3aa4f: test-rxtsource and test-compound green; ready, lands after the stack.
+- 17:17 KIT ran lane/mactools 9d3eb761d on the real Mac (gcc-16, arm64): no failures. doc-lint rc 0; SIMD facts 1570 checks, answers/paths/plants SKIP (x86 arms); compile_class_selftest rc 0; simdfloor 41,543 passed. K267, K268, K270 confirmed there; K269 has no platform part.
