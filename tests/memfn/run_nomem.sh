@@ -43,7 +43,7 @@ for build in plain trace; do
             || { echo "FAIL: [R-59] $build: $f does not compile"; rc=1; }
     done
     # shellcheck disable=SC2086
-    if ! "$CC" -O1 -std=gnu11 -Wall -Wextra -Werror $ddef -I"$KITDIR/include" \
+    if ! "$CC" -O1 -std=gnu11 -Wall -Wextra -Werror $ddef -I"$KITDIR/include" -I"$KITDIR/src" \
             -o "$d/nomem_check" "$ROOT_DIR/tests/memfn/nomem_check.c" "$d"/*.o; then
         echo "FAIL: [R-59] $build: nomem_check does not link"
         rc=1

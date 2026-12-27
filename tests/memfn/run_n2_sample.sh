@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tests/memfn/run_n2_sample.sh — [MEMFN-ROWCON] N2's zero rules on a SAMPLE
-# (lane m7fix, 2026-10-08). Opt-in (no make target, not in TEST_SECTIONS);
-# the mech arm `n2sample` runs it on a sabotaged tree.
+# (lane m7fix, 2026-10-08). `make test-memfn-n2sample`, a `make test` section
+# since K229; the mech arm `n2sample` runs it on a sabotaged tree.
 #
 # The full census (docs/design/memfn/probes/rowcon/n2_census.sh: every
 # --list-axes arm x both comment tiers x the whole corpus) is a slot run.

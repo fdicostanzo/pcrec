@@ -12,8 +12,8 @@
 # Fields: id <TAB> old <TAB> new <TAB> status (REACH | UNREACHED reason). `-` : nothing to drop.
 A-empty	return x->d->a[x->ai].any_empty;	return 0;	REACH
 A-parked	return p->present && p->yes && p->ycore;	return 0;	REACH
-A-model	return m->f0 >= 0 && m->any_scan;	return 0;	REACH
-A-mass	return x->d->a[x->ai].any_stop;	return 0;	REACH
+A-model	return entry_is(x, MF_ENTRY_RESEED) && m->f0 >= 0 && m->any_scan;	return 0;	REACH
+A-mass	return entry_is(x, MF_ENTRY_NONE) && x->d->a[x->ai].any_stop;	return 0;	REACH
 A-floor	-	-	UNREACHED the walk's fallback IS the floor row: dropping it changes nothing by construction
 M-one	return x->d->na == 1;	return 0;	UNREACHED the walk's fallthrough chooses alternative 0, the one alternative M-one chooses: dropping it changes nothing by construction
 MARGIN	return l < r || (l == r && kit_tie_reseeds(T_MARGIN));	return 0;	REACH
@@ -34,8 +34,8 @@ C-own	-	-	UNREACHED applied by `plan_of` (phase 2), not by the plan face
 C-asc	"C-asc",   c_always,	"C-asc",   pur_never_d,	UNREACHED C-run orders the plan first (it calls c_asc, idempotent), and it always holds
 C-text	-	-	UNREACHED applied by the test's renderer (phase 2, `wf_test_to`), not by the plan face
 +C-member(verify-NO)	return r->verify == MF_VERIFY_NO ?	return 0 ?	REACH
-E_FUNC	[E_FUNC]    = { e_legacy_holds,	[E_FUNC]    = { pur_never_v,	REACH
-E_STMT	[E_STMT]    = { e_legacy_holds,	[E_STMT]    = { pur_never_v,	REACH
+E_FUNC	[E_FUNC]    = { e_func_holds,	[E_FUNC]    = { pur_never_v,	REACH
+E_STMT	[E_STMT]    = { e_stmt_holds,	[E_STMT]    = { pur_never_v,	REACH
 E_FIND	[E_FIND]    = { e_find_holds,	[E_FIND]    = { pur_never_v,	REACH
 E_GENERIC	[E_GENERIC] = { e_generic_holds,	[E_GENERIC] = { pur_never_v,	REACH
 RK_FIND	{ E_FIND, REN_FRAME, "E-find", NULL }	{ E_FIND, 0, "E-find", NULL }	REACH

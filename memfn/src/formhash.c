@@ -478,6 +478,16 @@ static void fh_site(const mf_form_entry *e, mf_site *s)
     s->pred.plan_hint = MF_NO_PRED;
 }
 
+/* mf_emit, its out-of-memory answer kept in *nomem: fh_render's `rc` is one
+ * nonzero for every failure (an MF_TRACE kit's emit takes heap, memfn.h). */
+static int fh_emit(mf_art *art, const mf_site *s, const mf_hooks *h, mf_sink *body,
+                   mf_sink *file, mf_result *res, int *nomem)
+{
+    int rc = mf_emit(art, s, h, body, file, res);
+    if (rc == MF_NOMEM) *nomem = 1;
+    return rc;
+}
+
 /* THE ONE RENDERER: entry `e`'s site text (the file sink's text, then the
  * body's) into `all`, and the kit row its facts reached into *row (NULL:
  * the shape has no row). 0, or -1 (a kit refusal, the scratch arena's block
@@ -547,7 +557,7 @@ static int fh_render(const mf_form_entry *e, nbuf *all, const char **row, size_t
         h->miss = MF_MISS_N;
         h->on_miss = e->on_miss;
         h->table_name = e->table ? fh_table : NULL;
-        if (mf_emit(art, s, h, &sb, &sf, res) || mf_art_end(art, NULL)) goto out;
+        if (fh_emit(art, s, h, &sb, &sf, res, &nomem) || mf_art_end(art, NULL)) goto out;
         *row = art->sites[res->handle - 1].arm->id;
         break;
     case MF_FH_WINDOW: {
@@ -584,7 +594,7 @@ static int fh_render(const mf_form_entry *e, nbuf *all, const char **row, size_t
         s->alts = &w->al;
         h->miss = MF_MISS_N;
         h->fn_name = fh_fn;
-        if (mf_emit(art, s, h, &sb, &sf, res) || mf_art_end(art, NULL)) goto out;
+        if (fh_emit(art, s, h, &sb, &sf, res, &nomem) || mf_art_end(art, NULL)) goto out;
         /* the row reached: the MEMFN_FORMS token at a level (it lives in the
            scratch arena: compared, the entry's own static row returned), else
            the FIND slot's row that decided E-find's stop (OFS's rule) */
@@ -608,7 +618,7 @@ static int fh_render(const mf_form_entry *e, nbuf *all, const char **row, size_t
         s->pred.need = MF_REQUIRED;
         if (strlen(e->bytes) > sizeof w->mask) goto out;
         fh_run(e, &s->pred.term[0], w->mask);
-        if (mf_emit(art, s, h, &sb, &sf, res) || mf_flush_helpers(art, &sf) ||
+        if (fh_emit(art, s, h, &sb, &sf, res, &nomem) || mf_flush_helpers(art, &sf) ||
             mf_art_end(art, NULL))
             goto out;
         /* the arm that rendered must be the run compare's (an earlier arm of
@@ -659,7 +669,7 @@ static int fh_render(const mf_form_entry *e, nbuf *all, const char **row, size_t
         h->start = sh->lo;
         h->fn_name = fh_fn;
         art->fn_body = NULL;
-        if (mf_emit(art, s, h, &sb, &sf, res) || mf_art_end(art, NULL)) goto out;
+        if (fh_emit(art, s, h, &sb, &sf, res, &nomem) || mf_art_end(art, NULL)) goto out;
         if (strcmp(art->sites[res->handle - 1].arm->id, "precheck")) goto out;
         *row = art->fn_body;
         break;
@@ -686,7 +696,7 @@ static int fh_render(const mf_form_entry *e, nbuf *all, const char **row, size_t
         h->miss = MF_MISS_N;
         h->fn_name = fh_fn;
         fh_puts(&body, "pos = ");
-        if (mf_emit(art, s, h, &sb, &sf, res) || mf_art_end(art, NULL)) goto out;
+        if (fh_emit(art, s, h, &sb, &sf, res, &nomem) || mf_art_end(art, NULL)) goto out;
         fh_puts(&body, ";\n");
         if (strcmp(art->sites[res->handle - 1].arm->id, "ofsskip")) goto out;
         /* the MEMFN_FORMS token lives in the scratch arena: compared here,

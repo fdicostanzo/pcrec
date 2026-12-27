@@ -1,6 +1,6 @@
 /* mf_begin_work.c — how many strcmp calls one mf_art_begin makes (K223, R-61).
  *
- * usage: mf_begin_work N [dup]
+ * usage: mf_begin_work N [dup] | mf_begin_work small
  *
  * Hands the kit N measured rows with N distinct `kit.` keys (in a shuffled
  * order, so no ordering lets a scan end early) and prints
@@ -8,7 +8,10 @@
  * made during the call, E the art's error text ("-" for none). With `dup` the
  * last row repeats the first row's key, which the kit must refuse as "a key
  * twice" (the control: the check is still there, and still finds a twin at
- * the far end).
+ * the far end). `small` hands it three sets of two and three rows and prints
+ * `MFSMALL <set> err=E` for each: a key twice in a set of two, a key twice
+ * before a bad value, and a bad value between two equal keys, whose first
+ * refusal in row order is the value's.
  *
  * It defines its own strcmp, which the library's objects bind to (the same
  * way strstr_work.c binds strstr). A row read against every earlier row is
@@ -47,8 +50,37 @@ static void *a_alloc(void *u, size_t n)
     return p;
 }
 
+/* One mf_art_begin over rows whose keys are `keys`' letters; a capital's row
+ * carries a value over MF_MEASURE_MAX. */
+static void small_set(const char *keys)
+{
+    static char key[3][8];
+    mf_measure rows[3];
+    uint32_t n = 0;
+    for (; keys[n]; n++) {
+        const int bad = keys[n] >= 'A' && keys[n] <= 'Z';
+        snprintf(key[n], sizeof key[n], "kit.%c", keys[n]);
+        rows[n] = (mf_measure){ .key = key[n], .value_e6 = bad ? MF_MEASURE_MAX + 1 : 1000000,
+                                .unit = "ns", .source = "", .noise_state = MF_NOISE_UNMEASURED };
+    }
+    mf_measures ms = { .id = "small", .rev = 1, .values_digest = "0000000000000000",
+                       .cls = "c", .tier = "synthetic", .nrows = n, .rows = rows };
+    mf_arena ar = { NULL, a_alloc };
+    mf_art *art = mf_art_begin(&ar, "mf", 0, &ms, NULL);
+    const char *err = art ? mf_art_error(art) : "no art";
+    printf("MFSMALL %s err=%s\n", keys, err ? err : "-");
+}
+
 int main(int argc, char **argv)
 {
+    if (argc == 2 && !strcmp(argv[1], "small")) {
+        small_set("aa");
+        small_set("aaB");
+        small_set("aBa");
+        for (size_t i = 0; i < nblocks; i++) free(blocks[i]);
+        free(blocks);
+        return 0;
+    }
     if (argc < 2 || argc > 3) return 2;
     const size_t n = (size_t)strtoul(argv[1], NULL, 10);
     const int dup = argc == 3 && !strcmp(argv[2], "dup");

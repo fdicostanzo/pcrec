@@ -195,6 +195,33 @@ for row in E-func:$PURITY_TRACED_EFUNC E-generic:$PURITY_TRACED_EGENERIC; do
         echo "FAIL: purity traced: ${row%%:*} defines: $rn != ${row##*:} (0 holds the agreement over nothing)"; tf=$((tf + 1))
     fi
 done
+# K229: NO ROW'S PREDICATE HOLDS WHERE ITS CONTRACT DECLINES THE SITE (the N2
+# sample's rule, tests/memfn/run_n2_sample.sh), on the window family's tables E
+# and A. Two traces: the purity sites above, and `--row-facts`, the frames only
+# E-find's and E-generic's contracts decline (r392 F10), which no purity site
+# states. Each has its population: Table E and A walks read, and for row-facts
+# the walks each half must end in (E-generic serving the expression floor; no
+# row at all under a stated `moved`).
+"$WORK/fxt" --row-facts > "$WORK/rowfacts.log" 2> "$WORK/rowfacts.trace"
+rc=$?
+rfn=$(grep -cE '^MFTRACE END table=wfE .* chosen=E-generic ' "$WORK/rowfacts.trace")
+rfm=$(grep -cE '^MFTRACE END table=wfE .* chosen=- ' "$WORK/rowfacts.trace")
+if [ "$rc" -eq 0 ] && [ "$rfn" -gt 0 ] && [ "$rfm" -gt 0 ]; then
+    echo "ok   row facts: reached, $rfn walks end on E-generic and $rfm on no row"; tp=$((tp + 1))
+else
+    echo "FAIL: row facts: rc $rc, $rfn walks end on E-generic, $rfm on no row (each must be over 0): $(tail -1 "$WORK/rowfacts.log")"; tf=$((tf + 1))
+fi
+for tr in purity_traced rowfacts; do
+    for tab in wfE wfA; do
+        nr=$(grep -cE "^MFTRACE END table=$tab " "$WORK/$tr.trace")
+        nw=$(grep -E "^MFTRACE ROW .*table=$tab .*DECLINED:PRED_HOLDS" "$WORK/$tr.trace" | grep -oE ' row=[^ ]+' | sort | uniq -c | tr -s ' \n' ' ')
+        if [ "$nr" -gt 0 ] && [ -z "$nw" ]; then
+            echo "ok   row facts: $tr $tab: no row's predicate holds where its contract declines ($nr walks)"; tp=$((tp + 1))
+        else
+            echo "FAIL: row facts: $tr $tab: $nr walks; rows whose predicate holds where their contract declines (K229):${nw:- none}"; tf=$((tf + 1))
+        fi
+    done
+done
 "$WORK/fx" --purity-control > "$WORK/control.log" 2>&1
 purity_plant() {   # purity_plant NAME OLD NEW: one-line plant, RED + control moved
     # keyed by content (window_split.md §7.4): the one family file holding the line
@@ -238,8 +265,8 @@ purity_plant() {   # purity_plant NAME OLD NEW: one-line plant, RED + control mo
         echo "FAIL: purity control $name: the planted replies after one define equal this build's, or a print is empty (the plant is not reached)"; tf=$((tf + 1))
     fi
 }
-purity_plant a-mass '    return x->d->a[x->ai].any_stop;' \
-    '    return x->d->a[x->ai].any_stop && !x->d->art->nsites;   /* PURITY PLANT */'
+purity_plant a-mass '    return entry_is(x, MF_ENTRY_NONE) && x->d->a[x->ai].any_stop;' \
+    '    return entry_is(x, MF_ENTRY_NONE) && x->d->a[x->ai].any_stop && !x->d->art->nsites;   /* PURITY PLANT */'
 purity_plant m-parked '    return x->d->na == 2;' \
     '    return x->d->na == 2 && !x->d->art->nsites;   /* PURITY PLANT */'
 bash "$ROOT/tests/memfn/run_purity_reach.sh" "$ROOT" "$WORK" "$CC" "$WORK/fx" > "$WORK/purity_reach.log" 2>&1

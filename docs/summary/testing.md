@@ -29,6 +29,6 @@ progress, so read CI first, push second.
 **Fallback only**: the whole battery on the box, `scripts/fullsuite_job.sh`, 12 to 13 hours.
 
 **Known now (2026-12-25)**: tests/codegen/run_landmark_walk.sh section 3 counts the blocks a search enters, not
-time, so a busy machine cannot turn it red. S668 and S689 are the kit's known reds (K229).
+time, so a busy machine cannot turn it red.
 
 Depth: docs/testing.md; box rules and templates docs/dev/lanes/RUNS.md; the skill `pcrec-test`; planted bugs D69.

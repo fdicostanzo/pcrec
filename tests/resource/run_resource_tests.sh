@@ -1865,7 +1865,9 @@ fi
 # against every earlier row. mf_begin_work.c hands it N distinct keys and counts
 # the strcmp calls it makes (a scan is N(N-1)/2: 31,996,005 at N = 8,000,
 # x4.0 a doubling; a sorted index is about 14 a row, x2.1). The control: a twin
-# of the first row's key at the far end is still refused.
+# of the first row's key at the far end is still refused. Three small sets hold
+# WHICH refusal comes first (r392 F9): `a` twice in a set of two; `a` twice, then
+# a value over the bound (`B`); and that value between the two `a`s.
 mfbegin_calls() {   # $1 N [dup] -> "calls err" of one mf_art_begin
     "$ROOT_DIR/scripts/watchdog" -l mfbegin -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$WORKDIR/mf_begin_work" "$@" > "$WORKDIR/mfbegin.log" 2>/dev/null || { echo "rc$? x"; return; }
     sed -n 's/^MFBEGIN rows=[0-9]* strcmp=\([0-9]*\) err=\(.*\)$/\1 \2/p' "$WORKDIR/mfbegin.log"
@@ -1891,6 +1893,12 @@ if unit_build "$WORKDIR/mf_begin_work" "$SCRIPT_DIR/mf_begin_work.c" -I"$ROOT_DI
                 ok "[K223] mf_art_begin at 2,000 and 4,000 measured rows: $mb1 -> $mb2 strcmp calls; a twin key at the far end refused"
             fi ;;
     esac
+    mbs="$("$ROOT_DIR/scripts/watchdog" -l mfbegin -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$WORKDIR/mf_begin_work" small 2>/dev/null | sed -n 's/^MFSMALL \([a-zB]*\) err=.*\(a key twice\|a value past\).*/\1:\2/p' | tr '\n' ',')"
+    if [ "$mbs" = "aa:a key twice,aaB:a key twice,aBa:a value past," ]; then
+        ok "[K223] mf_art_begin on two equal keys, and with a bad value after or between them: the first refusal in row order each time"
+    else
+        bad "[K223] mf_art_begin on the small sets aa, aaB, aBa answered '$mbs' (expected 'a key twice', 'a key twice', 'a value past')"
+    fi
 else
     bad "[K223] mf_begin_work.c does not build: $(head -c 300 "$WORKDIR/mfbegin.build")"
 fi

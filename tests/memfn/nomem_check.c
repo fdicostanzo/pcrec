@@ -13,18 +13,24 @@
  * Per CASE: one clean call (heap never refused) must answer 0 and makes K
  * heap calls; then for EVERY N in 1..K, the call with its N-th heap call
  * refused must answer exactly MF_NOMEM, write nothing to the caller's rows
- * (a sentinel), strand no block (the live count), and leave the art
- * unpoisoned (a clean call after it answers as the first did). K is held to
- * a floor per case (K35: a case whose path stopped reaching the heap would
- * otherwise pass vacuously).
+ * (a sentinel) and strand no block (the live count); a refused ask must also
+ * leave its art unpoisoned (no mf_art_error, and the same ask on the same
+ * art answers 0). K is held to a floor per case (K35: a case whose path
+ * stopped reaching the heap would otherwise pass vacuously).
  *
  * CASES: ask-none and ask-define (mf_wdecide's NONE and framed DEFINE ask
  * on a window FIND site), form-hash (mf_form_hash over a three-instance
- * id), hash-text (mf_form_hash_text over a text that grows its scratch),
+ * id whose renderer calls no mf_emit), form-pair and form-span (ids rendered
+ * through mf_emit; form-span, the window shape, takes the span lists and the
+ * sink's block for a long line too), hash-cls (mf_form_hash_cls, one
+ * instance), hash-text (mf_form_hash_text over a text that grows its scratch),
  * and define / emit: in a plain build mf_define (and mf_emit) on the same
  * site makes NO heap call (its storage is the caller's arena; K must be 0); in an MF_TRACE
  * build (-DNM_TRACE, the kit built -DMF_TRACE) its trace checks allocate
  * and every refusal answers MF_NOMEM with an "out of memory" error.
+ *
+ * Not a case: the EMIT ask and a STMT frame, which take their heap from the
+ * ask's one allocator and answer through its one last test.
  *
  * Prints `ok`/`FAIL:` lines and `checks passed: N` / `checks failed: M`;
  * exit 1 on any failure.
@@ -35,6 +41,7 @@
 #include <string.h>
 
 #include "memfn.h"
+#include "kit.h"        /* mf_form_hash_cls, a test entry */
 
 /* ---- the counted heap (nomem_inject.h's functions) ---------------------- */
 
@@ -204,8 +211,10 @@ static void t_simd_close(void *u) { (void)u; }
 
 /* ---- the cases ---------------------------------------------------------- */
 
-enum { C_ASK_NONE, C_ASK_DEFINE, C_FORM_HASH, C_HASH_TEXT, C_DEFINE, C_EMIT };
-static const char *const case_name[] = { "ask-none", "ask-define", "form-hash", "hash-text", "define", "emit" };
+enum { C_ASK_NONE, C_ASK_DEFINE, C_FORM_HASH, C_FORM_PAIR, C_FORM_SPAN, C_HASH_CLS, C_HASH_TEXT,
+       C_DEFINE, C_EMIT };
+static const char *const case_name[] = { "ask-none", "ask-define", "form-hash", "form-pair",
+                                         "form-span", "hash-cls", "hash-text", "define", "emit" };
 static char long_text[6000];
 
 /* One call of case `c` on a fresh art; its rc, and the answer's bytes into
@@ -230,9 +239,22 @@ static int run_case(int c, char *ans, size_t cap, const char **err)
                      r.nplan ? (int)r.plan[0] : -1, (int)r.run_member, r.path, r.frame_row);
         else if (!rows_marked())
             snprintf(ans, cap, "ROWS-WRITTEN");
+        else if (mf_art_error(art) ||
+                 mf_wdecide(art, &s, c == C_ASK_NONE ? NULL : &hooks,
+                            c == C_ASK_NONE ? MF_WCALL_NONE : MF_WCALL_DEFINE, &r, &rows))
+            snprintf(ans, cap, "ART-POISONED");
         break;
     case C_FORM_HASH:
         rc = mf_form_hash("settest", ans);
+        break;
+    case C_FORM_PAIR:
+        rc = mf_form_hash("pair", ans);
+        break;
+    case C_FORM_SPAN:
+        rc = mf_form_hash("span-vector", ans);
+        break;
+    case C_HASH_CLS:
+        rc = mf_form_hash_cls("pair", NULL, ans);
         break;
     case C_HASH_TEXT:
         rc = mf_form_hash_text(long_text, ans);
@@ -294,7 +316,7 @@ int main(void)
         }
         long fl = floor_k[c];
         check(k >= fl, "%s: the clean call made %ld heap call(s), under its floor", case_name[c], k);
-        long bad_rc = 0, bad_rows = 0, bad_live = 0, bad_err = 0;
+        long bad_rc = 0, bad_rows = 0, bad_art = 0, bad_live = 0, bad_err = 0;
         for (long n = 1; n <= k; n++) {
             nm_calls = 0;
             nm_fail_at = n;
@@ -308,11 +330,13 @@ int main(void)
                            err ? ": " : "", err ? err : "");
             }
             if (!strcmp(ans, "ROWS-WRITTEN")) bad_rows++;
+            if (!strcmp(ans, "ART-POISONED")) bad_art++;
             if (nm_live != live0) bad_live++;
             if ((c == C_DEFINE || c == C_EMIT) && (!err || !strstr(err, "out of memory"))) bad_err++;
         }
         check(!bad_rc, "%s: %ld refused heap call(s) not answered MF_NOMEM", case_name[c], bad_rc);
         check(!bad_rows, "%s: %ld refused call(s) wrote the caller's rows", case_name[c], bad_rows);
+        check(!bad_art, "%s: %ld refused call(s) poisoned the art", case_name[c], bad_art);
         check(!bad_live, "%s: %ld refused call(s) stranded a block", case_name[c], bad_live);
         check(!bad_err, "%s: %ld refused define(s) without an \"out of memory\" error",
               case_name[c], bad_err);
@@ -320,7 +344,7 @@ int main(void)
         rc = run_case(c, ans, sizeof ans, &err);
         check(rc == 0 && !strcmp(ans, ref), "%s: a clean call after the refusals answers "
               "differently (rc %ld)", case_name[c], rc);
-        if (!bad_rc && !bad_rows && !bad_live && !bad_err)
+        if (!bad_rc && !bad_rows && !bad_art && !bad_live && !bad_err)
             printf("ok   %s: %ld heap call(s), each refused one answered MF_NOMEM\n", case_name[c], k);
     }
     printf("checks passed: %d\nchecks failed: %d\n", passed, failed);
