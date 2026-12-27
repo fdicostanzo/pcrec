@@ -775,6 +775,9 @@ fi
 # Re-pinned at abi 121 ([ENG-TDFA] U4d-iii): VM artifacts gained the stamp
 # line `RX_VM_SEARCH "vm"`. With that one line cut out each still hashes to the
 # pin before it (b827f00d0e8953d9, 9222873e627f508e).
+# Re-pinned for R-66 (lane r66fix, 2026-12-27, program-only, abi 121 unchanged): each artifact
+# gained the prefilter memchr's own-byte line; with `--memfn=no-pf-own-byte` each still hashes to
+# the pin before it (aaea7b8009cfa451, 532569d0a2319e20), the diff being that one line.
 # The tip's DEFAULT of the same patterns differs (the product), so the pins
 # discriminate.
 twin_hash() { # twin_hash DIR ARGS...: the normalized hash of $PUB ARGS -o DIR/a.c, or rcN
@@ -794,10 +797,10 @@ while read -r tflag tpat twant; do
     if [ "$tgot" = "$twant" ]; then twin_ok=$((twin_ok + 1))
     else bad "twin pin: $tflag $tpat hashes $tgot, pinned $twant (the pre-flip default's bytes, b95e667b9; an abi event re-pins)"; fi
 done <<'TWIN_PINS'
--fno-long-lookaround-dfa (?<=ab)c aaea7b8009cfa451
--fno-long-lookaround-dfa (?<=a|bc)c 532569d0a2319e20
--fprefilter (?<=ab)c aaea7b8009cfa451
--fprefilter (?<=a|bc)c 532569d0a2319e20
+-fno-long-lookaround-dfa (?<=ab)c eec5b14aea61727b
+-fno-long-lookaround-dfa (?<=a|bc)c e94de771da29fb17
+-fprefilter (?<=ab)c eec5b14aea61727b
+-fprefilter (?<=a|bc)c e94de771da29fb17
 TWIN_PINS
 [ "$twin_ok" -eq 4 ] && ok "twin pins: the deny and -fprefilter compile (?<=ab)c and (?<=a|bc)c to the pre-flip default's bytes (4 hashes from b95e667b9, abi-normalized)"
 
