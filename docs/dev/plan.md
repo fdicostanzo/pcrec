@@ -286,6 +286,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     trigger: the first pcrec site that states the shape (kit unit 4 or later).
     refs: docs/dev/reviews/2026-12-20-r257-memfn-lc1b.md (SOUND-1); memfn/tests/g2/pctx_oracle/CLAUDE.md
     Charter: a tested run that is not the landmark gates from its run floor (window [max(0, lo + omin), n)), no context, PC2 by role. A G2 draw of that shape needs a run-gate oracle input: a D27 oracle change, so a blinded author or the manager's ruling; or a stated exclusion.
+  - [MEMFN-RENDERPIN] STATE:not-started — a committed per-file fingerprint of the kit's rendered text
+    filed: 2026-12-27 manager (kit's item, review r391 CHECKS-3, R-64 U1 landing)
+    status (2026-12-27): filed; nothing built. The render diff (test-memfn-render) is opt-in and run by hand against a built parent.
+    trigger: the build of R-64's unit U3, the next unit whose claim rests on the render diff (docs/design/memfn/walk_vector.md §8).
+    refs: docs/dev/reviews/2026-12-27-r391-memfn-r64u1-code.md (CHECKS-3); docs/design/memfn/walk_vector.md; [MEMFN]
+    Charter: commit a per-file fingerprint of the kit's rendered set and compare it in a standing `make test` section.
   - [MEMFN-SERVES-ALL] STATE:not-started — ONE MF_SERVES_ALL OVER fields.def FOR THE WHOLE _SERVES FAMILY
     filed: 2026-12-20 manager (r257 house-4, lc1b landing)
     status (2026-12-20): filed; nothing built. PC_SERVES is the ninth hand copy of the field enum among the _SERVES homes; a missed new field declines the rows loudly at the first stating site that reaches pc.

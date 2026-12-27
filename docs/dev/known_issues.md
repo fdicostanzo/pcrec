@@ -17,6 +17,24 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K269 — OPEN (found by the kit's lane r64u1 and journal, 2026-12-27; no plan row: a bug, D203) — TOOLING DEFECT: the spec cite scanner reads `measures S<n>` in prose as a section of measures.md
+
+REPRO (read in the code): `cite_re` (tests/spec_history/spec_cites.py) accepts a doc's bare stem, up to 8 separator characters including a space, then `S<digits>`. So a sentence where the stem is an English word (measures) directly followed by a sabotage id reads as a section of measures.md with that number, and `make test-spec-history` goes red as a dangling cite. It bit r64u1's report and the kit's journal (both reworded).
+
+CLASS: a citation pattern whose short form cannot be told from ordinary words. One regex (`grep -n 'S{1,2}' tests/spec_history/spec_cites.py`: the two lines of `cite_re` and `cites_in`), applied to every stem under docs/spec/, several of them English words (measures, limits, findings, registry, tuning, vars). **Fix shape (class level):** the scanner's bare-`S` form needs a written mark of a cite (the `.md`, or `§`), checked first for how many real cites use the short form.
+
+## K268 — OPEN (found by the kit on the arm64 Mac, 2026-12-27; on a clean tree; no plan row: a bug, D203) — TOOLING DEFECT: compile_class_selftest.py's core-limit call fails on the Mac, so simdfloor does not run there
+
+REPRO (the kit's report, not re-run on Linux): `run_sweep` in tests/memfn/compile_class_selftest.py calls `resource.setrlimit(resource.RLIMIT_CORE, (1, 1))`, which fails on the arm64 Mac. The 1 is deliberate (a piped dump handler ignores 0).
+
+CLASS: a test script makes a host-specific resource call unguarded, so one host's refusal stops the whole check (cross-platform: Linux first-class, the Mac must run or say SKIP). 1 live site (`git grep -n 'setrlimit(resource.RLIMIT_CORE' -- tests memfn/tests scripts`). **Fix shape (class level):** set the limit only where the host accepts it (never above the current hard limit), and say on the check's own output when it did not.
+
+## K267 — OPEN (found by the kit on the arm64 Mac, 2026-12-27; on a clean tree; no plan row: a bug, D203) — TOOLING DEFECT: run_g2_simd.py's host probe builds with `-march=x86-64` on any host, so g2simd does not run on arm64
+
+REPRO (the kit's report; the code read here): `host_skips` (memfn/tests/run_g2_simd.py) compiles its probe with `gcc -march=x86-64` and exits on a failed build, and `main` calls it with no architecture test.
+
+CLASS: an x86-only step run on every host. 3 probe sites (`grep -n 'def host_skips' memfn/tests/run_g2_*.py`): run_g2_any.py and run_g2_mfind.py call theirs only when `platform.machine()` is x86-64, run_g2_simd.py does not. **Fix shape (class level):** the same guard as the two siblings, the x86 levels then listed as SKIPPED by name.
+
 ## K266 — OPEN (found by lane k265, 2026-12-27; repeated by main; IN ALL THREE RELEASES; no plan row: a bug, D203) — WRONG ANSWER: a loop whose body can pass a place empty in two ways, one of them setting a group, is made possessive though a reference after it can tell the ways apart
 
 REPRO (RUN by main, 2026-12-27, on main and on v0.1.0-beta, v0.1.1-beta and v0.2.0-beta alike): `(?:b(?:|())k){2}\1` on `bkbk` answers no match; Python and libpcre2 (the lane's run) answer 0..4. Also `(?:b()??k){2}\1` there, and `(?:b(?:|())k)+c\1` on `bkbkc` (0..5). `(?:b(?:()|)k){2}\1` is right: its first way sets the group. Without the reference the span is right. Right with `--harness=no-possessify`.
