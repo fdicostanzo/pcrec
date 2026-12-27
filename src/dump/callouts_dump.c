@@ -81,16 +81,11 @@ static const char *lc_chain(Ctx *cx, LcChains *c, const Ast *a)
     return sb.p ? sb.p : "-";
 }
 
-typedef struct {
-    StrBuf      rows;
-    const char *target;
-} LcRows;
-
 /* THE HOOK the driver calls on the final attempt's success path: one row
- * per site, in site order. */
-static void lc_hook(Ctx *cx, void *ud)
+ * per site, in site order, in the listing's one section; its input is the
+ * target's name. */
+static void lc_hook(Ctx *cx, PcrecListing *r)
 {
-    LcRows *r = ud;
     LcChains chains = { NULL, NULL };
     const PcrecCodeAt *segs = pcrec_code_segments(cx);
     for (int i = 1; i <= cx->ncallouts; i++) {
@@ -103,7 +98,7 @@ static void lc_hook(Ctx *cx, void *ud)
                          : pcrec_sb_fragf(&cx->arena, "%s:%zu", s->file, s->line);
         }
         const char *cells[LC_NCOLS] = {
-            r->target,
+            r->ud,
             pcrec_sb_fragf(&cx->arena, "%d", a->u.callout->site),
             src,
             lc_bind_name(a->u.callout->bind),
@@ -119,7 +114,7 @@ static void lc_hook(Ctx *cx, void *ud)
                              a->u.callout->textlen)
                  : "-",
         };
-        pcrec_sb_row(&r->rows, cells, LC_NCOLS);
+        pcrec_sb_row(&r->sec[0], cells, LC_NCOLS);
     }
 }
 
@@ -141,7 +136,7 @@ char *pcrec_list_callouts(const char *pattern, const pcrec_options *opt,
 {
     pcrec_options defo;
     pcrec_output out;
-    LcRows r = { { 0 }, target };
+    PcrecListing r = { .ud = target };
 
     pcrec_default_options(&defo);
     if (opt) defo = *opt;
@@ -154,9 +149,9 @@ char *pcrec_list_callouts(const char *pattern, const pcrec_options *opt,
 
     if (pcrec_compile_driver(pattern, &defo, &out, err, NULL, defs,
                              pcrec_rxt_compose, lc_hook, &r, &rin) != 0) {
-        pcrec_sb_free(&r.rows);
+        pcrec_listing_free(&r);
         return NULL;
     }
     pcrec_output_free(&out);
-    return pcrec_sb_take_err(&r.rows, err);
+    return pcrec_sb_take_err(&r.sec[0], err);
 }

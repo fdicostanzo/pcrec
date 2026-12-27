@@ -123,13 +123,22 @@ def summarize(trace):
     return {"ends": ends, "fdroute": fdroute, "wpath": wpath, "parts": parts}
 
 
+def run_ships(sites, arts):
+    """The art one run ships, of its sites and the arts it began: the last begun (failed attempts and compound trial
+    parts begin theirs earlier), but where the sites' arts are out of order the last site's: the parts of a split
+    that was tried begin after their parent, and the parent emits last."""
+    numbers = [s["art"] for s in sites]
+    return numbers[-1] if numbers != sorted(numbers) else max(arts, default=0)
+
+
 def parse(stderr, rates):
     """(sites, shipped): the site records and the number of the art the compile SHIPS (probe.c numbers each
-    `R33RATE` line in the order the arts begin). It is the last one begun: compound trial parts and failed
-    attempts begin theirs earlier (compile_driver walks, then emits; retries are sequential). One case is
-    not: a one-pass `^` search holds its art while a second run builds the match-here entry, then ships the
-    held one ([ENG-ABS-CARET], compile_fitted), so sites of a LOWER art follow sites of a higher."""
+    `R33RATE` line in the order the arts begin). A pattern searched in one pass may be compiled in two runs
+    ([ENG-ABS-CARET], compile_fitted), and WHICH RUN ships is the compiler's word: its trace record `one-pass`
+    of the whole compile says where the first run is over (`ended ..`, `lost-match-here ..`) and `held ships`
+    where that run's art ships after all. Within a run, run_ships()."""
     sites, pending, art_rate = [], [], {}
+    run_sites, run_arts, first, held = 0, [], 0, False
     for raw in stderr.decode("utf-8", "replace").splitlines():
         if raw.startswith("R33RATE "):
             head, _, tab = raw.partition(" rate=")
@@ -137,6 +146,13 @@ def parse(stderr, rates):
             h = hashlib.sha256(tab.encode()).hexdigest()[:16]
             rates.setdefault(h, {"head": head, "rate": None if tab == "none" else [int(x) for x in tab.split(",")]})
             art_rate[art] = h
+            run_arts.append(art)
+        elif raw.startswith("CANDTRACE\tone-pass\t-\t"):
+            how = raw.split("\t")[3]
+            if how == "held ships":
+                held = True
+            elif how.split()[0] in ("ended", "lost-match-here"):
+                first, run_sites, run_arts = run_ships(sites, run_arts), len(sites), []
         elif raw.startswith("R33 "):
             s = json.loads(raw[4:])
             s["trace"] = summarize(pending)
@@ -152,10 +168,25 @@ def parse(stderr, rates):
                 sites[-1]["routed_row"] = f[3] if len(f) > 3 else "-"
             elif sites:
                 sites[-1].setdefault("pres", []).append(f[1:])
-    numbers = [s["art"] for s in sites]
-    if numbers != sorted(numbers):
-        return sites, numbers[-1]
-    return sites, max(art_rate, default=0)
+    return sites, first if held else run_ships(sites[run_sites:], run_arts)
+
+
+def held_check(probe):
+    """Two patterns whose first run ships: the shipped art emits, and only before the second run began. Read off the
+    raw lines, not through parse()'s runs. Returns the failures."""
+    bad = []
+    for pat in (r"(?:^|\s)\p{L}+\d", r"(?:^|x|yy)ERR\p{L}+\.\.(?m:$)"):
+        r = subprocess.run([probe, "--features", "all", "-p", "rx", "-e", "utf8", "-o", "-", "--pattern", pat],
+                           capture_output=True, timeout=120, env=dict(os.environ, PCREC_MF_ROUTE_TRACE="1"))
+        text = r.stderr.decode("utf-8", "replace")
+        one, sep, two = text.partition("CANDTRACE\tone-pass\t-\tlost-match-here ")
+        ships = parse(r.stderr, {})[1]
+        emits = [json.loads(ln[4:])["art"] for ln in one.splitlines() if ln.startswith('R33 {"via":"emit"')]
+        if not sep or "CANDTRACE\tone-pass\t-\theld ships\t" not in two:
+            bad.append("%s: no held art ships any more" % pat)
+        elif not emits or ships != emits[-1] or ('"art":%d,' % ships) in two or "R33RATE " not in two:
+            bad.append("%s: shipped art %d, the first run's emitting arts %s" % (pat, ships, emits))
+    return bad
 
 
 def req_stamps(text):
@@ -192,8 +223,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--probe", required=True)
     ap.add_argument("--tree", required=True)
+    ap.add_argument("--held-check", action="store_true", help="only: is the shipped art right where a held one ships?")
     ap.add_argument("--bench", default="/home/pcrec/projects/pcrec-bench")
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out")
     ap.add_argument("--sources", default="corpus,bench,s588")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--skip", type=int, default=0)
@@ -201,6 +233,12 @@ def main():
     ap.add_argument("--count-only", action="store_true")
     ap.add_argument("--flags", default="", help="options appended to every compile (one emit_sweep cell)")
     a = ap.parse_args()
+    if a.held_check:
+        bad = held_check(a.probe)
+        print("\n".join("FAIL: [held] " + b for b in bad) or "held-check: 2 patterns, the held art is the shipped one")
+        return bool(bad)
+    if not a.out:
+        ap.error("--out is needed")
     es = load_emit_sweep(a.tree)
     plain = os.path.join(a.tree, "build/pcrec")
     items = []
@@ -239,4 +277,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

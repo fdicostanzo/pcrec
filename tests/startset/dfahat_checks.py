@@ -385,6 +385,15 @@ WITNESSES = [
 ]
 
 
+OWN_START = re.compile(r"(rx_forward_state forward_state = \w+ \? rx_forward_seed_state\[.*\] : )(\d+);")
+
+
+def own_start(text):
+    """Is the forward scan's state at offset 0 none of the states a byte before the start seeds? None: no seeds."""
+    m, row = OWN_START.search(text), L._table(text, "rx_forward_seed_state")
+    return None if not m or not row else int(m.group(2)) not in row
+
+
 def witness_checks():
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as td:
         for i, (pat, args, want, why) in enumerate(WITNESSES):
@@ -417,19 +426,30 @@ def witness_checks():
         # context list holds the `present` set, so that "no byte before" is a
         # seed row of its own. No assertion says so, this does: each pattern
         # is on the attempt scan under -fno-one-pass-caret; by default `\G`
-        # stays there, and the others' machines are seeded.
+        # stays there, and the others' machines are seeded, with a state at
+        # offset 0 that is no byte's (own_start). A \b seeds a machine by
+        # itself, so that there are seeds says nothing there.
         for i, pat in enumerate((b"^a|\\bb", b"\\Ab|\\bc", b"\\Ga|\\bb", b"(?m)^a|\\bb",
-                                 b"(?:^|-)\\b(?:a|b)", b"(?:\\A|\\bq)(?:a|b)")):
+                                 b"(?:^|-)\\b(?:a|b)", b"(?:\\A|\\bq)(?:a|b)", b"^a|b")):
             t = compile_c(pat, FA + ["-fno-one-pass-caret"], os.path.join(td, "bot%d" % i))
             got = None if t is None else stamps(t).get("DFA_SCAN")
             on = compile_c(pat, FA, os.path.join(td, "present%d" % i)) or ""
-            scan, seeded = stamps(on).get("DFA_SCAN") if on else None, "_forward_seed_state[" in on
+            scan, seeded = stamps(on).get("DFA_SCAN") if on else None, own_start(on)
             if (scan == "attempt") != (b"\\G" in pat) or (scan != "attempt" and not seeded):
-                bad("[dfa-bot] %r by default -> RX_DFA_SCAN %s, seeded %s: expected attempt for a \\G, else a seeded one-pass scan" % (pat.decode(), scan, seeded))
+                bad("[dfa-bot] %r by default -> RX_DFA_SCAN %s, a start of its own at offset 0 %s: expected attempt for a \\G, else a one-pass scan with such a start" % (pat.decode(), scan, seeded))
             if got == "attempt":
                 ok("[dfa-bot] %r -> RX_DFA_SCAN attempt (a start-of-subject or \\G read keeps the unanchored scan, and the DFA hat, away)" % pat.decode())
             else:
                 bad("[dfa-bot] %r -> RX_DFA_SCAN %s, expected attempt: the unanchored scan now admits a start-of-subject read, so s0 is no longer s1u[UPC_PLAIN] there (sound-F2)" % (pat.decode(), got))
+        t = compile_c(b"^a|b", FA, os.path.join(td, "own")) or ""
+        un = compile_c(b"a|b", FA, os.path.join(td, "unseeded")) or ""
+        row = L._table(t, "rx_forward_seed_state")
+        lost = OWN_START.sub(lambda m: "%s%d;" % (m.group(1), row[0]), t) if row else ""
+        got = [own_start(x) for x in (t, lost, un)]
+        if got == [True, False, None]:
+            ok("[dfa-bot] ^a|b starts offset 0 in a state of its own; the same text with a byte's start there does not, and a|b has no seeds")
+        else:
+            bad("[dfa-bot] own_start on ^a|b, on its text with a byte's start at offset 0, and on a|b: %s, expected [True, False, None]" % got)
         # K261 R-4: the proved-start reading is about the text. The artifact as
         # emitted passes; without its relocate, without the test of the start,
         # with a second skip, or with the start moved by `+=` it must not.

@@ -70,8 +70,8 @@ const PcrecScanRow pcrec_scan_rows[] = {
       .desc = "every match that does not begin at offset 0 follows one and the same byte value "
               "((?m)^abc, the newline) -- one start after another, from one such byte to the next" },
     { .name = "does-not-fit",    .applies = sc_does_not_fit,    .scan = PCREC_ENG_ATTEMPT,
-      .desc = "the one-pass search was built and passed a limit, and the compile runs again -- "
-              "one start after another" },
+      .desc = "the one-pass search was built and passed a limit, or its machine showed that one "
+              "attempt is enough (^abc|(?!)x), and the compile runs again -- one start after another" },
     { .name = "ordinary",        .applies = sc_rest,            .scan = PCREC_ENG_UNANCH,
       .present = true, .front = true, .run = true, .deny = PCREC_NO_ONE_PASS_CARET,
       .desc = "a start anchor on some branches only ((?:^|,)[^,]*), and none of the rows above -- "

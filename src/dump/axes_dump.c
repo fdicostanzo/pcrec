@@ -954,9 +954,10 @@ static void emit_predicate_axes(StrBuf *sb)
      * scan in one pass. */
     {
         PredAxis p = { "scan-choice", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
+        const PcrecXSet none = { 0 };
         for (int i = 0; i < pcrec_scan_nrows; i++)
-            emit_pred_row(sb, &p, i + 1, pcrec_scan_rows[i].name, "",
-                          pcrec_scan_rows[i].deny, 0, "", pcrec_scan_rows[i].desc);
+            emit_kind_row(sb, &p, "list", i + 1, pcrec_scan_rows[i].name, "",
+                          pcrec_scan_rows[i].deny, none, 0, "", pcrec_scan_rows[i].desc);
     }
     /* [OPT-HYB-RESEED] hyb-reseed — §2.35, the VM hybrid's retry re-seed:
      * the RETRY rows of `cand_rows[]` (since [START-TABLE] C5; was

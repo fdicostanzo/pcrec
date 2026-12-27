@@ -912,8 +912,8 @@ second 2-endmark   trlowsize '(none)'                       '\p{Sc}+\s*$' -e utf
 second 2-heldrow   trplain   '- lost-match-here drop-anchored > - held ships'    '\p{N}\p{L}\p{Lu}' -e utf8
 second 2-heldtwo   trlowboth '- lost-match-here drop-anchored > - held ships'    '(*UCP)(?i)[\dk]' -e utf8 --harness=no-start-landing
 second 2-heldstate trplain   '- lost-match-here match-here-limit > - held ships' '[ab]*a[ab]{12}c'
-# a listing is appended once, so a compile with one beside it is not held
-second 2-listing   trplain   '- ended match-here-limit'     '[ab]*a[ab]{12}c' --emit-facts
+# a listing is held with its artifact, and given out once
+second 2-listing   trplain   '- lost-match-here match-here-limit > - held ships' '[ab]*a[ab]{12}c' --emit-facts
 # a compound's part is not held: its run ends, and the shell's second run
 # takes the bit to its parts, which say nothing more. `--warn-emit-bytes=0`
 # hides that parts large enough to warn warn twice ([COMPOUND]; r382 5)

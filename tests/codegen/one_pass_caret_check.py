@@ -33,7 +33,7 @@ MANY = "(?:^|x)(?:%s){3,20}z" % "|".join("(%s%s)" % (a, b) for a in "abcdefghijk
 MOSTLY_FLAT = "(?:^|x)(?:%s){3,20}%sz" % ("|".join("(%s%s)" % (a, b) for a in "ab" for b in "abcdefghijklmnop")[:30 * 5 - 1],
                                           "".join("(%s%s)?" % ("nopqrstuvw"[i % 10], chr(97 + i // 10 % 26)) for i in range(300)))
 
-# (options, pattern, DFA_SCAN or "off" for the switch's artifact, the compile's own FIRSTRUN lines)
+# (options, pattern, DFA_SCAN (a listing: one an encoding) or "off" for the switch's artifact, the compile's own FIRSTRUN lines)
 SHAPES = [
     ("", r"(?:^|b)[a-c]+\d", "landmark-walk", ""),
     ("", r"(?:a|^)+b", "landmark-walk", ""),
@@ -71,11 +71,18 @@ SHAPES = [
     ("-e utf8", r"(?:^|\s)(\p{L}+)\d\p{L}+", "off", "ended drop-prefilter"),
     ("-e utf8", r"(?:^|\s)\p{L}+\d\p{L}+", "off", "ended decline-dfa-size"),
     ("-e utf8 --size-cap=refuse", r"(?:^|\s)\p{L}+\d", "off", "ended refuse"),
+    # K271: the first run costs 23 to 42 times the one that ships (2 to 8 s of compile where the switch takes under 0.4)
+    ("-e utf8", r"^(?:\p{L}{1,17} ){2}|(?:\p{L}{1,8} ){2}", "off", "ended sel1-collapse"),
+    ("-e utf8", r"(?:^|\s)\p{L}+.*x.{0,33}", "off", "ended sel1-collapse"),
+    ("-e utf8", r"(?:\p{L}+|^a)(?:\p{L}{1,26} ){2}", "off", "ended sel1-collapse"),
     ("", MANY, "off", "ended prefilter-collapse"),
     ("", MOSTLY_FLAT, "off", "ended unroll-rescue"),
     ("", r"(?:^|x)[ab]*a[ab]{12}c", "off", "lost-match-here match-here-limit > held dropped"),
-    # a listing is written once, so its artifact is not held: the run ends where the match-here machine is lost
-    ("--emit-facts", r"(?:^|x)[ab]*a[ab]{12}c", "off", "ended match-here-limit"),
+    # a listing goes the way of its artifact: held with it, and shipped or dropped with it
+    ("--emit-facts", r"(?:^|x)[ab]*a[ab]{12}c", "off", "lost-match-here match-here-limit > held dropped"),
+    ("--emit-facts -e utf8", r"(?:^|\s)\p{L}+\d", "unanchored", "lost-match-here drop-anchored > held ships"),
+    ("--emit-facts=byte,utf8", r"(?:^|\s)\p{L}+\d", "unanchored unanchored", "lost-match-here drop-anchored > held ships"),
+    ("-e utf8", r"(?:^|x|yy)ERR\p{L}+\.\.(?m:$)", "unanchored", "lost-match-here drop-anchored > held ships"),
 ]
 # (options, pattern, how each line the compiler says begins, a word it holds). It ships the held artifact; one of them is of a part that was thrown away, as without the search ([COMPOUND]).
 SIZE, NOTE = "pcrec: warning: large artifact: ", "pcrec: note: the emitted-size cap forced a smaller artifact: dropped the "
@@ -115,7 +122,7 @@ CELLS = [
     ("utf8", r"(?:^|\s)\p{L}+\d", ["\u00e9a1 b2", "x\u00e91", "a \u00e91"]),
     ("utf8", "(?:^|[^a])(\u00e9)$", ["\u00e9", "\u20ac\u00e9", "a\u00e9\n"]),
 ]
-FLOORS = (32, 29, 102, 10)   # shapes, patterns with answers, texts, prices
+FLOORS = (38, 29, 102, 10)   # shapes, patterns with answers, texts, prices
 
 # (pattern, unit, suffix): the unit is the pattern's tail. Read back from the end these cost 37 to 187 times the attempt
 # scan's instructions. The last but one holds the needed run and a match.
@@ -221,7 +228,7 @@ def shape(a):
     if want == "off":
         same = on[:3] == off[:3]
         return same, name + (": the switch's compile" if same else ": not the switch's compile (exit code, artifact or messages)")
-    scan = (re.search(r'^#define RX_DFA_SCAN "(.*)"$', on[1], re.M) or [0, "<absent>"])[1]
+    scan = " ".join(re.findall(r'^(?:#define |\w+\t)RX_DFA_SCAN\s"(.*)"$', on[1], re.M)) or "<absent>"
     return scan == want and on[1] != off[1], "%s: %s, expected %s" % (name, scan, want)
 
 

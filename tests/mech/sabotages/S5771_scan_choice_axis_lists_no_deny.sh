@@ -10,5 +10,5 @@ SAB_REACH='"$PCREC" --list-axes | grep "^scan-choice.*PCREC_NO_ONE_PASS_CARET" >
 SAB_REACH_EXPECT="REACH-LISTED"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                          pcrec_scan_rows[i].deny, 0, "", pcrec_scan_rows[i].desc);'
-SAB_AFTER='                          0, 0, "", pcrec_scan_rows[i].desc);   /* SABOTAGE S5771 */'
+SAB_BEFORE='                          pcrec_scan_rows[i].deny, none, 0, "", pcrec_scan_rows[i].desc);'
+SAB_AFTER='                          0, none, 0, "", pcrec_scan_rows[i].desc);   /* SABOTAGE S5771 */'

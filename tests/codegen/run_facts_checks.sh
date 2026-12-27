@@ -77,7 +77,8 @@
 #      NAME, so a new macro, a stamp written past the primitives, or a row out
 #      of the file's order is a failure rather than a silent omission. One
 #      witness per way a row reaches the record: each engine, a compound (its
-#      parts' rows), a part-layout stamp (written late, over a mark), a callout.
+#      parts' rows), a part-layout stamp (written late, over a mark), a callout,
+#      an artifact that was held while a second one was built (facts_listing.md §1¶3).
 #
 # =========================================================================
 # 7. THE E1 FACTS AGAINST THE PATTERN'S OWN STRUCTURE (step 3.2, design §3)
@@ -335,14 +336,16 @@ else
     ok "[facts-why] every one of the $nflags deny flags denies exactly the facts tuning.md says it empties ($nclaim with a claim)"
 fi
 
-# 5. decisions = stamps, on the six witnesses below.
+# 5. decisions = stamps, on the eight witnesses below.
 # ITER_INIT is the shared ABI block's iterator initializer ([FINDALL-NEXT] I1):
 # a caller macro and no decision. PASS and FAIL are the callout ABI's two
 # constants, the same on every artifact.
 MACHINERY=' TIER_NOTE CHARGE_WORK PRUNE_TOO_SHORT PRUNE_CLAMP_SPAN TRAIL TRAIL_CHECK SET PUSH CUT CALL ITER_INIT PASS FAIL '
 nstamp=0; dbad=""
 for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all --engine=vm" \
-            "compound|^abc|x+\$|" "layout|/user|--part-residual=shared" "callout|a(?C1)b|--features all"; do
+            "compound|^abc|x+\$|" "layout|/user|--part-residual=shared" "callout|a(?C1)b|--features all" \
+            "held|(?:^|\s)\p{L}+\d|-e utf8 --features all" \
+            "held|(?:^|x|yy)ERR\p{L}+\.\.(?m:\$)|-e utf8 --features all"; do
     what="${spec%%|*}"; rest="${spec#*|}"; pat="${rest%|*}"; extra="${rest##*|}"
     # shellcheck disable=SC2086
     if ! "$TIMEOUT_BIN" 120 "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -o - $extra --pattern "$pat" > "$WORKDIR/d.c" 2>/dev/null ||
@@ -353,6 +356,12 @@ for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all 
     if [ "$what" = compound ] &&
        { ! grep -q '^#define RX_COMPOUND "' "$WORKDIR/d.c" || grep -q '^#define RX_COMPOUND "none"' "$WORKDIR/d.c"; }; then
         dbad="$dbad $what: '$pat' is not a compound;"
+    fi
+    # A held witness is a pattern built twice whose FIRST artifact ships (compile_fitted): the listing is of that one.
+    if [ "$what" = held ] &&
+       ! "$TIMEOUT_BIN" 120 "$BIN_DIR/pcrec-harness" --harness=one-pass-caret $extra --emit-facts --pattern "$pat" 2>&1 >/dev/null |
+           grep -qx "$(printf 'FIRSTRUN\t-\theld\tships')"; then
+        dbad="$dbad $what: '$pat' no longer ships a held artifact;"
     fi
     grep -E '^#define (RX_|PCREC_FEATURE_)[A-Za-z0-9_]+' "$WORKDIR/d.c" |
         awk -v mach="$MACHINERY" '{
@@ -371,7 +380,7 @@ for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all 
         dbad="$dbad $what: decisions != the file's stamps ($(diff "$WORKDIR/d.want" "$WORKDIR/d.got" | grep -c '^[<>]') line(s) differ: $(diff "$WORKDIR/d.want" "$WORKDIR/d.got" | grep '^[<>]' | head -3 | tr '\t\n' ' ;'));"
     fi
 done
-echo "REACH: $nstamp stamp(s) compared across six artifacts (each engine, a compound, a part layout, a callout)"
+echo "REACH: $nstamp stamp(s) compared across eight artifacts (each engine, a compound, a part layout, a callout, two held ones)"
 if [ -n "$dbad" ]; then
     bad "[facts-decisions]$dbad"
 elif [ "$nstamp" -eq 0 ]; then

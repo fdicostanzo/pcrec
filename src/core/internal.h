@@ -42,8 +42,12 @@ typedef struct Ast *(*PcrecComposeFn)(Ctx *cx, struct Ast *root);
  * complete and the record's unasked facts have been forced — with that
  * attempt's `Ctx`, whose records it reads. The listing lives in
  * `src/dump/`, above the driver, so the driver names no dump symbol: the
- * composer hook's shape one line up. NULL on every other entry. */
-typedef void (*PcrecFactsHook)(Ctx *cx, void *ud);
+ * composer hook's shape one line up. NULL on every other entry.
+ * It appends its rows to `out`, which the driver holds with the artifact they
+ * describe: a compile that builds two artifacts calls the hook for each and
+ * hands its caller the rows of the one that ships. */
+typedef struct PcrecListing PcrecListing;
+typedef void (*PcrecFactsHook)(Ctx *cx, PcrecListing *out);
 
 /* ---- [EMIT-ENTRIES] the artifact's entry table (src/gen/entries.c) -------
  *
@@ -822,6 +826,16 @@ typedef struct {
     size_t        scaf_guarded;
     PcrecEmitSize scaf_size;
 } StrBuf;
+
+/* The rows a listing hook writes (`PcrecFactsHook`), a buffer a section, on the
+ * heap. The caller of `pcrec_compile_driver` owns the one it passes and frees
+ * it; a successful compile appends the shipped artifact's rows to it, a failed
+ * one nothing. */
+enum { PCREC_LISTING_SECTIONS = 6 };
+struct PcrecListing {
+    StrBuf      sec[PCREC_LISTING_SECTIONS];
+    const void *ud;     /* the hook's own input, set by the caller */
+};
 
 /* [K155] A SCRATCH builder over arena `a` (see StrBuf.ar): the one
  * constructor for a StrBuf that is not the Job's and lives inside a compile.
@@ -11776,8 +11790,10 @@ int pcrec_count_groups(const char *pattern, const char *features,
 int pcrec_compile_driver(const char *pattern, const pcrec_options *opt,
                          pcrec_output *out, pcrec_error *err, char **ir_out,
                          const RxtDefs *defs, PcrecComposeFn compose,
-                         PcrecFactsHook facts_hook, void *facts_ud,
+                         PcrecFactsHook facts_hook, PcrecListing *facts_out,
                          const PcrecEmitIn *emit_in);
+/* src/core/compile.c: frees every section's rows and leaves them empty. */
+void pcrec_listing_free(PcrecListing *l);
 
 /* src/core/compile.c — [COMPOUND] the harness lever's entry (compound.md
  * §A.11): `pcrec_compile` under the harness-only options. Declared here and

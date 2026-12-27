@@ -20,8 +20,9 @@
 # routed the witness to the other engine must make this row read UNREACHED
 # rather than quietly green.
 #
-# WHAT SEES IT: `tests/utf8/run_startbnd_diff.sh` §5's `attempt-startloop`
-# cell and nothing else — MEASURED at the landing, exactly 1 of 7 cells, the
+# WHAT SEES IT: the `\Ga|\B` block of `axis11_startpos_boundary.rxt`, and
+# `tests/utf8/run_startbnd_diff.sh` §5's `attempt-startloop` cell (built with
+# `-fno-one-pass-caret`) and no other cell there — MEASURED at the landing, exactly 1 of 7 cells, the
 # other six staying green because they exercise the other two mechanisms.
 # That discrimination is the row's value: a matrix in which S234 and S235 fire
 # the same cells would not be telling two mechanisms apart.

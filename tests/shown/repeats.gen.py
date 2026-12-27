@@ -19,7 +19,7 @@ ROWS = [
      dict(PO, c='never matches: the possessive [^,]*+ eats every @, so the matching fragment is n too')),
     (r'(?:^|x)q[^;]*;(?:$|\s)', 'xqa;', 'xqa;a', {'po': 1, 'more': [MANY_Q, MANY_Q + ';']}),
     (r'(?:^|x)q[^;]*;(?=;)', 'xqa;;', 'xqa;a', {'more': [MANY_Q, MANY_Q + ';;']}),
-    (r'(?:^|\W).*=\d(?:$|\s)', 'a=1', 'a=12', dict(PO, more=['=a' * 1000 + '=1'], mg=['=a' * 1000 + '=1'])),
+    (r'(?:^|\W).*=\d(?:$|\s)', 'a=1', 'a=12', dict(PO, more=['=a=a=a=7', '=a' * 1000 + '=1'], mg=['=a' * 1000 + '=1'])),
     (r'\n\s*(?:\n|$)', '\n \t\n', '\n a', dict(PO, more=[NEWLINES])),
     (r'[a-z]*;', 'ab;', 'ab:', {'more': ['x' * 2000]}),
     # the rest of the list

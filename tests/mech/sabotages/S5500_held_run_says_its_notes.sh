@@ -11,5 +11,7 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        char *held_says = run.says;
+        PcrecListing held_listing = run.listing;
         run.says = NULL;'
-SAB_AFTER='        char *held_says = NULL;   /* SABOTAGE S5500 */'
+SAB_AFTER='        char *held_says = NULL;   /* SABOTAGE S5500 */
+        PcrecListing held_listing = run.listing;'

@@ -16,6 +16,6 @@ SAB_DESC="the --emit-facts decisions section skips every REQ_WHY stamp, so it is
 SAB_DOC_FIGURE="facts:1fail/5pass expected (verified by hand before the solo mech run) — [facts-decisions] reports one differing line per artifact (the RX_REQ_WHY row) on the DFA, hybrid and VM witnesses. Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S300."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        pcrec_sb_row(&r->dec, cells, 3);'
+SAB_BEFORE='        pcrec_sb_row(&r->sec[FD_DEC], cells, 3);'
 SAB_AFTER='        if (!strstr(cells[1], "REQ_WHY"))   /* SABOTAGE S300 */
-            pcrec_sb_row(&r->dec, cells, 3);'
+            pcrec_sb_row(&r->sec[FD_DEC], cells, 3);'
