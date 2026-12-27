@@ -182,7 +182,19 @@ comparisons are in docs/dev/lanes/r59oom_evidence/basecmp/.
 | test-codegen | rc 2: K100 (python 3.9 has no `(?>`), SABCOMPILE (S-U11 pc4_check, S3602 alloc_check no recipe, S3912 gcc-16 -Werror src/ir/dfa.c:2417), the twins/empty-.text cells (`[literal/dfa/byte] empty .text` and 34 like it, `[twins-plant]`, `[twins-population]`) | rc 2: the same lines | none (identical). TT-9 was red on the tip's first run (run_nomem.sh unlisted). I fixed it (san_excluded.txt) and it is green on this run |
 | test-resource | rc 2: K260 (ld has no --wrap), F6(b) (alloc_check.c, `<malloc.h>`), ALTNF stair 600 over 320m | rc 2: K260, F6(b) | none new; the tip has a subset of base's reds |
 
-VALIDATION_HEAVY
+**NOT RUN on the Mac: `make test-memfn-g2` and the emit_sweep identity
+sweep (0 movers).** Both need the Mac suite lock. r61art held it from 18:15,
+and r63fix from 19:41 to past 21:35. I polled it for about two hours.
+BOILERPLATE's rule is never to idle-wait for a box slot. So both runs are
+handed to main as Linux commands (below). The argument that no byte moves:
+- The change touches only paths that run after a refused heap allocation
+  (`hp.oom`, `fa.oom`, `nbuf.oom`), plus `mf_emit`'s pass-through of a
+  nonzero rc.
+- A green compile reaches neither.
+- No text-producing code changed.
+- test-codegen's identity and stamp checks read the same at base and tip
+  (the table above).
+That is an argument, not a measurement: the sweep is owed by main.
 
 ## Patch for main
 
@@ -260,7 +272,7 @@ choice. The diffs are docs/dev/lanes/r59oom_evidence/plants/p1..p6.diff.
 ## STATE AT HANDOFF
 
 STATE: done, delivered on lane/r59oom (tip: the commit that carries this report).
-RULINGS: R1 applied, which is the file's last entry (alloc_check is not run on Darwin; the Linux commands are below).
+RULINGS: R1, R2 and R3 applied; R3 is the file's last entry. For R3: I had already built my own base tree when it arrived, and r61art's base_verdicts.txt did not exist. For R2: alloc_check is not run on Darwin; the Linux commands are below.
 OWED: none (box-queue sense). The Linux checks below are main's at merge, because the brief and R1 assign them there. None of them is queued by this lane.
 
 The Linux commands for main (dev box, in a checkout of lane/r59oom), with
@@ -282,9 +294,14 @@ what each should show:
 3. `make test-memfn-link`: 13 passed / 0 failed, with the R-59 line.
 4. The re-anchored row: `bash tests/mech/run_sabotage_matrix.sh S3250`.
    Expect DETECTED (memfnfinder).
-5. After the mapping: `bash tests/mech/run_sabotage_matrix.sh S5213`.
+5. The two runs the Mac lock kept from me:
+   `make test-memfn-g2` (expect green, with the floors held), and
+   `python3 scripts/emit_sweep.py --ref 4e52ae77d` from the lane checkout
+   (expect `emit_sweep: DONE rc=0` and 0 movers on every stream). A mover is
+   a STOP: send it back to the kit.
+6. After the mapping: `bash tests/mech/run_sabotage_matrix.sh S5213`.
    Expect UNDETECTED (it loses its witness, see Patch for main).
-6. `make test` (the full suite, the manager's at merge).
+7. `make test` (the full suite, the manager's at merge).
 
 Not mine, seen in passing:
 - `python3 -I scripts/summary_lint.py --drift` names docs/summary/search_kit.md
