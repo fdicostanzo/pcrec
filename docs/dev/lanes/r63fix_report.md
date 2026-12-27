@@ -135,7 +135,11 @@ before a measured need (D77). Rejected again: folding into `test-memfn-rows` (an
 
 ## Cloud runs
 
-(filled at the last step)
+`scripts/cloudrun --owner kit --kind mechrows --rows S668,S689` from the worktree: `cloudrun: DONE rc=0 pushed c215849e9 -> cloud/kit/mechrows/HEAD-c215849.rows.S668_S689 owner=kit kind=mechrows` (verdict not waited for). Proof, `git ls-remote origin 'refs/heads/cloud/kit/mechrows/HEAD-c215849*'`:
+
+    c215849e93f3181220f6cbae400826f2962ab40d	refs/heads/cloud/kit/mechrows/HEAD-c215849.rows.S668_S689
+
+The pushed sha c215849e9 is the cloudrun's own commit; the repair is 6ed2ae8fd.
 
 ## STATE AT HANDOFF
 
