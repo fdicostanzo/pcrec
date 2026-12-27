@@ -51,7 +51,9 @@
  *                      memchr's first byte is the first candidate's read),
  *                      its empty range is AT_N (Q-R7-2: lo == n over a
  *                      non-NULL subject, where a zero-length memchr is
- *                      defined and misses, so no empty test is written),
+ *                      defined and misses; R-66's `lo < n` guard on the test of lo's own
+ *                      byte is the empty test now, and it is load-bearing:
+ *                      without it s[lo] reads past the end, S5800),
  *                      and its on_miss may be LOOP_EXIT (Q-R7-3: the text
  *                      opens no loop around it).
  * The memchr rows' local is `q` and the moved test's `skip_from`, pcrec's
@@ -246,16 +248,20 @@ static void moved_close(mf_sink *o, const char *ind, const mf_hooks *h)
 
 /* Writes the test of lo's own byte in front of the memchr (R-66, D243):
  * `s[lo] == b ? s + lo : `, so a hit AT lo is answered without the call.
- * Every use of this text is reached again within one search: it is the
- * E-stmt rendering of LIBC and LIBC_BACK, whose stream is S-caller (the
- * caller's loop restarts at c + 1, window_ren.c), and each caller puts it
- * inside the loop that re-enters it (the DFA scan's and the landmark walk's
- * `for (;;)`, the (?m)^ attempt loop; the VM hat's entry seek is never a
- * memchr: D1 declines the seek role). There the next restart often lands on
- * the byte sought, and the call's answer "here" is what the next step waits
- * for. The read is in range where the site's empty range is proven away
- * before the search (EXCLUDED, MISS, NOP: pcrec's guard or the kit's); an
- * AT_N range (pf_memchr_back) may have lo == n, so `lo < n && ` guards it.
+ * It is written at every pf_memchr_use use (R-66 widened by main's ruling
+ * r66-once-sites (a)): a site may run once a search, and there the test is
+ * one byte compare (r401 sampled 66 own-byte sites; 15 were reached once a
+ * search). Most reach it again: it is the E-stmt rendering of LIBC and
+ * LIBC_BACK, whose stream is S-caller (the caller's loop restarts at c + 1,
+ * window_ren.c), inside the DFA scan's and the landmark walk's `for (;;)`
+ * or the (?m)^ attempt loop; the next restart often lands on the byte
+ * sought, and the call's answer "here" is what the next step waits for.
+ * The VM hat's entry seek is never a memchr (D1 declines the seek role).
+ * The other LIBC renderings stay bare: the E-find rendering (the window
+ * search's memchr, window_find.c B-memchr) is left without the test.
+ * The read is in range where the site's empty range is proven away before
+ * the search (EXCLUDED, MISS, NOP: pcrec's guard or the kit's); an AT_N
+ * range (pf_memchr_back) may have lo == n, so `lo < n && ` guards it.
  * Denied (`--memfn=no-pf-own-byte`), nothing is written: the bare memchr. */
 static void own_byte_test(mf_sink *o, const site_rec *r, const mf_hooks *h, int b)
 {
