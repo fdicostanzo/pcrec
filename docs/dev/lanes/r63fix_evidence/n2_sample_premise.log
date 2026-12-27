@@ -1,0 +1,23 @@
+n2_census: arm 000 null                                        0.2s would_decline=44 (elapsed 0s)
+n2_census: arm 079 null+comments                               0.2s would_decline=44 (elapsed 0s)
+n2_census: arm 158 null@utf8                                   0.2s would_decline=44 (elapsed 0s)
+noend=0
+would_decline=132
+== N2 DONE rc=5 would_decline=132 noend=0 floors=NOT-APPLIED,reason_stale=0,reach_dropped=0,ask_mismatch=0 ==
+## 2. Would-decline verdicts, one line per (declined row, chosen row, phase, site shape, failing fields)
+
+The declined row is the one the gate moved the selection OFF (the END's `moved_from`);
+its contract owns the failing fields. The chosen row is where the walk landed.
+
+| table | declined row | chosen row | phase | site shape | failing fields (name:rule:class) | count | arms seen | witnesses [arm] stream src: pattern |
+|---|---|---|---|---|---|---|---|---|
+| wfE | E-func | E-stmt | define | run= | form:R2:STMT,handoff:R2:ASSIGN | 60 | 3/3 | [null] c-default corpus: `(*UCP)(?i)(.)\1`; [null] c-default corpus: `(?'n'a)+`; [null] c-default corpus: `(?<n>\w*?)*?a\k'n'` |
+| wfA | A-parked | A-mass | define | run= | entry:R2:NOENTRY | 57 | 3/3 | [null] c-default corpus: `(*UCP)(?i)(.)\1`; [null] c-default corpus: `(?<n>\w*?)*?a\k'n'`; [null] c-default corpus: `(?i)(.)\1` |
+| wfA | A-parked | A-floor | define | run= | entry:R2:RESEED | 6 | 3/3 | [null] c-default corpus: `(?'n'a)+`; [null] c-default corpus: `[a-z]+@[a-z]+\.com`; [null+comments] c-default corpus: `(?'n'a)+` |
+| wfA | A-parked | A-model | define | run= | entry:R2:RESEED | 6 | 3/3 | [null] c-default corpus: `abc[0-9]+xyz`; [null] c-default corpus: `foo(bar\|baz)qux`; [null+comments] c-default corpus: `abc[0-9]+xyz` |
+| wfE | E-func | E-stmt | define | run= | form:R2:STMT,handoff:R2:ASSIGN,wfloor:R2:W_EXPR | 3 | 3/3 | [null] c-default corpus: `(?m)^abc`; [null+comments] c-default corpus: `(?m)^abc`; [null@utf8] c-default corpus: `(?m)^abc` |
+
+## 3. R-6 table: per pcrec site kind, the field to state and the class it needs
+FAIL: N2 sample: census rc 5 (5: a would-decline or a no-row selection; the table above names the declined row)
+checks passed: 0
+checks failed: 1
