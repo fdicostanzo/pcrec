@@ -11,6 +11,7 @@ held as a whole pattern (the owner, 2026-12-25). A new one goes here (or in its 
   - backrefs; literals_alt; fields (dates, ids, log fields); long_text (long subjects and traps)
   - lookaround -- lookaround, `\K`, recursion
   - search_loops -- the patterns the search-loop study named (digits runs, line ends, the bench's syslog line)
+  - k266_empty_ways -- the three K266 loops (a body that passes a place empty two ways, with a reference)
   - refused -- the `(?<0>...)` family (design only): `perr` with the offset
   - anchored_starts -- `^` on some branches, `\G`, never-matching and possessive branches, the rest of the 2026-12-26 list
   - repeats -- the patterns shown on 2026-12-26/27 (line ends, required bytes, caseless letters) with their repeating texts; lazy loops with a minimum of 8

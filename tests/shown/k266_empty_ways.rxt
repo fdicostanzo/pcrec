@@ -1,6 +1,6 @@
-# K266 (docs/dev/known_issues.md): a loop body that passes a place empty in two ways, one of them setting a
-# group, is made possessive though a later reference tells the ways apart. The answers here are libpcre2 10.46's
-# (the right ones). The K266 fix moves this file and its .gen.py to tests/shown/.
+# K266 (docs/dev/known_issues.md, fixed): a loop body that passes a place empty in two ways, one of them
+# setting a group, was made possessive though a later reference tells the ways apart. The answers here are
+# libpcre2 10.46's.
 
 pattern (?:b(?:|())k){2}\1
 features all
