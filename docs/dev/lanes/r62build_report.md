@@ -88,14 +88,23 @@ built clean with gcc-16 on the Mac.
 2. **The slower cells' causes** (rulings R1). Arms, made by `r62build_evidence/mkvar.py` from the bundle's
    programs: K (B-walk), R (B-walk-table), RC (B-walk's compares with R's own cursor), RT (R's table with K's
    cursor). Changing ONE thing: K -> RC is the cursor alone; K -> RT the test alone.
-   - **gcc (the Mac, gcc-16), NOT RUN:** `[aeiou]\b` near (n200, x1.19) and `(?m)[A-Za-z0-9]$` short (n112,
-     x1.11). R1 makes this a timing that runs only on the manager's "go", once r64u1 is paused. "Ready to time"
-     went to the manager at about 06:50 and again at 07:15 and 09:40; no go came before delivery. Ready
-     command (35 rounds, about 3 min, under `caffeinate -s`, `uptime` before and after):
-     `caffeinate -s env ROUNDS=35 bash r62build_evidence/cause.sh BUNDLE CAUSEDIR OUT "n200:near:gcc-16 n112:t/short:gcc-16"`
-     (BUNDLE: loopmend_evidence/bundle extracted; CAUSEDIR: r62build_evidence/cause). Unlike clang's, gcc-16's
-     code moves with the cursor alone (arm64 asm, differing lines K/RC and R/RT: n200 217 and 210, n112 183 and
-     181), so there the cursor is a live suspect. OWED, owner the kit manager (it holds the go).
+   - **gcc (the Mac, gcc-16): RUN BY THE KIT, READ HERE; VOID AS A CAUSE CHECK.** The kit ran the exact command at
+     09:42 on a quiet Mac (load 2.51 before, 2.55 after; `r62build_evidence/cause_run_kit/run.log`, 280 lines in
+     `result.tsv`, rc 0). Its 6 s is right: drv calibrates each batch to at least 1 ms (MIN_NS 1e6, REPS 5, the
+     bundle's own shape; the k column, 32-256, is that calibration), so my "~3 min" estimate was wrong, not the run.
+     Medians over 35 rounds:
+
+     | cell | K | R | RC | RT | R/K | RC/K | RT/K | R/K per round, q10-q90 |
+     |---|---|---|---|---|---|---|---|---|
+     | `[aeiou]\b` near (ns/byte) | 1.699 | 1.627 | 2.747 | 1.936 | 0.96 | 1.62 | 1.14 | 0.91-1.44 |
+     | `(?m)[A-Za-z0-9]$` short (ns/call) | 30.88 | 19.73 | 36.22 | 37.63 | 0.64 | 1.17 | 1.22 | 0.56-1.06 |
+
+     The loss to be explained (R/K 1.19 and 1.11 in the loopmend Mac run) does not appear; the spread between
+     rounds is wider than any effect, and the four arms carry no K2 null. They also contradict a single cause:
+     the own cursor speeds the table (R/RT 0.84, 0.52) and slows the compares (RC/K 1.62, 1.17). That is the
+     signature of code placement, not of the test or of the cursor. No cause is assigned to the gcc cells; a
+     check that could assign one needs a K2 null arm and the bundle's layout control, and is not owed by R-62
+     (r387: "None of them blocks the build").
    - **clang (x86-64), static (clang -target x86_64-apple-macos13 -O2 -S, `r62build_evidence/cause/n115.x86.*.s`),
      `[[:xdigit:]](?!\w)` (n115, x1.25 on Zen 4):** K and RC are byte-identical, and so are R and RT. The cursor
      changes no instruction under clang, so the loss is not the cursor. K -> R changes two things in the machine
@@ -194,7 +203,7 @@ g2win rows measure there. The mech verdict counts S5756 like any row (rulings R4
 | program-only, abi 121, re-pins | yes; abi untouched |
 | same-commit rule: byte move, pins, deny row, registry floor, spec hunks | one commit, b619eaff5 |
 | r387 condition 1 | G2 case + census pin (above) |
-| r387 condition 2 | clang x86: static cause + a Linux job OWED to main; gcc-16 Mac: command ready, NOT RUN (no go) |
+| r387 condition 2 | clang x86: static cause + a Linux job OWED to main; gcc-16 Mac: run by the kit, void as a cause check (no loss reproduced; placement) |
 | G2 against the scalar loop and a generated predicate space | yes: G2's own compare count (`wt_cmps`), its own stop sets, the driver's scalar reference |
 | emit_sweep 4 levels + deny | all eight arms; movers exactly the 6+ sites, deny 0 |
 | sabotage S5750-S5759 | 10 rows |
@@ -211,7 +220,6 @@ Not brought in: loopmend's tests/shown/search_loops.rxt (22 patterns). None of t
 - Done: the row, its pins, the spec, the deny, the card, G2, S5750-S5759, eight sweep arms, the suites BASE vs
   TIP twice (before and after main's merge).
 - Open:
-  - the gcc-16 Mac one-change timing (no go came; the command is in "Conditions from r387");
   - the clang x86 profile job, OWED to main;
   - the cloud verdicts (they reach the kit as CLOUD-DONE);
   - code review r397 (the manager launches it).
