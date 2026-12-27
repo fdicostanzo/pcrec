@@ -622,8 +622,8 @@ for name in sys.argv[5:]:
     print("target", name, by[name]["family"])
     print("admits", name, *[l["stamp"] for l in target_text.admitted(by[name], levels)])
 src = open(sys.argv[3]).read()
-lines = re.findall(r"^MF_FORMLV\(.*$", src, re.M)
-rows = re.findall(r'^MF_FORMLV\((\w+), "([\w-]+)", "([\w-]+)", (LV_[A-Z0-9_]+),', src, re.M)
+lines = re.findall(r"^[ \t]*MF_FORMLV\(.*$", src, re.M)   # any indent: what the C compiles (r391 CHECKS-4)
+rows = re.findall(r'^[ \t]*MF_FORMLV\((\w+), "([\w-]+)", "([\w-]+)", (LV_[A-Z0-9_]+),', src, re.M)
 if not lines or len(rows) != len(lines):
     sys.exit("%s: %d MF_FORMLV row lines, %d in the grammar `MF_FORMLV(ID, \"name\", \"form\", LV_..,`"
              % (sys.argv[3], len(lines), len(rows)))

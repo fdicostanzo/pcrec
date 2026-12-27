@@ -253,14 +253,16 @@ UNROUTED_FLOOR = 2
 PINNED_FLOOR = 6
 
 
-def formlv_rows(path, bad):
+def formlv_rows(path, bad, ids=None):
     """(name, guarded_max) of every MF_FORMLV row of formlevels.def: its
     cells split at top-level commas (MF_NAMES(...) cells and comments kept
     whole), the 2nd cell the name string, the 10th the guarded_max literal.
-    A row line outside that shape is a failure, never skipped."""
+    A row line outside that shape is a failure, never skipped. A row is
+    found at any indent, as the preprocessor compiles it (r391 CHECKS-4).
+    `ids`, a list, gets each row's id (its 1st cell) in table order."""
     src = re.sub(r'/\*.*?\*/', ' ', open(path).read(), flags=re.S)
     out = []
-    for m in re.finditer(r'^MF_FORMLV\(', src, re.M):
+    for m in re.finditer(r'^\s*MF_FORMLV\(', src, re.M):
         i, depth, cells, cur = m.end(), 1, [], ''
         while i < len(src) and depth:
             c = src[i]
@@ -282,7 +284,32 @@ def formlv_rows(path, bad):
             bad('formlevels.def: a row outside the 18-cell shape: %s' % ' '.join(cells)[:120])
             continue
         out.append((nm.group(1), int(cells[9])))
+        if ids is not None:
+            ids.append(cells[0])
     return out
+
+
+# The files that compile the table itself (its index and its array), not
+# walkers of it.
+FORMLV_HOMES = ('levels.c',)
+
+
+def formlv_walkers(srcdir, ids):
+    """{id: [the memfn/src .c files naming FLV_<id>, comments stripped]},
+    FORMLV_HOMES aside. A member names its rows by index in its walker's file
+    (walk_vector.md §3.2 H2: ofsskip.c's fn_rows, window_vform.c's v_rows,
+    vany.c's vany_rows), so a FILE is the unit counted: two walkers in one
+    file would read as one (what this census cannot see)."""
+    names = {i: [] for i in ids}
+    for f in sorted(os.listdir(srcdir)):
+        if not f.endswith('.c') or f in FORMLV_HOMES:
+            continue
+        txt = re.sub(r'/\*.*?\*/', ' ', open(os.path.join(srcdir, f)).read(), flags=re.S)
+        txt = re.sub(r'//[^\n]*', ' ', txt)
+        for i in ids:
+            if re.search(r'\bFLV_%s\b' % re.escape(i), txt):
+                names[i].append(f)
+    return names
 
 
 def main():
@@ -319,7 +346,17 @@ def main():
     # (counted floor UNROUTED_FLOOR, guarded_max 0, no row here): so no row
     # is uncounted (K35), and an UNROUTED row whose form gains a token is
     # already red as UNDECLARED below until it has a pin.
-    rows = formlv_rows(os.path.join(TREE, 'memfn', 'src', 'formlevels.def'), bad)
+    ids = []
+    rows = formlv_rows(os.path.join(TREE, 'memfn', 'src', 'formlevels.def'), bad, ids)
+    # EVERY ROW IS WALKED (r391 STRUCT-1): each FLV row is named by exactly
+    # one walker's file, so a row the table gains and no walker names (dead:
+    # nothing walks it) is red here, as is a row two members walk.
+    for i, files in formlv_walkers(os.path.join(TREE, 'memfn', 'src'), ids).items():
+        if len(files) != 1:
+            bad('formlevels.def: row FLV_%s is named by %d walker file(s) %s (exactly 1: '
+                'a member names its rows by index)' % (i, len(files), ' '.join(files) or '-'))
+        else:
+            ok('kit row walked: FLV_%s by %s' % (i, files[0]))
     pinned = [r for r in rows if r[0] not in UNROUTED]
     if len(pinned) < PINNED_FLOOR:
         bad('formlevels.def: %d pinned rows (floor %d: vrun-w16/w32, mfind-w16/w32, '
