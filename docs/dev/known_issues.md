@@ -17,6 +17,17 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K272 — OPEN (found by r405 F8 and lane caretua4, 2026-12-27; no plan row: a bug, D203) — COSMETIC: a split artifact can hold `#include <string.h>` twice
+
+`^a+|a+$` and `^ab|ab$` write the line twice, on main too: a part's prologue writes the include although the whole artifact has it (`need_string_h`, `pcrec_emit_prologue`). Harmless to compile and run. It makes 55 of the 249 patterns that `-fno-one-pass-caret` moves differ by that line only, against tuning.md 2.64's letter.
+Fix after the caret flip lands; it moves artifacts that have no `^`. No answer changes.
+
+## K271 — OPEN (found by r405 F3, 2026-12-27; no plan row: a bug, D203) — COMPILE COST: a one-pass attempt that gives up can cost up to 42 times the compile that ships
+
+With the one-pass `^` search on by default (lane caretua4, not on main yet), a pattern whose one-pass machine passes a cap is compiled a second time the old way, and the first attempt can be the dear one. utf8, instructions, default against `-fno-one-pass-caret`, same bytes shipped:
+`^(?:\p{L}{1,17} ){2}|(?:\p{L}{1,8} ){2}` 36,634 M against 864 M; `(?:^|\s)\p{L}+.*x.{0,33}` 24,286 M against 591 M; `(?:\p{L}+|^a)(?:\p{L}{1,26} ){2}` 83,370 M (about 5 s, 103 MB) against 3,617 M (23 MB).
+All three end at `sel1-collapse`. In the corpus the worst that ends on the old artifact is 1.54 times, the movers' median 1.38. A like pattern without `^` pays a third to a half of it today, so the class is K151's and K154's: work done up to a cap before giving up. Way round: `-fno-one-pass-caret`.
+
 ## K266 — OPEN (found by lane k265, 2026-12-27; repeated by main; IN ALL THREE RELEASES; no plan row: a bug, D203) — WRONG ANSWER: a loop whose body can pass a place empty in two ways, one of them setting a group, is made possessive though a reference after it can tell the ways apart
 
 REPRO (RUN by main, 2026-12-27, on main and on v0.1.0-beta, v0.1.1-beta and v0.2.0-beta alike): `(?:b(?:|())k){2}\1` on `bkbk` answers no match; Python and libpcre2 (the lane's run) answer 0..4. Also `(?:b()??k){2}\1` there, and `(?:b(?:|())k)+c\1` on `bkbkc` (0..5). `(?:b(?:()|)k){2}\1` is right: its first way sets the group. Without the reference the span is right. Right with `--harness=no-possessify`.
