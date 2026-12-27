@@ -60,11 +60,16 @@ figures, 1 and 3 too long, are the `TARGETS` value alone.
 - `m6read_check_sab_anchors.py`: all anchors resolve; `cloud_population.sh` green after the mech table was reweighted.
 - Sabotage S5760 to S5764 (TARGETS value, FORMS value, call line, moved header, splice): written, NOT yet run; in the owed cloud run.
 
+- REVIEW r398's repairs (lane k264fix, on `main` merged in): premise repeated, plant M1 passes the check before them (41,539, 0 failed).
+  With them `make test-memfn-simdfloor` reads 41,542 passed, 0 failed (3 new part cells). Mech: S5765 (plant M1) DETECTED, 2 fail (the
+  `--emit-main` cell at both amd64 targets); S5763, re-anchored on the new primitive, DETECTED, 84 fail. `emit_sweep.py --ref main`:
+  0 movers on every stream (8,924 patterns). `make strict` and the four document lints: rc 0; anchors, `cloud_population.sh` and the
+  reach-arm lint green. The mech shard table is regenerated.
+
 ## State at handoff
 
-- Branch lane/k264, committed. Rulings file: empty at launch and at the end; no entry applied.
-- Left on K264: the P4 clause, a kit request for main to file (above).
-- `scripts/summary_lint.py --drift` lists five summaries; none names an anchor this lane moved.
-- OWED, two cloud runs at 9684e177355bb14b6321cba7ee70f9772c59c966 (`git ls-remote` shows both branches at it), not waited for:
-  `cloud/main/test/k264`, and `cloud/main/mechrows/k264.rows...` over S5760-S5764 and the twelve older rows on the same code
-  (S700, S702, S703, S1293, S1871, S1872, S1895-S1899, S3572). This report's last edit is the only commit after it.
+- Branch lane/k264, committed. Rulings files (k264, k264fix): empty at launch and at the end; no entry applied.
+- Left on K264: the P4 clause, the kit's request R-65 (up to 2,075 bytes seen).
+- r398: F1-F5 and F7 done; F6 accepted as ruled.
+- OWED, not waited for: cloud test `k264b`, and cloud mechrows over S5760-S5765 and the twelve older rows on the same code
+  (S700, S702, S703, S1293, S1871, S1872, S1895-S1899, S3572), at the branch tip; this report's commit is that tip.
