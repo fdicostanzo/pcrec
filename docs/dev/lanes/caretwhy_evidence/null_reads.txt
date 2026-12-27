@@ -1,0 +1,46 @@
+== null2
+layouts 32 cells 1145
+no match        357 cells, frozen method  11.5 %   6 layouts   8.5 %   12 layouts   4.9 %   24 layouts   4.0 %
+short matches   105 cells, frozen method  19.1 %   6 layouts  11.3 %   12 layouts  11.1 %   24 layouts  10.8 %
+long matches     29 cells, frozen method  25.9 %   6 layouts  10.7 %   12 layouts   9.9 %   24 layouts   9.5 %
+one match        38 cells, frozen method  98.4 %   6 layouts  12.4 %   12 layouts  17.2 %   24 layouts  20.0 %
+ordinary        213 cells, frozen method  21.8 %   6 layouts  10.9 %   12 layouts   9.4 %   24 layouts   7.9 %
+exactly here    216 cells, frozen method  23.4 %   6 layouts   9.3 %   12 layouts   8.8 %   24 layouts   8.4 %
+listed worst    158 cells, frozen method  27.8 %   6 layouts  18.4 %   12 layouts  17.6 %   24 layouts  18.3 %
+gave up          29 cells, frozen method  54.5 %   6 layouts  14.4 %   12 layouts  10.5 %   24 layouts   9.7 %
+== null3
+layouts 24 cells 1145
+no match        357 cells, frozen method  11.5 %   6 layouts   9.9 %   12 layouts   6.1 %   24 layouts   3.7 %
+short matches   105 cells, frozen method  19.1 %   6 layouts   5.4 %   12 layouts   3.3 %   24 layouts   2.3 %
+long matches     29 cells, frozen method  25.9 %   6 layouts  36.5 %   12 layouts  18.9 %   24 layouts  15.7 %
+one match        38 cells, frozen method  98.4 %   6 layouts  73.9 %   12 layouts  37.0 %   24 layouts  21.6 %
+ordinary        213 cells, frozen method  21.8 %   6 layouts   6.1 %   12 layouts   2.9 %   24 layouts   3.1 %
+exactly here    216 cells, frozen method  23.4 %   6 layouts   6.4 %   12 layouts   3.3 %   24 layouts   2.7 %
+listed worst    158 cells, frozen method  27.8 %   6 layouts   9.4 %   12 layouts   6.1 %   24 layouts   6.0 %
+gave up          29 cells, frozen method  54.5 %   6 layouts  24.4 %   12 layouts  15.0 %   24 layouts  14.0 %
+== final
+layouts 24 cells 1145
+no match        357 cells, frozen method  11.5 %   6 layouts   8.8 %   12 layouts   6.0 %   24 layouts   3.2 %
+short matches   105 cells, frozen method  19.1 %   6 layouts   5.0 %   12 layouts   3.0 %   24 layouts   2.4 %
+long matches     29 cells, frozen method  25.9 %   6 layouts  13.3 %   12 layouts  10.5 %   24 layouts  11.9 %
+one match        38 cells, frozen method  98.4 %   6 layouts  28.6 %   12 layouts  28.4 %   24 layouts  20.6 %
+ordinary        213 cells, frozen method  21.8 %   6 layouts   8.8 %   12 layouts   7.8 %   24 layouts   3.7 %
+exactly here    216 cells, frozen method  23.4 %   6 layouts   5.0 %   12 layouts   3.5 %   24 layouts   3.0 %
+listed worst    158 cells, frozen method  27.8 %   6 layouts  10.9 %   12 layouts  13.6 %   24 layouts   6.4 %
+gave up          29 cells, frozen method  54.5 %   6 layouts  21.2 %   12 layouts  18.3 %   24 layouts  22.6 %
+== two
+layouts 96 cells 302
+no match        172 cells, frozen method  11.5 %   6 layouts  10.0 %   12 layouts   5.4 %   24 layouts   5.0 %   48 layouts   4.3 %   96 layouts   3.0 %
+short matches    36 cells, frozen method  28.3 %   6 layouts   7.2 %   12 layouts   3.9 %   24 layouts   5.8 %   48 layouts   2.8 %   96 layouts   2.5 %
+long matches     29 cells, frozen method  25.9 %   6 layouts  12.0 %   12 layouts  11.8 %   24 layouts  10.8 %   48 layouts   9.5 %   96 layouts   9.1 %
+one match        38 cells, frozen method  98.4 %   6 layouts  19.8 %   12 layouts  19.7 %   24 layouts  17.7 %   48 layouts  16.5 %   96 layouts  17.3 %
+gave up          21 cells, frozen method  19.4 %   6 layouts  20.2 %   12 layouts   9.3 %   24 layouts   7.0 %   48 layouts   6.2 %   96 layouts   6.6 %
+ordinary          6 cells, frozen method   0.2 %   6 layouts   0.1 %   12 layouts   0.7 %   24 layouts   0.7 %   48 layouts   0.2 %   96 layouts   0.2 %
+== two6
+layouts 96 cells 302
+no match        172 cells, frozen method  11.5 %   6 layouts   5.9 %   12 layouts   5.4 %   24 layouts   4.1 %   48 layouts   3.8 %   96 layouts   2.5 %
+short matches    36 cells, frozen method  28.3 %   6 layouts   4.4 %   12 layouts   6.3 %   24 layouts   3.4 %   48 layouts   2.5 %   96 layouts   1.7 %
+long matches     29 cells, frozen method  25.9 %   6 layouts  13.7 %   12 layouts  10.7 %   24 layouts  10.1 %   48 layouts   8.0 %   96 layouts   7.0 %
+one match        38 cells, frozen method  98.4 %   6 layouts  24.6 %   12 layouts  23.7 %   24 layouts  13.4 %   48 layouts  11.2 %   96 layouts   9.8 %
+gave up          21 cells, frozen method  19.4 %   6 layouts  24.0 %   12 layouts  15.9 %   24 layouts   7.9 %   48 layouts   6.3 %   96 layouts   4.8 %
+ordinary          6 cells, frozen method   0.2 %   6 layouts   1.3 %   12 layouts   0.7 %   24 layouts   0.7 %   48 layouts   0.5 %   96 layouts   0.5 %

@@ -1,0 +1,82 @@
+--- a/memfn/src/window_frame.c	2026-12-26 18:22:14
++++ b/memfn/src/window_frame.c	2026-12-26 18:22:50
+@@ -38,6 +38,25 @@
+     return kit_legacy_serves(e->d->art, &e->L->site, e->def, e->gphases);
+ }
+ 
++/* E-func's and E-stmt's predicates state the frame their contracts key
++ * (ct_e_func, ct_e_stmt below: form, handoff, and for E-func the expression
++ * floor), so the gate never has to move a selection off one of them (N2's
++ * zero rule: a row whose predicate holds wider than its contract is the
++ * defect; K229). An unstated `wfloor` is not declined (no row uses it). */
++static int e_func_holds(const void *x)
++{
++    const mf_site *s = ((const wf_ex *)x)->d->s;
++    return s->form == MF_FORM_FUNC && s->handoff == MF_H_RETURN
++           && s->wfloor != MF_WFLOOR_EXPR && e_legacy_holds(x);
++}
++
++static int e_stmt_holds(const void *x)
++{
++    const mf_site *s = ((const wf_ex *)x)->d->s;
++    return s->form == MF_FORM_STMT && (s->handoff == MF_H_ASSIGN || s->handoff == MF_H_ON_MISS)
++           && e_legacy_holds(x);
++}
++
+ /* E-FIND (D172 S3; the kit manager's R1 ruling): the family's own
+  * find-then-verify text on the floor's candidate loop, wherever the frame
+  * is STMT/ASSIGN (its contract) and its setup renders the plan: a STOP
+@@ -92,8 +111,8 @@
+     const gate_contract *ct;
+     const char *opt;            /* its options.def deny, or NULL            */
+ } wf_erows[] = {
+-    [E_FUNC]    = { e_legacy_holds,  &ct_e_func,   NULL },
+-    [E_STMT]    = { e_legacy_holds,  &ct_e_stmt,   NULL },
++    [E_FUNC]    = { e_func_holds,    &ct_e_func,   NULL },
++    [E_STMT]    = { e_stmt_holds,    &ct_e_stmt,   NULL },
+     [E_FIND]    = { e_find_holds,    &wf_find_ct,  WF_FIND_ID },
+     [E_GENERIC] = { e_generic_holds, &wf_floor_ct, NULL },
+ };
+--- a/memfn/src/window_stop.c	2026-12-26 18:22:14
++++ b/memfn/src/window_stop.c	2026-12-26 18:22:50
+@@ -30,6 +30,14 @@
+     return scan + m * vc / PPM + m * vr / PPM * COST(C_ENTER) / PPM;
+ }
+ 
++/* The alternative's stated entry is `e`: the fact Table A's contracts key
++ * (WF_CT_A; K229), so a row's predicate never holds wider than its contract
++ * and the gate has no selection to move (N2's zero rule). */
++static int entry_is(const wf_x *x, mf_entry e)
++{
++    return x->d->s->alts[x->ai].entry == e;
++}
++
+ /* A-empty: an empty meet inside a core (C-meet step 1's floor clause). */
+ static int a_empty_holds(const wf_x *x)
+ {
+@@ -39,6 +47,7 @@
+ /* A-parked: the alternative's verify-YES core position at offset 0 (k0). */
+ static int a_parked_holds(const wf_x *x)
+ {
++    if (!entry_is(x, MF_ENTRY_PARKED)) return 0;
+     const wf_pos *p = &x->d->a[x->ai].p[0 - WF_LO];
+     return p->present && p->yes && p->ycore;
+ }
+@@ -59,7 +68,7 @@
+ static int a_model_holds(const wf_x *x)
+ {
+     const wf_alt *m = &x->d->a[x->ai];
+-    return m->f0 >= 0 && m->any_scan;
++    return entry_is(x, MF_ENTRY_RESEED) && m->f0 >= 0 && m->any_scan;
+ }
+ 
+ /* A-MODEL and C-MODEL: prefix_k's selection (§3.2), over the candidate
+@@ -133,7 +142,7 @@
+  * row: its member is that site's own decision (run_member). */
+ static int a_mass_holds(const wf_x *x)
+ {
+-    return x->d->a[x->ai].any_stop;
++    return entry_is(x, MF_ENTRY_NONE) && x->d->a[x->ai].any_stop;
+ }
+ 
+ /* The run decision's reader of R's positions after C-meet (`src`, R's first

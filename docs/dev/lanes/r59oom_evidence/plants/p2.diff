@@ -1,0 +1,13 @@
+--- a/memfn/src/window_ask.c
++++ b/memfn/src/window_ask.c
+@@ -317,10 +317,6 @@
+         rc = 0;
+     }
+     wd_free(&hp);
+-    if (hp.oom) {                       /* R-59, as the framed body */
+-        memset(out, 0, sizeof *out);
+-        return MF_NOMEM;
+-    }
+     return rc;
+ }
+ 

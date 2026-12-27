@@ -1,0 +1,17 @@
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+FAIL: population kernels 40 < floor 96
+FAIL: population sites 320 < floor 384
+checks passed: 445559280
+checks failed: 9
+  - SIMD family, facts (run_g2_simd.py): 
+  - SIMD family, answers (run_g2_simd.py): 
+  - SIMD family, paths (run_g2_simd.py): 
+  - SIMD family, plants-a (run_g2_simd.py): 
+  - SIMD family, plants-b (run_g2_simd.py): 
+  - window family (run_g2_win.sh): checks failed: 2
+  - window family, traced (run_g2_win.sh): checks failed: 2
+  - find-any family (run_g2_any.py): checks failed: 1
+  - one-member family (run_g2_mfind.py): checks failed: 1

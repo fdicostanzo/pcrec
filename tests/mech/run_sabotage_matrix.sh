@@ -669,6 +669,12 @@
 #     artifact byte and no pin moves (M7's inplace_applies moved 7,726,522
 #     census selections at zero movers). The full census is a slot run; this
 #     sample is not it. Registered before S668.
+#   memfnnomem — added 2026-12-26 (K222, R-59; lane kitbugs); runs
+#     tests/memfn/run_nomem.sh: the sabotaged tree's kit built twice (plain and
+#     -DMF_TRACE) with each of its heap calls refused in turn; each refusal must
+#     answer MF_NOMEM. Its own arm because run_link_checks.sh, the script's
+#     caller in `make test`, scores it as one check among thirteen others.
+#     Registered before S5700.
 #   memfnarch — added 2026-10-06 ([MEMFN] R4c, lane r4cchecks); runs
 #     tests/memfn/run_arch_blind.sh, C4: the arch-blindness detector
 #     (integration.md §10.4) over the sabotaged tree's src/, cli/, lib/ and
@@ -4242,6 +4248,15 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/n2sample.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/n2sample.log" | grep -oE '[0-9]+')"
                 score_arm "$work/n2sample.log" "$f" "n2sample:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            memfnnomem)
+                # K222 tests/memfn/run_nomem.sh — see the vocabulary entry
+                # above. It prints one trailer per build: the counts are summed.
+                CC="$CC" TMPDIR="$work" "${ARMT[@]}" bash "$tree/tests/memfn/run_nomem.sh" \
+                    > "$work/memfnnomem.log" 2>&1
+                p="$(awk '/^checks passed:/ { n += $3; k++ } END { if (k) print n }' "$work/memfnnomem.log")"
+                f="$(awk '/^checks failed:/ { n += $3; k++ } END { if (k == 2) print n }' "$work/memfnnomem.log")"
+                score_arm "$work/memfnnomem.log" "$f" "memfnnomem:${f:-ERR}fail/${p:-?}pass"
                 ;;
             memfnarch)
                 # [MEMFN] C4 tests/memfn/run_arch_blind.sh — see the

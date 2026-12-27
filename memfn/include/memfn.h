@@ -1572,7 +1572,23 @@ typedef struct mf_analysis {
  * through pcrec_ctx_fail's internal-error tier; §8.2 "Totality"). The
  * error is STICKY: the first one is kept, and every later call on that
  * mf_art fails with it, as pcrec's compile fails. A caller that wants to
- * try a site without poisoning its artifact renders it in a scratch art. */
+ * try a site without poisoning its artifact renders it in a scratch art.
+ *
+ * THE OUT-OF-MEMORY ANSWER (R-59, K222): MF_NOMEM, a nonzero distinct from
+ * every refusal, is what an entry returns where memory it takes for ITSELF,
+ * outside the caller's arena (the C heap), could not be had. It says nothing
+ * about the site and is no kit defect: the caller reports that it ran out of
+ * memory (pcrec: pcrec_ctx_nomem), never an internal error, never "no form
+ * applies". Every such entry answers it, one form for all: mf_wdecide (its
+ * working state), mf_form_hash and mf_form_hash_text (their scratch), and,
+ * in an MF_TRACE build only, mf_define and mf_emit (the define-time query's
+ * re-ask and the window agreement's storage; the art's sticky error then
+ * reads "...: out of memory"). An allocation from the caller's arena is NOT
+ * answered so: pcrec's arena never returns NULL (it routes its own failure
+ * through pcrec_ctx_nomem), and a stand-alone caller's NULL is a -1 with an
+ * "out of memory" text in mf_art_error. A caller testing for nonzero still
+ * reads every failure as one. */
+#define MF_NOMEM (-2)
 #define mf_art_begin      MF_NS(art_begin)
 #define mf_art_end        MF_NS(art_end)
 #define mf_art_error      MF_NS(art_error)
@@ -1916,12 +1932,15 @@ typedef struct {
  * (an UNSTATED or unknown `call`; an art whose sticky error is set, on entry
  * or by that defect path, which POISONS the art as the define would; a site
  * the family does not describe; a frame the define refuses; under EMIT a
- * `decl_point` 1 site or a use mf_emit refuses at its text; out of
- * memory; since MF_SITE_ABI 30 a NULL `rows`, a NULL `plan` or `plan_term`
+ * `decl_point` 1 site or a use mf_emit refuses at its text; since
+ * MF_SITE_ABI 30 a NULL `rows`, a NULL `plan` or `plan_term`
  * list (and on a DEFINE / EMIT call a NULL `plan_test` list) for a
- * non-empty plan, or a plan longer than `rows->plan_cap`). The plan's lists
- * are written into the caller's `rows` (mf_rows) and nowhere else, and only
- * on 0: on -1 nothing is written to `rows`. */
+ * non-empty plan, or a plan longer than `rows->plan_cap`), or MF_NOMEM
+ * where its working state, on the C heap (it grows no arena), could not be
+ * had (R-59): that answer comes first, whatever the plan would have said
+ * with the memory it did get. The plan's lists are written into the
+ * caller's `rows` (mf_rows) and nowhere else, and only on 0: on -1 or
+ * MF_NOMEM nothing is written to `rows`. */
 #define mf_wdecide MF_NS(wdecide)
 int      mf_wdecide(const mf_art *, const mf_site *site, const mf_hooks *def, uint8_t call,
                     mf_wreply *out, mf_rows *rows);
@@ -1967,11 +1986,14 @@ const mf_run_row *mf_run_rows(size_t i);
  * moves, not when a name, a comment or a neighbouring declaration moves.
  * pcrec compares the strings and nothing else. Returns 0 and writes out[17]
  * (with its NUL), or -1 when `form_id` names no form this kit renders (a
- * card naming a form this kit does not render). */
+ * card naming a form this kit does not render), or MF_NOMEM where the
+ * rendering's scratch (the C heap) could not be had (R-59). */
 int mf_form_hash(const char *form_id, char out[17]);
 /* The same normalization and hash over `text` (the kit's own fixtures and
- * any tool that hashes a rendering it holds). */
-void mf_form_hash_text(const char *text, char out[17]);
+ * any tool that hashes a rendering it holds). Returns 0, or MF_NOMEM where
+ * its scratch could not be had (R-59; out[0] is then NUL): a hash of the
+ * part of the text that fitted is never written. */
+int mf_form_hash_text(const char *text, char out[17]);
 
 /* ---- the finder table's listing (R-MS4; r17b_prime.md §1.7) ---------------
  *

@@ -3369,9 +3369,9 @@ larger.
   overflow retry, a size-cap retry rung, the extra attempt a refusal makes to
   learn its advice, a later run at another `--tune` position, `tuning.md` §5.5¶2) is reported as `-1` with a message that says "out of memory",
   never absorbed by a later attempt and never told as a size refusal (K60,
-  D109); an internal error in such an attempt is reported the same way, in its
-  own words (one gap: an allocation that fails inside the search-code kit reads
-  as an internal error, K222); a part of a compound artifact that runs out of
+  D109), and an allocation that fails inside the search-code kit says the same
+  (K222); an internal error in such an attempt is reported the same way, in its
+  own words; a part of a compound artifact that runs out of
   memory, or that fails for any other reason than a limit, refuses the whole compile the same
   way, never answered by the plain form; and the emitted DFA state legend's scratch
   storage lives in the compile's arena, so a failure there is an ordinary

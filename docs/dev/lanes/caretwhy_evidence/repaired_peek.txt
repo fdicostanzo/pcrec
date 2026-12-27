@@ -1,0 +1,117 @@
+== peek | {'untouched': 9, 'peek': 16} | answers moved 0
+  exactly here  byte M p0-exactly_here.4096 limit 172.00  new 210.34  changed 210.38 OVER  (?:^|x)[a-z]*;
+  exactly here  byte M p0-exactly_here.65536 limit 172.00  new 189.24  changed 189.22 OVER  (?:^|x)[a-z]*;
+  exactly here  byte M p0-exactly_here.262144 limit 172.00  new 192.23  changed 192.24 OVER  (?:^|x)[a-z]*;
+  listed worst  byte A worst.4096           limit   3.75  new   2.27  changed   2.28       (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|re
+  listed worst  byte S worst.4096           limit   3.75  new   2.43  changed   2.43       (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|re
+  listed worst  byte A worst.65536          limit   3.75  new   2.42  changed   2.41       (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|re
+  listed worst  byte S worst.65536          limit   3.75  new   2.41  changed   2.42       (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|re
+  listed worst  utf8 A worst.4096           limit   3.75  new   5.28  changed   5.28 OVER  (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|re
+  listed worst  utf8 S worst.4096           limit   3.75  new   5.29  changed   5.29 OVER  (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|re
+  listed worst  utf8 A worst.65536          limit   3.75  new   5.19  changed   5.20 OVER  (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|re
+  listed worst  utf8 S worst.65536          limit   3.75  new   5.19  changed   5.19 OVER  (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|re
+  listed worst  utf8 A dense.4096           limit   3.75  new   4.01  changed   4.01 OVER  (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|re
+  listed worst  utf8 S dense.4096           limit   3.75  new   3.89  changed   3.88 OVER  (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|re
+  listed worst  utf8 S dense.65536          limit   3.75  new   3.90  changed   3.87 OVER  (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|re
+  listed worst  byte A worst.4096           limit   3.75  new   4.05  changed   4.05 OVER  \\x00|^\\s*$
+  listed worst  byte S worst.4096           limit   3.75  new   4.06  changed   4.05 OVER  \\x00|^\\s*$
+  listed worst  byte A worst.65536          limit   3.75  new   4.07  changed   4.07 OVER  \\x00|^\\s*$
+  listed worst  byte S worst.65536          limit   3.75  new   4.07  changed   4.07 OVER  \\x00|^\\s*$
+  listed worst  utf8 A worst.4096           limit   3.75  new   6.15  changed   6.15 OVER  \\x00|^\\s*$
+  listed worst  utf8 S worst.4096           limit   3.75  new   6.15  changed   6.15 OVER  \\x00|^\\s*$
+  listed worst  utf8 A worst.65536          limit   3.75  new   6.18  changed   6.18 OVER  \\x00|^\\s*$
+  listed worst  utf8 S worst.65536          limit   3.75  new   6.18  changed   6.18 OVER  \\x00|^\\s*$
+  end missing   byte A p0-end_missing.4096  limit   4.20  new   6.67  changed   2.66       (?:^|x)q[^;]*;(?:$|\\s)
+  end missing   byte A p0-end_missing.65536 limit   4.20  new   6.69  changed   2.66       (?:^|x)q[^;]*;(?:$|\\s)
+  end missing   utf8 A p0-end_missing.4096  limit   4.00  new   6.77  changed   2.65       (?:^|x)q[^;]*;(?=;)
+  end missing   utf8 A p0-end_missing.65536 limit   4.00  new   6.80  changed   2.66       (?:^|x)q[^;]*;(?=;)
+  no match      byte A dense.4096           limit   4.20  new   6.19  changed   6.16 OVER  (?>^|/)([^,]*+)@(?!\\w)
+  one match     byte A p0-one_match.4096    limit  11.10  new  11.28  changed   8.04       (?:^|\\W).*=\\d(?:$|\\s)
+  one match     byte A p0-one_match.65536   limit  11.10  new  11.38  changed   8.13       (?:^|\\W).*=\\d(?:$|\\s)
+  blank lines   byte A p0-blank_lines.4096  limit   6.00  new   8.75  changed   8.76 OVER  (?:^|\\n)\\s*(?:\\n|$)
+  blank lines   byte A p0-blank_lines.65536 limit   6.00  new   9.21  changed   9.17 OVER  (?:^|\\n)\\s*(?:\\n|$)
+  blank lines   utf8 A p0-blank_lines.4096  limit   6.00  new   7.28  changed   7.28 OVER  (?:^|\\n)\\s*(?:\\n|$)
+  blank lines   utf8 A p0-blank_lines.65536 limit   6.00  new   7.55  changed   7.55 OVER  (?:^|\\n)\\s*(?:\\n|$)
+  one match     utf8 A p0-one_match.4096    limit   7.00  new   6.97  changed   6.97       (?:^|\\s)\\w+\\s[0-9](?:$|\\s)
+  one match     utf8 A one-long.4096        limit   7.00  new  11.79  changed  11.79 OVER  (?:^|x|yy)ERR\\p{L}+\\.\\.(?m:$)
+  one match     utf8 A one-long.65536       limit   7.00  new  11.79  changed  11.79 OVER  (?:^|x|yy)ERR\\p{L}+\\.\\.(?m:$)
+  ordinary      byte S ord-log.4096         limit   1.50  new   1.61  changed   1.62 OVER  ((?:c\\A)*+)a
+  ordinary      byte S ord-log.65536        limit   1.50  new   1.58  changed   1.62 OVER  ((?:c\\A)*+)a
+  ordinary      utf8 S ord-log.4096         limit   1.50  new   1.60  changed   1.63 OVER  ((?:c\\A)*+)a
+  ordinary      utf8 S ord-log.65536        limit   1.50  new   1.61  changed   1.64 OVER  ((?:c\\A)*+)a
+  ordinary      byte A ord-spec.4096        limit   1.50  new   1.60  changed   1.58 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte S ord-spec.4096        limit   1.50  new   1.53  changed   1.56 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte A ord-source.4096      limit   1.50  new   1.63  changed   1.58 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte S ord-source.4096      limit   1.50  new   1.54  changed   1.55 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte A ord-log.4096         limit   1.50  new   1.61  changed   1.57 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte S ord-log.4096         limit   1.50  new   1.52  changed   1.56 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte A ord-spec.65536       limit   1.50  new   1.66  changed   1.61 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte S ord-spec.65536       limit   1.50  new   1.54  changed   1.56 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte A ord-source.65536     limit   1.50  new   1.64  changed   1.59 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte S ord-source.65536     limit   1.50  new   1.55  changed   1.56 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte A ord-log.65536        limit   1.50  new   1.60  changed   1.57 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte S ord-log.65536        limit   1.50  new   1.54  changed   1.57 OVER  ((?>(?:c\\A)?))a
+  ordinary      utf8 A ord-spec.4096        limit   1.50  new   1.46  changed   1.47       ((?>(?:c\\A)?))a
+  ordinary      utf8 S ord-spec.4096        limit   1.50  new   1.59  changed   1.63 OVER  ((?>(?:c\\A)?))a
+  ordinary      utf8 A ord-source.4096      limit   1.50  new   1.45  changed   1.47       ((?>(?:c\\A)?))a
+  ordinary      utf8 S ord-source.4096      limit   1.50  new   1.45  changed   1.47       ((?>(?:c\\A)?))a
+  ordinary      utf8 A ord-log.4096         limit   1.50  new   1.44  changed   1.45       ((?>(?:c\\A)?))a
+  ordinary      utf8 S ord-log.4096         limit   1.50  new   1.58  changed   1.62 OVER  ((?>(?:c\\A)?))a
+  ordinary      utf8 A ord-spec.65536       limit   1.50  new   1.47  changed   1.49       ((?>(?:c\\A)?))a
+  ordinary      utf8 S ord-spec.65536       limit   1.50  new   1.53  changed   1.58 OVER  ((?>(?:c\\A)?))a
+  ordinary      utf8 A ord-source.65536     limit   1.50  new   1.46  changed   1.48       ((?>(?:c\\A)?))a
+  ordinary      utf8 S ord-source.65536     limit   1.50  new   1.45  changed   1.56 OVER  ((?>(?:c\\A)?))a
+  ordinary      utf8 A ord-log.65536        limit   1.50  new   1.43  changed   1.45       ((?>(?:c\\A)?))a
+  ordinary      utf8 S ord-log.65536        limit   1.50  new   1.58  changed   1.62 OVER  ((?>(?:c\\A)?))a
+  ordinary      byte A ord-spec.4096        limit   1.50  new   1.62  changed   1.64 OVER  ((c\\A)?+)a
+  ordinary      byte S ord-spec.4096        limit   1.50  new   1.56  changed   1.60 OVER  ((c\\A)?+)a
+  ordinary      byte A ord-source.4096      limit   1.50  new   1.63  changed   1.65 OVER  ((c\\A)?+)a
+  ordinary      byte A ord-log.4096         limit   1.50  new   1.62  changed   1.64 OVER  ((c\\A)?+)a
+  ordinary      byte S ord-log.4096         limit   1.50  new   1.56  changed   1.59 OVER  ((c\\A)?+)a
+  ordinary      byte A ord-spec.65536       limit   1.50  new   1.65  changed   1.67 OVER  ((c\\A)?+)a
+  ordinary      byte S ord-spec.65536       limit   1.50  new   1.56  changed   1.60 OVER  ((c\\A)?+)a
+  ordinary      byte A ord-source.65536     limit   1.50  new   1.65  changed   1.67 OVER  ((c\\A)?+)a
+  ordinary      byte A ord-log.65536        limit   1.50  new   1.63  changed   1.64 OVER  ((c\\A)?+)a
+  ordinary      byte S ord-log.65536        limit   1.50  new   1.56  changed   1.59 OVER  ((c\\A)?+)a
+  ordinary      utf8 A ord-spec.4096        limit   1.50  new   1.61  changed   1.63 OVER  ((c\\A)?+)a
+  ordinary      utf8 S ord-spec.4096        limit   1.50  new   1.58  changed   1.63 OVER  ((c\\A)?+)a
+  ordinary      utf8 A ord-source.4096      limit   1.50  new   1.63  changed   1.65 OVER  ((c\\A)?+)a
+  ordinary      utf8 S ord-source.4096      limit   1.50  new   1.58  changed   1.59 OVER  ((c\\A)?+)a
+  ordinary      utf8 A ord-log.4096         limit   1.50  new   1.62  changed   1.64 OVER  ((c\\A)?+)a
+  ordinary      utf8 S ord-log.4096         limit   1.50  new   1.63  changed   1.68 OVER  ((c\\A)?+)a
+  ordinary      utf8 A ord-spec.65536       limit   1.50  new   1.63  changed   1.66 OVER  ((c\\A)?+)a
+  ordinary      utf8 S ord-spec.65536       limit   1.50  new   1.58  changed   1.63 OVER  ((c\\A)?+)a
+  ordinary      utf8 A ord-source.65536     limit   1.50  new   1.63  changed   1.65 OVER  ((c\\A)?+)a
+  ordinary      utf8 S ord-source.65536     limit   1.50  new   1.57  changed   1.59 OVER  ((c\\A)?+)a
+  ordinary      utf8 A ord-log.65536        limit   1.50  new   1.60  changed   1.62 OVER  ((c\\A)?+)a
+  ordinary      utf8 S ord-log.65536        limit   1.50  new   1.63  changed   1.68 OVER  ((c\\A)?+)a
+  ordinary      byte A ord-source.4096      limit   1.50  new   1.72  changed   1.71 OVER  (?:a(?:c\\A)?+)+
+  ordinary      byte A ord-log.4096         limit   1.50  new   1.63  changed   1.62 OVER  (?:a(?:c\\A)?+)+
+  ordinary      byte A ord-spec.65536       limit   1.50  new   1.67  changed   1.67 OVER  (?:a(?:c\\A)?+)+
+  ordinary      byte A ord-source.65536     limit   1.50  new   1.65  changed   1.64 OVER  (?:a(?:c\\A)?+)+
+  ordinary      byte A ord-log.65536        limit   1.50  new   1.59  changed   1.58 OVER  (?:a(?:c\\A)?+)+
+  ordinary      byte A ord-source.4096      limit   1.50  new   1.68  changed   1.73 OVER  (?:a(?:c\\A){0,2}+)+
+  ordinary      byte A ord-log.4096         limit   1.50  new   1.59  changed   1.63 OVER  (?:a(?:c\\A){0,2}+)+
+  ordinary      byte A ord-spec.65536       limit   1.50  new   1.63  changed   1.67 OVER  (?:a(?:c\\A){0,2}+)+
+  ordinary      byte A ord-source.65536     limit   1.50  new   1.60  changed   1.65 OVER  (?:a(?:c\\A){0,2}+)+
+  ordinary      byte A ord-log.65536        limit   1.50  new   1.54  changed   1.58 OVER  (?:a(?:c\\A){0,2}+)+
+  ordinary      byte A ord-source.4096      limit   1.50  new   1.70  changed   1.74 OVER  (?:a(?>(?:c\\A)*))+
+  ordinary      byte A ord-log.4096         limit   1.50  new   1.61  changed   1.65 OVER  (?:a(?>(?:c\\A)*))+
+  ordinary      byte A ord-spec.65536       limit   1.50  new   1.65  changed   1.69 OVER  (?:a(?>(?:c\\A)*))+
+  ordinary      byte A ord-source.65536     limit   1.50  new   1.63  changed   1.67 OVER  (?:a(?>(?:c\\A)*))+
+  ordinary      byte A ord-log.65536        limit   1.50  new   1.57  changed   1.61 OVER  (?:a(?>(?:c\\A)*))+
+  ordinary      utf8 A ord-spec.4096        limit   1.50  new   1.57  changed   1.58 OVER  (?>(c\\A)?)a
+  ordinary      utf8 S ord-spec.4096        limit   1.50  new   1.56  changed   1.59 OVER  (?>(c\\A)?)a
+  ordinary      utf8 A ord-source.4096      limit   1.50  new   1.57  changed   1.58 OVER  (?>(c\\A)?)a
+  ordinary      utf8 S ord-source.4096      limit   1.50  new   1.50  changed   1.50       (?>(c\\A)?)a
+  ordinary      utf8 A ord-log.4096         limit   1.50  new   1.55  changed   1.56 OVER  (?>(c\\A)?)a
+  ordinary      utf8 S ord-log.4096         limit   1.50  new   1.54  changed   1.59 OVER  (?>(c\\A)?)a
+  ordinary      utf8 A ord-spec.65536       limit   1.50  new   1.59  changed   1.60 OVER  (?>(c\\A)?)a
+  ordinary      utf8 S ord-spec.65536       limit   1.50  new   1.53  changed   1.56 OVER  (?>(c\\A)?)a
+  ordinary      utf8 A ord-source.65536     limit   1.50  new   1.57  changed   1.58 OVER  (?>(c\\A)?)a
+  ordinary      utf8 A ord-log.65536        limit   1.50  new   1.53  changed   1.53 OVER  (?>(c\\A)?)a
+  ordinary      utf8 S ord-log.65536        limit   1.50  new   1.54  changed   1.57 OVER  (?>(c\\A)?)a
+  ordinary      byte A ord-spec.4096        limit   1.50  new   1.48  changed   1.47       (?m)(\\n^)
+  " foo "       byte S p0-tiny.5            limit   3.00  new   3.33  changed   3.35 OVER  (?:^|\\s)foo(?:\\s|$)
+   {'over': 94, 'within': 20}
+  gcc time over the new one: median 1.1, largest 1.2; size median 1.00, largest 1.01
