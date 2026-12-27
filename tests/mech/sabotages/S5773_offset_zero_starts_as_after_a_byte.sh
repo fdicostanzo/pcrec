@@ -8,7 +8,7 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="dfahatstruct"
 SAB_DESC='the forward scan starts offset 0 in the state a byte before the start would seed'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5773."
-SAB_REACH='"$PCREC" --features all -o - --pattern "^a|b" | grep "forward_state = startpos.*rx_forward_seed_state" >/dev/null && echo REACH-SEEDED'
+SAB_REACH='"$PCREC" --features all -o - --pattern "^a|b" | grep "forward_state = search_from.*rx_forward_seed_state" >/dev/null && echo REACH-SEEDED'
 SAB_REACH_EXPECT="REACH-SEEDED"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
