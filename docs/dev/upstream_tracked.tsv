@@ -2,6 +2,7 @@
 # Columns (tab-separated): issue URL, our row id (plan tag or U-number), filed date. One line per issue; `#` lines are comments.
 https://github.com/PCRE2Project/pcre2/issues/1072	PCRE2-DEFLB	2026-11-12
 https://github.com/PCRE2Project/pcre2/issues/1074	U27	2026-11-12
-https://github.com/PCRE2Project/pcre2/issues/1100	U30 U32	2026-12-27
+https://github.com/PCRE2Project/pcre2/issues/1100	U9 U30 U32	2026-12-27
 https://github.com/PCRE2Project/pcre2/issues/1099	U31	2026-12-27
 https://github.com/PCRE2Project/pcre2/issues/960	U29	2026-12-27
+https://github.com/PCRE2Project/pcre2/issues/1130	U24	2026-12-27
