@@ -45,16 +45,16 @@ Base column for strict, registry, rxtsource, codegen and resource is r59oom's (R
 | test-rxtsource | rc 2: C3 (global.rxt, python 3.9.6), K255, C1 legs | rc 2: C3 (`verify_rxt.py`, `global.rxt`) | none new (tip's reds are a subset of base's); no .rxt touched |
 | test-codegen | rc 2: K100 (python 3.9 has no `(?>`), SABCOMPILE (S-U11 pc4_check, S3602 alloc_check no recipe, S3912 dfa.c:2417), twins/empty-.text cells | rc 2: K100, SABCOMPILE x3 (same three), 19/23 scripts | none new. The twins/empty-.text cells r59oom lists at base did not show in my tip run; they are base-only, not mine |
 | test-resource | rc 2: K260 (ld has no --wrap), F6(b) (alloc_check.c, malloc.h), ALTNF stair | rc 2: K260, F6(b) | none new |
-| test-memfn-g2 | OWED (not run at base) | rc 1: window floor 5<7 (x2), any kernels 40<96, mfind sites 160<384, rows (b) fn/mfind-w16/w32; `G2 sites failed: 0`, K1 411,620/0 | UNPROVEN until the base run |
+| test-memfn-g2 | rc 2 (make Error 1): window floor 5<7 (x4 lines: default and head 64, plain and traced), any kernels 40<96, mfind sites 160<384, rows (b) fn/mfind-w16/w32; `G2 sites failed: 0`, K1 411,620/0 | rc 2: the same 7 FAIL lines and the same totals | none (identical). Base run: my own, in the exported base tree built CC=gcc-16, `nice -n 10`, PROCS=2, outside the lock (ruled by main), log /var/tmp/pcrec-claude/scratch/r61art/base/g2.log |
 | emit_sweep vs base | n/a | 0 movers, rc 0 | none |
 
-test-memfn-g2 at the base is the only open R1 line. The Mac suite lock was held by r63fix from before 19:41 to past 22:10; the base tree is built at /var/tmp/pcrec-claude/scratch/r61art/basetree. When the lock frees: `env TMPDIR=/var/tmp/pcrec-claude/scratch/r61art/tmp PCREC_BOXLOCK=0 make -C /var/tmp/pcrec-claude/scratch/r61art/basetree CC=gcc-16 test-memfn-g2`, then compare these red lines.
+Every red at the tip is a red at the base: no red is this lane's.
 
 ## STATE AT HANDOFF
 
-STATE: stopped (base test-memfn-g2 owed, waiting on the lock; see the R1 table).
+STATE: done
 Last ruling applied: R3.
 
 Branch lane/r61art, tip = the commit holding this report (the fix is 731e1cd4c). Parallelism: the new case runs sequentially inside Section 1f like its siblings; the driver is single-threaded. CLAUDE.md of tests/resource lists the new file.
-OWED: the base run of test-memfn-g2 (above); no queued job.
+OWED: none
 Linux commands for main: `make -j16 && make strict && make test-resource && make test-memfn-g2 && make test-codegen && make test-registry && make test-rxtsource`, and `python3 -I scripts/emit_sweep.py --ref 4e52ae77d --expect-movers 0`; then, if desired, `PCREC_BOXLOCK=0 bash tests/mech/run_sabotage_matrix.sh` for the two plants once ids exist.
