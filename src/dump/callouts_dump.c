@@ -153,5 +153,7 @@ char *pcrec_list_callouts(const char *pattern, const pcrec_options *opt,
         return NULL;
     }
     pcrec_output_free(&out);
-    return pcrec_sb_take_err(&r.sec[0], err);
+    char *text = pcrec_sb_take_err(&r.sec[0], err);
+    pcrec_listing_free(&r);
+    return text;
 }

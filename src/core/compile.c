@@ -5130,8 +5130,11 @@ static void run_deliver(CompileRun *run, const PcrecEmitIn *in, PcrecListing *li
     else if (run->says) fputs(run->says, stderr);
     free(run->says);
     run->says = NULL;
-    for (int i = 0; listing && i < PCREC_LISTING_SECTIONS; i++)
-        pcrec_sb_splice(&listing->sec[i], &run->listing.sec[i]);
+    for (int i = 0; listing && i < PCREC_LISTING_SECTIONS; i++) {
+        /* only a section the hook wrote: a splice of nothing allocates */
+        const StrBuf *sec = &run->listing.sec[i];
+        if (sec->p || sec->oom) pcrec_sb_splice(&listing->sec[i], sec);
+    }
     pcrec_listing_free(&run->listing);
 }
 
