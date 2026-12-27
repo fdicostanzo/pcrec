@@ -1,0 +1,6 @@
+building with gcc-16 (gcc-16.2.0)
+building with clang (clang-21.0.0)
+round 1 of 35, programs 1020, 02:55:21, load averages: 2.20 2.71 8.10
+round 35 of 35, programs 35700, 03:56:01, load averages: 2.67 2.68 2.55
+run.sh COMPLETE programs 35700 bad 0
+rc=0
