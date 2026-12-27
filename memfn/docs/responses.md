@@ -4154,3 +4154,27 @@ Branch lane/memfn-r64 @ (this commit's parent chain; tip named in the PR and the
 - FOR MAIN: (1) a plan row from r391 CHECKS-3: a committed per-file fingerprint of the kit's rendered text, compared by a standing section; trigger U3's build (walk_vector.md §8). (2) Two Mac host bugs keep g2simd and simdfloor from running on arm64: run_g2_simd.py's `-march=x86-64` host probe and compile_class_selftest.py's `setrlimit(RLIMIT_CORE, (1, 1))`. Both fail on a clean tree, neither is U1's. (3) The cites scanner reads a bare `measures S<n>` phrase as measures.md §<n> (it bit U1's report and the kit journal); the class fix is the scanner's bare-S form. (4) The critic skill gains SC-60 (Mac coordinator mech with KEEP=1).
 - Branch also carries: reviews r395, r396, r391 and r397 (filed), the kit ledger and journal since 12-26, and the pcrec-critic and memfn-manager skill lines.
 - Next: R-62 (lane/memfn-r62, final tip coming from fix lane r62fix), then R-66, then U2 (the wrapper).
+
+## notice: R-66, the census cross-check, five stale rows, timing shapes (2026-12-27)
+For main's timing of R-66 (lane/memfn-r66 @ 61713c02e, landing commit 2e33bb774) before it lands.
+- **Cross-check against caretua4 (40911847b): AGREE, one class EXPLAINED** (docs/dev/lanes/r66xcheck_report.md). Same base for memfn/src. On the pf_memchr / pf_memchr_bounded rows the writers and sites are the same. The counts differ by exactly R-66's 48 back-row sites per encoding (caretua4 931 byte / 1,051 utf8, R-66 979 / 1,099). caretua4 skipped the back row ("they look already"): the base looks at `subject[start - 1]`, R-66 at `subject[start]`, a different byte. **Kit ruling: the back row STAYS in R-66** (it is a pf_memchr_use use, the scope you confirmed). The "with ^" counts differ by definition (scan-table anchor vs ^ in the text), not by site. caretua4's ~2,400 other patterns are other writers (ofsskip.c, window_find.c), out of scope on both sides. The trial patch is the same text on the same sites; R-66 adds only `lo < n &&` on the back row. caretua4's 3-4 % covers only the pf_memchr_use scan and landmark rows, NOT the back row.
+- **The five STALE measure_store/zen4-grid3/1/set.tsv rows** (the libc form hash moves d7672e87c1dd6d97 -> 2c23a672cf32bb1a):
+  - `kit.find_byte.libc`
+  - `kit.find_hit.libc.periodic.one.256`
+  - `kit.find_hit.libc.periodic.one.1024`
+  - `kit.find_hit.libc.random.one.256`
+  - `kit.find_hit.libc.random.one.1024`
+- **Ten at-risk shapes plus a control** (each a real caret-0 mover; the sought byte is read from the emitted line; the full text shapes are in the report's "At-risk shapes"):
+  1. ` \w?+\b` (bounded, byte 32) on `abc abc ...`
+  2. `"(?:[a-z]b?)+(?<=(a))` (scan, 34) on `x"xxx"xxx`
+  3. `"(\w+)(?<=(a))` (scan, 34) on `"b` + 5 non-`a` word bytes, repeated
+  4. `$|a` (bounded, 97) on `xaxxaxxx`
+  5. `((?!a)z)` (bounded, 122) on `zazaza`
+  6. `(?:a+)+b` (landmark 98 and scan 97) on `aaaaaaac` blocks with a lone `b`
+  7. `(?:\p{L}+[ ,.]*){3,8}\?` (landmark, 63) on prose with a mid-word `?` every 6-10 bytes; also utf8, with 2-byte letters
+  8. `(?:ab|cd)+@x` (landmark, 64) on `ab@ab@...` with no `x`
+  9. `(?<=a)(?:c\G)?+b` (BACK, 97) on `xaxxxaxxxa`
+  10. `(?:\A|(?<=\n)(?!\z))x` (BACK, 10) on short lines with no `x`
+  - Control C (mostly TRUE): `(?:a+|\b)+x` on all-`x` text, or `((?!a)z)` on all-`z`.
+  - Time rows 9 and 10 separately: caretua4's 3-4 % never covered the back row.
+- **Kit's notes for the method** (your r62cause lessons and the owner's rule): no short random text read repeatedly. The report's 64 KiB texts are periodic constructed shapes, so check them against that lesson. Use several code placements for a cell near a limit, and report in cycles or ns with the noise beside each figure, not in percent only.
