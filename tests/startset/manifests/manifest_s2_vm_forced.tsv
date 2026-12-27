@@ -6232,7 +6232,6 @@ tests/possessify/refempty.rxt:1082	--features all	283f3a6228633f296b297b307d622b
 tests/possessify/refempty.rxt:1099	--features all	283f3e5b62635d2b286b2a2b295c317c62626b2963
 tests/possessify/refempty.rxt:1107	--features all	28622b286b2a2b295c327c62626b292b2b63
 tests/possessify/refempty.rxt:1119	--features all	28636b2a3f7c6b2a2b62297b327d2b5c312b
-tests/possessify/refempty.rxt:1150	--features all --encoding=utf8	622b28c3a92a2b295c31
 tests/possessify/refempty.rxt:129	--features all	622b286b2a2b29633f5c31
 tests/possessify/refempty.rxt:13	--features all	622b286b2a2b295c31
 tests/possessify/refempty.rxt:147	--features all	612b28622a2b29633f5c31
@@ -6378,3 +6377,17 @@ tests/possessify/twoways.rxt:1325	--features all	283f3a62283f3a5c4b7c296b297b327
 tests/possessify/twoways.rxt:1337	--features all	283f3a626b283f3a5c4b7c29292b
 tests/possessify/twoways.rxt:1349	--features all	283f3a62283f3a7c28633f29296b297b327d283f3129
 tests/possessify/twoways.rxt:1367	--features all	283f3a283f3a285b612d7a5d2a297c285c642a29293a297b327d5c315c32
+# pinregen (2026-12-27): +13 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/possessify/refempty.rxt:1149	--features all	283f3a5c732b285c772b293d285b22275d3f295c772b5c32292b3e
+tests/possessify/refempty.rxt:1162	--features all	283f3a63622b286b2a295c31292b
+tests/possessify/refempty.rxt:1190	--features all	283f3a63283f3a6228633f296b292b5c31292b
+tests/possessify/refempty.rxt:1206	--features all	283f3a63622b286b2a2b295c31292b
+tests/possessify/refempty.rxt:1219	--features all	283f3a63283f3e286b3f2929622b5c31292b
+tests/possessify/refempty.rxt:1230	--features all	283f3a6228633f296b283f3a5c31297b307d292b5c31
+tests/possessify/refempty.rxt:1247	--features all	283f3a6228633f29283f3e6b29292b5c31
+tests/possessify/refempty.rxt:1265	--features all	283f3a6228633f296b283f31297b307d292b5c31
+tests/possessify/refempty.rxt:1283	--features all	283f3a63622b286b3f295c31292b283f31293f
+tests/possessify/refempty.rxt:1296	--features all	28637b312c327d297b327d2b6b3f5c31
+tests/possessify/refempty.rxt:1308	--features all	286b2b297b327d2b5c313f
+tests/possessify/refempty.rxt:1320	--features all	28632b297b327d2b6b7b312c327d2b5c315c31
+tests/possessify/refempty.rxt:1332	--features all --encoding=utf8	622b28c3a92a2b295c31
