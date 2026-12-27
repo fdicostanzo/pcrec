@@ -186,18 +186,20 @@ typedef struct {
     const char *type, *set1, *load, *and_, *eq, *mmask;
 } vrun_ops;
 
+/* The ops vrun spells, in vrun_ops' order. */
+static const unsigned vrun_cells[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_AND, LC_CMPEQ, LC_MOVEMASK };
+
 /* Level `lv`'s spellings of vrun's six ops into *v, at the level's own
- * width: 0, or -1 after kit_fail on `art` (a served level spelling no such
- * op is refused, never rendered). */
+ * width (kit_level_cells): 0, or -1 after kit_fail on `art` (a served level
+ * spelling no such op is refused, never rendered). */
 static int vrun_ops_of(mf_art *art, unsigned lv, vrun_ops *v)
 {
-    const unsigned b = kit_level(lv)->vw;
-    return !(v->type = kit_level_c(art, lv, b, LC_TYPE)) ||
-           !(v->set1 = kit_level_c(art, lv, b, LC_SET1)) ||
-           !(v->load = kit_level_c(art, lv, b, LC_LOAD)) ||
-           !(v->and_ = kit_level_c(art, lv, b, LC_AND)) ||
-           !(v->eq = kit_level_c(art, lv, b, LC_CMPEQ)) ||
-           !(v->mmask = kit_level_c(art, lv, b, LC_MOVEMASK)) ? -1 : 0;
+    const char *c[LC_NOP] = { 0 };
+    if (kit_level_cells(art, lv, kit_level(lv)->vw, vrun_cells,
+                        sizeof vrun_cells / sizeof vrun_cells[0], c))
+        return -1;
+    *v = (vrun_ops){ c[LC_TYPE], c[LC_SET1], c[LC_LOAD], c[LC_AND], c[LC_CMPEQ], c[LC_MOVEMASK] };
+    return 0;
 }
 
 /* T: the highest byte offset from the candidate any term reads (ofsskip.c's

@@ -15,8 +15,9 @@
  *
  * NOT ROUTED. No mf_site row, no fn_rows[]/fd_rows[] entry, no options.def
  * row (its level rows in formlevels.def, `vany-w16`/`vany-w32`, name no deny
- * and no contract, and it walks them itself): no pcrec site can reach it, so no pcrec byte moves and no deny exists
- * (a deny only where a caller can be slower). Its one entry is the
+ * and no contract, and it walks them itself, by `vany_rows`): no pcrec site
+ * can reach it, so no pcrec byte moves and no deny exists (a deny only where
+ * a caller can be slower). Its one entry is the
  * stand-alone product's `mf_kernel_find_any` (memfn.h), which the kit's G2
  * family `memfn/tests/run_g2_any.py` and, later, the measurement script
  * call. How a priced choice later offers it is an open question
@@ -101,21 +102,29 @@ typedef struct {
     const char *type, *set1, *load, *or_, *eq, *mmask;
 } vany_ops;
 
+/* The ops vany spells, in vany_ops' order. */
+static const unsigned vany_cells[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_OR, LC_CMPEQ, LC_MOVEMASK };
+
 /* Level `lv`'s spellings of vany's six ops into *v, levels_c.def's cells at
- * the level's own width (kit_level_c, no art: the kernel has none): 0, or
- * -1 where a cell is missing. */
+ * the level's own width (kit_level_cells, no art: the kernel has none): 0,
+ * or -1 where a cell is missing. Asked once per served level, by the entry's
+ * validation; the level text reads what it fetched. */
 static int vany_ops_of(unsigned lv, vany_ops *v)
 {
-    const unsigned b = kit_level(lv)->vw;
-    return !(v->type = kit_level_c(NULL, lv, b, LC_TYPE)) ||
-           !(v->set1 = kit_level_c(NULL, lv, b, LC_SET1)) ||
-           !(v->load = kit_level_c(NULL, lv, b, LC_LOAD)) ||
-           !(v->or_ = kit_level_c(NULL, lv, b, LC_OR)) ||
-           !(v->eq = kit_level_c(NULL, lv, b, LC_CMPEQ)) ||
-           !(v->mmask = kit_level_c(NULL, lv, b, LC_MOVEMASK)) ? -1 : 0;
+    const char *c[LC_NOP] = { 0 };
+    if (kit_level_cells(NULL, lv, kit_level(lv)->vw, vany_cells,
+                        sizeof vany_cells / sizeof vany_cells[0], c))
+        return -1;
+    *v = (vany_ops){ c[LC_TYPE], c[LC_SET1], c[LC_LOAD], c[LC_OR], c[LC_CMPEQ], c[LC_MOVEMASK] };
+    return 0;
 }
 
-#define VANY_FORM "vany"   /* its rows' form in formlevels.def */
+/* vany's rows of the ONE (form, level) table, named by index in walker
+ * order (ascending; each falls to the previous), as every member names its
+ * rows (walk_vector.md §3.2 H2; r391 STRUCT-1): a row formlevels.def gains
+ * is walked only once it is named here. */
+static const unsigned vany_rows[] = { FLV_VANY_W16, FLV_VANY_W32 };
+#define VANY_NROWS (sizeof vany_rows / sizeof vany_rows[0])
 
 /* Writes a refusal into err[0..errn) and returns -1. */
 static int vany_refuse(char *err, size_t errn, const char *fmt, ...)
@@ -166,15 +175,6 @@ static void vany_mask(mf_sink *o, const vany_ops *v, const mf_formdecl *row, con
     o->puts(o->u, ");\n");
 }
 
-/* One level's helper `<fn>__<stamp>` (kit_level_block's text, so the
- * bracket, the header bit and the blank line are that writer's): the entry
- * test (falling to `fall`), the block loop and the final block (the module
- * comment's THE FORM). No guard (unit U2): the level is rendered only where
- * the target admits it, and the host's region supplies its ISA. The first
- * member lane is the row's ctz builtin of the mask, shifted right by the
- * row's lane shift (0 at both x86 rows: one mask bit per lane). */
-typedef struct { const char *fn; const mf_formdecl *row; const char *fall; const uint8_t *m; unsigned k; } vany_blk;
-
 /* The first member lane of mask `m`: `(size_t)CTZ(m)`, or `((size_t)CTZ(m)
  * >> SHIFT)` where the row's lanes are wider than one mask bit. */
 static void vany_lane(mf_sink *o, const mf_formdecl *row)
@@ -182,16 +182,33 @@ static void vany_lane(mf_sink *o, const mf_formdecl *row)
     if (row->shift) kit_out(o, "((size_t)%s(m) >> %u)", row->ctz, row->shift);
     else            kit_out(o, "(size_t)%s(m)", row->ctz);
 }
-static int vany_blk_text(const void *ctx, mf_sink *o)
+
+/* One level's text context: the kernel's name, the row, its fall-through,
+ * the distinct members and the level's spellings (fetched by the entry). */
+typedef struct {
+    const char *fn;
+    const mf_formdecl *row;
+    const char *fall;
+    const uint8_t *m;
+    unsigned k;
+    const vany_ops *v;
+} vany_blk;
+
+/* One level's helper `<fn>__<stamp>` (kit_level_block's text, so the
+ * bracket, the header bit and the blank line are that writer's): the entry
+ * test (falling to `fall`), the block loop and the final block (the module
+ * comment's THE FORM). No guard (unit U2): the level is rendered only where
+ * the target admits it, and the host's region supplies its ISA. The first
+ * member lane is the row's ctz builtin of the mask, shifted right by the
+ * row's lane shift (0 at both x86 rows: one mask bit per lane). */
+static int vany_blk_text(void *ctx, mf_sink *o)
 {
     const vany_blk *c = ctx;
     const char *fn = c->fn, *fall = c->fall;
     const uint8_t *m = c->m;
     const unsigned lv = c->row->level, k = c->k;
     const mf_level *l = kit_level(lv);
-    vany_ops ops;
-    if (vany_ops_of(lv, &ops)) return -1;
-    const vany_ops *v = &ops;
+    const vany_ops *v = c->v;
     char suffix[32];
     snprintf(suffix, sizeof suffix, "__%s", l->stamp);
     vany_head(o, fn, suffix);
@@ -225,9 +242,9 @@ static int vany_blk_text(const void *ctx, mf_sink *o)
  * level-block writer, its header bit ORed into *includes. 0, or
  * kit_level_block's -1. */
 static int vany_level(mf_sink *o, const char *fn, const mf_formdecl *row, const char *fall,
-                      const uint8_t *m, unsigned k, uint32_t *includes)
+                      const uint8_t *m, unsigned k, const vany_ops *v, uint32_t *includes)
 {
-    vany_blk c = { fn, row, fall, m, k };
+    vany_blk c = { fn, row, fall, m, k, v };
     return kit_level_block(o, includes, row->level, vany_blk_text, &c);
 }
 
@@ -268,9 +285,9 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
     /* the levels it renders: its rows' (formlevels.def) the target admits */
     uint32_t levels = 0;
     const unsigned admitted = kit_target_levels(t);
-    for (unsigned i = 0; i < MF_NFORMLV; i++)
-        if (!strcmp(mf_formlv[i].form, VANY_FORM) && admitted >> mf_formlv[i].level & 1)
-            levels |= 1u << mf_formlv[i].level;
+    for (size_t i = 0; i < VANY_NROWS; i++)
+        if (admitted >> mf_formlv[vany_rows[i]].level & 1)
+            levels |= 1u << mf_formlv[vany_rows[i]].level;
     if (!o || !o->puts || !o->vprintf)
         return vany_refuse(err, errn, "find-any: the sink needs `puts` and `vprintf`");
     if (levels && (!o->simd_open || !o->simd_close))
@@ -283,11 +300,10 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
         return vany_refuse(err, errn, "find-any: `fn` must be a C identifier of at most 200 bytes");
     if (!bytes || k < 2 || k > VANY_MAX_K)
         return vany_refuse(err, errn, "find-any: K must be 2..%d bytes, got %u", VANY_MAX_K, k);
-    for (unsigned lv = 0; lv < MF_NLEVEL; lv++) {
-        vany_ops ops;
-        if (levels & 1u << lv && vany_ops_of(lv, &ops))
+    vany_ops ops[MF_NLEVEL];
+    for (unsigned lv = 0; lv < MF_NLEVEL; lv++)
+        if (levels & 1u << lv && vany_ops_of(lv, &ops[lv]))
             return vany_refuse(err, errn, "find-any: no form at level %s", kit_level(lv)->stamp);
-    }
 
     uint8_t m[VANY_MAX_K];
     unsigned nm = 0;
@@ -302,12 +318,13 @@ int mf_kernel_find_any(mf_sink *o, const char *fn, const uint8_t *bytes, unsigne
     char fall[256];
     snprintf(fall, sizeof fall, "%s__body", fn);
     /* its walker, the one noted deviation from kit_walk (walk_vector.md
-       §3.2 H2: no site, no art, no hooks to gate): its rows in table order,
+       §3.2 H2: no site, no art, no hooks to gate): its rows (vany_rows),
        ascending, each falling to the previous */
-    for (unsigned i = 0; i < MF_NFORMLV; i++) {
-        const unsigned lv = mf_formlv[i].level;
-        if (strcmp(mf_formlv[i].form, VANY_FORM) || !(levels & 1u << lv)) continue;
-        if (vany_level(o, fn, &mf_formlv[i], fall, m, nm, includes)) return -1;
+    for (size_t i = 0; i < VANY_NROWS; i++) {
+        const mf_formdecl *row = &mf_formlv[vany_rows[i]];
+        const unsigned lv = row->level;
+        if (!(levels & 1u << lv)) continue;
+        if (vany_level(o, fn, row, fall, m, nm, &ops[lv], includes)) return -1;
         snprintf(fall, sizeof fall, "%s__%s", fn, kit_level(lv)->stamp);
     }
     return vany_selector(o, fn, levels);

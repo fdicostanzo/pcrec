@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/claude/pcrec/worktrees/r64u1fix/tests/memfn/simd_floor_check.py", line 1126, in <module>
+    sys.exit(main())
+  File "/Users/claude/pcrec/worktrees/r64u1fix/tests/memfn/simd_floor_check.py", line 800, in main
+    compile_class_selftest.run_sweep(ok, bad)   # K187b: emit_sweep collects, never compares, reds
+  File "/Users/claude/pcrec/worktrees/r64u1fix/tests/memfn/compile_class_selftest.py", line 86, in run_sweep
+    resource.setrlimit(resource.RLIMIT_CORE, (1, 1))
+ValueError: not allowed to raise maximum limit
