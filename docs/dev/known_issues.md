@@ -17,13 +17,6 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K265 — OPEN (found by lane caretua4's answer sweep, 2026-12-27; on main and before; no plan row: a bug, D203) — WRONG ANSWER: a loop before a possessive or atomic capture and its reference, all of it able to be empty, never gives back
-
-REPRO (RUN, main a75ea4387 and this branch alike, both routes to the VM): `b+(k*+)\1` on `bbk` answers no match; libpcre2 10.46 (with and without its own auto-possessification) and Python answer 0..1: `b+` gives one `b` back, the group takes nothing there, and so does `\1`. Also `b+(?>(k*))\1`, `b+(k?+)\1`, and `b*(k*+)\1` on `bk` (answers 2..2, right is 0..0). Of the 3,906 texts over `akbc\n` up to 5 long, 83 are wrong. `b+(k*)\1` and `b+(k*+)\1c` are right. No `^` is needed; the generated witness was `(?:b+|(?m:^))((?i:k)*+)\1`.
-CAUSE (by lever, not by reading the proof through): possessify's ARM B, a reference's first character. `--harness=no-poss-bref-first` and `no-possessify` both give 0 wrong of 3,906. The loop is made possessive because no `b` can begin what follows. That is enough when what follows can be empty at the loop's top too; here it cannot: after the cut group took `k`, `\1` must match a second `k`, and fails, where one step back everything is empty.
-CLASS: a proof that reads "may be empty" of each piece on its own, for pieces whose emptiness goes together (a reference is empty exactly when its group was). Siblings not counted.
-**Fix shape (class level):** not worked out. A narrow one is that ARM B declines where the follow may end the pattern empty through a reference whose group is under a cut; to be checked against `docs/design/poss_arms.md` §3.2's table. In no corpus file yet.
-
 ## K205 — FIXED 2026-12-22 (lane smallfix; found by review r292 cpset, F5; no plan row: a bug, D203) — the callout refusal's witness search scans a class's intervals pairwise
 
 REPRO (lane landfix, `pcrec -p rx --features all -e utf8`, instructions:u of the whole refusal): `(?:[S]|[T]x)(?C"x,once")c`, S and T of n single code points each, disjoint and interleaved: n = 2000 / 4000 / 8000: 46 M / 180 M / 712 M (x3.9 to x4.0 a doubling; `co_char_min` is 99% of the samples at 8000). S = T gives the same figures. Control, `(?:a|ab)(?C"x,once")[S]`: 1.4 M / 2.3 M / 4.2 M. Refusal path only; no artifact and no answer.
