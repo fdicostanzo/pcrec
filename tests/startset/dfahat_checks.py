@@ -177,6 +177,10 @@ def normalize(text):
     # nothing ("memchr" vs "none"). Neutralized with the stamp it follows; the
     # stamp's own correctness is C11's (`make test-memfn-stamps`).
     t = re.sub(r'(#define RX_MEMFN_LIBC +)"[^"]*"', r'\1"*"', t)
+    # A size-cap retry names the exact artifact size it gave up at, and that
+    # size counts the hat's own bytes (the SYSLOG line of tests/shown, the
+    # first such mover). Only the digits go; the rest of the reason compares.
+    t = re.sub(r'(#define RX_VM_PREFILTER_LANG_WHY "size cap retry, exact )\d+', r'\1*', t)
     t = U8TABLE("start_bytes").sub("", t)
     t = U8TABLE("can_begin_match").sub("", t)
     return PF_BLOCK.sub("", t)
