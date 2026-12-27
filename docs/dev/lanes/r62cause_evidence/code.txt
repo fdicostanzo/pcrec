@@ -1,0 +1,197 @@
+== n115 clang K
+0000000000001100 <rx_search>:
+    1100:	xor    %eax,%eax
+    1102:	cmp    %rsi,%rdx
+    1105:	jbe    1108 <rx_search+0x8>
+    1107:	ret
+    1108:	movabs $0x1e0000007f,%r9
+    1112:	cmp    %rsi,%rdx
+    1115:	jae    1107 <rx_search+0x7>
+    1117:	mov    %rdx,%r8
+    111a:	nopw   0x0(%rax,%rax,1)
+    1120:	movzbl (%rdi,%r8,1),%edx
+    1125:	lea    -0x3a(%rdx),%r10d
+    1129:	cmp    $0xf5,%r10b
+    112d:	ja     1150 <rx_search+0x50>
+    112f:	and    $0xdf,%dl
+    1132:	add    $0xb9,%dl
+    1135:	cmp    $0xf9,%dl
+    1138:	ja     1150 <rx_search+0x50>
+    113a:	inc    %r8
+    113d:	cmp    %r8,%rsi
+    1140:	jne    1120 <rx_search+0x20>
+    1142:	jmp    1107 <rx_search+0x7>
+    1144:	data16 data16 cs nopw 0x0(%rax,%rax,1)
+    1150:	lea    0x1(%r8),%rdx
+    1154:	cmp    %rsi,%rdx
+    1157:	jae    1185 <rx_search+0x85>
+    1159:	movzbl 0x1(%rdi,%r8,1),%r10d
+    115f:	cmp    $0x30,%r10b
+    1163:	jb     1185 <rx_search+0x85>
+    1165:	movzbl %r10b,%r11d
+    1169:	add    $0xffffffc6,%r11d
+    116d:	cmp    $0x24,%r11d
+    1171:	ja     1179 <rx_search+0x79>
+    1173:	bt     %r11,%r9
+    1177:	jb     1185 <rx_search+0x85>
+    1179:	cmp    $0x60,%r10b
+    117d:	je     1185 <rx_search+0x85>
+    117f:	cmp    $0x7b,%r10b
+    1183:	jb     1112 <rx_search+0x12>
+    1185:	mov    $0x1,%eax
+    118a:	test   %rcx,%rcx
+    118d:	je     1107 <rx_search+0x7>
+    1193:	mov    %r8,(%rcx)
+    1196:	inc    %r8
+    1199:	mov    %r8,0x8(%rcx)
+    119d:	ret
+    119e:	xchg   %ax,%ax
+== n110 gcc K
+0000000000001140 <rx__search>:
+    1140:	mov    %rsi,%r8
+    1143:	mov    %rcx,%r10
+    1146:	xor    %eax,%eax
+    1148:	cmp    %rdx,%rsi
+    114b:	jb     11d0 <rx__search+0x90>
+    1151:	movabs $0xffffffa1ffffff80,%r9
+    115b:	cmp    %rsi,%rdx
+    115e:	jae    11d8 <rx__search+0x98>
+    1160:	movzbl (%rdi,%rdx,1),%ecx
+    1164:	lea    0x1(%rdx),%rax
+    1168:	mov    %ecx,%esi
+    116a:	and    $0xffffffdf,%esi
+    116d:	sub    $0x41,%esi
+    1170:	cmp    $0x19,%sil
+    1174:	jbe    1190 <rx__search+0x50>
+    1176:	sub    $0x30,%ecx
+    1179:	cmp    $0x9,%cl
+    117c:	jbe    1190 <rx__search+0x50>
+    117e:	cmp    %r8,%rax
+    1181:	jb     11a8 <rx__search+0x68>
+    1183:	xor    %eax,%eax
+    1185:	ret
+    1186:	cs nopw 0x0(%rax,%rax,1)
+    1190:	cmp    %r8,%rax
+    1193:	jae    11e0 <rx__search+0xa0>
+    1195:	movzbl (%rdi,%rax,1),%ecx
+    1199:	lea    -0x3a(%rcx),%esi
+    119c:	cmp    $0x26,%sil
+    11a0:	ja     11b0 <rx__search+0x70>
+    11a2:	bt     %rsi,%r9
+    11a6:	jae    11b8 <rx__search+0x78>
+    11a8:	mov    %rax,%rdx
+    11ab:	jmp    1160 <rx__search+0x20>
+    11ad:	nopl   (%rax)
+    11b0:	sub    $0x30,%ecx
+    11b3:	cmp    $0x4a,%cl
+    11b6:	jbe    11a8 <rx__search+0x68>
+    11b8:	test   %r10,%r10
+    11bb:	je     11c4 <rx__search+0x84>
+    11bd:	mov    %rdx,(%r10)
+    11c0:	mov    %rax,0x8(%r10)
+    11c4:	mov    $0x1,%eax
+    11c9:	ret
+    11ca:	nopw   0x0(%rax,%rax,1)
+    11d0:	ret
+    11d1:	nopl   0x0(%rax)
+    11d8:	ret
+    11d9:	nopl   0x0(%rax)
+    11e0:	cmp    %rdx,%r8
+    11e3:	je     1183 <rx__search+0x43>
+    11e5:	test   %r10,%r10
+    11e8:	jne    11bd <rx__search+0x7d>
+    11ea:	jmp    11c4 <rx__search+0x84>
+    11ec:	nopl   0x0(%rax)
+== n115 clang R
+0000000000001100 <rx_search>:
+    1100:	xor    %eax,%eax
+    1102:	cmp    %rsi,%rdx
+    1105:	ja     1198 <rx_search+0x98>
+    110b:	push   %rbx
+    110c:	lea    0x106d(%rip),%r9        # 2180 <rx_mf1_st>
+    1113:	movabs $0x1e0000007f,%r10
+    111d:	cmp    %rsi,%rdx
+    1120:	jae    1197 <rx_search+0x97>
+    1122:	mov    %rdx,%r8
+    1125:	data16 cs nopw 0x0(%rax,%rax,1)
+    1130:	movzbl (%rdi,%r8,1),%edx
+    1135:	cmpb   $0x0,(%rdx,%r9,1)
+    113a:	jne    1150 <rx_search+0x50>
+    113c:	inc    %r8
+    113f:	cmp    %r8,%rsi
+    1142:	jne    1130 <rx_search+0x30>
+    1144:	jmp    1197 <rx_search+0x97>
+    1146:	cs nopw 0x0(%rax,%rax,1)
+    1150:	lea    0x1(%r8),%rdx
+    1154:	cmp    %rsi,%rdx
+    1157:	jae    1183 <rx_search+0x83>
+    1159:	movzbl 0x1(%rdi,%r8,1),%r11d
+    115f:	cmp    $0x30,%r11b
+    1163:	jb     1183 <rx_search+0x83>
+    1165:	movzbl %r11b,%ebx
+    1169:	add    $0xffffffc6,%ebx
+    116c:	cmp    $0x24,%ebx
+    116f:	ja     1177 <rx_search+0x77>
+    1171:	bt     %rbx,%r10
+    1175:	jb     1183 <rx_search+0x83>
+    1177:	cmp    $0x60,%r11b
+    117b:	je     1183 <rx_search+0x83>
+    117d:	cmp    $0x7b,%r11b
+    1181:	jb     111d <rx_search+0x1d>
+    1183:	mov    $0x1,%eax
+    1188:	test   %rcx,%rcx
+    118b:	je     1197 <rx_search+0x97>
+    118d:	mov    %r8,(%rcx)
+    1190:	inc    %r8
+    1193:	mov    %r8,0x8(%rcx)
+    1197:	pop    %rbx
+    1198:	ret
+    1199:	nopl   0x0(%rax)
+== n110 gcc R
+0000000000001140 <rx__search>:
+    1140:	mov    %rcx,%r11
+    1143:	xor    %eax,%eax
+    1145:	cmp    %rdx,%rsi
+    1148:	jb     11c0 <rx__search+0x80>
+    114a:	lea    0xfef(%rip),%r8        # 2140 <rx_mf1_st>
+    1151:	movabs $0xffffffa1ffffff80,%r10
+    115b:	jmp    1172 <rx__search+0x32>
+    115d:	nopl   (%rax)
+    1160:	movzbl (%rdi,%rdx,1),%eax
+    1164:	mov    %rdx,%rcx
+    1167:	add    $0x1,%rdx
+    116b:	cmpb   $0x0,(%r8,%rax,1)
+    1170:	jne    1180 <rx__search+0x40>
+    1172:	cmp    %rsi,%rdx
+    1175:	jb     1160 <rx__search+0x20>
+    1177:	xor    %eax,%eax
+    1179:	ret
+    117a:	nopw   0x0(%rax,%rax,1)
+    1180:	cmp    %rsi,%rdx
+    1183:	jae    11c1 <rx__search+0x81>
+    1185:	movzbl (%rdi,%rdx,1),%eax
+    1189:	lea    -0x3a(%rax),%r9d
+    118d:	cmp    $0x26,%r9b
+    1191:	ja     11b0 <rx__search+0x70>
+    1193:	bt     %r9,%r10
+    1197:	jb     1172 <rx__search+0x32>
+    1199:	test   %r11,%r11
+    119c:	je     11a9 <rx__search+0x69>
+    119e:	mov    %rcx,(%r11)
+    11a1:	add    $0x1,%rcx
+    11a5:	mov    %rcx,0x8(%r11)
+    11a9:	mov    $0x1,%eax
+    11ae:	ret
+    11af:	nop
+    11b0:	sub    $0x30,%eax
+    11b3:	cmp    $0x4a,%al
+    11b5:	jbe    1172 <rx__search+0x32>
+    11b7:	jmp    1199 <rx__search+0x59>
+    11b9:	nopl   0x0(%rax)
+    11c0:	ret
+    11c1:	cmp    %rcx,%rsi
+    11c4:	je     1177 <rx__search+0x37>
+    11c6:	test   %r11,%r11
+    11c9:	jne    119e <rx__search+0x5e>
+    11cb:	jmp    11a9 <rx__search+0x69>
+    11cd:	nopl   (%rax)
