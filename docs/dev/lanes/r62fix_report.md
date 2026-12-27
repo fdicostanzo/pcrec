@@ -183,8 +183,9 @@ in the commit they test). Main's landing needs the whole cloud test green at tha
 
 ## STATE AT HANDOFF
 
-STATE: complete. Last rulings entry applied: R5 (the shard recipe `--shards 120 --setup 70 --waves 4`). Validation numbers are inline above; OWED: none
-(the cloud runs are their own section and the manager's, not queue keys).
+STATE: complete. Last rulings entry applied: R5 (the shard recipe `--shards 120 --setup 70 --waves 4`). Validation numbers are inline above.
+
+OWED: none (the cloud runs are their own section and the manager's, not queue keys).
 
 - The Mac suite lock: r66build held worktrees/.mac-suite.lock from 11:14 through this lane's end (asked at 11:55; the
   manager told at 12:08; no release). After 1h30 of polling I ran the builds, `make strict` and the sweeps WITHOUT it,
