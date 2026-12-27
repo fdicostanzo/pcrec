@@ -8,5 +8,5 @@ SAB_DESC='a cut in a loop body exempts the loop as a reference does'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5842. Witness: (?:b(c?)(?>k))+\1 on bkbck'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                if (in & HOLDS_REF)'
-SAB_AFTER='                if (in)   /* SABOTAGE S5842 */'
+SAB_BEFORE='                if (F->nref != before)'
+SAB_AFTER='                if (F->nref != before || in)   /* SABOTAGE S5842 */'

@@ -8,6 +8,5 @@ SAB_DESC='a cut AROUND the group is not seen, only one inside it'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5811. Witness: b+(?>(k*))\1 on bbk'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            holds |= HOLDS_CUT;
-            under = true;'
-SAB_AFTER='            holds |= HOLDS_CUT;   /* SABOTAGE S5811 */'
+SAB_BEFORE='            cut = under = true;'
+SAB_AFTER='            cut = true;   /* SABOTAGE S5811 */'

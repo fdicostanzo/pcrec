@@ -364,6 +364,7 @@ struct PossCap {
     First       *val;
     bool        *varies;    /* per number: set by a cut or a loop, below */
     Arena       *ar;
+    int          nref;      /* references the count walk has met */
     PcrecKeyMap  refloop;   /* the loops that can give back and whose body
                                holds a reference (`cap_index`): node -> set */
     int          depth;     /* group resolutions in progress */
@@ -413,42 +414,41 @@ struct PossCap {
  * CALL: a loop that only calls it holds no reference and counts, and the
  * call itself widens (`fst_leaf`), M or no M. */
 
-/* What `cap_index` found in a node. */
-enum { HOLDS_CUT = 1u, HOLDS_REF = 2u };
-
 /* Counts (`fill` false) or records (`fill` true) every A_CAP under `a` by
  * number, and whether its text VARIES (above): `a` is under a cut or a loop
- * that can give back (`under`), or a cut is inside the group. Returns the
- * HOLDS_* bits of `a`. Whether a loop's body holds a reference is known only
- * after the body, so the count walk keeps it (`refloop`) and the fill walk, the
- * one that asks loops, reads it. A whole-tree walk: it does not follow a
- * call's back edge, and it is iterative on the spine (atomic.c:22-36). */
-static unsigned cap_index(PossCap *F, const Ast *a, bool fill, bool under)
+ * that can give back (`under`), or a cut is inside the group. Returns whether
+ * `a` holds a cut. Whether a loop's body holds a reference is known only after
+ * the body, so the count walk keeps it (`refloop`: `nref` moved) and the fill
+ * walk, the one that asks loops, reads it. A whole-tree walk: it does not
+ * follow a call's back edge, and it is iterative on the spine
+ * (atomic.c:22-36). */
+static bool cap_index(PossCap *F, const Ast *a, bool fill, bool under)
 {
-    unsigned holds = 0;
+    bool cut = false;
     while (a) {
         switch (a->k) {
         case A_CAP: {
             int no = a->u.cap.no;
-            const unsigned in = cap_index(F, a->l, fill, under);
+            const bool in = cap_index(F, a->l, fill, under);
             if (no >= 1 && no <= F->ncap) {
                 if (fill) F->caps[no][F->cnt[no]] = a;
                 F->cnt[no]++;
-                if (under || (in & HOLDS_CUT)) F->varies[no] = true;
+                if (under || in) F->varies[no] = true;
             }
-            return holds | in;
+            return cut || in;
         }
         case A_CAT: case A_ALT:
-            holds |= cap_index(F, a->r, fill, under);
+            cut = cap_index(F, a->r, fill, under) || cut;
             a = a->l;
             continue;
         case A_REP: {
             const bool gives_back = a->u.rep.rmin != a->u.rep.rmax;
             if (gives_back && !fill) {
-                const unsigned in = cap_index(F, a->l, fill, under);
-                if (in & HOLDS_REF)
+                const int before = F->nref;
+                const bool in = cap_index(F, a->l, fill, under);
+                if (F->nref != before)
                     *pcrec_keymap_at(F->ar, &F->refloop, (uintptr_t)a) = F;
-                return holds | in;
+                return cut || in;
             }
             if (gives_back && !pcrec_keymap_get(&F->refloop, (uintptr_t)a))
                 under = true;
@@ -456,8 +456,7 @@ static unsigned cap_index(PossCap *F, const Ast *a, bool fill, bool under)
             continue;
         }
         case A_ATOMIC:
-            holds |= HOLDS_CUT;
-            under = true;
+            cut = under = true;
             a = a->l;
             continue;
         /* A reference past a lookaround widens by the lookaround alone, and a
@@ -467,9 +466,10 @@ static unsigned cap_index(PossCap *F, const Ast *a, bool fill, bool under)
             continue;
         /* [CLS-TREE] S3: made by the encoding lowering, below this pass. */
         case A_WCLASS:
-            return holds;
+            return cut;
         case A_BREF:
-            return holds | HOLDS_REF;
+            if (!fill) F->nref++;
+            return cut;
         case A_CLASS: case A_EMPTY: case A_EOL:
         case A_CTX: case A_GSTART: case A_KRESET:
         case A_VAR:
@@ -477,16 +477,16 @@ static unsigned cap_index(PossCap *F, const Ast *a, bool fill, bool under)
         /* a call's body is the AST's back edge; its A_CAP is visited at its
          * own lexical position */
         case A_CALL:
-            return holds;
+            return cut;
         /* Never beside a reference: an `&` pattern has no VM artifact. */
         case A_BOOL:
             PCREC_FILTER_EACH(f, a) cap_index(F, f->body, fill, under);
             a = a->l;
             continue;
         }
-        return holds;
+        return cut;
     }
-    return holds;
+    return cut;
 }
 
 /* Builds the capture fact for `root`: two index walks (count, then fill). */
@@ -1366,8 +1366,9 @@ again:
      * only the possessification of a quantifier whose body holds a reference.
      * `cap_index` LEANS ON IT (r403 F3): a loop with a reference anywhere in its
      * body, under a `{0}` too, does not make its groups vary. An arm that gave
-     * a reference positions, or stepped over a part holding one, must take that
-     * narrowing back, or `(?:b(c?)k(?:\1){0})+\1` is wrong. */
+     * a reference positions must take that narrowing back. So must one that
+     * stepped over a `{0}` part, once `P->hard` no longer holds such a loop
+     * back too: `(?:b(c?)k(?:\1){0})+\1` is then wrong. */
     case A_BREF:
     case A_VAR:
     case A_CALLOUT:

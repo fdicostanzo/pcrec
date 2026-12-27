@@ -7,5 +7,5 @@ SAB_DESC='a loop whose body holds a reference counts as one that sets its groups
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5840. Witness: (?:cb+(k*)\1)+ keeps 1 loop of 3'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                if (in & HOLDS_REF)'
+SAB_BEFORE='                if (F->nref != before)'
 SAB_AFTER='                if (0)   /* SABOTAGE S5840 */'

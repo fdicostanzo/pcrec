@@ -8,5 +8,5 @@ SAB_DESC='a reference to the RIGHT of a loop is taken for one in its body, so th
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5841. Witness: (?:b(c?)k)+\1 on bkbck'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                if (in & HOLDS_REF)'
-SAB_AFTER='                if ((holds | in) & HOLDS_REF)   /* SABOTAGE S5841 */'
+SAB_BEFORE='                if (F->nref != before)'
+SAB_AFTER='                if (F->nref)   /* SABOTAGE S5841 */'
