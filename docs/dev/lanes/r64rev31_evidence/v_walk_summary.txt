@@ -1,0 +1,34 @@
+r64rev31, review r396 AGG-1: V's level choice moved under kit_walk, as a prototype.
+Base: lane/memfn-r64 @ 8a09eb083 (code = origin/main 40db0b691; `git diff --stat 2e22f02c9 HEAD --
+src cli lib memfn/src memfn/tests tests scripts Makefile` is empty).
+
+Trees (all under $PCREC_TMPDIR/scratch/r64rev31/, never the worktree's memfn/src):
+  parent/  `git archive HEAD | tar -x`, built `nice make -s -j2 CC=gcc-16` (rc 0, ~1 min)
+  vwalk/   `cp -Rp parent vwalk`, then `python3 -I v_walk_make_patch.py vwalk`, build/pcrec
+           deleted, rebuilt the same way (rc 0). The prototype strings `V-w32`/`V-q16` (the
+           new contracts' row names) are in vwalk/build/pcrec and absent from parent's.
+  The diff is v_under_kit_walk.patch (`diff -ru parent/memfn/src vwalk/memfn/src`, apply
+  with `patch -p1` at a tree root): window.h (wf_rc's `opts` -> `site`, `handle`),
+  window_text.c (wf_rc_init), window_vform.c (v_levels gains a contract column; vs_level_of
+  becomes kit_walk over `v_level_table`, a kit_table: ct, holds = the art admits the
+  row's level, opt = the row's deny; gate_in = the site and the art; MF_PH_DEFINE).
+
+1. RENDER DIFF (docs/dev/lanes/r64rev3_evidence/g2_gen_render.sh TREE OUTDIR, CC=gcc-16):
+   parent: files 96;  vwalk: files 96
+   `diff -r -x bin render/parent render/vwalk`: EMPTY (0 lines, rc 0)
+   V reach in render/vwalk/v/: 4 x span-vector@q16, 4 x span-vector@w32, 8 x none
+   (the four witnesses x four targets).
+2. DENY PROBES (`\d{30}`, --features all --no-captures; parent vs vwalk, the include line's
+   file name aside): byte-identical in all 6 cells
+     armv8-a                         span-vector@q16
+     armv8-a  --memfn=no-span-vector-q16   none   (the deny read through kit_walk's opt)
+     armv8-a  --memfn=no-span-vector       none
+     x86-64-v3                        span-vector@w32
+     x86-64-v3 --memfn=no-span-vector-q16  span-vector@w32
+     x86-64-v3 --memfn=no-span-vector      none
+3. ANCHORS (`scripts/anchor_map.py --tree T memfn/src/window_vform.c memfn/src/window_text.c
+   memfn/src/window.h`, parent vs vwalk): every row keeps count 1 except S4506 (count 0:
+   its v_levels line gains the contract column). S4506 is already in §9.1's list.
+4. IDENTITY SWEEP: see the SWEEP lines below (sweep_vwalk.sh: scripts/emit_sweep.py
+   --ref-bin parent --bin vwalk, streams c-default,c-vm,composition, --jobs 2,
+   PCREC_BOXLOCK=0; arms default, x86-64-v3, armv8-a, x86-64).
