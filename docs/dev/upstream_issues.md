@@ -10,7 +10,7 @@ Read this table before proposing a report; keep it current when an entry is adde
 
 | entry | upstream | state |
 |---|---|---|
-| U18 | #1034 (ours) | fixed in 10.50 |
+| U18 | #1034 (ours) | fixed in 10.50 (run) |
 | U23 | #1078 (others) | fixed in 10.50 |
 | U25 | GHSA-9qww-pwc4-77qq | fixed in 10.48 |
 | U26 | #1072 (ours) | open |
@@ -19,7 +19,7 @@ Read this table before proposing a report; keep it current when an entry is adde
 | U9, U30, U32 | #1100 (others), fix proposed in PR #1123 | open |
 | U31 | #1099 (others), fix proposed in PR #1125; the same mechanism by reading | open |
 | U24 | #1130 (others) | open |
-| U1, U22 | none found | NOT FILED: try 10.50, then ask the owner |
+| U1, U22 | none found | NOT FILED; both still fail in 10.50 (built and run 2026-12-27); report text with the owner |
 
 `reported-by-others` = do not file again. Status values: `suspected-bug` (worth reporting upstream) |
 `divergence-by-design` (documented/intentional difference; constrains our
@@ -30,7 +30,7 @@ oracles) | `not-a-bug` (looked suspicious, resolved as correct behavior).
 ## U1 — PCRE2 10.46: `{0}`-quantified anchor group wrongly anchors the pattern
 
 - **Status**: suspected-bug, NOT FILED, no upstream report found (searched 2026-12-27). Smallest form: `(|^){0}b` on `ab`,
-  no match by interpreter and JIT, `PCRE2_NO_START_OPTIMIZE` included; right is (1,2). To be tried on 10.50 before a report
+  no match by interpreter and JIT, `PCRE2_NO_START_OPTIMIZE` included; right is (1,2), as Perl 5.40 and Python say. Still in 10.50 (run 2026-12-27; `/I` shows "Overall options: anchored")
 - **Found**: 2026-08-09, M2.5 differential fuzzer (seed 2), minimized by the
   fuzzer agent; independently verified against `libpcre2-8.so.0` 10.46.
 - **Repro**: pattern `(()|^){0}[b]` vs subject `"0b"` → PCRE2: nomatch
@@ -1000,7 +1000,7 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 
 ## U22 — libpcre2 10.46: `\p{Bidi_Mirrored}` omits 126 code points the Unicode data marks mirrored ([UPROP-MORE], lane upropb, 2026-10-24)
 
-- **Status**: suspected-bug, NOT FILED, no upstream report found (searched 2026-12-27); to be tried on 10.50 before a report (candidate;
+- **Status**: suspected-bug, NOT FILED, no upstream report found (searched 2026-12-27); still in 10.50, Unicode 17 (run 2026-12-27: 428 members, the same 126 missing; Perl 5.40 has them) (candidate;
   the cause below is a reading, not a measurement).
 - **Repro** (libpcre2-8 10.46, Unicode 16.0.0, `PCRE2_UTF`): sweep every code
   point against `\p{Bidi_Mirrored}`: 428 members. `UnicodeData.txt` field 9 =
