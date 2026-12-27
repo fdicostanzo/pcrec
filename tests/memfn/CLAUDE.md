@@ -17,7 +17,8 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - form_checks.py / run_form_checks.sh / c12_ceilings.tsv — C12, C13, C14 (`make test-memfn-forms`).
 - run_handoff_reach.sh — the VM routes' handoff reach floors, and the kept gates' cost (`make test-memfn-reach`).
 - routing_shape.py — C18's routing leg: shape of every offset-skip / pre-check function in an artifact.
-- run_link_checks.sh — `make test-memfn-link`: C15, C16 and the kit stack-frame check.
+- run_link_checks.sh — `make test-memfn-link`: C15, C16, the kit stack-frame check and R-59.
+- run_nomem.sh / nomem_check.c / nomem_inject.h — R-59 (K222): every refused kit heap block answers MF_NOMEM (run by run_link_checks.sh).
 - c15_allowlist.txt — C15's exceptions, one symbol per line with its reason.
 - arm_fixtures.c / run_arm_pins.sh / pins/ — C5 arm fixtures and pins (`make test-memfn-arms`); pins/ holds frozen targets.
 - run_deleg_sites.sh — C10 delegated-site checks.

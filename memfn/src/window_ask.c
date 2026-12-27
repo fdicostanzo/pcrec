@@ -154,32 +154,46 @@ static void reply_frame(const wf_fpart *fp, mf_wreply *out, const mf_rows *rows)
     out->stop_test = fp->stop_test;
 }
 
-/* mf_wdecide's ALLOCATOR: C-heap blocks chained through `*u`, each freed by
- * wd_free before the ask returns (the ask is pure: it grows no arena). */
+/* mf_wdecide's ALLOCATOR: C-heap blocks chained from `head`, each freed by
+ * wd_free before the ask returns (the ask is pure: it grows no arena).
+ * `oom` is set by the first block the heap refuses and never cleared: the
+ * ask then answers MF_NOMEM (R-59, K222), whatever the code it handed the
+ * NULL to concluded from it, so a refused block is never read as "no form
+ * applies". */
 typedef struct wd_blk {
     struct wd_blk *next;
     max_align_t    data[];
 } wd_blk;
+typedef struct {
+    wd_blk *head;
+    int     oom;
+} wd_heap;
 
-/* A zeroed block of `n` bytes on the C heap, chained for wd_free. */
+/* A zeroed block of `n` bytes on the C heap, chained for wd_free; NULL with
+ * `oom` set where the heap refuses it. */
 static void *wd_alloc(void *u, size_t n)
 {
-    wd_blk **head = u;
+    wd_heap *hp = u;
     wd_blk *b = calloc(1, sizeof *b + n);
-    if (!b) return NULL;
-    b->next = *head;
-    *head = b;
+    if (!b) {
+        hp->oom = 1;
+        return NULL;
+    }
+    b->next = hp->head;
+    hp->head = b;
     return b->data;
 }
 
-/* Frees every block wd_alloc chained from `b`. */
-static void wd_free(wd_blk *b)
+/* Frees every block wd_alloc chained on `hp`. */
+static void wd_free(wd_heap *hp)
 {
+    wd_blk *b = hp->head;
     while (b) {
         wd_blk *n = b->next;
         free(b);
         b = n;
     }
+    hp->head = NULL;
 }
 
 /* The rows whose use refuses a NOP ASSIGN that declares its result
@@ -213,27 +227,28 @@ static int framed_refused(const mf_art *art, const mf_site *s)
  * EMIT): the plan function over `def` on the heap allocator, then the reply,
  * decision group and frame part. 0, or -1 where the define would refuse, or
  * under `use` (an EMIT ask) where mf_emit's use half would: a `decl_point` 1
- * site (mf_emit places no mf_locals before its use) or emit_use_refused.
+ * site (mf_emit places no mf_locals before its use) or emit_use_refused; or
+ * MF_NOMEM where the heap refused a block (first: no reply is written then).
  * The agreement asks with `use` 0: it holds the define's half. */
 static int wdecide_framed(const mf_art *art, const mf_site *site, const mf_hooks *def,
                           unsigned gphases, int use, mf_wreply *out, const mf_rows *rows)
 {
     if (framed_refused(art, site)) return -1;
     if (use && site->decl_point) return -1;
-    wd_blk *blks = NULL;
-    mf_arena heap = { &blks, wd_alloc };
-    wf_dec *d = wd_alloc(&blks, sizeof *d);
-    struct wf_plan *w = wd_alloc(&blks, sizeof *w);
-    wf_legacy *L = wd_alloc(&blks, sizeof *L);
-    wf_fx *fx = wd_alloc(&blks, sizeof *fx);
-    wf_fpart *fp = wd_alloc(&blks, sizeof *fp);
+    wd_heap hp = { NULL, 0 };
+    mf_arena heap = { &hp, wd_alloc };
+    wf_dec *d = wd_alloc(&hp, sizeof *d);
+    struct wf_plan *w = wd_alloc(&hp, sizeof *w);
+    wf_legacy *L = wd_alloc(&hp, sizeof *L);
+    wf_fx *fx = wd_alloc(&hp, sizeof *fx);
+    wf_fpart *fp = wd_alloc(&hp, sizeof *fp);
     size_t r;
     const char *why;
     int rc = -1;
     if (d && w && L && fx && fp &&
         !wf_plan_site(art, &heap, site, def, gphases, 1, d, w, L, fx, &r, &why)) {
         unsigned eb;
-        fp->plan_test = wd_alloc(&blks, (size_t)d->np + 1);  /* the decision's np */
+        fp->plan_test = wd_alloc(&hp, (size_t)d->np + 1);  /* the decision's np */
         /* the translation the define renders E-func/E-stmt from (wf_prepare) */
         if (r == E_FUNC || r == E_STMT) {
             legacy_ok(d, w, &eb);
@@ -249,13 +264,19 @@ static int wdecide_framed(const mf_art *art, const mf_site *site, const mf_hooks
            non-strict tie row, the pinned rank's first position), each a
            fenced defect no stated input reaches; a witness needs a planted
            defect beside the conjunct's own plant */
-        if (ok && !art->err[0] && rows_hold(d, rows, 1)) {
+        if (ok && !hp.oom && !art->err[0] && rows_hold(d, rows, 1)) {
             reply_of(d, out, rows);
             reply_frame(fp, out, rows);
             rc = 0;
         }
     }
-    wd_free(blks);
+    wd_free(&hp);
+    /* R-59: a refused block is the answer, ahead of whatever the plan made
+       of its NULL (no reply was written: the test above) */
+    if (hp.oom) {
+        memset(out, 0, sizeof *out);
+        return MF_NOMEM;
+    }
     /* the fenced defect path (§2.2 Purity) set the art's error: the define
        refuses there, so the ask does too, never 0 with the error set */
     if (art->err[0]) {
@@ -266,9 +287,11 @@ static int wdecide_framed(const mf_art *art, const mf_site *site, const mf_hooks
 }
 
 /* -1 where `call` is UNSTATED or unknown, the art has failed, the site is
- * not a window site the family reads, a framed ask's define would refuse
- * it, or a heap allocation is refused (OOM, R-28): every pcrec caller turns
- * -1 into pcrec_ctx_fail, so a refusal is never read as a reply. */
+ * not a window site the family reads, or a framed ask's define would refuse
+ * it; MF_NOMEM where a heap allocation is refused (R-28 put the working
+ * state there; R-59 gave its failure its own answer): pcrec turns -1 into
+ * pcrec_ctx_fail and MF_NOMEM into pcrec_ctx_nomem, so neither is read as
+ * a reply. */
 int mf_wdecide(const mf_art *art, const mf_site *site, const mf_hooks *def, uint8_t call,
                mf_wreply *out, mf_rows *rows)
 {
@@ -285,15 +308,19 @@ int mf_wdecide(const mf_art *art, const mf_site *site, const mf_hooks *def, uint
     /* the decision and its working state live on the heap (R-28: a stack
        frame above 4 KB is a kit defect); the ask is pure, so not the art's
        arena; a refused allocation is -1 */
-    wd_blk *blks = NULL;
-    mf_arena heap = { &blks, wd_alloc };
-    wf_dec *d = wd_alloc(&blks, sizeof *d);
+    wd_heap hp = { NULL, 0 };
+    mf_arena heap = { &hp, wd_alloc };
+    wf_dec *d = wd_alloc(&hp, sizeof *d);
     int rc = -1;
-    if (d && !decide(art, site, 1, &heap, d) && rows_hold(d, rows, 0)) {
+    if (d && !decide(art, site, 1, &heap, d) && !hp.oom && rows_hold(d, rows, 0)) {
         reply_of(d, out, rows);
         rc = 0;
     }
-    wd_free(blks);
+    wd_free(&hp);
+    if (hp.oom) {                       /* R-59, as the framed body */
+        memset(out, 0, sizeof *out);
+        return MF_NOMEM;
+    }
     return rc;
 }
 
@@ -352,10 +379,13 @@ static const char *wr_first_diff(const mf_wreply *a, const mf_wreply *b)
  * define STORED (`r`'s plan, arm, finder row and BODY row; the field map),
  * never through the plan function. NULL, or the first reply member that
  * differs (a static name; "the framed ask's refusal" where the re-ask
- * refuses). */
+ * refuses); `*nomem` is set where the heap refused this check's storage or
+ * the re-ask answered MF_NOMEM (R-59): no comparison was made, and the
+ * define reports out of memory, not a disagreement. */
 const char *wf_agree(const mf_art *art, const mf_site *ws, const mf_hooks *def,
-                     unsigned gphases, const site_rec *r)
+                     unsigned gphases, const site_rec *r, int *nomem)
 {
+    *nomem = 0;
     mf_wreply asked, held;
     memset(&asked, 0, sizeof asked);
     /* each holder its OWN plan storage (r45_reply.md §5), freed with `d` */
@@ -366,19 +396,26 @@ const char *wf_agree(const mf_art *art, const mf_site *ws, const mf_hooks *def,
                    calloc(cap + 1, 1), cap };
     const char *res = NULL;
     wf_dec *d = NULL;
-    wd_blk *blks = NULL;
-    mf_arena heap = { &blks, wd_alloc };
+    wd_heap hp = { NULL, 0 };
+    mf_arena heap = { &hp, wd_alloc };
     if (!ra.plan || !ra.plan_term || !ra.plan_test || !rh.plan || !rh.plan_term ||
         !rh.plan_test) {
+        *nomem = 1;
         res = "(out of memory)";
         goto out;
     }
-    if (wdecide_framed(art, ws, def, gphases, 0, &asked, &ra)) {
-        res = "the framed ask's refusal";
+    int asked_rc = wdecide_framed(art, ws, def, gphases, 0, &asked, &ra);
+    if (asked_rc) {
+        *nomem = asked_rc == MF_NOMEM;
+        res = *nomem ? "(out of memory)" : "the framed ask's refusal";
         goto out;
     }
-    d = wd_alloc(&blks, sizeof *d);
-    if (!d || decide(art, ws, 1, &heap, d)) { res = "(out of memory)"; goto out; }
+    d = wd_alloc(&hp, sizeof *d);
+    if (!d || decide(art, ws, 1, &heap, d) || hp.oom) {
+        *nomem = !d || hp.oom;
+        res = *nomem ? "(out of memory)" : "the held reply's decision refused";
+        goto out;
+    }
     if (!rows_hold(d, &rh, 1)) { res = "(the held reply's storage)"; goto out; }
     reply_of(d, &held, &rh);
     const struct wf_plan *w = r->wplan;
@@ -420,7 +457,7 @@ const char *wf_agree(const mf_art *art, const mf_site *ws, const mf_hooks *def,
     held.plan_test = rh.plan_test;
     res = wr_first_diff(&asked, &held);
 out:
-    wd_free(blks);
+    wd_free(&hp);
     free(ra.plan); free(ra.plan_term); free(ra.plan_test);
     free(rh.plan); free(rh.plan_term); free(rh.plan_test);
     return res;

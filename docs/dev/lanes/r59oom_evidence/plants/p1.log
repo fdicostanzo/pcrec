@@ -1,0 +1,25 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+== R-59 (plain build): a refused heap block is MF_NOMEM ==
+ok   ask-none: 4 heap call(s), each refused one answered MF_NOMEM
+FAIL: ask-define: heap call 1 of 15 refused, the entry answered -1 (want MF_NOMEM -2)
+FAIL: ask-define: 15 refused heap call(s) not answered MF_NOMEM
+ok   form-hash: 24 heap call(s), each refused one answered MF_NOMEM
+ok   hash-text: 4 heap call(s), each refused one answered MF_NOMEM
+ok   define: plain build, 0 heap calls
+ok   emit: plain build, 0 heap calls
+checks passed: 37
+checks failed: 1
+== R-59 (trace build): a refused heap block is MF_NOMEM ==
+ok   ask-none: 4 heap call(s), each refused one answered MF_NOMEM
+FAIL: ask-define: heap call 1 of 15 refused, the entry answered -1 (want MF_NOMEM -2)
+FAIL: ask-define: 15 refused heap call(s) not answered MF_NOMEM
+ok   form-hash: 24 heap call(s), each refused one answered MF_NOMEM
+ok   hash-text: 4 heap call(s), each refused one answered MF_NOMEM
+FAIL: define: heap call 8 of 26 refused, the entry answered -1 (want MF_NOMEM -2): mf_define: the window family's phase-1 reply differs from the define's record at `the framed ask's refusal` (plan_frame.md §4.1, the agreement)
+FAIL: define: 15 refused heap call(s) not answered MF_NOMEM
+FAIL: define: 15 refused define(s) without an "out of memory" error
+FAIL: emit: heap call 8 of 26 refused, the entry answered -1 (want MF_NOMEM -2): mf_define: the window family's phase-1 reply differs from the define's record at `the framed ask's refusal` (plan_frame.md §4.1, the agreement)
+FAIL: emit: 15 refused heap call(s) not answered MF_NOMEM
+FAIL: emit: 15 refused define(s) without an "out of memory" error
+checks passed: 43
+checks failed: 5

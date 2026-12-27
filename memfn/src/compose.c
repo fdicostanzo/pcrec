@@ -1488,7 +1488,7 @@ static int define_sel(mf_art *art, const mf_site *s, const mf_hooks *def,
         mf_class q;
         mf_rows qr = { calloc(MF_MAX_FWD - MF_PROOF_LO, 32), MF_MAX_FWD - MF_PROOF_LO,
                        NULL, NULL, NULL, 0 };
-        if (!qr.proof) return kit_fail(art, "mf_define: out of memory");
+        if (!qr.proof) return kit_nomem(art, "mf_define");     /* R-59 */
         int differs = ask_sel(art, ws, def, gphases, &q, &qr) || !kit_class_same(&q, &r->cls);
         free(qr.proof);
         if (differs)
@@ -1518,7 +1518,9 @@ static int define_sel(mf_art *art, const mf_site *s, const mf_hooks *def,
        phase-1 ask, re-asked with the define's site, hooks and call, answers
        the reply re-derived from the decision and the define's record */
     if (ws->nalt) {
-        const char *d = wf_agree(art, ws, def, gphases, &art->sites[h - 1]);
+        int nomem;
+        const char *d = wf_agree(art, ws, def, gphases, &art->sites[h - 1], &nomem);
+        if (nomem) return kit_nomem(art, "mf_define");          /* R-59 */
         if (d)
             return kit_fail(art, "mf_define: the window family's phase-1 reply differs from "
                             "the define's record at `%s` (plan_frame.md §4.1, the agreement)",
@@ -1642,9 +1644,10 @@ int mf_emit(mf_art *art, const mf_site *s, const mf_hooks *h, mf_sink *body,
             mf_sink *file_scope, mf_result *res)
 {
     uint32_t handle;
-    /* define and use hooks are the same here: select over both phases */
-    if (define_sel(art, s, h, file_scope, &handle, MF_PH_DEFINE | MF_PH_USE))
-        return -1;
+    /* define and use hooks are the same here: select over both phases; its
+       refusal is the answer as it stands (-1, or MF_NOMEM: R-59) */
+    int rc = define_sel(art, s, h, file_scope, &handle, MF_PH_DEFINE | MF_PH_USE);
+    if (rc) return rc;
     return mf_use(art, handle, h, body, res);
 }
 

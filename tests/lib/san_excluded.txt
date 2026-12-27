@@ -102,6 +102,7 @@ tests/memfn/run_form_checks.sh	OWN-TIER	memfn kit table/text check (memfn/CLAUDE
 tests/memfn/run_purity_reach.sh	OWN-TIER	memfn kit table/text check (memfn/CLAUDE.md), not a pcrec matcher run
 tests/memfn/run_handoff_reach.sh	OWN-TIER	memfn kit table/text check (memfn/CLAUDE.md), not a pcrec matcher run
 tests/memfn/run_libc_census.sh	OWN-TIER	memfn kit table/text check (memfn/CLAUDE.md), not a pcrec matcher run
+tests/memfn/run_nomem.sh	OWN-TIER	memfn kit check (R-59): builds its own copy of the kit with tests/memfn/nomem_inject.h, which replaces malloc/free, and runs no pcrec matcher
 tests/memfn/run_link_checks.sh	OWN-TIER	memfn kit table/text check (memfn/CLAUDE.md), not a pcrec matcher run
 tests/memfn/run_n2_sample.sh	OWN-TIER	memfn kit table/text check (memfn/CLAUDE.md), not a pcrec matcher run
 tests/memfn/run_pr11.sh	OWN-TIER	memfn kit table/text check (memfn/CLAUDE.md), not a pcrec matcher run

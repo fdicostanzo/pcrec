@@ -72,6 +72,12 @@ int kit_fail(mf_art *art, const char *fmt, ...)
     return -1;
 }
 
+int kit_nomem(mf_art *art, const char *who)
+{
+    kit_fail(art, "%s: out of memory", who);
+    return MF_NOMEM;
+}
+
 /* Writes a finished buffer to the sink; fails loudly on a dropped write. */
 int kit_flush(mf_art *art, kb *b, mf_sink *out, const char *who)
 {
