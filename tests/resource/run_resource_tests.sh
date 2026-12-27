@@ -2615,8 +2615,9 @@ echo
 # steps (`work_cap`, src/ir/dfa.c).
 #
 # COUNTS, NOT A CLOCK: the `work` of every machine built or given up, memo hits
-# left out, summed over the compile with and without the search. At most twice
-# (measured 1.77, 1.76, 1.32). FLOORS: the first run gave up on a machine that
+# left out, summed over the compile with and without the search. At most three
+# times (measured 1.77, 1.76, 1.32; without the bound 23 to 42 in instructions,
+# so the room is for a change of the ordinary compile, not of the bound). FLOORS: the first run gave up on a machine that
 # had cost 4 M steps, and the switch's compile makes no `search` machine. That
 # `work` counts what it says is `subset_case`'s own test above (nest 25, where
 # the states walked are most of it). S5774 (no bound), S5776 (walk not counted).
@@ -2638,8 +2639,8 @@ onepass_case() {   # $1 pattern
     read -r ogave oall omade <<< "$(onepass_work "$1" -fno-one-pass-caret)"
     if [ "$made" -lt 1 ] || [ "$gave" -lt 4000000 ] || [ "$omade" -ne 0 ] || [ "$oall" -lt 4000000 ]; then
         bad "[K271] '$1': the one-pass run no longer gives up on a dear machine (gave up at $gave steps, $all in all; the switch's compile $oall, $omade search machines)"
-    elif [ "$all" -gt $((2 * oall)) ]; then
-        bad "[K271] '$1': $all closure steps, over twice the $oall of the compile that ships"
+    elif [ "$all" -gt $((3 * oall)) ]; then
+        bad "[K271] '$1': $all closure steps, over three times the $oall of the compile that ships"
     else ok "[K271] '$1': $all closure steps, the compile that ships $oall"; fi
 }
 onepass_case '^(?:\p{L}{1,17} ){2}|(?:\p{L}{1,8} ){2}'
