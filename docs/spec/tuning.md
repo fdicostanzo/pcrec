@@ -66,6 +66,7 @@
   - [§2.60](#s2-60) The price of a search (the kit deny `--memfn=no-pair-price`, no bit)
   - [§2.61](#s2-61) The text is tested first (the kit deny `--memfn=no-text-first`, no bit)
   - [§2.62](#s2-62) rev-floor (internal key x21)
+  - [§2.63](#s2-63) `-fno-vm-free-search` — `PCREC_NO_VM_FREE_SEARCH` (bit 59)
 - [§3](#s3) The DFA scan's stamps
   - [§3.1](#s3-1) A VM hybrid carries the scan's stamps
   - [§3.2](#s3-2) `rx_info` carries the same facts at run time
@@ -177,6 +178,7 @@
 | 2.60 | `--memfn=no-pair-price` (a kit deny) | — | on | answer-identical | — | `<PREFIX>_REQ_RUN`'s `@`, `<PREFIX>_REQ_BYTE`, `<PREFIX>_DFA_SCAN` and the search stamps that follow it (§2.60¶2), `<PREFIX>_MEMFN_LIBC`, `<PREFIX>_MEMFN_FORMS`, else none (the emitted text) |
 | 2.61 | `--memfn=no-text-first` (a kit deny) | — | on | answer-identical | — | none (the emitted text) |
 | 2.62 | test-only lever (rev-floor) | x21 | on | answer-identical | — | none (the emitted text) |
+| 2.63 | `-fno-vm-free-search` | 59 | off | answer-identical; a search that gave up can answer | masked | `<PREFIX>_VM_SEARCH` |
 
 <a id="s2-1"></a>
 ### 2.1 possessify (internal key x6)
@@ -1286,6 +1288,23 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 
 <a id="s2-62-p3"></a>[2.62¶3] **Dial:** no cell, NOT A RUNG (§5.4).
 
+<a id="s2-63"></a>
+### 2.63 `-fno-vm-free-search` — `PCREC_NO_VM_FREE_SEARCH` (bit 59)
+
+<a id="s2-63-p1"></a>[2.63¶1] **Denies** THE VM-FREE SEARCH. In a pattern whose every capture group is always unset or always at one distance from the match's start or end (`x(\d{3})y`, `(foo)[a-z]*(bar)`), the DFA's scan already says where each group is. The search and the find-all iterator then end at the scan's own answer and write the groups from it, and the VM's program runs for the match-here entries alone (`<prefix>_match`, `_match_caps`, their `_in` forms, and the iterator's retry after an empty match).
+
+<a id="s2-63-p2"></a>[2.63¶2] **Default: OFF.** No spelling of the shipped `pcrec` turns it on; a test-only lever of pcrec-harness does (D195), and this denial wins over the lever. Until the default changes, passing the denial changes nothing.
+
+<a id="s2-63-p3"></a>[2.63¶3] **Where it applies**, on a VM artifact: the capture groups are the only thing in the pattern the DFA cannot host; every group is unset or at a fixed distance, as above; a prefilter is built (§2.5) and recognises the pattern's own language (not the count-collapsed one, §2.17); `--engine=vm` was not passed; no limit was crossed by the attempt (`limits.md` §8.4¶1e); and the size term (§2.16) does not run for the pattern. Anywhere else the artifact is the one the denial gives.
+
+<a id="s2-63-p4"></a>[2.63¶4] **The stamp** is `<PREFIX>_VM_SEARCH`, `"dfa"` where it applies and `"vm"` on every other VM artifact (`match_api.md` §6.3.5¶9). `<PREFIX>_ENGINE` reads `"vm"` either way.
+
+<a id="s2-63-p5"></a>[2.63¶5] ANSWER-IDENTICAL: the span and every capture slot are the same. The search cannot give up, so it answers where the denied build's search returns a give-up code on a budget, never the reverse; the match-here entries are unchanged. The bit is masked out of `rx_info.flags`.
+
+<a id="s2-63-p6"></a>[2.63¶6] **What it does not deny.** Under `--engine=dfa`, and in a pattern with an `&` (`pattern_language.md` §7.13), the whole artifact is the DFA's and writes the same groups from its span: this axis does nothing there.
+
+<a id="s2-63-p7"></a>[2.63¶7] **Dial:** no cell, GATE 3 (§5.4).
+
 <a id="s3"></a>
 ## 3. The DFA scan's stamps
 
@@ -1368,6 +1387,7 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 | `flags` bit `PCREC_NO_REV_END` | `-fno-rev-end` | §2.46 |
 | `flags` bit `PCREC_NO_LANDMARK_WALK` | `-fno-landmark-walk` | §2.54 |
 | `flags` bit `PCREC_NO_LONG_LOOKAROUND_DFA` | `-fno-long-lookaround-dfa` | §2.57 |
+| `flags` bit `PCREC_NO_VM_FREE_SEARCH` | `-fno-vm-free-search` | §2.63 |
 | `unroll_k` (`PCREC_UNROLL_K_DEFAULT` = 0) | `--unroll=K` | §2.10 |
 | `vm_entry_shape` (`PCREC_VM_ENTRY_AUTO` = 0, `_PLAIN`, `_SHARED`, `_FORWARD`, `_INLINE`) | `--vm-entry-shape=N` | §2.21 |
 | `engine` (`PCREC_ENGINE_AUTO` / `_DFA` / `_VM`) | `--engine=E` | §2.11 |
@@ -1472,6 +1492,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | start-width (internal key x12) | — | — | — | — | — | §2.47; PURE WIN |
 | start-landing (internal key x13) | — | — | — | — | — | §2.48; PURE WIN |
 | `-fno-landmark-walk` | — | — | — | — | — | §2.54; GATE 3: its loss cells (a dense landmark) are a non-goal, unmeasured against the size it adds |
+| `-fno-vm-free-search` | — | — | — | — | — | §2.63; GATE 3: off by default, its time not yet measured on the pinned set |
 | alt-island (internal key x1) | — | — | — | — | — | §2.20; PURE WIN |
 | cls-fold (internal key x17) | — | — | — | — | — | §2.22; NOT A RUNG: absorbed into λ |
 | `-fno-startpos-guard` / `-fstartpos-guard=align` | — | — | — | — | — | §2.23; GATE 1 |

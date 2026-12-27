@@ -764,7 +764,9 @@ axesn="$(grep -c '^PASS: ' "$AXESOUT" || true)"
 # check's own row). Measured on the lane's build: 317 PASS, 0 failed.
 # 317 -> 323 (lane backfloor, 2026-12-25): x21 `--harness=no-rev-floor`, one key on the new
 # axis `rev-floor`, the same 6 checks. Measured: 323 PASS, 0 failed.
-AXES_PIN=323
+# 323 -> 326 ([ENG-TDFA] U4d-iii, lane capu4d3, 2026-12-26): the new `vm-free-search` axis's row `dfa` carries a public deny
+# bit (PCREC_NO_VM_FREE_SEARCH 59), 3 checks (macro/bit, cli flag, tuning.md heading).
+AXES_PIN=326
 if [ "$axesn" -ne "$AXES_PIN" ]; then
     if grep -q "^checks failed: 0" "$AXESOUT"; then
         echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected $AXES_PIN." >&2

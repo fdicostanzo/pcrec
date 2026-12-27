@@ -12,7 +12,7 @@ SAB_DESC="T1's two [SEL-1] rows swapped: sel1-drop is asked first, so the walk t
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S627. docs/dev/lanes/decfbB2_report.md carries the B2 run.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
+SAB_BEFORE='    /* 4 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
     { .name = "sel1-collapse", .deny = PCREC_NO_PREFILTER_COLLAPSE, .degrading = true,
       .applies = fit_sel1_collapse_applies, .act = FIT_SEL1_COLLAPSE,
       .on = FIT_L_OVERFLOW, .fof = FIT_FOF_OUT,
@@ -27,7 +27,7 @@ SAB_BEFORE='    /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
                     "auto, the DFA was to be the ENGINE, its build overflowed, and no prefilter survived the fallback ([SEL-1]/K40)" },
                   { "engine-route", 7, "overflowed-prefilter", 0, 0, "",
                     "auto, the VM was already chosen for another reason, and only its auto-selected PREFILTER'\''s DFA overflowed, so the prefilter was dropped" } } },
-    /* 4 [SEL-1] the prefilter-drop rung */
+    /* 5 [SEL-1] the prefilter-drop rung */
     { .name = "sel1-drop", .deny = 0, .degrading = true,
       .applies = fit_sel1_drop_applies, .act = FIT_SEL1_DROP,
       .on = FIT_L_OVERFLOW, .fof = FIT_FOF_OUT,
@@ -37,7 +37,7 @@ SAB_BEFORE='    /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
       .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
       .ends_one_pass = FIT_OP_ENDS },
 '
-SAB_AFTER='    /* 4 [SEL-1] the prefilter-drop rung */
+SAB_AFTER='    /* 5 [SEL-1] the prefilter-drop rung */
     { .name = "sel1-drop", .deny = 0, .degrading = true,
       .applies = fit_sel1_drop_applies, .act = FIT_SEL1_DROP,
       .on = FIT_L_OVERFLOW, .fof = FIT_FOF_OUT,
@@ -46,7 +46,7 @@ SAB_AFTER='    /* 4 [SEL-1] the prefilter-drop rung */
       .cells = { { ESEL_ROLE, ESEL_ROLE }, PFLW_PASS, NULL },
       .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
       .ends_one_pass = FIT_OP_ENDS },
-    /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
+    /* 4 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
     { .name = "sel1-collapse", .deny = PCREC_NO_PREFILTER_COLLAPSE, .degrading = true,
       .applies = fit_sel1_collapse_applies, .act = FIT_SEL1_COLLAPSE,
       .on = FIT_L_OVERFLOW, .fof = FIT_FOF_OUT,

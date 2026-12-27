@@ -310,6 +310,12 @@ typedef struct {
      * Prints `ONEPASS` lines where such a compile did not fit. Off on every
      * shipped compile, whose row is denied. */
     unsigned one_pass_caret : 1;
+    /* [ENG-TDFA] U4d `--harness=vm-free-search`: a pattern whose groups are all
+     * at fixed places is searched by the DFA alone (the switch of
+     * docs/spec/tuning.md section 2.63, off by default), so the split can be
+     * built and tested before it is the default. The public deny wins over it.
+     * Off on every shipped compile. */
+    unsigned vm_free_search : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -1000,7 +1006,7 @@ static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
      PCREC_NO_REQ_RUN_FOLD | PCREC_NO_REQ_HANDOFF | \
      PCREC_NO_START_SET | PCREC_NO_MEMFN_SIMD | PCREC_FORCE_MEMFN_SIMD | \
      PCREC_NO_REV_END | PCREC_NO_LANDMARK_WALK | \
-     PCREC_NO_LONG_LOOKAROUND_DFA)
+     PCREC_NO_LONG_LOOKAROUND_DFA | PCREC_NO_VM_FREE_SEARCH)
 /* [FLAG-DEMOTE] what an evaluator reads: the public word and the internal
  * key set, passed together (map 1.2 C). */
 typedef struct { uint64_t flags; PcrecXSet x; } PcrecDenies;
@@ -4024,7 +4030,19 @@ enum { PCREC_ENG_ATTEMPT, PCREC_ENG_UNANCH };
  * makes SR-8 a consumption rather than a new schema. */
 typedef struct {
     unsigned    engines;    /* ENGM_* mask: which engines CAN compile this */
-    unsigned    chosen;     /* exactly one ENGM_* bit */
+    unsigned    chosen;     /* exactly one ENGM_* bit: who writes the public entries and
+                             * finishes a match-here */
+    /* [ENG-TDFA] U4d WHO FINISHES THE SEARCH, exactly one ENGM_* bit
+     * (docs/design/dfa_engine/fixcap_design.md section 4.2). Selection writes
+     * `chosen`'s value; the driver writes ENGM_DFA over a VM artifact's where
+     * the artifact is a SPLIT, on the statement after the prefilter's language
+     * is known. 0 is unwritten. Read by the caller's side as
+     * `cand_finish_of(cx, CAND_ASK_BODY)`, by both sides as `pcrec_fit_split`. */
+    unsigned    search;
+    /* [ENG-TDFA] U4d what selection knows of the split's rule (4.1, conditions
+     * 1, 2, 3 and 5, and the switch): the search MAY end at the DFA's span,
+     * every group written from it. The driver adds the rest. */
+    bool        split_open;
     const char *why;        /* the forcing construct, for the stamp and F7 */
     size_t      why_pos;    /* pattern offset of it */
     bool        prefilter;  /* §6: is a DFA prefilter emitted alongside */
@@ -5420,7 +5438,8 @@ struct Ctx {
          * choice was the DFA, written ONCE where selection writes the fit
          * (src/opt/select_engine.c) and never recomputed from
          * `job->fit.chosen`, whose later writer ([NEVER-MATCH],
-         * compile.c) must not make an attempt product-bearing. */
+         * compile.c) must not make an attempt product-bearing; the driver
+         * sets it where it makes the attempt a split ([ENG-TDFA] U4d). */
         bool              dfa;
     } product;
     /* [CHECKERS] U3 step 3 SITE B (checkers.md U3 "The decline"): the
@@ -6304,6 +6323,14 @@ enum {
 static inline bool pcrec_job_has_forward_scan(const Job *j)
 {
     return j->fit.chosen == ENGM_DFA || j->fit.prefilter;
+}
+
+/* [ENG-TDFA] U4d Is the artifact a SPLIT: the DFA finishes its search and the
+ * VM its match-here. Both halves are read, so an artifact the DFA writes whole
+ * (NEVER-MATCH moves one there late) is none. */
+static inline bool pcrec_fit_split(const EngineFit *f)
+{
+    return f->chosen == ENGM_VM && f->search == ENGM_DFA;
 }
 
 typedef enum {
@@ -10978,8 +11005,15 @@ const char *pcrec_cand_absence(int slot);
  * §2.3, §4.3): the search entry's hand (its inlined body's SPAN, or LOWER
  * where the boundary projects it or no body exists), NOMATCH, and the
  * match-here entry's AT; `verify-at`'s VM hat must finish the search hand
- * exactly where `mrl_win` arms the window ceiling. src/gen/emit_dfa.c. */
+ * exactly where `mrl_win` arms the window ceiling. On a split ([ENG-TDFA]
+ * U4d) AT alone. src/gen/emit_dfa.c. */
 void pcrec_cand_finish_vm(Ctx *cx, bool mrl_win);
+
+/* [ENG-TDFA] U4d the priming tables of a SPLIT's search, at file scope ahead
+ * of its body: its machines are the product's, so they may carry a start-index
+ * column. Nothing on any other VM artifact, whose prefilter is never primed.
+ * src/gen/emit_dfa.c. */
+void pcrec_emit_split_prime(Ctx *cx, StrBuf *c);
 
 /* [OPT-REVEND] L0 the LOCATE ask of an artifact with NO DFA body (a VM
  * artifact without a prefilter), once, on CAND_ROUTE_VM (locate_finish.md

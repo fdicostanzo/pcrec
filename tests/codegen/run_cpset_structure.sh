@@ -1179,6 +1179,9 @@ fi
 # sample's VM artifacts that ask at a give-up whether the text lacks a needed
 # byte (+217, +590, +360); main's binary still gives the other nine and the old
 # three to the byte.
+# RE-RECORDED 2026-12-26, [ENG-TDFA] U4d-iii (abi 120 -> 121): four
+# EMITTED_BYTES rows, the sample's VM artifacts, each +26: the new stamp line
+# `#define RX_VM_SEARCH "vm"`.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then

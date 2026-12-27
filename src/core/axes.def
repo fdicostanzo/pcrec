@@ -236,6 +236,11 @@ PCREC_AXIS(PCREC_NO_STARTPOS_GUARD, "-fno-startpos-guard",
            PCREC_FORCE_STARTPOS_ALIGN, "-fstartpos-guard=align", PCREC_AXIS_DEFAULT_ON)
 PCREC_AXIS(0, "", PCREC_FORCE_UTF_CHECK, "-futf-check", PCREC_AXIS_DEFAULT_OFF)
 
+/* [ENG-TDFA] U4d the VM-free search (docs/design/dfa_engine/fixcap_design.md
+ * section 4.5). DEFAULT OFF until U4d-iv (D208 addendum 9, D238): the lever
+ * `--harness=vm-free-search` turns it on, and this deny wins over the lever. */
+PCREC_AXIS(PCREC_NO_VM_FREE_SEARCH, "-fno-vm-free-search", 0, "", PCREC_AXIS_DEFAULT_OFF)
+
 /* ---- the whole-window PRE-CHECKS ([OPTLOOP.1] batch 1, D119) -----------
  * Facts about the WHOLE pattern, derived from the AST above either engine,
  * that let a search answer NOMATCH or narrow its start range before any

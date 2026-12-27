@@ -10,5 +10,5 @@ SAB_DESC='a one-pass run that cannot be held goes on after it lost its match-her
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5560."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (cx->job->adfa.overflowed && run_is_one_pass(cx) && !cx->may_hold)'
-SAB_AFTER='    if (0 && cx->job->adfa.overflowed && run_is_one_pass(cx) && !cx->may_hold)   /* SABOTAGE S5560 */'
+SAB_BEFORE='    if (cx->job->adfa.overflowed && lost_match_here_matters(cx) && !cx->may_hold)'
+SAB_AFTER='    if (0 && cx->job->adfa.overflowed && lost_match_here_matters(cx) && !cx->may_hold)   /* SABOTAGE S5560 */'

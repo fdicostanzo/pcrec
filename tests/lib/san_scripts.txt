@@ -91,6 +91,8 @@ tests/anchored/run_match_here.sh
 # [ENG-TDFA] U4c: the groups a DFA artifact writes. Its driver's arrays are heap
 # blocks of the exact size, so a write past the last pair is an ASan report.
 tests/captures/run_fixed_captures.sh
+# [ENG-TDFA] U4d: the same driver over the artifacts whose search ends at the DFA's answer.
+tests/captures/run_split.sh
 # [K50] the caller-startpos boundary axis's differential. Same reason again —
 # two artifacts per witness in ONE TU, compiled and RUN — and it has a second
 # one of its own: its drivers do raw byte-buffer arithmetic over subjects that

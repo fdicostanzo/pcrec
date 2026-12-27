@@ -853,6 +853,17 @@ enum {
  * 32's reason. */
 #define PCREC_NO_LONG_LOOKAROUND_DFA PCREC_BIT(58)
 
+/* [ENG-TDFA] U4d `-fno-vm-free-search` -- deny the VM-FREE SEARCH
+ * (docs/spec/tuning.md §2.63): in a pattern whose capture groups all lie at a
+ * fixed distance from the match's start or end, the search and the find-all
+ * iterator end at the DFA's span and write the groups from it, and the
+ * backtracking VM runs for the match-here entries alone; `<PREFIX>_VM_SEARCH`
+ * reads `"dfa"` where it applies. NOT YET ON BY DEFAULT: until it is, this bit
+ * states the default. The answers are the same either way except where the
+ * VM's search would have given up on a budget; masked out of `rx_info.flags`.
+ * Deny only. A `#define` for bit 32's reason. */
+#define PCREC_NO_VM_FREE_SEARCH PCREC_BIT(59)
+
 /* [ENG-BREP] the counter rung's UNROLL FACTOR, K (counterk_design.md §4.1;
  * eng_brep_design.md §4.5's "K must not become a per-pattern heuristic in v1",
  * held strictly by D47's ADDENDUM). ONE per-artifact constant: every
