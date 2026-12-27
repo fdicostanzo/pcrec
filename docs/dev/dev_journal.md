@@ -30054,3 +30054,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 10:01 OWNER: "caret-slow-texts: yes But also the item to examine tables vs jumps" = D243; row [JUMP-TABLE] filed beside [TABLE-FLOOR]. LANE caretua4 (opus) launched: the look first, then U-A4 on by default. Critic r400 running. Open to him: lookbehind-repair-wait.
 - 10:02 OWNER: "lookbehind-repair-wait: yes" = D241 addendum 1. No open question to him. Next: r400's verdict, then the build of repair 1.
 - 10:02 caretua4: the repeated memchr is the kit's (pf_memchr_use, memfn/src/pffind.c): R-66 filed; order: R-62, R-66, then U-A4.
+- 10:04 KIT: R-66 starts now as its own lane, own census (caretua4's is the cross-check), kit deny row only; lands after R-62, before the wrapper. OWNER asked for last night's captures speed test: told him (39 patterns; on/off 0.52, 0.75, 0.85, 0.69; six slower, their causes and what is done). Pushed 6a337a2e9.
