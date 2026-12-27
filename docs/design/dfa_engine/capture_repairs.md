@@ -239,11 +239,11 @@ a loop over `rx_search`.
   and 0 after at -O2 and at -O3. The default counts are the table's. With the new spellings undone every artifact equals the base's, but for ten
   patterns whose WHY string states the size of an attempt over a size cap: it names 60 bytes more. No route moved.
 - **The 41 longer bodies** are listed there by pattern, with the functions that grew. 15 are `a?` and its like, +11 lines in `rx_next_n`: in `a?`
-  gcc writes one exit of the loop twice. 17 are +1 or +2; in the one read (`x.y` in utf8) only registers and the order of moves
+  gcc writes one exit of the loop twice. 18 are +1 or +2; in the one read (`x.y` in utf8) only registers and the order of moves
   differ. The largest are `(*UCP)\b\w*` in utf8 and its two like (+26), `a|` in utf8 (+17) and
   `(?<=[éà])[éà](?=[éà])` in utf8 (+14). For the night: these three and `a?`.
 - Both are program text only: `abi` stays 121 and (B) is re-pinned (D207). R1 moves nearly every pinned DFA artifact, so it lands alone.
-- Spec: none for R1. For R2 one sentence in `match_api.md` §6.3.4 where the `handoff` row says that the state is re-seeded. No flag: neither form adds work to a search.
+- Spec: for R1 only the emitted lines quoted in `tuning.md` §2.19. For R2 one sentence in `match_api.md` §6.3.4 where the `handoff` row says that the state is re-seeded. No flag: neither form adds work to a search.
 
 ## 5. Units
 
