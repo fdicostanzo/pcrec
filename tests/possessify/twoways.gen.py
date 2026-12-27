@@ -46,7 +46,7 @@ BLOCKS+=[b(l%W+r,c) for l,r,c in [
 BLOCKS+=[
  b(r'((?:(?:|())b){2}\2)(?1)?','Loop and reference in a group that is called.'),
  b(r'(?:(?:|()())b){2}\1\2','The second way sets two groups.'),
- b(r'(?:(?:|()(?:))b){2}\1','The second way sets a group, then takes nothing.'),
+ b(r'(?:(?:|c?())b){2}\1','The second way passes an option, then sets a group.'),
  b(r'(?J)(?:b(?:(?<n>)|(?<n>c?))k){2}k\k<n>','Two groups of one name: right before, the first SET one is read.',['bkbkk','bckbkk','bkbckk','bckbckkc'],po=1),
  b(r'(?J)(?:(?:|(?<n>))b){2}(?<n>k)?+\k<n>','Two groups of one name, one of them after the loop.',po=1),
  b(r'(?:(?:|())b){2}\1','The report, utf8.',e='utf8',po=1),

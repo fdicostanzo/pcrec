@@ -884,8 +884,8 @@ g 1 1 1
 g 2 1 1
 n "b"
 
-# The second way sets a group, then takes nothing.
-pattern (?:(?:|()(?:))b){2}\1
+# The second way passes an option, then sets a group.
+pattern (?:(?:|c?())b){2}\1
 features all
 m "bb" 0 2
 g 1 1 1
@@ -893,11 +893,14 @@ m "bbc" 0 2
 g 1 1 1
 m "bbk" 0 2
 g 1 1 1
-m "cbb" 1 3
+m "cbb" 0 3
+g 1 1 1
+m "bcb" 0 3
 g 1 2 2
-n "bcb"
-n "cbcb"
-n "bcbc"
+m "cbcb" 0 4
+g 1 3 3
+m "bcbc" 0 3
+g 1 2 2
 m "bbb" 0 2
 g 1 1 1
 n "b"
