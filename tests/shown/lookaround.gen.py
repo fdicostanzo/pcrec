@@ -20,5 +20,12 @@ ROWS = [
     # short subjects only; the 30-`a` subject is tests/known_fail/req_lookahead_byte.rxt ([REQ-LOOKAHEAD-BYTE])
     (r'(?=([a-z]+)+@)a', 'aaaa@', 'aaaa', {'sep': ' '}),
     (r'^(?=([a-z]+)+@)a', 'aaaa@', 'aaaaaaaa', {'pre': ''}),
+    # 2026-12-27; a tuple is (start offset, text)
+    (r'^\w+(?<=ab)c', 'xabc', 'abxc', {'po': 1, 'pre': '', 'more': ['abc', ' xabc', (1, 'xabc'), (1, 'abc abc')]}),
+    # U29: under UTF, libpcre2 10.46's interpreter lets the nested (?<!x) not see the x before a later start
+    # offset; byte mode and the JIT do not, so the utf8 block is asked in byte mode (ASCII around the lookbehind)
+    (r'(?<=(?<!x)a\w)éaca', 'aaéaca', ' xaaéaca',
+     {'orc': {'enc': 'utf8', 'why': 'U29: libpcre2 UTF interpreter; expectations are its byte mode', 'byte': 1},
+      'more': ['abéaca', (4, ' xaaéaca'), (4, ' yaaéaca'), (3, ' xaaéaca')]}),
 ]
 BLOCKS = blocks(ROWS, 'all')

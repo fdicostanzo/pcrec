@@ -6185,127 +6185,47 @@ tests/shown/search_loops.rxt:513	--features all --encoding=utf8	283f3c74696d6573
 tests/shown/search_loops.rxt:61	--features all --encoding=utf8	285c6429285c6429285c6429
 tests/shown/search_loops.rxt:78	--features all	285b5b3a75707065723a5d5d7b327d295c62
 tests/shown/search_loops.rxt:90	--features all --encoding=utf8	285b5b3a75707065723a5d5d7b327d295c62
-# pinregen (2026-12-27): +29 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
-tests/possessify/refempty.rxt:104	--features all	622b283f3e286b297c28632a29295c32
-tests/possessify/refempty.rxt:12	--features all	622b286b2a2b295c31
-tests/possessify/refempty.rxt:128	--features all	622b286b2a2b29633f5c31
-tests/possessify/refempty.rxt:146	--features all	612b28622a2b29633f5c31
-tests/possessify/refempty.rxt:161	--features all	5b62635d2b286b2a2b295c31
-tests/possessify/refempty.rxt:180	--features all	5b61625d2b286b2a2b295c31
-tests/possessify/refempty.rxt:193	--features all	28622b286b2a2b295c3229
-tests/possessify/refempty.rxt:217	--features all	28622b286b2a2b2929633f283f3a5c3229
-tests/possessify/refempty.rxt:241	--features all	622b286b2a2b29285c31295c32
-tests/possessify/refempty.rxt:265	--features all	622b283f693a286b2a2b29295c31
-tests/possessify/refempty.rxt:285	--features all	622b286b2a2b29283f693a5c3129
-tests/possessify/refempty.rxt:306	--features all	283f4a29622b283f3c6e3e6b293f2b283f3c6e3e295c6b3c6e3e
-tests/possessify/refempty.rxt:330	--features all	283f3e622b286b2a2b295c317c62626b2963
-tests/possessify/refempty.rxt:351	--features all	283f3a6228633f296b292b5c31
-tests/possessify/refempty.rxt:385	--features all	283f3a6228633f296b297b312c327d5c31
-tests/possessify/refempty.rxt:402	--features all	283f3a62283f3e28633f29296b292b5c31
-tests/possessify/refempty.rxt:419	--features all	286228633f296b292b5c32
-tests/possessify/refempty.rxt:442	--features all	283f3a6228633f296b292b283f3a5c317c6b6b29
-tests/possessify/refempty.rxt:459	--features all	283f3a6228633f296b292b283f3e5c3129
-tests/possessify/refempty.rxt:476	--features all	622b286b2a295c31
-tests/possessify/refempty.rxt:495	--features all	622b286b2a2b295c3163
-tests/possessify/refempty.rxt:50	--features all	622b286b3f2b295c31
-tests/possessify/refempty.rxt:507	--features all	622b283f3e286b2a295c3129
-tests/possessify/refempty.rxt:526	--features all	286b2a2b29622b5c31
-tests/possessify/refempty.rxt:538	--features all	283f3a6228633f296b297b327d5c31
-tests/possessify/refempty.rxt:553	--features all --encoding=utf8	622b286b2a2b295c31
-tests/possessify/refempty.rxt:68	--features all	622b283f3e286b2a29295c31
-tests/possessify/refempty.rxt:86	--features all	622b28283f3e6b2a29633f295c31
-# pinregen (2026-12-27): +29 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
-tests/possessify/refempty.rxt:1012	--features all	283f3a63622b5c317c283f3d286b2a29296b292b
-tests/possessify/refempty.rxt:1027	--features all	283f3a63286b3f29297b327d622b5c31
-tests/possessify/refempty.rxt:1041	--features all	283f3a283f3a6228633f296b297b327d292b5c31
-tests/possessify/refempty.rxt:1061	--features all	283f3a283f3a6228633f296b297b317d292b5c31
-tests/possessify/refempty.rxt:1078	--features all	283f3a6228633f296b297b307d622b286b2a2b295c32
-tests/possessify/refempty.rxt:1095	--features all	283f3e5b62635d2b286b2a2b295c317c62626b2963
-tests/possessify/refempty.rxt:1103	--features all	28622b286b2a2b295c327c62626b292b2b63
-tests/possessify/refempty.rxt:1115	--features all	28636b2a3f7c6b2a2b62297b327d2b5c312b
-tests/possessify/refempty.rxt:1146	--features all --encoding=utf8	622b28c3a92a2b295c31
-tests/possessify/refempty.rxt:572	--features all	622b286b2a2b295c317c635c31
-tests/possessify/refempty.rxt:590	--features all	283f3a622b286b2a2b295c317c6b6b5c3129
-tests/possessify/refempty.rxt:608	--features all	622b286b2a2b295c31283f3a635c31293f
-tests/possessify/refempty.rxt:626	--features all	283f3a6228633f296b292b5c317c6b5c31
-tests/possessify/refempty.rxt:644	--features all	283f4a29622b283f3c6e3e6b293f2b283f3c6e3e295c6b3c6e3e7c635c6b3c6e3e
-tests/possessify/refempty.rxt:669	--features all	283f4a29622b283f3c6e3e6b2a2b29283f3c6e3e633f295c6b3c6e3e7c635c6b3c6e3e
-tests/possessify/refempty.rxt:694	--features all	283f4a29635c6b3c6e3e6b7c622b283f3c6e3e6b293f2b283f3c6e3e295c6b3c6e3e7c6b5c6b3c6e3e
-tests/possessify/refempty.rxt:718	--features all	622b2b286b2a2b295c31
-tests/possessify/refempty.rxt:732	--features all	283f3a6228633f296b292b2b5c31
-tests/possessify/refempty.rxt:768	--features all	283f3e622b29286b2a2b295c317c62626b
-tests/possessify/refempty.rxt:786	--features all	283f3a286b3f29622b5c31292b
-tests/possessify/refempty.rxt:805	--features all	283f3a286b3f29622b5c31292b635c31
-tests/possessify/refempty.rxt:842	--features all	283f3a5c732b285c772b293d285b22275d3f295c772b5c32292a2b3e
-tests/possessify/refempty.rxt:859	--features all	3c285c772b29283f3a5c732b285c772b293d285b22275d3f295b5e5c7322273e5d2b5c33292a5c732a3e
-tests/possessify/refempty.rxt:897	--features all	285c772b29283f3a2c282d3f295c642b5c32292a
-tests/possessify/refempty.rxt:919	--features all	283f3e285b22275d3f29295c772b5c31
-tests/possessify/refempty.rxt:935	--features all	283f3a22285c772a29225c732a292b5c31
-tests/possessify/refempty.rxt:950	--features all	622b28283f3229295c31283f28444546494e4529286b2a2b2929
-tests/possessify/refempty.rxt:974	--features all	622b283f3d286b2a2b29295c31
-tests/possessify/refempty.rxt:993	--features all	622b283f3d286b2a2b2929633f5c31
-# pinregen (2026-12-27): +64 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
-tests/callouts/shapes.rxt:192	--features all	283f3a62283f3a7c2829296b297b327d283f432267317365742229
-tests/callouts/shapes.rxt:198	--features all	283f3a62283f3a7c2829296b292b283f43226731736574222963
-tests/possessify/twoways.rxt:1001	--features all --encoding=utf8	283f3a28c3a93f293f3f62297b327d5c31
-tests/possessify/twoways.rxt:1013	--features all	283f3a62283f3a7c2829296b297b327d2b5c31
-tests/possessify/twoways.rxt:1024	--features all	283f3e283f3a62283f3a7c2829296b297b327d295c31
-tests/possessify/twoways.rxt:1035	--features all	283f3a62283f3a7c2829296b292b2b5c31
-tests/possessify/twoways.rxt:1046	--features all	283f3a62283f3a28297c296b297b327d5c31
-tests/possessify/twoways.rxt:1059	--features all	283f3a62283f3a2863297c63296b297b327d5c31
-tests/possessify/twoways.rxt:107	--features all	283f3a283f3a7c28633f292962297b327d5c31
-tests/possessify/twoways.rxt:1071	--features all	283f3a62283f3a2863297c296b297b327d5c31
-tests/possessify/twoways.rxt:1083	--features all	283f3a62283f3e7c2829296b297b327d5c31
-tests/possessify/twoways.rxt:1094	--features all	283f3a62283f3a7c2829296b297b327d2861293f
-tests/possessify/twoways.rxt:1112	--features all	283f3a62283f3a7c2829296b297b327d2861295c32
-tests/possessify/twoways.rxt:126	--features all	283f3a28633f297b312c327d3f62297b327d5c31
-tests/possessify/twoways.rxt:14	--features all	283f3a62283f3a7c2829296b297b327d5c31
-tests/possessify/twoways.rxt:147	--features all	283f3a28633f292a3f62297b327d5c31
-tests/possessify/twoways.rxt:168	--features all	283f3a28633f292b3f62297b327d5c31
-tests/possessify/twoways.rxt:189	--features all	283f3a2828633f29293f3f62297b327d5c31
-tests/possessify/twoways.rxt:214	--features all	283f3a283f3a637c2829293f3f62297b327d5c31
-tests/possessify/twoways.rxt:235	--features all	283f3a283f3a633f7c28292962297b327d5c31
-tests/possessify/twoways.rxt:256	--features all	283f3a283f3a7c2829283f3a7c2829292962297b327d5c31
-tests/possessify/twoways.rxt:27	--features all	283f3a6228293f3f6b297b327d5c31
-tests/possessify/twoways.rxt:279	--features all	283f3a283f3a283f3a7c63297c28292962297b327d5c31
-tests/possessify/twoways.rxt:300	--features all	283f3a283f3a7c28295c622962297b327d5c31
-tests/possessify/twoways.rxt:317	--features all	283f3a283f3a28297c2962297b327d283f215c3129
-tests/possessify/twoways.rxt:335	--features all	283f3a28293f62297b327d283f215c3129
-tests/possessify/twoways.rxt:353	--features all	283f3a28633f293f62297b327d283f215c3129
-tests/possessify/twoways.rxt:373	--features all	283f3a28633f297b327d62297b327d283f215c3129
-tests/possessify/twoways.rxt:388	--features all	283f3a28633f297b312c327d62297b327d283f215c3129
-tests/possessify/twoways.rxt:40	--features all	283f3a62283f3a7c2829296b292b635c31
-tests/possessify/twoways.rxt:403	--features all	283f3a28633f292a62297b327d283f215c3129
-tests/possessify/twoways.rxt:423	--features all	283f3a28633f292b62297b327d283f215c3129
-tests/possessify/twoways.rxt:438	--features all	283f3a283f3a28633f297c2962297b327d283f215c3129
-tests/possessify/twoways.rxt:458	--features all	283f3a282863293f293f62297b327d283f215c3129
-tests/possessify/twoways.rxt:485	--features all	283f3a283f3a28297c28633f292962297b327d283f215c3129
-tests/possessify/twoways.rxt:514	--features all	283f3a28633f293f62297b327d5c316b
-tests/possessify/twoways.rxt:52	--features all	283f3a283f3a7c28292962297b327d5c31
-tests/possessify/twoways.rxt:529	--features all	283f3a28633f297b327d62297b327d5c316b
-tests/possessify/twoways.rxt:543	--features all	283f3a28633f292a62297b327d5c316b
-tests/possessify/twoways.rxt:558	--features all	283f3a282863293f293f62297b327d5c316b
-tests/possessify/twoways.rxt:578	--features all	283f3a283f3a7c28292962292a635c31
-tests/possessify/twoways.rxt:595	--features all	283f3a283f3a7c28292962293f635c31
-tests/possessify/twoways.rxt:612	--features all	283f3a283f3a7c28292962297b312c327d635c31
-tests/possessify/twoways.rxt:629	--features all	283f3a283f3a7c28292962297b312c327d3f635c31
-tests/possessify/twoways.rxt:646	--features all	283f3a283f3a7c28292962297b327d3f5c31
-tests/possessify/twoways.rxt:664	--features all	283f3a283f3a7c28292962292b3f6b5c31
-tests/possessify/twoways.rxt:678	--features all	283f3a283f3a283f3a7c28292962297b327d633f292b5c31
-tests/possessify/twoways.rxt:696	--features all	283f3a283f3a7c28292962297b327d5c3163
-tests/possessify/twoways.rxt:70	--features all	283f3a28293f3f62297b327d5c31
-tests/possessify/twoways.rxt:710	--features all	283f3a283f3a7c28292962297b327d283f3a5c317c6329
-tests/possessify/twoways.rxt:728	--features all	283f3a283f3a7c28292962297b327d283f3d5c3129
-tests/possessify/twoways.rxt:746	--features all	283f3a283f3a7c28292962297b327d283f693a5c31296b
-tests/possessify/twoways.rxt:760	--features all	283f3a283f3a7c28292962297b327d285c3129
-tests/possessify/twoways.rxt:783	--features all	283f3a283f3a7c28292962297b327d283f267229283f28444546494e4529283f3c723e5c312929
-tests/possessify/twoways.rxt:806	--features all	283f3a283f3a283f3a7c28292962297b327d5c31633f297b312c327d
-tests/possessify/twoways.rxt:824	--features all	283f3e283f3a283f3a7c28292962297b327d5c3129
-tests/possessify/twoways.rxt:842	--features all	28283f3a283f3a7c28292962297b327d5c3229283f31293f
-tests/possessify/twoways.rxt:865	--features all	283f3a283f3a7c282928292962297b327d5c315c32
-tests/possessify/twoways.rxt:88	--features all	283f3a28633f293f3f62297b327d5c31
-tests/possessify/twoways.rxt:888	--features all	283f3a283f3a7c633f28292962297b327d5c31
-tests/possessify/twoways.rxt:910	--features all	283f4a29283f3a62283f3a283f3c6e3e297c283f3c6e3e633f29296b297b327d6b5c6b3c6e3e
-tests/possessify/twoways.rxt:927	--features all	283f4a29283f3a283f3a7c283f3c6e3e292962297b327d283f3c6e3e6b293f2b5c6b3c6e3e
-tests/possessify/twoways.rxt:951	--features all	283f4a29283f3c6e3e6b293f283f3a283f3a7c283f3c6e3e292962297b327d5c6b3c6e3e
-tests/possessify/twoways.rxt:981	--features all --encoding=utf8	283f3a283f3a7c28292962297b327d5c31
+# pinregen shown4: the patterns shown to the owner on 2026-12-27, K266 rows (2026-12-27): +43 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/known_fail/k266_empty_ways.rxt:23	--features all --encoding=utf8	283f3a62283f3a7c2829296b297b327d5c31
+tests/known_fail/k266_empty_ways.rxt:41	--features all	283f3a6228293f3f6b297b327d5c31
+tests/known_fail/k266_empty_ways.rxt:5	--features all	283f3a62283f3a7c2829296b297b327d5c31
+tests/known_fail/k266_empty_ways.rxt:59	--features all --encoding=utf8	283f3a6228293f3f6b297b327d5c31
+tests/known_fail/k266_empty_ways.rxt:77	--features all	283f3a62283f3a7c2829296b292b635c31
+tests/known_fail/k266_empty_ways.rxt:96	--features all --encoding=utf8	283f3a62283f3a7c2829296b292b635c31
+tests/shown/anchored_starts.rxt:793	--features all	5e6162637c782b24
+tests/shown/anchored_starts.rxt:808	--features all --encoding=utf8	5e6162637c782b24
+tests/shown/anchored_starts.rxt:823	--features all	283f3a5e7c2c2961
+tests/shown/anchored_starts.rxt:837	--features all --encoding=utf8	283f3a5e7c2c2961
+tests/shown/anchored_starts.rxt:873	--features all	285c417c5c732940285c772b295c7a
+tests/shown/anchored_starts.rxt:896	--features all --encoding=utf8	285c417c5c732940285c772b295c7a
+tests/shown/anchored_starts.rxt:919	--features all	5e23787c5c6e283f6d3a5e29235c772b24
+tests/shown/anchored_starts.rxt:935	--features all --encoding=utf8	5e23787c5c6e283f6d3a5e29235c772b24
+tests/shown/backrefs.rxt:263	--features all	283f3a62283f3a28297c296b297b327d5c31
+tests/shown/backrefs.rxt:282	--features all --encoding=utf8	283f3a62283f3a28297c296b297b327d5c31
+tests/shown/literals_alt.rxt:327		666f6f5c642b
+tests/shown/literals_alt.rxt:338	--encoding=utf8	666f6f5c642b
+tests/shown/literals_alt.rxt:349		5b5e612d7a205d
+tests/shown/literals_alt.rxt:361	--encoding=utf8	5b5e612d7a205d
+tests/shown/lookaround.rxt:177	--features all	283f3c3d283f3c217829615c7729c3a9616361
+tests/shown/lookaround.rxt:190	--features all --encoding=utf8	283f3c3d283f3c217829615c7729c3a9616361
+tests/shown/non_ascii.rxt:61		c3a97b332c34307d40
+tests/shown/non_ascii.rxt:74	--encoding=utf8	c3a97b332c34307d40
+tests/shown/repeats.rxt:475	--features all	617b382c7d3f
+tests/shown/repeats.rxt:491	--features all --encoding=utf8	617b382c7d3f
+tests/shown/repeats.rxt:507	--features all	28617b382c7d3f29
+tests/shown/repeats.rxt:527	--features all --encoding=utf8	28617b382c7d3f29
+tests/shown/repeats.rxt:547	--features all	617b382c7d3f62
+tests/shown/repeats.rxt:564	--features all --encoding=utf8	617b382c7d3f62
+tests/shown/repeats.rxt:581	--features all	28617b382c7d3f2962
+tests/shown/repeats.rxt:603	--features all --encoding=utf8	28617b382c7d3f2962
+tests/shown/repeats.rxt:625	--features all	622b
+tests/shown/repeats.rxt:638	--features all --encoding=utf8	622b
+tests/shown/repeats.rxt:719	--features all --encoding=utf8	285c577c283f3a5c6e5e293f295c642a2861293f2b5c777b327d283f6d3a2429
+tests/shown/unicode_props.rxt:325	--features all	285c707b4c6f776572636173657d2b295c707b5570706572636173657d
+tests/shown/unicode_props.rxt:344	--features all --encoding=utf8	285c707b4c6f776572636173657d2b295c707b5570706572636173657d
+tests/shown/words.rxt:277	--features all	5b5b3a7864696769743a5d5d283f215c7729
+tests/shown/words.rxt:290	--features all --encoding=utf8	5b5b3a7864696769743a5d5d283f215c7729
+tests/shown/words.rxt:304	--features all	5b412d5a612d7a302d395d5c62
+tests/shown/words.rxt:319	--features all --encoding=utf8	5b412d5a612d7a302d395d5c62
+tests/shown/words.rxt:335	--features all	5c57
+tests/shown/words.rxt:348	--features all --encoding=utf8	5c57

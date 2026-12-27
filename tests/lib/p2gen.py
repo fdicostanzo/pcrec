@@ -9,7 +9,8 @@ committed file byte for byte against libpcre2 10.46, the reference oracle on
 the Linux dev box (docs/testing.md "The boxes").
 
 SPEC defines HEAD (the file's leading comment) and BLOCKS, a list of
-dict(c=comment, p=pattern, f=features, fl=flags, e=encoding, eng=engine,
+dict(c=comment, p=pattern,
+orc=dict(why=TEXT, pre=VERB, byte=1) for a case where libpcre2's default answer is wrong (below), f=features, fl=flags, e=encoding, eng=engine,
 bg=steps for `budget steps=`, gu=[(code, subject)] for pcrec's own give-ups,
 po=1 for `# pcre2-only`, s=[subjects] or 'perr', mg=[subjects]). A subject is
 a str/bytes, or (startpos, subject). nap=1 turns off libpcre2's own
@@ -19,6 +20,11 @@ global iteration, asked of the probe one search at a time from each match's
 end (after an empty match, first the non-empty match there, then the next
 position; refused under utf8, where that step is not one byte). A `perr` block (optional `off`: the refusal offset) asserts libpcre2 refuses it too
 (`ok=1`: libpcre2 accepts it, for pcrec's documented capability refusals).
+
+An `orc` block writes `oracle none TEXT` and takes its expectations from
+libpcre2 asked another way: with `pre` (a start verb) before the pattern,
+and/or, `byte=1`, without UTF on the same bytes. TEXT names the upstream
+entry (docs/dev/upstream_issues.md) that says why.
 
 The probe is built on demand into build/p2gen/ (gitignored) with plain `gcc`
 and `-lpcre2-8`; the headers it compiles against are the oracle's version."""
@@ -77,6 +83,7 @@ def main():
         enc = b.get('e')
         fl = b.get('fl', '')
         opts = ('u' if enc == 'utf8' else '') + ('i' if 'i' in fl else '') + ('L' if b.get('limit') else '') + ('a' if b.get('nap') else '')
+        orc = b.get('orc', {})
         pb = b['p'].encode()
         if b['c']:
             out.append('\n'.join('# ' + l if l else '#' for l in b['c'].split('\n')))
@@ -93,6 +100,10 @@ def main():
             out.append('engine ' + b['eng'])
         if b.get('bg'):
             out.append('budget steps=%d' % b['bg'])
+        if orc:
+            out.append('oracle none ' + orc['why'])
+            pb = orc.get('pre', '').encode() + pb
+            opts = opts.replace('u', '') if orc.get('byte') else opts
         subs = b['s']
         args = []
         sl = []

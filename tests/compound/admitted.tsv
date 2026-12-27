@@ -98,5 +98,7 @@ tests/possessify/possessify.rxt	617b302c347d5e	-e utf8	split
 tests/possessify/possessify.rxt	617b302c347d5e	byte	split
 tests/shown/anchored_starts.rxt	283f3a5e61293f5e62	-e utf8	split
 tests/shown/anchored_starts.rxt	283f3a5e61293f5e62	byte	split
+tests/shown/anchored_starts.rxt	5e6162637c782b24	-e utf8	split
+tests/shown/anchored_starts.rxt	5e6162637c782b24	byte	split
 tests/shown/anchored_starts.rxt	5e617c283f3a627c63292a2b24	-e utf8	split
 tests/shown/anchored_starts.rxt	5e617c283f3a627c63292a2b24	byte	split

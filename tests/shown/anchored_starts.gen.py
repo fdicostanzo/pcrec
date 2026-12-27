@@ -36,5 +36,13 @@ ROWS = [
         'a@@@', '@@@', 'a@@@@', 'a@@@\n', 'a@@@ b@@@', (1, 'ab@@@'), (3, 'ab@@@'), A30, A30 + '@@@']}),
     (r'[A-Za-z0-9]', 'Z', '_-!', {'more': ['a', '0', '@[`{/:', 'é€', (1, 'ab'), (2, 'ab'), ' ' * 30 + '9']}),
     (r'x(ab)c{2,5}y', 'xabccy', 'xabcy', {'more': ['xabcccccy', 'xabccccccy', 'xabccccc', (1, 'xabccy'), (4, 'xabccy xabcccy'), 'xab' + 'c' * 30 + 'y', A30]}),
+    # 2026-12-27
+    (r'(?:^,)ab$', ',ab', 'xab', {'pre': '', 'post': '', 'more': [' ,ab', ',ab\n', ',abc', (1, ',ab'), (1, 'x,ab')]}),
+    (r'^abc|x+$', 'abc', 'abd', {'pre': '', 'more': ['zz xx', 'xx a', 'xabc', (1, 'abc'), (1, 'xxx'), (1, 'abcx')]}),
+    (r'(?:^|,)a', ',a', 'xa', {'pre': '-', 'more': ['a', ' a', (1, 'a'), (1, 'a,a'), (2, 'a,a')]}),
+    (r'(?!)', 'a', 'b', {'c': 'never matches: every expectation is n', 'more': [(1, 'ab')]}),
+    (r'(\A|\s)@(\w+)\z', '@ab', 'a@ab', {'post': '', 'more': ['@ab', '@ab ', '@ab\n', (1, ' @ab'), (1, '@ab'), (2, ' @a @b')]}),
+    (r'^#x|\n(?m:^)#\w+$', '\n#ab', '\n #ab', {'pre': '-', 'post': '', 'more': [
+        '#x', 'a#x', '-\n#a b', '\n#ab\n', (1, '#x'), (1, '\n#ab'), (2, '\n#a\n#b')]}),
 ]
 BLOCKS = blocks(ROWS, 'all')

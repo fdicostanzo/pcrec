@@ -762,3 +762,189 @@ n "xabccccccccccccccccccccccccccccccy"
 n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 mg "xabccy ; xabccy ; xabccy" 3
 
+pattern (?:^,)ab$
+features all
+m ",ab" 0 3
+m ",ab" 0 3
+n "xab"
+n ""
+n " ,ab"
+m ",ab\x0a" 0 3
+n ",abc"
+ns 1 ",ab"
+ns 1 "x,ab"
+mg ",ab ; ,ab ; ,ab" 0
+
+# pcre2-only
+pattern (?:^,)ab$
+features all
+encoding utf8
+m ",ab" 0 3
+m ",ab" 0 3
+n "xab"
+n ""
+n " ,ab"
+m ",ab\x0a" 0 3
+n ",abc"
+ns 1 ",ab"
+ns 1 "x,ab"
+mg ",ab ; ,ab ; ,ab" 0
+
+pattern ^abc|x+$
+features all
+m "abc --" 0 3
+m "abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 3
+n "abd"
+n ""
+m "zz xx" 3 5
+n "xx a"
+n "xabc"
+ns 1 "abc"
+ms 1 "xxx" 1 3
+ms 1 "abcx" 3 4
+mg "abc ; abc ; abc" 1
+
+# pcre2-only
+pattern ^abc|x+$
+features all
+encoding utf8
+m "abc --" 0 3
+m "abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 3
+n "abd"
+n ""
+m "zz xx" 3 5
+n "xx a"
+n "xabc"
+ns 1 "abc"
+ms 1 "xxx" 1 3
+ms 1 "abcx" 3 4
+mg "abc ; abc ; abc" 1
+
+pattern (?:^|,)a
+features all
+m "-,a --" 1 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,a \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 12
+n "xa"
+n ""
+m "a" 0 1
+n " a"
+ns 1 "a"
+ms 1 "a,a" 1 3
+ns 2 "a,a"
+mg ",a ; ,a ; ,a" 3
+
+# pcre2-only
+pattern (?:^|,)a
+features all
+encoding utf8
+m "-,a --" 1 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,a \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 12
+n "xa"
+n ""
+m "a" 0 1
+n " a"
+ns 1 "a"
+ms 1 "a,a" 1 3
+ns 2 "a,a"
+mg ",a ; ,a ; ,a" 3
+
+# never matches: every expectation is n
+pattern (?!)
+features all
+n "-- a --"
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 a \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "b"
+n ""
+ns 1 "ab"
+mg "a ; a ; a" 0
+
+# never matches: every expectation is n
+# pcre2-only
+pattern (?!)
+features all
+encoding utf8
+n "-- a --"
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 a \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "b"
+n ""
+ns 1 "ab"
+mg "a ; a ; a" 0
+
+pattern (\A|\s)@(\w+)\z
+features all
+m "-- @ab" 2 6
+g 1 2 3
+g 2 4 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 @ab" 9 13
+g 1 9 10
+g 2 11 13
+n "a@ab"
+n ""
+m "@ab" 0 3
+g 1 0 0
+g 2 1 3
+n "@ab "
+n "@ab\x0a"
+ns 1 " @ab"
+ns 1 "@ab"
+ms 2 " @a @b" 3 6
+g 1 3 4
+g 2 5 6
+mg "@ab ; @ab ; @ab" 1
+
+# pcre2-only
+pattern (\A|\s)@(\w+)\z
+features all
+encoding utf8
+m "-- @ab" 2 6
+g 1 2 3
+g 2 4 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 @ab" 9 13
+g 1 9 10
+g 2 11 13
+n "a@ab"
+n ""
+m "@ab" 0 3
+g 1 0 0
+g 2 1 3
+n "@ab "
+n "@ab\x0a"
+ns 1 " @ab"
+ns 1 "@ab"
+ms 2 " @a @b" 3 6
+g 1 3 4
+g 2 5 6
+mg "@ab ; @ab ; @ab" 1
+
+pattern ^#x|\n(?m:^)#\w+$
+features all
+m "-\x0a#ab" 1 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x0a#ab" 10 14
+n "\x0a #ab"
+n ""
+m "#x" 0 2
+n "a#x"
+n "-\x0a#a b"
+m "\x0a#ab\x0a" 0 4
+ns 1 "#x"
+ns 1 "\x0a#ab"
+ms 2 "\x0a#a\x0a#b" 3 6
+mg "\x0a#ab ; \x0a#ab ; \x0a#ab" 1
+
+# pcre2-only
+pattern ^#x|\n(?m:^)#\w+$
+features all
+encoding utf8
+m "-\x0a#ab" 1 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x0a#ab" 10 14
+n "\x0a #ab"
+n ""
+m "#x" 0 2
+n "a#x"
+n "-\x0a#a b"
+m "\x0a#ab\x0a" 0 4
+ns 1 "#x"
+ns 1 "\x0a#ab"
+ms 2 "\x0a#a\x0a#b" 3 6
+mg "\x0a#ab ; \x0a#ab ; \x0a#ab" 1
+

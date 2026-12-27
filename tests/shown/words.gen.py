@@ -20,5 +20,9 @@ ROWS = [
     (r'(\w+?)ed\b', 'walked', 'edge ed'),
     (r'\w+', 'héllo_1', '€ 😀 !!', {'po': 1}),
     (r'\w+=', 'k_1=', 'k = €='),
+    # 2026-12-27; a tuple is (start offset, text)
+    (r'[[:xdigit:]](?!\w)', 'f', 'fg ag', {'po': 1, 'more': ['abc', 'a_ 9', (2, 'abc!'), (2, 'a! bg')]}),
+    (r'[A-Za-z0-9]\b', 'z', 'a_ b_', {'po': 1, 'more': ['ab cd', 'aé', (1, 'ab'), (2, 'ab'), (1, 'a_b'), (1, 'a b_')]}),
+    (r'\W', '!', 'abc_1', {'po': 1, 'more': ['a b', (1, '!a'), (1, '!a!'), (2, 'a_ b')]}),
 ]
 BLOCKS = blocks(ROWS, 'all')

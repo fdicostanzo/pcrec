@@ -20,5 +20,8 @@ ROWS = [
     (r'([^a-z ])', 'é', 'abc def', {'sep': ' ', 'more': ['abc é def', 'abc def+ghi']}),
     (r'([+-])\d', '-7', '- 7 +x'),
     (r'([aeiou])[bcdfg][hjklm]...', 'abhxyz', 'abhxy'),
+    # 2026-12-27; a tuple is (start offset, text)
+    (r'foo\d+', 'foo42', 'foo x1', {'more': ['fo0 foofoo7', (1, 'foo1 foo2'), (1, 'foo1')]}),
+    (r'[^a-z ]', 'é', 'abc def', {'sep': ' ', 'more': ['abc é def', 'abc def+', (2, 'aQ bQ'), (2, 'aQ b')]}),
 ]
 BLOCKS = blocks(ROWS, None)

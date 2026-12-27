@@ -17,6 +17,7 @@ and it does not get to break the build either.
 - **(EMPTY of `.rxt` from 2026-08-24 [DD-14.LB] until the same day's K34 park, above)** — the legitimate good state this directory's own header describes: no confirmed bug ...
 - **(previously empty)** — from 2026-08-15 until K23, no confirmed bug was deferred with a repro on file, which the ratchet treats as a legitimate good state (it reports ...
 - **`req_lookahead_byte.rxt`** — [REQ-LOOKAHEAD-BYTE] (plan.md): a lookahead's needed `@` is not in the needed set; 30 `a`s give up.
+- **`k266_empty_ways.rxt`** (+ `.gen.py`) — [K266]: three loops whose body passes a place empty two ways, `(?:b(?:|())k){2}\1`, `(?:b()??k){2}\1`, `(?:b(?:|())k)+c\1`, answer no match. The K266 fix moves both to tests/shown/.
 - **run_known_fail.sh** — the "fixed by accident" ratchet (R2-PR8).
 - `dd14_bc_open.rxt` — section "`dd14_bc_open.rxt` — CLOSED 2026-08-24 by [DD-14.LB]" (history file)
 - `k53_uprops_oversize.rxt` — section "`k53_uprops_oversize.rxt` — GONE, 2026-09-10, by the front door ([M5.0] stage 3, 2026-09-06 .. [K53-SELRETRY], 2026-09-10)" (history file)
