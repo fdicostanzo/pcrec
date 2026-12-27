@@ -181,36 +181,60 @@ static int vs_tbl_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
     return 0;
 }
 
-/* THE V LEVEL TABLE (neon_v.md §4.2): at which level a V stretch's block
- * renders, first match over the art's admitted levels, widest first; a row
- * names its level, its block writer and the deny (an options.def row, or
- * NULL) that drops it. No row: the stretch keeps its wrapper and the
- * selector calls `__body`. Read only by vs_level_of and wf_span_v_define
+/* THE V LEVEL TABLE (neon_v.md §4.2; walk_vector.md §3.2 H2): at which
+ * level a V stretch's block renders. Its rows are V's rows of the ONE (form,
+ * level) table (formlevels.def: `span-vector-w32`, `span-vector-q16`, their
+ * level, deny and contract), in V's order (`v_rows`), walked by the kit's
+ * one first-match walk, kit_walk (deny, gate, then the art admits the row's
+ * level), so a deny's trace is the walk's. Each row's block writer, whose
+ * signature is V's own (it writes its own head and returns `setup` and
+ * `args`), is `vs_writer[FLV_...]`. No row: the stretch keeps its wrapper and
+ * the selector calls `__body`. Read only by vs_level_of and wf_span_v_define
  * (D204 add. 1); no level is named elsewhere in this file. */
-struct vs_level {
-    unsigned        level;
-    vs_block_writer writer;
-    const char     *deny;
+static const vs_block_writer vs_writer[MF_NFORMLV] = {
+    [FLV_V_W32] = vs_nib_b,
+    [FLV_V_Q16] = vs_tbl_b,
 };
+static const unsigned v_rows[] = { FLV_V_W32, FLV_V_Q16 };
+#define VS_NLV (sizeof v_rows / sizeof v_rows[0])
+
 /* kit.h: V's level rows' contracts (formlevels.def's ct cells), V's span
  * rows' own shape (window.h WF_SERVES_SPAN), table `wfV`. */
 const gate_contract wf_v_w32_ct = { "wfV", "span-vector-w32", NU(use_nothing), { WF_SERVES_SPAN } };
 const gate_contract wf_v_q16_ct = { "wfV", "span-vector-q16", NU(use_nothing), { WF_SERVES_SPAN } };
 
-static const struct vs_level v_levels[] = {
-    { LV_X86_W32, vs_nib_b, NULL },   /* x86 V has no SIMD-layer deny today (neon_v.md §14 F-4) */
-    { LV_A64_Q16, vs_tbl_b, "span-vector-q16" },   /* R-48 (neon_v.md §5) */
-};
-
-/* The V level table's searcher: the first row whose level the art admits
- * and whose deny `opts` does not deny, or NULL. */
-static const struct vs_level *vs_level_of(const mf_art *art, const char *opts)
+/* The V level table's accessors (kit_table): row i's contract, its
+ * predicate (the art, the walk's input, admits the row's level) and its deny
+ * (the row's options.def name, or NULL). */
+static const gate_contract *vlv_ct(size_t i)
 {
-    for (size_t i = 0; i < sizeof v_levels / sizeof v_levels[0]; i++) {
-        const struct vs_level *r = &v_levels[i];
-        if (art->levels >> r->level & 1 && (!r->deny || !kit_opt_denied(opts, r->deny))) return r;
-    }
-    return NULL;
+    return mf_formlv[v_rows[i]].ct;
+}
+
+static int vlv_holds(size_t i, const void *x)
+{
+    const mf_art *art = x;
+    return art->levels >> mf_formlv[v_rows[i]].level & 1;
+}
+
+static const char *vlv_opt(size_t i)
+{
+    return mf_formlv[v_rows[i]].opt;
+}
+
+static const kit_table v_level_table = { "wfV", VS_NLV, vlv_ct, NULL, NULL, vlv_holds, vlv_opt };
+
+/* The V level table's searcher: kit_walk over its rows at define, the gate
+ * reading the site, its trace under the site's handle; the chosen row, or
+ * NULL. */
+static const mf_formdecl *vs_level_of(const wf_rc *rc)
+{
+    gate_in in = { .s = rc->site, .art = rc->art };
+    gate_tctx tc = { rc->art, "wfV", rc->handle, MF_PH_DEFINE, &in, 1, 0, 0, NULL };
+    gate_verdict why = { 0, 0 };
+    size_t i = kit_walk(&v_level_table, 0, &in, MF_PH_DEFINE, rc->art->denies, rc->art, &tc,
+                        &why);
+    return i < VS_NLV ? &mf_formlv[v_rows[i]] : NULL;
 }
 
 /* The set of stretch `st` as a 256-bit bitmap (bit x of bm[x >> 3]), from
@@ -233,7 +257,7 @@ static void vs_set_bitmap(const struct wf_plan *w, const struct wf_stretch *st, 
  * below it no block fits, and the renderer refuses (a kit_fail, never a
  * decline). `<fn>`'s name, or NULL recorded on the art. */
 static const char *vs_span_fn(mf_sink *o, wf_rc *rc, const struct wf_stretch *st,
-                              const struct vs_level *row, const char *stamp, unsigned b)
+                              const mf_formdecl *row, const char *stamp, unsigned b)
 {
     mf_art *art = rc->art;
     const unsigned k = st->k;
@@ -257,7 +281,7 @@ static const char *vs_span_fn(mf_sink *o, wf_rc *rc, const struct wf_stretch *st
         return NULL;
     }
     const char *setup, *args;
-    if (row->writer(o, art, row->level, b, blk, bm, &setup, &args)) return NULL;
+    if (vs_writer[row - mf_formlv](o, art, row->level, b, blk, bm, &setup, &args)) return NULL;
     vs_head(o, "always_inline", fn, rc->S, rc->C, NULL);
     if (*setup) kit_out(o, "%s", setup);
     kit_out(o, "    const unsigned char *p = %s;\n    size_t i = 0;\n", at.p);
@@ -280,7 +304,7 @@ static const char *vs_span_fn(mf_sink *o, wf_rc *rc, const struct wf_stretch *st
  * parameters keep the walk's own names, so the body's text is the walk's,
  * unchanged. A sink with no bracket gets the body alone (ofsskip's
  * prefix_holds: a host that cannot count guarded bytes gets no level). */
-typedef struct { wf_rc *rc; const struct wf_stretch *st; const struct vs_level *row;
+typedef struct { wf_rc *rc; const struct wf_stretch *st; const mf_formdecl *row;
                  const char *stamp; unsigned b; const char *top; } vs_blk;
 /* The level's text inside kit_level_block: the span function, its name kept in `top`. */
 static int vs_blk_text(const void *ctx, mf_sink *o)
@@ -300,7 +324,7 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out)
     if (t.oom || !t.p) return kit_fail(art, "window family: out of memory");
     vs_head(out, "always_inline, unused", body, rc->S, rc->C, NULL);
     kit_out(out, "    return %s;\n}\n\n", t.p);
-    const struct vs_level *row = vs_level_of(art, rc->opts);
+    const mf_formdecl *row = vs_level_of(rc);
     const char *top = NULL, *stamp = NULL;
     if (row && out->simd_open && out->simd_close) {
         const mf_level *L = kit_level(row->level);
@@ -313,6 +337,6 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out)
     /* no row: `top` is NULL and kit_selector reads no level */
     if (kit_selector(fn, body, top, row ? (int)row->level : -1, vs_sel_head, vs_sel_call, rc, out))
         return -1;
-    if (top) kit_note_form(&art->forms, WF_SPAN_VECTOR_ID, &row->level, 1);
+    if (top) kit_note_form(&art->forms, row->form, &row->level, 1);
     return 0;
 }

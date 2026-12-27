@@ -362,8 +362,9 @@ struct wf_rc {
     const char           *FN;           /* B-fn's offset-skip function       */
     const char           *J;            /* a span loop's offset (wf_loop)     */
     const char           *VS;           /* a V stretch's selector, less its j  */
-    const char           *opts;         /* the site's --memfn= words (mf_site
-                                           .opts): the V level table's deny  */
+    const mf_site        *site;         /* the site (its --memfn= words: the
+                                           V level rows' denies, kit_walk)   */
+    uint32_t              handle;       /* its handle (the V walk's trace)    */
     unsigned              used;     /* PARAM_* the text reads                  */
 };
 
