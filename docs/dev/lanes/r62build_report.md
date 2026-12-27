@@ -204,6 +204,7 @@ Not brought in: loopmend's tests/shown/search_loops.rxt (22 patterns). None of t
 
 ## STATE AT HANDOFF
 
+- OWED: none (no box-queue job is left behind; the open items below each name their owner).
 - Branch lane/memfn-r62 pushed. Its tip is the report commit over 152a93640 (cloud runs dispatched on that).
   Local backup branch `r62-wip`: the WIP history.
 - Rulings file: the last entry applied is **R5** (merge main before delivery). R1-R4 are applied as well.
