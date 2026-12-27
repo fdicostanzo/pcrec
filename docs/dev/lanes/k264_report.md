@@ -3,7 +3,7 @@
 ## Summary
 
 The length pcrec quotes and decides on is now the SIMD-off length for every piece of text pcrec can see. One piece is left, it is the
-kit's, and it needs a kit change: K264 stays OPEN for it. Default output does not move.
+kit's, and it needs a kit change: K264 stays OPEN for it (up to 2,075 bytes seen, K264). Default output does not move.
 
 Every piece that differs between SIMD off and on, from a comparison of all 6,879 corpus patterns at two engines and the three targets
 with a level (each cell's figure difference was accounted for to the byte; the bases ran again with `--trace` and `--emit-main`):
@@ -26,12 +26,13 @@ figures, 1 and 3 too long, are the `TARGETS` value alone.
 
 ## Decisions
 
-- One record, `StrBuf.simd_instead` (signed bytes), with two writers: `pcrec_sb_simd_close_as` (a bracketed piece) and
+- One record, `StrBuf.simd_instead` (signed bytes), with three writers (the third, `pcrec_sb_count_moved`, for a moved header line): `pcrec_sb_simd_close_as` (a bracketed piece) and
   `pcrec_sb_count_as` (any other). Both decision views read it; splices and a compound part's facts carry it. The stamped guarded
   count does not read it, so no emitted byte moves but a figure that was wrong. No abi step, and no (B) re-pin: default bytes are the same.
 - The call line needs no kit change. The kit's header documents exactly two bracketed things, a level's block and the selector's one
   call line in place of `<fn>__body`. pcrec's sink reads the second from the bracket and that level's stamp; any other one-line
-  bracket is an internal error, so a new kind cannot be lost silently.
+  one-line bracket is an internal error. A bracket of two or more lines is read as a level's block, so a call broken over two lines
+  would be lost without an error (r398 F6, accepted: the kit op R-65 asks for removes the reading of the text).
 - THE KIT'S NEED: where rule P4 drops the context clause from the scalar body, the sink must be told how many bytes of SIMD-off text
   the written text stands for. pcrec then calls `pcrec_sb_count_as`. If the kit adds such an op, its selector should use it too, and
   the reading of the bracket's text goes.
@@ -39,8 +40,10 @@ figures, 1 and 3 too long, are the `TARGETS` value alone.
   the `--warn-emit-bytes` notes (parts included) and a refusal's text. The one exception is held to exactly the P4 clause's bytes, so
   the check goes red when the kit reports them and the exception is then deleted.
 - limits.md 8.3 paragraph 1 names the replaced pieces and the known exception.
-- Not witnessed: a compound whose PART takes a vector form. None exists in the corpus or in two generated sets (515 compounds), so the
-  line that carries a part's record into its shell has no test and no sabotage row.
+- A compound's PART can take a vector form and the P4 clause: `--no-captures --pattern '(?i)(?:^|[^\w])foo(?:[^\w]|$)'` quotes one part
+  211 bytes short at x86-64 and x86-64-v3 (review r398 F2); the compound is declined and the shipped figure is equal. The check holds that
+  cell (`PART_P4`). Not witnessed: a SHIPPED compound whose part takes a vector form, so the line that carries a part's record into its
+  shell has no test and no sabotage row (r398 plant M4).
 
 ## Checks run
 

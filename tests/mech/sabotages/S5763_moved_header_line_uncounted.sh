@@ -9,5 +9,5 @@ SAB_DESC='a header line moved ahead of the region is counted nowhere'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5763. docs/dev/lanes/k264_report.md carries the lane run.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    c->simd_instead += (ptrdiff_t)nlines;'
+SAB_BEFORE='    pcrec_sb_count_moved(c, nlines);'
 SAB_AFTER='    (void)nlines;   /* SABOTAGE S5763 */'

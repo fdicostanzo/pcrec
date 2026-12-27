@@ -395,7 +395,7 @@ static void target_headers_render(Ctx *cx)
     pcrec_scope_close(&sc);
     c->simd_guarded += strlen(text) - strlen(PCREC_TARGET_HEADERS_MARK)
                      - nheld * strlen(held);
-    c->simd_instead += (ptrdiff_t)nlines;
+    pcrec_sb_count_moved(c, nlines);
     c->simd_size.total += now.total - was.total - nheld * hm.total;
     c->simd_size.prose += now.prose - was.prose - nheld * hm.prose;
     c->simd_size.tables += now.tables - was.tables - nheld * hm.tables;

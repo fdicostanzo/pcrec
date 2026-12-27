@@ -298,17 +298,19 @@ def fig_issues(toff, ton):
     return [] if fo == fn else ['size figure: the stamps quote %r OFF, %r ON' % (fo, fn)]
 
 
-def note_issues(noff, non, short=0):
+def note_issues(noff, non, short=0, at=-1):
     """The size notes of one cell, equal OFF and ON. `short`: the bytes of the
     P4 clause ON's scalar floor lacks (p4_bytes), WHAT K264 HAS LEFT: the kit
     drops them from text outside every bracket and tells the host nothing, so
     ON's figures read exactly that much short. Exactly: the day the kit states
-    them, this goes red and the allowance is deleted."""
+    them, this goes red and the allowance is deleted. `at`: the note that
+    carries the shortfall, the last (the artifact's own) unless a part's."""
     fo = [tuple(map(int, m)) for m in NOTE_FIG.findall(noff)]
     fn = [tuple(map(int, m)) for m in NOTE_FIG.findall(non)]
     if not fo:
         return ['size figure: no --warn-emit-bytes note OFF']
-    want = fo[:-1] + [(fo[-1][0] - short, fo[-1][1] - short)]
+    want = list(fo)
+    want[at] = (fo[at][0] - short, fo[at][1] - short)
     return [] if fn == want else ['size figure: the notes quote %r OFF, %r ON%s'
                                   % (fo, fn, ' (P4 clause %d bytes)' % short if short else '')]
 
@@ -322,10 +324,18 @@ def p4_bytes(toff, ton):
 
 
 # Cells the figure legs run on beside the population: an option whose artifact
-# holds a header line ON moves ahead of the region (`--trace`'s <stdio.h>,
-# `--emit-main`'s in a compound), at each target.
+# holds a header line ON moves ahead of the region (`--trace`'s <stdio.h>; a
+# compound's parts' repeated lines, `^a|b$`), at each target. A cell at a target
+# with a region FAILS when no header line moved: it would not reach its site.
 FIG_EXTRA = [('(?i)cat', ['--trace', '--engine=vm']), ('[0-9a-f]{17}', ['--trace', '--engine=vm']),
-             ('(?:(?m:^a)|^b)', ['--emit-main']), ('(?:(?m:^a)|^b)', ['--trace'])]
+             ('^a|b$', ['--emit-main']), ('^a|b$', ['--trace'])]
+# K264 A COMPOUND'S PART that takes the P4 clause (the compound is then declined,
+# so the shipped figure is equal): the part's note, the FIRST, reads short by
+# exactly the clause; every other note is equal. MEASURED (lane k264fix,
+# 2026-12-27), per target. Red when the figure moves any other way, a kit fix
+# included: then delete this cell with the allowance.
+PART_P4 = ('(?i)(?:^|[^\\w])foo(?:[^\\w]|$)', ['--no-captures'],
+           {'x86-64': 211, 'x86-64-v3': 211, 'armv8-a': 0})
 # K35: the figure legs' reach, per target: cells compared, and of those the cells
 # with a replaced call, and with a header line moved out of the region.
 # Measured (lane k264, 2026-12-27): 12606 cells at each target; 81, 113 and 32 with
@@ -980,10 +990,34 @@ def main():
                 bad(what + ': refused')
                 continue
             why = note_issues(note(d + '/off'), note(d + '/' + t['name']))
+            with open(off, encoding='utf-8', errors='surrogateescape') as f:
+                toff = f.read()
+            with open(on, encoding='utf-8', errors='surrogateescape') as f:
+                ton = f.read()
+            if has_region(t) and moved_out(toff, ton, t) == toff:
+                why.append('no header line moved: the cell does not reach its site')
             if why:
                 bad('%s: %s' % (what, why[0]))
             else:
                 ok(what + ': equal')
+    p, extra, shorts = PART_P4
+    d = '%s/part' % work
+    off = emit(p, extra, '-fno-memfn-simd', d + '/off')
+    for t in targets:
+        on = emit(p, extra, '-fmemfn-simd=' + t['name'], d + '/' + t['name'])
+        what = 'size figures: %s %r %s, a part' % (t['name'], p, ' '.join(extra))
+        if off is None or on is None or t['name'] not in shorts:
+            bad(what + ': refused, or a target with no measured shortfall')
+            continue
+        noff = note(d + '/off')
+        if len(NOTE_FIG.findall(noff)) < 2:
+            bad(what + ': no part note: the cell does not reach its site')
+            continue
+        why = note_issues(noff, note(d + '/' + t['name']), shorts[t['name']], at=0)
+        if why:
+            bad('%s: %s' % (what, why[0]))
+        else:
+            ok('%s: short by exactly %d' % (what, shorts[t['name']]))
     n1 = 'large artifact: 18967 bytes of emitted C source (17399 of code)'
     f1 = '"size cap retry, exact 1458487 > 262144"'
     for what, why in (('note', note_issues(n1, n1.replace('18967', '18966'))),

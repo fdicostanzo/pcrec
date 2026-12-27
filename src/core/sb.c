@@ -290,6 +290,13 @@ void pcrec_sb_count_as(StrBuf *sb, size_t at, size_t off)
     sb->simd_instead += (ptrdiff_t)off - (ptrdiff_t)(pcrec_sb_len_uncut(sb) - at);
 }
 
+/* Counts `off` SIMD-off code bytes that moved into a bracket, whose own count
+ * took them out (StrBuf.simd_instead). */
+void pcrec_sb_count_moved(StrBuf *sb, size_t off)
+{
+    sb->simd_instead += (ptrdiff_t)off;
+}
+
 /* [FINDALL-NEXT] Opens a SCAFFOLD region (StrBuf.scaf_guarded): the SIMD
  * bracket's rules, and never inside one. */
 void pcrec_sb_scaffold_open(StrBuf *sb)
@@ -367,7 +374,9 @@ void pcrec_sb_splice(StrBuf *dst, const StrBuf *src)
 
 /* `sb`'s length for a DECISION: uncut, minus every guarded byte, an open
  * bracket's included, each replaced piece counted as the SIMD-off text it
- * stands for (see StrBuf.simd_guarded, .simd_instead). */
+ * stands for (see StrBuf.simd_guarded, .simd_instead). No caller reaches the
+ * `simd_instead` term today: the one caller outside this file measures the VM
+ * body, which holds no replaced piece; the term keeps the one rule. */
 size_t pcrec_sb_len_decide(const StrBuf *sb)
 {
     size_t n = pcrec_sb_len_uncut(sb) - sb->simd_guarded - sb->layout_bytes

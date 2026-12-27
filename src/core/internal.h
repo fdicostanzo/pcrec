@@ -791,10 +791,11 @@ typedef struct {
      * `simd_instead` (K264) is THE REPLACED PIECES' record: text that stands
      * in for SIMD-off text of another length counts as THAT text. Each piece
      * adds the SIMD-off bytes it stands for, less its own where no bracket
-     * already took them out (signed: a piece may be the longer one). Two
-     * writers, `pcrec_sb_simd_close_as` (a bracketed piece) and
-     * `pcrec_sb_count_as` (any other); CODE bytes only, so it corrects the
-     * caps' total and never prose or tables. The stamped guarded count does
+     * already took them out (signed: a piece may be the longer one). Three
+     * writers, `pcrec_sb_simd_close_as` (a bracketed piece),
+     * `pcrec_sb_count_as` (any other written piece) and
+     * `pcrec_sb_count_moved` (text moved into a bracket); CODE bytes only, so
+     * it corrects the caps' total and never prose or tables. The stamped guarded count does
      * not read it: that is what was written, not what it stands for. */
     ptrdiff_t     simd_instead;
     bool          simd_open;
@@ -933,10 +934,15 @@ void pcrec_sb_simd_close(StrBuf *sb);
  * that one; count that one": `simd_close_as` closes a bracket whose text
  * stands for `off` SIMD-off code bytes (a plain close stands for none), and
  * `count_as` makes the unbracketed code bytes written since `at` (a
- * `pcrec_sb_len_uncut` taken before them) count as `off` bytes. EVERY piece
- * whose SIMD-on text differs from its SIMD-off text goes through one of them. */
+ * `pcrec_sb_len_uncut` taken before them) count as `off` bytes;
+ * `count_moved` counts `off` SIMD-off code bytes that left their place for a
+ * bracket elsewhere (a header line moved ahead of the region), so no written
+ * text stands for them where they were. Every piece pcrec can see whose
+ * SIMD-on text differs from its SIMD-off text goes through one of the three;
+ * one piece of the kit's does not yet (K264). */
 void pcrec_sb_simd_close_as(StrBuf *sb, size_t off);
 void pcrec_sb_count_as(StrBuf *sb, size_t at, size_t off);
+void pcrec_sb_count_moved(StrBuf *sb, size_t off);
 void pcrec_sb_splice(StrBuf *dst, const StrBuf *src);
 /* [FINDALL-NEXT] the SCAFFOLD bracket (StrBuf.scaf_guarded): the same rules
  * as the SIMD bracket (line boundaries, no nesting, never inside a SIMD
