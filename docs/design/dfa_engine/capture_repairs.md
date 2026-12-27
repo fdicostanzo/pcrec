@@ -24,7 +24,7 @@ the find-all functions around it do, by a few instructions. So the night must ti
 ordinary loop that copies each match's start and end into its own record, because gcc reads the two as ONE 16-byte vector,
 which now waits for two stores. Timed (lane caprepc): `([a-z]+)` takes 1.28 times as long, `\b` 1.09, the other nine shapes
 1.00 to 1.07; a loop that does not copy takes 0.77 to 1.00. Patterns without groups whose matches are not empty wait like
-that today. One pattern is over the 1.10 line set for this (review r402), so whether we accept it is OPEN.
+that today. One pattern is over the 1.10 line set for this (review r402), and it is accepted, D245.
 
 ## 0. Goals, in order
 
@@ -92,7 +92,7 @@ the span. Timed, new over old, that copying loop: `([a-z]+)` 1.28, `\b` 1.09, `(
 `(a(b(c)d)e)` and `(?m)$` 1.04, `(?m)^`, `x*`, `b|c`, `[a-z]+` and `^|$` 1.00; the loop that does not copy 0.77 to 1.00
 (`docs/dev/lanes/caprepc_evidence/copytime.txt`). The same caller, instruction for instruction, on both sides: with the two
 ends read one at a time `([a-z]+)` is 0.81 to 0.91. Default `[a-z]+`, never joined, costs the copying loop 76 cycles a match
-against 48 for the plain one already. r402 ruled 1.10 on every pattern for the acceptance to stand: OPEN, main's.
+against 48 for the plain one already. r402 ruled 1.10 on every pattern for the acceptance to stand; accepted, D245.
 
 ### 1.5 The build
 
