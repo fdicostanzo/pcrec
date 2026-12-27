@@ -3,7 +3,7 @@
 STATE: done
 
 ## Summary
-Branch lane/r66fix, cut from lane/memfn-r66 at 61713c02e. Doc and comment fixes from review r401, three cloud reds of run 52151200318 fixed, and r401's pending full G2 BASE/TIP diff run. No emitted byte moved: the only change to a code line outside comments is none (pffind.c's diff against 61713c02e is comments only). No abi, no new ids. Main and R-62 were not merged.
+Branch lane/r66fix, cut from lane/memfn-r66 at 61713c02e. Doc and comment fixes from review r401, three cloud reds of run 52151200318 fixed, and r401's pending full G2 BASE/TIP diff run. No emitted byte moved: pffind.c's diff against 61713c02e is comments only. No abi, no new ids. Main and R-62 were not merged.
 
 ## Disposition by finding
 - REACH-1/REACH-2: own_byte_test's header (memfn/src/pffind.c) now says the test is written at every pf_memchr_use use (R-66 widened, main's ruling r66-once-sites (a)), "a site may run once a search; there the test is one byte compare", citing r401's sample (15 of 66 sampled sites reached once a search). The false "every use is reached again" sentences are gone from it and from the `pf-own-byte` row in docs/spec/registry.md.
@@ -37,10 +37,11 @@ Mac, CC=gcc-16, BASE a `git archive 6a337a2e9` export.
 Not run here: g2simd and simdfloor (arm64 Mac).
 
 ## Cloud runs
-See the section appended below by the dispatch step.
+Dispatch is the lane's last act, from the tip that carries this report (`scripts/cloudrun --owner kit --kind test --ref <tip>`, then `--kind mechrows --rows S5800,S5801,S5802,S617`). The run ids exist only after this commit, so they are in the handback message to the manager, not here.
 
 ## Charter vs committed
 All of A and B(a)-(c), and C, are committed. B(d) deliberately untouched. Integration.md's Q-R7-2 record still carries the old "no empty test" phrasing (BOUNDS-1's r401 text proposed a pointer there; the brief listed only pffind.c).
 
 ## STATE AT HANDOFF
 Rulings file docs/dev/lanes/r66fix_rulings.md was empty at every check (start, commits, report); no entry applied. Mac suite lock released.
+OWED: none
