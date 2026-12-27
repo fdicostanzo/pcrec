@@ -8042,7 +8042,7 @@ never takes it (it passes no mask).
   - **Q-R7-2, `MF_EMPTY_AT_N`.** A proven fact: lo <= n and the subject
     non-NULL, so the scanned bytes are empty only as lo == n over a valid
     pointer; a zero-length `memchr` is then defined and misses, so the
-    memchr row writes no empty test. EXCLUDED does not suffice on a
+    memchr row itself needs no empty test. (Since R-66, the own-byte read `S[lo]` before the call DOES need one under AT_N: the back row writes `lo < n && `, load-bearing, sabotage S5800; review r401 BOUNDS-1.) EXCLUDED does not suffice on a
     read-bounded range (it proves lo <= n only; at n == 0 the subject may be
     NULL, K27).
   - **Q-R7-3, LOOP_EXIT.** `on_miss` `break;` is its own class; a row may
