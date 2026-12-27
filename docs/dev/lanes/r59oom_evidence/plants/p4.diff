@@ -1,0 +1,11 @@
+--- a/memfn/src/formhash.c
++++ b/memfn/src/formhash.c
+@@ -184,7 +184,7 @@
+     }
+     /* R-59: a scratch that did not grow hashed only the part that fitted;
+        that hash is never written */
+-    int nomem = a.oom || line.oom;
++    int nomem = 0;
+     if (nomem) out[0] = '\0';
+     else snprintf(out, 17, "%016llx", (unsigned long long)h);
+     free(a.p);

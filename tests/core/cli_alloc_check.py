@@ -26,13 +26,11 @@ FRAG = 'pattern a|b\nname f\nm "a" 0 1\n'
 # where an arena of the command line's own has its failure said
 CLASH = "out of memory comparing the input files' target prefixes"
 SOURCE = "out of memory reading .rxt source file"
-KIT = "internal error: the memfn kit refused"   # the kit's own words for its failed allocation (K222)
 LIMIT = 4000   # no row's run allocates this often
 
 
-def names_memory(err, site):
-    return ("out of memory" in err or "Cannot allocate memory" in err
-            or ("window_ask.c" in site and KIT in err))
+def names_memory(err):
+    return "out of memory" in err or "Cannot allocate memory" in err
 
 
 def rows(work):
@@ -146,7 +144,7 @@ def main():
                 bad.append("allocation %d (%s): killed by signal %d" % (n, site, -rc))
             elif rc == 0 and (out, err) != whole[1:3]:
                 bad.append("allocation %d (%s): exit 0 with another text" % (n, site))
-            elif rc > 1 or (rc == 1 and not names_memory(err, site)):
+            elif rc > 1 or (rc == 1 and not names_memory(err)):
                 bad.append("allocation %d (%s): exit %d, message %r" % (n, site, rc, err))
             elif "got ''" in err:
                 bad.append("allocation %d (%s): an empty value is quoted: %r" % (n, site, err))

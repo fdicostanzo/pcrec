@@ -763,9 +763,12 @@ void pcrec_memfn_check_use(Ctx *cx, const mf_site *s, bool read)
 
 /* ---- the kit's calls ------------------------------------------------------ */
 
-/* Raises the kit's refusal, if it gave one. */
+/* Raises the kit's refusal, if it gave one: its out-of-memory answer as
+ * pcrec's own (memfn R-59, K222), any other as an internal error. */
 static void kit_check(Ctx *cx, mf_art *art, int rc)
 {
+    if (rc == MF_NOMEM)
+        pcrec_ctx_nomem(cx);
     if (rc)
         pcrec_ctx_fail(cx, 0, "internal error: the memfn kit refused a site: %s",
                        mf_art_error(art) ? mf_art_error(art) : "(no reason)");

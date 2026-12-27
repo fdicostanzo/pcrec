@@ -143,7 +143,7 @@ Sections moved verbatim from CLAUDE.md; the guide keeps a one-line pointer.
 - `arm_fixtures.c --only FIXTURE` (N4) renders one fixture alone, so a traced run's rows are that fixture's.
 - `arm_fixtures.c --site-text ID [CLS]` / `--site-parts ID [CLS]` / `--hash-text FILE|-` / `--facts ID [CLS]` / `--frame` (+`--target-facts`) (S2c, kit.h): an instance's text (whole or FILE/BODY), any text's hash, the slot's facts; `--hash`: `FORMCLS` lines, per-instance R-MS3 fixtures (r9).
 - `arm_fixtures.c --purity` / `--purity-control` (span_pick 1d): THE PURITY HARNESS, floored and planted by run_finder.sh, with **run_purity_reach.sh** over **purity_rows.tsv**. Full entry: NOTES.md "Purity harness index entry".
-- **run_n2_sample.sh**, **n2_sample_patterns.txt** — [MEMFN-ROWCON] N2's zero rules on a SAMPLE (opt-in, no make target; mech arm `n2sample`).
+- **run_n2_sample.sh**, **n2_sample_patterns.txt** — [MEMFN-ROWCON] N2's zero rules on a SAMPLE (`make test-memfn-n2sample`, a `make test` section since K229; mech arm `n2sample`).
 
 ### The SIMD floor rule, C9-x86 (R-13)
 - **run_simd_floor.sh**, **simd_floor_check.py**, **simd_levels.c**, **target_text.py** (C11, emit_sweep; the one line diff; NOTES.md) — `make test-memfn-simdfloor` (in TEST_SECTIONS; mech arm `simdfloor`).

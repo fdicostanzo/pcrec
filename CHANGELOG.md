@@ -119,6 +119,9 @@ scaffolding version, which changes far more often than a release does. See
 
 ### Fixed
 
+- **A compile that runs out of memory while choosing its search code says
+  so.** It used to say `internal error: the memfn kit refused ...`. It failed
+  before and fails now; only the message changes.
 - **Some patterns that end in `$` or `\Z` on every branch were refused with
   an internal error**: where one branch can never match, as in
   `\w$|x\s\b$|\s$`, and a few with a group and a lazy repeat before the end,

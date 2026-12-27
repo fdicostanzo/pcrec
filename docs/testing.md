@@ -812,6 +812,10 @@ this table's method; Mac dev box, so directional):**
   1 s) and, since R4c (PRE/OFS delegated), a traced build plus a
   300-pattern corpus pass: about **4.6 s** wall for the whole section
   (lane r4cfix, one run, gcc-16; 273 compiles, 103 site renders).
+- `test-memfn-n2sample` (K229, lane kitbugs, 2026-12-26): **7 s** wall at
+  4 jobs on the Linux dev box (20.8 s of CPU, one run), nearly all of it an
+  `-DMF_TRACE` build of pcrec. `tests/memfn/run_n2_sample.sh`, also the
+  matrix arm `n2sample`.
 - `test-memfn-rows` ([MEMFN-ROWCON] N4, lane n4, 2026-10-07; Linux dev
   box, gcc 15.2, `all` up to date, one run): about **1.4 s** wall. It
   compiles the kit's nine sources with `-DMF_TRACE`, links a traced

@@ -52,6 +52,9 @@
 #   floored (K35). Frame sizes are gcc's and move with the compiler and -O
 #   level, so the limit has headroom (the kit's largest is 3,600 B).
 #
+# R-59 (K222) -- every kit entry that allocates on the C heap answers a
+#   refused block with MF_NOMEM: tests/memfn/run_nomem.sh, its own header.
+#
 # What neither sees: C15 reads one archive, build/libpcrec.a (LIB=
 # overrides), not a shared library or a sanitizer tree's copy; C16 reads
 # headers by line shape, so an SPDX id spelled inside a comment's prose on
@@ -278,6 +281,18 @@ if "${CC:-gcc}" -std=gnu11 -fsyntax-only -Wall -Werror -I"$ROOT_DIR/memfn/includ
     ok "[probe] the census probe compiles against memfn.h's entries"
 else
     bad "[probe] the census probe does not compile against memfn.h: $(head -1 "$WORKDIR/probe.err")"
+fi
+
+# ---- R-59 (K222): the kit's heap answers MF_NOMEM --------------------------
+# R-28's other half: the working storage it moved to the heap answers a
+# refused block with MF_NOMEM, never as "no form applies"
+# (tests/memfn/run_nomem.sh, its own header).
+echo
+if bash "$ROOT_DIR/tests/memfn/run_nomem.sh" > "$WORKDIR/nomem.out" 2>&1; then
+    ok "[R-59] every refused kit heap block answers MF_NOMEM ($(grep -c '^ok ' "$WORKDIR/nomem.out") case lines)"
+else
+    sed 's/^/    /' "$WORKDIR/nomem.out"
+    bad "[R-59] a refused kit heap block is not answered MF_NOMEM (tests/memfn/run_nomem.sh)"
 fi
 
 finish
