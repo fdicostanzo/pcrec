@@ -76,7 +76,7 @@ test-memfn-forms	9	0.5	ci-measured measured_test.tsv n=4 measured
 test-memfn-reach	3	0.5	ci-measured measured_test.tsv n=4 measured
 test-memfn-targets	4	12.4	ci-measured measured_test.tsv n=4 measured
 test-memfn-rows	7	8	ci-measured measured_test.tsv n=4 measured
-test-memfn-n2sample	14	60	ESTIMATE (no measurement; lane kitbugs, the -DMF_TRACE build at 4 jobs)
+test-memfn-n2sample	14	15	ESTIMATE (no measurement; lane kitbugs: 7 s at 4 jobs on the dev box, x2)
 test-cand-oracle	12	14.9	ci-measured measured_test.tsv n=4 measured
 test-fallback-table	12	44.5	ci-measured measured_test.tsv n=4 measured
 test-memfn-guarded	15	172.1	ci-measured measured_test.tsv n=4 measured

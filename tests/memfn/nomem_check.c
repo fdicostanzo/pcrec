@@ -285,8 +285,11 @@ static int run_case(int c, char *ans, size_t cap, const char **err)
 /* The floors (K35), hand-written: the heap calls each case's clean path
  * made when the check was born (2026-12-26, Mac, gcc-16 -O1: ask-none 4,
  * ask-define 15, form-hash 24, hash-text 4 by doubling to 6,000 bytes, the
- * trace build's define and emit 26 each), set at half or under. */
-static const long floor_k[] = { 2, 7, 12, 2, 13, 13 };
+ * trace build's define and emit 26 each; on Linux, gcc 15.2, plain: form-pair
+ * 80, form-span 380, hash-cls 79), set at half or under. */
+static const long floor_k[] = { 2, 7, 12, 40, 190, 39, 2, 13, 13 };
+_Static_assert(sizeof floor_k / sizeof *floor_k == sizeof case_name / sizeof *case_name,
+               "a floor per case");
 
 int main(void)
 {
