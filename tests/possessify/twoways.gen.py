@@ -74,7 +74,7 @@ BLOCKS+=[
  b(r'(?:b(cd)??k){2}\1',R+'the group cannot be empty.',K+['bcdkbk','bcdkbkcd','bkbcdk','bkbcdkcd']),
  b(r'(?:c(d)?k)+(?:b(?:|())k){2}\2','r404: a loop that sets a group, before one with two ways.',['ckbkbk','cdkckbkbk','ckbk','bkbk']),
  b(r'(k)?(?:c?b(c??)??k){2}k\2','r404.',['bkbkk','bckbkk','kbkbkk','bkbckkc','cbkcbkk','bkbk']),
- b(r'(?:(b)(c??){0,2}k)+?k\2','r404.',['bckk','bkk','bckkc','bkbckk','bk']),
+ b(r'(?:(b)(c??){0,2}k)+?k\2','r404. Python makes no second pass of the inner loop after an empty one, so it answers bckkc otherwise.',['bckk','bkk','bckkc','bkbckk','bk'],po=1),
  b(r'c??(?:(b)()*?k)+?c\2','r404.',['bkc','cbkc','bkbkc','bk']),
  b(r'(?:(\B){0,2}b){2}(?!\1)','r404.',['bb','bbb','bbk','b']),
  b(r'(?J)(?:b(?<n>c|)+?k){1,2}?k\k<n>','r404.',['bckk','bkk','bckkc','bkbckk','bk'],po=1),

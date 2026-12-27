@@ -1234,7 +1234,8 @@ g 1 -1 -1
 g 2 5 5
 n "bkbk"
 
-# r404.
+# r404. Python makes no second pass of the inner loop after an empty one, so it answers bckkc otherwise.
+# pcre2-only
 pattern (?:(b)(c??){0,2}k)+?k\2
 features all
 m "bckk" 0 4
