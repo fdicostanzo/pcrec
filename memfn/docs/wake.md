@@ -1,6 +1,6 @@
 # memfn kit — wake-up brief
 
-Rewritten 2026-12-27 ~15:55 by the kit session on the MAC (aarch64 M1 Max, OS user `claude`), as a safety rewrite. ONE kit at a time.
+Rewritten 2026-12-27 ~15:55, updated ~17:25 by the kit session on the MAC (aarch64 M1 Max, OS user `claude`), as a safety rewrite. ONE kit at a time.
 
 ## Who you are
 You are the kit manager (`/pcrec-memfn-manager`).
@@ -18,7 +18,7 @@ You are the kit manager (`/pcrec-memfn-manager`).
 - The owner's rule (12-27): timings are given in cycles or ns with the noise beside them.
 
 ## STATE (12-27 ~15:55)
-- **R-64 U1: DELIVERED and ACCEPTED.** PR #11, 34427e5f1. Main's merge is ad4864a50 (refs/heads/cloud/main/test/landu1), in main's stack lane/stackd27. Main filed the kit's items as K267, K268, K269 and [MEMFN-RENDERPIN].
+- **R-64 U1: LANDED** on main at 0777bbe7c (local; the push to origin is pending main's CI). PR #11, 34427e5f1. Main's merge is ad4864a50 (refs/heads/cloud/main/test/landu1), in main's stack lane/stackd27. Main filed the kit's items as K267, K268, K269 and [MEMFN-RENDERPIN].
 - **R-62 (B-walk-table, floor 6): FINAL TIP lane/memfn-r62 @ 049703dc0** (pushed; fix lane r62fix closed).
   - Code critic r397 is filed and ruled; r387's conditions are both MET (main).
   - Cloud at 049703dc0, all QUEUED at 15:51: test 52168289267, axes 52168292969, ubsan 52168297335, asan 52168300644, mech 52168304915, recidentity 52168309807, growth 52168313184, mechrows 52168316726.
@@ -28,14 +28,8 @@ You are the kit manager (`/pcrec-memfn-manager`).
   - Code critic r401 is filed and ruled. Main ruled r66-once-sites (a): widen to every use; the text says "a site may run once a search; there the test is one byte compare".
   - The caretua4 cross-check AGREES (the back row stays in R-66); docs/dev/lanes/r66xcheck_report.md.
   - The notice to main is in responses.md: five stale zen4-grid3 rows, ten at-risk shapes. Main times the no-caret movers and re-measures the five rows.
-  - **Fix lane r66fix (sonnet) is RUNNING** (worktrees/r66fix): r401's doc fixes, cloud shards 4/6/10, and the full g2 BASE-vs-TIP diff, then a cloud test and mechrows. Shard 13 is main's K273: leave it alone. No merge of main or R-62 (main merges second: floor 22, shards).
-  - Then deliver R-66 the same way as R-62.
-- **OWED to main:** the Mac run of lane/mactools 9d3eb761d once the lock is free:
-  - `make test-doc-lint`;
-  - run_g2_simd.py with run_g2.sh's simd units;
-  - compile_class_selftest.py;
-  - `make CC=gcc-16 test-memfn-simdfloor`.
-  Send the four outcomes with any failing lines. K268 is the uncertain one. Run it as a small sonnet lane in its own worktree.
+  - **FINAL TIP lane/memfn-r66 @ c5e381605** (fix lane r66fix closed; c5e381605 is a doc-only commit after the cloud sha 391d0caac). Cloud at 391d0caac: test 52178011987, mechrows 52178015315. When both are green, DELIVER: a PR from lane/memfn-r66, a `done: R-66` line (cpset +57/+65 and four twin pins re-pinned, the deny = the old values; full g2 BASE vs TIP identical; shard 13 is main's K273), and a message to main.
+- **mactools Mac run: DONE**, all four green, and main has accepted them.
 - **NEXT after those: U2** (the wrapper, R-64), after R-62 and R-66 land, then U3 (the vector rows, plus R-65). U3 must:
   - dispose of register row 38 (r397 STRUCT-1);
   - build the render fingerprint ([MEMFN-RENDERPIN]);
