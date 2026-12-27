@@ -30038,3 +30038,6 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 06:30 k264b cloud test GREEN at 7c52f53ac (run 52098321836); its mechrows still running.
 - 06:30 r399 (sonnet, small): LAND, 0 high/medium, 2 low accepted; no other existing row loops in tests/rxtsource. Merging lane/libmem.
 - 06:40 libmem mechrows GREEN (S3796 and S5311, run 52101646655): the shard that lost its machine now finishes. LANDED as 4dcfa7bb9; push waits for main CI.
+- 06:55 S908 GREEN at 132a851ef (run 52099155845). Pushed 5128e5c23 after main CI GREEN on f76e8fca2. Still out: k264b mechrows, mj1s40, mj1s81, mj1s82, main CI.
+- 07:10 mj1s40 (shard 40's 28 rows at 132a851ef): 26 rows green; its one red shard is 10/10 (S3796, S5311: the machine lost to S5311), both green since at 01d8ed82f. SHARD 40 SETTLED. Still out: mj1s81, mj1s82, k264b mechrows, main CI on 5128e5c23.
+- 07:15 k264b mechrows GREEN, 18 rows (run 52098380961); cloud test GREEN. Merging lane/k264 (7c52f53ac).
