@@ -118,8 +118,8 @@ Not done, by charter: no review round (the manager decides), and no requests.md 
 ## STATE AT HANDOFF
 
 - STATE: delivered. Tip: see the handback message (`git -C worktrees/r64rev31 log -1`).
-- Rulings file `r64rev31_rulings.md` re-read at each checkpoint; the last entry applied is **R0** (no later entry).
-- Owed runs: none. The sweep finished in-lane (four arms, STATUS `DONE`).
+- Rulings file `r64rev31_rulings.md` re-read at each checkpoint; the last entry applied is **R0**, the file's only entry, whose last bullet is "R6 is decided" (R6 there is r395's finding id, applied in §3.2 H6; no later entry).
+OWED: none. The sweep finished in-lane (four arms, STATUS `DONE`).
 - Lints run on the lane: `make -s test-plan-lint` (2 passed, 0 failed), `make -s test-spec-history` (11 passed, 0 failed), `python3 -I scripts/summary_lint.py --drift` (rc 0; 5 summaries drift on anchors this lane did not move: pred_mapping, search_kit, testing and two more; none cites walk_vector.md).
 - For main: the r396 FREEZE NOTE records (requests.md r395 items; architecture.md row 61), and `vector-loop-r62-ranges` for R-62's owner.
 - Scratch, removable by `scripts/scratchprune` after merge: `$PCREC_TMPDIR/scratch/r64rev31/` (parent/, vwalk/ and plant/ trees, render/, sweep_vwalk/). Everything the report depends on is committed under `r64rev31_evidence/`.
