@@ -124,9 +124,11 @@ def summarize(trace):
 
 
 def parse(stderr, rates):
-    """(sites, arts): the site records and the number of arts the compile began (probe.c numbers each
-    `R33RATE` line, 1..arts). The compile's SHIPPED art is the last one: compound trial parts and failed
-    attempts begin theirs earlier (compile_driver walks, then emits; retries are sequential)."""
+    """(sites, shipped): the site records and the number of the art the compile SHIPS (probe.c numbers each
+    `R33RATE` line in the order the arts begin). It is the last one begun: compound trial parts and failed
+    attempts begin theirs earlier (compile_driver walks, then emits; retries are sequential). One case is
+    not: a one-pass `^` search holds its art while a second run builds the match-here entry, then ships the
+    held one ([ENG-ABS-CARET], compile_fitted), so sites of a LOWER art follow sites of a higher."""
     sites, pending, art_rate = [], [], {}
     for raw in stderr.decode("utf-8", "replace").splitlines():
         if raw.startswith("R33RATE "):
@@ -150,6 +152,9 @@ def parse(stderr, rates):
                 sites[-1]["routed_row"] = f[3] if len(f) > 3 else "-"
             elif sites:
                 sites[-1].setdefault("pres", []).append(f[1:])
+    numbers = [s["art"] for s in sites]
+    if numbers != sorted(numbers):
+        return sites, numbers[-1]
     return sites, max(art_rate, default=0)
 
 
