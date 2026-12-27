@@ -97,14 +97,6 @@ void kit_back_bound(kb *b, const char *cand, unsigned d, const char *fl)
     else    kb_printf(b, "%s >= %u", cand, d);
 }
 
-/* `<cand> + k`, `<cand> - k` or `<cand>`: a position k bytes from cand. */
-static void at(kb *b, const char *cand, long k)
-{
-    if (k > 0)      kb_printf(b, "%s + %ld", cand, k);
-    else if (k < 0) kb_printf(b, "%s - %ld", cand, -k);
-    else            kb_puts(b, cand);
-}
-
 /* The kit's own membership test of `byte` (an unsigned char expression):
  * the TEXT WRITER of the set's maximal byte ranges (kit_pos_ranges, kit_pos.c;
  * walk_vector.md §3.2 H5), OR-ed. Empty set "0", full set "1".
@@ -166,13 +158,13 @@ static int pred_test(rctx *rc, kb *b, const mf_pred *p, unsigned pidx,
                 if (rc->has_floor) rc->used |= PARAM_FL;
             } else if (rc->has_floor) {
                 and_sep(b, &first);
-                at(b, cand, off);
+                wf_at(b, cand, (int32_t)off);
                 kb_printf(b, " >= %s", rc->FL);
                 rc->used |= PARAM_FL;
             }
             if (off + len > 0) {
                 and_sep(b, &first);
-                at(b, cand, off + len);
+                wf_at(b, cand, (int32_t)(off + len));
                 kb_printf(b, " <= %s", rc->N);
                 rc->used |= PARAM_N;
             }
@@ -182,7 +174,7 @@ static int pred_test(rctx *rc, kb *b, const mf_pred *p, unsigned pidx,
             kb byte;
             kb_init(&byte, rc->art->a);
             kb_printf(&byte, "%s[", rc->S);
-            at(&byte, cand, off + j);
+            wf_at(&byte, cand, (int32_t)(off + j));
             kb_puts(&byte, "]");
             const char *bx = byte.p ? byte.p : "0";
             and_sep(b, &first);
@@ -605,7 +597,7 @@ static int stmt_advance(rctx *rc, kb *b)
             kb cur;
             kb_init(&cur, rc->art->a);
             kb_printf(&cur, "(%s)", h->cursor);
-            at(&byte, cur.p ? cur.p : "0", (long)t);
+            wf_at(&byte, cur.p ? cur.p : "0", (int32_t)t);
             kb_puts(&byte, "]))");
         }
         if (t) kb_puts(&test, " && ");

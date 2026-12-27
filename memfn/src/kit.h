@@ -675,7 +675,8 @@ int kit_pick_takes(const kit_pick *b, unsigned long long v, int r, int32_t key);
 #define kit_set_test MF_NS(kit_set_test)
 int kit_set_test(kb *b, const uint8_t set[32], const char *byte);
 /* `C + k`, `C - k` or `C` (window_text.c): the candidate text `c` at signed
- * offset k, the kit's index spelling. */
+ * offset k, the kit's index spelling and its ONE writer (register row 56's
+ * index half, R-64 U1: generic.c's positions are written through it too). */
 #define wf_at MF_NS(wf_at)
 void wf_at(kb *b, const char *c, int32_t k);
 /* THE BELOW-CANDIDATE BOUND, the positive, stand-alone form (generic.c;
@@ -685,8 +686,7 @@ void wf_at(kb *b, const char *c, int32_t k);
  * floor's text) is non-NULL; a caller that names the floor marks its own
  * use of it. The second member of the family is window_text.c's EMBEDDED
  * spelling (`(C < d || (C >= FL + d && member))`, its own text, with the
- * negated no-floor arm); folding generic.c's `at` into wf_at stays with
- * Q-7's register row. */
+ * negated no-floor arm). */
 #define kit_back_bound MF_NS(kit_back_bound)
 void kit_back_bound(kb *b, const char *cand, unsigned d, const char *fl);
 
