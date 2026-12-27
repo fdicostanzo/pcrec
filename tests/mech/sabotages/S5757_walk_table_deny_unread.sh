@@ -9,5 +9,5 @@ SAB_DESC='B-walk-table'"'"'s predicate does not read `byte-table`: --memfn=no-by
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5757."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='           !kit_opt_denied(b->d->s->opts, "byte-table");'
+SAB_BEFORE='           !kit_opt_denied(((const ren_x *)x)->s->opts, "byte-table");'   # re-anchored by lane r62fix (r397 STRUCT-4's x->s tidy)
 SAB_AFTER='           1;   /* SABOTAGE S5757 */'
