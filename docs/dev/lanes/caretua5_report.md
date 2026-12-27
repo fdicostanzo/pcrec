@@ -25,7 +25,33 @@
 
 ## Checks run
 
-@@TABLE@@
+| check | result |
+|---|---|
+| emitted bytes against lane/caretua4 (`movers5.py`), run again after the last source change | 0 of 82,716 differ |
+| `run_facts_checks.sh`; listing against C file over the 249 movers | pass; 0 differ (2 before) |
+| `run_fallback_table.sh`; `one_pass_caret_check.py` | pass; pass |
+| other readers of the listing: part layout, callouts, cli, lookaround, bool-ops, startset, core | pass |
+| `make alloc`, resource suite | red once (mistake 2), pass after the fix |
+| `make test-registry` | red once (a new constant without its reason), pass after |
+| `make test-codegen` (K37) | red once (S5346 and S5381 no longer compiled), pass after |
+| `run_startbnd_diff.sh`; `run_dfahat_checks.sh`; `run_d3floor.sh` with `--held-check`; `make test-rxtsource` | pass |
+| `make strict`, doc lints, cloud population | pass |
+| `run_axes.sh` with `--engine=dfa` on the two changed .rxt files | 0 mismatches, 0 undocumented refusals; its verdict is FAILED only because its floors are for the whole corpus |
+| `regen_pins.py` | one new pattern; no census member lost or gained |
+
+Sabotage rows, each run once in its final form:
+
+| row | caught by |
+|---|---|
+| S5504 (re-aimed) | facts 1, fallbacktable 2 |
+| S5772 (new, F1) | facts 1, fallbacktable 3 |
+| S5773 (new, F6) | dfahatstruct 7 |
+| S235 | startbnd 2, corpus 1 |
+| S5500, S5771 | fallbacktable 7; axesreg 2 |
+| S300, S5192, S5346, S5381 | each by its suite |
+
+F4 has no sabotage row, since no mech suite runs the census; `--held-check` stands in the census script itself. The old collector, tried by hand on the 249 movers and `(?:^\|\s)\p{L}+\d`, differs in the 3 cells above.
+Not run: a whole `make test`, any timing, the cloud.
 
 Where each of the review's patterns is held:
 
@@ -41,7 +67,7 @@ Where each of the review's patterns is held:
 
 ## State at handoff
 
-- Rulings file: empty to the end; no entry to apply.
+- Rulings file: last entry applied is R-NEXT (main, 2026-12-27, 16:25). All five patterns were checked: by default they leave the VM for the DFA, and under `--engine=vm` only the reason for the engine moves. `caretua4_report.md` is corrected and `docs/spec/tuning.md` 2.64 (paragraphs 3 and 5) says it. The pins FILEPIN and ABASEPIN are main's.
 - Everything is committed on `lane/caretua5`. No abi step.
 - **At the landing, main's:** `decisions_owners.tsv` (F9); K271 and K272 are not touched; the cloud suite after the merge with R-66. If R-66 speeds up the third slow text of the guide, its row and ratio change.
 - Sabotage ids used: S5772, S5773. S5774 to S5779 are free.
