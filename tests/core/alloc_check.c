@@ -544,12 +544,6 @@ int pcrec_inject_lstat_at(const char *path, struct stat *st, const char *file, i
     return file_call_fails(file, line) ? -1 : lstat(path, st);
 }
 
-/* The kit's own words for an allocation of its own that failed (K222). */
-static int kit_nomem(const char *site, const char *msg)
-{
-    return strstr(site, "window_ask.c") && !strncmp(msg, "internal error: the memfn kit refused", 37);
-}
-
 static int pass_n, fail_n;
 static void ok(const char *fmt, ...)
 {
@@ -766,12 +760,6 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     if (!err.msg[0]) _exit(3);
     /* r304 UNROLL-1: a refusal that blames the pattern is not a diagnosis */
     if (!w->run && !strstr(err.msg, "out of memory")) {
-        /* THE KIT'S OWN HEAP, a filed gap and the one exception: memfn's
-         * window ask answers a failed calloc as it answers a site it cannot
-         * serve, so pcrec reads a refusal and says "internal error". Keyed
-         * on the failed allocation's file, so nothing else hides here. */
-        if (kit_nomem(rep.site, err.msg))
-            _exit(!left ? 8 : 4);
         if (show_sites) { printf("  TEXT %s N=%lld: %s\n", w->name, n, err.msg); fflush(stdout); }
         _exit(7);
     }
@@ -820,7 +808,6 @@ static long long profile(const Witness *w)
  *   0 = diagnosed cleanly, 2 = succeeded anyway, 3 = failed silently,
  *   5 = diagnosed, and the next compile is another one,
  *   7 = refused with a text that is not the allocation failure's,
- *   8 = the same, by the memfn kit's own heap (K222),
  *   100+signum = killed by a signal, -1 = wait() anomaly.
  * `site_out` (optional) receives the forced allocation's own file:line. */
 typedef struct { pid_t pid; int fd; } Trial;
@@ -866,7 +853,6 @@ static int trial_end(Trial t, char *site_out, size_t site_cap, long long *leaked
  * than merely printed one after the other. */
 typedef struct {
     long long total, n_succeeded, n_silent, n_signalled, n_anomaly;
-    long long n_kit;                  /* 8: the kit's own heap */
     long long n_other, first_other_n; /* 7: another diagnosis than out of memory */
     long long n_next, first_next_n;   /* 5: the next compile differs */
     long long n_memo, first_memo_n;   /* R-1: a DFA memo arena live at return */
@@ -962,7 +948,6 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
         }
         if (code == 2) { t->n_succeeded++; if (t->first_succeeded_n < 0) t->first_succeeded_n = n; }
         else if (code == 3) { t->n_silent++; if (t->first_silent_n < 0) t->first_silent_n = n; }
-        else if (code == 8) t->n_kit++;
         else if (code == 7) { if (!t->n_other++) t->first_other_n = n; }
         else if (code == 5) { if (!t->n_next++) t->first_next_n = n; }
         else if (code == 6) { t->n_memo++; if (!t->first_memo_n) t->first_memo_n = n; }
@@ -1017,13 +1002,9 @@ static void report(const Witness *w, const Tally *t, int sust)
             "floor only if that is wrong) or a real collapse in the compile's allocation shape needs "
             "investigating before any floor is touched",
             w->name, tag, t->total, w->min_total);
-    if (t->n_kit)
-        printf("NOTE: %s%s: %lld of %lld forced allocations failed in the memfn kit's window ask and read "
-               "\"internal error\" (K222: the kit has no answer for out of memory)\n",
-               w->name, tag, t->n_kit, t->total);
     if (bad_n == 0) {
         ok("%s%s: every one of %lld forced allocation failures was diagnosed (rc == -1, \"out of memory\"), never abort/signal/success, no stranded heap or open file, and the next compile is unchanged",
-           w->name, tag, t->total - t->n_kit);
+           w->name, tag, t->total);
         return;
     }
     if (t->n_signalled) {
@@ -1838,7 +1819,7 @@ enum { W10_NERRNO = sizeof w10_errnos / sizeof w10_errnos[0] };
 /* One trial: 0 NULL, diagnosed; 1 the whole text, the failure swallowed; 2 a SHORT or different
  * text; 3 NULL with no message; 4 something left allocated or open; 5 the
  * entry's next answer is another one; 7 NULL with a message that is not the
- * allocation's; 8 the same from the kit's own heap (K222); 9 an arena
+ * allocation's; 9 an arena
  * allocation with no landing; 10 the whole text, by the fallback that
  * file_call_fallbacks.tsv declares for the call; 11 NULL from such a call;
  * 100+sig killed; -1 anomaly. */
@@ -1869,10 +1850,10 @@ static pid_t w10_start(const W10Row *r, W10Mode mode, long long n, const char *w
         else if (fallback) code = 11;
         else if (r->has_err && !w10_err.msg[0]) code = 3;
         else if (r->has_err && !strstr(w10_err.msg, why))
-            code = kit_nomem(fail_site, w10_err.msg) ? 8 : 7;
+            code = 7;
         pcrec_inject_free_at(t, __FILE__, __LINE__);
         if (code == 7 || code == 11) fprintf(stderr, "  TEXT W10 %s N=%lld: %s\n", r->name, n, w10_err.msg);
-        if (code == 0 || code == 8 || code == 10) {
+        if (code == 0 || code == 10) {
             const int as_was = code;
             if (left_behind()) {
                 code = 4;
@@ -1928,7 +1909,7 @@ static void w10_sweep(const W10Row *r)
     if (nf < r->files || nf > FILE_CAP || (nf && !r->files))
         bad("W10 %s: the row makes %lld file calls and its figure is %d (0: none; else at least, and at most %d)", r->name, nf, r->files, FILE_CAP);
     live_reset();
-    long long diag = 0, kit = 0, wrong = 0, trials = 0, fell = 0;
+    long long diag = 0, wrong = 0, trials = 0, fell = 0;
     for (int m = 0; m < W10_NMODES; m++) {
         if (m == W10_REST && !w10_rest) continue;
         const long long top = m == W10_ARENA ? ka : m == W10_FILE ? kf : k;
@@ -1943,7 +1924,6 @@ static void w10_sweep(const W10Row *r)
             const int code = w10_end(run[i % jobs]);
             trials++;
             if (code == 0) diag++;
-            else if (code == 8) kit++;
             else if (code == 10) { fell++; fallbacks[file_row[1 + (n - 1) / W10_NERRNO] - 1].met++; }
             else if (wrong++ < 8)
                 bad("W10 %s: allocation %lld of %lld (%s:%d) failed %s and the entry %s (code %d)", r->name, n, top,
@@ -1960,7 +1940,6 @@ static void w10_sweep(const W10Row *r)
     else
         ok("W10 %s: %lld allocations (%lld more under a landing, %lld file calls by %d errors) failed in %lld trials: %lld diagnosed, %lld answered whole by a declared fallback and no other, 0 killed, nothing left behind",
            r->name, k, ka, nf, W10_NERRNO, trials, diag, fell);
-    if (kit) printf("NOTE: W10 %s: %lld trials failed in the memfn kit's window ask and read \"internal error\" (K222)\n", r->name, kit);
 }
 
 /* W11's library row: the source is read first, so that the limit is met where

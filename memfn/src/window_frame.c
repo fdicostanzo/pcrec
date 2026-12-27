@@ -38,6 +38,34 @@ static int e_legacy_holds(const void *x)
     return kit_legacy_serves(e->d->art, &e->L->site, e->def, e->gphases);
 }
 
+/* E-func's and E-stmt's predicates state the frame their contracts key
+ * (ct_e_func, ct_e_stmt below: form, handoff, and for E-func the expression
+ * floor), so the gate never has to move a selection off one of them (N2's
+ * zero rule: a row whose predicate holds wider than its contract is the
+ * defect; K229). An unstated `wfloor` is not declined (no row uses it).
+ * E-find and E-generic below state theirs too: E-find's frame, and for both
+ * that no `moved` hook is stated. */
+static int e_func_holds(const void *x)
+{
+    const mf_site *s = ((const wf_ex *)x)->d->s;
+    return s->form == MF_FORM_FUNC && s->handoff == MF_H_RETURN
+           && s->wfloor != MF_WFLOOR_EXPR && e_legacy_holds(x);
+}
+
+static int e_stmt_holds(const void *x)
+{
+    const mf_site *s = ((const wf_ex *)x)->d->s;
+    return s->form == MF_FORM_STMT && (s->handoff == MF_H_ASSIGN || s->handoff == MF_H_ON_MISS)
+           && e_legacy_holds(x);
+}
+
+/* No `moved` hook is stated: E-find's and the floor's texts cannot tell a
+ * moved candidate from an unmoved one, so their contracts decline one. */
+static int unmoved(const wf_ex *e)
+{
+    return !e->def || !e->def->moved;
+}
+
 /* E-FIND (D172 S3; the kit manager's R1 ruling): the family's own
  * find-then-verify text on the floor's candidate loop, wherever the frame
  * is STMT/ASSIGN (its contract) and its setup renders the plan: a STOP
@@ -49,7 +77,9 @@ static int e_legacy_holds(const void *x)
 static int e_find_holds(const void *x)
 {
     const wf_ex *e = x;
-    return e->fx->holds || e->fx->refused;
+    const mf_site *s = e->d->s;
+    return s->form == MF_FORM_STMT && s->handoff == MF_H_ASSIGN && unmoved(e)
+           && (e->fx->holds || e->fx->refused);
 }
 
 /* E-generic, the floor, serves every frame and plan but a REPORT site's:
@@ -61,7 +91,7 @@ static int e_find_holds(const void *x)
 static int e_generic_holds(const void *x)
 {
     const wf_ex *e = x;
-    return e->d->s->site_kind != MF_SK_REPORT;
+    return e->d->s->site_kind != MF_SK_REPORT && unmoved(e);
 }
 
 static const gate_use use_e_none[] = { { MF_ANY, MF_ANY, MF_PH_DEFINE, 0, GATE_ALWAYS } };
@@ -92,8 +122,8 @@ static const struct {
     const gate_contract *ct;
     const char *opt;            /* its options.def deny, or NULL            */
 } wf_erows[] = {
-    [E_FUNC]    = { e_legacy_holds,  &ct_e_func,   NULL },
-    [E_STMT]    = { e_legacy_holds,  &ct_e_stmt,   NULL },
+    [E_FUNC]    = { e_func_holds,    &ct_e_func,   NULL },
+    [E_STMT]    = { e_stmt_holds,    &ct_e_stmt,   NULL },
     [E_FIND]    = { e_find_holds,    &wf_find_ct,  WF_FIND_ID },
     [E_GENERIC] = { e_generic_holds, &wf_floor_ct, NULL },
 };

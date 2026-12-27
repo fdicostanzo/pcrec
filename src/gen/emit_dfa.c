@@ -9102,8 +9102,11 @@ static void window_reply_ask(Ctx *cx, UnanchStart *us)
         .fn_name = ofs_site_fn_name, .table_name = ofs_site_table_name,
         .miss = MF_MISS_N, .comment_tier = PCREC_CMT_NONESSENTIAL, .u = NULL,
     };
-    if (mf_wdecide(pcrec_memfn_art(cx), s, &h, MF_WCALL_DEFINE, &us->wr,
-                   pcrec_memfn_rows(cx, s, PCREC_ROWS_PLAN)))
+    int rc = mf_wdecide(pcrec_memfn_art(cx), s, &h, MF_WCALL_DEFINE, &us->wr,
+                        pcrec_memfn_rows(cx, s, PCREC_ROWS_PLAN));
+    if (rc == MF_NOMEM)                 /* the kit's own heap (memfn R-59, K222) */
+        pcrec_ctx_nomem(cx);
+    if (rc)
         pcrec_ctx_fail(cx, 0, "internal error: the memfn kit refused the window family's "
                        "phase-1 ask on the DFA prefilter (src/gen/emit_dfa.c, "
                        "window_reply_ask)");
@@ -9161,9 +9164,11 @@ static uint32_t ofs_site_define(StrBuf *c, const DfaForm *f)
      * byte (the kit zeroes every reply first). pcrec reads no field of it. */
     if (f->us->wr_stated) {
         mf_wreply again;
-        if (mf_wdecide(pcrec_memfn_art(f->cx), s, &h, MF_WCALL_DEFINE, &again,
-                       pcrec_memfn_rows(f->cx, s, PCREC_ROWS_PLAN)) ||
-            !wreply_same(&again, &f->us->wr))
+        int rc = mf_wdecide(pcrec_memfn_art(f->cx), s, &h, MF_WCALL_DEFINE, &again,
+                            pcrec_memfn_rows(f->cx, s, PCREC_ROWS_PLAN));
+        if (rc == MF_NOMEM)             /* memfn R-59: not a disagreement */
+            pcrec_ctx_nomem(f->cx);
+        if (rc || !wreply_same(&again, &f->us->wr))
             pcrec_fit_invariant_fail("asked-plan-differs", "the define's re-asked reply",
                                      "the phase-1 reply the NEXT rows read",
                                      pcrec_deleg_sites[DELEG_OFS].id);
@@ -18861,7 +18866,7 @@ static int req_run_at(Ctx *cx, ReqAdmit admit)
     if (!pcrec_artifact_has_dfa_scan(cx)) return -1;
     cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     int at = -1;
-    bool refused = false;
+    int refused = 0;    /* the cover ask's nonzero answer (MF_NOMEM: memfn R-59) */
 #ifdef PCREC_CAND_TRACE
     int base = cand_eval_base;
     pcrec_cand_trace_quiet++;
@@ -18880,10 +18885,9 @@ static int req_run_at(Ctx *cx, ReqAdmit admit)
          * decision only (call NONE: memfn plan_frame.md §4.2 ASK-6), and a
          * refusal is pcrec's defect, failed after `done:` restores the trace
          * state (a fail inside would leave the thread's trace quiet) */
-        if (mf_wdecide(pcrec_memfn_art(cx), cs, NULL, MF_WCALL_NONE, &w,
-                       pcrec_memfn_rows(cx, cs, PCREC_ROWS_PLAN)))
-            refused = true;
-        else if (w.has_stop)
+        refused = mf_wdecide(pcrec_memfn_art(cx), cs, NULL, MF_WCALL_NONE, &w,
+                             pcrec_memfn_rows(cx, cs, PCREC_ROWS_PLAN));
+        if (!refused && w.has_stop)
             at = req_run_in_cover(pcrec_fact_req_whole_run_stated(cx), &cv->end, w.stop);
         goto done;
     }
@@ -18907,6 +18911,8 @@ done:
     pcrec_cand_trace_quiet--;
 #endif
     cx->job->pf.quiet--;
+    if (refused == MF_NOMEM)
+        pcrec_ctx_nomem(cx);
     if (refused)
         pcrec_ctx_fail(cx, 0, "internal error: the memfn kit refused the `@` table's "
                        "cover-row phase-1 ask (src/gen/emit_dfa.c, req_run_at)");

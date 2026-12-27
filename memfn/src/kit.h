@@ -693,6 +693,12 @@ void kit_back_bound(kb *b, const char *cand, unsigned d, const char *fl);
 #define kit_fail MF_NS(kit_fail)
 /* Records the first internal error on the artifact; always returns -1. */
 int kit_fail(mf_art *art, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+#define kit_nomem MF_NS(kit_nomem)
+/* Records "<who>: out of memory" as the artifact's first error (kit_fail);
+ * always returns MF_NOMEM. For an allocation the kit takes OUTSIDE the
+ * caller's arena, inside an entry that returns its value as it stands
+ * (R-59; memfn.h "THE OUT-OF-MEMORY ANSWER"). */
+int kit_nomem(mf_art *art, const char *who);
 
 /* FUNC parameters, in the definition's (and every call's) order. */
 enum { PARAM_S = 1u, PARAM_N = 2u, PARAM_LO = 4u, PARAM_FL = 8u, PARAM_MISS = 16u };
@@ -1539,10 +1545,11 @@ const struct arm *kit_legacy_arm(const mf_art *art, const mf_site *s, const mf_h
  * site `ws`, defined as record `r` under hooks `def` and phases `gphases`,
  * re-asked framed through mf_wdecide, equals the reply re-derived from the
  * decision and the record (plan_frame.md §4.1). NULL, or the first reply
- * member that differs. */
+ * member that differs; `*nomem` 1 where the check's heap ran out (R-59:
+ * then no comparison was made). */
 #define wf_agree MF_NS(wf_agree)
 const char *wf_agree(const mf_art *art, const mf_site *ws, const mf_hooks *def,
-                     unsigned gphases, const site_rec *r);
+                     unsigned gphases, const site_rec *r, int *nomem);
 /* The class of the family row's text for `plan` (R-25: the positions it
  * TESTS, the stop's find included; the libc and include bounds of the text
  * for THIS plan, not the row's widest), the row itself (E-find's or the
@@ -1809,7 +1816,8 @@ const mf_form_entry *mf_form_entry_of(const char *id, const char *cls);
 const mf_form_shape *mf_form_shape_of(const mf_form_entry *e);
 /* The instance's SITE TEXT, exactly what mf_form_hash folds (the file sink's
  * text, then the body's), malloc'd into *out: 0, or -1 (no such instance, a
- * kit refusal, its facts reaching another row, out of memory). */
+ * kit refusal, its facts reaching another row), or MF_NOMEM (its heap, R-59;
+ * memfn.h "THE OUT-OF-MEMORY ANSWER"). */
 int mf_form_site_text(const char *id, const char *cls, char **out);
 /* The same text, with the length of its FILE part (the file sink's text, at
  * file scope in a cell TU; the body follows it): the slot harness's wrapper
@@ -1819,13 +1827,13 @@ int mf_form_site_split(const char *id, const char *cls, char **out, size_t *file
  * on a -1 of mf_form_site_text. */
 const char *mf_form_row(const char *id, const char *cls);
 /* The MF_INC_* bits the instance's rendered art needs (mf_includes at its
- * end) into *inc: 0, or -1 as mf_form_site_text. The slot harness writes
+ * end) into *inc: 0, or -1 or MF_NOMEM as mf_form_site_text. The slot harness writes
  * their lines at file scope ahead of the target's region (span_cards/slot/
  * link.py's frame, as pcrec places them). */
 int mf_form_includes(const char *id, const char *cls, uint32_t *inc);
 /* The hash of ONE instance's site text (the slot's cell-text check); for an
  * id with one instance it equals mf_form_hash(id), which folds every
- * instance (formhash.c). */
+ * instance (formhash.c). 0, or -1 or MF_NOMEM as mf_form_site_text. */
 int mf_form_hash_cls(const char *id, const char *cls, char out[17]);
 
 /* 1 in a trace build: the walks then also ask a DECLINED row's predicate

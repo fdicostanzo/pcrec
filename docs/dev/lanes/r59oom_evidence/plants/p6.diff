@@ -1,0 +1,11 @@
+--- a/memfn/src/compose.c
++++ b/memfn/src/compose.c
+@@ -1612,7 +1612,7 @@
+     /* define and use hooks are the same here: select over both phases; its
+        refusal is the answer as it stands (-1, or MF_NOMEM: R-59) */
+     int rc = define_sel(art, s, h, file_scope, &handle, MF_PH_DEFINE | MF_PH_USE);
+-    if (rc) return rc;
++    if (rc) return -1;
+     return mf_use(art, handle, h, body, res);
+ }
+ 

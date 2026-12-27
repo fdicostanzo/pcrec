@@ -1,0 +1,114 @@
+layouts 24 cells 407
+ordinary        156 cells, frozen method  17.9 %   6 layouts   7.4 %   12 layouts   4.5 %   24 layouts   5.0 %
+exactly here     53 cells, frozen method  48.5 %   6 layouts   7.7 %   12 layouts   7.0 %   24 layouts   6.9 %
+listed worst     50 cells, frozen method  43.7 %   6 layouts   5.6 %   12 layouts   5.4 %   24 layouts  12.2 %
+short matches    85 cells, frozen method  17.9 %   6 layouts   1.6 %   12 layouts   1.4 %   24 layouts   1.1 %
+no match         47 cells, frozen method   0.1 %   6 layouts   1.2 %   12 layouts   1.2 %   24 layouts   2.5 %
+one match        10 cells, frozen method  49.5 %   6 layouts  25.1 %   12 layouts   9.4 %   24 layouts   6.8 %
+long matches      6 cells, frozen method  97.9 %   6 layouts  18.3 %   12 layouts  20.5 %   24 layouts  12.0 %
+   OVER 4.05 / 4.05  limit 3.75 listed worst byte A worst.4096 \\x00|^\\s*$
+   OVER 4.05 / 4.05  limit 3.75 listed worst byte S worst.4096 \\x00|^\\s*$
+   OVER 4.07 / 4.07  limit 3.75 listed worst byte A worst.65536 \\x00|^\\s*$
+   OVER 4.07 / 4.07  limit 3.75 listed worst byte S worst.65536 \\x00|^\\s*$
+   OVER 1.54 / 1.54  limit 1.50 ordinary byte S ord-log.4096 ((?:c\\A)*+)a
+   OVER 1.53 / 1.53  limit 1.50 ordinary byte S ord-log.65536 ((?:c\\A)*+)a
+   OVER 1.61 / 1.61  limit 1.50 ordinary byte A ord-spec.4096 ((?>(?:c\\A)?))a
+   OVER 1.52 / 1.53  limit 1.50 ordinary byte S ord-spec.4096 ((?>(?:c\\A)?))a
+   OVER 1.63 / 1.62  limit 1.50 ordinary byte A ord-source.4096 ((?>(?:c\\A)?))a
+   OVER 1.55 / 1.55  limit 1.50 ordinary byte S ord-source.4096 ((?>(?:c\\A)?))a
+   OVER 1.60 / 1.60  limit 1.50 ordinary byte A ord-log.4096 ((?>(?:c\\A)?))a
+   OVER 1.52 / 1.53  limit 1.50 ordinary byte S ord-log.4096 ((?>(?:c\\A)?))a
+   OVER 1.66 / 1.65  limit 1.50 ordinary byte A ord-spec.65536 ((?>(?:c\\A)?))a
+   OVER 1.52 / 1.52  limit 1.50 ordinary byte S ord-spec.65536 ((?>(?:c\\A)?))a
+   OVER 1.64 / 1.64  limit 1.50 ordinary byte A ord-source.65536 ((?>(?:c\\A)?))a
+   OVER 1.55 / 1.55  limit 1.50 ordinary byte S ord-source.65536 ((?>(?:c\\A)?))a
+   OVER 1.59 / 1.59  limit 1.50 ordinary byte A ord-log.65536 ((?>(?:c\\A)?))a
+   OVER 1.52 / 1.52  limit 1.50 ordinary byte S ord-log.65536 ((?>(?:c\\A)?))a
+   OVER 1.61 / 1.61  limit 1.50 ordinary byte A ord-spec.4096 ((c\\A)?+)a
+   OVER 1.55 / 1.54  limit 1.50 ordinary byte S ord-spec.4096 ((c\\A)?+)a
+   OVER 1.63 / 1.63  limit 1.50 ordinary byte A ord-source.4096 ((c\\A)?+)a
+   OVER 1.51 / 1.51  limit 1.50 ordinary byte S ord-source.4096 ((c\\A)?+)a
+   OVER 1.61 / 1.61  limit 1.50 ordinary byte A ord-log.4096 ((c\\A)?+)a
+   OVER 1.54 / 1.54  limit 1.50 ordinary byte S ord-log.4096 ((c\\A)?+)a
+   OVER 1.64 / 1.65  limit 1.50 ordinary byte A ord-spec.65536 ((c\\A)?+)a
+   OVER 1.54 / 1.54  limit 1.50 ordinary byte S ord-spec.65536 ((c\\A)?+)a
+   OVER 1.64 / 1.64  limit 1.50 ordinary byte A ord-source.65536 ((c\\A)?+)a
+   OVER 1.51 / 1.51  limit 1.50 ordinary byte S ord-source.65536 ((c\\A)?+)a
+   OVER 1.62 / 1.61  limit 1.50 ordinary byte A ord-log.65536 ((c\\A)?+)a
+   OVER 1.54 / 1.54  limit 1.50 ordinary byte S ord-log.65536 ((c\\A)?+)a
+   OVER 1.60 / 1.59  limit 1.50 ordinary byte A ord-spec.4096 (?:a(?:c\\A)?+)+
+   OVER 1.58 / 1.57  limit 1.50 ordinary byte A ord-source.4096 (?:a(?:c\\A)?+)+
+   OVER 1.53 / 1.52  limit 1.50 ordinary byte A ord-log.4096 (?:a(?:c\\A)?+)+
+   OVER 1.58 / 1.57  limit 1.50 ordinary byte A ord-spec.65536 (?:a(?:c\\A)?+)+
+   OVER 1.55 / 1.55  limit 1.50 ordinary byte A ord-source.65536 (?:a(?:c\\A)?+)+
+   OVER 1.59 / 1.59  limit 1.50 ordinary byte A ord-spec.4096 (?:a(?:c\\A){0,2}+)+
+   OVER 1.58 / 1.58  limit 1.50 ordinary byte A ord-source.4096 (?:a(?:c\\A){0,2}+)+
+   OVER 1.53 / 1.53  limit 1.50 ordinary byte A ord-log.4096 (?:a(?:c\\A){0,2}+)+
+   OVER 1.57 / 1.58  limit 1.50 ordinary byte A ord-spec.65536 (?:a(?:c\\A){0,2}+)+
+   OVER 1.56 / 1.55  limit 1.50 ordinary byte A ord-source.65536 (?:a(?:c\\A){0,2}+)+
+   OVER 1.61 / 1.60  limit 1.50 ordinary byte A ord-spec.4096 (?:a(?>(?:c\\A)*))+
+   OVER 1.60 / 1.58  limit 1.50 ordinary byte A ord-source.4096 (?:a(?>(?:c\\A)*))+
+   OVER 1.55 / 1.54  limit 1.50 ordinary byte A ord-log.4096 (?:a(?>(?:c\\A)*))+
+   OVER 1.60 / 1.58  limit 1.50 ordinary byte A ord-spec.65536 (?:a(?>(?:c\\A)*))+
+   OVER 1.58 / 1.56  limit 1.50 ordinary byte A ord-source.65536 (?:a(?>(?:c\\A)*))+
+   OPEN 1.51 / 1.49  limit 1.50 ordinary byte A ord-log.65536 (?:a(?>(?:c\\A)*))+
+   OVER 11.30 / 11.29  limit 11.10 one match byte A p0-one_match.4096 (?:^|\\W).*=\\d(?:$|\\s)
+   OVER 11.39 / 11.39  limit 11.10 one match byte A p0-one_match.65536 (?:^|\\W).*=\\d(?:$|\\s)
+   OVER 6.67 / 6.67  limit 4.20 end missing byte A p0-end_missing.4096 (?:^|x)q[^;]*;(?:$|\\s)
+   OVER 6.68 / 6.68  limit 4.20 end missing byte A p0-end_missing.65536 (?:^|x)q[^;]*;(?:$|\\s)
+   OVER 8.76 / 8.75  limit 6.00 blank lines byte A p0-blank_lines.4096 (?:^|\\n)\\s*(?:\\n|$)
+   OVER 9.19 / 9.00  limit 6.00 blank lines byte A p0-blank_lines.65536 (?:^|\\n)\\s*(?:\\n|$)
+   OVER 210.09 / 209.93  limit 172.00 exactly here byte M p0-exactly_here.4096 (?:^|x)[a-z]*;
+   OVER 189.31 / 189.32  limit 172.00 exactly here byte M p0-exactly_here.65536 (?:^|x)[a-z]*;
+   OVER 192.11 / 192.10  limit 172.00 exactly here byte M p0-exactly_here.262144 (?:^|x)[a-z]*;
+   OVER 3.34 / 3.33  limit 3.00 " foo " byte S p0-tiny.5 (?:^|\\s)foo(?:\\s|$)
+   OVER 6.17 / 6.18  limit 4.20 no match byte A dense.4096 (?>^|/)([^,]*+)@(?!\\w)
+   OVER 6.15 / 6.15  limit 3.75 listed worst utf8 A worst.4096 \\x00|^\\s*$
+   OVER 6.15 / 6.15  limit 3.75 listed worst utf8 S worst.4096 \\x00|^\\s*$
+   OVER 6.18 / 6.18  limit 3.75 listed worst utf8 A worst.65536 \\x00|^\\s*$
+   OVER 6.18 / 6.18  limit 3.75 listed worst utf8 S worst.65536 \\x00|^\\s*$
+   OVER 4.19 / 4.10  limit 3.75 listed worst utf8 A worst.4096 (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|
+   OVER 4.35 / 4.05  limit 3.75 listed worst utf8 S worst.4096 (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|
+   OVER 4.36 / 4.03  limit 3.75 listed worst utf8 A worst.65536 (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|
+   OVER 4.36 / 3.92  limit 3.75 listed worst utf8 S worst.65536 (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|
+   OVER 3.99 / 4.00  limit 3.75 listed worst utf8 S dense.4096 (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|
+   OVER 3.99 / 3.99  limit 3.75 listed worst utf8 S dense.65536 (?i)\\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|
+   OVER 1.56 / 1.57  limit 1.50 ordinary utf8 A ord-spec.4096 (?>(c\\A)?)a
+   OVER 1.57 / 1.57  limit 1.50 ordinary utf8 S ord-spec.4096 (?>(c\\A)?)a
+   OVER 1.57 / 1.58  limit 1.50 ordinary utf8 A ord-source.4096 (?>(c\\A)?)a
+   OVER 1.53 / 1.53  limit 1.50 ordinary utf8 S ord-source.4096 (?>(c\\A)?)a
+   OVER 1.54 / 1.55  limit 1.50 ordinary utf8 A ord-log.4096 (?>(c\\A)?)a
+   OVER 1.55 / 1.56  limit 1.50 ordinary utf8 S ord-log.4096 (?>(c\\A)?)a
+   OVER 1.59 / 1.59  limit 1.50 ordinary utf8 A ord-spec.65536 (?>(c\\A)?)a
+   OVER 1.55 / 1.56  limit 1.50 ordinary utf8 S ord-spec.65536 (?>(c\\A)?)a
+   OVER 1.57 / 1.57  limit 1.50 ordinary utf8 A ord-source.65536 (?>(c\\A)?)a
+   OVER 1.52 / 1.52  limit 1.50 ordinary utf8 A ord-log.65536 (?>(c\\A)?)a
+   OVER 1.55 / 1.55  limit 1.50 ordinary utf8 S ord-log.65536 (?>(c\\A)?)a
+   OVER 1.51 / 1.52  limit 1.50 ordinary utf8 A ord-spec.4096 ((?>(?:c\\A)?))a
+   OVER 1.53 / 1.52  limit 1.50 ordinary utf8 S ord-spec.4096 ((?>(?:c\\A)?))a
+   OVER 1.52 / 1.52  limit 1.50 ordinary utf8 A ord-source.4096 ((?>(?:c\\A)?))a
+   OVER 1.51 / 1.50  limit 1.50 ordinary utf8 A ord-log.4096 ((?>(?:c\\A)?))a
+   OVER 1.56 / 1.56  limit 1.50 ordinary utf8 S ord-log.4096 ((?>(?:c\\A)?))a
+   OVER 1.54 / 1.53  limit 1.50 ordinary utf8 A ord-spec.65536 ((?>(?:c\\A)?))a
+   OPEN 1.51 / 1.50  limit 1.50 ordinary utf8 S ord-spec.65536 ((?>(?:c\\A)?))a
+   OVER 1.53 / 1.52  limit 1.50 ordinary utf8 A ord-source.65536 ((?>(?:c\\A)?))a
+   OVER 1.55 / 1.55  limit 1.50 ordinary utf8 S ord-log.65536 ((?>(?:c\\A)?))a
+   OVER 1.60 / 1.60  limit 1.50 ordinary utf8 A ord-spec.4096 ((c\\A)?+)a
+   OVER 1.58 / 1.57  limit 1.50 ordinary utf8 S ord-spec.4096 ((c\\A)?+)a
+   OVER 1.62 / 1.62  limit 1.50 ordinary utf8 A ord-source.4096 ((c\\A)?+)a
+   OVER 1.53 / 1.55  limit 1.50 ordinary utf8 S ord-source.4096 ((c\\A)?+)a
+   OVER 1.61 / 1.61  limit 1.50 ordinary utf8 A ord-log.4096 ((c\\A)?+)a
+   OVER 1.61 / 1.61  limit 1.50 ordinary utf8 S ord-log.4096 ((c\\A)?+)a
+   OVER 1.62 / 1.62  limit 1.50 ordinary utf8 A ord-spec.65536 ((c\\A)?+)a
+   OVER 1.58 / 1.58  limit 1.50 ordinary utf8 S ord-spec.65536 ((c\\A)?+)a
+   OVER 1.61 / 1.62  limit 1.50 ordinary utf8 A ord-source.65536 ((c\\A)?+)a
+   OVER 1.54 / 1.56  limit 1.50 ordinary utf8 S ord-source.65536 ((c\\A)?+)a
+   OVER 1.57 / 1.58  limit 1.50 ordinary utf8 A ord-log.65536 ((c\\A)?+)a
+   OVER 1.61 / 1.61  limit 1.50 ordinary utf8 S ord-log.65536 ((c\\A)?+)a
+   OVER 7.48 / 7.52  limit 7.00 one match utf8 A p0-one_match.4096 (?:^|\\s)\\w+\\s[0-9](?:$|\\s)
+   OVER 7.26 / 7.17  limit 7.00 one match utf8 A p0-one_match.65536 (?:^|\\s)\\w+\\s[0-9](?:$|\\s)
+   OVER 6.78 / 6.68  limit 4.00 end missing utf8 A p0-end_missing.4096 (?:^|x)q[^;]*;(?=;)
+   OVER 6.81 / 6.71  limit 4.00 end missing utf8 A p0-end_missing.65536 (?:^|x)q[^;]*;(?=;)
+   OVER 7.48 / 7.37  limit 6.00 blank lines utf8 A p0-blank_lines.4096 (?:^|\\n)\\s*(?:\\n|$)
+   OVER 7.54 / 7.41  limit 6.00 blank lines utf8 A p0-blank_lines.65536 (?:^|\\n)\\s*(?:\\n|$)
+   OPEN 6.97 / 7.48  limit 7.00 one match utf8 A one-long.4096 (?:^|x|yy)ERR\\p{L}+\\.\\.(?m:$)

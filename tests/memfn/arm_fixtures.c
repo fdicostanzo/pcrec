@@ -3229,12 +3229,38 @@ static int purity_control_mode(void)
     return 0;
 }
 
+/* K229 (r392 F10): the window sites whose frame E-find's and E-generic's own
+ * contracts decline: every purity site as a FUNC / RETURN with an expression
+ * floor (E-find serves neither), and as a STMT / ASSIGN whose `moved` hook is
+ * stated (both decline it). Defined only: an MF_TRACE kit says per row what
+ * the gate and the predicate answered, and run_finder.sh reads that. */
+static int row_facts_mode(void)
+{
+    mf_arena ar = { NULL, pur_alloc };
+    int nf = 0, nm = 0;
+    for (unsigned i = 0; i < PUR_N; i++) {
+        mf_site s = pur_site(i);
+        s.wfloor = MF_WFLOOR_EXPR;
+        nf += !pur_define(art_begin(&ar, "rfl", 0, NULL, NULL), &s);
+        s = pur_stmt(i, 0, MF_SK_DFA_SCAN, NULL);
+        mf_hooks h = pur_text_hooks(0);
+        h.moved = "x = 1;";
+        char *text;
+        mf_result res;
+        nm += !pur_emit(&s, &h, &text, &res);
+        free(text);
+    }
+    printf("row-facts: %u sites; expression floor defined %d; moved rendered %d\n",
+           (unsigned)PUR_N, nf, nm);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc < 2) { fputs("usage: arm_fixtures OUTDIR [--perturb] [--query] | --gate [--gate-only CASE] | "
                           "--fd-site SITE [--fd-set FILE] [--fd-an DIGEST] | --finder-rows | --hash | "
                           "--site-text ID [CLS] | --site-parts ID [CLS] | --frame ID [CLS] | --target-facts TOKEN | --hash-text FILE|- | --facts ID [CLS] | "
-                          "--purity | --purity-control\n", stderr); return 2; }
+                          "--purity | --purity-control | --row-facts\n", stderr); return 2; }
     if (!strcmp(argv[1], "--fd-site") && argc > 2) {
         const char *set = NULL, *opts = NULL, *digest = NULL;
         for (int i = 3; i + 1 < argc; i += 2) {
@@ -3255,6 +3281,7 @@ int main(int argc, char **argv)
     if (!strcmp(argv[1], "--facts") && argc > 2) return facts_mode(argv[2], argc > 3 ? argv[3] : NULL);
     if (!strcmp(argv[1], "--purity")) return purity_mode();
     if (!strcmp(argv[1], "--purity-control")) return purity_control_mode();
+    if (!strcmp(argv[1], "--row-facts")) return row_facts_mode();
     for (int i = 2; i < argc; i++)
         if (!strcmp(argv[i], "--query")) query_mode = 1;
     if (!strcmp(argv[1], "--gate")) {

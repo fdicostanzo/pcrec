@@ -1,0 +1,13 @@
+--- a/memfn/src/window_ask.c
++++ b/memfn/src/window_ask.c
+@@ -273,10 +273,6 @@
+     wd_free(&hp);
+     /* R-59: a refused block is the answer, ahead of whatever the plan made
+        of its NULL (no reply was written: the test above) */
+-    if (hp.oom) {
+-        memset(out, 0, sizeof *out);
+-        return MF_NOMEM;
+-    }
+     /* the fenced defect path (§2.2 Purity) set the art's error: the define
+        refuses there, so the ask does too, never 0 with the error set */
+     if (art->err[0]) {

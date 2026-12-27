@@ -491,7 +491,7 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-clskit test-encoding-checks test-utfcheck test-startset test-memfn-link \
       test-memfn-manifest test-memfn-g2 test-memfn-g2n test-memfn-stamps test-memfn-arms \
       test-memfn-deleg test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets \
-      test-memfn-rows test-cand-oracle test-fallback-table test-memfn-guarded \
+      test-memfn-rows test-memfn-n2sample test-cand-oracle test-fallback-table test-memfn-guarded \
       test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame \
       test-memfn-rank test-memfn-finder \
       test-spec test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-endmark test-partlayout \
@@ -1600,6 +1600,14 @@ test-memfn-reach: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-memfn-reach.ran"; fi
 	bash tests/memfn/run_handoff_reach.sh
 
+# [MEMFN-ROWCON] N2's zero rules on a sample (K229, R-63): no kit row's
+# predicate holds where its own contract declines the site. Also the matrix
+# arm `n2sample`; it stands here so a red is seen on a clean tree. Builds its
+# own -DMF_TRACE pcrec.
+test-memfn-n2sample: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-memfn-n2sample.ran"; fi
+	CC="$(CC)" bash tests/memfn/run_n2_sample.sh
+
 # [XARCH-DEV] unit K0 (R-36): the kit's CPU target table -- its table check's
 # verdict (memfn/tests/check_targets.sh), its entries against the design's
 # rows spelled as literals (tests/memfn/targets_check.c), and the region and
@@ -2551,7 +2559,7 @@ clean:
         test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-bool-ops test-bool-ops-d27 test-examples test-clskit \
         test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-render test-memfn-g2n test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
-        test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows \
+        test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows test-memfn-n2sample \
         test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-checkers-d27 test-shard test-ci-shards test-cloud-population test-remover cloud-check cloud-reweight \
         smoke hooks strict testscripts ubsan asan san lint alloc mech bench \
         ubsan-locked asan-locked san-locked lint-locked alloc-locked test-alloc cloudgate-strict cloudgate-lint test-recursion-identity-locked \

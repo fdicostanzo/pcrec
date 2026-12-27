@@ -424,8 +424,7 @@ typedef enum {
                              * compound's part that ends so ends its row */
     PCREC_CAUSE_REFUSED,    /* the pattern or its options are refused, whatever the form */
     PCREC_CAUSE_NOMEM,      /* memory ran out */
-    PCREC_CAUSE_INTERNAL,   /* an invariant of the compiler's own did not hold
-                             * (a kit call out of memory reads as this, K222) */
+    PCREC_CAUSE_INTERNAL,   /* an invariant of the compiler's own did not hold */
     PCREC_CAUSE_UNREAD      /* a file could not be read, but not for want of memory (K234) */
 } PcrecCause;
 

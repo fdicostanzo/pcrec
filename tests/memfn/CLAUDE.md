@@ -17,7 +17,8 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - form_checks.py / run_form_checks.sh / c12_ceilings.tsv — C12, C13, C14 (`make test-memfn-forms`).
 - run_handoff_reach.sh — the VM routes' handoff reach floors, and the kept gates' cost (`make test-memfn-reach`).
 - routing_shape.py — C18's routing leg: shape of every offset-skip / pre-check function in an artifact.
-- run_link_checks.sh — `make test-memfn-link`: C15, C16 and the kit stack-frame check.
+- run_link_checks.sh — `make test-memfn-link`: C15, C16, the kit stack-frame check and R-59.
+- run_nomem.sh / nomem_check.c / nomem_inject.h — R-59 (K222): every refused kit heap block answers MF_NOMEM (run by run_link_checks.sh).
 - c15_allowlist.txt — C15's exceptions, one symbol per line with its reason.
 - arm_fixtures.c / run_arm_pins.sh / pins/ — C5 arm fixtures and pins (`make test-memfn-arms`); pins/ holds frozen targets.
 - run_deleg_sites.sh — C10 delegated-site checks.
@@ -30,7 +31,7 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - mk_mftrace_lib.sh — builds the traced library the rows half links against.
 - occurrence_oracle.py / occurrence_oracle_selftest.py — the occurrence oracle and its self-test.
 - compile_class_selftest.py — K187 drill: refused = pcrec's own diagnostic, a kill/timeout/crash RAISES at the kit sites; its `run_sweep` drills emit_sweep.py COLLECTING the same failures per cell and ending RED (both run by simd_floor_check.py).
-- run_n2_sample.sh / n2_sample_patterns.txt — N2 sample run and its patterns.
+- run_n2_sample.sh / n2_sample_patterns.txt — N2 sample run and its patterns (`make test-memfn-n2sample`).
 - run_finder.sh / finder_check.py — the finder table's B1 checks (`make test-memfn-finder`).
 - proven_check.c / mass_check.c / run_decide_check.c / policy_check.c / prov_check.c — finder unit checks (prov_check.c is build-only).
 - run_proof.sh / proof_check.c / proof_run.c / proof_meta.h — R-26 per-offset proof and context spans.

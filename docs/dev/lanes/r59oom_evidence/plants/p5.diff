@@ -1,0 +1,11 @@
+--- a/memfn/src/compose.c
++++ b/memfn/src/compose.c
+@@ -1485,7 +1485,7 @@
+     if (ws->nalt) {
+         int nomem;
+         const char *d = wf_agree(art, ws, def, gphases, &art->sites[h - 1], &nomem);
+-        if (nomem) return kit_nomem(art, "mf_define");          /* R-59 */
++        if (nomem) return kit_fail(art, "mf_define: out of memory");
+         if (d)
+             return kit_fail(art, "mf_define: the window family's phase-1 reply differs from "
+                             "the define's record at `%s` (plan_frame.md §4.1, the agreement)",

@@ -1,0 +1,43 @@
+1705d30e7a same                   A p0-blank_lines.4096  today   1.35 c/B | new    12.14 c/B   8.99x ins   4.76x 0.28 c/i     2 miss | changed    12.48 c/B   9.23x ins   4.76x 0.29 c/i     2 miss
+79b37e6a4d same                   A p0-blank_lines.4096  today   1.35 c/B | new    12.49 c/B   9.24x ins   4.65x 0.30 c/i     2 miss | changed    12.77 c/B   9.44x ins   4.65x 0.30 c/i     2 miss
+21cfdeaa05 same                   M p0-exactly_here.4096 today   0.03 c/B | new     6.04 c/B 210.98x ins  97.15x 0.46 c/i     1 miss | changed     6.04 c/B 211.10x ins  97.15x 0.46 c/i     1 miss
+c4551f9809 same                   A p0-end_missing.4096  today   3.01 c/B | new    20.10 c/B   6.67x ins   3.35x 0.30 c/i     3 miss | changed    20.12 c/B   6.68x ins   3.35x 0.30 c/i     2 miss
+fc50cb3d7f same                   A p0-one_match.4096    today   1.52 c/B | new    17.49 c/B  11.53x ins   8.83x 0.25 c/i     3 miss | changed    17.45 c/B  11.51x ins   8.83x 0.25 c/i     3 miss
+024b5c1e73 same                   A p0-one_match.4096    today   2.02 c/B | new    12.75 c/B   6.33x ins   5.60x 0.28 c/i     2 miss | changed    12.76 c/B   6.33x ins   5.60x 0.28 c/i     2 miss
+9b3970c9bc same                   A worst.4096           today   3.01 c/B | new    12.22 c/B   4.06x ins   2.99x 0.37 c/i     2 miss | changed    12.22 c/B   4.06x ins   2.99x 0.37 c/i     2 miss
+3c3a65a727 same                   A worst.4096           today   2.01 c/B | new    12.45 c/B   6.19x ins   2.99x 0.38 c/i     2 miss | changed    12.46 c/B   6.19x ins   2.99x 0.38 c/i     2 miss
+97b11fc9d5 same                   A worst.4096           today   7.00 c/B | new    20.31 c/B   2.90x ins   2.44x 0.75 c/i     2 miss | changed    20.31 c/B   2.90x ins   2.44x 0.75 c/i     3 miss
+3a0a4c83a9 same                   S p0-tiny.5            today   8.32 c/B | new    27.14 c/B   3.26x ins   2.51x 0.25 c/i     0 miss | changed    27.32 c/B   3.28x ins   2.51x 0.25 c/i     0 miss
+8e6be18027 same                   A ord-source.4096      today   1.25 c/B | new     1.88 c/B   1.51x ins   1.27x 0.29 c/i     0 miss | changed     1.88 c/B   1.51x ins   1.27x 0.29 c/i     0 miss
+1705d30e7a thread                 A p0-blank_lines.4096  today   1.35 c/B | new    12.27 c/B   9.08x ins   4.76x 0.28 c/i     2 miss | changed     4.11 c/B   3.04x ins   2.55x 0.18 c/i     2 miss
+79b37e6a4d thread                 A p0-blank_lines.4096  today   1.35 c/B | new    12.78 c/B   9.45x ins   4.65x 0.30 c/i     2 miss | changed     4.11 c/B   3.04x ins   2.55x 0.18 c/i     2 miss
+21cfdeaa05 thread                 M p0-exactly_here.4096 today   0.03 c/B | new     6.04 c/B 210.90x ins  97.15x 0.46 c/i     1 miss | changed     2.01 c/B  70.16x ins  67.31x 0.22 c/i     1 miss
+c4551f9809 thread                 A p0-end_missing.4096  today   3.01 c/B | new    20.33 c/B   6.75x ins   3.35x 0.30 c/i     2 miss | changed    21.01 c/B   6.97x ins   3.59x 0.29 c/i     2 miss
+fc50cb3d7f thread                 A p0-one_match.4096    today   1.52 c/B | new    17.48 c/B  11.53x ins   8.83x 0.25 c/i     3 miss | changed    13.66 c/B   9.01x ins   6.22x 0.27 c/i     3 miss
+024b5c1e73 thread                 A p0-one_match.4096    today   2.01 c/B | new    12.73 c/B   6.32x ins   5.60x 0.28 c/i     2 miss | changed     6.03 c/B   2.99x ins   2.87x 0.26 c/i     2 miss
+9b3970c9bc thread                 A worst.4096           today   3.01 c/B | new    12.22 c/B   4.06x ins   2.99x 0.37 c/i     2 miss | changed     4.11 c/B   1.36x ins   2.36x 0.16 c/i     2 miss
+3c3a65a727 thread                 A worst.4096           today   2.01 c/B | new    12.31 c/B   6.11x ins   2.99x 0.37 c/i     2 miss | changed     4.11 c/B   2.04x ins   2.36x 0.16 c/i     2 miss
+97b11fc9d5 thread                 A worst.4096           today   3.02 c/B | new    20.32 c/B   6.72x ins   2.44x 0.75 c/i     2 miss | changed     9.53 c/B   3.15x ins   2.81x 0.31 c/i     2 miss
+3a0a4c83a9 thread                 S p0-tiny.5            today   8.32 c/B | new    27.34 c/B   3.29x ins   2.51x 0.25 c/i     0 miss | changed    18.00 c/B   2.16x ins   2.20x 0.19 c/i     0 miss
+8e6be18027 thread                 A ord-source.4096      today   1.25 c/B | new     1.87 c/B   1.50x ins   1.27x 0.29 c/i     0 miss | changed     1.26 c/B   1.01x ins   1.09x 0.23 c/i     0 miss
+1705d30e7a hold                   A p0-blank_lines.4096  today   1.35 c/B | new    12.18 c/B   9.01x ins   4.76x 0.28 c/i     2 miss | changed     9.52 c/B   7.05x ins   6.09x 0.17 c/i     2 miss
+79b37e6a4d hold                   A p0-blank_lines.4096  today   1.35 c/B | new    12.50 c/B   9.25x ins   4.65x 0.30 c/i     2 miss | changed     8.53 c/B   6.31x ins   5.98x 0.16 c/i     2 miss
+21cfdeaa05 hold                   M p0-exactly_here.4096 today   0.03 c/B | new     6.04 c/B 211.03x ins  97.15x 0.46 c/i     1 miss | changed     2.70 c/B  94.47x ins 141.91x 0.14 c/i     1 miss
+c4551f9809 hold                   A p0-end_missing.4096  today   4.01 c/B | new    20.07 c/B   5.00x ins   3.35x 0.30 c/i     2 miss | changed    20.69 c/B   5.16x ins   3.94x 0.26 c/i     2 miss
+fc50cb3d7f hold                   A p0-one_match.4096    today   1.52 c/B | new    17.49 c/B  11.53x ins   8.83x 0.25 c/i     3 miss | changed    18.14 c/B  11.96x ins  11.01x 0.20 c/i     3 miss
+024b5c1e73 hold                   A p0-one_match.4096    today   1.52 c/B | new    12.71 c/B   8.39x ins   5.60x 0.28 c/i     2 miss | changed     9.54 c/B   6.30x ins   6.97x 0.17 c/i     2 miss
+9b3970c9bc hold                   A worst.4096           today   3.01 c/B | new    12.21 c/B   4.05x ins   2.99x 0.37 c/i     2 miss | changed     7.04 c/B   2.34x ins   3.99x 0.16 c/i     2 miss
+3c3a65a727 hold                   A worst.4096           today   2.01 c/B | new    12.31 c/B   6.11x ins   2.99x 0.37 c/i     2 miss | changed     7.03 c/B   3.49x ins   3.99x 0.16 c/i     2 miss
+97b11fc9d5 hold                   A worst.4096           today   3.02 c/B | new    20.31 c/B   6.72x ins   2.44x 0.75 c/i     2 miss | changed     7.24 c/B   2.39x ins   3.35x 0.20 c/i     2 miss
+3a0a4c83a9 hold                   S p0-tiny.5            today   8.32 c/B | new    27.34 c/B   3.29x ins   2.51x 0.25 c/i     0 miss | changed    28.82 c/B   3.46x ins   2.93x 0.23 c/i     0 miss
+8e6be18027 hold                   A ord-source.4096      today   1.25 c/B | new     1.88 c/B   1.51x ins   1.27x 0.29 c/i     0 miss | changed     1.90 c/B   1.52x ins   1.39x 0.27 c/i     0 miss
+21cfdeaa05 peek                   M p0-exactly_here.4096 today   0.03 c/B | new     6.04 c/B 211.03x ins  97.15x 0.46 c/i     1 miss | changed     6.04 c/B 211.18x ins  97.15x 0.46 c/i     1 miss
+c4551f9809 peek                   A p0-end_missing.4096  today   3.01 c/B | new    20.03 c/B   6.65x ins   3.35x 0.30 c/i     2 miss | changed     8.01 c/B   2.66x ins   2.00x 0.20 c/i     1 miss
+fc50cb3d7f peek                   A p0-one_match.4096    today   1.52 c/B | new    17.46 c/B  11.51x ins   8.83x 0.25 c/i     3 miss | changed    11.62 c/B   7.66x ins   7.34x 0.20 c/i     2 miss
+3a0a4c83a9 peek                   S p0-tiny.5            today   8.32 c/B | new    27.32 c/B   3.28x ins   2.51x 0.25 c/i     0 miss | changed    27.16 c/B   3.26x ins   2.52x 0.25 c/i     0 miss
+8e6be18027 peek                   A ord-source.4096      today   1.25 c/B | new     1.88 c/B   1.50x ins   1.27x 0.29 c/i     0 miss | changed     1.93 c/B   1.54x ins   1.29x 0.29 c/i     0 miss
+21cfdeaa05 peek ;; thread         M p0-exactly_here.4096 today   0.03 c/B | new     6.04 c/B 211.20x ins  97.15x 0.46 c/i     1 miss | changed     2.01 c/B  70.31x ins  67.31x 0.22 c/i     1 miss
+c4551f9809 peek ;; thread         A p0-end_missing.4096  today   3.01 c/B | new    20.13 c/B   6.68x ins   3.35x 0.30 c/i     2 miss | changed    13.01 c/B   4.32x ins   2.30x 0.28 c/i     1 miss
+fc50cb3d7f peek ;; thread         A p0-one_match.4096    today   1.52 c/B | new    17.50 c/B  11.54x ins   8.83x 0.25 c/i     3 miss | changed     8.53 c/B   5.62x ins   4.17x 0.25 c/i     2 miss
+3a0a4c83a9 peek ;; thread         S p0-tiny.5            today  12.40 c/B | new    27.34 c/B   2.20x ins   2.51x 0.25 c/i     0 miss | changed    18.00 c/B   1.45x ins   2.22x 0.19 c/i     0 miss
+8e6be18027 peek ;; thread         A ord-source.4096      today   1.21 c/B | new     1.87 c/B   1.55x ins   1.27x 0.29 c/i     0 miss | changed     1.12 c/B   0.92x ins   1.11x 0.20 c/i     0 miss
