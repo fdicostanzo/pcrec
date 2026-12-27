@@ -1037,10 +1037,11 @@ tests/shown/backrefs.rxt:85	--features all --encoding=utf8	285c772b295c732b5c31
 tests/shown/backrefs.rxt:99	--features all	285c772b293d5c31
 tests/shown/long_text.rxt:143		283f3a5e7c78295b61625d2a615b61625d7b31327d63
 tests/shown/long_text.rxt:154	--encoding=utf8	283f3a5e7c78295b61625d2a615b61625d7b31327d63
-tests/shown/lookaround.rxt:81	--features all	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
-tests/shown/lookaround.rxt:93	--features all --encoding=utf8	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
 tests/shown/unicode_props.rxt:238	--features all --encoding=utf8	285c707b4c7d7b347d2978
 tests/shown/unicode_props.rxt:56	--features all --encoding=utf8	5c707b4c7d7b372c7d
 tests/shown/unicode_props.rxt:76	--features all --encoding=utf8	5c707b4c7d7b382c7d
 # pinregen K262, lane k262late (2026-12-25): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/lookaround/k262_needed_proof.rxt:882	--features all --engine=vm	283f6d295e285b612d7a5d2b292b235b302d395d2b404040
+# pinregen (2026-12-27): +2 rows (corpus, census_s1.py NO_BENCH=1), -2 gone (2 re-keyed same options and hex, 0 lost)
+tests/shown/lookaround.rxt:169	--features all	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
+tests/shown/lookaround.rxt:181	--features all --encoding=utf8	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929

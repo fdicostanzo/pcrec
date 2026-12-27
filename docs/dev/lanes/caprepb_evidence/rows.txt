@@ -1,0 +1,38 @@
+[TT-6] TIMEOUT_BIN=/usr/bin/gnutimeout (default 'timeout' is not GNU coreutils; docs/testing.md "The timeout binary itself")
+[ORACLE-LINK] libpcre2 resolved: 10.46 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: 8aa97a41c677e9dc4d6f801cd7a2026f89dabc5f
+scratch root: /var/tmp/pcrec-pcrec/pcrec-mech-sabotage.lRQu5D
+
+reach reference: clean tree built at 8aa97a41c677e9dc4d6f801cd7a2026f89dabc5f (/var/tmp/pcrec-pcrec/pcrec-mech-sabotage.lRQu5D/_clean/tree)
+
+-- running S1300_step_end_not_aligned.sh --
+S1300-step-end-not-aligned	src/gen/emit_iter.c	after a non-empty match the iterator resumes at its end, not at the aligned end (K75)	findall	findall:1fail/0pass	DETECTED
+-- running S5790_group0_end_stored_signed.sh --
+S5790-group0-end-stored-signed	src/gen/emit_dfa.c	group 0 writes its end with the slot's own signed type, so gcc joins start and end into one store and the next search waits for it; no answer moves	spanstore	reach:ok(1/1),spanstore:25fail/0pass	DETECTED
+-- running S5791_fixed_group_end_stored_signed.sh --
+S5791-fixed-group-end-stored-signed	src/gen/emit_dfa.c	the per-group fill writes each end with the signed type while group 0 keeps the unsigned one; gcc joins the later groups	spanstore	reach:ok(1/1),spanstore:16fail/3pass	DETECTED
+-- running S5792_step_reads_the_end_signed.sh --
+S5792-step-reads-the-end-signed	src/gen/emit_iter.c	<p>__step reads the end with the signed type although the DFA writer stored it unsigned; where gcc inlines the search it reloads the slot	spanstore	reach:ok(1/1),spanstore:9fail/3pass	DETECTED
+-- running S5793_split_step_reads_the_end_signed.sh --
+S5793-split-step-reads-the-end-signed	src/gen/emit_vm.c	the VM emitter no longer tells the iterator that the DFA writer wrote the span of a VM-free search, so its step reads the end signed	spanstore	reach:ok(1/1),spanstore:8fail/4pass	DETECTED
+-- running S5794_stored_end_not_cast.sh --
+S5794-stored-end-not-cast	src/gen/emit_dfa.c	the value of an end is stored without its cast to the unsigned type: -Wconversion warns at every store, gcc and clang	spanstore	reach:ok(1/1),spanstore:28fail/2pass	DETECTED
+-- running S5795_fill_spells_the_end_itself.sh --
+S5795-fill-spells-the-end-itself	src/gen/emit_dfa.c	the fill writes the unsigned store by a format of its own instead of through span_store; the census counts the calls and refuses the format	stmtwriter	reach:ok(1/1),stmtwriter:6fail/1pass	DETECTED
+
+== detection matrix ==
+id                                     file                 edit                                                                                                                                                 suites run  results                               verdict
+S1300-step-end-not-aligned             src/gen/emit_iter.c  after a non-empty match the iterator resumes at its end, not at the aligned end (K75)                                                                findall     findall:1fail/0pass                   DETECTED
+S5790-group0-end-stored-signed         src/gen/emit_dfa.c   group 0 writes its end with the slot's own signed type, so gcc joins start and end into one store and the next search waits for it; no answer moves  spanstore   reach:ok(1/1),spanstore:25fail/0pass  DETECTED
+S5791-fixed-group-end-stored-signed    src/gen/emit_dfa.c   the per-group fill writes each end with the signed type while group 0 keeps the unsigned one; gcc joins the later groups                             spanstore   reach:ok(1/1),spanstore:16fail/3pass  DETECTED
+S5792-step-reads-the-end-signed        src/gen/emit_iter.c  <p>__step reads the end with the signed type although the DFA writer stored it unsigned; where gcc inlines the search it reloads the slot            spanstore   reach:ok(1/1),spanstore:9fail/3pass   DETECTED
+S5793-split-step-reads-the-end-signed  src/gen/emit_vm.c    the VM emitter no longer tells the iterator that the DFA writer wrote the span of a VM-free search, so its step reads the end signed                 spanstore   reach:ok(1/1),spanstore:8fail/4pass   DETECTED
+S5794-stored-end-not-cast              src/gen/emit_dfa.c   the value of an end is stored without its cast to the unsigned type: -Wconversion warns at every store, gcc and clang                                spanstore   reach:ok(1/1),spanstore:28fail/2pass  DETECTED
+S5795-fill-spells-the-end-itself       src/gen/emit_dfa.c   the fill writes the unsigned store by a format of its own instead of through span_store; the census counts the calls and refuses the format          stmtwriter  reach:ok(1/1),stmtwriter:6fail/1pass  DETECTED
+clean-tree run: arm-findall 19 s
+clean-tree run: arm-spanstore 2 s
+clean-tree run: arm-stmtwriter 27 s
+
+
+== mech run COMPLETE: 7 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0, other-family-skipped: 0) at 8aa97a41c677e9dc4d6f801cd7a2026f89dabc5f ==

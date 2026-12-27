@@ -1,0 +1,26 @@
+EQUAL  b'(a{1,3}){65}' 341 0 matches, libpcre2: equal
+EQUAL  b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:' 121 libpcre2: TimeoutExpired
+EQUAL  b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:' 121 libpcre2: TimeoutExpired
+EQUAL  b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:' 121 libpcre2: TimeoutExpired
+EQUAL  b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:' 121 libpcre2: TimeoutExpired
+EQUAL  b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:' 121 libpcre2: TimeoutExpired
+EQUAL  b'(?:(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(' 121 libpcre2: TimeoutExpired
+EQUAL  b'^([a-zA-Z0-9._%+-]+)+@' 341 0 matches, libpcre2: equal
+EQUAL  b'^(([a-z]+)*)+$' 341 46 matches, libpcre2: equal
+EQUAL  b'^(\\s+)*$' 31 5 matches, libpcre2: equal
+EQUAL  b'(?=([a-z]+)+@)a' 341 79 matches, libpcre2: equal
+EQUAL  b'^(?=([a-z]+)+@)a' 341 35 matches, libpcre2: equal
+EQUAL  b'^(?=([a-z]+)+@)a(?=(@))' 341 21 matches, libpcre2: equal
+EQUAL  b'\\A(?=([a-z]+)+@)a(?=(@))' 341 21 matches, libpcre2: equal
+EQUAL  b'\\G(?=([a-z]+)+@)a(?=(@))' 341 21 matches, libpcre2: equal
+EQUAL  b'^(?!([a-z]+)+#)a(?=(@))' 341 0 matches, libpcre2: equal
+EQUAL  b'(?=([a-z]+)+@)a(?=(@))' 341 57 matches, libpcre2: equal
+EQUAL  b'(?:a+)+(?=([ab]*a)+b)(@)$(?=(\\n))' 341 0 matches, libpcre2: equal
+EQUAL  b'^(?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))' 341 0 matches, libpcre2: equal
+EQUAL  b'(?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))' 341 0 matches, libpcre2: equal
+EQUAL u b'^(?=([a-z]+)+\xc3\xa9)a(?=(\xc3\xa9))' 341 21 matches, libpcre2: equal
+EQUAL u b'([a-z]+)+\xc3\xa9$(?=(\\n))' 341 10 matches, libpcre2: equal
+EQUAL  b'\\G(?!(b+)+#)a(?=(@))' 341 0 matches, libpcre2: equal
+EQUAL u b'\\G(?!(b+)+#)a(?=(@))' 341 0 matches, libpcre2: equal
+EQUAL  b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:' 341 libpcre2: TimeoutExpired
+asked 25 of 25

@@ -5838,7 +5838,6 @@ tests/shown/long_text.rxt:61		285b612d7a5d2b2940
 tests/shown/long_text.rxt:73	--encoding=utf8	285b612d7a5d2b2940
 tests/shown/long_text.rxt:85		5b612d7a5d2b40283f3a5b612d7a5d2b40292a5b612d7a5d2b5b205d
 tests/shown/long_text.rxt:95	--encoding=utf8	5b612d7a5d2b40283f3a5b612d7a5d2b40292a5b612d7a5d2b5b205d
-tests/shown/lookaround.rxt:116	--features all --encoding=utf8	283f3d285b612d7a5d2b292b402961
 tests/shown/lookaround.rxt:15	--features all --encoding=utf8	5c645c4b5c64
 tests/shown/lookaround.rxt:25	--features all	283f3c3d5c64295c64
 tests/shown/lookaround.rxt:35	--features all --encoding=utf8	283f3c3d5c64295c64
@@ -5847,8 +5846,6 @@ tests/shown/lookaround.rxt:5	--features all	5c645c4b5c64
 tests/shown/lookaround.rxt:54	--features all --encoding=utf8	283f3c3d5b67475d295b6a6b715d74
 tests/shown/lookaround.rxt:63	--features all	283f3a283f3c3d71297c283f3c3d7629295b51585a5d6f6e5b64445d
 tests/shown/lookaround.rxt:72	--features all --encoding=utf8	283f3a283f3c3d71297c283f3c3d7629295b51585a5d6f6e5b64445d
-tests/shown/lookaround.rxt:81	--features all	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
-tests/shown/lookaround.rxt:93	--features all --encoding=utf8	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
 tests/shown/non_ascii.rxt:14	--encoding=utf8	5bc3a02dc3b65d2b40
 tests/shown/non_ascii.rxt:23		5bc3a9c3a8c3aa5d7b337d
 tests/shown/non_ascii.rxt:32	--encoding=utf8	5bc3a9c3a8c3aa5d7b337d
@@ -6188,3 +6185,15 @@ tests/shown/search_loops.rxt:513	--features all --encoding=utf8	283f3c74696d6573
 tests/shown/search_loops.rxt:61	--features all --encoding=utf8	285c6429285c6429285c6429
 tests/shown/search_loops.rxt:78	--features all	285b5b3a75707065723a5d5d7b327d295c62
 tests/shown/search_loops.rxt:90	--features all --encoding=utf8	285b5b3a75707065723a5d5d7b327d295c62
+# pinregen (2026-12-27): +11 rows (corpus, census_s1.py NO_BENCH=1), -3 gone (3 re-keyed same options and hex, 0 lost)
+tests/shown/lookaround.rxt:105	--features all	283f3c3d69643d29285c642b29
+tests/shown/lookaround.rxt:117	--features all --encoding=utf8	283f3c3d69643d29285c642b29
+tests/shown/lookaround.rxt:129	--features all	283f3c3d283f3c21782961612962
+tests/shown/lookaround.rxt:139	--features all --encoding=utf8	283f3c3d283f3c21782961612962
+tests/shown/lookaround.rxt:149	--features all	283f3c3d283f3c3d782961612962
+tests/shown/lookaround.rxt:159	--features all --encoding=utf8	283f3c3d283f3c3d782961612962
+tests/shown/lookaround.rxt:169	--features all	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
+tests/shown/lookaround.rxt:181	--features all --encoding=utf8	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
+tests/shown/lookaround.rxt:204	--features all --encoding=utf8	283f3d285b612d7a5d2b292b402961
+tests/shown/lookaround.rxt:81	--features all	283f3c3d666f6f29286261727c62617a29
+tests/shown/lookaround.rxt:93	--features all --encoding=utf8	283f3c3d666f6f29286261727c62617a29

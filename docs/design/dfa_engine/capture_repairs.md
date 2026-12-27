@@ -235,10 +235,19 @@ a loop over `rx_search`.
   `rx__one_local` 229. The search functions differ in 7 at most. In `b|c` it is two zeroing stores for one 16-byte store, and swapped comparisons.
 - The step's read causes most of it: with the write alone 970 differ, but then the 51 reloads stay. Four other spellings of the read were no better (`step_diff.txt`).
 - Joins in search and iterator functions, default DFA artifacts: 88 patterns before, 0 after.
+- **The final text** (lane caprepb, corpus of 7,337 with four new shown patterns; `docs/dev/lanes/caprepb_evidence/sweep.txt`): 546 splits, joined 258 before
+  and 0 after at -O2 and at -O3. The default counts are the table's. With the new spellings undone every artifact equals the base's, but for ten
+  patterns whose WHY string states the size of an attempt over a size cap: it names 60 bytes more. No route moved.
+- **The 41 longer bodies** are listed there by pattern, with the functions that grew. 15 are `a?` and its like, +11 lines in `rx_next_n`: in `a?`
+  gcc writes one exit of the loop twice. 17 are +1 or +2; in the one read (`x.y` in utf8) only registers and the order of moves
+  differ. The largest are `(*UCP)\b\w*` in utf8 and its two like (+26), `a|` in utf8 (+17) and
+  `(?<=[éà])[éà](?=[éà])` in utf8 (+14). For the night: these three and `a?`.
 - Both are program text only: `abi` stays 121 and (B) is re-pinned (D207). R1 moves nearly every pinned DFA artifact, so it lands alone.
 - Spec: none for R1. For R2 one sentence in `match_api.md` §6.3.4 where the `handoff` row says that the state is re-seeded. No flag: neither form adds work to a search.
 
 ## 5. Units
+
+R1 is built (lane caprepb, `docs/dev/lanes/caprepb_report.md`).
 
 | unit | what | size | needs |
 |---|---|---|---|
