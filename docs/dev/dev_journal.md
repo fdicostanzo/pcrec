@@ -30037,3 +30037,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 06:28 lane/libmem 01d8ed82f: test-rxtsource 348/0 on the box, S5311 DETECTED (2 fail) under the 1 GB limit; S3796 and S5311 sent to the cloud there (libmem). Small critic r399 (sonnet) before it lands. Pushed f76e8fca2 after main CI GREEN on 3c372adf0.
 - 06:30 k264b cloud test GREEN at 7c52f53ac (run 52098321836); its mechrows still running.
 - 06:30 r399 (sonnet, small): LAND, 0 high/medium, 2 low accepted; no other existing row loops in tests/rxtsource. Merging lane/libmem.
+- 06:40 libmem mechrows GREEN (S3796 and S5311, run 52101646655): the shard that lost its machine now finishes. LANDED as 4dcfa7bb9; push waits for main CI.
