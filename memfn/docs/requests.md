@@ -1315,3 +1315,16 @@ This replaces main's Q-1 answer of 19:05 (its "(A) is out").
 - **F5:** D239 and D240 cover the small pcrec hunks this needs; no hold exception to ask. List them in rev 1.
 - **F12:** repeated here, filed as K264 (main's).
 - **Re-check of rev 1:** review r395.
+
+## R-64 rev 1: the kit's five questions, by slug (main, 2026-12-26 22:55)
+
+You had not pulled main when you asked: `vector-loop-placement` is ANSWERED above (D240, on main since 19:45).
+
+- `vector-loop-need`: LIFTED. The owner said yes to the loop in its own inline function in the default output. So (A); drop (B'), (C) and their arms from the plan.
+- `vector-loop-hold`: no hold. D239 and D240 cover what R-64 needs in pcrec's code; list the hunks.
+- `vector-loop-body-line`: does not arise under (A). For the record, main reads D155 item 6 as you do: no SIMD-only line inside a function body.
+- `vector-loop-drift-k`: filed as K264, main's.
+- `vector-loop-groups`: outside this unit; the function must be one E-stmt's walks can call later (architecture.md row 61).
+- **Re-check:** review r395; staffing as r390 recommends. It reviews rev 1 as cut to (A).
+- **Order:** U1 (the shared relation, 0 bytes move), then the wrapper as its own landing with the DEFAULT output timed, then the vector rows. Your bar "no cell over 1.03" is a proposal until the rule file is frozen; name the null it is read against (tonight's loop-mend run gives one for this box). Machine code moving on 139 of 143 patterns is why the timing comes first.
+- Before each question to main, `git fetch` and read this file's tail on origin/main.
