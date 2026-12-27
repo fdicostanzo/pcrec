@@ -260,8 +260,10 @@ read_artifact() {
         # with that start); no machine runs in it
         /capture_spans\[0\]\[0\] = \(ptrdiff_t\)scan_position; capture_spans\[0\]\[1\] = \(ptrdiff_t\)scan_position \+ [0-9]+;/ \
                                                { cover = 1 }                    # emit_cover
-        /const void \*q = memchr\(subject \+ start, /   { pf_at = 1 }           # emit_attempt: D63 attempt skip
-        /const void \*q = memchr\(subject \+ scan_position, / {                 # emit_unanchored: the memchr arm
+        # R-66: the kit tests the start byte ahead of the memchr (the optional
+        # group; --memfn=no-pf-own-byte writes the bare call)
+        /const void \*q = (start < subject_length && subject\[start\] == [0-9]+ \? subject \+ start : )?memchr\(subject \+ start, /   { pf_at = 1 }   # emit_attempt: D63 attempt skip
+        /const void \*q = (subject\[scan_position\] == [0-9]+ \? subject \+ scan_position : )?memchr\(subject \+ scan_position, / {   # emit_unanchored: the memchr arm
                                                  pf_mc = 1
                                                  if ($0 ~ /subject_length - 1 - scan_position\)/) bnd = 1 }
         /!rx_can_begin_match\[subject\[scan_position\]\]/ {                     # emit_unanchored: the bitmap arm

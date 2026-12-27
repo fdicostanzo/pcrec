@@ -284,6 +284,15 @@ MEMFN_CLASS = {
         {("byte", "c-default"): 159, ("byte", "c-vm"): 7, ("utf8", "c-default"): 186, ("utf8", "c-vm"): 3},
         [(e, st, w) for e in ("byte", "utf8")
          for st, w in (("c-default", b"((?<*a)z)"), ("c-vm", b"(?<=q.)ab"))]),
+    # pf-own-byte (R-66, lane r66build, D243; memfn/src/options.def): the prefilter memchr
+    # rows' own-byte test. DIFFER at both layers (scalar rows: BASE-vs-TIP movers identical at
+    # none/x86-64/x86-64-v3/armv8-a). MEASURED (`--measure`, the landing build, 6879 distinct
+    # corpus patterns, both layers identical): 979 byte / 1099 utf8 on c-default, 0 on c-vm (the
+    # VM hat's seek is never a memchr, row D1w); the same counts as emit_sweep's one-binary arm.
+    # Floors AT the measure; witness `a+`, a corpus pattern.
+    **{("pf-own-byte", ly): ("DIFFER",
+        {("byte", "c-default"): 979, ("byte", "c-vm"): 0, ("utf8", "c-default"): 1099, ("utf8", "c-vm"): 0},
+        [(e, "c-default", b"a+") for e in ("byte", "utf8")]) for ly in ("default", "simd")},
     # The five vrun rows' utf8 witnesses (lane s2axes, 2026-11-13). [RUN-POS-SET] stage 3
     # (the S2 joint landing) states a utf8 caseless `s` or `k` as a WIDE position (`[Ss\xbf]`,
     # the last byte of U+017F; `k` likewise with U+212A), so a run through one is no single RUN

@@ -700,6 +700,17 @@ DIFFER_PINS = {
     ("utf8", "--memfn=no-span-vector", "c-default"): (20, 0, b"[0-9]{25}"),
     ("byte", "--memfn=no-span-vector", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-span-vector", "c-vm"): (0, 0, None),
+    # [MEMFN] R-66 (lane r66build, D243): `pf-own-byte`'s deny gives back the
+    # bare memchr at every prefilter memchr row (pffind.c pf_memchr_use), all of
+    # them inside their caller's loop. MEASURED by this one-binary arm run at
+    # the landing build: 979 byte / 1099 utf8 on c-default (= the BASE-vs-TIP
+    # movers, every one such a site); no start stamp moves. c-vm an exact 0:
+    # the VM hat's seek is never a memchr (finder row D1w). Witness `a+`, a
+    # corpus pattern in both lists of movers.
+    ("byte", "--memfn=no-pf-own-byte", "c-default"): (979, 0, b"a+"),
+    ("utf8", "--memfn=no-pf-own-byte", "c-default"): (1099, 0, b"a+"),
+    ("byte", "--memfn=no-pf-own-byte", "c-vm"): (0, 0, None),
+    ("utf8", "--memfn=no-pf-own-byte", "c-vm"): (0, 0, None),
 }
 
 # Cells that must read EXACTLY 0 on every population (a zero holds on any
@@ -718,7 +729,9 @@ ASSERT_ZERO = {("utf8", "--memfn=no-pair-price", "c-default"),   # no byte-rate,
     (base, "--memfn=no-" + row, "c-vm")
     for base in ("byte", "utf8") for row in ("fd-pres-g1", "fd-pres-pick")} | {
     # R-47 U2: the vector span is a window walk's; under --engine=vm there is none
-    (base, "--memfn=no-span-vector", "c-vm") for base in ("byte", "utf8")}
+    (base, "--memfn=no-span-vector", "c-vm") for base in ("byte", "utf8")} | {
+    # R-66: the VM hat's seek is never a memchr (row D1w)
+    (base, "--memfn=no-pf-own-byte", "c-vm") for base in ("byte", "utf8")}
 
 # The NULL arm: the flag is empty, so BASE+FLAG is BASE's argv and the
 # DIFFER count must be exactly 0 (a deterministic compiler). It proves the
@@ -4148,7 +4161,7 @@ IDENT_MEMFN = ("vrun-w32", "vrun-w16", "vrun-kb", "vrun-trim", "vrun-pad",
                "precheck-assign-byte", "fd-d1", "fd-pres-g1",
                "fd-pres-pick", "lone-byte", "pres-set-lead", "pair-price", "text-first",
                "window-search", "window-skip",
-               "run-verify-wide", "pres-ctx")  # R-38 Part D: a gate whose REF predates it skips it
+               "run-verify-wide", "pres-ctx", "pf-own-byte")  # R-38 Part D: a gate whose REF predates it skips it
 # EXEMPT from the DELIVER witness: the arm removes the composition artifacts
 # the witness needs (no composition stream, so no cross-group SET pair). Its
 # byte identity is checked on IDENT_NOCOMP; the composition stream rides the

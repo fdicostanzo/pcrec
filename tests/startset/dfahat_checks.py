@@ -102,7 +102,9 @@ CLASS_DENY = ["-fno-req-byte", "-fno-req-run", "-fno-hyb-reseed", "-fno-scan-edg
 STAMP = re.compile(r'^#define RX_(\w+) +(.*)$', re.M)
 TABLE = "static const unsigned char rx_start_bytes[256] = {"
 FIND_SET = "!rx_start_bytes[subject[scan_position]]"
-FIND_MEMCHR = re.compile(r'^ *size_t skip_from = scan_position;\n *const void \*q = memchr\(subject \+ scan_position, (\d+), ', re.M)
+# R-66: the kit tests the start byte ahead of the memchr (the optional group;
+# --memfn=no-pf-own-byte writes the bare call)
+FIND_MEMCHR = re.compile(r'^ *size_t skip_from = scan_position;\n *const void \*q = (?:subject\[scan_position\] == \d+ \? subject \+ scan_position : )?memchr\(subject \+ scan_position, (\d+), ', re.M)
 DECL = "size_t skip_from = scan_position;"
 RESEED = re.compile(r'^ *if \(scan_position > skip_from\) forward_state = rx_forward_seed_state\[rx_forward_byte_class\[subject\[scan_position - 1\]\]\];$', re.M)
 # The prefilter block: `if (forward_state == N && last_accept_position == (size_t)-1) {`

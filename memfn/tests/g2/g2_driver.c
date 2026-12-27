@@ -143,6 +143,13 @@ static long fd_sites[NFID], fd_checks[NFID], fd_sfail[NFID];
 static long pf_sites[5], pf_checks[5], pf_pos[5], pf_over[5], pf_fail[5];
 static long pfe_sites[G2_NPFE], pfe_checks[G2_NPFE], pfe_pos[G2_NPFE], pfe_sfail[G2_NPFE];
 static long tb_sites, tb_checks, tb_faults;
+/* R-66 (pffind.c own_byte_test): the OWN-BYTE subjects of a PF or MLINE
+ * site whose one term is a SET (run_own_byte): sites, checks, the answers
+ * found AT lo (the term's byte at lo itself, the answer lo + k for a term k
+ * bytes below the candidate) and those found PAST it (the byte at lo not a
+ * member, a member further on). `own_mode` marks the checks run there. */
+static long own_sites, own_checks, own_at, own_past;
+static int own_mode;
 
 static int lab_index(const char *l)
 {
@@ -512,6 +519,12 @@ static void check(g2_fn fn, const uint8_t *subj, size_t n, size_t lo, size_t fl,
             int li = lab_index(cur->label);
             if (li >= 0 && cur->npred <= 40) { lab_small[li]++; if (pos) lab_pos[li]++; }
             if (cur->fam < G2_NFAM) { fam_checks[cur->fam]++; fam_pos[cur->fam] += pos; }
+            if (own_mode) {
+                size_t k_ = (size_t)-(long long)cur->preds[0].t[0].off;
+                own_checks++;
+                own_at += pos && o.res == lo + k_;
+                own_past += pos && o.res > lo + k_;
+            }
             if (cur->pfcell && cur->pfcell < 5) {
                 pf_checks[cur->pfcell]++;
                 pf_pos[cur->pfcell] += pos;
@@ -1242,6 +1255,40 @@ static const g2_pred W3S_PRED = { 3, G2_REQ, {
     { G2_T_SET, G2_REQ, 2, { [12] = 8 }, 0, NULL, NULL },      /* {'c'} */
 } };
 
+/* R-66's subjects (no RNG draw: every stream holds): a site of the PF or
+ * MLINE family whose one term is a SET at offset k <= 0 is run over two
+ * subjects of each length 1..20 and 64, from EVERY lo in [0, n]: RUN, every
+ * byte the set's first member, so each lo's own byte is the byte sought and
+ * the next lo is again (the restart a caller's loop makes, again and again);
+ * FAR, every byte outside the set but the last, so the byte at lo is never
+ * the one sought and a hit lies further on. Each answer is held to the
+ * reference as every other check is (`check`); `own_mode` counts them. */
+static void run_own_byte(const g2_site *d)
+{
+    if ((d->fam != G2_FAM_PF && d->fam != G2_FAM_MLINE) || d->pend || d->npred != 1 ||
+        d->preds[0].nterm != 1 || d->preds[0].t[0].kind != G2_T_SET || d->preds[0].t[0].off > 0 ||
+        d->reverse)
+        return;
+    const uint8_t *set = d->preds[0].t[0].set;
+    int in = -1, out = -1;
+    for (int b = 0; b < 256; b++) {
+        if (in < 0 && set_has(set, (unsigned)b)) in = b;
+        if (out < 0 && !set_has(set, (unsigned)b)) out = b;
+    }
+    if (in < 0 || out < 0) return;
+    uint8_t subj[64];
+    own_mode = 1;
+    for (size_t n = 1; n <= 64; n = n < 20 ? n + 1 : 64) {
+        for (int far = 0; far < 2; far++) {
+            for (size_t i = 0; i < n; i++) subj[i] = (uint8_t)(far && i + 1 < n ? out : in);
+            for (size_t lo = 0; lo <= n; lo++) instance(subj, n, lo, d->floor_null ? 0 : lo, -1);
+        }
+        if (n == 64) break;
+    }
+    own_mode = 0;
+    own_sites++;
+}
+
 static void run_site(const g2_site *d)
 {
     if (d->op == G2_OP_MISM) { run_mismatch(d); return; }
@@ -1366,6 +1413,7 @@ static void run_site(const g2_site *d)
             if (d->lo_over) instance(subj, n, n + 1 + rn(8), pick_fl(n + 1, n), -1);
         }
     }
+    run_own_byte(d);
     if (d->pend) {
         if (d->pfedge < G2_NPFE) { pfe_sites[d->pfedge]++; pfe_sfail[d->pfedge] += cur_fail > 0; }
         pd_sites[d->pend]++;
@@ -1831,6 +1879,8 @@ int main(int argc, char **argv)
             miss++;
         }
     }
+    printf("G2 own-byte (R-66): sites %ld checks %ld at-lo %ld past-lo %ld\n", own_sites, own_checks, own_at, own_past);
+    if (!own_sites || !own_at || !own_past) { printf("G2 coverage MISSING: own-byte subjects (a hit at lo, and one past it)\n"); miss++; }
     for (int e = 1; e < G2_NPFE; e++)
         if (e == G2_PFE_TABBAD)
             printf("G2 pf edge %s: sites %ld checks %ld faults %ld (answer undefined: only a fault is checked)\n",

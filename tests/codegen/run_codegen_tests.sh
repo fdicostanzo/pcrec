@@ -316,7 +316,7 @@ if gen ordnoeol '[01]*1[01]{8}'; then
     # accessor block. What this rule pins (the probe's POSITION relative to the
     # prefilter) is unchanged; only its spelling moved, once.
     acc_line=$(grep -nE 'if \(rx_forward_accepts\(rx_forward_is_accepting, forward_state\)\) last_accept_position = scan_position;' "$WORKDIR/ordnoeol.body" | head -1 | cut -d: -f1)
-    pre_line=$(grep -nE 'const void \*q = memchr' "$WORKDIR/ordnoeol.body" | head -1 | cut -d: -f1)
+    pre_line=$(grep -nE 'const void \*q = (.* : )?memchr' "$WORKDIR/ordnoeol.body" | head -1 | cut -d: -f1)
     if [ -n "${acc_line:-}" ] && [ -n "${pre_line:-}" ] && [ "$acc_line" -lt "$pre_line" ]; then
         ok "M2.12: non-EOL path keeps accept BEFORE scan avoidance (the fast order)"
     else

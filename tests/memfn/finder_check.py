@@ -233,12 +233,13 @@ B3B_PRES = {
     # member: the run untested by PD, the member the set's pick at the HEAD
     "fd-PD":     [("0", "P3", "v1p0m1o0"), ("1", "PD", "v0p0m0o0")],
 }
-# K: site -> (the deciding row, a text signature regex the row's pick writes)
+# K: site -> (the deciding row, a text signature regex the row's pick writes;
+# the memchr rows test lo's own byte first since R-66)
 B2_ROUTES = {
-    "byte1t":  ("D1",  r"^    if \(scan_position >= subject_length\) return 0;\|    const void \*q = memchr\(subject \+ scan_position, 120, subject_length - scan_position\);\|    if \(!q\) return 0;\|"),
+    "byte1t":  ("D1",  r"^    if \(scan_position >= subject_length\) return 0;\|    const void \*q = subject\[scan_position\] == 120 \? subject \+ scan_position : memchr\(subject \+ scan_position, 120, subject_length - scan_position\);\|    if \(!q\) return 0;\|"),
     "byte1vm": ("D1w", r"^    while \(scan_position < subject_length && !\w+\[subject\[scan_position\]\]\) scan_position\+\+;\|    if \(scan_position >= subject_length\) return 0;\|$"),
-    "hat1":    ("D1",  r"^    if \(scan_position \+ 1 < subject_length\) \{\|        size_t skip_from = scan_position;\|        const void \*q = memchr\(subject \+ scan_position, 120, subject_length - 1 - scan_position\);.*\|        if \(scan_position > skip_from\) state = 1;\|    \}\|$"),
-    "mline":   ("D1c", r"^    const void \*q = memchr\(subject \+ scan_position, 10, subject_length - scan_position\);\|    if \(!q\) break;\|    scan_position = .*\+ 1;\|$"),
+    "hat1":    ("D1",  r"^    if \(scan_position \+ 1 < subject_length\) \{\|        size_t skip_from = scan_position;\|        const void \*q = subject\[scan_position\] == 120 \? subject \+ scan_position : memchr\(subject \+ scan_position, 120, subject_length - 1 - scan_position\);.*\|        if \(scan_position > skip_from\) state = 1;\|    \}\|$"),
+    "mline":   ("D1c", r"^    const void \*q = scan_position < subject_length && subject\[scan_position\] == 10 \? subject \+ scan_position : memchr\(subject \+ scan_position, 10, subject_length - scan_position\);\|    if \(!q\) break;\|    scan_position = .*\+ 1;\|$"),
 }
 QUERY_FLOOR = 39
 
@@ -794,6 +795,18 @@ def check_routing(fx, fxt):
     (ok() if rt == "D1w" and re.search(B2_ROUTES["byte1vm"][1], text) else
      bad("--memfn=no-fd-d1: byte1t decided by %s with %r, not D1w's walk ([rev3 A17])"
          % (rt, text)))
+    # R-66 (pffind.c own_byte_test): the memchr rows test lo's own byte first; the
+    # deny `pf-own-byte` gives back the bare call on each of them, the same row deciding
+    bare = {
+        "byte1t": r"\|    const void \*q = memchr\(subject \+ scan_position, 120, subject_length - scan_position\);\|",
+        "hat1":   r"\|        const void \*q = memchr\(subject \+ scan_position, 120, subject_length - 1 - scan_position\);",
+        "mline":  r"^    const void \*q = memchr\(subject \+ scan_position, 10, subject_length - scan_position\);\|",
+    }
+    for site, sig in bare.items():
+        rc, rt, text, _ = fd_routed(fx, site, "no-pf-own-byte")
+        (ok() if not rc and rt == B2_ROUTES[site][0] and re.search(sig, text) else
+         bad("--memfn=no-pf-own-byte: %s decided by %s with %r, not row %s's bare memchr (R-66)"
+             % (site, rt, text, B2_ROUTES[site][0])))
 
 
 # ---- M ----------------------------------------------------------------------

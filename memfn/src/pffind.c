@@ -244,7 +244,28 @@ static void moved_close(mf_sink *o, const char *ind, const mf_hooks *h)
     if (h->moved) kit_out(o, "%sif (%s > skip_from) %s\n", ind, h->result, h->moved);
 }
 
-/* `const void *q = memchr(s + lo, b, n[ - 1] - lo);` then the store: on the
+/* Writes the test of lo's own byte in front of the memchr (R-66, D243):
+ * `s[lo] == b ? s + lo : `, so a hit AT lo is answered without the call.
+ * Every use of this text is reached again within one search: it is the
+ * E-stmt rendering of LIBC and LIBC_BACK, whose stream is S-caller (the
+ * caller's loop restarts at c + 1, window_ren.c), and each caller puts it
+ * inside the loop that re-enters it (the DFA scan's and the landmark walk's
+ * `for (;;)`, the (?m)^ attempt loop; the VM hat's entry seek is never a
+ * memchr: D1 declines the seek role). There the next restart often lands on
+ * the byte sought, and the call's answer "here" is what the next step waits
+ * for. The read is in range where the site's empty range is proven away
+ * before the search (EXCLUDED, MISS, NOP: pcrec's guard or the kit's); an
+ * AT_N range (pf_memchr_back) may have lo == n, so `lo < n && ` guards it.
+ * Denied (`--memfn=no-pf-own-byte`), nothing is written: the bare memchr. */
+static void own_byte_test(mf_sink *o, const site_rec *r, const mf_hooks *h, int b)
+{
+    if (kit_opt_denied(r->site.opts, "pf-own-byte")) return;
+    if (r->site.empty == MF_EMPTY_AT_N) kit_out(o, "%s < %s && ", h->lo, h->n);
+    kit_out(o, "%s[%s] == %d ? %s + %s : ", h->s, h->lo, b, h->s, h->lo);
+}
+
+/* `const void *q = [own byte ? s + lo : ]memchr(s + lo, b, n[ - 1] - lo);`
+ * (own_byte_test) then the store: on the
  * unbounded rows a NULL `q` runs pcrec's on_miss and a hit is stored (plus
  * k on pf_memchr_back, whose term sits k = 1 byte below the candidate: the
  * found byte is the candidate's predecessor); on the bounded row the hit or
@@ -271,8 +292,10 @@ static int pf_memchr_use(mf_art *art, uint32_t handle, const mf_hooks *h,
         ind = in4;
     }
     if (r->site.end_back == 1) moved_open(o, ind, h);
-    kit_out(o, "%sconst void *q = memchr(%s + %s, %d, %s%s - %s);\n",
-            ind, h->s, h->lo, b, h->n, r->site.end_back ? " - 1" : "", h->lo);
+    kit_out(o, "%sconst void *q = ", ind);
+    own_byte_test(o, r, h, b);
+    kit_out(o, "memchr(%s + %s, %d, %s%s - %s);\n",
+            h->s, h->lo, b, h->n, r->site.end_back ? " - 1" : "", h->lo);
     if (r->site.end_back == 0) {
         if (!h->on_miss)
             return kit_fail(art, "pf_memchr: needs the on_miss hook");

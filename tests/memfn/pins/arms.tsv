@@ -92,9 +92,9 @@ runcmp	run-overlap3	use	94	ef6195b50ed3a6ec516f47029da25d76510c48516a7263327825e
 generic	pf-decline-not-in-place	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 generic	pf-decline-not-in-place	use	462	e61770533f87960b83434741a6621bc22f47eae85fa02b8076e221a4c61eaa06
 pf_memchr	pf-memchr-bounded	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-pf_memchr	pf-memchr-bounded	use	207	888d3ffa8853dc8c626b7a5ff8072c54541c3cc7e672b88ec8207506ecf7fd9d
+pf_memchr	pf-memchr-bounded	use	265	1cd7ba6902f4caf09f26c5cd9f4a71728e32cbd518c1ee856de2f6a2864588e2
 pf_memchr	pf-memchr	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-pf_memchr	pf-memchr	use	178	c16f7c6383bcf64ce14cd7cbd11854f78bb8f86f562895fce8ca34213e471801
+pf_memchr	pf-memchr	use	236	d12549a863cacaee7e1673774cfc261ca720b62efb8bb4f50be55c77bb0708b2
 pf_walk	pf-walk-bounded	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 pf_walk	pf-walk-bounded	use	102	b73bb61eedf0c21f04d1c2ba3242076e8a6d5b840867fd2940e6cd098cf9ff1a
 pf_walk	pf-walk	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -109,7 +109,7 @@ pf_walk	pf-walk	use	98	f7ae369e6c2d6edfcf23924004c778592d40cd5c763258e43691b0998
 # selection (define|use gate), where it used to pick pf_memchr and be refused
 # at the use (finding 3).
 pf_memchr	pf-memchr-ret-pred	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-pf_memchr	pf-memchr-ret-pred	use	178	c16f7c6383bcf64ce14cd7cbd11854f78bb8f86f562895fce8ca34213e471801
+pf_memchr	pf-memchr-ret-pred	use	236	d12549a863cacaee7e1673774cfc261ca720b62efb8bb4f50be55c77bb0708b2
 pf_walk	pf-walk-preds	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 pf_walk	pf-walk-preds	use	98	f7ae369e6c2d6edfcf23924004c778592d40cd5c763258e43691b09982220eac
 generic	pf-emit-result-decl	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -152,7 +152,7 @@ generic	adv-vmspan	use	147	5b42d35420f0b32ef300ede24b653020b450782583e17fdfe7ed8
 # take (empty MISS), rendered by generic with its read-bounded loop (Q-R7-1:
 # `<= n`). run_arm_pins.sh check 9 runs both.
 pf_memchr	pf-memchr-back	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-pf_memchr	pf-memchr-back	use	178	20480da00d31b3e3bb0d69d4b95c296dc42ce5f6ed5cb5207a7b6e1f3e8cd05e
+pf_memchr	pf-memchr-back	use	245	02ec07257d27cbfe6138d749f3b4d800193c95f3a57d0f1806c59f0343babc76
 generic	find-back-reaches-n	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 generic	find-back-reaches-n	use	387	b5b36a42fddb9ab59e4f8e8fb27902debdbdbb94827a05910e6986c2e64746c3
 # M7 prep (R-8, MF_VOCAB 3, MF_SITE_ABI 7): the MISMATCH (F8), the encoding
@@ -240,3 +240,7 @@ precheck	pctx-member	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca4959
 precheck	pctx-member	use	626	47bca532dee9ed2a5712c1eab7818b168e7dc3d2aae67eeb515676a0909d491b
 precheck	pctx-member-deny	def	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 precheck	pctx-member-deny	use	339	fa7aedb7b62f47d1fa0283c3bab14c3ad4013717732e63005ec056eacfe779cc
+# r66build RE-PINNED (R-66, D243; the kit's request ledger): the four pf_memchr use rows
+# (pf-memchr, pf-memchr-ret-pred, pf-memchr-bounded, pf-memchr-back): pf_memchr_use now tests the
+# byte at lo before the memchr (`s[lo] == b ? s + lo : memchr(..)`, `lo < n && ` first on the AT_N
+# back row), its deny `--memfn=no-pf-own-byte`. Digests are this script's own output at the change.

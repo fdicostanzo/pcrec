@@ -206,6 +206,14 @@ FLOOR_LOOPX_MUT=115      # W2 mutation 8: LOOP_EXIT sites mutated (measured 130;
 #     that fell through (441k)
 FLOOR_RB_SITES=410;   FLOOR_RB_CHECKS=1500000; FLOOR_RB_PLANT_N=270000; FLOOR_RB_HIT_N=98000
 FLOOR_ATN_SITES=410;  FLOOR_ATN_CHECKS=1480000; FLOOR_ATN_LO_N=48000
+# R-66 (lane r66build, D243): the prefilter memchr rows' own-byte test (pffind.c own_byte_test).
+# g2_driver.c run_own_byte: every PF/MLINE one-byte site, RUN subjects (each byte the sought one:
+# the hit IS lo, the test's taken arm) and FAR subjects (the hit is the last byte: the memchr arm),
+# every lo in [0, n] (lo == n reaches the AT_N guard). Deterministic (no RNG draws), so the counts
+# do not depend on the seed; they move with the site stream pcrec sends. Measured 2026-12-27 on the
+# Mac (gcc-16, quick tier, lane/memfn-r66): sites 633, checks 763566, at-lo 360107, past-lo 233630;
+# floors ~10% under.
+FLOOR_OWN_SITES=570; FLOOR_OWN_CHECKS=687000; FLOOR_OWN_AT=324000; FLOOR_OWN_PAST=210000
 FLOOR_LX_SITES=115;   FLOOR_LX_CHECKS=420000;  FLOOR_LX_BREAK=23000; FLOOR_LX_FALL=390000
 # lane g2m7, MF_SITE_ABI 7: MF_OP_MISMATCH (R-8, M7). G2 GENERATES the fold maps (identity, ASCII /
 # Latin-1 lower, upper, per-pair random representative, and a bijection after a representative: the
@@ -868,6 +876,15 @@ EOF_PF
         [ "$3" -ge "$FLOOR_ATN_LO_N" ]   || note_fail 1 "$cc: AT_N checks with lo == n $3 < floor $FLOOR_ATN_LO_N"
     else
         note_fail 1 "$cc: no 'G2 AT_N' census line in $log"
+    fi
+    set -- $(grep '^G2 own-byte (R-66)' "$log" | sed 's/.*sites \([0-9]*\) checks \([0-9]*\) at-lo \([0-9]*\) past-lo \([0-9]*\)$/\1 \2 \3 \4/')
+    if [ $# = 4 ]; then
+        [ "$1" -ge "$FLOOR_OWN_SITES" ]  || note_fail 1 "$cc: own-byte (R-66) sites $1 < floor $FLOOR_OWN_SITES"
+        [ "$2" -ge "$FLOOR_OWN_CHECKS" ] || note_fail 1 "$cc: own-byte (R-66) checks $2 < floor $FLOOR_OWN_CHECKS"
+        [ "$3" -ge "$FLOOR_OWN_AT" ]     || note_fail 1 "$cc: own-byte (R-66) answers AT lo (the test's arm) $3 < floor $FLOOR_OWN_AT"
+        [ "$4" -ge "$FLOOR_OWN_PAST" ]   || note_fail 1 "$cc: own-byte (R-66) answers PAST lo (the memchr arm) $4 < floor $FLOOR_OWN_PAST"
+    else
+        note_fail 1 "$cc: no 'G2 own-byte (R-66)' census line in $log"
     fi
     set -- $(grep '^G2 loop-exit' "$log" | sed 's/.*sites \([0-9]*\) checks \([0-9]*\) break-path \([0-9]*\) fall-through \([0-9]*\)$/\1 \2 \3 \4/')
     if [ $# = 4 ]; then
