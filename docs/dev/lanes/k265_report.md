@@ -1,7 +1,5 @@
 # Lane k265: a loop never gives back before a group and its reference (K265)
 
-STATE: stopped (the box lock; the runs under "State at handoff" are owed)
-
 ## Summary
 
 `b+(k*+)\1` on `bbk` answered no match; right is 0..1. Fixed for the class, at the one place the
@@ -41,21 +39,41 @@ No skip or prefilter reads ARM B's set: `first_of` is static to the file (grep `
 **Why run_possdiff.sh missed it.** In every reference pattern it had, the group stands before the
 loop or cannot be empty, so its text never changed where the loop gave back.
 
-### A second bug, not fixed here
+### A second bug, not fixed here: K266
 
-A loop's body with two empty ways that leave a group unset first and set second.
-`(?:b(?:|())k){2}\1` on `bkbk` answers no match; libpcre2 and Python answer 0..4. Also
-`(?:b()??k){2}\1`, `(?:b(?:|(c?))k){2}\1`, `(?:b(?:|())k)+c\1`. It is right with
-`--harness=no-possessify` and wrong with `--harness=no-poss-bref-first`, so it is not ARM B: the
-test for "one way to run an iteration" (`body_admits_unique_iteration`) counts letters, not
-groups. The exact-count row is in v0.1.0-beta, and in the other two releases (read from the source,
-not run there). Shapes: `k265_evidence/second_bug.txt`. The new sweep's generator
-does not write this shape.
+A loop's body with two empty ways, the first leaving a group unset and the second setting it.
+`(?:b(?:|())k){2}\1` on `bkbk` answers no match; libpcre2 and Python answer 0..4.
+
+- **Site**: `body_admits_unique_iteration` (over `gk_build`), src/opt/possessify.c.
+- **The rule it breaks**: "there is exactly one way to run an iteration" (U1). It is decided on the
+  body's letters. An alternation of two empty branches adds no letter, so the body reads as having one
+  way, and it has two, which differ only in what they leave in the group. The proof takes "one way"
+  to mean that running the iteration again changes nothing, and `\1` can see the difference.
+- **Why `(?:|())` fails and `(?:()|)` does not**: the loop keeps the way tried FIRST. In `(?:|())`
+  that leaves group 1 unset, `\1` fails, and the second way, which would set it, is gone with the
+  loop's retry points. In `(?:()|)` the first way sets the group and `\1` matches at once.
+- **Which rows**: the exact-count row (`{2}`) and the disjoint one (`(?:b(?:|())k)+c\1`). Both read the
+  same test. Also wrong: `(?:b()??k){2}\1`, `(?:b(c?)??k){2}\1`, `(?:b(?:|(c?))k){2}\1`,
+  `(?:b(?:|())k){2}(\1|c)`. Right: `(?:b(c?)?k){2}\1`, `(?:b(?:(c)|c)k){2}\1`.
+- **Not ARM B**: right with `--harness=no-possessify`, wrong with `--harness=no-poss-bref-first`.
+  `(?:b(?:|())k)+\1` was wrong too; K265's rule covers it, because a loop sets the group.
+- **The other direction**: the harmless-cut removal reads the same test. With
+  `--harness=no-possessify`, `(?:b(?:|())k){2}+\1` answers 0..4 where libpcre2 has no match.
+- **Another reader to check**: `pcrec_uniq_iteration`, 2 calls in src/opt/revdet.c. Nothing wrong was
+  seen there.
+- **Releases**: the exact-count row is in all three (read from the source, not run there).
+
+Shapes: `k265_evidence/second_bug.txt`. The sweep's random generator does not write this shape
+(`rand_pattern`'s comment); K266's lane should let it.
 
 ## Decisions
 
 - Widen at the reference rather than ask each loop which groups it holds. Cost: a group set before
-  the loop starts loses its loop too (`(k*+)b+\1`), and so does `b+(?>(k*)\1)`. The corpus count is owed.
+  the loop starts loses its loop too (`(k*+)b+\1`), and so does `b+(?>(k*)\1)`. In the corpus
+  (927 patterns with a reference, 788 compile alone, 159 had a possessive loop) 3 patterns of before
+  this lane lose one, none of which had to: `((?=a))+\w*\1+?`, `((?!a)){0,2}\w*\g{-1}`,
+  `(?<n>(?:\b)?){0,2}\w*\g{n}` (composition_d27.rxt). Their group is always empty. The other 27 are
+  this lane's own; `b+(k*+)\1c` and `b+(?>(k*)\1)` among them did not have to. Under 20, accepted.
 - A group under a loop of one fixed count is not counted: such a loop never gives back.
 - tests/lib/p2gen.py takes `nap=1` (libpcre2 without its own auto-possessification): by default
   libpcre2 loses the match in the two-names block. That is U32's fault in a new shape, added to
@@ -69,21 +87,16 @@ does not write this shape.
 - The 61 hand shapes on the fixed build: only the second bug's `(?:b(?:|())k){2}\1` is wrong.
 - tests/possessify/refempty.rxt on the final code: 440 cases pass. On main's build 205 of them fail.
 - Sabotage anchors: none stale. `cloud_population.sh`: all kinds hold their populations.
-- NOT RUN: the sweep's own population (about 1,590 patterns), the plants S5810 to S5814, every suite.
-
+- The sweep, `run_refempty.sh`: 1,586 patterns, 3,179,930 cells, 0 wrong; 1,081 patterns also against
+  Python, 0 differ; ARM B still makes a loop possessive in 260 (floor 250). 24 s on 4 processors.
+  On main's build 526 patterns are wrong, 180 of them loops that set the group themselves. With
+  possessify denied on main's build 44 are wrong: the harmless-cut removal had read the same fact.
+- 2,486 more random patterns (`--random 2500 --seed 7`), 4,984,430 cells: 0 wrong.
+- `regen_pins.py`: nothing lost; diff committed. DFA axis on refempty.rxt: 0 undocumented refusals
+  (its FAIL lines are the whole-corpus floors, expected on one file).
+@@SUITES@@
 ## State at handoff
 
-Queued: `/var/tmp/pcrec-pcrec/scratch/k265/q.sh`, detached, waiting on the box lock since 12:01
-(label `k265-suite`). It writes, in that directory:
-
-1. `corp.out`: corpus and possdiff patterns whose possessive count moved, old build against new.
-   More than 20 lost without need: tell main before going on.
-2. `suite.out` (must be 0 wrong), `suite_old.out` (must be red), `suite_nop.out`, `rand.out` (2,500 random).
-3. `regen.out`: the corpus pins, written into the tree; commit the diff.
-4. `axes.out`, `codegen.out`, `poss.out`; their exit codes are in `q.log`.
-
-Then: set `ARMED_FLOOR` in refempty_diff.py from `suite.out` (it is 1, a placeholder); check the
-sweep takes about a minute; fill the counts in here; commit; dispatch cloud `test`, `recidentity`,
-`asan`, `axes`, and `mechrows` with S5810 to S5814, S3440, S5116, S5138, S5143, S4584, S45 to S48.
+@@CLOUD@@
 
 Rulings applied: R-x of 2026-12-27.
