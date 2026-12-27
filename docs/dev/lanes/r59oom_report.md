@@ -182,19 +182,17 @@ comparisons are in docs/dev/lanes/r59oom_evidence/basecmp/.
 | test-codegen | rc 2: K100 (python 3.9 has no `(?>`), SABCOMPILE (S-U11 pc4_check, S3602 alloc_check no recipe, S3912 gcc-16 -Werror src/ir/dfa.c:2417), the twins/empty-.text cells (`[literal/dfa/byte] empty .text` and 34 like it, `[twins-plant]`, `[twins-population]`) | rc 2: the same lines | none (identical). TT-9 was red on the tip's first run (run_nomem.sh unlisted). I fixed it (san_excluded.txt) and it is green on this run |
 | test-resource | rc 2: K260 (ld has no --wrap), F6(b) (alloc_check.c, `<malloc.h>`), ALTNF stair 600 over 320m | rc 2: K260, F6(b) | none new; the tip has a subset of base's reds |
 
-**NOT RUN on the Mac: `make test-memfn-g2` and the emit_sweep identity
-sweep (0 movers).** Both need the Mac suite lock. r61art held it from 18:15,
-and r63fix from 19:41 to past 21:35. I polled it for about two hours.
-BOILERPLATE's rule is never to idle-wait for a box slot. So both runs are
-handed to main as Linux commands (below). The argument that no byte moves:
-- The change touches only paths that run after a refused heap allocation
-  (`hp.oom`, `fa.oom`, `nbuf.oom`), plus `mf_emit`'s pass-through of a
-  nonzero rc.
-- A green compile reaches neither.
-- No text-producing code changed.
-- test-codegen's identity and stamp checks read the same at base and tip
-  (the table above).
-That is an argument, not a measurement: the sweep is owed by main.
+**Heavy legs, under the Mac suite lock** (owner r59oom, taken 22:26 and
+released after the base G2):
+
+| suite | base verdict | tip verdict | red lines that differ |
+|---|---|---|---|
+| `make test-memfn-g2` | rc 2, checks passed 70,249,053, failed 10: floor default/head 64 loops 5 < 7 (window, both legs), population kernels 40 < 96 (find-any), sites 160 < 384 (one-member), (b) rows never chosen fn/mfind-w16 and fn/mfind-w32 | rc 2, the same counts and the same lines | none (identical; docs/dev/lanes/r59oom_evidence/basecmp/test-memfn-g2.cmp) |
+| `PCREC_BOXLOCK=0 python3 scripts/emit_sweep.py --ref 4e52ae77d` | (the reference side) | `emit_sweep: DONE rc=0`, all 22 stream lines `movers=0 asymmetric=0` (population 8,858 per corpus stream), 762 s | 0 movers (docs/dev/lanes/r59oom_evidence/emit_sweep_tip.txt) |
+
+The G2 reds are the Mac's: the SIMD-off arm64 host reaches fewer w16/w32
+kernels and loop forms than the floors' Linux x86_64 measurement. They are
+the same at base.
 
 ## Patch for main
 
@@ -272,8 +270,8 @@ choice. The diffs are docs/dev/lanes/r59oom_evidence/plants/p1..p6.diff.
 ## STATE AT HANDOFF
 
 STATE: done, delivered on lane/r59oom (tip: the commit that carries this report).
-RULINGS: R1, R2 and R3 applied; R3 is the file's last entry. For R3: I had already built my own base tree when it arrived, and r61art's base_verdicts.txt did not exist. For R2: alloc_check is not run on Darwin; the Linux commands are below.
-OWED: none (box-queue sense). The Linux checks below are main's at merge, because the brief and R1 assign them there. None of them is queued by this lane.
+RULINGS: R1 through R4 applied; R4 is the file's last entry. Per R4, tip G2 and emit_sweep ran on the Mac under the suite lock, which I took at 22:26 and have released (Validation). For R3: I had built my own base tree before it arrived, and r61art's base_verdicts.txt did not exist. For R1: alloc_check is not run on Darwin; its Linux commands are below.
+OWED: none. The Linux checks below are main's at merge: alloc_check (R1), the mech rows, and the full suite. None of them is queued by this lane.
 
 The Linux commands for main (dev box, in a checkout of lane/r59oom), with
 what each should show:
@@ -294,11 +292,8 @@ what each should show:
 3. `make test-memfn-link`: 13 passed / 0 failed, with the R-59 line.
 4. The re-anchored row: `bash tests/mech/run_sabotage_matrix.sh S3250`.
    Expect DETECTED (memfnfinder).
-5. The two runs the Mac lock kept from me:
-   `make test-memfn-g2` (expect green, with the floors held), and
-   `python3 scripts/emit_sweep.py --ref 4e52ae77d` from the lane checkout
-   (expect `emit_sweep: DONE rc=0` and 0 movers on every stream). A mover is
-   a STOP: send it back to the kit.
+5. `make test-memfn-g2` on Linux. Expect it green, the floors held (on the Mac
+   it is red at base and tip alike; see Validation).
 6. After the mapping: `bash tests/mech/run_sabotage_matrix.sh S5213`.
    Expect UNDETECTED (it loses its witness, see Patch for main).
 7. `make test` (the full suite, the manager's at merge).
