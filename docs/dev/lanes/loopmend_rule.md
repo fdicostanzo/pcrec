@@ -63,3 +63,5 @@ branch predictor's misses differ from process to process (0.0001 to 0.03 a byte)
 place of 7; drawn again from the K and K2 samples, 35 rounds give a null of about 2 % there (21 rounds: 2 to 3 %, with one try in ten over 7 %). No figure
 of R was read. Texts, patterns, marks, the 5 % limit and the outcomes are unchanged. If it is void again, there is no third run by this rule. The first
 run's file is not pooled with it. The Mac's run takes 35 rounds as well.
+
+Outcome on this box (2026-12-27 02:33, 35 rounds; loopmend_evidence/x86_verdict.txt): **LAND AT 6**, clang no veto; null at most 1.6 %. The verdict holds here; Mac owed.
