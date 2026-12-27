@@ -1024,13 +1024,18 @@ simd_args=(--root "$root" --lib "$lib" --arms "$simd_arm")
 [ "$rows" = 1 ] && [ "$simd_arm" = facts ] && simd_args+=(--reach-err "$work/reach/gen-simd.err")
 [ "$quick" = 1 ] && simd_args+=(--quick)
 if TMPDIR="$work" "$TO" 3000 python3 "$here/run_g2_simd.py" "${simd_args[@]}" > "$work/simd-$simd_arm.log" 2>&1; then
-    passed=$((passed + 1))
-    echo "PASS: SIMD family, $simd_arm ($(grep '^checks passed' "$work/simd-$simd_arm.log"))"
+    simd_n=$(grep '^checks passed' "$work/simd-$simd_arm.log")
+    if [ "${simd_n##*: }" = 0 ]; then
+        echo "SKIP: SIMD family, $simd_arm ($simd_n: nothing ran here; the lines below say why)"
+    else
+        passed=$((passed + 1))
+        echo "PASS: SIMD family, $simd_arm ($simd_n)"
+    fi
 else
     grep -E '^FAIL' "$work/simd-$simd_arm.log" | head -20
     note_fail 1 "SIMD family, $simd_arm (run_g2_simd.py): $(grep '^checks failed' "$work/simd-$simd_arm.log")"
 fi
-grep -E '^(class|build|paths|guarded bytes)' "$work/simd-$simd_arm.log" | sed 's/^/   /'
+grep -E '^(class|build|paths|guarded bytes|skipped arms|SKIPPED)' "$work/simd-$simd_arm.log" | sed 's/^/   /'
 udone "simd-$simd_arm"
 done
 
