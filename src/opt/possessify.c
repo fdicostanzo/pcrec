@@ -671,7 +671,11 @@ static First fst_leaf(Fq *q, const Ast *a)
      * allowed to be wrong in. Note the arm does not read the body: a body that
      * cannot match makes the assertion FAIL rather than making it narrower,
      * and "0xff plus nullable" already dominates whatever the body would
-     * contribute. */
+     * contribute.
+     *
+     * [K265] `cap_index` does not count a group inside a lookaround (a cut
+     * as it is), safe only while this arm widens: a narrower answer here
+     * must count it. */
     case A_LOOK:
         return fst_row(a);
     /* [DD-14] A SUBROUTINE CALL WIDENS TO EVERY BYTE AND IS NULLABLE — the
@@ -701,7 +705,11 @@ static First fst_leaf(Fq *q, const Ast *a)
      * IT DOES NOT READ `u.call.body`: 0xff-plus-nullable already dominates
      * anything the callee could contribute, and following the back edge in a
      * function that recurses on `A_CAT`/`A_ALT` with no visited set is design
-     * §4.4's hang. */
+     * §4.4's hang.
+     *
+     * [K265] Nor does `cap_index` count a group set through a call, safe only
+     * while this arm widens: a callee's exact FIRST must come with that
+     * count, or `b+((?2))\1(?(DEFINE)(k*+))` is wrong. */
     case A_CALL:
         return fst_row(a);
     case A_EMPTY:

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# tests/possessify/run_refempty.sh -- refempty_diff.py's suite entry (K265): a
-# loop followed by a group and a reference that are empty TOGETHER, every short
-# text, against libpcre2 and Python's `re`. Skips loudly without a libpcre2 to
-# link. PROCS batches run at once; arguments go to the script.
+# tests/possessify/run_refempty.sh -- refempty_diff.py's suite entry (K265, K266): a
+# loop followed by a group and a reference that are empty TOGETHER, and a loop
+# whose body has two empty ways that a reference can tell apart: every
+# short text, against libpcre2 and Python's `re`. Skips loudly without a
+# libpcre2 to link. PROCS batches run at once; arguments go to the script.
 set -u
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 . "$ROOT_DIR/scripts/tmpdir.sh"
