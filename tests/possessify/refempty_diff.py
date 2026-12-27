@@ -24,6 +24,7 @@ back a cut that the harmless-cut removal took away wrongly.
 Env: PCREC, CC, PROCS, GENCFLAGS, PCRE2_CFLAGS, PCRE2_LIBS (run_refempty.sh
 resolves them). `PCREC_ARGS` is added to every compile."""
 import argparse
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import concurrent.futures as cf
 import itertools
 import os
