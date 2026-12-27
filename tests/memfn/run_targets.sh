@@ -321,8 +321,9 @@ C
     # each header is included once; a part's count stays 0 (its held lines'
     # marks leave with them) and the --emit-main compound's count is the
     # target's text alone (the prologue already has its headers), as on a
-    # plain artifact with no form.
-    gen -p rd -fmemfn-simd=x86-64-v3 --emit-main -o "$cdir/d.c" --pattern '^\s+|\s+$' &&
+    # plain artifact with no form. d.c takes -fno-one-pass-caret: a part that includes
+    # <string.h> itself repeats the line (`^a+|a+$` does with or without the switch).
+    gen -p rd -fno-one-pass-caret -fmemfn-simd=x86-64-v3 --emit-main -o "$cdir/d.c" --pattern '^\s+|\s+$' &&
     gen -p re -fmemfn-simd=x86-64-v3 --emit-main -o "$cdir/e.c" --pattern 'abc' &&
     gen -p rt --engine=vm --trace -fmemfn-simd=x86-64-v3 -o "$cdir/t.c" --pattern '(a|b)+c' ||
         bad "consumer cells: pcrec refused an F1 control: $(head -c 200 "$cdir/pc.err")"
