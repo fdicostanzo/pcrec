@@ -30123,3 +30123,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 16:54 Stack 4f46e11d3: test-rxtsource, test-possessify, test-compound green here too; six cloud runs confirmed on origin.
 - 17:03 LANE shown5 delivered 3885043d9, accepted, closed: tests/shown/small_shapes, 23 patterns and the \1 refusal, 602 of 602, no pcrec bug; p2gen gained orc['ask']. CRITIC r407 (sonnet, small) on it; lands after the stack.
 - 17:09 CRITIC r407 on shown5: LAND WITH LISTED FIXES, no wrong answer in 504 rows. All three made by main: K265's own pattern went red in byte mode by a count only and never in utf8, now by a position in both; p2gen checks an `ask` stand-in with python; U1's sibling added. small_shapes 636 of 636.
+- 17:15 LANE caretua5 delivered b034786bb, accepted, closed: r405's F1-F7; the listing is held with its artifact; 82,716 compiles, 0 bytes moved. Lands after R-66.
