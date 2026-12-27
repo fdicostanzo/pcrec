@@ -1,0 +1,54 @@
+| # | pattern | row detail | rate ratio today/walk | text | matches | today ns | walk ns | walk/today | null |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `(?:(?<=q)\|(?<=v))[QXZ]on[dD]` | run-pinned-bounded | 207.3 | prose | 0 | 517 | 801 | 1.55 | 1.00 |
+| 1 | `(?:(?<=q)\|(?<=v))[QXZ]on[dD]` | run-pinned-bounded | 207.3 | log | 0 | 670 | 742 | 1.11 | 1.00 |
+| 2 | `(?:ab\|cd\|aqr\|cst){8}z` | handoff | 145.8 | prose | 0 | 1814 | 72 | 0.04 | 1.01 |
+| 2 | `(?:ab\|cd\|aqr\|cst){8}z` | handoff | 145.8 | log | 0 | 20 | 21 | 1.01 | 1.00 |
+| 3 | `\bat (?:[A-Za-z_$][A-Za-z0-9_$]*\.){2...` | offset-set-bounded | 36.2 | prose | 0 | 964 | 111 | 0.12 | 1.00 |
+| 3 | `\bat (?:[A-Za-z_$][A-Za-z0-9_$]*\.){2...` | offset-set-bounded | 36.2 | log | 0 | 20 | 21 | 1.03 | 1.00 |
+| 4 | `(?<!b)XYZ(?:bXYZ)*c` | offset-set-bounded | 26.3 | prose | 0 | 20 | 21 | 1.02 | 1.00 |
+| 4 | `(?<!b)XYZ(?:bXYZ)*c` | offset-set-bounded | 26.3 | log | 0 | 20 | 20 | 1.02 | 1.00 |
+| 5 | `\bXYZ(?:bXYZ)*c` | offset-set-bounded | 26.3 | prose | 0 | 20 | 20 | 1.02 | 1.00 |
+| 5 | `\bXYZ(?:bXYZ)*c` | offset-set-bounded | 26.3 | log | 0 | 20 | 20 | 1.02 | 1.00 |
+| 6 | `[a-z]{0,3}foo[a-z]*;` | handoff | 22.2 | prose | 0 | 186 | 33 | 0.18 | 1.00 |
+| 6 | `[a-z]{0,3}foo[a-z]*;` | handoff | 22.2 | log | 0 | 20 | 20 | 1.03 | 1.00 |
+| 7 | `(?i:select)\d+x` | handoff | 20.3 | prose | 0 | 844 | 89 | 0.11 | 1.00 |
+| 7 | `(?i:select)\d+x` | handoff | 20.3 | log | 0 | 852 | 138 | 0.16 | 1.00 |
+| 8 | `(?i:id-)(?:[a-z]+&(?i:b).*)` | offset-set | 15.0 | prose | 0 | 20 | 21 | 1.03 | 1.00 |
+| 8 | `(?i:id-)(?:[a-z]+&(?i:b).*)` | offset-set | 15.0 | log | 0 | 20 | 20 | 1.02 | 1.00 |
+| 9 | `(?:alpha\|alps\|alp)x` | run-pinned | 12.8 | prose | 0 | 371 | 93 | 0.25 | 1.00 |
+| 9 | `(?:alpha\|alps\|alp)x` | run-pinned | 12.8 | log | 0 | 79 | 145 | 1.85 | 1.00 |
+| 10 | `abcdefghijklmnopqrstuvwxyzABCDEFGHIJK...` | offset-set | 10.0 | prose | 0 | 24 | 26 | 1.07 | 1.00 |
+| 10 | `abcdefghijklmnopqrstuvwxyzABCDEFGHIJK...` | offset-set | 10.0 | log | 0 | 20 | 20 | 1.01 | 1.00 |
+| 11 | `(?<=[gG])[jkq]t` | offset-set-bounded | 8.7 | prose | 0 | 829 | 891 | 1.07 | 1.00 |
+| 11 | `(?<=[gG])[jkq]t` | offset-set-bounded | 8.7 | log | 0 | 739 | 962 | 1.30 | 1.00 |
+| 12 | `e(?i:t)(\d+)y` | handoff | 6.4 | prose | 0 | 1169 | 151 | 0.13 | 1.00 |
+| 12 | `e(?i:t)(\d+)y` | handoff | 6.4 | log | 0 | 1986 | 85 | 0.04 | 1.00 |
+| 13 | `e[tT](\d+)y` | handoff | 6.4 | prose | 0 | 1168 | 151 | 0.13 | 1.00 |
+| 13 | `e[tT](\d+)y` | handoff | 6.4 | log | 0 | 1987 | 85 | 0.04 | 1.00 |
+| 14 | `a{2,4}+b` | offset-set | 5.5 | prose | 0 | 202 | 225 | 1.12 | 1.00 |
+| 14 | `a{2,4}+b` | offset-set | 5.5 | log | 0 | 111 | 122 | 1.10 | 1.00 |
+| 15 | `a{2,}+b` | offset-set | 5.5 | prose | 0 | 200 | 227 | 1.14 | 1.00 |
+| 15 | `a{2,}+b` | offset-set | 5.5 | log | 0 | 110 | 122 | 1.11 | 1.00 |
+| 16 | `a{2,3}+b` | offset-set | 5.5 | prose | 0 | 201 | 223 | 1.11 | 1.01 |
+| 16 | `a{2,3}+b` | offset-set | 5.5 | log | 0 | 110 | 120 | 1.09 | 1.00 |
+| 17 | `(?:aa\|a)+ab` | offset-set | 5.5 | prose | 0 | 852 | 224 | 0.26 | 1.00 |
+| 17 | `(?:aa\|a)+ab` | offset-set | 5.5 | log | 0 | 107 | 123 | 1.14 | 1.00 |
+| 18 | `a{2,4}b` | offset-set | 5.5 | prose | 0 | 202 | 224 | 1.11 | 1.00 |
+| 18 | `a{2,4}b` | offset-set | 5.5 | log | 0 | 110 | 121 | 1.09 | 1.00 |
+| 19 | `a{2,4}?b` | offset-set | 5.5 | prose | 0 | 200 | 225 | 1.12 | 1.00 |
+| 19 | `a{2,4}?b` | offset-set | 5.5 | log | 0 | 111 | 121 | 1.10 | 1.00 |
+| 20 | `a{2,}b` | offset-set | 5.5 | prose | 0 | 200 | 227 | 1.13 | 1.00 |
+| 20 | `a{2,}b` | offset-set | 5.5 | log | 0 | 110 | 122 | 1.12 | 1.00 |
+| 21 | `([Zz]){2,4}y` | handoff | 0.0 | prose | 0 | 111 | 152 | 1.37 | 1.00 |
+| 21 | `([Zz]){2,4}y` | handoff | 0.0 | log | 0 | 61 | 86 | 1.41 | 1.00 |
+| 22 | `(z)(?:ba+?a)+c` | run-pinned | 0.0 | prose | 0 | 69 | 643 | 9.35 | 1.00 |
+| 22 | `(z)(?:ba+?a)+c` | run-pinned | 0.0 | log | 0 | 20 | 260 | 12.93 | 1.00 |
+| 23 | `(z)(?:b(?:[ac]\|[ab]b))+d` | run-pinned | 0.0 | prose | 0 | 69 | 463 | 6.74 | 1.00 |
+| 23 | `(z)(?:b(?:[ac]\|[ab]b))+d` | run-pinned | 0.0 | log | 0 | 20 | 279 | 14.05 | 1.00 |
+| 24 | `(z)(?:b(?:[ac]\|[ab]b)){1,3}d` | run-pinned | 0.0 | prose | 0 | 69 | 461 | 6.67 | 1.00 |
+| 24 | `(z)(?:b(?:[ac]\|[ab]b)){1,3}d` | run-pinned | 0.0 | log | 0 | 20 | 279 | 14.06 | 1.00 |
+| 25 | `(z)(?:x(?:b(?:[ac]\|[ab]b))+)+d` | run-pinned | 0.0 | prose | 0 | 69 | 462 | 6.71 | 1.00 |
+| 25 | `(z)(?:x(?:b(?:[ac]\|[ab]b))+)+d` | run-pinned | 0.0 | log | 0 | 20 | 280 | 14.02 | 1.00 |
+| 26 | `(z)(?:b(?:[ac]\|[ab]b\|xxxxxxxxxxxxxxxx...` | run-pinned | 0.0 | prose | 0 | 69 | 449 | 6.50 | 1.00 |
+| 26 | `(z)(?:b(?:[ac]\|[ab]b\|xxxxxxxxxxxxxxxx...` | run-pinned | 0.0 | log | 0 | 20 | 274 | 13.66 | 1.00 |

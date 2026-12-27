@@ -1,0 +1,5 @@
+SUM prose top20 faster(<0.9) 8 same 5 slower 7 median 1.02
+SUM prose low6 faster(<0.9) 0 same 0 slower 6 median 6.69
+SUM log top20 faster(<0.9) 3 same 10 slower 7 median 1.06
+SUM log low6 faster(<0.9) 0 same 0 slower 6 median 13.84
+null range 0.995773996324127 1.006042531443601
