@@ -30,6 +30,14 @@ static unsigned long long model_cost(unsigned long long scan, unsigned long long
     return scan + m * vc / PPM + m * vr / PPM * COST(C_ENTER) / PPM;
 }
 
+/* The alternative's stated entry is `e`: the fact Table A's contracts key
+ * (WF_CT_A; K229), so a row's predicate never holds wider than its contract
+ * and the gate has no selection to move (N2's zero rule). */
+static int entry_is(const wf_x *x, mf_entry e)
+{
+    return x->d->s->alts[x->ai].entry == e;
+}
+
 /* A-empty: an empty meet inside a core (C-meet step 1's floor clause). */
 static int a_empty_holds(const wf_x *x)
 {
@@ -39,6 +47,7 @@ static int a_empty_holds(const wf_x *x)
 /* A-parked: the alternative's verify-YES core position at offset 0 (k0). */
 static int a_parked_holds(const wf_x *x)
 {
+    if (!entry_is(x, MF_ENTRY_PARKED)) return 0;
     const wf_pos *p = &x->d->a[x->ai].p[0 - WF_LO];
     return p->present && p->yes && p->ycore;
 }
@@ -59,7 +68,7 @@ static void a_parked_choose(wf_x *x)
 static int a_model_holds(const wf_x *x)
 {
     const wf_alt *m = &x->d->a[x->ai];
-    return m->f0 >= 0 && m->any_scan;
+    return entry_is(x, MF_ENTRY_RESEED) && m->f0 >= 0 && m->any_scan;
 }
 
 /* A-MODEL and C-MODEL: prefix_k's selection (§3.2), over the candidate
@@ -133,7 +142,7 @@ static void a_model_choose(wf_x *x)
  * row: its member is that site's own decision (run_member). */
 static int a_mass_holds(const wf_x *x)
 {
-    return x->d->a[x->ai].any_stop;
+    return entry_is(x, MF_ENTRY_NONE) && x->d->a[x->ai].any_stop;
 }
 
 /* The run decision's reader of R's positions after C-meet (`src`, R's first
