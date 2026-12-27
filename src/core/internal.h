@@ -4060,8 +4060,12 @@ typedef struct {
     /* K193 the elements this machine's states hold, as `intern` charged them
      * (the step memo's size follows it), the NFA states its closures
      * visited and the open-loop chain cells they read (both printed by
-     * `PCREC_DFA_BUILD_TRACE`; 0 on a declined build). */
+     * `PCREC_DFA_BUILD_TRACE`). */
     long long stored, walked, links;
+    /* K271 what the build has cost so far, in closure steps (`build_work`,
+     * src/ir/dfa.c), a memo hit's the first build's: bounded on a one-pass
+     * search's machine, printed by the trace on every one */
+    long long work;
     int     *tab;      /* hash table (heap) */
     size_t   tabcap;
 } Dfa;
@@ -5636,6 +5640,9 @@ struct Ctx {
     /* [CHECKERS] U2 the site of the build in progress (set by
      * `pcrec_build_min_dfa`), read only by `pcrec_build_trace_refused`. */
     const char          *build_site;
+    /* K271 the `Dfa.work` and `Dfa.walked` of the machine that declined last,
+     * for that line */
+    long long            declined_work, declined_walked;
     bool                 dfa_overflowed;
     char                 dfa_overflow_why[PCREC_DFA_OVERFLOW_WHY_LEN];
     /* [LIM-2] N1: true iff THIS overflow is the auto-route work-budget

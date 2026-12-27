@@ -216,7 +216,8 @@ static void dfa_copy(Dfa *dst, DState *st, const Dfa *src, Arena *ar)
  * build naming its site, the interned count before minimization, the
  * elements it charged to the subset counter (which BOTH element budgets
  * read, the auto route's first), the minimized count, the NFA states its
- * closures visited (`Dfa.walked`; a memo hit prints the first build's), and
+ * closures visited (`Dfa.walked`; a memo hit prints the first build's), what
+ * the build cost in closure steps (`Dfa.work`, on a refused line too), and
  * whether the memo answered. The count pins of §3.11 read it. */
 static bool trace_on(void)
 {
@@ -229,8 +230,8 @@ static bool trace_on(void)
 void pcrec_build_trace_refused(const Ctx *cx)
 {
     if (!trace_on() || !cx->build_site) return;
-    fprintf(stderr, "DFABUILD\tsite=%s\trefused\tacells=%lld\n", cx->build_site,
-            cx->look_cells);
+    fprintf(stderr, "DFABUILD\tsite=%s\trefused\tacells=%lld\twalked=%lld\twork=%lld\n",
+            cx->build_site, cx->look_cells, cx->declined_walked, cx->declined_work);
 }
 
 /* [CHECKERS] U3 step 3 the trace's per-attempt lines, printed by the
@@ -270,10 +271,10 @@ static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
      * and the attempt's running site-B count, ahead of the outcome word */
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
             "minimized=%d%s\tncell=%d\topt=%d\tacells=%lld\t"
-            "walked=%lld\tlinks=%lld\t%s\n", site->name,
+            "walked=%lld\tlinks=%lld\twork=%lld\t%s\n", site->name,
             built_n, charged, d->overflowed ? -1 : d->n, rs,
             d->ncls + (d->island ? d->nchr : 0), (int)site->optional,
-            cx->look_cells, d->walked, d->links,
+            cx->look_cells, d->walked, d->links, d->work,
             hit ? "memo=hit" : d->overflowed ? "overflowed" : "built");
 }
 

@@ -33,6 +33,8 @@ MANY = "(?:^|x)(?:%s){3,20}z" % "|".join("(%s%s)" % (a, b) for a in "abcdefghijk
 MOSTLY_FLAT = "(?:^|x)(?:%s){3,20}%sz" % ("|".join("(%s%s)" % (a, b) for a in "ab" for b in "abcdefghijklmnop")[:30 * 5 - 1],
                                           "".join("(%s%s)?" % ("nopqrstuvw"[i % 10], chr(97 + i // 10 % 26)) for i in range(300)))
 
+DEAR = r"(?:^|x)(?:\d{3,6}\w (?:\p{Lu}\S\w+\d{1,21})x\w{1,13})+ [ab],"      # 12,285,148 closure steps
+
 # (options, pattern, DFA_SCAN (a listing: one an encoding) or "off" for the switch's artifact, the compile's own FIRSTRUN lines)
 SHAPES = [
     ("", r"(?:^|b)[a-c]+\d", "landmark-walk", ""),
@@ -71,10 +73,16 @@ SHAPES = [
     ("-e utf8", r"(?:^|\s)(\p{L}+)\d\p{L}+", "off", "ended drop-prefilter"),
     ("-e utf8", r"(?:^|\s)\p{L}+\d\p{L}+", "off", "ended decline-dfa-size"),
     ("-e utf8 --size-cap=refuse", r"(?:^|\s)\p{L}+\d", "off", "ended refuse"),
-    # K271: the first run costs 23 to 42 times the one that ships (2 to 8 s of compile where the switch takes under 0.4)
+    # K271: the first run cost 23 to 42 times the one that ships; its machines are bounded (PCREC_MAX_ONE_PASS_WORK, held by tests/resource 1k)
     ("-e utf8", r"^(?:\p{L}{1,17} ){2}|(?:\p{L}{1,8} ){2}", "off", "ended sel1-collapse"),
     ("-e utf8", r"(?:^|\s)\p{L}+.*x.{0,33}", "off", "ended sel1-collapse"),
     ("-e utf8", r"(?:\p{L}+|^a)(?:\p{L}{1,26} ){2}", "off", "ended sel1-collapse"),
+    # over that bound, though it would fit: given up where the VM is the way out, kept where the DFA is asked for by name
+    ("-e utf8", DEAR, "off", "ended sel1-collapse"),
+    ("-e utf8 --engine=dfa", DEAR, "unanchored", ""),
+    ("-e utf8 -fprefilter", DEAR, "unanchored", ""),
+    ("-e utf8 --no-captures --features all,bool-ops", r"(?:^|x)(?:\d{3,6}\w (?:\p{Lu}\S\w+\d{1,21})x\w{1,13}&~zz)+ [ab],", "unanchored", ""),
+    ("-e utf8", r"(?:\p{L}+|^a)[a-m]*", "off", "ended sel1-drop"),
     ("", MANY, "off", "ended prefilter-collapse"),
     ("", MOSTLY_FLAT, "off", "ended unroll-rescue"),
     ("", r"(?:^|x)[ab]*a[ab]{12}c", "off", "lost-match-here match-here-limit > held dropped"),
@@ -122,7 +130,7 @@ CELLS = [
     ("utf8", r"(?:^|\s)\p{L}+\d", ["\u00e9a1 b2", "x\u00e91", "a \u00e91"]),
     ("utf8", "(?:^|[^a])(\u00e9)$", ["\u00e9", "\u20ac\u00e9", "a\u00e9\n"]),
 ]
-FLOORS = (38, 29, 102, 10)   # shapes, patterns with answers, texts, prices
+FLOORS = (43, 29, 102, 10)   # shapes, patterns with answers, texts, prices
 
 # (pattern, unit, suffix): the unit is the pattern's tail. Read back from the end these cost 37 to 187 times the attempt
 # scan's instructions. The last but one holds the needed run and a match.
