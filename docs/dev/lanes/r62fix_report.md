@@ -6,15 +6,16 @@ Lane r62fix, branch lane/r62fix, cut from lane/memfn-r62 @ 25addf0c3 (R-62, B-wa
 
 - r397's FIX-NOWs are in (CONTRACT-1, CONTRACT-2, STRUCT-1 with row 38 cited and its register status set, STRUCT-4's
   tidy, STRUCT-7 and STRUCT-8's doc lines, CHECKS-5's census comment). Comments and docs only: no emitted byte moves.
-- Merged origin/main (6a337a2e9; holds 2068598f3 and 91141e0a2, main's [K37] repair) and origin/lane/r62cause (e2a1617da).
-  Both conflicts were in docs/dev/history/claude_md/docs__dev__lanes.md (both lines kept) and tests/ci/cloud_mech_shards.tsv
+- Merged origin/main (6a337a2e9; holds 2068598f3 and 91141e0a2, main's [K37] repair), origin/lane/r62cause (e2a1617da) and,
+  by rulings R3/R4, main's R-64 U1 landing ad4864a50 (one memfn/src conflict, generic.c, resolved without moving the row's text).
+  The first two merges' conflicts were in docs/dev/history/claude_md/docs__dev__lanes.md (both lines kept) and tests/ci/cloud_mech_shards.tsv
   (regenerated, item F).
 - r62build_report.md corrected from main's r62cause: the next-byte `\w` test is NOT compiled differently; r387 condition 2 MET.
 - Cloud reds at 152a93640: test-codegen [K37], ubsan and asan are all main's [K37] slip, cleared by the merge; test-memfn-arch
   and test-spec-history were R-62's text, fixed; mechrows S5758 read ANOMALY because its plant cannot compile, now declared
   COMPILE-CATCH; test-memfn-g2's missing `g2_win_gen: loops` line is a two-stream log splice (G2 window log cause), fixed in
   the generators.
-- Identity, TIP vs BASE (a clean gcc-16 build of a `git archive` of origin/main 6a337a2e9): 293 movers at each of default,
+- Identity, TIP vs BASE (a clean gcc-16 build of a `git archive` of ad4864a50, main's U1 landing, R4; and before it of 6a337a2e9): 293 movers at each of default,
   x86-64-v3, x86-64 and armv8-a, every one a 6+ compare walk with exactly arms.py's text, the 322 walk sites at 2-5 unmoved; the
   deny `--memfn=no-byte-table` gives 0 movers at all four. 293 equals r62build's count: main's merge moved no emitted byte.
 
@@ -42,6 +43,18 @@ Lane r62fix, branch lane/r62fix, cut from lane/memfn-r62 @ 25addf0c3 (R-62, B-wa
   (R-62's and K264's lines, both kept); tests/ci/cloud_mech_shards.tsv (taken from main, then regenerated, item F). Nothing in
   memfn/src, src/core or src/gen conflicted. `make strict` on the merged tree: clean (run after both merge commits; see STATE AT HANDOFF on the lock).
 - C: `git merge origin/lane/r62cause` (e2a1617da) at 0f5554a05. Conflict: the same history file (both lines kept).
+- R4: `git merge ad4864a50` (main's R-64 U1 landing; fetched from refs/heads/cloud/main/test/landu1) at b017bb462. Conflicts:
+  - memfn/src/generic.c: U1 rewrote `kit_set_test` as the TEXT WRITER over `kit_pos_ranges` (walk_vector.md §3.2 H5) and
+    moved `at` out (wf_at); R-62 had made the old loop a shared `set_test(b, set, byte, ncmp)` so that `kit_set_cmps` counts
+    the compares the text writes. Resolved: U1's writer taken whole; `kit_set_cmps` counts over the same `kit_pos_ranges`
+    ranges by R-62's rule (1 a one-byte or edge range, 2 any other, 0 the full and empty set). The count still comes from the
+    writer's own range source, so it cannot drift from the text; the row's text is unchanged (Identity: the same 293 movers,
+    arms.py's text exact, against ad4864a50). Not a STOP: the conflict did not change the row's text. S5759's anchor
+    (the old loop's `n += ...` line) re-anchored to the new count line.
+  - tests/memfn/decider_census.py: HITS 81 (R-62) / 80 (U1) from 79 -> 82; MEMBER_COUNT 85 / 85 from 84 -> 86; the census
+    runs green (121 passed, 0 failed).
+  - the lanes history file (both sides' lines kept).
+  `make strict` on the merged tree: clean. The shard table regenerated again: no change.
 
 ## Cloud reds
 
@@ -106,7 +119,8 @@ the 10 heads) has 0 MFTRACE records past column 0 and its `loops` line, which no
 
 Driver: docs/dev/lanes/r62fix_evidence/run_all.sh (r62build's corpus_census.py, FLOOR 6, with `-fmemfn-simd=LEVEL` for a level;
 and deny_census.py: BASE vs TIP `--memfn=no-byte-table`, every row byte-equal). Population: emit_sweep's corpus, 8924 argv rows
-(679 refused by both). Log: r62fix_evidence/identity_census.log.
+(679 refused by both). Run TWICE: against 6a337a2e9 (log identity_census.log) and, after R4, against ad4864a50, main's U1
+landing (run_all_u1.sh, identity_census_u1.log). Both runs give the table below, row for row.
 
 | level | moved (all 6+, arms.py's text exact) | 2-5 walk sites unmoved | bad | deny: rows moved |
 |---|---|---|---|---|
@@ -115,18 +129,19 @@ and deny_census.py: BASE vs TIP `--memfn=no-byte-table`, every row byte-equal). 
 | x86-64 | 293 | 322 | 0 | 0 |
 | armv8-a | 293 | 322 | 0 | 0 |
 
-293 is r62build's count against its own base (7b3e11779): main's merge (K264 touches src/core, src/gen) moved no emitted
-byte, and nothing of A, C, D or E moved one: every mover is R-62's 3-line change, every other row equal to BASE (the render
+293 is r62build's count against its own base (7b3e11779): main's merges (K264 touches src/core, src/gen; U1 touches
+memfn/src at 0 bytes) moved no emitted byte, the generic.c conflict resolution moved none, and nothing of A, C, D or E moved one: every mover is R-62's 3-line change, every other row equal to BASE (the render
 diff). (d)'s fix is in G2 test generators, which emit nothing pcrec ships.
 
 (B) self-pin: FILEPIN and ABASEPIN stay b619eaff5 (R-62's last src commit). Since b619eaff5 the tip's emitted text moved
-only by main's merge, which moved no byte (above), so the pin still names the tip's text; the landing re-pin is the
+only by main's merges, which moved no byte (above), so the pin still names the tip's text; the landing re-pin is the
 manager's at the merge, as the pin's own comment says.
 
 ## Base vs tip
 
-BASE = the origin/main 6a337a2e9 export, TIP = this branch, both gcc-16 on the Mac. FAIL lists (normalised for numbers):
-docs/dev/lanes/r62fix_evidence/base_vs_tip_fails.txt.
+BASE = the export of ad4864a50 (main's U1 landing, R4), TIP = this branch after the U1 merge, both gcc-16 on the Mac.
+Run once before R4 too (BASE 6a337a2e9, the same verdicts). FAIL lists (normalised for numbers):
+docs/dev/lanes/r62fix_evidence/base_vs_tip_fails.txt (6a337a2e9) and base_vs_tip_fails_u1.txt (ad4864a50).
 
 | suite | base | tip | difference |
 |---|---|---|---|
@@ -137,7 +152,8 @@ docs/dev/lanes/r62fix_evidence/base_vs_tip_fails.txt.
 | tests/memfn/run_arch_blind.sh | 32 passed | 32 passed | none |
 | make test-spec-history | - | 11 passed, 0 failed | the cloud's 2 reds gone |
 | tests/memfn/run_simd_floor.sh (simd_floor_check.py whole) | stops on the Mac: `resource.setrlimit(RLIMIT_CORE)` ValueError in compile_class_selftest.run_sweep, after 32 PASS | the same, at the same line | cannot run whole here; the cloud test run measures it |
-| scripts/m6read_check_sab_anchors.py | - | all anchors resolve (after re-anchoring S5757 to STRUCT-4's line) | - |
+| scripts/m6read_check_sab_anchors.py | - | all anchors resolve (after re-anchoring S5757 to STRUCT-4's line and S5759 to the merged kit_set_cmps); check_sab_after_idents.py clean | - |
+| tests/memfn/decider_census.py --root . | - | 121 passed, 0 failed (HITS 82, MEMBER_COUNT 86) | - |
 | tests/ci/cloud_population.sh | - | all kinds hold their populations | - |
 | make strict | - | clean | - |
 
@@ -156,17 +172,18 @@ in the commit they test). Main's landing needs the whole cloud test green at tha
 | A FIX-NOWs, DOCs, PLAN lines | yes (17ff5c7a4, ab6cb9dcb for CHECKS-5's comment); PLAN lines above |
 | B merge origin/main | 96b0ea732 |
 | C merge origin/lane/r62cause | 0f5554a05 |
+| R4 merge ad4864a50 (U1) | b017bb462; S5759 re-anchored |
 | D r62build report corrected | yes |
 | E(a)-(d) and R1/R2's (e)-(g) | yes, above |
 | F simd_floor_check.py whole | run whole at base and tip; on this arm64 Mac both stop at the same host error (RLIMIT_CORE) after 32 PASS; the cloud test run at the tip runs it (test-memfn-simdfloor) |
-| F cloud_mech_shards.tsv `--waves 4` | regenerated: 120 shards, `cloud_units_plan.py mech --measured tests/ci/measured_mech.tsv --slots 30 --waves 4 --write`; 2514 lines (main's 2504 + R-62's 10) |
+| F cloud_mech_shards.tsv `--waves 4` | regenerated: 120 shards, `cloud_units_plan.py mech --measured tests/ci/measured_mech.tsv --slots 30 --waves 4 --write`, then by R5 `--shards 120 --setup 70 --waves 4 --write`: byte-identical to the first (30 x 4 = 120, setup 70 the default), and again after the U1 merge: unchanged; 2514 lines (main's 2504 + R-62's 10); cloud_population.sh green |
 | CHECK identity, deny, render diff, base vs tip | above |
 | (B) self-pin re-pin | not moved: b619eaff5 still names the tip's text (Identity) |
 | cloud dispatch | above |
 
 ## STATE AT HANDOFF
 
-STATE: complete. Last rulings entry applied: R2 (asan 52125257053, E(g)). Validation numbers are inline above; OWED: none
+STATE: complete. Last rulings entry applied: R5 (the shard recipe `--shards 120 --setup 70 --waves 4`). Validation numbers are inline above; OWED: none
 (the cloud runs are their own section and the manager's, not queue keys).
 
 - The Mac suite lock: r66build held worktrees/.mac-suite.lock from 11:14 through this lane's end (asked at 11:55; the
@@ -174,8 +191,11 @@ STATE: complete. Last rulings entry applied: R2 (asan 52125257053, E(g)). Valida
   niced (`nice -n 19`, builds at -j1, strict -j2, sweeps 4 threads, suites at -j default of make -s): a deviation from the
   brief, named here. The merge of origin/main was committed (96b0ea732) before `make strict` ran for the same reason (its
   two conflicts were a history line and a generated table); strict ran clean on the merged tree afterwards.
+- R3/R4 were read late: I re-read the rulings file at 12:12 (R2) and next at about 14:05, so the first round of checks
+  (census, suites, splice) ran on the 6a337a2e9 merge, against R3's "do not start heavy checks yet". Once read, R4 was
+  applied and the WHOLE CHECK list re-run on the merged tree against ad4864a50; the report's figures are that run's.
 - STOP rules: none met (every mover a 6+ walk with arms.py's text; the deny gives BASE's bytes at all four levels; (d)'s
-  cause found; no memfn/src conflict).
+  cause found; the one memfn/src conflict, generic.c, did not change the row's text).
 - Build go: the brief chartered the memfn/src edits (comments and one behaviour-neutral expression, STRUCT-4) by r397's
   ruled dispositions; no owner build-go quote was in it. Nothing under memfn/src changes behaviour or a byte.
 - Not run here: simd_floor_check.py whole (host error, both sides), g2simd (arm64), make test, mech. Cloud runs cover them.

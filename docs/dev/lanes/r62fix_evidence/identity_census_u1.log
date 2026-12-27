@@ -1,0 +1,21 @@
+== census default
+rows 8924 {'same': 7952, 'refused': 679, 'moved-ok': 293}
+walk sites by verdict,cmps [(('moved-ok', 6), 99), (('moved-ok', 7), 43), (('moved-ok', 8), 18), (('moved-ok', 9), 3), (('moved-ok', 10), 19), (('moved-ok', 11), 8), (('moved-ok', 12), 46), (('moved-ok', 13), 12), (('moved-ok', 15), 3), (('moved-ok', 16), 8), (('moved-ok', 17), 6), (('moved-ok', 18), 3), (('moved-ok', 19), 5), (('moved-ok', 20), 2), (('moved-ok', 21), 3), (('moved-ok', 22), 5), (('moved-ok', 24), 4), (('moved-ok', 25), 2), (('moved-ok', 26), 4), (('same', 2), 158), (('same', 3), 60), (('same', 4), 57), (('same', 5), 47)]
+== deny default
+rows 8924 {'same': 8245, 'refused': 679}
+== census x86-64-v3
+rows 8924 {'same': 7952, 'refused': 679, 'moved-ok': 293}
+walk sites by verdict,cmps [(('moved-ok', 6), 99), (('moved-ok', 7), 43), (('moved-ok', 8), 18), (('moved-ok', 9), 3), (('moved-ok', 10), 19), (('moved-ok', 11), 8), (('moved-ok', 12), 46), (('moved-ok', 13), 12), (('moved-ok', 15), 3), (('moved-ok', 16), 8), (('moved-ok', 17), 6), (('moved-ok', 18), 3), (('moved-ok', 19), 5), (('moved-ok', 20), 2), (('moved-ok', 21), 3), (('moved-ok', 22), 5), (('moved-ok', 24), 4), (('moved-ok', 25), 2), (('moved-ok', 26), 4), (('same', 2), 158), (('same', 3), 60), (('same', 4), 57), (('same', 5), 47)]
+== deny x86-64-v3
+rows 8924 {'same': 8245, 'refused': 679}
+== census x86-64
+rows 8924 {'same': 7952, 'refused': 679, 'moved-ok': 293}
+walk sites by verdict,cmps [(('moved-ok', 6), 99), (('moved-ok', 7), 43), (('moved-ok', 8), 18), (('moved-ok', 9), 3), (('moved-ok', 10), 19), (('moved-ok', 11), 8), (('moved-ok', 12), 46), (('moved-ok', 13), 12), (('moved-ok', 15), 3), (('moved-ok', 16), 8), (('moved-ok', 17), 6), (('moved-ok', 18), 3), (('moved-ok', 19), 5), (('moved-ok', 20), 2), (('moved-ok', 21), 3), (('moved-ok', 22), 5), (('moved-ok', 24), 4), (('moved-ok', 25), 2), (('moved-ok', 26), 4), (('same', 2), 158), (('same', 3), 60), (('same', 4), 57), (('same', 5), 47)]
+== deny x86-64
+rows 8924 {'same': 8245, 'refused': 679}
+== census armv8-a
+rows 8924 {'same': 7952, 'refused': 679, 'moved-ok': 293}
+walk sites by verdict,cmps [(('moved-ok', 6), 99), (('moved-ok', 7), 43), (('moved-ok', 8), 18), (('moved-ok', 9), 3), (('moved-ok', 10), 19), (('moved-ok', 11), 8), (('moved-ok', 12), 46), (('moved-ok', 13), 12), (('moved-ok', 15), 3), (('moved-ok', 16), 8), (('moved-ok', 17), 6), (('moved-ok', 18), 3), (('moved-ok', 19), 5), (('moved-ok', 20), 2), (('moved-ok', 21), 3), (('moved-ok', 22), 5), (('moved-ok', 24), 4), (('moved-ok', 25), 2), (('moved-ok', 26), 4), (('same', 2), 158), (('same', 3), 60), (('same', 4), 57), (('same', 5), 47)]
+== deny armv8-a
+rows 8924 {'same': 8245, 'refused': 679}
+== ALL DONE
