@@ -79,14 +79,15 @@ removal). After: 0 and 0. None of the wrong ones was without a reference.
 - `make test-possessify`, `make test-callouts`, `make strict`,
   `start_readers_check.py`, sabotage anchors, `cloud_population.sh`: green.
 - `regen_pins.py`: nothing lost. DFA axis on the three files: 0 undocumented refusals.
-- `make test-codegen`: CODEGEN
+- `make test-codegen`: 23 of 23 scripts passed.
 
 ## State at handoff
 
-Built and committed on lane/k266, over lane/k265 and lane/k265b's commits up to MERGED, with main at
-4f73f0a01. A code critic is next. Rulings applied: R-1.
+Built and committed on lane/k266, over lane/k265 and lane/k265b (6762ec81c), with main at
+4f73f0a01. A code critic is next. Rulings applied: R-1, R-2.
 
-OWED
+OWED, no verdict read: cloud `test`, `recidentity`, `asan`, `axes`, and `mechrows` with S5820 to S5827 and
+20 older rows on this code. The whole `make test` was not run here.
 
 For the landing: the identity gate's two pins (`FILEPIN`, `ABASEPIN`) name 028151a24 and move to the
 merge. Lane shown4's three patterns in tests/known_fail/ still have to move to the regular tests; its
