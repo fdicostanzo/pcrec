@@ -10913,6 +10913,12 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Told to him before he answered:** repair 1 moves the default output of patterns that do not use DFA captures; in a trial two of them ran 8 to 11 % faster and most were equal; it needs its own check.
 - **Mine:** one design, one critic round, then the build. Repair 1's effect on the default output is timed in the same night as the switch-on set; one slower beyond the noise goes back to him.
 
+### D241 addendum 1 — `lookbehind-repair-wait`: the timing night does not wait for the second repair (Frank, 2026-12-27, session 164)
+
+- **What changed.** The design (lane caprep, docs/design/dfa_engine/capture_repairs.md) shows that repair 2 reaches 3 of the 12 splitting patterns that read twice, not 12: elsewhere the skip's tests do not settle the start state. It also moves 117 patterns as compiled today, and the three need a new answer from the kit. Main had told him 12.
+- **Asked:** "can the captures timing night go ahead without the second captures repair?" Verbatim: "lookbehind-repair-wait: yes".
+- **RULING, his.** Repair 1 is built now; repair 2 comes after it; the night does not wait. Until then `((?<=foo)bar)` and its like stay slower with captures on (1.5 of today's time on find-all).
+
 ## D242 — `not-lowercase-loss`: the captures switch-on may lose on `([^a-z ])`; when a table may be read is examined again (Frank, 2026-12-27, session 164)
 
 - **Context.** With captures by DFA, `([^a-z ])` takes 1.85 of today's time on a text without a match (0.66 where matches are plentiful): the window search asks four compares a byte where today's walk reads a table. 4 of the 522 splitting patterns have such a loop. The loop-mend (D238) starts at six by its frozen rule. He asked "why 4 comparisons?"; the answer showed the three ranges, and quick runs of the test turned round (three compares, no cure) and of a table (785 ns against 1,560).
