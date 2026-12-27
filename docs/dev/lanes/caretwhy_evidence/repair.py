@@ -1,10 +1,14 @@
 """What a repair costs where the search wins.   repair.py VARIANT.. : the page's 54 patterns in each encoding, find-all over the three ordinary texts at 64 KiB, the changed artifact in the twin arm
-VARIANT as one.py's ("peek", "thread", "peek ;; thread"; a pattern the change does not touch keeps the search as it is). 6 layouts (the residue and the slot vary), 3 samples each. env J, LAY"""
+VARIANT as one.py's ("peek", "thread", "peek ;; thread"; a pattern the change does not touch keeps the search as it is). 6 layouts (the residue and the slot vary), 3 samples each. env J, LAY
+SET=over: instead, every cell the frozen run called OVER or OPEN, each with its limit"""
 import collections,os,random,statistics as st,subprocess,sys,time
 from multiprocessing.pool import ThreadPool
 sys.dont_write_bytecode=True;H=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[H,H+'/../carettime_evidence'];import ana,one
 S=one.S+'/repair';B=one.B;L=int(os.environ.get('LAY','6'));A=['{ "today", ta_search, ta_match }','{ "twin", tb_search, tb_match }','{ "new", zw_search, zw_match }']
-C=[c for c in ana.cells().values() if c.grp=='listed' and c.call=='A' and c.text in('ord-spec.65536','ord-source.65536','ord-log.65536') and c.state=='ok' and c.kind!='gave up'];K=sorted({c.key for c in C})
+C=[c for c in ana.cells().values() if c.grp=='listed' and c.call=='A' and c.text in('ord-spec.65536','ord-source.65536','ord-log.65536') and c.state=='ok' and c.kind!='gave up']
+OV=os.environ.get('SET')=='over'
+if OV:D_=ana.load(ana.S+'/time.tsv')[0];A_=ana.cells();C=[A_[i] for i in ana.again(A_,D_)]
+K=sorted({c.key for c in C})
 def make(k,v,o):
     d=f'{S}/{o}/{k}';os.makedirs(d,exist_ok=True);s=f'{B}/{k}';z=open(s+'/zw.c',encoding='latin1').read();done=[]
     for p in v.split(' ;; '):
@@ -30,9 +34,15 @@ for v in sys.argv[1:]:
         if M[k][1]=='no build':continue
         for j in range(L):
             z=subprocess.run(['timeout','60','taskset','-c','6',f'{S}/{o}/{k}/x{j}','time',str(j),'3','300000'],input=''.join(f'{c.call} {B}/{k}/t/{c.text}\n' for c in C if c.key==k),capture_output=True,text=True)
-            for l in z.stdout.splitlines():_,_,t,a,fl,cy,*_=l.split('\t');bad+=int(fl)&1;R[k,t][a].append(float(cy))
+            for l in z.stdout.splitlines():_,c_,t,a,fl,cy,*_=l.split('\t');bad+=int(fl)&1;R[(k,c_,t) if OV else (k,t)][a].append(float(cy))
     print('==',v,'|',dict(collections.Counter(m[1] for m in M.values())),'| answers moved',bad)
-    for e in('byte','utf8'):
+    if OV:
+        w=collections.Counter()
+        for c in sorted(C,key=lambda c:(c.kind,c.pat,c.enc)):
+            i=(c.key,c.call,c.text)
+            if i in R:n,x=(st.mean(R[i][a])/st.mean(R[i]['today']) for a in('new','twin'));w['over' if x>ana.limit(c) else 'within']+=1;print('  %-13s %s %s %-20s limit %6.2f  new %6.2f  changed %6.2f %s  %s'%(c.named or c.kind,c.enc,c.call,c.text,ana.limit(c),n,x,'OVER' if x>ana.limit(c) else '    ',c.pat[:44]))
+        print('  ',dict(w))
+    for e in(() if OV else ('byte','utf8')):
         for t in('spec','source','log'):
             I=[(c.key,c.text) for c in C if c.enc==e and c.text=='ord-%s.65536'%t and (c.key,c.text) in R];f=lambda a,b:[st.mean(R[i][a])/st.mean(R[i][b]) for i in I];n=f('new','today');x=f('twin','today');y=f('twin','new')
             print('  %-4s %-6s %2d patterns, of today: new %.3f, changed %.3f (largest %.2f, %.2f) | changed over new: median %.2f, 5th %.2f, 95th %.2f, largest %.2f'%(e,t,len(I),st.median(n),st.median(x),max(n),max(x),st.median(y),ana.pct(y,.05),ana.pct(y),max(y)))

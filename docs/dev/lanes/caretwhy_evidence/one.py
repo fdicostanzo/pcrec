@@ -2,8 +2,11 @@
    one.py KEY VARIANT CALL:TEXT[,CALL:TEXT..]     KEY = a folder of scratch/carettime/b; the variant takes the `twin` arm of the carettime driver
 VARIANT  same              the artifact under another name (null)
          branch[:M..]      machine M (forward reverse anchored landmark lmverify; default all) carries its state by a BRANCH: switch (state) { case k: state = k (opaque) }
+         few:M=7,9+M=4,46  machine M: the same with plain compares, for the named states only
          branchdep[:M..]   the same switch and the same jumps, then the loaded state is put back in the chain (and $0; add): the control
          thread[:M..]      machine M keeps its state in the PROGRAM COUNTER, the form today's artifact has: one copy of the loop body a state, goto *targets_k[class]
+         hold[:M..]        the step writes the state only when it CHANGES: n = step(..); if (n != state) state = n (the compare is opaque, or gcc puts the loaded value back): no copy of the loop
+         end-N             no reverse pass: the start is the end less N (only where every match has that length)
          peek              every `const void *q = memchr(E, B, N)` first looks at the byte at E itself: a hop of no distance is then a predicted branch, not a call's result
          flag:A,B          -DA .. no source change
          sed:FROM=>TO      one textual change (FROM must occur; ALL occurrences)
@@ -54,6 +57,8 @@ def change(c,v):
     if v=='same' or v.startswith('flag'):return c
     if v.startswith('sed:'):
         a,b=v[4:].split('=>');assert a in c,a;return c.replace(a,b)
+    if v.startswith('end-'):
+        at=c.index('zw_reverse_step(zw_reverse_next_state');i=c.rindex('for (;;) {',0,at);e=brace(c,i+9);return c[:i]+'match_start_position = match_end_position - %d;'%int(v[4:])+c[e+1:]
     if v=='peek':
         c,k=re.subn(r'const void \*q = memchr\((subject \+ \w+), (\d+), ',r'const void *q = *(\1) == \2 ? (const void *)(\1) : memchr(\1, \2, ',c);assert k,'no memchr';return c
     if v.startswith('thread'):
@@ -61,6 +66,18 @@ def change(c,v):
         for m in (ms.split('+') if ms else ['forward','reverse','anchored','landmark','lmverify']):
             if 'zw_%s_next_state['%m in c:c=thread(c,m);n+=1
         assert n;return c
+    if v.startswith('few:'):
+        for x in v[4:].split('+'):
+            m,ks=x.split('=');ks=[int(k) for k in ks.split(',')];f='static inline __attribute__((always_inline)) unsigned br_%s(unsigned v)\n{\n    unsigned r;\n'%m+''.join('    if (v == %d) { __asm__("movl $%d, %%0" : "=r"(r)); return r; }\n'%(k,k) for k in ks)+'    return v;\n}\n'
+            c,k=re.subn(r'(\b%s_state = )(zw_%s_step\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\));'%(m,m),r'\1br_%s(\2);'%m,c);assert k
+            i=c.index('#include "zw.h"')+len('#include "zw.h"\n');c=c[:i]+f+c[i:]
+        return c
+    if v.startswith('hold'):
+        ms=v.partition(':')[2];n=0
+        for m in (ms.split('+') if ms else ['forward','reverse','anchored','landmark','lmverify']):
+            pat=re.compile(r'\b%s_state = (zw_%s_step\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\));'%(m,m));view='%s_view_state'%m
+            c,k=pat.subn(lambda q:'{ zw_%s_state n_ = %s; unsigned e_ = n_ != %s_state; __asm__("" : "+r"(e_)); if (__builtin_expect(e_, 0)) { %s_state = n_; __asm__("" : "+r"(%s_state)); } }'%(m,q[1],m,m,m),c);n+=k
+        assert n,'nothing changed';return c
     kind,_,ms=v.partition(':');ms=ms.split('+') if ms else ['forward','reverse','anchored','landmark','lmverify'];n=0
     for m in ms:
         t=table(c,'zw_%s_next_state'%m)
@@ -68,7 +85,7 @@ def change(c,v):
         sg='short zw_%s_next_state'%m in c and 'unsigned short zw_%s_next_state'%m not in c
         f='static inline __attribute__((always_inline)) unsigned br_%s(unsigned v)\n{\n    unsigned r;\n    switch (v) {\n'%m
         vals=[x for x in t if x!=65535 and x>=0]
-        f+=''.join('    case %d: r = %d; __asm__("" : "+r"(r)); break;\n'%(x,x) for x in vals)+'    default: r = v; break;\n    }\n'
+        f+=''.join('    case %d: __asm__("movl $%d, %%0" : "=r"(r)); break;\n'%(x,x) for x in vals)+'    default: r = v; break;\n    }\n'
         if kind=='branchdep':f+='    __asm__("andl $0, %0" : "+r"(v)); r += v;\n'
         f+='    return r;\n}\n'
         pat=re.compile(r'(\b%s_state = )(zw_%s_step\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\));'%(m,m));c,k=pat.subn(r'\1br_%s(\2);'%m,c);n+=k
