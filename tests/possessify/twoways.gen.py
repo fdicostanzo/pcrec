@@ -10,6 +10,7 @@ HEAD='''# tests/possessify/twoways.rxt -- K266 (lane k266): a loop whose body ca
 # text is run_refempty.sh; a callout as the reader is in
 # tests/callouts/shapes.rxt.
 '''
+U32=dict(why='U32: libpcre2 auto-possessification loses this match; asked with (*NO_AUTO_POSSESS)',pre='(*NO_AUTO_POSSESS)')
 B=['bb','bbc','bbk','cbb','bcb','cbcb','bcbc','bbb','b']
 K=['bkbk','bkbkc','bck','bckbk','bkbck','bckbckc','bk']
 def b(p,c,s=B,**k): return dict(c=c,p=p,f='all',s=s,**k)
@@ -61,4 +62,26 @@ BLOCKS+=[
  b(r'(?:b(?>|())k){2}\1','Right before: the cut leaves one way.',K),
  b(r'(?:b(?:|())k){2}(a)?','Right before: nothing reads the group, so the loop keeps what it took and the first way.',K+['bkbka']),
  b(r'(?:b(?:|())k){2}(a)\2','Right before: a reference to another group.',['bkbkaa','bkbka','bkaa']),
+]
+# Review r404. The first seven have their exact marks in run_possessify_tests.sh.
+R='Right before (r404): '
+BLOCKS+=[
+ b(r'(?:ck)+b(?:b(?:|())k){2}\1','r404: a loop that has one way, before one that has two.',['ckbbkbk','ckckbbkbk','ckbbk','bbkbk','ckbbkbkbk']),
+ b(r'(?:b(?:c|())k){2}\1',R+'one of the branches can be empty.',K),
+ b(r'(?:b(){1}k){2}\1',R+'a count of one is one way.',K),
+ b(r'(?:b(?:(){0}|)k){2}\1',R+'the group is never entered.',K),
+ b(r'(?:b(?:()d)?k){2}\1',R+'the group is set only where a letter is taken.',K+['bdkbk','bkbdk','bdkbdk']),
+ b(r'(?:b(cd)??k){2}\1',R+'the group cannot be empty.',K+['bcdkbk','bcdkbkcd','bkbcdk','bkbcdkcd']),
+ b(r'(?:c(d)?k)+(?:b(?:|())k){2}\2','r404: a loop that sets a group, before one with two ways.',['ckbkbk','cdkckbkbk','ckbk','bkbk']),
+ b(r'(k)?(?:c?b(c??)??k){2}k\2','r404.',['bkbkk','bckbkk','kbkbkk','bkbckkc','cbkcbkk','bkbk']),
+ b(r'(?:(b)(c??){0,2}k)+?k\2','r404. Python makes no second pass of the inner loop after an empty one, so it answers bckkc otherwise.',['bckk','bkk','bckkc','bkbckk','bk'],po=1),
+ b(r'c??(?:(b)()*?k)+?c\2','r404.',['bkc','cbkc','bkbkc','bk']),
+ b(r'(?:(\B){0,2}b){2}(?!\1)','r404.',['bb','bbb','bbk','b']),
+ b(r'(?J)(?:b(?<n>c|)+?k){1,2}?k\k<n>','r404.',['bckk','bkk','bckkc','bkbckk','bk'],po=1),
+ b(r'(k)?(?:b(?:(?i:()))*?){1,2}?k\2','r404.',['bk','bbk','kbk','kbbk','bb']),
+ b(r'(?:b(?:|\K)k){2}',R+'the two ways differ in the reported start, which nothing in the pattern reads.',K,po=1),
+ b(r'(?:b(?:\K|)k){2}',R+'the same, the other way first.',K,po=1),
+ b(r'(?:bk(?:\K|))+',R+'the same at the end of the body.',K,po=1),
+ b(r'(?:b(?:|(c?))k){2}(?1)',R+'a call is not a reader; the loop is not possessive all the same (`read_build`).',K+['bkbkc'],po=1),
+ b(r'(?:(?:([a-z]*)|(\d*)):){2}\1\2','r404: two empty ways, both read.',['::','a::','a:1:','1:a:a','a:b:b','1:2:2','1:2:12',':1:1','a:']),
 ]

@@ -865,6 +865,12 @@ done < "$r4_pop"
 #     (i) arm B is needed for a mark that A1 alone made (`poss_arms_fired`);
 #     (j) K265: a loop of one fixed count never gives back, so its group does
 #         not vary: `b+` before the reference keeps its mark.
+#     (k) K266, the two empty ways, one clause a pattern (r404 F2): a loop that
+#         has them does not cost the loop judged after it (S5835); two branches
+#         of which one can be empty; a `{1}`; a group under `{0}`; an item that
+#         sets a group in a sequence that cannot be empty; the same for a group
+#         that cannot be; and once more the first, with a group in the loop
+#         beside it.
 # ---------------------------------------------------------------------------
 n12=0; n12bad=0
 while IFS=' ' read -r want12 arms12 p12; do
@@ -890,6 +896,13 @@ done <<'EOF'
 1/1 2 (z)(?:a[^\s\S])+\ba
 1/1 6 (a|)x+\1\b
 2/3 4 (?:c(k?)){2}b+\1
+1/2 0 (?:ck)+b(?:b(?:|())k){2}\1
+1/1 0 (?:b(?:c|())k){2}\1
+1/2 0 (?:b(){1}k){2}\1
+1/2 0 (?:b(?:(){0}|)k){2}\1
+2/2 0 (?:b(?:()d)?k){2}\1
+2/2 0 (?:b(cd)??k){2}\1
+2/3 0 (?:c(d)?k)+(?:b(?:|())k){2}\2
 EOF
 [ "$n12bad" -eq 0 ] && ok "the bounded walk loses nothing: the exact mark count and arm stamp on $n12 patterns"
 # (d) again for the SURVEY, which asks its own verdict of an atomic body: the
