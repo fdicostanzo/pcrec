@@ -1,0 +1,9 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+ref: files 96
+ref: kb 7792
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+tree: files 96
+tree: kb 7792
+g2-render: 0 file(s) differ, diff 0 line(s): /var/tmp/pcrec-claude/scratch/r64u1fix/jobs/render/run.iEIeB2/render.diff
+PASS: 0 bytes moved
+g2-render: DONE rc=0

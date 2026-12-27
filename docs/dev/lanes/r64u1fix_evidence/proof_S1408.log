@@ -1,0 +1,2 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+PLANT S1408 RED   (proof_check / proof_run passed failed: 43 0 / 299 123298): FAIL: site 0 READS: a fault (guard at s + n), n 1 from 0
