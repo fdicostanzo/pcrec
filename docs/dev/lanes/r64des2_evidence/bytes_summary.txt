@@ -1,0 +1,33 @@
+TABLE 1: bytes stepped over, pooled over the 143 patterns
+text	calls	bytes	first%	later%	(C) reaches%	(B) reaches%	(B)-(C)%
+prose	2334591	6624858	68.6	31.4	41.5	67.9	26.3
+csrc	2246543	6758180	68.7	31.3	43.2	69.8	26.7
+csv	2425067	6204755	75.5	24.5	50.8	61.2	10.4
+none	143	9371621	100.0	0.0	100.0	100.0	0.0
+dense	3246631	4365701	73.0	27.0	0.0	0.0	0.0
+gap8	806336	7560050	74.5	25.5	0.0	0.0	0.0
+gap24	268790	8287956	74.5	25.5	74.5	100.0	25.5
+gap100	64511	8566820	74.5	25.5	74.5	100.0	25.5
+short0_15	429000	1721236	96.8	3.2	0.0	0.0	0.0
+short16_63	429000	7216806	88.1	11.9	78.3	85.2	6.9
+short64_255	429000	22703967	70.1	29.9	67.1	92.2	25.2
+
+TABLE 2: trip-length histogram (later trips: one (B) helper call each; first trips: one per call)
+text	later trips	L=0	1-15	16-31	32-63	64+	later L<16 %	first L<16 % of calls
+prose	397717	265852	111638	6773	5724	7730	94.9	98.2
+csrc	354732	245053	93691	6143	3690	6155	95.5	98.0
+csv	705140	444381	245241	8788	6028	702	97.8	97.5
+none	0	0	0	0	0	0	0.0	0.0
+dense	1177697	5	1177692	0	0	0	100.0	100.0
+gap8	275234	5	275229	0	0	0	100.0	100.0
+gap24	91756	0	0	91756	0	0	0.0	0.0
+gap100	22126	0	0	0	35	22091	0.0	0.0
+short0_15	63260	44422	18838	0	0	0	100.0	100.0
+short16_63	313465	202174	93914	11243	6134	0	94.5	62.4
+short64_255	843091	464655	269422	38783	39912	30319	87.1	61.8
+
+TABLE 3: the checkable (C) condition, per (pattern, text) cell: later_ge16 / bytes <= X
+X=1%	natural cells meeting it 321/429	patterns meeting it on every natural, gap and dense text 96/143
+X=5%	natural cells meeting it 326/429	patterns meeting it on every natural, gap and dense text 98/143
+X=10%	natural cells meeting it 349/429	patterns meeting it on every natural, gap and dense text 103/143
+patterns with no later-trip bytes on any text (every find a match: one-position windows): 96/143
