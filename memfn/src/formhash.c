@@ -105,7 +105,7 @@ static void nb_put(nbuf *b, const char *s, size_t n)
     b->p[b->len] = '\0';
 }
 
-void mf_form_hash_text(const char *text, char out[17])
+int mf_form_hash_text(const char *text, char out[17])
 {
     /* pass 1: drop comments outside literals */
     nbuf a = { 0 }, line = { 0 };
@@ -182,18 +182,24 @@ void mf_form_hash_text(const char *text, char out[17])
         if (!e) break;
         s = e + 1;
     }
-    snprintf(out, 17, "%016llx", (unsigned long long)h);
+    /* R-59: a scratch that did not grow hashed only the part that fitted;
+       that hash is never written */
+    int nomem = a.oom || line.oom;
+    if (nomem) out[0] = '\0';
+    else snprintf(out, 17, "%016llx", (unsigned long long)h);
     free(a.p);
     free(line.p);
+    return nomem ? MF_NOMEM : 0;
 }
 
 /* ---- the canonical instances ----------------------------------------------- */
 
 /* A scratch arena over malloc whose blocks are freed after the rendering.
- * The block table is heap too (a 4096-slot array was a 32 KB stack frame, R-28);
- * a refused table growth sets `full` like the cap does, a loud -1. */
+ * The block table is heap too (a 4096-slot array was a 32 KB stack frame, R-28).
+ * Two ways to say no, kept apart (R-59): `full`, the block cap, a loud -1;
+ * `oom`, the C heap refused the table's growth or a block, MF_NOMEM. */
 enum { FH_MAXBLK = 4096 };
-typedef struct { void **blk; unsigned n, cap; int full; } fh_arena;
+typedef struct { void **blk; unsigned n, cap; int full, oom; } fh_arena;
 
 static void *fh_alloc(void *u, size_t n)
 {
@@ -202,12 +208,13 @@ static void *fh_alloc(void *u, size_t n)
     if (a->n == a->cap) {
         unsigned cap = a->cap ? a->cap * 2 : 64;
         void **q = realloc(a->blk, cap * sizeof *q);
-        if (!q) { a->full = 1; return NULL; }
+        if (!q) { a->oom = 1; return NULL; }
         a->blk = q;
         a->cap = cap;
     }
     void *p = calloc(1, n ? n : 1);
     if (p) a->blk[a->n++] = p;
+    else a->oom = 1;
     return p;
 }
 
@@ -473,13 +480,17 @@ static void fh_site(const mf_form_entry *e, mf_site *s)
 
 /* THE ONE RENDERER: entry `e`'s site text (the file sink's text, then the
  * body's) into `all`, and the kit row its facts reached into *row (NULL:
- * the shape has no row). 0, or -1 (a kit refusal, a scratch failure, or a
- * row other than the entry's). */
+ * the shape has no row). 0, or -1 (a kit refusal, the scratch arena's block
+ * cap, or a row other than the entry's), or MF_NOMEM where any of its heap
+ * (the work block, the span lists, the scratch arena, the sinks' buffers,
+ * `all`) could not be had (R-59): that answer comes first, whatever the kit
+ * made of the NULL it was handed. */
 static int fh_render(const mf_form_entry *e, nbuf *all, const char **row, size_t *flen,
                      uint32_t *inc)
 {
     fh_work *w = calloc(1, sizeof *w);
-    if (!w) return -1;
+    if (!w) return MF_NOMEM;
+    int nomem = 0;
     fh_arena fa = { 0 };
     mf_arena ar = { &fa, fh_alloc };
     nbuf body = { 0 }, file = { 0 };
@@ -548,7 +559,7 @@ static int fh_render(const mf_form_entry *e, nbuf *all, const char **row, size_t
         if (np > MF_WSPAN_POS) goto out;
         w->st_set = calloc(np, 32);
         w->st_tab = calloc(np, sizeof *w->st_tab);
-        if (!w->st_set || !w->st_tab) goto out;
+        if (!w->st_set || !w->st_tab) { nomem = 1; goto out; }
         for (unsigned j = 0; j < np; j++) fh_set(e, w->st_set[j]);
         fh_site(e, s);
         s->form = MF_FORM_STMT;
@@ -711,13 +722,14 @@ static int fh_render(const mf_form_entry *e, nbuf *all, const char **row, size_t
         rc = all->oom;
     }
 out:
+    nomem |= fa.oom || body.oom || file.oom || all->oom;
     free(body.p);
     free(file.p);
     fh_free(&fa);
     free(w->st_set);
     free(w->st_tab);
     free(w);
-    return rc ? -1 : 0;
+    return nomem ? MF_NOMEM : rc ? -1 : 0;
 }
 
 /* kit.h: the instance's site text and the length of its FILE part. */
@@ -728,12 +740,13 @@ int mf_form_site_split(const char *id, const char *cls, char **out, size_t *file
     nbuf all = { 0 };
     *out = NULL;
     *file_len = 0;
-    if (!e || fh_render(e, &all, &row, file_len, NULL)) {
+    int rc = e ? fh_render(e, &all, &row, file_len, NULL) : -1;
+    if (!rc && !all.p) nb_put(&all, "", 0);
+    if (!rc && all.oom) rc = MF_NOMEM;
+    if (rc) {
         free(all.p);
-        return -1;
+        return rc;
     }
-    if (!all.p) nb_put(&all, "", 0);
-    if (all.oom) return -1;
     *out = all.p;
     return 0;
 }
@@ -766,19 +779,20 @@ int mf_form_includes(const char *id, const char *cls, uint32_t *inc)
     const char *row;
     nbuf all = { 0 };
     *inc = 0;
-    int rc = !e || fh_render(e, &all, &row, NULL, inc);
+    int rc = e ? fh_render(e, &all, &row, NULL, inc) : -1;
     free(all.p);
-    return rc ? -1 : 0;
+    return rc;
 }
 
 /* kit.h: the hash of ONE instance's site text (the cell-text check's). */
 int mf_form_hash_cls(const char *id, const char *cls, char out[17])
 {
     char *text;
-    if (mf_form_site_text(id, cls, &text)) return -1;
-    mf_form_hash_text(text, out);
+    int rc = mf_form_site_text(id, cls, &text);
+    if (rc) return rc;
+    rc = mf_form_hash_text(text, out);
     free(text);
-    return 0;
+    return rc;
 }
 
 /* memfn.h: the hash of the id's instances, one text: every instance's site
@@ -791,9 +805,10 @@ int mf_form_hash(const char *form_id, char out[17])
     for (size_t i = 0; form_id && i < NENTRIES; i++) {
         char *t;
         if (strcmp(entries[i].id, form_id)) continue;
-        if (mf_form_site_text(entries[i].id, entries[i].cls, &t)) {
+        int rc = mf_form_site_text(entries[i].id, entries[i].cls, &t);
+        if (rc) {
             free(all.p);
-            return -1;
+            return rc;
         }
         if (n++) nb_put(&all, "\n", 1);
         nb_put(&all, t, strlen(t));
@@ -801,9 +816,9 @@ int mf_form_hash(const char *form_id, char out[17])
     }
     if (!n || all.oom) {
         free(all.p);
-        return -1;
+        return all.oom ? MF_NOMEM : -1;
     }
-    mf_form_hash_text(all.p ? all.p : "", out);
+    int rc = mf_form_hash_text(all.p ? all.p : "", out);
     free(all.p);
-    return 0;
+    return rc;
 }

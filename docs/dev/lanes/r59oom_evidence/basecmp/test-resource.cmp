@@ -1,0 +1,16 @@
+== test-resource
+-- base red:
+FAIL: [ALTNF] stair 600 EXCEEDED 320m of memory — each level of the factoring builds, copies or hashes every branch again (K197)
+FAIL: [F6(b)] FAILED TO BUILD tests/core/alloc_check.c against the injected scratch library: see /var/folders/db/22t1dbh93551ym5wy5h_hpjr0000gr/T/tmp.xwvQEhYdDl/f6b.build.log
+FAIL: [K260] heap_peak.c does not build: ld: unknown options: --wrap=malloc --wrap=calloc --wrap=realloc --wrap=free 
+make: *** [test-resource] Error 1
+-- tip red:
+FAIL: [F6(b)] FAILED TO BUILD tests/core/alloc_check.c against the injected scratch library: see /var/folders/db/22t1dbh93551ym5wy5h_hpjr0000gr/T/tmp.pCTh9T6POS/f6b.build.log
+FAIL: [K260] heap_peak.c does not build: ld: unknown options: --wrap=malloc --wrap=calloc --wrap=realloc --wrap=free 
+make: *** [test-resource] Error 1
+-- differ:
+1,2c1
+< FAIL: [ALTNF] stair 600 EXCEEDED 320m of memory — each level of the factoring builds, copies or hashes every branch again (K197)
+< FAIL: [F6(b)] FAILED TO BUILD tests/core/alloc_check.c against the injected scratch library: see /var/folders/db/22t1dbh93551ym5wy5h_hpjr0000gr/T/tmp.xwvQEhYdDl/f6b.build.log
+---
+> FAIL: [F6(b)] FAILED TO BUILD tests/core/alloc_check.c against the injected scratch library: see /var/folders/db/22t1dbh93551ym5wy5h_hpjr0000gr/T/tmp.pCTh9T6POS/f6b.build.log

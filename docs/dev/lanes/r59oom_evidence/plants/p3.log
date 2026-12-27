@@ -1,0 +1,21 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+== R-59 (plain build): a refused heap block is MF_NOMEM ==
+ok   ask-none: 4 heap call(s), each refused one answered MF_NOMEM
+ok   ask-define: 15 heap call(s), each refused one answered MF_NOMEM
+FAIL: form-hash: heap call 3 of 24 refused, the entry answered -1 (want MF_NOMEM -2)
+FAIL: form-hash: 9 refused heap call(s) not answered MF_NOMEM
+ok   hash-text: 4 heap call(s), each refused one answered MF_NOMEM
+ok   define: plain build, 0 heap calls
+ok   emit: plain build, 0 heap calls
+checks passed: 37
+checks failed: 1
+== R-59 (trace build): a refused heap block is MF_NOMEM ==
+ok   ask-none: 4 heap call(s), each refused one answered MF_NOMEM
+ok   ask-define: 15 heap call(s), each refused one answered MF_NOMEM
+FAIL: form-hash: heap call 3 of 24 refused, the entry answered -1 (want MF_NOMEM -2)
+FAIL: form-hash: 9 refused heap call(s) not answered MF_NOMEM
+ok   hash-text: 4 heap call(s), each refused one answered MF_NOMEM
+ok   define: 26 heap call(s), each refused one answered MF_NOMEM
+ok   emit: 26 heap call(s), each refused one answered MF_NOMEM
+checks passed: 47
+checks failed: 1

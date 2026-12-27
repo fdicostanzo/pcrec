@@ -1,0 +1,10 @@
+--- a/memfn/src/formhash.c
++++ b/memfn/src/formhash.c
+@@ -214,7 +214,6 @@
+     }
+     void *p = calloc(1, n ? n : 1);
+     if (p) a->blk[a->n++] = p;
+-    else a->oom = 1;
+     return p;
+ }
+ 
