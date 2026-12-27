@@ -1044,3 +1044,12 @@ tests/shown/unicode_props.rxt:56	--features all --encoding=utf8	5c707b4c7d7b372c
 tests/shown/unicode_props.rxt:76	--features all --encoding=utf8	5c707b4c7d7b382c7d
 # pinregen K262, lane k262late (2026-12-25): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/lookaround/k262_needed_proof.rxt:882	--features all --engine=vm	283f6d295e285b612d7a5d2b292b235b302d395d2b404040
+# pinregen shown4: the patterns shown to the owner on 2026-12-27, K266 rows (2026-12-27): +8 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/known_fail/k266_empty_ways.rxt:23	--features all --encoding=utf8	283f3a62283f3a7c2829296b297b327d5c31
+tests/known_fail/k266_empty_ways.rxt:41	--features all	283f3a6228293f3f6b297b327d5c31
+tests/known_fail/k266_empty_ways.rxt:5	--features all	283f3a62283f3a7c2829296b297b327d5c31
+tests/known_fail/k266_empty_ways.rxt:59	--features all --encoding=utf8	283f3a6228293f3f6b297b327d5c31
+tests/known_fail/k266_empty_ways.rxt:77	--features all	283f3a62283f3a7c2829296b292b635c31
+tests/known_fail/k266_empty_ways.rxt:96	--features all --encoding=utf8	283f3a62283f3a7c2829296b292b635c31
+tests/shown/backrefs.rxt:263	--features all	283f3a62283f3a28297c296b297b327d5c31
+tests/shown/backrefs.rxt:282	--features all --encoding=utf8	283f3a62283f3a28297c296b297b327d5c31
