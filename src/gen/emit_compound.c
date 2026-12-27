@@ -66,6 +66,7 @@ static void part_splice(StrBuf *c, const char *text, const PcrecPartFacts *f)
 {
     StrBuf t = { .p = (char *)text, .len = strlen(text), .cx = c->cx,
                  .simd_guarded = f->simd_guarded, .simd_size = f->simd_size,
+                 .simd_instead = f->simd_instead,
                  .scaf_guarded = f->scaf_guarded, .scaf_size = f->scaf_size,
                  .layout_bytes = f->layout_bytes };
     pcrec_sb_splice(c, &t);
