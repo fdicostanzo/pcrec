@@ -32,3 +32,13 @@ Trees (all under $PCREC_TMPDIR/scratch/r64rev31/, never the worktree's memfn/src
 4. IDENTITY SWEEP: see the SWEEP lines below (sweep_vwalk.sh: scripts/emit_sweep.py
    --ref-bin parent --bin vwalk, streams c-default,c-vm,composition, --jobs 2,
    PCREC_BOXLOCK=0; arms default, x86-64-v3, armv8-a, x86-64).
+
+5. READY-U1-3: the re-aimed REACH PLANT (r31_reach_plant.py: vany's and vrun's bytes as
+   rev 3's, mfind's moved to the level helper's `if (fall)` line, and a V byte on
+   vs_span_fn's block loop line), on a third tree `plant/` (cp -Rp parent, plant, rebuilt):
+   `diff -r -x bin render/parent render/plant`: 6982 lines; files by directory:
+     any-x86-64 1, any-x86-64-v3 1, mfind-x86-64-1 2, mfind-x86-64-v3-1 2,
+     simd-x86-64 2, simd-x86-64-v3 2, v 8
+   No generic directory and no mfind lever-0 directory moved (no level renders there), so
+   every planted byte sits in a LEVEL line. V: 8 moved lines (`return 0; `), one per
+   V artifact at x86-64-v3 and armv8-a; mfind: 435 moved entry lines. All four members.
