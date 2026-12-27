@@ -1,0 +1,193 @@
+diff -ru a/memfn/src/kit.h b/memfn/src/kit.h
+--- a/memfn/src/kit.h	2026-12-27 00:28:02
++++ b/memfn/src/kit.h	2026-12-27 00:28:02
+@@ -1283,6 +1283,19 @@
+  * construction: a site whose helper would pass it declines the row. 0 where
+  * the walk input carries no art or hooks. The art's RUN_WORDS count is kept
+  * (the stamp counts no bracketed compare). */
++/* r64rev3 PROTOTYPE (walk_vector.md rev 3 §3.2 H6): THE LEVEL BLOCK, one
++ * writer for every per-site function with level bodies: opens the sink's
++ * bracket at level `lv`, reports the level's header bit into *includes, has
++ * `text` write the block's functions (each ending "}\n"), writes the blank
++ * line and closes the bracket. 0, or -1 where `text` failed. */
++typedef int (*kit_lvl_text)(const void *ctx, mf_sink *o);
++#define kit_level_block MF_NS(kit_level_block)
++int kit_level_block(mf_sink *o, uint32_t *includes, unsigned lv, kit_lvl_text text,
++                    const void *ctx);
++/* THE TOKEN, one writer: `<form>@<stamp>[+<stamp>..]` for levels lv[0..n),
++ * top-down, comma-joined onto forms (match_api.md §6.3.10). */
++#define kit_note_form MF_NS(kit_note_form)
++void kit_note_form(kb *forms, const char *form, const unsigned *lv, unsigned n);
+ #define ofs_fn_fits      MF_NS(ofs_fn_fits)
+ int ofs_fn_fits(const struct fn_in *x, const struct mf_formdecl *d);
+ /* THE PAIR LEAPFROG, one renderer for its two customers: fn-pair's body
+diff -ru a/memfn/src/levels.c b/memfn/src/levels.c
+--- a/memfn/src/levels.c	2026-12-27 00:28:02
++++ b/memfn/src/levels.c	2026-12-27 00:28:02
+@@ -123,3 +123,22 @@
+     if (!c) kit_fail(art, "levels: level %s spells no op %u", level_table[rung].stamp, op);
+     return c;
+ }
++
++/* kit.h (r64rev3 prototype). */
++int kit_level_block(mf_sink *o, uint32_t *includes, unsigned lv, kit_lvl_text text,
++                    const void *ctx)
++{
++    o->simd_open(o->u, (int)lv);
++    *includes |= kit_level(lv)->includes;
++    if (text(ctx, o)) return -1;
++    o->puts(o->u, "\n");
++    o->simd_close(o->u);
++    return 0;
++}
++
++void kit_note_form(kb *forms, const char *form, const unsigned *lv, unsigned n)
++{
++    kb_printf(forms, "%s%s@", forms->len ? "," : "", form);
++    for (unsigned j = 0; j < n; j++)
++        kb_printf(forms, "%s%s", j ? "+" : "", kit_level(lv[j])->stamp);
++}
+diff -ru a/memfn/src/ofsskip.c b/memfn/src/ofsskip.c
+--- a/memfn/src/ofsskip.c	2026-12-27 00:28:02
++++ b/memfn/src/ofsskip.c	2026-12-27 00:28:02
+@@ -790,17 +790,20 @@
+  * never text here. No CPU `#if` (unit U2): the rung is rendered only where
+  * the art's target admits its level, and the host's region around the part
+  * supplies the ISA. */
++typedef struct { mf_art *art; const mf_hooks *h; const fn_in *x; const fn_row *r;
++                 const char *name, *fall; } fn_blk_ctx;
++static int fn_blk_text(const void *ctx, mf_sink *o)
++{
++    const fn_blk_ctx *c = ctx;
++    return fn_head(c->art, c->h, c->x->p, c->name, o) ||
++           c->r->decl->render(c->art, c->h, c->x, c->r->decl, c->fall, o) ? -1 : 0;
++}
+ static int fn_level_block(mf_art *art, const mf_hooks *h, const fn_in *x,
+                           const fn_row *r, const char *name, const char *fall,
+                           mf_sink *o)
+ {
+-    o->simd_open(o->u, (int)r->decl->level);
+-    art->includes |= kit_level(r->decl->level)->includes;
+-    if (fn_head(art, h, x->p, name, o) || r->decl->render(art, h, x, r->decl, fall, o))
+-        return -1;
+-    o->puts(o->u, "\n");
+-    o->simd_close(o->u);
+-    return 0;
++    fn_blk_ctx c = { art, h, x, r, name, fall };
++    return kit_level_block(o, &art->includes, r->decl->level, fn_blk_text, &c);
+ }
+ 
+ /* THE SELECTOR, the function `fn` itself (D155 addendum 1), written by the
+@@ -826,9 +829,9 @@
+  * per RENDERED rung, top-down, `+`-joined; comma-joined in site order. */
+ static void fn_note_form(mf_art *art, const fn_row *const *rung, unsigned nr)
+ {
+-    kb_printf(&art->forms, "%s%s@", art->forms.len ? "," : "", rung[0]->decl->form);
+-    for (unsigned j = 0; j < nr; j++)
+-        kb_printf(&art->forms, "%s%s", j ? "+" : "", kit_level(rung[j]->decl->level)->stamp);
++    unsigned lv[MF_NLEVEL];
++    for (unsigned j = 0; j < nr; j++) lv[j] = rung[j]->decl->level;
++    kit_note_form(&art->forms, rung[0]->decl->form, lv, nr);
+ }
+ 
+ /* THE SEAM (integration.md §R4.9.2.5, step R4e'.0b), in two halves (R-55
+diff -ru a/memfn/src/vany.c b/memfn/src/vany.c
+--- a/memfn/src/vany.c	2026-12-27 00:28:02
++++ b/memfn/src/vany.c	2026-12-27 00:28:02
+@@ -162,14 +162,17 @@
+  * (falling to `fall`), the block loop and the final block (the module
+  * comment's THE FORM). No guard (unit U2): the level is rendered only where
+  * the target admits it, and the host's region supplies its ISA. */
+-static void vany_level(mf_sink *o, const char *fn, unsigned lv, const char *fall,
+-                       const uint8_t *m, unsigned k)
++typedef struct { const char *fn; unsigned lv; const char *fall; const uint8_t *m; unsigned k; } vany_blk;
++static int vany_blk_text(const void *ctx, mf_sink *o)
+ {
++    const vany_blk *c = ctx;
++    const char *fn = c->fn, *fall = c->fall;
++    const uint8_t *m = c->m;
++    const unsigned lv = c->lv, k = c->k;
+     const mf_level *l = kit_level(lv);
+     const vany_ops *v = &ops_of[lv];
+     char suffix[32];
+     snprintf(suffix, sizeof suffix, "__%s", l->stamp);
+-    o->simd_open(o->u, (int)lv);
+     vany_head(o, fn, suffix);
+     kit_out(o, "    if (pos >= n || n - pos < %u) return %s(subject, n, pos);\n"
+                "    const %s ", l->vw, fall, v->type);
+@@ -189,9 +192,15 @@
+     kit_out(o, "        if (m) return n - %u + (size_t)__builtin_ctz(m);\n"
+                "    }\n"
+                "    return n;\n"
+-               "}\n\n", l->vw);
+-    o->simd_close(o->u);
++               "}\n", l->vw);
++    return 0;
+ }
++static void vany_level(mf_sink *o, const char *fn, unsigned lv, const char *fall,
++                       const uint8_t *m, unsigned k, uint32_t *includes)
++{
++    vany_blk c = { fn, lv, fall, m, k };
++    (void)kit_level_block(o, includes, lv, vany_blk_text, &c);
++}
+ 
+ /* The selector's line writers (kit_selector): its head, and its one call
+  * line `    return <callee>(subject, n, pos);` (ctx: the body's name). */
+@@ -261,7 +270,7 @@
+     snprintf(fall, sizeof fall, "%s__body", fn);
+     for (unsigned lv = 0; lv < MF_NLEVEL; lv++) {
+         if (!(levels & 1u << lv)) continue;
+-        vany_level(o, fn, lv, fall, m, nm);
++        vany_level(o, fn, lv, fall, m, nm, includes);
+         snprintf(fall, sizeof fall, "%s__%s", fn, kit_level(lv)->stamp);
+     }
+     return vany_selector(o, fn, levels);
+diff -ru a/memfn/src/window_vform.c b/memfn/src/window_vform.c
+--- a/memfn/src/window_vform.c	2026-12-27 00:28:02
++++ b/memfn/src/window_vform.c	2026-12-27 00:28:02
+@@ -257,7 +257,7 @@
+     if (*setup) kit_out(o, "%s", setup);
+     kit_out(o, "    const unsigned char *p = %s;\n    size_t i = 0;\n", at.p);
+     kit_out(o, "    for (; i + %u < %u; i += %u) if (!%s(p + i%s)) return 0;\n", b, k, b, blk, args);
+-    kit_out(o, "    return %s(p + (%u - %u)%s);\n}\n\n", blk, k, b, args);
++    kit_out(o, "    return %s(p + (%u - %u)%s);\n}\n", blk, k, b, args);
+     return fn;
+ }
+ 
+@@ -275,6 +275,15 @@
+  * parameters keep the walk's own names, so the body's text is the walk's,
+  * unchanged. A sink with no bracket gets the body alone (ofsskip's
+  * prefix_holds: a host that cannot count guarded bytes gets no level). */
++typedef struct { wf_rc *rc; const struct wf_stretch *st; const struct vs_level *row;
++                 const char *stamp; unsigned b; const char *top; } vs_blk;
++static int vs_blk_text(const void *ctx, mf_sink *o)
++{
++    vs_blk *c = (vs_blk *)ctx;
++    c->top = vs_span_fn(o, c->rc, c->st, c->row, c->stamp, c->b);
++    return c->top ? 0 : -1;
++}
++
+ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out)
+ {
+     mf_art *art = rc->art;
+@@ -291,16 +300,13 @@
+         const mf_level *L = kit_level(row->level);
+         const unsigned b = st->k >= L->vw ? L->vw : WF_VBLK_MIN;
+         stamp = L->stamp;
+-        out->simd_open(out->u, (int)row->level);
+-        art->includes |= L->includes;
+-        top = vs_span_fn(out, rc, st, row, stamp, b);
+-        out->simd_close(out->u);
+-        if (!top) return -1;
++        vs_blk c = { rc, st, row, stamp, b, NULL };
++        if (kit_level_block(out, &art->includes, row->level, vs_blk_text, &c)) return -1;
++        top = c.top;
+     }
+     /* no row: `top` is NULL and kit_selector reads no level */
+     if (kit_selector(fn, body, top, row ? (int)row->level : -1, vs_sel_head, vs_sel_call, rc, out))
+         return -1;
+-    if (top)
+-        kb_printf(&art->forms, "%s%s@%s", art->forms.len ? "," : "", WF_SPAN_VECTOR_ID, stamp);
++    if (top) kit_note_form(&art->forms, WF_SPAN_VECTOR_ID, &row->level, 1);
+     return 0;
+ }

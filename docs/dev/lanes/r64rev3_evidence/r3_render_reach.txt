@@ -1,0 +1,33 @@
+# r64rev3: g2_gen_render.sh at 0137a36a1 (gcc-16 build of the lane's worktree, M1 Max), 2026-12-27
+# control: bash g2_gen_render.sh TREE OUT1; bash g2_gen_render.sh TREE OUT2; diff -r -x bin -q OUT1 OUT2 | wc -l
+control_diff_files 0  (96 files each)
+# reach: level helpers per member and target in OUT1 (grep -c -E '__w32\(const' / '__w16\(const'); V: the MEMFN_FORMS stamp
+any-x86-64-v3/g2a_kernels.c	w32 40	w16 40
+any-x86-64/g2a_kernels.c	w32 0	w16 40
+any-generic/g2a_kernels.c	w32 0	w16 0
+simd-x86-64-v3/g2v_sites.c	w32 281	w16 281
+simd-x86-64/g2v_sites.c	w32 0	w16 281
+simd-generic/g2v_sites.c	w32 0	w16 0
+mfind-x86-64-v3-1/g2m_sites.c	w32 145	w16 145
+mfind-x86-64-1/g2m_sites.c	w32 0	w16 145
+mfind-generic-1/g2m_sites.c	w32 0	w16 0
+mfind-x86-64-v3-0/g2m_sites.c	w32 0	w16 0
+v/w1-armv8-a.c	MEMFN_FORMS "span-vector@q16"
+v/w1-default.c	MEMFN_FORMS "none"
+v/w1-x86-64-v3.c	MEMFN_FORMS "span-vector@w32"
+v/w1-x86-64.c	MEMFN_FORMS "none"
+v/w2-armv8-a.c	MEMFN_FORMS "span-vector@q16"
+v/w2-default.c	MEMFN_FORMS "none"
+v/w2-x86-64-v3.c	MEMFN_FORMS "span-vector@w32"
+v/w2-x86-64.c	MEMFN_FORMS "none"
+v/w3-armv8-a.c	MEMFN_FORMS "span-vector@q16"
+v/w3-default.c	MEMFN_FORMS "none"
+v/w3-x86-64-v3.c	MEMFN_FORMS "span-vector@w32"
+v/w3-x86-64.c	MEMFN_FORMS "none"
+v/w4-armv8-a.c	MEMFN_FORMS "span-vector@q16"
+v/w4-default.c	MEMFN_FORMS "none"
+v/w4-x86-64-v3.c	MEMFN_FORMS "span-vector@w32"
+v/w4-x86-64.c	MEMFN_FORMS "none"
+# NOT RUN here: the reach plant (r3_reach_plant.patch) and the R6 prototype (r6_shared_writers.patch):
+borrowtree: refused, nothing done: the root '/private/var/tmp/pcrec-claude' is neither /var/tmp/pcrec-claude nor a test root under its scratch/
+borrowtree: DONE rc=125
