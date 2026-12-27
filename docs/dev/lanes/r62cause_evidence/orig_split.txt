@@ -1,0 +1,15 @@
+n110 K  few     launches 35  cycles 5.68  misses 0.0000  ns 1.0719
+n110 K2 few     launches 35  cycles 5.68  misses 0.0000  ns 1.0717
+n110 R  few     launches 12  cycles 5.32  misses 0.0002  ns 1.0006
+n110 R  MISSING launches 23  cycles 6.66  misses 0.0331  ns 1.2537
+n114 K  few     launches 35  cycles 5.19  misses 0.0000  ns 0.9793
+n114 K2 few     launches 35  cycles 5.19  misses 0.0000  ns 0.9791
+n114 R  few     launches 12  cycles 5.86  misses 0.0000  ns 1.1046
+n114 R  MISSING launches 23  cycles 6.46  misses 0.0238  ns 1.2168
+n115 K  few     launches 35  cycles 5.22  misses 0.0000  ns 0.9851
+n115 K2 few     launches 35  cycles 5.22  misses 0.0000  ns 0.9852
+n115 R  few     launches 14  cycles 4.88  misses 0.0004  ns 0.9168
+n115 R  MISSING launches 21  cycles 6.55  misses 0.0265  ns 1.2339
+n110 [A-Za-z0-9]\\b
+n114 [0-9A-Fa-f]\\b
+n115 [[:xdigit:]](?!\\w)
