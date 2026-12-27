@@ -169,8 +169,7 @@ static int vs_nib_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
                     const uint8_t bm[32], const char **setup, const char **args)
 {
     const char *c[LC_NOP] = { 0 };
-    for (size_t i = 0; i < sizeof nib_ops / sizeof nib_ops[0]; i++)
-        if (!(c[nib_ops[i]] = kit_level_c(art, lv, b, nib_ops[i]))) return -1;
+    if (kit_level_cells(art, lv, b, nib_ops, sizeof nib_ops / sizeof nib_ops[0], c)) return -1;
     const char *m = NULL;
     vs_head(o, "always_inline", blk, "p", NULL, NULL);
     if (vs_nib_member(o, art, c, b, bm, &m)) return -1;
@@ -218,8 +217,7 @@ static int vs_tbl_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
                     const uint8_t bm[32], const char **setup, const char **args)
 {
     const char *c[LC_NOP] = { 0 };
-    for (size_t i = 0; i < sizeof tbl_ops / sizeof tbl_ops[0]; i++)
-        if (!(c[tbl_ops[i]] = kit_level_c(art, lv, b, tbl_ops[i]))) return -1;
+    if (kit_level_cells(art, lv, b, tbl_ops, sizeof tbl_ops / sizeof tbl_ops[0], c)) return -1;
     const char *v = c[LC_TYPE], *v2 = c[LC_TYPE2], *ld = c[LC_LOAD];
     /* the helper's two trailing parameters and the calls' two trailing arguments: one pair,
      * written from the same names (tn, bn) */
@@ -256,8 +254,8 @@ static int vs_tbl_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
  * level), so a deny's trace is the walk's. Each row's block writer, whose
  * signature is V's own (it writes its own head and returns `setup` and
  * `args`), is `vs_writer[FLV_...]`. No row: the stretch keeps its wrapper and
- * the selector calls `__body`. Read only by vs_level_of and wf_span_v_define
- * (D204 add. 1); no level is named elsewhere in this file. */
+ * the selector calls `__body`. Read only by vs_level_of, vs_span_fn and
+ * wf_span_v_define (D204 add. 1); no level is named elsewhere in this file. */
 static const vs_block_writer vs_writer[MF_NFORMLV] = {
     [FLV_V_W32] = vs_nib_b,
     [FLV_V_Q16] = vs_tbl_b,
@@ -357,30 +355,33 @@ static const char *vs_span_fn(mf_sink *o, wf_rc *rc, const struct wf_stretch *st
     return fn;
 }
 
+/* One V level's text context: the stretch, its row, stamp and block width,
+ * and `top`, where the text hands back the span function's name. */
+typedef struct { wf_rc *rc; const struct wf_stretch *st; const mf_formdecl *row;
+                 const char *stamp; unsigned b; const char *top; } vs_blk;
+/* The level's text inside kit_level_block: the span function, its name kept in `top`. */
+static int vs_blk_text(void *ctx, mf_sink *o)
+{
+    vs_blk *c = ctx;
+    c->top = vs_span_fn(o, c->rc, c->st, c->row, c->stamp, c->b);
+    return c->top ? 0 : -1;
+}
+
 /* V's file-scope text for the site's V stretch `st` (block_span.md §5):
  * `<p>_mf<h>_vs<j>__body`, whose value is the stretch's text in its T-head
  * form (wf_span_h at st->h); where the V level table gives a row and the
  * sink offers the bracket, the row's level block, bracketed whole, its
- * header a fact on the art (the kit's one level-block writer, kit_level_block), B the level's
- * vw where K >= vw, else WF_VBLK_MIN; then the selector `<p>_mf<h>_vs<j>`,
- * ONE call (to `__<stamp>` where the block is written, else to `__body`) by
- * the kit-wide selector writer, whose call line it brackets, and the site's
+ * header a fact on the art (the kit's one level-block writer,
+ * kit_level_block), B the level's vw where K >= vw, else WF_VBLK_MIN; then
+ * the selector `<p>_mf<h>_vs<j>`, ONE call (to `__<stamp>` where the block
+ * is written, else to `__body`) by the kit-wide selector writer, whose call
+ * line it brackets, and the site's
  * MEMFN_FORMS token `span-vector@<stamp>`. Every function is always_inline:
  * the wrapper is code organization in source (D201 add. 2); `__body` is also
  * `unused`, so its head is the same line at every layer (C18 (c)). The
  * parameters keep the walk's own names, so the body's text is the walk's,
  * unchanged. A sink with no bracket gets the body alone (ofsskip's
  * prefix_holds: a host that cannot count guarded bytes gets no level). */
-typedef struct { wf_rc *rc; const struct wf_stretch *st; const mf_formdecl *row;
-                 const char *stamp; unsigned b; const char *top; } vs_blk;
-/* The level's text inside kit_level_block: the span function, its name kept in `top`. */
-static int vs_blk_text(const void *ctx, mf_sink *o)
-{
-    vs_blk *c = (vs_blk *)ctx;
-    c->top = vs_span_fn(o, c->rc, c->st, c->row, c->stamp, c->b);
-    return c->top ? 0 : -1;
-}
-
 int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out)
 {
     mf_art *art = rc->art;

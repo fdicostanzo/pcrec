@@ -77,10 +77,10 @@ int wf_put(mf_art *art, mf_sink *o, kb *b)
 }
 
 /* `C + k`, `C - k` or `C`. */
-void wf_at(kb *b, const char *c, int32_t k)
+void wf_at(kb *b, const char *c, long long k)
 {
-    if (k > 0)      kb_printf(b, "%s + %d", c, k);
-    else if (k < 0) kb_printf(b, "%s - %d", c, -k);
+    if (k > 0)      kb_printf(b, "%s + %lld", c, k);
+    else if (k < 0) kb_printf(b, "%s - %lld", c, -k);
     else            kb_puts(b, c);
 }
 

@@ -676,9 +676,12 @@ int kit_pick_takes(const kit_pick *b, unsigned long long v, int r, int32_t key);
 int kit_set_test(kb *b, const uint8_t set[32], const char *byte);
 /* `C + k`, `C - k` or `C` (window_text.c): the candidate text `c` at signed
  * offset k, the kit's index spelling and its ONE writer (register row 56's
- * index half, R-64 U1: generic.c's positions are written through it too). */
+ * index half, R-64 U1: generic.c's positions are written through it too).
+ * k is 64-bit so a caller's `long` sum (generic.c's offset + extent, an
+ * int32_t offset plus a uint32_t run length) is written unnarrowed: the
+ * same bytes as an int32_t for every value that fits (r391 EMIT-1). */
 #define wf_at MF_NS(wf_at)
-void wf_at(kb *b, const char *c, int32_t k);
+void wf_at(kb *b, const char *c, long long k);
 /* THE BELOW-CANDIDATE BOUND, the positive, stand-alone form (generic.c;
  * THE CORE RULE is window_site.md §1.2, memfn.h; the floor is memfn.h's
  * §14.7): a core read d below candidate `cand` holds only if `cand` is at least d
@@ -1076,7 +1079,9 @@ typedef struct mf_lvin {
  *   over   NULL-terminated names of the BODY rows it may sit over;
  *   rungs  NULL-terminated names of the narrower same-form rows its ladder
  *          NAMES, top-down (data, never a walk-on);
- *   insn   the MF_I_* classes its text uses (levels.def's `forbid` reads it);
+ *   insn   the MF_I_* classes its text uses; UNREAD today (no C reads it,
+ *          nor levels.def's `forbid`): U3's design names the check that
+ *          reads it, or the column goes (r391 STRUCT-2);
  *   reach  its derived reach (VW + T, a CORRECTNESS bound, §R4.9.3);
  *   guarded_max  its bound on the guarded bytes one rendering writes
  *          (Q-R9-9, D155 item 9; tests/memfn/simd_bounds.tsv pins it);
@@ -1146,6 +1151,9 @@ typedef struct fn_in {
        and no rung; NULL everywhere else */
     const struct kit_ctx *ctx;
 } fn_in;
+/* prefix_holds (ofsskip.c) reads a walk input as its `mf_lvin` half: valid
+ * only while `lv` is fn_in's first member (r391 STRUCT-3). */
+_Static_assert(offsetof(fn_in, lv) == 0, "fn_in's level-row half `lv` is its first member");
 
 #define kit_level     MF_NS(kit_level)
 #define kit_target_levels MF_NS(kit_target_levels)
@@ -1230,6 +1238,13 @@ enum {
  * admits it: x86's 16-byte block inside w32 reads w16's). No such level,
  * two of them, or no cell: NULL after kit_fail on `art`. */
 const char *kit_level_c(mf_art *art, unsigned lv, unsigned b, unsigned op);
+/* LEVEL lv's CELLS for an op list, the one fetch every level writer asks
+ * (r391 STRUCT-4): c[ops[i]] = kit_level_c(art, lv, b, ops[i]) for i in
+ * [0, n), in the list's order, stopping at the first missing cell (its
+ * kit_fail on `art` is kit_level_c's). 0, or -1 where a cell is missing. */
+#define kit_level_cells MF_NS(kit_level_cells)
+int kit_level_cells(mf_art *art, unsigned lv, unsigned b, const unsigned *ops, size_t n,
+                    const char *c[LC_NOP]);
 
 /* ---- the offset-skip function, shared by two sites (ofsskip.c) ----------
  *
@@ -1317,11 +1332,6 @@ int ofs_fn_serves(const mf_art *art, const mf_site *site, const mf_hooks *h,
  * parameters in its order. */
 int ofs_fn_call(mf_art *art, const mf_hooks *h, const mf_pred *p,
                 const char *fn, mf_sink *o);
-/* The function's pieces a BODY or PREFIX row of another file writes
- * (vrun.c's one-member finder): the VERIFY CHAIN, the `if (...)` condition a
- * candidate `cand` must pass (every term but the scanned SET, in the
- * predicate's order), and a fall-through line `    return <callee>(subject,
- * n, pos[, tables]);` with the head's own arguments. */
 /* THE CONTEXT CHAIN (R-55 LC-1b; landctx_design.md rev 3.1 "The render at
  * the scalar layer"), the ONE writer of a landmark's context check, to `o`:
  * `<cand> >= w` (kit_back_bound, no floor: PC1 serves none), then per
@@ -1332,6 +1342,11 @@ int ofs_fn_call(mf_art *art, const mf_hooks *h, const mf_pred *p,
 #define kit_ctx_chain    MF_NS(kit_ctx_chain)
 int kit_ctx_chain(mf_art *art, mf_sink *o, const char *subj, const char *cand,
                   const struct kit_ctx *ctx);
+/* The function's pieces a BODY or PREFIX row of another file writes
+ * (vrun.c's one-member finder): the VERIFY CHAIN, the `if (...)` condition a
+ * candidate `cand` must pass (every term but the scanned SET, in the
+ * predicate's order), and a fall-through line `    return <callee>(subject,
+ * n, pos[, tables]);` with the head's own arguments. */
 #define ofs_verify_chain MF_NS(ofs_verify_chain)
 #define ofs_fn_fall      MF_NS(ofs_fn_fall)
 int ofs_verify_chain(mf_art *art, const mf_hooks *h, const struct fn_in *x, mf_sink *o);
@@ -1350,6 +1365,24 @@ typedef int (*kit_sel_line)(const void *ctx, const char *name, mf_sink *o);
 #define kit_selector MF_NS(kit_selector)
 int kit_selector(const char *fn, const char *body, const char *top, int level,
                  kit_sel_line head, kit_sel_line call, const void *ctx, mf_sink *o);
+/* THE LEVEL BLOCK, one writer for every per-site function with level
+ * bodies (walk_vector.md §3.2 H6; FUNC, V and vany): opens the sink's
+ * bracket at level `lv`, reports the level's header bit into *includes (the
+ * ONE writer of that report), has `text` write the block's functions (each
+ * ending "}\n"), writes the blank line and closes the bracket. 0, or -1
+ * where `text` failed (recorded by it; no blank line, and the bracket is
+ * closed all the same: one rule for the three members, so a sink that checks
+ * balance sees it balanced on the failure path too, r391 EMIT-2). `ctx` is
+ * the member's own, writable: `text` may hand results back through it (V's
+ * span function's name). */
+typedef int (*kit_lvl_text)(void *ctx, mf_sink *o);
+#define kit_level_block MF_NS(kit_level_block)
+int kit_level_block(mf_sink *o, uint32_t *includes, unsigned lv, kit_lvl_text text,
+                    void *ctx);
+/* THE TOKEN, one writer: `<form>@<stamp>[+<stamp>..]` for levels lv[0..n),
+ * top-down, comma-joined onto forms (match_api.md §6.3.10). */
+#define kit_note_form MF_NS(kit_note_form)
+void kit_note_form(kb *forms, const char *form, const unsigned *lv, unsigned n);
 /* THE FIT TEST of PREFIX row `d` (review 2026-11-15 r2 F1): 1 iff the bytes
  * one rendering of its helper would bracket, counted by rendering it into a
  * counting sink (the head and the fall-through at the longest name the seam
@@ -1358,21 +1391,6 @@ int kit_selector(const char *fn, const char *body, const char *top, int level,
  * construction: a site whose helper would pass it declines the row. 0 where
  * the walk input carries no art or hooks. The art's RUN_WORDS count is kept
  * (the stamp counts no bracketed compare). */
-/* THE LEVEL BLOCK, one writer for every per-site function with level
- * bodies (walk_vector.md §3.2 H6; FUNC, V and vany): opens the sink's
- * bracket at level `lv`, reports the level's header bit into *includes (the
- * ONE writer of that report), has `text` write the block's functions (each
- * ending "}\n"), writes the blank line and closes the bracket. 0, or -1
- * where `text` failed (recorded by it; the bracket is then left open, as
- * every member's own writer left it). */
-typedef int (*kit_lvl_text)(const void *ctx, mf_sink *o);
-#define kit_level_block MF_NS(kit_level_block)
-int kit_level_block(mf_sink *o, uint32_t *includes, unsigned lv, kit_lvl_text text,
-                    const void *ctx);
-/* THE TOKEN, one writer: `<form>@<stamp>[+<stamp>..]` for levels lv[0..n),
- * top-down, comma-joined onto forms (match_api.md §6.3.10). */
-#define kit_note_form MF_NS(kit_note_form)
-void kit_note_form(kb *forms, const char *form, const unsigned *lv, unsigned n);
 #define ofs_fn_fits      MF_NS(ofs_fn_fits)
 int ofs_fn_fits(const struct fn_in *x, const struct mf_formdecl *d);
 /* THE PAIR LEAPFROG, one renderer for its two customers: fn-pair's body

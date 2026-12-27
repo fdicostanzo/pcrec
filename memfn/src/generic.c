@@ -158,13 +158,13 @@ static int pred_test(rctx *rc, kb *b, const mf_pred *p, unsigned pidx,
                 if (rc->has_floor) rc->used |= PARAM_FL;
             } else if (rc->has_floor) {
                 and_sep(b, &first);
-                wf_at(b, cand, (int32_t)off);
+                wf_at(b, cand, off);
                 kb_printf(b, " >= %s", rc->FL);
                 rc->used |= PARAM_FL;
             }
             if (off + len > 0) {
                 and_sep(b, &first);
-                wf_at(b, cand, (int32_t)(off + len));
+                wf_at(b, cand, off + len);
                 kb_printf(b, " <= %s", rc->N);
                 rc->used |= PARAM_N;
             }
@@ -174,7 +174,7 @@ static int pred_test(rctx *rc, kb *b, const mf_pred *p, unsigned pidx,
             kb byte;
             kb_init(&byte, rc->art->a);
             kb_printf(&byte, "%s[", rc->S);
-            wf_at(&byte, cand, (int32_t)(off + j));
+            wf_at(&byte, cand, off + j);
             kb_puts(&byte, "]");
             const char *bx = byte.p ? byte.p : "0";
             and_sep(b, &first);

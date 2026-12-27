@@ -789,7 +789,7 @@ static const char *fn_level_name(mf_art *art, const char *fn, const fn_row *r)
 typedef struct { mf_art *art; const mf_hooks *h; const fn_in *x; const fn_row *r;
                  const char *name, *fall; } fn_blk_ctx;
 /* The rung's text inside kit_level_block: the helper's head, then the row's body. */
-static int fn_blk_text(const void *ctx, mf_sink *o)
+static int fn_blk_text(void *ctx, mf_sink *o)
 {
     const fn_blk_ctx *c = ctx;
     return fn_head(c->art, c->h, c->x->lv.p, c->name, o) ||

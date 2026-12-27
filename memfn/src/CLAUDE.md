@@ -13,7 +13,7 @@ Editing here: read ../NOTES.md first ("memfn/src: CLAUDE.md before the D209 resh
 - `kit_pick.c` — the TIE table `wf_ties` and its searchers: `kit_pick_takes`, `kit_tie_exchanges`, `kit_tie_reseeds`.
 - `generic.c` — the generic scalar row: plain byte loop for every vocabulary site; last row of every table.
 - `ofsskip.c` — offset-skip arm: `fn_rows[]` BODY and PREFIX slots, `ofs_fn_define` (= `ofs_fn_decide` + `ofs_fn_render`), `ofs_pair_text`.
-- `vrun.c` — fused run-scan SIMD rows `vrun-w16`/`vrun-w32`; the inline one-member finder `fn-mfind`/`mfind-w16`/`-w32`.
+- `vrun.c` — the fused run-scan SIMD form `vrun` and the inline one-member finder `fn-mfind`/`mfind`: their writers (their level rows are in `formlevels.def`).
 - `vany.c` — STANDALONE kernel, NOT ROUTED: `mf_kernel_find_any`, find any of 2-3 bytes.
 - `levels.def` — the ISA levels' facts (`MF_LEVEL`).
 - `levels.c` — `mf_levels()`, `kit_level()`, `kit_target_levels()`; `mf_formlv[]` (formlevels.def); the shared level-block and token writers `kit_level_block`, `kit_note_form`.

@@ -140,16 +140,25 @@ const char *kit_level_c(mf_art *art, unsigned lv, unsigned b, unsigned op)
     return c;
 }
 
+/* kit.h: LEVEL lv's CELLS for an op list. */
+int kit_level_cells(mf_art *art, unsigned lv, unsigned b, const unsigned *ops, size_t n,
+                    const char *c[LC_NOP])
+{
+    for (size_t i = 0; i < n; i++)
+        if (!(c[ops[i]] = kit_level_c(art, lv, b, ops[i]))) return -1;
+    return 0;
+}
+
 /* kit.h: THE LEVEL BLOCK. */
 int kit_level_block(mf_sink *o, uint32_t *includes, unsigned lv, kit_lvl_text text,
-                    const void *ctx)
+                    void *ctx)
 {
     o->simd_open(o->u, (int)lv);
     *includes |= kit_level(lv)->includes;
-    if (text(ctx, o)) return -1;
-    o->puts(o->u, "\n");
+    const int failed = text(ctx, o) != 0;
+    if (!failed) o->puts(o->u, "\n");
     o->simd_close(o->u);
-    return 0;
+    return failed ? -1 : 0;
 }
 
 /* kit.h: THE TOKEN. */
