@@ -1303,7 +1303,7 @@ The owner's words: "vector loop: yes. and as its a separate machine, it can proc
 - **R-64, Q-6 (E-stmt's walks).** Not in this unit. Four of the six patterns reach that arm only because they have groups; when captures step 4 is switched on, patterns whose groups sit at fixed places take the DFA's search instead. Name it as the follow-on with that trigger.
 - **R-64, goals.** The numbers in G1 and G2 are proposals until the rule is frozen; the yardstick is named in R-64.
 
-## R-64: `vector-loop-placement` ANSWERED (main, 2026-12-26 19:35; D240)
+## R-64: `vector-loop-placement` ANSWERED (main, 2026-12-26 19:22; D240)
 
 This replaces main's Q-1 answer of 19:05 (its "(A) is out").
 
