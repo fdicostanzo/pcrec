@@ -1205,7 +1205,7 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 ## U29 — libpcre2 10.46 (PCRE2_UTF): `\b`/`\B` inside a lookbehind cannot see the character before the lookbehind's reach, so the answer depends on the start offset; byte mode and the documentation say otherwise (lane utf8btri, review r208 ANSWERS-1, 2026-12-10)
 
 - **Status**: suspected-bug (candidate upstream report; NOT filed: filing is
-  the owner's call). Interpreter only (no JIT probed); 10.49 not re-tested.
+  the owner's call). Interpreter only (the JIT is right, 2026-12-27); 10.49 not re-tested.
 - **Repro** (plain `PCRE2_UTF`, no `MATCH_INVALID_UTF` needed; ASCII subject;
   `PCRE2_UCP` makes no difference): `(?<=\B.)c` on `abc`, start offset 2
   (the `c`): byte mode matches (2,3); UTF mode NO MATCH. Offsets 0 and 1
@@ -1215,6 +1215,11 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
   character before the `.` is treated as absent. Review r208's shape:
   `(?<=\Bab)c` on `xabc` at offset 3: byte (3,4), UTF none. Negative and
   alternated forms follow the same rule.
+- **Seen again** (review r400, 2026-12-27, 10.46): a lookbehind nested in a
+  lookbehind has the same fault, both ways. `(?<=(?<!x)aa)b` on ` xaab` at
+  offset 4: byte mode, the JIT and `PCRE2_NO_UTF_CHECK` say no match, the UTF
+  interpreter matches (4,5); `(?<=(?<=x)aa)b` there: they match, it does not.
+  `(?<=\ba)b` on ` xab` at offset 3 likewise. pcrec agrees with the first three.
 - **Isolation**: the answer flips when an unrelated extra lookbehind that
   only raises the pattern's maximum lookbehind is added:
   `(?<=\B.)(?<=..)c` on `abc` at offset 2 matches in UTF mode (so does
