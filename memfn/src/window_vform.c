@@ -86,34 +86,61 @@ static void vs_table(mf_sink *o, const uint8_t t[16], unsigned copies)
  * op spelled by the level's cells (kit_level_c; no intrinsic is spelled
  * here), and returns the level's two per-call facts: `*setup`, the lines the
  * span function writes after its head, and `*args`, the trailing arguments
- * of its calls of `blk`. 0, or -1 recorded on the art. */
+ * of its calls of `blk`. 0, or -1 recorded on the art. Each is its
+ * algorithm's MEMBERSHIP writer (the per-lane member test of a loaded block,
+ * walk_vector.md §3.2 H5) followed by V's ALL-LANES reduction. */
 typedef int (*vs_block_writer)(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char *blk,
                                const uint8_t bm[32], const char **setup, const char **args);
+
+/* A membership's LANE FORM, which the reduction reads: a member lane is
+ * nonzero (VS_LANE_NONZERO: truffle's AND of the table bits) or all ones
+ * (VS_LANE_ONES: the bitmap's test-bits). */
+enum { VS_LANE_NONZERO, VS_LANE_ONES };
+
+/* THE TRUFFLE TABLES (the one source of the nibble algorithm's tables, H5):
+ * from the set's bitmap `bm`, `lo[l]` (`hi[l]`) holds bit h of each member
+ * whose low nibble is l and whose high nibble is h (h - 8), h < 8 (h >= 8). */
+static void vs_truffle_tables(const uint8_t bm[32], uint8_t lo[16], uint8_t hi[16])
+{
+    memset(lo, 0, 16);
+    memset(hi, 0, 16);
+    for (unsigned x = 0; x < 256; x++)
+        if (bm[x >> 3] >> (x & 7) & 1) {
+            if (x >> 4 < 8) lo[x & 15] |= (uint8_t)(1u << (x >> 4));
+            else            hi[x & 15] |= (uint8_t)(1u << ((x >> 4) - 8));
+        }
+}
+
+/* V's ALL-LANES REDUCTION (H5's reduction column, V's): the helper's last
+ * line, true iff every lane of membership `m` (C text) is a member, by its
+ * lane form: no lane equal to zero (MOVEMASK of CMPEQ against SETZERO is 0),
+ * or the minimum over the lanes 255 (MINV); then the helper's closing brace
+ * and blank line. `c` the level's cells the block writer fetched. */
+static void vs_all_lanes(mf_sink *o, const char *const *c, const char *m, int form)
+{
+    if (form == VS_LANE_NONZERO)
+        kit_out(o, "    return %s(%s(%s, %s())) == 0;\n}\n\n", c[LC_MOVEMASK], c[LC_CMPEQ], m,
+                c[LC_SETZERO]);
+    else
+        kit_out(o, "    return %s(%s) == 255;\n}\n\n", c[LC_MINV], m);
+}
 
 /* The ops the nibble test spells (vs_nib_b). */
 static const unsigned nib_ops[] = { LC_TYPE, LC_LOAD, LC_SHUFFLE, LC_SETV, LC_XOR, LC_SET1, LC_OR,
                                     LC_AND, LC_SRLI16, LC_MOVEMASK, LC_CMPEQ, LC_SETZERO };
 
-/* THE NIBBLE TEST (block_span.md §4.1; x86): the two nibble tables of the
- * set (spike708.py nibble_tables), each looked up by the low nibble (the
- * high half of the byte range through the top bit's flip), OR-ed, and AND-ed
- * with the high nibble's bit: every byte of the block is a member iff no
- * lane is zero. B is 32 or 16 (an xmm stream inside the w32 region, §4.4).
- * No setup lines and no extra arguments. */
-static int vs_nib_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char *blk,
-                    const uint8_t bm[32], const char **setup, const char **args)
+/* THE TRUFFLE MEMBERSHIP (H5's membership writer, the nibble algorithm;
+ * block_span.md §4.1): the block's load `x` from `p`, its two nibble-table
+ * lookups by the low nibble (the high half of the byte range through the
+ * top bit's flip) OR-ed into `bm`, and the high nibble's bit `bit`; a lane
+ * is a member iff AND(bm, bit) is nonzero, the expression written into
+ * `*m` (arena text). B is 32 or 16. 0, or -1 out of memory (recorded). */
+static int vs_nib_member(mf_sink *o, mf_art *art, const char *const *c, unsigned b,
+                         const uint8_t bm[32], const char **m)
 {
-    const char *c[LC_NOP] = { 0 };
-    for (size_t i = 0; i < sizeof nib_ops / sizeof nib_ops[0]; i++)
-        if (!(c[nib_ops[i]] = kit_level_c(art, lv, b, nib_ops[i]))) return -1;
     const char *v = c[LC_TYPE], *shuf = c[LC_SHUFFLE], *setv = c[LC_SETV];
-    uint8_t lo_t[16] = { 0 }, hi_t[16] = { 0 };
-    for (unsigned x = 0; x < 256; x++)
-        if (bm[x >> 3] >> (x & 7) & 1) {
-            if (x >> 4 < 8) lo_t[x & 15] |= (uint8_t)(1u << (x >> 4));
-            else            hi_t[x & 15] |= (uint8_t)(1u << ((x >> 4) - 8));
-        }
-    vs_head(o, "always_inline", blk, "p", NULL, NULL);
+    uint8_t lo_t[16], hi_t[16];
+    vs_truffle_tables(bm, lo_t, hi_t);
     kit_out(o, "    const %s x = %s((const %s *)p);\n", v, c[LC_LOAD], v);
     kit_out(o, "    const %s b0 = %s(%s(", v, shuf, setv);
     vs_table(o, lo_t, b / 16);
@@ -125,8 +152,29 @@ static int vs_nib_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
     kit_out(o, "    const %s bit = %s(%s(", v, shuf, setv);
     for (unsigned g = 0; g < b / 8; g++)
         kit_out(o, "%s-128, 64, 32, 16, 8, 4, 2, 1", g ? ", " : "");
-    kit_out(o, "), hn);\n    return %s(%s(%s(bm, bit), %s())) == 0;\n}\n\n", c[LC_MOVEMASK],
-            c[LC_CMPEQ], c[LC_AND], c[LC_SETZERO]);
+    kit_out(o, "), hn);\n");
+    kb e;
+    kb_init(&e, art->a);
+    kb_printf(&e, "%s(bm, bit)", c[LC_AND]);
+    if (e.oom || !e.p) return kit_fail(art, "window family: out of memory");
+    *m = e.p;
+    return 0;
+}
+
+/* THE NIBBLE TEST (block_span.md §4.1; x86): the truffle membership, then
+ * V's all-lanes reduction: every byte of the block is a member iff no lane
+ * is zero. B is 32 or 16 (an xmm stream inside the w32 region, §4.4). No
+ * setup lines and no extra arguments. */
+static int vs_nib_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char *blk,
+                    const uint8_t bm[32], const char **setup, const char **args)
+{
+    const char *c[LC_NOP] = { 0 };
+    for (size_t i = 0; i < sizeof nib_ops / sizeof nib_ops[0]; i++)
+        if (!(c[nib_ops[i]] = kit_level_c(art, lv, b, nib_ops[i]))) return -1;
+    const char *m = NULL;
+    vs_head(o, "always_inline", blk, "p", NULL, NULL);
+    if (vs_nib_member(o, art, c, b, bm, &m)) return -1;
+    vs_all_lanes(o, c, m, VS_LANE_NONZERO);
     *setup = "";
     *args = "";
     return 0;
@@ -136,16 +184,36 @@ static int vs_nib_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
 static const unsigned tbl_ops[] = { LC_TYPE, LC_TYPE2, LC_LOAD, LC_SET1, LC_AND, LC_SHR, LC_TBL2,
                                     LC_TBL1, LC_TST, LC_MINV };
 
+/* THE BITMAP MEMBERSHIP (H5's membership writer, the bitmap algorithm;
+ * neon_v.md §3.1-§3.3): the block's load `x` from `p`, the bitmap's byte for
+ * x >> 3 through the 32-entry table lookup of `tn` (`y`) and the bit 1 <<
+ * (x & 7) through the 16-entry one of `bn` (`z`); a lane is a member iff
+ * TST(y, z) is all ones, the expression written into `*m`. `x >> 3` is
+ * always in 0..31, so the lookup's out-of-range zeroing never fires, for
+ * every set. 0, or -1 out of memory (recorded). */
+static int vs_tbl_member(mf_sink *o, mf_art *art, const char *const *c, const char *tn,
+                         const char *bn, const char **m)
+{
+    const char *v = c[LC_TYPE], *ld = c[LC_LOAD];
+    kit_out(o, "    const %s x = %s(p);\n", v, ld);
+    kit_out(o, "    const %s y = %s(%s, %s(x, 3));\n", v, c[LC_TBL2], tn, c[LC_SHR]);
+    kit_out(o, "    const %s z = %s(%s, %s(x, %s(7)));\n", v, c[LC_TBL1], bn, c[LC_AND], c[LC_SET1]);
+    kb e;
+    kb_init(&e, art->a);
+    kb_printf(&e, "%s(y, z)", c[LC_TST]);
+    if (e.oom || !e.p) return kit_fail(art, "window family: out of memory");
+    *m = e.p;
+    return 0;
+}
+
 /* THE BITMAP TEST (neon_v.md §3.1-§3.3; arm64): the set's 256-bit bitmap
  * `m` (bit x & 7 of byte x >> 3, written in INDEX order and loaded, never a
- * vector literal: §3.6) looked up whole by x >> 3 through a 32-entry table
- * lookup, the bit 1 << (x & 7) by a 16-entry one (`bb`), a lane true iff
- * both share a bit; every byte of the block is a member iff the minimum over
- * the lanes is 255. `x >> 3` is always in 0..31, so the lookup's
- * out-of-range zeroing never fires, for every set. B is the level's vw (16).
- * The two tables are loaded ONCE per span call (the setup lines, in the span
- * function) and passed to the block helper (its two trailing arguments `t`,
- * `b`), so the loop keeps them in registers (§3.3). */
+ * vector literal: §3.6) and the bit table `bb`, then the bitmap membership
+ * and V's all-lanes reduction: every byte of the block is a member iff the
+ * minimum over the lanes is 255. B is the level's vw (16). The two tables
+ * are loaded ONCE per span call (the setup lines, in the span function) and
+ * passed to the block helper (its two trailing arguments `t`, `b`), so the
+ * loop keeps them in registers (§3.3). */
 static int vs_tbl_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char *blk,
                     const uint8_t bm[32], const char **setup, const char **args)
 {
@@ -162,11 +230,10 @@ static int vs_tbl_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
     kb_printf(&tail, ", %s %s, %s %s", v2, tn, v, bn);
     kb_printf(&call, ", %s, %s", tn, bn);
     if (tail.oom || !tail.p || call.oom || !call.p) return kit_fail(art, "window family: out of memory");
+    const char *m = NULL;
     vs_head(o, "always_inline", blk, "p", NULL, tail.p);
-    kit_out(o, "    const %s x = %s(p);\n", v, ld);
-    kit_out(o, "    const %s y = %s(%s, %s(x, 3));\n", v, c[LC_TBL2], tn, c[LC_SHR]);
-    kit_out(o, "    const %s z = %s(%s, %s(x, %s(7)));\n", v, c[LC_TBL1], bn, c[LC_AND], c[LC_SET1]);
-    kit_out(o, "    return %s(%s(y, z)) == 255;\n}\n\n", c[LC_MINV], c[LC_TST]);
+    if (vs_tbl_member(o, art, c, tn, bn, &m)) return -1;
+    vs_all_lanes(o, c, m, VS_LANE_ONES);
     kb t;
     kb_init(&t, art->a);
     kb_printf(&t, "    static const unsigned char m[32] = { ");

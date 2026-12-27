@@ -106,21 +106,19 @@ static void at(kb *b, const char *cand, long k)
 }
 
 /* The kit's own membership test of `byte` (an unsigned char expression):
- * the set's maximal byte ranges, OR-ed. Empty set "0", full set "1".
+ * the TEXT WRITER of the set's maximal byte ranges (kit_pos_ranges, kit_pos.c;
+ * walk_vector.md §3.2 H5), OR-ed. Empty set "0", full set "1".
  * Shared with the window family's floor (kit.h).
  * Returns 1 iff the text reads `byte` (the caller declares only what is
  * read: the artifacts compile under -Wall -Wextra -Werror). */
 int kit_set_test(kb *b, const uint8_t set[32], const char *byte)
 {
-    int first = 1, any = 0;
-    for (int lo = 0; lo < 256; lo++) {
-        if (!kit_pos_in(set, (unsigned)lo)) continue;
-        int hi = lo;
-        while (hi + 1 < 256 && kit_pos_in(set, (unsigned)hi + 1)) hi++;
-        if (lo == 0 && hi == 255) { kb_puts(b, "1"); return 0; }
-        kb_puts(b, first ? "(" : " || ");
-        first = 0;
-        any = 1;
+    uint8_t rlo[128], rhi[128];
+    const unsigned n = kit_pos_ranges(set, rlo, rhi, 128);
+    if (n == 1 && rlo[0] == 0 && rhi[0] == 255) { kb_puts(b, "1"); return 0; }
+    for (unsigned r = 0; r < n; r++) {
+        const int lo = rlo[r], hi = rhi[r];
+        kb_puts(b, r ? " || " : "(");
         if (lo == hi)
             kb_printf(b, "%s == %d", byte, lo);
         else if (lo == 0)
@@ -129,10 +127,9 @@ int kit_set_test(kb *b, const uint8_t set[32], const char *byte)
             kb_printf(b, "%s >= %d", byte, lo);
         else
             kb_printf(b, "(%s >= %d && %s <= %d)", byte, lo, byte, hi);
-        lo = hi;
     }
-    kb_puts(b, any ? ")" : "0");
-    return any;
+    kb_puts(b, n ? ")" : "0");
+    return n != 0;
 }
 
 /* A SET term's test of `byte`: pcrec's member hook, else the kit's own.

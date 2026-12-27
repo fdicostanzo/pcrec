@@ -587,6 +587,14 @@ int kit_pos_first(const uint8_t s[32]);
 int kit_pos_shape(const uint8_t s[32], int *a, int *b);
 void kit_pos_two(const uint8_t s[32], int m[2]);
 int kit_pos_full(const uint8_t s[32]);
+/* THE SET'S RANGES, a set fact beside the family (walk_vector.md §3.2 H5,
+ * r396 READY-U1-9): the maximal byte ranges of `set`, ascending, the first
+ * `max` of them into lo[]/hi[]; returns the TRUE count, which may exceed
+ * `max` (128 is the most a set has). The empty set has 0, the full set ONE,
+ * (0, 255). kit_set_test is its text writer; there is no second walk over
+ * ranges. */
+#define kit_pos_ranges MF_NS(kit_pos_ranges)
+unsigned kit_pos_ranges(const uint8_t set[32], uint8_t lo[], uint8_t hi[], unsigned max);
 
 /* THE RUN DECISION (presence.c; R-38 K38-1, span_runs_sheet.md rev 1.3
  * §2.3): a run's scan position and the stretch its check verifies, ONE
@@ -661,8 +669,9 @@ typedef struct { int pos; int32_t key; unsigned long long v; } kit_pick;
 int kit_pick_takes(const kit_pick *b, unsigned long long v, int r, int32_t key);
 
 /* The kit's own membership test of `byte` (an unsigned char expression)
- * against `set` (generic.c): the set's maximal byte ranges, OR-ed; "0" for
- * the empty set, "1" for the full one. 1 iff the text reads `byte`. */
+ * against `set` (generic.c): the set's maximal byte ranges (kit_pos_ranges,
+ * whose text writer it is), OR-ed; "0" for the empty set, "1" for the full
+ * one. 1 iff the text reads `byte`. */
 #define kit_set_test MF_NS(kit_set_test)
 int kit_set_test(kb *b, const uint8_t set[32], const char *byte);
 /* `C + k`, `C - k` or `C` (window_text.c): the candidate text `c` at signed

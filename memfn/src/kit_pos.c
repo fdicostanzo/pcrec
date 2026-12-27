@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: 0BSD
  * Provenance: original pcrec-memory-functions text (memfn/PROVENANCE.md).
  *
- * memfn/src/kit_pos.c — THE POSITION QUESTIONS (ARV-5, ARV-16): a 256-bit position set's membership, count, first member, shape, members and fullness, its spelling class, the mass of a position multiset (kit_mass, from presence.c), the price of a search for one position (kit_find_cost), the run member pick (kit_run_member) and the run set and its test (kit_run_set, kit_run_at).
+ * memfn/src/kit_pos.c — THE POSITION QUESTIONS (ARV-5, ARV-16): a 256-bit position set's membership, count, first member, shape, members, fullness and maximal ranges (kit_pos_ranges, R-64 U1), its spelling class, the mass of a position multiset (kit_mass, from presence.c), the price of a search for one position (kit_find_cost), the run member pick (kit_run_member) and the run set and its test (kit_run_set, kit_run_at).
  */
 #include <stddef.h>
 #include <stdio.h>
@@ -64,6 +64,24 @@ int kit_pos_full(const uint8_t s[32])
 {
     for (unsigned i = 0; i < 32; i++) if (s[i] != 0xFF) return 0;
     return 1;
+}
+
+/* kit.h: THE SET'S RANGES, ascending, the true count. */
+unsigned kit_pos_ranges(const uint8_t set[32], uint8_t lo[], uint8_t hi[], unsigned max)
+{
+    unsigned n = 0;
+    for (unsigned a = 0; a < 256; a++) {
+        if (!kit_pos_in(set, a)) continue;
+        unsigned z = a;
+        while (z + 1 < 256 && kit_pos_in(set, z + 1)) z++;
+        if (n < max) {
+            lo[n] = (uint8_t)a;
+            hi[n] = (uint8_t)z;
+        }
+        n++;
+        a = z;
+    }
+    return n;
 }
 
 /* The least member of the position, or -1 for the empty one (kit.h). */
