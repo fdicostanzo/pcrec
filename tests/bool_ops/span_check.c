@@ -15,7 +15,8 @@
  *
  * Machines, for a program with no `^` or `\G` outside its spans: the search, the reverse, match-here and the find-all
  * retry. Match-here is asked at every start up to the match. For the rest: the attempt machine and its retry, from
- * every start. On a program whose only checkers are spans, each machine must read unprimed, with no accept distance and
+ * every start. A program whose `^` is on only some paths is built twice, for the one-pass search it gets and, under
+ * PCREC_NO_ONE_PASS_CARET, for the attempt machine: `one_pass` counts those, and `attempt` counts them too. On a program whose only checkers are spans, each machine must read unprimed, with no accept distance and
  * no resolve phase.
  *
  * It cannot see anything emitted (emit_check.c does), nor text longer than span_answers.py's subjects. */
@@ -37,6 +38,7 @@ enum { MAX_SUBJ = 256, MAX_LEN = 64, MAX_ANS = 256 };
 
 typedef struct {
     bool attempt;            /* `^` or `\G` outside a span: the attempt machine */
+    bool moved;              /* ... unless the one-pass search took it */
     bool gst;                /* ... a `\G` */
     bool span_only;          /* no checker but spans' */
     Nfa  fn, rn;
@@ -111,7 +113,9 @@ static void build_all(Ctx *cx, Ast *root)
     if (spans == 0) WRONG("no span entry was made");
     for (int i = 0; i < M.fn.n; i++) M.gst |= M.fn.st[i].k == N_GSTART;
     const PcrecScanAsk scan_ask = pcrec_scan_ask_nfa(cx, root, &M.fn);
-    M.attempt = pcrec_scan_choice(&scan_ask).takes->scan == PCREC_ENG_ATTEMPT;
+    const PcrecScanRow *const scan = pcrec_scan_choice(&scan_ask).takes;
+    M.attempt = scan->scan == PCREC_ENG_ATTEMPT;
+    M.moved = M.fn.lower.present = scan->present;      /* as the driver's fork does; the reverse NFA below */
     M.ne.notempty = true;
     if (M.attempt) {
         pcrec_build_min_dfa(cx, &pcrec_bs_attempt, &M.fn, &M.fd, M.fn.start);
@@ -119,6 +123,7 @@ static void build_all(Ctx *cx, Ast *root)
     } else {
         pcrec_nfa_wrap_unanchored(cx, &M.fn, PCREC_WRAP_GATE_COMPILE);
         pcrec_build_nfa(cx, root, &M.rn, true, false, &pcrec_nfa_lower_product, false);
+        M.rn.lower.present = scan->present;
         entries_check(&M.rn);
         pcrec_build_min_dfa(cx, &pcrec_bs_search, &M.fn, &M.fd, M.fn.start);
         pcrec_build_min_dfa(cx, &pcrec_bs_reverse, &M.rn, &M.rd, M.rn.start);
@@ -204,13 +209,15 @@ static int slen[MAX_SUBJ];
 static bool whole[MAX_SUBJ];                 /* what the machines answered */
 static char ans[MAX_SUBJ][MAX_ANS];
 
-static bool was_attempt, was_span_only;
+static bool was_attempt, was_span_only, was_moved;
+static bool denied;                          /* compile under PCREC_NO_ONE_PASS_CARET */
 
 static Ast *hook_search(Ctx *cx, Ast *root)
 {
     build_all(cx, lowered(cx, root));
     was_attempt = M.attempt;
     was_span_only = M.span_only;
+    was_moved |= M.moved;
     for (int i = 0; i < nsubj; i++) answer(cx, subj[i], slen[i], ans[i], sizeof ans[i]);
     pcrec_ctx_fail(cx, 0, DONE);
 }
@@ -219,6 +226,7 @@ static Ast *hook_search(Ctx *cx, Ast *root)
 static Ast *hook_whole(Ctx *cx, Ast *root)
 {
     build_all(cx, lowered(cx, root));
+    was_moved |= M.moved;
     for (int i = 0; i < nsubj; i++)
         whole[i] = end_at(cx, M.attempt ? &M.fd : &M.ad, subj[i], slen[i], 0, 0) == slen[i];
     pcrec_ctx_fail(cx, 0, DONE);
@@ -235,6 +243,7 @@ static const char *compile(const char *pat, PcrecComposeFn derive)
     PcrecEmitIn in;
     pcrec_default_options(&o);
     o.features = "all,bool-ops";
+    if (denied) o.flags |= PCREC_NO_ONE_PASS_CARET;
     o.encoding = !strcmp(encoding_name, "utf8") ? PCREC_ENC_UTF8 : PCREC_ENC_BYTE;
     utf8 = o.encoding == PCREC_ENC_UTF8;
     memset(&out, 0, sizeof out);
@@ -249,7 +258,7 @@ static const char *compile(const char *pat, PcrecComposeFn derive)
 enum { LINE_CAP = 8192 };   /* the longest answers line, so the longest pattern */
 
 /* Fills `whole` and `ans` for `pat` from the machines; false where a build stopped, `why` saying how. */
-static bool run_machines(const char *pat)
+static bool run_arm(const char *pat)
 {
     static char wp[LINE_CAP + 8];
     const char *msg = compile(pat, hook_search);
@@ -261,6 +270,26 @@ static bool run_machines(const char *pat)
     if (strcmp(msg, DONE)) { WRONG("(?:P)\\z: %s", msg); return false; }
     msg = compile(pat, NULL);
     if (strcmp(msg, COMPILED)) WRONG("without the hook: %s", msg);
+    return true;
+}
+
+/* `run_arm`, and once more under the switch where the one-pass search took the program: the same answers, or wrong. */
+static bool run_machines(const char *pat)
+{
+    static bool whole1[MAX_SUBJ];
+    static char ans1[MAX_SUBJ][MAX_ANS];
+    was_moved = denied = false;
+    if (!run_arm(pat)) return false;
+    if (!was_moved) return true;
+    memcpy(whole1, whole, sizeof whole);
+    memcpy(ans1, ans, sizeof ans);
+    denied = true;
+    const bool ran = run_arm(pat);
+    denied = false;
+    if (!ran) return false;
+    for (int i = 0; i < nsubj; i++)
+        if (whole1[i] != whole[i] || strcmp(ans1[i], ans[i]))
+            WRONG("subject %d: one pass %d:%.60s, under the switch %d:%.60s", i, (int)whole1[i], ans1[i], (int)whole[i], ans[i]);
     return true;
 }
 
@@ -278,7 +307,7 @@ static int unescape(uint8_t *s, const char *t)
 
 static int answers(const char *path)
 {
-    long programs = 0, refused = 0, cases = 0, matches = 0, wrong = 0, attempt = 0, span_only = 0;
+    long programs = 0, refused = 0, cases = 0, matches = 0, wrong = 0, attempt = 0, one_pass = 0, span_only = 0;
     static char line[LINE_CAP], pat[LINE_CAP];
     FILE *f = fopen(path, "r");
     if (!f) { perror(path); return 2; }
@@ -310,6 +339,7 @@ static int answers(const char *path)
             }
             ran = run_machines(pat);
             attempt += was_attempt;
+            one_pass += was_moved;
             span_only += was_span_only;
             if (why[0]) { wrong++; fprintf(stderr, "WRONG %s: %s\n", pat, why); }
             continue;
@@ -329,8 +359,8 @@ static int answers(const char *path)
     }
     fclose(f);
     if (at >= 0 && at != nsubj) { fprintf(stderr, "span_check: %s: %d of %d answers\n", pat, at, nsubj); return 2; }
-    printf("COUNT programs=%ld refused=%ld cases=%ld matches=%ld attempt=%ld span_only=%ld wrong=%ld\n",
-           programs, refused, cases, matches, attempt, span_only, wrong);
+    printf("COUNT programs=%ld refused=%ld cases=%ld matches=%ld attempt=%ld one_pass=%ld span_only=%ld wrong=%ld\n",
+           programs, refused, cases, matches, attempt, one_pass, span_only, wrong);
     return wrong != 0;
 }
 
