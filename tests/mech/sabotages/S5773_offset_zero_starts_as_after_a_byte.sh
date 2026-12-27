@@ -14,4 +14,4 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='                     f->p, f->dir->c.name, byte, dfa_s0_cell(f));'
 SAB_AFTER='                     f->p, f->dir->c.name, byte, strcmp(f->dir->c.name, "forward") ? dfa_s0_cell(f)
-                         : f->repr->cell_of(pcrec_dfa_seed_of(f->cx, f->d, 0, 0), f->d));   /* SABOTAGE S5773 */'
+                         : f->repr->cell_of(pcrec_dfa_seed_of(f->cx, f->d, 0, upc_of_class(f->d, 0)), f->d));   /* SABOTAGE S5773 */'
