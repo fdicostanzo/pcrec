@@ -112,11 +112,16 @@ built clean with gcc-16 on the Mac.
      - the stop test: clang folds K's six compares into two range tests with a branch each (`c-58 > -11`,
        `(c & ~32) - 71 > -7`); R is one table load and one branch (fewer instructions: 21.29 a byte against 25.40
        on Zen 4);
-     - the table's address takes a register (a `pushq %rbx` in the prologue), and the next-byte `\w` test after a
-       stop is compiled differently (a bit test, `cmpl $36`).
+     - the table's address takes a register (a `pushq %rbx` in the prologue). (CORRECTED by lane r62fix, from
+       main's r62cause_report.md: this line said the next-byte `\w` test after a stop "is compiled differently";
+       that is WRONG. K has the same instructions for that test, with other registers. The clang loss sits on that
+       test's upper-case jump, `c - 58 > 36`, which both forms have, and comes from an 8 KB random text read over
+       and over, which the predictor learns by heart, K's extra digit jump helping it; on 4 MB that does not repeat
+       the table form misses 0.148 a byte against K's 0.306. The gcc cell `[A-Za-z0-9]\b` on `near` (1.143) is code
+       placement. r387 condition 2 is MET, main, 2026-12-27.)
      Zen 4's counters put the loss in mispredicted jumps (0.02-0.03 a byte against 0). Under clang RT is R and RC
      is K, so no one-change arm separates the two; where the misses sit has to be read from a profile:
-   - **OWED, owner main (a job for the Linux box; not run here):** on the dev box, with the bundle
+   - **OWED, owner main (a job for the Linux box; not run here; DONE as main's r62cause, see the correction above):** on the dev box, with the bundle
      (docs/dev/lanes/loopmend_evidence/bundle) and `r62build_evidence/{cause.sh,mkvar.py,cause/n115.c}`:
      (1) `ROUNDS=35 bash cause.sh BUNDLE CAUSEDIR OUT "n115:near:clang"`. Expected: RC/K = 1.00 within the null,
      and RT/K = R/K (about 1.25), since the machine code is the same. (2) `perf record -e branch-misses` on drv over
@@ -203,7 +208,7 @@ g2win rows measure there. The mech verdict counts S5756 like any row (rulings R4
 | program-only, abi 121, re-pins | yes; abi untouched |
 | same-commit rule: byte move, pins, deny row, registry floor, spec hunks | one commit, b619eaff5 |
 | r387 condition 1 | G2 case + census pin (above) |
-| r387 condition 2 | clang x86: static cause + a Linux job OWED to main; gcc-16 Mac: run by the kit, void as a cause check (no loss reproduced; placement) |
+| r387 condition 2 | MET (main, 2026-12-27; r62cause_report.md: clang's misses on the next-byte `\w` test's upper-case jump that both forms have, the gcc cell placement); the Linux job below was main's r62cause; gcc-16 Mac: run by the kit, void as a cause check (no loss reproduced; placement) |
 | G2 against the scalar loop and a generated predicate space | yes: G2's own compare count (`wt_cmps`), its own stop sets, the driver's scalar reference |
 | emit_sweep 4 levels + deny | all eight arms; movers exactly the 6+ sites, deny 0 |
 | sabotage S5750-S5759 | 10 rows |
