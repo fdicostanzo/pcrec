@@ -408,7 +408,8 @@ fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '
 # part must read x0 and not fire its own `drop-premul` again (a plant that
 # drops the carrier adds one `drop-premul@size` record here; the shipped
 # artifact does not move, so the trace is the one output). Sabotage S4570.
-fseq seq-cmppart  trlowsize ok 'drop-premul@size > refuse@size > drop-premul@size > refuse@size > decline-dfa-size@size' '^[ab]*a[ab]{7}|z$'
+# `-fno-one-pass-caret` (tuning.md §2.64): searched in one pass it is no compound.
+fseq seq-cmppart  trlowsize ok 'drop-premul@size > refuse@size > drop-premul@size > refuse@size > decline-dfa-size@size' '^[ab]*a[ab]{7}|z$' -fno-one-pass-caret
 # [K177] `decline-dfa-size` (lane k177fix, 2026-12-06): at the SHIPPED caps an
 # auto DFA artifact still over the 1,000,000 B total cap after its own rungs
 # (1,071,146 B with the premultiplied table dropped) is declined to the VM
@@ -903,7 +904,7 @@ second 2-none      trplain   '(none)'                       '(a)b'
 second 2-trial     trplain   '(none)'                       "$W_NEST8"
 second 2-lmwalk    trlowsize '(none)'                       "$W_LWSIZE"
 says='dropped the compound' \
-second 2-compound  trlowsize '(none)'                       '^\p{Greek}+|\p{Greek}+$' -e utf8
+second 2-compound  trlowsize '(none)'                       '^\p{Greek}+|\p{Greek}+$' -e utf8 -fno-one-pass-caret
 says='dropped the match-end mark' \
 second 2-endmark   trlowsize '(none)'                       '\p{Sc}+\s*$' -e utf8
 # its match-here machine lost: by the row, with a second row after it, and by
@@ -917,7 +918,7 @@ second 2-listing   trplain   '- ended match-here-limit'     '[ab]*a[ab]{12}c' --
 # takes the bit to its parts, which say nothing more. `--warn-emit-bytes=0`
 # hides that parts large enough to warn warn twice ([COMPOUND]; r382 5)
 second 2-part      trplain   'q ended match-here-limit > f ended refuse > q ended match-here-limit > f ended refuse > - ended decline-dfa-size' \
-                             '(?:^|x)[ab]*a[ab]{12}c' --warn-emit-bytes=0
+                             '(?:^|x)[ab]*a[ab]{12}c' --warn-emit-bytes=0 -fno-one-pass-caret
 # the note of the request is said once, by the first run (utf8: the set
 # `default` declares a byte query, so under byte there is no note to double)
 says="^pcrec: note: analysis 'default'" \
