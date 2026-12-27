@@ -73,7 +73,7 @@ With only group 0 gcc writes two plain stores. With a second equal pair it joins
 | `(ab\|cd)(ef\|gh)` | 12461 | 13331 | 11732 | 11697 | 13346 |
 
 - "Single stores" is `-fno-tree-slp-vectorize`; in the search function only the stores (and register names) differ (`samecode.py`). Joining by hand in the no-captures artifact brings the loss back: tested both ways. A single search shows nothing, because nothing waits.
-- **The generated iterator pays it too**, and more: `(dog|cat|bird|fish)` 14480 to 7526. `<p>__step` reads the end back from `c[0][1]` instead of keeping it.
+- **The generated iterator pays it too**, and more: `(dog|cat|bird|fish)` 14472 to 7549. `<p>__step` reads the end back from `c[0][1]` instead of keeping it.
 - **gcc -O2 and -O3 do it; -O1, -Os and clang -O2 do not** (tried on one to three patterns).
 - **Who decides:** `pcrec_emit_dfa_success` (src/gen/emit_dfa.c), through `emit_group0` and `emit_fixed_group_fill`. One class, one writer. An empty asm between the two is NOT the repair: it works on the window searches and not where the start is `end - width` (`sep` arm).
 - **Count:** 232 of 522.
