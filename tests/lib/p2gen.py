@@ -23,7 +23,9 @@ position; refused under utf8, where that step is not one byte). A `perr` block (
 An `orc` block writes `oracle none TEXT` and takes its expectations from
 libpcre2 asked another way: with `pre` (a start verb) before the pattern,
 and/or, `byte=1`, without UTF on the same bytes (equal to UTF only while no
-quantifier or class touches a non-ASCII character). TEXT names the upstream
+quantifier or class touches a non-ASCII character), and/or `ask=PATTERN`,
+another pattern with the same answers and groups (U1, where no option helps:
+the `{0}` item's inside replaced). TEXT names the upstream
 entry (docs/dev/upstream_issues.md) that says why.
 
 The probe is built on demand into build/p2gen/ (gitignored) with plain `gcc`
@@ -102,7 +104,7 @@ def main():
             out.append('budget steps=%d' % b['bg'])
         if orc:
             out.append('oracle none ' + orc['why'])
-            pb = orc.get('pre', '').encode() + pb
+            pb = (orc.get('pre', '') + orc.get('ask', b['p'])).encode()
             opts = opts.replace('u', '') if orc.get('byte') else opts
         subs = b['s']
         args = []
