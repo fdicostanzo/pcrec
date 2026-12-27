@@ -150,4 +150,5 @@ before a measured need (D77). Rejected again: folding into `test-memfn-rows` (an
   Table A `core` residual (Fix, Class and siblings).
 - Scratch (not committed): /var/tmp/pcrec-claude/scratch/r63fix/ (logs, `base/` archive copy of
   5a057abe7 and its build tree).
-- The Mac suite lock was removed. OWED: none.
+- The Mac suite lock was removed.
+OWED: none
