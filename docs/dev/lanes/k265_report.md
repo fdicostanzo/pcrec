@@ -110,6 +110,11 @@ Built, committed, checked on the box; a code critic is next. OWED, dispatched to
 lane's last act (branches `cloud/main/KIND/k265`): `test`, `recidentity`, `asan`, `axes`, and
 `mechrows` with S5810 to S5814 and the older rows on this code. The whole `make test` was not run here.
 
+Pushed at a7b0a0e6857f35eb31f3b8785a99b535c67f0bab, seen by `git ls-remote origin`; no verdict read:
+`cloud/main/{test,recidentity,asan,axes}/k265` and `cloud/main/mechrows/k265.rows.S5810_..`, 26 rows:
+S5810 to S5814, S3440, S5116, S5138, S5143, S4581, S4584, S45 to S49, S157, S1156, S1194, S1196,
+S560 to S565.
+
 For the landing: the identity gate's two pins (`FILEPIN`, `ABASEPIN`) name this lane's last src
 commit, 03846a70e, and move to the merge. K266's lane starts from this branch.
 
