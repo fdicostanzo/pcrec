@@ -1,0 +1,95 @@
+D compiles 6791 by engine {'vm': 2621, 'dfa': 4170}
+   dfa R1 text moves 4170 of them with a second pair written 0 asm differs 970 (second pair: 0 ) | R2 text 105 asm 105
+   vm R1 text moves 1638 of them with a second pair written 0 asm differs 13 (second pair: 0 ) | R2 text 12 asm 12
+   asm differs without a second pair: [('', b'(?:a||b)'), ('u', b'(?i)(?<=\xce\xb2|b{1,2})x'), ('u', b'(?<=\xc3\xa9a|\xc3\xa9b|\xc3\xa7{1,2})x'), ('u', b'(?:\xc3\xa9a|\xc3\xa9b|\xc3\xa7)'), ('u', b'(?i)(?:\xce\xb1b|\xce\xb1|\xce\xb1d)'), ('u', b'[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x'), ('u', b'[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]xq|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]yr'), ('', b'\\z'), ('', b'\\Z'), ('', b'\\A(a\\Kb)+\\z'), ('', b'\\b'), ('', b'\\B')]
+N compiles 6791 by engine {'dfa': 5156, 'vm': 1635}
+   dfa R1 text moves 5156 of them with a second pair written 0 asm differs 1011 (second pair: 0 ) | R2 text 108 asm 108
+   vm R1 text moves 768 of them with a second pair written 0 asm differs 12 (second pair: 0 ) | R2 text 6 asm 6
+   asm differs without a second pair: [('', b'(?:a||b)'), ('u', b'(?i)(?<=\xce\xb2|b{1,2})x'), ('u', b'(?<=\xc3\xa9a|\xc3\xa9b|\xc3\xa7{1,2})x'), ('u', b'(?:\xc3\xa9a|\xc3\xa9b|\xc3\xa7)'), ('u', b'(?i)(?:\xce\xb1b|\xce\xb1|\xce\xb1d)'), ('u', b'[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x'), ('u', b'[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]xq|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]yr'), ('', b'\\z'), ('', b'\\Z'), ('', b'(\\z)*'), ('', b'\\A(a\\Kb)+\\z'), ('', b'\\b')]
+L compiles 542 by engine {'vm': 542}
+   vm R1 text moves 542 of them with a second pair written 542 asm differs 254 (second pair: 254 ) | R2 text 3 asm 3
+   asm differs without a second pair: []
+split base patterns with a join in the search fn 254 joins 409 | elsewhere: patterns 404 {'rx_match_caps_in': 362, 'rx__match_caps': 234, 'rx_match_caps': 154, 'rx_match_anchored.constprop.0': 78, 'rx_search_in': 32, 'rx_match_caps_deep': 25}
+split O2g0 patterns with a join in the search fn 25 joins 61 | elsewhere: patterns 404 {'rx_match_caps_in': 362, 'rx__match_caps': 234, 'rx_match_caps': 154, 'rx_match_anchored.constprop.0': 78, 'rx_match_caps_deep': 25, 'rx_search_in': 5}
+split all patterns with a join in the search fn 0 joins 0 | elsewhere: patterns 404 {'rx_match_caps_in': 362, 'rx__match_caps': 234, 'rx_match_caps': 154, 'rx_match_anchored.constprop.0': 78, 'rx_match_caps_deep': 25, 'rx__match_caps.isra.0': 1}
+split O2slp patterns with a join in the search fn 0 joins 0 | elsewhere: patterns 0 {}
+split O3base patterns with a join in the search fn 254 joins 381 | elsewhere: patterns 392 {'rx_match_caps_in': 365, 'rx_match_caps': 260, 'rx__match_caps': 129, 'rx_match_anchored.constprop.0': 77, 'rx_search_in': 73, 'rx_next': 46}
+split O3g0 patterns with a join in the search fn 25 joins 60 | elsewhere: patterns 391 {'rx_match_caps_in': 365, 'rx_match_caps': 260, 'rx__match_caps': 129, 'rx_match_anchored.constprop.0': 77, 'rx_match_caps_deep': 25, 'rx_search_in': 8}
+split O3all patterns with a join in the search fn 0 joins 0 | elsewhere: patterns 391 {'rx_match_caps_in': 365, 'rx_match_caps': 260, 'rx__match_caps': 129, 'rx_match_anchored.constprop.0': 77, 'rx_match_caps_deep': 25}
+split O3slp patterns with a join in the search fn 0 joins 0 | elsewhere: patterns 0 {}
+search fn same as with slp off (O2) Counter({True: 525, False: 17})
+D base joins, by function [('rx_match_caps_in', 1425), ('rx_match_anchored', 829), ('rx__match_caps', 765), ('rx_match_caps', 738), ('rx_next_n', 257), ('rx__next', 245), ('rx__search', 237), ('rx_search_in', 194)]
+D all joins, by function [('rx_match_caps_in', 1425), ('rx_match_anchored', 829), ('rx__match_caps', 765), ('rx_match_caps', 738), ('rx__next', 208), ('rx_next_n', 208), ('rx__search', 195), ('rx_match_caps_deep', 174)]
+N base joins, by function [('rx_match_caps_in', 1110), ('rx_match_caps', 779), ('rx_match_anchored', 456), ('rx__match_caps', 350), ('rx_match_caps_deep', 134), ('rx_next_n', 83), ('rx__next', 67), ('rx__search', 66)]
+N all joins, by function [('rx_match_caps_in', 1110), ('rx_match_caps', 779), ('rx_match_anchored', 456), ('rx__match_caps', 350), ('rx_match_caps_deep', 134), ('rx_next_n', 25), ('rx__next', 24), ('rx__search', 22)]
+[]
+[]
+--- R2
+D ('entry', 'primed', 'entry-own-start') 7
+D ('entry', 'primed', 'nothing-proved') 63
+D ('entry', 'primed', 'ok') 100
+D ('entry', 'primed', 'partly-proved') 37
+D ('entry', 'primed', 'sets-differ') 17
+D ('entry', 'seeded', 'entry-own-start') 11
+D ('entry', 'seeded', 'nothing-proved') 8
+D ('entry', 'seeded', 'ok') 4
+D ('restart', 'primed', 'nothing-proved') 60
+D ('restart', 'primed', 'ok') 99
+D ('restart', 'primed', 'partly-proved') 37
+D ('restart', 'primed', 'sets-differ') 17
+D ('restart', 'seeded', 'nothing-proved') 11
+D ('restart', 'seeded', 'ok') 12
+D ('restart', 'seeded', 'sets-differ') 1
+N ('entry', 'primed', 'entry-own-start') 7
+N ('entry', 'primed', 'nothing-proved') 66
+N ('entry', 'primed', 'ok') 103
+N ('entry', 'primed', 'partly-proved') 41
+N ('entry', 'primed', 'sets-differ') 19
+N ('entry', 'seeded', 'entry-own-start') 11
+N ('entry', 'seeded', 'nothing-proved') 9
+N ('entry', 'seeded', 'ok') 4
+N ('restart', 'primed', 'nothing-proved') 63
+N ('restart', 'primed', 'ok') 102
+N ('restart', 'primed', 'partly-proved') 41
+N ('restart', 'primed', 'sets-differ') 19
+N ('restart', 'seeded', 'nothing-proved') 11
+N ('restart', 'seeded', 'ok') 6
+L ('entry', 'primed', 'nothing-proved') 3
+L ('entry', 'primed', 'ok') 3
+L ('entry', 'primed', 'partly-proved') 4
+L ('entry', 'primed', 'sets-differ') 2
+L ('entry', 'seeded', 'nothing-proved') 1
+L ('restart', 'primed', 'nothing-proved') 3
+L ('restart', 'primed', 'ok') 3
+L ('restart', 'primed', 'partly-proved') 4
+L ('restart', 'primed', 'sets-differ') 2
+L ('restart', 'seeded', 'nothing-proved') 1
+D 117 [('', '(?<=ab)ab[a-z]*q', 'dfa'), ('', '(?<=te)\\d*(?:z.|.z)', 'dfa'), ('', '(?<=xyz)a+xyz', 'dfa'), ('', '(?<=ab)(?i:cdef)', 'dfa'), ('', '(?<=YZQW)(?:bYZQW)*[^b]', 'dfa'), ('', '(?<=key=)[a-z]+[^#]*d\\b', 'dfa'), ('', '(?<=YZQW)(?:bYZQW)*[^b]x?', 'dfa'), ('', '(?<=YZQW)(?:bYZQW){0,2}[^b]', 'dfa'), ('', '(?<=YZQW)(?:bYZQW){0,2}[^b]x?', 'dfa'), ('', '(?<=YZQW)(?:\\dYZQW)*[^b]', 'dfa'), ('', '(?<=YZQW)(?:\\dYZQW)*[^b]x?', 'dfa'), ('', '(?<=YZQW)(?:\\dYZQW){0,2}[^b]', 'dfa'), ('', '(?<=YZQW)(?:\\dYZQW){0,2}[^b]x?', 'dfa'), ('', '(?<=key=)(?:bkey=)*[^b]', 'dfa'), ('', '(?<=key=)(?:bkey=)*[^b]x?', 'dfa'), ('', '(?<=key=)(?:bkey=){0,2}[^b]', 'dfa'), ('', '(?<=key=)(?:bkey=){0,2}[^b]x?', 'dfa'), ('', '(?<=key=)(?:\\dkey=)*[^b]', 'dfa'), ('', '(?<=key=)(?:\\dkey=)*[^b]x?', 'dfa'), ('', '(?<=key=)(?:\\dkey=){0,2}[^b]', 'dfa'), ('', '(?<=key=)(?:\\dkey=){0,2}[^b]x?', 'dfa'), ('', '(?<=foo)bar', 'dfa'), ('', '(?<=foo)', 'dfa'), ('u', '(?<=Ã©a)bc', 'dfa'), ('', '(?<=item )done', 'dfa'), ('', '(?<=a)\\Kb', 'vm'), ('', '(?<=foo)bar(?=baz)', 'dfa'), ('', '(?<=foo)\\w*(?=bar)', 'dfa'), ('', '(?<=(?:a{2})|(?:a{3}))x', 'dfa'), ('', '(?<=abc)x', 'dfa'), ('', '(?<=ab)x', 'dfa'), ('', '((?<=a)z)', 'vm'), ('', '(?>(?<=a)z)', 'vm'), ('', '((?<=[ab])z)', 'vm'), ('', '(?>(?<=[ab])z)', 'vm'), ('', '(?<=abc)z', 'dfa'), ('', '((?<*a)z)', 'vm'), ('', '(?>(?<*a)z)', 'vm'), ('', '((?<*[ab])z)', 'vm'), ('', '(?>(?<*[ab])z)', 'vm')]
+N 114 [('', '(?<=ab)ab[a-z]*q', 'dfa'), ('', '(?<=te)\\d*(?:z.|.z)', 'dfa'), ('', '(?<=xyz)a+xyz', 'dfa'), ('', '(?<=ab)(?i:cdef)', 'dfa'), ('', '(?<=YZQW)(?:bYZQW)*[^b]', 'dfa'), ('', '(?<=key=)[a-z]+[^#]*d\\b', 'dfa'), ('', '(?<=YZQW)(?:bYZQW)*[^b]x?', 'dfa'), ('', '(?<=YZQW)(?:bYZQW){0,2}[^b]', 'dfa'), ('', '(?<=YZQW)(?:bYZQW){0,2}[^b]x?', 'dfa'), ('', '(?<=YZQW)(?:\\dYZQW)*[^b]', 'dfa'), ('', '(?<=YZQW)(?:\\dYZQW)*[^b]x?', 'dfa'), ('', '(?<=YZQW)(?:\\dYZQW){0,2}[^b]', 'dfa'), ('', '(?<=YZQW)(?:\\dYZQW){0,2}[^b]x?', 'dfa'), ('', '(?<=key=)(?:bkey=)*[^b]', 'dfa'), ('', '(?<=key=)(?:bkey=)*[^b]x?', 'dfa'), ('', '(?<=key=)(?:bkey=){0,2}[^b]', 'dfa'), ('', '(?<=key=)(?:bkey=){0,2}[^b]x?', 'dfa'), ('', '(?<=key=)(?:\\dkey=)*[^b]', 'dfa'), ('', '(?<=key=)(?:\\dkey=)*[^b]x?', 'dfa'), ('', '(?<=key=)(?:\\dkey=){0,2}[^b]', 'dfa'), ('', '(?<=key=)(?:\\dkey=){0,2}[^b]x?', 'dfa'), ('', '(?<=foo)bar', 'dfa'), ('', '(?<=foo)', 'dfa'), ('u', '(?<=Ã©a)bc', 'dfa'), ('', '(?<=item )done', 'dfa'), ('', '(?<=a)\\Kb', 'vm'), ('', '(?<=foo)bar(?=baz)', 'dfa'), ('', '(?<=foo)\\w*(?=bar)', 'dfa'), ('', '(?<=(?:a{2})|(?:a{3}))x', 'dfa'), ('', '(?<=abc)x', 'dfa'), ('', '(?<=ab)x', 'dfa'), ('', '(?>(?<=a)z)', 'vm'), ('', '(?>(?<=[ab])z)', 'vm'), ('', '(?<=abc)z', 'dfa'), ('', '((?<=abc)z)', 'dfa'), ('', '(?>(?<*a)z)', 'vm'), ('', '(?>(?<*[ab])z)', 'vm'), ('', '(?<*abc)z', 'dfa'), ('', '((?<*abc)z)', 'dfa'), ('', '(?<=a(?:b){0})x', 'dfa')]
+L 3 [('', '((?<=abc)z)', 'vm'), ('', '((?<*abc)z)', 'vm'), ('', '((?<=foo)bar)', 'vm')]
+('D', '-', 'nothing-proved') 1 [('', '\\B(ab|cd){2,3}\\B', {'restart': ('nothing-proved', 'seeded', 'K=0', 'm=0', 'before=1', 'rows=1')})]
+('D', '-', 'ok') 12 [('', '(?<=a)\\Kb', {'restart': ('ok', 'seeded', 'K=0', 'm=1', 'before=1', 'rows=1')}), ('', '((?<=a)z)', {'restart': ('ok', 'seeded', 'K=0', 'm=1', 'before=1', 'rows=1')})]
+('D', '-', 'sets-differ') 1 [('', '((?<=xa)b|(?<=b)[bc]){2}d', {'restart': ('sets-differ', 'seeded', 'K=0', 'm=1', 'before=1', 'rows=1')})]
+('D', 'entry-own-start', '-') 3 [('', '(?:(?<=xa)b|(?<=b)[bc]){1,2}d', {'entry': ('entry-own-start', 'primed', 'K=2', 'm=0', 'before=2', 'rows=3')}), ('', '(?:\\b|xy)a', {'entry': ('entry-own-start', 'seeded', 'K=2', 'm=0', 'before=1', 'rows=1')})]
+('D', 'entry-own-start', 'nothing-proved') 14 [('', '\\b\\d{1,3}\\.\\d', {'entry': ('entry-own-start', 'seeded', 'K=2', 'm=0', 'before=1', 'rows=1'), 'restart': ('nothing-proved', 'seeded', 'K=2', 'm=0', 'before=1', 'rows=1')}), ('', '(?<=qz)x?a:', {'entry': ('entry-own-start', 'primed', 'K=1', 'm=0', 'before=2', 'rows=3'), 'restart': ('nothing-proved', 'primed', 'K=1', 'm=0', 'before=2', 'rows=3')})]
+('D', 'entry-own-start', 'ok') 1 [('', 'b?(?<=ab)c', {'entry': ('entry-own-start', 'primed', 'K=1', 'm=0', 'before=2', 'rows=3'), 'restart': ('ok', 'primed', 'K=1', 'm=1', 'before=2', 'rows=3')})]
+('D', 'nothing-proved', '-') 15 [('u', '(?<=Ã©a|Ã©b|Ã§{1,2})x', {'entry': ('nothing-proved', 'primed', 'K=0', 'm=0', 'before=4', 'rows=4')}), ('', '\\bfoo[a-z]*\\d', {'entry': ('nothing-proved', 'seeded', 'K=0', 'm=0', 'before=1', 'rows=1')})]
+('D', 'nothing-proved', 'nothing-proved') 56 [('', '(?<=(?:ab|ac|a{1,2}))x', {'entry': ('nothing-proved', 'primed', 'K=0', 'm=0', 'before=2', 'rows=3'), 'restart': ('nothing-proved', 'primed', 'K=0', 'm=0', 'before=2', 'rows=3')}), ('', '(?<=ab|ac|a{1,2})x', {'entry': ('nothing-proved', 'primed', 'K=0', 'm=0', 'before=2', 'rows=3'), 'restart': ('nothing-proved', 'primed', 'K=0', 'm=0', 'before=2', 'rows=3')})]
+('D', 'ok', '-') 6 [('u', '(?<=Ã©)x', {'entry': ('ok', 'primed', 'K=0', 'm=2', 'before=2', 'rows=3')}), ('', '(?<=a)(?=b)', {'entry': ('ok', 'seeded', 'K=-1', 'm=1', 'before=1', 'rows=1')})]
+('D', 'ok', 'ok') 98 [('', '(?<=ab)ab[a-z]*q', {'entry': ('ok', 'primed', 'K=0', 'm=2', 'before=2', 'rows=3'), 'restart': ('ok', 'primed', 'K=0', 'm=2', 'before=2', 'rows=3')}), ('', '(?<=te)\\d*(?:z.|.z)', {'entry': ('ok', 'primed', 'K=-2', 'm=2', 'before=2', 'rows=3'), 'restart': ('ok', 'primed', 'K=-2', 'm=2', 'before=2', 'rows=3')})]
+('D', 'partly-proved', 'partly-proved') 37 [('', '(?<=(?:abc|abde|ab))z', {'entry': ('partly-proved', 'primed', 'K=0', 'm=2', 'before=4', 'rows=5'), 'restart': ('partly-proved', 'primed', 'K=0', 'm=2', 'before=4', 'rows=5')}), ('', '(?<=a{32})b', {'entry': ('partly-proved', 'primed', 'K=0', 'm=8', 'before=32', 'rows=33'), 'restart': ('partly-proved', 'primed', 'K=0', 'm=8', 'before=32', 'rows=33')})]
+('D', 'sets-differ', 'sets-differ') 17 [('', '(?<=q.)ab', {'entry': ('sets-differ', 'primed', 'K=0', 'm=2', 'before=2', 'rows=4'), 'restart': ('sets-differ', 'primed', 'K=0', 'm=2', 'before=2', 'rows=4')}), ('', '(?<=ab|cd)z', {'entry': ('sets-differ', 'primed', 'K=0', 'm=2', 'before=2', 'rows=4'), 'restart': ('sets-differ', 'primed', 'K=0', 'm=2', 'before=2', 'rows=4')})]
+('L', 'nothing-proved', 'nothing-proved') 4 [('', '((?<!abc)z)', {'entry': ('nothing-proved', 'primed', 'K=0', 'm=0', 'before=3', 'rows=4'), 'restart': ('nothing-proved', 'primed', 'K=0', 'm=0', 'before=3', 'rows=4')}), ('', '((?<!ab|cd)z)', {'entry': ('nothing-proved', 'primed', 'K=0', 'm=0', 'before=2', 'rows=4'), 'restart': ('nothing-proved', 'primed', 'K=0', 'm=0', 'before=2', 'rows=4')})]
+('L', 'ok', 'ok') 3 [('', '((?<=abc)z)', {'entry': ('ok', 'primed', 'K=0', 'm=3', 'before=3', 'rows=4'), 'restart': ('ok', 'primed', 'K=0', 'm=3', 'before=3', 'rows=4')}), ('', '((?<*abc)z)', {'entry': ('ok', 'primed', 'K=0', 'm=3', 'before=3', 'rows=4'), 'restart': ('ok', 'primed', 'K=0', 'm=3', 'before=3', 'rows=4')})]
+('L', 'partly-proved', 'partly-proved') 4 [('', '((?<=a|bc)z)', {'entry': ('partly-proved', 'primed', 'K=0', 'm=1', 'before=2', 'rows=3'), 'restart': ('partly-proved', 'primed', 'K=0', 'm=1', 'before=2', 'rows=3')}), ('', '((?<*a|bc)z)', {'entry': ('partly-proved', 'primed', 'K=0', 'm=1', 'before=2', 'rows=3'), 'restart': ('partly-proved', 'primed', 'K=0', 'm=1', 'before=2', 'rows=3')})]
+('L', 'sets-differ', 'sets-differ') 2 [('', '((?<=ab|cd)z)', {'entry': ('sets-differ', 'primed', 'K=0', 'm=2', 'before=2', 'rows=4'), 'restart': ('sets-differ', 'primed', 'K=0', 'm=2', 'before=2', 'rows=4')}), ('', '((?<*ab|cd)z)', {'entry': ('sets-differ', 'primed', 'K=0', 'm=2', 'before=2', 'rows=4'), 'restart': ('sets-differ', 'primed', 'K=0', 'm=2', 'before=2', 'rows=4')})]
+Counter({'K=0': 152, 'K=-4': 36, 'K=-3': 12, 'K=-2': 10, 'K=-1': 4, 'K=1': 1})
+patterns moved by any of the three compiles 120
+D Counter({'dfa': 105, 'vm': 12})
+N Counter({'dfa': 108, 'vm': 6})
+D moved 117 by proof from the run alone (K<0) 32
+D one site only 19
+N moved 114 by proof from the run alone (K<0) 32
+N one site only 13
+L moved 3 by proof from the run alone (K<0) 0
+L one site only 0
