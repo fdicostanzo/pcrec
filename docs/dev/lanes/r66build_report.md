@@ -192,7 +192,12 @@ Every plant was compiled by the mech compile pass (SABCOMPILE lists none of S580
 ## Cloud runs
 Started as the lane's last act, on the pushed tip (ids below, added in a report-only commit after the start; no code differs from the run's commit).
 
-CLOUDIDS
+| kind | branch (proved by `git ls-remote origin 'refs/heads/cloud/kit/*'`) | run id |
+|---|---|---|
+| test | cloud/kit/test/7409fe93d7b52d4c1e447e07db5f6b8a915c69e8-7409fe9 | 52151200318 |
+| mechrows S5800, S5801, S5802, S617 (the three new rows and the re-aimed one) | cloud/kit/mechrows/7409fe93d7b52d4c1e447e07db5f6b8a915c69e8-7409fe9.rows.S5800_S5801_S5802_S617 | 52151205406 |
+
+Both were queued at handoff; not waited for (their verdicts reach the kit as CLOUD-DONE).
 
 ## Charter vs committed
 | brief item | committed |
