@@ -1,0 +1,9 @@
+n2_census: arm 000 null                                        0.1s would_decline=0 (elapsed 0s)
+n2_census: arm 079 null+comments                               0.2s would_decline=0 (elapsed 0s)
+n2_census: arm 158 null@utf8                                   0.2s would_decline=0 (elapsed 0s)
+noend=0
+would_decline=0
+== N2 DONE rc=0 would_decline=0 noend=0 floors=NOT-APPLIED,reason_stale=0,reach_dropped=0,ask_mismatch=0 ==
+PASS: N2 sample: rc 0 (would_decline 0, noend 0) over 12 witness patterns x 3 arms
+checks passed: 1
+checks failed: 0

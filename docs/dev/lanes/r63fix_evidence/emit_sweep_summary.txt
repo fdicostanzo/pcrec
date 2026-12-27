@@ -1,0 +1,25 @@
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8203 both_refuse=655 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8197 both_refuse=661 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8858 both_refuse=0 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8858 both_refuse=0 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8858 both_refuse=0 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8858 both_refuse=0 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8858 both_refuse=0 movers=0 asymmetric=0
+  population=521 both_ok(reach)=40 both_refuse=481 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8203 both_refuse=655 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8197 both_refuse=661 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8858 both_refuse=0 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8858 both_refuse=0 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8858 both_refuse=0 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8858 both_refuse=0 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8858 both_refuse=0 movers=0 asymmetric=0
+  population=521 both_ok(reach)=40 both_refuse=481 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+population: argv=8858 composition_files=521 composition_producing=40 composition_artifacts=94
+elapsed: 763.6s
+emit_sweep: DONE rc=0
