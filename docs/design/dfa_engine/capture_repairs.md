@@ -220,7 +220,8 @@ tried, and gcc's test of the types is only believed to be older (r400, "Not run"
 
 **The timing night's shapes** (r400 F3, F6), default: `(?m)$`, `\b`, `(?m)^`, `x*`, `(?:a||b)`, `b|c`, `foo`, `[a-z]+`, `\d+`, `dog|cat|bird`, and at least three
 of the longer bodies of section 4; the splits, with `(?<=id=)(\d+)` and `(?<=foo)(bar|baz)` among them. Each through `rx_next_n`, `rx_next`, NULL spans and
-a loop over `rx_search`.
+a loop over `rx_search`. The texts are long enough that the branch predictor cannot learn them (4 MB, or many different ones), never a
+short random text read over and over; every cell near its limit runs at several code placements, in steps of 16 bytes.
 
 ## 4. What moves
 
