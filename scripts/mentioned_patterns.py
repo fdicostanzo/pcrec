@@ -2,7 +2,8 @@
 """mentioned_patterns.py TRANSCRIPT TREE... -- the patterns a manager's messages
 mention that no corpus holds (the owner, 2026-12-27: add every pattern
 mentioned). Reads a session transcript (.jsonl), takes each `backticked` piece
-of the assistant's own text (not a subagent's) that looks like a pattern, and
+and each line of an untagged (or text) fenced block of the assistant's own text
+(not a subagent's) that looks like a pattern, and
 drops those that are a whole pattern of some `.rxt` under a TREE's tests/.
 Prints the date first mentioned, the pattern, and pcrec's refusal where it
 does not compile (byte and utf8). Report only: it adds nothing.
@@ -25,10 +26,38 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import emit_sweep  # noqa: E402
 
-# code, paths, commands and prose pieces
-NOT_PATTERN = re.compile(r'^-|^[\w./-]+$|\.(c|h|md|py|sh|tsv|rxt|def)\b|--|==|[a-z_]{3,}\(|_[A-Z]|\bmake |\bgit '
-                         r'|scripts/|&&|; |^#|^\[[A-Z]|=\s|^<|\$\(|^/|::|->')
-PATTERN = re.compile(r'\\[a-zA-Z0-9.$]|\(\?|\[[^\]]+\]|[)\]\w][*+?](?!\w*=)|\{\d|^\^|\$$|\w\|\w')
+# Code, paths, commands and prose pieces. Each is a shape of the WHOLE piece (or
+# of a space-delimited word of it) where it can be: a fragment test once dropped
+# `a.b`, `[A-Z]+`, `foo(bar)+`, `(?::a)` and `a(?==)` (review r406, B-1).
+NOT_PATTERN = re.compile(
+    r'^-{1,2}\w|\s--?\w'                                        # an option
+    r'|^[\w-]*$'                                                # a word
+    r'|^[\w.-]*/[\w./-]*$|^v?\d+(\.\d+)+$'                      # a path, a version
+    r'|^[\w./*-]*[\w*-]\.(c|h|md|py|sh|tsv|rxt|def)(:[\d-]+)?$' # a file
+    r'|^[A-Za-z_]{3,}\((?!\?)[^()]*\)$'                         # a call
+    r'|^\w*_[A-Z]\w*$'                                          # a macro
+    r'|^\[[A-Z]{2,}[A-Z0-9._:-]*\]$'                            # a plan tag
+    r'|^(make|git) |\bscripts/|&&|; |^#|^<\w|(^|\s)\$\(|^/[a-z-]+( |$)'         # a command
+    r'|\s==|==\s|^\w+==\S|^[\w./-]+::\w+|\s->|->\s|^\w+->\w|^[\w.]+\s*=\s')  # code
+PATTERN = re.compile(r'\\[a-zA-Z0-9.$]|\(\?|\[[^\]]+\]|[)\]\w.][*+?](?!\w*=)|\{,?\d|^\^|\$$|\w\|\w|\)\|'
+                     r'|(?<!\w)\w\.\w(?!\w)|\\[|()\[\]*+?{}^]|\(\*|^\(.*\)')
+CODE_FENCE = ('sh', 'bash', 'shell', 'console', 'c', 'python', 'py', 'diff', 'json', 'make')
+
+
+def pieces(text):
+    """Candidate pieces of one message: each `backticked` piece outside a fence,
+    and each line (cut at runs of two spaces) of a fence that is not tagged as code."""
+    fence = None
+    for line in text.split('\n'):
+        st = line.strip()
+        if st.startswith('```'):
+            fence = None if fence is not None else st[3:].strip().lower()
+        elif fence is None:
+            for m in re.findall(r'(?<!`)`([^`\n]+)`(?!`)', line):
+                # inside a Markdown table a `|` of the pattern is written `\|`
+                yield m.replace('\\|', '|') if st.startswith('|') else m
+        elif fence not in CODE_FENCE:
+            yield from re.split(r'\s{2,}', st.strip('`'))
 
 
 def mentioned(transcript):
@@ -46,9 +75,8 @@ def mentioned(transcript):
             for b in content if isinstance(content, list) else []:
                 if not (isinstance(b, dict) and b.get('type') == 'text'):
                     continue
-                for m in re.findall(r'(?<!`)`([^`\n]+)`(?!`)', b['text']):
-                    c = m.replace('\\|', '|')     # a `|` inside a Markdown table
-                    if len(c) <= 90 and not NOT_PATTERN.search(c) and PATTERN.search(c):
+                for c in pieces(b['text']):
+                    if c and len(c) <= 90 and not NOT_PATTERN.search(c) and PATTERN.search(c):
                         seen.setdefault(c, d.get('timestamp', '')[:10])
     return seen
 
@@ -95,15 +123,20 @@ def selftest(pcrec):
         t = os.path.join(d, 't.jsonl')
         with open(t, 'w') as f:
             f.write('\n'.join([
-                say('`held+` is in a corpus, `x{2,3}y` is not, nor `y{2,1}` nor `p\\|q`; `make test`, `src/a.c`, `word`'),
+                say('`held+` is in a corpus, `x{2,3}y` is not, nor `y{2,1}`; `make test`, `src/a.c`, `word`, `main()`,'
+                    ' `[REQ-BYTE]`, `RX_MAX_N`, `a->b`, `x = 1`'),
+                say('| table | `p\\|q` |\nprose `lit\\|pipe`'),
+                say('`[A-Za-z0-9]\\b`, `a.b`, `.*x`, `(a)|(b)`, `x{,3}`, `a\\.c`, `foo(bar)+`, `abc(?=d)`, `(?::a)`, `a(?==)`'),
+                say('```\nfen+ced   fen?ced2\n```\n```sh\nsh+ell\n```'),
                 say('`side+` is a subagent\'s', isSidechain=True),
                 say('`user+` is the user\'s', type='user'),
                 'not json']) + '\n')
         got = report(pcrec, t, [d])
-    names = [p for _, p, _ in got]
-    want = ['x{2,3}y', 'p|q', 'y{2,1}']
-    ok = (names == want and [w == '' for _, _, w in got] == [True, True, False]
-          and all(date == '2026-01-02' for date, _, _ in got))
+    names = {p: why == '' for _, p, why in got}
+    want = ['x{2,3}y', 'y{2,1}', 'p|q', 'lit\\|pipe', '[A-Za-z0-9]\\b', 'a.b', '.*x', '(a)|(b)', 'x{,3}', 'a\\.c',
+            'foo(bar)+', 'abc(?=d)', '(?::a)', 'a(?==)', 'fen+ced', 'fen?ced2']
+    ok = (sorted(names) == sorted(want) and [p for p in names if not names[p]] == ['y{2,1}']
+          and got[-1][1] == 'y{2,1}' and all(date == '2026-01-02' for date, _, _ in got))
     print('mentioned_patterns selftest: %s' % ('PASS' if ok else 'FAIL, got %r' % got))
     return 0 if ok else 1
 
