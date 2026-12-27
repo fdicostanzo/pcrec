@@ -55,3 +55,11 @@ Until the Mac's file is read the verdict is "holds here, Mac owed".
 **Not said by this run.** Patterns with groups; the backward loops; any SIMD form; other CPUs. The texts are passed over many times, so guesses the predictor can learn are cheaper than in life.
 
 **Landing condition (main, 2026-12-26, no mark moves):** see F3 in the RULINGS of `docs/dev/reviews/2026-12-26-r387-loopmend-design.md`.
+
+## Amendment 1 (main, 2026-12-27, before the re-run)
+
+The first run was VOID: the null was 11.6 % (gcc) and 9.6 % (clang) on `near`, under 3 % on every other text. Cause, from K and K2 alone: on `near` the
+branch predictor's misses differ from process to process (0.0001 to 0.03 a byte), and 7 rounds do not average that out. The re-run takes **35 rounds** in
+place of 7; drawn again from the K and K2 samples, 35 rounds give a null of about 2 % there (21 rounds: 2 to 3 %, with one try in ten over 7 %). No figure
+of R was read. Texts, patterns, marks, the 5 % limit and the outcomes are unchanged. If it is void again, there is no third run by this rule. The first
+run's file is not pooled with it. The Mac's run takes 35 rounds as well.
