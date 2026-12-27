@@ -4177,4 +4177,5 @@ For main's timing of R-66 (lane/memfn-r66 @ 61713c02e, landing commit 2e33bb774)
   10. `(?:\A|(?<=\n)(?!\z))x` (BACK, 10) on short lines with no `x`
   - Control C (mostly TRUE): `(?:a+|\b)+x` on all-`x` text, or `((?!a)z)` on all-`z`.
   - Time rows 9 and 10 separately: caretua4's 3-4 % never covered the back row.
+  - Back-row supplement: `((?m)^a+b)` and `(?:(?m:^a)|^b)` (byte 10) on many short lines. The base guards the call with `subject[start - 1] != 10`, so a pure run of empty lines skips the call at both base and tip and is NO control. The back row's true-test case is `x\n\n\n...`.
 - **Kit's notes for the method** (your r62cause lessons and the owner's rule): no short random text read repeatedly. The report's 64 KiB texts are periodic constructed shapes, so check them against that lesson. Use several code placements for a cell near a limit, and report in cycles or ns with the noise beside each figure, not in percent only.

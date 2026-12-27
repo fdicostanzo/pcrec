@@ -61,3 +61,12 @@ Notes for the timing:
 - Cases 1, 4, 5 are `bounded` rows (`n - 1 - lo`): the same test, with the `lo + 1 < n` guard in front at base.
 - Cases 9 and 10 are the back row, where R-66's added test is on `subject[start]` and caretua4's trial has no test; time them separately from 1-8 (caretua4's 3-4 % never covered them).
 - Text sizes: 64 KiB as in caretua4's look_cost.py, for comparability with its 1.03 / 1.04 rows.
+
+### At-risk shapes, back-row supplement (after the ruling: the back row STAYS in R-66)
+The section above is complete (ten shapes, one control; rows 9 and 10 are back rows, caret 0). Two more MLINE shapes, from the caret-1 rows of the same tsv, since the `(?m)^` jump is the back row's main user. Emitted at BASE: `((?m)^a+b)` has `if (start > 0 && subject[start - 1] != 10) { const void *q = memchr(subject + start, 10, n - start); ...`, sought byte 10, lo = start.
+| # | pattern | kind / lo | sought byte | text |
+|---|---|---|---|---|
+| 11 | `((?m)^a+b)` | back, start | 10 | FALSE-heavy: many short lines with no match, `xy\nxy\nxy\n`, `x\nx\nx\n` (lines of 1-3 bytes): the call is made at every line start and `subject[start]` is a letter, almost never `\n` |
+| 12 | `(?:(?m:^a)\|^b)` | back, start | 10 | FALSE-heavy: lines of 2-8 bytes starting with a non-a, non-b byte (`cdef\ncdef\n`) |
+| C2 | either of 11 / 12 | back, start | 10 | CONTROL, mostly TRUE: runs of empty lines (`\n\n\n\n...`), so `subject[start]` is `\n` at every restart and the memchr is skipped. Note the base guard `subject[start-1] != 10` is FALSE there, so at base the memchr is not reached either; R-66's test is only reached when the predecessor is not `\n`: on empty lines the real mix is `\n\n` after a non-newline byte, i.e. text `x\n\n\n\n...`, one entry only. For a TRUE-heavy back control use rows 9 / 10: `(?<=a)(?:c\G)?+b` on `aaaa...` (guard false at start-1 = a is true, memchr skipped: no cost either side) and `aXaXaX` style `xa` pairs where start lands on `a` after a non-`a` predecessor |
+Note: a back-row call is only reached when the predecessor is NOT the sought byte, so a text of pure repeats of the byte skips the call at base and at tip; the tip's added test costs only where the predecessor is not the byte. That is why 11 and 12 use short lines with a non-newline predecessor.
