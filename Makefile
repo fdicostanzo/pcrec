@@ -1738,6 +1738,17 @@ test-memfn-g2: all $(BUILD_DIR)/libpcrec_mftrace.a
 test-memfn-g2-full: all $(BUILD_DIR)/libpcrec_mftrace.a
 	bash memfn/tests/run_g2.sh
 
+# [MEMFN] R-64 U1 (walk_vector.md 9.1's Check): THE RENDER DIFF, opt-in.
+# Renders the SIMD forms' kit text (vany, vrun, mfind through G2's generators;
+# V through build/pcrec) of RENDER_REF (a BUILT reference tree, typically a
+# `git archive` of the parent commit) and of this tree, and diffs them: PASS
+# iff 0 bytes moved. Not in TEST_SECTIONS (it needs a second tree); without
+# RENDER_REF it prints SKIP. RENDER_REACH=1 reads this tree as RENDER_REF's
+# planted copy (memfn/tests/g2_render_plant.py) and holds the plant's reach.
+test-memfn-render: all
+	@if [ -z "$(RENDER_REF)" ]; then echo "test-memfn-render: SKIP (set RENDER_REF=<a built reference tree>)"; \
+	else bash memfn/tests/run_g2_render.sh $(if $(RENDER_REACH),--reach) "$(RENDER_REF)" .; fi
+
 # [MEMFN] NEON V (neon_v.md 8.2): G2-N, the D27-blinded answer-and-read-bound
 # test of artifacts compiled at -fmemfn-simd=armv8-a (memfn/tests/g2n/,
 # lane g2n). Answers vs python re on guard-page subjects, the compile
@@ -2538,7 +2549,7 @@ clean:
         test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure \
         test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-bool-ops test-bool-ops-d27 test-examples test-clskit \
-        test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-g2n test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
+        test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-render test-memfn-g2n test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
         test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows \
         test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-checkers-d27 test-shard test-ci-shards test-cloud-population test-remover cloud-check cloud-reweight \
