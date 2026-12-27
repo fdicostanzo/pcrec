@@ -83,7 +83,11 @@ ARGV_STREAMS = ('c-default', 'c-vm', 'emit-ir-vm', 'facts', 'emit-ir-auto', 'std
 def run_sweep(ok, bad):
     # no crash dump for the SEGV stub: the system's dump handler took 1 to 2 s a crash, the sweep's
     # own bound here, and the cell then read `timeout` (a piped handler ignores 0, not 1)
-    resource.setrlimit(resource.RLIMIT_CORE, (1, 1))
+    # a host may refuse (K268: the arm64 Mac does; so does a hard limit of 0): say so and run on
+    try:
+        resource.setrlimit(resource.RLIMIT_CORE, (1, 1))
+    except (ValueError, OSError) as e:
+        print('NOTE: core-size limit NOT set (%s); the SEGV cell may be slow enough to read `timeout`' % e)
     d = tempfile.mkdtemp(prefix='k187b.')
     stub = os.path.join(d, 'stub')
     open(stub, 'w').write(SWEEP_STUB)

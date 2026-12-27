@@ -36,6 +36,7 @@ export WATCHDOG_SECTION="cli"
 # below resolves the dump's field count from its OWN header rather than a
 # hardcoded literal — see that case's comment.
 . "$ROOT_DIR/tests/lib/table.sh"
+. "$ROOT_DIR/tests/lib/sedi.sh"
 
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 # [CC-CLANG] CLANGGEN=1 defaults the COMPILEE axis to clang; an explicit CC
@@ -2820,7 +2821,7 @@ name cat
 XTEOF
 pcrec_run "$PCREC" -o "$WORKDIR/xt_out.c" "$WORKDIR/xt.rxt" >/dev/null 2>&1; xt_rc=$?
 assert_eq "cpu targets: a config's raw pcrec line carries -fmemfn-simd=LIST (exit 0)" "0" "$xt_rc"
-sed -i "s/-fmemfn-simd=$xt_host_t/-fmemfn-simd=zz-notatoken/" "$WORKDIR/xt.rxt"
+sedi "s/-fmemfn-simd=$xt_host_t/-fmemfn-simd=zz-notatoken/" "$WORKDIR/xt.rxt"
 xt_err="$(pcrec_run "$PCREC" -o "$WORKDIR/xt_out.c" "$WORKDIR/xt.rxt" 2>&1 >/dev/null)"; xt_rc=$?
 assert_eq "cpu targets: a config's raw pcrec line with an unknown token is refused with the kit's text" "1:yes" \
     "$xt_rc:$(case "$xt_err" in *zz-notatoken*) echo yes;; *) echo no;; esac)"

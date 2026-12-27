@@ -23,7 +23,7 @@ cat > "$T/fakeqw" <<'EOS'
 #!/usr/bin/env bash
 f=$FAKE_SCRIPT; l=$(head -1 "$f" 2>/dev/null)
 [ -n "$l" ] || { echo "queuewatch: NOT ARMED: scripted end"; exit 2; }
-sed -i 1d "$f"; echo "queuewatch: ${l#*|}"; exit "${l%%|*}"
+t=$(sed 1d "$f"); printf '%s\n' "$t" > "$f"; echo "queuewatch: ${l#*|}"; exit "${l%%|*}"
 EOS
 printf '#!/usr/bin/env bash\necho "$*" >> "%s/bq.calls"\n' "$T" > "$T/fakebq"
 export FAKE_SCRIPT=$T/script

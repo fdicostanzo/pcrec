@@ -27,7 +27,7 @@ t reader-bash-devnull 0 "$(j "$RD" Bash "\"command\":\"grep -n foo $REF/src/a.c 
 t reader-bash-cp 2 "$(j "$RD" Bash "\"command\":\"cp $REF/src/a.c /var/tmp/x\"")"
 t reader-bash-redir 2 "$(j "$RD" Bash "\"command\":\"cat $REF/src/a.c > /var/tmp/x\"")"
 t reader-bash-rm 2 "$(j "$RD" Bash "\"command\":\"rm -rf $REF\"")"
-t reader-bash-sedi 2 "$(j "$RD" Bash "\"command\":\"sed -i s/a/b/ $REF/src/a.c\"")"
+t reader-bash-sedi 2 "$(j "$RD" Bash "\"command\":\"sed -i s/a/b/ $REF/src/a.c\"")"   # sed-i-ok: payload text the guard reads, never run
 t reader-write-ref 2 "$(j "$RD" Write "\"file_path\":\"$REF/x.md\",\"content\":\"hi\"")"
 t reader-edit-ref 2 "$(j "$RD" Edit "\"file_path\":\"$REF/a.c\",\"old_string\":\"a\",\"new_string\":\"b\"")"
 t reader-write-note 0 "$(j "$RD" Write "\"file_path\":\"/var/tmp/pcrec-pcrec/scratch/pcre2notes/x.md\",\"content\":\"prose\"")"

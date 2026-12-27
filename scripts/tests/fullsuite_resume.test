@@ -8,6 +8,7 @@
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
+. "$here/../tests/lib/sedi.sh"
 . "$here/../tests/lib/timeout_bin.sh" 2>/dev/null
 TO=${TIMEOUT_BIN:-timeout}
 T=$(mktemp -d "${TMPDIR:-/tmp}/fsresume.test.XXXXXX")
@@ -94,11 +95,11 @@ refused "missing run dir" "$T/nosuch" --simulate green
 D=$(mk_parent r_running "test=0 axes=2"); sleep 60 & SP=$!; echo $SP > "$D/battery.pid"; refused "battery still running" "$D" --simulate green; kill $SP 2>/dev/null
 D=$(mk_parent r_real "test=0 axes=2" real); refused "real parent, simulated resume" "$D" --simulate green
 D=$(mk_parent r_sim "test=0 axes=2"); out=$(bash "$here/fullsuite_job.sh" --resume "$D" --dry-run 2>&1); [ $? = 65 ] && echo "$out" | grep -q SIMULATED && ok "refused (simulated parent, REAL resume; exit 65 in --dry-run too, before any side effect)" || bad "real resume of sim parent: $out"
-D=$(mk_parent r_lie "test=0 strict=0 axes=2"); sed -i 's/^== stage strict rc=0 END.*//' "$D/trailer.log"; refused "summary says strict green, trailer has no green record" "$D" --simulate green
+D=$(mk_parent r_lie "test=0 strict=0 axes=2"); sedi 's/^== stage strict rc=0 END.*//' "$D/trailer.log"; refused "summary says strict green, trailer has no green record" "$D" --simulate green
 D=$(mk_parent r_alldone "test=0 strict=0 axes=0 san=0 alloc=0 lint=0 mech=0 recidentity=0"); refused "nothing red or unrun" "$D" --simulate green
 # carried stage whose origin has no green record (chain with a doctored origin)
 D=$(mk_parent r_origin "test=0 strict=0 axes=0 san=0 alloc=0 lint=0 mech=2 recidentity=0"); resume red:mech "$D" ro; LO=$(ldof ro)
-sed -i 's/^== stage test rc=0 END.*//' "$D/trailer.log"; refused "chained carry whose origin lost its green record" "$LO" --simulate green
+sedi 's/^== stage test rc=0 END.*//' "$D/trailer.log"; refused "chained carry whose origin lost its green record" "$LO" --simulate green
 # the tree moved / dirty / gone
 D=$(mk_parent r_moved "test=0 axes=2"); echo b > "$TREE/f2"; git -C "$TREE" add f2; git -C "$TREE" -c user.name=t -c user.email=t@t commit -q -m two
 refused "tree HEAD != the run's commit" "$D" --simulate green
@@ -149,7 +150,7 @@ assert s.count(a) == 1, "anchor"
 open(p, "w").write(s.replace(a, 'true'))
 PY
 if [ $? = 0 ]; then
-    D=$(mk_parent plant_lie "test=0 strict=0 axes=2"); sed -i 's/^== stage strict rc=0 END.*//' "$D/trailer.log"
+    D=$(mk_parent plant_lie "test=0 strict=0 axes=2"); sedi 's/^== stage strict rc=0 END.*//' "$D/trailer.log"
     out=$(bash "$P/scripts/fullsuite_job.sh" --simulate green --resume "$D" --dry-run 2>&1); rc=$?
     [ "$rc" = 0 ] && ok "PLANT S1600 (green-record check disabled): the lying summary is accepted, so the refusal check above can go red" || bad "PLANT not caught: rc=$rc $out"
 else bad "plant did not land (anchor moved?)"; fi
