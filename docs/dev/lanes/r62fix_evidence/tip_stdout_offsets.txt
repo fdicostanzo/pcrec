@@ -1,0 +1,39 @@
+# tip plain.gen.log (traced default pass), stdout lines only: line, byte offset, head
+1  G2WCTX refused ctx_exact: "mf_define: a window site states a
+2 151 G2WCTX refused omin: "mf_define: a window site states a pres
+3 297 G2WCTX refused member_order: "mf_define: a window site state
+4 451 G2WCTX refused preds[].ctx_exact: "mf_define: a window site'
+5 651 G2WCTX refused preds[].span_class: "mf_define: a window site
+6 852 G2WCTX refused pspans: "mf_define: a window site states pres
+7 973 G2WCTX refused head_max: "mf_define: a window site states `h
+8 1072 G2WCTX refused pres_proof: "mf_define: a window site states 
+9 1185 G2WCTX refused preds[].omin: "mf_define: a window site's `pr
+10 1380 G2WCTX refused preds[].member_order: "mf_define: a window si
+11 1583 g2_win_gen: stop marker read off B-walk: site 107 search HOR
+12 1670 g2_win_gen: stop marker read off B-walk: site 143 search HOR
+13 1757 g2_win_gen: stop marker read off B-walk: site 146 search HOR
+14 1844 g2_win_gen: stop marker read off B-walk: site 661 search HOR
+15 1931 g2_win_gen: stop marker read off B-walk: site 665 search HOR
+16 2018 g2_win_gen: stop marker read off B-walk: site 1124 search HO
+17 2106 g2_win_gen: stop marker read off B-walk: site 3160 search HO
+18 2194 g2_win_gen: stop marker read off B-walk: site 3300 search HO
+19 2282 g2_win_gen: stop marker read off B-walk: site 3533 search HO
+20 2371 g2_win_gen: stop marker read off B-walk: site 3581 search HO
+21 2459 g2_win_gen: stop marker read off B-walk: site 3692 search HO
+22 2548 g2_win_gen: stop marker read off B-walk: site 3696 search HO
+23 2637 g2_win_gen: stop marker read off B-walk: site 3700 search HO
+24 2726 g2_win_gen: stop marker read off B-walk: site 3703 search HO
+25 2814 g2_win_gen: stop marker read off B-walk: site 3728 search HO
+26 2902 g2_win_gen: stop marker read off B-walk: site 3766 search HO
+27 2990 g2_win_gen: stop marker read off B-walk: site 3794 search HO
+28 3078 g2_win_gen: 3858 sites rendered of 3858 (S3 dense 400, casel
+29 3507 g2_win_gen: e-find 1767: libc 1126 walk 395 hors 194 run 485
+30 3633 g2_win_gen: cells E-func/none 303 E-func/restart 39 E-func/m
+31 3917 g2_win_gen: classes fn 52 pair 424 hors 194 libc 754 walk 39
+32 4105 g2_win_gen: walk-table c1 0/62 c2 0/13 c3 0/79 c4 0/34 c5 0/
+33 4321 g2_win_gen: twins maxpos=128 long=500,4095 reach=256 (MF_WSP
+34 4411 g2_win_gen: loops head=default parked=8 pair=7 mass=6 mline=
+35 4568 g2_win_gen: span loops legit=64 pinned_sites=57 pinned_loops
+36 4713 g2_win_gen: lever controls ok=8 of 8
+37 4750 g2_win_gen: wide-report rendered=60 past64=36
+38 4796 g2_win_gen failures: 0
