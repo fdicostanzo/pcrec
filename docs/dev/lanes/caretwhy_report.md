@@ -4,11 +4,11 @@ Branch `lane/caretwhy`, off main 128bfc6cc. 2026-12-27. Read and measured only: 
 
 ## Summary
 
-- **The losses are real, not noise.** With the noise taken out by a better method, all 97 cells that were OVER and 16 of the 17 OPEN ones stay at or over their limits, give or take a few hundredths (`over_24layouts.txt`).
+- **The losses are real, not noise.** Timed again over 24 layouts, 85 of the 97 OVER cells stay OVER, 2 are OPEN and 10 come within; of the 17 OPEN ones, 12 become OVER, 1 stays OPEN and 4 come within (`over_24layouts.txt`). The 12 that are no longer OVER: the SQL alternation in byte (4) and one of its UTF-8 cells, `(?:^|x|yy)ERR\p{L}+\.\.(?m:$)` (2, one of them OPEN), and 5 UTF-8 cells of the `c\A` family. No kind the owner's page names drops out.
 - **Two causes cover all 97.** (A) 91 cells: the new loop reads its next state from a table, and that load must finish before the next one can start, 6 cycles a byte (10 where the state is also multiplied). Today's loop keeps its state in the jump, which the processor predicts. (B) 6 cells: a `memchr` call whose answer is the byte it already stands on, and the next step waits for that answer; in two of these (A) comes on top.
-- **Checked by one change each** in a copy of the artifact, answers equal. Both changes together bring 110 of the 114 cells within their limits. Of the other four, two are held by (B)'s change alone, and two by a third spelling of (A)'s.
+- **Checked by one change each** in a copy of the artifact, answers equal. With both changes together, over 12 layouts, 4 of the 114 cells are over; without them 100 are in the same run. Of those four, two are held by (B)'s change alone, and two by a third spelling of (A)'s.
 - **The cause is general.** Patterns with no `^` have both losses today: `\n\s*(?:\n|$)` on blank lines runs at 12.1 cycles a byte, 4.0 with the change. This is the case D13 left open ("long, highly predictable state runs that skip loops cannot cover").
-- **The noise is the instrument.** Today's C has two to four speeds depending on where the linker puts it, and the driver favours whichever copy it holds first by up to 30 %. A quiet box does not help. A changed method brings every judged kind under 10 % on a sample of 60 programs; the limits stay.
+- **The noise is the instrument.** Today's C has two to four speeds depending on where the linker puts it, and the driver favours whichever copy it holds first by up to 30 %. A quiet box does not help. A changed method brings every judged kind under 10 % on a sample of 60 programs, "one match" only just (9.8 %) and with 96 layouts; the limits stay.
 - The mark that was over on ordinary text (log, UTF-8, 0.521 against 0.50) reads 0.453 over 24 layouts.
 
 ## Causes
@@ -82,9 +82,9 @@ One match, `=a=a=a`: `^` matches at 0, so the start state is also the state insi
 | `thread` (A) | 0.35 to 0.43, 0.36 to 0.48 | 0.74, 1.67, 2.26 | 1.0, **72**; 1.02, 3.6 |
 | `hold` (A): the state is written only when it changes | 0.38 to 0.48, 0.37 to 0.48 | 0.81, 1.24, 1.39 | 1.1, 1.8; 1.01, 1.29 |
 
-- **The look** is free as far as this can see. It repairs B only: 94 of 114 cells stay over.
+- **The look** is free as far as this can see. It repairs B only: 94 of 114 cells are over with it, 99 without it in the same run.
 - **`thread`** repairs nearly all, but one pattern in twenty gets 1.3 to 1.7 times slower on ordinary text, where the next state cannot be guessed, and compiling a large machine takes up to 72 times as long (81 on the OVER set). D13 rejected it for all patterns for both reasons. It could only be a choice for small machines. It also spoils the look on the end-missing texts (4.1 to 4.3x against 2.7x).
-- **`hold`** costs no code. It repairs long runs in one state (exactly here, the `\s*$` patterns, the SQL alternation's worst text), not alternating states, short matches or byte blank lines: 78 of 114 stay over with the look added.
+- **`hold`** costs no code. It repairs long runs in one state (exactly here, the `\s*$` patterns, the SQL alternation's worst text), not alternating states, short matches or byte blank lines: 78 of 114 are over with it and the look, 105 without them in the same run.
 - **No change repairs all without a price**, and new optimizations are held (D212 add. 1). Whether to build one is the owner's; nothing here is a design.
 
 ## Noise
@@ -118,6 +118,8 @@ The two copies' machine code is identical in 524 of 525 programs, so none of thi
 | long matches (29 cells) | 25.9 % | 10.5 % | 11.9 % | 7.0 % (48: 8.0) |
 | one match (38 cells) | 98.4 % | 28.4 % | 20.6 % | 9.8 % (48: 11.2) |
 
+"Gave up" cells, which the rule does not judge, stay noisy: 22.6 % at 24 layouts (29 cells). The 96-layout column is from the 19 sampled programs that hold a long or one-match cell.
+
 **Proposed change to the method (no limit, text, pattern or outcome changes):**
 1. Link the same object files 24 times, with a pad of nops before each arm: the four places in a 64-byte line, random above that; the link order and the driver's order of the arms each go through their six orders. No artifact is recompiled.
 2. One process a program and layout, 3 samples instead of 7. An arm's figure is the **mean over the layouts**; the ratio is the new mean over each copy's mean.
@@ -142,7 +144,7 @@ You asked for the new search to go on only if the timing confirmed the page. It 
 | `\x00\|^\s*$` | nothing but blank lines | 4.1 to 6.2 | 3.75 |
 | `((c\A)?+)a` and a few like it | ordinary text | 1.5 to 1.65 | 1.5 |
 
-A long list of SQL words and three made-up patterns are over as well, by similar amounts.
+A long list of SQL words, on UTF-8 text, and two made-up patterns are over as well, at up to one and a half times their limits. Some of the cells first reported as over were noise: 10 of 97.
 
 **What did not change.** On ordinary text the typical pattern still takes 0.37 to 0.45 of today's time, as you were told.
 
@@ -152,7 +154,7 @@ Patterns without a `^` have used the same table for a long time and pay the same
 
 **What a repair would be**
 - For the needless library call: look at the character first. One line, no cost we can measure. It puts two of the rows above within their limits (the missing end, the one long match).
-- For the waiting: write the new search the way today's is written. With both repairs nearly everything comes within the limits. The price: about one pattern in twenty becomes 1.3 to 1.7 times slower on ordinary text than the new search is now, and large patterns take far too long to compile, so it could be used for small patterns only.
+- For the waiting: write the new search the way today's is written. With both repairs nearly everything comes within the limits (4 of 114 timings stay over). The price: about one pattern in twenty becomes 1.3 to 1.7 times slower on ordinary text than the new search is now, and large patterns take far too long to compile, so it could be used for small patterns only.
 
 **What stays slower after both:** blank lines about 3 times today's work, "exactly here?" 60 to 70, the one long match about 6, the missing end about 3 to 4, ` foo ` about 2. The new search reads such texts twice, and that is its nature.
 
