@@ -161,6 +161,27 @@ All runs were on the Mac (aarch64, gcc-16), in /Users/claude/pcrec/worktrees/r59
   at line 196. The Linux commands and their expected results are under
   STATE AT HANDOFF.
 
+**Tip against base (R2).** The same commands were run, on this Mac, at the
+base 4e52ae77d and at the tip:
+- Base: a `git archive` export under scratch/r59oom/, given a local
+  `git init` so the tree listers see a repository, built CC=gcc-16.
+- Tip: the worktree.
+- PROCS=2 for both, outside the suite lock. r61art held the lock, and then
+  r63fix did.
+
+The red lines were normalized (temp and tree paths dropped) and diffed. The
+comparisons are in docs/dev/lanes/r59oom_evidence/basecmp/.
+
+| suite | base verdict | tip verdict | red lines that differ |
+|---|---|---|---|
+| `make CC=gcc-16` | rc 0 | rc 0 | none |
+| `make strict` | rc 0 | rc 0 ("whole tree compiles clean") | none |
+| test-registry | rc 0 (219/0) | rc 0 (219/0) | none |
+| test-memfn-link | rc 0 (12/0) | rc 0 (13/0, + the R-59 line) | none: one PASS more |
+| test-rxtsource | rc 2: C3 (global.rxt line 964, `\B` on '', python 3.9.6), K255 ('/var/tmp' vs /private/var/tmp), and C1 legs A!=B, B!=C | rc 2: C3, K255 | none new. Base's extra C1 pair is the base tree's own location under /var/tmp (paths in the dumps); the tip has a subset of base's reds |
+| test-codegen | rc 2: K100 (python 3.9 has no `(?>`), SABCOMPILE (S-U11 pc4_check, S3602 alloc_check no recipe, S3912 gcc-16 -Werror src/ir/dfa.c:2417), the twins/empty-.text cells (`[literal/dfa/byte] empty .text` and 34 like it, `[twins-plant]`, `[twins-population]`) | rc 2: the same lines | none (identical). TT-9 was red on the tip's first run (run_nomem.sh unlisted). I fixed it (san_excluded.txt) and it is green on this run |
+| test-resource | rc 2: K260 (ld has no --wrap), F6(b) (alloc_check.c, `<malloc.h>`), ALTNF stair 600 over 320m | rc 2: K260, F6(b) | none new; the tip has a subset of base's reds |
+
 VALIDATION_HEAVY
 
 ## Patch for main
@@ -238,4 +259,36 @@ choice. The diffs are docs/dev/lanes/r59oom_evidence/plants/p1..p6.diff.
 
 ## STATE AT HANDOFF
 
-STATE_TAIL
+STATE: done, delivered on lane/r59oom (tip: the commit that carries this report).
+RULINGS: R1 applied, which is the file's last entry (alloc_check is not run on Darwin; the Linux commands are below).
+OWED: none (box-queue sense). The Linux checks below are main's at merge, because the brief and R1 assign them there. None of them is queued by this lane.
+
+The Linux commands for main (dev box, in a checkout of lane/r59oom), with
+what each should show:
+
+1. Kit only, the premise and the after:
+   `make -j16 && make alloc`. Expect alloc_check's exit 8 and its NOTE lines
+   ("... failed in the memfn kit's window ask and read ..."), exactly as at
+   4e52ae77d. Without main's mapping pcrec still reads MF_NOMEM as nonzero,
+   so it still says internal error (R1).
+2. With the mapping:
+   `git apply docs/dev/lanes/r59oom_evidence/main_mapping.diff && make -j16 && make alloc`.
+   Expect no exit 8 and no kit NOTE (neither the W1/W3 NOTE nor W10's).
+   The 2,432 failures each in W1 and W3 read "out of memory".
+   `alloc: every forced allocation failure was diagnosed, not aborted`
+   appears only once alloc_check.c drops its `kit_nomem` exception (main's
+   edit, near line 550). Until then the matcher still keys on the old text
+   and simply no longer matches.
+3. `make test-memfn-link`: 13 passed / 0 failed, with the R-59 line.
+4. The re-anchored row: `bash tests/mech/run_sabotage_matrix.sh S3250`.
+   Expect DETECTED (memfnfinder).
+5. After the mapping: `bash tests/mech/run_sabotage_matrix.sh S5213`.
+   Expect UNDETECTED (it loses its witness, see Patch for main).
+6. `make test` (the full suite, the manager's at merge).
+
+Not mine, seen in passing:
+- `python3 -I scripts/summary_lint.py --drift` names docs/summary/search_kit.md
+  (memfn/docs/requests.md moved since 6107fc014) and 4 other summaries. None
+  of it was caused by this lane.
+- scripts/borrowtree does not run on the Mac (/var/tmp is a symlink).
+- tests/core/alloc_check.c does not build on Darwin (`<malloc.h>`, line 196).

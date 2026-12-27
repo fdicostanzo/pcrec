@@ -1,0 +1,87 @@
+== test-codegen
+-- base red:
+  S-U11_fold_1n_check_inverted.sh            THE CLEAN tests/registry/pc4_check.c DOES NOT COMPILE: the check is broken
+  S3602_w7_hand_kept_window_blind.sh         NO COMPILE RECIPE and not named in NO_RECIPE_OK: tests/core/alloc_check.c
+  S3912_near_walk_cells_only.sh              DOES NOT COMPILE (tests/core/decline_refusal_check.c): src/ir/dfa.c:2417:15: error: variable 'work' set but not used [-Werror=unused-but-set-variable=]
+FAIL: [K100] the restarted artifact disagrees with python re on 14 of 14 subjects
+FAIL: [SABCOMPILE] a sabotage row's plant does not compile (or does not apply), so its mech row measures nothing -- repair the row's SAB_AFTER against the live signature:
+FAIL: [alternation/dfa/byte] empty .text
+FAIL: [alternation/dfa/utf8] empty .text
+FAIL: [alternation/vm/byte] empty .text
+FAIL: [alternation/vm/utf8] empty .text
+FAIL: [alternation] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [class/dfa/byte] empty .text
+FAIL: [class/dfa/utf8] empty .text
+FAIL: [class/vm/byte] empty .text
+FAIL: [class/vm/utf8] empty .text
+FAIL: [class] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-mid/dfa/byte] empty .text
+FAIL: [flag-mid/dfa/utf8] empty .text
+FAIL: [flag-mid/vm/byte] empty .text
+FAIL: [flag-mid/vm/utf8] empty .text
+FAIL: [flag-mid] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-spelling/dfa/byte] empty .text
+FAIL: [flag-spelling/dfa/utf8] empty .text
+FAIL: [flag-spelling/vm/byte] empty .text
+FAIL: [flag-spelling/vm/utf8] empty .text
+FAIL: [flag-spelling] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [literal/dfa/byte] empty .text
+FAIL: [literal/dfa/utf8] empty .text
+FAIL: [literal/vm/byte] empty .text
+FAIL: [literal/vm/utf8] empty .text
+FAIL: [literal] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [twins-plant] the planted PLT call was not seen: the reading is blind
+FAIL: [twins-population] 0 (artifact, residual) pairs call their twin, floor 8
+FAIL: [utf8-letter/dfa/utf8] empty .text
+FAIL: [utf8-letter/vm/utf8] empty .text
+FAIL: [utf8-letter] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [wordb/dfa/byte] empty .text
+FAIL: [wordb/dfa/utf8] empty .text
+FAIL: [wordb/vm/byte] empty .text
+FAIL: [wordb/vm/utf8] empty .text
+FAIL: [wordb] no cell compared identical (each was refused or differed) -- the group proved nothing
+make: *** [test-codegen] Error 1
+-- tip red:
+  S-U11_fold_1n_check_inverted.sh            THE CLEAN tests/registry/pc4_check.c DOES NOT COMPILE: the check is broken
+  S3602_w7_hand_kept_window_blind.sh         NO COMPILE RECIPE and not named in NO_RECIPE_OK: tests/core/alloc_check.c
+  S3912_near_walk_cells_only.sh              DOES NOT COMPILE (tests/core/decline_refusal_check.c): src/ir/dfa.c:2417:15: error: variable 'work' set but not used [-Werror=unused-but-set-variable=]
+FAIL: [K100] the restarted artifact disagrees with python re on 14 of 14 subjects
+FAIL: [SABCOMPILE] a sabotage row's plant does not compile (or does not apply), so its mech row measures nothing -- repair the row's SAB_AFTER against the live signature:
+FAIL: [alternation/dfa/byte] empty .text
+FAIL: [alternation/dfa/utf8] empty .text
+FAIL: [alternation/vm/byte] empty .text
+FAIL: [alternation/vm/utf8] empty .text
+FAIL: [alternation] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [class/dfa/byte] empty .text
+FAIL: [class/dfa/utf8] empty .text
+FAIL: [class/vm/byte] empty .text
+FAIL: [class/vm/utf8] empty .text
+FAIL: [class] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-mid/dfa/byte] empty .text
+FAIL: [flag-mid/dfa/utf8] empty .text
+FAIL: [flag-mid/vm/byte] empty .text
+FAIL: [flag-mid/vm/utf8] empty .text
+FAIL: [flag-mid] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-spelling/dfa/byte] empty .text
+FAIL: [flag-spelling/dfa/utf8] empty .text
+FAIL: [flag-spelling/vm/byte] empty .text
+FAIL: [flag-spelling/vm/utf8] empty .text
+FAIL: [flag-spelling] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [literal/dfa/byte] empty .text
+FAIL: [literal/dfa/utf8] empty .text
+FAIL: [literal/vm/byte] empty .text
+FAIL: [literal/vm/utf8] empty .text
+FAIL: [literal] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [twins-plant] the planted PLT call was not seen: the reading is blind
+FAIL: [twins-population] 0 (artifact, residual) pairs call their twin, floor 8
+FAIL: [utf8-letter/dfa/utf8] empty .text
+FAIL: [utf8-letter/vm/utf8] empty .text
+FAIL: [utf8-letter] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [wordb/dfa/byte] empty .text
+FAIL: [wordb/dfa/utf8] empty .text
+FAIL: [wordb/vm/byte] empty .text
+FAIL: [wordb/vm/utf8] empty .text
+FAIL: [wordb] no cell compared identical (each was refused or differed) -- the group proved nothing
+make: *** [test-codegen] Error 1
+-- differ:
+(none)
