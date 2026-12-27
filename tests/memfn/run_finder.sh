@@ -67,7 +67,7 @@ part() {   # part LABEL LOG: relabel LOG's counts, add them to the totals
     local p f
     p=$(grep -m1 '^checks passed:' "$2" | grep -oE '[0-9]+')
     f=$(grep -m1 '^checks failed:' "$2" | grep -oE '[0-9]+')
-    sed -e "s/^checks \(passed\|failed\):/$1 checks \1:/" "$2"
+    sed -E "s/^checks (passed|failed):/$1 checks \1:/" "$2"   # -E: BSD sed has no \| in a basic pattern, and the labels were lost on the Mac
     if [ -z "$p" ] || [ -z "$f" ]; then
         echo "FAIL: $1 printed no checks passed/failed counts"; tf=$((tf + 1))
     else

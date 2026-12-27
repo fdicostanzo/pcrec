@@ -1893,7 +1893,7 @@ if unit_build "$WORKDIR/mf_begin_work" "$SCRIPT_DIR/mf_begin_work.c" -I"$ROOT_DI
                 ok "[K223] mf_art_begin at 2,000 and 4,000 measured rows: $mb1 -> $mb2 strcmp calls; a twin key at the far end refused"
             fi ;;
     esac
-    mbs="$("$ROOT_DIR/scripts/watchdog" -l mfbegin -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$WORKDIR/mf_begin_work" small 2>/dev/null | sed -n 's/^MFSMALL \([a-zB]*\) err=.*\(a key twice\|a value past\).*/\1:\2/p' | tr '\n' ',')"
+    mbs="$("$ROOT_DIR/scripts/watchdog" -l mfbegin -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$WORKDIR/mf_begin_work" small 2>/dev/null | sed -nE 's/^MFSMALL ([a-zB]*) err=.*(a key twice|a value past).*/\1:\2/p' | tr '\n' ',')"
     if [ "$mbs" = "aa:a key twice,aaB:a key twice,aBa:a value past," ]; then
         ok "[K223] mf_art_begin on two equal keys, and with a bad value after or between them: the first refusal in row order each time"
     else
