@@ -1,0 +1,6 @@
+guarded bytes: alone:vrun-w32 max 2542 (bound 2800)
+guarded bytes: vrun@w16 max 1504 (bound 2400)
+guarded bytes: vrun@w32 max 2110 (bound 2800)
+guarded bytes: vrun@w32+w16 max 4578 (bound 5200)
+run_g2_simd: host-level probe failed to build: clang: error: unsupported argument 'x86-64' to option '-march='
+

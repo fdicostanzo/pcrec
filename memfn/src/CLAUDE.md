@@ -9,15 +9,16 @@ Editing here: read ../NOTES.md first ("memfn/src: CLAUDE.md before the D209 resh
 - `kit.h` — INTERNAL header: `kb` text over the caller's `mf_arena`, `mf_art` and site records, arm interface, sink writers, `kit_table`/`kit_walk`.
 - `compose.c` — K2, the composer: `mf_art`, define/use split, `site_check` rules, `kit_walk`, first-match arm table, `select_arm`.
 - `kit_kb.c` — the text buffer `kb` and the sink writers `kit_fail`/`kit_flush`/`kit_sink_ok`/`kit_out`: the kit's leaf.
-- `kit_pos.c` — the position questions: the set family `kit_pos_*`, `kit_mass`, `kit_run_member`, `kit_run_set`/`kit_run_at`.
+- `kit_pos.c` — the position questions: the set family `kit_pos_*` (ranges: `kit_pos_ranges`), `kit_mass`, `kit_run_member`, `kit_run_set`/`kit_run_at`.
 - `kit_pick.c` — the TIE table `wf_ties` and its searchers: `kit_pick_takes`, `kit_tie_exchanges`, `kit_tie_reseeds`.
 - `generic.c` — the generic scalar row: plain byte loop for every vocabulary site; last row of every table.
 - `ofsskip.c` — offset-skip arm: `fn_rows[]` BODY and PREFIX slots, `ofs_fn_define` (= `ofs_fn_decide` + `ofs_fn_render`), `ofs_pair_text`.
-- `vrun.c` — fused run-scan SIMD rows `vrun-w16`/`vrun-w32`; the inline one-member finder `fn-mfind`/`mfind-w16`/`-w32`.
+- `vrun.c` — the fused run-scan SIMD form `vrun` and the inline one-member finder `fn-mfind`/`mfind`: their writers (their level rows are in `formlevels.def`).
 - `vany.c` — STANDALONE kernel, NOT ROUTED: `mf_kernel_find_any`, find any of 2-3 bytes.
 - `levels.def` — the ISA levels' facts (`MF_LEVEL`).
-- `levels.c` — `mf_levels()`, `kit_level()`, `kit_target_levels()`.
+- `levels.c` — `mf_levels()`, `kit_level()`, `kit_target_levels()`; `mf_formlv[]` (formlevels.def); the shared level-block and token writers `kit_level_block`, `kit_note_form`.
 - `levels_c.def` — the levels' C spellings (ARV-11, `kit_level_c`).
+- `formlevels.def` — THE ONE (form, level) TABLE (`MF_FORMLV`): each SIMD form's level rows, index `FLV_*` (walk_vector.md §3.2 H2).
 - `targets.def` — the CPU target table's FACTS (tokens only; families, default lists, needs, features).
 - `targets_c.def` — the target table's C spellings (region pair, family guard, host chain).
 - `targets.c` — the target table's loader and C section.

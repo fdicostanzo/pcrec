@@ -1,0 +1,129 @@
+/* SPDX-License-Identifier: 0BSD
+ * Provenance: original pcrec-memory-functions text; no third-party source
+ *   (memfn/PROVENANCE.md).
+ *
+ * memfn/src/formlevels.def — THE ONE (form, level) TABLE (walk_vector.md
+ * §3.2 H2; neon_v.md §4.8's family of four spellings, one table): which
+ * levels each SIMD form is served at, by what writer, one MF_FORMLV row per
+ * (form, level), beside levels.def (the levels' facts) and levels_c.def
+ * (their C spellings). Kit-private: compiled into levels.c as
+ * `mf_formlv[]`; kit.h generates the index FLV_<ID> from these same lines,
+ * so there is no second hand-kept list. A member names its rows by
+ * `&mf_formlv[FLV_<ID>]` and keeps its writers and predicates in its own
+ * file (extern, MF_NS); a level a form has no row for is not served, and
+ * the form renders its body there.
+ *
+ * MF_FORMLV(id, name, form, level, opt, over, rungs, insn, reach, gmax, ct,
+ *           applies, render, npos, mtype, ctz, ones, shift)
+ *   the columns of kit.h's mf_formdecl, in its order (`id` the C token of
+ *   the index; `gmax` its guarded_max); THE NULL RULE: a NULL cell, or 0 in
+ *   a count, means "not read: the walker asks no such question of this
+ *   row", never "any". `over` and `rungs` are MF_NAMES(...) cells, NULL-
+ *   terminated name lists (levels.c defines the macro).
+ *
+ * ROW ORDER IS DATA: a form's rows are in its walker's order.
+ *   vrun, mfind  kit_walk over fn_rows[]'s PREFIX slot (ofsskip.c), which
+ *                keeps its own order through &mf_formlv[FLV_...]: the widest
+ *                level first.
+ *   vany         its own walker (vany.c, the one noted deviation): ascending,
+ *                w16 then w32, each falling to the previous. BYTE-RELEVANT:
+ *                the render diff (memfn/tests/g2_gen_render.sh) catches a
+ *                wrong order.
+ *   span-vector  kit_walk over V's own table (window_vform.c): w32 and q16,
+ *                disjoint by arch.
+ *
+ * guarded_max, per form (each pinned equal to tests/memfn/simd_bounds.tsv by
+ * tests/memfn/simd_guarded_check.py; a row of a form with no MEMFN_FORMS
+ * token, vany's, declares 0 and is listed there by name as UNROUTED):
+ *   vrun   MEASURED (G2's SIMD family, memfn/tests/run_g2_simd.py,
+ *          2026-10-09, gcc 15.2), each row rendered ALONE (the other
+ *          denied): the worst case, site 1 of g2_simd_gen.c (a 32-byte run
+ *          of three-digit masks compared byte by byte under
+ *          MF_D_RUN_OVERLAP, filtered on two masked positions since lane
+ *          rankuse's KB), is 2,661 bytes at w16 and 2,721 at w32; both
+ *          rendered, 5,370 (R-13's KA-only filter measured 2,383 / 2,413 /
+ *          4,784). Those are the whole-run verify's, `no-vrun-trim`; the
+ *          trimmed verify (R-14, lane r14b, 2026-10-11) writes 2,583 / 2,643
+ *          / 5,214 there, so the bound, the larger of the two arms, did not
+ *          move. The padded verify (lane r14p) is rendered for runs of 3 or
+ *          5-7 bytes only, far below that site's text; G2 takes the alone
+ *          maximum over all four trim x pad arms. Since R-16 (lane r16b,
+ *          D147 addendum 16) the w16 helper reads KA alone at every arm: its
+ *          alone maximum is 2,383 again (w32 2,721, unchanged;
+ *          `vrun@w32+w16` 4,975 over G2's space), so the w16 bound is
+ *          re-pinned to 2,400. The bound counts ONE rendering of the row per
+ *          FUNC (Q-R9-9, D155 item 9): its helper block (the `#if` line, the
+ *          `#include` line, the helper) and its selector arm (its
+ *          `#if`/`#elif` line and call) plus the selector's shared
+ *          `#else`/`#endif` lines, all at the longest FUNC name pcrec writes
+ *          and a run of VRUN_MAX_RUN masked bytes: the maximum over G2's SIMD
+ *          family (its two constructed worst cases included), rounded UP to
+ *          the next 100 bytes; G2 holds every rendering of its space to them
+ *          and `make test-memfn-guarded` every pcrec artifact.
+ *   mfind  a BOUND BY CONSTRUCTION, the row's CAP (review 2026-11-15 r2
+ *          F1): APPLIES renders the helper into a counting sink
+ *          (ofs_fn_fits) and declines the row where it would bracket more,
+ *          so no rendering passes it whatever the predicate (up to
+ *          MF_MAX_TERM terms) or the names. CHOSEN shape bounds, not tuning
+ *          constants: they admit every site of G2's one-member family (its
+ *          alone maximum, 1,299 w16 and 1,385 w32 over 44 generator seeds at
+ *          160 sites, lane mfind) with headroom; a wider chain
+ *          (`a.*\x7f[acegikmoqsuwy]{12}`, ~4 KB at w16) keeps the SWAR body
+ *          alone. Whether a wider helper pays is the card's question,
+ *          UNMEASURED.
+ *   span-vector  the CAPs simd_bounds.tsv derives for V's level block
+ *          (window_vform.c's block writer + vs_span_fn; its rows say how);
+ *          read by no fit test (V renders at most once per site).
+ */
+
+#define VRUN_INSN  (MF_I_LOADU | MF_I_AND | MF_I_CMPEQ | MF_I_MOVEMASK | MF_I_BROADCAST | MF_I_CTZ)
+#define MFIND_INSN (MF_I_LOADU | MF_I_CMPEQ | MF_I_MOVEMASK | MF_I_BROADCAST | MF_I_CTZ)
+
+/* vrun (vrun.c): the fused run scan over fn-pair; w32's ladder names w16. */
+MF_FORMLV(VRUN_W32, "vrun-w32", "vrun", LV_X86_W32, "vrun-w32",
+          MF_NAMES("fn-pair"), MF_NAMES("vrun-w16"), VRUN_INSN, vrun_reach_w32, 2800,
+          &vrun_w32_ct, vrun_applies, vrun_render, 2 /* KA and KB */,
+          NULL, NULL, NULL, 0)
+MF_FORMLV(VRUN_W16, "vrun-w16", "vrun", LV_X86_W16, "vrun-w16",
+          MF_NAMES("fn-pair"), NULL, VRUN_INSN, vrun_reach_w16, 2400,
+          &vrun_w16_ct, vrun_applies, vrun_render, 1 /* KA alone, D147 addendum 16 */,
+          NULL, NULL, NULL, 0)
+
+/* mfind (vrun.c): the inline one-member finder's levels, over fn-mfind only,
+   so disjoint from vrun's; a measuring instrument only (D197). */
+MF_FORMLV(MFIND_W32, "mfind-w32", "mfind", LV_X86_W32, "mfind-w32",
+          MF_NAMES("fn-mfind"), MF_NAMES("mfind-w16"), MFIND_INSN, mfind_reach_w32, 1500,
+          &mfind_w32_ct, mfind_applies, mfind_render, 0,
+          "unsigned", "__builtin_ctz", "~0u", 0)
+MF_FORMLV(MFIND_W16, "mfind-w16", "mfind", LV_X86_W16, "mfind-w16",
+          MF_NAMES("fn-mfind"), NULL, MFIND_INSN, mfind_reach_w16, 1400,
+          &mfind_w16_ct, mfind_applies, mfind_render, 0,
+          "unsigned", "__builtin_ctz", "~0u", 0)
+
+/* vany (vany.c): the stand-alone find-any kernel, NOT ROUTED: no deny (no
+   caller can be slower), no BODY slot, no contract (no site to gate); its
+   walker renders every admitted row, ascending. */
+MF_FORMLV(VANY_W16, "vany-w16", "vany", LV_X86_W16, NULL,
+          NULL, NULL, 0, NULL, 0,
+          NULL, NULL, NULL, 0,
+          "unsigned", "__builtin_ctz", NULL, 0)
+MF_FORMLV(VANY_W32, "vany-w32", "vany", LV_X86_W32, NULL,
+          NULL, NULL, 0, NULL, 0,
+          NULL, NULL, NULL, 0,
+          "unsigned", "__builtin_ctz", NULL, 0)
+
+/* span-vector (window_vform.c): V's level rows, one level each; its block
+   writers have another signature and stay V's (render NULL). x86 V has no
+   SIMD-layer deny today (neon_v.md §14 F-4); q16's is R-48's (neon_v.md
+   §5). V's K >= 16 is a SAFETY precondition in its writer, never a reach. */
+MF_FORMLV(V_W32, "span-vector-w32", "span-vector", LV_X86_W32, NULL,
+          NULL, NULL, 0, NULL, 1700,
+          &wf_v_w32_ct, NULL, NULL, 0,
+          NULL, NULL, NULL, 0)
+MF_FORMLV(V_Q16, "span-vector-q16", "span-vector", LV_A64_Q16, "span-vector-q16",
+          NULL, NULL, 0, NULL, 1300,
+          &wf_v_q16_ct, NULL, NULL, 0,
+          NULL, NULL, NULL, 0)
+
+#undef VRUN_INSN
+#undef MFIND_INSN

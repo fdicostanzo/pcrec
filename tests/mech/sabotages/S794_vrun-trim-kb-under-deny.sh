@@ -8,4 +8,4 @@ SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    if (k2 >= 0) proven[np++] = k2 - off;'
-SAB_AFTER='    for (unsigned i = 0; i < x->p->rank_n; i++) if (x->p->rank_pos[i] != x->k - off) { proven[np++] = x->p->rank_pos[i]; break; }   /* SABOTAGE S794 */'
+SAB_AFTER='    for (unsigned i = 0; i < x->lv.p->rank_n; i++) if (x->lv.p->rank_pos[i] != x->k - off) { proven[np++] = x->lv.p->rank_pos[i]; break; }   /* SABOTAGE S794 */'

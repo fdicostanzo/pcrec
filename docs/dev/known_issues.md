@@ -33,6 +33,24 @@ With the one-pass `^` search on by default (lane caretua4, not on main yet), a p
 `^(?:\p{L}{1,17} ){2}|(?:\p{L}{1,8} ){2}` 36,634 M against 864 M; `(?:^|\s)\p{L}+.*x.{0,33}` 24,286 M against 591 M; `(?:\p{L}+|^a)(?:\p{L}{1,26} ){2}` 83,370 M (about 5 s, 103 MB) against 3,617 M (23 MB).
 All three end at `sel1-collapse`. In the corpus the worst that ends on the old artifact is 1.54 times, the movers' median 1.38. A like pattern without `^` pays a third to a half of it today, so the class is K151's and K154's: work done up to a cap before giving up. Way round: `-fno-one-pass-caret`.
 
+## K269 — OPEN (found by the kit's lane r64u1 and journal, 2026-12-27; no plan row: a bug, D203) — TOOLING DEFECT: the spec cite scanner reads `measures S<n>` in prose as a section of measures.md
+
+REPRO (read in the code): `cite_re` (tests/spec_history/spec_cites.py) accepts a doc's bare stem, up to 8 separator characters including a space, then `S<digits>`. So a sentence where the stem is an English word (measures) directly followed by a sabotage id reads as a section of measures.md with that number, and `make test-spec-history` goes red as a dangling cite. It bit r64u1's report and the kit's journal (both reworded).
+
+CLASS: a citation pattern whose short form cannot be told from ordinary words. One regex (`grep -n 'S{1,2}' tests/spec_history/spec_cites.py`: the two lines of `cite_re` and `cites_in`), applied to every stem under docs/spec/, several of them English words (measures, limits, findings, registry, tuning, vars). **Fix shape (class level):** the scanner's bare-`S` form needs a written mark of a cite (the `.md`, or `§`), checked first for how many real cites use the short form.
+
+## K268 — OPEN (found by the kit on the arm64 Mac, 2026-12-27; on a clean tree; no plan row: a bug, D203) — TOOLING DEFECT: compile_class_selftest.py's core-limit call fails on the Mac, so simdfloor does not run there
+
+REPRO (the kit's report, not re-run on Linux): `run_sweep` in tests/memfn/compile_class_selftest.py calls `resource.setrlimit(resource.RLIMIT_CORE, (1, 1))`, which fails on the arm64 Mac. The 1 is deliberate (a piped dump handler ignores 0).
+
+CLASS: a test script makes a host-specific resource call unguarded, so one host's refusal stops the whole check (cross-platform: Linux first-class, the Mac must run or say SKIP). 1 live site (`git grep -n 'setrlimit(resource.RLIMIT_CORE' -- tests memfn/tests scripts`). **Fix shape (class level):** set the limit only where the host accepts it (never above the current hard limit), and say on the check's own output when it did not.
+
+## K267 — OPEN (found by the kit on the arm64 Mac, 2026-12-27; on a clean tree; no plan row: a bug, D203) — TOOLING DEFECT: run_g2_simd.py's host probe builds with `-march=x86-64` on any host, so g2simd does not run on arm64
+
+REPRO (the kit's report; the code read here): `host_skips` (memfn/tests/run_g2_simd.py) compiles its probe with `gcc -march=x86-64` and exits on a failed build, and `main` calls it with no architecture test.
+
+CLASS: an x86-only step run on every host. 3 probe sites (`grep -n 'def host_skips' memfn/tests/run_g2_*.py`): run_g2_any.py and run_g2_mfind.py call theirs only when `platform.machine()` is x86-64, run_g2_simd.py does not. **Fix shape (class level):** the same guard as the two siblings, the x86 levels then listed as SKIPPED by name.
+
 ## K266 — OPEN (found by lane k265, 2026-12-27; repeated by main; IN ALL THREE RELEASES; no plan row: a bug, D203) — WRONG ANSWER: a loop whose body can pass a place empty in two ways, one of them setting a group, is made possessive though a reference after it can tell the ways apart
 
 REPRO (RUN by main, 2026-12-27, on main and on v0.1.0-beta, v0.1.1-beta and v0.2.0-beta alike): `(?:b(?:|())k){2}\1` on `bkbk` answers no match; Python and libpcre2 (the lane's run) answer 0..4. Also `(?:b()??k){2}\1` there, and `(?:b(?:|())k)+c\1` on `bkbkc` (0..5). `(?:b(?:()|)k){2}\1` is right: its first way sets the group. Without the reference the span is right. Right with `--harness=no-possessify`.
@@ -931,7 +949,6 @@ Found by review r205's emitted lens (lane/u3ba and its BASE alike): 15 of the 22
 Repro: `build/pcrec-harness --harness=product --engine=dfa -p rx --features lookaround -o k.c --pattern '(?<=ab)c+' && gcc -O2 -Wall -Wextra -Werror -c k.c -o k.o` fails; the same compile at `-O1` is clean. Reproduced 2026-12-10 on lane/u3bafix for `(?<=ab)c+`, `(?<=(?s).{3})x` and `(?<![a-z]{2})cat`.
 
 Fix shape (class level): the class is "an emitted state read that may hold the dead sentinel is not guarded where the compiler can see it": the discipline broken is the dead-sentinel rule (emit_dfa.c's PREMUL_DEAD comment: a consumer of a state tests `is_dead` before indexing). Sibling sites: `grep -c '_accepts(' src/gen/emit_dfa.c` = 11 lines; only the seeded-entry read is flagged today, so the audit is whether each seeded entry (primed, seeded, constant) guards the sentinel before its first accept read; then one fix at the seed emitter (test `is_dead` once after the seed read, as the scan-edge goto already does) rather than per pattern. Check against the mechanism it relies on: the guard must not move default bytes (D207: an abi event if it does) and must keep K182's first-iteration accept order. **Gate: U3 step 4 does not flip while this is open** (docs/design/checkers/checkers.md, "Step 4 PRECONDITION").
-
 
 FIX (lane k185; docs/dev/lanes/k185_report.md). DIAGNOSIS: the state is NOT run-reachable as the sentinel there: a form that can be entered dead already leaves through its dead statement (`f->dead`, K176) above the test, and a primed or premultiplied seed table holds no dead cell. The sentinel path is MANUFACTURED by the emitted entry test itself, `if (is_stop(s) && !is_dead(s)) goto edge;`: its fall-through arm includes `s == 65535` (dead is above the stop floor, so `is_stop` holds), and that arm runs straight into the loop-top `accepting[s]` read, which gcc -O2/-O3 value ranges follow. CLASS: an emitted dead test whose true arm does not leave the walk (the house rule: a dead test LEAVES, `break`/the direction's dead statement; the sentinel never reaches a table read). SIBLINGS: emitted dead tests in src/gen are 5 `is_dead` statement sites plus 1 sentinel compare (`view_live`); 4 leave (`emit_resolve_switch`'s twin switch, the K176 entry statement, the two loop `break`s), `view_live` guards a view cell and writes a live state, and the entry conjunct was the only non-leaving one. FIX: the conjunct is dropped (`is_stop(s)` alone, which is exact because the state cannot be dead at that line); program text only, `abi` unchanged (D207); identity gate (B) self-pinned. Re-anchored: S227 and `run_scan_edge_census.sh` (2), both on the entry's text. CHECK: `run_opt_werror.sh` compiles the population's red witnesses x {byte, utf8, product-byte, product-utf8} at gcc -O2/-O3 -Wall -Wextra -Werror with a per-witness reach on the seeded entry; red on the unfixed binary (all product witnesses), green on the fix. Population numbers (whole corpus, both arms, byte and utf8, -O2/-O3): the report.
 ## K181 — OPEN (found by lane tailcomp, 2026-12-09; owner ruling "tail-fixes: yes", 2026-12-09: fix after U3; a bug, D203) — PERFORMANCE: a start-anchored one-attempt artifact whose pattern begins with an unbounded repeat reads the whole subject
@@ -2073,7 +2090,6 @@ answer, and the E1 `nullable` fact composes `pcrec_nullable(root)`
   `docs/dev/lanes/k69fix_report.md`.
 
 The original entry follows, unchanged.
-
 
 **Status: OPEN. Blocks [PATFACTS] 3.5's second half** (the E1 fact composing
 `pcrec_nullable` at the root). Not an answer defect today: each copy is sound

@@ -180,6 +180,10 @@ typedef struct { wf_dec *d; unsigned ai; } wf_x;
 #define WF_SERVES_WINDOW \
     [FLD_alts] = MF_ANY, [FLD_span_start] = MF_ANY, [FLD_verify] = MF_ANY, \
     [FLD_toffer] = MF_ANY, [FLD_wfloor] = MF_ANY,
+/* What a span row serves (window_span.c's rows), and V's level rows, which
+ * serve the same so a level row cannot decline where the span row was chosen
+ * (window_vform.c; walk_vector.md §3.2 H2, r396 AGG-1). */
+#define WF_SERVES_SPAN WF_SERVES_LEGACY WF_SERVES_WINDOW [FLD_entry] = MF_ANY, [FLD_core] = MF_ANY,
 
 #define NU(u) u, (unsigned)(sizeof u / sizeof u[0])
 static const gate_use use_nothing[] = { { MF_ANY, MF_ANY, MF_PH_DEFINE, 0, GATE_ALWAYS } };
@@ -358,8 +362,9 @@ struct wf_rc {
     const char           *FN;           /* B-fn's offset-skip function       */
     const char           *J;            /* a span loop's offset (wf_loop)     */
     const char           *VS;           /* a V stretch's selector, less its j  */
-    const char           *opts;         /* the site's --memfn= words (mf_site
-                                           .opts): the V level table's deny  */
+    const mf_site        *site;         /* the site (its --memfn= words: the
+                                           V level rows' denies, kit_walk)   */
+    uint32_t              handle;       /* its handle (the V walk's trace)    */
     unsigned              used;     /* PARAM_* the text reads                  */
 };
 
