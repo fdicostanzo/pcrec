@@ -6367,13 +6367,14 @@ tests/possessify/twoways.rxt:1172	--features all	283f3a62283f3a282964293f6b297b3
 tests/possessify/twoways.rxt:1189	--features all	283f3a62286364293f3f6b297b327d5c31
 tests/possessify/twoways.rxt:1206	--features all	283f3a632864293f6b292b283f3a62283f3a7c2829296b297b327d5c32
 tests/possessify/twoways.rxt:1218	--features all	286b293f283f3a633f6228633f3f293f3f6b297b327d6b5c32
-tests/possessify/twoways.rxt:1238	--features all	283f3a28622928633f3f297b302c327d6b292b3f6b5c32
-tests/possessify/twoways.rxt:1255	--features all	633f3f283f3a28622928292a3f6b292b3f635c32
-tests/possessify/twoways.rxt:1269	--features all	283f3a285c42297b302c327d62297b327d283f215c3129
-tests/possessify/twoways.rxt:1281	--features all	283f4a29283f3a62283f3c6e3e637c292b3f6b297b312c327d3f6b5c6b3c6e3e
-tests/possessify/twoways.rxt:1294	--features all	286b293f283f3a62283f3a283f693a282929292a3f297b312c327d3f6b5c32
-tests/possessify/twoways.rxt:1312	--features all	283f3a62283f3a7c5c4b296b297b327d
-tests/possessify/twoways.rxt:1324	--features all	283f3a62283f3a5c4b7c296b297b327d
-tests/possessify/twoways.rxt:1336	--features all	283f3a626b283f3a5c4b7c29292b
-tests/possessify/twoways.rxt:1348	--features all	283f3a62283f3a7c28633f29296b297b327d283f3129
-tests/possessify/twoways.rxt:1366	--features all	283f3a283f3a285b612d7a5d2a297c285c642a29293a297b327d5c315c32
+# pinregen (2026-12-27): +10 rows (corpus, census_s1.py NO_BENCH=1), -10 gone (10 re-keyed same options and hex, 0 lost)
+tests/possessify/twoways.rxt:1239	--features all	283f3a28622928633f3f297b302c327d6b292b3f6b5c32
+tests/possessify/twoways.rxt:1256	--features all	633f3f283f3a28622928292a3f6b292b3f635c32
+tests/possessify/twoways.rxt:1270	--features all	283f3a285c42297b302c327d62297b327d283f215c3129
+tests/possessify/twoways.rxt:1282	--features all	283f4a29283f3a62283f3c6e3e637c292b3f6b297b312c327d3f6b5c6b3c6e3e
+tests/possessify/twoways.rxt:1295	--features all	286b293f283f3a62283f3a283f693a282929292a3f297b312c327d3f6b5c32
+tests/possessify/twoways.rxt:1313	--features all	283f3a62283f3a7c5c4b296b297b327d
+tests/possessify/twoways.rxt:1325	--features all	283f3a62283f3a5c4b7c296b297b327d
+tests/possessify/twoways.rxt:1337	--features all	283f3a626b283f3a5c4b7c29292b
+tests/possessify/twoways.rxt:1349	--features all	283f3a62283f3a7c28633f29296b297b327d283f3129
+tests/possessify/twoways.rxt:1367	--features all	283f3a283f3a285b612d7a5d2a297c285c642a29293a297b327d5c315c32
