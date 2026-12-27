@@ -30042,3 +30042,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 07:10 mj1s40 (shard 40's 28 rows at 132a851ef): 26 rows green; its one red shard is 10/10 (S3796, S5311: the machine lost to S5311), both green since at 01d8ed82f. SHARD 40 SETTLED. Still out: mj1s81, mj1s82, k264b mechrows, main CI on 5128e5c23.
 - 07:15 k264b mechrows GREEN, 18 rows (run 52098380961); cloud test GREEN. Merging lane/k264 (7c52f53ac).
 - 07:20 LANDED lane/k264 as c0165a8bb: strict, plan, doc, arch, simdfloor (41,542/0) and pins (lost 0) green on the merged tree. Push waits for main CI on 5128e5c23. Out: mj1s81, mj1s82.
+- 07:23 mj1s81 and mj1s82 GREEN: the full suite on 132a851ef is accounted for, row by row (ledger). My ledger classes for shown3, armtotal, libmem, k264 were wrong (none), now minor: the next suite is due, after R-62 lands. In flight: main CI on 5128e5c23, then the push; the kit's R-62 build and r391.
