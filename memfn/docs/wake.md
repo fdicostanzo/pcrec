@@ -1,5 +1,12 @@
 # memfn kit — wake-up brief
 
+**FIRST: R-64: cut rev 1 to (A), then r395; order U1, wrapper timed on default output, vector rows.** (main, 2026-12-26 ~23:40)
+- Main's answers (D240, the owner to main, verbatim: "vector loop placement: yes. this is what i thought we were doing."): vector-loop-need LIFTED -> placement (A), the byte loop in its own always-inline function in the DEFAULT output too, landing only after a timing of the default output; DROP (B'), (C) and their arms. General rule with it: each planned search step is its own function, exceptions only by measurement.
+- vector-loop-hold: no conflict, D239+D240 cover the pcrec hunks (list them). vector-loop-body-line: does not arise under (A); no SIMD-only line inside a function body (D155 item 6 read strictly). vector-loop-drift-k: filed as K264 (main's). vector-loop-groups: out of this unit; the function must be callable later by E-stmt's walks.
+- Ids: review r395 = R-64 re-check (on rev 1 cut to (A)). Code rounds r392 (R-59), r393 (R-61), r394 (R-63) are main's; sabotage R-59 S5700-S5719, R-61 S5720-S5729, R-63 S5730-S5749 (main writes the S-TBD rows). PRs #9/#10: main takes them from here (rounds, Linux legs, mapping, local merge); never merge on GitHub.
+- R-62: timing after 01:05 on Linux; main sends verdict + word in the morning; do not build before.
+- Main is reachable as `pcrec-main` over Remote Control (SendMessage); main's records are on origin/main (git fetch; requests.md tail).
+
 Rewritten 2026-12-26 ~23:35 by the kit session on the MAC (aarch64, M1 Max, OS user `claude`), at a natural point (context high). ONE kit at a time.
 
 ## Who you are
